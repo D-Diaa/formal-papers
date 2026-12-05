@@ -88,13 +88,17 @@ instance instBooleanAlgebra : BooleanAlgebra (Set.Iic a) where
     change x.1 \ y.1 = x.1 ⊓ (a \ y.1)
     rw [← inf_sdiff_assoc, inf_eq_left.mpr x.2]
   himp_eq _ _ := rfl
+
 /-- Coercion of relative complement in `Set.Iic a` equals `a \ x`. -/
 @[simp, norm_cast, grind =] theorem coe_compl (x : Set.Iic a) : (↑xᶜ : α) = a \ ↑x := rfl
+
 /-- Coercion of relative difference in `Set.Iic a` agrees with `\` in `α`. -/
 @[simp, norm_cast, grind =] theorem coe_sdiff (x y : Set.Iic a) : (↑(x \ y) : α) = ↑x \ ↑y := rfl
+
 /-- Coercion of relative material implication in `Set.Iic a` equals `y ⊔ (a \ x)`. -/
 @[simp, norm_cast, grind =]
 theorem coe_himp (x y : Set.Iic a) : (↑(x ⇨ y) : α) = ↑y ⊔ (a \ ↑x) := rfl
+
 /-- Coercion of symmetric difference in `Set.Iic a` agrees with `∆` in `α`. -/
 @[simp, norm_cast, grind =]
 theorem coe_symmDiff (x y : Set.Iic a) : (↑(x ∆ y) : α) = (↑x : α) ∆ ↑y := rfl
@@ -130,8 +134,11 @@ def restrictIic (a : B) : BoundedLatticeHom B (Set.Iic a) where
 
 theorem restrictIic_def (a : B) :
     (restrictIic a : B → Set.Iic a) = fun x ↦ ⟨x ⊓ a, inf_le_right⟩ := rfl
+
 @[grind =] theorem restrictIic_apply (a x : B) : restrictIic a x = ⟨x ⊓ a, inf_le_right⟩ := rfl
+
 @[simp, grind =] theorem coe_restrictIic_apply (a x : B) : (restrictIic a x : B) = x ⊓ a := rfl
+
 @[simp, grind =] theorem restrictIic_coe {a : B} (u : Set.Iic a) : restrictIic a (u : B) = u :=
   Subtype.ext (inf_eq_left.mpr u.2)
 
@@ -173,8 +180,10 @@ def splitIicOrderIso (a : B) : B ≃o Set.Iic a × Set.Iic aᶜ where
 theorem splitIicOrderIso_def (a : B) :
     (splitIicOrderIso a : B → Set.Iic a × Set.Iic aᶜ) =
       fun x ↦ (restrictIic a x, restrictIic aᶜ x) := rfl
+
 @[simp, grind =] theorem splitIicOrderIso_apply (a x : B) :
     splitIicOrderIso a x = (restrictIic a x, restrictIic aᶜ x) := rfl
+
 @[simp, grind =] theorem splitIicOrderIso_symm_apply (a : B) (p : Set.Iic a × Set.Iic aᶜ) :
     (splitIicOrderIso a).symm p = (p.1 : B) ⊔ (p.2 : B) := rfl
 
@@ -371,9 +380,11 @@ theorem mkBooleanQuotient_surjective (I : Order.Ideal B) :
 /-- Quotient equality criterion `[x]_I = [y]_I ↔ x ∆ y ∈ I`. -/
 @[simp, grind =] theorem mkBooleanQuotient_eq_iff {I : Order.Ideal B} {x y : B} :
     I.mkBooleanQuotient x = I.mkBooleanQuotient y ↔ x ∆ y ∈ I := Quotient.eq
+
 /-- Quotient order criterion `[x]_I ≤ [y]_I ↔ x \ y ∈ I`. -/
 @[simp, grind =] theorem mkBooleanQuotient_le_iff {I : Order.Ideal B} {x y : B} :
     I.mkBooleanQuotient x ≤ I.mkBooleanQuotient y ↔ x \ y ∈ I := Iff.rfl
+
 /-- Quotient bottom criterion `[x]_I = ⊥ ↔ x ∈ I`. -/
 @[simp, grind =] theorem mkBooleanQuotient_eq_bot_iff {I : Order.Ideal B} {x : B} :
     I.mkBooleanQuotient x = ⊥ ↔ x ∈ I := by
@@ -412,6 +423,7 @@ theorem liftBooleanQuotient_def (I : Order.Ideal B) (f : BoundedLatticeHom B C)
       Quotient.lift f fun a b hab ↦
         symmDiff_eq_bot.mp ((map_symmDiff' f a b).symm.trans
           (hf (a ∆ b) (symmDiffSetoid_rel_iff.mp hab))) := rfl
+
 /-- Evaluation of `Order.Ideal.liftBooleanQuotient` on projected classes. -/
 @[simp, grind =] theorem liftBooleanQuotient_mk (I : Order.Ideal B) (f : BoundedLatticeHom B C)
     (hf : ∀ x ∈ I, f x = ⊥) (x : B) :
@@ -466,12 +478,14 @@ def kerIdeal (f : BoundedLatticeHom A B) : Order.Ideal A where
     ⟨x ⊔ y, by change f (x ⊔ y) = ⊥; rw [map_sup, hx, hy, bot_sup_eq], le_sup_left, le_sup_right⟩
 
 theorem kerIdeal_def (f : BoundedLatticeHom A B) : (f.kerIdeal : Set A) = {x : A | f x = ⊥} := rfl
+
 @[simp, grind =]
 theorem mem_kerIdeal {f : BoundedLatticeHom A B} {x : A} : x ∈ f.kerIdeal ↔ f x = ⊥ := Iff.rfl
 
 /-- An order ideal `I` lies in `f.kerIdeal` if and only if `f` vanishes on `I`. -/
 theorem le_kerIdeal_iff {f : BoundedLatticeHom A B} {I : Order.Ideal A} :
     I ≤ f.kerIdeal ↔ ∀ x ∈ I, f x = ⊥ := Iff.rfl
+
 @[simp, grind =] theorem kerIdeal_id : (BoundedLatticeHom.id A).kerIdeal = ⊥ :=
   SetLike.ext fun x ↦ by
     rw [mem_kerIdeal, id_apply, ← Order.Ideal.principal_bot, Order.Ideal.mem_principal, le_bot_iff]
@@ -519,6 +533,7 @@ def rangeSubalgebra (f : BoundedLatticeHom A B) : BooleanSubalgebra B :=
 
 theorem rangeSubalgebra_def (f : BoundedLatticeHom A B) :
     f.rangeSubalgebra = BooleanSubalgebra.map f ⊤ := rfl
+
 @[simp, grind =] theorem mem_rangeSubalgebra {f : BoundedLatticeHom A B} {y : B} :
     y ∈ f.rangeSubalgebra ↔ ∃ x : A, f x = y := by simp [rangeSubalgebra_def]
 
@@ -541,8 +556,10 @@ def rangeRestrict (f : BoundedLatticeHom A B) : BoundedLatticeHom A f.rangeSubal
 theorem rangeRestrict_def (f : BoundedLatticeHom A B) :
     (f.rangeRestrict : A → f.rangeSubalgebra) = fun x ↦ ⟨f x, mem_rangeSubalgebra.mpr ⟨x, rfl⟩⟩ :=
   rfl
+
 @[grind =] theorem rangeRestrict_apply (f : BoundedLatticeHom A B) (x : A) :
     f.rangeRestrict x = ⟨f x, mem_rangeSubalgebra.mpr ⟨x, rfl⟩⟩ := rfl
+
 @[simp, grind =] theorem coe_rangeRestrict_apply (f : BoundedLatticeHom A B) (x : A) :
     (f.rangeRestrict x : B) = f x := rfl
 
@@ -572,6 +589,7 @@ theorem quotientKerOrderIsoRange_def (f : BoundedLatticeHom A B) :
     (f.quotientKerOrderIsoRange : f.kerIdeal.BooleanQuotient → f.rangeSubalgebra) =
       f.kerIdeal.liftBooleanQuotient f.rangeRestrict fun x hx ↦
         Subtype.ext ((coe_rangeRestrict_apply f x).trans (mem_kerIdeal.mp hx)) := rfl
+
 @[simp, grind =] theorem quotientKerOrderIsoRange_apply_mk (f : BoundedLatticeHom A B) (x : A) :
     f.quotientKerOrderIsoRange (f.kerIdeal.mkBooleanQuotient x) = f.rangeRestrict x :=
   (congrFun f.quotientKerOrderIsoRange_def (f.kerIdeal.mkBooleanQuotient x)).trans
@@ -605,6 +623,7 @@ theorem quotientKerOrderIsoOfSurjective_def (f : BoundedLatticeHom A B)
     (hf : Function.Surjective f) :
     (f.quotientKerOrderIsoOfSurjective hf : f.kerIdeal.BooleanQuotient → B) =
       f.kerIdeal.liftBooleanQuotient f fun _ hx ↦ mem_kerIdeal.mp hx := rfl
+
 @[simp, grind =] theorem quotientKerOrderIsoOfSurjective_apply_mk (f : BoundedLatticeHom A B)
     (hf : Function.Surjective f) (x : A) :
     f.quotientKerOrderIsoOfSurjective hf (f.kerIdeal.mkBooleanQuotient x) = f x :=
@@ -657,9 +676,11 @@ theorem quotientPrincipalComplOrderIso_def (a : B) :
         Subtype.ext <| (coe_restrictIic_apply a z).trans <| le_bot_iff.mp
           ((inf_le_inf_right a (Order.Ideal.mem_principal.mp hz)).trans
             compl_inf_eq_bot.le) := rfl
+
 @[simp, grind =] theorem quotientPrincipalComplOrderIso_apply_mk (a x : B) :
     quotientPrincipalComplOrderIso a ((Order.Ideal.principal aᶜ).mkBooleanQuotient x) =
       restrictIic a x := rfl
+
 @[simp, grind =] theorem quotientPrincipalComplOrderIso_symm_apply (a : B) (u : Set.Iic a) :
     (quotientPrincipalComplOrderIso a).symm u =
       (Order.Ideal.principal aᶜ).mkBooleanQuotient (u : B) := rfl
@@ -683,6 +704,7 @@ def comap (f : BoundedLatticeHom A B) (K : Order.Ideal B) : Order.Ideal A where
 
 theorem comap_def (f : BoundedLatticeHom A B) (K : Order.Ideal B) :
     (K.comap f : Set A) = f ⁻¹' K := rfl
+
 @[simp, grind =] theorem mem_comap {f : BoundedLatticeHom A B} {K : Order.Ideal B} {x : A} :
     x ∈ K.comap f ↔ f x ∈ K := Iff.rfl
 
@@ -728,6 +750,7 @@ def quotientIdealOrderIso (I : Order.Ideal B) :
 @[simp, grind =]
 theorem coe_quotientIdealOrderIso_apply (I : Order.Ideal B) (K : Order.Ideal I.BooleanQuotient) :
     (quotientIdealOrderIso I K : Order.Ideal B) = K.comap I.mkBooleanQuotient := rfl
+
 @[simp, grind =]
 theorem mem_quotientIdealOrderIso_symm_apply_mk (I : Order.Ideal B) (J : Set.Ici I) (x : B) :
     I.mkBooleanQuotient x ∈ (quotientIdealOrderIso I).symm J ↔ x ∈ J.1 := Iff.rfl
@@ -781,6 +804,7 @@ theorem quotientQuotientOrderIso_def {I J : Order.Ideal B} (hIJ : I ≤ J) :
           (I.liftBooleanQuotient_mk J.mkBooleanQuotient _ x).trans
             (mkBooleanQuotient_eq_bot_iff.mpr
               ((mem_quotientIdealOrderIso_symm_apply_mk I ⟨J, hIJ⟩ x).mp hx))) := rfl
+
 @[simp, grind =]
 theorem quotientQuotientOrderIso_apply_mk {I J : Order.Ideal B} (hIJ : I ≤ J) (x : B) :
     quotientQuotientOrderIso hIJ
@@ -875,8 +899,10 @@ noncomputable def booleanQuotientOrderIsoBool (I : Order.Ideal B) [I.IsPrime] :
 
 @[simp, grind =] theorem booleanQuotientOrderIsoBool_symm_false (I : Order.Ideal B) [I.IsPrime] :
     I.booleanQuotientOrderIsoBool.symm false = ⊥ := rfl
+
 @[simp, grind =] theorem booleanQuotientOrderIsoBool_symm_true (I : Order.Ideal B) [I.IsPrime] :
     I.booleanQuotientOrderIsoBool.symm true = ⊤ := rfl
+
 @[simp, grind =]
 theorem booleanQuotientOrderIsoBool_mk_eq_true_iff (I : Order.Ideal B) [I.IsPrime] (x : B) :
     I.booleanQuotientOrderIsoBool (I.mkBooleanQuotient x) = true ↔ xᶜ ∈ I := by

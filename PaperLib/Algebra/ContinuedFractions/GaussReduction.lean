@@ -108,26 +108,32 @@ private lemma eq_conj_of_gl2z {M N : Matrix (Fin 2) (Fin 2) ℤ} {C : GL (Fin 2)
   rw [← Matrix.mul_one N, ← C.val_inv, ← Matrix.mul_assoc, ← hC]
 
 theorem IsGL2ZConjugate.refl (M : Matrix (Fin 2) (Fin 2) ℤ) : IsGL2ZConjugate M M := ⟨1, by simp⟩
+
 theorem IsGL2ZConjugate.symm {M N : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGL2ZConjugate M N) :
     IsGL2ZConjugate N M := by
   obtain ⟨C, hC⟩ := h; refine ⟨C⁻¹, ?_⟩; change C.inv * N = M * C.inv
   rw [eq_conj_of_gl2z hC, ← Matrix.mul_assoc, ← Matrix.mul_assoc, C.inv_val, Matrix.one_mul]
+
 theorem IsGL2ZConjugate.trans {M N P : Matrix (Fin 2) (Fin 2) ℤ}
     (h₁ : IsGL2ZConjugate M N) (h₂ : IsGL2ZConjugate N P) : IsGL2ZConjugate M P := by
   obtain ⟨C₁, hC₁⟩ := h₁; obtain ⟨C₂, hC₂⟩ := h₂; refine ⟨C₂ * C₁, ?_⟩
   simp only [Matrix.GeneralLinearGroup.coe_mul, Matrix.mul_assoc, hC₁]
   rw [← Matrix.mul_assoc, hC₂, Matrix.mul_assoc]
+
 theorem IsGL2ZConjugate.neg {M N : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGL2ZConjugate M N) :
     IsGL2ZConjugate (-M) (-N) := by obtain ⟨C, hC⟩ := h; exact ⟨C, by simp [hC]⟩
+
 theorem IsGL2ZConjugate.det_eq {M N : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGL2ZConjugate M N) :
     M.det = N.det := by
   obtain ⟨C, hC⟩ := h
   have h1 : (C : Matrix (Fin 2) (Fin 2) ℤ).det * C.inv.det = 1 := by
     rw [← Matrix.det_mul, C.val_inv, Matrix.det_one]
   rw [eq_conj_of_gl2z hC, Matrix.det_mul, Matrix.det_mul]; linear_combination -M.det * h1
+
 theorem IsGL2ZConjugate.trace_eq {M N : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGL2ZConjugate M N) :
     M.trace = N.trace := by
   obtain ⟨C, hC⟩ := h; rw [eq_conj_of_gl2z hC, Matrix.trace_mul_cycle, C.inv_val, Matrix.one_mul]
+
 theorem IsGL2ZConjugate.charDisc_eq {M N : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGL2ZConjugate M N) :
     charDisc M = charDisc N := by rw [charDisc_def, charDisc_def, h.trace_eq, h.det_eq]
 
@@ -148,11 +154,14 @@ theorem IsGL2ZConjugate.transpose {M N : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGL2Z
 
 theorem IsPGL2ZConjugate.of_isGL2ZConjugate {M N : Matrix (Fin 2) (Fin 2) ℤ}
     (h : IsGL2ZConjugate M N) : IsPGL2ZConjugate M N := Or.inl h
+
 theorem IsPGL2ZConjugate.refl (M : Matrix (Fin 2) (Fin 2) ℤ) : IsPGL2ZConjugate M M :=
   Or.inl (IsGL2ZConjugate.refl M)
+
 theorem IsPGL2ZConjugate.symm {M N : Matrix (Fin 2) (Fin 2) ℤ} (h : IsPGL2ZConjugate M N) :
     IsPGL2ZConjugate N M :=
   h.elim (fun h1 ↦ Or.inl h1.symm) (fun h2 ↦ Or.inr (by simpa using h2.symm.neg))
+
 theorem IsPGL2ZConjugate.trans {M N P : Matrix (Fin 2) (Fin 2) ℤ}
     (h₁ : IsPGL2ZConjugate M N) (h₂ : IsPGL2ZConjugate N P) : IsPGL2ZConjugate M P := by
   rcases h₁ with h₁ | h₁ <;> rcases h₂ with h₂ | h₂
@@ -160,15 +169,19 @@ theorem IsPGL2ZConjugate.trans {M N P : Matrix (Fin 2) (Fin 2) ℤ}
   · exact Or.inr (h₁.trans h₂)
   · exact Or.inr (h₁.trans h₂.neg)
   · exact Or.inl (h₁.trans (by simpa using h₂.neg))
+
 theorem IsPGL2ZConjugate.det_eq {M N : Matrix (Fin 2) (Fin 2) ℤ} (h : IsPGL2ZConjugate M N) :
     M.det = N.det :=
   h.elim IsGL2ZConjugate.det_eq (fun h' ↦ by rw [h'.det_eq, Matrix.det_neg, Fintype.card_fin]; ring)
+
 theorem IsPGL2ZConjugate.trace_eq_or_neg {M N : Matrix (Fin 2) (Fin 2) ℤ}
     (h : IsPGL2ZConjugate M N) : M.trace = N.trace ∨ M.trace = -N.trace :=
   h.elim (fun h' ↦ Or.inl h'.trace_eq) (fun h' ↦ Or.inr (by rw [h'.trace_eq, Matrix.trace_neg]))
+
 theorem IsPGL2ZConjugate.charDisc_eq {M N : Matrix (Fin 2) (Fin 2) ℤ} (h : IsPGL2ZConjugate M N) :
     charDisc M = charDisc N := by
   rw [charDisc_def, charDisc_def, h.det_eq]; rcases h.trace_eq_or_neg with ht | ht <;> rw [ht]; ring
+
 theorem IsPGL2ZConjugate.transpose {M N : Matrix (Fin 2) (Fin 2) ℤ} (h : IsPGL2ZConjugate M N) :
     IsPGL2ZConjugate Mᵀ Nᵀ :=
   h.elim (fun h1 ↦ Or.inl h1.transpose)
@@ -184,12 +197,16 @@ def symplecticJ {R : Type*} [Ring R] : GL (Fin 2) R where
 theorem symplecticJ_def {R : Type*} [Ring R] :
     (symplecticJ : GL (Fin 2) R).val =
       Matrix.of fun i j ↦ match i, j with | 0, 0 => 0 | 0, 1 => 1 | 1, 0 => -1 | 1, 1 => 0 := rfl
+
 @[simp, grind =] theorem symplecticJ_zero_zero {R : Type*} [Ring R] :
     ((symplecticJ : GL (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) 0 0 = 0 := rfl
+
 @[simp, grind =] theorem symplecticJ_zero_one {R : Type*} [Ring R] :
     ((symplecticJ : GL (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) 0 1 = 1 := rfl
+
 @[simp, grind =] theorem symplecticJ_one_zero {R : Type*} [Ring R] :
     ((symplecticJ : GL (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) 1 0 = -1 := rfl
+
 @[simp, grind =] theorem symplecticJ_one_one {R : Type*} [Ring R] :
     ((symplecticJ : GL (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) 1 1 = 0 := rfl
 
@@ -909,19 +926,25 @@ def HasSeqDiff {α : Type*} (u v d : List α) : Prop := ∃ p s, u = p ++ d ++ s
 
 theorem hasSeqDiff_def {α : Type*} (u v d : List α) :
     HasSeqDiff u v d ↔ ∃ p s, u = p ++ d ++ s ∧ v = p ++ s := Iff.rfl
+
 @[simp] theorem hasSeqDiff_self_nil {α : Type*} (u : List α) : HasSeqDiff u u [] :=
   ⟨u, [], by simp, by simp⟩
+
 theorem hasSeqDiff_append_middle {α : Type*} (p d s : List α) :
     HasSeqDiff (p ++ d ++ s) (p ++ s) d := ⟨p, s, rfl, rfl⟩
+
 theorem HasSeqDiff.length_eq {α : Type*} {u v d : List α} (h : HasSeqDiff u v d) :
     u.length = v.length + d.length := by obtain ⟨_, _, rfl, rfl⟩ := h; simp; omega
+
 theorem HasSeqDiff.cons {α : Type*} (a : α) {u v d : List α} (h : HasSeqDiff u v d) :
     HasSeqDiff (a :: u) (a :: v) d := by
   obtain ⟨p, s, rfl, rfl⟩ := h; exact ⟨a :: p, s, by simp, by simp⟩
+
 theorem HasSeqDiff.append_left {α : Type*} (p : List α) {u v d : List α} (h : HasSeqDiff u v d) :
     HasSeqDiff (p ++ u) (p ++ v) d := by
   obtain ⟨p', s, rfl, rfl⟩ := h
   exact ⟨p ++ p', s, by simp [List.append_assoc], by simp [List.append_assoc]⟩
+
 theorem HasSeqDiff.append_right {α : Type*} (s : List α) {u v d : List α} (h : HasSeqDiff u v d) :
     HasSeqDiff (u ++ s) (v ++ s) d := by
   obtain ⟨p, s', rfl, rfl⟩ := h
@@ -936,12 +959,16 @@ theorem commonPrefixLen_def {α : Type*} [DecidableEq α] (u v : List α) :
     commonPrefixLen u v = match u, v with
       | a :: u', b :: v' => if a = b then commonPrefixLen u' v' + 1 else 0
       | _, _ => 0 := by cases u <;> cases v <;> rfl
+
 @[simp] theorem commonPrefixLen_nil_left {α : Type*} [DecidableEq α] (v : List α) :
     commonPrefixLen [] v = 0 := by cases v <;> rfl
+
 @[simp] theorem commonPrefixLen_nil_right {α : Type*} [DecidableEq α] (u : List α) :
     commonPrefixLen u [] = 0 := by cases u <;> rfl
+
 @[simp] theorem commonPrefixLen_cons_self {α : Type*} [DecidableEq α] (a : α) (u v : List α) :
     commonPrefixLen (a :: u) (a :: v) = commonPrefixLen u v + 1 := by simp [commonPrefixLen]
+
 @[simp] theorem commonPrefixLen_append_left {α : Type*} [DecidableEq α] (p u v : List α) :
     commonPrefixLen (p ++ u) (p ++ v) = p.length + commonPrefixLen u v := by
   induction p with | nil => simp | cons _ _ ih => simp [ih]; omega
@@ -955,8 +982,10 @@ def seqDiff {α : Type*} [DecidableEq α] (u v : List α) : List α :=
 theorem seqDiff_def {α : Type*} [DecidableEq α] (u v : List α) :
     seqDiff u v = (let k := commonPrefixLen u v; let u' := u.drop k; let v' := v.drop k
       (u'.reverse.drop (commonPrefixLen u'.reverse v'.reverse)).reverse) := by rfl
+
 @[simp] theorem seqDiff_cons_self {α : Type*} [DecidableEq α] (a : α) (u v : List α) :
     seqDiff (a :: u) (a :: v) = seqDiff u v := by simp [seqDiff]
+
 @[simp] theorem seqDiff_append_left {α : Type*} [DecidableEq α] (p u v : List α) :
     seqDiff (p ++ u) (p ++ v) = seqDiff u v := by
   induction p with | nil => simp | cons _ _ ih => simpa [List.cons_append] using ih
@@ -1010,13 +1039,16 @@ theorem periodicExtend_def {α : Type*} (l : List α) (h : l ≠ []) (n : ℤ) :
     periodicExtend l h n = l[(n % (l.length : ℤ)).toNat]'(by
       have hpos : (0 : ℤ) < l.length := Int.natCast_pos.mpr (List.length_pos_iff.mpr h)
       have := Int.emod_nonneg n hpos.ne'; have := Int.emod_lt_of_pos n hpos; omega) := by rfl
+
 @[simp] theorem periodicExtend_add_length {α : Type*} (l : List α) (h : l ≠ []) (n : ℤ) :
     periodicExtend l h (n + l.length) = periodicExtend l h n := by
   simp only [periodicExtend_def, Int.add_emod_right]
+
 theorem periodicExtend_ofNat {α : Type*} (l : List α) (h : l ≠ []) (i : ℕ) (hi : i < l.length) :
     periodicExtend l h i = l[i] := by
   simp only [periodicExtend_def]; congr 1
   rw [← Int.natCast_emod, Nat.mod_eq_of_lt hi, Int.toNat_natCast]
+
 theorem periodicExtend_rotate {α : Type*} (l : List α) (h : l ≠ []) (k : ℕ) (n : ℤ) :
     periodicExtend (l.rotate k) (by simpa using h) n = periodicExtend l h (n + k) := by
   simp only [periodicExtend_def]; rw [List.getElem_rotate]; congr 1
@@ -1035,6 +1067,7 @@ def minimalPeriodLength {α : Type*} [DecidableEq α] (l : List α) : ℕ :=
 theorem minimalPeriodLength_def {α : Type*} [DecidableEq α] (l : List α) :
     minimalPeriodLength l =
       ((List.range' 1 l.length).find? fun k ↦ decide (l.rotate k = l)).getD 0 := by rfl
+
 @[simp] theorem minimalPeriodLength_nil {α : Type*} [DecidableEq α] :
     minimalPeriodLength ([] : List α) = 0 := by rfl
 

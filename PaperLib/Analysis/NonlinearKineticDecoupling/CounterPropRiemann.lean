@@ -65,14 +65,17 @@ lemma counterPropFlux_def :
     counterPropFlux = fun u ↦
       (-u 0) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
         u 1 • EuclideanSpace.single (1 : Fin 2) (1 : ℝ) := rfl
+
 /-- Zeroth coordinate of `counterPropFlux u` equals $-u_0$. -/
 @[simp, grind =]
 lemma counterPropFlux_apply_zero (u : EuclideanSpace ℝ (Fin 2)) :
     counterPropFlux u 0 = -u 0 := by simp [counterPropFlux]
+
 /-- First coordinate of `counterPropFlux u` equals $u_1$. -/
 @[simp, grind =]
 lemma counterPropFlux_apply_one (u : EuclideanSpace ℝ (Fin 2)) :
     counterPropFlux u 1 = u 1 := by simp [counterPropFlux]
+
 /-- `counterPropFlux` maps the zero state to zero. -/
 @[simp]
 lemma counterPropFlux_zero : counterPropFlux 0 = 0 := by ext i; fin_cases i <;> simp
@@ -80,9 +83,11 @@ lemma counterPropFlux_zero : counterPropFlux 0 = 0 := by ext i; fin_cases i <;> 
 /-- Characteristic wave speeds $\lambda_0 = -1$ and $\lambda_1 = 1$ of `counterPropFlux`. -/
 def counterPropEigval (i : Fin 2) (_ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   if i = 0 then -1 else 1
+
 /-- Definitional equation for `counterPropEigval`. -/
 lemma counterPropEigval_def :
     counterPropEigval = fun i _ ↦ if i = 0 then (-1 : ℝ) else 1 := rfl
+
 /-- Pointwise evaluation of `counterPropEigval`. -/
 @[simp, grind =]
 lemma counterPropEigval_apply (i : Fin 2) (u : EuclideanSpace ℝ (Fin 2)) :
@@ -93,9 +98,11 @@ lemma counterPropEigval_apply (i : Fin 2) (u : EuclideanSpace ℝ (Fin 2)) :
 noncomputable def counterPropEigvec (i : Fin 2) (_ : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   EuclideanSpace.single i (1 : ℝ)
+
 /-- Definitional equation for `counterPropEigvec`. -/
 lemma counterPropEigvec_def :
     counterPropEigvec = fun i _ ↦ EuclideanSpace.single i (1 : ℝ) := rfl
+
 /-- Pointwise evaluation of `counterPropEigvec` as the $i$-th standard basis vector. -/
 @[simp, grind =]
 lemma counterPropEigvec_apply (i : Fin 2) (u : EuclideanSpace ℝ (Fin 2)) :
@@ -212,14 +219,17 @@ theorem entropyFlux_eq_of_counterProp {η q : EuclideanSpace ℝ (Fin 2) → ℝ
 /-- Quadratic energy entropy $\eta(u) = \frac{1}{2}(u_0^2 + u_1^2)$ for `counterPropFlux`. -/
 noncomputable def counterPropEntropy (u : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2 : ℝ) * (u 0 * u 0) + (1 / 2 : ℝ) * (u 1 * u 1)
+
 /-- Associated quadratic entropy flux $q(u) = \frac{1}{2}(-u_0^2 + u_1^2)$ for
 `counterPropFlux`. -/
 noncomputable def counterPropEntropyFlux (u : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   -(1 / 2 : ℝ) * (u 0 * u 0) + (1 / 2 : ℝ) * (u 1 * u 1)
+
 /-- Pointwise evaluation of `counterPropEntropy`. -/
 @[simp, grind =]
 lemma counterPropEntropy_apply (u : EuclideanSpace ℝ (Fin 2)) :
     counterPropEntropy u = (1 / 2 : ℝ) * (u 0 * u 0) + (1 / 2 : ℝ) * (u 1 * u 1) := rfl
+
 /-- Pointwise evaluation of `counterPropEntropyFlux`. -/
 @[simp, grind =]
 lemma counterPropEntropyFlux_apply (u : EuclideanSpace ℝ (Fin 2)) :
@@ -274,31 +284,38 @@ noncomputable def counterPropCoord (i : Fin 2) (u : ℝ → EuclideanSpace ℝ (
 /-- Definitional equation for `counterPropCoord`. -/
 lemma counterPropCoord_def (i : Fin 2) :
     counterPropCoord i = fun u x ↦ u x i • EuclideanSpace.single i (1 : ℝ) := rfl
+
 /-- Coordinatewise evaluation of `counterPropCoord i u x`. -/
 @[simp, grind =]
 lemma counterPropCoord_apply (i : Fin 2) (u : ℝ → EuclideanSpace ℝ (Fin 2)) (x : ℝ) (j : Fin 2) :
     counterPropCoord i u x j = if j = i then u x i else 0 := by
   by_cases hj : j = i <;> simp [counterPropCoord, hj]
+
 /-- Coordinate projection of the zero profile is zero. -/
 @[simp]
 lemma counterPropCoord_zero (i : Fin 2) : counterPropCoord i 0 = 0 := by ext x j; simp
+
 /-- Decomposition of a profile into the sum of its two `counterPropCoord` projections. -/
 lemma counterPropCoord_add_eq (u : ℝ → EuclideanSpace ℝ (Fin 2)) (x : ℝ) :
     counterPropCoord 0 u x + counterPropCoord 1 u x = u x := by ext i; fin_cases i <;> simp
+
 /-- Commutation of `counterPropCoord` with `spatialShift`. -/
 lemma counterPropCoord_spatialShift (i : Fin 2) (h : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin 2)) :
     counterPropCoord i (spatialShift h u) = spatialShift h (counterPropCoord i u) := by
   ext x j; by_cases hj : j = i <;> simp [hj]
+
 /-- Pointwise Euclidean norm of `counterPropCoord i u x` equals $\lvert u(x)_i \rvert$. -/
 @[simp]
 lemma norm_counterPropCoord (i : Fin 2) (u : ℝ → EuclideanSpace ℝ (Fin 2)) (x : ℝ) :
     ‖counterPropCoord i u x‖ = |u x i| := by
   dsimp only [counterPropCoord]
   rw [norm_smul, PiLp.norm_single, norm_one, mul_one, Real.norm_eq_abs]
+
 /-- `counterPropCoord i` preserves global $L^1(\mathbb{R})$ integrability. -/
 lemma integrable_counterPropCoord (i : Fin 2) {u : ℝ → EuclideanSpace ℝ (Fin 2)}
     (hu : Integrable u volume) : Integrable (counterPropCoord i u) volume :=
   ((EuclideanSpace.proj (𝕜 := ℝ) i).integrable_comp hu).smul_const _
+
 /-- `counterPropCoord i` preserves local integrability on $\mathbb{R}$. -/
 lemma locallyIntegrable_counterPropCoord (i : Fin 2) {u : ℝ → EuclideanSpace ℝ (Fin 2)}
     (hu : LocallyIntegrable u volume) : LocallyIntegrable (counterPropCoord i u) volume :=
@@ -324,10 +341,12 @@ lemma counterPropFlow_def :
     counterPropFlow = fun t u x ↦
       u (x + t) 0 • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
         u (x - t) 1 • EuclideanSpace.single (1 : Fin 2) (1 : ℝ) := rfl
+
 /-- Zeroth coordinate of `counterPropFlow t u x` equals $u(x + t)_0$. -/
 @[simp, grind =]
 lemma counterPropFlow_apply_zero (t : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin 2)) (x : ℝ) :
     counterPropFlow t u x 0 = u (x + t) 0 := by simp [counterPropFlow]
+
 /-- First coordinate of `counterPropFlow t u x` equals $u(x - t)_1$. -/
 @[simp, grind =]
 lemma counterPropFlow_apply_one (t : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin 2)) (x : ℝ) :
@@ -353,10 +372,12 @@ theorem counterPropFlow_spatialShift (t h : ℝ) (u : ℝ → EuclideanSpace ℝ
 lemma counterPropCoord_counterPropFlow_zero (t : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin 2)) :
     counterPropCoord 0 (counterPropFlow t u) = spatialShift (-t) (counterPropCoord 0 u) := by
   ext x j; fin_cases j <;> simp [sub_neg_eq_add]
+
 /-- Action of `counterPropFlow t` on coordinate $1$ is a spatial shift by $t$. -/
 lemma counterPropCoord_counterPropFlow_one (t : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin 2)) :
     counterPropCoord 1 (counterPropFlow t u) = spatialShift t (counterPropCoord 1 u) := by
   ext x j; fin_cases j <;> simp
+
 /-- Decomposition of `counterPropFlow t u` as a sum of shifted coordinate projections. -/
 lemma counterPropFlow_eq_add_spatialShift (t : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin 2)) :
     counterPropFlow t u =
@@ -366,6 +387,7 @@ lemma counterPropFlow_eq_add_spatialShift (t : ℝ) (u : ℝ → EuclideanSpace 
 private lemma aesm_counterPropCoord (i : Fin 2) {u : ℝ → EuclideanSpace ℝ (Fin 2)}
     (hu : AEStronglyMeasurable u volume) : AEStronglyMeasurable (counterPropCoord i u) volume :=
   ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.comp_aestronglyMeasurable hu).smul_const _
+
 private lemma aesm_counterPropFlow (t : ℝ) {u : ℝ → EuclideanSpace ℝ (Fin 2)}
     (hu : AEStronglyMeasurable u volume) : AEStronglyMeasurable (counterPropFlow t u) volume := by
   rw [counterPropFlow_eq_add_spatialShift]
@@ -811,19 +833,23 @@ lemma isPiecewiseConstantWithFiniteJumps_iff :
         (∀ x₀ ∈ jumps, ∃ uLeft : E, Tendsto u₀ (nhdsWithin x₀ (Set.Iio x₀)) (nhds uLeft)) ∧
         ∀ x₀ ∈ jumps, ∃ uRight : E, Tendsto u₀ (nhdsWithin x₀ (Set.Ioi x₀)) (nhds uRight) :=
   Iff.rfl
+
 /-- A finitely-jumped piecewise-constant profile is constant on any jump-free open interval. -/
 lemma IsPiecewiseConstantWithFiniteJumps.exists_const_on_Ioo
     (h : IsPiecewiseConstantWithFiniteJumps jumps u₀) {a b : ℝ} (hab : a < b)
     (hdisj : Disjoint ↑jumps (Set.Ioo a b)) :
     ∃ c : E, ∀ x ∈ Set.Ioo a b, u₀ x = c := h.1 a b hab hdisj
+
 /-- Existence of a left spatial limit at each point of the jump set. -/
 lemma IsPiecewiseConstantWithFiniteJumps.exists_tendsto_left_of_mem
     (h : IsPiecewiseConstantWithFiniteJumps jumps u₀) {x₀ : ℝ} (hx₀ : x₀ ∈ jumps) :
     ∃ uLeft : E, Tendsto u₀ (nhdsWithin x₀ (Set.Iio x₀)) (nhds uLeft) := h.2.1 x₀ hx₀
+
 /-- Existence of a right spatial limit at each point of the jump set. -/
 lemma IsPiecewiseConstantWithFiniteJumps.exists_tendsto_right_of_mem
     (h : IsPiecewiseConstantWithFiniteJumps jumps u₀) {x₀ : ℝ} (hx₀ : x₀ ∈ jumps) :
     ∃ uRight : E, Tendsto u₀ (nhdsWithin x₀ (Set.Ioi x₀)) (nhds uRight) := h.2.2 x₀ hx₀
+
 /-- Two points in a jump-free open interval share the same profile value. -/
 lemma IsPiecewiseConstantWithFiniteJumps.eq_of_mem_Ioo_of_disjoint
     (h : IsPiecewiseConstantWithFiniteJumps jumps u₀) {a b x y : ℝ}
@@ -901,24 +927,30 @@ noncomputable def riemannStepOrigin {E : Type*} (uLeft uRight : E) (y : ℝ) : E
 /-- Definitional equation for `riemannStepOrigin`. -/
 lemma riemannStepOrigin_def {E : Type*} (uLeft uRight : E) :
     riemannStepOrigin uLeft uRight = fun y ↦ if y < 0 then uLeft else uRight := rfl
+
 /-- Pointwise evaluation of `riemannStepOrigin`. -/
 @[simp, grind =]
 lemma riemannStepOrigin_apply {E : Type*} (uLeft uRight : E) (y : ℝ) :
     riemannStepOrigin uLeft uRight y = if y < 0 then uLeft else uRight := rfl
+
 /-- Evaluation of `riemannStepOrigin` on the negative half-line $y < 0$. -/
 lemma riemannStepOrigin_of_lt {E : Type*} (uLeft uRight : E) {y : ℝ} (hy : y < 0) :
     riemannStepOrigin uLeft uRight y = uLeft := by simp [riemannStepOrigin, hy]
+
 /-- Evaluation of `riemannStepOrigin` on the nonnegative half-line $y \ge 0$. -/
 lemma riemannStepOrigin_of_nonneg {E : Type*} (uLeft uRight : E) {y : ℝ} (hy : 0 ≤ y) :
     riemannStepOrigin uLeft uRight y = uRight := by simp [riemannStepOrigin, not_lt.mpr hy]
+
 /-- `riemannStepOrigin` with identical left and right states is constant. -/
 @[simp]
 lemma riemannStepOrigin_self {E : Type*} (u : E) : riemannStepOrigin u u = fun _ ↦ u := by
   ext y; simp [riemannStepOrigin]
+
 /-- Borel measurability of `riemannStepOrigin`. -/
 lemma measurable_riemannStepOrigin {E : Type*} [MeasurableSpace E] (uLeft uRight : E) :
     Measurable (riemannStepOrigin uLeft uRight) :=
   Measurable.ite measurableSet_Iio measurable_const measurable_const
+
 /-- Essential boundedness ($L^\infty$) of `riemannStepOrigin`. -/
 lemma memLp_top_riemannStepOrigin {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     [BorelSpace E] [SecondCountableTopology E] (uLeft uRight : E) :
@@ -964,11 +996,13 @@ noncomputable def counterPropStepProfile : ℝ → EuclideanSpace ℝ (Fin 2) :=
 lemma counterPropStepProfile_def :
     counterPropStepProfile = Set.indicator (Set.Ioc (0 : ℝ) 1)
       (fun _ ↦ (2⁻¹ : ℝ) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ)) := rfl
+
 /-- Zeroth coordinate evaluation of `counterPropStepProfile`. -/
 @[simp, grind =]
 lemma counterPropStepProfile_apply_zero (x : ℝ) :
     counterPropStepProfile x 0 = if 0 < x ∧ x ≤ 1 then 2⁻¹ else 0 := by
   by_cases hx : 0 < x ∧ x ≤ 1 <;> simp [counterPropStepProfile, hx]
+
 /-- First coordinate of `counterPropStepProfile` vanishes identically. -/
 @[simp, grind =]
 lemma counterPropStepProfile_apply_one (x : ℝ) : counterPropStepProfile x 1 = 0 := by
@@ -1090,6 +1124,7 @@ lemma counterPropRiemannFan_def :
     counterPropRiemannFan = fun uLeft uRight ξ ↦
       (if ξ < -1 then uLeft 0 else uRight 0) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
         (if ξ < 1 then uLeft 1 else uRight 1) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ) := rfl
+
 /-- Pointwise evaluation of `counterPropRiemannFan`. -/
 @[simp, grind =]
 lemma counterPropRiemannFan_apply (uLeft uRight : EuclideanSpace ℝ (Fin 2)) (ξ : ℝ) :
@@ -1315,19 +1350,24 @@ variable (h : IsViscousConservationSolutionOn F ε u₀ uε)
 include h
 /-- Positivity of the viscosity parameter $\varepsilon > 0$. -/
 lemma IsViscousConservationSolutionOn.epsilon_pos : 0 < ε := h.1
+
 /-- Joint $C^2$ regularity of a viscous solution on $(0, \infty) \times \mathbb{R}$. -/
 lemma IsViscousConservationSolutionOn.contDiffOn :
     ContDiffOn ℝ 2 (Function.uncurry uε) (Set.Ioi (0 : ℝ) ×ˢ Set.univ) := h.2.1
+
 /-- Spatial $C^2$ regularity of the time slice `uε t` at any positive time $t > 0$. -/
 lemma IsViscousConservationSolutionOn.contDiff_slice {t : ℝ} (ht : 0 < t) :
     ContDiff ℝ 2 (uε t) :=
   h.contDiffOn.comp_contDiff (contDiff_const.prodMk contDiff_id) fun _ ↦ ⟨ht, trivial⟩
+
 /-- Almost-everywhere agreement of the initial time slice with $u_0$. -/
 lemma IsViscousConservationSolutionOn.ae_eq_zero : uε 0 =ᵐ[volume] u₀ := h.2.2.1
+
 /-- Strong $L^1$ initial-trace convergence on any compact set $K$ as $t \to 0^+$. -/
 lemma IsViscousConservationSolutionOn.tendsto_zero {K : Set ℝ} (hK : IsCompact K) :
     Filter.Tendsto (fun t ↦ eLpNorm (fun x ↦ uε t x - u₀ x) 1 (volume.restrict K))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := h.2.2.2.1 K hK
+
 /-- Pointwise satisfaction of the parabolic viscosity conservation PDE for $t > 0$. -/
 lemma IsViscousConservationSolutionOn.pde_eq {t : ℝ} (ht : 0 < t) (x : ℝ) :
     deriv (fun s ↦ uε s x) t + deriv (fun y ↦ F (uε t y)) x = ε • deriv (deriv (uε t)) x :=
@@ -1344,10 +1384,12 @@ noncomputable def counterPropViscousExp (ε _ x : ℝ) : EuclideanSpace ℝ (Fin
 lemma counterPropViscousExp_def :
     counterPropViscousExp = fun ε _ x ↦
       Real.exp (x / ε) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ) := rfl
+
 /-- Zeroth coordinate of `counterPropViscousExp` vanishes identically. -/
 @[simp, grind =]
 lemma counterPropViscousExp_apply_zero (ε t x : ℝ) :
     counterPropViscousExp ε t x 0 = 0 := by simp [counterPropViscousExp]
+
 /-- First coordinate of `counterPropViscousExp` equals $e^{x / \varepsilon}$. -/
 @[simp, grind =]
 lemma counterPropViscousExp_apply_one (ε t x : ℝ) :

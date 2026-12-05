@@ -705,9 +705,13 @@ instance : Module R (NijenhuisDeformed R n L N) :=
     zero_smul := fun _ ↦ ext (zero_smul R _) }
 
 @[simp] theorem val_zero : (0 : NijenhuisDeformed R n L N).val = 0 := by rfl
+
 @[simp] theorem val_add (a b : NijenhuisDeformed R n L N) : (a + b).val = a.val + b.val := by rfl
+
 @[simp] theorem val_neg (a : NijenhuisDeformed R n L N) : (-a).val = -a.val := by rfl
+
 @[simp] theorem val_sub (a b : NijenhuisDeformed R n L N) : (a - b).val = a.val - b.val := by rfl
+
 @[simp] theorem val_smul (c : R) (a : NijenhuisDeformed R n L N) : (c • a).val = c • a.val := by
   rfl
 

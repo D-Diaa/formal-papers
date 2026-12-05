@@ -73,6 +73,7 @@ private theorem map_zmodCast {R S F : Type*} [Ring R] [Ring S] [FunLike F R S] [
   have h : (RingHomClass.toRingHom φ).comp (ZMod.castHom (dvd_rfl : p ∣ p) R) =
       ZMod.castHom (dvd_rfl : p ∣ p) S := Subsingleton.elim _ _
   simpa using RingHom.congr_fun h c
+
 private theorem mem_fixedField_zpowers_of_fix {K L : Type*} [Field K] [Field L] [Algebra K L]
     {σ : Gal(L/K)} {x : L} (hx : σ x = x) :
     x ∈ IntermediateField.fixedField (Subgroup.zpowers σ) := by
@@ -84,15 +85,18 @@ private theorem mem_fixedField_zpowers_of_fix {K L : Type*} [Field K] [Field L] 
   | pred _ ih =>
     rw [zpow_sub_one, AlgEquiv.mul_apply,
       show σ⁻¹ x = x from σ.injective (by simpa using hx.symm), ih]
+
 private theorem adjoin_eq_top_of_le_map {K Ω : Type*} [Field K] [Field Ω] [Algebra K Ω]
     {E : IntermediateField K Ω} {S : Set E} (hle : E ≤ (IntermediateField.adjoin K S).map E.val) :
     IntermediateField.adjoin K S = ⊤ := top_unique fun x _ ↦ by
   obtain ⟨y, hy, hyx⟩ := (IntermediateField.mem_map _).mp (hle x.2); exact Subtype.ext hyx ▸ hy
+
 private def dualToMultHom {G : Type*} [CommGroup G] {p : ℕ} [Module (ZMod p) (Additive G)]
     (φ : Module.Dual (ZMod p) (Additive G)) : G →* Multiplicative (ZMod p) where
   toFun g := Multiplicative.ofAdd (φ (Additive.ofMul g))
   map_one' := by simp
   map_mul' _ _ := by simp [map_add]
+
 private theorem natCard_hom_zmod_eq_aux {G : Type*} [CommGroup G] [Finite G] (p : ℕ) [Fact p.Prime]
     [Module (ZMod p) (Additive G)] :
     Finite (G →* Multiplicative (ZMod p)) ∧
@@ -116,6 +120,7 @@ private theorem natCard_hom_zmod_eq_aux {G : Type*} [CommGroup G] [Finite G] (p 
     DFunLike.coe_injective, ?_⟩
   rw [Nat.card_congr e, Module.natCard_eq_pow_finrank (K := ZMod p), Subspace.dual_finrank_eq,
     ← Module.natCard_eq_pow_finrank (K := ZMod p), Nat.card_congr Additive.toMul]
+
 private theorem exists_char_ne_one_aux {G : Type*} [CommGroup G] (p : ℕ) [Fact p.Prime]
     [Module (ZMod p) (Additive G)] {σ : G} (hσ : σ ≠ 1) :
     ∃ χ : G →* Multiplicative (ZMod p), χ σ ≠ 1 ∧ Function.Surjective χ := by
@@ -181,6 +186,7 @@ theorem artinSchreierHom_eq_iff (x y : K) :
       x - y ∈ (ExpChar.artinSchreierHom K p).ker by
     rw [AddMonoidHom.mem_ker, map_sub, sub_eq_zero], artinSchreierHom_mem_ker_iff]
   exact exists_congr fun _ ↦ sub_eq_iff_eq_add'
+
 private theorem mem_frobFixed_of_mem_ker {x : K} (hx : x ∈ (ExpChar.artinSchreierHom K p).ker) :
     x ∈ TauCeti.frobeniusFixedSubring K p 1 := by
   rwa [← ExpChar.iterateArtinSchreierHom_one K p,
@@ -341,6 +347,7 @@ private theorem adjoin_simple_gen_eq_top {L : Type*} [Field L] [Algebra K L] (α
   adjoin_eq_top_of_le_map <| IntermediateField.adjoin_le_iff.mpr <| Set.singleton_subset_iff.mpr <|
     (IntermediateField.mem_map _).mpr ⟨AdjoinSimple.gen K α,
       IntermediateField.mem_adjoin_simple_self K _, rfl⟩
+
 private theorem cyclicGalois_of_asRoot {L : Type*} [Field L] [Algebra K L] {a : K} {y : L}
     (hy : y ^ p - y = algebraMap K L a) (hgen : K⟮y⟯ = ⊤)
     (hirr : Irreducible (Polynomial.artinSchreierPoly p a)) :
@@ -590,6 +597,7 @@ theorem artinSchreierPairing_indep (σ : Gal(L/K)) {a₁ a₂ : K} {θ₁ θ₂ 
       ExpChar.artinSchreierHom_apply, hθ₁, hθ₂, ← map_pow, ← map_sub, ← map_sub, hx, sub_self]
   have hθ₁_eq : θ₁ = θ₂ + algebraMap K L x + (ZMod.cast j : L) := by linear_combination hj
   rw [hθ₁_eq, map_add, map_add, AlgEquiv.commutes, map_zmodCast p σ j]; ring
+
 private theorem artinSchreier_aut_sub_mem_ker (σ : Gal(L/K)) {a : K} {θ : L}
     (hθ : θ ^ p - θ = algebraMap K L a) :
     let : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
@@ -772,6 +780,7 @@ theorem elemAbelianPField_def (W : Submodule (ZMod p) (ArtinSchreierCoker K p)) 
 theorem elemAbelianPField_mono : Monotone (elemAbelianPField K Ω p) := fun _ _ hW ↦ by
   rw [elemAbelianPField_def, elemAbelianPField_def, IntermediateField.adjoin_le_iff]
   rintro θ ⟨a, ha, hθ⟩; exact IntermediateField.subset_adjoin K _ ⟨a, hW ha, hθ⟩
+
 private theorem mem_of_as_eq_of_mem {E : IntermediateField K Ω} {θ y : Ω} (hy : y ∈ E)
     (heq : θ ^ p - θ = y ^ p - y) : θ ∈ E := by
   have : CharP Ω p := charP_of_injective_algebraMap (algebraMap K Ω).injective p
@@ -788,6 +797,7 @@ theorem elemAbelianPField_bot : elemAbelianPField K Ω p ⊥ = ⊥ := by
   obtain ⟨x, hx⟩ := (artinSchreierCokerMk_eq_zero_iff K p a).mp ((Submodule.mem_bot _).mp ha)
   exact mem_of_as_eq_of_mem K Ω p (IntermediateField.algebraMap_mem ⊥ x)
     (by rw [hθ, ← map_pow, ← map_sub, hx])
+
 private theorem exists_artinSchreier_root_of_isSepClosed [IsSepClosed Ω] (a : K) :
     ∃ θ : Ω, θ ^ p - θ = algebraMap K Ω a := by
   have hdeg : (Polynomial.artinSchreierPoly p a).degree ≠ 0 := by
@@ -882,6 +892,7 @@ theorem elemAbelianPField_adjoin_roots_eq_top
   adjoin_eq_top_of_le_map <| IntermediateField.adjoin_le_iff.mpr fun θ ⟨a, haW, hθ⟩ ↦
     (IntermediateField.mem_map _).mpr ⟨⟨θ, IntermediateField.subset_adjoin K _ ⟨a, haW, hθ⟩⟩,
       IntermediateField.subset_adjoin K _ ⟨a, haW, Subtype.ext (by simpa using hθ)⟩, rfl⟩
+
 private theorem elemAbelianPField_span_singleton
     (a : K) {θ : Ω} (hθ : θ ^ p - θ = algebraMap K Ω a) :
     elemAbelianPField K Ω p (Submodule.span (ZMod p) {artinSchreierCokerMk K p a}) = K⟮θ⟯ := by
@@ -900,6 +911,7 @@ private theorem elemAbelianPField_span_singleton
   rw [artinSchreierHom_zmodCast_mul] at hlin; simp only [ExpChar.artinSchreierHom_apply] at hlin
   rw [hlin, hθ', hθ, ← map_pow, ← map_sub, hx, map_sub, map_mul, map_zmodCast p (algebraMap K Ω) r]
   ring
+
 private theorem isElemAbelianPExt_elemAbelianPField [IsSepClosed Ω]
     (W : Submodule (ZMod p) (ArtinSchreierCoker K p)) [FiniteDimensional (ZMod p) W] :
     IsElemAbelianPExt K Ω p (elemAbelianPField K Ω p W) := by
@@ -960,6 +972,7 @@ private theorem isElemAbelianPExt_elemAbelianPField [IsSepClosed Ω]
   exact ⟨hfd, hgal, fun σ τ ↦ hinj (by rw [map_mul, map_mul, mul_comm]), fun σ ↦ hinj (by
     rw [map_pow, map_one]; apply Multiplicative.toAdd.injective; ext w
     simp [toAdd_pow, nsmul_eq_mul, CharP.cast_eq_zero])⟩
+
 private theorem card_le_gal_of_elemAbelianPExt {E : IntermediateField K Ω}
     (hExt : IsElemAbelianPExt K Ω p E) (V : Submodule (ZMod p) (ArtinSchreierCoker K p))
     (hV : artinSchreierHasRootsIn K E p V) : Finite V ∧ Nat.card V ≤ Nat.card Gal(E/K) := by
@@ -980,6 +993,7 @@ private theorem card_le_gal_of_elemAbelianPExt {E : IntermediateField K Ω}
         rw [← artinSchreierPairing_add, sub_add_cancel]
       linear_combination hsub + heq
   exact ⟨Finite.of_injective Φ hΦ_inj, hcard_H ▸ Nat.card_le_card_of_injective Φ hΦ_inj⟩
+
 private theorem natCard_mult_dual (W : Submodule (ZMod p) (ArtinSchreierCoker K p))
     [FiniteDimensional (ZMod p) W] :
     Finite (Multiplicative (Module.Dual (ZMod p) W)) ∧
@@ -1060,9 +1074,11 @@ theorem artinSchreier_abelianP_galoisPairing [IsSepClosed Ω]
     artinSchreierPairing_right_nondegenerate p hW,
     ⟨artinSchreierPairingEquiv K Ω p W, artinSchreierPairingEquiv_apply K Ω p W⟩,
     elemAbelianPField_finrank K Ω p W⟩
+
 private theorem elemAbelianPSubspace_hasRootsIn (E : IntermediateField K Ω) :
     artinSchreierHasRootsIn K E p (elemAbelianPSubspace K Ω p E) :=
   fun _ ⟨a, ha, θ, hθ⟩ ↦ ⟨a, θ, ha, hθ⟩
+
 private theorem elemAbelianPSubspace_elemAbelianPField [IsSepClosed Ω]
     (W : Submodule (ZMod p) (ArtinSchreierCoker K p)) [FiniteDimensional (ZMod p) W] :
     elemAbelianPSubspace K Ω p (elemAbelianPField K Ω p W) = W := by
@@ -1085,6 +1101,7 @@ private theorem elemAbelianPSubspace_elemAbelianPField [IsSepClosed Ω]
   refine le_antisymm (fun x hx ↦ ?_) hle
   obtain ⟨⟨y, hy⟩, hyx⟩ := hsurj ⟨x, hx⟩
   have heq : y = x := congrArg (fun z : V ↦ z.1) hyx; rwa [← heq]
+
 private theorem elemAbelianPField_elemAbelianPSubspace_eq {E : IntermediateField K Ω}
     (hExt : IsElemAbelianPExt K Ω p E) :
     elemAbelianPField K Ω p (elemAbelianPSubspace K Ω p E) = E := by
@@ -1222,6 +1239,7 @@ private theorem artinSchreierPoly_zmod3_witness :
     (artinSchreierPoly_irred_iff _ 3 0).not.mpr (not_not.mpr h0),
     (artinSchreierPoly_irred_iff _ 3 1).mpr h1, (artinSchreierPoly_splits_iff _ 3 1).not.mpr h1,
     (artinSchreierPoly_irred_iff _ 3 2).mpr h2, (artinSchreierPoly_splits_iff _ 3 2).not.mpr h2⟩
+
 private theorem additiveHilbert90_zmod_base (p : ℕ) [Fact p.Prime]
     (hirr : Irreducible (Polynomial.artinSchreierPoly p (1 : ZMod p))) :
     let : Fact (Irreducible (Polynomial.artinSchreierPoly p (1 : ZMod p))) := ⟨hirr⟩
@@ -1294,6 +1312,7 @@ private theorem additiveHilbert90_zmod3_witness :
   have hirr := artinSchreierPoly_zmod3_witness.2.2.1
   let : Fact (Irreducible (Polynomial.artinSchreierPoly 3 (1 : ZMod 3))) := ⟨hirr⟩
   obtain ⟨hσ, _, htr1, h1⟩ := additiveHilbert90_zmod_base 3 hirr; exact ⟨_, hσ, htr1, h1⟩
+
 private theorem nontrivial_pairing_witness_zmod (p : ℕ) [Fact p.Prime]
     (h1 : (1 : ZMod p) ∉ (ExpChar.artinSchreierHom (ZMod p) p).range) :
     let W : Submodule (ZMod p) (ArtinSchreierCoker (ZMod p) p) :=

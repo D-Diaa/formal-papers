@@ -140,6 +140,7 @@ section VectorNormAndCross
 @[expose] def vec3NormSq (v : Fin 3 → ℝ) : ℝ := v ⬝ᵥ v
 
 theorem vec3NormSq_def (v : Fin 3 → ℝ) : vec3NormSq v = v ⬝ᵥ v := rfl
+
 @[simp, grind =] theorem vec3NormSq_apply (v : Fin 3 → ℝ) : vec3NormSq v = v ⬝ᵥ v := rfl
 
 /-- The squared Euclidean norm is nonnegative. -/
@@ -159,6 +160,7 @@ theorem vec3NormSq_pos_iff (v : Fin 3 → ℝ) : 0 < vec3NormSq v ↔ v ≠ 0 :=
 @[expose] noncomputable def vecNorm (v : Fin 3 → ℝ) : ℝ := Real.sqrt (v ⬝ᵥ v)
 
 theorem vecNorm_def (v : Fin 3 → ℝ) : vecNorm v = Real.sqrt (v ⬝ᵥ v) := rfl
+
 @[simp, grind =] theorem vecNorm_apply (v : Fin 3 → ℝ) : vecNorm v = Real.sqrt (v ⬝ᵥ v) := rfl
 
 /-- The Euclidean norm `vecNorm v` is nonnegative. -/
@@ -265,6 +267,7 @@ section TwoBodyAndInvariants
 
 theorem twoBodyAccel_def (μ : ℝ) (r : Fin 3 → ℝ) :
     twoBodyAccel μ r = (-(μ / vecNorm r ^ 3)) • r := rfl
+
 @[simp, grind =] theorem twoBodyAccel_apply (μ : ℝ) (r : Fin 3 → ℝ) (i : Fin 3) :
     twoBodyAccel μ r i = -(μ / vecNorm r ^ 3) * r i := rfl
 
@@ -288,6 +291,7 @@ theorem cross_twoBodyAccel_self (μ : ℝ) (r : Fin 3 → ℝ) : r ⨯₃ twoBod
 theorem isTwoBodySolOn_def (S : Set ℝ) (μ : ℝ) (r v : ℝ → Fin 3 → ℝ) :
     IsTwoBodySolOn S μ r v =
       (∀ t ∈ S, r t ≠ 0 ∧ HasDerivAt r (v t) t ∧ HasDerivAt v (twoBodyAccel μ (r t)) t) := rfl
+
 @[grind =] theorem isTwoBodySolOn_iff {S : Set ℝ} {μ : ℝ} {r v : ℝ → Fin 3 → ℝ} :
     IsTwoBodySolOn S μ r v ↔
       ∀ t ∈ S, r t ≠ 0 ∧ HasDerivAt r (v t) t ∧ HasDerivAt v (twoBodyAccel μ (r t)) t := Iff.rfl
@@ -297,6 +301,7 @@ theorem isTwoBodySolOn_def (S : Set ℝ) (μ : ℝ) (r v : ℝ → Fin 3 → ℝ
 
 theorem specificAngularMomentum_def (r v : Fin 3 → ℝ) :
     specificAngularMomentum r v = r ⨯₃ v := rfl
+
 @[simp, grind =] theorem specificAngularMomentum_apply (r v : Fin 3 → ℝ) (i : Fin 3) :
     specificAngularMomentum r v i = (r ⨯₃ v) i := rfl
 
@@ -311,6 +316,7 @@ theorem specificAngularMomentum_eq_crossProductMatrix_mulVec (r v : Fin 3 → �
 
 theorem specificOrbitalEnergy_def (μ : ℝ) (r v : Fin 3 → ℝ) :
     specificOrbitalEnergy μ r v = (v ⬝ᵥ v) / 2 - μ / vecNorm r := rfl
+
 @[simp, grind =] theorem specificOrbitalEnergy_apply (μ : ℝ) (r v : Fin 3 → ℝ) :
     specificOrbitalEnergy μ r v = (v ⬝ᵥ v) / 2 - μ / vecNorm r := rfl
 
@@ -331,6 +337,7 @@ theorem specificOrbitalEnergy_euclideanSpace_eq (μ : ℝ) (r v : EuclideanSpace
 
 theorem eccentricityVector_def (μ : ℝ) (r v : Fin 3 → ℝ) :
     eccentricityVector μ r v = μ⁻¹ • (v ⨯₃ (r ⨯₃ v)) - (vecNorm r)⁻¹ • r := rfl
+
 @[simp, grind =] theorem eccentricityVector_apply (μ : ℝ) (r v : Fin 3 → ℝ) (i : Fin 3) :
     eccentricityVector μ r v i = μ⁻¹ * (v ⨯₃ (r ⨯₃ v)) i - (vecNorm r)⁻¹ * r i := rfl
 
@@ -348,6 +355,7 @@ theorem eccentricityVector_eq_smul_sub (μ : ℝ) (r v : Fin 3 → ℝ) :
 
 theorem keplerEccentricity_def (μ : ℝ) (r v : Fin 3 → ℝ) :
     keplerEccentricity μ r v = vecNorm (eccentricityVector μ r v) := rfl
+
 @[simp, grind =] theorem keplerEccentricity_apply (μ : ℝ) (r v : Fin 3 → ℝ) :
     keplerEccentricity μ r v = vecNorm (eccentricityVector μ r v) := rfl
 
@@ -361,6 +369,7 @@ theorem keplerEccentricity_nonneg (μ : ℝ) (r v : Fin 3 → ℝ) : 0 ≤ keple
 
 theorem visVivaSemiMajorAxis_def (μ : ℝ) (r v : Fin 3 → ℝ) :
     visVivaSemiMajorAxis μ r v = -μ / (2 * specificOrbitalEnergy μ r v) := rfl
+
 @[simp, grind =] theorem visVivaSemiMajorAxis_apply (μ : ℝ) (r v : Fin 3 → ℝ) :
     visVivaSemiMajorAxis μ r v = -μ / (2 * specificOrbitalEnergy μ r v) := rfl
 
@@ -699,6 +708,7 @@ structure ClassicalOrbitalElements where
 @[expose] def nodeVector (h : Fin 3 → ℝ) : Fin 3 → ℝ := (Pi.single 2 (1 : ℝ)) ⨯₃ h
 
 theorem nodeVector_def (h : Fin 3 → ℝ) : nodeVector h = (Pi.single 2 (1 : ℝ)) ⨯₃ h := rfl
+
 @[simp, grind =] theorem nodeVector_apply (h : Fin 3 → ℝ) (i : Fin 3) :
     nodeVector h i = ((Pi.single 2 (1 : ℝ)) ⨯₃ h) i := rfl
 
@@ -714,6 +724,7 @@ theorem nodeVector_eq_vec (h : Fin 3 → ℝ) : nodeVector h = ![-h 1, h 0, 0] :
 
 theorem inclinationOf_def (h : Fin 3 → ℝ) :
     inclinationOf h = if h = 0 then 0 else Real.arccos (h 2 / vecNorm h) := rfl
+
 @[simp, grind =] theorem inclinationOf_apply (h : Fin 3 → ℝ) :
     inclinationOf h = if h = 0 then 0 else Real.arccos (h 2 / vecNorm h) := rfl
 
@@ -733,6 +744,7 @@ theorem raanOf_def (h : Fin 3 → ℝ) :
       else
         let c := n 0 / vecNorm n
         if 0 ≤ n 1 then Real.arccos c else 2 * Real.pi - Real.arccos c := rfl
+
 @[simp, grind =] theorem raanOf_apply (h : Fin 3 → ℝ) :
     raanOf h =
       let n := nodeVector h
@@ -757,6 +769,7 @@ theorem argPeriapsisOf_def (h eVec : Fin 3 → ℝ) :
       else
         let c := (n ⬝ᵥ eVec) / (vecNorm n * vecNorm eVec)
         if 0 ≤ eVec 2 then Real.arccos c else 2 * Real.pi - Real.arccos c := rfl
+
 @[simp, grind =] theorem argPeriapsisOf_apply (h eVec : Fin 3 → ℝ) :
     argPeriapsisOf h eVec =
       let n := nodeVector h
@@ -781,6 +794,7 @@ theorem trueAnomalyOf_def (r v eVec : Fin 3 → ℝ) :
         let c := (eVec ⬝ᵥ r) / (vecNorm eVec * vecNorm r)
         if 0 ≤ r ⬝ᵥ v then Real.arccos c
         else if c < 1 then 2 * Real.pi - Real.arccos c else 0 := rfl
+
 @[simp, grind =] theorem trueAnomalyOf_apply (r v eVec : Fin 3 → ℝ) :
     trueAnomalyOf r v eVec =
       if r = 0 ∨ eVec = 0 then 0
@@ -813,18 +827,24 @@ theorem orbitalElementsOfState_def (μ : ℝ) (r v : Fin 3 → ℝ) :
         argPeriapsis := argPeriapsisOf h eVec
         raan := raanOf h
         trueAnomaly := trueAnomalyOf r v eVec } := rfl
+
 @[simp, grind =] theorem orbitalElementsOfState_semiMajorAxis (μ : ℝ) (r v : Fin 3 → ℝ) :
     (orbitalElementsOfState μ r v).semiMajorAxis = visVivaSemiMajorAxis μ r v := rfl
+
 @[simp, grind =] theorem orbitalElementsOfState_eccentricity (μ : ℝ) (r v : Fin 3 → ℝ) :
     (orbitalElementsOfState μ r v).eccentricity = keplerEccentricity μ r v := rfl
+
 @[simp, grind =] theorem orbitalElementsOfState_inclination (μ : ℝ) (r v : Fin 3 → ℝ) :
     (orbitalElementsOfState μ r v).inclination = inclinationOf (specificAngularMomentum r v) :=
   rfl
+
 @[simp, grind =] theorem orbitalElementsOfState_argPeriapsis (μ : ℝ) (r v : Fin 3 → ℝ) :
     (orbitalElementsOfState μ r v).argPeriapsis =
       argPeriapsisOf (specificAngularMomentum r v) (eccentricityVector μ r v) := rfl
+
 @[simp, grind =] theorem orbitalElementsOfState_raan (μ : ℝ) (r v : Fin 3 → ℝ) :
     (orbitalElementsOfState μ r v).raan = raanOf (specificAngularMomentum r v) := rfl
+
 @[simp, grind =] theorem orbitalElementsOfState_trueAnomaly (μ : ℝ) (r v : Fin 3 → ℝ) :
     (orbitalElementsOfState μ r v).trueAnomaly =
       trueAnomalyOf r v (eccentricityVector μ r v) := rfl
@@ -1009,6 +1029,7 @@ section Witnesses
 
 theorem circularEquatorialPos_def (r₀ n t : ℝ) :
     circularEquatorialPos r₀ n t = ![r₀ * Real.cos (n * t), r₀ * Real.sin (n * t), 0] := rfl
+
 @[simp, grind =] theorem circularEquatorialPos_apply (r₀ n t : ℝ) (i : Fin 3) :
     circularEquatorialPos r₀ n t i =
       (![r₀ * Real.cos (n * t), r₀ * Real.sin (n * t), 0] : Fin 3 → ℝ) i := rfl
@@ -1020,6 +1041,7 @@ theorem circularEquatorialPos_def (r₀ n t : ℝ) :
 theorem circularEquatorialVel_def (r₀ n t : ℝ) :
     circularEquatorialVel r₀ n t =
       ![-(r₀ * n * Real.sin (n * t)), r₀ * n * Real.cos (n * t), 0] := rfl
+
 @[simp, grind =] theorem circularEquatorialVel_apply (r₀ n t : ℝ) (i : Fin 3) :
     circularEquatorialVel r₀ n t i =
       (![-(r₀ * n * Real.sin (n * t)), r₀ * n * Real.cos (n * t), 0] : Fin 3 → ℝ) i := rfl

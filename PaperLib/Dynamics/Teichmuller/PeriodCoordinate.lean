@@ -67,6 +67,7 @@ class IsClosedTriangulation (V E F : Type*) [Fintype V] [Fintype E] [Fintype F] 
   three_card_faces_eq_two_card_edges : 3 * Fintype.card F = 2 * Fintype.card E
   /-- Euler's polyhedral characteristic formula `|V| - |E| + |F| = 2 - 2g`. -/
   euler_char : (Fintype.card V : ℤ) - Fintype.card E + Fintype.card F = 2 - 2 * (g : ℤ)
+
 /-- Characterization of `Dynamics.IsClosedTriangulation` by side-incidence and Euler equations. -/
 @[simp, grind =]
 lemma isClosedTriangulation_iff (V E F : Type*) [Fintype V] [Fintype E] [Fintype F] (g : ℕ) :
@@ -186,6 +187,7 @@ def reducedZeroHomology (V : Type*) [Fintype V] : Submodule ℤ (V → ℤ) wher
   smul_mem' r {a} ha := by
     simp only [Set.mem_ofPred_eq, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum] at *
     rw [ha, mul_zero]
+
 /-- Definitional carrier formula for `Dynamics.reducedZeroHomology`. -/
 lemma reducedZeroHomology_def (V : Type*) [Fintype V] :
     (reducedZeroHomology V : Set (V → ℤ)) = {c : V → ℤ | ∑ v : V, c v = 0} := by rfl
@@ -413,6 +415,7 @@ section PeriodCoordinates
 period space `H_rel →ₗ[ℤ] ℂ`. -/
 def periodRightAct {H_rel : Type*} [AddCommGroup H_rel] (ξ : H_rel →ₗ[ℤ] ℂ)
     (γ : H_rel ≃ₗ[ℤ] H_rel) : H_rel →ₗ[ℤ] ℂ := ξ.comp γ.toLinearMap
+
 /-- Definitional expansion of `Dynamics.periodRightAct`. -/
 lemma periodRightAct_def {H_rel : Type*} [AddCommGroup H_rel] (ξ : H_rel →ₗ[ℤ] ℂ)
     (γ : H_rel ≃ₗ[ℤ] H_rel) : periodRightAct ξ γ = ξ.comp γ.toLinearMap := by rfl
@@ -715,6 +718,7 @@ section SymplecticArea
 tuples `A, B : ι → ℂ`. -/
 def riemannBilinearArea {ι : Type*} [Fintype ι] (A B : ι → ℂ) : ℝ :=
   ∑ j : ι, (starRingEnd ℂ (A j) * B j).im
+
 /-- Definitional formula for `Dynamics.riemannBilinearArea`. -/
 lemma riemannBilinearArea_def {ι : Type*} [Fintype ι] (A B : ι → ℂ) :
     riemannBilinearArea A B = ∑ j : ι, (starRingEnd ℂ (A j) * B j).im := by rfl
@@ -957,6 +961,7 @@ theorem exists_not_isConeAngleAssignment_fin_two :
 torus, satisfying `e f 0 + e f 1 + e f 2 = 0` for both `f : Fin 2`. -/
 def torusTriangleEdges (f : Fin 2) : Fin 3 → ℤ × ℤ :=
   if f = 0 then ![(1, 0), (0, 1), (-1, -1)] else ![(-1, 0), (0, -1), (1, 1)]
+
 /-- Definitional formula for `Dynamics.torusTriangleEdges`. -/
 lemma torusTriangleEdges_def (f : Fin 2) : torusTriangleEdges f =
     if f = 0 then ![(1, 0), (0, 1), (-1, -1)] else ![(-1, 0), (0, -1), (1, 1)] := by rfl

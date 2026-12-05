@@ -9,14 +9,10 @@ import Mathlib.Topology.Instances.AddCircle.Real
 /-!
 # Non-Separating Geodesic Curves and Geodesic Annular Collars
 
-Foundations (under standard Lean axioms) for the Dehn twist calculus on canonical simple closed
-geodesics of closed
-hyperbolic surfaces `TopologicalSpace.HyperbolicSurface g hg` (`2 ≤ g`):
+Foundations for the Dehn twist calculus on canonical simple closed geodesics of closed hyperbolic
+surfaces `TopologicalSpace.HyperbolicSurface g hg` (`2 ≤ g`):
 
-1. **Non-separating essential curve classes**:
-   - `TopologicalSpace.IsNonSeparatingCurve`, `isNonSeparatingCurve_def`,
-     `isNonSeparatingCurve_smul_iff`, and `isNonSeparatingCurve_of_inter_eq_one`.
-2. **Embedded geodesic annular collars & disjoint twist invariance**:
+1. **Embedded geodesic annular collars and disjoint twist invariance**:
    - `TopologicalSpace.exists_geodesicCollar_disjoint_openEmbedding`: open-embedding collar
      `Circle × Ioo (-δ) δ → HyperbolicSurface g hg` around `geodesicSet hg α` avoiding any closed
      set `K` disjoint from `geodesicSet hg α`.
@@ -24,12 +20,9 @@ hyperbolic surfaces `TopologicalSpace.HyperbolicSurface g hg` (`2 ≤ g`):
      collar centered on `geodesicSet hg α` and disjoint from `K`.
    - `TopologicalSpace.geodesicDehnTwist_smul_eq_of_disjoint`: a Dehn twist supported disjoint
      from `geodesicSet hg β` fixes `β`.
-3. **Collar-uniqueness for Dehn twists**:
-   - `TopologicalSpace.dehnTwist_eq_or_inv_of_core_eq`: any two `IsAnnularCollar ∅` collars on
-     `HyperbolicSurface g hg` whose core circles represent the same `EssentialCurveClass` induce
-     equal or inverse Dehn twist mapping classes.
-   - `TopologicalSpace.dehnTwist_mem_subgroup_of_orbit`: orbit-closure transport of Dehn twists in
-     any subgroup `H ≤ Homeomorph.MappingClassGroup (HyperbolicSurface g hg)`.
+2. **Non-separating essential curve classes**:
+   - `TopologicalSpace.IsNonSeparatingCurve`, `isNonSeparatingCurve_def`,
+     `isNonSeparatingCurve_smul_iff`, and `isNonSeparatingCurve_of_inter_eq_one`.
 -/
 
 @[expose] public section

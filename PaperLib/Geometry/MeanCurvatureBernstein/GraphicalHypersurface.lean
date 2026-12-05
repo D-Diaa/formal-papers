@@ -37,6 +37,7 @@ namespace TauCeti
 section AffineHyperplanesAndHeights
 /-- The affine level hyperplane `{y ∈ E | ⟪n₀, y⟫_ℝ = d₀}` in a type `E` with real inner product. -/
 def affineHyperplane {E : Type*} [Inner ℝ E] (n₀ : E) (d₀ : ℝ) : Set E := {y : E | ⟪n₀, y⟫_ℝ = d₀}
+
 /-- Unfolding identity for `TauCeti.affineHyperplane`. -/
 theorem affineHyperplane_def {E : Type*} [Inner ℝ E] (n₀ : E) (d₀ : ℝ) :
     affineHyperplane n₀ d₀ = {y : E | ⟪n₀, y⟫_ℝ = d₀} := by rfl
@@ -236,6 +237,7 @@ private noncomputable def orthogonalTransposeLIE {m : ℕ} {M : Matrix (Fin m) (
     change ⟪x, (Matrix.toEuclideanCLM (𝕜 := ℝ) M * Matrix.toEuclideanCLM (𝕜 := ℝ) Mᵀ) x⟫_ℝ =
       ⟪x, x⟫_ℝ
     rw [← map_mul, (Matrix.mem_orthogonalGroup_iff (Fin m) ℝ).mp hM, map_one, one_apply_eq_self]
+
 private theorem orthogonalTransposeLIE_apply {m : ℕ} {M : Matrix (Fin m) (Fin m) ℝ}
     (hM : M ∈ Matrix.orthogonalGroup (Fin m) ℝ) (v : EuclideanSpace ℝ (Fin m)) :
     orthogonalTransposeLIE hM v = Matrix.toEuclideanCLM (𝕜 := ℝ) Mᵀ v := rfl
@@ -254,6 +256,7 @@ variable (p ξ : EuclideanSpace ℝ (Fin n))
 /-- The induced graphical metric matrix `g(p)_{ij} = δ_{ij} + pᵢ pⱼ` at gradient vector `p ∈ ℝⁿ`. -/
 def graphMetricMatrix : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ (if i = j then 1 else 0) + p i * p j
+
 /-- Unfolding identity for `TauCeti.graphMetricMatrix`. -/
 theorem graphMetricMatrix_def :
     graphMetricMatrix p = Matrix.of fun i j ↦ (if i = j then 1 else 0) + p i * p j := by rfl
@@ -408,14 +411,18 @@ theorem graphGaussCurvature2D_def (u : EuclideanSpace ℝ (Fin 2) → ℝ) : gra
     (Matrix.of fun i j : Fin 2 ↦
       fderiv ℝ (fderiv ℝ u) x (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)).det /
         (1 + ‖∇ u x‖ ^ 2) ^ 2 := by rfl
+
 private noncomputable def graphBaseInclusion (m : ℕ) :
     EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin (m + 1)) :=
   ∑ i : Fin m, (EuclideanSpace.proj i).smulRight (EuclideanSpace.single i.castSucc (1 : ℝ))
+
 private theorem graphBaseInclusion_castSucc (v : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     graphBaseInclusion n v i.castSucc = v i := by
   simp [graphBaseInclusion, Pi.single_apply, Fin.castSucc_inj]
+
 private theorem graphBaseInclusion_last (v : EuclideanSpace ℝ (Fin n)) :
     graphBaseInclusion n v (Fin.last n) = 0 := by simp [graphBaseInclusion, Fin.castSucc_ne_last]
+
 private theorem graphImmersion_eq_base_add_last (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : graphImmersion u x =
     graphBaseInclusion n x + u x • EuclideanSpace.single (Fin.last n) (1 : ℝ) := by
@@ -690,6 +697,7 @@ private theorem secondFundamentalForm_comp_linearIsometryEquiv
     map_add, Submodule.starProjection_eq_self_iff.mpr hzN,
     (Submodule.starProjection_apply_eq_zero_iff _).mpr (Submodule.le_orthogonal_orthogonal _ hzT),
     zero_add]
+
 private theorem shapeOperator_comp_linearIsometryEquiv
     {V E F : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
@@ -706,6 +714,7 @@ private theorem shapeOperator_comp_linearIsometryEquiv
       secondFundamentalForm_comp_linearIsometryEquiv, ← Φ.inner_map_map, Φ.apply_symm_apply]
   · rw [shapeOperator_of_not_injective (fun hc ↦ h (hinj_iff.mp hc)),
       shapeOperator_of_not_injective h]
+
 private theorem meanCurvatureVector_comp_linearIsometryEquiv
     {V E F : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
@@ -764,6 +773,7 @@ variable {n : ℕ}
 private theorem fderiv_affine_eq (a : ℝ) (c x : EuclideanSpace ℝ (Fin n)) :
     fderiv ℝ (fun y ↦ a + ⟪c, y⟫_ℝ) x = innerSL ℝ c := by
   rw [fderiv_const_add]; exact (innerSL ℝ c).fderiv
+
 private theorem gradient_affine_eq (a : ℝ) (c x : EuclideanSpace ℝ (Fin n)) :
     ∇ (fun y ↦ a + ⟪c, y⟫_ℝ) x = c :=
   ext_inner_right ℝ fun v ↦ by rw [inner_gradient_left, fderiv_affine_eq, innerSL_apply_apply]
@@ -896,6 +906,7 @@ theorem isAffineGraphFun_tfae (hu : ContDiff ℝ 2 u) :
   tfae_have 1 ↔ 4 := isAffineGraphFun_iff_graphUpwardNormal_eq_origin hdiff
   tfae_have 1 ↔ 5 := isAffineGraphFun_iff_fderiv_fderiv_eq_zero hu
   tfae_have 1 ↔ 6 := isAffineGraphFun_iff_isTotallyGeodesicAt hu; tfae_finish
+
 private theorem inner_graphUpwardNormal_origin (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (z : EuclideanSpace ℝ (Fin (n + 1))) :
     ⟪graphUpwardNormal u 0, z⟫_ℝ = (graphAreaElement u 0)⁻¹ *

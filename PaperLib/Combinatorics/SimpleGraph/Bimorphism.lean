@@ -103,10 +103,13 @@ theorem map_adj (α : G.BiHom H) {u v : V} (h : G.Adj u v) : H.Adj (α u) (α v)
 @[ext] theorem ext {α β : G.BiHom H} (h : ∀ v, α v = β v) : α = β := DFunLike.ext α β h
 
 @[simp, grind =] lemma coe_toEquiv (α : G.BiHom H) : ⇑α.toEquiv = α := rfl
+
 @[simp, grind =] lemma coe_mk (e : V ≃ W) (h : ∀ {u v : V}, G.Adj u v → H.Adj (e u) (e v)) :
     ⇑(BiHom.mk e @h) = e := rfl
+
 @[simp, grind =] lemma symm_apply_apply (α : G.BiHom H) (v : V) : α.toEquiv.symm (α v) = v :=
   α.toEquiv.symm_apply_apply v
+
 @[simp, grind =] lemma apply_symm_apply (α : G.BiHom H) (w : W) : α (α.toEquiv.symm w) = w :=
   α.toEquiv.apply_symm_apply w
 
@@ -114,14 +117,18 @@ theorem map_adj (α : G.BiHom H) {u v : V} (h : G.Adj u v) : H.Adj (α u) (α v)
 def toHom (α : G.BiHom H) : G →g H := ⟨α, α.map_adj⟩
 
 lemma toHom_def (α : G.BiHom H) : α.toHom = ⟨α, α.map_adj⟩ := rfl
+
 @[simp, grind =] lemma coe_toHom (α : G.BiHom H) : ⇑α.toHom = α := rfl
+
 @[grind =] lemma toHom_apply (α : G.BiHom H) (v : V) : α.toHom v = α v := rfl
 
 /-- The identity bijective graph homomorphism on `G`. -/
 protected def refl (G : SimpleGraph V) : G.BiHom G := ⟨Equiv.refl V, fun h ↦ h⟩
 
 lemma refl_def (G : SimpleGraph V) : BiHom.refl G = ⟨Equiv.refl V, fun h ↦ h⟩ := rfl
+
 @[simp] lemma refl_apply (v : V) : BiHom.refl G v = v := rfl
+
 @[simp] lemma refl_toEquiv : (BiHom.refl G).toEquiv = Equiv.refl V := rfl
 
 /-- Composition of bijective graph homomorphisms (`(β.comp α) v = β (α v)`). -/
@@ -130,8 +137,10 @@ def comp (β : H.BiHom K) (α : G.BiHom H) : G.BiHom K :=
 
 lemma comp_def (β : H.BiHom K) (α : G.BiHom H) :
     β.comp α = ⟨α.toEquiv.trans β.toEquiv, fun h ↦ β.map_adj (α.map_adj h)⟩ := rfl
+
 @[simp, grind =] lemma comp_apply (β : H.BiHom K) (α : G.BiHom H) (v : V) :
     (β.comp α) v = β (α v) := rfl
+
 @[simp, grind =] lemma comp_toEquiv (β : H.BiHom K) (α : G.BiHom H) :
     (β.comp α).toEquiv = α.toEquiv.trans β.toEquiv := rfl
 
@@ -140,6 +149,7 @@ theorem comp_assoc (γ : K.BiHom L) (β : H.BiHom K) (α : G.BiHom H) :
     (γ.comp β).comp α = γ.comp (β.comp α) := rfl
 
 @[simp, grind =] lemma comp_refl (α : G.BiHom H) : α.comp (BiHom.refl G) = α := by ext; rfl
+
 @[simp, grind =] lemma refl_comp (α : G.BiHom H) : (BiHom.refl H).comp α = α := by ext; rfl
 
 /-- Promote `α : G.BiHom H` to a graph isomorphism `G ≃g H` when `α` reflects adjacency. -/
@@ -149,8 +159,10 @@ def toIso (α : G.BiHom H) (h : ∀ {u v : V}, H.Adj (α u) (α v) → G.Adj u v
 
 lemma toIso_def (α : G.BiHom H) (h : ∀ {u v : V}, H.Adj (α u) (α v) → G.Adj u v) :
     α.toIso h = ⟨α.toEquiv, ⟨h, α.map_adj⟩⟩ := rfl
+
 @[simp, grind =] lemma toIso_apply (α : G.BiHom H)
     (h : ∀ {u v : V}, H.Adj (α u) (α v) → G.Adj u v) (v : V) : α.toIso h v = α v := rfl
+
 @[simp, grind =] lemma toIso_symm_apply (α : G.BiHom H)
     (h : ∀ {u v : V}, H.Adj (α u) (α v) → G.Adj u v) (w : W) :
     (α.toIso h).symm w = α.toEquiv.symm w := rfl
@@ -167,15 +179,20 @@ def Iso.toBiHom {G : SimpleGraph V} {H : SimpleGraph W} (φ : G ≃g H) : G.BiHo
 
 lemma Iso.toBiHom_def {G : SimpleGraph V} {H : SimpleGraph W} (φ : G ≃g H) :
     φ.toBiHom = ⟨φ.toEquiv, fun h ↦ φ.map_adj_iff.mpr h⟩ := rfl
+
 @[simp, grind =] lemma Iso.toBiHom_apply {G : SimpleGraph V} {H : SimpleGraph W} (φ : G ≃g H)
     (v : V) : φ.toBiHom v = φ v := rfl
+
 @[simp, grind =] lemma Iso.toBiHom_toEquiv {G : SimpleGraph V} {H : SimpleGraph W} (φ : G ≃g H) :
     φ.toBiHom.toEquiv = φ.toEquiv := rfl
+
 @[simp] lemma Iso.toBiHom_refl (G : SimpleGraph V) :
     (Iso.refl : G ≃g G).toBiHom = BiHom.refl G := rfl
+
 @[simp, grind =] lemma Iso.toBiHom_comp {G : SimpleGraph V} {H : SimpleGraph W}
     {K : SimpleGraph X} (ψ : H ≃g K) (φ : G ≃g H) :
     (ψ.comp φ).toBiHom = ψ.toBiHom.comp φ.toBiHom := rfl
+
 @[simp, grind =] lemma BiHom.toIso_toBiHom {G : SimpleGraph V} {H : SimpleGraph W}
     (α : G.BiHom H) (h : ∀ {u v : V}, H.Adj (α u) (α v) → G.Adj u v) :
     (α.toIso h).toBiHom = α := rfl
@@ -211,6 +228,7 @@ instance instHomClass : HomClass G.Bimorphism G G where
 @[ext] theorem ext {α β : G.Bimorphism} (h : ∀ v, α v = β v) : α = β := DFunLike.ext α β h
 
 @[simp, grind =] lemma coe_toBiHom (α : G.Bimorphism) : ⇑α.toBiHom = α := rfl
+
 @[simp, grind =] lemma coe_mk (α : G.BiHom G) : ⇑(Bimorphism.mk α) = α := rfl
 
 /-- Underlying graph endomorphism `G →g G` associated to a bimorphism `α : G.Bimorphism`. -/
@@ -221,9 +239,12 @@ theorem map_adj (α : G.Bimorphism) {u v : V} (h : G.Adj u v) : G.Adj (α u) (α
   α.toBiHom.map_adj h
 
 @[simp, grind =] lemma coe_toEquiv (α : G.Bimorphism) : ⇑α.toEquiv = α := rfl
+
 @[simp, grind =] lemma coe_toHom (α : G.Bimorphism) : ⇑α.toHom = α := rfl
+
 @[simp, grind =] lemma symm_apply_apply (α : G.Bimorphism) (v : V) :
     α.toEquiv.symm (α v) = v := α.toBiHom.symm_apply_apply v
+
 @[simp, grind =] lemma apply_symm_apply (α : G.Bimorphism) (v : V) :
     α (α.toEquiv.symm v) = v := α.toBiHom.apply_symm_apply v
 
@@ -233,6 +254,7 @@ def toIso (α : G.Bimorphism) (h : ∀ {u v : V}, G.Adj (α u) (α v) → G.Adj 
 
 @[simp, grind =] lemma toIso_apply (α : G.Bimorphism)
     (h : ∀ {u v : V}, G.Adj (α u) (α v) → G.Adj u v) (v : V) : α.toIso h v = α v := rfl
+
 @[simp, grind =] lemma toIso_symm_apply (α : G.Bimorphism)
     (h : ∀ {u v : V}, G.Adj (α u) (α v) → G.Adj u v) (v : V) :
     (α.toIso h).symm v = α.toEquiv.symm v := rfl
@@ -253,9 +275,11 @@ instance instInhabited : Inhabited G.Bimorphism := ⟨1⟩
 instance instFinite [Finite V] : Finite G.Bimorphism := DFunLike.finite _
 
 lemma one_def : (1 : G.Bimorphism) = ⟨BiHom.refl G⟩ := rfl
+
 lemma mul_def (α β : G.Bimorphism) : α * β = ⟨α.toBiHom.comp β.toBiHom⟩ := rfl
 
 @[simp] lemma one_apply (v : V) : (1 : G.Bimorphism) v = v := rfl
+
 @[simp, grind =] lemma mul_apply (α β : G.Bimorphism) (v : V) : (α * β) v = α (β v) := rfl
 
 @[simp, grind =]
@@ -271,7 +295,9 @@ def toPerm (G : SimpleGraph V) : G.Bimorphism →* Equiv.Perm V where
   map_mul' _ _ := rfl
 
 lemma toPerm_def (G : SimpleGraph V) (α : G.Bimorphism) : toPerm G α = α.toEquiv := rfl
+
 @[simp, grind =] lemma toPerm_apply (α : G.Bimorphism) (v : V) : toPerm G α v = α v := rfl
+
 @[simp, grind =] lemma toPerm_symm_apply (α : G.Bimorphism) (v : V) :
     (toPerm G α).symm v = α.toEquiv.symm v := rfl
 
@@ -298,6 +324,7 @@ def Iso.toBimorphismHom (G : SimpleGraph V) : (G ≃g G) →* G.Bimorphism where
 
 lemma Iso.toBimorphismHom_def (G : SimpleGraph V) (φ : G ≃g G) :
     Iso.toBimorphismHom G φ = ⟨φ.toBiHom⟩ := rfl
+
 @[simp, grind =] lemma Iso.toBimorphismHom_apply (G : SimpleGraph V) (φ : G ≃g G) (v : V) :
     Iso.toBimorphismHom G φ v = φ v := rfl
 
@@ -319,8 +346,10 @@ def Iso.bimorphismMulEquiv {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H
 lemma Iso.bimorphismMulEquiv_def {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
     (α : G.Bimorphism) :
     e.bimorphismMulEquiv α = ⟨(e.toBiHom.comp α.toBiHom).comp e.symm.toBiHom⟩ := rfl
+
 @[simp, grind =] lemma Iso.bimorphismMulEquiv_apply {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (α : G.Bimorphism) (w : W) : e.bimorphismMulEquiv α w = e (α (e.symm w)) := rfl
+
 @[simp, grind =] lemma Iso.bimorphismMulEquiv_symm_apply {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (β : H.Bimorphism) (v : V) :
     e.bimorphismMulEquiv.symm β v = e.symm (β (e v)) := rfl
@@ -340,16 +369,20 @@ def Bimorphism.unitsMulEquivAut (G : SimpleGraph V) : (G.Bimorphism)ˣ ≃* (G �
 
 lemma Bimorphism.unitsMulEquivAut_def (G : SimpleGraph V) (u : (G.Bimorphism)ˣ) (v : V) :
     Bimorphism.unitsMulEquivAut G u v = (u : G.Bimorphism) v := rfl
+
 @[simp, grind =] lemma Bimorphism.unitsMulEquivAut_apply {G : SimpleGraph V}
     (u : (G.Bimorphism)ˣ) (v : V) : Bimorphism.unitsMulEquivAut G u v = (u : G.Bimorphism) v := rfl
+
 @[simp, grind =] lemma Bimorphism.unitsMulEquivAut_apply_symm_apply {G : SimpleGraph V}
     (u : (G.Bimorphism)ˣ) (v : V) :
     (Bimorphism.unitsMulEquivAut G u).symm v = (↑u⁻¹ : G.Bimorphism) v := by
   change (u : G.Bimorphism).toEquiv.symm v = (↑u⁻¹ : G.Bimorphism) v
   rw [Equiv.symm_apply_eq]
   exact (DFunLike.congr_fun u.mul_inv v).symm
+
 @[simp, grind =] lemma Bimorphism.unitsMulEquivAut_symm_val_apply {G : SimpleGraph V}
     (φ : G ≃g G) (v : V) : ((Bimorphism.unitsMulEquivAut G).symm φ : G.Bimorphism) v = φ v := rfl
+
 @[simp, grind =] lemma Bimorphism.unitsMulEquivAut_symm_inv_apply {G : SimpleGraph V}
     (φ : G ≃g G) (v : V) :
     ((↑((Bimorphism.unitsMulEquivAut G).symm φ)⁻¹) : G.Bimorphism) v = φ.symm v := rfl
@@ -500,6 +533,7 @@ theorem map_adj (f : G.MonoEnd) {u v : V} (h : G.Adj u v) : G.Adj (f u) (f v) :=
 @[ext] theorem ext {f g : G.MonoEnd} (h : ∀ v, f v = g v) : f = g := DFunLike.ext f g h
 
 @[simp, grind =] lemma coe_toHom (f : G.MonoEnd) : ⇑f.toHom = f := rfl
+
 @[simp, grind =] lemma coe_toRelHom (f : G.MonoEnd) : ⇑f.toRelHom = f := rfl
 
 /-- Composition monoid instance on `G.MonoEnd` (`(f * g) v = f (g v)`). -/
@@ -514,6 +548,7 @@ instance instMonoid : Monoid G.MonoEnd where
 instance instInhabited : Inhabited G.MonoEnd := ⟨1⟩
 
 @[simp] lemma one_apply (v : V) : (1 : G.MonoEnd) v = v := rfl
+
 @[simp, grind =] lemma mul_apply (f g : G.MonoEnd) (v : V) : (f * g) v = f (g v) := rfl
 
 @[simp, grind =]
@@ -560,6 +595,7 @@ theorem map_adj (f : G.EpiEnd) {u v : V} (h : G.Adj u v) : G.Adj (f u) (f v) := 
 @[ext] theorem ext {f g : G.EpiEnd} (h : ∀ v, f v = g v) : f = g := DFunLike.ext f g h
 
 @[simp, grind =] lemma coe_toHom (f : G.EpiEnd) : ⇑f.toHom = f := rfl
+
 @[simp, grind =] lemma coe_toRelHom (f : G.EpiEnd) : ⇑f.toRelHom = f := rfl
 
 /-- Composition monoid instance on `G.EpiEnd` (`(f * g) v = f (g v)`). -/
@@ -574,6 +610,7 @@ instance instMonoid : Monoid G.EpiEnd where
 instance instInhabited : Inhabited G.EpiEnd := ⟨1⟩
 
 @[simp] lemma one_apply (v : V) : (1 : G.EpiEnd) v = v := rfl
+
 @[simp, grind =] lemma mul_apply (f g : G.EpiEnd) (v : V) : (f * g) v = f (g v) := rfl
 
 @[simp, grind =]
@@ -676,6 +713,7 @@ def BimorphismEquiv (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
 
 lemma bimorphismEquiv_def (G : SimpleGraph V) (H : SimpleGraph W) :
     G.BimorphismEquiv H = (Nonempty (G.BiHom H) ∧ Nonempty (H.BiHom G)) := rfl
+
 @[simp, grind =] lemma bimorphismEquiv_iff (G : SimpleGraph V) (H : SimpleGraph W) :
     G.BimorphismEquiv H ↔ Nonempty (G.BiHom H) ∧ Nonempty (H.BiHom G) := Iff.rfl
 
@@ -712,6 +750,7 @@ def IsBimorphismRigid (G : SimpleGraph V) : Prop := Subsingleton G.Bimorphism
 
 lemma isBimorphismRigid_def (G : SimpleGraph V) :
     G.IsBimorphismRigid = Subsingleton G.Bimorphism := rfl
+
 @[simp, grind =] lemma isBimorphismRigid_iff (G : SimpleGraph V) :
     G.IsBimorphismRigid ↔ Subsingleton G.Bimorphism := Iff.rfl
 
@@ -766,6 +805,7 @@ def Bimorphism.toIsoOfFinite [Finite V] (G : SimpleGraph V) (α : G.Bimorphism) 
 
 @[simp, grind =] lemma Bimorphism.toIsoOfFinite_apply [Finite V] (G : SimpleGraph V)
     (α : G.Bimorphism) (v : V) : α.toIsoOfFinite G v = α v := rfl
+
 @[simp, grind =] lemma Bimorphism.toIsoOfFinite_symm_apply [Finite V] (G : SimpleGraph V)
     (α : G.Bimorphism) (v : V) : (α.toIsoOfFinite G).symm v = α.toEquiv.symm v := rfl
 
@@ -780,8 +820,10 @@ def bimorphismMulEquivAutOfFinite [Finite V] (G : SimpleGraph V) : G.Bimorphism 
 
 lemma bimorphismMulEquivAutOfFinite_def [Finite V] (G : SimpleGraph V) (α : G.Bimorphism) :
     bimorphismMulEquivAutOfFinite G α = α.toIsoOfFinite G := rfl
+
 @[simp, grind =] lemma bimorphismMulEquivAutOfFinite_apply [Finite V] (G : SimpleGraph V)
     (α : G.Bimorphism) (v : V) : bimorphismMulEquivAutOfFinite G α v = α v := rfl
+
 @[simp, grind =] lemma bimorphismMulEquivAutOfFinite_symm_apply [Finite V] (G : SimpleGraph V)
     (φ : G ≃g G) (v : V) : (bimorphismMulEquivAutOfFinite G).symm φ v = φ v := rfl
 
@@ -847,6 +889,7 @@ def BiHom.toIsoOfPreconnectedOfIsAcyclic {G : SimpleGraph V} {H : SimpleGraph W}
 @[simp, grind =] lemma BiHom.toIsoOfPreconnectedOfIsAcyclic_apply {G : SimpleGraph V}
     {H : SimpleGraph W} (hG : G.Preconnected) (hH : H.IsAcyclic) (α : G.BiHom H) (v : V) :
     α.toIsoOfPreconnectedOfIsAcyclic hG hH v = α v := rfl
+
 @[simp, grind =] lemma BiHom.toIsoOfPreconnectedOfIsAcyclic_symm_apply {G : SimpleGraph V}
     {H : SimpleGraph W} (hG : G.Preconnected) (hH : H.IsAcyclic) (α : G.BiHom H) (w : W) :
     (α.toIsoOfPreconnectedOfIsAcyclic hG hH).symm w = α.toEquiv.symm w := rfl
@@ -863,6 +906,7 @@ def IsTree.biHomEquivIso {G : SimpleGraph V} {H : SimpleGraph W} (hG : G.IsTree)
 @[simp, grind =] lemma IsTree.biHomEquivIso_apply {G : SimpleGraph V} {H : SimpleGraph W}
     (hG : G.IsTree) (hH : H.IsTree) (α : G.BiHom H) (v : V) :
     hG.biHomEquivIso hH α v = α v := rfl
+
 @[simp, grind =] lemma IsTree.biHomEquivIso_symm_apply {G : SimpleGraph V} {H : SimpleGraph W}
     (hG : G.IsTree) (hH : H.IsTree) (φ : G ≃g H) (v : V) :
     (hG.biHomEquivIso hH).symm φ v = φ v := rfl
@@ -885,6 +929,7 @@ def IsTree.bimorphismMulEquivAut {G : SimpleGraph V} (hG : G.IsTree) :
 
 @[simp, grind =] lemma IsTree.bimorphismMulEquivAut_apply {G : SimpleGraph V} (hG : G.IsTree)
     (α : G.Bimorphism) (v : V) : hG.bimorphismMulEquivAut α v = α v := rfl
+
 @[simp, grind =] lemma IsTree.bimorphismMulEquivAut_symm_apply {G : SimpleGraph V} (hG : G.IsTree)
     (φ : G ≃g G) (v : V) : hG.bimorphismMulEquivAut.symm φ v = φ v := rfl
 
@@ -944,6 +989,7 @@ def natRayShiftMonoEnd : natRayGraph.MonoEnd where
   injective' := Nat.succ_injective
 
 lemma natRayShiftMonoEnd_def (n : ℕ) : natRayShiftMonoEnd n = n + 1 := rfl
+
 @[simp, grind =] lemma natRayShiftMonoEnd_apply (n : ℕ) : natRayShiftMonoEnd n = n + 1 := rfl
 
 /-- The upward shift `natRayShiftMonoEnd` is not the identity endomorphism. -/
@@ -972,6 +1018,7 @@ def negPairGraph : SimpleGraph ℤ where
 lemma negPairGraph_def (a b : ℤ) :
     negPairGraph.Adj a b =
       ∃ k : ℤ, k ≤ 0 ∧ ((a = 2 * k ∧ b = 2 * k + 1) ∨ (a = 2 * k + 1 ∧ b = 2 * k)) := rfl
+
 @[simp, grind =] lemma negPairGraph_adj (a b : ℤ) :
     negPairGraph.Adj a b ↔
       ∃ k : ℤ, k ≤ 0 ∧ ((a = 2 * k ∧ b = 2 * k + 1) ∨ (a = 2 * k + 1 ∧ b = 2 * k)) := Iff.rfl
@@ -999,8 +1046,10 @@ def negPairShiftBimorphism : negPairGraph.Bimorphism where
 
 lemma negPairShiftBimorphism_def :
     negPairShiftBimorphism.toEquiv = Equiv.subRight (2 : ℤ) := rfl
+
 @[simp, grind =] lemma negPairShiftBimorphism_apply (x : ℤ) :
     negPairShiftBimorphism x = x - 2 := rfl
+
 @[simp, grind =] lemma negPairShiftBimorphism_symm_apply (x : ℤ) :
     negPairShiftBimorphism.toEquiv.symm x = x + 2 := rfl
 
@@ -1053,6 +1102,7 @@ def halfChordLineGraph : SimpleGraph ℤ where
 
 lemma halfChordLineGraph_def (a b : ℤ) :
     halfChordLineGraph.Adj a b = (|a - b| = 1 ∨ (a ≤ 0 ∧ b ≤ 0 ∧ |a - b| = 2)) := rfl
+
 @[simp, grind =] lemma halfChordLineGraph_adj (a b : ℤ) :
     halfChordLineGraph.Adj a b ↔ |a - b| = 1 ∨ (a ≤ 0 ∧ b ≤ 0 ∧ |a - b| = 2) := Iff.rfl
 
@@ -1107,8 +1157,10 @@ def halfChordShiftBimorphism : halfChordLineGraph.Bimorphism where
 
 lemma halfChordShiftBimorphism_def :
     halfChordShiftBimorphism.toEquiv = Equiv.subRight (1 : ℤ) := rfl
+
 @[simp, grind =] lemma halfChordShiftBimorphism_apply (x : ℤ) :
     halfChordShiftBimorphism x = x - 1 := rfl
+
 @[simp, grind =] lemma halfChordShiftBimorphism_symm_apply (x : ℤ) :
     halfChordShiftBimorphism.toEquiv.symm x = x + 1 := rfl
 

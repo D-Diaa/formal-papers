@@ -54,6 +54,7 @@ namespace Projectivization
 section BlochSphere
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private noncomputable abbrev S2 := Metric.sphere (0 : E3) 1
 
 private noncomputable def blochCoords (u₁ u₂ : ℂ) : E3 :=

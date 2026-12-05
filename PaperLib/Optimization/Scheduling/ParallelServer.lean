@@ -165,6 +165,7 @@ lemma isParallelSchedule_def (d S : ι → ℝ) (mach : ι → Fin m) :
     IsParallelSchedule d S mach =
       ((∀ i, 0 ≤ S i) ∧ ∀ i j, i ≠ j → mach i = mach j →
         Disjoint (Set.Ico (S i) (S i + d i)) (Set.Ico (S j) (S j + d j))) := rfl
+
 @[simp, grind =] lemma isParallelSchedule_iff {d S : ι → ℝ} {mach : ι → Fin m} :
     IsParallelSchedule d S mach ↔ (∀ i, 0 ≤ S i) ∧ ∀ i j, i ≠ j → mach i = mach j →
       Disjoint (Set.Ico (S i) (S i + d i)) (Set.Ico (S j) (S j + d j)) := Iff.rfl
@@ -177,6 +178,7 @@ def MeetsParallelMakespan (d S : ι → ℝ) (C : ℝ) : Prop :=
 /-- Definitional unfolding of `Scheduling.MeetsParallelMakespan`. -/
 lemma meetsParallelMakespan_def (d S : ι → ℝ) (C : ℝ) :
     MeetsParallelMakespan d S C = (0 ≤ C ∧ ∀ i, S i + d i ≤ C) := rfl
+
 @[simp, grind =] lemma meetsParallelMakespan_iff {d S : ι → ℝ} {C : ℝ} :
     MeetsParallelMakespan d S C ↔ 0 ≤ C ∧ ∀ i, S i + d i ≤ C := Iff.rfl
 
@@ -198,6 +200,7 @@ def machineBusySet (d S : ι → ℝ) (mach : ι → Fin m) (k : Fin m) : Set �
 lemma machineBusySet_def (d S : ι → ℝ) (mach : ι → Fin m) (k : Fin m) :
     machineBusySet d S mach k =
       ⋃ i ∈ Finset.univ.filter (fun i ↦ mach i = k), Set.Ico (S i) (S i + d i) := rfl
+
 @[simp, grind =] lemma mem_machineBusySet_iff {d S : ι → ℝ} {mach : ι → Fin m} {k : Fin m} {t : ℝ} :
     t ∈ machineBusySet d S mach k ↔
       ∃ i, mach i = k ∧ t ∈ Set.Ico (S i) (S i + d i) := by
@@ -211,6 +214,7 @@ def machineIdleSet (d S : ι → ℝ) (mach : ι → Fin m) (C : ℝ) (k : Fin m
 /-- Definitional unfolding of `Scheduling.machineIdleSet`. -/
 lemma machineIdleSet_def (d S : ι → ℝ) (mach : ι → Fin m) (C : ℝ) (k : Fin m) :
     machineIdleSet d S mach C k = Set.Ico 0 C \ machineBusySet d S mach k := rfl
+
 @[simp, grind =] lemma mem_machineIdleSet_iff {d S : ι → ℝ} {mach : ι → Fin m} {C : ℝ}
     {k : Fin m} {t : ℝ} :
     t ∈ machineIdleSet d S mach C k ↔
@@ -410,6 +414,7 @@ def jobLength [Add R] (s p t : ι → R) (i : ι) : R :=
 /-- Definitional unfolding of `Scheduling.jobLength`. -/
 lemma jobLength_def [Add R] (s p t : ι → R) (i : ι) :
     jobLength s p t i = s i + p i + t i := rfl
+
 @[simp, grind =] lemma jobLength_apply [Add R] (s p t : ι → R) (i : ι) :
     jobLength s p t i = s i + p i + t i := rfl
 
@@ -420,6 +425,7 @@ def loadInterval (s S : ι → ℝ) (i : ι) : Set ℝ :=
 /-- Definitional unfolding of `Scheduling.loadInterval`. -/
 lemma loadInterval_def (s S : ι → ℝ) (i : ι) :
     loadInterval s S i = Set.Ico (S i) (S i + s i) := rfl
+
 @[simp, grind =] lemma mem_loadInterval_iff {s S : ι → ℝ} {i : ι} {x : ℝ} :
     x ∈ loadInterval s S i ↔ S i ≤ x ∧ x < S i + s i := Iff.rfl
 
@@ -430,6 +436,7 @@ def procInterval (s p S : ι → ℝ) (i : ι) : Set ℝ :=
 /-- Definitional unfolding of `Scheduling.procInterval`. -/
 lemma procInterval_def (s p S : ι → ℝ) (i : ι) :
     procInterval s p S i = Set.Ico (S i + s i) (S i + s i + p i) := rfl
+
 @[simp, grind =] lemma mem_procInterval_iff {s p S : ι → ℝ} {i : ι} {x : ℝ} :
     x ∈ procInterval s p S i ↔ S i + s i ≤ x ∧ x < S i + s i + p i := Iff.rfl
 
@@ -440,6 +447,7 @@ def unloadInterval (s p t S : ι → ℝ) (i : ι) : Set ℝ :=
 /-- Definitional unfolding of `Scheduling.unloadInterval`. -/
 lemma unloadInterval_def (s p t S : ι → ℝ) (i : ι) :
     unloadInterval s p t S i = Set.Ico (S i + s i + p i) (S i + jobLength s p t i) := rfl
+
 @[simp, grind =] lemma mem_unloadInterval_iff {s p t S : ι → ℝ} {i : ι} {x : ℝ} :
     x ∈ unloadInterval s p t S i ↔ S i + s i + p i ≤ x ∧ x < S i + jobLength s p t i := Iff.rfl
 
@@ -469,6 +477,7 @@ lemma isSingleServerSchedule_def (s p t S : ι → ℝ) (mach : ι → Fin m) :
         (∀ i j, i ≠ j → Disjoint (loadInterval s S i) (loadInterval s S j)) ∧
         (∀ i j, i ≠ j → Disjoint (unloadInterval s p t S i) (unloadInterval s p t S j)) ∧
         (∀ i j, Disjoint (loadInterval s S i) (unloadInterval s p t S j))) := rfl
+
 @[simp, grind =] lemma isSingleServerSchedule_iff {s p t S : ι → ℝ} {mach : ι → Fin m} :
     IsSingleServerSchedule s p t S mach ↔
       IsParallelSchedule (jobLength s p t) S mach ∧
@@ -490,6 +499,7 @@ lemma isTwoServerSchedule_def (s p t S : ι → ℝ) (mach : ι → Fin m) :
       (IsParallelSchedule (jobLength s p t) S mach ∧
         (∀ i j, i ≠ j → Disjoint (loadInterval s S i) (loadInterval s S j)) ∧
         (∀ i j, i ≠ j → Disjoint (unloadInterval s p t S i) (unloadInterval s p t S j))) := rfl
+
 @[simp, grind =] lemma isTwoServerSchedule_iff {s p t S : ι → ℝ} {mach : ι → Fin m} :
     IsTwoServerSchedule s p t S mach ↔
       IsParallelSchedule (jobLength s p t) S mach ∧

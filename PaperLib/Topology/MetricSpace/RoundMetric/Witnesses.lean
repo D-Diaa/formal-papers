@@ -59,6 +59,7 @@ structure TruncatedReal : Type where
 namespace TruncatedReal
 
 @[simp] theorem toReal_ofReal (a : ℝ) : (ofReal a).toReal = a := rfl
+
 theorem ofReal_toReal (x : TruncatedReal) : ofReal x.toReal = x := rfl
 
 /-- Additive commutative group structure on `Metric.TruncatedReal` inherited from `ℝ`. -/
@@ -82,9 +83,12 @@ instance instAddCommGroup : AddCommGroup TruncatedReal where
   add_comm _ _ := TruncatedReal.ext (add_comm _ _)
 
 @[simp, grind =] theorem toReal_zero : (0 : TruncatedReal).toReal = 0 := rfl
+
 @[simp, grind =] theorem toReal_add (x y : TruncatedReal) :
     (x + y).toReal = x.toReal + y.toReal := rfl
+
 @[simp, grind =] theorem toReal_neg (x : TruncatedReal) : (-x).toReal = -x.toReal := rfl
+
 @[simp, grind =] theorem toReal_sub (x y : TruncatedReal) :
     (x - y).toReal = x.toReal - y.toReal := rfl
 
@@ -111,6 +115,7 @@ def linearEquiv : TruncatedReal ≃ₗ[ℝ] ℝ where
   map_smul' _ _ := rfl
 
 @[simp, grind =] theorem linearEquiv_apply (x : TruncatedReal) : linearEquiv x = x.toReal := rfl
+
 @[simp, grind =] theorem linearEquiv_symm_apply (a : ℝ) : linearEquiv.symm a = ofReal a := rfl
 
 /-- Truncated metric $d_{\mathrm{tr}}(x, y) = \min(1, |x - y|)$ on `Metric.TruncatedReal`. -/
@@ -136,6 +141,7 @@ instance instMetricSpace : MetricSpace TruncatedReal where
     exact TruncatedReal.ext (sub_eq_zero.mp (abs_eq_zero.mp habs))
 
 theorem dist_def (x y : TruncatedReal) : dist x y = min 1 |x.toReal - y.toReal| := rfl
+
 @[simp, grind =]
 theorem dist_eq (x y : TruncatedReal) : dist x y = min 1 |x.toReal - y.toReal| := rfl
 
@@ -166,6 +172,7 @@ def truncatedRealUniformEquiv : TruncatedReal ≃ᵤ ℝ where
 
 @[simp, grind =] theorem truncatedRealUniformEquiv_apply (x : TruncatedReal) :
     truncatedRealUniformEquiv x = x.toReal := rfl
+
 @[simp, grind =] theorem truncatedRealUniformEquiv_symm_apply (a : ℝ) :
     truncatedRealUniformEquiv.symm a = TruncatedReal.ofReal a := rfl
 
@@ -174,6 +181,7 @@ def truncatedRealHomeomorph : TruncatedReal ≃ₜ ℝ := truncatedRealUniformEq
 
 @[simp, grind =] theorem truncatedRealHomeomorph_apply (x : TruncatedReal) :
     truncatedRealHomeomorph x = x.toReal := rfl
+
 @[simp, grind =] theorem truncatedRealHomeomorph_symm_apply (a : ℝ) :
     truncatedRealHomeomorph.symm a = TruncatedReal.ofReal a := rfl
 
@@ -262,6 +270,7 @@ structure RootTaxicabPlane : Type where
 namespace RootTaxicabPlane
 
 @[simp] theorem toProd_ofProd (p : ℝ × ℝ) : (ofProd p).toProd = p := rfl
+
 theorem ofProd_toProd (p : RootTaxicabPlane) : ofProd p.toProd = p := rfl
 
 /-- Additive commutative group structure on `Metric.RootTaxicabPlane` inherited from `ℝ × ℝ`. -/
@@ -285,9 +294,12 @@ instance instAddCommGroup : AddCommGroup RootTaxicabPlane where
   add_comm _ _ := RootTaxicabPlane.ext (add_comm _ _)
 
 @[simp, grind =] theorem toProd_zero : (0 : RootTaxicabPlane).toProd = 0 := rfl
+
 @[simp, grind =] theorem toProd_add (p q : RootTaxicabPlane) :
     (p + q).toProd = p.toProd + q.toProd := rfl
+
 @[simp, grind =] theorem toProd_neg (p : RootTaxicabPlane) : (-p).toProd = -p.toProd := rfl
+
 @[simp, grind =] theorem toProd_sub (p q : RootTaxicabPlane) :
     (p - q).toProd = p.toProd - q.toProd := rfl
 
@@ -314,6 +326,7 @@ def linearEquiv : RootTaxicabPlane ≃ₗ[ℝ] ℝ × ℝ where
   map_smul' _ _ := rfl
 
 @[simp, grind =] theorem linearEquiv_apply (p : RootTaxicabPlane) : linearEquiv p = p.toProd := rfl
+
 @[simp, grind =]
 theorem linearEquiv_symm_apply (p : ℝ × ℝ) : linearEquiv.symm p = ofProd p := rfl
 
@@ -349,6 +362,7 @@ noncomputable instance instMetricSpace : MetricSpace RootTaxicabPlane where
 
 theorem dist_def (p q : RootTaxicabPlane) :
     dist p q = √(|p.toProd.1 - q.toProd.1| + |p.toProd.2 - q.toProd.2|) := rfl
+
 @[simp, grind =]
 theorem dist_eq (p q : RootTaxicabPlane) :
     dist p q = √(|p.toProd.1 - q.toProd.1| + |p.toProd.2 - q.toProd.2|) := rfl
@@ -381,6 +395,7 @@ noncomputable def rootTaxicabPlaneUniformEquiv : RootTaxicabPlane ≃ᵤ ℝ × 
 
 @[simp, grind =] theorem rootTaxicabPlaneUniformEquiv_apply (p : RootTaxicabPlane) :
     rootTaxicabPlaneUniformEquiv p = p.toProd := rfl
+
 @[simp, grind =] theorem rootTaxicabPlaneUniformEquiv_symm_apply (p : ℝ × ℝ) :
     rootTaxicabPlaneUniformEquiv.symm p = RootTaxicabPlane.ofProd p := rfl
 
@@ -390,6 +405,7 @@ noncomputable def rootTaxicabPlaneHomeomorph : RootTaxicabPlane ≃ₜ ℝ × �
 
 @[simp, grind =] theorem rootTaxicabPlaneHomeomorph_apply (p : RootTaxicabPlane) :
     rootTaxicabPlaneHomeomorph p = p.toProd := rfl
+
 @[simp, grind =] theorem rootTaxicabPlaneHomeomorph_symm_apply (p : ℝ × ℝ) :
     rootTaxicabPlaneHomeomorph.symm p = RootTaxicabPlane.ofProd p := rfl
 

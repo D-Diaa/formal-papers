@@ -19,11 +19,11 @@ import Mathlib.Topology.MetricSpace.Polish
 
 Constructs the canonical Dirichlet sine Hilbert basis and spectral embedding of
 `RDStateSpace r = WithLp 2 (Fin r → C(unitInterval, ℝ))` into
-`RDL2Space r = Lp (EuclideanSpace ℝ (Fin r)) 2 (volume.restrict (Icc 0 1))`, lifts globally
-Lipschitz reaction–diffusion coefficients and feedback mild solutions into the Hilbert-space
-spectral SPDE framework, and reduces Duhamel-remainder path-law uniqueness and the cylindrical
-Girsanov relative-entropy bound in `RDStateSpace r` to the corresponding Hilbert-space theorems
-in `RDL2Space r`, solely under standard Lean axioms.
+`RDL2Space r = Lp (EuclideanSpace ℝ (Fin r)) 2 (volume.restrict (Icc 0 1))`, and lifts globally
+Lipschitz reaction–diffusion drift and diagonal multiplication diffusion coefficients into
+`RDL2Space r`, establishing their measurability, linear growth, Lipschitz continuity, symmetry on
+the Dirichlet basis, and right invertibility under a uniform lower bound on the diffusion
+coefficient.
 -/
 
 public section

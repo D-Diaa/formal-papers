@@ -106,8 +106,10 @@ def VTrajectory.toCoVTrajectory (P : V.VTrajectory (q + 1)) (hlen : 0 < P.len) :
 
 @[simp] theorem VTrajectory.toCoVTrajectory_len (P : V.VTrajectory (q + 1)) (hlen : 0 < P.len) :
     (P.toCoVTrajectory hlen).len = P.len - 1 := rfl
+
 theorem VTrajectory.toCoVTrajectory_init (P : V.VTrajectory (q + 1)) (hlen : 0 < P.len) :
     (P.toCoVTrajectory hlen).init = P.alpha ⟨P.len - 1, Nat.sub_lt hlen zero_lt_one⟩ := rfl
+
 theorem VTrajectory.toCoVTrajectory_term (P : V.VTrajectory (q + 1)) (hlen : 0 < P.len) :
     (P.toCoVTrajectory hlen).term = P.alpha ⟨0, hlen⟩ := by
   rw [CoVTrajectory.term_def]; dsimp only [toCoVTrajectory]
@@ -201,10 +203,12 @@ def CoVTrajectory.toVTrajectory (Q : V.CoVTrajectory q) {σ η : Finset ι}
     (hσ : σ ∈ K) (hσc : σ.card = q + 2) (hpair : (Q.init, η) ∈ V.pairs) (hfac : Q.term ⊂ σ)
     (hne : if h : 0 < Q.len then σ ≠ Q.tau ⟨Q.len - 1, Nat.sub_lt h zero_lt_one⟩ else σ ≠ η) :
     (Q.toVTrajectory hσ hσc hpair hfac hne).len = Q.len + 1 := rfl
+
 theorem CoVTrajectory.toVTrajectory_init (Q : V.CoVTrajectory q) {σ η : Finset ι}
     (hσ : σ ∈ K) (hσc : σ.card = q + 2) (hpair : (Q.init, η) ∈ V.pairs) (hfac : Q.term ⊂ σ)
     (hne : if h : 0 < Q.len then σ ≠ Q.tau ⟨Q.len - 1, Nat.sub_lt h zero_lt_one⟩ else σ ≠ η) :
     (Q.toVTrajectory hσ hσc hpair hfac hne).init = σ := rfl
+
 theorem CoVTrajectory.toVTrajectory_term (Q : V.CoVTrajectory q) {σ η : Finset ι}
     (hσ : σ ∈ K) (hσc : σ.card = q + 2) (hpair : (Q.init, η) ∈ V.pairs) (hfac : Q.term ⊂ σ)
     (hne : if h : 0 < Q.len then σ ≠ Q.tau ⟨Q.len - 1, Nat.sub_lt h zero_lt_one⟩ else σ ≠ η) :
@@ -363,6 +367,7 @@ def VTrajectory.reverseWithPair (P : V.VTrajectory (q + 1)) (hlen : 0 < P.len)
 @[simp] theorem VTrajectory.reverseWithPair_len (P : V.VTrajectory (q + 1)) (hlen : 0 < P.len)
     {α η : Finset ι} (hα : α ∈ K) (hpair : (α, η) ∈ V.pairs) (hinit : P.init = η) :
     (P.reverseWithPair hlen hα hpair hinit).len = P.len := rfl
+
 theorem VTrajectory.reverseWithPair_init (P : V.VTrajectory (q + 1)) (hlen : 0 < P.len)
     {α η : Finset ι} (hα : α ∈ K) (hpair : (α, η) ∈ V.pairs) (hinit : P.init = η) :
     (P.reverseWithPair hlen hα hpair hinit).init =
@@ -370,6 +375,7 @@ theorem VTrajectory.reverseWithPair_init (P : V.VTrajectory (q + 1)) (hlen : 0 <
   rw [CoVTrajectory.init_def]; dsimp only [reverseWithPair]
   refine (dite_eq_left hlen).trans (congrArg P.alpha (Fin.ext ?_))
   rfl
+
 theorem VTrajectory.reverseWithPair_term (P : V.VTrajectory (q + 1)) (hlen : 0 < P.len)
     {α η : Finset ι} (hα : α ∈ K) (hpair : (α, η) ∈ V.pairs) (hinit : P.init = η) :
     (P.reverseWithPair hlen hα hpair hinit).term = α := by

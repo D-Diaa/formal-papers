@@ -56,8 +56,10 @@ def liftCycle (B : Finset ι) (D : ↥B → ℤ) : ExceptionalCycle ι :=
 
 theorem liftCycle_def (B : Finset ι) (D : ↥B → ℤ) :
     liftCycle B D = fun i ↦ if hi : i ∈ B then D ⟨i, hi⟩ else 0 := rfl
+
 @[simp, grind =] theorem liftCycle_apply_of_mem {B : Finset ι} (D : ↥B → ℤ) {i : ι} (hi : i ∈ B) :
     liftCycle B D i = D ⟨i, hi⟩ := by simp [liftCycle, hi]
+
 @[simp, grind =] theorem liftCycle_apply_of_notMem {B : Finset ι} (D : ↥B → ℤ) {i : ι}
     (hi : i ∉ B) : liftCycle B D i = 0 := by simp [liftCycle, hi]
 
@@ -66,8 +68,10 @@ theorem liftCycle_basisCycle {B : Finset ι} (b : ↥B) :
   ext i; by_cases hi : i ∈ B
   · simp [hi, basisCycle_apply, Subtype.ext_iff]
   · simp [hi, basisCycle_apply, show i ≠ b.1 from fun heq ↦ hi (heq ▸ b.2)]
+
 theorem liftCycle_nonneg {B : Finset ι} {D : ↥B → ℤ} (hD : 0 ≤ D) : 0 ≤ liftCycle B D := fun i ↦ by
   by_cases hi : i ∈ B <;> [simpa [hi] using hD ⟨i, hi⟩; simp [hi]]
+
 theorem liftCycle_pos_iff {B : Finset ι} {D : ↥B → ℤ} : 0 < liftCycle B D ↔ 0 < D := by
   refine ⟨fun h ↦ lt_of_le_of_ne (fun b ↦ by simpa [b.2] using h.le b.1) fun h0 ↦ h.ne' ?_,
     fun h ↦ lt_of_le_of_ne (liftCycle_nonneg h.le) fun h0 ↦ h.ne' ?_⟩
@@ -82,6 +86,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 theorem supportCycle_liftCycle {B : Finset ι} (D : ↥B → ℤ) :
     supportCycle (liftCycle B D) = (supportCycle D).map ⟨Subtype.val, Subtype.val_injective⟩ := by
   ext i; by_cases hi : i ∈ B <;> simp [hi]
+
 theorem liftCycle_restrict_of_support {B : Finset ι} {D : ι → ℤ} (hD : 0 ≤ D)
     (hsupp : supportCycle D ⊆ B) : liftCycle B (fun b : ↥B ↦ D b.1) = D := by
   ext i; by_cases hi : i ∈ B
@@ -97,14 +102,17 @@ theorem inter_liftCycle (G : ResolutionGraph ι) (B : Finset ι) (C D : ↥B →
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [hsub _ fun j hj ↦ by simp [hj]]
   exact Finset.sum_congr rfl fun b _ ↦ by simp [a.2, b.2]
+
 theorem inter_liftCycle_basisCycle (G : ResolutionGraph ι) {B : Finset ι} (D : ↥B → ℤ) (b : ↥B) :
     G.inter (liftCycle B D) (basisCycle b.1) = (G.restrict B).inter D (basisCycle b) := by
   rw [← liftCycle_basisCycle b, G.inter_liftCycle]
+
 theorem canonicalInter_liftCycle (G : ResolutionGraph ι) (B : Finset ι) (D : ↥B → ℤ) :
     G.canonicalInter (liftCycle B D) = (G.restrict B).canonicalInter D := by
   rw [canonicalInter_def, ← (Finset.sum_subset (Finset.subset_univ B) fun i _ hi ↦ by simp [hi]),
     ← Finset.sum_coe_sort B]
   exact Finset.sum_congr rfl fun b _ ↦ by simp [b.2]
+
 theorem cycleEuler_liftCycle (G : ResolutionGraph ι) (B : Finset ι) (D : ↥B → ℤ) :
     G.cycleEuler (liftCycle B D) = (G.restrict B).cycleEuler D := by
   simp only [cycleEuler_def, inter_liftCycle, canonicalInter_liftCycle]
@@ -115,6 +123,7 @@ theorem isConnected_restrict (G : ResolutionGraph ι) {B : Finset ι} (hB : B.No
   refine ⟨fun u v ↦ (hconn ⟨u.1, u.2⟩ ⟨v.1, v.2⟩).map (⟨fun x ↦ ⟨x.1, x.2⟩,
     fun h ↦ ⟨fun heq ↦ h.1 (congrArg Subtype.val heq), h.2⟩⟩ :
     G.dualGraph.induce (B : Set ι) →g (G.restrict B).dualGraph)⟩
+
 theorem isMinimal_restrict {G : ResolutionGraph ι} (hmin : G.IsMinimal) (B : Finset ι) :
     (G.restrict B).IsMinimal := fun b hb ↦ hmin b.1 hb
 
@@ -139,27 +148,34 @@ theorem liftCycle_fundamentalCycle_restrict (G : ResolutionGraph ι) (B : Finset
 
 theorem inter_neg_left (G : ResolutionGraph ι) (A B : ι → ℤ) : G.inter (-A) B = -G.inter A B := by
   simpa using G.inter_sub_left 0 A B
+
 theorem inter_neg_right (G : ResolutionGraph ι) (A B : ι → ℤ) : G.inter A (-B) = -G.inter A B := by
   rw [G.inter_symm, G.inter_neg_left, G.inter_symm]
+
 theorem inter_sub_right (G : ResolutionGraph ι) (A B C : ι → ℤ) :
     G.inter A (B - C) = G.inter A B - G.inter A C := by
   rw [G.inter_symm, G.inter_sub_left, G.inter_symm B A, G.inter_symm C A]
+
 theorem inter_smul_left (G : ResolutionGraph ι) (n : ℤ) (A B : ι → ℤ) :
     G.inter (n • A) B = n * G.inter A B := by
   simp only [inter_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem inter_smul_right (G : ResolutionGraph ι) (n : ℤ) (A B : ι → ℤ) :
     G.inter A (n • B) = n * G.inter A B := by
   rw [G.inter_symm, G.inter_smul_left, G.inter_symm]
+
 theorem inter_sum_left {α : Type*} (G : ResolutionGraph ι) (s : Finset α) (f : α → ι → ℤ)
     (D : ι → ℤ) : G.inter (∑ a ∈ s, f a) D = ∑ a ∈ s, G.inter (f a) D := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | @insert a s ha ih => rw [Finset.sum_insert ha, G.inter_add_left, ih, Finset.sum_insert ha]
+
 theorem inter_sum_right {α : Type*} (G : ResolutionGraph ι) (C : ι → ℤ) (s : Finset α)
     (f : α → ι → ℤ) : G.inter C (∑ a ∈ s, f a) = ∑ a ∈ s, G.inter C (f a) := by
   rw [G.inter_symm, G.inter_sum_left]; exact Finset.sum_congr rfl fun _ _ ↦ G.inter_symm _ _
+
 theorem eq_zero_of_forall_inter_basisCycle_eq_zero (G : ResolutionGraph ι) {D : ι → ℤ}
     (h : ∀ i : ι, G.inter D (basisCycle i) = 0) : D = 0 :=
   (G.inter_self_eq_zero_iff D).mp (by rw [G.inter_eq_sum_inter_basisCycle]; simp [h])
@@ -183,9 +199,11 @@ private lemma inter_fundamentalCycleOn_basisCycle_eq_sum (G : ResolutionGraph ι
   rw [G.inter_basisCycle_right, ← Finset.sum_subset (Finset.subset_univ B) fun v _ hv ↦ by
     simp [G.fundamentalCycleOn_eq_zero_of_notMem hv]]
   exact Finset.sum_congr rfl fun v _ ↦ by rw [G.interMatrix_isSymm.apply v u]
+
 private lemma exists_pos_of_sum_pos {α : Type*} {s : Finset α} {f : α → ℤ}
     (hpos : 0 < ∑ a ∈ s, f a) : ∃ a ∈ s, 0 < f a := by
   by_contra hall; push Not at hall; exact not_le_of_gt hpos (Finset.sum_nonpos hall)
+
 private lemma inter_fundamentalCycleOn_basisCycle_pos_iff (G : ResolutionGraph ι) {B : Finset ι}
     {u : ι} (hu : u ∉ B) :
     0 < G.inter (basisCycle u) (reducedCycle B) ↔
@@ -577,14 +595,17 @@ termination_by B.card
 theorem ellipticSupportListFrom_ne_nil (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (B : Finset ι) : G.ellipticSupportListFrom hconn hell B ≠ [] := by
   rw [ellipticSupportListFrom]; split_ifs <;> simp
+
 theorem ellipticSupportListFrom_head (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (B : Finset ι) :
     (G.ellipticSupportListFrom hconn hell B).getD 0 ∅ = B := by
   rw [ellipticSupportListFrom]; split_ifs <;> rfl
+
 theorem ellipticSupportListFrom_of_inter_ne_zero (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (B : Finset ι)
     (hne : G.inter (G.fundamentalCycleOn B) (G.minimallyEllipticCycle hconn hell) ≠ 0) :
     G.ellipticSupportListFrom hconn hell B = [B] := by rw [ellipticSupportListFrom]; simp [hne]
+
 theorem ellipticSupportListFrom_of_inter_eq_zero (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) {B : Finset ι} (hB : B.Nonempty)
     (h0 : G.inter (G.fundamentalCycleOn B) (G.minimallyEllipticCycle hconn hell) = 0) :
@@ -595,6 +616,7 @@ theorem ellipticSupportListFrom_of_inter_eq_zero (G : ResolutionGraph ι) (hconn
 /-- **Length `m` of Yau's elliptic sequence** `{Z_0, ..., Z_m}` (`m + 1` terms). -/
 noncomputable def ellipticSeqLength (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) : ℕ := (G.ellipticSupportListFrom hconn hell Finset.univ).length - 1
+
 theorem ellipticSeqLength_def (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) :
     G.ellipticSeqLength hconn hell =
@@ -604,6 +626,7 @@ theorem ellipticSeqLength_def (G : ResolutionGraph ι) (hconn : G.IsConnected)
 noncomputable def ellipticSupport (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (i : ℕ) : Finset ι :=
   (G.ellipticSupportListFrom hconn hell Finset.univ).getD i ∅
+
 theorem ellipticSupport_def (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (i : ℕ) :
     G.ellipticSupport hconn hell i =
@@ -613,33 +636,41 @@ theorem ellipticSupport_def (G : ResolutionGraph ι) (hconn : G.IsConnected)
 noncomputable def ellipticCycle (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (i : ℕ) : ExceptionalCycle ι :=
   G.fundamentalCycleOn (G.ellipticSupport hconn hell i)
+
 theorem ellipticCycle_def (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (i : ℕ) :
     G.ellipticCycle hconn hell i = G.fundamentalCycleOn (G.ellipticSupport hconn hell i) := rfl
+
 theorem ellipticCycle_nonneg (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (i : ℕ) : 0 ≤ G.ellipticCycle hconn hell i :=
   G.fundamentalCycleOn_nonneg (G.ellipticSupport hconn hell i)
+
 @[simp] theorem supportCycle_ellipticCycle (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (i : ℕ) :
     supportCycle (G.ellipticCycle hconn hell i) = G.ellipticSupport hconn hell i :=
   G.supportCycle_fundamentalCycleOn (G.ellipticSupport hconn hell i)
+
 theorem ellipticCycle_eq_zero_of_notMem (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) {i : ℕ} {v : ι} (hv : v ∉ G.ellipticSupport hconn hell i) :
     G.ellipticCycle hconn hell i v = 0 :=
   G.fundamentalCycleOn_eq_zero_of_notMem hv
+
 theorem one_le_ellipticCycle_of_mem (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) {i : ℕ} {v : ι} (hv : v ∈ G.ellipticSupport hconn hell i) :
     1 ≤ G.ellipticCycle hconn hell i v :=
   G.one_le_fundamentalCycleOn_of_mem hv
+
 theorem ellipticCycle_isAntiNefOn (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (i : ℕ) :
     G.IsAntiNefOn (G.ellipticSupport hconn hell i) (G.ellipticCycle hconn hell i) :=
   G.fundamentalCycleOn_isAntiNefOn (G.ellipticSupport hconn hell i)
+
 theorem ellipticCycle_le (G : ResolutionGraph ι) (hconn : G.IsConnected) (hell : G.IsElliptic)
     {i : ℕ} {D : ι → ℤ} (hnn : 0 ≤ D) (hB : G.ellipticSupport hconn hell i ⊆ supportCycle D)
     (hant : G.IsAntiNefOn (G.ellipticSupport hconn hell i) D) :
     G.ellipticCycle hconn hell i ≤ D :=
   G.fundamentalCycleOn_le hnn hB hant
+
 theorem ellipticCycle_le_of_isConnectedSubset (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) {i : ℕ}
     (hBconn : G.IsConnectedSubset (G.ellipticSupport hconn hell i)) {D : ι → ℤ} (hD : 0 < D)
@@ -647,11 +678,13 @@ theorem ellipticCycle_le_of_isConnectedSubset (G : ResolutionGraph ι) (hconn : 
     (hant : G.IsAntiNefOn (G.ellipticSupport hconn hell i) D) :
     G.ellipticCycle hconn hell i ≤ D :=
   G.fundamentalCycleOn_le_of_isConnectedSubset hBconn hD hsupp hant
+
 theorem inter_ellipticCycle_basisCycle_eq_sum (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (i : ℕ) (u : ι) :
     G.inter (G.ellipticCycle hconn hell i) (basisCycle u) =
       ∑ v ∈ G.ellipticSupport hconn hell i, G.ellipticCycle hconn hell i v * G.interMatrix u v :=
   G.inter_fundamentalCycleOn_basisCycle_eq_sum (G.ellipticSupport hconn hell i) u
+
 theorem inter_ellipticCycle_basisCycle_pos_iff (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) {i : ℕ} {u : ι} (hu : u ∉ G.ellipticSupport hconn hell i) :
     0 < G.inter (basisCycle u) (reducedCycle (G.ellipticSupport hconn hell i)) ↔
@@ -662,6 +695,7 @@ theorem inter_ellipticCycle_basisCycle_pos_iff (G : ResolutionGraph ι) (hconn :
 noncomputable def ellipticPartialSum (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (t : ℕ) : ExceptionalCycle ι :=
   ∑ i ∈ Finset.range (t + 1), G.ellipticCycle hconn hell i
+
 theorem ellipticPartialSum_def (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (t : ℕ) :
     G.ellipticPartialSum hconn hell t =
@@ -671,6 +705,7 @@ theorem ellipticPartialSum_def (G : ResolutionGraph ι) (hconn : G.IsConnected)
 noncomputable def ellipticPrefixSum (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (k : ℕ) : ExceptionalCycle ι :=
   ∑ i ∈ Finset.range k, G.ellipticCycle hconn hell i
+
 theorem ellipticPrefixSum_def (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (k : ℕ) :
     G.ellipticPrefixSum hconn hell k = ∑ i ∈ Finset.range k, G.ellipticCycle hconn hell i := rfl
@@ -679,6 +714,7 @@ theorem ellipticPrefixSum_def (G : ResolutionGraph ι) (hconn : G.IsConnected)
 noncomputable def ellipticTailSum (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (t : ℕ) : ExceptionalCycle ι :=
   ∑ i ∈ Finset.Icc t (G.ellipticSeqLength hconn hell), G.ellipticCycle hconn hell i
+
 theorem ellipticTailSum_def (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (t : ℕ) :
     G.ellipticTailSum hconn hell t =
@@ -690,42 +726,52 @@ theorem ellipticPrefixSum_mono (G : ResolutionGraph ι) (hconn : G.IsConnected)
   simp only [ellipticPrefixSum, Finset.sum_apply]
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hk)
     fun i _ _ ↦ G.ellipticCycle_nonneg hconn hell i v
+
 theorem ellipticPartialSum_mono (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) {t₁ t₂ : ℕ} (ht : t₁ ≤ t₂) :
     G.ellipticPartialSum hconn hell t₁ ≤ G.ellipticPartialSum hconn hell t₂ :=
   G.ellipticPrefixSum_mono hconn hell (Nat.add_le_add_right ht 1)
+
 @[simp] theorem ellipticPrefixSum_zero (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) : G.ellipticPrefixSum hconn hell 0 = 0 := Finset.sum_range_zero _
+
 @[simp] theorem ellipticPrefixSum_succ (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (t : ℕ) :
     G.ellipticPrefixSum hconn hell (t + 1) = G.ellipticPartialSum hconn hell t := rfl
+
 @[simp] theorem ellipticPartialSum_zero (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) :
     G.ellipticPartialSum hconn hell 0 = G.ellipticCycle hconn hell 0 := Finset.sum_range_one _
+
 theorem ellipticPartialSum_succ (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) (t : ℕ) :
     G.ellipticPartialSum hconn hell (t + 1) =
       G.ellipticPartialSum hconn hell t + G.ellipticCycle hconn hell (t + 1) :=
   Finset.sum_range_succ _ (t + 1)
+
 @[simp] theorem ellipticTailSum_zero (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) :
     G.ellipticTailSum hconn hell 0 =
       G.ellipticPartialSum hconn hell (G.ellipticSeqLength hconn hell) := by
   simp [ellipticTailSum, ellipticPartialSum, Nat.range_succ_eq_Icc_zero]
+
 @[simp] theorem ellipticTailSum_last (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) :
     G.ellipticTailSum hconn hell (G.ellipticSeqLength hconn hell) =
       G.ellipticCycle hconn hell (G.ellipticSeqLength hconn hell) := by simp [ellipticTailSum]
+
 @[simp] theorem ellipticTailSum_of_gt (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) {t : ℕ} (ht : G.ellipticSeqLength hconn hell < t) :
     G.ellipticTailSum hconn hell t = 0 := by
   simp [ellipticTailSum, Finset.Icc_eq_empty (not_le.mpr ht)]
+
 theorem ellipticTailSum_eq_add_succ (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) {t : ℕ} (ht : t ≤ G.ellipticSeqLength hconn hell) :
     G.ellipticTailSum hconn hell t =
       G.ellipticCycle hconn hell t + G.ellipticTailSum hconn hell (t + 1) := by
   simp only [ellipticTailSum]; rw [← Finset.insert_Icc_add_one_left_eq_Icc ht, Finset.sum_insert]
   simp
+
 theorem ellipticPartialSum_add_tailSum_succ (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) {t : ℕ} (ht : t ≤ G.ellipticSeqLength hconn hell) :
     G.ellipticPartialSum hconn hell t + G.ellipticTailSum hconn hell (t + 1) =
@@ -737,18 +783,22 @@ theorem ellipticPartialSum_add_tailSum_succ (G : ResolutionGraph ι) (hconn : G.
   | succ t ih =>
     rw [ellipticPartialSum_succ, add_assoc, ← G.ellipticTailSum_eq_add_succ hconn hell ht,
       ih (Nat.le_of_succ_le ht)]
+
 @[simp] theorem ellipticSupport_zero (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) : G.ellipticSupport hconn hell 0 = Finset.univ :=
   G.ellipticSupportListFrom_head hconn hell Finset.univ
+
 @[simp] theorem ellipticCycle_zero (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) : G.ellipticCycle hconn hell 0 = G.fundamentalCycle := by
   rw [ellipticCycle, ellipticSupport_zero, fundamentalCycle_def]
+
 theorem ellipticSeqLength_succ (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) :
     G.ellipticSeqLength hconn hell + 1 =
       (G.ellipticSupportListFrom hconn hell Finset.univ).length :=
   Nat.sub_add_cancel (List.length_pos_of_ne_nil
     (G.ellipticSupportListFrom_ne_nil hconn hell Finset.univ))
+
 @[simp] theorem ellipticSupport_of_gt (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) {i : ℕ} (hi : G.ellipticSeqLength hconn hell < i) :
     G.ellipticSupport hconn hell i = ∅ := by
@@ -761,6 +811,7 @@ theorem ellipticSeqLength_succ (G : ResolutionGraph ι) (hconn : G.IsConnected)
       | zero => simp at hk
       | succ m => simpa using ih m (by simp at hk; omega)
   exact haux _ i hlen
+
 @[simp] theorem ellipticCycle_of_gt (G : ResolutionGraph ι) (hconn : G.IsConnected)
     (hell : G.IsElliptic) {i : ℕ} (hi : G.ellipticSeqLength hconn hell < i) :
     G.ellipticCycle hconn hell i = 0 := by

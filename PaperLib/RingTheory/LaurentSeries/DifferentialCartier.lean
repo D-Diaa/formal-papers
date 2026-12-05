@@ -88,6 +88,7 @@ private theorem derivative_pow_noncomm {E : Type*} [Ring E] (P : E[X]) (m : ℕ)
     congr 1; refine sum_congr rfl fun k hk ↦ ?_; rw [mem_range] at hk
     rw [mul_assoc (P ^ k * Polynomial.derivative P), ← _root_.pow_succ,
       show m - 1 - k + 1 = m - k by omega]
+
 private theorem choose_pred_prime_zmod (p : ℕ) [Fact p.Prime] {k : ℕ} (hk : k ≤ p - 1) :
     ((p - 1).choose k : ZMod p) = (-1 : ZMod p) ^ k := by
   have hp : Nat.Prime p := Fact.out
@@ -105,6 +106,7 @@ private theorem choose_pred_prime_zmod (p : ℕ) [Fact p.Prime] {k : ℕ} (hk : 
       rw [(ZMod.natCast_eq_zero_iff _ _).mpr hdvd, Nat.cast_add] at hc; exact hc.symm
     rw [_root_.pow_succ, mul_neg, mul_one, ← ih (by omega)]
     exact eq_neg_of_add_eq_zero_right hsum
+
 private theorem ad_pow_pred_prime_eq_sum {R E : Type*} [CommRing R] [Ring E] [Algebra R E]
     (p : ℕ) [Fact p.Prime] [CharP E p] (U Y : E) :
     (LieAlgebra.ad R E U ^ (p - 1)) Y = ∑ k ∈ range p, U ^ k * Y * U ^ (p - 1 - k) := by
@@ -124,6 +126,7 @@ private theorem ad_pow_pred_prime_eq_sum {R E : Type*} [CommRing R] [Ring E] [Al
     · exact (Nat.Odd.sub_odd hodd odd_one).neg_one_pow
   simpa only [map_mul, map_natCast, map_pow, map_neg, map_one] using
     congrArg (ZMod.castHom (dvd_refl p) E) hz
+
 private theorem eval_one_pow_noncomm {E : Type*} [Ring E] (P : E[X]) (m : ℕ) :
     (P ^ m).eval 1 = (P.eval 1) ^ m := by
   induction m with
@@ -131,6 +134,7 @@ private theorem eval_one_pow_noncomm {E : Type*} [Ring E] (P : E[X]) (m : ℕ) :
   | succ m ih =>
     rw [_root_.pow_succ, _root_.pow_succ, ← ih]
     exact Polynomial.eval₂_mul_noncomm (RingHom.id E) 1 fun _ ↦ Commute.one_right _
+
 private theorem coeff_zero_pow_noncomm {E : Type*} [Ring E] (P : E[X]) (m : ℕ) :
     (P ^ m).coeff 0 = (P.coeff 0) ^ m := by
   rw [Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_zero_eq_eval_zero]
@@ -247,6 +251,7 @@ theorem derivationLieAlgebra.add_mulLeft_pow_char (p : ℕ) [Fact p.Prime] [Char
   have hadd_mul : LinearMap.mulLeft R ((D : A → A)^[p - 1] b) + LinearMap.mulLeft R (b ^ p) =
       LinearMap.mulLeft R ((D : A → A)^[p - 1] b + b ^ p) := by ext y; simp [add_mul]
   rw [hsum, hQ0, hQ1, hQp, _root_.pow_apply_eq_iterate, add_assoc, hadd_mul]
+
 /-- Evaluating `(D + LinearMap.mulLeft R b) ^ p` at `1` for `D ∈ TauCeti.derivationLieAlgebra R A`
 gives `D^[p - 1] b + b ^ p`. -/
 theorem derivationLieAlgebra.add_mulLeft_pow_char_one (p : ℕ) [Fact p.Prime] [CharP A p]
@@ -276,6 +281,7 @@ theorem toLinearMap_add_mulLeft_pow_char (δ : Derivation R A A) (p : ℕ) [Fact
   refine TauCeti.derivationLieAlgebra.add_mulLeft_pow_char p ?_ b
   rw [TauCeti.mem_derivationLieAlgebra]; intro x y
   simp only [coeFn_coe, δ.leibniz, smul_eq_mul]; ring
+
 /-- Evaluating `((δ : Module.End R A) + LinearMap.mulLeft R b) ^ p` at `1` yields
 `δ^[p - 1] b + b ^ p`. -/
 theorem toLinearMap_add_mulLeft_pow_char_one (δ : Derivation R A A) (p : ℕ) [Fact p.Prime]
@@ -297,6 +303,7 @@ theorem toIntLinearMap_add_mulLeft_pow_char {A : Type*} [CommRing A] (δ : Deriv
     ((δ : Module.End ℤ A) + LinearMap.mulLeft ℤ b) ^ p =
       (δ : Module.End ℤ A) ^ p + LinearMap.mulLeft ℤ ((δ : A → A)^[p - 1] b + b ^ p) :=
   δ.toLinearMap_add_mulLeft_pow_char p b
+
 /-- Evaluating `((δ : Module.End ℤ A) + LinearMap.mulLeft ℤ b) ^ p` at `1` for
 `δ : Derivation ℤ A A` yields `δ^[p - 1] b + b ^ p`. -/
 theorem toIntLinearMap_add_mulLeft_pow_char_one {A : Type*} [CommRing A] (δ : Derivation ℤ A A)
@@ -315,30 +322,36 @@ variable (R : Type*) [CommSemiring R] (p : ℕ) [Fact p.Prime]
 series in prime characteristic `p`, sending `∑ aₙ Xⁿ` to `∑ aₙ ^ p Xⁿ`. -/
 noncomputable def frobeniusMap [CharP R p] : R⸨X⸩ →+* R⸨X⸩ :=
   HahnSeries.mapRingHom (frobenius R p)
+
 /-- Explicit unfolding of `frobeniusMap` via `HahnSeries.mapRingHom (frobenius R p)`. -/
 theorem frobeniusMap_def [CharP R p] :
     frobeniusMap R p = HahnSeries.mapRingHom (frobenius R p) := by rfl
+
 /-- Coefficientwise formula `[X^n](Φ f) = ([X^n] f) ^ p` for `frobeniusMap`. -/
 @[simp, grind =] theorem coeff_frobeniusMap [CharP R p] (f : R⸨X⸩) (n : ℤ) :
     (frobeniusMap R p f).coeff n = f.coeff n ^ p := by
   rw [frobeniusMap_def, HahnSeries.coeff_mapRingHom, frobenius_def]
+
 /-- `frobeniusMap R p` maps `r X^n` to `(r ^ p) X^n`. -/
 @[simp, grind =] theorem frobeniusMap_single [CharP R p] (n : ℤ) (r : R) :
     frobeniusMap R p (single n r) = single n (r ^ p) := by
   ext m; by_cases hm : m = n
   · subst hm; simp
   · simp [coeff_single_of_ne hm, zero_pow (Fact.out : Nat.Prime p).ne_zero]
+
 /-- `frobeniusMap R p` extends `PowerSeries.map (frobenius R p)` along `R⟦X⟧ → R⸨X⸩`. -/
 @[simp, grind =] theorem frobeniusMap_coe [CharP R p] (g : R⟦X⟧) :
     frobeniusMap R p (g : R⸨X⸩) = (PowerSeries.map (frobenius R p) g : R⸨X⸩) := by
   rw [frobeniusMap_def, HahnSeries.mapRingHom_apply]
   exact HahnSeries.map_ofPowerSeries (frobenius R p) g
+
 /-- `frobeniusMap R p` commutes with exponent expansion `expand R d`. -/
 theorem frobeniusMap_expand [CharP R p] (d : ℕ+) (g : R⸨X⸩) :
     frobeniusMap R p (expand R d g) = expand R d (frobeniusMap R p g) := by
   ext n; by_cases hd : (d : ℤ) ∣ n
   · obtain ⟨k, rfl⟩ := hd; simp
   · simp [coeff_expand_of_not_dvd d _ hd, zero_pow (Fact.out : Nat.Prime p).ne_zero]
+
 /-- The **differential Cartier operator** `𝒞_p = Λ_{p, p - 1} : R⸨X⸩ →ₗ[R] R⸨X⸩` on formal Laurent
 series at a prime `p`, extracting coefficients at exponents `p * k + (p - 1)`. -/
 noncomputable def diffCartier : R⸨X⸩ →ₗ[R] R⸨X⸩ where
@@ -346,15 +359,18 @@ noncomputable def diffCartier : R⸨X⸩ →ₗ[R] R⸨X⸩ where
     ⟨p - 1, Nat.sub_lt (Fact.out : Nat.Prime p).pos zero_lt_one⟩
   map_add' f g := contract_add _ f g _
   map_smul' r f := contract_smul _ r f _
+
 /-- Explicit unfolding of `diffCartier` as `contract` at congruence class `p - 1`. -/
 theorem diffCartier_def (f : R⸨X⸩) :
     diffCartier R p f = contract (⟨p, (Fact.out : Nat.Prime p).pos⟩ : ℕ+) f
       ⟨p - 1, Nat.sub_lt (Fact.out : Nat.Prime p).pos zero_lt_one⟩ := by rfl
+
 /-- Coefficient formula `[X^k](𝒞_p f) = [X^{p k + p - 1}] f` for `diffCartier`. -/
 @[simp, grind =] theorem coeff_diffCartier (f : R⸨X⸩) (k : ℤ) :
     (diffCartier R p f).coeff k = f.coeff ((p : ℤ) * k + (p - 1 : ℕ)) :=
   coeff_contract (⟨p, (Fact.out : Nat.Prime p).pos⟩ : ℕ+) f
     ⟨p - 1, Nat.sub_lt (Fact.out : Nat.Prime p).pos zero_lt_one⟩ k
+
 /-- Shifted-exponent form `[X^k](𝒞_p f) = [X^{p(k + 1) - 1}] f` of `coeff_diffCartier`. -/
 theorem coeff_diffCartier_eq_mul_add_one_sub_one (f : R⸨X⸩) (k : ℤ) :
     (diffCartier R p f).coeff k = f.coeff ((p : ℤ) * (k + 1) - 1) := by
@@ -362,6 +378,7 @@ theorem coeff_diffCartier_eq_mul_add_one_sub_one (f : R⸨X⸩) (k : ℤ) :
   have hcast : ((p - 1 : ℕ) : ℤ) = (p : ℤ) - 1 := by
     simpa using Int.ofNat_sub (Fact.out : Nat.Prime p).pos
   rw [hcast]; ring
+
 /-- Action of `diffCartier R p` on a Laurent monomial `single m a`. -/
 @[simp] theorem diffCartier_single (m : ℤ) (a : R) :
     diffCartier R p (single m a) =
@@ -379,16 +396,19 @@ theorem coeff_diffCartier_eq_mul_add_one_sub_one (f : R⸨X⸩) (k : ℤ) :
   by_cases h : (p : ℤ) ∣ m + 1
   · rw [ite_eq_left (hdvd.mpr h), ite_eq_left h]; rfl
   · rw [ite_eq_right (hdvd.not.mpr h), ite_eq_right h]
+
 /-- The differential Cartier operator vanishes on `1`. -/
 @[simp] theorem diffCartier_one : diffCartier R p 1 = 0 := by
   have hp2 : 2 ≤ p := (Fact.out : Nat.Prime p).two_le
   have hndvd : ¬ (p : ℤ) ∣ (0 : ℤ) + 1 := by
     rw [zero_add]; exact fun h ↦ absurd (Int.le_of_dvd zero_lt_one h) (by omega)
   rw [← single_zero_one, diffCartier_single, ite_eq_right hndvd]
+
 /-- The formal residue `[X⁻¹] (𝒞_p f)` of `diffCartier R p f` equals `[X⁻¹] f`. -/
 theorem coeff_neg_one_diffCartier (f : R⸨X⸩) :
     (diffCartier R p f).coeff (-1) = f.coeff (-1) := by
   rw [coeff_diffCartier_eq_mul_add_one_sub_one, neg_add_cancel, mul_zero, zero_sub]
+
 /-- Exponent expansion `expand R d` bundled as an `R`-linear map for the canonical coefficientwise
 `R`-module structure on `R⸨X⸩`. -/
 noncomputable def expandLinearMap (d : ℕ+) : R⸨X⸩ →ₗ[R] R⸨X⸩ where
@@ -398,9 +418,11 @@ noncomputable def expandLinearMap (d : ℕ+) : R⸨X⸩ →ₗ[R] R⸨X⸩ where
     ext k; by_cases hd : (d : ℤ) ∣ k
     · obtain ⟨j, rfl⟩ := hd; simp
     · simp [coeff_expand_of_not_dvd d _ hd]
+
 /-- Applying `expandLinearMap R d` evaluates the exponent expansion `expand R d`. -/
 @[simp, grind =]
 theorem expandLinearMap_apply (d : ℕ+) (f : R⸨X⸩) : expandLinearMap R d f = expand R d f := by rfl
+
 /-- The differential Cartier operator vanishes on `p`-expanded series `E_p(f)`. -/
 @[simp] theorem diffCartier_expand (f : R⸨X⸩) :
     diffCartier R p (expand R (⟨p, (Fact.out : Nat.Prime p).pos⟩ : ℕ+) f) = 0 := by
@@ -410,10 +432,12 @@ theorem expandLinearMap_apply (d : ℕ+) (f : R⸨X⸩) : expandLinearMap R d f 
   change contract dp (expand R dp f) r = 0
   rw [contract_expand, ite_eq_right]
   intro h; have hval := congrArg Fin.val h; dsimp only [r, Fin.val_zero] at hval; omega
+
 /-- Projection formula `𝒞_p(E_p(f) * g) = f * 𝒞_p(g)` for the differential Cartier operator. -/
 @[simp] theorem diffCartier_expand_mul (f g : R⸨X⸩) :
     diffCartier R p (expand R (⟨p, (Fact.out : Nat.Prime p).pos⟩ : ℕ+) f * g) =
       f * diffCartier R p g := contract_expand_mul _ f g _
+
 /-- `diffCartier R p` is left inverse to `f ↦ X^{p - 1} * E_p(f)`. -/
 @[simp] theorem diffCartier_single_pred_mul_expand (f : R⸨X⸩) :
     diffCartier R p
@@ -432,6 +456,7 @@ variable (R : Type*) [CommRing R] (p : ℕ) [Fact p.Prime]
 theorem frobeniusMap_injective [CharP R p] [IsReduced R] :
     Function.Injective (frobeniusMap R p) :=
   HahnSeries.mapRingHom_injective (frobenius_inj R p)
+
 /-- The **characteristic-`p` normalized primitive** `ℐ_p : R⸨X⸩ →ₗ[R] R⸨X⸩`, defined
 coefficientwise by `[X^n](ℐ_p f) = ι_p(n) * [X^{n - 1}] f` where `ι_p(n) ∈ R` is the natural cast
 of the modular inverse `(n : ZMod p)⁻¹.val` (`0` when `p ∣ n`). -/
@@ -442,6 +467,7 @@ noncomputable def charPPrimitive : R⸨X⸩ →ₗ[R] R⸨X⸩ where
     exact hn (by rw [coeff_eq_zero_of_lt_order (by omega), mul_zero])
   map_add' f g := by ext n; simp [mul_add]
   map_smul' r f := by ext n; simp [mul_left_comm]
+
 /-- Explicit unfolding of `charPPrimitive` via `ofSuppBddBelow` and `ZMod` modular inverses. -/
 theorem charPPrimitive_def (f : R⸨X⸩) :
     charPPrimitive R p f =
@@ -449,14 +475,17 @@ theorem charPPrimitive_def (f : R⸨X⸩) :
         ⟨f.order + 1, fun n hn ↦ by
           rw [Function.mem_support] at hn; by_contra hlt
           exact hn (by rw [coeff_eq_zero_of_lt_order (by omega), mul_zero])⟩ := by rfl
+
 /-- Coefficient formula `[X^n](ℐ_p f) = ι_p(n) * [X^{n - 1}] f` for `charPPrimitive`. -/
 @[simp, grind =] theorem coeff_charPPrimitive (f : R⸨X⸩) (n : ℤ) :
     (charPPrimitive R p f).coeff n = ((n : ZMod p)⁻¹.val : R) * f.coeff (n - 1) := by
   rw [charPPrimitive_def]; exact congrFun coeff_ofSuppBddBelow n
+
 /-- At exponents divisible by `p`, the coefficient of `charPPrimitive R p f` vanishes. -/
 theorem coeff_charPPrimitive_of_dvd (f : R⸨X⸩) {n : ℤ} (hn : (p : ℤ) ∣ n) :
     (charPPrimitive R p f).coeff n = 0 := by
   have hz : (n : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd n p).mpr hn; simp [hz]
+
 /-- Action of `charPPrimitive R p` on a single monomial `a X^m`. -/
 @[simp] theorem charPPrimitive_single (m : ℤ) (a : R) :
     charPPrimitive R p (single m a) = single (m + 1) ((((m + 1 : ℤ) : ZMod p)⁻¹.val : R) * a) := by
@@ -484,6 +513,7 @@ noncomputable def kerDerivativeSubalgebra : Subalgebra R R⸨X⸩ where
   algebraMap_mem' r := by
     simpa only [Set.mem_ofPred_eq, TauCeti.laurentSeriesDerivation_apply] using
       (TauCeti.laurentSeriesDerivation R).map_algebraMap r
+
 variable {R} in
 /-- Membership in `kerDerivativeSubalgebra R` holds iff `derivative R f = 0`. -/
 @[simp, grind =] theorem mem_kerDerivativeSubalgebra_iff {f : R⸨X⸩} :
@@ -503,6 +533,7 @@ private theorem intCast_mul_zmod_inv_val (n : ℤ) :
       rw [ZMod.natCast_zmod_val, mul_inv_cancel₀ hne]
     simpa only [map_mul, map_intCast, map_natCast, map_one] using
       congrArg (ZMod.castHom (dvd_refl p) R) hz
+
 /-- **Universal Frobenius-expansion power formula**: over any commutative ring `R` of prime
 characteristic `p`, every Laurent series `f : R⸨X⸩` satisfies
 `f ^ p = expand R ⟨p, hp.pos⟩ (frobeniusMap R p f)`. -/
@@ -523,14 +554,17 @@ theorem pow_char_eq_expand_frobeniusMap (f : R⸨X⸩) :
   change single (p • f.order) 1 *
       ((PowerSeries.map (frobenius R p) (PowerSeries.expand dp dp.ne_zero fp) : R⟦X⟧) : R⸨X⸩) = _
   rw [hcoe, frobeniusMap_single, one_pow, expand_single, nsmul_eq_mul]; rfl
+
 /-- **Frobenius linearity of the differential Cartier operator**: over any commutative ring `R` of
 prime characteristic `p`, `𝒞_p(f ^ p * g) = Φ_{R⸨X⸩}(f) * 𝒞_p(g)`. -/
 theorem diffCartier_pow_char_mul (f g : R⸨X⸩) :
     diffCartier R p (f ^ p * g) = frobeniusMap R p f * diffCartier R p g := by
   rw [pow_char_eq_expand_frobeniusMap R p f, diffCartier_expand_mul]
+
 /-- The differential Cartier operator vanishes on `p`-th powers `f ^ p` in characteristic `p`. -/
 @[simp] theorem diffCartier_pow_char (f : R⸨X⸩) : diffCartier R p (f ^ p) = 0 := by
   rw [pow_char_eq_expand_frobeniusMap R p f, diffCartier_expand]
+
 variable {R} in
 /-- Over any commutative ring `R` of prime characteristic `p`, `derivative R f = 0` if and only if
 `f.coeff n = 0` whenever `¬ (p : ℤ) ∣ n`. -/
@@ -547,6 +581,7 @@ theorem derivative_eq_zero_iff_forall_not_dvd_coeff_eq_zero {f : R⸨X⸩} :
     · obtain ⟨k, rfl⟩ := hdvd
       rw [zsmul_eq_mul, Int.cast_mul, Int.cast_natCast, CharP.cast_eq_zero, zero_mul, zero_mul]
     · rw [h n hdvd, smul_zero]
+
 variable {R} in
 /-- Over any commutative ring `R` of prime characteristic `p`, `derivative R f = 0` if and only if
 `f` lies in `(expand R ⟨p, hp.pos⟩).range`. -/
@@ -556,6 +591,7 @@ theorem derivative_eq_zero_iff_mem_range_expand {f : R⸨X⸩} :
   rw [derivative_eq_zero_iff_forall_not_dvd_coeff_eq_zero p, mem_range_expand_iff dp]
   exact ⟨fun h n hn ↦ by_contra fun hndvd ↦ (mem_support _ _).mp hn (h n hndvd),
     fun h n hndvd ↦ by_contra fun hne ↦ hndvd (h n ((mem_support _ _).mpr hne))⟩
+
 /-- As `R`-submodules of `R⸨X⸩`, `ker (derivative R) = range (expandLinearMap R ⟨p, hp.pos⟩)`. -/
 theorem ker_derivative_eq_range_expandLinearMap :
     LinearMap.ker (derivative R : R⸨X⸩ →ₗ[R] R⸨X⸩) =
@@ -565,10 +601,12 @@ theorem ker_derivative_eq_range_expandLinearMap :
   rw [LinearMap.mem_ker, derivative_eq_zero_iff_mem_range_expand p, LinearMap.mem_range,
     AlgHom.mem_range]
   exact exists_congr fun g ↦ by rw [expandLinearMap_apply R dp g]
+
 /-- As `R`-subalgebras of `R⸨X⸩`, `kerDerivativeSubalgebra R = (expand R ⟨p, hp.pos⟩).range`. -/
 theorem kerDerivativeSubalgebra_eq_range_expand :
     kerDerivativeSubalgebra R = (expand R (⟨p, (Fact.out : Nat.Prime p).pos⟩ : ℕ+)).range := by
   ext f; exact derivative_eq_zero_iff_mem_range_expand p
+
 /-- Explicit `R`-algebra isomorphism `E_p : R⸨X⸩ ≃ₐ[R] kerDerivativeSubalgebra R` with inverse
 `Λ_{p, 0} = contract ⟨p, hp.pos⟩ · ⟨0, hp.pos⟩`. -/
 noncomputable def expandKerDerivativeAlgEquiv :
@@ -593,16 +631,19 @@ noncomputable def expandKerDerivativeAlgEquiv :
   map_mul' _ _ := by ext1; exact map_mul _ _ _
   map_add' _ _ := by ext1; exact map_add _ _ _
   commutes' r := by ext1; exact AlgHom.commutes _ r
+
 /-- The underlying Laurent series of `expandKerDerivativeAlgEquiv R p f` is `E_p(f)`. -/
 @[simp, grind =] theorem coe_expandKerDerivativeAlgEquiv (f : R⸨X⸩) :
     (expandKerDerivativeAlgEquiv R p f : R⸨X⸩) =
       expand R (⟨p, (Fact.out : Nat.Prime p).pos⟩ : ℕ+) f := by rfl
+
 /-- The inverse of `expandKerDerivativeAlgEquiv R p` applies the `0`-th congruence contraction
 `Λ_{p, 0}`. -/
 @[simp, grind =] theorem expandKerDerivativeAlgEquiv_symm_apply (g : kerDerivativeSubalgebra R) :
     (expandKerDerivativeAlgEquiv R p).symm g =
       contract (⟨p, (Fact.out : Nat.Prime p).pos⟩ : ℕ+) g.1 ⟨0, (Fact.out : Nat.Prime p).pos⟩ := by
   rfl
+
 /-- **Right homotopy identity for `charPPrimitive`**:
 `D(ℐ_p f) = f - X^{p - 1} E_p(𝒞_p f)` for every `f : R⸨X⸩`. -/
 theorem derivative_charPPrimitive (f : R⸨X⸩) :
@@ -627,6 +668,7 @@ theorem derivative_charPPrimitive (f : R⸨X⸩) :
       refine ⟨k + 1, ?_⟩
       change m - ((p - 1 : ℕ) : ℤ) = (p : ℤ) * k at hk; rw [hsub] at hk; linear_combination hk
     rw [ite_eq_right hdvd, one_mul, coeff_expand_of_not_dvd dp _ hndvd, sub_zero]
+
 /-- **Left homotopy identity for `charPPrimitive`**:
 `ℐ_p(D f) = f - E_p(Λ_{p, 0} f)` for every `f : R⸨X⸩`. -/
 theorem charPPrimitive_derivative (f : R⸨X⸩) :
@@ -648,15 +690,18 @@ theorem charPPrimitive_derivative (f : R⸨X⸩) :
     rw [coeff_expand_mul, coeff_contract]; simp [dp]
   · have hndvd : ¬ (dp : ℤ) ∣ n := hdvd
     rw [ite_eq_right hdvd, one_mul, coeff_expand_of_not_dvd dp _ hndvd, sub_zero]
+
 /-- `diffCartier R p` vanishes identically on formal derivatives. -/
 theorem diffCartier_derivative (f : R⸨X⸩) : diffCartier R p (derivative R f) = 0 := by
   ext k
   rw [coeff_diffCartier_eq_mul_add_one_sub_one, coeff_derivative_sub_one, HahnSeries.coeff_zero,
     zsmul_eq_mul, Int.cast_mul, Int.cast_natCast, CharP.cast_eq_zero, zero_mul, zero_mul]
+
 /-- `diffCartier R p` vanishes on the first Hasse derivative `hasseDeriv R 1 f`. -/
 @[simp] theorem diffCartier_hasseDeriv_one (f : R⸨X⸩) :
     diffCartier R p (hasseDeriv R 1 f) = 0 :=
   diffCartier_derivative R p f
+
 variable {R} in
 /-- **Exactness of `R⸨X⸩ →[D] R⸨X⸩ →[𝒞_p] R⸨X⸩`**: over any commutative ring `R` of prime
 characteristic `p`, `f` lies in `LinearMap.range (derivative R)` iff `diffCartier R p f = 0`. -/
@@ -664,11 +709,13 @@ theorem mem_range_derivative_iff_diffCartier_eq_zero {f : R⸨X⸩} :
     f ∈ LinearMap.range (derivative R : R⸨X⸩ →ₗ[R] R⸨X⸩) ↔ diffCartier R p f = 0 := by
   refine ⟨fun ⟨g, hg⟩ ↦ hg ▸ diffCartier_derivative R p g, fun hf ↦ ⟨charPPrimitive R p f, ?_⟩⟩
   rw [derivative_charPPrimitive R p f, hf, map_zero, mul_zero, sub_zero]
+
 /-- Over any commutative ring `R` of prime characteristic `p`,
 `LinearMap.range (derivative R) = LinearMap.ker (diffCartier R p)`. -/
 theorem range_derivative_eq_ker_diffCartier :
     LinearMap.range (derivative R : R⸨X⸩ →ₗ[R] R⸨X⸩) = LinearMap.ker (diffCartier R p) := by
   ext f; exact mem_range_derivative_iff_diffCartier_eq_zero p
+
 variable {R} in
 /-- Coefficientwise characterization of `LinearMap.range (derivative R)` in prime characteristic
 `p`: `f` is a formal derivative iff `f.coeff ((p : ℤ) * k - 1) = 0` for every `k : ℤ`. -/
@@ -681,6 +728,7 @@ theorem mem_range_derivative_iff_forall_coeff_mul_sub_one_eq_zero {f : R⸨X⸩}
     rwa [coeff_diffCartier_eq_mul_add_one_sub_one, sub_add_cancel, HahnSeries.coeff_zero] at hk
   · rw [coeff_diffCartier_eq_mul_add_one_sub_one, HahnSeries.coeff_zero]
     exact h (k + 1)
+
 /-- **Internal direct-sum decomposition `R⸨X⸩ = im(D) ⊕ X^{p - 1} im(E_p)`**: over any
 commutative ring `R` of prime characteristic `p`, `LinearMap.range (derivative R)` and
 `LinearMap.range (mulLeft (X^{p - 1}) ∘ₗ expandLinearMap R ⟨p, hp.pos⟩)` are complementary
@@ -704,6 +752,7 @@ theorem isCompl_range_derivative_mulLeft_single_expand :
       rw [derivative_charPPrimitive R p f, sub_add_cancel]
     rw [hsplit]
     exact Submodule.add_mem_sup ⟨charPPrimitive R p f, rfl⟩ ⟨diffCartier R p f, rfl⟩
+
 private theorem coeff_iterate_derivative_prod (k : ℕ) (f : R⸨X⸩) (m : ℤ) :
     ((derivative R)^[k] f).coeff m =
       ((∏ j ∈ range k, (m + 1 + (j : ℤ))) : ℤ) • f.coeff (m + k) := by
@@ -713,6 +762,7 @@ private theorem coeff_iterate_derivative_prod (k : ℕ) (f : R⸨X⸩) (m : ℤ)
     rw [Function.iterate_succ_apply, ih (derivative R f) m, coeff_derivative,
       prod_range_succ, smul_smul, show m + (k : ℤ) + 1 = m + 1 + (k : ℤ) by ring,
       show m + ((k + 1 : ℕ) : ℤ) = m + 1 + (k : ℤ) by push_cast; ring]
+
 private theorem prod_range_pred_prime_charP (m : ℤ) :
     (((∏ j ∈ range (p - 1), (m + 1 + (j : ℤ))) : ℤ) : R) =
       if (p : ℤ) ∣ m then -1 else 0 := by
@@ -746,6 +796,7 @@ private theorem prod_range_pred_prime_charP (m : ℤ) :
           _ = z := ZMod.natCast_zmod_val z
       rw [add_assoc, hcast]; simp [z]
     simpa only [map_intCast, map_zero] using congrArg (ZMod.castHom (dvd_refl p) R) hprod
+
 /-- **Wilson--Cartier `(p - 1)`-fold derivative identity**: over any commutative ring `R` of prime
 characteristic `p`, `(derivative R)^[p - 1] f = -expand R ⟨p, hp.pos⟩ (diffCartier R p f)`. -/
 theorem iterate_pred_derivative_eq_neg_expand_diffCartier (f : R⸨X⸩) :
@@ -764,6 +815,7 @@ theorem iterate_pred_derivative_eq_neg_expand_diffCartier (f : R⸨X⸩) :
     rw [coeff_expand_mul, coeff_diffCartier]
   · have hndvd : ¬ (dp : ℤ) ∣ m := hdvd
     rw [ite_eq_right hdvd, zero_mul, coeff_expand_of_not_dvd dp _ hndvd, neg_zero]
+
 /-- Over any commutative ring `R` of prime characteristic `p`, the `p`-th iterate of `derivative R`
 vanishes on every Laurent series. -/
 @[simp] theorem iterate_derivative_char_eq_zero (f : R⸨X⸩) : (derivative R)^[p] f = 0 := by
@@ -773,18 +825,27 @@ vanishes on every Laurent series. -/
     (derivative_eq_zero_iff_mem_range_expand p).mpr ⟨diffCartier R p f, rfl⟩
   rw [← Nat.sub_add_cancel hp, Function.iterate_succ_apply',
     iterate_pred_derivative_eq_neg_expand_diffCartier R p f, map_neg, hexp, neg_zero]
+
 /-- In `Module.End R R⸨X⸩`, `(derivative R) ^ p = 0` when `R` has prime characteristic `p`. -/
 @[simp] theorem derivative_pow_char : (derivative R : Module.End R R⸨X⸩) ^ p = 0 := by
   ext1 f
   rw [_root_.pow_apply_eq_iterate, iterate_derivative_char_eq_zero R p f, LinearMap.zero_apply]
 end KerImWilson
 
-/-! ### Cartier's Logarithmic Derivative Theorem -/
+/-!
+### Cartier's Logarithmic Derivative Theorem
+
+Over any commutative ring `R` of prime characteristic `p`, we prove the equivalence
+`diffCartier_eq_frobeniusMap_iff_iterate_pred_derivative_add_pow_eq_zero` and the forward Cartier
+laws for logarithmic derivatives of Laurent units. Over a field `K` of prime characteristic `p`,
+we establish the converse and the full three-way equivalence `tfae_mem_range_dlog`.
+-/
 section CartierDlog
 variable (R : Type*) [CommRing R] (p : ℕ) [Fact p.Prime] [CharP R p]
 private theorem derivative_mem_derivationLieAlgebra :
     (derivative R : Module.End R R⸨X⸩) ∈ TauCeti.derivationLieAlgebra R R⸨X⸩ := by
   rw [TauCeti.mem_derivationLieAlgebra]; intro x y; rw [derivative_mul]
+
 variable {R} in
 /-- Over any commutative ring `R` of prime characteristic `p`, `𝒞_p g = Φ_{R⸨X⸩} g` if and only if
 `D^[p - 1] g + g ^ p = 0`. -/
@@ -794,6 +855,7 @@ theorem diffCartier_eq_frobeniusMap_iff_iterate_pred_derivative_add_pow_eq_zero 
   rw [iterate_pred_derivative_eq_neg_expand_diffCartier R p g,
     pow_char_eq_expand_frobeniusMap R p g, neg_add_eq_zero,
     (expand_injective (R := R) dp).eq_iff]
+
 /-- **Cartier's Differential Equation for Logarithmic Derivatives**: over any commutative ring `R`
 of prime characteristic `p`, every Laurent unit `u : R⸨X⸩ˣ` satisfies
 `(derivative R)^[p - 1] (dlog u) + (dlog u) ^ p = 0`. -/
@@ -817,6 +879,7 @@ of prime characteristic `p`, every Laurent unit `u : R⸨X⸩ˣ` satisfies
   rw [hdlog, ← hfn]
   exact haux _ hmod (TauCeti.laurentSeriesDerivation R)
     (by rw [hfn]; exact iterate_derivative_char_eq_zero R p (u : R⸨X⸩))
+
 /-- **Cartier Fixed-Point Law for Logarithmic Derivatives**: over any commutative ring `R` of prime
 characteristic `p`, every Laurent unit `u : R⸨X⸩ˣ` satisfies
 `diffCartier R p (dlog u) = frobeniusMap R p (dlog u)`. -/
@@ -859,6 +922,7 @@ private theorem exists_dlog_of_iterate_pred_derivative_add_pow_eq_zero {g : K⸨
   have hu_inv : ((u⁻¹ : K⸨X⸩ˣ) : K⸨X⸩) = w := rfl
   rw [dlog_def, hu_val, hu_inv, derivative_inv, hdw]
   field_simp [hw_ne]
+
 /-- **Cartier's Logarithmic Derivative Theorem**: over a field `K` of prime characteristic `p`,
 for any Laurent series `g : K⸨X⸩`, the following three conditions are equivalent:
 1. `∃ u : K⸨X⸩ˣ, dlog u = g`;
@@ -873,6 +937,7 @@ theorem tfae_mem_range_dlog (g : K⸨X⸩) :
   tfae_have 2 ↔ 3 := diffCartier_eq_frobeniusMap_iff_iterate_pred_derivative_add_pow_eq_zero p g
   tfae_have 3 → 1 := exists_dlog_of_iterate_pred_derivative_add_pow_eq_zero p
   tfae_finish
+
 /-- Over a field `K` of prime characteristic `p`, `g : K⸨X⸩` is the logarithmic derivative of a
 unit if and only if `diffCartier K p g = frobeniusMap K p g`. -/
 theorem exists_dlog_eq_iff_diffCartier_eq_frobeniusMap (g : K⸨X⸩) :
@@ -880,6 +945,7 @@ theorem exists_dlog_eq_iff_diffCartier_eq_frobeniusMap (g : K⸨X⸩) :
   ⟨fun ⟨u, hu⟩ ↦ hu ▸ diffCartier_dlog K p u,
    fun h ↦ exists_dlog_of_iterate_pred_derivative_add_pow_eq_zero p
      ((diffCartier_eq_frobeniusMap_iff_iterate_pred_derivative_add_pow_eq_zero p g).mp h)⟩
+
 /-- Over a field `K` of prime characteristic `p`, `g : K⸨X⸩` is the logarithmic derivative of a
 unit if and only if `(derivative K)^[p - 1] g + g ^ p = 0`. -/
 theorem exists_dlog_eq_iff_iterate_pred_derivative_add_pow_eq_zero (g : K⸨X⸩) :
@@ -897,6 +963,7 @@ theorem exists_dlog_eq_single_neg_one_zmod_three :
       diffCartier (ZMod 3) 3 (single (-1) 1) = frobeniusMap (ZMod 3) 3 (single (-1) 1) := by
   have hd : dlog (singleUnit (ZMod 3) 1) = single (-1) 1 := by simp
   exact ⟨⟨singleUnit (ZMod 3) 1, hd⟩, hd ▸ diffCartier_dlog (ZMod 3) 3 (singleUnit (ZMod 3) 1)⟩
+
 /-- Over `ZMod 3`, the double pole `X⁻² = single (-2) 1` has `diffCartier = 0` while
 `frobeniusMap = single (-2) 1 ≠ 0`, so it is **not** in the range of `dlog`. -/
 theorem not_exists_dlog_eq_single_neg_two_zmod_three :

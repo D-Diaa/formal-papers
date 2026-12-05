@@ -307,9 +307,13 @@ instance instSMulReal : SMul ℝ (ConicalFun V) where
         (abs_nonneg a)⟩⟩
 
 @[simp] theorem zero_apply (x : V) : (0 : ConicalFun V) x = 0 := (rfl)
+
 @[simp] theorem add_apply (f g : ConicalFun V) (x : V) : (f + g) x = f x + g x := (rfl)
+
 @[simp] theorem neg_apply (f : ConicalFun V) (x : V) : (-f) x = -f x := (rfl)
+
 @[simp] theorem sub_apply (f g : ConicalFun V) (x : V) : (f - g) x = f x - g x := (rfl)
+
 @[simp] theorem smul_apply (a : ℝ) (f : ConicalFun V) (x : V) : (a • f) x = a * f x := (rfl)
 
 /-- Additive commutative group structure on `ConicalFun V`. -/
@@ -406,6 +410,7 @@ def sup (f g : ConicalFun V) : ConicalFun V :=
       abs_max_le_weighted (norm_nonneg x) (f.abs_apply_le_norm_mul x) (g.abs_apply_le_norm_mul x)⟩⟩
 
 @[simp] theorem inf_apply (f g : ConicalFun V) (x : V) : f.inf g x = min (f x) (g x) := (rfl)
+
 @[simp] theorem sup_apply (f g : ConicalFun V) (x : V) : f.sup g x = max (f x) (g x) := (rfl)
 
 /-- Precomposition of a conical function with a continuous linear map. -/
@@ -557,9 +562,13 @@ instance instSMulReal : SMul ℝ (LinearGrowthFun V) where
         (abs_nonneg a)⟩⟩
 
 @[simp] theorem zero_apply (x : V) : (0 : LinearGrowthFun V) x = 0 := (rfl)
+
 @[simp] theorem add_apply (f g : LinearGrowthFun V) (x : V) : (f + g) x = f x + g x := (rfl)
+
 @[simp] theorem neg_apply (f : LinearGrowthFun V) (x : V) : (-f) x = -f x := (rfl)
+
 @[simp] theorem sub_apply (f g : LinearGrowthFun V) (x : V) : (f - g) x = f x - g x := (rfl)
+
 @[simp] theorem smul_apply (a : ℝ) (f : LinearGrowthFun V) (x : V) : (a • f) x = a * f x := (rfl)
 
 /-- Additive commutative group structure on `LinearGrowthFun V`. -/
@@ -671,7 +680,9 @@ def const (c : ℝ) : LinearGrowthFun V :=
       (abs_nonneg c)⟩⟩
 
 @[simp] theorem inf_apply (f g : LinearGrowthFun V) (x : V) : f.inf g x = min (f x) (g x) := (rfl)
+
 @[simp] theorem sup_apply (f g : LinearGrowthFun V) (x : V) : f.sup g x = max (f x) (g x) := (rfl)
+
 @[simp] theorem const_apply (c : ℝ) (x : V) : (const c : LinearGrowthFun V) x = c := (rfl)
 
 /-- The norm of a constant function `LinearGrowthFun.const c` equals `|c|`. -/

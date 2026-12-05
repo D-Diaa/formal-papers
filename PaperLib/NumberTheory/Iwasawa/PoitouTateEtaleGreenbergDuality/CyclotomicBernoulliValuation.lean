@@ -228,23 +228,31 @@ theorem eval_bncDenomSeries_zero {l : ℕ} [Fact l.Prime] (u : ℤ_[l]ˣ) :
 private theorem padicValNat_eq_fact {l : ℕ} [hp : Fact l.Prime] (n : ℕ) :
     padicValNat l n = n.factorization l :=
   Nat.padicValNat_def.trans (Nat.factorization_def n hp.out).symm
+
 private theorem padicValNat_mul_eq {l a b : ℕ} [Fact l.Prime] (ha : a ≠ 0) (hb : b ≠ 0) :
     padicValNat l (a * b) = padicValNat l a + padicValNat l b := by
   rw [padicValNat_eq_fact, padicValNat_eq_fact, padicValNat_eq_fact,
     Nat.factorization_mul ha hb, Finsupp.coe_add, Pi.add_apply]
+
 private theorem padicValNat_prime_pow_eq {l : ℕ} [hp : Fact l.Prime] (k : ℕ) :
     padicValNat l (l ^ k) = k := by rw [Nat.padicValNat_def, multiplicity_base_pow hp.out.one_lt k]
+
 private theorem padicValNat_self_eq {l : ℕ} [hp : Fact l.Prime] : padicValNat l l = 1 := by
   rw [Nat.padicValNat_def, Nat.multiplicity_self hp.out.one_lt]
+
 private theorem padicValNat_of_not_dvd {l n : ℕ} (h : ¬ l ∣ n) : padicValNat l n = 0 := by
   rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h]
+
 private theorem padicInt_coe_ne_zero {l : ℕ} [Fact l.Prime] {x : ℤ_[l]} (hx : x ≠ 0) :
     (x : ℚ_[l]) ≠ 0 := fun h0 ↦ hx (PadicInt.ext h0)
+
 private theorem padicValRat_nat (l n : ℕ) :
     padicValRat l (n : ℚ) = (padicValNat l n : ℤ) := by
   rw [padicValRat.of_nat, ← Nat.padicValNat_def]
+
 private theorem padicValRat_int_eq_zero {l : ℕ} {z : ℤ} (h : ¬ (l : ℤ) ∣ z) :
     padicValRat l (z : ℚ) = 0 := by simp [padicValRat.of_int, padicValInt.eq_zero_of_not_dvd h]
+
 private theorem padic_norm_inv_rat {l : ℕ} [Fact l.Prime] {q : ℚ} (hq : q ≠ 0) :
     ‖(q : ℚ_[l])‖⁻¹ = (l : ℝ) ^ (padicValRat l q) := by
   rw [Padic.norm_eq_zpow_neg_valuation (Rat.cast_ne_zero.mpr hq), Padic.valuation_ratCast,
@@ -581,11 +589,17 @@ def ratZetaOdd (i : ℕ) : ℚ := - bernoulli i / (i : ℚ)
 
 private theorem bernoulli_four_eq : bernoulli 4 = -1 / 30 := by
   norm_num [bernoulli, bernoulli'_four]
+
 private theorem b3_eq : bernoulli 3 = 0 := bernoulli_eq_zero_of_odd (by decide) (by decide)
+
 private theorem b5_eq : bernoulli 5 = 0 := bernoulli_eq_zero_of_odd (by decide) (by decide)
+
 private theorem b7_eq : bernoulli 7 = 0 := bernoulli_eq_zero_of_odd (by decide) (by decide)
+
 private theorem b9_eq : bernoulli 9 = 0 := bernoulli_eq_zero_of_odd (by decide) (by decide)
+
 private theorem b11_eq : bernoulli 11 = 0 := bernoulli_eq_zero_of_odd (by decide) (by decide)
+
 private theorem bernoulli_six_eq : bernoulli 6 = 1 / 42 := by
   have h := sum_bernoulli 7
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add] at h
@@ -593,6 +607,7 @@ private theorem bernoulli_six_eq : bernoulli 6 = 1 / 42 := by
     show Nat.choose 7 6 = 7 from rfl, b3_eq, bernoulli_four_eq, b5_eq] at h
   norm_num at h
   linarith
+
 private theorem bernoulli_eight_eq : bernoulli 8 = -1 / 30 := by
   have h := sum_bernoulli 9
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add] at h
@@ -601,6 +616,7 @@ private theorem bernoulli_eight_eq : bernoulli 8 = -1 / 30 := by
     b5_eq, bernoulli_six_eq, b7_eq] at h
   norm_num at h
   linarith
+
 private theorem bernoulli_ten_eq : bernoulli 10 = 5 / 66 := by
   have h := sum_bernoulli 11
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add] at h
@@ -610,6 +626,7 @@ private theorem bernoulli_ten_eq : bernoulli 10 = 5 / 66 := by
     bernoulli_eight_eq, b9_eq] at h
   norm_num at h
   linarith
+
 private theorem bernoulli_twelve_eq : bernoulli 12 = -691 / 2730 := by
   have h := sum_bernoulli 13
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add] at h

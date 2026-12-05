@@ -1005,10 +1005,10 @@ theorem shearedGraph_props {m : ℕ} {ρ : ℝ} (hρ : 0 < ρ)
   exact ⟨ρ', hρ'_pos, min_le_right _ _, hmap_ball, h_an, h0, hfd⟩
 
 /-- Inductive holomorphic shear elimination of pluriharmonic terms through degree `N` for `m ≤ 1`.
-Produces a global holomorphic polynomial `H` (`H 0 = 0`, `fderiv ℂ H 0 = 0`) and homogeneous
-pluriharmonic-free `BivarMixedPoly` terms `Q j` (`2 ≤ j ≤ N`) such that the sheared slice
-`z' ↦ shearedGraph φ H (0, z')` matches `∑ j ∈ Icc 2 N, hermitianPart (Q j) (tangEmbed m z')`
-up to `O(‖z'‖ ^ (N + 1))`. -/
+Produces an entire function `H` (`AnalyticOnNhd ℂ H univ`, `H 0 = 0`, `fderiv ℂ H 0 = 0`) and
+homogeneous pluriharmonic-free `BivarMixedPoly` terms `Q j` (`2 ≤ j ≤ N`) such that the sheared
+slice `z' ↦ shearedGraph φ H (0, z')` matches
+`∑ j ∈ Finset.Icc 2 N, hermitianPart (Q j) (tangEmbed m z')` up to `O(‖z'‖ ^ (N + 1))`. -/
 theorem exists_holoShear_elim {m : ℕ} (hm : m ≤ 1) {ρ : ℝ} (hρ : 0 < ρ)
     {φ : ℝ × EuclideanSpace ℂ (Fin (m + 1)) → ℝ}
     (hφ_an : AnalyticOnNhd ℝ φ (ball (0 : ℝ × EuclideanSpace ℂ (Fin (m + 1))) ρ))

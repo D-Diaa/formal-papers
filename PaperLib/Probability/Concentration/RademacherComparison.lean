@@ -146,8 +146,11 @@ section RademacherMajorization
 private def radSign (b : Bool) : ℝ := if b then 1 else -1
 
 @[simp] private lemma radSign_true : radSign true = 1 := rfl
+
 @[simp] private lemma radSign_false : radSign false = -1 := rfl
+
 @[simp] private lemma radSign_not (b : Bool) : radSign (!b) = -radSign b := by cases b <;> simp
+
 @[simp] private lemma radSign_sq (b : Bool) : radSign b ^ 2 = 1 := by cases b <;> norm_num
 
 private noncomputable def fairCoin : Measure Bool :=

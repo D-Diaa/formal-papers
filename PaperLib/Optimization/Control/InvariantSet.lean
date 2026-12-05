@@ -67,10 +67,13 @@ def IsPositiveInvariantSet (g : X → X) (𝕏 Ω : Set X) : Prop :=
 /-- Definitional characterization of `Dynamics.IsPositiveInvariantSet`. -/
 theorem isPositiveInvariantSet_def (g : X → X) (𝕏 Ω : Set X) :
     IsPositiveInvariantSet g 𝕏 Ω = (Ω ⊆ 𝕏 ∧ ∀ x ∈ Ω, g x ∈ Ω) := rfl
+
 @[simp, grind =] lemma isPositiveInvariantSet_iff {g : X → X} {𝕏 Ω : Set X} :
     IsPositiveInvariantSet g 𝕏 Ω ↔ Ω ⊆ 𝕏 ∧ ∀ x ∈ Ω, g x ∈ Ω := Iff.rfl
+
 lemma IsPositiveInvariantSet.subset {g : X → X} {𝕏 Ω : Set X}
     (h : IsPositiveInvariantSet g 𝕏 Ω) : Ω ⊆ 𝕏 := h.1
+
 lemma IsPositiveInvariantSet.mapsTo {g : X → X} {𝕏 Ω : Set X}
     (h : IsPositiveInvariantSet g 𝕏 Ω) : Set.MapsTo g Ω Ω := h.2
 
@@ -82,11 +85,14 @@ def IsRobustPositiveInvariantSet (g : X → W → X) (𝕏 : Set X) (𝕎 : Set 
 /-- Definitional characterization of `Dynamics.IsRobustPositiveInvariantSet`. -/
 theorem isRobustPositiveInvariantSet_def (g : X → W → X) (𝕏 : Set X) (𝕎 : Set W) (Ω : Set X) :
     IsRobustPositiveInvariantSet g 𝕏 𝕎 Ω = (Ω ⊆ 𝕏 ∧ ∀ x ∈ Ω, ∀ w ∈ 𝕎, g x w ∈ Ω) := rfl
+
 @[simp, grind =]
 lemma isRobustPositiveInvariantSet_iff {g : X → W → X} {𝕏 : Set X} {𝕎 : Set W} {Ω : Set X} :
     IsRobustPositiveInvariantSet g 𝕏 𝕎 Ω ↔ Ω ⊆ 𝕏 ∧ ∀ x ∈ Ω, ∀ w ∈ 𝕎, g x w ∈ Ω := Iff.rfl
+
 lemma IsRobustPositiveInvariantSet.subset {g : X → W → X} {𝕏 : Set X} {𝕎 : Set W} {Ω : Set X}
     (h : IsRobustPositiveInvariantSet g 𝕏 𝕎 Ω) : Ω ⊆ 𝕏 := h.1
+
 lemma IsRobustPositiveInvariantSet.step_mem {g : X → W → X} {𝕏 : Set X} {𝕎 : Set W} {Ω : Set X}
     (h : IsRobustPositiveInvariantSet g 𝕏 𝕎 Ω) {x : X} (hx : x ∈ Ω) {w : W} (hw : w ∈ 𝕎) :
     g x w ∈ Ω := h.2 x hx w hw
@@ -99,11 +105,14 @@ def IsControlInvariantSet (f : X → U → X) (𝕏 : Set X) (𝕌 : Set U) (Ω 
 /-- Definitional characterization of `Dynamics.IsControlInvariantSet`. -/
 theorem isControlInvariantSet_def (f : X → U → X) (𝕏 : Set X) (𝕌 : Set U) (Ω : Set X) :
     IsControlInvariantSet f 𝕏 𝕌 Ω = (Ω ⊆ 𝕏 ∧ ∀ x ∈ Ω, ∃ u ∈ 𝕌, f x u ∈ Ω) := rfl
+
 @[simp, grind =]
 lemma isControlInvariantSet_iff {f : X → U → X} {𝕏 : Set X} {𝕌 : Set U} {Ω : Set X} :
     IsControlInvariantSet f 𝕏 𝕌 Ω ↔ Ω ⊆ 𝕏 ∧ ∀ x ∈ Ω, ∃ u ∈ 𝕌, f x u ∈ Ω := Iff.rfl
+
 lemma IsControlInvariantSet.subset {f : X → U → X} {𝕏 : Set X} {𝕌 : Set U} {Ω : Set X}
     (h : IsControlInvariantSet f 𝕏 𝕌 Ω) : Ω ⊆ 𝕏 := h.1
+
 lemma IsControlInvariantSet.exists_step_mem {f : X → U → X} {𝕏 : Set X} {𝕌 : Set U} {Ω : Set X}
     (h : IsControlInvariantSet f 𝕏 𝕌 Ω) {x : X} (hx : x ∈ Ω) : ∃ u ∈ 𝕌, f x u ∈ Ω := h.2 x hx
 
@@ -118,13 +127,16 @@ theorem isRobustControlInvariantSet_def (f : X → U → W → X) (𝕏 : Set X)
     (Ω : Set X) :
     IsRobustControlInvariantSet f 𝕏 𝕌 𝕎 Ω =
       (Ω ⊆ 𝕏 ∧ ∀ x ∈ Ω, ∃ u ∈ 𝕌, ∀ w ∈ 𝕎, f x u w ∈ Ω) := rfl
+
 @[simp, grind =]
 lemma isRobustControlInvariantSet_iff {f : X → U → W → X} {𝕏 : Set X} {𝕌 : Set U} {𝕎 : Set W}
     {Ω : Set X} :
     IsRobustControlInvariantSet f 𝕏 𝕌 𝕎 Ω ↔
       Ω ⊆ 𝕏 ∧ ∀ x ∈ Ω, ∃ u ∈ 𝕌, ∀ w ∈ 𝕎, f x u w ∈ Ω := Iff.rfl
+
 lemma IsRobustControlInvariantSet.subset {f : X → U → W → X} {𝕏 : Set X} {𝕌 : Set U} {𝕎 : Set W}
     {Ω : Set X} (h : IsRobustControlInvariantSet f 𝕏 𝕌 𝕎 Ω) : Ω ⊆ 𝕏 := h.1
+
 lemma IsRobustControlInvariantSet.exists_step_mem {f : X → U → W → X} {𝕏 : Set X} {𝕌 : Set U}
     {𝕎 : Set W} {Ω : Set X} (h : IsRobustControlInvariantSet f 𝕏 𝕌 𝕎 Ω) {x : X} (hx : x ∈ Ω) :
     ∃ u ∈ 𝕌, ∀ w ∈ 𝕎, f x u w ∈ Ω := h.2 x hx
@@ -235,6 +247,7 @@ def robustPrecursorAut (g : X → W → X) (𝕎 : Set W) (Ω : Set X) : Set X :
 /-- Definitional characterization of `Dynamics.robustPrecursorAut`. -/
 theorem robustPrecursorAut_def (g : X → W → X) (𝕎 : Set W) (Ω : Set X) :
     robustPrecursorAut g 𝕎 Ω = {x | ∀ w ∈ 𝕎, g x w ∈ Ω} := rfl
+
 @[simp, grind =] lemma mem_robustPrecursorAut_iff {g : X → W → X} {𝕎 : Set W} {Ω : Set X} {x : X} :
     x ∈ robustPrecursorAut g 𝕎 Ω ↔ ∀ w ∈ 𝕎, g x w ∈ Ω := Iff.rfl
 
@@ -268,8 +281,10 @@ def robustPrecursorAutIter (g : X → W → X) (𝕏 : Set X) (𝕎 : Set W) : �
 theorem robustPrecursorAutIter_def (g : X → W → X) (𝕏 : Set X) (𝕎 : Set W) :
     robustPrecursorAutIter g 𝕏 𝕎 = Nat.rec 𝕏 (fun _ Ω ↦ robustPrecursorAut g 𝕎 Ω ∩ Ω) := by
   funext k; induction k with | zero => rfl | succ k ih => simp only [robustPrecursorAutIter, ih]
+
 @[simp, grind =] lemma robustPrecursorAutIter_zero (g : X → W → X) (𝕏 : Set X) (𝕎 : Set W) :
     robustPrecursorAutIter g 𝕏 𝕎 0 = 𝕏 := rfl
+
 @[simp, grind =]
 lemma robustPrecursorAutIter_succ (g : X → W → X) (𝕏 : Set X) (𝕎 : Set W) (k : ℕ) :
     robustPrecursorAutIter g 𝕏 𝕎 (k + 1) =
@@ -345,6 +360,7 @@ def robustPrecursorCtrl (f : X → U → W → X) (𝕌 : Set U) (𝕎 : Set W) 
 /-- Definitional characterization of `Dynamics.robustPrecursorCtrl`. -/
 theorem robustPrecursorCtrl_def (f : X → U → W → X) (𝕌 : Set U) (𝕎 : Set W) (Ω : Set X) :
     robustPrecursorCtrl f 𝕌 𝕎 Ω = {x | ∃ u ∈ 𝕌, ∀ w ∈ 𝕎, f x u w ∈ Ω} := rfl
+
 @[simp, grind =]
 lemma mem_robustPrecursorCtrl_iff {f : X → U → W → X} {𝕌 : Set U} {𝕎 : Set W} {Ω : Set X}
     {x : X} : x ∈ robustPrecursorCtrl f 𝕌 𝕎 Ω ↔ ∃ u ∈ 𝕌, ∀ w ∈ 𝕎, f x u w ∈ Ω := Iff.rfl
@@ -380,9 +396,11 @@ theorem robustPrecursorCtrlIter_def (f : X → U → W → X) (𝕏 : Set X) (�
     robustPrecursorCtrlIter f 𝕏 𝕌 𝕎 =
       Nat.rec 𝕏 (fun _ Ω ↦ robustPrecursorCtrl f 𝕌 𝕎 Ω ∩ Ω) := by
   funext k; induction k with | zero => rfl | succ k ih => simp only [robustPrecursorCtrlIter, ih]
+
 @[simp, grind =]
 lemma robustPrecursorCtrlIter_zero (f : X → U → W → X) (𝕏 : Set X) (𝕌 : Set U) (𝕎 : Set W) :
     robustPrecursorCtrlIter f 𝕏 𝕌 𝕎 0 = 𝕏 := rfl
+
 @[simp, grind =]
 lemma robustPrecursorCtrlIter_succ (f : X → U → W → X) (𝕏 : Set X) (𝕌 : Set U) (𝕎 : Set W)
     (k : ℕ) :
@@ -569,9 +587,11 @@ theorem disturbanceTrajectory_def (A : Matrix n_x n_x R) (B : Matrix n_x n_u R)
     disturbanceTrajectory A B E x₀ u w =
       Nat.rec x₀ (fun k xk ↦ A *ᵥ xk + B *ᵥ u k + E *ᵥ w k) := by
   funext k; induction k with | zero => rfl | succ k ih => simp only [disturbanceTrajectory, ih]
+
 @[simp, grind =] lemma disturbanceTrajectory_zero (A : Matrix n_x n_x R) (B : Matrix n_x n_u R)
     (E : Matrix n_x n_w R) (x₀ : n_x → R) (u : ℕ → n_u → R) (w : ℕ → n_w → R) :
     disturbanceTrajectory A B E x₀ u w 0 = x₀ := rfl
+
 @[simp, grind =] lemma disturbanceTrajectory_succ (A : Matrix n_x n_x R) (B : Matrix n_x n_u R)
     (E : Matrix n_x n_w R) (x₀ : n_x → R) (u : ℕ → n_u → R) (w : ℕ → n_w → R) (k : ℕ) :
     disturbanceTrajectory A B E x₀ u w (k + 1) =
@@ -711,9 +731,11 @@ def causalDisturbanceFeedback (p : ℕ → n_u → R) (P : ℕ → ℕ → Matri
 theorem causalDisturbanceFeedback_def (p : ℕ → n_u → R) (P : ℕ → ℕ → Matrix n_u n_s R)
     (s : ℕ → n_s → R) :
     causalDisturbanceFeedback p P s = fun k ↦ p k + ∑ j ∈ Finset.range k, P k j *ᵥ s j := rfl
+
 @[simp, grind =] lemma causalDisturbanceFeedback_apply (p : ℕ → n_u → R)
     (P : ℕ → ℕ → Matrix n_u n_s R) (s : ℕ → n_s → R) (k : ℕ) :
     causalDisturbanceFeedback p P s k = p k + ∑ j ∈ Finset.range k, P k j *ᵥ s j := rfl
+
 /-- At step `0`, causal affine disturbance feedback reduces to the open-loop term `p 0`. -/
 lemma causalDisturbanceFeedback_zero (p : ℕ → n_u → R) (P : ℕ → ℕ → Matrix n_u n_s R)
     (s : ℕ → n_s → R) : causalDisturbanceFeedback p P s 0 = p 0 := by
@@ -745,9 +767,11 @@ theorem nominalDisturbanceTraj_def (A : Matrix n_x n_x R) (B : Matrix n_x n_u R)
     nominalDisturbanceTraj A B E x₀ p y =
       Nat.rec x₀ (fun k xk ↦ A *ᵥ xk + B *ᵥ p k + E *ᵥ y k) := by
   funext k; induction k with | zero => rfl | succ k ih => simp only [nominalDisturbanceTraj, ih]
+
 @[simp, grind =] lemma nominalDisturbanceTraj_zero (A : Matrix n_x n_x R) (B : Matrix n_x n_u R)
     (E : Matrix n_x n_w R) (x₀ : n_x → R) (p : ℕ → n_u → R) (y : ℕ → n_w → R) :
     nominalDisturbanceTraj A B E x₀ p y 0 = x₀ := rfl
+
 @[simp, grind =] lemma nominalDisturbanceTraj_succ (A : Matrix n_x n_x R) (B : Matrix n_x n_u R)
     (E : Matrix n_x n_w R) (x₀ : n_x → R) (p : ℕ → n_u → R) (y : ℕ → n_w → R) (k : ℕ) :
     nominalDisturbanceTraj A B E x₀ p y (k + 1) =
@@ -781,10 +805,12 @@ theorem disturbanceSensitivityMatrix_def (A : Matrix n_x n_x R) (B : Matrix n_x 
   funext k j; induction k generalizing j with
   | zero => rfl
   | succ k ih => simp only [disturbanceSensitivityMatrix, ih]
+
 @[simp, grind =] lemma disturbanceSensitivityMatrix_zero (A : Matrix n_x n_x R)
     (B : Matrix n_x n_u R) (E : Matrix n_x n_w R) (P : ℕ → ℕ → Matrix n_u n_s R)
     (Y : ℕ → Matrix n_w n_s R) (j : ℕ) :
     disturbanceSensitivityMatrix A B E P Y 0 j = 0 := rfl
+
 @[simp, grind =] lemma disturbanceSensitivityMatrix_succ_self (A : Matrix n_x n_x R)
     (B : Matrix n_x n_u R) (E : Matrix n_x n_w R) (P : ℕ → ℕ → Matrix n_u n_s R)
     (Y : ℕ → Matrix n_w n_s R) (k : ℕ) :
@@ -822,6 +848,7 @@ theorem closedLoopFeedbackOffset_def (A : Matrix n_x n_x R) (B : Matrix n_x n_u 
     (y : ℕ → n_w → R) :
     closedLoopFeedbackOffset A B E K b x₀ y =
       fun k ↦ K *ᵥ disturbanceTrajectory (A + B * K) B E x₀ b y k + b k := rfl
+
 @[simp, grind =] lemma closedLoopFeedbackOffset_apply (A : Matrix n_x n_x R)
     (B : Matrix n_x n_u R) (E : Matrix n_x n_w R) (K : Matrix n_u n_x R) (b : ℕ → n_u → R)
     (x₀ : n_x → R) (y : ℕ → n_w → R) (k : ℕ) :
@@ -839,6 +866,7 @@ theorem closedLoopFeedbackGain_def (A : Matrix n_x n_x R) (B : Matrix n_x n_u R)
     (E : Matrix n_x n_w R) (K : Matrix n_u n_x R) (Y : ℕ → Matrix n_w n_s R) :
     closedLoopFeedbackGain A B E K Y =
       fun k j ↦ K * disturbanceSensitivityMatrix (A + B * K) B E (fun _ _ ↦ 0) Y k j := rfl
+
 @[simp, grind =] lemma closedLoopFeedbackGain_apply (A : Matrix n_x n_x R) (B : Matrix n_x n_u R)
     (E : Matrix n_x n_w R) (K : Matrix n_u n_x R) (Y : ℕ → Matrix n_w n_s R) (k j : ℕ) :
     closedLoopFeedbackGain A B E K Y k j =

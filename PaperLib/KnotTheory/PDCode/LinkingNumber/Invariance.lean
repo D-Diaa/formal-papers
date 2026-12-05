@@ -51,6 +51,7 @@ private theorem ite_congr_left {P Q : Prop} [Decidable P] [Decidable Q] (hPQ : P
     (hab : a = b) : (if P then a else 0) = if Q then b else 0 := by
   by_cases hQ : Q <;> [rw [ite_eq_left (hPQ.mpr hQ), ite_eq_left hQ, hab];
     rw [ite_eq_right (mt hPQ.mp hQ), ite_eq_right hQ]]
+
 private theorem hEdge_eq_map {D : OrientedPDCode n} {E : OrientedPDCode m}
     (β : D.Component → E.Component) (g : Fin (4 * n) → Fin (4 * m))
     (hori : ∀ x, E.orientation (g x) = D.orientation x)
@@ -63,6 +64,7 @@ private theorem hEdge_eq_map {D : OrientedPDCode n} {E : OrientedPDCode m}
       componentOfHalfEdge_of_orientation_false D ho, hout]; exact congrArg _ (Subtype.ext (hedge h))
   · rw [componentOfHalfEdge_of_orientation_true E ((hori h).trans ho),
       componentOfHalfEdge_of_orientation_true D ho, hout ⟨h, ho⟩]
+
 private theorem ou_eq_of_crossing {D : OrientedPDCode n} {E : OrientedPDCode m}
     (β : D.Component → E.Component) (i : Fin n) (j : Fin m) (hp : E.overPair j = D.overPair i)
     (h01 : ∀ s, s = 0 ∨ s = 1 →
@@ -72,9 +74,11 @@ private theorem ou_eq_of_crossing {D : OrientedPDCode n} {E : OrientedPDCode m}
       exact h01 _ (by cases D.overPair i <;> simp),
    by rw [underComponent_eq_crossing, underComponent_eq_crossing, hp]
       exact h01 _ (by cases D.overPair i <;> simp)⟩
+
 private abbrev PreservesWL {D : OrientedPDCode n} {E : OrientedPDCode m}
     (β : D.Component ≃ E.Component) : Prop := (∀ K, E.componentWrithe (β K) = D.componentWrithe K) ∧
   ∀ K L, E.overLinkingNumber (β K) (β L) = D.overLinkingNumber K L
+
 private noncomputable def collapseMap {D : OrientedPDCode n} {E : OrientedPDCode m}
     (f : Fin (4 * m) → D.Component) (ht : ∀ x, f (E.crossingTurn x) = f x)
     (he : ∀ x, f (E.edgePair.val x) = f x)
@@ -84,11 +88,13 @@ private noncomputable def collapseMap {D : OrientedPDCode n} {E : OrientedPDCode
       SameCycle.apply_eq_of_apply_eq (f := fun z ↦ f z.val) hxy fun z ↦ by
         have hz : (E.componentPermOutgoing z).val = E.toPDCode.componentPerm z.val := by simp
         rw [hz, componentPerm_apply, ht, he]) iso
+
 private theorem collapseMap_hEdge {D : OrientedPDCode n} {E : OrientedPDCode m}
     (f : Fin (4 * m) → D.Component) (ht : ∀ x, f (E.crossingTurn x) = f x)
     (he : ∀ x, f (E.edgePair.val x) = f x) (iso : Fin E.crossinglessComponentCount → D.Component)
     (x : Fin (4 * m)) : collapseMap f ht he iso (E.componentOfHalfEdge x) = f x := by
   cases ho : E.orientation x <;> simp [collapseMap, ho, componentOfOutgoing_def, he]
+
 private noncomputable def collapseEquiv {D : OrientedPDCode n} {E : OrientedPDCode m}
     (hc : E.toPDCode.componentCount = D.toPDCode.componentCount) (f : Fin (4 * m) → D.Component)
     (ht : ∀ x, f (E.crossingTurn x) = f x) (he : ∀ x, f (E.edgePair.val x) = f x)
@@ -96,6 +102,7 @@ private noncomputable def collapseEquiv {D : OrientedPDCode n} {E : OrientedPDCo
     (hs : Function.Surjective (collapseMap f ht he iso)) : D.Component ≃ E.Component :=
   (Equiv.ofBijective _ ((Nat.bijective_iff_surjective_and_card _).mpr
     ⟨hs, by rw [card_component, card_component, hc]⟩)).symm
+
 private theorem collapseEquiv_symm_hEdge {D : OrientedPDCode n} {E : OrientedPDCode m}
     (hc : E.toPDCode.componentCount = D.toPDCode.componentCount) (f : Fin (4 * m) → D.Component)
     (ht : ∀ x, f (E.crossingTurn x) = f x) (he : ∀ x, f (E.edgePair.val x) = f x)
@@ -103,6 +110,7 @@ private theorem collapseEquiv_symm_hEdge {D : OrientedPDCode n} {E : OrientedPDC
     (hs : Function.Surjective (collapseMap f ht he iso)) (x : Fin (4 * m)) :
     (collapseEquiv hc f ht he iso hs).symm (E.componentOfHalfEdge x) = f x :=
   collapseMap_hEdge f ht he iso x
+
 private theorem preservesWL_of_crossingEquiv {D : OrientedPDCode n} {E : OrientedPDCode m}
     (β : D.Component ≃ E.Component) (σ : Fin n ≃ Fin m)
     (hcomp : ∀ i, E.overComponent (σ i) = β (D.overComponent i) ∧
@@ -116,6 +124,7 @@ private theorem preservesWL_of_crossingEquiv {D : OrientedPDCode n} {E : Oriente
                   ← σ.sum_comp]
                 exact Finset.sum_congr rfl fun i _ ↦
                   ite_congr_left (by simp [(hcomp i).1, (hcomp i).2]) (hsign i)⟩
+
 private theorem preservesWL_of_cancelling_pair {D : OrientedPDCode n} {E : OrientedPDCode (n + 2)}
     (β : D.Component ≃ E.Component)
     (hold : ∀ i : Fin n, E.overComponent i.castSucc.castSucc = β (D.overComponent i) ∧
@@ -140,6 +149,7 @@ private theorem preservesWL_of_cancelling_pair {D : OrientedPDCode n} {E : Orien
       hpair _ _ _ _ (by rw [hover_new, hunder_new]) hsign_new, add_zero]
     exact Finset.sum_congr rfl fun i _ ↦
       ite_congr_left (by simp [(hold i).1, (hold i).2]) (hsign_old i)⟩
+
 private theorem exists_equiv_relabel (D : OrientedPDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : ∃ β : D.Component ≃ (D.relabel half cross).Component, PreservesWL β :=
   have hcomp (x : Fin (4 * n)) : (D.relabel half cross).componentOfHalfEdge (half x) =
@@ -150,6 +160,7 @@ private theorem exists_equiv_relabel (D : OrientedPDCode n) (half : Fin (4 * n) 
   ⟨D.relabelComponentEquiv half cross, preservesWL_of_crossingEquiv _ cross
     (fun i ↦ ou_eq_of_crossing _ i (cross i) (by simp) fun s _ ↦ by
       rw [relabel_toPDCode, crossing_relabel, Equiv.symm_apply_apply, hcomp]) (fun _ ↦ by simp)⟩
+
 private theorem exists_equiv_rotateCrossing (D : OrientedPDCode n) (i : Fin n) :
     ∃ β : D.Component ≃ (D.rotateCrossing i).Component, PreservesWL β := by
   let β := D.componentEquiv (D.rotateCrossing i) ((Equiv.refl _).subtypeEquiv fun _ ↦ by simp)
@@ -175,6 +186,7 @@ private theorem exists_equiv_rotateCrossing (D : OrientedPDCode n) (i : Fin n) :
           hslot j 0 1 (.inl ⟨rfl, rfl⟩)],
      by rw [Equiv.refl_apply, underComponent_eq_crossing, underComponent_eq_crossing, hcomp,
           hslot j 1 0 (.inr ⟨rfl, rfl⟩)]⟩) (fun _ ↦ by simp)⟩
+
 private theorem overLinkingNumber_of_self_crossing {D : OrientedPDCode n}
     {E : OrientedPDCode (n + 1)} (β : D.Component ≃ E.Component)
     (hold : ∀ i : Fin n, E.overComponent i.castSucc = β (D.overComponent i) ∧
@@ -188,6 +200,7 @@ private theorem overLinkingNumber_of_self_crossing {D : OrientedPDCode n}
     ite_eq_right (fun ⟨h1, h2⟩ ↦ β.injective.ne hKL ((h1.symm.trans hself).trans h2)), add_zero]
   exact Finset.sum_congr rfl fun i _ ↦
     ite_congr_left (by simp [(hold i).1, (hold i).2]) (hsign_old i)
+
 private theorem exists_equiv_reidemeisterOne (D : OrientedPDCode n) (h : Fin (4 * n)) (b : Bool) :
     ∃ β : D.Component ≃ (D.reidemeisterOne h b).Component,
       ∀ K L, (D.reidemeisterOne h b).overLinkingNumber (β K) (β L) = D.overLinkingNumber K L := by
@@ -221,6 +234,7 @@ private theorem exists_equiv_reidemeisterOne (D : OrientedPDCode n) (h : Fin (4 
     (fun i ↦ ou_eq_of_crossing β i i.castSucc (by simp [E]) fun s _ ↦ hold i s)
     (D.crossingSign_reidemeisterOne_castSucc h b)
     (by rw [overComponent_eq_crossing, underComponent_eq_crossing, hlast, hlast])⟩
+
 private theorem overLinkingNumber_adjoinKink (D : OrientedPDCode n) (o b : Bool)
     (K L : (D.adjoinCircle o).Component) :
     (D.adjoinKink o b).overLinkingNumber (D.adjoinKinkComponentEquiv o b K)
@@ -248,11 +262,13 @@ private theorem overLinkingNumber_adjoinKink (D : OrientedPDCode n) (o b : Bool)
         simp [C, E, crossing_apply], hinl]) (fun _ ↦ by simp)
     (by rw [overComponent_eq_crossing, underComponent_eq_crossing]
         simp only [E, toPDCode_adjoinKink, adjoinKink_crossing_last, hinr]) K L
+
 private def claspSlotMap {α : Type*} (old : Fin (4 * n) → α) (c₁ c₂ : α)
     (x : Fin (4 * (n + 2))) : α := match (halfEdgeSuccEquiv (n + 1)).symm x with
   | .inl y => match (halfEdgeSuccEquiv n).symm y with
     | .inl z => old z | .inr s => if s = 0 ∨ s = 2 then c₁ else c₂
   | .inr s => if s = 1 ∨ s = 3 then c₁ else c₂
+
 private theorem exists_clasp_equiv (C : OrientedPDCode n) (E : OrientedPDCode (n + 2)) (b : Bool)
     (hc : E.toPDCode.componentCount = C.toPDCode.componentCount) (c₁ c₂ : C.Component)
     (iso : Fin E.crossinglessComponentCount → C.Component)
@@ -308,6 +324,7 @@ private theorem exists_clasp_equiv (C : OrientedPDCode n) (E : OrientedPDCode (n
         exact hnew 0 1 (.inl ⟨rfl, rfl⟩))
     (by rw [underComponent_eq_crossing, underComponent_eq_crossing]
         exact hnew 1 0 (.inr ⟨rfl, rfl⟩)) hsign_new⟩
+
 private theorem exists_equiv_insertClasp (D : OrientedPDCode n) (p q : Fin (4 * n)) (b : Bool)
     (hqp : q ≠ p) (hqe : q ≠ D.edgePair.val p) :
     ∃ β : D.Component ≃ (D.insertClasp p q b hqp hqe).Component, PreservesWL β :=
@@ -328,6 +345,7 @@ private theorem exists_equiv_insertClasp (D : OrientedPDCode n) (p q : Fin (4 * 
     (fun _ ↦ by simp) ⟨by simp, by simp⟩ (fun _ ↦ by simp)
     (D.crossingSign_insertClasp_last p q b hqp hqe)
     (fun i ↦ .inr (.inr ⟨Fin.cast (by simp) i, congrArg Sum.inr (Fin.ext (by simp))⟩))
+
 private theorem exists_equiv_insertCircleClasp (D : OrientedPDCode n) (p : Fin (4 * n))
     (o b : Bool) : ∃ β : (D.adjoinCircle o).Component ≃ (D.insertCircleClasp p o b).Component,
       PreservesWL β :=
@@ -358,6 +376,7 @@ private theorem exists_equiv_insertCircleClasp (D : OrientedPDCode n) (p : Fin (
     induction j using Fin.lastCases with
     | last => exact .inr (.inl rfl)
     | cast j => exact .inr (.inr ⟨Fin.cast (by simp) j, congrArg Sum.inr (Fin.ext (by simp))⟩))
+
 private theorem exists_equiv_adjoinTwoCircleClasp (D : OrientedPDCode n) (o₁ o₂ b : Bool) :
     ∃ β : ((D.adjoinCircle o₁).adjoinCircle o₂).Component ≃
         (D.adjoinTwoCircleClasp o₁ o₂ b).Component, PreservesWL β := by
@@ -415,6 +434,7 @@ private theorem exists_equiv_adjoinTwoCircleClasp (D : OrientedPDCode n) (o₁ o
         | last => exact .inl rfl
         | cast j =>
           exact .inr (.inr ⟨Fin.cast (by simp) j, congrArg Sum.inr (Fin.ext (by simp))⟩))
+
 private theorem exists_equiv_reidemeisterThree (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n)
     (h : D.HasReidemeisterThreeTriangleArcs c) :
     ∃ β : D.Component ≃ (D.reidemeisterThree c).Component, PreservesWL β := by
@@ -474,17 +494,20 @@ private theorem exists_equiv_reidemeisterThree (D : OrientedPDCode n) (c : Fin 3
       rw [hcross _ _ hs, Equiv.swap_apply_self])
     (fun i ↦ by
       simpa [E] using D.crossingSign_reidemeisterThree c h (Equiv.swap (c 0) (c 2) i))⟩
+
 private theorem totalSelfWrithe_eq_of_equiv {D : OrientedPDCode n} {E : OrientedPDCode m}
     (β : D.Component ≃ E.Component)
     (hw : ∀ K, E.componentWrithe (β K) = D.componentWrithe K) :
     E.totalSelfWrithe = D.totalSelfWrithe := E.finsum_componentWrithe.symm.trans
   ((finsum_comp_equiv β).symm.trans ((finsum_congr hw).trans D.finsum_componentWrithe))
+
 private theorem doubledTotalLinkingNumber_eq_of_equiv {D : OrientedPDCode n} {E : OrientedPDCode m}
     (β : D.Component ≃ E.Component)
     (hlk : ∀ K L, E.overLinkingNumber (β K) (β L) = D.overLinkingNumber K L) :
     E.doubledTotalLinkingNumber = D.doubledTotalLinkingNumber := by
   rw [← E.finsum_overLinkingNumber, ← D.finsum_overLinkingNumber, ← finsum_comp_equiv β]
   exact finsum_congr fun K ↦ (finsum_comp_equiv β).symm.trans (finsum_congr (hlk K))
+
 /-- Adjoining a crossing-free circle leaves total self-writhe unchanged. -/
 @[simp] theorem totalSelfWrithe_adjoinCircle (D : OrientedPDCode n) (o : Bool) :
     (D.adjoinCircle o).totalSelfWrithe = D.totalSelfWrithe := by
@@ -502,35 +525,42 @@ private theorem doubledTotalLinkingNumber_eq_of_equiv {D : OrientedPDCode n} {E 
     (by rw [overComponent_eq_crossing, overComponent_eq_crossing, underComponent_eq_crossing,
             underComponent_eq_crossing]; simp [crossing_apply, hcomp])
     (D.crossingSign_adjoinCircle o i)
+
 /-- Relabelling half-edges and crossings preserves total self-writhe. -/
 @[simp] theorem totalSelfWrithe_relabel (D : OrientedPDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).totalSelfWrithe = D.totalSelfWrithe :=
   let ⟨β, hw, _⟩ := exists_equiv_relabel D half cross; totalSelfWrithe_eq_of_equiv β hw
+
 /-- Rotating the starting slot of a crossing preserves total self-writhe. -/
 @[simp] theorem totalSelfWrithe_rotateCrossing (D : OrientedPDCode n) (i : Fin n) :
     (D.rotateCrossing i).totalSelfWrithe = D.totalSelfWrithe :=
   let ⟨β, hw, _⟩ := exists_equiv_rotateCrossing D i; totalSelfWrithe_eq_of_equiv β hw
+
 /-- Two-arc Reidemeister II clasp insertion preserves total self-writhe. -/
 @[simp] theorem totalSelfWrithe_insertClasp (D : OrientedPDCode n) (p q : Fin (4 * n)) (b : Bool)
     (hqp : q ≠ p) (hqe : q ≠ D.edgePair.val p) :
     (D.insertClasp p q b hqp hqe).totalSelfWrithe = D.totalSelfWrithe :=
   let ⟨β, hw, _⟩ := exists_equiv_insertClasp D p q b hqp hqe; totalSelfWrithe_eq_of_equiv β hw
+
 /-- Circle-and-arc Reidemeister II clasp insertion preserves total self-writhe. -/
 @[simp] theorem totalSelfWrithe_insertCircleClasp (D : OrientedPDCode n) (p : Fin (4 * n))
     (o b : Bool) : (D.insertCircleClasp p o b).totalSelfWrithe = D.totalSelfWrithe :=
   let ⟨β, hw, _⟩ := exists_equiv_insertCircleClasp D p o b
   (totalSelfWrithe_eq_of_equiv β hw).trans (totalSelfWrithe_adjoinCircle D o)
+
 /-- Two-circle Reidemeister II clasp insertion preserves total self-writhe. -/
 @[simp] theorem totalSelfWrithe_adjoinTwoCircleClasp (D : OrientedPDCode n) (o₁ o₂ b : Bool) :
     (D.adjoinTwoCircleClasp o₁ o₂ b).totalSelfWrithe = D.totalSelfWrithe :=
   let ⟨β, hw, _⟩ := exists_equiv_adjoinTwoCircleClasp D o₁ o₂ b
   (totalSelfWrithe_eq_of_equiv β hw).trans (((D.adjoinCircle o₁).totalSelfWrithe_adjoinCircle
     o₂).trans (D.totalSelfWrithe_adjoinCircle o₁))
+
 /-- Performing a Reidemeister III triangle move preserves total self-writhe. -/
 @[simp] theorem totalSelfWrithe_reidemeisterThree (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n)
     (h : D.HasReidemeisterThreeTriangleArcs c) :
     (D.reidemeisterThree c).totalSelfWrithe = D.totalSelfWrithe :=
   let ⟨β, hw, _⟩ := exists_equiv_reidemeisterThree D c h; totalSelfWrithe_eq_of_equiv β hw
+
 /-- Every oriented regular move preserves self-writhes, over-linking, and doubled linking. -/
 theorem IsRegularMove.exists_componentEquiv_componentWrithe_and_overLinkingNumber
     {x y : Σ n, OrientedPDCode n} (h : IsRegularMove x y) :
@@ -558,11 +588,13 @@ theorem IsRegularMove.exists_componentEquiv_componentWrithe_and_overLinkingNumbe
     (fun D p o b ↦ up (exists_equiv_insertCircleClasp D p o b))
     (fun D o₁ o₂ b ↦ up (exists_equiv_adjoinTwoCircleClasp D o₁ o₂ b))
     (fun D c htri ↦ up (exists_equiv_reidemeisterThree D c htri.arcs))
+
 /-- Every elementary oriented regular move preserves `totalSelfWrithe`. -/
 theorem IsRegularMove.totalSelfWrithe_eq {x y : Σ n, OrientedPDCode n} (h : IsRegularMove x y) :
     x.2.totalSelfWrithe = y.2.totalSelfWrithe :=
   let ⟨β, hw, _, _⟩ := h.exists_componentEquiv_componentWrithe_and_overLinkingNumber
   (totalSelfWrithe_eq_of_equiv β hw).symm
+
 /-- Oriented regular isotopy preserves component self-writhes and pairwise linking numbers. -/
 theorem RegularEquiv.exists_componentEquiv_componentWrithe_and_overLinkingNumber
     {D : OrientedPDCode n} {D' : OrientedPDCode m} (h : RegularEquiv D D') :
@@ -583,11 +615,13 @@ theorem RegularEquiv.exists_componentEquiv_componentWrithe_and_overLinkingNumber
       ⟨β₁.trans β₂, fun K ↦ (hw₂ (β₁ K)).trans (hw₁ K),
         fun K L ↦ (h1₂ (β₁ K) (β₁ L)).trans (h1₁ K L),
         fun K L ↦ (h2₂ (β₁ K) (β₁ L)).trans (h2₁ K L)⟩)
+
 /-- Oriented regular isotopy preserves `totalSelfWrithe`. -/
 theorem RegularEquiv.totalSelfWrithe_eq {D : OrientedPDCode n} {D' : OrientedPDCode m}
     (h : RegularEquiv D D') : D.totalSelfWrithe = D'.totalSelfWrithe :=
   RegularEquiv.eq_of_isRegularMove (fun x ↦ x.2.totalSelfWrithe)
     (fun _ _ hm ↦ hm.totalSelfWrithe_eq) h
+
 /-- Every oriented Reidemeister move induces a component bijection preserving linking numbers. -/
 theorem IsReidemeisterMove.exists_componentEquiv_overLinkingNumber
     {x y : Σ n, OrientedPDCode n} (h : IsReidemeisterMove x y) :
@@ -618,11 +652,13 @@ theorem IsReidemeisterMove.exists_componentEquiv_overLinkingNumber
     | rotateCrossing | reidemeisterThree => exact absurd .rfl hmod
     | insertClasp | insertCircleClasp | adjoinTwoCircleClasp =>
       exact absurd (Nat.add_mod_right _ 2).symm hmod
+
 /-- Every elementary oriented Reidemeister move preserves `doubledTotalLinkingNumber`. -/
 theorem IsReidemeisterMove.doubledTotalLinkingNumber_eq {x y : Σ n, OrientedPDCode n}
     (h : IsReidemeisterMove x y) : x.2.doubledTotalLinkingNumber = y.2.doubledTotalLinkingNumber :=
   let ⟨β, hlk⟩ := h.exists_componentEquiv_overLinkingNumber
   (doubledTotalLinkingNumber_eq_of_equiv β fun K L ↦ (hlk K L).1).symm
+
 /-- `ReidemeisterEquiv D D'` induces a component bijection preserving linking numbers. -/
 theorem ReidemeisterEquiv.exists_componentEquiv_overLinkingNumber
     {D : OrientedPDCode n} {D' : OrientedPDCode m} (h : ReidemeisterEquiv D D') :
@@ -640,17 +676,20 @@ theorem ReidemeisterEquiv.exists_componentEquiv_overLinkingNumber
     (fun _ _ ⟨β₁, hβ₁⟩ ⟨β₂, hβ₂⟩ ↦ ⟨β₁.trans β₂, fun K L ↦
       ⟨(hβ₂ (β₁ K) (β₁ L)).1.trans (hβ₁ K L).1,
         (hβ₂ (β₁ K) (β₁ L)).2.trans (hβ₁ K L).2⟩⟩)
+
 /-- Reidemeister-equivalent oriented PD-codes have equal doubled total linking numbers. -/
 theorem ReidemeisterEquiv.doubledTotalLinkingNumber_eq {D : OrientedPDCode n}
     {D' : OrientedPDCode m} (h : ReidemeisterEquiv D D') :
     D.doubledTotalLinkingNumber = D'.doubledTotalLinkingNumber :=
   ReidemeisterEquiv.eq_of_isReidemeisterMove (fun x ↦ x.2.doubledTotalLinkingNumber)
     (fun _ _ hm ↦ hm.doubledTotalLinkingNumber_eq) h
+
 /-- Reidemeister-equivalent oriented PD-codes have equal off-diagonal over-linking multisets. -/
 theorem ReidemeisterEquiv.overLinkingMultiset_eq {D : OrientedPDCode n} {D' : OrientedPDCode m}
     (h : ReidemeisterEquiv D D') : D.overLinkingMultiset = D'.overLinkingMultiset :=
   let ⟨β, hβ⟩ := h.exists_componentEquiv_overLinkingNumber
   (overLinkingMultiset_eq_of_componentEquiv β fun K L ↦ (hβ K L).1).symm
+
 /-- Reidemeister-equivalent oriented PD-codes have equal off-diagonal doubled linking multisets. -/
 theorem ReidemeisterEquiv.doubledLinkingMultiset_eq {D : OrientedPDCode n} {D' : OrientedPDCode m}
     (h : ReidemeisterEquiv D D') : D.doubledLinkingMultiset = D'.doubledLinkingMultiset :=
@@ -662,15 +701,19 @@ end Invariance
 /-- The over-component of the unique crossing of `nonplanarOneCrossing`. -/
 noncomputable def nonplanarOneCrossingOverComponent : nonplanarOneCrossing.Component :=
   nonplanarOneCrossing.overComponent 0
+
 /-- Defining equation for `TauCeti.OrientedPDCode.nonplanarOneCrossingOverComponent`. -/
 theorem nonplanarOneCrossingOverComponent_def :
     nonplanarOneCrossingOverComponent = nonplanarOneCrossing.overComponent 0 := (rfl)
+
 /-- The under-component of the unique crossing of `nonplanarOneCrossing`. -/
 noncomputable def nonplanarOneCrossingUnderComponent : nonplanarOneCrossing.Component :=
   nonplanarOneCrossing.underComponent 0
+
 /-- Defining equation for `TauCeti.OrientedPDCode.nonplanarOneCrossingUnderComponent`. -/
 theorem nonplanarOneCrossingUnderComponent_def :
     nonplanarOneCrossingUnderComponent = nonplanarOneCrossing.underComponent 0 := (rfl)
+
 private theorem componentPermOutgoing_nonplanarOneCrossing :
     nonplanarOneCrossing.componentPermOutgoing = 1 := by
   apply Equiv.ext; intro x; apply Subtype.ext
@@ -686,10 +729,12 @@ private theorem componentPermOutgoing_nonplanarOneCrossing :
     halfEdge_nonplanarOneCrossing, Perm.one_apply] at hturn
   rw [hturn, Perm.one_apply, ← hs]; congr 2; rcases of_decide_eq_true hx with rfl | rfl <;>
     rw [oppositeCrossingSlot_apply, Perm.mul_apply] <;> decide
+
 private theorem crossingSign_nonplanarOneCrossing : nonplanarOneCrossing.crossingSign 0 = 1 := by
   rw [crossingSign_def, crossing_apply, crossing_apply, halfEdge_nonplanarOneCrossing,
     Perm.one_apply, Perm.one_apply, orientation_nonplanarOneCrossing,
     orientation_nonplanarOneCrossing, overPair_nonplanarOneCrossing]; decide
+
 /-- The over- and under-strands of `nonplanarOneCrossing` lie in distinct link components. -/
 theorem nonplanarOneCrossingOverComponent_ne_underComponent :
     nonplanarOneCrossingOverComponent ≠ nonplanarOneCrossingUnderComponent := by
@@ -702,12 +747,14 @@ theorem nonplanarOneCrossingOverComponent_ne_underComponent :
     ne_eq, componentOfOutgoing_eq_iff, componentPermOutgoing_nonplanarOneCrossing,
     sameCycle_one, Subtype.mk.injEq, edgePair_nonplanarOneCrossing,
     (crossingSlotEquiv 1).apply_eq_iff_eq]; decide
+
 /-- On `nonplanarOneCrossing`, `overLinkingNumber` from over- to under-component equals `1`. -/
 @[simp] theorem overLinkingNumber_nonplanarOneCrossing_over_under :
     nonplanarOneCrossing.overLinkingNumber nonplanarOneCrossingOverComponent
       nonplanarOneCrossingUnderComponent = 1 := by
   rw [overLinkingNumber_of_ne nonplanarOneCrossingOverComponent_ne_underComponent, Fin.sum_univ_one,
     ite_eq_left ⟨rfl, rfl⟩, crossingSign_nonplanarOneCrossing]
+
 /-- On `nonplanarOneCrossing`, `overLinkingNumber` from under- to over-component equals `0`. -/
 @[simp] theorem overLinkingNumber_nonplanarOneCrossing_under_over :
     nonplanarOneCrossing.overLinkingNumber nonplanarOneCrossingUnderComponent
@@ -715,16 +762,19 @@ theorem nonplanarOneCrossingOverComponent_ne_underComponent :
   rw [overLinkingNumber_of_ne nonplanarOneCrossingOverComponent_ne_underComponent.symm,
     Fin.sum_univ_one,
     ite_eq_right fun h ↦ nonplanarOneCrossingOverComponent_ne_underComponent h.1]
+
 /-- The doubled total linking number of `nonplanarOneCrossing` equals `1` (odd). -/
 @[simp] theorem doubledTotalLinkingNumber_nonplanarOneCrossing :
     nonplanarOneCrossing.doubledTotalLinkingNumber = 1 := by
   rw [doubledTotalLinkingNumber_def, Fin.sum_univ_one, ← nonplanarOneCrossingOverComponent_def,
     ← nonplanarOneCrossingUnderComponent_def, ite_eq_left
       nonplanarOneCrossingOverComponent_ne_underComponent, crossingSign_nonplanarOneCrossing]
+
 /-- `nonplanarOneCrossing` is chiral: it is not Reidemeister equivalent to its mirror image. -/
 theorem not_reidemeisterEquiv_nonplanarOneCrossing_mirror :
     ¬ ReidemeisterEquiv nonplanarOneCrossing nonplanarOneCrossing.mirror := by
   intro h; have hlk := h.doubledTotalLinkingNumber_eq; simp at hlk
+
 /-- `nonplanarOneCrossing` is not Reidemeister equivalent to any crossing-free unlink. -/
 theorem not_reidemeisterEquiv_nonplanarOneCrossing_unlink (ms : Multiset Bool) :
     ¬ ReidemeisterEquiv nonplanarOneCrossing (unlink ms) := by

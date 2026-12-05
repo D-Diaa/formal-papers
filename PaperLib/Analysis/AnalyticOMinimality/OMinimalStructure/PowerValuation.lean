@@ -46,9 +46,11 @@ namespace OMinimalStructure
 `(a, +∞)` is definable in `D`. -/
 def IsEventuallyDefinableFun (D : OMinimalStructure) (f : ℝ → ℝ) : Prop :=
   ∃ a : ℝ, D.IsDefinableFun {x : Fin 1 → ℝ | a < x 0} (fun x ↦ f (x 0))
+
 lemma isEventuallyDefinableFun_def (D : OMinimalStructure) (f : ℝ → ℝ) :
     D.IsEventuallyDefinableFun f =
       ∃ a : ℝ, D.IsDefinableFun {x : Fin 1 → ℝ | a < x 0} (fun x ↦ f (x 0)) := rfl
+
 @[simp, grind =] lemma isEventuallyDefinableFun_iff {D : OMinimalStructure} {f : ℝ → ℝ} :
     D.IsEventuallyDefinableFun f ↔
       ∃ a : ℝ, D.IsDefinableFun {x : Fin 1 → ℝ | a < x 0} (fun x ↦ f (x 0)) := Iff.rfl
@@ -57,9 +59,11 @@ lemma isEventuallyDefinableFun_def (D : OMinimalStructure) (f : ℝ → ℝ) :
 unary function `f : ℝ → ℝ` satisfies `|f t| ≤ t ^ N` eventually for some `N : ℕ`. -/
 def IsPolynomiallyBounded (D : OMinimalStructure) : Prop :=
   ∀ f : ℝ → ℝ, D.IsEventuallyDefinableFun f → ∃ N : ℕ, ∀ᶠ t in Filter.atTop, |f t| ≤ t ^ N
+
 lemma isPolynomiallyBounded_def (D : OMinimalStructure) :
     D.IsPolynomiallyBounded = (∀ f : ℝ → ℝ, D.IsEventuallyDefinableFun f →
       ∃ N : ℕ, ∀ᶠ t in Filter.atTop, |f t| ≤ t ^ N) := rfl
+
 @[simp, grind =] lemma isPolynomiallyBounded_iff {D : OMinimalStructure} :
     D.IsPolynomiallyBounded ↔ ∀ f : ℝ → ℝ, D.IsEventuallyDefinableFun f →
       ∃ N : ℕ, ∀ᶠ t in Filter.atTop, |f t| ≤ t ^ N := Iff.rfl
@@ -68,8 +72,10 @@ lemma isPolynomiallyBounded_def (D : OMinimalStructure) :
 eventually definable in `D`. -/
 def definableExponents (D : OMinimalStructure) : Set ℝ :=
   {r : ℝ | D.IsEventuallyDefinableFun (fun t ↦ t ^ r)}
+
 lemma definableExponents_def (D : OMinimalStructure) :
     D.definableExponents = {r : ℝ | D.IsEventuallyDefinableFun (fun t ↦ t ^ r)} := rfl
+
 @[simp, grind =] lemma mem_definableExponents_iff {D : OMinimalStructure} {r : ℝ} :
     r ∈ D.definableExponents ↔ D.IsEventuallyDefinableFun (fun t ↦ t ^ r) := Iff.rfl
 

@@ -29,6 +29,7 @@ namespace ProbabilityTheory
 open Complex Filter Metric Set Topology
 
 private lemma sqrt3_pos_sg : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma sqrt3_sq_sg : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
 
 /-! ### Section 1: Voronoi Connectedness, Strict Exterior Segments, and Hex Corners -/

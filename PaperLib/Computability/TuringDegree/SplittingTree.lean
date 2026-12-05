@@ -255,6 +255,7 @@ def id : SplittingTree where
       fun h ↦ Bool.false_ne_true (hne true false h).symm⟩
 
 @[simp, grind =] theorem id_apply (σ : List Bool) : SplittingTree.id σ = σ := by rfl
+
 theorem computable_id : Computable SplittingTree.id.toFun := Computable.id
 
 /-- The base oracle-encoding splitting tree for `X : Set ℕ`, interleaving `X.memBool` at even
@@ -665,6 +666,7 @@ theorem IsSubtreeOf.trans {R S T : SplittingTree} (h₁ : R.IsSubtreeOf S)
   let ⟨τ₁, hτ₁⟩ := h₁ σ; let ⟨τ₂, hτ₂⟩ := h₂ τ₁; ⟨τ₂, hτ₁.trans hτ₂⟩
 
 theorem comp_isSubtreeOf (T S : SplittingTree) : (T.comp S).IsSubtreeOf T := fun σ ↦ ⟨S σ, rfl⟩
+
 theorem cone_isSubtreeOf (T : SplittingTree) (τ₀ : List Bool) : (T.cone τ₀).IsSubtreeOf T :=
   fun σ ↦ ⟨τ₀ ++ σ, rfl⟩
 

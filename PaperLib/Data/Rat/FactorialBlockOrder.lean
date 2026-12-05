@@ -190,6 +190,7 @@ theorem factorialDomPos_sum_of_le {ι : Type*} {s : Finset ι} {f : ι → ℚ}
   classical
   ext t; simp only [mem_factorialDomPos, factorialDom_sum_of_le hle, Finset.mem_biUnion]
   exact ⟨fun ⟨⟨i, hi, hti⟩, hgt⟩ ↦ ⟨i, hi, hti, hgt⟩, fun ⟨i, hi, hti, hgt⟩ ↦ ⟨⟨i, hi, hti⟩, hgt⟩⟩
+
 private lemma sum_digits_le_of_pairwiseDisjoint {ι : Type*} {s : Finset ι} {f : ι → ℚ}
     (hd : (s : Set ι).PairwiseDisjoint fun i ↦ (f i).factorialDom) (t : ℤ) :
     (∑ i ∈ s, (f i).factorialDigits t) ≤ t.natAbs := by
@@ -304,6 +305,7 @@ theorem forall_mem_factorialDomPos_natCast_mul {γ : ℚ} {M : ℕ}
   rw [← Int.cast_natCast q, ← Int.cast_mul]
   exact (forall_mem_factorialDomPos_intCast_iff_factorial_dvd ((q : ℤ) * z) M).mpr
     (dvd_mul_of_dvd_right hdvd _)
+
 /-- If $\mathrm{dom}^+(\beta) = \emptyset$ and $\mathrm{dom}^-(\beta) \subseteq (-\infty, -N]$,
 then $|\beta| < 1 / N!$. -/
 theorem abs_lt_one_div_factorial_of_factorialDom {β : ℚ} {N : ℕ}
@@ -541,6 +543,7 @@ lemma factorialPrec_iff_max'_lt_min' {q₁ q₂ : ℚ} :
     refine ⟨hn₁, hp₁, hn₂, hp₂, ?_, hmid, ?_⟩
     · rw [Finset.max'_lt_iff]; intro a ha; rw [Finset.lt_min'_iff]; exact hneg a ha
     · rw [Finset.max'_lt_iff]; intro a ha; rw [Finset.lt_min'_iff]; exact hpos a ha
+
 private lemma factorialDigits_symm_pair {k : ℕ} (hk : 1 ≤ k) :
     (factorialBasis (-(k : ℤ)) + factorialBasis (k : ℤ)).factorialDigits =
       Finsupp.single (-(k : ℤ)) 1 + Finsupp.single (k : ℤ) 1 := by
@@ -551,6 +554,7 @@ private lemma factorialDigits_symm_pair {k : ℕ} (hk : 1 ≤ k) :
       · subst h2; rw [Finsupp.single_eq_of_ne (by omega), Finsupp.single_eq_same]; omega
       · simp [Finsupp.single_eq_of_ne h1, Finsupp.single_eq_of_ne h2]
   · simp [factorialDigitsEval_add, factorialDigitsEval_single]
+
 private lemma factorialDomNeg_symm_pair {k : ℕ} (hk : 1 ≤ k) :
     (factorialBasis (-(k : ℤ)) + factorialBasis (k : ℤ)).factorialDomNeg = {-(k : ℤ)} := by
   ext t; simp only [mem_factorialDomNeg, mem_factorialDom, factorialDigits_symm_pair hk,
@@ -560,6 +564,7 @@ private lemma factorialDomNeg_symm_pair {k : ℕ} (hk : 1 ≤ k) :
   · by_cases h2 : t = (k : ℤ)
     · subst h2; rw [Finsupp.single_eq_of_ne (by omega), Finsupp.single_eq_same]; omega
     · simp [Finsupp.single_eq_of_ne h1, Finsupp.single_eq_of_ne h2, h1]
+
 private lemma factorialDomPos_symm_pair {k : ℕ} (hk : 1 ≤ k) :
     (factorialBasis (-(k : ℤ)) + factorialBasis (k : ℤ)).factorialDomPos = {(k : ℤ)} := by
   ext t; simp only [mem_factorialDomPos, mem_factorialDom, factorialDigits_symm_pair hk,
@@ -569,23 +574,29 @@ private lemma factorialDomPos_symm_pair {k : ℕ} (hk : 1 ≤ k) :
   · by_cases h2 : t = (k : ℤ)
     · subst h2; rw [Finsupp.single_eq_of_ne (by omega), Finsupp.single_eq_same]; omega
     · simp [Finsupp.single_eq_of_ne h1, Finsupp.single_eq_of_ne h2, h2]
+
 private lemma one_div_two_eq_symm_pair :
     (1 / 2 : ℚ) = factorialBasis (-((1 : ℕ) : ℤ)) + factorialBasis ((1 : ℕ) : ℤ) := by
   rw [factorialBasis_neg_natCast_of_pos (le_refl 1), factorialBasis_natCast_of_pos (le_refl 1)]
   norm_num
+
 private lemma neg_eleven_div_six_eq_symm_pair :
     (-11 / 6 : ℚ) = factorialBasis (-((2 : ℕ) : ℤ)) + factorialBasis ((2 : ℕ) : ℤ) := by
   rw [factorialBasis_neg_natCast_of_pos (by omega), factorialBasis_natCast_of_pos (by omega)]
   norm_num [Nat.factorial]
+
 /-- The negative factorial support of $1 / 2 = b_{-1} + b_1$ is $\{-1\}$. -/
 lemma factorialDomNeg_one_div_two : (1 / 2 : ℚ).factorialDomNeg = {-1} := by
   rw [one_div_two_eq_symm_pair]; simpa using factorialDomNeg_symm_pair (le_refl 1)
+
 /-- The positive factorial support of $1 / 2 = b_{-1} + b_1$ is $\{1\}$. -/
 lemma factorialDomPos_one_div_two : (1 / 2 : ℚ).factorialDomPos = {1} := by
   rw [one_div_two_eq_symm_pair]; simpa using factorialDomPos_symm_pair (le_refl 1)
+
 /-- The negative factorial support of $-11 / 6 = b_{-2} + b_2$ is $\{-2\}$. -/
 lemma factorialDomNeg_neg_eleven_div_six : (-11 / 6 : ℚ).factorialDomNeg = {-2} := by
   rw [neg_eleven_div_six_eq_symm_pair]; simpa using factorialDomNeg_symm_pair (by omega : 1 ≤ 2)
+
 /-- The positive factorial support of $-11 / 6 = b_{-2} + b_2$ is $\{2\}$. -/
 lemma factorialDomPos_neg_eleven_div_six : (-11 / 6 : ℚ).factorialDomPos = {2} := by
   rw [neg_eleven_div_six_eq_symm_pair]; simpa using factorialDomPos_symm_pair (by omega : 1 ≤ 2)

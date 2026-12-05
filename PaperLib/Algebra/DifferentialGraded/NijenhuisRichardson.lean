@@ -39,12 +39,15 @@ increasing on `Fin.castAdd q` and on `Fin.natAdd p`. -/
 def IsAddShuffle (p q : ℕ) (σ : Equiv.Perm (Fin (p + q))) : Prop :=
   (∀ ⦃i j : Fin p⦄, i < j → σ (Fin.castAdd q i) < σ (Fin.castAdd q j)) ∧
     (∀ ⦃i j : Fin q⦄, i < j → σ (Fin.natAdd p i) < σ (Fin.natAdd p j))
+
 theorem isAddShuffle_def (p q : ℕ) (σ : Equiv.Perm (Fin (p + q))) :
     IsAddShuffle p q σ = ((∀ ⦃i j : Fin p⦄, i < j → σ (Fin.castAdd q i) < σ (Fin.castAdd q j)) ∧
       (∀ ⦃i j : Fin q⦄, i < j → σ (Fin.natAdd p i) < σ (Fin.natAdd p j))) := by rfl
+
 theorem isAddShuffle_iff {p q : ℕ} {σ : Equiv.Perm (Fin (p + q))} :
     IsAddShuffle p q σ ↔ (∀ ⦃i j : Fin p⦄, i < j → σ (Fin.castAdd q i) < σ (Fin.castAdd q j)) ∧
       (∀ ⦃i j : Fin q⦄, i < j → σ (Fin.natAdd p i) < σ (Fin.natAdd p j)) := by rfl
+
 /-- Computable decidability of `Equiv.Perm.IsAddShuffle`. -/
 instance instDecidablePredIsAddShuffle (p q : ℕ) : DecidablePred (IsAddShuffle p q) := fun _ ↦
   decidable_of_iff _ isAddShuffle_iff.symm
@@ -52,8 +55,10 @@ instance instDecidablePredIsAddShuffle (p q : ℕ) : DecidablePred (IsAddShuffle
 /-- The finite set of `(p, q)`-shuffles inside `Equiv.Perm (Fin (p + q))`. -/
 def addShuffles (p q : ℕ) : Finset (Equiv.Perm (Fin (p + q))) :=
   Finset.univ.filter (IsAddShuffle p q)
+
 theorem addShuffles_def (p q : ℕ) : addShuffles p q = Finset.univ.filter (IsAddShuffle p q) := by
   rfl
+
 @[simp, grind =] theorem mem_addShuffles_iff {p q : ℕ} {σ : Equiv.Perm (Fin (p + q))} :
     σ ∈ addShuffles p q ↔ IsAddShuffle p q σ := by simp [addShuffles_def]
 
@@ -80,11 +85,14 @@ def addShuffleLeft {p q : ℕ} :
   toFun τ := Equiv.Perm.decomposeFin.symm (0, (finCongr (Nat.succ_add p q).symm).permCongr τ)
   inj' _ _ h := (finCongr (Nat.succ_add p q).symm).permCongr.injective
     (Prod.mk.inj (Equiv.Perm.decomposeFin.symm.injective h)).2
+
 theorem addShuffleLeft_def {p q : ℕ} (τ : Equiv.Perm (Fin (p + (q + 1)))) : addShuffleLeft τ =
     Equiv.Perm.decomposeFin.symm (0, (finCongr (Nat.succ_add p q).symm).permCongr τ) := by rfl
+
 @[simp, grind =] theorem addShuffleLeft_castAdd_zero {p q : ℕ}
     (τ : Equiv.Perm (Fin (p + (q + 1)))) : addShuffleLeft τ (Fin.castAdd (q + 1) 0) = 0 := by
   change addShuffleLeft τ 0 = 0; rw [addShuffleLeft_def, Equiv.Perm.decomposeFin_symm_apply_zero]
+
 @[simp, grind =] theorem addShuffleLeft_castAdd_succ {p q : ℕ}
     (τ : Equiv.Perm (Fin (p + (q + 1)))) (i : Fin p) :
     addShuffleLeft τ (Fin.castAdd (q + 1) i.succ) =
@@ -93,6 +101,7 @@ theorem addShuffleLeft_def {p q : ℕ} (τ : Equiv.Perm (Fin (p + (q + 1)))) : a
       (finCongr (Nat.succ_add p q).symm (Fin.castAdd (q + 1) i)).succ := by ext; rfl
   rw [hs, addShuffleLeft_def, Equiv.Perm.decomposeFin_symm_apply_succ, Equiv.swap_self,
     Equiv.refl_apply, Equiv.permCongr_apply, Equiv.symm_apply_apply]
+
 @[simp, grind =] theorem addShuffleLeft_natAdd {p q : ℕ}
     (τ : Equiv.Perm (Fin (p + (q + 1)))) (j : Fin (q + 1)) :
     addShuffleLeft τ (Fin.natAdd (p + 1) j) =
@@ -101,6 +110,7 @@ theorem addShuffleLeft_def {p q : ℕ} (τ : Equiv.Perm (Fin (p + (q + 1)))) : a
       (finCongr (Nat.succ_add p q).symm (Fin.natAdd p j)).succ := by ext; simp [Nat.succ_add]
   rw [hs, addShuffleLeft_def, Equiv.Perm.decomposeFin_symm_apply_succ, Equiv.swap_self,
     Equiv.refl_apply, Equiv.permCongr_apply, Equiv.symm_apply_apply]
+
 @[simp, grind =] theorem sign_addShuffleLeft {p q : ℕ} (τ : Equiv.Perm (Fin (p + (q + 1)))) :
     Equiv.Perm.sign (addShuffleLeft τ) = Equiv.Perm.sign τ := by
   simp [addShuffleLeft_def, Equiv.Perm.decomposeFin.symm_sign]
@@ -111,13 +121,16 @@ def addShuffleRight {p q : ℕ} :
   toFun τ := Equiv.Perm.decomposeFin.symm (0, τ) *
     (Fin.natAdd (p + 1) (0 : Fin (q + 1))).cycleRange
   inj' _ _ h := (Prod.mk.inj (Equiv.Perm.decomposeFin.symm.injective (mul_right_cancel h))).2
+
 theorem addShuffleRight_def {p q : ℕ} (τ : Equiv.Perm (Fin ((p + 1) + q))) : addShuffleRight τ =
     Equiv.Perm.decomposeFin.symm (0, τ) *
       (Fin.natAdd (p + 1) (0 : Fin (q + 1))).cycleRange := by rfl
+
 @[simp, grind =] theorem addShuffleRight_natAdd_zero {p q : ℕ}
     (τ : Equiv.Perm (Fin ((p + 1) + q))) : addShuffleRight τ (Fin.natAdd (p + 1) 0) = 0 := by
   rw [addShuffleRight_def, Equiv.Perm.mul_apply, Fin.cycleRange_self,
     Equiv.Perm.decomposeFin_symm_apply_zero]
+
 @[simp, grind =] theorem addShuffleRight_castAdd {p q : ℕ}
     (τ : Equiv.Perm (Fin ((p + 1) + q))) (i : Fin (p + 1)) :
     addShuffleRight τ (Fin.castAdd (q + 1) i) = (τ (Fin.castAdd q i)).succ := by
@@ -126,6 +139,7 @@ theorem addShuffleRight_def {p q : ℕ} (τ : Equiv.Perm (Fin ((p + 1) + q))) : 
     ext; rw [Fin.coe_cycleRange_of_lt (by change i.val < p + 1 + 0; omega)]; rfl
   rw [addShuffleRight_def, Equiv.Perm.mul_apply, hc, Equiv.Perm.decomposeFin_symm_apply_succ,
     Equiv.swap_self, Equiv.refl_apply]
+
 @[simp, grind =] theorem addShuffleRight_natAdd_succ {p q : ℕ}
     (τ : Equiv.Perm (Fin ((p + 1) + q))) (j : Fin q) :
     addShuffleRight τ (Fin.natAdd (p + 1) j.succ) = (τ (Fin.natAdd (p + 1) j)).succ := by
@@ -134,6 +148,7 @@ theorem addShuffleRight_def {p q : ℕ} (τ : Equiv.Perm (Fin ((p + 1) + q))) : 
     ext; rw [Fin.cycleRange_of_gt (by change p + 1 + 0 < p + 1 + (j.val + 1); omega)]; rfl
   rw [addShuffleRight_def, Equiv.Perm.mul_apply, hc, Equiv.Perm.decomposeFin_symm_apply_succ,
     Equiv.swap_self, Equiv.refl_apply]
+
 @[simp, grind =] theorem sign_addShuffleRight {p q : ℕ} (τ : Equiv.Perm (Fin ((p + 1) + q))) :
     Equiv.Perm.sign (addShuffleRight τ) = (-1) ^ (p + 1) * Equiv.Perm.sign τ := by
   rw [addShuffleRight_def, map_mul, Equiv.Perm.decomposeFin.symm_sign, Fin.sign_cycleRange,
@@ -264,11 +279,14 @@ variable {R : Type u} {V : Type v} [CommRing R] [AddCommGroup V] [Module R V]
 private def constZeroLinear : V →ₗ[R] (V [⋀^Fin 0]→ₗ[R] V) :=
   { toFun v := constOfIsEmpty R V (Fin 0) v, map_add' _ _ := by ext; rfl,
     map_smul' _ _ := by ext; rfl }
+
 private def ofSubsingletonZeroLinear : (V →ₗ[R] V) →ₗ[R] (V [⋀^Fin 1]→ₗ[R] V) :=
   { toFun L := ofSubsingleton R V V 0 L, map_add' _ _ := by ext; rfl,
     map_smul' _ _ := by ext; rfl }
+
 private def evalZeroLinear : (V [⋀^Fin 0]→ₗ[R] V) →ₗ[R] V :=
   { toFun g := g ![], map_add' _ _ := rfl, map_smul' _ _ := rfl }
+
 private def evalOneLinear : (V [⋀^Fin 1]→ₗ[R] V) →ₗ[R] (V →ₗ[R] V) :=
   (LinearMap.llcomp R V (V [⋀^Fin 0]→ₗ[R] V) V evalZeroLinear).comp curryLeftLinearMap
 
@@ -351,8 +369,10 @@ def nrDiamond {m n : ℕ} :
   match m with
   | 0 => 0
   | m' + 1 => (nrDiamondStep ((m' + 1) + n - 1)).prev m' n (by omega)
+
 theorem nrDiamond_zero_def (n : ℕ) :
     (nrDiamond : (V [⋀^Fin 0]→ₗ[R] V) →ₗ[R] (V [⋀^Fin n]→ₗ[R] V) →ₗ[R] _) = 0 := by rfl
+
 @[simp, grind =] theorem nrDiamond_zero_left {n : ℕ} (f : V [⋀^Fin 0]→ₗ[R] V)
     (g : V [⋀^Fin n]→ₗ[R] V) : nrDiamond f g = 0 := by rfl
 
@@ -503,6 +523,7 @@ theorem nrDiamond_succ_apply {m n : ℕ} (f : V [⋀^Fin (m + 1)]→ₗ[R] V)
   rw [Subsingleton.elim w ![]]
   simp [nrDiamond, nrDiamondStep, nrDiamondStepZero, constZeroLinear, evalOneLinear,
     evalZeroLinear]
+
 @[simp, grind =] theorem nrDiamond_one_one_apply (f g : V [⋀^Fin 1]→ₗ[R] V) (u : V) :
     nrDiamond f g ![u] = f ![g ![u]] := by
   have hc := congrArg (· ![]) (curryLeft_nrDiamond_one_left f g u)
@@ -518,6 +539,7 @@ private lemma alt_two_swap (π : V [⋀^Fin 2]→ₗ[R] V) (a b : V) : π ![a, b
   have hc := congrArg (· ![]) (curryLeft_nrDiamond_zero_right π g u)
   simp only [curryLeft_apply_apply, neg_apply] at hc
   rw [hc, nrDiamond_one_zero_apply, curryLeft_apply_apply, alt_two_swap, neg_neg]
+
 @[simp, grind =] theorem nrDiamond_two_one_apply (π : V [⋀^Fin 2]→ₗ[R] V)
     (T : V [⋀^Fin 1]→ₗ[R] V) (u v : V) :
     nrDiamond π T ![u, v] = π ![T ![u], v] - π ![T ![v], u] := by
@@ -530,11 +552,13 @@ private lemma alt_two_swap (π : V [⋀^Fin 2]→ₗ[R] V) (a b : V) : π ![a, b
     simp only [Nat.cast_zero, Int.negOnePow_zero, one_smul, nrDiamond_one_one_apply,
       curryLeft_apply_apply]; exact alt_two_swap π u (T ![v])
   rw [h1, h2, ← sub_eq_add_neg] at hc; exact hc
+
 @[simp, grind =] theorem nrDiamond_one_two_apply (T : V [⋀^Fin 1]→ₗ[R] V)
     (π : V [⋀^Fin 2]→ₗ[R] V) (u v : V) : nrDiamond T π ![u, v] = T ![π ![u, v]] := by
   have hc := congrArg (· ![v]) (curryLeft_nrDiamond_one_left T π u)
   simpa only [curryLeft_apply_apply, domDomCongr_apply, finCongr_refl, Equiv.coe_refl,
     Function.comp_id, nrDiamond_one_one_apply] using hc
+
 @[simp, grind =] theorem nrDiamond_two_two_apply (π₁ π₂ : V [⋀^Fin 2]→ₗ[R] V) (x y z : V) :
     nrDiamond π₁ π₂ ![x, y, z] =
       π₁ ![π₂ ![x, y], z] - π₁ ![π₂ ![x, z], y] + π₁ ![π₂ ![y, z], x] := by
@@ -608,14 +632,18 @@ private lemma map_units_smul_right {M₁ M₂ : Type*} [AddCommGroup M₁] [Modu
 
 theorem nrGrading_def (p : ℤ) : nrGrading R V p = if p < 0 then ⊥
     else LinearMap.range (DirectSum.lof R ℕ (fun n ↦ V [⋀^Fin n]→ₗ[R] V) p.toNat) := by rfl
+
 @[simp, grind =] theorem nrGrading_of_neg {p : ℤ} (hp : p < 0) : nrGrading R V p = ⊥ := by
   simp [nrGrading_def, hp]
+
 @[simp, grind =] theorem nrGrading_natCast (n : ℕ) : nrGrading R V (n : ℤ) =
     LinearMap.range (DirectSum.lof R ℕ (fun k ↦ V [⋀^Fin k]→ₗ[R] V) n) := by
   simp [nrGrading_def, Int.not_lt.mpr (Int.natCast_nonneg n)]
+
 theorem lof_mem_nrGrading (n : ℕ) (f : V [⋀^Fin n]→ₗ[R] V) :
     DirectSum.lof R ℕ (fun k ↦ V [⋀^Fin k]→ₗ[R] V) n f ∈ nrGrading R V (n : ℤ) := by
   rw [nrGrading_natCast]; exact LinearMap.mem_range_self _ f
+
 @[grind =] theorem mem_nrGrading_natCast_iff {n : ℕ} {x : NRCochain R V} :
     x ∈ nrGrading R V (n : ℤ) ↔
       ∃ f : V [⋀^Fin n]→ₗ[R] V, DirectSum.lof R ℕ (fun k ↦ V [⋀^Fin k]→ₗ[R] V) n f = x := by
@@ -653,9 +681,11 @@ theorem nrTotalDiamond_def (m n : ℕ) (f : V [⋀^Fin m]→ₗ[R] V) (g : V [�
       | 0 => 0
       | m' + 1 => DirectSum.lof R ℕ _ ((m' + 1) + n - 1) (nrDiamond f g) := by
   cases m <;> simp [nrTotalDiamond, nrTotalDiamondLeft]
+
 @[simp, grind =] theorem nrTotalDiamond_lof_zero_left (f : V [⋀^Fin 0]→ₗ[R] V)
     (y : NRCochain R V) : nrTotalDiamond R V (DirectSum.lof R ℕ _ 0 f) y = 0 := by
   simp [nrTotalDiamond, nrTotalDiamondLeft]
+
 @[simp, grind =] theorem nrTotalDiamond_lof_succ_left (m n : ℕ) (f : V [⋀^Fin (m + 1)]→ₗ[R] V)
     (g : V [⋀^Fin n]→ₗ[R] V) :
     nrTotalDiamond R V (DirectSum.lof R ℕ _ (m + 1) f) (DirectSum.lof R ℕ _ n g) =
@@ -679,11 +709,14 @@ private def nrInterior (v : V) : NRCochain R V →ₗ[R] NRCochain R V :=
   DirectSum.toModule R ℕ (NRCochain R V) fun
     | 0 => 0
     | k + 1 => (DirectSum.lof R ℕ (fun d ↦ V [⋀^Fin d]→ₗ[R] V) k).comp (curryLeftLinearMap.flip v)
+
 private lemma nrInterior_lof_zero (v : V) (f : V [⋀^Fin 0]→ₗ[R] V) :
     nrInterior v (DirectSum.lof R ℕ _ 0 f) = 0 := by simp [nrInterior]
+
 private lemma nrInterior_lof_succ (v : V) (k : ℕ) (f : V [⋀^Fin (k + 1)]→ₗ[R] V) :
     nrInterior v (DirectSum.lof R ℕ _ (k + 1) f) = DirectSum.lof R ℕ _ k (f.curryLeft v) := by
   simp [nrInterior]
+
 private lemma nrInterior_mem {p : ℤ} {x : NRCochain R V} (hx : x ∈ nrGrading R V p) (v : V) :
     nrInterior v x ∈ nrGrading R V (p - 1) := by
   by_cases hp : p < 0; · rw [nrGrading_of_neg hp] at hx; subst hx; simp
@@ -692,6 +725,7 @@ private lemma nrInterior_mem {p : ℤ} {x : NRCochain R V} (hx : x ∈ nrGrading
   rcases m with _ | k; · simp [nrInterior_lof_zero]
   rw [nrInterior_lof_succ, show ((k + 1 : ℕ) : ℤ) - 1 = (k : ℤ) by omega]
   exact lof_mem_nrGrading k (f.curryLeft v)
+
 private lemma eq_of_nrInterior_eq {k : ℕ} {x y : NRCochain R V}
     (hx : x ∈ nrGrading R V ((k + 1 : ℕ) : ℤ)) (hy : y ∈ nrGrading R V ((k + 1 : ℕ) : ℤ))
     (h : ∀ v : V, nrInterior v x = nrInterior v y) : x = y := by
@@ -700,6 +734,7 @@ private lemma eq_of_nrInterior_eq {k : ℕ} {x y : NRCochain R V}
   refine congrArg (DirectSum.lof R ℕ _ (k + 1)) (curryLeft_injective (LinearMap.ext fun v ↦ ?_))
   have hv := h v; rw [nrInterior_lof_succ, nrInterior_lof_succ] at hv
   exact DirectSum.of_injective k hv
+
 private lemma lof_domDomCongr {a b : ℕ} (hab : a = b) (φ : V [⋀^Fin a]→ₗ[R] V) :
     DirectSum.lof R ℕ (fun k ↦ V [⋀^Fin k]→ₗ[R] V) b (φ.domDomCongr (finCongr hab)) =
       DirectSum.lof R ℕ (fun k ↦ V [⋀^Fin k]→ₗ[R] V) a φ := by subst hab; simp
@@ -848,6 +883,7 @@ theorem nrBracket_def (m n : ℕ) (f : V [⋀^Fin m]→ₗ[R] V) (g : V [⋀^Fin
         ((((m : ℤ) - 1) * ((n : ℤ) - 1)).negOnePow : ℤˣ) •
           nrTotalDiamond R V (DirectSum.lof R ℕ _ n g) (DirectSum.lof R ℕ _ m f) := by
   simp [nrBracket, nrBracketLeft, Units.neg_smul, sub_eq_add_neg]
+
 @[simp, grind =] theorem nrBracket_lof (m n : ℕ) (f : V [⋀^Fin m]→ₗ[R] V)
     (g : V [⋀^Fin n]→ₗ[R] V) :
     nrBracket R V (DirectSum.lof R ℕ _ m f) (DirectSum.lof R ℕ _ n g) =
@@ -855,6 +891,7 @@ theorem nrBracket_def (m n : ℕ) (f : V [⋀^Fin m]→ₗ[R] V) (g : V [⋀^Fin
         ((((m : ℤ) - 1) * ((n : ℤ) - 1)).negOnePow : ℤˣ) •
           nrTotalDiamond R V (DirectSum.lof R ℕ _ n g) (DirectSum.lof R ℕ _ m f) :=
   nrBracket_def m n f g
+
 /-- Formula for `nrBracket` on homogeneous elements in terms of `nrTotalDiamond`. -/
 theorem nrBracket_of_mem {p q : ℤ} {x y : NRCochain R V}
     (hx : x ∈ nrGrading R V p) (hy : y ∈ nrGrading R V q) :
@@ -1020,11 +1057,14 @@ def matrixCommutatorAlt (R : Type u) [CommRing R] :
     (fun v i X Y ↦ by fin_cases i <;> simp [mul_add, add_mul] <;> abel)
     (fun v i c X ↦ by fin_cases i <;> simp [smul_sub])
   map_eq_zero_of_eq' v i j hv hij := by fin_cases i <;> fin_cases j <;> simp_all
+
 theorem matrixCommutatorAlt_def (R : Type u) [CommRing R]
     (v : Fin 2 → Matrix (Fin 2) (Fin 2) R) :
     matrixCommutatorAlt R v = v 0 * v 1 - v 1 * v 0 := by rfl
+
 @[simp, grind =] theorem matrixCommutatorAlt_apply (R : Type u) [CommRing R]
     (A B : Matrix (Fin 2) (Fin 2) R) : matrixCommutatorAlt R ![A, B] = A * B - B * A := by rfl
+
 @[simp] theorem nrDiamond_matrixCommutatorAlt_self (R : Type u) [CommRing R] :
     nrDiamond (matrixCommutatorAlt R) (matrixCommutatorAlt R) = 0 := by
   rw [nrDiamond_self_eq_zero_iff]
@@ -1063,11 +1103,14 @@ def nonJacobiSkewAlt (R : Type u) [CommRing R] : (Fin 3 → R) [⋀^Fin 2]→ₗ
     (fun v i x y ↦ by fin_cases i <;> ext k <;> fin_cases k <;> simp <;> ring)
     (fun v i c x ↦ by fin_cases i <;> ext k <;> fin_cases k <;> simp <;> ring)
   map_eq_zero_of_eq' v i j hv hij := by fin_cases i <;> fin_cases j <;> simp_all
+
 theorem nonJacobiSkewAlt_def (R : Type u) [CommRing R] (v : Fin 2 → (Fin 3 → R)) :
     nonJacobiSkewAlt R v =
       ![v 0 0 * v 1 1 - v 1 0 * v 0 1, v 0 1 * v 1 2 - v 1 1 * v 0 2, 0] := by rfl
+
 @[simp, grind =] theorem nonJacobiSkewAlt_apply (R : Type u) [CommRing R] (u w : Fin 3 → R) :
     nonJacobiSkewAlt R ![u, w] = ![u 0 * w 1 - w 0 * u 1, u 1 * w 2 - w 1 * u 2, 0] := by rfl
+
 /-- The self-diamond `nrDiamond (nonJacobiSkewAlt R) (nonJacobiSkewAlt R)` is nonzero. -/
 theorem nrDiamond_nonJacobiSkewAlt_self_ne_zero (R : Type u) [CommRing R] [Nontrivial R] :
     nrDiamond (nonJacobiSkewAlt R) (nonJacobiSkewAlt R) ≠ 0 := by

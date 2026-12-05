@@ -74,8 +74,10 @@ variable {𝕜 L : Type*} [RCLike 𝕜] [NormedAddCommGroup L] [NormedSpace 𝕜
 
 @[simp, grind =] theorem coe_zero (n : ℕ) : (0 : L) n = 0 := by
   rw [← zero_smul 𝕜 (0 : L), coe_smul (𝕜 := 𝕜), zero_mul]
+
 @[simp, grind =] theorem coe_neg (x : L) (n : ℕ) : (-x) n = -x n := by
   rw [← neg_one_smul 𝕜 x, coe_smul (𝕜 := 𝕜), neg_one_mul]
+
 @[simp, grind =] theorem coe_sub (x y : L) (n : ℕ) : (x - y) n = x n - y n := by
   rw [sub_eq_add_neg, coe_add (𝕜 := 𝕜), coe_neg (𝕜 := 𝕜), sub_eq_add_neg]
 
@@ -97,10 +99,13 @@ private theorem single_spec (n : ℕ) :
 
 @[simp, grind =] theorem single_apply_self (n : ℕ) : (single 𝕜 L n) n = 1 :=
   (single_spec (𝕜 := 𝕜) (L := L) n).1
+
 theorem single_apply_ne {m n : ℕ} (hmn : m ≠ n) : (single 𝕜 L n) m = 0 :=
   (single_spec (𝕜 := 𝕜) (L := L) n).2.1 m hmn
+
 theorem norm_single_pos (n : ℕ) : 0 < ‖single 𝕜 L n‖ :=
   (single_spec (𝕜 := 𝕜) (L := L) n).2.2
+
 theorem norm_single_ne_zero (n : ℕ) : ‖single 𝕜 L n‖ ≠ 0 :=
   (norm_single_pos (𝕜 := 𝕜) (L := L) n).ne'
 
@@ -127,6 +132,7 @@ def evalLM (n : ℕ) : L →ₗ[𝕜] 𝕜 where
   toFun x := x n
   map_add' x y := coe_add (𝕜 := 𝕜) x y n
   map_smul' c x := by simp [coe_smul (𝕜 := 𝕜)]
+
 @[simp, grind =] theorem evalLM_apply (n : ℕ) (x : L) : evalLM 𝕜 L n x = x n := rfl
 
 variable (𝕜 L) in
@@ -135,7 +141,9 @@ noncomputable def evalCLM (n : ℕ) : L →L[𝕜] 𝕜 :=
   (evalLM 𝕜 L n).mkContinuous ‖single 𝕜 L n‖⁻¹ fun x ↦ by
     rw [evalLM_apply, inv_mul_eq_div, le_div_iff₀ (norm_single_pos (𝕜 := 𝕜) (L := L) n)]
     exact norm_apply_mul_norm_single_le x n
+
 @[simp, grind =] theorem evalCLM_apply (n : ℕ) (x : L) : evalCLM 𝕜 L n x = x n := rfl
+
 theorem norm_evalCLM_le (n : ℕ) : ‖evalCLM 𝕜 L n‖ ≤ ‖single 𝕜 L n‖⁻¹ :=
   LinearMap.mkContinuous_norm_le _ (inv_nonneg.mpr (norm_nonneg _)) _
 
@@ -252,8 +260,10 @@ def IsKoetheMatrix (a : ℕ → ℕ → ℝ) : Prop :=
 
 theorem IsKoetheMatrix.nonneg {a : ℕ → ℕ → ℝ} (ha : IsKoetheMatrix a) (n k : ℕ) :
     0 ≤ a n k := ha.1 n k
+
 theorem IsKoetheMatrix.monotone {a : ℕ → ℕ → ℝ} (ha : IsKoetheMatrix a) (n : ℕ)
     {k m : ℕ} (hkm : k ≤ m) : a n k ≤ a n m := ha.2.1 n hkm
+
 theorem IsKoetheMatrix.exists_pos {a : ℕ → ℕ → ℝ} (ha : IsKoetheMatrix a) (n : ℕ) :
     ∃ k : ℕ, 0 < a n k := ha.2.2 n
 
@@ -268,6 +278,7 @@ def IsPositiveKoetheMatrix (a : ℕ → ℕ → ℝ) : Prop :=
 
 theorem IsPositiveKoetheMatrix.pos {a : ℕ → ℕ → ℝ} (ha : IsPositiveKoetheMatrix a)
     (n k : ℕ) : 0 < a n k := ha.1 n k
+
 theorem IsPositiveKoetheMatrix.monotone {a : ℕ → ℕ → ℝ} (ha : IsPositiveKoetheMatrix a)
     (n : ℕ) {k m : ℕ} (hkm : k ≤ m) : a n k ≤ a n m := ha.2 n hkm
 
@@ -395,7 +406,9 @@ variable [IsSolidBanachSequenceSpace 𝕜 L]
 instance instZero : Zero (KoetheSpace 𝕜 L a) where
   zero := ⟨0, fun _ ↦
     ⟨0, fun n ↦ by simp [IsSolidBanachSequenceSpace.coe_zero (𝕜 := 𝕜)]⟩⟩
+
 instance instInhabited : Inhabited (KoetheSpace 𝕜 L a) := ⟨0⟩
+
 @[simp, grind =] theorem coe_zero (n : ℕ) : (0 : KoetheSpace 𝕜 L a) n = 0 := rfl
 
 instance instAdd : Add (KoetheSpace 𝕜 L a) where
@@ -404,6 +417,7 @@ instance instAdd : Add (KoetheSpace 𝕜 L a) where
     ⟨u + v, fun n ↦ by
       rw [IsSolidBanachSequenceSpace.coe_add (𝕜 := 𝕜), hu n, hv n]
       exact (mul_add _ _ _).symm⟩⟩
+
 @[simp, grind =]
 theorem coe_add (x y : KoetheSpace 𝕜 L a) (n : ℕ) : (x + y) n = x n + y n := rfl
 
@@ -413,6 +427,7 @@ instance instNeg : Neg (KoetheSpace 𝕜 L a) where
     ⟨-u, fun n ↦ by
       rw [IsSolidBanachSequenceSpace.coe_neg (𝕜 := 𝕜), hu n]
       exact (mul_neg _ _).symm⟩⟩
+
 @[simp, grind =] theorem coe_neg (x : KoetheSpace 𝕜 L a) (n : ℕ) : (-x) n = -x n := rfl
 
 instance instSub : Sub (KoetheSpace 𝕜 L a) where
@@ -421,6 +436,7 @@ instance instSub : Sub (KoetheSpace 𝕜 L a) where
     ⟨u - v, fun n ↦ by
       rw [IsSolidBanachSequenceSpace.coe_sub (𝕜 := 𝕜), hu n, hv n]
       exact (mul_sub _ _ _).symm⟩⟩
+
 @[simp, grind =]
 theorem coe_sub (x y : KoetheSpace 𝕜 L a) (n : ℕ) : (x - y) n = x n - y n := rfl
 
@@ -507,6 +523,7 @@ instance instIsUniformAddGroup : IsUniformAddGroup (KoetheSpace 𝕜 L a) :=
 /-- The `k`-th seminorm on `KoetheSpace 𝕜 L a`, given by `‖weightMapLM 𝕜 L a k x‖`. -/
 noncomputable def seminorm (k : ℕ) : Seminorm 𝕜 (KoetheSpace 𝕜 L a) :=
   (normSeminorm 𝕜 L).comp (weightMapLM 𝕜 L a k)
+
 @[simp, grind =] theorem seminorm_apply (k : ℕ) (x : KoetheSpace 𝕜 L a) :
     seminorm 𝕜 L a k x = ‖weightMapLM 𝕜 L a k x‖ := rfl
 
@@ -539,10 +556,13 @@ noncomputable def weightMap (k : ℕ) : KoetheSpace 𝕜 L a →L[𝕜] L where
 
 @[simp, grind =] theorem weightMap_apply_coord (k : ℕ) (x : KoetheSpace 𝕜 L a) (n : ℕ) :
     weightMap 𝕜 L a k x n = (a n k : 𝕜) * x n := weightMapLM_apply_coord 𝕜 L a k x n
+
 @[simp, grind =] theorem toLinearMap_weightMap (k : ℕ) :
     (weightMap 𝕜 L a k : KoetheSpace 𝕜 L a →ₗ[𝕜] L) = weightMapLM 𝕜 L a k := rfl
+
 theorem norm_weightMap_apply (k : ℕ) (x : KoetheSpace 𝕜 L a) :
     ‖weightMap 𝕜 L a k x‖ = seminorm 𝕜 L a k x := rfl
+
 theorem isUniformInducing_weightSeqLM : IsUniformInducing (weightSeqLM 𝕜 L a) := ⟨rfl⟩
 
 end WeightAndTopology
@@ -659,9 +679,11 @@ noncomputable def single (a : ℕ → ℕ → ℝ) (n : ℕ) : KoetheSpace 𝕜 
 @[simp, grind =]
 theorem single_apply_self (a : ℕ → ℕ → ℝ) (n : ℕ) : single 𝕜 L a n n = 1 := by
   classical simp [single]
+
 theorem single_apply_ne (a : ℕ → ℕ → ℝ) {m n : ℕ} (hmn : m ≠ n) :
     single 𝕜 L a n m = 0 := by
   classical simp [single, hmn]
+
 @[simp] theorem single_apply (a : ℕ → ℕ → ℝ) (m n : ℕ) [Decidable (m = n)] :
     single 𝕜 L a n m = if m = n then 1 else 0 := by
   split_ifs with h

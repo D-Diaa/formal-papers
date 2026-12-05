@@ -693,8 +693,11 @@ def menon36Line2 : Finset (ZMod 3 × ZMod 3) := {(0, 0), (1, 1), (2, 2)}
 def menon36Line3 : Finset (ZMod 3 × ZMod 3) := {(0, 0), (1, 2), (2, 1)}
 
 lemma menon36Line0_def : menon36Line0 = ({(0, 0), (1, 0), (2, 0)} : Finset (ZMod 3 × ZMod 3)) := rfl
+
 lemma menon36Line1_def : menon36Line1 = ({(0, 0), (0, 1), (0, 2)} : Finset (ZMod 3 × ZMod 3)) := rfl
+
 lemma menon36Line2_def : menon36Line2 = ({(0, 0), (1, 1), (2, 2)} : Finset (ZMod 3 × ZMod 3)) := rfl
+
 lemma menon36Line3_def : menon36Line3 = ({(0, 0), (1, 2), (2, 1)} : Finset (ZMod 3 × ZMod 3)) := rfl
 
 /-- McFarland's `15`-element `(36, 15, 6)` additive Menon difference set in
@@ -724,7 +727,9 @@ private lemma menon36Fiber_zero_zero :
     menon36Fiber (0, 0) = (univ : Finset (ZMod 3 × ZMod 3)) \ menon36Line0 := rfl
 
 private lemma menon36Fiber_one_zero : menon36Fiber (1, 0) = menon36Line1 := rfl
+
 private lemma menon36Fiber_zero_one : menon36Fiber (0, 1) = menon36Line2 := rfl
+
 private lemma menon36Fiber_one_one : menon36Fiber (1, 1) = menon36Line3 := rfl
 
 private lemma menon36AddSet_eq_biUnion :

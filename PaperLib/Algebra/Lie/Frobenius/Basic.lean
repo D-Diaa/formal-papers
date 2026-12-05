@@ -101,36 +101,45 @@ variable {R L L' : Type*} [CommRing R] [LieRing L] [LieAlgebra R L] [LieRing L']
 /-- Definitional unfolding of `LieAlgebra.IsFrobeniusFunctional`. -/
 theorem isFrobeniusFunctional_def (F : Dual R L) :
     IsFrobeniusFunctional F ↔ Function.Bijective F.kirillovForm := Iff.rfl
+
 /-- Definitional unfolding of `LieAlgebra.IsFrobenius`. -/
 theorem isFrobenius_def : IsFrobenius R L ↔ ∃ F : Dual R L, IsFrobeniusFunctional F := Iff.rfl
+
 /-- A Frobenius functional has trivial Kirillov kernel. -/
 theorem IsFrobeniusFunctional.ker_eq_bot {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     LinearMap.ker F.kirillovForm = ⊥ := LinearMap.ker_eq_bot.mpr hF.1
+
 /-- A Frobenius functional has trivial coadjoint stabilizer. -/
 theorem IsFrobeniusFunctional.lieAnnihilator_eq_bot {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     TauCeti.lieAnnihilator R L F = ⊥ := by
   rw [← LieSubalgebra.toSubmodule_inj, ← Dual.ker_kirillovForm, hF.ker_eq_bot,
     LieSubalgebra.bot_toSubmodule]
+
 /-- A Frobenius functional has nondegenerate Kirillov bilinear form. -/
 theorem IsFrobeniusFunctional.nondegenerate {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     F.kirillovForm.Nondegenerate :=
   (LinearMap.IsRefl.nondegenerate_iff_separatingLeft F.isAlt_kirillovForm.isRefl).mpr <|
     LinearMap.separatingLeft_iff_ker_eq_bot.mpr hF.ker_eq_bot
+
 /-- The linear equivalence `L ≃ₗ[R] Dual R L` induced by `F.kirillovForm`. -/
 noncomputable def IsFrobeniusFunctional.toDualEquiv {F : Dual R L}
     (hF : IsFrobeniusFunctional F) : L ≃ₗ[R] Dual R L := LinearEquiv.ofBijective F.kirillovForm hF
+
 /-- Applying `hF.toDualEquiv` evaluates `F.kirillovForm`. -/
 @[simp, grind =] theorem IsFrobeniusFunctional.toDualEquiv_apply {F : Dual R L}
     (hF : IsFrobeniusFunctional F) (x : L) : hF.toDualEquiv x = F.kirillovForm x := rfl
+
 /-- Evaluating `F` on `⁅hF.toDualEquiv.symm α, x⁆` recovers `α x`. -/
 theorem IsFrobeniusFunctional.apply_lie_toDualEquiv_symm {F : Dual R L}
     (hF : IsFrobeniusFunctional F) (α : Dual R L) (x : L) :
     F ⁅hF.toDualEquiv.symm α, x⁆ = α x := by
   simpa only [toDualEquiv_apply, Dual.kirillovForm_apply] using
     congrArg (fun g : Dual R L ↦ g x) (hF.toDualEquiv.apply_symm_apply α)
+
 /-- The zero functional on a nontrivial Lie algebra is never Frobenius. -/
 theorem not_isFrobeniusFunctional_zero [Nontrivial L] : ¬ IsFrobeniusFunctional (0 : Dual R L) :=
   fun h0 ↦ let ⟨x, hx⟩ := exists_ne (0 : L); hx (h0.1 (by simp))
+
 /-- Every Frobenius functional on a nontrivial Lie algebra is nonzero. -/
 theorem IsFrobeniusFunctional.ne_zero [Nontrivial L] {F : Dual R L}
     (hF : IsFrobeniusFunctional F) : F ≠ 0 := fun h ↦ not_isFrobeniusFunctional_zero (h ▸ hF)
@@ -165,6 +174,7 @@ theorem isFrobeniusFunctional_comp_lieEquiv_iff (e : L ≃ₗ⁅R⁆ L') (F : Du
 theorem IsFrobeniusFunctional.comp_lieEquiv_symm (e : L ≃ₗ⁅R⁆ L') {F : Dual R L}
     (hF : IsFrobeniusFunctional F) : IsFrobeniusFunctional (F.comp (e.symm : L' →ₗ[R] L)) :=
   (isFrobeniusFunctional_comp_lieEquiv_iff e.symm F).mpr hF
+
 /-- Being Frobenius is invariant under Lie algebra equivalence. -/
 theorem isFrobenius_iff_of_lieEquiv (e : L ≃ₗ⁅R⁆ L') : IsFrobenius R L ↔ IsFrobenius R L' :=
   ⟨fun ⟨F, hF⟩ ↦ ⟨F.comp (e.symm : L' →ₗ[R] L), hF.comp_lieEquiv_symm e⟩,
@@ -213,6 +223,7 @@ end CommRingFrobenius
 /-- Dimension of `LinearMap.ker F.kirillovForm` (intended for finite-dimensional `L`). -/
 noncomputable def functionalIndex {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
     (F : Dual K L) : ℕ := finrank K (LinearMap.ker F.kirillovForm)
+
 /-- Minimum of `functionalIndex F` over `Dual K L` (intended for finite-dimensional `L`). -/
 noncomputable def index (K L : Type*) [Field K] [LieRing L] [LieAlgebra K L] : ℕ :=
   sInf {k : ℕ | ∃ F : Dual K L, functionalIndex F = k}
@@ -223,21 +234,26 @@ variable {K L L' : Type*} [Field K] [LieRing L] [LieAlgebra K L] [LieRing L'] [L
 /-- Definitional unfolding of `LieAlgebra.functionalIndex`. -/
 theorem functionalIndex_def (F : Dual K L) :
     functionalIndex F = finrank K (LinearMap.ker F.kirillovForm) := rfl
+
 /-- `functionalIndex F` equals the dimension of `TauCeti.lieAnnihilator K L F`. -/
 theorem functionalIndex_eq_finrank_lieAnnihilator (F : Dual K L) :
     functionalIndex F = finrank K (TauCeti.lieAnnihilator K L F) := by
   rw [functionalIndex_def, Dual.ker_kirillovForm]; rfl
+
 /-- The zero functional has functional index equal to `finrank K L`. -/
 @[simp] theorem functionalIndex_zero : functionalIndex (0 : Dual K L) = finrank K L := by
   rw [functionalIndex_def, Dual.kirillovForm_zero, LinearMap.ker_zero]; exact finrank_top K L
+
 /-- On a finite-dimensional Lie algebra, `functionalIndex F ≤ finrank K L`. -/
 theorem functionalIndex_le_finrank [FiniteDimensional K L] (F : Dual K L) :
     functionalIndex F ≤ finrank K L := Submodule.finrank_le _
+
 /-- Scaling by a nonzero scalar preserves `functionalIndex`. -/
 theorem functionalIndex_smul {c : K} (hc : c ≠ 0) (F : Dual K L) :
     functionalIndex (c • F) = functionalIndex F := by
   rw [functionalIndex_def, functionalIndex_def,
     Dual.ker_kirillovForm_smul (isUnit_iff_ne_zero.mpr hc)]
+
 /-- Pulling back a functional along a Lie algebra equivalence preserves `functionalIndex`. -/
 theorem functionalIndex_comp_lieEquiv (e : L ≃ₗ⁅K⁆ L') (F : Dual K L') :
     functionalIndex (F.comp (e : L →ₗ[K] L')) = functionalIndex F := by
@@ -254,16 +270,20 @@ theorem functionalIndex_comp_lieEquiv (e : L ≃ₗ⁅K⁆ L') (F : Dual K L') :
 
 /-- Definitional unfolding of `LieAlgebra.index`. -/
 theorem index_def : index K L = sInf {k : ℕ | ∃ F : Dual K L, functionalIndex F = k} := rfl
+
 /-- The index is a lower bound for every functional's index. -/
 theorem index_le_functionalIndex (F : Dual K L) : index K L ≤ functionalIndex F :=
   Nat.sInf_le ⟨F, rfl⟩
+
 /-- The index is attained by some linear functional `F : Dual K L`. -/
 theorem exists_functionalIndex_eq_index : ∃ F : Dual K L, functionalIndex F = index K L :=
   Nat.sInf_mem (s := {k : ℕ | ∃ F : Dual K L, functionalIndex F = k})
     ⟨functionalIndex (0 : Dual K L), 0, rfl⟩
+
 /-- On a finite-dimensional Lie algebra, `index K L ≤ finrank K L`. -/
 theorem index_le_finrank [FiniteDimensional K L] : index K L ≤ finrank K L :=
   (index_le_functionalIndex (0 : Dual K L)).trans (functionalIndex_le_finrank 0)
+
 /-- The index of a Lie algebra is invariant under Lie algebra equivalence. -/
 theorem index_congr (e : L ≃ₗ⁅K⁆ L') : index K L = index K L' := by
   refine le_antisymm ?_ ?_
@@ -276,22 +296,27 @@ theorem index_congr (e : L ≃ₗ⁅K⁆ L') : index K L = index K L' := by
 
 /-- A functional `F` is an **index (regular) functional** if `functionalIndex F = index K L`. -/
 def IsIndexFunctional (F : Dual K L) : Prop := functionalIndex F = index K L
+
 /-- Definitional unfolding of `LieAlgebra.IsIndexFunctional`. -/
 theorem isIndexFunctional_def (F : Dual K L) :
     IsIndexFunctional F ↔ functionalIndex F = index K L := Iff.rfl
+
 /-- Nonzero scalar multiplication preserves index functionals. -/
 theorem isIndexFunctional_smul_iff {c : K} (hc : c ≠ 0) (F : Dual K L) :
     IsIndexFunctional (c • F) ↔ IsIndexFunctional F := by
   rw [isIndexFunctional_def, isIndexFunctional_def, functionalIndex_smul hc]
+
 /-- Pulling back along a Lie algebra equivalence preserves index functionals. -/
 theorem isIndexFunctional_comp_lieEquiv_iff (e : L ≃ₗ⁅K⁆ L') (F : Dual K L') :
     IsIndexFunctional (F.comp (e : L →ₗ[K] L')) ↔ IsIndexFunctional F := by
   rw [isIndexFunctional_def, isIndexFunctional_def,
     functionalIndex_comp_lieEquiv e F, index_congr e]
+
 /-- Nonzero scalar multiplication preserves Frobenius functionals over a field. -/
 theorem isFrobeniusFunctional_smul_iff₀ {c : K} (hc : c ≠ 0) (F : Dual K L) :
     IsFrobeniusFunctional (c • F) ↔ IsFrobeniusFunctional F :=
   isFrobeniusFunctional_smul_iff (isUnit_iff_ne_zero.mpr hc) F
+
 /-- Relative to any finite basis `b` over `K`, `F` is Frobenius iff its Gram det is nonzero. -/
 theorem isFrobeniusFunctional_iff_det_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : Basis ι K L) (F : Dual K L) :
@@ -308,15 +333,18 @@ theorem isFrobeniusFunctional_iff_ker_eq_bot (F : Dual K L) :
   have hinj : Function.Injective (F.kirillovForm : L →ₗ[K] Dual K L) := LinearMap.ker_eq_bot.mp hker
   exact ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     (Subspace.dual_finrank_eq (K := K) (V := L)).symm).mp hinj⟩
+
 /-- On a finite-dimensional Lie algebra, `F` is Frobenius iff `F.kirillovForm` is nondegenerate. -/
 theorem isFrobeniusFunctional_iff_nondegenerate (F : Dual K L) :
     IsFrobeniusFunctional F ↔ F.kirillovForm.Nondegenerate := by
   rw [isFrobeniusFunctional_iff_ker_eq_bot, BilinForm.nondegenerate_iff_ker_eq_bot]
+
 /-- On a finite-dimensional Lie algebra, `F` is Frobenius iff its coadjoint stabilizer is `⊥`. -/
 theorem isFrobeniusFunctional_iff_lieAnnihilator_eq_bot (F : Dual K L) :
     IsFrobeniusFunctional F ↔ TauCeti.lieAnnihilator K L F = ⊥ := by
   rw [isFrobeniusFunctional_iff_ker_eq_bot, Dual.ker_kirillovForm,
     ← LieSubalgebra.toSubmodule_inj, LieSubalgebra.bot_toSubmodule]
+
 /-- On a finite-dimensional Lie algebra, `F` is Frobenius iff `functionalIndex F = 0`. -/
 theorem isFrobeniusFunctional_iff_functionalIndex_eq_zero (F : Dual K L) :
     IsFrobeniusFunctional F ↔ functionalIndex F = 0 := by
@@ -339,10 +367,12 @@ theorem isFrobenius_iff_index_eq_zero : IsFrobenius K L ↔ index K L = 0 := by
     fun hidx ↦ ?_⟩
   obtain ⟨F, hF⟩ := exists_functionalIndex_eq_index (K := K) (L := L)
   exact ⟨F, (isFrobeniusFunctional_iff_functionalIndex_eq_zero F).mpr (hF.trans hidx)⟩
+
 /-- `L` is Frobenius iff some `F.kirillovForm` is nondegenerate (finite-dimensional case). -/
 theorem isFrobenius_iff_exists_nondegenerate_kirillovForm :
     IsFrobenius K L ↔ ∃ F : Dual K L, F.kirillovForm.Nondegenerate :=
   exists_congr isFrobeniusFunctional_iff_nondegenerate
+
 /-- **3-way TFAE for Frobenius Lie algebras** over a field `K`. -/
 theorem tfae_isFrobenius :
     [IsFrobenius K L, index K L = 0, ∃ F : Dual K L, F.kirillovForm.Nondegenerate].TFAE := by
@@ -358,9 +388,11 @@ theorem even_finrank_sub_functionalIndex (F : Dual K L) :
       finrank K (L ⧸ (TauCeti.lieAnnihilator K L F).toSubmodule) := by
     rw [functionalIndex_def, Dual.ker_kirillovForm]; omega
   exact hsub ▸ BilinForm.IsAlt.even_finrank F.isAlt_kksForm F.kksForm_nondegenerate
+
 /-- Every Frobenius Lie algebra over a field has even dimension. -/
 theorem even_finrank_of_isFrobenius (hL : IsFrobenius K L) : Even (finrank K L) :=
   let ⟨F, hF⟩ := hL; BilinForm.IsAlt.even_finrank F.isAlt_kirillovForm hF.nondegenerate
+
 /-- `finrank K L - index K L` is always even on a finite-dimensional Lie algebra. -/
 theorem even_finrank_sub_index : Even (finrank K L - index K L) := by
   obtain ⟨F, hF⟩ := exists_functionalIndex_eq_index (K := K) (L := L)
@@ -377,45 +409,55 @@ variable {R L L' : Type*} [CommRing R] [LieRing L] [LieAlgebra R L] [LieRing L']
 /-- The **principal element** `hF.toDualEquiv.symm F : L` (zero junk values). -/
 noncomputable def principalElement {F : Dual R L} (hF : IsFrobeniusFunctional F) : L :=
   hF.toDualEquiv.symm F
+
 /-- Definitional unfolding of `LieAlgebra.principalElement`. -/
 theorem principalElement_def {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     principalElement hF = hF.toDualEquiv.symm F := rfl
+
 /-- Applying `F.kirillovForm` to `principalElement hF` returns `F`. -/
 @[simp, grind =] theorem kirillovForm_principalElement {F : Dual R L}
     (hF : IsFrobeniusFunctional F) : F.kirillovForm (principalElement hF) = F :=
   hF.toDualEquiv.apply_symm_apply F
+
 /-- Defining bracket identity `F ⁅principalElement hF, x⁆ = F x`. -/
 @[simp, grind =] theorem apply_lie_principalElement {F : Dual R L}
     (hF : IsFrobeniusFunctional F) (x : L) : F ⁅principalElement hF, x⁆ = F x :=
   hF.apply_lie_toDualEquiv_symm F x
+
 /-- Adjoint composition form: `F ∘ₗ ad R L (principalElement hF) = F`. -/
 theorem comp_ad_principalElement {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     F.comp (LieAlgebra.ad R L (principalElement hF)) = F :=
   LinearMap.ext (apply_lie_principalElement hF)
+
 /-- Any Frobenius functional vanishes on its own principal element. -/
 @[simp] theorem apply_principalElement {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     F (principalElement hF) = 0 := by
   rw [← apply_lie_principalElement hF (principalElement hF), lie_self, map_zero]
+
 /-- Uniqueness characterization of `principalElement hF`. -/
 theorem eq_principalElement_iff {F : Dual R L} (hF : IsFrobeniusFunctional F) (x : L) :
     x = principalElement hF ↔ ∀ y : L, F ⁅x, y⁆ = F y :=
   ⟨fun hx y ↦ hx ▸ apply_lie_principalElement hF y, fun hx ↦ hF.1 <| LinearMap.ext fun y ↦ by
     rw [Dual.kirillovForm_apply, kirillovForm_principalElement, hx y]⟩
+
 /-- On a nontrivial Lie algebra, the principal element of any Frobenius functional is nonzero. -/
 theorem principalElement_ne_zero [Nontrivial L] {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     principalElement hF ≠ 0 := fun h0 ↦ hF.ne_zero <| LinearMap.ext fun x ↦ by
   rw [← apply_lie_principalElement hF x, h0, zero_lie, map_zero, LinearMap.zero_apply]
+
 /-- Scaling a Frobenius functional by a unit leaves its principal element unchanged. -/
 theorem principalElement_smul {c : R} (hc : IsUnit c) {F : Dual R L}
     (hF : IsFrobeniusFunctional F) :
     principalElement ((isFrobeniusFunctional_smul_iff hc F).mpr hF) = principalElement hF :=
   ((eq_principalElement_iff _ _).mpr fun y ↦ by
     simp only [LinearMap.smul_apply, apply_lie_principalElement]).symm
+
 /-- Over a field, scaling `F` by a nonzero scalar preserves its principal element. -/
 theorem principalElement_smul₀ {K : Type*} [Field K] [LieAlgebra K L] {c : K} (hc : c ≠ 0)
     {F : Dual K L} (hF : IsFrobeniusFunctional F) :
     principalElement ((isFrobeniusFunctional_smul_iff₀ hc F).mpr hF) = principalElement hF :=
   principalElement_smul (isUnit_iff_ne_zero.mpr hc) hF
+
 /-- Equivariance of `principalElement` under a Lie algebra equivalence `e : L ≃ₗ⁅R⁆ L'`. -/
 theorem principalElement_comp_lieEquiv (e : L ≃ₗ⁅R⁆ L') {F : Dual R L}
     (hF : IsFrobeniusFunctional F) :
@@ -434,22 +476,28 @@ variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 /-- The inverse Kirillov map `r♯ : Dual R L →ₗ[R] L` of a Frobenius functional `F`. -/
 noncomputable def kirillovRSharp {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     Dual R L →ₗ[R] L := hF.toDualEquiv.symm.toLinearMap
+
 /-- Definitional unfolding of `LieAlgebra.kirillovRSharp`. -/
 theorem kirillovRSharp_def {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     kirillovRSharp hF = hF.toDualEquiv.symm.toLinearMap := rfl
+
 /-- `F.kirillovForm` is a left inverse to `kirillovRSharp hF`. -/
 @[simp] theorem kirillovForm_kirillovRSharp {F : Dual R L} (hF : IsFrobeniusFunctional F)
     (α : Dual R L) : F.kirillovForm (kirillovRSharp hF α) = α := hF.toDualEquiv.apply_symm_apply α
+
 /-- `kirillovRSharp hF` is a left inverse to `F.kirillovForm`. -/
 @[simp] theorem kirillovRSharp_kirillovForm {F : Dual R L} (hF : IsFrobeniusFunctional F) (x : L) :
     kirillovRSharp hF (F.kirillovForm x) = x := hF.toDualEquiv.symm_apply_apply x
+
 /-- Applying `kirillovRSharp hF` to `F` recovers `principalElement hF`. -/
 @[simp] theorem kirillovRSharp_self {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     kirillovRSharp hF F = principalElement hF := rfl
+
 /-- Evaluation of `F` on `⁅kirillovRSharp hF α, x⁆` recovers `α x`. -/
 theorem apply_lie_kirillovRSharp {F : Dual R L} (hF : IsFrobeniusFunctional F)
     (α : Dual R L) (x : L) : F ⁅kirillovRSharp hF α, x⁆ = α x :=
   hF.apply_lie_toDualEquiv_symm α x
+
 /-- The inverse Kirillov map `kirillovRSharp hF` is skew-symmetric. -/
 theorem kirillovRSharp_skew {F : Dual R L} (hF : IsFrobeniusFunctional F) (α β : Dual R L) :
     α (kirillovRSharp hF β) = -β (kirillovRSharp hF α) := by
@@ -497,6 +545,7 @@ theorem inv_toMatrix_kirillovForm_transpose (b : Basis ι R L) {F : Dual R L}
       Matrix.mul_neg] at h
   calc M⁻¹ᵀ = (M⁻¹ᵀ * M) * M⁻¹ := by rw [Matrix.mul_assoc, hmul, Matrix.mul_one]
     _ = -M⁻¹ := by rw [neg_eq_iff_eq_neg.mp ht, Matrix.neg_mul, Matrix.one_mul]
+
 /-- Entrywise skew-symmetry of the inverse Kirillov Gram matrix: `M⁻¹ j i = -M⁻¹ i j`. -/
 theorem inv_toMatrix_kirillovForm_swap (b : Basis ι R L) {F : Dual R L}
     (hdet : IsUnit (BilinForm.toMatrix b F.kirillovForm).det) (i j : ι) :
@@ -560,11 +609,14 @@ variable {R L L' : Type*} [CommRing R] [LieRing L] [LieAlgebra R L] [LieRing L']
 
 /-- A Lie subalgebra `f : LieSubalgebra R L` is **saturated** if `f.normalizer = f`. -/
 def IsSaturated (f : LieSubalgebra R L) : Prop := f.normalizer = f
+
 /-- Definitional unfolding of `LieSubalgebra.IsSaturated`. -/
 theorem isSaturated_def (f : LieSubalgebra R L) : f.IsSaturated ↔ f.normalizer = f := Iff.rfl
+
 /-- `f` is saturated iff `f.normalizer ≤ f`. -/
 theorem isSaturated_iff_normalizer_le (f : LieSubalgebra R L) : f.IsSaturated ↔ f.normalizer ≤ f :=
   ⟨fun h ↦ h.le, fun h ↦ le_antisymm h f.le_normalizer⟩
+
 /-- `f` is saturated iff every Lie subalgebra `h ≥ f` in which `f` is an ideal equals `f`. -/
 theorem isSaturated_iff_eq_of_le_normalizer (f : LieSubalgebra R L) :
     f.IsSaturated ↔
@@ -572,18 +624,22 @@ theorem isSaturated_iff_eq_of_le_normalizer (f : LieSubalgebra R L) :
   rw [isSaturated_iff_normalizer_le]
   exact ⟨fun hs h hl hi ↦ le_antisymm (fun x hx ↦ hs ((f.mem_normalizer_iff x).mpr (hi x hx))) hl,
     fun h ↦ (h f.normalizer f.le_normalizer fun x hx ↦ (f.mem_normalizer_iff x).mp hx).le⟩
+
 /-- `f` is saturated iff no strictly larger Lie subalgebra `h > f` contains `f` as an ideal. -/
 theorem isSaturated_iff_not_exists_lt_ideal (f : LieSubalgebra R L) :
     f.IsSaturated ↔ ¬ ∃ h : LieSubalgebra R L, f < h ∧ ∀ x ∈ h, ∀ y ∈ f, ⁅x, y⁆ ∈ f := by
   rw [isSaturated_iff_eq_of_le_normalizer]
   refine ⟨fun hs ⟨h, hlt, hi⟩ ↦ hlt.ne' (hs h hlt.le hi), fun hno h hl hi ↦ ?_⟩
   by_contra hne; exact hno ⟨h, lt_of_le_of_ne hl (Ne.symm hne), hi⟩
+
 /-- The whole Lie algebra `⊤` is always saturated. -/
 theorem isSaturated_top : (⊤ : LieSubalgebra R L).IsSaturated :=
   (isSaturated_iff_normalizer_le ⊤).mpr le_top
+
 /-- Every Cartan subalgebra is saturated. -/
 theorem isSaturated_of_isCartanSubalgebra (H : LieSubalgebra R L) [H.IsCartanSubalgebra] :
     H.IsSaturated := IsCartanSubalgebra.self_normalizing
+
 /-- Saturation is preserved by Lie algebra equivalences. -/
 theorem isSaturated_map_lieEquiv_iff (e : L ≃ₗ⁅R⁆ L') (f : LieSubalgebra R L) :
     (f.map (e : L →ₗ⁅R⁆ L')).IsSaturated ↔ f.IsSaturated := by
@@ -663,14 +719,17 @@ theorem not_isFrobenius_of_isKilling [Nontrivial L] [IsKilling K L] : ¬ IsFrobe
   have := TauCeti.finite_of_isKilling (R := K) (L := L)
   exact not_isFrobenius_of_lieInvariant_nondegenerate
     (LieModule.traceForm_lieInvariant K L L) (IsKilling.killingForm_nondegenerate K L)
+
 /-- Every nontrivial Killing Lie algebra over `K` has strictly positive index. -/
 theorem zero_lt_index_of_isKilling [Nontrivial L] [IsKilling K L] : 0 < index K L := by
   have := TauCeti.finite_of_isKilling (R := K) (L := L)
   exact Nat.pos_of_ne_zero fun h0 ↦
     not_isFrobenius_of_isKilling (isFrobenius_iff_index_eq_zero.mpr h0)
+
 /-- In characteristic zero, no nontrivial finite-dimensional semisimple Lie algebra is Frobenius. -/
 theorem not_isFrobenius_of_hasTrivialRadical [CharZero K] [Nontrivial L] [FiniteDimensional K L]
     [HasTrivialRadical K L] : ¬ IsFrobenius K L := not_isFrobenius_of_isKilling
+
 /-- In characteristic zero, no finite-dimensional simple Lie algebra is Frobenius. -/
 theorem not_isFrobenius_of_isSimple [CharZero K] [FiniteDimensional K L] [IsSimple K L] :
     ¬ IsFrobenius K L := by have := IsSimple.nontrivial K L; exact not_isFrobenius_of_isKilling
@@ -717,6 +776,7 @@ theorem card_add_functionalIndex_le_of_isUnit_gram_det {ι : Type*} [Fintype ι]
     Fintype.card ι + functionalIndex F ≤ finrank K L :=
   BilinForm.card_add_finrank_ker_le_of_isUnit_det F.kirillovForm u
     (by simpa only [Dual.kirillovForm_apply] using hdet)
+
 /-- If `(F ⁅u i, u j⁆)` has unit determinant, then `index K L ≤ finrank K L - card ι`. -/
 theorem index_le_finrank_sub_of_isUnit_gram_det {ι : Type*} [Fintype ι] [DecidableEq ι]
     (F : Dual K L) (u : ι → L) (hdet : IsUnit (Matrix.of fun i j ↦ F ⁅u i, u j⁆).det) :
@@ -806,6 +866,7 @@ variable (R : Type*) [CommRing R]
 
 /-- The standard Frobenius functional `(a, b) ↦ b` on `TauCeti.LieAlgebra.AffineLine R`. -/
 def affineLineFrobeniusFunctional : Dual R (AffineLine R) := LinearMap.snd R R R
+
 /-- Evaluation of `affineLineFrobeniusFunctional R`. -/
 @[simp, grind =] theorem affineLineFrobeniusFunctional_apply (u : AffineLine R) :
     affineLineFrobeniusFunctional R u = u.2 := rfl
@@ -825,10 +886,12 @@ theorem isFrobeniusFunctional_affineLineFrobeniusFunctional :
 /-- **Positive witness**: `AffineLine R` is Frobenius over every commutative ring `R`. -/
 theorem isFrobenius_affineLine : IsFrobenius R (AffineLine R) :=
   ⟨affineLineFrobeniusFunctional R, isFrobeniusFunctional_affineLineFrobeniusFunctional R⟩
+
 /-- The principal element of `affineLineFrobeniusFunctional R` is `dilation R = (1, 0)`. -/
 theorem principalElement_affineLineFrobeniusFunctional :
     principalElement (isFrobeniusFunctional_affineLineFrobeniusFunctional R) =
       AffineLine.dilation R := ((eq_principalElement_iff _ _).mpr fun _ ↦ by simp).symm
+
 /-- Over any field `K`, `AffineLine K` has index `0`. -/
 theorem index_affineLine (K : Type*) [Field K] : index K (AffineLine K) = 0 :=
   isFrobenius_iff_index_eq_zero.mp (isFrobenius_affineLine K)
@@ -842,17 +905,21 @@ variable {R K L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 @[simp] theorem kirillovForm_eq_zero_of_isLieAbelian [IsLieAbelian L] (F : Dual R L) :
     F.kirillovForm = 0 := by
   ext x y; rw [Dual.kirillovForm_apply, trivial_lie_zero, map_zero]; rfl
+
 /-- No functional on a nontrivial abelian Lie algebra is Frobenius. -/
 theorem not_isFrobeniusFunctional_of_isLieAbelian [IsLieAbelian L] [Nontrivial L]
     (F : Dual R L) : ¬ IsFrobeniusFunctional F := fun hF ↦
   let ⟨x, hx⟩ := exists_ne (0 : L); hx (hF.1 (by simp [kirillovForm_eq_zero_of_isLieAbelian]))
+
 /-- **Negative witness**: no nontrivial abelian Lie algebra is Frobenius. -/
 theorem not_isFrobenius_of_isLieAbelian [IsLieAbelian L] [Nontrivial L] : ¬ IsFrobenius R L :=
   fun ⟨F, hF⟩ ↦ not_isFrobeniusFunctional_of_isLieAbelian F hF
+
 /-- On an abelian Lie algebra over `K`, `functionalIndex F = finrank K L`. -/
 theorem functionalIndex_of_isLieAbelian [Field K] [LieAlgebra K L] [IsLieAbelian L]
     (F : Dual K L) : functionalIndex F = finrank K L := by
   rw [functionalIndex_def, kirillovForm_eq_zero_of_isLieAbelian, LinearMap.ker_zero, finrank_top]
+
 /-- On an abelian Lie algebra over `K`, `index K L = finrank K L`. -/
 theorem index_of_isLieAbelian [Field K] [LieAlgebra K L] [IsLieAbelian L] :
     index K L = finrank K L := by
@@ -866,6 +933,7 @@ theorem not_isFrobenius_sl_fin_two (K : Type*) [Field K] :
     ¬ IsFrobenius K (SpecialLinear.sl (Fin 2) K) := by
   intro hF; have heven := even_finrank_of_isFrobenius hF
   rw [TauCeti.finrank_sl, Fintype.card_fin] at heven; obtain ⟨k, hk⟩ := heven; omega
+
 /-- Over any field `K`, `sl₂(K)` has strictly positive index. -/
 theorem zero_lt_index_sl_fin_two (K : Type*) [Field K] :
     0 < index K (SpecialLinear.sl (Fin 2) K) :=
@@ -888,6 +956,7 @@ def affineLineDilation : LieSubalgebra R (AffineLine R) where
   lie_mem' {u v} hu hv := by
     simp only [Set.mem_ofPred_eq] at hu hv ⊢
     rw [AffineLine.snd_lie, hu, hv, mul_zero, zero_mul, sub_self]
+
 /-- Membership characterization for `affineLineDilation R`. -/
 @[simp] theorem mem_affineLineDilation {u : AffineLine R} :
     u ∈ affineLineDilation R ↔ u.2 = 0 := Iff.rfl

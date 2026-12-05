@@ -55,9 +55,11 @@ variable {r₁ r₂ : ℕ}
 with $(i, j)$-entry $\alpha(e_j)_i$. -/
 def natMatrixOfOrderHom (α : (Fin r₁ → ℤ) →+o (Fin r₂ → ℤ)) : Matrix (Fin r₂) (Fin r₁) ℕ :=
   Matrix.of fun i j ↦ (α (Pi.single j (1 : ℤ)) i).toNat
+
 @[simp, grind =] lemma natMatrixOfOrderHom_apply (α : (Fin r₁ → ℤ) →+o (Fin r₂ → ℤ))
     (i : Fin r₂) (j : Fin r₁) :
     natMatrixOfOrderHom α i j = (α (Pi.single j (1 : ℤ)) i).toNat := rfl
+
 @[grind =] lemma natCast_natMatrixOfOrderHom_apply (α : (Fin r₁ → ℤ) →+o (Fin r₂ → ℤ))
     (i : Fin r₂) (j : Fin r₁) :
     ((natMatrixOfOrderHom α i j : ℕ) : ℤ) = α (Pi.single j (1 : ℤ)) i :=
@@ -88,6 +90,7 @@ def orderHomOfNatMatrix (M : Matrix (Fin r₂) (Fin r₁) ℕ) : (Fin r₁ → �
   monotone' _ _ huv i := by
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply]
     exact Finset.sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_left (huv j) (Int.natCast_nonneg _)
+
 @[simp, grind =] lemma orderHomOfNatMatrix_apply (M : Matrix (Fin r₂) (Fin r₁) ℕ)
     (v : Fin r₁ → ℤ) : orderHomOfNatMatrix M v = (M.map (Nat.cast : ℕ → ℤ)).mulVec v := rfl
 
@@ -103,8 +106,10 @@ def orderAddMonoidHomPiEquivNatMatrix (r₁ r₂ : ℕ) :
       dotProduct, Matrix.map_apply]
     rw [Finset.sum_eq_single j (fun _ _ h ↦ by simp [Pi.single_eq_of_ne h])
       (fun hj ↦ absurd (Finset.mem_univ j) hj)]; simp
+
 @[simp] lemma orderAddMonoidHomPiEquivNatMatrix_apply (α : (Fin r₁ → ℤ) →+o (Fin r₂ → ℤ)) :
     orderAddMonoidHomPiEquivNatMatrix r₁ r₂ α = natMatrixOfOrderHom α := rfl
+
 @[simp] lemma orderAddMonoidHomPiEquivNatMatrix_symm_apply (M : Matrix (Fin r₂) (Fin r₁) ℕ) :
     (orderAddMonoidHomPiEquivNatMatrix r₁ r₂).symm M = orderHomOfNatMatrix M := rfl
 
@@ -145,6 +150,7 @@ noncomputable def orderedK0OrderHom (φ : F) :
     Order.WithCone (positiveCone A) →+o Order.WithCone (positiveCone B) :=
   Order.WithCone.orderAddMonoidHomMk (OrderedK0.map φ)
     (fun _ hg ↦ OrderedK0.map_mem_positiveCone φ hg)
+
 @[simp, grind =] lemma orderedK0OrderHom_toCone (φ : F) (g : OrderedK0 A) :
     orderedK0OrderHom φ (Order.WithCone.toCone _ g) =
       Order.WithCone.toCone _ (OrderedK0.map φ g) := rfl
@@ -228,6 +234,7 @@ def cornerEmbedHom {S B : ℕ} (h : S ≤ B) :
   map_star' _ := by
     ext i j; simp only [star_apply, ofMatrix_apply, Matrix.of_apply]
     by_cases hi : i.1 < S <;> by_cases hj : j.1 < S <;> simp [hi, hj]
+
 @[simp] lemma cornerEmbedHom_apply {S B : ℕ} (h : S ≤ B)
     (x : CStarMatrix (Fin S) (Fin S) ℂ) (i j : Fin B) :
     cornerEmbedHom h x i j =
@@ -250,6 +257,7 @@ def bratteliMultiMatrixNonUnitalHom {n m : ℕ} {c : Fin m → ℕ} {b : Fin n �
   map_zero' := funext fun i ↦ map_zero (bratteliRowNonUnitalHom (M i) c (hM i))
   map_add' x y := funext fun i ↦ map_add (bratteliRowNonUnitalHom (M i) c (hM i)) x y
   map_star' x := funext fun i ↦ map_star (bratteliRowNonUnitalHom (M i) c (hM i)) x
+
 @[simp, grind =] lemma bratteliMultiMatrixNonUnitalHom_apply {n m : ℕ}
     {c : Fin m → ℕ} {b : Fin n → ℕ} (M : Matrix (Fin n) (Fin m) ℕ)
     (hM : ∀ i : Fin n, ∑ j : Fin m, M i j * c j ≤ b i) (x : MultiMatrixCStar c) (i : Fin n) :
@@ -708,9 +716,11 @@ def piSingleNonUnitalStarAlgHom {r : ℕ} (d : Fin r → ℕ) (i : Fin r) :
     by_cases h : j = i <;> [subst h; simp [Pi.single_eq_of_ne h]]; simp
   map_star' _ := funext fun j ↦ by
     by_cases h : j = i <;> [subst h; simp [Pi.single_eq_of_ne h]]; simp
+
 @[simp, grind =] lemma piSingleNonUnitalStarAlgHom_apply_same {r : ℕ} (d : Fin r → ℕ) (i : Fin r)
     (a : CStarMatrix (Fin (d i)) (Fin (d i)) ℂ) : piSingleNonUnitalStarAlgHom d i a i = a :=
   Pi.single_eq_same (M := fun j ↦ CStarMatrix (Fin (d j)) (Fin (d j)) ℂ) i a
+
 @[simp] lemma piSingleNonUnitalStarAlgHom_apply_of_ne {r : ℕ} (d : Fin r → ℕ) {i j : Fin r}
     (h : j ≠ i) (a : CStarMatrix (Fin (d i)) (Fin (d i)) ℂ) :
     piSingleNonUnitalStarAlgHom d i a j = 0 :=
@@ -918,6 +928,7 @@ def diagTwoToFourHom :
       simp [Algebra.algebraMap_eq_smul_one, CStarMatrix.one_apply]
   map_star' _ := by
     ext i j; by_cases h : i.1 / 2 = j.1 / 2 <;> simp [CStarMatrix.star_apply, h, Ne.symm]
+
 @[simp] lemma diagTwoToFourHom_apply (x : CStarMatrix (Fin 2) (Fin 2) ℂ) (i j : Fin 4) :
     diagTwoToFourHom x i j = if i.1 / 2 = j.1 / 2 then
       x ⟨i.1 % 2, Nat.mod_lt _ (by decide)⟩ ⟨j.1 % 2, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
@@ -936,6 +947,7 @@ def interleavedTwoToFourHom :
     CStarMatrix (Fin 2) (Fin 2) ℂ →⋆ₐ[ℂ] CStarMatrix (Fin 4) (Fin 4) ℂ :=
   (Unitary.conjStarAlgAut ℂ (CStarMatrix (Fin 4) (Fin 4) ℂ) swapFourUnitary).toStarAlgHom.comp
     diagTwoToFourHom
+
 /-- `interleavedTwoToFourHom` is the `swapFourUnitary`-conjugate of `diagTwoToFourHom`. -/
 theorem interleavedTwoToFourHom_eq_swapFourUnitary_conj (x : CStarMatrix (Fin 2) (Fin 2) ℂ) :
     interleavedTwoToFourHom x = (swapFourUnitary : CStarMatrix (Fin 4) (Fin 4) ℂ) *

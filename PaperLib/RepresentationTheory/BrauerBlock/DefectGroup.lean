@@ -51,28 +51,34 @@ variable (k G) in
 noncomputable def centralRelTrace (Q : Subgroup G) : Submodule k k[G] :=
   by classical exact if (Finite ((⊤ : Subgroup G) ⧸ Q.subgroupOf ⊤)) then
     MulAction.submoduleRelativeTrace (⊤ : Submodule k k[G]) Q (⊤ : Subgroup G) else ⊥
+
 variable (k G) in
 theorem centralRelTrace_def (Q : Subgroup G) : centralRelTrace k G Q =
     by classical exact if (Finite ((⊤ : Subgroup G) ⧸ Q.subgroupOf ⊤)) then
       MulAction.submoduleRelativeTrace (⊤ : Submodule k k[G]) Q (⊤ : Subgroup G) else ⊥ := rfl
+
 /-- When $\top / Q$ is finite, `centralRelTrace` equals `MulAction.submoduleRelativeTrace`. -/
 theorem centralRelTrace_eq_submoduleRelativeTrace (Q : Subgroup G)
     [hfin : Finite ((⊤ : Subgroup G) ⧸ Q.subgroupOf ⊤)] : centralRelTrace k G Q =
       MulAction.submoduleRelativeTrace (⊤ : Submodule k k[G]) Q (⊤ : Subgroup G) := by
   classical rw [centralRelTrace_def]; exact ite_eq_left_iff.mpr fun h ↦ (h hfin).elim
+
 /-- When $\top / Q$ is infinite, `centralRelTrace k G Q = ⊥`. -/
 theorem centralRelTrace_eq_bot_of_not_finite {Q : Subgroup G}
     (hfin : ¬ Finite ((⊤ : Subgroup G) ⧸ Q.subgroupOf ⊤)) : centralRelTrace k G Q = ⊥ := by
   classical rw [centralRelTrace_def]; exact ite_eq_right_iff.mpr fun h ↦ (hfin h).elim
+
 @[simp, grind =]
 theorem mem_centralRelTrace_iff {Q : Subgroup G} [Fintype ((⊤ : Subgroup G) ⧸ Q.subgroupOf ⊤)]
     {z : k[G]} : z ∈ centralRelTrace k G Q ↔ ∃ a : MulAction.fixedPointsSubmodule k k[G] Q,
       (MulAction.subgroupRelativeTraceMap k k[G] ⊤ Q a : k[G]) = z := by
   rw [centralRelTrace_eq_submoduleRelativeTrace, MulAction.mem_submoduleRelativeTrace_iff]
   exact ⟨fun ⟨a, _, ha⟩ ↦ ⟨a, ha⟩, fun ⟨a, ha⟩ ↦ ⟨a, Submodule.mem_top, ha⟩⟩
+
 private def topQuotientEquiv (Q : Subgroup G) : (⊤ : Subgroup G) ⧸ Q.subgroupOf ⊤ ≃ G ⧸ Q :=
   Quotient.congr Subgroup.topEquiv.toEquiv fun _ _ ↦ by
     rw [QuotientGroup.leftRel_apply, QuotientGroup.leftRel_apply, Subgroup.mem_subgroupOf]; rfl
+
 theorem mem_centralRelTrace_iff_sum_quotient {Q : Subgroup G} [Fintype (G ⧸ Q)] {z : k[G]} :
     z ∈ centralRelTrace k G Q ↔ ∃ a : MulAction.fixedPointsSubmodule k k[G] Q,
       ∑ x : G ⧸ Q, (Quotient.out x : G) • (a : k[G]) = z := by
@@ -80,6 +86,7 @@ theorem mem_centralRelTrace_iff_sum_quotient {Q : Subgroup G} [Fintype (G ⧸ Q)
     Fintype.ofEquiv (G ⧸ Q) (topQuotientEquiv Q).symm
   rw [mem_centralRelTrace_iff]
   exact exists_congr fun a ↦ by rw [MulAction.subgroupRelativeTraceMap_top_coe_eq_sum_quotient Q a]
+
 /-- The $G$-conjugation fixed submodule $(k[G])^\top$ equals `(Subalgebra.center k k[G])`. -/
 theorem fixedPointsSubmodule_top_eq_center :
     MulAction.fixedPointsSubmodule k k[G] (⊤ : Subgroup G) =
@@ -96,6 +103,7 @@ theorem fixedPointsSubmodule_top_eq_center :
     | smul r x ih => rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, ih]
   · change g • z = z; rw [conj_smul_eq_mul_single_inv, hz (single g 1), mul_assoc,
       single_mul_single, mul_inv_cancel, mul_one, ← one_def, mul_one]
+
 /-- Every central relative trace $(k[G])_Q^G$ is contained in $(k[G])^\top$. -/
 theorem centralRelTrace_le_fixedPointsSubmodule_top (Q : Subgroup G) :
     centralRelTrace k G Q ≤ MulAction.fixedPointsSubmodule k k[G] (⊤ : Subgroup G) := by
@@ -104,11 +112,13 @@ theorem centralRelTrace_le_fixedPointsSubmodule_top (Q : Subgroup G) :
   · exact centralRelTrace_eq_submoduleRelativeTrace (k := k) Q ▸
       MulAction.submoduleRelativeTrace_le_fixedPointsSubmodule ⊤ Q ⊤
   · rw [centralRelTrace_eq_bot_of_not_finite hfin]; exact bot_le
+
 /-- Every element of `centralRelTrace k G Q` belongs to `Subalgebra.center k k[G]`. -/
 theorem centralRelTrace_le_center {Q : Subgroup G} {z : k[G]} (hz : z ∈ centralRelTrace k G Q) :
     z ∈ Subalgebra.center k k[G] := by
   have h := centralRelTrace_le_fixedPointsSubmodule_top Q hz
   rwa [fixedPointsSubmodule_top_eq_center] at h
+
 /-- At $Q = \top$, `centralRelTrace k G ⊤` equals `(Subalgebra.center k k[G]).toSubmodule`. -/
 @[simp]
 theorem centralRelTrace_top :
@@ -122,6 +132,7 @@ theorem centralRelTrace_top :
   have hfix (x : G ⧸ (⊤ : Subgroup G)) : (Quotient.out x : G) • z = z :=
     hz ⟨Quotient.out x, Subgroup.mem_top _⟩
   exact mem_centralRelTrace_iff_sum_quotient.mpr ⟨⟨z, hz⟩, by simp [hfix, hcard]⟩
+
 /-- Left multiplication by $c \in Z(k[G])$ preserves `centralRelTrace k G Q`. -/
 theorem mul_mem_centralRelTrace_of_mem_center_left {Q : Subgroup G} {c z : k[G]}
     (hc : c ∈ Subalgebra.center k k[G]) (hz : z ∈ centralRelTrace k G Q) :
@@ -139,11 +150,13 @@ theorem mul_mem_centralRelTrace_of_mem_center_left {Q : Subgroup G} {c z : k[G]}
       rw [smul_mul', hc_fix ⟨Quotient.out x, Subgroup.mem_top _⟩]
   · rw [centralRelTrace_eq_bot_of_not_finite hfin] at hz ⊢
     rw [(Submodule.mem_bot (R := k)).mp hz, mul_zero]; exact Submodule.zero_mem ⊥
+
 /-- Right multiplication by $c \in Z(k[G])$ preserves `centralRelTrace k G Q`. -/
 theorem mul_mem_centralRelTrace_of_mem_center_right {Q : Subgroup G} {z c : k[G]}
     (hz : z ∈ centralRelTrace k G Q) (hc : c ∈ Subalgebra.center k k[G]) :
     z * c ∈ centralRelTrace k G Q := by
   rw [Subalgebra.mem_center_iff.mp hc z]; exact mul_mem_centralRelTrace_of_mem_center_left hc hz
+
 /-- Monotonicity: $Q_1 \le Q_2 \implies (k[G])_{Q_1}^G \le (k[G])_{Q_2}^G$. -/
 theorem centralRelTrace_mono {Q₁ Q₂ : Subgroup G} (hQ : Q₁ ≤ Q₂) :
     centralRelTrace k G Q₁ ≤ centralRelTrace k G Q₂ := by
@@ -167,6 +180,7 @@ theorem centralRelTrace_mono {Q₁ Q₂ : Subgroup G} (hQ : Q₁ ≤ Q₂) :
     exact mem_centralRelTrace_iff.mpr ⟨MulAction.subgroupRelativeTraceMap k k[G] Q₂ Q₁ a,
       congrArg Subtype.val (MulAction.subgroupRelativeTraceMap_trans hQ le_top a)⟩
   · rw [centralRelTrace_eq_bot_of_not_finite hfin₁]; exact bot_le
+
 /-- Conjugation invariance of central relative trace: $(k[G])_{g Q g^{-1}}^G = (k[G])_Q^G$. -/
 @[simp]
 theorem centralRelTrace_conj_smul (g : G) (Q : Subgroup G) :
@@ -196,6 +210,7 @@ theorem centralRelTrace_conj_smul (g : G) (Q : Subgroup G) :
       dsimp only [a'] at hsmul ⊢; rw [← hsmul, ← mul_smul, ← mul_smul]; congr 1; group
     · rw [centralRelTrace_eq_bot_of_not_finite hfin]; exact bot_le
   exact le_antisymm (by simpa [← mul_smul] using key g⁻¹ (MulAut.conj g • Q)) (key g Q)
+
 /-- **Mackey product inclusion** for central relative traces in finite $G$. -/
 theorem mul_mem_iSup_centralRelTrace [Finite G] {P Q : Subgroup G} {x y : k[G]}
     (hx : x ∈ centralRelTrace k G P) (hy : y ∈ centralRelTrace k G Q) :
@@ -251,21 +266,27 @@ theorem mul_mem_iSup_centralRelTrace [Finite G] {P Q : Subgroup G} {x y : k[G]}
     rw [show z.1 = x from hzx, smul_mul',
       MulAction.mem_fixedPointsSubmodule_iff.mp hx_fix ⟨_, Subgroup.mem_top _⟩]
   exact hφz ▸ Submodule.mem_comap.mp hzS
+
 /-- Subgroup $D \le G$ is a *defect group* of $b \in k[G]$ if $b \in (k[G])_D^G$ minimally. -/
 def IsDefectGroup (b : k[G]) (D : Subgroup G) : Prop :=
   b ∈ centralRelTrace k G D ∧ ∀ Q : Subgroup G, Q ≤ D → b ∈ centralRelTrace k G Q → Q = D
+
 theorem isDefectGroup_def (b : k[G]) (D : Subgroup G) : IsDefectGroup b D =
     (b ∈ centralRelTrace k G D ∧ ∀ Q : Subgroup G, Q ≤ D → b ∈ centralRelTrace k G Q → Q = D) := rfl
+
 @[simp, grind =]
 theorem isDefectGroup_iff {b : k[G]} {D : Subgroup G} : IsDefectGroup b D ↔
     b ∈ centralRelTrace k G D ∧ ∀ Q : Subgroup G, Q ≤ D → b ∈ centralRelTrace k G Q → Q = D :=
   Iff.rfl
+
 /-- If $D$ is a defect group of $b$, then $b \in (k[G])_D^G$. -/
 theorem IsDefectGroup.mem_centralRelTrace {b : k[G]} {D : Subgroup G} (hD : IsDefectGroup b D) :
     b ∈ centralRelTrace k G D := hD.1
+
 /-- Minimality of a defect group $D$ of $b$ under subgroup inclusion. -/
 theorem IsDefectGroup.eq_of_le {b : k[G]} {D Q : Subgroup G} (hD : IsDefectGroup b D)
     (hQD : Q ≤ D) (hbQ : b ∈ centralRelTrace k G Q) : Q = D := hD.2 Q hQD hbQ
+
 /-- Conjugating a defect group $D$ of $b$ by $g \in G$ yields another defect group $g D g^{-1}$. -/
 theorem IsDefectGroup.conj_smul {b : k[G]} {D : Subgroup G} (hD : IsDefectGroup b D) (g : G) :
     IsDefectGroup b (MulAut.conj g • D) := by
@@ -273,12 +294,14 @@ theorem IsDefectGroup.conj_smul {b : k[G]} {D : Subgroup G} (hD : IsDefectGroup 
   have hQ' : MulAut.conj g⁻¹ • Q ≤ D := Subgroup.pointwise_smul_le_pointwise_smul_iff.mp
     (by simpa [← mul_smul] using hQ : MulAut.conj g • (MulAut.conj g⁻¹ • Q) ≤ MulAut.conj g • D)
   rw [← hD.eq_of_le hQ' (by rw [centralRelTrace_conj_smul]; exact hbQ)]; simp [← mul_smul]
+
 /-- Subgroup $g D g^{-1}$ is a defect group of $b \in k[G]$ if and only if $D$ is. -/
 @[grind =]
 theorem isDefectGroup_conj_smul_iff (g : G) (b : k[G]) (D : Subgroup G) :
     IsDefectGroup b (MulAut.conj g • D) ↔ IsDefectGroup b D :=
   ⟨fun h ↦ (show MulAut.conj g⁻¹ • (MulAut.conj g • D) = D by simp [← mul_smul]) ▸
     IsDefectGroup.conj_smul h g⁻¹, fun h ↦ IsDefectGroup.conj_smul h g⟩
+
 /-- Transport of `MonoidAlgebra.IsDefectGroup` across `Subgroup.IsConjugate`. -/
 theorem IsDefectGroup.of_isConjugate {b : k[G]} {D₁ D₂ : Subgroup G}
     (hD₁ : IsDefectGroup b D₁) (hconj : Subgroup.IsConjugate D₁ D₂) : IsDefectGroup b D₂ := by
@@ -299,10 +322,12 @@ private def compressCornerRingHom {Z : Type*} [CommRing Z] {e : Z} (he : IsIdemp
         _ = (e * x * e) * (e * y * e) := by ring
     map_add' := fun x y ↦ Subtype.ext <| by
       simp only [IsIdempotentElem.Corner.val_add, IsIdempotentElem.val_compress]; ring }
+
 @[simp]
 private theorem val_compressCornerRingHom {Z : Type*} [CommRing Z] {e : Z}
     (he : IsIdempotentElem e) (w : Z) : (compressCornerRingHom he w).1 = e * w * e :=
   he.val_compress w
+
 private theorem isLocalRing_corner_of_commRing {Z : Type*} [CommRing Z] [IsArtinianRing Z]
     {e : Z} (he : IsIdempotentElem e) (he0 : e ≠ 0)
     (hsplit : ∀ c : Z, IsIdempotentElem c → c * e = c → c = 0 ∨ c = e) : IsLocalRing he.Corner := by
@@ -311,11 +336,13 @@ private theorem isLocalRing_corner_of_commRing {Z : Type*} [CommRing Z] [IsArtin
   have : Nontrivial he.Corner := ⟨1, 0, fun h10 ↦ he0 (congrArg Subtype.val h10)⟩
   exact TauCeti.IsArtinianRing.isLocalRing_of_forall_isIdempotentElem fun c hc ↦
     (hsplit c.1 (congrArg Subtype.val hc.eq) (he.corner_val_mul c)).imp Subtype.ext Subtype.ext
+
 private theorem maximalIdeal_corner_eq_cornerIdeal_jacobson {Z : Type*} [CommRing Z] {e : Z}
     (he : IsIdempotentElem e) [IsLocalRing he.Corner] :
     IsLocalRing.maximalIdeal he.Corner = he.cornerIdeal (Ring.jacobson Z) := by
   ext x; rw [← IsLocalRing.ringJacobson_eq_maximalIdeal, IsIdempotentElem.mem_jacobson_corner_iff,
     IsIdempotentElem.mem_cornerIdeal]
+
 private theorem exists_mem_of_iSup_corner {Z : Type*} [CommRing Z] [IsArtinianRing Z] {e : Z}
     (he : IsIdempotentElem e) (he0 : e ≠ 0)
     (hsplit : ∀ c : Z, IsIdempotentElem c → c * e = c → c = 0 ∨ c = e)
@@ -346,12 +373,15 @@ variable {F G : Type*} [Field F] [Group G]
 theorem mem_center_subalgebra {b : F[G]} (hb : Ring.IsBlockIdempotent b) :
     b ∈ Subalgebra.center F F[G] := Subalgebra.mem_center_iff.mpr
   (Subring.mem_center_iff.mp (TauCeti.mem_centralIdempotents.mp hb.1).2)
+
 /-- Bundled central element $\langle b, \dots \rangle \in Z(F[G])$ of a block idempotent $b$. -/
 def centerElem {b : F[G]} (hb : Ring.IsBlockIdempotent b) : Subalgebra.center F F[G] :=
   ⟨b, hb.mem_center_subalgebra⟩
+
 /-- `hb.centerElem` is an idempotent in `Subalgebra.center F F[G]`. -/
 theorem isIdempotentElem_centerElem {b : F[G]} (hb : Ring.IsBlockIdempotent b) :
     IsIdempotentElem hb.centerElem := Subtype.ext hb.isIdempotentElem.eq
+
 private theorem centerElem_eq_zero_or_eq {b : F[G]} (hb : Ring.IsBlockIdempotent b)
     (c : Subalgebra.center F F[G]) (hc : IsIdempotentElem c) (hce : c * hb.centerElem = c) :
     c = 0 ∨ c = hb.centerElem := by
@@ -360,6 +390,7 @@ private theorem centerElem_eq_zero_or_eq {b : F[G]} (hb : Ring.IsBlockIdempotent
   have hcb : c.1 * b = c.1 := congrArg Subtype.val hce
   exact (hb.mul_eq_zero_or_eq hc_cent).imp (fun h0 ↦ Subtype.ext (hcb.symm.trans h0))
     (fun h1 ↦ Subtype.ext (hcb.symm.trans h1))
+
 /-- Canonical $F$-algebra isomorphism $b Z(F[G]) \simeq_F Z(b F[G])$. -/
 def centerCornerAlgEquiv {b : F[G]} (hb : Ring.IsBlockIdempotent b) :
     hb.isIdempotentElem_centerElem.Corner ≃ₐ[F] Subalgebra.center F hb.isIdempotentElem.Corner :=
@@ -385,26 +416,31 @@ def centerCornerAlgEquiv {b : F[G]} (hb : Ring.IsBlockIdempotent b) :
          Subtype.ext (hb.isIdempotentElem.corner_val_mul y.1)⟩⟩
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl
     map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl, commutes' := fun _ ↦ rfl }
+
 @[simp, grind =]
 theorem val_coe_centerCornerAlgEquiv_apply {b : F[G]} (hb : Ring.IsBlockIdempotent b)
     (x : hb.isIdempotentElem_centerElem.Corner) :
     (hb.centerCornerAlgEquiv x : hb.isIdempotentElem.Corner).1 = x.1.1 := rfl
+
 @[simp, grind =]
 theorem val_coe_centerCornerAlgEquiv_symm_apply {b : F[G]} (hb : Ring.IsBlockIdempotent b)
     (y : Subalgebra.center F hb.isIdempotentElem.Corner) :
     ((hb.centerCornerAlgEquiv.symm y).1 : F[G]) = y.1.1 := rfl
+
 /-- **Locality of the central corner of a block idempotent** over a field $F$ and finite $G$. -/
 theorem isLocalRing_centerCorner [Finite G] {b : F[G]} (hb : Ring.IsBlockIdempotent b) :
     IsLocalRing hb.isIdempotentElem_centerElem.Corner :=
   have : IsArtinianRing (Subalgebra.center F F[G]) := IsArtinianRing.of_finite F _
   isLocalRing_corner_of_commRing hb.isIdempotentElem_centerElem
     (fun h0 ↦ hb.ne_zero (congrArg Subtype.val h0)) hb.centerElem_eq_zero_or_eq
+
 /-- **Unique maximal ideal of the block center corner**: $b \, \mathrm{rad}(Z(F[G]))$. -/
 theorem maximalIdeal_centerCorner [Finite G] {b : F[G]} (hb : Ring.IsBlockIdempotent b) :
     @IsLocalRing.maximalIdeal _ _ hb.isLocalRing_centerCorner =
       hb.isIdempotentElem_centerElem.cornerIdeal (Ring.jacobson (Subalgebra.center F F[G])) :=
   have : IsLocalRing hb.isIdempotentElem_centerElem.Corner := hb.isLocalRing_centerCorner
   maximalIdeal_corner_eq_cornerIdeal_jacobson hb.isIdempotentElem_centerElem
+
 /-- **Existence of defect groups**: in finite $G$, every block idempotent $b \in F[G]$ has one. -/
 theorem exists_isDefectGroup [Finite G] {b : F[G]} (hb : Ring.IsBlockIdempotent b) :
     ∃ D : Subgroup G, MonoidAlgebra.IsDefectGroup b D := by
@@ -417,6 +453,7 @@ theorem exists_isDefectGroup [Finite G] {b : F[G]} (hb : Ring.IsBlockIdempotent 
   obtain ⟨D, hDS, hmin⟩ := S.exists_min_image (fun Q : Subgroup G ↦ Nat.card Q) ⟨⊤, htop⟩
   exact ⟨D, (Finset.mem_filter.mp hDS).2, fun Q hQD hbQ ↦ Subgroup.eq_of_le_of_card_ge hQD
     (hmin Q (Finset.mem_filter.mpr ⟨Finset.mem_univ Q, hbQ⟩))⟩
+
 /-- **Mackey–Rosenberg subconjugacy**: $b \in (F[G])_Q^G \iff \exists g,\; g D g^{-1} \le Q$. -/
 theorem mem_centralRelTrace_iff_isSubconjugate [Finite G] {b : F[G]}
     (hb : Ring.IsBlockIdempotent b) {D : Subgroup G} (hD : MonoidAlgebra.IsDefectGroup b D)
@@ -452,6 +489,7 @@ private noncomputable def mapCoeffLinearMap (π : L →ₗ[F] F) : L[G] →ₗ[F
   { toFun := fun w ↦ ofCoeff (Finsupp.mapRange.linearMap π w.coeff)
     map_add' := fun _ _ ↦ by ext; simp
     map_smul' := fun _ _ ↦ by ext; simp }
+
 @[simp]
 private theorem coeff_mapCoeffLinearMap (π : L →ₗ[F] F) (w : L[G]) (x : G) :
     (mapCoeffLinearMap π w).coeff x = π (w.coeff x) := rfl
@@ -466,22 +504,26 @@ theorem IsDefectGroup.exists_conj_eq [Finite G] {b : F[G]} (hb : Ring.IsBlockIde
     ∃ g : G, MulAut.conj g • D₁ = D₂ :=
   let ⟨g, hg⟩ := (hb.mem_centralRelTrace_iff_isSubconjugate hD₁ D₂).mp hD₂.1
   ⟨g, hD₂.eq_of_le hg (centralRelTrace_conj_smul (k := F) g D₁ ▸ hD₁.1)⟩
+
 /-- Any two defect groups of a block idempotent $b \in F[G]$ are $G$-conjugate. -/
 theorem IsDefectGroup.isConjugate [Finite G] {b : F[G]} (hb : Ring.IsBlockIdempotent b)
     {D₁ D₂ : Subgroup G} (hD₁ : IsDefectGroup b D₁) (hD₂ : IsDefectGroup b D₂) :
     Subgroup.IsConjugate D₁ D₂ :=
   Subgroup.isConjugate_iff.mpr (hD₁.exists_conj_eq hb hD₂)
+
 /-- Given a defect group $D$ of $b$, $Q$ is a defect group of $b$ iff $D$ and $Q$ are conjugate. -/
 theorem _root_.Ring.IsBlockIdempotent.isDefectGroup_iff_isConjugate [Finite G] {b : F[G]}
     (hb : Ring.IsBlockIdempotent b) {D Q : Subgroup G} (hD : IsDefectGroup b D) :
     IsDefectGroup b Q ↔ Subgroup.IsConjugate D Q :=
   ⟨fun hQ ↦ hD.isConjugate hb hQ, fun hconj ↦ hD.of_isConjugate hconj⟩
+
 /-- Any two defect groups of a block idempotent $b \in F[G]$ have equal cardinality. -/
 theorem IsDefectGroup.natCard_eq [Finite G] {b : F[G]} (hb : Ring.IsBlockIdempotent b)
     {D₁ D₂ : Subgroup G} (hD₁ : IsDefectGroup b D₁) (hD₂ : IsDefectGroup b D₂) :
     Nat.card D₁ = Nat.card D₂ :=
   let ⟨g, hg⟩ := hD₁.exists_conj_eq hb hD₂
   hg ▸ (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm
+
 /-- If $[G : H]$ is invertible in $F$, then $1 \in (F[G])_H^G$. -/
 theorem one_mem_centralRelTrace_of_isUnit_index (H : Subgroup G) [H.FiniteIndex]
     (hu : IsUnit (H.index : F)) : (1 : F[G]) ∈ centralRelTrace F G H := by
@@ -496,6 +538,7 @@ theorem one_mem_centralRelTrace_of_isUnit_index (H : Subgroup G) [H.FiniteIndex]
   have htr := MulAction.subgroupRelativeTraceMap_of_mem_fixedPoints (le_top : H ≤ ⊤)
     ⟨(↑u⁻¹ : F) • 1, htop_mem⟩
   rw [Subgroup.relIndex_top_right] at htr; rw [htr, smul_smul, ← hu_eq, Units.mul_inv, one_smul]
+
 /-- **Rosenberg's $p$-group theorem**: every defect group of $b \in F[G]$ is a $p$-group. -/
 theorem IsDefectGroup.isPGroup (p : ℕ) [Fact p.Prime] [CharP F p] [Finite G] {b : F[G]}
     (hb : Ring.IsBlockIdempotent b) {D : Subgroup G} (hD : IsDefectGroup b D) : IsPGroup p D := by
@@ -508,12 +551,14 @@ theorem IsDefectGroup.isPGroup (p : ℕ) [Fact p.Prime] [CharP F p] [Finite G] {
   obtain ⟨g, hg⟩ := (hb.mem_centralRelTrace_iff_isSubconjugate hD S.toSubgroup).mp hbS
   exact (S.isPGroup.to_le hg).of_injective ((MulAut.conj g : G →* G).subgroupMap D)
     fun _ _ h ↦ Subtype.ext ((MulAut.conj g).injective (congrArg Subtype.val h))
+
 /-- Every defect group $D$ of $b \in F[G]$ in characteristic $p$ has $|D| = p^d \ge 1$. -/
 theorem IsDefectGroup.exists_card_eq_pow (p : ℕ) [Fact p.Prime] [CharP F p] [Finite G] {b : F[G]}
     (hb : Ring.IsBlockIdempotent b) {D : Subgroup G} (hD : IsDefectGroup b D) :
     ∃ d : ℕ, Nat.card D = p ^ d ∧ 0 < Nat.card D :=
   let ⟨d, hd⟩ := IsPGroup.iff_card.mp (hD.isPGroup p hb)
   ⟨d, hd, hd ▸ pow_pos (Fact.out : p.Prime).pos d⟩
+
 /-- In characteristic $p$, if $p \nmid |G|$, every defect group of a block idempotent is $\bot$. -/
 theorem IsDefectGroup.eq_bot_of_not_dvd_card (p : ℕ) [Fact p.Prime] [CharP F p] [Finite G]
     (hndvd : ¬ p ∣ Nat.card G) {b : F[G]} (hb : Ring.IsBlockIdempotent b) {D : Subgroup G}
@@ -522,6 +567,7 @@ theorem IsDefectGroup.eq_bot_of_not_dvd_card (p : ℕ) [Fact p.Prime] [CharP F p
   rcases m with _ | m
   · exact Subgroup.eq_bot_of_card_eq D (by simpa using hm)
   · exact (hndvd (dvd_trans ⟨p ^ m, pow_succ' p m⟩ (hm ▸ Subgroup.card_subgroup_dvd_card D))).elim
+
 private theorem mapCoeffLinearMap_mem_centralRelTrace {L : Type*} [Field L] [Algebra F L]
     (π : L →ₗ[F] F) {Q : Subgroup G} {w : L[G]} (hw : w ∈ centralRelTrace L G Q) :
     mapCoeffLinearMap π w ∈ centralRelTrace F G Q := by
@@ -537,6 +583,7 @@ private theorem mapCoeffLinearMap_mem_centralRelTrace {L : Type*} [Field L] [Alg
     rw [map_sum]; exact Finset.sum_congr rfl fun x _ ↦ (hπG_conj _ _).symm
   · rw [centralRelTrace_eq_bot_of_not_finite hfin, Submodule.mem_bot] at hw
     rw [centralRelTrace_eq_bot_of_not_finite hfin, Submodule.mem_bot, hw, map_zero]
+
 /-- **Scalar-extension invariance of central relative trace** along any field extension $L / F$. -/
 @[simp]
 theorem mapRingHom_mem_centralRelTrace_iff (L : Type*) [Field L] [Algebra F L] {Q : Subgroup G}
@@ -561,18 +608,22 @@ theorem mapRingHom_mem_centralRelTrace_iff (L : Type*) [Field L] [Algebra F L] {
       rw [map_sum]; exact Finset.sum_congr rfl fun x _ ↦ (hι_conj _ _).symm
     · rw [centralRelTrace_eq_bot_of_not_finite hfin, Submodule.mem_bot] at hbF
       rw [centralRelTrace_eq_bot_of_not_finite hfin, Submodule.mem_bot, hbF, map_zero]
+
 /-- **Scalar-extension invariance of defect groups** along any field extension $L / F$. -/
 @[grind =]
 theorem isDefectGroup_mapRingHom_iff (L : Type*) [Field L] [Algebra F L] {D : Subgroup G}
     {b : F[G]} : IsDefectGroup (mapRingHom G (algebraMap F L) b) D ↔ IsDefectGroup b D := by
   simp only [isDefectGroup_iff, mapRingHom_mem_centralRelTrace_iff]
+
 private noncomputable def classSum (k : Type*) [CommRing k] [Fintype G]
     [DecidableEq (ConjClasses G)] (s : ConjClasses G) : k[G] :=
   ofCoeff (Finsupp.onFinset Finset.univ (fun g ↦ if ConjClasses.mk g = s then 1 else 0)
     fun g _ ↦ Finset.mem_univ g)
+
 private theorem coeff_classSum (k : Type*) [CommRing k] [Fintype G] [DecidableEq (ConjClasses G)]
     (s : ConjClasses G) (g : G) : (classSum k s).coeff g = if ConjClasses.mk g = s then 1 else 0 :=
   rfl
+
 private theorem classSum_mem_center (k : Type*) [CommRing k] [Fintype G]
     [DecidableEq (ConjClasses G)] (s : ConjClasses G) :
     classSum k s ∈ Subalgebra.center k k[G] := by
@@ -581,6 +632,7 @@ private theorem classSum_mem_center (k : Type*) [CommRing k] [Fintype G]
   rintro ⟨h, _⟩; ext x; rw [coeff_conj_smul, coeff_classSum, coeff_classSum]
   rw [show ConjClasses.mk (h⁻¹ * x * h) = ConjClasses.mk x from
     ConjClasses.mk_eq_mk_iff_isConj.mpr (isConj_iff.mpr ⟨h, by group⟩)]
+
 private theorem eq_sum_classSum_of_mem_center {k₁ k₂ : Type*} [CommRing k₁] [CommRing k₂]
     [Fintype G] [Fintype (ConjClasses G)] [DecidableEq (ConjClasses G)] (f : k₁ →+* k₂)
     {w : k₂[G]} (hw : w ∈ Subalgebra.center k₂ k₂[G]) :
@@ -600,6 +652,7 @@ private theorem eq_sum_classSum_of_mem_center {k₁ k₂ : Type*} [CommRing k₁
     calc h⁻¹ * x * h = h⁻¹ * (h * Quotient.out (ConjClasses.mk x) * h⁻¹) * h := by rw [hh]
       _ = Quotient.out (ConjClasses.mk x) := by group] at hcoeff
   exact hcoeff.symm
+
 /-- **Lying-over block invariance of central relative traces** along any field extension $L/F$. -/
 theorem _root_.Ring.IsBlockIdempotent.mem_centralRelTrace_iff_of_mul_eq [Finite G]
     {L : Type*} [Field L] [Algebra F L] {b : F[G]} (hb : Ring.IsBlockIdempotent b)
@@ -716,6 +769,7 @@ theorem _root_.Ring.IsBlockIdempotent.mem_centralRelTrace_iff_of_mul_eq [Finite 
   have hbm : b' ^ m = 0 := by simpa using congrArg Subtype.val hm
   have hbm1 : b' ^ (m + 1) = 0 := by rw [pow_succ', hbm, mul_zero]
   exact hb'.ne_zero ((hb'.isIdempotentElem.pow_succ_eq m).symm.trans hbm1)
+
 /-- **Lying-over block invariance of defect groups** along any field extension $L/F$. -/
 theorem _root_.Ring.IsBlockIdempotent.isDefectGroup_iff_of_mul_eq [Finite G]
     {L : Type*} [Field L] [Algebra F L] {b : F[G]} (hb : Ring.IsBlockIdempotent b)
@@ -737,6 +791,7 @@ theorem _root_.Representation.conj_asAlgebraHom {V : Type w} [AddCommGroup V] [M
   rw [MonoidAlgebra.conj_smul_eq_mul_single_inv, map_mul, map_mul, mul_apply_eq_comp,
     mul_apply_eq_comp, Representation.asAlgebraHom_single_one,
     Representation.asAlgebraHom_single_one]
+
 /-- **Relative projectivity**: if $b \in (k[G])_Q^G$ fixes $M$ pointwise, $M$ is $Q$-projective. -/
 theorem isRelProjective_of_mem_centralRelTrace {Q : Subgroup G} {b : k[G]}
     (hb : b ∈ MonoidAlgebra.centralRelTrace k G Q) {M : Rep.{max u v w} k G}
@@ -770,11 +825,13 @@ theorem isRelProjective_of_mem_centralRelTrace {Q : Subgroup G} {b : k[G]}
     subst hb; rw [Rep.isRelProjective_iff]
     exact ⟨0, Rep.hom_ext (Representation.IntertwiningMap.ext
       (LinearMap.ext fun m ↦ by simpa using hact m))⟩
+
 /-- Variant of `Rep.isRelProjective_of_mem_centralRelTrace` via $b \cdot m = m$ on `asModule`. -/
 theorem isRelProjective_of_mem_centralRelTrace_of_smul_eq {Q : Subgroup G} {b : k[G]}
     (hb : b ∈ MonoidAlgebra.centralRelTrace k G Q) {M : Rep.{max u v w} k G}
     (hact : ∀ m : M.ρ.asModule, b • m = m) : M.IsRelProjective Q :=
   isRelProjective_of_mem_centralRelTrace hb fun m ↦ hact (M.ρ.asModuleEquiv.symm m)
+
 /-- **Green vertices lie in defect groups** ($P \lesssim_G D$) for block modules. -/
 theorem IsGreenVertex.isSubconjugate_of_isDefectGroup {F : Type u} [Field F] [Finite G]
     {P D : Subgroup G} {b : F[G]} (hbD : MonoidAlgebra.IsDefectGroup b D)
@@ -794,6 +851,7 @@ theorem isDefectGroup_bot_of_not_dvd_card (p : ℕ) [Fact p.Prime] [CharP F p]
     (hndvd : ¬ p ∣ Nat.card G) {b : F[G]} (hb : Ring.IsBlockIdempotent b) :
     MonoidAlgebra.IsDefectGroup b ⊥ := by
   obtain ⟨D, hD⟩ := hb.exists_isDefectGroup; exact hD.eq_bot_of_not_dvd_card p hndvd hb ▸ hD
+
 /-- When $p \nmid |G|$ in characteristic $p$, $\bot$ is the unique defect group of $b \in F[G]$. -/
 theorem isDefectGroup_iff_eq_bot_of_not_dvd_card (p : ℕ) [Fact p.Prime] [CharP F p]
     (hndvd : ¬ p ∣ Nat.card G) {b : F[G]} (hb : Ring.IsBlockIdempotent b) (D : Subgroup G) :
@@ -840,6 +898,7 @@ theorem centralIdempotents_eq_pair_of_isPGroup (p : ℕ) [Fact p.Prime] [CharP F
     simp only [add_sub_cancel, map_one, one_apply_eq_self] at hsum; exact one_ne_zero hsum
   · rcases hc with rfl | rfl
     exacts [TauCeti.zero_mem_centralIdempotents, TauCeti.one_mem_centralIdempotents]
+
 /-- **Unique block idempotent of a $p$-group algebra**: $1 \in F[P]$ is the unique one. -/
 theorem isBlockIdempotent_iff_eq_one_of_isPGroup (p : ℕ) [Fact p.Prime] [CharP F p]
     (hP : IsPGroup p P) {b : F[P]} : Ring.IsBlockIdempotent b ↔ b = 1 := by
@@ -852,6 +911,7 @@ theorem isBlockIdempotent_iff_eq_one_of_isPGroup (p : ℕ) [Fact p.Prime] [CharP
     rw [centralIdempotents_eq_pair_of_isPGroup p hP, Set.mem_insert_iff,
       Set.mem_singleton_iff] at hc₁
     exact hc₁.imp id fun h1 ↦ add_left_cancel ((h1 ▸ hsum).trans (add_zero _).symm)
+
 /-- **Full-defect theorem for finite $p$-groups**: $\top$ is a defect group of $1 \in F[P]$. -/
 theorem isDefectGroup_top_one_of_isPGroup (p : ℕ) [Fact p.Prime] [CharP F p]
     (hP : IsPGroup p P) : IsDefectGroup (1 : F[P]) ⊤ := by
@@ -877,21 +937,26 @@ theorem isDefectGroup_top_one_of_isPGroup (p : ℕ) [Fact p.Prime] [CharP F p]
   have hk0 : k ≠ 0 := fun h0 ↦ hQ (Subgroup.index_eq_one.mp (by rwa [h0, pow_zero] at hk))
   rw [(CharP.cast_eq_zero_iff F p Q.index).mpr (hk ▸ dvd_pow_self p hk0), zero_mul] at hε1
   exact zero_ne_one hε1
+
 /-- For any finite $p$-group $P$ in characteristic $p$, $\top$ is the unique defect group of $1$. -/
 theorem isDefectGroup_one_iff_eq_top_of_isPGroup (p : ℕ) [Fact p.Prime] [CharP F p]
     (hP : IsPGroup p P) (D : Subgroup P) : IsDefectGroup (1 : F[P]) D ↔ D = ⊤ :=
   ⟨fun hD ↦ (isDefectGroup_top_one_of_isPGroup (F := F) p hP).eq_of_le le_top hD.1,
    fun h ↦ h ▸ isDefectGroup_top_one_of_isPGroup p hP⟩
+
 /-- For nontrivial finite $p$-group $P$, $\bot$ is not a defect group of $1 \in F[P]$. -/
 theorem not_isDefectGroup_bot_one_of_isPGroup (p : ℕ) [Fact p.Prime] [CharP F p] [Nontrivial P]
     (hP : IsPGroup p P) : ¬ IsDefectGroup (1 : F[P]) ⊥ := by
   rw [isDefectGroup_one_iff_eq_top_of_isPGroup p hP]; exact bot_ne_top
+
 private theorem not_two_dvd_card_multiplicative_zmod_three :
     ¬ 2 ∣ Nat.card (Multiplicative (ZMod 3)) := by
   rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]; decide
+
 private theorem isPGroup_two_multiplicative_zmod_two : IsPGroup 2 (Multiplicative (ZMod 2)) :=
   IsPGroup.of_card (n := 1) <| by
     rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card, pow_one]
+
 /-- The norm element $\sum_{g \in C_3} g \in \mathbb{F}_2[C_3]$ is a block idempotent. -/
 theorem isBlockIdempotent_sum_zmod_three :
     Ring.IsBlockIdempotent (∑ g : Multiplicative (ZMod 3), single g (1 : ZMod 2)) := by
@@ -926,37 +991,44 @@ theorem isBlockIdempotent_sum_zmod_three :
   rcases (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) (ε c₁) with hr0 | hr1
   · left; rw [hc₁_eq, hr0, zero_smul]
   · right; rw [hc₁_eq, hr1, one_smul] at hsum; exact add_left_cancel (hsum.trans (add_zero b₀).symm)
+
 /-- **Defect-zero witness**: $\bot$ is a defect group of the norm of $C_3$ over $\mathbb{F}_2$. -/
 theorem isDefectGroup_bot_sum_zmod_three :
     IsDefectGroup (∑ g : Multiplicative (ZMod 3), single g (1 : ZMod 2)) ⊥ :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   isBlockIdempotent_sum_zmod_three.isDefectGroup_bot_of_not_dvd_card 2
     not_two_dvd_card_multiplicative_zmod_three
+
 /-- On $C_3$ over $\mathbb{F}_2$, $\top$ is not a defect group of $\sum_{g \in C_3} g$. -/
 theorem not_isDefectGroup_top_sum_zmod_three :
     ¬ IsDefectGroup (∑ g : Multiplicative (ZMod 3), single g (1 : ZMod 2)) ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [isBlockIdempotent_sum_zmod_three.isDefectGroup_iff_eq_bot_of_not_dvd_card 2
     not_two_dvd_card_multiplicative_zmod_three]; exact top_ne_bot
+
 /-- On $C_2$ over $\mathbb{F}_2$, $1$ is a block idempotent. -/
 theorem isBlockIdempotent_one_zmod_two :
     Ring.IsBlockIdempotent (1 : (ZMod 2)[Multiplicative (ZMod 2)]) :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   (isBlockIdempotent_iff_eq_one_of_isPGroup 2 isPGroup_two_multiplicative_zmod_two).mpr rfl
+
 /-- **Full-defect witness**: $\top$ is a defect group of $1 \in \mathbb{F}_2[C_2]$. -/
 theorem isDefectGroup_top_one_zmod_two :
     IsDefectGroup (1 : (ZMod 2)[Multiplicative (ZMod 2)]) ⊤ :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   isDefectGroup_top_one_of_isPGroup 2 isPGroup_two_multiplicative_zmod_two
+
 /-- On $C_2$ over $\mathbb{F}_2$, $\bot$ is not a defect group of $1$. -/
 theorem not_isDefectGroup_bot_one_zmod_two :
     ¬ IsDefectGroup (1 : (ZMod 2)[Multiplicative (ZMod 2)]) ⊥ :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   not_isDefectGroup_bot_one_of_isPGroup 2 isPGroup_two_multiplicative_zmod_two
+
 /-- Positive non-vacuity witness for `MonoidAlgebra.IsDefectGroup` on a nontrivial group carrier. -/
 theorem exists_nontrivial_isDefectGroup : ∃ b : (ZMod 2)[Multiplicative (ZMod 2)], ∃ D,
     Nontrivial (Multiplicative (ZMod 2)) ∧ Ring.IsBlockIdempotent b ∧ IsDefectGroup b D :=
   ⟨1, ⊤, inferInstance, isBlockIdempotent_one_zmod_two, isDefectGroup_top_one_zmod_two⟩
+
 /-- Negative non-tautology witness for `MonoidAlgebra.IsDefectGroup` on a nontrivial group. -/
 theorem exists_nontrivial_not_isDefectGroup : ∃ b : (ZMod 2)[Multiplicative (ZMod 2)], ∃ D,
     Nontrivial (Multiplicative (ZMod 2)) ∧ Ring.IsBlockIdempotent b ∧ ¬ IsDefectGroup b D :=

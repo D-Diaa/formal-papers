@@ -67,6 +67,7 @@ noncomputable def orthogonalEuclideanIsometry (g : OrthG l) : EuclidV l ≃ₗ�
     simp only [map_one, one_apply_eq_self, Matrix.one_mulVec] at h1
     rw [Matrix.inner_toEuclideanCLM, Matrix.ofLp_toEuclideanCLM, Matrix.dotProduct_mulVec,
       ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hm, Matrix.one_mulVec, ← h1]
+
 /-- Evaluation of `orthogonalEuclideanIsometry g` via `Matrix.toEuclideanCLM`. -/
 @[simp, grind =] lemma orthogonalEuclideanIsometry_apply (g : OrthG l) (x : EuclidV l) :
     orthogonalEuclideanIsometry g x = Matrix.toEuclideanCLM (𝕜 := ℝ) g.1 x := rfl
@@ -79,15 +80,18 @@ noncomputable def orthogonalEuclideanIsometry (g : OrthG l) : EuclidV l ≃ₗ�
 @[simp] theorem orthogonalEuclideanIsometry_one (l : ℕ) :
     orthogonalEuclideanIsometry (1 : OrthG l) =
       LinearIsometryEquiv.refl ℝ (EuclidV l) := by ext x i; simp [orthogonalEuclideanIsometry_apply]
+
 /-- Multiplication in $O(l)$ acts as composition of Euclidean linear isometries. -/
 theorem orthogonalEuclideanIsometry_mul (g₁ g₂ : OrthG l) (x : EuclidV l) :
     orthogonalEuclideanIsometry (g₁ * g₂) x =
       orthogonalEuclideanIsometry g₁ (orthogonalEuclideanIsometry g₂ x) := by
   ext i; simp [orthogonalEuclideanIsometry_apply, Matrix.ofLp_toEuclideanCLM, Matrix.mulVec_mulVec]
+
 /-- Image of a unit vector under `orthogonalEuclideanIsometry g` lies in $S^{l-1}$. -/
 lemma orthogonalEuclideanIsometry_mem_sphere (g : OrthG l) (x : EuclidS l) :
     orthogonalEuclideanIsometry g x.1 ∈ EuclidS l := by
   rw [mem_sphere_zero_iff_norm, LinearIsometryEquiv.norm_map]; exact mem_sphere_zero_iff_norm.mp x.2
+
 /-- Self-homeomorphism of $S^{l-1}$ restricted from $g \in O(l)$. -/
 noncomputable def orthogonalSphereHomeomorph (g : OrthG l) : EuclidS l ≃ₜ EuclidS l where
   toFun x := ⟨orthogonalEuclideanIsometry g x.1, orthogonalEuclideanIsometry_mem_sphere g x⟩
@@ -111,11 +115,13 @@ noncomputable def orthogonalSphereHomeomorph (g : OrthG l) : EuclidS l ≃ₜ Eu
 /-- The identity in $O(l)$ acts as the identity homeomorphism on $S^{l-1}$. -/
 @[simp] theorem orthogonalSphereHomeomorph_one (l : ℕ) :
     orthogonalSphereHomeomorph (1 : OrthG l) = Homeomorph.refl _ := by ext x i; simp
+
 /-- Multiplication in $O(l)$ acts as composition of homeomorphisms on $S^{l-1}$. -/
 theorem orthogonalSphereHomeomorph_mul (g₁ g₂ : OrthG l) (x : EuclidS l) :
     orthogonalSphereHomeomorph (g₁ * g₂) x =
       orthogonalSphereHomeomorph g₁ (orthogonalSphereHomeomorph g₂ x) :=
   Subtype.ext (orthogonalEuclideanIsometry_mul g₁ g₂ x.1)
+
 /-- Action of $O(l)$ on the unit Euclidean sphere $S^{l-1}$ via `orthogonalSphereHomeomorph`. -/
 noncomputable instance instSMulOrthogonalGroupSphere (l : ℕ) : SMul (OrthG l) (EuclidS l) where
   smul g u := orthogonalSphereHomeomorph g u
@@ -127,11 +133,13 @@ lemma orthogonalGroup_smul_sphere_def (g : OrthG l) (u : EuclidS l) :
 /-- Underlying vector coercion of `g • u` for $g \in O(l)$ and $u \in S^{l-1}$. -/
 @[simp, grind =] lemma coe_orthogonalGroup_smul_sphere (g : OrthG l) (u : EuclidS l) :
     ((g • u : EuclidS l) : EuclidV l) = orthogonalEuclideanIsometry g u.1 := rfl
+
 /-- Left `MulAction` of `Matrix.orthogonalGroup (Fin l) ℝ` on $S^{l-1}$. -/
 noncomputable instance instMulActionOrthogonalGroupSphere (l : ℕ) :
     MulAction (OrthG l) (EuclidS l) where
   one_smul u := Subtype.ext <| by simp
   mul_smul g₁ g₂ u := orthogonalSphereHomeomorph_mul g₁ g₂ u
+
 /-- Joint continuity of the orthogonal group action on the unit Euclidean sphere $S^{l-1}$. -/
 instance instContinuousSMulOrthogonalGroupSphere (l : ℕ) :
     ContinuousSMul (OrthG l) (EuclidS l) where
@@ -143,11 +151,14 @@ instance instContinuousSMulOrthogonalGroupSphere (l : ℕ) :
     rw [heq]; exact (PiLp.continuous_toLp 2 _).comp ((continuous_subtype_val.comp
       continuous_fst).matrix_mulVec ((PiLp.continuous_ofLp 2 _).comp
         (continuous_subtype_val.comp continuous_snd)))
+
 /-- Continuity of inversion (matrix transpose) on `Matrix.orthogonalGroup (Fin l) ℝ`. -/
 instance instContinuousInvOrthogonalGroup (l : ℕ) : ContinuousInv (OrthG l) where
   continuous_inv := continuous_induced_rng.mpr (Continuous.matrix_transpose continuous_subtype_val)
+
 /-- `Matrix.orthogonalGroup (Fin l) ℝ` is a topological group. -/
 instance instIsTopologicalGroupOrthogonalGroup (l : ℕ) : IsTopologicalGroup (OrthG l) where
+
 /-- Radial-tangent projection $P_u(v) = v - \langle u, v \rangle u$ at $u \in S^{l-1}$. -/
 noncomputable def euclidSphereTangentProj (u : EuclidS l) (v : EuclidV l) : EuclidV l :=
   v - inner ℝ u.1 v • u.1
@@ -155,12 +166,14 @@ noncomputable def euclidSphereTangentProj (u : EuclidS l) (v : EuclidV l) : Eucl
 /-- Definitional unfolding of `euclidSphereTangentProj`. -/
 lemma euclidSphereTangentProj_def (u : EuclidS l) (v : EuclidV l) :
     euclidSphereTangentProj u v = v - inner ℝ u.1 v • u.1 := rfl
+
 /-- Orthogonality $\langle u, P_u(v) \rangle = 0$ of the radial-tangent hyperplane projection. -/
 @[simp] theorem inner_euclidSphereTangentProj_self (u : EuclidS l) (v : EuclidV l) :
     inner ℝ u.1 (euclidSphereTangentProj u v) = 0 := by
   have hu : inner ℝ u.1 u.1 = 1 := by
     rw [real_inner_self_eq_norm_sq, mem_sphere_zero_iff_norm.mp u.2, one_pow]
   rw [euclidSphereTangentProj_def, inner_sub_right, inner_smul_right, hu, mul_one, sub_self]
+
 /-- Orthogonal equivariance $\iota_g(P_u(v)) = P_{\sigma_g(u)}(\iota_g(v))$. -/
 theorem orthogonalEuclideanIsometry_euclidSphereTangentProj (g : OrthG l) (u : EuclidS l)
     (v : EuclidV l) : orthogonalEuclideanIsometry g (euclidSphereTangentProj u v) =
@@ -168,16 +181,19 @@ theorem orthogonalEuclideanIsometry_euclidSphereTangentProj (g : OrthG l) (u : E
         (orthogonalEuclideanIsometry g v) := by
   simp only [euclidSphereTangentProj_def, map_sub, map_smul, orthogonalSphereHomeomorph_coe_apply,
     LinearIsometryEquiv.inner_map_map]
+
 /-- Every orthogonal matrix $g \in O(l)$ has determinant $1$ or $-1$. -/
 theorem orthogonalGroup_det_eq_one_or_neg_one (g : OrthG l) : g.1.det = 1 ∨ g.1.det = -1 :=
   sq_eq_one_iff.mp <| by
     calc g.1.det ^ 2 = (g.1 * g.1ᵀ).det := by rw [sq, Matrix.det_mul, Matrix.det_transpose]
       _ = 1 := by rw [(Matrix.mem_orthogonalGroup_iff (Fin l) ℝ).mp g.2, Matrix.det_one]
+
 /-- Additive mod-$2$ determinant bit $\det_2 \colon O(l) \to \mathbb{Z}/2\mathbb{Z}$. -/
 noncomputable def orthogonalDetBit (g : OrthG l) : ZMod 2 := if g.1.det = 1 then 0 else 1
 
 /-- Definitional unfolding of `orthogonalDetBit`. -/
 lemma orthogonalDetBit_def (g : OrthG l) : orthogonalDetBit g = if g.1.det = 1 then 0 else 1 := rfl
+
 /-- $\det_2(g) = 0$ if and only if $g \in SO(l)$. -/
 @[simp, grind =] theorem orthogonalDetBit_eq_zero_iff (g : OrthG l) :
     orthogonalDetBit g = 0 ↔ g.1 ∈ SOrthG l := by
@@ -188,6 +204,7 @@ lemma orthogonalDetBit_def (g : OrthG l) : orthogonalDetBit g = if g.1.det = 1 t
 /-- The mod-$2$ determinant bit of the identity matrix in $O(l)$ is $0$. -/
 @[simp] lemma orthogonalDetBit_one (l : ℕ) : orthogonalDetBit (1 : OrthG l) = 0 :=
   ite_eq_left Matrix.det_one
+
 /-- Multiplicative-to-additive homomorphism law $\det_2(g_1 g_2) = \det_2(g_1) + \det_2(g_2)$. -/
 theorem orthogonalDetBit_mul (g₁ g₂ : OrthG l) :
     orthogonalDetBit (g₁ * g₂) = orthogonalDetBit g₁ + orthogonalDetBit g₂ := by
@@ -210,6 +227,7 @@ def orthogonalCoordRefl : OrthG l :=
 /-- Underlying matrix of `orthogonalCoordRefl l`. -/
 lemma orthogonalCoordRefl_coe : (orthogonalCoordRefl l).1 =
     Matrix.diagonal (fun i : Fin l ↦ if i = 0 then (-1 : ℝ) else 1) := rfl
+
 /-- For $l \ge 1$, the coordinate-$0$ reflection satisfies $\det_2(r_l) = 1$. -/
 @[simp] theorem orthogonalDetBit_orthogonalCoordRefl :
     orthogonalDetBit (orthogonalCoordRefl l) = 1 := by
@@ -230,6 +248,7 @@ instance instSubsingletonSpecialOrthogonalGroupFinOne : Subsingleton (SOrthG 1) 
     have hd (g : SOrthG 1) : g.1 0 0 = 1 := by
       simpa [Matrix.det_fin_one] using (Matrix.mem_specialOrthogonalGroup_iff.mp g.2).2
     exact (hd g₁).trans (hd g₂).symm⟩
+
 /-- Block-diagonal Whitney sum $g_1 \oplus g_2 \in O(l_1 + l_2)$. -/
 def orthogonalBlockDiag (g₁ : OrthG l₁) (g₂ : OrthG l₂) : OrthG (l₁ + l₂) :=
   ⟨Matrix.reindex finSumFinEquiv finSumFinEquiv (Matrix.fromBlocks g₁.1 0 0 g₂.1), by
@@ -252,6 +271,7 @@ variable (l₁ l₂) in
 /-- Block-diagonal Whitney sum of identity matrices is the identity in $O(l_1 + l_2)$. -/
 @[simp] lemma orthogonalBlockDiag_one : orthogonalBlockDiag (1 : OrthG l₁) (1 : OrthG l₂) = 1 :=
   Subtype.ext <| by simp [orthogonalBlockDiag_coe, Matrix.fromBlocks_one, Matrix.reindex_apply]
+
 /-- Block-diagonal Whitney sum commutes with multiplication in $O(l_1 + l_2)$. -/
 theorem orthogonalBlockDiag_mul (g₁ h₁ : OrthG l₁) (g₂ h₂ : OrthG l₂) :
     orthogonalBlockDiag (g₁ * h₁) (g₂ * h₂) =
@@ -264,6 +284,7 @@ theorem orthogonalBlockDiag_mul (g₁ h₁ : OrthG l₁) (g₂ h₂ : OrthG l₂
     (orthogonalBlockDiag g₁ g₂)⁻¹ = orthogonalBlockDiag g₁⁻¹ g₂⁻¹ :=
   inv_eq_of_mul_eq_one_right
     (by rw [← orthogonalBlockDiag_mul, mul_inv_cancel, mul_inv_cancel, orthogonalBlockDiag_one])
+
 /-- Additivity $\det_2(g_1 \oplus g_2) = \det_2(g_1) + \det_2(g_2)$ on Whitney sums. -/
 theorem orthogonalDetBit_blockDiag (g₁ : OrthG l₁) (g₂ : OrthG l₂) :
     orthogonalDetBit (orthogonalBlockDiag g₁ g₂) = orthogonalDetBit g₁ + orthogonalDetBit g₂ := by
@@ -272,6 +293,7 @@ theorem orthogonalDetBit_blockDiag (g₁ : OrthG l₁) (g₂ : OrthG l₂) :
   rcases orthogonalGroup_det_eq_one_or_neg_one g₁ with h₁ | h₁ <;>
     rcases orthogonalGroup_det_eq_one_or_neg_one g₂ with h₂ | h₂ <;>
     simp [orthogonalDetBit_def, hd, h₁, h₂, (by norm_num : (-1 : ℝ) ≠ 1), CharTwo.add_self_eq_zero]
+
 /-- Continuity of the block-diagonal Whitney sum of continuous orthogonal families. -/
 theorem continuous_orthogonalBlockDiag [TopologicalSpace X] {f₁ : X → OrthG l₁} {f₂ : X → OrthG l₂}
     (hf₁ : Continuous f₁) (hf₂ : Continuous f₂) :
@@ -281,6 +303,7 @@ theorem continuous_orthogonalBlockDiag [TopologicalSpace X] {f₁ : X → OrthG 
     exact Continuous.matrix_submatrix (Continuous.matrix_fromBlocks
       (continuous_subtype_val.comp hf₁) continuous_const continuous_const
       (continuous_subtype_val.comp hf₂)) _ _) _
+
 /-- `ContinuousOn` stability of the block-diagonal Whitney sum of orthogonal families. -/
 theorem continuousOn_orthogonalBlockDiag [TopologicalSpace X] {S : Set X} {f₁ : X → OrthG l₁}
     {f₂ : X → OrthG l₂} (hf₁ : ContinuousOn f₁ S) (hf₂ : ContinuousOn f₂ S) :
@@ -288,6 +311,7 @@ theorem continuousOn_orthogonalBlockDiag [TopologicalSpace X] {S : Set X} {f₁ 
   continuousOn_iff_continuous_domRestrict.mpr (continuous_orthogonalBlockDiag
     (continuousOn_iff_continuous_domRestrict.mp hf₁)
     (continuousOn_iff_continuous_domRestrict.mp hf₂))
+
 /-- Planar rotation matrix $R(\theta) \in SO(2)$ for $\theta \in \mathbb{R}$. -/
 noncomputable def so2Rotation (θ : ℝ) : SOrthG 2 :=
   ⟨Matrix.of fun i j : Fin 2 ↦
@@ -306,6 +330,7 @@ lemma so2Rotation_coe (θ : ℝ) : (so2Rotation θ).1 = Matrix.of fun i j : Fin 
 /-- Rotation by angle $0$ is the identity in $SO(2)$. -/
 @[simp] theorem so2Rotation_zero : so2Rotation 0 = 1 := by
   apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [so2Rotation_coe]
+
 /-- Angle addition law $R(\theta_1 + \theta_2) = R(\theta_1) R(\theta_2)$ in $SO(2)$. -/
 theorem so2Rotation_add (θ₁ θ₂ : ℝ) : so2Rotation (θ₁ + θ₂) = so2Rotation θ₁ * so2Rotation θ₂ := by
   apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;>
@@ -315,6 +340,7 @@ theorem so2Rotation_add (θ₁ θ₂ : ℝ) : so2Rotation (θ₁ + θ₂) = so2R
 theorem so2Rotation_pi_ne_one : so2Rotation Real.pi ≠ 1 := fun h ↦ by
   have h00 : (so2Rotation Real.pi).1 0 0 = 1 := by rw [h]; rfl
   simp [so2Rotation_coe] at h00; norm_num at h00
+
 /-- Commutativity of the planar rotation group $SO(2)$. -/
 theorem specialOrthogonalGroup_fin_two_mul_comm (g₁ g₂ : SOrthG 2) : g₁ * g₂ = g₂ * g₁ := by
   obtain ⟨h₁00, h₁01, _⟩ := Matrix.mem_specialOrthogonalGroup_fin_two_iff.mp g₁.2
@@ -343,6 +369,7 @@ lemma trivial_def (I X : Type*) (l : ℕ) : trivial I X l = fun _ _ _ ↦ (1 : O
 /-- Evaluation of `OrthogonalCocycle.trivial` is the identity matrix. -/
 @[simp, grind =] lemma trivial_apply (I X : Type*) (l : ℕ) (i j : I) (x : X) :
     trivial I X l i j x = 1 := rfl
+
 /-- Contravariant pullback of an $O(l)$-transition family along $f \colon Y \to X$. -/
 def pullback (f : Y → X) (c : I → I → X → OrthG l) : I → I → Y → OrthG l := fun i j y ↦ c i j (f y)
 
@@ -367,6 +394,7 @@ lemma whitneySum_def :
 /-- Pointwise evaluation of `OrthogonalCocycle.whitneySum`. -/
 @[simp, grind =] lemma whitneySum_apply (i j : I) (x : X) :
     whitneySum c₁ c₂ i j x = orthogonalBlockDiag (c₁ i j x) (c₂ i j x) := rfl
+
 /-- External Cartesian product $(\pi_1^* d_1) \oplus (\pi_2^* d_2)$ over $X_1 \times X_2$. -/
 def prodTotal : I₁ × I₂ → I₁ × I₂ → X₁ × X₂ → OrthG (l₁ + l₂) :=
   fun i j p ↦ orthogonalBlockDiag (d₁ i.1 j.1 p.1) (d₂ i.2 j.2 p.2)
@@ -398,10 +426,12 @@ def IsTopOrthogonalCocycle (U : I → Set X) (c : I → I → X → OrthG l) : P
       (∀ i, ∀ x ∈ U i, c i i x = 1) ∧
         (∀ i j k, ∀ x, x ∈ U i → x ∈ U j → x ∈ U k → c i j x * c j k x = c i k x) ∧
         ∀ i j, ContinuousOn (c i j) (U i ∩ U j) := Iff.rfl
+
 /-- The trivial transition family is a topological $O(l)$-cocycle on any subset family. -/
 theorem isTopOrthogonalCocycle_trivial (U : I → Set X) (l : ℕ) :
     IsTopOrthogonalCocycle U (OrthogonalCocycle.trivial I X l) :=
   ⟨fun _ _ _ ↦ rfl, fun _ _ _ _ _ _ _ ↦ mul_one 1, fun _ _ ↦ continuousOn_const⟩
+
 /-- Whitney sum closure of `IsTopOrthogonalCocycle`. -/
 theorem IsTopOrthogonalCocycle.whitneySum {U : I → Set X} {c₁ : I → I → X → OrthG l₁}
     {c₂ : I → I → X → OrthG l₂} (hc₁ : IsTopOrthogonalCocycle U c₁)
@@ -410,12 +440,14 @@ theorem IsTopOrthogonalCocycle.whitneySum {U : I → Set X} {c₁ : I → I → 
   ⟨fun i x hx ↦ by simp [hc₁.1 i x hx, hc₂.1 i x hx], fun i j k x hi hj hk ↦ by
     simp [← orthogonalBlockDiag_mul, hc₁.2.1 i j k x hi hj hk, hc₂.2.1 i j k x hi hj hk],
     fun i j ↦ continuousOn_orthogonalBlockDiag (hc₁.2.2 i j) (hc₂.2.2 i j)⟩
+
 /-- Continuous pullback closure of `IsTopOrthogonalCocycle`. -/
 theorem IsTopOrthogonalCocycle.pullback {U : I → Set X} {c : I → I → X → OrthG l}
     (hc : IsTopOrthogonalCocycle U c) {f : Y → X} (hf : Continuous f) :
     IsTopOrthogonalCocycle (fun i ↦ f ⁻¹' U i) (OrthogonalCocycle.pullback f c) :=
   ⟨fun i y hy ↦ hc.1 i (f y) hy, fun i j k y hi hj hk ↦ hc.2.1 i j k (f y) hi hj hk,
     fun i j ↦ (hc.2.2 i j).comp hf.continuousOn fun _ hy ↦ hy⟩
+
 /-- Continuous $O(l)$-gauge equivalence $c_{2,ij} = h_i c_{1,ij} h_j^{-1}$ on $U$. -/
 def AreTopOrthogonalGaugeEquiv (U : I → Set X) (c₁ c₂ : I → I → X → OrthG l) : Prop :=
   ∃ h : I → X → OrthG l, (∀ i, ContinuousOn (h i) (U i)) ∧
@@ -427,15 +459,18 @@ def AreTopOrthogonalGaugeEquiv (U : I → Set X) (c₁ c₂ : I → I → X → 
     AreTopOrthogonalGaugeEquiv U c₁ c₂ ↔
       ∃ h : I → X → OrthG l, (∀ i, ContinuousOn (h i) (U i)) ∧
         ∀ i j, ∀ x, x ∈ U i → x ∈ U j → c₂ i j x = h i x * c₁ i j x * (h j x)⁻¹ := Iff.rfl
+
 /-- Reflexivity of topological $O(l)$-gauge equivalence. -/
 theorem AreTopOrthogonalGaugeEquiv.refl (U : I → Set X) (c : I → I → X → OrthG l) :
     AreTopOrthogonalGaugeEquiv U c c :=
   ⟨fun _ _ ↦ 1, fun _ ↦ continuousOn_const, fun _ _ _ _ _ ↦ by simp⟩
+
 /-- Symmetry of topological $O(l)$-gauge equivalence. -/
 theorem AreTopOrthogonalGaugeEquiv.symm {U : I → Set X} {c₁ c₂ : I → I → X → OrthG l}
     (h12 : AreTopOrthogonalGaugeEquiv U c₁ c₂) : AreTopOrthogonalGaugeEquiv U c₂ c₁ := by
   rcases h12 with ⟨h, hh, heq⟩
   exact ⟨fun i x ↦ (h i x)⁻¹, fun i ↦ (hh i).inv, fun i j x hi hj ↦ by rw [heq i j x hi hj]; group⟩
+
 /-- Transitivity of topological $O(l)$-gauge equivalence. -/
 theorem AreTopOrthogonalGaugeEquiv.trans {U : I → Set X} {c₁ c₂ c₃ : I → I → X → OrthG l}
     (h12 : AreTopOrthogonalGaugeEquiv U c₁ c₂) (h23 : AreTopOrthogonalGaugeEquiv U c₂ c₃) :
@@ -468,6 +503,7 @@ noncomputable def IsTopOrthogonalCocycle.sphereBundleCore (hc : IsTopOrthogonalC
     (hc : IsTopOrthogonalCocycle U c) (i j : I) (x : X) (v : EuclidS l) :
     (hc.sphereBundleCore hU indexAt hindex).coordChange i j x v = c j i x • v :=
   TauCeti.fiberBundleCoreOfGroupCocycle_coordChange U _ _ (EuclidS l) hU indexAt hindex _ i j x v
+
 /-- Chart gluing $(j, x, v) \sim (i, x, c_{ij}(x) v)$ on overlaps of `sphereBundleCore`. -/
 theorem IsTopOrthogonalCocycle.sphereBundleCore_localTriv_symm_apply
     (hc : IsTopOrthogonalCocycle U c) (i j : I) {x : X} (hx : x ∈ U i ∩ U j) (v : EuclidS l) :
@@ -503,6 +539,7 @@ theorem AreTopOrthogonalGaugeEquiv.stabilize_trivial_right {U : I → Set X} {c 
   exact ⟨fun i x ↦ orthogonalBlockDiag (h i x) 1,
     fun i ↦ continuousOn_orthogonalBlockDiag (hh_c i) continuousOn_const, fun i j x hi hj ↦ by
       simp [orthogonalBlockDiag_inv, ← orthogonalBlockDiag_mul, ← hh_eq i j x hi hj]⟩
+
 /-- External product gauge triviality of $(\pi_2^* c_2) \oplus (\pi_1^* c_1)$. -/
 theorem prodTotal_areTopOrthogonalGaugeEquiv_trivial {U₁ : I₁ → Set X₁} {U₂ : I₂ → Set X₂}
     {c₁ : I₁ → I₁ → X₁ → OrthG r} {c₂ : I₂ → I₂ → X₂ → OrthG l₂}
@@ -552,14 +589,17 @@ theorem isLocallyConstant_orthogonalDetBit_of_continuousOn {S : Set X}
       rw [hx1, hy1] at hy ⊢ <;> norm_num at hy
   change (if (h y.1).1.det = 1 then (0 : ZMod 2) else 1) = if (h x.1).1.det = 1 then 0 else 1
   rw [hxy]
+
 /-- Topological orientability on $U$: gauge reduction to $SO(l)$ on overlaps $U_i \cap U_j$. -/
 def IsTopOrthogonalOrientable (U : I → Set X) (c : I → I → X → OrthG l) : Prop :=
   ∃ c' : I → I → X → OrthG l, AreTopOrthogonalGaugeEquiv U c c' ∧
     ∀ i j, ∀ x, x ∈ U i → x ∈ U j → (c' i j x).1 ∈ SOrthG l
+
 /-- Definitional characterization of `IsTopOrthogonalOrientable`. -/
 @[grind =] theorem isTopOrthogonalOrientable_iff (U : I → Set X) (c : I → I → X → OrthG l) :
     IsTopOrthogonalOrientable U c ↔ ∃ c' : I → I → X → OrthG l, AreTopOrthogonalGaugeEquiv U c c' ∧
       ∀ i j, ∀ x, x ∈ U i → x ∈ U j → (c' i j x).1 ∈ SOrthG l := Iff.rfl
+
 /-- Topological Čech cohomology relation $\alpha_1 - \alpha_2 = \delta\beta$ on overlaps of $U$. -/
 def TopCechCohomologous [AddCommGroup A] (U : I → Set X) (α₁ α₂ : I → I → X → A) : Prop :=
   ∃ β : I → X → A, (∀ i, IsLocallyConstant ((U i).domRestrict (β i))) ∧
@@ -570,6 +610,7 @@ def TopCechCohomologous [AddCommGroup A] (U : I → Set X) (α₁ α₂ : I → 
     (α₁ α₂ : I → I → X → A) : TopCechCohomologous U α₁ α₂ ↔
       ∃ β : I → X → A, (∀ i, IsLocallyConstant ((U i).domRestrict (β i))) ∧
         ∀ i j, ∀ x, x ∈ U i → x ∈ U j → α₁ i j x - α₂ i j x = β i x - β j x := Iff.rfl
+
 /-- Subgroup $Z^1_{\mathrm{loc}}(U; A)$ of locally constant Čech $1$-cocycles on $U$. -/
 def topCechOneCocycleSubgroup (U : I → Set X) (A : Type*) [AddCommGroup A] :
     AddSubgroup (I → I → X → A) where
@@ -589,6 +630,7 @@ def topCechOneCocycleSubgroup (U : I → Set X) (A : Type*) [AddCommGroup A] :
       (∀ i, ∀ x ∈ U i, α i i x = 0) ∧
         (∀ i j k, ∀ x, x ∈ U i → x ∈ U j → x ∈ U k → α i j x + α j k x = α i k x) ∧
         ∀ i j, IsLocallyConstant ((U i ∩ U j).domRestrict (α i j)) := Iff.rfl
+
 /-- Subgroup $B^1_{\mathrm{loc}}(U; A)$ of locally constant Čech $1$-coboundaries on $U$. -/
 def topCechCoboundarySubgroup (U : I → Set X) (A : Type*) [AddCommGroup A] :
     AddSubgroup (topCechOneCocycleSubgroup U A) where
@@ -607,9 +649,11 @@ def topCechCoboundarySubgroup (U : I → Set X) (A : Type*) [AddCommGroup A] :
 @[simp, grind =] lemma mem_topCechCoboundarySubgroup_iff (U : I → Set X) (A : Type*)
     [AddCommGroup A] (α : topCechOneCocycleSubgroup U A) :
     α ∈ topCechCoboundarySubgroup U A ↔ TopCechCohomologous U α.1 0 := Iff.rfl
+
 /-- Topological first Čech cohomology $\check{H}^1(U; A)$. -/
 abbrev TopCechH1 (U : I → Set X) (A : Type*) [AddCommGroup A] : Type _ :=
   topCechOneCocycleSubgroup U A ⧸ topCechCoboundarySubgroup U A
+
 /-- Locally constant Čech $1$-cocycle $(i, j, x) \mapsto \det_2(g_{ij}(x))$ of $c$. -/
 noncomputable def firstCechSWCocycle (U : I → Set X) {c : I → I → X → OrthG l}
     (hc : IsTopOrthogonalCocycle U c) : topCechOneCocycleSubgroup U (ZMod 2) :=
@@ -622,6 +666,7 @@ noncomputable def firstCechSWCocycle (U : I → Set X) {c : I → I → X → Or
 @[simp, grind =] lemma coe_firstCechSWCocycle_apply (U : I → Set X) {c : I → I → X → OrthG l}
     (hc : IsTopOrthogonalCocycle U c) (i j : I) (x : X) :
     (firstCechSWCocycle U hc).1 i j x = orthogonalDetBit (c i j x) := rfl
+
 /-- Topological Čech **first Stiefel–Whitney class** $w_1(c)$. -/
 noncomputable def firstCechSW (U : I → Set X) {c : I → I → X → OrthG l}
     (hc : IsTopOrthogonalCocycle U c) : TopCechH1 U (ZMod 2) :=
@@ -630,6 +675,7 @@ noncomputable def firstCechSW (U : I → Set X) {c : I → I → X → OrthG l}
 /-- Definitional unfolding of `firstCechSW`. -/
 lemma firstCechSW_def (U : I → Set X) {c : I → I → X → OrthG l} (hc : IsTopOrthogonalCocycle U c) :
     firstCechSW U hc = QuotientAddGroup.mk (firstCechSWCocycle U hc) := rfl
+
 /-- **Čech Orientability Theorem** ($l \ge 1$): $c$ is orientable on $U \iff w_1(c) = 0$. -/
 theorem isTopOrthogonalOrientable_iff_firstCechSW_eq_zero {l : ℕ} (hl : 1 ≤ l)
     (U : I → Set X) {c : I → I → X → OrthG l} (hc : IsTopOrthogonalCocycle U c) :
@@ -659,6 +705,7 @@ theorem isTopOrthogonalOrientable_iff_firstCechSW_eq_zero {l : ℕ} (hl : 1 ≤ 
     rw [CharTwo.sub_eq_add] at hij
     rw [hij, show β i x + (β i x + β j x) + β j x = (β i x + β i x) + (β j x + β j x) by abel,
       CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, add_zero]
+
 /-- Whitney sum additivity $w_1(c_1 \oplus c_2) = w_1(c_1) + w_1(c_2)$. -/
 theorem firstCechSW_whitneySum (U : I → Set X) {c₁ : I → I → X → OrthG l₁}
     {c₂ : I → I → X → OrthG l₂}
@@ -692,21 +739,25 @@ theorem stepGaugeCocycle_orthogonalCoordRefl_ne_trivial [Nonempty X] [NeZero l] 
     stepGaugeCocycle X (orthogonalCoordRefl l) ≠ OrthogonalCocycle.trivial (Fin 2) X l := fun h ↦ by
   obtain ⟨x₀⟩ := ‹Nonempty X›
   simpa using congrArg (fun c : Fin 2 → Fin 2 → X → OrthG l ↦ orthogonalDetBit (c 0 1 x₀)) h
+
 /-- Every two-chart step cocycle is a topological $O(l)$-cocycle on any two-set cover. -/
 theorem isTopOrthogonalCocycle_stepGaugeCocycle [TopologicalSpace X] (U : Fin 2 → Set X)
     (g : OrthG l) : IsTopOrthogonalCocycle U (stepGaugeCocycle X g) :=
   ⟨fun _ _ _ ↦ mul_inv_cancel _, fun _ _ _ _ _ _ _ ↦ by simp only [stepGaugeCocycle_apply]; group,
     fun _ _ ↦ continuousOn_const⟩
+
 /-- Every two-chart step cocycle twisted by $g \in O(l)$ is topologically gauge-trivial. -/
 theorem areTopOrthogonalGaugeEquiv_stepGaugeCocycle_trivial [TopologicalSpace X] (U : Fin 2 → Set X)
     (g : OrthG l) : AreTopOrthogonalGaugeEquiv U (stepGaugeCocycle X g)
       (OrthogonalCocycle.trivial (Fin 2) X l) :=
   ⟨fun i _ ↦ (if i = 0 then g else 1)⁻¹, fun _ ↦ continuousOn_const, fun _ _ _ _ _ ↦ by
     simp only [OrthogonalCocycle.trivial_apply, stepGaugeCocycle_apply]; group⟩
+
 /-- Every two-chart step cocycle twisted by $g \in O(l)$ is topologically orientable. -/
 theorem isTopOrthogonalOrientable_stepGaugeCocycle [TopologicalSpace X] (U : Fin 2 → Set X)
     (g : OrthG l) : IsTopOrthogonalOrientable U (stepGaugeCocycle X g) :=
   ⟨_, areTopOrthogonalGaugeEquiv_stepGaugeCocycle_trivial U g, fun _ _ _ _ _ ↦ one_mem _⟩
+
 /-- Semicircle parametrization $t \mapsto (\cos t, \pm \sin t) \in S^1$. -/
 noncomputable def circleArc (sign : ℝ) (hsign : sign ^ 2 = 1) (t : ℝ) : EuclidS 2 :=
   ⟨WithLp.toLp 2 (fun k : Fin 2 ↦ if k = 0 then Real.cos t else sign * Real.sin t), by
@@ -719,15 +770,18 @@ noncomputable def circleArc (sign : ℝ) (hsign : sign ^ 2 = 1) (t : ℝ) : Eucl
 /-- Coordinatewise evaluation of `circleArc`. -/
 @[simp, grind =] lemma circleArc_coe_apply (sign : ℝ) (hsign : sign ^ 2 = 1) (t : ℝ) (k : Fin 2) :
     (circleArc sign hsign t).1 k = if k = 0 then Real.cos t else sign * Real.sin t := rfl
+
 /-- Continuity of the semicircle parametrization `circleArc`. -/
 theorem continuous_circleArc (sign : ℝ) (hsign : sign ^ 2 = 1) :
     Continuous (circleArc sign hsign) := by
   refine Continuous.subtype_mk ((PiLp.continuous_toLp 2 _).comp (continuous_pi fun k ↦ ?_)) _
   fin_cases k <;> [exact Real.continuous_cos; exact continuous_const.mul Real.continuous_sin]
+
 /-- The unit Euclidean circle $S^1$ has at least two distinct points. -/
 instance instNontrivialSphereFinTwo : Nontrivial (EuclidS 2) :=
   ⟨circleArc 1 (one_pow 2) 0, circleArc 1 (one_pow 2) Real.pi, fun h ↦ by
     have h0 := congrArg (fun u : EuclidS 2 ↦ u.1 0) h; simp at h0; norm_num at h0⟩
+
 /-- Two-arc open cover $U_0 = \{u_1 > -1/2\}$, $U_1 = \{u_1 < 1/2\}$ of $S^1$. -/
 def circleTwoCover (i : Fin 2) : Set (EuclidS 2) :=
   if i = 0 then {u | (-1 / 2 : ℝ) < u.1 1} else {u | u.1 1 < (1 / 2 : ℝ)}
@@ -743,11 +797,13 @@ lemma circleTwoCover_def (i : Fin 2) : circleTwoCover i =
 /-- Membership criterion for chart $1$ of `circleTwoCover`. -/
 @[simp] lemma mem_circleTwoCover_one (u : EuclidS 2) :
     u ∈ circleTwoCover 1 ↔ u.1 1 < (1 / 2 : ℝ) := Iff.rfl
+
 /-- Each chart of `circleTwoCover` is an open subset of $S^1$. -/
 theorem isOpen_circleTwoCover (i : Fin 2) : IsOpen (circleTwoCover i) := by
   have hc : Continuous fun u : EuclidS 2 ↦ u.1 1 :=
     (PiLp.continuous_apply 2 _ 1).comp continuous_subtype_val
   fin_cases i <;> [exact isOpen_lt continuous_const hc; exact isOpen_lt hc continuous_const]
+
 /-- The two open arcs `circleTwoCover 0` and `circleTwoCover 1` cover $S^1$. -/
 theorem exists_mem_circleTwoCover (u : EuclidS 2) : ∃ i : Fin 2, u ∈ circleTwoCover i :=
   if h : (-1 / 2 : ℝ) < u.1 1 then ⟨0, h⟩ else ⟨1, by rw [mem_circleTwoCover_one]; linarith⟩
@@ -767,6 +823,7 @@ theorem exists_not_isTopOrthogonalCocycle :
   ⟨fun _ _ _ ↦ orthogonalCoordRefl l, fun hc ↦ by
     have hu : circleArc 1 (one_pow 2) 0 ∈ circleTwoCover 0 := by simp; norm_num
     have h1 := congrArg orthogonalDetBit (hc.1 0 _ hu); simp at h1⟩
+
 /-- Continuous **Möbius $O(l)$-cocycle** ($l \ge 1$) over $S^1$. -/
 noncomputable def orthogonalCircleMobiusCocycle : Fin 2 → Fin 2 → EuclidS 2 → OrthG l :=
   fun i j u ↦ if i ≠ j ∧ u.1 0 < 0 then orthogonalCoordRefl l else 1
@@ -779,6 +836,7 @@ lemma orthogonalCircleMobiusCocycle_def : orthogonalCircleMobiusCocycle l =
 @[simp, grind =] lemma orthogonalCircleMobiusCocycle_apply (i j : Fin 2) (u : EuclidS 2) :
     orthogonalCircleMobiusCocycle l i j u =
       if i ≠ j ∧ u.1 0 < 0 then orthogonalCoordRefl l else 1 := rfl
+
 /-- The Möbius $O(l)$-cocycle ($l \ge 1$) is a topological $O(l)$-cocycle on `circleTwoCover`. -/
 theorem isTopOrthogonalCocycle_circleMobiusCocycle :
     IsTopOrthogonalCocycle circleTwoCover (orthogonalCircleMobiusCocycle l) := by
@@ -804,6 +862,7 @@ theorem isTopOrthogonalCocycle_circleMobiusCocycle :
         have hv' : 0 < v.1.1 0 := Set.mem_preimage.mp hv
         change orthogonalCircleMobiusCocycle l i j v.1 = _
         simp [hij, not_lt_of_gt hv', not_lt_of_gt hpos]
+
 /-- Non-vanishing $w_1 \ne 0$ of the Möbius $O(l)$-cocycle ($l \ge 1$) over $S^1$. -/
 theorem firstCechSW_circleMobiusCocycle_ne_zero :
     firstCechSW circleTwoCover (isTopOrthogonalCocycle_circleMobiusCocycle l) ≠ 0 := by
@@ -839,6 +898,7 @@ theorem firstCechSW_circleMobiusCocycle_ne_zero :
   rw [hd0] at h_0; dsimp only [γ₀, γ₁] at e0 h_0
   rw [hdpi, hconst 0 1 h1 hm₀, ePi, hconst 1 (-1) hm1 hm₁, ← e0, ← h_0] at h_pi
   exact one_ne_zero h_pi
+
 /-- **Möbius Non-Orientability** ($l \ge 1$): the Möbius cocycle over $S^1$ is not orientable. -/
 theorem not_isTopOrthogonalOrientable_circleMobiusCocycle :
     ¬ IsTopOrthogonalOrientable circleTwoCover (orthogonalCircleMobiusCocycle l) :=
@@ -865,6 +925,7 @@ class IsLongExactGroupSeq (i : ∀ n, F n →+ E n) (p : ∀ n, E n →+ B n)
   exact_p_succ_bdry : ∀ n (b : B (n + 1)), bdry n b = 0 ↔ ∃ x : E (n + 1), p (n + 1) x = b
   /-- Exactness at $F_n$: $\ker(i_n) = \mathrm{im}(\partial_n)$. -/
   exact_bdry_i : ∀ n (y : F n), i n y = 0 ↔ ∃ b : B (n + 1), bdry n b = y
+
 /-- Characterization of `IsLongExactGroupSeq` by exactness at $E_n$, $B_{n+1}$, and $F_n$. -/
 @[grind =] theorem isLongExactGroupSeq_iff (i : ∀ n, F n →+ E n) (p : ∀ n, E n →+ B n)
     (bdry : ∀ n, B (n + 1) →+ F n) : IsLongExactGroupSeq i p bdry ↔
@@ -908,6 +969,7 @@ theorem subsingleton_total_of_injective_bdry (hseq : IsLongExactGroupSeq i p bdr
   obtain ⟨y, rfl⟩ := (hseq.exact_i_p (m + 1) x).mp <| hbdry <|
     ((hseq.exact_p_succ_bdry m (p (m + 1) x)).mpr ⟨x, rfl⟩).trans (map_zero (bdry m)).symm
   rw [@Subsingleton.elim _ hF y 0, map_zero]
+
 /-- In a long exact sequence, if $F_m = 0$ and $B_m = 0$, then $E_m = 0$. -/
 theorem subsingleton_total_of_subsingleton_both (hseq : IsLongExactGroupSeq i p bdry) (m : ℕ)
     (hF : Subsingleton (F m)) (hB : Subsingleton (B m)) : Subsingleton (E m) := by
@@ -986,10 +1048,12 @@ noncomputable def pi1SO2AddEquiv : πSO 2 1 ≃+ ℤ :=
 @[simp, grind =] lemma pi1SO2AddEquiv_symm_proj (x : πSO 2 1) :
     (pi1SO2AddEquiv incl proj bdry φ₁ φ₂).symm (φ₁ (proj 1 1 x)) = x :=
   (pi1SO2AddEquiv incl proj bdry φ₁ φ₂).symm_apply_apply x
+
 /-- Injectivity of $\partial_{2,1} \colon \pi_2(S^2) \to \pi_1(SO(2))$. -/
 theorem injective_bdry_two_one : Function.Injective (bdry 2 1) :=
   fun x y hxy ↦ φ₂.injective <| by
     have := hT.euler_bdry_two_one x; have := hT.euler_bdry_two_one y; rw [hxy] at *; omega
+
 /-- **Inductive vanishing $\pi_2(SO(l)) = 0$** (`Subsingleton (πSO l 2)`) for every $l \ge 1$. -/
 theorem subsingleton_pi2_so {l : ℕ} (hl : 1 ≤ l) : Subsingleton (πSO l 2) := by
   have h1 := hT.subsingleton_piSO_one 2
@@ -1002,10 +1066,12 @@ theorem subsingleton_pi2_so {l : ℕ} (hl : 1 ≤ l) : Subsingleton (πSO l 2) :
     first | exact h1 | exact h2 | exact h3 |
       exact (hT.longExact (by omega)).subsingleton_total_of_subsingleton_both 2 (ih (by omega))
         (hT.subsingleton_piSphere_two hm)
+
 /-- Every additive homomorphism $C_3 \to \pi_2(SO(l))$ vanishes identically ($l \ge 1$). -/
 theorem cochain3_hom_eq_zero {l : ℕ} (hl : 1 ≤ l) {C3 : Type*} [AddZeroClass C3]
     (θ : C3 →+ πSO l 2) : θ = 0 := by
   have hs := subsingleton_pi2_so incl proj bdry φ₁ φ₂ hl; ext c; exact @Subsingleton.elim _ hs _ 0
+
 /-- Vanishing of secondary obstructions out of $\pi_2(SO(l))$-valued $3$-cochains ($l \ge 1$). -/
 theorem secondary_obstruction_eq_zero {l : ℕ} (hl : 1 ≤ l) {Cell3 H3 : Type*} [AddCommGroup H3]
     (θ₃ : (Cell3 → πSO l 2) →+ H3) (c : Cell3 → πSO l 2) : θ₃ c = 0 := by
@@ -1016,35 +1082,43 @@ end FrameTower
 
 /-- Low-degree model: $\pi_1(SO(2)) = \mathbb{Z}$ and $\pi_1(SO(l)) = \mathbb{Z}/2\mathbb{Z}$. -/
 abbrev FrameHomotopySO : ℕ → ℕ → Type | 2, 1 => ℤ | _ + 3, 1 => ZMod 2 | _, _ => PUnit
+
 /-- Additive abelian group instances on `FrameHomotopySO`. -/
 instance instAddCommGroupFrameHomotopySO : ∀ l n, AddCommGroup (FrameHomotopySO l n)
   | 2, 1 => inferInstanceAs (AddCommGroup ℤ) | _ + 3, 1 => inferInstanceAs (AddCommGroup (ZMod 2))
   | 0, _ | 1, _ | 2, 0 | 2, _ + 2 | _ + 3, 0 | _ + 3, _ + 2 => inferInstanceAs (AddCommGroup PUnit)
+
 /-- Low-degree sphere model realizing $\pi_1(S^1) = \mathbb{Z}$ and $\pi_2(S^2) = \mathbb{Z}$. -/
 abbrev FrameHomotopySphere : ℕ → ℕ → Type | 1, 1 | 2, 2 => ℤ | _, _ => PUnit
+
 /-- Additive abelian group instances on `FrameHomotopySphere`. -/
 instance instAddCommGroupFrameHomotopySphere : ∀ l n, AddCommGroup (FrameHomotopySphere l n)
   | 1, 1 | 2, 2 => inferInstanceAs (AddCommGroup ℤ)
   | 0, _ | 1, 0 | 1, _ + 2 | 2, 0 | 2, 1 | 2, _ + 3 | _ + 3, _ =>
       inferInstanceAs (AddCommGroup PUnit)
+
 /-- Fiber inclusion homomorphisms $i_{l,n}$ of the low-degree `FrameHomotopySO` realization. -/
 def frameHomotopyIncl : ∀ l n : ℕ, FrameHomotopySO l n →+ FrameHomotopySO (l + 1) n
   | 2, 1 => Int.castAddHom (ZMod 2) | _ + 3, 1 => AddMonoidHom.id (ZMod 2)
   | 0, _ | 1, _ | 2, 0 | 2, _ + 2 | _ + 3, 0 | _ + 3, _ + 2 => 0
+
 /-- Evaluation projection homomorphisms $p_{l,n}$ of the `FrameHomotopySO` model. -/
 def frameHomotopyProj : ∀ l n : ℕ, FrameHomotopySO (l + 1) n →+ FrameHomotopySphere l n
   | 1, 1 => AddMonoidHom.id ℤ | 0, _ | 1, 0 | 1, _ + 2 | _ + 2, _ => 0
+
 /-- Connecting boundary maps $\partial_{l,n}$ of `FrameHomotopySO` ($\partial_{2,1} = \times 2$). -/
 def frameHomotopyBdry : ∀ l n : ℕ, FrameHomotopySphere l (n + 1) →+ FrameHomotopySO l n
   | 2, 1 => zsmulAddGroupHom 2 | 0, _ | 1, _ | 2, 0 | 2, _ + 2 | _ + 3, _ => 0
 
 /-- At $(l, n) = (2, 1)$, `frameHomotopyBdry` is multiplication by $2$ on $\mathbb{Z}$. -/
 @[simp, grind =] lemma frameHomotopyBdry_two_one : frameHomotopyBdry 2 1 = zsmulAddGroupHom 2 := rfl
+
 private lemma exact_at_subsingleton {N M K : Type*} [AddCommGroup N] [AddCommGroup M]
     [AddCommGroup K] (hM : Subsingleton M) (g : N →+ M) (f : M →+ K) (x : M) :
     f x = 0 ↔ ∃ y : N, g y = x :=
   ⟨fun _ ↦ ⟨0, @Subsingleton.elim _ hM _ _⟩,
     fun _ ↦ by rw [@Subsingleton.elim _ hM x 0, map_zero]⟩
+
 /-- Non-vacuity witness: `(frameHomotopyIncl, frameHomotopyProj, frameHomotopyBdry)` is exact. -/
 instance instIsExactSOFrameSeqModel :
     IsExactSOFrameSeq frameHomotopyIncl frameHomotopyProj frameHomotopyBdry
@@ -1082,6 +1156,7 @@ instance instIsExactSOFrameSeqModel :
     rcases l with _ | _ | _ | k <;> [omega; omega; omega;
       exact inferInstanceAs (Subsingleton PUnit)]
   euler_bdry_two_one x := by change ℤ at x; change zsmulAddGroupHom 2 x = 2 * x; simp
+
 /-- Non-tautology witness: zero boundary maps violate `IsExactSOFrameSeq`. -/
 theorem not_isExactSOFrameSeq_zero_bdry : ¬ IsExactSOFrameSeq frameHomotopyIncl frameHomotopyProj
       (fun l n ↦ (0 : FrameHomotopySphere l (n + 1) →+ FrameHomotopySO l n))

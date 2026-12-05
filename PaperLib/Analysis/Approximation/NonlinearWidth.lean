@@ -46,8 +46,10 @@ variable {X Z : Type*} [PseudoMetricSpace X]
 /-- Worst-case reconstruction error of `S : Set X` under `enc : X → Z` and `dec : Z → X`. -/
 noncomputable def worstReconError (S : Set X) (enc : X → Z) (dec : Z → X) : ℝ :=
   sSup ((fun x ↦ dist x (dec (enc x))) '' S)
+
 theorem worstReconError_def (S : Set X) (enc : X → Z) (dec : Z → X) : worstReconError S enc dec =
     sSup ((fun x ↦ dist x (dec (enc x))) '' S) := rfl
+
 /-- On a compact set `S`, `dist x (dec (enc x))` is bounded above for continuous `enc` and `dec`. -/
 theorem bddAbove_image_dist_comp_of_isCompact [TopologicalSpace Z] {S : Set X} (hS : IsCompact S)
     {enc : X → Z} {dec : Z → X} (henc : Continuous enc) (hdec : Continuous dec) : BddAbove ((fun x
@@ -71,13 +73,16 @@ theorem bddAbove_image_dist_comp_of_lipschitz [PseudoMetricSpace Z] {S : Set X} 
             dist_triangle4 x x₀ (dec (enc x₀)) (dec (enc x))
       _ ≤ C + dist x₀ (dec (enc x₀)) + (l₂ * l₁ : ℝ≥0) * dist x₀ x := by gcongr
       _ ≤ C + dist x₀ (dec (enc x₀)) + (l₂ * l₁ : ℝ≥0) * C := by gcongr; rw [dist_comm]; exact hxC
+
 /-- Worst-case reconstruction error is always nonnegative. -/
 theorem worstReconError_nonneg (S : Set X) (enc : X → Z) (dec : Z → X) : 0 ≤ worstReconError S enc
     dec := Real.sSup_nonneg (by rintro _ ⟨_, -, rfl⟩; exact dist_nonneg)
+
 /-- A nonnegative uniform bound on `dist x (dec (enc x))` over `S` bounds `worstReconError`. -/
 theorem worstReconError_le {S : Set X} {enc : X → Z} {dec : Z → X} {r : ℝ} (hr : 0 ≤ r) (h : ∀ x ∈
     S, dist x (dec (enc x)) ≤ r) : worstReconError S enc dec ≤ r :=
   Real.sSup_le (by rintro _ ⟨x, hx, rfl⟩; exact h x hx) hr
+
 /-- Every `x ∈ S` has reconstruction distance at most `worstReconError S enc dec` when bounded. -/
 theorem dist_le_worstReconError {S : Set X} {enc : X → Z} {dec : Z → X} (hbdd : BddAbove ((fun x ↦
     dist x (dec (enc x))) '' S)) {x : X} (hx : x ∈ S) : dist x (dec (enc x)) ≤ worstReconError S
@@ -88,17 +93,21 @@ theorem worstReconError_le_iff {S : Set X} {enc : X → Z} {dec : Z → X} (hS :
     BddAbove ((fun x ↦ dist x (dec (enc x))) '' S)) {r : ℝ} : worstReconError S enc dec ≤ r ↔ ∀ x
     ∈ S, dist x (dec (enc x)) ≤ r := by
   rw [worstReconError_def, csSup_le_iff hbdd (hS.image _), Set.forall_mem_image]
+
 /-- Empty-set vanishing of `Metric.worstReconError`. -/
 @[simp] theorem worstReconError_empty (enc : X → Z) (dec : Z → X) : worstReconError (∅ : Set X)
     enc dec = 0 := by simp [worstReconError_def]
+
 /-- Singleton evaluation of `Metric.worstReconError`. -/
 @[simp] theorem worstReconError_singleton (x : X) (enc : X → Z) (dec : Z → X) : worstReconError
     ({x} : Set X) enc dec = dist x (dec (enc x)) := by simp [worstReconError_def]
+
 /-- If `dec (enc x) = x` on `S`, then `worstReconError S enc dec = 0`. -/
 theorem worstReconError_eq_zero_of_eqOn {S : Set X} {enc : X → Z} {dec : Z → X} (h : ∀ x ∈ S, dec
     (enc x) = x) : worstReconError S enc dec = 0 :=
   le_antisymm (worstReconError_le le_rfl fun x hx ↦ by simp [h x hx])
     (worstReconError_nonneg S enc dec)
+
 /-- Subset monotonicity of `worstReconError` when the larger set has bounded error image. -/
 theorem worstReconError_mono_set {S₁ S₂ : Set X} {enc : X → Z} {dec : Z → X} (hsub : S₁ ⊆ S₂)
     (hbdd : BddAbove ((fun x ↦ dist x (dec (enc x))) '' S₂)) : worstReconError S₁ enc dec ≤
@@ -122,6 +131,7 @@ variable {X : Type*} [PseudoMetricSpace X] {n : ℕ}
 /-- Worst-case approximation error of `S : Set X` by `dec '' Metric.closedBall 0 1`. -/
 noncomputable def worstDecoderError (S : Set X) (dec : EuclideanSpace ℝ (Fin n) → X) : ℝ :=
   sSup ((fun x ↦ Metric.infDist x (dec '' Metric.closedBall 0 1)) '' S)
+
 theorem worstDecoderError_def (S : Set X) (dec : EuclideanSpace ℝ (Fin n) → X) : worstDecoderError
     S dec = sSup ((fun x ↦ Metric.infDist x (dec '' Metric.closedBall 0 1)) '' S) := rfl
 
@@ -134,14 +144,17 @@ theorem bddAbove_image_infDist_closedBall_of_isBounded {S : Set X} (hS : Bornolo
     ⟨0, Metric.mem_closedBall_self zero_le_one, rfl⟩
   exact ⟨C, by rintro _ ⟨x, hx, rfl⟩; exact
     (Metric.infDist_le_dist_of_mem h0).trans (Metric.mem_closedBall.mp (hC hx))⟩
+
 /-- Worst-case unit-ball decoder error is always nonnegative. -/
 theorem worstDecoderError_nonneg (S : Set X) (dec : EuclideanSpace ℝ (Fin n) → X) : 0 ≤
     worstDecoderError S dec :=
   Real.sSup_nonneg (by rintro _ ⟨_, -, rfl⟩; exact Metric.infDist_nonneg)
+
 /-- A nonnegative uniform bound on distances to `dec '' Metric.closedBall 0 1` bounds the error. -/
 theorem worstDecoderError_le {S : Set X} {dec : EuclideanSpace ℝ (Fin n) → X} {r : ℝ} (hr : 0 ≤ r)
     (h : ∀ x ∈ S, Metric.infDist x (dec '' Metric.closedBall 0 1) ≤ r) : worstDecoderError S dec ≤
     r := Real.sSup_le (by rintro _ ⟨x, hx, rfl⟩; exact h x hx) hr
+
 /-- Pointwise distance to `dec '' Metric.closedBall 0 1` is bounded by `worstDecoderError S dec`. -/
 theorem infDist_le_worstDecoderError {S : Set X} {dec : EuclideanSpace ℝ (Fin n) → X} (hbdd :
     BddAbove ((fun x ↦ Metric.infDist x (dec '' Metric.closedBall 0 1)) '' S)) {x : X} (hx : x ∈
@@ -154,14 +167,17 @@ theorem worstDecoderError_le_iff {S : Set X} {dec : EuclideanSpace ℝ (Fin n) �
     {r : ℝ} : worstDecoderError S dec ≤ r ↔ ∀ x ∈ S, Metric.infDist x (dec '' Metric.closedBall 0
     1) ≤ r := by
   rw [worstDecoderError_def, csSup_le_iff hbdd (hS.image _), Set.forall_mem_image]
+
 /-- Empty-set vanishing of `Metric.worstDecoderError`. -/
 @[simp] theorem worstDecoderError_empty (dec : EuclideanSpace ℝ (Fin n) → X) : worstDecoderError
     (∅ : Set X) dec = 0 := by simp [worstDecoderError_def]
+
 /-- If `S ⊆ dec '' Metric.closedBall 0 1`, then `worstDecoderError S dec = 0`. -/
 theorem worstDecoderError_eq_zero_of_subset {S : Set X} {dec : EuclideanSpace ℝ (Fin n) → X} (h :
     S ⊆ dec '' Metric.closedBall 0 1) : worstDecoderError S dec = 0 :=
   le_antisymm (worstDecoderError_le le_rfl fun _ hx ↦ (Metric.infDist_zero_of_mem (h hx)).le)
     (worstDecoderError_nonneg S dec)
+
 /-- Subset monotonicity of `worstDecoderError` when the larger set has bounded distance image. -/
 theorem worstDecoderError_mono_set {S₁ S₂ : Set X} {dec : EuclideanSpace ℝ (Fin n) → X} (hsub : S₁
     ⊆ S₂) (hbdd : BddAbove ((fun x ↦ Metric.infDist x (dec '' Metric.closedBall 0 1)) '' S₂)) :
@@ -177,6 +193,7 @@ theorem infDist_image_closedBall_eq_sInf_norm_sub (x : E) (dec : EuclideanSpace 
     Metric.infDist x (dec '' Metric.closedBall 0 1) = sInf ((fun z ↦ ‖x - dec z‖) ''
     Metric.closedBall 0 1) := by
   rw [Metric.infDist_eq_iInf, ← sInf_image', Set.image_image]; simp_rw [dist_eq_norm]
+
 /-- Normed-space minimax residual formula for `Metric.worstDecoderError`. -/
 theorem worstDecoderError_eq_sSup_sInf_norm_sub (S : Set E) (dec : EuclideanSpace ℝ (Fin n) → E) :
     worstDecoderError S dec = sSup ((fun x ↦ sInf ((fun z ↦ ‖x - dec z‖) '' Metric.closedBall 0
@@ -189,8 +206,10 @@ end WorstDecoderErrorNormed
 section LatentEmbeddings
 private noncomputable def piLpTruncate {m n : ℕ} (hmn : m ≤ n) (z : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 (fun i : Fin m ↦ z (Fin.castLE hmn i))
+
 private noncomputable def piLpPad (n : ℕ) {m : ℕ} (w : EuclideanSpace ℝ (Fin m)) : EuclideanSpace
     ℝ (Fin n) := WithLp.toLp 2 (fun j : Fin n ↦ if hj : (j : ℕ) < m then w ⟨j, hj⟩ else 0)
+
 private lemma piLpTruncate_piLpPad {m n : ℕ} (hmn : m ≤ n) (w : EuclideanSpace ℝ (Fin m)) :
     piLpTruncate hmn (piLpPad n w) = w := by ext i; simp [piLpTruncate, piLpPad]
 
@@ -203,6 +222,7 @@ private lemma norm_piLpTruncate_le {m n : ℕ} (hmn : m ≤ n) (z : EuclideanSpa
     rw [hmap]
     exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦ sq_nonneg _
   exact nonneg_le_nonneg_of_sq_le_sq (norm_nonneg z) (by simpa [sq] using hsq)
+
 private lemma lipschitzWith_one_piLpTruncate {m n : ℕ} (hmn : m ≤ n) : LipschitzWith 1
     (piLpTruncate hmn) := by
   refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
@@ -222,12 +242,14 @@ private lemma norm_piLpPad {m n : ℕ} (hmn : m ≤ n) (w : EuclideanSpace ℝ (
     rw [hsub, Finset.sum_map]; exact Finset.sum_congr rfl fun i _ ↦ by simp [piLpPad, i.isLt]
   exact le_antisymm (nonneg_le_nonneg_of_sq_le_sq (norm_nonneg w) (by simpa [sq] using hsq.le))
     (nonneg_le_nonneg_of_sq_le_sq (norm_nonneg _) (by simpa [sq] using hsq.ge))
+
 private lemma lipschitzWith_one_piLpPad {m n : ℕ} (hmn : m ≤ n) : LipschitzWith 1 (piLpPad n (m :=
     m)) := by
   refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
   have hsub : piLpPad n x - piLpPad n y = piLpPad n (x - y) := by
     ext j; simp only [piLpPad, WithLp.ofLp_sub, Pi.sub_apply]; split_ifs <;> simp
   rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, hsub, norm_piLpPad hmn]
+
 private lemma image_piLpTruncate_closedBall {m n : ℕ} (hmn : m ≤ n) : piLpTruncate hmn ''
     Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) 1 = Metric.closedBall (0 : EuclideanSpace ℝ
     (Fin m)) 1 := by
@@ -245,28 +267,34 @@ noncomputable def manifoldWidth (S : Set X) (n : ℕ) : ℝ :=
   sInf { r : ℝ | ∃ (enc : X → EuclideanSpace ℝ (Fin n)) (dec : EuclideanSpace ℝ (Fin n) → X),
     Continuous enc ∧ Continuous dec ∧
       BddAbove ((fun x ↦ dist x (dec (enc x))) '' S) ∧ worstReconError S enc dec = r }
+
 theorem manifoldWidth_def (S : Set X) (n : ℕ) : manifoldWidth S n = sInf { r : ℝ | ∃ (enc : X →
     EuclideanSpace ℝ (Fin n)) (dec : EuclideanSpace ℝ (Fin n) → X), Continuous enc ∧ Continuous
     dec ∧ BddAbove ((fun x ↦ dist x (dec (enc x))) '' S) ∧ worstReconError S enc dec = r } := rfl
+
 private abbrev manifoldWidthSet (S : Set X) (n : ℕ) : Set ℝ :=
   { r | ∃ (enc : X → EuclideanSpace ℝ (Fin n)) (dec : EuclideanSpace ℝ (Fin n) → X),
     Continuous enc ∧ Continuous dec ∧
       BddAbove ((fun x ↦ dist x (dec (enc x))) '' S) ∧ worstReconError S enc dec = r }
+
 /-- The continuous manifold $n$-width is always nonnegative. -/
 theorem manifoldWidth_nonneg (S : Set X) (n : ℕ) : 0 ≤ manifoldWidth S n :=
   Real.sInf_nonneg (by rintro _ ⟨enc, dec, -, -, -, rfl⟩; exact worstReconError_nonneg S enc dec)
+
 /-- Any continuous pair `(enc, dec)` with bounded error image bounds `manifoldWidth S n`. -/
 theorem manifoldWidth_le_worstReconError {S : Set X} {enc : X → EuclideanSpace ℝ (Fin n)} {dec :
     EuclideanSpace ℝ (Fin n) → X} (henc : Continuous enc) (hdec : Continuous dec) (hbdd : BddAbove
     ((fun x ↦ dist x (dec (enc x))) '' S)) : manifoldWidth S n ≤ worstReconError S enc dec :=
   csInf_le ⟨0, by rintro _ ⟨e, d, -, -, -, rfl⟩; exact worstReconError_nonneg S e d⟩
     ⟨enc, dec, henc, hdec, hbdd, rfl⟩
+
 /-- Pointwise tolerance bound for `Metric.manifoldWidth`. -/
 theorem manifoldWidth_le_of_forall_dist_le {S : Set X} {enc : X → EuclideanSpace ℝ (Fin n)} {dec :
     EuclideanSpace ℝ (Fin n) → X} (henc : Continuous enc) (hdec : Continuous dec) {r : ℝ} (hr : 0
     ≤ r) (h : ∀ x ∈ S, dist x (dec (enc x)) ≤ r) : manifoldWidth S n ≤ r :=
   (manifoldWidth_le_worstReconError henc hdec ⟨r, by rintro _ ⟨x, hx, rfl⟩; exact h x hx⟩).trans
     (worstReconError_le hr h)
+
 /-- Exact continuous reconstruction on `S` implies `manifoldWidth S n = 0`. -/
 theorem manifoldWidth_eq_zero_of_eqOn {S : Set X} {enc : X → EuclideanSpace ℝ (Fin n)} {dec :
     EuclideanSpace ℝ (Fin n) → X} (henc : Continuous enc) (hdec : Continuous dec) (h : ∀ x ∈ S,
@@ -289,6 +317,7 @@ theorem le_manifoldWidth_iff_of_isBounded {S : Set X} (hS : Bornology.IsBounded 
     ⟨0, by rintro _ ⟨e, d, -, -, -, rfl⟩; exact worstReconError_nonneg S e d⟩ hne]
   exact ⟨fun h enc dec henc hdec hbdd ↦ h _ ⟨enc, dec, henc, hdec, hbdd, rfl⟩,
     by rintro h _ ⟨enc, dec, henc, hdec, hbdd, rfl⟩; exact h enc dec henc hdec hbdd⟩
+
 /-- Lower-bound characterization of `manifoldWidth S n` on compact subsets. -/
 theorem le_manifoldWidth_iff_of_isCompact {S : Set X} (hS : IsCompact S) {r : ℝ} : r ≤
     manifoldWidth S n ↔ ∀ (enc : X → EuclideanSpace ℝ (Fin n)) (dec : EuclideanSpace ℝ (Fin n) →
@@ -297,11 +326,13 @@ theorem le_manifoldWidth_iff_of_isCompact {S : Set X} (hS : IsCompact S) {r : �
   exact ⟨fun h enc dec henc hdec ↦
       h enc dec henc hdec (bddAbove_image_dist_comp_of_isCompact hS henc hdec),
     fun h enc dec henc hdec _ ↦ h enc dec henc hdec⟩
+
 /-- Empty-set vanishing of `Metric.manifoldWidth`. -/
 @[simp] theorem manifoldWidth_empty (n : ℕ) : manifoldWidth (∅ : Set X) n = 0 := by
   obtain ⟨x₀⟩ := ‹Nonempty X›
   exact le_antisymm (manifoldWidth_le_of_forall_dist_le (enc := fun _ ↦ 0) (dec := fun _ ↦ x₀)
     continuous_const continuous_const le_rfl (by simp)) (manifoldWidth_nonneg ∅ n)
+
 /-- Subset monotonicity of `manifoldWidth` when the larger set is bounded. -/
 theorem manifoldWidth_mono_set {S₁ S₂ : Set X} (hsub : S₁ ⊆ S₂) (hS₂ : Bornology.IsBounded S₂) (n
     : ℕ) : manifoldWidth S₁ n ≤ manifoldWidth S₂ n :=
@@ -336,17 +367,21 @@ noncomputable def stableManifoldWidth (S : Set X) (n : ℕ) (l : ℝ≥0) : ℝ 
   sInf { r : ℝ | ∃ (enc : X → EuclideanSpace ℝ (Fin n)) (dec : EuclideanSpace ℝ (Fin n) → X),
     LipschitzWith l enc ∧ LipschitzWith l dec ∧
       BddAbove ((fun x ↦ dist x (dec (enc x))) '' S) ∧ worstReconError S enc dec = r }
+
 theorem stableManifoldWidth_def (S : Set X) (n : ℕ) (l : ℝ≥0) : stableManifoldWidth S n l = sInf {
     r : ℝ | ∃ (enc : X → EuclideanSpace ℝ (Fin n)) (dec : EuclideanSpace ℝ (Fin n) → X),
     LipschitzWith l enc ∧ LipschitzWith l dec ∧ BddAbove ((fun x ↦ dist x (dec (enc x))) '' S) ∧
     worstReconError S enc dec = r } := rfl
+
 private abbrev stableManifoldWidthSet (S : Set X) (n : ℕ) (l : ℝ≥0) : Set ℝ :=
   { r | ∃ (enc : X → EuclideanSpace ℝ (Fin n)) (dec : EuclideanSpace ℝ (Fin n) → X),
     LipschitzWith l enc ∧ LipschitzWith l dec ∧
       BddAbove ((fun x ↦ dist x (dec (enc x))) '' S) ∧ worstReconError S enc dec = r }
+
 /-- The $(n, l)$-stable manifold width is always nonnegative. -/
 theorem stableManifoldWidth_nonneg (S : Set X) (n : ℕ) (l : ℝ≥0) : 0 ≤ stableManifoldWidth S n l :=
   Real.sInf_nonneg (by rintro _ ⟨enc, dec, -, -, -, rfl⟩; exact worstReconError_nonneg S enc dec)
+
 /-- Any `l`-Lipschitz pair `(enc, dec)` with bounded error image bounds `stableManifoldWidth`. -/
 theorem stableManifoldWidth_le_worstReconError {S : Set X} {enc : X → EuclideanSpace ℝ (Fin n)}
     {dec : EuclideanSpace ℝ (Fin n) → X} (henc : LipschitzWith l enc) (hdec : LipschitzWith l dec)
@@ -354,12 +389,14 @@ theorem stableManifoldWidth_le_worstReconError {S : Set X} {enc : X → Euclidea
     worstReconError S enc dec :=
   csInf_le ⟨0, by rintro _ ⟨e, d, -, -, -, rfl⟩; exact worstReconError_nonneg S e d⟩
     ⟨enc, dec, henc, hdec, hbdd, rfl⟩
+
 /-- Pointwise tolerance bound for `Metric.stableManifoldWidth`. -/
 theorem stableManifoldWidth_le_of_forall_dist_le {S : Set X} {enc : X → EuclideanSpace ℝ (Fin n)}
     {dec : EuclideanSpace ℝ (Fin n) → X} (henc : LipschitzWith l enc) (hdec : LipschitzWith l dec)
     {r : ℝ} (hr : 0 ≤ r) (h : ∀ x ∈ S, dist x (dec (enc x)) ≤ r) : stableManifoldWidth S n l ≤ r :=
   (stableManifoldWidth_le_worstReconError henc hdec
     ⟨r, by rintro _ ⟨x, hx, rfl⟩; exact h x hx⟩).trans (worstReconError_le hr h)
+
 /-- Exact `l`-Lipschitz reconstruction on `S` implies `stableManifoldWidth S n l = 0`. -/
 theorem stableManifoldWidth_eq_zero_of_eqOn {S : Set X} {enc : X → EuclideanSpace ℝ (Fin n)} {dec
     : EuclideanSpace ℝ (Fin n) → X} (henc : LipschitzWith l enc) (hdec : LipschitzWith l dec) (h :
@@ -395,6 +432,7 @@ theorem le_stableManifoldWidth_iff {S : Set X} (hS : Bornology.IsBounded S) {r :
       ((LipschitzWith.const 0).weaken (zero_le : 0 ≤ l))
       ((LipschitzWith.const x₀).weaken (zero_le : 0 ≤ l)) le_rfl (by simp))
     (stableManifoldWidth_nonneg ∅ n l)
+
 /-- Subset monotonicity of `stableManifoldWidth` when the larger set is bounded. -/
 theorem stableManifoldWidth_mono_set {S₁ S₂ : Set X} (hsub : S₁ ⊆ S₂) (hS₂ : Bornology.IsBounded
     S₂) (n : ℕ) (l : ℝ≥0) : stableManifoldWidth S₁ n l ≤ stableManifoldWidth S₂ n l :=
@@ -420,6 +458,7 @@ theorem stableManifoldWidth_antitone_nat {S : Set X} (hS : Bornology.IsBounded S
     simp only [worstReconError_def, hcomp]
   exact (stableManifoldWidth_le_worstReconError henc' hdec'
       (bddAbove_image_dist_comp_of_lipschitz hS henc' hdec')).trans_eq herr
+
 /-- Lipschitz-constant antitonicity of `stableManifoldWidth S n` on bounded sets. -/
 theorem stableManifoldWidth_antitone_lip {S : Set X} (hS : Bornology.IsBounded S) (n : ℕ) :
     Antitone (stableManifoldWidth S n) :=
@@ -438,35 +477,43 @@ noncomputable def decoderWidth (S : Set X) (n : ℕ) (l : ℝ≥0) : ℝ :=
   sInf { r : ℝ | ∃ dec : EuclideanSpace ℝ (Fin n) → X, LipschitzWith l dec ∧
     BddAbove ((fun x ↦ Metric.infDist x (dec '' Metric.closedBall 0 1)) '' S) ∧
       worstDecoderError S dec = r }
+
 theorem decoderWidth_def (S : Set X) (n : ℕ) (l : ℝ≥0) : decoderWidth S n l = sInf { r : ℝ | ∃ dec
     : EuclideanSpace ℝ (Fin n) → X, LipschitzWith l dec ∧ BddAbove ((fun x ↦ Metric.infDist x (dec
     '' Metric.closedBall 0 1)) '' S) ∧ worstDecoderError S dec = r } := rfl
+
 private abbrev decoderWidthSet (S : Set X) (n : ℕ) (l : ℝ≥0) : Set ℝ :=
   { r | ∃ dec : EuclideanSpace ℝ (Fin n) → X, LipschitzWith l dec ∧
     BddAbove ((fun x ↦ Metric.infDist x (dec '' Metric.closedBall 0 1)) '' S) ∧
       worstDecoderError S dec = r }
+
 private lemma bddBelow_decoderWidthSet (S : Set X) (n : ℕ) (l : ℝ≥0) : BddBelow (decoderWidthSet S
     n l) :=
   ⟨0, by rintro _ ⟨dec, -, -, rfl⟩; exact worstDecoderError_nonneg S dec⟩
+
 private lemma nonempty_decoderWidthSet_of_isBounded [Nonempty X] {S : Set X} (hS :
     Bornology.IsBounded S) (n : ℕ) (l : ℝ≥0) : (decoderWidthSet S n l).Nonempty := by
   obtain ⟨x₀⟩ := ‹Nonempty X›
   exact ⟨_, fun _ ↦ x₀, (LipschitzWith.const x₀).weaken (zero_le : 0 ≤ l),
     bddAbove_image_infDist_closedBall_of_isBounded hS (fun _ ↦ x₀), rfl⟩
+
 /-- The $(n, l)$-decoder width is always nonnegative. -/
 theorem decoderWidth_nonneg (S : Set X) (n : ℕ) (l : ℝ≥0) : 0 ≤ decoderWidth S n l :=
   Real.sInf_nonneg (by rintro _ ⟨dec, -, -, rfl⟩; exact worstDecoderError_nonneg S dec)
+
 /-- Any `l`-Lipschitz decoder with bounded error image bounds `decoderWidth S n l`. -/
 theorem decoderWidth_le_worstDecoderError {S : Set X} {dec : EuclideanSpace ℝ (Fin n) → X} (hdec :
     LipschitzWith l dec) (hbdd : BddAbove ((fun x ↦ Metric.infDist x (dec '' Metric.closedBall 0
     1)) '' S)) : decoderWidth S n l ≤ worstDecoderError S dec :=
   csInf_le (bddBelow_decoderWidthSet S n l) ⟨dec, hdec, hbdd, rfl⟩
+
 /-- Pointwise tolerance bound for `Metric.decoderWidth`. -/
 theorem decoderWidth_le_of_forall_infDist_le {S : Set X} {dec : EuclideanSpace ℝ (Fin n) → X}
     (hdec : LipschitzWith l dec) {r : ℝ} (hr : 0 ≤ r) (h : ∀ x ∈ S, Metric.infDist x (dec ''
     Metric.closedBall 0 1) ≤ r) : decoderWidth S n l ≤ r :=
   (decoderWidth_le_worstDecoderError hdec ⟨r, by rintro _ ⟨x, hx, rfl⟩; exact h x hx⟩).trans
     (worstDecoderError_le hr h)
+
 /-- Covering `S` by `dec '' Metric.closedBall 0 1` for `l`-Lipschitz `dec` gives zero width. -/
 theorem decoderWidth_eq_zero_of_subset {S : Set X} {dec : EuclideanSpace ℝ (Fin n) → X} (hdec :
     LipschitzWith l dec) (h : S ⊆ dec '' Metric.closedBall 0 1) : decoderWidth S n l = 0 :=
@@ -484,12 +531,14 @@ theorem le_decoderWidth_iff {S : Set X} (hS : Bornology.IsBounded S) {r : ℝ} :
   exact ⟨fun h dec hdec ↦
       h _ ⟨dec, hdec, bddAbove_image_infDist_closedBall_of_isBounded hS dec, rfl⟩,
     by rintro h _ ⟨dec, hdec, -, rfl⟩; exact h dec hdec⟩
+
 /-- Empty-set vanishing of `Metric.decoderWidth`. -/
 @[simp] theorem decoderWidth_empty (n : ℕ) (l : ℝ≥0) : decoderWidth (∅ : Set X) n l = 0 := by
   obtain ⟨x₀⟩ := ‹Nonempty X›
   exact le_antisymm (decoderWidth_le_of_forall_infDist_le (dec := fun _ ↦ x₀)
     ((LipschitzWith.const x₀).weaken (zero_le : 0 ≤ l)) le_rfl (by simp))
     (decoderWidth_nonneg ∅ n l)
+
 /-- Subset monotonicity of `decoderWidth` when the larger set is bounded. -/
 theorem decoderWidth_mono_set {S₁ S₂ : Set X} (hsub : S₁ ⊆ S₂) (hS₂ : Bornology.IsBounded S₂) (n :
     ℕ) (l : ℝ≥0) : decoderWidth S₁ n l ≤ decoderWidth S₂ n l :=
@@ -512,6 +561,7 @@ theorem decoderWidth_antitone_nat {S : Set X} (hS : Bornology.IsBounded S) (l : 
     simp only [worstDecoderError_def, himg]
   exact (decoderWidth_le_worstDecoderError hdec'
       (bddAbove_image_infDist_closedBall_of_isBounded hS dec')).trans_eq herr
+
 /-- Lipschitz-constant antitonicity of `decoderWidth S n` on bounded sets. -/
 theorem decoderWidth_antitone_lip {S : Set X} (hS : Bornology.IsBounded S) (n : ℕ) : Antitone
     (decoderWidth S n) := fun _ _ hl ↦ (le_decoderWidth_iff hS).mpr fun dec hdec ↦
@@ -629,6 +679,7 @@ theorem forall_infDist_image_closedBall_lt_iff_subset_biUnion_ball (S : Set X) (
   · obtain ⟨w, hw, hball⟩ := Set.mem_iUnion₂.mp (h hx)
     exact (Metric.infDist_lt_iff (nonempty_image_closedBall dec)).mpr
       ⟨w, hw, Metric.mem_ball.mp hball⟩
+
 /-- Pointwise strict `c`-approximation on `S` is equivalent to `S ⊆ Metric.thickening c (...)`. -/
 theorem forall_infDist_image_closedBall_lt_iff_subset_thickening (S : Set X) (dec : EuclideanSpace
     ℝ (Fin n) → X) (c : ℝ) : (∀ x ∈ S, Metric.infDist x (dec '' Metric.closedBall 0 1) < c) ↔ S ⊆
@@ -658,6 +709,7 @@ theorem decoderWidth_lt_iff_of_isCompact [Nonempty X] {S : Set X} (hS : IsCompac
       exact (decoderWidth_le_worstDecoderError hdec
         (bddAbove_image_infDist_closedBall_of_isBounded hS.isBounded dec)).trans_lt
           (hle.trans_lt (hpt x₀ hx₀))
+
 /-- `Metric.thickening` characterization of `decoderWidth S n l < c` on compact `S` (`0 < c`). -/
 theorem decoderWidth_lt_iff_subset_thickening_of_isCompact [Nonempty X] {S : Set X} (hS :
     IsCompact S) {c : ℝ} (hc : 0 < c) : decoderWidth S n l < c ↔ ∃ dec : EuclideanSpace ℝ (Fin n)
@@ -677,6 +729,7 @@ theorem worstDecoderError_eq_zero_iff {n : ℕ} {S : Set X} (hS : Bornology.IsBo
     le_antisymm ((infDist_le_worstDecoderError hbdd hx).trans_eq h0) Metric.infDist_nonneg
   obtain ⟨z, hz, hdist⟩ := exists_mem_closedBall_dist_eq_infDist hdec x
   exact ⟨z, hz, (dist_eq_zero.mp (hdist.trans hinf)).symm⟩
+
 /-- Achieved zero `l`-Lipschitz decoder error on bounded `S` is equivalent to unit-ball covering. -/
 theorem exists_lipschitzWith_worstDecoderError_eq_zero_iff {S : Set X} (hS : Bornology.IsBounded
     S) (n : ℕ) (l : ℝ≥0) : (∃ dec : EuclideanSpace ℝ (Fin n) → X, LipschitzWith l dec ∧
@@ -732,6 +785,7 @@ theorem stableManifoldWidth_le_kolmogorovWidth {E : Type*} [NormedAddCommGroup E
     simp_rw [hcomp]
   exact (stableManifoldWidth_le_worstReconError henc hdec
       (bddAbove_image_dist_comp_of_lipschitz hS henc hdec)).trans_eq herr
+
 /-- In a real inner product space, `manifoldWidth S n ≤ kolmogorovWidth ℝ S n` on bounded `S`. -/
 theorem manifoldWidth_le_kolmogorovWidth {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
     E] {S : Set E} (hS : Bornology.IsBounded S) (n : ℕ) : manifoldWidth S n ≤ kolmogorovWidth ℝ S
@@ -803,20 +857,26 @@ section ParabolicArcWitness
 /-- The compact planar parabolic arc `{(t, t ^ 2) | t ∈ [-1, 1]}` in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def parabolicArc : Set (EuclideanSpace ℝ (Fin 2)) :=
   (fun t : ℝ ↦ WithLp.toLp 2 ![t, t ^ 2]) '' Set.Icc (-1) 1
+
 theorem parabolicArc_def : parabolicArc = (fun t : ℝ ↦ WithLp.toLp 2 ![t, t ^ 2]) '' Set.Icc (-1)
     1 := rfl
+
 /-- The planar parabolic arc `Metric.parabolicArc` is compact. -/
 theorem isCompact_parabolicArc : IsCompact parabolicArc := by
   refine isCompact_Icc.image ((PiLp.continuous_toLp 2 _).comp (continuous_pi fun i ↦ ?_))
   fin_cases i <;> dsimp <;> fun_prop
 
 private def clampUnit (t : ℝ) : ℝ := max (-1) (min 1 t)
+
 private lemma clampUnit_eq_of_mem_Icc {t : ℝ} (ht : t ∈ Set.Icc (-1 : ℝ) 1) : clampUnit t = t :=
     by rw [clampUnit, min_eq_right ht.2, max_eq_right ht.1]
+
 private lemma abs_clampUnit_le_one (t : ℝ) : |clampUnit t| ≤ 1 :=
   abs_le.mpr ⟨le_max_left (-1) (min 1 t), max_le (by norm_num) (min_le_left 1 t)⟩
+
 private lemma lipschitzWith_one_clampUnit : LipschitzWith 1 clampUnit :=
   (LipschitzWith.id.const_min 1).const_max (-1)
+
 private noncomputable def parabolicDecoder (z : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin
     2) := WithLp.toLp 2 ![clampUnit (z 0), (clampUnit (z 0)) ^ 2]
 
@@ -875,6 +935,7 @@ theorem stableManifoldWidth_parabolicArc_one_three : stableManifoldWidth parabol
     lipschitzWith_three_parabolicDecoder ?_
   rintro _ ⟨t, ht, rfl⟩; ext i; fin_cases i <;>
     simp [enc, parabolicDecoder, clampUnit_eq_of_mem_Icc ht]
+
 /-- The planar parabolic arc has vanishing continuous manifold $1$-width. -/
 theorem manifoldWidth_parabolicArc_one : manifoldWidth parabolicArc 1 = 0 :=
   le_antisymm ((manifoldWidth_le_stableManifoldWidth isCompact_parabolicArc.isBounded 1 3).trans_eq
@@ -937,6 +998,7 @@ theorem kolmogorovWidth_parabolicArc_one : kolmogorovWidth ℝ parabolicArc 1 = 
     rcases hmax with h1 | h2
     · exact h1.trans ((hinner_le p₁).trans (infDist_le_worstApproxError hbddV hp₁))
     · exact h2.trans ((hinner_le p₂).trans (infDist_le_worstApproxError hbddV hp₂))
+
 /-- The planar parabolic arc has strictly positive linear Kolmogorov $1$-width. -/
 theorem kolmogorovWidth_parabolicArc_one_pos : 0 < kolmogorovWidth ℝ parabolicArc 1 := by
   rw [kolmogorovWidth_parabolicArc_one]; exact zero_lt_one

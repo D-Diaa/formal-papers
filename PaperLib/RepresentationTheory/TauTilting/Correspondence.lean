@@ -299,17 +299,21 @@ variable (k : Type u) [Field k] (Λ : Type u) [Ring Λ] [Algebra k Λ]
 /-- The object property of finite-dimensional bricks in `ModuleCat.{u} Λ`. -/
 def brickProp : ObjectProperty (ModuleCat.{u} Λ) :=
   fun S : ModuleCat.{u} Λ ↦ FiniteDimensional k S ∧ IsBrick S
+
 lemma brickProp_def :
     brickProp k Λ = fun S : ModuleCat.{u} Λ ↦ FiniteDimensional k S ∧ IsBrick S := rfl
+
 @[simp, grind =] lemma brickProp_iff (S : ModuleCat.{u} Λ) :
     brickProp k Λ S ↔ FiniteDimensional k S ∧ IsBrick S := Iff.rfl
 
 /-- The object property of finite-dimensional left finite bricks in `ModuleCat.{u} Λ`. -/
 def leftFiniteBrickProp : ObjectProperty (ModuleCat.{u} Λ) :=
   fun S : ModuleCat.{u} Λ ↦ FiniteDimensional k S ∧ IsBrick S ∧ IsLeftFiniteModule k S
+
 lemma leftFiniteBrickProp_def :
     leftFiniteBrickProp k Λ =
       fun S : ModuleCat.{u} Λ ↦ FiniteDimensional k S ∧ IsBrick S ∧ IsLeftFiniteModule k S := rfl
+
 @[simp, grind =] lemma leftFiniteBrickProp_iff (S : ModuleCat.{u} Λ) :
     leftFiniteBrickProp k Λ S ↔
       FiniteDimensional k S ∧ IsBrick S ∧ IsLeftFiniteModule k S := Iff.rfl
@@ -319,9 +323,11 @@ lemma leftFiniteBrickProp_def :
 def indecTauRigidProp [FiniteDimensional k Λ] : ObjectProperty (ModuleCat.{u} Λ) :=
   fun N : ModuleCat.{u} Λ ↦
     FiniteDimensional k N ∧ Indecomposable N ∧ ∀ _ : Module.Finite Λ N, IsTauRigid k N
+
 lemma indecTauRigidProp_def [FiniteDimensional k Λ] :
     indecTauRigidProp k Λ = fun N : ModuleCat.{u} Λ ↦
       FiniteDimensional k N ∧ Indecomposable N ∧ ∀ _ : Module.Finite Λ N, IsTauRigid k N := rfl
+
 @[simp, grind =] lemma indecTauRigidProp_iff [FiniteDimensional k Λ] (N : ModuleCat.{u} Λ) :
     indecTauRigidProp k Λ N ↔
       FiniteDimensional k N ∧ Indecomposable N ∧ ∀ _ : Module.Finite Λ N, IsTauRigid k N :=
@@ -337,17 +343,21 @@ variable {k Λ : Type u} [Field k] [Ring Λ] [Algebra k Λ]
 `radBrick (fun _ : Fin 1 ↦ N) 0`. -/
 noncomputable def tauRigidBrick (N : ModuleCat.{u} Λ) : ModuleCat.{u} Λ :=
   radBrick (fun _ : Fin 1 ↦ N) 0
+
 lemma tauRigidBrick_def (N : ModuleCat.{u} Λ) :
     tauRigidBrick N = radBrick (fun _ : Fin 1 ↦ N) 0 := rfl
 
 /-- Canonical quotient epimorphism `N ↠ tauRigidBrick N`. -/
 noncomputable def tauRigidBrickProj (N : ModuleCat.{u} Λ) : N ⟶ tauRigidBrick N :=
   radBrickProj (fun _ : Fin 1 ↦ N) 0
+
 lemma tauRigidBrickProj_def (N : ModuleCat.{u} Λ) :
     tauRigidBrickProj N = radBrickProj (fun _ : Fin 1 ↦ N) 0 := rfl
+
 /-- Canonical projection `tauRigidBrickProj N` is an epimorphism. -/
 instance epi_tauRigidBrickProj (N : ModuleCat.{u} Λ) : Epi (tauRigidBrickProj N) :=
   epi_radBrickProj (fun _ : Fin 1 ↦ N) 0
+
 @[simp, grind =] lemma tauRigidBrickProj_apply (N : ModuleCat.{u} Λ) (x : N) :
     (tauRigidBrickProj N).hom x = (radKernel (fun _ : Fin 1 ↦ N) 0).mkQ x := rfl
 

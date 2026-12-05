@@ -57,13 +57,17 @@ namespace Quaternion
 
 private noncomputable def equivProd2D : EuclideanSpace ℝ (Fin 2) ≃ᵐ ℝ × ℝ :=
   (MeasurableEquiv.toLp 2 (Fin 2 → ℝ)).symm.trans MeasurableEquiv.finTwoArrow
+
 private lemma equivProd2D_apply (x : EuclideanSpace ℝ (Fin 2)) : equivProd2D x = (x 0, x 1) := by
   ext <;> rfl
+
 private lemma volume_preserving_equivProd2D :
     MeasurePreserving equivProd2D (volume : Measure (EuclideanSpace ℝ (Fin 2))) volume :=
   (volume_preserving_finTwoArrow ℝ).comp
     (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 2))
+
 private lemma mul_coe_real (C : ℍ) (r : ℝ) : C * (r : ℍ) = r • C := by ext <;> simp [mul_comm]
+
 private lemma coe_real_mul (r : ℝ) (C : ℍ) : (r : ℍ) * C = r • C := by ext <;> simp
 
 private lemma continuous_exp_phase_quatI (a : ℝ) :
@@ -81,6 +85,7 @@ private lemma continuous_exp_phase_quatJ (a : ℝ) :
 private lemma continuous_exp_smul_quatI (a : ℝ) (i : Fin 2) :
     Continuous fun x : EuclideanSpace ℝ (Fin 2) ↦ NormedSpace.exp ((a * x i) • quatI) :=
   (continuous_exp_phase_quatI a).comp (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) i)
+
 private lemma continuous_exp_smul_quatJ (a : ℝ) (i : Fin 2) :
     Continuous fun x : EuclideanSpace ℝ (Fin 2) ↦ NormedSpace.exp ((a * x i) • quatJ) :=
   (continuous_exp_phase_quatJ a).comp (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) i)
@@ -805,11 +810,15 @@ theorem unitCube_def :
 
 private def intShiftAddHom : ℤ × ℤ →+ EuclideanSpace ℝ (Fin 2) :=
   { toFun := intShift, map_zero' := intShift_zero, map_add' := intShift_add }
+
 private def intLattice : AddSubgroup (EuclideanSpace ℝ (Fin 2)) := intShiftAddHom.range
+
 private noncomputable def intLatticeEquiv : (ℤ × ℤ) ≃ intLattice :=
   Equiv.ofInjective intShift intShift_injective
+
 private instance instCountableIntLattice : Countable intLattice :=
   Function.Injective.countable intLatticeEquiv.symm.injective
+
 private lemma intLatticeEquiv_coe (k : ℤ × ℤ) :
     ((intLatticeEquiv k : intLattice) : EuclideanSpace ℝ (Fin 2)) = intShift k := rfl
 

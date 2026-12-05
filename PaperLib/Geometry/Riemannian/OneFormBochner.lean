@@ -72,29 +72,36 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- The **metric-dual (sharp) vector field** $\alpha^\#$ of a smooth $1$-form $\alpha$. -/
 def rieszVectorField (α : SmoothForm I M ℝ 1) (x : M) : TangentSpace I x :=
   Riemannian.Tensor.rieszDual (I := I) x (SmoothForm.degreeOneEquiv α x)
+
 /-- Definitional unfolding of `Manifold.rieszVectorField`. -/
 theorem rieszVectorField_def (α : SmoothForm I M ℝ 1) (x : M) : rieszVectorField α x =
     Riemannian.Tensor.rieszDual (I := I) x (SmoothForm.degreeOneEquiv α x) := rfl
+
 /-- Characteristic identity $\langle \alpha^\#(x), v\rangle = \alpha_x(v)$. -/
 @[simp] theorem inner_rieszVectorField_left (α : SmoothForm I M ℝ 1) (x : M)
     (v : TangentSpace I x) : inner ℝ (rieszVectorField α x) v = α.1 x ![v] := by
   rw [rieszVectorField_def, Riemannian.Tensor.inner_rieszDual,
     SmoothForm.degreeOneEquiv_apply_apply_vec]
+
 /-- Symmetric characteristic identity $\langle v, \alpha^\#(x)\rangle = \alpha_x(v)$. -/
 @[simp] theorem inner_rieszVectorField_right (α : SmoothForm I M ℝ 1) (x : M)
     (v : TangentSpace I x) : inner ℝ v (rieszVectorField α x) = α.1 x ![v] := by
   rw [real_inner_comm, inner_rieszVectorField_left]
+
 /-- The metric-dual vector field of the zero $1$-form vanishes. -/
 @[simp] theorem rieszVectorField_zero (x : M) :
     rieszVectorField (I := I) (0 : SmoothForm I M ℝ 1) x = 0 := ext_inner_right ℝ fun _ ↦ by simp
+
 /-- The metric-dual vector field is additive in the $1$-form. -/
 @[simp] theorem rieszVectorField_add (α β : SmoothForm I M ℝ 1) (x : M) :
     rieszVectorField (α + β) x = rieszVectorField α x + rieszVectorField β x :=
   ext_inner_right ℝ fun _ ↦ by simp [inner_add_left]
+
 /-- The metric-dual vector field commutes with real scalar multiplication. -/
 @[simp] theorem rieszVectorField_smul (c : ℝ) (α : SmoothForm I M ℝ 1) (x : M) :
     rieszVectorField (c • α) x = c • rieszVectorField α x :=
   ext_inner_right ℝ fun _ ↦ by simp [real_inner_smul_left]
+
 /-- A smooth $1$-form vanishes identically if and only if its metric-dual vector field does. -/
 theorem rieszVectorField_eq_zero_iff (α : SmoothForm I M ℝ 1) :
     (∀ x, rieszVectorField α x = 0) ↔ α = 0 :=
@@ -108,6 +115,7 @@ private theorem smoothForm_one_eq_alternatingFormEquiv (α : SmoothForm I M ℝ 
   ext v; rw [show v = ![v 0] from funext fun i ↦ by fin_cases i; rfl,
     alternatingFormEquiv_ιMulti_apply, Matrix.det_unique, Matrix.of_apply, Fin.default_eq_zero,
     Matrix.cons_val_zero, Matrix.cons_val_zero, inner_rieszVectorField_left]
+
 /-- Pointwise Gram inner product of $1$-forms equals $\langle \alpha^\#, \beta^\#\rangle$. -/
 theorem alternatingFormInner_one_eq_inner_rieszVectorField (α β : SmoothForm I M ℝ 1) (x : M) :
     alternatingFormInner (TangentSpace I x) 1 (α.1 x) (β.1 x) =
@@ -115,11 +123,13 @@ theorem alternatingFormInner_one_eq_inner_rieszVectorField (α β : SmoothForm I
   rw [smoothForm_one_eq_alternatingFormEquiv α x, smoothForm_one_eq_alternatingFormEquiv β x,
     alternatingFormInner_alternatingFormEquiv, exteriorPower.inner_ιMulti_ιMulti, Matrix.det_unique,
     Matrix.of_apply, Fin.default_eq_zero, Matrix.cons_val_zero, Matrix.cons_val_zero]
+
 /-- Pointwise squared norm of a smooth $1$-form equals $\|\alpha^\#(x)\|^2$. -/
 theorem alternatingFormInner_one_self_eq_norm_sq_rieszVectorField (α : SmoothForm I M ℝ 1)
     (x : M) : alternatingFormInner (TangentSpace I x) 1 (α.1 x) (α.1 x) =
       ‖rieszVectorField α x‖ ^ 2 := by
   rw [alternatingFormInner_one_eq_inner_rieszVectorField, real_inner_self_eq_norm_sq]
+
 /-- Pairing $\nabla f$ with $\alpha^\#$ equals $\alpha(\nabla f)$ and $df(\alpha^\#)$. -/
 theorem inner_mgradient_rieszVectorField (f : M → ℝ) (α : SmoothForm I M ℝ 1) (x : M) :
     inner ℝ (mgradient I f x) (rieszVectorField α x) = α.1 x ![mgradient I f x] ∧
@@ -138,6 +148,7 @@ theorem contMDiff_rieszVectorField (α : SmoothForm I M ℝ 1) :
         ((Riemannian.Tensor.contMDiffOn_chartLocalFrame (I := I) (n := ∞) x j).contMDiffAt
           ((trivializationAt E (TangentSpace I) x).open_baseSet.mem_nhds
             (FiberBundle.mem_baseSet_trivializationAt' x))))).2
+
 /-- The pointwise squared norm $x \mapsto \|\alpha^\#(x)\|^2$ of a smooth $1$-form is $C^\infty$. -/
 theorem contMDiff_norm_sq_rieszVectorField (α : SmoothForm I M ℝ 1) :
     ContMDiff I 𝓘(ℝ) ∞ (fun x ↦ ‖rieszVectorField α x‖ ^ 2) := by
@@ -206,29 +217,36 @@ variable (I) in
 /-- **Orientation-free harmonic $1$-form**: $d\alpha = 0$ and $\mathrm{div}\,\alpha^\# = 0$. -/
 def IsHarmonicOneForm (α : SmoothForm I M ℝ 1) : Prop :=
   mextDerivₗ I 1 α = 0 ∧ ∀ x : M, divergence I (rieszVectorField α) x = 0
+
 /-- Definitional unfolding of `Manifold.IsHarmonicOneForm`. -/
 theorem isHarmonicOneForm_def (α : SmoothForm I M ℝ 1) : IsHarmonicOneForm I α ↔
     mextDerivₗ I 1 α = 0 ∧ ∀ x : M, divergence I (rieszVectorField α) x = 0 := Iff.rfl
+
 /-- Characterization of `Manifold.IsHarmonicOneForm`. -/
 @[simp] theorem isHarmonicOneForm_iff (α : SmoothForm I M ℝ 1) : IsHarmonicOneForm I α ↔
     mextDerivₗ I 1 α = 0 ∧ ∀ x : M, divergence I (rieszVectorField α) x = 0 := Iff.rfl
+
 /-- A harmonic $1$-form is closed. -/
 theorem IsHarmonicOneForm.mextDeriv_eq_zero {α : SmoothForm I M ℝ 1}
     (hα : IsHarmonicOneForm I α) : mextDerivₗ I 1 α = 0 := hα.1
+
 /-- The metric-dual vector field of a harmonic $1$-form is divergence-free. -/
 theorem IsHarmonicOneForm.divergence_eq_zero {α : SmoothForm I M ℝ 1}
     (hα : IsHarmonicOneForm I α) (x : M) : divergence I (rieszVectorField α) x = 0 := hα.2 x
+
 /-- The covariant derivative of the metric-dual vector field of a harmonic $1$-form is symmetric. -/
 theorem IsHarmonicOneForm.inner_leviCivita_comm {α : SmoothForm I M ℝ 1}
     (hα : IsHarmonicOneForm I α) (x : M) (u v : TangentSpace I x) :
     inner ℝ ((leviCivitaConnection I M) (rieszVectorField α) x u) v =
       inner ℝ ((leviCivitaConnection I M) (rieszVectorField α) x v) u :=
   (mextDerivₗ_one_eq_zero_iff_leviCivita_symm α).mp hα.1 x u v
+
 /-- The zero $1$-form is harmonic. -/
 theorem isHarmonicOneForm_zero : IsHarmonicOneForm I (0 : SmoothForm I M ℝ 1) :=
   ⟨map_zero _, fun _ ↦ by
     rw [show rieszVectorField (I := I) (0 : SmoothForm I M ℝ 1) = 0 from
       funext rieszVectorField_zero, divergence_zero]⟩
+
 /-- The sum of two harmonic $1$-forms is harmonic. -/
 theorem IsHarmonicOneForm.add {α β : SmoothForm I M ℝ 1}
     (hα : IsHarmonicOneForm I α) (hβ : IsHarmonicOneForm I β) : IsHarmonicOneForm I (α + β) :=
@@ -237,6 +255,7 @@ theorem IsHarmonicOneForm.add {α β : SmoothForm I M ℝ 1}
       funext (rieszVectorField_add α β), divergence_add I _ _ x
       ((contMDiff_rieszVectorField α x).mdifferentiableAt (by simp))
       ((contMDiff_rieszVectorField β x).mdifferentiableAt (by simp)), hα.2 x, hβ.2 x, add_zero]⟩
+
 /-- A real scalar multiple of a harmonic $1$-form is harmonic. -/
 theorem IsHarmonicOneForm.smul {α : SmoothForm I M ℝ 1} (hα : IsHarmonicOneForm I α) (c : ℝ) :
     IsHarmonicOneForm I (c • α) :=
@@ -256,6 +275,7 @@ theorem hodgeStar_one_eq_interior_rieszVectorField {l : ℕ}
     _root_.Orientation.formHodgeStar_alternatingFormEquiv_ιMulti_apply, RoughForm.interior_apply,
     riemannianVolumeForm_apply, Fin.append_left_eq_cons]
   simp only [Function.comp_def, Fin.cast_cast, Fin.cast_eq_self, Matrix.cons_val_zero]; rfl
+
 /-- **Codifferential of a $1$-form**: $(d^*\alpha)_x(0) = -\mathrm{div}\,\alpha^\#(x)$. -/
 theorem codifferential_one_eq_neg_divergence {l : ℕ}
     (o : TauCeti.Manifold.Orientation I M (Fin (l + 1))) (hkl : 0 + 1 + l = l + 1)
@@ -267,6 +287,7 @@ theorem codifferential_one_eq_neg_divergence {l : ℕ}
   rw [hodgeStar_one_eq_interior_rieszVectorField o hkl α, mextDeriv_interior_riemannianVolumeForm o
     ((contMDiff_rieszVectorField α).mdifferentiable (by simp)),
     RoughForm.hodgeStar_smul_riemannianVolumeForm]; simp [RoughForm.ofFunction_apply]
+
 /-- A smooth $1$-form is coclosed ($d^*\alpha = 0$) iff $\mathrm{div}\,\alpha^\# = 0$ everywhere. -/
 theorem codifferential_one_eq_zero_iff_divergence_eq_zero {l : ℕ}
     (o : TauCeti.Manifold.Orientation I M (Fin (l + 1))) (hkl : 0 + 1 + l = l + 1)
@@ -278,6 +299,7 @@ theorem codifferential_one_eq_zero_iff_divergence_eq_zero {l : ℕ}
     linarith,
    fun h ↦ Subtype.ext (funext fun x ↦ ContinuousAlternatingMap.ext fun v ↦ by
     rw [Subsingleton.elim v 0, codifferential_one_eq_neg_divergence o hkl α x, h x, neg_zero]; rfl)⟩
+
 /-- Every orientation-free harmonic $1$-form lies in the Hodge harmonic subspace. -/
 theorem IsHarmonicOneForm.mem_harmonicForms {l : ℕ}
     (o : TauCeti.Manifold.Orientation I M (Fin (l + 1))) (hl : 1 + l = l + 1)
@@ -289,6 +311,7 @@ theorem IsHarmonicOneForm.mem_harmonicForms {l : ℕ}
   · rw [SmoothForm.hodgeLaplacian_add_one_zero, hcod, map_zero]
   · rw [SmoothForm.hodgeLaplacian_add_one_add_one o hl (by omega), hα.1, hcod,
       map_zero, map_zero, add_zero]
+
 /-- **Oriented Hodge bridge**: on a compact oriented boundaryless Riemannian manifold,
 `α ∈ TauCeti.harmonicForms o hl ↔ IsHarmonicOneForm I α`. -/
 theorem mem_harmonicForms_one_iff_isHarmonicOneForm [BoundarylessManifold I M] [T2Space M]
@@ -302,6 +325,7 @@ theorem mem_harmonicForms_one_iff_isHarmonicOneForm [BoundarylessManifold I M] [
 private def covBilinForm (X : Π y : M, TangentSpace I y) (y : M) :
     TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ :=
   (innerSL ℝ : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ).comp (leviCivitaConnection I M X y)
+
 private theorem mdifferentiableAt_covBilinForm_apply {X : Π y : M, TangentSpace I y}
     (hX : ContMDiff I I.tangent ∞ (T% X)) {x : M} {σ τ : Π y : M, TangentSpace I y}
     (hσ : MDiffAt (T% σ) x) (hτ : MDiffAt (T% τ) x) :
@@ -311,6 +335,7 @@ private theorem mdifferentiableAt_covBilinForm_apply {X : Π y : M, TangentSpace
     ContMDiffCovariantDerivative (leviCivitaConnection I M) ∞).contMDiff.contMDiff hX.contMDiffOn
   exact mdifferentiableAt_inner
     (((hhom.contMDiffAt Filter.univ_mem).mdifferentiableAt (by simp)).clm_bundle_apply hσ) hτ
+
 /-- Gradient of $\|X\|^2$: $\langle \nabla \|X\|^2, u\rangle = 2\langle \nabla_u X, X\rangle$. -/
 theorem inner_mgradient_norm_sq {X : Π y : M, TangentSpace I y}
     (hX : ContMDiff I I.tangent ∞ (T% X)) (x : M) (u : TangentSpace I x) :
@@ -321,6 +346,7 @@ theorem inner_mgradient_norm_sq {X : Π y : M, TangentSpace I y}
   simp only [FiberBundle.extend_apply_self] at hd
   rw [inner_mgradient, show (fun y ↦ ‖X y‖ ^ 2) = fun y ↦ inner ℝ (X y) (X y) from
     funext fun y ↦ (real_inner_self_eq_norm_sq _).symm, hd, real_inner_comm (X x)]; ring
+
 private theorem inner_secondCovariantDerivative_eq_derivBilinearTensor [T2Space M]
     {X : Π y : M, TangentSpace I y} (hX : ContMDiff I I.tangent ∞ (T% X))
     (x : M) (u v w : TangentSpace I x) :
@@ -338,6 +364,7 @@ private theorem inner_secondCovariantDerivative_eq_derivBilinearTensor [T2Space 
     (hV.mdifferentiable (by simp) x) (hW.mdifferentiable (by simp) x) u]
   simp only [covBilinForm, ContinuousLinearMap.coe_comp, Function.comp_apply, innerSL_apply_apply]
   rw [hd, cov.secondCovariantDerivative_apply cov hX x hV]; simp only [cov, inner_sub_left]; ring
+
 /-- **Bochner–Weitzenböck identity for symmetric covariant derivatives**: for smooth $X$ with
 symmetric $\nabla X$, $\Delta \|X\|^2 = 2\sum_i \|\nabla_{b_i} X\|^2 + 2\,d(\mathrm{div}\,X)(X) +
 2\,\mathrm{Ric}(X, X)$. -/
@@ -385,6 +412,7 @@ theorem laplaceBeltrami_norm_sq_of_inner_leviCivita_comm [T2Space M]
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
     Finset.sum_congr rfl fun i _ ↦ hswap i, Finset.sum_add_distrib, ← htr,
     cov.ricciTensor_eq_sum_inner x b]; ring
+
 /-- **Bochner–Weitzenböck identity for harmonic $1$-forms**. -/
 theorem IsHarmonicOneForm.laplaceBeltrami_norm_sq [T2Space M] {α : SmoothForm I M ℝ 1}
     (hα : IsHarmonicOneForm I α) (x : M) {ι : Type*} [Fintype ι]
@@ -396,6 +424,7 @@ theorem IsHarmonicOneForm.laplaceBeltrami_norm_sq [T2Space M] {α : SmoothForm I
     (contMDiff_rieszVectorField α) hα.inner_leviCivita_comm x b
   rw [show divergence I (rieszVectorField α) = fun _ ↦ (0 : ℝ) from funext hα.2,
     mvfderiv_const, zero_apply, mul_zero, add_zero] at hboch; linarith
+
 /-- **Weighted Bochner–Weitzenböck identity for harmonic $1$-forms**. -/
 theorem IsHarmonicOneForm.weightedLaplacian_norm_sq [T2Space M] (f : M → ℝ)
     {α : SmoothForm I M ℝ 1} (hα : IsHarmonicOneForm I α) (x : M) {ι : Type*} [Fintype ι]
@@ -405,6 +434,7 @@ theorem IsHarmonicOneForm.weightedLaplacian_norm_sq [T2Space M] (f : M → ℝ)
         2 * ∑ i, ‖(leviCivitaConnection I M) (rieszVectorField α) x (b i)‖ ^ 2 -
         inner ℝ (mgradient I f x) (mgradient I (fun y ↦ ‖rieszVectorField α y‖ ^ 2) x) := by
   rw [weightedLaplacian_def, hα.laplaceBeltrami_norm_sq x b]
+
 omit [FiniteDimensional ℝ E] in
 /-- For smooth $X$ and $\varepsilon > 0$, $\sqrt{\|X\|^2 + \varepsilon^2}$ is $C^\infty$. -/
 theorem contMDiff_sqrt_norm_sq_add_sq {X : Π y : M, TangentSpace I y}
@@ -417,6 +447,7 @@ theorem contMDiff_sqrt_norm_sq_add_sq {X : Π y : M, TangentSpace I y}
       hX hX
   exact fun x ↦ (Real.contDiffAt_sqrt (n := ∞) (by positivity : ‖X x‖ ^ 2 + ε ^ 2 ≠ 0))
     |>.comp_contMDiffAt (f := fun y ↦ ‖X y‖ ^ 2 + ε ^ 2) ((hnorm.add contMDiff_const) x)
+
 /-- Gradient chain rule: $\nabla \|X\|^2 = 2\sqrt{\|X\|^2 + \varepsilon^2}\,
 \nabla \sqrt{\|X\|^2 + \varepsilon^2}$. -/
 theorem mgradient_norm_sq_eq_two_mul_sqrt_smul_mgradient {X : Π y : M, TangentSpace I y}
@@ -429,6 +460,7 @@ theorem mgradient_norm_sq_eq_two_mul_sqrt_smul_mgradient {X : Π y : M, TangentS
   exact mgradient_comp_hasDerivAt
     (by simpa [pow_one] using ((hasDerivAt_pow 2 (u x)).sub_const (ε ^ 2)))
     ((contMDiff_sqrt_norm_sq_add_sq hX hε x).mdifferentiableAt (by simp))
+
 /-- **Smooth regularized Kato inequality**: $\|\nabla \sqrt{\|X\|^2 + \varepsilon^2}\|^2 \le
 \sum_i \|\nabla_{b_i} X\|^2$. -/
 theorem norm_mgradient_sqrt_norm_sq_add_sq_le {X : Π y : M, TangentSpace I y}
@@ -641,11 +673,13 @@ section RealWitness
 /-- The canonical coordinate $1$-form $dx$ on the real line $\mathbb{R}$. -/
 def realCoordOneForm : SmoothForm 𝓘(ℝ) ℝ ℝ 1 := SmoothForm.degreeOneEquiv.symm
   ⟨fun x ↦ mvfderiv 𝓘(ℝ) (id : ℝ → ℝ) x, contMDiff_id.contMDiff_totalSpaceMk_mvfderiv⟩
+
 /-- The metric-dual vector field of $dx$ on $\mathbb{R}$ is $\nabla(\mathrm{id})$. -/
 theorem rieszVectorField_realCoordOneForm (x : ℝ) :
     rieszVectorField (I := 𝓘(ℝ)) realCoordOneForm x = mgradient 𝓘(ℝ) (id : ℝ → ℝ) x :=
   ext_inner_right ℝ fun _ ↦ by rw [inner_rieszVectorField_left, inner_mgradient, realCoordOneForm,
     SmoothForm.degreeOneEquiv_symm_apply_apply]; rfl
+
 /-- The pointwise norm of $(dx)^\#$ on $\mathbb{R}$ is identically $1$. -/
 theorem norm_rieszVectorField_realCoordOneForm (x : ℝ) :
     ‖rieszVectorField (I := 𝓘(ℝ)) realCoordOneForm x‖ = 1 := by
@@ -655,10 +689,12 @@ theorem norm_rieszVectorField_realCoordOneForm (x : ℝ) :
     rw [← real_inner_self_eq_norm_sq, rieszVectorField_realCoordOneForm, inner_mgradient,
       mgradient_eq_gradient, hgrad1, mvfderiv_eq_fderiv, fderiv_id]; rfl
   nlinarith [norm_nonneg (rieszVectorField (I := 𝓘(ℝ)) realCoordOneForm x)]
+
 /-- The coordinate $1$-form $dx$ on $\mathbb{R}$ is nonzero. -/
 theorem realCoordOneForm_ne_zero : realCoordOneForm ≠ 0 := fun h ↦ by
   have h1 := norm_rieszVectorField_realCoordOneForm 0
   rw [h, rieszVectorField_zero, norm_zero] at h1; exact zero_ne_one h1
+
 /-- The coordinate $1$-form $dx$ on $\mathbb{R}$ is harmonic. -/
 theorem isHarmonicOneForm_realCoordOneForm : IsHarmonicOneForm 𝓘(ℝ) realCoordOneForm := by
   let f₀ : SmoothForm 𝓘(ℝ) ℝ ℝ 0 := ⟨RoughForm.ofFunction 𝓘(ℝ) (id : ℝ → ℝ),

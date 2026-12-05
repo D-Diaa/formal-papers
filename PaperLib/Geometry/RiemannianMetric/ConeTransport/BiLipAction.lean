@@ -31,9 +31,8 @@ measure-preserving isometric right half-density action on `MeasureTheory.ConeL2`
    `integral_jacobian_mul_comp`) proved via the Lipschitz area formula without requiring $C^1$
    regularity.
 3. **Isometric right half-density action on `ConeL2`**: `Manifold.coneAct`, invariance of the
-   cone $L^2$ distance `Manifold.coneL2Dist_coneAct_right`, invariance of the cone pushforward
-   measure `Manifold.conePushforwardMeasure_coneAct`, and a non-$C^1$ piecewise-linear bi-Lipschitz
-   witness on $\mathbb{R}^2$.
+   cone $L^2$ distance `Manifold.coneL2Dist_coneAct_right`, and invariance of the cone pushforward
+   measure `Manifold.conePushforwardMeasure_coneAct`.
 
 ## Main declarations
 
@@ -49,8 +48,7 @@ measure-preserving isometric right half-density action on `MeasureTheory.ConeL2`
   `Manifold.OrientedBiLipDiffeo.integral_jacobian_smul_comp`,
   `Manifold.OrientedBiLipDiffeo.integral_jacobian_mul_comp`
 - `Manifold.coneAct`, `Manifold.coneL2Dist_coneAct_right`,
-  `Manifold.coneSourceMeasure_coneAct`, `Manifold.conePushforwardMeasure_coneAct`,
-  `Manifold.exists_nonC1_orientedBiLipDiffeo_coneAct_witness`
+  `Manifold.coneSourceMeasure_coneAct`, `Manifold.conePushforwardMeasure_coneAct`
 -/
 
 public section

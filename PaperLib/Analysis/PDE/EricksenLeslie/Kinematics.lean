@@ -744,6 +744,7 @@ noncomputable def iteratedKillingDeriv : List (Fin 3 × Fin 3) → (Vec3 → Vec
 
 @[simp, grind =] lemma iteratedKillingDeriv_nil (u : Vec3 → Vec3) :
     iteratedKillingDeriv [] u = u := by rfl
+
 @[simp, grind =] lemma iteratedKillingDeriv_cons (i j : Fin 3) (w : List (Fin 3 × Fin 3))
     (u : Vec3 → Vec3) :
     iteratedKillingDeriv ((i, j) :: w) u = killingDerivVec i j (iteratedKillingDeriv w u) := by rfl

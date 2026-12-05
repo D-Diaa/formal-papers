@@ -63,6 +63,7 @@ noncomputable def bivBideg (a b : ℕ) : Fin 2 →₀ ℕ :=
 theorem bivBideg_def (a b : ℕ) : bivBideg a b = Finsupp.equivFunOnFinite.symm ![a, b] := rfl
 
 @[simp, grind =] theorem bivBideg_zero (a b : ℕ) : bivBideg a b 0 = a := rfl
+
 @[simp, grind =] theorem bivBideg_one (a b : ℕ) : bivBideg a b 1 = b := rfl
 
 @[simp]
@@ -126,23 +127,32 @@ theorem bivEval_def (p : MvPolynomial (Fin 2) R) (z : R × R) :
     bivEval p z = eval ![z.1, z.2] p := rfl
 
 @[simp, grind =] theorem bivEval_C (r : R) (z : R × R) : bivEval (C r) z = r := eval_C r
+
 @[simp, grind =] theorem bivEval_zero (z : R × R) : bivEval (0 : MvPolynomial (Fin 2) R) z = 0 :=
   map_zero (eval ![z.1, z.2])
+
 @[simp, grind =] theorem bivEval_one (z : R × R) : bivEval (1 : MvPolynomial (Fin 2) R) z = 1 :=
   map_one (eval ![z.1, z.2])
+
 @[simp, grind =] theorem bivEval_add (p q : MvPolynomial (Fin 2) R) (z : R × R) :
     bivEval (p + q) z = bivEval p z + bivEval q z := map_add (eval ![z.1, z.2]) p q
+
 @[simp, grind =] theorem bivEval_mul (p q : MvPolynomial (Fin 2) R) (z : R × R) :
     bivEval (p * q) z = bivEval p z * bivEval q z := map_mul (eval ![z.1, z.2]) p q
+
 @[simp, grind =] theorem bivEval_smul (r : R) (p : MvPolynomial (Fin 2) R) (z : R × R) :
     bivEval (r • p) z = r * bivEval p z := by rw [bivEval_def, smul_eq_C_mul, map_mul, eval_C]; rfl
+
 @[simp, grind =] theorem bivEval_pow (p : MvPolynomial (Fin 2) R) (n : ℕ) (z : R × R) :
     bivEval (p ^ n) z = bivEval p z ^ n := map_pow (eval ![z.1, z.2]) p n
+
 @[simp, grind =]
 theorem bivEval_sum {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial (Fin 2) R) (z : R × R) :
     bivEval (∑ i ∈ s, f i) z = ∑ i ∈ s, bivEval (f i) z := map_sum (eval ![z.1, z.2]) f s
+
 @[simp, grind =] theorem bivEval_X_zero (z : R × R) :
     bivEval (X 0 : MvPolynomial (Fin 2) R) z = z.1 := by simp [bivEval_def]
+
 @[simp, grind =] theorem bivEval_X_one (z : R × R) :
     bivEval (X 1 : MvPolynomial (Fin 2) R) z = z.2 := by simp [bivEval_def]
 
@@ -166,6 +176,7 @@ variable {R : Type*} [CommRing R]
 
 @[simp, grind =] theorem bivEval_sub (p q : MvPolynomial (Fin 2) R) (z : R × R) :
     bivEval (p - q) z = bivEval p z - bivEval q z := map_sub (eval ![z.1, z.2]) p q
+
 @[simp, grind =] theorem bivEval_neg (p : MvPolynomial (Fin 2) R) (z : R × R) :
     bivEval (-p) z = -bivEval p z := map_neg (eval ![z.1, z.2]) p
 
@@ -234,23 +245,32 @@ theorem bivAeval_def (p : MvPolynomial (Fin 2) R) (z : A × A) :
 
 @[simp, grind =] theorem bivAeval_C (r : R) (z : A × A) :
     bivAeval (C r) z = algebraMap R A r := aeval_C ![z.1, z.2] r
+
 @[simp, grind =] theorem bivAeval_zero (z : A × A) :
     bivAeval (0 : MvPolynomial (Fin 2) R) z = 0 := map_zero (aeval ![z.1, z.2])
+
 @[simp, grind =] theorem bivAeval_one (z : A × A) :
     bivAeval (1 : MvPolynomial (Fin 2) R) z = 1 := map_one (aeval ![z.1, z.2])
+
 @[simp, grind =] theorem bivAeval_add (p q : MvPolynomial (Fin 2) R) (z : A × A) :
     bivAeval (p + q) z = bivAeval p z + bivAeval q z := map_add (aeval ![z.1, z.2]) p q
+
 @[simp, grind =] theorem bivAeval_mul (p q : MvPolynomial (Fin 2) R) (z : A × A) :
     bivAeval (p * q) z = bivAeval p z * bivAeval q z := map_mul (aeval ![z.1, z.2]) p q
+
 @[simp, grind =] theorem bivAeval_smul (r : R) (p : MvPolynomial (Fin 2) R) (z : A × A) :
     bivAeval (r • p) z = r • bivAeval p z := map_smul (aeval ![z.1, z.2]) r p
+
 @[simp, grind =] theorem bivAeval_pow (p : MvPolynomial (Fin 2) R) (n : ℕ) (z : A × A) :
     bivAeval (p ^ n) z = bivAeval p z ^ n := map_pow (aeval ![z.1, z.2]) p n
+
 @[simp, grind =]
 theorem bivAeval_sum {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial (Fin 2) R) (z : A × A) :
     bivAeval (∑ i ∈ s, f i) z = ∑ i ∈ s, bivAeval (f i) z := map_sum (aeval ![z.1, z.2]) f s
+
 @[simp, grind =] theorem bivAeval_X_zero (z : A × A) :
     bivAeval (X 0 : MvPolynomial (Fin 2) R) z = z.1 := by simp [bivAeval_def]
+
 @[simp, grind =] theorem bivAeval_X_one (z : A × A) :
     bivAeval (X 1 : MvPolynomial (Fin 2) R) z = z.2 := by simp [bivAeval_def]
 
@@ -275,6 +295,7 @@ variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
 @[simp, grind =] theorem bivAeval_sub (p q : MvPolynomial (Fin 2) R) (z : A × A) :
     bivAeval (p - q) z = bivAeval p z - bivAeval q z := map_sub (aeval ![z.1, z.2]) p q
+
 @[simp, grind =] theorem bivAeval_neg (p : MvPolynomial (Fin 2) R) (z : A × A) :
     bivAeval (-p) z = -bivAeval p z := map_neg (aeval ![z.1, z.2]) p
 
@@ -356,19 +377,25 @@ theorem bivConstMatrix_def (M : Matrix m n R) : bivConstMatrix M = M.map C := rf
 
 @[simp, grind =] theorem bivConstMatrix_apply (M : Matrix m n R) (i : m) (j : n) :
     bivConstMatrix M i j = C (M i j) := rfl
+
 @[simp, grind =] theorem bivConstMatrix_zero : bivConstMatrix (0 : Matrix m n R) = 0 :=
   Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem bivConstMatrix_one [DecidableEq m] :
     bivConstMatrix (1 : Matrix m m R) = 1 :=
   Matrix.ext fun _ _ ↦ by
     rw [bivConstMatrix_apply, Matrix.one_apply, Matrix.one_apply]; split_ifs <;> simp
+
 @[simp, grind =] theorem bivConstMatrix_add (M N : Matrix m n R) :
     bivConstMatrix (M + N) = bivConstMatrix M + bivConstMatrix N := Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem bivConstMatrix_mul [Fintype k] (M : Matrix m k R) (N : Matrix k n R) :
     bivConstMatrix (M * N) = bivConstMatrix M * bivConstMatrix N :=
   Matrix.ext fun _ _ ↦ by simp [Matrix.mul_apply]
+
 @[simp, grind =] theorem bivConstMatrix_smul (r : R) (M : Matrix m n R) :
     bivConstMatrix (r • M) = r • bivConstMatrix M := Matrix.ext fun _ _ ↦ by simp [Algebra.smul_def]
+
 @[simp, grind =] theorem bivConstMatrix_transpose (M : Matrix m n R) :
     bivConstMatrix Mᵀ = (bivConstMatrix M)ᵀ := rfl
 
@@ -383,29 +410,38 @@ theorem bivEvalMatrix_def (P : Matrix m n (MvPolynomial (Fin 2) R)) (z : R × R)
 
 @[simp, grind =] theorem bivEvalMatrix_apply (P : Matrix m n (MvPolynomial (Fin 2) R))
     (z : R × R) (i : m) (j : n) : bivEvalMatrix P z i j = bivEval (P i j) z := rfl
+
 @[simp, grind =] theorem bivEvalMatrix_zero (z : R × R) :
     bivEvalMatrix (0 : Matrix m n (MvPolynomial (Fin 2) R)) z = 0 := Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem bivEvalMatrix_one [DecidableEq m] (z : R × R) :
     bivEvalMatrix (1 : Matrix m m (MvPolynomial (Fin 2) R)) z = 1 :=
   Matrix.ext fun _ _ ↦ by
     rw [bivEvalMatrix_apply, Matrix.one_apply, Matrix.one_apply]; split_ifs <;> simp
+
 @[simp, grind =] theorem bivEvalMatrix_add (P Q : Matrix m n (MvPolynomial (Fin 2) R))
     (z : R × R) : bivEvalMatrix (P + Q) z = bivEvalMatrix P z + bivEvalMatrix Q z :=
   Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem bivEvalMatrix_mul [Fintype k] (P : Matrix m k (MvPolynomial (Fin 2) R))
     (Q : Matrix k n (MvPolynomial (Fin 2) R)) (z : R × R) :
     bivEvalMatrix (P * Q) z = bivEvalMatrix P z * bivEvalMatrix Q z :=
   Matrix.ext fun _ _ ↦ by simp [Matrix.mul_apply]
+
 @[simp, grind =] theorem bivEvalMatrix_smul (r : R) (P : Matrix m n (MvPolynomial (Fin 2) R))
     (z : R × R) : bivEvalMatrix (r • P) z = r • bivEvalMatrix P z := Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem bivEvalMatrix_X_zero_smul (P : Matrix m n (MvPolynomial (Fin 2) R))
     (z : R × R) : bivEvalMatrix ((X 0 : MvPolynomial (Fin 2) R) • P) z = z.1 • bivEvalMatrix P z :=
   Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem bivEvalMatrix_X_one_smul (P : Matrix m n (MvPolynomial (Fin 2) R))
     (z : R × R) : bivEvalMatrix ((X 1 : MvPolynomial (Fin 2) R) • P) z = z.2 • bivEvalMatrix P z :=
   Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem bivEvalMatrix_transpose (P : Matrix m n (MvPolynomial (Fin 2) R))
     (z : R × R) : bivEvalMatrix Pᵀ z = (bivEvalMatrix P z)ᵀ := rfl
+
 @[simp, grind =] theorem bivEvalMatrix_bivConstMatrix (M : Matrix m n R) (z : R × R) :
     bivEvalMatrix (bivConstMatrix M) z = M := Matrix.ext fun _ _ ↦ by simp
 
@@ -417,11 +453,14 @@ variable {R : Type*} [CommRing R] {m n : Type*}
 
 @[simp, grind =] theorem bivConstMatrix_sub (M N : Matrix m n R) :
     bivConstMatrix (M - N) = bivConstMatrix M - bivConstMatrix N := Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem bivConstMatrix_neg (M : Matrix m n R) :
     bivConstMatrix (-M) = -bivConstMatrix M := Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem bivEvalMatrix_sub (P Q : Matrix m n (MvPolynomial (Fin 2) R))
     (z : R × R) : bivEvalMatrix (P - Q) z = bivEvalMatrix P z - bivEvalMatrix Q z :=
   Matrix.ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem bivEvalMatrix_neg (P : Matrix m n (MvPolynomial (Fin 2) R))
     (z : R × R) : bivEvalMatrix (-P) z = -bivEvalMatrix P z := Matrix.ext fun _ _ ↦ by simp
 
@@ -714,6 +753,7 @@ theorem bivShift_def (n : ℕ) (i : Fin 2) :
     bivShift R n i = if i = 0 then bivShift₁ R n else bivShift₂ R n := rfl
 
 @[simp, grind =] theorem bivShift_zero (n : ℕ) : bivShift R n 0 = bivShift₁ R n := rfl
+
 @[simp, grind =] theorem bivShift_one (n : ℕ) : bivShift R n 1 = bivShift₂ R n := rfl
 
 /-- Sum of the two coordinate shift matrices $L_{n, 1} + L_{n, 2}$. -/

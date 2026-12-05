@@ -98,22 +98,31 @@ theorem ext ⦃f g : G →ᵣ H⦄ (h : ∀ x, f x = g x) : f = g := RelHom.ext 
 /-- The identity reflexive graph homomorphism on `G`. -/
 @[expose, refl]
 protected def id {G : SimpleGraph V} : G →ᵣ G := RelHom.id G.AdjOrEq
+
 lemma id_def (G : SimpleGraph V) : (ReflHom.id : G →ᵣ G) = RelHom.id G.AdjOrEq := rfl
+
 @[simp, norm_cast] lemma coe_id (G : SimpleGraph V) : ⇑(ReflHom.id : G →ᵣ G) = id := rfl
+
 /-- Pointwise evaluation of `PaperLib.SimpleGraph.ReflHom.id`. -/
 @[grind =] lemma id_apply (G : SimpleGraph V) (x : V) : (ReflHom.id : G →ᵣ G) x = x := rfl
 
 /-- Composition of reflexive graph homomorphisms. -/
 @[expose]
 protected def comp (g : H →ᵣ K) (f : G →ᵣ H) : G →ᵣ K := RelHom.comp g f
+
 lemma comp_def (g : H →ᵣ K) (f : G →ᵣ H) : g.comp f = RelHom.comp g f := rfl
+
 @[simp] theorem coe_comp (g : H →ᵣ K) (f : G →ᵣ H) : ⇑(g.comp f) = g ∘ f := rfl
+
 /-- Pointwise evaluation of `PaperLib.SimpleGraph.ReflHom.comp`. -/
 @[grind =] lemma comp_apply (g : H →ᵣ K) (f : G →ᵣ H) (x : V) : (g.comp f) x = g (f x) := rfl
+
 /-- Associativity of composition for reflexive graph homomorphisms. -/
 theorem comp_assoc (h : K →ᵣ H₁) (g : H →ᵣ K) (f : G →ᵣ H) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 @[simp, grind =] theorem comp_id (f : G →ᵣ H) : f.comp ReflHom.id = f := rfl
+
 @[simp, grind =] theorem id_comp (f : G →ᵣ H) : ReflHom.id.comp f = f := rfl
 
 /-- Constant reflexive graph homomorphism sending every vertex of `G` to `w` in `H`. -/
@@ -121,8 +130,10 @@ theorem comp_assoc (h : K →ᵣ H₁) (g : H →ᵣ K) (f : G →ᵣ H) :
 protected def const (G : SimpleGraph V) (H : SimpleGraph W) (w : W) : G →ᵣ H where
   toFun _ := w
   map_rel' _ := H.adjOrEq_refl w
+
 lemma const_def (G : SimpleGraph V) (H : SimpleGraph W) (w : W) :
     ReflHom.const G H w = ⟨fun _ ↦ w, fun _ ↦ H.adjOrEq_refl w⟩ := rfl
+
 @[simp, grind =] lemma const_apply (G : SimpleGraph V) (H : SimpleGraph W) (w : W) (x : V) :
     ReflHom.const G H w x = w := rfl
 
@@ -131,8 +142,10 @@ lemma const_def (G : SimpleGraph V) (H : SimpleGraph W) (w : W) :
 protected def fst (G : SimpleGraph V) (H : SimpleGraph W) : G ⊠ H →ᵣ G where
   toFun := Prod.fst
   map_rel' h := (strongProd_adjOrEq_iff.mp h).1
+
 lemma fst_def (G : SimpleGraph V) (H : SimpleGraph W) :
     ReflHom.fst G H = ⟨Prod.fst, fun h ↦ (strongProd_adjOrEq_iff.mp h).1⟩ := rfl
+
 @[simp, grind =] lemma fst_apply (G : SimpleGraph V) (H : SimpleGraph W) (p : V × W) :
     ReflHom.fst G H p = p.1 := rfl
 
@@ -141,8 +154,10 @@ lemma fst_def (G : SimpleGraph V) (H : SimpleGraph W) :
 protected def snd (G : SimpleGraph V) (H : SimpleGraph W) : G ⊠ H →ᵣ H where
   toFun := Prod.snd
   map_rel' h := (strongProd_adjOrEq_iff.mp h).2
+
 lemma snd_def (G : SimpleGraph V) (H : SimpleGraph W) :
     ReflHom.snd G H = ⟨Prod.snd, fun h ↦ (strongProd_adjOrEq_iff.mp h).2⟩ := rfl
+
 @[simp, grind =] lemma snd_apply (G : SimpleGraph V) (H : SimpleGraph W) (p : V × W) :
     ReflHom.snd G H p = p.2 := rfl
 
@@ -151,13 +166,17 @@ lemma snd_def (G : SimpleGraph V) (H : SimpleGraph W) :
 protected def prodMk (f : G →ᵣ H₁) (g : G →ᵣ H₂) : G →ᵣ H₁ ⊠ H₂ where
   toFun x := (f x, g x)
   map_rel' h := strongProd_adjOrEq_iff.mpr ⟨f.map_adjOrEq h, g.map_adjOrEq h⟩
+
 lemma prodMk_def (f : G →ᵣ H₁) (g : G →ᵣ H₂) :
     ReflHom.prodMk f g = ⟨fun x ↦ (f x, g x),
       fun h ↦ strongProd_adjOrEq_iff.mpr ⟨f.map_adjOrEq h, g.map_adjOrEq h⟩⟩ := rfl
+
 @[simp, grind =] lemma prodMk_apply (f : G →ᵣ H₁) (g : G →ᵣ H₂) (x : V) :
     ReflHom.prodMk f g x = (f x, g x) := rfl
+
 @[simp] lemma fst_comp_prodMk (f : G →ᵣ H₁) (g : G →ᵣ H₂) :
     (ReflHom.fst H₁ H₂).comp (ReflHom.prodMk f g) = f := rfl
+
 @[simp] lemma snd_comp_prodMk (f : G →ᵣ H₁) (g : G →ᵣ H₂) :
     (ReflHom.snd H₁ H₂).comp (ReflHom.prodMk f g) = g := rfl
 
@@ -168,14 +187,18 @@ protected def prodMap (f : G₁ →ᵣ H₁) (g : G₂ →ᵣ H₂) : G₁ ⊠ G
   map_rel' h :=
     let ⟨h1, h2⟩ := strongProd_adjOrEq_iff.mp h
     strongProd_adjOrEq_iff.mpr ⟨f.map_adjOrEq h1, g.map_adjOrEq h2⟩
+
 lemma prodMap_def (f : G₁ →ᵣ H₁) (g : G₂ →ᵣ H₂) :
     ReflHom.prodMap f g = ⟨fun p ↦ (f p.1, g p.2), fun h ↦
       let ⟨h1, h2⟩ := strongProd_adjOrEq_iff.mp h
       strongProd_adjOrEq_iff.mpr ⟨f.map_adjOrEq h1, g.map_adjOrEq h2⟩⟩ := rfl
+
 @[simp, grind =] lemma prodMap_apply (f : G₁ →ᵣ H₁) (g : G₂ →ᵣ H₂) (p : V₁ × V₂) :
     ReflHom.prodMap f g p = (f p.1, g p.2) := rfl
+
 @[simp] lemma prodMap_id (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) :
     ReflHom.prodMap (ReflHom.id : G₁ →ᵣ G₁) (ReflHom.id : G₂ →ᵣ G₂) = ReflHom.id := rfl
+
 @[simp] lemma prodMap_comp (f' : H₁ →ᵣ K) (g' : H₂ →ᵣ G) (f : G₁ →ᵣ H₁) (g : G₂ →ᵣ H₂) :
     (ReflHom.prodMap f' g').comp (ReflHom.prodMap f g) =
       ReflHom.prodMap (f'.comp f) (g'.comp g) := rfl
@@ -186,8 +209,10 @@ protected def induce (G : SimpleGraph V) (s : Set V) : G.induce s →ᵣ G where
   toFun := Subtype.val
   map_rel' h := (adjOrEq_iff.mp h).elim (fun h' ↦ Or.inl (induce_adj.mp h'))
     (fun h' ↦ Or.inr (congrArg Subtype.val h'))
+
 lemma induce_def (G : SimpleGraph V) (s : Set V) :
     (ReflHom.induce G s : s → V) = Subtype.val := rfl
+
 @[simp, grind =] lemma induce_apply (G : SimpleGraph V) (s : Set V) (x : s) :
     ReflHom.induce G s x = x.1 := rfl
 
@@ -196,7 +221,9 @@ lemma induce_def (G : SimpleGraph V) (s : Set V) :
 protected def ofLE {G₁ G₂ : SimpleGraph V} (h : G₁ ≤ G₂) : G₁ →ᵣ G₂ where
   toFun := id
   map_rel' hxy := (adjOrEq_iff.mp hxy).elim (fun hadj ↦ Or.inl (h hadj)) Or.inr
+
 lemma ofLE_def {G₁ G₂ : SimpleGraph V} (h : G₁ ≤ G₂) : (ReflHom.ofLE h : V → V) = id := rfl
+
 @[simp, grind =] lemma ofLE_apply {G₁ G₂ : SimpleGraph V} (h : G₁ ≤ G₂) (x : V) :
     ReflHom.ofLE h x = x := rfl
 
@@ -208,20 +235,28 @@ def Hom.toReflHom (f : G →g H) : G →ᵣ H where
   toFun := f
   map_rel' h := (adjOrEq_iff.mp h).elim (fun hadj ↦ Or.inl (f.map_adj hadj))
     (fun heq ↦ Or.inr (congrArg f heq))
+
 lemma Hom.toReflHom_def (f : G →g H) : (Hom.toReflHom f : V → W) = f := rfl
+
 @[simp, grind =] lemma Hom.toReflHom_apply (f : G →g H) (x : V) : Hom.toReflHom f x = f x := rfl
+
 @[simp] lemma Hom.toReflHom_id (G : SimpleGraph V) :
     Hom.toReflHom (_root_.SimpleGraph.Hom.id : G →g G) = ReflHom.id := rfl
+
 @[simp] lemma Hom.toReflHom_comp (g : H →g K) (f : G →g H) :
     Hom.toReflHom (g.comp f) = (Hom.toReflHom g).comp (Hom.toReflHom f) := rfl
 
 /-- View a graph isomorphism `G ≃g H` as a reflexive graph homomorphism `G →ᵣ H`. -/
 @[expose]
 def Iso.toReflHom (e : G ≃g H) : G →ᵣ H := Hom.toReflHom e.toHom
+
 lemma Iso.toReflHom_def (e : G ≃g H) : Iso.toReflHom e = Hom.toReflHom e.toHom := rfl
+
 @[simp, grind =] lemma Iso.toReflHom_apply (e : G ≃g H) (x : V) : Iso.toReflHom e x = e x := rfl
+
 @[simp] lemma Iso.toReflHom_refl (G : SimpleGraph V) :
     Iso.toReflHom (_root_.SimpleGraph.Iso.refl : G ≃g G) = ReflHom.id := rfl
+
 @[simp] lemma Iso.toReflHom_comp (e₂ : H ≃g K) (e₁ : G ≃g H) :
     Iso.toReflHom (e₂.comp e₁) = (Iso.toReflHom e₂).comp (Iso.toReflHom e₁) := rfl
 
@@ -240,26 +275,32 @@ variable {V W U W₁ W₂ : Type*} {G : SimpleGraph V} {H : SimpleGraph W} {K : 
 def IsReflHomotopyOn (A : Set V) (f g : G →ᵣ H) (k : ℕ)
     (F : G ⊠ pathGraph (k + 1) →ᵣ H) : Prop :=
   (∀ x, F (x, 0) = f x) ∧ (∀ x, F (x, Fin.last k) = g x) ∧ ∀ a ∈ A, ∀ t, F (a, t) = f a
+
 lemma isReflHomotopyOn_def (A : Set V) (f g : G →ᵣ H) (k : ℕ)
     (F : G ⊠ pathGraph (k + 1) →ᵣ H) : IsReflHomotopyOn A f g k F =
       ((∀ x, F (x, 0) = f x) ∧ (∀ x, F (x, Fin.last k) = g x) ∧ ∀ a ∈ A, ∀ t, F (a, t) = f a) := by
   rfl
+
 @[grind =] lemma isReflHomotopyOn_iff {A : Set V} {f g : G →ᵣ H} {k : ℕ}
     {F : G ⊠ pathGraph (k + 1) →ᵣ H} : IsReflHomotopyOn A f g k F ↔
       (∀ x, F (x, 0) = f x) ∧ (∀ x, F (x, Fin.last k) = g x) ∧ ∀ a ∈ A, ∀ t, F (a, t) = f a :=
   Iff.rfl
+
 /-- Initial-time slice `F (x, 0) = f x` of a relative strong homotopy. -/
 theorem IsReflHomotopyOn.map_zero {A : Set V} {f g : G →ᵣ H} {k : ℕ}
     {F : G ⊠ pathGraph (k + 1) →ᵣ H} (hF : IsReflHomotopyOn A f g k F) (x : V) :
     F (x, 0) = f x := hF.1 x
+
 /-- Terminal-time slice `F (x, Fin.last k) = g x` of a relative strong homotopy. -/
 theorem IsReflHomotopyOn.map_last {A : Set V} {f g : G →ᵣ H} {k : ℕ}
     {F : G ⊠ pathGraph (k + 1) →ᵣ H} (hF : IsReflHomotopyOn A f g k F) (x : V) :
     F (x, Fin.last k) = g x := hF.2.1 x
+
 /-- Stationarity on the relative subset `A` along a strong homotopy. -/
 theorem IsReflHomotopyOn.map_mem {A : Set V} {f g : G →ᵣ H} {k : ℕ}
     {F : G ⊠ pathGraph (k + 1) →ᵣ H} (hF : IsReflHomotopyOn A f g k F) {a : V} (ha : a ∈ A)
     (t : Fin (k + 1)) : F (a, t) = f a := hF.2.2 a ha t
+
 /-- Endpoints of a relative strong homotopy agree on `A`. -/
 theorem IsReflHomotopyOn.eq_on {A : Set V} {f g : G →ᵣ H} {k : ℕ}
     {F : G ⊠ pathGraph (k + 1) →ᵣ H} (hF : IsReflHomotopyOn A f g k F) {a : V} (ha : a ∈ A) :
@@ -268,8 +309,10 @@ theorem IsReflHomotopyOn.eq_on {A : Set V} {f g : G →ᵣ H} {k : ℕ}
 /-- Unconstrained `k`-step strong homotopy from `f` to `g` (relative to `∅`). -/
 def IsReflHomotopy (f g : G →ᵣ H) (k : ℕ) (F : G ⊠ pathGraph (k + 1) →ᵣ H) : Prop :=
   IsReflHomotopyOn ∅ f g k F
+
 lemma isReflHomotopy_def (f g : G →ᵣ H) (k : ℕ) (F : G ⊠ pathGraph (k + 1) →ᵣ H) :
     IsReflHomotopy f g k F = IsReflHomotopyOn ∅ f g k F := by rfl
+
 @[grind =] lemma isReflHomotopy_iff {f g : G →ᵣ H} {k : ℕ}
     {F : G ⊠ pathGraph (k + 1) →ᵣ H} :
     IsReflHomotopy f g k F ↔ (∀ x, F (x, 0) = f x) ∧ (∀ x, F (x, Fin.last k) = g x) := by
@@ -278,12 +321,15 @@ lemma isReflHomotopy_def (f g : G →ᵣ H) (k : ℕ) (F : G ⊠ pathGraph (k + 
 /-- Two reflexive homomorphisms `f, g : G →ᵣ H` are strongly homotopic relative to `A : Set V`
 if there exist `k : ℕ` and a `k`-step strong homotopy from `f` to `g` relative to `A`. -/
 def ReflHomotopicOn (A : Set V) (f g : G →ᵣ H) : Prop := ∃ k F, IsReflHomotopyOn A f g k F
+
 lemma reflHomotopicOn_def (A : Set V) (f g : G →ᵣ H) :
     ReflHomotopicOn A f g = ∃ k F, IsReflHomotopyOn A f g k F := by rfl
 
 /-- Unconstrained strong homotopy equivalence `f ≃ g` (relative to `∅`). -/
 def ReflHomotopic (f g : G →ᵣ H) : Prop := ReflHomotopicOn ∅ f g
+
 lemma reflHomotopic_def (f g : G →ᵣ H) : ReflHomotopic f g = ReflHomotopicOn ∅ f g := by rfl
+
 /-- Existence characterization of `PaperLib.SimpleGraph.ReflHomotopic`. -/
 theorem reflHomotopic_iff {f g : G →ᵣ H} :
     ReflHomotopic f g ↔ ∃ k F, IsReflHomotopy f g k F := Iff.rfl
@@ -322,8 +368,10 @@ def ReflHom.clampPath (k k' : ℕ) : pathGraph (k' + 1) →ᵣ pathGraph (k + 1)
     rw [adjOrEq_iff, pathGraph_adj] at h
     refine pathGraph_adjOrEq_mk ?_
     rcases h with (h1 | h2) | rfl <;> omega
+
 lemma ReflHom.clampPath_def (k k' : ℕ) (t : Fin (k' + 1)) :
     ReflHom.clampPath k k' t = ⟨min t.1 k, Nat.lt_succ_of_le (min_le_right t.1 k)⟩ := by rfl
+
 @[simp, grind =] lemma ReflHom.clampPath_val (k k' : ℕ) (t : Fin (k' + 1)) :
     (ReflHom.clampPath k k' t).1 = min t.1 k := by rfl
 
@@ -332,8 +380,10 @@ via `t ↦ min t k`, staying stationary at time `k` for `t ≥ k`. -/
 def ReflHom.extendSteps {k : ℕ} (F : G ⊠ pathGraph (k + 1) →ᵣ H) (k' : ℕ) :
     G ⊠ pathGraph (k' + 1) →ᵣ H :=
   F.comp (ReflHom.prodMap ReflHom.id (ReflHom.clampPath k k'))
+
 lemma ReflHom.extendSteps_def {k : ℕ} (F : G ⊠ pathGraph (k + 1) →ᵣ H) (k' : ℕ) :
     F.extendSteps k' = F.comp (ReflHom.prodMap ReflHom.id (ReflHom.clampPath k k')) := by rfl
+
 @[simp, grind =] lemma ReflHom.extendSteps_apply {k : ℕ} (F : G ⊠ pathGraph (k + 1) →ᵣ H)
     (k' : ℕ) (p : V × Fin (k' + 1)) :
     F.extendSteps k' p = F (p.1, ReflHom.clampPath k k' p.2) := by rfl
@@ -443,12 +493,15 @@ theorem equivalence_reflHomotopicOn (G : SimpleGraph V) (H : SimpleGraph W) (A :
 
 /-- Reflexivity of `PaperLib.SimpleGraph.ReflHomotopic`. -/
 theorem ReflHomotopic.refl (f : G →ᵣ H) : ReflHomotopic f f := ReflHomotopicOn.refl ∅ f
+
 /-- Symmetry of `PaperLib.SimpleGraph.ReflHomotopic`. -/
 theorem ReflHomotopic.symm {f g : G →ᵣ H} (h : ReflHomotopic f g) : ReflHomotopic g f :=
   ReflHomotopicOn.symm h
+
 /-- Transitivity of `PaperLib.SimpleGraph.ReflHomotopic`. -/
 theorem ReflHomotopic.trans {f g h : G →ᵣ H} (h₁ : ReflHomotopic f g)
     (h₂ : ReflHomotopic g h) : ReflHomotopic f h := ReflHomotopicOn.trans h₁ h₂
+
 /-- Strong homotopy `ReflHomotopic` is an equivalence relation on `G →ᵣ H`. -/
 theorem equivalence_reflHomotopic (G : SimpleGraph V) (H : SimpleGraph W) :
     Equivalence (ReflHomotopic (G := G) (H := H)) := equivalence_reflHomotopicOn G H ∅
@@ -519,16 +572,20 @@ def oneStepReflHom (f g : G →ᵣ H)
     · exact hfg x x' hx
     · exact H.adjOrEq_symm (hfg x' x (G.adjOrEq_symm hx))
     · exact g.map_adjOrEq hx
+
 lemma oneStepReflHom_def (f g : G →ᵣ H)
     (hfg : ∀ x x', G.AdjOrEq x x' → H.AdjOrEq (f x) (g x')) :
     (oneStepReflHom f g hfg : V × Fin 2 → W) = fun p ↦ if p.2 = 0 then f p.1 else g p.1 := by rfl
+
 @[simp, grind =] lemma oneStepReflHom_apply (f g : G →ᵣ H)
     (hfg : ∀ x x', G.AdjOrEq x x' → H.AdjOrEq (f x) (g x')) (p : V × Fin 2) :
     oneStepReflHom f g hfg p = if p.2 = 0 then f p.1 else g p.1 := by rfl
+
 /-- Slice at time `0` of `PaperLib.SimpleGraph.oneStepReflHom`. -/
 lemma oneStepReflHom_zero (f g : G →ᵣ H)
     (hfg : ∀ x x', G.AdjOrEq x x' → H.AdjOrEq (f x) (g x')) (x : V) :
     oneStepReflHom f g hfg (x, 0) = f x := by rfl
+
 /-- Slice at time `1` of `PaperLib.SimpleGraph.oneStepReflHom`. -/
 lemma oneStepReflHom_one (f g : G →ᵣ H)
     (hfg : ∀ x x', G.AdjOrEq x x' → H.AdjOrEq (f x) (g x')) (x : V) :
@@ -568,14 +625,17 @@ def cAdjGraph (d k : ℕ) : SimpleGraph (Fin d → ℤ) where
   symm.symm _ _ h :=
     ⟨h.1.symm, by rw [intLInfDist_comm]; exact h.2.1, by rw [intL1Dist_comm]; exact h.2.2⟩
   loopless.irrefl _ h := h.1 rfl
+
 /-- Adjacency in `PaperLib.Combinatorics.Grid.cAdjGraph` is decidable. -/
 instance instDecidableRelCAdjGraphAdj (d k : ℕ) : DecidableRel (cAdjGraph d k).Adj :=
   fun x y ↦ inferInstanceAs (Decidable (x ≠ y ∧ intLInfDist x y ≤ 1 ∧ intL1Dist x y ≤ k))
+
 lemma cAdjGraph_def (d k : ℕ) : cAdjGraph d k =
     { Adj := fun x y ↦ x ≠ y ∧ intLInfDist x y ≤ 1 ∧ intL1Dist x y ≤ k
       symm.symm := fun _ _ h ↦
         ⟨h.1.symm, by rw [intLInfDist_comm]; exact h.2.1, by rw [intL1Dist_comm]; exact h.2.2⟩
       loopless.irrefl := fun _ h ↦ h.1 rfl } := by rfl
+
 @[simp, grind =] lemma cAdjGraph_adj {d k : ℕ} {x y : Fin d → ℤ} :
     (cAdjGraph d k).Adj x y ↔ x ≠ y ∧ intLInfDist x y ≤ 1 ∧ intL1Dist x y ≤ k := Iff.rfl
 
@@ -620,8 +680,10 @@ theorem cAdjGraph_self_adjOrEq_iff {d : ℕ} {x y : Fin d → ℤ} :
 
 /-- The digital interval $I_m = \{x \in \mathbb{Z}^1 \mid 0 \le x_0 \le m\}$. -/
 def digitalIntervalSet (m : ℕ) : Set (Fin 1 → ℤ) := {x | 0 ≤ x 0 ∧ x 0 ≤ m}
+
 lemma digitalIntervalSet_def (m : ℕ) :
     digitalIntervalSet m = {x : Fin 1 → ℤ | 0 ≤ x 0 ∧ x 0 ≤ m} := by rfl
+
 @[simp, grind =] lemma mem_digitalIntervalSet {m : ℕ} {x : Fin 1 → ℤ} :
     x ∈ digitalIntervalSet m ↔ 0 ≤ x 0 ∧ x 0 ≤ (m : ℤ) := Iff.rfl
 
@@ -642,6 +704,7 @@ def digitalIntervalIsoPathGraph (m : ℕ) :
 
 @[simp, grind =] lemma digitalIntervalIsoPathGraph_apply (m : ℕ) (x : digitalIntervalSet m) :
     (digitalIntervalIsoPathGraph m x).1 = (x.1 0).toNat := by rfl
+
 @[simp, grind =] lemma digitalIntervalIsoPathGraph_symm_apply (m : ℕ) (i : Fin (m + 1))
     (j : Fin 1) : ((digitalIntervalIsoPathGraph m).symm i : Fin 1 → ℤ) j = i.1 := by rfl
 
@@ -650,9 +713,11 @@ forming the digital $n$-sphere. -/
 def digitalSphereFinset (n : ℕ) : Finset (Fin (n + 1) → ℤ) :=
   (Finset.univ.image fun i : Fin (n + 1) ↦ intAxisPoint (n + 1) i 1) ∪
     (Finset.univ.image fun i : Fin (n + 1) ↦ intAxisPoint (n + 1) i (-1))
+
 lemma digitalSphereFinset_def (n : ℕ) : digitalSphereFinset n =
     (Finset.univ.image fun i : Fin (n + 1) ↦ intAxisPoint (n + 1) i 1) ∪
       (Finset.univ.image fun i : Fin (n + 1) ↦ intAxisPoint (n + 1) i (-1)) := by rfl
+
 @[simp, grind =] lemma mem_digitalSphereFinset {n : ℕ} {x : Fin (n + 1) → ℤ} :
     x ∈ digitalSphereFinset n ↔
       ∃ i : Fin (n + 1), x = intAxisPoint (n + 1) i 1 ∨ x = intAxisPoint (n + 1) i (-1) := by
@@ -679,28 +744,35 @@ lemma digitalSphereFinset_def (n : ℕ) : digitalSphereFinset n =
 /-- The digital $n$-sphere graph on `digitalSphereFinset n` induced by `cAdjGraph (n + 1) n`. -/
 def digitalSphereGraph (n : ℕ) : SimpleGraph (digitalSphereFinset n) :=
   (cAdjGraph (n + 1) n).induce (digitalSphereFinset n : Set _)
+
 /-- Adjacency in `PaperLib.Combinatorics.Grid.digitalSphereGraph` is decidable. -/
 instance instDecidableRelDigitalSphereGraphAdj (n : ℕ) :
     DecidableRel (digitalSphereGraph n).Adj :=
   fun u v ↦ inferInstanceAs (Decidable ((cAdjGraph (n + 1) n).Adj u.1 v.1))
+
 lemma digitalSphereGraph_def (n : ℕ) :
     digitalSphereGraph n = (cAdjGraph (n + 1) n).induce (digitalSphereFinset n : Set _) := by rfl
+
 @[simp, grind =] lemma digitalSphereGraph_adj {n : ℕ} {u v : digitalSphereFinset n} :
     (digitalSphereGraph n).Adj u v ↔ (cAdjGraph (n + 1) n).Adj u.1 v.1 := Iff.rfl
 
 /-- The positive axis vertex $+e_i$ of `PaperLib.Combinatorics.Grid.digitalSphereFinset` `n`. -/
 def digitalSpherePos (n : ℕ) (i : Fin (n + 1)) : digitalSphereFinset n :=
   ⟨intAxisPoint (n + 1) i 1, mem_digitalSphereFinset.mpr ⟨i, Or.inl rfl⟩⟩
+
 lemma digitalSpherePos_def (n : ℕ) (i : Fin (n + 1)) : digitalSpherePos n i =
     ⟨intAxisPoint (n + 1) i 1, mem_digitalSphereFinset.mpr ⟨i, Or.inl rfl⟩⟩ := by rfl
+
 @[simp, grind =] lemma digitalSpherePos_coe (n : ℕ) (i : Fin (n + 1)) :
     (digitalSpherePos n i : Fin (n + 1) → ℤ) = intAxisPoint (n + 1) i 1 := by rfl
 
 /-- The negative axis vertex $-e_i$ of `PaperLib.Combinatorics.Grid.digitalSphereFinset` `n`. -/
 def digitalSphereNeg (n : ℕ) (i : Fin (n + 1)) : digitalSphereFinset n :=
   ⟨intAxisPoint (n + 1) i (-1), mem_digitalSphereFinset.mpr ⟨i, Or.inr rfl⟩⟩
+
 lemma digitalSphereNeg_def (n : ℕ) (i : Fin (n + 1)) : digitalSphereNeg n i =
     ⟨intAxisPoint (n + 1) i (-1), mem_digitalSphereFinset.mpr ⟨i, Or.inr rfl⟩⟩ := by rfl
+
 @[simp, grind =] lemma digitalSphereNeg_coe (n : ℕ) (i : Fin (n + 1)) :
     (digitalSphereNeg n i : Fin (n + 1) → ℤ) = intAxisPoint (n + 1) i (-1) := by rfl
 

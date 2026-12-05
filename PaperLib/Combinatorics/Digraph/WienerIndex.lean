@@ -970,15 +970,18 @@ along `Relation.ReflTransGen D.Adj`. -/
 noncomputable def reachPairCount (D : Digraph V) [Fintype V] : ℕ :=
   let _ := Classical.decRel (ReflTransGen D.Adj)
   (Finset.univ.filter fun p : V × V ↦ ReflTransGen D.Adj p.1 p.2).card
+
 /-- Definitional unfolding of `Digraph.reachPairCount`. -/
 lemma reachPairCount_def (D : Digraph V) [Fintype V] : D.reachPairCount =
     (let _ := Classical.decRel (ReflTransGen D.Adj)
     (Finset.univ.filter fun p : V × V ↦ ReflTransGen D.Adj p.1 p.2).card) := rfl
+
 /-- `D.reachPairCount` equals `#{p : V × V | ReflTransGen D.Adj p.1 p.2}`. -/
 theorem reachPairCount_eq_card_filter (D : Digraph V) [Fintype V]
     [DecidableRel (ReflTransGen D.Adj)] :
     D.reachPairCount = #{p : V × V | ReflTransGen D.Adj p.1 p.2} := by
   rw [reachPairCount_def]; exact congrArg Finset.card (by ext ⟨u, v⟩; simp)
+
 /-- Arc reversal preserves `Digraph.reachPairCount`. -/
 @[simp] theorem reachPairCount_reverse (D : Digraph V) [Fintype V] :
     D.reverse.reachPairCount = D.reachPairCount := by
@@ -990,6 +993,7 @@ theorem reachPairCount_eq_card_filter (D : Digraph V) [Fintype V]
       invFun := fun ⟨p, hp⟩ ↦ ⟨p.swap, reflTransGen_reverse_iff.mpr (by simpa using hp)⟩
       left_inv := fun ⟨⟨_, _⟩, _⟩ ↦ rfl
       right_inv := fun ⟨⟨_, _⟩, _⟩ ↦ rfl }
+
 /-- Digraph isomorphisms preserve `Digraph.reachPairCount`. -/
 theorem Iso.reachPairCount_eq [Fintype V] [Fintype W] {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) : D.reachPairCount = E.reachPairCount := by
@@ -1001,6 +1005,7 @@ theorem Iso.reachPairCount_eq [Fintype V] [Fintype W] {D : Digraph V} {E : Digra
       invFun := fun ⟨⟨x, y⟩, h⟩ ↦ ⟨(φ.symm x, φ.symm y), (iso_reflTransGen_iff φ.symm).mpr h⟩
       left_inv := fun ⟨⟨_, _⟩, _⟩ ↦ by simp
       right_inv := fun ⟨⟨_, _⟩, _⟩ ↦ by simp }
+
 /-- The empty digraph `⊥` on `V` has `reachPairCount` equal to `Fintype.card V`. -/
 @[simp] theorem reachPairCount_bot [Fintype V] :
     (⊥ : Digraph V).reachPairCount = Fintype.card V := by
@@ -1011,6 +1016,7 @@ theorem Iso.reachPairCount_eq [Fintype V] [Fintype W] {D : Digraph V} {E : Digra
     (Finset.univ.filter fun p : V × V ↦ ReflTransGen (⊥ : Digraph V).Adj p.1 p.2) =
       Finset.univ.image fun v : V ↦ (v, v)),
     Finset.card_image_of_injective _ (fun x y h ↦ (Prod.mk.inj h).1), Finset.card_univ]
+
 /-- The complete digraph `⊤` on `V` has `reachPairCount` equal to `Fintype.card V * Fintype.card V`.
 -/
 @[simp] theorem reachPairCount_top [Fintype V] :

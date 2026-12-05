@@ -127,6 +127,7 @@ private lemma unitsMap_unitOfCoprime {A B : ℕ} (hAB : A ∣ B) (n : ℕ) (hnB 
   simp
 
 private lemma dvd_mul_mul_left_level (N M : ℕ) : N ∣ N * M * M := ⟨M * M, mul_assoc N M M⟩
+
 private lemma dvd_mul_mul_right_level (N M : ℕ) : M ∣ N * M * M := ⟨N * M, by ring⟩
 
 private lemma primitiveTwistLevel_dvd_std [NeZero M] (f : Newform N k)

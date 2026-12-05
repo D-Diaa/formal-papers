@@ -350,15 +350,25 @@ theorem mem_ctlSat_iff {φ : Formula ℕ} : φ ∈ CTLSat ↔ φ.Satisfiable := 
 /-! #### Linear-Size Prefix Binary Encoding for `CTL.Formula ℕ` -/
 
 private def ctlTokTop : List Bool := [false, false, false, false, false]
+
 private def ctlTokBot : List Bool := [false, false, false, false, true]
+
 private def ctlTokNeg : List Bool := [false, false, false, true, false]
+
 private def ctlTokAnd : List Bool := [false, false, false, true, true]
+
 private def ctlTokOr : List Bool := [false, false, true, false, false]
+
 private def ctlTokEx : List Bool := [false, false, true, false, true]
+
 private def ctlTokAx : List Bool := [false, false, true, true, false]
+
 private def ctlTokEu : List Bool := [false, false, true, true, true]
+
 private def ctlTokAu : List Bool := [false, true, false, false, false]
+
 private def ctlTokEr : List Bool := [false, true, false, false, true]
+
 private def ctlTokAr : List Bool := [false, true, false, true, false]
 
 /-- Flat prefix-order token sequence representing a `CTL.Formula ℕ`. Each operator emits a
@@ -398,41 +408,52 @@ lemma toTokens_def (φ : Formula ℕ) :
 /-- Token sequence for `Formula.top`. -/
 @[simp, grind =] theorem toTokens_top :
     toTokens Formula.top = [[false, false, false, false, false]] := by rfl
+
 /-- Token sequence for `Formula.bot`. -/
 @[simp, grind =] theorem toTokens_bot :
     toTokens Formula.bot = [[false, false, false, false, true]] := by rfl
+
 /-- Token sequence for `Formula.atom`. -/
 @[simp, grind =] theorem toTokens_atom (i : ℕ) :
     toTokens (Formula.atom i) = [true :: Computability.encodeBinaryNat i] := by rfl
+
 /-- Token sequence for `Formula.neg`. -/
 @[simp, grind =] theorem toTokens_neg (φ : Formula ℕ) :
     toTokens φ.neg = [false, false, false, true, false] :: toTokens φ := by rfl
+
 /-- Token sequence for `Formula.and`. -/
 @[simp, grind =] theorem toTokens_and (φ ψ : Formula ℕ) :
     toTokens (φ.and ψ) =
       [false, false, false, true, true] :: (toTokens φ ++ toTokens ψ) := by rfl
+
 /-- Token sequence for `Formula.or`. -/
 @[simp, grind =] theorem toTokens_or (φ ψ : Formula ℕ) :
     toTokens (φ.or ψ) =
       [false, false, true, false, false] :: (toTokens φ ++ toTokens ψ) := by rfl
+
 /-- Token sequence for `Formula.ex`. -/
 @[simp, grind =] theorem toTokens_ex (φ : Formula ℕ) :
     toTokens φ.ex = [false, false, true, false, true] :: toTokens φ := by rfl
+
 /-- Token sequence for `Formula.ax`. -/
 @[simp, grind =] theorem toTokens_ax (φ : Formula ℕ) :
     toTokens φ.ax = [false, false, true, true, false] :: toTokens φ := by rfl
+
 /-- Token sequence for `Formula.eu`. -/
 @[simp, grind =] theorem toTokens_eu (φ ψ : Formula ℕ) :
     toTokens (φ.eu ψ) =
       [false, false, true, true, true] :: (toTokens φ ++ toTokens ψ) := by rfl
+
 /-- Token sequence for `Formula.au`. -/
 @[simp, grind =] theorem toTokens_au (φ ψ : Formula ℕ) :
     toTokens (φ.au ψ) =
       [false, true, false, false, false] :: (toTokens φ ++ toTokens ψ) := by rfl
+
 /-- Token sequence for `Formula.er`. -/
 @[simp, grind =] theorem toTokens_er (φ ψ : Formula ℕ) :
     toTokens (φ.er ψ) =
       [false, true, false, false, true] :: (toTokens φ ++ toTokens ψ) := by rfl
+
 /-- Token sequence for `Formula.ar`. -/
 @[simp, grind =] theorem toTokens_ar (φ ψ : Formula ℕ) :
     toTokens (φ.ar ψ) =
@@ -985,14 +1006,23 @@ theorem mem_ctlStarSat_iff {φ : StateFormula ℕ} : φ ∈ CTLStarSat ↔ φ.Sa
 /-! #### Linear-Size Prefix Binary Encoding for `CTLStar.StateFormula ℕ` -/
 
 private def stTokTop : List Bool := [false, false, false, false, false]
+
 private def stTokBot : List Bool := [false, false, false, false, true]
+
 private def stTokNeg : List Bool := [false, false, false, true, false]
+
 private def stTokAnd : List Bool := [false, false, false, true, true]
+
 private def stTokExistsPath : List Bool := [false, false, true, false, false]
+
 private def pfTokState : List Bool := [false, false, true, false, true]
+
 private def pfTokNeg : List Bool := [false, false, true, true, false]
+
 private def pfTokAnd : List Bool := [false, false, true, true, true]
+
 private def pfTokNext : List Bool := [false, true, false, false, false]
+
 private def pfTokUntil : List Bool := [false, true, false, false, true]
 
 mutual
@@ -1019,37 +1049,47 @@ end
 /-- Token sequence for `StateFormula.top`. -/
 @[simp, grind =] theorem toStateTokens_top :
     toStateTokens StateFormula.top = [[false, false, false, false, false]] := by rfl
+
 /-- Token sequence for `StateFormula.bot`. -/
 @[simp, grind =] theorem toStateTokens_bot :
     toStateTokens StateFormula.bot = [[false, false, false, false, true]] := by rfl
+
 /-- Token sequence for `StateFormula.atom`. -/
 @[simp, grind =] theorem toStateTokens_atom (i : ℕ) :
     toStateTokens (StateFormula.atom i) = [true :: Computability.encodeBinaryNat i] := by rfl
+
 /-- Token sequence for `StateFormula.neg`. -/
 @[simp, grind =] theorem toStateTokens_neg (φ : StateFormula ℕ) :
     toStateTokens φ.neg = [false, false, false, true, false] :: toStateTokens φ := by rfl
+
 /-- Token sequence for `StateFormula.and`. -/
 @[simp, grind =] theorem toStateTokens_and (φ ψ : StateFormula ℕ) :
     toStateTokens (φ.and ψ) =
       [false, false, false, true, true] :: (toStateTokens φ ++ toStateTokens ψ) := by rfl
+
 /-- Token sequence for `StateFormula.existsPath`. -/
 @[simp, grind =] theorem toStateTokens_existsPath (ψ : PathFormula ℕ) :
     toStateTokens (.existsPath ψ) =
       [false, false, true, false, false] :: toPathTokens ψ := by rfl
+
 /-- Token sequence for `PathFormula.state`. -/
 @[simp, grind =] theorem toPathTokens_state (φ : StateFormula ℕ) :
     toPathTokens (.state φ) =
       [false, false, true, false, true] :: toStateTokens φ := by rfl
+
 /-- Token sequence for `PathFormula.neg`. -/
 @[simp, grind =] theorem toPathTokens_neg (ψ : PathFormula ℕ) :
     toPathTokens ψ.neg = [false, false, true, true, false] :: toPathTokens ψ := by rfl
+
 /-- Token sequence for `PathFormula.and`. -/
 @[simp, grind =] theorem toPathTokens_and (ψ₁ ψ₂ : PathFormula ℕ) :
     toPathTokens (ψ₁.and ψ₂) =
       [false, false, true, true, true] :: (toPathTokens ψ₁ ++ toPathTokens ψ₂) := by rfl
+
 /-- Token sequence for `PathFormula.next`. -/
 @[simp, grind =] theorem toPathTokens_next (ψ : PathFormula ℕ) :
     toPathTokens ψ.next = [false, true, false, false, false] :: toPathTokens ψ := by rfl
+
 /-- Token sequence for `PathFormula.untilOp`. -/
 @[simp, grind =] theorem toPathTokens_untilOp (ψ₁ ψ₂ : PathFormula ℕ) :
     toPathTokens (ψ₁.untilOp ψ₂) =
@@ -1265,38 +1305,49 @@ lemma toCTLStar_def (φ : Formula AP) :
 
 /-- Embedding clause for `Formula.top`. -/
 @[simp, grind =] theorem toCTLStar_top : (Formula.top : Formula AP).toCTLStar = .top := by rfl
+
 /-- Embedding clause for `Formula.bot`. -/
 @[simp, grind =] theorem toCTLStar_bot : (Formula.bot : Formula AP).toCTLStar = .bot := by rfl
+
 /-- Embedding clause for `Formula.atom`. -/
 @[simp, grind =] theorem toCTLStar_atom (p : AP) :
     (Formula.atom p).toCTLStar = .atom p := by rfl
+
 /-- Embedding clause for `Formula.neg`. -/
 @[simp, grind =] theorem toCTLStar_neg (φ : Formula AP) :
     φ.neg.toCTLStar = .neg φ.toCTLStar := by rfl
+
 /-- Embedding clause for `Formula.and`. -/
 @[simp, grind =] theorem toCTLStar_and (φ ψ : Formula AP) :
     (φ.and ψ).toCTLStar = .and φ.toCTLStar ψ.toCTLStar := by rfl
+
 /-- Embedding clause for `Formula.or`. -/
 @[simp, grind =] theorem toCTLStar_or (φ ψ : Formula AP) :
     (φ.or ψ).toCTLStar = φ.toCTLStar.or ψ.toCTLStar := by rfl
+
 /-- Embedding clause for `Formula.ex`. -/
 @[simp, grind =] theorem toCTLStar_ex (φ : Formula AP) :
     φ.ex.toCTLStar = .existsPath (.next (.state φ.toCTLStar)) := by rfl
+
 /-- Embedding clause for `Formula.ax`. -/
 @[simp, grind =] theorem toCTLStar_ax (φ : Formula AP) :
     φ.ax.toCTLStar = .forallPath (.next (.state φ.toCTLStar)) := by rfl
+
 /-- Embedding clause for `Formula.eu`. -/
 @[simp, grind =] theorem toCTLStar_eu (φ ψ : Formula AP) :
     (φ.eu ψ).toCTLStar =
       .existsPath (.untilOp (.state φ.toCTLStar) (.state ψ.toCTLStar)) := by rfl
+
 /-- Embedding clause for `Formula.au`. -/
 @[simp, grind =] theorem toCTLStar_au (φ ψ : Formula AP) :
     (φ.au ψ).toCTLStar =
       .forallPath (.untilOp (.state φ.toCTLStar) (.state ψ.toCTLStar)) := by rfl
+
 /-- Embedding clause for `Formula.er`. -/
 @[simp, grind =] theorem toCTLStar_er (φ ψ : Formula AP) :
     (φ.er ψ).toCTLStar =
       .existsPath (.release (.state φ.toCTLStar) (.state ψ.toCTLStar)) := by rfl
+
 /-- Embedding clause for `Formula.ar`. -/
 @[simp, grind =] theorem toCTLStar_ar (φ ψ : Formula AP) :
     (φ.ar ψ).toCTLStar =

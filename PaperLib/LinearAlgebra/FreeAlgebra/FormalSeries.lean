@@ -478,6 +478,7 @@ def powerSeriesAlgEquiv (R ι : Type*) [CommSemiring R] [Unique ι] :
 
 theorem powerSeriesAlgEquiv_def (R ι : Type*) [CommSemiring R] [Unique ι] :
     (powerSeriesAlgEquiv R ι).toRingEquiv = powerSeriesEquiv (ι := ι) (R := R) := rfl
+
 @[simp, grind =] theorem coeff_powerSeriesAlgEquiv {R ι : Type*} [CommSemiring R] [Unique ι]
     (Φ : PowerSeries R) (w : FreeMonoid ι) :
     coeff w (powerSeriesAlgEquiv R ι Φ) = PowerSeries.coeff w.toList.length Φ :=
@@ -491,6 +492,7 @@ theorem powerSeriesAlgEquiv_def (R ι : Type*) [CommSemiring R] [Unique ι] :
 
 @[simp, grind =] theorem powerSeriesAlgEquiv_C {R ι : Type*} [CommSemiring R] [Unique ι]
     (r : R) : powerSeriesAlgEquiv R ι (PowerSeries.C r) = C r := powerSeriesEquiv_C r
+
 @[simp, grind =] theorem powerSeriesAlgEquiv_X {R ι : Type*} [CommSemiring R] [Unique ι] :
     powerSeriesAlgEquiv R ι PowerSeries.X = WordSeries.X default := powerSeriesEquiv_X
 
@@ -720,6 +722,7 @@ def logOneAdd {f : WordSeries ι R} (hf : constantCoeff f = 0) : WordSeries ι R
 
 theorem logOneAdd_def {f : WordSeries ι R} (hf : constantCoeff f = 0) :
     logOneAdd hf = evalPowerSeries hf (PowerSeries.log R) := rfl
+
 /-- Explicit word-coefficient expansion
 $\mathrm{coeff}_w(\exp(f)) = \sum_{k=0}^{|w|} \frac{1}{k!}\,\mathrm{coeff}_w(f^k)$. -/
 theorem coeff_exp {f : WordSeries ι R} (hf : constantCoeff f = 0) (w : FreeMonoid ι) :

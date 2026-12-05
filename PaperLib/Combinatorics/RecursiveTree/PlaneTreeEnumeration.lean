@@ -83,6 +83,7 @@ theorem toBinaryTree_def (t : OrderedTree Unit) :
     t.toBinaryTree = toBinaryTreeChildren t.children := by cases t; rfl
 
 @[simp, grind =] theorem toBinaryTree_leaf : (node () []).toBinaryTree = .nil := rfl
+
 @[simp, grind =] theorem toBinaryTree_cons (c : OrderedTree Unit) (cs : List (OrderedTree Unit)) :
     (node () (c :: cs)).toBinaryTree = c.toBinaryTree △ (node () cs).toBinaryTree := rfl
 
@@ -99,6 +100,7 @@ theorem ofBinaryTree_def (b : BinaryTree Unit) :
       | .node _ l r => .node () (ofBinaryTree l :: (ofBinaryTree r).children) := by cases b <;> rfl
 
 @[simp, grind =] theorem ofBinaryTree_nil : ofBinaryTree .nil = node () [] := rfl
+
 @[simp, grind =] theorem ofBinaryTree_node (u : Unit) (l r : BinaryTree Unit) :
     ofBinaryTree (.node u l r) = node () (ofBinaryTree l :: (ofBinaryTree r).children) := rfl
 
@@ -137,6 +139,7 @@ def equivBinaryTree : OrderedTree Unit ≃ BinaryTree Unit where
 
 @[simp, grind =] theorem equivBinaryTree_apply (t : OrderedTree Unit) :
     equivBinaryTree t = t.toBinaryTree := rfl
+
 @[simp, grind =] theorem equivBinaryTree_symm_apply (b : BinaryTree Unit) :
     equivBinaryTree.symm b = ofBinaryTree b := rfl
 
@@ -222,6 +225,7 @@ def treesOfNumEdgesEquivBinaryTree (n : ℕ) :
 @[simp, grind =] theorem treesOfNumEdgesEquivBinaryTree_apply (n : ℕ)
     (t : {t : OrderedTree Unit // t.directedEdges.length = n}) :
     (treesOfNumEdgesEquivBinaryTree n t).1 = t.1.toBinaryTree := rfl
+
 @[simp, grind =] theorem treesOfNumEdgesEquivBinaryTree_symm_apply (n : ℕ)
     (b : {b : BinaryTree Unit // b.numNodes = n}) :
     ((treesOfNumEdgesEquivBinaryTree n).symm b).1 = ofBinaryTree b.1 := rfl
@@ -243,6 +247,7 @@ theorem hasLeafChild_def (t : OrderedTree α) :
 
 @[simp, grind =] theorem hasLeafChild_node_iff (l : α) (cs : List (OrderedTree α)) :
     (node l cs).HasLeafChild ↔ ∃ c ∈ cs, c.IsLeaf := Iff.rfl
+
 /-- A leaf has no children, so it cannot have a leaf child. -/
 theorem not_hasLeafChild_leaf (l : α) : ¬ (node l []).HasLeafChild := by simp
 
@@ -278,6 +283,7 @@ theorem markedCount_def (t : OrderedTree α) : t.markedCount = markedCountList t
   cases t; rfl
 
 @[simp, grind =] theorem markedCount_leaf (l : α) : (node l []).markedCount = 0 := rfl
+
 @[simp] theorem markedCount_singleton_leaf (l₁ l₂ : α) : (node l₁ [node l₂ []]).markedCount = 0 :=
   by simp [markedCount, markedCountList]
 
@@ -365,9 +371,11 @@ theorem isFullBinary_node_iff (l : α) (cs : List (OrderedTree α)) :
 
 @[simp] theorem isFullBinary_leaf (l : α) : (node l []).IsFullBinary := by
   simp [isFullBinary_node_iff]
+
 @[simp] theorem isFullBinary_pair_iff (l : α) (c₁ c₂ : OrderedTree α) :
     (node l [c₁, c₂]).IsFullBinary ↔ c₁.IsFullBinary ∧ c₂.IsFullBinary := by
   simp [isFullBinary_node_iff]
+
 @[simp] theorem not_isFullBinary_singleton (l : α) (c : OrderedTree α) :
     ¬ (node l [c]).IsFullBinary := by simp [isFullBinary_node_iff]
 
@@ -392,6 +400,7 @@ theorem toOrderedFullTree_def (b : BinaryTree Unit) :
 
 @[simp, grind =] theorem toOrderedFullTree_nil :
     (.nil : BinaryTree Unit).toOrderedFullTree = .node () [] := rfl
+
 @[simp, grind =] theorem toOrderedFullTree_node (u : Unit) (l r : BinaryTree Unit) :
     (BinaryTree.node u l r).toOrderedFullTree =
       .node () [l.toOrderedFullTree, r.toOrderedFullTree] := rfl
@@ -433,8 +442,10 @@ def ofFullBinary : OrderedTree Unit → BinaryTree Unit
   | .node _ _ => .nil
 
 @[simp, grind =] theorem ofFullBinary_leaf : ofFullBinary (node () []) = .nil := rfl
+
 @[simp, grind =] theorem ofFullBinary_pair (l r : OrderedTree Unit) :
     ofFullBinary (node () [l, r]) = (ofFullBinary l) △ (ofFullBinary r) := rfl
+
 @[simp, grind =] theorem ofFullBinary_toOrderedFullTree (b : BinaryTree Unit) :
     ofFullBinary b.toOrderedFullTree = b := by
   induction b using BinaryTree.unitRecOn with
@@ -464,6 +475,7 @@ def fullBinaryEquiv : {t : OrderedTree Unit // t.IsFullBinary} ≃ BinaryTree Un
 
 @[simp, grind =] theorem fullBinaryEquiv_apply (t : {t : OrderedTree Unit // t.IsFullBinary}) :
     fullBinaryEquiv t = ofFullBinary t.1 := rfl
+
 @[simp, grind =] theorem fullBinaryEquiv_symm_apply (b : BinaryTree Unit) :
     (fullBinaryEquiv.symm b).1 = b.toOrderedFullTree := rfl
 
@@ -488,10 +500,13 @@ theorem leftPathLength_def (t : BinaryTree α) :
   cases t <;> rfl
 
 @[simp, grind =] theorem leftPathLength_nil : (.nil : BinaryTree α).leftPathLength = 0 := rfl
+
 @[simp, grind =] theorem leftPathLength_node (a : α) (l r : BinaryTree α) :
     (node a l r).leftPathLength = 1 + l.leftPathLength := rfl
+
 @[simp, grind =] theorem leftPathLength_eq_zero_iff {t : BinaryTree α} :
     t.leftPathLength = 0 ↔ t = .nil := by cases t <;> simp
+
 @[simp, grind =] theorem leftPathLength_pos_iff {t : BinaryTree α} :
     0 < t.leftPathLength ↔ t ≠ .nil := by
   rw [Nat.pos_iff_ne_zero, ne_eq, leftPathLength_eq_zero_iff]
@@ -515,6 +530,7 @@ theorem rightSubtreesAlongLeftSpine_def (t : BinaryTree α) :
 
 @[simp, grind =] theorem rightSubtreesAlongLeftSpine_nil :
     (.nil : BinaryTree α).rightSubtreesAlongLeftSpine = [] := rfl
+
 @[simp, grind =] theorem rightSubtreesAlongLeftSpine_node (a : α) (l r : BinaryTree α) :
     (node a l r).rightSubtreesAlongLeftSpine = r :: l.rightSubtreesAlongLeftSpine := rfl
 
@@ -547,13 +563,16 @@ theorem ofLeftSpine_def (rs : List (BinaryTree Unit)) :
   cases rs <;> rfl
 
 @[simp, grind =] theorem ofLeftSpine_nil : ofLeftSpine [] = .nil := rfl
+
 @[simp, grind =] theorem ofLeftSpine_cons (r : BinaryTree Unit) (rs : List (BinaryTree Unit)) :
     ofLeftSpine (r :: rs) = (ofLeftSpine rs) △ r := rfl
+
 @[simp, grind =] theorem ofLeftSpine_rightSubtreesAlongLeftSpine (t : BinaryTree Unit) :
     ofLeftSpine t.rightSubtreesAlongLeftSpine = t := by
   induction t using BinaryTree.unitRecOn with
   | base => rfl
   | ind l r ihl _ => simp [ihl]
+
 @[simp, grind =] theorem rightSubtreesAlongLeftSpine_ofLeftSpine (rs : List (BinaryTree Unit)) :
     (ofLeftSpine rs).rightSubtreesAlongLeftSpine = rs := by
   induction rs with
@@ -570,6 +589,7 @@ def leftSpineEquiv : BinaryTree Unit ≃ List (BinaryTree Unit) where
 
 @[simp, grind =] theorem leftSpineEquiv_apply (t : BinaryTree Unit) :
     leftSpineEquiv t = t.rightSubtreesAlongLeftSpine := rfl
+
 @[simp, grind =] theorem leftSpineEquiv_symm_apply (rs : List (BinaryTree Unit)) :
     leftSpineEquiv.symm rs = ofLeftSpine rs := rfl
 
@@ -602,11 +622,14 @@ theorem leftEdgeSegments_def (t : BinaryTree α) : t.leftEdgeSegments = leftEdge
 
 @[simp, grind =] theorem leftEdgeSegmentsFrom_zero_nil :
     leftEdgeSegmentsFrom 0 (.nil : BinaryTree α) = [] := rfl
+
 @[simp, grind =] theorem leftEdgeSegmentsFrom_succ_nil (acc : ℕ) :
     leftEdgeSegmentsFrom (acc + 1) (.nil : BinaryTree α) = [acc + 1] := rfl
+
 @[simp, grind =] theorem leftEdgeSegmentsFrom_node (acc : ℕ) (a : α) (l r : BinaryTree α) :
     leftEdgeSegmentsFrom acc (node a l r) =
       leftEdgeSegmentsFrom (acc + 1) l ++ leftEdgeSegmentsFrom 0 r := rfl
+
 @[simp, grind =] theorem leftEdgeSegments_nil : (.nil : BinaryTree α).leftEdgeSegments = [] := rfl
 
 /-- Explicit left-spine unfolding of `leftEdgeSegmentsFrom (acc + 1) t`: the initial maximal

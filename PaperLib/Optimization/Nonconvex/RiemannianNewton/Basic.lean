@@ -887,6 +887,7 @@ local notation "I22" =>
   ModelWithCorners.prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))
 private lemma single_zero_ne_zero : EuclideanSpace.single (0 : Fin 2) (1 : ℝ) ≠ (0 : E2) := by
   intro h; have h0 := congrArg (fun v : E2 ↦ v 0) h; simp at h0
+
 /-- Non-vacuity and non-tautology witness for `IsManifoldNewtonStep` on `E2`. -/
 theorem exists_isManifoldNewtonStep_and_not :
     ∃ (f : E2 → ℝ) (x : E2) (v₁ v₂ : TangentSpace I2 x),
@@ -900,6 +901,7 @@ theorem exists_isManifoldNewtonStep_and_not :
       mgradient_half_norm_sq_model_space]
     exact fun h ↦ single_zero_ne_zero
       (neg_eq_zero.mp (congrArg (NormedSpace.fromTangentSpace x₀) h).symm)
+
 /-- Non-vacuity and non-tautology witness for `IsRiemannianNewtonSeq` on `E2`. -/
 theorem exists_isRiemannianNewtonSeq_and_not :
     ∃ (f : E2 → ℝ) (x₁ x₂ : ℕ → E2)
@@ -920,6 +922,7 @@ theorem exists_isRiemannianNewtonSeq_and_not :
     rw [isManifoldNewtonStep_iff, mhessianOp_half_norm_sq_model_space,
       mgradient_half_norm_sq_model_space] at h0
     exact single_zero_ne_zero (neg_eq_zero.mp (congrArg (NormedSpace.fromTangentSpace x₀) h0).symm)
+
 /-- Explicit `[Nontrivial]` submersion witness on `Prod.fst : E2 × E2 → E2`: at `(0, 0)`, the
 lifted Hessian vanishes on a nonzero vertical vector while taking value `1` horizontally. -/
 theorem exists_submersion_critical_vertical_degeneracy :
@@ -956,6 +959,7 @@ theorem exists_isLinearNewtonStep_and_not :
   let e₀ : E2 := EuclideanSpace.single 0 (1 : ℝ)
   refine ⟨LinearMap.id, e₀, -e₀, 0, by simp, fun hs ↦
     single_zero_ne_zero (neg_eq_zero.mp (by simpa using hs : (0 : E2) = -e₀).symm)⟩
+
 /-- Positive and negative witnesses for `IsAugmentedNewtonSolution` on `E2`. -/
 theorem exists_isAugmentedNewtonSolution_and_not :
     ∃ (H : E2 →ₗ[ℝ] E2) (h : E2 →ₗ[ℝ] ℝ) (g v₁ v₂ : E2),
@@ -964,6 +968,7 @@ theorem exists_isAugmentedNewtonSolution_and_not :
   let h : E2 →ₗ[ℝ] ℝ := LinearMap.proj (1 : Fin 2) ∘ₗ (EuclideanSpace.equiv (Fin 2) ℝ).toLinearMap
   refine ⟨LinearMap.id, h, e₀, -e₀, 0, ⟨by simp, by simp [h, e₀]⟩, fun hs ↦
     single_zero_ne_zero (neg_eq_zero.mp (by simpa using hs.1 : (0 : E2) = -e₀).symm)⟩
+
 /-- Positive (active mode) and negative (full truncation) witnesses for `truncatedNewtonStep`. -/
 theorem exists_truncatedNewtonStep_active_and_zero :
     ∃ (u : Fin 2 → E2) (eig : Fin 2 → ℝ) (g : E2) (δ₁ δ₂ : ℝ),
@@ -977,6 +982,7 @@ theorem exists_truncatedNewtonStep_active_and_zero :
       rw [truncatedNewtonStep_def, Fin.sum_univ_two]; simp [eig, hu0, g, neg_smul]; norm_num
     rw [hstep]; exact smul_ne_zero (by norm_num) single_zero_ne_zero
   · rw [truncatedNewtonStep_def, Fin.sum_univ_two]; simp [eig]; norm_num
+
 /-- Positive and negative `[Nontrivial]` witnesses for `IsOrthogonalSplitting` on `E2`. -/
 theorem exists_isOrthogonalSplitting_and_not :
     ∃ H₁ V₁ H₂ V₂ : Submodule ℝ E2,

@@ -34,28 +34,36 @@ namespace Complex
 open PaperLib.Complex
 
 private abbrev CS (n : ℕ) := EuclideanSpace ℂ (Fin n)
+
 private noncomputable abbrev USph (n : ℕ) := Metric.sphere (0 : CS n) 1
+
 private noncomputable abbrev σSph (n : ℕ) := uniformSphereMeasure (CS n)
 
 private lemma norm_smul_sph {n : ℕ} (ζ : USph n) {r : ℝ} (hr : 0 ≤ r) : ‖r • (ζ : CS n)‖ = r :=
   by rw [norm_smul, mem_sphere_zero_iff_norm.mp ζ.2, mul_one, Real.norm_of_nonneg hr]
+
 private lemma mem_ball_sph {n : ℕ} (ζ : USph n) {r : ℝ} (hr : r ∈ Ico (0 : ℝ) 1) :
     r • (ζ : CS n) ∈ unitBall n := by rw [mem_unitBall_iff, norm_smul_sph ζ hr.1]; exact hr.2
+
 private lemma mem_ball_cb {n : ℕ} {R : ℝ} (hR : R < 1) {z : CS n}
     (hz : z ∈ closedBall (0 : CS n) R) : z ∈ unitBall n :=
   mem_unitBall_iff.mpr ((mem_closedBall_zero_iff.mp hz).trans_lt hR)
+
 private lemma cont_sph {n : ℕ} {f : CS n → ℂ} (hf : ContinuousOn f (unitBall n)) {r : ℝ}
     (hr : r ∈ Ico (0 : ℝ) 1) : Continuous fun ζ : USph n ↦ f (r • (ζ : CS n)) :=
   hf.comp_continuous ((continuous_const_smul r).comp continuous_subtype_val)
     fun ζ ↦ mem_ball_sph ζ hr
+
 private lemma mul_rpow_one_div {a b p : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hp : p ≠ 0) :
     (a ^ p * b) ^ (1 / p) = a * b ^ (1 / p) := by
   rw [Real.mul_rpow (Real.rpow_nonneg ha p) hb, ← Real.rpow_mul ha, mul_one_div_cancel hp,
     Real.rpow_one]
+
 private lemma le_rpow_one_div {a b p : ℝ} (ha : 0 ≤ a) (hp : 0 < p) (h : a ^ p ≤ b) :
     a ≤ b ^ (1 / p) := by
   rw [← Real.rpow_rpow_inv ha hp.ne', ← one_div]
   exact Real.rpow_le_rpow (Real.rpow_nonneg ha _) h (one_div_nonneg.mpr hp.le)
+
 private lemma ae_Ioo {P : ℝ → Prop} (h : ∀ r ∈ Ioo (0 : ℝ) 1, P r) :
     ∀ᵐ r ∂volume.restrict (Ioo 0 1), P r := ae_restrict_of_forall_mem measurableSet_Ioo h
 
@@ -70,6 +78,7 @@ def IsNormalWeight (φ : ℝ → ℝ) : Prop :=
       Tendsto (fun r ↦ φ r / (1 - r) ^ a) (𝓝[<] 1) (𝓝 0) ∧
       MonotoneOn (fun r ↦ φ r / (1 - r) ^ b) (Set.Ico 0 1) ∧
       Tendsto (fun r ↦ φ r / (1 - r) ^ b) (𝓝[<] 1) atTop
+
 /-- Definitional characterization of `Complex.IsNormalWeight`. -/
 theorem isNormalWeight_def (φ : ℝ → ℝ) : IsNormalWeight φ ↔ ContinuousOn φ (Set.Ico 0 1) ∧
     (∀ r ∈ Set.Ico (0 : ℝ) 1, 0 < φ r) ∧ ∃ (a b : ℝ), 0 < a ∧ a < b ∧
@@ -77,17 +86,22 @@ theorem isNormalWeight_def (φ : ℝ → ℝ) : IsNormalWeight φ ↔ Continuous
       Tendsto (fun r ↦ φ r / (1 - r) ^ a) (𝓝[<] 1) (𝓝 0) ∧
       MonotoneOn (fun r ↦ φ r / (1 - r) ^ b) (Set.Ico 0 1) ∧
       Tendsto (fun r ↦ φ r / (1 - r) ^ b) (𝓝[<] 1) atTop := Iff.rfl
+
 /-- Continuity on `[0, 1)` of a normal weight. -/
 theorem IsNormalWeight.continuousOn {φ : ℝ → ℝ} (hφ : IsNormalWeight φ) :
     ContinuousOn φ (Set.Ico 0 1) := hφ.1
+
 /-- Strict positivity on `[0, 1)` of a normal weight. -/
 theorem IsNormalWeight.pos {φ : ℝ → ℝ} (hφ : IsNormalWeight φ) {r : ℝ}
     (hr : r ∈ Set.Ico (0 : ℝ) 1) : 0 < φ r := hφ.2.1 r hr
+
 /-- Nonnegativity on `[0, 1)` of a normal weight. -/
 theorem IsNormalWeight.nonneg {φ : ℝ → ℝ} (hφ : IsNormalWeight φ) {r : ℝ}
     (hr : r ∈ Set.Ico (0 : ℝ) 1) : 0 ≤ φ r := (hφ.pos hr).le
+
 private lemma nw_nn {φ : ℝ → ℝ} (hφ : IsNormalWeight φ) : ∀ r ∈ Ioo (0 : ℝ) 1, 0 ≤ φ r :=
   fun _ hr ↦ hφ.nonneg ⟨hr.1.le, hr.2⟩
+
 /-- Every normal weight is a radial weight in the sense of `Complex.IsRadialWeight`. -/
 theorem IsNormalWeight.isRadialWeight {φ : ℝ → ℝ} (hφ : IsNormalWeight φ) :
     IsRadialWeight φ := (isRadialWeight_def φ).mpr ⟨hφ.1, hφ.2.1⟩
@@ -180,19 +194,23 @@ section SphereMeansAndMixedNorm
 noncomputable def sphereMean (n : ℕ) (q : ℝ) (f : EuclideanSpace ℂ (Fin n) → ℂ) (r : ℝ) : ℝ :=
   (∫ ζ : Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1, ‖f (r • (ζ : EuclideanSpace ℂ (Fin n)))‖
     ^ q ∂TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℂ (Fin n))) ^ (1 / q)
+
 /-- Definitional unfolding of `Complex.sphereMean`. -/
 theorem sphereMean_def (n : ℕ) (q : ℝ) (f : EuclideanSpace ℂ (Fin n) → ℂ) (r : ℝ) :
     sphereMean n q f r = (∫ ζ : Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1,
       ‖f (r • (ζ : EuclideanSpace ℂ (Fin n)))‖ ^ q
       ∂TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℂ (Fin n))) ^ (1 / q) :=
   by rw [sphereMean]
+
 /-- Nonnegativity of `Complex.sphereMean`. -/
 theorem sphereMean_nonneg (n : ℕ) (q : ℝ) (f : EuclideanSpace ℂ (Fin n) → ℂ) (r : ℝ) :
     0 ≤ sphereMean n q f r := Real.rpow_nonneg (integral_nonneg fun _ ↦ by positivity) _
+
 /-- Sphere mean of the zero function vanishes for `q ≠ 0`. -/
 @[simp] theorem sphereMean_zero_fun (n : ℕ) {q : ℝ} (hq : q ≠ 0) (r : ℝ) :
     sphereMean n q (0 : EuclideanSpace ℂ (Fin n) → ℂ) r = 0 := by
   simp [sphereMean_def, Real.zero_rpow hq, Real.zero_rpow (inv_ne_zero hq)]
+
 /-- Homogeneity of `Complex.sphereMean` under complex scalar multiplication for `0 < q`. -/
 theorem sphereMean_const_smul (n : ℕ) {q : ℝ} (hq : 0 < q) (c : ℂ)
     (f : EuclideanSpace ℂ (Fin n) → ℂ) (r : ℝ) :
@@ -200,11 +218,13 @@ theorem sphereMean_const_smul (n : ℕ) {q : ℝ} (hq : 0 < q) (c : ℂ)
   simp only [sphereMean_def, norm_smul, Real.mul_rpow (norm_nonneg c) (norm_nonneg _),
     integral_const_mul]
   exact mul_rpow_one_div (norm_nonneg c) (integral_nonneg fun _ ↦ by positivity) hq.ne'
+
 /-- Pointwise congruence for `Complex.sphereMean`. -/
 theorem sphereMean_congr {n : ℕ} (q : ℝ) {f g : EuclideanSpace ℂ (Fin n) → ℂ} {r : ℝ}
     (h : ∀ ζ : Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1,
       f (r • (ζ : EuclideanSpace ℂ (Fin n))) = g (r • (ζ : EuclideanSpace ℂ (Fin n)))) :
     sphereMean n q f r = sphereMean n q g r := by simp only [sphereMean_def, h]
+
 /-- Pointwise norm dominance implies `Complex.sphereMean` dominance for `0 < q`. -/
 theorem sphereMean_mono_of_norm_le {n : ℕ} {q : ℝ} (hq : 0 < q)
     {f g : EuclideanSpace ℂ (Fin n) → ℂ} {r : ℝ}
@@ -309,32 +329,39 @@ $H(p, q, \phi)$. -/
 noncomputable def mixedNormPreFunctional (n : ℕ) (p q : ℝ) (φ : ℝ → ℝ)
     (f : EuclideanSpace ℂ (Fin n) → ℂ) : ℝ :=
   ∫ r in Set.Ioo (0 : ℝ) 1, sphereMean n q f r ^ p * (φ r ^ p / (1 - r))
+
 /-- Definitional unfolding of `Complex.mixedNormPreFunctional`. -/
 theorem mixedNormPreFunctional_def (n : ℕ) (p q : ℝ) (φ : ℝ → ℝ)
     (f : EuclideanSpace ℂ (Fin n) → ℂ) : mixedNormPreFunctional n p q φ f =
       ∫ r in Set.Ioo (0 : ℝ) 1, sphereMean n q f r ^ p * (φ r ^ p / (1 - r)) :=
   by rw [mixedNormPreFunctional]
+
 /-- Nonnegativity of `Complex.mixedNormPreFunctional` when `φ ≥ 0` on `(0, 1)`. -/
 theorem mixedNormPreFunctional_nonneg (n : ℕ) (p q : ℝ) {φ : ℝ → ℝ}
     (hφ : ∀ r ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ φ r) (f : EuclideanSpace ℂ (Fin n) → ℂ) :
     0 ≤ mixedNormPreFunctional n p q φ f := setIntegral_nonneg measurableSet_Ioo fun r hr ↦
   mul_nonneg (Real.rpow_nonneg (sphereMean_nonneg n q f r) p)
     (div_nonneg (Real.rpow_nonneg (hφ r hr) p) (sub_nonneg.mpr hr.2.le))
+
 /-- The $H(p, q, \phi)$ quasi-norm (norm when $1 \le p, q$). -/
 noncomputable def mixedNormQuasinorm (n : ℕ) (p q : ℝ) (φ : ℝ → ℝ)
     (f : EuclideanSpace ℂ (Fin n) → ℂ) : ℝ := (mixedNormPreFunctional n p q φ f) ^ (1 / p)
+
 /-- Definitional unfolding of `Complex.mixedNormQuasinorm`. -/
 theorem mixedNormQuasinorm_def (n : ℕ) (p q : ℝ) (φ : ℝ → ℝ) (f : EuclideanSpace ℂ (Fin n) → ℂ) :
     mixedNormQuasinorm n p q φ f = (mixedNormPreFunctional n p q φ f) ^ (1 / p) :=
   by rw [mixedNormQuasinorm]
+
 /-- Nonnegativity of `Complex.mixedNormQuasinorm` when `φ ≥ 0` on `(0, 1)`. -/
 theorem mixedNormQuasinorm_nonneg (n : ℕ) (p q : ℝ) {φ : ℝ → ℝ}
     (hφ : ∀ r ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ φ r) (f : EuclideanSpace ℂ (Fin n) → ℂ) :
     0 ≤ mixedNormQuasinorm n p q φ f :=
   Real.rpow_nonneg (mixedNormPreFunctional_nonneg n p q hφ f) _
+
 /-- Quasi-triangle constant $\max(1, 2^{1/p - 1}) \max(1, 2^{1/q - 1})$ for $H(p, q, \phi)$. -/
 noncomputable def quasinormAddConst (p q : ℝ) : ℝ :=
   max 1 (2 ^ (1 / p - 1)) * max 1 (2 ^ (1 / q - 1))
+
 /-- When $1 \le p$ and $1 \le q$, `Complex.quasinormAddConst p q = 1`. -/
 theorem quasinormAddConst_eq_one {p q : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
     quasinormAddConst p q = 1 := by
@@ -347,20 +374,24 @@ theorem quasinormAddConst_eq_one {p q : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
 def MemMixedNormSpace (n : ℕ) (p q : ℝ) (φ : ℝ → ℝ) (f : EuclideanSpace ℂ (Fin n) → ℂ) : Prop :=
   DifferentiableOn ℂ f (unitBall n) ∧
     IntegrableOn (fun r ↦ sphereMean n q f r ^ p * (φ r ^ p / (1 - r))) (Set.Ioo 0 1)
+
 /-- Definitional equivalence for `Complex.MemMixedNormSpace`. -/
 theorem memMixedNormSpace_iff {n : ℕ} {p q : ℝ} {φ : ℝ → ℝ}
     {f : EuclideanSpace ℂ (Fin n) → ℂ} :
     MemMixedNormSpace n p q φ f ↔ DifferentiableOn ℂ f (unitBall n) ∧
       IntegrableOn (fun r ↦ sphereMean n q f r ^ p * (φ r ^ p / (1 - r))) (Set.Ioo 0 1) := Iff.rfl
+
 /-- The zero function belongs to `MemMixedNormSpace n p q φ` for `0 < p` and `0 < q`. -/
 theorem memMixedNormSpace_zero (n : ℕ) {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (φ : ℝ → ℝ) :
     MemMixedNormSpace n p q φ 0 :=
   ⟨differentiableOn_const 0, by simp [sphereMean_zero_fun n hq.ne', Real.zero_rpow hp.ne']⟩
+
 /-- Quasi-norm of the zero function vanishes for `0 < p` and `0 < q`. -/
 @[simp] theorem mixedNormQuasinorm_zero_fun (n : ℕ) {p q : ℝ} (hp : 0 < p) (hq : 0 < q)
     (φ : ℝ → ℝ) : mixedNormQuasinorm n p q φ 0 = 0 := by
   simp [mixedNormQuasinorm_def, mixedNormPreFunctional_def, sphereMean_zero_fun n hq.ne',
     Real.zero_rpow hp.ne', Real.zero_rpow (inv_ne_zero hp.ne')]
+
 /-- Pointwise congruence on `unitBall n` preserves `MemMixedNormSpace`. -/
 theorem memMixedNormSpace_congr {n : ℕ} {p q : ℝ} {φ : ℝ → ℝ}
     {f g : EuclideanSpace ℂ (Fin n) → ℂ} (hfg : Set.EqOn f g (unitBall n))
@@ -368,6 +399,7 @@ theorem memMixedNormSpace_congr {n : ℕ} {p q : ℝ} {φ : ℝ → ℝ}
   ⟨hf.1.congr hfg.symm, hf.2.congr_fun (fun _ hr ↦ by
     dsimp only; congr 2; exact sphereMean_congr q fun ζ ↦ hfg (mem_ball_sph ζ ⟨hr.1.le, hr.2⟩))
     measurableSet_Ioo⟩
+
 /-- Pointwise congruence on `unitBall n` preserves `mixedNormQuasinorm`. -/
 theorem mixedNormQuasinorm_congr {n : ℕ} (p q : ℝ) (φ : ℝ → ℝ)
     {f g : EuclideanSpace ℂ (Fin n) → ℂ} (hfg : Set.EqOn f g (unitBall n)) :
@@ -383,11 +415,13 @@ private lemma preInt_smul {n : ℕ} {p q : ℝ} (hq : 0 < q) (φ : ℝ → ℝ) 
   ext r; change sphereMean n q (fun z ↦ c • f z) r ^ p * _ = _
   rw [sphereMean_const_smul n hq c f r, Real.mul_rpow (norm_nonneg c) (sphereMean_nonneg n q f r),
     mul_assoc]
+
 /-- `MemMixedNormSpace` is closed under complex scalar multiplication for `0 < p` and `0 < q`. -/
 theorem memMixedNormSpace_smul {n : ℕ} {p q : ℝ} (_hp : 0 < p) (hq : 0 < q) {φ : ℝ → ℝ}
     (c : ℂ) {f : EuclideanSpace ℂ (Fin n) → ℂ} (hf : MemMixedNormSpace n p q φ f) :
     MemMixedNormSpace n p q φ (c • f) :=
   ⟨hf.1.const_smul c, (preInt_smul hq φ c f).symm ▸ hf.2.const_mul _⟩
+
 /-- Homogeneity of `mixedNormQuasinorm` under scalar multiplication for `0 < p`, `0 < q`. -/
 theorem mixedNormQuasinorm_const_smul {n : ℕ} {p q : ℝ} (hp : 0 < p) (hq : 0 < q) {φ : ℝ → ℝ}
     (hφ : ∀ r ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ φ r) (c : ℂ) (f : EuclideanSpace ℂ (Fin n) → ℂ) :
@@ -401,11 +435,13 @@ private lemma preInt_nn {n : ℕ} {p q : ℝ} {φ : ℝ → ℝ} (hφ : IsNormal
     0 ≤ sphereMean n q f r ^ p * (φ r ^ p / (1 - r)) :=
   mul_nonneg (Real.rpow_nonneg (sphereMean_nonneg n q f r) p)
     (div_nonneg (Real.rpow_nonneg (nw_nn hφ r hr) p) (sub_nonneg.mpr hr.2.le))
+
 private lemma weight_cont_Ioo {p : ℝ} {φ : ℝ → ℝ} (hφ : IsNormalWeight φ) :
     ContinuousOn (fun r : ℝ ↦ φ r ^ p / (1 - r)) (Ioo 0 1) :=
   ContinuousOn.div ((hφ.continuousOn.mono Ioo_subset_Ico_self).rpow_const fun _ hr ↦
     Or.inl (hφ.pos ⟨hr.1.le, hr.2⟩).ne') (continuous_const.sub continuous_id).continuousOn
     fun _ hr ↦ (sub_pos.mpr hr.2).ne'
+
 private lemma aem_int_Ioo {n : ℕ} {p q : ℝ} {φ : ℝ → ℝ} (hq : 0 < q)
     (hφ : IsNormalWeight φ) {f : CS n → ℂ} (hf : ContinuousOn f (unitBall n)) :
     AEStronglyMeasurable (fun r ↦ sphereMean n q f r ^ p * (φ r ^ p / (1 - r)))
@@ -950,27 +986,33 @@ variable {n : ℕ} {p q : ℝ} {φ : ℝ → ℝ}
 noncomputable instance instCoeFun :
     CoeFun (MixedNormSpace n p q φ) (fun _ ↦ EuclideanSpace ℂ (Fin n) → ℂ) :=
   ⟨fun f ↦ HolomorphicFunctionsOn.extend f.toHolomorphic⟩
+
 /-- Every element of `MixedNormSpace n p q φ` is holomorphic on `unitBall n`. -/
 theorem differentiableOn (f : MixedNormSpace n p q φ) : DifferentiableOn ℂ f (unitBall n) :=
   f.mem.1
+
 /-- Extensionality on `unitBall n` for `MixedNormSpace n p q φ`. -/
 @[ext] theorem ext {f g : MixedNormSpace n p q φ} (h : ∀ z ∈ unitBall n, f z = g z) : f = g := by
   have hhol : f.toHolomorphic = g.toHolomorphic := HolomorphicFunctionsOn.ext fun z ↦ by
     simpa [HolomorphicFunctionsOn.extend_apply] using h z.1 z.2
   cases f; cases g; cases hhol; rfl
+
 /-- Construct an element of `MixedNormSpace n p q φ` from a `MemMixedNormSpace` function. -/
 noncomputable def of (f : EuclideanSpace ℂ (Fin n) → ℂ) (hf : MemMixedNormSpace n p q φ f) :
     MixedNormSpace n p q φ where
   toHolomorphic := HolomorphicFunctionsOn.of (unitBall n) f hf.1
   mem := memMixedNormSpace_congr (fun _ hz ↦ by
     rw [HolomorphicFunctionsOn.extend_apply_of_mem _ hz, HolomorphicFunctionsOn.of_apply]) hf
+
 /-- Evaluation of `MixedNormSpace.of f hf` at a point `z ∈ unitBall n`. -/
 @[simp] theorem of_apply_of_mem (f : EuclideanSpace ℂ (Fin n) → ℂ)
     (hf : MemMixedNormSpace n p q φ f) {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ unitBall n) :
     of f hf z = f z := by
   rw [of, HolomorphicFunctionsOn.extend_apply_of_mem _ hz, HolomorphicFunctionsOn.of_apply]
+
 noncomputable instance instNorm : Norm (MixedNormSpace n p q φ) :=
   ⟨fun f ↦ mixedNormQuasinorm n p q φ f⟩
+
 /-- Definitional unfolding of the norm / quasi-norm on `MixedNormSpace n p q φ`. -/
 theorem norm_def (f : MixedNormSpace n p q φ) : ‖f‖ = mixedNormQuasinorm n p q φ f := rfl
 
@@ -980,19 +1022,24 @@ variable [Fact (0 < p)] [Fact (0 < q)]
 
 noncomputable instance instZero : Zero (MixedNormSpace n p q φ) := ⟨⟨0, memMixedNormSpace_congr
   (fun _ _ ↦ by simp) (memMixedNormSpace_zero n Fact.out Fact.out φ)⟩⟩
+
 noncomputable instance instNeg : Neg (MixedNormSpace n p q φ) := ⟨fun f ↦ ⟨-f.toHolomorphic,
   memMixedNormSpace_congr (fun x _ ↦ (congrFun (HolomorphicFunctionsOn.extend_neg _) x).symm)
     (neg_one_smul ℂ (HolomorphicFunctionsOn.extend f.toHolomorphic) ▸
       memMixedNormSpace_smul (Fact.out : 0 < p) Fact.out (-1 : ℂ) f.mem)⟩⟩
+
 noncomputable instance instSMul : SMul ℂ (MixedNormSpace n p q φ) := ⟨fun c f ↦
   ⟨c • f.toHolomorphic, memMixedNormSpace_congr (fun _ _ ↦ by simp)
     (memMixedNormSpace_smul Fact.out Fact.out c f.mem)⟩⟩
+
 /-- Evaluation at `z` of the zero element of `MixedNormSpace n p q φ`. -/
 @[simp] theorem zero_apply (z : EuclideanSpace ℂ (Fin n)) :
     (0 : MixedNormSpace n p q φ) z = 0 := congrFun HolomorphicFunctionsOn.extend_zero z
+
 /-- Evaluation at `z` of `-f` in `MixedNormSpace n p q φ`. -/
 @[simp] theorem neg_apply (f : MixedNormSpace n p q φ) (z : EuclideanSpace ℂ (Fin n)) :
     (-f) z = -f z := congrFun (HolomorphicFunctionsOn.extend_neg _) z
+
 /-- Evaluation at `z` of `c • f` in `MixedNormSpace n p q φ`. -/
 @[simp] theorem smul_apply (c : ℂ) (f : MixedNormSpace n p q φ) (z : EuclideanSpace ℂ (Fin n)) :
     (c • f) z = c * f z := congrFun (HolomorphicFunctionsOn.extend_smul c _) z
@@ -1002,6 +1049,7 @@ variable [Fact (IsNormalWeight φ)]
 noncomputable instance instAdd : Add (MixedNormSpace n p q φ) := ⟨fun f g ↦
   ⟨f.toHolomorphic + g.toHolomorphic, memMixedNormSpace_congr (fun _ _ ↦ by simp)
     (memMixedNormSpace_add Fact.out Fact.out Fact.out f.mem g.mem)⟩⟩
+
 noncomputable instance instSub : Sub (MixedNormSpace n p q φ) := ⟨fun f g ↦
   ⟨f.toHolomorphic - g.toHolomorphic, memMixedNormSpace_congr
     (fun x _ ↦ (congrFun (HolomorphicFunctionsOn.extend_sub _ _) x).symm)
@@ -1009,9 +1057,11 @@ noncomputable instance instSub : Sub (MixedNormSpace n p q φ) := ⟨fun f g ↦
       (HolomorphicFunctionsOn.extend g.toHolomorphic) ▸ memMixedNormSpace_add Fact.out Fact.out
       Fact.out f.mem (neg_one_smul ℂ (HolomorphicFunctionsOn.extend g.toHolomorphic) ▸
       memMixedNormSpace_smul (Fact.out : 0 < p) Fact.out (-1 : ℂ) g.mem))⟩⟩
+
 /-- Evaluation at `z` of `f + g` in `MixedNormSpace n p q φ`. -/
 @[simp] theorem add_apply (f g : MixedNormSpace n p q φ) (z : EuclideanSpace ℂ (Fin n)) :
     (f + g) z = f z + g z := congrFun (HolomorphicFunctionsOn.extend_add _ _) z
+
 /-- Evaluation at `z` of `f - g` in `MixedNormSpace n p q φ`. -/
 @[simp] theorem sub_apply (f g : MixedNormSpace n p q φ) (z : EuclideanSpace ℂ (Fin n)) :
     (f - g) z = f z - g z := congrFun (HolomorphicFunctionsOn.extend_sub _ _) z
@@ -1024,6 +1074,7 @@ noncomputable instance instAddCommGroup : AddCommGroup (MixedNormSpace n p q φ)
   neg_add_cancel _ := ext fun _ _ ↦ by simp
   add_comm _ _ := ext fun _ _ ↦ by simp [add_comm]
   sub_eq_add_neg _ _ := ext fun _ _ ↦ by simp [sub_eq_add_neg]
+
 noncomputable instance instModule : Module ℂ (MixedNormSpace n p q φ) where
   one_smul _ := ext fun _ _ ↦ by simp
   smul_zero _ := ext fun _ _ ↦ by simp

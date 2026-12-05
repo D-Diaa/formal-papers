@@ -62,15 +62,20 @@ namespace Complex
 /-! ### 1. Fixed radial bump and rescaled Vitushkin cutoff -/
 
 private def unitBump : ContDiffBump (0 : ℂ) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
+
 private def unitBumpC (u : ℂ) : ℂ := (unitBump u : ℝ)
+
 private def unitBumpDbar (u : ℂ) : ℂ := TauCeti.conjWirtingerDeriv unitBumpC u 1
 
 private lemma unitBumpC_contDiff : ContDiff ℝ ∞ unitBumpC :=
   Complex.ofRealCLM.contDiff.comp unitBump.contDiff
+
 private lemma unitBumpC_hasCompactSupport : HasCompactSupport unitBumpC :=
   unitBump.hasCompactSupport.comp_left Complex.ofReal_zero
+
 private lemma norm_unitBumpC_le_one (u : ℂ) : ‖unitBumpC u‖ ≤ 1 := by
   rw [unitBumpC, Complex.norm_real, Real.norm_of_nonneg unitBump.nonneg]; exact unitBump.le_one
+
 private lemma unitBumpDbar_contDiff : ContDiff ℝ 1 unitBumpDbar :=
   contDiff_iff_contDiffAt.mpr fun _ ↦ unitBumpC_contDiff.contDiffAt.conjWirtingerDeriv_apply
     (by simp) 1

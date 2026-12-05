@@ -226,12 +226,16 @@ instance : SMul ℂ (MixedSobolevSpace d s) :=
     exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top f.finite⟩⟩
 
 @[simp] theorem coe_zero : ((0 : MixedSobolevSpace d s).toFun : _ → ℂ) = 0 := rfl
+
 @[simp] theorem coe_add (f g : MixedSobolevSpace d s) :
     ((f + g).toFun : _ → ℂ) = f.toFun + g.toFun := rfl
+
 @[simp] theorem coe_neg (f : MixedSobolevSpace d s) :
     ((-f).toFun : _ → ℂ) = -f.toFun := rfl
+
 @[simp] theorem coe_sub (f g : MixedSobolevSpace d s) :
     ((f - g).toFun : _ → ℂ) = f.toFun - g.toFun := rfl
+
 @[simp] theorem coe_smul (c : ℂ) (f : MixedSobolevSpace d s) :
     ((c • f).toFun : _ → ℂ) = c • f.toFun := rfl
 

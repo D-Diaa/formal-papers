@@ -156,6 +156,7 @@ lemma fortEntrance_disjoint (G : SimpleGraph V) (F : Set V) : Disjoint F (G.fort
   Set.disjoint_left.mpr fun _ hxF hxe ↦ ((G.mem_fortEntrance F _).mp hxe).1 hxF
 
 @[simp] lemma fortEntrance_empty (G : SimpleGraph V) : G.fortEntrance ∅ = ∅ := by ext; simp
+
 @[simp] lemma fortEntrance_univ (G : SimpleGraph V) : G.fortEntrance Set.univ = ∅ := by ext; simp
 
 lemma fortEntrance_eq_setNeighborSet_sdiff (G : SimpleGraph V) (F : Set V) :
@@ -190,6 +191,7 @@ lemma fortEntrance_subset_fortClosure (G : SimpleGraph V) (F : Set V) :
   fun _ hx ↦ (G.mem_fortClosure F _).mpr (Or.inr ((G.mem_fortEntrance F _).mp hx).2)
 
 @[simp] lemma fortClosure_empty (G : SimpleGraph V) : G.fortClosure ∅ = ∅ := by ext; simp
+
 @[simp] lemma fortClosure_univ (G : SimpleGraph V) : G.fortClosure Set.univ = Set.univ := by
   ext; simp
 

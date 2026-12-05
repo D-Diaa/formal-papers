@@ -45,29 +45,36 @@ traversed by a walk $w : G.\mathrm{Walk}\;u\;v$ is open. -/
 def pathOpenEvent {V : Type*} (G : SimpleGraph V) {u v : V} (w : G.Walk u v) :
     Set (G.edgeSet → Bool) :=
   {ω | ∀ e ∈ w.edges, ∃ he : e ∈ G.edgeSet, ω ⟨e, he⟩ = true}
+
 /-- Definitional expansion of `pathOpenEvent`. -/
 theorem pathOpenEvent_def {V : Type*} (G : SimpleGraph V) {u v : V} (w : G.Walk u v) :
     G.pathOpenEvent w = {ω | ∀ e ∈ w.edges, ∃ he : e ∈ G.edgeSet, ω ⟨e, he⟩ = true} := rfl
+
 /-- Membership characterization of the open-walk event `G.pathOpenEvent w`. -/
 @[simp, grind =] theorem mem_pathOpenEvent {V : Type*} {G : SimpleGraph V} {u v : V}
     {w : G.Walk u v} {ω : G.edgeSet → Bool} :
     ω ∈ G.pathOpenEvent w ↔ ∀ e ∈ w.edges, ∃ he : e ∈ G.edgeSet, ω ⟨e, he⟩ = true := Iff.rfl
+
 /-- The empty walk `Walk.nil` is open in every edge configuration. -/
 @[simp] theorem pathOpenEvent_nil {V : Type*} (G : SimpleGraph V) (u : V) :
     G.pathOpenEvent (Walk.nil : G.Walk u u) = Set.univ := by ext; simp
+
 /-- Every `pathOpenEvent` is an increasing (upper-set) event on `G.edgeSet → Bool`. -/
 theorem isUpperSet_pathOpenEvent {V : Type*} (G : SimpleGraph V) {u v : V} (w : G.Walk u v) :
     IsUpperSet (G.pathOpenEvent w) :=
   fun _ _ hle hω e he ↦ let ⟨heG, htrue⟩ := hω e he; ⟨heG, Bool.le_iff_imp.mp (hle _) htrue⟩
+
 private lemma bondOpenGraph_reachable_of_pathOpenEvent {V : Type*} {G : SimpleGraph V}
     {ω : G.edgeSet → Bool} {u v : V} (w : G.Walk u v) (hω : ω ∈ G.pathOpenEvent w) :
     (G.bondOpenGraph ω).Reachable u v :=
   ⟨w.transfer (G.bondOpenGraph ω) fun e he ↦ (G.bondOpenGraph_edgeSet ω).symm ▸ hω e he⟩
+
 private lemma pathOpenEvent_of_bondOpenGraph_walk {V : Type*} {G : SimpleGraph V}
     {ω : G.edgeSet → Bool} {u v : V} (w : (G.bondOpenGraph ω).Walk u v) :
     ω ∈ G.pathOpenEvent (w.mapLe (G.bondOpenGraph_le ω)) := fun _ he ↦ by
   have h := w.edges_subset_edgeSet (w.edges_mapLe_eq_edges _ ▸ he)
   rwa [bondOpenGraph_edgeSet] at h
+
 private lemma exists_open_isPath_of_mem_bondConnEvent {V : Type*} {G : SimpleGraph V} {u v : V}
     {ω : G.edgeSet → Bool} (hω : ω ∈ G.bondConnEvent u v) :
     ∃ p : G.Walk u v, p.IsPath ∧ ω ∈ G.pathOpenEvent p := by
@@ -77,6 +84,7 @@ private lemma exists_open_isPath_of_mem_bondConnEvent {V : Type*} {G : SimpleGra
   have hw₁ := pathOpenEvent_of_bondOpenGraph_walk w₀
   exact ⟨(w₁.toPath : G.Walk u v), w₁.toPath.2,
     fun e he ↦ hw₁ e (w₁.edges_toPath_subset_edges he)⟩
+
 private lemma exists_first_exit_walk {V : Type*} {G : SimpleGraph V} {S : Set V} :
     ∀ {u v : V} (p : G.Walk u v), u ∈ S → v ∉ S →
       ∃ (x : S) (y : (Sᶜ : Set V)) (hxy : G.Adj x.1 y.1)
@@ -92,6 +100,7 @@ private lemma exists_first_exit_walk {V : Type*} {G : SimpleGraph V} {S : Set V}
       · exact hq₁S z hz'
     · exact ⟨⟨u, hu⟩, ⟨w, hw⟩, h, Walk.nil, q,
         fun z hz ↦ (List.mem_singleton.mp hz) ▸ hu, rfl⟩
+
 /-- **The Simon–Lieb cut inequality**: on any finite simple graph $G = (V, E)$, for any
 $p \in [0, 1]$, vertex subset $S \subseteq V$, $u \in S$, and $v \notin S$,
 $\tau_{G, p}^{\mathrm{bond}}(u, v) \le p \sum_{x \in S} \sum_{y \in S^c,\, \{x, y\} \in E}
@@ -184,6 +193,7 @@ theorem bondTwoPoint_le_mul_tsum_induce {V : Type*} [Finite V] (G : SimpleGraph 
       show (G.bondMeasure p).real (C y) = G.bondTwoPoint p y.1 v from rfl] at hbk
     linarith
   · simp [hxy]
+
 /-- Finite-cut `Finset` formulation of the **Simon–Lieb cut inequality**. -/
 theorem bondTwoPoint_le_mul_sum_induce {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (p : unitInterval) (S : Finset V) {u v : V}
@@ -216,17 +226,21 @@ section RootedSimplePaths
 $v \in V$ in $G$, bundled with their terminal vertex $u \in V$. -/
 def RootedSimplePath {V : Type*} (G : SimpleGraph V) (v : V) (n : ℕ) : Type _ :=
   (u : V) × {w : G.Walk v u // w.IsPath ∧ w.length = n}
+
 /-- Definitional expansion of `RootedSimplePath`. -/
 theorem rootedSimplePath_def {V : Type*} (G : SimpleGraph V) (v : V) (n : ℕ) :
     G.RootedSimplePath v n = ((u : V) × {w : G.Walk v u // w.IsPath ∧ w.length = n}) := rfl
+
 /-- At length $0$, `G.RootedSimplePath v 0` has a unique element `(v, Walk.nil)`. -/
 instance instUniqueRootedSimplePathZero {V : Type*} (G : SimpleGraph V) (v : V) :
     Unique (G.RootedSimplePath v 0) where
   default := ⟨v, ⟨Walk.nil, Walk.IsPath.nil, rfl⟩⟩
   uniq := by rintro ⟨_, ⟨w, _, hlen⟩⟩; cases w with | nil => rfl | cons _ _ => simp at hlen
+
 /-- The set of rooted simple paths of length $0$ from $v$ has cardinality $1$. -/
 theorem natCard_rootedSimplePath_zero {V : Type*} (G : SimpleGraph V) (v : V) :
     Nat.card (G.RootedSimplePath v 0) = 1 := Nat.card_unique
+
 private def splitRootedSimplePath {V : Type*} {G : SimpleGraph V} {v : V} {n : ℕ}
     (π : G.RootedSimplePath v (n + 1)) :
     (y : G.neighborSet v) × {q : G.RootedSimplePath y.1 n // v ∉ q.2.1.support} :=
@@ -235,6 +249,7 @@ private def splitRootedSimplePath {V : Type*} {G : SimpleGraph V} {v : V} {n : �
   | ⟨u, ⟨@Walk.cons _ _ _ y _ h q, hp, hlen⟩⟩ =>
     ⟨⟨y, (G.mem_neighborSet v y).mpr h⟩,
       ⟨⟨u, ⟨q, hp.of_cons, Nat.succ.inj hlen⟩⟩, (List.nodup_cons.mp hp.support_nodup).1⟩⟩
+
 private lemma splitRootedSimplePath_injective {V : Type*} {G : SimpleGraph V} {v : V} {n : ℕ} :
     Function.Injective (splitRootedSimplePath (G := G) (v := v) (n := n)) := by
   rintro ⟨u₁, ⟨w₁, _, hl₁⟩⟩ ⟨u₂, ⟨w₂, _, hl₂⟩⟩ heq
@@ -250,6 +265,7 @@ private lemma splitRootedSimplePath_injective {V : Type*} {G : SimpleGraph V} {v
       rcases Sigma.mk.inj_iff.mp (congrArg Subtype.val (eq_of_heq hrest)) with ⟨rfl, hq⟩
       cases congrArg Subtype.val (eq_of_heq hq)
       rfl
+
 /-- If every vertex of $G$ has a finite neighbor set, then `G.RootedSimplePath v n` is finite for
 every $v \in V$ and $n \in \mathbb{N}$. -/
 theorem finite_rootedSimplePath {V : Type*} {G : SimpleGraph V}
@@ -263,23 +279,28 @@ theorem finite_rootedSimplePath {V : Type*} {G : SimpleGraph V}
         Finite {q : G.RootedSimplePath y.1 n // v ∉ q.2.1.support} := fun y ↦ by
       have := ih y.1; infer_instance
     exact Finite.of_injective splitRootedSimplePath splitRootedSimplePath_injective
+
 /-- `Finite` instance for `G.RootedSimplePath v n` on `[G.LocallyFinite]` graphs. -/
 instance finite_rootedSimplePath_of_locallyFinite {V : Type*} (G : SimpleGraph V)
     [G.LocallyFinite] (v : V) (n : ℕ) :
     Finite (G.RootedSimplePath v n) := finite_rootedSimplePath (fun _ ↦ Set.toFinite _) v n
+
 /-- The edge set `w.edgeSet` of any walk $w$ is finite. -/
 theorem finite_walk_edgeSet {V : Type*} {G : SimpleGraph V} {u v : V} (w : G.Walk u v) :
     w.edgeSet.Finite := w.edges.finite_toSet
+
 /-- For any simple path $w : G.\mathrm{Walk}\;u\;v$, its edge set has cardinality `w.length`. -/
 theorem ncard_walk_edgeSet_of_isPath {V : Type*} {G : SimpleGraph V} {u v : V}
     {w : G.Walk u v} (hw : w.IsPath) : w.edgeSet.ncard = w.length := by
   classical
   have hcoe : (w.edges.toFinset : Set (Sym2 V)) = w.edgeSet := by ext; simp [Walk.mem_edgeSet]
   rw [← hcoe, Set.ncard_coe_finset, List.toFinset_card_of_nodup hw.edges_nodup, w.length_edges]
+
 /-- Every `π : G.RootedSimplePath v n` traverses exactly $n$ distinct edges. -/
 @[simp] theorem ncard_rootedSimplePath_edgeSet {V : Type*} {G : SimpleGraph V} {v : V} {n : ℕ}
     (π : G.RootedSimplePath v n) : π.2.1.edgeSet.ncard = n :=
   (ncard_walk_edgeSet_of_isPath π.2.2.1).trans π.2.2.2
+
 private lemma pathOpenEvent_cons {V : Type*} (G : SimpleGraph V) {u x v : V}
     (h : G.Adj u x) (q : G.Walk x v) :
     G.pathOpenEvent (Walk.cons h q) =
@@ -287,6 +308,7 @@ private lemma pathOpenEvent_cons {V : Type*} (G : SimpleGraph V) {u x v : V}
   ext ω; simp only [mem_pathOpenEvent, Walk.edges_cons, List.mem_cons, forall_eq_or_imp,
     Set.mem_inter_iff, Set.mem_ofPred_eq]
   exact and_congr_left fun _ ↦ ⟨fun ⟨_, hω⟩ ↦ hω, fun hω ↦ ⟨G.mem_edgeSet.mpr h, hω⟩⟩
+
 /-- For every walk $w$ in $G$, `G.pathOpenEvent w` is measurable in the product $\sigma$-algebra. -/
 theorem measurableSet_pathOpenEvent {V : Type*} (G : SimpleGraph V) {u v : V} (w : G.Walk u v) :
     MeasurableSet (G.pathOpenEvent w) := by
@@ -295,6 +317,7 @@ theorem measurableSet_pathOpenEvent {V : Type*} (G : SimpleGraph V) {u v : V} (w
   | cons h _ ih =>
     rw [pathOpenEvent_cons]
     exact ((measurableSet_singleton true).preimage (measurable_pi_apply _)).inter ih
+
 private lemma measurableSet_comap_compl_pathOpenEvent {V : Type*} (G : SimpleGraph V)
     (e₀ : G.edgeSet) {u v : V} (w : G.Walk u v) (hne : e₀.1 ∉ w.edges) :
     MeasurableSet[MeasurableSpace.comap ({e₀}ᶜ : Set G.edgeSet).domRestrict MeasurableSpace.pi]
@@ -310,6 +333,7 @@ private lemma measurableSet_comap_compl_pathOpenEvent {V : Type*} (G : SimpleGra
       ⟨(fun η : ({e₀}ᶜ : Set G.edgeSet) → Bool ↦ η ⟨e₁, hmem⟩) ⁻¹' {true},
         (measurableSet_singleton true).preimage (measurable_pi_apply _), rfl⟩
     exact hm1.inter (ih hne.2)
+
 /-- For every simple path $w : G.\mathrm{Walk}\;u\;v$ and every $p \in [0, 1]$,
 $\mathbb{P}_{G, p}^{\mathrm{bond}}(\mathcal{O}(w)) = p^{\mathrm{length}(w)}$. -/
 theorem bondMeasure_real_pathOpenEvent {V : Type*} (G : SimpleGraph V) (p : unitInterval)
@@ -333,11 +357,13 @@ theorem bondMeasure_real_pathOpenEvent {V : Type*} (G : SimpleGraph V) (p : unit
     rw [pathOpenEvent_cons, measureReal_def, hind.measure_inter_eq_mul, ENNReal.toReal_mul,
       ← measureReal_def, ← measureReal_def, ih hw.of_cons, Walk.length_cons, pow_succ']
     congr 1; rw [bondMeasure_def, bernoulliHomMeasure_def, bernoulliProdMeasure_real_eval_true]
+
 /-- Every `π : G.RootedSimplePath v n` has open-path probability $p^n$ under `G.bondMeasure p`. -/
 @[simp] theorem bondMeasure_real_rootedSimplePath_pathOpenEvent {V : Type*} (G : SimpleGraph V)
     (p : unitInterval) {v : V} {n : ℕ} (π : G.RootedSimplePath v n) :
     (G.bondMeasure p).real (G.pathOpenEvent π.2.1) = (p : ℝ) ^ n :=
   (G.bondMeasure_real_pathOpenEvent p π.2.2.1).trans (congrArg _ π.2.2.2)
+
 private lemma natCard_rootedSimplePath_avoid_le {V : Type*} {G : SimpleGraph V}
     (hloc : ∀ x : V, (G.neighborSet x).Finite) {Δ : ℕ}
     (hdeg : ∀ x : V, (G.neighborSet x).ncard ≤ Δ) :
@@ -377,6 +403,7 @@ private lemma natCard_rootedSimplePath_avoid_le {V : Type*} {G : SimpleGraph V}
           rw [Set.ncard_sdiff_singleton_of_mem z.2]
           exact Nat.mul_le_mul_right _ (Nat.sub_le_sub_right (hdeg x) 1)
       _ = (Δ - 1) ^ (k + 1) := (pow_succ' _ _).symm
+
 /-- **Non-backtracking branching bound**: if every vertex of $G$ has finite neighborhood of size at
 most $\Delta \in \mathbb{N}$, then $|\mathcal{P}_n(G, v)| \le \Delta (\Delta - 1)^{n - 1}$ for all
 $n \ge 1$. -/
@@ -399,6 +426,7 @@ theorem natCard_rootedSimplePath_le {V : Type*} {G : SimpleGraph V}
           ⟨v, (G.mem_neighborSet y.1 v).mpr ((G.mem_neighborSet v y.1).mp y.2).symm⟩
     _ = (G.neighborSet v).ncard * (Δ - 1) ^ k := by simp [Set.ncard_def]
     _ ≤ Δ * (Δ - 1) ^ k := Nat.mul_le_mul_right _ (hdeg v)
+
 /-- Non-backtracking branching bound for `[G.LocallyFinite]` graphs of degree at most $\Delta$. -/
 theorem natCard_rootedSimplePath_le_of_locallyFinite {V : Type*} (G : SimpleGraph V)
     [G.LocallyFinite] {Δ : ℕ} (hdeg : ∀ x : V, G.degree x ≤ Δ) (v : V) {n : ℕ} (hn : 1 ≤ n) :
@@ -416,18 +444,22 @@ section SubcriticalDecayAndHammersley
 G.\mathrm{dist}\;v\;u = n\}$ around $v \in V$. -/
 def graphDistSphere {V : Type*} (G : SimpleGraph V) (v : V) (n : ℕ) : Set V :=
   {u : V | G.Reachable v u ∧ G.dist v u = n}
+
 /-- Definitional expansion of `graphDistSphere`. -/
 theorem graphDistSphere_def {V : Type*} (G : SimpleGraph V) (v : V) (n : ℕ) :
     G.graphDistSphere v n = {u : V | G.Reachable v u ∧ G.dist v u = n} := rfl
+
 /-- Membership characterization of the distance-$n$ sphere `G.graphDistSphere v n`. -/
 @[simp, grind =] theorem mem_graphDistSphere {V : Type*} {G : SimpleGraph V} {v u : V} {n : ℕ} :
     u ∈ G.graphDistSphere v n ↔ G.Reachable v u ∧ G.dist v u = n := Iff.rfl
+
 /-- The distance-$0$ sphere around $v$ in $G$ is the singleton `{v}`. -/
 @[simp] theorem graphDistSphere_zero {V : Type*} (G : SimpleGraph V) (v : V) :
     G.graphDistSphere v 0 = {v} := by
   ext u; simp only [mem_graphDistSphere, Set.mem_singleton_iff]
   exact ⟨fun ⟨hr, hd⟩ ↦ (hr.dist_eq_zero_iff.mp hd).symm,
     by rintro rfl; exact ⟨Reachable.refl u, dist_self⟩⟩
+
 /-- Any open bond connection from $v$ to the distance-$n$ sphere $S_n(G, v)$ contains an open
 rooted simple path of length $n$. -/
 theorem bondMeasure_real_exists_graphDistSphere_le_iUnion_pathOpenEvent {V : Type*}
@@ -441,6 +473,7 @@ theorem bondMeasure_real_exists_graphDistSphere_le_iUnion_pathOpenEvent {V : Typ
     ⟨q.take (G.dist v u), hq_path.take _, by rw [q.take_length, inf_eq_left.mpr (G.dist_le q)]⟩⟩
   refine Set.mem_iUnion.mpr ⟨π, fun e he ↦ ?_⟩
   exact hq_open e (List.mem_of_mem_take (Walk.edges_take _ _ ▸ he))
+
 /-- Union bound over `G.RootedSimplePath v n`: for $n \ge 1$ and neighborhood size at most
 $\Delta$, $\mathbb{P}_{G, p}^{\mathrm{bond}}(\bigcup_{\pi \in \mathcal{P}_n(G, v)} \mathcal{O}(\pi))
 \le \Delta (\Delta - 1)^{n - 1} p^n$. -/
@@ -464,6 +497,7 @@ theorem bondMeasure_real_iUnion_pathOpenEvent_le {V : Type*} {G : SimpleGraph V}
         mul_le_mul_of_nonneg_right
           (Nat.cast_le.mpr (natCard_rootedSimplePath_le hloc hdeg v hn)) (pow_nonneg p.2.1 n)
     _ = (Δ : ℝ) * ((Δ - 1 : ℕ) : ℝ) ^ (n - 1) * (p : ℝ) ^ n := by push_cast; rfl
+
 /-- **Radius-$n$ sphere connection bound**: for $n \ge 1$ and neighborhood size at most $\Delta$,
 $\mathbb{P}_{G, p}^{\mathrm{bond}}(\exists u \in S_n(G, v),\, v \leftrightarrow u) \le
 \Delta (\Delta - 1)^{n - 1} p^n$. -/
@@ -475,6 +509,7 @@ theorem bondMeasure_real_exists_graphDistSphere_le {V : Type*} {G : SimpleGraph 
       (Δ : ℝ) * ((Δ - 1 : ℕ) : ℝ) ^ (n - 1) * (p : ℝ) ^ n :=
   (G.bondMeasure_real_exists_graphDistSphere_le_iUnion_pathOpenEvent p v n).trans
     (bondMeasure_real_iUnion_pathOpenEvent_le hloc hdeg p v hn)
+
 /-- **Two-point exponential decay bound**: for $\Delta \ge 2$ and distinct vertices $u \ne v$ in
 the same connected component of $G$, $\tau_{G, p}^{\mathrm{bond}}(u, v) \le
 \frac{\Delta}{\Delta - 1} ((\Delta - 1) p)^{\mathrm{dist}_G(u, v)}$. -/
@@ -499,6 +534,7 @@ theorem bondTwoPoint_le_exp_decay {V : Type*} {G : SimpleGraph V}
   refine hle.trans (le_of_eq ?_)
   rw [hcast, mul_pow]; conv_rhs => rw [hn_eq, pow_succ]
   field_simp [hΔ_pos.ne']; rw [← hn_eq]
+
 private lemma sum_finset_bondTwoPoint_le {V : Type*} {G : SimpleGraph V}
     (hloc : ∀ x : V, (G.neighborSet x).Finite) {Δ : ℕ}
     (hdeg : ∀ x : V, (G.neighborSet x).ncard ≤ Δ) (hΔ : 2 ≤ Δ) {p : unitInterval}
@@ -585,6 +621,7 @@ private lemma sum_finset_bondTwoPoint_le {V : Type*} {G : SimpleGraph V}
             (summable_sum fun u _ ↦ hc_summable u) hc_geom
       _ = (Δ : ℝ) * (p : ℝ) / (1 - r) := htsum_geom
   linarith
+
 /-- **Subcritical summability of two-point connectivity**: when $\Delta \ge 2$ and
 $(\Delta - 1) p < 1$, `u ↦ G.bondTwoPoint p v u` is summable for every $v \in V$. -/
 theorem summable_bondTwoPoint_of_lt_one {V : Type*} {G : SimpleGraph V}
@@ -593,6 +630,7 @@ theorem summable_bondTwoPoint_of_lt_one {V : Type*} {G : SimpleGraph V}
     (hsub : ((Δ : ℝ) - 1) * (p : ℝ) < 1) (v : V) :
     Summable (fun u : V ↦ G.bondTwoPoint p v u) :=
   summable_of_sum_le (fun _ ↦ measureReal_nonneg) (sum_finset_bondTwoPoint_le hloc hdeg hΔ hsub v)
+
 /-- **Subcritical real susceptibility bound**: when $\Delta \ge 2$ and $(\Delta - 1) p < 1$,
 $\sum_{u \in V} \tau_{G, p}^{\mathrm{bond}}(v, u) \le 1 + \frac{\Delta p}{1 - (\Delta - 1) p}$. -/
 theorem tsum_bondTwoPoint_le_of_lt_one {V : Type*} {G : SimpleGraph V}
@@ -603,6 +641,7 @@ theorem tsum_bondTwoPoint_le_of_lt_one {V : Type*} {G : SimpleGraph V}
       1 + (Δ : ℝ) * (p : ℝ) / (1 - ((Δ : ℝ) - 1) * (p : ℝ)) :=
   Real.tsum_le_of_sum_le (fun _ ↦ measureReal_nonneg)
     (sum_finset_bondTwoPoint_le hloc hdeg hΔ hsub v)
+
 /-- **Subcritical extended-real susceptibility bound**: when $\Delta \ge 2$ and
 $(\Delta - 1) p < 1$,
 $\chi_{G, p}^{\mathrm{bond}}(v) \le 1 + \frac{\Delta p}{1 - (\Delta - 1) p}$. -/
@@ -616,6 +655,7 @@ theorem bondSusceptibility_le_of_lt_one {V : Type*} {G : SimpleGraph V}
     ← ENNReal.ofReal_tsum_of_nonneg (f := G.bondTwoPoint p v) (fun _ ↦ measureReal_nonneg)
       (summable_bondTwoPoint_of_lt_one hloc hdeg hΔ hsub v)]
   exact ENNReal.ofReal_le_ofReal (tsum_bondTwoPoint_le_of_lt_one hloc hdeg hΔ hsub v)
+
 /-- **Finiteness of subcritical susceptibility**: when $\Delta \ge 2$ and $(\Delta - 1) p < 1$,
 `G.bondSusceptibility p v < ⊤`. -/
 theorem bondSusceptibility_lt_top_of_lt_one {V : Type*} {G : SimpleGraph V}
@@ -624,6 +664,7 @@ theorem bondSusceptibility_lt_top_of_lt_one {V : Type*} {G : SimpleGraph V}
     (hsub : ((Δ : ℝ) - 1) * (p : ℝ) < 1) (v : V) :
     G.bondSusceptibility p v < ⊤ :=
   (bondSusceptibility_le_of_lt_one hloc hdeg hΔ hsub v).trans_lt ENNReal.ofReal_lt_top
+
 private lemma bondSusceptibility_eq_top_of_bondTheta_ne_zero {V : Type*} [Countable V]
     {G : SimpleGraph V} {p : unitInterval} {v : V} (h : G.bondTheta p v ≠ 0) :
     G.bondSusceptibility p v = ⊤ := by
@@ -640,6 +681,7 @@ private lemma bondSusceptibility_eq_top_of_bondTheta_ne_zero {V : Type*} [Counta
         rw [hω.encard_eq, ENat.toENNReal_top]
     _ ≤ ∫⁻ ω, (G.bondCluster ω v).encard.toENNReal ∂G.bondMeasure p :=
         setLIntegral_le_lintegral _ _
+
 /-- **Subcritical vanishing of percolation probability**: over any countable vertex set $V$ with
 neighborhoods of size at most $\Delta \ge 2$, $(\Delta - 1) p < 1$ implies
 $\theta_G^{\mathrm{bond}}(p, v) = 0$. -/
@@ -650,6 +692,7 @@ theorem bondTheta_eq_zero_of_lt_one {V : Type*} [Countable V] {G : SimpleGraph V
   by_contra hne
   exact (bondSusceptibility_lt_top_of_lt_one hloc hdeg hΔ hsub v).ne
     (bondSusceptibility_eq_top_of_bondTheta_ne_zero hne)
+
 /-- **Hammersley's universal critical lower bound**: on any countable graph whose neighborhoods are
 finite of size at most $\Delta \ge 2$, $1 / (\Delta - 1) \le p_c^{\mathrm{bond}}(G, v)$ for every
 $v \in V$. -/
@@ -679,6 +722,7 @@ variable {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] {Δ : ℕ}
 
 private lemma ncard_le_of_degree_le (hdeg : ∀ x : V, G.degree x ≤ Δ) (x : V) :
     (G.neighborSet x).ncard ≤ Δ := (G.ncard_neighborSet x).trans_le (hdeg x)
+
 /-- Radius-$n$ sphere connection bound for `[G.LocallyFinite]` graphs of degree at most $\Delta$. -/
 theorem bondMeasure_real_exists_graphDistSphere_le_of_locallyFinite
     (hdeg : ∀ x : V, G.degree x ≤ Δ) (p : unitInterval) (v : V) {n : ℕ} (hn : 1 ≤ n) :
@@ -686,6 +730,7 @@ theorem bondMeasure_real_exists_graphDistSphere_le_of_locallyFinite
       (Δ : ℝ) * ((Δ - 1 : ℕ) : ℝ) ^ (n - 1) * (p : ℝ) ^ n :=
   bondMeasure_real_exists_graphDistSphere_le (fun _ ↦ Set.toFinite _)
     (G.ncard_le_of_degree_le hdeg) p v hn
+
 /-- Two-point exponential decay bound for `[G.LocallyFinite]` graphs of degree $\le \Delta$
 ($\Delta \ge 2$). -/
 theorem bondTwoPoint_le_exp_decay_of_locallyFinite (hdeg : ∀ x : V, G.degree x ≤ Δ) (hΔ : 2 ≤ Δ)
@@ -693,35 +738,41 @@ theorem bondTwoPoint_le_exp_decay_of_locallyFinite (hdeg : ∀ x : V, G.degree x
     G.bondTwoPoint p u v ≤
       (Δ : ℝ) / ((Δ : ℝ) - 1) * (((Δ : ℝ) - 1) * (p : ℝ)) ^ G.dist u v :=
   bondTwoPoint_le_exp_decay (fun _ ↦ Set.toFinite _) (G.ncard_le_of_degree_le hdeg) hΔ p hreach hne
+
 /-- Subcritical summability of `bondTwoPoint` on `[G.LocallyFinite]` graphs. -/
 theorem summable_bondTwoPoint_of_lt_one_of_locallyFinite (hdeg : ∀ x : V, G.degree x ≤ Δ)
     (hΔ : 2 ≤ Δ) {p : unitInterval} (hsub : ((Δ : ℝ) - 1) * (p : ℝ) < 1) (v : V) :
     Summable (fun u : V ↦ G.bondTwoPoint p v u) :=
   summable_bondTwoPoint_of_lt_one (fun _ ↦ Set.toFinite _)
     (G.ncard_le_of_degree_le hdeg) hΔ hsub v
+
 /-- Subcritical real susceptibility bound on `[G.LocallyFinite]` graphs. -/
 theorem tsum_bondTwoPoint_le_of_lt_one_of_locallyFinite (hdeg : ∀ x : V, G.degree x ≤ Δ)
     (hΔ : 2 ≤ Δ) {p : unitInterval} (hsub : ((Δ : ℝ) - 1) * (p : ℝ) < 1) (v : V) :
     ∑' u : V, G.bondTwoPoint p v u ≤
       1 + (Δ : ℝ) * (p : ℝ) / (1 - ((Δ : ℝ) - 1) * (p : ℝ)) :=
   tsum_bondTwoPoint_le_of_lt_one (fun _ ↦ Set.toFinite _) (G.ncard_le_of_degree_le hdeg) hΔ hsub v
+
 /-- Subcritical extended-real susceptibility bound on `[G.LocallyFinite]` graphs. -/
 theorem bondSusceptibility_le_of_lt_one_of_locallyFinite (hdeg : ∀ x : V, G.degree x ≤ Δ)
     (hΔ : 2 ≤ Δ) {p : unitInterval} (hsub : ((Δ : ℝ) - 1) * (p : ℝ) < 1) (v : V) :
     G.bondSusceptibility p v ≤
       ENNReal.ofReal (1 + (Δ : ℝ) * (p : ℝ) / (1 - ((Δ : ℝ) - 1) * (p : ℝ))) :=
   bondSusceptibility_le_of_lt_one (fun _ ↦ Set.toFinite _) (G.ncard_le_of_degree_le hdeg) hΔ hsub v
+
 /-- Finiteness of subcritical susceptibility on `[G.LocallyFinite]` graphs. -/
 theorem bondSusceptibility_lt_top_of_lt_one_of_locallyFinite (hdeg : ∀ x : V, G.degree x ≤ Δ)
     (hΔ : 2 ≤ Δ) {p : unitInterval} (hsub : ((Δ : ℝ) - 1) * (p : ℝ) < 1) (v : V) :
     G.bondSusceptibility p v < ⊤ :=
   bondSusceptibility_lt_top_of_lt_one (fun _ ↦ Set.toFinite _)
     (G.ncard_le_of_degree_le hdeg) hΔ hsub v
+
 /-- Subcritical vanishing of `bondTheta` on countable `[G.LocallyFinite]` graphs. -/
 theorem bondTheta_eq_zero_of_lt_one_of_locallyFinite [Countable V] (hdeg : ∀ x : V, G.degree x ≤ Δ)
     (hΔ : 2 ≤ Δ) {p : unitInterval} (hsub : ((Δ : ℝ) - 1) * (p : ℝ) < 1) (v : V) :
     G.bondTheta p v = 0 :=
   bondTheta_eq_zero_of_lt_one (fun _ ↦ Set.toFinite _) (G.ncard_le_of_degree_le hdeg) hΔ hsub v
+
 /-- Hammersley's critical lower bound on countable `[G.LocallyFinite]` graphs. -/
 theorem one_div_sub_one_le_bondCritProb_of_locallyFinite [Countable V]
     (hdeg : ∀ x : V, G.degree x ≤ Δ) (hΔ : 2 ≤ Δ) (v : V) :
@@ -742,12 +793,14 @@ theorem one_div_two_mul_sub_one_le_intLatticeGraph_bondCritProb {d : ℕ} (hd : 
   have h := one_div_sub_one_le_bondCritProb_of_locallyFinite (intLatticeGraph d)
     (Δ := 2 * d) (fun y ↦ (intLatticeGraph_degree y).le) (by omega) x
   simpa [Nat.cast_mul] using h
+
 private lemma mul_lt_one_of_lt_inv_two_mul_sub_one {d : ℕ} (hd : 1 ≤ d) {p : unitInterval}
     (hp : (p : ℝ) < 1 / (2 * (d : ℝ) - 1)) :
     (((2 * d : ℕ) : ℝ) - 1) * (p : ℝ) < 1 := by
   have hd_real : (1 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
   have hpos : (0 : ℝ) < 2 * (d : ℝ) - 1 := by linarith
   simpa [Nat.cast_mul] using (lt_div_iff₀' hpos).mp hp
+
 /-- For $d \ge 1$ and $p < 1 / (2d - 1)$, `bondTheta` vanishes on `intLatticeGraph d`. -/
 theorem intLatticeGraph_bondTheta_eq_zero_of_lt {d : ℕ} (hd : 1 ≤ d) {p : unitInterval}
     (hp : (p : ℝ) < 1 / (2 * (d : ℝ) - 1)) (x : Fin d → ℤ) :
@@ -755,6 +808,7 @@ theorem intLatticeGraph_bondTheta_eq_zero_of_lt {d : ℕ} (hd : 1 ≤ d) {p : un
   bondTheta_eq_zero_of_lt_one_of_locallyFinite (intLatticeGraph d) (Δ := 2 * d)
     (fun y ↦ (intLatticeGraph_degree y).le) (by omega)
     (mul_lt_one_of_lt_inv_two_mul_sub_one hd hp) x
+
 /-- For $d \ge 1$ and $p < 1 / (2d - 1)$, two-point connectivity on `intLatticeGraph d` is
 summable. -/
 theorem summable_intLatticeGraph_bondTwoPoint_of_lt {d : ℕ} (hd : 1 ≤ d) {p : unitInterval}
@@ -763,6 +817,7 @@ theorem summable_intLatticeGraph_bondTwoPoint_of_lt {d : ℕ} (hd : 1 ≤ d) {p 
   summable_bondTwoPoint_of_lt_one_of_locallyFinite (intLatticeGraph d) (Δ := 2 * d)
     (fun y ↦ (intLatticeGraph_degree y).le) (by omega)
     (mul_lt_one_of_lt_inv_two_mul_sub_one hd hp) x
+
 /-- For $d \ge 1$ and $p < 1 / (2d - 1)$, the real series of two-point connectivities on
 `intLatticeGraph d` is bounded by $1 + 2dp / (1 - (2d - 1)p)$. -/
 theorem tsum_intLatticeGraph_bondTwoPoint_le_of_lt {d : ℕ} (hd : 1 ≤ d) {p : unitInterval}
@@ -773,6 +828,7 @@ theorem tsum_intLatticeGraph_bondTwoPoint_le_of_lt {d : ℕ} (hd : 1 ≤ d) {p :
     (fun y ↦ (intLatticeGraph_degree y).le) (by omega)
     (mul_lt_one_of_lt_inv_two_mul_sub_one hd hp) x
   simpa [Nat.cast_mul, mul_assoc] using h
+
 /-- For $d \ge 1$ and $p < 1 / (2d - 1)$, the bond susceptibility on `intLatticeGraph d` satisfies
 $\chi_{\mathbb{Z}^d, p}^{\mathrm{bond}}(x) \le 1 + \frac{2dp}{1 - (2d - 1)p}$. -/
 theorem intLatticeGraph_bondSusceptibility_le_of_lt {d : ℕ} (hd : 1 ≤ d) {p : unitInterval}
@@ -783,16 +839,19 @@ theorem intLatticeGraph_bondSusceptibility_le_of_lt {d : ℕ} (hd : 1 ≤ d) {p 
     (fun y ↦ (intLatticeGraph_degree y).le) (by omega)
     (mul_lt_one_of_lt_inv_two_mul_sub_one hd hp) x
   simpa [Nat.cast_mul, mul_assoc] using h
+
 /-- For $d \ge 1$ and $p < 1 / (2d - 1)$, `bondSusceptibility` on `intLatticeGraph d` is finite. -/
 theorem intLatticeGraph_bondSusceptibility_lt_top_of_lt {d : ℕ} (hd : 1 ≤ d) {p : unitInterval}
     (hp : (p : ℝ) < 1 / (2 * (d : ℝ) - 1)) (x : Fin d → ℤ) :
     (intLatticeGraph d).bondSusceptibility p x < ⊤ :=
   (intLatticeGraph_bondSusceptibility_le_of_lt hd hp x).trans_lt ENNReal.ofReal_lt_top
+
 /-- On the 1D integer lattice $\mathbb{Z}^1$, $\theta_{\mathbb{Z}^1}^{\mathrm{bond}}(p, x) = 0$
 for every $p \in [0, 1)$. -/
 theorem intLatticeGraph_one_bondTheta_eq_zero_of_lt_one {p : unitInterval} (hp : (p : ℝ) < 1)
     (x : Fin 1 → ℤ) : (intLatticeGraph 1).bondTheta p x = 0 :=
   intLatticeGraph_bondTheta_eq_zero_of_lt le_rfl (by norm_num; exact hp) x
+
 /-- On the 1D integer lattice $\mathbb{Z}^1$, $\theta_{\mathbb{Z}^1}^{\mathrm{bond}}(1, x) = 1$. -/
 @[simp] theorem intLatticeGraph_one_bondTheta_one (x : Fin 1 → ℤ) :
     (intLatticeGraph 1).bondTheta 1 x = 1 := by
@@ -800,6 +859,7 @@ theorem intLatticeGraph_one_bondTheta_eq_zero_of_lt_one {p : unitInterval} (hp :
     Infinite.of_injective (fun n : ℤ ↦ fun _ : Fin 1 ↦ n) fun _ _ h ↦ congr_fun h 0
   exact (intLatticeGraph 1).bondTheta_one_of_infinite
     (Set.infinite_univ.mono fun y _ ↦ (connected_intLatticeGraph 1) x y)
+
 /-- **Exact critical probability of 1D bond percolation**:
 $p_c^{\mathrm{bond}}(\mathbb{Z}^1, x) = 1$ for every $x \in \mathbb{Z}^1$. -/
 @[simp] theorem intLatticeGraph_one_bondCritProb (x : Fin 1 → ℤ) :
@@ -835,6 +895,7 @@ theorem exists_nontrivial_subcritical_and_critical_intLattice_witness :
         ((connected_intLatticeGraph 1) 0 (fun _ ↦ 1)))
   · exact (intLatticeGraph_bondSusceptibility_le_of_lt le_rfl hlt 0).trans
       (le_of_eq (congrArg ENNReal.ofReal (by norm_num [half])))
+
 /-- Active non-vacuity witness for the Simon–Lieb cut inequality on `⊤ : SimpleGraph (Fin 3)` with
 cut $S = \{0, 1\}$, $u = 0 \in S$, and $v = 2 \notin S$ at $p = 1/2$. -/
 theorem exists_nontrivial_simon_lieb_witness :

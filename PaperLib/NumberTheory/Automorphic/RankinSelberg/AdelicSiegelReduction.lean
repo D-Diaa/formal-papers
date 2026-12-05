@@ -947,6 +947,7 @@ private lemma twoBlockUnipotent_mul_blockDiagOne (m : ℕ) {A : Type*} [CommRing
           rw [h0, mul_zero]) (fun h ↦ absurd (Finset.mem_univ j₀) h),
         unip_diag (isUpperUnipotent_twoBlock _ _) i₀.castSucc,
         unip_diag (isUpperUnipotent_twoBlock _ _) j₀.castSucc, one_mul, mul_one]
+
 private lemma exists_compact_unipotent_fundDom (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     ∃ Ω_U : Set (GL (Fin n) (AdeleRing (𝓞 F) F)),
       IsCompact Ω_U ∧

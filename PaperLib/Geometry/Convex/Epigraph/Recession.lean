@@ -97,6 +97,7 @@ theorem linealitySpace_recessionCone (K : Set E) :
   ext v; simp [PointedCone.recessionCone_coe]
 
 @[simp] theorem linealitySpace_empty : linealitySpace (∅ : Set E) = ⊤ := by ext v; simp
+
 @[simp] theorem linealitySpace_univ : linealitySpace (Set.univ : Set E) = ⊤ := by ext v; simp
 
 /-- The lineality space of a pointed cone `C` has carrier `C ∩ (-C)`. -/

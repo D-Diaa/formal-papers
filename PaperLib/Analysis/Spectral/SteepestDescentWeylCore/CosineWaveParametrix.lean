@@ -54,18 +54,22 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (b : Hilbe
 private lemma sq_mul_le {a c x : ℝ} (h : |a| ≤ c) : a ^ 2 * x ^ 2 ≤ c ^ 2 * x ^ 2 :=
   mul_le_mul_of_nonneg_right
     (by simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) h 2) (sq_nonneg _)
+
 private lemma summable_repr_sq (f : H) : Summable fun k : ℕ ↦ (b.repr f k) ^ 2 := by
   simpa [ENNReal.toReal_ofNat, Real.norm_eq_abs, sq_abs] using
     (b.repr f).2.summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+
 private lemma inner_eq_tsum_repr (x y : H) : ⟪x, y⟫_ℝ = ∑' k : ℕ, b.repr x k * b.repr y k := by
   rw [← b.tsum_inner_mul_inner x y]
   exact tsum_congr fun k ↦ by rw [b.repr_apply_apply x k, b.repr_apply_apply y k, real_inner_comm]
+
 private lemma memℓp_mul_repr {m : ℕ → ℝ} {C : ℝ} (hm : ∀ k, |m k| ≤ C) (f : H) :
     Memℓp (fun k : ℕ ↦ m k * b.repr f k) 2 := by
   refine memℓp_gen ?_; rw [ENNReal.toReal_ofNat]
   refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun k ↦ by
     rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, Real.norm_eq_abs,
       sq_abs, mul_pow]; exact sq_mul_le (hm k)) ((summable_repr_sq b f).mul_left (C ^ 2))
+
 private noncomputable def spectralMultiplier (m : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C)
     (hm : ∀ k, |m k| ≤ C) : H →L[ℝ] H :=
   LinearMap.mkContinuous
@@ -87,19 +91,24 @@ private noncomputable def spectralMultiplier (m : ℕ → ℝ) (C : ℝ) (hC : 0
             exact sq_mul_le (hm k)) (show Summable fun k ↦ C ^ 2 * (b.repr f k * b.repr f k) by
             convert (summable_repr_sq b f).mul_left (C ^ 2) using 1; ext k; ring)
       nlinarith [norm_nonneg y, mul_nonneg hC (norm_nonneg f)]
+
 private lemma repr_mult {m : ℕ → ℝ} {C : ℝ} {hC : 0 ≤ C} {hm : ∀ k, |m k| ≤ C} (f : H) (k : ℕ) :
     b.repr (spectralMultiplier b m C hC hm f) k = m k * b.repr f k := by simp [spectralMultiplier]
+
 private lemma opNorm_mult {m : ℕ → ℝ} {C : ℝ} {hC : 0 ≤ C} {hm : ∀ k, |m k| ≤ C} :
     ‖spectralMultiplier b m C hC hm‖ ≤ C := LinearMap.mkContinuous_norm_le _ hC _
+
 private lemma inner_mult {m : ℕ → ℝ} {C : ℝ} {hC : 0 ≤ C} {hm : ∀ k, |m k| ≤ C} (f g : H) :
     ⟪spectralMultiplier b m C hC hm f, g⟫_ℝ = ⟪f, spectralMultiplier b m C hC hm g⟫_ℝ := by
   rw [inner_eq_tsum_repr b, inner_eq_tsum_repr b]
   exact tsum_congr fun k ↦ by simp only [repr_mult]; ring
+
 private lemma mult_basis {m : ℕ → ℝ} {C : ℝ} {hC : 0 ≤ C} {hm : ∀ k, |m k| ≤ C} (k : ℕ) :
     spectralMultiplier b m C hC hm (b k) = m k • b k := by
   apply b.repr.injective; ext j; classical
   simp only [repr_mult, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
     b.repr_self, lp.single_apply, Pi.single_apply]; split_ifs with h <;> simp [h]
+
 private lemma continuous_mult {M : ℝ → ℕ → ℝ} {C : ℝ → ℝ} (hC : ∀ t, 0 ≤ C t)
     (hM : ∀ t k, |M t k| ≤ C t) (hcont : ∀ k, Continuous (fun t ↦ M t k))
     (hloc : ∀ t₀, ∃ B ≥ 0, ∀ t ∈ Ioo (t₀ - 1) (t₀ + 1), ∀ k, |M t k| ≤ B) (f : H) :
@@ -127,13 +136,16 @@ private lemma continuous_mult {M : ℝ → ℕ → ℝ} {C : ℝ → ℝ} (hC : 
     exact tsum_congr fun k ↦ by simp [repr_mult]; ring
   rw [dist_eq_norm, ← Real.sqrt_sq (norm_nonneg _), hsq]
   simpa [Real.dist_eq, abs_of_nonneg (Real.sqrt_nonneg _)] using ht
+
 private lemma mul_sinc_eq_div {r fr : ℝ} (hfr : fr ≠ 0) :
     r * Real.sinc (r * fr) = Real.sin (r * fr) / fr := by
   by_cases hr : r = 0; · simp [hr]
   · rw [Real.sinc_of_ne_zero (mul_ne_zero hr hfr)]; field_simp [hr, hfr]
+
 private lemma hasDerivAt_cos_mul (fr t : ℝ) :
     HasDerivAt (fun s ↦ Real.cos (s * fr)) (-(fr * Real.sin (t * fr))) t := by
   convert ((hasDerivAt_id' t).mul_const fr).cos using 1; ring
+
 private lemma hasDerivAt_mul_sinc_mul (fr t : ℝ) :
     HasDerivAt (fun s ↦ s * Real.sinc (s * fr)) (Real.cos (t * fr)) t := by
   by_cases hfr : fr = 0; · simpa [hfr] using hasDerivAt_id' t
@@ -147,55 +159,70 @@ variable (ev : ℕ → ℝ)
 noncomputable def spectralCosWave (t : ℝ) : H →L[ℝ] H :=
   spectralMultiplier b (fun k ↦ Real.cos (t * Real.sqrt (max (ev k) 0))) 1 zero_le_one
     (fun _ ↦ Real.abs_cos_le_one _)
+
 /-- Spectral sine wave propagator `t · sinc(t √(A₊))`. -/
 noncomputable def spectralSinWave (t : ℝ) : H →L[ℝ] H :=
   spectralMultiplier b (fun k ↦ t * Real.sinc (t * Real.sqrt (max (ev k) 0))) |t| (abs_nonneg t)
     (fun _ ↦ by rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg t) (Real.abs_sinc_le_one _))
+
 /-- Coordinate representation of `spectralCosWave`. -/
 @[simp, grind =] theorem repr_spectralCosWave (t : ℝ) (f : H) (k : ℕ) :
     b.repr (spectralCosWave b ev t f) k = Real.cos (t * Real.sqrt (max (ev k) 0)) * b.repr f k :=
   repr_mult b f k
+
 /-- Coordinate representation of `spectralSinWave`. -/
 @[simp, grind =] theorem repr_spectralSinWave (t : ℝ) (f : H) (k : ℕ) :
     b.repr (spectralSinWave b ev t f) k =
       t * Real.sinc (t * Real.sqrt (max (ev k) 0)) * b.repr f k := repr_mult b f k
+
 /-- At `t = 0`, `spectralCosWave` is the identity operator. -/
 @[simp, grind =] theorem spectralCosWave_zero :
     spectralCosWave b ev 0 = ContinuousLinearMap.id ℝ H := by
   ext f; apply b.repr.injective; ext k; simp
+
 /-- At `t = 0`, `spectralSinWave` is the zero operator. -/
 @[simp, grind =] theorem spectralSinWave_zero : spectralSinWave b ev 0 = 0 := by
   ext f; apply b.repr.injective; ext k; simp
+
 /-- `spectralCosWave` is even in `t`. -/
 @[simp, grind =] theorem spectralCosWave_neg (t : ℝ) :
     spectralCosWave b ev (-t) = spectralCosWave b ev t := by
   ext f; apply b.repr.injective; ext k; simp [neg_mul, Real.cos_neg]
+
 /-- `spectralSinWave` is odd in `t`. -/
 @[simp, grind =] theorem spectralSinWave_neg (t : ℝ) :
     spectralSinWave b ev (-t) = -spectralSinWave b ev t := by
   ext f; apply b.repr.injective; ext k; simp [neg_mul, Real.sinc_neg]
+
 /-- Operator norm bound `‖spectralCosWave b ev t‖ ≤ 1`. -/
 theorem opNorm_spectralCosWave_le_one (t : ℝ) : ‖spectralCosWave b ev t‖ ≤ 1 := opNorm_mult b
+
 /-- Operator norm bound `‖spectralSinWave b ev t‖ ≤ |t|`. -/
 theorem opNorm_spectralSinWave_le_abs (t : ℝ) : ‖spectralSinWave b ev t‖ ≤ |t| := opNorm_mult b
+
 /-- Symmetry of `spectralCosWave` with respect to the inner product. -/
 theorem inner_spectralCosWave_symm (t : ℝ) (f g : H) :
     ⟪spectralCosWave b ev t f, g⟫_ℝ = ⟪f, spectralCosWave b ev t g⟫_ℝ := inner_mult b f g
+
 /-- Symmetry of `spectralSinWave` with respect to the inner product. -/
 theorem inner_spectralSinWave_symm (t : ℝ) (f g : H) :
     ⟪spectralSinWave b ev t f, g⟫_ℝ = ⟪f, spectralSinWave b ev t g⟫_ℝ := inner_mult b f g
+
 /-- Action of `spectralCosWave` on a basis vector. -/
 @[simp, grind =] theorem spectralCosWave_basis (t : ℝ) (k : ℕ) :
     spectralCosWave b ev t (b k) = Real.cos (t * Real.sqrt (max (ev k) 0)) • b k := mult_basis b k
+
 /-- Action of `spectralSinWave` on a basis vector. -/
 @[simp, grind =] theorem spectralSinWave_basis (t : ℝ) (k : ℕ) :
     spectralSinWave b ev t (b k) = (t * Real.sinc (t * Real.sqrt (max (ev k) 0))) • b k :=
   mult_basis b k
+
 /-- d'Alembert functional equation for `spectralCosWave`. -/
 theorem spectralCosWave_add_add_sub (t s : ℝ) :
     spectralCosWave b ev (t + s) + spectralCosWave b ev (t - s) =
       (2 : ℝ) • ((spectralCosWave b ev t).comp (spectralCosWave b ev s)) := by
   ext f; apply b.repr.injective; ext k; simp [add_mul, sub_mul, Real.cos_add, Real.cos_sub]; ring
+
 /-- d'Alembert functional equation coupling `spectralSinWave` and `spectralCosWave`. -/
 theorem spectralSinWave_add_add_sub (t s : ℝ) :
     spectralSinWave b ev (t + s) + spectralSinWave b ev (t - s) =
@@ -207,11 +234,13 @@ theorem spectralSinWave_add_add_sub (t s : ℝ) :
   set fr := Real.sqrt (max (ev k) 0); by_cases hfr : fr = 0; · simp [hfr]; ring
   · rw [mul_sinc_eq_div hfr, mul_sinc_eq_div hfr, mul_sinc_eq_div hfr, add_mul, sub_mul,
       Real.sin_add, Real.sin_sub]; ring
+
 /-- Strong continuity of `t ↦ spectralCosWave b ev t f`. -/
 theorem continuous_spectralCosWave_apply (f : H) : Continuous (fun t ↦ spectralCosWave b ev t f) :=
   continuous_mult b (fun _ ↦ zero_le_one) (fun _ _ ↦ Real.abs_cos_le_one _)
     (fun _ ↦ Real.continuous_cos.comp (continuous_id.mul continuous_const))
     (fun _ ↦ ⟨1, zero_le_one, fun _ _ _ ↦ Real.abs_cos_le_one _⟩) f
+
 /-- Strong continuity of `t ↦ spectralSinWave b ev t f`. -/
 theorem continuous_spectralSinWave_apply (f : H) : Continuous (fun t ↦ spectralSinWave b ev t f) :=
   continuous_mult (M := fun t k ↦ t * Real.sinc (t * Real.sqrt (max (ev k) 0))) b
@@ -221,19 +250,23 @@ theorem continuous_spectralSinWave_apply (f : H) : Continuous (fun t ↦ spectra
     (fun t₀ ↦ ⟨|t₀| + 1, by positivity, fun t ht _ ↦ by
       rw [abs_mul]; exact (mul_le_of_le_one_right (abs_nonneg t) (Real.abs_sinc_le_one _)).trans
         (abs_le.mpr ⟨by linarith [ht.1, neg_le_abs t₀], by linarith [ht.2, le_abs_self t₀]⟩)⟩) f
+
 /-- Modewise velocity of `spectralCosWave b ev t f + spectralSinWave b ev t g`. -/
 noncomputable def spectralWaveModeVel (f g : H) (t : ℝ) (k : ℕ) : ℝ :=
   -(Real.sqrt (max (ev k) 0) * Real.sin (t * Real.sqrt (max (ev k) 0))) * b.repr f k +
     Real.cos (t * Real.sqrt (max (ev k) 0)) * b.repr g k
+
 /-- Definitional expansion of `spectralWaveModeVel`. -/
 theorem spectralWaveModeVel_def (f g : H) (t : ℝ) (k : ℕ) :
     spectralWaveModeVel b ev f g t k =
       -(Real.sqrt (max (ev k) 0) * Real.sin (t * Real.sqrt (max (ev k) 0))) * b.repr f k +
         Real.cos (t * Real.sqrt (max (ev k) 0)) * b.repr g k := by rfl
+
 /-- Total spectral wave energy `∑' k, (u_k'(t))^2 + ev k * (u_k(t))^2`. -/
 noncomputable def spectralWaveEnergy (f g : H) (t : ℝ) : ℝ :=
   ∑' k : ℕ, ((spectralWaveModeVel b ev f g t k) ^ 2 +
     ev k * (b.repr (spectralCosWave b ev t f + spectralSinWave b ev t g) k) ^ 2)
+
 /-- Definitional expansion of `spectralWaveEnergy`. -/
 theorem spectralWaveEnergy_def (f g : H) (t : ℝ) :
     spectralWaveEnergy b ev f g t = ∑' k : ℕ, ((spectralWaveModeVel b ev f g t k) ^ 2 +
@@ -247,10 +280,12 @@ theorem hasDerivAt_spectralCosWave_basis {k : ℕ} (hev : 0 ≤ ev k) (t : ℝ) 
     HasDerivAt (fun s ↦ spectralCosWave b ev s (b k))
       (-(Real.sqrt (ev k) * Real.sin (t * Real.sqrt (ev k))) • b k) t := by
   simpa [max_eq_left hev] using (hasDerivAt_cos_mul (Real.sqrt (ev k)) t).smul_const (b k)
+
 /-- Time derivative of `spectralSinWave b ev t (b k)` for `0 ≤ ev k`. -/
 theorem hasDerivAt_spectralSinWave_basis {k : ℕ} (hev : 0 ≤ ev k) (t : ℝ) :
     HasDerivAt (fun s ↦ spectralSinWave b ev s (b k)) (Real.cos (t * Real.sqrt (ev k)) • b k) t :=
   by simpa [max_eq_left hev] using (hasDerivAt_mul_sinc_mul (Real.sqrt (ev k)) t).smul_const (b k)
+
 /-- Exact time derivative of the `k`-th mode of `spectralCosWave + spectralSinWave`. -/
 theorem hasDerivAt_spectralWaveMode {k : ℕ} (hev : 0 ≤ ev k) (f g : H) (t : ℝ) :
     HasDerivAt (fun s ↦ b.repr (spectralCosWave b ev s f + spectralSinWave b ev s g) k)
@@ -258,6 +293,7 @@ theorem hasDerivAt_spectralWaveMode {k : ℕ} (hev : 0 ≤ ev k) (f g : H) (t : 
   simpa [spectralWaveModeVel_def, max_eq_left hev] using
     ((hasDerivAt_cos_mul (Real.sqrt (ev k)) t).mul_const (b.repr f k)).fun_add
       ((hasDerivAt_mul_sinc_mul (Real.sqrt (ev k)) t).mul_const (b.repr g k))
+
 /-- Exact modewise wave ODE `u_k''(t) = -ev k * u_k(t)`. -/
 theorem hasDerivAt_spectralWaveModeVel {k : ℕ} (hev : 0 ≤ ev k) (f g : H) (t : ℝ) :
     HasDerivAt (fun s ↦ spectralWaveModeVel b ev f g s k)
@@ -273,6 +309,7 @@ theorem hasDerivAt_spectralWaveModeVel {k : ℕ} (hev : 0 ≤ ev k) (f g : H) (t
   change -ev k * (Real.cos (t * fr) * b.repr f k + t * Real.sinc (t * fr) * b.repr g k) = _
   by_cases hfr : fr = 0; · simp [hfr, show ev k = 0 by rw [← hfr2, hfr]; norm_num]
   · rw [mul_sinc_eq_div hfr, ← hfr2]; field_simp [hfr]; ring
+
 /-- Modewise exact conservation of wave energy. -/
 theorem spectralWaveMode_energy_eq_const {k : ℕ} (hev : 0 ≤ ev k) (f g : H) (t : ℝ) :
     (spectralWaveModeVel b ev f g t k) ^ 2 +
@@ -286,12 +323,14 @@ theorem spectralWaveMode_energy_eq_const {k : ℕ} (hev : 0 ≤ ev k) (f g : H) 
   by_cases hfr : fr = 0; · simp [hfr, show ev k = 0 by rw [← hfr2, hfr]; norm_num]
   · rw [mul_sinc_eq_div hfr, ← hfr2]; have hsc := Real.sin_sq_add_cos_sq (fr * t); field_simp [hfr]
     linear_combination ((b.repr g k) ^ 2 + fr ^ 2 * (b.repr f k) ^ 2) * hsc
+
 /-- Exact conservation of total spectral wave energy in time. -/
 theorem spectralWaveEnergy_eq_const (hev : ∀ k, 0 ≤ ev k) (f g : H) (t : ℝ) :
     spectralWaveEnergy b ev f g t = spectralWaveEnergy b ev f g 0 := by
   simp only [spectralWaveEnergy_def]; exact tsum_congr fun k ↦ by
     rw [spectralWaveMode_energy_eq_const b (hev k) f g t,
       spectralWaveMode_energy_eq_const b (hev k) f g 0]
+
 /-- Summability of the modewise spectral wave energy when `f` lies in the `1/2`-Hilbert scale. -/
 theorem summable_spectralWaveEnergy (hev : ∀ k, 0 ≤ ev k) {f : H}
     (hf : b.MemHilbertScale ev (1 / 2) f) (g : H) (t : ℝ) :
@@ -300,6 +339,7 @@ theorem summable_spectralWaveEnergy (hev : ∀ k, 0 ≤ ev k) {f : H}
   simp only [spectralWaveMode_energy_eq_const b (hev _) f g t]
   rw [HilbertBasis.memHilbertScale_def] at hf
   exact (summable_repr_sq b g).add (by simpa [show (2 : ℝ) * (1 / 2 : ℝ) = 1 by norm_num] using hf)
+
 /-- Evaluation of conserved total spectral wave energy via initial `L²` and `1/2`-scale norms. -/
 theorem spectralWaveEnergy_eq_initial_norms (hev : ∀ k, 0 ≤ ev k) {f : H}
     (hf : b.MemHilbertScale ev (1 / 2) f) (g : H) (t : ℝ) :
@@ -324,17 +364,21 @@ private lemma hasGradientAt_comp {E : Type*} [NormedAddCommGroup E] [InnerProduc
     [CompleteSpace E] {f : ℝ → ℝ} {f' : ℝ} {g : E → ℝ} {g' x : E}
     (hg : HasGradientAt g g' x) (hf : HasDerivAt f f' (g x)) :
     HasGradientAt (fun y ↦ f (g y)) (f' • g') x := hf.comp_hasGradientAt hg
+
 private lemma hasDerivAt_comp {f g : ℝ → ℝ} {f' g' t : ℝ} (hg : HasDerivAt g g' t)
     (hf : HasDerivAt f f' (g t)) : HasDerivAt (fun s ↦ f (g s)) (f' * g') t := hf.comp t hg
 
 /-- Smooth regularized Euclidean distance `√(‖x - x₀‖² + δ²)` on `ℝᵈ`. -/
 noncomputable def regDist (δ : ℝ) (x₀ x : Euc) : ℝ := Real.sqrt (‖x - x₀‖ ^ 2 + δ ^ 2)
+
 /-- Definitional expansion of `regDist`. -/
 theorem regDist_def (δ : ℝ) (x₀ x : Euc) :
     regDist δ x₀ x = Real.sqrt (‖x - x₀‖ ^ 2 + δ ^ 2) := by rfl
+
 /-- Positivity of `regDist` for `δ > 0`. -/
 theorem regDist_pos {δ : ℝ} (hδ : 0 < δ) (x₀ x : Euc) :
     0 < regDist δ x₀ x := Real.sqrt_pos.mpr (by positivity)
+
 /-- `regDist δ x₀` is `C^∞` everywhere on `ℝᵈ` for `δ > 0`. -/
 theorem contDiff_regDist {δ : ℝ} (hδ : 0 < δ) (x₀ : Euc) : ContDiff ℝ ∞ (regDist δ x₀) := by
   have h : ContDiff ℝ ∞ (fun x : Euc ↦ ‖x - x₀‖ ^ 2 + δ ^ 2) := by
@@ -343,6 +387,7 @@ theorem contDiff_regDist {δ : ℝ} (hδ : 0 < δ) (x₀ : Euc) : ContDiff ℝ �
     exact ((contDiff_id.sub contDiff_const).inner ℝ (contDiff_id.sub contDiff_const)).add
       contDiff_const
   exact h.sqrt fun _ ↦ ne_of_gt (by positivity)
+
 /-- Exact gradient of `regDist δ x₀` for `δ > 0`. -/
 theorem hasGradientAt_regDist {δ : ℝ} (hδ : 0 < δ) (x₀ x : Euc) :
     HasGradientAt (regDist δ x₀) ((regDist δ x₀ x)⁻¹ • (x - x₀)) x := by
@@ -356,10 +401,12 @@ theorem hasGradientAt_regDist {δ : ℝ} (hδ : 0 < δ) (x₀ x : Euc) :
   convert hcomp using 1; rw [smul_smul, regDist_def]
   have hr : Real.sqrt (‖x - x₀‖ ^ 2 + δ ^ 2) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by positivity))
   congr 1; field_simp [hr]
+
 /-- Formula for `gradient (regDist δ x₀) x` for `δ > 0`. -/
 theorem gradient_regDist {δ : ℝ} (hδ : 0 < δ) (x₀ x : Euc) :
     gradient (regDist δ x₀) x = (regDist δ x₀ x)⁻¹ • (x - x₀) :=
   (hasGradientAt_regDist hδ x₀ x).gradient
+
 /-- The gradient of `regDist δ x₀` has Euclidean norm strictly less than `1`. -/
 theorem norm_gradient_regDist_lt_one {δ : ℝ} (hδ : 0 < δ) (x₀ x : Euc) :
     ‖gradient (regDist δ x₀) x‖ < 1 := by
@@ -368,19 +415,24 @@ theorem norm_gradient_regDist_lt_one {δ : ℝ} (hδ : 0 < δ) (x₀ x : Euc) :
     mul_one, regDist_def]
   exact (Real.sqrt_sq (norm_nonneg _)).symm.trans_lt
     (Real.sqrt_lt_sqrt (sq_nonneg _) (by nlinarith))
+
 /-- The gradient of `regDist δ x₀` has Euclidean norm at most `1`. -/
 theorem norm_gradient_regDist_le_one {δ : ℝ} (hδ : 0 < δ) (x₀ x : Euc) :
     ‖gradient (regDist δ x₀) x‖ ≤ 1 := (norm_gradient_regDist_lt_one hδ x₀ x).le
+
 /-- Regularized backward light-cone cutoff weight `χ(regDist δ x₀ x + t - R)`. -/
 noncomputable def coneWeight (χ : ℝ → ℝ) (δ R : ℝ) (x₀ : Euc) (t : ℝ) (x : Euc) : ℝ :=
   χ (regDist δ x₀ x + t - R)
+
 /-- Definitional expansion of `coneWeight`. -/
 theorem coneWeight_def (χ : ℝ → ℝ) (δ R : ℝ) (x₀ : Euc) (t : ℝ) (x : Euc) :
     coneWeight χ δ R x₀ t x = χ (regDist δ x₀ x + t - R) := by rfl
+
 /-- Local wave energy inside the regularized backward light cone. -/
 noncomputable def coneWaveEnergy (χ : ℝ → ℝ) (δ R : ℝ) (x₀ : Euc) (u : ℝ → Euc → ℝ) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ x, coneWeight χ δ R x₀ t x *
     ((deriv (fun s ↦ u s x) t) ^ 2 + ‖gradient (u t) x‖ ^ 2)
+
 /-- Definitional expansion of `coneWaveEnergy`. -/
 theorem coneWaveEnergy_def (χ : ℝ → ℝ) (δ R : ℝ) (x₀ : Euc) (u : ℝ → Euc → ℝ) (t : ℝ) :
     coneWaveEnergy χ δ R x₀ u t = (1 / 2 : ℝ) * ∫ x, coneWeight χ δ R x₀ t x *
@@ -388,11 +440,13 @@ theorem coneWaveEnergy_def (χ : ℝ → ℝ) (δ R : ℝ) (x₀ : Euc) (u : ℝ
 
 private lemma norm_le_regDist (δ : ℝ) (x₀ x : Euc) : ‖x - x₀‖ ≤ regDist δ x₀ x :=
   (Real.sqrt_sq (norm_nonneg _)).symm.le.trans (Real.sqrt_le_sqrt (by nlinarith))
+
 private lemma coneWeight_eq_zero_outside {χ : ℝ → ℝ} (hχ0 : ∀ s ≥ 0, χ s = 0) {δ R : ℝ} (x₀ : Euc)
     {t r : ℝ} (hr : R - t ≤ r) {x : Euc} (hx : x ∉ Metric.closedBall x₀ r) :
     coneWeight χ δ R x₀ t x = 0 := by
   rw [Metric.mem_closedBall, dist_eq_norm, not_le] at hx
   exact hχ0 _ (by linarith [norm_le_regDist δ x₀ x])
+
 private lemma deriv_coneWeight_eq_zero_outside {χ : ℝ → ℝ} (hχ0 : ∀ s ≥ 0, χ s = 0) {δ R : ℝ}
     (x₀ : Euc) {t r : ℝ} (hr : R - t ≤ r) {x : Euc} (hx : x ∉ Metric.closedBall x₀ r) :
     deriv χ (regDist δ x₀ x + t - R) = 0 := by
@@ -401,22 +455,27 @@ private lemma deriv_coneWeight_eq_zero_outside {χ : ℝ → ℝ} (hχ0 : ∀ s 
     filter_upwards [Ioi_mem_nhds (by linarith [norm_le_regDist δ x₀ x] :
       0 < regDist δ x₀ x + t - R)] with s hs; exact hχ0 s hs.le
   rw [hev.deriv_eq, deriv_const]
+
 private lemma hasCompactSupport_coneWeight {χ : ℝ → ℝ} (hχ0 : ∀ s ≥ 0, χ s = 0) (δ R : ℝ)
     (x₀ : Euc) (t : ℝ) : HasCompactSupport (coneWeight χ δ R x₀ t) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall x₀ (R - t)) fun _ hx ↦
     by_contra fun hnot ↦ hx (coneWeight_eq_zero_outside hχ0 x₀ le_rfl hnot)
+
 private lemma contDiff_coneWeight {χ : ℝ → ℝ} (hχ : ContDiff ℝ 1 χ) {δ : ℝ} (hδ : 0 < δ) (R : ℝ)
     (x₀ : Euc) (t : ℝ) : ContDiff ℝ 1 (coneWeight χ δ R x₀ t) :=
   hχ.comp ((((contDiff_regDist hδ x₀).of_le (by simp)).add contDiff_const).sub contDiff_const)
+
 private lemma hasDerivAt_timePath (x : Euc) (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ (s, x)) ((1 : ℝ), (0 : Euc)) t := by
   rw [hasDerivAt_iff_hasFDerivAt]
   have h : HasFDerivAt (fun s : ℝ ↦ (s, x)) ((ContinuousLinearMap.id ℝ ℝ).prod 0) t :=
     (hasFDerivAt_id t).prodMk (hasFDerivAt_const x t)
   convert h using 1; exact ContinuousLinearMap.ext fun r ↦ by simp
+
 private lemma hasDerivAt_timeEval {F : ℝ × Euc → ℝ} (hF : Differentiable ℝ F) (t : ℝ) (x : Euc) :
     HasDerivAt (fun s ↦ F (s, x)) (fderiv ℝ F (t, x) (1, 0)) t :=
   (hF (t, x)).hasFDerivAt.comp_hasDerivAt t (hasDerivAt_timePath x t)
+
 private lemma contDiff_timeDeriv_uncurry {u : ℝ → Euc → ℝ}
     (hu : ContDiff ℝ 2 (Function.uncurry u)) :
     ContDiff ℝ 1 (fun p : ℝ × Euc ↦ deriv (fun s ↦ u s p.2) p.1) := by
@@ -424,21 +483,25 @@ private lemma contDiff_timeDeriv_uncurry {u : ℝ → Euc → ℝ}
       fun p ↦ fderiv ℝ (Function.uncurry u) p (1, 0) from
     funext fun ⟨t, x⟩ ↦ (hasDerivAt_timeEval (hu.differentiable (by simp)) t x).deriv]
   exact (hu.fderiv_right (by norm_num)).clm_apply contDiff_const
+
 private noncomputable def gradSliceCLM : ((ℝ × Euc) →L[ℝ] ℝ) →L[ℝ] Euc :=
   (InnerProductSpace.toDual ℝ Euc).symm.toContinuousLinearMap.comp
     ((ContinuousLinearMap.compL ℝ Euc (ℝ × Euc) ℝ).flip (ContinuousLinearMap.inr ℝ ℝ Euc))
+
 private lemma gradient_slice_eq {F : ℝ × Euc → ℝ} (hF : Differentiable ℝ F) (t : ℝ) (x : Euc) :
     gradient (fun y ↦ F (t, y)) x = gradSliceCLM (fderiv ℝ F (t, x)) := by
   have h : HasFDerivAt (fun y ↦ F (t, y))
       ((fderiv ℝ F (t, x)).comp (ContinuousLinearMap.inr ℝ ℝ _)) x :=
     (hF (t, x)).hasFDerivAt.comp x ((hasFDerivAt_const t x).prodMk (hasFDerivAt_id x))
   rw [gradient, h.fderiv]; rfl
+
 private lemma continuous_gradient_of_contDiff {f : ℝ × Euc → ℝ} (hf : ContDiff ℝ 1 f) :
     Continuous (fun p : ℝ × Euc ↦ gradient (fun y ↦ f (p.1, y)) p.2) := by
   rw [show (fun p : ℝ × Euc ↦ gradient (fun y ↦ f (p.1, y)) p.2) =
       fun p ↦ gradSliceCLM (fderiv ℝ f p) from
     funext fun ⟨t, x⟩ ↦ gradient_slice_eq (hf.differentiable (by simp)) t x]
   exact gradSliceCLM.continuous.comp (hf.continuous_fderiv (by simp))
+
 private lemma hasDerivAt_gradient_time {u : ℝ → Euc → ℝ} (hu : ContDiff ℝ 2 (Function.uncurry u))
     (t : ℝ) (x : Euc) :
     HasDerivAt (fun s ↦ gradient (u s) x) (gradient (fun y ↦ deriv (fun s ↦ u s y) t) x) t := by
@@ -724,6 +787,7 @@ theorem volume_ball_div_two_pi_pow {d : ℕ} (hd : 1 ≤ d) {μ : ℝ} (hμ : 0 
   have h1 : (2 * Real.sqrt Real.pi) ^ d ≠ 0 := by positivity
   have h2 : Real.sqrt Real.pi ^ d ≠ 0 := by positivity
   field_simp [h1, h2, hGamma.ne']
+
 private lemma deriv_deriv_comp_affine {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g) (a c t : ℝ) :
     deriv (deriv (fun s ↦ g (a + c * s))) t = c ^ 2 * deriv (deriv g) (a + c * t) := by
   have hlin : ∀ s, HasDerivAt (fun r : ℝ ↦ a + c * r) c s := fun s ↦ by
@@ -733,6 +797,7 @@ private lemma deriv_deriv_comp_affine {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g) 
       ((hg.differentiable (by simp) _).hasDerivAt)).deriv]
   convert ((hasDerivAt_comp (hlin t) ((((contDiff_succ_iff_deriv (n := 1)).mp
     hg).2.2.differentiable (by simp) _).hasDerivAt)).const_mul c).deriv using 1; ring
+
 private lemma wave_eq_comp_affine {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g) (a c t : ℝ) (x : Euc1) :
     deriv (deriv (fun s ↦ g (x 0 + c * s + a))) t =
       c ^ 2 * Δ (fun y : Euc1 ↦ g (y 0 + c * t + a)) x := by
@@ -754,6 +819,7 @@ private lemma wave_eq_comp_affine {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g) (a c
   rw [show (fun s ↦ g (x 0 + c * s + a)) = fun s ↦ g ((x 0 + a) + c * s) from
     funext fun _ ↦ by ring_nf, deriv_deriv_comp_affine hg, hlap, deriv_deriv_comp_affine hg,
     one_pow, one_mul, show (c * t + a) + 1 * x 0 = (x 0 + a) + c * t by ring]
+
 /-- Non-degenerate 1D traveling-wave witness satisfying the wave equation and light-cone
 energy monotonicity. -/
 theorem travelingWave_witness :
@@ -772,6 +838,7 @@ theorem travelingWave_witness :
     (fun _ ↦ Antitone.deriv_nonpos (fun _ _ h ↦ Real.smoothTransition.monotone (neg_le_neg h)))
     (fun _ hs ↦ Real.smoothTransition.zero_of_nonpos (by linarith))
     zero_lt_one 0 hu hw zero_le_one⟩
+
 /-- Explicit `ℓ²(ℕ)` witness for `spectralCosWave` and `spectralSinWave` with `ev k = (k + 1)²`. -/
 theorem stdL2_spectralWave_witness :
     let b := HilbertBasis.stdL2Basis; let ev : ℕ → ℝ := fun k ↦ ((k : ℝ) + 1) ^ 2
@@ -792,6 +859,7 @@ theorem stdL2_spectralWave_witness :
     spectralCosWave_add_add_sub b ev (Real.pi / 2) (Real.pi / 2), fun t ↦ by
       rw [spectralWaveEnergy_eq_initial_norms b hev (b.memHilbertScale_basis ev (1 / 2) 0) (b 1) t,
         b.hilbertScaleNorm_basis (hev 0) (1 / 2), b.orthonormal.1 1]; simp [ev]; norm_num⟩
+
 /-- Sharpness witness: a `C²` speed-`2` wave solves `v_tt = 4 Δ v` with vanishing Cauchy
 data on `Metric.ball 0 1`, yet is nonzero at `(t = 3/4, x = 0)` inside the unit light cone. -/
 theorem speedTwo_violates_unitLightCone_witness :

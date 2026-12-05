@@ -65,11 +65,15 @@ variable {X Y : Type*}
 
 /-- The finite support of a finitely supported probability measure. -/
 def support (μ : FiniteProbMeasure X) : Finset X := μ.toFun.support
+
 theorem support_def (μ : FiniteProbMeasure X) : μ.support = μ.toFun.support := rfl
+
 @[simp, grind =] theorem mem_support_iff (μ : FiniteProbMeasure X) (x : X) :
     x ∈ μ.support ↔ μ.toFun x ≠ 0 := Finsupp.mem_support_iff
+
 @[simp] theorem sum_support_eq_one (μ : FiniteProbMeasure X) :
     ∑ x ∈ μ.support, μ.toFun x = 1 := μ.sum_eq_one
+
 /-- Every finitely supported probability measure has nonempty support. -/
 theorem support_nonempty (μ : FiniteProbMeasure X) : μ.support.Nonempty := by
   by_contra h; rw [Finset.not_nonempty_iff_eq_empty] at h
@@ -80,8 +84,11 @@ def dirac (x : X) : FiniteProbMeasure X where
   toFun := Finsupp.single x 1
   nonneg y := by classical rw [Finsupp.single_apply]; split_ifs <;> norm_num
   sum_eq_one := Finsupp.sum_single_index rfl
+
 @[simp, grind =] theorem dirac_toFun (x : X) : (dirac x).toFun = Finsupp.single x 1 := rfl
+
 @[simp, grind =] theorem support_dirac (x : X) : (dirac x).support = {x} := by simp [support_def]
+
 /-- `FiniteProbMeasure.dirac` is injective. -/
 theorem dirac_injective : Function.Injective (dirac (X := X)) := fun x y h ↦ by
   by_contra hxy; have hval := congrArg (fun μ : FiniteProbMeasure X ↦ μ.toFun x) h
@@ -89,24 +96,31 @@ theorem dirac_injective : Function.Injective (dirac (X := X)) := fun x y h ↦ b
 
 /-- Expectation of a real-valued function against a finitely supported probability measure. -/
 def integral (μ : FiniteProbMeasure X) (f : X → ℝ) : ℝ := μ.toFun.sum (fun x w ↦ w * f x)
+
 theorem integral_def (μ : FiniteProbMeasure X) (f : X → ℝ) :
     μ.integral f = μ.toFun.sum (fun x w ↦ w * f x) := rfl
+
 @[simp, grind =] theorem integral_dirac (x : X) (f : X → ℝ) : (dirac x).integral f = f x := by
   simp [integral_def]
+
 @[simp] theorem integral_const (μ : FiniteProbMeasure X) (c : ℝ) :
     μ.integral (fun _ ↦ c) = c := by
   rw [integral_def, Finsupp.sum, ← Finset.sum_mul,
     show ∑ i ∈ μ.toFun.support, μ.toFun i = 1 from μ.sum_eq_one, one_mul]
+
 theorem integral_add (μ : FiniteProbMeasure X) (f g : X → ℝ) :
     μ.integral (fun x ↦ f x + g x) = μ.integral f + μ.integral g := by
   simp only [integral_def, Finsupp.sum, mul_add, Finset.sum_add_distrib]
+
 theorem integral_smul (μ : FiniteProbMeasure X) (c : ℝ) (f : X → ℝ) :
     μ.integral (fun x ↦ c * f x) = c * μ.integral f := by
   simp only [integral_def, Finsupp.sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem integral_sub (μ : FiniteProbMeasure X) (f g : X → ℝ) :
     μ.integral (fun x ↦ f x - g x) = μ.integral f - μ.integral g := by
   simp only [integral_def, Finsupp.sum, mul_sub, Finset.sum_sub_distrib]
+
 theorem integral_mono (μ : FiniteProbMeasure X) {f g : X → ℝ} (h : ∀ x, f x ≤ g x) :
     μ.integral f ≤ μ.integral g :=
   Finset.sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_left (h x) (μ.nonneg x)
@@ -120,8 +134,10 @@ def convexComb (μ ν : FiniteProbMeasure X) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t 
     rw [Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl),
       Finsupp.sum_smul_index' (fun _ ↦ rfl), Finsupp.sum_smul_index' (fun _ ↦ rfl)]
     simp only [smul_eq_mul, ← Finsupp.mul_sum, μ.sum_eq_one, ν.sum_eq_one]; ring
+
 @[simp, grind =] theorem convexComb_toFun (μ ν : FiniteProbMeasure X) {t : ℝ} (ht0 : 0 ≤ t)
     (ht1 : t ≤ 1) : (μ.convexComb ν ht0 ht1).toFun = (1 - t) • μ.toFun + t • ν.toFun := rfl
+
 @[simp] theorem integral_convexComb (μ ν : FiniteProbMeasure X) {t : ℝ} (ht0 : 0 ≤ t)
     (ht1 : t ≤ 1) (f : X → ℝ) :
     (μ.convexComb ν ht0 ht1).integral f = (1 - t) * μ.integral f + t * ν.integral f := by
@@ -140,10 +156,13 @@ def map (μ : FiniteProbMeasure X) (f : X → Y) : FiniteProbMeasure Y where
     dsimp only; rw [Finsupp.single_apply]; split_ifs; exacts [μ.nonneg x, le_rfl]
   sum_eq_one := by
     rw [Finsupp.sum_mapDomain_index (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)]; exact μ.sum_eq_one
+
 @[simp, grind =] theorem map_toFun (μ : FiniteProbMeasure X) (f : X → Y) :
     (μ.map f).toFun = μ.toFun.mapDomain f := rfl
+
 @[simp] theorem map_dirac (x : X) (f : X → Y) : (dirac x).map f = dirac (f x) := by
   ext y; simp [Finsupp.mapDomain_single]
+
 @[simp, grind =] theorem integral_map (μ : FiniteProbMeasure X) (f : X → Y) (g : Y → ℝ) :
     (μ.map f).integral g = μ.integral (g ∘ f) := by
   rw [integral_def, map_toFun,
@@ -168,6 +187,7 @@ variable {X : Type*}
 
 /-- Integration of a real-valued function against a zero-mass signed measure. -/
 def integral (ν : ZeroMassSignedMeasure X) (f : X → ℝ) : ℝ := ν.toFun.sum (fun x w ↦ w * f x)
+
 theorem integral_def (ν : ZeroMassSignedMeasure X) (f : X → ℝ) :
     ν.integral f = ν.toFun.sum (fun x w ↦ w * f x) := rfl
 
@@ -176,39 +196,50 @@ def ofSub (μ ν : FiniteProbMeasure X) : ZeroMassSignedMeasure X where
   toFun := μ.toFun - ν.toFun
   sum_eq_zero := by
     rw [Finsupp.sum_sub_index (fun _ _ _ ↦ rfl), μ.sum_eq_one, ν.sum_eq_one, sub_self]
+
 @[simp, grind =] theorem ofSub_toFun (μ ν : FiniteProbMeasure X) :
     (ofSub μ ν).toFun = μ.toFun - ν.toFun := rfl
+
 @[simp, grind =] theorem integral_ofSub (μ ν : FiniteProbMeasure X) (f : X → ℝ) :
     (ofSub μ ν).integral f = μ.integral f - ν.integral f := by
   rw [integral_def, ofSub_toFun, Finsupp.sum_sub_index (fun _ _ _ ↦ sub_mul _ _ _)]; rfl
 
 /-- Zero element of `ZeroMassSignedMeasure X`. -/
 instance instZero : Zero (ZeroMassSignedMeasure X) := ⟨⟨0, by simp⟩⟩
+
 /-- Addition of zero-mass signed measures. -/
 instance instAdd : Add (ZeroMassSignedMeasure X) :=
   ⟨fun μ ν ↦ ⟨μ.toFun + ν.toFun, by
     rw [Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl), μ.sum_eq_zero, ν.sum_eq_zero,
       add_zero]⟩⟩
+
 /-- Negation of a zero-mass signed measure. -/
 instance instNeg : Neg (ZeroMassSignedMeasure X) :=
   ⟨fun ν ↦ ⟨-ν.toFun, by
     rw [Finsupp.sum_neg_index (fun _ ↦ rfl), Finsupp.sum, Finset.sum_neg_distrib]
     exact neg_eq_zero.2 ν.sum_eq_zero⟩⟩
+
 /-- Subtraction of zero-mass signed measures. -/
 instance instSub : Sub (ZeroMassSignedMeasure X) :=
   ⟨fun μ ν ↦ ⟨μ.toFun - ν.toFun, by
     rw [Finsupp.sum_sub_index (fun _ _ _ ↦ rfl), μ.sum_eq_zero, ν.sum_eq_zero, sub_self]⟩⟩
+
 /-- Real scalar multiplication on `ZeroMassSignedMeasure X`. -/
 instance instSMul : SMul ℝ (ZeroMassSignedMeasure X) :=
   ⟨fun c ν ↦ ⟨c • ν.toFun, by
     rw [Finsupp.sum_smul_index' (fun _ ↦ rfl)]
     simp only [smul_eq_mul, ← Finsupp.mul_sum, ν.sum_eq_zero, mul_zero]⟩⟩
+
 @[simp, grind =] theorem zero_toFun : (0 : ZeroMassSignedMeasure X).toFun = 0 := rfl
+
 @[simp, grind =] theorem add_toFun (μ ν : ZeroMassSignedMeasure X) :
     (μ + ν).toFun = μ.toFun + ν.toFun := rfl
+
 @[simp, grind =] theorem neg_toFun (ν : ZeroMassSignedMeasure X) : (-ν).toFun = -ν.toFun := rfl
+
 @[simp, grind =] theorem sub_toFun (μ ν : ZeroMassSignedMeasure X) :
     (μ - ν).toFun = μ.toFun - ν.toFun := rfl
+
 @[simp, grind =] theorem smul_toFun (c : ℝ) (ν : ZeroMassSignedMeasure X) :
     (c • ν).toFun = c • ν.toFun := rfl
 
@@ -233,33 +264,42 @@ instance instModule : Module ℝ (ZeroMassSignedMeasure X) where
 
 @[simp] theorem integral_zero (f : X → ℝ) : (0 : ZeroMassSignedMeasure X).integral f = 0 := by
   simp [integral_def]
+
 @[simp] theorem integral_add (μ ν : ZeroMassSignedMeasure X) (f : X → ℝ) :
     (μ + ν).integral f = μ.integral f + ν.integral f := by
   rw [integral_def, add_toFun,
     Finsupp.sum_add_index' (fun _ ↦ zero_mul _) (fun _ _ _ ↦ add_mul _ _ _)]; rfl
+
 @[simp] theorem integral_neg (ν : ZeroMassSignedMeasure X) (f : X → ℝ) :
     (-ν).integral f = -ν.integral f := by
   rw [integral_def, neg_toFun, Finsupp.sum_neg_index (fun _ ↦ zero_mul _)]
   simp only [integral_def, neg_mul, Finsupp.sum, Finset.sum_neg_distrib]
+
 @[simp] theorem integral_sub (μ ν : ZeroMassSignedMeasure X) (f : X → ℝ) :
     (μ - ν).integral f = μ.integral f - ν.integral f := by
   rw [sub_eq_add_neg, integral_add, integral_neg, sub_eq_add_neg]
+
 @[simp] theorem integral_smul (c : ℝ) (ν : ZeroMassSignedMeasure X) (f : X → ℝ) :
     (c • ν).integral f = c * ν.integral f := by
   rw [integral_def, smul_toFun, Finsupp.sum_smul_index' (fun _ ↦ zero_mul _)]
   simp only [smul_eq_mul, mul_assoc, ← Finsupp.mul_sum, integral_def]
+
 @[simp] theorem integral_const (ν : ZeroMassSignedMeasure X) (c : ℝ) :
     ν.integral (fun _ ↦ c) = 0 := by
   rw [integral_def, Finsupp.sum, ← Finset.sum_mul,
     show ∑ i ∈ ν.toFun.support, ν.toFun i = 0 from ν.sum_eq_zero, zero_mul]
+
 theorem integral_sub_const (ν : ZeroMassSignedMeasure X) (f : X → ℝ) (c : ℝ) :
     ν.integral (fun x ↦ f x - c) = ν.integral f := by
   rw [integral_def, Finsupp.sum]; simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
   rw [show ∑ i ∈ ν.toFun.support, ν.toFun i = 0 from ν.sum_eq_zero, zero_mul, sub_zero,
     integral_def, Finsupp.sum]
+
 @[simp] theorem ofSub_self (μ : FiniteProbMeasure X) : ofSub μ μ = 0 := by ext x; simp
+
 theorem ofSub_add_ofSub (μ ν ρ : FiniteProbMeasure X) :
     ofSub μ ν + ofSub ν ρ = ofSub μ ρ := by ext x; simp
+
 theorem ofSub_neg (μ ν : FiniteProbMeasure X) : -ofSub μ ν = ofSub ν μ := by ext x; simp
 
 end Algebraic
@@ -271,11 +311,14 @@ variable {X : Type*} [MetricSpace X]
 `|∫ f dν|` over all `1`-Lipschitz functions `f : X → ℝ`. -/
 def krNorm (ν : ZeroMassSignedMeasure X) : ℝ :=
   sSup {r : ℝ | ∃ f : X → ℝ, LipschitzWith 1 f ∧ |ν.integral f| = r}
+
 theorem krNorm_def (ν : ZeroMassSignedMeasure X) :
     krNorm ν = sSup {r : ℝ | ∃ f : X → ℝ, LipschitzWith 1 f ∧ |ν.integral f| = r} := rfl
+
 private theorem krSet_nonempty (ν : ZeroMassSignedMeasure X) :
     {r : ℝ | ∃ f : X → ℝ, LipschitzWith 1 f ∧ |ν.integral f| = r}.Nonempty :=
   ⟨0, fun _ ↦ 0, (LipschitzWith.const (0 : ℝ)).weaken zero_le, by simp⟩
+
 private theorem krSet_bddAbove (ν : ZeroMassSignedMeasure X) :
     BddAbove {r : ℝ | ∃ f : X → ℝ, LipschitzWith 1 f ∧ |ν.integral f| = r} := by
   by_cases h0 : ν.toFun.support = ∅
@@ -286,18 +329,23 @@ private theorem krSet_bddAbove (ν : ZeroMassSignedMeasure X) :
     exact (Finset.abs_sum_le_sum_abs _ _).trans <| Finset.sum_le_sum fun x _ ↦ by
       rw [abs_mul]; exact mul_le_mul_of_nonneg_left
         (by simpa [Real.dist_eq] using hf.dist_le_mul x x₀) (abs_nonneg _)
+
 /-- Every `1`-Lipschitz test function satisfies `|ν.integral f| ≤ krNorm ν`. -/
 theorem abs_integral_le_krNorm (ν : ZeroMassSignedMeasure X) {f : X → ℝ}
     (hf : LipschitzWith 1 f) : |ν.integral f| ≤ krNorm ν := le_csSup (krSet_bddAbove ν) ⟨f, hf, rfl⟩
+
 theorem krNorm_nonneg (ν : ZeroMassSignedMeasure X) : 0 ≤ krNorm ν := by
   simpa using abs_integral_le_krNorm ν ((LipschitzWith.const (0 : ℝ)).weaken zero_le)
+
 @[simp] theorem krNorm_zero : krNorm (0 : ZeroMassSignedMeasure X) = 0 :=
   le_antisymm (csSup_le (krSet_nonempty 0) (by rintro _ ⟨_, -, rfl⟩; simp)) (krNorm_nonneg 0)
+
 theorem krNorm_add_le (μ ν : ZeroMassSignedMeasure X) : krNorm (μ + ν) ≤ krNorm μ + krNorm ν :=
   csSup_le (krSet_nonempty _) <| by
     rintro _ ⟨f, hf, rfl⟩; rw [integral_add]
     exact (abs_add_le _ _).trans (add_le_add (abs_integral_le_krNorm μ hf)
       (abs_integral_le_krNorm ν hf))
+
 theorem krNorm_smul (c : ℝ) (ν : ZeroMassSignedMeasure X) : krNorm (c • ν) = |c| * krNorm ν := by
   by_cases hc : c = 0
   · subst hc; simp
@@ -309,6 +357,7 @@ theorem krNorm_smul (c : ℝ) (ν : ZeroMassSignedMeasure X) : krNorm (c • ν)
   have hpos : 0 < |c| := abs_pos.2 hc
   have hinv := mul_le_mul_of_nonneg_left (hle c⁻¹ (c • ν)) hpos.le
   rwa [inv_smul_smul₀ hc, abs_inv, ← mul_assoc, mul_inv_cancel₀ hpos.ne', one_mul] at hinv
+
 theorem krNorm_neg (ν : ZeroMassSignedMeasure X) : krNorm (-ν) = krNorm ν := by
   simpa using krNorm_smul (-1 : ℝ) ν
 
@@ -343,7 +392,9 @@ instance instNormedAddCommGroup : NormedAddCommGroup (ZeroMassSignedMeasure X) :
   AddGroupNorm.toNormedAddCommGroup
     { toFun := krNorm, map_zero' := krNorm_zero, add_le' := krNorm_add_le, neg' := krNorm_neg,
       eq_zero_of_map_eq_zero' := fun _ ↦ eq_zero_of_krNorm_eq_zero }
+
 theorem norm_def (ν : ZeroMassSignedMeasure X) : ‖ν‖ = krNorm ν := rfl
+
 /-- Real normed space structure on `ZeroMassSignedMeasure X`. -/
 instance instNormedSpace : NormedSpace ℝ (ZeroMassSignedMeasure X) where
   norm_smul_le c ν := by rw [norm_def, norm_def, Real.norm_eq_abs, krNorm_smul]
@@ -361,16 +412,20 @@ variable {X : Type*}
 `μ` and `ν`: all weights are nonnegative and its coordinate pushforwards match `μ` and `ν`. -/
 def IsCoupling (μ ν : FiniteProbMeasure X) (π : X × X →₀ ℝ) : Prop :=
   (∀ p, 0 ≤ π p) ∧ π.mapDomain Prod.fst = μ.toFun ∧ π.mapDomain Prod.snd = ν.toFun
+
 theorem isCoupling_def (μ ν : FiniteProbMeasure X) (π : X × X →₀ ℝ) :
     IsCoupling μ ν π =
       ((∀ p, 0 ≤ π p) ∧ π.mapDomain Prod.fst = μ.toFun ∧ π.mapDomain Prod.snd = ν.toFun) := rfl
+
 @[simp, grind =] theorem isCoupling_iff (μ ν : FiniteProbMeasure X) (π : X × X →₀ ℝ) :
     IsCoupling μ ν π ↔
       (∀ p, 0 ≤ π p) ∧ π.mapDomain Prod.fst = μ.toFun ∧ π.mapDomain Prod.snd = ν.toFun := Iff.rfl
+
 theorem IsCoupling.sum_fst {μ ν : FiniteProbMeasure X} {π : X × X →₀ ℝ}
     (hπ : IsCoupling μ ν π) (f : X → ℝ) : π.sum (fun p w ↦ w * f p.1) = μ.integral f := by
   rw [integral_def, ← hπ.2.1,
     Finsupp.sum_mapDomain_index (fun _ ↦ zero_mul _) (fun _ _ _ ↦ add_mul _ _ _)]
+
 theorem IsCoupling.sum_snd {μ ν : FiniteProbMeasure X} {π : X × X →₀ ℝ}
     (hπ : IsCoupling μ ν π) (f : X → ℝ) : π.sum (fun p w ↦ w * f p.2) = ν.integral f := by
   rw [integral_def, ← hπ.2.2,
@@ -411,11 +466,14 @@ theorem isCoupling_single_dirac (x y : X) :
 /-- The basepointed Arens–Eells embedding `μ ↦ μ - δ_{x₀}` into `ZeroMassSignedMeasure X`. -/
 def toZeroMass (x₀ : X) (μ : FiniteProbMeasure X) : ZeroMassSignedMeasure X :=
   ZeroMassSignedMeasure.ofSub μ (dirac x₀)
+
 theorem toZeroMass_def (x₀ : X) (μ : FiniteProbMeasure X) :
     toZeroMass x₀ μ = ZeroMassSignedMeasure.ofSub μ (dirac x₀) := rfl
+
 theorem toZeroMass_sub (x₀ : X) (μ ν : FiniteProbMeasure X) :
     toZeroMass x₀ μ - toZeroMass x₀ ν = ZeroMassSignedMeasure.ofSub μ ν := by
   ext x; simp [toZeroMass_def]
+
 /-- The image of `FiniteProbMeasure X` under `toZeroMass x₀` is convex in
 `ZeroMassSignedMeasure X`. -/
 theorem convex_range_toZeroMass (x₀ : X) : Convex ℝ (Set.range (toZeroMass x₀)) := by
@@ -445,14 +503,17 @@ variable {X : Type*} [MetricSpace X]
 measures on a metric space `X`. -/
 def wassersteinDist (μ ν : FiniteProbMeasure X) : ℝ :=
   sInf {r : ℝ | ∃ π : X × X →₀ ℝ, IsCoupling μ ν π ∧ π.sum (fun p w ↦ w * dist p.1 p.2) = r}
+
 theorem wassersteinDist_def (μ ν : FiniteProbMeasure X) :
     wassersteinDist μ ν =
       sInf {r : ℝ | ∃ π : X × X →₀ ℝ, IsCoupling μ ν π ∧
         π.sum (fun p w ↦ w * dist p.1 p.2) = r} := rfl
+
 private theorem couplingCostSet_bddBelow (μ ν : FiniteProbMeasure X) :
     BddBelow {r : ℝ | ∃ π : X × X →₀ ℝ, IsCoupling μ ν π ∧
       π.sum (fun p w ↦ w * dist p.1 p.2) = r} :=
   ⟨0, by rintro _ ⟨π, hπ, rfl⟩; exact Finset.sum_nonneg fun p _ ↦ mul_nonneg (hπ.1 p) dist_nonneg⟩
+
 private theorem krNorm_ofSub_le_coupling_cost {μ ν : FiniteProbMeasure X} {π : X × X →₀ ℝ}
     (hπ : IsCoupling μ ν π) :
     ‖ZeroMassSignedMeasure.ofSub μ ν‖ ≤ π.sum (fun p w ↦ w * dist p.1 p.2) := by
@@ -557,24 +618,30 @@ instance instMetricSpace : MetricSpace (FiniteProbMeasure X) where
   eq_of_dist_eq_zero {μ ν} h := by
     rw [wassersteinDist_eq_krNorm_sub, norm_eq_zero] at h
     ext x; simpa [sub_eq_zero] using congrArg (fun η : ZeroMassSignedMeasure X ↦ η.toFun x) h
+
 theorem dist_def (μ ν : FiniteProbMeasure X) : dist μ ν = wassersteinDist μ ν := rfl
+
 theorem dist_eq_krNorm_sub (μ ν : FiniteProbMeasure X) :
     dist μ ν = ‖ZeroMassSignedMeasure.ofSub μ ν‖ := wassersteinDist_eq_krNorm_sub μ ν
+
 /-- Upper bound on the $1$-Wasserstein distance from any finite coupling. -/
 theorem dist_le_of_coupling {μ ν : FiniteProbMeasure X} {π : X × X →₀ ℝ}
     (hπ : IsCoupling μ ν π) : dist μ ν ≤ π.sum (fun p w ↦ w * dist p.1 p.2) :=
   csInf_le (couplingCostSet_bddBelow μ ν) ⟨π, hπ, rfl⟩
+
 /-- Every `1`-Lipschitz function satisfies `|∫ f dμ - ∫ f dν| ≤ dist μ ν`. -/
 theorem integral_sub_le_dist (μ ν : FiniteProbMeasure X) {f : X → ℝ} (hf : LipschitzWith 1 f) :
     |μ.integral f - ν.integral f| ≤ dist μ ν := by
   rw [dist_eq_krNorm_sub, ZeroMassSignedMeasure.norm_def,
     ← ZeroMassSignedMeasure.integral_ofSub μ ν f]
   exact ZeroMassSignedMeasure.abs_integral_le_krNorm _ hf
+
 @[simp] theorem dist_dirac_dirac (x y : X) : dist (dirac x) (dirac y) = dist x y := by
   refine le_antisymm ?_ ?_
   · simpa [Finsupp.sum_single_index] using dist_le_of_coupling (isCoupling_single_dirac x y)
   · simpa [dist_self, abs_of_nonneg dist_nonneg] using
       integral_sub_le_dist (dirac x) (dirac y) (LipschitzWith.dist_left y)
+
 /-- The Dirac embedding `x ↦ dirac x` is an isometry into `FiniteProbMeasure X`. -/
 theorem isometry_dirac : Isometry (dirac (X := X)) := Isometry.of_dist_eq dist_dirac_dirac
 
@@ -622,23 +689,29 @@ variable {M : Type*} [MetricSpace M] {o : M}
 instance instFunLike : FunLike (LipZero M o) M ℝ where
   coe := LipZero.toFun
   coe_injective f g h := by cases f; cases g; congr
+
 @[simp] theorem coe_mk (f : M → ℝ) (hlip : ∃ K : ℝ≥0, LipschitzWith K f) (h0 : f o = 0) :
     ((⟨f, hlip, h0⟩ : LipZero M o) : M → ℝ) = f := rfl
+
 @[simp] theorem apply_basepoint (f : LipZero M o) : f o = 0 := f.map_zero_pt
 
 /-- Zero element of `LipZero M o`. -/
 instance instZero : Zero (LipZero M o) := ⟨⟨fun _ ↦ 0, ⟨0, LipschitzWith.const 0⟩, rfl⟩⟩
+
 /-- Addition in `LipZero M o`. -/
 instance instAdd : Add (LipZero M o) :=
   ⟨fun f g ↦ ⟨fun x ↦ f x + g x,
     let ⟨Kf, hf⟩ := f.lipschitz; let ⟨Kg, hg⟩ := g.lipschitz; ⟨Kf + Kg, hf.add hg⟩, by simp⟩⟩
+
 /-- Negation in `LipZero M o`. -/
 instance instNeg : Neg (LipZero M o) :=
   ⟨fun f ↦ ⟨fun x ↦ -f x, let ⟨K, hf⟩ := f.lipschitz; ⟨K, hf.neg⟩, by simp⟩⟩
+
 /-- Subtraction in `LipZero M o`. -/
 instance instSub : Sub (LipZero M o) :=
   ⟨fun f g ↦ ⟨fun x ↦ f x - g x,
     let ⟨Kf, hf⟩ := f.lipschitz; let ⟨Kg, hg⟩ := g.lipschitz; ⟨Kf + Kg, hf.sub hg⟩, by simp⟩⟩
+
 /-- Real scalar multiplication in `LipZero M o`. -/
 instance instSMul : SMul ℝ (LipZero M o) :=
   ⟨fun c f ↦ ⟨fun x ↦ c * f x, by
@@ -648,10 +721,15 @@ instance instSMul : SMul ℝ (LipZero M o) :=
     rw [← mul_sub, abs_mul, NNReal.coe_mul, mul_assoc]
     exact mul_le_mul_of_nonneg_left (by simpa [Real.dist_eq] using hf.dist_le_mul x y)
       (abs_nonneg c), by simp⟩⟩
+
 @[simp, grind =] theorem zero_apply (x : M) : (0 : LipZero M o) x = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : LipZero M o) (x : M) : (f + g) x = f x + g x := rfl
+
 @[simp, grind =] theorem neg_apply (f : LipZero M o) (x : M) : (-f) x = -f x := rfl
+
 @[simp, grind =] theorem sub_apply (f g : LipZero M o) (x : M) : (f - g) x = f x - g x := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℝ) (f : LipZero M o) (x : M) : (c • f) x = c * f x := rfl
 
 /-- Additive commutative group structure on `LipZero M o`. -/
@@ -676,15 +754,19 @@ instance instModule : Module ℝ (LipZero M o) where
 /-- The optimal Lipschitz constant of `f : LipZero M o`. -/
 def lipschitzConst (f : LipZero M o) : ℝ :=
   sInf {C : ℝ | 0 ≤ C ∧ ∀ x y : M, |f x - f y| ≤ C * dist x y}
+
 theorem lipschitzConst_def (f : LipZero M o) :
     lipschitzConst f = sInf {C : ℝ | 0 ≤ C ∧ ∀ x y : M, |f x - f y| ≤ C * dist x y} := rfl
+
 private theorem lipSet_nonempty (f : LipZero M o) :
     {C : ℝ | 0 ≤ C ∧ ∀ x y : M, |f x - f y| ≤ C * dist x y}.Nonempty :=
   let ⟨K, hK⟩ := f.lipschitz
   ⟨K, K.coe_nonneg, fun x y ↦ by
     change |f.toFun x - f.toFun y| ≤ K * dist x y; simpa [Real.dist_eq] using hK.dist_le_mul x y⟩
+
 theorem lipschitzConst_nonneg (f : LipZero M o) : 0 ≤ lipschitzConst f :=
   le_csInf (lipSet_nonempty f) fun _ hC ↦ hC.1
+
 /-- Every `f : LipZero M o` attains its optimal Lipschitz bound `lipschitzConst f`. -/
 theorem abs_sub_le_lipschitzConst_mul_dist (f : LipZero M o) (x y : M) :
     |f x - f y| ≤ lipschitzConst f * dist x y := by
@@ -692,19 +774,24 @@ theorem abs_sub_le_lipschitzConst_mul_dist (f : LipZero M o) (x y : M) :
   · subst hxy; simp
   have hd : 0 < dist x y := dist_pos.2 hxy
   rw [← div_le_iff₀ hd]; exact le_csInf (lipSet_nonempty f) fun _ hC ↦ (div_le_iff₀ hd).2 (hC.2 x y)
+
 theorem lipschitzConst_le_iff (f : LipZero M o) {C : ℝ} (hC : 0 ≤ C) :
     lipschitzConst f ≤ C ↔ ∀ x y : M, |f x - f y| ≤ C * dist x y :=
   ⟨fun h x y ↦ (abs_sub_le_lipschitzConst_mul_dist f x y).trans
     (mul_le_mul_of_nonneg_right h dist_nonneg), fun h ↦ csInf_le ⟨0, fun _ hc ↦ hc.1⟩ ⟨hC, h⟩⟩
+
 theorem abs_apply_le_lipschitzConst_mul_dist (f : LipZero M o) (x : M) :
     |f x| ≤ lipschitzConst f * dist x o := by
   simpa [apply_basepoint] using abs_sub_le_lipschitzConst_mul_dist f x o
+
 theorem lipschitzWith_lipschitzConst (f : LipZero M o) :
     LipschitzWith ⟨lipschitzConst f, lipschitzConst_nonneg f⟩ f :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     rw [Real.dist_eq]; exact abs_sub_le_lipschitzConst_mul_dist f x y
+
 @[simp] theorem lipschitzConst_zero : lipschitzConst (0 : LipZero M o) = 0 :=
   le_antisymm ((lipschitzConst_le_iff 0 le_rfl).2 fun _ _ ↦ by simp) (lipschitzConst_nonneg 0)
+
 theorem lipschitzConst_add_le (f g : LipZero M o) :
     lipschitzConst (f + g) ≤ lipschitzConst f + lipschitzConst g :=
   (lipschitzConst_le_iff _ (add_nonneg (lipschitzConst_nonneg f) (lipschitzConst_nonneg g))).2
@@ -712,6 +799,7 @@ theorem lipschitzConst_add_le (f g : LipZero M o) :
       rw [show (f + g) x - (f + g) y = (f x - f y) + (g x - g y) by simp [add_apply]; ring, add_mul]
       exact (abs_add_le _ _).trans (add_le_add (abs_sub_le_lipschitzConst_mul_dist f x y)
         (abs_sub_le_lipschitzConst_mul_dist g x y))
+
 theorem lipschitzConst_smul (c : ℝ) (f : LipZero M o) :
     lipschitzConst (c • f) = |c| * lipschitzConst f := by
   have hle (a : ℝ) (g : LipZero M o) : lipschitzConst (a • g) ≤ |a| * lipschitzConst g :=
@@ -724,8 +812,10 @@ theorem lipschitzConst_smul (c : ℝ) (f : LipZero M o) :
   have hpos : 0 < |c| := abs_pos.2 hc
   have hmul := mul_le_mul_of_nonneg_left (hle c⁻¹ (c • f)) hpos.le
   rwa [inv_smul_smul₀ hc, abs_inv, ← mul_assoc, mul_inv_cancel₀ hpos.ne', one_mul] at hmul
+
 theorem lipschitzConst_neg (f : LipZero M o) : lipschitzConst (-f) = lipschitzConst f := by
   simpa using lipschitzConst_smul (-1 : ℝ) f
+
 theorem eq_zero_of_lipschitzConst_eq_zero {f : LipZero M o} (h : lipschitzConst f = 0) :
     f = 0 := by
   ext x; have hx := abs_apply_le_lipschitzConst_mul_dist f x; rw [h, zero_mul] at hx
@@ -737,15 +827,19 @@ instance instNormedAddCommGroup : NormedAddCommGroup (LipZero M o) :=
     { toFun := lipschitzConst, map_zero' := lipschitzConst_zero, add_le' := lipschitzConst_add_le,
       neg' := lipschitzConst_neg,
       eq_zero_of_map_eq_zero' := fun _ ↦ eq_zero_of_lipschitzConst_eq_zero }
+
 theorem norm_def (f : LipZero M o) : ‖f‖ = lipschitzConst f := rfl
+
 /-- Real normed space structure on `LipZero M o`. -/
 instance instNormedSpace : NormedSpace ℝ (LipZero M o) where
   norm_smul_le c f := by rw [norm_def, norm_def, Real.norm_eq_abs, lipschitzConst_smul]
+
 /-- An element of `LipZero M o` lies in the closed unit ball iff it is `1`-Lipschitz. -/
 theorem norm_le_one_iff_lipschitzWith (f : LipZero M o) : ‖f‖ ≤ 1 ↔ LipschitzWith 1 f := by
   rw [norm_def, lipschitzConst_le_iff f zero_le_one]
   exact ⟨fun h ↦ LipschitzWith.of_dist_le_mul fun x y ↦ by simpa [Real.dist_eq] using h x y,
     fun h x y ↦ by simpa [Real.dist_eq] using h.dist_le_mul x y⟩
+
 /-- Every `f : LipZero M o` is integrable against any law in `TauCeti.WassersteinSpace 1 M`. -/
 theorem integrable [MeasurableSpace M] [OpensMeasurableSpace M] (μ : TauCeti.WassersteinSpace 1 M)
     (f : LipZero M o) : Integrable (fun x ↦ f x) ((μ : ProbabilityMeasure M) : Measure M) :=
@@ -774,6 +868,7 @@ def wassersteinToDual (o : M) (μ : TauCeti.WassersteinSpace 1 M) :
         (integral_mono (f.integrable μ).abs (hdist.const_mul ‖f‖)
           fun x ↦ f.abs_apply_le_lipschitzConst_mul_dist x).trans_eq (by
             rw [integral_const_mul, mul_comm])
+
 @[simp, grind =] theorem wassersteinToDual_apply (o : M) (μ : TauCeti.WassersteinSpace 1 M)
     (f : LipZero M o) :
     wassersteinToDual o μ f = ∫ x, f x ∂((μ : ProbabilityMeasure M) : Measure M) := rfl
@@ -849,10 +944,12 @@ if it is `C`-Lipschitz with respect to the $1$-Wasserstein metric and fixes ever
 def IsLipschitzBarycenter (X : Type*) [MetricSpace X] (C : ℝ≥0)
     (β : FiniteProbMeasure X → X) : Prop :=
   LipschitzWith C β ∧ ∀ x : X, β (FiniteProbMeasure.dirac x) = x
+
 theorem isLipschitzBarycenter_def (X : Type*) [MetricSpace X] (C : ℝ≥0)
     (β : FiniteProbMeasure X → X) :
     IsLipschitzBarycenter X C β =
       (LipschitzWith C β ∧ ∀ x : X, β (FiniteProbMeasure.dirac x) = x) := rfl
+
 @[simp, grind =] theorem isLipschitzBarycenter_iff (X : Type*) [MetricSpace X] (C : ℝ≥0)
     (β : FiniteProbMeasure X → X) :
     IsLipschitzBarycenter X C β ↔
@@ -862,15 +959,19 @@ theorem isLipschitzBarycenter_def (X : Type*) [MetricSpace X] (C : ℝ≥0)
 barycenter `β : FiniteProbMeasure X → X`. -/
 def HasLipschitzBarycenter (X : Type*) [MetricSpace X] (C : ℝ≥0) : Prop :=
   ∃ β : FiniteProbMeasure X → X, IsLipschitzBarycenter X C β
+
 theorem hasLipschitzBarycenter_def (X : Type*) [MetricSpace X] (C : ℝ≥0) :
     HasLipschitzBarycenter X C =
       (∃ β : FiniteProbMeasure X → X, IsLipschitzBarycenter X C β) := rfl
+
 @[simp, grind =] theorem hasLipschitzBarycenter_iff (X : Type*) [MetricSpace X] (C : ℝ≥0) :
     HasLipschitzBarycenter X C ↔
       ∃ β : FiniteProbMeasure X → X, IsLipschitzBarycenter X C β := Iff.rfl
+
 theorem IsLipschitzBarycenter.mono {X : Type*} [MetricSpace X] {C C' : ℝ≥0}
     {β : FiniteProbMeasure X → X} (h : IsLipschitzBarycenter X C β) (hCC' : C ≤ C') :
     IsLipschitzBarycenter X C' β := ⟨h.1.weaken hCC', h.2⟩
+
 theorem HasLipschitzBarycenter.mono {X : Type*} [MetricSpace X] {C C' : ℝ≥0}
     (h : HasLipschitzBarycenter X C) (hCC' : C ≤ C') : HasLipschitzBarycenter X C' :=
   let ⟨β, hβ⟩ := h; ⟨β, hβ.mono hCC'⟩
@@ -878,11 +979,14 @@ theorem HasLipschitzBarycenter.mono {X : Type*} [MetricSpace X] {C C' : ℝ≥0}
 /-- The canonical linear expectation barycenter `μ ↦ ∑ x, μ(x) • x` on a real normed space `E`. -/
 def linearBarycenter (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (μ : FiniteProbMeasure E) : E := μ.toFun.sum (fun x w ↦ w • x)
+
 theorem linearBarycenter_def (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (μ : FiniteProbMeasure E) : linearBarycenter E μ = μ.toFun.sum (fun x w ↦ w • x) := rfl
+
 @[simp, grind =] theorem linearBarycenter_dirac (E : Type*) [NormedAddCommGroup E]
     [NormedSpace ℝ E] (x : E) : linearBarycenter E (FiniteProbMeasure.dirac x) = x := by
   simp [linearBarycenter_def]
+
 @[simp] theorem linearBarycenter_convexComb (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (μ ν : FiniteProbMeasure E) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     linearBarycenter E (μ.convexComb ν ht0 ht1) =
@@ -892,6 +996,7 @@ theorem linearBarycenter_def (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ
     Finsupp.sum_smul_index' (fun x ↦ zero_smul ℝ x),
     Finsupp.sum_smul_index' (fun x ↦ zero_smul ℝ x)]
   simp only [smul_eq_mul, mul_smul, Finsupp.sum, ← Finset.smul_sum, linearBarycenter_def]
+
 /-- The linear expectation map is a `1`-Lipschitz barycenter on every real normed space `E`. -/
 theorem isLipschitzBarycenter_linearBarycenter (E : Type*) [NormedAddCommGroup E]
     [NormedSpace ℝ E] : IsLipschitzBarycenter E 1 (linearBarycenter E) := by
@@ -906,6 +1011,7 @@ theorem isLipschitzBarycenter_linearBarycenter (E : Type*) [NormedAddCommGroup E
   simp_rw [← smul_sub]
   exact (norm_sum_le _ _).trans_eq <| Finset.sum_congr rfl fun p _ ↦ by
     dsimp only; rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hπ.1 p), dist_eq_norm]
+
 /-- Every real normed space admits a `1`-Lipschitz barycenter. -/
 theorem hasLipschitzBarycenter_normedSpace (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
     HasLipschitzBarycenter E 1 := ⟨linearBarycenter E, isLipschitzBarycenter_linearBarycenter E⟩
@@ -917,25 +1023,30 @@ section Witnesses
 /-- Positive witness: `ℝ` admits a `1`-Lipschitz barycenter. -/
 theorem hasLipschitzBarycenter_real : HasLipschitzBarycenter ℝ 1 :=
   hasLipschitzBarycenter_normedSpace ℝ
+
 /-- Explicit midpoint evaluation of `linearBarycenter ℝ` on `(1/2) δ₀ + (1/2) δ₂`. -/
 theorem linearBarycenter_real_midpoint :
     linearBarycenter ℝ ((FiniteProbMeasure.dirac (0 : ℝ)).convexComb (FiniteProbMeasure.dirac 2)
       (t := 1 / 2) (by norm_num) (by norm_num)) = 1 := by
   rw [linearBarycenter_convexComb, linearBarycenter_dirac, linearBarycenter_dirac]; norm_num
+
 /-- Nonzero norm witness in `ZeroMassSignedMeasure ℝ`: `‖δ₀ - δ₁‖ = 1`. -/
 theorem norm_ofSub_dirac_zero_one_real :
     ‖ZeroMassSignedMeasure.ofSub
       (FiniteProbMeasure.dirac (0 : ℝ)) (FiniteProbMeasure.dirac 1)‖ = 1 := by
   rw [← FiniteProbMeasure.dist_eq_krNorm_sub, FiniteProbMeasure.dist_dirac_dirac]; simp
+
 /-- Negative witness: the constant zero map is not a `1`-Lipschitz barycenter on `ℝ`. -/
 theorem not_isLipschitzBarycenter_const_zero_real :
     ¬ IsLipschitzBarycenter ℝ 1 (fun _ ↦ (0 : ℝ)) := by
   rintro ⟨-, hdirac⟩; have h1 := hdirac 1; norm_num at h1
+
 /-- Sharpness witness: `ℝ` does not admit a `0`-Lipschitz barycenter. -/
 theorem not_hasLipschitzBarycenter_zero_real : ¬ HasLipschitzBarycenter ℝ 0 := by
   rintro ⟨β, hlip, hdirac⟩
   have h01 := hlip.dist_le_mul (FiniteProbMeasure.dirac (0 : ℝ)) (FiniteProbMeasure.dirac 1)
   rw [hdirac 0, hdirac 1, NNReal.coe_zero, zero_mul] at h01; norm_num at h01
+
 /-- Negative coupling witness: `0 : ℝ × ℝ →₀ ℝ` is not a coupling of `δ₀` and `δ₁`. -/
 theorem not_isCoupling_zero_dirac_real :
     ¬ FiniteProbMeasure.IsCoupling

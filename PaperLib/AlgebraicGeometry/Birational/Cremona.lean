@@ -150,6 +150,7 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 variable (k : Type u) [Field k]
 
 private abbrev P2Ring := MvPolynomial (Fin 3) k
+
 private abbrev P2Grading := MvPolynomial.homogeneousSubmodule (Fin 3) k
 
 /-- The projective plane `ℙ²_k = Proj k[X₀, X₁, X₂]` over a field `k` is an integral scheme. -/

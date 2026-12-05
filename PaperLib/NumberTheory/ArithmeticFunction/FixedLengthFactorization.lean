@@ -52,11 +52,13 @@ section OrderedFactorizationDefs
 `f : Fin L → ℕ` with `1 < f i` for all `i` and `∏ i, f i = n`. -/
 def fixedLengthFactorizations (L n : ℕ) : Finset (Fin L → ℕ) :=
   (Fintype.piFinset fun _ : Fin L ↦ n.divisors.filter (1 < ·)).filter fun f ↦ ∏ i, f i = n
+
 /-- Definitional unfolding of `Nat.fixedLengthFactorizations`. -/
 theorem fixedLengthFactorizations_def (L n : ℕ) :
     fixedLengthFactorizations L n =
       (Fintype.piFinset fun _ : Fin L ↦ n.divisors.filter (1 < ·)).filter
         fun f ↦ ∏ i, f i = n := by rfl
+
 @[simp, grind =]
 theorem mem_fixedLengthFactorizations {L n : ℕ} {f : Fin L → ℕ} :
     f ∈ fixedLengthFactorizations L n ↔ (∀ i, 1 < f i) ∧ ∏ i, f i = n := by
@@ -71,10 +73,12 @@ theorem mem_fixedLengthFactorizations {L n : ℕ} {f : Fin L → ℕ} :
 `f : Fin L → ℕ` with `(f i).Prime` for all `i` and `∏ i, f i = n`. -/
 def primeOrderedFactorizations (L n : ℕ) : Finset (Fin L → ℕ) :=
   (Fintype.piFinset fun _ : Fin L ↦ n.primeFactors).filter fun f ↦ ∏ i, f i = n
+
 /-- Definitional unfolding of `Nat.primeOrderedFactorizations`. -/
 theorem primeOrderedFactorizations_def (L n : ℕ) :
     primeOrderedFactorizations L n =
       (Fintype.piFinset fun _ : Fin L ↦ n.primeFactors).filter fun f ↦ ∏ i, f i = n := by rfl
+
 @[simp, grind =]
 theorem mem_primeOrderedFactorizations {L n : ℕ} {f : Fin L → ℕ} :
     f ∈ primeOrderedFactorizations L n ↔ (∀ i, (f i).Prime) ∧ ∏ i, f i = n := by
@@ -90,11 +94,13 @@ consisting of tuples `f : Fin L → ℕ` with `1 < f i`, `Squarefree (f i)`, and
 def sqfreeOrderedFactorizations (L n : ℕ) : Finset (Fin L → ℕ) :=
   (Fintype.piFinset fun _ : Fin L ↦ n.divisors.filter fun d ↦ 1 < d ∧ Squarefree d).filter
     fun f ↦ ∏ i, f i = n
+
 /-- Definitional unfolding of `Nat.sqfreeOrderedFactorizations`. -/
 theorem sqfreeOrderedFactorizations_def (L n : ℕ) :
     sqfreeOrderedFactorizations L n =
       (Fintype.piFinset fun _ : Fin L ↦ n.divisors.filter fun d ↦ 1 < d ∧ Squarefree d).filter
         fun f ↦ ∏ i, f i = n := by rfl
+
 @[simp, grind =]
 theorem mem_sqfreeOrderedFactorizations {L n : ℕ} {f : Fin L → ℕ} :
     f ∈ sqfreeOrderedFactorizations L n ↔
@@ -113,12 +119,14 @@ theorem primeOrderedFactorizations_subset_sqfreeOrderedFactorizations (L n : ℕ
     primeOrderedFactorizations L n ⊆ sqfreeOrderedFactorizations L n := fun _ hf ↦ by
   rw [mem_primeOrderedFactorizations] at hf
   exact mem_sqfreeOrderedFactorizations.mpr ⟨fun i ↦ ⟨(hf.1 i).one_lt, (hf.1 i).squarefree⟩, hf.2⟩
+
 /-- Every ordered square-free non-trivial factorization of `n` is an ordered non-trivial
 factorization. -/
 theorem sqfreeOrderedFactorizations_subset_fixedLengthFactorizations (L n : ℕ) :
     sqfreeOrderedFactorizations L n ⊆ fixedLengthFactorizations L n := fun _ hf ↦ by
   rw [mem_sqfreeOrderedFactorizations] at hf
   exact mem_fixedLengthFactorizations.mpr ⟨fun i ↦ (hf.1 i).1, hf.2⟩
+
 /-- Every ordered prime factorization of `n` is an ordered non-trivial factorization. -/
 theorem primeOrderedFactorizations_subset_fixedLengthFactorizations (L n : ℕ) :
     primeOrderedFactorizations L n ⊆ fixedLengthFactorizations L n :=
@@ -134,10 +142,12 @@ theorem fixedLengthFactorizations_zero_right (L : ℕ) : fixedLengthFactorizatio
   refine Finset.eq_empty_iff_forall_notMem.mpr fun f hf ↦ ?_
   rw [mem_fixedLengthFactorizations] at hf
   exact (Finset.prod_ne_zero_iff.mpr fun i _ ↦ (zero_lt_one.trans (hf.1 i)).ne') hf.2
+
 @[simp, grind =]
 theorem primeOrderedFactorizations_zero_right (L : ℕ) : primeOrderedFactorizations L 0 = ∅ :=
   Finset.subset_empty.mp ((primeOrderedFactorizations_subset_fixedLengthFactorizations L 0).trans_eq
     (fixedLengthFactorizations_zero_right L))
+
 @[simp, grind =]
 theorem sqfreeOrderedFactorizations_zero_right (L : ℕ) : sqfreeOrderedFactorizations L 0 = ∅ :=
   Finset.subset_empty.mp
@@ -150,6 +160,7 @@ theorem fixedLengthFactorizations_zero_one : fixedLengthFactorizations 0 1 = {Fi
   ext f
   rw [mem_fixedLengthFactorizations, Finset.mem_singleton, Subsingleton.elim f Fin.elim0]
   simp
+
 /-- At length `0` and `n ≠ 1`, `fixedLengthFactorizations 0 n` is empty. -/
 theorem fixedLengthFactorizations_zero_of_ne_one {n : ℕ} (hn : n ≠ 1) :
     fixedLengthFactorizations 0 n = ∅ := by ext f; simp [hn.symm]
@@ -160,11 +171,13 @@ theorem card_fixedLengthFactorizations_zero (n : ℕ) :
   split_ifs with hn
   · subst hn; rw [fixedLengthFactorizations_zero_one, Finset.card_singleton]
   · rw [fixedLengthFactorizations_zero_of_ne_one hn, Finset.card_empty]
+
 @[simp, grind =]
 theorem card_primeOrderedFactorizations_zero (n : ℕ) :
     #(primeOrderedFactorizations 0 n) = if n = 1 then 1 else 0 := by
   have h : primeOrderedFactorizations 0 n = fixedLengthFactorizations 0 n := by ext f; simp
   rw [h, card_fixedLengthFactorizations_zero]
+
 @[simp, grind =]
 theorem card_sqfreeOrderedFactorizations_zero (n : ℕ) :
     #(sqfreeOrderedFactorizations 0 n) = if n = 1 then 1 else 0 := by
@@ -178,11 +191,13 @@ theorem fixedLengthFactorizations_succ_one (L : ℕ) : fixedLengthFactorizations
   have hdvd : f 0 ∣ ∏ i, f i := Finset.dvd_prod_of_mem f (Finset.mem_univ 0)
   rw [hf.2] at hdvd
   exact (Nat.dvd_one.mp hdvd ▸ hf.1 0).false
+
 @[simp, grind =]
 theorem primeOrderedFactorizations_succ_one (L : ℕ) : primeOrderedFactorizations (L + 1) 1 = ∅ :=
   Finset.subset_empty.mp
     ((primeOrderedFactorizations_subset_fixedLengthFactorizations (L + 1) 1).trans_eq
       (fixedLengthFactorizations_succ_one L))
+
 @[simp, grind =]
 theorem sqfreeOrderedFactorizations_succ_one (L : ℕ) : sqfreeOrderedFactorizations (L + 1) 1 = ∅ :=
   Finset.subset_empty.mp
@@ -220,10 +235,12 @@ private lemma card_singleton_or_empty_one (P : ℕ → Prop) [DecidablePred P]
 theorem card_fixedLengthFactorizations_one (n : ℕ) :
     #(fixedLengthFactorizations 1 n) = if 1 < n then 1 else 0 :=
   card_singleton_or_empty_one (1 < ·) (fun _ _ ↦ mem_fixedLengthFactorizations) n
+
 @[simp, grind =]
 theorem card_primeOrderedFactorizations_one (n : ℕ) :
     #(primeOrderedFactorizations 1 n) = if n.Prime then 1 else 0 :=
   card_singleton_or_empty_one Nat.Prime (fun _ _ ↦ mem_primeOrderedFactorizations) n
+
 @[simp, grind =]
 theorem card_sqfreeOrderedFactorizations_one (n : ℕ) :
     #(sqfreeOrderedFactorizations 1 n) = if 1 < n ∧ Squarefree n then 1 else 0 :=
@@ -253,12 +270,14 @@ theorem le_cardFactors_of_mem_fixedLengthFactorizations {L n : ℕ} {f : Fin L �
     L = ∑ _i : Fin L, 1 := by simp
     _ ≤ ∑ i : Fin L, ArithmeticFunction.cardFactors (f i) :=
       Finset.sum_le_sum fun i _ ↦ ArithmeticFunction.cardFactors_pos_iff_one_lt.mpr (hf.1 i)
+
 /-- If `Ω(n) < L`, then `fixedLengthFactorizations L n` is empty. -/
 theorem fixedLengthFactorizations_eq_empty_of_cardFactors_lt {L n : ℕ}
     (hL : ArithmeticFunction.cardFactors n < L) :
     fixedLengthFactorizations L n = ∅ :=
   Finset.eq_empty_iff_forall_notMem.mpr fun _ hf ↦
     (le_cardFactors_of_mem_fixedLengthFactorizations hf).not_gt hL
+
 /-- If `Ω(n) < L`, then `sqfreeOrderedFactorizations L n` is empty. -/
 theorem sqfreeOrderedFactorizations_eq_empty_of_cardFactors_lt {L n : ℕ}
     (hL : ArithmeticFunction.cardFactors n < L) :
@@ -274,6 +293,7 @@ theorem eq_cardFactors_of_mem_primeOrderedFactorizations {L n : ℕ} {f : Fin L 
   rw [mem_primeOrderedFactorizations] at hf
   rw [← hf.2, cardFactors_prod Finset.univ f fun i _ ↦ (hf.1 i).ne_zero]
   simp [ArithmeticFunction.cardFactors_apply_prime, hf.1]
+
 /-- Whenever `L ≠ Ω(n)`, `primeOrderedFactorizations L n` is empty. -/
 theorem primeOrderedFactorizations_eq_empty_of_ne_cardFactors {L n : ℕ}
     (hL : L ≠ ArithmeticFunction.cardFactors n) :
@@ -300,6 +320,7 @@ theorem fixedLengthFactorizations_cardFactors_eq_primeOrderedFactorizations (n :
   exact mem_primeOrderedFactorizations.mpr
     ⟨fun i ↦ ArithmeticFunction.cardFactors_eq_one_iff_prime.mp (heq i (Finset.mem_univ i)).symm,
       hf.2⟩
+
 /-- At the maximal length `L = Ω(n)`, ordered square-free non-trivial factorizations coincide with
 ordered prime factorizations. -/
 theorem sqfreeOrderedFactorizations_cardFactors_eq_primeOrderedFactorizations (n : ℕ) :
@@ -384,15 +405,18 @@ def fixedLengthFactorizationsSuccEquiv (L n : ℕ) :
     rcases x with ⟨⟨⟨a, b⟩, hab⟩, ⟨g, hg⟩⟩
     change g ∈ fixedLengthFactorizations L b at hg
     obtain ⟨_, rfl⟩ := mem_fixedLengthFactorizations.mp hg; rfl
+
 @[simp]
 theorem fixedLengthFactorizationsSuccEquiv_apply_fst (L n : ℕ)
     (f : fixedLengthFactorizations (L + 1) n) :
     ((fixedLengthFactorizationsSuccEquiv L n f).1 : ℕ × ℕ) = (f.1 0, ∏ i : Fin L, f.1 i.succ) := by
   rfl
+
 @[simp]
 theorem fixedLengthFactorizationsSuccEquiv_apply_snd (L n : ℕ)
     (f : fixedLengthFactorizations (L + 1) n) :
     ((fixedLengthFactorizationsSuccEquiv L n f).2 : Fin L → ℕ) = Fin.tail f.1 := by rfl
+
 @[simp]
 theorem fixedLengthFactorizationsSuccEquiv_symm_apply (L n : ℕ)
     (x : Σ ab : n.divisorsAntidiagonal.filter (fun x ↦ 1 < x.1),
@@ -407,6 +431,7 @@ theorem card_fixedLengthFactorizations_succ_eq_sum_divisorsAntidiagonal (L n : �
       ∑ ab ∈ n.divisorsAntidiagonal with 1 < ab.1, #(fixedLengthFactorizations L ab.2) :=
   card_factorizations_succ_aux (fun d ↦ 1 < d) (fun _ hd ↦ (zero_lt_one.trans hd).ne')
     (fun _ _ _ ↦ mem_fixedLengthFactorizations) L n
+
 /-- Divisor-sum recurrence for `#(fixedLengthFactorizations (L + 1) n)`. -/
 theorem card_fixedLengthFactorizations_succ (L n : ℕ) :
     #(fixedLengthFactorizations (L + 1) n) =
@@ -441,15 +466,18 @@ def sqfreeOrderedFactorizationsSuccEquiv (L n : ℕ) :
     rcases x with ⟨⟨⟨a, b⟩, hab⟩, ⟨g, hg⟩⟩
     change g ∈ sqfreeOrderedFactorizations L b at hg
     obtain ⟨_, rfl⟩ := mem_sqfreeOrderedFactorizations.mp hg; rfl
+
 @[simp]
 theorem sqfreeOrderedFactorizationsSuccEquiv_apply_fst (L n : ℕ)
     (f : sqfreeOrderedFactorizations (L + 1) n) :
     ((sqfreeOrderedFactorizationsSuccEquiv L n f).1 : ℕ × ℕ) = (f.1 0, ∏ i : Fin L, f.1 i.succ) :=
   by rfl
+
 @[simp]
 theorem sqfreeOrderedFactorizationsSuccEquiv_apply_snd (L n : ℕ)
     (f : sqfreeOrderedFactorizations (L + 1) n) :
     ((sqfreeOrderedFactorizationsSuccEquiv L n f).2 : Fin L → ℕ) = Fin.tail f.1 := by rfl
+
 @[simp]
 theorem sqfreeOrderedFactorizationsSuccEquiv_symm_apply (L n : ℕ)
     (x : Σ ab : n.divisorsAntidiagonal.filter (fun x ↦ 1 < x.1 ∧ Squarefree x.1),
@@ -464,6 +492,7 @@ theorem card_sqfreeOrderedFactorizations_succ_eq_sum_divisorsAntidiagonal (L n :
         #(sqfreeOrderedFactorizations L ab.2) :=
   card_factorizations_succ_aux (fun d ↦ 1 < d ∧ Squarefree d)
     (fun _ hd ↦ (zero_lt_one.trans hd.1).ne') (fun _ _ _ ↦ mem_sqfreeOrderedFactorizations) L n
+
 /-- Divisor-sum recurrence for `#(sqfreeOrderedFactorizations (L + 1) n)`. -/
 theorem card_sqfreeOrderedFactorizations_succ (L n : ℕ) :
     #(sqfreeOrderedFactorizations (L + 1) n) =
@@ -499,15 +528,18 @@ def primeOrderedFactorizationsSuccEquiv (L n : ℕ) :
     rcases x with ⟨⟨⟨a, b⟩, hab⟩, ⟨g, hg⟩⟩
     change g ∈ primeOrderedFactorizations L b at hg
     obtain ⟨_, rfl⟩ := mem_primeOrderedFactorizations.mp hg; rfl
+
 @[simp]
 theorem primeOrderedFactorizationsSuccEquiv_apply_fst (L n : ℕ)
     (f : primeOrderedFactorizations (L + 1) n) :
     ((primeOrderedFactorizationsSuccEquiv L n f).1 : ℕ × ℕ) = (f.1 0, ∏ i : Fin L, f.1 i.succ) :=
   by rfl
+
 @[simp]
 theorem primeOrderedFactorizationsSuccEquiv_apply_snd (L n : ℕ)
     (f : primeOrderedFactorizations (L + 1) n) :
     ((primeOrderedFactorizationsSuccEquiv L n f).2 : Fin L → ℕ) = Fin.tail f.1 := by rfl
+
 @[simp]
 theorem primeOrderedFactorizationsSuccEquiv_symm_apply (L n : ℕ)
     (x : Σ ab : n.divisorsAntidiagonal.filter (fun x ↦ x.1.Prime),
@@ -609,6 +641,7 @@ theorem card_primeOrderedFactorizations_cardFactors_eq_finsupp_multinomial {n : 
       n.factorization.multinomial := by
   rw [card_primeOrderedFactorizations_cardFactors hn, Finsupp.multinomial_eq,
     Nat.support_factorization]
+
 /-- For a square-free integer `n`, `#(primeOrderedFactorizations (Ω n) n) = (Ω n)!`. -/
 theorem card_primeOrderedFactorizations_of_squarefree {n : ℕ} (hn : Squarefree n) :
     #(primeOrderedFactorizations (ArithmeticFunction.cardFactors n) n) =

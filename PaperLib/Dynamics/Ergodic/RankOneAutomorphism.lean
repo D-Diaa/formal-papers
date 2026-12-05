@@ -24,19 +24,24 @@ namespace RankOne
 
 /-- Lebesgue measure restricted to the closed nonnegative half-line `[0, ∞)`. -/
 noncomputable def halfLineVolume : Measure ℝ := volume.restrict (Set.Ici (0 : ℝ))
+
 lemma halfLineVolume_def : halfLineVolume = volume.restrict (Set.Ici (0 : ℝ)) := by rfl
+
 private lemma ae_eq_inter_left {μ : Measure ℝ} {A B C : Set ℝ} (h : B =ᵐ[μ] C) :
     (A ∩ B : Set ℝ) =ᵐ[μ] (A ∩ C : Set ℝ) := by
   filter_upwards [h] with x hx; exact and_congr_right fun _ ↦ hx
+
 private noncomputable def piecewiseShift (S : ℕ → Set ℝ) (δ : ℕ → ℝ) : ℕ → ℝ → ℝ
   | 0, x => x
   | k + 1, x => by classical exact if x ∈ S k then x + δ k else piecewiseShift S δ k x
+
 private lemma measurable_piecewiseShift {S : ℕ → Set ℝ} (hS : ∀ k, MeasurableSet (S k))
     (δ : ℕ → ℝ) : ∀ k, Measurable (piecewiseShift S δ k)
   | 0 => measurable_id
   | k + 1 => by
     classical
     exact Measurable.ite (hS k) (measurable_id.add_const _) (measurable_piecewiseShift hS δ k)
+
 private lemma piecewiseShift_apply {S : ℕ → Set ℝ} (δ : ℕ → ℝ) {l n : ℕ} {x : ℝ}
     (hdis : (Finset.range n : Set ℕ).PairwiseDisjoint S) (hl : l < n) (hx : x ∈ S l) :
     ∀ k, l < k → k ≤ n → piecewiseShift S δ k x = x + δ l
@@ -50,6 +55,7 @@ private lemma piecewiseShift_apply {S : ℕ → Set ℝ} (δ : ℕ → ℝ) {l n
           (Finset.mem_coe.mpr (Finset.mem_range.mpr (by omega))) heq) hx hxk
       simp only [hnot, ↓reduceIte]
       exact piecewiseShift_apply δ hdis hl hx k (by omega) (by omega)
+
 private lemma measurable_of_cover {U : ℕ → Set ℝ} {f : ℕ → ℝ → ℝ} {g : ℝ → ℝ}
     (hUm : ∀ j, MeasurableSet (U j)) (hfm : ∀ j, Measurable (f j))
     (hfg : ∀ j x, x ∈ U j → g x = f j x) (hrest : ∀ x, x ∉ ⋃ j, U j → g x = x) :
@@ -77,6 +83,7 @@ theorem halfLineVolume_level (T : Tower) {j l : ℕ} (hl : l < T.height j) :
     (T.level_subset_towerSet hl).trans fun x hx ↦ ((T.mem_towerSet_iff j x).mp hx).1
   rw [halfLineVolume_def, Measure.restrict_apply (T.measurableSet_level j l),
     Set.inter_eq_left.mpr hsub, T.volume_level j l]
+
 /-- The stage-`j` base has `halfLineVolume` equal to `ENNReal.ofReal (T.width j)`. -/
 theorem halfLineVolume_base (T : Tower) (j : ℕ) :
     halfLineVolume (T.base j) = ENNReal.ofReal (T.width j) := by
@@ -86,8 +93,10 @@ theorem halfLineVolume_base (T : Tower) (j : ℕ) :
 onto `T.level j (l + 1)` and fixing all other points. -/
 noncomputable def stageMap (T : Tower) (j : ℕ) (x : ℝ) : ℝ :=
   piecewiseShift (T.level j) (fun l ↦ T.levelLeft j (l + 1) - T.levelLeft j l) (T.height j - 1) x
+
 lemma measurable_stageMap (T : Tower) (j : ℕ) : Measurable (T.stageMap j) :=
   measurable_piecewiseShift (T.measurableSet_level j) _ (T.height j - 1)
+
 /-- Explicit translation formula for `T.stageMap j` on non-top levels. -/
 theorem stageMap_apply_of_mem (T : Tower) {j l : ℕ} {x : ℝ}
     (hl : l + 1 < T.height j) (hx : x ∈ T.level j l) :
@@ -95,10 +104,12 @@ theorem stageMap_apply_of_mem (T : Tower) {j l : ℕ} {x : ℝ}
   piecewiseShift_apply _ ((T.pairwiseDisjoint_level j).subset
     (Finset.coe_subset.mpr (Finset.range_mono (Nat.sub_le _ _))))
     (by omega) hx _ (by omega) le_rfl
+
 private lemma stageMap_mem_level_succ (T : Tower) {j l : ℕ} {x : ℝ}
     (hl : l + 1 < T.height j) (hx : x ∈ T.level j l) : T.stageMap j x ∈ T.level j (l + 1) := by
   rw [T.stageMap_apply_of_mem hl hx, level_def]; rw [level_def] at hx
   exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+
 /-- Stagewise consistency: on any non-top level of stage `j`, `T.stageMap (j + 1)` agrees with
 `T.stageMap j`. -/
 theorem stageMap_succ_eq (T : Tower) {j l : ℕ} {x : ℝ}
@@ -109,6 +120,7 @@ theorem stageMap_succ_eq (T : Tower) {j l : ℕ} {x : ℝ}
   have := T.colOffset_add_height_lt_succ i.isLt; have := T.colOffset_succ_le_height i.isLt
   rw [T.stageMap_apply_of_mem (by omega) hxi, T.stageMap_apply_of_mem hl hx,
     add_assoc, T.levelLeft_succ_col i.isLt hl, T.levelLeft_succ_col i.isLt hl']; ring
+
 /-- Coverage: because every subcolumn receives at least one spacer, every point of `T.towerSet j`
 lies in a non-top level of stage `j + 1`. -/
 theorem mem_level_succ_of_mem_towerSet (T : Tower) {j : ℕ} {x : ℝ} (hx : x ∈ T.towerSet j) :
@@ -118,6 +130,7 @@ theorem mem_level_succ_of_mem_towerSet (T : Tower) {j : ℕ} {x : ℝ} (hx : x �
   rcases hxr with ⟨i, hxi⟩
   have := T.colOffset_add_height_lt_succ i.isLt; have := T.colOffset_succ_le_height i.isLt
   exact ⟨T.colOffset j i + r, by omega, hxi⟩
+
 private lemma stageMap_eq_of_le (T : Tower) {j k l : ℕ} {x : ℝ}
     (hl : l + 1 < T.height j) (hx : x ∈ T.level j l) (hjk : j ≤ k) :
     T.stageMap k x = T.stageMap j x := by
@@ -135,18 +148,22 @@ private lemma stageMap_eq_of_le (T : Tower) {j k l : ℕ} {x : ℝ}
 private noncomputable def stageInv (T : Tower) (j : ℕ) (y : ℝ) : ℝ :=
   piecewiseShift (fun l ↦ T.level j (l + 1))
     (fun l ↦ T.levelLeft j l - T.levelLeft j (l + 1)) (T.height j - 1) y
+
 private lemma measurable_stageInv (T : Tower) (j : ℕ) : Measurable (T.stageInv j) :=
   measurable_piecewiseShift (fun l ↦ T.measurableSet_level j (l + 1)) _ (T.height j - 1)
+
 private lemma stageInv_apply_of_mem (T : Tower) {j l : ℕ} {y : ℝ}
     (hl : l + 1 < T.height j) (hy : y ∈ T.level j (l + 1)) :
     T.stageInv j y = y + (T.levelLeft j l - T.levelLeft j (l + 1)) :=
   piecewiseShift_apply (S := fun l ↦ T.level j (l + 1)) _ (fun _ h₁ _ h₂ hne ↦ by
     rw [Finset.coe_range, Set.mem_Iio] at h₁ h₂
     exact T.disjoint_level (by omega) (by omega) (by omega)) (by omega) hy _ (by omega) le_rfl
+
 private lemma stageInv_mem_level (T : Tower) {j l : ℕ} {y : ℝ}
     (hl : l + 1 < T.height j) (hy : y ∈ T.level j (l + 1)) : T.stageInv j y ∈ T.level j l := by
   rw [T.stageInv_apply_of_mem hl hy, level_def]; rw [level_def] at hy
   exact ⟨by linarith [hy.1], by linarith [hy.2]⟩
+
 private lemma stageInv_eq_of_le (T : Tower) {j k l : ℕ} {y : ℝ}
     (hl : l + 1 < T.height j) (hy : y ∈ T.level j (l + 1)) (hjk : j ≤ k) :
     T.stageInv k y = T.stageInv j y := by
@@ -169,16 +186,19 @@ private lemma notMem_base_of_mem_level_succ (T : Tower) {j l : ℕ} {y : ℝ}
     (hl : l + 1 < T.height j) (hy : y ∈ T.level j (l + 1)) : y ∉ T.base j := fun hyb ↦ by
   rw [T.base_def] at hyb
   exact Set.disjoint_left.mp (T.disjoint_level hl (T.height_pos j) (Nat.succ_ne_zero l)) hy hyb
+
 private lemma exists_level_succ_of_mem_diff_base (T : Tower) {j : ℕ} {y : ℝ}
     (hy : y ∈ T.towerSet j \ T.base j) : ∃ l, l + 1 < T.height j ∧ y ∈ T.level j (l + 1) := by
   have hmem := hy.1; rw [← T.biUnion_level_eq_towerSet j, Set.mem_iUnion₂] at hmem
   rcases hmem with ⟨m, hm, hym⟩; rw [Finset.mem_range] at hm
   obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (fun h ↦ hy.2 (by rwa [base_def, ← h]))
   exact ⟨l, hm, hym⟩
+
 private lemma exists_mem_towerSet (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {x : ℝ} (hx : 0 ≤ x) : ∃ j, x ∈ T.towerSet j := by
   obtain ⟨j, hj⟩ := (tendsto_atTop.mp hInf (x + 1)).exists
   exact ⟨j, (T.mem_towerSet_iff j x).mpr ⟨hx, by linarith⟩⟩
+
 private lemma exists_mem_towerSet_diff_base (T : Tower)
     (hInf : Tendsto T.towerMeasure atTop atTop) {y : ℝ} (hy : 0 < y) :
     ∃ j, y ∈ T.towerSet j \ T.base j := by
@@ -195,6 +215,7 @@ is the identity. -/
 noncomputable def rawMap (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) (x : ℝ) : ℝ := by
   classical
   exact if hx : 0 ≤ x then T.stageMap (Nat.find (T.exists_mem_towerSet hInf hx) + 1) x else x
+
 /-- On any non-top level `T.level j l`, `T.rawMap hInf` agrees with `T.stageMap j`. -/
 theorem rawMap_eq_stageMap_of_mem_level (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {j l : ℕ} {x : ℝ} (hl : l + 1 < T.height j) (hx : x ∈ T.level j l) :
@@ -208,12 +229,14 @@ theorem rawMap_eq_stageMap_of_mem_level (T : Tower) (hInf : Tendsto T.towerMeasu
   rcases (Nat.find_min' (T.exists_mem_towerSet hInf hx0) hxt).eq_or_lt with heq | hlt
   · rw [heq]; exact T.stageMap_succ_eq hl hx
   · exact (T.stageMap_eq_of_le hl₀ hxl₀ (Nat.add_one_le_iff.mpr hlt)).symm
+
 /-- On every stage tower set `T.towerSet j`, `T.rawMap hInf` agrees with `T.stageMap (j + 1)`. -/
 theorem rawMap_eq_stageMap_succ_of_mem_towerSet (T : Tower)
     (hInf : Tendsto T.towerMeasure atTop atTop) {j : ℕ} {x : ℝ} (hx : x ∈ T.towerSet j) :
     T.rawMap hInf x = T.stageMap (j + 1) x := by
   obtain ⟨_, hl, hxl⟩ := T.mem_level_succ_of_mem_towerSet hx
   exact T.rawMap_eq_stageMap_of_mem_level hInf hl hxl
+
 /-- The global map `T.rawMap hInf` is Borel measurable. -/
 theorem measurable_rawMap (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) :
     Measurable (T.rawMap hInf) :=
@@ -229,6 +252,7 @@ private noncomputable def rawInv (T : Tower) (hInf : Tendsto T.towerMeasure atTo
   exact if hy : 0 < y then
     T.stageInv (Nat.find (T.exists_mem_towerSet_diff_base hInf hy)) y
   else y
+
 private lemma rawInv_eq_stageInv_of_mem_level_succ (T : Tower)
     (hInf : Tendsto T.towerMeasure atTop atTop) {j l : ℕ} {y : ℝ}
     (hl : l + 1 < T.height j) (hy : y ∈ T.level j (l + 1)) :
@@ -242,6 +266,7 @@ private lemma rawInv_eq_stageInv_of_mem_level_succ (T : Tower)
   obtain ⟨_, hl₀, hyl₀⟩ := T.exists_level_succ_of_mem_diff_base
     (Nat.find_spec (T.exists_mem_towerSet_diff_base hInf hypos))
   exact (T.stageInv_eq_of_le hl₀ hyl₀ (Nat.find_min' _ ⟨hyt, hynot⟩)).symm
+
 private lemma measurable_rawInv (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) :
     Measurable (T.rawInv hInf) :=
   measurable_of_cover (fun j ↦ (T.measurableSet_towerSet j).diff (T.measurableSet_base j))
@@ -252,6 +277,7 @@ private lemma measurable_rawInv (T : Tower) (hInf : Tendsto T.towerMeasure atTop
       have hle : ¬ 0 < y := fun hp ↦
         hy (Set.mem_iUnion.mpr (T.exists_mem_towerSet_diff_base hInf hp))
       simp [rawInv, hle]
+
 private lemma rawMap_mem_Ioi (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {x : ℝ} (hx : 0 ≤ x) : 0 < T.rawMap hInf x := by
   obtain ⟨j, hxt⟩ := T.exists_mem_towerSet hInf hx
@@ -261,6 +287,7 @@ private lemma rawMap_mem_Ioi (T : Tower) (hInf : Tendsto T.towerMeasure atTop at
   exact lt_of_le_of_ne hy0 fun h ↦
     T.notMem_base_of_mem_level_succ hl hy
       (by rw [T.base_eq_Ico, ← h]; exact ⟨le_rfl, T.width_pos (j + 1)⟩)
+
 private lemma rawInv_rawMap_of_nonneg (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {x : ℝ} (hx : 0 ≤ x) : T.rawInv hInf (T.rawMap hInf x) = x := by
   obtain ⟨_, hxt⟩ := T.exists_mem_towerSet hInf hx
@@ -268,6 +295,7 @@ private lemma rawInv_rawMap_of_nonneg (T : Tower) (hInf : Tendsto T.towerMeasure
   rw [T.rawMap_eq_stageMap_of_mem_level hInf hl hxl]; have hy := T.stageMap_mem_level_succ hl hxl
   rw [T.rawInv_eq_stageInv_of_mem_level_succ hInf hl hy,
     T.stageInv_apply_of_mem hl hy, T.stageMap_apply_of_mem hl hxl]; ring
+
 private lemma rawInv_mem_Ici (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {y : ℝ} (hy : 0 < y) : 0 ≤ T.rawInv hInf y := by
   obtain ⟨_, hj⟩ := T.exists_mem_towerSet_diff_base hInf hy
@@ -275,6 +303,7 @@ private lemma rawInv_mem_Ici (T : Tower) (hInf : Tendsto T.towerMeasure atTop at
   rw [T.rawInv_eq_stageInv_of_mem_level_succ hInf hl hyl]
   exact ((T.mem_towerSet_iff _ _).mp
     (T.level_subset_towerSet (Nat.lt_of_succ_lt hl) (T.stageInv_mem_level hl hyl))).1
+
 private lemma rawMap_rawInv_of_pos (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {y : ℝ} (hy : 0 < y) : T.rawMap hInf (T.rawInv hInf y) = y := by
   obtain ⟨_, hj⟩ := T.exists_mem_towerSet_diff_base hInf hy
@@ -377,17 +406,23 @@ theorem measurePreserving_rawMap (T : Tower) (hInf : Tendsto T.towerMeasure atTo
 /-- Forward orbit of `0` under `T.rawMap hInf`. -/
 noncomputable def orbitZero (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) : Set ℝ :=
   Set.range fun k : ℕ ↦ (T.rawMap hInf)^[k] 0
+
 lemma orbitZero_def (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) :
     T.orbitZero hInf = Set.range fun k : ℕ ↦ (T.rawMap hInf)^[k] 0 := by rfl
+
 /-- Zero belongs to `T.orbitZero hInf`. -/
 @[simp] theorem zero_mem_orbitZero (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) :
     (0 : ℝ) ∈ T.orbitZero hInf := ⟨0, rfl⟩
+
 theorem countable_orbitZero (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) :
     (T.orbitZero hInf).Countable := Set.countable_range _
+
 lemma measurableSet_orbitZero (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) :
     MeasurableSet (T.orbitZero hInf) := (T.countable_orbitZero hInf).measurableSet
+
 theorem volume_orbitZero (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) :
     volume (T.orbitZero hInf) = 0 := (T.countable_orbitZero hInf).measure_zero volume
+
 theorem halfLineVolume_orbitZero (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) :
     halfLineVolume (T.orbitZero hInf) = 0 := by
   rw [halfLineVolume_def, Measure.restrict_apply (T.measurableSet_orbitZero hInf)]
@@ -399,6 +434,7 @@ private lemma iterate_rawMap_zero_nonneg (T : Tower) (hInf : Tendsto T.towerMeas
   | k + 1 => by
     rw [Function.iterate_succ_apply']
     exact (T.rawMap_mem_Ioi hInf (T.iterate_rawMap_zero_nonneg hInf k)).le
+
 private lemma rawMap_mem_goodSet (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {x : ℝ} (hx : x ∈ Set.Ici (0 : ℝ) \ T.orbitZero hInf) :
     T.rawMap hInf x ∈ Set.Ici (0 : ℝ) \ T.orbitZero hInf := by
@@ -409,6 +445,7 @@ private lemma rawMap_mem_goodSet (T : Tower) (hInf : Tendsto T.towerMeasure atTo
     dsimp only at hk; rw [Function.iterate_succ_apply'] at hk
     exact hx.2 ⟨k, (T.rawMap_bijOn_Ici_Ioi hInf).injOn
       (T.iterate_rawMap_zero_nonneg hInf k) hx.1 hk⟩
+
 private lemma rawInv_mem_goodSet (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {y : ℝ} (hy : y ∈ Set.Ici (0 : ℝ) \ T.orbitZero hInf) :
     T.rawInv hInf y ∈ Set.Ici (0 : ℝ) \ T.orbitZero hInf := by
@@ -450,29 +487,35 @@ lemma aut_apply_of_mem (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
   classical
   have h : x ∈ Set.Ici (0 : ℝ) \ T.orbitZero hInf := ⟨hx0, hx⟩
   change (if x ∈ Set.Ici (0 : ℝ) \ T.orbitZero hInf then T.rawMap hInf x else x) = _; simp [h]
+
 lemma aut_apply_of_notMem (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {x : ℝ} (hx : x ∉ Set.Ici (0 : ℝ) \ T.orbitZero hInf) : T.aut hInf x = x := by
   classical
   change (if x ∈ Set.Ici (0 : ℝ) \ T.orbitZero hInf then T.rawMap hInf x else x) = _; simp [hx]
+
 private lemma aut_symm_apply_of_mem (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {y : ℝ} (hy : y ∈ Set.Ici (0 : ℝ) \ T.orbitZero hInf) :
     (T.aut hInf).symm y = T.rawInv hInf y := by
   classical
   change (if y ∈ Set.Ici (0 : ℝ) \ T.orbitZero hInf then T.rawInv hInf y else y) = _; simp [hy]
+
 private lemma aut_symm_apply_of_notMem (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {y : ℝ} (hy : y ∉ Set.Ici (0 : ℝ) \ T.orbitZero hInf) : (T.aut hInf).symm y = y := by
   classical
   change (if y ∈ Set.Ici (0 : ℝ) \ T.orbitZero hInf then T.rawInv hInf y else y) = _; simp [hy]
+
 /-- The automorphism `T.aut hInf` fixes `0`. -/
 @[simp] theorem aut_zero (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) :
     T.aut hInf 0 = 0 :=
   T.aut_apply_of_notMem hInf fun h ↦ h.2 (T.zero_mem_orbitZero hInf)
+
 /-- The automorphism `T.aut hInf` preserves nonnegativity. -/
 theorem aut_nonneg (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {x : ℝ} (hx : 0 ≤ x) : 0 ≤ T.aut hInf x := by
   by_cases h : x ∈ Set.Ici (0 : ℝ) \ T.orbitZero hInf
   · rw [T.aut_apply_of_mem hInf h.1 h.2]; exact (T.rawMap_mem_Ioi hInf h.1).le
   · rw [T.aut_apply_of_notMem hInf h]; exact hx
+
 /-- The inverse automorphism `(T.aut hInf).symm` preserves nonnegativity. -/
 theorem aut_symm_nonneg (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {y : ℝ} (hy : 0 ≤ y) : 0 ≤ (T.aut hInf).symm y := by
@@ -488,11 +531,13 @@ theorem aut_ae_eq_rawMap (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     exact Eventually.of_forall fun _ hx ↦ hx
   filter_upwards [h1, compl_mem_ae_iff.mpr (T.halfLineVolume_orbitZero hInf)] with _ hx0 hx using
     T.aut_apply_of_mem hInf hx0 hx
+
 /-- The automorphism `T.aut hInf` preserves `halfLineVolume`. -/
 theorem measurePreserving_aut (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) :
     MeasurePreserving (T.aut hInf) halfLineVolume halfLineVolume :=
   ⟨(T.aut hInf).measurable, by
     rw [Measure.map_congr (T.aut_ae_eq_rawMap hInf), (T.measurePreserving_rawMap hInf).map_eq]⟩
+
 /-- The inverse automorphism `(T.aut hInf).symm` preserves `halfLineVolume`. -/
 theorem measurePreserving_aut_symm (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop) :
     MeasurePreserving (T.aut hInf).symm halfLineVolume halfLineVolume :=
@@ -507,6 +552,7 @@ theorem aut_iterate_image_eq_preimage (T : Tower)
   have hR := Function.RightInverse.iterate (T.aut hInf).apply_symm_apply k
   ext y; exact ⟨fun ⟨x, hxs, hxy⟩ ↦ by rw [Set.mem_preimage, ← hxy, hL x]; exact hxs,
     fun hy ↦ ⟨((T.aut hInf).symm^[k]) y, hy, hR y⟩⟩
+
 /-- Exact one-step action of `T.aut hInf` on non-top levels away from `T.orbitZero hInf`. -/
 theorem aut_image_level_diff_orbitZero (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {j l : ℕ} (hl : l + 1 < T.height j) :
@@ -526,6 +572,7 @@ theorem aut_image_level_diff_orbitZero (T : Tower) (hInf : Tendsto T.towerMeasur
       exact T.stageInv_mem_level hl hyl
     · rw [T.aut_symm_apply_of_mem hInf ⟨hy0, hynot⟩]
       exact (T.rawInv_mem_goodSet hInf ⟨hy0, hynot⟩).2
+
 /-- Exact `k`-step action of `T.aut hInf` on levels away from `T.orbitZero hInf`. -/
 theorem aut_iterate_image_level_diff_orbitZero (T : Tower)
     (hInf : Tendsto T.towerMeasure atTop atTop) {j l k : ℕ} (hlk : l + k < T.height j) :
@@ -536,6 +583,7 @@ theorem aut_iterate_image_level_diff_orbitZero (T : Tower)
   | succ k ih =>
     rw [Function.iterate_succ', Set.image_comp, ih (by omega),
       T.aut_image_level_diff_orbitZero hInf (by omega), add_assoc]
+
 /-- Almost-everywhere `k`-step image of a tower level under `T.aut hInf`. -/
 theorem aut_iterate_level_ae (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {j l k : ℕ} (hlk : l + k < T.height j) :
@@ -554,6 +602,7 @@ theorem aut_iterate_level_ae (T : Tower) (hInf : Tendsto T.towerMeasure atTop at
     rcases (show y ∈ ((T.aut hInf)^[k]) '' (T.level j l \ T.orbitZero hInf) from
       hdiff.symm ▸ ⟨hy.1, hnot⟩) with ⟨x, hxl, rfl⟩
     exact hy.2 ⟨x, hxl.1, rfl⟩
+
 /-- Almost-everywhere one-step image of a non-top tower level under `T.aut hInf`. -/
 theorem aut_image_level_ae (T : Tower) (hInf : Tendsto T.towerMeasure atTop atTop)
     {j l : ℕ} (hl : l + 1 < T.height j) :

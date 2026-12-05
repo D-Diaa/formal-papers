@@ -37,8 +37,10 @@ variable {A B : Type*}
 that `a (n + p) = a n` for all `n ≥ N`. -/
 def IsEventuallyPeriodic (a : ℕ → A) : Prop :=
   ∃ p : ℕ, 1 ≤ p ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → a (n + p) = a n
+
 theorem isEventuallyPeriodic_def (a : ℕ → A) :
     IsEventuallyPeriodic a = (∃ p : ℕ, 1 ≤ p ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → a (n + p) = a n) := rfl
+
 @[simp, grind =] theorem isEventuallyPeriodic_iff {a : ℕ → A} :
     IsEventuallyPeriodic a ↔ ∃ p : ℕ, 1 ≤ p ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → a (n + p) = a n := Iff.rfl
 
@@ -51,6 +53,7 @@ private theorem iterate_period {x : ℕ → A} {p N : ℕ} (h : ∀ n, N ≤ n �
 /-- Constant sequences are eventually periodic (with period `1` and preperiod `0`). -/
 theorem isEventuallyPeriodic_const (c : A) : IsEventuallyPeriodic (fun _ : ℕ ↦ c) :=
   ⟨1, le_rfl, 0, fun _ _ ↦ rfl⟩
+
 theorem isEventuallyPeriodic_shift_iff (a : ℕ → A) (k : ℕ) :
     IsEventuallyPeriodic (shift k a) ↔ IsEventuallyPeriodic a :=
   ⟨fun ⟨p, hp, N, hN⟩ ↦ ⟨p, hp, k + N, fun n hn ↦ by
@@ -58,17 +61,21 @@ theorem isEventuallyPeriodic_shift_iff (a : ℕ → A) (k : ℕ) :
       rwa [show k + (n - k + p) = n + p by omega, show k + (n - k) = n by omega] at h⟩,
     fun ⟨p, hp, N, hN⟩ ↦ ⟨p, hp, N, fun n hn ↦ by
       simpa [shift_apply, show k + (n + p) = (k + n) + p by omega] using hN (k + n) (by omega)⟩⟩
+
 /-- Composing an eventually periodic sequence with any map preserves eventual periodicity. -/
 theorem IsEventuallyPeriodic.comp {a : ℕ → A} (ha : IsEventuallyPeriodic a) (f : A → B) :
     IsEventuallyPeriodic (f ∘ a) := by
   rcases ha with ⟨p, hp, N, hN⟩; exact ⟨p, hp, N, fun n hn ↦ congrArg f (hN n hn)⟩
+
 /-- Eventual periodicity is preserved and reflected by post-composition with an injective map. -/
 theorem Function.Injective.isEventuallyPeriodic_comp_iff {f : A → B} (hf : Injective f)
     {a : ℕ → A} : IsEventuallyPeriodic (f ∘ a) ↔ IsEventuallyPeriodic a :=
   ⟨fun ⟨p, hp, N, hN⟩ ↦ ⟨p, hp, N, fun n hn ↦ hf (hN n hn)⟩, fun ha ↦ ha.comp f⟩
+
 /-- An injective sequence `a : ℕ → A` is never eventually periodic. -/
 theorem not_isEventuallyPeriodic_of_injective {a : ℕ → A} (ha : Injective a) :
     ¬ IsEventuallyPeriodic a := fun ⟨_, _, N, hN⟩ ↦ by have := ha (hN N le_rfl); omega
+
 /-- The identity sequence `id : ℕ → ℕ` is not eventually periodic. -/
 theorem not_isEventuallyPeriodic_id : ¬ IsEventuallyPeriodic (id : ℕ → ℕ) :=
   not_isEventuallyPeriodic_of_injective injective_id
@@ -103,21 +110,27 @@ def shuffleList : List A → List A → List A
   | [], _ => []
   | _, [] => []
   | a :: u, b :: v => a :: b :: shuffleList u v
+
 @[simp, grind =] theorem shuffleList_nil_left (v : List A) : shuffleList ([] : List A) v = [] := rfl
+
 @[simp, grind =] theorem shuffleList_nil_right (u : List A) : shuffleList u ([] : List A) = [] := by
   cases u <;> rfl
+
 @[simp, grind =] theorem shuffleList_cons_cons (a b : A) (u v : List A) :
     shuffleList (a :: u) (b :: v) = a :: b :: shuffleList u v := rfl
+
 @[simp, grind =] theorem length_shuffleList_eq_two_mul_min (u v : List A) :
     (shuffleList u v).length = 2 * min u.length v.length := by
   induction u generalizing v with
   | nil => simp
   | cons _ _ ih => cases v with
     | nil => simp | cons _ _ => simp only [shuffleList_cons_cons, List.length_cons, ih]; omega
+
 /-- When `u` and `v` have equal length, `shuffleList u v` has length `2 * u.length`. -/
 theorem length_shuffleList {u v : List A} (h : u.length = v.length) :
     (shuffleList u v).length = 2 * u.length := by
   rw [length_shuffleList_eq_two_mul_min, h, min_self]
+
 /-- `shuffleList` distributes over `++` whenever the left prefix words have equal length. -/
 theorem shuffleList_append {u₁ u₂ v₁ v₂ : List A} (h : u₁.length = v₁.length) :
     shuffleList (u₁ ++ u₂) (v₁ ++ v₂) = shuffleList u₁ v₁ ++ shuffleList u₂ v₂ := by
@@ -131,23 +144,31 @@ theorem shuffleList_append {u₁ u₂ v₁ v₂ : List A} (h : u₁.length = v�
 /-- Interleaved shuffle of two infinite sequences `a, b : ℕ → A`, placing `a` at even coordinates
 and `b` at odd coordinates. -/
 def shuffleSeq (a b : ℕ → A) : ℕ → A := fun k ↦ if k % 2 = 0 then a (k / 2) else b (k / 2)
+
 theorem shuffleSeq_def (a b : ℕ → A) :
     shuffleSeq a b = fun k ↦ if k % 2 = 0 then a (k / 2) else b (k / 2) := rfl
+
 theorem shuffleSeq_apply (a b : ℕ → A) (k : ℕ) :
     shuffleSeq a b k = if k % 2 = 0 then a (k / 2) else b (k / 2) := rfl
+
 @[simp, grind =] theorem shuffleSeq_two_mul (a b : ℕ → A) (m : ℕ) :
     shuffleSeq a b (2 * m) = a m := by simp [shuffleSeq]
+
 @[simp, grind =] theorem shuffleSeq_two_mul_add_one (a b : ℕ → A) (m : ℕ) :
     shuffleSeq a b (2 * m + 1) = b m := by
   simp [shuffleSeq, show (2 * m + 1) % 2 = 1 by omega, show (2 * m + 1) / 2 = m by omega]
+
 @[simp, grind =] theorem shuffleSeq_zero (a b : ℕ → A) : shuffleSeq a b 0 = a 0 :=
   shuffleSeq_two_mul a b 0
+
 @[simp, grind =] theorem shuffleSeq_one (a b : ℕ → A) : shuffleSeq a b 1 = b 0 :=
   shuffleSeq_two_mul_add_one a b 0
+
 @[simp, grind =] theorem shift_two_mul_shuffleSeq (a b : ℕ → A) (m : ℕ) :
     shift (2 * m) (shuffleSeq a b) = shuffleSeq (shift m a) (shift m b) := by
   ext k; simp [shift_apply, shuffleSeq, show (2 * m + k) % 2 = k % 2 by omega,
     show (2 * m + k) / 2 = m + k / 2 by omega]
+
 /-- Odd shift of `shuffleSeq a b` swaps the two interleaved streams. -/
 theorem shift_two_mul_add_one_shuffleSeq (a b : ℕ → A) (m : ℕ) :
     shift (2 * m + 1) (shuffleSeq a b) = shuffleSeq (shift m b) (shift (m + 1) a) := by
@@ -191,10 +212,13 @@ variable {A : Type*}
 position `m` already occurred earlier as a non-overlapping length-`n` factor at some `i + n ≤ m`. -/
 def HasDisjointRepeatAt (a : ℕ → A) (n m : ℕ) : Prop :=
   ∃ i : ℕ, i + n ≤ m ∧ prefixWord (shift i a) n = prefixWord (shift m a) n
+
 theorem hasDisjointRepeatAt_def (a : ℕ → A) (n m : ℕ) : HasDisjointRepeatAt a n m =
     (∃ i : ℕ, i + n ≤ m ∧ prefixWord (shift i a) n = prefixWord (shift m a) n) := rfl
+
 @[simp, grind =] theorem hasDisjointRepeatAt_iff {a : ℕ → A} {n m : ℕ} : HasDisjointRepeatAt a n m ↔
     ∃ i : ℕ, i + n ≤ m ∧ prefixWord (shift i a) n = prefixWord (shift m a) n := Iff.rfl
+
 theorem hasDisjointRepeatAt_zero (a : ℕ → A) (m : ℕ) : HasDisjointRepeatAt a 0 m :=
   ⟨0, by omega, by simp⟩
 
@@ -244,28 +268,36 @@ theorem exists_hasDisjointRepeatAt_of_finite_range {a : ℕ → A} (ha : (Set.ra
 valued in `ℕ∞` so that absence of repeats over infinite alphabets yields `⊤` rather than `0`. -/
 def firstDisjointRepeat (a : ℕ → A) (n : ℕ) : ℕ∞ :=
   sInf ((Nat.cast : ℕ → ℕ∞) '' {m : ℕ | HasDisjointRepeatAt a n m})
+
 theorem firstDisjointRepeat_def (a : ℕ → A) (n : ℕ) : firstDisjointRepeat a n =
     sInf ((Nat.cast : ℕ → ℕ∞) '' {m : ℕ | HasDisjointRepeatAt a n m}) := rfl
+
 @[simp, grind =] theorem firstDisjointRepeat_zero (a : ℕ → A) : firstDisjointRepeat a 0 = 0 :=
   ENat.sInf_eq_zero.mpr ⟨0, hasDisjointRepeatAt_zero a 0, Nat.cast_zero⟩
+
 /-- Every disjoint repeat index `m` bounds `firstDisjointRepeat a n` from above. -/
 theorem firstDisjointRepeat_le_of_hasDisjointRepeatAt {a : ℕ → A} {n m : ℕ}
     (h : HasDisjointRepeatAt a n m) : firstDisjointRepeat a n ≤ m := sInf_le ⟨m, h, rfl⟩
+
 /-- `firstDisjointRepeat a n` is always at least `n`. -/
 theorem le_firstDisjointRepeat (a : ℕ → A) (n : ℕ) : (n : ℕ∞) ≤ firstDisjointRepeat a n := by
   refine le_sInf ?_; rintro _ ⟨_, hm, rfl⟩; exact Nat.cast_le.mpr (le_of_hasDisjointRepeatAt hm)
+
 /-- `firstDisjointRepeat a` is monotone in the factor length `n`. -/
 theorem firstDisjointRepeat_mono (a : ℕ → A) : Monotone (firstDisjointRepeat a) := fun _ _ hn ↦ by
   refine le_sInf ?_; rintro _ ⟨m, hm, rfl⟩; exact sInf_le ⟨m, hm.mono_left hn, rfl⟩
+
 /-- `firstDisjointRepeat a n < ⊤` iff some `m : ℕ` satisfies `HasDisjointRepeatAt a n m`. -/
 theorem firstDisjointRepeat_lt_top_iff {a : ℕ → A} {n : ℕ} :
     firstDisjointRepeat a n < ⊤ ↔ ∃ m : ℕ, HasDisjointRepeatAt a n m := by
   rw [firstDisjointRepeat_def, sInf_lt_iff]
   exact ⟨fun ⟨_, ⟨m, hm, rfl⟩, _⟩ ↦ ⟨m, hm⟩, fun ⟨m, hm⟩ ↦ ⟨m, ⟨m, hm, rfl⟩, ENat.natCast_lt_top m⟩⟩
+
 /-- Over `(Set.range a).Finite`, `firstDisjointRepeat a n < ⊤` for every `n : ℕ`. -/
 theorem firstDisjointRepeat_lt_top_of_finite_range {a : ℕ → A} (ha : (Set.range a).Finite)
     (n : ℕ) : firstDisjointRepeat a n < ⊤ :=
   firstDisjointRepeat_lt_top_iff.mpr (exists_hasDisjointRepeatAt_of_finite_range ha n)
+
 /-- For `id : ℕ → ℕ` and `1 ≤ n`, `firstDisjointRepeat (id : ℕ → ℕ) n = ⊤`. -/
 theorem firstDisjointRepeat_id_eq_top {n : ℕ} (hn : 1 ≤ n) :
     firstDisjointRepeat (id : ℕ → ℕ) n = ⊤ := by
@@ -298,6 +330,7 @@ theorem hasDisjointRepeatAt_toNat_firstDisjointRepeat {a : ℕ → A} {n : ℕ}
 `liminf_{n → ∞} firstDisjointRepeat a n / n`. -/
 noncomputable def repetitionExponent (a : ℕ → A) : ℝ≥0∞ :=
   Filter.liminf (fun n : ℕ ↦ (firstDisjointRepeat a n : ℝ≥0∞) / (n : ℝ≥0∞)) Filter.atTop
+
 theorem repetitionExponent_def (a : ℕ → A) : repetitionExponent a =
     Filter.liminf (fun n : ℕ ↦ (firstDisjointRepeat a n : ℝ≥0∞) / (n : ℝ≥0∞)) Filter.atTop := rfl
 

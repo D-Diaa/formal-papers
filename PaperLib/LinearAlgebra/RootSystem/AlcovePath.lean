@@ -785,6 +785,7 @@ def IsAlcovePathFrom : Set M → Set M → List ι → Prop
 
 @[simp] theorem isAlcovePathFrom_nil (A B : Set M) :
     IsAlcovePathFrom P b A B [] ↔ IsAlcove P b A ∧ A = B := Iff.rfl
+
 @[simp] theorem isAlcovePathFrom_cons (A B : Set M) (γ : ι) (Γ : List ι) :
     IsAlcovePathFrom P b A B (γ :: Γ) ↔
       ∃ (A' : Set M) (l : ℤ), IsAlcoveStep P b A A' γ l ∧ IsAlcovePathFrom P b A' B Γ := Iff.rfl
@@ -821,10 +822,12 @@ theorem isAlcovePathFrom_append_iff {A C : Set M} {Γ₁ Γ₂ : List ι} :
 path from `A_∘` to `A_λ = A_∘ + λ`. -/
 def IsAlcovePath (lam : M) (Γ : List ι) : Prop :=
   IsAlcovePathFrom P b (weightAlcove P b) (weightAlcoveShift P b lam) Γ
+
 /-- Definitional unfolding of `IsAlcovePath`. -/
 lemma isAlcovePath_def (lam : M) (Γ : List ι) :
     IsAlcovePath P b lam Γ =
       IsAlcovePathFrom P b (weightAlcove P b) (weightAlcoveShift P b lam) Γ := (rfl)
+
 @[simp] theorem isAlcovePath_zero_nil : IsAlcovePath P b 0 [] :=
   ⟨isAlcove_weightAlcove P b, by simp⟩
 
@@ -834,8 +837,10 @@ noncomputable def alcoveStepLevelsFrom : Set M → List ι → List ℤ
   | A, γ :: Γ => @dite _ (∃ p : Set M × ℤ, IsAlcoveStep P b A p.1 γ p.2) (Classical.propDecidable _)
       (fun h ↦ h.choose.2 :: alcoveStepLevelsFrom h.choose.1 Γ)
       (fun _ ↦ 0 :: alcoveStepLevelsFrom A Γ)
+
 @[simp] theorem alcoveStepLevelsFrom_nil (A : Set M) :
     alcoveStepLevelsFrom P b A [] = [] := (rfl)
+
 @[simp] theorem length_alcoveStepLevelsFrom (A : Set M) (Γ : List ι) :
     (alcoveStepLevelsFrom P b A Γ).length = Γ.length := by
   induction Γ generalizing A with
@@ -844,21 +849,27 @@ noncomputable def alcoveStepLevelsFrom : Set M → List ι → List ℤ
 /-- The sequence of wall levels `[l₁, …, lₘ]` crossed by an alcove path `Γ` starting from `A_∘`. -/
 noncomputable def alcoveStepLevels (Γ : List ι) : List ℤ :=
   alcoveStepLevelsFrom P b (weightAlcove P b) Γ
+
 /-- Definitional unfolding of `alcoveStepLevels`. -/
 lemma alcoveStepLevels_def (Γ : List ι) :
     alcoveStepLevels P b Γ = alcoveStepLevelsFrom P b (weightAlcove P b) Γ := (rfl)
+
 @[simp] theorem alcoveStepLevels_nil : alcoveStepLevels P b [] = [] := (rfl)
+
 @[simp] theorem length_alcoveStepLevels (Γ : List ι) : (alcoveStepLevels P b Γ).length = Γ.length :=
   length_alcoveStepLevelsFrom P b (weightAlcove P b) Γ
 
 /-- The sequence of **colevels** `l_t' = ⟨λ, γ_t^∨⟩ - l_t` of an alcove path `Γ` relative to `λ`. -/
 noncomputable def alcoveStepCoLevels (lam : M) (Γ : List ι) : List ℤ :=
   List.zipWith (fun γ l ↦ corootInt P γ lam - l) Γ (alcoveStepLevels P b Γ)
+
 /-- Definitional unfolding of `alcoveStepCoLevels`. -/
 lemma alcoveStepCoLevels_def (lam : M) (Γ : List ι) :
     alcoveStepCoLevels P b lam Γ =
       List.zipWith (fun γ l ↦ corootInt P γ lam - l) Γ (alcoveStepLevels P b Γ) := (rfl)
+
 @[simp] theorem alcoveStepCoLevels_nil (lam : M) : alcoveStepCoLevels P b lam [] = [] := (rfl)
+
 @[simp] theorem length_alcoveStepCoLevels (lam : M) (Γ : List ι) :
     (alcoveStepCoLevels P b lam Γ).length = Γ.length := by simp [alcoveStepCoLevels_def]
 
@@ -985,14 +996,17 @@ noncomputable def wordToAlcoveRootsFrom [P.IsCrystallographic] (g : P.flip.affin
     (AffineCoxeter.affRootAct P.flip
       (P.flip.affineWeylGroup_le_extendedAffineWeylGroup g.2) (wallNegRoot P b a)).1 ::
       wordToAlcoveRootsFrom (g * AffineCoxeter.affineSimpleRefl P.flip b.flip a) ω
+
 @[simp] theorem wordToAlcoveRootsFrom_nil [P.IsCrystallographic] (g : P.flip.affineWeylGroup) :
     wordToAlcoveRootsFrom P b g [] = [] := (rfl)
+
 @[simp] theorem wordToAlcoveRootsFrom_cons [P.IsCrystallographic] (g : P.flip.affineWeylGroup)
     (a : Option b.flip.support) (ω : List (Option b.flip.support)) :
     wordToAlcoveRootsFrom P b g (a :: ω) =
       affRootPerm P (P.flip.affineWeylGroup_le_extendedAffineWeylGroup g.2) (wallNegRoot P b a).1 ::
         wordToAlcoveRootsFrom P b (g * AffineCoxeter.affineSimpleRefl P.flip b.flip a) ω := by
   rw [wordToAlcoveRootsFrom, affRootAct_fst_eq_affRootPerm]
+
 @[simp] theorem length_wordToAlcoveRootsFrom [P.IsCrystallographic] (g : P.flip.affineWeylGroup)
     (ω : List (Option b.flip.support)) : (wordToAlcoveRootsFrom P b g ω).length = ω.length := by
   induction ω generalizing g with | nil => rfl | cons _ _ ih => simp [ih]
@@ -1023,11 +1037,14 @@ theorem wordToAlcoveRootsFrom_mul [P.IsCrystallographic] (g h : P.flip.affineWey
 `(affineWordProd ω)(A_∘)` traced by `ω`. -/
 noncomputable def wordToAlcoveRoots [P.IsCrystallographic] (ω : List (Option b.flip.support)) :
     List ι := wordToAlcoveRootsFrom P b 1 ω
+
 /-- Definitional unfolding of `wordToAlcoveRoots`. -/
 lemma wordToAlcoveRoots_def [P.IsCrystallographic] (ω : List (Option b.flip.support)) :
     wordToAlcoveRoots P b ω = wordToAlcoveRootsFrom P b 1 ω := (rfl)
+
 @[simp] theorem wordToAlcoveRoots_nil [P.IsCrystallographic] :
     wordToAlcoveRoots P b [] = [] := (rfl)
+
 @[simp] theorem length_wordToAlcoveRoots [P.IsCrystallographic]
     (ω : List (Option b.flip.support)) : (wordToAlcoveRoots P b ω).length = ω.length :=
   length_wordToAlcoveRootsFrom P b 1 ω
@@ -1121,10 +1138,12 @@ noncomputable def alcovePathEquivAffineWord {lam : M} (hlam : lam ∈ P.weightLa
     (ω : {ω : List (Option b.flip.support) //
       AffineCoxeter.affineWordProd P.flip b.flip ω = alcoveTranslation P b hlam}) :
     ((alcovePathEquivAffineWord P b hlam).symm ω).1 = wordToAlcoveRoots P b ω.1 := (rfl)
+
 @[simp] theorem wordToAlcoveRoots_alcovePathEquivAffineWord {lam : M} (hlam : lam ∈ P.weightLattice)
     (Γ : {Γ : List ι // IsAlcovePath P b lam Γ}) :
     wordToAlcoveRoots P b (alcovePathEquivAffineWord P b hlam Γ).1 = Γ.1 :=
   congrArg Subtype.val ((alcovePathEquivAffineWord P b hlam).symm_apply_apply Γ)
+
 @[simp] theorem length_alcovePathEquivAffineWord {lam : M} (hlam : lam ∈ P.weightLattice)
     (Γ : {Γ : List ι // IsAlcovePath P b lam Γ}) :
     (alcovePathEquivAffineWord P b hlam Γ).1.length = Γ.1.length := by
@@ -1138,12 +1157,14 @@ def IsReducedAlcovePathFrom (A B : Set M) (Γ : List ι) : Prop :=
 alcove paths from `A_∘` to `A_λ = A_∘ + λ`. -/
 def IsReducedAlcovePath (lam : M) (Γ : List ι) : Prop :=
   IsReducedAlcovePathFrom P b (weightAlcove P b) (weightAlcoveShift P b lam) Γ
+
 omit [P.IsCrystallographic] [P.IsReduced] [P.IsIrreducible] [Archimedean R] in
 /-- Definitional unfolding of `IsReducedAlcovePath`. -/
 lemma isReducedAlcovePath_def (lam : M) (Γ : List ι) :
     IsReducedAlcovePath P b lam Γ =
       (IsAlcovePath P b lam Γ ∧ ∀ Γ' : List ι, IsAlcovePath P b lam Γ' → Γ.length ≤ Γ'.length) :=
   (rfl)
+
 omit [P.IsCrystallographic] [P.IsReduced] [P.IsIrreducible] [Archimedean R] in
 @[simp, grind =] theorem isReducedAlcovePath_iff {lam : M} {Γ : List ι} :
     IsReducedAlcovePath P b lam Γ ↔

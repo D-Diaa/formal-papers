@@ -180,13 +180,21 @@ def embedVert {m : ℕ} (k : Fin 4) : Vert m → Vert (m + 1)
   | Sum.inr v => Sum.inr (Sum.inr (k, v))
 
 @[simp] theorem embedVert_zero_src (m : ℕ) : embedVert 0 (srcVert m) = srcVert (m + 1) := by rfl
+
 @[simp] theorem embedVert_one_src (m : ℕ) : embedVert 1 (srcVert m) = midA m := by rfl
+
 @[simp] theorem embedVert_two_src (m : ℕ) : embedVert 2 (srcVert m) = srcVert (m + 1) := by rfl
+
 @[simp] theorem embedVert_three_src (m : ℕ) : embedVert 3 (srcVert m) = midB m := by rfl
+
 @[simp] theorem embedVert_zero_dst (m : ℕ) : embedVert 0 (dstVert m) = midA m := by rfl
+
 @[simp] theorem embedVert_one_dst (m : ℕ) : embedVert 1 (dstVert m) = dstVert (m + 1) := by rfl
+
 @[simp] theorem embedVert_two_dst (m : ℕ) : embedVert 2 (dstVert m) = midB m := by rfl
+
 @[simp] theorem embedVert_three_dst (m : ℕ) : embedVert 3 (dstVert m) = dstVert (m + 1) := by rfl
+
 @[simp] theorem embedVert_inr {m : ℕ} (k : Fin 4) (v : IntVert m) :
     embedVert k (Sum.inr v) = Sum.inr (Sum.inr (k, v)) := by rfl
 

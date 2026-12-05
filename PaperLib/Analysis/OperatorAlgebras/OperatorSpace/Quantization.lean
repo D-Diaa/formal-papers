@@ -220,9 +220,11 @@ lemma zero_mem_minNormSet (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) :
     0 ∈ minNormSet 𝕜 m n x :=
   ⟨0, by simp, by have h0 : x.map (0 : E →L[𝕜] 𝕜) = 0 := by ext; rfl
                   rw [h0, Matrix.l2OpNorm_zero]⟩
+
 /-- The defining set `minNormSet 𝕜 m n x` for `MIN(E)` is nonempty. -/
 lemma minNormSet_nonempty (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) :
     (minNormSet 𝕜 m n x).Nonempty := ⟨0, zero_mem_minNormSet m n x⟩
+
 /-- The defining set `minNormSet 𝕜 m n x` is bounded above by the entrywise norm sum. -/
 lemma minNormSet_bddAbove (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) :
     BddAbove (minNormSet 𝕜 m n x) := by
@@ -232,12 +234,14 @@ lemma minNormSet_bddAbove (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) :
     Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦
       by simpa only [Matrix.map_apply, one_mul] using
         (φ.le_opNorm (x i j)).trans (mul_le_mul_of_nonneg_right hφ (norm_nonneg _))
+
 /-- For every contractive `φ : E →L[𝕜] 𝕜`, `Matrix.l2OpNorm (x.map φ)` is at most
 `sSup (minNormSet 𝕜 m n x)`. -/
 lemma le_sSup_minNormSet {m n : ℕ} (x : Matrix (Fin m) (Fin n) E) {φ : E →L[𝕜] 𝕜}
     (hφ : ‖φ‖ ≤ 1) :
     Matrix.l2OpNorm (x.map φ) ≤ sSup (minNormSet 𝕜 m n x) :=
   le_csSup (minNormSet_bddAbove m n x) ⟨φ, hφ, rfl⟩
+
 /-- The supremum `sSup (minNormSet 𝕜 m n x)` is nonnegative. -/
 lemma sSup_minNormSet_nonneg (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) :
     0 ≤ sSup (minNormSet 𝕜 m n x) :=
@@ -288,10 +292,12 @@ namespace PaperLib.OperatorSpace
       rw [hr]; exact (le_max_right (Matrix.l2OpNorm (x.map φ)) _).trans <| by
         rw [← Matrix.l2OpNorm_finBlockDiag, ← Matrix.map_finBlockDiag]
         exact le_sSup_minNormSet (Matrix.finBlockDiag x y) hφ)
+
 /-- Definitional formula `(minQuantization 𝕜 E).matrixNorm m n x = sSup (minNormSet 𝕜 m n x)`. -/
 lemma minQuantization_matrixNorm_def {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) :
     (minQuantization 𝕜 E).matrixNorm m n x = sSup (minNormSet 𝕜 m n x) := rfl
+
 /-- `(minQuantization 𝕜 E).matrixNorm m n x ≤ C` iff `Matrix.l2OpNorm (x.map φ) ≤ C` for all
 contractive functionals `φ : E →L[𝕜] 𝕜`. -/
 lemma minQuantization_matrixNorm_le_iff {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
@@ -301,6 +307,7 @@ lemma minQuantization_matrixNorm_le_iff {𝕜 E : Type*} [RCLike 𝕜] [NormedAd
   ⟨fun h φ hφ ↦ (le_sSup_minNormSet x hφ).trans h,
     fun h ↦ csSup_le (minNormSet_nonempty m n x) <| by
       rintro _ ⟨φ, hφ, rfl⟩; exact h φ hφ⟩
+
 /-- Every compatible operator space structure `O` dominates `minQuantization 𝕜 E`. -/
 lemma minQuantization_le {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     (O : OperatorSpace 𝕜 E) : minQuantization 𝕜 E ≤ O := fun m n x ↦ by
@@ -313,6 +320,7 @@ lemma minQuantization_le {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [
           mul_le_mul_of_nonneg_right (φ.norm_opAmplify_to_self_le m n) (matrixNorm_nonneg x)
       _ ≤ 1 * matrixNorm 𝕜 m n x := mul_le_mul_of_nonneg_right hφ (matrixNorm_nonneg x)
       _ = matrixNorm 𝕜 m n x := one_mul _
+
 /-- Set `{‖x‖_{O,m,n} | O : OperatorSpace 𝕜 E}` defining `MAX(E)`. -/
 @[expose] def maxNormSet (𝕜 : Type*) [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) : Set ℝ :=
@@ -325,14 +333,17 @@ variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜
 lemma minQuantization_mem_maxNormSet (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) :
     (minQuantization 𝕜 E).matrixNorm m n x ∈ maxNormSet 𝕜 m n x :=
   ⟨minQuantization 𝕜 E, rfl⟩
+
 /-- The defining set `maxNormSet 𝕜 m n x` for `MAX(E)` is nonempty. -/
 lemma maxNormSet_nonempty (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) :
     (maxNormSet 𝕜 m n x).Nonempty := ⟨_, minQuantization_mem_maxNormSet m n x⟩
+
 /-- The defining set `maxNormSet 𝕜 m n x` is bounded above by the entrywise norm sum. -/
 lemma maxNormSet_bddAbove (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) :
     BddAbove (maxNormSet 𝕜 m n x) := by
   refine ⟨∑ i : Fin m, ∑ j : Fin n, ‖x i j‖, ?_⟩
   rintro _ ⟨O, rfl⟩; let _ : OperatorSpace 𝕜 E := O; exact matrixNorm_le_sum_norm x
+
 /-- Every compatible operator space norm `O.matrixNorm m n x` is at most
 `sSup (maxNormSet 𝕜 m n x)`. -/
 lemma le_sSup_maxNormSet (O : OperatorSpace 𝕜 E) (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) :
@@ -371,10 +382,12 @@ namespace PaperLib.OperatorSpace
     (fun x y _ ⟨O, hr⟩ ↦ by
       rw [hr]; exact (le_max_right (O.matrixNorm _ _ x) _).trans
         ((O.ruan_blockDiag x y).symm ▸ le_sSup_maxNormSet O _ _ (Matrix.finBlockDiag x y)))
+
 /-- Definitional formula `(maxQuantization 𝕜 E).matrixNorm m n x = sSup (maxNormSet 𝕜 m n x)`. -/
 lemma maxQuantization_matrixNorm_def {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] (m n : ℕ) (x : Matrix (Fin m) (Fin n) E) :
     (maxQuantization 𝕜 E).matrixNorm m n x = sSup (maxNormSet 𝕜 m n x) := rfl
+
 /-- `maxQuantization 𝕜 E` dominates every compatible operator space structure `O` on `E`. -/
 lemma le_maxQuantization {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     (O : OperatorSpace 𝕜 E) : O ≤ maxQuantization 𝕜 E :=
@@ -386,13 +399,17 @@ variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜
 /-- Bottom element `minQuantization 𝕜 E` on `OperatorSpace 𝕜 E`. -/
 noncomputable instance instOrderBot : OrderBot (OperatorSpace 𝕜 E) where
   bot := minQuantization 𝕜 E; bot_le := minQuantization_le
+
 /-- Top element `maxQuantization 𝕜 E` on `OperatorSpace 𝕜 E`. -/
 noncomputable instance instOrderTop : OrderTop (OperatorSpace 𝕜 E) where
   top := maxQuantization 𝕜 E; le_top := le_maxQuantization
+
 /-- Bounded order on `OperatorSpace 𝕜 E`. -/
 noncomputable instance instBoundedOrder : BoundedOrder (OperatorSpace 𝕜 E) where
+
 /-- The bottom operator space structure on `E` is `minQuantization 𝕜 E`. -/
 @[simp] lemma bot_eq_minQuantization : (⊥ : OperatorSpace 𝕜 E) = minQuantization 𝕜 E := rfl
+
 /-- The top operator space structure on `E` is `maxQuantization 𝕜 E`. -/
 @[simp] lemma top_eq_maxQuantization : (⊤ : OperatorSpace 𝕜 E) = maxQuantization 𝕜 E := rfl
 end PaperLib.OperatorSpace
@@ -447,33 +464,43 @@ namespace PaperLib.MinOpSpace
 variable {R 𝕜 E : Type*} [NormedAddCommGroup E]
 /-- Canonical bijection with `F`. -/
 @[expose] def equiv {F : Type*} : MinOpSpace F ≃ F := ⟨ofMin, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Additive group on `MinOpSpace`. -/
 instance instAddCommGroup {F : Type*} [AddCommGroup F] :
     AddCommGroup (MinOpSpace F) := equiv.addCommGroup
+
 /-- Module structure on `MinOpSpace`. -/
 instance instModule {F : Type*} [Semiring R] [AddCommGroup F] [Module R F] :
     Module R (MinOpSpace F) := equiv.addEquiv.module R
+
 /-- Induced normed additive group on `MinOpSpace E`. -/
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (MinOpSpace E) :=
   NormedAddCommGroup.induced (MinOpSpace E) E equiv.addEquiv.toAddMonoidHom equiv.injective
+
 /-- The underlying norm of `x.ofMin` equals the norm of `x : MinOpSpace E`. -/
 @[simp] lemma norm_ofMin (x : MinOpSpace E) : ‖x.ofMin‖ = ‖x‖ := rfl
+
 /-- Normed `𝕜`-space structure on `MinOpSpace E`. -/
 noncomputable instance instNormedSpace [NormedField 𝕜] [NormedSpace 𝕜 E] :
     NormedSpace 𝕜 (MinOpSpace E) where norm_smul_le c x := norm_smul_le c x.ofMin
+
 /-- Canonical `𝕜`-linear isometric equivalence between `E` and `MinOpSpace E`. -/
 @[expose] def toMin [Semiring 𝕜] [Module 𝕜 E] : E ≃ₗᵢ[𝕜] MinOpSpace E :=
   { toFun := mk, invFun := equiv, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl, norm_map' := fun _ ↦ rfl }
+
 /-- Unwrapping `toMin (𝕜 := 𝕜) v` recovers `v`. -/
 @[simp] lemma ofMin_toMin [Semiring 𝕜] [Module 𝕜 E] (v : E) :
     (toMin (𝕜 := 𝕜) v).ofMin = v := rfl
+
 /-- Wrapping `x.ofMin` via `toMin` recovers `x`. -/
 @[simp] lemma toMin_ofMin [Semiring 𝕜] [Module 𝕜 E] (x : MinOpSpace E) :
     toMin (𝕜 := 𝕜) x.ofMin = x := rfl
+
 /-- Applying `(toMin (𝕜 := 𝕜)).symm` to `x` returns `x.ofMin`. -/
 @[simp] lemma toMin_symm_apply [Semiring 𝕜] [Module 𝕜 E] (x : MinOpSpace E) :
     (toMin (𝕜 := 𝕜) (E := E)).symm x = x.ofMin := rfl
+
 /-- Completeness of `MinOpSpace E` inherited from `[CompleteSpace E]`. -/
 instance instCompleteSpace [CompleteSpace E] : CompleteSpace (MinOpSpace E) :=
   ((toMin (𝕜 := ℕ) (E := E)).isometry.isUniformInducing.completeSpace_congr
@@ -487,16 +514,20 @@ variable {𝕜 X E : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace �
 noncomputable instance instOperatorSpace : OperatorSpace 𝕜 (MinOpSpace E) :=
   OperatorSpace.comap (OperatorSpace.minQuantization 𝕜 E)
     (toMin (𝕜 := 𝕜) (E := E)).symm.toLinearIsometry
+
 /-- The `(m, n)` matrix norm on `MinOpSpace E` equals the `minQuantization 𝕜 E` matrix norm. -/
 @[simp] lemma matrixNorm_apply (m n : ℕ) (x : Matrix (Fin m) (Fin n) (MinOpSpace E)) :
     matrixNorm 𝕜 m n x =
       (OperatorSpace.minQuantization 𝕜 E).matrixNorm m n (x.map ofMin) := rfl
+
 /-- Continuous linear isometric embedding `E →L[𝕜] MinOpSpace E`. -/
 noncomputable abbrev toMinCLM : E →L[𝕜] MinOpSpace E :=
   (toMin (𝕜 := 𝕜) (E := E)).toContinuousLinearEquiv.toContinuousLinearMap
+
 /-- Continuous linear isometric projection `MinOpSpace E →L[𝕜] E`. -/
 noncomputable abbrev ofMinCLM : MinOpSpace E →L[𝕜] E :=
   (toMin (𝕜 := 𝕜) (E := E)).symm.toContinuousLinearEquiv.toContinuousLinearMap
+
 /-- Every `u : X →L[𝕜] E` into `MinOpSpace E` has `(m, n)` amplification norm bounded by
 `‖u‖`. -/
 lemma norm_opAmplify_toMin_comp_le (m n : ℕ) (u : X →L[𝕜] E) :
@@ -511,6 +542,7 @@ lemma norm_opAmplify_toMin_comp_le (m n : ℕ) (u : X →L[𝕜] E) :
       simpa only [one_mul] using mul_le_mul_of_nonneg_right hφ (norm_nonneg u)
   exact ((φ.comp u).matrixNorm_map_le_opAmplify m n x).trans
     (mul_le_mul_of_nonneg_right hle (matrixNorm_nonneg x))
+
 /-- Universal property of `MIN(E)`: every `u : X →L[𝕜] E` has `ecbNorm = ‖u‖₊` into
 `MIN(E)`. -/
 @[simp] lemma ecbNorm_toMin_comp (u : X →L[𝕜] E) :
@@ -521,6 +553,7 @@ lemma norm_opAmplify_toMin_comp_le (m n : ℕ) (u : X →L[𝕜] E) :
     (u.opNorm_le_bound (norm_nonneg u') fun x ↦ u'.le_opNorm x)
   exact le_antisymm (iSup_le fun n ↦ by exact_mod_cast norm_opAmplify_toMin_comp_le n n u)
     (hu' ▸ u'.nnnorm_le_ecbNorm)
+
 /-- Every bounded linear map into `MinOpSpace E` is automatically completely bounded. -/
 theorem isCompletelyBounded_to_min (w : X →L[𝕜] MinOpSpace E) :
     w.IsCompletelyBounded 𝕜 := by
@@ -528,14 +561,17 @@ theorem isCompletelyBounded_to_min (w : X →L[𝕜] MinOpSpace E) :
       ((ofMinCLM (𝕜 := 𝕜) (E := E)).comp w) := by ext; rfl
   rw [hw, ContinuousLinearMap.isCompletelyBounded_iff_ecbNorm_lt_top, ecbNorm_toMin_comp]
   exact ENNReal.coe_lt_top
+
 /-- Universal isometric equivalence `𝒞ℬ(X, MIN(E)) ≃ₗᵢ[𝕜] ℬ(X, E)`. -/
 @[expose] noncomputable def cbEquiv :
     CompletelyBoundedMap 𝕜 X (MinOpSpace E) ≃ₗᵢ[𝕜] (X →L[𝕜] E) :=
   CompletelyBoundedMap.equivOfConjugation (.refl 𝕜 X) (toMin (𝕜 := 𝕜) (E := E))
     fun n u ↦ norm_opAmplify_toMin_comp_le n n u
+
 /-- Pointwise evaluation of `MinOpSpace.cbEquiv w` unwraps the output via `ofMin`. -/
 @[simp] lemma cbEquiv_apply (w : CompletelyBoundedMap 𝕜 X (MinOpSpace E)) (x : X) :
     cbEquiv w x = (w x).ofMin := rfl
+
 /-- Pointwise evaluation of `MinOpSpace.cbEquiv.symm u` wraps `u x` via `toMin`. -/
 @[simp] lemma cbEquiv_symm_apply (u : X →L[𝕜] E) (x : X) :
     cbEquiv.symm u x = toMin (𝕜 := 𝕜) (u x) := rfl
@@ -552,33 +588,43 @@ namespace PaperLib.MaxOpSpace
 variable {R 𝕜 E : Type*} [NormedAddCommGroup E]
 /-- Canonical bijection with `F`. -/
 @[expose] def equiv {F : Type*} : MaxOpSpace F ≃ F := ⟨ofMax, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Additive group on `MaxOpSpace`. -/
 instance instAddCommGroup {F : Type*} [AddCommGroup F] :
     AddCommGroup (MaxOpSpace F) := equiv.addCommGroup
+
 /-- Module structure on `MaxOpSpace`. -/
 instance instModule {F : Type*} [Semiring R] [AddCommGroup F] [Module R F] :
     Module R (MaxOpSpace F) := equiv.addEquiv.module R
+
 /-- Induced normed additive group on `MaxOpSpace E`. -/
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (MaxOpSpace E) :=
   NormedAddCommGroup.induced (MaxOpSpace E) E equiv.addEquiv.toAddMonoidHom equiv.injective
+
 /-- The underlying norm of `x.ofMax` equals the norm of `x : MaxOpSpace E`. -/
 @[simp] lemma norm_ofMax (x : MaxOpSpace E) : ‖x.ofMax‖ = ‖x‖ := rfl
+
 /-- Normed `𝕜`-space structure on `MaxOpSpace E`. -/
 noncomputable instance instNormedSpace [NormedField 𝕜] [NormedSpace 𝕜 E] :
     NormedSpace 𝕜 (MaxOpSpace E) where norm_smul_le c x := norm_smul_le c x.ofMax
+
 /-- Canonical `𝕜`-linear isometric equivalence between `E` and `MaxOpSpace E`. -/
 @[expose] def toMax [Semiring 𝕜] [Module 𝕜 E] : E ≃ₗᵢ[𝕜] MaxOpSpace E :=
   { toFun := mk, invFun := equiv, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl, norm_map' := fun _ ↦ rfl }
+
 /-- Unwrapping `toMax (𝕜 := 𝕜) v` recovers `v`. -/
 @[simp] lemma ofMax_toMax [Semiring 𝕜] [Module 𝕜 E] (v : E) :
     (toMax (𝕜 := 𝕜) v).ofMax = v := rfl
+
 /-- Wrapping `x.ofMax` via `toMax` recovers `x`. -/
 @[simp] lemma toMax_ofMax [Semiring 𝕜] [Module 𝕜 E] (x : MaxOpSpace E) :
     toMax (𝕜 := 𝕜) x.ofMax = x := rfl
+
 /-- Applying `(toMax (𝕜 := 𝕜)).symm` to `x` returns `x.ofMax`. -/
 @[simp] lemma toMax_symm_apply [Semiring 𝕜] [Module 𝕜 E] (x : MaxOpSpace E) :
     (toMax (𝕜 := 𝕜) (E := E)).symm x = x.ofMax := rfl
+
 /-- Completeness of `MaxOpSpace E` inherited from `[CompleteSpace E]`. -/
 instance instCompleteSpace [CompleteSpace E] : CompleteSpace (MaxOpSpace E) :=
   ((toMax (𝕜 := ℕ) (E := E)).isometry.isUniformInducing.completeSpace_congr
@@ -592,16 +638,20 @@ variable {𝕜 E Y : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace �
 noncomputable instance instOperatorSpace : OperatorSpace 𝕜 (MaxOpSpace E) :=
   OperatorSpace.comap (OperatorSpace.maxQuantization 𝕜 E)
     (toMax (𝕜 := 𝕜) (E := E)).symm.toLinearIsometry
+
 /-- The `(m, n)` matrix norm on `MaxOpSpace E` equals the `maxQuantization 𝕜 E` matrix norm. -/
 @[simp] lemma matrixNorm_apply (m n : ℕ) (x : Matrix (Fin m) (Fin n) (MaxOpSpace E)) :
     matrixNorm 𝕜 m n x =
       (OperatorSpace.maxQuantization 𝕜 E).matrixNorm m n (x.map ofMax) := rfl
+
 /-- Continuous linear isometric embedding `E →L[𝕜] MaxOpSpace E`. -/
 noncomputable abbrev toMaxCLM : E →L[𝕜] MaxOpSpace E :=
   (toMax (𝕜 := 𝕜) (E := E)).toContinuousLinearEquiv.toContinuousLinearMap
+
 /-- Continuous linear isometric projection `MaxOpSpace E →L[𝕜] E`. -/
 noncomputable abbrev ofMaxCLM : MaxOpSpace E →L[𝕜] E :=
   (toMax (𝕜 := 𝕜) (E := E)).symm.toContinuousLinearEquiv.toContinuousLinearMap
+
 /-- Every `v : E →L[𝕜] Y` out of `MaxOpSpace E` has `(m, n)` amplification norm bounded by
 `‖v‖`. -/
 lemma norm_opAmplify_comp_ofMax_le (m n : ℕ) (v : E →L[𝕜] Y) :
@@ -628,6 +678,7 @@ lemma norm_opAmplify_comp_ofMax_le (m n : ℕ) (v : E →L[𝕜] Y) :
     rw [hv_eq, matrixNorm_smul, RCLike.norm_ofReal, abs_of_pos hv_pos,
       matrixNorm_apply]
     exact mul_le_mul_of_nonneg_left ((le_max_right _ _).trans hOv_le) hv_pos.le
+
 /-- Universal property of `MAX(E)`: every `v : E →L[𝕜] Y` has `ecbNorm = ‖v‖₊` on
 `MaxOpSpace E`. -/
 @[simp] lemma ecbNorm_comp_ofMax (v : E →L[𝕜] Y) :
@@ -638,6 +689,7 @@ lemma norm_opAmplify_comp_ofMax_le (m n : ℕ) (v : E →L[𝕜] Y) :
     (v.opNorm_le_bound (norm_nonneg v') fun w ↦ v'.le_opNorm (toMax (𝕜 := 𝕜) w))
   exact le_antisymm (iSup_le fun n ↦ by exact_mod_cast norm_opAmplify_comp_ofMax_le n n v)
     (hv' ▸ v'.nnnorm_le_ecbNorm)
+
 /-- Every bounded linear map out of `MaxOpSpace E` is automatically completely bounded. -/
 theorem isCompletelyBounded_from_max (w : MaxOpSpace E →L[𝕜] Y) :
     w.IsCompletelyBounded 𝕜 := by
@@ -645,14 +697,17 @@ theorem isCompletelyBounded_from_max (w : MaxOpSpace E →L[𝕜] Y) :
       (ofMaxCLM (𝕜 := 𝕜) (E := E)) := by ext; rfl
   rw [hw, ContinuousLinearMap.isCompletelyBounded_iff_ecbNorm_lt_top, ecbNorm_comp_ofMax]
   exact ENNReal.coe_lt_top
+
 /-- Universal isometric equivalence `𝒞ℬ(MAX(E), Y) ≃ₗᵢ[𝕜] ℬ(E, Y)`. -/
 @[expose] noncomputable def cbEquiv :
     CompletelyBoundedMap 𝕜 (MaxOpSpace E) Y ≃ₗᵢ[𝕜] (E →L[𝕜] Y) :=
   CompletelyBoundedMap.equivOfConjugation (toMax (𝕜 := 𝕜) (E := E)) (.refl 𝕜 Y)
     fun n v ↦ norm_opAmplify_comp_ofMax_le n n v
+
 /-- Pointwise evaluation of `MaxOpSpace.cbEquiv w` applies `w` to `toMax (𝕜 := 𝕜) v`. -/
 @[simp] lemma cbEquiv_apply (w : CompletelyBoundedMap 𝕜 (MaxOpSpace E) Y) (v : E) :
     cbEquiv w v = w (toMax (𝕜 := 𝕜) v) := rfl
+
 /-- Pointwise evaluation of `MaxOpSpace.cbEquiv.symm v` applies `v` to `x.ofMax`. -/
 @[simp] lemma cbEquiv_symm_apply (v : E →L[𝕜] Y) (x : MaxOpSpace E) :
     cbEquiv.symm v x = v x.ofMax := rfl
@@ -676,6 +731,7 @@ private lemma matrixNorm_one_eq_one_of_operatorSpace (O : OperatorSpace 𝕜 �
         rw [matrixNorm_one_one_eq (𝕜 := 𝕜)]; simp
       change matrixNorm 𝕜 (k + 1) (k + 1) 1 = 1
       rw [hbd, ruan_blockDiag, ih hk_pos, h11, max_self]
+
 /-- Uniqueness of compatible operator space structure on the ground field `𝕜`. -/
 instance instSubsingletonSelf : Subsingleton (OperatorSpace 𝕜 𝕜) :=
   ⟨fun O₁ O₂ ↦ by
@@ -702,12 +758,15 @@ instance instSubsingletonSelf : Subsingleton (OperatorSpace 𝕜 𝕜) :=
       have hid : ‖ContinuousLinearMap.id 𝕜 𝕜‖ ≤ 1 := ContinuousLinearMap.norm_id_le
       have hmap : α.map (ContinuousLinearMap.id 𝕜 𝕜) = α := by ext; rfl
       simpa only [minQuantization_matrixNorm_def, hmap] using le_sSup_minNormSet α hid⟩
+
 /-- On the ground field `𝕜`, `minQuantization 𝕜 𝕜` coincides with `instOperatorSpaceSelf 𝕜`. -/
 @[simp] theorem minQuantization_self : minQuantization 𝕜 𝕜 = instOperatorSpaceSelf 𝕜 :=
   Subsingleton.elim _ _
+
 /-- On the ground field `𝕜`, `maxQuantization 𝕜 𝕜` coincides with `instOperatorSpaceSelf 𝕜`. -/
 @[simp] theorem maxQuantization_self : maxQuantization 𝕜 𝕜 = instOperatorSpaceSelf 𝕜 :=
   Subsingleton.elim _ _
+
 /-- On any finite `ℓ∞` product `ι → 𝕜` of copies of `𝕜`, the canonical `ℓ∞` product
 operator space structure coincides with `minQuantization 𝕜 (ι → 𝕜)`. -/
 theorem pi_self_eq_minQuantization (ι : Type*) [Fintype ι] :
@@ -736,12 +795,15 @@ variable (𝕜 H : Type*) [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
   norm_map' h :=
     (ContinuousLinearMap.norm_smulRight_apply (ContinuousLinearMap.id 𝕜 𝕜) h).trans
       (by rw [ContinuousLinearMap.norm_id, one_mul])
+
 /-- Evaluation of the column embedding `hilbertToColCLM 𝕜 H h` at a scalar `c` is `c • h`. -/
 @[simp] lemma hilbertToColCLM_apply (h : H) (c : 𝕜) : hilbertToColCLM 𝕜 H h c = c • h := rfl
+
 /-- Column Hilbert operator space structure `H_c` on `H`, pulled back from `𝕜 →L[𝕜] H`. -/
 @[expose, instance_reducible] noncomputable def columnHilbert : OperatorSpace 𝕜 H :=
   comap (ContinuousLinearMap.instOperatorSpace (𝕜 := 𝕜) (H₁ := 𝕜) (H₂ := H))
     (hilbertToColCLM 𝕜 H)
+
 /-- Row Hilbert operator space structure `H_r = (H_c)ᵒᵖ` on a `𝕜`-inner product space `H`. -/
 @[expose, instance_reducible] noncomputable def rowHilbert : OperatorSpace 𝕜 H where
   matrixNorm m n x := (columnHilbert 𝕜 H).matrixNorm n m xᵀ
@@ -762,10 +824,12 @@ along `hilbertToColCLM 𝕜 H`. -/
 lemma columnHilbert_matrixNorm_def (m n : ℕ) (x : Matrix (Fin m) (Fin n) H) :
     (columnHilbert 𝕜 H).matrixNorm m n x =
       ‖ContinuousLinearMap.blockCLM (x.map (hilbertToColCLM 𝕜 H))‖ := rfl
+
 /-- Definitional transpose formula equating `(rowHilbert 𝕜 H).matrixNorm m n x` with
 `(columnHilbert 𝕜 H).matrixNorm n m xᵀ`. -/
 lemma rowHilbert_matrixNorm_def (m n : ℕ) (x : Matrix (Fin m) (Fin n) H) :
     (rowHilbert 𝕜 H).matrixNorm m n x = (columnHilbert 𝕜 H).matrixNorm n m xᵀ := rfl
+
 /-- Hilbert–Schmidt column norm identity: `‖x‖_{H_c, m, 1} = √(∑ i, ‖x i 0‖²)`. -/
 theorem columnHilbert_matrixNorm_col {m : ℕ} (x : Matrix (Fin m) (Fin 1) H) :
     (columnHilbert 𝕜 H).matrixNorm m 1 x = √(∑ i : Fin m, ‖x i 0‖ ^ 2) := by
@@ -791,6 +855,7 @@ theorem columnHilbert_matrixNorm_col {m : ℕ} (x : Matrix (Fin m) (Fin 1) H) :
   have hval : ‖B ξ₀‖ = S := (sq_eq_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _)).mp
     (by have h := hB_sq ξ₀; rwa [hξ₀, mul_one] at h)
   simpa [hξ₀, hval] using B.le_opNorm ξ₀
+
 /-- Hilbert–Schmidt row norm identity: `‖x‖_{H_r, 1, n} = √(∑ j, ‖x 0 j‖²)`. -/
 theorem rowHilbert_matrixNorm_row {n : ℕ} (x : Matrix (Fin 1) (Fin n) H) :
     (rowHilbert 𝕜 H).matrixNorm 1 n x = √(∑ j : Fin n, ‖x 0 j‖ ^ 2) := by
@@ -809,33 +874,43 @@ namespace PaperLib.ColumnHilbert
 variable {R 𝕜 E : Type*} [NormedAddCommGroup E]
 /-- Canonical bijection with `F`. -/
 @[expose] def equiv {F : Type*} : ColumnHilbert F ≃ F := ⟨ofHilbert, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Additive group on `ColumnHilbert`. -/
 instance instAddCommGroup {F : Type*} [AddCommGroup F] :
     AddCommGroup (ColumnHilbert F) := equiv.addCommGroup
+
 /-- Module structure on `ColumnHilbert`. -/
 instance instModule {F : Type*} [Semiring R] [AddCommGroup F] [Module R F] :
     Module R (ColumnHilbert F) := equiv.addEquiv.module R
+
 /-- Induced normed additive group on `ColumnHilbert E`. -/
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (ColumnHilbert E) :=
   NormedAddCommGroup.induced (ColumnHilbert E) E equiv.addEquiv.toAddMonoidHom equiv.injective
+
 /-- The underlying norm of `x.ofHilbert` equals the norm of `x : ColumnHilbert E`. -/
 @[simp] lemma norm_ofHilbert (x : ColumnHilbert E) : ‖x.ofHilbert‖ = ‖x‖ := rfl
+
 /-- Normed `𝕜`-space structure on `ColumnHilbert E`. -/
 noncomputable instance instNormedSpace [NormedField 𝕜] [NormedSpace 𝕜 E] :
     NormedSpace 𝕜 (ColumnHilbert E) where norm_smul_le c x := norm_smul_le c x.ofHilbert
+
 /-- Canonical `𝕜`-linear isometric equivalence between `E` and `ColumnHilbert E`. -/
 @[expose] def toCol [Semiring 𝕜] [Module 𝕜 E] : E ≃ₗᵢ[𝕜] ColumnHilbert E :=
   { toFun := mk, invFun := equiv, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl, norm_map' := fun _ ↦ rfl }
+
 /-- Unwrapping `toCol (𝕜 := 𝕜) v` recovers `v`. -/
 @[simp] lemma ofHilbert_toCol [Semiring 𝕜] [Module 𝕜 E] (v : E) :
     (toCol (𝕜 := 𝕜) v).ofHilbert = v := rfl
+
 /-- Wrapping `x.ofHilbert` via `toCol` recovers `x`. -/
 @[simp] lemma toCol_ofHilbert [Semiring 𝕜] [Module 𝕜 E] (x : ColumnHilbert E) :
     toCol (𝕜 := 𝕜) x.ofHilbert = x := rfl
+
 /-- Applying `(toCol (𝕜 := 𝕜)).symm` to `x` returns `x.ofHilbert`. -/
 @[simp] lemma toCol_symm_apply [Semiring 𝕜] [Module 𝕜 E] (x : ColumnHilbert E) :
     (toCol (𝕜 := 𝕜) (E := E)).symm x = x.ofHilbert := rfl
+
 /-- Completeness of `ColumnHilbert E` inherited from `[CompleteSpace E]`. -/
 instance instCompleteSpace [CompleteSpace E] : CompleteSpace (ColumnHilbert E) :=
   ((toCol (𝕜 := ℕ) (E := E)).isometry.isUniformInducing.completeSpace_congr
@@ -850,20 +925,25 @@ variable {𝕜 H H₁ H₂ : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerP
 noncomputable instance instOperatorSpace : OperatorSpace 𝕜 (ColumnHilbert H) :=
   OperatorSpace.comap (OperatorSpace.columnHilbert 𝕜 H)
     (toCol (𝕜 := 𝕜) (E := H)).symm.toLinearIsometry
+
 /-- The `(m, n)` matrix norm on `ColumnHilbert H` equals the `columnHilbert 𝕜 H` matrix norm. -/
 @[simp] lemma matrixNorm_apply (m n : ℕ) (x : Matrix (Fin m) (Fin n) (ColumnHilbert H)) :
     matrixNorm 𝕜 m n x =
       (OperatorSpace.columnHilbert 𝕜 H).matrixNorm m n (x.map ofHilbert) := rfl
+
 /-- Hilbert–Schmidt `(m, 1)` column norm formula on `ColumnHilbert H`. -/
 theorem matrixNorm_col {m : ℕ} (x : Matrix (Fin m) (Fin 1) (ColumnHilbert H)) :
     matrixNorm 𝕜 m 1 x = √(∑ i : Fin m, ‖(x i 0).ofHilbert‖ ^ 2) := by
   rw [matrixNorm_apply, OperatorSpace.columnHilbert_matrixNorm_col]; rfl
+
 /-- Continuous linear isometric embedding `G →L[𝕜] ColumnHilbert G`. -/
 noncomputable abbrev toColCLM (G : Type*) [NormedAddCommGroup G] [NormedSpace 𝕜 G] :=
   (toCol (𝕜 := 𝕜) (E := G)).toContinuousLinearEquiv.toContinuousLinearMap
+
 /-- Continuous linear isometric projection `ColumnHilbert G →L[𝕜] G`. -/
 noncomputable abbrev ofColCLM (G : Type*) [NormedAddCommGroup G] [NormedSpace 𝕜 G] :=
   (toCol (𝕜 := 𝕜) (E := G)).symm.toContinuousLinearEquiv.toContinuousLinearMap
+
 /-- Conjugating `T : H₁ →L[𝕜] H₂` onto `ColumnHilbert` scales `(m, n)` norms by at most
 `‖T‖`. -/
 lemma norm_opAmplify_map_le (m n : ℕ) (T : H₁ →L[𝕜] H₂) :
@@ -890,6 +970,7 @@ lemma norm_opAmplify_map_le (m n : ℕ) (T : H₁ →L[𝕜] H₂) :
       (T.le_opNorm _)
   exact hB₂ξ.trans <| (mul_le_mul_of_nonneg_left (B₁.le_opNorm ξ) (norm_nonneg T)).trans_eq
     (mul_assoc _ _ _).symm
+
 /-- Operator homogeneity of `ColumnHilbert`:
 `𝒞ℬ((H₁)_c, (H₂)_c) ≃ₗᵢ[𝕜] ℬ(H₁, H₂)`. -/
 @[expose] noncomputable def cbEquiv :
@@ -898,10 +979,12 @@ lemma norm_opAmplify_map_le (m n : ℕ) (T : H₁ →L[𝕜] H₂) :
   CompletelyBoundedMap.equivOfConjugation
     (toCol (𝕜 := 𝕜) (E := H₁)) (toCol (𝕜 := 𝕜) (E := H₂))
     fun n T ↦ norm_opAmplify_map_le n n T
+
 /-- Pointwise evaluation of `ColumnHilbert.cbEquiv w` conjugates `w` by `toCol` and `ofHilbert`. -/
 @[simp] lemma cbEquiv_apply
     (w : CompletelyBoundedMap 𝕜 (ColumnHilbert H₁) (ColumnHilbert H₂))
     (v : H₁) : cbEquiv w v = (w (toCol (𝕜 := 𝕜) v)).ofHilbert := rfl
+
 /-- Pointwise evaluation of `ColumnHilbert.cbEquiv.symm T` conjugates `T` onto `ColumnHilbert`. -/
 @[simp] lemma cbEquiv_symm_apply (T : H₁ →L[𝕜] H₂) (x : ColumnHilbert H₁) :
     cbEquiv.symm T x = toCol (𝕜 := 𝕜) (T x.ofHilbert) := rfl
@@ -919,33 +1002,43 @@ namespace PaperLib.RowHilbert
 variable {R 𝕜 E : Type*} [NormedAddCommGroup E]
 /-- Canonical bijection with `F`. -/
 @[expose] def equiv {F : Type*} : RowHilbert F ≃ F := ⟨ofHilbert, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Additive group on `RowHilbert`. -/
 instance instAddCommGroup {F : Type*} [AddCommGroup F] :
     AddCommGroup (RowHilbert F) := equiv.addCommGroup
+
 /-- Module structure on `RowHilbert`. -/
 instance instModule {F : Type*} [Semiring R] [AddCommGroup F] [Module R F] :
     Module R (RowHilbert F) := equiv.addEquiv.module R
+
 /-- Induced normed additive group on `RowHilbert E`. -/
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (RowHilbert E) :=
   NormedAddCommGroup.induced (RowHilbert E) E equiv.addEquiv.toAddMonoidHom equiv.injective
+
 /-- The underlying norm of `x.ofHilbert` equals the norm of `x : RowHilbert E`. -/
 @[simp] lemma norm_ofHilbert (x : RowHilbert E) : ‖x.ofHilbert‖ = ‖x‖ := rfl
+
 /-- Normed `𝕜`-space structure on `RowHilbert E`. -/
 noncomputable instance instNormedSpace [NormedField 𝕜] [NormedSpace 𝕜 E] :
     NormedSpace 𝕜 (RowHilbert E) where norm_smul_le c x := norm_smul_le c x.ofHilbert
+
 /-- Canonical `𝕜`-linear isometric equivalence between `E` and `RowHilbert E`. -/
 @[expose] def toRow [Semiring 𝕜] [Module 𝕜 E] : E ≃ₗᵢ[𝕜] RowHilbert E :=
   { toFun := mk, invFun := equiv, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl, norm_map' := fun _ ↦ rfl }
+
 /-- Unwrapping `toRow (𝕜 := 𝕜) v` recovers `v`. -/
 @[simp] lemma ofHilbert_toRow [Semiring 𝕜] [Module 𝕜 E] (v : E) :
     (toRow (𝕜 := 𝕜) v).ofHilbert = v := rfl
+
 /-- Wrapping `x.ofHilbert` via `toRow` recovers `x`. -/
 @[simp] lemma toRow_ofHilbert [Semiring 𝕜] [Module 𝕜 E] (x : RowHilbert E) :
     toRow (𝕜 := 𝕜) x.ofHilbert = x := rfl
+
 /-- Applying `(toRow (𝕜 := 𝕜)).symm` to `x` returns `x.ofHilbert`. -/
 @[simp] lemma toRow_symm_apply [Semiring 𝕜] [Module 𝕜 E] (x : RowHilbert E) :
     (toRow (𝕜 := 𝕜) (E := E)).symm x = x.ofHilbert := rfl
+
 /-- Completeness of `RowHilbert E` inherited from `[CompleteSpace E]`. -/
 instance instCompleteSpace [CompleteSpace E] : CompleteSpace (RowHilbert E) :=
   ((toRow (𝕜 := ℕ) (E := E)).isometry.isUniformInducing.completeSpace_congr
@@ -960,17 +1053,20 @@ variable {𝕜 H H₁ H₂ : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerP
 noncomputable instance instOperatorSpace : OperatorSpace 𝕜 (RowHilbert H) :=
   OperatorSpace.comap (OperatorSpace.rowHilbert 𝕜 H)
     (toRow (𝕜 := 𝕜) (E := H)).symm.toLinearIsometry
+
 /-- The `(m, n)` matrix norm on `RowHilbert H` equals `(columnHilbert 𝕜 H).matrixNorm n m`
 of the transposed matrix `(x.map ofHilbert)ᵀ`. -/
 @[simp] lemma matrixNorm_apply (m n : ℕ) (x : Matrix (Fin m) (Fin n) (RowHilbert H)) :
     matrixNorm 𝕜 m n x =
       (OperatorSpace.columnHilbert 𝕜 H).matrixNorm n m (x.map ofHilbert)ᵀ := rfl
+
 /-- Linear isometric equivalence
 `RowHilbert H ≃ₗᵢ[𝕜] OppositeOpSpace (ColumnHilbert H)`. -/
 @[expose] noncomputable def toOppositeColumn :
     RowHilbert H ≃ₗᵢ[𝕜] OppositeOpSpace (ColumnHilbert H) :=
   ((toRow (𝕜 := 𝕜) (E := H)).symm.trans (ColumnHilbert.toCol (𝕜 := 𝕜) (E := H))).trans
     (OppositeOpSpace.toOpposite (𝕜 := 𝕜))
+
 /-- `RowHilbert.toOppositeColumn` is a complete linear isometry at all rectangular matrix
 levels. -/
 theorem isCompleteLinearIsometry_toOppositeColumn :
@@ -978,17 +1074,21 @@ theorem isCompleteLinearIsometry_toOppositeColumn :
       (H := H)).toContinuousLinearEquiv.toContinuousLinearMap.IsCompleteLinearIsometry 𝕜 := by
   intro m n x
   rw [OppositeOpSpace.matrixNorm_apply, ColumnHilbert.matrixNorm_apply, matrixNorm_apply]; rfl
+
 /-- Hilbert–Schmidt `(1, n)` row norm formula on `RowHilbert H`. -/
 theorem matrixNorm_row {n : ℕ} (x : Matrix (Fin 1) (Fin n) (RowHilbert H)) :
     matrixNorm 𝕜 1 n x = √(∑ j : Fin n, ‖(x 0 j).ofHilbert‖ ^ 2) :=
   OperatorSpace.rowHilbert_matrixNorm_row (x.map ofHilbert)
+
 /-- Continuous linear isometric embedding `G →L[𝕜] RowHilbert G`. -/
 noncomputable abbrev toRowCLM (G : Type*) [NormedAddCommGroup G] [NormedSpace 𝕜 G] :
     G →L[𝕜] RowHilbert G :=
   (toRow (𝕜 := 𝕜) (E := G)).toContinuousLinearEquiv.toContinuousLinearMap
+
 /-- Continuous linear isometric projection `RowHilbert G →L[𝕜] G`. -/
 noncomputable abbrev ofRowCLM (G : Type*) [NormedAddCommGroup G] [NormedSpace 𝕜 G] :=
   (toRow (𝕜 := 𝕜) (E := G)).symm.toContinuousLinearEquiv.toContinuousLinearMap
+
 /-- Conjugating `T : H₁ →L[𝕜] H₂` onto `RowHilbert` scales `(m, n)` norms by at most
 `‖T‖`. -/
 lemma norm_opAmplify_map_le (m n : ℕ) (T : H₁ →L[𝕜] H₂) :
@@ -1006,6 +1106,7 @@ lemma norm_opAmplify_map_le (m n : ℕ) (T : H₁ →L[𝕜] H₂) :
   rw [h1, h2]
   exact (Tc.norm_opAmplify_le_iff (norm_nonneg T)).mp
     (ColumnHilbert.norm_opAmplify_map_le n m T) xc
+
 /-- Operator homogeneity of `RowHilbert`:
 `𝒞ℬ((H₁)_r, (H₂)_r) ≃ₗᵢ[𝕜] ℬ(H₁, H₂)`. -/
 @[expose] noncomputable def cbEquiv :
@@ -1014,9 +1115,11 @@ lemma norm_opAmplify_map_le (m n : ℕ) (T : H₁ →L[𝕜] H₂) :
   CompletelyBoundedMap.equivOfConjugation
     (toRow (𝕜 := 𝕜) (E := H₁)) (toRow (𝕜 := 𝕜) (E := H₂))
     fun n T ↦ norm_opAmplify_map_le n n T
+
 /-- Pointwise evaluation of `RowHilbert.cbEquiv w` conjugates `w` by `toRow` and `ofHilbert`. -/
 @[simp] lemma cbEquiv_apply (w : CompletelyBoundedMap 𝕜 (RowHilbert H₁) (RowHilbert H₂))
     (v : H₁) : cbEquiv w v = (w (toRow (𝕜 := 𝕜) v)).ofHilbert := rfl
+
 /-- Pointwise evaluation of `RowHilbert.cbEquiv.symm T` conjugates `T` onto `RowHilbert`. -/
 @[simp] lemma cbEquiv_symm_apply (T : H₁ →L[𝕜] H₂) (x : RowHilbert H₁) :
     cbEquiv.symm T x = toRow (𝕜 := 𝕜) (T x.ofHilbert) := rfl
@@ -1029,11 +1132,13 @@ private lemma norm_sq_sum_smul_of_orthonormal {n : ℕ} {e : Fin n → H} (he : 
   rw [norm_sq_eq_re_inner (𝕜 := 𝕜), he.inner_sum c c Finset.univ, map_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [RCLike.conj_mul, ← RCLike.ofReal_pow, RCLike.ofReal_re]
+
 /-- An orthonormal `(n, 1)` column has norm `√n` in `columnHilbert 𝕜 H`. -/
 theorem columnHilbert_matrixNorm_orthonormal_col {n : ℕ} {e : Fin n → H}
     (he : Orthonormal 𝕜 e) :
     (columnHilbert 𝕜 H).matrixNorm n 1 (Matrix.of fun i _ ↦ e i) = √(n : ℝ) := by
   rw [columnHilbert_matrixNorm_col]; simp [he.1]
+
 /-- An orthonormal `(n, 1)` column (`n ≥ 1`) has norm `1` in `rowHilbert 𝕜 H`. -/
 theorem rowHilbert_matrixNorm_orthonormal_col {n : ℕ} [NeZero n] {e : Fin n → H}
     (he : Orthonormal 𝕜 e) :
@@ -1052,6 +1157,7 @@ theorem rowHilbert_matrixNorm_orthonormal_col {n : ℕ} [NeZero n] {e : Fin n �
   let ξ₀ : PiLp 2 (fun _ : Fin n ↦ 𝕜) := PiLp.single 2 0 1
   have hξ₀ : ‖ξ₀‖ = 1 := by simp [ξ₀]
   simpa [hB_iso ξ₀, hξ₀] using B.le_opNorm ξ₀
+
 /-- An orthonormal `(n, 1)` column (`n ≥ 1`) has norm `1` in `minQuantization 𝕜 H`. -/
 theorem minQuantization_matrixNorm_orthonormal_col {n : ℕ} [NeZero n] {e : Fin n → H}
     (he : Orthonormal 𝕜 e) :
@@ -1061,6 +1167,7 @@ theorem minQuantization_matrixNorm_orthonormal_col {n : ℕ} [NeZero n] {e : Fin
   let _ : OperatorSpace 𝕜 H := minQuantization 𝕜 H
   simpa [he.1 0] using
     norm_entry_le_matrixNorm (𝕜 := 𝕜) (Matrix.of fun i (_ : Fin 1) ↦ e i) 0 0
+
 private lemma exists_orthonormal_fin_two (h : (2 : Cardinal) ≤ Module.rank 𝕜 H) :
     ∃ e : Fin 2 → H, Orthonormal 𝕜 e := by
   classical
@@ -1073,9 +1180,11 @@ private lemma exists_orthonormal_fin_two (h : (2 : Cardinal) ≤ Module.rank �
   exact ⟨fun i ↦ (b (i.cast hdim.symm) : H), orthonormal_iff_ite.mpr fun i j ↦ by
     simpa [Submodule.coe_inner] using
       orthonormal_iff_ite.mp b.orthonormal (i.cast hdim.symm) (j.cast hdim.symm)⟩
+
 private lemma one_ne_sqrt_two : (1 : ℝ) ≠ √(2 : ℝ) := fun h ↦ by
   have hsq : (1 : ℝ) ^ 2 = (√(2 : ℝ)) ^ 2 := congrArg (· ^ 2) h
   rw [Real.sq_sqrt (by positivity)] at hsq; norm_num at hsq
+
 /-- When `dim_𝕜 H ≥ 2`, `minQuantization 𝕜 H < columnHilbert 𝕜 H`. -/
 theorem minQuantization_lt_columnHilbert (h : (2 : Cardinal) ≤ Module.rank 𝕜 H) :
     minQuantization 𝕜 H < columnHilbert 𝕜 H :=
@@ -1085,6 +1194,7 @@ theorem minQuantization_lt_columnHilbert (h : (2 : Cardinal) ≤ Module.rank �
       O.matrixNorm 2 1 (Matrix.of fun i _ ↦ e i)) heq
     rw [minQuantization_matrixNorm_orthonormal_col he,
       columnHilbert_matrixNorm_orthonormal_col he] at hval; exact one_ne_sqrt_two hval
+
 /-- When `dim_𝕜 H ≥ 2`, `columnHilbert 𝕜 H ≠ rowHilbert 𝕜 H`. -/
 theorem columnHilbert_ne_rowHilbert (h : (2 : Cardinal) ≤ Module.rank 𝕜 H) :
     columnHilbert 𝕜 H ≠ rowHilbert 𝕜 H := fun heq ↦ by
@@ -1093,6 +1203,7 @@ theorem columnHilbert_ne_rowHilbert (h : (2 : Cardinal) ≤ Module.rank 𝕜 H) 
     O.matrixNorm 2 1 (Matrix.of fun i _ ↦ e i)) heq
   rw [columnHilbert_matrixNorm_orthonormal_col he,
     rowHilbert_matrixNorm_orthonormal_col he] at hval; exact one_ne_sqrt_two hval.symm
+
 /-- When `dim_𝕜 H ≥ 2`, `minQuantization 𝕜 H < rowHilbert 𝕜 H`. -/
 theorem minQuantization_lt_rowHilbert (h : (2 : Cardinal) ≤ Module.rank 𝕜 H) :
     minQuantization 𝕜 H < rowHilbert 𝕜 H :=
@@ -1110,19 +1221,23 @@ theorem minQuantization_lt_rowHilbert (h : (2 : Cardinal) ≤ Module.rank 𝕜 H
       rw [rowHilbert_matrixNorm_def]; exact columnHilbert_matrixNorm_orthonormal_col he
     have hval := congrArg (fun O : OperatorSpace 𝕜 H ↦ O.matrixNorm 1 2 R2) heq
     rw [hmin, hrow] at hval; exact one_ne_sqrt_two hval
+
 private lemma two_le_rank_of_two_le_finrank (h : 2 ≤ Module.finrank 𝕜 H) :
     (2 : Cardinal) ≤ Module.rank 𝕜 H := by
   by_contra! hlt; have hle : Module.finrank 𝕜 H < 2 := Module.finrank_lt_of_rank_lt hlt; omega
+
 /-- Finite-dimensional case: `2 ≤ finrank 𝕜 H` gives
 `minQuantization 𝕜 H < columnHilbert 𝕜 H`. -/
 theorem minQuantization_lt_columnHilbert_of_finrank (h : 2 ≤ Module.finrank 𝕜 H) :
     minQuantization 𝕜 H < columnHilbert 𝕜 H :=
   minQuantization_lt_columnHilbert (two_le_rank_of_two_le_finrank h)
+
 /-- Finite-dimensional corollary: `2 ≤ finrank 𝕜 H` gives
 `minQuantization 𝕜 H < rowHilbert 𝕜 H`. -/
 theorem minQuantization_lt_rowHilbert_of_finrank (h : 2 ≤ Module.finrank 𝕜 H) :
     minQuantization 𝕜 H < rowHilbert 𝕜 H :=
   minQuantization_lt_rowHilbert (two_le_rank_of_two_le_finrank h)
+
 /-- Finite-dimensional corollary: `2 ≤ finrank 𝕜 H` gives
 `columnHilbert 𝕜 H ≠ rowHilbert 𝕜 H`. -/
 theorem columnHilbert_ne_rowHilbert_of_finrank (h : 2 ≤ Module.finrank 𝕜 H) :
@@ -1139,9 +1254,11 @@ variable (𝕜 : Type*) [RCLike 𝕜]
   ((toMin (𝕜 := 𝕜) (E := lp (fun _ : ℕ ↦ 𝕜) 2)).symm.trans
     (ColumnHilbert.toCol (𝕜 := 𝕜)
       (E := lp (fun _ : ℕ ↦ 𝕜) 2))).toContinuousLinearEquiv.toContinuousLinearMap
+
 /-- Unwrapping `idMinToCol 𝕜 x` recovers `x.ofMin`. -/
 @[simp] lemma ofHilbert_idMinToCol (x : MinOpSpace (lp (fun _ : ℕ ↦ 𝕜) 2)) :
     (idMinToCol 𝕜 x).ofHilbert = x.ofMin := rfl
+
 /-- The identity `idMinToCol 𝕜` has operator norm `1`. -/
 @[simp] theorem norm_idMinToCol : ‖idMinToCol 𝕜‖ = 1 := by
   refine le_antisymm ((idMinToCol 𝕜).opNorm_le_bound zero_le_one fun x ↦ by
@@ -1152,6 +1269,7 @@ variable (𝕜 : Type*) [RCLike 𝕜]
     rw [← norm_ofMin, ofMin_toMin, lp.norm_single (by norm_num), norm_one]
   have hid : ‖idMinToCol 𝕜 e₀‖ = 1 := by change ‖e₀.ofMin‖ = 1; rwa [norm_ofMin]
   simpa [he₀, hid] using (idMinToCol 𝕜).le_opNorm e₀
+
 /-- For every `n ≥ 1`, the `(n, 1)` matrix amplification of `idMinToCol 𝕜` has norm
 `≥ √n`. -/
 theorem sqrt_le_norm_opAmplify_idMinToCol {n : ℕ} (hn : 1 ≤ n) :
@@ -1170,6 +1288,7 @@ theorem sqrt_le_norm_opAmplify_idMinToCol {n : ℕ} (hn : 1 ≤ n) :
     exact OperatorSpace.columnHilbert_matrixNorm_orthonormal_col he
   have hle := (idMinToCol 𝕜).matrixNorm_map_le_opAmplify n 1 C
   rwa [hmin, hcol, mul_one] at hle
+
 /-- On `ℓ²(ℕ, 𝕜)`, `idMinToCol 𝕜 : MIN(ℓ²) →L[𝕜] ℓ²_c` fails to be completely
 bounded. -/
 theorem not_isCompletelyBounded_idMinToCol : ¬ (idMinToCol 𝕜).IsCompletelyBounded 𝕜 := by

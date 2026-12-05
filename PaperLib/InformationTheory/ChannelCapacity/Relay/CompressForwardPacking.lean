@@ -45,11 +45,13 @@ def stageProj (P : OrderedRelayPartition d) (l : ℤ)
       (∀ i : {i : relayNodes d // i.1 ∈ P.prefixParts (l - 1)}, Yhat i.1.1) ×
       Y (destNode d hd) :=
   (xSubRV (P.prefixParts l) ω, yhatSubRV (P.prefixParts (l - 1)) ω, yDestRV hd ω)
+
 /-- Pointwise evaluation of `stageProj`. -/
 @[simp] theorem stageProj_apply (P : OrderedRelayPartition d) (l : ℤ)
     (ω : (∀ i : Fin d, X i) × (∀ i : Fin d, Y i) × (∀ i : relayNodes d, Yhat i.1)) :
     stageProj hd P l ω =
       (xSubRV (P.prefixParts l) ω, yhatSubRV (P.prefixParts (l - 1)) ω, yDestRV hd ω) := by rfl
+
 /-- Decoder-facing `S`-independent stage marginal `Q.map (stageProj hd P l)`. -/
 def stageMarginalPMF
     (Q : PMF ((∀ i : Fin d, X i) × (∀ i : Fin d, Y i) × (∀ i : relayNodes d, Yhat i.1)))
@@ -57,11 +59,13 @@ def stageMarginalPMF
     PMF ((∀ i : ↥(P.prefixParts l), X i.1) ×
       (∀ i : {i : relayNodes d // i.1 ∈ P.prefixParts (l - 1)}, Yhat i.1.1) ×
       Y (destNode d hd)) := Q.map (stageProj hd P l)
+
 /-- Definitional unfolding of `stageMarginalPMF`. -/
 lemma stageMarginalPMF_def
     (Q : PMF ((∀ i : Fin d, X i) × (∀ i : Fin d, Y i) × (∀ i : relayNodes d, Yhat i.1)))
     (P : OrderedRelayPartition d) (l : ℤ) :
     stageMarginalPMF hd Q P l = Q.map (stageProj hd P l) := by rfl
+
 /-- Coordinate equivalence splitting a stage tuple on `P.prefixParts l` and `P.prefixParts (l - 1)`
 into active coordinates `(X_{activeSet S l}, \hat{Y}_{activeSet S (l-1)})` and conditioning
 coordinates `(X_{condSet S l}, \hat{Y}_{condSet S (l-1)}, Y_{d-1})`. -/
@@ -82,6 +86,7 @@ def stageSplitEquiv (P : OrderedRelayPartition d) (S : Finset (Fin d)) (l : ℤ)
     invFun := fun p ↦ (eX.symm (p.1.1, p.2.1), eY.symm (p.1.2, p.2.2.1), p.2.2.2)
     left_inv := fun ⟨_, _, _⟩ ↦ by simp
     right_inv := fun ⟨⟨_, _⟩, ⟨_, _, _⟩⟩ ↦ by simp }
+
 /-- Evaluating `stageSplitEquiv` on `(xSubRV (P.prefixParts l) ω, yhatSubRV (P.prefixParts (l - 1))
 ω, yd)` separates active and conditioning coordinate projections. -/
 @[simp] theorem stageSplitEquiv_apply_subRV (P : OrderedRelayPartition d) (S : Finset (Fin d))
@@ -94,6 +99,7 @@ def stageSplitEquiv (P : OrderedRelayPartition d) (S : Finset (Fin d)) (l : ℤ)
   refine Prod.ext (Prod.ext (funext fun i ↦ ?_) (funext fun i ↦ ?_))
     (Prod.ext (funext fun i ↦ ?_) (Prod.ext (funext fun i ↦ ?_) rfl)) <;>
     simp [stageSplitEquiv]
+
 /-- Evaluating `stageSplitEquiv` on `stageProj hd P l ω` yields the active/conditioning split of
 coordinate projections. -/
 theorem stageSplitEquiv_apply_stageProj (P : OrderedRelayPartition d) (S : Finset (Fin d))
@@ -113,20 +119,24 @@ variable (P : OrderedRelayPartition d) (S : Finset (Fin d)) (l : ℤ)
 @[simp] theorem stageSplitEquiv_symm_apply_x_active (i : ↥(P.prefixParts l))
     (hi : i.1 ∈ P.activeSet S l) : ((stageSplitEquiv hd P S l).symm (u, v)).1 i = u.1 ⟨i.1, hi⟩ :=
   by simp [stageSplitEquiv, hi]
+
 /-- Inverse evaluation of `stageSplitEquiv` on an `X`-coordinate in `P.condSet S l`. -/
 @[simp] theorem stageSplitEquiv_symm_apply_x_cond (i : ↥(P.prefixParts l))
     (hi : i.1 ∈ P.condSet S l) : ((stageSplitEquiv hd P S l).symm (u, v)).1 i = v.1 ⟨i.1, hi⟩ :=
   by simp [stageSplitEquiv, hi]
+
 /-- Inverse evaluation of `stageSplitEquiv` on a `\hat{Y}`-coordinate in `P.activeSet S (l - 1)`. -/
 @[simp] theorem stageSplitEquiv_symm_apply_yhat_active
     (i : {i : relayNodes d // i.1 ∈ P.prefixParts (l - 1)}) (hi : i.1.1 ∈ P.activeSet S (l - 1)) :
     ((stageSplitEquiv hd P S l).symm (u, v)).2.1 i = u.2 ⟨i.1, hi⟩ := by
   simp [stageSplitEquiv, hi]
+
 /-- Inverse evaluation of `stageSplitEquiv` on a `\hat{Y}`-coordinate in `P.condSet S (l - 1)`. -/
 @[simp] theorem stageSplitEquiv_symm_apply_yhat_cond
     (i : {i : relayNodes d // i.1 ∈ P.prefixParts (l - 1)}) (hi : i.1.1 ∈ P.condSet S (l - 1)) :
     ((stageSplitEquiv hd P S l).symm (u, v)).2.1 i = v.2.1 ⟨i.1, hi⟩ := by
   simp [stageSplitEquiv, hi]
+
 /-- Inverse evaluation of `stageSplitEquiv` on the destination output coordinate `Y_{d-1}`. -/
 @[simp] theorem stageSplitEquiv_symm_apply_yDest :
     ((stageSplitEquiv hd P S l).symm (u, v)).2.2 = v.2.2 := by rfl
@@ -157,6 +167,7 @@ def stageWrongChannel (P : OrderedRelayPartition d) (S : Finset (Fin d)) (l : �
       (fun _ ↦ PMF.pi fun i : {i : relayNodes d // i.1 ∈ P.activeSet S (l - 1)} ↦
         cfYhatGivenX hd pX1 pX pYhat W i.1
           (v.1 ⟨i.1.1, activeSet_pred_subset_condSet P S l i.2⟩))
+
 /-- Pointwise evaluation of `stageWrongChannel`. -/
 @[simp] theorem stageWrongChannel_apply (P : OrderedRelayPartition d) (S : Finset (Fin d)) (l : ℤ)
     (v : (∀ i : ↥(P.condSet S l), X i.1) ×
@@ -172,6 +183,7 @@ def stageWrongChannel (P : OrderedRelayPartition d) (S : Finset (Fin d)) (l : �
         cfYhatGivenX hd pX1 pX pYhat W i.1
           (v.1 ⟨i.1.1, activeSet_pred_subset_condSet P S l i.2⟩) (u.2 i)) := by
   rw [stageWrongChannel, channelJointPMF_apply_prod, PMF.pi_apply, PMF.pi_apply]
+
 /-- Block-extension factorization of `stageWrongChannel` across active `X` and `\hat{Y}`
 coordinates. -/
 theorem dmcExtend_stageWrongChannel_apply (P : OrderedRelayPartition d)
@@ -507,22 +519,26 @@ variable {d : ℕ} (hd : 3 ≤ d) {X Y Yhat : Fin d → Type*}
 def orderedPartitionPackingConst (P : OrderedRelayPartition d) : ℝ :=
   ∑ S ∈ (relayNodes d).powerset,
     ∑ l ∈ Finset.Icc (0 : ℤ) (P.numStages : ℤ), stagePackingConst hd pX1 pX pYhat W P S l
+
 /-- Definitional unfolding of `orderedPartitionPackingConst`. -/
 lemma orderedPartitionPackingConst_def (P : OrderedRelayPartition d) :
     orderedPartitionPackingConst hd pX1 pX pYhat W P =
       ∑ S ∈ (relayNodes d).powerset,
         ∑ l ∈ Finset.Icc (0 : ℤ) (P.numStages : ℤ),
           stagePackingConst hd pX1 pX pYhat W P S l := by rfl
+
 /-- `orderedPartitionPackingConst` is nonnegative. -/
 theorem orderedPartitionPackingConst_nonneg (P : OrderedRelayPartition d) :
     0 ≤ orderedPartitionPackingConst hd pX1 pX pYhat W P := by
   rw [orderedPartitionPackingConst_def]
   exact Finset.sum_nonneg fun _ _ ↦
     Finset.sum_nonneg fun _ _ ↦ stagePackingConst_nonneg hd pX1 pX pYhat W P _ _
+
 private lemma prefixParts_subset_relayNodes (P : OrderedRelayPartition d) (k : ℤ) :
     P.prefixParts k ⊆ relayNodes d := fun _ hx ↦ by
   rw [OrderedRelayPartition.prefixParts_def, Finset.mem_biUnion] at hx
   obtain ⟨q, _, hxq⟩ := hx; exact P.partSet_subset_relay q hxq
+
 private lemma activeSet_eq_empty_of_subset_prefixParts (P : OrderedRelayPartition d)
     {S : Finset (Fin d)} {w k : ℤ} (hS : S ⊆ P.prefixParts w) (hwk : w < k) :
     P.activeSet S k = ∅ := by
@@ -534,6 +550,7 @@ private lemma activeSet_eq_empty_of_subset_prefixParts (P : OrderedRelayPartitio
   obtain ⟨q, hq, hxq⟩ := hpre
   have hqw : q ≤ w := (Finset.mem_Icc.mp hq).2
   exact Finset.disjoint_left.mp (partSet_disjoint P (by omega : q ≠ k)) hxq hx.2
+
 /-- **Multi-stage ordered-partition product packing bound**: for any wave index `w : ℕ` and relay
 error subset `S ⊆ P.prefixParts w`, the product of stagewise wrong-codeword packing probabilities
 over `l ∈ [0, min(P.numStages, w + 1)]` is at most
@@ -623,18 +640,21 @@ def sourceProj (ω : (∀ i : Fin d, X i) × (∀ i : Fin d, Y i) × (∀ i : re
     X (sourceNode d hd) × ((∀ i : ↥(relayNodes d), X i.1) ×
       (∀ i : {i : relayNodes d // i.1 ∈ relayNodes d}, Yhat i.1.1) × Y (destNode d hd)) :=
   (ω.1 (sourceNode d hd), (xSubRV (relayNodes d) ω, yhatSubRV (relayNodes d) ω, yDestRV hd ω))
+
 /-- Pointwise evaluation of `sourceProj`. -/
 @[simp] theorem sourceProj_apply
     (ω : (∀ i : Fin d, X i) × (∀ i : Fin d, Y i) × (∀ i : relayNodes d, Yhat i.1)) :
     sourceProj hd ω =
       (ω.1 (sourceNode d hd),
         (xSubRV (relayNodes d) ω, yhatSubRV (relayNodes d) ω, yDestRV hd ω)) := by rfl
+
 /-- Phase-2 source-decoding marginal `Q.map (sourceProj hd)`. -/
 def sourceMarginalPMF
     (Q : PMF ((∀ i : Fin d, X i) × (∀ i : Fin d, Y i) × (∀ i : relayNodes d, Yhat i.1))) :
     PMF (X (sourceNode d hd) × ((∀ i : ↥(relayNodes d), X i.1) ×
       (∀ i : {i : relayNodes d // i.1 ∈ relayNodes d}, Yhat i.1.1) × Y (destNode d hd))) :=
   Q.map (sourceProj hd)
+
 /-- Definitional unfolding of `sourceMarginalPMF`. -/
 lemma sourceMarginalPMF_def
     (Q : PMF ((∀ i : Fin d, X i) × (∀ i : Fin d, Y i) × (∀ i : relayNodes d, Yhat i.1))) :
@@ -655,11 +675,13 @@ def sourcePackingConst : ℝ :=
   let Nsrc : ℝ := (Fintype.card (X (sourceNode d hd) × ((∀ i : ↥(relayNodes d), X i.1) ×
       (∀ i : {i : relayNodes d // i.1 ∈ relayNodes d}, Yhat i.1.1) × Y (destNode d hd))) : ℝ)
   Nsrc * marginalLogConst pX1 + condLogConst Qsrc (condChannelOfPMF Qsrc)
+
 /-- `sourcePackingConst` is nonnegative. -/
 theorem sourcePackingConst_nonneg : 0 ≤ sourcePackingConst hd pX1 pX pYhat W := by
   unfold sourcePackingConst
   exact add_nonneg (mul_nonneg (Nat.cast_nonneg _) (marginalLogConst_nonneg _))
     (condLogConst_nonneg _ _)
+
 /-- **Phase-2 source wrong-message packing bound**: given any known relay-and-destination tuple
 `v`, the total `pX1^n`-probability of source codewords `x₀` jointly `δ`-strongly typical with `v`
 under `sourceMarginalPMF hd (cfJointPMF ...)` is at most

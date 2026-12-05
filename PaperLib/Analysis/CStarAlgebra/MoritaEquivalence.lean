@@ -73,6 +73,7 @@ instance instAddCommGroup : AddCommGroup (ConjBimodule E) where
   zsmul_neg' n x := ext (SubNegMonoid.zsmul_neg' n x.val)
 
 @[simp] lemma val_zero : (0 : ConjBimodule E).val = 0 := rfl
+
 @[simp] lemma val_add (x y : ConjBimodule E) : (x + y).val = x.val + y.val := rfl
 
 /-- Normed additive group structure on `ConjBimodule E` with `‖⟨x⟩‖ = ‖x‖`. -/

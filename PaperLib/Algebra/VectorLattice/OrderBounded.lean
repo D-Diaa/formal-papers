@@ -177,6 +177,7 @@ variable (R E F) in
 /-- Underlying carrier set of `PaperLib.LinearMap.orderBoundedAddSubgroup`. -/
 lemma orderBoundedAddSubgroup_def :
     (orderBoundedAddSubgroup R E F : Set (E →ₗ[R] F)) = {T | IsOrderBounded T} := rfl
+
 /-- Membership in `orderBoundedAddSubgroup` is equivalent to
 `PaperLib.LinearMap.IsOrderBounded`. -/
 @[simp, grind =] lemma mem_orderBoundedAddSubgroup {T : E →ₗ[R] F} :
@@ -269,6 +270,7 @@ variable (R S E F) in
 /-- Underlying carrier set of `PaperLib.LinearMap.orderBoundedSubmodule`. -/
 lemma orderBoundedSubmodule_def :
     (orderBoundedSubmodule R S E F : Set (E →ₗ[R] F)) = {T | IsOrderBounded T} := rfl
+
 /-- Membership in `PaperLib.LinearMap.orderBoundedSubmodule` is equivalent to
 `PaperLib.LinearMap.IsOrderBounded`. -/
 @[simp, grind =] lemma mem_orderBoundedSubmodule {T : E →ₗ[R] F} :
@@ -331,12 +333,16 @@ instance instFunLike : FunLike (OrderBoundedLinearMap R E F) E F where
 
 /-- The `toFun` field of an `OrderBoundedLinearMap` equals its function coercion. -/
 @[simp, grind =] lemma toFun_eq_coe (T : OrderBoundedLinearMap R E F) : T.toFun = T := rfl
+
 /-- Coercion of `T.toLinearMap` to a function agrees with `T`. -/
 @[simp, grind =] lemma coe_toLinearMap (T : OrderBoundedLinearMap R E F) : ⇑T.toLinearMap = T := rfl
+
 /-- Function coercion of `OrderBoundedLinearMap.mk T hT` agrees with `T`. -/
 @[simp, grind =] lemma coe_mk (T : E →ₗ[R] F) (hT) : ⇑(mk T hT) = T := rfl
+
 /-- Evaluating `OrderBoundedLinearMap.mk T hT` at `x` gives `T x`. -/
 @[simp, grind =] lemma mk_apply (T : E →ₗ[R] F) (hT) (x : E) : mk T hT x = T x := rfl
+
 /-- Injectivity of `OrderBoundedLinearMap.toLinearMap`. -/
 @[simp, grind =] lemma toLinearMap_inj {S T : OrderBoundedLinearMap R E F} :
     S.toLinearMap = T.toLinearMap ↔ S = T :=
@@ -369,12 +375,15 @@ instance instInhabited : Inhabited (OrderBoundedLinearMap R E F) := ⟨0⟩
 /-- Definitional unfolding of `OrderBoundedLinearMap.comp`. -/
 lemma comp_def (S : OrderBoundedLinearMap R F G) (T : OrderBoundedLinearMap R E F) :
     S.comp T = ⟨S.toLinearMap.comp T.toLinearMap, S.isOrderBounded'.comp T.isOrderBounded'⟩ := rfl
+
 /-- Function coercion of `S.comp T` is function composition `S ∘ T`. -/
 @[simp, grind =] lemma coe_comp (S : OrderBoundedLinearMap R F G)
     (T : OrderBoundedLinearMap R E F) : ⇑(S.comp T) = S ∘ T := rfl
+
 /-- Evaluating `S.comp T` at `x` gives `S (T x)`. -/
 @[simp, grind =] lemma comp_apply (S : OrderBoundedLinearMap R F G)
     (T : OrderBoundedLinearMap R E F) (x : E) : S.comp T x = S (T x) := rfl
+
 /-- The underlying linear map of `S.comp T` is `S.toLinearMap.comp T.toLinearMap`. -/
 @[simp, grind =] lemma toLinearMap_comp (S : OrderBoundedLinearMap R F G)
     (T : OrderBoundedLinearMap R E F) :
@@ -392,11 +401,14 @@ variable {R E F : Type*} [Semiring R] [AddCommMonoid E] [PartialOrder E] [Module
 /-- Definitional unfolding of `OrderBoundedLinearMap.ofPositiveLinearMap`. -/
 lemma ofPositiveLinearMap_def (T : E →ₚ[R] F) :
     ofPositiveLinearMap T = ⟨T.toLinearMap, PositiveLinearMap.isOrderBounded T⟩ := rfl
+
 /-- Function coercion of `ofPositiveLinearMap T` agrees with `T`. -/
 @[simp, grind =] lemma coe_ofPositiveLinearMap (T : E →ₚ[R] F) : ⇑(ofPositiveLinearMap T) = T := rfl
+
 /-- Evaluating `ofPositiveLinearMap T` at `x` gives `T x`. -/
 @[simp, grind =] lemma ofPositiveLinearMap_apply (T : E →ₚ[R] F) (x : E) :
     ofPositiveLinearMap T x = T x := rfl
+
 /-- The underlying linear map of `ofPositiveLinearMap T` is `T.toLinearMap`. -/
 @[simp, grind =] lemma toLinearMap_ofPositiveLinearMap (T : E →ₚ[R] F) :
     (ofPositiveLinearMap T).toLinearMap = T.toLinearMap := rfl
@@ -427,6 +439,7 @@ instance instAddCommMonoid : AddCommMonoid (OrderBoundedLinearMap R E F) :=
 /-- The underlying linear map of `S + T` is `S.toLinearMap + T.toLinearMap`. -/
 @[simp, grind =] lemma toLinearMap_add (S T : OrderBoundedLinearMap R E F) :
     (S + T).toLinearMap = S.toLinearMap + T.toLinearMap := rfl
+
 /-- The underlying linear map of `n • T` is `n • T.toLinearMap`. -/
 @[simp, grind =] lemma toLinearMap_nsmul (n : ℕ) (T : OrderBoundedLinearMap R E F) :
     (n • T).toLinearMap = n • T.toLinearMap := rfl
@@ -464,9 +477,11 @@ instance instAddCommGroup : AddCommGroup (OrderBoundedLinearMap R E F) :=
 /-- The underlying linear map of `-T` is `-T.toLinearMap`. -/
 @[simp, grind =] lemma toLinearMap_neg (T : OrderBoundedLinearMap R E F) :
     (-T).toLinearMap = -T.toLinearMap := rfl
+
 /-- The underlying linear map of `S - T` is `S.toLinearMap - T.toLinearMap`. -/
 @[simp, grind =] lemma toLinearMap_sub (S T : OrderBoundedLinearMap R E F) :
     (S - T).toLinearMap = S.toLinearMap - T.toLinearMap := rfl
+
 /-- The underlying linear map of `z • T` is `z • T.toLinearMap`. -/
 @[simp, grind =] lemma toLinearMap_zsmul (z : ℤ) (T : OrderBoundedLinearMap R E F) :
     (z • T).toLinearMap = z • T.toLinearMap := rfl
@@ -556,6 +571,7 @@ instance instLattice : Lattice EventuallyConstSeq where
 /-- Pointwise evaluation of binary joins in `EventuallyConstSeq`. -/
 @[simp, grind =] lemma coe_sup (f g : EventuallyConstSeq) (n : ℕ) :
     ((f ⊔ g : EventuallyConstSeq) : ℕ → ℝ) n = f.1 n ⊔ g.1 n := rfl
+
 /-- Pointwise evaluation of binary meets in `EventuallyConstSeq`. -/
 @[simp, grind =] lemma coe_inf (f g : EventuallyConstSeq) (n : ℕ) :
     ((f ⊓ g : EventuallyConstSeq) : ℕ → ℝ) n = f.1 n ⊓ g.1 n := rfl
@@ -595,12 +611,14 @@ lemma eq_eventualLimit_of_finite {f : EventuallyConstSeq} {c : ℝ}
 /-- Pointwise evaluation of `f.residualFinsupp` at `n` gives `f.1 n - f.eventualLimit`. -/
 @[simp, grind =] lemma residualFinsupp_apply (f : EventuallyConstSeq) (n : ℕ) :
     f.residualFinsupp n = f.1 n - f.eventualLimit := rfl
+
 /-- The eventual limit of `c • 1 + ofFinsupp u` is `c`. -/
 @[simp] lemma eventualLimit_decomp (c : ℝ) (u : ℕ →₀ ℝ) :
     (c • (1 : EventuallyConstSeq) + ofFinsupp u).eventualLimit = c :=
   (eq_eventualLimit_of_finite <| u.support.finite_toSet.subset fun n hn ↦ by
     change (c • (1 : EventuallyConstSeq) + ofFinsupp u).1 n ≠ c at hn
     simpa [Finsupp.mem_support_iff] using hn).symm
+
 /-- The finitely supported residual of `c • 1 + ofFinsupp u` is `u`. -/
 @[simp] lemma residualFinsupp_decomp (c : ℝ) (u : ℕ →₀ ℝ) :
     (c • (1 : EventuallyConstSeq) + ofFinsupp u).residualFinsupp = u := by ext n; simp
@@ -617,6 +635,7 @@ lemma eq_eventualLimit_of_finite {f : EventuallyConstSeq} {c : ℝ}
 /-- Forward evaluation of `EventuallyConstSeq.equivProdFinsupp`. -/
 @[simp, grind =] lemma equivProdFinsupp_apply (p : ℝ × (ℕ →₀ ℝ)) :
     equivProdFinsupp p = p.1 • 1 + ofFinsupp p.2 := rfl
+
 /-- Inverse evaluation of `EventuallyConstSeq.equivProdFinsupp`. -/
 @[simp, grind =] lemma equivProdFinsupp_symm_apply (f : EventuallyConstSeq) :
     equivProdFinsupp.symm f = (f.eventualLimit, f.residualFinsupp) := rfl

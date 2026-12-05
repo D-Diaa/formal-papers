@@ -211,6 +211,7 @@ instance instOrderTop [OrderTop P] : OrderTop (TwoStep F) where
   le_top _ := ⟨le_top, by simp⟩
 
 @[simp] theorem top_fst [OrderTop P] : (⊤ : TwoStep F).fst = ⊤ := rfl
+
 @[simp] theorem top_snd [OrderTop P] : (⊤ : TwoStep F).snd = ⊤ := rfl
 
 /-- `TwoStep F` is nontrivial whenever the base preorder `P` is nontrivial. -/
@@ -231,7 +232,9 @@ def inl : P ↪o TwoStep F where
       ⟨fun h ↦ h.1, fun h ↦ ⟨h, (F.res_top h).ge⟩⟩
 
 @[simp, grind =] theorem inl_fst (p : P) : (inl F p).fst = p := rfl
+
 @[simp, grind =] theorem inl_snd (p : P) : (inl F p).snd = ⊤ := rfl
+
 /-- `inl F` preserves and reflects the base forcing order. -/
 @[grind =]
 theorem inl_le_inl_iff {p' p : P} : inl F p' ≤ inl F p ↔ p' ≤ p := (inl F).le_iff_le

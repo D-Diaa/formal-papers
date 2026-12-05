@@ -1236,7 +1236,9 @@ end LinkedDiamondPresentation
 section NontrivialWitnesses
 
 private def fin3U01 : Fin 3 ⊕ Fin 3 → Fin 3 × Fin 3 := Sum.elim (0, ·) (1, ·)
+
 private def fin3U12 : Fin 3 ⊕ Fin 3 → Fin 3 × Fin 3 := Sum.elim (1, ·) (2, ·)
+
 private def fin3U02 : Fin 3 ⊕ Fin 3 → Fin 3 × Fin 3 := Sum.elim (0, ·) (2, ·)
 
 private def fin3StepAdj (fa fb : Fin 3 ⊕ Fin 3 → Fin 6) (i j : Fin 3 × Fin 3) : Bool :=
@@ -1309,23 +1311,33 @@ private lemma fin3_ne_of_rel {fa fb : Fin 3 ⊕ Fin 3 → Fin 6} (u v : Fin 3 �
 
 private def fin3P : Fin 3 ⊕ Fin 3 → Fin 6
   | .inl 0 | .inr 0 => 0 | .inl 1 | .inr 1 => 1 | .inl 2 => 2 | .inr 2 => 5
+
 private def fin3S : Fin 3 ⊕ Fin 3 → Fin 6
   | .inl 0 | .inl 2 | .inr 0 | .inr 2 => 0 | .inl 1 => 1 | .inr 1 => 4
+
 private def fin3U : Fin 3 ⊕ Fin 3 → Fin 6 := fun _ ↦ 0
+
 private def fin3V : Fin 3 ⊕ Fin 3 → Fin 6
   | .inl 0 | .inr 0 => 0 | .inl 1 => 1 | .inl 2 => 2 | .inr 1 => 4 | .inr 2 => 5
+
 private def fin3W : Fin 3 ⊕ Fin 3 → Fin 6
   | .inl 0 | .inl 1 | .inr 0 | .inr 1 => 0 | .inl 2 => 2 | .inr 2 => 5
+
 private def fin3PS : Fin 3 ⊕ Fin 3 → Fin 6
   | .inl 0 | .inr 0 | .inr 2 => 0 | .inl 1 => 1 | .inl 2 => 2 | .inr 1 => 4
+
 private def fin3PU : Fin 3 ⊕ Fin 3 → Fin 6
   | .inl 0 | .inl 1 | .inr 0 | .inr 1 | .inr 2 => 0 | .inl 2 => 2
+
 private def fin3SV : Fin 3 ⊕ Fin 3 → Fin 6
   | .inl 0 | .inl 2 | .inr 0 => 0 | .inl 1 => 1 | .inr 1 => 4 | .inr 2 => 5
+
 private def fin3SW : Fin 3 ⊕ Fin 3 → Fin 6
   | .inl 0 | .inl 2 | .inr 0 | .inr 1 => 0 | .inl 1 => 1 | .inr 2 => 5
+
 private def fin3UV : Fin 3 ⊕ Fin 3 → Fin 6
   | .inl 0 | .inl 1 | .inl 2 | .inr 0 => 0 | .inr 1 => 4 | .inr 2 => 5
+
 private def fin3UW : Fin 3 ⊕ Fin 3 → Fin 6
   | .inl 0 | .inl 1 | .inl 2 | .inr 0 | .inr 1 => 0 | .inr 2 => 5
 

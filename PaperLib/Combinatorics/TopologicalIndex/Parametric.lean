@@ -109,35 +109,46 @@ variable {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
 -/
 noncomputable def generalSumConnectivityIndex (α : ℝ) : ℝ :=
   G.edgeDegreeSum (fun x y ↦ ((x : ℝ) + (y : ℝ)) ^ α) (fun _ _ ↦ by rw [add_comm])
+
 theorem generalSumConnectivityIndex_def (α : ℝ) : G.generalSumConnectivityIndex α =
     G.edgeDegreeSum (fun x y ↦ ((x : ℝ) + (y : ℝ)) ^ α) (fun _ _ ↦ by rw [add_comm]) := rfl
+
 /-- The **general inverse sum indeg index**
 $S_\alpha(G) = \sum_{uv \in E(G)} (d_u d_v / (d_u + d_v))^\alpha$. -/
 noncomputable def generalInverseSumIndegIndex (α : ℝ) : ℝ :=
   G.edgeDegreeSum (fun x y ↦ (((x : ℝ) * (y : ℝ)) / ((x : ℝ) + (y : ℝ))) ^ α)
     (fun _ _ ↦ by rw [mul_comm, add_comm])
+
 theorem generalInverseSumIndegIndex_def (α : ℝ) : G.generalInverseSumIndegIndex α =
     G.edgeDegreeSum (fun x y ↦ (((x : ℝ) * (y : ℝ)) / ((x : ℝ) + (y : ℝ))) ^ α)
       (fun _ _ ↦ by rw [mul_comm, add_comm]) := rfl
+
 /-- The **general Sombor index** $SO_\alpha(G) = \sum_{uv \in E(G)} (d_u^2 + d_v^2)^\alpha$. -/
 noncomputable def generalSomborIndex (α : ℝ) : ℝ :=
   G.edgeDegreeSum (fun x y ↦ ((x : ℝ) ^ 2 + (y : ℝ) ^ 2) ^ α)
     (fun _ _ ↦ by rw [add_comm ((_ : ℝ) ^ 2)])
+
 theorem generalSomborIndex_def (α : ℝ) : G.generalSomborIndex α =
     G.edgeDegreeSum (fun x y ↦ ((x : ℝ) ^ 2 + (y : ℝ) ^ 2) ^ α)
       (fun _ _ ↦ by rw [add_comm ((_ : ℝ) ^ 2)]) := rfl
+
 /-- The **arithmetic-geometric ($AG$) index**
 $AG(G) = \frac{1}{2}\sum_{u \sim v} \frac{d_u + d_v}{2\sqrt{d_u d_v}}$. -/
 noncomputable def agIndex : ℝ := G.degreeTopologicalIndex agWeight
+
 theorem agIndex_def : G.agIndex = G.degreeTopologicalIndex agWeight := rfl
+
 /-- The **inverse sum indeg ($ISI$) index**
 $ISI(G) = \frac{1}{2}\sum_{u \sim v} \frac{d_u d_v}{d_u + d_v}$. -/
 noncomputable def isiIndex : ℝ := G.degreeTopologicalIndex isiWeight
+
 theorem isiIndex_def : G.isiIndex = G.degreeTopologicalIndex isiWeight := rfl
+
 /-- Rada's **exponential vertex-degree-based topological index**
 $e^w(G) = \sum_{uv \in E(G)} \exp(w(d_u, d_v))$ for a symmetric degree kernel `w`. -/
 noncomputable def expDegreeSum (w : ℕ → ℕ → ℝ) (hw : ∀ x y, w x y = w y x) : ℝ :=
   G.edgeDegreeSum (fun x y ↦ Real.exp (w x y)) (fun x y ↦ by rw [hw])
+
 theorem expDegreeSum_def (w : ℕ → ℕ → ℝ) (hw : ∀ x y, w x y = w y x) :
     G.expDegreeSum w hw =
       G.edgeDegreeSum (fun x y ↦ Real.exp (w x y)) (fun x y ↦ by rw [hw]) := rfl
@@ -145,18 +156,22 @@ theorem expDegreeSum_def (w : ℕ → ℕ → ℝ) (hw : ∀ x y, w x y = w y x)
 theorem agIndex_eq_edgeDegreeSum : G.agIndex =
     G.edgeDegreeSum (fun x y ↦ agWeight (x : ℝ) (y : ℝ)) (fun _ _ ↦ agWeight_comm _ _) :=
   G.degreeTopologicalIndex_eq_edgeDegreeSum agWeight agWeight_comm
+
 theorem isiIndex_eq_edgeDegreeSum : G.isiIndex =
     G.edgeDegreeSum (fun x y ↦ isiWeight (x : ℝ) (y : ℝ)) (fun _ _ ↦ isiWeight_comm _ _) :=
   G.degreeTopologicalIndex_eq_edgeDegreeSum isiWeight isiWeight_comm
+
 theorem generalSumConnectivityIndex_eq_degreeTopologicalIndex (α : ℝ) :
     G.generalSumConnectivityIndex α = G.degreeTopologicalIndex (fun x y ↦ (x + y) ^ α) :=
   (G.degreeTopologicalIndex_eq_edgeDegreeSum (fun x y ↦ (x + y) ^ α)
     (fun _ _ ↦ by rw [add_comm])).symm
+
 theorem generalInverseSumIndegIndex_eq_degreeTopologicalIndex (α : ℝ) :
     G.generalInverseSumIndegIndex α =
       G.degreeTopologicalIndex (fun x y ↦ ((x * y) / (x + y)) ^ α) :=
   (G.degreeTopologicalIndex_eq_edgeDegreeSum (fun x y ↦ ((x * y) / (x + y)) ^ α)
     (fun _ _ ↦ by rw [mul_comm, add_comm])).symm
+
 theorem generalSomborIndex_eq_degreeTopologicalIndex (α : ℝ) :
     G.generalSomborIndex α = G.degreeTopologicalIndex (fun x y ↦ (x ^ 2 + y ^ 2) ^ α) :=
   (G.degreeTopologicalIndex_eq_edgeDegreeSum (fun x y ↦ (x ^ 2 + y ^ 2) ^ α)
@@ -166,27 +181,34 @@ theorem generalSomborIndex_eq_degreeTopologicalIndex (α : ℝ) :
     G.generalSumConnectivityIndex 0 = (G.edgeFinset.card : ℝ) := by
   rw [generalSumConnectivityIndex_def, G.edgeDegreeSum_congr (w₂ := fun _ _ ↦ 1) _ (fun _ _ ↦ rfl)
     (fun _ _ _ ↦ Real.rpow_zero _), G.edgeDegreeSum_const, mul_one]
+
 /-- At `α = 1`, `generalSumConnectivityIndex` recovers the first Zagreb index $M_1(G)$. -/
 theorem generalSumConnectivityIndex_one :
     G.generalSumConnectivityIndex 1 = G.firstZagrebIndex :=
   G.edgeDegreeSum_congr _ _ fun _ _ _ ↦ Real.rpow_one _
+
 @[simp] theorem generalInverseSumIndegIndex_zero :
     G.generalInverseSumIndegIndex 0 = (G.edgeFinset.card : ℝ) := by
   rw [generalInverseSumIndegIndex_def, G.edgeDegreeSum_congr (w₂ := fun _ _ ↦ 1) _ (fun _ _ ↦ rfl)
     (fun _ _ _ ↦ Real.rpow_zero _), G.edgeDegreeSum_const, mul_one]
+
 /-- At `α = 1`, `generalInverseSumIndegIndex` recovers the inverse sum indeg index $ISI(G)$. -/
 theorem generalInverseSumIndegIndex_one : G.generalInverseSumIndegIndex 1 = G.isiIndex := by
   rw [generalInverseSumIndegIndex_def, G.isiIndex_eq_edgeDegreeSum]
   exact G.edgeDegreeSum_congr _ _ fun _ _ _ ↦ (Real.rpow_one _).trans (isiWeight_def _ _).symm
+
 @[simp] theorem generalSomborIndex_zero : G.generalSomborIndex 0 = (G.edgeFinset.card : ℝ) := by
   rw [generalSomborIndex_def, G.edgeDegreeSum_congr (w₂ := fun _ _ ↦ 1) _ (fun _ _ ↦ rfl)
     (fun _ _ _ ↦ Real.rpow_zero _), G.edgeDegreeSum_const, mul_one]
+
 /-- At `α = 1`, `generalSomborIndex` recovers the forgotten topological index $F(G)$. -/
 theorem generalSomborIndex_one : G.generalSomborIndex 1 = G.forgottenIndex :=
   G.edgeDegreeSum_congr _ _ fun _ _ _ ↦ Real.rpow_one _
+
 /-- At `α = 1 / 2`, `generalSomborIndex` recovers the classical Sombor index $SO(G)$. -/
 theorem generalSomborIndex_one_div_two : G.generalSomborIndex (1 / 2) = G.somborIndex :=
   G.edgeDegreeSum_congr _ _ fun _ _ _ ↦ (Real.sqrt_eq_rpow _).symm
+
 /-- At `α = -1 / 2`, `generalSomborIndex` recovers the modified Sombor index. -/
 theorem generalSomborIndex_neg_one_div_two :
     G.generalSomborIndex (-1 / 2) = G.degreeTopologicalIndex modifiedSomborWeight := by
@@ -195,6 +217,7 @@ theorem generalSomborIndex_neg_one_div_two :
   refine G.edgeDegreeSum_congr _ _ fun _ _ _ ↦ ?_
   rw [show (-1 / 2 : ℝ) = -(1 / 2 : ℝ) by ring, Real.rpow_neg (by positivity),
     ← Real.sqrt_eq_rpow, modifiedSomborWeight_def, one_div]
+
 @[simp] theorem expDegreeSum_const (c : ℝ) :
     G.expDegreeSum (fun _ _ ↦ c) (fun _ _ ↦ rfl) = (G.edgeFinset.card : ℝ) * Real.exp c :=
   G.edgeDegreeSum_const (Real.exp c)
@@ -207,45 +230,58 @@ theorem generalRandicIndex_pos (hne : G.edgeFinset.Nonempty) (α : ℝ) :
   rw [Nat.cast_mul]
   exact Real.rpow_pos_of_pos (mul_pos (G.pos_cast_degree_of_adj h)
     (G.pos_cast_degree_of_adj h.symm)) α
+
 /-- Strict positivity of `SimpleGraph.randicIndex` when `G.edgeFinset.Nonempty`. -/
 theorem randicIndex_pos (hne : G.edgeFinset.Nonempty) : 0 < G.randicIndex :=
   G.randicIndex_def.symm ▸ G.generalRandicIndex_pos hne _
+
 theorem generalSumConnectivityIndex_nonneg (α : ℝ) : 0 ≤ G.generalSumConnectivityIndex α :=
   G.edgeDegreeSum_nonneg _ fun _ _ _ ↦ Real.rpow_nonneg (by positivity) α
+
 /-- Strict positivity of `SimpleGraph.generalSumConnectivityIndex` when `G.edgeFinset.Nonempty`. -/
 theorem generalSumConnectivityIndex_pos (hne : G.edgeFinset.Nonempty) (α : ℝ) :
     0 < G.generalSumConnectivityIndex α :=
   G.edgeDegreeSum_pos _ hne fun _ _ h ↦
     Real.rpow_pos_of_pos (add_pos (G.pos_cast_degree_of_adj h) (G.pos_cast_degree_of_adj h.symm)) α
+
 theorem generalInverseSumIndegIndex_nonneg (α : ℝ) : 0 ≤ G.generalInverseSumIndegIndex α :=
   G.edgeDegreeSum_nonneg _ fun _ _ _ ↦ Real.rpow_nonneg (by positivity) α
+
 /-- Strict positivity of `SimpleGraph.generalInverseSumIndegIndex` when `G.edgeFinset.Nonempty`. -/
 theorem generalInverseSumIndegIndex_pos (hne : G.edgeFinset.Nonempty) (α : ℝ) :
     0 < G.generalInverseSumIndegIndex α :=
   G.edgeDegreeSum_pos _ hne fun _ _ h ↦
     let hu := G.pos_cast_degree_of_adj h; let hv := G.pos_cast_degree_of_adj h.symm
     Real.rpow_pos_of_pos (div_pos (mul_pos hu hv) (add_pos hu hv)) α
+
 theorem generalSomborIndex_nonneg (α : ℝ) : 0 ≤ G.generalSomborIndex α :=
   G.edgeDegreeSum_nonneg _ fun _ _ _ ↦ Real.rpow_nonneg (by positivity) α
+
 /-- Strict positivity of `SimpleGraph.generalSomborIndex` when `G.edgeFinset.Nonempty`. -/
 theorem generalSomborIndex_pos (hne : G.edgeFinset.Nonempty) (α : ℝ) :
     0 < G.generalSomborIndex α :=
   G.edgeDegreeSum_pos _ hne fun _ _ h ↦
     let hu := G.pos_cast_degree_of_adj h; let hv := G.pos_cast_degree_of_adj h.symm
     Real.rpow_pos_of_pos (add_pos (sq_pos_of_pos hu) (sq_pos_of_pos hv)) α
+
 /-- AM–GM lower bound `#G.edgeFinset ≤ G.agIndex` for every finite simple graph `G`. -/
 theorem card_edgeFinset_le_agIndex : (G.edgeFinset.card : ℝ) ≤ G.agIndex := by
   rw [G.agIndex_eq_edgeDegreeSum]
   simpa using G.card_mul_le_edgeDegreeSum (w := fun x y ↦ agWeight (x : ℝ) (y : ℝ)) (c := 1)
     (fun _ _ ↦ agWeight_comm _ _) fun _ _ h ↦
       one_le_agWeight (G.pos_cast_degree_of_adj h) (G.pos_cast_degree_of_adj h.symm)
+
 theorem agIndex_nonneg : 0 ≤ G.agIndex := (Nat.cast_nonneg _).trans G.card_edgeFinset_le_agIndex
+
 theorem agIndex_pos (hne : G.edgeFinset.Nonempty) : 0 < G.agIndex :=
   (Nat.cast_pos.mpr (Finset.card_pos.mpr hne)).trans_le G.card_edgeFinset_le_agIndex
+
 theorem isiIndex_nonneg : 0 ≤ G.isiIndex :=
   G.generalInverseSumIndegIndex_one ▸ G.generalInverseSumIndegIndex_nonneg 1
+
 theorem isiIndex_pos (hne : G.edgeFinset.Nonempty) : 0 < G.isiIndex :=
   G.generalInverseSumIndegIndex_one ▸ G.generalInverseSumIndegIndex_pos hne 1
+
 /-- AM–GM upper bound `G.isiIndex ≤ G.firstZagrebIndex / 4`. -/
 theorem isiIndex_le_quarter_firstZagrebIndex : G.isiIndex ≤ G.firstZagrebIndex / 4 := by
   rw [G.isiIndex_eq_edgeDegreeSum, firstZagrebIndex_def, div_eq_inv_mul,
@@ -254,8 +290,10 @@ theorem isiIndex_le_quarter_firstZagrebIndex : G.isiIndex ≤ G.firstZagrebIndex
   have hle := isiWeight_le_quarter_firstZagreb (G.pos_cast_degree_of_adj h)
     (G.pos_cast_degree_of_adj h.symm)
   rw [firstZagrebWeight_def] at hle; linarith
+
 theorem expDegreeSum_nonneg (w : ℕ → ℕ → ℝ) (hw : ∀ x y, w x y = w y x) :
     0 ≤ G.expDegreeSum w hw := G.edgeDegreeSum_nonneg _ fun _ _ _ ↦ (Real.exp_pos _).le
+
 theorem expDegreeSum_pos (hne : G.edgeFinset.Nonempty) (w : ℕ → ℕ → ℝ)
     (hw : ∀ x y, w x y = w y x) : 0 < G.expDegreeSum w hw :=
   G.edgeDegreeSum_pos _ hne fun _ _ _ ↦ Real.exp_pos _
@@ -267,14 +305,19 @@ variable {V W : Type*} [Fintype V]
 
 @[simp, grind =] theorem generalSumConnectivityIndex_bot (α : ℝ) :
     (⊥ : SimpleGraph V).generalSumConnectivityIndex α = 0 := edgeDegreeSum_bot _ _
+
 @[simp, grind =] theorem generalInverseSumIndegIndex_bot (α : ℝ) :
     (⊥ : SimpleGraph V).generalInverseSumIndegIndex α = 0 := edgeDegreeSum_bot _ _
+
 @[simp, grind =] theorem generalSomborIndex_bot (α : ℝ) :
     (⊥ : SimpleGraph V).generalSomborIndex α = 0 := edgeDegreeSum_bot _ _
+
 @[simp, grind =] theorem agIndex_bot : (⊥ : SimpleGraph V).agIndex = 0 := by
   rw [agIndex_eq_edgeDegreeSum, edgeDegreeSum_bot]
+
 @[simp, grind =] theorem isiIndex_bot : (⊥ : SimpleGraph V).isiIndex = 0 := by
   rw [isiIndex_eq_edgeDegreeSum, edgeDegreeSum_bot]
+
 @[simp, grind =] theorem expDegreeSum_bot (w : ℕ → ℕ → ℝ) (hw : ∀ x y, w x y = w y x) :
     (⊥ : SimpleGraph V).expDegreeSum w hw = 0 := edgeDegreeSum_bot _ _
 
@@ -285,15 +328,18 @@ theorem IsRegularOfDegree.generalSumConnectivityIndex_eq {d : ℕ} (h : G.IsRegu
     (α : ℝ) :
     G.generalSumConnectivityIndex α = (G.edgeFinset.card : ℝ) * (2 * (d : ℝ)) ^ α := by
   rw [generalSumConnectivityIndex_def, h.edgeDegreeSum_eq, two_mul]
+
 theorem IsRegularOfDegree.generalInverseSumIndegIndex_eq {d : ℕ} (h : G.IsRegularOfDegree d)
     (α : ℝ) :
     G.generalInverseSumIndegIndex α = (G.edgeFinset.card : ℝ) * ((d : ℝ) / 2) ^ α := by
   have hd : ((d : ℝ) * (d : ℝ)) / ((d : ℝ) + (d : ℝ)) = (d : ℝ) / 2 :=
     (isiWeight_def (d : ℝ) (d : ℝ)).symm.trans (isiWeight_self (d : ℝ))
   rw [generalInverseSumIndegIndex_def, h.edgeDegreeSum_eq, hd]
+
 theorem IsRegularOfDegree.generalSomborIndex_eq {d : ℕ} (h : G.IsRegularOfDegree d) (α : ℝ) :
     G.generalSomborIndex α = (G.edgeFinset.card : ℝ) * (2 * (d : ℝ) ^ 2) ^ α := by
   rw [generalSomborIndex_def, h.edgeDegreeSum_eq, two_mul]
+
 /-- On any `d`-regular graph (including `d = 0`), $AG(G) = |E(G)|$. -/
 theorem IsRegularOfDegree.agIndex_eq {d : ℕ} (h : G.IsRegularOfDegree d) :
     G.agIndex = (G.edgeFinset.card : ℝ) := by
@@ -305,11 +351,14 @@ theorem IsRegularOfDegree.agIndex_eq {d : ℕ} (h : G.IsRegularOfDegree d) :
     rw [G.agIndex_eq_edgeDegreeSum, h.edgeDegreeSum_eq, hempty]; simp
   · rw [G.agIndex_eq_edgeDegreeSum, h.edgeDegreeSum_eq, agWeight_self (Nat.cast_pos.mpr hd),
       mul_one]
+
 theorem IsRegular.agIndex_eq (h : G.IsRegular) : G.agIndex = (G.edgeFinset.card : ℝ) :=
   let ⟨_, hd⟩ := h; hd.agIndex_eq
+
 theorem IsRegularOfDegree.isiIndex_eq {d : ℕ} (h : G.IsRegularOfDegree d) :
     G.isiIndex = (G.edgeFinset.card : ℝ) * ((d : ℝ) / 2) := by
   rw [G.isiIndex_eq_edgeDegreeSum, h.edgeDegreeSum_eq, isiWeight_self]
+
 theorem IsRegularOfDegree.expDegreeSum_eq {d : ℕ} (h : G.IsRegularOfDegree d) (w : ℕ → ℕ → ℝ)
     (hw : ∀ x y, w x y = w y x) :
     G.expDegreeSum w hw = (G.edgeFinset.card : ℝ) * Real.exp (w d d) := h.edgeDegreeSum_eq _ _
@@ -318,20 +367,25 @@ theorem generalSumConnectivityIndex_top [DecidableEq V] (α : ℝ) :
     (⊤ : SimpleGraph V).generalSumConnectivityIndex α =
       (((Fintype.card V).choose 2 : ℕ) : ℝ) * (2 * ((Fintype.card V - 1 : ℕ) : ℝ)) ^ α := by
   rw [IsRegularOfDegree.top.generalSumConnectivityIndex_eq, card_edgeFinset_top_eq_card_choose_two]
+
 theorem generalInverseSumIndegIndex_top [DecidableEq V] (α : ℝ) :
     (⊤ : SimpleGraph V).generalInverseSumIndegIndex α =
       (((Fintype.card V).choose 2 : ℕ) : ℝ) * (((Fintype.card V - 1 : ℕ) : ℝ) / 2) ^ α := by
   rw [IsRegularOfDegree.top.generalInverseSumIndegIndex_eq, card_edgeFinset_top_eq_card_choose_two]
+
 theorem generalSomborIndex_top [DecidableEq V] (α : ℝ) :
     (⊤ : SimpleGraph V).generalSomborIndex α =
       (((Fintype.card V).choose 2 : ℕ) : ℝ) * (2 * ((Fintype.card V - 1 : ℕ) : ℝ) ^ 2) ^ α := by
   rw [IsRegularOfDegree.top.generalSomborIndex_eq, card_edgeFinset_top_eq_card_choose_two]
+
 theorem agIndex_top [DecidableEq V] :
     (⊤ : SimpleGraph V).agIndex = (((Fintype.card V).choose 2 : ℕ) : ℝ) := by
   rw [IsRegularOfDegree.top.agIndex_eq, card_edgeFinset_top_eq_card_choose_two]
+
 theorem isiIndex_top [DecidableEq V] : (⊤ : SimpleGraph V).isiIndex =
     (((Fintype.card V).choose 2 : ℕ) : ℝ) * (((Fintype.card V - 1 : ℕ) : ℝ) / 2) := by
   rw [IsRegularOfDegree.top.isiIndex_eq, card_edgeFinset_top_eq_card_choose_two]
+
 theorem expDegreeSum_top [DecidableEq V] (w : ℕ → ℕ → ℝ) (hw : ∀ x y, w x y = w y x) :
     (⊤ : SimpleGraph V).expDegreeSum w hw =
       (((Fintype.card V).choose 2 : ℕ) : ℝ) *
@@ -346,14 +400,19 @@ variable [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W}
 
 theorem Iso.generalSumConnectivityIndex_eq (e : G ≃g H) (α : ℝ) :
     G.generalSumConnectivityIndex α = H.generalSumConnectivityIndex α := e.edgeDegreeSum_eq _ _
+
 theorem Iso.generalInverseSumIndegIndex_eq (e : G ≃g H) (α : ℝ) :
     G.generalInverseSumIndegIndex α = H.generalInverseSumIndegIndex α := e.edgeDegreeSum_eq _ _
+
 theorem Iso.generalSomborIndex_eq (e : G ≃g H) (α : ℝ) :
     G.generalSomborIndex α = H.generalSomborIndex α := e.edgeDegreeSum_eq _ _
+
 theorem Iso.agIndex_eq (e : G ≃g H) : G.agIndex = H.agIndex := by
   rw [G.agIndex_eq_edgeDegreeSum, H.agIndex_eq_edgeDegreeSum]; exact e.edgeDegreeSum_eq _ _
+
 theorem Iso.isiIndex_eq (e : G ≃g H) : G.isiIndex = H.isiIndex := by
   rw [G.isiIndex_eq_edgeDegreeSum, H.isiIndex_eq_edgeDegreeSum]; exact e.edgeDegreeSum_eq _ _
+
 theorem Iso.expDegreeSum_eq (e : G ≃g H) (w : ℕ → ℕ → ℝ) (hw : ∀ x y, w x y = w y x) :
     G.expDegreeSum w hw = H.expDegreeSum w hw := e.edgeDegreeSum_eq _ _
 
@@ -393,6 +452,7 @@ theorem edgeDegreeSum_sum (w : ℕ → ℕ → ℝ) (hw : ∀ x y, w x y = w y x
 theorem firstZagrebIndex_sum :
     (G ⊕g H).firstZagrebIndex = G.firstZagrebIndex + H.firstZagrebIndex :=
   edgeDegreeSum_sum G H _ _
+
 theorem secondZagrebIndex_sum :
     (G ⊕g H).secondZagrebIndex = G.secondZagrebIndex + H.secondZagrebIndex :=
   edgeDegreeSum_sum G H _ _
@@ -625,6 +685,7 @@ theorem firstZagrebIndex_starGraph (r : V) : (starGraph r).firstZagrebIndex =
     ((Fintype.card V - 1 : ℕ) : ℝ) * (((Fintype.card V - 1 : ℕ) : ℝ) + 1) := by
   simpa [firstZagrebIndex_def] using
     edgeDegreeSum_starGraph r (fun x y ↦ (x : ℝ) + (y : ℝ)) (fun _ _ ↦ add_comm _ _)
+
 /-- Second Zagreb index of the star graph `starGraph r` on `V`. -/
 theorem secondZagrebIndex_starGraph (r : V) :
     (starGraph r).secondZagrebIndex = ((Fintype.card V - 1 : ℕ) : ℝ) ^ 2 := by
@@ -645,10 +706,12 @@ division-by-zero totalization. -/
 def IsHansenVukicevic (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : Prop :=
   0 < Fintype.card V ∧ 0 < G.edgeFinset.card ∧
     G.firstZagrebIndex / (Fintype.card V : ℝ) ≤ G.secondZagrebIndex / (G.edgeFinset.card : ℝ)
+
 theorem isHansenVukicevic_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
     G.IsHansenVukicevic ↔ 0 < Fintype.card V ∧ 0 < G.edgeFinset.card ∧
       G.firstZagrebIndex / (Fintype.card V : ℝ) ≤
         G.secondZagrebIndex / (G.edgeFinset.card : ℝ) := Iff.rfl
+
 @[simp, grind =] theorem isHansenVukicevic_iff (G : SimpleGraph V) [Fintype V]
     [DecidableRel G.Adj] : G.IsHansenVukicevic ↔ 0 < Fintype.card V ∧ 0 < G.edgeFinset.card ∧
       G.firstZagrebIndex / (Fintype.card V : ℝ) ≤
@@ -685,6 +748,7 @@ theorem IsRegularOfDegree.firstZagrebIndex_div_card_eq [Fintype V] [Nonempty V]
   rw [G.firstZagrebIndex_eq_sum_degree_sq, Finset.sum_congr rfl fun u _ ↦ by rw [h u],
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)]
+
 /-- On any `d`-regular graph with nonempty edge set, `M_2(G) / |E(G)| = d^2`. -/
 theorem IsRegularOfDegree.secondZagrebIndex_div_card_edgeFinset_eq [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ} (h : G.IsRegularOfDegree d)
@@ -692,6 +756,7 @@ theorem IsRegularOfDegree.secondZagrebIndex_div_card_edgeFinset_eq [Fintype V]
     G.secondZagrebIndex / (G.edgeFinset.card : ℝ) = (d : ℝ) ^ 2 :=
   h.secondZagrebIndex_eq.symm ▸
     mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr (Finset.card_pos.mpr hne).ne')
+
 /-- Every `d`-regular finite simple graph with nonempty edge set satisfies
 `SimpleGraph.IsHansenVukicevic`. -/
 theorem IsRegularOfDegree.isHansenVukicevic [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -701,11 +766,13 @@ theorem IsRegularOfDegree.isHansenVukicevic [Fintype V] {G : SimpleGraph V} [Dec
   have : Nonempty V := by induction e using Sym2.ind with | _ u _ => exact ⟨u⟩
   exact ⟨Fintype.card_pos, Finset.card_pos.mpr ⟨e, he⟩,
     by rw [h.firstZagrebIndex_div_card_eq, h.secondZagrebIndex_div_card_edgeFinset_eq ⟨e, he⟩]⟩
+
 /-- Every regular finite simple graph with nonempty edge set satisfies
 `SimpleGraph.IsHansenVukicevic` (with exact equality $M_1 / |V| = M_2 / |E| = d^2$). -/
 theorem IsRegular.isHansenVukicevic [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (h : G.IsRegular) (hne : G.edgeFinset.Nonempty) : G.IsHansenVukicevic :=
   let ⟨_, hd⟩ := h; hd.isHansenVukicevic hne
+
 /-- Every nontrivial complete graph satisfies `SimpleGraph.IsHansenVukicevic`. -/
 theorem isHansenVukicevic_top [Fintype V] [DecidableEq V] [Nontrivial V] :
     (⊤ : SimpleGraph V).IsHansenVukicevic :=
@@ -719,6 +786,7 @@ theorem firstZagrebIndex_div_card_starGraph [Fintype V] [DecidableEq V] [Nontriv
   have hsub1 : ((Fintype.card V - 1 : ℕ) : ℝ) + 1 = (Fintype.card V : ℝ) := by
     exact_mod_cast Nat.sub_add_cancel (by omega : 1 ≤ Fintype.card V)
   rw [firstZagrebIndex_starGraph, hsub1, mul_div_cancel_right₀ _ (by positivity)]
+
 /-- Ratio `M_2(starGraph r) / |E| = |V| - 1` on a nontrivial finite vertex type. -/
 theorem secondZagrebIndex_div_card_edgeFinset_starGraph [Fintype V] [DecidableEq V]
     [Nontrivial V] (r : V) :
@@ -727,6 +795,7 @@ theorem secondZagrebIndex_div_card_edgeFinset_starGraph [Fintype V] [DecidableEq
   have h2 : 2 ≤ Fintype.card V := Fintype.one_lt_card
   rw [secondZagrebIndex_starGraph, card_edgeFinset_starGraph, sq,
     mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr (by omega))]
+
 /-- Every star graph `starGraph r` on a nontrivial finite vertex type (`|V| ≥ 2`) satisfies
 `SimpleGraph.IsHansenVukicevic` (with equality $M_1 / |V| = M_2 / |E| = |V| - 1$). -/
 theorem isHansenVukicevic_starGraph [Fintype V] [DecidableEq V] [Nontrivial V] (r : V) :

@@ -47,24 +47,31 @@ namespace WithBot
 def equivOption (α : Type*) : WithBot α ≃ Option α :=
   ⟨fun x ↦ WithBot.recBotCoe none Option.some x, fun o ↦ o.elim ⊥ WithBot.some,
     fun x ↦ by cases x <;> rfl, fun o ↦ by cases o <;> rfl⟩
+
 /-- Definitional unfolding of `WithBot.equivOption`. -/
 theorem equivOption_def (α : Type*) :
     equivOption α = ⟨fun x ↦ WithBot.recBotCoe none Option.some x, fun o ↦ o.elim ⊥ WithBot.some,
       fun x ↦ by cases x <;> rfl, fun o ↦ by cases o <;> rfl⟩ := by rfl
+
 /-- `WithBot.equivOption` maps `⊥` to `none`. -/
 @[simp, grind =] theorem equivOption_bot {α : Type*} : equivOption α ⊥ = none := by rfl
+
 /-- `WithBot.equivOption` maps `(a : WithBot α)` to `Option.some a`. -/
 @[simp, grind =] theorem equivOption_coe {α : Type*} (a : α) :
     equivOption α (a : WithBot α) = Option.some a := by rfl
+
 /-- The inverse of `WithBot.equivOption` maps `none` to `⊥`. -/
 @[simp, grind =] theorem equivOption_symm_none {α : Type*} :
     (equivOption α).symm none = ⊥ := by rfl
+
 /-- The inverse of `WithBot.equivOption` maps `Option.some a` to `(a : WithBot α)`. -/
 @[simp, grind =] theorem equivOption_symm_some {α : Type*} (a : α) :
     (equivOption α).symm (Option.some a) = (a : WithBot α) := by rfl
+
 /-- Canonical `Primcodable` instance on `WithBot α` transported from `Option α`. -/
 instance instPrimcodable {α : Type*} [Primcodable α] : Primcodable (WithBot α) :=
   Primcodable.ofEquiv (Option α) (equivOption α)
+
 /-- Coercion `(↑·) : α → WithBot α` is primitive recursive on `[Primcodable α]`. -/
 theorem primrec_coe {α : Type*} [Primcodable α] : Primrec (fun a : α ↦ (a : WithBot α)) :=
   ((Primrec.of_equiv_symm (e := equivOption α)).comp Primrec.option_some).of_eq fun _ ↦ rfl
@@ -91,6 +98,7 @@ def stripTrailingZeros {R : Type*} [Zero R] [Primcodable R] : List R → List R
   | a :: L =>
     let L' := stripTrailingZeros L
     if L'.isEmpty && (encode a == encode (0 : R)) then [] else a :: L'
+
 /-- Structural recursion equation for `Polynomial.stripTrailingZeros`. -/
 theorem stripTrailingZeros_def {R : Type*} [Zero R] [Primcodable R] (L : List R) :
     stripTrailingZeros L = match L with
@@ -98,20 +106,24 @@ theorem stripTrailingZeros_def {R : Type*} [Zero R] [Primcodable R] (L : List R)
       | a :: s =>
         if (stripTrailingZeros s).isEmpty && (encode a == encode (0 : R)) then []
         else a :: stripTrailingZeros s := by cases L <;> rfl
+
 /-- Stripping trailing zeros from the empty coefficient list yields `[]`. -/
 @[simp, grind =] theorem stripTrailingZeros_nil {R : Type*} [Zero R] [Primcodable R] :
     stripTrailingZeros ([] : List R) = [] := by rfl
+
 /-- Cons recursion equation for `Polynomial.stripTrailingZeros`. -/
 @[simp, grind =] theorem stripTrailingZeros_cons {R : Type*} [Zero R] [Primcodable R]
     (a : R) (L : List R) : stripTrailingZeros (a :: L) =
       if (stripTrailingZeros L).isEmpty && (encode a == encode (0 : R)) then []
       else a :: stripTrailingZeros L := by rfl
+
 /-- `stripTrailingZeros (a :: L)` is empty iff `stripTrailingZeros L` is empty and `a = 0`. -/
 theorem stripTrailingZeros_cons_eq_nil_iff {R : Type*} [Zero R] [Primcodable R] {a : R}
     {L : List R} : stripTrailingZeros (a :: L) = [] ↔ stripTrailingZeros L = [] ∧ a = 0 := by
   rw [stripTrailingZeros_cons]
   by_cases hL : stripTrailingZeros L = [] <;> by_cases ha : a = 0 <;>
     simp [hL, ha, encode_injective.eq_iff]
+
 /-- `Polynomial.stripTrailingZeros` is idempotent. -/
 @[simp, grind =] theorem stripTrailingZeros_idem {R : Type*} [Zero R] [Primcodable R]
     (L : List R) : stripTrailingZeros (stripTrailingZeros L) = stripTrailingZeros L := by
@@ -121,6 +133,7 @@ theorem stripTrailingZeros_cons_eq_nil_iff {R : Type*} [Zero R] [Primcodable R] 
     rw [stripTrailingZeros_cons]
     by_cases hcond : ((stripTrailingZeros L).isEmpty && (encode a == encode (0 : R))) = true <;>
       simp [hcond, ih]
+
 /-- Stripping trailing zeros preserves zero-padded entry lookup at every index `n`. -/
 theorem getD_stripTrailingZeros {R : Type*} [Zero R] [Primcodable R] (L : List R) (n : ℕ) :
     (stripTrailingZeros L).getD n 0 = L.getD n 0 := by
@@ -135,6 +148,7 @@ theorem getD_stripTrailingZeros {R : Type*} [Zero R] [Primcodable R] (L : List R
         [simp [hcond.2]; (have h0 := ih n; rw [hcond.1] at h0; simpa using h0)]
     · simp only [hcond, Bool.false_eq_true, ↓reduceIte]
       rcases n with _ | n <;> [simp; simpa using ih n]
+
 private lemma getLast_ne_zero_of_stripTrailingZeros_eq_self {R : Type*} [Zero R] [Primcodable R]
     {L : List R} (hL : stripTrailingZeros L = L) (hne : L ≠ []) : L.getLast hne ≠ 0 := by
   induction L with
@@ -147,6 +161,7 @@ private lemma getLast_ne_zero_of_stripTrailingZeros_eq_self {R : Type*} [Zero R]
       by_cases hcond : ((stripTrailingZeros s).isEmpty && (encode a == encode (0 : R))) = true
       · simp only [hcond, ↓reduceIte] at hL; exact (hne hL.symm).elim
       · simp only [hcond, Bool.false_eq_true, ↓reduceIte] at hL; exact (List.cons.inj hL).2
+
 /-- Lists with identical zero-padded coefficients have identical normalized forms. -/
 theorem stripTrailingZeros_eq_of_getD_eq {R : Type*} [Zero R] [Primcodable R]
     {L₁ L₂ : List R} (h : ∀ n : ℕ, L₁.getD n 0 = L₂.getD n 0) :
@@ -170,41 +185,52 @@ theorem stripTrailingZeros_eq_of_getD_eq {R : Type*} [Zero R] [Primcodable R]
       Option.getD_none, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx, Option.getD_some,
       ← List.getLast_eq_getElem hBne] at hi
     exact (getLast_ne_zero_of_stripTrailingZeros_eq_self hB hBne hi.symm).elim
+
 /-- Evaluate a coefficient list `L = [a₀, a₁, …, a_{m-1}]` to `∑ᵢ aᵢ Xⁱ`. -/
 noncomputable def ofList {R : Type*} [Semiring R] : List R → R[X]
   | [] => 0
   | a :: L => C a + X * ofList L
+
 /-- Structural recursion equation for `Polynomial.ofList`. -/
 theorem ofList_def {R : Type*} [Semiring R] (L : List R) :
     ofList L = match L with | [] => 0 | a :: s => C a + X * ofList s := by cases L <;> rfl
+
 /-- The polynomial represented by the empty coefficient list is `0`. -/
 @[simp, grind =] theorem ofList_nil {R : Type*} [Semiring R] : ofList ([] : List R) = 0 := by rfl
+
 /-- Cons recursion equation for `Polynomial.ofList`. -/
 @[simp, grind =] theorem ofList_cons {R : Type*} [Semiring R] (a : R) (L : List R) :
     ofList (a :: L) = C a + X * ofList L := by rfl
+
 /-- The `n`-th coefficient of `ofList L` is the zero-padded `n`-th entry `L.getD n 0`. -/
 @[simp, grind =] theorem coeff_ofList {R : Type*} [Semiring R] (L : List R) (n : ℕ) :
     (ofList L).coeff n = L.getD n 0 := by
   induction L generalizing n with
   | nil => simp
   | cons a L ih => rcases n with _ | n <;> [simp; simp [coeff_X_mul, ih]]
+
 /-- Stripping trailing zeros from `L` does not change the polynomial `ofList L`. -/
 @[simp, grind =] theorem ofList_stripTrailingZeros {R : Type*} [Semiring R] [Primcodable R]
     (L : List R) : ofList (stripTrailingZeros L) = ofList L := by
   ext n; rw [coeff_ofList, coeff_ofList, getD_stripTrailingZeros]
+
 /-- Map a polynomial `f : R[X]` to its unique normalized (trailing-zero-free) coefficient list. -/
 noncomputable def toNormalizedList {R : Type*} [Semiring R] [Primcodable R] (f : R[X]) : List R :=
   stripTrailingZeros ((List.range (natDegree f + 1)).map f.coeff)
+
 /-- Unfolded formula for `Polynomial.toNormalizedList`. -/
 theorem toNormalizedList_def {R : Type*} [Semiring R] [Primcodable R] (f : R[X]) :
     toNormalizedList f = stripTrailingZeros ((List.range (natDegree f + 1)).map f.coeff) := by rfl
+
 /-- `toNormalizedList f` is invariant under `stripTrailingZeros`. -/
 @[simp, grind =] theorem stripTrailingZeros_toNormalizedList {R : Type*} [Semiring R]
     [Primcodable R] (f : R[X]) : stripTrailingZeros (toNormalizedList f) = toNormalizedList f := by
   rw [toNormalizedList_def, stripTrailingZeros_idem]
+
 /-- The normalized coefficient list of `0 : R[X]` is empty. -/
 @[simp, grind =] theorem toNormalizedList_zero {R : Type*} [Semiring R] [Primcodable R] :
     toNormalizedList (0 : R[X]) = [] := by simp [toNormalizedList_def]
+
 /-- Zero-padded lookup in `toNormalizedList f` equals `f.coeff n`. -/
 @[grind =] theorem getD_toNormalizedList {R : Type*} [Semiring R] [Primcodable R]
     (f : R[X]) (n : ℕ) : (toNormalizedList f).getD n 0 = f.coeff n := by
@@ -213,24 +239,29 @@ theorem toNormalizedList_def {R : Type*} [Semiring R] [Primcodable R] (f : R[X])
   · rw [List.getElem?_eq_getElem (by simpa using hn)]; simp
   · rw [List.getElem?_eq_none (by simpa using not_lt.mp hn), Option.getD_none]
     exact (coeff_eq_zero_of_natDegree_lt (by omega)).symm
+
 /-- Option-indexed lookup in `toNormalizedList f` with default `0` equals `f.coeff n`. -/
 @[simp, grind =] theorem getD_getElem?_toNormalizedList {R : Type*} [Semiring R] [Primcodable R]
     (f : R[X]) (n : ℕ) : (toNormalizedList f)[n]?.getD 0 = f.coeff n := by
   rw [← List.getD_eq_getElem?_getD, getD_toNormalizedList]
+
 /-- Evaluating `ofList` on `toNormalizedList f` recovers `f`. -/
 @[simp, grind =] theorem ofList_toNormalizedList {R : Type*} [Semiring R] [Primcodable R]
     (f : R[X]) : ofList (toNormalizedList f) = f := by
   ext n; rw [coeff_ofList, getD_toNormalizedList]
+
 /-- Normalizing `ofList L` yields `stripTrailingZeros L`. -/
 @[simp, grind =] theorem toNormalizedList_ofList {R : Type*} [Semiring R] [Primcodable R]
     (L : List R) : toNormalizedList (ofList L) = stripTrailingZeros L := by
   have h := stripTrailingZeros_eq_of_getD_eq (L₁ := toNormalizedList (ofList L)) (L₂ := L)
     fun n ↦ by rw [getD_toNormalizedList, coeff_ofList]
   rwa [stripTrailingZeros_toNormalizedList] at h
+
 /-- A polynomial `f : R[X]` has empty normalized coefficient list iff `f = 0`. -/
 @[simp, grind =] theorem toNormalizedList_eq_nil_iff {R : Type*} [Semiring R] [Primcodable R]
     {f : R[X]} : toNormalizedList f = [] ↔ f = 0 :=
   ⟨fun h ↦ by rw [← ofList_toNormalizedList f, h, ofList_nil], fun h ↦ h ▸ toNormalizedList_zero⟩
+
 /-- For any nonzero `f : R[X]`, `(toNormalizedList f).length = natDegree f + 1`. -/
 theorem length_toNormalizedList_of_ne_zero {R : Type*} [Semiring R] [Primcodable R]
     {f : R[X]} (hf : f ≠ 0) : (toNormalizedList f).length = natDegree f + 1 := by
@@ -248,6 +279,7 @@ theorem length_toNormalizedList_of_ne_zero {R : Type*} [Semiring R] [Primcodable
     have hcoeff := getD_toNormalizedList f (natDegree f)
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega), Option.getD_none] at hcoeff
     exact (leadingCoeff_ne_zero.mpr hf) hcoeff.symm
+
 /-- Express `f.degree` directly from `toNormalizedList f`. -/
 theorem degree_eq_of_toNormalizedList {R : Type*} [Semiring R] [Primcodable R] (f : R[X]) :
     f.degree = match toNormalizedList f with | [] => ⊥ | _ :: s => (s.length : WithBot ℕ) := by
@@ -259,10 +291,12 @@ theorem degree_eq_of_toNormalizedList {R : Type*} [Semiring R] [Primcodable R] (
       have hlen := length_toNormalizedList_of_ne_zero hf
       rw [hL, List.length_cons, Nat.add_right_cancel_iff] at hlen
       dsimp only; rw [degree_eq_natDegree hf, ← hlen]
+
 /-- Express `natDegree f` as `(toNormalizedList f).length - 1` for every `f : R[X]`. -/
 theorem natDegree_eq_length_pred_toNormalizedList {R : Type*} [Semiring R] [Primcodable R]
     (f : R[X]) : natDegree f = (toNormalizedList f).length - 1 := by
   by_cases hf : f = 0 <;> [simp [hf]; (rw [length_toNormalizedList_of_ne_zero hf]; omega)]
+
 /-- Express `f.leadingCoeff` as the head of `(toNormalizedList f).reverse` (defaulting to `0`). -/
 theorem leadingCoeff_eq_head_reverse_toNormalizedList {R : Type*} [Semiring R] [Primcodable R]
     (f : R[X]) : f.leadingCoeff = (toNormalizedList f).reverse.getD 0 0 := by
@@ -275,29 +309,35 @@ theorem leadingCoeff_eq_head_reverse_toNormalizedList {R : Type*} [Semiring R] [
     have hrlen : 0 < (toNormalizedList f).reverse.length := by simp; omega
     rw [leadingCoeff, ← hcoeff, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hrlen,
       Option.getD_some, List.getElem_reverse]; congr 1; omega
+
 /-- Canonical bijection between `R[X]` and `{L : List R // stripTrailingZeros L = L}`. -/
 noncomputable def equivNormalizedList {R : Type*} [Semiring R] [Primcodable R] :
     R[X] ≃ {L : List R // stripTrailingZeros L = L} :=
   ⟨fun f ↦ ⟨toNormalizedList f, stripTrailingZeros_toNormalizedList f⟩,
     fun L ↦ ofList L.1, ofList_toNormalizedList,
     fun L ↦ Subtype.ext ((toNormalizedList_ofList L.1).trans L.2)⟩
+
 /-- Definitional unfolding of `Polynomial.equivNormalizedList`. -/
 theorem equivNormalizedList_def {R : Type*} [Semiring R] [Primcodable R] :
     (equivNormalizedList : R[X] ≃ {L : List R // stripTrailingZeros L = L}) =
       ⟨fun f ↦ ⟨toNormalizedList f, stripTrailingZeros_toNormalizedList f⟩,
         fun L ↦ ofList L.1, ofList_toNormalizedList,
         fun L ↦ Subtype.ext ((toNormalizedList_ofList L.1).trans L.2)⟩ := by rfl
+
 /-- Forward evaluation of `Polynomial.equivNormalizedList`. -/
 theorem equivNormalizedList_apply {R : Type*} [Semiring R] [Primcodable R] (f : R[X]) :
     equivNormalizedList f = ⟨toNormalizedList f, stripTrailingZeros_toNormalizedList f⟩ := by rfl
+
 /-- The underlying list of `equivNormalizedList f` is `toNormalizedList f`. -/
 @[simp, grind =] theorem coe_equivNormalizedList {R : Type*} [Semiring R] [Primcodable R]
     (f : R[X]) : ((equivNormalizedList f) : List R) = toNormalizedList f := by rfl
+
 /-- Inverse evaluation of `Polynomial.equivNormalizedList` maps a normalized list `L` to
 `ofList L.1`. -/
 @[simp, grind =] theorem equivNormalizedList_symm_apply {R : Type*} [Semiring R] [Primcodable R]
     (L : {L : List R // stripTrailingZeros L = L}) :
     equivNormalizedList.symm L = ofList L.1 := by rfl
+
 /-- Trailing-zero stripping `stripTrailingZeros : List R → List R` is primitive recursive. -/
 theorem primrec_stripTrailingZeros {R : Type*} [Zero R] [Primcodable R] :
     Primrec (stripTrailingZeros : List R → List R) := by
@@ -317,62 +357,77 @@ theorem primrec_stripTrailingZeros {R : Type*} [Zero R] [Primcodable R] :
   refine (Primrec.list_foldr Primrec.id (Primrec.const ([] : List R)) hstep.to₂).of_eq fun L ↦ ?_
   change List.foldr stepFn [] L = stripTrailingZeros L
   induction L with | nil => rfl | cons a L ih => rw [List.foldr_cons, ih, stripTrailingZeros_cons]
+
 /-- Computability of `Polynomial.stripTrailingZeros`. -/
 theorem computable_stripTrailingZeros {R : Type*} [Zero R] [Primcodable R] :
     Computable (stripTrailingZeros : List R → List R) := primrec_stripTrailingZeros.to_comp
+
 /-- The normalized-list predicate `stripTrailingZeros L = L` is primitive recursive. -/
 theorem primrecPred_stripTrailingZeros_eq_self {R : Type*} [Zero R] [Primcodable R] :
     PrimrecPred fun L : List R ↦ stripTrailingZeros L = L :=
   Primrec.eq.comp primrec_stripTrailingZeros Primrec.id
+
 /-- Constructive decidability of normalized coefficient lists via `Encodable`. -/
 instance instDecidablePredNormalizedList {R : Type*} [Zero R] [Primcodable R] :
     DecidablePred (fun L : List R ↦ stripTrailingZeros L = L) :=
   fun L ↦ @Encodable.decidableEqOfEncodable (List R) _ (stripTrailingZeros L) L
+
 /-- Canonical `Primcodable` instance on the subtype of normalized coefficient lists. -/
 instance instPrimcodableNormalizedList {R : Type*} [Zero R] [Primcodable R] :
     Primcodable {L : List R // stripTrailingZeros L = L} :=
   Primcodable.subtype primrecPred_stripTrailingZeros_eq_self
+
 /-- Canonical `Primcodable` instance on `R[X]` induced by normalized coefficient lists. -/
 noncomputable instance instPrimcodable {R : Type*} [Semiring R] [Primcodable R] :
     Primcodable R[X] :=
   Primcodable.ofEquiv {L : List R // stripTrailingZeros L = L} equivNormalizedList
+
 /-- Encoding a polynomial agrees with encoding its normalized coefficient list. -/
 @[grind =] theorem encode_eq_encode_toNormalizedList {R : Type*} [Semiring R] [Primcodable R]
     (f : R[X]) : encode f = encode (toNormalizedList f) := by rfl
+
 /-- Extracting `toNormalizedList : R[X] → List R` is primitive recursive. -/
 theorem primrec_toNormalizedList {R : Type*} [Semiring R] [Primcodable R] :
     Primrec (toNormalizedList : R[X] → List R) :=
   (Primrec.subtype_val.comp (Primrec.of_equiv (e := equivNormalizedList))).of_eq
     coe_equivNormalizedList
+
 /-- Extracting `toNormalizedList : R[X] → List R` is computable. -/
 theorem computable_toNormalizedList {R : Type*} [Semiring R] [Primcodable R] :
     Computable (toNormalizedList : R[X] → List R) := primrec_toNormalizedList.to_comp
+
 /-- Reconstructing `ofList : List R → R[X]` from a coefficient list is primitive recursive. -/
 theorem primrec_ofList {R : Type*} [Semiring R] [Primcodable R] :
     Primrec (ofList : List R → R[X]) :=
   ((Primrec.of_equiv_symm (e := equivNormalizedList)).comp
     (Primrec.subtype_mk (h := stripTrailingZeros_idem) primrec_stripTrailingZeros)).of_eq
     ofList_stripTrailingZeros
+
 /-- Reconstructing `ofList : List R → R[X]` is computable. -/
 theorem computable_ofList {R : Type*} [Semiring R] [Primcodable R] :
     Computable (ofList : List R → R[X]) := primrec_ofList.to_comp
+
 /-- Coefficient extraction `fun (f : R[X]) (n : ℕ) ↦ f.coeff n` is primitive recursive. -/
 theorem primrec₂_coeff {R : Type*} [Semiring R] [Primcodable R] :
     Primrec₂ (fun (f : R[X]) (n : ℕ) ↦ f.coeff n) :=
   Primrec₂.mk (((Primrec.list_getD (0 : R)).comp
     (primrec_toNormalizedList.comp Primrec.fst) Primrec.snd).of_eq
     fun p ↦ getD_toNormalizedList p.1 p.2)
+
 /-- Coefficient extraction `fun (f : R[X]) (n : ℕ) ↦ f.coeff n` is computable. -/
 theorem computable₂_coeff {R : Type*} [Semiring R] [Primcodable R] :
     Computable₂ (fun (f : R[X]) (n : ℕ) ↦ f.coeff n) :=
   primrec₂_coeff.to_comp
+
 /-- Constant polynomial embedding `Polynomial.C : R → R[X]` is primitive recursive. -/
 theorem primrec_C {R : Type*} [Semiring R] [Primcodable R] :
     Primrec (Polynomial.C : R → R[X]) :=
   (primrec_ofList.comp (Primrec.list_cons.comp Primrec.id (Primrec.const []))).of_eq fun _ ↦ by simp
+
 /-- Constant polynomial embedding `Polynomial.C : R → R[X]` is computable. -/
 theorem computable_C {R : Type*} [Semiring R] [Primcodable R] :
     Computable (Polynomial.C : R → R[X]) := primrec_C.to_comp
+
 /-- Monomial construction `fun (n : ℕ) (a : R) ↦ monomial n a` is primitive recursive. -/
 theorem primrec₂_monomial {R : Type*} [Semiring R] [Primcodable R] :
     Primrec₂ (fun (n : ℕ) (a : R) ↦ monomial n a) := by
@@ -388,32 +443,39 @@ theorem primrec₂_monomial {R : Type*} [Semiring R] [Primcodable R] :
     simp [hlt.ne']
   · rw [List.getElem?_append_right (by simp), List.length_replicate, Nat.sub_self]; simp
   · rw [List.getElem?_eq_none (by simp; omega)]; simp [hgt.ne]
+
 /-- Monomial construction `fun (n : ℕ) (a : R) ↦ monomial n a` is computable. -/
 theorem computable₂_monomial {R : Type*} [Semiring R] [Primcodable R] :
     Computable₂ (fun (n : ℕ) (a : R) ↦ monomial n a) :=
   primrec₂_monomial.to_comp
+
 /-- Degree `Polynomial.degree : R[X] → WithBot ℕ` is primitive recursive. -/
 theorem primrec_degree {R : Type*} [Semiring R] [Primcodable R] :
     Primrec (Polynomial.degree : R[X] → WithBot ℕ) :=
   (Primrec.list_casesOn primrec_toNormalizedList (Primrec.const (⊥ : WithBot ℕ))
     (WithBot.primrec_coe.comp (Primrec.list_length.comp (Primrec.snd.comp Primrec.snd))).to₂).of_eq
     fun f ↦ by rw [degree_eq_of_toNormalizedList f]; cases toNormalizedList f <;> rfl
+
 /-- Degree `Polynomial.degree : R[X] → WithBot ℕ` is computable. -/
 theorem computable_degree {R : Type*} [Semiring R] [Primcodable R] :
     Computable (Polynomial.degree : R[X] → WithBot ℕ) := primrec_degree.to_comp
+
 /-- Totalized natural degree `natDegree : R[X] → ℕ` (sending `0` to `0`) is primitive recursive. -/
 theorem primrec_natDegree {R : Type*} [Semiring R] [Primcodable R] :
     Primrec (natDegree : R[X] → ℕ) :=
   (Primrec.pred.comp (Primrec.list_length.comp primrec_toNormalizedList)).of_eq fun f ↦ by
     rw [Nat.pred_eq_sub_one, ← natDegree_eq_length_pred_toNormalizedList]
+
 /-- Totalized natural degree `natDegree : R[X] → ℕ` is computable. -/
 theorem computable_natDegree {R : Type*} [Semiring R] [Primcodable R] :
     Computable (natDegree : R[X] → ℕ) := primrec_natDegree.to_comp
+
 /-- Leading coefficient `Polynomial.leadingCoeff : R[X] → R` (`0 ↦ 0`) is primitive recursive. -/
 theorem primrec_leadingCoeff {R : Type*} [Semiring R] [Primcodable R] :
     Primrec (Polynomial.leadingCoeff : R[X] → R) :=
   (((Primrec.list_getD (0 : R)).comp Primrec.list_reverse (Primrec.const 0)).comp
     primrec_toNormalizedList).of_eq fun f ↦ (leadingCoeff_eq_head_reverse_toNormalizedList f).symm
+
 /-- Leading coefficient `Polynomial.leadingCoeff : R[X] → R` is computable. -/
 theorem computable_leadingCoeff {R : Type*} [Semiring R] [Primcodable R] :
     Computable (Polynomial.leadingCoeff : R[X] → R) := primrec_leadingCoeff.to_comp
@@ -430,12 +492,14 @@ private lemma getD_map_toNormalizedList {R S : Type*} [Semiring R] [Primcodable 
   rw [← getD_toNormalizedList, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
     List.getElem?_map]
   cases (toNormalizedList f)[n]? <;> simp [h0]
+
 /-- Mapping coefficients along any computable semiring homomorphism `φ : R →+* S` is computable. -/
 theorem computable_map {R S : Type*} [Semiring R] [Primcodable R] [Semiring S] [Primcodable S]
     {φ : R →+* S} (hφ : Computable φ) : Computable (Polynomial.map φ) := by
   refine (computable_ofList.comp (Computable.list_map computable_toNormalizedList
     (hφ.comp Computable.snd).to₂)).of_eq fun f ↦ ?_
   ext n; rw [coeff_ofList, getD_map_toNormalizedList φ.map_zero, coeff_map]
+
 private lemma computable₂_polyAdd {R : Type*} [Semiring R] [Primcodable R]
     [IsComputableSemiring R] : Computable₂ ((· + ·) : R[X] → R[X] → R[X]) := by
   have hlenF := Primrec.list_length.to_comp.comp
@@ -460,6 +524,7 @@ private lemma computable₂_polyAdd {R : Type*} [Semiring R] [Primcodable R]
       ← getD_toNormalizedList g, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
       List.getElem?_eq_none ((le_max_left _ _).trans hle),
       List.getElem?_eq_none ((le_max_right _ _).trans hle)]; simp
+
 private lemma computable₂_polyMul {R : Type*} [Semiring R] [Primcodable R]
     [IsComputableSemiring R] : Computable₂ ((· * ·) : R[X] → R[X] → R[X]) := by
   have hXg : Computable fun g : R[X] ↦ X * g :=
@@ -496,29 +561,35 @@ private lemma computable₂_polyMul {R : Type*} [Semiring R] [Primcodable R]
     conv_rhs => rw [as_sum_range_C_mul_X_pow f, Finset.sum_mul]
     exact Finset.sum_congr rfl fun i _ ↦ by
       rw [← mul_assoc, ((commute_X (C (f.coeff i))).pow_left i).eq]
+
 /-- The univariate polynomial semiring `R[X]` over any computable semiring `R` is computable. -/
 instance instIsComputableSemiring {R : Type*} [Semiring R] [Primcodable R]
     [IsComputableSemiring R] : IsComputableSemiring R[X] :=
   isComputableSemiring_iff.mpr ⟨computable₂_polyAdd, computable₂_polyMul⟩
+
 /-- Scalar multiplication `R → R[X] → R[X]` over a computable semiring `R` is computable. -/
 instance instIsComputableSMul {R : Type*} [Semiring R] [Primcodable R]
     [IsComputableSemiring R] : IsComputableSMul R R[X] where
   computable_smul := Computable₂.mk <|
     (((computable_C.comp Computable.fst).mul Computable.snd)).of_eq fun p ↦ (smul_eq_C_mul p.1).symm
+
 /-- `R[X]` is a computable left `R`-module over any computable semiring `R`. -/
 instance instIsComputableModule {R : Type*} [Semiring R] [Primcodable R]
     [IsComputableSemiring R] : IsComputableModule R R[X] :=
   isComputableModule_iff.mpr ⟨inferInstance, inferInstance, inferInstance⟩
+
 /-- `R[X]` is a computable additive group over any computable ring `R`. -/
 instance instIsComputableAddGroup {R : Type*} [Ring R] [Primcodable R]
     [IsComputableRing R] : IsComputableAddGroup R[X] := by
   refine isComputableAddGroup_iff.mpr ⟨computable₂_add, (computable_ofList.comp
     (Computable.list_map computable_toNormalizedList (Computable.snd.neg).to₂)).of_eq fun f ↦ ?_⟩
   ext n; rw [coeff_ofList, getD_map_toNormalizedList (h := Neg.neg) neg_zero, coeff_neg]
+
 /-- `R[X]` is a computable ring over any computable ring `R`. -/
 instance instIsComputableRing {R : Type*} [Ring R] [Primcodable R]
     [IsComputableRing R] : IsComputableRing R[X] :=
   isComputableRing_iff.mpr ⟨computable₂_add, computable_neg, computable₂_mul⟩
+
 /-- Right power evaluation `Polynomial.eval : R → R[X] → R` is computable. -/
 theorem computable₂_eval {R : Type*} [Semiring R] [Primcodable R] [IsComputableSemiring R] :
     Computable₂ (Polynomial.eval : R → R[X] → R) := by
@@ -532,6 +603,7 @@ theorem computable₂_eval {R : Type*} [Semiring R] [Primcodable R] [IsComputabl
     (Computable.list_sum (Computable.list_map hrange hterm)).of_eq fun ⟨a, f⟩ ↦ ?_
   change ((List.range (natDegree f + 1)).map (fun i ↦ f.coeff i * a ^ i)).sum = f.eval a
   rw [list_sum_map_range, eval_eq_sum_range]
+
 /-- Polynomial composition `Polynomial.comp : R[X] → R[X] → R[X]` is computable. -/
 theorem computable₂_comp {R : Type*} [Semiring R] [Primcodable R] [IsComputableSemiring R] :
     Computable₂ (Polynomial.comp : R[X] → R[X] → R[X]) := by
@@ -546,6 +618,7 @@ theorem computable₂_comp {R : Type*} [Semiring R] [Primcodable R] [IsComputabl
     (Computable.list_sum (Computable.list_map hrange hterm)).of_eq fun ⟨f, g⟩ ↦ ?_
   change ((List.range (natDegree f + 1)).map (fun i ↦ C (f.coeff i) * g ^ i)).sum = f.comp g
   rw [list_sum_map_range, comp, eval₂_eq_sum_range]
+
 /-- Formal differentiation `fun f : R[X] ↦ derivative f` is computable. -/
 theorem computable_derivative {R : Type*} [Semiring R] [Primcodable R]
     [IsComputableSemiring R] : Computable (fun f : R[X] ↦ derivative f) := by
@@ -581,6 +654,7 @@ private lemma primrecPred_withBot_lt :
     ((Primrec.of_equiv (e := WithBot.equivOption ℕ)).comp Primrec.snd)
   refine (Primrec.eq.comp (hopt.comp hpair) (Primrec.const true)).of_eq fun ⟨u, v⟩ ↦ ?_
   induction u using WithBot.recBotCoe <;> induction v using WithBot.recBotCoe <;> simp [optLt]
+
 /-- Over any computable field `K`, totalized Euclidean quotient `(· / ·)` and remainder `(· % ·)`
 (`f / 0 = 0`, `f % 0 = f`) are computable. -/
 theorem computable₂_div_and_mod {K : Type*} [Field K] [Primcodable K] [IsComputableRing K] :
@@ -625,21 +699,26 @@ theorem computable₂_div_and_mod {K : Type*} [Field K] [Primcodable K] [IsCompu
       · exact Or.inl ⟨hg', by simp [hg'], by simp [hg']⟩
       · exact Or.inr ⟨hg', EuclideanDomain.div_add_mod f g, EuclideanDomain.mod_lt f hg'⟩
   exact ⟨(Computable.fst.comp htot).to₂, (Computable.snd.comp htot).to₂⟩
+
 /-- Euclidean quotient `(· / ·) : K[X] → K[X] → K[X]` is computable over any computable field. -/
 theorem computable₂_div {K : Type*} [Field K] [Primcodable K] [IsComputableRing K] :
     Computable₂ ((· / ·) : K[X] → K[X] → K[X]) := computable₂_div_and_mod.1
+
 /-- Euclidean remainder `(· % ·) : K[X] → K[X] → K[X]` is computable over any computable field. -/
 theorem computable₂_mod {K : Type*} [Field K] [Primcodable K] [IsComputableRing K] :
     Computable₂ ((· % ·) : K[X] → K[X] → K[X]) := computable₂_div_and_mod.2
+
 /-- Polynomial divisibility `p.1 ∣ p.2` is a computable relation on `K[X] × K[X]`. -/
 theorem computablePred_dvd {K : Type*} [Field K] [Primcodable K] [IsComputableRing K] :
     ComputablePred fun p : K[X] × K[X] ↦ p.1 ∣ p.2 :=
   ((computable₂_mod.comp Computable.snd Computable.fst).computablePred_eq
     (Computable.const 0)).of_eq fun p ↦ @EuclideanDomain.mod_eq_zero _ _ p.2 p.1
+
 /-- Normalized monic greatest common divisor `monicGcd f g` in `K[X]`: `0` on `(0, 0)`, and
 otherwise the unique monic generator of `(f, g)`. -/
 noncomputable def monicGcd {K : Type*} [Field K] (f g : K[X]) : K[X] := by
   classical exact normalize (EuclideanDomain.gcd f g)
+
 /-- Unique characterizing dichotomy of `Polynomial.monicGcd`. -/
 theorem monicGcd_def {K : Type*} [Field K] (f g : K[X]) :
     (f = 0 ∧ g = 0 ∧ monicGcd f g = 0) ∨
@@ -653,37 +732,45 @@ theorem monicGcd_def {K : Type*} [Field K] (f g : K[X]) :
       normalize_dvd_iff.mpr (EuclideanDomain.gcd_dvd_right f g), fun h hf hg ↦ ?_⟩
     exact normalize_dvd_iff.mp
       (by simpa [monicGcd] using normalize_dvd_iff.mpr (EuclideanDomain.dvd_gcd hf hg))
+
 /-- The normalized monic greatest common divisor of `0` and `0` is `0`. -/
 @[simp, grind =] theorem monicGcd_zero_zero {K : Type*} [Field K] :
     monicGcd (0 : K[X]) 0 = 0 := by classical simp [monicGcd]
+
 /-- Whenever `f ≠ 0 ∨ g ≠ 0`, `monicGcd f g` is monic. -/
 theorem monic_monicGcd {K : Type*} [Field K] {f g : K[X]} (h : f ≠ 0 ∨ g ≠ 0) :
     (monicGcd f g).Monic := by
   rcases monicGcd_def f g with ⟨rfl, rfl, _⟩ | ⟨_, hm, _⟩
   · exact h.elim (fun hf ↦ (hf rfl).elim) fun hg ↦ (hg rfl).elim
   · exact hm
+
 /-- `monicGcd f g` vanishes iff both `f` and `g` are zero. -/
 @[simp, grind =] theorem monicGcd_eq_zero_iff {K : Type*} [Field K] {f g : K[X]} :
     monicGcd f g = 0 ↔ f = 0 ∧ g = 0 := by
   refine ⟨fun h0 ↦ ?_, fun ⟨hf, hg⟩ ↦ by simp [hf, hg]⟩
   by_contra hne
   exact (monic_monicGcd (by tauto : f ≠ 0 ∨ g ≠ 0)).ne_zero h0
+
 /-- `monicGcd f g` divides its left argument `f`. -/
 theorem monicGcd_dvd_left {K : Type*} [Field K] (f g : K[X]) : monicGcd f g ∣ f := by
   rcases monicGcd_def f g with ⟨rfl, _, hd⟩ | ⟨_, _, hdf, _⟩ <;> [simp [hd]; exact hdf]
+
 /-- `monicGcd f g` divides its right argument `g`. -/
 theorem monicGcd_dvd_right {K : Type*} [Field K] (f g : K[X]) : monicGcd f g ∣ g := by
   rcases monicGcd_def f g with ⟨_, rfl, hd⟩ | ⟨_, _, _, hdg, _⟩ <;> [simp [hd]; exact hdg]
+
 /-- Every common divisor of `f` and `g` divides `monicGcd f g`. -/
 theorem dvd_monicGcd {K : Type*} [Field K] {h f g : K[X]} (hf : h ∣ f) (hg : h ∣ g) :
     h ∣ monicGcd f g := by
   rcases monicGcd_def f g with ⟨rfl, rfl, hd⟩ | ⟨_, _, _, _, hmax⟩ <;>
     [simp [hd]; exact hmax h hf hg]
+
 /-- Divisibility into `monicGcd f g` is equivalent to common divisibility of `f` and `g`. -/
 @[simp, grind =] theorem dvd_monicGcd_iff {K : Type*} [Field K] {h f g : K[X]} :
     h ∣ monicGcd f g ↔ h ∣ f ∧ h ∣ g :=
   ⟨fun hd ↦ ⟨hd.trans (monicGcd_dvd_left f g), hd.trans (monicGcd_dvd_right f g)⟩,
     fun ⟨hf, hg⟩ ↦ dvd_monicGcd hf hg⟩
+
 /-- Symmetry of `Polynomial.monicGcd`. -/
 theorem monicGcd_comm {K : Type*} [Field K] (f g : K[X]) : monicGcd f g = monicGcd g f := by
   by_cases hfg : f = 0 ∧ g = 0
@@ -691,6 +778,7 @@ theorem monicGcd_comm {K : Type*} [Field K] (f g : K[X]) : monicGcd f g = monicG
   · exact eq_of_monic_of_associated (monic_monicGcd (by tauto)) (monic_monicGcd (by tauto))
       (associated_of_dvd_dvd (dvd_monicGcd (monicGcd_dvd_right f g) (monicGcd_dvd_left f g))
         (dvd_monicGcd (monicGcd_dvd_right g f) (monicGcd_dvd_left g f)))
+
 /-- Over any computable field `K`, `monicGcd : K[X] → K[X] → K[X]` is computable. -/
 theorem computable₂_monicGcd {K : Type*} [Field K] [Primcodable K] [IsComputableRing K] :
     Computable₂ (monicGcd : K[X] → K[X] → K[X]) := by

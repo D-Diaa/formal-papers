@@ -73,25 +73,33 @@ variable {A B M : Type*}
 
 /-- Zero element `⟨0, 0, 0⟩` of `FormalTriangular A B M`. -/
 instance instZero [Zero A] [Zero B] [Zero M] : Zero (FormalTriangular A B M) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Default element `0` of `FormalTriangular A B M`. -/
 instance instInhabited [Zero A] [Zero B] [Zero M] : Inhabited (FormalTriangular A B M) := ⟨0⟩
+
 /-- Multiplicative identity `⟨1, 0, 1⟩` of `FormalTriangular A B M`. -/
 instance instOne [One A] [One B] [Zero M] : One (FormalTriangular A B M) := ⟨⟨1, 0, 1⟩⟩
+
 /-- Componentwise addition on `FormalTriangular A B M`. -/
 instance instAdd [Add A] [Add B] [Add M] : Add (FormalTriangular A B M) :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.offDiag + y.offDiag, x.snd + y.snd⟩⟩
+
 /-- Componentwise negation on `FormalTriangular A B M`. -/
 instance instNeg [Neg A] [Neg B] [Neg M] : Neg (FormalTriangular A B M) :=
   ⟨fun x ↦ ⟨-x.fst, -x.offDiag, -x.snd⟩⟩
+
 /-- Componentwise subtraction on `FormalTriangular A B M`. -/
 instance instSub [Sub A] [Sub B] [Sub M] : Sub (FormalTriangular A B M) :=
   ⟨fun x y ↦ ⟨x.fst - y.fst, x.offDiag - y.offDiag, x.snd - y.snd⟩⟩
+
 /-- Diagonal natural-number cast `n ↦ ⟨n, 0, n⟩` into `FormalTriangular A B M`. -/
 instance instNatCast [NatCast A] [NatCast B] [Zero M] : NatCast (FormalTriangular A B M) :=
   ⟨fun n ↦ ⟨n, 0, n⟩⟩
+
 /-- Diagonal integer cast `n ↦ ⟨n, 0, n⟩` into `FormalTriangular A B M`. -/
 instance instIntCast [IntCast A] [IntCast B] [Zero M] : IntCast (FormalTriangular A B M) :=
   ⟨fun n ↦ ⟨n, 0, n⟩⟩
+
 /-- Upper-triangular matrix multiplication
 `(a₁, m₁, b₁) * (a₂, m₂, b₂) = (a₁ * a₂, a₁ • m₂ + op b₂ • m₁, b₁ * b₂)` on
 `FormalTriangular A B M`. -/
@@ -754,12 +762,16 @@ theorem ofOp_toOp (x : OpBimodule A M) : ofOp x.toOp = x := rfl
 
 /-- Zero element of `OpBimodule A M`. -/
 instance instZero [Zero M] : Zero (OpBimodule A M) := ⟨⟨0⟩⟩
+
 /-- Default element `0` of `OpBimodule A M`. -/
 instance instInhabited [Zero M] : Inhabited (OpBimodule A M) := ⟨0⟩
+
 /-- Addition on `OpBimodule A M`. -/
 instance instAdd [Add M] : Add (OpBimodule A M) := ⟨fun x y ↦ ⟨x.toOp + y.toOp⟩⟩
+
 /-- Negation on `OpBimodule A M`. -/
 instance instNeg [Neg M] : Neg (OpBimodule A M) := ⟨fun x ↦ ⟨-x.toOp⟩⟩
+
 /-- Subtraction on `OpBimodule A M`. -/
 instance instSub [Sub M] : Sub (OpBimodule A M) := ⟨fun x y ↦ ⟨x.toOp - y.toOp⟩⟩
 

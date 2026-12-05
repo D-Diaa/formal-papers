@@ -504,6 +504,7 @@ section Basic
 variable {n : ℕ} {K : Type*} [Field K] {d : WeilDeligneMatrixPair n K}
 
 theorem residueCard_ne_zero (hd : IsArithWeilDelignePair d) : (d.residueCard : K) ≠ 0 := hd.2.1
+
 theorem det_frob_ne_zero (hd : IsArithWeilDelignePair d) : d.frobMat.det ≠ 0 := hd.2.2.1.ne_zero
 
 /-- Iterated arithmetic commutation law `Φ N^k = q^k (N^k Φ)`. -/
@@ -728,6 +729,7 @@ section Basic
 variable {n : ℕ} {K : Type*} [Field K] {d : WeilDeligneMatrixPair n K}
 
 theorem residueCard_ne_zero (hd : IsGeomWeilDelignePair d) : (d.residueCard : K) ≠ 0 := hd.2.1
+
 theorem det_frob_ne_zero (hd : IsGeomWeilDelignePair d) : d.frobMat.det ≠ 0 := hd.2.2.1.ne_zero
 
 /-- Iterated geometric commutation law `q^k (Φ N^k) = N^k Φ`. -/

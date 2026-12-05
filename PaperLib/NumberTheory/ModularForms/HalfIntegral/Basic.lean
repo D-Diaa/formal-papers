@@ -50,12 +50,16 @@ lemma shimuraEps_def (d : ℤ) :
 
 @[simp] lemma shimuraEps_of_emod_four_eq_one {d : ℤ} (hd : d % 4 = 1) : shimuraEps d = 1 := by
   simp [shimuraEps_def, hd]
+
 @[simp] lemma shimuraEps_of_emod_four_eq_three {d : ℤ} (hd : d % 4 = 3) :
     shimuraEps d = Complex.I := by simp [shimuraEps_def, hd]
+
 @[simp] lemma shimuraEps_of_even {d : ℤ} (hd : Even d) : shimuraEps d = 0 := by
   obtain ⟨k, rfl⟩ := hd; rw [shimuraEps_def]; split_ifs <;> first | exfalso; omega | rfl
+
 @[simp, grind =] lemma shimuraEps_one : shimuraEps 1 = 1 :=
   shimuraEps_of_emod_four_eq_one (by decide)
+
 @[simp, grind =] lemma shimuraEps_neg_one : shimuraEps (-1) = Complex.I :=
   shimuraEps_of_emod_four_eq_three (by decide)
 
@@ -178,9 +182,11 @@ lemma shimuraJ_def (γ : SL(2, ℤ)) (z : ℍ) :
       (UpperHalfPlane.denom γ z) ^ (1 / 2 : ℂ) := rfl
 
 @[simp, grind =] lemma shimuraJ_one (z : ℍ) : shimuraJ 1 z = 1 := by simp [shimuraJ_def]
+
 @[simp, grind =] lemma shimuraJ_T (z : ℍ) : shimuraJ ModularGroup.T z = 1 := by
   have h10 : ModularGroup.T 1 0 = 0 := rfl; have h11 : ModularGroup.T 1 1 = 1 := rfl
   rw [shimuraJ_def, ModularGroup.denom_apply, h10, h11]; simp
+
 @[simp, grind =] lemma shimuraJ_neg_one (z : ℍ) : shimuraJ (-1) z = 1 := by
   have hden : UpperHalfPlane.denom (-1 : SL(2, ℤ)) z = -1 := by simp [UpperHalfPlane.denom]
   rw [shimuraJ_def, hden, cpow_half_neg_one]; simp
@@ -209,15 +215,18 @@ lemma shimuraJ_pow_two_mul_add_one (γ : SL(2, ℤ)) (z : ℍ) (k : ℕ) :
 
 private lemma mapGL_smul_eq (γ : SL(2, ℤ)) (z : ℍ) :
     Matrix.SpecialLinearGroup.mapGL ℝ γ • z = γ • z := rfl
+
 private lemma denom_mapGL_eq (γ : SL(2, ℤ)) (w : ℂ) :
     UpperHalfPlane.denom (Matrix.SpecialLinearGroup.mapGL ℝ γ) w = UpperHalfPlane.denom γ w := by
   simp [UpperHalfPlane.denom, Matrix.SpecialLinearGroup.mapGL_coe_matrix]
+
 private lemma gl_denom_mul {g₁ g₂ : GL (Fin 2) ℝ} (hg₂ : 0 < g₂.val.det) (z : ℍ) :
     UpperHalfPlane.denom (g₁ * g₂) z =
       UpperHalfPlane.denom g₁ ((g₂ • z : ℍ) : ℂ) * UpperHalfPlane.denom g₂ z := by
   have h := UpperHalfPlane.denom_cocycle_σ g₁ g₂ z
   have hσ : UpperHalfPlane.σ g₂ = ContinuousAlgEquiv.refl ℝ ℂ := by simp [UpperHalfPlane.σ, hg₂]
   rwa [hσ, ContinuousAlgEquiv.refl_apply] at h
+
 private lemma sl_denom_mul (γ₁ γ₂ : SL(2, ℤ)) (z : ℍ) :
     UpperHalfPlane.denom (γ₁ * γ₂ : SL(2, ℤ)) z =
       UpperHalfPlane.denom γ₁ ((γ₂ • z : ℍ) : ℂ) * UpperHalfPlane.denom γ₂ z := by
@@ -285,8 +294,11 @@ lemma norm_factor (ξ : MetaplecticElem) (z : ℍ) :
 noncomputable instance instOne : One MetaplecticElem where
   one := ⟨1, by simp, fun _ ↦ 1, mdifferentiable_const, 1, norm_one,
     fun z ↦ by simp [UpperHalfPlane.denom]⟩
+
 @[simp, grind =] lemma one_mat : (1 : MetaplecticElem).mat = 1 := rfl
+
 @[simp, grind =] lemma one_factor (z : ℍ) : (1 : MetaplecticElem).factor z = 1 := rfl
+
 @[simp, grind =] lemma one_tau : (1 : MetaplecticElem).tau = 1 := rfl
 
 /-- Cocycle multiplication on the metaplectic cover $\widetilde{\mathrm{GL}}_2^+(\mathbb{R})$. -/
@@ -308,8 +320,10 @@ noncomputable instance instMul : Mul MetaplecticElem where
               Complex.mul_cpow_ofReal_nonneg ξ₁.det_pos.le ξ₂.det_pos.le]]; ring }
 
 @[simp, grind =] lemma mul_mat (ξ₁ ξ₂ : MetaplecticElem) : (ξ₁ * ξ₂).mat = ξ₁.mat * ξ₂.mat := rfl
+
 @[simp, grind =] lemma mul_factor (ξ₁ ξ₂ : MetaplecticElem) (z : ℍ) :
     (ξ₁ * ξ₂).factor z = ξ₁.factor (ξ₂.mat • z) * ξ₂.factor z := rfl
+
 @[simp, grind =] lemma mul_tau (ξ₁ ξ₂ : MetaplecticElem) : (ξ₁ * ξ₂).tau = ξ₁.tau * ξ₂.tau := rfl
 
 /-- Two metaplectic elements with equal underlying matrix and automorphy factor are equal. -/
@@ -400,8 +414,10 @@ $(cz + d)^{1/2}$ and $\tau = 1$. -/
 
 @[simp, grind =] lemma metaplecticOfSL_mat (γ : SL(2, ℤ)) :
     (metaplecticOfSL γ).mat = Matrix.SpecialLinearGroup.mapGL ℝ γ := rfl
+
 @[simp, grind =] lemma metaplecticOfSL_factor (γ : SL(2, ℤ)) (z : ℍ) :
     (metaplecticOfSL γ).factor z = (UpperHalfPlane.denom γ z) ^ (1 / 2 : ℂ) := rfl
+
 @[simp, grind =] lemma metaplecticOfSL_tau (γ : SL(2, ℤ)) : (metaplecticOfSL γ).tau = 1 := rfl
 
 /-! ### 3. Half-integral weight cusp forms $S_{k+1/2}(\Gamma_0(4N))$ -/
@@ -477,21 +493,30 @@ instance instSMulComplex {N k : ℕ} : SMul ℂ (HalfIntegralCuspForm N k) where
     fun γ ↦ by simpa [halfSlash_smul] using tendsto_const_nhds.mul (f.zero_at_cusps γ)⟩
 
 @[simp] lemma coe_zero {N k : ℕ} : ((0 : HalfIntegralCuspForm N k) : ℍ → ℂ) = 0 := rfl
+
 @[simp, grind =] lemma zero_apply {N k : ℕ} (z : ℍ) : (0 : HalfIntegralCuspForm N k) z = 0 := rfl
+
 @[simp] lemma coe_add {N k : ℕ} (f g : HalfIntegralCuspForm N k) :
     ((f + g : HalfIntegralCuspForm N k) : ℍ → ℂ) = f + g := rfl
+
 @[simp, grind =] lemma add_apply {N k : ℕ} (f g : HalfIntegralCuspForm N k) (z : ℍ) :
     (f + g) z = f z + g z := rfl
+
 @[simp] lemma coe_neg {N k : ℕ} (f : HalfIntegralCuspForm N k) :
     ((-f : HalfIntegralCuspForm N k) : ℍ → ℂ) = -f := rfl
+
 @[simp, grind =] lemma neg_apply {N k : ℕ} (f : HalfIntegralCuspForm N k) (z : ℍ) :
     (-f) z = -f z := rfl
+
 @[simp] lemma coe_sub {N k : ℕ} (f g : HalfIntegralCuspForm N k) :
     ((f - g : HalfIntegralCuspForm N k) : ℍ → ℂ) = f - g := rfl
+
 @[simp, grind =] lemma sub_apply {N k : ℕ} (f g : HalfIntegralCuspForm N k) (z : ℍ) :
     (f - g) z = f z - g z := rfl
+
 @[simp] lemma coe_smul {N k : ℕ} (c : ℂ) (f : HalfIntegralCuspForm N k) :
     ((c • f : HalfIntegralCuspForm N k) : ℍ → ℂ) = c • ⇑f := rfl
+
 @[simp, grind =] lemma smul_apply {N k : ℕ} (c : ℂ) (f : HalfIntegralCuspForm N k) (z : ℍ) :
     (c • f) z = c * f z := rfl
 
@@ -570,15 +595,19 @@ lemma coeff_injective {N k : ℕ} : Function.Injective (coeff (N := N) (k := k))
     (f + g).coeff n = f.coeff n + g.coeff n := by
   simp [coeff_def, coe_add,
     UpperHalfPlane.qExpansion_add (analyticAt_cuspFunction f) (analyticAt_cuspFunction g)]
+
 @[simp, grind =] lemma coeff_smul {N k : ℕ} (c : ℂ) (f : HalfIntegralCuspForm N k) (n : ℕ) :
     (c • f).coeff n = c * f.coeff n := by
   simp [coeff_def, coe_smul, UpperHalfPlane.qExpansion_smul (analyticAt_cuspFunction f) c]
+
 @[simp, grind =] lemma coeff_zero_form {N k : ℕ} (n : ℕ) :
     (0 : HalfIntegralCuspForm N k).coeff n = 0 := by
   simpa using coeff_smul (0 : ℂ) (0 : HalfIntegralCuspForm N k) n
+
 @[simp, grind =] lemma coeff_neg {N k : ℕ} (f : HalfIntegralCuspForm N k) (n : ℕ) :
     (-f).coeff n = -f.coeff n := by
   simp [coeff_def, coe_neg, UpperHalfPlane.qExpansion_neg (analyticAt_cuspFunction f)]
+
 @[simp, grind =] lemma coeff_sub {N k : ℕ} (f g : HalfIntegralCuspForm N k) (n : ℕ) :
     (f - g).coeff n = f.coeff n - g.coeff n := by
   simp [coeff_def, coe_sub,

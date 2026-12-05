@@ -38,10 +38,12 @@ namespace AssociationScheme
 def primarySubmodule {X I : Type*} [Fintype X] [DecidableEq X] (A : I → Matrix X X ℂ) (v₀ : X) :
     Submodule ℂ (X → ℂ) :=
   Submodule.span ℂ (Set.range fun i : I ↦ (A i).mulVec (Pi.single v₀ 1))
+
 /-- Definitional unfolding of `AssociationScheme.primarySubmodule`. -/
 lemma primarySubmodule_def {X I : Type*} [Fintype X] [DecidableEq X] (A : I → Matrix X X ℂ)
     (v₀ : X) : primarySubmodule A v₀ =
       Submodule.span ℂ (Set.range fun i : I ↦ (A i).mulVec (Pi.single v₀ 1)) := by rfl
+
 /-- Membership characterization of `AssociationScheme.primarySubmodule`. -/
 @[simp, grind =] lemma mem_primarySubmodule_iff {X I : Type*} [Fintype X] [DecidableEq X]
     [Fintype I] (A : I → Matrix X X ℂ) (v₀ : X) {w : X → ℂ} : w ∈ primarySubmodule A v₀ ↔

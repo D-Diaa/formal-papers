@@ -35,17 +35,21 @@ variable (d : ℕ) (η₀ : (Fin d → ℤ) → ℕ) (dir : (Fin d → ℤ) → 
 def freezingEdgeFlow (u unsettled : (Fin d → ℤ) → ℕ) (y x : Fin d → ℤ) : ℕ :=
   ((Finset.range (unsettled y)).filter
     fun j ↦ y + latticeSignedBasis d (dir y (u y + j)) = x).card
+
 /-- Definitional expansion of `freezingEdgeFlow`. -/
 theorem freezingEdgeFlow_def (u unsettled : (Fin d → ℤ) → ℕ) (y x : Fin d → ℤ) :
     freezingEdgeFlow d dir u unsettled y x = ((Finset.range (unsettled y)).filter
       fun j ↦ y + latticeSignedBasis d (dir y (u y + j)) = x).card := by rfl
+
 /-- Total number of particles arriving at `x` from its nearest neighbors during a freezing round. -/
 def freezingInCount (u unsettled : (Fin d → ℤ) → ℕ) (x : Fin d → ℤ) : ℕ :=
   ∑ y ∈ latticeNeighbors d x, freezingEdgeFlow d dir u unsettled y x
+
 /-- Definitional expansion of `freezingInCount`. -/
 theorem freezingInCount_def (u unsettled : (Fin d → ℤ) → ℕ) (x : Fin d → ℤ) :
     freezingInCount d dir u unsettled x =
       ∑ y ∈ latticeNeighbors d x, freezingEdgeFlow d dir u unsettled y x := by rfl
+
 /-- Single round update `(u, f, s) ↦ (u', f', s')` of the deterministic freezing dynamics. -/
 def freezingStep (st : ((Fin d → ℤ) → ℕ) × ((Fin d → ℤ) → Bool) × ((Fin d → ℤ) → ℕ)) :
     ((Fin d → ℤ) → ℕ) × ((Fin d → ℤ) → Bool) × ((Fin d → ℤ) → ℕ) :=
@@ -53,44 +57,57 @@ def freezingStep (st : ((Fin d → ℤ) → ℕ) × ((Fin d → ℤ) → Bool) �
    fun x ↦ st.2.1 x || decide (0 < freezingInCount d dir st.1 st.2.2 x),
    fun x ↦ if st.2.1 x then freezingInCount d dir st.1 st.2.2 x
      else freezingInCount d dir st.1 st.2.2 x - 1)
+
 /-- Definitional expansion of `freezingStep`. -/
 theorem freezingStep_def (st : ((Fin d → ℤ) → ℕ) × ((Fin d → ℤ) → Bool) × ((Fin d → ℤ) → ℕ)) :
     freezingStep d dir st = (fun x ↦ st.1 x + st.2.2 x,
       fun x ↦ st.2.1 x || decide (0 < freezingInCount d dir st.1 st.2.2 x),
       fun x ↦ if st.2.1 x then freezingInCount d dir st.1 st.2.2 x
         else freezingInCount d dir st.1 st.2.2 x - 1) := by rfl
+
 /-- Recursive triple `(used, frozen, unsettled)` of the freezing dynamics at round `t : ℕ`. -/
 def freezingState : ℕ → ((Fin d → ℤ) → ℕ) × ((Fin d → ℤ) → Bool) × ((Fin d → ℤ) → ℕ)
   | 0 => (fun _ ↦ 0, fun x ↦ decide (0 < η₀ x), fun x ↦ η₀ x - 1)
   | t + 1 => freezingStep d dir (freezingState t)
+
 /-- Definitional expansion of `freezingState`. -/
 theorem freezingState_def (t : ℕ) : freezingState d η₀ dir t = match t with
     | 0 => (fun _ ↦ 0, fun x ↦ decide (0 < η₀ x), fun x ↦ η₀ x - 1)
     | n + 1 => freezingStep d dir (freezingState d η₀ dir n) := by cases t <;> rfl
+
 /-- Initial state of the freezing dynamics at round `0`. -/
 @[simp] theorem freezingState_zero :
     freezingState d η₀ dir 0 = (fun _ ↦ 0, fun x ↦ decide (0 < η₀ x), fun x ↦ η₀ x - 1) := by rfl
+
 /-- One-round recurrence for `freezingState`. -/
 theorem freezingState_succ (t : ℕ) :
     freezingState d η₀ dir (t + 1) = freezingStep d dir (freezingState d η₀ dir t) := by rfl
+
 /-- Cumulative number of stack directions consumed at site `x` before round `t`. -/
 def freezingUsed (t : ℕ) (x : Fin d → ℤ) : ℕ := (freezingState d η₀ dir t).1 x
+
 /-- Definitional expansion of `freezingUsed`. -/
 theorem freezingUsed_def (t : ℕ) (x : Fin d → ℤ) :
     freezingUsed d η₀ dir t x = (freezingState d η₀ dir t).1 x := by rfl
+
 /-- Indicator of whether site `x` holds a frozen particle at round `t`. -/
 def freezingFrozen (t : ℕ) (x : Fin d → ℤ) : Bool := (freezingState d η₀ dir t).2.1 x
+
 /-- Definitional expansion of `freezingFrozen`. -/
 theorem freezingFrozen_def (t : ℕ) (x : Fin d → ℤ) :
     freezingFrozen d η₀ dir t x = (freezingState d η₀ dir t).2.1 x := by rfl
+
 /-- Number of unsettled particles at site `x` at the start of round `t`. -/
 def freezingUnsettled (t : ℕ) (x : Fin d → ℤ) : ℕ := (freezingState d η₀ dir t).2.2 x
+
 /-- Definitional expansion of `freezingUnsettled`. -/
 theorem freezingUnsettled_def (t : ℕ) (x : Fin d → ℤ) :
     freezingUnsettled d η₀ dir t x = (freezingState d η₀ dir t).2.2 x := by rfl
+
 /-- Total particle count (frozen plus unsettled) at site `x` at round `t`. -/
 def freezingTotalCount (t : ℕ) (x : Fin d → ℤ) : ℕ :=
   (if freezingFrozen d η₀ dir t x then 1 else 0) + freezingUnsettled d η₀ dir t x
+
 /-- Definitional expansion of `freezingTotalCount`. -/
 theorem freezingTotalCount_def (t : ℕ) (x : Fin d → ℤ) : freezingTotalCount d η₀ dir t x =
     (if freezingFrozen d η₀ dir t x then 1 else 0) + freezingUnsettled d η₀ dir t x := by rfl
@@ -104,25 +121,31 @@ variable (d : ℕ) (η₀ : (Fin d → ℤ) → ℕ) (dir : (Fin d → ℤ) → 
 
 /-- Initial consumed direction count is identically `0`. -/
 @[simp] theorem freezingUsed_zero (x : Fin d → ℤ) : freezingUsed d η₀ dir 0 x = 0 := by rfl
+
 /-- One-round recurrence for `freezingUsed`. -/
 theorem freezingUsed_succ (t : ℕ) (x : Fin d → ℤ) : freezingUsed d η₀ dir (t + 1) x =
     freezingUsed d η₀ dir t x + freezingUnsettled d η₀ dir t x := by rfl
+
 /-- `freezingUsed` is monotone in the round index `t`. -/
 theorem freezingUsed_mono (x : Fin d → ℤ) {t₁ t₂ : ℕ} (h : t₁ ≤ t₂) :
     freezingUsed d η₀ dir t₁ x ≤ freezingUsed d η₀ dir t₂ x :=
   monotone_nat_of_le_succ (f := fun t ↦ freezingUsed d η₀ dir t x)
     (fun t ↦ by rw [freezingUsed_succ]; exact Nat.le_add_right _ _) h
+
 /-- Initial frozen indicator at round `0`. -/
 @[simp] theorem freezingFrozen_zero (x : Fin d → ℤ) :
     freezingFrozen d η₀ dir 0 x = decide (0 < η₀ x) := by rfl
+
 /-- One-round recurrence for `freezingFrozen`. -/
 theorem freezingFrozen_succ (t : ℕ) (x : Fin d → ℤ) :
     freezingFrozen d η₀ dir (t + 1) x = (freezingFrozen d η₀ dir t x ||
       decide (0 < freezingInCount d dir (freezingUsed d η₀ dir t)
         (freezingUnsettled d η₀ dir t) x)) := by rfl
+
 /-- Initial unsettled particle count at round `0`. -/
 @[simp] theorem freezingUnsettled_zero (x : Fin d → ℤ) :
     freezingUnsettled d η₀ dir 0 x = η₀ x - 1 := by rfl
+
 /-- One-round recurrence for `freezingUnsettled`. -/
 theorem freezingUnsettled_succ (t : ℕ) (x : Fin d → ℤ) :
     freezingUnsettled d η₀ dir (t + 1) x =
@@ -130,6 +153,7 @@ theorem freezingUnsettled_succ (t : ℕ) (x : Fin d → ℤ) :
         freezingInCount d dir (freezingUsed d η₀ dir t) (freezingUnsettled d η₀ dir t) x
       else freezingInCount d dir (freezingUsed d η₀ dir t)
         (freezingUnsettled d η₀ dir t) x - 1 := by rfl
+
 /-- Any site with at least one unsettled particle at round `t` already holds a frozen particle. -/
 theorem freezingFrozen_of_unsettled_pos (t : ℕ) (x : Fin d → ℤ)
     (h : 0 < freezingUnsettled d η₀ dir t x) : freezingFrozen d η₀ dir t x = true := by
@@ -141,15 +165,18 @@ theorem freezingFrozen_of_unsettled_pos (t : ℕ) (x : Fin d → ℤ)
     · simp only [hf, Bool.false_eq_true, ↓reduceIte] at h
       simp only [Bool.false_or, decide_eq_true_eq]; omega
     · rfl
+
 /-- At round `0`, total particle count equals the initial configuration `η₀`. -/
 @[simp] theorem freezingTotalCount_zero (x : Fin d → ℤ) :
     freezingTotalCount d η₀ dir 0 x = η₀ x := by
   rw [freezingTotalCount_def, freezingFrozen_zero, freezingUnsettled_zero]
   by_cases h : 0 < η₀ x <;> simp [h] <;> omega
+
 /-- At every round `t`, total particle count exceeds unsettled count by at most `1`. -/
 theorem freezingTotalCount_le_one_add_unsettled (t : ℕ) (x : Fin d → ℤ) :
     freezingTotalCount d η₀ dir t x ≤ 1 + freezingUnsettled d η₀ dir t x := by
   rw [freezingTotalCount_def]; split_ifs <;> omega
+
 /-- One-round site-wise mass balance for the freezing dynamics. -/
 theorem freezingTotalCount_succ_add_unsettled (t : ℕ) (x : Fin d → ℤ) :
     freezingTotalCount d η₀ dir (t + 1) x + freezingUnsettled d η₀ dir t x =
@@ -160,6 +187,7 @@ theorem freezingTotalCount_succ_add_unsettled (t : ℕ) (x : Fin d → ℤ) :
   cases freezingFrozen d η₀ dir t x
   · by_cases hI : 0 < I <;> simp [hI] <;> omega
   · simp; omega
+
 /-- Outgoing edge flows from `y` across all nearest neighbors sum to `s y`. -/
 theorem sum_freezingEdgeFlow_eq_unsettled (u s : (Fin d → ℤ) → ℕ) (y : Fin d → ℤ) :
     ∑ x ∈ latticeNeighbors d y, freezingEdgeFlow d dir u s y x = s y := by
@@ -167,6 +195,7 @@ theorem sum_freezingEdgeFlow_eq_unsettled (u s : (Fin d → ℤ) → ℕ) (y : F
   rw [← Finset.card_eq_sum_card_fiberwise
       (f := fun j ↦ y + latticeSignedBasis d (dir y (u y + j)))
       (fun j _ ↦ add_latticeSignedBasis_mem_latticeNeighbors y _), Finset.card_range]
+
 private lemma freezingInCount_le_of_forall_le (u s : (Fin d → ℤ) → ℕ) {B : ℕ}
     (hB : ∀ z, s z ≤ B) (x : Fin d → ℤ) : freezingInCount d dir u s x ≤ 2 * d * B := by
   rw [freezingInCount_def]
@@ -194,11 +223,13 @@ theorem freezingTotalCount_le_pow_mul (d : ℕ) {η₀ : (Fin d → ℤ) → ℕ
     have hpow : (2 * d + 1) ^ (t + 1) * K =
         (2 * d + 1) ^ t * K + 2 * d * ((2 * d + 1) ^ t * K) := by rw [pow_succ]; ring
     omega
+
 /-- Deterministic exponential upper bound on `freezingUnsettled` under uniformly bounded `η₀`. -/
 theorem freezingUnsettled_le_pow_mul (d : ℕ) {η₀ : (Fin d → ℤ) → ℕ}
     (dir : (Fin d → ℤ) → ℕ → Fin d × Bool) {K : ℕ} (hη : ∀ z, η₀ z ≤ K)
     (t : ℕ) (x : Fin d → ℤ) : freezingUnsettled d η₀ dir t x ≤ (2 * d + 1) ^ t * K :=
   le_trans (by rw [freezingTotalCount_def]; omega) (freezingTotalCount_le_pow_mul d dir hη t x)
+
 /-- Deterministic upper bound on `freezingUsed` under uniformly bounded `η₀`. -/
 theorem freezingUsed_le_mul_pow (d : ℕ) {η₀ : (Fin d → ℤ) → ℕ}
     (dir : (Fin d → ℤ) → ℕ → Fin d × Bool) {K : ℕ} (hη : ∀ z, η₀ z ≤ K)
@@ -231,6 +262,7 @@ theorem freezingEdgeFlow_shift (u s : (Fin d → ℤ) → ℕ) (y x : Fin d → 
   simp only [freezingEdgeFlow_def, latticeShift_apply]
   congr 1; refine Finset.filter_congr fun j _ ↦ ⟨fun heq ↦ by rw [← heq]; abel,
     fun heq ↦ add_right_cancel (by rw [← heq]; abel)⟩
+
 /-- Spatial shift equivariance of `freezingInCount`. -/
 theorem freezingInCount_shift (u s : (Fin d → ℤ) → ℕ) (x : Fin d → ℤ) :
     freezingInCount d (fun z k ↦ dir (z + h) k) (latticeShift h u) (latticeShift h s) x =
@@ -238,6 +270,7 @@ theorem freezingInCount_shift (u s : (Fin d → ℤ) → ℕ) (x : Fin d → ℤ
   rw [freezingInCount_def, freezingInCount_def, latticeNeighbors_add,
     Finset.sum_image (fun _ _ _ _ hab ↦ add_right_cancel hab)]
   exact Finset.sum_congr rfl fun y _ ↦ freezingEdgeFlow_shift d h dir u s y x
+
 private lemma freezingState_shift (t : ℕ) :
     (∀ x, freezingUsed d (latticeShift h η₀) (fun z k ↦ dir (z + h) k) t x =
       freezingUsed d η₀ dir t (x + h)) ∧
@@ -262,18 +295,22 @@ private lemma freezingState_shift (t : ℕ) :
     exact ⟨fun x ↦ by rw [freezingUsed_succ, freezingUsed_succ, ihu x, ihs x],
       fun x ↦ by rw [freezingFrozen_succ, freezingFrozen_succ, ihf x, hin x],
       fun x ↦ by rw [freezingUnsettled_succ, freezingUnsettled_succ, ihf x, hin x]⟩
+
 /-- Spatial shift equivariance of `freezingUsed`. -/
 theorem freezingUsed_shift (t : ℕ) (x : Fin d → ℤ) :
     freezingUsed d (latticeShift h η₀) (fun z k ↦ dir (z + h) k) t x =
       freezingUsed d η₀ dir t (x + h) := (freezingState_shift d h η₀ dir t).1 x
+
 /-- Spatial shift equivariance of `freezingFrozen`. -/
 theorem freezingFrozen_shift (t : ℕ) (x : Fin d → ℤ) :
     freezingFrozen d (latticeShift h η₀) (fun z k ↦ dir (z + h) k) t x =
       freezingFrozen d η₀ dir t (x + h) := (freezingState_shift d h η₀ dir t).2.1 x
+
 /-- Spatial shift equivariance of `freezingUnsettled`. -/
 theorem freezingUnsettled_shift (t : ℕ) (x : Fin d → ℤ) :
     freezingUnsettled d (latticeShift h η₀) (fun z k ↦ dir (z + h) k) t x =
       freezingUnsettled d η₀ dir t (x + h) := (freezingState_shift d h η₀ dir t).2.2 x
+
 /-- Spatial shift equivariance of `freezingTotalCount`. -/
 theorem freezingTotalCount_shift (t : ℕ) (x : Fin d → ℤ) :
     freezingTotalCount d (latticeShift h η₀) (fun z k ↦ dir (z + h) k) t x =
@@ -322,6 +359,7 @@ theorem freezingState_eq_of_eq_on_box {d R T M : ℕ}
     exact ⟨by rw [freezingUsed_succ, freezingUsed_succ, hpx.1, hpx.2.2],
       by rw [freezingFrozen_succ, freezingFrozen_succ, hpx.2.1, hin],
       by rw [freezingUnsettled_succ, freezingUnsettled_succ, hpx.2.1, hin]⟩
+
 /-- Causal-cone locality when `dir₁` and `dir₂` agree at all stack depths on
 `latticeBox d (R + T)`. -/
 theorem freezingState_eq_of_eq_on_box_all {d R T : ℕ}
@@ -334,6 +372,7 @@ theorem freezingState_eq_of_eq_on_box_all {d R T : ℕ}
       freezingUnsettled d η₁ dir₁ s x = freezingUnsettled d η₂ dir₂ s x :=
   freezingState_eq_of_eq_on_box hη (fun z hz k _ ↦ hdir z hz k)
     (fun _ hz ↦ Finset.le_sup (f := fun z ↦ freezingUsed d η₁ dir₁ T z) hz)
+
 /-- Truncating `η₀` to `latticeBox d t` leaves `freezingUnsettled` at the origin unchanged. -/
 theorem freezingUnsettled_truncBox_eq (d : ℕ) (η₀ : (Fin d → ℤ) → ℕ)
     (dir : (Fin d → ℤ) → ℕ → Fin d × Bool) (t : ℕ) :
@@ -351,17 +390,21 @@ section LegalComparison
 
 private lemma ofNat_addActive (n : ℕ) :
     (ARWState.ofNat n).addActive = ARWState.ofNat (n + 1) := by cases n <;> rfl
+
 private lemma ofNat_subActive (n : ℕ) :
     (ARWState.ofNat (n + 1)).subActive = ARWState.ofNat n := by cases n <;> rfl
+
 private lemma wordOdom_replicate {V : Type*} [DecidableEq V] (n : ℕ) (y z : V) :
     wordOdom (List.replicate n y) z = if y = z then n else 0 := by
   induction n with
   | zero => simp [wordOdom_nil]
   | succ n ih => rw [List.replicate_succ, wordOdom_cons, ih]; split_ifs <;> omega
+
 private lemma add_latticeSignedBasis_ne_self {d : ℕ} (y : Fin d → ℤ) (p : Fin d × Bool) :
     y + latticeSignedBasis d p ≠ y := fun h ↦ by
   have hm := add_latticeSignedBasis_mem_latticeNeighbors y p
   rw [h] at hm; exact self_not_mem_latticeNeighbors y hm
+
 private lemma freezingEdgeFlow_eq_zero_of_notMem {d : ℕ}
     (dir : (Fin d → ℤ) → ℕ → Fin d × Bool) (u s : (Fin d → ℤ) → ℕ) {y z : Fin d → ℤ}
     (h : y ∉ latticeNeighbors d z) : freezingEdgeFlow d dir u s y z = 0 := by
@@ -478,6 +521,7 @@ private def fireSiteList (u k : (Fin d → ℤ) → ℕ) : List (Fin d → ℤ) 
   | [] => []
   | y :: L => List.replicate (blockStart (sleep y) (u y + k y) - blockStart (sleep y) (u y)) y ++
       fireSiteList u k L
+
 private lemma wordOdom_fireSiteList (u k : (Fin d → ℤ) → ℕ) :
     ∀ (L : List (Fin d → ℤ)), L.Nodup → ∀ z : Fin d → ℤ,
       wordOdom (fireSiteList sleep u k L) z =
@@ -606,6 +650,7 @@ theorem freezingUsed_le_infiniteFlatOdometer (d : ℕ) (η₀ : (Fin d → ℤ) 
         le_iSup₂ (f := fun β _ ↦ (wordOdom β x : ℕ∞)) α hα
     _ ≤ infiniteFlatOdometer d η₀ (stackOfDir dir sleep) x :=
         leastActionFlatOdometer_le_infiniteFlatOdometer (latticeBox d R) η₀ _ x
+
 private lemma exists_eventually_const_of_mono_le :
     ∀ (B : ℕ) (f : ℕ → ℕ), Monotone f → (∀ t, f t ≤ B) → ∃ T : ℕ, ∀ t ≥ T, f t = f T
   | 0, f, _, hle => ⟨0, fun t _ ↦ by have := hle t; have := hle 0; omega⟩
@@ -615,6 +660,7 @@ private lemma exists_eventually_const_of_mono_le :
       exact ⟨t₀, fun t ht ↦ by have := hmono ht; have := hle t; have := hle t₀; omega⟩
     · push Not at hex
       exact exists_eventually_const_of_mono_le B f hmono fun t ↦ Nat.lt_succ_iff.mp (hex t)
+
 /-- Under local fixation of ARW, the unsettled particle count at every site is eventually zero. -/
 theorem eventually_freezingUnsettled_eq_zero_of_fixatesLocally
     {d : ℕ} {η₀ : (Fin d → ℤ) → ℕ} {dir : (Fin d → ℤ) → ℕ → Fin d × Bool}

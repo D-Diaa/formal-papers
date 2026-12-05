@@ -79,6 +79,7 @@ section SparseGraphHelpers
 attribute [local instance] Classical.propDecidable
 private lemma nat_le_of_two_mul_le {s n : ℕ} (h : 2 * (s : ℝ) ≤ (n : ℝ)) : s ≤ n :=
   (Nat.cast_le (α := ℝ)).mp (by linarith [Nat.cast_nonneg (α := ℝ) s])
+
 private lemma mul_sparseDensity_eq_div {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj] (p : ℝ)
     {X Y : Finset V} (hX : X.Nonempty) (hY : Y.Nonempty) :
     (#X : ℝ) * (#Y : ℝ) * H.sparseDensity p X Y = (#(H.interedges X Y) : ℝ) / p := by
@@ -87,18 +88,22 @@ private lemma mul_sparseDensity_eq_div {V : Type*} (H : SimpleGraph V) [Decidabl
   rw [H.sparseDensity_def, edgeDensity_def, Rat.cast_div, Rat.cast_natCast, Rat.cast_mul,
     Rat.cast_natCast, Rat.cast_natCast]
   field_simp
+
 private lemma interedges_eq_filter_product {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     (X Y : Finset V) : H.interedges X Y = (X ×ˢ Y).filter fun e ↦ H.Adj e.1 e.2 := by
   ext ⟨u, y⟩
   simp only [H.mem_interedges_iff, mem_filter, mem_product, and_assoc]
+
 private lemma card_interedges_eq_sum_left {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     (X Y : Finset V) : #(H.interedges X Y) = ∑ y ∈ Y, #(X.filter fun u ↦ H.Adj u y) := by
   rw [interedges_eq_filter_product, card_filter, sum_product_right]
   exact sum_congr rfl fun _ _ ↦ by rw [card_filter]
+
 private lemma card_interedges_eq_sum_right {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     (X Y : Finset V) : #(H.interedges X Y) = ∑ u ∈ X, #(Y.filter fun y ↦ H.Adj u y) := by
   rw [interedges_eq_filter_product, card_filter, sum_product]
   exact sum_congr rfl fun _ _ ↦ by rw [card_filter]
+
 private lemma HasTwoSidedDensityAtScale.sparseDensity_bounds {V : Type*} [DecidableEq V]
     {F : SimpleGraph V} [DecidableRel F.Adj] {s_min : ℕ} {η p : ℝ}
     (hF : F.HasTwoSidedDensityAtScale s_min η p) (hp : 0 < p) {X Y : Finset V}
@@ -107,6 +112,7 @@ private lemma HasTwoSidedDensityAtScale.sparseDensity_bounds {V : Type*} [Decida
   obtain ⟨h1, h2⟩ := hF X Y hXY hX hY
   rw [F.sparseDensity_def, le_div_iff₀ hp, div_le_iff₀ hp]
   exact ⟨h1, h2⟩
+
 private lemma sparseDensity_le_of_le {V : Type*} {G F : SimpleGraph V} [DecidableRel G.Adj]
     [DecidableRel F.Adj] (hGF : G ≤ F) {p : ℝ} (hp : 0 ≤ p) (X Y : Finset V) :
     G.sparseDensity p X Y ≤ F.sparseDensity p X Y := by
@@ -117,6 +123,7 @@ private lemma sparseDensity_le_of_le {V : Type*} {G F : SimpleGraph V} [Decidabl
   exact Nat.cast_le.mpr (card_le_card fun ⟨_, _⟩ huv ↦ F.mem_interedges_iff.mpr
     ⟨(G.mem_interedges_iff.mp huv).1, (G.mem_interedges_iff.mp huv).2.1,
       hGF (G.mem_interedges_iff.mp huv).2.2⟩)
+
 private lemma card_interedges_sdiff_add {V : Type*} {G F : SimpleGraph V} [DecidableRel G.Adj]
     [DecidableRel F.Adj] [DecidableRel (F \ G).Adj] (hGF : G ≤ F) (X Y : Finset V) :
     #(G.interedges X Y) + #((F \ G).interedges X Y) = #(F.interedges X Y) := by
@@ -130,6 +137,7 @@ private lemma card_interedges_sdiff_add {V : Type*} {G F : SimpleGraph V} [Decid
       (fun ⟨hu, hv, hadj, _⟩ ↦ ⟨hu, hv, hadj⟩), fun ⟨hu, hv, hadj⟩ ↦ ?_⟩
     exact if hG : G.Adj u v then Or.inl ⟨hu, hv, hG⟩ else Or.inr ⟨hu, hv, hadj, hG⟩
   rw [← card_union_of_disjoint hdisj, hunion]
+
 private lemma sparseDensity_sdiff_eq {V : Type*} {G F : SimpleGraph V} [DecidableRel G.Adj]
     [DecidableRel F.Adj] [DecidableRel (F \ G).Adj] (hGF : G ≤ F) (p : ℝ) {X Y : Finset V}
     (hX : X.Nonempty) (hY : Y.Nonempty) :
@@ -142,6 +150,7 @@ private lemma sparseDensity_sdiff_eq {V : Type*} {G F : SimpleGraph V} [Decidabl
   have hcard : (#(G.interedges X Y) : ℝ) + (#((F \ G).interedges X Y) : ℝ) =
       (#(F.interedges X Y) : ℝ) := by exact_mod_cast card_interedges_sdiff_add hGF X Y
   linarith
+
 private lemma isSparseRegular_sdiff_three_mul {V : Type*} [DecidableEq V] {G F : SimpleGraph V}
     [DecidableRel G.Adj] [DecidableRel F.Adj] [DecidableRel (F \ G).Adj] (hGF : G ≤ F)
     {s_min : ℕ} (hs1 : 1 ≤ s_min) {η ε p : ℝ} (hp : 0 < p)
@@ -178,6 +187,7 @@ private lemma ceil_mul_ceil_ge {δ : ℝ} (hδ : 0 < δ) (n : ℕ) : n ≤ ⌈1 
   exact (le_mul_of_one_le_left (Nat.cast_nonneg n) h1).trans
     ((by ring : ((⌈1 / δ⌉₊ : ℝ) * δ) * (n : ℝ) = (⌈1 / δ⌉₊ : ℝ) * (δ * (n : ℝ))) ▸
       mul_le_mul_of_nonneg_left (Nat.le_ceil _) (Nat.cast_nonneg _))
+
 private lemma card_filter_mem_powersetCard {V : Type*} [DecidableEq V] {X : Finset V} {u : V}
     (hu : u ∈ X) {k : ℕ} (hk : 1 ≤ k) :
     #((X.powersetCard k).filter fun s ↦ u ∈ s) = (#X - 1).choose (k - 1) := by
@@ -195,6 +205,7 @@ private lemma card_filter_mem_powersetCard {V : Type*} [DecidableEq V] {X : Fins
       rw [card_insert_of_notMem hut, htc]
       omega
   rw [hbij, card_powersetCard, card_erase_of_mem hu]
+
 private lemma sum_powersetCard_interedges_eq {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     (X Y : Finset V) {k : ℕ} (hk : 1 ≤ k) :
     ∑ X' ∈ X.powersetCard k, #(H.interedges X' Y) =
@@ -212,6 +223,7 @@ private lemma sum_powersetCard_interedges_eq {V : Type*} (H : SimpleGraph V) [De
     rw [← card_filter]
     exact card_filter_mem_powersetCard (H.mem_interedges_iff.mp he).1 hk
   rw [sum_congr rfl heach, sum_const, smul_eq_mul, mul_comm]
+
 private lemma sum_powersetCard_sparseDensity_eq {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     (p : ℝ) (X Y : Finset V) {k : ℕ} (hk : 1 ≤ k) (hkX : k ≤ #X) :
     ∑ X' ∈ X.powersetCard k, H.sparseDensity p X' Y =
@@ -246,6 +258,7 @@ private lemma sum_powersetCard_sparseDensity_eq {V : Type*} (H : SimpleGraph V) 
     _ = ((k : ℝ) * ((#X).choose k : ℝ)) * ((#X : ℝ) * (#Y : ℝ) * H.sparseDensity p X Y) := by
         rw [hchoose, mul_sparseDensity_eq_div H p hXne hYne]
     _ = (#X : ℝ) * ((k : ℝ) * (#Y : ℝ) * (((#X).choose k : ℝ) * H.sparseDensity p X Y)) := by ring
+
 private lemma exists_mem_powersetCard_sparseDensity_lt {V : Type*} (H : SimpleGraph V)
     [DecidableRel H.Adj] (p : ℝ) {X Y : Finset V} {t : ℝ} {k : ℕ} (hk : 1 ≤ k) (hkX : k ≤ #X)
     (hlt : H.sparseDensity p X Y < t) : ∃ X' ∈ X.powersetCard k, H.sparseDensity p X' Y < t := by
@@ -258,6 +271,7 @@ private lemma exists_mem_powersetCard_sparseDensity_lt {V : Type*} (H : SimpleGr
       _ ≤ ∑ X' ∈ X.powersetCard k, H.sparseDensity p X' Y := sum_le_sum hcon
   rw [sum_powersetCard_sparseDensity_eq H p X Y hk hkX] at hsum_ge
   nlinarith
+
 private lemma exists_mem_powersetCard_sparseDensity_gt {V : Type*} (H : SimpleGraph V)
     [DecidableRel H.Adj] (p : ℝ) {X Y : Finset V} {t : ℝ} {k : ℕ} (hk : 1 ≤ k) (hkX : k ≤ #X)
     (hgt : t < H.sparseDensity p X Y) : ∃ X' ∈ X.powersetCard k, t < H.sparseDensity p X' Y := by
@@ -270,6 +284,7 @@ private lemma exists_mem_powersetCard_sparseDensity_gt {V : Type*} (H : SimpleGr
       _ = ((#X).choose k : ℝ) * t := by rw [sum_const, card_powersetCard, nsmul_eq_mul]
   rw [sum_powersetCard_sparseDensity_eq H p X Y hk hkX] at hsum_le
   nlinarith
+
 private lemma card_filter_subset_powersetCard {V : Type*} [DecidableEq V] {A X : Finset V}
     (hXA : X ⊆ A) {k q : ℕ} (hXk : #X = k) (hkq : k ≤ q) :
     #((A.powersetCard q).filter fun Q ↦ X ⊆ Q) = (#A - k).choose (q - k) := by
@@ -288,6 +303,7 @@ private lemma card_filter_subset_powersetCard {V : Type*} [DecidableEq V] {A X :
       rw [card_union_of_disjoint hdisj, hXk, hRc]
       omega
   rw [hbij, card_powersetCard, card_sdiff_of_subset hXA, hXk]
+
 private lemma card_superset_filter_le {V : Type*} [DecidableEq V] {A : Finset V} {k q : ℕ}
     {BadX : Finset (Finset V)} (hBad : BadX ⊆ A.powersetCard k) (hkq : k ≤ q) {C : ℝ} (hC0 : 0 ≤ C)
     (hBad_le : (#BadX : ℝ) ≤ C * ((#A).choose k : ℝ)) :
@@ -312,6 +328,7 @@ private lemma card_superset_filter_le {V : Type*} [DecidableEq V] {A : Finset V}
   have h2 : (C * ((#A).choose k : ℝ)) * (((#A - k).choose (q - k) : ℕ) : ℝ) =
       (C * ((#A).choose q : ℝ)) * (q.choose k : ℝ) := by linear_combination C * hchoose_id
   linarith [mul_le_mul_of_nonneg_left hqk (mul_nonneg hC0 (Nat.cast_nonneg ((#A).choose q)))]
+
 private lemma pow_le_two_pow_mul_factorial_choose :
     ∀ {x n : ℕ}, 2 * x ≤ n → n ^ x ≤ 2 ^ x * (x.factorial * n.choose x)
   | 0, _, _ => by simp
@@ -327,6 +344,7 @@ private lemma pow_le_two_pow_mul_factorial_choose :
             2 ^ (x + 1) * (x.factorial * (n.choose x * (n - x))) by ring,
             hchoose_step, Nat.factorial_succ]
           ring
+
 private lemma card_piFinset_filter_injective {V : Type*} [DecidableEq V] :
     ∀ (x : ℕ) {X : Finset V}, #X = x →
       #((Fintype.piFinset fun _ : Fin x ↦ X).filter Function.Injective) = x.factorial
@@ -380,11 +398,14 @@ attribute [local instance] Classical.propDecidable
 private noncomputable def bLow {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     (p d_H γ : ℝ) (x : ℕ) (B X : Finset V) : Finset V :=
   B.filter fun y ↦ (#(X.filter fun u ↦ H.Adj u y) : ℝ) < (d_H - γ / 2) * p * (x : ℝ)
+
 private lemma bLow_subset {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     (p d_H γ : ℝ) (x : ℕ) (B X : Finset V) : bLow H p d_H γ x B X ⊆ B := filter_subset _ B
+
 private lemma mem_bLow_iff {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     {p d_H γ : ℝ} {x : ℕ} {B X : Finset V} {y : V} : y ∈ bLow H p d_H γ x B X ↔
       y ∈ B ∧ (#(X.filter fun u ↦ H.Adj u y) : ℝ) < (d_H - γ / 2) * p * (x : ℝ) := mem_filter
+
 private lemma card_bLow_ge {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj] {p d_H γ : ℝ}
     {x : ℕ} {B X Y : Finset V} (hp : 0 < p) (hγ0 : 0 < γ) (hd_gt : γ < d_H) (hd_le : d_H ≤ 2)
     (hx1 : 1 ≤ x) (hXx : #X = x) (hBne : B.Nonempty) (hYB : Y ⊆ B)
@@ -424,6 +445,7 @@ private lemma card_bLow_ge {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj] 
       (show 0 < p * (x : ℝ) * (#Y : ℝ) by positivity)
     linarith
   nlinarith
+
 private lemma one_sub_mul_sum_Ico_pow_eq (θ : ℝ) (a : ℕ) :
     ∀ b : ℕ, (1 - θ) * ∑ k ∈ Finset.Ico a b, θ ^ k = θ ^ a - θ ^ max a b
   | 0 => by simp
@@ -433,16 +455,21 @@ private lemma one_sub_mul_sum_Ico_pow_eq (θ : ℝ) (a : ℕ) :
         Nat.max_eq_right hab, Nat.max_eq_right (Nat.le_succ_of_le hab), pow_succ']
       ring
     · rw [Finset.Ico_eq_empty (by omega), sum_empty, mul_zero, Nat.max_eq_left (by omega), sub_self]
+
 private lemma sum_Ico_pow_le_div {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (a b : ℕ) :
     ∑ k ∈ Finset.Ico a b, θ ^ k ≤ θ ^ a / (1 - θ) := by
   rw [le_div_iff₀ (by linarith), mul_comm, one_sub_mul_sum_Ico_pow_eq]
   linarith [pow_nonneg hθ0 (max a b)]
+
 private def bucketPsi (K τ : ℕ) (θ : ℝ) (c : ℕ) : ℝ := ∑ m ∈ Finset.Ico c (K * τ), θ ^ (m / τ)
+
 private lemma bucketPsi_nonneg {K τ : ℕ} {θ : ℝ} (hθ0 : 0 ≤ θ) (c : ℕ) : 0 ≤ bucketPsi K τ θ c :=
   sum_nonneg fun _ _ ↦ pow_nonneg hθ0 _
+
 private lemma bucketPsi_anti {K τ : ℕ} {θ : ℝ} (hθ0 : 0 ≤ θ) {c₁ c₂ : ℕ} (hc : c₁ ≤ c₂) :
     bucketPsi K τ θ c₂ ≤ bucketPsi K τ θ c₁ :=
   sum_le_sum_of_subset_of_nonneg (Finset.Ico_subset_Ico_left hc) fun _ _ _ ↦ pow_nonneg hθ0 _
+
 private lemma bucketPsi_sub_succ (K τ : ℕ) (θ : ℝ) (c : ℕ) :
     bucketPsi K τ θ c - bucketPsi K τ θ (c + 1) = if c < K * τ then θ ^ (c / τ) else 0 := by
   dsimp only [bucketPsi]
@@ -451,6 +478,7 @@ private lemma bucketPsi_sub_succ (K τ : ℕ) (θ : ℝ) (c : ℕ) :
     ring
   · rw [Finset.Ico_eq_empty hc, Finset.Ico_eq_empty (by omega)]
     simp
+
 private lemma sum_Ico_mul_tau_eq (τ : ℕ) (hτ : 1 ≤ τ) (θ : ℝ) (a : ℕ) :
     ∀ b : ℕ, ∑ m ∈ Finset.Ico (a * τ) (b * τ), θ ^ (m / τ) = (τ : ℝ) * ∑ r ∈ Finset.Ico a b, θ ^ r
   | 0 => by simp
@@ -470,10 +498,12 @@ private lemma sum_Ico_mul_tau_eq (τ : ℕ) (hτ : 1 ≤ τ) (θ : ℝ) (a : ℕ
         Finset.sum_Ico_succ_top hab, mul_add]
     · rw [Finset.Ico_eq_empty (not_lt.mpr (Nat.mul_le_mul_right τ (by omega))),
         Finset.Ico_eq_empty (by omega), sum_empty, sum_empty, mul_zero]
+
 private lemma bucketPsi_mul_tau_le {K τ : ℕ} (hτ : 1 ≤ τ) {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
     (k : ℕ) : bucketPsi K τ θ (k * τ) ≤ (τ : ℝ) * θ ^ k / (1 - θ) := by
   rw [bucketPsi, sum_Ico_mul_tau_eq τ hτ θ k K, mul_div_assoc]
   exact mul_le_mul_of_nonneg_left (sum_Ico_pow_le_div hθ0 hθ1 k K) (Nat.cast_nonneg τ)
+
 private lemma bucketPsi_ge_of_le_pred {K τ : ℕ} (hK : 1 ≤ K) (hτ : 1 ≤ τ) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) {c : ℕ} (hc : c ≤ (K - 1) * τ) :
     (τ : ℝ) * θ ^ K ≤ bucketPsi K τ θ c := by
@@ -485,17 +515,21 @@ private lemma bucketPsi_ge_of_le_pred {K τ : ℕ} (hK : 1 ≤ K) (hτ : 1 ≤ �
     rw [bucketPsi, sum_Ico_mul_tau_eq τ hτ θ (K - 1) K, hIco, sum_singleton]
   exact (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hθ0 hθ1 (by omega))
     (Nat.cast_nonneg τ)).trans (hval ▸ bucketPsi_anti (K := K) (τ := τ) hθ0 hc)
+
 private def bucketSet {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     (K τ : ℕ) (B S : Finset V) (k : ℕ) : Finset V :=
   B.filter fun y ↦ #(S.filter fun u ↦ H.Adj u y) < K * τ ∧ #(S.filter fun u ↦ H.Adj u y) / τ = k
+
 private def bucketPhi {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     (K τ : ℕ) (θ : ℝ) (B S : Finset V) : ℝ :=
   ∑ y ∈ B, bucketPsi K τ θ #(S.filter fun u ↦ H.Adj u y)
+
 private lemma bucketPhi_empty_le {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj] {K τ : ℕ}
     (hτ : 1 ≤ τ) {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (B : Finset V) :
     bucketPhi H K τ θ B ∅ ≤ (#B : ℝ) * (τ : ℝ) / (1 - θ) :=
   (sum_le_sum fun _ _ ↦ by simpa using bucketPsi_mul_tau_le (K := K) hτ hθ0 hθ1 0).trans_eq
     (by rw [sum_const, nsmul_eq_mul, mul_div_assoc])
+
 private lemma sum_bucketSet_eq_sum_lt {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     {K τ : ℕ} (hτ : 1 ≤ τ) (B S : Finset V) (f : V → ℝ) :
     ∑ k ∈ Finset.range K, ∑ y ∈ bucketSet H K τ B S k, f y =
@@ -510,6 +544,7 @@ private lemma sum_bucketSet_eq_sum_lt {V : Type*} (H : SimpleGraph V) [Decidable
     exact ⟨fun ⟨_, _, hyB, hlt, _⟩ ↦ ⟨hyB, hlt⟩, fun ⟨hyB, hlt⟩ ↦
       ⟨#(S.filter fun u ↦ H.Adj u y) / τ, (Nat.div_lt_iff_lt_mul hτ).mpr hlt, hyB, hlt, rfl⟩⟩
   rw [← sum_biUnion hdisj, hbi]
+
 private lemma bucketPhi_le_sum_bucketSet {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     {K τ : ℕ} (hτ : 1 ≤ τ) {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (B S : Finset V) :
     bucketPhi H K τ θ B S ≤
@@ -534,11 +569,13 @@ private lemma bucketPhi_le_sum_bucketSet {V : Type*} (H : SimpleGraph V) [Decida
   refine (sum_le_sum hterm).trans_eq ?_
   rw [sum_const, nsmul_eq_mul]
   ring
+
 private lemma bucketPhi_insert_le_self {V : Type*} [DecidableEq V] (H : SimpleGraph V)
     [DecidableRel H.Adj] (K τ : ℕ) {θ : ℝ} (hθ0 : 0 ≤ θ) (B S : Finset V) (u : V) :
     bucketPhi H K τ θ B (insert u S) ≤ bucketPhi H K τ θ B S :=
   sum_le_sum fun _ _ ↦
     bucketPsi_anti hθ0 (card_le_card (filter_subset_filter _ (subset_insert u S)))
+
 private lemma bucketPhi_sub_insert_eq {V : Type*} [DecidableEq V] (H : SimpleGraph V)
     [DecidableRel H.Adj] {K τ : ℕ} (hτ : 1 ≤ τ) (θ : ℝ) (B S : Finset V) {u : V} (hu : u ∉ S) :
     bucketPhi H K τ θ B S - bucketPhi H K τ θ B (insert u S) =
@@ -561,6 +598,7 @@ private lemma bucketPhi_sub_insert_eq {V : Type*} [DecidableEq V] (H : SimpleGra
       (if H.Adj u y then θ ^ (#(S.filter fun v ↦ H.Adj v y) / τ) else 0) =
         if H.Adj u y then θ ^ k else 0 := fun y hy ↦ by rw [(mem_filter.mp hy).2.2]
   rw [sum_congr rfl hk, ← sum_filter, sum_const, nsmul_eq_mul]
+
 private noncomputable def badNext {V : Type*} [DecidableEq V] (H : SimpleGraph V)
     [DecidableRel H.Adj] (K τ : ℕ) (ε_H p d_H : ℝ) (A B S : Finset V) : Finset V :=
   (Finset.range K).biUnion fun k ↦
@@ -568,6 +606,7 @@ private noncomputable def badNext {V : Type*} [DecidableEq V] (H : SimpleGraph V
       A.filter fun u ↦ (#((bucketSet H K τ B S k).filter fun y ↦ H.Adj u y) : ℝ) <
         (d_H - ε_H) * p * (#(bucketSet H K τ B S k) : ℝ)
     else ∅
+
 private lemma card_badNext_le {V : Type*} [DecidableEq V] (H : SimpleGraph V) [DecidableRel H.Adj]
     {K τ : ℕ} {ε_H p d_H : ℝ} {A B : Finset V} (hp : 0 < p) (hε0 : 0 < ε_H) (hBne : B.Nonempty)
     (hd_eq : d_H = H.sparseDensity p A B) (hreg : H.IsSparseRegular ε_H p A B) (S : Finset V) :
@@ -607,6 +646,7 @@ private lemma card_badNext_le {V : Type*} [DecidableEq V] (H : SimpleGraph V) [D
     nlinarith
   · simp only [card_empty, Nat.cast_zero]
     positivity
+
 private lemma bucketPhi_insert_le_good {V : Type*} [DecidableEq V] (H : SimpleGraph V)
     [DecidableRel H.Adj] {K τ x : ℕ} {ε_H p d_H γ θ : ℝ} {A B S : Finset V} {u : V} (hτ : 1 ≤ τ)
     (hp : 0 < p) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hd_gt : γ < d_H) (hd_le : d_H ≤ 2) (hε0 : 0 < ε_H)
@@ -695,12 +735,14 @@ private lemma bucketPhi_insert_le_good {V : Type*} [DecidableEq V] (H : SimpleGr
       _ ≤ (d_H - ε_H) * p * (1 - γ / 64) * W :=
           mul_le_mul_of_nonneg_left hW_phi (by positivity)
   linarith
+
 private noncomputable def badSteps {V : Type*} [DecidableEq V] (H : SimpleGraph V)
     [DecidableRel H.Adj] (K τ : ℕ) (ε_H p d_H : ℝ) (A B : Finset V) : ∀ m : ℕ, (Fin m → V) → ℕ
   | 0, _ => 0
   | m + 1, g => badSteps H K τ ε_H p d_H A B m (g ∘ Fin.castSucc) +
       if g (Fin.last m) ∈ badNext H K τ ε_H p d_H A B (Finset.univ.image (g ∘ Fin.castSucc)) then 1
       else 0
+
 private lemma badSteps_le {V : Type*} [DecidableEq V] (H : SimpleGraph V) [DecidableRel H.Adj]
     (K τ : ℕ) (ε_H p d_H : ℝ) (A B : Finset V) :
     ∀ (m : ℕ) (g : Fin m → V), badSteps H K τ ε_H p d_H A B m g ≤ m
@@ -711,6 +753,7 @@ private lemma badSteps_le {V : Type*} [DecidableEq V] (H : SimpleGraph V) [Decid
     split_ifs
     · omega
     · omega
+
 private lemma image_univ_fin_succ {V : Type*} [DecidableEq V] {m : ℕ} (g : Fin (m + 1) → V) :
     (Finset.univ : Finset (Fin (m + 1))).image g =
       insert (g (Fin.last m)) ((Finset.univ : Finset (Fin m)).image (g ∘ Fin.castSucc)) := by
@@ -720,6 +763,7 @@ private lemma image_univ_fin_succ {V : Type*} [DecidableEq V] {m : ℕ} (g : Fin
     fun ⟨j, hj⟩ ↦ ⟨Fin.castSucc j, hj⟩⟩
   revert hi
   exact Fin.lastCases (fun hi ↦ Or.inl hi.symm) (fun j hj ↦ Or.inr ⟨j, hj⟩) i
+
 private lemma bucketPhi_image_le {V : Type*} [DecidableEq V] (H : SimpleGraph V)
     [DecidableRel H.Adj] {K τ x : ℕ} {ε_H p d_H γ θ : ℝ} {A B : Finset V} (hK1 : 1 ≤ K)
     (hτ : 1 ≤ τ) (hp : 0 < p) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hd_gt : γ < d_H) (hd_le : d_H ≤ 2)
@@ -764,6 +808,7 @@ private lemma bucketPhi_image_le {V : Type*} [DecidableEq V] (H : SimpleGraph V)
       exact (bucketPhi_insert_le_good H hτ hp hγ0 hγ1 hd_gt hd_le hε0 hε_γ hθ0 hθ1
         hε_err hKτ_le hx1 hPhi_prev_ge (hgA (Fin.last m)) hu_notMem hubad).trans
         (mul_le_mul_of_nonneg_left hIH (by linarith))
+
 private lemma bucketPhi_ge_of_bLow {V : Type*} (H : SimpleGraph V) [DecidableRel H.Adj]
     {K τ x : ℕ} {p d_H γ θ : ℝ} {B X : Finset V} (hp : 0 < p) (hγ0 : 0 < γ) (hd_le : d_H ≤ 2)
     (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hK1 : 1 ≤ K) (hτ1 : 1 ≤ τ) (hx1 : 1 ≤ x)
@@ -793,6 +838,7 @@ private lemma bucketPhi_ge_of_bLow {V : Type*} (H : SimpleGraph V) [DecidableRel
         exact (Nat.cast_le (α := ℝ)).mp (hy_lt.trans hpred_gt).le
     _ ≤ bucketPhi H K τ θ B X := sum_le_sum_of_subset_of_nonneg (bLow_subset H p d_H γ x B X)
         fun _ _ _ ↦ bucketPsi_nonneg hθ0 _
+
 private lemma badSteps_ge_of_bLow {V : Type*} [DecidableEq V] (H : SimpleGraph V)
     [DecidableRel H.Adj] {K τ x : ℕ} {ε_H p d_H γ : ℝ} {A B : Finset V} {g : Fin x → V}
     (hp : 0 < p) (hp1 : p ≤ 1) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hd_gt : γ < d_H) (hd_le : d_H ≤ 2)
@@ -936,6 +982,7 @@ private lemma badSteps_ge_of_bLow {V : Type*} [DecidableEq V] (H : SimpleGraph V
           rw [hexp_cancel, mul_div_cancel₀ _ h1θ_pos.ne']
           ring
   linarith only [hcomb1, hmul_R, hrhs_R]
+
 private lemma card_badTuples_le {V : Type*} [DecidableEq V] (H : SimpleGraph V) [DecidableRel H.Adj]
     {K τ : ℕ} {ε_H p d_H : ℝ} {A B : Finset V} (hp : 0 < p) (hε0 : 0 < ε_H) (hBne : B.Nonempty)
     (hd_eq : d_H = H.sparseDensity p A B) (hreg : H.IsSparseRegular ε_H p A B) :
@@ -1002,6 +1049,7 @@ private lemma card_badTuples_le {V : Type*} [DecidableEq V] (H : SimpleGraph V) 
     refine (hcard_succ.trans (add_le_add hP1_le hP2_le)).trans_eq ?_
     rw [← hpascal]
     ring
+
 private lemma exists_eps_card_lowerViolating_le {γ ρ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
     (hρ0 : 0 < ρ) (hρ_le : ρ ≤ 1 / 2) :
     ∃ ε_H : ℝ, 0 < ε_H ∧ ε_H ≤ γ / 4 ∧ ∃ M_x : ℝ, 1 ≤ M_x ∧

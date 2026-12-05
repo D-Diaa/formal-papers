@@ -505,10 +505,13 @@ variable {I J : Set ℝ} {f g : ℝ → ℝ → ℝ} {φ : ℝ → ℝ} {xA xm x
 
 /-- Positivity of the upper slow-speed bound `C.MG`. -/
 lemma hMg_pos (C : CaptureBounds h) : 0 < C.MG := lt_of_lt_of_le C.hm_g C.hMg
+
 /-- Positivity of the upper linear slope bound `C.C₁`. -/
 lemma hC₁_pos (C : CaptureBounds h) : 0 < C.C₁ := lt_of_lt_of_le C.hc₁ C.hC₁
+
 /-- Positivity of the upper quadratic fold curvature bound `C.Cφ`. -/
 lemma hC_φ_pos (C : CaptureBounds h) : 0 < C.Cφ := lt_of_lt_of_le C.hc_φ C.hC_φ
+
 /-- Positivity of the upper landing-zone slope bound `C.C₃`. -/
 lemma hC₃_pos (C : CaptureBounds h) : 0 < C.C₃ := lt_of_lt_of_le C.hc₃ C.hC₃
 
@@ -609,6 +612,7 @@ lemma hasDerivAt_fst_of_mem_K2 {p₀ : ℝ × ℝ} {t : ℝ}
     hVt _ (Metric.cthickening_mono (by linarith [C.hδW_pos]) _ hmem), slowFastField_apply] using
     (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t
       (hasDerivAt_globalSolution Vtilde hLip p₀ t)
+
 /-- Second-coordinate ODE derivative for a global trajectory inside the `2 δW`-thickening. -/
 lemma hasDerivAt_snd_of_mem_K2 {p₀ : ℝ × ℝ} {t : ℝ}
     (hmem : globalSolution Vtilde hLip p₀ t ∈
@@ -619,6 +623,7 @@ lemma hasDerivAt_snd_of_mem_K2 {p₀ : ℝ × ℝ} {t : ℝ}
     hVt _ (Metric.cthickening_mono (by linarith [C.hδW_pos]) _ hmem), slowFastField_apply] using
     (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t
       (hasDerivAt_globalSolution Vtilde hLip p₀ t)
+
 /-- Derivative of `C.phiClamp` composed with the first coordinate of a trajectory in `K₂`. -/
 lemma hasDerivAt_phiClamp_fst {p₀ : ℝ × ℝ} {t : ℝ}
     (hmem : globalSolution Vtilde hLip p₀ t ∈
@@ -629,6 +634,7 @@ lemma hasDerivAt_phiClamp_fst {p₀ : ℝ × ℝ} {t : ℝ}
         (f (globalSolution Vtilde hLip p₀ t).1 (globalSolution Vtilde hLip p₀ t).2 / ε)) t := by
   simpa only [Function.comp_def] using
     (C.hasDerivAt_phiClamp hx).comp t (C.hasDerivAt_fst_of_mem_K2 hLip hVt hmem)
+
 /-- Linear vertical decay estimate along the left attracting branch box. -/
 lemma y_le_sub_mul_left {p₀ : ℝ × ℝ} {t : ℝ} (ht : 0 ≤ t)
     (hmem : ∀ r ∈ Icc 0 t, (globalSolution Vtilde hLip p₀ r).1 ∈ Icc (xA - C.δ₀) (xm + C.δ₀) ∧
@@ -722,16 +728,20 @@ variable {I J : Set ℝ} {f g : ℝ → ℝ → ℝ} {φ : ℝ → ℝ} {xA xm x
 @[expose] def InUpperLeftTube {C : CaptureBounds h} (P : SectionParams C) (p : ℝ × ℝ) : Prop :=
   p.1 ∈ Icc (xA - C.δ₂ / 2) (C.x₀ + P.δSec) ∧ p.2 ∈ Icc C.y₀ (φ xA + P.δY) ∧
     |p.2 - φ p.1| ≤ P.δTube
+
 /-- Lower-right attracting tube below `y₀` along the right slow branch. -/
 @[expose] def InLowerRightTube {C : CaptureBounds h} (P : SectionParams C) (p : ℝ × ℝ) : Prop :=
   p.1 ∈ Icc (C.x₀R - P.δSec) (xC + C.δ₂ / 2) ∧ p.2 ∈ Icc (φ xC - P.δY) C.y₀ ∧
     |p.2 - φ p.1| ≤ P.δTube
+
 /-- Horizontal transverse Poincaré section `Σ_L` on the left slow branch. -/
 @[expose] def InLeftSection {C : CaptureBounds h} (P : SectionParams C) (p : ℝ × ℝ) : Prop :=
   p.1 ∈ Icc (C.x₀ - P.δSec) (C.x₀ + P.δSec) ∧ p.2 = C.y₀ ∧ |p.2 - φ p.1| ≤ P.δTube
+
 /-- Horizontal transverse Poincaré section `Σ_R` on the right slow branch. -/
 @[expose] def InRightSection {C : CaptureBounds h} (P : SectionParams C) (p : ℝ × ℝ) : Prop :=
   p.1 ∈ Icc (C.x₀R - P.δSec) (C.x₀R + P.δSec) ∧ p.2 = C.y₀ ∧ |p.2 - φ p.1| ≤ P.δTube
+
 /-- Reflection exchanges the upper-left and lower-right tubes. -/
 @[simp] lemma inUpperLeftTube_reflect {C : CaptureBounds h} (P : SectionParams C) (p : ℝ × ℝ) :
     P.reflect.InUpperLeftTube (-p) ↔ P.InLowerRightTube p := by
@@ -740,6 +750,7 @@ variable {I J : Set ℝ} {f g : ℝ → ℝ → ℝ} {φ : ℝ → ℝ} {xA xm x
   rw [show -p.2 - -φ p.1 = -(p.2 - φ p.1) by ring, abs_neg]
   constructor <;> rintro ⟨⟨a, b⟩, ⟨c, d⟩, e⟩ <;>
     exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩, e⟩
+
 /-- Reflection maps the left section of `P.reflect` to the right section of `P`. -/
 @[simp] lemma inLeftSection_reflect {C : CaptureBounds h} (P : SectionParams C) (p : ℝ × ℝ) :
     P.reflect.InLeftSection (-p) ↔ P.InRightSection p := by
@@ -747,6 +758,7 @@ variable {I J : Set ℝ} {f g : ℝ → ℝ → ℝ} {φ : ℝ → ℝ} {xA xm x
     mem_Icc, Prod.fst_neg, Prod.snd_neg, neg_neg]
   rw [show -p.2 - -φ p.1 = -(p.2 - φ p.1) by ring, abs_neg]
   constructor <;> rintro ⟨⟨a, b⟩, c, d⟩ <;> exact ⟨⟨by linarith, by linarith⟩, by linarith, d⟩
+
 /-- Reflection maps the right section of `P.reflect` to the left section of `P`. -/
 @[simp] lemma inRightSection_reflect {C : CaptureBounds h} (P : SectionParams C) (p : ℝ × ℝ) :
     P.reflect.InRightSection (-p) ↔ P.InLeftSection p := by
@@ -754,11 +766,13 @@ variable {I J : Set ℝ} {f g : ℝ → ℝ → ℝ} {φ : ℝ → ℝ} {xA xm x
     mem_Icc, Prod.fst_neg, Prod.snd_neg, neg_neg]
   rw [show -p.2 - -φ p.1 = -(p.2 - φ p.1) by ring, abs_neg]
   constructor <;> rintro ⟨⟨a, b⟩, c, d⟩ <;> exact ⟨⟨by linarith, by linarith⟩, by linarith, d⟩
+
 private lemma left_upper_slope_bound {C : CaptureBounds h} (P : SectionParams C) {u : ℝ}
     (hu : u ∈ Icc (xA - C.δ₂ / 2) (C.x₀ + P.δSec)) :
     C.c₁ * ((xm - C.x₀) / 2) ≤ -deriv φ u := by
   nlinarith [(C.hleft_dphi u ⟨by linarith [hu.1, C.hδ₂_le, C.hδ₂_pos],
     by linarith [hu.2, C.hx₀.2, P.hδ_sec_L1]⟩).1, C.hc₁, hu.2, P.hδ_sec_L1, C.hx₀.2]
+
 /-- Quantitative lower bound on `|φ u - C.y₀|` along the upper-left interval. -/
 lemma phi_sub_y₀_lower {C : CaptureBounds h} (P : SectionParams C) {u : ℝ}
     (hu : u ∈ Icc (xA - C.δ₂ / 2) (C.x₀ + P.δSec)) :
@@ -804,12 +818,14 @@ of `singularCycleClosure φ xA xm xM xC` for all sufficiently small `ε > 0`. -/
         (∀ t ∈ Icc 0 t_hit, globalSolution Vtilde hLip p₀ t ∈
           Metric.cthickening (2 * C.δW) (singularCycleClosure φ xA xm xM xC)) ∧
         B (globalSolution Vtilde hLip p₀ t_hit)
+
 /-- Monotonicity of `Captures` in its source and target predicates. -/
 lemma Captures.mono {C : CaptureBounds h} {A A' B B' : ℝ × ℝ → Prop}
     (hC : Captures C A B) (hA : ∀ p, A' p → A p) (hB : ∀ p, B p → B' p) : Captures C A' B' := by
   obtain ⟨ε₀, hε₀, hcap⟩ := hC
   exact ⟨ε₀, hε₀, fun ε hε V L hL hVt p₀ hp₀ ↦
     let ⟨t, ht, hK, hBt⟩ := hcap ε hε V L hL hVt p₀ (hA p₀ hp₀); ⟨t, ht, hK, hB _ hBt⟩⟩
+
 /-- Sequential composition of `Captures` via the flow semigroup property. -/
 lemma Captures.trans {C : CaptureBounds h} {A B D : ℝ × ℝ → Prop}
     (h1 : Captures C A B) (h2 : Captures C B D) : Captures C A D := by
@@ -819,6 +835,7 @@ lemma Captures.trans {C : CaptureBounds h} {A B D : ℝ × ℝ → Prop}
   obtain ⟨t₂, ht₂, hK₂, hD⟩ := hc2 ε ⟨hε.1, hε.2.trans_le (min_le_right _ _)⟩ V L hL hVt _ hB
   exact ⟨t₁ + t₂, add_nonneg ht₁ ht₂, concat_trajectory hL hK₁ hK₂,
     by simpa only [globalSolution_add] using hD⟩
+
 /-- Union of source regions for `Captures`. -/
 lemma Captures.or_left {C : CaptureBounds h} {A₁ A₂ B : ℝ × ℝ → Prop}
     (h1 : Captures C A₁ B) (h2 : Captures C A₂ B) : Captures C (fun p ↦ A₁ p ∨ A₂ p) B := by
@@ -826,6 +843,7 @@ lemma Captures.or_left {C : CaptureBounds h} {A₁ A₂ B : ℝ × ℝ → Prop}
   exact ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun ε hε V L hL hVt p₀ hp₀ ↦ hp₀.elim
     (hc1 ε ⟨hε.1, hε.2.trans_le (min_le_left _ _)⟩ V L hL hVt p₀)
     (hc2 ε ⟨hε.1, hε.2.trans_le (min_le_right _ _)⟩ V L hL hVt p₀)⟩
+
 /-- Reflection transport of `Captures` from `C.reflect` back to `C`. -/
 lemma Captures.reflect {C : CaptureBounds h} {A B : ℝ × ℝ → Prop}
     (hC : Captures C.reflect A B) : Captures C (fun p ↦ A (-p)) (fun p ↦ B (-p)) := by
@@ -843,6 +861,7 @@ lemma Captures.reflect {C : CaptureBounds h} {A B : ℝ × ℝ → Prop}
   have hm := hK s hs
   rwa [singularCycleClosure_reflect, cthickening_preimage_neg, mem_preimage,
     globalSolution_neg_conj, neg_neg] at hm
+
 /-- Zero-time capture when the source region already lies inside `K₂` and satisfies the target. -/
 lemma Captures.zero_of_mem {C : CaptureBounds h} {A B : ℝ × ℝ → Prop}
     (hAB : ∀ p, A p →

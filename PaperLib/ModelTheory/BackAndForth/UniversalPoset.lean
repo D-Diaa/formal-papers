@@ -114,7 +114,9 @@ def rawEquiv : PosetAmalgam f g ≃ B ⊕ {c : C // c ∉ Set.range g} :=
 
 lemma rawEquiv_def :
     rawEquiv f g = ⟨PosetAmalgam.raw, PosetAmalgam.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma rawEquiv_apply (x : PosetAmalgam f g) : rawEquiv f g x = x.raw := rfl
+
 @[simp, grind =] lemma rawEquiv_symm_apply (x : B ⊕ {c : C // c ∉ Set.range g}) :
     (rawEquiv f g).symm x = ⟨x⟩ := rfl
 
@@ -134,6 +136,7 @@ def inl : B ↪o PosetAmalgam f g :=
   OrderEmbedding.ofMapLEIff (fun b ↦ ⟨.inl b⟩) fun {_ _} ↦ Iff.rfl
 
 lemma inl_def (b : B) : inl f g b = ⟨.inl b⟩ := by simp [inl]
+
 @[simp, grind =] lemma raw_inl (b : B) : (inl f g b).raw = .inl b := by simp [inl]
 
 /-- Right glued order embedding `C ↪o PosetAmalgam f g` identifying `g a` with `inl f g (f a)`. -/
@@ -248,8 +251,10 @@ def embeddingEquivOrderEmbedding : (M ↪[Language.order] N) ≃ (M ↪o N) wher
 
 lemma embeddingEquivOrderEmbedding_def (e : M ↪[Language.order] N) (x : M) :
     embeddingEquivOrderEmbedding e x = e x := by simp [embeddingEquivOrderEmbedding]
+
 @[simp, grind =] lemma embeddingEquivOrderEmbedding_apply (e : M ↪[Language.order] N) (x : M) :
     embeddingEquivOrderEmbedding e x = e x := by simp [embeddingEquivOrderEmbedding]
+
 @[simp, grind =] lemma embeddingEquivOrderEmbedding_symm_apply (f : M ↪o N) (x : M) :
     embeddingEquivOrderEmbedding.symm f x = f x := rfl
 
@@ -276,8 +281,10 @@ def equivEquivOrderIso : (M ≃[Language.order] N) ≃ (M ≃o N) where
 
 lemma equivEquivOrderIso_def (e : M ≃[Language.order] N) (x : M) :
     equivEquivOrderIso e x = e x := rfl
+
 @[simp, grind =] lemma equivEquivOrderIso_apply (e : M ≃[Language.order] N) (x : M) :
     equivEquivOrderIso e x = e x := rfl
+
 @[simp, grind =] lemma equivEquivOrderIso_symm_apply (f : M ≃o N) (x : M) :
     equivEquivOrderIso.symm f x = f x := rfl
 
@@ -374,6 +381,7 @@ end FirstOrder.Language
 namespace Order
 
 @[ext] private structure PosetCopy (α : Type*) where val : α
+
 private def PosetCopy.equiv (α : Type*) : α ≃ PosetCopy α :=
   ⟨PosetCopy.mk, PosetCopy.val, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
@@ -397,6 +405,7 @@ def IsHomogeneousPoset (P : Type*) [PartialOrder P] : Prop :=
 lemma isHomogeneousPoset_def (P : Type*) [PartialOrder P] :
     IsHomogeneousPoset P = ∀ (A : Type) [PartialOrder A] [Finite A] (f g : A ↪o P),
       ∃ e : P ≃o P, ∀ a : A, e (f a) = g a := rfl
+
 @[simp, grind =] lemma isHomogeneousPoset_iff {P : Type*} [PartialOrder P] :
     IsHomogeneousPoset P ↔ ∀ (A : Type) [PartialOrder A] [Finite A] (f g : A ↪o P),
       ∃ e : P ≃o P, ∀ a : A, e (f a) = g a := Iff.rfl
@@ -487,6 +496,7 @@ def IsStrictOrderCut {P : Type*} [PartialOrder P] (F L U : Finset P) : Prop :=
 lemma isStrictOrderCut_def {P : Type*} [PartialOrder P] (F L U : Finset P) :
     IsStrictOrderCut F L U = (L ⊆ F ∧ U ⊆ F ∧ (∀ x ∈ F, ∀ y ∈ L, x ≤ y → x ∈ L) ∧
       (∀ x ∈ U, ∀ y ∈ F, x ≤ y → y ∈ U) ∧ (∀ a ∈ L, ∀ b ∈ U, a < b)) := rfl
+
 @[simp, grind =] lemma isStrictOrderCut_iff {P : Type*} [PartialOrder P] {F L U : Finset P} :
     IsStrictOrderCut F L U ↔ L ⊆ F ∧ U ⊆ F ∧ (∀ x ∈ F, ∀ y ∈ L, x ≤ y → x ∈ L) ∧
       (∀ x ∈ U, ∀ y ∈ F, x ≤ y → y ∈ U) ∧ (∀ a ∈ L, ∀ b ∈ U, a < b) := Iff.rfl
@@ -500,6 +510,7 @@ def HasFiniteCutExtension (P : Type*) [PartialOrder P] : Prop :=
 lemma hasFiniteCutExtension_def (P : Type*) [PartialOrder P] :
     HasFiniteCutExtension P = ∀ ⦃F L U : Finset P⦄, IsStrictOrderCut F L U →
       ∃ z ∉ F, ∀ x ∈ F, (x ≤ z ↔ x ∈ L) ∧ (z ≤ x ↔ x ∈ U) := rfl
+
 @[simp, grind =] lemma hasFiniteCutExtension_iff {P : Type*} [PartialOrder P] :
     HasFiniteCutExtension P ↔ ∀ ⦃F L U : Finset P⦄, IsStrictOrderCut F L U →
       ∃ z ∉ F, ∀ x ∈ F, (x ≤ z ↔ x ∈ L) ∧ (z ≤ x ↔ x ∈ U) := Iff.rfl
@@ -516,6 +527,7 @@ lemma isUniversalHomogeneousPoset_def (P : Type*) [PartialOrder P] :
       (Countable P ∧ (∀ (Q : Type) [PartialOrder Q] [Finite Q], Nonempty (Q ↪o P)) ∧
         ∀ (A : Type) [PartialOrder A] [Finite A] (f g : A ↪o P),
           ∃ e : P ≃o P, ∀ a : A, e (f a) = g a) := rfl
+
 @[simp, grind =] lemma isUniversalHomogeneousPoset_iff {P : Type*} [PartialOrder P] :
     IsUniversalHomogeneousPoset P ↔
       Countable P ∧ (∀ (Q : Type) [PartialOrder Q] [Finite Q], Nonempty (Q ↪o P)) ∧
@@ -713,12 +725,15 @@ namespace UniversalHomogeneousPoset
 /-- Partial order structure on `UniversalHomogeneousPoset`. -/
 noncomputable instance instPartialOrder : PartialOrder UniversalHomogeneousPoset :=
   exists_isUniversalHomogeneousPoset.choose_spec.choose
+
 /-- `UniversalHomogeneousPoset` is countable. -/
 instance instCountable : Countable UniversalHomogeneousPoset :=
   exists_isUniversalHomogeneousPoset.choose_spec.choose_spec.choose
+
 /-- Canonical `FirstOrder.Language.order` structure on `UniversalHomogeneousPoset`. -/
 noncomputable instance instOrderStructure : Language.order.Structure UniversalHomogeneousPoset :=
   Language.orderStructure UniversalHomogeneousPoset
+
 /-- Compatibility of `leSymb` with `≤` on `UniversalHomogeneousPoset`. -/
 instance instOrderedStructure : Language.order.OrderedStructure UniversalHomogeneousPoset :=
   Language.orderedStructure_orderStructure UniversalHomogeneousPoset
@@ -1051,18 +1066,23 @@ namespace UniversalHomogeneousPoset
 /-- `UniversalHomogeneousPoset` is nonempty. -/
 instance instNonempty : Nonempty UniversalHomogeneousPoset :=
   isUniversalHomogeneousPoset_universalHomogeneousPoset.nonempty
+
 /-- `UniversalHomogeneousPoset` has no minimal elements. -/
 instance instNoMinOrder : NoMinOrder UniversalHomogeneousPoset :=
   isUniversalHomogeneousPoset_universalHomogeneousPoset.noMinOrder
+
 /-- `UniversalHomogeneousPoset` has no maximal elements. -/
 instance instNoMaxOrder : NoMaxOrder UniversalHomogeneousPoset :=
   isUniversalHomogeneousPoset_universalHomogeneousPoset.noMaxOrder
+
 /-- `UniversalHomogeneousPoset` is densely ordered. -/
 instance instDenselyOrdered : DenselyOrdered UniversalHomogeneousPoset :=
   isUniversalHomogeneousPoset_universalHomogeneousPoset.denselyOrdered
+
 /-- `UniversalHomogeneousPoset` is infinite. -/
 instance instInfinite : Infinite UniversalHomogeneousPoset :=
   isUniversalHomogeneousPoset_universalHomogeneousPoset.infinite
+
 /-- `UniversalHomogeneousPoset` is nontrivial. -/
 instance instNontrivial : Nontrivial UniversalHomogeneousPoset :=
   isUniversalHomogeneousPoset_universalHomogeneousPoset.nontrivial

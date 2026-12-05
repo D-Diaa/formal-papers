@@ -148,7 +148,9 @@ instance instNonemptyComplexUnitSphere (d : ℕ) [NeZero d] : Nonempty (ComplexU
 
 example (d : ℕ) : TopologicalSpace (ComplexUnitBall d) × MetricSpace (ComplexUnitBall d) :=
   ⟨inferInstance, inferInstance⟩
+
 example (d : ℕ) : MetricSpace (ComplexUnitSphere d) := inferInstance
+
 example (d : ℕ) : CompactSpace (ComplexUnitSphere d) ∧
     SecondCountableTopology (ComplexUnitSphere d) ∧ BorelSpace (ComplexUnitSphere d) :=
   ⟨inferInstance, inferInstance, inferInstance⟩

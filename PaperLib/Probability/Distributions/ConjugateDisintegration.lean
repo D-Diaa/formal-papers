@@ -43,6 +43,7 @@ open scoped ENNReal NNReal ProbabilityTheory
 private lemma eq_of_ae_eq_of_singleton_ne_zero {K α : Type*} [MeasurableSpace K]
     {μ : Measure K} {f g : K → α} (hae : f =ᵐ[μ] g) {k : K} (hk : μ {k} ≠ 0) : f k = g k := by
   by_contra hne; exact hk (measure_mono_null (Set.singleton_subset_iff.mpr hne) (ae_iff.mp hae))
+
 private lemma lintegral_likelihood_singleton_eq_bind_apply {Θ K : Type*} [MeasurableSpace Θ]
     [MeasurableSpace K] [MeasurableSingletonClass K] (π : Measure Θ) (κ : Kernel Θ K)
     [IsMarkovKernel κ] (k : K) :
@@ -50,6 +51,7 @@ private lemma lintegral_likelihood_singleton_eq_bind_apply {Θ K : Type*} [Measu
   simp_rw [show ∀ θ : Θ, (((κ θ).real {k}).toNNReal : ℝ≥0∞) = κ θ {k} from fun _ ↦
     ofReal_measureReal]
   exact (Measure.bind_apply (measurableSet_singleton k) κ.aemeasurable).symm
+
 private lemma compProd_apply_singleton_prod {Θ K : Type*} [MeasurableSpace Θ]
     [MeasurableSpace K] [MeasurableSingletonClass K] {m : Measure K} [SFinite m]
     {κ' : Kernel K Θ} [IsSFiniteKernel κ'] (k : K) {A : Set Θ} (hA : MeasurableSet A) :
@@ -58,6 +60,7 @@ private lemma compProd_apply_singleton_prod {Θ K : Type*} [MeasurableSpace Θ]
     setLIntegral_congr_fun (measurableSet_singleton k)
       (g := fun _ ↦ κ' k A) (fun j hj ↦ by rw [Set.mem_singleton_iff.mp hj]),
     setLIntegral_const, mul_comm]
+
 private lemma setLIntegral_withDensity_restrict_eq_mul {S A : Set ℝ}
     (hS : MeasurableSet S) (hA : MeasurableSet A)
     {f₁ f₂ g : ℝ → ℝ≥0∞} (hf₁ : Measurable f₁) (hf₂ : Measurable f₂) (hg : Measurable g)
@@ -335,6 +338,7 @@ theorem map_swap_compProd_countableBayesPosteriorKernel {π : Measure Θ} [IsFin
     simp_rw [show ∀ θ, (((κ θ).real {k}).toNNReal : ℝ≥0∞) = κ θ {k} from fun _ ↦
       ofReal_measureReal]
     rw [← mul_assoc, ENNReal.mul_inv_cancel hk (measure_ne_top (π.bind κ) {k}), one_mul]
+
 /-- Second-marginal form of `map_swap_compProd_countableBayesPosteriorKernel`. -/
 theorem map_swap_compProd_eq_snd_compProd_countableBayesPosteriorKernel
     {π : Measure Θ} [IsFiniteMeasure π] {κ : Kernel Θ K} [IsMarkovKernel κ]
@@ -385,6 +389,7 @@ theorem integral_integral_of_map_swap_compProd_eq
   rw [MeasurableEquiv.prodComm.measurableEmbedding.integral_map]
   exact (integral_map measurable_fst.aemeasurable hf_fst_meas.aestronglyMeasurable).symm.trans
     (congrArg (fun μ ↦ ∫ θ, f θ ∂μ) hfst)
+
 /-- Law of total expectation for `countableBayesPosteriorKernel`. -/
 theorem integral_bind_integral_countableBayesPosteriorKernel
     {Θ K E : Type*} [MeasurableSpace Θ] [MeasurableSpace K]
@@ -394,6 +399,7 @@ theorem integral_bind_integral_countableBayesPosteriorKernel
     ∫ k, (∫ θ, f θ ∂countableBayesPosteriorKernel π κ π₀ k) ∂(π.bind κ) = ∫ θ, f θ ∂π :=
   integral_integral_of_map_swap_compProd_eq
     (map_swap_compProd_countableBayesPosteriorKernel π₀) hf
+
 /-- Marginal law of $Y$ under joint law $\pi \otimes \kappa$. -/
 theorem map_snd_eq_bind_of_map_prod_eq_compProd
     {Ω Θ K : Type*} [MeasurableSpace Ω] [MeasurableSpace Θ] [MeasurableSpace K]
@@ -539,12 +545,14 @@ theorem bind_betaMeasure_clampedBinomialKernel (n : ℕ) {a b : ℝ} (ha : 0 < a
     (betaMeasure a b).bind (clampedBinomialKernel n) =
       TauCeti.Probability.betaBinomialMeasure n a b := by
   rw [TauCeti.Probability.betaBinomialMeasure_eq_bind ha hb n]; rfl
+
 /-- Second marginal of $\mathrm{Beta}(a, b) \otimes \kappa_{\mathrm{Bin}, n}$ ($a, b > 0$). -/
 theorem snd_compProd_betaMeasure_clampedBinomialKernel (n : ℕ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (betaMeasure a b ⊗ₘ clampedBinomialKernel n).snd =
       TauCeti.Probability.betaBinomialMeasure n a b := by
   let _ := isProbabilityMeasureBeta ha hb
   rw [Measure.snd_compProd, bind_betaMeasure_clampedBinomialKernel n ha hb]
+
 private lemma beta_binomial_density_mul_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {n k : ℕ} (hk : k ≤ n) {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) :
     betaPDF a b p * clampedBinomialKernel n p {k} =
@@ -696,6 +704,7 @@ theorem integral_id_betaBinomialPosteriorKernel_of_le {n k : ℕ} {a b : ℝ} (h
   rw [betaBinomialPosteriorKernel_apply_of_le a b hk,
     TauCeti.Probability.integral_id_betaMeasure hak hbnk, Nat.cast_sub hk]
   congr 1; ring
+
 /-- Diaconis--Ylvisaker affine convex-combination formula for the beta--binomial posterior mean. -/
 theorem integral_id_betaBinomialPosteriorKernel_eq_affine_of_le {n k : ℕ} {a b : ℝ} (ha : 0 < a)
     (hb : 0 < b) (hk : k ≤ n) :
@@ -705,6 +714,7 @@ theorem integral_id_betaBinomialPosteriorKernel_eq_affine_of_le {n k : ℕ} {a b
   have habn : (a + b + n : ℝ) ≠ 0 :=
     (add_pos_of_pos_of_nonneg (add_pos ha hb) (Nat.cast_nonneg n)).ne'
   rw [integral_id_betaBinomialPosteriorKernel_of_le ha hb hk]; field_simp [hab, habn]
+
 /-- Posterior variance under `betaBinomialPosteriorKernel n a b k` for $a, b > 0$ and $k \le n$. -/
 theorem variance_id_betaBinomialPosteriorKernel_of_le {n k : ℕ} {a b : ℝ} (ha : 0 < a)
     (hb : 0 < b) (hk : k ≤ n) :
@@ -752,6 +762,7 @@ private lemma isProbabilityMeasure_negativeBinomial_of_pos {a r : ℝ} (ha : 0 <
   have hr1 : 0 < r + 1 := by linarith
   TauCeti.Probability.isProbabilityMeasure_negativeBinomialMeasure ha.le (div_pos hr hr1)
     ((div_lt_one hr1).mpr (by linarith)).le
+
 private lemma negativeBinomialMeasure_singleton_ne_zero_of_pos {a r : ℝ}
     (ha : 0 < a) (hr : 0 < r) (k : ℕ) :
     TauCeti.Probability.negativeBinomialMeasure a (r / (r + 1)) {k} ≠ 0 :=
@@ -768,11 +779,13 @@ theorem bind_gammaMeasure_clampedPoissonKernel {a r : ℝ} (ha : 0 < a) (hr : 0 
   rw [Measure.bind_congr_right (g := fun x ↦ poissonMeasure ((1 : ℝ≥0) * x.toNNReal))
       (Eventually.of_forall fun x ↦ by simp),
     TauCeti.Probability.bind_gammaMeasure_poissonMeasure_mul_toNNReal ha hr 1]; simp
+
 /-- Second marginal of $\mathrm{Gamma}(a, r) \otimes \kappa_{\mathrm{Pois}}$ ($a, r > 0$). -/
 theorem snd_compProd_gammaMeasure_clampedPoissonKernel {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     (gammaMeasure a r ⊗ₘ clampedPoissonKernel).snd =
       TauCeti.Probability.negativeBinomialMeasure a (r / (r + 1)) := by
   rw [Measure.snd_compProd, bind_gammaMeasure_clampedPoissonKernel ha hr]
+
 private lemma gamma_poisson_density_mul_eq {a r : ℝ} (ha : 0 < a) (hr : 0 < r)
     (k : ℕ) {lam : ℝ} (hlam : lam ∈ Ioi (0 : ℝ)) :
     gammaPDF a r lam * clampedPoissonKernel lam {k} =
@@ -903,6 +916,7 @@ theorem integral_id_gammaPoissonPosteriorKernel {a r : ℝ} (ha : 0 < a) (hr : 0
   rw [gammaPoissonPosteriorKernel_apply,
     TauCeti.Probability.integral_id_gammaMeasure
       (add_pos_of_pos_of_nonneg ha (Nat.cast_nonneg k)) (by linarith)]
+
 /-- Diaconis--Ylvisaker affine convex-combination formula for the gamma--Poisson posterior mean. -/
 theorem integral_id_gammaPoissonPosteriorKernel_eq_affine {a r : ℝ}
     (ha : 0 < a) (hr : 0 < r) (k : ℕ) :
@@ -910,6 +924,7 @@ theorem integral_id_gammaPoissonPosteriorKernel_eq_affine {a r : ℝ}
       (r / (r + 1)) * (a / r) + (1 / (r + 1)) * k := by
   have hr1 : r + 1 ≠ 0 := by linarith
   rw [integral_id_gammaPoissonPosteriorKernel ha hr k]; field_simp [hr.ne', hr1]
+
 /-- Posterior variance under `gammaPoissonPosteriorKernel a r k` for $a, r > 0$. -/
 theorem variance_id_gammaPoissonPosteriorKernel {a r : ℝ} (ha : 0 < a) (hr : 0 < r) (k : ℕ) :
     variance id (gammaPoissonPosteriorKernel a r k) = (a + k) / (r + 1) ^ 2 := by
@@ -939,12 +954,14 @@ theorem gammaPoissonSeqUpdate_eq (p : ℝ × ℝ) (L : List ℕ) :
     rw [gammaPoissonSeqUpdate_cons, ih]
     ext <;> simp only [gammaPoissonUpdate_fst, gammaPoissonUpdate_snd, List.sum_cons,
       List.length_cons, Nat.cast_add, Nat.cast_one] <;> ring
+
 /-- Closed-form batch formula for `ProbabilityTheory.gammaPoissonSeqUpdate` on an explicit pair
 $(a, r)$. -/
 @[simp]
 theorem gammaPoissonSeqUpdate_mk (a r : ℝ) (L : List ℕ) :
     gammaPoissonSeqUpdate (a, r) L = (a + (L.sum : ℕ), r + (L.length : ℕ)) :=
   gammaPoissonSeqUpdate_eq (a, r) L
+
 /-- Permutation invariance of `gammaPoissonSeqUpdate` along observation lists. -/
 theorem gammaPoissonSeqUpdate_eq_of_perm {L₁ L₂ : List ℕ} (h : L₁.Perm L₂) (p : ℝ × ℝ) :
     gammaPoissonSeqUpdate p L₁ = gammaPoissonSeqUpdate p L₂ := by
@@ -954,10 +971,12 @@ theorem gammaPoissonSeqUpdate_eq_of_perm {L₁ L₂ : List ℕ} (h : L₁.Perm L
 theorem gammaMeasure_gammaPoissonUpdate (a r : ℝ) (k : ℕ) :
     gammaMeasure (gammaPoissonUpdate (a, r) k).1 (gammaPoissonUpdate (a, r) k).2 =
       gammaPoissonPosteriorKernel a r k := rfl
+
 /-- Iterating `gammaPoissonUpdate` along $L$ produces $\mathrm{Gamma}(a + \sum L, r + |L|)$. -/
 theorem gammaMeasure_gammaPoissonSeqUpdate (a r : ℝ) (L : List ℕ) :
     gammaMeasure (gammaPoissonSeqUpdate (a, r) L).1 (gammaPoissonSeqUpdate (a, r) L).2 =
       gammaMeasure (a + (L.sum : ℕ)) (r + (L.length : ℕ)) := by rw [gammaPoissonSeqUpdate_mk]
+
 /-- Permutation invariance of the sequential gamma--Poisson posterior law along $L$. -/
 theorem gammaMeasure_gammaPoissonSeqUpdate_eq_of_perm {L₁ L₂ : List ℕ} (h : L₁.Perm L₂)
     (p : ℝ × ℝ) :

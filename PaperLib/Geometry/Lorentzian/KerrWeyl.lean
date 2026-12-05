@@ -33,16 +33,20 @@ namespace Lorentzian
 local notation "E4" => EuclideanSpace ℝ (Fin 4)
 
 private lemma fin4_cases (i : Fin 4) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by fin_cases i <;> decide
+
 private lemma ord4_cases {a b : Fin 4} (h : a < b) :
     (a = 0 ∧ b = 1) ∨ (a = 0 ∧ b = 2) ∨ (a = 0 ∧ b = 3) ∨
       (a = 1 ∧ b = 2) ∨ (a = 1 ∧ b = 3) ∨ (a = 2 ∧ b = 3) := by omega
+
 private def mux4 {α : Type*} (a₀ a₁ a₂ a₃ : α) : Fin 4 → α
   | 0 => a₀ | 1 => a₁ | 2 => a₂ | 3 => a₃
 
 private lemma sig_val_pos {a₀ n₀ : ℝ} (x : kerrNUTDomain a₀ n₀) :
     0 < kerrNUTSigma a₀ n₀ x.1 := kerrNUTSigma_pos x.2
+
 private lemma sig_val_ne {a₀ n₀ : ℝ} (x : kerrNUTDomain a₀ n₀) :
     kerrNUTSigma a₀ n₀ x.1 ≠ 0 := kerrNUTSigma_ne_zero x.2
+
 private lemma P_val_pos {a₀ n₀ : ℝ} (x : kerrNUTDomain a₀ n₀) :
     0 < kerrNUTP x.1 := kerrNUTP_pos x.2
 
@@ -90,22 +94,32 @@ theorem kerrNUTWeylW_ne_zero_iff (M₀ a₀ n₀ : ℝ) (x : kerrNUTDomain a₀ 
 /-! ### 2. Penrose--Rindler Weyl Tensor and Right Hodge Dual on `kerrNUTLorentzBasis` -/
 
 private def lorentzSignZ (i : Fin 4) : ℤ := match i with | 0 => -1 | _ => 1
+
 private lemma lorentzSignZ_cast (i : Fin 4) : (lorentzSignZ i : ℝ) = lorentzSign4 i := by
   fin_cases i <;> simp [lorentzSignZ]
+
 private lemma lorentzSignZ_castC (i : Fin 4) : (lorentzSignZ i : ℂ) = (lorentzSign4 i : ℂ) := by
   fin_cases i <;> simp [lorentzSignZ]
+
 private def sumFin4 {α : Type*} [Add α] (f : Fin 4 → α) : α := f 0 + f 1 + f 2 + f 3
+
 private def delta4Z (i j k l r c : Fin 4) : ℤ := if ![i, j, k, l] c = r then 1 else 0
+
 private def cmpZ (a b : Fin 4) : ℤ := if a < b then 1 else if b < a then -1 else 0
+
 private lemma cmpZ_of_lt {a b : Fin 4} (h : a < b) : cmpZ a b = 1 := by simp [cmpZ, h]
+
 private lemma cmpZ_castR (a b : Fin 4) :
     (cmpZ a b : ℝ) = if a < b then 1 else if b < a then -1 else 0 := by
   simp only [cmpZ]; split_ifs <;> norm_num
+
 private lemma cmpZ_castC (a b : Fin 4) :
     (cmpZ a b : ℂ) = if a < b then 1 else if b < a then -1 else 0 := by
   simp only [cmpZ]; split_ifs <;> norm_num
+
 private def etaZ (i j k l : Fin 4) : ℤ :=
   cmpZ i j * cmpZ i k * cmpZ i l * cmpZ j k * cmpZ j l * cmpZ k l
+
 private lemma basis_det_eq_etaZ {V : Type*} [AddCommGroup V] [Module ℝ V]
     (e : Module.Basis (Fin 4) ℝ V) (i j k l : Fin 4) :
     e.det ![e i, e j, e k, e l] = (etaZ i j k l : ℝ) := by
@@ -116,25 +130,36 @@ private lemma basis_det_eq_etaZ {V : Type*} [AddCommGroup V] [Module ℝ V]
     ext r c; have hv : ![e i, e j, e k, e l] c = e (![i, j, k, l] c) := by fin_cases c <;> rfl
     simp [Module.Basis.toMatrix_apply, hv, delta4Z, Finsupp.single_apply, eq_comm],
     ← RingHom.map_det (Int.castRingHom ℝ), Int.coe_castRingHom, hdet]
+
 private def bivZ (i j k l : Fin 4) : ℤ :=
   (if i = k then lorentzSignZ i else 0) * (if j = l then lorentzSignZ j else 0) -
     (if i = l then lorentzSignZ i else 0) * (if j = k then lorentzSignZ j else 0)
+
 private def czMul (a b : ℤ × ℤ) : ℤ × ℤ := (a.1 * b.1 - a.2 * b.2, a.1 * b.2 + a.2 * b.1)
+
 private def czSum4 (f : Fin 4 → ℤ × ℤ) : ℤ × ℤ :=
   (sumFin4 fun i ↦ (f i).1, sumFin4 fun i ↦ (f i).2)
+
 private def cplxZ (a : ℤ × ℤ) : ℂ := (a.1 : ℂ) + Complex.I * (a.2 : ℂ)
+
 private lemma cplxZ_mul (a b : ℤ × ℤ) : cplxZ (czMul a b) = cplxZ a * cplxZ b := by
   simp only [cplxZ, czMul, Int.cast_sub, Int.cast_add, Int.cast_mul]
   linear_combination -(a.2 : ℂ) * (b.2 : ℂ) * Complex.I_sq
+
 private lemma cplxZ_sq (a : ℤ × ℤ) : cplxZ a ^ 2 = cplxZ (czMul a a) := by rw [sq, cplxZ_mul]
+
 private lemma cplxZ_smul (k : ℤ) (a : ℤ × ℤ) : cplxZ (k * a.1, k * a.2) = (k : ℂ) * cplxZ a := by
   simp only [cplxZ, Int.cast_mul]; ring
+
 private lemma cplxZ_sum4 (f : Fin 4 → ℤ × ℤ) : ∑ i : Fin 4, cplxZ (f i) = cplxZ (czSum4 f) := by
   simp only [Fin.sum_univ_four, czSum4, sumFin4, cplxZ, Int.cast_add]; ring
+
 private def g01Z (a b : Fin 4) : ℤ × ℤ := (bivZ 0 1 a b, -etaZ 0 1 a b)
+
 private def knSDZ (a b c d : Fin 4) : ℤ × ℤ :=
   (bivZ a b c d + 3 * (czMul (g01Z a b) (g01Z c d)).1,
     -etaZ a b c d + 3 * (czMul (g01Z a b) (g01Z c d)).2)
+
 private def knMatchZ : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℤ × ℤ :=
   let z4 : Fin 4 → ℤ × ℤ := mux4 (0, 0) (0, 0) (0, 0) (0, 0); let z44 := mux4 z4 z4 z4 z4
   mux4
@@ -147,10 +172,13 @@ private def knMatchZ : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℤ × ℤ :=
     (mux4 z44 z44 z44
       (mux4 (mux4 (0, 0) (0, 2) (0, 0) (0, 0)) z4 (mux4 (0, 0) (0, 0) (0, 0) (-2, 0)) z4))
     (mux4 z44 z44 z44 z44)
+
 private def knSDTab (a b c d : Fin 4) : ℤ × ℤ :=
   let s := cmpZ a b * cmpZ c d; let z := knMatchZ (min a b) (max a b) (min c d) (max c d)
   (s * z.1, s * z.2)
+
 private lemma knSDZ_eq_tab : ∀ a b c d : Fin 4, knSDZ a b c d = knSDTab a b c d := by decide
+
 private def knCompZ (i j k l : Fin 4) : ℤ × ℤ :=
   (8 * bivZ i j k l - 4 * (knSDTab i j k l).1, -8 * etaZ i j k l - 4 * (knSDTab i j k l).2)
 

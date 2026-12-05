@@ -4,22 +4,29 @@ public import PaperLib.AlgebraicGeometry.ModuliCurveK3.CompleteBaseChange
 public import TauCeti.FieldTheory.FunctionField.ConstantExtension.Regular
 
 /-!
-# Twisted Elliptic Chain Function Fields and Base Change
+# Power-Series Substitution and Node Pullback for Twisted Chains
 
-For a positive integer `e ≥ 1` and a power-series unit `u₀ : K⟦T⟧ˣ`, this file builds:
+For a positive integer `e ≥ 1` and a power-series unit `u₀ : (PowerSeries K)ˣ`, this file builds
+the substitution maps and node-subring pullback along `π ↦ u₀(T) * T ^ e`.
 
-1. **Power-series & Laurent-series substitution (`substUnitPow`, `laurentSubst`)** sending
-   `π ↦ u₀(T) T ^ e`, together with the **node pullback** `nodePullback : nodeSubring K 1 →+*
-   nodeSubring K e` intertwining `nodeToLeft 1` / `nodeToRight 1` with `twistedNodeToLeft e u₀` /
-   `twistedNodeToRight e u₀`.
-2. **The twisted chain function field `twistedChainField e u₀ g`** over `L' = K⸨T⸩`, together with
-   the base-change embedding `chainFieldBaseChange : chainField 1 g →+* twistedChainField e u₀ g`
-   over `laurentSubst e u₀ : K⸨π⸩ →+* K⸨T⸩`.
-3. **Riemann–Roch spaces, genus `g`, separability, and algebraic-closure base change**:
-   we prove `genus L' (twistedChainField e u₀ g) = g`, `Algebra.IsSeparable L'⟮x⟯ F'`, linear
-   disjointness of `chainField 1 g` and `L'` inside `twistedChainField e u₀ g`, and that
-   `F_Ω := chainField 1 g ⊗[L] AlgebraicClosure L` is a function field of genus `g` in all
-   characteristics.
+## Main definitions
+
+* `AlgebraicGeometry.substUnitPow`: ring homomorphism `PowerSeries R →+* PowerSeries R` sending
+  `X ↦ u₀(X) * X ^ e` and fixing `R`, for any `K`-algebra `R`.
+* `AlgebraicGeometry.laurentSubst`: ring homomorphism `LaurentSeries R →+* LaurentSeries R`
+  extending `substUnitPow` to Laurent series over any `K`-algebra field `R`.
+* `AlgebraicGeometry.nodePullback`: ring homomorphism `nodeSubring K 1 →+* nodeSubring K e`
+  pulling back `A_0` node series along `π ↦ u₀(T) * T ^ e` to `A_{e-1}` node series.
+
+## Main results
+
+* `AlgebraicGeometry.injective_substUnitPow`, `AlgebraicGeometry.order_substUnitPow`: injectivity
+  and order scaling by `e` for `substUnitPow` over a `K`-algebra field `R`.
+* `AlgebraicGeometry.laurentMap_laurentSubst`: compatibility of `laurentSubst` with `laurentMap`.
+* `AlgebraicGeometry.twistedNodeToLeft_nodePullback`,
+  `AlgebraicGeometry.twistedNodeToRight_nodePullback`: `nodePullback` intertwines `nodeToLeft 1`
+  and `nodeToRight 1` with `twistedNodeToLeft e u₀` and `twistedNodeToRight e u₀` via
+  `substUnitPow`.
 -/
 
 @[expose] public section

@@ -464,10 +464,13 @@ theorem isBialgebra_def (mul : A →ₗ[R] A →ₗ[R] A) (Δ : A →ₗ[R] A �
 
 theorem IsBialgebra.isPermMul {mul : A →ₗ[R] A →ₗ[R] A} {Δ : A →ₗ[R] A ⊗[R] A}
     (h : IsBialgebra mul Δ) : LinearMap.IsPermMul mul := h.1
+
 theorem IsBialgebra.isCoalgebra {mul : A →ₗ[R] A →ₗ[R] A} {Δ : A →ₗ[R] A ⊗[R] A}
     (h : IsBialgebra mul Δ) : IsCoalgebra Δ := h.2.1
+
 theorem IsBialgebra.compat1 {mul : A →ₗ[R] A →ₗ[R] A} {Δ : A →ₗ[R] A ⊗[R] A}
     (h : IsBialgebra mul Δ) : IsBialgebraCompat1 mul Δ := h.2.2.1
+
 theorem IsBialgebra.compat2 {mul : A →ₗ[R] A →ₗ[R] A} {Δ : A →ₗ[R] A ⊗[R] A}
     (h : IsBialgebra mul Δ) : IsBialgebraCompat2 mul Δ := h.2.2.2
 

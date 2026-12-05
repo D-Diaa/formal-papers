@@ -362,7 +362,9 @@ theorem setLIntegral_Icc_unit_norm_sq_lacunarySum (n : ℕ) {q : ℕ} (hq : 1 < 
 /-! ### 2. Scale-Parameterized Localized Lacunary Bloch Series -/
 
 private def lacunaryCenter (n : ℕ) : ℝ := (2 * n : ℝ)
+
 private def lacunaryScale (n : ℕ) : ℝ := (1 / 4 : ℝ) ^ n
+
 private def quarticEnvelope (w : ℂ) : ℂ := (w + I) ^ (-(4 : ℤ))
 
 private def lacunaryBlock (n : ℕ) (w : ℂ) : ℂ :=

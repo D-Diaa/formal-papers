@@ -79,13 +79,20 @@ section MinkowskiNormAPI
 variable {F₀ : E → ℝ} (hF : IsComplexMinkowskiNorm F₀)
 include hF
 theorem IsComplexMinkowskiNorm.nonneg (w : E) : 0 ≤ F₀ w := hF.1 w
+
 theorem IsComplexMinkowskiNorm.continuous : Continuous F₀ := hF.2.1
+
 theorem IsComplexMinkowskiNorm.contDiffOn : ContDiffOn ℝ ∞ F₀ {w : E | w ≠ 0} := hF.2.2.1
+
 theorem IsComplexMinkowskiNorm.pos {w : E} (hw : w ≠ 0) : 0 < F₀ w := hF.2.2.2.1 w hw
+
 theorem IsComplexMinkowskiNorm.homog (c : ℂ) (w : E) : F₀ (c • w) = ‖c‖ * F₀ w := hF.2.2.2.2.1 c w
+
 theorem IsComplexMinkowskiNorm.strictlyPlurisubharmonicAt {w : E} (hw : w ≠ 0) :
     TauCeti.IsStrictlyPlurisubharmonicAt (fun u : E ↦ (F₀ u) ^ 2) w := hF.2.2.2.2.2 w hw
+
 theorem IsComplexMinkowskiNorm.map_zero : F₀ 0 = 0 := by simpa using hF.homog 0 0
+
 theorem IsComplexMinkowskiNorm.eq_zero_iff {w : E} : F₀ w = 0 ↔ w = 0 :=
   ⟨fun h ↦ by_contra fun hw ↦ (hF.pos hw).ne' h, fun h ↦ h ▸ hF.map_zero⟩
 end MinkowskiNormAPI
@@ -179,19 +186,25 @@ section FinslerMetricAPI
 variable {F : TangentBundle 𝓘(ℂ, E) M → ℝ} (hF : IsComplexFinslerMetric F)
 include hF
 theorem IsComplexFinslerMetric.nonneg (p : TangentBundle 𝓘(ℂ, E) M) : 0 ≤ F p := hF.1 p
+
 theorem IsComplexFinslerMetric.continuous : Continuous F := hF.2.1
+
 theorem IsComplexFinslerMetric.contMDiffOn :
     ContMDiffOn (𝓘(ℂ, E).tangent.restrictScalars ℝ) 𝓘(ℝ) ∞ F
       {p : TangentBundle 𝓘(ℂ, E) M | p.2 ≠ 0} := hF.2.2.1
+
 theorem IsComplexFinslerMetric.pos {p : TangentBundle 𝓘(ℂ, E) M} (hp : p.2 ≠ 0) : 0 < F p :=
   hF.2.2.2.1 p hp
+
 theorem IsComplexFinslerMetric.homog (z : M) (w : TangentSpace 𝓘(ℂ, E) z) (c : ℂ) :
     F ⟨z, c • w⟩ = ‖c‖ * F ⟨z, w⟩ := hF.2.2.2.2.1 z w c
+
 theorem IsComplexFinslerMetric.strictlyPlurisubharmonicAt (z : M)
     {w : TangentSpace 𝓘(ℂ, E) z} (hw : w ≠ 0) :
     TauCeti.IsStrictlyPlurisubharmonicAt
       (fun u : E ↦ (F ⟨z, (tangentSpaceCastModel 𝓘(ℂ, E) z).symm u⟩) ^ 2)
       (tangentSpaceCastModel 𝓘(ℂ, E) z w) := hF.2.2.2.2.2 z w hw
+
 theorem IsComplexFinslerMetric.map_zero (z : M) :
     F ⟨z, (0 : TangentSpace 𝓘(ℂ, E) z)⟩ = 0 := by simpa using hF.homog z 0 0
 
@@ -296,13 +309,16 @@ noncomputable def tangentHolomorphicChart
 @[simp] theorem tangentHolomorphicChart_source
     (e : OpenPartialHomeomorph M E) (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) ∞ M) :
     (tangentHolomorphicChart e he).source = TotalSpace.proj ⁻¹' e.source := rfl
+
 @[simp] theorem tangentHolomorphicChart_target
     (e : OpenPartialHomeomorph M E) (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) ∞ M) :
     (tangentHolomorphicChart e he).target = e.target ×ˢ Set.univ := rfl
+
 @[simp] theorem tangentHolomorphicChart_apply
     (e : OpenPartialHomeomorph M E) (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) ∞ M)
     (p : TangentBundle 𝓘(ℂ, E) M) :
     tangentHolomorphicChart e he p = (e p.1, mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) e p.1 p.2) := rfl
+
 @[simp] theorem tangentHolomorphicChart_symm_apply
     (e : OpenPartialHomeomorph M E) (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) ∞ M)
     (q : ModelProd E E) :

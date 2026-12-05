@@ -64,41 +64,50 @@ section PrivateHelpers
 private lemma dotProduct_mulVec_symm {n : Type*} [Fintype n] {M : Matrix n n ℝ} (hM : M.IsSymm)
     (x y : n → ℝ) : x ⬝ᵥ (M *ᵥ y) = y ⬝ᵥ (M *ᵥ x) := by
   rw [dotProduct_mulVec, ← hM.eq, vecMul_transpose, dotProduct_comm, hM.eq]
+
 private lemma posSemidef_quad_nonneg {n : Type*} [Fintype n] {M : Matrix n n ℝ} (hM : M.PosSemidef)
     (x : n → ℝ) : 0 ≤ x ⬝ᵥ (M *ᵥ x) := by
   simpa only [star_trivial] using hM.dotProduct_mulVec_nonneg x
+
 private lemma transpose_mulVec_dotProduct {n m : Type*} [Fintype n] [Fintype m]
     (M : Matrix n m ℝ) (x : n → ℝ) (y : m → ℝ) : Mᵀ *ᵥ x ⬝ᵥ y = x ⬝ᵥ (M *ᵥ y) := by
   rw [dotProduct_mulVec, ← vecMul_transpose, transpose_transpose]
+
 private lemma quadForm_conj_eq {n p : Type*} [Fintype n] [Fintype p]
     (G : Matrix n p ℝ) (S : Matrix p p ℝ) (z : n → ℝ) :
     (Gᵀ *ᵥ z) ⬝ᵥ (S *ᵥ (Gᵀ *ᵥ z)) = z ⬝ᵥ ((G * S * Gᵀ) *ᵥ z) := by
   rw [transpose_mulVec_dotProduct, mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]
+
 private lemma quadForm_self_energy {s : Type*} [Fintype s] [DecidableEq s]
     {RInv RCov : Matrix s s ℝ} (hInv : RInv * RCov = 1) (u : s → ℝ) (γ : ℝ) :
     (γ • (RCov *ᵥ u)) ⬝ᵥ (RInv *ᵥ (γ • (RCov *ᵥ u))) = γ ^ 2 * (u ⬝ᵥ (RCov *ᵥ u)) := by
   rw [mulVec_smul, smul_dotProduct, dotProduct_smul, mulVec_mulVec, hInv, one_mulVec,
     dotProduct_comm]; simp only [smul_eq_mul]; ring
+
 private lemma quadForm_aligned_energy {n p : Type*} [Fintype n] [Fintype p] [DecidableEq p]
     {Q QInv : Matrix p p ℝ} (hQInv : Q * QInv = 1) (G : Matrix n p ℝ) (z : n → ℝ) (α : ℝ) :
     (α • (QInv *ᵥ (Gᵀ *ᵥ z))) ⬝ᵥ (Q *ᵥ (α • (QInv *ᵥ (Gᵀ *ᵥ z)))) =
       α ^ 2 * (z ⬝ᵥ ((G * QInv * Gᵀ) *ᵥ z)) := by
   rw [quadForm_self_energy hQInv (Gᵀ *ᵥ z) α, quadForm_conj_eq]
+
 private lemma quadForm_aligned_pairing {n p : Type*} [Fintype n] [Fintype p]
     (QInv : Matrix p p ℝ) (G : Matrix n p ℝ) (z : n → ℝ) (α : ℝ) :
     z ⬝ᵥ (G *ᵥ (α • (QInv *ᵥ (Gᵀ *ᵥ z)))) = α * (z ⬝ᵥ ((G * QInv * Gᵀ) *ᵥ z)) := by
   rw [mulVec_smul, dotProduct_smul, mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc, smul_eq_mul]
+
 private lemma quadForm_nonneg_of_conj {n p : Type*} [Fintype n] [Fintype p] [DecidableEq p]
     {Q QInv : Matrix p p ℝ} (hQ : Q.PosSemidef) (hQInv : Q * QInv = 1) (G : Matrix n p ℝ)
     (z : n → ℝ) : 0 ≤ z ⬝ᵥ ((G * QInv * Gᵀ) *ᵥ z) := by
   rw [← quadForm_conj_eq]; have h := posSemidef_quad_nonneg hQ (QInv *ᵥ (Gᵀ *ᵥ z))
   have hQ' : Q *ᵥ (QInv *ᵥ (Gᵀ *ᵥ z)) = Gᵀ *ᵥ z := by rw [mulVec_mulVec, hQInv, one_mulVec]
   rwa [hQ', dotProduct_comm] at h
+
 private lemma hasDerivAt_dotProduct {n : Type*} [Fintype n] {f g : ℝ → n → ℝ} {df dg : n → ℝ}
     {t : ℝ} (hf : HasDerivAt f df t) (hg : HasDerivAt g dg t) :
     HasDerivAt (fun τ ↦ f τ ⬝ᵥ g τ) (df ⬝ᵥ g t + f t ⬝ᵥ dg) t := by
   simpa only [dotProduct, Pi.mul_apply, Finset.sum_add_distrib] using
     HasDerivAt.fun_sum fun i _ ↦ (hasDerivAt_pi.mp hf i).mul (hasDerivAt_pi.mp hg i)
+
 private lemma hasDerivAt_quadForm {n : Type*} [Fintype n] {z : ℝ → n → ℝ} {dz : n → ℝ}
     {P : ℝ → Matrix n n ℝ} {dP : Matrix n n ℝ} {t : ℝ} (hPsymm : (P t).IsSymm)
     (hz : HasDerivAt z dz t) (hP : HasDerivAt P dP t) :
@@ -110,6 +119,7 @@ private lemma hasDerivAt_quadForm {n : Type*} [Fintype n] {z : ℝ → n → ℝ
           (hasDerivAt_pi.mp (hasDerivAt_pi.mp hP i) j).mul (hasDerivAt_pi.mp hz j)
   convert hasDerivAt_dotProduct hz hPz using 1
   rw [dotProduct_add, dotProduct_mulVec_symm hPsymm (z t) dz]; ring
+
 private lemma mulVec_blockDiagonal {κ n m : Type*} [DecidableEq κ] [Fintype κ] [Fintype m]
     (M : κ → Matrix n m ℝ) (x : m × κ → ℝ) (i : n) (k : κ) :
     (blockDiagonal M *ᵥ x) (i, k) = (M k *ᵥ fun j ↦ x (j, k)) i := by
@@ -117,12 +127,14 @@ private lemma mulVec_blockDiagonal {κ n m : Type*} [DecidableEq κ] [Fintype κ
     Finset.sum_product]
   rw [Finset.sum_comm, Finset.sum_eq_single k (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
     simp [h.symm]) (fun h ↦ absurd (Finset.mem_univ k) h)]; simp
+
 private lemma mulVec_blockDiagonal' {κ : Type*} {n m : κ → Type*} [DecidableEq κ] [Fintype κ]
     [∀ k, Fintype (m k)] (M : ∀ k, Matrix (n k) (m k) ℝ) (x : (Σ k, m k) → ℝ) (k : κ) (i : n k) :
     (blockDiagonal' M *ᵥ x) ⟨k, i⟩ = (M k *ᵥ fun j ↦ x ⟨k, j⟩) i := by
   simp only [mulVec, dotProduct, blockDiagonal'_apply, ← Finset.univ_sigma_univ, Finset.sum_sigma]
   rw [Finset.sum_eq_single k (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
     rw [dite_eq_right h.symm, zero_mul]) (fun h ↦ absurd (Finset.mem_univ k) h)]; simp
+
 private lemma sq_add_le_mul_add {a₁ a₂ b₁ b₂ c₁ c₂ : ℝ} (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂)
     (h₁ : a₁ ^ 2 ≤ b₁ * c₁) (h₂ : a₂ ^ 2 ≤ b₂ * c₂) (hb₁ : 0 ≤ b₁) (hb₂ : 0 ≤ b₂) :
     (a₁ + a₂) ^ 2 ≤ (b₁ + b₂) * (c₁ + c₂) := by
@@ -130,6 +142,7 @@ private lemma sq_add_le_mul_add {a₁ a₂ b₁ b₂ c₁ c₂ : ℝ} (hc₁ : 0
     nlinarith [mul_le_mul h₁ h₂ (sq_nonneg _) (mul_nonneg hb₁ hc₁)]
   nlinarith [add_nonneg (mul_nonneg hb₁ hc₂) (mul_nonneg hb₂ hc₁),
     sq_nonneg (b₁ * c₂ - b₂ * c₁), sq_nonneg (b₁ * c₂ + b₂ * c₁ - 2 * (a₁ * a₂))]
+
 private lemma quad_discriminant_le {A B C : ℝ} (hA : 0 ≤ A)
     (hpoly : ∀ t : ℝ, 0 ≤ C + 2 * t * B + t ^ 2 * A) : B ^ 2 ≤ C * A := by
   by_cases hA0 : A = 0
@@ -141,6 +154,7 @@ private lemma quad_discriminant_le {A B C : ℝ} (hA : 0 ≤ A)
   · have hident : A * (C + 2 * (-B / A) * B + (-B / A) ^ 2 * A) = C * A - B ^ 2 := by
       field_simp [hA0]; ring
     linarith [hident ▸ mul_nonneg hA (hpoly (-B / A))]
+
 private lemma quad_shift_expand {k : Type*} [Fintype k] [DecidableEq k] {Q QInv : Matrix k k ℝ}
     (hQsymm : Q.IsSymm) (hQInv : Q * QInv = 1) (v w : k → ℝ) (t : ℝ) :
     (v + t • (QInv *ᵥ w)) ⬝ᵥ (Q *ᵥ (v + t • (QInv *ᵥ w))) =
@@ -150,11 +164,13 @@ private lemma quad_shift_expand {k : Type*} [Fintype k] [DecidableEq k] {Q QInv 
     dotProduct_smul, smul_dotProduct, smul_dotProduct, dotProduct_smul,
     dotProduct_mulVec_symm hQsymm (QInv *ᵥ w) v, hQv,
     dotProduct_comm v w, dotProduct_comm (QInv *ᵥ w) w]; simp only [smul_eq_mul]; ring
+
 private lemma scale_sq_mul {ρ x : ℝ} (hρ : 0 ≤ ρ) (hx : 0 ≤ x) :
     (if x = 0 then (0 : ℝ) else Real.sqrt (ρ / x)) ^ 2 * x = if x = 0 then 0 else ρ := by
   by_cases hx0 : x = 0
   · simp [hx0]
   · simp [hx0, Real.sq_sqrt (div_nonneg hρ hx), div_mul_cancel₀ ρ hx0]
+
 private lemma scale_mul_sq {ρ x : ℝ} (hρ : 0 ≤ ρ) (hx : 0 ≤ x) :
     ((if x = 0 then (0 : ℝ) else Real.sqrt (ρ / x)) * x) ^ 2 = ρ * x := by
   by_cases hx0 : x = 0
@@ -174,9 +190,11 @@ variable (A : Matrix n n ℝ) (V : Matrix n m ℝ) (QInv : Matrix m m ℝ) (H : 
 `A P + P Aᵀ + V Q⁻¹ Vᵀ - P Hᵀ R⁻¹ H P`. -/
 @[expose] def matrixRiccatiRHS : Matrix n n ℝ :=
   A * P + P * Aᵀ + V * QInv * Vᵀ - P * Hᵀ * RInv * H * P
+
 theorem matrixRiccatiRHS_def :
     matrixRiccatiRHS A V QInv H RInv P = A * P + P * Aᵀ + V * QInv * Vᵀ - P * Hᵀ * RInv * H * P :=
   rfl
+
 @[simp, grind =] theorem matrixRiccatiRHS_apply (i j : n) : matrixRiccatiRHS A V QInv H RInv P i j =
     (A * P + P * Aᵀ + V * QInv * Vᵀ - P * Hᵀ * RInv * H * P) i j := rfl
 end RiccatiOp
@@ -203,9 +221,11 @@ variable (A : Matrix n n ℝ) (b : n → ℝ) (P : Matrix n n ℝ) (H : Matrix s
 /-- Continuous-time minimax (Kalman–Bucy) filter vector field `A x̂ + b + P Hᵀ R⁻¹ (y - H x̂)`. -/
 @[expose] def minimaxFilterRHS : n → ℝ :=
   A *ᵥ xHat + b + (P * Hᵀ * RInv) *ᵥ (y - H *ᵥ xHat)
+
 theorem minimaxFilterRHS_def :
     minimaxFilterRHS A b P H RInv y xHat = A *ᵥ xHat + b + (P * Hᵀ * RInv) *ᵥ (y - H *ᵥ xHat) :=
   rfl
+
 @[simp, grind =] theorem minimaxFilterRHS_apply (i : n) : minimaxFilterRHS A b P H RInv y xHat i =
     (A *ᵥ xHat) i + b i + ((P * Hᵀ * RInv) *ᵥ (y - H *ᵥ xHat)) i := rfl
 end FilterOp
@@ -221,13 +241,17 @@ variable (A : Matrix n n ℝ) (P : Matrix n n ℝ) (H : Matrix s n ℝ) (RInv : 
   (u : s → ℝ) (z : n → ℝ)
 /-- Backward adjoint ODE vector field `-(Aᵀ z) + Hᵀ u`. -/
 @[expose] def adjointRHS : n → ℝ := -(Aᵀ *ᵥ z) + Hᵀ *ᵥ u
+
 theorem adjointRHS_def : adjointRHS A H u z = -(Aᵀ *ᵥ z) + Hᵀ *ᵥ u := rfl
+
 @[simp, grind =] theorem adjointRHS_apply (i : n) :
     adjointRHS A H u z i = -((Aᵀ *ᵥ z) i) + (Hᵀ *ᵥ u) i := rfl
 
 /-- Optimal Riccati feedback control `û = R⁻¹ H P z` for the dual LQ problem. -/
 @[expose] def optimalAdjointControl : s → ℝ := (RInv * H * P) *ᵥ z
+
 theorem optimalAdjointControl_def : optimalAdjointControl P H RInv z = (RInv * H * P) *ᵥ z := rfl
+
 @[simp, grind =] theorem optimalAdjointControl_apply (j : s) :
     optimalAdjointControl P H RInv z j = ((RInv * H * P) *ᵥ z) j := rfl
 end AdjointOps
@@ -238,6 +262,7 @@ variable (P₀ : Matrix n n ℝ) (V : ℝ → Matrix n m ℝ) (QInv : ℝ → Ma
 /-- Dual LQ cost `z(t₀)ᵀ P₀ z(t₀) + ∫_{t₀}^{t₁} (zᵀ V Q⁻¹ Vᵀ z + uᵀ R u) dτ`. -/
 @[expose] noncomputable def dualQuadraticCost : ℝ := z t₀ ⬝ᵥ (P₀ *ᵥ z t₀) +
   ∫ τ in t₀..t₁, (z τ ⬝ᵥ ((V τ * QInv τ * (V τ)ᵀ) *ᵥ z τ) + u τ ⬝ᵥ (RCov τ *ᵥ u τ))
+
 theorem dualQuadraticCost_def : dualQuadraticCost P₀ V QInv RCov t₀ t₁ z u =
     z t₀ ⬝ᵥ (P₀ *ᵥ z t₀) +
       ∫ τ in t₀..t₁, (z τ ⬝ᵥ ((V τ * QInv τ * (V τ)ᵀ) *ᵥ z τ) + u τ ⬝ᵥ (RCov τ *ᵥ u τ)) := rfl
@@ -252,10 +277,12 @@ variable (Q₀ : Matrix p p ℝ) (Q : ℝ → Matrix m m ℝ) (RInv : ℝ → Ma
   AEStronglyMeasurable e (volume.restrict (uIoc t₀ t₁)) ∧
     IntervalIntegrable (fun τ ↦ e τ ⬝ᵥ (Q τ *ᵥ e τ)) volume t₀ t₁ ∧
     e₀ ⬝ᵥ (Q₀ *ᵥ e₀) + ∫ τ in t₀..t₁, e τ ⬝ᵥ (Q τ *ᵥ e τ) ≤ ρ
+
 theorem inModelEllipsoid_def : InModelEllipsoid Q₀ Q t₀ t₁ ρ e₀ e ↔
     AEStronglyMeasurable e (volume.restrict (uIoc t₀ t₁)) ∧
       IntervalIntegrable (fun τ ↦ e τ ⬝ᵥ (Q τ *ᵥ e τ)) volume t₀ t₁ ∧
       e₀ ⬝ᵥ (Q₀ *ᵥ e₀) + ∫ τ in t₀..t₁, e τ ⬝ᵥ (Q τ *ᵥ e τ) ≤ ρ := Iff.rfl
+
 @[grind =] theorem inModelEllipsoid_iff : InModelEllipsoid Q₀ Q t₀ t₁ ρ e₀ e ↔
     AEStronglyMeasurable e (volume.restrict (uIoc t₀ t₁)) ∧
       IntervalIntegrable (fun τ ↦ e τ ⬝ᵥ (Q τ *ᵥ e τ)) volume t₀ t₁ ∧
@@ -270,6 +297,7 @@ measurability and interval integrability on `[t₀, t₁]`. -/
     IntervalIntegrable (fun τ ↦ η τ ⬝ᵥ (RInv τ *ᵥ η τ)) volume t₀ t₁ ∧
     e₀ ⬝ᵥ (Q₀ *ᵥ e₀) + (∫ τ in t₀..t₁, e τ ⬝ᵥ (Q τ *ᵥ e τ)) +
       (∫ τ in t₀..t₁, η τ ⬝ᵥ (RInv τ *ᵥ η τ)) ≤ ρ
+
 theorem inJointEllipsoid_def : InJointEllipsoid Q₀ Q RInv t₀ t₁ ρ e₀ e η ↔
     AEStronglyMeasurable e (volume.restrict (uIoc t₀ t₁)) ∧
       IntervalIntegrable (fun τ ↦ e τ ⬝ᵥ (Q τ *ᵥ e τ)) volume t₀ t₁ ∧
@@ -277,6 +305,7 @@ theorem inJointEllipsoid_def : InJointEllipsoid Q₀ Q RInv t₀ t₁ ρ e₀ e 
       IntervalIntegrable (fun τ ↦ η τ ⬝ᵥ (RInv τ *ᵥ η τ)) volume t₀ t₁ ∧
       e₀ ⬝ᵥ (Q₀ *ᵥ e₀) + (∫ τ in t₀..t₁, e τ ⬝ᵥ (Q τ *ᵥ e τ)) +
         (∫ τ in t₀..t₁, η τ ⬝ᵥ (RInv τ *ᵥ η τ)) ≤ ρ := Iff.rfl
+
 @[grind =] theorem inJointEllipsoid_iff : InJointEllipsoid Q₀ Q RInv t₀ t₁ ρ e₀ e η ↔
     AEStronglyMeasurable e (volume.restrict (uIoc t₀ t₁)) ∧
       IntervalIntegrable (fun τ ↦ e τ ⬝ᵥ (Q τ *ᵥ e τ)) volume t₀ t₁ ∧
@@ -589,12 +618,15 @@ theorem integral_sq_sub_eq_add_of_integral_eq_zero {Ω : Type*} [MeasurableSpace
 `true` and `1 / 2` to `false`. -/
 @[expose] noncomputable def rademacherMeasure : Measure Bool :=
   (1 / 2 : ℝ≥0∞) • Measure.dirac true + (1 / 2 : ℝ≥0∞) • Measure.dirac false
+
 theorem rademacherMeasure_def : rademacherMeasure =
     (1 / 2 : ℝ≥0∞) • Measure.dirac true + (1 / 2 : ℝ≥0∞) • Measure.dirac false := rfl
+
 /-- `PaperLib.Matrix.rademacherMeasure` is a probability measure on `Bool`. -/
 @[expose] instance instIsProbabilityMeasureRademacherMeasure :
     IsProbabilityMeasure rademacherMeasure where
   measure_univ := by simp [rademacherMeasure_def, ENNReal.inv_two_add_inv_two]
+
 @[simp, grind =] theorem rademacherMeasure_apply {S : Set Bool} (hS : MeasurableSet S) :
     rademacherMeasure S =
       (1 / 2 : ℝ≥0∞) * S.indicator 1 true + (1 / 2 : ℝ≥0∞) * S.indicator 1 false := by

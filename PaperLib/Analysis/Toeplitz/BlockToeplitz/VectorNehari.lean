@@ -66,10 +66,13 @@ open scoped ENNReal InnerProductSpace InnerProduct
 namespace PaperLib.BlockToeplitz
 
 private lemma two_pos : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+
 private lemma two_eq : (2 : ℝ≥0∞).toReal = 2 := by norm_num
+
 private lemma lp_norm_sq {α E : Type*} [NormedAddCommGroup E] (ξ : lp (fun _ : α ↦ E) 2) :
     ‖ξ‖ ^ 2 = ∑' i : α, ‖ξ i‖ ^ 2 := by
   simpa [two_eq, Real.rpow_two] using lp.norm_rpow_eq_tsum two_pos ξ
+
 private lemma lp_norm_eq_of_tsum {α β E : Type*} [NormedAddCommGroup E]
     {ξ : lp (fun _ : α ↦ E) 2} {η : lp (fun _ : β ↦ E) 2}
     (h : ∑' i : α, ‖ξ i‖ ^ 2 = ∑' j : β, ‖η j‖ ^ 2) : ‖ξ‖ = ‖η‖ :=
@@ -81,6 +84,7 @@ variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup
 private lemma opNorm_isom_comp_le (U : F →ₗᵢ[𝕜] G) (T : E →L[𝕜] F) :
     ‖U.toContinuousLinearMap ∘L T‖ ≤ ‖T‖ := (ContinuousLinearMap.opNorm_comp_le _ _).trans <| by
   simpa using mul_le_mul_of_nonneg_right U.norm_toContinuousLinearMap_le (norm_nonneg T)
+
 private lemma opNorm_comp_isom_le (T : F →L[𝕜] G) (U : E →ₗᵢ[𝕜] F) :
     ‖T ∘L U.toContinuousLinearMap‖ ≤ ‖T‖ := (ContinuousLinearMap.opNorm_comp_le _ _).trans <| by
   simpa using mul_le_mul_of_nonneg_left U.norm_toContinuousLinearMap_le (norm_nonneg T)
@@ -133,20 +137,25 @@ noncomputable def vecShift : lp (fun _ : ℤ ↦ E) 2 ≃ₗᵢ[𝕜] lp (fun _ 
 
 @[simp, grind =] theorem vecShift_apply (ξ : lp (fun _ : ℤ ↦ E) 2) (k : ℤ) :
     vecShift 𝕜 E ξ k = ξ (k - 1) := by rfl
+
 @[simp, grind =] theorem vecShift_symm_apply (ξ : lp (fun _ : ℤ ↦ E) 2) (k : ℤ) :
     (vecShift 𝕜 E).symm ξ k = ξ (k + 1) := by rfl
+
 /-- Action of `vecShift` on a basis vector `lp.single 2 k x`. -/
 @[simp] theorem vecShift_single (k : ℤ) (x : E) :
     vecShift 𝕜 E (lp.single 2 k x) = lp.single 2 (k + 1) x := by
   ext; simp only [vecShift_apply, lp.single_apply, Pi.single_apply]
   split_ifs <;> first | rfl | omega
+
 /-- Action of `(vecShift 𝕜 E).symm` on a basis vector `lp.single 2 k x`. -/
 @[simp] theorem vecShift_symm_single (k : ℤ) (x : E) :
     (vecShift 𝕜 E).symm (lp.single 2 k x) = lp.single 2 (k - 1) x := by
   ext; simp only [vecShift_symm_apply, lp.single_apply, Pi.single_apply]
   split_ifs <;> first | rfl | omega
+
 private lemma vecShift_clm (ξ : lp (fun _ : ℤ ↦ E) 2) :
     (vecShift 𝕜 E).toLinearIsometry.toContinuousLinearMap ξ = vecShift 𝕜 E ξ := rfl
+
 private lemma vecShift_symm_clm (ξ : lp (fun _ : ℤ ↦ E) 2) :
     (vecShift 𝕜 E).symm.toLinearIsometry.toContinuousLinearMap ξ = (vecShift 𝕜 E).symm ξ := rfl
 
@@ -154,12 +163,16 @@ private lemma vecShift_symm_clm (ξ : lp (fun _ : ℤ ↦ E) 2) :
 noncomputable def posEmbed : lp (fun _ : ℕ ↦ E) 2 →ₗᵢ[𝕜] lp (fun _ : ℤ ↦ E) 2 :=
   injEmbed Nat.cast Int.toNat (fun k ↦ 0 ≤ k) Nat.cast_injective
     (fun k ↦ ⟨fun h ↦ ⟨k.toNat, Int.toNat_of_nonneg h⟩, fun ⟨_, hn⟩ ↦ by omega⟩) (by simp)
+
 theorem posEmbed_apply (ξ : lp (fun _ : ℕ ↦ E) 2) (k : ℤ) :
     posEmbed 𝕜 E ξ k = if 0 ≤ k then ξ k.toNat else 0 := by rfl
+
 @[simp, grind =] theorem posEmbed_apply_nat (ξ : lp (fun _ : ℕ ↦ E) 2) (n : ℕ) :
     posEmbed 𝕜 E ξ (n : ℤ) = ξ n := by simp [posEmbed_apply]
+
 @[simp] theorem posEmbed_apply_neg (ξ : lp (fun _ : ℕ ↦ E) 2) {k : ℤ} (hk : k < 0) :
     posEmbed 𝕜 E ξ k = 0 := by simp [posEmbed_apply, not_le.mpr hk]
+
 /-- `posEmbed` sends `lp.single 2 n x` to `lp.single 2 (n : ℤ) x`. -/
 @[simp] theorem posEmbed_single (n : ℕ) (x : E) :
     posEmbed 𝕜 E (lp.single 2 n x) = lp.single 2 (n : ℤ) x := by
@@ -171,13 +184,17 @@ noncomputable def negEmbed : lp (fun _ : ℕ ↦ F) 2 →ₗᵢ[𝕜] lp (fun _ 
   injEmbed (fun n : ℕ ↦ -(n + 1 : ℤ)) (fun k ↦ (-1 - k).toNat) (fun k ↦ k < 0)
     (fun _ _ h ↦ by dsimp only at h; omega)
     (fun k ↦ ⟨fun h ↦ ⟨(-1 - k).toNat, by omega⟩, fun ⟨_, hn⟩ ↦ by omega⟩) (fun _ ↦ by omega)
+
 theorem negEmbed_apply (η : lp (fun _ : ℕ ↦ F) 2) (k : ℤ) :
     negEmbed 𝕜 F η k = if k < 0 then η (-1 - k).toNat else 0 := by rfl
+
 @[simp, grind =] theorem negEmbed_apply_neg (η : lp (fun _ : ℕ ↦ F) 2) (n : ℕ) :
     negEmbed 𝕜 F η (-(n + 1 : ℤ)) = η n := by
   rw [negEmbed_apply, ite_eq_left_iff.mpr (by omega), show (-1 - -(n + 1 : ℤ)).toNat = n by omega]
+
 @[simp] theorem negEmbed_apply_nonneg (η : lp (fun _ : ℕ ↦ F) 2) {k : ℤ} (hk : 0 ≤ k) :
     negEmbed 𝕜 F η k = 0 := by simp [negEmbed_apply, not_lt.mpr hk]
+
 /-- `negEmbed` sends `lp.single 2 n y` to `lp.single 2 (-(n + 1 : ℤ)) y`. -/
 @[simp] theorem negEmbed_single (n : ℕ) (y : F) :
     negEmbed 𝕜 F (lp.single 2 n y) = lp.single 2 (-(n + 1 : ℤ)) y := by
@@ -205,28 +222,36 @@ noncomputable def consLpEquiv :
 
 theorem consLpEquiv_apply (p : WithLp 2 (E × lp (fun _ : ℕ ↦ E) 2)) (n : ℕ) :
     consLpEquiv 𝕜 E p n = Nat.casesOn (motive := fun _ ↦ E) n p.fst fun k ↦ p.snd k := by rfl
+
 @[simp, grind =] theorem consLpEquiv_apply_zero (p : WithLp 2 (E × lp (fun _ : ℕ ↦ E) 2)) :
     consLpEquiv 𝕜 E p 0 = p.fst := by rfl
+
 @[simp, grind =] theorem consLpEquiv_apply_succ (p : WithLp 2 (E × lp (fun _ : ℕ ↦ E) 2))
     (n : ℕ) : consLpEquiv 𝕜 E p (n + 1) = p.snd n := by rfl
+
 @[simp, grind =] theorem consLpEquiv_symm_fst (ξ : lp (fun _ : ℕ ↦ E) 2) :
     ((consLpEquiv 𝕜 E).symm ξ).fst = ξ 0 := by rfl
+
 @[simp, grind =] theorem consLpEquiv_symm_snd_apply (ξ : lp (fun _ : ℕ ↦ E) 2) (n : ℕ) :
     ((consLpEquiv 𝕜 E).symm ξ).snd n = ξ (n + 1) := by rfl
+
 /-- `consLpEquiv` maps `(x, 0)` to `lp.single 2 0 x`. -/
 @[simp] theorem consLpEquiv_single_zero (x : E) :
     consLpEquiv 𝕜 E (WithLp.toLp 2 (x, (0 : lp (fun _ : ℕ ↦ E) 2))) = lp.single 2 0 x := by
   ext n; cases n <;> simp
+
 /-- `consLpEquiv` maps `(0, lp.single 2 n x)` to `lp.single 2 (n + 1) x`. -/
 @[simp] theorem consLpEquiv_single_succ (n : ℕ) (x : E) :
     consLpEquiv 𝕜 E (WithLp.toLp 2 ((0 : E), lp.single 2 n x)) = lp.single 2 (n + 1) x := by
   ext m; cases m with | zero => simp | succ k =>
     simp only [consLpEquiv_apply_succ, WithLp.toLp_snd, lp.single_apply, Pi.single_apply]
     split_ifs <;> first | rfl | omega
+
 /-- `(consLpEquiv 𝕜 E).symm` maps `lp.single 2 0 x` to `(x, 0)`. -/
 @[simp] theorem consLpEquiv_symm_single_zero (x : E) : (consLpEquiv 𝕜 E).symm (lp.single 2 0 x) =
     WithLp.toLp 2 (x, (0 : lp (fun _ : ℕ ↦ E) 2)) := by
   rw [← consLpEquiv_single_zero 𝕜 E x, LinearIsometryEquiv.symm_apply_apply]
+
 /-- `(consLpEquiv 𝕜 E).symm` maps `lp.single 2 (n + 1) x` to `(0, lp.single 2 n x)`. -/
 @[simp] theorem consLpEquiv_symm_single_succ (n : ℕ) (x : E) : (consLpEquiv 𝕜 E).symm
     (lp.single 2 (n + 1) x) = WithLp.toLp 2 ((0 : E), lp.single 2 n x) := by
@@ -250,6 +275,7 @@ private lemma adjoint_embed_apply {E : Type*} [NormedAddCommGroup E] [InnerProdu
     [InnerProductSpace 𝕜 E] [CompleteSpace E] (ξ : lp (fun _ : ℤ ↦ E) 2) (n : ℕ) :
     (posEmbed 𝕜 E).toContinuousLinearMap.adjoint ξ n = ξ (n : ℤ) :=
   adjoint_embed_apply 𝕜 (posEmbed 𝕜 E) n n (posEmbed_single 𝕜 E n) ξ
+
 /-- Adjoint of `negEmbed` extracts reversed negative coordinates `n ↦ η (-(n + 1 : ℤ))`. -/
 @[simp, grind =] theorem adjoint_negEmbed_apply (F : Type*) [NormedAddCommGroup F]
     [InnerProductSpace 𝕜 F] [CompleteSpace F] (η : lp (fun _ : ℤ ↦ F) 2) (n : ℕ) :
@@ -267,35 +293,43 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E
 def IsShiftInvariant (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) : Prop :=
   T ∘L (vecShift 𝕜 E).toLinearIsometry.toContinuousLinearMap =
     (vecShift 𝕜 F).toLinearIsometry.toContinuousLinearMap ∘L T
+
 theorem isShiftInvariant_def (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) :
     IsShiftInvariant T = (T ∘L (vecShift 𝕜 E).toLinearIsometry.toContinuousLinearMap =
       (vecShift 𝕜 F).toLinearIsometry.toContinuousLinearMap ∘L T) := by rfl
+
 theorem isShiftInvariant_iff (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) :
     IsShiftInvariant T ↔ T ∘L (vecShift 𝕜 E).toLinearIsometry.toContinuousLinearMap =
       (vecShift 𝕜 F).toLinearIsometry.toContinuousLinearMap ∘L T := Iff.rfl
+
 /-- The zero operator is shift-invariant. -/
 theorem isShiftInvariant_zero :
     IsShiftInvariant (0 : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) := by
   simp [isShiftInvariant_def]
+
 /-- Sums of shift-invariant operators are shift-invariant. -/
 theorem IsShiftInvariant.add {S T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2}
     (hS : IsShiftInvariant S) (hT : IsShiftInvariant T) : IsShiftInvariant (S + T) := by
   rw [isShiftInvariant_iff, ContinuousLinearMap.add_comp, ContinuousLinearMap.comp_add, hS, hT]
+
 /-- Differences of shift-invariant operators are shift-invariant. -/
 theorem IsShiftInvariant.sub {S T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2}
     (hS : IsShiftInvariant S) (hT : IsShiftInvariant T) : IsShiftInvariant (S - T) := by
   rw [isShiftInvariant_iff, ContinuousLinearMap.sub_comp, ContinuousLinearMap.comp_sub, hS, hT]
+
 /-- Postcomposing a shift-invariant operator with `vecShift` preserves shift-invariance. -/
 theorem IsShiftInvariant.comp_vecShift {T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2}
     (hT : IsShiftInvariant T) : IsShiftInvariant
       ((vecShift 𝕜 F).toLinearIsometry.toContinuousLinearMap ∘L T) := by
   rw [isShiftInvariant_iff, ContinuousLinearMap.comp_assoc, hT]
+
 /-- Postcomposing with `(vecShift 𝕜 F).symm` preserves shift-invariance. -/
 theorem IsShiftInvariant.comp_vecShift_symm {T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2}
     (hT : IsShiftInvariant T) : IsShiftInvariant
       ((vecShift 𝕜 F).symm.toLinearIsometry.toContinuousLinearMap ∘L T) := by
   rw [isShiftInvariant_iff, ContinuousLinearMap.comp_assoc, hT]; ext
   simp [vecShift_clm, vecShift_symm_clm]
+
 /-- A shift-invariant operator intertwines the inverse bilateral shifts `(vecShift _ _).symm`. -/
 theorem IsShiftInvariant.intertwine_symm {T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2}
     (hT : IsShiftInvariant T) : T ∘L (vecShift 𝕜 E).symm.toLinearIsometry.toContinuousLinearMap =
@@ -307,16 +341,20 @@ theorem IsShiftInvariant.intertwine_symm {T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜
 noncomputable def toeplitzKernel (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2)
     (k : ℤ) : E →L[𝕜] F :=
   lp.evalCLM 𝕜 (fun _ : ℤ ↦ F) 2 k ∘L T ∘L lp.singleContinuousLinearMap 𝕜 (fun _ : ℤ ↦ E) 2 0
+
 theorem toeplitzKernel_def (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) (k : ℤ) :
     toeplitzKernel T k = lp.evalCLM 𝕜 (fun _ : ℤ ↦ F) 2 k ∘L T ∘L
       lp.singleContinuousLinearMap 𝕜 (fun _ : ℤ ↦ E) 2 0 := by rfl
+
 @[simp, grind =] theorem toeplitzKernel_apply
     (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) (k : ℤ) (x : E) :
     toeplitzKernel T k x = T (lp.single 2 0 x) k := by rfl
+
 /-- Postcomposing with `vecShift` shifts Toeplitz kernel indices by `-1`. -/
 theorem toeplitzKernel_comp_vecShift (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2)
     (k : ℤ) : toeplitzKernel ((vecShift 𝕜 F).toLinearIsometry.toContinuousLinearMap ∘L T) k =
       toeplitzKernel T (k - 1) := by ext; simp [vecShift_clm]
+
 /-- Postcomposing with `(vecShift 𝕜 F).symm` shifts Toeplitz kernel indices by `+1`. -/
 theorem toeplitzKernel_comp_vecShift_symm (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2)
     (k : ℤ) : toeplitzKernel ((vecShift 𝕜 F).symm.toLinearIsometry.toContinuousLinearMap ∘L T) k =
@@ -351,11 +389,14 @@ theorem isShiftInvariant_iff_single (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp 
 /-- A shift-invariant operator `T` is causal if `toeplitzKernel T k = 0` for all `k < 0`. -/
 def IsCausalToeplitz (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) : Prop :=
   ∀ k : ℤ, k < 0 → toeplitzKernel T k = 0
+
 theorem isCausalToeplitz_def (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) :
     IsCausalToeplitz T = (∀ k : ℤ, k < 0 → toeplitzKernel T k = 0) := by rfl
+
 /-- A shift-invariant operator `T` is strictly causal if `toeplitzKernel T k = 0` for `k ≤ 0`. -/
 def IsStrictlyCausalToeplitz (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) : Prop :=
   ∀ k : ℤ, k ≤ 0 → toeplitzKernel T k = 0
+
 theorem isStrictlyCausalToeplitz_def (T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) :
     IsStrictlyCausalToeplitz T = (∀ k : ℤ, k ≤ 0 → toeplitzKernel T k = 0) := by rfl
 
@@ -382,6 +423,7 @@ theorem isCausalToeplitz_iff_vanish {T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp 
       ∀ (t : ℤ) (w : lp (fun _ : ℤ ↦ E) 2), (∀ i ≤ t, w i = 0) → T w t = 0 := by
   simpa [isCausalToeplitz_def, not_lt] using toeplitz_vanish_iff hT (fun j t ↦ t < j)
     fun _ _ ↦ by omega
+
 /-- Shift-invariant `T` is strictly causal iff `T w t = 0` whenever `w` vanishes on `i < t`. -/
 theorem isStrictlyCausalToeplitz_iff_vanish
     {T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2} (hT : IsShiftInvariant T) :
@@ -401,22 +443,27 @@ variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace �
 noncomputable def hankelOp (S : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) :
     lp (fun _ : ℕ ↦ E) 2 →L[𝕜] lp (fun _ : ℕ ↦ F) 2 :=
   (negEmbed 𝕜 F).toContinuousLinearMap.adjoint ∘L S ∘L (posEmbed 𝕜 E).toContinuousLinearMap
+
 theorem hankelOp_def (S : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) : hankelOp S =
     (negEmbed 𝕜 F).toContinuousLinearMap.adjoint ∘L S ∘L (posEmbed 𝕜 E).toContinuousLinearMap := by
   rfl
+
 @[simp, grind =] theorem hankelOp_apply (S : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2)
     (w : lp (fun _ : ℕ ↦ E) 2) (a : ℕ) :
     hankelOp S w a = S (posEmbed 𝕜 E w) (-(a + 1 : ℤ)) := by simp [hankelOp_def]
+
 /-- Matrix entries of `hankelOp S` on basis vectors `lp.single 2 b x`. -/
 theorem hankelOp_single_apply {S : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2}
     (hS : IsShiftInvariant S) (a b : ℕ) (x : E) :
     hankelOp S (lp.single 2 b x) a = toeplitzKernel S (-(a + b + 1 : ℤ)) x := by
   rw [hankelOp_apply, posEmbed_single, isShiftInvariant_single hS,
     show -(a + 1 : ℤ) - b = -(a + b + 1 : ℤ) by omega]
+
 /-- Subtraction compatibility `hankelOp (S - T) = hankelOp S - hankelOp T`. -/
 theorem hankelOp_sub (S T : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) :
     hankelOp (S - T) = hankelOp S - hankelOp T := by
   simp only [hankelOp_def, ContinuousLinearMap.sub_comp, ContinuousLinearMap.comp_sub]
+
 /-- The Hankel operator of any causal shift-invariant operator vanishes. -/
 theorem hankelOp_eq_zero_of_isCausal {L : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2}
     (hL : IsShiftInvariant L) (hC : IsCausalToeplitz L) : hankelOp L = 0 := by
@@ -424,12 +471,14 @@ theorem hankelOp_eq_zero_of_isCausal {L : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp
   simp only [ContinuousLinearMap.comp_apply, lp.singleContinuousLinearMap_apply,
     hankelOp_single_apply hL, zero_apply, lp.coeFn_zero, Pi.zero_apply]
   rw [hC (-(a + b + 1 : ℤ)) (by omega), zero_apply]
+
 /-- The Hankel operator norm satisfies `‖hankelOp S‖ ≤ ‖S‖`. -/
 theorem norm_hankelOp_le_norm (S : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) :
     ‖hankelOp S‖ ≤ ‖S‖ :=
   (ContinuousLinearMap.opNorm_comp_le _ _).trans <| (mul_le_mul (by
     rw [ContinuousLinearMap.adjoint.norm_map]; exact (negEmbed 𝕜 F).norm_toContinuousLinearMap_le)
     (opNorm_comp_isom_le S _) (norm_nonneg _) zero_le_one).trans_eq (one_mul _)
+
 /-- Nehari lower bound for causal approximations: `‖hankelOp S‖ ≤ ‖L - S‖`. -/
 theorem norm_hankelOp_le_norm_sub_of_isCausal
     {S L : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2}
@@ -443,21 +492,25 @@ theorem norm_hankelOp_le_norm_sub_of_isCausal
 noncomputable def shiftedHankelOp (S : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) :
     lp (fun _ : ℕ ↦ E) 2 →L[𝕜] lp (fun _ : ℕ ↦ F) 2 :=
   hankelOp ((vecShift 𝕜 F).symm.toLinearIsometry.toContinuousLinearMap ∘L S)
+
 theorem shiftedHankelOp_def (S : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) :
     shiftedHankelOp S =
       hankelOp ((vecShift 𝕜 F).symm.toLinearIsometry.toContinuousLinearMap ∘L S) := by rfl
+
 @[simp, grind =] theorem shiftedHankelOp_apply
     (S : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2) (w : lp (fun _ : ℕ ↦ E) 2) (a : ℕ) :
     shiftedHankelOp S w a = S (posEmbed 𝕜 E w) (-a : ℤ) := by
   rw [shiftedHankelOp_def, hankelOp_apply]
   simp only [ContinuousLinearMap.comp_apply, vecShift_symm_clm, vecShift_symm_apply]
   rw [show -(a + 1 : ℤ) + 1 = -a by omega]
+
 /-- Matrix entries of `shiftedHankelOp S` on basis vectors `lp.single 2 b x`. -/
 theorem shiftedHankelOp_single_apply {S : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2}
     (hS : IsShiftInvariant S) (a b : ℕ) (x : E) :
     shiftedHankelOp S (lp.single 2 b x) a = toeplitzKernel S (-(a + b : ℤ)) x := by
   rw [shiftedHankelOp_apply, posEmbed_single, isShiftInvariant_single hS,
     show (-a : ℤ) - b = -(a + b : ℤ) by omega]
+
 /-- Nehari lower bound for strictly causal approximations: `‖shiftedHankelOp S‖ ≤ ‖L - S‖`. -/
 theorem norm_shiftedHankelOp_le_norm_sub_of_isStrictlyCausal
     {S L : lp (fun _ : ℤ ↦ E) 2 →L[𝕜] lp (fun _ : ℤ ↦ F) 2}
@@ -479,6 +532,7 @@ variable (𝕜 E : Type*) [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] 
 private noncomputable def shiftRightNatCLM : lp (fun _ : ℕ ↦ E) 2 →L[𝕜] lp (fun _ : ℕ ↦ E) 2 :=
   (consLpEquiv 𝕜 E).toLinearIsometry.toContinuousLinearMap ∘L
     WithLp.inrL 2 𝕜 E (lp (fun _ : ℕ ↦ E) 2)
+
 private noncomputable def finsuppToLp : (ℤ →₀ E) →ₗ[𝕜] lp (fun _ : ℤ ↦ E) 2 :=
   Finsupp.lsum 𝕜 fun j : ℤ ↦ (lp.singleContinuousLinearMap 𝕜 (fun _ : ℤ ↦ E) 2 j).toLinearMap
 end Defs
@@ -487,14 +541,17 @@ private lemma shiftRightNatCLM_single (n : ℕ) (x : E) :
     shiftRightNatCLM 𝕜 E (lp.single 2 n x) = lp.single 2 (n + 1) x := by
   simp [shiftRightNatCLM, LinearIsometry.coe_toContinuousLinearMap,
     LinearIsometryEquiv.coe_toLinearIsometry]
+
 private lemma finsuppToLp_single (j : ℤ) (x : E) :
     finsuppToLp 𝕜 E (Finsupp.single j x) = lp.single 2 j x := by simp [finsuppToLp, Finsupp.lsum]
+
 private lemma finsuppToLp_norm_sq (w : ℤ →₀ E) :
     ‖finsuppToLp 𝕜 E w‖ ^ 2 = ∑ j ∈ w.support, ‖w j‖ ^ 2 := by
   rw [show finsuppToLp 𝕜 E w = ∑ j ∈ w.support, lp.single 2 j (w j) by
     simp [finsuppToLp, Finsupp.lsum, Finsupp.sum]]
   simpa [two_eq, Real.rpow_two] using
     lp.norm_sum_single (E := fun _ : ℤ ↦ E) two_pos (fun j ↦ w j) w.support
+
 private lemma denseRange_finsuppToLp : DenseRange (finsuppToLp 𝕜 E) := fun u ↦ by
   refine mem_closure_of_tendsto
     (lp.hasSum_single (E := fun _ : ℤ ↦ E) (p := (2 : ℝ≥0∞)) ENNReal.coe_ne_top u) ?_
@@ -708,9 +765,12 @@ end VectorNehari
 section Witnesses
 private lemma lp_add_apply {E : Type*} [NormedAddCommGroup E] (f g : lp (fun _ : ℤ ↦ E) 2)
     (k : ℤ) : (f + g) k = f k + g k := rfl
+
 private lemma lp_smul_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (c : ℝ)
     (f : lp (fun _ : ℤ ↦ E) 2) (k : ℤ) : (c • f) k = c • f k := rfl
+
 private noncomputable def witnessVec : EuclideanSpace ℝ (Fin 2) := PiLp.single 2 0 1
+
 private lemma witnessVec_norm : ‖witnessVec‖ = 1 := by rw [witnessVec, PiLp.norm_single]; norm_num
 
 private lemma witness_kernel_ne_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

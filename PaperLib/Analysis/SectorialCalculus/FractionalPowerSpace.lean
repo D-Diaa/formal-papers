@@ -551,11 +551,17 @@ instance instSMulReal : SMul ℝ (FractionalPowerSpace hΛ α) :=
     (LinearMap.range (hΛ.realNegPow α).toLinearMap).smul_mem c u.mem_range⟩⟩
 
 @[simp] theorem val_zero : (0 : FractionalPowerSpace hΛ α).val = 0 := (rfl)
+
 @[simp] theorem val_add (u v : FractionalPowerSpace hΛ α) : (u + v).val = u.val + v.val := (rfl)
+
 @[simp] theorem val_neg (u : FractionalPowerSpace hΛ α) : (-u).val = -u.val := (rfl)
+
 @[simp] theorem val_sub (u v : FractionalPowerSpace hΛ α) : (u - v).val = u.val - v.val := (rfl)
+
 @[simp] theorem val_smul (c : ℝ) (u : FractionalPowerSpace hΛ α) : (c • u).val = c • u.val := (rfl)
+
 @[simp] theorem val_nsmul (n : ℕ) (u : FractionalPowerSpace hΛ α) : (n • u).val = n • u.val := (rfl)
+
 @[simp] theorem val_zsmul (n : ℤ) (u : FractionalPowerSpace hΛ α) : (n • u).val = n • u.val := (rfl)
 
 /-- Additive commutative group structure on `FractionalPowerSpace hΛ α`. -/

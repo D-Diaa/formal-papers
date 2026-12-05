@@ -765,7 +765,7 @@ theorem double_integral_heatKernel_eq_scaledBesselKernel (n : ℕ) {ε : ℝ} (h
 
 end EuclideanKernels
 
-/-! ### Part 3: Flat Resolvent Operator, Weak Delta Identity, and Off-Support Decay -/
+/-! ### Part 3: Flat Resolvent Operator and Weak Delta Identity -/
 
 section FlatResolvent
 

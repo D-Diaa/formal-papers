@@ -42,10 +42,12 @@ open Complex hiding exp log Gamma norm_natCast log_inv log_exp exp_zero exp_add 
 private lemma one_le_log_of_three_le {x : ℝ} (hx : 3 ≤ x) : 1 ≤ log x := by
   have hexp : exp 1 ≤ x := (by linarith [exp_one_lt_d9] : exp 1 ≤ 3).trans hx
   simpa using log_le_log (exp_pos 1) hexp
+
 private lemma sum_Icc_zero_eq_sum_Icc_one {M : Type*} [AddCommMonoid M] {c : ℕ → M} (hc0 : c 0 = 0)
     (N : ℕ) : ∑ k ∈ Icc 0 N, c k = ∑ k ∈ Icc 1 N, c k := by
   rw [Icc_eq_cons_Ioc (Nat.zero_le N), sum_cons, hc0, zero_add]
   exact congrArg (Finset.sum · c) (Icc_add_one_left_eq_Ioc 0 N).symm
+
 private lemma log_rpow_le_of_four_le (e : ℝ) {y x : ℝ} (hx : 4 ≤ x) (hy : 2 ≤ y) (hyx : y ≤ x) :
     log y ^ e ≤ (log 2 ^ (-|e|) + 1) * log x ^ |e| := by
   have hlog2 : 0 < log 2 := log_pos one_lt_two
@@ -61,6 +63,7 @@ private lemma log_rpow_le_of_four_le (e : ℝ) {y x : ℝ} (hx : 4 ≤ x) (hy : 
           exact rpow_le_rpow (hlog2.trans_le hlo).le (log_le_log (by linarith) hyx) he.le
       _ ≤ (log 2 ^ (-|e|) + 1) * log x ^ |e| := mul_le_mul_of_nonneg_right
           (by linarith [rpow_pos_of_pos hlog2 (-|e|)]) (by positivity)
+
 private lemma abs_sum_Icc_vonMangoldt_div_sub_log_le {y : ℝ} (hy : 1 ≤ y) : |(∑ m ∈ Icc 1 ⌊y⌋₊, Λ m
     / (m : ℝ)) - log y| ≤ 7 := by
   rcases lt_or_ge y 2 with hy2 | hy2
@@ -106,6 +109,7 @@ private lemma abs_sum_Icc_vonMangoldt_div_sub_log_le {y : ℝ} (hy : 1 ≤ y) : 
     have := log_le_log hN0 (Nat.floor_le (by linarith))
     have := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)
     constructor <;> linarith
+
 private lemma tendsto_inv_mul_psi_atTop : Tendsto (fun y : ℝ ↦ y⁻¹ * Chebyshev.psi y) atTop (𝓝 1)
     := by
   have hres : vonMangoldt.residueClass (0 : ZMod 1) = (Λ ·) :=
@@ -118,6 +122,7 @@ private lemma tendsto_inv_mul_psi_atTop : Tendsto (fun y : ℝ ↦ y⁻¹ * Cheb
       (isUnit_of_subsingleton (0 : ZMod 1)) hs
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with y _
   have hI : Icc 1 ⌊y⌋₊ = Ioc 0 ⌊y⌋₊ := Icc_add_one_left_eq_Ioc 0 ⌊y⌋₊; rw [Chebyshev.psi, hI]
+
 private lemma riemannZeta_re_one_add_bounds {η : ℝ} (hη : 0 < η) : 0 ≤ (riemannZeta ((1 + η : ℝ) :
     ℂ)).re ∧ (riemannZeta ((1 + η : ℝ) : ℂ)).re ≤ 1 + η⁻¹ := by
   have hs : 1 < 1 + η := by linarith
@@ -129,6 +134,7 @@ private lemma riemannZeta_re_one_add_bounds {η : ℝ} (hη : 0 < η) : 0 ≤ (r
   have hcongr : (∑' n : ℕ, ((n : ℝ) + 1) ^ (-(1 + η))) = ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ (1 + η) :=
     (by congr 1 with n; rw [rpow_neg (by positivity), one_div])
   rw [← h1, hcongr]; rw [(show 1 + η - 1 = η by ring), one_div] at h2; nlinarith
+
 private lemma mellinWeightIntegral_log_rpow {η b : ℝ} (hη : 0 < η) (hb : -1 < b) : IntegrableOn (fun
     t : ℝ ↦ t ^ (-1 - η) * log t ^ b) (Set.Ioi 1) ∧ mellinWeightIntegral η (fun t ↦ log t ^ b) = η ^
     (-b) * Gamma (b + 1) := by
@@ -150,14 +156,20 @@ private lemma mellinWeightIntegral_log_rpow {η b : ℝ} (hη : 0 < η) (hb : -1
     rw [mellinWeightIntegral_eq_integral_exp, setIntegral_congr_fun measurableSet_Ioi heq2, hval,
       smul_eq_mul, one_div, inv_rpow hη.le, ← rpow_neg hη.le, ← mul_assoc]
     congr 1; conv_rhs => rw [(show -b = 1 + -(b + 1) by ring), rpow_add hη, rpow_one]
+
 /-! ### Selberg--Wirsing Logarithmic Divisor-Power Theorem -/
+
 private noncomputable def logDivisorSum (r x : ℝ) : ℝ := ∑ n ∈ Icc 1 ⌊x⌋₊, divisorPow r n / (n : ℝ)
+
 private noncomputable def logDivisorInt (r x : ℝ) : ℝ := ∫ t in Set.Ioc 1 x, t⁻¹ * logDivisorSum r t
+
 private lemma logDivisorSum_nonneg {r : ℝ} (hr : 0 ≤ r) (x : ℝ) : 0 ≤ logDivisorSum r x :=
     sum_nonneg fun n _ ↦ div_nonneg (divisorPow_nonneg hr n) n.cast_nonneg
+
 private lemma monotone_logDivisorSum {r : ℝ} (hr : 0 ≤ r) : Monotone (logDivisorSum r) := fun _ _
     hxy ↦ sum_le_sum_of_subset_of_nonneg (Icc_subset_Icc_right (Nat.floor_mono hxy)) fun n _ _ ↦
     div_nonneg (divisorPow_nonneg hr n) n.cast_nonneg
+
 private lemma logDivisorSum_rankin_le {r : ℝ} (hr : 0 < r) {x : ℝ} (hx : 2 ≤ x) : logDivisorSum r x
     ≤ (exp 1 * 3 ^ r) * log x ^ r := by
   have hlog2 : (1 / 2 : ℝ) ≤ log x := by linarith [Real.log_two_gt_d9, log_le_log zero_lt_two hx]
@@ -197,6 +209,7 @@ private lemma logDivisorSum_rankin_le {r : ℝ} (hr : 0 < r) {x : ℝ} (hx : 2 �
     exact rpow_le_rpow hz0 (hz_up.trans (by simp only [η, inv_inv]; linarith)) hr.le
   exact ((le_of_eq (by rw [← mul_assoc, mul_inv_cancel₀ (exp_pos 1).ne', one_mul])).trans
     (mul_le_mul_of_nonneg_left ((hstep.trans hfin).trans hzeta) (exp_pos 1).le)).trans_eq (by ring)
+
 private lemma abs_logDivisorSum_mul_log_sub_le {r : ℝ} (hr : 0 < r) {x : ℝ} (hx : 1 ≤ x) :
     |logDivisorSum r x * log x - (1 + r) * logDivisorInt r x| ≤ 7 * r * logDivisorSum r x := by
   let c : ℕ → ℝ := fun n ↦ divisorPow r n / (n : ℝ); have hc0 : c 0 = 0 := (by simp [c])
@@ -242,6 +255,7 @@ private lemma abs_logDivisorSum_mul_log_sub_le {r : ℝ} (hr : 0 < r) {x : ℝ} 
       r * ∑ d ∈ Icc 1 ⌊x⌋₊, c d * log (x / (d : ℝ)) =
       logDivisorSum r x * log x - (1 + r) * logDivisorInt r x by rw [hlog_split, habel]; ring]
     at hmert
+
 private lemma integrableOn_inv_mul_logDivisorSum (r b : ℝ) : IntegrableOn (fun u ↦ u⁻¹ *
     logDivisorSum r u) (Set.Ioc 1 b) := by
   rcases lt_or_ge b 1 with hb | hb
@@ -250,6 +264,7 @@ private lemma integrableOn_inv_mul_logDivisorSum (r b : ℝ) : IntegrableOn (fun
       zero_le_one ((ContinuousOn.inv₀ continuousOn_id fun u hu h0 ↦ by
         simp only [id_eq] at h0
         linarith [hu.1]).integrableOn_Icc)).mono_set Set.Ioc_subset_Icc_self
+
 private lemma continuousOn_logDivisorInt (r : ℝ) {b : ℝ} (hb : 1 ≤ b) : ContinuousOn (logDivisorInt
     r) (Set.Icc 1 b) := by
   have hint : IntervalIntegrable (fun u ↦ u⁻¹ * logDivisorSum r u) volume 1 b :=
@@ -257,6 +272,7 @@ private lemma continuousOn_logDivisorInt (r : ℝ) {b : ℝ} (hb : 1 ≤ b) : Co
   have hprim := intervalIntegral.continuousOn_primitive_interval' hint (Set.left_mem_uIcc (a := 1))
   rw [Set.uIcc_of_le hb] at hprim
   exact hprim.congr fun t ht ↦ (intervalIntegral.integral_of_le ht.1).symm
+
 private lemma hasDerivWithinAt_logDivisorInt (r : ℝ) {t : ℝ} (ht : 1 ≤ t) : HasDerivWithinAt
     (logDivisorInt r) (t⁻¹ * logDivisorSum r t) (Set.Ici t) t := by
   have ht0 : 0 < t := by linarith
@@ -281,6 +297,7 @@ private lemma hasDerivWithinAt_logDivisorInt (r : ℝ) {t : ℝ} (ht : 1 ≤ t) 
   rw [mul_comm]; refine hlog.congr_of_eventuallyEq ?_ (by simp)
   filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (Nat.lt_floor_add_one t)), self_mem_nhdsWithin]
     with u hu1 hu2; linarith [hdiff_eq u hu2 hu1]
+
 private lemma exists_abs_logDivisorSum_sub_const_mul_rpow_le {r : ℝ} (hr : 0 < r) : ∃ A_r : ℝ, ∃ K₀
     > 0, ∀ x : ℝ, 2 ≤ x → |logDivisorSum r x - A_r * log x ^ r| ≤ K₀ * log x ^ (r - 1) := by
   let M : ℝ := 7 * r * (exp 1 * 3 ^ r); have hM_pos : 0 < M := (by positivity)
@@ -364,6 +381,7 @@ private lemma exists_abs_logDivisorSum_sub_const_mul_rpow_le {r : ℝ} (hr : 0 <
   refine ((abs_add_le _ _).trans ?_).trans_eq (by
     rw [mul_assoc ((2 + r) * M), ← rpow_add_one hlog_pos.ne', (show r - 1 + 1 = r by ring)])
   rw [abs_mul, abs_of_pos (by positivity : 0 < 1 + r)]; nlinarith [hstep x hx, hJ_approx]
+
 private lemma mellin_riemannZeta_re_sub_le {r A_r K₀ : ℝ} (hr : 0 < r) (hK₀ : 0 < K₀) (hS_approx : ∀
     x : ℝ, 2 ≤ x → |logDivisorSum r x - A_r * log x ^ r| ≤ K₀ * log x ^ (r - 1)) {η : ℝ} (hη : 0 <
     η) : |(η * (riemannZeta ((1 + η : ℝ) : ℂ)).re) ^ r - A_r * Gamma (r + 1)| ≤ (1 + |A_r|) * η ^ r
@@ -464,6 +482,7 @@ private lemma mellin_riemannZeta_re_sub_le {r A_r K₀ : ℝ} (hr : 0 < r) (hK�
     _).re η, mul_assoc A_r, mul_right_comm (η ^ (-r)), ← rpow_add hη, neg_add_cancel, rpow_zero,
     one_mul, add_mul, mul_assoc K₀, mul_right_comm (η ^ (-(r - 1))), ← rpow_add hη,
     (show -(r - 1) + r = 1 by ring), rpow_one] at hmul; exact hmul.trans_eq (by ring)
+
 private lemma divisorPow_leading_const_eq_inv_Gamma {r A_r K₀ : ℝ} (hr : 0 < r) (hK₀ : 0 < K₀)
     (hS_approx : ∀ x : ℝ, 2 ≤ x → |logDivisorSum r x - A_r * log x ^ r| ≤ K₀ * log x ^ (r - 1)) :
     A_r = (Gamma (r + 1))⁻¹ := by
@@ -496,6 +515,7 @@ private lemma divisorPow_leading_const_eq_inv_Gamma {r A_r K₀ : ℝ} (hr : 0 <
   exact eq_inv_of_mul_eq_one_left (by linarith [abs_nonpos_iff.mp (le_of_tendsto_of_tendsto
     hlhs_lim hrhs_lim (Filter.Eventually.mono self_mem_nhdsWithin
       fun _ hη ↦ mellin_riemannZeta_re_sub_le hr hK₀ hS_approx hη))])
+
 /-- **Selberg--Wirsing logarithmic divisor-power theorem**: for every real $r > 0$, there exists
 $C > 0$ such that for all real $x \ge 2$,
 $\big|\sum_{n = 1}^{\lfloor x \rfloor} \tau_r(n) / n - (\log x)^r / \Gamma(r + 1)\big|
@@ -506,6 +526,7 @@ theorem ArithmeticFunction.exists_abs_sum_Icc_divisorPow_div_sub_le {r : ℝ} (h
   obtain ⟨A_r, K₀, hK₀, hS⟩ := exists_abs_logDivisorSum_sub_const_mul_rpow_le hr
   have hA := divisorPow_leading_const_eq_inv_Gamma hr hK₀ hS
   exact ⟨K₀, hK₀, fun x hx ↦ by simpa [logDivisorSum, hA, div_eq_inv_mul] using hS x hx⟩
+
 /-- Complex-cast form of `exists_abs_sum_Icc_divisorPow_div_sub_le`. -/
 theorem ArithmeticFunction.exists_norm_sum_Icc_divisorPow_ofReal_div_sub_le {r : ℝ} (hr : 0 < r) : ∃
     C > 0, ∀ x : ℝ, 2 ≤ x → ‖(∑ n ∈ Icc 1 ⌊x⌋₊, divisorPow (r : ℂ) n / (n : ℂ)) - ((Gamma (r + 1))⁻¹
@@ -515,7 +536,9 @@ theorem ArithmeticFunction.exists_norm_sum_Icc_divisorPow_ofReal_div_sub_le {r :
   rw [ofReal_sub, ofReal_sum, div_eq_inv_mul, ofReal_mul, ofReal_inv, ofReal_cpow (log_pos
     (by linarith)).le]
   congr 1; exact sum_congr rfl fun n _ ↦ by rw [ofReal_div, ofReal_divisorPow, ofReal_natCast]
+
 /-! ### Unconditional Divisor-Power Summatory Asymptotic -/
+
 private lemma exists_le_of_tendsto_inv_mul {f : ℝ → ℝ} (hf_nn : ∀ x, 0 ≤ f x) (hf_mono : Monotone f)
     {β L : ℝ} (hlim : Tendsto (fun x : ℝ ↦ (x * log x ^ β)⁻¹ * f x) atTop (𝓝 L)) : ∃ B > 0, ∀ t : ℝ,
     2 ≤ t → f t ≤ B * t * log t ^ β := by
@@ -542,6 +565,7 @@ private lemma exists_le_of_tendsto_inv_mul {f : ℝ → ℝ} (hf_nn : ∀ x, 0 �
     have hY_eq : B₂ * (2 * L_min) = f Y + 1 := by simp only [B₂]; field_simp [hL_pos.ne']
     have hmul := mul_le_mul_of_nonneg_left (mul_le_mul ht hrp_lo hL_pos.le ht_pos.le) hB₂_pos.le
     linarith [hf_mono htY.le, (by positivity : 0 ≤ B₁ * t * log t ^ β)]
+
 private lemma tendsto_logDivisorSum_mul_rpow_neg {r : ℝ} (hr : 0 < r) : Tendsto (fun y : ℝ ↦ log y ^
     (-r) * logDivisorSum r y) atTop (𝓝 (Gamma (r + 1))⁻¹) := by
   obtain ⟨C_sw, _, hsw⟩ := exists_abs_sum_Icc_divisorPow_div_sub_le hr
@@ -556,6 +580,7 @@ private lemma tendsto_logDivisorSum_mul_rpow_neg {r : ℝ} (hr : 0 < r) : Tendst
       rpow_zero, one_mul], abs_mul, abs_of_pos (rpow_pos_of_pos hlog_pos (-r))]
   exact hm.trans_eq (by rw [mul_left_comm, ← rpow_add hlog_pos,
     (show -r + (r - 1) = -1 by ring), rpow_neg_one])
+
 private lemma tendsto_log_mul_sum_Icc_divisorPow {r : ℝ} (hr : 0 < r) : Tendsto (fun x : ℝ ↦ (x *
     log x ^ r)⁻¹ * ∑ n ∈ Icc 1 ⌊x⌋₊, divisorPow r n * log (n : ℝ)) atTop (𝓝 (Gamma r)⁻¹) := by
   have hS_lim := tendsto_logDivisorSum_mul_rpow_neg hr
@@ -668,6 +693,7 @@ private lemma tendsto_log_mul_sum_Icc_divisorPow {r : ℝ} (hr : 0 < r) : Tendst
       rw [abs_of_nonneg (by positivity), rpow_neg hlogx_pos.le, mul_inv]; field_simp [hx_pos.ne']]
   exact (mul_le_mul_of_nonneg_left hsum_diff hinv_pos.le).trans_lt
     (by rw [mul_add]; linarith [add_lt_add_of_le_of_lt hpart1 hpart2])
+
 /-- **Unconditional divisor-power summatory asymptotic**: for every real $r > 0$,
 $\lim_{x \to \infty} \big(x (\log x)^{r - 1}\big)^{-1} \sum_{n = 1}^{\lfloor x \rfloor} \tau_r(n)
 = \frac{1}{\Gamma(r)}$. -/
@@ -783,10 +809,12 @@ theorem ArithmeticFunction.tendsto_sum_Icc_divisorPow {r : ℝ} (hr : 0 < r) : T
     dsimp only [L]; ring
   dsimp only; rw [hT_split, hab, sum_Icc_zero_eq_sum_Icc_one hc0, hint_congr, sub_neg_eq_add]
   dsimp only [f, L]; ring
+
 /-- Division-form spelling of `tendsto_sum_Icc_divisorPow`. -/
 theorem ArithmeticFunction.tendsto_sum_Icc_divisorPow_div {r : ℝ} (hr : 0 < r) :
     Tendsto (fun x : ℝ ↦ (∑ n ∈ Icc 1 ⌊x⌋₊, divisorPow r n) / (x * Real.log x ^ (r - 1))) atTop
       (𝓝 (Gamma r)⁻¹) := by simpa [div_eq_inv_mul] using tendsto_sum_Icc_divisorPow hr
+
 /-- Complex-cast form of `tendsto_sum_Icc_divisorPow`. -/
 theorem ArithmeticFunction.tendsto_sum_Icc_divisorPow_ofReal {r : ℝ} (hr : 0 < r) : Tendsto (fun x :
     ℝ ↦ ((x : ℂ) * (Real.log x : ℂ) ^ ((r : ℂ) - 1))⁻¹ * ∑ n ∈ Icc 1 ⌊x⌋₊, divisorPow (r : ℂ) n)
@@ -795,6 +823,7 @@ theorem ArithmeticFunction.tendsto_sum_Icc_divisorPow_ofReal {r : ℝ} (hr : 0 <
   filter_upwards [eventually_ge_atTop (2 : ℝ)] with x hx
   simp only [Function.comp_apply, ofReal_mul, ofReal_inv, ofReal_sum, ofReal_divisorPow]
   rw [← ofReal_one, ← ofReal_sub, ofReal_cpow (log_pos (by linarith)).le]
+
 /-- Uniform upper bound $\sum_{1 \le n \le y} \tau_r(n) \le K y (1 + \log y)^r$ for all $y \ge 1$
 and $r > 0$. -/
 theorem ArithmeticFunction.exists_sum_Icc_divisorPow_le {r : ℝ} (hr : 0 < r) : ∃ K > 0, ∀ y : ℝ, 1 ≤
@@ -818,6 +847,7 @@ theorem ArithmeticFunction.exists_sum_Icc_divisorPow_le {r : ℝ} (hr : 0 < r) :
       simpa using mul_le_mul hy (one_le_rpow h1log hr.le) zero_le_one hy_pos.le
     have hnn : 0 ≤ B * y * (1 + Real.log y) ^ r := by positivity
     linarith [hT_mono hy3.le, mul_le_mul_of_nonneg_left hlow (by linarith [hT_nn 3] : 0 ≤ T 3 + 1)]
+
 /-- Complex-norm form of `exists_sum_Icc_divisorPow_le`. -/
 theorem ArithmeticFunction.exists_norm_sum_Icc_divisorPow_ofReal_le {r : ℝ} (hr : 0 < r) : ∃ K > 0,
     ∀ y : ℝ, 1 ≤ y → ‖∑ n ∈ Icc 1 ⌊y⌋₊, divisorPow (r : ℂ) n‖ ≤ K * y * (1 + Real.log y) ^ r := by
@@ -825,7 +855,9 @@ theorem ArithmeticFunction.exists_norm_sum_Icc_divisorPow_ofReal_le {r : ℝ} (h
   refine ⟨K, hK, fun y hy ↦ (le_of_eq ?_).trans (h y hy)⟩
   simp only [← ofReal_divisorPow, ← ofReal_sum, norm_real]
   exact Real.norm_of_nonneg (sum_nonneg fun n _ ↦ divisorPow_nonneg hr.le n)
+
 /-! ### Quantitative Piltz Divisor-Power Theorem at Integer Orders -/
+
 /-- **Quantitative Piltz divisor-power theorem at integer orders**: for every integer $k \ge 1$,
 there exists $C > 0$ such that for all real $x \ge 2$,
 $\left|\sum_{n = 1}^{\lfloor x \rfloor} \tau_k(n) - \frac{1}{(k - 1)!}\,x (\log x)^{k - 1}\right|
@@ -896,6 +928,7 @@ theorem ArithmeticFunction.exists_abs_sum_Icc_divisorPow_natCast_sub_le {k : ℕ
         (x * ∑ d ∈ Icc 1 ⌊x⌋₊, divisorPow (m : ℝ) d / (d : ℝ) -
           (m.factorial : ℝ)⁻¹ * x * Real.log x ^ m) by ring]
     exact ((abs_add_le _ _).trans (add_le_add hfract hmain_sw)).trans_eq (by ring)
+
 /-- Specialization of `exists_abs_sum_Icc_divisorPow_natCast_sub_le` to the $k$-fold Piltz power
 $\zeta^k$ in `ArithmeticFunction ℕ`. -/
 theorem ArithmeticFunction.exists_abs_sum_Icc_zeta_pow_sub_le {k : ℕ} (hk : 1 ≤ k) : ∃ C > 0, ∀ x :
@@ -912,6 +945,7 @@ theorem ArithmeticFunction.exists_abs_sum_Icc_zeta_pow_sub_le {k : ℕ} (hk : 1 
       rw [Nat.cast_mul, ihj]; rcases eq_or_ne uv.2 0 with h0 | h0 <;> simp [h0]
   refine ⟨C, hC, fun x hx ↦ (le_of_eq ?_).trans (h x hx)⟩
   congr 2; rw [Nat.cast_sum]; exact sum_congr rfl fun n _ ↦ by rw [hpow k n, ← divisorPow_natCast]
+
 /-- Complex-cast form of `exists_abs_sum_Icc_divisorPow_natCast_sub_le`. -/
 theorem ArithmeticFunction.exists_norm_sum_Icc_divisorPow_natCast_complex_sub_le {k : ℕ} (hk : 1 ≤
     k) : ∃ C > 0, ∀ x : ℝ, 2 ≤ x → ‖(∑ n ∈ Icc 1 ⌊x⌋₊, divisorPow (k : ℂ) n) - ((k - 1).factorial :

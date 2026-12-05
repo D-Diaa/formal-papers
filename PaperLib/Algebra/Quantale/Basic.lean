@@ -568,15 +568,21 @@ instance instInfSet : InfSet (Subquantale Q) where
 instance instInhabited : Inhabited (Subquantale Q) := ⟨⊥⟩
 
 @[simp, norm_cast] theorem coe_top : ((⊤ : Subquantale Q) : Set Q) = Set.univ := rfl
+
 @[simp, norm_cast] theorem coe_bot : ((⊥ : Subquantale Q) : Set Q) = {⊥} := rfl
+
 @[simp, norm_cast] theorem coe_inf (S T : Subquantale Q) :
     ((S ⊓ T : Subquantale Q) : Set Q) = (S : Set Q) ∩ T := rfl
+
 @[simp, norm_cast] theorem coe_sInf (𝒯 : Set (Subquantale Q)) :
     ((sInf 𝒯 : Subquantale Q) : Set Q) = ⋂ T ∈ 𝒯, (T : Set Q) := rfl
 
 @[simp] theorem mem_top (a : Q) : a ∈ (⊤ : Subquantale Q) := trivial
+
 @[simp] theorem mem_bot {a : Q} : a ∈ (⊥ : Subquantale Q) ↔ a = ⊥ := Iff.rfl
+
 @[simp] theorem mem_inf {S T : Subquantale Q} {a : Q} : a ∈ S ⊓ T ↔ a ∈ S ∧ a ∈ T := Iff.rfl
+
 @[simp] theorem mem_sInf {𝒯 : Set (Subquantale Q)} {a : Q} :
     a ∈ sInf 𝒯 ↔ ∀ T ∈ 𝒯, a ∈ T := by
   rw [← SetLike.mem_coe, coe_sInf, Set.mem_iInter₂]; rfl
@@ -1087,6 +1093,7 @@ private noncomputable instance instCompleteDistribLattice_BoolQuantale :
   boolQuantaleEquiv.completeDistribLattice
 
 private noncomputable instance instMul_BoolQuantale : Mul BoolQuantale := ⟨(· ⊓ ·)⟩
+
 private noncomputable instance instOne_BoolQuantale : One BoolQuantale := ⟨⊤⟩
 
 private noncomputable instance instMonoid_BoolQuantale : Monoid BoolQuantale where
@@ -1127,6 +1134,7 @@ private noncomputable instance instCompleteDistribLattice_BoolProdQuantale :
   boolProdEquiv.completeDistribLattice
 
 private noncomputable instance instMul_BoolProdQuantale : Mul BoolProdQuantale := ⟨(· ⊓ ·)⟩
+
 private noncomputable instance instOne_BoolProdQuantale : One BoolProdQuantale := ⟨⊤⟩
 
 private noncomputable instance instMonoid_BoolProdQuantale : Monoid BoolProdQuantale where

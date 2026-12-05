@@ -57,17 +57,23 @@ noncomputable def pqExpBig (p q x : 𝕜) : 𝕜 := ∑' n : ℕ, pqExpBigTerm p
 
 theorem pqExpLittleTerm_def (p q x : 𝕜) (n : ℕ) :
     pqExpLittleTerm p q x n = (p ^ Nat.choose n 2 / pqFactorial p q n) * x ^ n := by rfl
+
 theorem pqExpBigTerm_def (p q x : 𝕜) (n : ℕ) :
     pqExpBigTerm p q x n = (q ^ Nat.choose n 2 / pqFactorial p q n) * x ^ n := by rfl
+
 theorem pqExpLittle_def (p q x : 𝕜) : pqExpLittle p q x = ∑' n, pqExpLittleTerm p q x n := by rfl
+
 theorem pqExpBig_def (p q x : 𝕜) : pqExpBig p q x = ∑' n, pqExpBigTerm p q x n := by rfl
 
 @[simp, grind =] theorem pqExpLittleTerm_zero_right (p q x : 𝕜) :
     pqExpLittleTerm p q x 0 = 1 := by simp [pqExpLittleTerm]
+
 @[simp, grind =] theorem pqExpBigTerm_zero_right (p q x : 𝕜) :
     pqExpBigTerm p q x 0 = 1 := by simp [pqExpBigTerm]
+
 @[simp, grind =] theorem pqExpLittleTerm_one_right (p q x : 𝕜) :
     pqExpLittleTerm p q x 1 = x := by simp [pqExpLittleTerm]
+
 @[simp, grind =] theorem pqExpBigTerm_one_right (p q x : 𝕜) :
     pqExpBigTerm p q x 1 = x := by simp [pqExpBigTerm]
 
@@ -85,6 +91,7 @@ theorem pqExpLittleTerm_eq_pqExpBigTerm_swap (p q x : 𝕜) (n : ℕ) :
 @[simp, grind =] theorem pqExpLittle_zero (p q : 𝕜) : pqExpLittle p q 0 = 1 := by
   rw [pqExpLittle_def, tsum_eq_single 0 fun n hn ↦ by simp [pqExpLittleTerm, zero_pow hn],
     pqExpLittleTerm_zero_right]
+
 /-- Value of $E_{p,q}$ at the origin: $E_{p,q}(0) = 1$. -/
 @[simp, grind =] theorem pqExpBig_zero (p q : 𝕜) : pqExpBig p q 0 = 1 := by
   rw [pqExpBig_def, tsum_eq_single 0 fun n hn ↦ by simp [pqExpBigTerm, zero_pow hn],
@@ -93,12 +100,14 @@ theorem pqExpLittleTerm_eq_pqExpBigTerm_swap (p q x : 𝕜) (n : ℕ) :
 /-- Base-exchange duality $E_{p,q}(x) = e_{q,p}(x)$. -/
 theorem pqExpBig_eq_pqExpLittle_swap (p q x : 𝕜) : pqExpBig p q x = pqExpLittle q p x := by
   simp only [pqExpBig_def, pqExpLittle_def, pqExpBigTerm_eq_pqExpLittleTerm_swap]
+
 /-- Base-exchange duality $e_{p,q}(x) = E_{q,p}(x)$. -/
 theorem pqExpLittle_eq_pqExpBig_swap (p q x : 𝕜) : pqExpLittle p q x = pqExpBig q p x :=
   (pqExpBig_eq_pqExpLittle_swap q p x).symm
 
 private lemma choose_succ_two (n : ℕ) : Nat.choose (n + 1) 2 = Nat.choose n 2 + n := by
   simp [Nat.choose_succ_succ, add_comm]
+
 private lemma norm_coeff_mul_pow_succ {a p q : 𝕜} (hpq : p ≠ q) (R : ℝ) (n : ℕ) :
     ‖a ^ Nat.choose (n + 1) 2 / pqFactorial p q (n + 1)‖ * R ^ (n + 1) =
       (‖a‖ ^ n * (‖p - q‖ * R) / ‖p ^ (n + 1) - q ^ (n + 1)‖) *

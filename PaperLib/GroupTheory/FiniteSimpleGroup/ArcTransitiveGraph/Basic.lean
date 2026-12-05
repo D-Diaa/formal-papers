@@ -50,6 +50,7 @@ are adjacent and no two-step segment backtracks ($\gamma_i \ne \gamma_j$ for $i 
 def IsSArc (Γ : SimpleGraph V) (s : ℕ) (γ : Fin (s + 1) → V) : Prop :=
   (∀ i : Fin s, Γ.Adj (γ i.castSucc) (γ i.succ)) ∧
     ∀ i j : Fin (s + 1), (i : ℕ) + 2 = (j : ℕ) → γ i ≠ γ j
+
 /-- Characterization unfolding `SimpleGraph.IsSArc`. -/
 lemma isSArc_iff {Γ : SimpleGraph V} {s : ℕ} {γ : Fin (s + 1) → V} :
     Γ.IsSArc s γ ↔ (∀ i : Fin s, Γ.Adj (γ i.castSucc) (γ i.succ)) ∧
@@ -77,13 +78,16 @@ lemma SArc.ext {s : ℕ} {γ₁ γ₂ : Γ.SArc s} (h : ∀ i : Fin (s + 1), γ�
 /-- Construct a bundled $s$-arc from a vertex tuple and an `IsSArc` proof. -/
 @[expose]
 def SArc.mk {s : ℕ} (γ : Fin (s + 1) → V) (hγ : Γ.IsSArc s γ) : Γ.SArc s := ⟨γ, hγ⟩
+
 /-- Evaluation of `SArc.mk γ hγ` at index `i`. -/
 @[simp, grind =]
 lemma SArc.mk_apply {s : ℕ} (γ : Fin (s + 1) → V) (hγ : Γ.IsSArc s γ) (i : Fin (s + 1)) :
     SArc.mk γ hγ i = γ i := rfl
+
 /-- Consecutive vertices along an $s$-arc are adjacent in $\Gamma$. -/
 lemma SArc.adj_castSucc_succ {s : ℕ} (γ : Γ.SArc s) (i : Fin s) :
     Γ.Adj (γ i.castSucc) (γ i.succ) := γ.2.1 i
+
 /-- Vertices at distance two along an $s$-arc are distinct. -/
 lemma SArc.ne_of_val_add_two_eq {s : ℕ} (γ : Γ.SArc s) {i j : Fin (s + 1)}
     (hij : (i : ℕ) + 2 = (j : ℕ)) : γ i ≠ γ j := γ.2.2 i j hij
@@ -93,6 +97,7 @@ lemma SArc.ne_of_val_add_two_eq {s : ℕ} (γ : Γ.SArc s) {i j : Fin (s + 1)}
 def SArc.truncate {s' s : ℕ} (hle : s' ≤ s) (γ : Γ.SArc s) : Γ.SArc s' :=
   ⟨fun i ↦ γ (i.castLE (Nat.add_le_add_right hle 1)),
     ⟨fun i ↦ γ.adj_castSucc_succ (i.castLE hle), fun _ _ hij ↦ γ.ne_of_val_add_two_eq hij⟩⟩
+
 /-- Vertex formula for `SArc.truncate`. -/
 @[simp, grind =]
 lemma SArc.truncate_apply {s' s : ℕ} (hle : s' ≤ s) (γ : Γ.SArc s) (i : Fin (s' + 1)) :
@@ -107,9 +112,11 @@ def SArc.reverse {s : ℕ} (γ : Γ.SArc s) : Γ.SArc s :=
       have hadj := (γ.adj_castSucc_succ i.rev).symm; rwa [h1, h2] at hadj,
     fun i j hij ↦ (γ.ne_of_val_add_two_eq (i := j.rev) (j := i.rev)
       (by simp only [Fin.val_rev]; omega)).symm⟩⟩
+
 /-- Vertex formula for `SArc.reverse`. -/
 @[simp, grind =]
 lemma SArc.reverse_apply {s : ℕ} (γ : Γ.SArc s) (i : Fin (s + 1)) : γ.reverse i = γ i.rev := rfl
+
 /-- Reversing an $s$-arc twice yields the original $s$-arc. -/
 @[simp, grind =]
 lemma SArc.reverse_reverse {s : ℕ} (γ : Γ.SArc s) : γ.reverse.reverse = γ :=
@@ -121,6 +128,7 @@ def SArc.shift {s : ℕ} (γ : Γ.SArc (s + 1)) : Γ.SArc s :=
   ⟨fun i ↦ γ i.succ, ⟨fun i ↦ by simpa only [Fin.succ_castSucc] using γ.adj_castSucc_succ i.succ,
     fun i j hij ↦ γ.ne_of_val_add_two_eq (i := i.succ) (j := j.succ)
       (by simp only [Fin.val_succ]; omega)⟩⟩
+
 /-- Vertex formula for `SArc.shift`. -/
 @[simp, grind =]
 lemma SArc.shift_apply {s : ℕ} (γ : Γ.SArc (s + 1)) (i : Fin (s + 1)) : γ.shift i = γ i.succ := rfl
@@ -142,18 +150,21 @@ def SArc.snoc {s : ℕ} (γ : Γ.SArc s) (w : V) (hadj : Γ.Adj (γ (Fin.last s)
       by_cases hj : (j : ℕ) < s + 1
       · simp only [hj, ↓reduceDIte]; exact γ.ne_of_val_add_two_eq hij
       · simp only [hj, ↓reduceDIte]; exact hne ⟨i, hi⟩ (by dsimp only; omega)⟩
+
 /-- Initial `s + 1` vertices of `SArc.snoc γ w ...` agree with `γ`. -/
 @[simp, grind =]
 lemma SArc.snoc_castSucc {s : ℕ} (γ : Γ.SArc s) (w : V) (hadj : Γ.Adj (γ (Fin.last s)) w)
     (hne : ∀ i : Fin (s + 1), (i : ℕ) + 1 = s → γ i ≠ w) (i : Fin (s + 1)) :
     SArc.snoc γ w hadj hne i.castSucc = γ i := by
   simp only [snoc, mk_apply, Fin.val_castSucc, i.isLt, ↓reduceDIte, Fin.eta]
+
 /-- Terminal vertex of `SArc.snoc γ w ...` equals `w`. -/
 @[simp, grind =]
 lemma SArc.snoc_last {s : ℕ} (γ : Γ.SArc s) (w : V) (hadj : Γ.Adj (γ (Fin.last s)) w)
     (hne : ∀ i : Fin (s + 1), (i : ℕ) + 1 = s → γ i ≠ w) :
     SArc.snoc γ w hadj hne (Fin.last (s + 1)) = w := by
   simp only [snoc, mk_apply, Fin.val_last, lt_self_iff_false, ↓reduceDIte]
+
 /-- Truncating `SArc.snoc γ w ...` to length `s` recovers `γ`. -/
 @[simp]
 lemma SArc.truncate_snoc {s : ℕ} (γ : Γ.SArc s) (w : V) (hadj : Γ.Adj (γ (Fin.last s)) w)
@@ -170,10 +181,12 @@ def Iso.mapSArc (φ : Γ ≃g Γ') (s : ℕ) : Γ.SArc s ≃ Γ'.SArc s where
     fun _ _ hij ↦ φ.symm.injective.ne (γ.ne_of_val_add_two_eq hij)⟩⟩
   left_inv γ := SArc.ext fun i ↦ φ.symm_apply_apply (γ i)
   right_inv γ := SArc.ext fun i ↦ φ.apply_symm_apply (γ i)
+
 /-- Evaluation of `φ.mapSArc s γ` at index `i`. -/
 @[simp, grind =]
 lemma Iso.mapSArc_apply (φ : Γ ≃g Γ') (s : ℕ) (γ : Γ.SArc s) (i : Fin (s + 1)) :
     φ.mapSArc s γ i = φ (γ i) := rfl
+
 /-- Evaluation of `(φ.mapSArc s).symm γ` at index `i`. -/
 @[simp, grind =]
 lemma Iso.mapSArc_symm_apply (φ : Γ ≃g Γ') (s : ℕ) (γ : Γ'.SArc s) (i : Fin (s + 1)) :
@@ -184,22 +197,27 @@ instance instMulActionIsoSArc (Γ : SimpleGraph V) (s : ℕ) : MulAction (Γ ≃
   smul φ γ := φ.mapSArc s γ
   one_smul _ := SArc.ext fun _ ↦ rfl
   mul_smul _ _ _ := SArc.ext fun _ ↦ rfl
+
 /-- Pointwise formula for the automorphism group action on an $s$-arc. -/
 @[simp, grind =]
 lemma iso_smul_sArc_apply {s : ℕ} (φ : Γ ≃g Γ) (γ : Γ.SArc s) (i : Fin (s + 1)) :
     (φ • γ) i = φ (γ i) := rfl
+
 /-- Pointwise formula for a subgroup action on an $s$-arc. -/
 @[simp, grind =]
 lemma subgroup_smul_sArc_apply {G : Subgroup (Γ ≃g Γ)} {s : ℕ} (g : G) (γ : Γ.SArc s)
     (i : Fin (s + 1)) : (g • γ) i = g.1 (γ i) := rfl
+
 /-- Equivariance of `SArc.truncate` under the subgroup action. -/
 @[simp]
 lemma SArc.truncate_smul {G : Subgroup (Γ ≃g Γ)} {s' s : ℕ} (hle : s' ≤ s) (g : G)
     (γ : Γ.SArc s) : (g • γ).truncate hle = g • γ.truncate hle := rfl
+
 /-- Equivariance of `SArc.reverse` under the subgroup action. -/
 @[simp]
 lemma SArc.reverse_smul {G : Subgroup (Γ ≃g Γ)} {s : ℕ} (g : G) (γ : Γ.SArc s) :
     (g • γ).reverse = g • γ.reverse := rfl
+
 /-- Equivariance of `SArc.shift` under the subgroup action. -/
 @[simp]
 lemma SArc.shift_smul {G : Subgroup (Γ ≃g Γ)} {s : ℕ} (g : G) (γ : Γ.SArc (s + 1)) :
@@ -215,6 +233,7 @@ $G \le (\Gamma \simeq_g \Gamma)$ acts pretransitively on $V$ and on $\Gamma.\mat
 def IsGroupSArcTransitive (Γ : SimpleGraph V) (G : Subgroup (Γ ≃g Γ)) (s : ℕ) : Prop :=
   1 ≤ s ∧ Nonempty (Γ.SArc s) ∧ MulAction.IsPretransitive G V ∧
     MulAction.IsPretransitive G (Γ.SArc s)
+
 /-- Characterization unfolding `SimpleGraph.IsGroupSArcTransitive`. -/
 lemma isGroupSArcTransitive_iff {G : Subgroup (Γ ≃g Γ)} {s : ℕ} :
     Γ.IsGroupSArcTransitive G s ↔ 1 ≤ s ∧ Nonempty (Γ.SArc s) ∧
@@ -223,6 +242,7 @@ lemma isGroupSArcTransitive_iff {G : Subgroup (Γ ≃g Γ)} {s : ℕ} :
 /-- $\Gamma$ is $s$-arc-transitive if it is $(\mathrm{Aut}(\Gamma), s)$-arc-transitive. -/
 @[expose]
 def IsSArcTransitive (Γ : SimpleGraph V) (s : ℕ) : Prop := Γ.IsGroupSArcTransitive ⊤ s
+
 /-- Characterization unfolding `SimpleGraph.IsSArcTransitive`. -/
 lemma isSArcTransitive_iff {s : ℕ} : Γ.IsSArcTransitive s ↔ Γ.IsGroupSArcTransitive ⊤ s := Iff.rfl
 
@@ -245,6 +265,7 @@ def Iso.autCongr (e : Γ ≃g Γ') : (Γ ≃g Γ) ≃* (Γ' ≃g Γ') where
   right_inv _ := RelIso.ext fun _ ↦ by simp only [RelIso.trans_apply, RelIso.apply_symm_apply]
   map_mul' _ _ := RelIso.ext fun _ ↦ by
     simp only [RelIso.coe_mul, Function.comp_apply, RelIso.trans_apply, RelIso.symm_apply_apply]
+
 /-- Evaluation of `e.autCongr φ` on a vertex `w`. -/
 @[simp, grind =]
 lemma Iso.autCongr_apply (e : Γ ≃g Γ') (φ : Γ ≃g Γ) (w : W) :
@@ -457,6 +478,7 @@ def IsBiQuasiprimitive (G α : Type*) [Group G] [MulAction G α] : Prop :=
   IsPretransitive G α ∧
     (∀ M : Subgroup G, M.Normal → M ≠ ⊥ → Nat.card (orbitRel.Quotient M α) ≤ 2) ∧
     ∃ M : Subgroup G, M.Normal ∧ M ≠ ⊥ ∧ Nat.card (orbitRel.Quotient M α) = 2
+
 /-- Characterization unfolding `MulAction.IsBiQuasiprimitive`. -/
 lemma isBiQuasiprimitive_iff (G α : Type*) [Group G] [MulAction G α] :
     IsBiQuasiprimitive G α ↔ IsPretransitive G α ∧
@@ -654,6 +676,7 @@ variable {Γ : SimpleGraph V} {G : Subgroup (Γ ≃g Γ)}
 lemma normalQuotient_adj (N : Subgroup G) (B B' : MulAction.orbitRel.Quotient N V) :
     (Γ.normalQuotient N).Adj B B' ↔
       B ≠ B' ∧ ∃ u v : V, ⟦u⟧ = B ∧ ⟦v⟧ = B' ∧ Γ.Adj u v := Iff.rfl
+
 /-- Distinct $N$-orbits connected by an edge of $\Gamma$ are adjacent in $\Gamma_N$. -/
 lemma normalQuotient_adj_mk_of_adj (N : Subgroup G) {u v : V} (hadj : Γ.Adj u v)
     (hne : (⟦u⟧ : MulAction.orbitRel.Quotient N V) ≠ ⟦v⟧) :
@@ -667,18 +690,21 @@ def normalQuotientActionKer (Γ : SimpleGraph V) {G : Subgroup (Γ ≃g Γ)} (N 
 /-- Normality of the action kernel `SimpleGraph.normalQuotientActionKer`. -/
 instance instNormalNormalQuotientActionKer (Γ : SimpleGraph V) {G : Subgroup (Γ ≃g Γ)}
     (N : Subgroup G) [N.Normal] : (Γ.normalQuotientActionKer N).Normal := MonoidHom.normal_ker _
+
 /-- Orbit-wise membership characterization for `SimpleGraph.normalQuotientActionKer`. -/
 @[simp, grind =]
 lemma mem_normalQuotientActionKer_iff (N : Subgroup G) [N.Normal] {g : G} :
     g ∈ Γ.normalQuotientActionKer N ↔ ∀ B : MulAction.orbitRel.Quotient N V, g • B = B := by
   simp only [normalQuotientActionKer, MonoidHom.mem_ker, Equiv.Perm.ext_iff,
     MulAction.toPermHom_apply, MulAction.toPerm_apply, Equiv.Perm.coe_one, id_eq]
+
 /-- Vertex-wise membership characterization for `SimpleGraph.normalQuotientActionKer`. -/
 lemma mem_normalQuotientActionKer_iff_forall_vert (N : Subgroup G) [N.Normal] {g : G} :
     g ∈ Γ.normalQuotientActionKer N ↔
       ∀ v : V, (⟦g • v⟧ : MulAction.orbitRel.Quotient N V) = ⟦v⟧ := by
   rw [mem_normalQuotientActionKer_iff]
   exact ⟨fun h v ↦ h ⟦v⟧, fun h B ↦ Quotient.inductionOn' B h⟩
+
 /-- The normal subgroup $N$ is contained in the action kernel $K$ on $V / N$. -/
 lemma le_normalQuotientActionKer (Γ : SimpleGraph V) {G : Subgroup (Γ ≃g Γ)}
     (N : Subgroup G) [N.Normal] : N ≤ Γ.normalQuotientActionKer N := fun g hg ↦
@@ -702,10 +728,12 @@ def normalQuotientAutHom (Γ : SimpleGraph V) {G : Subgroup (Γ ≃g Γ)} (N : S
                    normalQuotient_adj_smul_of_adj N g⁻¹ h, normalQuotient_adj_smul_of_adj N g⟩ }
   map_one' := RelIso.ext (one_smul G)
   map_mul' g₁ g₂ := RelIso.ext (mul_smul g₁ g₂)
+
 /-- Action of `Γ.normalQuotientAutHom N g` on an $N$-orbit vertex of $\Gamma_N$. -/
 @[simp, grind =]
 lemma normalQuotientAutHom_apply (N : Subgroup G) [N.Normal] (g : G)
     (B : MulAction.orbitRel.Quotient N V) : Γ.normalQuotientAutHom N g B = g • B := rfl
+
 /-- The kernel of `Γ.normalQuotientAutHom N` equals `Γ.normalQuotientActionKer N`. -/
 @[simp]
 lemma ker_normalQuotientAutHom (Γ : SimpleGraph V) {G : Subgroup (Γ ≃g Γ)} (N : Subgroup G)
@@ -718,6 +746,7 @@ lemma ker_normalQuotientAutHom (Γ : SimpleGraph V) {G : Subgroup (Γ ≃g Γ)} 
 def normalQuotientAutSubgroup (Γ : SimpleGraph V) {G : Subgroup (Γ ≃g Γ)} (N : Subgroup G)
     [N.Normal] : Subgroup (Γ.normalQuotient N ≃g Γ.normalQuotient N) :=
   (Γ.normalQuotientAutHom N).range
+
 /-- Membership characterization for `SimpleGraph.normalQuotientAutSubgroup`. -/
 @[simp, grind =]
 lemma mem_normalQuotientAutSubgroup_iff (N : Subgroup G) [N.Normal]
@@ -731,12 +760,14 @@ noncomputable def normalQuotientAutSubgroupMulEquiv (Γ : SimpleGraph V) {G : Su
     (G ⧸ Γ.normalQuotientActionKer N) ≃* Γ.normalQuotientAutSubgroup N :=
   (QuotientGroup.quotientMulEquivOfEq (Γ.ker_normalQuotientAutHom N).symm).trans
     (QuotientGroup.quotientKerEquivRange (Γ.normalQuotientAutHom N))
+
 /-- Forward evaluation of `Γ.normalQuotientAutSubgroupMulEquiv N` on cosets of $K$. -/
 @[simp, grind =]
 lemma normalQuotientAutSubgroupMulEquiv_mk_coe (N : Subgroup G) [N.Normal] (g : G) :
     ((Γ.normalQuotientAutSubgroupMulEquiv N (QuotientGroup.mk g) :
       Γ.normalQuotientAutSubgroup N) : Γ.normalQuotient N ≃g Γ.normalQuotient N) =
         Γ.normalQuotientAutHom N g := rfl
+
 /-- Inverse evaluation of `Γ.normalQuotientAutSubgroupMulEquiv N` on image automorphisms. -/
 @[simp]
 lemma normalQuotientAutSubgroupMulEquiv_symm_apply_coe (N : Subgroup G) [N.Normal] (g : G) :

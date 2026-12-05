@@ -355,11 +355,14 @@ theorem IsAxiom.bind (σ : V → WajsbergStarTerm W) {φ : WajsbergStarTerm V} (
 /-- Axiom schemas are closed under variable renaming `WajsbergStarTerm.map`. -/
 theorem IsAxiom.map (f : V → W) {φ : WajsbergStarTerm V} (h : IsAxiom φ) :
     IsAxiom (φ.map f) := by rw [WajsbergStarTerm.map_def]; exact h.bind _
+
 /-- Negative witness: the constant `1` is not an axiom schema instance. -/
 theorem not_isAxiom_one : ¬ IsAxiom (.one : WajsbergStarTerm V) := fun h ↦ by cases h
+
 /-- Negative witness: `⊥ = ¬1` is not an axiom schema instance. -/
 theorem not_isAxiom_bot : ¬ IsAxiom (WajsbergStarTerm.bot : WajsbergStarTerm V) := fun h ↦ by
   rw [WajsbergStarTerm.bot_def] at h; cases h
+
 /-- Negative witness: no bare propositional variable is an axiom schema instance. -/
 theorem not_isAxiom_var (x : V) : ¬ IsAxiom (.var x : WajsbergStarTerm V) := fun h ↦ by cases h
 
@@ -412,7 +415,9 @@ inductive Derivable {V : Type*} (Γ : Set (WajsbergStarTerm V)) : WajsbergStarTe
 
 /-- A formula `φ` is a *theorem* of $\mathcal{L}^*$ (`⊢_{L*} φ`) if it is derivable from `∅`. -/
 def IsTheorem {V : Type*} (φ : WajsbergStarTerm V) : Prop := Derivable ∅ φ
+
 theorem isTheorem_def {V : Type*} (φ : WajsbergStarTerm V) : IsTheorem φ = Derivable ∅ φ := rfl
+
 theorem isTheorem_iff {V : Type*} (φ : WajsbergStarTerm V) : IsTheorem φ ↔ Derivable ∅ φ := Iff.rfl
 
 section DerivableApi
@@ -462,9 +467,11 @@ theorem IsTheorem.bind (σ : V → WajsbergStarTerm W) {φ : WajsbergStarTerm V}
   rw [isTheorem_iff] at h ⊢
   have h1 := h.bind σ
   rwa [Set.image_empty] at h1
+
 /-- Theorems are closed under variable renaming. -/
 theorem IsTheorem.map (f : V → W) {φ : WajsbergStarTerm V} (h : IsTheorem φ) :
     IsTheorem (φ.map f) := by rw [WajsbergStarTerm.map_def]; exact h.bind _
+
 /-- Every theorem is derivable from any premise set `Γ`. -/
 theorem IsTheorem.derivable {φ : WajsbergStarTerm V} (h : IsTheorem φ) : Derivable Γ φ :=
   h.mono (Set.empty_subset Γ)
@@ -493,26 +500,33 @@ theorem derivable_iff_exists_finite {φ : WajsbergStarTerm V} :
 theorem derivable_imp_trans {p q r : WajsbergStarTerm V}
     (hpq : Derivable Γ (p.imp q)) (hqr : Derivable Γ (q.imp r)) : Derivable Γ (p.imp r) :=
   .mp (.trans hpq hqr) (.ax (.p2_rl (p.imp r) q))
+
 /-- Reflexivity of implication: `Γ ⊢ p → p`. -/
 theorem derivable_imp_refl (p : WajsbergStarTerm V) : Derivable Γ (p.imp p) :=
   derivable_imp_trans (.ax (.p2_lr p p)) (.ax (.p2_rl p p))
+
 /-- Syntactic positive part `p⁺ = (p → 1) → 1` is always derivable (instance of `(P4)`). -/
 theorem derivable_posPart (p : WajsbergStarTerm V) : Derivable Γ p.posPart := by
   rw [WajsbergStarTerm.posPart_def]; exact .ax (.p4 (p.imp .one))
+
 /-- Top constant `1` is always derivable. -/
 theorem derivable_one : Derivable Γ (.one : WajsbergStarTerm V) :=
   .mp (.ax (.p4 (WajsbergStarTerm.imp .one .one))) (.ax (.p2_rl .one .one))
+
 /-- Zero constant `0 = 1 → 1` is always derivable. -/
 theorem derivable_zero : Derivable Γ (WajsbergStarTerm.zero : WajsbergStarTerm V) := by
   rw [WajsbergStarTerm.zero_def]; exact derivable_imp_refl .one
+
 /-- Eliminating or introducing a leading self-implication: `Γ ⊢ (p → p) → q ↔ Γ ⊢ q`. -/
 theorem derivable_self_imp_imp_iff (p q : WajsbergStarTerm V) :
     Derivable Γ ((p.imp p).imp q) ↔ Derivable Γ q :=
   ⟨fun h ↦ .mp h (.ax (.p2_rl q p)), fun h ↦ .mp h (.ax (.p2_lr q p))⟩
+
 /-- Eliminating or introducing a leading zero antecedent: `Γ ⊢ 0 → q ↔ Γ ⊢ q`. -/
 theorem derivable_zero_imp_iff (q : WajsbergStarTerm V) :
     Derivable Γ (WajsbergStarTerm.zero.imp q) ↔ Derivable Γ q := by
   rw [WajsbergStarTerm.zero_def]; exact derivable_self_imp_imp_iff .one q
+
 /-- Specialized to empty premises: `∅ ⊢ (p → p) → q ↔ ∅ ⊢ q`. -/
 theorem derivable_imp_iff_derivable_of_empty (p q : WajsbergStarTerm V) :
     Derivable (∅ : Set (WajsbergStarTerm V)) ((p.imp p).imp q) ↔
@@ -526,8 +540,10 @@ end DerivableApi
 def ProvablyEquiv {V : Type*} (Γ : Set (WajsbergStarTerm V))
     (p q : WajsbergStarTerm V) : Prop :=
   Derivable Γ (p.imp q) ∧ Derivable Γ (q.imp p)
+
 theorem provablyEquiv_def {V : Type*} (Γ : Set (WajsbergStarTerm V)) (p q : WajsbergStarTerm V) :
     ProvablyEquiv Γ p q = (Derivable Γ (p.imp q) ∧ Derivable Γ (q.imp p)) := rfl
+
 theorem provablyEquiv_iff {V : Type*} (Γ : Set (WajsbergStarTerm V)) (p q : WajsbergStarTerm V) :
     ProvablyEquiv Γ p q ↔ Derivable Γ (p.imp q) ∧ Derivable Γ (q.imp p) := Iff.rfl
 
@@ -539,36 +555,45 @@ namespace ProvablyEquiv
 /-- Reflexivity of provable equivalence. -/
 theorem refl (p : WajsbergStarTerm V) : ProvablyEquiv Γ p p :=
   ⟨derivable_imp_refl p, derivable_imp_refl p⟩
+
 /-- Symmetry of provable equivalence. -/
 theorem symm {p q : WajsbergStarTerm V} (h : ProvablyEquiv Γ p q) : ProvablyEquiv Γ q p :=
   ⟨h.2, h.1⟩
+
 /-- Transitivity of provable equivalence. -/
 theorem trans {p q r : WajsbergStarTerm V} (h1 : ProvablyEquiv Γ p q)
     (h2 : ProvablyEquiv Γ q r) : ProvablyEquiv Γ p r :=
   ⟨derivable_imp_trans h1.1 h2.1, derivable_imp_trans h2.2 h1.2⟩
+
 /-- Congruence of provable equivalence under negation via `(P1)` and `(R1)`. -/
 theorem neg {p q : WajsbergStarTerm V} (h : ProvablyEquiv Γ p q) :
     ProvablyEquiv Γ p.neg q.neg :=
   ⟨.mp h.2 (.ax (.p1_lr q p)), .mp h.1 (.ax (.p1_lr p q))⟩
+
 /-- Congruence of provable equivalence under implication via `(R2)`. -/
 theorem imp {p₁ p₂ q₁ q₂ : WajsbergStarTerm V} (hp : ProvablyEquiv Γ p₁ p₂)
     (hq : ProvablyEquiv Γ q₁ q₂) : ProvablyEquiv Γ (p₁.imp q₁) (p₂.imp q₂) :=
   ⟨.trans hp.2 hq.1, .trans hp.1 hq.2⟩
+
 /-- Provably equivalent formulas have the same derivability status. -/
 theorem derivable_iff {p q : WajsbergStarTerm V} (h : ProvablyEquiv Γ p q) :
     Derivable Γ p ↔ Derivable Γ q :=
   ⟨fun hp ↦ .mp hp h.1, fun hq ↦ .mp hq h.2⟩
+
 /-- Congruence of provable equivalence under `posPart`. -/
 theorem posPart {p q : WajsbergStarTerm V} (h : ProvablyEquiv Γ p q) :
     ProvablyEquiv Γ p.posPart q.posPart := (h.imp (.refl _)).imp (.refl _)
+
 /-- Congruence of provable equivalence under `negPart`. -/
 theorem negPart {p q : WajsbergStarTerm V} (h : ProvablyEquiv Γ p q) :
     ProvablyEquiv Γ p.negPart q.negPart := (h.imp (.refl _)).imp (.refl _)
+
 /-- Congruence of provable equivalence under `sup`. -/
 theorem sup {p₁ p₂ q₁ q₂ : WajsbergStarTerm V} (hp : ProvablyEquiv Γ p₁ p₂)
     (hq : ProvablyEquiv Γ q₁ q₂) : ProvablyEquiv Γ (p₁.sup q₁) (p₂.sup q₂) :=
   ((hp.posPart.imp hq.posPart).posPart.imp hp.neg.negPart).imp
     ((hq.negPart.imp hp.negPart).negPart.imp hp.negPart)
+
 /-- Double negation involution: `¬¬p ≡_Γ p`. -/
 theorem neg_neg (p : WajsbergStarTerm V) : ProvablyEquiv Γ p.neg.neg p := by
   let z : WajsbergStarTerm V := .imp .one .one
@@ -579,6 +604,7 @@ theorem neg_neg (p : WajsbergStarTerm V) : ProvablyEquiv Γ p.neg.neg p := by
   have hz : ProvablyEquiv Γ z.neg z := ⟨.ax (.p3_lr .one .one), .ax (.p3_rl .one .one)⟩
   exact (((hw4 p.neg.neg).symm.trans ((hz.neg.trans hz).symm.imp (.refl _))).trans
     ((hw1 p.neg z.neg).symm.trans (hw1 z p).symm)).trans (hw4 p)
+
 /-- Commutativity of syntactic join: `p ∨ q ≡_Γ q ∨ p`. -/
 theorem sup_comm (p q : WajsbergStarTerm V) : ProvablyEquiv Γ (p.sup q) (q.sup p) := by
   let z : WajsbergStarTerm V := .imp .one .one
@@ -592,6 +618,7 @@ end ProvablyEquiv
 def lindenbaumSetoid (Γ : Set (WajsbergStarTerm V)) : Setoid (WajsbergStarTerm V) where
   r := ProvablyEquiv Γ
   iseqv := ⟨ProvablyEquiv.refl, fun h ↦ h.symm, fun h1 h2 ↦ h1.trans h2⟩
+
 theorem lindenbaumSetoid_rel (Γ : Set (WajsbergStarTerm V)) (p q : WajsbergStarTerm V) :
     (lindenbaumSetoid Γ).r p q ↔ ProvablyEquiv Γ p q := Iff.rfl
 
@@ -602,11 +629,14 @@ namespace LindenbaumAlgebra
 /-- Quotient projection `φ ↦ ⟦φ⟧` into `LindenbaumAlgebra Γ`. -/
 def mk (Γ : Set (WajsbergStarTerm V)) (φ : WajsbergStarTerm V) : LindenbaumAlgebra Γ :=
   Quotient.mk (lindenbaumSetoid Γ) φ
+
 theorem mk_def (Γ : Set (WajsbergStarTerm V)) (φ : WajsbergStarTerm V) :
     mk Γ φ = Quotient.mk (lindenbaumSetoid Γ) φ := rfl
+
 /-- Equality in `LindenbaumAlgebra Γ` is equivalent to `ProvablyEquiv Γ`. -/
 theorem mk_eq_iff (p q : WajsbergStarTerm V) : mk Γ p = mk Γ q ↔ ProvablyEquiv Γ p q :=
   ⟨fun h ↦ Quotient.exact h, fun h ↦ Quotient.sound h⟩
+
 /-- Induction principle on `LindenbaumAlgebra Γ`. -/
 theorem ind {P : LindenbaumAlgebra Γ → Prop} (h : ∀ φ, P (mk Γ φ)) : ∀ x, P x := Quotient.ind h
 
@@ -659,11 +689,17 @@ instance instWajsbergStarAlgebra (Γ : Set (WajsbergStarTerm V)) :
 section SimpLemmas
 variable (p q : WajsbergStarTerm V)
 @[simp, grind =] theorem wsImp_mk : wsImp (mk Γ p) (mk Γ q) = mk Γ (p.imp q) := rfl
+
 @[simp, grind =] theorem wsNeg_mk : wsNeg (mk Γ p) = mk Γ p.neg := rfl
+
 @[simp] theorem wsOne_eq_mk : (wsOne : LindenbaumAlgebra Γ) = mk Γ .one := rfl
+
 @[simp] theorem wsZero_eq_mk : (wsZero : LindenbaumAlgebra Γ) = mk Γ .zero := rfl
+
 @[simp, grind =] theorem posPart_mk : WajsbergStarAlgebra.posPart (mk Γ p) = mk Γ p.posPart := rfl
+
 @[simp, grind =] theorem negPart_mk : WajsbergStarAlgebra.negPart (mk Γ p) = mk Γ p.negPart := rfl
+
 @[simp, grind =] theorem wsSup_mk : wsSup (mk Γ p) (mk Γ q) = mk Γ (p.sup q) := rfl
 end SimpLemmas
 end LindenbaumAlgebra
@@ -672,6 +708,7 @@ end LindenbaumAlgebra
 `LindenbaumAlgebra Γ`. -/
 def canonVal (Γ : Set (WajsbergStarTerm V)) (x : V) : LindenbaumAlgebra Γ :=
   LindenbaumAlgebra.mk Γ (.var x)
+
 theorem canonVal_def (Γ : Set (WajsbergStarTerm V)) (x : V) :
     canonVal Γ x = LindenbaumAlgebra.mk Γ (.var x) := rfl
 

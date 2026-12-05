@@ -58,10 +58,13 @@ open Multiplicative (ofAdd)
 universe u
 
 private abbrev FTG (C : Type u) [Field C] := FiniteTypeCommHopfAlgCat.{u, u} C
+
 private abbrev Der (C X : Type u) [Field C] [CommRing X] [Bialgebra C X] :=
   Derivation C X (CounitAlgebra C X C)
+
 private noncomputable abbrev toMult (C : Type u) [Field C] :=
   (AddMonoidAlgebra.toMultiplicativeBialgEquiv C C ℤ).toBialgHom
+
 private noncomputable abbrev cotEqv (C H : Type u) [Field C] [CommRing H] [Bialgebra C H] :=
   Derivation.cotangentLinearEquiv (R := C) (A := H) (B := C)
 

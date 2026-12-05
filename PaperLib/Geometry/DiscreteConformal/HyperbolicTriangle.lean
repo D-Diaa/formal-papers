@@ -58,23 +58,37 @@ def triNext : Fin 3 → Fin 3 | 0 => 1 | 1 => 2 | 2 => 0
 def triPrev : Fin 3 → Fin 3 | 0 => 2 | 1 => 0 | 2 => 1
 
 lemma triNext_def (k : Fin 3) : triNext k = match k with | 0 => 1 | 1 => 2 | 2 => 0 := rfl
+
 lemma triPrev_def (k : Fin 3) : triPrev k = match k with | 0 => 2 | 1 => 0 | 2 => 1 := rfl
+
 @[simp, grind =] lemma triNext_zero : triNext 0 = 1 := rfl
+
 @[simp, grind =] lemma triNext_one : triNext 1 = 2 := rfl
+
 @[simp, grind =] lemma triNext_two : triNext 2 = 0 := rfl
+
 @[simp, grind =] lemma triPrev_zero : triPrev 0 = 2 := rfl
+
 @[simp, grind =] lemma triPrev_one : triPrev 1 = 0 := rfl
+
 @[simp, grind =] lemma triPrev_two : triPrev 2 = 1 := rfl
+
 @[simp, grind =] lemma triPrev_triNext (k : Fin 3) : triPrev (triNext k) = k := by
   fin_cases k <;> rfl
+
 @[simp, grind =] lemma triNext_triPrev (k : Fin 3) : triNext (triPrev k) = k := by
   fin_cases k <;> rfl
+
 @[simp, grind =] lemma triNext_triNext (k : Fin 3) : triNext (triNext k) = triPrev k := by
   fin_cases k <;> rfl
+
 @[simp, grind =] lemma triPrev_triPrev (k : Fin 3) : triPrev (triPrev k) = triNext k := by
   fin_cases k <;> rfl
+
 lemma triNext_ne_self (k : Fin 3) : triNext k ≠ k := by fin_cases k <;> decide
+
 lemma triPrev_ne_self (k : Fin 3) : triPrev k ≠ k := by fin_cases k <;> decide
+
 lemma triNext_ne_triPrev (k : Fin 3) : triNext k ≠ triPrev k := by fin_cases k <;> decide
 
 /-- The unique third vertex of `Fin 3` opposite the distinct pair `{i, j}` (defaulting to `-2i`
@@ -82,14 +96,19 @@ when `i = j`). -/
 def triOther (i j : Fin 3) : Fin 3 := -(i + j)
 
 lemma triOther_def (i j : Fin 3) : triOther i j = -(i + j) := rfl
+
 lemma triOther_comm (i j : Fin 3) : triOther i j = triOther j i := by
   rw [triOther_def, triOther_def, add_comm]
+
 @[simp, grind =] lemma triOther_triNext_triPrev (k : Fin 3) :
     triOther (triNext k) (triPrev k) = k := by fin_cases k <;> rfl
+
 @[simp, grind =] lemma triOther_triPrev_triNext (k : Fin 3) :
     triOther (triPrev k) (triNext k) = k := by fin_cases k <;> rfl
+
 private lemma triOther_ne_left {i j : Fin 3} (hij : i ≠ j) : triOther i j ≠ i := by
   revert hij; fin_cases i <;> fin_cases j <;> decide
+
 private lemma triOther_ne_right {i j : Fin 3} (hij : i ≠ j) : triOther i j ≠ j := by
   revert hij; fin_cases i <;> fin_cases j <;> decide
 
@@ -115,9 +134,12 @@ lemma unordered_triNext_triPrev_perm (σ : Equiv.Perm (Fin 3)) (k : Fin 3) :
 /-- Domain condition for hyperbolic conformal factors `u : Fin 3 → ℝ` with vertex weights
 `ε : Fin 3 → ℝ`: whenever `ε i = 1`, `u i < 0`. -/
 def HyperParamValid (ε u : Fin 3 → ℝ) : Prop := ∀ i, ε i = 1 → u i < 0
+
 lemma hyperParamValid_def (ε u : Fin 3 → ℝ) : HyperParamValid ε u = (∀ i, ε i = 1 → u i < 0) := rfl
+
 @[simp, grind =] lemma hyperParamValid_iff {ε u : Fin 3 → ℝ} :
     HyperParamValid ε u ↔ ∀ i, ε i = 1 → u i < 0 := Iff.rfl
+
 @[grind =] lemma hyperParamValid_perm (σ : Equiv.Perm (Fin 3)) {ε u : Fin 3 → ℝ} :
     HyperParamValid (ε ∘ σ) (u ∘ σ) ↔ HyperParamValid ε u :=
   ⟨fun h i hi ↦ by simpa using h (σ.symm i) (by simpa using hi), fun h i hi ↦ h (σ i) hi⟩
@@ -136,15 +158,20 @@ noncomputable def hyperVertexSinh (ε t : ℝ) : ℝ :=
 
 lemma hyperVertexCosh_def (ε t : ℝ) :
     hyperVertexCosh ε t = (1 + ε * Real.exp (2 * t)) / (1 - ε * Real.exp (2 * t)) := rfl
+
 lemma hyperVertexSinh_def (ε t : ℝ) :
     hyperVertexSinh ε t = (1 + ε) * Real.exp t / (1 - ε * Real.exp (2 * t)) := rfl
+
 @[simp, grind =] lemma hyperVertexCosh_zero (t : ℝ) : hyperVertexCosh 0 t = 1 := by
   simp [hyperVertexCosh]
+
 @[simp, grind =] lemma hyperVertexSinh_zero (t : ℝ) : hyperVertexSinh 0 t = Real.exp t := by
   simp [hyperVertexSinh]
+
 lemma hyperVertexCosh_one (t : ℝ) :
     hyperVertexCosh 1 t = (1 + Real.exp (2 * t)) / (1 - Real.exp (2 * t)) := by
   simp [hyperVertexCosh]
+
 lemma hyperVertexSinh_one (t : ℝ) :
     hyperVertexSinh 1 t = 2 * Real.exp t / (1 - Real.exp (2 * t)) := by
   rw [hyperVertexSinh_def]; ring
@@ -243,8 +270,10 @@ lemma hyperCoshEdgeLen_eq_of_other {ε η u : Fin 3 → ℝ} {i j : Fin 3} (hij 
 $k \in \mathrm{Fin}\, 3$. -/
 noncomputable def hyperEdgeLen (ε η u : Fin 3 → ℝ) (k : Fin 3) : ℝ :=
   Real.arcosh (hyperCoshEdgeLen ε η u k)
+
 lemma hyperEdgeLen_def (ε η u : Fin 3 → ℝ) (k : Fin 3) :
     hyperEdgeLen ε η u k = Real.arcosh (hyperCoshEdgeLen ε η u k) := rfl
+
 @[simp, grind =] lemma hyperEdgeLen_perm (σ : Equiv.Perm (Fin 3)) (ε η u : Fin 3 → ℝ) (k : Fin 3) :
     hyperEdgeLen (ε ∘ σ) (η ∘ σ) (u ∘ σ) k = hyperEdgeLen ε η u (σ k) := by
   rw [hyperEdgeLen_def, hyperEdgeLen_def, hyperCoshEdgeLen_perm]
@@ -417,6 +446,7 @@ theorem isHyperTriAdmissible_iff_hyperGramDet_pos {ε η u : Fin 3 → ℝ} :
 lemma IsHyperTriAdmissible.hyperGramDet_pos {ε η u : Fin 3 → ℝ}
     (hu : IsHyperTriAdmissible ε η u) : 0 < hyperGramDet ε η u :=
   (isHyperTriAdmissible_iff_hyperGramDet_pos.mp hu).2.2
+
 lemma IsHyperTriAdmissible.hyperEdgeLen_pos {ε η u : Fin 3 → ℝ}
     (hu : IsHyperTriAdmissible ε η u) (k : Fin 3) : 0 < hyperEdgeLen ε η u k :=
   Real.arcosh_pos (hu.2.1 k)
@@ -483,12 +513,14 @@ lemma hyperCosAngle_def (ε η u : Fin 3 → ℝ) (i : Fin 3) :
 hyperbolic law of cosines as `Real.arccos (hyperCosAngle ε η u i)`. -/
 noncomputable def hyperAngle (ε η u : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
   Real.arccos (hyperCosAngle ε η u i)
+
 lemma hyperAngle_def (ε η u : Fin 3 → ℝ) (i : Fin 3) :
     hyperAngle ε η u i = Real.arccos (hyperCosAngle ε η u i) := rfl
 
 /-- Hyperbolic triangle area (Gauss–Bonnet angular defect)
 $\mathrm{Area}(u) = \pi - \sum_{i : \mathrm{Fin}\, 3} \theta_i(u)$. -/
 noncomputable def hyperArea (ε η u : Fin 3 → ℝ) : ℝ := Real.pi - ∑ i : Fin 3, hyperAngle ε η u i
+
 lemma hyperArea_def (ε η u : Fin 3 → ℝ) :
     hyperArea ε η u = Real.pi - ∑ i : Fin 3, hyperAngle ε η u i := rfl
 

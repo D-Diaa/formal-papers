@@ -40,9 +40,11 @@ namespace CatalanFoundation
 /-- Signed-integer solution `(x, y)` to `x ^ p - y ^ q = 1` with odd primes `p, q`. -/
 @[expose] def IsCatalanPrimeSol (x y : ℤ) (p q : ℕ) : Prop :=
   p.Prime ∧ q.Prime ∧ p ≠ 2 ∧ q ≠ 2 ∧ x ≠ 0 ∧ y ≠ 0 ∧ x ^ p - y ^ q = 1
+
 /-- Definitional unfolding of `IsCatalanPrimeSol`. -/
 theorem isCatalanPrimeSol_def (x y : ℤ) (p q : ℕ) : IsCatalanPrimeSol x y p q =
     (p.Prime ∧ q.Prime ∧ p ≠ 2 ∧ q ≠ 2 ∧ x ≠ 0 ∧ y ≠ 0 ∧ x ^ p - y ^ q = 1) := rfl
+
 /-- Logical characterization of `IsCatalanPrimeSol`. -/
 theorem isCatalanPrimeSol_iff (x y : ℤ) (p q : ℕ) : IsCatalanPrimeSol x y p q ↔
     p.Prime ∧ q.Prime ∧ p ≠ 2 ∧ q ≠ 2 ∧ x ≠ 0 ∧ y ≠ 0 ∧ x ^ p - y ^ q = 1 := Iff.rfl
@@ -50,9 +52,11 @@ theorem isCatalanPrimeSol_iff (x y : ℤ) (p q : ℕ) : IsCatalanPrimeSol x y p 
 /-- Positive natural-number solution `(x, y)` to `x ^ p = y ^ q + 1` with odd primes `p, q`. -/
 @[expose] def IsPositiveCatalanPrimeSol (x y p q : ℕ) : Prop :=
   p.Prime ∧ q.Prime ∧ p ≠ 2 ∧ q ≠ 2 ∧ 0 < x ∧ 0 < y ∧ x ^ p = y ^ q + 1
+
 /-- Definitional unfolding of `IsPositiveCatalanPrimeSol`. -/
 theorem isPositiveCatalanPrimeSol_def (x y p q : ℕ) : IsPositiveCatalanPrimeSol x y p q =
     (p.Prime ∧ q.Prime ∧ p ≠ 2 ∧ q ≠ 2 ∧ 0 < x ∧ 0 < y ∧ x ^ p = y ^ q + 1) := rfl
+
 /-- Logical characterization of `IsPositiveCatalanPrimeSol`. -/
 theorem isPositiveCatalanPrimeSol_iff (x y p q : ℕ) :
     IsPositiveCatalanPrimeSol x y p q ↔
@@ -144,11 +148,13 @@ private theorem exists_pow_of_coprime_mul_eq_pow {A B y q : ℕ}
   refine ⟨d.toNat, e.toNat, by zify; rwa [Int.toNat_of_nonneg hd0],
     by zify; rwa [Int.toNat_of_nonneg he0], (Nat.pow_left_inj hq.pos.ne').mp ?_⟩
   rw [mul_pow]; zify; rw [Int.toNat_of_nonneg hd0, Int.toNat_of_nonneg he0, ← hd, ← he, hmul_z]
+
 private theorem gcd_sub_one_pow_sub_one_div_dvd {x p : ℕ} (hx : 1 < x) :
     Nat.gcd (x - 1) ((x ^ p - 1) / (x - 1)) ∣ p :=
   (Nat.ModEq.dvd_iff (Nat.pow_sub_one_div_modEq_of_modEq_one hx
     ((Nat.modEq_iff_dvd' (by omega)).mpr (Nat.gcd_dvd_left _ _)).symm p) (dvd_refl _)).mp
     (Nat.gcd_dvd_right _ _)
+
 private theorem prime_dvd_sub_one_of_dvd_pow_sub_one {x p : ℕ}
     (hp : p.Prime) (hx : 1 ≤ x) (hdvd : p ∣ x ^ p - 1) : p ∣ x - 1 := by
   have : Fact p.Prime := ⟨hp⟩
@@ -156,6 +162,7 @@ private theorem prime_dvd_sub_one_of_dvd_pow_sub_one {x p : ℕ}
   rw [Nat.cast_sub (Nat.one_le_pow p x hx), Nat.cast_pow, Nat.cast_one, sub_eq_zero] at hz
   exact (ZMod.natCast_eq_zero_iff _ _).mp
     (by rw [Nat.cast_sub hx, Nat.cast_one, ← ZMod.pow_card (x : ZMod p), hz, sub_self])
+
 private theorem prime_dvd_add_one_of_dvd_pow_add_one {y q : ℕ}
     (hq : q.Prime) (hdvd : q ∣ y ^ q + 1) : q ∣ y + 1 := by
   have : Fact q.Prime := ⟨hq⟩
@@ -163,6 +170,7 @@ private theorem prime_dvd_add_one_of_dvd_pow_add_one {y q : ℕ}
   rw [Nat.cast_add, Nat.cast_pow, Nat.cast_one, add_eq_zero_iff_eq_neg] at hz
   exact (ZMod.natCast_eq_zero_iff _ _).mp
     (by rw [Nat.cast_add, Nat.cast_one, ← ZMod.pow_card (y : ZMod q), hz, neg_add_cancel])
+
 private theorem int_modEq_sum {ι : Type*} {s : Finset ι} {f g : ι → ℤ} {m : ℤ}
     (h : ∀ i ∈ s, f i ≡ g i [ZMOD m]) : ∑ i ∈ s, f i ≡ ∑ i ∈ s, g i [ZMOD m] := by
   classical
@@ -171,14 +179,17 @@ private theorem int_modEq_sum {ι : Type*} {s : Finset ι} {f g : ι → ℤ} {m
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact (h a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
+
 private theorem alt_geom_sum_int (y : ℕ) {q : ℕ} (hq : Odd q) :
     ((y : ℤ) + 1) * (∑ i ∈ Finset.range q, (-(y : ℤ)) ^ i) = (y : ℤ) ^ q + 1 := by
   rw [Finset.mul_sum, Finset.sum_congr rfl fun i _ ↦ (by ring :
     ((y : ℤ) + 1) * (-(y : ℤ)) ^ i = (-(y : ℤ)) ^ i - (-(y : ℤ)) ^ (i + 1)),
     Finset.sum_range_sub' (fun i ↦ (-(y : ℤ)) ^ i) q, pow_zero, hq.neg_pow]; ring
+
 private theorem mul_pow_add_one_div (y : ℕ) {q : ℕ} (hq : Odd q) :
     (y + 1) * ((y ^ q + 1) / (y + 1)) = y ^ q + 1 :=
   Nat.mul_div_cancel' (by simpa [one_pow] using hq.nat_add_dvd_pow_add_pow y 1)
+
 private theorem gcd_add_one_pow_add_one_div_dvd (y : ℕ) {q : ℕ} (hq : Odd q) :
     Nat.gcd (y + 1) ((y ^ q + 1) / (y + 1)) ∣ q := by
   set R := (y ^ q + 1) / (y + 1); set d := Nat.gcd (y + 1) R
@@ -193,6 +204,7 @@ private theorem gcd_add_one_pow_add_one_div_dvd (y : ℕ) {q : ℕ} (hq : Odd q)
     have hsum := int_modEq_sum (s := Finset.range q) fun i _ ↦ by simpa using hmod_y.pow i
     simpa [Finset.sum_const, Finset.card_range] using hsum
   exact_mod_cast (Int.ModEq.dvd_iff hmod_R).mp (by exact_mod_cast Nat.gcd_dvd_right (y + 1) R)
+
 private theorem lt_pow_add_one_div {y q : ℕ} (hy : 3 ≤ y) (hq : 3 ≤ q) (hq_odd : Odd q) :
     q < (y ^ q + 1) / (y + 1) := by
   have h2q : 2 * q < 3 ^ (q - 1) := by
@@ -204,6 +216,7 @@ private theorem lt_pow_add_one_div {y q : ℕ} (hy : 3 ≤ y) (hq : 3 ≤ q) (hq
   rw [← pow_succ', Nat.sub_add_cancel (by omega)] at h1
   exact (Nat.lt_div_iff_mul_lt' (by simpa [one_pow] using hq_odd.nat_add_dvd_pow_add_pow y 1)
     q).mpr (by nlinarith)
+
 private theorem coprime_mul_not_dvd_pow {A R y p q : ℕ}
     (hp : p.Prime) (hq : Odd q) (hA : 1 < A) (hR : 1 < R) (hgcd : Nat.gcd A R ∣ p)
     (hndvd : ¬ p ∣ y) (hmul : A * R = y ^ q) :
@@ -219,6 +232,7 @@ private theorem coprime_mul_not_dvd_pow {A R y p q : ℕ}
       ((Nat.coprime_pow_right_iff hq.pos _ _).mp (ha ▸ hu ▸ hcop)),
     fun hd ↦ hndvd (hy ▸ dvd_mul_of_dvd_left hd u),
     fun hd ↦ hndvd (hy ▸ dvd_mul_of_dvd_right hd a), ha, hu, hy⟩
+
 private theorem coprime_mul_exact_prime_pow {A R y p q : ℕ}
     (hp : p.Prime) (hq : Odd q) (hA : 1 < A) (hpR : p ∣ R) (hnp2R : ¬ p ^ 2 ∣ R)
     (hgcd : Nat.gcd A R ∣ p) (hRgt : p < R) (hmul : A * R = y ^ q) :
@@ -692,6 +706,7 @@ private theorem sum_range_one_add_pow_modEq_int (d : ℤ) {p : ℕ} (hp : Odd p)
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
       ← Finset.sum_mul, htri]; ring
   exact (heval ▸ hsum1).trans (Int.modEq_iff_dvd.mpr ⟨-k, by ring⟩)
+
 private theorem cancel_mul_left_modEq_nat {p m d : ℕ} (hp : 0 < p)
     (h : (p : ℤ) * (m : ℤ) ≡ (p : ℤ) [ZMOD (p : ℤ) * (d : ℤ)]) : m ≡ 1 [MOD d] := by
   refine Int.natCast_modEq_iff.mp (Int.modEq_iff_dvd.mpr ?_)

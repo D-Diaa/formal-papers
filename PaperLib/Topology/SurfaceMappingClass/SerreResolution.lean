@@ -34,6 +34,7 @@ open LinearMap (comp_apply comp_assoc id_comp comp_id range ker mem_range mem_ke
 open PaperLib.Algebra.Homology
 
 private abbrev MA (H : Type) := MonoidAlgebra ℤ H
+
 private noncomputable abbrev aug (H : Type) [Monoid H] := MonoidAlgebra.augmentation ℤ H
 
 private theorem aug_eq_augHom (H : Type) [Monoid H] (r : MA H) :
@@ -59,13 +60,18 @@ private structure ExtCtx : Type 1 where
 instance instGroupExtCtx (c : ExtCtx) : Group c.G := c.instG
 
 private abbrev ExtCtx.E (c : ExtCtx) : Type := CyclicExt c.θ c.z c.p c.hp.pos c.hθz c.hθp
+
 private abbrev ExtCtx.RE (c : ExtCtx) : Type := MA c.E
+
 private abbrev ExtCtx.gen (c : ExtCtx) : c.E := CyclicExt.gen c.hp.one_lt
+
 private noncomputable abbrev ExtCtx.inlRH (c : ExtCtx) : MA c.G →+* c.RE :=
   MonoidAlgebra.mapDomainRingHom ℤ
     (CyclicExt.inl (hn := c.hp.pos) (hθz := c.hθz) (hθn := c.hθp))
+
 private noncomputable abbrev θRH {G : Type} [Group G] (θ : MulAut G) : MA G →+* MA G :=
   MonoidAlgebra.mapDomainRingHom ℤ θ.toMonoidHom
+
 private noncomputable abbrev ExtCtx.projRH (c : ExtCtx) :
     c.RE →+* MA (Multiplicative (ZMod c.p)) :=
   MonoidAlgebra.mapDomainRingHom ℤ
@@ -597,6 +603,7 @@ private structure SyzNode (c : ExtCtx) (Ps Qs : ℕ → Type) [∀ n, AddCommGro
 instance instAddCommGroupSyzNode {c : ExtCtx} {Ps Qs : ℕ → Type} [∀ n, AddCommGroup (Ps n)]
     [∀ n, Module (MA c.G) (Ps n)] [∀ n, AddCommGroup (Qs n)] [∀ n, Module c.RE (Qs n)] {k : ℕ}
     (n : SyzNode c Ps Qs k) : AddCommGroup n.K := n.instAdd
+
 instance instModuleSyzNode {c : ExtCtx} {Ps Qs : ℕ → Type} [∀ n, AddCommGroup (Ps n)]
     [∀ n, Module (MA c.G) (Ps n)] [∀ n, AddCommGroup (Qs n)] [∀ n, Module c.RE (Qs n)] {k : ℕ}
     (n : SyzNode c Ps Qs k) : Module c.RE n.K := n.instMod
@@ -620,13 +627,16 @@ private structure SyzStep (c : ExtCtx) (Ps Qs : ℕ → Type) [∀ n, AddCommGro
 instance instAddCommGroupSyzStep {c : ExtCtx} {Ps Qs : ℕ → Type} [∀ n, AddCommGroup (Ps n)]
     [∀ n, Module (MA c.G) (Ps n)] [∀ n, AddCommGroup (Qs n)] [∀ n, Module c.RE (Qs n)] {k : ℕ}
     {cur : SyzNode c Ps Qs k} (st : SyzStep c Ps Qs k cur) : AddCommGroup st.C := st.instAddC
+
 instance instModuleSyzStep {c : ExtCtx} {Ps Qs : ℕ → Type} [∀ n, AddCommGroup (Ps n)]
     [∀ n, Module (MA c.G) (Ps n)] [∀ n, AddCommGroup (Qs n)] [∀ n, Module c.RE (Qs n)] {k : ℕ}
     {cur : SyzNode c Ps Qs k} (st : SyzStep c Ps Qs k cur) : Module c.RE st.C := st.instModC
+
 instance instProjectiveSyzStep {c : ExtCtx} {Ps Qs : ℕ → Type} [∀ n, AddCommGroup (Ps n)]
     [∀ n, Module (MA c.G) (Ps n)] [∀ n, AddCommGroup (Qs n)] [∀ n, Module c.RE (Qs n)] {k : ℕ}
     {cur : SyzNode c Ps Qs k} (st : SyzStep c Ps Qs k cur) :
     Module.Projective c.RE st.C := st.instProjC
+
 instance instFiniteSyzStep {c : ExtCtx} {Ps Qs : ℕ → Type} [∀ n, AddCommGroup (Ps n)]
     [∀ n, Module (MA c.G) (Ps n)] [∀ n, AddCommGroup (Qs n)] [∀ n, Module c.RE (Qs n)] {k : ℕ}
     {cur : SyzNode c Ps Qs k} (st : SyzStep c Ps Qs k cur) :

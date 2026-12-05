@@ -47,12 +47,17 @@ variable {B : Type v} [MVStarAlgebra B]
 variable (B) in
 /-- Canonical `MVStarHom` embedding `B → ULift.{u} B`. -/
 def mvStarHomUp : MVStarHom B (ULift.{u} B) := ⟨ULift.up, rfl, rfl, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 variable (B) in
 /-- Canonical `MVStarHom` projection `ULift.{u} B → B`. -/
 def mvStarHomDown : MVStarHom (ULift.{u} B) B := ⟨ULift.down, rfl, rfl, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 lemma mvStarHomUp_def : ⇑(mvStarHomUp.{u} B) = ULift.up := rfl
+
 lemma mvStarHomDown_def : ⇑(mvStarHomDown.{u} B) = ULift.down := rfl
+
 @[simp, grind =] lemma mvStarHomUp_apply (x : B) : mvStarHomUp.{u} B x = ULift.up x := rfl
+
 @[simp, grind =] lemma mvStarHomDown_apply (x : ULift.{u} B) :
     mvStarHomDown.{u} B x = x.down := rfl
 end ULift
@@ -79,28 +84,40 @@ section DerivedTerms
 variable {V : Type*}
 /-- Syntactic positive part term `t⁺ := 1 ⊕ (-1 ⊕ t)`. -/
 def posPart (t : MVStarTerm V) : MVStarTerm V := .add .one (.add (.neg .one) t)
+
 lemma posPart_def (t : MVStarTerm V) : posPart t = .add .one (.add (.neg .one) t) := rfl
+
 /-- Syntactic negative part term `t⁻ := -1 ⊕ (1 ⊕ t)`. -/
 def negPart (t : MVStarTerm V) : MVStarTerm V := .add (.neg .one) (.add .one t)
+
 lemma negPart_def (t : MVStarTerm V) : negPart t = .add (.neg .one) (.add .one t) := rfl
+
 /-- Syntactic lattice join `p ∨ q := (p⁺ ⊕ (-p⁺ ⊕ q⁺)⁺) ⊕ (p⁻ ⊕ (-p⁻ ⊕ q⁻)⁺)`. -/
 def sup (p q : MVStarTerm V) : MVStarTerm V :=
   .add (.add p.posPart (.posPart (.add (.neg p.posPart) q.posPart)))
     (.add p.negPart (.posPart (.add (.neg p.negPart) q.negPart)))
+
 lemma sup_def (p q : MVStarTerm V) :
     sup p q = .add (.add p.posPart (.posPart (.add (.neg p.posPart) q.posPart)))
       (.add p.negPart (.posPart (.add (.neg p.negPart) q.negPart))) := rfl
+
 /-- Syntactic lattice meet `p ∧ q := -((-p) ∨ (-q))`. -/
 def inf (p q : MVStarTerm V) : MVStarTerm V := .neg (sup (.neg p) (.neg q))
+
 lemma inf_def (p q : MVStarTerm V) : inf p q = .neg (sup (.neg p) (.neg q)) := rfl
+
 /-- Iterated syntactic negation `(-)ⁿ t`. -/
 def iterNeg : ℕ → MVStarTerm V → MVStarTerm V | 0, t => t | n + 1, t => .neg (iterNeg n t)
+
 lemma iterNeg_def (n : ℕ) (t : MVStarTerm V) :
     iterNeg n t = Nat.rec t (fun _ acc ↦ .neg acc) n := by
   induction n with | zero => rfl | succ _ ih => exact congrArg MVStarTerm.neg ih
+
 @[simp, grind =] theorem iterNeg_zero (t : MVStarTerm V) : iterNeg 0 t = t := rfl
+
 @[simp, grind =] theorem iterNeg_succ (n : ℕ) (t : MVStarTerm V) :
     iterNeg (n + 1) t = .neg (iterNeg n t) := rfl
+
 /-- Additivity of iterated negation: `(-)^(m + n) t = (-)^m ((-)^n t)`. -/
 theorem iterNeg_add (m n : ℕ) (t : MVStarTerm V) :
     iterNeg (m + n) t = iterNeg m (iterNeg n t) := by
@@ -113,6 +130,7 @@ variable {V α : Type*} (add : α → α → α) (neg : α → α) (zero one : �
 def evalOps : MVStarTerm V → α
   | .var x => v x | .zero => zero | .one => one
   | .neg t => neg (evalOps t) | .add t₁ t₂ => add (evalOps t₁) (evalOps t₂)
+
 theorem evalOps_def (t : MVStarTerm V) :
     t.evalOps add neg zero one v =
       MVStarTerm.rec v zero one (fun _ a ↦ neg a) (fun _ _ a b ↦ add a b) t := by
@@ -120,11 +138,16 @@ theorem evalOps_def (t : MVStarTerm V) :
   | var _ | zero | one => rfl
   | neg _ h => exact congrArg neg h
   | add _ _ a b => exact congrArg₂ add a b
+
 @[simp, grind =] theorem evalOps_var (x : V) : evalOps add neg zero one v (.var x) = v x := rfl
+
 @[simp, grind =] theorem evalOps_zero : evalOps add neg zero one v .zero = zero := rfl
+
 @[simp, grind =] theorem evalOps_one : evalOps add neg zero one v .one = one := rfl
+
 @[simp, grind =] theorem evalOps_neg (t : MVStarTerm V) :
     evalOps add neg zero one v (.neg t) = neg (evalOps add neg zero one v t) := rfl
+
 @[simp, grind =] theorem evalOps_add (t₁ t₂ : MVStarTerm V) :
     evalOps add neg zero one v (.add t₁ t₂) =
       add (evalOps add neg zero one v t₁) (evalOps add neg zero one v t₂) := rfl
@@ -135,17 +158,26 @@ open MVStarAlgebra (msAdd msNeg msZero msOne msSup msInf)
 variable {V B : Type*} [MVStarAlgebra B] (v : V → B)
 /-- Evaluate an `MVStarTerm V` in an `MVStarAlgebra B` under a variable assignment `v : V → B`. -/
 def eval (t : MVStarTerm V) : B := evalOps msAdd msNeg msZero msOne v t
+
 theorem eval_def (t : MVStarTerm V) : t.eval v = evalOps msAdd msNeg msZero msOne v t := rfl
 section EvalSimp
 variable (p q : MVStarTerm V)
 @[simp, grind =] theorem eval_var (x : V) : (var x).eval v = v x := rfl
+
 @[simp, grind =] theorem eval_zero : (zero : MVStarTerm V).eval v = msZero := rfl
+
 @[simp, grind =] theorem eval_one : (one : MVStarTerm V).eval v = msOne := rfl
+
 @[simp, grind =] theorem eval_neg : (neg p).eval v = msNeg (p.eval v) := rfl
+
 @[simp, grind =] theorem eval_add : (add p q).eval v = msAdd (p.eval v) (q.eval v) := rfl
+
 @[simp, grind =] theorem eval_posPart : p.posPart.eval v = MVStarAlgebra.posPart (p.eval v) := rfl
+
 @[simp, grind =] theorem eval_negPart : p.negPart.eval v = MVStarAlgebra.negPart (p.eval v) := rfl
+
 @[simp, grind =] theorem eval_sup : (p.sup q).eval v = msSup (p.eval v) (q.eval v) := rfl
+
 @[simp, grind =] theorem eval_inf : (p.inf q).eval v = msInf (p.eval v) (q.eval v) := rfl
 end EvalSimp
 /-- Evaluating two extra negations cancels by double-negation involution. -/
@@ -159,47 +191,70 @@ variable {V W U : Type*}
 /-- Simultaneous term substitution along `σ : V → MVStarTerm W`. -/
 def bind (σ : V → MVStarTerm W) (t : MVStarTerm V) : MVStarTerm W :=
   evalOps .add .neg .zero .one σ t
+
 theorem bind_def (σ : V → MVStarTerm W) (t : MVStarTerm V) :
     t.bind σ = evalOps .add .neg .zero .one σ t := rfl
 section BindSimp
 variable (σ : V → MVStarTerm W) (p q : MVStarTerm V)
 @[simp, grind =] theorem bind_var (x : V) : (var x).bind σ = σ x := rfl
+
 @[simp, grind =] theorem bind_zero : (zero : MVStarTerm V).bind σ = .zero := rfl
+
 @[simp, grind =] theorem bind_one : (one : MVStarTerm V).bind σ = .one := rfl
+
 @[simp, grind =] theorem bind_neg : (neg p).bind σ = .neg (p.bind σ) := rfl
+
 @[simp, grind =] theorem bind_add : (add p q).bind σ = .add (p.bind σ) (q.bind σ) := rfl
+
 @[simp, grind =] theorem bind_posPart : p.posPart.bind σ = (p.bind σ).posPart := rfl
+
 @[simp, grind =] theorem bind_negPart : p.negPart.bind σ = (p.bind σ).negPart := rfl
+
 @[simp, grind =] theorem bind_sup : (p.sup q).bind σ = (p.bind σ).sup (q.bind σ) := rfl
+
 @[simp, grind =] theorem bind_inf : (p.inf q).bind σ = (p.bind σ).inf (q.bind σ) := rfl
 end BindSimp
 @[simp, grind =] theorem bind_iterNeg (σ : V → MVStarTerm W) (n : ℕ) (t : MVStarTerm V) :
     (iterNeg n t).bind σ = iterNeg n (t.bind σ) := by
   induction n with | zero => rfl | succ _ ih => simp [iterNeg_succ, ih]
+
 @[simp, grind =] theorem bind_id (t : MVStarTerm V) : t.bind .var = t := by
   induction t with | var _ | zero | one => rfl | neg _ h => simp [h] | add _ _ a b => simp [a, b]
+
 /-- Associativity of simultaneous term substitution. -/
 theorem bind_bind (τ : W → MVStarTerm U) (σ : V → MVStarTerm W) (t : MVStarTerm V) :
     (t.bind σ).bind τ = t.bind (fun x ↦ (σ x).bind τ) := by
   induction t with | var _ | zero | one => rfl | neg _ h => simp [h] | add _ _ a b => simp [a, b]
+
 /-- Rename variables in an `MVStarTerm V` along `f : V → W`. -/
 def map (f : V → W) (t : MVStarTerm V) : MVStarTerm W := t.bind (fun x ↦ .var (f x))
+
 lemma map_def (f : V → W) (t : MVStarTerm V) : t.map f = t.bind (fun x ↦ .var (f x)) := rfl
 section MapSimp
 variable (f : V → W) (p q : MVStarTerm V)
 @[simp, grind =] theorem map_var (x : V) : (var x).map f = .var (f x) := rfl
+
 @[simp, grind =] theorem map_zero : (zero : MVStarTerm V).map f = .zero := rfl
+
 @[simp, grind =] theorem map_one : (one : MVStarTerm V).map f = .one := rfl
+
 @[simp, grind =] theorem map_neg : (neg p).map f = .neg (p.map f) := rfl
+
 @[simp, grind =] theorem map_add : (add p q).map f = .add (p.map f) (q.map f) := rfl
+
 @[simp, grind =] theorem map_posPart : p.posPart.map f = (p.map f).posPart := rfl
+
 @[simp, grind =] theorem map_negPart : p.negPart.map f = (p.map f).negPart := rfl
+
 @[simp, grind =] theorem map_sup : (p.sup q).map f = (p.map f).sup (q.map f) := rfl
+
 @[simp, grind =] theorem map_inf : (p.inf q).map f = (p.map f).inf (q.map f) := rfl
 end MapSimp
 @[simp, grind =] theorem map_iterNeg (f : V → W) (n : ℕ) (t : MVStarTerm V) :
     (iterNeg n t).map f = iterNeg n (t.map f) := bind_iterNeg _ n t
+
 @[simp, grind =] theorem map_id (t : MVStarTerm V) : t.map id = t := bind_id t
+
 /-- Functoriality of `MVStarTerm.map` under composition. -/
 theorem map_comp (g : W → U) (f : V → W) (t : MVStarTerm V) :
     t.map (g ∘ f) = (t.map f).map g := by rw [map_def, map_def, map_def, bind_bind]; rfl
@@ -209,6 +264,7 @@ variable {α : Type*} (add : α → α → α) (neg : α → α) (zero one : α)
     (t.bind σ).evalOps add neg zero one v =
       t.evalOps add neg zero one (fun x ↦ (σ x).evalOps add neg zero one v) := by
   induction t with | var _ | zero | one => rfl | neg _ h => simp [h] | add _ _ a b => simp [a, b]
+
 @[simp, grind =] theorem evalOps_map (f : V → W) (t : MVStarTerm V) :
     (t.map f).evalOps add neg zero one v = t.evalOps add neg zero one (v ∘ f) :=
   evalOps_bind add neg zero one v (fun x ↦ .var (f x)) t
@@ -216,6 +272,7 @@ end EvalBindMap
 @[simp, grind =] theorem eval_bind {B : Type*} [MVStarAlgebra B] (σ : V → MVStarTerm W)
     (v : W → B) (t : MVStarTerm V) : (t.bind σ).eval v = t.eval (fun x ↦ (σ x).eval v) :=
   evalOps_bind _ _ _ _ v σ t
+
 @[simp, grind =] theorem eval_map {B : Type*} [MVStarAlgebra B] (f : V → W) (v : W → B)
     (t : MVStarTerm V) : (t.map f).eval v = t.eval (v ∘ f) := evalOps_map _ _ _ _ v f t
 end BindAndMap
@@ -376,15 +433,20 @@ open MVStarAlgebra (coe_msZero_symmIcc coe_msOne_symmIcc coe_msNeg_symmIcc coe_m
 
 private def vars {V : Type*} : MVStarTerm V → List V
   | .var x => [x] | .zero => [] | .one => [] | .neg t => vars t | .add t₁ t₂ => vars t₁ ++ vars t₂
+
 private def basisVec {m : ℕ} (k : Fin m) : Fin m → ℤ := fun i ↦ if i = k then 1 else 0
+
 private lemma sum_basisVec {G : Type*} [AddCommGroup G] {m : ℕ} (k : Fin m) (x : Fin m → G) :
     ∑ i : Fin m, basisVec k i • x i = x k := by simp [basisVec]
+
 private lemma sum_neg {G : Type*} [AddCommGroup G] {m : ℕ} (a : Fin m → ℤ) (x : Fin m → G) :
     ∑ i : Fin m, (-a) i • x i = -(∑ i, a i • x i) := by
   simp only [Pi.neg_apply, neg_zsmul, Finset.sum_neg_distrib]
+
 private lemma sum_add {G : Type*} [AddCommGroup G] {m : ℕ} (a b : Fin m → ℤ) (x : Fin m → G) :
     ∑ i : Fin m, (a + b) i • x i = ∑ i, a i • x i + ∑ i, b i • x i := by
   simp only [Pi.add_apply, add_zsmul, Finset.sum_add_distrib]
+
 private lemma sum_sub {G : Type*} [AddCommGroup G] {m : ℕ} (a b : Fin m → ℤ) (x : Fin m → G) :
     ∑ i : Fin m, (a - b) i • x i = ∑ i, a i • x i - ∑ i, b i • x i := by
   have h (i : Fin m) : (a - b) i • x i = a i • x i - b i • x i := by
@@ -394,9 +456,11 @@ private lemma sum_sub {G : Type*} [AddCommGroup G] {m : ℕ} (a b : Fin m → �
 private lemma clamp_eq_neg_of_le {G : Type*} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G]
     {u s : G} (hu : 0 ≤ u) (hs : s ≤ -u) : (-u) ⊔ (u ⊓ s) = -u := by
   rw [inf_eq_right.mpr (hs.trans ((neg_nonpos.mpr hu).trans hu)), sup_eq_left.mpr hs]
+
 private lemma clamp_eq_self_of_mem {G : Type*} [AddCommGroup G] [LinearOrder G]
     {u s : G} (hlo : -u ≤ s) (hhi : s ≤ u) : (-u) ⊔ (u ⊓ s) = s := by
   rw [inf_eq_right.mpr hhi, sup_eq_right.mpr hlo]
+
 private lemma clamp_eq_pos_of_le {G : Type*} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G]
     {u s : G} (hu : 0 ≤ u) (hs : u ≤ s) : (-u) ⊔ (u ⊓ s) = u := by
   rw [inf_eq_left.mpr hs, sup_eq_right.mpr ((neg_nonpos.mpr hu).trans hu)]
@@ -407,8 +471,10 @@ private lemma mem_cons_elim {α : Type*} {p : α → Prop} {c : α} {l₁ l₂ :
 
 private lemma clamp_rat_lo {a b : ℚ} (h : 0 ≤ -1 - a - b) : (-1 : ℚ) ⊔ (1 ⊓ (a + b)) = -1 :=
   clamp_eq_neg_of_le zero_le_one (by linarith)
+
 private lemma clamp_rat_mid {a b : ℚ} (h₁ : 0 ≤ a + b + 1) (h₂ : 0 ≤ 1 - a - b) :
     (-1 : ℚ) ⊔ (1 ⊓ (a + b)) = a + b := clamp_eq_self_of_mem (by linarith) (by linarith)
+
 private lemma clamp_rat_hi {a b : ℚ} (h : 0 ≤ a + b - 1) : (-1 : ℚ) ⊔ (1 ⊓ (a + b)) = 1 :=
   clamp_eq_pos_of_le zero_le_one (by linarith)
 
@@ -542,10 +608,12 @@ private def ratSymmIccToStandard : MVStarHom (Set.Icc (-1 : ℚ) 1) StandardMVSt
     change (((-1 : ℚ) ⊔ ((1 : ℚ) ⊓ (x.1 + y.1)) : ℚ) : ℝ) =
       (-1 : ℝ) ⊔ ((1 : ℝ) ⊓ ((x.1 : ℝ) + (y.1 : ℝ)))
     simp [Rat.cast_max, Rat.cast_min])
+
 @[instance_reducible]
 private def uliftRealAddCommGroup.{u} : AddCommGroup (ULift.{u} ℝ) :=
   Function.Injective.addCommGroup ULift.down ULift.down_injective rfl
     (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 private lemma uliftRealIsOrderedAddMonoid.{u} :
     @IsOrderedAddMonoid (ULift.{u} ℝ) uliftRealAddCommGroup.{u}.toAddCommMonoid inferInstance :=
   @IsOrderedAddMonoid.mk (ULift.{u} ℝ) uliftRealAddCommGroup.{u}.toAddCommMonoid inferInstance
@@ -592,11 +660,13 @@ theorem forall_eval_eq_iff_symmIcc.{u, v} {V : Type v} (t s : MVStarTerm V) :
       (∀ (G : Type u) [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G]
         (u : G) [Fact (0 ≤ u)] (v : V → Set.Icc (-u) u), t.eval v = s.eval v) :=
   (eval_eq_tfae.{u, v} t s).out 1 2
+
 /-- **Equational Standard Completeness Theorem** (`StandardMVStar` form): an equation holds in all
 MV*-algebras in `Type u` iff it holds in `StandardMVStar` (`Set.Icc (-1 : ℝ) 1`). -/
 theorem forall_eval_eq_iff_standardMVStar.{u, v} {V : Type v} (t s : MVStarTerm V) :
     (∀ (B : Type u) [MVStarAlgebra B] (v : V → B), t.eval v = s.eval v) ↔
       (∀ v : V → StandardMVStar, t.eval v = s.eval v) := (eval_eq_tfae.{u, v} t s).out 1 3
+
 /-- **Equational Standard Completeness Theorem** (rational interval `Set.Icc (-1 : ℚ) 1` form):
 an equation holds in all MV*-algebras in `Type u` iff it holds in `Set.Icc (-1 : ℚ) 1`. -/
 theorem forall_eval_eq_iff_ratStandardMVStar.{u, v} {V : Type v} (t s : MVStarTerm V) :
@@ -612,12 +682,14 @@ theorem forall_eval_add_neg_eq_zero.{u} :
         (MVStarTerm.zero : MVStarTerm ℕ).eval v := by
   rw [forall_eval_eq_iff_standardMVStar.{u}]; intro v; apply Subtype.ext
   change max (-1) (min 1 ((v 0 : ℝ) + -(v 0 : ℝ))) = 0; rw [add_neg_cancel]; norm_num
+
 /-- Positive witness: Jordan decomposition `x⁺ ⊕ x⁻ = x` holds identically in every MV*-algebra
 in `Type u`. -/
 theorem forall_eval_posPart_add_negPart.{u} :
     ∀ (B : Type u) [MVStarAlgebra B] (v : ℕ → B),
       (MVStarTerm.add (MVStarTerm.posPart (.var 0)) (MVStarTerm.negPart (.var 0))).eval v =
         (MVStarTerm.var 0).eval v := fun _ _ v ↦ MVStarAlgebra.posPart_add_negPart (v 0)
+
 /-- Negative witness: truncated MV*-addition is not associative in general; in `StandardMVStar`,
 `(1 ⊕ 1) ⊕ (-1) = 0 ≠ 1 = 1 ⊕ (1 ⊕ (-1))`. -/
 theorem not_forall_eval_add_assoc.{u} :

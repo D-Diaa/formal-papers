@@ -215,6 +215,7 @@ theorem even_sigPos_of_sq_eq_neg
     (hJ_iso : ∀ w₁ w₂, B (J w₁) (J w₂) = B w₁ w₂) :
     Even (sigPos B.toQuadraticMap) :=
   (even_sigPos_and_even_sigNeg_of_sq_eq_neg hSymm hNond hJ_sq hJ_iso).1
+
 /-- Negative inertia-index parity for a symmetric nondegenerate bilinear form admitting an
 isometric linear endomorphism with `J² = -id`. -/
 theorem even_sigNeg_of_sq_eq_neg
@@ -239,10 +240,12 @@ with an almost contact structure `S = (φ, ξ, η)` if `g` is symmetric, nondege
 Takahashi's metric compatibility identity `g (φ u) (φ v) = g u v - η u * η v`. -/
 def IsPseudoMetric (g : LinearMap.BilinForm ℝ V) : Prop :=
   g.IsSymm ∧ g.Nondegenerate ∧ ∀ u v : V, g (S.φ u) (S.φ v) = g u v - S.η u * S.η v
+
 /-- Explicit unfolding of `AlmostContactStructure.IsPseudoMetric`. -/
 theorem isPseudoMetric_def (g : LinearMap.BilinForm ℝ V) :
     S.IsPseudoMetric g ↔
       g.IsSymm ∧ g.Nondegenerate ∧ ∀ u v : V, g (S.φ u) (S.φ v) = g u v - S.η u * S.η v := Iff.rfl
+
 @[simp, grind =] theorem isPseudoMetric_iff (g : LinearMap.BilinForm ℝ V) :
     S.IsPseudoMetric g ↔
       g.IsSymm ∧ g.Nondegenerate ∧ ∀ u v : V, g (S.φ u) (S.φ v) = g u v - S.η u * S.η v := Iff.rfl
@@ -253,25 +256,32 @@ variable {S} {g : LinearMap.BilinForm ℝ V}
 
 /-- Symmetry of a semi-Riemannian almost contact metric `g`. -/
 theorem isSymm (hg : S.IsPseudoMetric g) : g.IsSymm := hg.1
+
 /-- Nondegeneracy of a semi-Riemannian almost contact metric `g`. -/
 theorem nondegenerate (hg : S.IsPseudoMetric g) : g.Nondegenerate := hg.2.1
+
 /-- Takahashi's compatibility identity `g(φ u, φ v) = g(u, v) - η(u) η(v)`. -/
 theorem apply_φ_φ (hg : S.IsPseudoMetric g) (u v : V) :
     g (S.φ u) (S.φ v) = g u v - S.η u * S.η v := hg.2.2 u v
+
 /-- Commutativity `g u v = g v u` of a semi-Riemannian almost contact metric `g`. -/
 theorem apply_comm (hg : S.IsPseudoMetric g) (u v : V) : g u v = g v u := hg.isSymm.eq u v
 
 /-- Metric duality with the characteristic vector in the right slot: `g u ξ = η u`. -/
 theorem apply_ξ_right (hg : S.IsPseudoMetric g) (u : V) : g u S.ξ = S.η u := by
   have h := hg.apply_φ_φ u S.ξ; rw [S.φ_ξ, map_zero, S.η_ξ, mul_one] at h; linarith
+
 /-- Metric duality with the characteristic vector in the left slot: `g ξ u = η u`. -/
 theorem apply_ξ_left (hg : S.IsPseudoMetric g) (u : V) : g S.ξ u = S.η u := by
   rw [hg.apply_comm, hg.apply_ξ_right]
+
 /-- The characteristic (Reeb) vector `ξ` is spacelike of unit squared norm: `g ξ ξ = 1`. -/
 theorem apply_ξ_ξ (hg : S.IsPseudoMetric g) : g S.ξ S.ξ = 1 := by rw [hg.apply_ξ_right, S.η_ξ]
+
 /-- Every vector in the image of `φ` is `g`-orthogonal to `ξ`: `g (φ u) ξ = 0`. -/
 theorem apply_φ_ξ (hg : S.IsPseudoMetric g) (u : V) : g (S.φ u) S.ξ = 0 := by
   rw [hg.apply_ξ_right, S.η_φ]
+
 /-- Symmetric form of `φ`-orthogonality to `ξ`: `g ξ (φ u) = 0`. -/
 theorem apply_ξ_φ (hg : S.IsPseudoMetric g) (u : V) : g S.ξ (S.φ u) = 0 := by
   rw [hg.apply_ξ_left, S.η_φ]
@@ -281,12 +291,15 @@ theorem apply_φ_left (hg : S.IsPseudoMetric g) (u v : V) : g (S.φ u) v = -g u 
   have h := hg.apply_φ_φ u (S.φ v)
   rw [S.φ_apply_φ, S.η_φ, mul_zero, sub_zero, map_add, map_neg, map_smul, smul_eq_mul,
     hg.apply_φ_ξ, mul_zero, add_zero] at h; linarith
+
 /-- Skew-adjointness of `φ` in the right slot: `g u (φ v) = -g (φ u) v`. -/
 theorem apply_φ_right (hg : S.IsPseudoMetric g) (u v : V) : g u (S.φ v) = -g (S.φ u) v := by
   rw [hg.apply_φ_left, neg_neg]
+
 /-- Every vector `u` is `g`-orthogonal to `φ u`: `g (φ u) u = 0`. -/
 theorem apply_φ_self (hg : S.IsPseudoMetric g) (u : V) : g (S.φ u) u = 0 := by
   have h := hg.apply_φ_left u u; rw [hg.apply_comm u (S.φ u)] at h; linarith
+
 /-- Right-slot orthogonality `g u (φ u) = 0`. -/
 theorem apply_self_φ (hg : S.IsPseudoMetric g) (u : V) : g u (S.φ u) = 0 := by
   rw [hg.apply_comm, hg.apply_φ_self]
@@ -410,9 +423,11 @@ private theorem sigPos_and_sigNeg_parity_aux (hg : S.IsPseudoMetric g) :
 /-- The negative inertia index `sigNeg` of any semi-Riemannian almost contact metric is even. -/
 theorem even_sigNeg (hg : S.IsPseudoMetric g) : Even (sigNeg g.toQuadraticMap) :=
   hg.sigPos_and_sigNeg_parity_aux.2
+
 /-- The positive inertia index `sigPos` of any semi-Riemannian almost contact metric is odd. -/
 theorem odd_sigPos (hg : S.IsPseudoMetric g) : Odd (sigPos g.toQuadraticMap) :=
   hg.sigPos_and_sigNeg_parity_aux.1
+
 /-- Every semi-Riemannian almost contact metric on a finite-dimensional real vector space has
 inertia indices `sigPos = 2 * p + 1` and `sigNeg = 2 * q` for some `p, q : ℕ`. -/
 theorem exists_sigPos_sigNeg (hg : S.IsPseudoMetric g) :
@@ -471,29 +486,39 @@ variable
 
 /-- The `(1, 1)`-tensor field `φ` at `x : M`. -/
 @[expose] def φ (x : M) : TangentSpace I x →ₗ[ℝ] TangentSpace I x := (S.toAlmostContact x).φ
+
 /-- The characteristic (Reeb) vector field `ξ`. -/
 @[expose] def ξ (x : M) : TangentSpace I x := (S.toAlmostContact x).ξ
+
 /-- The contact `1`-form `η` at `x : M`. -/
 @[expose] def η (x : M) : Module.Dual ℝ (TangentSpace I x) := (S.toAlmostContact x).η
+
 /-- Continuous-linear-map view of `φ` at `x : M`. -/
 @[expose] def φCLM (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x :=
   (S.toAlmostContact x).φ.toContinuousLinearMap
+
 /-- Continuous-linear-map view of `η` at `x : M`, realized via `g(ξ, ·)`. -/
 def ηCLM (x : M) : TangentSpace I x →L[ℝ] ℝ := S.metric x (S.ξ x)
+
 /-- Horizontal projection `u ↦ u - η u • ξ = -φ² u` onto `ker(η_x)` at `x : M`. -/
 @[expose] def horizProj (x : M) : TangentSpace I x →ₗ[ℝ] TangentSpace I x :=
   LinearMap.id - (S.η x).smulRight (S.ξ x)
 
 /-- Explicit definition of `PseudoAlmostContactMetricStructure.φ`. -/
 theorem φ_def (x : M) : S.φ x = (S.toAlmostContact x).φ := rfl
+
 /-- Explicit definition of `PseudoAlmostContactMetricStructure.ξ`. -/
 theorem ξ_def (x : M) : S.ξ x = (S.toAlmostContact x).ξ := rfl
+
 /-- Explicit definition of `PseudoAlmostContactMetricStructure.η`. -/
 theorem η_def (x : M) : S.η x = (S.toAlmostContact x).η := rfl
+
 /-- Explicit definition of `PseudoAlmostContactMetricStructure.φCLM`. -/
 theorem φCLM_def (x : M) : S.φCLM x = (S.toAlmostContact x).φ.toContinuousLinearMap := rfl
+
 /-- Explicit definition of `PseudoAlmostContactMetricStructure.ηCLM`. -/
 theorem ηCLM_def (x : M) : S.ηCLM x = S.metric x (S.ξ x) := by rfl
+
 /-- Explicit definition of `PseudoAlmostContactMetricStructure.horizProj`. -/
 theorem horizProj_def (x : M) : S.horizProj x = LinearMap.id - (S.η x).smulRight (S.ξ x) := rfl
 
@@ -513,41 +538,59 @@ theorem isPseudoMetric (x : M) : (S.toAlmostContact x).IsPseudoMetric (S.metric 
   ⟨S.metric.symm x, S.metric.nondegenerate x, S.metric_φ_φ x⟩
 
 @[simp, grind =] theorem φCLM_apply (x : M) (u : TangentSpace I x) : S.φCLM x u = S.φ x u := rfl
+
 @[simp, grind =] theorem φ_apply_φ (x : M) (u : TangentSpace I x) :
     S.φ x (S.φ x u) = -u + S.η x u • S.ξ x := (S.toAlmostContact x).φ_apply_φ u
+
 @[simp, grind =] theorem η_ξ (x : M) : S.η x (S.ξ x) = 1 := (S.toAlmostContact x).η_ξ
+
 @[simp, grind =] theorem φ_ξ (x : M) : S.φ x (S.ξ x) = 0 := (S.toAlmostContact x).φ_ξ
+
 @[simp, grind =] theorem η_φ (x : M) (u : TangentSpace I x) :
     S.η x (S.φ x u) = 0 := (S.toAlmostContact x).η_φ u
+
 @[simp, grind =] theorem metric_apply_ξ (x : M) (u : TangentSpace I x) :
     S.metric x u (S.ξ x) = S.η x u := (S.isPseudoMetric x).apply_ξ_right u
+
 @[simp, grind =] theorem metric_ξ_apply (x : M) (u : TangentSpace I x) :
     S.metric x (S.ξ x) u = S.η x u := (S.isPseudoMetric x).apply_ξ_left u
+
 /-- The characteristic vector field `ξ` has unit squared length `g(ξ, ξ) = 1` at every point. -/
 @[grind =] theorem metric_ξ_ξ (x : M) :
     S.metric x (S.ξ x) (S.ξ x) = 1 := (S.isPseudoMetric x).apply_ξ_ξ
+
 /-- Skew-adjointness `g(φ u, v) = -g(u, φ v)` at every point `x : M`. -/
 theorem metric_φ_left (x : M) (u v : TangentSpace I x) :
     S.metric x (S.φ x u) v = -S.metric x u (S.φ x v) := (S.isPseudoMetric x).apply_φ_left u v
+
 /-- Skew-adjointness in the right slot `g(u, φ v) = -g(φ u, v)` at every point `x : M`. -/
 theorem metric_φ_right (x : M) (u v : TangentSpace I x) :
     S.metric x u (S.φ x v) = -S.metric x (S.φ x u) v := (S.isPseudoMetric x).apply_φ_right u v
+
 @[simp, grind =] theorem metric_φ_self (x : M) (u : TangentSpace I x) :
     S.metric x (S.φ x u) u = 0 := (S.isPseudoMetric x).apply_φ_self u
+
 @[simp, grind =] theorem metric_self_φ (x : M) (u : TangentSpace I x) :
     S.metric x u (S.φ x u) = 0 := (S.isPseudoMetric x).apply_self_φ u
+
 /-- Metric compatibility `g(φ u, φ v) = g(u, v) - η(u) η(v)` in terms of `S.φ` and `S.η`. -/
 @[simp, grind =] theorem metric_φ_φ' (x : M) (u v : TangentSpace I x) :
     S.metric x (S.φ x u) (S.φ x v) = S.metric x u v - S.η x u * S.η x v := S.metric_φ_φ x u v
+
 @[simp, grind =] theorem ηCLM_apply (x : M) (u : TangentSpace I x) :
     S.ηCLM x u = S.η x u := S.metric_ξ_apply x u
+
 @[simp, grind =] theorem horizProj_apply (x : M) (u : TangentSpace I x) :
     S.horizProj x u = u - S.η x u • S.ξ x := rfl
+
 @[grind =] theorem horizProj_ξ (x : M) : S.horizProj x (S.ξ x) = 0 := by simp [horizProj_apply]
+
 @[grind =] theorem η_horizProj (x : M) (u : TangentSpace I x) :
     S.η x (S.horizProj x u) = 0 := by simp [horizProj_apply]
+
 @[grind =] theorem φ_horizProj (x : M) (u : TangentSpace I x) :
     S.φ x (S.horizProj x u) = S.φ x u := by simp [horizProj_apply]
+
 /-- Decomposition `horizProj u + η(u) • ξ = u` at every point `x : M`. -/
 theorem horizProj_add_smul_ξ (x : M) (u : TangentSpace I x) :
     S.horizProj x u + S.η x u • S.ξ x = u := by simp [horizProj_apply]
@@ -555,12 +598,14 @@ theorem horizProj_add_smul_ξ (x : M) (u : TangentSpace I x) :
 /-- Applying `φ` to a smooth vector field yields a smooth vector field. -/
 theorem contMDiff_φ_apply {X : Π x : M, TangentSpace I x} (hX : CMDiff ∞ (T% X)) :
     CMDiff ∞ (T% fun x ↦ S.φ x (X x)) := S.contMDiff_φ.clm_bundle_apply hX
+
 /-- The `1`-form `ηCLM` is a smooth section of the cotangent bundle `T*M`. -/
 theorem contMDiff_ηCLM :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) ∞
       (fun x ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
         (E := fun y : M ↦ TangentSpace I y →L[ℝ] ℝ) x (S.ηCLM x)) :=
   S.metric.contMDiff.clm_bundle_apply S.contMDiff_ξ
+
 /-- Evaluating `η` on a smooth vector field yields a smooth real-valued function. -/
 theorem contMDiff_η_apply {X : Π x : M, TangentSpace I x} (hX : CMDiff ∞ (T% X)) :
     ContMDiff I 𝓘(ℝ) ∞ (fun x ↦ S.η x (X x)) := by
@@ -573,6 +618,7 @@ theorem contMDiff_η_apply {X : Π x : M, TangentSpace I x} (hX : CMDiff ∞ (T%
 theorem even_signature_snd (x : M) : Even (S.metric.signature x).2 := by
   let _ : FiniteDimensional ℝ (TangentSpace I x) := ‹FiniteDimensional ℝ E›
   rw [ContMDiffNondegenerateMetric.signature_snd]; exact (S.isPseudoMetric x).even_sigNeg
+
 /-- At every point `x : M`, the positive inertia index `(S.metric.signature x).1` is odd. -/
 theorem odd_signature_fst (x : M) : Odd (S.metric.signature x).1 := by
   let _ : FiniteDimensional ℝ (TangentSpace I x) := ‹FiniteDimensional ℝ E›
@@ -595,9 +641,11 @@ theorem odd_finrank [Nonempty M] : Odd (Module.finrank ℝ E) := by
 negative inertia indices are strictly positive at every point `x : M`. -/
 def IsIndefinite (S : PseudoAlmostContactMetricStructure I M) : Prop :=
   ∀ x : M, 0 < (S.metric.signature x).1 ∧ 0 < (S.metric.signature x).2
+
 /-- Explicit unfolding of `PseudoAlmostContactMetricStructure.IsIndefinite`. -/
 theorem isIndefinite_def :
     S.IsIndefinite ↔ ∀ x : M, 0 < (S.metric.signature x).1 ∧ 0 < (S.metric.signature x).2 := Iff.rfl
+
 @[simp, grind =] theorem isIndefinite_iff :
     S.IsIndefinite ↔ ∀ x : M, 0 < (S.metric.signature x).1 ∧ 0 < (S.metric.signature x).2 := Iff.rfl
 

@@ -50,14 +50,17 @@ section SiteDctDefinitions
 $x \in S$ in `SimpleGraph.triangularLatticeGraph`. -/
 def triangularExtBoundary (S : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ) :=
   (S.biUnion triangularNeighbors).filter (· ∉ S)
+
 /-- Definitional expansion of `triangularExtBoundary`. -/
 theorem triangularExtBoundary_def (S : Finset (ℤ × ℤ)) :
     triangularExtBoundary S = (S.biUnion triangularNeighbors).filter (· ∉ S) := rfl
+
 /-- Membership characterization of `triangularExtBoundary S`. -/
 @[simp, grind =] theorem mem_triangularExtBoundary {S : Finset (ℤ × ℤ)} {y : ℤ × ℤ} :
     y ∈ triangularExtBoundary S ↔ y ∉ S ∧ ∃ x ∈ S, triangularLatticeGraph.Adj x y := by
   simp only [triangularExtBoundary_def, Finset.mem_filter, Finset.mem_biUnion,
     mem_triangularNeighbors]; exact and_comm
+
 /-- The exterior boundary of `{0}` equals `triangularNeighbors 0`. -/
 @[simp] theorem triangularExtBoundary_singleton_zero :
     triangularExtBoundary {(0 : ℤ × ℤ)} = triangularNeighbors 0 := by
@@ -69,20 +72,24 @@ theorem triangularExtBoundary_def (S : Finset (ℤ × ℤ)) :
 def triangularSiteInduceBoundaryEvent (S : Finset (ℤ × ℤ)) (y : ℤ × ℤ) : Set ((ℤ × ℤ) → Bool) :=
   {σ | ∃ x ∈ S, triangularLatticeGraph.Adj x y ∧
     ∃ w : triangularLatticeGraph.Walk 0 x, ∀ z ∈ w.support, z ∈ S ∧ σ z = true}
+
 /-- Definitional expansion of `triangularSiteInduceBoundaryEvent`. -/
 theorem triangularSiteInduceBoundaryEvent_def (S : Finset (ℤ × ℤ)) (y : ℤ × ℤ) :
     triangularSiteInduceBoundaryEvent S y = {σ | ∃ x ∈ S, triangularLatticeGraph.Adj x y ∧
       ∃ w : triangularLatticeGraph.Walk 0 x, ∀ z ∈ w.support, z ∈ S ∧ σ z = true} := rfl
+
 /-- Membership characterization of `triangularSiteInduceBoundaryEvent S y`. -/
 @[simp, grind =] theorem mem_triangularSiteInduceBoundaryEvent {S : Finset (ℤ × ℤ)} {y : ℤ × ℤ}
     {σ : (ℤ × ℤ) → Bool} : σ ∈ triangularSiteInduceBoundaryEvent S y ↔
       ∃ x ∈ S, triangularLatticeGraph.Adj x y ∧
         ∃ w : triangularLatticeGraph.Walk 0 x, ∀ z ∈ w.support, z ∈ S ∧ σ z = true := Iff.rfl
+
 /-- `triangularSiteInduceBoundaryEvent S y` is an upper-set event. -/
 theorem isUpperSet_triangularSiteInduceBoundaryEvent (S : Finset (ℤ × ℤ)) (y : ℤ × ℤ) :
     IsUpperSet (triangularSiteInduceBoundaryEvent S y) :=
   fun _ _ hle ⟨x, hx, hadj, w, hw⟩ ↦
     ⟨x, hx, hadj, w, fun z hz ↦ ⟨(hw z hz).1, Bool.eq_true_of_true_le ((hw z hz).2 ▸ hle z)⟩⟩
+
 /-- On `{0}` and $y \in \mathrm{triangularNeighbors}(0)$, `triangularSiteInduceBoundaryEvent`
 reduces to $\{\sigma \mid \sigma(0) = \mathrm{true}\}$. -/
 theorem triangularSiteInduceBoundaryEvent_singleton_zero {y : ℤ × ℤ}
@@ -121,6 +128,7 @@ theorem measurableSet_comap_triangularSiteInduceBoundaryEvent (S : Finset (ℤ �
     simp only [mem_triangularSiteInduceBoundaryEvent]
     exact exists_congr fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
       exists_congr fun _ ↦ forall₂_congr fun z _ ↦ and_congr_right fun hzS ↦ by rw [heq z hzS]
+
 /-- `triangularSiteInduceBoundaryEvent S y` is measurable in the product $\sigma$-algebra. -/
 theorem measurableSet_triangularSiteInduceBoundaryEvent (S : Finset (ℤ × ℤ)) (y : ℤ × ℤ) :
     MeasurableSet (triangularSiteInduceBoundaryEvent S y) :=
@@ -130,19 +138,23 @@ theorem measurableSet_triangularSiteInduceBoundaryEvent (S : Finset (ℤ × ℤ)
 noncomputable def triangularSiteDctPhi (p : unitInterval) (S : Finset (ℤ × ℤ)) : ℝ :=
   ∑ y ∈ triangularExtBoundary S,
     (triangularLatticeGraph.siteMeasure p).real (triangularSiteInduceBoundaryEvent S y)
+
 /-- Definitional expansion of `triangularSiteDctPhi`. -/
 theorem triangularSiteDctPhi_def (p : unitInterval) (S : Finset (ℤ × ℤ)) :
     triangularSiteDctPhi p S = ∑ y ∈ triangularExtBoundary S,
       (triangularLatticeGraph.siteMeasure p).real (triangularSiteInduceBoundaryEvent S y) := rfl
+
 /-- `triangularSiteDctPhi p S` is nonnegative. -/
 theorem triangularSiteDctPhi_nonneg (p : unitInterval) (S : Finset (ℤ × ℤ)) :
     0 ≤ triangularSiteDctPhi p S := Finset.sum_nonneg fun _ _ ↦ measureReal_nonneg
+
 /-- `triangularSiteDctPhi · S` is monotone in $p \in [0, 1]$. -/
 theorem triangularSiteDctPhi_mono (S : Finset (ℤ × ℤ)) {p q : unitInterval} (hpq : p ≤ q) :
     triangularSiteDctPhi p S ≤ triangularSiteDctPhi q S :=
   Finset.sum_le_sum fun y _ ↦ bernoulliHomMeasure_real_mono_of_isUpperSet hpq
     (isUpperSet_triangularSiteInduceBoundaryEvent S y)
     (measurableSet_triangularSiteInduceBoundaryEvent S y)
+
 /-- Exact singleton evaluation $\varphi_p^{\mathrm{site}}(\{0\}) = 6p$. -/
 @[simp] theorem triangularSiteDctPhi_singleton_zero (p : unitInterval) :
     triangularSiteDctPhi p {(0 : ℤ × ℤ)} = 6 * (p : ℝ) := by
@@ -163,23 +175,28 @@ section SubcriticalSiteDctDecay
 /-- Event that the open site cluster of $0$ reaches some vertex at distance at least $L$. -/
 def triangularReachOutsideEvent (L : ℕ) : Set ((ℤ × ℤ) → Bool) :=
   {σ | ∃ v : ℤ × ℤ, L ≤ triangularDist 0 v ∧ v ∈ triangularLatticeGraph.siteCluster σ 0}
+
 /-- Definitional expansion of `triangularReachOutsideEvent`. -/
 theorem triangularReachOutsideEvent_def (L : ℕ) : triangularReachOutsideEvent L =
     {σ | ∃ v : ℤ × ℤ, L ≤ triangularDist 0 v ∧ v ∈ triangularLatticeGraph.siteCluster σ 0} := rfl
+
 /-- Membership characterization of `triangularReachOutsideEvent L`. -/
 @[simp, grind =] theorem mem_triangularReachOutsideEvent {L : ℕ} {σ : (ℤ × ℤ) → Bool} :
     σ ∈ triangularReachOutsideEvent L ↔
       ∃ v : ℤ × ℤ, L ≤ triangularDist 0 v ∧ v ∈ triangularLatticeGraph.siteCluster σ 0 := Iff.rfl
+
 /-- At radius $0$, `triangularReachOutsideEvent 0` reduces to $\{\sigma \mid \sigma(0) =
 \mathrm{true}\}$. -/
 @[simp] theorem triangularReachOutsideEvent_zero :
     triangularReachOutsideEvent 0 = {σ : (ℤ × ℤ) → Bool | σ 0 = true} := by
   ext σ; simp only [mem_triangularReachOutsideEvent, Nat.zero_le, true_and, Set.mem_ofPred_eq]
   exact ⟨fun ⟨_, hv⟩ ↦ hv.1, fun h0 ↦ ⟨0, h0, Reachable.refl 0⟩⟩
+
 /-- `triangularReachOutsideEvent L` is an upper set. -/
 theorem isUpperSet_triangularReachOutsideEvent (L : ℕ) :
     IsUpperSet (triangularReachOutsideEvent L) :=
   fun _ _ hle ⟨v, hv, hcl⟩ ↦ ⟨v, hv, triangularLatticeGraph.siteCluster_mono 0 hle hcl⟩
+
 /-- `triangularReachOutsideEvent L` is measurable. -/
 theorem measurableSet_triangularReachOutsideEvent (L : ℕ) :
     MeasurableSet (triangularReachOutsideEvent L) := by
@@ -205,12 +222,15 @@ private lemma exists_first_exit_walk {V : Type*} {G : SimpleGraph V} {S : Set V}
 private noncomputable def siteClusterIn (S : Finset (ℤ × ℤ)) (σ : (ℤ × ℤ) → Bool) :
     Finset (ℤ × ℤ) := @Finset.filter (ℤ × ℤ) (fun x ↦ ∃ w : triangularLatticeGraph.Walk 0 x,
   ∀ z ∈ w.support, z ∈ S ∧ σ z = true) (Classical.decPred _) S
+
 private lemma mem_siteClusterIn {S : Finset (ℤ × ℤ)} {σ : (ℤ × ℤ) → Bool} {x : ℤ × ℤ} :
     x ∈ siteClusterIn S σ ↔ x ∈ S ∧ ∃ w : triangularLatticeGraph.Walk 0 x,
       ∀ z ∈ w.support, z ∈ S ∧ σ z = true := by simp only [siteClusterIn, Finset.mem_filter]
+
 private noncomputable def siteClusterClosure (S C : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ) :=
   C ∪ @Finset.filter (ℤ × ℤ) (fun z ↦ ∃ u ∈ C, triangularLatticeGraph.Adj u z)
     (Classical.decPred _) S
+
 private lemma mem_siteClusterClosure {S C : Finset (ℤ × ℤ)} {z : ℤ × ℤ} :
     z ∈ siteClusterClosure S C ↔ z ∈ C ∨ (z ∈ S ∧ ∃ u ∈ C, triangularLatticeGraph.Adj u z) := by
   simp only [siteClusterClosure, Finset.mem_union, Finset.mem_filter]
@@ -468,6 +488,7 @@ theorem siteMeasure_real_triangularReachOutside_le_dctPhi_pow (p : unitInterval)
 theorem siteTheta_triangularLatticeGraph_eq (p : unitInterval) (v : ℤ × ℤ) :
     triangularLatticeGraph.siteTheta p v = triangularLatticeGraph.siteTheta p 0 := by
   simpa using (triangularTranslateIso v).siteTheta_eq p 0
+
 /-- Translation invariance of `siteCritProb` on `SimpleGraph.triangularLatticeGraph`. -/
 theorem siteCritProb_triangularLatticeGraph_eq (v : ℤ × ℤ) :
     triangularLatticeGraph.siteCritProb v = triangularLatticeGraph.siteCritProb 0 := by
@@ -587,18 +608,22 @@ connected to $0$ by an open site walk remaining inside $B^{\mathrm{tri}}_n(0)$. 
 def triBallCrossEvent (n : ℕ) : Set ((ℤ × ℤ) → Bool) :=
   {σ | ∃ u ∈ triangularSphere 0 n, ∃ w : triangularLatticeGraph.Walk 0 u,
     ∀ z ∈ w.support, z ∈ triangularBall 0 n ∧ σ z = true}
+
 /-- Definitional expansion of `triBallCrossEvent`. -/
 theorem triBallCrossEvent_def (n : ℕ) : triBallCrossEvent n =
     {σ | ∃ u ∈ triangularSphere 0 n, ∃ w : triangularLatticeGraph.Walk 0 u,
       ∀ z ∈ w.support, z ∈ triangularBall 0 n ∧ σ z = true} := rfl
+
 /-- Membership characterization of `triBallCrossEvent n`. -/
 @[simp, grind =] theorem mem_triBallCrossEvent {n : ℕ} {σ : (ℤ × ℤ) → Bool} :
     σ ∈ triBallCrossEvent n ↔ ∃ u ∈ triangularSphere 0 n, ∃ w : triangularLatticeGraph.Walk 0 u,
       ∀ z ∈ w.support, z ∈ triangularBall 0 n ∧ σ z = true := Iff.rfl
+
 /-- `triBallCrossEvent n` is an upper set. -/
 theorem isUpperSet_triBallCrossEvent (n : ℕ) : IsUpperSet (triBallCrossEvent n) :=
   fun _ _ hle ⟨u, hu, w, hw⟩ ↦
     ⟨u, hu, w, fun z hz ↦ ⟨(hw z hz).1, Bool.eq_true_of_true_le ((hw z hz).2 ▸ hle z)⟩⟩
+
 /-- `triBallCrossEvent n` is measurable. -/
 theorem measurableSet_triBallCrossEvent (n : ℕ) : MeasurableSet (triBallCrossEvent n) :=
   measurableSet_of_comap <| measurableSet_comap_of_dependsOnlyOn Set.Subset.rfl fun _ _ heq ↦ by
@@ -667,11 +692,13 @@ noncomputable def triBoundaryCluster (n : ℕ) (σ : (ℤ × ℤ) → Bool) : Fi
   @Finset.filter (ℤ × ℤ) (fun x ↦ ∃ u ∈ triangularSphere 0 n,
     ∃ w : triangularLatticeGraph.Walk x u, ∀ z ∈ w.support, z ∈ triangularBall 0 n ∧ σ z = true)
     (Classical.decPred _) (triangularBall 0 n)
+
 /-- Definitional expansion of `triBoundaryCluster`. -/
 theorem triBoundaryCluster_def (n : ℕ) (σ : (ℤ × ℤ) → Bool) :
     triBoundaryCluster n σ = @Finset.filter (ℤ × ℤ) (fun x ↦ ∃ u ∈ triangularSphere 0 n,
       ∃ w : triangularLatticeGraph.Walk x u, ∀ z ∈ w.support, z ∈ triangularBall 0 n ∧ σ z = true)
       (Classical.decPred _) (triangularBall 0 n) := rfl
+
 /-- Membership characterization of `triBoundaryCluster n σ`. -/
 @[simp, grind =] theorem mem_triBoundaryCluster {n : ℕ} {σ : (ℤ × ℤ) → Bool} {x : ℤ × ℤ} :
     x ∈ triBoundaryCluster n σ ↔ x ∈ triangularBall 0 n ∧
@@ -685,18 +712,21 @@ noncomputable def triBallDisconnectedSet (n : ℕ) (σ : (ℤ × ℤ) → Bool) 
   @Finset.filter (ℤ × ℤ) (fun x ↦ triangularDist 0 x < n ∧ x ∉ triBoundaryCluster n σ ∧
     ∀ u ∈ triBoundaryCluster n σ, ¬ triangularLatticeGraph.Adj u x)
     (Classical.decPred _) (triangularBall 0 n)
+
 /-- Definitional expansion of `triBallDisconnectedSet`. -/
 theorem triBallDisconnectedSet_def (n : ℕ) (σ : (ℤ × ℤ) → Bool) :
     triBallDisconnectedSet n σ = @Finset.filter (ℤ × ℤ)
       (fun x ↦ triangularDist 0 x < n ∧ x ∉ triBoundaryCluster n σ ∧
         ∀ u ∈ triBoundaryCluster n σ, ¬ triangularLatticeGraph.Adj u x)
       (Classical.decPred _) (triangularBall 0 n) := rfl
+
 /-- Membership characterization of `triBallDisconnectedSet n σ`. -/
 @[simp, grind =] theorem mem_triBallDisconnectedSet {n : ℕ} {σ : (ℤ × ℤ) → Bool} {x : ℤ × ℤ} :
     x ∈ triBallDisconnectedSet n σ ↔ triangularDist 0 x < n ∧ x ∉ triBoundaryCluster n σ ∧
       ∀ u ∈ triBoundaryCluster n σ, ¬ triangularLatticeGraph.Adj u x := by
   simp only [triBallDisconnectedSet_def, Finset.mem_filter, mem_triangularBall]
   exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨h.1.le, h⟩⟩
+
 /-- Every element of `triBallDisconnectedSet n σ` lies in `triangularBall 0 n`. -/
 theorem triBallDisconnectedSet_subset_ball (n : ℕ) (σ : (ℤ × ℤ) → Bool) :
     triBallDisconnectedSet n σ ⊆ triangularBall 0 n :=

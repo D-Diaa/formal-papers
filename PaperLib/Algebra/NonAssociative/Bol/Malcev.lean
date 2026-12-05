@@ -146,6 +146,7 @@ variable (R M : Type*) [CommRing R] [MalcevRing M] [_root_.MalcevAlgebra R M]
     MalcevRing.lie_add _root_.MalcevAlgebra.lie_smul
 
 theorem lieBracket_def (x y : M) : lieBracket R M x y = ⁅x, y⁆ := rfl
+
 @[simp, grind =] theorem lieBracket_apply (x y : M) : lieBracket R M x y = ⁅x, y⁆ := rfl
 
 /-- The unscaled Malcev ternary angle map `(2 : ℕ) • ⁅⁅x, y⁆, z⁆ - ⁅⁅y, z⁆, x⁆ - ⁅⁅z, x⁆, y⁆`.
@@ -155,6 +156,7 @@ theorem lieBracket_def (x y : M) : lieBracket R M x y = ⁅x, y⁆ := rfl
 
 theorem malcevAngle_def :
     malcevAngle R M = PaperLib.LinearMap.malcevAngleMul (lieBracket R M) := rfl
+
 @[simp, grind =] theorem malcevAngle_apply (x y z : M) :
     malcevAngle R M x y z = (2 : ℕ) • ⁅⁅x, y⁆, z⁆ - ⁅⁅y, z⁆, x⁆ - ⁅⁅z, x⁆, y⁆ := rfl
 
@@ -164,6 +166,7 @@ theorem malcevAngle_def :
 
 theorem malcevTriple_def [Invertible (3 : R)] :
     malcevTriple R M = ⅟(3 : R) • malcevAngle R M := rfl
+
 @[simp, grind =] theorem malcevTriple_apply [Invertible (3 : R)] (x y z : M) :
     malcevTriple R M x y z = ⅟(3 : R) • malcevAngle R M x y z := rfl
 
@@ -492,6 +495,7 @@ variable (R : Type*) [CommRing R]
 
 theorem typeIIiMul_def (x y : Fin 2 → R) :
     typeIIiMul R x y = ![0, x 0 * y 1 - x 1 * y 0] := rfl
+
 @[simp, grind =] theorem typeIIiMul_apply (x y : Fin 2 → R) :
     typeIIiMul R x y = ![0, x 0 * y 1 - x 1 * y 0] := rfl
 
@@ -510,6 +514,7 @@ algebra: `tri e₀ e₁ e₀ = e₁`, `tri e₀ e₁ e₁ = e₀`. -/
 
 theorem typeIIiTri_def (u v w : Fin 2 → R) :
     typeIIiTri R u v w = (u 0 * v 1 - u 1 * v 0) • ![w 1, w 0] := rfl
+
 @[simp, grind =] theorem typeIIiTri_apply (u v w : Fin 2 → R) :
     typeIIiTri R u v w = (u 0 * v 1 - u 1 * v 0) • ![w 1, w 0] := rfl
 

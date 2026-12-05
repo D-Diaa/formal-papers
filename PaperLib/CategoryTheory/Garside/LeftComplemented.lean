@@ -32,6 +32,7 @@ private abbrev qMap (R : HomRel (Paths V)) {a b : V} (p : Path a b) :
     (Quotient.functor R).obj ((Paths.of V).obj a) ⟶
       (Quotient.functor R).obj ((Paths.of V).obj b) :=
   (Quotient.functor R).map (p : (Paths.of V).obj a ⟶ _)
+
 private lemma qMap_comp (R : HomRel (Paths V)) {a b c : V} (p : Path a b) (q : Path b c) :
     qMap R (p.comp q) = qMap R p ≫ qMap R q :=
   (Quotient.functor R).map_comp (p : (Paths.of V).obj a ⟶ _) (q : (Paths.of V).obj b ⟶ _)
@@ -40,58 +41,76 @@ private lemma qMap_comp (R : HomRel (Paths V)) {a b c : V} (p : Path a b) (q : P
 @[expose]
 def pathOp {a : V} : ∀ {b : V}, Path a b → Path (op b) (op a)
   | _, .nil => .nil | _, .cons p e => e.op.toPath.comp (pathOp p)
+
 /-- Reverses a path in `Vᵒᵖ` back to a path in `V`. -/
 @[expose]
 def pathUnop {a : Vᵒᵖ} : ∀ {b : Vᵒᵖ}, Path a b → Path (unop b) (unop a)
   | _, .nil => .nil | _, .cons p e => e.unop.toPath.comp (pathUnop p)
+
 @[simp] theorem pathOp_nil (a : V) : pathOp (.nil : Path a a) = .nil := rfl
+
 @[simp] theorem pathOp_toPath {a b : V} (e : a ⟶ b) : pathOp e.toPath = e.op.toPath := by
   simp [Quiver.Hom.toPath, pathOp, Path.comp_nil]
+
 theorem pathOp_comp {a b c : V} (p : Path a b) (q : Path b c) :
     pathOp (p.comp q) = (pathOp q).comp (pathOp p) := by
   induction q with | nil => simp [pathOp] | cons _ _ ih =>
     rw [Path.comp_cons, pathOp, pathOp, ih, Path.comp_assoc]
+
 @[simp] theorem pathOp_length {a b : V} (p : Path a b) : (pathOp p).length = p.length := by
   induction p with | nil => rfl | cons _ _ ih => simp [pathOp, Path.length_comp, ih]; omega
+
 @[simp] theorem pathUnop_nil (a : Vᵒᵖ) : pathUnop (.nil : Path a a) = .nil := rfl
+
 @[simp] theorem pathUnop_toPath {a b : Vᵒᵖ} (e : a ⟶ b) : pathUnop e.toPath = e.unop.toPath := by
   simp [Quiver.Hom.toPath, pathUnop, Path.comp_nil]
+
 theorem pathUnop_comp {a b c : Vᵒᵖ} (p : Path a b) (q : Path b c) :
     pathUnop (p.comp q) = (pathUnop q).comp (pathUnop p) := by
   induction q with | nil => simp [pathUnop] | cons _ _ ih =>
     rw [Path.comp_cons, pathUnop, pathUnop, ih, Path.comp_assoc]
+
 @[simp] theorem pathUnop_length {a b : Vᵒᵖ} (p : Path a b) : (pathUnop p).length = p.length := by
   induction p with | nil => rfl | cons _ _ ih => simp [pathUnop, Path.length_comp, ih]; omega
+
 @[simp] theorem pathUnop_pathOp {a b : V} (p : Path a b) : pathUnop (pathOp p) = p := by
   induction p with | nil => rfl | cons _ _ ih =>
     rw [pathOp, pathUnop_comp, ih, pathUnop_toPath, Quiver.Hom.unop_op, Path.comp_toPath_eq_cons]
+
 @[simp] theorem pathOp_pathUnop {a b : Vᵒᵖ} (p : Path a b) : pathOp (pathUnop p) = p := by
   induction p with | nil => rfl | cons _ _ ih =>
     rw [pathUnop, pathOp_comp, ih, pathOp_toPath, Quiver.Hom.op_unop, Path.comp_toPath_eq_cons]
+
 /-- Reversed relation `homRelOp R` on `Paths Vᵒᵖ`. -/
 @[expose]
 def homRelOp (R : HomRel (Paths V)) : HomRel (Paths Vᵒᵖ) := fun {a b} p q ↦
   R (pathUnop (show Path (show Vᵒᵖ from a) (show Vᵒᵖ from b) from p) :
       (Paths.of V).obj (show Vᵒᵖ from b).unop ⟶ (Paths.of V).obj (show Vᵒᵖ from a).unop)
     (pathUnop (show Path (show Vᵒᵖ from a) (show Vᵒᵖ from b) from q))
+
 @[simp, grind =] theorem homRelOp_iff (R : HomRel (Paths V)) {a b : Vᵒᵖ} (p q : Path a b) :
     homRelOp R (p : (Paths.of Vᵒᵖ).obj a ⟶ _) q ↔
       R (pathUnop p : (Paths.of V).obj b.unop ⟶ _) (pathUnop q) := Iff.rfl
+
 private lemma homRelOp_iff_paths (R : HomRel (Paths V)) {a b : Vᵒᵖ} (p q : Path a b)
     {p' q' : Path b.unop a.unop} (hp : pathUnop p = p') (hq : pathUnop q = q') :
     homRelOp R (p : (Paths.of Vᵒᵖ).obj a ⟶ _) q ↔ R (p' : (Paths.of V).obj b.unop ⟶ _) q' := by
   subst hp hq; rfl
+
 theorem homRelOp_pathOp_iff (R : HomRel (Paths V)) {a b : V} (p q : Path a b) :
     homRelOp R (pathOp p : (Paths.of Vᵒᵖ).obj (op b) ⟶ _) (pathOp q) ↔
       R (p : (Paths.of V).obj a ⟶ _) q :=
   homRelOp_iff_paths R (pathOp p) (pathOp q) (pathUnop_pathOp p) (pathUnop_pathOp q)
+
 theorem hasNoEpsRel_homRelOp_iff (R : HomRel (Paths V)) :
     HasNoEpsRel (homRelOp R) ↔ HasNoEpsRel R :=
   ⟨fun h _ _ p q hr ↦ by simpa using h (pathOp p) (pathOp q) ((homRelOp_pathOp_iff R p q).mpr hr),
    fun h _ _ p q hr ↦ by simpa using h (pathUnop p) (pathUnop q) hr⟩
+
 /-- Partial syntactic left-complement map on co-terminal arrows. -/
 abbrev LeftComplFn (V : Type u) [Quiver.{v} V] : Type (max u v) :=
   ∀ ⦃a b c : V⦄, (b ⟶ a) → (c ⟶ a) → Option (Σ d : V, Path d b)
+
 /-- Syntactic left-complemented presentation `(V, R, θ)`. -/
 @[expose]
 def IsLeftComplemented (R : HomRel (Paths V)) (θ : LeftComplFn V) : Prop :=
@@ -103,6 +122,7 @@ def IsLeftComplemented (R : HomRel (Paths V)) (θ : LeftComplFn V) : Prop :=
     Costar.mk x ≠ Costar.mk y → (R (u.comp x.toPath : (Paths.of V).obj d ⟶ _) (v.comp y.toPath) ∨
       R (v.comp y.toPath : (Paths.of V).obj d ⟶ _) (u.comp x.toPath) ↔
       θ x y = some ⟨d, u⟩ ∧ θ y x = some ⟨d, v⟩))
+
 theorem isLeftComplemented_def (R : HomRel (Paths V)) (θ : LeftComplFn V) :
     IsLeftComplemented R θ ↔ HasNoEpsRel R ∧ (∀ ⦃a b d : V⦄ (x : b ⟶ a) (u v : Path d b),
       ¬ R (u.comp x.toPath : (Paths.of V).obj d ⟶ _) (v.comp x.toPath)) ∧
@@ -113,6 +133,7 @@ theorem isLeftComplemented_def (R : HomRel (Paths V)) (θ : LeftComplFn V) :
           (R (u.comp x.toPath : (Paths.of V).obj d ⟶ _) (v.comp y.toPath) ∨
             R (v.comp y.toPath : (Paths.of V).obj d ⟶ _) (u.comp x.toPath) ↔
             θ x y = some ⟨d, u⟩ ∧ θ y x = some ⟨d, v⟩)) := Iff.rfl
+
 theorem isLeftComplemented_iff (R : HomRel (Paths V)) (θ : LeftComplFn V) :
     IsLeftComplemented R θ ↔ HasNoEpsRel R ∧ (∀ ⦃a b d : V⦄ (x : b ⟶ a) (u v : Path d b),
       ¬ R (u.comp x.toPath : (Paths.of V).obj d ⟶ _) (v.comp x.toPath)) ∧
@@ -123,45 +144,56 @@ theorem isLeftComplemented_iff (R : HomRel (Paths V)) (θ : LeftComplFn V) :
           (R (u.comp x.toPath : (Paths.of V).obj d ⟶ _) (v.comp y.toPath) ∨
             R (v.comp y.toPath : (Paths.of V).obj d ⟶ _) (u.comp x.toPath) ↔
             θ x y = some ⟨d, u⟩ ∧ θ y x = some ⟨d, v⟩)) := Iff.rfl
+
 /-- A left-complemented presentation is short if `θ x y` has length `1` when `x ≠ y`. -/
 @[expose]
 def IsShortLeftComplemented (R : HomRel (Paths V)) (θ : LeftComplFn V) : Prop :=
   IsLeftComplemented R θ ∧ ∀ ⦃a b c d : V⦄ (x : b ⟶ a) (y : c ⟶ a) (u : Path d b),
     θ x y = some ⟨d, u⟩ → Costar.mk x ≠ Costar.mk y → u.length = 1
+
 theorem isShortLeftComplemented_def (R : HomRel (Paths V)) (θ : LeftComplFn V) :
     IsShortLeftComplemented R θ ↔ IsLeftComplemented R θ ∧ ∀ ⦃a b c d : V⦄ (x : b ⟶ a)
       (y : c ⟶ a) (u : Path d b), θ x y = some ⟨d, u⟩ → Costar.mk x ≠ Costar.mk y →
       u.length = 1 := Iff.rfl
+
 theorem isShortLeftComplemented_iff (R : HomRel (Paths V)) (θ : LeftComplFn V) :
     IsShortLeftComplemented R θ ↔ IsLeftComplemented R θ ∧ ∀ ⦃a b c d : V⦄ (x : b ⟶ a)
       (y : c ⟶ a) (u : Path d b), θ x y = some ⟨d, u⟩ → Costar.mk x ≠ Costar.mk y →
       u.length = 1 := Iff.rfl
+
 /-- Purely syntactic axioms on a short partial left-complement map `θ`. -/
 @[expose]
 def IsShortLeftComplMap (θ : LeftComplFn V) : Prop :=
   (∀ ⦃a b : V⦄ (x : b ⟶ a), θ x x = some ⟨b, .nil⟩) ∧
   (∀ ⦃a b c : V⦄ (x : b ⟶ a) (y : c ⟶ a), (θ x y).map Sigma.fst = (θ y x).map Sigma.fst) ∧
   (∀ ⦃a b c d : V⦄ (x : b ⟶ a) (y : c ⟶ a) (u : Path d b), θ x y = some ⟨d, u⟩ → u.length ≤ 1)
+
 theorem isShortLeftComplMap_def (θ : LeftComplFn V) : IsShortLeftComplMap θ ↔
     (∀ ⦃a b : V⦄ (x : b ⟶ a), θ x x = some ⟨b, .nil⟩) ∧
     (∀ ⦃a b c : V⦄ (x : b ⟶ a) (y : c ⟶ a), (θ x y).map Sigma.fst = (θ y x).map Sigma.fst) ∧
     (∀ ⦃a b c d : V⦄ (x : b ⟶ a) (y : c ⟶ a) (u : Path d b), θ x y = some ⟨d, u⟩ →
       u.length ≤ 1) := Iff.rfl
+
 theorem isShortLeftComplMap_iff (θ : LeftComplFn V) : IsShortLeftComplMap θ ↔
     (∀ ⦃a b : V⦄ (x : b ⟶ a), θ x x = some ⟨b, .nil⟩) ∧
     (∀ ⦃a b c : V⦄ (x : b ⟶ a) (y : c ⟶ a), (θ x y).map Sigma.fst = (θ y x).map Sigma.fst) ∧
     (∀ ⦃a b c d : V⦄ (x : b ⟶ a) (y : c ⟶ a) (u : Path d b), θ x y = some ⟨d, u⟩ →
       u.length ≤ 1) := Iff.rfl
+
 theorem IsShortLeftComplemented.toIsLeftComplemented {R : HomRel (Paths V)} {θ : LeftComplFn V}
     (h : IsShortLeftComplemented R θ) : IsLeftComplemented R θ := h.1
+
 theorem IsLeftComplemented.hasNoEpsRel {R : HomRel (Paths V)} {θ : LeftComplFn V}
     (h : IsLeftComplemented R θ) : HasNoEpsRel R := h.1
+
 /-- Dualizes a left-complement map `θ` on `V` to a right-complement map on `Vᵒᵖ`. -/
 @[expose]
 def rightComplOp (θ : LeftComplFn V) : RightComplFn Vᵒᵖ :=
   fun {_ _ _} x y ↦ (θ x.unop y.unop).map fun z ↦ ⟨op z.1, pathOp z.2⟩
+
 theorem rightComplOp_def (θ : LeftComplFn V) {a b c : Vᵒᵖ} (x : a ⟶ b) (y : a ⟶ c) :
     rightComplOp θ x y = (θ x.unop y.unop).map fun z ↦ ⟨op z.1, pathOp z.2⟩ := rfl
+
 private lemma rightComplOp_eq_some_iff (θ : LeftComplFn V) {a b c d : Vᵒᵖ} (x : a ⟶ b) (y : a ⟶ c)
     (u : Path b d) : rightComplOp θ x y = some ⟨d, u⟩ ↔
       θ x.unop y.unop = some ⟨d.unop, pathUnop u⟩ := by
@@ -171,6 +203,7 @@ private lemma rightComplOp_eq_some_iff (θ : LeftComplFn V) {a b c d : Vᵒᵖ} 
     rw [← eq_of_heq hu, pathUnop_pathOp]
   · obtain ⟨hd, hu⟩ := Sigma.mk.inj he; obtain rfl : d' = d.unop := hd
     rw [eq_of_heq hu, pathOp_pathUnop]
+
 private lemma star_op_eq_costar_iff {a b c : Vᵒᵖ} (x : a ⟶ b) (y : a ⟶ c) :
     Quiver.Star.mk x = Quiver.Star.mk y ↔ Costar.mk x.unop = Costar.mk y.unop := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -178,6 +211,7 @@ private lemma star_op_eq_costar_iff {a b c : Vᵒᵖ} (x : a ⟶ b) (y : a ⟶ c
     rfl
   · obtain ⟨hb, hx⟩ := Sigma.mk.inj h; obtain rfl : b = c := congrArg op hb
     rw [Quiver.Hom.unop_inj (eq_of_heq hx)]
+
 private lemma homRelOp_comp_op_iff (R : HomRel (Paths V)) {a b c d : V} (x : b ⟶ a) (y : c ⟶ a)
     (u : Path d b) (v : Path d c) :
     homRelOp R (x.op.toPath.comp (pathOp u) : (Paths.of Vᵒᵖ).obj (op a) ⟶ _)
@@ -186,6 +220,7 @@ private lemma homRelOp_comp_op_iff (R : HomRel (Paths V)) {a b c d : V} (x : b �
   homRelOp_iff_paths R _ _
     (by rw [pathUnop_comp, pathUnop_pathOp, pathUnop_toPath, Quiver.Hom.unop_op])
     (by rw [pathUnop_comp, pathUnop_pathOp, pathUnop_toPath, Quiver.Hom.unop_op])
+
 private lemma homRelOp_iff_unop (R : HomRel (Paths V)) {a b c d : Vᵒᵖ} (x : a ⟶ b) (y : a ⟶ c)
     (u : Path b d) (v : Path c d) :
     homRelOp R (x.toPath.comp u : (Paths.of Vᵒᵖ).obj a ⟶ _) (y.toPath.comp v) ↔
@@ -193,6 +228,7 @@ private lemma homRelOp_iff_unop (R : HomRel (Paths V)) {a b c d : Vᵒᵖ} (x : 
         ((pathUnop v).comp y.unop.toPath) :=
   homRelOp_iff_paths R (x.toPath.comp u) (y.toPath.comp v)
     (by rw [pathUnop_comp, pathUnop_toPath]) (by rw [pathUnop_comp, pathUnop_toPath])
+
 theorem isRightComplemented_homRelOp_iff (R : HomRel (Paths V)) (θ : LeftComplFn V) :
     IsRightComplemented (homRelOp R) (rightComplOp θ) ↔ IsLeftComplemented R θ := by
   rw [isRightComplemented_iff, isLeftComplemented_iff, hasNoEpsRel_homRelOp_iff]
@@ -216,6 +252,7 @@ theorem isRightComplemented_homRelOp_iff (R : HomRel (Paths V)) (θ : LeftComplF
     exact (or_congr (homRelOp_iff_unop R x y u v) (homRelOp_iff_unop R y x v u)).trans
       (hh.trans (and_congr (rightComplOp_eq_some_iff θ x y u).symm
         (rightComplOp_eq_some_iff θ y x v).symm))
+
 theorem isShortRightComplemented_homRelOp_iff (R : HomRel (Paths V)) (θ : LeftComplFn V) :
     IsShortRightComplemented (homRelOp R) (rightComplOp θ) ↔ IsShortLeftComplemented R θ := by
   rw [isShortRightComplemented_iff, isShortLeftComplemented_iff, isRightComplemented_homRelOp_iff]
@@ -225,6 +262,7 @@ theorem isShortRightComplemented_homRelOp_iff (R : HomRel (Paths V)) (θ : LeftC
     fun h _ _ _ _ x y u hu hne ↦ by
       rw [rightComplOp_eq_some_iff] at hu
       simpa using h x.unop y.unop (pathUnop u) hu (mt (star_op_eq_costar_iff x y).mpr hne)⟩
+
 theorem isShortRightComplMap_rightComplOp_iff (θ : LeftComplFn V) :
     IsShortRightComplMap (rightComplOp θ) ↔ IsShortLeftComplMap θ := by
   rw [isShortRightComplMap_iff, isShortLeftComplMap_iff]
@@ -241,10 +279,12 @@ theorem isShortRightComplMap_rightComplOp_iff (θ : LeftComplFn V) :
           congrArg (Option.map op) (h2 x.unop y.unop)),
       fun _ _ _ _ x y u hu ↦ by
         rw [rightComplOp_eq_some_iff] at hu; simpa using h3 x.unop y.unop (pathUnop u) hu⟩⟩
+
 theorem IsShortLeftComplemented.toIsShortLeftComplMap {R : HomRel (Paths V)} {θ : LeftComplFn V}
     (h : IsShortLeftComplemented R θ) : IsShortLeftComplMap θ :=
   (isShortRightComplMap_rightComplOp_iff θ).mp
     ((isShortRightComplemented_homRelOp_iff R θ).mpr h).toIsShortRightComplMap
+
 private def quotientToOp (R : HomRel (Paths V)) : Quotient (homRelOp R) ⥤ (Quotient R)ᵒᵖ :=
   Quotient.lift (homRelOp R)
     ({ obj := fun a ↦ op ((Paths.of V).obj (show Vᵒᵖ from a).unop)
@@ -255,6 +295,7 @@ private def quotientToOp (R : HomRel (Paths V)) : Quotient (homRelOp R) ⥤ (Quo
        map_comp := fun p q ↦ congrArg Quiver.Hom.op (pathUnop_comp
          (show Path (show Vᵒᵖ from _) _ from p) (show Path (show Vᵒᵖ from _) _ from q)) } ⋙
       (Quotient.functor R).op) fun _ _ _ _ h ↦ congrArg Quiver.Hom.op (Quotient.sound R h)
+
 private def quotientOfOp (R : HomRel (Paths V)) : (Quotient R)ᵒᵖ ⥤ Quotient (homRelOp R) :=
   (Quotient.lift R
     ({ obj := fun a ↦ op ((Paths.of Vᵒᵖ).obj (op (show V from a)))
@@ -268,6 +309,7 @@ private def quotientOfOp (R : HomRel (Paths V)) : (Quotient R)ᵒᵖ ⥤ Quotien
     fun a b p q h ↦ congrArg Quiver.Hom.op (Quotient.sound (homRelOp R)
       ((homRelOp_pathOp_iff R (show Path (show V from a) (show V from b) from p) q).mpr
         h))).leftOp
+
 private lemma quotient_homRelOp_map_pathOp_eq_iff (R : HomRel (Paths V)) {a b : V}
     (p q : Path a b) : qMap (homRelOp R) (pathOp p) = qMap (homRelOp R) (pathOp q) ↔
       qMap R p = qMap R q :=
@@ -277,6 +319,7 @@ private lemma quotient_homRelOp_map_pathOp_eq_iff (R : HomRel (Paths V)) {a b : 
       rw [pathUnop_pathOp, pathUnop_pathOp] at h'; exact h'),
    fun h ↦ congrArg (fun f : (Quotient.functor R).obj ((Paths.of V).obj a) ⟶ _ ↦
      (quotientOfOp R).map f.op) h⟩
+
 private lemma rightDiv_quotient_iff_leftDiv_homRelOp (R : HomRel (Paths V)) {a b c : V}
     (p : Path b a) (q : Path c a) :
     RightDiv (qMap R p) (qMap R q) ↔
@@ -297,6 +340,7 @@ private lemma rightDiv_quotient_iff_leftDiv_homRelOp (R : HomRel (Paths V)) {a b
       rw [← qMap_comp R, ← quotient_homRelOp_map_pathOp_eq_iff, pathOp_comp, pathOp_pathUnop,
         qMap_comp (homRelOp R)]
       exact hk'⟩
+
 private lemma isLeftLcm_iff_isRightLcm_homRelOp (R : HomRel (Paths V)) {a b c d : V}
     (p : Path b a) (q : Path c a) (m : Path d a) :
     IsLeftLcm (qMap R p) (qMap R q) (qMap R m) ↔
@@ -323,10 +367,12 @@ private lemma isLeftLcm_iff_isRightLcm_homRelOp (R : HomRel (Paths V)) {a b c d 
 noncomputable def varthetaStarLeft (θ : LeftComplFn V) {a b c : V} (p : Path b a) (q : Path c a) :
     Option (Σ d : V, Path d b) :=
   (varthetaStar (rightComplOp θ) (pathOp p) (pathOp q)).map fun z ↦ ⟨z.1.unop, pathUnop z.2⟩
+
 theorem varthetaStarLeft_def (θ : LeftComplFn V) {a b c : V} (p : Path b a) (q : Path c a) :
     varthetaStarLeft θ p q =
       (varthetaStar (rightComplOp θ) (pathOp p) (pathOp q)).map
         fun z ↦ ⟨z.1.unop, pathUnop z.2⟩ := rfl
+
 private lemma varthetaStarLeft_eq_some_iff (θ : LeftComplFn V) {a b c d : V} (p : Path b a)
     (q : Path c a) (u : Path d b) : varthetaStarLeft θ p q = some ⟨d, u⟩ ↔
       varthetaStar (rightComplOp θ) (pathOp p) (pathOp q) = some ⟨op d, pathOp u⟩ := by
@@ -337,10 +383,13 @@ private lemma varthetaStarLeft_eq_some_iff (θ : LeftComplFn V) {a b c d : V} (p
     rw [← eq_of_heq hu, pathOp_pathUnop]
   · obtain ⟨hd, hu⟩ := Sigma.mk.inj he; obtain rfl : d' = op d := hd
     rw [eq_of_heq hu, pathUnop_pathOp]
+
 @[simp] theorem varthetaStarLeft_nil_right (θ : LeftComplFn V) {a b : V} (p : Path b a) :
     varthetaStarLeft θ p (.nil : Path a a) = some ⟨b, .nil⟩ := by simp [varthetaStarLeft]
+
 @[simp] theorem varthetaStarLeft_nil_left (θ : LeftComplFn V) {a c : V} (q : Path c a) :
     varthetaStarLeft θ (.nil : Path a a) q = some ⟨c, q⟩ := by simp [varthetaStarLeft]
+
 theorem varthetaStarLeft_toPath_toPath {θ : LeftComplFn V}
     (hsymm : ∀ ⦃a b c : V⦄ (x : b ⟶ a) (y : c ⟶ a), (θ x y).map Sigma.fst = (θ y x).map Sigma.fst)
     {a b c : V} (x : b ⟶ a) (y : c ⟶ a) : varthetaStarLeft θ x.toPath y.toPath = θ x y := by
@@ -348,14 +397,17 @@ theorem varthetaStarLeft_toPath_toPath {θ : LeftComplFn V}
   · simp [rightComplOp, Option.map_map, Function.comp_def]
   · intro _ _ _ x' y'; simpa [rightComplOp, Option.map_map, Function.comp_def] using
       congrArg (Option.map op) (hsymm x'.unop y'.unop)
+
 theorem varthetaStarLeft_self_toPath {θ : LeftComplFn V} (hθ : IsShortLeftComplMap θ) {a b : V}
     (x : b ⟶ a) : varthetaStarLeft θ x.toPath x.toPath = some ⟨b, .nil⟩ := by
   rw [varthetaStarLeft_toPath_toPath hθ.2.1, hθ.1]
+
 theorem varthetaStarLeft_isSome_symm {θ : LeftComplFn V} (hθ : IsShortLeftComplMap θ) {a b c : V}
     (p : Path b a) (q : Path c a) :
     (varthetaStarLeft θ p q).isSome ↔ (varthetaStarLeft θ q p).isSome := by
   simpa [varthetaStarLeft, Option.isSome_map] using varthetaStar_isSome_symm
     ((isShortRightComplMap_rightComplOp_iff θ).mpr hθ) (pathOp p) (pathOp q)
+
 theorem varthetaStarLeft_comp_right {θ : LeftComplFn V} (hθ : IsShortLeftComplMap θ)
     {a b₁ b₂ c : V} (p : Path b₁ b₂) (q : Path b₂ a) (r : Path c a) :
     varthetaStarLeft θ (p.comp q) r =
@@ -364,11 +416,13 @@ theorem varthetaStarLeft_comp_right {θ : LeftComplFn V} (hθ : IsShortLeftCompl
   rw [pathOp_comp, varthetaStar_comp_left ((isShortRightComplMap_rightComplOp_iff θ).mpr hθ)]
   rcases varthetaStar (rightComplOp θ) (pathOp q) (pathOp r) with _ | ⟨_, _⟩ <;>
     simp [pathOp_pathUnop]
+
 theorem varthetaStarLeft_comp_left_eq_none (θ : LeftComplFn V) {a b c d : V} (p : Path b a)
     (q : Path d c) (r : Path c a) (h : varthetaStarLeft θ p r = none) :
     varthetaStarLeft θ p (q.comp r) = none := by
   dsimp [varthetaStarLeft] at h ⊢; rw [pathOp_comp, varthetaStar_comp_right_eq_none
     (rightComplOp θ) _ _ _ (Option.map_eq_none_iff.mp h)]; rfl
+
 theorem varthetaStarLeft_comp_left_eq_some {θ : LeftComplFn V} (hθ : IsShortLeftComplMap θ)
     {a b c d e₀ : V} (p : Path b a) (q : Path d c) (r : Path c a) {u₀ : Path e₀ b}
     {v₀ : Path e₀ c} (hp : varthetaStarLeft θ p r = some ⟨e₀, u₀⟩)
@@ -379,14 +433,17 @@ theorem varthetaStarLeft_comp_left_eq_some {θ : LeftComplFn V} (hθ : IsShortLe
       (pathOp p) (pathOp r) (pathOp q) ((varthetaStarLeft_eq_some_iff θ p r u₀).mp hp)
       ((varthetaStarLeft_eq_some_iff θ r p v₀).mp hr)]
   cases varthetaStar (rightComplOp θ) (pathOp v₀) (pathOp q) <;> simp [pathUnop_comp]
+
 theorem varthetaStarLeft_self {θ : LeftComplFn V} (hθ : IsShortLeftComplMap θ) {a b : V}
     (p : Path b a) : varthetaStarLeft θ p p = some ⟨b, .nil⟩ := by
   simp [varthetaStarLeft, varthetaStar_self ((isShortRightComplMap_rightComplOp_iff θ).mpr hθ)]
+
 theorem varthetaStarLeft_length_le {θ : LeftComplFn V} (hθ : IsShortLeftComplMap θ) {a b c d : V}
     (p : Path b a) (q : Path c a) {u : Path d b} (h : varthetaStarLeft θ p q = some ⟨d, u⟩) :
     u.length ≤ q.length := by
   simpa using varthetaStar_length_le ((isShortRightComplMap_rightComplOp_iff θ).mpr hθ)
     (pathOp p) (pathOp q) ((varthetaStarLeft_eq_some_iff θ p q u).mp h)
+
 theorem varthetaStarLeft_quotient_map_comp {R : HomRel (Paths V)} {θ : LeftComplFn V}
     (hR : IsShortLeftComplemented R θ) {a b c d : V} (p : Path b a) (q : Path c a)
     {u : Path d b} {v : Path d c} (hp : varthetaStarLeft θ p q = some ⟨d, u⟩)
@@ -402,6 +459,7 @@ theorem varthetaStarLeft_quotient_map_comp {R : HomRel (Paths V)} {θ : LeftComp
     qMap (homRelOp R) ((pathOp q).comp (pathOp v)) at hop
   change qMap R (u.comp p) = qMap R (v.comp q)
   rwa [← pathOp_comp, ← pathOp_comp, quotient_homRelOp_map_pathOp_eq_iff] at hop
+
 /-- Uniqueness of the dual extension `varthetaStarLeft θ`. -/
 theorem varthetaStarLeft_eq_of_spec {θ : LeftComplFn V} (hθ : IsShortLeftComplMap θ)
     (F : ∀ ⦃a b c : V⦄, Path b a → Path c a → Option (Σ d : V, Path d b))
@@ -443,16 +501,19 @@ theorem varthetaStarLeft_eq_of_spec {θ : LeftComplFn V} (hθ : IsShortLeftCompl
     (Option.map fun z : (Σ d : Vᵒᵖ, Path (op b) d) ↦
       (⟨z.1.unop, pathUnop z.2⟩ : Σ d : V, Path d b))
     hFOp
+
 /-- Dual triple partial extension `ϑ_{L,3}^*(p, q, r)`. -/
 @[expose]
 noncomputable def varthetaStarLeft3 (θ : LeftComplFn V) {a b c d : V}
     (p : Path b a) (q : Path c a) (r : Path d a) : Option (Σ e e₁ : V, Path e e₁) :=
   (varthetaStarLeft θ p q).bind fun ⟨e₁, u⟩ ↦
     (varthetaStarLeft θ p r).bind fun ⟨_, v⟩ ↦ (varthetaStarLeft θ u v).map fun ⟨e, w⟩ ↦ ⟨e, e₁, w⟩
+
 theorem varthetaStarLeft3_def (θ : LeftComplFn V) {a b c d : V} (p : Path b a) (q : Path c a)
     (r : Path d a) : varthetaStarLeft3 θ p q r = (varthetaStarLeft θ p q).bind fun ⟨e₁, u⟩ ↦
       (varthetaStarLeft θ p r).bind fun ⟨_, v⟩ ↦
         (varthetaStarLeft θ u v).map fun ⟨e, w⟩ ↦ ⟨e, e₁, w⟩ := rfl
+
 private lemma varthetaStarLeft3_eq_map (θ : LeftComplFn V) {a b c d : V} (p : Path b a)
     (q : Path c a) (r : Path d a) : varthetaStarLeft3 θ p q r =
       (varthetaStar3 (rightComplOp θ) (pathOp p) (pathOp q) (pathOp r)).map
@@ -462,21 +523,26 @@ private lemma varthetaStarLeft3_eq_map (θ : LeftComplFn V) {a b c d : V} (p : P
   rcases varthetaStar (rightComplOp θ) (pathOp p) (pathOp r) with _ | ⟨_, v⟩; · simp
   simp only [Option.map_some, Option.bind_some, pathOp_pathUnop]
   cases varthetaStar (rightComplOp θ) u v <;> rfl
+
 /-- Dual sharp `ϑ`-cube condition on a subfamily `S`. -/
 @[expose]
 def HasSharpLeftCubeOn (θ : LeftComplFn V) (S : ∀ ⦃a b : V⦄, Path a b → Prop) : Prop :=
   ∀ ⦃a b c d : V⦄ (p : Path b a) (q : Path c a) (r : Path d a),
     S p → S q → S r → varthetaStarLeft3 θ p q r = varthetaStarLeft3 θ q p r
+
 @[simp, grind =] theorem hasSharpLeftCubeOn_iff (θ : LeftComplFn V)
     (S : ∀ ⦃a b : V⦄, Path a b → Prop) : HasSharpLeftCubeOn θ S ↔
       ∀ ⦃a b c d : V⦄ (p : Path b a) (q : Path c a) (r : Path d a),
         S p → S q → S r → varthetaStarLeft3 θ p q r = varthetaStarLeft3 θ q p r := Iff.rfl
+
 /-- Dual sharp `ϑ`-cube condition on all co-terminal triples of paths. -/
 @[expose]
 def HasSharpLeftCube (θ : LeftComplFn V) : Prop := HasSharpLeftCubeOn θ (fun _ _ _ ↦ True)
+
 @[simp, grind =] theorem hasSharpLeftCube_iff (θ : LeftComplFn V) : HasSharpLeftCube θ ↔
     ∀ ⦃a b c d : V⦄ (p : Path b a) (q : Path c a) (r : Path d a),
     varthetaStarLeft3 θ p q r = varthetaStarLeft3 θ q p r := by simp [HasSharpLeftCube]
+
 /-- Dual sharp `ϑ`-cube condition on triples of pairwise distinct co-terminal arrows. -/
 @[expose]
 def HasSharpLeftArrowCube (θ : LeftComplFn V) : Prop :=
@@ -484,11 +550,13 @@ def HasSharpLeftArrowCube (θ : LeftComplFn V) : Prop :=
     Costar.mk x ≠ Costar.mk z → Costar.mk y ≠ Costar.mk z →
     varthetaStarLeft3 θ x.toPath y.toPath z.toPath =
       varthetaStarLeft3 θ y.toPath x.toPath z.toPath
+
 @[simp, grind =] theorem hasSharpLeftArrowCube_iff (θ : LeftComplFn V) : HasSharpLeftArrowCube θ ↔
     ∀ ⦃a b c d : V⦄ (x : b ⟶ a) (y : c ⟶ a) (z : d ⟶ a), Costar.mk x ≠ Costar.mk y →
       Costar.mk x ≠ Costar.mk z → Costar.mk y ≠ Costar.mk z →
       varthetaStarLeft3 θ x.toPath y.toPath z.toPath =
         varthetaStarLeft3 θ y.toPath x.toPath z.toPath := Iff.rfl
+
 private lemma hasSharpArrowCube_rightComplOp {θ : LeftComplFn V} (h : HasSharpLeftArrowCube θ) :
     HasSharpArrowCube (rightComplOp θ) := fun _ _ _ _ x y z hxy hxz hyz ↦ by
   have hL := h x.unop y.unop z.unop (mt (star_op_eq_costar_iff x y).mpr hxy)
@@ -505,6 +573,7 @@ private lemma hasSharpArrowCube_rightComplOp {θ : LeftComplFn V} (h : HasSharpL
     obtain ⟨he1, hw2⟩ := Sigma.mk.inj (eq_of_heq hw)
     obtain rfl : e₁ = e₁' := Opposite.unop_injective he1
     rw [← pathOp_pathUnop w, ← pathOp_pathUnop w', eq_of_heq hw2]
+
 /-- Dual sharp arrow-cube theorem: `HasSharpLeftArrowCube θ → HasSharpLeftCube θ`. -/
 theorem hasSharpLeftCube_of_hasSharpLeftArrowCube {θ : LeftComplFn V} (hθ : IsShortLeftComplMap θ)
     (harrow : HasSharpLeftArrowCube θ) : HasSharpLeftCube θ := by
@@ -513,6 +582,7 @@ theorem hasSharpLeftCube_of_hasSharpLeftArrowCube {θ : LeftComplFn V} (hθ : Is
     ((isShortRightComplMap_rightComplOp_iff θ).mpr hθ) (hasSharpArrowCube_rightComplOp harrow))
   intro _ _ _ _ p q r
   rw [varthetaStarLeft3_eq_map, varthetaStarLeft3_eq_map, hC (pathOp p) (pathOp q) (pathOp r)]
+
 /-- Equivalence of paths in `Quotient R` for a short left-complemented presentation. -/
 theorem quotient_map_eq_iff_varthetaStarLeft {R : HomRel (Paths V)} {θ : LeftComplFn V}
     (hR : IsShortLeftComplemented R θ) (hcube : HasSharpLeftArrowCube θ) {a b : V}
@@ -525,6 +595,7 @@ theorem quotient_map_eq_iff_varthetaStarLeft {R : HomRel (Paths V)} {θ : LeftCo
     varthetaStarLeft_eq_some_iff, pathOp_nil]
   exact quotient_map_eq_iff_varthetaStar ((isShortRightComplemented_homRelOp_iff R θ).mpr hR)
     (hasSharpArrowCube_rightComplOp hcube) (pathOp p) (pathOp q)
+
 /-- Right-divisibility in `Quotient R` is characterized by `ϑ_L*(q, p) = some ⟨c, .nil⟩`. -/
 theorem rightDiv_quotient_iff_varthetaStarLeft {R : HomRel (Paths V)} {θ : LeftComplFn V}
     (hR : IsShortLeftComplemented R θ) (hcube : HasSharpLeftArrowCube θ)
@@ -536,10 +607,12 @@ theorem rightDiv_quotient_iff_varthetaStarLeft {R : HomRel (Paths V)} {θ : Left
   rw [rightDiv_quotient_iff_leftDiv_homRelOp, varthetaStarLeft_eq_some_iff, pathOp_nil]
   exact leftDiv_quotient_iff_varthetaStar ((isShortRightComplemented_homRelOp_iff R θ).mpr hR)
     (hasSharpArrowCube_rightComplOp hcube) (pathOp p) (pathOp q)
+
 /-- A left-complemented presentation yields a quotient with no nontrivial isomorphisms. -/
 theorem hasNoNontrivialIso_quotient_of_isLeftComplemented {R : HomRel (Paths V)}
     {θ : LeftComplFn V} (hR : IsLeftComplemented R θ) : HasNoNontrivialIso (Quotient R) :=
   hasNoNontrivialIso_quotient_of_hasNoEpsRel hR.hasNoEpsRel
+
 /-- A short left-complemented presentation with dual sharp arrow-cube is right-cancellative. -/
 theorem isRightCancellative_quotient_of_isShortLeftComplemented {R : HomRel (Paths V)}
     {θ : LeftComplFn V} (hR : IsShortLeftComplemented R θ) (hcube : HasSharpLeftArrowCube θ) :
@@ -559,6 +632,7 @@ theorem isRightCancellative_quotient_of_isShortLeftComplemented {R : HomRel (Pat
         rw [← qMap_comp (homRelOp R), ← qMap_comp (homRelOp R), ← pathOp_comp, ← pathOp_comp,
           quotient_homRelOp_map_pathOp_eq_iff, qMap_comp R, qMap_comp R]
         exact eq'))
+
 /-- Whenever `ϑ_L*(p, q) = some ⟨d, u⟩`, `[u]` is the categorical left complement `[p] \ₗ [q]`. -/
 theorem isLeftCompl_quotient_of_varthetaStarLeft {R : HomRel (Paths V)} {θ : LeftComplFn V}
     (hR : IsShortLeftComplemented R θ) (hcube : HasSharpLeftArrowCube θ)
@@ -573,6 +647,7 @@ theorem isLeftCompl_quotient_of_varthetaStarLeft {R : HomRel (Paths V)} {θ : Le
   exact isRightCompl_quotient_of_varthetaStar ((isShortRightComplemented_homRelOp_iff R θ).mpr hR)
     (hasSharpArrowCube_rightComplOp hcube) (pathOp p) (pathOp q)
     ((varthetaStarLeft_eq_some_iff θ p q u).mp hp)
+
 /-- Short left-complemented presentations with dual sharp arrow-cube have conditional
 left-lcms. -/
 theorem hasCondLeftLcms_quotient_of_isShortLeftComplemented {R : HomRel (Paths V)}
@@ -595,6 +670,7 @@ theorem hasCondLeftLcms_quotient_of_isShortLeftComplemented {R : HomRel (Paths V
     obtain ⟨m₂, rfl⟩ := (Quotient.functor (homRelOp R)).map_surjective m₀'
     exact ⟨_, _, (isLeftLcm_iff_isRightLcm_homRelOp R p₁ q₁ (pathUnop m₂)).mpr
       ((pathOp_pathUnop m₂).symm ▸ hm₀')⟩
+
 /-- Short left-complemented presentations with dual sharp arrow-cube have unique conditional
 left-lcms. -/
 theorem hasUniqueCondLeftLcms_quotient_of_isShortLeftComplemented {R : HomRel (Paths V)}
@@ -642,20 +718,27 @@ theorem witness_free_codiscrete_bool_leftComplemented :
     hR, hcube, isRightCancellative_quotient_of_isShortLeftComplemented hR hcube,
     hasNoNontrivialIso_quotient_of_isLeftComplemented hR.1,
     hasUniqueCondLeftLcms_quotient_of_isShortLeftComplemented hR hcube⟩
+
 private abbrev Z3Cat := SingleObj (Multiplicative (ZMod 3))
+
 private abbrev z3Obj : Z3Cat := SingleObj.star (Multiplicative (ZMod 3))
+
 private abbrev z3Hom (i : ZMod 3) : z3Obj ⟶ z3Obj := Multiplicative.ofAdd i
+
 private lemma z3_eq (a : Z3Cat) : a = z3Obj := Subsingleton.elim a z3Obj
+
 private def z3LeftTheta (val : ZMod 3 → ZMod 3 → Option (ZMod 3)) : LeftComplFn Z3Cat :=
   fun {_ b _} x y ↦ if Multiplicative.toAdd x = Multiplicative.toAdd y then some ⟨b, .nil⟩
     else (val (Multiplicative.toAdd x) (Multiplicative.toAdd y)).map fun k ↦
       ⟨z3Obj, ((z3Hom k).toPath : Path z3Obj z3Obj).cast rfl (z3_eq b)⟩
+
 private lemma z3LeftTheta_eq (val : ZMod 3 → ZMod 3 → Option (ZMod 3))
     (x y : z3Obj ⟶ z3Obj) :
     z3LeftTheta val x y = if Multiplicative.toAdd x = Multiplicative.toAdd y then
       some ⟨z3Obj, .nil⟩
       else (val (Multiplicative.toAdd x) (Multiplicative.toAdd y)).map
         fun k ↦ ⟨z3Obj, (z3Hom k).toPath⟩ := rfl
+
 private lemma z3_isShortLeftComplemented (R : HomRel (Paths Z3Cat))
     (val : ZMod 3 → ZMod 3 → Option (ZMod 3)) (hnoeps : HasNoEpsRel R)
     (hlen : ∀ ⦃p q : Path z3Obj z3Obj⦄,
@@ -707,6 +790,7 @@ private lemma z3_isShortLeftComplemented (R : HomRel (Paths Z3Cat))
       fun h ↦ hne (by rw [Multiplicative.toAdd.injective h])
     rw [z3LeftTheta_eq, ite_eq_right_iff.mpr (absurd · hne'), Option.map_eq_some_iff] at hu
     rcases hu with ⟨k, _, hk⟩; rw [← eq_of_heq (Sigma.mk.inj hk).2]; simp
+
 private inductive NonCubeLeftRel : HomRel (Paths Z3Cat) where
   | r01 : NonCubeLeftRel
       ((z3Hom 1).toPath.comp (z3Hom 0).toPath : (Paths.of Z3Cat).obj z3Obj ⟶ _)
@@ -717,9 +801,11 @@ private inductive NonCubeLeftRel : HomRel (Paths Z3Cat) where
   | r12 : NonCubeLeftRel
       ((z3Hom 2).toPath.comp (z3Hom 1).toPath : (Paths.of Z3Cat).obj z3Obj ⟶ _)
       ((z3Hom 2).toPath.comp (z3Hom 2).toPath)
+
 private def ncLeftVal (i j : ZMod 3) : Option (ZMod 3) := match i.val, j.val with
   | 0, 1 => some 1 | 1, 0 => some 0 | 0, 2 => some 2 | 2, 0 => some 1
   | 1, 2 => some 2 | 2, 1 => some 2 | _, _ => none
+
 /-- Negative witness: a 3-generator short left-complemented presentation (`1·0 ~ 0·1`,
 `2·0 ~ 1·2`, `2·1 ~ 2·2`) failing both `HasSharpLeftArrowCube` and `IsRightCancellative`. -/
 theorem witness_short_leftComplemented_not_cube_not_rightCancellative :

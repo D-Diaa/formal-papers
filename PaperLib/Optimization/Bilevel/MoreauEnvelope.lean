@@ -196,10 +196,13 @@ theorem paramLowerEreal_def (φ : H₁ → H₂ → ℝ) (Y : Set H₂) (x : H�
 
 @[simp, grind =] theorem paramLowerEreal_of_mem {φ : H₁ → H₂ → ℝ} {Y : Set H₂} {x : H₁} {θ : H₂}
     (hθ : θ ∈ Y) : paramLowerEreal φ Y x θ = (φ x θ : EReal) := by simp [paramLowerEreal_def, hθ]
+
 @[simp, grind =] theorem paramLowerEreal_of_notMem {φ : H₁ → H₂ → ℝ} {Y : Set H₂} {x : H₁}
     {θ : H₂} (hθ : θ ∉ Y) : paramLowerEreal φ Y x θ = ⊤ := by simp [paramLowerEreal_def, hθ]
+
 @[simp, grind .] theorem paramLowerEreal_ne_bot (φ : H₁ → H₂ → ℝ) (Y : Set H₂) (x : H₁) (θ : H₂) :
     paramLowerEreal φ Y x θ ≠ ⊥ := by by_cases hθ : θ ∈ Y <;> simp [hθ]
+
 @[simp, grind =] theorem paramLowerEreal_eq_top_iff {φ : H₁ → H₂ → ℝ} {Y : Set H₂} {x : H₁}
     {θ : H₂} : paramLowerEreal φ Y x θ = ⊤ ↔ θ ∉ Y := by by_cases hθ : θ ∈ Y <;> simp [hθ]
 

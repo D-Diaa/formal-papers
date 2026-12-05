@@ -419,7 +419,7 @@ lemma eulerEnergy_sub_abs_le (φ_fn : ℝ → ℝ → ℝ) {Q : ℕ} (hQ : 0 < Q
           exact mul_le_mul_of_nonneg_left hstep (by positivity)
       _ = (((i + 1 : ℕ) : ℝ) / (Q : ℝ)) * B_φ := by push_cast; ring
 
-/-! ### 3. Mesh refinement and main `O(N^{-1/35})` fixed-energy comparison theorem -/
+/-! ### 3. Mesh refinement and fixed-energy comparison combination lemmas -/
 
 lemma exists_euler_unif_mesh {N a K : ℕ} (ha : 1 ≤ a) (hN : a + K < N)
     {L_0 : ℝ} (hL0 : 0 < L_0) {y y' : BlockExt N a K → ℝ}

@@ -33,6 +33,7 @@ namespace NumericalAnalysis
 private lemma iteratedDeriv_add_apply {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (m k : ℕ) (f : ℝ → F) : iteratedDeriv m (iteratedDeriv k f) = iteratedDeriv (m + k) f :=
   Nat.rec (by simp) (fun _ ih ↦ by rw [iteratedDeriv_succ, ih, Nat.succ_add, iteratedDeriv_succ]) m
+
 private lemma contDiff_iteratedDeriv_of_add {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {n k M : ℕ} {f : ℝ → F} (h : n + k ≤ M) (hf : ContDiff ℝ (M : ℕ) f) :
     ContDiff ℝ (n : ℕ) (iteratedDeriv k f) := by
@@ -40,10 +41,12 @@ private lemma contDiff_iteratedDeriv_of_add {F : Type u} [NormedAddCommGroup F] 
   exact contDiff_nat_iff_iteratedDeriv.mpr ⟨fun m hm ↦
     iteratedDeriv_add_apply m k f ▸ hf_cd.1 (m + k) (by omega), fun m hm ↦
     iteratedDeriv_add_apply m k f ▸ hf_cd.2 (m + k) (by omega)⟩
+
 private lemma sum_Icc_one_eq_sum_range {α : Type*} [AddCommMonoid α] (d : ℕ) (g : ℕ → α) :
     ∑ m ∈ Finset.Icc 1 d, g m = ∑ i ∈ Finset.range d, g (i + 1) :=
   Nat.rec (by simp) (fun n ih ↦ by
     rw [Finset.sum_Icc_succ_top (Nat.le_add_left 1 n), Finset.sum_range_succ, ih]) d
+
 private lemma sum_range_triangle_swap {α : Type*} [AddCommMonoid α] (L : ℕ) (f : ℕ → ℕ → α) :
     (∑ q ∈ Finset.range L, ∑ m ∈ Finset.range (L - q), f q m) =
       ∑ k ∈ Finset.range L, ∑ q ∈ Finset.range (k + 1), f q (k - q) := by
@@ -59,6 +62,7 @@ private lemma sum_range_triangle_swap {α : Type*} [AddCommMonoid α] (L : ℕ) 
   · rintro ⟨k, q⟩ hy
     simp only [Finset.mem_sigma, Finset.mem_range] at hy
     exact Sigma.ext (Nat.add_sub_of_le (Nat.lt_succ_iff.mp hy.2)) (heq_of_eq rfl)
+
 private lemma global_taylor_integral_backward {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F] (g : ℝ → F) (d : ℕ) (a b : ℝ) (hg : ContDiff ℝ (d + 1 : ℕ) g) :
     g b = ∑ m ∈ Finset.range (d + 1), (((b - a) ^ m / (m.factorial : ℝ)) • iteratedDeriv m g a) +
@@ -78,6 +82,7 @@ private lemma global_taylor_integral_backward {F : Type u} [NormedAddCommGroup F
   rw [hpoly, intervalIntegral.integral_congr fun s hs ↦ by
     rw [iteratedDerivWithin_eq_iteratedDeriv hu hg.contDiffAt hs]] at hrem
   exact eq_add_of_sub_eq' hrem
+
 private lemma norm_taylor_rem_backward_le {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (φ : ℝ → F) (d : ℕ) (a b B : ℝ) (hba : b ≤ a) (hφ : ∀ s ∈ Set.Icc b a, ‖φ s‖ ≤ B) :
     ‖∫ s in a..b, ((b - s) ^ d / (d.factorial : ℝ)) • φ s‖ ≤
@@ -99,6 +104,7 @@ private lemma norm_taylor_rem_backward_le {F : Type u} [NormedAddCommGroup F] [N
       Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   rw [intervalIntegral.integral_mul_const, hint_pow] at h1
   exact h1.trans_eq (by ring)
+
 private lemma taylor_sub_sum_norm_le {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F] {K : ℕ} (hK : 1 ≤ K) {g : ℝ → F} {a b B : ℝ} (hab : a ≤ b)
     (hg : ContDiff ℝ (K : ℕ) g) (hB : ∀ s ∈ Set.Icc a b, ‖iteratedDeriv K g s‖ ≤ B) :
@@ -124,6 +130,7 @@ private lemma taylor_sub_sum_norm_le {F : Type u} [NormedAddCommGroup F] [Normed
       Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   rw [intervalIntegral.integral_mul_const, hint_pow, hd1] at h1
   exact h1.trans_eq (by ring)
+
 private lemma taylor_at_zero_vanish_Icc {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F] {p L : ℕ} {g : ℝ → F} {h B : ℝ} (hh : 0 ≤ h)
     (hg : ContDiff ℝ ((p + L) + 1 : ℕ) g) (hzero : ∀ j ≤ p, iteratedDeriv j g 0 = 0)
@@ -141,11 +148,13 @@ private lemma taylor_at_zero_vanish_Icc {F : Type u} [NormedAddCommGroup F] [Nor
       rw [sub_zero, show p + 1 + i = p + (i + 1) by omega, smul_smul, div_eq_mul_inv]
   have hr := taylor_sub_sum_norm_le (K := p + L + 1) (by omega) hh hg hB
   rwa [hpoly, sub_zero] at hr
+
 private lemma exists_nonneg_bound_on_compact {X F : Type*} [TopologicalSpace X]
     [NormedAddCommGroup F] {s : Set X} (hs : IsCompact s) {f : X → F} (hf : Continuous f) :
     ∃ B ≥ (0 : ℝ), ∀ x ∈ s, ‖f x‖ ≤ B := by
   obtain ⟨B, hB⟩ := hs.exists_bound_of_continuousOn hf.continuousOn
   exact ⟨max B 0, le_max_right B 0, fun x hx ↦ (hB x hx).trans (le_max_left B 0)⟩
+
 private lemma exists_step_bound_of_zero_trace {F : Type u} [NormedAddCommGroup F]
     {W : ℝ → ℝ → F} (hW : Continuous (Function.uncurry W)) (hW0 : ∀ t : ℝ, W t 0 = 0)
     {t₀ tFinal h₁ ε : ℝ} (hh₁ : 0 < h₁) (hε : 0 < ε) : ∃ h₂ ∈ Set.Ioc (0 : ℝ) h₁,
@@ -159,6 +168,7 @@ private lemma exists_step_bound_of_zero_trace {F : Type u} [NormedAddCommGroup F
     exact max_lt hδ_pos (lt_of_le_of_lt (hh_m.2.trans (min_le_right _ _)) (half_lt_self hδ_pos))
   simpa [Function.uncurry, hW0 t, dist_zero_right] using (hδ_uc (t, h)
     ⟨ht_m, hh_m.1, hh_m.2.trans (min_le_left _ _)⟩ (t, 0) ⟨ht_m, le_rfl, hh₁.le⟩ hdist).le
+
 private lemma fderiv_state_slice_eq {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {Φ_ext : ℝ → F → ℝ → F} (hΦ : ContDiff ℝ (1 : ℕ) (fun x : ℝ × F × ℝ ↦ Φ_ext x.1 x.2.1 x.2.2))
     (t : ℝ) (y : F) (h : ℝ) : HasFDerivAt (fun Y : F ↦ Φ_ext t Y h)
@@ -171,6 +181,7 @@ private lemma fderiv_state_slice_eq {F : Type u} [NormedAddCommGroup F] [NormedS
       ((0 : F →L[ℝ] ℝ).prod ((ContinuousLinearMap.id ℝ F).prod (0 : F →L[ℝ] ℝ))) y :=
     (hasFDerivAt_const t y).prodMk ((hasFDerivAt_id y).prodMk (hasFDerivAt_const h y))
   exact hout.comp y hin
+
 private lemma norm_second_diff_le_of_contDiff_two {F : Type u} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [FiniteDimensional ℝ F] {Φ_ext : ℝ → F → ℝ → F}
     (hΦ : ContDiff ℝ (2 : ℕ) (fun x : ℝ × F × ℝ ↦ Φ_ext x.1 x.2.1 x.2.2)) {t₀ tFinal h₁ R_big : ℝ} :
@@ -208,6 +219,7 @@ private lemma norm_second_diff_le_of_contDiff_two {F : Type u} [NormedAddCommGro
   exact ((convex_closedBall (0 : F) R_big).norm_image_sub_le_of_norm_hasFDerivWithin_le hf_d
     hDY_lip (by simpa [Metric.mem_closedBall, dist_zero_right] using hY₂)
     (by simpa [Metric.mem_closedBall, dist_zero_right] using hY₁)).trans_eq (by ring)
+
 private lemma iteratedDeriv_inr_eq {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (k : ℕ) {g : ℝ → F} (hg : ContDiff ℝ (k : ℕ) g) :
     iteratedDeriv k (fun s ↦ ((0 : ℝ), g s)) = fun x ↦ (0, iteratedDeriv k g x) := by
@@ -221,12 +233,15 @@ private lemma iteratedDeriv_inr_eq {F : Type u} [NormedAddCommGroup F] [NormedSp
     · rw [iteratedDeriv_succ, ih (hg.of_le (by exact_mod_cast Nat.le_succ j)), iteratedDeriv_succ]
       exact congrArg Prod.snd ((hasDerivAt_const x (0 : ℝ)).prodMk
         (((contDiff_nat_iff_iteratedDeriv.mp hg).2 j (Nat.lt_succ_self j) x).hasDerivAt)).deriv
+
 private lemma stageAction_finset_sum_eq {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {r : ℕ} (M : Matrix (Fin r) (Fin r) ℝ) {ι : Type*} (s : Finset ι) (f : ι → Fin r → E) :
     stageAction M (∑ k ∈ s, f k) = ∑ k ∈ s, stageAction M (f k) := map_sum (stageActionCLM M) f s
+
 private lemma stageAction_idem_of_mul {E : Type u} [AddCommGroup E] [Module ℝ E]
     {r : ℕ} {P : Matrix (Fin r) (Fin r) ℝ} (hPP : P * P = P) (Y : Fin r → E) :
     stageAction P (stageAction P Y) = stageAction P Y := by rw [← stageAction_mul, hPP]
+
 private lemma stageAction_group_inv_props {E : Type u} [AddCommGroup E] [Module ℝ E]
     {r : ℕ} {B P S : Matrix (Fin r) (Fin r) ℝ}
     (hPS : P * S = 0) (h1BS : (1 - B) * S = 1 - P) {F : Fin r → E} (hPF : stageAction P F = 0) :
@@ -239,6 +254,7 @@ private lemma stageAction_group_inv_props {E : Type u} [AddCommGroup E] [Module 
   rw [show (-stageAction S F) - stageAction B (-stageAction S F) = -stageAction ((1 - B) * S) F by
     rw [stageAction_mul, sub_stageAction, stageAction_one, hneg]
     abel, h1BS, sub_stageAction, stageAction_one, hPF, sub_zero, neg_add_cancel]
+
 private lemma stageAction_initial_split_eq {E : Type u} [AddCommGroup E] [Module ℝ E]
     {r : ℕ} (P : Matrix (Fin r) (Fin r) ℝ) {c_k v₀ η₀ : Fin r → E} (hPv : stageAction P v₀ = 0)
     (h1Pη : stageAction (1 - P) η₀ = stageAction (1 - P) (c_k - v₀)) :
@@ -253,11 +269,13 @@ private lemma stageAction_initial_split_eq {E : Type u} [AddCommGroup E] [Module
     stageAction P c_k - stageAction P η₀ + v₀ + (stageAction P η₀ + (stageAction (1 - P) c_k - v₀))
     by rw [← hη_eq]]
   exact (by abel : _ = stageAction P c_k + stageAction (1 - P) c_k).trans (hsum c_k)
+
 private def psiSm {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r : ℕ}
     (p : ℕ) (Z : ℝ → ℝ → Fin r → E) (Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E)) (k : ℕ)
     (x : (ℝ × (Fin k → Fin r → E)) × ℝ) : Fin r → E :=
   -x.2 • (Φ_ext x.1.1 (Z x.1.1 x.2 + ∑ q : Fin k, (x.2 ^ (p + q.1)) • x.1.2 q) x.2 -
     Φ_ext x.1.1 (Z x.1.1 x.2) x.2)
+
 private lemma contDiff_psiSm {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r M : ℕ}
     (p k : ℕ) {Z : ℝ → ℝ → Fin r → E} {Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E)}
     (hZ : ContDiff ℝ (M : ℕ) (Function.uncurry Z))
@@ -273,6 +291,7 @@ private lemma contDiff_psiSm {E : Type u} [NormedAddCommGroup E] [NormedSpace �
   exact contDiff_snd.neg.smul
     ((hΦ.comp (contDiff_fst.fst.prodMk ((hZ_cd.add hsum_cd).prodMk contDiff_snd))).sub
       (hΦ.comp (contDiff_fst.fst.prodMk (hZ_cd.prodMk contDiff_snd))))
+
 private lemma iteratedDeriv_psiSm_zero {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {r : ℕ} (p : ℕ) (Z : ℝ → ℝ → Fin r → E) (Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E))
     (t : ℝ) (u : Fin 0 → Fin r → E) (j : ℕ) :
@@ -280,6 +299,7 @@ private lemma iteratedDeriv_psiSm_zero {E : Type u} [NormedAddCommGroup E] [Norm
   rw [show (fun s ↦ psiSm p Z Φ_ext 0 ((t, u), s)) = fun _ ↦ (0 : Fin r → E) from
     funext fun _ ↦ by simp [psiSm], iteratedDeriv_const]
   simp
+
 private lemma iteratedDeriv_psiSm_succ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] {r M p k : ℕ} (hp : 1 ≤ p) (hpkM : p + k + 1 ≤ M)
     {Z : ℝ → ℝ → Fin r → E} {Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E)}
@@ -323,6 +343,7 @@ private lemma iteratedDeriv_psiSm_succ {E : Type u} [NormedAddCommGroup E] [Norm
   · have hM_le : (p + k + 1 : WithTop ℕ∞) ≤ (M : ℕ) := by exact_mod_cast hpkM
     rw [hsplit, iteratedDeriv_fun_add (hδ_cd.of_le hM_le).contDiffAt
       (hbase_cd.of_le hM_le).contDiffAt, smul_add, hδ_top]
+
 private lemma iteratedDeriv_psiSm_truncate {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] {r M p : ℕ} (hp : 1 ≤ p) {Z : ℝ → ℝ → Fin r → E}
     {Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E)} (hZ : ContDiff ℝ (M : ℕ) (Function.uncurry Z))
@@ -338,18 +359,22 @@ private lemma iteratedDeriv_psiSm_truncate {E : Type u} [NormedAddCommGroup E] [
     · exact fun j hj ↦ ((iteratedDeriv_psiSm_succ hp (by omega : p + m + 1 ≤ M) hZ hΦ t
         (fun q : Fin (m + 1) ↦ e q.1 t)).1 j (hj.trans (by omega))).trans
         (ih (Nat.lt_succ_iff.mp hlt) (by omega) j hj)
+
 private noncomputable def pTay {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r : ℕ}
     (L : ℕ) (t₀ : ℝ) (e : ℕ → ℝ → Fin r → E) (q : ℕ) (τ : ℝ) : Fin r → E :=
   ∑ l ∈ Finset.range L, (((τ - t₀) ^ l) / (l.factorial : ℝ)) • iteratedDeriv l (e q) t₀
+
 private lemma contDiff_pTay {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r : ℕ}
     (M L : ℕ) (t₀ : ℝ) (e : ℕ → ℝ → Fin r → E) (q : ℕ) : ContDiff ℝ (M : ℕ) (pTay L t₀ e q) :=
   ContDiff.sum fun l _ ↦
     (((contDiff_id.sub contDiff_const).pow l).div_const (l.factorial : ℝ)).smul contDiff_const
+
 private noncomputable def psiBl {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r : ℕ}
     (p L : ℕ) (t₀ : ℝ) (Z : ℝ → ℝ → Fin r → E) (Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E))
     (e : ℕ → ℝ → Fin r → E) (k : ℕ) (τ s : ℝ) (W : Fin r → E) : Fin r → E :=
   Φ_ext τ (Z τ s + (∑ q : Fin k, (s ^ (p + q.1)) • pTay L t₀ e q.1 τ) + W) s -
     Φ_ext τ (Z τ s + ∑ q : Fin k, (s ^ (p + q.1)) • pTay L t₀ e q.1 τ) s
+
 private lemma contDiff_psiBl {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r M : ℕ}
     (p L : ℕ) (t₀ : ℝ) {Z : ℝ → ℝ → Fin r → E} {Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E)}
     (hZ : ContDiff ℝ (M : ℕ) (Function.uncurry Z))
@@ -362,14 +387,17 @@ private lemma contDiff_psiBl {E : Type u} [NormedAddCommGroup E] [NormedSpace �
       (contDiff_snd.fst.pow (p + q.1)).smul ((contDiff_pTay M L t₀ e q.1).comp contDiff_fst))
   exact (hΦ.comp (contDiff_fst.prodMk ((hbase.add contDiff_snd.snd).prodMk contDiff_snd.fst))).sub
     (hΦ.comp (contDiff_fst.prodMk (hbase.prodMk contDiff_snd.fst)))
+
 private noncomputable def gBl {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r : ℕ}
     (p L : ℕ) (t₀ : ℝ) (Z : ℝ → ℝ → Fin r → E) (Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E))
     (e : ℕ → ℝ → Fin r → E) (η : ℕ → ℕ → Fin r → E) (k n : ℕ) (s : ℝ) : Fin r → E :=
   -s • psiBl p L t₀ Z Φ_ext e k (t₀ + (n : ℝ) * s) s (∑ j : Fin k, (s ^ (p + j.1)) • η j.1 n)
+
 private noncomputable def rBl {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r : ℕ}
     (p L : ℕ) (t₀ : ℝ) (Z : ℝ → ℝ → Fin r → E) (Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E))
     (e : ℕ → ℝ → Fin r → E) (η : ℕ → ℕ → Fin r → E) (k n : ℕ) : Fin r → E :=
   -(((p + k).factorial : ℝ))⁻¹ • iteratedDeriv (p + k) (gBl p L t₀ Z Φ_ext e η k n) 0
+
 private lemma rBl_congr {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r : ℕ} (p L : ℕ)
     (t₀ : ℝ) (Z : ℝ → ℝ → Fin r → E) (Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E))
     {e₁ e₂ : ℕ → ℝ → Fin r → E} {η₁ η₂ : ℕ → ℕ → Fin r → E} {k : ℕ} (he : ∀ q < k, e₁ q = e₂ q)
@@ -388,6 +416,7 @@ private lemma rBl_congr {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] 
     rw [hs1, hs2]
   dsimp [rBl]
   rw [hg]
+
 private lemma contDiff_gBl {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r M : ℕ}
     (p L : ℕ) (t₀ : ℝ) {Z : ℝ → ℝ → Fin r → E} {Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E)}
     (hZ : ContDiff ℝ (M : ℕ) (Function.uncurry Z))
@@ -398,6 +427,7 @@ private lemma contDiff_gBl {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ 
     ContDiff.sum fun j _ ↦ (contDiff_id.pow (p + j.1)).smul contDiff_const
   exact contDiff_id.neg.smul ((contDiff_psiBl p L t₀ hZ hΦ e k).comp
     ((contDiff_const.add (contDiff_const.mul contDiff_id)).prodMk (contDiff_id.prodMk hsum)))
+
 private lemma iteratedDeriv_gBl_truncate {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] {r M : ℕ} (p L : ℕ) (hp : 1 ≤ p) (t₀ : ℝ) {Z : ℝ → ℝ → Fin r → E}
     {Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E)} (hZ : ContDiff ℝ (M : ℕ) (Function.uncurry Z))
@@ -459,12 +489,14 @@ private lemma iteratedDeriv_gBl_truncate {E : Type u} [NormedAddCommGroup E] [No
         congrArg Prod.snd h0
       rw [iteratedDeriv_fun_sub hg1_cd.contDiffAt hg0_cd.contDiffAt, sub_eq_zero] at hd_z
       exact hd_z.trans (ih (Nat.lt_succ_iff.mp hlt) (by omega) j hj)
+
 private noncomputable def fSm {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r : ℕ}
     (p : ℕ) (Z : ℝ → ℝ → Fin r → E) (Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E))
     (d_coeff : ℕ → ℝ → Fin r → E) (e : ℕ → ℝ → Fin r → E) (m : ℕ) (t : ℝ) : Fin r → E :=
   d_coeff m t + (∑ q : Fin m, (((m - q.1).factorial : ℝ))⁻¹ • iteratedDeriv (m - q.1) (e q.1) t) +
     (((p + m).factorial : ℝ))⁻¹ •
       iteratedDeriv (p + m) (fun s ↦ psiSm p Z Φ_ext m ((t, fun q : Fin m ↦ e q.1 t), s)) 0
+
 private lemma fSm_congr {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r : ℕ} (p : ℕ)
     (Z : ℝ → ℝ → Fin r → E) (Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E))
     (d_coeff : ℕ → ℝ → Fin r → E) {e₁ e₂ : ℕ → ℝ → Fin r → E} {m : ℕ} (he : ∀ q < m, e₁ q = e₂ q) :
@@ -473,6 +505,7 @@ private lemma fSm_congr {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] 
   rw [Finset.sum_congr rfl fun q _ ↦ by rw [he q.1 q.2],
     show (fun q : Fin m ↦ e₁ q.1 t) = fun q : Fin m ↦ e₂ q.1 t from
       funext fun q ↦ by rw [he q.1 q.2]]
+
 private lemma contDiff_fSm {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r p L m : ℕ}
     (hmL : m ≤ L) {Z : ℝ → ℝ → Fin r → E} {Φ_ext : ℝ → (Fin r → E) → ℝ → (Fin r → E)}
     {d_coeff e : ℕ → ℝ → Fin r → E} (hZ : ContDiff ℝ (p + 2 * L + 2 : ℕ) (Function.uncurry Z))
@@ -490,14 +523,17 @@ private lemma contDiff_fSm {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ 
   exact (hd.add hsum_cd).add (((contDiff_parametric_iteratedDeriv ((contDiff_psiSm p m hZ hΦ).of_le
     (by exact_mod_cast (by omega : (2 * L + 2 - m) + (p + m) ≤ p + 2 * L + 2)))).comp
     (he_tup.prodMk contDiff_const)).const_smul _)
+
 private lemma continuous_ySub {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r p : ℕ}
     (K : ℕ) {Z : ℝ → ℝ → Fin r → E} {e : ℕ → ℝ → Fin r → E} (hZ : Continuous (Function.uncurry Z))
     (he : ∀ q < K, ContDiff ℝ (0 : ℕ) (e q)) :
     Continuous (Function.uncurry (fun t h ↦ Z t h + ∑ q ∈ Finset.range K, (h ^ (p + q)) • e q t)) :=
   hZ.add (ContDiff.sum (s := Finset.range K) fun q hq ↦
     (contDiff_snd.pow (p + q)).smul ((he q (Finset.mem_range.mp hq)).comp contDiff_fst)).continuous
+
 private def deltaBl {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r : ℕ} (p L : ℕ)
     (η : ℕ → ℕ → Fin r → E) (h : ℝ) (n : ℕ) := ∑ q ∈ Finset.range L, (h ^ (p + q)) • η q n
+
 private lemma norm_deltaBl_le {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {r : ℕ}
     (p L : ℕ) {η : ℕ → ℕ → Fin r → E} {C_η r_η h : ℝ} (hh0 : 0 ≤ h) (hh1 : h ≤ 1)
     (hη : ∀ q < L, ∀ n : ℕ, ‖η q n‖ ≤ C_η * r_η ^ n) (n : ℕ) :
@@ -509,6 +545,7 @@ private lemma norm_deltaBl_le {E : Type u} [NormedAddCommGroup E] [NormedSpace �
   rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hh0 _)]
   exact mul_le_mul (pow_le_pow_of_le_one hh0 hh1 (Nat.le_add_right p q))
     (hη q (Finset.mem_range.mp hq) n) (norm_nonneg _) (pow_nonneg hh0 p)
+
 private lemma exists_inductive_stage_coefficients {E : Type u} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] {r p L : ℕ} (hp : 1 ≤ p)
     {t₀ tFinal h_tube C_dec ρ : ℝ} (ht : t₀ < tFinal) (hh_tube : 0 < h_tube)

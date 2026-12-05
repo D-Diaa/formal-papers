@@ -251,6 +251,7 @@ instance instSetLike : SetLike (Ideal P) P where
   coe_injective I J h := by cases I; cases J; congr
 
 @[ext] theorem ext {I J : Ideal P} (h : ∀ x : P, x ∈ I ↔ x ∈ J) : I = J := SetLike.ext h
+
 @[simp, grind =] theorem mem_carrier {I : Ideal P} {x : P} : x ∈ I.carrier ↔ x ∈ I := Iff.rfl
 
 @[simp, grind =]
@@ -261,9 +262,12 @@ theorem mem_mk {s : Set P} {hz : ∀ x : P, 0 * x ∈ s}
     x ∈ (⟨s, hz, hadd, hmul, hone⟩ : Ideal P) ↔ x ∈ s := Iff.rfl
 
 @[simp] theorem zero_mul_mem (I : Ideal P) (x : P) : 0 * x ∈ I := I.zero_mul_mem' x
+
 @[simp] theorem zeroMul_val_mem (I : Ideal P) (e : ZeroMul P) : e.val ∈ I :=
   e.zero_mul_val ▸ I.zero_mul_mem e.val
+
 @[simp] theorem zero_mem (I : Ideal P) : (0 : P) ∈ I := zero_mul_zero (P := P) ▸ I.zero_mul_mem 0
+
 @[simp] theorem abf_mem (I : Ideal P) : (abf : P) ∈ I := zero_mul_abf (P := P) ▸ I.zero_mul_mem abf
 
 /-- Closure of `I` under addition. -/
@@ -353,8 +357,10 @@ instance instOrderBot : OrderBot (Ideal P) where
   bot_le I x hx := hx ▸ I.zero_mul_mem x
 
 @[simp, grind =] theorem mem_inf {I J : Ideal P} {x : P} : x ∈ I ⊓ J ↔ x ∈ I ∧ x ∈ J := Iff.rfl
+
 @[simp, grind =] theorem coe_inf (I J : Ideal P) :
     ((I ⊓ J : Ideal P) : Set P) = (I : Set P) ∩ J := rfl
+
 @[simp, grind =] theorem mem_bot_iff {x : P} : x ∈ (⊥ : Ideal P) ↔ 0 * x = x := Iff.rfl
 
 /-- Carrier of the bottom ideal `⊥ : PreMeadow.Ideal P`. -/
@@ -584,20 +590,25 @@ def Quotient (I : Ideal P) : Type u := _root_.Quotient I.setoid
 
 /-- Zero element `[0]_I` of `I.Quotient`. -/
 instance instZeroQuotient (I : Ideal P) : Zero I.Quotient := ⟨_root_.Quotient.mk I.setoid 0⟩
+
 /-- Multiplicative identity `[1]_I` of `I.Quotient`. -/
 instance instOneQuotient (I : Ideal P) : One I.Quotient := ⟨_root_.Quotient.mk I.setoid 1⟩
+
 /-- Unary negation on `I.Quotient`. -/
 instance instNegQuotient (I : Ideal P) : Neg I.Quotient :=
   ⟨_root_.Quotient.lift (fun x ↦ _root_.Quotient.mk I.setoid (-x))
     (by intro _ _ hx; exact _root_.Quotient.sound (setoid_neg_congr I hx))⟩
+
 /-- Addition on `I.Quotient`. -/
 instance instAddQuotient (I : Ideal P) : Add I.Quotient :=
   ⟨_root_.Quotient.lift₂ (fun x y ↦ _root_.Quotient.mk I.setoid (x + y))
     (by intro _ _ _ _ hx hy; exact _root_.Quotient.sound (setoid_add_congr I hx hy))⟩
+
 /-- Subtraction on `I.Quotient`. -/
 instance instSubQuotient (I : Ideal P) : Sub I.Quotient :=
   ⟨_root_.Quotient.lift₂ (fun x y ↦ _root_.Quotient.mk I.setoid (x - y))
     (by intro _ _ _ _ hx hy; exact _root_.Quotient.sound (setoid_sub_congr I hx hy))⟩
+
 /-- Multiplication on `I.Quotient`. -/
 instance instMulQuotient (I : Ideal P) : Mul I.Quotient :=
   ⟨_root_.Quotient.lift₂ (fun x y ↦ _root_.Quotient.mk I.setoid (x * y))
@@ -677,20 +688,27 @@ def mkQ (I : Ideal P) : PreMeadowHom P I.Quotient where
 
 /-- `mkQ I` maps `0` to `0`. -/
 theorem mkQ_zero (I : Ideal P) : mkQ I 0 = 0 := rfl
+
 /-- `mkQ I` maps `1` to `1`. -/
 theorem mkQ_one (I : Ideal P) : mkQ I 1 = 1 := rfl
+
 /-- `mkQ I` preserves addition. -/
 theorem mkQ_add (I : Ideal P) (x y : P) : mkQ I (x + y) = mkQ I x + mkQ I y := rfl
+
 /-- `mkQ I` preserves unary negation. -/
 theorem mkQ_neg (I : Ideal P) (x : P) : mkQ I (-x) = -mkQ I x := rfl
+
 /-- `mkQ I` preserves subtraction. -/
 theorem mkQ_sub (I : Ideal P) (x y : P) : mkQ I (x - y) = mkQ I x - mkQ I y := rfl
+
 /-- `mkQ I` preserves multiplication. -/
 theorem mkQ_mul (I : Ideal P) (x y : P) : mkQ I (x * y) = mkQ I x * mkQ I y := rfl
 
 @[simp, grind =] theorem mkQ_abf (I : Ideal P) : mkQ I abf = abf := rfl
+
 @[simp] theorem mkQ_surjective (I : Ideal P) : Function.Surjective (mkQ I) :=
   _root_.Quotient.mk_surjective
+
 @[simp, grind =] theorem mkQ_eq_iff {I : Ideal P} {x y : P} :
     mkQ I x = mkQ I y ↔ 0 * x = 0 * y ∧ x - y ∈ I := _root_.Quotient.eq
 
@@ -741,10 +759,13 @@ def zeroMulOrderIso (I : Ideal P) : ZeroMul I.Quotient ≃o ZeroMul P where
 /-- Evaluation of `I.zeroMulOrderIso.symm` as `ZeroMul.map (mkQ I)`. -/
 theorem zeroMulOrderIso_symm_apply (I : Ideal P) (e : ZeroMul P) :
     I.zeroMulOrderIso.symm e = ZeroMul.map (mkQ I) e := rfl
+
 @[simp, grind =] theorem val_zeroMulOrderIso_symm (I : Ideal P) (e : ZeroMul P) :
     (I.zeroMulOrderIso.symm e).val = mkQ I e.val := rfl
+
 @[simp, grind =] theorem zeroMulOrderIso_map (I : Ideal P) (e : ZeroMul P) :
     I.zeroMulOrderIso (ZeroMul.map (mkQ I) e) = e := I.zeroMulOrderIso.apply_symm_apply e
+
 @[simp, grind =] theorem zeroMulOrderIso_zeroMulOf_mkQ (I : Ideal P) (x : P) :
     I.zeroMulOrderIso (zeroMulOf (mkQ I x)) = zeroMulOf x :=
   ZeroMul.ext (zero_mul_zero_mul x)
@@ -861,6 +882,7 @@ def lift (I : Ideal P) (f : PreMeadowHom P Q) (hf : (I : Set P) ⊆ f.rkerSet) :
 
 @[simp, grind =] theorem lift_mkQ (I : Ideal P) (f : PreMeadowHom P Q)
     (hf : (I : Set P) ⊆ f.rkerSet) (x : P) : I.lift f hf (mkQ I x) = f x := rfl
+
 @[simp, grind =] theorem lift_comp_mkQ (I : Ideal P) (f : PreMeadowHom P Q)
     (hf : (I : Set P) ⊆ f.rkerSet) : (I.lift f hf).comp (mkQ I) = f := PreMeadowHom.ext fun _ ↦ rfl
 

@@ -96,19 +96,25 @@ variable {n : ℕ}
 /-- Construct an `OrderedTriple n` from natural numbers $a < b < c < n$. -/
 @[expose] def mkOfLt (a b c : ℕ) (hab : a < b) (hbc : b < c) (hcn : c < n) : OrderedTriple n :=
   ⟨⟨a, (hab.trans hbc).trans hcn⟩, ⟨b, hbc.trans hcn⟩, ⟨c, hcn⟩, hab, hbc⟩
+
 lemma mkOfLt_def (a b c : ℕ) (hab : a < b) (hbc : b < c) (hcn : c < n) :
     mkOfLt a b c hab hbc hcn =
     ⟨⟨a, (hab.trans hbc).trans hcn⟩, ⟨b, hbc.trans hcn⟩, ⟨c, hcn⟩, hab, hbc⟩ := rfl
+
 @[simp, grind =] lemma mkOfLt_fst_val (a b c : ℕ) (hab : a < b) (hbc : b < c) (hcn : c < n) :
     (mkOfLt a b c hab hbc hcn).fst.val = a := rfl
+
 @[simp, grind =] lemma mkOfLt_snd_val (a b c : ℕ) (hab : a < b) (hbc : b < c) (hcn : c < n) :
     (mkOfLt a b c hab hbc hcn).snd.val = b := rfl
+
 @[simp, grind =] lemma mkOfLt_trd_val (a b c : ℕ) (hab : a < b) (hbc : b < c) (hcn : c < n) :
     (mkOfLt a b c hab hbc hcn).trd.val = c := rfl
 
 /-- The underlying $3$-element finite set $\{a, b, c\} \subseteq \mathrm{Fin}\;n$. -/
 @[expose] def toFinset (T : OrderedTriple n) : Finset (Fin n) := {T.fst, T.snd, T.trd}
+
 lemma toFinset_def (T : OrderedTriple n) : T.toFinset = {T.fst, T.snd, T.trd} := rfl
+
 @[simp, grind =] lemma mem_toFinset_iff (T : OrderedTriple n) (x : Fin n) :
     x ∈ T.toFinset ↔ x = T.fst ∨ x = T.snd ∨ x = T.trd := by simp [toFinset_def]
 
@@ -130,16 +136,19 @@ lemma reflect_lt_reflect_of_mem {I : CactusInterval n} {x y : Fin n}
   change (I.reflect y).val < (I.reflect x).val
   rw [CactusInterval.reflect_val_of_mem hy, CactusInterval.reflect_val_of_mem hx]
   simp only [CactusInterval.mem_iff, Fin.le_def] at hx hy; have : x.val < y.val := hxy; omega
+
 lemma reflect_lt_of_not_mem_gt {I : CactusInterval n} {x y : Fin n}
     (hx : x ∈ I) (hy : y ∉ I) (hxy : x < y) : I.reflect x < y := by
   have hm := (I.reflect_mem_iff x).mpr hx
   simp only [CactusInterval.mem_iff, Fin.le_def, not_and_or, not_le] at hx hy hm
   have : x.val < y.val := hxy; change (I.reflect x).val < y.val; omega
+
 lemma lt_reflect_of_not_mem_lt {I : CactusInterval n} {x y : Fin n}
     (hx : x ∉ I) (hy : y ∈ I) (hxy : x < y) : x < I.reflect y := by
   have hm := (I.reflect_mem_iff y).mpr hy
   simp only [CactusInterval.mem_iff, Fin.le_def, not_and_or, not_le] at hx hy hm
   have : x.val < y.val := hxy; change x.val < (I.reflect y).val; omega
+
 lemma reflect_lt_reflect_of_not_both {I : CactusInterval n} {x y : Fin n}
     (hxy : x < y) (h : ¬ (x ∈ I ∧ y ∈ I)) : I.reflect x < I.reflect y := by
   by_cases hx : x ∈ I
@@ -182,19 +191,23 @@ lemma toFinset_revTriple (I : CactusInterval n) (T : OrderedTriple n) :
   · have ha : T.fst ∉ I := fun ha ↦ h1 ⟨ha, h3.1, h3.2⟩
     simp only [CactusInterval.reflect_of_not_mem ha, eq_comm]; tauto
   · simp [eq_comm]
+
 private lemma toFinset_revTriple_comp (I J : CactusInterval n) (T : OrderedTriple n) :
     (revTriple I (revTriple J T)).toFinset =
       T.toFinset.map (I.reversalPerm * J.reversalPerm).toEmbedding := by
   rw [toFinset_revTriple, toFinset_revTriple, Finset.map_map]; rfl
+
 @[simp, grind =] lemma revTriple_revTriple (I : CactusInterval n) (T : OrderedTriple n) :
     revTriple I (revTriple I T) = T := by
   apply toFinset_injective; rw [toFinset_revTriple_comp, CactusInterval.reversalPerm_mul_self]
   ext x; simp only [Finset.mem_map, Equiv.coe_toEmbedding, Equiv.Perm.one_apply, exists_eq_right]
+
 lemma revTriple_comm_of_isDisjoint {I J : CactusInterval n} (h : I.IsDisjoint J)
     (T : OrderedTriple n) : revTriple I (revTriple J T) = revTriple J (revTriple I T) :=
   toFinset_injective <| by
     rw [toFinset_revTriple_comp, toFinset_revTriple_comp,
       CactusInterval.reversalPerm_comm_of_isDisjoint h]
+
 lemma revTriple_conj {I J : CactusInterval n} (h : J ≤ I) (T : OrderedTriple n) :
     revTriple I (revTriple J (revTriple I T)) = revTriple (I.conjInterval J h) T :=
   toFinset_injective <| by
@@ -209,10 +222,12 @@ $2 - z$ when only the last two lie in $I$, and $z$ otherwise. -/
   if T.fst ∈ I ∧ T.snd ∈ I ∧ T.trd ∈ I then 1 - z
   else if T.fst ∈ I ∧ T.snd ∈ I then -z
   else if T.snd ∈ I ∧ T.trd ∈ I then 2 - z else z
+
 lemma tripleOp_def (I : CactusInterval n) (T : OrderedTriple n) (z : ℤ) :
     tripleOp I T z = if T.fst ∈ I ∧ T.snd ∈ I ∧ T.trd ∈ I then 1 - z
       else if T.fst ∈ I ∧ T.snd ∈ I then -z
       else if T.snd ∈ I ∧ T.trd ∈ I then 2 - z else z := rfl
+
 lemma abs_tripleOp_le (I : CactusInterval n) (T : OrderedTriple n) (z : ℤ) :
     |tripleOp I T z| ≤ |z| + 2 := by
   rw [tripleOp_def]; split_ifs <;> rw [abs_le] <;>
@@ -228,10 +243,12 @@ private lemma mem_revTriple_of_const {I J : CactusInterval n}
   · exact ⟨(hr _).trans (hc _ _ h2.2 h2.1), (hr _).trans (hc _ _ h2.1 h2.2), .rfl⟩
   · exact ⟨.rfl, (hr _).trans (hc _ _ h3.2 h3.1), (hr _).trans (hc _ _ h3.1 h3.2)⟩
   · exact ⟨hr _, hr _, hr _⟩
+
 private lemma mem_revTriple_self (I : CactusInterval n) (T : OrderedTriple n) :
     ((revTriple I T).fst ∈ I ↔ T.fst ∈ I) ∧
     ((revTriple I T).snd ∈ I ↔ T.snd ∈ I) ∧ ((revTriple I T).trd ∈ I ↔ T.trd ∈ I) :=
   mem_revTriple_of_const I.reflect_mem_iff (fun _ _ hx hy ↦ by simp [hx, hy]) T
+
 lemma tripleOp_invol (I : CactusInterval n) (T : OrderedTriple n) (z : ℤ) :
     tripleOp I (revTriple I T) (tripleOp I T z) = z := by
   obtain ⟨hf, hs, ht⟩ := mem_revTriple_self I T
@@ -306,16 +323,21 @@ lemma tripleOp_conj {I J : CactusInterval n} (h : J ≤ I) (T : OrderedTriple n)
   invFun p := (revTriple I p.1, tripleOp I p.1 p.2)
   left_inv p := Prod.ext (revTriple_revTriple I p.1) (tripleOp_invol I p.1 p.2)
   right_inv p := Prod.ext (revTriple_revTriple I p.1) (tripleOp_invol I p.1 p.2)
+
 lemma genPerm_def (I : CactusInterval n) (p : OrderedTriple n × ℤ) :
     genPerm I p = (revTriple I p.1, tripleOp I p.1 p.2) := rfl
+
 @[simp, grind =] lemma genPerm_apply (I : CactusInterval n) (T : OrderedTriple n) (z : ℤ) :
     genPerm I (T, z) = (revTriple I T, tripleOp I T z) := rfl
+
 lemma genPerm_mul_self (I : CactusInterval n) : genPerm I * genPerm I = 1 :=
   Equiv.ext fun ⟨T, z⟩ ↦ Prod.ext (revTriple_revTriple I T) (tripleOp_invol I T z)
+
 lemma genPerm_comm_of_isDisjoint {I J : CactusInterval n} (h : I.IsDisjoint J) :
     genPerm I * genPerm J = genPerm J * genPerm I :=
   Equiv.ext fun ⟨T, z⟩ ↦
     Prod.ext (revTriple_comm_of_isDisjoint h T) (tripleOp_comm_of_isDisjoint h T z)
+
 lemma genPerm_conj {I J : CactusInterval n} (h : J ≤ I) :
     genPerm I * genPerm J = genPerm (I.conjInterval J h) * genPerm I := by
   apply Equiv.ext; rintro ⟨T, z⟩; simp only [Equiv.Perm.mul_apply, genPerm_apply]
@@ -331,6 +353,7 @@ interval reversals on $3$-subsets with the affine dihedral $J_3$ cocycle on $\ma
   lift OrderedTriple.genPerm OrderedTriple.genPerm_mul_self
     (fun _ _ h ↦ OrderedTriple.genPerm_comm_of_isDisjoint h)
     (fun _ _ h ↦ OrderedTriple.genPerm_conj h)
+
 @[simp, grind =] lemma tripleActionHom_gen {n : ℕ} (I : CactusInterval n) :
     tripleActionHom n (gen I) = OrderedTriple.genPerm I := lift_gen _ _ _ _ I
 
@@ -373,6 +396,7 @@ variable {n : ℕ}
 @[expose] def flatGenA (hn : 5 ≤ n) : CactusGroup n :=
   gen (CactusInterval.mkOfLt 0 1 (by omega) (by omega)) *
   gen (CactusInterval.mkOfLt 1 2 (by omega) (by omega))
+
 /-- Second commuting flat generator $w = s_{0,3} s_{1,4} s_{0,4} s_{0,2} s_{3,4} \in PJ_n$
 ($n \ge 5$). -/
 @[expose] def flatGenB (hn : 5 ≤ n) : CactusGroup n :=
@@ -381,9 +405,11 @@ variable {n : ℕ}
   gen (CactusInterval.mkOfLt 0 4 (by omega) (by omega)) *
   gen (CactusInterval.mkOfLt 0 2 (by omega) (by omega)) *
   gen (CactusInterval.mkOfLt 3 4 (by omega) (by omega))
+
 lemma flatGenA_def (hn : 5 ≤ n) : flatGenA hn =
     gen (CactusInterval.mkOfLt 0 1 (by omega) (by omega)) *
     gen (CactusInterval.mkOfLt 1 2 (by omega) (by omega)) := rfl
+
 lemma flatGenB_def (hn : 5 ≤ n) : flatGenB hn =
     gen (CactusInterval.mkOfLt 0 3 (by omega) (by omega)) *
     gen (CactusInterval.mkOfLt 1 4 (by omega) (by omega)) *
@@ -718,15 +744,19 @@ $(0, 1, 2)$. -/
   let t : OrderedTriple 3 := OrderedTriple.mkOfLt 0 1 2 (by decide) (by decide) (by decide)
   if (tripleActionHom 3 g (t, 0)).2 < (tripleActionHom 3 g (t, 1)).2 then
     2 * (tripleActionHom 3 g (t, 0)).2 else 2 * (tripleActionHom 3 g (t, 0)).2 - 1
+
 lemma posThree_def (g : CactusGroup 3) : posThree g =
     let t : OrderedTriple 3 := OrderedTriple.mkOfLt 0 1 2 (by decide) (by decide) (by decide)
     if (tripleActionHom 3 g (t, 0)).2 < (tripleActionHom 3 g (t, 1)).2 then
       2 * (tripleActionHom 3 g (t, 0)).2 else 2 * (tripleActionHom 3 g (t, 0)).2 - 1 := rfl
 
 private abbrev s01_3 : CactusGroup 3 := gen (CactusInterval.mkOfLt 0 1 (by decide) (by decide))
+
 private abbrev s02_3 : CactusGroup 3 := gen (CactusInterval.mkOfLt 0 2 (by decide) (by decide))
+
 private abbrev t012_3 : OrderedTriple 3 :=
   OrderedTriple.mkOfLt 0 1 2 (by decide) (by decide) (by decide)
+
 private abbrev genSet3 : Set (CactusGroup 3) := {1, s01_3, s02_3}
 
 private lemma orderedTriple3_unique (T : OrderedTriple 3) : T = t012_3 := by
@@ -768,8 +798,10 @@ private lemma isFiniteSymmGenSet_genSet3 : Group.IsFiniteSymmGenSet genSet3 := b
 
 private def enc3 (m : ℤ) : CactusGroup 3 :=
   if m % 2 = 0 then (s02_3 * s01_3) ^ (m / 2) else (s02_3 * s01_3) ^ (m / 2) * s02_3
+
 private lemma enc3_six_mul (k : ℤ) : enc3 (6 * k) = (s02_3 * s01_3) ^ (3 * k) := by
   simp [enc3, show (6 * k) % 2 = 0 by omega, show (6 * k) / 2 = 3 * k by omega]
+
 private lemma tripleAction_s02_3 (y : ℤ) :
     tripleActionHom 3 s02_3 (t012_3, y) = (t012_3, 1 - y) :=
   Prod.ext (orderedTriple3_unique _) (by
@@ -900,6 +932,7 @@ theorem isWordHyperbolicGroup_three : TauCeti.IsWordHyperbolicGroup (CactusGroup
 
 private lemma permHom_ca3_pow_three : permHom (s02_3 * s01_3) ^ 3 = 1 := by
   apply Equiv.ext; intro x; fin_cases x <;> decide
+
 private lemma permHom_enc3_eq_one_iff (m : ℤ) :
     permHom (enc3 m) = 1 ↔ ∃ k : ℤ, m = 6 * k := by
   have hzpow_mod : ∀ t : ℤ, permHom (s02_3 * s01_3) ^ t =
@@ -984,13 +1017,16 @@ $(s_{0,2} s_{0,1})^3$. -/
       Multiplicative.ofAdd (CactusGroup.posThree g₁.val / 6) *
         Multiplicative.ofAdd (CactusGroup.posThree g₂.val / 6)
     rw [hmul, CactusGroup.posThree_enc3, hk₁, hk₂, ← ofAdd_add]; congr 1; omega
+
 @[simp, grind =] lemma threeMulEquiv_apply (g : PureCactusGroup 3) :
     threeMulEquiv g = Multiplicative.ofAdd (CactusGroup.posThree g.val / 6) := rfl
+
 @[simp, grind =] lemma threeMulEquiv_symm_val (k : Multiplicative ℤ) :
     (threeMulEquiv.symm k).val =
       (CactusGroup.gen (CactusInterval.mkOfLt 0 2 (by decide) (by decide)) *
        CactusGroup.gen (CactusInterval.mkOfLt 0 1 (by decide) (by decide))) ^
         (3 * Multiplicative.toAdd k) := rfl
+
 /-- The pure cactus group `PureCactusGroup 3` is isomorphic to $\mathbb{Z}$ and hence
 word-hyperbolic. -/
 theorem isWordHyperbolicGroup_three : TauCeti.IsWordHyperbolicGroup (PureCactusGroup 3) :=
@@ -1003,6 +1039,7 @@ theorem isWordHyperbolicGroup_of_le_two {n : ℕ} (hn : n ≤ 2) :
     TauCeti.IsWordHyperbolicGroup (CactusOneIndexedGroup n) :=
   (cactusOneIndexedMulEquiv n).isWordHyperbolicGroup_iff.mpr
     (CactusGroup.isWordHyperbolicGroup_of_le_two hn)
+
 /-- The $1$-indexed cactus group `CactusOneIndexedGroup 3` is word-hyperbolic. -/
 theorem isWordHyperbolicGroup_three : TauCeti.IsWordHyperbolicGroup (CactusOneIndexedGroup 3) :=
   (cactusOneIndexedMulEquiv 3).isWordHyperbolicGroup_iff.mpr CactusGroup.isWordHyperbolicGroup_three

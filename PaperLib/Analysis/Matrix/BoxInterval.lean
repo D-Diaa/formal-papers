@@ -101,24 +101,31 @@ variable {ι : Type*}
 
 /-- Midpoint `(1 / 2 : ℝ) • (H_hi + H_lo)` of a matrix box interval `[H_lo, H_hi]`. -/
 def boxMidpoint (H_lo H_hi : Matrix ι ι ℝ) : Matrix ι ι ℝ := (1 / 2 : ℝ) • (H_hi + H_lo)
+
 /-- Unfolded definition of `Matrix.boxMidpoint`. -/
 theorem boxMidpoint_def (H_lo H_hi : Matrix ι ι ℝ) :
     boxMidpoint H_lo H_hi = (1 / 2 : ℝ) • (H_hi + H_lo) := by rfl
+
 /-- Range `H_hi - H_lo` of a matrix box interval `[H_lo, H_hi]`. -/
 def boxRange (H_lo H_hi : Matrix ι ι ℝ) : Matrix ι ι ℝ := H_hi - H_lo
+
 /-- Unfolded definition of `Matrix.boxRange`. -/
 theorem boxRange_def (H_lo H_hi : Matrix ι ι ℝ) : boxRange H_lo H_hi = H_hi - H_lo := by rfl
 
 @[simp, grind =]
 theorem boxMidpoint_apply (H_lo H_hi : Matrix ι ι ℝ) (i j : ι) :
     boxMidpoint H_lo H_hi i j = (1 / 2 : ℝ) * (H_hi i j + H_lo i j) := by simp [boxMidpoint_def]
+
 @[simp, grind =]
 theorem boxMidpoint_self (H : Matrix ι ι ℝ) : boxMidpoint H H = H := by ext i j; simp; ring
+
 @[simp, grind =]
 theorem boxRange_apply (H_lo H_hi : Matrix ι ι ℝ) (i j : ι) :
     boxRange H_lo H_hi i j = H_hi i j - H_lo i j := by simp [boxRange_def]
+
 @[simp, grind =]
 theorem boxRange_self (H : Matrix ι ι ℝ) : boxRange H H = 0 := by ext i j; simp
+
 @[simp, grind =]
 theorem boxRange_zero (H_hi : Matrix ι ι ℝ) : boxRange 0 H_hi = H_hi := by ext i j; simp
 
@@ -126,19 +133,24 @@ theorem boxRange_zero (H_hi : Matrix ι ι ℝ) : boxRange 0 H_hi = H_hi := by e
 theorem isSymm_boxMidpoint {H_lo H_hi : Matrix ι ι ℝ} (hlo : H_lo.IsSymm) (hhi : H_hi.IsSymm) :
     (boxMidpoint H_lo H_hi).IsSymm := by
   rw [IsSymm, boxMidpoint_def, transpose_smul, transpose_add, hhi.eq, hlo.eq]
+
 /-- Symmetry of `boxRange H_lo H_hi` when `H_lo` and `H_hi` are symmetric. -/
 theorem isSymm_boxRange {H_lo H_hi : Matrix ι ι ℝ} (hlo : H_lo.IsSymm) (hhi : H_hi.IsSymm) :
     (boxRange H_lo H_hi).IsSymm := by
   rw [IsSymm, boxRange_def, transpose_sub, hhi.eq, hlo.eq]
+
 /-- Upper endpoint identity `boxMidpoint H_lo H_hi + (1 / 2 : ℝ) • boxRange H_lo H_hi = H_hi`. -/
 theorem boxMidpoint_add_half_boxRange (H_lo H_hi : Matrix ι ι ℝ) :
     boxMidpoint H_lo H_hi + (1 / 2 : ℝ) • boxRange H_lo H_hi = H_hi := by ext i j; simp; ring
+
 /-- Lower endpoint identity `boxMidpoint H_lo H_hi - (1 / 2 : ℝ) • boxRange H_lo H_hi = H_lo`. -/
 theorem boxMidpoint_sub_half_boxRange (H_lo H_hi : Matrix ι ι ℝ) :
     boxMidpoint H_lo H_hi - (1 / 2 : ℝ) • boxRange H_lo H_hi = H_lo := by ext i j; simp; ring
+
 /-- Positive semidefiniteness of `boxRange H_lo H_hi` when `H_lo ≤ H_hi`. -/
 theorem posSemidef_boxRange {H_lo H_hi : Matrix ι ι ℝ} (hle : H_lo ≤ H_hi) :
     (boxRange H_lo H_hi).PosSemidef := Matrix.le_iff.mp hle
+
 /-- Positive semidefiniteness of `boxMidpoint H_lo H_hi` for `PosSemidef` endpoints. -/
 theorem posSemidef_boxMidpoint {H_lo H_hi : Matrix ι ι ℝ} (hlo : H_lo.PosSemidef)
     (hhi : H_hi.PosSemidef) : (boxMidpoint H_lo H_hi).PosSemidef := (hhi.add hlo).smul (by norm_num)
@@ -291,6 +303,7 @@ theorem inner_le_boxMidpoint_add_of_mem_Icc {H_lo H H_hi : Matrix ι ι ℝ}
       (1 / 2 : ℝ) * weightedNorm (boxRange H_lo H_hi) u * weightedNorm (boxRange H_lo H_hi) v := by
   have h := (abs_le.mp (abs_inner_sub_boxMidpoint_le hH.1 hH.2 u v)).2
   rw [map_sub, LinearMap.sub_apply, inner_sub_right] at h; linarith
+
 /-- Lower bilinear bound for `H ∈ Set.Icc H_lo H_hi`. -/
 theorem boxMidpoint_sub_le_inner_of_mem_Icc {H_lo H H_hi : Matrix ι ι ℝ}
     (hH : H ∈ Set.Icc H_lo H_hi) (u v : EuclideanSpace ℝ ι) :
@@ -363,11 +376,13 @@ protected def householderAlignMatrix (a b : EuclideanSpace ℝ ι) : Matrix ι �
 private lemma toEuclideanLin_householderAlignMatrix (a b x : EuclideanSpace ℝ ι) :
     (Matrix.householderAlignMatrix a b).toEuclideanLin x = householderAlignEquiv a b x := by
   rw [Matrix.householderAlignMatrix, ← toEuclideanCLM_apply, StarAlgEquiv.apply_symm_apply]; rfl
+
 private lemma isSymm_householderAlignMatrix (a b : EuclideanSpace ℝ ι) :
     (Matrix.householderAlignMatrix a b).IsSymm := by
   rw [← isHermitian_iff_isSymm, ← isSymmetric_toEuclideanLin_iff]
   intro x y; simp only [toEuclideanLin_householderAlignMatrix]
   exact householderAlignEquiv_inner_symm a b x y
+
 private lemma abs_inner_householderAlignMatrix_le (a b x : EuclideanSpace ℝ ι) :
     |⟪x, (Matrix.householderAlignMatrix a b).toEuclideanLin x⟫_ℝ| ≤
       ⟪x, (1 : Matrix ι ι ℝ).toEuclideanLin x⟫_ℝ := by
@@ -381,6 +396,7 @@ def boxMaxMatrix (H_lo H_hi : Matrix ι ι ℝ) (u v : EuclideanSpace ℝ ι) : 
   let S := CFC.sqrt (boxRange H_lo H_hi)
   boxMidpoint H_lo H_hi +
     (1 / 2 : ℝ) • (S * Matrix.householderAlignMatrix (S.toEuclideanLin u) (S.toEuclideanLin v) * S)
+
 /-- Unfolded definition of `Matrix.boxMaxMatrix`. -/
 theorem boxMaxMatrix_def (H_lo H_hi : Matrix ι ι ℝ) (u v : EuclideanSpace ℝ ι) :
     boxMaxMatrix H_lo H_hi u v = boxMidpoint H_lo H_hi + (1 / 2 : ℝ) •
@@ -394,6 +410,7 @@ def boxMinMatrix (H_lo H_hi : Matrix ι ι ℝ) (u v : EuclideanSpace ℝ ι) : 
   let S := CFC.sqrt (boxRange H_lo H_hi)
   boxMidpoint H_lo H_hi -
     (1 / 2 : ℝ) • (S * Matrix.householderAlignMatrix (S.toEuclideanLin u) (S.toEuclideanLin v) * S)
+
 /-- Unfolded definition of `Matrix.boxMinMatrix`. -/
 theorem boxMinMatrix_def (H_lo H_hi : Matrix ι ι ℝ) (u v : EuclideanSpace ℝ ι) :
     boxMinMatrix H_lo H_hi u v = boxMidpoint H_lo H_hi - (1 / 2 : ℝ) •
@@ -490,6 +507,7 @@ theorem inner_boxMaxMatrix {H_lo H_hi : Matrix ι ι ℝ} (hle : H_lo ≤ H_hi)
         weightedNorm (boxRange H_lo H_hi) u * weightedNorm (boxRange H_lo H_hi) v := by
   rw [boxMaxMatrix_def, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
     inner_add_right, inner_smul_right, inner_sqrt_householder_sqrt hle u v, mul_assoc]
+
 /-- Exact minimum attainment at `boxMinMatrix H_lo H_hi u v`. -/
 theorem inner_boxMinMatrix {H_lo H_hi : Matrix ι ι ℝ} (hle : H_lo ≤ H_hi)
     (u v : EuclideanSpace ℝ ι) :
@@ -508,6 +526,7 @@ theorem exists_max_mem_Icc_inner_eq {H_lo H_hi : Matrix ι ι ℝ} (hlo : H_lo.I
         weightedNorm (boxRange H_lo H_hi) u * weightedNorm (boxRange H_lo H_hi) v :=
   ⟨boxMaxMatrix H_lo H_hi u v, boxMaxMatrix_mem_Icc hle u v,
     boxMaxMatrix_isSymm hlo hhi u v, inner_boxMaxMatrix hle u v⟩
+
 /-- **Xu–Sun–Qi box SDP lower extremum attainment**: for symmetric `H_lo ≤ H_hi` and any `u, v`,
 there exists symmetric `H ∈ Set.Icc H_lo H_hi` attaining the polarization lower bound. -/
 theorem exists_min_mem_Icc_inner_eq {H_lo H_hi : Matrix ι ι ℝ} (hlo : H_lo.IsSymm)
@@ -517,6 +536,7 @@ theorem exists_min_mem_Icc_inner_eq {H_lo H_hi : Matrix ι ι ℝ} (hlo : H_lo.I
         weightedNorm (boxRange H_lo H_hi) u * weightedNorm (boxRange H_lo H_hi) v :=
   ⟨boxMinMatrix H_lo H_hi u v, boxMinMatrix_mem_Icc hle u v,
     boxMinMatrix_isSymm hlo hhi u v, inner_boxMinMatrix hle u v⟩
+
 /-- Exact `sSup` formula over `Set.Icc H_lo H_hi`. -/
 theorem sSup_image_Icc_inner_eq {H_lo H_hi : Matrix ι ι ℝ} (hle : H_lo ≤ H_hi)
     (u v : EuclideanSpace ℝ ι) :
@@ -526,6 +546,7 @@ theorem sSup_image_Icc_inner_eq {H_lo H_hi : Matrix ι ι ℝ} (hle : H_lo ≤ H
   IsGreatest.csSup_eq ⟨⟨boxMaxMatrix H_lo H_hi u v, boxMaxMatrix_mem_Icc hle u v,
     inner_boxMaxMatrix hle u v⟩,
     fun _ ⟨_, hH, hr⟩ ↦ hr ▸ inner_le_boxMidpoint_add_of_mem_Icc hH u v⟩
+
 /-- Exact `sInf` formula over `Set.Icc H_lo H_hi`. -/
 theorem sInf_image_Icc_inner_eq {H_lo H_hi : Matrix ι ι ℝ} (hle : H_lo ≤ H_hi)
     (u v : EuclideanSpace ℝ ι) :
@@ -547,14 +568,17 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Matrix representation of `TauCeti.hessianOperator J y` on `EuclideanSpace ℝ ι`. -/
 def euclideanHessian (J : EuclideanSpace ℝ ι → ℝ) (y : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   (Matrix.toEuclideanCLM (𝕜 := ℝ)).symm (TauCeti.hessianOperator J y)
+
 /-- Unfolded definition of `Matrix.euclideanHessian`. -/
 theorem euclideanHessian_def (J : EuclideanSpace ℝ ι → ℝ) (y : EuclideanSpace ℝ ι) :
     euclideanHessian J y =
       (Matrix.toEuclideanCLM (𝕜 := ℝ)).symm (TauCeti.hessianOperator J y) := by rfl
+
 @[simp, grind =]
 theorem toEuclideanCLM_euclideanHessian (J : EuclideanSpace ℝ ι → ℝ) (y : EuclideanSpace ℝ ι) :
     Matrix.toEuclideanCLM (𝕜 := ℝ) (euclideanHessian J y) = TauCeti.hessianOperator J y := by
   rw [euclideanHessian_def, StarAlgEquiv.apply_symm_apply]
+
 @[simp, grind =]
 theorem toEuclideanLin_euclideanHessian (J : EuclideanSpace ℝ ι → ℝ) (y : EuclideanSpace ℝ ι) :
     (euclideanHessian J y).toEuclideanLin =
@@ -619,6 +643,7 @@ theorem taylor_secondOrder_le_of_hessian_le {J : EuclideanSpace ℝ ι → ℝ} 
       (1 / 2 : ℝ) * ⟪Δy, H_hi.toEuclideanLin Δy⟫_ℝ := by
   obtain ⟨μ, -, hμ⟩ := taylor_secondOrder_hessian_eq hJ y₀ Δy
   linarith [inner_toEuclideanLin_le_of_le (hle (y₀ + μ • Δy)) Δy]
+
 /-- Second-order Taylor lower bound from `∀ y, H_lo ≤ euclideanHessian J y`. -/
 theorem taylor_secondOrder_ge_of_le_hessian {J : EuclideanSpace ℝ ι → ℝ} (hJ : ContDiff ℝ 2 J)
     {H_lo : Matrix ι ι ℝ} (hle : ∀ y, H_lo ≤ euclideanHessian J y)
@@ -702,6 +727,7 @@ theorem weightedNorm_le_sqrt_l2_opNorm_mul_norm {M : Matrix ι ι ℝ} (hM : M.P
   simpa only [Real.sqrt_sq (weightedNorm_nonneg M x), Real.sqrt_mul (norm_nonneg M),
     Real.sqrt_sq (norm_nonneg x)] using
     Real.sqrt_le_sqrt (weightedNorm_sq_le_l2_opNorm_mul_norm_sq hM x)
+
 /-- Lower Rayleigh weighted-norm bridge `√(minEig M) * ‖x‖ ≤ weightedNorm M x` for
 `M.PosSemidef` on a nonempty index type. -/
 theorem sqrt_minEig_mul_norm_le_weightedNorm [Nonempty ι] {M : Matrix ι ι ℝ} (hM : M.PosSemidef)
@@ -713,18 +739,21 @@ theorem sqrt_minEig_mul_norm_le_weightedNorm [Nonempty ι] {M : Matrix ι ι ℝ
   simpa only [Real.sqrt_mul hmin_nn, Real.sqrt_sq (norm_nonneg x),
     Real.sqrt_sq (weightedNorm_nonneg M x)] using
     Real.sqrt_le_sqrt (minEig_mul_norm_sq_le_weightedNorm_sq hM x)
+
 /-- Lower Euclidean norm bridge `‖x‖ ≤ √‖M⁻¹‖ * weightedNorm M x` for `M.PosDef`. -/
 theorem norm_le_sqrt_l2_opNorm_inv_mul_weightedNorm {M : Matrix ι ι ℝ} (hM : M.PosDef)
     (x : EuclideanSpace ℝ ι) : ‖x‖ ≤ √‖M⁻¹‖ * weightedNorm M x := by
   simpa only [Real.sqrt_sq (norm_nonneg x), Real.sqrt_mul (norm_nonneg M⁻¹),
     Real.sqrt_sq (weightedNorm_nonneg M x)] using
     Real.sqrt_le_sqrt (norm_sq_le_l2_opNorm_inv_mul_weightedNorm_sq hM x)
+
 /-- Weighted Cauchy–Schwarz inequality on `EuclideanSpace ℝ ι` for `W.PosDef`. -/
 theorem PosDef.abs_inner_le_weightedNorm_inv_mul_weightedNorm {W : Matrix ι ι ℝ} (hW : W.PosDef)
     (u v : EuclideanSpace ℝ ι) : |⟪u, v⟫_ℝ| ≤ weightedNorm W⁻¹ u * weightedNorm W v := by
   simpa only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct_comm,
     WithLp.toLp_ofLp] using
     PaperLib.Matrix.PosDef.abs_dotProduct_le_weightedNorm_inv_mul_weightedNorm hW u.ofLp v.ofLp
+
 /-- Weighted Cauchy–Schwarz inequality for the quadratic pairing of `W.PosSemidef`. -/
 theorem PosSemidef.abs_inner_toEuclideanLin_le_weightedNorm_mul {W : Matrix ι ι ℝ}
     (hW : W.PosSemidef) (u v : EuclideanSpace ℝ ι) :
@@ -738,6 +767,7 @@ theorem PosSemidef.abs_inner_toEuclideanLin_le_weightedNorm_mul {W : Matrix ι �
         inner_toEuclideanLin_eq_inner_transpose, hS.eq],
     weightedNorm_eq_norm_toEuclideanLin hST u, weightedNorm_eq_norm_toEuclideanLin hST v]
   exact abs_real_inner_le_norm _ _
+
 /-- Operator norm inverse bound `‖M⁻¹‖ ≤ c⁻¹` from `c • 1 ≤ M` (`0 < c`) for `M.PosDef`. -/
 theorem PosDef.l2_opNorm_inv_le_of_smul_one_le {M : Matrix ι ι ℝ} (hM : M.PosDef)
     {c : ℝ} (hc : 0 < c) (hle : c • (1 : Matrix ι ι ℝ) ≤ M) : ‖M⁻¹‖ ≤ c⁻¹ := by
@@ -746,6 +776,7 @@ theorem PosDef.l2_opNorm_inv_le_of_smul_one_le {M : Matrix ι ι ℝ} (hM : M.Po
     exact inv_anti₀ hc ((le_minEig_iff_smul_one_le hM.isHermitian).mpr hle)
   · have : IsEmpty ι := not_nonempty_iff.mp hne
     rw [Subsingleton.elim M⁻¹ 0, norm_zero]; exact inv_nonneg.mpr hc.le
+
 /-- Existence of a strictly positive coercivity constant `c > 0` satisfying
 `c * ‖x‖ ^ 2 ≤ weightedNorm M x ^ 2` for all `x : EuclideanSpace ℝ ι` whenever `M.PosDef`. -/
 theorem exists_pos_minEig_mul_norm_sq_le {M : Matrix ι ι ℝ} (hM : M.PosDef) :
@@ -755,6 +786,7 @@ theorem exists_pos_minEig_mul_norm_sq_le {M : Matrix ι ι ℝ} (hM : M.PosDef) 
   · have : IsEmpty ι := not_nonempty_iff.mp hne
     exact ⟨1, zero_lt_one, fun x ↦ by
       rw [Subsingleton.elim x 0, norm_zero, weightedNorm_zero]; norm_num⟩
+
 /-- Quadratic congruence equivalence `K * M * K ≤ K ↔ M ≤ K⁻¹` for `K.PosDef`. -/
 theorem PosDef.mul_mul_le_self_iff_le_inv {K : Matrix ι ι ℝ} (hK : K.PosDef) (M : Matrix ι ι ℝ) :
     K * M * K ≤ K ↔ M ≤ K⁻¹ := by
@@ -770,6 +802,7 @@ theorem PosDef.mul_mul_le_self_iff_le_inv {K : Matrix ι ι ℝ} (hK : K.PosDef)
   rw [Matrix.le_iff, Matrix.le_iff]
   exact ⟨fun h ↦ hcongr_inv ▸ h.conjTranspose_mul_mul_same K⁻¹,
     fun h ↦ hcongr ▸ h.conjTranspose_mul_mul_same K⟩
+
 /-- Quadratic Lyapunov descent consequence of `K * M * K ≤ K`. -/
 theorem lmi_quadratic_descent_of_mul_mul_le {K M : Matrix ι ι ℝ} (hle : K * M * K ≤ K)
     (v : EuclideanSpace ℝ ι) :

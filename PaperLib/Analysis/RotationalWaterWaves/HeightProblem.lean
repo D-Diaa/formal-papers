@@ -80,12 +80,14 @@ noncomputable def dubreilJacotinOp (ω : ℝ → ℝ) (h : ℝ → ℝ → ℝ) 
   (1 + (stripDerivQ h q p) ^ 2) / (stripDerivP h q p) ^ 2 * stripDerivPP h q p -
     2 * (stripDerivQ h q p / stripDerivP h q p) * stripDerivQP h q p +
     stripDerivQQ h q p - ω p * stripDerivP h q p
+
 /-- Definitional function formula for `dubreilJacotinOp`. -/
 lemma dubreilJacotinOp_def (ω : ℝ → ℝ) (h : ℝ → ℝ → ℝ) :
     dubreilJacotinOp ω h = fun q p ↦
       (1 + (stripDerivQ h q p) ^ 2) / (stripDerivP h q p) ^ 2 * stripDerivPP h q p -
         2 * (stripDerivQ h q p / stripDerivP h q p) * stripDerivQP h q p +
         stripDerivQQ h q p - ω p * stripDerivP h q p := rfl
+
 /-- Pointwise evaluation of `dubreilJacotinOp`. -/
 @[simp, grind =] lemma dubreilJacotinOp_apply (ω : ℝ → ℝ) (h : ℝ → ℝ → ℝ) (q p : ℝ) :
     dubreilJacotinOp ω h q p =
@@ -101,6 +103,7 @@ def IsDubreilJacotinHeightSolution (γ : ℝ) (ω : ℝ → ℝ) (r : ℝ) (h : 
     (∀ z ∈ openUnitStrip, dubreilJacotinOp ω h z.1 z.2 = 0) ∧
     (∀ q : ℝ, (1 + (stripDerivQ h q 1) ^ 2) / (2 * (stripDerivP h q 1) ^ 2) + h q 1 = r) ∧
     (∀ q : ℝ, h q 0 = 0)
+
 /-- Definitional unfolding of `IsDubreilJacotinHeightSolution`. -/
 @[simp, grind =] lemma isDubreilJacotinHeightSolution_iff (γ : ℝ) (ω : ℝ → ℝ) (r : ℝ)
     (h : ℝ → ℝ → ℝ) :
@@ -115,36 +118,44 @@ def IsDubreilJacotinHeightSolution (γ : ℝ) (ω : ℝ → ℝ) (r : ℝ) (h : 
 -/
 lemma IsDubreilJacotinHeightSolution.memStripC2Holder {γ : ℝ} {ω : ℝ → ℝ} {r : ℝ} {h : ℝ → ℝ → ℝ}
     (hh : IsDubreilJacotinHeightSolution γ ω r h) : MemStripC2Holder γ h := hh.1
+
 /-- Uniform lower bound $\inf_{\overline{S}} h_p > 0$ extracted from
 `IsDubreilJacotinHeightSolution`. -/
 lemma IsDubreilJacotinHeightSolution.exists_pos_le_stripDerivP {γ : ℝ} {ω : ℝ → ℝ} {r : ℝ}
     {h : ℝ → ℝ → ℝ} (hh : IsDubreilJacotinHeightSolution γ ω r h) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ z ∈ closedUnitStrip, δ ≤ stripDerivP h z.1 z.2 := hh.2.1
+
 /-- Strict positivity $h_p(q, p) > 0$ on $\overline{S}$ for any Dubreil–Jacotin height solution. -/
 lemma IsDubreilJacotinHeightSolution.stripDerivP_pos {γ : ℝ} {ω : ℝ → ℝ} {r : ℝ} {h : ℝ → ℝ → ℝ}
     (hh : IsDubreilJacotinHeightSolution γ ω r h) {q p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
     0 < stripDerivP h q p := by
   obtain ⟨δ, hδ, hle⟩ := hh.exists_pos_le_stripDerivP
   exact hδ.trans_le (hle (q, p) ⟨mem_univ q, hp⟩)
+
 /-- Non-vanishing $h_p(q, p) \ne 0$ on $\overline{S}$ for any Dubreil–Jacotin height solution. -/
 lemma IsDubreilJacotinHeightSolution.stripDerivP_ne_zero {γ : ℝ} {ω : ℝ → ℝ} {r : ℝ}
     {h : ℝ → ℝ → ℝ} (hh : IsDubreilJacotinHeightSolution γ ω r h) {q p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) : stripDerivP h q p ≠ 0 := (hh.stripDerivP_pos hp).ne'
+
 /-- Interior Dubreil–Jacotin PDE on $S = \mathbb{R} \times (0, 1)$. -/
 lemma IsDubreilJacotinHeightSolution.pde_open {γ : ℝ} {ω : ℝ → ℝ} {r : ℝ} {h : ℝ → ℝ → ℝ}
     (hh : IsDubreilJacotinHeightSolution γ ω r h) {z : ℝ × ℝ} (hz : z ∈ openUnitStrip) :
     dubreilJacotinOp ω h z.1 z.2 = 0 := hh.2.2.1 z hz
+
 /-- Top Bernoulli boundary condition at $p = 1$. -/
 lemma IsDubreilJacotinHeightSolution.top_bernoulli {γ : ℝ} {ω : ℝ → ℝ} {r : ℝ} {h : ℝ → ℝ → ℝ}
     (hh : IsDubreilJacotinHeightSolution γ ω r h) (q : ℝ) :
     (1 + (stripDerivQ h q 1) ^ 2) / (2 * (stripDerivP h q 1) ^ 2) + h q 1 = r := hh.2.2.2.1 q
+
 /-- Bottom flat-bed boundary condition $h(q, 0) = 0$. -/
 lemma IsDubreilJacotinHeightSolution.bot_zero {γ : ℝ} {ω : ℝ → ℝ} {r : ℝ} {h : ℝ → ℝ → ℝ}
     (hh : IsDubreilJacotinHeightSolution γ ω r h) (q : ℝ) : h q 0 = 0 := hh.2.2.2.2 q
+
 /-- Vanishing of the bottom horizontal derivative $h_q(q, 0) = 0$. -/
 lemma IsDubreilJacotinHeightSolution.stripDerivQ_zero {γ : ℝ} {ω : ℝ → ℝ} {r : ℝ} {h : ℝ → ℝ → ℝ}
     (hh : IsDubreilJacotinHeightSolution γ ω r h) (q : ℝ) : stripDerivQ h q 0 = 0 := by
   simp [stripDerivQ_apply, hh.bot_zero]
+
 /-- Vanishing of the second bottom horizontal derivative $h_{qq}(q, 0) = 0$. -/
 lemma IsDubreilJacotinHeightSolution.stripDerivQQ_zero {γ : ℝ} {ω : ℝ → ℝ} {r : ℝ}
     {h : ℝ → ℝ → ℝ} (hh : IsDubreilJacotinHeightSolution γ ω r h) (q : ℝ) :
@@ -272,9 +283,11 @@ section LaminarSolutionsAndSymmetries
 /-- The horizontally uniform laminar strip height $h_{\mathrm{lam}}(q, p) := H(p; s)$. -/
 noncomputable def laminarStripHeight (Ω : ℝ → ℝ) (s : ℝ) : ℝ → ℝ → ℝ :=
   fun _ p ↦ laminarHeightProfile Ω s p
+
 /-- Definitional function formula for `laminarStripHeight`. -/
 lemma laminarStripHeight_def (Ω : ℝ → ℝ) (s : ℝ) :
     laminarStripHeight Ω s = fun _ p ↦ laminarHeightProfile Ω s p := rfl
+
 /-- Pointwise evaluation of `laminarStripHeight`. -/
 @[simp, grind =] lemma laminarStripHeight_apply (Ω : ℝ → ℝ) (s q p : ℝ) :
     laminarStripHeight Ω s q p = laminarHeightProfile Ω s p := rfl
@@ -283,6 +296,7 @@ lemma laminarStripHeight_def (Ω : ℝ → ℝ) (s : ℝ) :
 @[simp, grind =] lemma stripDerivQ_laminarStripHeight (Ω : ℝ → ℝ) (s q p : ℝ) :
     stripDerivQ (laminarStripHeight Ω s) q p = 0 := by
   simp [stripDerivQ_apply, laminarStripHeight_apply]
+
 /-- Vertical derivative of `laminarStripHeight` on $[0, 1]$. -/
 theorem stripDerivP_laminarStripHeight {Ω : ℝ → ℝ} (hΩ : ContinuousOn Ω (Icc (0 : ℝ) 1))
     {s : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s) (q : ℝ) {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
@@ -290,9 +304,11 @@ theorem stripDerivP_laminarStripHeight {Ω : ℝ → ℝ} (hΩ : ContinuousOn Ω
   rw [stripDerivP_apply]
   exact (hasDerivWithinAt_laminarHeightProfile hΩ hs hp).derivWithin
     (uniqueDiffOn_Icc zero_lt_one p hp)
+
 /-- Vanishing second horizontal derivative of `laminarStripHeight`. -/
 @[simp, grind =] lemma stripDerivQQ_laminarStripHeight (Ω : ℝ → ℝ) (s q p : ℝ) :
     stripDerivQQ (laminarStripHeight Ω s) q p = 0 := by simp [stripDerivQQ_apply]
+
 /-- Vanishing mixed derivative of `laminarStripHeight`. -/
 @[simp, grind =] lemma stripDerivQP_laminarStripHeight (Ω : ℝ → ℝ) (s q p : ℝ) :
     stripDerivQP (laminarStripHeight Ω s) q p = 0 := by
@@ -300,6 +316,7 @@ theorem stripDerivP_laminarStripHeight {Ω : ℝ → ℝ} (hΩ : ContinuousOn Ω
       fun _ ↦ derivWithin (laminarHeightProfile Ω s) (Icc (0 : ℝ) 1) p :=
     funext fun _ ↦ by rw [stripDerivP_apply]; rfl
   rw [stripDerivQP_apply, hconst, deriv_const]
+
 /-- Second vertical derivative of `laminarStripHeight` on $[0, 1]$ when
 $\Omega = \int_0^p \omega$. -/
 theorem stripDerivPP_laminarStripHeight {ω : ℝ → ℝ} (hω : ContinuousOn ω (Icc (0 : ℝ) 1))
@@ -413,10 +430,12 @@ theorem isDubreilJacotinHeightSolution_irrotational {γ : ℝ} (hγ₀ : 0 < γ)
 theorem exists_isDubreilJacotinHeightSolution {γ : ℝ} (hγ₀ : 0 < γ) (hγ₁ : γ < 1) :
     ∃ (ω : ℝ → ℝ) (r : ℝ) (h : ℝ → ℝ → ℝ), IsDubreilJacotinHeightSolution γ ω r h :=
   ⟨fun _ ↦ 0, 3 / 2, fun _ p ↦ p, isDubreilJacotinHeightSolution_irrotational hγ₀ hγ₁⟩
+
 /-- Constant $h(q, p) = 1$ fails `IsDubreilJacotinHeightSolution` since $h(0, 0) \ne 0$. -/
 theorem not_isDubreilJacotinHeightSolution_const_one (γ : ℝ) (ω : ℝ → ℝ) (r : ℝ) :
     ¬ IsDubreilJacotinHeightSolution γ ω r (fun _ _ ↦ 1) := by
   intro hh; have h0 := hh.bot_zero 0; norm_num at h0
+
 /-- Existential negative witness for `IsDubreilJacotinHeightSolution`. -/
 theorem exists_not_isDubreilJacotinHeightSolution (γ : ℝ) :
     ∃ (ω : ℝ → ℝ) (r : ℝ) (h : ℝ → ℝ → ℝ), ¬ IsDubreilJacotinHeightSolution γ ω r h :=
@@ -520,10 +539,12 @@ section WaveFlowForceConservation
 `hodographFlowForce`. -/
 noncomputable def waveFlowForce (ω : ℝ → ℝ) (r : ℝ) (h : ℝ → ℝ → ℝ) : ℝ :=
   hodographFlowForce (vorticityPrimitive ω) r h (stripDerivQ h) (stripDerivP h) 0
+
 /-- Definitional function formula for `waveFlowForce`. -/
 lemma waveFlowForce_def (ω : ℝ → ℝ) (r : ℝ) :
     waveFlowForce ω r = fun h ↦
       hodographFlowForce (vorticityPrimitive ω) r h (stripDerivQ h) (stripDerivP h) 0 := rfl
+
 /-- Pointwise evaluation of `waveFlowForce`. -/
 @[simp, grind =] lemma waveFlowForce_apply (ω : ℝ → ℝ) (r : ℝ) (h : ℝ → ℝ → ℝ) :
     waveFlowForce ω r h =

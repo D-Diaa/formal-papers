@@ -90,14 +90,18 @@ private lemma iso_map_le_iff {Q : Type w} [Order.PosetOrder Q]
 
 /-- The union `X_P = ⋃ p, X.part p` of all parts of `X`. -/
 def support (X : PosetPartition W P) : Set W := ⋃ p : P, X.part p
+
 /-- Definitional unfolding of `PosetPartition.support`. -/
 theorem support_def (X : PosetPartition W P) : X.support = ⋃ p : P, X.part p := by rfl
+
 /-- Membership in `X.support`. -/
 @[simp, grind =] theorem mem_support {X : PosetPartition W P} {w : W} :
     w ∈ X.support ↔ ∃ p : P, w ∈ X.part p := Set.mem_iUnion
+
 /-- Every part `X.part p` is contained in `X.support`. -/
 theorem part_subset_support (X : PosetPartition W P) (p : P) : X.part p ⊆ X.support :=
   Set.subset_iUnion X.part p
+
 /-- Equal membership in two parts forces equal indices. -/
 theorem eq_of_mem_part {X : PosetPartition W P} {p q : P} {w : W}
     (hp : w ∈ X.part p) (hq : w ∈ X.part q) : p = q := by
@@ -105,15 +109,19 @@ theorem eq_of_mem_part {X : PosetPartition W P} {p q : P} {w : W}
 
 /-- The union `X_Q = ⋃ p ∈ Q, X.part p` of the parts indexed by `Q ⊆ P`. -/
 def partUnion (X : PosetPartition W P) (Q : Set P) : Set W := ⋃ p ∈ Q, X.part p
+
 /-- Definitional unfolding of `PosetPartition.partUnion`. -/
 theorem partUnion_def (X : PosetPartition W P) (Q : Set P) :
     X.partUnion Q = ⋃ p ∈ Q, X.part p := by rfl
+
 /-- Membership in `X.partUnion Q`. -/
 @[simp, grind =] theorem mem_partUnion {X : PosetPartition W P} {Q : Set P} {w : W} :
     w ∈ X.partUnion Q ↔ ∃ p ∈ Q, w ∈ X.part p := by simp [partUnion_def]
+
 /-- `partUnion` of a singleton equals that single part. -/
 @[simp] theorem partUnion_singleton (X : PosetPartition W P) (p : P) :
     X.partUnion {p} = X.part p := by simp [partUnion_def]
+
 /-- `partUnion` of `Set.univ` equals `X.support`. -/
 @[simp] theorem partUnion_univ (X : PosetPartition W P) :
     X.partUnion Set.univ = X.support := by ext w; simp
@@ -121,9 +129,11 @@ theorem partUnion_def (X : PosetPartition W P) (Q : Set P) :
 /-- The unique index `p : P` whose part contains `w : X.support`. -/
 noncomputable def label (X : PosetPartition W P) (w : X.support) : P :=
   Classical.choose (mem_support.mp w.2)
+
 /-- Every `w : X.support` belongs to `X.part (X.label w)`. -/
 @[simp] theorem mem_part_label (X : PosetPartition W P) (w : X.support) :
     (w : W) ∈ X.part (X.label w) := Classical.choose_spec (mem_support.mp w.2)
+
 /-- Characterization of `X.label w` from part membership. -/
 theorem label_eq_of_mem {X : PosetPartition W P} {w : X.support} {p : P}
     (hw : (w : W) ∈ X.part p) : X.label w = p :=
@@ -131,24 +141,30 @@ theorem label_eq_of_mem {X : PosetPartition W P} {w : X.support} {p : P}
 
 /-- The type set `T_X(Y) = {p : P | (Y ∩ X.part p).Nonempty}` of parts meeting `Y ⊆ W`. -/
 def type (X : PosetPartition W P) (Y : Set W) : Set P := {p : P | (Y ∩ X.part p).Nonempty}
+
 /-- Definitional unfolding of `PosetPartition.type`. -/
 theorem type_def (X : PosetPartition W P) (Y : Set W) :
     X.type Y = {p : P | (Y ∩ X.part p).Nonempty} := by rfl
+
 /-- Membership in `X.type Y`. -/
 @[simp, grind =] theorem mem_type {X : PosetPartition W P} {Y : Set W} {p : P} :
     p ∈ X.type Y ↔ (Y ∩ X.part p).Nonempty := by rfl
+
 /-- Monotonicity of `X.type` with respect to set inclusion. -/
 theorem type_mono {X : PosetPartition W P} {Y₁ Y₂ : Set W} (h : Y₁ ⊆ Y₂) :
     X.type Y₁ ⊆ X.type Y₂ := fun _ ⟨w, hwY, hwp⟩ ↦ ⟨w, h hwY, hwp⟩
+
 /-- `X.type` distributes over binary unions. -/
 @[simp] theorem type_union (X : PosetPartition W P) (Y₁ Y₂ : Set W) :
     X.type (Y₁ ∪ Y₂) = X.type Y₁ ∪ X.type Y₂ := by
   ext p; simp [Set.union_inter_distrib_right, Set.union_nonempty]
+
 /-- `X.type` distributes over indexed unions. -/
 theorem type_iUnion {ι : Sort*} (X : PosetPartition W P) (f : ι → Set W) :
     X.type (⋃ i, f i) = ⋃ i, X.type (f i) := by
   ext p; simp only [mem_type, Set.iUnion_inter, Set.mem_iUnion, Set.Nonempty]
   exact ⟨fun ⟨x, i, hxi, hxp⟩ ↦ ⟨i, x, hxi, hxp⟩, fun ⟨i, x, hxi, hxp⟩ ↦ ⟨x, i, hxi, hxp⟩⟩
+
 /-- `X.type` of the empty set is empty. -/
 @[simp] theorem type_empty (X : PosetPartition W P) : X.type ∅ = ∅ := by ext p; simp
 
@@ -157,11 +173,13 @@ irreflexive (`¬ p < p`), `A ∩ X.part p` has at most one point (hence exactly 
 def IsTrimSet (X : PosetPartition W P) (p : P) (A : CompactOpens W) : Prop :=
   X.type (A : Set W) = Order.PosetOrder.upperClosure {p} ∧
     (p ∈ Order.PosetOrder.irreflexiveSet P → Set.Subsingleton ((A : Set W) ∩ X.part p))
+
 /-- Definitional unfolding of `PosetPartition.IsTrimSet`. -/
 theorem isTrimSet_def (X : PosetPartition W P) (p : P) (A : CompactOpens W) :
     X.IsTrimSet p A = (X.type (A : Set W) = Order.PosetOrder.upperClosure {p} ∧
       (p ∈ Order.PosetOrder.irreflexiveSet P →
         Set.Subsingleton ((A : Set W) ∩ X.part p))) := by rfl
+
 /-- Characterization of `PosetPartition.IsTrimSet`. -/
 @[simp, grind =] theorem isTrimSet_iff {X : PosetPartition W P} {p : P} {A : CompactOpens W} :
     X.IsTrimSet p A ↔ X.type (A : Set W) = Order.PosetOrder.upperClosure {p} ∧
@@ -217,30 +235,37 @@ theorem IsTrimSet.unique {X : PosetPartition W P} {p q : P} {A : CompactOpens W}
 
 /-- The set `Trim_p(X)` of `p`-trim compact-open subsets of `W`. -/
 def trimSets (X : PosetPartition W P) (p : P) : Set (CompactOpens W) := {A | X.IsTrimSet p A}
+
 /-- Definitional unfolding of `PosetPartition.trimSets`. -/
 theorem trimSets_def (X : PosetPartition W P) (p : P) :
     X.trimSets p = {A | X.IsTrimSet p A} := by rfl
+
 /-- Membership in `X.trimSets p`. -/
 @[simp, grind =] theorem mem_trimSets {X : PosetPartition W P} {p : P} {A : CompactOpens W} :
     A ∈ X.trimSets p ↔ X.IsTrimSet p A := by rfl
 
 /-- The set `Trim(X)` of all trim compact-open subsets of `W`. -/
 def allTrimSets (X : PosetPartition W P) : Set (CompactOpens W) := {A | ∃ p : P, X.IsTrimSet p A}
+
 /-- Definitional unfolding of `PosetPartition.allTrimSets`. -/
 theorem allTrimSets_def (X : PosetPartition W P) :
     X.allTrimSets = {A | ∃ p : P, X.IsTrimSet p A} := by rfl
+
 /-- Membership in `X.allTrimSets`. -/
 @[simp, grind =] theorem mem_allTrimSets {X : PosetPartition W P} {A : CompactOpens W} :
     A ∈ X.allTrimSets ↔ ∃ p : P, X.IsTrimSet p A := by rfl
 
 /-- The subset `P̂ = {p : P | (X.trimSets p).Nonempty}` of indices admitting trim sets. -/
 def trimIndex (X : PosetPartition W P) : Set P := {p : P | (X.trimSets p).Nonempty}
+
 /-- Definitional unfolding of `PosetPartition.trimIndex`. -/
 theorem trimIndex_def (X : PosetPartition W P) :
     X.trimIndex = {p : P | (X.trimSets p).Nonempty} := by rfl
+
 /-- Membership in `X.trimIndex`. -/
 @[simp, grind =] theorem mem_trimIndex {X : PosetPartition W P} {p : P} :
     p ∈ X.trimIndex ↔ ∃ A : CompactOpens W, X.IsTrimSet p A := by rfl
+
 /-- Any `p`-trim compact open witnesses `p ∈ X.trimIndex`. -/
 theorem IsTrimSet.mem_trimIndex {X : PosetPartition W P} {p : P} {A : CompactOpens W}
     (hA : X.IsTrimSet p A) : p ∈ X.trimIndex := ⟨A, hA⟩
@@ -248,9 +273,11 @@ theorem IsTrimSet.mem_trimIndex {X : PosetPartition W P} {p : P} {A : CompactOpe
 /-- The set `V_w` of trim compact-open neighborhoods of `w : W`. -/
 def trimNhds (X : PosetPartition W P) (w : W) : Set (CompactOpens W) :=
   {A | w ∈ A ∧ A ∈ X.allTrimSets}
+
 /-- Definitional unfolding of `PosetPartition.trimNhds`. -/
 theorem trimNhds_def (X : PosetPartition W P) (w : W) :
     X.trimNhds w = {A | w ∈ A ∧ A ∈ X.allTrimSets} := by rfl
+
 /-- Membership in `X.trimNhds w`. -/
 @[simp, grind =] theorem mem_trimNhds {X : PosetPartition W P} {w : W} {A : CompactOpens W} :
     A ∈ X.trimNhds w ↔ w ∈ A ∧ ∃ p : P, X.IsTrimSet p A := by rfl
@@ -258,12 +285,15 @@ theorem trimNhds_def (X : PosetPartition W P) (w : W) :
 /-- The set `I_w` of types `p : P` of trim compact-open neighborhoods of `w : W`. -/
 def trimTypeSet (X : PosetPartition W P) (w : W) : Set P :=
   {p : P | ∃ A : CompactOpens W, w ∈ A ∧ X.IsTrimSet p A}
+
 /-- Definitional unfolding of `PosetPartition.trimTypeSet`. -/
 theorem trimTypeSet_def (X : PosetPartition W P) (w : W) :
     X.trimTypeSet w = {p : P | ∃ A : CompactOpens W, w ∈ A ∧ X.IsTrimSet p A} := by rfl
+
 /-- Membership in `X.trimTypeSet w`. -/
 @[simp, grind =] theorem mem_trimTypeSet {X : PosetPartition W P} {w : W} {p : P} :
     p ∈ X.trimTypeSet w ↔ ∃ A : CompactOpens W, w ∈ A ∧ X.IsTrimSet p A := by rfl
+
 /-- Every element of `X.trimTypeSet w` belongs to `X.trimIndex`. -/
 theorem trimTypeSet_subset_trimIndex (X : PosetPartition W P) (w : W) :
     X.trimTypeSet w ⊆ X.trimIndex := fun _ ⟨A, _, hA⟩ ↦ ⟨A, hA⟩
@@ -271,12 +301,15 @@ theorem trimTypeSet_subset_trimIndex (X : PosetPartition W P) (w : W) :
 /-- A point `w : W` is clean for `X` if `w ∈ X.part p` and `p ∈ X.trimTypeSet w` for some `p`. -/
 def IsClean (X : PosetPartition W P) (w : W) : Prop :=
   ∃ p : P, w ∈ X.part p ∧ p ∈ X.trimTypeSet w
+
 /-- Definitional unfolding of `PosetPartition.IsClean`. -/
 theorem isClean_def (X : PosetPartition W P) (w : W) :
     X.IsClean w = (∃ p : P, w ∈ X.part p ∧ p ∈ X.trimTypeSet w) := by rfl
+
 /-- Characterization of `PosetPartition.IsClean`. -/
 @[simp, grind =] theorem isClean_iff {X : PosetPartition W P} {w : W} :
     X.IsClean w ↔ ∃ p : P, w ∈ X.part p ∧ p ∈ X.trimTypeSet w := by rfl
+
 /-- For `w ∈ X.part p`, cleanliness reduces to `p ∈ X.trimTypeSet w`. -/
 theorem isClean_iff_of_mem_part {X : PosetPartition W P} {p : P} {w : W} (hw : w ∈ X.part p) :
     X.IsClean w ↔ p ∈ X.trimTypeSet w :=
@@ -284,8 +317,10 @@ theorem isClean_iff_of_mem_part {X : PosetPartition W P} {p : P} {w : W} (hw : w
 
 /-- A `P`-partition `X` is complete if its parts cover `W` (`X.support = Set.univ`). -/
 def IsComplete (X : PosetPartition W P) : Prop := X.support = Set.univ
+
 /-- Definitional unfolding of `PosetPartition.IsComplete`. -/
 theorem isComplete_def (X : PosetPartition W P) : X.IsComplete = (X.support = Set.univ) := by rfl
+
 /-- Characterization of `PosetPartition.IsComplete`. -/
 @[simp, grind =] theorem isComplete_iff {X : PosetPartition W P} :
     X.IsComplete ↔ X.support = Set.univ := by rfl
@@ -295,10 +330,12 @@ theorem isComplete_def (X : PosetPartition W P) : X.IsComplete = (X.support = Se
 def HasTrimBasis (X : PosetPartition W P) : Prop :=
   ∀ w : W, ∀ U : Set W, IsOpen U → w ∈ U →
     ∃ (p : P) (A : CompactOpens W), w ∈ A ∧ (A : Set W) ⊆ U ∧ X.IsTrimSet p A
+
 /-- Definitional unfolding of `PosetPartition.HasTrimBasis`. -/
 theorem hasTrimBasis_def (X : PosetPartition W P) :
     X.HasTrimBasis = (∀ w : W, ∀ U : Set W, IsOpen U → w ∈ U →
       ∃ (p : P) (A : CompactOpens W), w ∈ A ∧ (A : Set W) ⊆ U ∧ X.IsTrimSet p A) := by rfl
+
 /-- Characterization of `PosetPartition.HasTrimBasis`. -/
 @[simp, grind =] theorem hasTrimBasis_iff {X : PosetPartition W P} :
     X.HasTrimBasis ↔ ∀ w : W, ∀ U : Set W, IsOpen U → w ∈ U →
@@ -310,11 +347,13 @@ def IsFull (X : PosetPartition W P) : Prop :=
   ∀ p ∈ X.trimIndex, ∀ w : W,
     (∀ U : Set W, IsOpen U → w ∈ U →
       ∃ A : CompactOpens W, w ∈ A ∧ (A : Set W) ⊆ U ∧ X.IsTrimSet p A) → w ∈ X.part p
+
 /-- Definitional unfolding of `PosetPartition.IsFull`. -/
 theorem isFull_def (X : PosetPartition W P) :
     X.IsFull = (∀ p ∈ X.trimIndex, ∀ w : W,
       (∀ U : Set W, IsOpen U → w ∈ U →
         ∃ A : CompactOpens W, w ∈ A ∧ (A : Set W) ⊆ U ∧ X.IsTrimSet p A) → w ∈ X.part p) := by rfl
+
 /-- Characterization of `PosetPartition.IsFull`. -/
 @[simp, grind =] theorem isFull_iff {X : PosetPartition W P} :
     X.IsFull ↔ ∀ p ∈ X.trimIndex, ∀ w : W,
@@ -323,9 +362,11 @@ theorem isFull_def (X : PosetPartition W P) :
 
 /-- All-points-clean condition: every point in `X.support` is clean. -/
 def AllClean (X : PosetPartition W P) : Prop := ∀ w ∈ X.support, X.IsClean w
+
 /-- Definitional unfolding of `PosetPartition.AllClean`. -/
 theorem allClean_def (X : PosetPartition W P) :
     X.AllClean = (∀ w ∈ X.support, X.IsClean w) := by rfl
+
 /-- Characterization of `PosetPartition.AllClean`. -/
 @[simp, grind =] theorem allClean_iff {X : PosetPartition W P} :
     X.AllClean ↔ ∀ w ∈ X.support, X.IsClean w := by rfl
@@ -333,9 +374,11 @@ theorem allClean_def (X : PosetPartition W P) :
 /-- Clean-density condition: clean points are dense in `X.part p` for every `p ∈ X.trimIndex`. -/
 def CleanDense (X : PosetPartition W P) : Prop :=
   ∀ p ∈ X.trimIndex, X.part p ⊆ closure {w ∈ X.part p | X.IsClean w}
+
 /-- Definitional unfolding of `PosetPartition.CleanDense`. -/
 theorem cleanDense_def (X : PosetPartition W P) :
     X.CleanDense = (∀ p ∈ X.trimIndex, X.part p ⊆ closure {w ∈ X.part p | X.IsClean w}) := by rfl
+
 /-- Characterization of `PosetPartition.CleanDense`. -/
 @[simp, grind =] theorem cleanDense_iff {X : PosetPartition W P} :
     X.CleanDense ↔ ∀ p ∈ X.trimIndex, X.part p ⊆ closure {w ∈ X.part p | X.IsClean w} := by rfl
@@ -343,27 +386,33 @@ theorem cleanDense_def (X : PosetPartition W P) :
 /-- Trim-parts-clean condition: every point in `X.part p` for `p ∈ X.trimIndex` is clean. -/
 def TrimPartsClean (X : PosetPartition W P) : Prop :=
   ∀ p ∈ X.trimIndex, ∀ w ∈ X.part p, X.IsClean w
+
 /-- Definitional unfolding of `PosetPartition.TrimPartsClean`. -/
 theorem trimPartsClean_def (X : PosetPartition W P) :
     X.TrimPartsClean = (∀ p ∈ X.trimIndex, ∀ w ∈ X.part p, X.IsClean w) := by rfl
+
 /-- Characterization of `PosetPartition.TrimPartsClean`. -/
 @[simp, grind =] theorem trimPartsClean_iff {X : PosetPartition W P} :
     X.TrimPartsClean ↔ ∀ p ∈ X.trimIndex, ∀ w ∈ X.part p, X.IsClean w := by rfl
 
 /-- A `P`-partition is trim if it satisfies `HasTrimBasis`, `IsFull`, and `AllClean`. -/
 def IsTrim (X : PosetPartition W P) : Prop := X.HasTrimBasis ∧ X.IsFull ∧ X.AllClean
+
 /-- Definitional unfolding of `PosetPartition.IsTrim`. -/
 theorem isTrim_def (X : PosetPartition W P) :
     X.IsTrim = (X.HasTrimBasis ∧ X.IsFull ∧ X.AllClean) := by rfl
+
 /-- Characterization of `PosetPartition.IsTrim`. -/
 @[simp, grind =] theorem isTrim_iff {X : PosetPartition W P} :
     X.IsTrim ↔ X.HasTrimBasis ∧ X.IsFull ∧ X.AllClean := by rfl
 
 /-- A `P`-partition is semi-trim if it satisfies `HasTrimBasis`, `IsFull`, and `CleanDense`. -/
 def IsSemiTrim (X : PosetPartition W P) : Prop := X.HasTrimBasis ∧ X.IsFull ∧ X.CleanDense
+
 /-- Definitional unfolding of `PosetPartition.IsSemiTrim`. -/
 theorem isSemiTrim_def (X : PosetPartition W P) :
     X.IsSemiTrim = (X.HasTrimBasis ∧ X.IsFull ∧ X.CleanDense) := by rfl
+
 /-- Characterization of `PosetPartition.IsSemiTrim`. -/
 @[simp, grind =] theorem isSemiTrim_iff {X : PosetPartition W P} :
     X.IsSemiTrim ↔ X.HasTrimBasis ∧ X.IsFull ∧ X.CleanDense := by rfl
@@ -372,9 +421,11 @@ theorem isSemiTrim_def (X : PosetPartition W P) :
 `TrimPartsClean`. -/
 def IsStronglySemiTrim (X : PosetPartition W P) : Prop :=
   X.HasTrimBasis ∧ X.IsFull ∧ X.TrimPartsClean
+
 /-- Definitional unfolding of `PosetPartition.IsStronglySemiTrim`. -/
 theorem isStronglySemiTrim_def (X : PosetPartition W P) :
     X.IsStronglySemiTrim = (X.HasTrimBasis ∧ X.IsFull ∧ X.TrimPartsClean) := by rfl
+
 /-- Characterization of `PosetPartition.IsStronglySemiTrim`. -/
 @[simp, grind =] theorem isStronglySemiTrim_iff {X : PosetPartition W P} :
     X.IsStronglySemiTrim ↔ X.HasTrimBasis ∧ X.IsFull ∧ X.TrimPartsClean := by rfl
@@ -382,9 +433,11 @@ theorem isStronglySemiTrim_def (X : PosetPartition W P) :
 /-- `AllClean` implies `TrimPartsClean`. -/
 theorem AllClean.trimPartsClean {X : PosetPartition W P} (h : X.AllClean) :
     X.TrimPartsClean := fun p _ w hw ↦ h w (X.part_subset_support p hw)
+
 /-- `TrimPartsClean` implies `CleanDense`. -/
 theorem TrimPartsClean.cleanDense {X : PosetPartition W P} (h : X.TrimPartsClean) :
     X.CleanDense := fun p hp _ hw ↦ subset_closure ⟨hw, h p hp _ hw⟩
+
 /-- `AllClean` implies `X.trimIndex = Set.univ`. -/
 theorem AllClean.trimIndex_eq_univ {X : PosetPartition W P} (h : X.AllClean) :
     X.trimIndex = Set.univ := by
@@ -396,12 +449,15 @@ theorem AllClean.trimIndex_eq_univ {X : PosetPartition W P} (h : X.AllClean) :
 /-- Every trim partition is strongly semi-trim. -/
 theorem IsTrim.isStronglySemiTrim {X : PosetPartition W P} (h : X.IsTrim) :
     X.IsStronglySemiTrim := ⟨h.1, h.2.1, h.2.2.trimPartsClean⟩
+
 /-- Every strongly semi-trim partition is semi-trim. -/
 theorem IsStronglySemiTrim.isSemiTrim {X : PosetPartition W P} (h : X.IsStronglySemiTrim) :
     X.IsSemiTrim := ⟨h.1, h.2.1, h.2.2.cleanDense⟩
+
 /-- Every trim partition is semi-trim. -/
 theorem IsTrim.isSemiTrim {X : PosetPartition W P} (h : X.IsTrim) : X.IsSemiTrim :=
   h.isStronglySemiTrim.isSemiTrim
+
 /-- Every trim partition has `X.trimIndex = Set.univ`. -/
 theorem IsTrim.trimIndex_eq_univ {X : PosetPartition W P} (h : X.IsTrim) :
     X.trimIndex = Set.univ := h.2.2.trimIndex_eq_univ
@@ -411,10 +467,12 @@ theorem IsTrim.trimIndex_eq_univ {X : PosetPartition W P} (h : X.IsTrim) :
 def IsPosetHomeomorph {Z : Type w} [TopologicalSpace Z]
     (X : PosetPartition W P) (Y : PosetPartition Z P) (e : W ≃ₜ Z) : Prop :=
   ∀ p : P, e '' X.part p = Y.part p
+
 /-- Definitional unfolding of `PosetPartition.IsPosetHomeomorph`. -/
 theorem isPosetHomeomorph_def {Z : Type w} [TopologicalSpace Z]
     (X : PosetPartition W P) (Y : PosetPartition Z P) (e : W ≃ₜ Z) :
     X.IsPosetHomeomorph Y e = (∀ p : P, e '' X.part p = Y.part p) := by rfl
+
 /-- Characterization of `PosetPartition.IsPosetHomeomorph`. -/
 @[simp, grind =] theorem isPosetHomeomorph_iff {Z : Type w} [TopologicalSpace Z]
     {X : PosetPartition W P} {Y : PosetPartition Z P} {e : W ≃ₜ Z} :

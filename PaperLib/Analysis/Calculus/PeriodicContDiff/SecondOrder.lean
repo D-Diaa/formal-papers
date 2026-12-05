@@ -198,57 +198,91 @@ section AlgSimp
 variable (u v : PeriodicC2Space T E) (c t : ℝ) (n : ℕ) (m : ℤ)
 
 @[simp] theorem toC1_zero : (0 : PeriodicC2Space T E).toC1 = 0 := rfl
+
 @[simp] theorem toC1_add : (u + v).toC1 = u.toC1 + v.toC1 := rfl
+
 @[simp] theorem toC1_neg : (-u).toC1 = -u.toC1 := rfl
+
 @[simp] theorem toC1_sub : (u - v).toC1 = u.toC1 - v.toC1 := rfl
+
 @[simp] theorem toC1_smul : (c • u).toC1 = c • u.toC1 := rfl
+
 @[simp] theorem toC1_nsmul : (n • u).toC1 = n • u.toC1 := rfl
+
 @[simp] theorem toC1_zsmul : (m • u).toC1 = m • u.toC1 := rfl
 
 @[simp] theorem toC0_zero : (0 : PeriodicC2Space T E).toC0 = 0 := by rfl
+
 @[simp] theorem toC0_add : (u + v).toC0 = u.toC0 + v.toC0 := by rfl
+
 @[simp] theorem toC0_neg : (-u).toC0 = -u.toC0 := by rfl
+
 @[simp] theorem toC0_sub : (u - v).toC0 = u.toC0 - v.toC0 := by rfl
+
 @[simp] theorem toC0_smul : (c • u).toC0 = c • u.toC0 := by rfl
+
 @[simp] theorem toC0_nsmul : (n • u).toC0 = n • u.toC0 := by rfl
+
 @[simp] theorem toC0_zsmul : (m • u).toC0 = m • u.toC0 := by rfl
 
 @[simp] theorem derivC1_zero : (0 : PeriodicC2Space T E).derivC1 = 0 := rfl
+
 @[simp] theorem derivC1_add : (u + v).derivC1 = u.derivC1 + v.derivC1 := rfl
+
 @[simp] theorem derivC1_neg : (-u).derivC1 = -u.derivC1 := rfl
+
 @[simp] theorem derivC1_sub : (u - v).derivC1 = u.derivC1 - v.derivC1 := rfl
+
 @[simp] theorem derivC1_smul : (c • u).derivC1 = c • u.derivC1 := rfl
+
 @[simp] theorem derivC1_nsmul : (n • u).derivC1 = n • u.derivC1 := rfl
+
 @[simp] theorem derivC1_zsmul : (m • u).derivC1 = m • u.derivC1 := rfl
 
 @[simp] theorem derivC0_zero : (0 : PeriodicC2Space T E).derivC0 = 0 := by rfl
+
 @[simp] theorem derivC0_add : (u + v).derivC0 = u.derivC0 + v.derivC0 := by rfl
+
 @[simp] theorem derivC0_neg : (-u).derivC0 = -u.derivC0 := by rfl
+
 @[simp] theorem derivC0_sub : (u - v).derivC0 = u.derivC0 - v.derivC0 := by rfl
+
 @[simp] theorem derivC0_smul : (c • u).derivC0 = c • u.derivC0 := by rfl
+
 @[simp] theorem derivC0_nsmul : (n • u).derivC0 = n • u.derivC0 := by rfl
+
 @[simp] theorem derivC0_zsmul : (m • u).derivC0 = m • u.derivC0 := by rfl
 
 @[simp] theorem secondDerivC0_zero : (0 : PeriodicC2Space T E).secondDerivC0 = 0 := by rfl
+
 @[simp] theorem secondDerivC0_add :
     (u + v).secondDerivC0 = u.secondDerivC0 + v.secondDerivC0 := by rfl
+
 @[simp] theorem secondDerivC0_neg : (-u).secondDerivC0 = -u.secondDerivC0 := by rfl
+
 @[simp] theorem secondDerivC0_sub :
     (u - v).secondDerivC0 = u.secondDerivC0 - v.secondDerivC0 := by rfl
+
 @[simp] theorem secondDerivC0_smul : (c • u).secondDerivC0 = c • u.secondDerivC0 := by rfl
+
 @[simp] theorem secondDerivC0_nsmul : (n • u).secondDerivC0 = n • u.secondDerivC0 := by
   rw [secondDerivC0, derivC1_nsmul, ← Nat.cast_smul_eq_nsmul ℝ, ← Nat.cast_smul_eq_nsmul ℝ,
     PeriodicC1Space.derivC0_smul]
   rfl
+
 @[simp] theorem secondDerivC0_zsmul : (m • u).secondDerivC0 = m • u.secondDerivC0 := by
   rw [secondDerivC0, derivC1_zsmul, ← Int.cast_smul_eq_zsmul ℝ, ← Int.cast_smul_eq_zsmul ℝ,
     PeriodicC1Space.derivC0_smul]
   rfl
 
 @[simp, grind =] theorem zero_apply : (0 : PeriodicC2Space T E) t = 0 := rfl
+
 @[simp, grind =] theorem add_apply : (u + v) t = u t + v t := rfl
+
 @[simp, grind =] theorem neg_apply : (-u) t = -u t := rfl
+
 @[simp, grind =] theorem sub_apply : (u - v) t = u t - v t := rfl
+
 @[simp, grind =] theorem smul_apply : (c • u) t = c • u t := rfl
 
 end AlgSimp
@@ -502,19 +536,29 @@ def const (a : E) : PeriodicC2Space T E :=
 
 @[simp, grind =] theorem const_apply (a : E) (t : ℝ) : const (T := T) a t = a :=
   PeriodicC1Space.const_apply a t
+
 @[simp] theorem toC1_const (a : E) : (const (T := T) a).toC1 = PeriodicC1Space.const a := by rfl
+
 @[simp] theorem toC0_const (a : E) : (const (T := T) a).toC0 = PeriodicC0Space.const a := by
   simp [toC0]
+
 @[simp] theorem derivC1_const (a : E) : (const (T := T) a).derivC1 = 0 := by rfl
+
 @[simp] theorem derivC0_const (a : E) : (const (T := T) a).derivC0 = 0 := by rfl
+
 @[simp] theorem secondDerivC0_const (a : E) : (const (T := T) a).secondDerivC0 = 0 := by rfl
+
 @[simp] theorem norm_const (a : E) : ‖const (T := T) a‖ = ‖a‖ := by
   rw [norm_eq_toC1_add, toC1_const, secondDerivC0_const, norm_zero, add_zero,
     PeriodicC1Space.norm_const]
+
 @[simp] theorem const_zero : const (T := T) (0 : E) = 0 := ext fun _ ↦ by simp
+
 @[simp] theorem const_neg (a : E) : const (T := T) (-a) = -const a := ext fun _ ↦ by simp
+
 @[simp] theorem const_add (a b : E) :
     const (T := T) (a + b) = const a + const b := ext fun _ ↦ by simp
+
 @[simp] theorem const_smul (c : ℝ) (a : E) :
     const (T := T) (c • a) = c • const a := ext fun _ ↦ by simp
 
@@ -578,17 +622,23 @@ def compLeftL (L : E →L[ℝ] F) : PeriodicC2Space T E →L[ℝ] PeriodicC2Spac
 @[simp, grind =] theorem compLeftL_apply (L : E →L[ℝ] F) (u : PeriodicC2Space T E) (t : ℝ) :
     compLeftL L u t = L (u t) :=
   PeriodicC1Space.compLeftL_apply L u.toC1 t
+
 @[simp] theorem toC1_compLeftL (L : E →L[ℝ] F) (u : PeriodicC2Space T E) :
     (compLeftL L u).toC1 = PeriodicC1Space.compLeftL L u.toC1 := by rfl
+
 @[simp] theorem toC0_compLeftL (L : E →L[ℝ] F) (u : PeriodicC2Space T E) :
     (compLeftL L u).toC0 = PeriodicC0Space.compLeftL L u.toC0 := by simp [toC0]
+
 @[simp] theorem derivC1_compLeftL (L : E →L[ℝ] F) (u : PeriodicC2Space T E) :
     (compLeftL L u).derivC1 = PeriodicC1Space.compLeftL L u.derivC1 := by rfl
+
 @[simp] theorem derivC0_compLeftL (L : E →L[ℝ] F) (u : PeriodicC2Space T E) :
     (compLeftL L u).derivC0 = PeriodicC0Space.compLeftL L u.derivC0 := by simp [derivC0]
+
 @[simp] theorem secondDerivC0_compLeftL (L : E →L[ℝ] F) (u : PeriodicC2Space T E) :
     (compLeftL L u).secondDerivC0 = PeriodicC0Space.compLeftL L u.secondDerivC0 := by
   simp [secondDerivC0]
+
 theorem norm_compLeftL_le (L : E →L[ℝ] F) : ‖compLeftL (T := T) L‖ ≤ ‖L‖ :=
   norm_liftC2L_le _ _ _ (norm_nonneg L) _
 
@@ -603,26 +653,35 @@ def phaseShiftL (θ : ℝ) : PeriodicC2Space T E →L[ℝ] PeriodicC2Space T E :
 @[simp, grind =] theorem phaseShiftL_apply (θ : ℝ) (u : PeriodicC2Space T E) (t : ℝ) :
     phaseShiftL θ u t = u (t - θ) :=
   PeriodicC1Space.phaseShiftL_apply θ u.toC1 t
+
 @[simp] theorem toC1_phaseShiftL (θ : ℝ) (u : PeriodicC2Space T E) :
     (phaseShiftL θ u).toC1 = PeriodicC1Space.phaseShiftL θ u.toC1 := by rfl
+
 @[simp] theorem toC0_phaseShiftL (θ : ℝ) (u : PeriodicC2Space T E) :
     (phaseShiftL θ u).toC0 = PeriodicC0Space.phaseShiftL θ u.toC0 := by simp [toC0]
+
 @[simp] theorem derivC1_phaseShiftL (θ : ℝ) (u : PeriodicC2Space T E) :
     (phaseShiftL θ u).derivC1 = PeriodicC1Space.phaseShiftL θ u.derivC1 := by rfl
+
 @[simp] theorem derivC0_phaseShiftL (θ : ℝ) (u : PeriodicC2Space T E) :
     (phaseShiftL θ u).derivC0 = PeriodicC0Space.phaseShiftL θ u.derivC0 := by simp [derivC0]
+
 @[simp] theorem secondDerivC0_phaseShiftL (θ : ℝ) (u : PeriodicC2Space T E) :
     (phaseShiftL θ u).secondDerivC0 = PeriodicC0Space.phaseShiftL θ u.secondDerivC0 := by
   simp [secondDerivC0]
+
 @[simp] theorem norm_phaseShiftL (θ : ℝ) (u : PeriodicC2Space T E) : ‖phaseShiftL θ u‖ = ‖u‖ := by
   rw [norm_eq_toC1_add, toC1_phaseShiftL, secondDerivC0_phaseShiftL,
     PeriodicC1Space.norm_phaseShiftL, PeriodicC0Space.norm_phaseShiftL, ← norm_eq_toC1_add]
+
 @[simp] theorem phaseShiftL_phaseShiftL (θ₁ θ₂ : ℝ) (u : PeriodicC2Space T E) :
     phaseShiftL θ₁ (phaseShiftL θ₂ u) = phaseShiftL (θ₁ + θ₂) u := by
   ext t; simp [sub_sub]
+
 @[simp] theorem phaseShiftL_zero :
     phaseShiftL (T := T) (E := E) 0 = ContinuousLinearMap.id ℝ _ := by
   ext u t; simp
+
 @[simp] theorem phaseShiftL_period :
     phaseShiftL (T := T) (E := E) T = ContinuousLinearMap.id ℝ _ := by
   ext u t; simp
@@ -638,21 +697,28 @@ def reflectL : PeriodicC2Space T E →L[ℝ] PeriodicC2Space T E :=
 
 @[simp, grind =] theorem reflectL_apply (u : PeriodicC2Space T E) (t : ℝ) : reflectL u t = u (-t) :=
   PeriodicC1Space.reflectL_apply u.toC1 t
+
 @[simp] theorem toC1_reflectL (u : PeriodicC2Space T E) :
     (reflectL u).toC1 = PeriodicC1Space.reflectL u.toC1 := by rfl
+
 @[simp] theorem toC0_reflectL (u : PeriodicC2Space T E) :
     (reflectL u).toC0 = PeriodicC0Space.reflectL u.toC0 := by simp [toC0]
+
 @[simp] theorem derivC1_reflectL (u : PeriodicC2Space T E) :
     (reflectL u).derivC1 = -PeriodicC1Space.reflectL u.derivC1 := by rfl
+
 @[simp] theorem derivC0_reflectL (u : PeriodicC2Space T E) :
     (reflectL u).derivC0 = -PeriodicC0Space.reflectL u.derivC0 := by simp [derivC0]
+
 @[simp] theorem secondDerivC0_reflectL (u : PeriodicC2Space T E) :
     (reflectL u).secondDerivC0 = PeriodicC0Space.reflectL u.secondDerivC0 := by
   rw [secondDerivC0, derivC1_reflectL, PeriodicC1Space.derivC0_neg,
     PeriodicC1Space.derivC0_reflectL, neg_neg]
   rfl
+
 @[simp] theorem reflectL_reflectL (u : PeriodicC2Space T E) : reflectL (reflectL u) = u := by
   ext t; simp
+
 @[simp] theorem norm_reflectL (u : PeriodicC2Space T E) : ‖reflectL u‖ = ‖u‖ := by
   rw [norm_eq_toC1_add, toC1_reflectL, secondDerivC0_reflectL, PeriodicC1Space.norm_reflectL,
     PeriodicC0Space.norm_reflectL, ← norm_eq_toC1_add]
@@ -701,35 +767,46 @@ def sinModeC2L (hT : 0 < T) (n : ℕ) : E →L[ℝ] PeriodicC2Space T E :=
 @[simp, grind =] theorem cosModeC2L_apply (hT : 0 < T) (n : ℕ) (a : E) (t : ℝ) :
     cosModeC2L hT n a t = Real.cos ((n : ℝ) * (2 * Real.pi / T) * t) • a :=
   PeriodicC1Space.cosModeC1L_apply hT n a t
+
 @[simp, grind =] theorem sinModeC2L_apply (hT : 0 < T) (n : ℕ) (a : E) (t : ℝ) :
     sinModeC2L hT n a t = Real.sin ((n : ℝ) * (2 * Real.pi / T) * t) • a :=
   PeriodicC1Space.sinModeC1L_apply hT n a t
+
 @[simp] theorem toC1_cosModeC2L (hT : 0 < T) (n : ℕ) (a : E) :
     (cosModeC2L hT n a).toC1 = PeriodicC1Space.cosModeC1L hT n a := by rfl
+
 @[simp] theorem toC1_sinModeC2L (hT : 0 < T) (n : ℕ) (a : E) :
     (sinModeC2L hT n a).toC1 = PeriodicC1Space.sinModeC1L hT n a := by rfl
+
 @[simp] theorem toC0_cosModeC2L (hT : 0 < T) (n : ℕ) (a : E) :
     (cosModeC2L hT n a).toC0 = PeriodicC0Space.cosModeL hT n a := by simp [toC0]
+
 @[simp] theorem toC0_sinModeC2L (hT : 0 < T) (n : ℕ) (a : E) :
     (sinModeC2L hT n a).toC0 = PeriodicC0Space.sinModeL hT n a := by simp [toC0]
+
 @[simp] theorem derivC1_cosModeC2L (hT : 0 < T) (n : ℕ) (a : E) :
     (cosModeC2L hT n a).derivC1 =
       -((n : ℝ) * (2 * Real.pi / T)) • PeriodicC1Space.sinModeC1L hT n a := by rfl
+
 @[simp] theorem derivC1_sinModeC2L (hT : 0 < T) (n : ℕ) (a : E) :
     (sinModeC2L hT n a).derivC1 =
       ((n : ℝ) * (2 * Real.pi / T)) • PeriodicC1Space.cosModeC1L hT n a := by rfl
+
 @[simp] theorem derivC0_cosModeC2L (hT : 0 < T) (n : ℕ) (a : E) :
     (cosModeC2L hT n a).derivC0 =
       -((n : ℝ) * (2 * Real.pi / T)) • PeriodicC0Space.sinModeL hT n a := by
   rw [derivC0, derivC1_cosModeC2L, PeriodicC1Space.toC0_smul, PeriodicC1Space.toC0_sinModeC1L]
+
 @[simp] theorem derivC0_sinModeC2L (hT : 0 < T) (n : ℕ) (a : E) :
     (sinModeC2L hT n a).derivC0 =
       ((n : ℝ) * (2 * Real.pi / T)) • PeriodicC0Space.cosModeL hT n a := by simp [derivC0]
+
 @[simp] theorem secondDerivC0_cosModeC2L (hT : 0 < T) (n : ℕ) (a : E) :
     (cosModeC2L hT n a).secondDerivC0 =
       -((n : ℝ) * (2 * Real.pi / T)) ^ 2 • PeriodicC0Space.cosModeL hT n a := by
   rw [secondDerivC0, derivC1_cosModeC2L, PeriodicC1Space.derivC0_smul,
     PeriodicC1Space.derivC0_sinModeC1L, smul_smul, neg_mul, ← sq]
+
 @[simp] theorem secondDerivC0_sinModeC2L (hT : 0 < T) (n : ℕ) (a : E) :
     (sinModeC2L hT n a).secondDerivC0 =
       -((n : ℝ) * (2 * Real.pi / T)) ^ 2 • PeriodicC0Space.sinModeL hT n a := by

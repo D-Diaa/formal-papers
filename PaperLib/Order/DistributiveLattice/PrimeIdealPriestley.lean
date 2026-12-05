@@ -141,40 +141,52 @@ instance instPartialOrder : PartialOrder (PrimeIdealSpectrum L) :=
 
 /-- Two points of `PrimeIdealSpectrum L` are equal iff they contain the same elements of `L`. -/
 @[ext] theorem ext {P Q : PrimeIdealSpectrum L} (h : ∀ a, a ∈ P ↔ a ∈ Q) : P = Q := SetLike.ext h
+
 /-- Membership in `⟨I, hI⟩` coincides with membership in `I`. -/
 @[simp, grind =] lemma mem_mk_iff {I : Order.Ideal L} {hI : I.IsPrime} {a : L} :
     a ∈ (⟨I, hI⟩ : PrimeIdealSpectrum L) ↔ a ∈ I := Iff.rfl
+
 /-- Membership in `P.toIdeal` coincides with membership in `P`. -/
 @[simp, grind =] lemma mem_toIdeal_iff {P : PrimeIdealSpectrum L} {a : L} :
     a ∈ P.toIdeal ↔ a ∈ P := Iff.rfl
+
 /-- Underlying ideal inclusion reverses the partial order on `PrimeIdealSpectrum L`. -/
 @[simp, grind =] lemma toIdeal_le_iff {P Q : PrimeIdealSpectrum L} :
     P.toIdeal ≤ Q.toIdeal ↔ Q ≤ P := Iff.rfl
+
 /-- Reverse-inclusion characterization via membership. -/
 lemma le_iff_forall_mem {P Q : PrimeIdealSpectrum L} : P ≤ Q ↔ ∀ a, a ∈ Q → a ∈ P := Iff.rfl
+
 /-- Reverse-inclusion characterization via non-membership. -/
 lemma le_iff_forall_notMem {P Q : PrimeIdealSpectrum L} : P ≤ Q ↔ ∀ a, a ∉ P → a ∉ Q :=
   ⟨fun h _ haP haQ ↦ haP (h haQ), fun h a haQ ↦ Classical.not_not.mp fun haP ↦ h a haP haQ⟩
+
 /-- Every point of `PrimeIdealSpectrum L` contains `⊥`. -/
 @[simp] lemma bot_mem (P : PrimeIdealSpectrum L) : (⊥ : L) ∈ P := Order.Ideal.bot_mem P.toIdeal
+
 /-- No point of `PrimeIdealSpectrum L` contains `⊤`. -/
 @[simp] lemma top_notMem (P : PrimeIdealSpectrum L) : (⊤ : L) ∉ P :=
   P.isPrime'.toIsProper.top_notMem
+
 /-- A prime ideal contains `a ⊔ b` iff it contains both `a` and `b`. -/
 @[simp, grind =] lemma sup_mem_iff {P : PrimeIdealSpectrum L} {a b : L} :
     a ⊔ b ∈ P ↔ a ∈ P ∧ b ∈ P := Order.Ideal.sup_mem_iff
+
 /-- A prime ideal contains `a ⊓ b` iff it contains `a` or `b`. -/
 @[simp, grind =] lemma inf_mem_iff {P : PrimeIdealSpectrum L} {a b : L} :
     a ⊓ b ∈ P ↔ a ∈ P ∨ b ∈ P :=
   ⟨fun h ↦ P.isPrime'.mem_or_mem h,
     fun h ↦ h.elim (P.toIdeal.lower inf_le_left) (P.toIdeal.lower inf_le_right)⟩
+
 /-- Downward closure of membership in `PrimeIdealSpectrum L`. -/
 lemma mem_of_le {P : PrimeIdealSpectrum L} {a b : L} (hab : a ≤ b) (hb : b ∈ P) : a ∈ P :=
   P.toIdeal.lower hab hb
+
 /-- A prime ideal contains `s.sup f` iff it contains `f i` for all `i ∈ s`. -/
 @[grind =] lemma finsetSup_mem_iff {ι : Type*} {s : Finset ι} {f : ι → L}
     {P : PrimeIdealSpectrum L} : s.sup f ∈ P ↔ ∀ i ∈ s, f i ∈ P := by
   classical induction s using Finset.induction_on with | empty => simp | insert _ _ _ h => simp [h]
+
 /-- A prime ideal contains `s.inf f` iff it contains `f i` for some `i ∈ s`. -/
 @[grind =] lemma finsetInf_mem_iff {ι : Type*} {s : Finset ι} {f : ι → L}
     {P : PrimeIdealSpectrum L} : s.inf f ∈ P ↔ ∃ i ∈ s, f i ∈ P := by
@@ -236,9 +248,11 @@ variable {L}
 /-- Membership in `primeIdealToFilterEquiv L P` is non-membership in `P`. -/
 @[simp, grind =] lemma mem_primeIdealToFilterEquiv_iff {P : PrimeIdealSpectrum L} {a : L} :
     a ∈ primeIdealToFilterEquiv L P ↔ a ∉ P := by rfl
+
 /-- Membership in `(primeIdealToFilterEquiv L).symm Q` is non-membership in `Q`. -/
 @[simp, grind =] lemma mem_primeIdealToFilterEquiv_symm_iff {Q : Order.PriestleySpectrum L}
     {a : L} : a ∈ (primeIdealToFilterEquiv L).symm Q ↔ a ∉ Q := by rfl
+
 /-- Underlying carrier of `primeIdealToFilterEquiv L P` is the complement of `P`. -/
 lemma coe_primeIdealToFilterEquiv (P : PrimeIdealSpectrum L) :
     (primeIdealToFilterEquiv L P : Set L) = (P : Set L)ᶜ := by
@@ -260,12 +274,15 @@ variable (L) in
 /-- Definitional unfolding of `primeIdealEquivFilterOrderIso`. -/
 lemma primeIdealEquivFilterOrderIso_def :
     (primeIdealEquivFilterOrderIso L).toEquiv = primeIdealToFilterEquiv L := by rfl
+
 /-- Forward application of `primeIdealEquivFilterOrderIso`. -/
 @[simp, grind =] lemma primeIdealEquivFilterOrderIso_apply (P : PrimeIdealSpectrum L) :
     primeIdealEquivFilterOrderIso L P = primeIdealToFilterEquiv L P := by rfl
+
 /-- Membership characterization for `primeIdealEquivFilterOrderIso`. -/
 lemma mem_primeIdealEquivFilterOrderIso_iff {P : PrimeIdealSpectrum L} {a : L} :
     a ∈ primeIdealEquivFilterOrderIso L P ↔ a ∉ P := by rfl
+
 /-- Membership characterization for `(primeIdealEquivFilterOrderIso L).symm`. -/
 @[simp, grind =] lemma mem_primeIdealEquivFilterOrderIso_symm_iff {Q : Order.PriestleySpectrum L}
     {a : L} : a ∈ (primeIdealEquivFilterOrderIso L).symm Q ↔ a ∉ Q := by rfl
@@ -344,30 +361,39 @@ def basicUpSet (a : L) : Set (PrimeIdealSpectrum L) := {P | a ∉ P}
 
 /-- Definitional unfolding of `PrimeIdealSpectrum.basicUpSet`. -/
 lemma basicUpSet_def (a : L) : basicUpSet a = {P : PrimeIdealSpectrum L | a ∉ P} := by rfl
+
 /-- Membership in `basicUpSet a` is equivalent to `a ∉ P`. -/
 @[simp, grind =] lemma mem_basicUpSet_iff {a : L} {P : PrimeIdealSpectrum L} :
     P ∈ basicUpSet a ↔ a ∉ P := by rfl
+
 /-- `basicUpSet ⊥` is empty. -/
 @[simp, grind =] lemma basicUpSet_bot : basicUpSet (⊥ : L) = ∅ := by ext P; simp
+
 /-- `basicUpSet ⊤` is `Set.univ`. -/
 @[simp, grind =] lemma basicUpSet_top : basicUpSet (⊤ : L) = Set.univ := by ext P; simp
+
 /-- `basicUpSet` converts meets into intersections. -/
 @[simp, grind =] lemma basicUpSet_inf (a b : L) :
     basicUpSet (a ⊓ b) = basicUpSet a ∩ basicUpSet b := by ext P; simp [not_or]
+
 /-- `basicUpSet` converts joins into unions. -/
 @[simp, grind =] lemma basicUpSet_sup (a b : L) :
     basicUpSet (a ⊔ b) = basicUpSet a ∪ basicUpSet b := by
   ext P; simp only [Set.mem_union, mem_basicUpSet_iff, PrimeIdealSpectrum.sup_mem_iff]; tauto
+
 /-- Inclusion of `basicUpSet` sets coincides with the lattice order on `L`. -/
 @[simp, grind =] theorem basicUpSet_subset_iff {a b : L} :
     basicUpSet a ⊆ basicUpSet b ↔ a ≤ b := by
   rw [Set.subset_def]; exact (le_iff_forall_notMem_imp (a := a) (b := b)).symm
+
 /-- `PrimeIdealSpectrum.basicUpSet` is injective. -/
 theorem basicUpSet_injective : Function.Injective (basicUpSet (L := L)) :=
   fun _ _ h ↦ le_antisymm (basicUpSet_subset_iff.mp h.subset) (basicUpSet_subset_iff.mp h.superset)
+
 /-- Every `basicUpSet a` is an upper set with respect to reverse inclusion. -/
 theorem isUpperSet_basicUpSet (a : L) : IsUpperSet (basicUpSet a) :=
   fun _ _ hPQ haP ↦ (le_iff_forall_notMem.mp hPQ) a haP
+
 /-- Preimage of `Order.PriestleySpectrum.basicSet a` under `primeIdealToFilterEquiv L`. -/
 @[simp, grind =] lemma preimage_basicSet_primeIdealToFilterEquiv (a : L) :
     primeIdealToFilterEquiv L ⁻¹' Order.PriestleySpectrum.basicSet a = basicUpSet a := by
@@ -434,25 +460,33 @@ noncomputable def basicClopenUp (a : L) : ClopenUpperSet (PrimeIdealSpectrum L) 
 lemma basicClopenUp_def (a : L) : basicClopenUp a =
     ClopenUpperSet.ofIsClopen (basicUpSet a) (isClopen_basicUpSet a) (isUpperSet_basicUpSet a) :=
   by rfl
+
 /-- Underlying set of `basicClopenUp a` is `basicUpSet a`. -/
 @[simp, grind =] lemma coe_basicClopenUp (a : L) :
     (basicClopenUp a : Set (PrimeIdealSpectrum L)) = basicUpSet a := by rfl
+
 /-- Membership characterization for `PrimeIdealSpectrum.basicClopenUp a`. -/
 @[simp, grind =] lemma mem_basicClopenUp_iff {a : L} {P : PrimeIdealSpectrum L} :
     P ∈ basicClopenUp a ↔ a ∉ P := by rfl
+
 /-- `basicClopenUp` preserves and reflects the lattice order on `L`. -/
 @[simp, grind =] theorem basicClopenUp_le_iff {a b : L} :
     basicClopenUp a ≤ basicClopenUp b ↔ a ≤ b := basicUpSet_subset_iff
+
 /-- `PrimeIdealSpectrum.basicClopenUp` is injective. -/
 theorem basicClopenUp_injective : Function.Injective (basicClopenUp (L := L)) :=
   fun _ _ h ↦ basicUpSet_injective (congrArg SetLike.coe h)
+
 /-- `basicClopenUp` preserves `⊥`. -/
 @[simp] lemma basicClopenUp_bot : basicClopenUp (⊥ : L) = ⊥ := SetLike.ext' basicUpSet_bot
+
 /-- `basicClopenUp` preserves `⊤`. -/
 @[simp] lemma basicClopenUp_top : basicClopenUp (⊤ : L) = ⊤ := SetLike.ext' basicUpSet_top
+
 /-- `basicClopenUp` preserves binary joins. -/
 @[simp] lemma basicClopenUp_sup (a b : L) :
     basicClopenUp (a ⊔ b) = basicClopenUp a ⊔ basicClopenUp b := SetLike.ext' (basicUpSet_sup a b)
+
 /-- `basicClopenUp` preserves binary meets. -/
 @[simp] lemma basicClopenUp_inf (a b : L) :
     basicClopenUp (a ⊓ b) = basicClopenUp a ⊓ basicClopenUp b := SetLike.ext' (basicUpSet_inf a b)
@@ -505,10 +539,12 @@ variable {L}
 /-- Forward evaluation of `priestleyDualityClopenUpSetLatticeIso L`. -/
 @[simp, grind =] lemma priestleyDualityClopenUpSetLatticeIso_apply (a : L) :
     priestleyDualityClopenUpSetLatticeIso L a = PrimeIdealSpectrum.basicClopenUp a := by rfl
+
 /-- Membership characterization for `priestleyDualityClopenUpSetLatticeIso L a`. -/
 lemma mem_priestleyDualityClopenUpSetLatticeIso_iff {a : L}
     {P : PrimeIdealSpectrum L} :
     P ∈ priestleyDualityClopenUpSetLatticeIso L a ↔ a ∉ P := by rfl
+
 /-- Membership characterization for `(priestleyDualityClopenUpSetLatticeIso L).symm`. -/
 @[simp, grind =] lemma mem_priestleyDualityClopenUpSetLatticeIso_symm_iff
     {U : ClopenUpperSet (PrimeIdealSpectrum L)} {P : PrimeIdealSpectrum L} :
@@ -518,22 +554,26 @@ lemma mem_priestleyDualityClopenUpSetLatticeIso_iff {a : L}
       ((priestleyDualityClopenUpSetLatticeIso L).symm U) ↔ P ∈ U := by rw [h]
   rw [mem_priestleyDualityClopenUpSetLatticeIso_iff] at hiff
   exact (not_iff_comm.mp hiff).symm
+
 /-- `priestleyDualityClopenUpSetLatticeIso L` preserves binary joins. -/
 lemma priestleyDualityClopenUpSetLatticeIso_map_sup (a b : L) :
     priestleyDualityClopenUpSetLatticeIso L (a ⊔ b) =
       priestleyDualityClopenUpSetLatticeIso L a ⊔
         priestleyDualityClopenUpSetLatticeIso L b := by
   rw [priestleyDualityClopenUpSetLatticeIso_apply]; exact PrimeIdealSpectrum.basicClopenUp_sup a b
+
 /-- `priestleyDualityClopenUpSetLatticeIso L` preserves binary meets. -/
 lemma priestleyDualityClopenUpSetLatticeIso_map_inf (a b : L) :
     priestleyDualityClopenUpSetLatticeIso L (a ⊓ b) =
       priestleyDualityClopenUpSetLatticeIso L a ⊓
         priestleyDualityClopenUpSetLatticeIso L b := by
   rw [priestleyDualityClopenUpSetLatticeIso_apply]; exact PrimeIdealSpectrum.basicClopenUp_inf a b
+
 /-- `priestleyDualityClopenUpSetLatticeIso L` preserves `⊤`. -/
 lemma priestleyDualityClopenUpSetLatticeIso_map_top :
     priestleyDualityClopenUpSetLatticeIso L ⊤ = ⊤ := by
   rw [priestleyDualityClopenUpSetLatticeIso_apply]; exact PrimeIdealSpectrum.basicClopenUp_top
+
 /-- `priestleyDualityClopenUpSetLatticeIso L` preserves `⊥`. -/
 lemma priestleyDualityClopenUpSetLatticeIso_map_bot :
     priestleyDualityClopenUpSetLatticeIso L ⊥ = ⊥ := by
@@ -552,6 +592,7 @@ lemma priestleyDualityClopenUpBoundedLatticeHom_def :
     priestleyDualityClopenUpBoundedLatticeHom L =
       (priestleyDualityClopenUpSetLatticeIso L :
         BoundedLatticeHom L (ClopenUpperSet (PrimeIdealSpectrum L))) := by rfl
+
 /-- Forward application of `priestleyDualityClopenUpBoundedLatticeHom`. -/
 @[simp, grind =] lemma priestleyDualityClopenUpBoundedLatticeHom_apply (a : L) :
     priestleyDualityClopenUpBoundedLatticeHom L a =
@@ -583,13 +624,16 @@ def primeIdealEval (x : X) : PrimeIdealSpectrum (ClopenUpperSet X) :=
 /-- Definitional unfolding of `primeIdealEval`. -/
 lemma primeIdealEval_def (x : X) :
     (primeIdealEval x : Set (ClopenUpperSet X)) = {U : ClopenUpperSet X | x ∉ U} := by rfl
+
 /-- Membership characterization for `primeIdealEval x`. -/
 @[simp, grind =] lemma mem_primeIdealEval_iff {x : X} {U : ClopenUpperSet X} :
     U ∈ primeIdealEval x ↔ x ∉ U := by rfl
+
 /-- Compatibility between `primeIdealEval` and `PriestleySpace.evalSpectrum`. -/
 @[simp, grind =] lemma primeIdealToFilterEquiv_primeIdealEval (x : X) :
     primeIdealToFilterEquiv (ClopenUpperSet X) (primeIdealEval x) = PriestleySpace.evalSpectrum x :=
   Order.PriestleySpectrum.ext fun _ ↦ not_not
+
 /-- Point evaluation `primeIdealEval` is monotone into reverse-inclusion order. -/
 lemma monotone_primeIdealEval : Monotone (primeIdealEval (X := X)) :=
   fun _ _ hxy _ hyU hxU ↦ hyU (ClopenUpperSet.upper _ hxy hxU)
@@ -646,23 +690,29 @@ noncomputable def primeIdealEvalHomeomorph : X ≃ₜ PrimeIdealSpectrum (Clopen
 lemma primeIdealEvalOrderIso_def : primeIdealEvalOrderIso X =
     ⟨Equiv.ofBijective primeIdealEval ⟨primeIdealEval_injective, primeIdealEval_surjective⟩,
       primeIdealEval_le_iff⟩ := by rfl
+
 /-- Definitional unfolding of `primeIdealEvalHomeomorph`. -/
 lemma primeIdealEvalHomeomorph_def :
     (primeIdealEvalHomeomorph X).toEquiv = (primeIdealEvalOrderIso X).toEquiv := by rfl
+
 /-- Forward application of `primeIdealEvalOrderIso` equals `primeIdealEval`. -/
 @[simp, grind =] lemma primeIdealEvalOrderIso_apply (x : X) :
     primeIdealEvalOrderIso X x = primeIdealEval x := by rfl
+
 /-- Forward application of `primeIdealEvalHomeomorph` equals `primeIdealEval`. -/
 @[simp, grind =] lemma primeIdealEvalHomeomorph_apply (x : X) :
     primeIdealEvalHomeomorph X x = primeIdealEval x := by rfl
+
 /-- `primeIdealEvalHomeomorph` preserves and reflects the partial order. -/
 theorem primeIdealEvalHomeomorph_le_iff {x y : X} :
     primeIdealEvalHomeomorph X x ≤ primeIdealEvalHomeomorph X y ↔ x ≤ y := by
   rw [primeIdealEvalHomeomorph_apply, primeIdealEvalHomeomorph_apply]; exact primeIdealEval_le_iff
+
 /-- Inverse of `primeIdealEvalHomeomorph` agrees with `(primeIdealEvalOrderIso X).symm`. -/
 @[grind =] lemma primeIdealEvalHomeomorph_symm_eq_orderIso_symm
     (P : PrimeIdealSpectrum (ClopenUpperSet X)) :
     (primeIdealEvalHomeomorph X).symm P = (primeIdealEvalOrderIso X).symm P := by rfl
+
 /-- Membership characterization for `(primeIdealEvalOrderIso X).symm P`. -/
 @[simp, grind =] lemma mem_primeIdealEvalOrderIso_symm_iff
     {P : PrimeIdealSpectrum (ClopenUpperSet X)} {U : ClopenUpperSet X} :
@@ -722,30 +772,36 @@ def primeIdealComap (h : BoundedLatticeHom D E) :
 /-- Definitional characterization of `primeIdealComap`. -/
 lemma primeIdealComap_def (h : BoundedLatticeHom D E) (P : PrimeIdealSpectrum E) :
     ((primeIdealComap h P : PrimeIdealSpectrum D) : Set D) = h ⁻¹' (P : Set E) := by rfl
+
 /-- Membership characterization for `primeIdealComap`. -/
 @[simp, grind =] lemma mem_primeIdealComap_iff {h : BoundedLatticeHom D E}
     {P : PrimeIdealSpectrum E} {a : D} : a ∈ primeIdealComap h P ↔ h a ∈ P := by rfl
+
 /-- Intertwining between `primeIdealComap` and `Order.PriestleySpectrum.comap`. -/
 @[simp, grind =] lemma primeIdealToFilterEquiv_primeIdealComap (h : BoundedLatticeHom D E)
     (P : PrimeIdealSpectrum E) :
     primeIdealToFilterEquiv D (primeIdealComap h P) =
       Order.PriestleySpectrum.comap h (primeIdealToFilterEquiv E P) :=
   Order.PriestleySpectrum.ext fun _ ↦ by simp
+
 variable (D) in
 /-- Pullback along `BoundedLatticeHom.id D` is `ContinuousOrderHom.id`. -/
 @[simp, grind =] theorem primeIdealComap_id :
     primeIdealComap (BoundedLatticeHom.id D) = ContinuousOrderHom.id (PrimeIdealSpectrum D) :=
   ContinuousOrderHom.ext fun _ ↦ PrimeIdealSpectrum.ext fun _ ↦ by simp
+
 /-- Contravariant functoriality of `primeIdealComap`. -/
 @[simp, grind =] theorem primeIdealComap_comp (g : BoundedLatticeHom E F)
     (f : BoundedLatticeHom D E) :
     primeIdealComap (g.comp f) = (primeIdealComap f).comp (primeIdealComap g) :=
   ContinuousOrderHom.ext fun _ ↦ PrimeIdealSpectrum.ext fun _ ↦ by simp
+
 /-- Preimage of `basicUpSet a` under `primeIdealComap h`. -/
 @[simp, grind =] theorem preimage_basicUpSet_primeIdealComap (h : BoundedLatticeHom D E)
     (a : D) :
     primeIdealComap h ⁻¹' PrimeIdealSpectrum.basicUpSet a =
       PrimeIdealSpectrum.basicUpSet (h a) := by ext P; simp
+
 /-- Pullback of `basicClopenUp a` along `primeIdealComap h`. -/
 @[simp, grind =] theorem comapClopenUpperSet_primeIdealComap_basicClopenUp
     (h : BoundedLatticeHom D E) (a : D) :
@@ -965,10 +1021,12 @@ section CategoricalEquivalence
 /-- Object action of `primeIdealSpecFunctor`. -/
 @[simp, grind =] lemma primeIdealSpecFunctor_obj (D : BddDistLat.{u}ᵒᵖ) :
     primeIdealSpecFunctor.obj D = Order.PriestleySpaceCat.of (PrimeIdealSpectrum D.unop) := rfl
+
 /-- Morphism action of `primeIdealSpecFunctor`. -/
 @[simp, grind =] lemma primeIdealSpecFunctor_map {D E : BddDistLat.{u}ᵒᵖ} (f : D ⟶ E) :
     primeIdealSpecFunctor.map f = Order.PriestleySpaceCat.ofHom (primeIdealComap f.unop.hom) :=
   rfl
+
 /-- Pointwise evaluation of `primeIdealSpecFunctor.map f`. -/
 lemma primeIdealSpecFunctor_map_apply {D E : BddDistLat.{u}ᵒᵖ} (f : D ⟶ E)
     (P : PrimeIdealSpectrum D.unop) :
@@ -994,11 +1052,13 @@ lemma primeIdealSpecFunctor_map_apply {D E : BddDistLat.{u}ᵒᵖ} (f : D ⟶ E)
 lemma primeIdealUnitIso_app_def (D : BddDistLat.{u}ᵒᵖ) :
     primeIdealUnitIso.app D =
       (BddDistLat.Iso.mk (priestleyDualityClopenUpSetLatticeIso D.unop)).symm.op := by rfl
+
 /-- Forward naturality component of `primeIdealUnitIso`. -/
 @[simp, grind =] lemma primeIdealUnitIso_hom_app (D : BddDistLat.{u}ᵒᵖ) :
     primeIdealUnitIso.hom.app D =
       (BddDistLat.ofHom ((priestleyDualityClopenUpSetLatticeIso D.unop).symm :
         BoundedLatticeHom (ClopenUpperSet (PrimeIdealSpectrum D.unop)) D.unop)).op := by rfl
+
 /-- Inverse naturality component of `primeIdealUnitIso`. -/
 @[simp, grind =] lemma primeIdealUnitIso_inv_app (D : BddDistLat.{u}ᵒᵖ) :
     primeIdealUnitIso.inv.app D =
@@ -1035,10 +1095,12 @@ lemma primeIdealCounitIso_app_def (X : Order.PriestleySpaceCat.{u}) :
     primeIdealCounitIso.app X =
       (Order.PriestleySpaceCat.isoOfHomeomorph (primeIdealEvalHomeomorph X)
         fun x₁ x₂ ↦ primeIdealEvalHomeomorph_le_iff X (x := x₁) (y := x₂)).symm := by rfl
+
 /-- Pointwise evaluation of `primeIdealCounitIso.hom.app X`. -/
 @[grind =] lemma primeIdealCounitIso_hom_app_apply (X : Order.PriestleySpaceCat.{u})
     (P : PrimeIdealSpectrum (ClopenUpperSet X)) :
     primeIdealCounitIso.hom.app X P = (primeIdealEvalHomeomorph X).symm P := by rfl
+
 /-- Pointwise evaluation of `primeIdealCounitIso.inv.app X`. -/
 @[grind =] lemma primeIdealCounitIso_inv_app_apply (X : Order.PriestleySpaceCat.{u}) (x : X) :
     primeIdealCounitIso.inv.app X x = primeIdealEval x := by rfl
@@ -1069,13 +1131,16 @@ lemma primeIdealCounitIso_app_def (X : Order.PriestleySpaceCat.{u}) :
 /-- Functor projection of `primeIdealPriestleyEquivalence`. -/
 @[simp, grind =] lemma primeIdealPriestleyEquivalence_functor :
     primeIdealPriestleyEquivalence.{u}.functor = primeIdealSpecFunctor.{u} := rfl
+
 /-- Inverse projection of `primeIdealPriestleyEquivalence`. -/
 @[simp, grind =] lemma primeIdealPriestleyEquivalence_inverse :
     primeIdealPriestleyEquivalence.{u}.inverse =
       Order.PriestleySpaceCat.clopenUpperSetFunctor.{u} := rfl
+
 /-- Unit isomorphism projection of `primeIdealPriestleyEquivalence`. -/
 @[simp, grind =] lemma primeIdealPriestleyEquivalence_unitIso :
     primeIdealPriestleyEquivalence.{u}.unitIso = primeIdealUnitIso.{u} := rfl
+
 /-- Counit isomorphism projection of `primeIdealPriestleyEquivalence`. -/
 @[simp, grind =] lemma primeIdealPriestleyEquivalence_counitIso :
     primeIdealPriestleyEquivalence.{u}.counitIso = primeIdealCounitIso.{u} := rfl
@@ -1192,6 +1257,7 @@ noncomputable def finitePrimeIdealOrderIsoDualSupIrred :
 @[simp, grind =] lemma mem_finitePrimeIdealOrderIsoDualSupIrred_symm_iff
     {j : ({a : L // SupIrred a})ᵒᵈ} {x : L} :
     x ∈ (finitePrimeIdealOrderIsoDualSupIrred L).symm j ↔ ¬ (OrderDual.ofDual j).1 ≤ x := by rfl
+
 /-- Characterization of `(OrderDual.ofDual (finitePrimeIdealOrderIsoDualSupIrred L P)).1 ≤ x`. -/
 @[simp, grind =] lemma le_ofDual_finitePrimeIdealOrderIsoDualSupIrred_iff
     {P : PrimeIdealSpectrum L} {x : L} :

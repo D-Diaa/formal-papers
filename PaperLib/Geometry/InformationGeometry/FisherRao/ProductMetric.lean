@@ -64,6 +64,7 @@ instance (n c : ℕ) [NeZero c] (W : ProductSimplex n c) :
 `ProductSimplex n c → EuclideanSpace ℝ (Fin n × Fin c)`, mapping `(i, j) ↦ 2 √(W i j)`. -/
 @[expose] def productSphereMap (n c : ℕ) (W : ProductSimplex n c) :
     EuclideanSpace ℝ (Fin n × Fin c) := WithLp.toLp 2 fun ij ↦ 2 * Real.sqrt (W ij.1 ij.2)
+
 @[simp] theorem productSphereMap_apply (n c : ℕ) (W : ProductSimplex n c)
     (i : Fin n) (j : Fin c) : productSphereMap n c W (i, j) = 2 * Real.sqrt (W i j) := rfl
 
@@ -133,18 +134,23 @@ theorem injective_mvfderiv_productSphereMap (n c : ℕ) [NeZero c] (W : ProductS
       (fun W : ProductSimplex n c ↦ TangentSpace 𝓘(ℝ, TangentProductSimplex n c) W) :=
   TauCeti.inducedRiemannianMetric (n := ω) (productSphereMap n c)
     (contMDiff_productSphereMap n c (ω + 1)) (injective_mvfderiv_productSphereMap n c)
+
 instance (n c : ℕ) [NeZero c] : RiemannianBundle
     (fun W : ProductSimplex n c ↦ TangentSpace 𝓘(ℝ, TangentProductSimplex n c) W) :=
   ⟨(productFisherRaoMetric n c).toRiemannianMetric⟩
+
 instance (n c : ℕ) [NeZero c] :
     IsContMDiffRiemannianBundle 𝓘(ℝ, TangentProductSimplex n c) ω (TangentProductSimplex n c)
       (fun W : ProductSimplex n c ↦ TangentSpace 𝓘(ℝ, TangentProductSimplex n c) W) :=
   Bundle.instIsContMDiffRiemannianBundle (productFisherRaoMetric n c)
+
 instance (n c : ℕ) [NeZero c] : IsContinuousRiemannianBundle (TangentProductSimplex n c)
     (fun W : ProductSimplex n c ↦ TangentSpace 𝓘(ℝ, TangentProductSimplex n c) W) :=
   Bundle.instIsContinuousRiemannianBundle (productFisherRaoMetric n c).toContinuousRiemannianMetric
+
 instance instMetricSpaceProductSimplex (n c : ℕ) [NeZero c] : MetricSpace (ProductSimplex n c) :=
   TauCeti.MetricSpace.ofRiemannianMetric 𝓘(ℝ, TangentProductSimplex n c) (ProductSimplex n c)
+
 instance (n c : ℕ) [NeZero c] :
     IsRiemannianManifold 𝓘(ℝ, TangentProductSimplex n c) (ProductSimplex n c) := inferInstance
 
@@ -202,36 +208,48 @@ section PositiveProductSphereIsometry
 structure PositiveProductSphere (n c : ℕ) where
   /-- Row points in `PositiveSphereOrthant c`. -/
   row : Fin n → PositiveSphereOrthant c
+
 instance (n c : ℕ) : FunLike (PositiveProductSphere n c) (Fin n) (PositiveSphereOrthant c) where
   coe Y := Y.row; coe_injective _ _ h := PositiveProductSphere.ext h
+
 @[ext] theorem PositiveProductSphere.ext_apply {n c : ℕ} {Y₁ Y₂ : PositiveProductSphere n c}
     (h : ∀ i : Fin n, Y₁ i = Y₂ i) : Y₁ = Y₂ := DFunLike.ext Y₁ Y₂ h
+
 @[simp] theorem PositiveProductSphere.coe_mk {n c : ℕ} (row : Fin n → PositiveSphereOrthant c)
     (i : Fin n) : (⟨row⟩ : PositiveProductSphere n c) i = row i := rfl
+
 @[simp] theorem PositiveProductSphere.row_apply {n c : ℕ} (Y : PositiveProductSphere n c)
     (i : Fin n) : Y.row i = Y i := rfl
+
 /-- Underlying vector of `Y : PositiveProductSphere n c` in `EuclideanSpace ℝ (Fin n × Fin c)`. -/
 @[expose] def PositiveProductSphere.val {n c : ℕ} (Y : PositiveProductSphere n c) :
     EuclideanSpace ℝ (Fin n × Fin c) :=
   WithLp.toLp 2 fun ij ↦ Y ij.1 ij.2
+
 @[simp] theorem PositiveProductSphere.coe_val {n c : ℕ} (Y : PositiveProductSphere n c)
     (i : Fin n) (j : Fin c) : Y.val (i, j) = Y i j := rfl
+
 instance (n c : ℕ) : TopologicalSpace (PositiveProductSphere n c) :=
   TopologicalSpace.induced PositiveProductSphere.row inferInstance
+
 theorem PositiveProductSphere.isEmbedding_row (n c : ℕ) : Topology.IsEmbedding
     (PositiveProductSphere.row : PositiveProductSphere n c → Fin n → PositiveSphereOrthant c) :=
   ⟨⟨rfl⟩, fun _ _ h ↦ PositiveProductSphere.ext h⟩
+
 /-- Canonical homeomorphism `PositiveProductSphere n c ≃ₜ (Fin n → PositiveSphereOrthant c)`. -/
 @[expose] def PositiveProductSphere.rowHomeomorph (n c : ℕ) :
     PositiveProductSphere n c ≃ₜ (Fin n → PositiveSphereOrthant c) where
   toFun := PositiveProductSphere.row; invFun f := ⟨f⟩; left_inv _ := rfl; right_inv _ := rfl
   continuous_toFun := continuous_induced_dom
   continuous_invFun := continuous_induced_rng.2 continuous_id
+
 @[continuity, fun_prop] theorem PositiveProductSphere.continuous_eval (n c : ℕ) (i : Fin n) :
     Continuous (fun Y : PositiveProductSphere n c ↦ Y i) :=
   (continuous_apply i).comp continuous_induced_dom
+
 instance (n c : ℕ) : T3Space (PositiveProductSphere n c) :=
   (PositiveProductSphere.isEmbedding_row n c).t3Space
+
 instance (n c : ℕ) : SecondCountableTopology (PositiveProductSphere n c) :=
   (PositiveProductSphere.isEmbedding_row n c).secondCountableTopology
 
@@ -398,6 +416,7 @@ theorem contMDiff_positiveProductSphere_of_eval
 @[expose] def productSphereMapToOrthant (n c : ℕ) (W : ProductSimplex n c) :
     PositiveProductSphere n c where
   row i := simplexSphereMapToOrthant c (W i)
+
 @[simp] theorem productSphereMapToOrthant_row (n c : ℕ) (W : ProductSimplex n c) (i : Fin n) :
     productSphereMapToOrthant n c W i = simplexSphereMapToOrthant c (W i) := rfl
 
@@ -406,6 +425,7 @@ theorem contMDiff_positiveProductSphere_of_eval
 @[expose] def positiveProductSphereToSimplex (n c : ℕ) (Y : PositiveProductSphere n c) :
     ProductSimplex n c where
   row i := positiveSphereOrthantToSimplex c (Y i)
+
 @[simp] theorem positiveProductSphereToSimplex_row (n c : ℕ) (Y : PositiveProductSphere n c)
     (i : Fin n) :
     positiveProductSphereToSimplex n c Y i = positiveSphereOrthantToSimplex c (Y i) := rfl
@@ -435,8 +455,10 @@ theorem contMDiff_positiveProductSphereToSimplex (n c : ℕ) [NeZero c] (r : ℕ
     PositiveProductSphere.ext_apply fun i ↦ (simplexSphereDiffeomorph c).right_inv (Y i)
   contMDiff_toFun := contMDiff_productSphereMapToOrthant n c ∞
   contMDiff_invFun := contMDiff_positiveProductSphereToSimplex n c ∞
+
 @[simp] theorem productSphereDiffeomorph_apply (n c : ℕ) [NeZero c] (W : ProductSimplex n c) :
     productSphereDiffeomorph n c W = productSphereMapToOrthant n c W := rfl
+
 @[simp] theorem productSphereDiffeomorph_symm_apply (n c : ℕ) [NeZero c]
     (Y : PositiveProductSphere n c) :
     (productSphereDiffeomorph n c).symm Y = positiveProductSphereToSimplex n c Y := rfl
@@ -499,6 +521,7 @@ theorem injective_mvfderiv_positiveProductSphere_val (n c : ℕ) [NeZero c]
   TauCeti.inducedRiemannianMetric (n := ω) PositiveProductSphere.val
     (PositiveProductSphere.contMDiff_val n c (ω + 1))
     (injective_mvfderiv_positiveProductSphere_val n c)
+
 instance (n c : ℕ) [NeZero c] :
     RiemannianBundle
       (fun Y : PositiveProductSphere n c ↦ TangentSpace 𝓘(ℝ, ProdSphereModel n c) Y) :=
@@ -971,9 +994,11 @@ section ProductReplicatorOperator
 @[expose] def productReplicatorOp {n c : ℕ} (W : ProductSimplex n c)
     (X : EuclideanSpace ℝ (Fin n × Fin c)) : TangentProductSimplex n c :=
   WithLp.toLp 2 fun i ↦ replicatorOp (W i) (WithLp.toLp 2 fun j ↦ X (i, j))
+
 @[simp] theorem productReplicatorOp_row {n c : ℕ} (W : ProductSimplex n c)
     (X : EuclideanSpace ℝ (Fin n × Fin c)) (i : Fin n) :
     productReplicatorOp W X i = replicatorOp (W i) (WithLp.toLp 2 fun j ↦ X (i, j)) := rfl
+
 @[simp] theorem productReplicatorOp_apply {n c : ℕ} (W : ProductSimplex n c)
     (X : EuclideanSpace ℝ (Fin n × Fin c)) (i : Fin n) (j : Fin c) :
     (productReplicatorOp W X i).1 j = W i j * (X (i, j) - ∑ k : Fin c, W i k * X (i, k)) := rfl
@@ -982,13 +1007,16 @@ section ProductReplicatorOperator
 @[expose] def closedProductReplicatorOp {n c : ℕ} (W : ClosedProductSimplex n c)
     (X : EuclideanSpace ℝ (Fin n × Fin c)) : TangentProductSimplex n c :=
   WithLp.toLp 2 fun i ↦ closedReplicatorOp (W i) (WithLp.toLp 2 fun j ↦ X (i, j))
+
 @[simp] theorem closedProductReplicatorOp_row {n c : ℕ} (W : ClosedProductSimplex n c)
     (X : EuclideanSpace ℝ (Fin n × Fin c)) (i : Fin n) : closedProductReplicatorOp W X i =
     closedReplicatorOp (W i) (WithLp.toLp 2 fun j ↦ X (i, j)) := rfl
+
 @[simp] theorem closedProductReplicatorOp_apply {n c : ℕ} (W : ClosedProductSimplex n c)
     (X : EuclideanSpace ℝ (Fin n × Fin c)) (i : Fin n) (j : Fin c) :
     (closedProductReplicatorOp W X i).1 j =
       W i j * (X (i, j) - ∑ k : Fin c, W i k * X (i, k)) := rfl
+
 @[simp] theorem closedProductReplicatorOp_ofOpen {n c : ℕ} (W : ProductSimplex n c)
     (X : EuclideanSpace ℝ (Fin n × Fin c)) :
     closedProductReplicatorOp (ClosedProductSimplex.ofOpen W) X = productReplicatorOp W X := by
@@ -999,6 +1027,7 @@ section ProductReplicatorOperator
     EuclideanSpace ℝ (Fin n × Fin c) →L[ℝ] TangentProductSimplex n c :=
   (tangentProductSimplexEquiv n c).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi fun i : Fin n ↦ (replicatorOpCLM (W i)).comp (rowSlice n c i))
+
 @[simp] theorem productReplicatorOpCLM_apply {n c : ℕ} (W : ProductSimplex n c)
     (X : EuclideanSpace ℝ (Fin n × Fin c)) :
     productReplicatorOpCLM W X = productReplicatorOp W X := rfl

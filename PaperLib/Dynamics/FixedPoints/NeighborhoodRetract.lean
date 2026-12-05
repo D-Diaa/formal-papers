@@ -56,6 +56,7 @@ theorem iterateFixedLocus_extraDimMap [TopologicalSpace X] [TopologicalSpace Y]
     Prod.mk.injEq, closure_prod_eq, mem_prod, mem_singleton_iff]
   exact ⟨fun ⟨⟨hx1, rfl⟩, hx2, _⟩ ↦ ⟨⟨hx1, hx2⟩, rfl⟩,
     fun ⟨⟨hx1, hx2⟩, rfl⟩ ↦ ⟨⟨hx1, rfl⟩, hx2, hc⟩⟩
+
 /-- Extra-dimension admissibility: if $(f, V)$ is $n$-admissible ($n \ge 1$), $W$ is open, and
 $c \in W$, then `(extraDimMap f c, V ×ˢ W)` is $n$-admissible. -/
 theorem IsIterateAdmissiblePair.extraDimMap [TopologicalSpace X] [TopologicalSpace Y]
@@ -70,43 +71,54 @@ theorem IsIterateAdmissiblePair.extraDimMap [TopologicalSpace X] [TopologicalSpa
     exact prod_mono hf.subset (singleton_subset_iff.mpr hc)
   · rw [iterateFixedLocus_extraDimMap hn f V (subset_closure hc)]
     exact hf.isCompact.prod isCompact_singleton
+
 /-- Forward restriction $x \mapsto f(x)$ from $\mathrm{Fix}(g \circ f)$ to
 $\mathrm{Fix}(f \circ g)$. -/
 def fixedPtMapToComposition (f : X → Y) (g : Y → X) (x : fixedPoints (g ∘ f)) :
     fixedPoints (f ∘ g) := ⟨f x.1, congrArg f x.2.eq⟩
+
 /-- Definitional equality for `Dynamics.fixedPtMapToComposition`. -/
 theorem fixedPtMapToComposition_def (f : X → Y) (g : Y → X) :
     fixedPtMapToComposition f g = fun x ↦ ⟨f x.1, congrArg f x.2.eq⟩ := rfl
+
 /-- Coercion of `Dynamics.fixedPtMapToComposition` evaluates $f$ on the underlying point. -/
 @[simp, grind =] theorem fixedPtMapToComposition_coe (f : X → Y) (g : Y → X)
     (x : fixedPoints (g ∘ f)) : (fixedPtMapToComposition f g x : Y) = f x.1 := rfl
+
 /-- Backward restriction $y \mapsto g(y)$ from $\mathrm{Fix}(f \circ g)$ to
 $\mathrm{Fix}(g \circ f)$. -/
 def fixedPtMapFromComposition (f : X → Y) (g : Y → X) (y : fixedPoints (f ∘ g)) :
     fixedPoints (g ∘ f) := ⟨g y.1, congrArg g y.2.eq⟩
+
 /-- Definitional equality for `Dynamics.fixedPtMapFromComposition`. -/
 theorem fixedPtMapFromComposition_def (f : X → Y) (g : Y → X) :
     fixedPtMapFromComposition f g = fun y ↦ ⟨g y.1, congrArg g y.2.eq⟩ := rfl
+
 /-- Coercion of `Dynamics.fixedPtMapFromComposition` evaluates $g$ on the underlying point. -/
 @[simp, grind =] theorem fixedPtMapFromComposition_coe (f : X → Y) (g : Y → X)
     (y : fixedPoints (f ∘ g)) : (fixedPtMapFromComposition f g y : X) = g y.1 := rfl
+
 /-- Left-inverse identity between `fixedPtMapFromComposition` and `fixedPtMapToComposition`. -/
 @[simp, grind =] theorem fixedPtMapFromComposition_fixedPtMapToComposition (f : X → Y) (g : Y → X)
     (x : fixedPoints (g ∘ f)) :
     fixedPtMapFromComposition f g (fixedPtMapToComposition f g x) = x := Subtype.ext x.2.eq
+
 /-- Right-inverse identity between `fixedPtMapToComposition` and `fixedPtMapFromComposition`. -/
 @[simp, grind =] theorem fixedPtMapToComposition_fixedPtMapFromComposition (f : X → Y) (g : Y → X)
     (y : fixedPoints (f ∘ g)) :
     fixedPtMapToComposition f g (fixedPtMapFromComposition f g y) = y := Subtype.ext y.2.eq
+
 /-- Canonical bijection $\mathrm{Fix}(g \circ f) \simeq \mathrm{Fix}(f \circ g)$. -/
 def fixedPointsCompEquiv (f : X → Y) (g : Y → X) :
     fixedPoints (g ∘ f) ≃ fixedPoints (f ∘ g) :=
   ⟨fixedPtMapToComposition f g, fixedPtMapFromComposition f g,
     fixedPtMapFromComposition_fixedPtMapToComposition f g,
     fixedPtMapToComposition_fixedPtMapFromComposition f g⟩
+
 /-- Forward evaluation of `Dynamics.fixedPointsCompEquiv` coerced to $Y$. -/
 @[simp, grind =] theorem fixedPointsCompEquiv_apply (f : X → Y) (g : Y → X)
     (x : fixedPoints (g ∘ f)) : (fixedPointsCompEquiv f g x : Y) = f x.1 := rfl
+
 /-- Inverse evaluation of `Dynamics.fixedPointsCompEquiv` coerced to $X$. -/
 @[simp, grind =] theorem fixedPointsCompEquiv_symm_apply (f : X → Y) (g : Y → X)
     (y : fixedPoints (f ∘ g)) : ((fixedPointsCompEquiv f g).symm y : X) = g y.1 := rfl
@@ -115,9 +127,11 @@ section CommutativityHomotopies
 variable {E₁ E₂ : Type*}
 /-- Exchange map $B_{f,g}(x, y) = (g(y), f(x))$ on $E_1 \times E_2$. -/
 def commutativityBaseMap (f : E₁ → E₂) (g : E₂ → E₁) (p : E₁ × E₂) : E₁ × E₂ := (g p.2, f p.1)
+
 /-- Definitional equality for `Dynamics.commutativityBaseMap`. -/
 theorem commutativityBaseMap_def (f : E₁ → E₂) (g : E₂ → E₁) :
     commutativityBaseMap f g = fun p ↦ (g p.2, f p.1) := rfl
+
 /-- Pointwise evaluation formula for `Dynamics.commutativityBaseMap`. -/
 @[simp, grind =] theorem commutativityBaseMap_apply (f : E₁ → E₂) (g : E₂ → E₁) (p : E₁ × E₂) :
     commutativityBaseMap f g p = (g p.2, f p.1) := rfl
@@ -126,46 +140,57 @@ variable [AddCommGroup E₁] [Module ℝ E₁]
 /-- First forward shear homotopy $H^{(1)}_t(x, y) = (t\, g(f(x)) + (1 - t)\, g(y), f(x))$. -/
 def commutativityHomotopyOne (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ) (p : E₁ × E₂) : E₁ × E₂ :=
   (t • g (f p.1) + (1 - t) • g p.2, f p.1)
+
 /-- Definitional equality for `Dynamics.commutativityHomotopyOne`. -/
 theorem commutativityHomotopyOne_def (f : E₁ → E₂) (g : E₂ → E₁) :
     commutativityHomotopyOne f g = fun t p ↦ (t • g (f p.1) + (1 - t) • g p.2, f p.1) := rfl
+
 /-- Pointwise evaluation formula for `Dynamics.commutativityHomotopyOne`. -/
 @[simp, grind =] theorem commutativityHomotopyOne_apply (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ)
     (p : E₁ × E₂) :
     commutativityHomotopyOne f g t p = (t • g (f p.1) + (1 - t) • g p.2, f p.1) := rfl
+
 /-- Second symmetric shear homotopy $H^{(2,\mathrm{symm})}_t(x, y) = ((1 - t)\, g(y), f(g(y)))$. -/
 def commutativityHomotopySymmTwo (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ) (p : E₁ × E₂) : E₁ × E₂ :=
   ((1 - t) • g p.2, f (g p.2))
+
 /-- Definitional equality for `Dynamics.commutativityHomotopySymmTwo`. -/
 theorem commutativityHomotopySymmTwo_def (f : E₁ → E₂) (g : E₂ → E₁) :
     commutativityHomotopySymmTwo f g = fun t p ↦ ((1 - t) • g p.2, f (g p.2)) := rfl
+
 /-- Pointwise evaluation formula for `Dynamics.commutativityHomotopySymmTwo`. -/
 @[simp, grind =] theorem commutativityHomotopySymmTwo_apply (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ)
     (p : E₁ × E₂) : commutativityHomotopySymmTwo f g t p = ((1 - t) • g p.2, f (g p.2)) := rfl
+
 /-- At $t = 0$, `commutativityHomotopyOne f g 0` equals `commutativityBaseMap f g`. -/
 @[simp] theorem commutativityHomotopyOne_zero (f : E₁ → E₂) (g : E₂ → E₁) :
     commutativityHomotopyOne f g 0 = commutativityBaseMap f g := by ext ⟨x, y⟩ <;> simp
+
 /-- At $t = 1$, `commutativityHomotopySymmTwo f g 1` maps $(x, y)$ to $(0, (f \circ g)(y))$. -/
 @[simp] theorem commutativityHomotopySymmTwo_one (f : E₁ → E₂) (g : E₂ → E₁) :
     commutativityHomotopySymmTwo f g 1 = fun p : E₁ × E₂ ↦ (0, (f ∘ g) p.2) := by
   ext ⟨x, y⟩ <;> simp
+
 /-- Fixed-point characterization of `commutativityHomotopyOne f g t`. -/
 theorem isFixedPt_commutativityHomotopyOne_iff (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ) (p : E₁ × E₂) :
     IsFixedPt (commutativityHomotopyOne f g t) p ↔ g (f p.1) = p.1 ∧ p.2 = f p.1 := by
   rcases p with ⟨x, y⟩; simp only [IsFixedPt, commutativityHomotopyOne_apply, Prod.ext_iff]
   exact ⟨fun ⟨h1, rfl⟩ ↦ ⟨by rwa [← add_smul, add_sub_cancel, one_smul] at h1, rfl⟩,
     fun ⟨hx, rfl⟩ ↦ ⟨by rw [← add_smul, add_sub_cancel, one_smul, hx], rfl⟩⟩
+
 /-- Fixed-point characterization of `commutativityHomotopySymmTwo f g t`. -/
 theorem isFixedPt_commutativityHomotopySymmTwo_iff (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ)
     (p : E₁ × E₂) :
     IsFixedPt (commutativityHomotopySymmTwo f g t) p ↔
       p.1 = (1 - t) • g p.2 ∧ f (g p.2) = p.2 := by
   rcases p with ⟨x, y⟩; simp [IsFixedPt, Prod.ext_iff, eq_comm (b := x)]
+
 /-- For all $t \in \mathbb{R}$, $\mathrm{Fix}(H^{(1)}_t) = \mathrm{Fix}(B_{f,g})$. -/
 theorem fixedPoints_commutativityHomotopyOne (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ) :
     fixedPoints (commutativityHomotopyOne f g t) = fixedPoints (commutativityBaseMap f g) := by
   ext p; rw [mem_fixedPoints, isFixedPt_commutativityHomotopyOne_iff,
     ← isFixedPt_commutativityHomotopyOne_iff f g 0, commutativityHomotopyOne_zero, mem_fixedPoints]
+
 /-- At $t = 0$, $\mathrm{Fix}(H^{(2,\mathrm{symm})}_0) = \mathrm{Fix}(B_{f,g})$. -/
 theorem fixedPoints_commutativityHomotopySymmTwo_zero (f : E₁ → E₂) (g : E₂ → E₁) :
     fixedPoints (commutativityHomotopySymmTwo f g 0) = fixedPoints (commutativityBaseMap f g) := by
@@ -178,42 +203,53 @@ variable [AddCommGroup E₂] [Module ℝ E₂]
 /-- Second forward shear homotopy $H^{(2)}_t(x, y) = (g(f(x)), (1 - t)\, f(x))$. -/
 def commutativityHomotopyTwo (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ) (p : E₁ × E₂) : E₁ × E₂ :=
   (g (f p.1), (1 - t) • f p.1)
+
 /-- Definitional equality for `Dynamics.commutativityHomotopyTwo`. -/
 theorem commutativityHomotopyTwo_def (f : E₁ → E₂) (g : E₂ → E₁) :
     commutativityHomotopyTwo f g = fun t p ↦ (g (f p.1), (1 - t) • f p.1) := rfl
+
 /-- Pointwise evaluation formula for `Dynamics.commutativityHomotopyTwo`. -/
 @[simp, grind =] theorem commutativityHomotopyTwo_apply (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ)
     (p : E₁ × E₂) : commutativityHomotopyTwo f g t p = (g (f p.1), (1 - t) • f p.1) := rfl
+
 /-- First symmetric shear homotopy $H^{(1,\mathrm{symm})}_t(x, y)$. -/
 def commutativityHomotopySymmOne (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ) (p : E₁ × E₂) : E₁ × E₂ :=
   (g p.2, (1 - t) • f p.1 + t • f (g p.2))
+
 /-- Definitional equality for `Dynamics.commutativityHomotopySymmOne`. -/
 theorem commutativityHomotopySymmOne_def (f : E₁ → E₂) (g : E₂ → E₁) :
     commutativityHomotopySymmOne f g = fun t p ↦ (g p.2, (1 - t) • f p.1 + t • f (g p.2)) := rfl
+
 /-- Pointwise evaluation formula for `Dynamics.commutativityHomotopySymmOne`. -/
 @[simp, grind =] theorem commutativityHomotopySymmOne_apply (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ)
     (p : E₁ × E₂) :
     commutativityHomotopySymmOne f g t p = (g p.2, (1 - t) • f p.1 + t • f (g p.2)) := rfl
+
 /-- At $t = 1$, `commutativityHomotopyTwo f g 1` equals `extraDimMap (g ∘ f) 0`. -/
 @[simp] theorem commutativityHomotopyTwo_one (f : E₁ → E₂) (g : E₂ → E₁) :
     commutativityHomotopyTwo f g 1 = extraDimMap (g ∘ f) 0 := by ext ⟨x, y⟩ <;> simp
+
 /-- At $t = 0$, `commutativityHomotopySymmOne f g 0` equals `commutativityBaseMap f g`. -/
 @[simp] theorem commutativityHomotopySymmOne_zero (f : E₁ → E₂) (g : E₂ → E₁) :
     commutativityHomotopySymmOne f g 0 = commutativityBaseMap f g := by ext ⟨x, y⟩ <;> simp
+
 /-- At $t = 1$, `commutativityHomotopyOne f g 1` matches `commutativityHomotopyTwo f g 0`. -/
 @[simp] theorem commutativityHomotopyOne_one [AddCommGroup E₁] [Module ℝ E₁]
     (f : E₁ → E₂) (g : E₂ → E₁) :
     commutativityHomotopyOne f g 1 = commutativityHomotopyTwo f g 0 := by ext ⟨x, y⟩ <;> simp
+
 /-- At $t = 1$, `commutativityHomotopySymmOne f g 1` matches
 `commutativityHomotopySymmTwo f g 0`. -/
 @[simp] theorem commutativityHomotopySymmOne_one [AddCommGroup E₁] [Module ℝ E₁]
     (f : E₁ → E₂) (g : E₂ → E₁) :
     commutativityHomotopySymmOne f g 1 = commutativityHomotopySymmTwo f g 0 := by
   ext ⟨x, y⟩ <;> simp
+
 /-- Fixed-point characterization of `commutativityHomotopyTwo f g t`. -/
 theorem isFixedPt_commutativityHomotopyTwo_iff (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ) (p : E₁ × E₂) :
     IsFixedPt (commutativityHomotopyTwo f g t) p ↔ g (f p.1) = p.1 ∧ p.2 = (1 - t) • f p.1 := by
   rcases p with ⟨x, y⟩; simp [IsFixedPt, Prod.ext_iff, eq_comm (b := y)]
+
 /-- Fixed-point characterization of `commutativityHomotopySymmOne f g t`. -/
 theorem isFixedPt_commutativityHomotopySymmOne_iff (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ)
     (p : E₁ × E₂) :
@@ -221,12 +257,14 @@ theorem isFixedPt_commutativityHomotopySymmOne_iff (f : E₁ → E₂) (g : E₂
   rcases p with ⟨x, y⟩; simp only [IsFixedPt, commutativityHomotopySymmOne_apply, Prod.ext_iff]
   exact ⟨fun ⟨rfl, h2⟩ ↦ ⟨rfl, by rwa [← add_smul, sub_add_cancel, one_smul] at h2⟩,
     fun ⟨rfl, hy⟩ ↦ ⟨rfl, by rw [← add_smul, sub_add_cancel, one_smul, hy]⟩⟩
+
 /-- At $t = 0$, $\mathrm{Fix}(H^{(2)}_0) = \mathrm{Fix}(B_{f,g})$. -/
 theorem fixedPoints_commutativityHomotopyTwo_zero (f : E₁ → E₂) (g : E₂ → E₁) :
     fixedPoints (commutativityHomotopyTwo f g 0) = fixedPoints (commutativityBaseMap f g) := by
   ext ⟨x, y⟩; rw [mem_fixedPoints, isFixedPt_commutativityHomotopyTwo_iff, sub_zero, one_smul,
     mem_fixedPoints]; simp only [IsFixedPt, commutativityBaseMap_apply, Prod.ext_iff]
   exact ⟨fun ⟨hx, hy⟩ ↦ ⟨hy.symm ▸ hx, hy.symm⟩, fun ⟨hx, hy⟩ ↦ ⟨hy ▸ hx, hy.symm⟩⟩
+
 /-- For all $t \in \mathbb{R}$, $\mathrm{Fix}(H^{(1,\mathrm{symm})}_t) = \mathrm{Fix}(B_{f,g})$. -/
 theorem fixedPoints_commutativityHomotopySymmOne (f : E₁ → E₂) (g : E₂ → E₁) (t : ℝ) :
     fixedPoints (commutativityHomotopySymmOne f g t) = fixedPoints (commutativityBaseMap f g) := by
@@ -267,6 +305,7 @@ theorem isIterateAdmissibleHomotopy_commutativityHomotopyOne
     ?_, hlocus ▸ isCompact_Icc.prod
       (hgf.isCompact.image_of_continuousOn (continuousOn_id.prodMk (hf.mono fun _ hx ↦ hx.2)))⟩
   rw [hlocus]; rintro ⟨t, _, _⟩ ⟨ht, x, hx, rfl, rfl⟩; exact ⟨ht, hgf.subset hx, hmaps hx⟩
+
 /-- $1$-admissibility of `commutativityHomotopyTwo f g` on $W_1 \times E_2$. -/
 theorem isIterateAdmissibleHomotopy_commutativityHomotopyTwo [TopologicalSpace E₁]
     [TopologicalSpace E₂] [AddCommGroup E₂] [Module ℝ E₂] [ContinuousSMul ℝ E₂]
@@ -296,6 +335,7 @@ theorem isIterateAdmissibleHomotopy_commutativityHomotopyTwo [TopologicalSpace E
       (continuousOn_fst.prodMk (continuousOn_snd.prodMk
         ((continuousOn_const.sub continuousOn_fst).smul
           (hf.comp continuousOn_snd fun _ hp ↦ hp.2.2))))
+
 /-- $1$-admissibility of `commutativityHomotopySymmOne f g` on $W_1 \times W_2$. -/
 theorem isIterateAdmissibleHomotopy_commutativityHomotopySymmOne [TopologicalSpace E₁]
     [TopologicalSpace E₂] [AddCommGroup E₂] [Module ℝ E₂] [IsTopologicalAddGroup E₂]
@@ -311,6 +351,7 @@ theorem isIterateAdmissibleHomotopy_commutativityHomotopySymmOne [TopologicalSpa
     ext t ⟨x, y⟩ <;> simp [add_comm]
   have hset : (⇑(Homeomorph.prodComm E₂ E₁).symm ⁻¹' (W₂ ×ˢ W₁)) = W₁ ×ˢ W₂ := by ext ⟨x, y⟩; simp
   rwa [hfun, hset] at hbase
+
 /-- $1$-admissibility of `commutativityHomotopySymmTwo f g` on $E_1 \times W_2$. -/
 theorem isIterateAdmissibleHomotopy_commutativityHomotopySymmTwo
     [TopologicalSpace E₁] [AddCommGroup E₁] [Module ℝ E₁] [ContinuousSMul ℝ E₁]
@@ -325,6 +366,7 @@ theorem isIterateAdmissibleHomotopy_commutativityHomotopySymmTwo
   have hset : (⇑(Homeomorph.prodComm E₂ E₁).symm ⁻¹' (W₂ ×ˢ univ)) = univ ×ˢ W₂ := by
     ext ⟨x, y⟩; simp
   rwa [hfun, hset] at hbase
+
 /-- Homotopy invariance and excision identify `idx₁₂ (extraDimMap (g ∘ f) 0) (W₁ ×ˢ univ)` with
 `idx₁₂ (commutativityBaseMap f g) (W₁ ×ˢ W₂)`. -/
 theorem IsFixedPointIndex.apply_extraDimMap_univ_eq_commutativityBaseMap
@@ -362,6 +404,7 @@ def IsExtraDimCompatible (idx₁ : (E₁ → E₁) → Set E₁ → ℤ) (idx₂
       idx₁ h₁ W₁ = idx₁₂ (extraDimMap h₁ 0) (W₁ ×ˢ univ)) ∧
     (∀ (h₂ : E₂ → E₂) (W₂ : Set E₂), IsIterateAdmissiblePair 1 h₂ W₂ →
       idx₂ h₂ W₂ = idx₁₂ (fun p : E₁ × E₂ ↦ (0, h₂ p.2)) (univ ×ˢ W₂))
+
 /-- Definitional equality for `Dynamics.IsExtraDimCompatible`. -/
 theorem isExtraDimCompatible_def (idx₁ : (E₁ → E₁) → Set E₁ → ℤ) (idx₂ : (E₂ → E₂) → Set E₂ → ℤ)
     (idx₁₂ : (E₁ × E₂ → E₁ × E₂) → Set (E₁ × E₂) → ℤ) :
@@ -371,6 +414,7 @@ theorem isExtraDimCompatible_def (idx₁ : (E₁ → E₁) → Set E₁ → ℤ)
           idx₁ h₁ W₁ = idx₁₂ (extraDimMap h₁ 0) (W₁ ×ˢ univ)) ∧
         (∀ (h₂ : E₂ → E₂) (W₂ : Set E₂), IsIterateAdmissiblePair 1 h₂ W₂ →
           idx₂ h₂ W₂ = idx₁₂ (fun p : E₁ × E₂ ↦ (0, h₂ p.2)) (univ ×ˢ W₂))) := rfl
+
 /-- Unfolded equivalence characterizing `Dynamics.IsExtraDimCompatible`. -/
 @[simp, grind =] theorem isExtraDimCompatible_iff (idx₁ : (E₁ → E₁) → Set E₁ → ℤ)
     (idx₂ : (E₂ → E₂) → Set E₂ → ℤ) (idx₁₂ : (E₁ × E₂ → E₁ × E₂) → Set (E₁ × E₂) → ℤ) :
@@ -380,14 +424,17 @@ theorem isExtraDimCompatible_def (idx₁ : (E₁ → E₁) → Set E₁ → ℤ)
           idx₁ h₁ W₁ = idx₁₂ (extraDimMap h₁ 0) (W₁ ×ˢ univ)) ∧
         (∀ (h₂ : E₂ → E₂) (W₂ : Set E₂), IsIterateAdmissiblePair 1 h₂ W₂ →
           idx₂ h₂ W₂ = idx₁₂ (fun p : E₁ × E₂ ↦ (0, h₂ p.2)) (univ ×ˢ W₂)) := Iff.rfl
+
 /-- Extracts `IsFixedPointIndex idx₁` from `IsExtraDimCompatible idx₁ idx₂ idx₁₂`. -/
 theorem IsExtraDimCompatible.isFixedPointIndex_left {idx₁ : (E₁ → E₁) → Set E₁ → ℤ}
     {idx₂ : (E₂ → E₂) → Set E₂ → ℤ} {idx₁₂ : (E₁ × E₂ → E₁ × E₂) → Set (E₁ × E₂) → ℤ}
     (h : IsExtraDimCompatible idx₁ idx₂ idx₁₂) : IsFixedPointIndex idx₁ := h.1
+
 /-- Extracts `IsFixedPointIndex idx₂` from `IsExtraDimCompatible idx₁ idx₂ idx₁₂`. -/
 theorem IsExtraDimCompatible.isFixedPointIndex_right {idx₁ : (E₁ → E₁) → Set E₁ → ℤ}
     {idx₂ : (E₂ → E₂) → Set E₂ → ℤ} {idx₁₂ : (E₁ × E₂ → E₁ × E₂) → Set (E₁ × E₂) → ℤ}
     (h : IsExtraDimCompatible idx₁ idx₂ idx₁₂) : IsFixedPointIndex idx₂ := h.2.1
+
 /-- Extracts `IsFixedPointIndex idx₁₂` from `IsExtraDimCompatible idx₁ idx₂ idx₁₂`. -/
 theorem IsExtraDimCompatible.isFixedPointIndex_prod {idx₁ : (E₁ → E₁) → Set E₁ → ℤ}
     {idx₂ : (E₂ → E₂) → Set E₂ → ℤ} {idx₁₂ : (E₁ × E₂ → E₁ × E₂) → Set (E₁ × E₂) → ℤ}
@@ -421,6 +468,7 @@ theorem IsExtraDimCompatible.apply_comp_eq
   change idx₁₂ (fun p : E₁ × E₂ ↦ (0, (f ∘ g) p.2)) (univ ×ˢ W₂) =
     idx₁₂ (commutativityBaseMap f g) (W₁ ×ˢ W₂) at hright_swap
   exact hleft.trans ((hcompat.2.2.2.2 (f ∘ g) W₂ hfg).trans hright_swap).symm
+
 /-- Typeclass form of Dold's commutativity theorem for `fixedPointIndex`. -/
 theorem fixedPointIndex_comp_eq [FixedPointIndexTheory E₁] [FixedPointIndexTheory E₂]
     [FixedPointIndexTheory (E₁ × E₂)]
@@ -452,6 +500,7 @@ private lemma exists_isOpen_closure_subset_of_isCompact {E : Type*} [Topological
       (isClosed_biUnion_finset fun _ _ ↦ isClosed_closure)
   exact ⟨⋃ x ∈ s, W x, isOpen_biUnion fun x _ ↦ hWo x, hsK,
     hcl.trans (iUnion₂_subset fun x _ ↦ hWcl x)⟩
+
 /-- Bundled neighborhood retraction presentation of $X$ in an ambient space $E$, consisting of
 `toFun : X → E`, `retract : E → X`, and an open neighborhood `openSet ⊆ E` with
 `retract (toFun x) = x`. -/
@@ -483,30 +532,41 @@ variable {X : Type*} [TopologicalSpace X] {E : Type*} [TopologicalSpace E]
   (R : NeighborhoodRetraction X E)
 /-- `toFun` is injective because `retract` is a left inverse. -/
 theorem injective_toFun : Injective R.toFun := LeftInverse.injective R.retract_toFun
+
 /-- Transferred self-map $\tilde{f} = \iota \circ f \circ r : E \to E$. -/
 def transferMap (f : X → X) (e : E) : E := R.toFun (f (R.retract e))
+
 /-- Definitional equality for `NeighborhoodRetraction.transferMap`. -/
 theorem transferMap_def (f : X → X) : R.transferMap f = fun e ↦ R.toFun (f (R.retract e)) := rfl
+
 /-- Pointwise evaluation formula for `NeighborhoodRetraction.transferMap`. -/
 @[simp, grind =] theorem transferMap_apply (f : X → X) (e : E) :
     R.transferMap f e = R.toFun (f (R.retract e)) := rfl
+
 /-- Transferring a constant self-map yields the constant map at `R.toFun c`. -/
 @[simp] theorem transferMap_const (c : X) : R.transferMap (fun _ ↦ c) = fun _ ↦ R.toFun c := rfl
+
 /-- Unshrunk transferred open domain $\tilde{V} = U_0 \cap r^{-1}(V) \subseteq E$. -/
 def transferDomain (V : Set X) : Set E := R.openSet ∩ R.retract ⁻¹' V
+
 /-- Definitional equality for `NeighborhoodRetraction.transferDomain`. -/
 theorem transferDomain_def (V : Set X) : R.transferDomain V = R.openSet ∩ R.retract ⁻¹' V := rfl
+
 /-- Membership characterization for `NeighborhoodRetraction.transferDomain`. -/
 @[simp, grind =] theorem mem_transferDomain (V : Set X) (e : E) :
     e ∈ R.transferDomain V ↔ e ∈ R.openSet ∧ R.retract e ∈ V := Iff.rfl
+
 /-- The transferred domain of the empty set is empty. -/
 @[simp] theorem transferDomain_empty : R.transferDomain ∅ = ∅ := inter_empty _
+
 /-- An embedded point `R.toFun x` lies in `R.transferDomain V` if and only if $x \in V$. -/
 theorem toFun_mem_transferDomain_iff {V : Set X} {x : X} :
     R.toFun x ∈ R.transferDomain V ↔ x ∈ V := by simp [R.mem_openSet x]
+
 /-- Openness of `R.transferDomain V` when $V \subseteq X$ is open. -/
 theorem isOpen_transferDomain {V : Set X} (hV : IsOpen V) : IsOpen (R.transferDomain V) :=
   R.continuousOn_retract.isOpen_inter_preimage R.isOpen_openSet hV
+
 /-- Fixed points of `R.transferMap f` equal `R.toFun '' fixedPoints f`. -/
 theorem fixedPoints_transferMap (f : X → X) :
     fixedPoints (R.transferMap f) = R.toFun '' fixedPoints f := by
@@ -514,6 +574,7 @@ theorem fixedPoints_transferMap (f : X → X) :
   refine ⟨fun he ↦ ⟨R.retract e, ?_, ?_⟩, fun ⟨x, hx, hxe⟩ ↦ hxe ▸ by rw [R.retract_toFun, hx]⟩
   · have h := congrArg R.retract he; rwa [R.retract_toFun] at h
   · have h := congrArg R.retract he; rw [R.retract_toFun] at h; rwa [h] at he
+
 /-- Fixed-point locus of `R.transferMap f` on $W$ when `closure W ⊆ R.transferDomain V`. -/
 theorem iterateFixedLocus_one_transferMap_of_closure_subset {f : X → X} {V : Set X} {W : Set E}
     (hsub : R.toFun '' iterateFixedLocus 1 f V ⊆ W) (hcl : closure W ⊆ R.transferDomain V) :
@@ -524,18 +585,22 @@ theorem iterateFixedLocus_one_transferMap_of_closure_subset {f : X → X} {V : S
   obtain ⟨x, hx_fix, hxe⟩ :=
     (R.fixedPoints_transferMap f ▸ he_fix : e ∈ R.toFun '' fixedPoints f); subst hxe
   exact ⟨x, ⟨hx_fix, subset_closure (R.toFun_mem_transferDomain_iff.mp (hcl he_cl))⟩, rfl⟩
+
 /-- Shrunk open domain predicate in $E$ isolating `R.toFun '' iterateFixedLocus 1 f V`. -/
 def IsShrunkDomain (f : X → X) (V : Set X) (W : Set E) : Prop :=
   IsOpen W ∧ R.toFun '' iterateFixedLocus 1 f V ⊆ W ∧
     closure W ⊆ R.transferDomain V ∧ IsCompact (R.toFun '' iterateFixedLocus 1 f V)
+
 /-- Definitional equality for `NeighborhoodRetraction.IsShrunkDomain`. -/
 theorem isShrunkDomain_def (f : X → X) (V : Set X) (W : Set E) :
     R.IsShrunkDomain f V W = (IsOpen W ∧ R.toFun '' iterateFixedLocus 1 f V ⊆ W ∧
       closure W ⊆ R.transferDomain V ∧ IsCompact (R.toFun '' iterateFixedLocus 1 f V)) := rfl
+
 /-- Unfolded characterization of `NeighborhoodRetraction.IsShrunkDomain`. -/
 @[simp, grind =] theorem isShrunkDomain_iff (f : X → X) (V : Set X) (W : Set E) :
     R.IsShrunkDomain f V W ↔ IsOpen W ∧ R.toFun '' iterateFixedLocus 1 f V ⊆ W ∧
       closure W ⊆ R.transferDomain V ∧ IsCompact (R.toFun '' iterateFixedLocus 1 f V) := Iff.rfl
+
 /-- Any shrunk domain $W$ with `ContinuousOn f (closure V)` makes `(R.transferMap f, W)`
 $1$-admissible. -/
 theorem IsShrunkDomain.isIterateAdmissiblePair {R : NeighborhoodRetraction X E} {f : X → X}
@@ -547,6 +612,7 @@ theorem IsShrunkDomain.isIterateAdmissiblePair {R : NeighborhoodRetraction X E} 
   exact R.continuous_toFun.comp_continuousOn
     (hf.comp (R.continuousOn_retract.mono fun _ hx ↦ (hW.2.2.1 hx).1)
       fun _ hx ↦ subset_closure (hW.2.2.1 hx).2)
+
 /-- In a regular space $E$, every $1$-admissible pair $(f, V)$ admits a shrunk domain $W$. -/
 theorem exists_isShrunkDomain [RegularSpace E] {f : X → X} {V : Set X}
     (hf : IsIterateAdmissiblePair 1 f V) : ∃ W : Set E, R.IsShrunkDomain f V W := by
@@ -557,16 +623,20 @@ theorem exists_isShrunkDomain [RegularSpace E] {f : X → X} {V : Set X}
   obtain ⟨W, hWo, hKW, hWcl⟩ := exists_isOpen_closure_subset_of_isCompact hK
     (R.isOpen_transferDomain hf.isOpen) hsub
   exact ⟨W, hWo, hKW, hWcl, hK⟩
+
 /-- Unshrunk fixed-point index on $X$ induced on `R.transferDomain V`. -/
 def unshrunkFixedPointIndex (idx : (E → E) → Set E → ℤ) (f : X → X) (V : Set X) : ℤ :=
   idx (R.transferMap f) (R.transferDomain V)
+
 /-- Definitional equality for `NeighborhoodRetraction.unshrunkFixedPointIndex`. -/
 theorem unshrunkFixedPointIndex_def (idx : (E → E) → Set E → ℤ) :
     R.unshrunkFixedPointIndex idx = fun f V ↦ idx (R.transferMap f) (R.transferDomain V) := rfl
+
 /-- Pointwise evaluation formula for `NeighborhoodRetraction.unshrunkFixedPointIndex`. -/
 @[simp, grind =] theorem unshrunkFixedPointIndex_apply (idx : (E → E) → Set E → ℤ) (f : X → X)
     (V : Set X) : R.unshrunkFixedPointIndex idx f V = idx (R.transferMap f) (R.transferDomain V) :=
   rfl
+
 /-- When `R.openSet = univ`, $1$-admissible pairs transfer directly to `R.transferDomain V`. -/
 theorem isIterateAdmissiblePair_transfer_of_openSet_eq_univ (huniv : R.openSet = univ)
     {f : X → X} {V : Set X} (hf : IsIterateAdmissiblePair 1 f V) :
@@ -586,6 +656,7 @@ theorem isIterateAdmissiblePair_transfer_of_openSet_eq_univ (huniv : R.openSet =
   · rw [iterate_one, transferMap_def]
     exact R.continuous_toFun.comp_continuousOn (hf.continuousOn.comp hr.continuousOn hcl)
   · rw [hloc]; rintro _ ⟨x, hx, rfl⟩; exact R.toFun_mem_transferDomain_iff.mpr (hf.subset hx)
+
 /-- When `R.openSet = univ`, $1$-admissible homotopies transfer directly to `R.transferDomain V`. -/
 theorem isIterateAdmissibleHomotopy_transfer_of_openSet_eq_univ (huniv : R.openSet = univ)
     {H : ℝ → X → X} {V : Set X} (hH : IsIterateAdmissibleHomotopy 1 H V) :
@@ -611,6 +682,7 @@ theorem isIterateAdmissibleHomotopy_transfer_of_openSet_eq_univ (huniv : R.openS
         fun ⟨_, _⟩ ⟨ht, he⟩ ↦ ⟨ht, hcl he⟩)
   · rw [hloc]; rintro _ ⟨⟨t, x⟩, hp, rfl⟩
     exact ⟨(hH.subset hp).1, R.toFun_mem_transferDomain_iff.mpr (hH.subset hp).2⟩
+
 /-- When `R.openSet = univ`, `R.unshrunkFixedPointIndex idx` satisfies `IsFixedPointIndex`. -/
 theorem isFixedPointIndex_unshrunkFixedPointIndex (huniv : R.openSet = univ)
     {idx : (E → E) → Set E → ℤ} (hidx : IsFixedPointIndex idx) :
@@ -637,16 +709,19 @@ theorem isFixedPointIndex_unshrunkFixedPointIndex (huniv : R.openSet = univ)
     · exact Or.inr (R.toFun_mem_transferDomain_iff.mpr hx₂)
   homotopy_invariant hH :=
     hidx.homotopy (R.isIterateAdmissibleHomotopy_transfer_of_openSet_eq_univ huniv hH)
+
 /-- Shrunk fixed-point index on $X$ induced on shrunk open neighborhoods `R.IsShrunkDomain f V W`.
 -/
 noncomputable def shrunkFixedPointIndex (idx : (E → E) → Set E → ℤ) (f : X → X) (V : Set X) : ℤ :=
   @dite ℤ (ContinuousOn f (closure V) ∧ ∃ W, R.IsShrunkDomain f V W) (Classical.propDecidable _)
     (fun h ↦ idx (R.transferMap f) h.2.choose) (fun _ ↦ 0)
+
 /-- Definitional equality for `NeighborhoodRetraction.shrunkFixedPointIndex`. -/
 theorem shrunkFixedPointIndex_def (idx : (E → E) → Set E → ℤ) (f : X → X) (V : Set X) :
     R.shrunkFixedPointIndex idx f V =
       @dite ℤ (ContinuousOn f (closure V) ∧ ∃ W, R.IsShrunkDomain f V W)
         (Classical.propDecidable _) (fun h ↦ idx (R.transferMap f) h.2.choose) (fun _ ↦ 0) := rfl
+
 /-- Independence of `shrunkFixedPointIndex` from the choice of shrunk domain $W$. -/
 theorem shrunkFixedPointIndex_eq_of_isShrunkDomain {idx : (E → E) → Set E → ℤ}
     (hidx : IsFixedPointIndex idx) {f : X → X} {V : Set X} {W : Set E}
@@ -665,6 +740,7 @@ theorem shrunkFixedPointIndex_eq_of_isShrunkDomain {idx : (E → E) → Set E �
     inter_subset_right ((R.iterateFixedLocus_one_transferMap_of_closure_subset hW.2.1
       hW.2.2.1).trans_subset hsub_inter)
   exact hexc₁.trans hexc₂.symm
+
 /-- In a regular space $E$, `R.shrunkFixedPointIndex idx` satisfies `IsFixedPointIndex`. -/
 theorem isFixedPointIndex_shrunkFixedPointIndex [RegularSpace E] {idx : (E → E) → Set E → ℤ}
     (hidx : IsFixedPointIndex idx) : IsFixedPointIndex (R.shrunkFixedPointIndex idx) where
@@ -743,12 +819,14 @@ theorem isFixedPointIndex_shrunkFixedPointIndex [RegularSpace E] {idx : (E → E
     rw [R.shrunkFixedPointIndex_eq_of_isShrunkDomain hidx hc0 (hslice 0 ⟨le_rfl, zero_le_one⟩),
       R.shrunkFixedPointIndex_eq_of_isShrunkDomain hidx hc1 (hslice 1 ⟨zero_le_one, le_rfl⟩)]
     exact hidx.homotopy hH_adm
+
 /-- Construct a `FixedPointIndexTheory X` via `R.shrunkFixedPointIndex`. -/
 @[instance_reducible] noncomputable def shrunkFixedPointIndexTheory [RegularSpace E]
     (I : FixedPointIndexTheory E) : FixedPointIndexTheory X :=
   FixedPointIndexTheory.ofIsFixedPointIndex (R.shrunkFixedPointIndex I.index)
     (R.isFixedPointIndex_shrunkFixedPointIndex
       ⟨I.norm_in, I.norm_out, I.add_disjoint, I.homotopy_invariant⟩)
+
 /-- Construct a `FixedPointIndexTheory X` via `R.unshrunkFixedPointIndex` when `R.openSet = univ`.
 -/
 @[instance_reducible] def unshrunkFixedPointIndexTheory (huniv : R.openSet = univ)
@@ -756,6 +834,7 @@ theorem isFixedPointIndex_shrunkFixedPointIndex [RegularSpace E] {idx : (E → E
   FixedPointIndexTheory.ofIsFixedPointIndex (R.unshrunkFixedPointIndex I.index)
     (R.isFixedPointIndex_unshrunkFixedPointIndex huniv
       ⟨I.norm_in, I.norm_out, I.add_disjoint, I.homotopy_invariant⟩)
+
 /-- Whenever `(R.transferMap f, R.transferDomain V)` is $1$-admissible, `shrunkFixedPointIndex`
 coincides with `unshrunkFixedPointIndex`. -/
 theorem shrunkFixedPointIndex_eq_unshrunkFixedPointIndex [RegularSpace E]
@@ -815,6 +894,7 @@ theorem shrunkFixedPointIndex_eq_of_isExtraDimCompatible
     ← hcomp_eq₁, ← hcomp_eq₂]
   exact hcompat.apply_comp_eq (hcomp_eq₁.symm ▸ hW₁.isIterateAdmissiblePair hcf)
     (hcomp_eq₂.symm ▸ hW₂.isIterateAdmissiblePair hcf) hcont₁ hcont₂ hmaps₁ hmaps₂
+
 /-- Unshrunk presentation independence when both unshrunk transferred pairs are $1$-admissible. -/
 theorem unshrunkFixedPointIndex_eq_of_isExtraDimCompatible
     (R₁ : NeighborhoodRetraction Y E₁) (R₂ : NeighborhoodRetraction Y E₂)
@@ -850,12 +930,14 @@ theorem isIterateAdmissibleHomotopy_univ_of_compactSpace {X : Type*} [Topologica
     ext ⟨t, x⟩; simp [mem_homotopyIterateFixedLocus]
   exact ⟨isOpen_univ, hcont_n.continuousOn, fun q hq ↦ ⟨hq.1, mem_univ _⟩,
     heq ▸ (isCompact_Icc.prod isCompact_univ).inter_right (isClosed_eq hcont_n continuous_snd)⟩
+
 /-- On a compact Hausdorff space $X$, every continuous self-map is $n$-admissible on `univ`. -/
 theorem isIterateAdmissiblePair_univ_of_compactSpace {X : Type*} [TopologicalSpace X]
     [CompactSpace X] [T2Space X] {n : ℕ} {f : X → X} (hf : Continuous f) :
     IsIterateAdmissiblePair n f univ :=
   (isIterateAdmissibleHomotopy_univ_of_compactSpace (H := fun _ ↦ f)
     (hf.comp continuous_snd)).at_zero
+
 /-- Global index-$1$ normalization for nullhomotopic self-maps on compact Hausdorff spaces. -/
 theorem IsFixedPointIndex.apply_univ_eq_one_of_nullhomotopic {X : Type*} [TopologicalSpace X]
     [CompactSpace X] [T2Space X] {idx : (X → X) → Set X → ℤ} (hidx : IsFixedPointIndex idx)
@@ -863,16 +945,19 @@ theorem IsFixedPointIndex.apply_univ_eq_one_of_nullhomotopic {X : Type*} [Topolo
     (h0 : H 0 = f) (h1 : H 1 = fun _ ↦ c) : idx f univ = 1 := by
   rw [← h0, hidx.homotopy (isIterateAdmissibleHomotopy_univ_of_compactSpace hcont), h1]
   exact hidx.norm isOpen_univ (mem_univ c)
+
 /-- Typeclass form of global nullhomotopy normalization for `fixedPointIndex`. -/
 theorem fixedPointIndex_univ_eq_one_of_nullhomotopic {X : Type*} [TopologicalSpace X]
     [CompactSpace X] [T2Space X] [FixedPointIndexTheory X]
     {f : X → X} {c : X} {H : ℝ → X → X} (hcont : Continuous (fun q : ℝ × X ↦ H q.1 q.2))
     (h0 : H 0 = f) (h1 : H 1 = fun _ ↦ c) : fixedPointIndex f univ = 1 :=
   (instIsFixedPointIndex (X := X)).apply_univ_eq_one_of_nullhomotopic hcont h0 h1
+
 /-- `Set.Icc (-1 : ℝ) 1` is nontrivial. -/
 scoped instance instNontrivialIccNegOneOne : Nontrivial (Icc (-1 : ℝ) 1) :=
   ⟨⟨-1, by norm_num⟩, ⟨1, by norm_num⟩, fun h ↦ by
     have hv := congrArg Subtype.val h; norm_num at hv⟩
+
 /-- Canonical global `NeighborhoodRetraction` of `[-1, 1]` in `ℝ` via `Set.projIcc`. -/
 noncomputable def unitIntervalRetraction : NeighborhoodRetraction (Icc (-1 : ℝ) 1) ℝ where
   toFun := Subtype.val
@@ -883,14 +968,18 @@ noncomputable def unitIntervalRetraction : NeighborhoodRetraction (Icc (-1 : ℝ
   continuousOn_retract := continuous_projIcc.continuousOn
   mem_openSet _ := mem_univ _
   retract_toFun x := projIcc_of_mem _ x.2
+
 /-- The ambient open neighborhood of `unitIntervalRetraction` is `univ`. -/
 @[simp] theorem unitIntervalRetraction_openSet : unitIntervalRetraction.openSet = univ := rfl
+
 /-- The embedding `unitIntervalRetraction.toFun` is subtype coercion into `ℝ`. -/
 @[simp, grind =] theorem unitIntervalRetraction_toFun (x : Icc (-1 : ℝ) 1) :
     unitIntervalRetraction.toFun x = x.1 := rfl
+
 /-- The retraction `unitIntervalRetraction.retract` is `Set.projIcc (-1) 1`. -/
 @[simp, grind =] theorem unitIntervalRetraction_retract (r : ℝ) :
     unitIntervalRetraction.retract r = projIcc (-1) 1 (by norm_num) r := rfl
+
 /-- Both shrunk and unshrunk transfers of `realFixedPointIndex` along `unitIntervalRetraction`
 satisfy `IsFixedPointIndex` on `Set.Icc (-1 : ℝ) 1`. -/
 theorem isFixedPointIndex_unitIntervalRetraction :
@@ -898,6 +987,7 @@ theorem isFixedPointIndex_unitIntervalRetraction :
       IsFixedPointIndex (unitIntervalRetraction.unshrunkFixedPointIndex realFixedPointIndex) :=
   ⟨unitIntervalRetraction.isFixedPointIndex_shrunkFixedPointIndex isFixedPointIndex_real,
     unitIntervalRetraction.isFixedPointIndex_unshrunkFixedPointIndex rfl isFixedPointIndex_real⟩
+
 /-- Every continuous self-map of `Set.Icc (-1 : ℝ) 1` has global shrunk fixed-point index $1$. -/
 theorem unitIntervalRetraction_shrunkFixedPointIndex_univ_eq_one
     {f : Icc (-1 : ℝ) 1 → Icc (-1 : ℝ) 1} (hf : Continuous f) :
@@ -912,12 +1002,15 @@ theorem unitIntervalRetraction_shrunkFixedPointIndex_univ_eq_one
     (c := ⟨0, by norm_num⟩) hcont (funext fun x ↦ ?_) (funext fun x ↦ ?_)
   · dsimp only [H]; rw [projIcc_of_mem _ (by norm_num : (0 : ℝ) ∈ Icc 0 1)]; simp
   · ext; simp [H, coe_projIcc]
+
 /-- Reflection $x \mapsto -x$ on `Set.Icc (-1 : ℝ) 1`. -/
 def unitIntervalNeg (x : Icc (-1 : ℝ) 1) : Icc (-1 : ℝ) 1 :=
   ⟨-x.1, ⟨by linarith [x.2.2], by linarith [x.2.1]⟩⟩
+
 /-- Coercion of `Dynamics.unitIntervalNeg x` to `ℝ` equals `-x.1`. -/
 @[simp, grind =] theorem coe_unitIntervalNeg (x : Icc (-1 : ℝ) 1) :
     (unitIntervalNeg x : ℝ) = -x.1 := rfl
+
 /-- Positive non-vacuity witness for `NeighborhoodRetraction.IsShrunkDomain` on the nontrivial
 carrier `Set.Icc (-1 : ℝ) 1`: `(-1/2, 1/2)` isolates the fixed point `0` of `unitIntervalNeg`. -/
 theorem isShrunkDomain_unitIntervalRetraction_neg :
@@ -929,6 +1022,7 @@ theorem isShrunkDomain_unitIntervalRetraction_neg :
     exact ⟨fun ⟨x, hx, hxr⟩ ↦ by linarith, fun hr ↦ ⟨⟨0, by norm_num⟩, by norm_num, hr.symm⟩⟩
   refine ⟨isOpen_Ioo, hloc ▸ singleton_subset_iff.mpr (by norm_num), ?_, hloc ▸ isCompact_singleton⟩
   intro _ _; simp
+
 /-- Negative non-tautology witness for `NeighborhoodRetraction.IsShrunkDomain` on the nontrivial
 carrier `Set.Icc (-1 : ℝ) 1`: the nonempty open set `(1/4, 1/2)` misses the fixed point `0` of
 `unitIntervalNeg`. -/
@@ -939,6 +1033,7 @@ theorem not_isShrunkDomain_unitIntervalRetraction_neg :
     ⟨⟨0, by norm_num⟩, ⟨by ext; simp, subset_closure (mem_univ _)⟩, rfl⟩
   have hmem : (0 : ℝ) ∈ Ioo (1 / 4 : ℝ) (1 / 2) := h.2.1 h0
   linarith [hmem.1]
+
 /-- Local evaluation of `unitIntervalNeg` on `(-1/2, 1/2)` inside `Set.Icc (-1 : ℝ) 1` via
 `realFixedPointIndex_Ioo_eq_intervalStepDiff`. -/
 theorem unitIntervalRetraction_index_neg_Ioo :
@@ -972,6 +1067,7 @@ theorem unitIntervalRetraction_index_neg_Ioo :
       posStepSign_of_nonpos (by simp [coe_projIcc]; norm_num)]; rfl
   exact ⟨(unitIntervalRetraction.shrunkFixedPointIndex_eq_unshrunkFixedPointIndex
     isFixedPointIndex_real hfV hadm).trans hunsh, hunsh⟩
+
 /-- Positive non-vacuity witness for `IsExtraDimCompatible` on `(PUnit, ℝ, PUnit × ℝ)`. -/
 theorem isExtraDimCompatible_punit_real :
     IsExtraDimCompatible (subsingletonFixedPointIndex PUnit) realFixedPointIndex
@@ -996,6 +1092,7 @@ theorem isExtraDimCompatible_punit_real :
       show ⇑(Homeomorph.punitProd ℝ).symm ⁻¹' ((univ : Set PUnit) ×ˢ W₂) = W₂ from
         Set.ext fun _ ↦ ⟨fun h ↦ h.2, fun h ↦ ⟨trivial, h⟩⟩]
     rfl
+
 /-- Non-tautology witness for `IsExtraDimCompatible` on `(ℝ, ℝ, ℝ × ℝ)`. -/
 theorem not_isExtraDimCompatible_zero :
     ¬ IsExtraDimCompatible (fun (_ : ℝ → ℝ) (_ : Set ℝ) ↦ 0) (fun (_ : ℝ → ℝ) (_ : Set ℝ) ↦ 0)

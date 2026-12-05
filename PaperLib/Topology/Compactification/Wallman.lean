@@ -80,8 +80,10 @@ theorem mk_def (F : Order.PFilter (Closeds X)) (h : F.dual.IsMaximal) : mk F h =
 
 @[simp] theorem val_mk (F : Order.PFilter (Closeds X)) (h : F.dual.IsMaximal) :
     (mk F h).1 = F := rfl
+
 @[simp, grind =] theorem mem_mk {F : Order.PFilter (Closeds X)} {h : F.dual.IsMaximal}
     {A : Closeds X} : A ∈ mk F h ↔ A ∈ F := Iff.rfl
+
 @[simp, grind =] theorem mem_val {U : WallmanSpace X} {A : Closeds X} :
     A ∈ U.1 ↔ A ∈ U := Iff.rfl
 
@@ -237,6 +239,7 @@ def basicClosed (F : Closeds X) : Set (WallmanSpace X) := {W | F ∈ W}
 
 /-- Definitional unfolding of `WallmanSpace.basicClosed`. -/
 theorem basicClosed_def (F : Closeds X) : basicClosed F = {W | F ∈ W} := rfl
+
 @[simp, grind =] theorem mem_basicClosed_iff {F : Closeds X} {W : WallmanSpace X} :
     W ∈ basicClosed F ↔ F ∈ W := Iff.rfl
 
@@ -249,6 +252,7 @@ def basicOpen (U : Opens X) : Set (WallmanSpace X) :=
 /-- Definitional unfolding of `WallmanSpace.basicOpen`. -/
 theorem basicOpen_def (U : Opens X) :
     basicOpen U = {W | ∃ F : Closeds X, F ∈ W ∧ (F : Set X) ⊆ U} := rfl
+
 @[simp, grind =] theorem mem_basicOpen_iff {U : Opens X} {W : WallmanSpace X} :
     W ∈ basicOpen U ↔ ∃ F : Closeds X, F ∈ W ∧ (F : Set X) ⊆ U := Iff.rfl
 
@@ -486,6 +490,7 @@ def wallmanUnit (x : X) : WallmanSpace X := by
 /-- Definitional unfolding of `wallmanUnit` as the principal closed filter at `x`. -/
 theorem wallmanUnit_def (x : X) :
     ((wallmanUnit x : WallmanSpace X) : Set (Closeds X)) = {F : Closeds X | x ∈ F} := rfl
+
 @[simp, grind =] theorem mem_wallmanUnit_iff {x : X} {F : Closeds X} :
     F ∈ wallmanUnit x ↔ x ∈ F := Iff.rfl
 

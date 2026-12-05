@@ -65,6 +65,7 @@ the core permutation `π`. -/
       by_cases hj : T.val j = j <;> simp [hj, Perm.inv_def]
     · rw [flip_val_inr, glueHalf_val_inl, glueHalf_val_inr]
       by_cases hi : B.val i = i <;> simp [hi, Perm.inv_def]
+
 private theorem glueHalf_val_inr_eq_inr_iff (B T : BrauerHalfDiagram k p) (π : Equiv.Perm (Fin p))
     (a b : Fin k) :
     (glueHalf B T π).1.val (Sum.inr a) = Sum.inr b ↔ T.val a ≠ a ∧ T.val a = b := by
@@ -93,6 +94,7 @@ through the top half-diagram `T`. -/
     (forall_congr' fun b ↦ imp_congr (hrt a b)
       (by rw [isMiddleVertex_def, isMiddleVertex_def, hcup, hcup]))
     (forall_congr' fun b ↦ imp_congr_left (hrt a b))
+
 private theorem stackWalk_glueHalf_iff (A : BrauerDiagram k) (B T : BrauerHalfDiagram k p)
     (π : Equiv.Perm (Fin p)) (s t : Fin k ⊕ Fin k) (j : Fin k) :
     (Relation.ReflTransGen (fun u v ↦ stackStep A (glueHalf B T π).1 u = Sum.inr v) s t ∧
@@ -113,6 +115,7 @@ private theorem stackWalk_glueHalf_iff (A : BrauerDiagram k) (B T : BrauerHalfDi
   · rw [stackStep_inr, stackStep_inr]
     rcases (glueHalf B T π).1.val (Sum.inr a) with _ | _ <;>
       rcases (glueHalf T T 1).1.val (Sum.inr a) with _ | _ <;> simp
+
 private theorem composeDiagram_glueHalf_val_inl_defect_eq_inr_iff (A : BrauerDiagram k)
     (B T : BrauerHalfDiagram k p) (π : Equiv.Perm (Fin p)) (r : Fin p) (j : Fin k) :
     (composeDiagram A (glueHalf B T π).1).val (Sum.inl (B.defectOrderIso r).1) = Sum.inr j ↔
@@ -251,6 +254,7 @@ noncomputable def invMapLinearEquiv : MonoidAlgebra R G ≃ₗ[R] MonoidAlgebra 
 /-- `invMapLinearEquiv R G` acts by `mapDomainLinearEquiv R R (Equiv.inv G)`. -/
 theorem invMapLinearEquiv_def (x : MonoidAlgebra R G) :
     invMapLinearEquiv R G x = mapDomainLinearEquiv R R (Equiv.inv G) x := by rfl
+
 /-- The `g`-coefficient of `invMapLinearEquiv R G x` equals `x.coeff g⁻¹`. -/
 @[simp, grind =] theorem coeff_invMapLinearEquiv (x : MonoidAlgebra R G) (g : G) :
     (invMapLinearEquiv R G x).coeff g = x.coeff g⁻¹ := by
@@ -348,6 +352,7 @@ noncomputable def permUnique {p : ℕ} (hp : p ≤ 1) :
 `MonoidAlgebra.invOpEquiv R (Equiv.Perm (Fin p))`. -/
 @[simp, grind =] theorem antiInvolution_permUnique {p : ℕ} (hp : p ≤ 1) :
     (permUnique R hp).antiInvolution = MonoidAlgebra.invOpEquiv R (Equiv.Perm (Fin p)) := by rfl
+
 private theorem eq_one_or_eq_swap_fin_two (σ : Equiv.Perm (Fin 2)) :
     σ = 1 ∨ σ = Equiv.swap 0 1 := by
   have h : σ ∈ ({1, Equiv.swap 0 1} : Finset (Equiv.Perm (Fin 2))) :=
@@ -406,6 +411,7 @@ noncomputable def permTwo :
           hb1, hmul, ← hb0 () ()]
         exact Submodule.smul_mem _ _
           (Submodule.subset_span ⟨⟨(0 : Fin 2), (), ()⟩, Fin.zero_lt_one, rfl⟩) }
+
 /-- On cell `0`, the cellular basis vector of `permTwo R` is
 `1 + MonoidAlgebra.single (Equiv.swap 0 1) 1`. -/
 @[simp, grind =] theorem permTwo_basis_zero (u v : Unit) :
@@ -464,6 +470,7 @@ each core permutation `π` to `of (glueHalf B T π).1`. -/
 noncomputable def glueHalfLinearMap (δ : R) {k p : ℕ} (B T : BrauerHalfDiagram k p) :
     MonoidAlgebra R (Equiv.Perm (Fin p)) →ₗ[R] BrauerAlgebra R δ k :=
   (MonoidAlgebra.basis (Equiv.Perm (Fin p)) R).constr R fun π ↦ of (glueHalf B T π).1
+
 /-- `glueHalfLinearMap R δ B T` sends `MonoidAlgebra.single π r` to
 `r • of (glueHalf B T π).1`. -/
 @[simp, grind =] theorem glueHalfLinearMap_single (δ : R) {k p : ℕ} (B T : BrauerHalfDiagram k p)
@@ -555,8 +562,10 @@ variable {R : Type*} [CommRing R]
 private abbrev InflCell (k : ℕ) (Λ : Fin (k + 1) → Type*) (M : ∀ p, Λ p → Type*)
     (μ : Σₗ p : Fin (k + 1), Λ p) :=
   BrauerHalfDiagram k (ofLex μ).1 × M (ofLex μ).1 (ofLex μ).2
+
 private abbrev InflIdx (k : ℕ) (Λ : Fin (k + 1) → Type*) (M : ∀ p, Λ p → Type*) :=
   Σ μ : (Σₗ p : Fin (k + 1), Λ p), InflCell k Λ M μ × InflCell k Λ M μ
+
 private theorem coeff_sum_finset {δ : R} {k : ℕ} {ι : Type*} (s : Finset ι)
     (f : ι → BrauerAlgebra R δ k) (D : BrauerDiagram k) :
     (∑ i ∈ s, f i).coeff D = ∑ i ∈ s, (f i).coeff D := by
@@ -564,6 +573,7 @@ private theorem coeff_sum_finset {δ : R} {k : ℕ} {ι : Type*} (s : Finset ι)
   induction s using Finset.induction_on with
   | empty => simp
   | insert _ _ ha ih => simp [Finset.sum_insert ha, ih]
+
 private theorem sliceLinearEquiv_leftInv (δ : R) (k : ℕ) (x : BrauerAlgebra R δ k) :
     (∑ p : Fin (k + 1), ∑ BT : BrauerHalfDiagram k p × BrauerHalfDiagram k p,
       glueHalfLinearMap R δ BT.1 BT.2 (MonoidAlgebra.ofCoeff
@@ -587,6 +597,7 @@ private theorem sliceLinearEquiv_leftInv (δ : R) (k : ℕ) (x : BrauerAlgebra R
       exact Finset.sum_eq_zero fun BT _ ↦ coeff_glueHalfLinearMap_eq_zero_of_propagatingNumber_ne
         δ BT.1 BT.2 _ (Fin.val_ne_of_ne hp).symm
     · simp
+
 private theorem sliceLinearEquiv_rightInv (δ : R) (k : ℕ)
     (f : ∀ p : Fin (k + 1), BrauerHalfDiagram k p × BrauerHalfDiagram k p →
       MonoidAlgebra R (Equiv.Perm (Fin p))) :
@@ -611,6 +622,7 @@ private theorem sliceLinearEquiv_rightInv (δ : R) (k : ℕ)
       exact Finset.sum_eq_zero fun BT' _ ↦ coeff_glueHalfLinearMap_eq_zero_of_propagatingNumber_ne
         δ BT'.1 BT'.2 _ ((glueHalf B T π).2.trans_ne (Fin.val_ne_of_ne hq.symm))
     · simp
+
 private theorem inflatedPiBasis_apply (δ : R) {k : ℕ} {Λ : Fin (k + 1) → Type*}
     {M : ∀ p, Λ p → Type*}
     (bSymm : ∀ p : Fin (k + 1),
@@ -640,12 +652,14 @@ private theorem inflatedPiBasis_apply (δ : R) {k : ℕ} {Λ : Fin (k + 1) → T
     · simp
   · intro _ _ hp; exact Finset.sum_eq_zero fun _ _ ↦ by simp [Pi.basis_apply, hp]
   · simp
+
 private def mkInflIdx {k : ℕ} {Λ : Fin (k + 1) → Type*} {M : ∀ p, Λ p → Type*}
     (p : Fin (k + 1)) (lam : Λ p) (T B : BrauerHalfDiagram k p) (u v : M p lam) :
     InflIdx k Λ M :=
   (Equiv.sigmaCongrLeft
     (β := fun μ : Σₗ q : Fin (k + 1), Λ q ↦ InflCell k Λ M μ × InflCell k Λ M μ) ofLex).symm
     ⟨⟨p, lam⟩, (T, u), (B, v)⟩
+
 private theorem of_mem_span_inflatedBasis_of_propagatingNumber_eq (δ : R) {k : ℕ}
     {Λ : Fin (k + 1) → Type*} [∀ p, Preorder (Λ p)] {M : ∀ p, Λ p → Type*} [∀ p μ, Fintype (M p μ)]
     (c : ∀ p : Fin (k + 1), CellularBasis R (MonoidAlgebra R (Equiv.Perm (Fin p))) (M p))
@@ -672,6 +686,7 @@ private theorem of_mem_span_inflatedBasis_of_propagatingNumber_eq (δ : R) {k : 
     hb idx'.1 idx'.2.1 idx'.2.2
   rw [map_smul, ← hidx']
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨idx', hS idx'.1 rfl idx'.2.1 idx'.2.2, rfl⟩)
+
 private theorem exists_mul_inflatedBasis (δ : R) {k : ℕ}
     {Λ : Fin (k + 1) → Type*} [∀ p, Preorder (Λ p)] {M : ∀ p, Λ p → Type*} [∀ p μ, Fintype (M p μ)]
     (c : ∀ p : Fin (k + 1), CellularBasis R (MonoidAlgebra R (Equiv.Perm (Fin p))) (M p))
@@ -811,6 +826,7 @@ noncomputable def cellularBasisOfSymm (δ : R) {k : ℕ}
     exists_mul_basis := by
       exact exists_mul_inflatedBasis δ c (inflatedPiBasis_apply δ
         (fun q ↦ (c q).basis) eSlice (fun _ ↦ rfl) eIdx (fun _ _ _ ↦ rfl)) }
+
 /-- Evaluation of the inflated cellular basis `cellularBasisOfSymm δ c hinv` on `⟨μ, Tu, Bv⟩`. -/
 @[simp, grind =] theorem cellularBasisOfSymm_basis (δ : R) {k : ℕ}
     {Λ : Fin (k + 1) → Type*} [∀ p, Preorder (Λ p)]
@@ -922,6 +938,7 @@ open TauCeti
 /-- The unique defect-free Brauer half-diagram on `2` points, pairing `0` and `1`. -/
 def zeroTwo : BrauerHalfDiagram 2 0 :=
   ⟨Equiv.swap 0 1, fun x ↦ by fin_cases x <;> decide, by decide⟩
+
 /-- The underlying involution of `zeroTwo : BrauerHalfDiagram 2 0` is `Equiv.swap 0 1`. -/
 @[simp, grind =] theorem val_zeroTwo : zeroTwo.val = Equiv.swap 0 1 := by rfl
 
@@ -995,6 +1012,7 @@ theorem cellTwoBottom_lt_cellTwoSymm : cellTwoBottom < cellTwoSymm :=
 /-- Strict cell ordering `cellTwoSymm < cellTwoTop`. -/
 theorem cellTwoSymm_lt_cellTwoTop : cellTwoSymm < cellTwoTop :=
   Sigma.Lex.right _ _ (show (0 : Fin 2) < 1 by decide)
+
 private theorem glueHalf_zeroTwo_eq_capCup (π : Equiv.Perm (Fin 0)) :
     (glueHalf BrauerHalfDiagram.zeroTwo BrauerHalfDiagram.zeroTwo π).1 = capCup 0 1 := by
   have hcard := (glueHalf BrauerHalfDiagram.zeroTwo BrauerHalfDiagram.zeroTwo π).2
@@ -1003,6 +1021,7 @@ private theorem glueHalf_zeroTwo_eq_capCup (π : Equiv.Perm (Fin 0)) :
   · rw [h, propagatingNumber_permToBrauer] at hcard; omega
   · rw [h, propagatingNumber_permToBrauer] at hcard; omega
   · exact h
+
 private theorem glueHalf_id_eq_permToBrauer {k : ℕ} (π : Equiv.Perm (Fin k)) :
     (glueHalf (BrauerHalfDiagram.id k) (BrauerHalfDiagram.id k) π).1 = permToBrauer π := by
   have hdef : (BrauerHalfDiagram.id k).defectOrderIso =
@@ -1051,6 +1070,7 @@ private theorem glueHalf_id_eq_permToBrauer {k : ℕ} (π : Equiv.Perm (Fin k)) 
   rw [Subsingleton.elim B₂ (BrauerHalfDiagram.id 2), Subsingleton.elim T₂ (BrauerHalfDiagram.id 2),
     permTwo_basis_one, MonoidAlgebra.one_def, glueHalfLinearMap_single, one_smul,
     glueHalf_id_eq_permToBrauer, ← TauCeti.BrauerAlgebra.one_def]
+
 private theorem gramMatrix_apply_of_basis_sq {R A Λ : Type*} [CommRing R] [Ring A] [Algebra R A]
     [Preorder Λ] {M : Λ → Type*} [∀ μ, Fintype (M μ)] [∀ μ, DecidableEq (M μ)]
     (c : CellularBasis R A M) {μ : Λ} (s₀ t₀ : M μ) [Subsingleton (M μ)] {r : R}
@@ -1092,6 +1112,7 @@ private theorem gramMatrix_apply_of_basis_sq {R A Λ : Type*} [CommRing R] [Ring
     inferInstanceAs (Subsingleton (BrauerHalfDiagram 2 2 × Unit))
   exact gramMatrix_apply_of_basis_sq (cellularBasisTwo R δ) s t
     (by rw [cellularBasisTwo_basis_top, mul_one, one_smul])
+
 private theorem nondegenerate_cellForm_of_unique {K A Λ : Type*} [Field K] [Ring A]
     [Algebra K A] [Preorder Λ] {M : Λ → Type*} [∀ μ, Fintype (M μ)] [∀ μ, DecidableEq (M μ)]
     (c : CellularBasis K A M) {μ : Λ} (u₀ : M μ) [Subsingleton (M μ)] :

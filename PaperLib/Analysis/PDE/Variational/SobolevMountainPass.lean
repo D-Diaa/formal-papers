@@ -59,6 +59,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 private noncomputable abbrev wVal {Ω : Opens E} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (u : TauCeti.W1p0 μ Ω p) := TauCeti.W1p.value (u : TauCeti.W1p μ Ω p)
+
 private noncomputable abbrev wGrad {Ω : Opens E} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (u : TauCeti.W1p0 μ Ω p) := TauCeti.W1p.gradient (u : TauCeti.W1p μ Ω p)
 
@@ -96,6 +97,7 @@ private theorem mp_memLp_value [Nontrivial E] (Ω : Opens E)
     (u : TauCeti.W1p0 μ Ω p) : MemLp (wVal u : E → ℝ) q (μ.restrict Ω) := by
   obtain ⟨C, hC⟩ := exists_eLpNorm_value_le_mul_enorm_gradient (μ := μ) Ω hΩ hp_top hq1 hq_top hsub
   exact lt_of_le_of_lt (hC u) (ENNReal.mul_lt_top ENNReal.coe_lt_top eNorm_lt_top)
+
 private theorem exists_bump_w1p0_of_ball (Ω : Opens E) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {c : E} {r : ℝ} (hr : 0 < r) (hsub : Metric.closedBall c r ⊆ (Ω : Set E)) :
     ∃ w : TauCeti.W1p0 μ Ω p, w ≠ 0 ∧ (∀ᵐ x ∂μ.restrict Ω, 0 ≤ wVal w x ∧ wVal w x ≤ 1) ∧
@@ -121,6 +123,7 @@ private theorem exists_bump_w1p0_of_ball (Ω : Opens E) {p : ℝ≥0∞} [Fact (
     rw [hx1, show (φ : E → ℝ) x = 1 from
       χ.one_of_mem_closedBall (Metric.ball_subset_closedBall hxb)] at hx2; norm_num at hx2
   exact hpos.ne' (by simpa only [not_not, ofPred_mem_eq] using ae_iff.mp hae)
+
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
   [BorelSpace E] [μ.IsAddHaarMeasure] in
 private theorem exists_not_mem_span_two_of_linIndep {X : Type*} [AddCommGroup X] [Module ℝ X]
@@ -143,6 +146,7 @@ private theorem exists_not_mem_span_two_of_linIndep {X : Type*} [AddCommGroup X]
   have hβ := hdep (β 1) (-β 0) 0 (by linarith [hα.1, hα.2.1]) (by ring)
   exact hlin.ne_zero 0 (by rw [← hαβ 0, show α 0 = 0 by linarith [hα.2.1],
     show β 0 = 0 by linarith [hβ.2.1], zero_smul, zero_smul, add_zero])
+
 private theorem exists_not_mem_span_two [Nontrivial E] (Ω : Opens E)
     (hΩ_ne : (Ω : Set E).Nonempty) {p : ℝ≥0∞} [Fact (1 ≤ p)] (v e : TauCeti.W1p0 μ Ω p) :
     ∃ z : TauCeti.W1p0 μ Ω p, z ∉ Submodule.span ℝ ({v, e} : Set (TauCeti.W1p0 μ Ω p)) := by
@@ -198,6 +202,7 @@ private theorem exists_not_mem_span_two [Nontrivial E] (Ω : Opens E)
           mul_zero]) (fun h ↦ absurd (Finset.mem_univ j) h), hj hxj, mul_one]
     rw [hsum_eq, Pi.zero_apply] at hs; exact hne hs.symm
   exact hpos.ne' (by simpa only [not_not, ofPred_mem_eq] using ae_iff.mp hae)
+
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
   [BorelSpace E] in
 private theorem nemytskiiPrimitive_ge_of_ar {f : E → ℝ → ℝ} {x : E} (hf : Continuous (f x))
@@ -225,13 +230,16 @@ private theorem nemytskiiPrimitive_ge_of_ar {f : E → ℝ → ℝ} {x : E} (hf 
         ← Real.rpow_add (lt_of_lt_of_le hR hs), neg_add_cancel, Real.rpow_zero, one_mul]] at h1
   exact (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hc₁
     (Real.rpow_nonneg hR.le ν)) (Real.rpow_nonneg (lt_of_lt_of_le hR hs).le ν)).trans h1
+
 private theorem mp_conj_fact {p q : ℝ≥0∞} [Fact (1 ≤ p)] (hpq : p < q) (hq_top : q ≠ ∞) :
     Fact (1 ≤ ENNReal.ofReal (q.toReal / (q.toReal - 1))) :=
   fact_one_le_conj_nemytskii (lt_of_le_of_lt (Fact.out : 1 ≤ p) hpq) hq_top
+
 omit [BorelSpace E] in
 private theorem isFiniteMeasure_restrict_of_bdd (Ω : Opens E)
     (hΩ : Bornology.IsBounded (Ω : Set E)) : IsFiniteMeasure (μ.restrict Ω) :=
   MeasureTheory.isFiniteMeasure_restrict.mpr hΩ.measure_lt_top.ne
+
 omit [BorelSpace E] in
 private theorem mp_memLp_const (Ω : Opens E) (hΩ_bdd : Bornology.IsBounded (Ω : Set E))
     {p q : ℝ≥0∞} [Fact (1 ≤ p)] (hpq : p < q) (hq_top : q ≠ ∞) {C₀ : ℝ} :
@@ -239,6 +247,7 @@ private theorem mp_memLp_const (Ω : Opens E) (hΩ_bdd : Bornology.IsBounded (Ω
     have : Fact (1 ≤ ENNReal.ofReal (q.toReal / (q.toReal - 1))) := mp_conj_fact hpq hq_top
     MemLp (fun _ : E ↦ C₀) (ENNReal.ofReal (q.toReal / (q.toReal - 1))) (μ.restrict Ω) := by
   have := isFiniteMeasure_restrict_of_bdd (μ := μ) Ω hΩ_bdd; exact memLp_const C₀
+
 private theorem integrable_nemytskiiPrimitive_const [Nontrivial E] (Ω : Opens E)
     (hΩ_bdd : Bornology.IsBounded (Ω : Set E)) {p q : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (hpq : p < q) (hq_top : q ≠ ∞)
@@ -259,6 +268,7 @@ private theorem integrable_nemytskiiPrimitive_const [Nontrivial E] (Ω : Opens E
       (hf_cont.mono fun _ h ↦ (hasDerivAt_intervalIntegral_zero h _).continuousAt))
     (by filter_upwards [hf_cont, hf_growth] with _ hfx hgx
         exact (Real.norm_eq_abs _).symm ▸ abs_intervalIntegral_zero_le hfx h1q (fun t _ ↦ hgx t))
+
 private theorem pDirichletEnergy_smul (Ω : Opens E) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (t : ℝ) (u : TauCeti.W1p0 μ Ω p) :
     TauCeti.PDE.pDirichletEnergy ((t • u : TauCeti.W1p0 μ Ω p) : TauCeti.W1p μ Ω p) =
@@ -294,6 +304,7 @@ private theorem mp_contDiff_and_fderiv :
     hp_top hq1 hq_top hsub f hf_meas hf_cont ha hC₁ hf_growth), fun v ↦
       ((hasFDerivAt_pDirichletEnergy_w1p0 Ω hp hp_top v).sub (hasFDerivAt_nemytskiiPotential Ω
         hΩ_bdd hp_top hq1 hq_top hsub f hf_meas hf_cont ha hC₁ hf_growth v)).fderiv⟩
+
 private theorem norm_w1p0_bounded_of_isPalaisSmaleSeq {ν R : ℝ} (hν : p.toReal < ν) (hR : 0 ≤ R)
     (hAR : ∀ᵐ x ∂μ.restrict Ω, ∀ s : ℝ, R ≤ |s| →
       0 ≤ nemytskiiPrimitive f x s ∧ ν * nemytskiiPrimitive f x s ≤ s * f x s)
@@ -384,6 +395,7 @@ private theorem norm_w1p0_bounded_of_isPalaisSmaleSeq {ν R : ℝ} (hν : p.toRe
         exact hroot.trans (le_max_right _ _)
     exact ((hpoincare (u n)).trans
       (mul_le_mul_of_nonneg_left hgrad_le hK_P.le)).trans (le_max_left _ _)
+
 private theorem isPalaisSmale_sobolevMountainPass {ν R : ℝ} (hν : p.toReal < ν) (hR : 0 ≤ R)
     (hAR : ∀ᵐ x ∂μ.restrict Ω, ∀ s : ℝ, R ≤ |s| →
       0 ≤ nemytskiiPrimitive f x s ∧ ν * nemytskiiPrimitive f x s ≤ s * f x s) (c : ℝ) :
@@ -423,6 +435,7 @@ private theorem isPalaisSmale_sobolevMountainPass {ν R : ℝ} (hν : p.toReal <
     simpa only [pLaplacePairingW1p0L_apply] using h1
   exact tendsto_of_tendsto_toWeakSpace_of_limsup_pLaplacePairing_le_zero Ω hΩ_bdd hp hp_top hw
     hdir_lim.limsup_eq.le
+
 private theorem exists_sphere_barrier_sobolevMountainPass
     (hf_zero : ∀ ε > 0, ∃ δ > 0, ∀ᵐ x ∂μ.restrict Ω, ∀ s : ℝ,
       |s| ≤ δ → |f x s| ≤ ε * |s| ^ (p.toReal - 1)) :
@@ -524,6 +537,7 @@ private theorem exists_sphere_barrier_sobolevMountainPass
       (mul_le_of_le_one_right (by positivity) (hdiv1 (by positivity))) (by positivity))
   have hρ0 : 0 < ρ := hu_pos.trans_le hu_le
   rw [show α / ρ ^ p.toReal = c_E / 4 by dsimp [α]; field_simp]; linarith
+
 private theorem exists_mountainPassGeometry_sobolev (hΩ_ne : (Ω : Set E).Nonempty)
     (hf_zero : ∀ ε > 0, ∃ δ > 0, ∀ᵐ x ∂μ.restrict Ω, ∀ s : ℝ,
       |s| ≤ δ → |f x s| ≤ ε * |s| ^ (p.toReal - 1))
@@ -666,12 +680,14 @@ theorem exists_nontrivial_weakSolution_sobolevMountainPass [Nontrivial E] (Ω : 
   obtain ⟨u, hu0, _, _, hu_crit⟩ := hmp.exists_critical_point hΦ_C1 hps
   refine ⟨u, hu0, fun v ↦ ?_⟩; have h0 : fderiv ℝ Φ u v = 0 := by rw [hu_crit]; simp
   rwa [hΦ_deriv, sub_apply, sub_eq_zero, pLaplacePairingW1p0L_apply, nemytskiiDeriv_apply] at h0
+
 private theorem abs_rpow_sub_two_mul_abs_eq {r : ℝ} (hr : 1 < r) (s : ℝ) :
     |(|s| ^ (r - 2) * s)| = |s| ^ (r - 1) := by
   by_cases hs : s = 0
   · subst hs; simp [Real.zero_rpow (by linarith : r - 1 ≠ 0)]
   · rw [abs_mul, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg s) _),
       ← Real.rpow_add_one (abs_ne_zero.mpr hs)]; ring_nf
+
 private theorem continuous_abs_rpow_sub_two_mul {r : ℝ} (hr : 1 < r) :
     Continuous (fun s : ℝ ↦ |s| ^ (r - 2) * s) := by
   rw [continuous_iff_continuousAt]; intro s; by_cases hs : s = 0
@@ -681,6 +697,7 @@ private theorem continuous_abs_rpow_sub_two_mul {r : ℝ} (hr : 1 < r) :
       ((continuous_abs.rpow_const (p := r - 1) fun _ ↦ Or.inr (by linarith)).continuousAt
         (x := 0)).tendsto
   · exact (continuous_abs.continuousAt.rpow_const (Or.inl (abs_ne_zero.mpr hs))).mul continuousAt_id
+
 private theorem hasDerivAt_inv_rpow_abs {r : ℝ} (hr : 1 < r) (s : ℝ) :
     HasDerivAt (fun t : ℝ ↦ (1 / r) * |t| ^ r) (|s| ^ (r - 2) * s) s := by
   by_cases hs : 0 < s
@@ -709,6 +726,7 @@ private theorem hasDerivAt_inv_rpow_abs {r : ℝ} (hr : 1 < r) (s : ℝ) :
       rw [Real.norm_eq_abs, abs_mul, abs_inv, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 1 / r),
         abs_of_nonneg (Real.rpow_nonneg (abs_nonneg t) _), mul_left_comm, mul_comm |t|⁻¹,
         ← div_eq_mul_inv, ← Real.rpow_sub_one (abs_ne_zero.mpr ht)]
+
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
   [BorelSpace E] in
 private theorem nemytskiiPrimitive_power {a : E → ℝ} {r : ℝ} (hr : 1 < r) (x : E) (s : ℝ) :
@@ -717,12 +735,14 @@ private theorem nemytskiiPrimitive_power {a : E → ℝ} {r : ℝ} (hr : 1 < r) 
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hasDerivAt_inv_rpow_abs hr t)
       ((continuous_abs_rpow_sub_two_mul hr).intervalIntegrable 0 s),
     abs_zero, Real.zero_rpow (by linarith), mul_zero, sub_zero]
+
 private theorem abs_rpow_sub_two_mul_self {r : ℝ} (hr : 1 < r) (s : ℝ) :
     (|s| ^ (r - 2) * s) * s = |s| ^ r := by
   by_cases hs : s = 0
   · subst hs; simp [Real.zero_rpow (by linarith : r ≠ 0)]
   · rw [mul_assoc, ← sq, ← sq_abs, ← Real.rpow_natCast |s| 2, ← Real.rpow_add (abs_pos.mpr hs)]
     ring_nf
+
 private theorem nemytskiiPotential_smul_power (Ω : Opens E) {p q : ℝ≥0∞} [Fact (1 ≤ p)]
     (hq1 : 1 < q) (hq_top : q ≠ ∞) (a : E → ℝ) (t : ℝ) (u : TauCeti.W1p0 μ Ω p) :
     nemytskiiPotential μ Ω p (fun x s ↦ a x * (|s| ^ (q.toReal - 2) * s)) (t • u) =
@@ -734,6 +754,7 @@ private theorem nemytskiiPotential_smul_power (Ω : Opens E) {p q : ℝ≥0∞} 
     dsimp only [wVal] at hx ⊢
     rw [hx, nemytskiiPrimitive_power h1q, nemytskiiPrimitive_power h1q, abs_mul,
       Real.mul_rpow (abs_nonneg t) (abs_nonneg _)]; ring)
+
 private theorem nemytskiiPotential_power_pos [Nontrivial E] (Ω : Opens E)
     (hΩ_bdd : Bornology.IsBounded (Ω : Set E)) {p q : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (hq1 : 1 < q) (hq_top : q ≠ ∞)
@@ -766,6 +787,7 @@ private theorem nemytskiiPotential_power_pos [Nontrivial E] (Ω : Opens E)
       simp only [Pi.zero_apply, mul_eq_zero, one_div, inv_eq_zero,
         (by linarith : q.toReal ≠ 0), hax.ne', false_or] at hx
       exact abs_eq_zero.mp ((Real.rpow_eq_zero (abs_nonneg _) (by linarith)).mp hx))))
+
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [μ.IsAddHaarMeasure] in
 private noncomputable def fourSegmentPath {X : Type*} [TopologicalSpace X]
@@ -779,6 +801,7 @@ private noncomputable def fourSegmentPath {X : Type*} [TopologicalSpace X]
     simp only [id_eq] at ht ⊢; rw [ht]; split_ifs with h1 <;> first | exact h12 | norm_num at h1
   ⟨fun t ↦ if (t : ℝ) ≤ 1 / 4 then g₁ t else if (t : ℝ) ≤ 1 / 2 then g₂ t else
     if (t : ℝ) ≤ 3 / 4 then g₃ t else g₄ t, h₁₂₃₄.comp continuous_subtype_val⟩
+
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [μ.IsAddHaarMeasure] in
 private theorem comb_ne_zero_of_not_mem_span {X : Type*} [AddCommGroup X] [Module ℝ X]
@@ -793,6 +816,7 @@ private theorem comb_ne_zero_of_not_mem_span {X : Type*} [AddCommGroup X] [Modul
         simp only [smul_add, smul_smul, smul_zero, inv_mul_cancel₀ hb, one_smul] at this
         rw [eq_neg_of_add_eq_zero_right this]; simp [div_eq_inv_mul]]
       exact Submodule.smul_mem _ _ (Submodule.subset_span hw_mem))
+
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
   [BorelSpace E] [μ.IsAddHaarMeasure] in
 private theorem mpLevel_le_of_rays {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]

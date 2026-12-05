@@ -354,10 +354,13 @@ private def spLiftPerm (g : ℕ) :
 
 private lemma spLiftPerm_inl_castSucc {g : ℕ} (i : Fin g) :
     spLiftPerm g (Sum.inl (Fin.castSucc i)) = Sum.inl (Sum.inl i) := by simp [spLiftPerm]
+
 private lemma spLiftPerm_inr_castSucc {g : ℕ} (i : Fin g) :
     spLiftPerm g (Sum.inr (Fin.castSucc i)) = Sum.inl (Sum.inr i) := by simp [spLiftPerm]
+
 private lemma spLiftPerm_inl_last {g : ℕ} :
     spLiftPerm g (Sum.inl (Fin.last g)) = Sum.inr (Sum.inl 0) := by simp [spLiftPerm]
+
 private lemma spLiftPerm_inr_last {g : ℕ} :
     spLiftPerm g (Sum.inr (Fin.last g)) = Sum.inr (Sum.inr 0) := by simp [spLiftPerm]
 

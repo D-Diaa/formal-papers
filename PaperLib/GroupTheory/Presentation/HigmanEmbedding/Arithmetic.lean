@@ -87,11 +87,14 @@ lemma baseVec_def (m : ℕ) (v : Fin m → ℤ) :
 
 @[simp, grind =] lemma baseVec_zero (m : ℕ) : baseVec m 0 = 1 := by
   rw [baseVec_def]; exact map_one _
+
 @[simp, grind =] lemma baseVec_add (m : ℕ) (u v : Fin m → ℤ) :
     baseVec m (u + v) = baseVec m u * baseVec m v := by
   rw [baseVec_def, baseVec_def, baseVec_def, ← map_mul]; rfl
+
 @[simp, grind =] lemma baseVec_neg (m : ℕ) (v : Fin m → ℤ) :
     baseVec m (-v) = (baseVec m v)⁻¹ := by rw [baseVec_def, baseVec_def, ← map_inv]; rfl
+
 @[simp, grind =] lemma baseVec_sub (m : ℕ) (u v : Fin m → ℤ) :
     baseVec m (u - v) = baseVec m u * (baseVec m v)⁻¹ := by
   rw [sub_eq_add_neg, baseVec_add, baseVec_neg]
@@ -153,6 +156,7 @@ private lemma freeGroup_mk_cons {α : Type*} (a : α) (b : Bool) (l : List (α �
     exact FreeGroup.mul_mk.symm
 
 private def runExp (b : Bool) (n : ℕ) : ℤ := if b then (n + 1 : ℤ) else -((n + 1 : ℤ))
+
 private lemma runExp_ne_zero (b : Bool) (n : ℕ) : runExp b n ≠ 0 := by
   cases b <;> simp [runExp] <;> omega
 
@@ -566,8 +570,10 @@ def linearAut (m : ℕ) (e : (Fin m → ℤ) ≃+ (Fin m → ℤ)) : MulAut (Hig
 
 @[simp, grind =] lemma linearAut_baseC (m : ℕ) (e : (Fin m → ℤ) ≃+ (Fin m → ℤ)) :
     linearAut m e (baseC m) = baseC m := rfl
+
 @[simp, grind =] lemma linearAut_baseVec (m : ℕ) (e : (Fin m → ℤ) ≃+ (Fin m → ℤ)) (v : Fin m → ℤ) :
     linearAut m e (baseVec m v) = baseVec m (e v) := rfl
+
 @[simp, grind =] theorem linearAut_conjC (m : ℕ) (e : (Fin m → ℤ) ≃+ (Fin m → ℤ)) (v : Fin m → ℤ) :
     linearAut m e (conjC m v) = conjC m (e v) := by simp [conjC_def]
 
@@ -593,10 +599,12 @@ theorem inclSnoc_injective (m : ℕ) : Function.Injective (inclSnoc m) := by
   exact DFunLike.congr_fun hcomp x
 
 @[simp, grind =] lemma inclSnoc_baseC (m : ℕ) : inclSnoc m (baseC m) = baseC (m + 1) := rfl
+
 @[simp, grind =] lemma inclSnoc_baseVec (m : ℕ) (v : Fin m → ℤ) :
     inclSnoc m (baseVec m v) = baseVec (m + 1) (Fin.snoc v 0) := by
   simp only [inclSnoc, baseVec_def, Monoid.Coprod.map_apply_inr, MonoidHom.coe_mk, OneHom.coe_mk]
   congr 1
+
 @[simp, grind =] theorem inclSnoc_conjC (m : ℕ) (v : Fin m → ℤ) :
     inclSnoc m (conjC m v) = conjC (m + 1) (Fin.snoc v 0) := by simp [conjC_def]
 

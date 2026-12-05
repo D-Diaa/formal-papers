@@ -499,12 +499,15 @@ theorem exists_sl2Z_siegelReducedPosDef {Y : Matrix (Fin 2) (Fin 2) ℝ} (hY : Y
 /-- Upper-left `g × g` block `A` of a `2g × 2g` matrix. -/
 @[expose] def spBlockA {g : ℕ} {R : Type*} (M : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) R) :
     Matrix (Fin g) (Fin g) R := M.toBlocks₁₁
+
 /-- Upper-right `g × g` block `B` of a `2g × 2g` matrix. -/
 @[expose] def spBlockB {g : ℕ} {R : Type*} (M : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) R) :
     Matrix (Fin g) (Fin g) R := M.toBlocks₁₂
+
 /-- Lower-left `g × g` block `C` of a `2g × 2g` matrix. -/
 @[expose] def spBlockC {g : ℕ} {R : Type*} (M : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) R) :
     Matrix (Fin g) (Fin g) R := M.toBlocks₂₁
+
 /-- Lower-right `g × g` block `D` of a `2g × 2g` matrix. -/
 @[expose] def spBlockD {g : ℕ} {R : Type*} (M : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) R) :
     Matrix (Fin g) (Fin g) R := M.toBlocks₂₂
@@ -828,6 +831,7 @@ theorem inv_mem_symplecticGroup {g : ℕ} {M : Matrix (Fin g ⊕ Fin g) (Fin g �
 private theorem mapC_add {g : ℕ} (X Y : Matrix (Fin g) (Fin g) ℝ) :
     (X + Y).map Complex.ofRealHom = X.map Complex.ofRealHom + Y.map Complex.ofRealHom :=
   Matrix.ext fun _ _ ↦ by simp
+
 private theorem mapC_mul {g : ℕ} (X Y : Matrix (Fin g) (Fin g) ℝ) :
     (X * Y).map Complex.ofRealHom = X.map Complex.ofRealHom * Y.map Complex.ofRealHom :=
   Matrix.ext fun _ _ ↦ by simp [Matrix.mul_apply]

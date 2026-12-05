@@ -340,6 +340,7 @@ end KPRealizeHelpers
 section KPRecursiveEnumerable
 
 private lemma primrec_unpair1 : Primrec (fun n : ℕ ↦ n.unpair.1) := Primrec.fst.comp Primrec.unpair
+
 private lemma primrec_unpair2 : Primrec (fun n : ℕ ↦ n.unpair.2) := Primrec.snd.comp Primrec.unpair
 
 private lemma list_getD_range_map {α : Type*} (f : ℕ → α) (d : α) (c x : ℕ) :

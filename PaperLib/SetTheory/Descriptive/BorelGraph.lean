@@ -57,10 +57,12 @@ noncomputable def countableUnionSelector [Nonempty Y] (R : ℕ → Set (X × Y))
   @dite _ (∃ n : ℕ, x ∈ Prod.fst '' R n) (Classical.propDecidable _)
     (fun h ↦ borelSectionSelector (R (@Nat.find _ (Classical.decPred _) h)) x)
     (fun _ ↦ borelMin (∅ : Set Y))
+
 theorem countableUnionSelector_def [Nonempty Y] (R : ℕ → Set (X × Y)) (x : X) :
     countableUnionSelector R x = @dite _ (∃ n, x ∈ Prod.fst '' R n) (Classical.propDecidable _)
       (fun h ↦ borelSectionSelector (R (@Nat.find _ (Classical.decPred _) h)) x)
       (fun _ ↦ borelMin (∅ : Set Y)) := rfl
+
 /-- When each `verticalSection (R n) x` is finite and `x ∈ Prod.fst '' (⋃ n, R n)`,
 `(x, countableUnionSelector R x) ∈ ⋃ n, R n`. -/
 theorem mem_iUnion_countableUnionSelector [Nonempty Y] {R : ℕ → Set (X × Y)}
@@ -73,6 +75,7 @@ theorem mem_iUnion_countableUnionSelector [Nonempty Y] {R : ℕ → Set (X × Y)
   refine Set.mem_iUnion.mpr ⟨n₀, ?_⟩; rw [countableUnionSelector_def]; split_ifs
   simpa [borelSectionSelector_def, ← mem_verticalSection] using
     borelMin_mem (verticalSection_nonempty_iff.mpr hn₀) (hfin n₀ x)
+
 /-- Countable family of Borel section maps covering `⋃ n : ℕ, R n` via `Nat.unpair k`. -/
 noncomputable def countableUnionSectionFn [Nonempty Y] (R : ℕ → Set (X × Y)) (M : ℕ → ℕ)
     (k : ℕ) (x : X) : Y :=
@@ -80,12 +83,14 @@ noncomputable def countableUnionSectionFn [Nonempty Y] (R : ℕ → Set (X × Y)
     (Classical.propDecidable _)
     (fun h ↦ borelSectionFn (R (Nat.unpair k).1) (M (Nat.unpair k).1) ⟨(Nat.unpair k).2, h.1⟩ x)
     (fun _ ↦ countableUnionSelector R x)
+
 theorem countableUnionSectionFn_def [Nonempty Y] (R : ℕ → Set (X × Y)) (M : ℕ → ℕ)
     (k : ℕ) (x : X) : countableUnionSectionFn R M k x =
       @dite _ ((Nat.unpair k).2 < M (Nat.unpair k).1 ∧ x ∈ Prod.fst '' R (Nat.unpair k).1)
         (Classical.propDecidable _)
         (fun h ↦ borelSectionFn (R (Nat.unpair k).1) (M (Nat.unpair k).1) ⟨(Nat.unpair k).2, h.1⟩ x)
         (fun _ ↦ countableUnionSelector R x) := rfl
+
 /-- For `x ∈ Prod.fst '' (⋃ n : ℕ, R n)`, `Set.range (fun k ↦ countableUnionSectionFn R M k x)`
 equals `verticalSection (⋃ n : ℕ, R n) x`. -/
 theorem range_countableUnionSectionFn_eq_verticalSection [Nonempty Y] {R : ℕ → Set (X × Y)}
@@ -123,6 +128,7 @@ theorem _root_.MeasurableSet.fst_image_iUnion_of_encard_verticalSection_le
     MeasurableSet (Prod.fst '' (⋃ n : ℕ, R n)) := by
   rw [Set.image_iUnion]
   exact MeasurableSet.iUnion fun n ↦ (hR n).fst_image_of_encard_verticalSection_le (hM n)
+
 /-- **Countable-union Lusin–Novikov uniformization**: `countableUnionSelector R : X → Y` is
 measurable when each `R n` is measurable with vertical sections bounded by `M n`. -/
 theorem measurable_countableUnionSelector [Nonempty Y] {R : ℕ → Set (X × Y)}
@@ -159,6 +165,7 @@ theorem measurable_countableUnionSelector [Nonempty Y] {R : ℕ → Set (X × Y)
   exact MeasurableSet.union (MeasurableSet.iUnion fun n ↦ (hfirst n).inter
     ((hR n).measurable_borelSectionSelector (hM n) hB))
     ((MeasurableSet.iUnion hD).compl.inter (MeasurableSet.const _))
+
 /-- Each `countableUnionSectionFn R M k : X → Y` is measurable whenever each `R n` is measurable
 with vertical sections bounded by `M n`. -/
 theorem measurable_countableUnionSectionFn [Nonempty Y] {R : ℕ → Set (X × Y)}
@@ -189,6 +196,7 @@ theorem measurable_countableUnionSectionFn [Nonempty Y] {R : ℕ → Set (X × Y
         fun h ↦ hk h.1
       rw [countableUnionSectionFn_def]; split_ifs; rfl
     rw [heq]; exact measurable_countableUnionSelector hR hM
+
 private lemma eq_prependWord_of_orientedGS_invariant {α : Type*} {ψ : (ℕ → Bool) → α}
     (hinv : ∀ ⦃y z⦄, (y, z) ∈ TauCeti.orientedGS TauCeti.canonicalWords → ψ y = ψ z) :
     ∀ (n : ℕ) (u : List Bool), u.length = n → ∀ t : ℕ → Bool,
@@ -216,6 +224,7 @@ private lemma eq_prependWord_of_orientedGS_invariant {α : Type*} {ψ : (ℕ →
         (TauCeti.canonicalWord n) (TauCeti.length_canonicalWord n) t₀,
         ← prependWord_append, List.replicate_succ']
     exact h1.trans (h2.trans h3)
+
 private lemma eq_of_eZero_of_orientedGS_invariant {α : Type*} {ψ : (ℕ → Bool) → α}
     (hinv : ∀ ⦃y z⦄, (y, z) ∈ TauCeti.orientedGS TauCeti.canonicalWords → ψ y = ψ z)
     {y z : ℕ → Bool} (hyz : TauCeti.eZero y z) : ψ y = ψ z := by
@@ -232,6 +241,7 @@ private lemma eq_of_eZero_of_orientedGS_invariant {α : Type*} {ψ : (ℕ → Bo
       prependWord_eq_self (w := uz) (y := z) (fun i hi ↦ by simp [uz, List.getElem_ofFn])
   rw [← hy_eq, ← hz_eq, eq_prependWord_of_orientedGS_invariant hinv n uy List.length_ofFn t,
     eq_prependWord_of_orientedGS_invariant hinv n uz List.length_ofFn t]
+
 private lemma hasCountableBorelColoring_fiber_neq_polish {S : Type*}
     [TopologicalSpace S] [PolishSpace S] [MeasurableSpace S] [BorelSpace S] {π : S → X}
     (hπ : Measurable π) (hcnt : ∀ x : X, (π ⁻¹' {x}).Countable) :
@@ -306,6 +316,7 @@ private lemma hasCountableBorelColoring_fiber_neq_polish {S : Type*}
   have h1 : φ (prependWord (s ++ [true]) t₀) = s₀ :=
     hs_sub ((List.prefix_append s [true]).wordCylinder_subset (prependWord_mem_wordCylinder _ t₀))
   exact (hφG (TauCeti.prependWord_mem_orientedGS hs t₀)).2 (h0.trans h1.symm)
+
 /-- **Lusin–Novikov countable-section decomposition**: any measurable `R : Set (X × Y)` on standard
 Borel spaces with countable vertical sections is a countable union of measurable partial graphs. -/
 theorem _root_.MeasurableSet.exists_countable_encard_verticalSection_le_one
@@ -336,6 +347,7 @@ theorem _root_.MeasurableSet.exists_countable_encard_verticalSection_le_one
     have hπ_eq : π r₁ = π r₂ := by change r₁.1.1 = r₂.1.1; rw [hr₁eq, hr₂eq]
     exact SetRel.isIndependent_iff.mp (hB n).2 hr₁B hr₂B ⟨hπ_eq, hr_ne⟩
   · rw [← image_iUnion, hcov, image_univ, Subtype.range_coe]
+
 /-- **Lusin–Novikov countable-section projection theorem**: `Prod.fst '' R` is measurable when
 `R : Set (X × Y)` is measurable and every `verticalSection R x` is countable. -/
 theorem _root_.MeasurableSet.fst_image_of_countable_verticalSection
@@ -352,14 +364,18 @@ section FiniteToOneBorelImage
 variable {X Y : Type*}
 /-- Reversed graph `{(y, x) : Y × X | x ∈ s ∧ f x = y}` of `f : X → Y` restricted to `s : Set X`. -/
 def fiberGraph (f : X → Y) (s : Set X) : Set (Y × X) := {p : Y × X | p.2 ∈ s ∧ f p.2 = p.1}
+
 theorem fiberGraph_def (f : X → Y) (s : Set X) :
     fiberGraph f s = {p : Y × X | p.2 ∈ s ∧ f p.2 = p.1} := rfl
+
 @[simp, grind =] theorem mem_fiberGraph {f : X → Y} {s : Set X} {p : Y × X} :
     p ∈ fiberGraph f s ↔ p.2 ∈ s ∧ f p.2 = p.1 := Iff.rfl
+
 /-- The vertical section of `fiberGraph f s` at `y : Y` is `s ∩ f ⁻¹' {y}`. -/
 @[simp, grind =] theorem verticalSection_fiberGraph (f : X → Y) (s : Set X) (y : Y) :
     verticalSection (fiberGraph f s) y = s ∩ f ⁻¹' {y} := by
   ext x; simp [mem_verticalSection, mem_fiberGraph, eq_comm]
+
 /-- The first projection of `fiberGraph f s` equals `f '' s`. -/
 @[simp, grind =] theorem fst_image_fiberGraph (f : X → Y) (s : Set X) :
     Prod.fst '' fiberGraph f s = f '' s := by
@@ -377,10 +393,13 @@ variable [StandardBorelSpace X]
 /-- Canonical Borel transversal `borelSectionSet f s` selecting the `BorelLE`-least fiber point. -/
 def borelSectionSet (f : X → Y) (s : Set X) : Set X :=
   {x : X | x ∈ s ∧ ∀ x' ∈ s, f x' = f x → BorelLE x x'}
+
 theorem borelSectionSet_def (f : X → Y) (s : Set X) :
     borelSectionSet f s = {x : X | x ∈ s ∧ ∀ x' ∈ s, f x' = f x → BorelLE x x'} := rfl
+
 @[simp, grind =] theorem mem_borelSectionSet_iff {f : X → Y} {s : Set X} {x : X} :
     x ∈ borelSectionSet f s ↔ x ∈ s ∧ ∀ x' ∈ s, f x' = f x → BorelLE x x' := Iff.rfl
+
 /-- For nonempty `X` and finite `s ∩ f ⁻¹' {f x}`, `x ∈ borelSectionSet f s` iff
 `x ∈ s ∧ borelMin (s ∩ f ⁻¹' {f x}) = x`. -/
 theorem mem_borelSectionSet_iff_borelMin_eq [Nonempty X] {f : X → Y} {s : Set X} {x : X}
@@ -392,14 +411,17 @@ theorem mem_borelSectionSet_iff_borelMin_eq [Nonempty X] {f : X → Y} {s : Set 
   · rintro ⟨hxs, hmin⟩; have hxm : x ∈ s ∩ f ⁻¹' {f x} := ⟨hxs, rfl⟩
     refine ⟨hxs, fun x' hx's hx'f ↦ ?_⟩
     rw [← hmin]; exact borelLE_borelMin ⟨x, hxm⟩ hfin (show x' ∈ s ∩ f ⁻¹' {f x} from ⟨hx's, hx'f⟩)
+
 theorem borelSectionSet_subset (f : X → Y) (s : Set X) : borelSectionSet f s ⊆ s :=
   fun _ hx ↦ (mem_borelSectionSet_iff.mp hx).1
+
 /-- `f` is injective on `borelSectionSet f s`. -/
 theorem injOn_borelSectionSet (f : X → Y) (s : Set X) : Set.InjOn f (borelSectionSet f s) := by
   intro x₁ hx₁ x₂ hx₂ hfx
   obtain ⟨hx₁s, hmin₁⟩ := mem_borelSectionSet_iff.mp hx₁
   obtain ⟨hx₂s, hmin₂⟩ := mem_borelSectionSet_iff.mp hx₂
   exact borelLE_antisymm (hmin₁ x₂ hx₂s hfx.symm) (hmin₂ x₁ hx₁s hfx)
+
 /-- If every fiber `s ∩ f ⁻¹' {y}` is finite, `f` maps `borelSectionSet f s` surjectively onto
 `f '' s`. -/
 theorem surjOn_borelSectionSet_of_finite_fiber {f : X → Y} {s : Set X}
@@ -413,25 +435,31 @@ theorem surjOn_borelSectionSet_of_finite_fiber {f : X → Y} {s : Set X}
   have hfx : f (borelMin (s ∩ f ⁻¹' {f x₀})) = f x₀ := hmem.2
   rw [hfx] at hx'f
   exact borelLE_borelMin hne (hfin (f x₀)) (show x' ∈ s ∩ f ⁻¹' {f x₀} from ⟨hx's, hx'f⟩)
+
 /-- If every fiber `s ∩ f ⁻¹' {y}` is finite, `f` bijects `borelSectionSet f s` onto `f '' s`. -/
 theorem bijOn_borelSectionSet_of_finite_fiber {f : X → Y} {s : Set X}
     (hfin : ∀ y : Y, (s ∩ f ⁻¹' {y}).Finite) :
     Set.BijOn f (borelSectionSet f s) (f '' s) :=
   ⟨(Set.mapsTo_image f s).mono_left (borelSectionSet_subset f s),
     injOn_borelSectionSet f s, surjOn_borelSectionSet_of_finite_fiber hfin⟩
+
 theorem image_borelSectionSet_of_finite_fiber {f : X → Y} {s : Set X}
     (hfin : ∀ y : Y, (s ∩ f ⁻¹' {y}).Finite) :
     f '' borelSectionSet f s = f '' s := (bijOn_borelSectionSet_of_finite_fiber hfin).image_eq
+
 /-- Stage-wise disjointified Borel transversal of `⋃ n : ℕ, s_seq n` under `f : X → Y`. -/
 def countableUnionBorelSectionSet (f : X → Y) (s_seq : ℕ → Set X) : Set X :=
   ⋃ n : ℕ, borelSectionSet f (s_seq n) ∩ f ⁻¹' ((f '' s_seq n) \ ⋃ j < n, f '' s_seq j)
+
 theorem countableUnionBorelSectionSet_def (f : X → Y) (s_seq : ℕ → Set X) :
     countableUnionBorelSectionSet f s_seq =
       ⋃ n : ℕ, borelSectionSet f (s_seq n) ∩ f ⁻¹' ((f '' s_seq n) \ ⋃ j < n, f '' s_seq j) := rfl
+
 theorem countableUnionBorelSectionSet_subset_iUnion (f : X → Y) (s_seq : ℕ → Set X) :
     countableUnionBorelSectionSet f s_seq ⊆ ⋃ n : ℕ, s_seq n := by
   rintro x hx; rw [countableUnionBorelSectionSet_def, Set.mem_iUnion] at hx
   rcases hx with ⟨n, hsec, -⟩; exact Set.mem_iUnion.mpr ⟨n, borelSectionSet_subset f (s_seq n) hsec⟩
+
 /-- `f` is injective on `countableUnionBorelSectionSet f s_seq`. -/
 theorem injOn_countableUnionBorelSectionSet (f : X → Y) (s_seq : ℕ → Set X) :
     Set.InjOn f (countableUnionBorelSectionSet f s_seq) := by
@@ -441,6 +469,7 @@ theorem injOn_countableUnionBorelSectionSet (f : X → Y) (s_seq : ℕ → Set X
   · rw [hfx] at hf₁; exact False.elim (hnot₂ (Set.mem_iUnion₂.mpr ⟨n₁, hlt, hf₁⟩))
   · exact injOn_borelSectionSet f (s_seq n₁) hsec₁ hsec₂ hfx
   · rw [← hfx] at hf₂; exact False.elim (hnot₁ (Set.mem_iUnion₂.mpr ⟨n₂, hgt, hf₂⟩))
+
 /-- If each `s_seq n` has finite fibers under `f`, `f` maps `countableUnionBorelSectionSet f s_seq`
 surjectively onto `f '' (⋃ n : ℕ, s_seq n)`. -/
 theorem surjOn_countableUnionBorelSectionSet_of_finite_fiber {f : X → Y} {s_seq : ℕ → Set X}
@@ -455,6 +484,7 @@ theorem surjOn_countableUnionBorelSectionSet_of_finite_fiber {f : X → Y} {s_se
   refine ⟨n₀, hxsec, ?_⟩
   simp only [Set.mem_preimage, Set.mem_sdiff, Set.mem_iUnion, not_exists, hfx]
   exact ⟨Nat.find_spec hex, fun j hj hyj ↦ Nat.find_min hex hj hyj⟩
+
 /-- If each `s_seq n` has finite fibers under `f`, `f` bijects
 `countableUnionBorelSectionSet f s_seq` onto `f '' (⋃ n : ℕ, s_seq n)`. -/
 theorem bijOn_countableUnionBorelSectionSet_of_finite_fiber {f : X → Y} {s_seq : ℕ → Set X}
@@ -464,6 +494,7 @@ theorem bijOn_countableUnionBorelSectionSet_of_finite_fiber {f : X → Y} {s_seq
       (countableUnionBorelSectionSet_subset_iUnion f s_seq),
     injOn_countableUnionBorelSectionSet f s_seq,
     surjOn_countableUnionBorelSectionSet_of_finite_fiber hfin⟩
+
 theorem image_countableUnionBorelSectionSet_of_finite_fiber {f : X → Y} {s_seq : ℕ → Set X}
     (hfin : ∀ (n : ℕ) (y : Y), (s_seq n ∩ f ⁻¹' {y}).Finite) :
     f '' countableUnionBorelSectionSet f s_seq = f '' (⋃ n : ℕ, s_seq n) :=
@@ -477,6 +508,7 @@ theorem _root_.Measurable.measurableSet_image_of_encard_preimage_le {f : X → Y
   rw [← fst_image_fiberGraph f s]
   exact (hf.measurableSet_fiberGraph hs).fst_image_of_encard_verticalSection_le fun y ↦ by
     rw [verticalSection_fiberGraph]; exact hM y
+
 /-- **Countable-bounded-fiber Borel image theorem**: if `s = ⋃ n : ℕ, s_seq n` where each `s_seq n`
 is measurable with `(s_seq n ∩ f ⁻¹' {y}).encard ≤ M n`, then `f '' s` is measurable. -/
 theorem _root_.Measurable.measurableSet_image_of_iUnion_encard_preimage_le {f : X → Y}
@@ -486,6 +518,7 @@ theorem _root_.Measurable.measurableSet_image_of_iUnion_encard_preimage_le {f : 
     MeasurableSet (f '' s) := by
   rw [hs_eq, Set.image_iUnion]
   exact MeasurableSet.iUnion fun n ↦ hf.measurableSet_image_of_encard_preimage_le (hs n) (hM n)
+
 /-- **Countable-fiber Borel image theorem**: if `f : X → Y` is measurable and `s : Set X` is
 measurable with countable fibers `s ∩ f ⁻¹' {y}`, then `f '' s` is measurable. -/
 theorem _root_.Measurable.measurableSet_image_of_countable_preimage {f : X → Y} (hf : Measurable f)
@@ -494,6 +527,7 @@ theorem _root_.Measurable.measurableSet_image_of_countable_preimage {f : X → Y
   rw [← fst_image_fiberGraph f s]
   refine (hf.measurableSet_fiberGraph hs).fst_image_of_countable_verticalSection fun y ↦ ?_
   rw [verticalSection_fiberGraph]; exact hcnt y
+
 /-- `borelSectionSet f s` is measurable when `f : X → Y` and `s : Set X` are measurable with fibers
 bounded by `M`. -/
 theorem _root_.Measurable.measurableSet_borelSectionSet_of_encard_preimage_le {f : X → Y}
@@ -514,6 +548,7 @@ theorem _root_.Measurable.measurableSet_borelSectionSet_of_encard_preimage_le {f
       (((hf.measurableSet_fiberGraph hs).measurable_borelSectionSelector hsec).comp hf)
       measurable_id)
   · convert MeasurableSet.empty; ext x; exact False.elim (hne ⟨x⟩)
+
 /-- `borelSectionSet f s` is measurable when `s = ⋃ n : ℕ, s_seq n` with measurable `s_seq n` and
 fibers bounded by `M n`. -/
 theorem _root_.Measurable.measurableSet_borelSectionSet_of_iUnion_encard_preimage_le {f : X → Y}
@@ -544,6 +579,7 @@ theorem _root_.Measurable.measurableSet_borelSectionSet_of_iUnion_encard_preimag
         · exact borelLE_refl _
   rw [heq]; exact hs_meas.diff (MeasurableSet.iUnion fun n ↦
     (hR_meas n).fst_image_of_encard_verticalSection_le (hR_sec n))
+
 /-- `countableUnionBorelSectionSet f s_seq` is measurable when each `s_seq n` is measurable with
 fibers bounded by `M n`. -/
 theorem _root_.Measurable.measurableSet_countableUnionBorelSectionSet_of_encard_preimage_le
@@ -556,6 +592,7 @@ theorem _root_.Measurable.measurableSet_countableUnionBorelSectionSet_of_encard_
   exact MeasurableSet.iUnion fun n ↦
     (hf.measurableSet_borelSectionSet_of_encard_preimage_le (hs n) (hM n)).inter
       (hf ((himg n).diff (MeasurableSet.biUnion (Set.to_countable _) fun j _ ↦ himg j)))
+
 /-- Existence of a measurable transversal `s' ⊆ s` bijected onto `f '' s` when `s = ⋃ n, s_seq n`
 has stage fibers bounded by `M n`. -/
 theorem _root_.Measurable.exists_measurableSet_bijOn_image_of_iUnion_encard_preimage_le {f : X → Y}
@@ -578,72 +615,100 @@ section GraphRelationSets
 variable {X : Type*}
 /-- Adjacency relation of `G : SimpleGraph X` as a subset of `X × X`. -/
 def adjSet (G : SimpleGraph X) : Set (X × X) := {p : X × X | G.Adj p.1 p.2}
+
 theorem adjSet_def (G : SimpleGraph X) : G.adjSet = {p : X × X | G.Adj p.1 p.2} := rfl
+
 @[simp, grind =] theorem mem_adjSet {G : SimpleGraph X} {p : X × X} :
     p ∈ G.adjSet ↔ G.Adj p.1 p.2 := Iff.rfl
+
 @[simp, grind =] theorem verticalSection_adjSet (G : SimpleGraph X) (x : X) :
     verticalSection G.adjSet x = G.neighborSet x := rfl
+
 /-- Reflexive adjacency relation `{(x₁, x₂) | x₁ = x₂ ∨ G.Adj x₁ x₂}` of `G : SimpleGraph X`. -/
 def reflAdjSet (G : SimpleGraph X) : Set (X × X) := {p : X × X | p.1 = p.2 ∨ G.Adj p.1 p.2}
+
 theorem reflAdjSet_def (G : SimpleGraph X) :
     G.reflAdjSet = {p : X × X | p.1 = p.2 ∨ G.Adj p.1 p.2} := rfl
+
 @[simp, grind =] theorem mem_reflAdjSet {G : SimpleGraph X} {p : X × X} :
     p ∈ G.reflAdjSet ↔ p.1 = p.2 ∨ G.Adj p.1 p.2 := Iff.rfl
+
 /-- The vertical section of `G.reflAdjSet` at `x : X` is `insert x (G.neighborSet x)`. -/
 @[simp, grind =] theorem verticalSection_reflAdjSet (G : SimpleGraph X) (x : X) :
     verticalSection G.reflAdjSet x = insert x (G.neighborSet x) := by
   ext y; simp [mem_verticalSection, mem_reflAdjSet, eq_comm]
+
 /-- The first projection of `G.reflAdjSet` is `Set.univ`. -/
 @[simp, grind =] theorem fst_image_reflAdjSet (G : SimpleGraph X) :
     Prod.fst '' G.reflAdjSet = Set.univ := by
   ext x; simp only [Set.mem_image, Prod.exists, mem_reflAdjSet, Set.mem_univ, iff_true]
   exact ⟨x, x, Or.inl rfl, rfl⟩
+
 /-- Each vertical section of `G.reflAdjSet` has `encard ≤ d + 1` when degree `≤ d`. -/
 theorem encard_verticalSection_reflAdjSet_le {G : SimpleGraph X} {d : ℕ}
     (hd : ∀ x : X, (G.neighborSet x).encard ≤ d) (x : X) :
     (verticalSection G.reflAdjSet x).encard ≤ (d + 1 : ℕ) := by
   rw [verticalSection_reflAdjSet]; refine (Set.encard_insert_le _ _).trans ?_
   rw [Nat.cast_add, Nat.cast_one]; exact add_le_add_left (hd x) 1
+
 /-- Connected-component equivalence relation `{(x, y) : X × X | G.Reachable x y}` of `G`. -/
 def equivRelSet (G : SimpleGraph X) : Set (X × X) := {p : X × X | G.Reachable p.1 p.2}
+
 theorem equivRelSet_def (G : SimpleGraph X) : G.equivRelSet = {p | G.Reachable p.1 p.2} := rfl
+
 @[simp, grind =] theorem mem_equivRelSet {G : SimpleGraph X} {x y : X} :
     (x, y) ∈ G.equivRelSet ↔ G.Reachable x y := Iff.rfl
+
 /-- `(x, y) ∈ G.equivRelSet` iff `G.edist x y < ⊤`. -/
 theorem mem_equivRelSet_iff_edist_lt_top {G : SimpleGraph X} {x y : X} :
     (x, y) ∈ G.equivRelSet ↔ G.edist x y < ⊤ := by
   rw [mem_equivRelSet, ← G.edist_ne_top_iff_reachable, lt_top_iff_ne_top]
+
 theorem diagonal_subset_equivRelSet (G : SimpleGraph X) : Set.diagonal X ⊆ G.equivRelSet := by
   rintro ⟨x, y⟩ (rfl : x = y); exact Reachable.refl x
+
 theorem adjSet_subset_equivRelSet (G : SimpleGraph X) : G.adjSet ⊆ G.equivRelSet :=
   fun _ hp ↦ hp.reachable
+
 theorem equivRelSet_mono {G H : SimpleGraph X} (h : H ≤ G) : H.equivRelSet ⊆ G.equivRelSet :=
   fun _ hp ↦ hp.mono h
+
 /-- Connected component `{y : X | G.Reachable x y}` of `x : X` in `G`. -/
 def reachableComponent (G : SimpleGraph X) (x : X) : Set X := {y : X | G.Reachable x y}
+
 theorem reachableComponent_def (G : SimpleGraph X) (x : X) :
     G.reachableComponent x = {y | G.Reachable x y} := rfl
+
 @[simp, grind =] theorem mem_reachableComponent {G : SimpleGraph X} {x y : X} :
     y ∈ G.reachableComponent x ↔ G.Reachable x y := Iff.rfl
+
 @[simp, grind =] theorem verticalSection_equivRelSet (G : SimpleGraph X) (x : X) :
     verticalSection G.equivRelSet x = G.reachableComponent x := rfl
+
 theorem self_mem_reachableComponent (G : SimpleGraph X) (x : X) : x ∈ G.reachableComponent x :=
   Reachable.refl x
+
 theorem reachableComponent_nonempty (G : SimpleGraph X) (x : X) :
     (G.reachableComponent x).Nonempty := ⟨x, G.self_mem_reachableComponent x⟩
+
 /-- Two vertices have equal connected components iff they are reachable in `G`. -/
 theorem reachableComponent_eq_iff {G : SimpleGraph X} {x y : X} :
     G.reachableComponent x = G.reachableComponent y ↔ G.Reachable x y := by
   refine ⟨fun h ↦ by simpa [← h] using G.self_mem_reachableComponent y, fun h ↦ ?_⟩
   ext z; exact ⟨fun hxz ↦ h.symm.trans hxz, fun hyz ↦ h.trans hyz⟩
+
 /-- Distance-`k` relation `{(x, y) : X × X | G.edist x y ≤ k}` of `G : SimpleGraph X`. -/
 def distRelSet (G : SimpleGraph X) (k : ℕ) : Set (X × X) := {p : X × X | G.edist p.1 p.2 ≤ k}
+
 theorem distRelSet_def (G : SimpleGraph X) (k : ℕ) : G.distRelSet k = {p | G.edist p.1 p.2 ≤ k} :=
   rfl
+
 @[simp, grind =] theorem mem_distRelSet {G : SimpleGraph X} {k : ℕ} {x y : X} :
     (x, y) ∈ G.distRelSet k ↔ G.edist x y ≤ k := Iff.rfl
+
 @[simp, grind =] theorem distRelSet_zero (G : SimpleGraph X) : G.distRelSet 0 = Set.diagonal X := by
   ext ⟨x, y⟩; simp [distRelSet_def]
+
 /-- `G.distRelSet 1` equals `Set.diagonal X ∪ G.adjSet`. -/
 theorem distRelSet_one (G : SimpleGraph X) : G.distRelSet 1 = Set.diagonal X ∪ G.adjSet := by
   ext ⟨x, y⟩
@@ -656,26 +721,34 @@ theorem distRelSet_one (G : SimpleGraph X) : G.distRelSet 1 = Set.diagonal X ∪
   · rcases h with rfl | hadj
     · simp
     · exact (edist_eq_one_iff_adj.mpr hadj).le
+
 theorem distRelSet_mono {G : SimpleGraph X} {k l : ℕ} (h : k ≤ l) :
     G.distRelSet k ⊆ G.distRelSet l := by
   rintro ⟨x, y⟩ hp; rw [mem_distRelSet] at hp ⊢; exact hp.trans (Nat.cast_le.mpr h)
+
 theorem distRelSet_subset_equivRelSet (G : SimpleGraph X) (k : ℕ) :
     G.distRelSet k ⊆ G.equivRelSet :=
   fun _ hp ↦ G.mem_equivRelSet_iff_edist_lt_top.mpr (hp.trans_lt (WithTop.coe_lt_top k))
+
 /-- `⋃ k : ℕ, G.distRelSet k` equals `G.equivRelSet`. -/
 theorem iUnion_distRelSet_eq_equivRelSet (G : SimpleGraph X) :
     (⋃ k : ℕ, G.distRelSet k) = G.equivRelSet := by
   ext ⟨x, y⟩; simp only [Set.mem_iUnion, mem_distRelSet, mem_equivRelSet_iff_edist_lt_top]
   refine ⟨fun ⟨k, hk⟩ ↦ hk.trans_lt (WithTop.coe_lt_top k), fun h ↦ ?_⟩
   lift G.edist x y to ℕ using h.ne with k; exact ⟨k, le_rfl⟩
+
 /-- Closed metric ball `{y : X | G.edist y x ≤ k}` of radius `k : ℕ` around `x : X`. -/
 def vertexMetricBall (G : SimpleGraph X) (k : ℕ) (x : X) : Set X := {y : X | G.edist y x ≤ k}
+
 theorem vertexMetricBall_def (G : SimpleGraph X) (k : ℕ) (x : X) :
     G.vertexMetricBall k x = {y | G.edist y x ≤ k} := rfl
+
 @[simp, grind =] theorem mem_vertexMetricBall {G : SimpleGraph X} {k : ℕ} {x y : X} :
     y ∈ G.vertexMetricBall k x ↔ G.edist y x ≤ k := Iff.rfl
+
 @[simp, grind =] theorem vertexMetricBall_zero (G : SimpleGraph X) (x : X) :
     G.vertexMetricBall 0 x = {x} := by ext y; simp [vertexMetricBall_def]
+
 /-- Decomposition of `G.edist x y ≤ k + 1` via `insert x (G.neighborSet x)`. -/
 theorem edist_le_add_one_iff_exists_mem_insert_neighborSet {G : SimpleGraph X} {x y : X} {k : ℕ} :
     G.edist x y ≤ ((k + 1 : ℕ) : ℕ∞) ↔
@@ -697,6 +770,7 @@ theorem edist_le_add_one_iff_exists_mem_insert_neighborSet {G : SimpleGraph X} {
     · refine (G.edist_triangle (v := z)).trans ?_
       rw [Nat.cast_add, Nat.cast_one, add_comm (k : ℕ∞) 1]
       exact add_le_add (G.edist_le_one_iff_adj_or_eq.mpr (Or.inl hadj)) hzy
+
 /-- In any graph `G` with finite neighbor sets, every `{y | G.edist x y ≤ k}` is finite. -/
 theorem finite_edist_le_of_finite_neighborSet {G : SimpleGraph X}
     (hfin : ∀ x : X, (G.neighborSet x).Finite) (k : ℕ) (x : X) :
@@ -710,6 +784,7 @@ theorem finite_edist_le_of_finite_neighborSet {G : SimpleGraph X}
     refine (((hfin x).insert x).biUnion fun z _ ↦ ih z).subset fun y hy ↦ ?_
     obtain ⟨z, hz, hzy⟩ := edist_le_add_one_iff_exists_mem_insert_neighborSet.mp hy
     exact mem_biUnion hz hzy
+
 /-- If `G` has degree at most `d`, `{y : X | G.edist x y ≤ k}` has `encard ≤ (d + 1) ^ k`. -/
 theorem encard_verticalSection_edist_le_pow {G : SimpleGraph X} {d : ℕ}
     (hd : ∀ x : X, (G.neighborSet x).encard ≤ d) (k : ℕ) (x : X) :
@@ -746,6 +821,7 @@ theorem encard_verticalSection_edist_le_pow {G : SimpleGraph X} {d : ℕ}
       _ ≤ ∑ _z ∈ hfin_nb.toFinset, (d + 1) ^ k := Finset.sum_le_sum fun z _ ↦ hcard_sec z
       _ = hfin_nb.toFinset.card * (d + 1) ^ k := by rw [Finset.sum_const, smul_eq_mul]
       _ ≤ (d + 1) * (d + 1) ^ k := Nat.mul_le_mul_right _ hcard_nb
+
 /-- If `G` has degree at most `d`, `{y : X | G.edist x y ≤ k}` has `encard ≤ (d + 1) ^ (k + 1)`. -/
 theorem encard_verticalSection_edist_le {G : SimpleGraph X} {d : ℕ}
     (hd : ∀ x : X, (G.neighborSet x).encard ≤ d) (k : ℕ) (x : X) :
@@ -767,23 +843,29 @@ theorem IsBorelGraph.measurableSet_reflAdjSet {G : SimpleGraph X} (hG : G.IsBore
   rw [reflAdjSet_def]
   exact (Measurable.measurableSet_eq_of_standardBorel measurable_fst measurable_snd).union
     hG.measurableSet_adj
+
 /-- Canonical Borel orientation `{(x₁, x₂) | G.Adj x₁ x₂ ∧ BorelLT x₁ x₂}` of `G`. -/
 def borelOrientation (G : SimpleGraph X) : Set (X × X) :=
   {p : X × X | G.Adj p.1 p.2 ∧ BorelLT p.1 p.2}
+
 theorem borelOrientation_def (G : SimpleGraph X) :
     G.borelOrientation = {p : X × X | G.Adj p.1 p.2 ∧ BorelLT p.1 p.2} := rfl
+
 @[simp, grind =] theorem mem_borelOrientation {G : SimpleGraph X} {p : X × X} :
     p ∈ G.borelOrientation ↔ G.Adj p.1 p.2 ∧ BorelLT p.1 p.2 := Iff.rfl
+
 /-- If `G` is a Borel graph on a standard Borel space `X`, `G.borelOrientation` is measurable. -/
 theorem IsBorelGraph.measurableSet_borelOrientation {G : SimpleGraph X} (hG : G.IsBorelGraph) :
     MeasurableSet G.borelOrientation := by
   rw [borelOrientation_def, Set.ofPred_and]
   exact hG.measurableSet_adj.inter (Measurable.measurableSet_borelLT measurable_fst measurable_snd)
+
 /-- `G.borelOrientation` is disjoint from `Prod.swap '' G.borelOrientation`. -/
 theorem disjoint_borelOrientation_swap (G : SimpleGraph X) :
     Disjoint G.borelOrientation (Prod.swap '' G.borelOrientation) := by
   rw [Set.disjoint_iff]
   rintro ⟨x, y⟩ ⟨⟨_, hlt⟩, ⟨⟨_, _⟩, ⟨_, hlt'⟩, hswap⟩⟩; cases hswap; exact borelLT_asymm hlt hlt'
+
 /-- `G.borelOrientation ∪ Prod.swap '' G.borelOrientation` equals `G.adjSet`. -/
 theorem borelOrientation_union_swap (G : SimpleGraph X) :
     G.borelOrientation ∪ Prod.swap '' G.borelOrientation = G.adjSet := by
@@ -794,6 +876,7 @@ theorem borelOrientation_union_swap (G : SimpleGraph X) :
     · exact Or.inl ⟨hadj, hlt⟩
     · exact False.elim (G.loopless.irrefl x hadj)
     · exact Or.inr ⟨y, x, ⟨hadj.symm, hgt⟩, rfl, rfl⟩
+
 /-- For adjacent `x₀, x₁` in `G`, `({(x₀, x₁), (x₁, x₀)} ∩ G.borelOrientation).encard = 1`. -/
 theorem encard_pair_inter_borelOrientation_eq_one {G : SimpleGraph X} {x₀ x₁ : X}
     (hadj : G.Adj x₀ x₁) :
@@ -812,31 +895,39 @@ theorem encard_pair_inter_borelOrientation_eq_one {G : SimpleGraph X} {x₀ x₁
       · rintro ⟨rfl | rfl, -, hp⟩; exacts [False.elim (borelLT_asymm hgt hp), rfl]
       · rintro rfl; exact ⟨Or.inr rfl, hadj.symm, hgt⟩
     rw [heq, Set.encard_singleton]
+
 /-- The `i`-th canonical Borel neighbor function `G.borelNeighborFn d i : X → X` (`i : Fin d`). -/
 noncomputable def borelNeighborFn [Nonempty X] (G : SimpleGraph X) (d : ℕ) (i : Fin d) : X → X :=
   borelSectionFn G.adjSet d i
+
 theorem borelNeighborFn_def [Nonempty X] (G : SimpleGraph X) (d : ℕ) (i : Fin d) :
     G.borelNeighborFn d i = borelSectionFn G.adjSet d i := rfl
+
 /-- If `G` is a Borel graph of degree at most `d`, each `G.borelNeighborFn d i` is measurable. -/
 theorem IsBorelGraph.measurable_borelNeighborFn [Nonempty X] {G : SimpleGraph X}
     (hG : G.IsBorelGraph) {d : ℕ} (hd : ∀ x : X, (G.neighborSet x).encard ≤ d) (i : Fin d) :
     Measurable (G.borelNeighborFn d i) := hG.measurableSet_adjSet.measurable_borelSectionFn hd i
+
 /-- For `x` with nonempty `G.neighborSet x` in `G` of degree at most `d`,
 `Set.range (fun i : Fin d ↦ G.borelNeighborFn d i x) = G.neighborSet x`. -/
 theorem range_borelNeighborFn_eq_neighborSet [Nonempty X] {G : SimpleGraph X} {d : ℕ}
     (hd : ∀ x : X, (G.neighborSet x).encard ≤ d) {x : X} (hne : (G.neighborSet x).Nonempty) :
     Set.range (fun i : Fin d ↦ G.borelNeighborFn d i x) = G.neighborSet x :=
   range_borelSectionFn_eq_verticalSection hd (verticalSection_nonempty_iff.mp hne)
+
 /-- The `i`-th canonical Borel closed `1`-ball map `G.borelBallOneFn d i : X → X` (`i ≤ d`). -/
 noncomputable def borelBallOneFn [Nonempty X] (G : SimpleGraph X) (d : ℕ) (i : Fin (d + 1)) :
     X → X := borelSectionFn G.reflAdjSet (d + 1) i
+
 theorem borelBallOneFn_def [Nonempty X] (G : SimpleGraph X) (d : ℕ) (i : Fin (d + 1)) :
     G.borelBallOneFn d i = borelSectionFn G.reflAdjSet (d + 1) i := rfl
+
 /-- If `G` is a Borel graph of degree at most `d`, each `G.borelBallOneFn d i` is measurable. -/
 theorem IsBorelGraph.measurable_borelBallOneFn [Nonempty X] {G : SimpleGraph X}
     (hG : G.IsBorelGraph) {d : ℕ} (hd : ∀ x : X, (G.neighborSet x).encard ≤ d)
     (i : Fin (d + 1)) : Measurable (G.borelBallOneFn d i) :=
   hG.measurableSet_reflAdjSet.measurable_borelSectionFn (encard_verticalSection_reflAdjSet_le hd) i
+
 /-- For every `x : X` in `G` of degree at most `d`,
 `Set.range (fun i : Fin (d + 1) ↦ G.borelBallOneFn d i x) = insert x (G.neighborSet x)`. -/
 theorem range_borelBallOneFn_eq_insert_neighborSet [Nonempty X] {G : SimpleGraph X} {d : ℕ}
@@ -845,6 +936,7 @@ theorem range_borelBallOneFn_eq_insert_neighborSet [Nonempty X] {G : SimpleGraph
   have hx : x ∈ Prod.fst '' G.reflAdjSet := by rw [fst_image_reflAdjSet]; exact Set.mem_univ x
   rw [← verticalSection_reflAdjSet]
   exact range_borelSectionFn_eq_verticalSection (encard_verticalSection_reflAdjSet_le hd) hx
+
 /-- **Locally finite Borel graph distance-ball measurability (`k : ℕ`)**: for any locally finite
 Borel graph `G` on a standard Borel space `X`, `{p : X × X | G.edist p.1 p.2 ≤ k}` is measurable. -/
 theorem IsLocallyFiniteBorelGraph.measurableSet_edist_le_nat {G : SimpleGraph X}
@@ -871,6 +963,7 @@ theorem IsLocallyFiniteBorelGraph.measurableSet_edist_le_nat {G : SimpleGraph X}
         fun ⟨_, _, z, ⟨hz, hzy⟩, hpair⟩ ↦ ?_⟩
       cases hpair; exact ⟨z, hz.imp (fun h ↦ h.symm) id, hzy⟩
     rw [heq]; exact hQm.fst_image_of_countable_verticalSection hQcnt
+
 /-- For any locally finite Borel graph `G` on a standard Borel space `X` and `r : ℕ∞`,
 `{p : X × X | G.edist p.1 p.2 ≤ r}` is measurable in `X × X`. -/
 theorem IsLocallyFiniteBorelGraph.measurableSet_edist_le {G : SimpleGraph X}
@@ -882,6 +975,7 @@ theorem IsLocallyFiniteBorelGraph.measurableSet_edist_le {G : SimpleGraph X}
       Set.eq_univ_of_forall fun p ↦ show G.edist p.1 p.2 ≤ ⊤ from le_top
     exact heq ▸ MeasurableSet.univ
   | coe k => exact hG.measurableSet_edist_le_nat k
+
 /-- For any locally finite Borel graph `G` on a standard Borel space `X`, `G.reachableSetoid` is a
 Borel equivalence relation. -/
 theorem IsLocallyFiniteBorelGraph.isBorel_reachableSetoid {G : SimpleGraph X}
@@ -889,6 +983,7 @@ theorem IsLocallyFiniteBorelGraph.isBorel_reachableSetoid {G : SimpleGraph X}
   rw [Setoid.isBorel_iff]; change MeasurableSet G.equivRelSet
   rw [← G.iUnion_distRelSet_eq_equivRelSet]
   exact MeasurableSet.iUnion fun k ↦ hG.measurableSet_edist_le_nat k
+
 /-- For any locally finite Borel graph `G` on a standard Borel space `X` and `r : ℕ∞`,
 `{p : X × X | G.edist p.1 p.2 = r}` is measurable in `X × X`. -/
 theorem IsLocallyFiniteBorelGraph.measurableSet_edist_eq {G : SimpleGraph X}
@@ -916,6 +1011,7 @@ theorem IsLocallyFiniteBorelGraph.measurableSet_edist_eq {G : SimpleGraph X}
             fun h ↦ ENat.top_ne_natCast _ (top_le_iff.mp h.1).symm
         | coe m => simp only [ENat.natCast_inj, ENat.natCast_le_natCast]; omega
       rw [heq]; exact (hG.measurableSet_edist_le_nat (k + 1)).diff (hG.measurableSet_edist_le_nat k)
+
 /-- For any locally finite Borel graph `G` on a standard Borel space `X`,
 `fun p : X × X ↦ G.edist p.1 p.2` is measurable. -/
 theorem IsLocallyFiniteBorelGraph.measurable_edist {G : SimpleGraph X}
@@ -924,6 +1020,7 @@ theorem IsLocallyFiniteBorelGraph.measurable_edist {G : SimpleGraph X}
   have heq : (fun p : X × X ↦ G.edist p.1 p.2) ⁻¹' S =
       ⋃ e ∈ S, {p : X × X | G.edist p.1 p.2 = e} := by ext p; simp
   rw [heq]; exact MeasurableSet.biUnion (Set.to_countable S) fun e _ ↦ hG.measurableSet_edist_eq e
+
 /-- For any locally finite Borel graph `G` on a standard Borel space `X`, `G.reachableSetoid` is a
 countable Borel equivalence relation. -/
 theorem IsLocallyFiniteBorelGraph.isCountableBorel_reachableSetoid {G : SimpleGraph X}
@@ -934,37 +1031,45 @@ theorem IsLocallyFiniteBorelGraph.isCountableBorel_reachableSetoid {G : SimpleGr
     rw [← G.iUnion_distRelSet_eq_equivRelSet]; simp
   rw [hcov]; exact Set.countable_iUnion fun k ↦
     (finite_edist_le_of_finite_neighborSet hG.finite_neighborSet k x).countable
+
 /-- Bounded-degree specialization: `{p : X × X | G.edist p.1 p.2 ≤ k}` is measurable. -/
 theorem IsBorelGraph.measurableSet_edist_le {G : SimpleGraph X} (hG : G.IsBorelGraph) {d : ℕ}
     (hd : ∀ x : X, (G.neighborSet x).encard ≤ d) (k : ℕ) :
     MeasurableSet {p : X × X | G.edist p.1 p.2 ≤ (k : ℕ)} :=
   (hG.isLocallyFiniteBorelGraph_of_hasBoundedDegree
     (hasBoundedDegree_iff.mpr hd)).measurableSet_edist_le_nat k
+
 /-- Bounded-degree specialization: `{p : X × X | G.edist p.1 p.2 = k}` is measurable. -/
 theorem IsBorelGraph.measurableSet_edist_eq_coe {G : SimpleGraph X} (hG : G.IsBorelGraph) {d : ℕ}
     (hd : ∀ x : X, (G.neighborSet x).encard ≤ d) (k : ℕ) :
     MeasurableSet {p : X × X | G.edist p.1 p.2 = (k : ℕ)} :=
   (hG.isLocallyFiniteBorelGraph_of_hasBoundedDegree
     (hasBoundedDegree_iff.mpr hd)).measurableSet_edist_eq k
+
 /-- Bounded-degree specialization: `G.reachableSetoid` is Borel. -/
 theorem IsBorelGraph.isBorel_reachableSetoid {G : SimpleGraph X} (hG : G.IsBorelGraph) {d : ℕ}
     (hd : ∀ x : X, (G.neighborSet x).encard ≤ d) : G.reachableSetoid.IsBorel :=
   (hG.isLocallyFiniteBorelGraph_of_hasBoundedDegree
     (hasBoundedDegree_iff.mpr hd)).isBorel_reachableSetoid
+
 /-- Bounded-degree specialization: `fun p : X × X ↦ G.edist p.1 p.2` is measurable. -/
 theorem IsBorelGraph.measurable_edist {G : SimpleGraph X} (hG : G.IsBorelGraph) {d : ℕ}
     (hd : ∀ x : X, (G.neighborSet x).encard ≤ d) : Measurable (fun p : X × X ↦ G.edist p.1 p.2) :=
   (hG.isLocallyFiniteBorelGraph_of_hasBoundedDegree (hasBoundedDegree_iff.mpr hd)).measurable_edist
+
 /-- Lusin–Novikov Borel enumeration of `G.reachableComponent x` for degree bound `d : ℕ`. -/
 noncomputable def borelComponentEnum (G : SimpleGraph X) (d : ℕ) (k : ℕ) (x : X) : X :=
   have : Nonempty X := ⟨x⟩
   countableUnionSectionFn G.distRelSet (fun n : ℕ ↦ (d + 1) ^ (n + 1)) k x
+
 theorem borelComponentEnum_def (G : SimpleGraph X) (d : ℕ) (k : ℕ) (x : X) :
     G.borelComponentEnum d k x =
       @countableUnionSectionFn X X _ _ ⟨x⟩ G.distRelSet (fun n : ℕ ↦ (d + 1) ^ (n + 1)) k x := rfl
+
 theorem borelComponentEnum_eq [Nonempty X] (G : SimpleGraph X) (d : ℕ) (k : ℕ) :
     G.borelComponentEnum d k =
       countableUnionSectionFn G.distRelSet (fun n : ℕ ↦ (d + 1) ^ (n + 1)) k := rfl
+
 /-- If `G` is Borel of degree at most `d`, each `G.borelComponentEnum d k` is measurable. -/
 theorem IsBorelGraph.measurable_borelComponentEnum {G : SimpleGraph X} (hG : G.IsBorelGraph)
     {d : ℕ} (hd : ∀ x : X, (G.neighborSet x).encard ≤ d) (k : ℕ) :
@@ -974,6 +1079,7 @@ theorem IsBorelGraph.measurable_borelComponentEnum {G : SimpleGraph X} (hG : G.I
       (fun n ↦ hG.measurableSet_edist_le hd n)
       (fun n x ↦ G.encard_verticalSection_edist_le hd n x) k
   · intro _ _; convert MeasurableSet.empty; ext x; exact False.elim (hne ⟨x⟩)
+
 /-- If `G` has vertex degrees bounded by `d`, `Set.range (fun k ↦ G.borelComponentEnum d k x)`
 equals `G.reachableComponent x`. -/
 theorem range_borelComponentEnum_eq_reachableComponent {G : SimpleGraph X} {d : ℕ}
@@ -986,6 +1092,7 @@ theorem range_borelComponentEnum_eq_reachableComponent {G : SimpleGraph X} {d : 
   rw [range_countableUnionSectionFn_eq_verticalSection (R := G.distRelSet)
     (fun n y ↦ G.encard_verticalSection_edist_le hd n y) hx]
   ext y; simp [G.iUnion_distRelSet_eq_equivRelSet]
+
 /-- Bounded-degree specialization: `G.reachableSetoid` is countable Borel. -/
 theorem IsBorelGraph.isCountableBorel_reachableSetoid {G : SimpleGraph X} (hG : G.IsBorelGraph)
     {d : ℕ} (hd : ∀ x : X, (G.neighborSet x).encard ≤ d) : G.reachableSetoid.IsCountableBorel :=
@@ -999,6 +1106,7 @@ namespace Descriptive
 theorem exists_not_isBorelGraph :
     ∃ m : MeasurableSpace ℤ, ¬ @SimpleGraph.IsBorelGraph ℤ m intSingleEdgeGraph :=
   ⟨⊥, not_isBorelGraph_intSingleEdgeGraph_bot⟩
+
 /-- Positive `[Nontrivial]` witness on `ℤ`: `intSingleEdgeGraph.borelOrientation` is nonempty. -/
 theorem nonempty_borelOrientation_intSingleEdgeGraph :
     intSingleEdgeGraph.borelOrientation.Nonempty := by
@@ -1007,10 +1115,12 @@ theorem nonempty_borelOrientation_intSingleEdgeGraph :
   · exact ⟨(0, 1), SimpleGraph.mem_borelOrientation.mpr ⟨hadj, hlt⟩⟩
   · omega
   · exact ⟨(1, 0), SimpleGraph.mem_borelOrientation.mpr ⟨hadj.symm, hgt⟩⟩
+
 /-- Measurability witness on `ℤ`: `intSingleEdgeGraph.borelOrientation` is measurable. -/
 theorem measurableSet_borelOrientation_intSingleEdgeGraph :
     MeasurableSet intSingleEdgeGraph.borelOrientation :=
   isBorelGraph_intSingleEdgeGraph.measurableSet_borelOrientation
+
 /-- Locally finite witness on `ℤ`: `intSingleEdgeGraph.reachableSetoid` is countable Borel. -/
 theorem isCountableBorel_reachableSetoid_intSingleEdgeGraph :
     intSingleEdgeGraph.reachableSetoid.IsCountableBorel :=

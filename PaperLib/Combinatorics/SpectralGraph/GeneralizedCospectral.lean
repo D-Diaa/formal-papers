@@ -71,20 +71,26 @@ variable {V W U : Type*} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
 /-- Two finite simple graphs are **cospectral** if their real adjacency charpolys coincide. -/
 def AreCospectral (G : SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj]
     [DecidableRel H.Adj] : Prop := (G.adjMatrix ℝ).charpoly = (H.adjMatrix ℝ).charpoly
+
 theorem areCospectral_def (G : SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj]
     [DecidableRel H.Adj] :
     G.AreCospectral H ↔ (G.adjMatrix ℝ).charpoly = (H.adjMatrix ℝ).charpoly := Iff.rfl
+
 theorem AreCospectral.refl (G : SimpleGraph V) [DecidableRel G.Adj] : G.AreCospectral G := by
   rw [areCospectral_def]
+
 @[symm] theorem AreCospectral.symm {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj]
     [DecidableRel H.Adj] (h : G.AreCospectral H) : H.AreCospectral G := by
   rw [areCospectral_def] at h ⊢; exact h.symm
+
 @[trans] theorem AreCospectral.trans {G : SimpleGraph V} {H : SimpleGraph W} {K : SimpleGraph U}
     [DecidableRel G.Adj] [DecidableRel H.Adj] [DecidableRel K.Adj]
     (hGH : G.AreCospectral H) (hHK : H.AreCospectral K) : G.AreCospectral K := by
   rw [areCospectral_def] at hGH hHK ⊢; exact hGH.trans hHK
+
 theorem Iso.areCospectral {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj]
     [DecidableRel H.Adj] (e : G ≃g H) : G.AreCospectral H := e.charpoly_adjMatrix_eq ℝ
+
 /-- Cospectrality is equivalent to equality of integer adjacency characteristic polynomials. -/
 theorem areCospectral_iff_charpoly_int (G : SimpleGraph V) (H : SimpleGraph W)
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
@@ -92,6 +98,7 @@ theorem areCospectral_iff_charpoly_int (G : SimpleGraph V) (H : SimpleGraph W)
   rw [areCospectral_def, ← charpoly_adjMatrix_map G (Int.castRingHom ℝ),
     ← charpoly_adjMatrix_map H (Int.castRingHom ℝ)]
   exact (Polynomial.map_injective (Int.castRingHom ℝ) Int.cast_injective).eq_iff
+
 /-- Cospectrality is equivalent to equality of rational adjacency characteristic polynomials. -/
 theorem areCospectral_iff_charpoly_rat (G : SimpleGraph V) (H : SimpleGraph W)
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
@@ -99,6 +106,7 @@ theorem areCospectral_iff_charpoly_rat (G : SimpleGraph V) (H : SimpleGraph W)
   rw [areCospectral_def, ← charpoly_adjMatrix_map G (Rat.castHom ℝ),
     ← charpoly_adjMatrix_map H (Rat.castHom ℝ)]
   exact (Polynomial.map_injective (Rat.castHom ℝ) Rat.cast_injective).eq_iff
+
 /-- Cospectrality is equivalent to equality of real spectrum multisets. -/
 theorem areCospectral_iff_spectrumMultiset_eq (G : SimpleGraph V) (H : SimpleGraph W)
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
@@ -113,10 +121,12 @@ theorem areCospectral_iff_spectrumMultiset_eq (G : SimpleGraph V) (H : SimpleGra
     _ = (H.adjMatrix ℝ).charpoly := by
           rw [H.charpoly_adjMatrix_real_eq_prod, H.spectrumMultiset_eq_map_adjEigenvalues,
             Multiset.map_map]; rfl
+
 /-- Cospectral finite simple graphs have the same number of vertices. -/
 theorem AreCospectral.card_eq {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj]
     [DecidableRel H.Adj] (h : G.AreCospectral H) : Fintype.card V = Fintype.card W := by
   simpa [Matrix.charpoly_natDegree_eq_dim] using congrArg Polynomial.natDegree h
+
 /-- Cospectral finite simple graphs have equal eigenvalue multiplicities at every `μ : ℝ`. -/
 theorem AreCospectral.eigenvalueMultiplicity_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreCospectral H) (μ : ℝ) :
@@ -134,12 +144,14 @@ theorem AreCospectral.sum (h₁ : G₁.AreCospectral H₁) (h₂ : G₂.AreCospe
     (G₁ ⊕g G₂).AreCospectral (H₁ ⊕g H₂) := by
   rw [areCospectral_def, charpoly_adjMatrix_sum, charpoly_adjMatrix_sum]
   rw [areCospectral_def] at h₁ h₂; rw [h₁, h₂]
+
 /-- Left cancellation of a cospectral summand in a disjoint union. -/
 theorem AreCospectral.of_sum_left (hsum : (G₁ ⊕g G₂).AreCospectral (H₁ ⊕g H₂))
     (h₁ : G₁.AreCospectral H₁) : G₂.AreCospectral H₂ := by
   rw [areCospectral_def] at h₁ ⊢
   rw [areCospectral_def, charpoly_adjMatrix_sum, charpoly_adjMatrix_sum, h₁] at hsum
   exact mul_left_cancel₀ (Matrix.charpoly_monic _).ne_zero hsum
+
 /-- Right cancellation of a cospectral summand in a disjoint union. -/
 theorem AreCospectral.of_sum_right (hsum : (G₁ ⊕g G₂).AreCospectral (H₁ ⊕g H₂))
     (h₂ : G₂.AreCospectral H₂) : G₁.AreCospectral H₁ := by
@@ -151,32 +163,41 @@ end CospectralSum
 /-- `G` and `H` are **generalized cospectral** if both `G, H` and `Gᶜ, Hᶜ` are cospectral. -/
 def AreGeneralizedCospectral (G : SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj]
     [DecidableRel H.Adj] : Prop := G.AreCospectral H ∧ Gᶜ.AreCospectral Hᶜ
+
 theorem areGeneralizedCospectral_def (G : SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj]
     [DecidableRel H.Adj] :
     G.AreGeneralizedCospectral H ↔ G.AreCospectral H ∧ Gᶜ.AreCospectral Hᶜ := Iff.rfl
+
 @[grind =] theorem areGeneralizedCospectral_iff (G : SimpleGraph V) (H : SimpleGraph W)
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
     G.AreGeneralizedCospectral H ↔ G.AreCospectral H ∧ Gᶜ.AreCospectral Hᶜ := Iff.rfl
+
 theorem AreGeneralizedCospectral.areCospectral {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreGeneralizedCospectral H) :
     G.AreCospectral H := h.1
+
 theorem AreGeneralizedCospectral.compl {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreGeneralizedCospectral H) :
     Gᶜ.AreGeneralizedCospectral Hᶜ := ⟨h.2, by simpa [compl_compl] using h.1⟩
+
 /-- Complements `Gᶜ, Hᶜ` are generalized cospectral if and only if `G, H` are. -/
 @[simp, grind =] theorem areGeneralizedCospectral_compl_iff (G : SimpleGraph V) (H : SimpleGraph W)
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
     Gᶜ.AreGeneralizedCospectral Hᶜ ↔ G.AreGeneralizedCospectral H :=
   ⟨fun h ↦ by simpa [compl_compl] using h.compl, AreGeneralizedCospectral.compl⟩
+
 theorem AreGeneralizedCospectral.refl (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.AreGeneralizedCospectral G := ⟨.refl G, .refl Gᶜ⟩
+
 @[symm] theorem AreGeneralizedCospectral.symm {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreGeneralizedCospectral H) :
     H.AreGeneralizedCospectral G := ⟨h.1.symm, h.2.symm⟩
+
 @[trans] theorem AreGeneralizedCospectral.trans {G : SimpleGraph V} {H : SimpleGraph W}
     {K : SimpleGraph U} [DecidableRel G.Adj] [DecidableRel H.Adj] [DecidableRel K.Adj]
     (hGH : G.AreGeneralizedCospectral H) (hHK : H.AreGeneralizedCospectral K) :
     G.AreGeneralizedCospectral K := ⟨hGH.1.trans hHK.1, hGH.2.trans hHK.2⟩
+
 /-- Isomorphic finite simple graphs are generalized cospectral. -/
 theorem Iso.areGeneralizedCospectral {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj]
     [DecidableRel H.Adj] (e : G ≃g H) :
@@ -185,15 +206,19 @@ theorem Iso.areGeneralizedCospectral {G : SimpleGraph V} {H : SimpleGraph W} [De
 /-- `H` is a **generalized cospectral mate** of `G` if `G, H` are generalized cospectral and `≇`. -/
 def IsGeneralizedCospectralMate (G : SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj]
     [DecidableRel H.Adj] : Prop := G.AreGeneralizedCospectral H ∧ IsEmpty (G ≃g H)
+
 theorem isGeneralizedCospectralMate_def (G : SimpleGraph V) (H : SimpleGraph W)
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
     G.IsGeneralizedCospectralMate H ↔ G.AreGeneralizedCospectral H ∧ IsEmpty (G ≃g H) := Iff.rfl
+
 @[grind =] theorem isGeneralizedCospectralMate_iff (G : SimpleGraph V) (H : SimpleGraph W)
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
     G.IsGeneralizedCospectralMate H ↔ G.AreGeneralizedCospectral H ∧ IsEmpty (G ≃g H) := Iff.rfl
+
 theorem IsGeneralizedCospectralMate.symm {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.IsGeneralizedCospectralMate H) :
     H.IsGeneralizedCospectralMate G := ⟨h.1.symm, ⟨fun e ↦ h.2.false e.symm⟩⟩
+
 theorem IsGeneralizedCospectralMate.compl {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.IsGeneralizedCospectralMate H) :
     Gᶜ.IsGeneralizedCospectralMate Hᶜ :=
@@ -202,15 +227,18 @@ theorem IsGeneralizedCospectralMate.compl {G : SimpleGraph V} {H : SimpleGraph W
 /-- `G` is **determined by its spectrum** (DS) over canonical finite carriers `Fin m`. -/
 def IsDeterminedBySpectrum (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∀ ⦃m : ℕ⦄ (H : SimpleGraph (Fin m)) [DecidableRel H.Adj], G.AreCospectral H → Nonempty (G ≃g H)
+
 theorem isDeterminedBySpectrum_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsDeterminedBySpectrum ↔ ∀ ⦃m : ℕ⦄ (H : SimpleGraph (Fin m)) [DecidableRel H.Adj],
       G.AreCospectral H → Nonempty (G ≃g H) := Iff.rfl
+
 theorem IsDeterminedBySpectrum.nonempty_iso {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (hG : G.IsDeterminedBySpectrum)
     (h : G.AreCospectral H) : Nonempty (G ≃g H) := by
   classical
   have iso := H.overFinIso (rfl : Fintype.card W = Fintype.card W)
   exact ⟨(hG _ (h.trans iso.areCospectral)).some.trans iso.symm⟩
+
 /-- Spectral determination (DS) is invariant under graph isomorphism. -/
 theorem Iso.isDeterminedBySpectrum_iff {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj]
     [DecidableRel H.Adj] (e : G ≃g H) : G.IsDeterminedBySpectrum ↔ H.IsDeterminedBySpectrum :=
@@ -221,19 +249,23 @@ theorem Iso.isDeterminedBySpectrum_iff {G : SimpleGraph V} {H : SimpleGraph W} [
 def IsDeterminedByGeneralizedSpectrum (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∀ ⦃m : ℕ⦄ (H : SimpleGraph (Fin m)) [DecidableRel H.Adj],
     G.AreGeneralizedCospectral H → Nonempty (G ≃g H)
+
 theorem isDeterminedByGeneralizedSpectrum_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsDeterminedByGeneralizedSpectrum ↔ ∀ ⦃m : ℕ⦄ (H : SimpleGraph (Fin m)) [DecidableRel H.Adj],
       G.AreGeneralizedCospectral H → Nonempty (G ≃g H) := Iff.rfl
+
 theorem IsDeterminedByGeneralizedSpectrum.nonempty_iso {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (hG : G.IsDeterminedByGeneralizedSpectrum)
     (h : G.AreGeneralizedCospectral H) : Nonempty (G ≃g H) := by
   classical
   have iso := H.overFinIso (rfl : Fintype.card W = Fintype.card W)
   exact ⟨(hG _ (h.trans iso.areGeneralizedCospectral)).some.trans iso.symm⟩
+
 /-- Every graph determined by its spectrum is determined by its generalized spectrum. -/
 theorem IsDeterminedBySpectrum.isDeterminedByGeneralizedSpectrum {G : SimpleGraph V}
     [DecidableRel G.Adj] (hG : G.IsDeterminedBySpectrum) :
     G.IsDeterminedByGeneralizedSpectrum := fun _ H _ hgcos ↦ hG H hgcos.1
+
 /-- `Gᶜ` is determined by its generalized spectrum if and only if `G` is. -/
 @[simp, grind =] theorem isDeterminedByGeneralizedSpectrum_compl_iff (G : SimpleGraph V)
     [DecidableRel G.Adj] :
@@ -241,6 +273,7 @@ theorem IsDeterminedBySpectrum.isDeterminedByGeneralizedSpectrum {G : SimpleGrap
   ⟨fun hGc _ H _ hgcos ↦ ⟨by simpa [compl_compl] using isoCompl (hGc Hᶜ hgcos.compl).some⟩,
    fun hG _ H _ hgcos ↦ ⟨by
      simpa [compl_compl] using isoCompl (hG Hᶜ (by simpa [compl_compl] using hgcos.compl)).some⟩⟩
+
 /-- Generalized spectral determination (DGS) is invariant under graph isomorphism. -/
 theorem Iso.isDeterminedByGeneralizedSpectrum_iff {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (e : G ≃g H) :
@@ -260,6 +293,7 @@ theorem isDeterminedBySpectrum_iff_forall (G : SimpleGraph V) [DecidableRel G.Ad
   refine ⟨fun hG W _ _ H _ h ↦ hG.nonempty_iso h, fun h m H _ hcos ↦ ?_⟩; classical
   have iso := Iso.comap Equiv.ulift.{w} H
   exact ⟨(h _ (hcos.trans iso.symm.areCospectral)).some.trans iso⟩
+
 /-- Universe-polymorphic characterization of `IsDeterminedByGeneralizedSpectrum` across `w`. -/
 theorem isDeterminedByGeneralizedSpectrum_iff_forall (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsDeterminedByGeneralizedSpectrum ↔
@@ -268,6 +302,7 @@ theorem isDeterminedByGeneralizedSpectrum_iff_forall (G : SimpleGraph V) [Decida
   refine ⟨fun hG W _ _ H _ h ↦ hG.nonempty_iso h, fun h m H _ hcos ↦ ?_⟩; classical
   have iso := Iso.comap Equiv.ulift.{w} H
   exact ⟨(h _ (hcos.trans iso.symm.areGeneralizedCospectral)).some.trans iso⟩
+
 /-- `G` is DGS if and only if `G` admits no generalized cospectral mate in universe `w`. -/
 theorem isDeterminedByGeneralizedSpectrum_iff_forall_not_mate (G : SimpleGraph V)
     [DecidableRel G.Adj] : G.IsDeterminedByGeneralizedSpectrum ↔
@@ -284,8 +319,10 @@ variable {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
 /-- The total number `N_k(G)` of walks of length `k` in a finite simple graph `G`. -/
 def adjWalkCount (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) : ℕ :=
   ∑ u : V, ∑ v : V, ((G.adjMatrix ℕ) ^ k) u v
+
 theorem adjWalkCount_def (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) :
     G.adjWalkCount k = ∑ u : V, ∑ v : V, ((G.adjMatrix ℕ) ^ k) u v := by rfl
+
 /-- Over any semiring `R`, `(G.adjWalkCount k : R)` equals `1 ⬝ᵥ ((G.adjMatrix R ^ k) *ᵥ 1)`. -/
 @[simp] theorem adjWalkCount_cast_eq_dotProduct (G : SimpleGraph V) [DecidableRel G.Adj]
     (R : Type*) [Semiring R] (k : ℕ) :
@@ -295,15 +332,18 @@ theorem adjWalkCount_def (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) :
   refine Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun v _ ↦ ?_
   simpa using congrArg (fun M : Matrix V V R ↦ M u v)
     (map_adjMatrix_pow_ringHom G (Nat.castRingHom R) k)
+
 /-- The `0`-walk count equals the number of vertices. -/
 @[simp, grind =] theorem adjWalkCount_zero (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.adjWalkCount 0 = Fintype.card V := by simp [adjWalkCount_def, pow_zero, Matrix.one_apply]
+
 /-- The `1`-walk count equals twice the number of edges. -/
 @[simp, grind =] theorem adjWalkCount_one (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.adjWalkCount 1 = 2 * G.edgeFinset.card := by
   rw [adjWalkCount_def, pow_one, ← G.sum_degrees_eq_twice_card_edges]
   exact Finset.sum_congr rfl fun _ _ ↦ by
     simp [adjMatrix_apply, ← G.card_neighborFinset_eq_degree, neighborFinset]
+
 /-- The `2`-walk count equals the sum of squared vertex degrees. -/
 theorem adjWalkCount_two (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.adjWalkCount 2 = ∑ v : V, G.degree v ^ 2 := by
@@ -317,6 +357,7 @@ theorem adjWalkCount_two (G : SimpleGraph V) [DecidableRel G.Adj] :
     simp [adjMatrix_apply, ← G.card_neighborFinset_eq_degree, neighborFinset]
   rw [show ∑ u : V, G.adjMatrix ℕ u w = G.degree w by simpa [adjMatrix_apply, adj_comm] using hrow,
     hrow, sq]
+
 /-- Isomorphic finite simple graphs have the same `k`-walk counts for every `k`. -/
 theorem Iso.adjWalkCount_eq {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj]
     [DecidableRel H.Adj] (e : G ≃g H) (k : ℕ) : G.adjWalkCount k = H.adjWalkCount k := by
@@ -329,6 +370,7 @@ theorem Iso.adjWalkCount_eq {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRe
         rw [ih u w]; simp [adjMatrix_apply, e.map_rel_iff]
   rw [adjWalkCount_def, adjWalkCount_def]
   exact Fintype.sum_equiv e.toEquiv _ _ fun u ↦ Fintype.sum_equiv e.toEquiv _ _ fun v ↦ hpow u v
+
 /-- Walk counts are additive across disjoint unions of finite simple graphs. -/
 @[simp, grind =] theorem adjWalkCount_sum (G₁ : SimpleGraph V) (G₂ : SimpleGraph W)
     [DecidableRel G₁.Adj] [DecidableRel G₂.Adj] (k : ℕ) :
@@ -339,19 +381,24 @@ theorem Iso.adjWalkCount_eq {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRe
 /-- The formal walk generating series `W_G(z) = ∑_{k=0}^∞ N_k(G) z^k ∈ ℝ⟦X⟧` of `G`. -/
 def walkGenSeries (G : SimpleGraph V) [DecidableRel G.Adj] : PowerSeries ℝ :=
   PowerSeries.mk fun k ↦ (G.adjWalkCount k : ℝ)
+
 theorem walkGenSeries_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.walkGenSeries = PowerSeries.mk fun k ↦ (G.adjWalkCount k : ℝ) := by rfl
+
 /-- The `k`-th coefficient of `G.walkGenSeries` is `(G.adjWalkCount k : ℝ)`. -/
 @[simp, grind =] theorem coeff_walkGenSeries (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) :
     PowerSeries.coeff k G.walkGenSeries = (G.adjWalkCount k : ℝ) := PowerSeries.coeff_mk k _
+
 theorem walkGenSeries_eq_iff (G : SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj]
     [DecidableRel H.Adj] :
     G.walkGenSeries = H.walkGenSeries ↔ ∀ k : ℕ, G.adjWalkCount k = H.adjWalkCount k := by
   rw [PowerSeries.ext_iff]
   exact forall_congr' fun k ↦ by rw [coeff_walkGenSeries, coeff_walkGenSeries, Nat.cast_inj]
+
 theorem Iso.walkGenSeries_eq {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj]
     [DecidableRel H.Adj] (e : G ≃g H) : G.walkGenSeries = H.walkGenSeries :=
   (walkGenSeries_eq_iff G H).mpr e.adjWalkCount_eq
+
 /-- Walk generating series are additive across disjoint unions of finite simple graphs. -/
 @[simp, grind =] theorem walkGenSeries_sum (G₁ : SimpleGraph V) (G₂ : SimpleGraph W)
     [DecidableRel G₁.Adj] [DecidableRel G₂.Adj] :
@@ -362,30 +409,36 @@ theorem Iso.walkGenSeries_eq {G : SimpleGraph V} {H : SimpleGraph W} [DecidableR
 /-- The **main-angle weight** `w_G(μ) = 1ᵀ E_μ 1` of a finite simple graph `G` at `μ : ℝ`. -/
 noncomputable def mainAngleWeight (G : SimpleGraph V) [DecidableRel G.Adj] (μ : ℝ) : ℝ :=
   (1 : V → ℝ) ⬝ᵥ (G.spectralProj μ *ᵥ (1 : V → ℝ))
+
 theorem mainAngleWeight_def (G : SimpleGraph V) [DecidableRel G.Adj] (μ : ℝ) :
     G.mainAngleWeight μ = (1 : V → ℝ) ⬝ᵥ (G.spectralProj μ *ᵥ (1 : V → ℝ)) := by rfl
+
 /-- `G.mainAngleWeight μ` equals the squared Euclidean norm `(E_μ 1) ⬝ᵥ (E_μ 1)`. -/
 theorem mainAngleWeight_eq_dotProduct_self (G : SimpleGraph V) [DecidableRel G.Adj] (μ : ℝ) :
     G.mainAngleWeight μ =
       (G.spectralProj μ *ᵥ (1 : V → ℝ)) ⬝ᵥ (G.spectralProj μ *ᵥ (1 : V → ℝ)) := by
   conv_lhs => rw [mainAngleWeight_def, ← G.spectralProj_mul_self μ, ← Matrix.mulVec_mulVec,
     Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, G.spectralProj_transpose]
+
 /-- Every main-angle weight `G.mainAngleWeight μ` is nonnegative. -/
 theorem mainAngleWeight_nonneg (G : SimpleGraph V) [DecidableRel G.Adj] (μ : ℝ) :
     0 ≤ G.mainAngleWeight μ := by
   rw [mainAngleWeight_eq_dotProduct_self, dotProduct]
   exact Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
+
 theorem mainAngleWeight_eq_zero_of_notMem (G : SimpleGraph V) [DecidableRel G.Adj] {μ : ℝ}
     (hμ : μ ∉ G.spectrumMultiset) : G.mainAngleWeight μ = 0 := by
   rw [mainAngleWeight_def,
     G.spectralProj_eq_zero_of_notMem (by simpa [spectrumMultiset_def] using hμ),
     Matrix.zero_mulVec, dotProduct_zero]
+
 theorem mainAngleWeight_eq_zero_iff (G : SimpleGraph V) [DecidableRel G.Adj] (μ : ℝ) :
     G.mainAngleWeight μ = 0 ↔ G.spectralProj μ *ᵥ (1 : V → ℝ) = 0 := by
   rw [mainAngleWeight_eq_dotProduct_self, dotProduct,
     Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ mul_self_nonneg _)]
   exact ⟨fun h ↦ funext fun v ↦ mul_self_eq_zero.mp (h v (Finset.mem_univ v)),
     fun h v _ ↦ by rw [h, Pi.zero_apply, mul_zero]⟩
+
 /-- `μ` has nonzero main-angle weight in `G` if and only if `μ` is a main eigenvalue of `G`. -/
 theorem mainAngleWeight_ne_zero_iff_isMainEigenvalue (G : SimpleGraph V) [DecidableRel G.Adj]
     (μ : ℝ) : G.mainAngleWeight μ ≠ 0 ↔ G.IsMainEigenvalue μ := by
@@ -396,11 +449,13 @@ theorem mainAngleWeight_ne_zero_iff_isMainEigenvalue (G : SimpleGraph V) [Decida
     rw [← G.spectralProj_mulVec_eq_self hmul, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
       G.spectralProj_transpose, (G.mainAngleWeight_eq_zero_iff μ).mp hzero, zero_dotProduct]
   simpa [dotProduct] using hdot
+
 /-- `μ` has positive main-angle weight in `G` if and only if `μ` is a main eigenvalue of `G`. -/
 theorem mainAngleWeight_pos_iff_isMainEigenvalue (G : SimpleGraph V) [DecidableRel G.Adj] (μ : ℝ) :
     0 < G.mainAngleWeight μ ↔ G.IsMainEigenvalue μ := by
   rw [← G.mainAngleWeight_ne_zero_iff_isMainEigenvalue]
   exact ⟨ne_of_gt, fun h ↦ lt_of_le_of_ne (G.mainAngleWeight_nonneg μ) h.symm⟩
+
 /-- The main-angle weights over all distinct eigenvalues of `G` sum to `Fintype.card V`. -/
 theorem sum_mainAngleWeight_eq_card (G : SimpleGraph V) [DecidableRel G.Adj] :
     ∑ μ ∈ G.spectrumMultiset.toFinset, G.mainAngleWeight μ = (Fintype.card V : ℝ) := by
@@ -408,6 +463,7 @@ theorem sum_mainAngleWeight_eq_card (G : SimpleGraph V) [DecidableRel G.Adj] :
       (1 : V → ℝ)) = (Fintype.card V : ℝ) := by
     rw [spectrumMultiset_def, G.sum_spectralProj_eq_one, Matrix.one_mulVec]; simp [dotProduct]
   rw [← hsum, Matrix.sum_mulVec, dotProduct_sum]; rfl
+
 /-- Spectral moment expansion of walk counts in terms of `mainAngleWeight`. -/
 theorem adjWalkCount_cast_eq_sum_mainAngleWeight (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) :
     (G.adjWalkCount k : ℝ) = ∑ μ ∈ G.spectrumMultiset.toFinset, G.mainAngleWeight μ * μ ^ k := by
@@ -415,6 +471,7 @@ theorem adjWalkCount_cast_eq_sum_mainAngleWeight (G : SimpleGraph V) [DecidableR
     Matrix.sum_mulVec, dotProduct_sum, spectrumMultiset_def]
   exact Finset.sum_congr rfl fun μ _ ↦ by
     rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, mul_comm, mainAngleWeight_def]
+
 /-- Isomorphic finite simple graphs have equal main-angle weights at every real scalar. -/
 theorem Iso.mainAngleWeight_eq {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj]
     [DecidableRel H.Adj] (e : G ≃g H) (μ : ℝ) : G.mainAngleWeight μ = H.mainAngleWeight μ := by
@@ -614,19 +671,23 @@ theorem AreGeneralizedCospectral.mainAngleWeight_eq {G : SimpleGraph V} {H : Sim
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreGeneralizedCospectral H) (μ : ℝ) :
     G.mainAngleWeight μ = H.mainAngleWeight μ :=
   (h.1.areGeneralizedCospectral_iff_forall_mainAngleWeight_eq.mp h) μ
+
 theorem AreGeneralizedCospectral.adjWalkCount_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreGeneralizedCospectral H) (k : ℕ) :
     G.adjWalkCount k = H.adjWalkCount k :=
   (h.1.areGeneralizedCospectral_iff_forall_adjWalkCount_eq.mp h) k
+
 theorem AreGeneralizedCospectral.walkGenSeries_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreGeneralizedCospectral H) :
     G.walkGenSeries = H.walkGenSeries := h.1.areGeneralizedCospectral_iff_walkGenSeries_eq.mp h
+
 /-- Generalized cospectrality preserves the property of being a main eigenvalue. -/
 theorem AreGeneralizedCospectral.isMainEigenvalue_iff {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreGeneralizedCospectral H) (μ : ℝ) :
     G.IsMainEigenvalue μ ↔ H.IsMainEigenvalue μ := by
   rw [← G.mainAngleWeight_ne_zero_iff_isMainEigenvalue,
     ← H.mainAngleWeight_ne_zero_iff_isMainEigenvalue, h.mainAngleWeight_eq μ]
+
 /-- Generalized cospectral graphs have the same set of main eigenvalues. -/
 theorem AreGeneralizedCospectral.mainEigenvalues_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreGeneralizedCospectral H) :
@@ -643,6 +704,7 @@ theorem AreGeneralizedCospectral.sum (h₁ : G₁.AreGeneralizedCospectral H₁)
     (h₂ : G₂.AreGeneralizedCospectral H₂) : (G₁ ⊕g G₂).AreGeneralizedCospectral (H₁ ⊕g H₂) :=
   (h₁.1.sum h₂.1).areGeneralizedCospectral_iff_forall_adjWalkCount_eq.mpr fun k ↦ by
     rw [adjWalkCount_sum, adjWalkCount_sum, h₁.adjWalkCount_eq k, h₂.adjWalkCount_eq k]
+
 /-- **Component cancellation (left)** for generalized cospectral disjoint unions. -/
 theorem AreGeneralizedCospectral.of_sum_left
     (hsum : (G₁ ⊕g G₂).AreGeneralizedCospectral (H₁ ⊕g H₂))
@@ -651,6 +713,7 @@ theorem AreGeneralizedCospectral.of_sum_left
     have hw := hsum.adjWalkCount_eq k
     rw [adjWalkCount_sum, adjWalkCount_sum, h₁.adjWalkCount_eq k] at hw
     exact Nat.add_left_cancel hw
+
 /-- **Component cancellation (right)** for generalized cospectral disjoint unions. -/
 theorem AreGeneralizedCospectral.of_sum_right
     (hsum : (G₁ ⊕g G₂).AreGeneralizedCospectral (H₁ ⊕g H₂))
@@ -659,10 +722,12 @@ theorem AreGeneralizedCospectral.of_sum_right
     have hw := hsum.adjWalkCount_eq k
     rw [adjWalkCount_sum, adjWalkCount_sum, h₂.adjWalkCount_eq k] at hw
     exact Nat.add_right_cancel hw
+
 /-- Cancelling an isomorphic left summand preserves generalized cospectrality. -/
 theorem AreGeneralizedCospectral.of_sum_iso_left
     (hsum : (G₁ ⊕g G₂).AreGeneralizedCospectral (H₁ ⊕g H₂)) (h₁ : Nonempty (G₁ ≃g H₁)) :
     G₂.AreGeneralizedCospectral H₂ := hsum.of_sum_left h₁.some.areGeneralizedCospectral
+
 /-- Cancelling an isomorphic right summand preserves generalized cospectrality. -/
 theorem AreGeneralizedCospectral.of_sum_iso_right
     (hsum : (G₁ ⊕g G₂).AreGeneralizedCospectral (H₁ ⊕g H₂)) (h₂ : Nonempty (G₂ ≃g H₂)) :
@@ -706,6 +771,7 @@ theorem trace_adjMatrix_pow_eq_sum_eigenvalueMultiplicity (G : SimpleGraph V) [D
   exact Finset.sum_congr rfl fun μ _ ↦ by
     rw [Matrix.trace_smul, smul_eq_mul, G.trace_spectralProj_eq_count_roots,
       eigenvalueMultiplicity_def, spectrumMultiset_def]
+
 /-- The trace of `(G.adjMatrix ℕ) ^ 2` equals twice the number of edges. -/
 @[simp, grind =] theorem trace_adjMatrix_sq_nat (G : SimpleGraph V) [DecidableRel G.Adj] :
     ((G.adjMatrix ℕ) ^ 2).trace = 2 * G.edgeFinset.card := by
@@ -715,6 +781,7 @@ theorem trace_adjMatrix_pow_eq_sum_eigenvalueMultiplicity (G : SimpleGraph V) [D
   simpa using (Finset.sum_congr rfl fun v _ ↦ by by_cases h : G.Adj u v <;> simp [h, adj_comm] :
     ∑ v : V, (if G.Adj u v then (1 : ℕ) else 0) * (if G.Adj v u then 1 else 0) =
       ∑ v : V, if G.Adj u v then (1 : ℕ) else 0)
+
 /-- Cospectral graphs have equal real adjacency power traces for every `k : ℕ`. -/
 theorem AreCospectral.trace_adjMatrix_pow_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreCospectral H) (k : ℕ) :
@@ -723,6 +790,7 @@ theorem AreCospectral.trace_adjMatrix_pow_eq {G : SimpleGraph V} {H : SimpleGrap
     H.trace_adjMatrix_pow_eq_sum_eigenvalueMultiplicity k,
     (areCospectral_iff_spectrumMultiset_eq G H).mp h]
   exact Finset.sum_congr rfl fun μ _ ↦ by rw [h.eigenvalueMultiplicity_eq μ]
+
 /-- Cospectral graphs have equal natural-number adjacency power traces for every `k : ℕ`. -/
 theorem AreCospectral.trace_adjMatrix_pow_nat_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreCospectral H) (k : ℕ) :
@@ -730,12 +798,14 @@ theorem AreCospectral.trace_adjMatrix_pow_nat_eq {G : SimpleGraph V} {H : Simple
   apply Nat.cast_injective (R := ℝ)
   rw [trace_adjMatrix_pow_nat_cast G ℝ k, trace_adjMatrix_pow_nat_cast H ℝ k]
   exact h.trace_adjMatrix_pow_eq k
+
 /-- Cospectral finite simple graphs have the same number of edges. -/
 theorem AreCospectral.card_edgeFinset_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreCospectral H) :
     G.edgeFinset.card = H.edgeFinset.card := by
   have htr := h.trace_adjMatrix_pow_nat_eq 2
   rw [trace_adjMatrix_sq_nat, trace_adjMatrix_sq_nat] at htr; omega
+
 /-- `G` is bipartite if and only if `((G.adjMatrix ℕ) ^ k).trace = 0` for every odd `k`. -/
 theorem isBipartite_iff_forall_trace_adjMatrix_odd_eq_zero (G : SimpleGraph V)
     [DecidableRel G.Adj] :
@@ -751,6 +821,7 @@ theorem isBipartite_iff_forall_trace_adjMatrix_odd_eq_zero (G : SimpleGraph V)
         Fintype.card_eq_zero_iff]; exact ⟨fun ⟨w, hlen⟩ ↦ h u w hlen⟩
   simp_rw [htr0, ← Nat.not_odd_iff_even]
   exact ⟨fun h k hk u w hlen ↦ h u w (hlen ▸ hk), fun h u w ho ↦ h w.length ho u w rfl⟩
+
 /-- Cospectrality preserves and reflects bipartiteness. -/
 theorem AreCospectral.isBipartite_iff {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.AreCospectral H) :
@@ -985,6 +1056,7 @@ theorem AreGeneralizedCospectral.isEmpty_twoK2Graph_embedding_iff_of_isBipartite
   rw [hG.isEmpty_twoK2Graph_embedding_iff,
     (h.1.isBipartite_iff.mp hG).isEmpty_twoK2Graph_embedding_iff,
     h.1.card_edgeFinset_eq, h.1.trace_adjMatrix_pow_nat_eq 4, h.adjWalkCount_eq 3]
+
 /-- The class of `2K₂`-free bipartite graphs is closed under generalized cospectrality. -/
 theorem AreGeneralizedCospectral.isBipartite_and_isEmpty_twoK2Graph_embedding_iff
     {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj]
@@ -1030,13 +1102,16 @@ theorem isDeterminedBySpectrum_top {V : Type*} [Fintype V] [DecidableEq V] :
 /-- `⊥ : SimpleGraph (Fin 2)` is determined by its spectrum. -/
 theorem isDeterminedBySpectrum_bot_fin_two :
     (⊥ : SimpleGraph (Fin 2)).IsDeterminedBySpectrum := isDeterminedBySpectrum_bot
+
 /-- `⊥ : SimpleGraph (Fin 2)` is determined by its generalized spectrum. -/
 theorem isDeterminedByGeneralizedSpectrum_bot_fin_two :
     (⊥ : SimpleGraph (Fin 2)).IsDeterminedByGeneralizedSpectrum :=
   isDeterminedBySpectrum_bot_fin_two.isDeterminedByGeneralizedSpectrum
+
 /-- `⊤ : SimpleGraph (Fin 2)` is determined by its spectrum. -/
 theorem isDeterminedBySpectrum_top_fin_two :
     (⊤ : SimpleGraph (Fin 2)).IsDeterminedBySpectrum := isDeterminedBySpectrum_top
+
 /-- `⊤ : SimpleGraph (Fin 2)` is determined by its generalized spectrum. -/
 theorem isDeterminedByGeneralizedSpectrum_top_fin_two :
     (⊤ : SimpleGraph (Fin 2)).IsDeterminedByGeneralizedSpectrum :=

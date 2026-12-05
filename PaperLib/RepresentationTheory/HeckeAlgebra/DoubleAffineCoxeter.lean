@@ -175,27 +175,36 @@ def XProd : DoubleAffineHeckeCoxeter N R q tHalf :=
 
 lemma T_def (i : Fin (N - 1)) :
     (T i : DoubleAffineHeckeCoxeter N R q tHalf) = mkAlgHom (FreeAlgebra.ι R (.T i)) := (rfl)
+
 lemma X_def (i : Fin N) :
     (X i : DoubleAffineHeckeCoxeter N R q tHalf) = mkAlgHom (FreeAlgebra.ι R (.X i)) := (rfl)
+
 lemma XInv_def (i : Fin N) :
     (XInv i : DoubleAffineHeckeCoxeter N R q tHalf) =
       mkAlgHom (FreeAlgebra.ι R (.XInv i)) := (rfl)
+
 lemma pi_def :
     (pi : DoubleAffineHeckeCoxeter N R q tHalf) = mkAlgHom (FreeAlgebra.ι R .pi) := (rfl)
+
 lemma piInv_def :
     (piInv : DoubleAffineHeckeCoxeter N R q tHalf) = mkAlgHom (FreeAlgebra.ι R .piInv) := (rfl)
+
 lemma XProd_def :
     (XProd : DoubleAffineHeckeCoxeter N R q tHalf) = ((List.finRange N).map X).prod := (rfl)
 
 @[simp] theorem mkAlgHom_T (i : Fin (N - 1)) :
     (mkAlgHom (FreeAlgebra.ι R (.T i)) : DoubleAffineHeckeCoxeter N R q tHalf) = T i := (rfl)
+
 @[simp] theorem mkAlgHom_X (i : Fin N) :
     (mkAlgHom (FreeAlgebra.ι R (.X i)) : DoubleAffineHeckeCoxeter N R q tHalf) = X i := (rfl)
+
 @[simp] theorem mkAlgHom_XInv (i : Fin N) :
     (mkAlgHom (FreeAlgebra.ι R (.XInv i)) : DoubleAffineHeckeCoxeter N R q tHalf) = XInv i :=
   (rfl)
+
 @[simp] theorem mkAlgHom_pi :
     (mkAlgHom (FreeAlgebra.ι R .pi) : DoubleAffineHeckeCoxeter N R q tHalf) = pi := (rfl)
+
 @[simp] theorem mkAlgHom_piInv :
     (mkAlgHom (FreeAlgebra.ι R .piInv) : DoubleAffineHeckeCoxeter N R q tHalf) = piInv := (rfl)
 
@@ -312,12 +321,15 @@ def unitPi : (DoubleAffineHeckeCoxeter N R q tHalf)ˣ where
 @[simp] theorem coe_unitT (i : Fin (N - 1)) :
     (unitT (R := R) (q := q) (tHalf := tHalf) i : DoubleAffineHeckeCoxeter N R q tHalf) =
       T i := (rfl)
+
 @[simp] theorem coe_unitT_inv (i : Fin (N - 1)) :
     (↑(unitT (R := R) (q := q) (tHalf := tHalf) i)⁻¹ : DoubleAffineHeckeCoxeter N R q tHalf) =
       T i - algebraMap R _ ((tHalf : R) - ↑tHalf⁻¹) := (rfl)
+
 @[simp] theorem coe_unitPi :
     (unitPi (N := N) (R := R) (q := q) (tHalf := tHalf) :
       DoubleAffineHeckeCoxeter N R q tHalf) = pi := (rfl)
+
 @[simp] theorem coe_unitPi_inv :
     (↑(unitPi (N := N) (R := R) (q := q) (tHalf := tHalf))⁻¹ :
       DoubleAffineHeckeCoxeter N R q tHalf) = piInv := (rfl)
@@ -1327,15 +1339,19 @@ def ofCoxeter : DoubleAffineHeckeCoxeter N R q tHalf →ₐ[R] DoubleAffineHecke
 @[simp] lemma toCoxeter_T (i : Fin (N - 1)) :
     toCoxeter (DoubleAffineHeckeAlgebra.T i : DoubleAffineHeckeAlgebra N R q tHalf) =
       DoubleAffineHeckeCoxeter.T i := DoubleAffineHeckeAlgebra.lift_T i
+
 @[simp] lemma toCoxeter_X (i : Fin N) :
     toCoxeter (DoubleAffineHeckeAlgebra.X i : DoubleAffineHeckeAlgebra N R q tHalf) =
       DoubleAffineHeckeCoxeter.X i := DoubleAffineHeckeAlgebra.lift_X i
+
 @[simp] lemma toCoxeter_XInv (i : Fin N) :
     toCoxeter (DoubleAffineHeckeAlgebra.XInv i : DoubleAffineHeckeAlgebra N R q tHalf) =
       DoubleAffineHeckeCoxeter.XInv i := DoubleAffineHeckeAlgebra.lift_XInv i
+
 @[simp] lemma toCoxeter_Y (i : Fin N) :
     toCoxeter (Y i : DoubleAffineHeckeAlgebra N R q tHalf) = y i :=
   DoubleAffineHeckeAlgebra.lift_Y i
+
 @[simp] lemma toCoxeter_YInv (i : Fin N) :
     toCoxeter (YInv i : DoubleAffineHeckeAlgebra N R q tHalf) = yInv i :=
   DoubleAffineHeckeAlgebra.lift_YInv i
@@ -1343,15 +1359,19 @@ def ofCoxeter : DoubleAffineHeckeCoxeter N R q tHalf →ₐ[R] DoubleAffineHecke
 @[simp] lemma ofCoxeter_T (i : Fin (N - 1)) :
     ofCoxeter (DoubleAffineHeckeCoxeter.T i : DoubleAffineHeckeCoxeter N R q tHalf) =
       DoubleAffineHeckeAlgebra.T i := DoubleAffineHeckeCoxeter.lift_T i
+
 @[simp] lemma ofCoxeter_X (i : Fin N) :
     ofCoxeter (DoubleAffineHeckeCoxeter.X i : DoubleAffineHeckeCoxeter N R q tHalf) =
       DoubleAffineHeckeAlgebra.X i := DoubleAffineHeckeCoxeter.lift_X i
+
 @[simp] lemma ofCoxeter_XInv (i : Fin N) :
     ofCoxeter (DoubleAffineHeckeCoxeter.XInv i : DoubleAffineHeckeCoxeter N R q tHalf) =
       DoubleAffineHeckeAlgebra.XInv i := DoubleAffineHeckeCoxeter.lift_XInv i
+
 @[simp] lemma ofCoxeter_pi :
     ofCoxeter (pi : DoubleAffineHeckeCoxeter N R q tHalf) = coxeterPi :=
   DoubleAffineHeckeCoxeter.lift_pi
+
 @[simp] lemma ofCoxeter_piInv :
     ofCoxeter (piInv : DoubleAffineHeckeCoxeter N R q tHalf) =
       ↑(coxeterPiUnit (N := N) (R := R) (q := q) (tHalf := tHalf))⁻¹ :=
@@ -1360,6 +1380,7 @@ def ofCoxeter : DoubleAffineHeckeCoxeter N R q tHalf →ₐ[R] DoubleAffineHecke
 private lemma ofCoxeter_ctVal (k : ℕ) :
     ofCoxeter (ctVal (N := N) (R := R) (q := q) (tHalf := tHalf) k) = tVal k := by
   rw [ctVal_def, tVal_def]; split_ifs <;> simp
+
 private lemma ofCoxeter_ctInvVal (k : ℕ) :
     ofCoxeter (ctInvVal (N := N) (R := R) (q := q) (tHalf := tHalf) k) = tInvVal k := by
   rw [ctInvVal_def, tInvVal_def]
@@ -1367,6 +1388,7 @@ private lemma ofCoxeter_ctInvVal (k : ℕ) :
   · rw [DoubleAffineHeckeCoxeter.coe_unitT_inv, map_sub, AlgHom.commutes, ofCoxeter_T,
       DoubleAffineHeckeAlgebra.coe_unitT_inv]
   · exact map_one _
+
 private lemma toCoxeter_tVal (k : ℕ) :
     toCoxeter (tVal (N := N) (R := R) (q := q) (tHalf := tHalf) k) = ctVal k := by
   rw [tVal_def, ctVal_def]; split_ifs <;> simp
@@ -1409,29 +1431,38 @@ def bernsteinEquivCoxeter :
 @[simp] theorem bernsteinEquivCoxeter_T (i : Fin (N - 1)) :
     bernsteinEquivCoxeter (DoubleAffineHeckeAlgebra.T i : DoubleAffineHeckeAlgebra N R q tHalf) =
       DoubleAffineHeckeCoxeter.T i := toCoxeter_T i
+
 @[simp] theorem bernsteinEquivCoxeter_X (i : Fin N) :
     bernsteinEquivCoxeter (DoubleAffineHeckeAlgebra.X i : DoubleAffineHeckeAlgebra N R q tHalf) =
       DoubleAffineHeckeCoxeter.X i := toCoxeter_X i
+
 @[simp] theorem bernsteinEquivCoxeter_XInv (i : Fin N) :
     bernsteinEquivCoxeter (DoubleAffineHeckeAlgebra.XInv i : DoubleAffineHeckeAlgebra N R q tHalf) =
       DoubleAffineHeckeCoxeter.XInv i := toCoxeter_XInv i
+
 @[simp] theorem bernsteinEquivCoxeter_Y (i : Fin N) :
     bernsteinEquivCoxeter (Y i : DoubleAffineHeckeAlgebra N R q tHalf) = y i := toCoxeter_Y i
+
 @[simp] theorem bernsteinEquivCoxeter_YInv (i : Fin N) :
     bernsteinEquivCoxeter (YInv i : DoubleAffineHeckeAlgebra N R q tHalf) = yInv i :=
   toCoxeter_YInv i
+
 @[simp] theorem bernsteinEquivCoxeter_symm_T (i : Fin (N - 1)) :
     bernsteinEquivCoxeter.symm (DoubleAffineHeckeCoxeter.T i :
       DoubleAffineHeckeCoxeter N R q tHalf) = DoubleAffineHeckeAlgebra.T i := ofCoxeter_T i
+
 @[simp] theorem bernsteinEquivCoxeter_symm_X (i : Fin N) :
     bernsteinEquivCoxeter.symm (DoubleAffineHeckeCoxeter.X i :
       DoubleAffineHeckeCoxeter N R q tHalf) = DoubleAffineHeckeAlgebra.X i := ofCoxeter_X i
+
 @[simp] theorem bernsteinEquivCoxeter_symm_XInv (i : Fin N) :
     bernsteinEquivCoxeter.symm (DoubleAffineHeckeCoxeter.XInv i :
       DoubleAffineHeckeCoxeter N R q tHalf) = DoubleAffineHeckeAlgebra.XInv i := ofCoxeter_XInv i
+
 @[simp] theorem bernsteinEquivCoxeter_symm_pi :
     bernsteinEquivCoxeter.symm (pi : DoubleAffineHeckeCoxeter N R q tHalf) = coxeterPi :=
   ofCoxeter_pi
+
 @[simp] theorem bernsteinEquivCoxeter_symm_piInv :
     bernsteinEquivCoxeter.symm (piInv : DoubleAffineHeckeCoxeter N R q tHalf) =
       ↑(coxeterPiUnit (N := N) (R := R) (q := q) (tHalf := tHalf))⁻¹ := ofCoxeter_piInv

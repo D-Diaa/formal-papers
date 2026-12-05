@@ -85,16 +85,19 @@ theorem isAveragingOp_iff {B : A →ₗ[R] A →ₗ[R] A} {α P : Module.End R A
         (∀ x y : A, B (P x) (P y) = P (B (P x) y)) ∧ ∀ x y : A, B (P x) (P y) = P (B x (P y)) :=
   ⟨fun h ↦ ⟨h.comm_twist, h.map_bracket_left, h.map_bracket_right⟩,
     fun ⟨hc, hl, hr⟩ ↦ ⟨hc, hl, hr⟩⟩
+
 /-- Propositional equality unfolding `HomBracket.IsAveragingOp`. -/
 theorem isAveragingOp_def (B : A →ₗ[R] A →ₗ[R] A) (α P : Module.End R A) :
     IsAveragingOp B α P =
       (α.comp P = P.comp α ∧
         (∀ x y : A, B (P x) (P y) = P (B (P x) y)) ∧ ∀ x y : A, B (P x) (P y) = P (B x (P y))) :=
   propext isAveragingOp_iff
+
 /-- Pointwise commutation `α (P x) = P (α x)` for an averaging operator `P`. -/
 theorem IsAveragingOp.comm_twist_apply {B : A →ₗ[R] A →ₗ[R] A} {α P : Module.End R A}
     (hP : IsAveragingOp B α P) (x : A) : α (P x) = P (α x) :=
   LinearMap.congr_fun hP.comm_twist x
+
 /-- Equating the left and right averaging expressions `P (B (P x) y) = P (B x (P y))`. -/
 theorem IsAveragingOp.map_bracket_left_eq_right {B : A →ₗ[R] A →ₗ[R] A} {α P : Module.End R A}
     (hP : IsAveragingOp B α P) (x y : A) : P (B (P x) y) = P (B x (P y)) :=
@@ -148,18 +151,23 @@ class IsIdempotentOp (α : Module.End R A) (P : Module.End R A) : Prop where
 theorem isIdempotentOp_iff {α P : Module.End R A} :
     IsIdempotentOp α P ↔ α.comp P = P.comp α ∧ P.comp P = P :=
   ⟨fun h ↦ ⟨h.comm_twist, h.idem⟩, fun ⟨hc, hi⟩ ↦ ⟨hc, hi⟩⟩
+
 /-- Propositional equality unfolding `HomBracket.IsIdempotentOp`. -/
 theorem isIdempotentOp_def (α P : Module.End R A) :
     IsIdempotentOp α P = (α.comp P = P.comp α ∧ P.comp P = P) := propext isIdempotentOp_iff
+
 /-- Pointwise commutation `α (P x) = P (α x)` for an idempotent operator `P`. -/
 theorem IsIdempotentOp.comm_twist_apply {α P : Module.End R A} (hP : IsIdempotentOp α P) (x : A) :
     α (P x) = P (α x) := LinearMap.congr_fun hP.comm_twist x
+
 /-- Pointwise idempotence `P (P x) = P x` for an idempotent operator `P`. -/
 theorem IsIdempotentOp.idem_apply {α P : Module.End R A} (hP : IsIdempotentOp α P) (x : A) :
     P (P x) = P x := LinearMap.congr_fun hP.idem x
+
 /-- Every `IsIdempotentOp α P` is an idempotent element of `Module.End R A`. -/
 theorem IsIdempotentOp.isIdempotentElem {α P : Module.End R A} (hP : IsIdempotentOp α P) :
     IsIdempotentElem P := hP.idem
+
 /-- The zero endomorphism is an idempotent operator for any twisting map `α`. -/
 theorem isIdempotentOp_zero (α : Module.End R A) : IsIdempotentOp α (0 : Module.End R A) :=
   ⟨by simp, by simp⟩
@@ -173,9 +181,11 @@ attribute [instance] isIdempotentOp_id
 theorem IsIdempotentOp.mem_range_iff {α P : Module.End R A} (hP : IsIdempotentOp α P) {x : A} :
     x ∈ LinearMap.range P ↔ P x = x :=
   ⟨by rintro ⟨y, rfl⟩; exact hP.idem_apply y, fun hx ↦ ⟨x, hx⟩⟩
+
 /-- Any element in the image of an idempotent operator `P` is fixed by `P`. -/
 theorem IsIdempotentOp.apply_eq_self_of_mem_range {α P : Module.End R A} (hP : IsIdempotentOp α P)
     {x : A} (hx : x ∈ LinearMap.range P) : P x = x := hP.mem_range_iff.mp hx
+
 /-- For an idempotent operator `P`, `x - P x` lies in `LinearMap.ker P` for every `x : A`. -/
 theorem IsIdempotentOp.sub_mem_ker {α P : Module.End R A} (hP : IsIdempotentOp α P) (x : A) :
     x - P x ∈ LinearMap.ker P := by rw [LinearMap.mem_ker, map_sub, hP.idem_apply, sub_self]
@@ -186,6 +196,7 @@ theorem IsIdempotentOp.sub_id {α P : Module.End R A} (hP : IsIdempotentOp α P)
     IsIdempotentOp α (LinearMap.id - P) where
   comm_twist := by ext x; simp [hP.comm_twist_apply]
   idem := by ext x; simp [hP.idem_apply]
+
 /-- For an idempotent operator `P`, the image of `LinearMap.id - P` equals `LinearMap.ker P`. -/
 theorem IsIdempotentOp.range_id_sub {α P : Module.End R A} (hP : IsIdempotentOp α P) :
     LinearMap.range (LinearMap.id - P) = LinearMap.ker P := by
@@ -193,6 +204,7 @@ theorem IsIdempotentOp.range_id_sub {α P : Module.End R A} (hP : IsIdempotentOp
   simp only [LinearMap.mem_range, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.mem_ker]
   exact ⟨by rintro ⟨y, rfl⟩; rw [map_sub, hP.idem_apply, sub_self],
     fun hx ↦ ⟨x, by rw [hx, sub_zero]⟩⟩
+
 /-- For an idempotent operator `P`, the kernel of `LinearMap.id - P` equals `LinearMap.range P`. -/
 theorem IsIdempotentOp.ker_id_sub {α P : Module.End R A} (hP : IsIdempotentOp α P) :
     LinearMap.ker (LinearMap.id - P) = LinearMap.range P := by
@@ -210,10 +222,12 @@ theorem IsIdempotentOp.isCompl_range_ker {α P : Module.End R A} (hP : IsIdempot
     rw [← hP.apply_eq_self_of_mem_range hr, hk]; exact Submodule.zero_mem ⊥
   · rw [codisjoint_iff_le_sup]; intro x _; rw [Submodule.mem_sup]
     exact ⟨P x, LinearMap.mem_range_self P x, x - P x, hP.sub_mem_ker x, add_sub_cancel (P x) x⟩
+
 /-- The image `LinearMap.range P` of an idempotent operator `P` is `α`-invariant. -/
 theorem IsIdempotentOp.twist_mem_range {α P : Module.End R A} (hP : IsIdempotentOp α P) :
     ∀ x ∈ LinearMap.range P, α x ∈ LinearMap.range P := by
   rintro _ ⟨x, rfl⟩; exact ⟨α x, (hP.comm_twist_apply x).symm⟩
+
 /-- The kernel `LinearMap.ker P` of an idempotent operator `P` is `α`-invariant. -/
 theorem IsIdempotentOp.twist_mem_ker {α P : Module.End R A} (hP : IsIdempotentOp α P) :
     ∀ x ∈ LinearMap.ker P, α x ∈ LinearMap.ker P := by
@@ -310,9 +324,11 @@ variable {R : Type u} {A : Type v} [CommRing R] [AddCommGroup A] [Module R A]
 `P : Module.End R A`. -/
 @[expose]
 def averagingBracket (B : A →ₗ[R] A →ₗ[R] A) (P : Module.End R A) : A →ₗ[R] A →ₗ[R] A := B.comp P
+
 /-- Unfolding `HomBracket.averagingBracket` as `B.comp P`. -/
 theorem averagingBracket_def (B : A →ₗ[R] A →ₗ[R] A) (P : Module.End R A) :
     averagingBracket B P = B.comp P := rfl
+
 @[simp, grind =] theorem averagingBracket_apply (B : A →ₗ[R] A →ₗ[R] A) (P : Module.End R A)
     (x y : A) : averagingBracket B P x y = B (P x) y := rfl
 
@@ -348,6 +364,7 @@ def IsAveragingOp.toHomFromAveragingBracket (B : A →ₗ[R] A →ₗ[R] A) (α 
 @[simp, grind =] theorem IsAveragingOp.toHomFromAveragingBracket_apply (B : A →ₗ[R] A →ₗ[R] A)
     (α P : Module.End R A) [IsAveragingOp B α P] (x : A) :
     IsAveragingOp.toHomFromAveragingBracket B α P x = P x := rfl
+
 @[simp] theorem IsAveragingOp.toLinearMap_toHomFromAveragingBracket (B : A →ₗ[R] A →ₗ[R] A)
     (α P : Module.End R A) [IsAveragingOp B α P] :
     (IsAveragingOp.toHomFromAveragingBracket B α P : A →ₗ[R] A) = P := rfl
@@ -590,6 +607,7 @@ theorem IsAveragingOp.comp {B : A →ₗ[R] A →ₗ[R] A} {α P Q : Module.End 
 theorem IsAveragingOp.mul {B : A →ₗ[R] A →ₗ[R] A} {α P Q : Module.End R A}
     (hP : IsAveragingOp B α P) (hQ : IsAveragingOp B α Q) (hPQ : Commute P Q) :
     IsAveragingOp B α (P * Q) := hP.comp hQ hPQ
+
 /-- The product (iterated composition) `l.prod` of any list of pairwise commuting averaging
 operators on `(A, B, α)` is an averaging operator on `(A, B, α)`. -/
 theorem IsAveragingOp.listProd {B : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
@@ -608,6 +626,7 @@ theorem IsAveragingOp.listProd {B : A →ₗ[R] A →ₗ[R] A} {α : Module.End 
       Commute.list_prod_right tl hd fun Q hQ ↦
         hcomm hd List.mem_cons_self Q (List.mem_cons_of_mem hd hQ)
     exact hhd.mul htl hcomm_prod
+
 /-- Every natural-number power `P ^ n` (`n : ℕ`) of an averaging operator `P` on `(A, B, α)` is an
 averaging operator on `(A, B, α)`. -/
 theorem IsAveragingOp.pow {B : A →ₗ[R] A →ₗ[R] A} {α P : Module.End R A}
@@ -615,6 +634,7 @@ theorem IsAveragingOp.pow {B : A →ₗ[R] A →ₗ[R] A} {α P : Module.End R A
   induction n with
   | zero => rw [pow_zero]; exact isAveragingOp_one B α
   | succ k ih => rw [pow_succ]; exact ih.mul hP (Commute.pow_left rfl k)
+
 /-- Scalar multiples `c • P` of an averaging operator `P` are averaging operators. -/
 theorem IsAveragingOp.smul {B : A →ₗ[R] A →ₗ[R] A} {α P : Module.End R A}
     (hP : IsAveragingOp B α P) (c : R) : IsAveragingOp B α (c • P) where
@@ -623,12 +643,14 @@ theorem IsAveragingOp.smul {B : A →ₗ[R] A →ₗ[R] A} {α P : Module.End R 
     simp only [LinearMap.smul_apply, map_smul, smul_smul, ← hP.map_bracket_left]
   map_bracket_right x y := by
     simp only [LinearMap.smul_apply, map_smul, smul_smul, ← hP.map_bracket_right]
+
 /-- For every unit scalar `c : R`, `c • P` is an averaging operator if and only if `P` is an
 averaging operator. -/
 theorem isAveragingOp_smul_iff_of_isUnit {B : A →ₗ[R] A →ₗ[R] A} {α P : Module.End R A}
     {c : R} (hc : IsUnit c) : IsAveragingOp B α (c • P) ↔ IsAveragingOp B α P := by
   rcases hc with ⟨u, rfl⟩
   exact ⟨fun h ↦ by simpa [smul_smul] using h.smul (↑u⁻¹ : R), fun h ↦ h.smul ↑u⟩
+
 private lemma pow_succ_apply (P : Module.End R A) (n : ℕ) (x : A) :
     (P ^ (n + 1)) x = P ((P ^ n) x) := by rw [pow_succ', mul_apply_eq_comp]
 
@@ -791,6 +813,7 @@ noncomputable def idempotentOpEquivIsCompl (α : Module.End R A) :
 @[simp] theorem idempotentOpEquivIsCompl_apply (α : Module.End R A)
     (P : {P : Module.End R A // IsIdempotentOp α P}) :
     (idempotentOpEquivIsCompl α P).1 = (LinearMap.range P.1, LinearMap.ker P.1) := rfl
+
 @[simp] theorem idempotentOpEquivIsCompl_symm_apply (α : Module.End R A)
     (S : {S : Submodule R A × Submodule R A //
       IsCompl S.1 S.2 ∧ (∀ x ∈ S.1, α x ∈ S.1) ∧ ∀ x ∈ S.2, α x ∈ S.2}) :
@@ -906,8 +929,10 @@ attribute [instance] isHomLie_affineBracket_affineTwist
 /-- First-coordinate projection `(a, b) ↦ (a, 0)` on `R × R`. -/
 @[expose]
 def fstProjOp : Module.End R (R × R) := (LinearMap.inl R R R).comp (LinearMap.fst R R R)
+
 /-- Unfolding `HomBracket.fstProjOp` as `(LinearMap.inl R R R).comp (LinearMap.fst R R R)`. -/
 theorem fstProjOp_def : fstProjOp R = (LinearMap.inl R R R).comp (LinearMap.fst R R R) := rfl
+
 @[simp, grind =] theorem fstProjOp_apply (x : R × R) : fstProjOp R x = (x.1, 0) := rfl
 
 /-- The 2-dimensional affine bracket `affineBracket R` on `R × R` is a Hom-Lie algebra with
@@ -921,18 +946,22 @@ attribute [instance] isHomLie_affineBracket_id
 /-- `fstProjOp R` is an idempotent operator commuting with `affineTwist R r` for every `r : R`. -/
 theorem isIdempotentOp_affineTwist_fstProjOp (r : R) :
     IsIdempotentOp (affineTwist R r) (fstProjOp R) := ⟨by ext <;> simp, by ext <;> simp⟩
+
 /-- `fstProjOp R` is an idempotent operator commuting with `LinearMap.id` on `R × R`. -/
 theorem isIdempotentOp_id_fstProjOp :
     IsIdempotentOp (LinearMap.id : Module.End R (R × R)) (fstProjOp R) := ⟨rfl, by ext <;> simp⟩
+
 /-- `fstProjOp R` is an averaging operator on `(R × R, affineBracket R, affineTwist R r)` for every
 scalar `r : R`. -/
 theorem isAveragingOp_affineBracket_affineTwist_fstProjOp (r : R) :
     IsAveragingOp (affineBracket R) (affineTwist R r) (fstProjOp R) :=
   ⟨by ext <;> simp, fun _ _ ↦ by ext <;> simp, fun _ _ ↦ by ext <;> simp⟩
+
 /-- `fstProjOp R` is an averaging operator on `(R × R, affineBracket R, LinearMap.id)`. -/
 theorem isAveragingOp_affineBracket_fstProjOp :
     IsAveragingOp (affineBracket R) (LinearMap.id : Module.End R (R × R)) (fstProjOp R) :=
   ⟨rfl, fun _ _ ↦ by ext <;> simp, fun _ _ ↦ by ext <;> simp⟩
+
 /-- `fstProjOp R` commutes with `LinearMap.id` in `Module.End R (R × R)`. -/
 theorem comm_fstProjOp_id :
     (fstProjOp R).comp (LinearMap.id : Module.End R (R × R)) =

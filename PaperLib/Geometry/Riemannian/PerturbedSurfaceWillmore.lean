@@ -104,6 +104,7 @@ def innerNormal (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) 
     (sphereDiff f ω (posOrientedSphereONB ω 1))
   let n₀ := WithLp.toLp 2 ((g (f ω))⁻¹.mulVec w.ofLp)
   (-(metricNorm g (f ω) n₀)⁻¹) • n₀
+
 /-- Explicit formula for `PerturbedSurface.innerNormal`. -/
 theorem innerNormal_def (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) :
     innerNormal f g = fun ω ↦
@@ -111,6 +112,7 @@ theorem innerNormal_def (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : Metric
         (sphereDiff f ω (posOrientedSphereONB ω 1))
       let n₀ := WithLp.toLp 2 ((g (f ω))⁻¹.mulVec w.ofLp)
       (-(metricNorm g (f ω) n₀)⁻¹) • n₀ := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.innerNormal`. -/
 @[simp] theorem innerNormal_apply (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3)
     (ω : Sphere2) : innerNormal f g ω =
@@ -165,11 +167,13 @@ theorem metricNorm_innerNormal_eq_one {f : Sphere2 → EuclideanSpace ℝ (Fin 3
 def planeNormal (g : MetricField3) (y : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   let n₀ := WithLp.toLp 2 ((g y)⁻¹.mulVec (EuclideanSpace.single (2 : Fin 3) (1 : ℝ)).ofLp)
   (metricNorm g y n₀)⁻¹ • n₀
+
 /-- Explicit formula for `PerturbedSurface.planeNormal`. -/
 theorem planeNormal_def (g : MetricField3) :
     planeNormal g = fun y ↦
       let n₀ := WithLp.toLp 2 ((g y)⁻¹.mulVec (EuclideanSpace.single (2 : Fin 3) (1 : ℝ)).ofLp)
       (metricNorm g y n₀)⁻¹ • n₀ := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.planeNormal`. -/
 @[simp] theorem planeNormal_apply (g : MetricField3) (y : EuclideanSpace ℝ (Fin 3)) :
     planeNormal g y =
@@ -223,6 +227,7 @@ def boundaryTangentVec (ω : Sphere2) : TangentSpace (𝓡 2) ω :=
     ⟨Hemisphere.hemisphereBoundaryTangent (ω : EuclideanSpace ℝ (Fin 3)), by
       rw [Submodule.mem_orthogonal_singleton_iff_inner_left]
       exact Hemisphere.inner_hemisphereBoundaryTangent_self_eq_zero _⟩
+
 /-- Explicit formula for `PerturbedSurface.boundaryTangentVec`. -/
 theorem boundaryTangentVec_def (ω : Sphere2) :
     boundaryTangentVec ω = (TauCeti.sphereTangentEquiv ω).symm
@@ -235,6 +240,7 @@ def innerConormalRefVec (ω : Sphere2) : TangentSpace (𝓡 2) ω :=
   (TauCeti.sphereTangentEquiv ω).symm
     (Submodule.orthogonalProjectionOnto (ℝ ∙ (ω : EuclideanSpace ℝ (Fin 3)))ᗮ
       Hemisphere.hemisphereInnerConormal)
+
 /-- Explicit formula for `PerturbedSurface.innerConormalRefVec`. -/
 theorem innerConormalRefVec_def (ω : Sphere2) :
     innerConormalRefVec ω = (TauCeti.sphereTangentEquiv ω).symm
@@ -247,12 +253,14 @@ def innerConormal (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3
   let t := boundaryTangentVec ω; let e3 := innerConormalRefVec ω
   let raw := e3 - (pullbackMetric f g ω e3 t / pullbackMetric f g ω t t) • t
   (Real.sqrt (pullbackMetric f g ω raw raw))⁻¹ • raw
+
 /-- Explicit formula for `PerturbedSurface.innerConormal`. -/
 theorem innerConormal_def (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) :
     innerConormal f g = fun ω ↦
       let t := boundaryTangentVec ω; let e3 := innerConormalRefVec ω
       let raw := e3 - (pullbackMetric f g ω e3 t / pullbackMetric f g ω t t) • t
       (Real.sqrt (pullbackMetric f g ω raw raw))⁻¹ • raw := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.innerConormal`. -/
 @[simp] theorem innerConormal_apply (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3)
     (ω : Sphere2) : innerConormal f g ω =
@@ -300,6 +308,7 @@ def secondFundamentalFormMatrix (ω : Sphere2) : Matrix (Fin 2) (Fin 2) ℝ :=
       christoffelVec g (f ω) (sphereDiff f ω (posOrientedSphereONB ω i))
         (sphereDiff f ω (posOrientedSphereONB ω j)))
     (innerNormal f g ω)
+
 /-- Explicit formula for `PerturbedSurface.secondFundamentalFormMatrix`. -/
 theorem secondFundamentalFormMatrix_def :
     secondFundamentalFormMatrix f g = fun ω ↦ Matrix.of fun i j ↦ metricInner g (f ω)
@@ -308,6 +317,7 @@ theorem secondFundamentalFormMatrix_def :
         christoffelVec g (f ω) (sphereDiff f ω (posOrientedSphereONB ω i))
           (sphereDiff f ω (posOrientedSphereONB ω j)))
       (innerNormal f g ω) := by rfl
+
 /-- Entrywise evaluation of `PerturbedSurface.secondFundamentalFormMatrix`. -/
 @[simp] theorem secondFundamentalFormMatrix_apply (ω : Sphere2) (i j : Fin 2) :
     secondFundamentalFormMatrix f g ω i j = metricInner g (f ω)
@@ -331,9 +341,11 @@ theorem secondFundamentalFormMatrix_roundSphereInclusion_euclidean (ω : Sphere2
 /-- The scalar mean curvature `H[f, g] = tr(G⁻¹ h)` with respect to the inner normal. -/
 def meanCurvature (ω : Sphere2) : ℝ :=
   ((pullbackGramMatrix f g ω)⁻¹ * secondFundamentalFormMatrix f g ω).trace
+
 /-- Explicit formula for `PerturbedSurface.meanCurvature`. -/
 theorem meanCurvature_def : meanCurvature f g = fun ω ↦
     ((pullbackGramMatrix f g ω)⁻¹ * secondFundamentalFormMatrix f g ω).trace := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.meanCurvature`. -/
 @[simp] theorem meanCurvature_apply (ω : Sphere2) : meanCurvature f g ω =
     ((pullbackGramMatrix f g ω)⁻¹ * secondFundamentalFormMatrix f g ω).trace := by rfl
@@ -349,10 +361,12 @@ theorem meanCurvature_roundSphereInclusion_euclidean (ω : Sphere2) :
 def tracelessSFFNormSq (ω : Sphere2) : ℝ :=
   let A := (pullbackGramMatrix f g ω)⁻¹ * secondFundamentalFormMatrix f g ω
   (A * A).trace - (2 : ℝ)⁻¹ * A.trace ^ 2
+
 /-- Explicit formula for `PerturbedSurface.tracelessSFFNormSq`. -/
 theorem tracelessSFFNormSq_def : tracelessSFFNormSq f g = fun ω ↦
     let A := (pullbackGramMatrix f g ω)⁻¹ * secondFundamentalFormMatrix f g ω
     (A * A).trace - (2 : ℝ)⁻¹ * A.trace ^ 2 := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.tracelessSFFNormSq`. -/
 @[simp] theorem tracelessSFFNormSq_apply (ω : Sphere2) : tracelessSFFNormSq f g ω =
     let A := (pullbackGramMatrix f g ω)⁻¹ * secondFundamentalFormMatrix f g ω
@@ -371,10 +385,12 @@ def pullbackGrad (ψ : Sphere2 → ℝ) (ω : Sphere2) : TangentSpace (𝓡 2) �
   ∑ i : Fin 2, ∑ j : Fin 2,
     ((pullbackGramMatrix f g ω)⁻¹ i j *
       mvfderiv (𝓡 2) ψ ω (posOrientedSphereONB ω i)) • posOrientedSphereONB ω j
+
 /-- Explicit formula for `PerturbedSurface.pullbackGrad`. -/
 theorem pullbackGrad_def (ψ : Sphere2 → ℝ) : pullbackGrad f g ψ = fun ω ↦
     ∑ i : Fin 2, ∑ j : Fin 2, ((pullbackGramMatrix f g ω)⁻¹ i j *
       mvfderiv (𝓡 2) ψ ω (posOrientedSphereONB ω i)) • posOrientedSphereONB ω j := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.pullbackGrad`. -/
 @[simp] theorem pullbackGrad_apply (ψ : Sphere2 → ℝ) (ω : Sphere2) : pullbackGrad f g ψ ω =
     ∑ i : Fin 2, ∑ j : Fin 2, ((pullbackGramMatrix f g ω)⁻¹ i j *
@@ -400,10 +416,12 @@ theorem pullbackGrad_roundSphereInclusion_euclidean (ψ : Sphere2 → ℝ) (ω :
 def pullbackLaplacian (ψ : Sphere2 → ℝ) (ω : Sphere2) : ℝ :=
   (areaDensity f g ω)⁻¹ *
     TauCeti.Manifold.divergence (𝓡 2) (fun x ↦ areaDensity f g x • pullbackGrad f g ψ x) ω
+
 /-- Explicit formula for `PerturbedSurface.pullbackLaplacian`. -/
 theorem pullbackLaplacian_def (ψ : Sphere2 → ℝ) : pullbackLaplacian f g ψ = fun ω ↦
     (areaDensity f g ω)⁻¹ * TauCeti.Manifold.divergence (𝓡 2)
       (fun x ↦ areaDensity f g x • pullbackGrad f g ψ x) ω := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.pullbackLaplacian`. -/
 @[simp] theorem pullbackLaplacian_apply (ψ : Sphere2 → ℝ) (ω : Sphere2) :
     pullbackLaplacian f g ψ ω = (areaDensity f g ω)⁻¹ * TauCeti.Manifold.divergence (𝓡 2)
@@ -435,11 +453,13 @@ def willmoreOperator (ω : Sphere2) : ℝ :=
   (2 : ℝ)⁻¹ * (pullbackLaplacian f g (meanCurvature f g) ω +
     (tracelessSFFNormSq f g ω +
       ricciEval g (f ω) (innerNormal f g ω) (innerNormal f g ω)) * meanCurvature f g ω)
+
 /-- Explicit formula for `PerturbedSurface.willmoreOperator`. -/
 theorem willmoreOperator_def : willmoreOperator f g = fun ω ↦
     (2 : ℝ)⁻¹ * (pullbackLaplacian f g (meanCurvature f g) ω +
       (tracelessSFFNormSq f g ω +
         ricciEval g (f ω) (innerNormal f g ω) (innerNormal f g ω)) * meanCurvature f g ω) := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.willmoreOperator`. -/
 @[simp] theorem willmoreOperator_apply (ω : Sphere2) : willmoreOperator f g ω =
     (2 : ℝ)⁻¹ * (pullbackLaplacian f g (meanCurvature f g) ω +
@@ -461,9 +481,11 @@ end
 def willmoreEnergy (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) : ℝ :=
   (4 : ℝ)⁻¹ * ∫ ω in Hemisphere.upperHemisphere,
     (meanCurvature f g ω) ^ 2 ∂pullbackAreaMeasure f g
+
 /-- Explicit formula for `PerturbedSurface.willmoreEnergy`. -/
 theorem willmoreEnergy_def : willmoreEnergy = fun f g ↦ (4 : ℝ)⁻¹ *
     ∫ ω in Hemisphere.upperHemisphere, (meanCurvature f g ω) ^ 2 ∂pullbackAreaMeasure f g := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.willmoreEnergy`. -/
 @[simp] theorem willmoreEnergy_apply (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) :
     willmoreEnergy f g = (4 : ℝ)⁻¹ * ∫ ω in Hemisphere.upperHemisphere,
@@ -481,10 +503,12 @@ theorem willmoreEnergy_roundSphereInclusion_euclidean :
 /-- The second fundamental form `h̃^{ℝ²}(y)(v, w) = g(y)(Γ(y)(v, w), ν̃_{ℝ²}(y))` of `ℝ² × {0}`. -/
 def planeSecondFundamentalForm (g : MetricField3) (y v w : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   metricInner g y (christoffelVec g y v w) (planeNormal g y)
+
 /-- Explicit formula for `PerturbedSurface.planeSecondFundamentalForm`. -/
 theorem planeSecondFundamentalForm_def (g : MetricField3) :
     planeSecondFundamentalForm g = fun y v w ↦
       metricInner g y (christoffelVec g y v w) (planeNormal g y) := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.planeSecondFundamentalForm`. -/
 @[simp] theorem planeSecondFundamentalForm_apply (g : MetricField3)
     (y v w : EuclideanSpace ℝ (Fin 3)) : planeSecondFundamentalForm g y v w =
@@ -507,17 +531,21 @@ variable (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3)
 /-- The `L²(𝕊²₊, f^* g)` inner product `∫_{𝕊²₊} ψ₁ ψ₂ dμ_{f^* g}`. -/
 def l2Inner (ψ₁ ψ₂ : Sphere2 → ℝ) : ℝ :=
   ∫ ω in Hemisphere.upperHemisphere, ψ₁ ω * ψ₂ ω ∂pullbackAreaMeasure f g
+
 /-- Explicit formula for `PerturbedSurface.l2Inner`. -/
 theorem l2Inner_def : l2Inner f g = fun ψ₁ ψ₂ ↦
     ∫ ω in Hemisphere.upperHemisphere, ψ₁ ω * ψ₂ ω ∂pullbackAreaMeasure f g := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.l2Inner`. -/
 @[simp] theorem l2Inner_apply (ψ₁ ψ₂ : Sphere2 → ℝ) : l2Inner f g ψ₁ ψ₂ =
     ∫ ω in Hemisphere.upperHemisphere, ψ₁ ω * ψ₂ ω ∂pullbackAreaMeasure f g := by rfl
 
 /-- The `L²(𝕊²₊, f^* g)` norm `√(l2Inner f g ψ ψ)`. -/
 def l2Norm (ψ : Sphere2 → ℝ) : ℝ := Real.sqrt (l2Inner f g ψ ψ)
+
 /-- Explicit formula for `PerturbedSurface.l2Norm`. -/
 theorem l2Norm_def : l2Norm f g = fun ψ ↦ Real.sqrt (l2Inner f g ψ ψ) := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.l2Norm`. -/
 @[simp] theorem l2Norm_apply (ψ : Sphere2 → ℝ) : l2Norm f g ψ = Real.sqrt (l2Inner f g ψ ψ) := by
   rfl
@@ -600,9 +628,11 @@ variable (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3)
 def projHPerp (v : Sphere2 → ℝ) (ω : Sphere2) : ℝ :=
   v ω - (l2Inner f g v (meanCurvature f g) /
     l2Inner f g (meanCurvature f g) (meanCurvature f g)) * meanCurvature f g ω
+
 /-- Explicit formula for `PerturbedSurface.projHPerp`. -/
 theorem projHPerp_def : projHPerp f g = fun v ω ↦ v ω - (l2Inner f g v (meanCurvature f g) /
     l2Inner f g (meanCurvature f g) (meanCurvature f g)) * meanCurvature f g ω := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.projHPerp`. -/
 @[simp] theorem projHPerp_apply (v : Sphere2 → ℝ) (ω : Sphere2) :
     projHPerp f g v ω = v ω - (l2Inner f g v (meanCurvature f g) /
@@ -668,9 +698,11 @@ variable {m : ℕ} (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField
 /-- The `m × m` `L²`-Gram matrix of a finite family `ψ : Fin m → Sphere2 → ℝ`. -/
 def gramMatrix (ψ : Fin m → Sphere2 → ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun i j ↦ l2Inner f g (ψ i) (ψ j)
+
 /-- Explicit formula for `PerturbedSurface.gramMatrix`. -/
 theorem gramMatrix_def (ψ : Fin m → Sphere2 → ℝ) :
     gramMatrix f g ψ = Matrix.of fun i j ↦ l2Inner f g (ψ i) (ψ j) := by rfl
+
 /-- Entrywise evaluation of `PerturbedSurface.gramMatrix`. -/
 @[simp] theorem gramMatrix_apply (ψ : Fin m → Sphere2 → ℝ) (i j : Fin m) :
     gramMatrix f g ψ i j = l2Inner f g (ψ i) (ψ j) := by rfl
@@ -682,9 +714,11 @@ theorem gramMatrix_isSymm (ψ : Fin m → Sphere2 → ℝ) : (gramMatrix f g ψ)
 /-- The `L²`-orthogonal projection `P_K` onto `span {ψ₀, …, ψ_{m-1}}`. -/
 def gramProj (ψ : Fin m → Sphere2 → ℝ) (v : Sphere2 → ℝ) (ω : Sphere2) : ℝ :=
   ∑ i : Fin m, ∑ j : Fin m, (gramMatrix f g ψ)⁻¹ i j * l2Inner f g (ψ i) v * ψ j ω
+
 /-- Explicit formula for `PerturbedSurface.gramProj`. -/
 theorem gramProj_def (ψ : Fin m → Sphere2 → ℝ) : gramProj f g ψ = fun v ω ↦
     ∑ i : Fin m, ∑ j : Fin m, (gramMatrix f g ψ)⁻¹ i j * l2Inner f g (ψ i) v * ψ j ω := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.gramProj`. -/
 @[simp] theorem gramProj_apply (ψ : Fin m → Sphere2 → ℝ) (v : Sphere2 → ℝ) (ω : Sphere2) :
     gramProj f g ψ v ω =
@@ -693,9 +727,11 @@ theorem gramProj_def (ψ : Fin m → Sphere2 → ℝ) : gramProj f g ψ = fun v 
 /-- The complementary `L²`-orthogonal projection `P_K^⊥ = I - P_K`. -/
 def gramProjPerp (ψ : Fin m → Sphere2 → ℝ) (v : Sphere2 → ℝ) (ω : Sphere2) : ℝ :=
   v ω - gramProj f g ψ v ω
+
 /-- Explicit formula for `PerturbedSurface.gramProjPerp`. -/
 theorem gramProjPerp_def (ψ : Fin m → Sphere2 → ℝ) :
     gramProjPerp f g ψ = fun v ω ↦ v ω - gramProj f g ψ v ω := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.gramProjPerp`. -/
 @[simp] theorem gramProjPerp_apply (ψ : Fin m → Sphere2 → ℝ) (v : Sphere2 → ℝ) (ω : Sphere2) :
     gramProjPerp f g ψ v ω = v ω - gramProj f g ψ v ω := by rfl

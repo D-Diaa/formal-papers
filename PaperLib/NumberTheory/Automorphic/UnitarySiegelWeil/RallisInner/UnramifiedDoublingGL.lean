@@ -35,15 +35,20 @@ local notation "B[" F ", " n "]" => upperTriangularGroup (Fin n) F
 local notation "M𝒪[" F ", " n "]" => integralMatrixSubring F n
 local notation "qF[" F "]" => Nat.card 𝓀[F]
 private abbrev iL {n : ℕ} (i : Fin n) : Fin (n + n) := finSumFinEquiv (Sum.inl i)
+
 private abbrev iR {n : ℕ} (i : Fin n) : Fin (n + n) := finSumFinEquiv (Sum.inr i)
+
 private lemma mem_B {F : Type*} [Field F] {n : ℕ} {b : GL (Fin n) F} :
     b ∈ B[F, n] ↔ ∀ ⦃i j : Fin n⦄, j < i → b.val i j = 0 := UpperTriangularGroup.mem_iff
+
 private lemma out_rel_mem {G : Type*} [Group G] {H : Subgroup G} {a : G} {q : G ⧸ H}
     (h : QuotientGroup.mk (s := H) a = q) : a⁻¹ * q.out ∈ H :=
   QuotientGroup.leftRel_apply.mp (Quotient.exact' (h.trans (QuotientGroup.out_eq' q).symm))
+
 private lemma out_smul_rel {G : Type*} [Group G] {H : Subgroup G} (a : G) (q : G ⧸ H) :
     (a * q.out)⁻¹ * (a • q).out ∈ H :=
   out_rel_mem (by change a • QuotientGroup.mk q.out = a • q; rw [QuotientGroup.out_eq' q])
+
 private lemma summable_hasSum_of_ite {α β : Type*} [NormedAddCommGroup β] {P : α → Prop}
     [DecidablePred P] {g : α → β} {S : β} (h : Summable fun x : {a // P a} ↦ ‖g x.1‖)
     (hs : HasSum (fun x : {a // P a} ↦ g x.1) S) :
@@ -54,6 +59,7 @@ private lemma summable_hasSum_of_ite {α β : Type*} [NormedAddCommGroup β] {P 
       (h.congr fun x ↦ by simp only [Function.comp_apply, x.2, ↓reduceIte]),
     (Subtype.val_injective.hasSum_iff hz).mp
       (hs.congr_fun fun x ↦ by simp only [Function.comp_apply, x.2, ↓reduceIte])⟩
+
 private lemma tsum_ite_eq {α β : Type*} [AddCommMonoid β] [TopologicalSpace β] {P : α → Prop}
     [DecidablePred P] (g : α → β) :
     (∑' a : α, if P a then g a else 0) = ∑' x : {a // P a}, g x.1 := by
@@ -64,30 +70,37 @@ section EulerFactors
 /-- Local standard $\mathrm{GL}_n$ Euler factor $\prod_i (1 - \alpha_i \chi q^{-s})^{-1}$. -/
 @[expose] def splitDoublingGLStandardLFactor {n : ℕ} (q : ℕ) (α : Fin n → ℂ) (χ s : ℂ) : ℂ :=
   ∏ i : Fin n, (1 - α i * χ * (q : ℂ) ^ (-s))⁻¹
+
 /-- Split base-change Euler factor $L_v(s, \alpha, \chi_1) L_v(s, \alpha^{-1}, \chi_2)$. -/
 @[expose] def splitDoublingGLCombinedLFactor {n : ℕ} (q : ℕ) (α : Fin n → ℂˣ) (χ₁ χ₂ s : ℂ) : ℂ :=
   splitDoublingGLStandardLFactor q (fun i ↦ (α i : ℂ)) χ₁ s *
     splitDoublingGLStandardLFactor q (fun i ↦ ((α i)⁻¹ : ℂ)) χ₂ s
+
 /-- Split Siegel normalizing product $\prod_{j < n} (1 - \chi_1 \chi_2 q^{-(2s+j+1)})^{-1}$. -/
 @[expose] def splitDoublingGLNormFactor (q n : ℕ) (χ₁ χ₂ s : ℂ) : ℂ :=
   ∏ j ∈ Finset.range n, (1 - χ₁ * χ₂ * (q : ℂ) ^ (-(2 * s + (j : ℂ) + 1)))⁻¹
+
 private lemma norm_qpow_neg {q : ℕ} (hq : 1 ≤ q) (z : ℂ) :
     ‖(q : ℂ) ^ (-z)‖ = (q : ℝ) ^ (-z.re) := by
   rw [show (q : ℂ) = ((q : ℝ) : ℂ) by norm_cast,
     Complex.norm_cpow_eq_rpow_re_of_pos (Nat.cast_pos.mpr (by omega))]; simp
+
 private lemma prod_cpow {α : Type*} (s : Finset α) {x : ℂ} (hx : x ≠ 0) (f : α → ℂ) :
     (∏ i ∈ s, x ^ f i) = x ^ ∑ i ∈ s, f i := by
   classical induction s using Finset.induction with
   | empty => simp | insert _ _ h ih => rw [prod_insert h, sum_insert h, ih, Complex.cpow_add _ _ hx]
+
 private lemma prod_zpow {α : Type*} (s : Finset α) {x : ℂ} (hx : x ≠ 0) (f : α → ℤ) :
     (∏ i ∈ s, x ^ f i) = x ^ ∑ i ∈ s, f i := by
   classical induction s using Finset.induction with
   | empty => simp | insert _ _ h ih => rw [prod_insert h, sum_insert h, ih, zpow_add₀ hx]
+
 private lemma cpow_mul_nat {x : ℂ} (hx : x ≠ 0) (z : ℂ) (k : ℕ) :
     x ^ (z * (k : ℂ)) = (x ^ z) ^ k := by
   induction k with
   | zero => simp
   | succ _ ih => rw [Nat.cast_succ, mul_add, mul_one, Complex.cpow_add _ _ hx, ih, pow_succ]
+
 /-- Convergence of both factors of `L_v(s + 1/2, π_v × χ_v)` implies contraction of `d_n`. -/
 theorem norm_factor_contraction_of_Lfactor_conv {n q : ℕ} (hq : 1 ≤ q) (α : Fin n → ℂˣ)
     (χ₁ χ₂ s : ℂ) (hconv₁ : ∀ i : Fin n, ‖(α i : ℂ) * χ₁‖ * (q : ℝ) ^ (-(s.re + 1 / 2)) < 1)
@@ -105,6 +118,7 @@ theorem norm_factor_contraction_of_Lfactor_conv {n q : ℕ} (hq : 1 ≤ q) (α :
   have hbase : ‖χ₁ * χ₂‖ * (q : ℝ) ^ (-(2 * s.re + 1)) < 1 := by rw [← hcancel, ← hrpow]; linarith
   exact (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hq)
     (by linarith [Nat.cast_nonneg (α := ℝ) j])) (norm_nonneg _)).trans_lt hbase
+
 /-- Non-vanishing of `splitDoublingGLNormFactor` whenever each factor contracts. -/
 theorem splitDoublingGLNormFactor_ne_zero {q n : ℕ} (hq : 1 ≤ q) (χ₁ χ₂ s : ℂ)
     (hconv : ∀ j ∈ Finset.range n, ‖χ₁ * χ₂‖ * (q : ℝ) ^ (-(2 * s.re + (j : ℝ) + 1)) < 1) :
@@ -113,6 +127,7 @@ theorem splitDoublingGLNormFactor_ne_zero {q n : ℕ} (hq : 1 ≤ q) (χ₁ χ�
     have hlt : ‖χ₁ * χ₂ * (q : ℂ) ^ (-(2 * s + (j : ℂ) + 1))‖ < 1 := by
       rw [norm_mul, norm_qpow_neg hq]; simpa [Complex.add_re, Complex.mul_re] using hconv j hj
     rw [← sub_eq_zero.mp h0, norm_one] at hlt; exact lt_irrefl 1 hlt
+
 /-- Exact multi-index geometric series identity over `Fin n → ℕ`. -/
 theorem hasSum_fin_nat_prod_pow {n : ℕ} (c : Fin n → ℂ) (hc : ∀ i : Fin n, ‖c i‖ < 1) :
     Summable (fun a : Fin n → ℕ ↦ ‖∏ i : Fin n, c i ^ a i‖) ∧
@@ -155,8 +170,10 @@ private lemma blockMatGL_mul {n : ℕ} (A₁ B₁ C₁ D₁ A₂ B₂ C₂ D₂ 
   change (reindexAlgEquiv F F finSumFinEquiv) (fromBlocks A₁ B₁ C₁ D₁) *
       (reindexAlgEquiv F F finSumFinEquiv) (fromBlocks A₂ B₂ C₂ D₂) = _
   rw [← map_mul, fromBlocks_multiply]; rfl
+
 private lemma blockMatGL_one {n : ℕ} : blockMatGL F (1 : Matrix (Fin n) (Fin n) F) 0 0 1 = 1 := by
   change (reindexAlgEquiv F F finSumFinEquiv) (fromBlocks 1 0 0 1) = 1; rw [fromBlocks_one, map_one]
+
 /-- Split-place doubling embedding `ι₀(g₁, g₂) = [[g₁, 0], [g₂ - g₁, g₂]]`. -/
 @[expose] def glDoublingEmbed (n : ℕ) : GL (Fin n) F × GL (Fin n) F →* GL (Fin (n + n)) F where
   toFun p := ⟨blockMatGL F p.1.val 0 (p.2.val - p.1.val) p.2.val,
@@ -170,11 +187,13 @@ private lemma blockMatGL_one {n : ℕ} : blockMatGL F (1 : Matrix (Fin n) (Fin n
 local notation "ι₀[" F ", " n "]" => glDoublingEmbed F n
 private abbrev lowerBlock {n : ℕ} (h : GL (Fin (n + n)) F) : Matrix (Fin n) (Fin (n + n)) F :=
   Matrix.of fun i j ↦ h.val (iR i) j
+
 /-- Determinant law for `glDoublingEmbed`: `det (ι₀ (g₁, g₂)) = det g₁ * det g₂`. -/
 theorem glDoublingEmbed_det (n : ℕ) (g₁ g₂ : GL (Fin n) F) :
     ((glDoublingEmbed F n (g₁, g₂)).det : F) = (g₁.det : F) * (g₂.det : F) := by
   change (blockMatGL F g₁.val 0 (g₂.val - g₁.val) g₂.val).det = g₁.val.det * g₂.val.det
   unfold blockMatGL; rw [det_reindex_self, det_fromBlocks_zero₁₂]
+
 private lemma rowBlock_mul_glDoublingEmbed_mem_iff {n : ℕ} (R : Subring F) (x g : GL (Fin n) F) :
     (∀ i : Fin n, ∀ j : Fin (n + n), (x.val * lowerBlock F (ι₀[F, n] (g, 1))) i j ∈ R) ↔
       (∀ i j : Fin n, x.val i j ∈ R) ∧ (∀ i j : Fin n, (x.val * g.val) i j ∈ R) := by
@@ -196,12 +215,14 @@ private lemma rowBlock_mul_glDoublingEmbed_mem_iff {n : ℕ} (R : Subring F) (x 
     rcases finSumFinEquiv.surjective j with ⟨j' | j', rfl⟩
     · rw [h1]; exact R.sub_mem (hx i j') (hxg i j')
     · rw [h2]; exact hx i j'⟩
+
 private lemma revTrans_mul {n : ℕ} (A B : Matrix (Fin n) (Fin n) F) :
     (Matrix.of fun i j : Fin n ↦ A j.rev i.rev) * (Matrix.of fun i j : Fin n ↦ B j.rev i.rev) =
       Matrix.of fun i j : Fin n ↦ (B * A) j.rev i.rev := by
   ext i j; change ∑ k : Fin n, A k.rev i.rev * B j.rev k.rev = (B * A) j.rev i.rev
   rw [Matrix.mul_apply, ← Equiv.sum_comp Fin.revPerm]
   exact sum_congr rfl fun k _ ↦ by simp [Fin.revPerm, mul_comm]
+
 /-- The contragredient order-reversal automorphism `τ(g) = w₀ (g⁻¹)ᵀ w₀` on `GL_n(F)`. -/
 @[expose] def glContraRevAut (n : ℕ) : GL (Fin n) F ≃* GL (Fin n) F where
   toFun g := ⟨Matrix.of fun i j ↦ g.inv j.rev i.rev, Matrix.of fun i j ↦ g.val j.rev i.rev,
@@ -225,11 +246,13 @@ private def rowUnipGL {n : ℕ} (i₀ : Fin n) (t : Fin n → F) : GL (Fin n) F 
       add_assoc, add_comm (N v)]; congr 1; ext r s; dsimp [N]; split_ifs <;> simp
   ⟨1 + N t, 1 + N (-t), by rw [hm, add_neg_cancel]; ext r s; simp [N],
     by rw [hm, neg_add_cancel]; ext r s; simp [N]⟩
+
 private lemma rowUnipGL_mem_B {n : ℕ} (i₀ : Fin n) (t : Fin n → F) :
     rowUnipGL F i₀ t ∈ B[F, n] := mem_B.mpr fun {r s} hsr ↦ by
   change (1 : Matrix (Fin n) (Fin n) F) r s + (if r = i₀ ∧ i₀ < s then t s else 0) = 0
   rw [ite_eq_right fun ⟨hr, hs⟩ ↦ absurd (hr ▸ hs) (not_lt.mpr (le_of_lt hsr)), add_zero]
   exact Matrix.one_apply_ne (ne_of_gt hsr)
+
 private lemma mul_rowUnipGL_apply {n : ℕ} (b : GL (Fin n) F) (i₀ : Fin n) (t : Fin n → F) (r s) :
     (b * rowUnipGL F i₀ t).val r s = b.val r s + (if i₀ < s then b.val r i₀ * t s else 0) := by
   change (b.val * (1 + Matrix.of fun m k ↦ if m = i₀ ∧ i₀ < k then t k else 0)) r s = _
@@ -245,17 +268,20 @@ private lemma blockMatGL_mem_int {n : ℕ} {A B C D : Matrix (Fin n) (Fin n) F}
   cases sr <;> cases sc <;> simp only [blockMatGL, reindex_apply, submatrix_apply,
     Equiv.symm_apply_apply, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
     fromBlocks_apply₂₂] <;> [exact hA _ _; exact hB _ _; exact hC _ _; exact hD _ _]
+
 private lemma glDoublingEmbed_mem_K {n : ℕ} {k : GL (Fin n) F} (hk : k ∈ K[F, n]) :
     ι₀[F, n] (k, 1) ∈ K[F, n + n] :=
   have h1 := mem_integralMatrixSubring_iff.mp (M𝒪[F, n]).one_mem
   ⟨blockMatGL_mem_int F hk.1 (fun _ _ ↦ Subring.zero_mem _)
     (fun i j ↦ Subring.sub_mem _ (h1 i j) (hk.1 i j)) h1, blockMatGL_mem_int F hk.2
     (fun _ _ ↦ Subring.zero_mem _) (fun i j ↦ Subring.sub_mem _ (h1 i j) (hk.2 i j)) h1⟩
+
 private lemma glContraRevAut_mem_K_iff {n : ℕ} (g : GL (Fin n) F) :
     τ[F, n] g ∈ K[F, n] ↔ g ∈ K[F, n] :=
   ⟨fun ⟨h1, h2⟩ ↦ ⟨fun i j ↦ by simpa [glContraRevAut] using h2 j.rev i.rev,
      fun i j ↦ by simpa [glContraRevAut] using h1 j.rev i.rev⟩,
    fun ⟨h1, h2⟩ ↦ ⟨fun i j ↦ h2 j.rev i.rev, fun i j ↦ h1 j.rev i.rev⟩⟩
+
 private lemma rowUnipGL_mem_K {n : ℕ} (i₀ : Fin n) {t : Fin n → F}
     (ht : ∀ s, t s ∈ (𝒪[F] : Subring F)) : rowUnipGL F i₀ t ∈ K[F, n] :=
   have hadd (u : Fin n → F) (hu : ∀ s, u s ∈ (𝒪[F] : Subring F)) r s :
@@ -272,22 +298,27 @@ private lemma det_val_K {n : ℕ} {k : GL (Fin n) F} (hk : k ∈ K[F, n]) :
   have h1 := (mem_integer_iff_toAdd_normalizedValuation_nonneg k.det).mp (hdet _ hk.1)
   have h2 := (mem_integer_iff_toAdd_normalizedValuation_nonneg k⁻¹.det).mp (hdet _ hk.2)
   rw [map_inv, map_inv, toAdd_inv] at h2; omega
+
 /-- The Iwasawa coweight of `g ∈ GL_n(F)` via `HeckeCosetModule.iwasawaWeight`. -/
 @[expose] def glIwasawaCoweight {n : ℕ} (g : GL (Fin n) F) : Multiplicative (Fin n → ℤ) :=
   HeckeCosetModule.iwasawaWeight (exists_iwasawa_upper F n) (coweightHom F n)
     (HeckeCoset.mk ⊥ K[F, n] ⟨g, Submonoid.mem_top g⟩)
+
 private lemma coweight_mul_K {n : ℕ} (g : GL (Fin n) F) {k : GL (Fin n) F} (hk : k ∈ K[F, n]) :
     glIwasawaCoweight F (g * k) = glIwasawaCoweight F g := by
   unfold glIwasawaCoweight; congr 1; rw [HeckeCoset.mk_bot_eq_mk_bot]
   exact (show (g * k)⁻¹ * g = k⁻¹ by group) ▸ Subgroup.inv_mem _ hk
+
 private lemma coweight_upper {n : ℕ} {b : GL (Fin n) F} (hb : b ∈ B[F, n]) :
     glIwasawaCoweight F b = coweightHom F n ⟨b, hb⟩ :=
   HeckeCosetModule.iwasawaWeight_mk_of_eq_mul (exists_iwasawa_upper F n)
     (integralSubgroup_le_ker_coweightHom (F := F) n) hb (Subgroup.one_mem _) (mul_one b).symm
+
 private lemma coweight_mul_upper {n : ℕ} (b : B[F, n]) (g : GL (Fin n) F) :
     glIwasawaCoweight F (b.1 * g) = coweightHom F n b * glIwasawaCoweight F g :=
   HeckeCosetModule.iwasawaWeight_mk_left_mul (exists_iwasawa_upper F n)
     (integralSubgroup_le_ker_coweightHom (F := F) n) b g
+
 private lemma sum_coweight {n : ℕ} (g : GL (Fin n) F) :
     (∑ i : Fin n, toAdd (glIwasawaCoweight F g) i) = toAdd (normalizedValuation F g.det) := by
   obtain ⟨b, hb, k, hk, rfl⟩ := exists_iwasawa_upper F n g
@@ -297,28 +328,35 @@ private lemma sum_coweight {n : ℕ} (g : GL (Fin n) F) :
       rw [det_of_isUpperTriangular (M := b.val) (fun _ _ hij ↦ mem_B.mp hb hij), map_prod]
       exact prod_congr rfl fun i _ ↦ (diag_apply_val ⟨b, hb⟩ i).symm), map_prod, toAdd_prod]
   simp [coweightHom_apply]
+
 /-- The Iwasawa coweight descended to left cosets `GL_n(F) ⧸ K_F`. -/
 @[expose] def glCosetCoweight {n : ℕ} (q : Q[F, n]) : Multiplicative (Fin n → ℤ) :=
   Quotient.liftOn' q (glIwasawaCoweight F) fun g₁ g₂ h ↦ by
     rw [show g₂ = g₁ * (g₁⁻¹ * g₂) by group, coweight_mul_K F g₁ (QuotientGroup.leftRel_apply.mp h)]
+
 /-- Determinant valuation descended to left cosets `GL_n(F) ⧸ K_F`. -/
 @[expose] def cosetDetVal {n : ℕ} (q : Q[F, n]) : ℤ :=
   Quotient.liftOn' q (fun g ↦ toAdd (normalizedValuation F g.det)) fun g₁ g₂ h ↦ by
     rw [show g₂ = g₁ * (g₁⁻¹ * g₂) by group, map_mul, map_mul, toAdd_mul,
       det_val_K F (QuotientGroup.leftRel_apply.mp h), add_zero]
+
 private lemma sum_cosetCoweight {n : ℕ} (q : Q[F, n]) :
     (∑ i : Fin n, toAdd (glCosetCoweight F q) i) = cosetDetVal F q :=
   QuotientGroup.induction_on q fun g ↦ sum_coweight F g
+
 private lemma coweight_out {n : ℕ} (q : Q[F, n]) :
     glIwasawaCoweight F q.out = glCosetCoweight F q :=
   congrArg (glCosetCoweight F) (QuotientGroup.out_eq' q)
+
 private lemma detVal_out {n : ℕ} (q : Q[F, n]) :
     toAdd (normalizedValuation F q.out.det) = cosetDetVal F q :=
   congrArg (cosetDetVal F) (QuotientGroup.out_eq' q)
+
 private lemma cosetDetVal_smul {n : ℕ} (g : GL (Fin n) F) (q : Q[F, n]) :
     cosetDetVal F (g • q) = toAdd (normalizedValuation F g.det) + cosetDetVal F q :=
   QuotientGroup.induction_on q fun y ↦ by
     change toAdd (normalizedValuation F (g * y).det) = _; rw [map_mul, map_mul, toAdd_mul]; rfl
+
 /-- Integrality predicate on `GL_n(F) ⧸ K_F`: `g K_F` is integral iff `g ∈ M_n(𝒪[F])`. -/
 @[expose] def IsIntegralCoset {n : ℕ} (q : Q[F, n]) : Prop :=
   Quotient.liftOn' q (fun g ↦ g.val ∈ M𝒪[F, n]) fun g₁ g₂ h ↦ by
@@ -327,6 +365,7 @@ private lemma cosetDetVal_smul {n : ℕ} (g : GL (Fin n) F) (q : Q[F, n]) :
       exact (M𝒪[F, n]).mul_mem h1 (mem_integralMatrixSubring_iff.mpr hk.1), fun h2 ↦ by
       rw [show g₁.val = g₂.val * (g₁⁻¹ * g₂)⁻¹.val by rw [← Units.val_mul]; congr 1; group]
       exact (M𝒪[F, n]).mul_mem h2 (mem_integralMatrixSubring_iff.mpr hk.2)⟩
+
 private lemma cosetCoweight_nonneg {n : ℕ} {q : Q[F, n]}
     (hq : IsIntegralCoset F q) (i : Fin n) : 0 ≤ toAdd (glCosetCoweight F q) i :=
   QuotientGroup.induction_on q (fun g hq ↦ by
@@ -337,6 +376,7 @@ private lemma cosetCoweight_nonneg {n : ℕ} {q : Q[F, n]}
     rw [coweight_mul_K F b hk, coweight_upper F hb, coweightHom_apply]
     exact (mem_integer_iff_toAdd_normalizedValuation_nonneg _).mp
       (diag_apply_val ⟨b, hb⟩ i ▸ (mem_integralMatrixSubring_iff.mp hb_int) i i)) hq
+
 /-- Normalized spherical Siegel section $f_s^\circ \in I_{P_{n,n}}(s, \chi_1, \chi_2)$. -/
 @[expose] def splitDoublingGLSphericalSection {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ)
     (h : GL (Fin (n + n)) F) : ℂ :=
@@ -344,12 +384,14 @@ private lemma cosetCoweight_nonneg {n : ℕ} {q : Q[F, n]}
   let vA := ∑ i : Fin n, w (finSumFinEquiv (Sum.inl i))
   let vD := ∑ i : Fin n, w (finSumFinEquiv (Sum.inr i))
   (χ₁ : ℂ) ^ vA * ((χ₂ : ℂ) ^ vD)⁻¹ * (qF[F] : ℂ) ^ (-((vA - vD : ℤ) : ℂ) * (s + (n : ℂ) / 2))
+
 /-- Normalization `f_s^∘(1) = 1` of the spherical Siegel section. -/
 @[scoped simp] theorem splitDoublingGLSphericalSection_one {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ) :
     splitDoublingGLSphericalSection F χ₁ χ₂ s (1 : GL (Fin (n + n)) F) = 1 := by
   have h1 : glIwasawaCoweight F (1 : GL (Fin (n + n)) F) = 1 := by
     rw [coweight_upper F (Subgroup.one_mem _)]; exact map_one _
   simp [splitDoublingGLSphericalSection, h1]
+
 /-- Left-$B_{2n}(F)$ equivariance and right-$K_{2n}$ invariance of the spherical Siegel section. -/
 theorem splitDoublingGLSphericalSection_mul_left_right {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ)
     {b : GL (Fin (n + n)) F} (hb : b ∈ B[F, n + n])
@@ -366,6 +408,7 @@ theorem splitDoublingGLSphericalSection_mul_left_right {n : ℕ} (χ₁ χ₂ : 
   rw [coweight_mul_K F (b * h) hk, coweight_mul_upper F ⟨b, hb⟩ h, coweight_upper F hb]
   simp only [toAdd_mul, Pi.add_apply, sum_add_distrib, zpow_add₀ χ₁.ne_zero, zpow_add₀ χ₂.ne_zero,
     mul_inv, hqe]; ring
+
 /-- Uniqueness of spherical Siegel sections from Borel equivariance and $K_{2n}$-invariance. -/
 theorem eq_mul_splitDoublingGLSphericalSection {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ)
     (Φ : GL (Fin (n + n)) F → ℂ) (hleft : ∀ (b : B[F, n + n]) (h : GL (Fin (n + n)) F),
@@ -385,10 +428,12 @@ section HermiteAndGodement
 variable (F : Type*) [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchimedeanLocalField F]
 private abbrev detWt {n : ℕ} (χ s : ℂ) (q : Q[F, n]) : ℂ :=
   χ ^ cosetDetVal F q * (qF[F] : ℂ) ^ (-(cosetDetVal F q : ℂ) * (s + (n : ℂ) / 2))
+
 private def finGtEquiv {n : ℕ} (i : Fin n) : { j : Fin n // i < j } ≃ Fin (n - 1 - (i : ℕ)) :=
   ⟨fun ⟨j, hj⟩ ↦ ⟨(j : ℕ) - (i : ℕ) - 1, by have := Fin.lt_def.mp hj; omega⟩,
    fun k ↦ ⟨⟨(i : ℕ) + 1 + (k : ℕ), by omega⟩, Fin.lt_def.mpr (by dsimp; omega)⟩,
    fun ⟨_, hj⟩ ↦ by ext; dsimp; have := Fin.lt_def.mp hj; omega, fun _ ↦ by ext; dsimp; omega⟩
+
 private lemma coweight_rev {n : ℕ} (g : GL (Fin n) F) (i : Fin n) :
     toAdd (glIwasawaCoweight F (τ[F, n] g)) i = -toAdd (glIwasawaCoweight F g) i.rev := by
   obtain ⟨b, hb, k, hk, rfl⟩ := exists_iwasawa_upper F n g; have hbi := Subgroup.inv_mem _ hb
@@ -400,6 +445,7 @@ private lemma coweight_rev {n : ℕ} (g : GL (Fin n) F) (i : Fin n) :
     rw [diag_apply_val]; change b.inv i.rev i.rev = _
     rw [← h1]; exact congrArg Units.val (congrFun (map_inv (diag (R := F)) ⟨b, hb⟩) i.rev))
   rw [hd, map_inv, toAdd_inv]
+
 /-- The descended involution `g K_F ↦ τ(g) K_F` on `GL_n(F) ⧸ K_F`. -/
 @[expose] def glContraRevCosetEquiv (n : ℕ) : (Q[F, n]) ≃ (Q[F, n]) :=
   let fwd : (Q[F, n]) → (Q[F, n]) := fun q ↦
@@ -415,6 +461,7 @@ private lemma cosetDetVal_rev {n : ℕ} (q : Q[F, n]) :
     rw [← sum_cosetCoweight, ← sum_cosetCoweight]
     change (∑ i, toAdd (glIwasawaCoweight F (τ[F, n] y)) i) = _
     simp_rw [coweight_rev, sum_neg_distrib]; exact congrArg Neg.neg (Equiv.sum_comp Fin.revPerm _)
+
 /-- Exact Hermite normal form cardinality of integral left cosets `y K_F ⊂ M_n(𝒪[F])` with fixed
 non-negative Iwasawa coweight `a : Fin n → ℕ`: `#T(a) = ∏ i : Fin n, q^{(n - 1 - i) a_i}`. -/
 theorem natCard_integralCosetFiber {n : ℕ} (a : Fin n → ℕ) :
@@ -564,13 +611,16 @@ theorem natCard_integralCosetFiber {n : ℕ} (a : Fin n → ℕ) :
   exact prod_congr rfl fun i _ ↦ by
     dsimp only; rw [prod_const, card_univ, ← pow_mul, mul_comm (a i),
       Fintype.card_congr (finGtEquiv i), Fintype.card_fin]
+
 private lemma hasSum_const_of_finite {α β : Type*} [AddCommMonoid β] [TopologicalSpace β]
     (hfin : Finite α) (c : β) : HasSum (fun _ : α ↦ c) (Nat.card α • c) := by
   cases @nonempty_fintype α hfin with | intro _ =>
   simpa only [sum_const, card_univ, ← Nat.card_eq_fintype_card] using hasSum_fintype fun _ : α ↦ c
+
 /-- Positive square root `√q ∈ ℂˣ` of the residue cardinality `q = #𝓀[F]`. -/
 @[expose] def sqrtResidueCard : ℂˣ := Units.mk0 ((Real.sqrt (qF[F]) : ℝ) : ℂ)
   (Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr Finite.card_pos)))
+
 private lemma sqrtCard_zpow (m : ℤ) :
     ((sqrtResidueCard F : ℂ) ^ m) = (qF[F] : ℂ) ^ ((m : ℂ) / 2) := by
   have hq : (0 : ℝ) ≤ (qF[F] : ℝ) := Nat.cast_nonneg _
@@ -578,6 +628,7 @@ private lemma sqrtCard_zpow (m : ℤ) :
     show (qF[F] : ℂ) = ((qF[F] : ℝ) : ℂ) by norm_cast,
     show ((m : ℂ) / 2) = (((m : ℝ) / 2 : ℝ) : ℂ) by push_cast; rfl, ← Complex.ofReal_cpow hq]
   congr 1; rw [Real.sqrt_eq_rpow, ← Real.rpow_intCast, ← Real.rpow_mul hq]; congr 1; ring
+
 private lemma borelModulus_exp_eq {n : ℕ} (a : Fin n → ℤ) :
     (∑ i : Fin n, ∑ k ∈ univ.filter (fun k : Fin n ↦ i < k), (a k - a i)) =
       ∑ i : Fin n, (2 * (i : ℤ) + 1 - (n : ℤ)) * a i := by
@@ -592,6 +643,7 @@ private lemma borelModulus_exp_eq {n : ℕ} (a : Fin n → ℤ) :
   rw [← sum_filter, ← sum_filter, sum_const, sum_const, nsmul_eq_mul, nsmul_eq_mul, hlt, hgt]
   have hi := i.isLt; rw [show ((n - 1 - (i : ℕ) : ℕ) : ℤ) = (n : ℤ) - 1 - (i : ℤ) by
     rw [Int.ofNat_sub (by omega), Int.ofNat_sub (by omega)]; simp]; ring
+
 /-- The Iwasawa spherical vector `φ_α(g) = (∏ i, α_i^{λ_i(g)}) · δ_B^{1/2}(λ(g))`. -/
 @[expose] def glIwasawaSphericalVec {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F) : ℂ :=
   (∏ i : Fin n, (α i : ℂ) ^ toAdd (glIwasawaCoweight F g) i) *
@@ -600,14 +652,17 @@ local notation "φ[" F ", " α "]" => glIwasawaSphericalVec F α
 private lemma sphVec_one {n : ℕ} (α : Fin n → ℂˣ) : φ[F, α] (1 : GL (Fin n) F) = 1 := by
   rw [glIwasawaSphericalVec, show glIwasawaCoweight F (1 : GL (Fin n) F) = 1 by
     rw [coweight_upper F (Subgroup.one_mem _)]; exact map_one _]; simp
+
 private lemma sphVec_mul_K {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F) {k : GL (Fin n) F}
     (hk : k ∈ K[F, n]) : φ[F, α] (g * k) = φ[F, α] g := by
   simp only [glIwasawaSphericalVec, coweight_mul_K F g hk]
+
 private lemma sphVec_mul_upper {n : ℕ} (α : Fin n → ℂˣ) (b : B[F, n]) (g : GL (Fin n) F) :
     φ[F, α] (b.1 * g) = φ[F, α] b.1 * φ[F, α] g := by
   unfold glIwasawaSphericalVec; rw [coweight_mul_upper F b g, coweight_upper F b.2,
     (glBorelModulusSqrt n (sqrtResidueCard F)).map_mul, Units.val_mul]
   simp only [toAdd_mul, Pi.add_apply, zpow_add₀ (α _).ne_zero, prod_mul_distrib]; ring
+
 private lemma sphVec_rev {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F) :
     φ[F, α] (τ[F, n] g) = φ[F, fun i ↦ (α i.rev)⁻¹] g := by
   unfold glIwasawaSphericalVec; congr 1
@@ -619,8 +674,10 @@ private lemma sphVec_rev {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F) :
     simp only [Fin.revPerm_apply, coweight_rev, Fin.rev_rev, Fin.val_rev]; have hi := i.isLt
     rw [show ((n - ((i : ℕ) + 1) : ℕ) : ℤ) = (n : ℤ) - ((i : ℕ) : ℤ) - 1 by
       rw [Int.ofNat_sub (by omega)]; push_cast; ring]; ring
+
 private def absSatake {n : ℕ} (α : Fin n → ℂˣ) : Fin n → ℂˣ := fun i ↦
   Units.mk0 (‖(α i : ℂ)‖ : ℂ) (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (α i).ne_zero))
+
 private lemma sphVec_abs {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F) :
     φ[F, absSatake α] g = (‖φ[F, α] g‖ : ℂ) := by
   unfold glIwasawaSphericalVec; rw [norm_mul, norm_prod, Complex.ofReal_mul, Complex.ofReal_prod]
@@ -629,6 +686,7 @@ private lemma sphVec_abs {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F) :
   · simp only [glBorelModulusSqrt_apply, Units.val_zpow_eq_zpow_val, sqrtResidueCard, Units.val_mk0,
       ← Complex.ofReal_zpow, Complex.norm_real,
       Real.norm_of_nonneg (zpow_nonneg (Real.sqrt_nonneg _) _)]
+
 private lemma hasSum_sphVec {n : ℕ} [DecidablePred (IsIntegralCoset F (n := n))]
     (α : Fin n → ℂˣ) (χ s : ℂ)
     (hconv : ∀ i : Fin n, ‖(α i : ℂ) * χ‖ * (qF[F] : ℝ) ^ (-(s.re + 1 / 2)) < 1) :
@@ -704,6 +762,7 @@ private lemma hasSum_sphVec {n : ℕ} [DecidablePred (IsIntegralCoset F (n := n)
     simp_rw [fun a ↦ (hfib a).1.tsum_eq]; exact hsum_c.tsum_eq
   exact summable_hasSum_of_ite (((Equiv.sigmaFiberEquiv φ_c).summable_iff (f := fun q ↦ ‖Fv q‖)).mp
     hsig_n) (((Equiv.sigmaFiberEquiv φ_c).hasSum_iff (f := Fv)).mp hsig_s)
+
 /-- Integrality `(0, z⁻¹) h ∈ M_{n × 2n}(𝒪[F])` descended to `z K_F ∈ GL_n(F) ⧸ K_F`. -/
 @[expose] def godementRowInt {n : ℕ} (q : Q[F, n]) (h : GL (Fin (n + n)) F) : Prop :=
   Quotient.liftOn' q (fun z ↦ ∀ i j,
@@ -718,6 +777,7 @@ private lemma hasSum_sphVec {n : ℕ} [DecidablePred (IsIntegralCoset F (n := n)
       exact propext ⟨htr z₁ z₂ (z₁⁻¹ * z₂)⁻¹ hk.2 (congrArg Units.val (by group :
           z₂⁻¹ = (z₁⁻¹ * z₂)⁻¹ * z₁⁻¹)), htr z₂ z₁ (z₁⁻¹ * z₂) hk.1 (congrArg Units.val (by group :
           z₁⁻¹ = (z₁⁻¹ * z₂) * z₂⁻¹))⟩
+
 omit [TopologicalSpace F] [IsNonarchimedeanLocalField F] in
 private lemma rowInt_mul_K {n : ℕ} (q : Q[F, n]) (h : GL (Fin (n + n)) F)
     {u : GL (Fin (n + n)) F} (hu : u ∈ K[F, n + n]) :
@@ -730,6 +790,7 @@ private lemma rowInt_mul_K {n : ℕ} (q : Q[F, n]) (h : GL (Fin (n + n)) F)
         ← Matrix.mul_assoc, Matrix.mul_apply]
       exact Subring.sum_mem _ fun m _ ↦ Subring.mul_mem _ (hA i m) (hv m j)
     exact ⟨hst (h * u) h u⁻¹ hu.2 (by group), hst h (h * u) u hu.1 rfl⟩
+
 private lemma rowInt_doubling_iff {n : ℕ} (q_w q_y : Q[F, n]) :
     godementRowInt F (τQ[F, n] q_w) (ι₀[F, n] ((τQ[F, n] q_w).out * q_y.out, 1)) ↔
       IsIntegralCoset F q_w ∧ IsIntegralCoset F q_y := by
@@ -747,8 +808,10 @@ private lemma rowInt_doubling_iff {n : ℕ} (q_w q_y : Q[F, n]) :
   change (∀ i j, (z⁻¹).val i j ∈ 𝒪[F]) ↔ (τ[F, n] z).val ∈ M𝒪[F, n]
   rw [mem_integralMatrixSubring_iff]; exact ⟨fun h i j ↦ h j.rev i.rev,
     fun h i j ↦ by simpa [glContraRevAut] using h j.rev i.rev⟩
+
 private abbrev godWt {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ) (d : ℤ) : ℂ :=
   ((χ₁ : ℂ) * (χ₂ : ℂ)) ^ (-d) * (qF[F] : ℂ) ^ ((d : ℂ) * (2 * s + (n : ℂ)))
+
 private lemma detWt_mul_godWt {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ) (a c b : ℤ) :
     (χ₁ : ℂ) ^ (a + b + c) * (qF[F] : ℂ) ^ (-((a + b + c : ℤ) : ℂ) * (s + (n : ℂ) / 2)) *
         godWt (n := n) F χ₁ χ₂ s b =
@@ -764,6 +827,7 @@ private lemma detWt_mul_godWt {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ) (a c b :
   linear_combination ((χ₁ : ℂ) ^ a * (χ₁ : ℂ) ^ c * ((χ₂ : ℂ) ^ b)⁻¹) *
     ((qF[F] : ℂ) ^ (-((a + b + c : ℤ) : ℂ) * (s + (n : ℂ) / 2)) *
       (qF[F] : ℂ) ^ ((b : ℂ) * (2 * s + n)) * mul_inv_cancel₀ (zpow_ne_zero b χ₁.ne_zero) + hq)
+
 /-- The split-place Godement Siegel section $\widetilde{f}_s(h)$ on $\mathrm{GL}_{2n}(F)$. -/
 @[expose] def godementSiegelSection {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ) (h : GL (Fin (n + n)) F) : ℂ :=
   (χ₁ : ℂ) ^ toAdd (normalizedValuation F h.det) *
@@ -771,6 +835,7 @@ private lemma detWt_mul_godWt {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ) (a c b :
     ∑' q : Q[F, n], @ite _ (godementRowInt F q h) (Classical.propDecidable _)
       (((χ₁ : ℂ) * (χ₂ : ℂ)) ^ (-cosetDetVal F q) *
         (qF[F] : ℂ) ^ ((cosetDetVal F q : ℂ) * (2 * s + (n : ℂ)))) 0
+
 /-- Exact evaluation at the identity: `godementSiegelSection F χ₁ χ₂ s 1 = d_n(s, χ₁, χ₂)`. -/
 theorem godementSiegelSection_one {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ)
     (hconv : ∀ j ∈ Finset.range n,
@@ -825,6 +890,7 @@ theorem godementSiegelSection_one {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ)
       hφ_one, one_mul, detWt]; congr 2; ring
   · simp only [show ¬ godementRowInt F (τQ[F, n] (QuotientGroup.mk y)) 1 from
       fun h ↦ hy (hrow.mp h), hy, ↓reduceIte]
+
 /-- Global Godement--Siegel identity: `\widetilde{f}_s(h) = d_n(s, χ₁, χ₂) f_s^\circ(h)`. -/
 theorem godementSiegelSection_eq_normFactor_mul_spherical {n : ℕ} (χ₁ χ₂ : ℂˣ) (s : ℂ)
     (hconv : ∀ j ∈ Finset.range n,
@@ -892,9 +958,11 @@ section ZonalSphericalAndDoublingZeta
 variable (F : Type*) [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchimedeanLocalField F]
 private abbrev conjStab (n : ℕ) (g : GL (Fin n) F) : Subgroup K[F, n] :=
   (K[F, n].comap (MulAut.conj g⁻¹).toMonoidHom).subgroupOf K[F, n]
+
 private lemma isOpen_conjStab (n : ℕ) (g : GL (Fin n) F) : IsOpen (conjStab F n g : Set K[F, n]) :=
   (isOpen_integralSubgroup n).preimage
     ((continuous_const.mul continuous_subtype_val).mul continuous_const)
+
 private lemma fin_quot_K {n : ℕ} (H : Subgroup K[F, n])
     (hH : IsOpen (H : Set K[F, n])) : Finite (K[F, n] ⧸ H) := by
   let U : (K[F, n] ⧸ H) → Set K[F, n] := fun q ↦ (fun k : K[F, n] ↦ q.out⁻¹ * k) ⁻¹' (H : Set _)
@@ -908,6 +976,7 @@ private lemma fin_quot_K {n : ℕ} (H : Subgroup K[F, n])
   obtain ⟨r, hr, hmem⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ q.out))
   exact (QuotientGroup.out_eq' r ▸ QuotientGroup.out_eq' q ▸
     Quotient.sound' (QuotientGroup.leftRel_apply.mpr hmem) : r = q) ▸ hr
+
 /-- The zonal spherical function $\Phi_\alpha(g) = \int_{K_F} \varphi_\alpha(k g)\,dk$. -/
 @[expose] def glSphericalMatrixCoeff {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F) : ℂ :=
   (Nat.card (K[F, n] ⧸ (K[F, n].comap (MulAut.conj g⁻¹).toMonoidHom).subgroupOf K[F, n]) : ℂ)⁻¹ *
@@ -920,6 +989,7 @@ private lemma sphVec_conjStab {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F
   have hK : g⁻¹ * (k₁⁻¹ * k₂).1 * g ∈ K[F, n] := h
   rw [show k₂.1 * g = (k₁.1 * g) * (g⁻¹ * (k₁⁻¹ * k₂).1 * g) by
     change k₂.1 * g = (k₁.1 * g) * (g⁻¹ * (k₁.1⁻¹ * k₂.1) * g); group]; exact sphVec_mul_K F α _ hK
+
 private lemma coeff_avg_le {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F)
     {H : Subgroup K[F, n]} (hHle : H ≤ conjStab F n g) (hHfin : Finite (K[F, n] ⧸ H)) :
     Φ[F, α] g = (Nat.card (K[F, n] ⧸ H) : ℂ)⁻¹ * ∑' q : K[F, n] ⧸ H, φ[F, α] (q.out.1 * g) := by
@@ -942,6 +1012,7 @@ private lemma coeff_avg_le {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F)
     Nat.card_congr e.symm, Nat.card_prod, Nat.cast_mul, mul_inv]
   have hFne : (Nat.card F₀ : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Finite.card_pos.ne'
   dsimp only [M]; field_simp [hFne]
+
 /-- Normalization `Φ_α(1) = 1` of the zonal spherical function. -/
 @[scoped simp] theorem glSphericalMatrixCoeff_one {n : ℕ} (α : Fin n → ℂˣ) :
     glSphericalMatrixCoeff F α (1 : GL (Fin n) F) = 1 := by
@@ -950,6 +1021,7 @@ private lemma coeff_avg_le {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F)
     rw [mul_one, ← one_mul q.out.1, sphVec_mul_K F α 1 q.out.2, sphVec_one]]
   rw [(hasSum_const_of_finite hfin (1 : ℂ)).tsum_eq, nsmul_eq_mul, mul_one,
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (@Finite.card_pos _ hfin ⟨QuotientGroup.mk 1⟩).ne')]
+
 private lemma coeff_eq_of_K_equiv {n : ℕ} {α β : Fin n → ℂˣ} {g₁ g₂ : GL (Fin n) F}
     (f : K[F, n] ≃ K[F, n]) (hstab : ∀ u₁ u₂ : K[F, n],
       u₁⁻¹ * u₂ ∈ conjStab F n g₁ ↔ (f u₁)⁻¹ * f u₂ ∈ conjStab F n g₂)
@@ -966,6 +1038,7 @@ private lemma coeff_eq_of_K_equiv {n : ℕ} {α β : Fin n → ℂˣ} {g₁ g₂
   unfold glSphericalMatrixCoeff; rw [Nat.card_congr e, ← e.tsum_eq]; congr 1
   exact tsum_congr fun q ↦ by
     rw [sphVec_conjStab F β g₂ (out_rel_mem (congrArg e (QuotientGroup.out_eq' q))), hval]
+
 /-- Bi-$K_F$-invariance `Φ_α(k₁ * g * k₂) = Φ_α(g)` of the zonal spherical function. -/
 theorem glSphericalMatrixCoeff_bi_K {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F)
     {k₁ k₂ : GL (Fin n) F} (hk₁ : k₁ ∈ K[F, n]) (hk₂ : k₂ ∈ K[F, n]) :
@@ -979,6 +1052,7 @@ theorem glSphericalMatrixCoeff_bi_K {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fi
         Subgroup.mul_mem _ (Subgroup.mul_mem _ hk₂ h) (Subgroup.inv_mem _ hk₂),
       fun h ↦ Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hk₂) h) hk₂⟩)
     (fun u ↦ (show (u.1 * k₁ * g) * k₂ = u.1 * (k₁ * g * k₂) by group) ▸ sphVec_mul_K F α _ hk₂)
+
 private lemma coeff_rev {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F) :
     Φ[F, α] (τ[F, n] g) = Φ[F, fun i ↦ (α i.rev)⁻¹] g := by
   have hτ (x : GL (Fin n) F) : τ[F, n] (τ[F, n] x) = x := (τ[F, n]).left_inv x
@@ -992,12 +1066,14 @@ private lemma coeff_rev {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F) :
   rw [← glContraRevAut_mem_K_iff F (g⁻¹ * ((τK u₁)⁻¹ * τK u₂).1 * g),
     show τ[F, n] (g⁻¹ * ((τK u₁)⁻¹ * τK u₂).1 * g) = (τ[F, n] g)⁻¹ * (u₁⁻¹ * u₂).1 * τ[F, n] g by
       simp only [τK, Equiv.coe_fn_mk, Subgroup.coe_mul, InvMemClass.coe_inv, map_mul, map_inv, hτ]]
+
 private lemma coeff_rev_out {n : ℕ} (α : Fin n → ℂˣ) (q : Q[F, n]) :
     Φ[F, α] (τQ[F, n] q).out = Φ[F, fun i ↦ (α i.rev)⁻¹] q.out := by
   have hk : (τ[F, n] q.out)⁻¹ * (τQ[F, n] q).out ∈ K[F, n] := out_rel_mem (by
     change τQ[F, n] (QuotientGroup.mk q.out) = _; rw [QuotientGroup.out_eq' q])
   rw [show (τQ[F, n] q).out = 1 * τ[F, n] q.out * ((τ[F, n] q.out)⁻¹ * (τQ[F, n] q).out) by group,
     glSphericalMatrixCoeff_bi_K F _ _ (Subgroup.one_mem _) hk, coeff_rev]
+
 private lemma norm_coeff_le {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F) :
     ‖Φ[F, α] g‖ ≤ (Φ[F, absSatake α] g).re ∧ 0 ≤ (Φ[F, absSatake α] g).re ∧
       (Φ[F, absSatake α] g).im = 0 := by
@@ -1009,8 +1085,10 @@ private lemma norm_coeff_le {n : ℕ} (α : Fin n → ℂˣ) (g : GL (Fin n) F) 
             exact mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity),
     Complex.ofReal_re _ ▸ mul_nonneg (by positivity) (sum_nonneg fun _ _ ↦ norm_nonneg _),
     Complex.ofReal_im _⟩
+
 private abbrev integralShell (n m : ℕ) :=
   { q : Q[F, n] // IsIntegralCoset F q ∧ cosetDetVal F q = (m : ℤ) }
+
 private lemma fin_shell (n m : ℕ) : Finite (integralShell F n m) := by
   let Fib (a : Fin n → Fin (m + 1)) := { q : Q[F, n] //
     IsIntegralCoset F q ∧ glCosetCoweight F q = ofAdd (fun i ↦ ((a i : ℕ) : ℤ)) }
@@ -1026,6 +1104,7 @@ private lemma fin_shell (n m : ℕ) : Finite (integralShell F n m) := by
     ⟨q, hq, by ext1; ext i; exact (Int.toNat_of_nonneg (cosetCoweight_nonneg F hq i)).symm⟩⟩ :
     integralShell F n m → Σ a : Fin n → Fin (m + 1), Fib a) fun ⟨_, _, _⟩ ⟨_, _, _⟩ h ↦
     Subtype.ext (congrArg (fun x : Σ a : Fin n → Fin (m + 1), Fib a ↦ x.2.1) h)
+
 private lemma shell_eigen {n : ℕ} (α : Fin n → ℂˣ) (z : GL (Fin n) F) (m : ℕ) :
     (∑' q : integralShell F n m, Φ[F, α] (z * q.1.out)) =
       Φ[F, α] z * ∑' q : integralShell F n m, φ[F, α] q.1.out := by
@@ -1059,6 +1138,7 @@ private lemma shell_eigen {n : ℕ} (α : Fin n → ℂˣ) (z : GL (Fin n) F) (m
   rw [← mul_assoc, hbu, mul_assoc, show u * q.1.out = (eU q).1.out * ((eU q).1.out⁻¹ *
     (u * q.1.out)) by group, ← mul_assoc, sphVec_mul_K F α _ hk', sphVec_mul_upper F α ⟨b, hb⟩ _,
     sphVec_mul_K F α b hu]
+
 private lemma hasSum_coeff {n : ℕ} [DecidablePred (IsIntegralCoset F (n := n))]
     (α : Fin n → ℂˣ) (χ s : ℂ) (z : GL (Fin n) F)
     (hconv : ∀ i : Fin n, ‖(α i : ℂ) * χ‖ * (qF[F] : ℝ) ^ (-(s.re + 1 / 2)) < 1) :
@@ -1125,11 +1205,13 @@ private lemma hasSum_coeff {n : ℕ} [DecidablePred (IsIntegralCoset F (n := n))
     (fun m ↦ hShS m _), hfv_sig_n.tsum_sigma' (fun m ↦ hShS m _), ← tsum_mul_left]
   exact Summable.tsum_le_tsum hsh_maj ((summable_sigma_of_nonneg fun _ ↦ norm_nonneg _).mp
     hf_sig_n).2 (hfv_m_n.mul_left _)
+
 /-- Split-place unramified $\mathrm{GL}_n$ doubling local zeta integral
 $Z_v(s, \Phi_\alpha, f_s^\circ) = \sum_{g K_F} \Phi_\alpha(g)\,f_s^\circ(\iota_0(g, 1))$. -/
 @[expose] def unramifiedDoublingGLZeta {n : ℕ} (α : Fin n → ℂˣ) (χ₁ χ₂ : ℂˣ) (s : ℂ) : ℂ :=
   ∑' q : Q[F, n], glSphericalMatrixCoeff F α q.out *
     splitDoublingGLSphericalSection F χ₁ χ₂ s (glDoublingEmbed F n (q.out, 1))
+
 /-- **Explicit Split-Place Unramified $\mathrm{GL}_n$ Doubling Local Zeta Evaluation**
 (Piatetski-Shapiro--Rallis 1987, J.-S. Li 1992, S. Yamana 2014): in the sharp convergence domain,
 $Z_v(s, \Phi_\alpha, f_s^\circ) = L_v(s + 1/2, \pi_v \times \chi_v) / d_n(s, \chi_v)$. -/
@@ -1240,6 +1322,7 @@ theorem unramifiedDoublingGL_eq_Lfactor_ratio {n : ℕ} (α : Fin n → ℂˣ) (
     glSphericalMatrixCoeff_one, one_mul, mul_comm]
   unfold splitDoublingGLCombinedLFactor splitDoublingGLStandardLFactor; congr 1
   rw [← Equiv.prod_comp Fin.revPerm]; exact prod_congr rfl fun i _ ↦ by simp [Fin.revPerm]
+
 /-- Tempered Siegel--Weil specialization at `s = (M - n)/2` (`M > 2n`, `χ₁ = χ₂ = 1`, `‖α_i‖=1`). -/
 theorem unramifiedDoublingGL_siegelWeil_tempered {n M : ℕ} (hM : 2 * n < M)
     (α : Fin n → ℂˣ) (htemp : ∀ i : Fin n, ‖(α i : ℂ)‖ = 1) :
@@ -1259,12 +1342,14 @@ section GroundWitnessesAndSharpness
 local notation "K2[" n "]" => integralSubgroup (Fin n) (𝒪[ℚ_[2]] : Subring ℚ_[2])
 private lemma two_cpow_neg (z : ℂ) (k : ℕ) (h : z = -(k : ℂ)) : (2 : ℂ) ^ z = ((2 : ℂ) ^ k)⁻¹ := by
   rw [h, Complex.cpow_neg, Complex.cpow_natCast]
+
 private lemma eval_Q2_rank1 (s : ℂ) :
     splitDoublingGLCombinedLFactor (qF[ℚ_[2]]) ![1] 1 1 s =
       (1 - (2 : ℂ) ^ (-s))⁻¹ * (1 - (2 : ℂ) ^ (-s))⁻¹ ∧
     splitDoublingGLNormFactor (qF[ℚ_[2]]) 1 1 1 s = (1 - (2 : ℂ) ^ (-(2 * s + 1)))⁻¹ := by
   rw [Padic.natCard_residueField]
   simp [splitDoublingGLCombinedLFactor, splitDoublingGLStandardLFactor, splitDoublingGLNormFactor]
+
 /-- Rank-$1$ `0`-binder witness over $\mathbb{Q}_2$: $Z_2(1/2, \Phi_{(1)}, f_{1/2}^\circ) = 3$. -/
 theorem unramifiedDoublingGL_ground_Q2_rank1 :
     unramifiedDoublingGLZeta ℚ_[2] ![1] 1 1 (1 / 2) = 3 := by
@@ -1275,6 +1360,7 @@ theorem unramifiedDoublingGL_ground_Q2_rank1 :
     splitDoublingGLNormFactor (qF[ℚ_[2]]) 1 1 1 (1 / 2) = 3
   rw [(eval_Q2_rank1 (1 / 2 + 1 / 2)).1, (eval_Q2_rank1 (1 / 2)).2,
     two_cpow_neg _ 1 (by norm_num), two_cpow_neg _ 2 (by norm_num)]; norm_num
+
 /-- Rank-$2$ 0-binder witness over $\mathbb{Q}_2$: $Z_2(1/2, \Phi_{(1,-1)}, f_{1/2}^\circ)=5/2$. -/
 theorem unramifiedDoublingGL_ground_Q2_rank2 :
     unramifiedDoublingGLZeta ℚ_[2] ![1, -1] 1 (-1) (1 / 2) = 5 / 2 := by
@@ -1288,6 +1374,7 @@ theorem unramifiedDoublingGL_ground_Q2_rank2 :
     one_mul, mul_one, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   rw [two_cpow_neg _ 1 (by norm_num), two_cpow_neg _ 2 (by norm_num),
     two_cpow_neg _ 3 (by norm_num)]; norm_num
+
 /-- Drop-one sharpness (convergence abscissa): at $s = -1/2$ over $\mathbb{Q}_2$ ($n = 1$), the
 doubling zeta series diverges because every term equals $1$. -/
 theorem sharpness_drop_convergence_abscissa :
@@ -1314,6 +1401,7 @@ theorem sharpness_drop_convergence_abscissa :
     dsimp; rw [hPhi1, one_mul]; unfold splitDoublingGLSphericalSection
     rw [show (-1 / 2 + ((1 : ℕ) : ℂ) / 2 : ℂ) = 0 by norm_num]; simp
   exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds h1.tendsto_atTop_zero)
+
 /-- Drop-one sharpness counterexample (denominator and $+1/2$ shift) over $\mathbb{Q}_2$. -/
 theorem sharpness_drop_normFactor_and_half_shift :
     unramifiedDoublingGLZeta ℚ_[2] ![1] 1 1 (1 / 2) ≠

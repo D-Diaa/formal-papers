@@ -76,10 +76,13 @@ theorem polyEvalContLM_def (d : ℕ) (Ω : Set (Fin d → ℝ)) (P : MvPolynomia
 
 @[simp, grind =] theorem polyEvalContLM_apply (d : ℕ) (Ω : Set (Fin d → ℝ))
     (P : MvPolynomial (Fin d) ℝ) (x : Ω) : polyEvalContLM d Ω P x = P.eval x.1 := rfl
+
 @[simp] theorem polyEvalContLM_C (d : ℕ) (Ω : Set (Fin d → ℝ)) (c : ℝ) :
     polyEvalContLM d Ω (MvPolynomial.C c) = ContinuousMap.const Ω c := by ext x; simp
+
 @[simp] theorem polyEvalContLM_one (d : ℕ) (Ω : Set (Fin d → ℝ)) :
     polyEvalContLM d Ω 1 = 1 := by ext x; simp
+
 @[simp] theorem polyEvalContLM_X (d : ℕ) (Ω : Set (Fin d → ℝ)) (i : Fin d) :
     polyEvalContLM d Ω (MvPolynomial.X i) =
       ⟨fun x : Ω ↦ x.1 i, (continuous_apply i).comp continuous_subtype_val⟩ := by ext x; simp
@@ -200,9 +203,11 @@ section MomentEquations
 /-- The multivariate polynomial Vandermonde matrix `(φ i).eval (x k)`. -/
 def polyVandermonde {d : ℕ} {ι κ : Type*} (φ : ι → MvPolynomial (Fin d) ℝ)
     (x : κ → (Fin d → ℝ)) : Matrix ι κ ℝ := Matrix.of fun i k ↦ (φ i).eval (x k)
+
 /-- Definitional equation for `Quadrature.polyVandermonde`. -/
 theorem polyVandermonde_def {d : ℕ} {ι κ : Type*} (φ : ι → MvPolynomial (Fin d) ℝ)
     (x : κ → (Fin d → ℝ)) : polyVandermonde φ x = Matrix.of fun i k ↦ (φ i).eval (x k) := rfl
+
 @[simp, grind =] theorem polyVandermonde_apply {d : ℕ} {ι κ : Type*}
     (φ : ι → MvPolynomial (Fin d) ℝ) (x : κ → (Fin d → ℝ)) (i : ι) (k : κ) :
     polyVandermonde φ x i k = (φ i).eval (x k) := rfl
@@ -216,9 +221,11 @@ theorem polyVandermonde_mulVec_apply {d : ℕ} {ι κ : Type*} [Fintype κ]
 /-- The moment vector `i ↦ ∫ x, (φ i).eval x ∂μ`. -/
 def momentVec {d : ℕ} {ι : Type*} (μ : Measure (Fin d → ℝ))
     (φ : ι → MvPolynomial (Fin d) ℝ) : ι → ℝ := fun i ↦ ∫ x, (φ i).eval x ∂μ
+
 /-- Definitional equation for `Quadrature.momentVec`. -/
 theorem momentVec_def {d : ℕ} {ι : Type*} (μ : Measure (Fin d → ℝ))
     (φ : ι → MvPolynomial (Fin d) ℝ) : momentVec μ φ = fun i ↦ ∫ x, (φ i).eval x ∂μ := rfl
+
 @[simp, grind =] theorem momentVec_apply {d : ℕ} {ι : Type*} (μ : Measure (Fin d → ℝ))
     (φ : ι → MvPolynomial (Fin d) ℝ) (i : ι) : momentVec μ φ i = ∫ x, (φ i).eval x ∂μ := rfl
 
@@ -226,10 +233,12 @@ theorem momentVec_def {d : ℕ} {ι : Type*} (μ : Measure (Fin d → ℝ))
 def momentResidual {d : ℕ} {ι κ : Type*} [Fintype κ] (μ : Measure (Fin d → ℝ))
     (φ : ι → MvPolynomial (Fin d) ℝ) (x : κ → (Fin d → ℝ)) (w : κ → ℝ) : ι → ℝ :=
   polyVandermonde φ x *ᵥ w - momentVec μ φ
+
 /-- Definitional equation for `Quadrature.momentResidual`. -/
 theorem momentResidual_def {d : ℕ} {ι κ : Type*} [Fintype κ] (μ : Measure (Fin d → ℝ))
     (φ : ι → MvPolynomial (Fin d) ℝ) (x : κ → (Fin d → ℝ)) (w : κ → ℝ) :
     momentResidual μ φ x w = polyVandermonde φ x *ᵥ w - momentVec μ φ := rfl
+
 @[simp, grind =] theorem momentResidual_apply {d : ℕ} {ι κ : Type*} [Fintype κ]
     (μ : Measure (Fin d → ℝ)) (φ : ι → MvPolynomial (Fin d) ℝ) (x : κ → (Fin d → ℝ))
     (w : κ → ℝ) (i : ι) :
@@ -713,16 +722,20 @@ section Witnesses
 
 /-- The unit square $[0, 1]^2 \subset \mathbb{R}^2$. -/
 def unitSquare : Set (Fin 2 → ℝ) := Set.univ.pi fun _ : Fin 2 ↦ Set.Icc (0 : ℝ) 1
+
 /-- Definitional unfolding of `Quadrature.unitSquare`. -/
 theorem unitSquare_def : unitSquare = Set.univ.pi fun _ : Fin 2 ↦ Set.Icc (0 : ℝ) 1 := rfl
+
 @[simp, grind =] theorem mem_unitSquare_iff {x : Fin 2 → ℝ} :
     x ∈ unitSquare ↔ x 0 ∈ Set.Icc (0 : ℝ) 1 ∧ x 1 ∈ Set.Icc (0 : ℝ) 1 := by
   simp only [unitSquare_def, Set.mem_pi, Set.mem_univ, forall_true_left, Fin.forall_fin_two]
 
 private lemma measurableSet_unitSquare : MeasurableSet unitSquare :=
   MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc
+
 private lemma isCompact_unitSquare : IsCompact unitSquare :=
   isCompact_univ_pi fun _ ↦ isCompact_Icc
+
 private lemma integrableOn_eval_unitSquare (P : MvPolynomial (Fin 2) ℝ) :
     IntegrableOn (fun x ↦ P.eval x) unitSquare volume :=
   (MvPolynomial.continuous_eval P).continuousOn.integrableOn_compact isCompact_unitSquare

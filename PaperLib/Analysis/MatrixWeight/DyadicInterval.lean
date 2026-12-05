@@ -72,6 +72,7 @@ instance instCountable : Countable DyadicInterval := equivNat.injective.countabl
 def unit : DyadicInterval := ⟨0, 0⟩
 
 @[simp, grind =] theorem unit_level : unit.level = 0 := rfl
+
 @[simp, grind =] theorem unit_idx : unit.idx = 0 := rfl
 
 /-- Monotone finite exhaustion `{I ∈ D(ℝ) | equivNat I ≤ n}` of `DyadicInterval`. -/
@@ -94,7 +95,9 @@ theorem mem_finiteSet_equivNat (I : DyadicInterval) : I ∈ finiteSet (equivNat 
 noncomputable def length (I : DyadicInterval) : ℝ := (2 : ℝ) ^ (-I.level)
 
 theorem length_def (I : DyadicInterval) : I.length = (2 : ℝ) ^ (-I.level) := rfl
+
 @[simp, grind =] theorem length_unit : unit.length = 1 := by simp [length_def]
+
 theorem length_pos (I : DyadicInterval) : 0 < I.length := zpow_pos two_pos _
 
 /-- Left endpoint `idx · 2^{-level}` of `I`. -/
@@ -156,19 +159,26 @@ theorem toSet_injective : Function.Injective DyadicInterval.toSet := fun I J hEq
 
 /-- Left dyadic child `⟨level + 1, 2 * idx⟩`. -/
 def leftChild (I : DyadicInterval) : DyadicInterval := ⟨I.level + 1, 2 * I.idx⟩
+
 /-- Right dyadic child `⟨level + 1, 2 * idx + 1⟩`. -/
 def rightChild (I : DyadicInterval) : DyadicInterval := ⟨I.level + 1, 2 * I.idx + 1⟩
+
 /-- Dyadic parent `⟨level - 1, idx / 2⟩` (using Euclidean floor division `Int.ediv`). -/
 def parent (I : DyadicInterval) : DyadicInterval := ⟨I.level - 1, I.idx / 2⟩
 
 @[simp, grind =] theorem leftChild_level (I : DyadicInterval) :
     I.leftChild.level = I.level + 1 := rfl
+
 @[simp, grind =] theorem leftChild_idx (I : DyadicInterval) : I.leftChild.idx = 2 * I.idx := rfl
+
 @[simp, grind =] theorem rightChild_level (I : DyadicInterval) :
     I.rightChild.level = I.level + 1 := rfl
+
 @[simp, grind =] theorem rightChild_idx (I : DyadicInterval) :
     I.rightChild.idx = 2 * I.idx + 1 := rfl
+
 @[simp, grind =] theorem parent_level (I : DyadicInterval) : I.parent.level = I.level - 1 := rfl
+
 @[simp, grind =] theorem parent_idx (I : DyadicInterval) : I.parent.idx = I.idx / 2 := rfl
 
 /-- `DyadicInterval` is nontrivial, witnessed by `unit` and `unit.leftChild`. -/
@@ -268,8 +278,10 @@ def ofUnitDyadic (I : UnitDyadic) : DyadicInterval := ⟨I.level, I.idx⟩
 
 @[simp, grind =] theorem ofUnitDyadic_level (I : UnitDyadic) :
     (ofUnitDyadic I).level = (I.level : ℤ) := rfl
+
 @[simp, grind =] theorem ofUnitDyadic_idx (I : UnitDyadic) :
     (ofUnitDyadic I).idx = (I.idx : ℤ) := rfl
+
 @[simp, grind =] theorem ofUnitDyadic_root : ofUnitDyadic UnitDyadic.root = unit := rfl
 
 theorem ofUnitDyadic_injective : Function.Injective ofUnitDyadic := by

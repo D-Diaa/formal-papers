@@ -80,19 +80,24 @@ inductive JSJPieceKind : Type
 @[expose] def gluingMulEquiv (A : GL (Fin 2) ℤ) :
     Multiplicative (ℤ × ℤ) ≃* Multiplicative (ℤ × ℤ) :=
   AddEquiv.toMultiplicative (glProdEquiv A).toAddEquiv
+
 /-- Definitional expansion of `gluingMulEquiv`. -/
 theorem gluingMulEquiv_def (A : GL (Fin 2) ℤ) :
     gluingMulEquiv A = AddEquiv.toMultiplicative (glProdEquiv A).toAddEquiv := rfl
+
 /-- Action of `gluingMulEquiv A` on `Multiplicative.ofAdd v`. -/
 @[simp, grind =] theorem gluingMulEquiv_ofAdd (A : GL (Fin 2) ℤ) (v : ℤ × ℤ) :
     gluingMulEquiv A (Multiplicative.ofAdd v) = Multiplicative.ofAdd (glProdEquiv A v) := rfl
+
 /-- Identity matrix induces the trivial torus automorphism. -/
 @[simp, grind =] theorem gluingMulEquiv_one : gluingMulEquiv (1 : GL (Fin 2) ℤ) = .refl _ := by
   ext v <;> simp [gluingMulEquiv_def, glProdEquiv_one]
+
 /-- Multiplicativity of induced torus lattice automorphisms `Φ_{AB} = Φ_A ∘ Φ_B`. -/
 @[simp, grind =] theorem gluingMulEquiv_mul (A B : GL (Fin 2) ℤ) :
     gluingMulEquiv (A * B) = (gluingMulEquiv B).trans (gluingMulEquiv A) := by
   ext v <;> simp [gluingMulEquiv_def, glProdEquiv_mul]
+
 /-- Inversion law `(gluingMulEquiv A).symm = gluingMulEquiv A⁻¹`. -/
 @[simp, grind =] theorem gluingMulEquiv_symm (A : GL (Fin 2) ℤ) :
     (gluingMulEquiv A).symm = gluingMulEquiv A⁻¹ := by
@@ -103,21 +108,27 @@ theorem gluingMulEquiv_def (A : GL (Fin 2) ℤ) :
   val := !![0, 1; 1, 0]; inv := !![0, 1; 1, 0]
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> decide
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> decide
+
 /-- Underlying matrix of `flipGluingMatrix`. -/
 @[simp, grind =] theorem flipGluingMatrix_val :
     (flipGluingMatrix : Matrix (Fin 2) (Fin 2) ℤ) = !![0, 1; 1, 0] := rfl
+
 /-- Flip gluing matrix is an involution (`F * F = 1`). -/
 @[simp, grind =] theorem flipGluingMatrix_mul_self :
     flipGluingMatrix * flipGluingMatrix = 1 := by ext i j; fin_cases i <;> fin_cases j <;> decide
+
 /-- Inverse of `flipGluingMatrix` equals itself. -/
 @[simp, grind =] theorem flipGluingMatrix_inv :
     flipGluingMatrix⁻¹ = flipGluingMatrix := inv_eq_of_mul_eq_one_right flipGluingMatrix_mul_self
+
 /-- Determinant of `flipGluingMatrix` is `-1`. -/
 @[grind =] theorem det_flipGluingMatrix : (flipGluingMatrix.det : ℤ) = -1 := by
   change Matrix.det !![(0 : ℤ), 1; 1, 0] = -1; simp [Matrix.det_fin_two]
+
 /-- Unit determinant of `flipGluingMatrix` is `-1`. -/
 @[simp] theorem det_flipGluingMatrix_units :
     flipGluingMatrix.det = -1 := Units.ext det_flipGluingMatrix
+
 /-- Coordinate swap action of `flipGluingMatrix` on `ℤ × ℤ`. -/
 @[grind =] theorem glProdEquiv_flipGluingMatrix (v : ℤ × ℤ) :
     glProdEquiv flipGluingMatrix v = (v.2, v.1) := by simp [glProdEquiv_apply, flipGluingMatrix_val]
@@ -127,27 +138,34 @@ theorem gluingMulEquiv_def (A : GL (Fin 2) ℤ) :
   val := !![1, n; 0, 1]; inv := !![1, -n; 0, 1]
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Underlying matrix of `twistGluingMatrix n`. -/
 @[simp, grind =] theorem twistGluingMatrix_val (n : ℤ) :
     (twistGluingMatrix n : Matrix (Fin 2) (Fin 2) ℤ) = !![1, n; 0, 1] := rfl
+
 /-- Zero Dehn twist equals the identity matrix. -/
 @[simp, grind =] theorem twistGluingMatrix_zero : twistGluingMatrix 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [twistGluingMatrix_val]
+
 /-- Additivity of Dehn twist matrices: `T_{m+n} = T_m * T_n`. -/
 @[simp, grind =] theorem twistGluingMatrix_add (m n : ℤ) :
     twistGluingMatrix (m + n) = twistGluingMatrix m * twistGluingMatrix n := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [twistGluingMatrix_val, Matrix.mul_apply, Fin.sum_univ_two]; ring
+
 /-- Inverse of `twistGluingMatrix n` is `twistGluingMatrix (-n)`. -/
 @[simp, grind =] theorem twistGluingMatrix_inv (n : ℤ) :
     (twistGluingMatrix n)⁻¹ = twistGluingMatrix (-n) := inv_eq_of_mul_eq_one_right <| by
   rw [← twistGluingMatrix_add, add_neg_cancel, twistGluingMatrix_zero]
+
 /-- Determinant of `twistGluingMatrix n` is `1`. -/
 @[grind =] theorem det_twistGluingMatrix (n : ℤ) : ((twistGluingMatrix n).det : ℤ) = 1 := by
   change Matrix.det !![(1 : ℤ), n; 0, 1] = 1; simp [Matrix.det_fin_two]
+
 /-- Unit determinant of `twistGluingMatrix n` is `1`. -/
 @[simp] theorem det_twistGluingMatrix_units (n : ℤ) :
     (twistGluingMatrix n).det = 1 := Units.ext (det_twistGluingMatrix n)
+
 /-- Linear action of `twistGluingMatrix n` on `ℤ × ℤ`. -/
 @[grind =] theorem glProdEquiv_twistGluingMatrix (n : ℤ) (v : ℤ × ℤ) :
     glProdEquiv (twistGluingMatrix n) v = (v.1 + n * v.2, v.2) := by
@@ -158,31 +176,39 @@ theorem gluingMulEquiv_def (A : GL (Fin 2) ℤ) :
   val := !![0, 1; 1, -e]; inv := !![e, 1; 1, 0]
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Underlying matrix of `plumbingGluingMatrix e`. -/
 @[simp, grind =] theorem plumbingGluingMatrix_val (e : ℤ) :
     (plumbingGluingMatrix e : Matrix (Fin 2) (Fin 2) ℤ) = !![0, 1; 1, -e] := rfl
+
 /-- Zero-weight plumbing reduces to `flipGluingMatrix`. -/
 @[simp, grind =] theorem plumbingGluingMatrix_zero : plumbingGluingMatrix 0 = flipGluingMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [plumbingGluingMatrix_val, flipGluingMatrix_val]
+
 /-- Determinant of `plumbingGluingMatrix e` is `-1`. -/
 @[grind =] theorem det_plumbingGluingMatrix (e : ℤ) : ((plumbingGluingMatrix e).det : ℤ) = -1 := by
   change Matrix.det !![(0 : ℤ), 1; 1, -e] = -1; simp [Matrix.det_fin_two]
+
 /-- Unit determinant of `plumbingGluingMatrix e` is `-1`. -/
 @[simp] theorem det_plumbingGluingMatrix_units (e : ℤ) :
     (plumbingGluingMatrix e).det = -1 := Units.ext (det_plumbingGluingMatrix e)
+
 /-- Factorization of a plumbing matrix into the flip and a Dehn twist. -/
 theorem plumbingGluingMatrix_eq_flip_mul_twist (e : ℤ) :
     plumbingGluingMatrix e = flipGluingMatrix * twistGluingMatrix (-e) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [plumbingGluingMatrix_val, flipGluingMatrix_val,
     twistGluingMatrix_val, Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Factorization of the inverse of a plumbing matrix as a Dehn twist times the flip. -/
 theorem plumbingGluingMatrix_inv_eq_twist_mul_flip (e : ℤ) :
     (plumbingGluingMatrix e)⁻¹ = twistGluingMatrix e * flipGluingMatrix := by
   rw [plumbingGluingMatrix_eq_flip_mul_twist, mul_inv_rev, twistGluingMatrix_inv,
     neg_neg, flipGluingMatrix_inv]
+
 /-- Composing two orientation-reversing plumbing gluings has determinant `1`. -/
 theorem det_plumbingGluingMatrix_mul (e₁ e₂ : ℤ) :
     ((plumbingGluingMatrix e₁ * plumbingGluingMatrix e₂).det : ℤ) = 1 := by simp
+
 /-- Explicit matrix entries for the composition of two consecutive plumbing gluings. -/
 theorem plumbingGluingMatrix_mul_val (e₁ e₂ : ℤ) :
     ((plumbingGluingMatrix e₁ * plumbingGluingMatrix e₂ : GL (Fin 2) ℤ) :
@@ -195,15 +221,20 @@ theorem plumbingGluingMatrix_mul_val (e₁ e₂ : ℤ) :
 /-- The bijection on primitive slopes `Slope (ℤ × ℤ)` induced by `A : GL (Fin 2) ℤ`. -/
 @[expose] def torusGluingSlopeTransport (A : GL (Fin 2) ℤ) : Slope (ℤ × ℤ) ≃ Slope (ℤ × ℤ) :=
   Slope.congr (glProdEquiv A)
+
 theorem torusGluingSlopeTransport_def (A : GL (Fin 2) ℤ) :
     torusGluingSlopeTransport A = Slope.congr (glProdEquiv A) := rfl
+
 @[simp, grind =] theorem torusGluingSlopeTransport_apply (A : GL (Fin 2) ℤ) (s : Slope (ℤ × ℤ)) :
     torusGluingSlopeTransport A s = A • s := (Slope.smul_def A s).symm
+
 @[grind =] theorem torusGluingSlopeTransport_one (s : Slope (ℤ × ℤ)) :
     torusGluingSlopeTransport 1 s = s := by simp
+
 @[grind =] theorem torusGluingSlopeTransport_comp (B A : GL (Fin 2) ℤ) (s : Slope (ℤ × ℤ)) :
     torusGluingSlopeTransport (B * A) s =
       torusGluingSlopeTransport B (torusGluingSlopeTransport A s) := by simp [mul_smul]
+
 @[simp, grind =] theorem torusGluingSlopeTransport_symm (A : GL (Fin 2) ℤ) :
     (torusGluingSlopeTransport A).symm = torusGluingSlopeTransport A⁻¹ := by
   ext s; simp [torusGluingSlopeTransport_def, Slope.congr_symm, glProdEquiv_symm]
@@ -213,15 +244,20 @@ theorem torusGluingSlopeTransport_def (A : GL (Fin 2) ℤ) :
   toFun := glMobius A; invFun := glMobius A⁻¹
   left_inv _ := by rw [← glMobius_mul, inv_mul_cancel, glMobius_one]
   right_inv _ := by rw [← glMobius_mul, mul_inv_cancel, glMobius_one]
+
 theorem torusGluingRationalTransport_def (A : GL (Fin 2) ℤ) :
     (torusGluingRationalTransport A : OnePoint ℚ → OnePoint ℚ) = glMobius A := rfl
+
 @[simp, grind =] theorem torusGluingRationalTransport_apply (A : GL (Fin 2) ℤ) (x : OnePoint ℚ) :
     torusGluingRationalTransport A x = glMobius A x := rfl
+
 @[grind =] theorem torusGluingRationalTransport_one (x : OnePoint ℚ) :
     torusGluingRationalTransport 1 x = x := glMobius_one x
+
 @[grind =] theorem torusGluingRationalTransport_comp (B A : GL (Fin 2) ℤ) (x : OnePoint ℚ) :
     torusGluingRationalTransport (B * A) x =
       torusGluingRationalTransport B (torusGluingRationalTransport A x) := glMobius_mul B A x
+
 @[simp, grind =] theorem torusGluingRationalTransport_symm (A : GL (Fin 2) ℤ) :
     (torusGluingRationalTransport A).symm = torusGluingRationalTransport A⁻¹ := rfl
 
@@ -237,17 +273,20 @@ theorem exists_SL2Z_of_det_one (A : GL (Fin 2) ℤ) (hdet : A.det = 1) :
     ∃ S : Matrix.SpecialLinearGroup (Fin 2) ℤ, S.toGL = A :=
   ⟨⟨(A : Matrix (Fin 2) (Fin 2) ℤ), by
     simpa [Matrix.GeneralLinearGroup.val_det_apply] using congrArg Units.val hdet⟩, by ext; rfl⟩
+
 /-- Any orientation-reversing `A : GL₂(ℤ)` (`det = -1`) factors as `S.toGL * flipGluingMatrix`. -/
 theorem exists_SL2Z_mul_flip_of_det_neg_one (A : GL (Fin 2) ℤ) (hdet : A.det = -1) :
     ∃ S : Matrix.SpecialLinearGroup (Fin 2) ℤ, A = S.toGL * flipGluingMatrix := by
   obtain ⟨S, hS⟩ := exists_SL2Z_of_det_one (A * flipGluingMatrix)
     (by rw [map_mul, hdet, det_flipGluingMatrix_units]; norm_num)
   exact ⟨S, by rw [hS, mul_assoc, flipGluingMatrix_mul_self, mul_one]⟩
+
 /-- Every `S : SL₂(ℤ)` preserves the signed symplectic intersection pairing on `ℤ × ℤ`. -/
 theorem symplecticProd_glProdEquiv_of_SL2Z (S : Matrix.SpecialLinearGroup (Fin 2) ℤ)
     (v w : ℤ × ℤ) : symplecticProd (glProdEquiv S.toGL v) (glProdEquiv S.toGL w) =
       symplecticProd v w := by
   rw [symplecticProd_glProdEquiv, show (S.toGL.det : ℤ) = 1 from S.prop, one_mul]
+
 /-- Every orientation-reversing gluing matrix (`det = -1`) negates the signed symplectic pairing. -/
 theorem symplecticProd_glProdEquiv_of_det_neg_one (A : GL (Fin 2) ℤ) (hdet : A.det = -1)
     (v w : ℤ × ℤ) : symplecticProd (glProdEquiv A v) (glProdEquiv A w) = -symplecticProd v w := by
@@ -319,21 +358,25 @@ variable (D : JSJTorusGraph.{u, v, w})
     dsimp only; split_ifs <;> [exact hinj.comp (gluingMulEquiv _).injective; exact hinj]
 
 @[simp] theorem toGraphOfGroups_vertexGroup : D.toGraphOfGroups.vertexGroup = D.vertexGroup := rfl
+
 @[simp] theorem toGraphOfGroups_edgeGroup (y : D.graph.GeomEdge) :
     D.toGraphOfGroups.edgeGroup y = Multiplicative (ℤ × ℤ) := rfl
 
 private theorem cast_boundaryHom_src_rev (e : D.graph.E) (c : Multiplicative (ℤ × ℤ)) :
     MulEquiv.cast (M := D.vertexGroup) (D.graph.src_rev e) (D.boundaryHom (D.graph.rev e) c) =
       D.boundaryHom (D.graph.rev e) c := by rw [MulEquiv.cast_apply]; exact eq_of_heq (cast_heq _ _)
+
 /-- Target edge map `ω_e` on oriented darts `e ∈ D.dartOrientation`. -/
 theorem toGraphOfGroups_ω_of_mem {e : D.graph.E} (he : e ∈ D.dartOrientation)
     (c : Multiplicative (ℤ × ℤ)) : D.toGraphOfGroups.ω e c =
       D.boundaryHom (D.graph.rev e) (gluingMulEquiv (D.gluingMatrix e) c) := by
   dsimp only [toGraphOfGroups]; simp only [he, ↓reduceIte]; exact D.cast_boundaryHom_src_rev e _
+
 /-- Target edge map `ω_e` on reverse darts `e ∉ D.dartOrientation`. -/
 theorem toGraphOfGroups_ω_of_notMem {e : D.graph.E} (he : e ∉ D.dartOrientation)
     (c : Multiplicative (ℤ × ℤ)) : D.toGraphOfGroups.ω e c = D.boundaryHom (D.graph.rev e) c := by
   dsimp only [toGraphOfGroups]; simp only [he, ↓reduceIte]; exact D.cast_boundaryHom_src_rev e c
+
 private theorem cast_boundaryHom_rev_rev (e : D.graph.E) (c : Multiplicative (ℤ × ℤ)) :
     MulEquiv.cast (M := D.vertexGroup) (D.graph.tgt_rev e)
         (D.boundaryHom (D.graph.rev (D.graph.rev e)) c) = D.boundaryHom e c := by
@@ -341,6 +384,7 @@ private theorem cast_boundaryHom_rev_rev (e : D.graph.E) (c : Multiplicative (�
       MulEquiv.cast (M := D.vertexGroup) (congrArg D.graph.src hf) (D.boundaryHom f c) =
         D.boundaryHom e c := by rintro _ rfl; rfl
   exact key (D.graph.rev (D.graph.rev e)) (D.graph.rev_rev e)
+
 /-- Source edge map `α_e` on oriented darts `e ∈ D.dartOrientation`. -/
 theorem toGraphOfGroups_α_of_mem {e : D.graph.E} (he : e ∈ D.dartOrientation)
     (c : Multiplicative (ℤ × ℤ)) : D.toGraphOfGroups.α e c = D.boundaryHom e c := by
@@ -349,6 +393,7 @@ theorem toGraphOfGroups_α_of_mem {e : D.graph.E} (he : e ∈ D.dartOrientation)
       (D.toGraphOfGroups.ω (D.graph.rev e) c) = D.boundaryHom e c
   rw [D.toGraphOfGroups_ω_of_notMem (D.isOrientation.rev_notMem_of_mem D.graph e he) c]
   exact D.cast_boundaryHom_rev_rev e c
+
 /-- Source edge map `α_e` on reverse darts `e ∉ D.dartOrientation`. -/
 theorem toGraphOfGroups_α_of_notMem {e : D.graph.E} (he : e ∉ D.dartOrientation)
     (c : Multiplicative (ℤ × ℤ)) :
@@ -361,20 +406,26 @@ theorem toGraphOfGroups_α_of_notMem {e : D.graph.E} (he : e ∉ D.dartOrientati
 
 /-- The Bass-Serre fundamental group `π₁(D, T)` of a JSJ torus graph of groups relative to `T`. -/
 abbrev piOne (T : Set D.graph.E) : Type (max u v w) := GraphOfGroups.π₁Tree D.toGraphOfGroups T
+
 /-- Canonical inclusion of the vertex piece group `D.vertexGroup v` into `D.piOne T`. -/
 noncomputable def vertexIncl (T : Set D.graph.E) (v : D.graph.V) : D.vertexGroup v →* D.piOne T :=
   GraphOfGroups.π₁Tree.of (𝔸 := D.toGraphOfGroups) T v
+
 theorem vertexIncl_def (T : Set D.graph.E) (v : D.graph.V) :
     D.vertexIncl T v = GraphOfGroups.π₁Tree.of (𝔸 := D.toGraphOfGroups) T v := by rfl
+
 /-- The Bass-Serre stable letter associated to a dart `e` in `D.piOne T`. -/
 noncomputable def stableLetter (T : Set D.graph.E) (e : D.graph.E) : D.piOne T :=
   GraphOfGroups.π₁Tree.edge (𝔸 := D.toGraphOfGroups) T e
+
 theorem stableLetter_def (T : Set D.graph.E) (e : D.graph.E) :
     D.stableLetter T e = GraphOfGroups.π₁Tree.edge (𝔸 := D.toGraphOfGroups) T e := by rfl
+
 @[simp, grind =] theorem stableLetter_rev (T : Set D.graph.E) (e : D.graph.E) :
     D.stableLetter T (D.graph.rev e) = (D.stableLetter T e)⁻¹ := by
   simpa only [stableLetter_def] using
     GraphOfGroups.π₁Tree.edge_rev (𝔸 := D.toGraphOfGroups) (T := T) e
+
 @[simp, grind =] theorem stableLetter_eq_one {T : Set D.graph.E} {e : D.graph.E} (he : e ∈ T) :
     D.stableLetter T e = 1 := by
   simpa only [stableLetter_def] using GraphOfGroups.π₁Tree.edge_eq_one (𝔸 := D.toGraphOfGroups) he
@@ -494,6 +545,7 @@ theorem jsjSegmentAmalgamEquiv_vertexIncl {T : Set SerreGraph.segment.E} (hT : T
   rw [MonoidHom.toMulEquiv_apply]
   exact (congrArg _ (π₁Tree.lift_of (𝔸 := (jsjSegmentGraph kA kB f g hf hg M hM sA
     sB).toGraphOfGroups) _ _ _ _ _ b a)).trans (π₁Tree.equivPushoutI_of hT b a)
+
 /-- Image of `stableLetter` under `jsjSegmentAmalgamEquiv`. -/
 theorem jsjSegmentAmalgamEquiv_stableLetter {T : Set SerreGraph.segment.E}
     (hT : T.Nonempty) (e : SerreGraph.segment.E) :
@@ -589,6 +641,7 @@ theorem jsjLoopHNNEquiv_vertexIncl (a : G) : jsjLoopHNNEquiv k f g hf hg M hM s�
   rw [MonoidHom.toMulEquiv_apply]
   exact (congrArg _ (π₁Tree.lift_of (𝔸 := (jsjLoopGraph k f g hf hg M hM s₀
     s₁).toGraphOfGroups) _ _ _ _ _ () a)).trans (π₁Tree.equivHNNExtension_of _ _ _ _ a)
+
 /-- Image of the forward stable letter `((), false)` under `jsjLoopHNNEquiv`. -/
 theorem jsjLoopHNNEquiv_stableLetter_false : jsjLoopHNNEquiv k f g hf hg M hM s₀ s₁
         ((jsjLoopGraph k f g hf hg M hM s₀ s₁).stableLetter ∅ ((), false)) = HNNExtension.t := by
@@ -596,6 +649,7 @@ theorem jsjLoopHNNEquiv_stableLetter_false : jsjLoopHNNEquiv k f g hf hg M hM s�
   rw [MonoidHom.toMulEquiv_apply]
   exact (congrArg _ (π₁Tree.lift_edge (𝔸 := (jsjLoopGraph k f g hf hg M hM s₀
     s₁).toGraphOfGroups) _ _ _ _ _ ((), false))).trans (π₁Tree.equivHNNExtension_edge_false _ _ _ _)
+
 /-- Image of the reverse stable letter `((), true)` under `jsjLoopHNNEquiv`. -/
 theorem jsjLoopHNNEquiv_stableLetter_true : jsjLoopHNNEquiv k f g hf hg M hM s₀ s₁
         ((jsjLoopGraph k f g hf hg M hM s₀ s₁).stableLetter ∅ ((), true)) = HNNExtension.t⁻¹ := by
@@ -627,6 +681,7 @@ identifies the regular fiber slope at `e` with that at `rev e`. -/
 def IsFiberMatchingEdge (e : D.graph.E) : Prop := ∃ (hsrc : D.pieceKind (D.graph.src e) = .seifert)
     (htgt : D.pieceKind (D.graph.tgt e) = .seifert),
     D.gluingMatrix e • D.fiberSlope e hsrc = D.fiberSlope (D.graph.rev e) htgt
+
 theorem isFiberMatchingEdge_iff (e : D.graph.E) : D.IsFiberMatchingEdge e ↔
     ∃ (hsrc : D.pieceKind (D.graph.src e) = .seifert)
       (htgt : D.pieceKind (D.graph.tgt e) = .seifert),
@@ -667,6 +722,7 @@ theorem isFiberMatchingEdge_iff_distance_eq_zero (e : D.graph.E) : D.IsFiberMatc
 /-- A JSJ torus decomposition graph is minimal when no edge matches regular fibers of adjacent
 Seifert-fibered pieces. -/
 def IsMinimalJSJGraph : Prop := ∀ e : D.graph.E, ¬ D.IsFiberMatchingEdge e
+
 theorem isMinimalJSJGraph_iff :
     D.IsMinimalJSJGraph ↔ ∀ e : D.graph.E, ¬ D.IsFiberMatchingEdge e := Iff.rfl
 
@@ -730,16 +786,19 @@ private noncomputable def edgeAbelianCoord (T : Set D.graph.E) (e : D.graph.E) :
   classical
   exact if he : e ∈ D.dartOrientation \ T then FreeAbelianGroup.of ⟨e, he⟩ else
     if hrev : D.graph.rev e ∈ D.dartOrientation \ T then -FreeAbelianGroup.of ⟨_, hrev⟩ else 0
+
 private theorem edgeAbelianCoord_of_mem {T : Set D.graph.E} {e : D.graph.E}
     (he : e ∈ D.dartOrientation \ T) : D.edgeAbelianCoord T e = FreeAbelianGroup.of ⟨e, he⟩ := by
   classical
   simp [edgeAbelianCoord, he]
+
 private theorem edgeAbelianCoord_of_mem_tree {T : Set D.graph.E}
     (hT : ∀ e ∈ T, D.graph.rev e ∈ T) {e : D.graph.E} (he : e ∈ T) :
     D.edgeAbelianCoord T e = 0 := by
   classical
   have h1 : e ∉ D.dartOrientation \ T := fun h ↦ h.2 he
   simp [edgeAbelianCoord, h1, show D.graph.rev e ∉ D.dartOrientation \ T from fun h ↦ h.2 (hT e he)]
+
 private theorem edgeAbelianCoord_rev (T : Set D.graph.E) (e : D.graph.E) :
     D.edgeAbelianCoord T (D.graph.rev e) = -D.edgeAbelianCoord T e := by
   classical
@@ -750,6 +809,7 @@ private theorem edgeAbelianCoord_rev (T : Set D.graph.E) (e : D.graph.E) :
     simp only [edgeAbelianCoord, h1, hrev, hrr, ↓reduceDIte]
     exact congrArg (-FreeAbelianGroup.of ·) (Subtype.ext (D.graph.rev_rev e))
   · by_cases h2 : D.graph.rev e ∈ D.dartOrientation \ T <;> simp [edgeAbelianCoord, h1, h2]
+
 private theorem lof_boundaryHom_rev_rev [DecidableEq D.graph.V]
     (e : D.graph.E) (c : Multiplicative (ℤ × ℤ)) :
     DirectSum.lof ℤ D.graph.V (fun a ↦ Additive (Group.Abelianization (D.vertexGroup a)))
@@ -764,6 +824,7 @@ private theorem lof_boundaryHom_rev_rev [DecidableEq D.graph.V]
 private abbrev mvQuot : Type (max u w) :=
   DirectSum D.graph.V (fun v ↦ Additive (Group.Abelianization (D.vertexGroup v))) ⧸
     LinearMap.range D.mayerVietorisBoundary
+
 private noncomputable def abelFwdV (T : Set D.graph.E) (v : D.graph.V) :
     D.vertexGroup v →* Multiplicative (D.mvQuot × FreeAbelianGroup ↥(D.dartOrientation \ T)) :=
   let _ := Classical.decEq D.graph.V
@@ -772,12 +833,14 @@ private noncomputable def abelFwdV (T : Set D.graph.E) (v : D.graph.V) :
       (DirectSum.lof ℤ D.graph.V
         (fun a ↦ Additive (Group.Abelianization (D.vertexGroup a))) v).toAddMonoidHom))).comp
     Group.Abelianization.of
+
 private theorem abelFwdV_apply [DecidableEq D.graph.V] (T : Set D.graph.E) (v : D.graph.V)
     (a : D.vertexGroup v) :
     D.abelFwdV T v a = Multiplicative.ofAdd (Submodule.Quotient.mk (DirectSum.lof ℤ D.graph.V
       (fun a ↦ Additive (Group.Abelianization (D.vertexGroup a))) v
       (Additive.ofMul (Group.Abelianization.of a))), 0) := by
   obtain rfl := Subsingleton.elim ‹DecidableEq D.graph.V› (Classical.decEq _); rfl
+
 private noncomputable def abelFwdE (T : Set D.graph.E) (e : D.graph.E) :
     Multiplicative (D.mvQuot × FreeAbelianGroup ↥(D.dartOrientation \ T)) :=
   Multiplicative.ofAdd (0, D.edgeAbelianCoord T e)
@@ -810,13 +873,16 @@ private theorem abelFwd_rel (T : Set D.graph.E) (e : D.graph.E)
 private theorem abelFwd_tree {T : Set D.graph.E} (hT : ∀ e ∈ T, D.graph.rev e ∈ T)
     (e : D.graph.E) (he : e ∈ T) : D.abelFwdE T e = 1 := by
   simp [abelFwdE, D.edgeAbelianCoord_of_mem_tree hT he]
+
 private theorem abelFwd_rev (T : Set D.graph.E) (e : D.graph.E) :
     D.abelFwdE T (D.graph.rev e) = (D.abelFwdE T e)⁻¹ := by
   simp [abelFwdE, D.edgeAbelianCoord_rev T e, ← ofAdd_neg]
+
 private noncomputable def abelFwdMul {T : Set D.graph.E} (hT : ∀ e ∈ T, D.graph.rev e ∈ T) :
     D.piOne T →* Multiplicative (D.mvQuot × FreeAbelianGroup ↥(D.dartOrientation \ T)) :=
   GraphOfGroups.π₁Tree.lift (𝔸 := D.toGraphOfGroups) (T := T) (fun w ↦ D.abelFwdV T w)
     (D.abelFwdE T) (D.abelFwd_tree hT) (D.abelFwd_rev T) (D.abelFwd_rel T)
+
 private noncomputable def abelFwd {T : Set D.graph.E} (hT : ∀ e ∈ T, D.graph.rev e ∈ T) :
     Additive (Group.Abelianization (D.piOne T)) →+
       D.mvQuot × FreeAbelianGroup ↥(D.dartOrientation \ T) :=
@@ -832,6 +898,7 @@ private theorem abelFwd_vertexIncl [DecidableEq D.graph.V] {T : Set D.graph.E}
     (Group.Abelianization.of (D.vertexIncl T v a)))).toAdd = _
   rw [Group.Abelianization.lift_apply_of]; dsimp only [abelFwdMul, JSJTorusGraph.vertexIncl]
   erw [GraphOfGroups.π₁Tree.lift_of, D.abelFwdV_apply]; rfl
+
 private theorem abelFwd_stableLetter {T : Set D.graph.E}
     (hT : ∀ e ∈ T, D.graph.rev e ∈ T) (e : D.graph.E) :
     D.abelFwd hT (Additive.ofMul (Group.Abelianization.of (D.stableLetter T e))) =
@@ -847,6 +914,7 @@ private noncomputable def abelBwdSum (T : Set D.graph.E) :
   let _ := Classical.decEq D.graph.V
   DirectSum.toModule ℤ D.graph.V _ fun v ↦ (MonoidHom.toAdditive
     (Group.Abelianization.lift (Group.Abelianization.of.comp (D.vertexIncl T v)))).toIntLinearMap
+
 private theorem abelBwdSum_lof [DecidableEq D.graph.V] (T : Set D.graph.E) (v : D.graph.V)
     (a : Additive (Group.Abelianization (D.vertexGroup v))) :
     D.abelBwdSum T (DirectSum.lof ℤ D.graph.V
@@ -855,6 +923,7 @@ private theorem abelBwdSum_lof [DecidableEq D.graph.V] (T : Set D.graph.E) (v : 
         (Group.Abelianization.of.comp (D.vertexIncl T v)) (Additive.toMul a)) := by
   obtain rfl := Subsingleton.elim ‹DecidableEq D.graph.V› (Classical.decEq _)
   dsimp only [abelBwdSum]; rw [DirectSum.toModule_lof]; rfl
+
 private theorem abelBwdKer (T : Set D.graph.E) :
     LinearMap.range D.mayerVietorisBoundary ≤ LinearMap.ker (D.abelBwdSum T) := by
   classical
@@ -877,6 +946,7 @@ private noncomputable def abelBwd (T : Set D.graph.E) :
   (Submodule.liftQ (LinearMap.range D.mayerVietorisBoundary) (D.abelBwdSum T)
     (D.abelBwdKer T)).toAddMonoidHom.coprod
     (FreeAbelianGroup.lift fun e ↦ Additive.ofMul (Group.Abelianization.of (D.stableLetter T e.1)))
+
 private theorem abelBwd_mk_lof [DecidableEq D.graph.V] (T : Set D.graph.E) (v : D.graph.V)
     (g : D.vertexGroup v) :
     D.abelBwd T (Submodule.Quotient.mk (DirectSum.lof ℤ D.graph.V
@@ -886,6 +956,7 @@ private theorem abelBwd_mk_lof [DecidableEq D.graph.V] (T : Set D.graph.E) (v : 
   dsimp only [abelBwd]; rw [AddMonoidHom.coprod_apply, map_zero, add_zero,
     LinearMap.toAddMonoidHom_coe, Submodule.liftQ_apply, D.abelBwdSum_lof, toMul_ofMul,
     Group.Abelianization.lift_apply_of, MonoidHom.comp_apply]
+
 private theorem abelBwd_inr_of (T : Set D.graph.E) (e : ↥(D.dartOrientation \ T)) :
     D.abelBwd T (0, FreeAbelianGroup.of e) =
       Additive.ofMul (Group.Abelianization.of (D.stableLetter T e.1)) := by simp [abelBwd]
@@ -955,12 +1026,14 @@ noncomputable def jsjAbelianizationEquiv {T : Set D.graph.E} (hT : ∀ e ∈ T, 
 /-- The rationalized first homology `ℚ ⊗[ℤ] H₁(π₁(D, T); ℤ)` of a JSJ torus graph of groups. -/
 abbrev rationalFirstHomology (T : Set D.graph.E) : Type (max u v w) :=
   TensorProduct ℤ ℚ (Additive (Group.Abelianization (D.piOne T)))
+
 /-- The rationalized Mayer-Vietoris boundary `ℚ`-linear map obtained by base change. -/
 noncomputable def mayerVietorisBoundaryQ :
     TensorProduct ℤ ℚ (DirectSum (↥D.dartOrientation) (fun _ ↦ ℤ × ℤ)) →ₗ[ℚ]
       TensorProduct ℤ ℚ (DirectSum D.graph.V
         (fun v ↦ Additive (Group.Abelianization (D.vertexGroup v)))) :=
   D.mayerVietorisBoundary.baseChange ℚ
+
 theorem mayerVietorisBoundaryQ_def :
     D.mayerVietorisBoundaryQ = D.mayerVietorisBoundary.baseChange ℚ := by rfl
 
@@ -1009,10 +1082,12 @@ private noncomputable def rationalFreeAbelianEquiv (α : Type*) :
   exact ((FreeAbelianGroup.equivFinsupp α).toIntLinearEquiv.baseChange ℤ ℚ _ _).trans
     ((TensorProduct.finsuppRight ℤ ℚ ℚ ℤ α).trans
       (Finsupp.mapRange.linearEquiv (TensorProduct.AlgebraTensorModule.rid ℤ ℚ ℚ)))
+
 private noncomputable def rationalProdIntEquiv : TensorProduct ℤ ℚ (ℤ × ℤ) ≃ₗ[ℚ] ℚ × ℚ :=
   (TensorProduct.prodRight ℤ ℚ ℚ ℤ ℤ).trans
     ((TensorProduct.AlgebraTensorModule.rid ℤ ℚ ℚ).prodCongr
       (TensorProduct.AlgebraTensorModule.rid ℤ ℚ ℚ))
+
 private theorem finite_rational_edgeLattice [Finite ↥D.dartOrientation] :
     Module.Finite ℚ (TensorProduct ℤ ℚ (DirectSum (↥D.dartOrientation) (fun _ ↦ ℤ × ℤ))) := by
   classical
@@ -1021,6 +1096,7 @@ private theorem finite_rational_edgeLattice [Finite ↥D.dartOrientation] :
     fun _ ↦ rationalProdIntEquiv.symm.finiteDimensional
   exact ((TensorProduct.directSumRight ℤ ℚ ℚ (fun _ : ↥D.dartOrientation ↦ ℤ × ℤ)).trans
     (DirectSum.linearEquivFunOnFintype ℚ _ _)).symm.finiteDimensional
+
 private theorem finrank_rational_edgeLattice [Fintype ↥D.dartOrientation] :
     Module.finrank ℚ (TensorProduct ℤ ℚ (DirectSum (↥D.dartOrientation) (fun _ ↦ ℤ × ℤ))) =
       2 * Fintype.card ↥D.dartOrientation := by
@@ -1134,11 +1210,14 @@ theorem jsjTreeSpliced_subsingleton_abelianization_of_det_unit (D : JSJTorusGrap
 /-! ### Section 9: Concrete Non-Vacuity Witnesses (Homology Sphere, Torsion, Non-Minimal) -/
 
 private def triInt (y : ℤ) : ℤ := (y * (y - 1)) / 2
+
 private theorem two_mul_triInt (y : ℤ) : 2 * triInt y = y * (y - 1) := Int.mul_ediv_cancel' <| by
   rcases Int.even_or_odd y with ⟨k, hk⟩ | ⟨k, hk⟩ <;> [exact ⟨k * (y - 1), by rw [hk]; ring⟩;
     exact ⟨y * k, by rw [hk]; ring⟩]
+
 private theorem triInt_add (y₁ y₂ : ℤ) : triInt (y₁ + y₂) = triInt y₁ + triInt y₂ + y₁ * y₂ := by
   linarith [two_mul_triInt (y₁ + y₂), two_mul_triInt y₁, two_mul_triInt y₂]
+
 private def heisAut : MulAut (HeisenbergGroup ℤ) where
   toFun g := ⟨-g.y, g.x + g.y, g.z - g.x * g.y - triInt g.y⟩
   invFun g := ⟨g.x + g.y, -g.x, g.z - g.x * (g.x + g.y) + triInt (-g.x)⟩
@@ -1146,8 +1225,10 @@ private def heisAut : MulAut (HeisenbergGroup ℤ) where
   right_inv g := by ext <;> dsimp <;> ring
   map_mul' a b := by ext <;> simp only [HeisenbergGroup.mul_x, HeisenbergGroup.mul_y,
     HeisenbergGroup.mul_z] <;> [ring; ring; (rw [triInt_add]; ring)]
+
 private theorem heisAut_center (z : ℤ) : heisAut ⟨0, 0, z⟩ = ⟨0, 0, z⟩ := by
   ext <;> simp [heisAut, triInt]
+
 private theorem heisAut_zpow_center (m z : ℤ) : (heisAut ^ m) ⟨0, 0, z⟩ = ⟨0, 0, z⟩ := by
   induction m using Int.induction_on with
   | zero => simp
@@ -1164,18 +1245,24 @@ structure KnotExteriorModelGroup where
   /-- Central Heisenberg coordinate (longitude). -/ z : ℤ
   /-- Semidirect `ℤ`-twist coordinate (meridian). -/ t : ℤ
   deriving DecidableEq
+
 private abbrev KnotSD := SemidirectProduct (HeisenbergGroup ℤ) (Multiplicative ℤ)
   (zpowersHom (MulAut (HeisenbergGroup ℤ)) heisAut)
+
 private def toKnotSD (g : KnotExteriorModelGroup) : KnotSD :=
   ⟨⟨g.x, g.y, g.z⟩, Multiplicative.ofAdd g.t⟩
+
 private def ofKnotSD (g : KnotSD) : KnotExteriorModelGroup :=
   ⟨g.left.x, g.left.y, g.left.z, Multiplicative.toAdd g.right⟩
+
 /-- Multiplication on `KnotExteriorModelGroup` via `Heis(ℤ) ⋊_φ ℤ`. -/
 def knotExteriorMul (a b : KnotExteriorModelGroup) : KnotExteriorModelGroup :=
   ofKnotSD (toKnotSD a * toKnotSD b)
+
 /-- Inversion on `KnotExteriorModelGroup` via `Heis(ℤ) ⋊_φ ℤ`. -/
 def knotExteriorInv (a : KnotExteriorModelGroup) : KnotExteriorModelGroup :=
   ofKnotSD (toKnotSD a)⁻¹
+
 /-- Group instance on `KnotExteriorModelGroup` transported from `Heis(ℤ) ⋊_φ ℤ`. -/
 instance instGroupKnotExteriorModelGroup : Group KnotExteriorModelGroup where
   one := ⟨0, 0, 0, 0⟩; mul := knotExteriorMul; inv := knotExteriorInv
@@ -1183,6 +1270,7 @@ instance instGroupKnotExteriorModelGroup : Group KnotExteriorModelGroup where
   one_mul a := by refine congrArg ofKnotSD (one_mul (toKnotSD a))
   mul_one a := by refine congrArg ofKnotSD (mul_one (toKnotSD a))
   inv_mul_cancel a := by refine congrArg ofKnotSD (inv_mul_cancel (toKnotSD a))
+
 private def knotSDEquiv : KnotExteriorModelGroup ≃* KnotSD :=
   ⟨⟨toKnotSD, ofKnotSD, fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
 
@@ -1198,9 +1286,11 @@ def knotExteriorBoundaryHom : Multiplicative (ℤ × ℤ) →* KnotExteriorModel
       ext <;> simp [HeisenbergGroup.mul_x, HeisenbergGroup.mul_y, HeisenbergGroup.mul_z]
     · change Multiplicative.ofAdd (Multiplicative.toAdd (u * v)).1 = _
       rw [toAdd_mul, Prod.fst_add, ofAdd_add]; rfl
+
 @[simp] theorem knotExteriorBoundaryHom_apply (v : Multiplicative (ℤ × ℤ)) :
     knotExteriorBoundaryHom v =
       ⟨0, 0, (Multiplicative.toAdd v).2, (Multiplicative.toAdd v).1⟩ := (by rfl)
+
 /-- The peripheral torus homomorphism `knotExteriorBoundaryHom` is injective. -/
 theorem knotExteriorBoundaryHom_injective : Function.Injective knotExteriorBoundaryHom := by
   intro u v huv; simp only [knotExteriorBoundaryHom_apply] at huv
@@ -1250,8 +1340,10 @@ noncomputable def knotExteriorAbelianizationEquiv :
     (by ext g; simp only [MonoidHom.comp_apply, MonoidHom.id_apply, toZ, ofZ, proj,
       Group.Abelianization.lift_apply_of]; exact (hleft g).symm)
     (by ext; simp [toZ, ofZ, proj]))).toIntLinearEquiv
+
 @[simp] theorem knotExteriorAbelianizationEquiv_of (g : KnotExteriorModelGroup) :
     knotExteriorAbelianizationEquiv (Additive.ofMul (Group.Abelianization.of g)) = g.t := by rfl
+
 /-- Abelianized peripheral boundary `knotExteriorBoundaryHom v` projects to meridian `v.1`. -/
 theorem knotExteriorAbelianizationEquiv_boundary (v : ℤ × ℤ) :
     knotExteriorAbelianizationEquiv (Additive.ofMul (Group.Abelianization.of
@@ -1328,6 +1420,7 @@ noncomputable abbrev minimalHomologySphereSpliceDatum : JSJTorusGraph.{0, 0, 0} 
     knotExteriorBoundaryHom_injective knotExteriorBoundaryHom_injective flipGluingMatrix
     det_flipGluingMatrix_units (fun _ ↦ Slope.mk (1, 0) isPrimitive_prod_one_zero)
     (fun _ ↦ Slope.mk (1, 0) isPrimitive_prod_one_zero)
+
 /-- Minimality, distance `1`, and `|H₁| = 1` for `minimalHomologySphereSpliceDatum`. -/
 theorem minimalHomologySphereSpliceDatum_isMinimal_and_homologySphere :
     minimalHomologySphereSpliceDatum.IsMinimalJSJGraph ∧
@@ -1361,6 +1454,7 @@ noncomputable abbrev nonMinimalFiberMatchingSpliceDatum : JSJTorusGraph.{0, 0, 0
     knotExteriorBoundaryHom_injective knotExteriorBoundaryHom_injective flipGluingMatrix
     det_flipGluingMatrix_units (fun _ ↦ Slope.mk (1, 0) isPrimitive_prod_one_zero)
     (fun _ ↦ Slope.mk (0, 1) isPrimitive_prod_zero_one)
+
 /-- Verification that `nonMinimalFiberMatchingSpliceDatum` has a fiber-matching edge. -/
 theorem nonMinimalFiberMatchingSpliceDatum_not_minimal :
     nonMinimalFiberMatchingSpliceDatum.IsFiberMatchingEdge false ∧
@@ -1375,6 +1469,7 @@ theorem nonMinimalFiberMatchingSpliceDatum_not_minimal :
   val := !![2, 5; 1, 2]; inv := !![-2, 5; 1, -2]
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> decide
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> decide
+
 /-- Unit determinant of `lensFiveGluingMatrix` is `-1`. -/
 @[simp] theorem det_lensFiveGluingMatrix_units : lensFiveGluingMatrix.det = -1 := by
   ext; change Matrix.det !![(2 : ℤ), 5; 1, 2] = -1; simp [Matrix.det_fin_two]
@@ -1385,6 +1480,7 @@ noncomputable abbrev torsionFiveSpliceDatum : JSJTorusGraph.{0, 0, 0} :=
     knotExteriorBoundaryHom_injective knotExteriorBoundaryHom_injective lensFiveGluingMatrix
     det_lensFiveGluingMatrix_units (fun _ ↦ Slope.mk (1, 0) isPrimitive_prod_one_zero)
     (fun _ ↦ Slope.mk (1, 0) isPrimitive_prod_one_zero)
+
 /-- Verification of minimality and torsion order `|H₁| = 5` for `torsionFiveSpliceDatum`. -/
 theorem torsionFiveSpliceDatum_isMinimal_and_card_five : torsionFiveSpliceDatum.IsMinimalJSJGraph ∧
       Nat.card (Group.Abelianization (torsionFiveSpliceDatum.piOne Set.univ)) = 5 := by

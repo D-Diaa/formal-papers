@@ -58,6 +58,7 @@ def orderIsoAntitoneFun (k m : ℕ) :
 
 @[simp, grind =] theorem coe_orderIsoAntitoneFun_apply {k m : ℕ} (lam : BoxDiagram k m)
     (i : Fin k) : (orderIsoAntitoneFun k m lam).1 i = lam.1.rowLen i.val := (rfl)
+
 @[simp, grind =] theorem coe_orderIsoAntitoneFun_symm_apply {k m : ℕ}
     (f : {f : Fin k → ℕ // Antitone f ∧ ∀ i : Fin k, f i ≤ m}) :
     ((orderIsoAntitoneFun k m).symm f).1 = ofRowLensFin f.1 f.2.1 := (rfl)
@@ -99,6 +100,7 @@ theorem BoxDiagram.exists_le_and_card_eq {d m : ℕ} (μ : BoxDiagram d m) {k : 
 /-- A Young diagram `σ` is a strict partition if its positive row lengths strictly decrease. -/
 def IsStrictPartition (σ : YoungDiagram) : Prop :=
   ∀ i j : ℕ, i < j → 0 < σ.rowLen i → σ.rowLen j < σ.rowLen i
+
 @[simp, grind =] theorem isStrictPartition_iff {σ : YoungDiagram} :
     σ.IsStrictPartition ↔ ∀ i j : ℕ, i < j → 0 < σ.rowLen i → σ.rowLen j < σ.rowLen i := Iff.rfl
 
@@ -204,6 +206,7 @@ theorem IsStrictPartition.exists_le_and_isStrictPartition_and_card_eq {κ : Youn
 
 /-- A Young diagram fits in the strict `n`-box (`Σ_n`) if it is strict and `σ.rowLen 0 ≤ n`. -/
 def FitsInStrictBox (n : ℕ) (σ : YoungDiagram) : Prop := σ.IsStrictPartition ∧ σ.rowLen 0 ≤ n
+
 @[simp, grind =] theorem fitsInStrictBox_iff {n : ℕ} {σ : YoungDiagram} :
     σ.FitsInStrictBox n ↔ σ.IsStrictPartition ∧ σ.rowLen 0 ≤ n := Iff.rfl
 
@@ -232,6 +235,7 @@ variable {n : ℕ}
 
 /-- The empty strict diagram in `StrictBoxDiagram n`. -/
 def bot (n : ℕ) : StrictBoxDiagram n := ⟨⊥, fitsInStrictBox_bot n⟩
+
 @[simp, grind =] theorem coe_bot (n : ℕ) : (bot n).1 = ⊥ := (rfl)
 
 /-- `StrictBoxDiagram n` is inhabited by `bot n`. -/
@@ -239,11 +243,14 @@ instance instInhabited (n : ℕ) : Inhabited (StrictBoxDiagram n) := ⟨bot n⟩
 
 /-- Every `σ : StrictBoxDiagram n` is a strict partition. -/
 theorem isStrictPartition (σ : StrictBoxDiagram n) : σ.1.IsStrictPartition := σ.2.1
+
 /-- The top row of `σ : StrictBoxDiagram n` has length at most `n`. -/
 theorem rowLen_zero_le (σ : StrictBoxDiagram n) : σ.1.rowLen 0 ≤ n := σ.2.2
+
 /-- Every `σ : StrictBoxDiagram n` has at most `n` non-empty rows. -/
 theorem colLen_zero_le (σ : StrictBoxDiagram n) : σ.1.colLen 0 ≤ n :=
   σ.isStrictPartition.colLen_zero_le_rowLen_zero.trans σ.rowLen_zero_le
+
 /-- Every row of `σ : StrictBoxDiagram n` has length at most `n`. -/
 theorem rowLen_le (σ : StrictBoxDiagram n) (i : ℕ) : σ.1.rowLen i ≤ n :=
   (σ.1.rowLen_anti 0 i (Nat.zero_le i)).trans σ.rowLen_zero_le
@@ -256,6 +263,7 @@ theorem add_rowLen_le (σ : StrictBoxDiagram n) (j : Fin n) : j.val + σ.1.rowLe
 
 /-- Canonical inclusion of `StrictBoxDiagram n` into `BoxDiagram n n`. -/
 def toBoxDiagram (σ : StrictBoxDiagram n) : BoxDiagram n n := ⟨σ.1, σ.2.fitsInBox⟩
+
 @[simp, grind =] theorem coe_toBoxDiagram (σ : StrictBoxDiagram n) : σ.toBoxDiagram.1 = σ.1 := (rfl)
 
 /-- Every `κ : StrictBoxDiagram n` admits a strict subdiagram `σ ≤ κ` of any size `k ≤ κ.1.card`. -/
@@ -267,8 +275,10 @@ theorem exists_le_and_card_eq (κ : StrictBoxDiagram n) {k : ℕ} (hk : k ≤ κ
 
 /-- The `i`-th part `σ_i` of `σ : StrictBoxDiagram n` for `i : Fin n`, padded by trailing zeros. -/
 def part (σ : StrictBoxDiagram n) (i : Fin n) : ℕ := σ.1.rowLen i.val
+
 @[simp, grind =] theorem part_apply (σ : StrictBoxDiagram n) (i : Fin n) :
     σ.part i = σ.1.rowLen i.val := (rfl)
+
 /-- `σ.part : Fin n → ℕ` is antitone. -/
 theorem antitone_part (σ : StrictBoxDiagram n) : Antitone σ.part :=
   fun _ _ hij ↦ σ.1.rowLen_anti _ _ hij
@@ -288,7 +298,9 @@ theorem le_iff_forall_part_le {σ₁ σ₂ : StrictBoxDiagram n} :
 
 /-- The cell weight `|σ|` of `σ : StrictBoxDiagram n`. -/
 def size (σ : StrictBoxDiagram n) : ℕ := σ.1.card
+
 @[simp, grind =] theorem size_eq_card (σ : StrictBoxDiagram n) : σ.size = σ.1.card := (rfl)
+
 /-- The sum of the `n` parts of `σ : StrictBoxDiagram n` equals `σ.1.card`. -/
 theorem sum_part_eq_card (σ : StrictBoxDiagram n) : ∑ i : Fin n, σ.part i = σ.1.card := by
   rw [card_eq_sum_range_rowLen σ.1 σ.colLen_zero_le,
@@ -308,6 +320,7 @@ private def ofPartFun (f : Fin n → ℕ) (hf_anti : Antitone f)
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · exact (rowLen_ofRowLensFin_eq_zero_of_le f hf_anti le_rfl).trans_le le_rfl
     · simpa only [rowLen_ofRowLensFin f hf_anti ⟨0, hn⟩] using hf_le ⟨0, hn⟩⟩⟩
+
 @[simp] private theorem rowLen_ofPartFun (f : Fin n → ℕ) {hf_anti : Antitone f}
     {hf_strict : ∀ i j : Fin n, i < j → 0 < f i → f j < f i} {hf_le : ∀ i : Fin n, f i ≤ n}
     (i : Fin n) : (ofPartFun f hf_anti hf_strict hf_le).1.rowLen i.val = f i :=
@@ -319,6 +332,7 @@ private def ofPartFun (f : Fin n → ℕ) (hf_anti : Antitone f)
 as a row length of `σ`. -/
 def partPredFinset (σ : StrictBoxDiagram n) : Finset (Fin n) :=
   Finset.univ.filter fun k : Fin n ↦ ∃ i : Fin n, σ.1.rowLen i.val = k.val + 1
+
 @[simp, grind =] theorem mem_partPredFinset_iff {σ : StrictBoxDiagram n} {k : Fin n} :
     k ∈ σ.partPredFinset ↔ ∃ i : Fin n, σ.1.rowLen i.val = k.val + 1 := by simp [partPredFinset]
 
@@ -386,8 +400,10 @@ def equivFinsetFin (n : ℕ) : StrictBoxDiagram n ≃ Finset (Fin n) where
   invFun := ofFinsetFin
   left_inv σ := partPredFinset_injective (partPredFinset_ofFinsetFin σ.partPredFinset)
   right_inv := partPredFinset_ofFinsetFin
+
 @[simp, grind =] theorem equivFinsetFin_apply (σ : StrictBoxDiagram n) :
     equivFinsetFin n σ = σ.partPredFinset := (rfl)
+
 /-- Explicit row-length formula for `(equivFinsetFin n).symm S`. -/
 theorem rowLen_equivFinsetFin_symm (S : Finset (Fin n)) (i : Fin n) :
     ((equivFinsetFin n).symm S).1.rowLen i.val =
@@ -398,9 +414,11 @@ theorem rowLen_equivFinsetFin_symm (S : Finset (Fin n)) (i : Fin n) :
 /-- Finite-type instance on `StrictBoxDiagram n` transported from `Finset (Fin n)`. -/
 instance instFintype (n : ℕ) : Fintype (StrictBoxDiagram n) :=
   Fintype.ofEquiv (Finset (Fin n)) (equivFinsetFin n).symm
+
 /-- There are `2 ^ n` strict Young diagrams fitting inside the strict `n`-box `Σ_n`. -/
 @[simp] theorem card_strictBoxDiagram (n : ℕ) : Fintype.card (StrictBoxDiagram n) = 2 ^ n := by
   rw [Fintype.card_congr (equivFinsetFin n), Fintype.card_finset, Fintype.card_fin]
+
 /-- For every `0 < n`, `StrictBoxDiagram n` is nontrivial. -/
 instance instNontrivial [NeZero n] : Nontrivial (StrictBoxDiagram n) :=
   Fintype.one_lt_card_iff_nontrivial.mp <| by
@@ -422,6 +440,7 @@ def equivFinsetIcc (n : ℕ) : StrictBoxDiagram n ≃ {S : Finset ℕ // S ⊆ F
         have hx_mem := Finset.mem_Icc.mp (T.2 hx)
         exact ⟨⟨x - 1, by omega⟩, by simpa [Nat.sub_add_cancel hx_mem.1] using hx,
           Nat.sub_add_cancel hx_mem.1⟩ }
+
 @[simp, grind =] theorem mem_equivFinsetIcc_iff {σ : StrictBoxDiagram n} {p : ℕ} :
     p ∈ (equivFinsetIcc n σ).1 ↔ 0 < p ∧ ∃ i : Fin n, σ.1.rowLen i.val = p := by
   simp only [equivFinsetIcc, Equiv.trans_apply, Equiv.coe_fn_mk, Finset.mem_image,
@@ -435,6 +454,7 @@ def equivFinsetIcc (n : ℕ) : StrictBoxDiagram n ≃ {S : Finset ℕ // S ⊆ F
 /-- Number of indices `j : Fin n` satisfying `j ≤ i` and `i < j + σ_j`. -/
 def shiftedCoverCount (σ : StrictBoxDiagram n) (i : Fin n) : ℕ :=
   (Finset.univ.filter fun j : Fin n ↦ j.val ≤ i.val ∧ i.val < j.val + σ.1.rowLen j.val).card
+
 theorem shiftedCoverCount_def (σ : StrictBoxDiagram n) (i : Fin n) :
     σ.shiftedCoverCount i = (Finset.univ.filter fun j : Fin n ↦
       j.val ≤ i.val ∧ i.val < j.val + σ.1.rowLen j.val).card := (rfl)
@@ -460,8 +480,10 @@ theorem shiftedCoverCount_le_of_eq_zero (σ : StrictBoxDiagram n) {i : Fin n}
 by `σ_i - (i + 1) + #{j : Fin n | j ≤ i ∧ i < j + σ_j}`. -/
 def signedCode (σ : StrictBoxDiagram n) (i : Fin n) : ℤ :=
   (σ.1.rowLen i.val : ℤ) - (i.val + 1 : ℤ) + (σ.shiftedCoverCount i : ℤ)
+
 theorem signedCode_def (σ : StrictBoxDiagram n) (i : Fin n) :
     σ.signedCode i = (σ.1.rowLen i.val : ℤ) - (i.val + 1 : ℤ) + (σ.shiftedCoverCount i : ℤ) := (rfl)
+
 /-- Explicit filter-cardinality formula for `StrictBoxDiagram.signedCode`. -/
 theorem signedCode_apply (σ : StrictBoxDiagram n) (i : Fin n) :
     σ.signedCode i = (σ.1.rowLen i.val : ℤ) - (i.val + 1 : ℤ) +
@@ -472,20 +494,24 @@ theorem signedCode_apply (σ : StrictBoxDiagram n) (i : Fin n) :
 theorem signedCode_of_pos (σ : StrictBoxDiagram n) {i : Fin n} (hi : 0 < σ.1.rowLen i.val) :
     σ.signedCode i = (σ.1.rowLen i.val : ℤ) := by
   rw [signedCode_def, shiftedCoverCount_of_pos σ hi]; omega
+
 /-- On every empty row `σ.1.rowLen i = 0`, `σ.signedCode i` is strictly negative. -/
 theorem signedCode_neg_of_eq_zero (σ : StrictBoxDiagram n) {i : Fin n} (hi : σ.1.rowLen i.val = 0) :
     σ.signedCode i < 0 := by
   have := shiftedCoverCount_le_of_eq_zero σ hi; rw [signedCode_def, hi]; omega
+
 @[simp, grind =] theorem signedCode_pos_iff (σ : StrictBoxDiagram n) (i : Fin n) :
     0 < σ.signedCode i ↔ 0 < σ.1.rowLen i.val := by
   rcases Nat.eq_zero_or_pos (σ.1.rowLen i.val) with h0 | hpos
   · exact ⟨fun h ↦ absurd h (not_lt.mpr (signedCode_neg_of_eq_zero σ h0).le), by omega⟩
   · exact ⟨fun _ ↦ hpos, fun _ ↦ by rw [signedCode_of_pos σ hpos]; omega⟩
+
 @[simp, grind =] theorem signedCode_neg_iff (σ : StrictBoxDiagram n) (i : Fin n) :
     σ.signedCode i < 0 ↔ σ.1.rowLen i.val = 0 := by
   rcases Nat.eq_zero_or_pos (σ.1.rowLen i.val) with h0 | hpos
   · exact ⟨fun _ ↦ h0, fun _ ↦ signedCode_neg_of_eq_zero σ h0⟩
   · exact ⟨fun h ↦ by rw [signedCode_of_pos σ hpos] at h; omega, by omega⟩
+
 /-- `σ.signedCode i` is never zero. -/
 theorem signedCode_ne_zero (σ : StrictBoxDiagram n) (i : Fin n) : σ.signedCode i ≠ 0 := by
   rcases Nat.eq_zero_or_pos (σ.1.rowLen i.val) with h0 | hpos
@@ -523,6 +549,7 @@ theorem natAbs_signedCode_mem_Icc (σ : StrictBoxDiagram n) (i : Fin n) :
   rw [Finset.mem_Icc]; rcases Nat.eq_zero_or_pos (σ.1.rowLen i.val) with h0 | hpos
   · have := shiftedCoverCount_le_of_eq_zero σ h0; have := i.isLt; rw [signedCode_def, h0]; omega
   · have := σ.rowLen_le i.val; rw [signedCode_of_pos σ hpos]; omega
+
 /-- Bounds `-n ≤ σ.signedCode i ≤ n` for every `i : Fin n`. -/
 theorem signedCode_bounds (σ : StrictBoxDiagram n) (i : Fin n) :
     -(n : ℤ) ≤ σ.signedCode i ∧ σ.signedCode i ≤ (n : ℤ) := by
@@ -673,8 +700,10 @@ def equivSignedCode (n : ℕ) :
         have hmem := Finset.mem_image_of_mem (fun j : Fin n ↦ (c.1 j).natAbs) (Finset.mem_univ i)
         rw [c.2.2] at hmem; have := (Finset.mem_Icc.mp hmem).1
         split_ifs at hi with hci <;> omega) c.2.2).symm
+
 @[simp, grind =] theorem coe_equivSignedCode_apply (σ : StrictBoxDiagram n) :
     (equivSignedCode n σ).1 = σ.signedCode := (rfl)
+
 @[simp, grind =] theorem rowLen_equivSignedCode_symm_apply
     (c : {c : Fin n → ℤ //
       StrictAnti c ∧ Finset.univ.image (fun i : Fin n ↦ (c i).natAbs) = Finset.Icc 1 n})
@@ -706,19 +735,24 @@ def doubled (σ : StrictBoxDiagram n) : BoxDiagram n (n + 1) :=
       · rw [rowLen_ofRowLensFin _ _ ⟨0, hn⟩]
         have hdef := σ.signedCode_def ⟨0, hn⟩; have := (σ.signedCode_bounds ⟨0, hn⟩).2
         simp only at hdef ⊢; omega⟩⟩
+
 theorem doubled_def (σ : StrictBoxDiagram n) :
     σ.doubled.1 = ofRowLensFin (fun i : Fin n ↦ σ.1.rowLen i.val + σ.shiftedCoverCount i)
       σ.antitone_rowLen_add_shiftedCoverCount := (rfl)
+
 @[simp, grind =] theorem rowLen_doubled_of_lt (σ : StrictBoxDiagram n) {i : ℕ} (hi : i < n) :
     σ.doubled.1.rowLen i = σ.1.rowLen i + σ.shiftedCoverCount ⟨i, hi⟩ :=
   rowLen_ofRowLensFin _ σ.antitone_rowLen_add_shiftedCoverCount ⟨i, hi⟩
+
 @[simp, grind =] theorem rowLen_doubled_of_le (σ : StrictBoxDiagram n) {i : ℕ} (hi : n ≤ i) :
     σ.doubled.1.rowLen i = 0 :=
   rowLen_ofRowLensFin_eq_zero_of_le _ σ.antitone_rowLen_add_shiftedCoverCount hi
+
 /-- Integer relation `(σ.doubled.1.rowLen i : ℤ) = σ.signedCode i + (i + 1)` for `i : Fin n`. -/
 theorem intCast_rowLen_doubled (σ : StrictBoxDiagram n) (i : Fin n) :
     (σ.doubled.1.rowLen i.val : ℤ) = σ.signedCode i + (i.val + 1 : ℤ) := by
   rw [rowLen_doubled_of_lt σ i.isLt]; simp only [Fin.eta]; have := σ.signedCode_def i; omega
+
 @[simp] theorem doubled_bot (n : ℕ) : (bot n).doubled = ⟨⊥, fitsInBox_bot n (n + 1)⟩ := by
   refine Subtype.ext (rowLen_injective (funext fun i ↦ ?_)); by_cases hi : i < n
   · rw [rowLen_doubled_of_lt _ hi, coe_bot, rowLen_bot, zero_add, shiftedCoverCount_def]; simp [bot]
@@ -772,11 +806,14 @@ theorem sum_shiftedCoverCount (σ : StrictBoxDiagram n) :
 /-- Order embedding `σ ↦ σ.doubled` from `StrictBoxDiagram n` into `BoxDiagram n (n + 1)`. -/
 def doubledOrderEmbedding (n : ℕ) : StrictBoxDiagram n ↪o BoxDiagram n (n + 1) :=
   OrderEmbedding.ofMapLEIff doubled fun _ _ ↦ doubled_le_doubled_iff
+
 @[simp, grind =] theorem doubledOrderEmbedding_apply (σ : StrictBoxDiagram n) :
     doubledOrderEmbedding n σ = σ.doubled := (rfl)
+
 /-- `StrictBoxDiagram.doubled` is injective. -/
 theorem doubled_injective : Function.Injective (doubled (n := n)) :=
   (doubledOrderEmbedding n).injective
+
 /-- `StrictBoxDiagram.doubled` is strictly monotone. -/
 theorem doubled_strictMono : StrictMono (doubled (n := n)) := (doubledOrderEmbedding n).strictMono
 
@@ -787,6 +824,7 @@ theorem intCast_pivotEmb_doubled (σ : StrictBoxDiagram n) (i : Fin n) :
     ((σ.doubled.pivotEmb i : ℕ) : ℤ) = (n : ℤ) - σ.signedCode i := by
   rw [BoxDiagram.coe_pivotEmb_apply]
   have := σ.doubled.rowLen_le i.val; have := σ.intCast_rowLen_doubled i; omega
+
 /-- Guarded identity `((n + 1 - σ̃_i + i : ℕ) : ℤ) = n - σ̄(i)` for `i : Fin n`. -/
 theorem intCast_sub_rowLen_doubled_add (σ : StrictBoxDiagram n) (i : Fin n) :
     ((n + 1 - σ.doubled.1.rowLen i.val + i.val : ℕ) : ℤ) = (n : ℤ) - σ.signedCode i := by
@@ -794,17 +832,21 @@ theorem intCast_sub_rowLen_doubled_add (σ : StrictBoxDiagram n) (i : Fin n) :
 
 /-- The 1-based orthogonal Schubert flag index `1 + n - σ̄(i) ∈ {1, …, 2n + 1}` of `σ` at `i`. -/
 def schubertFlagIndex (σ : StrictBoxDiagram n) (i : Fin n) : ℕ := (σ.doubled.pivotEmb i : ℕ) + 1
+
 @[simp, grind =] theorem intCast_schubertFlagIndex (σ : StrictBoxDiagram n) (i : Fin n) :
     (σ.schubertFlagIndex i : ℤ) = 1 + (n : ℤ) - σ.signedCode i := by
   rw [schubertFlagIndex, Nat.cast_add, Nat.cast_one, σ.intCast_pivotEmb_doubled]; omega
+
 /-- Bounds `1 ≤ σ.schubertFlagIndex i ≤ 2 * n + 1` for all `i : Fin n`. -/
 theorem schubertFlagIndex_bounds (σ : StrictBoxDiagram n) (i : Fin n) :
     1 ≤ σ.schubertFlagIndex i ∧ σ.schubertFlagIndex i ≤ 2 * n + 1 := by
   have := σ.signedCode_bounds i; have := σ.intCast_schubertFlagIndex i; omega
+
 /-- Flag-index compatibility `σ.schubertFlagIndex i = (2 * n + 1) - n - σ̃_i + (i + 1)` in `ℕ`. -/
 theorem schubertFlagIndex_eq_sub_add (σ : StrictBoxDiagram n) (i : Fin n) :
     σ.schubertFlagIndex i = (2 * n + 1) - n - σ.doubled.1.rowLen i.val + (i.val + 1) := by
   have := σ.doubled.rowLen_le i.val; rw [schubertFlagIndex, BoxDiagram.coe_pivotEmb_apply]; omega
+
 /-- `σ.schubertFlagIndex : Fin n → ℕ` is strictly increasing. -/
 theorem strictMono_schubertFlagIndex (σ : StrictBoxDiagram n) : StrictMono σ.schubertFlagIndex :=
   fun _ _ hij ↦ Nat.add_lt_add_right (σ.doubled.pivotEmb.strictMono hij) 1
@@ -818,12 +860,15 @@ end StrictBoxDiagram
 `k ≠ n`, `k ∈ S ↔ k.rev ∉ S` (i.e. `2 * n - k ∉ S`). -/
 def IsOrthogonalPivotSet {n : ℕ} (S : Finset (Fin (2 * n + 1))) : Prop :=
   (⟨n, by omega⟩ : Fin (2 * n + 1)) ∉ S ∧ ∀ k : Fin (2 * n + 1), k.val ≠ n → (k ∈ S ↔ k.rev ∉ S)
+
 @[simp, grind =] theorem isOrthogonalPivotSet_iff {n : ℕ} {S : Finset (Fin (2 * n + 1))} :
     IsOrthogonalPivotSet S ↔ (⟨n, by omega⟩ : Fin (2 * n + 1)) ∉ S ∧
       ∀ k : Fin (2 * n + 1), k.val ≠ n → (k ∈ S ↔ k.rev ∉ S) := Iff.rfl
+
 /-- Constructive decidability of `YoungDiagram.IsOrthogonalPivotSet`. -/
 instance instDecidableIsOrthogonalPivotSet {n : ℕ} (S : Finset (Fin (2 * n + 1))) :
     Decidable (IsOrthogonalPivotSet S) := decidable_of_iff _ isOrthogonalPivotSet_iff.symm
+
 /-- Non-vacuity positive and negative witnesses for `IsOrthogonalPivotSet` on `Fin 3`. -/
 theorem exists_and_not_isOrthogonalPivotSet_one :
     Nontrivial (Fin (2 * 1 + 1)) ∧ (∃ S : Finset (Fin (2 * 1 + 1)), IsOrthogonalPivotSet S) ∧
@@ -889,16 +934,20 @@ variable {n : ℕ}
 /-- The jump-pivot finset of `lam : BoxDiagram n (n + 1)` in `Fin (2 * n + 1)`. -/
 def oddPivotFinset (lam : BoxDiagram n (n + 1)) : Finset (Fin (2 * n + 1)) :=
   lam.pivotFinset.map (finCongr (by omega)).toEmbedding
+
 theorem oddPivotFinset_def (lam : BoxDiagram n (n + 1)) :
     lam.oddPivotFinset = lam.pivotFinset.map (finCongr (by omega)).toEmbedding := (rfl)
+
 @[simp] theorem card_oddPivotFinset (lam : BoxDiagram n (n + 1)) : lam.oddPivotFinset.card = n := by
   rw [oddPivotFinset_def, Finset.card_map, lam.card_pivotFinset]
+
 @[simp, grind =] theorem mem_oddPivotFinset_iff {lam : BoxDiagram n (n + 1)} {k : Fin (2 * n + 1)} :
     k ∈ lam.oddPivotFinset ↔ ∃ i : Fin n, (lam.pivotEmb i : ℕ) = k.val := by
   simp only [oddPivotFinset_def, Finset.mem_map, mem_pivotFinset_iff, Equiv.coe_toEmbedding,
     finCongr_apply]
   exact ⟨fun ⟨_, ⟨i, rfl⟩, h⟩ ↦ ⟨i, by simpa using congrArg Fin.val h⟩,
     fun ⟨i, hi⟩ ↦ ⟨lam.pivotEmb i, ⟨i, rfl⟩, Fin.ext hi⟩⟩
+
 /-- `oddPivotFinset` is injective on `BoxDiagram n (n + 1)`. -/
 theorem oddPivotFinset_injective : Function.Injective (oddPivotFinset (n := n)) := fun _ _ h ↦
   pivotFinset_injective (Finset.map_injective (finCongr (by omega)).toEmbedding h)
@@ -996,8 +1045,10 @@ def equivOrthogonalPivotSet (n : ℕ) :
     oddPivotFinset_doubled_ofOrthogonalPivotSet
       ⟨σ.doubled.oddPivotFinset, BoxDiagram.isOrthogonalPivotSet_oddPivotFinset_doubled σ⟩
   right_inv S := Subtype.ext (oddPivotFinset_doubled_ofOrthogonalPivotSet S)
+
 @[simp, grind =] theorem coe_equivOrthogonalPivotSet_apply {n : ℕ} (σ : StrictBoxDiagram n) :
     (equivOrthogonalPivotSet n σ).1 = σ.doubled.oddPivotFinset := (rfl)
+
 @[simp] theorem oddPivotFinset_doubled_equivOrthogonalPivotSet_symm {n : ℕ}
     (S : {S : Finset (Fin (2 * n + 1)) // IsOrthogonalPivotSet S}) :
     ((equivOrthogonalPivotSet n).symm S).doubled.oddPivotFinset = S.1 :=

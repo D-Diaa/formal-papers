@@ -84,31 +84,43 @@ variable {n : ℕ} {R : Type*} [CommSemiring R]
 
 /-- Always-true polynomial formula `0 = 0`. -/
 noncomputable def top : RealPolyFormula n R := eqZero 0
+
 /-- Always-false polynomial formula `0 < 0`. -/
 noncomputable def bot : RealPolyFormula n R := pos 0
+
 /-- Polynomial inequation `p ≠ 0`, encoded as `¬ (p = 0)`. -/
 def neZero (p : MvPolynomial (Fin n) R) : RealPolyFormula n R := not (eqZero p)
+
 /-- Polynomial nonnegativity condition `0 ≤ p`, encoded as `p = 0 ∨ 0 < p`. -/
 def nonneg (p : MvPolynomial (Fin n) R) : RealPolyFormula n R := or (eqZero p) (pos p)
+
 /-- Logical implication `φ → ψ`, encoded as `¬ φ ∨ ψ`. -/
 def imp (φ ψ : RealPolyFormula n R) : RealPolyFormula n R := or (not φ) ψ
+
 /-- Finite list conjunction of quantifier-free polynomial formulas. -/
 noncomputable def conj (l : List (RealPolyFormula n R)) : RealPolyFormula n R := l.foldr and top
+
 /-- Finite list disjunction of quantifier-free polynomial formulas. -/
 noncomputable def disj (l : List (RealPolyFormula n R)) : RealPolyFormula n R := l.foldr or bot
 
 /-- Definitional equation for `RealPolyFormula.top`. -/
 theorem top_def : (top : RealPolyFormula n R) = eqZero 0 := by rfl
+
 /-- Definitional equation for `RealPolyFormula.bot`. -/
 theorem bot_def : (bot : RealPolyFormula n R) = pos 0 := by rfl
+
 /-- Definitional equation for `RealPolyFormula.neZero`. -/
 theorem neZero_def (p : MvPolynomial (Fin n) R) : neZero p = not (eqZero p) := by rfl
+
 /-- Definitional equation for `RealPolyFormula.nonneg`. -/
 theorem nonneg_def (p : MvPolynomial (Fin n) R) : nonneg p = or (eqZero p) (pos p) := by rfl
+
 /-- Definitional equation for `RealPolyFormula.imp`. -/
 theorem imp_def (φ ψ : RealPolyFormula n R) : imp φ ψ = or (not φ) ψ := by rfl
+
 /-- Definitional equation for `RealPolyFormula.conj`. -/
 theorem conj_def (l : List (RealPolyFormula n R)) : conj l = l.foldr and top := by rfl
+
 /-- Definitional equation for `RealPolyFormula.disj`. -/
 theorem disj_def (l : List (RealPolyFormula n R)) : disj l = l.foldr or bot := by rfl
 
@@ -147,40 +159,51 @@ variable {S : Type*} [CommRing S] [LinearOrder S] [Algebra R S]
 /-- Atomic equation evaluation. -/
 @[simp, grind =] theorem eval_eqZero (p : MvPolynomial (Fin n) R) (x : Fin n → S) :
     (eqZero p).eval x ↔ MvPolynomial.aeval x p = 0 := Iff.rfl
+
 /-- Atomic strict-positivity evaluation. -/
 @[simp, grind =] theorem eval_pos (p : MvPolynomial (Fin n) R) (x : Fin n → S) :
     (pos p).eval x ↔ 0 < MvPolynomial.aeval x p := Iff.rfl
+
 /-- Negation evaluation. -/
 @[simp, grind =] theorem eval_not (φ : RealPolyFormula n R) (x : Fin n → S) :
     (not φ).eval x ↔ ¬ φ.eval x := Iff.rfl
+
 /-- Conjunction evaluation. -/
 @[simp, grind =] theorem eval_and (φ ψ : RealPolyFormula n R) (x : Fin n → S) :
     (and φ ψ).eval x ↔ φ.eval x ∧ ψ.eval x := Iff.rfl
+
 /-- Disjunction evaluation. -/
 @[simp, grind =] theorem eval_or (φ ψ : RealPolyFormula n R) (x : Fin n → S) :
     (or φ ψ).eval x ↔ φ.eval x ∨ ψ.eval x := Iff.rfl
+
 /-- `top` always evaluates to `True`. -/
 @[simp, grind =] theorem eval_top (x : Fin n → S) :
     (top : RealPolyFormula n R).eval x ↔ True := by simp [top]
+
 /-- `bot` always evaluates to `False`. -/
 @[simp, grind =] theorem eval_bot (x : Fin n → S) :
     (bot : RealPolyFormula n R).eval x ↔ False := by simp [bot]
+
 /-- Inequation evaluation. -/
 @[simp, grind =] theorem eval_neZero (p : MvPolynomial (Fin n) R) (x : Fin n → S) :
     (neZero p).eval x ↔ MvPolynomial.aeval x p ≠ 0 := Iff.rfl
+
 /-- Nonnegativity evaluation (`0 ≤ aeval x p`). -/
 @[simp, grind =] theorem eval_nonneg (p : MvPolynomial (Fin n) R) (x : Fin n → S) :
     (nonneg p).eval x ↔ 0 ≤ MvPolynomial.aeval x p := by
   rw [nonneg, eval_or, eval_eqZero, eval_pos, le_iff_eq_or_lt, eq_comm]
+
 /-- Implication evaluation. -/
 @[simp, grind =] theorem eval_imp (φ ψ : RealPolyFormula n R) (x : Fin n → S) :
     (imp φ ψ).eval x ↔ (φ.eval x → ψ.eval x) := by simp [imp, imp_iff_not_or]
+
 /-- List conjunction evaluation. -/
 @[simp, grind =] theorem eval_conj (l : List (RealPolyFormula n R)) (x : Fin n → S) :
     (conj l).eval x ↔ ∀ φ ∈ l, φ.eval x := by
   induction l with
   | nil => simp [conj]
   | cons φ l ih => simp only [conj, List.foldr_cons, eval_and] at ih ⊢; simp [ih]
+
 /-- List disjunction evaluation. -/
 @[simp, grind =] theorem eval_disj (l : List (RealPolyFormula n R)) (x : Fin n → S) :
     (disj l).eval x ↔ ∃ φ ∈ l, φ.eval x := by
@@ -205,33 +228,43 @@ variable (S : Type*) [CommRing S] [LinearOrder S] [Algebra R S]
 /-- Membership characterization for `RealPolyFormula.zeroSet`. -/
 @[simp, grind =] theorem mem_zeroSet_iff (φ : RealPolyFormula n R) (x : Fin n → S) :
     x ∈ φ.zeroSet S ↔ φ.eval x := Iff.rfl
+
 /-- Zero set of `eqZero p`. -/
 @[simp, grind =] theorem zeroSet_eqZero (p : MvPolynomial (Fin n) R) :
     (eqZero p).zeroSet S = {x : Fin n → S | MvPolynomial.aeval x p = 0} := by rfl
+
 /-- Zero set of `pos p`. -/
 @[simp, grind =] theorem zeroSet_pos (p : MvPolynomial (Fin n) R) :
     (pos p).zeroSet S = {x : Fin n → S | 0 < MvPolynomial.aeval x p} := by rfl
+
 /-- Zero set of `not φ` is the complement of `φ.zeroSet S`. -/
 @[simp, grind =] theorem zeroSet_not (φ : RealPolyFormula n R) :
     (not φ).zeroSet S = (φ.zeroSet S)ᶜ := by ext x; simp
+
 /-- Zero set of `and φ ψ` is the intersection `φ.zeroSet S ∩ ψ.zeroSet S`. -/
 @[simp, grind =] theorem zeroSet_and (φ ψ : RealPolyFormula n R) :
     (and φ ψ).zeroSet S = φ.zeroSet S ∩ ψ.zeroSet S := by ext x; simp
+
 /-- Zero set of `or φ ψ` is the union `φ.zeroSet S ∪ ψ.zeroSet S`. -/
 @[simp, grind =] theorem zeroSet_or (φ ψ : RealPolyFormula n R) :
     (or φ ψ).zeroSet S = φ.zeroSet S ∪ ψ.zeroSet S := by ext x; simp
+
 /-- Zero set of `top` is `Set.univ`. -/
 @[simp, grind =] theorem zeroSet_top :
     (top : RealPolyFormula n R).zeroSet S = Set.univ := by ext x; simp
+
 /-- Zero set of `bot` is `∅`. -/
 @[simp, grind =] theorem zeroSet_bot :
     (bot : RealPolyFormula n R).zeroSet S = ∅ := by ext x; simp
+
 /-- Zero set of `neZero p`. -/
 @[simp, grind =] theorem zeroSet_neZero (p : MvPolynomial (Fin n) R) :
     (neZero p).zeroSet S = {x : Fin n → S | MvPolynomial.aeval x p ≠ 0} := by ext x; simp
+
 /-- Zero set of `nonneg p`. -/
 @[simp, grind =] theorem zeroSet_nonneg (p : MvPolynomial (Fin n) R) :
     (nonneg p).zeroSet S = {x : Fin n → S | 0 ≤ MvPolynomial.aeval x p} := by ext x; simp
+
 /-- Zero set of `imp φ ψ`. -/
 @[simp, grind =] theorem zeroSet_imp (φ ψ : RealPolyFormula n R) :
     (imp φ ψ).zeroSet S = (φ.zeroSet S)ᶜ ∪ ψ.zeroSet S := by ext x; simp [imp_iff_not_or]
@@ -271,13 +304,17 @@ variable [DecidableEq (MvPolynomial (Fin n) R)]
 /-- Polynomials appearing in `eqZero p`. -/
 @[simp, grind =]
 theorem polys_eqZero (p : MvPolynomial (Fin n) R) : (eqZero p).polys = {p} := by rfl
+
 /-- Polynomials appearing in `pos p`. -/
 @[simp, grind =] theorem polys_pos (p : MvPolynomial (Fin n) R) : (pos p).polys = {p} := by rfl
+
 /-- Polynomials appearing in `not φ`. -/
 @[simp, grind =] theorem polys_not (φ : RealPolyFormula n R) : (not φ).polys = φ.polys := by rfl
+
 /-- Polynomials appearing in `and φ ψ`. -/
 @[simp, grind =]
 theorem polys_and (φ ψ : RealPolyFormula n R) : (and φ ψ).polys = φ.polys ∪ ψ.polys := by rfl
+
 /-- Polynomials appearing in `or φ ψ`. -/
 @[simp, grind =]
 theorem polys_or (φ ψ : RealPolyFormula n R) : (or φ ψ).polys = φ.polys ∪ ψ.polys := by rfl
@@ -306,13 +343,17 @@ theorem vars_def (φ : RealPolyFormula n R) :
 /-- Variables of `eqZero p`. -/
 @[simp, grind =]
 theorem vars_eqZero (p : MvPolynomial (Fin n) R) : (eqZero p).vars = p.vars := by rfl
+
 /-- Variables of `pos p`. -/
 @[simp, grind =] theorem vars_pos (p : MvPolynomial (Fin n) R) : (pos p).vars = p.vars := by rfl
+
 /-- Variables of `not φ`. -/
 @[simp, grind =] theorem vars_not (φ : RealPolyFormula n R) : (not φ).vars = φ.vars := by rfl
+
 /-- Variables of `and φ ψ`. -/
 @[simp, grind =]
 theorem vars_and (φ ψ : RealPolyFormula n R) : (and φ ψ).vars = φ.vars ∪ ψ.vars := by rfl
+
 /-- Variables of `or φ ψ`. -/
 @[simp, grind =]
 theorem vars_or (φ ψ : RealPolyFormula n R) : (or φ ψ).vars = φ.vars ∪ ψ.vars := by rfl
@@ -340,16 +381,20 @@ theorem varsSupportedOn_def (φ : RealPolyFormula n R) (U : Finset (Fin n)) :
 /-- Variable support of `eqZero p`. -/
 @[simp, grind =] theorem varsSupportedOn_eqZero (p : MvPolynomial (Fin n) R) (U : Finset (Fin n)) :
     (eqZero p).varsSupportedOn U ↔ p.vars ⊆ U := Iff.rfl
+
 /-- Variable support of `pos p`. -/
 @[simp, grind =] theorem varsSupportedOn_pos (p : MvPolynomial (Fin n) R) (U : Finset (Fin n)) :
     (pos p).varsSupportedOn U ↔ p.vars ⊆ U := Iff.rfl
+
 /-- Variable support of `not φ`. -/
 @[simp, grind =] theorem varsSupportedOn_not (φ : RealPolyFormula n R) (U : Finset (Fin n)) :
     (not φ).varsSupportedOn U ↔ φ.varsSupportedOn U := Iff.rfl
+
 /-- Variable support of `and φ ψ`. -/
 @[simp, grind =]
 theorem varsSupportedOn_and (φ ψ : RealPolyFormula n R) (U : Finset (Fin n)) :
     (and φ ψ).varsSupportedOn U ↔ φ.varsSupportedOn U ∧ ψ.varsSupportedOn U := Iff.rfl
+
 /-- Variable support of `or φ ψ`. -/
 @[simp, grind =]
 theorem varsSupportedOn_or (φ ψ : RealPolyFormula n R) (U : Finset (Fin n)) :
@@ -427,15 +472,19 @@ variable {n : ℕ} {R S T : Type*} [CommSemiring R] [CommSemiring S] [CommSemiri
 /-- Mapping `eqZero p` along `f`. -/
 @[simp, grind =] theorem map_eqZero (f : R →+* S) (p : MvPolynomial (Fin n) R) :
     (eqZero p).map f = eqZero (MvPolynomial.map f p) := by rfl
+
 /-- Mapping `pos p` along `f`. -/
 @[simp, grind =] theorem map_pos (f : R →+* S) (p : MvPolynomial (Fin n) R) :
     (pos p).map f = pos (MvPolynomial.map f p) := by rfl
+
 /-- Mapping `not φ` along `f`. -/
 @[simp, grind =] theorem map_not (f : R →+* S) (φ : RealPolyFormula n R) :
     (not φ).map f = not (φ.map f) := by rfl
+
 /-- Mapping `and φ ψ` along `f`. -/
 @[simp, grind =] theorem map_and (f : R →+* S) (φ ψ : RealPolyFormula n R) :
     (and φ ψ).map f = and (φ.map f) (ψ.map f) := by rfl
+
 /-- Mapping `or φ ψ` along `f`. -/
 @[simp, grind =] theorem map_or (f : R →+* S) (φ ψ : RealPolyFormula n R) :
     (or φ ψ).map f = or (φ.map f) (ψ.map f) := by rfl
@@ -519,15 +568,19 @@ variable {m n k : ℕ} {R S : Type*} [CommSemiring R] [CommSemiring S]
 /-- Renaming `eqZero p` along `g`. -/
 @[simp, grind =] theorem rename_eqZero (g : Fin m → Fin n) (p : MvPolynomial (Fin m) R) :
     (eqZero p).rename g = eqZero (MvPolynomial.rename g p) := by rfl
+
 /-- Renaming `pos p` along `g`. -/
 @[simp, grind =] theorem rename_pos (g : Fin m → Fin n) (p : MvPolynomial (Fin m) R) :
     (pos p).rename g = pos (MvPolynomial.rename g p) := by rfl
+
 /-- Renaming `not φ` along `g`. -/
 @[simp, grind =] theorem rename_not (g : Fin m → Fin n) (φ : RealPolyFormula m R) :
     (not φ).rename g = not (φ.rename g) := by rfl
+
 /-- Renaming `and φ ψ` along `g`. -/
 @[simp, grind =] theorem rename_and (g : Fin m → Fin n) (φ ψ : RealPolyFormula m R) :
     (and φ ψ).rename g = and (φ.rename g) (ψ.rename g) := by rfl
+
 /-- Renaming `or φ ψ` along `g`. -/
 @[simp, grind =] theorem rename_or (g : Fin m → Fin n) (φ ψ : RealPolyFormula m R) :
     (or φ ψ).rename g = or (φ.rename g) (ψ.rename g) := by rfl

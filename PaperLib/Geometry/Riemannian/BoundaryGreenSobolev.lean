@@ -222,6 +222,7 @@ section HalfSpaceDerivativeIntegral
 variable {n : ℕ}
 
 private local instance (priority := high) : MeasurableSpace (ESp n) := extChartAtMeasurableSpaceE
+
 private local instance (priority := high) : BorelSpace (ESp n) := extChartAtBorelSpaceE
 
 private lemma integral_fderiv_halfSpace_eq_zero {F : ESp n → ℝ} (hFc : Continuous F)
@@ -325,6 +326,7 @@ variable {n : ℕ} {M : Type*} [TopologicalSpace M] [T2Space M] [CompactSpace M]
   [MeasurableSpace M] [BorelSpace M]
 
 private local instance (priority := high) : MeasurableSpace (ESp n) := extChartAtMeasurableSpaceE
+
 private local instance (priority := high) : BorelSpace (ESp n) := extChartAtBorelSpaceE
 
 omit [T2Space M] [CompactSpace M] [MeasurableSpace M] [BorelSpace M]
@@ -590,6 +592,7 @@ private def reflectZero (n : ℕ) : ESp n ≃ₗᵢ[ℝ] ESp n where
     exact Finset.sum_congr rfl fun i _ ↦ by dsimp; split_ifs <;> simp
 
 private lemma reflectZero_zero (y : ESp n) : (reflectZero n y) 0 = -y 0 := by simp [reflectZero]
+
 private lemma reflectZero_invol (y : ESp n) : reflectZero n (reflectZero n y) = y :=
   (reflectZero n).left_inv y
 
@@ -599,6 +602,7 @@ private lemma reflectZero_fix {y : ESp n} (hy : y 0 = 0) : reflectZero n y = y :
   · rfl
 
 private local instance (priority := high) : MeasurableSpace (ESp n) := extChartAtMeasurableSpaceE
+
 private local instance (priority := high) : BorelSpace (ESp n) := extChartAtBorelSpaceE
 
 private lemma addHaar_map_reflectZero :
@@ -730,6 +734,7 @@ variable {n : ℕ} {M : Type*} [TopologicalSpace M]
   [MeasurableSpace M] [BorelSpace M]
 
 private local instance (priority := high) : MeasurableSpace (ESp n) := extChartAtMeasurableSpaceE
+
 private local instance (priority := high) : BorelSpace (ESp n) := extChartAtBorelSpaceE
 
 private lemma exists_mem_nhds_eLpNorm_restrict_le_of_eq_zero_boundary [LindelofSpace M]

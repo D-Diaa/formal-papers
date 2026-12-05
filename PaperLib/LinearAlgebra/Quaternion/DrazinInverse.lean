@@ -1095,6 +1095,7 @@ end FittingBlockDecomp
 section NoncommutativeWitness
 
 private abbrev qJ : ℍ[ℝ] := ⟨0, 0, 1, 0⟩
+
 private abbrev qK : ℍ[ℝ] := ⟨0, 0, 0, 1⟩
 
 private def witnessQuatCoreNilp : Matrix (Fin 3) (Fin 3) ℍ[ℝ] :=

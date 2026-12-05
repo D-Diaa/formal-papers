@@ -50,17 +50,21 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 /-- The fixed subspace `H_R := ker (R - 1)` of a bounded operator `R : H →L[ℂ] H`. -/
 def fixedSubspace (R : H →L[ℂ] H) : Submodule ℂ H :=
   LinearMap.ker ((R - 1 : H →L[ℂ] H) : H →ₗ[ℂ] H)
+
 /-- Definitional formula for `fixedSubspace R`. -/
 theorem fixedSubspace_def (R : H →L[ℂ] H) :
     fixedSubspace R = LinearMap.ker ((R - 1 : H →L[ℂ] H) : H →ₗ[ℂ] H) := by rfl
+
 /-- Membership characterization `x ∈ fixedSubspace R ↔ R x = x`. -/
 @[simp, grind =] theorem mem_fixedSubspace_iff (R : H →L[ℂ] H) (x : H) :
     x ∈ fixedSubspace R ↔ R x = x := by
   rw [fixedSubspace_def, LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
     _root_.sub_apply, one_apply_eq_self, sub_eq_zero]
+
 /-- The fixed subspace `fixedSubspace R` is closed in `H`. -/
 theorem isClosed_fixedSubspace (R : H →L[ℂ] H) : IsClosed (fixedSubspace R : Set H) :=
   (R - 1).isClosed_ker
+
 /-- `fixedSubspace R = ⊤` if and only if `R = 1`. -/
 theorem fixedSubspace_eq_top_iff (R : H →L[ℂ] H) : fixedSubspace R = ⊤ ↔ R = 1 := by
   rw [Submodule.eq_top_iff', ContinuousLinearMap.ext_iff]
@@ -68,20 +72,26 @@ theorem fixedSubspace_eq_top_iff (R : H →L[ℂ] H) : fixedSubspace R = ⊤ ↔
 
 /-- The Krein (`ρ`-inner) product `⟪x, R y⟫_ℂ` induced by `R : H →L[ℂ] H`. -/
 def kreinInner (R : H →L[ℂ] H) (x y : H) : ℂ := ⟪x, R y⟫_ℂ
+
 /-- Definitional formula `kreinInner R x y = ⟪x, R y⟫_ℂ`. -/
 theorem kreinInner_def (R : H →L[ℂ] H) (x y : H) : kreinInner R x y = ⟪x, R y⟫_ℂ := by rfl
+
 /-- Evaluation formula `kreinInner R x y = ⟪x, R y⟫_ℂ`. -/
 @[simp, grind =] theorem kreinInner_apply (R : H →L[ℂ] H) (x y : H) :
     kreinInner R x y = ⟪x, R y⟫_ℂ := by rfl
+
 /-- Left additivity of `kreinInner`. -/
 theorem kreinInner_add_left (R : H →L[ℂ] H) (x₁ x₂ y : H) :
     kreinInner R (x₁ + x₂) y = kreinInner R x₁ y + kreinInner R x₂ y := by simp [inner_add_left]
+
 /-- Conjugate linearity of `kreinInner` in the first slot. -/
 theorem kreinInner_smul_left (R : H →L[ℂ] H) (c : ℂ) (x y : H) :
     kreinInner R (c • x) y = starRingEnd ℂ c * kreinInner R x y := by simp [inner_smul_left]
+
 /-- Right additivity of `kreinInner`. -/
 theorem kreinInner_add_right (R : H →L[ℂ] H) (x y₁ y₂ : H) :
     kreinInner R x (y₁ + y₂) = kreinInner R x y₁ + kreinInner R x y₂ := by simp [inner_add_right]
+
 /-- Linearity of `kreinInner` in the second slot. -/
 theorem kreinInner_smul_right (R : H →L[ℂ] H) (c : ℂ) (x y : H) :
     kreinInner R x (c • y) = c * kreinInner R x y := by simp [inner_smul_right]
@@ -94,19 +104,24 @@ def kreinSesqForm (R : H →L[ℂ] H) : H →ₗ⋆[ℂ] H →ₗ[ℂ] ℂ where
       map_smul' := fun c ↦ kreinInner_smul_right R c x }
   map_add' x₁ x₂ := by ext y; exact kreinInner_add_left R x₁ x₂ y
   map_smul' c x := by ext y; exact kreinInner_smul_left R c x y
+
 /-- Pointwise evaluation of `kreinSesqForm R`. -/
 @[simp, grind =] theorem kreinSesqForm_apply (R : H →L[ℂ] H) (x y : H) :
     kreinSesqForm R x y = ⟪x, R y⟫_ℂ := by rfl
+
 /-- Identification of `kreinSesqForm R x y` with `kreinInner R x y`. -/
 theorem kreinSesqForm_eq_kreinInner (R : H →L[ℂ] H) (x y : H) :
     kreinSesqForm R x y = kreinInner R x y := by rfl
+
 /-- On `fixedSubspace R` in the second slot, `kreinInner R` coincides with `⟪x, y⟫_ℂ`. -/
 theorem kreinInner_eq_inner_of_mem_fixedSubspace (R : H →L[ℂ] H) (x : H) {y : H}
     (hy : y ∈ fixedSubspace R) : kreinInner R x y = ⟪x, y⟫_ℂ := by
   rw [kreinInner_apply, (mem_fixedSubspace_iff R y).mp hy]
+
 /-- For a unitary `R : H ≃ₗᵢ[ℂ] H`, `kreinInner R x (R.symm y) = ⟪x, y⟫_ℂ`. -/
 theorem kreinInner_unitary_symm_right (R : H ≃ₗᵢ[ℂ] H) (x y : H) :
     kreinInner (R : H →L[ℂ] H) x (R.symm y) = ⟪x, y⟫_ℂ := by simp
+
 /-- A unitary `R : H ≃ₗᵢ[ℂ] H` is non-degenerate with respect to `kreinInner`. -/
 theorem kreinInner_nondegenerate (R : H ≃ₗᵢ[ℂ] H) {x : H}
     (hx : ∀ y : H, kreinInner (R : H →L[ℂ] H) x y = 0) : x = 0 := by simpa using hx (R.symm x)
@@ -118,12 +133,14 @@ theorem kreinInner_conj_symm {R : H →L[ℂ] H} (hR : IsSelfAdjoint R) (x y : H
     starRingEnd ℂ (kreinInner R y x) = kreinInner R x y := by
   rw [kreinInner_apply, kreinInner_apply, inner_conj_symm]
   exact ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hR x y
+
 /-- A unitary `R : H ≃ₗᵢ[ℂ] H` is self-adjoint iff `R.symm = R`. -/
 theorem isSelfAdjoint_coe_iff_symm_eq (R : H ≃ₗᵢ[ℂ] H) :
     IsSelfAdjoint (R : H →L[ℂ] H) ↔ R.symm = R := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [IsSelfAdjoint, LinearIsometryEquiv.star_eq_symm, h]⟩
   rw [IsSelfAdjoint, LinearIsometryEquiv.star_eq_symm] at h
   ext x; exact congrArg (fun L : H →L[ℂ] H ↦ L x) h
+
 /-- A unitary `R : H ≃ₗᵢ[ℂ] H` is self-adjoint iff `(R : H →L[ℂ] H) * (R : H →L[ℂ] H) = 1`. -/
 theorem isSelfAdjoint_coe_iff_mul_self_eq_one (R : H ≃ₗᵢ[ℂ] H) :
     IsSelfAdjoint (R : H →L[ℂ] H) ↔ (R : H →L[ℂ] H) * (R : H →L[ℂ] H) = 1 := by
@@ -143,34 +160,44 @@ private theorem apply_apply_of_isSelfAdjoint {R : H ≃ₗᵢ[ℂ] H}
 
 /-- The **inner twist automorphism** `ρ(O) := R ∘ O ∘ R⁻¹` implemented by `R : H ≃ₗᵢ[ℂ] H`. -/
 def innerTwist (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) : H →L[ℂ] H := R.conjStarAlgEquiv O
+
 /-- Definitional formula `innerTwist R O = R.conjStarAlgEquiv O`. -/
 theorem innerTwist_def (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     innerTwist R O = R.conjStarAlgEquiv O := by rfl
+
 /-- Evaluation formula `innerTwist R O x = R (O (R.symm x))`. -/
 @[simp, grind =] theorem innerTwist_apply (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) (x : H) :
     innerTwist R O x = R (O (R.symm x)) := by rfl
+
 /-- Product formula `innerTwist R O = (R : H →L[ℂ] H) * O * (R.symm : H →L[ℂ] H)`. -/
 theorem innerTwist_eq_mul (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     innerTwist R O = (R : H →L[ℂ] H) * O * (R.symm : H →L[ℂ] H) := by rfl
+
 /-- `innerTwist R` preserves `1`. -/
 @[simp] theorem innerTwist_one (R : H ≃ₗᵢ[ℂ] H) : innerTwist R 1 = 1 := by
   rw [innerTwist_def, map_one]
+
 /-- Additivity of `innerTwist R`. -/
 @[simp] theorem innerTwist_add (R : H ≃ₗᵢ[ℂ] H) (O₁ O₂ : H →L[ℂ] H) :
     innerTwist R (O₁ + O₂) = innerTwist R O₁ + innerTwist R O₂ := by simp [innerTwist_def]
+
 /-- Scalar homogeneity of `innerTwist R`. -/
 @[simp] theorem innerTwist_smul (R : H ≃ₗᵢ[ℂ] H) (c : ℂ) (O : H →L[ℂ] H) :
     innerTwist R (c • O) = c • innerTwist R O := by simp [innerTwist_def]
+
 /-- Multiplicativity of `innerTwist R`. -/
 @[simp] theorem innerTwist_mul (R : H ≃ₗᵢ[ℂ] H) (O₁ O₂ : H →L[ℂ] H) :
     innerTwist R (O₁ * O₂) = innerTwist R O₁ * innerTwist R O₂ := by simp [innerTwist_def]
+
 /-- `⋆`-compatibility of `innerTwist R`. -/
 @[simp] theorem innerTwist_star (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     innerTwist R (star O) = star (innerTwist R O) := by
   rw [innerTwist_def, map_star, innerTwist_def]
+
 /-- Inverse cancellation `innerTwist R.symm (innerTwist R O) = O`. -/
 @[simp] theorem innerTwist_symm_innerTwist (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     innerTwist R.symm (innerTwist R O) = O := by ext x; simp
+
 /-- `innerTwist R` fixes `O` if and only if `R` commutes with `O`. -/
 theorem innerTwist_eq_self_iff_commute (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     innerTwist R O = O ↔ Commute (R : H →L[ℂ] H) O := by
@@ -179,6 +206,7 @@ theorem innerTwist_eq_self_iff_commute (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ]
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [innerTwist_eq_mul, h.eq, mul_assoc, h2, mul_one]⟩
   rw [Commute, SemiconjBy, ← mul_one ((R : H →L[ℂ] H) * O), ← h1]
   simpa only [innerTwist_eq_mul, mul_assoc] using congrArg (· * (R : H →L[ℂ] H)) h
+
 /-- When `IsSelfAdjoint (R : H →L[ℂ] H)`, `innerTwist R` is involutive. -/
 theorem innerTwist_innerTwist_of_isSelfAdjoint {R : H ≃ₗᵢ[ℂ] H}
     (hR : IsSelfAdjoint (R : H →L[ℂ] H)) (O : H →L[ℂ] H) :
@@ -186,6 +214,7 @@ theorem innerTwist_innerTwist_of_isSelfAdjoint {R : H ≃ₗᵢ[ℂ] H}
   have hsymm : R.symm = R := (isSelfAdjoint_coe_iff_symm_eq R).mp hR
   conv_lhs => arg 1; rw [← hsymm]
   exact innerTwist_symm_innerTwist R O
+
 /-- When `R * R = c • 1` with `c ≠ 0`, `innerTwist R` is involutive. -/
 theorem innerTwist_innerTwist_of_mul_self_eq_smul {R : H ≃ₗᵢ[ℂ] H} {c : ℂ} (hc : c ≠ 0)
     (hR : (R : H →L[ℂ] H) * (R : H →L[ℂ] H) = c • 1) (O : H →L[ℂ] H) :
@@ -205,20 +234,25 @@ theorem innerTwist_innerTwist_of_mul_self_eq_smul {R : H ≃ₗᵢ[ℂ] H} {c : 
 
 /-- The **Krein adjoint** `O^+ := ρ(O)^† = star (innerTwist R O)` of `O : H →L[ℂ] H`. -/
 def kreinAdjoint (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) : H →L[ℂ] H := star (innerTwist R O)
+
 /-- Definitional formula `kreinAdjoint R O = star (innerTwist R O)`. -/
 theorem kreinAdjoint_def (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     kreinAdjoint R O = star (innerTwist R O) := by rfl
+
 /-- Equivalent formula `kreinAdjoint R O = innerTwist R (star O)`. -/
 theorem kreinAdjoint_eq_innerTwist_star (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     kreinAdjoint R O = innerTwist R (star O) := by rw [kreinAdjoint_def, innerTwist_star]
+
 /-- Evaluation formula `kreinAdjoint R O x = R (star O (R.symm x))`. -/
 @[simp, grind =] theorem kreinAdjoint_apply (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) (x : H) :
     kreinAdjoint R O x = R (star O (R.symm x)) := by
   rw [kreinAdjoint_eq_innerTwist_star, innerTwist_apply]
+
 /-- Product formula `kreinAdjoint R O = (R : H →L[ℂ] H) * star O * (R.symm : H →L[ℂ] H)`. -/
 theorem kreinAdjoint_eq (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     kreinAdjoint R O = (R : H →L[ℂ] H) * star O * (R.symm : H →L[ℂ] H) := by
   rw [kreinAdjoint_eq_innerTwist_star, innerTwist_eq_mul]
+
 /-- **Fundamental Krein adjoint duality** (for all unitary `R : H ≃ₗᵢ[ℂ] H`):
 `kreinInner R x (O y) = kreinInner R (kreinAdjoint R O x) y`. -/
 theorem kreinInner_apply_right (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) (x y : H) :
@@ -229,6 +263,7 @@ theorem kreinInner_apply_right (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) (x y
     _ = ⟪star O (R.symm x), y⟫_ℂ := by
         rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
     _ = ⟪R (star O (R.symm x)), R y⟫_ℂ := (R.inner_map_map _ _).symm
+
 /-- Left-hand Krein adjoint duality using `R.symm`. -/
 theorem kreinInner_apply_left (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) (x y : H) :
     kreinInner (R : H →L[ℂ] H) (O x) y =
@@ -237,6 +272,7 @@ theorem kreinInner_apply_left (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) (x y 
   calc ⟪O x, R y⟫_ℂ = ⟪x, star O (R y)⟫_ℂ := by
         rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
     _ = ⟪x, R (R.symm (star O (R y)))⟫_ℂ := by rw [R.apply_symm_apply]
+
 /-- Uniqueness of `kreinAdjoint R O` from `kreinInner` duality. -/
 theorem kreinAdjoint_eq_of_kreinInner (R : H ≃ₗᵢ[ℂ] H) {O K : H →L[ℂ] H}
     (h : ∀ x y : H, kreinInner (R : H →L[ℂ] H) x (O y) = kreinInner (R : H →L[ℂ] H) (K x) y) :
@@ -244,24 +280,31 @@ theorem kreinAdjoint_eq_of_kreinInner (R : H ≃ₗᵢ[ℂ] H) {O K : H →L[ℂ
   refine ContinuousLinearMap.ext fun x ↦ ext_inner_right ℂ fun z ↦ ?_
   have hz := h x (R.symm z)
   rwa [kreinInner_apply_right, kreinInner_unitary_symm_right, kreinInner_unitary_symm_right] at hz
+
 /-- `kreinAdjoint R 1 = 1`. -/
 @[simp] theorem kreinAdjoint_one (R : H ≃ₗᵢ[ℂ] H) : kreinAdjoint R 1 = 1 := by
   simp [kreinAdjoint_def]
+
 /-- Additivity of `kreinAdjoint R`. -/
 @[simp] theorem kreinAdjoint_add (R : H ≃ₗᵢ[ℂ] H) (O₁ O₂ : H →L[ℂ] H) :
     kreinAdjoint R (O₁ + O₂) = kreinAdjoint R O₁ + kreinAdjoint R O₂ := by simp [kreinAdjoint_def]
+
 /-- Conjugate-linear scaling `kreinAdjoint R (c • O) = starRingEnd ℂ c • kreinAdjoint R O`. -/
 @[simp] theorem kreinAdjoint_smul (R : H ≃ₗᵢ[ℂ] H) (c : ℂ) (O : H →L[ℂ] H) :
     kreinAdjoint R (c • O) = starRingEnd ℂ c • kreinAdjoint R O := by simp [kreinAdjoint_def]
+
 /-- Anti-multiplicativity `kreinAdjoint R (O₁ * O₂) = kreinAdjoint R O₂ * kreinAdjoint R O₁`. -/
 @[simp] theorem kreinAdjoint_mul (R : H ≃ₗᵢ[ℂ] H) (O₁ O₂ : H →L[ℂ] H) :
     kreinAdjoint R (O₁ * O₂) = kreinAdjoint R O₂ * kreinAdjoint R O₁ := by simp [kreinAdjoint_def]
+
 /-- `kreinAdjoint R (star O) = innerTwist R O`. -/
 @[simp] theorem kreinAdjoint_star (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     kreinAdjoint R (star O) = innerTwist R O := by simp [kreinAdjoint_eq_innerTwist_star]
+
 /-- `star (kreinAdjoint R O) = innerTwist R O`. -/
 @[simp] theorem star_kreinAdjoint (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     star (kreinAdjoint R O) = innerTwist R O := by rw [kreinAdjoint_def, star_star]
+
 /-- **Involutivity of Krein adjoint**: when `IsSelfAdjoint (R : H →L[ℂ] H)`,
 `kreinAdjoint R (kreinAdjoint R O) = O`. -/
 theorem kreinAdjoint_kreinAdjoint_of_isSelfAdjoint {R : H ≃ₗᵢ[ℂ] H}
@@ -269,6 +312,7 @@ theorem kreinAdjoint_kreinAdjoint_of_isSelfAdjoint {R : H ≃ₗᵢ[ℂ] H}
     kreinAdjoint R (kreinAdjoint R O) = O := by
   rw [kreinAdjoint_eq_innerTwist_star, star_kreinAdjoint,
     innerTwist_innerTwist_of_isSelfAdjoint hR]
+
 /-- Involutivity under scalar square `R * R = c • 1` (`c ≠ 0`). -/
 theorem kreinAdjoint_kreinAdjoint_of_mul_self_eq_smul {R : H ≃ₗᵢ[ℂ] H} {c : ℂ} (hc : c ≠ 0)
     (hR : (R : H →L[ℂ] H) * (R : H →L[ℂ] H) = c • 1) (O : H →L[ℂ] H) :
@@ -278,23 +322,28 @@ theorem kreinAdjoint_kreinAdjoint_of_mul_self_eq_smul {R : H ≃ₗᵢ[ℂ] H} {
 
 /-- A bounded operator `O : H →L[ℂ] H` is **Krein self-adjoint** if `kreinAdjoint R O = O`. -/
 def IsKreinSelfAdjoint (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) : Prop := kreinAdjoint R O = O
+
 /-- Definitional formula for `IsKreinSelfAdjoint R O`. -/
 theorem isKreinSelfAdjoint_def (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     IsKreinSelfAdjoint R O = (kreinAdjoint R O = O) := by rfl
+
 /-- Characterization `IsKreinSelfAdjoint R O ↔ kreinAdjoint R O = O`. -/
 @[simp, grind =] theorem isKreinSelfAdjoint_iff (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     IsKreinSelfAdjoint R O ↔ kreinAdjoint R O = O := Iff.rfl
+
 /-- A bounded operator `O` is Krein self-adjoint iff it is symmetric for `kreinInner R`. -/
 theorem isKreinSelfAdjoint_iff_kreinInner (R : H ≃ₗᵢ[ℂ] H) (O : H →L[ℂ] H) :
     IsKreinSelfAdjoint R O ↔
       ∀ x y : H, kreinInner (R : H →L[ℂ] H) (O x) y = kreinInner (R : H →L[ℂ] H) x (O y) :=
   ⟨fun hO x y ↦ by rw [kreinInner_apply_right, (isKreinSelfAdjoint_iff R O).mp hO],
     fun h ↦ kreinAdjoint_eq_of_kreinInner R fun x y ↦ (h x y).symm⟩
+
 /-- A Hilbert self-adjoint operator commuting with `R` is Krein self-adjoint. -/
 theorem isKreinSelfAdjoint_of_isSelfAdjoint_of_commute {R : H ≃ₗᵢ[ℂ] H} {O : H →L[ℂ] H}
     (hO : IsSelfAdjoint O) (hcomm : Commute (R : H →L[ℂ] H) O) : IsKreinSelfAdjoint R O := by
   rw [isKreinSelfAdjoint_iff, kreinAdjoint_eq_innerTwist_star, hO.star_eq]
   exact (innerTwist_eq_self_iff_commute R O).mpr hcomm
+
 /-- **Twisted unitary gauge covariance (abstract bounded form)**: when `IsSelfAdjoint R`,
 conjugating `O` by `(innerTwist R U, star U)` preserves `IsKreinSelfAdjoint R`. -/
 theorem isKreinSelfAdjoint_conj_innerTwist {R : H ≃ₗᵢ[ℂ] H}
@@ -308,9 +357,11 @@ theorem isKreinSelfAdjoint_conj_innerTwist {R : H ≃ₗᵢ[ℂ] H}
 `R : H ≃ₗᵢ[ℂ] H` if `LinearPMap.unitaryConj R D.adjoint = D`. -/
 def IsKreinSelfAdjointDirac (R : H ≃ₗᵢ[ℂ] H) (D : H →ₗ.[ℂ] H) : Prop :=
   LinearPMap.unitaryConj R D.adjoint = D
+
 /-- Definitional formula for `IsKreinSelfAdjointDirac R D`. -/
 theorem isKreinSelfAdjointDirac_def (R : H ≃ₗᵢ[ℂ] H) (D : H →ₗ.[ℂ] H) :
     IsKreinSelfAdjointDirac R D = (LinearPMap.unitaryConj R D.adjoint = D) := by rfl
+
 /-- Characterization `IsKreinSelfAdjointDirac R D ↔ LinearPMap.unitaryConj R D.adjoint = D`. -/
 @[simp, grind =] theorem isKreinSelfAdjointDirac_iff (R : H ≃ₗᵢ[ℂ] H) (D : H →ₗ.[ℂ] H) :
     IsKreinSelfAdjointDirac R D ↔ LinearPMap.unitaryConj R D.adjoint = D := Iff.rfl
@@ -435,9 +486,11 @@ def twistConjugateDirac (R U : H ≃ₗᵢ[ℂ] H) (D : H →ₗ.[ℂ] H) : H �
       toFun := D.toFun.comp
         ((U.symm.toLinearMap.comp (D.domain.comap U.symm.toLinearMap).subtype).codRestrict
           D.domain fun x ↦ x.property) }
+
 /-- Domain membership characterization for `twistConjugateDirac R U D`. -/
 @[simp, grind =] theorem mem_twistConjugateDirac_domain_iff (R U : H ≃ₗᵢ[ℂ] H) (D : H →ₗ.[ℂ] H)
     {x : H} : x ∈ (twistConjugateDirac R U D).domain ↔ U.symm x ∈ D.domain := Iff.rfl
+
 /-- Evaluation formula for `twistConjugateDirac R U D`. -/
 @[simp, grind =] theorem twistConjugateDirac_apply (R U : H ≃ₗᵢ[ℂ] H) (D : H →ₗ.[ℂ] H)
     (x : (twistConjugateDirac R U D).domain) :
@@ -522,10 +575,12 @@ def adUnitaryEquiv (R_real : T.WeakTwistedRealStructure ε ε') {u : A}
   Unitary.linearIsometryEquiv ⟨R_real.adUnitary u, by
     rw [Unitary.mem_iff, R_real.star_adUnitary]
     exact ⟨R_real.star_mul_adUnitary hu2, R_real.adUnitary_mul_star hu1⟩⟩
+
 /-- Coercion of `adUnitaryEquiv R_real hu1 hu2` to `H →L[ℂ] H`. -/
 @[simp, grind =] theorem coe_adUnitaryEquiv (R_real : T.WeakTwistedRealStructure ε ε') {u : A}
     (hu1 : T.rep u * T.rep (star u) = 1) (hu2 : T.rep (star u) * T.rep u = 1) :
     (adUnitaryEquiv R_real hu1 hu2 : H →L[ℂ] H) = R_real.adUnitary u := by rfl
+
 /-- Coercion of `(adUnitaryEquiv R_real hu1 hu2).symm` to `H →L[ℂ] H`. -/
 theorem coe_adUnitaryEquiv_symm (R_real : T.WeakTwistedRealStructure ε ε')
     {u : A} (hu1 : T.rep u * T.rep (star u) = 1) (hu2 : T.rep (star u) * T.rep u = 1) :
@@ -649,19 +704,27 @@ section SharpnessWitnesses
 open TauCeti
 
 private abbrev E2 := EuclideanSpace ℂ (Fin 2)
+
 private def toE2CLM : Matrix (Fin 2) (Fin 2) ℂ ≃⋆ₐ[ℂ] E2 →L[ℂ] E2 := Matrix.toEuclideanCLM
+
 private def sigmaXCLM : E2 →L[ℂ] E2 := toE2CLM (pauli ![1, 0, 0])
+
 private theorem sigmaXCLM_apply (v : E2) (i : Fin 2) : (sigmaXCLM v) i = v (1 - i) := by
   change (toE2CLM (pauli ![1, 0, 0]) v).ofLp i = _; rw [toE2CLM, Matrix.ofLp_toEuclideanCLM]
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, pauli_apply]
+
 private theorem isSelfAdjoint_sigmaXCLM : IsSelfAdjoint sigmaXCLM :=
   IsSelfAdjoint.map toE2CLM (isHermitian_pauli ![1, 0, 0])
+
 private theorem sigmaXCLM_sq : sigmaXCLM * sigmaXCLM = 1 := by
   rw [sigmaXCLM, ← map_mul, pauli_mul_self]; simp [dotProduct, Fin.sum_univ_three]
+
 private def sigmaXEquiv : E2 ≃ₗᵢ[ℂ] E2 := Unitary.linearIsometryEquiv ⟨sigmaXCLM, by
   rw [Unitary.mem_iff, isSelfAdjoint_sigmaXCLM.star_eq, sigmaXCLM_sq]; exact ⟨rfl, rfl⟩⟩
+
 private theorem sigmaXEquiv_apply (v : E2) (i : Fin 2) : sigmaXEquiv v i = v (1 - i) :=
   sigmaXCLM_apply v i
+
 private theorem sigmaXEquiv_symm_apply (v : E2) (i : Fin 2) :
     sigmaXEquiv.symm v i = v (1 - i) := by
   have hs : (sigmaXEquiv.symm : E2 →L[ℂ] E2) = sigmaXCLM := by
@@ -669,10 +732,12 @@ private theorem sigmaXEquiv_symm_apply (v : E2) (i : Fin 2) :
   exact (congrArg (fun L : E2 →L[ℂ] E2 ↦ L v i) hs).trans (sigmaXCLM_apply v i)
 
 private def diagPairCLM (p : ℂ × ℂ) : E2 →L[ℂ] E2 := toE2CLM !![p.1, 0; 0, p.2]
+
 private theorem diagPairCLM_apply (p : ℂ × ℂ) (v : E2) (i : Fin 2) :
     (diagPairCLM p v) i = if i = 0 then p.1 * v 0 else p.2 * v 1 := by
   change (toE2CLM !![p.1, 0; 0, p.2] v).ofLp i = _; rw [toE2CLM, Matrix.ofLp_toEuclideanCLM]
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 private theorem star_diagPairCLM (p : ℂ × ℂ) : star (diagPairCLM p) = diagPairCLM (star p) := by
   rw [diagPairCLM, diagPairCLM, ← map_star]
   congr 1; ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.star_apply]
@@ -684,10 +749,12 @@ private def witnessPairRep : (ℂ × ℂ) →⋆ₙₐ[ℂ] E2 →L[ℂ] E2 wher
   map_add' _ _ := by ext v i; fin_cases i <;> simp [diagPairCLM_apply, add_mul]
   map_mul' _ _ := by ext v i; fin_cases i <;> simp [diagPairCLM_apply, mul_assoc]
   map_star' p := (star_diagPairCLM p).symm
+
 private def witnessFlipEquiv : (ℂ × ℂ) ≃⋆ₐ[ℂ] (ℂ × ℂ) where
   toFun := Prod.swap; invFun := Prod.swap; left_inv := Prod.swap_swap
   right_inv := Prod.swap_swap; map_mul' _ _ := rfl; map_add' _ _ := rfl
   map_star' _ := rfl; map_smul' _ _ := rfl
+
 private def witnessSwapConj : E2 ≃ₗᵢ⋆[ℂ] E2 where
   toFun v := WithLp.toLp 2 ![starRingEnd ℂ (v 1), starRingEnd ℂ (v 0)]
   invFun v := WithLp.toLp 2 ![starRingEnd ℂ (v 1), starRingEnd ℂ (v 0)]
@@ -696,14 +763,18 @@ private def witnessSwapConj : E2 ≃ₗᵢ⋆[ℂ] E2 where
   map_add' _ _ := by ext i; fin_cases i <;> simp
   map_smul' _ _ := by ext i; fin_cases i <;> simp
   norm_map' v := by simp only [PiLp.norm_eq_of_L2, Fin.sum_univ_two]; congr 1; simp [add_comm]
+
 private theorem witnessSwapConj_apply (v : E2) (i : Fin 2) :
     witnessSwapConj v i = starRingEnd ℂ (v (1 - i)) := by fin_cases i <;> rfl
+
 private def phaseDiagEquiv : E2 ≃ₗᵢ[ℂ] E2 := Unitary.linearIsometryEquiv ⟨diagPairCLM (1, I), by
   rw [Unitary.mem_iff, star_diagPairCLM]
   constructor <;> (ext v i; fin_cases i <;> simp [diagPairCLM_apply, ← mul_assoc, I_mul_I])⟩
+
 private theorem phaseDiagEquiv_apply (v : E2) (i : Fin 2) :
     phaseDiagEquiv v i = if i = 0 then v 0 else I * v 1 := by
   change diagPairCLM (1, I) v i = _; fin_cases i <;> simp [diagPairCLM_apply]
+
 private theorem phaseDiagEquiv_symm_apply (v : E2) (i : Fin 2) :
     phaseDiagEquiv.symm v i = if i = 0 then v 0 else -I * v 1 := by
   change (phaseDiagEquiv.symm : E2 →L[ℂ] E2) v i = _

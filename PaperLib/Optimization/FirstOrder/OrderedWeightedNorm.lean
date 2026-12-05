@@ -57,6 +57,7 @@ private lemma euclideanSpace_norm_sq_eq {ι : Type*} [Fintype ι] (x : Euclidean
     ‖x‖ ^ 2 = ∑ i : ι, (x i) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [Real.norm_eq_abs, sq_abs]
+
 /-- Weighted $\ell_2$ Minkowski triangle inequality. -/
 theorem sqrt_sum_mul_sq_le {κ : Type*} (s : Finset κ) (α a b c : κ → ℝ)
     (hα : ∀ j ∈ s, 0 ≤ α j) (ha0 : ∀ j ∈ s, 0 ≤ a j) (hb0 : ∀ j ∈ s, 0 ≤ b j)
@@ -91,6 +92,7 @@ theorem sqrt_sum_mul_sq_le {κ : Type*} (s : Finset κ) (α a b c : κ → ℝ)
     _ = _ := hexp
     _ ≤ (Real.sqrt (∑ j ∈ s, α j * (b j) ^ 2) + Real.sqrt (∑ j ∈ s, α j * (c j) ^ 2)) ^ 2 := by
         rw [add_sq, Real.sq_sqrt hBnn, Real.sq_sqrt hCnn]; linarith
+
 /-- Weighted $\ell_2$ sum of seminorms: `x ↦ √(∑ k ∈ s, c k * (p k x) ^ 2)`. -/
 def l2SumSeminorm {E : Type*} [AddCommGroup E] [Module ℝ E] {κ : Type*}
     (s : Finset κ) (c : κ → ℝ) (hc : ∀ k ∈ s, 0 ≤ c k) (p : κ → Seminorm ℝ E) : Seminorm ℝ E :=
@@ -103,18 +105,22 @@ def l2SumSeminorm {E : Type*} [AddCommGroup E] [Module ℝ E] {κ : Type*}
           simp_rw [map_smul_eq_mul, Real.norm_eq_abs, mul_pow, sq_abs, Finset.mul_sum]
           exact Finset.sum_congr rfl fun k _ ↦ by ring,
         Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq_eq_abs, Real.norm_eq_abs])
+
 @[simp, grind =] theorem l2SumSeminorm_apply {E : Type*} [AddCommGroup E] [Module ℝ E]
     {κ : Type*} (s : Finset κ) (c : κ → ℝ) (hc : ∀ k ∈ s, 0 ≤ c k) (p : κ → Seminorm ℝ E)
     (x : E) : l2SumSeminorm s c hc p x = Real.sqrt (∑ k ∈ s, c k * (p k x) ^ 2) := rfl
+
 /-- Uniform $\ell_2$ expectation of seminorms: `x ↦ √(𝔼 k ∈ s, (p k x) ^ 2)`. -/
 def l2ExpectSeminorm {E : Type*} [AddCommGroup E] [Module ℝ E] {κ : Type*}
     (s : Finset κ) (p : κ → Seminorm ℝ E) : Seminorm ℝ E :=
   l2SumSeminorm s (fun _ ↦ (s.card : ℝ)⁻¹) (fun _ _ ↦ by positivity) p
+
 @[simp, grind =] theorem l2ExpectSeminorm_apply {E : Type*} [AddCommGroup E] [Module ℝ E]
     {κ : Type*} (s : Finset κ) (p : κ → Seminorm ℝ E) (x : E) :
     l2ExpectSeminorm s p x = Real.sqrt (𝔼 k ∈ s, (p k x) ^ 2) := by
   simp only [l2ExpectSeminorm, l2SumSeminorm_apply, Finset.expect_eq_sum_div_card,
     div_eq_inv_mul, Finset.mul_sum]
+
 private lemma filter_lt_card_eq_nat {n k : ℕ} (hk : k ≤ n) :
     #(Finset.univ.filter fun j : Fin n ↦ (j : ℕ) < k) = k := by
   rw [show (Finset.univ.filter fun j : Fin n ↦ (j : ℕ) < k) =
@@ -130,13 +136,16 @@ variable {ι : Type*} [Fintype ι]
 /-- Decreasing rearrangement of coordinate absolute values `|x i|` of `x : EuclideanSpace ℝ ι`. -/
 def sortedAbs (x : EuclideanSpace ℝ ι) : Fin (Fintype.card ι) → ℝ :=
   TauCeti.decSort (fun j ↦ |x ((Fintype.equivFin ι).symm j)|)
+
 theorem sortedAbs_def (x : EuclideanSpace ℝ ι) :
     sortedAbs x = TauCeti.decSort (fun j ↦ |x ((Fintype.equivFin ι).symm j)|) := rfl
+
 theorem sortedAbs_eq_decSort_of_equiv (e : ι ≃ Fin (Fintype.card ι)) (x : EuclideanSpace ℝ ι) :
     sortedAbs x = TauCeti.decSort (fun j ↦ |x (e.symm j)|) := by
   rw [show (fun j ↦ |x (e.symm j)|) = (fun j ↦ |x ((Fintype.equivFin ι).symm j)|) ∘
     (e.symm.trans (Fintype.equivFin ι)) from funext fun j ↦ by simp,
     TauCeti.decSort_comp_perm, sortedAbs_def]
+
 theorem sortedAbs_fin_apply {N : ℕ} (x : EuclideanSpace ℝ (Fin N))
     (j : Fin (Fintype.card (Fin N))) :
     sortedAbs x j = TauCeti.decSort (fun i ↦ |x i|) (Fin.cast (Fintype.card_fin N) j) := by
@@ -154,35 +163,45 @@ theorem sortedAbs_fin_apply {N : ℕ} (x : EuclideanSpace ℝ (Fin N))
       funext fun r ↦ by simp only [Function.comp_apply, Equiv.trans_apply, e, hσ]; rfl,
     TauCeti.decSort_eq_self_of_antitone hanti] at hdec
   exact congrFun hdec.symm j
+
 theorem sortedAbs_antitone (x : EuclideanSpace ℝ ι) : Antitone (sortedAbs x) :=
   TauCeti.decSort_antitone _
+
 theorem sortedAbs_nonneg (x : EuclideanSpace ℝ ι) (j : Fin (Fintype.card ι)) :
     0 ≤ sortedAbs x j := by
   obtain ⟨σ, hσ⟩ := TauCeti.exists_perm_decSort (fun i ↦ |x ((Fintype.equivFin ι).symm i)|)
   rw [sortedAbs_def, hσ]; exact abs_nonneg _
+
 @[simp, grind =] theorem sortedAbs_zero : sortedAbs (0 : EuclideanSpace ℝ ι) = 0 := by
   ext j; obtain ⟨σ, hσ⟩ := TauCeti.exists_perm_decSort
     (fun i ↦ |(0 : EuclideanSpace ℝ ι) ((Fintype.equivFin ι).symm i)|)
   rw [sortedAbs_def, hσ]; simp
+
 @[simp, grind =] theorem sortedAbs_neg (x : EuclideanSpace ℝ ι) :
     sortedAbs (-x) = sortedAbs x := by simp [sortedAbs_def]
+
 @[simp, grind =] theorem sortedAbs_smul (c : ℝ) (x : EuclideanSpace ℝ ι) :
     sortedAbs (c • x) = fun j ↦ |c| * sortedAbs x j := by
   rw [sortedAbs_def, sortedAbs_def, ← TauCeti.decSort_const_mul (abs_nonneg c)]
   congr 1; ext j; simp [PiLp.smul_apply, smul_eq_mul, abs_mul]
+
 theorem sortedAbs_comp_perm (σ : Equiv.Perm ι) (x : EuclideanSpace ℝ ι) :
     sortedAbs (WithLp.toLp 2 (fun i ↦ x (σ i))) = sortedAbs x := by
   rw [sortedAbs_eq_decSort_of_equiv (σ.trans (Fintype.equivFin ι)), sortedAbs_def]
   congr 1; ext j; simp
+
 theorem sortedAbs_comp_sign (s : ι → ℝ) (hs : ∀ i, |s i| = 1) (x : EuclideanSpace ℝ ι) :
     sortedAbs (WithLp.toLp 2 (fun i ↦ s i * x i)) = sortedAbs x := by
   rw [sortedAbs_def, sortedAbs_def]; congr 1; ext j; simp [abs_mul, hs]
+
 theorem sortedAbs_mono_of_abs_le {x y : EuclideanSpace ℝ ι} (h : ∀ i, |x i| ≤ |y i|) :
     sortedAbs x ≤ sortedAbs y := TauCeti.decSort_mono fun j ↦ h ((Fintype.equivFin ι).symm j)
+
 theorem abs_le_sortedAbs_zero (x : EuclideanSpace ℝ ι) (hN : 0 < Fintype.card ι) (i : ι) :
     |x i| ≤ sortedAbs x ⟨0, hN⟩ := by
   simpa [sortedAbs_def] using
     TauCeti.le_decSort_zero (fun j ↦ |x ((Fintype.equivFin ι).symm j)|) hN (Fintype.equivFin ι i)
+
 theorem sq_sortedAbs_eq_decSort (x : EuclideanSpace ℝ ι) :
     (fun j ↦ (sortedAbs x j) ^ 2) =
       TauCeti.decSort (fun j ↦ (x ((Fintype.equivFin ι).symm j)) ^ 2) := by
@@ -197,58 +216,79 @@ theorem sq_sortedAbs_eq_decSort (x : EuclideanSpace ℝ ι) :
     ← hcomp, show φ ∘ (fun j ↦ |x ((Fintype.equivFin ι).symm j)|) =
       fun j ↦ (x ((Fintype.equivFin ι).symm j)) ^ 2 from funext fun j ↦ by
         simp only [Function.comp_apply, φ]; rw [max_eq_left (abs_nonneg _), sq_abs]]
+
 /-- Conservation of squared Euclidean norm under decreasing rearrangement `sortedAbs`. -/
 theorem sum_sq_sortedAbs (x : EuclideanSpace ℝ ι) :
     ∑ j : Fin (Fintype.card ι), (sortedAbs x j) ^ 2 = ‖x‖ ^ 2 := by
   rw [sq_sortedAbs_eq_decSort, TauCeti.sum_decSort, euclideanSpace_norm_sq_eq]
   exact Fintype.sum_equiv (Fintype.equivFin ι).symm _ _ fun _ ↦ rfl
+
 /-- Squared top-$k$ $L^2$ norm of `x : EuclideanSpace ℝ ι`. -/
 def topKSqNormSq (k : ℕ) (x : EuclideanSpace ℝ ι) : ℝ :=
   TauCeti.prefixSum k (fun j ↦ (sortedAbs x j) ^ 2)
+
 /-- Top-$k$ $L^2$ norm `√(topKSqNormSq k x)` on `EuclideanSpace ℝ ι`. -/
 def topKNorm (k : ℕ) (x : EuclideanSpace ℝ ι) : ℝ := Real.sqrt (topKSqNormSq k x)
+
 theorem topKSqNormSq_def (k : ℕ) (x : EuclideanSpace ℝ ι) :
     topKSqNormSq k x = TauCeti.prefixSum k (fun j ↦ (sortedAbs x j) ^ 2) := rfl
+
 theorem topKNorm_def (k : ℕ) (x : EuclideanSpace ℝ ι) :
     topKNorm k x = Real.sqrt (topKSqNormSq k x) := rfl
+
 @[simp, grind =] theorem topKSqNormSq_zero (k : ℕ) :
     topKSqNormSq k (0 : EuclideanSpace ℝ ι) = 0 := by simp [topKSqNormSq_def, TauCeti.prefixSum_def]
+
 @[simp, grind =] theorem topKNorm_zero (k : ℕ) :
     topKNorm k (0 : EuclideanSpace ℝ ι) = 0 := by simp [topKNorm_def]
+
 @[simp, grind =] theorem topKSqNormSq_zero_index (x : EuclideanSpace ℝ ι) :
     topKSqNormSq 0 x = 0 := by simp [topKSqNormSq_def]
+
 @[simp, grind =] theorem topKSqNormSq_min (k : ℕ) (x : EuclideanSpace ℝ ι) :
     topKSqNormSq (min k (Fintype.card ι)) x = topKSqNormSq k x := TauCeti.prefixSum_min k _
+
 theorem topKSqNormSq_of_card_le {k : ℕ} (hk : Fintype.card ι ≤ k) (x : EuclideanSpace ℝ ι) :
     topKSqNormSq k x = ‖x‖ ^ 2 := by
   rw [topKSqNormSq_def, TauCeti.prefixSum_of_le hk, sum_sq_sortedAbs]
+
 theorem topKNorm_of_card_le {k : ℕ} (hk : Fintype.card ι ≤ k) (x : EuclideanSpace ℝ ι) :
     topKNorm k x = ‖x‖ := by
   rw [topKNorm_def, topKSqNormSq_of_card_le hk, Real.sqrt_sq (norm_nonneg x)]
+
 theorem topKSqNormSq_nonneg (k : ℕ) (x : EuclideanSpace ℝ ι) : 0 ≤ topKSqNormSq k x := by
   rw [topKSqNormSq_def, TauCeti.prefixSum_def]; exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 theorem topKNorm_nonneg (k : ℕ) (x : EuclideanSpace ℝ ι) : 0 ≤ topKNorm k x := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem topKNorm_sq (k : ℕ) (x : EuclideanSpace ℝ ι) :
     (topKNorm k x) ^ 2 = topKSqNormSq k x := Real.sq_sqrt (topKSqNormSq_nonneg k x)
+
 @[simp, grind =] theorem topKSqNormSq_neg (k : ℕ) (x : EuclideanSpace ℝ ι) :
     topKSqNormSq k (-x) = topKSqNormSq k x := by simp [topKSqNormSq_def]
+
 @[simp, grind =] theorem topKSqNormSq_smul (k : ℕ) (c : ℝ) (x : EuclideanSpace ℝ ι) :
     topKSqNormSq k (c • x) = c ^ 2 * topKSqNormSq k x := by
   simp only [topKSqNormSq_def, sortedAbs_smul, mul_pow, sq_abs, TauCeti.prefixSum_def,
     Finset.mul_sum]
+
 @[simp, grind =] theorem topKNorm_smul (k : ℕ) (c : ℝ) (x : EuclideanSpace ℝ ι) :
     topKNorm k (c • x) = |c| * topKNorm k x := by
   rw [topKNorm_def, topKSqNormSq_smul, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs,
     ← topKNorm_def]
+
 theorem topKSqNormSq_comp_perm (k : ℕ) (σ : Equiv.Perm ι) (x : EuclideanSpace ℝ ι) :
     topKSqNormSq k (WithLp.toLp 2 (fun i ↦ x (σ i))) = topKSqNormSq k x := by
   simp [topKSqNormSq_def, sortedAbs_comp_perm]
+
 theorem topKSqNormSq_mono_index (x : EuclideanSpace ℝ ι) : Monotone (topKSqNormSq · x) :=
   TauCeti.monotone_prefixSum fun _ ↦ sq_nonneg _
+
 theorem topKSqNormSq_mono_of_abs_le (k : ℕ) {x y : EuclideanSpace ℝ ι}
     (h : ∀ i, |x i| ≤ |y i|) : topKSqNormSq k x ≤ topKSqNormSq k y :=
   TauCeti.prefixSum_mono k fun j ↦ sq_le_sq'
     (by linarith [sortedAbs_nonneg x j, sortedAbs_nonneg y j]) (sortedAbs_mono_of_abs_le h j)
+
 /-- The sum of squared coordinates over any `S` with `S.card ≤ k` is at most `topKSqNormSq k x`. -/
 theorem sum_sq_le_topKSqNormSq {k : ℕ} (x : EuclideanSpace ℝ ι) {S : Finset ι}
     (hS : S.card ≤ k) : ∑ i ∈ S, (x i) ^ 2 ≤ topKSqNormSq k x := by
@@ -261,6 +301,7 @@ theorem sum_sq_le_topKSqNormSq {k : ℕ} (x : EuclideanSpace ℝ ι) {S : Finset
     _ ≤ TauCeti.prefixSum k (fun j ↦ (sortedAbs x j) ^ 2) :=
         TauCeti.monotone_prefixSum (fun j ↦ sq_nonneg (sortedAbs x j))
           (by rw [Finset.card_map]; exact hS)
+
 private lemma topK_attaining_finset (k : ℕ) (x : EuclideanSpace ℝ ι) :
     ∃ S ∈ Finset.univ.powersetCard (min k (Fintype.card ι)),
       ∑ i ∈ S, (x i) ^ 2 = topKSqNormSq k x ∧ (∀ i ∈ S, ∀ j ∉ S, (x j) ^ 2 ≤ (x i) ^ 2) := by
@@ -288,11 +329,13 @@ private lemma topK_attaining_finset (k : ℕ) (x : EuclideanSpace ℝ ι) :
     rw [TauCeti.decSort_eq_comp_sortDesc] at hanti
     simpa only [Function.comp_apply, j', π, e, Equiv.apply_symm_apply, Equiv.symm_apply_apply]
       using hanti
+
 /-- There exists `S` of cardinality `min k (Fintype.card ι)` attaining `topKSqNormSq k x`. -/
 theorem exists_powersetCard_sum_sq_eq_topKSqNormSq (k : ℕ) (x : EuclideanSpace ℝ ι) :
     ∃ S ∈ Finset.univ.powersetCard (min k (Fintype.card ι)),
       ∑ i ∈ S, (x i) ^ 2 = topKSqNormSq k x :=
   let ⟨S, hS, heq, _⟩ := topK_attaining_finset k x; ⟨S, hS, heq⟩
+
 /-- `topKSqNormSq k x` equals the supremum of `∑ i ∈ S, (x i) ^ 2` over subsets of cardinality
 `min k (Fintype.card ι)`. -/
 theorem topKSqNormSq_eq_sup' (k : ℕ) (x : EuclideanSpace ℝ ι) :
@@ -304,6 +347,7 @@ theorem topKSqNormSq_eq_sup' (k : ℕ) (x : EuclideanSpace ℝ ι) :
     exact hSeq ▸ Finset.le_sup' (fun T : Finset ι ↦ ∑ i ∈ T, (x i) ^ 2) hS
   · exact Finset.sup'_le _ _ fun S hS ↦
       sum_sq_le_topKSqNormSq x ((Finset.mem_powersetCard.mp hS).2.trans_le (min_le_left _ _))
+
 /-- Triangle inequality for `topKNorm k`. -/
 theorem topKNorm_add_le (k : ℕ) (x y : EuclideanSpace ℝ ι) :
     topKNorm k (x + y) ≤ topKNorm k x + topKNorm k y := by
@@ -320,12 +364,15 @@ theorem topKNorm_add_le (k : ℕ) (x y : EuclideanSpace ℝ ι) :
     _ ≤ topKNorm k x + topKNorm k y := add_le_add
         (Real.sqrt_le_sqrt (sum_sq_le_topKSqNormSq x hScard))
         (Real.sqrt_le_sqrt (sum_sq_le_topKSqNormSq y hScard))
+
 /-- Top-$k$ $L^2$ norm packaged as a `Seminorm ℝ (EuclideanSpace ℝ ι)`. -/
 def topKSeminorm (k : ℕ) : Seminorm ℝ (EuclideanSpace ℝ ι) :=
   Seminorm.of (topKNorm k) (topKNorm_add_le k) (fun a x ↦ by
     simpa only [Real.norm_eq_abs] using topKNorm_smul k a x)
+
 @[simp, grind =] theorem topKSeminorm_apply (k : ℕ) (x : EuclideanSpace ℝ ι) :
     topKSeminorm k x = topKNorm k x := rfl
+
 /-- For `0 < k`, `topKNorm k` is definite (`topKNorm k x = 0 ↔ x = 0`). -/
 theorem topKNorm_eq_zero_iff {k : ℕ} (hk : 0 < k) (x : EuclideanSpace ℝ ι) :
     topKNorm k x = 0 ↔ x = 0 := by
@@ -334,6 +381,7 @@ theorem topKNorm_eq_zero_iff {k : ℕ} (hk : 0 < k) (x : EuclideanSpace ℝ ι) 
   have h1 : (x i) ^ 2 ≤ topKSqNormSq k x := by
     simpa using sum_sq_le_topKSqNormSq x (S := {i}) (by simpa using Nat.succ_le_of_lt hk)
   exact sq_eq_zero_iff.mp (le_antisymm (hsq ▸ h1) (sq_nonneg _))
+
 /-- **Variational linear-programming characterization of `topKSqNormSq`**. -/
 theorem sum_mul_sq_le_topKSqNormSq {k : ℕ} (x : EuclideanSpace ℝ ι) {π : ι → ℝ}
     (hπ0 : ∀ i, 0 ≤ π i) (hπ1 : ∀ i, π i ≤ 1) (hπsum : ∑ i : ι, π i ≤ (k : ℝ)) :
@@ -372,10 +420,12 @@ theorem sum_mul_sq_le_topKSqNormSq {k : ℕ} (x : EuclideanSpace ℝ ι) {π : �
               rw [← hSeq, ← h1]; ring
         _ ≤ topKSqNormSq k x - ((k : ℝ) - ∑ i : ι, π i) * t := by linarith [hsplitS, hdiff_sum]
         _ ≤ topKSqNormSq k x := sub_le_self _ (mul_nonneg (sub_nonneg.mpr hπsum) (sq_nonneg _))
+
 /-- Upper bound `topKSqNormSq k x ≤ ‖x‖ ^ 2` for all `k : ℕ`. -/
 theorem topKSqNormSq_le_norm_sq (k : ℕ) (x : EuclideanSpace ℝ ι) : topKSqNormSq k x ≤ ‖x‖ ^ 2 := by
   rw [← topKSqNormSq_min k x, ← topKSqNormSq_of_card_le (le_refl (Fintype.card ι))]
   exact topKSqNormSq_mono_index x (min_le_right k (Fintype.card ι))
+
 /-- Lower bound `(min k (Fintype.card ι) / Fintype.card ι) * ‖x‖ ^ 2 ≤ topKSqNormSq k x`. -/
 theorem div_card_mul_norm_sq_le_topKSqNormSq (k : ℕ) (x : EuclideanSpace ℝ ι) :
     (min k (Fintype.card ι) : ℝ) / Fintype.card ι * ‖x‖ ^ 2 ≤ topKSqNormSq k x := by
@@ -389,11 +439,13 @@ theorem div_card_mul_norm_sq_le_topKSqNormSq (k : ℕ) (x : EuclideanSpace ℝ �
       (by simp [Finset.sum_const, mul_div_cancel₀ _ hN_pos.ne'])
     rw [← topKSqNormSq_min k x, ← Nat.cast_min]
     simpa only [← Finset.mul_sum, ← euclideanSpace_norm_sq_eq] using hbound
+
 /-- **Norm equivalence between `topKSqNormSq k` and the Euclidean norm** (`k ≤ Fintype.card ι`). -/
 theorem topKSqNormSq_equiv_norm_sq {k : ℕ} (hk : k ≤ Fintype.card ι) (x : EuclideanSpace ℝ ι) :
     (k : ℝ) / Fintype.card ι * ‖x‖ ^ 2 ≤ topKSqNormSq k x ∧ topKSqNormSq k x ≤ ‖x‖ ^ 2 :=
   ⟨by have h := div_card_mul_norm_sq_le_topKSqNormSq k x; rwa [← Nat.cast_min, min_eq_left hk] at h,
     topKSqNormSq_le_norm_sq k x⟩
+
 /-- **Upper-bound equality characterization**: `topKSqNormSq k x = ‖x‖ ^ 2` iff the tail from `k`
 onward vanishes. -/
 theorem topKSqNormSq_eq_norm_sq_iff (k : ℕ) (x : EuclideanSpace ℝ ι) :
@@ -415,6 +467,7 @@ theorem topKSqNormSq_eq_norm_sq_iff (k : ℕ) (x : EuclideanSpace ℝ ι) :
         (sortedAbs x j) ^ 2 = 0 :=
       Finset.sum_eq_zero fun j hj ↦ by simp [hzero j (not_lt.mp (Finset.mem_filter.mp hj).2)]
     linarith
+
 /-- **Lower-bound equality characterization**: for `0 < k < Fintype.card ι`,
 `(k : ℝ) / Fintype.card ι * ‖x‖ ^ 2 = topKSqNormSq k x` iff `|x i|` is constant across `i`. -/
 theorem div_card_mul_norm_sq_eq_topKSqNormSq_iff {k : ℕ} (hk0 : 0 < k)
@@ -481,13 +534,16 @@ variable {ι : Type*} [Fintype ι]
 /-- Forward difference of `w : ℕ → ℝ` anchored at zero beyond `N - 1`. -/
 def abelDiff (N : ℕ) (w : ℕ → ℝ) (j : ℕ) : ℝ :=
   if j + 1 < N then w j - w (j + 1) else w j
+
 theorem abelDiff_def (N : ℕ) (w : ℕ → ℝ) (j : ℕ) :
     abelDiff N w j = if j + 1 < N then w j - w (j + 1) else w j := rfl
+
 theorem abelDiff_nonneg {N : ℕ} {w : ℕ → ℝ} (hw_anti : AntitoneOn w (Set.Iio N))
     (hw_nonneg : ∀ j < N, 0 ≤ w j) {j : ℕ} (hj : j < N) : 0 ≤ abelDiff N w j := by
   rw [abelDiff_def]; split_ifs with h
   · exact sub_nonneg.mpr (hw_anti hj h (Nat.le_succ j))
   · exact hw_nonneg j hj
+
 private lemma abel_sum_fin {N : ℕ} (w : ℕ → ℝ) (g : Fin N → ℝ) :
     ∑ j : Fin N, w j.val * g j =
       ∑ j : Fin N, abelDiff N w j.val * TauCeti.prefixSum (j.val + 1) g := by
@@ -508,58 +564,74 @@ private lemma abel_sum_fin {N : ℕ} (w : ℕ → ℝ) (g : Fin N → ℝ) :
     have hlast_p : ∑ i : Fin (n + 1), g i = TauCeti.prefixSum ((Fin.last n).val + 1) g := by
       rw [TauCeti.prefixSum_of_le (by simp)]
     rw [hcongr, hlast_d, hlast_p]; ring
+
 /-- Squared ordered weighted $L^2$ norm `∑ j : Fin (Fintype.card ι), w j * (sortedAbs x j) ^ 2`. -/
 def orderedWeightedNormSq (w : ℕ → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
   ∑ j : Fin (Fintype.card ι), w j.val * (sortedAbs x j) ^ 2
+
 /-- Ordered weighted $L^2$ norm `√(orderedWeightedNormSq w x)`. -/
 def orderedWeightedNorm (w : ℕ → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
   Real.sqrt (orderedWeightedNormSq w x)
+
 theorem orderedWeightedNormSq_def (w : ℕ → ℝ) (x : EuclideanSpace ℝ ι) :
     orderedWeightedNormSq w x = ∑ j : Fin (Fintype.card ι), w j.val * (sortedAbs x j) ^ 2 := rfl
+
 theorem orderedWeightedNorm_def (w : ℕ → ℝ) (x : EuclideanSpace ℝ ι) :
     orderedWeightedNorm w x = Real.sqrt (orderedWeightedNormSq w x) := rfl
+
 @[simp, grind =] theorem orderedWeightedNormSq_zero (w : ℕ → ℝ) :
     orderedWeightedNormSq w (0 : EuclideanSpace ℝ ι) = 0 := by simp [orderedWeightedNormSq_def]
+
 @[simp, grind =] theorem orderedWeightedNormSq_neg (w : ℕ → ℝ) (x : EuclideanSpace ℝ ι) :
     orderedWeightedNormSq w (-x) = orderedWeightedNormSq w x := by simp [orderedWeightedNormSq_def]
+
 @[simp, grind =] theorem orderedWeightedNormSq_smul (w : ℕ → ℝ) (c : ℝ) (x : EuclideanSpace ℝ ι) :
     orderedWeightedNormSq w (c • x) = c ^ 2 * orderedWeightedNormSq w x := by
   simp only [orderedWeightedNormSq_def, sortedAbs_smul, mul_pow, sq_abs, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
+
 theorem orderedWeightedNormSq_nonneg {w : ℕ → ℝ} (hw : ∀ j < Fintype.card ι, 0 ≤ w j)
     (x : EuclideanSpace ℝ ι) : 0 ≤ orderedWeightedNormSq w x :=
   Finset.sum_nonneg fun j _ ↦ mul_nonneg (hw j.val j.isLt) (sq_nonneg _)
+
 @[simp, grind =] theorem orderedWeightedNorm_sq {w : ℕ → ℝ}
     (hw : ∀ j < Fintype.card ι, 0 ≤ w j) (x : EuclideanSpace ℝ ι) :
     (orderedWeightedNorm w x) ^ 2 = orderedWeightedNormSq w x :=
   Real.sq_sqrt (orderedWeightedNormSq_nonneg hw x)
+
 @[simp, grind =] theorem orderedWeightedNorm_smul (w : ℕ → ℝ) (c : ℝ) (x : EuclideanSpace ℝ ι) :
     orderedWeightedNorm w (c • x) = |c| * orderedWeightedNorm w x := by
   rw [orderedWeightedNorm_def, orderedWeightedNormSq_smul, Real.sqrt_mul (sq_nonneg c),
     Real.sqrt_sq_eq_abs, orderedWeightedNorm_def]
+
 theorem orderedWeightedNormSq_comp_perm (w : ℕ → ℝ) (σ : Equiv.Perm ι) (x : EuclideanSpace ℝ ι) :
     orderedWeightedNormSq w (WithLp.toLp 2 (fun i ↦ x (σ i))) = orderedWeightedNormSq w x := by
   simp [orderedWeightedNormSq_def, sortedAbs_comp_perm]
+
 theorem orderedWeightedNormSq_comp_sign (w : ℕ → ℝ) (s : ι → ℝ) (hs : ∀ i, |s i| = 1)
     (x : EuclideanSpace ℝ ι) :
     orderedWeightedNormSq w (WithLp.toLp 2 (fun i ↦ s i * x i)) = orderedWeightedNormSq w x := by
   simp [orderedWeightedNormSq_def, sortedAbs_comp_sign s hs]
+
 theorem orderedWeightedNormSq_mono_of_abs_le {w : ℕ → ℝ} (hw : ∀ j < Fintype.card ι, 0 ≤ w j)
     {x y : EuclideanSpace ℝ ι} (h : ∀ i, |x i| ≤ |y i|) :
     orderedWeightedNormSq w x ≤ orderedWeightedNormSq w y :=
   Finset.sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_left
     (sq_le_sq' (by linarith [sortedAbs_nonneg x j, sortedAbs_nonneg y j])
       (sortedAbs_mono_of_abs_le h j)) (hw j.val j.isLt)
+
 /-- Top-$k$ squared $L^2$ norm equals `orderedWeightedNormSq` with indicator weights `· < k`. -/
 theorem topKSqNormSq_eq_orderedWeightedNormSq (k : ℕ) (x : EuclideanSpace ℝ ι) :
     topKSqNormSq k x = orderedWeightedNormSq (fun j ↦ if j < k then 1 else 0) x := by
   simp only [topKSqNormSq_def, TauCeti.prefixSum_def, orderedWeightedNormSq_def, Finset.sum_filter]
   exact Finset.sum_congr rfl fun j _ ↦ by split_ifs <;> simp
+
 /-- **Abel summation decomposition** of `orderedWeightedNormSq`. -/
 theorem orderedWeightedNormSq_eq_abelSum (w : ℕ → ℝ) (x : EuclideanSpace ℝ ι) :
     orderedWeightedNormSq w x = ∑ j : Fin (Fintype.card ι),
       abelDiff (Fintype.card ι) w j.val * topKSqNormSq (j.val + 1) x :=
   abel_sum_fin w (fun j ↦ (sortedAbs x j) ^ 2)
+
 /-- **Triangle inequality for `orderedWeightedNorm w`** when `w` is antitone and nonnegative. -/
 theorem orderedWeightedNorm_add_le {w : ℕ → ℝ}
     (hw_anti : AntitoneOn w (Set.Iio (Fintype.card ι)))
@@ -574,15 +646,18 @@ theorem orderedWeightedNorm_add_le {w : ℕ → ℝ}
     (fun j ↦ topKNorm (j.val + 1) y) (fun j _ ↦ abelDiff_nonneg hw_anti hw_nonneg j.isLt)
     (fun j _ ↦ topKNorm_nonneg _ _) (fun j _ ↦ topKNorm_nonneg _ _)
     (fun j _ ↦ topKNorm_nonneg _ _) (fun j _ ↦ topKNorm_add_le _ x y)
+
 /-- Ordered weighted $L^2$ norm packaged as a `Seminorm ℝ (EuclideanSpace ℝ ι)`. -/
 def orderedWeightedSeminorm (w : ℕ → ℝ) (hw_anti : AntitoneOn w (Set.Iio (Fintype.card ι)))
     (hw_nonneg : ∀ j < Fintype.card ι, 0 ≤ w j) : Seminorm ℝ (EuclideanSpace ℝ ι) :=
   Seminorm.of (orderedWeightedNorm w) (orderedWeightedNorm_add_le hw_anti hw_nonneg)
     (fun a x ↦ by simpa only [Real.norm_eq_abs] using orderedWeightedNorm_smul w a x)
+
 @[simp, grind =] theorem orderedWeightedSeminorm_apply (w : ℕ → ℝ)
     (hw_anti : AntitoneOn w (Set.Iio (Fintype.card ι)))
     (hw_nonneg : ∀ j < Fintype.card ι, 0 ≤ w j) (x : EuclideanSpace ℝ ι) :
     orderedWeightedSeminorm w hw_anti hw_nonneg x = orderedWeightedNorm w x := rfl
+
 /-- Definiteness of `orderedWeightedNorm` when `w 0 > 0` on nonempty `ι`. -/
 theorem orderedWeightedNorm_eq_zero_iff {w : ℕ → ℝ}
     (hw_nonneg : ∀ j < Fintype.card ι, 0 ≤ w j) (hw0 : 0 < Fintype.card ι → 0 < w 0)
@@ -597,6 +672,7 @@ theorem orderedWeightedNorm_eq_zero_iff {w : ℕ → ℝ}
   have hzero : sortedAbs x ⟨0, hN⟩ = 0 := sq_eq_zero_iff.mp
     (le_antisymm (nonpos_of_mul_nonpos_right (hsq ▸ hterm) (hw0 hN)) (sq_nonneg _))
   exact abs_nonpos_iff.mp ((abs_le_sortedAbs_zero x hN i).trans_eq hzero)
+
 /-- **Weak-submajorization monotonicity** for antitone nonnegative weights. -/
 theorem orderedWeightedNormSq_le_of_prefixSum_le {w : ℕ → ℝ}
     (hw_anti : AntitoneOn w (Set.Iio (Fintype.card ι)))
@@ -606,6 +682,7 @@ theorem orderedWeightedNormSq_le_of_prefixSum_le {w : ℕ → ℝ}
   rw [orderedWeightedNormSq_eq_abelSum, orderedWeightedNormSq_eq_abelSum]
   exact Finset.sum_le_sum fun j _ ↦
     mul_le_mul_of_nonneg_left (h (j.val + 1)) (abelDiff_nonneg hw_anti hw_nonneg j.isLt)
+
 /-- **Upper equivalence bound**: `orderedWeightedNormSq w x ≤ w 0 * ‖x‖ ^ 2`. -/
 theorem orderedWeightedNormSq_le_top_mul_norm_sq {w : ℕ → ℝ}
     (hw_anti : AntitoneOn w (Set.Iio (Fintype.card ι))) (hN : 0 < Fintype.card ι)
@@ -613,6 +690,7 @@ theorem orderedWeightedNormSq_le_top_mul_norm_sq {w : ℕ → ℝ}
   rw [orderedWeightedNormSq_def, ← sum_sq_sortedAbs x, Finset.mul_sum]
   exact Finset.sum_le_sum fun j _ ↦
     mul_le_mul_of_nonneg_right (hw_anti hN j.isLt (Nat.zero_le _)) (sq_nonneg _)
+
 /-- **Chebyshev lower equivalence bound**. -/
 theorem sum_div_card_mul_norm_sq_le_orderedWeightedNormSq {w : ℕ → ℝ}
     (hw_anti : AntitoneOn w (Set.Iio (Fintype.card ι))) (x : EuclideanSpace ℝ ι) :
@@ -630,6 +708,7 @@ theorem sum_div_card_mul_norm_sq_le_orderedWeightedNormSq {w : ℕ → ℝ}
     simp only [Fintype.card_fin] at hcheb
     rw [sum_sq_sortedAbs, Fin.sum_univ_eq_sum_range, mul_comm (Fintype.card ι : ℝ)] at hcheb
     rw [div_mul_eq_mul_div, div_le_iff₀ (Nat.cast_pos.mpr hN)]; exact hcheb
+
 /-- **Hardy–Littlewood–Pólya rearrangement optimality**. -/
 theorem orderedWeightedNormSq_rearrangement_le {w : ℕ → ℝ}
     (hw_anti : AntitoneOn w (Set.Iio (Fintype.card ι)))
@@ -649,6 +728,7 @@ theorem orderedWeightedNormSq_rearrangement_le {w : ℕ → ℝ}
   have hsum : TauCeti.prefixSum (j.val + 1) g = ∑ r ∈ S, (x r) ^ 2 := by
     rw [TauCeti.prefixSum_def, Finset.sum_map, Finset.sum_map]; rfl
   exact hsum ▸ sum_sq_le_topKSqNormSq x hScard
+
 /-- On `Fin N → ℝ`, an antitone nonnegative ordered weighted $L^2$ seminorm is a
 `Seminorm.IsSymmetricGauge`. -/
 theorem isSymmetricGauge_orderedWeighted {N : ℕ} (w : ℕ → ℝ)
@@ -680,6 +760,7 @@ private lemma orderedWeightedNormSq_fin_of_antitone {N : ℕ} (w : ℕ → ℝ)
   rw [orderedWeightedNormSq_def]
   refine Fintype.sum_equiv (Fin.castOrderIso (Fintype.card_fin N)).toEquiv _ _ fun j ↦ ?_
   rw [sortedAbs_fin_apply, TauCeti.decSort_eq_self_of_antitone hanti]; simp
+
 /-- **Necessity of weight antitonicity for subadditivity**. -/
 theorem exists_orderedWeightedNorm_not_subadditive_without_antitone :
     ∃ (w : ℕ → ℝ) (x y : EuclideanSpace ℝ (Fin 2)),
@@ -709,6 +790,7 @@ theorem exists_orderedWeightedNorm_not_subadditive_without_antitone :
       (fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all [x, y]), Fin.sum_univ_two]
     simp [w, x, y]
   exact ⟨w, x, y, fun j ↦ by simp only [w]; split_ifs <;> norm_num, hnot_anti, by linarith⟩
+
 /-- **Necessity of weight antitonicity for the Chebyshev lower bound**. -/
 theorem exists_not_chebyshev_lower_without_antitone :
     ∃ (w : ℕ → ℝ) (x : EuclideanSpace ℝ (Fin 2)), (∀ j, 0 ≤ w j) ∧
@@ -719,6 +801,7 @@ theorem exists_not_chebyshev_lower_without_antitone :
       fin_cases i <;> fin_cases j <;> simp_all [x]),
     euclideanSpace_norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two, Finset.sum_range_succ]
   norm_num [w, x]
+
 /-- **Sharpness witnesses for `topKSqNormSq` equivalence**. -/
 theorem exists_topKSqNormSq_equality_witnesses :
     (let x : EuclideanSpace ℝ (Fin 3) := !₂[1, -1, 1];
@@ -738,6 +821,7 @@ theorem exists_topKSqNormSq_equality_witnesses :
   · dsimp; let z : EuclideanSpace ℝ (Fin 2) := !₂[1, 0]
     rw [topKSqNormSq_of_card_le (by decide), euclideanSpace_norm_sq_eq, Fin.sum_univ_two]
     norm_num [z]
+
 /-- **Necessity of `0 < w 0` for definiteness**: `orderedWeightedNorm 0 !₂[1, 0] = 0`. -/
 theorem exists_orderedWeightedNorm_zero_weight_witness :
     ∃ x : EuclideanSpace ℝ (Fin 2), x ≠ 0 ∧ orderedWeightedNorm (0 : ℕ → ℝ) x = 0 := by

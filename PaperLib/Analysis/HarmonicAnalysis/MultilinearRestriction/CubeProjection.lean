@@ -78,7 +78,9 @@ private theorem memLp_indicator_one {α : Type*} [MeasurableSpace α] {μ : Meas
     (Eventually.of_forall fun x ↦ by by_cases h : x ∈ s <;> simp [h])
 
 private abbrev Ed (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 private abbrev L2d (d : ℕ) := Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))
+
 private abbrev L2R := Lp ℂ 2 (volume : Measure ℝ)
 
 private abbrev indLp {V : Type*} [MeasureSpace V] {s : Set V}

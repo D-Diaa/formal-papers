@@ -302,20 +302,26 @@ instance instModule : Module k (PontryaginHomology k G n) where
 
 /-- `val` of `0` in `PontryaginHomology`. -/
 @[simp, grind =] theorem val_zero : (0 : PontryaginHomology k G n).val = 0 := rfl
+
 /-- `val` of addition in `PontryaginHomology`. -/
 @[simp, grind =] theorem val_add (a b : PontryaginHomology k G n) : (a + b).val = a.val + b.val :=
   rfl
+
 /-- `val` of negation in `PontryaginHomology`. -/
 @[simp, grind =] theorem val_neg (a : PontryaginHomology k G n) : (-a).val = -a.val := rfl
+
 /-- `val` of subtraction in `PontryaginHomology`. -/
 @[simp, grind =] theorem val_sub (a b : PontryaginHomology k G n) : (a - b).val = a.val - b.val :=
   rfl
+
 /-- `val` of scalar multiplication in `PontryaginHomology`. -/
 @[simp, grind =] theorem val_smul (r : k) (a : PontryaginHomology k G n) :
     (r • a).val = r • a.val := rfl
+
 /-- `val` of `ℕ`-scalar multiplication in `PontryaginHomology`. -/
 @[simp, grind =] theorem val_nsmul (m : ℕ) (a : PontryaginHomology k G n) :
     (m • a).val = m • a.val := Nat.cast_smul_eq_nsmul k m a.val
+
 /-- `val` of `ℤ`-scalar multiplication in `PontryaginHomology`. -/
 @[simp, grind =] theorem val_zsmul (z : ℤ) (a : PontryaginHomology k G n) :
     (z • a).val = z • a.val := Int.cast_smul_eq_zsmul k z a.val
@@ -323,28 +329,34 @@ instance instModule : Module k (PontryaginHomology k G n) where
 /-- `ofHomology` sends `0` to `0`. -/
 @[simp, grind =] theorem ofHomology_zero :
     ofHomology (0 : ((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G) = 0 := rfl
+
 /-- `ofHomology` preserves addition. -/
 @[simp, grind =] theorem ofHomology_add
     (a b : ((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G) :
     ofHomology (a + b) = ofHomology a + ofHomology b := rfl
+
 /-- `ofHomology` preserves negation. -/
 @[simp, grind =] theorem ofHomology_neg
     (a : ((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G) :
     ofHomology (-a) = -ofHomology a := rfl
+
 /-- `ofHomology` preserves subtraction. -/
 @[simp, grind =] theorem ofHomology_sub
     (a b : ((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G) :
     ofHomology (a - b) = ofHomology a - ofHomology b := rfl
+
 /-- `ofHomology` commutes with `ℕ`-scalar multiplication. -/
 @[simp, grind =] theorem ofHomology_nsmul (m : ℕ)
     (a : ((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G) :
     ofHomology (m • a) = m • ofHomology a :=
   PontryaginHomology.ext (Nat.cast_smul_eq_nsmul k m a).symm
+
 /-- `ofHomology` commutes with `ℤ`-scalar multiplication. -/
 @[simp, grind =] theorem ofHomology_zsmul (z : ℤ)
     (a : ((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G) :
     ofHomology (z • a) = z • ofHomology a :=
   PontryaginHomology.ext (Int.cast_smul_eq_zsmul k z a).symm
+
 /-- `ofHomology` commutes with `k`-scalar multiplication. -/
 @[simp, grind =] theorem ofHomology_smul (r : k)
     (a : ((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G) :
@@ -365,6 +377,7 @@ def linearEquiv :
 /-- Forward evaluation of `PontryaginHomology.linearEquiv`. -/
 @[simp, grind =] theorem linearEquiv_apply (a : PontryaginHomology k G n) :
     linearEquiv k G n a = a.val := rfl
+
 /-- Inverse evaluation of `PontryaginHomology.linearEquiv`. -/
 @[simp, grind =] theorem linearEquiv_symm_apply
     (a : ((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G) :
@@ -374,14 +387,17 @@ def linearEquiv :
 instance instSubsingleton
     [Subsingleton (((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G)] :
     Subsingleton (PontryaginHomology k G n) := (linearEquiv k G n).toEquiv.subsingleton
+
 /-- `Nontrivial` transport from `Hₙ(G; k)` to `PontryaginHomology k G n`. -/
 instance instNontrivial
     [Nontrivial (((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G)] :
     Nontrivial (PontryaginHomology k G n) := (linearEquiv k G n).symm.injective.nontrivial
+
 /-- Freeness of `PontryaginHomology k G n` when `Hₙ(G; k)` is free over `k`. -/
 instance instModuleFree
     [Module.Free k (((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G)] :
     Module.Free k (PontryaginHomology k G n) := Module.Free.of_equiv (linearEquiv k G n).symm
+
 /-- Finite generation of `PontryaginHomology k G n` when `Hₙ(G; k)` is finitely generated. -/
 instance instModuleFinite
     [Module.Finite k (((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj G)] :
@@ -399,14 +415,17 @@ def map {X Y : TopCat.{u}} (f : X ⟶ Y) (n : ℕ) :
     (a : PontryaginHomology k X n) :
     (map (k := k) f n a).val =
       ((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).map f a.val := rfl
+
 /-- Evaluation of `PontryaginHomology.map` on `ofHomology a`. -/
 @[simp, grind =] theorem map_ofHomology {X Y : TopCat.{u}} (f : X ⟶ Y) (n : ℕ)
     (a : ((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).obj X) :
     map (k := k) f n (ofHomology a) =
       ofHomology (((singularHomologyFunctor (ModuleCat.{u} k) n).obj (𝟙_ _)).map f a) := rfl
+
 /-- Identity functoriality of `PontryaginHomology.map`. -/
 @[simp, grind =] theorem map_id (X : TopCat.{u}) (n : ℕ) :
     map (k := k) (𝟙 X) n = LinearMap.id := by ext a; simp
+
 /-- Composition functoriality of `PontryaginHomology.map`. -/
 @[simp, grind =] theorem map_comp {X Y Z : TopCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (n : ℕ) :
     map (k := k) (f ≫ g) n = (map (k := k) g n).comp (map (k := k) f n) := by ext a; simp
@@ -428,6 +447,7 @@ variable {k G}
 /-- Explicit formula for `GradedMonoid.GOne.one` in `PontryaginHomology k G 0`. -/
 @[simp, grind =] theorem gOne_one :
     (GradedMonoid.GOne.one : PontryaginHomology k G 0) = ofHomology (pontryaginUnit k G) := rfl
+
 /-- Explicit formula for `GradedMonoid.GMul.mul` on `PontryaginHomology k G`. -/
 @[simp, grind =] theorem gMul_mul {p q : ℕ} (a : PontryaginHomology k G p)
     (b : PontryaginHomology k G q) :

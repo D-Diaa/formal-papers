@@ -52,8 +52,10 @@ def finFourLinearEquiv : (Fin 4 → ℝ) ≃ₗ[ℝ] ℍ[ℝ] :=
 theorem finFourLinearEquiv_def :
     finFourLinearEquiv = (QuaternionAlgebra.linearEquivTuple (-1 : ℝ) (0 : ℝ) (-1 : ℝ)).symm :=
   (rfl)
+
 @[simp, grind =] theorem finFourLinearEquiv_apply (v : Fin 4 → ℝ) :
     finFourLinearEquiv v = ⟨v 0, v 1, v 2, v 3⟩ := (rfl)
+
 @[simp, grind =] theorem finFourLinearEquiv_symm_apply (q : ℍ[ℝ]) :
     finFourLinearEquiv.symm q = ![q.re, q.imI, q.imJ, q.imK] := (rfl)
 
@@ -79,6 +81,7 @@ noncomputable def complexProdLinearEquiv : (ℂ × ℂ) ≃ₗ[ℝ] ℍ[ℝ] whe
 
 @[simp, grind =] theorem complexProdLinearEquiv_apply (z₁ z₂ : ℂ) :
     complexProdLinearEquiv (z₁, z₂) = ⟨z₁.re, z₁.im, z₂.re, z₂.im⟩ := (rfl)
+
 @[simp, grind =] theorem complexProdLinearEquiv_symm_apply (q : ℍ[ℝ]) :
     complexProdLinearEquiv.symm q = (⟨q.re, q.imI⟩, ⟨q.imJ, q.imK⟩) := (rfl)
 
@@ -101,11 +104,14 @@ noncomputable def finFourToComplexProd : (Fin 4 → ℝ) ≃ₗ[ℝ] (ℂ × ℂ
 
 theorem finFourToComplexProd_def :
     finFourToComplexProd = finFourLinearEquiv.trans complexProdLinearEquiv.symm := (rfl)
+
 @[simp, grind =] theorem finFourToComplexProd_apply (v : Fin 4 → ℝ) :
     finFourToComplexProd v = (⟨v 0, v 1⟩, ⟨v 2, v 3⟩) := (rfl)
+
 @[simp, grind =] theorem finFourToComplexProd_symm_apply (z₁ z₂ : ℂ) :
     finFourToComplexProd.symm (z₁, z₂) = ![z₁.re, z₁.im, z₂.re, z₂.im] := by
   ext i; fin_cases i <;> simp [finFourToComplexProd]
+
 @[grind =] theorem complexProdLinearEquiv_finFourToComplexProd (v : Fin 4 → ℝ) :
     complexProdLinearEquiv (finFourToComplexProd v) = finFourLinearEquiv v :=
   complexProdLinearEquiv.apply_symm_apply (finFourLinearEquiv v)
@@ -144,29 +150,40 @@ noncomputable def unitCircleQuat (θ : ℝ) : unitary ℍ[ℝ] :=
 
 theorem unitCircleQuat_def (θ : ℝ) :
     (unitCircleQuat θ : ℍ[ℝ]) = ⟨Real.cos θ, Real.sin θ, 0, 0⟩ := (rfl)
+
 @[simp, grind =] theorem re_unitCircleQuat (θ : ℝ) : (unitCircleQuat θ : ℍ[ℝ]).re = Real.cos θ :=
   (rfl)
+
 @[simp, grind =] theorem imI_unitCircleQuat (θ : ℝ) : (unitCircleQuat θ : ℍ[ℝ]).imI = Real.sin θ :=
   (rfl)
+
 @[simp, grind =] theorem imJ_unitCircleQuat (θ : ℝ) : (unitCircleQuat θ : ℍ[ℝ]).imJ = 0 := (rfl)
+
 @[simp, grind =] theorem imK_unitCircleQuat (θ : ℝ) : (unitCircleQuat θ : ℍ[ℝ]).imK = 0 := (rfl)
+
 theorem coe_unitCircleQuat_eq_coeComplex (θ : ℝ) :
     (unitCircleQuat θ : ℍ[ℝ]) = ((⟨Real.cos θ, Real.sin θ⟩ : ℂ) : ℍ[ℝ]) := (rfl)
+
 @[simp, grind =] theorem unitCircleQuat_zero : unitCircleQuat 0 = 1 :=
   Subtype.ext <| by rw [unitCircleQuat_def, OneMemClass.coe_one]; ext <;> simp
+
 @[simp, grind =] theorem unitCircleQuat_add (θ₁ θ₂ : ℝ) :
     unitCircleQuat (θ₁ + θ₂) = unitCircleQuat θ₁ * unitCircleQuat θ₂ := Subtype.ext <| by
   change (⟨Real.cos (θ₁ + θ₂), Real.sin (θ₁ + θ₂), 0, 0⟩ : ℍ[ℝ]) =
     (⟨Real.cos θ₁, Real.sin θ₁, 0, 0⟩ : ℍ[ℝ]) * (⟨Real.cos θ₂, Real.sin θ₂, 0, 0⟩ : ℍ[ℝ])
   ext <;> simp [Real.cos_add, Real.sin_add] <;> ring
+
 @[simp, grind =] theorem star_unitCircleQuat (θ : ℝ) :
     star (unitCircleQuat θ) = unitCircleQuat (-θ) := Subtype.ext <| by
   change star (⟨Real.cos θ, Real.sin θ, 0, 0⟩ : ℍ[ℝ]) =
     (⟨Real.cos (-θ), Real.sin (-θ), 0, 0⟩ : ℍ[ℝ]); ext <;> simp
+
 @[simp, grind =] theorem unitCircleQuat_neg (θ : ℝ) :
     unitCircleQuat (-θ) = (unitCircleQuat θ)⁻¹ := by rw [← star_unitCircleQuat]; rfl
+
 @[simp, grind =] theorem unitCircleQuat_pi : unitCircleQuat Real.pi = -1 :=
   Subtype.ext <| by rw [unitCircleQuat_def, Unitary.coe_neg, OneMemClass.coe_one]; ext <;> simp
+
 @[simp, grind =] theorem unitCircleQuat_two_pi : unitCircleQuat (2 * Real.pi) = 1 :=
   Subtype.ext <| by rw [unitCircleQuat_def, OneMemClass.coe_one]; ext <;> simp
 
@@ -175,13 +192,20 @@ def jUnitary : unitary ℍ[ℝ] :=
   ⟨⟨0, 0, 1, 0⟩, by rw [mem_unitary_iff_normSq_eq_one, normSq_def']; norm_num⟩
 
 theorem jUnitary_def : (jUnitary : ℍ[ℝ]) = ⟨0, 0, 1, 0⟩ := (rfl)
+
 @[simp, grind =] theorem re_jUnitary : (jUnitary : ℍ[ℝ]).re = 0 := (rfl)
+
 @[simp, grind =] theorem imI_jUnitary : (jUnitary : ℍ[ℝ]).imI = 0 := (rfl)
+
 @[simp, grind =] theorem imJ_jUnitary : (jUnitary : ℍ[ℝ]).imJ = 1 := (rfl)
+
 @[simp, grind =] theorem imK_jUnitary : (jUnitary : ℍ[ℝ]).imK = 0 := (rfl)
+
 @[simp, grind =] theorem jUnitary_mul_self : jUnitary * jUnitary = -1 := Subtype.ext <| by
   change (⟨0, 0, 1, 0⟩ : ℍ[ℝ]) * (⟨0, 0, 1, 0⟩ : ℍ[ℝ]) = -(1 : ℍ[ℝ]); ext <;> simp
+
 @[simp, grind =] theorem jUnitary_sq : jUnitary ^ 2 = -1 := by rw [sq, jUnitary_mul_self]
+
 @[simp, grind =] theorem jUnitary_inv : jUnitary⁻¹ = -jUnitary := Subtype.ext <| by
   rw [← Unitary.star_eq_inv]
   change star (⟨0, 0, 1, 0⟩ : ℍ[ℝ]) = -(⟨0, 0, 1, 0⟩ : ℍ[ℝ]); ext <;> simp
@@ -262,10 +286,12 @@ theorem doubleCoverSO4_def (p : unitary ℍ[ℝ] × unitary ℍ[ℝ]) :
     finFourLinearEquiv ((doubleCoverSO4 (a, b)).1 *ᵥ v) =
       a.1 * finFourLinearEquiv v * (star b).1 := by
   rw [Unitary.coe_star]; exact finFourLinearEquiv_doubleCoverMatrix_mulVec a.1 b.1 v
+
 @[simp, grind =] theorem doubleCoverSO4_mulVec (a b : unitary ℍ[ℝ]) (v : Fin 4 → ℝ) :
     (doubleCoverSO4 (a, b)).1 *ᵥ v =
       finFourLinearEquiv.symm (a.1 * finFourLinearEquiv v * (star b).1) := by
   rw [← finFourLinearEquiv_doubleCoverSO4_mulVec, LinearEquiv.symm_apply_apply]
+
 @[simp, grind =] theorem doubleCoverSO4_neg_neg (a b : unitary ℍ[ℝ]) :
     doubleCoverSO4 (-a, -b) = doubleCoverSO4 (a, b) :=
   Subtype.ext <| Matrix.ext_of_mulVec_single fun _ ↦ finFourLinearEquiv.injective <| by
@@ -369,12 +395,16 @@ noncomputable def finFourToFinTwoComplex : (Fin 4 → ℝ) ≃ₗ[ℝ] (Fin 2 �
 
 theorem finFourToFinTwoComplex_def (v : Fin 4 → ℝ) :
     finFourToFinTwoComplex v = ![⟨v 0, v 1⟩, ⟨v 2, v 3⟩] := (rfl)
+
 @[simp, grind =] theorem finFourToFinTwoComplex_apply_zero (v : Fin 4 → ℝ) :
     finFourToFinTwoComplex v 0 = ⟨v 0, v 1⟩ := (rfl)
+
 @[simp, grind =] theorem finFourToFinTwoComplex_apply_one (v : Fin 4 → ℝ) :
     finFourToFinTwoComplex v 1 = ⟨v 2, v 3⟩ := (rfl)
+
 @[simp, grind =] theorem finFourToFinTwoComplex_symm_apply (w : Fin 2 → ℂ) :
     finFourToFinTwoComplex.symm w = ![(w 0).re, (w 0).im, (w 1).re, (w 1).im] := (rfl)
+
 @[grind =] theorem finFourToComplexProd_eq_finTwo (v : Fin 4 → ℝ) :
     finFourToComplexProd v = (finFourToFinTwoComplex v 0, finFourToFinTwoComplex v 1) := (rfl)
 
@@ -429,9 +459,11 @@ theorem u2ToSO4_def (g : Matrix.unitaryGroup (Fin 2) ℂ) :
     (u2ToSO4 g : Matrix (Fin 4) (Fin 4) ℝ) =
       LinearMap.toMatrix' (finFourToFinTwoComplex.symm.toLinearMap.comp
         (((Matrix.toLin' g.1).restrictScalars ℝ).comp finFourToFinTwoComplex.toLinearMap)) := (rfl)
+
 @[simp, grind =] theorem u2ToSO4_mulVec (g : Matrix.unitaryGroup (Fin 2) ℂ) (v : Fin 4 → ℝ) :
     (u2ToSO4 g).1 *ᵥ v = finFourToFinTwoComplex.symm (g.1 *ᵥ finFourToFinTwoComplex v) :=
   complexMatrixToRealMatrix_mulVec g.1 v
+
 @[grind =] theorem finFourToFinTwoComplex_u2ToSO4_mulVec (g : Matrix.unitaryGroup (Fin 2) ℂ)
     (v : Fin 4 → ℝ) :
     finFourToFinTwoComplex ((u2ToSO4 g).1 *ᵥ v) = g.1 *ᵥ finFourToFinTwoComplex v := by
@@ -512,14 +544,17 @@ def quatConjO4 : Matrix.orthogonalGroup (Fin 4) ℝ :=
 
 theorem quatConjO4_def :
     (quatConjO4 : Matrix (Fin 4) (Fin 4) ℝ) = Matrix.diagonal ![1, -1, -1, -1] := (rfl)
+
 @[grind =] theorem finFourLinearEquiv_quatConjO4_mulVec (v : Fin 4 → ℝ) :
     finFourLinearEquiv (quatConjO4.1 *ᵥ v) = star (finFourLinearEquiv v) := by
   change (⟨(Matrix.diagonal ![1, -1, -1, -1] *ᵥ v) 0, (Matrix.diagonal ![1, -1, -1, -1] *ᵥ v) 1,
     (Matrix.diagonal ![1, -1, -1, -1] *ᵥ v) 2, (Matrix.diagonal ![1, -1, -1, -1] *ᵥ v) 3⟩ :
       ℍ[ℝ]) = star (⟨v 0, v 1, v 2, v 3⟩ : ℍ[ℝ])
   ext <;> simp [Matrix.mulVec_diagonal]
+
 @[simp, grind =] theorem det_quatConjO4 : (quatConjO4 : Matrix (Fin 4) (Fin 4) ℝ).det = -1 := by
   rw [quatConjO4_def, Matrix.det_diagonal, Fin.prod_univ_four]; norm_num
+
 @[simp, grind =] theorem quatConjO4_mul_self : quatConjO4 * quatConjO4 = 1 :=
   Subtype.ext <| by
     rw [Submonoid.coe_mul, quatConjO4_def, Matrix.diagonal_mul_diagonal]
@@ -566,7 +601,9 @@ def orientRevConjSO4 :
 
 theorem orientRevConjSO4_def (g : Matrix.specialOrthogonalGroup (Fin 4) ℝ) :
     (orientRevConjSO4 g : Matrix (Fin 4) (Fin 4) ℝ) = quatConjO4.1 * g.1 * quatConjO4.1 := (rfl)
+
 @[simp, grind =] theorem orientRevConjSO4_symm : orientRevConjSO4.symm = orientRevConjSO4 := (rfl)
+
 @[simp, grind =] theorem orientRevConjSO4_doubleCoverSO4 (a b : unitary ℍ[ℝ]) :
     orientRevConjSO4 (doubleCoverSO4 (a, b)) = doubleCoverSO4 (b, a) :=
   Subtype.ext (quatConjO4_conj_doubleCoverSO4 a b)
@@ -590,12 +627,15 @@ noncomputable def quatHopfOnePoint (q : ℍ[ℝ]) : OnePoint ℂ :=
 theorem quatHopfOnePoint_complexProdLinearEquiv_of_ne_zero (z₁ : ℂ) {z₂ : ℂ} (hz₂ : z₂ ≠ 0) :
     quatHopfOnePoint (complexProdLinearEquiv (z₁, z₂)) = ((z₁ / z₂ : ℂ) : OnePoint ℂ) := by
   rw [quatHopfOnePoint, LinearEquiv.symm_apply_apply]; simp [complexRatioOnePoint, hz₂]
+
 theorem quatHopfOnePoint_complexProdLinearEquiv_of_eq_zero (z₁ : ℂ) :
     quatHopfOnePoint (complexProdLinearEquiv (z₁, 0)) = ∞ := by
   rw [quatHopfOnePoint, LinearEquiv.symm_apply_apply]; simp [complexRatioOnePoint]
+
 @[simp, grind =] theorem quatHopfOnePoint_one : quatHopfOnePoint 1 = ∞ := by
   have h1 : (1 : ℍ[ℝ]) = complexProdLinearEquiv (1, 0) := by ext <;> simp
   rw [h1, quatHopfOnePoint_complexProdLinearEquiv_of_eq_zero]
+
 @[simp, grind =] theorem quatHopfOnePoint_jUnitary :
     quatHopfOnePoint jUnitary.1 = ((0 : ℂ) : OnePoint ℂ) := by
   have hj : jUnitary.1 = complexProdLinearEquiv (0, 1) := by ext <;> simp [jUnitary_def]
@@ -627,12 +667,16 @@ noncomputable def onePointAntipode : OnePoint ℂ ≃ OnePoint ℂ where
   right_inv := onePointAntipodeFun_involutive
 
 @[simp, grind =] theorem onePointAntipode_symm : onePointAntipode.symm = onePointAntipode := (rfl)
+
 @[simp, grind =] theorem onePointAntipode_apply_onePointAntipode (p : OnePoint ℂ) :
     onePointAntipode (onePointAntipode p) = p := onePointAntipodeFun_involutive p
+
 @[simp, grind =] theorem onePointAntipode_infty : onePointAntipode ∞ = ((0 : ℂ) : OnePoint ℂ) :=
   (rfl)
+
 @[simp, grind =] theorem onePointAntipode_zero : onePointAntipode ((0 : ℂ) : OnePoint ℂ) = ∞ := by
   change (if (0 : ℂ) = 0 then ∞ else _) = ∞; simp
+
 @[simp, grind =] theorem onePointAntipode_coe_of_ne_zero {z : ℂ} (hz : z ≠ 0) :
     onePointAntipode (z : OnePoint ℂ) = ((-(star z)⁻¹ : ℂ) : OnePoint ℂ) :=
   onePointAntipodeFun_coe_of_ne_zero hz
@@ -748,14 +792,17 @@ noncomputable def hopfBaseAction (b : unitary ℍ[ℝ]) : OnePoint ℂ ≃ OnePo
 @[grind =] theorem quatHopfOnePoint_mul_star (b : unitary ℍ[ℝ]) {q : ℍ[ℝ]} (hq : q ≠ 0) :
     quatHopfOnePoint (q * (star b).1) = hopfBaseAction b (quatHopfOnePoint q) :=
   quatHopfOnePoint_mul_eq_hopfOnePointSection_mul hq (star b).1
+
 @[simp, grind =] theorem hopfBaseAction_one (p : OnePoint ℂ) : hopfBaseAction 1 p = p := by
   change quatHopfOnePoint (hopfOnePointSection p * (star (1 : unitary ℍ[ℝ])).1) = p
   rw [star_one, OneMemClass.coe_one, mul_one, quatHopfOnePoint_hopfOnePointSection]
+
 @[simp, grind =] theorem hopfBaseAction_mul (b₁ b₂ : unitary ℍ[ℝ]) (p : OnePoint ℂ) :
     hopfBaseAction (b₁ * b₂) p = hopfBaseAction b₁ (hopfBaseAction b₂ p) := by
   change quatHopfOnePoint (hopfOnePointSection p * (star (b₁ * b₂)).1) = _
   rw [star_mul, Submonoid.coe_mul, ← mul_assoc, quatHopfOnePoint_mul_star b₁
     (mul_ne_zero (hopfOnePointSection_ne_zero p) (coe_unitary_ne_zero (star b₂)))]; rfl
+
 @[simp, grind =] theorem hopfBaseAction_symm (b : unitary ℍ[ℝ]) :
     (hopfBaseAction b).symm = hopfBaseAction b⁻¹ := by
   ext p; change quatHopfOnePoint (hopfOnePointSection p * b.1) =

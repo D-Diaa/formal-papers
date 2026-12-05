@@ -515,12 +515,19 @@ variable {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E} {p : ℝ≥0∞} 
 section Instances
 
 instance instZero : Zero (WkpComplex μ Ω p k) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (WkpComplex μ Ω p k) := ⟨fun u v ↦ ⟨u.toComplex + v.toComplex⟩⟩
+
 instance instNeg : Neg (WkpComplex μ Ω p k) := ⟨fun u ↦ ⟨-u.toComplex⟩⟩
+
 instance instSub : Sub (WkpComplex μ Ω p k) := ⟨fun u v ↦ ⟨u.toComplex - v.toComplex⟩⟩
+
 instance instSMulNat : SMul ℕ (WkpComplex μ Ω p k) := ⟨fun n u ↦ ⟨n • u.toComplex⟩⟩
+
 instance instSMulInt : SMul ℤ (WkpComplex μ Ω p k) := ⟨fun n u ↦ ⟨n • u.toComplex⟩⟩
+
 instance instSMulComplex : SMul ℂ (WkpComplex μ Ω p k) := ⟨fun c u ↦ ⟨c • u.toComplex⟩⟩
+
 instance instNorm : Norm (WkpComplex μ Ω p k) := ⟨fun u ↦ ‖u.toComplex‖⟩
 
 instance instAddCommGroup : AddCommGroup (WkpComplex μ Ω p k) :=
@@ -562,13 +569,17 @@ def re (u : WkpComplex μ Ω p k) : TauCeti.Wkp μ Ω p k := u.toComplex.re
 def im (u : WkpComplex μ Ω p k) : TauCeti.Wkp μ Ω p k := u.toComplex.im
 
 theorem ofPair_def (uRe uIm : TauCeti.Wkp μ Ω p k) : ofPair uRe uIm = ⟨⟨uRe, uIm⟩⟩ := by rfl
+
 theorem re_def (u : WkpComplex μ Ω p k) : u.re = u.toComplex.re := by rfl
+
 theorem im_def (u : WkpComplex μ Ω p k) : u.im = u.toComplex.im := by rfl
 
 @[simp, grind =] theorem re_ofPair (uRe uIm : TauCeti.Wkp μ Ω p k) :
     (ofPair uRe uIm).re = uRe := by rfl
+
 @[simp, grind =] theorem im_ofPair (uRe uIm : TauCeti.Wkp μ Ω p k) :
     (ofPair uRe uIm).im = uIm := by rfl
+
 @[simp, grind =] theorem ofPair_re_im (u : WkpComplex μ Ω p k) : ofPair u.re u.im = u := by rfl
 
 @[ext] theorem ext_re_im {u v : WkpComplex μ Ω p k} (hre : u.re = v.re) (him : u.im = v.im) :
@@ -584,15 +595,24 @@ instance instCompleteSpace : CompleteSpace (WkpComplex μ Ω p k) :=
   toComplexₗᵢ.toIsometryEquiv.completeSpace
 
 @[simp] theorem re_zero : (0 : WkpComplex μ Ω p k).re = 0 := by rfl
+
 @[simp] theorem im_zero : (0 : WkpComplex μ Ω p k).im = 0 := by rfl
+
 @[simp] theorem re_add (u v : WkpComplex μ Ω p k) : (u + v).re = u.re + v.re := by rfl
+
 @[simp] theorem im_add (u v : WkpComplex μ Ω p k) : (u + v).im = u.im + v.im := by rfl
+
 @[simp] theorem re_sub (u v : WkpComplex μ Ω p k) : (u - v).re = u.re - v.re := by rfl
+
 @[simp] theorem im_sub (u v : WkpComplex μ Ω p k) : (u - v).im = u.im - v.im := by rfl
+
 @[simp] theorem re_neg (u : WkpComplex μ Ω p k) : (-u).re = -u.re := by rfl
+
 @[simp] theorem im_neg (u : WkpComplex μ Ω p k) : (-u).im = -u.im := by rfl
+
 @[simp] theorem re_smul (c : ℂ) (u : WkpComplex μ Ω p k) :
     (c • u).re = c.re • u.re - c.im • u.im := by rfl
+
 @[simp] theorem im_smul (c : ℂ) (u : WkpComplex μ Ω p k) :
     (c • u).im = c.im • u.re + c.re • u.im := by rfl
 
@@ -603,10 +623,13 @@ instance instCompleteSpace : CompleteSpace (WkpComplex μ Ω p k) :=
   rw [im_def, im_def]; exact TauCeti.Complexification.real_smul_im r u.toComplex
 
 theorem norm_toComplex (u : WkpComplex μ Ω p k) : ‖u‖ = ‖u.toComplex‖ := by rfl
+
 theorem norm_re_le (u : WkpComplex μ Ω p k) : ‖u.re‖ ≤ ‖u‖ :=
   TauCeti.Complexification.norm_re_le u.toComplex
+
 theorem norm_im_le (u : WkpComplex μ Ω p k) : ‖u.im‖ ≤ ‖u‖ :=
   TauCeti.Complexification.norm_im_le u.toComplex
+
 theorem norm_le_norm_re_add_norm_im (u : WkpComplex μ Ω p k) : ‖u‖ ≤ ‖u.re‖ + ‖u.im‖ :=
   TauCeti.Complexification.norm_le_norm_re_add_norm_im u.toComplex
 

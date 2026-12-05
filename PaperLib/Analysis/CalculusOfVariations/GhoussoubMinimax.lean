@@ -574,6 +574,7 @@ end FinslerManifold
 section GhoussoubMinimax
 
 private abbrev unitIccZero : Icc (0 : ℝ) 1 := ⟨0, left_mem_Icc.mpr zero_le_one⟩
+
 private abbrev unitIccOne : Icc (0 : ℝ) 1 := ⟨1, right_mem_Icc.mpr zero_le_one⟩
 
 @[ext]

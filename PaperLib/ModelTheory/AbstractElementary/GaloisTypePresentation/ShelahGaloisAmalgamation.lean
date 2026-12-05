@@ -96,73 +96,93 @@ namespace AbstractElementaryClass
 variable {L : Language.{u, v}} (K : AbstractElementaryClass.{u, v, w} L)
 /-- Membership predicate selecting the `L`-structures belonging to `K`. -/
 @[expose, reducible] def InClass (M : Type w) [s : L.Structure M] : Prop := ⟨M, s⟩ ∈ K.inClassSet
+
 /-- Strong embedding relation `f : M ↪_K N`. -/
 @[expose, reducible] def IsStrongEmb {M N : Type w} [sM : L.Structure M] [sN : L.Structure N]
     (f : M ↪[L] N) : Prop := ⟨M, N, sM, sN, f⟩ ∈ K.isStrongEmbSet
+
 @[simp] theorem inClass_def (M : Type w) [s : L.Structure M] :
     K.InClass M = (⟨M, s⟩ ∈ K.inClassSet) := rfl
+
 @[simp] theorem isStrongEmb_def {M N : Type w} [sM : L.Structure M] [sN : L.Structure N]
     (f : M ↪[L] N) : K.IsStrongEmb f = (⟨M, N, sM, sN, f⟩ ∈ K.isStrongEmbSet) := rfl
+
 /-- `InClass` is closed under `L`-isomorphism. -/
 theorem inClass_of_equiv {M N : Type w} [L.Structure M] [L.Structure N]
     (e : M ≃[L] N) (hM : K.InClass M) : K.InClass N := K.inClass_cod (K.isStrongEmb_of_equiv e hM)
+
 /-- `InClass` is invariant under `L`-isomorphism. -/
 theorem inClass_iff_of_equiv {M N : Type w} [L.Structure M] [L.Structure N]
     (e : M ≃[L] N) : K.InClass M ↔ K.InClass N := ⟨K.inClass_of_equiv e, K.inClass_of_equiv e.symm⟩
+
 /-- The identity embedding on a model in `K` is strong. -/
 theorem isStrongEmb_refl {M : Type w} [L.Structure M] (hM : K.InClass M) :
     K.IsStrongEmb (Embedding.refl L M) := K.isStrongEmb_of_equiv (Language.Equiv.refl L M) hM
+
 @[simp] theorem isStrongEmb_refl_iff {M : Type w} [L.Structure M] :
     K.IsStrongEmb (Embedding.refl L M) ↔ K.InClass M := ⟨K.inClass_dom, K.isStrongEmb_refl⟩
+
 /-- Pre-composing a strong embedding with an `L`-isomorphism is strong. -/
 theorem isStrongEmb_comp_equiv {M' M N : Type w} [L.Structure M'] [L.Structure M] [L.Structure N]
     {f : M ↪[L] N} (hf : K.IsStrongEmb f) (e : M' ≃[L] M) : K.IsStrongEmb (f.comp e.toEmbedding) :=
   K.isStrongEmb_comp (K.isStrongEmb_of_equiv e (K.inClass_of_equiv e.symm (K.inClass_dom hf))) hf
+
 /-- Post-composing a strong embedding with an `L`-isomorphism is strong. -/
 theorem isStrongEmb_equiv_comp {M N N' : Type w} [L.Structure M] [L.Structure N] [L.Structure N']
     {f : M ↪[L] N} (hf : K.IsStrongEmb f) (e : N ≃[L] N') : K.IsStrongEmb (e.toEmbedding.comp f) :=
   K.isStrongEmb_comp hf (K.isStrongEmb_of_equiv e (K.inClass_cod hf))
+
 theorem isStrongEmb_comp_equiv_iff {M' M N : Type w} [L.Structure M'] [L.Structure M]
     [L.Structure N] (f : M ↪[L] N) (e : M' ≃[L] M) :
     K.IsStrongEmb (f.comp e.toEmbedding) ↔ K.IsStrongEmb f :=
   ⟨fun h => (show (f.comp e.toEmbedding).comp e.symm.toEmbedding = f by ext x; simp) ▸
       K.isStrongEmb_comp_equiv h e.symm, fun h => K.isStrongEmb_comp_equiv h e⟩
+
 theorem isStrongEmb_equiv_comp_iff {M N N' : Type w} [L.Structure M] [L.Structure N]
     [L.Structure N'] (f : M ↪[L] N) (e : N ≃[L] N') :
     K.IsStrongEmb (e.toEmbedding.comp f) ↔ K.IsStrongEmb f :=
   ⟨fun h => (show e.symm.toEmbedding.comp (e.toEmbedding.comp f) = f by ext x; simp) ▸
       K.isStrongEmb_equiv_comp h e.symm, fun h => K.isStrongEmb_equiv_comp h e⟩
+
 /-- Substructure coherence: `S₀ ≤ S₁`, `S₀ ≼_K M`, `S₁ ≼_K M` implies `S₀ ≼_K S₁`. -/
 theorem coherence_substructure {M : Type w} [L.Structure M] {S₀ S₁ : L.Substructure M}
     (h01 : S₀ ≤ S₁) (hS₀ : K.IsStrongEmb S₀.subtype) (hS₁ : K.IsStrongEmb S₁.subtype) :
     K.IsStrongEmb (Substructure.inclusion h01) :=
   K.coherence hS₁ ((show S₁.subtype.comp (Substructure.inclusion h01) = S₀.subtype from rfl) ▸ hS₀)
+
 /-- The direct limit of a nonempty well-ordered chain of strong embeddings belongs to `K`. -/
 theorem inClass_chainLimit {ι : Type w} [LinearOrder ι] [IsWellOrder ι (· < ·)] [Nonempty ι]
     {G : ι → Type w} [∀ i, L.Structure (G i)] (f : ∀ i j, i ≤ j → G i ↪[L] G j)
     [DirectedSystem G fun i j h => f i j h] (hf : ∀ i j h, K.IsStrongEmb (f i j h)) :
     K.InClass (Language.DirectLimit G f) :=
   K.inClass_cod (K.isStrongEmb_chainLimit_of f hf (Classical.arbitrary ι))
+
 /-- The Amalgamation Property (AP) for an AEC `K`. -/
 def HasAP : Prop := ∀ {M N₁ N₂ : Type w} [L.Structure M] [L.Structure N₁] [L.Structure N₂]
     (f₁ : M ↪[L] N₁) (f₂ : M ↪[L] N₂), K.IsStrongEmb f₁ → K.IsStrongEmb f₂ →
     ∃ (P : Type w) (_ : L.Structure P) (g₁ : N₁ ↪[L] P) (g₂ : N₂ ↪[L] P),
       K.IsStrongEmb g₁ ∧ K.IsStrongEmb g₂ ∧ g₁.comp f₁ = g₂.comp f₂
+
 /-- The Joint Embedding Property (JEP) for an AEC `K`. -/
 def HasJEP : Prop := ∀ {M₁ M₂ : Type w} [L.Structure M₁] [L.Structure M₂], K.InClass M₁ →
     K.InClass M₂ → ∃ (P : Type w) (_ : L.Structure P) (g₁ : M₁ ↪[L] P) (g₂ : M₂ ↪[L] P),
       K.IsStrongEmb g₁ ∧ K.IsStrongEmb g₂
+
 /-- Nonemptiness of the model class `K`. -/
 def HasNonemptyClass : Prop := ∃ (M : Type w) (_ : L.Structure M), K.InClass M
+
 theorem HasNonemptyClass.of_inClass {K : AbstractElementaryClass.{u, v, w} L} {M : Type w}
     [L.Structure M] (hM : K.InClass M) : K.HasNonemptyClass := ⟨M, inferInstance, hM⟩
+
 theorem hasAP_def : K.HasAP = ∀ {M N₁ N₂ : Type w} [L.Structure M] [L.Structure N₁]
     [L.Structure N₂] (f₁ : M ↪[L] N₁) (f₂ : M ↪[L] N₂), K.IsStrongEmb f₁ → K.IsStrongEmb f₂ →
     ∃ (P : Type w) (_ : L.Structure P) (g₁ : N₁ ↪[L] P) (g₂ : N₂ ↪[L] P),
       K.IsStrongEmb g₁ ∧ K.IsStrongEmb g₂ ∧ g₁.comp f₁ = g₂.comp f₂ := by rfl
+
 theorem hasJEP_def : K.HasJEP = ∀ {M₁ M₂ : Type w} [L.Structure M₁] [L.Structure M₂], K.InClass M₁ →
     K.InClass M₂ → ∃ (P : Type w) (_ : L.Structure P) (g₁ : M₁ ↪[L] P) (g₂ : M₂ ↪[L] P),
       K.IsStrongEmb g₁ ∧ K.IsStrongEmb g₂ := by rfl
+
 theorem hasNonemptyClass_def :
     K.HasNonemptyClass = ∃ (M : Type w) (_ : L.Structure M), K.InClass M := by rfl
 end AbstractElementaryClass
@@ -173,17 +193,22 @@ variable {L : Language.{u, v}}
 first-order formulas on finite tuples from `M`. -/
 def IsElementaryEmb {M N : Type*} [L.Structure M] [L.Structure N] (f : M ↪[L] N) : Prop :=
   ∀ ⦃n : ℕ⦄ (φ : L.Formula (Fin n)) (x : Fin n → M), φ.Realize (f ∘ x) ↔ φ.Realize x
+
 theorem isElementaryEmb_def {M N : Type*} [L.Structure M] [L.Structure N] (f : M ↪[L] N) :
     IsElementaryEmb f = ∀ ⦃n : ℕ⦄ (φ : L.Formula (Fin n)) (x : Fin n → M),
       φ.Realize (f ∘ x) ↔ φ.Realize x := by rfl
+
 /-- Bundle an `IsElementaryEmb` as a `Language.ElementaryEmbedding`. -/
 def IsElementaryEmb.toElementaryEmbedding {M N : Type*} [L.Structure M] [L.Structure N]
     {f : M ↪[L] N} (hf : IsElementaryEmb f) : M ↪ₑ[L] N := ⟨f, hf⟩
+
 @[simp] theorem IsElementaryEmb.coe_toElementaryEmbedding {M N : Type*} [L.Structure M]
     [L.Structure N] {f : M ↪[L] N} (hf : IsElementaryEmb f) :
     (hf.toElementaryEmbedding : M → N) = (f : M → N) := by rfl
+
 theorem IsElementaryEmb.of_elementaryEmbedding {M N : Type*} [L.Structure M] [L.Structure N]
     (f : M ↪ₑ[L] N) : IsElementaryEmb f.toEmbedding := fun _ φ x => f.map_formula φ x
+
 /-- Tarski–Vaught elementary chain theorem for arbitrary nonempty directed systems. -/
 theorem directLimit_of_isElementaryEmb {ι : Type*} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι]
     {G : ι → Type*} [∀ i, L.Structure (G i)] (f : ∀ i j, i ≤ j → G i ↪[L] G j)
@@ -192,6 +217,7 @@ theorem directLimit_of_isElementaryEmb {ι : Type*} [Preorder ι] [IsDirectedOrd
   rw [← φ.realize_relabel_sumInr, ← φ.realize_relabel_sumInr]
   exact @PaperLib.ModelTheory.AECContinuousRobinson.tarskiVaught_directLimit L ι _ _ _ G _
     (fun a b hab => (hf a b hab).toElementaryEmbedding) ‹_› _ _ i x
+
 /-- Direct-limit lift of a compatible elementary cocone is elementary. -/
 theorem directLimit_lift_isElementaryEmb {ι : Type*} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι]
     {G : ι → Type*} [∀ i, L.Structure (G i)] (f : ∀ i j, i ≤ j → G i ↪[L] G j)
@@ -204,6 +230,7 @@ theorem directLimit_lift_isElementaryEmb {ι : Type*} [Preorder ι] [IsDirectedO
   rw [← hx, show (Language.DirectLimit.lift L ι G f g hg) ∘
       (Language.DirectLimit.of L ι G f i ∘ y) = g i ∘ y from funext fun _ => by simp]
   exact (hge i φ y).trans (directLimit_of_isElementaryEmb f hf i φ y).symm
+
 private lemma exists_elemSub_card_le {L : Language.{u, v}} {M : Type w} [L.Structure M]
     (A : Set M) {μ : Cardinal.{w}} (hμ0 : ℵ₀ ≤ μ)
     (hμL : Cardinal.lift.{w, max u v} L.card ≤ Cardinal.lift.{max u v, w} μ) :
@@ -214,6 +241,7 @@ private lemma exists_elemSub_card_le {L : Language.{u, v}} {M : Type w} [L.Struc
       (hμL.trans (Cardinal.lift_le.mpr (le_max_right _ _))) (Cardinal.lift_le.mpr hκM)
     exact ⟨S, hAS, le_of_eq (Cardinal.lift_inj.mp hSc)⟩
   · exact ⟨⊤, fun _ _ => trivial, (mk_univ (α := M)).trans_le hMκ.le⟩
+
 /-- Canonical AEC `(Mod(T), ≼)` associated to any first-order theory `T : L.Theory`. -/
 @[nolint defsWithUnderscore] noncomputable def firstOrderElementary_toAEC (T : L.Theory) :
     AbstractElementaryClass.{u, v, max u v w} L where
@@ -244,13 +272,16 @@ private lemma exists_elemSub_card_le {L : Language.{u, v}} {M : Type w} [L.Struc
       (by simp [Cardinal.lift_max, Cardinal.lift_lift])
     exact ⟨S.toSubstructure, hAS, ⟨⟨S.instNonempty, S.theory_model⟩, hM,
       IsElementaryEmb.of_elementaryEmbedding S.subtype⟩, hSc⟩
+
 @[simp] theorem firstOrderElementary_toAEC_inClass_iff (T : L.Theory) (M : Type (max u v w))
     [L.Structure M] :
     (firstOrderElementary_toAEC.{u, v, w} T).InClass M ↔ Nonempty M ∧ M ⊨ T := Iff.rfl
+
 @[simp] theorem firstOrderElementary_toAEC_isStrongEmb_iff (T : L.Theory) {M N : Type (max u v w)}
     [L.Structure M] [L.Structure N] (f : M ↪[L] N) :
     (firstOrderElementary_toAEC.{u, v, w} T).IsStrongEmb f ↔
       (Nonempty M ∧ M ⊨ T) ∧ (Nonempty N ∧ N ⊨ T) ∧ IsElementaryEmb f := by rfl
+
 @[simp] theorem firstOrderElementary_toAEC_lsNumber (T : L.Theory) :
     (firstOrderElementary_toAEC.{u, v, w} T).lsNumber = max ℵ₀ (Cardinal.lift L.card) := by rfl
 end FO
@@ -259,18 +290,23 @@ end FO
 @[expose] def moduleLanguage (R : Type u) : Language.{u, 0} where
   Functions | 0 => PUnit | 1 => PUnit ⊕ R | 2 => PUnit | _ + 3 => PEmpty
   Relations _ := PEmpty
+
 /-- Zero in a `moduleLanguage R`-structure. -/
 def modZero (R : Type u) (M : Type w) [(moduleLanguage R).Structure M] : M :=
   Structure.funMap (L := moduleLanguage R) (n := 0) PUnit.unit Fin.elim0
+
 /-- Negation in a `moduleLanguage R`-structure. -/
 def modNeg (R : Type u) (M : Type w) [(moduleLanguage R).Structure M] (x : M) : M :=
   Structure.funMap (L := moduleLanguage R) (n := 1) (Sum.inl PUnit.unit) ![x]
+
 /-- Scalar multiplication in a `moduleLanguage R`-structure. -/
 def modSmul (R : Type u) (M : Type w) [(moduleLanguage R).Structure M] (r : R) (x : M) : M :=
   Structure.funMap (L := moduleLanguage R) (n := 1) (Sum.inr r) ![x]
+
 /-- Addition in a `moduleLanguage R`-structure. -/
 def modAdd (R : Type u) (M : Type w) [(moduleLanguage R).Structure M] (x y : M) : M :=
   Structure.funMap (L := moduleLanguage R) (n := 2) PUnit.unit ![x, y]
+
 /-- Recursive finite sum in a `moduleLanguage R`-structure. -/
 def modFinSum (R : Type u) {M : Type w} [(moduleLanguage R).Structure M] :
     ∀ {n : ℕ}, (Fin n → M) → M
@@ -289,6 +325,7 @@ private lemma hom_map_ops (f : F) : f (modZero R M) = modZero R N ∧
      (congrArg _ (funext fun i => by fin_cases i; rfl)),
    fun _ _ => (HomClass.map_fun f (n := 2) PUnit.unit ![_, _]).trans
      (congrArg _ (funext fun i => by fin_cases i <;> rfl))⟩
+
 private lemma hom_map_linComb (f : F) {n : ℕ} (c : Fin n → R) (v : Fin n → M) :
     f (modFinSum R fun j => modSmul R M (c j) (v j)) =
       modFinSum R fun j => modSmul R N (c j) (f (v j)) := by
@@ -311,6 +348,7 @@ structure IsModuleStructure (R : Type u) [Ring R] (M : Type w)
   add_smul : ∀ r s : R, ∀ x : M,
     modSmul R M (r + s) x = modAdd R M (modSmul R M r x) (modSmul R M s x)
   zero_smul : ∀ x : M, modSmul R M (0 : R) x = modZero R M
+
 /-- Canonical `moduleLanguage R`-structure on a left `R`-module. -/
 @[instance_reducible] def moduleToLanguageStructure (R : Type u) [Ring R] (M : Type w)
     [AddCommGroup M] [Module R M] : (moduleLanguage R).Structure M where
@@ -318,21 +356,25 @@ structure IsModuleStructure (R : Type u) [Ring R] (M : Type w)
     | 0, PUnit.unit, _ => 0 | 1, Sum.inl PUnit.unit, v => -v 0
     | 1, Sum.inr r, v => r • v 0 | 2, PUnit.unit, v => v 0 + v 1 | _ + 3, e, _ => PEmpty.elim e
   RelMap {_} e _ := PEmpty.elim e
+
 theorem isModuleStructure_of_module (R : Type u) [Ring R] (M : Type w) [AddCommGroup M]
     [Module R M] : @IsModuleStructure R _ M (moduleToLanguageStructure R M) :=
   let _ := moduleToLanguageStructure R M; ⟨add_assoc, zero_add, add_zero, neg_add_cancel, add_comm,
     one_smul R, mul_smul, smul_zero, smul_add, add_smul, zero_smul R⟩
+
 /-- Purity: finite `R`-linear matrix systems `A x = f(b)` solvable in `N` are solvable in `M`. -/
 def IsPureEmb (R : Type u) {M N : Type w} [(moduleLanguage R).Structure M]
     [(moduleLanguage R).Structure N] (f : M ↪[moduleLanguage R] N) : Prop :=
   ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) R) (b : Fin m → M), (∃ y : Fin n → N, ∀ i : Fin m,
     modFinSum R (fun j : Fin n => modSmul R N (A i j) (y j)) = f (b i)) →
     ∃ x : Fin n → M, ∀ i : Fin m, modFinSum R (fun j : Fin n => modSmul R M (A i j) (x j)) = b i
+
 theorem isPureEmb_def (R : Type u) {M N : Type w} [(moduleLanguage R).Structure M]
     [(moduleLanguage R).Structure N] (f : M ↪[moduleLanguage R] N) : IsPureEmb R f =
     ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) R) (b : Fin m → M), (∃ y : Fin n → N, ∀ i : Fin m,
       modFinSum R (fun j : Fin n => modSmul R N (A i j) (y j)) = f (b i)) → ∃ x : Fin n → M,
       ∀ i : Fin m, modFinSum R (fun j : Fin n => modSmul R M (A i j) (x j)) = b i := by rfl
+
 /-- On genuine `R`-modules, `IsPureEmb` agrees with `∑ j, A i j • x j = b i`. -/
 theorem isPureEmb_iff_sum (R : Type u) [Ring R] {M N : Type w}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
@@ -347,6 +389,7 @@ theorem isPureEmb_iff_sum (R : Type u) [Ring R] {M N : Type w}
       @modFinSum R P (moduleToLanguageStructure R P) n v = ∑ j : Fin n, v j := fun {P} _ _ n v => by
     induction n with | zero => rfl | succ _ ih => rw [Fin.sum_univ_succ, modFinSum, ih]; rfl
   simp only [IsPureEmb, hs]; rfl
+
 private lemma isModuleStructure_of_emb {R : Type u} [Ring R] {M N : Type w}
     [(moduleLanguage R).Structure M] [(moduleLanguage R).Structure N]
     (f : M ↪[moduleLanguage R] N) (hN : IsModuleStructure R N) : IsModuleStructure R M := by
@@ -354,6 +397,7 @@ private lemma isModuleStructure_of_emb {R : Type u} [Ring R] {M N : Type w}
   constructor <;> intros <;> apply f.injective <;> simp only [hadd, h0, hneg, hsm, hN.add_assoc,
     hN.zero_add, hN.add_zero, hN.neg_add_cancel, hN.add_comm, hN.one_smul, hN.mul_smul,
     hN.smul_zero, hN.smul_add, hN.add_smul, hN.zero_smul]
+
 private lemma isModuleStructure_directLimit {R : Type u} [Ring R] {ι : Type w} [Preorder ι]
     [IsDirectedOrder ι] [Nonempty ι] {G : ι → Type w} [∀ i, (moduleLanguage R).Structure (G i)]
     (f : ∀ i j, i ≤ j → G i ↪[moduleLanguage R] G j) [DirectedSystem G fun i j h => f i j h]
@@ -372,6 +416,7 @@ private lemma isModuleStructure_directLimit {R : Type u} [Ring R] {ι : Type w} 
        simp [← (hm i).1, ← (hm i).2.1, ← (hm i).2.2.1, ← (hm i).2.2.2, (hG i).zero_add,
          (hG i).add_zero, (hG i).neg_add_cancel, (hG i).one_smul, (hG i).mul_smul,
          (hG i).add_smul, (hG i).zero_smul])
+
 private lemma card_moduleLanguage_lift_le (R : Type u) {κ : Cardinal.{max u w}}
     (hκ : max ℵ₀ (Cardinal.lift.{w, u} #R) ≤ κ) :
     Cardinal.lift.{max u w, u} (moduleLanguage R).card ≤ Cardinal.lift.{u, max u w} κ := by
@@ -396,15 +441,18 @@ private lemma card_moduleLanguage_lift_le (R : Type u) {κ : Cardinal.{max u w}}
   simpa [Cardinal.lift_lift, Cardinal.lift_id'.{u, w}] using Cardinal.lift_le.{u, max u w}.mpr
     ((by simpa [Cardinal.lift_max, Cardinal.lift_aleph0] using Cardinal.lift_le.{w, u}.mpr hc :
       Cardinal.lift.{w, u} (moduleLanguage R).card ≤ max ℵ₀ (Cardinal.lift.{w, u} #R)).trans hκ)
+
 private lemma realize_foldr_inf {L : Language.{u, v}} {α M : Type*} [L.Structure M]
     (v : α → M) (l : List (L.Formula α)) : (l.foldr (· ⊓ ·) ⊤).Realize v ↔ ∀ φ ∈ l, φ.Realize v :=
   by induction l with | nil => simp | cons _ _ ih => simp [ih]
+
 private def modLinTerm (R : Type u) (m : ℕ) :
     ∀ {n : ℕ}, (Fin n → R) → (moduleLanguage R).Term (Fin m ⊕ Fin n)
   | 0, _ => Term.func (L := moduleLanguage R) (l := 0) PUnit.unit Fin.elim0
   | _ + 1, c => Term.func (L := moduleLanguage R) (l := 2) PUnit.unit
       ![Term.func (L := moduleLanguage R) (l := 1) (Sum.inr (c 0)) ![Term.var (Sum.inr 0)],
         (modLinTerm R m (c ∘ Fin.succ)).relabel (Sum.map id Fin.succ)]
+
 private lemma realize_modLinTerm {R : Type u} {M : Type w} [(moduleLanguage R).Structure M]
     {m n : ℕ} (c : Fin n → R) (u : Fin m → M) (v : Fin n → M) :
     (modLinTerm R m c).realize (Sum.elim u v) = modFinSum R fun j => modSmul R M (c j) (v j) := by
@@ -414,6 +462,7 @@ private lemma realize_modLinTerm {R : Type u} {M : Type w} [(moduleLanguage R).S
     · change Term.realize (Sum.elim u v) ((modLinTerm R m _).relabel _) = _
       rw [Term.realize_relabel, show Sum.elim u v ∘ Sum.map id Fin.succ = Sum.elim u (v ∘ Fin.succ)
         from funext fun | Sum.inl _ => rfl | Sum.inr _ => rfl]; exact ih _ _
+
 private lemma isPureEmb_of_elementaryEmbedding {R : Type u} {M N : Type w}
     [(moduleLanguage R).Structure M] [(moduleLanguage R).Structure N]
     (e : M ↪ₑ[moduleLanguage R] N) : IsPureEmb R e.toEmbedding := fun m n A b ⟨y, hy⟩ => by
@@ -424,6 +473,7 @@ private lemma isPureEmb_of_elementaryEmbedding {R : Type u} {M N : Type w}
       obtain ⟨i, _, rfl⟩ := List.mem_map.mp hψ; simpa [realize_modLinTerm] using hy i⟩))
   exact ⟨x, fun i => by simpa [realize_modLinTerm] using
     (realize_foldr_inf _ _).mp hx _ (List.mem_map.mpr ⟨i, List.mem_finRange i, rfl⟩)⟩
+
 /-- Canonical algebraic AEC of left `R`-modules with pure embeddings over a ring `R`. -/
 noncomputable def pureSubmoduleAEC (R : Type u) [Ring R] :
     AbstractElementaryClass.{u, 0, max u w} (moduleLanguage R) where
@@ -465,13 +515,16 @@ noncomputable def pureSubmoduleAEC (R : Type u) [Ring R] :
       (card_moduleLanguage_lift_le R le_rfl)
     exact ⟨S.toSubstructure, hAS, ⟨isModuleStructure_of_emb S.toSubstructure.subtype hM, hM,
       isPureEmb_of_elementaryEmbedding S.subtype⟩, hSc⟩
+
 @[simp] theorem pureSubmoduleAEC_inClass_iff (R : Type u) [Ring R]
     (M : Type (max u w)) [(moduleLanguage R).Structure M] :
     (pureSubmoduleAEC.{u, w} R).InClass M ↔ IsModuleStructure R M := Iff.rfl
+
 @[simp] theorem pureSubmoduleAEC_isStrongEmb_iff (R : Type u) [Ring R]
     {M N : Type (max u w)} [(moduleLanguage R).Structure M] [(moduleLanguage R).Structure N]
     (f : M ↪[moduleLanguage R] N) : (pureSubmoduleAEC.{u, w} R).IsStrongEmb f ↔
       IsModuleStructure R M ∧ IsModuleStructure R N ∧ IsPureEmb R f := Iff.rfl
+
 /-- Every split injection (with homomorphism retraction) is pure in `pureSubmoduleAEC R`. -/
 theorem pureSubmodule_isStrongEmb_of_split (R : Type u) [Ring R]
     {M N : Type (max u w)} [(moduleLanguage R).Structure M] [(moduleLanguage R).Structure N]
@@ -488,6 +541,7 @@ private def IsStrongDirectLimit (K : AbstractElementaryClass.{u, v, w} L) {ι : 
   K.InClass (Language.DirectLimit G f) ∧ (∀ i, K.IsStrongEmb (Language.DirectLimit.of L ι G f i)) ∧
   ∀ {P : Type w} [L.Structure P] (g : ∀ i, G i ↪[L] P) (hg : ∀ i j h x, g j (f i j h x) = g i x),
     (∀ i, K.IsStrongEmb (g i)) → K.IsStrongEmb (Language.DirectLimit.lift L ι G f g hg)
+
 private lemma directLimit_ext {ι : Type*} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι]
     {G : ι → Type*} [∀ i, L.Structure (G i)] (f : ∀ i j, i ≤ j → G i ↪[L] G j)
     [DirectedSystem G fun i j h => f i j h] {P : Type*} [L.Structure P]
@@ -495,6 +549,7 @@ private lemma directLimit_ext {ι : Type*} [Preorder ι] [IsDirectedOrder ι] [N
       g₁ (Language.DirectLimit.of L ι G f i x) = g₂ (Language.DirectLimit.of L ι G f i x))
     (z : Language.DirectLimit G f) : g₁ z = g₂ z :=
   let ⟨i, x, hx⟩ := Language.DirectLimit.exists_of z; hx ▸ h i x
+
 private theorem aec_directLimit_of_chainIso (K : AbstractElementaryClass.{u, v, w} L)
     {ι : Type w} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι] {G : ι → Type w}
     [∀ i, L.Structure (G i)] (f : ∀ i j, i ≤ j → G i ↪[L] G j)
@@ -533,6 +588,7 @@ private theorem aec_directLimit_of_chainIso (K : AbstractElementaryClass.{u, v, 
         Language.Equiv.symm_apply_apply, hΦj]; simp only [gLim, ofD, Language.DirectLimit.lift_of]
       exact (hcompat i j e he x).symm]
   exact K.isStrongEmb_comp_equiv (K.isStrongEmb_chainLimit_lift t ht gJ hgJ hgJs) Φ.symm
+
 private theorem aec_directedColimit_of_cofinal_chain (K : AbstractElementaryClass.{u, v, w} L)
     {ι : Type w} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι] {G : ι → Type w}
     [∀ i, L.Structure (G i)] (f : ∀ i j, i ≤ j → G i ↪[L] G j)
@@ -550,6 +606,7 @@ private theorem aec_directedColimit_of_cofinal_chain (K : AbstractElementaryClas
       fun _ _ _ he x => by
         simpa only [Embedding.comp_apply, Language.DirectLimit.lift_of] using
           congrArg (Language.DirectLimit.lift L ι G f g hg) (DFunLike.congr_fun he x)⟩)
+
 /-- Shelah's directed colimit extension theorem: Tarski–Vaught closure for well-ordered chains
 extends to arbitrary nonempty directed systems `(ι, G, f)` of strong embeddings in an AEC `K`,
 proved by strong transfinite induction on `#ι`. -/
@@ -679,6 +736,7 @@ def GaloisTypeEquiv (K : AbstractElementaryClass.{u, v, w} L) {M N₁ N₂ : Typ
   K.IsStrongEmb f₁ ∧ K.IsStrongEmb f₂ ∧
   ∃ (P : Type w) (_ : L.Structure P) (g₁ : N₁ ↪[L] P) (g₂ : N₂ ↪[L] P),
     K.IsStrongEmb g₁ ∧ K.IsStrongEmb g₂ ∧ g₁.comp f₁ = g₂.comp f₂ ∧ g₁ ∘ a₁ = g₂ ∘ a₂
+
 theorem galoisTypeEquiv_def (K : AbstractElementaryClass.{u, v, w} L) {M N₁ N₂ : Type w}
     [L.Structure M] [L.Structure N₁] [L.Structure N₂] {α : Type z}
     (f₁ : M ↪[L] N₁) (a₁ : α → N₁) (f₂ : M ↪[L] N₂) (a₂ : α → N₂) :
@@ -686,12 +744,14 @@ theorem galoisTypeEquiv_def (K : AbstractElementaryClass.{u, v, w} L) {M N₁ N�
       ∃ (P : Type w) (_ : L.Structure P) (g₁ : N₁ ↪[L] P) (g₂ : N₂ ↪[L] P),
         K.IsStrongEmb g₁ ∧ K.IsStrongEmb g₂ ∧ g₁.comp f₁ = g₂.comp f₂ ∧ g₁ ∘ a₁ = g₂ ∘ a₂) :=
   by unfold GaloisTypeEquiv; rfl
+
 /-- Reflexivity of orbital Galois type equivalence (unconditional). -/
 theorem GaloisTypeEquiv.refl {K : AbstractElementaryClass.{u, v, w} L} {M N : Type w}
     [L.Structure M] [L.Structure N] {α : Type z} {f : M ↪[L] N} (hf : K.IsStrongEmb f)
     (a : α → N) : GaloisTypeEquiv K f a f a :=
   ⟨hf, hf, N, inferInstance, Embedding.refl L N, Embedding.refl L N,
     K.isStrongEmb_refl (K.inClass_cod hf), K.isStrongEmb_refl (K.inClass_cod hf), rfl, rfl⟩
+
 /-- Symmetry of orbital Galois type equivalence (unconditional). -/
 theorem GaloisTypeEquiv.symm {K : AbstractElementaryClass.{u, v, w} L} {M N₁ N₂ : Type w}
     [L.Structure M] [L.Structure N₁] [L.Structure N₂] {α : Type z}
@@ -699,6 +759,7 @@ theorem GaloisTypeEquiv.symm {K : AbstractElementaryClass.{u, v, w} L} {M N₁ N
     (h : GaloisTypeEquiv K f₁ a₁ f₂ a₂) : GaloisTypeEquiv K f₂ a₂ f₁ a₁ :=
   let ⟨hf₁, hf₂, P, hP, g₁, g₂, hg₁, hg₂, hf, ha⟩ := h
   ⟨hf₂, hf₁, P, hP, g₂, g₁, hg₂, hg₁, hf.symm, ha.symm⟩
+
 /-- Transitivity of orbital Galois type equivalence under the Amalgamation Property `HasAP`. -/
 theorem GaloisTypeEquiv.trans {K : AbstractElementaryClass.{u, v, w} L} (hAP : K.HasAP)
     {M N₁ N₂ N₃ : Type w} [L.Structure M] [L.Structure N₁] [L.Structure N₂] [L.Structure N₃]
@@ -714,6 +775,7 @@ theorem GaloisTypeEquiv.trans {K : AbstractElementaryClass.{u, v, w} L} (hAP : K
         ((DFunLike.congr_fun hk (f₂ m)).trans (congrArg k₂ (DFunLike.congr_fun hf23 m))),
     funext fun i => (congrArg k₁ (congr_fun ha12 i)).trans
       ((DFunLike.congr_fun hk (a₂ i)).trans (congrArg k₂ (congr_fun ha23 i)))⟩
+
 /-- Restricting the base along a strong embedding preserves Galois type equivalence. -/
 theorem GaloisTypeEquiv.restrictBase {K : AbstractElementaryClass.{u, v, w} L}
     {M₀ M N₁ N₂ : Type w} [L.Structure M₀] [L.Structure M] [L.Structure N₁] [L.Structure N₂]
@@ -723,6 +785,7 @@ theorem GaloisTypeEquiv.restrictBase {K : AbstractElementaryClass.{u, v, w} L}
   let ⟨hf₁, hf₂, P, _, g₁, g₂, hg₁, hg₂, hfg, ha⟩ := h
   ⟨K.isStrongEmb_comp hj hf₁, K.isStrongEmb_comp hj hf₂, P, inferInstance, g₁, g₂, hg₁, hg₂,
     Embedding.ext fun m => DFunLike.congr_fun hfg (j m), ha⟩
+
 /-- Reindexing tuples preserves Galois type equivalence. -/
 theorem GaloisTypeEquiv.relabel {K : AbstractElementaryClass.{u, v, w} L} {M N₁ N₂ : Type w}
     [L.Structure M] [L.Structure N₁] [L.Structure N₂] {α β : Type*}
@@ -730,6 +793,7 @@ theorem GaloisTypeEquiv.relabel {K : AbstractElementaryClass.{u, v, w} L} {M N�
     (h : GaloisTypeEquiv K f₁ a₁ f₂ a₂) (r : β → α) : GaloisTypeEquiv K f₁ (a₁ ∘ r) f₂ (a₂ ∘ r) :=
   let ⟨hf₁, hf₂, P, _, g₁, g₂, hg₁, hg₂, hfg, ha⟩ := h
   ⟨hf₁, hf₂, P, inferInstance, g₁, g₂, hg₁, hg₂, hfg, funext fun b => congr_fun ha (r b)⟩
+
 private lemma firstOrderElementary_amalgam (T : L.Theory) {N₁ N₂ : Type (max u v w)}
     [L.Structure N₁] [L.Structure N₂] (h₁ : (firstOrderElementary_toAEC.{u, v, w} T).InClass N₁)
     (h₂ : (firstOrderElementary_toAEC.{u, v, w} T).InClass N₂) {β : Type*} (u₁ : β → N₁)
@@ -820,6 +884,7 @@ private lemma firstOrderElementary_amalgam (T : L.Theory) {N₁ N₂ : Type (max
   have heq := Theory.realize_sentence_of_mem Γ (subset_union_right ⟨b, rfl⟩) (M := P)
   dsimp only [Sentence.Realize, eqS] at heq
   rw [Formula.realize_equal, Term.realize_constants, Term.realize_constants] at heq; exact heq
+
 /-- Coincidence of orbital Galois types and complete formulas in `firstOrderElementary_toAEC`. -/
 theorem firstOrderElementary_galoisTypeEquiv_iff_formula (T : L.Theory)
     {M N₁ N₂ : Type (max u v w)} [L.Structure M] [L.Structure N₁] [L.Structure N₂] {α : Type z}
@@ -838,6 +903,7 @@ theorem firstOrderElementary_galoisTypeEquiv_iff_formula (T : L.Theory)
       (Sum.elim f₁ a₁) (Sum.elim f₂ a₂) hsyn
     exact ⟨hf₁, hf₂, P, inferInstance, g₁, g₂, hg₁, hg₂,
       Embedding.ext fun m => congr_fun heq (Sum.inl m), funext fun i => congr_fun heq (Sum.inr i)⟩
+
 /-- Coincidence of orbital Galois types with `L[[M]]`-formula realization (`Theory.typeOf`). -/
 theorem firstOrderElementary_galoisTypeEquiv_iff_typeOf (T : L.Theory)
     {M N₁ N₂ : Type (max u v w)} [L.Structure M] [L.Structure N₁] [L.Structure N₂] {α : Type z}
@@ -857,6 +923,7 @@ theorem firstOrderElementary_galoisTypeEquiv_iff_typeOf (T : L.Theory)
   have h2 := BoundedFormula.realize_constantsVarsEquiv (L := L) (M := N₂)
     (φ := BoundedFormula.constantsVarsEquiv.symm φ) (v := a₂) (xs := default)
   rw [_root_.Equiv.apply_symm_apply] at h1 h2; exact h1.trans ((h _).trans h2.symm)
+
 /-- Every first-order elementary AEC `(Mod(T), ≼)` satisfies the Amalgamation Property. -/
 theorem firstOrderElementary_hasAP (T : L.Theory) :
     (firstOrderElementary_toAEC.{u, v, w} T).HasAP := fun f₁ f₂ hf₁ hf₂ =>
@@ -864,6 +931,7 @@ theorem firstOrderElementary_hasAP (T : L.Theory) :
     (hf₁.2.2.toElementaryEmbedding.map_formula φ id).trans
       (hf₂.2.2.toElementaryEmbedding.map_formula φ id).symm
   ⟨P, inferInstance, g₁, g₂, hg₁, hg₂, Embedding.ext (congr_fun heq)⟩
+
 /-- Every complete first-order theory induces an AEC with the Joint Embedding Property. -/
 theorem firstOrderElementary_hasJEP_of_isComplete {T : L.Theory} (hT : T.IsComplete) :
     (firstOrderElementary_toAEC.{u, v, w} T).HasJEP := fun {M₁ M₂} _ _ h₁ h₂ => by
@@ -873,6 +941,7 @@ theorem firstOrderElementary_hasJEP_of_isComplete {T : L.Theory} (hT : T.IsCompl
       simp only [Unique.eq_default]
       exact (hT.realize_sentence_iff φ M₁).trans (hT.realize_sentence_iff φ M₂).symm
   exact ⟨P, inferInstance, g₁, g₂, hg₁, hg₂⟩
+
 /-- Grossberg–VanDieren **`χ`-tameness**: Galois 1-types over `M` agree if restrictions `≤ χ` do. -/
 def IsTameAEC (K : AbstractElementaryClass.{u, v, w} L) (χ : Cardinal.{w}) : Prop :=
   ∀ {M N₁ N₂ : Type w} [L.Structure M] [L.Structure N₁] [L.Structure N₂]
@@ -881,10 +950,12 @@ def IsTameAEC (K : AbstractElementaryClass.{u, v, w} L) (χ : Cardinal.{w}) : Pr
       GaloisTypeEquiv K (f₁.comp S.subtype) (fun _ : Unit => a₁)
         (f₂.comp S.subtype) (fun _ : Unit => a₂)) →
     GaloisTypeEquiv K f₁ (fun _ : Unit => a₁) f₂ (fun _ : Unit => a₂)
+
 /-- Tameness is monotone in the locality cardinal `χ`. -/
 theorem IsTameAEC.mono {K : AbstractElementaryClass.{u, v, w} L} {χ₁ χ₂ : Cardinal.{w}}
     (hχ : χ₁ ≤ χ₂) (h : IsTameAEC K χ₁) : IsTameAEC K χ₂ :=
   fun f₁ a₁ f₂ a₂ hf₁ hf₂ hloc => h f₁ a₁ f₂ a₂ hf₁ hf₂ fun S hS hSc => hloc S hS (hSc.trans hχ)
+
 /-- Every first-order elementary AEC `(Mod(T), ≼)` is `LS(K)`-tame. -/
 theorem firstOrderElementary_isTame (T : L.Theory) :
     IsTameAEC (firstOrderElementary_toAEC.{u, v, w} T)
@@ -912,18 +983,21 @@ variable {L : Language.{u, v}}
 def IsKappaUniversal (K : AbstractElementaryClass.{u, v, w} L) (κ : Cardinal.{w})
     (𝔐 : Type w) [L.Structure 𝔐] : Prop :=
   ∀ (N : Type w) [L.Structure N], K.InClass N → #N < κ → ∃ f : N ↪[L] 𝔐, K.IsStrongEmb f
+
 /-- `𝔐 ∈ K` is **`κ`-model-homogeneous** for strong extensions `A ↪_K N` (`#A, #N < κ`). -/
 def IsKappaModelHomogeneous (K : AbstractElementaryClass.{u, v, w} L) (κ : Cardinal.{w})
     (𝔐 : Type w) [L.Structure 𝔐] : Prop :=
   ∀ {A N : Type w} [L.Structure A] [L.Structure N] (i : A ↪[L] 𝔐) (g : A ↪[L] N),
     K.IsStrongEmb i → K.IsStrongEmb g → #A < κ → #N < κ →
       ∃ h : N ↪[L] 𝔐, K.IsStrongEmb h ∧ h.comp g = i
+
 /-- `𝔐 ∈ K` is **`κ`-Galois-saturated** if Galois 1-types over `A ↪_K 𝔐` (`#A < κ`) are realized. -/
 def IsKappaGaloisSaturated (K : AbstractElementaryClass.{u, v, w} L) (κ : Cardinal.{w})
     (𝔐 : Type w) [L.Structure 𝔐] : Prop :=
   ∀ {A N : Type w} [L.Structure A] [L.Structure N] (i : A ↪[L] 𝔐) (g : A ↪[L] N) (a : N),
     K.IsStrongEmb i → K.IsStrongEmb g → #A < κ →
       ∃ b : 𝔐, GaloisTypeEquiv K i (fun _ : Unit => b) g (fun _ : Unit => a)
+
 /-- Under `HasAP` and `K.lsNumber < κ`, `κ`-model-homogeneity implies `κ`-Galois-saturation. -/
 theorem isKappaGaloisSaturated_of_modelHomogeneous {K : AbstractElementaryClass.{u, v, w} L}
     {κ : Cardinal.{w}} {𝔐 : Type w} [L.Structure 𝔐] (hAP : K.HasAP) (hκ_ls : K.lsNumber < κ)
@@ -943,6 +1017,7 @@ theorem isKappaGaloisSaturated_of_modelHomogeneous {K : AbstractElementaryClass.
   exact ⟨h ⟨a, hsub (Or.inr rfl)⟩, hi, hg, P, inferInstance, k₁, k₂, hk₁, hk₂,
     by rw [← hc, ← hgS]; exact Embedding.ext fun x => DFunLike.congr_fun hcomm (gS x),
     funext fun _ => DFunLike.congr_fun hcomm ⟨a, hsub (Or.inr rfl)⟩⟩
+
 private lemma small_structure_of_aec (K : AbstractElementaryClass.{u, v, w} L) (S : Type w) :
     Small.{w} (L.Structure S) := by
   have hc : Cardinal.lift.{w} L.card ≤ Cardinal.lift.{max u v} #K.lsNumber.out :=
@@ -962,8 +1037,10 @@ private lemma small_structure_of_aec (K : AbstractElementaryClass.{u, v, w} L) (
     (f := fun s : L.Structure S => (fun n => @s.funMap n, fun n => @s.RelMap n)) fun ⟨_, _⟩
     ⟨_, _⟩ h => by congr 1 <;> funext n <;> first
       | exact congr_fun (congr_arg Prod.fst h) n | exact congr_fun (congr_arg Prod.snd h) n
+
 private noncomputable abbrev decS {S : Type w} (hS : Small.{w} (L.Structure S))
     (s : @Shrink.{w} (L.Structure S) hS) : L.Structure S := (@equivShrink _ hS).symm s
+
 private lemma copyToSub {κ : Cardinal.{w}}
     (hSmall : ∀ S : Set κ.ord.ToType, Small.{w} (L.Structure S)) {N : Type w} [L.Structure N]
     (hN : #N < κ) : ∃ (S : Set κ.ord.ToType) (s : @Shrink.{w} (L.Structure S) (hSmall S)),
@@ -977,34 +1054,46 @@ private lemma copyToSub {κ : Cardinal.{w}}
     fun r x => by change Structure.RelMap r (φ.symm ∘ φ ∘ x) ↔ _
                   rw [show φ.symm ∘ φ ∘ x = x from funext fun _ => φ.symm_apply_apply _]⟩
   exact ⟨S, @equivShrink _ (hSmall S) sS, by rw [decS, _root_.Equiv.symm_apply_apply]; exact ⟨eL⟩⟩
+
 private abbrev ModelBundle (L : Language.{u, v}) := Σ M : Type w, L.Structure M
+
 private abbrev EmbM (A B : ModelBundle.{u, v, w} L) := let _ := A.2; let _ := B.2; A.1 ↪[L] B.1
+
 private abbrev embComp {A B C : ModelBundle.{u, v, w} L} (g : EmbM B C) (f : EmbM A B) :
     EmbM A C := let _ := A.2; let _ := B.2; let _ := C.2; g.comp f
+
 private abbrev embRefl (A : ModelBundle.{u, v, w} L) := let _ := A.2; Embedding.refl L A.1
+
 private abbrev IsStrongB (K : AbstractElementaryClass.{u, v, w} L)
     {A B : ModelBundle.{u, v, w} L} (f : EmbM A B) := let _ := A.2; let _ := B.2; K.IsStrongEmb f
+
 private structure EmbBundle (L : Language.{u, v}) : Type (max u v (w + 1)) where
   dom : ModelBundle.{u, v, w} L
   cod : ModelBundle.{u, v, w} L
   hom : EmbM dom cod
+
 private def EmbBundle.toEmb {A B : ModelBundle.{u, v, w} L} (e : EmbBundle.{u, v, w} L)
     (hd : e.dom = A) (hc : e.cod = B) : EmbM A B := by subst hd; subst hc; exact e.hom
+
 private inductive EmbBundle.IsComp :
     EmbBundle.{u, v, w} L → EmbBundle.{u, v, w} L → EmbBundle.{u, v, w} L → Prop
   | mk {A B C : ModelBundle.{u, v, w} L} (f : EmbM A B) (g : EmbM B C) :
       IsComp ⟨A, B, f⟩ ⟨B, C, g⟩ ⟨A, C, embComp g f⟩
+
 private lemma EmbBundle.toEmb_comp {A B C : ModelBundle.{u, v, w} L}
     {e₁ e₂ e₃ : EmbBundle.{u, v, w} L} (h : IsComp e₁ e₂ e₃) (h1d : e₁.dom = A) (h1c : e₁.cod = B)
     (h2d : e₂.dom = B) (h2c : e₂.cod = C) (h3d : e₃.dom = A) (h3c : e₃.cod = C) :
     embComp (e₂.toEmb h2d h2c) (e₁.toEmb h1d h1c) = e₃.toEmb h3d h3c := by
   cases h; subst h1d; subst h1c; subst h2c; rfl
+
 private lemma EmbBundle.isStrong_toEmb {K : AbstractElementaryClass.{u, v, w} L}
     {A B : ModelBundle.{u, v, w} L} {e : EmbBundle.{u, v, w} L} (hd : e.dom = A) (hc : e.cod = B)
     (h : IsStrongB K e.hom) : IsStrongB K (e.toEmb hd hc) := by subst hd; subst hc; exact h
+
 private lemma EmbBundle.mk_toEmb {A B : ModelBundle.{u, v, w} L} (e : EmbBundle.{u, v, w} L)
     (hd : e.dom = A) (hc : e.cod = B) : EmbBundle.mk A B (e.toEmb hd hc) = e := by
   cases e; simp only at hd hc; subst hd; subst hc; rfl
+
 private structure PartialStepChain (K : AbstractElementaryClass.{u, v, w} L) (J : Type w)
     [LinearOrder J] (jMin : J) (M₀ : ModelBundle.{u, v, w} L)
     (Step : J → EmbBundle.{u, v, w} L → EmbBundle.{u, v, w} L → Prop) where
@@ -1019,6 +1108,7 @@ private structure PartialStepChain (K : AbstractElementaryClass.{u, v, w} L) (J 
   comp_ok : ∀ {i j k}, i ∈ dom → j ∈ dom → k ∈ dom → i ≤ j → j ≤ k →
     EmbBundle.IsComp (mor i j) (mor j k) (mor i k)
   step_succ : ∀ {i j}, i ∈ dom → j ∈ dom → (∀ k, k < j ↔ k ≤ i) → Step j (mor i j) (mor jMin i)
+
 private lemma exists_step_chain (K : AbstractElementaryClass.{u, v, w} L) (J : Type w)
     [LinearOrder J] [IsWellOrder J (· < ·)] (jMin : J) (hmin : ∀ j : J, jMin ≤ j)
     (M₀ : ModelBundle.{u, v, w} L) (hM₀ : let _ := M₀.2; K.InClass M₀.1)
@@ -1202,6 +1292,7 @@ private lemma exists_step_chain (K : AbstractElementaryClass.{u, v, w} L) (J : T
     P.at_min (hm jMin), fun i j h => EmbBundle.isStrong_toEmb _ _ (P.mor_ok (hm i) (hm j) h).2.2,
     fun {i j} hsucc => by dsimp only [f]; rw [EmbBundle.mk_toEmb, EmbBundle.mk_toEmb]
                           exact P.step_succ (hm i) (hm j) hsucc⟩
+
 private lemma ord_index_setup (Task : Type w) : ∃ (J : Type w) (_ : LinearOrder J)
     (_ : IsWellOrder J (· < ·)) (jMin : J) (_ : ∀ j : J, jMin ≤ j) (pred idx : Task → J),
     Function.Injective idx ∧ ∀ t : Task, ∀ k : J, k < idx t ↔ k ≤ pred t := by
@@ -1220,11 +1311,13 @@ private lemma ord_index_setup (Task : Type w) : ∃ (J : Type w) (_ : LinearOrde
     fun t k => by rw [← ToType.mk.symm.lt_iff_lt, ← ToType.mk.symm.le_iff_le]
                   simp only [idx, pred, OrderIso.symm_apply_apply]
                   exact @Order.lt_succ_iff Ordinal.{w} _ _ _ _ _⟩
+
 private structure UnivTask (K : AbstractElementaryClass.{u, v, w} L) (κ : Cardinal.{w})
     (hS : ∀ S : Set κ.ord.ToType, Small.{w} (L.Structure S)) : Type w where
   S : Set κ.ord.ToType
   s : @Shrink.{w} (L.Structure S) (hS S)
   inK : let _ := decS (hS S) s; K.InClass S
+
 private structure AmalgTask (K : AbstractElementaryClass.{u, v, w} L) (κ : Cardinal.{w})
     (hS : ∀ S : Set κ.ord.ToType, Small.{w} (L.Structure S)) (M : Type w) [L.Structure M] :
     Type w where
@@ -1236,6 +1329,7 @@ private structure AmalgTask (K : AbstractElementaryClass.{u, v, w} L) (κ : Card
   gS : let _ := decS (hS SA) sA; let _ := decS (hS SN) sN; SA ↪[L] SN
   hiS : let _ := decS (hS SA) sA; K.IsStrongEmb iS
   hgS : let _ := decS (hS SA) sA; let _ := decS (hS SN) sN; K.IsStrongEmb gS
+
 private lemma exists_oneStep_amalgam_model (K : AbstractElementaryClass.{u, v, w} L)
     (hJEP : K.HasJEP) (hAP : K.HasAP) (κ : Cardinal.{w}) (M : Type w) [instM : L.Structure M]
     (hM : K.InClass M) : ∃ (M' : Type w) (_ : L.Structure M') (f : M ↪[L] M'),
@@ -1303,6 +1397,7 @@ private lemma exists_oneStep_amalgam_model (K : AbstractElementaryClass.{u, v, w
       subst h; exact H _
     exact stepFun ⟨G jMin, instG jMin⟩ hbot (f jMin p (hmin _)) (of jMin) fun x => by
       dsimp only [of]; rw [Language.DirectLimit.of_f (f := f), Language.DirectLimit.of_f (f := f)]
+
 /-- **Monster / `κ`-Galois-Saturated Model Assembly Theorem**: for any Abstract Elementary Class
 `K` with JEP, AP, and a nonempty class, and any regular cardinal `κ > LS(K)`, there exists a
 model `𝔐 ∈ K` that is simultaneously `κ`-universal, `κ`-model-homogeneous, and
@@ -1380,6 +1475,7 @@ theorem witness_firstOrderElementary_empty_nat :
     hLS ▸ firstOrderElementary_isTame T, aec_monsterGaloisSaturation_of_jep_ap K hJEP
       (firstOrderElementary_hasAP T) ⟨ℕ, inferInstance, hNat⟩ isRegular_aleph_one
       (by rw [hLS, ← aleph_zero]; exact aleph_lt_aleph.mpr zero_lt_one)⟩
+
 /-- Non-vacuity witness: pure embeddings of `ℤ`-modules are inhabited by `ℤ` and `ℤ × ℤ` with the
 canonical split inclusion `ℤ ↪ ℤ × ℤ` strong. -/
 theorem witness_pureSubmodule_int : let K := pureSubmoduleAEC.{0, 0} ℤ

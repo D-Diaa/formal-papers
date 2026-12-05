@@ -53,9 +53,11 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 defined on all square matrices `Matrix V V ℝ`. -/
 noncomputable def stationaryVec (P : Matrix V V ℝ) (r : V) : ℝ :=
   P.treeWeightSum r / ∑ s : V, P.treeWeightSum s
+
 /-- Definitional unfolding of `ProbabilityTheory.stationaryVec`. -/
 lemma stationaryVec_def (P : Matrix V V ℝ) :
     stationaryVec P = fun r ↦ P.treeWeightSum r / ∑ s : V, P.treeWeightSum s := rfl
+
 /-- Pointwise evaluation of `stationaryVec P`. -/
 @[grind =] theorem stationaryVec_apply (P : Matrix V V ℝ) (r : V) :
     stationaryVec P r = P.treeWeightSum r / ∑ s : V, P.treeWeightSum s := rfl
@@ -136,11 +138,13 @@ noncomputable def timeRevEnv (G : Digraph V) [DecidableRel G.Adj] (ω : Env G) :
   fun y ↦ WithLp.toLp 2 fun er ↦
     (stationaryVec (envMatrix G ω) er.1.1.2 / stationaryVec (envMatrix G ω) y) *
       ω er.1.1.2 ⟨⟨(er.1.1.2, y), G.adj_of_reverse_outEdge er⟩, rfl⟩
+
 /-- Definitional unfolding of `ProbabilityTheory.timeRevEnv`. -/
 lemma timeRevEnv_def (G : Digraph V) [DecidableRel G.Adj] (ω : Env G) :
     timeRevEnv G ω = fun y ↦ WithLp.toLp 2 fun er ↦
       (stationaryVec (envMatrix G ω) er.1.1.2 / stationaryVec (envMatrix G ω) y) *
         ω er.1.1.2 ⟨⟨(er.1.1.2, y), G.adj_of_reverse_outEdge er⟩, rfl⟩ := rfl
+
 /-- Coordinate evaluation of `timeRevEnv G ω` at vertex `y` and reversed outgoing edge `er`. -/
 @[simp, grind =] theorem timeRevEnv_apply (G : Digraph V) [DecidableRel G.Adj] (ω : Env G) (y : V)
     (er : G.reverse.OutEdge y) :
@@ -262,6 +266,7 @@ def reverseArrowWalk {G : Digraph V} {u : V} :
 @[simp, grind =] theorem reverseArrowWalk_nil {G : Digraph V} (u : V) :
     reverseArrowWalk (TauCeti.ArrowWalk.nil (Q := G.AdjHom) u) =
       TauCeti.ArrowWalk.nil (Q := G.reverse.AdjHom) u := rfl
+
 /-- Reversing a walk extended by an arc `e` prepends the reversed arc to `reverseArrowWalk p`. -/
 @[simp, grind =] theorem reverseArrowWalk_cons {G : Digraph V} {u b c : V}
     (p : TauCeti.ArrowWalk G.AdjHom u b) (e : G.AdjHom b c) :
@@ -322,6 +327,7 @@ def walkProd (G : Digraph V) (ω : Env G) {u : V} :
     ∀ {v : V}, TauCeti.ArrowWalk G.AdjHom u v → ℝ
   | _, @Quiver.Path.nil _ .(_) _ => 1
   | _, @Quiver.Path.cons _ .(_) _ b c p e => walkProd G ω p * ω b ⟨⟨(b, c), e.down⟩, rfl⟩
+
 /-- Definitional unfolding of `ProbabilityTheory.walkProd`. -/
 lemma walkProd_def (G : Digraph V) (ω : Env G) {u v : V} (w : TauCeti.ArrowWalk G.AdjHom u v) :
     walkProd G ω w =
@@ -329,9 +335,11 @@ lemma walkProd_def (G : Digraph V) (ω : Env G) {u v : V} (w : TauCeti.ArrowWalk
       | @Quiver.Path.nil _ .(_) _ => 1
       | @Quiver.Path.cons _ .(_) _ b c p e => walkProd G ω p * ω b ⟨⟨(b, c), e.down⟩, rfl⟩ := by
   cases w <;> rfl
+
 /-- The empty walk has unit edge-weight product. -/
 @[simp, grind =] theorem walkProd_nil (G : Digraph V) (ω : Env G) (u : V) :
     walkProd G ω (TauCeti.ArrowWalk.nil u) = 1 := rfl
+
 /-- Extending a walk by an arc multiplies `walkProd` by that arc's transition weight. -/
 @[simp, grind =] theorem walkProd_cons (G : Digraph V) (ω : Env G) {u b c : V}
     (p : TauCeti.ArrowWalk G.AdjHom u b) (e : G.AdjHom b c) :
@@ -390,11 +398,14 @@ section Fin3Witnesses
 /-- Bidirected 3-cycle digraph on `Fin 3` (`Adj i j ↔ i ≠ j`), where each vertex has two outgoing
 edges `i → i + 1` and `i → i + 2`. -/
 def bidirCycleFin3 : Digraph (Fin 3) where Adj i j := i ≠ j
+
 /-- Decidable adjacency on `bidirCycleFin3`. -/
 instance instDecidableRelBidirCycleFin3Adj : DecidableRel bidirCycleFin3.Adj :=
   fun i j ↦ inferInstanceAs (Decidable (i ≠ j))
+
 /-- Definitional unfolding of `ProbabilityTheory.bidirCycleFin3`. -/
 lemma bidirCycleFin3_def : bidirCycleFin3 = ⟨fun i j : Fin 3 ↦ i ≠ j⟩ := rfl
+
 /-- Adjacency characterization for `bidirCycleFin3`. -/
 @[simp] theorem bidirCycleFin3_adj (i j : Fin 3) : bidirCycleFin3.Adj i j ↔ i ≠ j := Iff.rfl
 
@@ -402,10 +413,12 @@ lemma bidirCycleFin3_def : bidirCycleFin3 = ⟨fun i j : Fin 3 ↦ i ≠ j⟩ :=
 `i → i + 1` and `1 / 3` to each counterclockwise step `i → i + 2`. -/
 noncomputable def bidirCycleEnvFin3 : Env bidirCycleFin3 :=
   fun x ↦ WithLp.toLp 2 fun e ↦ if e.1.1.2 = x + 1 then (2 / 3 : ℝ) else (1 / 3 : ℝ)
+
 /-- Definitional unfolding of `ProbabilityTheory.bidirCycleEnvFin3`. -/
 lemma bidirCycleEnvFin3_def :
     bidirCycleEnvFin3 = fun x ↦
       WithLp.toLp 2 fun e ↦ if e.1.1.2 = x + 1 then (2 / 3 : ℝ) else (1 / 3 : ℝ) := rfl
+
 /-- Pointwise evaluation of `bidirCycleEnvFin3`. -/
 @[simp] theorem bidirCycleEnvFin3_apply (x : Fin 3) (e : bidirCycleFin3.OutEdge x) :
     bidirCycleEnvFin3 x e = if e.1.1.2 = x + 1 then (2 / 3 : ℝ) else (1 / 3 : ℝ) := rfl

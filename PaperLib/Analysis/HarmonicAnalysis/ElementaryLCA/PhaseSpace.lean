@@ -79,10 +79,13 @@ theorem coe_mk {k : ℕ} {c : Fin k → ℕ} (f : ∀ i : Fin k, ZMod (c i)) (i 
     (⟨f⟩ : FiniteCyclicProd c) i = f i := by rfl
 
 instance instZero {k : ℕ} (c : Fin k → ℕ) : Zero (FiniteCyclicProd c) := ⟨⟨0⟩⟩
+
 instance instAdd {k : ℕ} (c : Fin k → ℕ) : Add (FiniteCyclicProd c) :=
   ⟨fun a b ↦ ⟨a.toFun + b.toFun⟩⟩
+
 instance instNeg {k : ℕ} (c : Fin k → ℕ) : Neg (FiniteCyclicProd c) :=
   ⟨fun a ↦ ⟨-a.toFun⟩⟩
+
 instance instSub {k : ℕ} (c : Fin k → ℕ) : Sub (FiniteCyclicProd c) :=
   ⟨fun a b ↦ ⟨a.toFun - b.toFun⟩⟩
 

@@ -517,8 +517,10 @@ instance {S R : Type*} [SMul S R] : SMul S (ProjLineVectorField R) :=
 
 @[simp, grind =] theorem smul_a₀ {S R : Type*} [SMul S R] (s : S) (u : ProjLineVectorField R) :
     (s • u).a₀ = s • u.a₀ := rfl
+
 @[simp, grind =] theorem smul_a₁ {S R : Type*} [SMul S R] (s : S) (u : ProjLineVectorField R) :
     (s • u).a₁ = s • u.a₁ := rfl
+
 @[simp, grind =] theorem smul_a₂ {S R : Type*} [SMul S R] (s : S) (u : ProjLineVectorField R) :
     (s • u).a₂ = s • u.a₂ := rfl
 
@@ -526,24 +528,38 @@ variable {R : Type*} [AddCommGroup R]
 
 /-- Zero vector field on `ℙ¹_R`. -/
 instance : Zero (ProjLineVectorField R) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Componentwise addition of vector fields on `ℙ¹_R`. -/
 instance : Add (ProjLineVectorField R) := ⟨fun u v ↦ ⟨u.a₀ + v.a₀, u.a₁ + v.a₁, u.a₂ + v.a₂⟩⟩
+
 /-- Componentwise negation of vector fields on `ℙ¹_R`. -/
 instance : Neg (ProjLineVectorField R) := ⟨fun u ↦ ⟨-u.a₀, -u.a₁, -u.a₂⟩⟩
+
 /-- Componentwise subtraction of vector fields on `ℙ¹_R`. -/
 instance : Sub (ProjLineVectorField R) := ⟨fun u v ↦ ⟨u.a₀ - v.a₀, u.a₁ - v.a₁, u.a₂ - v.a₂⟩⟩
 
 @[simp, grind =] theorem zero_a₀ : (0 : ProjLineVectorField R).a₀ = 0 := rfl
+
 @[simp, grind =] theorem zero_a₁ : (0 : ProjLineVectorField R).a₁ = 0 := rfl
+
 @[simp, grind =] theorem zero_a₂ : (0 : ProjLineVectorField R).a₂ = 0 := rfl
+
 @[simp, grind =] theorem add_a₀ (u v : ProjLineVectorField R) : (u + v).a₀ = u.a₀ + v.a₀ := rfl
+
 @[simp, grind =] theorem add_a₁ (u v : ProjLineVectorField R) : (u + v).a₁ = u.a₁ + v.a₁ := rfl
+
 @[simp, grind =] theorem add_a₂ (u v : ProjLineVectorField R) : (u + v).a₂ = u.a₂ + v.a₂ := rfl
+
 @[simp, grind =] theorem neg_a₀ (u : ProjLineVectorField R) : (-u).a₀ = -u.a₀ := rfl
+
 @[simp, grind =] theorem neg_a₁ (u : ProjLineVectorField R) : (-u).a₁ = -u.a₁ := rfl
+
 @[simp, grind =] theorem neg_a₂ (u : ProjLineVectorField R) : (-u).a₂ = -u.a₂ := rfl
+
 @[simp, grind =] theorem sub_a₀ (u v : ProjLineVectorField R) : (u - v).a₀ = u.a₀ - v.a₀ := rfl
+
 @[simp, grind =] theorem sub_a₁ (u v : ProjLineVectorField R) : (u - v).a₁ = u.a₁ - v.a₁ := rfl
+
 @[simp, grind =] theorem sub_a₂ (u v : ProjLineVectorField R) : (u - v).a₂ = u.a₂ - v.a₂ := rfl
 
 /-- Componentwise additive commutative group structure on `ProjLineVectorField R`. -/
@@ -582,8 +598,10 @@ instance : Bracket (ProjLineVectorField R) (ProjLineVectorField R) where
 
 @[simp, grind =] theorem lie_a₀ (u v : ProjLineVectorField R) :
     ⁅u, v⁆.a₀ = u.a₀ * v.a₁ - v.a₀ * u.a₁ := rfl
+
 @[simp, grind =] theorem lie_a₁ (u v : ProjLineVectorField R) :
     ⁅u, v⁆.a₁ = 2 * (u.a₀ * v.a₂ - v.a₀ * u.a₂) := rfl
+
 @[simp, grind =] theorem lie_a₂ (u v : ProjLineVectorField R) :
     ⁅u, v⁆.a₂ = u.a₁ * v.a₂ - v.a₁ * u.a₂ := rfl
 
@@ -643,7 +661,9 @@ def d₁ : ProjLineVectorField R := ⟨0, 1, 0⟩
 def d₂ : ProjLineVectorField R := ⟨0, 0, 1⟩
 
 @[simp] theorem lie_d₀_d₁ : ⁅d₀ R, d₁ R⁆ = d₀ R := by ext <;> simp [d₀, d₁]
+
 @[simp] theorem lie_d₀_d₂ : ⁅d₀ R, d₂ R⁆ = (2 : R) • d₁ R := by ext <;> simp [d₀, d₁, d₂]
+
 @[simp] theorem lie_d₁_d₂ : ⁅d₁ R, d₂ R⁆ = d₂ R := by ext <;> simp [d₁, d₂]
 
 /-- Over any nontrivial commutative ring, `ProjLineVectorField R` is non-abelian (in every
@@ -714,16 +734,22 @@ def projLineVectorFieldEquivSl2 :
 
 @[simp] theorem projLineVectorFieldEquivSl2_val_zero_zero (u : ProjLineVectorField R) :
     (projLineVectorFieldEquivSl2 R u).val 0 0 = ⅟2 * u.a₁ := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2_val_zero_one (u : ProjLineVectorField R) :
     (projLineVectorFieldEquivSl2 R u).val 0 1 = -u.a₂ := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2_val_one_zero (u : ProjLineVectorField R) :
     (projLineVectorFieldEquivSl2 R u).val 1 0 = u.a₀ := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2_val_one_one (u : ProjLineVectorField R) :
     (projLineVectorFieldEquivSl2 R u).val 1 1 = -(⅟2 * u.a₁) := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2_symm_a₀ (A : SpecialLinear.sl (Fin 2) R) :
     ((projLineVectorFieldEquivSl2 R).symm A).a₀ = A.val 1 0 := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2_symm_a₁ (A : SpecialLinear.sl (Fin 2) R) :
     ((projLineVectorFieldEquivSl2 R).symm A).a₁ = 2 * A.val 0 0 := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2_symm_a₂ (A : SpecialLinear.sl (Fin 2) R) :
     ((projLineVectorFieldEquivSl2 R).symm A).a₂ = -A.val 0 1 := rfl
 
@@ -742,21 +768,27 @@ noncomputable def projLineVectorFieldEquivSl2OfNeZero (h2 : (2 : K) ≠ 0) :
 @[simp] theorem projLineVectorFieldEquivSl2OfNeZero_val_zero_zero (h2 : (2 : K) ≠ 0)
     (u : ProjLineVectorField K) :
     (projLineVectorFieldEquivSl2OfNeZero h2 u).val 0 0 = (2 : K)⁻¹ * u.a₁ := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2OfNeZero_val_zero_one (h2 : (2 : K) ≠ 0)
     (u : ProjLineVectorField K) :
     (projLineVectorFieldEquivSl2OfNeZero h2 u).val 0 1 = -u.a₂ := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2OfNeZero_val_one_zero (h2 : (2 : K) ≠ 0)
     (u : ProjLineVectorField K) :
     (projLineVectorFieldEquivSl2OfNeZero h2 u).val 1 0 = u.a₀ := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2OfNeZero_val_one_one (h2 : (2 : K) ≠ 0)
     (u : ProjLineVectorField K) :
     (projLineVectorFieldEquivSl2OfNeZero h2 u).val 1 1 = -((2 : K)⁻¹ * u.a₁) := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2OfNeZero_symm_a₀ (h2 : (2 : K) ≠ 0)
     (A : SpecialLinear.sl (Fin 2) K) :
     ((projLineVectorFieldEquivSl2OfNeZero h2).symm A).a₀ = A.val 1 0 := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2OfNeZero_symm_a₁ (h2 : (2 : K) ≠ 0)
     (A : SpecialLinear.sl (Fin 2) K) :
     ((projLineVectorFieldEquivSl2OfNeZero h2).symm A).a₁ = 2 * A.val 0 0 := rfl
+
 @[simp] theorem projLineVectorFieldEquivSl2OfNeZero_symm_a₂ (h2 : (2 : K) ≠ 0)
     (A : SpecialLinear.sl (Fin 2) K) :
     ((projLineVectorFieldEquivSl2OfNeZero h2).symm A).a₂ = -A.val 0 1 := rfl

@@ -770,13 +770,17 @@ section Witnesses
 /-- Symmetric tent (triangular) probability density $\rho_{\mathrm{tent}}(x) = \max(1 - |x|, 0)$
 supported on $[-1, 1]$. -/
 def unitTentKernel (x : ℝ) : ℝ := max (1 - |x|) 0
+
 /-- Definitional formula for `MeasureTheory.unitTentKernel`. -/
 theorem unitTentKernel_def : unitTentKernel = fun x : ℝ ↦ max (1 - |x|) 0 := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.unitTentKernel`. -/
 @[simp, grind =] theorem unitTentKernel_apply (x : ℝ) : unitTentKernel x = max (1 - |x|) 0 := by rfl
+
 /-- Global continuity of `unitTentKernel`. -/
 theorem continuous_unitTentKernel : Continuous unitTentKernel := by
   rw [unitTentKernel_def]; fun_prop
+
 /-- Monotone decay of `unitTentKernel` on $[0, \infty)$. -/
 theorem antitoneOn_unitTentKernel_Ici : AntitoneOn unitTentKernel (Ici 0) :=
   fun x hx y hy hxy ↦ by
@@ -836,9 +840,11 @@ theorem isSymmetricSmoothingDensity_unitTentKernel :
 /-- Uniform symmetric box density $\rho_{\mathrm{box}}(x) = \frac{1}{4}\mathbf{1}_{[-2, 2]}(x)$
 supported on $[-2, 2]$. -/
 def wideBoxKernel (x : ℝ) : ℝ := if |x| ≤ 2 then 1 / 4 else 0
+
 /-- Definitional formula for `MeasureTheory.wideBoxKernel`. -/
 theorem wideBoxKernel_def :
     wideBoxKernel = fun x : ℝ ↦ if |x| ≤ 2 then (1 / 4 : ℝ) else 0 := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.wideBoxKernel`. -/
 @[simp, grind =]
 theorem wideBoxKernel_apply (x : ℝ) :

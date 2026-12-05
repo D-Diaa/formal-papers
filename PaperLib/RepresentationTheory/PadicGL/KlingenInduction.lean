@@ -223,18 +223,23 @@ end SymplecticSections
 section GeneralKlingenSubgroups
 
 private def klingenMidIdx (r : ℕ) (i : Fin (2 * r)) : Fin (2 * (r + 1)) := ⟨i.1 + 1, by omega⟩
+
 private def klingenFirstIdx (r : ℕ) : Fin (2 * (r + 1)) := ⟨0, by omega⟩
+
 private def klingenLastIdx (r : ℕ) : Fin (2 * (r + 1)) := ⟨2 * r + 1, by omega⟩
 
 private lemma klingenFirstIdx_ne_last (r : ℕ) : klingenFirstIdx r ≠ klingenLastIdx r := fun h ↦ by
   have := congrArg Fin.val h; dsimp [klingenFirstIdx, klingenLastIdx] at this; omega
+
 private lemma klingenMidIdx_ne_first (r : ℕ) (m : Fin (2 * r)) :
     klingenMidIdx r m ≠ klingenFirstIdx r := fun h ↦ by
   have := congrArg Fin.val h; dsimp [klingenMidIdx, klingenFirstIdx] at this; omega
+
 private lemma klingenMidIdx_ne_last (r : ℕ) (m : Fin (2 * r)) :
     klingenMidIdx r m ≠ klingenLastIdx r := fun h ↦ by
   have h1 := congrArg Fin.val h; have h2 := m.2
   dsimp [klingenMidIdx, klingenLastIdx] at h1; omega
+
 private lemma klingenMidIdx_inj (r : ℕ) : Function.Injective (klingenMidIdx r) := fun _ _ h ↦ by
   have := congrArg Fin.val h; dsimp [klingenMidIdx] at this; exact Fin.ext (by omega)
 
@@ -263,36 +268,44 @@ private lemma sum_klingen_split {M : Type*} [AddCommMonoid M] (r : ℕ)
 private lemma klingen_antiDiagJ_first_first {R : Type*} [Ring R] (r : ℕ) :
     antiDiagJ R (r + 1) (klingenFirstIdx r) (klingenFirstIdx r) = 0 := by
   simp [antiDiagJ_apply, klingenFirstIdx, show (0 : ℕ) ≠ 2 * (r + 1) - 1 by omega]
+
 private lemma klingen_antiDiagJ_first_last {R : Type*} [Ring R] (r : ℕ) :
     antiDiagJ R (r + 1) (klingenFirstIdx r) (klingenLastIdx r) = 1 := by
   simp [antiDiagJ_apply, klingenFirstIdx, klingenLastIdx,
     show 2 * r + 1 = 2 * (r + 1) - 1 by omega]
+
 private lemma klingen_antiDiagJ_last_first {R : Type*} [Ring R] (r : ℕ) :
     antiDiagJ R (r + 1) (klingenLastIdx r) (klingenFirstIdx r) = -1 := by
   simp [antiDiagJ_apply, klingenFirstIdx, klingenLastIdx,
     show 2 * r + 1 = 2 * (r + 1) - 1 by omega]
+
 private lemma klingen_antiDiagJ_last_last {R : Type*} [Ring R] (r : ℕ) :
     antiDiagJ R (r + 1) (klingenLastIdx r) (klingenLastIdx r) = 0 := by
   simp [antiDiagJ_apply, klingenLastIdx, show ¬ 2 * r + 1 < r + 1 by omega,
     show 2 * r + 1 + (2 * r + 1) ≠ 2 * (r + 1) - 1 by omega]
+
 private lemma klingen_antiDiagJ_first_mid {R : Type*} [Ring R] (r : ℕ) (m : Fin (2 * r)) :
     antiDiagJ R (r + 1) (klingenFirstIdx r) (klingenMidIdx r m) = 0 := by
   have hm := m.2
   simp [antiDiagJ_apply, klingenFirstIdx, klingenMidIdx, show m.1 + 1 ≠ 2 * (r + 1) - 1 by omega]
+
 private lemma klingen_antiDiagJ_last_mid {R : Type*} [Ring R] (r : ℕ) (m : Fin (2 * r)) :
     antiDiagJ R (r + 1) (klingenLastIdx r) (klingenMidIdx r m) = 0 := by
   have hm := m.2
   simp [antiDiagJ_apply, klingenLastIdx, klingenMidIdx, show ¬ 2 * r + 1 < r + 1 by omega,
     show 2 * r + 1 + (m.1 + 1) ≠ 2 * (r + 1) - 1 by omega]
+
 private lemma klingen_antiDiagJ_mid_first {R : Type*} [Ring R] (r : ℕ) (m : Fin (2 * r)) :
     antiDiagJ R (r + 1) (klingenMidIdx r m) (klingenFirstIdx r) = 0 := by
   have hm := m.2
   simp [antiDiagJ_apply, klingenFirstIdx, klingenMidIdx, show m.1 + 1 ≠ 2 * (r + 1) - 1 by omega]
+
 private lemma klingen_antiDiagJ_mid_last {R : Type*} [Ring R] (r : ℕ) (m : Fin (2 * r)) :
     antiDiagJ R (r + 1) (klingenMidIdx r m) (klingenLastIdx r) = 0 := by
   have hm := m.2
   simp [antiDiagJ_apply, klingenLastIdx, klingenMidIdx,
     show m.1 + 1 + (2 * r + 1) ≠ 2 * (r + 1) - 1 by omega]
+
 private lemma klingenMidIdx_antiDiagJ {R : Type*} [Ring R] (r : ℕ) (i j : Fin (2 * r)) :
     antiDiagJ R (r + 1) (klingenMidIdx r i) (klingenMidIdx r j) = antiDiagJ R r i j := by
   simp only [antiDiagJ_apply, klingenMidIdx]

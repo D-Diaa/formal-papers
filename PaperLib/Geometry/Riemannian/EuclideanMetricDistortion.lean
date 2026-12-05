@@ -78,16 +78,20 @@ theorem matrixQuadForm_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) :
 
 theorem matrixQuadForm_zero {m : ℕ} (v : EuclideanSpace ℝ (Fin m)) :
     matrixQuadForm (0 : Matrix (Fin m) (Fin m) ℝ) v = 0 := by simp [matrixQuadForm_apply]
+
 theorem matrixQuadForm_one {m : ℕ} (v : EuclideanSpace ℝ (Fin m)) :
     matrixQuadForm (1 : Matrix (Fin m) (Fin m) ℝ) v = ‖v‖ ^ 2 := by
   rw [matrixQuadForm_apply, Matrix.one_mulVec, PiLp.norm_sq_eq_of_L2]; simp [dotProduct, sq]
+
 theorem matrixQuadForm_smul {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : ℝ)
     (v : EuclideanSpace ℝ (Fin m)) : matrixQuadForm A (c • v) = c ^ 2 * matrixQuadForm A v := by
   simp only [matrixQuadForm_apply, WithLp.ofLp_smul, Matrix.mulVec_smul,
     dotProduct_smul, smul_dotProduct, smul_eq_mul]; ring
+
 theorem matrixQuadForm_smul_left {m : ℕ} (c : ℝ) (A : Matrix (Fin m) (Fin m) ℝ)
     (v : EuclideanSpace ℝ (Fin m)) : matrixQuadForm (c • A) v = c * matrixQuadForm A v := by
   simp [matrixQuadForm_apply, Matrix.smul_mulVec]
+
 theorem matrixQuadForm_neg {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
     (v : EuclideanSpace ℝ (Fin m)) : matrixQuadForm A (-v) = matrixQuadForm A v := by
   simpa using matrixQuadForm_smul A (-1) v
@@ -135,15 +139,18 @@ theorem riemannianSpeed_def {m : ℕ}
 theorem riemannianSpeed_nonneg {m : ℕ}
     (M : EuclideanSpace ℝ (Fin m) → Matrix (Fin m) (Fin m) ℝ)
     (x v : EuclideanSpace ℝ (Fin m)) : 0 ≤ riemannianSpeed M x v := Real.sqrt_nonneg _
+
 theorem riemannianSpeed_zero {m : ℕ}
     (M : EuclideanSpace ℝ (Fin m) → Matrix (Fin m) (Fin m) ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     riemannianSpeed M x 0 = 0 := by simp [riemannianSpeed_apply]
+
 theorem riemannianSpeed_smul {m : ℕ}
     (M : EuclideanSpace ℝ (Fin m) → Matrix (Fin m) (Fin m) ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (c : ℝ) (v : EuclideanSpace ℝ (Fin m)) :
     riemannianSpeed M x (c • v) = |c| * riemannianSpeed M x v := by
   rw [riemannianSpeed_apply, matrixQuadForm_smul, Real.sqrt_mul (sq_nonneg c),
     Real.sqrt_sq_eq_abs, riemannianSpeed_apply]
+
 theorem riemannianSpeed_neg {m : ℕ}
     (M : EuclideanSpace ℝ (Fin m) → Matrix (Fin m) (Fin m) ℝ)
     (x v : EuclideanSpace ℝ (Fin m)) : riemannianSpeed M x (-v) = riemannianSpeed M x v := by
@@ -186,16 +193,19 @@ theorem riemannianPathLength_def {m : ℕ}
     (M : EuclideanSpace ℝ (Fin m) → Matrix (Fin m) (Fin m) ℝ) :
     riemannianPathLength M =
       fun γ ↦ ∫ s in (0 : ℝ)..1, riemannianSpeed M (γ s) (deriv γ s) := rfl
+
 theorem riemannianPathLength_apply {m : ℕ}
     (M : EuclideanSpace ℝ (Fin m) → Matrix (Fin m) (Fin m) ℝ)
     (γ : ℝ → EuclideanSpace ℝ (Fin m)) :
     riemannianPathLength M γ =
       ∫ s in (0 : ℝ)..1, riemannianSpeed M (γ s) (deriv γ s) := rfl
+
 theorem riemannianPathLength_nonneg {m : ℕ}
     (M : EuclideanSpace ℝ (Fin m) → Matrix (Fin m) (Fin m) ℝ)
     (γ : ℝ → EuclideanSpace ℝ (Fin m)) : 0 ≤ riemannianPathLength M γ :=
   intervalIntegral.integral_nonneg zero_le_one fun s _ ↦
     riemannianSpeed_nonneg M (γ s) (deriv γ s)
+
 @[simp] theorem riemannianPathLength_const {m : ℕ}
     (M : EuclideanSpace ℝ (Fin m) → Matrix (Fin m) (Fin m) ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     riemannianPathLength M (fun _ ↦ x) = 0 := by simp [riemannianPathLength_apply]
@@ -233,11 +243,14 @@ private abbrev PathLengthSet {m : ℕ}
     (x y : EuclideanSpace ℝ (Fin m)) : Set ℝ :=
   { L : ℝ | ∃ γ : ℝ → EuclideanSpace ℝ (Fin m),
     ContDiff ℝ 1 γ ∧ γ 0 = x ∧ γ 1 = y ∧ L = riemannianPathLength M γ }
+
 private def lineCurve {m : ℕ} (x y : EuclideanSpace ℝ (Fin m)) (s : ℝ) :
     EuclideanSpace ℝ (Fin m) := (1 - s) • x + s • y
+
 private theorem contDiff_lineCurve {m : ℕ} (x y : EuclideanSpace ℝ (Fin m)) :
     ContDiff ℝ 1 (lineCurve x y) :=
   ((contDiff_const.sub contDiff_id).smul contDiff_const).add (contDiff_id.smul contDiff_const)
+
 private theorem deriv_lineCurve {m : ℕ} (x y : EuclideanSpace ℝ (Fin m)) (s : ℝ) :
     deriv (lineCurve x y) s = y - x :=
   ((((hasDerivAt_id s).const_sub (1 : ℝ)).smul_const x).add

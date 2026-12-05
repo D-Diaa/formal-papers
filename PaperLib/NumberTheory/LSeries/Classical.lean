@@ -63,38 +63,49 @@ theorem jordanTotient_apply (k n : ℕ) :
 /-- The squarefree indicator $\mathrm{sqfree}(n) = \lvert\mu(n)\rvert^2$ in `ArithmeticFunction
 ℕ`. -/
 def sqfree : ArithmeticFunction ℕ := ⟨fun n ↦ (μ n).natAbs ^ 2, by simp⟩
+
 /-- `ZeroHom` constructor definition of `ArithmeticFunction.sqfree`. -/
 theorem sqfree_def : sqfree = ⟨fun n ↦ (μ n).natAbs ^ 2, by simp⟩ := by rfl
+
 /-- Pointwise evaluation $\mathrm{sqfree}(n) = \lvert\mu(n)\rvert^2$. -/
 @[simp, grind =] theorem sqfree_apply (n : ℕ) : sqfree n = (μ n).natAbs ^ 2 := by rfl
+
 /-- Integer-cast evaluation $(\mathrm{sqfree}(n) : \mathbb{Z}) = \mu(n)^2$. -/
 theorem intCast_sqfree_apply (n : ℕ) : (sqfree n : ℤ) = μ n ^ 2 := by
   rw [sqfree_apply, Int.natCast_pow, Int.natCast_natAbs, sq_abs]
+
 /-- Complex-cast evaluation $(\mathrm{sqfree}(n) : \mathbb{C}) = \mu(n)^2$. -/
 theorem complexCast_sqfree_apply (n : ℕ) : (sqfree n : ℂ) = (μ n : ℂ) ^ 2 := by
   exact_mod_cast intCast_sqfree_apply n
+
 /-- Characterization of `ArithmeticFunction.sqfree` as the `{0, 1}`-indicator of `Squarefree n`. -/
 theorem sqfree_eq_ite_squarefree (n : ℕ) : sqfree n = if Squarefree n then 1 else 0 := by
   have h := (intCast_sqfree_apply n).trans moebius_sq
   split_ifs at h ⊢ <;> exact_mod_cast h
+
 /-- Dedekind's psi function $\psi := \mathrm{id}_1 \ast \mathrm{sqfree}$ in `ArithmeticFunction
 ℕ`. -/
 def dedekindPsi : ArithmeticFunction ℕ := ArithmeticFunction.id * sqfree
+
 /-- Convolution definition of `ArithmeticFunction.dedekindPsi`. -/
 theorem dedekindPsi_def : dedekindPsi = ArithmeticFunction.id * sqfree := by rfl
+
 /-- Divisor-sum formula $\psi(n) = \sum_{d \mid n} d\,\mathrm{sqfree}(n / d)$ for all $n$. -/
 theorem dedekindPsi_apply (n : ℕ) : dedekindPsi n = ∑ d ∈ n.divisors, d * sqfree (n / d) := by
   rw [dedekindPsi_def, ArithmeticFunction.mul_apply,
     Nat.sum_divisorsAntidiagonal (fun d m ↦ ArithmeticFunction.id d * sqfree m)]
   rfl
+
 /-- Integer-cast divisor-sum formula $\psi(n) = \sum_{d \mid n} d\,\mu(n / d)^2$. -/
 theorem intCast_dedekindPsi_apply (n : ℕ) :
     (dedekindPsi n : ℤ) = ∑ d ∈ n.divisors, (d : ℤ) * μ (n / d) ^ 2 := by
   rw [dedekindPsi_apply, Nat.cast_sum]
   exact Finset.sum_congr rfl fun d _ ↦ by rw [Nat.cast_mul, intCast_sqfree_apply]
+
 /-- Indicator $\mathbf{1}_{\square}$ of positive squares (`n ≠ 0 ∧ IsSquare n`) in
 `ArithmeticFunction ℤ`. -/
 def isSquareInd : ArithmeticFunction ℤ := ⟨fun n ↦ if n ≠ 0 ∧ IsSquare n then 1 else 0, by simp⟩
+
 /-- `ZeroHom` constructor definition of `ArithmeticFunction.isSquareInd`. -/
 theorem isSquareInd_def :
     isSquareInd = ⟨fun n ↦ if n ≠ 0 ∧ IsSquare n then 1 else 0, by simp⟩ := by rfl
@@ -114,29 +125,36 @@ private lemma isSquareInd_eq_coe_isSquareIndicator :
   ext n
   rw [isSquareInd_apply, natCoe_apply, isSquareIndicator_apply]
   by_cases hn : n = 0 <;> by_cases hsq : IsSquare n <;> simp [hn, hsq]
+
 /-- The squarefree indicator `ArithmeticFunction.sqfree` is multiplicative. -/
 @[arith_mult] theorem isMultiplicative_sqfree : sqfree.IsMultiplicative :=
   ⟨by simp, fun hmn ↦ by
     rw [sqfree_apply, sqfree_apply, sqfree_apply, isMultiplicative_moebius.map_mul_of_coprime hmn,
       Int.natAbs_mul, mul_pow]⟩
+
 /-- Dedekind's psi function `ArithmeticFunction.dedekindPsi` is multiplicative. -/
 @[arith_mult] theorem isMultiplicative_dedekindPsi : dedekindPsi.IsMultiplicative :=
   isMultiplicative_id.mul isMultiplicative_sqfree
+
 /-- The positive square indicator `ArithmeticFunction.isSquareInd` is multiplicative. -/
 @[arith_mult] theorem isMultiplicative_isSquareInd : isSquareInd.IsMultiplicative := by
   rw [isSquareInd_eq_coe_isSquareIndicator]
   exact isMultiplicative_isSquareIndicator.natCast
+
 /-- Pointwise evaluation $J_1(n) = \varphi(n)$ for all $n \in \mathbb{N}$. -/
 theorem jordanTotient_one_apply (n : ℕ) : jordanTotient 1 n = n.totient := by
   rw [jordanTotient_one_left, totient_apply]
+
 /-- At a prime power $p^e$ ($e \ge 1$), $\mathrm{sqfree}(p^e)$ equals $1$ if $e = 1$ else $0$. -/
 theorem sqfree_apply_prime_pow {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) :
     sqfree (p ^ e) = if e = 1 then 1 else 0 := by
   rw [sqfree_apply, moebius_apply_prime_pow hp (by omega)]
   split_ifs <;> simp
+
 /-- At any prime $p$, $\mathrm{sqfree}(p) = 1$. -/
 theorem sqfree_apply_prime {p : ℕ} (hp : p.Prime) : sqfree p = 1 := by
   simpa using sqfree_apply_prime_pow hp le_rfl
+
 /-- At a prime power $p^e$ ($e \ge 1$), $\psi(p^e) = p^e + p^{e - 1}$. -/
 theorem dedekindPsi_apply_prime_pow {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) :
     dedekindPsi (p ^ e) = p ^ e + p ^ (e - 1) := by
@@ -154,9 +172,11 @@ theorem dedekindPsi_apply_prime_pow {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) :
         ite_eq_right (by omega), mul_zero]
   rw [hzero, zero_add, hdiv1, hdiv2, isMultiplicative_sqfree.map_one, sqfree_apply_prime hp]
   simp [Nat.add_comm]
+
 /-- At any prime $p$, $\psi(p) = p + 1$. -/
 theorem dedekindPsi_apply_prime {p : ℕ} (hp : p.Prime) : dedekindPsi p = p + 1 := by
   simpa using dedekindPsi_apply_prime_pow hp (e := 1) le_rfl
+
 /-- Over any characteristic-zero semifield $K$, $\psi(n) = n \prod_{p \mid n} (1 + 1 / p)$ ($n \ne
 0$). -/
 theorem cast_dedekindPsi_eq_mul_prod_primeFactors {K : Type*} [Semifield K] [CharZero K]
@@ -180,10 +200,12 @@ theorem cast_dedekindPsi_eq_mul_prod_primeFactors {K : Type*} [Semifield K] [Cha
   obtain ⟨m, hm⟩ := Nat.exists_eq_add_one_of_ne_zero (by omega : n.factorization p ≠ 0)
   rw [hm, Nat.add_sub_cancel, pow_succ]
   field_simp
+
 /-- Complex prime-factor product formula $\psi(n) = n \prod_{p \mid n} (1 + 1 / p)$ ($n \ne 0$). -/
 theorem dedekindPsi_eq_mul_prod_primeFactors {n : ℕ} (hn : n ≠ 0) :
     (dedekindPsi n : ℂ) = (n : ℂ) * ∏ p ∈ n.primeFactors, (1 + 1 / (p : ℂ)) :=
   cast_dedekindPsi_eq_mul_prod_primeFactors hn
+
 /-- Rational prime-factor product formula $\psi(n) = n \prod_{p \mid n} (1 + 1 / p)$ ($n \ne 0$). -/
 theorem ratCast_dedekindPsi_eq_mul_prod_primeFactors {n : ℕ} (hn : n ≠ 0) :
     (dedekindPsi n : ℚ) = (n : ℚ) * ∏ p ∈ n.primeFactors, (1 + 1 / (p : ℚ)) :=
@@ -210,6 +232,7 @@ private lemma natCast_finset_gcd_val_mem_closure {k n : ℕ} [NeZero n] (x : Fin
       exact AddSubgroup.zsmul_mem _ (AddSubgroup.subset_closure (Set.mem_range_self i)) _
     · rw [mul_comm, ← zsmul_eq_mul]
       exact AddSubgroup.zsmul_mem _ ih _
+
 private lemma closure_range_eq_top_iff_gcd_eq_one {k n : ℕ} [NeZero n] (x : Fin k → ZMod n) :
     AddSubgroup.closure (Set.range x) = ⊤ ↔
       Nat.gcd (Finset.univ.gcd fun i ↦ (x i).val) n = 1 := by
@@ -333,6 +356,7 @@ private lemma one_sub_prime_cpow_neg_ne_zero {s : ℂ} (hs : 1 < s.re) (p : Nat.
     exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast p.prop.one_lt) (by linarith)
   rw [h, norm_one] at hnorm
   exact lt_irrefl 1 hnorm
+
 private lemma one_sub_prime_cpow_neg_two_mul (s : ℂ) (p : Nat.Primes) :
     1 - (p : ℂ) ^ (-(2 * s)) = (1 - (p : ℂ) ^ (-s)) * (1 + (p : ℂ) ^ (-s)) := by
   rw [show -(2 * s) = (2 : ℕ) * (-s) by push_cast; ring, Complex.cpow_nat_mul]
@@ -353,11 +377,13 @@ theorem LSeriesSummable_pow_iff {k : ℕ} {s : ℂ} :
   rw [LSeriesSummable, funext (term_pow_eq_term_one_sub k s), ← LSeriesSummable,
     LSeriesSummable_one_iff, Complex.sub_re, Complex.natCast_re]
   constructor <;> intro h <;> linarith
+
 /-- The abscissa of absolute convergence of `ArithmeticFunction.pow k` is $k + 1$. -/
 theorem abscissaOfAbsConv_pow (k : ℕ) : LSeries.abscissaOfAbsConv ↗(pow k) = k + 1 := by
   simpa only [LSeries.abscissaOfAbsConv, LSeriesSummable_pow_iff, Complex.ofReal_re, Set.Ioi_def,
     EReal.image_coe_Ioi, EReal.coe_add, EReal.coe_natCast, EReal.coe_one]
     using csInf_Ioo (EReal.coe_lt_top ((k : ℝ) + 1))
+
 /-- For $\mathrm{Re}(s) > k + 1$, $L(\mathrm{id}_k, s) = \zeta(s - k)$. -/
 theorem LSeries_pow {k : ℕ} {s : ℂ} (hs : (k : ℝ) + 1 < s.re) :
     LSeries ↗(pow k) s = riemannZeta (s - k) := by
@@ -382,11 +408,13 @@ theorem LSeriesSummable_sigma_iff {k : ℕ} {s : ℂ} :
       (f := (ζ : ArithmeticFunction ℂ)) (g := (pow k : ArithmeticFunction ℂ))
       (LSeriesSummable_zeta_iff.mpr h1) (LSeriesSummable_pow_iff.mpr hs)
     rwa [← natCoe_mul, zeta_mul_pow_eq_sigma] at hmul
+
 /-- The abscissa of absolute convergence of `σ k` is $k + 1$. -/
 theorem abscissaOfAbsConv_sigma (k : ℕ) : LSeries.abscissaOfAbsConv ↗(σ k) = k + 1 := by
   simpa only [LSeries.abscissaOfAbsConv, LSeriesSummable_sigma_iff, Complex.ofReal_re, Set.Ioi_def,
     EReal.image_coe_Ioi, EReal.coe_add, EReal.coe_natCast, EReal.coe_one]
     using csInf_Ioo (EReal.coe_lt_top ((k : ℝ) + 1))
+
 /-- For $\mathrm{Re}(s) > k + 1$, $L(\sigma_k, s) = \zeta(s)\,\zeta(s - k)$. -/
 theorem LSeries_sigma {k : ℕ} {s : ℂ} (hs : (k : ℝ) + 1 < s.re) :
     LSeries ↗(σ k) s = riemannZeta s * riemannZeta (s - k) := by
@@ -406,6 +434,7 @@ theorem LSeries_sigma_eulerProduct_hasProd {k : ℕ} {s : ℂ} (hs : (k : ℝ) +
   rw [LSeries_sigma hs]
   exact ((riemannZeta_eulerProduct_hasProd h1).mul (riemannZeta_eulerProduct_hasProd h2)).congr_fun
     fun _ ↦ by rw [neg_sub, mul_inv]
+
 /-- Euler product (`∏'`) for `σ k` on $\mathrm{Re}(s) > k + 1$. -/
 theorem LSeries_sigma_eulerProduct_tprod {k : ℕ} {s : ℂ} (hs : (k : ℝ) + 1 < s.re) :
     ∏' p : Nat.Primes, ((1 - (p : ℂ) ^ (-s)) * (1 - (p : ℂ) ^ ((k : ℂ) - s)))⁻¹ =
@@ -448,6 +477,7 @@ theorem abscissaOfAbsConv_jordanTotient {k : ℕ} (hk : 1 ≤ k) :
   simpa only [LSeries.abscissaOfAbsConv, LSeriesSummable_jordanTotient_iff hk, Complex.ofReal_re,
     Set.Ioi_def, EReal.image_coe_Ioi, EReal.coe_add, EReal.coe_natCast, EReal.coe_one]
     using csInf_Ioo (EReal.coe_lt_top ((k : ℝ) + 1))
+
 /-- For $\mathrm{Re}(s) > k + 1$, $L(J_k, s) = \zeta(s - k) / \zeta(s)$. -/
 theorem LSeries_jordanTotient {k : ℕ} {s : ℂ} (hs : (k : ℝ) + 1 < s.re) :
     LSeries ↗(jordanTotient k) s = riemannZeta (s - k) / riemannZeta s := by
@@ -468,21 +498,25 @@ theorem LSeries_jordanTotient_eulerProduct_hasProd {k : ℕ} {s : ℂ} (hs : (k 
   rw [LSeries_jordanTotient hs]
   exact ((riemannZeta_eulerProduct_hasProd h2).div₀ (riemannZeta_eulerProduct_hasProd h1)
     (riemannZeta_ne_zero_of_one_lt_re h1)).congr_fun fun _ ↦ by rw [neg_sub, inv_div_inv]
+
 /-- Euler product (`∏'`) for Jordan's totient $J_k$ on $\mathrm{Re}(s) > k + 1$. -/
 theorem LSeries_jordanTotient_eulerProduct_tprod {k : ℕ} {s : ℂ} (hs : (k : ℝ) + 1 < s.re) :
     ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-s)) / (1 - (p : ℂ) ^ ((k : ℂ) - s)) =
       LSeries ↗(jordanTotient k) s := (LSeries_jordanTotient_eulerProduct_hasProd hs).tprod_eq
+
 private lemma coe_totient_eq_coe_jordanTotient_one : (↗totient : ℕ → ℂ) = ↗(jordanTotient 1) := by
   rw [jordanTotient_one_left]
 
 /-- `L(totient, s)` converges absolutely if and only if $\mathrm{Re}(s) > 2$. -/
 theorem LSeriesSummable_totient_iff {s : ℂ} : LSeriesSummable ↗totient s ↔ 2 < s.re := by
   rw [coe_totient_eq_coe_jordanTotient_one, LSeriesSummable_jordanTotient_iff le_rfl]; norm_num
+
 /-- The abscissa of absolute convergence of Euler's totient `ArithmeticFunction.totient` is $2$. -/
 theorem abscissaOfAbsConv_totient : LSeries.abscissaOfAbsConv ↗totient = 2 := by
   simpa only [LSeries.abscissaOfAbsConv, LSeriesSummable_totient_iff, Complex.ofReal_re,
     Set.Ioi_def, EReal.image_coe_Ioi] using
     (csInf_Ioo (EReal.coe_lt_top (2 : ℝ))).trans (by norm_cast)
+
 /-- For $\mathrm{Re}(s) > 2$, $L(\varphi, s) = \zeta(s - 1) / \zeta(s)$. -/
 theorem LSeries_totient {s : ℂ} (hs : 2 < s.re) :
     LSeries ↗totient s = riemannZeta (s - 1) / riemannZeta s := by
@@ -495,6 +529,7 @@ theorem LSeries_totient_eulerProduct_hasProd {s : ℂ} (hs : 2 < s.re) :
       (LSeries ↗totient s) := by
   rw [coe_totient_eq_coe_jordanTotient_one]
   simpa using LSeries_jordanTotient_eulerProduct_hasProd (k := 1) (by norm_num; linarith)
+
 /-- Euler product (`∏'`) for Euler's totient $\varphi$ on $\mathrm{Re}(s) > 2$. -/
 theorem LSeries_totient_eulerProduct_tprod {s : ℂ} (hs : 2 < s.re) :
     ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-s)) / (1 - (p : ℂ) ^ (1 - s)) = LSeries ↗totient s :=
@@ -510,6 +545,7 @@ private lemma term_isSquareInd_sq (s : ℂ) (m : ℕ) :
     rw [LSeries.term_of_ne_zero hm2, LSeries.term_of_ne_zero hm, isSquareInd_apply,
       ite_eq_left ⟨hm2, ⟨m, sq m⟩⟩, Int.cast_one, Pi.one_apply, Nat.cast_pow,
       ← Complex.natCast_cpow_natCast_mul, Nat.cast_ofNat]
+
 private lemma term_isSquareInd_eq_zero_of_notMem_range {s : ℂ} {n : ℕ}
     (hn : n ∉ Set.range (fun m : ℕ ↦ m ^ 2)) : LSeries.term ↗isSquareInd s n = 0 := by
   rcases eq_or_ne n 0 with rfl | hn0
@@ -527,11 +563,13 @@ theorem LSeriesSummable_isSquareInd_iff {s : ℂ} :
   rw [← LSeriesSummable, LSeriesSummable_one_iff]
   have hre : (2 * s).re = 2 * s.re := by simp
   rw [hre]; constructor <;> intro h <;> linarith
+
 /-- The abscissa of absolute convergence of `ArithmeticFunction.isSquareInd` is $1 / 2$. -/
 theorem abscissaOfAbsConv_isSquareInd : LSeries.abscissaOfAbsConv ↗isSquareInd = 1 / 2 := by
   simpa only [LSeries.abscissaOfAbsConv, LSeriesSummable_isSquareInd_iff, Complex.ofReal_re,
     Set.Ioi_def, EReal.image_coe_Ioi] using
     (csInf_Ioo (EReal.coe_lt_top (1 / 2 : ℝ))).trans (by rw [EReal.coe_div]; norm_cast)
+
 /-- For $\mathrm{Re}(s) > 1 / 2$, $L(\mathbf{1}_{\square}, s) = \zeta(2 s)$. -/
 theorem LSeries_isSquareInd {s : ℂ} (hs : 1 / 2 < s.re) :
     LSeries ↗isSquareInd s = riemannZeta (2 * s) := by
@@ -551,10 +589,12 @@ theorem LSeriesSummable_liouville_iff {s : ℂ} : LSeriesSummable ↗liouville s
     · simp [hn, liouville_apply hn]
   rw [LSeriesSummable, ← summable_norm_iff, funext hnorm, summable_norm_iff,
     ← LSeriesSummable, LSeriesSummable_one_iff]
+
 /-- The abscissa of absolute convergence of `ArithmeticFunction.liouville` is $1$. -/
 theorem abscissaOfAbsConv_liouville : LSeries.abscissaOfAbsConv ↗liouville = 1 := by
   simpa only [LSeries.abscissaOfAbsConv, LSeriesSummable_liouville_iff, Complex.ofReal_re,
     Set.Ioi_def, EReal.image_coe_Ioi, EReal.coe_one] using csInf_Ioo (EReal.coe_lt_top (1 : ℝ))
+
 /-- For $\mathrm{Re}(s) > 1$, $L(\lambda, s) = \zeta(2 s) / \zeta(s)$. -/
 theorem LSeries_liouville {s : ℂ} (hs : 1 < s.re) :
     LSeries ↗liouville s = riemannZeta (2 * s) / riemannZeta s := by
@@ -576,10 +616,12 @@ theorem LSeries_liouville_eulerProduct_hasProd {s : ℂ} (hs : 1 < s.re) :
     (riemannZeta_ne_zero_of_one_lt_re hs)).congr_fun fun p ↦ ?_
   rw [inv_div_inv, one_sub_prime_cpow_neg_two_mul, div_mul_eq_div_div,
     div_self (one_sub_prime_cpow_neg_ne_zero hs p), one_div]
+
 /-- Euler product (`∏'`) for Liouville's function $\lambda$ on $\mathrm{Re}(s) > 1$. -/
 theorem LSeries_liouville_eulerProduct_tprod {s : ℂ} (hs : 1 < s.re) :
     ∏' p : Nat.Primes, (1 + (p : ℂ) ^ (-s))⁻¹ = LSeries ↗liouville s :=
   (LSeries_liouville_eulerProduct_hasProd hs).tprod_eq
+
 /-- `L(sqfree, s)` converges absolutely if and only if $\mathrm{Re}(s) > 1$. -/
 theorem LSeriesSummable_sqfree_iff {s : ℂ} : LSeriesSummable ↗sqfree s ↔ 1 < s.re := by
   refine ⟨fun hsq ↦ ?_, fun hs ↦ LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun n _ ↦ ?_) hs⟩
@@ -595,10 +637,12 @@ theorem LSeriesSummable_sqfree_iff {s : ℂ} : LSeriesSummable ↗sqfree s ↔ 1
     have hlt : (1 : ℝ) < (1 : ℂ).re := LSeriesSummable_zeta_iff.mp hzeta1
     norm_num at hlt
   · rw [sqfree_eq_ite_squarefree]; split_ifs <;> simp
+
 /-- The abscissa of absolute convergence of `ArithmeticFunction.sqfree` is $1$. -/
 theorem abscissaOfAbsConv_sqfree : LSeries.abscissaOfAbsConv ↗sqfree = 1 := by
   simpa only [LSeries.abscissaOfAbsConv, LSeriesSummable_sqfree_iff, Complex.ofReal_re,
     Set.Ioi_def, EReal.image_coe_Ioi, EReal.coe_one] using csInf_Ioo (EReal.coe_lt_top (1 : ℝ))
+
 /-- For $\mathrm{Re}(s) > 1$, $L(\mathrm{sqfree}, s) = \zeta(s) / \zeta(2 s)$. -/
 theorem LSeries_sqfree {s : ℂ} (hs : 1 < s.re) :
     LSeries ↗sqfree s = riemannZeta s / riemannZeta (2 * s) := by
@@ -621,31 +665,39 @@ theorem LSeries_sqfree_eulerProduct_hasProd {s : ℂ} (hs : 1 < s.re) :
     (riemannZeta_ne_zero_of_one_lt_re hs2)).congr_fun fun p ↦ ?_
   rw [inv_div_inv, one_sub_prime_cpow_neg_two_mul,
     mul_div_cancel_left₀ _ (one_sub_prime_cpow_neg_ne_zero hs p)]
+
 /-- Euler product (`∏'`) for `ArithmeticFunction.sqfree` on $\mathrm{Re}(s) > 1$. -/
 theorem LSeries_sqfree_eulerProduct_tprod {s : ℂ} (hs : 1 < s.re) :
     ∏' p : Nat.Primes, (1 + (p : ℂ) ^ (-s)) = LSeries ↗sqfree s :=
   (LSeries_sqfree_eulerProduct_hasProd hs).tprod_eq
+
 private lemma coe_sqfree_eq_moebius_sq : (↗sqfree : ℕ → ℂ) = fun n ↦ (μ n : ℂ) ^ 2 :=
   funext complexCast_sqfree_apply
+
 /-- `L(μ^2, s)` converges absolutely if and only if $\mathrm{Re}(s) > 1$. -/
 theorem LSeriesSummable_moebius_sq_iff {s : ℂ} :
     LSeriesSummable (fun n ↦ (μ n : ℂ) ^ 2) s ↔ 1 < s.re := by
   rw [← coe_sqfree_eq_moebius_sq, LSeriesSummable_sqfree_iff]
+
 /-- The abscissa of absolute convergence of $n \mapsto \mu(n)^2$ is $1$. -/
 theorem abscissaOfAbsConv_moebius_sq : LSeries.abscissaOfAbsConv (fun n ↦ (μ n : ℂ) ^ 2) = 1 := by
   rw [← coe_sqfree_eq_moebius_sq, abscissaOfAbsConv_sqfree]
+
 /-- For $\mathrm{Re}(s) > 1$, $L(\mu^2, s) = \zeta(s) / \zeta(2 s)$. -/
 theorem LSeries_moebius_sq {s : ℂ} (hs : 1 < s.re) :
     LSeries (fun n ↦ (μ n : ℂ) ^ 2) s = riemannZeta s / riemannZeta (2 * s) := by
   rw [← coe_sqfree_eq_moebius_sq, LSeries_sqfree hs]
+
 /-- Euler product (`HasProd`) for $n \mapsto \mu(n)^2$ on $\mathrm{Re}(s) > 1$. -/
 theorem LSeries_moebius_sq_eulerProduct_hasProd {s : ℂ} (hs : 1 < s.re) :
     HasProd (fun p : Nat.Primes ↦ 1 + (p : ℂ) ^ (-s)) (LSeries (fun n ↦ (μ n : ℂ) ^ 2) s) := by
   rw [← coe_sqfree_eq_moebius_sq]; exact LSeries_sqfree_eulerProduct_hasProd hs
+
 /-- Euler product (`∏'`) for $n \mapsto \mu(n)^2$ on $\mathrm{Re}(s) > 1$. -/
 theorem LSeries_moebius_sq_eulerProduct_tprod {s : ℂ} (hs : 1 < s.re) :
     ∏' p : Nat.Primes, (1 + (p : ℂ) ^ (-s)) = LSeries (fun n ↦ (μ n : ℂ) ^ 2) s :=
   (LSeries_moebius_sq_eulerProduct_hasProd hs).tprod_eq
+
 /-- `L(dedekindPsi, s)` converges absolutely if and only if $\mathrm{Re}(s) > 2$. -/
 theorem LSeriesSummable_dedekindPsi_iff {s : ℂ} : LSeriesSummable ↗dedekindPsi s ↔ 2 < s.re := by
   refine ⟨fun hpsi ↦ ?_, fun hs ↦ ?_⟩
@@ -667,11 +719,13 @@ theorem LSeriesSummable_dedekindPsi_iff {s : ℂ} : LSeriesSummable ↗dedekindP
       (LSeriesSummable_pow_iff.mpr (by norm_num; linarith))
       (LSeriesSummable_sqfree_iff.mpr (by linarith))
     rwa [← natCoe_mul, pow_one_eq_id, ← dedekindPsi_def] at hmul
+
 /-- The abscissa of absolute convergence of Dedekind's psi function `dedekindPsi` is $2$. -/
 theorem abscissaOfAbsConv_dedekindPsi : LSeries.abscissaOfAbsConv ↗dedekindPsi = 2 := by
   simpa only [LSeries.abscissaOfAbsConv, LSeriesSummable_dedekindPsi_iff, Complex.ofReal_re,
     Set.Ioi_def, EReal.image_coe_Ioi] using
     (csInf_Ioo (EReal.coe_lt_top (2 : ℝ))).trans (by norm_cast)
+
 /-- For $\mathrm{Re}(s) > 2$, $L(\psi, s) = \zeta(s)\,\zeta(s - 1) / \zeta(2 s)$. -/
 theorem LSeries_dedekindPsi {s : ℂ} (hs : 2 < s.re) :
     LSeries ↗dedekindPsi s = riemannZeta s * riemannZeta (s - 1) / riemannZeta (2 * s) := by
@@ -697,6 +751,7 @@ theorem LSeries_dedekindPsi_eulerProduct_hasProd {s : ℂ} (hs : 2 < s.re) :
       (riemannZeta s / riemannZeta (2 * s)) * riemannZeta (s - 1) by ring, ← LSeries_sqfree h1]
   exact ((LSeries_sqfree_eulerProduct_hasProd h1).mul
     (riemannZeta_eulerProduct_hasProd hs1)).congr_fun fun _ ↦ by rw [neg_sub, div_eq_mul_inv]
+
 /-- Euler product (`∏'`) for Dedekind's psi function $\psi$ on $\mathrm{Re}(s) > 2$. -/
 theorem LSeries_dedekindPsi_eulerProduct_tprod {s : ℂ} (hs : 2 < s.re) :
     ∏' p : Nat.Primes, (1 + (p : ℂ) ^ (-s)) / (1 - (p : ℂ) ^ (1 - s)) = LSeries ↗dedekindPsi s :=
@@ -713,18 +768,22 @@ theorem LSeries_sqfree_two : LSeries ↗sqfree 2 = 15 / (Real.pi : ℂ) ^ 2 := b
   rw [LSeries_sqfree (by norm_num), show (2 : ℂ) * 2 = 4 by norm_num,
     riemannZeta_two, riemannZeta_four]
   field_simp; ring
+
 /-- Convergent special value $L(\mu^2, 2) = 15 / \pi^2$. -/
 theorem LSeries_moebius_sq_two : LSeries (fun n ↦ (μ n : ℂ) ^ 2) 2 = 15 / (Real.pi : ℂ) ^ 2 := by
   rw [← coe_sqfree_eq_moebius_sq, LSeries_sqfree_two]
+
 /-- Convergent special value $L(\lambda, 2) = \pi^2 / 15$. -/
 theorem LSeries_liouville_two : LSeries ↗liouville 2 = (Real.pi : ℂ) ^ 2 / 15 := by
   have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [LSeries_liouville (by norm_num), show (2 : ℂ) * 2 = 4 by norm_num,
     riemannZeta_four, riemannZeta_two]
   field_simp; ring
+
 /-- Convergent special value $L(\varphi, 3) = \zeta(2) / \zeta(3)$. -/
 theorem LSeries_totient_three : LSeries ↗totient 3 = riemannZeta 2 / riemannZeta 3 := by
   rw [LSeries_totient (by norm_num), show (3 : ℂ) - 1 = 2 by norm_num]
+
 /-- Convergent special value $L(\psi, 3) = \zeta(3)\,\zeta(2) / \zeta(6)$. -/
 theorem LSeries_dedekindPsi_three :
     LSeries ↗dedekindPsi 3 = riemannZeta 3 * riemannZeta 2 / riemannZeta 6 := by
@@ -735,12 +794,15 @@ theorem LSeries_dedekindPsi_three :
 theorem sqfree_six : sqfree 6 = 1 := by
   rw [show (6 : ℕ) = 2 * 3 by norm_num, isMultiplicative_sqfree.map_mul_of_coprime (by decide),
     sqfree_apply_prime Nat.prime_two, sqfree_apply_prime Nat.prime_three, mul_one]
+
 /-- Composite negative witness: $4 = 2^2$ is not squarefree, so $\mathrm{sqfree}(4) = 0$. -/
 theorem sqfree_four : sqfree 4 = 0 := by
   simpa using sqfree_apply_prime_pow Nat.prime_two (e := 2) (by decide)
+
 /-- Positive witness for `ArithmeticFunction.isSquareInd`: $\mathbf{1}_{\square}(4) = 1$. -/
 theorem isSquareInd_four : isSquareInd 4 = 1 := by
   rw [isSquareInd_apply, ite_eq_left ⟨by decide, ⟨2, by decide⟩⟩]
+
 /-- Negative witness for `ArithmeticFunction.isSquareInd`: $\mathbf{1}_{\square}(6) = 0$. -/
 theorem isSquareInd_six : isSquareInd 6 = 0 := by
   rw [isSquareInd_apply, ite_eq_right]
@@ -751,6 +813,7 @@ theorem isSquareInd_six : isSquareInd 6 = 0 := by
 /-- Boundary non-summability witness: $L(\mathrm{sqfree}, 1)$ does not converge absolutely. -/
 theorem not_LSeriesSummable_sqfree_one : ¬ LSeriesSummable ↗sqfree 1 := by
   rw [LSeriesSummable_sqfree_iff]; norm_num
+
 /-- Boundary non-summability witness: $L(\psi, 2)$ does not converge absolutely. -/
 theorem not_LSeriesSummable_dedekindPsi_two : ¬ LSeriesSummable ↗dedekindPsi 2 := by
   rw [LSeriesSummable_dedekindPsi_iff]; norm_num

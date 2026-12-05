@@ -69,44 +69,55 @@ variable {ι α β H : Type*}
 
 /-- The graph $\mathrm{gra}(A) = \{(x, u) \mid u \in A(x)\}$ of a set-valued operator $A$. -/
 def graph (A : α → Set β) : Set (α × β) := {p | p.2 ∈ A p.1}
+
 /-- Definitional unfolding of `MonotoneOperator.graph`. -/
 theorem graph_def (A : α → Set β) : graph A = {p | p.2 ∈ A p.1} := rfl
+
 /-- Membership characterization for `MonotoneOperator.graph`. -/
 @[simp, grind =] theorem mem_graph_iff {A : α → Set β} {p : α × β} :
     p ∈ graph A ↔ p.2 ∈ A p.1 := Iff.rfl
 
 /-- The zero set $\mathrm{zer}(A) = \{x \mid 0 \in A(x)\}$ of $A$. -/
 def zeroSet [Zero β] (A : α → Set β) : Set α := {x | (0 : β) ∈ A x}
+
 /-- Definitional unfolding of `MonotoneOperator.zeroSet`. -/
 theorem zeroSet_def [Zero β] (A : α → Set β) : zeroSet A = {x | (0 : β) ∈ A x} := rfl
+
 /-- Membership characterization for `MonotoneOperator.zeroSet`. -/
 @[simp, grind =] theorem mem_zeroSet_iff [Zero β] {A : α → Set β} {x : α} :
     x ∈ zeroSet A ↔ (0 : β) ∈ A x := Iff.rfl
 
 /-- Lift of a single-valued operator $B : \alpha \to \beta$ to $x \mapsto \{B(x)\}$. -/
 def ofFun (B : α → β) (x : α) : Set β := {B x}
+
 /-- Definitional unfolding of `MonotoneOperator.ofFun`. -/
 theorem ofFun_def (B : α → β) (x : α) : ofFun B x = {B x} := rfl
+
 /-- Membership characterization for `MonotoneOperator.ofFun`. -/
 @[simp, grind =] theorem mem_ofFun_iff {B : α → β} {x : α} {u : β} :
     u ∈ ofFun B x ↔ u = B x := Iff.rfl
+
 /-- The zero set of `ofFun B` is `{x | B x = 0}`. -/
 @[simp] theorem zeroSet_ofFun [Zero β] (B : α → β) : zeroSet (ofFun B) = {x | B x = 0} := by
   ext x; simp [eq_comm]
 
 /-- Pointwise Minkowski sum $(A + B)(x) = \{u + v \mid u \in A(x),\, v \in B(x)\}$. -/
 def opAdd [Add β] (A B : α → Set β) (x : α) : Set β := {w | ∃ u ∈ A x, ∃ v ∈ B x, u + v = w}
+
 /-- Definitional unfolding of `MonotoneOperator.opAdd`. -/
 theorem opAdd_def [Add β] (A B : α → Set β) (x : α) :
     opAdd A B x = {w | ∃ u ∈ A x, ∃ v ∈ B x, u + v = w} := rfl
+
 /-- Membership characterization for `MonotoneOperator.opAdd`. -/
 @[simp, grind =] theorem mem_opAdd_iff [Add β] {A B : α → Set β} {x : α} {w : β} :
     w ∈ opAdd A B x ↔ ∃ u ∈ A x, ∃ v ∈ B x, u + v = w := Iff.rfl
+
 /-- Pointwise addition of set-valued operators is commutative. -/
 theorem opAdd_comm [AddCommMagma β] (A B : α → Set β) : opAdd A B = opAdd B A := by
   funext x; ext w; simp only [mem_opAdd_iff]
   exact ⟨fun ⟨u, hu, v, hv, h⟩ ↦ ⟨v, hv, u, hu, (add_comm v u).trans h⟩,
     fun ⟨v, hv, u, hu, h⟩ ↦ ⟨u, hu, v, hv, (add_comm u v).trans h⟩⟩
+
 /-- Pointwise addition of set-valued operators is associative. -/
 theorem opAdd_assoc [AddSemigroup β] (A B C : α → Set β) :
     opAdd (opAdd A B) C = opAdd A (opAdd B C) := by
@@ -115,30 +126,37 @@ theorem opAdd_assoc [AddSemigroup β] (A B C : α → Set β) :
     exact ⟨u, hu, v + z, ⟨v, hv, z, hz, rfl⟩, (add_assoc u v z).symm⟩
   · rintro ⟨u, hu, _, ⟨v, hv, z, hz, rfl⟩, rfl⟩
     exact ⟨u + v, ⟨u, hu, v, hv, rfl⟩, z, hz, add_assoc u v z⟩
+
 /-- Pointwise sum of two single-valued operators agrees with `ofFun` of their pointwise sum. -/
 @[simp] theorem opAdd_ofFun [Add β] (B C : α → β) :
     opAdd (ofFun B) (ofFun C) = ofFun (fun x ↦ B x + C x) := by funext x; ext w; simp [eq_comm]
 
 /-- Pointwise scalar multiple $(c A)(x) = \{c \cdot u \mid u \in A(x)\}$. -/
 def opSmul [SMul ℝ β] (c : ℝ) (A : α → Set β) (x : α) : Set β := (c • ·) '' A x
+
 /-- Definitional unfolding of `MonotoneOperator.opSmul`. -/
 theorem opSmul_def [SMul ℝ β] (c : ℝ) (A : α → Set β) (x : α) :
     opSmul c A x = (c • ·) '' A x := rfl
+
 /-- Membership characterization for `MonotoneOperator.opSmul`. -/
 @[simp, grind =] theorem mem_opSmul_iff [SMul ℝ β] {c : ℝ} {A : α → Set β} {x : α} {w : β} :
     w ∈ opSmul c A x ↔ ∃ u ∈ A x, c • u = w := Iff.rfl
+
 /-- Scaling a set-valued operator by `1` leaves it unchanged. -/
 @[simp] theorem opSmul_one [MulAction ℝ β] (A : α → Set β) : opSmul (1 : ℝ) A = A := by
   funext x; ext w; simp
+
 /-- Associativity of scalar multiplication on set-valued operators. -/
 theorem opSmul_smul [MulAction ℝ β] (a b : ℝ) (A : α → Set β) :
     opSmul a (opSmul b A) = opSmul (a * b) A := by
   funext x; ext w; simp only [mem_opSmul_iff]; constructor
   · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩; exact ⟨u, hu, mul_smul a b u⟩
   · rintro ⟨u, hu, rfl⟩; exact ⟨b • u, ⟨u, hu, rfl⟩, (mul_smul a b u).symm⟩
+
 /-- Scaling `ofFun B` by `c` agrees with `ofFun (fun x ↦ c • B x)`. -/
 @[simp] theorem opSmul_ofFun [SMul ℝ β] (c : ℝ) (B : α → β) :
     opSmul c (ofFun B) = ofFun (fun x ↦ c • B x) := by funext x; ext w; simp [eq_comm]
+
 /-- Nonzero scalar multiplication preserves the zero set of a set-valued operator. -/
 theorem zeroSet_opSmul [AddCommGroup β] [Module ℝ β] {c : ℝ} (hc : c ≠ 0) (A : α → Set β) :
     zeroSet (opSmul c A) = zeroSet A := by
@@ -148,27 +166,34 @@ theorem zeroSet_opSmul [AddCommGroup β] [Module ℝ β] {c : ℝ} (hc : c ≠ 0
 
 /-- The relational inverse $A^{-1}(y) = \{x \mid y \in A(x)\}$ of $A$. -/
 def opInv (A : α → Set β) (y : β) : Set α := {x | y ∈ A x}
+
 /-- Definitional unfolding of `MonotoneOperator.opInv`. -/
 theorem opInv_def (A : α → Set β) (y : β) : opInv A y = {x | y ∈ A x} := rfl
+
 /-- Membership characterization for `MonotoneOperator.opInv`. -/
 @[simp, grind =] theorem mem_opInv_iff {A : α → Set β} {y : β} {x : α} :
     x ∈ opInv A y ↔ y ∈ A x := Iff.rfl
+
 /-- Relational inversion is an involution on set-valued operators. -/
 @[simp] theorem opInv_opInv (A : α → Set β) : opInv (opInv A) = A := rfl
 
 /-- Finite pointwise sum $\bigl(\sum_{i \in s} A_i\bigr)(x)$ of set-valued operators. -/
 def opSum [AddCommMonoid β] (s : Finset ι) (A : ι → α → Set β) (x : α) : Set β :=
   {w | ∃ u : ι → β, (∀ i ∈ s, u i ∈ A i x) ∧ ∑ i ∈ s, u i = w}
+
 /-- Definitional unfolding of `MonotoneOperator.opSum`. -/
 theorem opSum_def [AddCommMonoid β] (s : Finset ι) (A : ι → α → Set β) (x : α) :
     opSum s A x = {w | ∃ u : ι → β, (∀ i ∈ s, u i ∈ A i x) ∧ ∑ i ∈ s, u i = w} := rfl
+
 /-- Membership characterization for `MonotoneOperator.opSum`. -/
 @[simp, grind =] theorem mem_opSum_iff [AddCommMonoid β] {s : Finset ι} {A : ι → α → Set β}
     {x : α} {w : β} : w ∈ opSum s A x ↔ ∃ u : ι → β, (∀ i ∈ s, u i ∈ A i x) ∧ ∑ i ∈ s, u i = w :=
   Iff.rfl
+
 /-- The empty pointwise sum of set-valued operators is the constant `{0}` operator. -/
 @[simp] theorem opSum_empty [AddCommMonoid β] (A : ι → α → Set β) (x : α) :
     opSum (∅ : Finset ι) A x = {0} := by ext w; simp [eq_comm]
+
 /-- A singleton pointwise sum of set-valued operators recovers the single operator. -/
 @[simp] theorem opSum_singleton [AddCommMonoid β] (i : ι) (A : ι → α → Set β) (x : α) :
     opSum ({i} : Finset ι) A x = A i x := by
@@ -178,12 +203,15 @@ theorem opSum_def [AddCommMonoid β] (s : Finset ι) (A : ι → α → Set β) 
 /-- Coordinatewise $L^2$-product operator on `PiLp 2 (fun _ : ι ↦ H)`. -/
 def prodOp (A : ι → H → Set H) (x : PiLp 2 (fun _ : ι ↦ H)) : Set (PiLp 2 (fun _ : ι ↦ H)) :=
   {u | ∀ i, u i ∈ A i (x i)}
+
 /-- Definitional unfolding of `MonotoneOperator.prodOp`. -/
 theorem prodOp_def (A : ι → H → Set H) (x : PiLp 2 (fun _ : ι ↦ H)) :
     prodOp A x = {u | ∀ i, u i ∈ A i (x i)} := rfl
+
 /-- Membership characterization for `MonotoneOperator.prodOp`. -/
 @[simp, grind =] theorem mem_prodOp_iff {A : ι → H → Set H} {x u : PiLp 2 (fun _ : ι ↦ H)} :
     u ∈ prodOp A x ↔ ∀ i, u i ∈ A i (x i) := Iff.rfl
+
 /-- A point belongs to `zeroSet (prodOp A)` iff each coordinate belongs to `zeroSet (A i)`. -/
 theorem mem_zeroSet_prodOp_iff [AddCommGroup H] {A : ι → H → Set H}
     {x : PiLp 2 (fun _ : ι ↦ H)} : x ∈ zeroSet (prodOp A) ↔ ∀ i, x i ∈ zeroSet (A i) := Iff.rfl
@@ -200,9 +228,11 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 if $\langle x - y, u - v \rangle \ge 0$ for all $(x, u), (y, v) \in \mathrm{gra}(A)$. -/
 def IsSetMonotone (A : H → Set H) : Prop :=
   ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → 0 ≤ ⟪x - y, u - v⟫_ℝ
+
 /-- Definitional unfolding of `MonotoneOperator.IsSetMonotone`. -/
 theorem isSetMonotone_def (A : H → Set H) :
     IsSetMonotone A ↔ ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → 0 ≤ ⟪x - y, u - v⟫_ℝ := Iff.rfl
+
 /-- Unfolding characterization of `MonotoneOperator.IsSetMonotone`. -/
 @[simp, grind =]
 theorem isSetMonotone_iff {A : H → Set H} :
@@ -212,11 +242,13 @@ theorem isSetMonotone_iff {A : H → Set H} :
 and every pair $(x, u)$ monotonically related to $\mathrm{gra}(A)$ belongs to $\mathrm{gra}(A)$. -/
 def IsMaximalMonotone (A : H → Set H) : Prop :=
   IsSetMonotone A ∧ ∀ x u : H, (∀ ⦃y v : H⦄, v ∈ A y → 0 ≤ ⟪x - y, u - v⟫_ℝ) → u ∈ A x
+
 /-- Definitional unfolding of `MonotoneOperator.IsMaximalMonotone`. -/
 theorem isMaximalMonotone_def (A : H → Set H) :
     IsMaximalMonotone A ↔
       IsSetMonotone A ∧ ∀ x u : H, (∀ ⦃y v : H⦄, v ∈ A y → 0 ≤ ⟪x - y, u - v⟫_ℝ) → u ∈ A x :=
   Iff.rfl
+
 /-- Unfolding characterization of `MonotoneOperator.IsMaximalMonotone`. -/
 @[grind =]
 theorem isMaximalMonotone_iff {A : H → Set H} :
@@ -227,10 +259,12 @@ theorem isMaximalMonotone_iff {A : H → Set H} :
 /-- Every maximally monotone operator is monotone. -/
 theorem IsMaximalMonotone.isSetMonotone {A : H → Set H} (hA : IsMaximalMonotone A) :
     IsSetMonotone A := hA.1
+
 /-- Maximality criterion: if `(x, u)` is monotonically related to every pair in `graph A`, then
 `u ∈ A x`. -/
 theorem IsMaximalMonotone.mem_of_monotone {A : H → Set H} (hA : IsMaximalMonotone A)
     {x u : H} (h : ∀ ⦃y v : H⦄, v ∈ A y → 0 ≤ ⟪x - y, u - v⟫_ℝ) : u ∈ A x := hA.2 x u h
+
 /-- Every maximally monotone operator on a real inner product space has a nonempty graph. -/
 theorem IsMaximalMonotone.graph_nonempty {A : H → Set H} (hA : IsMaximalMonotone A) :
     (graph A).Nonempty := by
@@ -672,12 +706,14 @@ noncomputable def resolvent {H : Type*} [AddCommMonoid H] [Module ℝ H]
     (A : H → Set H) (γ : ℝ) (y : H) : H := by
   classical
   exact if h : ∃ x : H, ∃ u ∈ A x, x + γ • u = y then Classical.choose h else 0
+
 /-- Definitional unfolding of `MonotoneOperator.resolvent`. -/
 theorem resolvent_def {H : Type*} [AddCommMonoid H] [Module ℝ H]
     (A : H → Set H) (γ : ℝ) (y : H) :
     resolvent A γ y = by
       classical
       exact if h : ∃ x : H, ∃ u ∈ A x, x + γ • u = y then Classical.choose h else 0 := rfl
+
 /-- Totalized-value guard: when no solution $x$ to $y \in x + \gamma A(x)$ exists, `resolvent`
 returns `0`. -/
 theorem resolvent_eq_zero_of_not_exists {H : Type*} [AddCommMonoid H] [Module ℝ H]
@@ -685,6 +721,7 @@ theorem resolvent_eq_zero_of_not_exists {H : Type*} [AddCommMonoid H] [Module �
     resolvent A γ y = 0 := by
   classical
   rw [resolvent_def, dite_eq_right_of_eq_false (eq_false h)]
+
 /-- Whenever a solution to $y \in x + \gamma A(x)$ exists, `resolvent A γ y` satisfies the
 resolvent inclusion. -/
 theorem resolvent_spec_of_exists {H : Type*} [AddCommMonoid H] [Module ℝ H]
@@ -702,6 +739,7 @@ theorem IsMaximalMonotone.resolvent_spec {A : H → Set H} (hA : IsMaximalMonoto
     {γ : ℝ} (hγ : 0 < γ) (y : H) :
     ∃ u ∈ A (resolvent A γ y), resolvent A γ y + γ • u = y :=
   resolvent_spec_of_exists (hA.existsUnique_resolvent_eq hγ y).exists
+
 /-- Explicit inclusion $\gamma^{-1}(y - J_{\gamma A}(y)) \in A(J_{\gamma A}(y))$ for $\gamma > 0$.
 -/
 theorem IsMaximalMonotone.sub_resolvent_mem {A : H → Set H} (hA : IsMaximalMonotone A)
@@ -709,6 +747,7 @@ theorem IsMaximalMonotone.sub_resolvent_mem {A : H → Set H} (hA : IsMaximalMon
     γ⁻¹ • (y - resolvent A γ y) ∈ A (resolvent A γ y) := by
   obtain ⟨u, hu, heq⟩ := hA.resolvent_spec hγ y
   rw [(eq_sub_of_add_eq' heq).symm, inv_smul_smul₀ hγ.ne']; exact hu
+
 /-- Characterization of `resolvent A γ y` for maximally monotone $A$ and $\gamma > 0$:
 $x = J_{\gamma A}(y) \iff y \in x + \gamma A(x)$. -/
 theorem IsMaximalMonotone.eq_resolvent_iff {A : H → Set H} (hA : IsMaximalMonotone A)
@@ -717,6 +756,7 @@ theorem IsMaximalMonotone.eq_resolvent_iff {A : H → Set H} (hA : IsMaximalMono
   refine ⟨fun h ↦ h ▸ hA.resolvent_spec hγ y, fun hx ↦ ?_⟩
   obtain ⟨_, -, huniq⟩ := hA.existsUnique_resolvent_eq hγ y
   exact (huniq x hx).trans (huniq (resolvent A γ y) (hA.resolvent_spec hγ y)).symm
+
 /-- Inclusion characterization of `resolvent A γ y` for maximally monotone $A$ and $\gamma > 0$:
 $x = J_{\gamma A}(y) \iff \gamma^{-1}(y - x) \in A(x)$. -/
 theorem IsMaximalMonotone.eq_resolvent_iff_mem {A : H → Set H} (hA : IsMaximalMonotone A)
@@ -725,6 +765,7 @@ theorem IsMaximalMonotone.eq_resolvent_iff_mem {A : H → Set H} (hA : IsMaximal
   rw [hA.eq_resolvent_iff hγ]
   exact ⟨fun ⟨u, hu, h⟩ ↦ by rw [← h, add_sub_cancel_left, inv_smul_smul₀ hγ.ne']; exact hu,
     fun hmem ↦ ⟨γ⁻¹ • (y - x), hmem, by rw [smul_inv_smul₀ hγ.ne', add_sub_cancel]⟩⟩
+
 /-- For every maximally monotone operator $A$ on a real Hilbert space and $\gamma > 0$, the
 resolvent `resolvent A γ` is firmly nonexpansive. -/
 theorem IsMaximalMonotone.isFirmlyNonexpansive_resolvent {A : H → Set H}
@@ -738,17 +779,20 @@ theorem IsMaximalMonotone.isFirmlyNonexpansive_resolvent {A : H → Set H}
     real_inner_smul_right] at hmono
   have hnn := nonneg_of_mul_nonneg_right hmono (inv_pos.mpr hγ)
   rw [inner_sub_right, real_inner_self_eq_norm_sq] at hnn; linarith
+
 /-- Fixed points of `resolvent A γ` ($\gamma > 0$) are precisely the zeros of $A$. -/
 theorem IsMaximalMonotone.isFixedPt_resolvent_iff {A : H → Set H}
     (hA : IsMaximalMonotone A) {γ : ℝ} (hγ : 0 < γ) {x : H} :
     resolvent A γ x = x ↔ x ∈ zeroSet A := by
   rw [eq_comm, hA.eq_resolvent_iff_mem hγ]; simp
+
 /-- For maximally monotone $A$ and $\gamma > 0$, `Function.fixedPoints (resolvent A γ) = zeroSet A`.
 -/
 theorem IsMaximalMonotone.fixedPoints_resolvent {A : H → Set H}
     (hA : IsMaximalMonotone A) {γ : ℝ} (hγ : 0 < γ) :
     Function.fixedPoints (resolvent A γ) = zeroSet A :=
   Set.ext fun _ ↦ hA.isFixedPt_resolvent_iff hγ
+
 /-- For nonempty closed convex $C \subseteq H$ and $\gamma > 0$, the resolvent of
 `VariationalAnalysis.convexNormalCone C` is `Metric.nearestPointProj C`. -/
 theorem resolvent_convexNormalCone_eq_nearestPointProj {C : Set H}
@@ -827,6 +871,7 @@ section Witnesses
 theorem isSetMonotone_ofFun_id {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
     IsSetMonotone (ofFun (id : H → H)) :=
   isSetMonotone_ofFun_iff.mpr fun _ _ ↦ by simp
+
 /-- On any nontrivial real inner product space, `ofFun (-id)` is not monotone. -/
 theorem not_isSetMonotone_ofFun_neg {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [Nontrivial H] : ¬ IsSetMonotone (ofFun (fun x : H ↦ -x)) := by
@@ -834,35 +879,42 @@ theorem not_isSetMonotone_ofFun_neg {H : Type*} [NormedAddCommGroup H] [InnerPro
   have hineq : 0 ≤ ⟪x - 0, -x - (-0)⟫_ℝ := h (x := x) (y := 0) rfl rfl
   simp only [sub_zero, neg_zero, inner_neg_right, real_inner_self_eq_norm_sq, neg_nonneg] at hineq
   linarith [sq_pos_of_pos (norm_pos_iff.mpr hx)]
+
 /-- The identity operator `ofFun id` is maximally monotone on any real inner product space. -/
 theorem isMaximalMonotone_ofFun_id {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
     IsMaximalMonotone (ofFun (id : H → H)) :=
   isMaximalMonotone_ofFun_of_continuous (isSetMonotone_ofFun_iff.mp isSetMonotone_ofFun_id)
     continuous_id
+
 /-- The empty-graph operator `fun _ ↦ ∅` is vacuously monotone. -/
 theorem isSetMonotone_empty {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
     IsSetMonotone (fun _ : H ↦ (∅ : Set H)) := fun _ _ _ _ hu ↦ False.elim hu
+
 /-- The empty-graph operator `fun _ ↦ ∅` is not maximally monotone. -/
 theorem not_isMaximalMonotone_empty {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
     ¬ IsMaximalMonotone (fun _ : H ↦ (∅ : Set H)) := fun h ↦
   let ⟨⟨_, _⟩, hmem⟩ := h.graph_nonempty; False.elim hmem
+
 /-- Nontrivial positive witness for `IsSetMonotone`. -/
 theorem exists_nontrivial_isSetMonotone (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [Nontrivial H] :
     ∃ A : H → Set H, (∃ x : H, x ≠ 0 ∧ x ∈ A x) ∧ IsSetMonotone A :=
   let ⟨x, hx⟩ := exists_ne (0 : H)
   ⟨ofFun id, ⟨x, hx, rfl⟩, isSetMonotone_ofFun_id⟩
+
 /-- Nontrivial negative witness for `IsSetMonotone`. -/
 theorem exists_nontrivial_not_isSetMonotone (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [Nontrivial H] :
     ∃ A : H → Set H, (graph A).Nonempty ∧ ¬ IsSetMonotone A :=
   ⟨ofFun (fun x : H ↦ -x), ⟨(0, 0), by simp⟩, not_isSetMonotone_ofFun_neg⟩
+
 /-- Nontrivial positive witness for `IsMaximalMonotone`. -/
 theorem exists_nontrivial_isMaximalMonotone (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [Nontrivial H] :
     ∃ A : H → Set H, (∃ x : H, x ≠ 0 ∧ x ∈ A x) ∧ IsMaximalMonotone A :=
   let ⟨x, hx⟩ := exists_ne (0 : H)
   ⟨ofFun id, ⟨x, hx, rfl⟩, isMaximalMonotone_ofFun_id⟩
+
 /-- Nontrivial sharpness witness separating `IsSetMonotone` from `IsMaximalMonotone`. -/
 theorem exists_nontrivial_isSetMonotone_not_isMaximalMonotone (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [Nontrivial H] :

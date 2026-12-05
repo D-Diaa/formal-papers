@@ -172,6 +172,7 @@ def evalProd : DSmoothMap (DSmoothMap X Y × X) Y :=
 /-- Underlying function of `evalProd`. -/
 theorem evalProd_def :
     ⇑(evalProd : DSmoothMap (DSmoothMap X Y × X) Y) = fun fx ↦ fx.1 fx.2 := rfl
+
 /-- Evaluating `evalProd` on `(f, x)` returns `f x`. -/
 @[simp, grind =] theorem evalProd_apply (fx : DSmoothMap X Y × X) :
     (evalProd : DSmoothMap (DSmoothMap X Y × X) Y) fx = fx.1 fx.2 := rfl
@@ -182,6 +183,7 @@ def evalAt (x : X) : DSmoothMap (DSmoothMap X Y) Y :=
 
 /-- Underlying function of `evalAt x`. -/
 theorem evalAt_def (x : X) : ⇑(evalAt x : DSmoothMap (DSmoothMap X Y) Y) = fun f ↦ f x := rfl
+
 /-- Evaluating `evalAt x` on `f` returns `f x`. -/
 @[simp, grind =] theorem evalAt_apply (x : X) (f : DSmoothMap X Y) : evalAt x f = f x := rfl
 
@@ -194,6 +196,7 @@ def compProd : DSmoothMap (DSmoothMap Y Z × DSmoothMap X Y) (DSmoothMap X Z) :=
 theorem compProd_def :
     ⇑(compProd : DSmoothMap (DSmoothMap Y Z × DSmoothMap X Y) (DSmoothMap X Z)) =
       fun gf ↦ gf.1.comp gf.2 := rfl
+
 /-- Evaluating `compProd` on `(g, f)` returns `g.comp f`. -/
 @[simp, grind =] theorem compProd_apply (gf : DSmoothMap Y Z × DSmoothMap X Y) :
     compProd gf = gf.1.comp gf.2 := rfl
@@ -205,6 +208,7 @@ def postcomp (g : DSmoothMap Y Z) : DSmoothMap (DSmoothMap X Y) (DSmoothMap X Z)
 /-- Underlying function of `postcomp g`. -/
 theorem postcomp_def (g : DSmoothMap Y Z) :
     ⇑(postcomp g : DSmoothMap (DSmoothMap X Y) (DSmoothMap X Z)) = fun f ↦ g.comp f := rfl
+
 /-- Evaluating `postcomp g` on `f` returns `g.comp f`. -/
 @[simp, grind =] theorem postcomp_apply (g : DSmoothMap Y Z) (f : DSmoothMap X Y) :
     postcomp g f = g.comp f := rfl
@@ -216,6 +220,7 @@ def precomp (f : DSmoothMap X Y) : DSmoothMap (DSmoothMap Y Z) (DSmoothMap X Z) 
 /-- Underlying function of `precomp f`. -/
 theorem precomp_def (f : DSmoothMap X Y) :
     ⇑(precomp f : DSmoothMap (DSmoothMap Y Z) (DSmoothMap X Z)) = fun g ↦ g.comp f := rfl
+
 /-- Evaluating `precomp f` on `g` returns `g.comp f`. -/
 @[simp, grind =] theorem precomp_apply (f : DSmoothMap X Y) (g : DSmoothMap Y Z) :
     precomp f g = g.comp f := rfl
@@ -228,6 +233,7 @@ def constMap : DSmoothMap Y (DSmoothMap X Y) :=
 
 /-- Underlying function of `constMap X`. -/
 theorem constMap_def : ⇑(constMap X : DSmoothMap Y (DSmoothMap X Y)) = const X := rfl
+
 /-- Evaluating `constMap X` at `y` returns the constant smooth map `const X y`. -/
 @[simp, grind =] theorem constMap_apply (y : Y) : constMap X y = const X y := rfl
 
@@ -254,6 +260,7 @@ def slice (f : DSmoothMap (X × Y) Z) (x : X) : DSmoothMap Y Z :=
 
 /-- Underlying function of `f.slice x`. -/
 theorem slice_def (f : DSmoothMap (X × Y) Z) (x : X) : ⇑(f.slice x) = fun y ↦ f (x, y) := rfl
+
 /-- Evaluating `f.slice x` at `y` returns `f (x, y)`. -/
 @[simp, grind =] theorem slice_apply (f : DSmoothMap (X × Y) Z) (x : X) (y : Y) :
     f.slice x y = f (x, y) := rfl
@@ -267,6 +274,7 @@ def curry (f : DSmoothMap (X × Y) Z) : DSmoothMap X (DSmoothMap Y Z) where
 
 /-- Underlying function of `f.curry`. -/
 theorem curry_def (f : DSmoothMap (X × Y) Z) : ⇑f.curry = f.slice := rfl
+
 /-- Evaluating `f.curry` at `x` and `y` returns `f (x, y)`. -/
 @[simp, grind =] theorem curry_apply (f : DSmoothMap (X × Y) Z) (x : X) (y : Y) :
     f.curry x y = f (x, y) := rfl
@@ -278,6 +286,7 @@ def uncurry (g : DSmoothMap X (DSmoothMap Y Z)) : DSmoothMap (X × Y) Z :=
 /-- Underlying function of `g.uncurry`. -/
 theorem uncurry_def (g : DSmoothMap X (DSmoothMap Y Z)) :
     ⇑g.uncurry = fun xy ↦ g xy.1 xy.2 := rfl
+
 /-- Evaluating `g.uncurry` at `p : X × Y` returns `g p.1 p.2`. -/
 @[simp, grind =] theorem uncurry_apply (g : DSmoothMap X (DSmoothMap Y Z)) (p : X × Y) :
     g.uncurry p = g p.1 p.2 := rfl
@@ -316,6 +325,7 @@ def curryDDiffeomorph : DSmoothMap (X × Y) Z ≃ᵈ DSmoothMap X (DSmoothMap Y 
 /-- Underlying function of `curryDDiffeomorph`. -/
 theorem curryDDiffeomorph_def :
     ⇑(curryDDiffeomorph : DSmoothMap (X × Y) Z ≃ᵈ DSmoothMap X (DSmoothMap Y Z)) = curry := rfl
+
 /-- Applying `curryDDiffeomorph` to `f` returns `f.curry`. -/
 @[simp, grind =] theorem curryDDiffeomorph_apply (f : DSmoothMap (X × Y) Z) :
     curryDDiffeomorph f = f.curry := rfl
@@ -347,6 +357,7 @@ def arrowCongr (eX : X₁ ≃ᵈ X₂) (eY : Y₁ ≃ᵈ Y₂) : DSmoothMap X₁
 /-- Underlying function of `eX.arrowCongr eY`. -/
 theorem arrowCongr_def (eX : X₁ ≃ᵈ X₂) (eY : Y₁ ≃ᵈ Y₂) :
     ⇑(eX.arrowCongr eY) = fun f ↦ (eY.toDSmoothMap.comp f).comp eX.symm.toDSmoothMap := rfl
+
 /-- Applying `eX.arrowCongr eY` conjugates `f` by `eX.symm` and `eY`. -/
 @[simp, grind =] theorem arrowCongr_apply (eX : X₁ ≃ᵈ X₂) (eY : Y₁ ≃ᵈ Y₂) (f : DSmoothMap X₁ Y₁) :
     eX.arrowCongr eY f = (eY.toDSmoothMap.comp f).comp eX.symm.toDSmoothMap := rfl
@@ -375,6 +386,7 @@ def evalZero : DSmoothMap (DSmoothPath X) X :=
 
 /-- Definitional unfolding of `evalZero` as `DSmoothMap.evalAt 0`. -/
 theorem evalZero_def : (evalZero : DSmoothMap (DSmoothPath X) X) = DSmoothMap.evalAt 0 := rfl
+
 /-- Evaluating `evalZero` on a smooth path `γ` returns `γ 0`. -/
 @[simp, grind =] theorem evalZero_apply (γ : DSmoothPath X) : evalZero γ = γ 0 := rfl
 
@@ -384,6 +396,7 @@ def evalOne : DSmoothMap (DSmoothPath X) X :=
 
 /-- Definitional unfolding of `evalOne` as `DSmoothMap.evalAt 1`. -/
 theorem evalOne_def : (evalOne : DSmoothMap (DSmoothPath X) X) = DSmoothMap.evalAt 1 := rfl
+
 /-- Evaluating `evalOne` on a smooth path `γ` returns `γ 1`. -/
 @[simp, grind =] theorem evalOne_apply (γ : DSmoothPath X) : evalOne γ = γ 1 := rfl
 
@@ -444,6 +457,7 @@ protected def refl (f : DSmoothMap X Y) : DSmoothHomotopy f f where
 /-- Underlying smooth map of `DSmoothHomotopy.refl f`. -/
 theorem refl_def (f : DSmoothMap X Y) :
     (DSmoothHomotopy.refl f).toDSmoothMap = f.comp DSmoothMap.snd := rfl
+
 /-- Evaluating `DSmoothHomotopy.refl f` at `(t, x)` returns `f x`. -/
 @[simp, grind =] theorem refl_apply (f : DSmoothMap X Y) (tx : ℝ × X) :
     DSmoothHomotopy.refl f tx = f tx.2 := rfl
@@ -460,6 +474,7 @@ theorem refl_def (f : DSmoothMap X Y) :
 /-- Underlying function of `H.symm`. -/
 theorem symm_def {f g : DSmoothMap X Y} (H : DSmoothHomotopy f g) :
     ⇑H.symm = fun tx ↦ H (1 - tx.1, tx.2) := rfl
+
 /-- Evaluating `H.symm` at `(t, x)` returns `H (1 - t, x)`. -/
 @[simp, grind =] theorem symm_apply {f g : DSmoothMap X Y} (H : DSmoothHomotopy f g)
     (tx : ℝ × X) : H.symm tx = H (1 - tx.1, tx.2) := rfl
@@ -545,6 +560,7 @@ def compRight {f₁ f₂ : DSmoothMap X Y} (H : DSmoothHomotopy f₁ f₂) (k : 
 /-- Underlying smooth map of `H.compRight k`. -/
 theorem compRight_def {f₁ f₂ : DSmoothMap X Y} (H : DSmoothHomotopy f₁ f₂) (k : DSmoothMap Z X) :
     (H.compRight k).toDSmoothMap = H.toDSmoothMap.comp ((DSmoothMap.id ℝ).prodMap k) := rfl
+
 /-- Evaluating `H.compRight k` at `(t, z)` returns `H (t, k z)`. -/
 @[simp, grind =] theorem compRight_apply {f₁ f₂ : DSmoothMap X Y} (H : DSmoothHomotopy f₁ f₂)
     (k : DSmoothMap Z X) (tz : ℝ × Z) : H.compRight k tz = H (tz.1, k tz.2) := rfl
@@ -560,6 +576,7 @@ def compLeft {f₁ f₂ : DSmoothMap X Y} (l : DSmoothMap Y Z) (H : DSmoothHomot
 /-- Underlying smooth map of `H.compLeft l`. -/
 theorem compLeft_def {f₁ f₂ : DSmoothMap X Y} (l : DSmoothMap Y Z) (H : DSmoothHomotopy f₁ f₂) :
     (H.compLeft l).toDSmoothMap = l.comp H.toDSmoothMap := rfl
+
 /-- Evaluating `H.compLeft l` at `tx` returns `l (H tx)`. -/
 @[simp, grind =] theorem compLeft_apply {f₁ f₂ : DSmoothMap X Y} (l : DSmoothMap Y Z)
     (H : DSmoothHomotopy f₁ f₂) (tx : ℝ × X) : H.compLeft l tx = l (H tx) := rfl

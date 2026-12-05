@@ -215,22 +215,26 @@ theorem eOscHolderSeminorm_id_Icc_eq_top {α ε₀ a b : ℝ} (hα : 1 < α) (h�
 theorem eOscHolderSeminorm_id_Icc_zero_one_eq_top {α ε₀ : ℝ} (hα : 1 < α) (hε₀ : 0 < ε₀) :
     eOscHolderSeminorm α ε₀ (id : ℝ → ℝ) (Icc 0 1) volume = ⊤ :=
   eOscHolderSeminorm_id_Icc_eq_top hα hε₀ zero_lt_one
+
 /-- For `1 < α`, `0 < ε₀`, and `a < b`, `id : ℝ → ℝ` does not belong to
 $H^{\alpha, 1}_{\varepsilon_0}([a, b], \mathrm{volume})$. -/
 theorem not_memOscHolder_id_Icc_of_one_lt {α ε₀ a b : ℝ} (hα : 1 < α) (hε₀ : 0 < ε₀)
     (hab : a < b) : ¬ MemOscHolder α ε₀ (id : ℝ → ℝ) (Icc a b) volume :=
   fun h ↦ h.eOscHolderSeminorm_ne_top (eOscHolderSeminorm_id_Icc_eq_top hα hε₀ hab)
+
 /-- For `1 < α` and `0 < ε₀`, `id : ℝ → ℝ` does not belong to
 $H^{\alpha, 1}_{\varepsilon_0}([0, 1], \mathrm{volume})$. -/
 theorem not_memOscHolder_id_Icc_zero_one_of_one_lt {α ε₀ : ℝ} (hα : 1 < α) (hε₀ : 0 < ε₀) :
     ¬ MemOscHolder α ε₀ (id : ℝ → ℝ) (Icc 0 1) volume :=
   not_memOscHolder_id_Icc_of_one_lt hα hε₀ zero_lt_one
+
 /-- **Sharp exponent threshold on `[a, b]`.** For `0 < ε₀`, `a < b`, and arbitrary `α : ℝ`,
 `MemOscHolder α ε₀ (id : ℝ → ℝ) (Set.Icc a b) volume ↔ α ≤ 1`. -/
 theorem memOscHolder_id_Icc_iff {α ε₀ a b : ℝ} (hε₀ : 0 < ε₀) (hab : a < b) :
     MemOscHolder α ε₀ (id : ℝ → ℝ) (Icc a b) volume ↔ α ≤ 1 :=
   ⟨fun h ↦ le_of_not_gt fun hα ↦ not_memOscHolder_id_Icc_of_one_lt hα hε₀ hab h,
     memOscHolder_id_Icc_of_le_one⟩
+
 /-- **Sharp exponent threshold on `[0, 1]`.** For `0 < ε₀` and arbitrary `α : ℝ` (in particular
 for `0 < α`), `MemOscHolder α ε₀ (id : ℝ → ℝ) (Set.Icc 0 1) volume ↔ α ≤ 1`. -/
 theorem memOscHolder_id_Icc_zero_one_iff {α ε₀ : ℝ} (hε₀ : 0 < ε₀) :

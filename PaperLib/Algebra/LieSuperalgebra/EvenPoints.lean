@@ -33,6 +33,7 @@ private def tensorPair (φ : M₁ →ₗ[R] M₂ →ₗ[R] M₃) (ψ : N₁ →�
     (fun _ _ _ ↦ TensorProduct.ext' fun _ _ ↦ by simp [TensorProduct.smul_tmul'])
     (fun _ _ _ ↦ TensorProduct.ext' fun _ _ ↦ by simp [TensorProduct.tmul_add])
     (fun _ _ _ ↦ TensorProduct.ext' fun _ _ ↦ by simp [TensorProduct.tmul_smul]))
+
 private def tensorScalarPair (φ : M₁ →ₗ[R] M₂ →ₗ[R] P) (β : N₁ →ₗ[R] N₂ →ₗ[R] R) :
     (M₁ ⊗[R] N₁) →ₗ[R] (M₂ ⊗[R] N₂) →ₗ[R] P :=
   TensorProduct.lift (LinearMap.mk₂ R
@@ -64,6 +65,7 @@ variable {R A L : Type*} [CommRing R] [AddCommGroup A] [Module R A]
   (𝒜 : ZMod 2 → Submodule R A) [AddCommMonoid L] [Module R L] (ℒ : ZMod 2 → Submodule R L)
 
 instance instInhabited : Inhabited (EvenPoints 𝒜 ℒ) := ⟨⟨0, 0⟩⟩
+
 instance instAddCommGroup : AddCommGroup (EvenPoints 𝒜 ℒ) :=
   { add X Y := ⟨X.1 + Y.1, X.2 + Y.2⟩, zero := ⟨0, 0⟩, neg X := ⟨-X.1, -X.2⟩,
     sub X Y := ⟨X.1 - Y.1, X.2 - Y.2⟩, nsmul n X := ⟨n • X.1, n • X.2⟩,
@@ -77,6 +79,7 @@ instance instAddCommGroup : AddCommGroup (EvenPoints 𝒜 ℒ) :=
     neg_add_cancel _ := by ext <;> exact neg_add_cancel _,
     add_comm _ _ := by ext <;> exact add_comm _ _,
     sub_eq_add_neg _ _ := by ext <;> exact sub_eq_add_neg _ _ }
+
 instance instModule : Module R (EvenPoints 𝒜 ℒ) :=
   { smul r X := ⟨r • X.1, r • X.2⟩, one_smul _ := by ext <;> exact one_smul _ _,
     mul_smul _ _ _ := by ext <;> exact mul_smul _ _ _, smul_zero _ := by ext <;> exact smul_zero _,
@@ -87,15 +90,22 @@ instance instModule : Module R (EvenPoints 𝒜 ℒ) :=
 section
 variable {𝒜 ℒ}
 @[simp, grind =] theorem zero_evenPart : (0 : EvenPoints 𝒜 ℒ).evenPart = 0 := by rfl
+
 @[simp, grind =] theorem zero_oddPart : (0 : EvenPoints 𝒜 ℒ).oddPart = 0 := by rfl
+
 @[simp, grind =] theorem add_evenPart (X Y : EvenPoints 𝒜 ℒ) :
     (X + Y).evenPart = X.evenPart + Y.evenPart := by rfl
+
 @[simp, grind =] theorem add_oddPart (X Y : EvenPoints 𝒜 ℒ) :
     (X + Y).oddPart = X.oddPart + Y.oddPart := by rfl
+
 @[simp, grind =] theorem neg_evenPart (X : EvenPoints 𝒜 ℒ) : (-X).evenPart = -X.evenPart := by rfl
+
 @[simp, grind =] theorem neg_oddPart (X : EvenPoints 𝒜 ℒ) : (-X).oddPart = -X.oddPart := by rfl
+
 @[simp, grind =] theorem smul_evenPart (r : R) (X : EvenPoints 𝒜 ℒ) :
     (r • X).evenPart = r • X.evenPart := by rfl
+
 @[simp, grind =] theorem smul_oddPart (r : R) (X : EvenPoints 𝒜 ℒ) :
     (r • X).oddPart = r • X.oddPart := by rfl
 end
@@ -103,30 +113,41 @@ end
 /-- Canonical `R`-linear injection of `↥(𝒜 0) ⊗[R] ↥(ℒ 0)` into `EvenPoints 𝒜 ℒ`. -/
 def inEven : ↥(𝒜 0) ⊗[R] ↥(ℒ 0) →ₗ[R] EvenPoints 𝒜 ℒ :=
   ⟨⟨fun t ↦ ⟨t, 0⟩, fun _ _ ↦ by ext <;> simp⟩, fun _ _ ↦ by ext <;> simp⟩
+
 /-- Canonical `R`-linear injection of `↥(𝒜 1) ⊗[R] ↥(ℒ 1)` into `EvenPoints 𝒜 ℒ`. -/
 def inOdd : ↥(𝒜 1) ⊗[R] ↥(ℒ 1) →ₗ[R] EvenPoints 𝒜 ℒ :=
   ⟨⟨fun t ↦ ⟨0, t⟩, fun _ _ ↦ by ext <;> simp⟩, fun _ _ ↦ by ext <;> simp⟩
+
 /-- Pure even-even tensor `a₀ ⊗ₜ x₀` inside `EvenPoints 𝒜 ℒ`. -/
 def tmulEven (a : ↥(𝒜 0)) (x : ↥(ℒ 0)) : EvenPoints 𝒜 ℒ := inEven 𝒜 ℒ (a ⊗ₜ[R] x)
+
 /-- Pure odd-odd tensor `a₁ ⊗ₜ x₁` inside `EvenPoints 𝒜 ℒ`. -/
 def tmulOdd (a : ↥(𝒜 1)) (x : ↥(ℒ 1)) : EvenPoints 𝒜 ℒ := inOdd 𝒜 ℒ (a ⊗ₜ[R] x)
+
 theorem tmulEven_def (a : ↥(𝒜 0)) (x : ↥(ℒ 0)) :
     tmulEven 𝒜 ℒ a x = inEven 𝒜 ℒ (a ⊗ₜ[R] x) := by rfl
+
 theorem tmulOdd_def (a : ↥(𝒜 1)) (x : ↥(ℒ 1)) :
     tmulOdd 𝒜 ℒ a x = inOdd 𝒜 ℒ (a ⊗ₜ[R] x) := by rfl
 
 section
 variable {𝒜 ℒ}
 @[simp, grind =] theorem inEven_apply (t : ↥(𝒜 0) ⊗[R] ↥(ℒ 0)) : inEven 𝒜 ℒ t = ⟨t, 0⟩ := by rfl
+
 @[simp, grind =] theorem inOdd_apply (t : ↥(𝒜 1) ⊗[R] ↥(ℒ 1)) : inOdd 𝒜 ℒ t = ⟨0, t⟩ := by rfl
+
 @[simp, grind =] theorem evenPart_tmulEven (a : ↥(𝒜 0)) (x : ↥(ℒ 0)) :
     (tmulEven 𝒜 ℒ a x).evenPart = a ⊗ₜ[R] x := by rfl
+
 @[simp, grind =] theorem oddPart_tmulEven (a : ↥(𝒜 0)) (x : ↥(ℒ 0)) :
     (tmulEven 𝒜 ℒ a x).oddPart = 0 := by rfl
+
 @[simp, grind =] theorem evenPart_tmulOdd (a : ↥(𝒜 1)) (x : ↥(ℒ 1)) :
     (tmulOdd 𝒜 ℒ a x).evenPart = 0 := by rfl
+
 @[simp, grind =] theorem oddPart_tmulOdd (a : ↥(𝒜 1)) (x : ↥(ℒ 1)) :
     (tmulOdd 𝒜 ℒ a x).oddPart = a ⊗ₜ[R] x := by rfl
+
 theorem inEven_evenPart_add_inOdd_oddPart (X : EvenPoints 𝒜 ℒ) :
     inEven 𝒜 ℒ X.evenPart + inOdd 𝒜 ℒ X.oddPart = X := by ext <;> simp
 
@@ -162,19 +183,24 @@ private def tmulG {i : ZMod 2} {a : A} (ha : a ∈ 𝒜 i) {x : L} (hx : x ∈ �
   if hi : i = 0 then tmulEven 𝒜 ℒ ⟨a, hi ▸ ha⟩ ⟨x, hi ▸ hx⟩
   else tmulOdd 𝒜 ℒ ⟨a, (eq_zero_or_eq_one i).resolve_left hi ▸ ha⟩
     ⟨x, (eq_zero_or_eq_one i).resolve_left hi ▸ hx⟩
+
 @[simp] private lemma tmulG_zero {a : A} (ha : a ∈ 𝒜 0) {x : L} (hx : x ∈ ℒ 0) :
     tmulG ha hx = tmulEven 𝒜 ℒ ⟨a, ha⟩ ⟨x, hx⟩ := by simp [tmulG]
+
 @[simp] private lemma tmulG_one {a : A} (ha : a ∈ 𝒜 1) {x : L} (hx : x ∈ ℒ 1) :
     tmulG ha hx = tmulOdd 𝒜 ℒ ⟨a, ha⟩ ⟨x, hx⟩ := by simp [tmulG]
+
 private lemma tmulG_eq {i j : ZMod 2} (h : i = j) {a a' : A} (ha : a ∈ 𝒜 i) (ha' : a' ∈ 𝒜 j)
     {x x' : L} (hx : x ∈ ℒ i) (hx' : x' ∈ ℒ j) (h1 : a = a') (h2 : x = x') :
     tmulG ha hx = tmulG ha' hx' := by subst h h1 h2; rfl
+
 private lemma tmulG_add_left {i : ZMod 2} {a a₁ a₂ : A} (ha : a ∈ 𝒜 i) (ha₁ : a₁ ∈ 𝒜 i)
     (ha₂ : a₂ ∈ 𝒜 i) {x : L} (hx : x ∈ ℒ i) (h : a = a₁ + a₂) :
     tmulG ha hx = tmulG ha₁ hx + tmulG ha₂ hx := by
   subst h; rcases eq_zero_or_eq_one i with rfl | rfl <;>
     { simp only [tmulG_zero, tmulG_one, tmulEven_def, tmulOdd_def, ← map_add]
       congr 1; rw [← TensorProduct.add_tmul]; rfl }
+
 private lemma tmulG_smul_left (s : ℤˣ) {i : ZMod 2} {a : A} (ha : a ∈ 𝒜 i)
     (hs : s • a ∈ 𝒜 i) {x : L} (hx : x ∈ ℒ i) : tmulG hs hx = s • tmulG ha hx := by
   rcases Int.units_eq_one_or s with rfl | rfl; · simp
@@ -183,6 +209,7 @@ private lemma tmulG_smul_left (s : ℤˣ) {i : ZMod 2} {a : A} (ha : a ∈ 𝒜 
     ext <;> simp only [neg_evenPart, neg_oddPart, evenPart_tmulEven, oddPart_tmulEven,
       evenPart_tmulOdd, oddPart_tmulOdd, neg_zero]
     rw [← TensorProduct.neg_tmul]; exact congrArg (· ⊗ₜ[R] _) (Subtype.ext (by simp)) }
+
 private lemma pure₂ (P : EvenPoints 𝒜 ℒ → EvenPoints 𝒜 ℒ → Prop)
     (hL : ∀ X₁ X₂ Y, P X₁ Y → P X₂ Y → P (X₁ + X₂) Y)
     (hR : ∀ X Y₁ Y₂, P X Y₁ → P X Y₂ → P X (Y₁ + Y₂))
@@ -198,6 +225,7 @@ private lemma pure₂ (P : EvenPoints 𝒜 ℒ → EvenPoints 𝒜 ℒ → Prop)
   | tmulEven a₀ x₀ => simpa only [tmulG_zero] using h1 0 a₀ a₀.2 x₀ x₀.2
   | tmulOdd a₁ x₁ => simpa only [tmulG_one] using h1 1 a₁ a₁.2 x₁ x₁.2
   | add _ _ h₁ h₂ => exact hL _ _ _ h₁ h₂
+
 private lemma pure₃ (P : EvenPoints 𝒜 ℒ → EvenPoints 𝒜 ℒ → EvenPoints 𝒜 ℒ → Prop)
     (hL : ∀ X₁ X₂ Y Z, P X₁ Y Z → P X₂ Y Z → P (X₁ + X₂) Y Z)
     (hM : ∀ X Y₁ Y₂ Z, P X Y₁ Z → P X Y₂ Z → P X (Y₁ + Y₂) Z)
@@ -230,10 +258,13 @@ private def mulTo {i j k : ZMod 2} (h : i + j = k) : ↥(𝒜 i) →ₗ[R] ↥(�
 
 /-- Left multiplication of `↥(𝒜 0)` on `↥(𝒜 1)` as an `R`-bilinear map. -/
 def evenMulOdd : ↥(𝒜 0) →ₗ[R] ↥(𝒜 1) →ₗ[R] ↥(𝒜 1) := mulTo 𝒜 (zero_add 1)
+
 @[simp, grind =] theorem coe_evenMulOdd_apply (a₀ : ↥(𝒜 0)) (a₁ : ↥(𝒜 1)) :
     (evenMulOdd 𝒜 a₀ a₁ : A) = (a₀ : A) * a₁ := by rfl
+
 @[simp, grind =] theorem evenMulOdd_one (a₁ : ↥(𝒜 1)) : evenMulOdd 𝒜 1 a₁ = a₁ := by
   ext; rw [coe_evenMulOdd_apply]; exact one_mul _
+
 @[simp, grind =] theorem evenMulOdd_mul (a₀ b₀ : ↥(𝒜 0)) (a₁ : ↥(𝒜 1)) :
     evenMulOdd 𝒜 (a₀ * b₀) a₁ = evenMulOdd 𝒜 a₀ (evenMulOdd 𝒜 b₀ a₁) := by ext; simp [mul_assoc]
 
@@ -254,10 +285,12 @@ instance instModuleGradeZero : Module ↥(𝒜 0) (EvenPoints 𝒜 ℒ) where
     rw [map_add, LinearMap.rTensor_add]; rfl }]
   zero_smul X := by ext : 1 <;> [exact zero_smul _ _; {
     change (evenMulOdd 𝒜 0).rTensor ↥(ℒ 1) X.2 = 0; rw [map_zero, LinearMap.rTensor_zero]; rfl }]
+
 instance instIsScalarTowerGradeZero : IsScalarTower R ↥(𝒜 0) (EvenPoints 𝒜 ℒ) where
   smul_assoc r a₀ X := by ext : 1 <;> [exact smul_assoc r a₀ X.evenPart; {
     change (evenMulOdd 𝒜 (r • a₀)).rTensor ↥(ℒ 1) X.2 = _
     rw [map_smul, LinearMap.rTensor_smul]; rfl }]
+
 instance instSMulCommClassGradeZero : SMulCommClass R ↥(𝒜 0) (EvenPoints 𝒜 ℒ) where
   smul_comm r a₀ X := by
     rw [← IsScalarTower.algebraMap_smul ↥(𝒜 0) r X,
@@ -267,17 +300,22 @@ section
 variable {𝒜 ℒ}
 @[simp, grind =] theorem gradeZero_smul_evenPart (a₀ : ↥(𝒜 0)) (X : EvenPoints 𝒜 ℒ) :
     (a₀ • X).evenPart = a₀ • X.evenPart := by rfl
+
 @[simp, grind =] theorem gradeZero_smul_oddPart (a₀ : ↥(𝒜 0)) (X : EvenPoints 𝒜 ℒ) :
     (a₀ • X).oddPart = (evenMulOdd 𝒜 a₀).rTensor ↥(ℒ 1) X.oddPart := by rfl
+
 @[simp, grind =] theorem gradeZero_smul_tmulEven (a₀ b₀ : ↥(𝒜 0)) (x₀ : ↥(ℒ 0)) :
     a₀ • tmulEven 𝒜 ℒ b₀ x₀ = tmulEven 𝒜 ℒ (a₀ * b₀) x₀ := by
   ext <;> simp [TensorProduct.smul_tmul']
+
 @[simp, grind =] theorem gradeZero_smul_tmulOdd (a₀ : ↥(𝒜 0)) (b₁ : ↥(𝒜 1)) (x₁ : ↥(ℒ 1)) :
     a₀ • tmulOdd 𝒜 ℒ b₁ x₁ = tmulOdd 𝒜 ℒ (evenMulOdd 𝒜 a₀ b₁) x₁ := by ext <;> simp
+
 private lemma gradeZero_smul_tmulG (c₀ : ↥(𝒜 0)) {i : ZMod 2} {a : A} (ha : a ∈ 𝒜 i) {x : L}
     (hx : x ∈ ℒ i) : c₀ • tmulG ha hx =
       tmulG (by simpa only [zero_add] using SetLike.mul_mem_graded c₀.2 ha) hx := by
   rcases eq_zero_or_eq_one i with rfl | rfl <;> simp <;> rfl
+
 omit [SetLike.GradedMonoid 𝒜] in
 private lemma tmulG_add_right {i : ZMod 2} {a : A} (ha : a ∈ 𝒜 i) {x x₁ x₂ : L}
     (hx : x ∈ ℒ i) (hx₁ : x₁ ∈ ℒ i) (hx₂ : x₂ ∈ ℒ i) (h : x = x₁ + x₂) :
@@ -285,6 +323,7 @@ private lemma tmulG_add_right {i : ZMod 2} {a : A} (ha : a ∈ 𝒜 i) {x x₁ x
   subst h; rcases eq_zero_or_eq_one i with rfl | rfl <;>
     { simp only [tmulG_zero, tmulG_one, tmulEven_def, tmulOdd_def, ← map_add]
       congr 1; rw [← TensorProduct.tmul_add]; rfl }
+
 omit [SetLike.GradedMonoid 𝒜] in
 private lemma tmulG_smul_right (s : ℤˣ) {i : ZMod 2} {a : A} (ha : a ∈ 𝒜 i) {x : L}
     (hx : x ∈ ℒ i) (hs : s • x ∈ ℒ i) : tmulG ha hs = s • tmulG ha hx := by
@@ -315,28 +354,34 @@ def bracketBilin : EvenPoints 𝒜 ℒ →ₗ[R] EvenPoints 𝒜 ℒ →ₗ[R] E
       brPiece 𝒜 ℒ (zero_add 1) X.1 Y.2 + brPiece 𝒜 ℒ (add_zero 1) X.2 Y.1⟩)
     (fun _ _ _ ↦ by ext <;> { simp; abel }) (fun _ _ _ ↦ by ext <;> simp [smul_sub, smul_add])
     (fun _ _ _ ↦ by ext <;> { simp; abel }) (fun _ _ _ ↦ by ext <;> simp [smul_sub, smul_add])
+
 instance instBracket : Bracket (EvenPoints 𝒜 ℒ) (EvenPoints 𝒜 ℒ) :=
   ⟨fun X Y ↦ bracketBilin 𝒜 ℒ X Y⟩
 
 section
 variable {𝒜 ℒ}
 theorem bracket_eq_bracketBilin (X Y : EvenPoints 𝒜 ℒ) : ⁅X, Y⁆ = bracketBilin 𝒜 ℒ X Y := by rfl
+
 @[simp, grind =] theorem bracketBilin_apply (X Y : EvenPoints 𝒜 ℒ) :
     bracketBilin 𝒜 ℒ X Y = ⁅X, Y⁆ := by rfl
+
 @[simp, grind =] theorem bracket_tmulEven_tmulEven (a₀ b₀ : ↥(𝒜 0)) (x₀ y₀ : ↥(ℒ 0)) :
     ⁅tmulEven 𝒜 ℒ a₀ x₀, tmulEven 𝒜 ℒ b₀ y₀⁆ =
       tmulEven 𝒜 ℒ (a₀ * b₀) ⟨bracket ℒ (x₀ : L) y₀, bracket_mem_grading x₀.2 y₀.2⟩ := by
   simp only [bracket_eq_bracketBilin]; ext <;> simp [bracketBilin, brPiece]; rfl
+
 @[simp, grind =] theorem bracket_tmulEven_tmulOdd (a₀ : ↥(𝒜 0)) (x₀ : ↥(ℒ 0))
     (b₁ : ↥(𝒜 1)) (y₁ : ↥(ℒ 1)) : ⁅tmulEven 𝒜 ℒ a₀ x₀, tmulOdd 𝒜 ℒ b₁ y₁⁆ =
       tmulOdd 𝒜 ℒ ⟨(a₀ : A) * b₁, by simpa using SetLike.mul_mem_graded a₀.2 b₁.2⟩
         ⟨bracket ℒ (x₀ : L) y₁, by simpa using bracket_mem_grading x₀.2 y₁.2⟩ := by
   simp only [bracket_eq_bracketBilin]; ext <;> simp [bracketBilin, brPiece]; rfl
+
 @[simp, grind =] theorem bracket_tmulOdd_tmulEven (a₁ : ↥(𝒜 1)) (x₁ : ↥(ℒ 1))
     (b₀ : ↥(𝒜 0)) (y₀ : ↥(ℒ 0)) : ⁅tmulOdd 𝒜 ℒ a₁ x₁, tmulEven 𝒜 ℒ b₀ y₀⁆ =
       tmulOdd 𝒜 ℒ ⟨(a₁ : A) * b₀, by simpa using SetLike.mul_mem_graded a₁.2 b₀.2⟩
         ⟨bracket ℒ (x₁ : L) y₀, by simpa using bracket_mem_grading x₁.2 y₀.2⟩ := by
   simp only [bracket_eq_bracketBilin]; ext <;> simp [bracketBilin, brPiece]; rfl
+
 @[simp, grind =] theorem bracket_tmulOdd_tmulOdd (a₁ b₁ : ↥(𝒜 1)) (x₁ y₁ : ↥(ℒ 1)) :
     ⁅tmulOdd 𝒜 ℒ a₁ x₁, tmulOdd 𝒜 ℒ b₁ y₁⁆ =
       -tmulEven 𝒜 ℒ ⟨(a₁ : A) * b₁, odd_mul_odd_mem_zero a₁.2 b₁.2⟩
@@ -346,18 +391,24 @@ theorem bracket_eq_bracketBilin (X Y : EvenPoints 𝒜 ℒ) : ⁅X, Y⁆ = brack
 
 theorem add_bracket (X Y Z : EvenPoints 𝒜 ℒ) : ⁅X + Y, Z⁆ = ⁅X, Z⁆ + ⁅Y, Z⁆ :=
   (bracketBilin 𝒜 ℒ).map_add₂ X Y Z
+
 theorem bracket_add (X Y Z : EvenPoints 𝒜 ℒ) : ⁅X, Y + Z⁆ = ⁅X, Y⁆ + ⁅X, Z⁆ :=
   (bracketBilin 𝒜 ℒ X).map_add Y Z
+
 theorem smul_bracket (r : R) (X Y : EvenPoints 𝒜 ℒ) : ⁅r • X, Y⁆ = r • ⁅X, Y⁆ :=
   LinearMap.map_smul₂ (bracketBilin 𝒜 ℒ) r X Y
+
 theorem bracket_smul (r : R) (X Y : EvenPoints 𝒜 ℒ) : ⁅X, r • Y⁆ = r • ⁅X, Y⁆ :=
   (bracketBilin 𝒜 ℒ X).map_smul r Y
+
 private lemma units_smul_bracket (s : ℤˣ) (X Y : EvenPoints 𝒜 ℒ) : ⁅s • X, Y⁆ = s • ⁅X, Y⁆ := by
   rcases Int.units_eq_one_or s with rfl | rfl <;>
     [simp; (simp only [Units.neg_smul, one_smul]; exact (bracketBilin 𝒜 ℒ).map_neg₂ X Y)]
+
 private lemma bracket_units_smul (s : ℤˣ) (X Y : EvenPoints 𝒜 ℒ) : ⁅X, s • Y⁆ = s • ⁅X, Y⁆ := by
   rcases Int.units_eq_one_or s with rfl | rfl <;>
     [simp; (simp only [Units.neg_smul, one_smul]; exact (bracketBilin 𝒜 ℒ X).map_neg Y)]
+
 private lemma bracket_tmulG {i j : ZMod 2} {a : A} (ha : a ∈ 𝒜 i) {x : L} (hx : x ∈ ℒ i)
     {b : A} (hb : b ∈ 𝒜 j) {y : L} (hy : y ∈ ℒ j) : ⁅tmulG ha hx, tmulG hb hy⁆ =
       koszulSign i j • tmulG (SetLike.mul_mem_graded ha hb) (bracket_mem_grading hx hy) := by
@@ -431,6 +482,7 @@ instance instLieRing [Invertible (2 : R)] : LieRing (EvenPoints 𝒜 ℒ) where
     have h2 : (2 : R) • ⁅X, X⁆ = 0 := by
       rw [two_smul, ← add_neg_cancel ⁅X, X⁆]; nth_rw 2 [bracket_skew X X]
     rw [← one_smul R ⁅X, X⁆, ← invOf_mul_self (2 : R), mul_smul, h2, smul_zero]
+
 instance instLieAlgebra [Invertible (2 : R)] : LieAlgebra R (EvenPoints 𝒜 ℒ) := ⟨bracket_smul⟩
 
 /-- Right `↥(𝒜 0)`-linearity of the Lie bracket on `EvenPoints 𝒜 ℒ`. -/
@@ -446,6 +498,7 @@ theorem bracket_gradeZero_smul (c₀ : ↥(𝒜 0)) (X Y : EvenPoints 𝒜 ℒ) 
     rw [← mul_assoc, (commute_of_mem_zero c₀.2 a).symm.eq, mul_assoc]
   rw [gradeZero_smul_tmulG, bracket_tmulG, bracket_tmulG, hc, gradeZero_smul_tmulG]
   exact congrArg (koszulSign i j • ·) (tmulG_eq rfl _ _ _ _ hmul rfl)
+
 instance instLieAlgebraGradeZero [Invertible (2 : R)] : LieAlgebra ↥(𝒜 0) (EvenPoints 𝒜 ℒ) :=
   ⟨bracket_gradeZero_smul⟩
 end SuperCommBase
@@ -528,9 +581,11 @@ variable {𝒜 ℒ} (d : A →ₗ[R] A) (hd : Superalgebra.IsSuperderivation �
 @[simp, grind =] theorem mapDeriv_tmulEven (a₀ : ↥(𝒜 0)) (x₀ : ↥(ℒ 0)) :
     mapDeriv 𝒜 ℒ d hd (tmulEven 𝒜 ℒ a₀ x₀) =
       tmulEven 𝒜 ℒ ⟨d a₀, by simpa only [add_zero] using hd.map_mem a₀.2⟩ x₀ := by rfl
+
 @[simp, grind =] theorem mapDeriv_tmulOdd (a₁ : ↥(𝒜 1)) (x₁ : ↥(ℒ 1)) :
     mapDeriv 𝒜 ℒ d hd (tmulOdd 𝒜 ℒ a₁ x₁) =
       tmulOdd 𝒜 ℒ ⟨d a₁, by simpa only [add_zero] using hd.map_mem a₁.2⟩ x₁ := by rfl
+
 theorem mapDeriv_bracket (X Y : EvenPoints 𝒜 ℒ) :
     mapDeriv 𝒜 ℒ d hd ⁅X, Y⁆ = ⁅mapDeriv 𝒜 ℒ d hd X, Y⁆ + ⁅X, mapDeriv 𝒜 ℒ d hd Y⁆ := by
   rw [LieDerivation.apply_lie_eq_add, add_comm]
@@ -564,9 +619,11 @@ variable {𝒜 ℒ}
 @[simp, grind =] theorem mapAlgebraDerivation_tmulEven (a₀ : ↥(𝒜 0)) (x₀ : ↥(ℒ 0)) :
     mapAlgebraDerivation 𝒜 ℒ d hd (tmulEven 𝒜 ℒ a₀ x₀) =
       tmulEven 𝒜 ℒ ⟨d a₀, hd 0 a₀ a₀.2⟩ x₀ := by rfl
+
 @[simp, grind =] theorem mapAlgebraDerivation_tmulOdd (a₁ : ↥(𝒜 1)) (x₁ : ↥(ℒ 1)) :
     mapAlgebraDerivation 𝒜 ℒ d hd (tmulOdd 𝒜 ℒ a₁ x₁) =
       tmulOdd 𝒜 ℒ ⟨d a₁, hd 1 a₁ a₁.2⟩ x₁ := by rfl
+
 theorem mapAlgebraDerivation_bracket (X Y : EvenPoints 𝒜 ℒ) :
     mapAlgebraDerivation 𝒜 ℒ d hd ⁅X, Y⁆ =
       ⁅mapAlgebraDerivation 𝒜 ℒ d hd X, Y⁆ + ⁅X, mapAlgebraDerivation 𝒜 ℒ d hd Y⁆ :=
@@ -597,12 +654,15 @@ variable {𝒜 ℒ} (B : L →ₗ[R] L →ₗ[R] R)
 @[simp, grind =] theorem inducedForm_tmulEven_tmulEven (a₀ b₀ : ↥(𝒜 0)) (x₀ y₀ : ↥(ℒ 0)) :
     inducedForm 𝒜 ℒ B (tmulEven 𝒜 ℒ a₀ x₀) (tmulEven 𝒜 ℒ b₀ y₀) = B (x₀ : L) y₀ • (a₀ * b₀) :=
   by simp [inducedForm, formPiece]; rfl
+
 @[simp, grind =] theorem inducedForm_tmulEven_tmulOdd (a₀ : ↥(𝒜 0)) (x₀ : ↥(ℒ 0))
     (b₁ : ↥(𝒜 1)) (y₁ : ↥(ℒ 1)) :
     inducedForm 𝒜 ℒ B (tmulEven 𝒜 ℒ a₀ x₀) (tmulOdd 𝒜 ℒ b₁ y₁) = 0 := by simp [inducedForm]
+
 @[simp, grind =] theorem inducedForm_tmulOdd_tmulEven (a₁ : ↥(𝒜 1)) (x₁ : ↥(ℒ 1))
     (b₀ : ↥(𝒜 0)) (y₀ : ↥(ℒ 0)) :
     inducedForm 𝒜 ℒ B (tmulOdd 𝒜 ℒ a₁ x₁) (tmulEven 𝒜 ℒ b₀ y₀) = 0 := by simp [inducedForm]
+
 @[simp, grind =] theorem inducedForm_tmulOdd_tmulOdd (a₁ b₁ : ↥(𝒜 1)) (x₁ y₁ : ↥(ℒ 1)) :
     inducedForm 𝒜 ℒ B (tmulOdd 𝒜 ℒ a₁ x₁) (tmulOdd 𝒜 ℒ b₁ y₁) =
       -(B (x₁ : L) y₁ • ⟨(a₁ : A) * b₁, odd_mul_odd_mem_zero a₁.2 b₁.2⟩) := by
@@ -654,6 +714,7 @@ theorem inducedForm_smul_right (c₀ : ↥(𝒜 0)) (X Y : EvenPoints 𝒜 ℒ) 
 def inducedFormGradeZero : EvenPoints 𝒜 ℒ →ₗ[↥(𝒜 0)] EvenPoints 𝒜 ℒ →ₗ[↥(𝒜 0)] ↥(𝒜 0) :=
   LinearMap.mk₂ ↥(𝒜 0) (fun X Y ↦ inducedForm 𝒜 ℒ B X Y) (fun _ _ _ ↦ by simp)
     (inducedForm_smul_left B) (fun _ _ _ ↦ by simp) (inducedForm_smul_right B)
+
 @[simp, grind =] theorem inducedFormGradeZero_apply (X Y : EvenPoints 𝒜 ℒ) :
     inducedFormGradeZero B X Y = inducedForm 𝒜 ℒ B X Y := by rfl
 

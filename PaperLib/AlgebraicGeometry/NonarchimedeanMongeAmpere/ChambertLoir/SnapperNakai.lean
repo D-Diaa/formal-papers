@@ -22,17 +22,29 @@ import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 
 /-!
-# Kleiman's Nef Theorem and Nakai–Moishezon Ampleness Criterion
+# Helpers for Snapper Intersections and the Nakai–Moishezon Step
 
-Proves Kleiman's theorem (`0 ≤ snapperIntersection k d Ls` for nef invertible sheaves on any
-integral proper `k`-variety `X` of dimension `d`, together with `snapperSheaf` dévissage) and the
-Nakai–Moishezon ampleness criterion by simultaneous strong induction on `d = X.varietyDim k`.
+Provides algebraic geometry helper results for Snapper intersection numbers, ampleness dévissage,
+and the inductive step of the Nakai–Moishezon ampleness criterion on projective integral
+`k`-varieties.
 
-Main results exported:
-- `AlgebraicGeometry.nakai_moishezon`
-- `AlgebraicGeometry.snapperIntersection_nonneg_of_isNefOver`
-- `AlgebraicGeometry.snapperSheaf_nonneg_of_isNefOver`
-- `AlgebraicGeometry.isAmple_add_of_isNefOver_of_isAmple`
+## Main results
+
+- `AlgebraicGeometry.exists_isAmple_of_isProjectiveOver`: every projective `k`-scheme carries an
+  ample invertible sheaf.
+- `AlgebraicGeometry.isNefOver_of_isAmple`: every ample invertible sheaf on a proper `k`-scheme is
+  nef over `k`.
+- `AlgebraicGeometry.isAmple_of_integral_dim_zero`: every invertible sheaf on a `0`-dimensional
+  integral proper `k`-variety is ample.
+- `AlgebraicGeometry.serre_vanishing_of_forall_integral` and
+  `AlgebraicGeometry.isAmple_of_forall_integral`: Serre vanishing and ampleness dévissage from
+  positive-dimensional integral closed subschemes.
+- `AlgebraicGeometry.snapperIntersection_tensor_npow_sum`: multilinear expansion of
+  `snapperIntersection` under tensoring with powers.
+- `AlgebraicGeometry.locallyQuasiFinite_of_pos_on_subvarieties`: positivity of top
+  self-intersections on positive-dimensional subvarieties implies local quasi-finiteness.
+- `AlgebraicGeometry.nakai_moishezon_step`: inductive Nakai–Moishezon ampleness step on a
+  projective integral `k`-variety of dimension `d₀ + 1`.
 -/
 
 public section

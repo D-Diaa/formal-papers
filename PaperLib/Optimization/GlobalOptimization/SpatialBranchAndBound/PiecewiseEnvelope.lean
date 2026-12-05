@@ -75,6 +75,7 @@ noncomputable def segPWLLower (P : BreakpointPartition) (f df : ℝ → ℝ)
   if isConvex k then
     twoTangentLower f (df (P.segLeft k)) (df (P.segRight k)) (P.segLeft k) (P.segRight k) x
   else intervalSecant f (P.segLeft k) (P.segRight k) x
+
 theorem segPWLLower_def (P : BreakpointPartition) (f df : ℝ → ℝ)
     (isConvex : Fin P.numSegs → Bool) (k : Fin P.numSegs) (x : ℝ) :
     segPWLLower P f df isConvex k x =
@@ -89,6 +90,7 @@ noncomputable def segPWLUpper (P : BreakpointPartition) (f df : ℝ → ℝ)
     (isConvex : Fin P.numSegs → Bool) (k : Fin P.numSegs) (x : ℝ) : ℝ :=
   if isConvex k then intervalSecant f (P.segLeft k) (P.segRight k) x
   else twoTangentUpper f (df (P.segLeft k)) (df (P.segRight k)) (P.segLeft k) (P.segRight k) x
+
 theorem segPWLUpper_def (P : BreakpointPartition) (f df : ℝ → ℝ)
     (isConvex : Fin P.numSegs → Bool) (k : Fin P.numSegs) (x : ℝ) :
     segPWLUpper P f df isConvex k x =
@@ -129,6 +131,7 @@ theorem continuous_segPWLUpper (P : BreakpointPartition) (f df : ℝ → ℝ)
 noncomputable def pwlLower (P : BreakpointPartition) (f df : ℝ → ℝ)
     (isConvex : Fin P.numSegs → Bool) (x : ℝ) : ℝ :=
   segPWLLower P f df isConvex (P.segIndex x) x
+
 theorem pwlLower_def (P : BreakpointPartition) (f df : ℝ → ℝ)
     (isConvex : Fin P.numSegs → Bool) (x : ℝ) :
     pwlLower P f df isConvex x = segPWLLower P f df isConvex (P.segIndex x) x := by
@@ -138,6 +141,7 @@ theorem pwlLower_def (P : BreakpointPartition) (f df : ℝ → ℝ)
 noncomputable def pwlUpper (P : BreakpointPartition) (f df : ℝ → ℝ)
     (isConvex : Fin P.numSegs → Bool) (x : ℝ) : ℝ :=
   segPWLUpper P f df isConvex (P.segIndex x) x
+
 theorem pwlUpper_def (P : BreakpointPartition) (f df : ℝ → ℝ)
     (isConvex : Fin P.numSegs → Bool) (x : ℝ) :
     pwlUpper P f df isConvex x = segPWLUpper P f df isConvex (P.segIndex x) x := by
@@ -433,6 +437,7 @@ section SegmentActivation
 /-- Maximum of affine lower pieces `max_{j ∈ s} (a j * x + b j)` over a nonempty finite set `s`. -/
 def segMaxAffine {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (a b : ι → ℝ) (x : ℝ) : ℝ :=
   s.sup' hs fun j ↦ a j * x + b j
+
 theorem segMaxAffine_def {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (a b : ι → ℝ) (x : ℝ) :
     segMaxAffine s hs a b x = s.sup' hs fun j ↦ a j * x + b j := by
   unfold segMaxAffine; rfl
@@ -440,6 +445,7 @@ theorem segMaxAffine_def {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (a b : �
 /-- Minimum of affine upper pieces `min_{j ∈ s} (a j * x + b j)` over a nonempty finite set `s`. -/
 def segMinAffine {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (a b : ι → ℝ) (x : ℝ) : ℝ :=
   s.inf' hs fun j ↦ a j * x + b j
+
 theorem segMinAffine_def {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (a b : ι → ℝ) (x : ℝ) :
     segMinAffine s hs a b x = s.inf' hs fun j ↦ a j * x + b j := by
   unfold segMinAffine; rfl
@@ -505,6 +511,7 @@ def IsSegmentActivationFeasible {ι : Type*} (P : BreakpointPartition)
   (∀ k, P.segLeft k - Mx * (1 - z k) ≤ x ∧ x ≤ P.segRight k + Mx * (1 - z k)) ∧
   (∀ k, ∀ j ∈ sL k, aL k j * x + bL k j - My * (1 - z k) ≤ y) ∧
   (∀ k, ∀ j ∈ sU k, y ≤ aU k j * x + bU k j + My * (1 - z k))
+
 theorem isSegmentActivationFeasible_def {ι : Type*} (P : BreakpointPartition)
     (sL sU : Fin P.numSegs → Finset ι) (aL bL aU bU : Fin P.numSegs → ι → ℝ)
     (Mx My x y : ℝ) (z : Fin P.numSegs → ℝ) :
@@ -515,6 +522,7 @@ theorem isSegmentActivationFeasible_def {ι : Type*} (P : BreakpointPartition)
       (∀ k, ∀ j ∈ sL k, aL k j * x + bL k j - My * (1 - z k) ≤ y) ∧
       (∀ k, ∀ j ∈ sU k, y ≤ aU k j * x + bU k j + My * (1 - z k)) := by
   unfold IsSegmentActivationFeasible; rfl
+
 @[grind =]
 theorem isSegmentActivationFeasible_iff {ι : Type*} (P : BreakpointPartition)
     (sL sU : Fin P.numSegs → Finset ι) (aL bL aU bU : Fin P.numSegs → ι → ℝ)

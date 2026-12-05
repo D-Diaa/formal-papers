@@ -526,8 +526,11 @@ section QuatActionBridge
 def quatOfVec3 (x : Fin 3 → ℝ) : ℍ[ℝ] := ⟨0, x 2, x 1, x 0⟩
 
 @[simp] theorem quatOfVec3_re (x : Fin 3 → ℝ) : (quatOfVec3 x).re = 0 := (rfl)
+
 @[simp] theorem quatOfVec3_imI (x : Fin 3 → ℝ) : (quatOfVec3 x).imI = x 2 := (rfl)
+
 @[simp] theorem quatOfVec3_imJ (x : Fin 3 → ℝ) : (quatOfVec3 x).imJ = x 1 := (rfl)
+
 @[simp] theorem quatOfVec3_imK (x : Fin 3 → ℝ) : (quatOfVec3 x).imK = x 0 := (rfl)
 
 theorem quatOfVec3_injective : Function.Injective quatOfVec3 := fun _ _ h ↦ by

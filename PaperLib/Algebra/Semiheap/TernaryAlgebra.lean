@@ -732,27 +732,36 @@ variable {R A : Type*}
 
 /-- Zero element `⟨0⟩` of `AssocTernaryAlg A`. -/
 instance instZero [Zero A] : Zero (AssocTernaryAlg A) := ⟨⟨0⟩⟩
+
 /-- Default inhabited element `0` of `AssocTernaryAlg A`. -/
 instance instInhabited [Zero A] : Inhabited (AssocTernaryAlg A) := ⟨0⟩
+
 /-- Componentwise addition on `AssocTernaryAlg A`. -/
 instance instAdd [Add A] : Add (AssocTernaryAlg A) := ⟨fun a b ↦ ⟨a.val + b.val⟩⟩
+
 /-- Componentwise negation on `AssocTernaryAlg A`. -/
 instance instNeg [Neg A] : Neg (AssocTernaryAlg A) := ⟨fun a ↦ ⟨-a.val⟩⟩
+
 /-- Componentwise subtraction on `AssocTernaryAlg A`. -/
 instance instSub [Sub A] : Sub (AssocTernaryAlg A) := ⟨fun a b ↦ ⟨a.val - b.val⟩⟩
+
 /-- Componentwise scalar multiplication on `AssocTernaryAlg A`. -/
 instance instSMul [SMul R A] : SMul R (AssocTernaryAlg A) := ⟨fun r a ↦ ⟨r • a.val⟩⟩
 
 /-- Underlying value of `0 : AssocTernaryAlg A`. -/
 @[simp, grind =] lemma val_zero [Zero A] : (0 : AssocTernaryAlg A).val = 0 := rfl
+
 /-- Underlying value of a sum in `AssocTernaryAlg A`. -/
 @[simp, grind =] lemma val_add [Add A] (a b : AssocTernaryAlg A) :
     (a + b).val = a.val + b.val := rfl
+
 /-- Underlying value of a negation in `AssocTernaryAlg A`. -/
 @[simp, grind =] lemma val_neg [Neg A] (a : AssocTernaryAlg A) : (-a).val = -a.val := rfl
+
 /-- Underlying value of a difference in `AssocTernaryAlg A`. -/
 @[simp, grind =] lemma val_sub [Sub A] (a b : AssocTernaryAlg A) :
     (a - b).val = a.val - b.val := rfl
+
 /-- Underlying value of a scalar multiple in `AssocTernaryAlg A`. -/
 @[simp, grind =] lemma val_smul [SMul R A] (r : R) (a : AssocTernaryAlg A) :
     (r • a).val = r • a.val := rfl
@@ -819,27 +828,36 @@ variable {R A : Type*}
 
 /-- Zero element `⟨0⟩` of `StarTernaryAlg A`. -/
 instance instZero [Zero A] : Zero (StarTernaryAlg A) := ⟨⟨0⟩⟩
+
 /-- Default inhabited element `0` of `StarTernaryAlg A`. -/
 instance instInhabited [Zero A] : Inhabited (StarTernaryAlg A) := ⟨0⟩
+
 /-- Componentwise addition on `StarTernaryAlg A`. -/
 instance instAdd [Add A] : Add (StarTernaryAlg A) := ⟨fun a b ↦ ⟨a.val + b.val⟩⟩
+
 /-- Componentwise negation on `StarTernaryAlg A`. -/
 instance instNeg [Neg A] : Neg (StarTernaryAlg A) := ⟨fun a ↦ ⟨-a.val⟩⟩
+
 /-- Componentwise subtraction on `StarTernaryAlg A`. -/
 instance instSub [Sub A] : Sub (StarTernaryAlg A) := ⟨fun a b ↦ ⟨a.val - b.val⟩⟩
+
 /-- Componentwise scalar multiplication on `StarTernaryAlg A`. -/
 instance instSMul [SMul R A] : SMul R (StarTernaryAlg A) := ⟨fun r a ↦ ⟨r • a.val⟩⟩
 
 /-- Underlying value of `0 : StarTernaryAlg A`. -/
 @[simp, grind =] lemma val_zero [Zero A] : (0 : StarTernaryAlg A).val = 0 := rfl
+
 /-- Underlying value of a sum in `StarTernaryAlg A`. -/
 @[simp, grind =] lemma val_add [Add A] (a b : StarTernaryAlg A) :
     (a + b).val = a.val + b.val := rfl
+
 /-- Underlying value of a negation in `StarTernaryAlg A`. -/
 @[simp, grind =] lemma val_neg [Neg A] (a : StarTernaryAlg A) : (-a).val = -a.val := rfl
+
 /-- Underlying value of a difference in `StarTernaryAlg A`. -/
 @[simp, grind =] lemma val_sub [Sub A] (a b : StarTernaryAlg A) :
     (a - b).val = a.val - b.val := rfl
+
 /-- Underlying value of a scalar multiple in `StarTernaryAlg A`. -/
 @[simp, grind =] lemma val_smul [SMul R A] (r : R) (a : StarTernaryAlg A) :
     (r • a).val = r • a.val := rfl
@@ -909,29 +927,38 @@ variable {m n R : Type*}
 
 /-- Zero matrix `⟨0⟩` in `TransposeTernaryMatrix m n R`. -/
 instance instZero [Zero R] : Zero (TransposeTernaryMatrix m n R) := ⟨⟨0⟩⟩
+
 /-- Default inhabited element `0` of `TransposeTernaryMatrix m n R`. -/
 instance instInhabited [Zero R] : Inhabited (TransposeTernaryMatrix m n R) := ⟨0⟩
+
 /-- Componentwise matrix addition on `TransposeTernaryMatrix m n R`. -/
 instance instAdd [Add R] : Add (TransposeTernaryMatrix m n R) := ⟨fun A B ↦ ⟨A.val + B.val⟩⟩
+
 /-- Componentwise matrix negation on `TransposeTernaryMatrix m n R`. -/
 instance instNeg [Neg R] : Neg (TransposeTernaryMatrix m n R) := ⟨fun A ↦ ⟨-A.val⟩⟩
+
 /-- Componentwise matrix subtraction on `TransposeTernaryMatrix m n R`. -/
 instance instSub [Sub R] : Sub (TransposeTernaryMatrix m n R) := ⟨fun A B ↦ ⟨A.val - B.val⟩⟩
+
 /-- Componentwise scalar multiplication on `TransposeTernaryMatrix m n R`. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (TransposeTernaryMatrix m n R) :=
   ⟨fun r A ↦ ⟨r • A.val⟩⟩
 
 /-- Underlying matrix of `0 : TransposeTernaryMatrix m n R`. -/
 @[simp, grind =] lemma val_zero [Zero R] : (0 : TransposeTernaryMatrix m n R).val = 0 := rfl
+
 /-- Underlying matrix of a sum in `TransposeTernaryMatrix m n R`. -/
 @[simp, grind =] lemma val_add [Add R] (A B : TransposeTernaryMatrix m n R) :
     (A + B).val = A.val + B.val := rfl
+
 /-- Underlying matrix of a negation in `TransposeTernaryMatrix m n R`. -/
 @[simp, grind =] lemma val_neg [Neg R] (A : TransposeTernaryMatrix m n R) :
     (-A).val = -A.val := rfl
+
 /-- Underlying matrix of a difference in `TransposeTernaryMatrix m n R`. -/
 @[simp, grind =] lemma val_sub [Sub R] (A B : TransposeTernaryMatrix m n R) :
     (A - B).val = A.val - B.val := rfl
+
 /-- Underlying matrix of a scalar multiple in `TransposeTernaryMatrix m n R`. -/
 @[simp, grind =] lemma val_smul {S : Type*} [SMul S R] (r : S)
     (A : TransposeTernaryMatrix m n R) : (r • A).val = r • A.val := rfl

@@ -62,13 +62,17 @@ $i \in I$ with $b_i < a_i$, there exists $j \in I$ with $a_j < b_j$ and $a - e_i
 def IsMConvex (S : Set (I →₀ ℕ)) : Prop :=
   ∀ a ∈ S, ∀ b ∈ S, ∀ i : I, b i < a i →
     ∃ j : I, a j < b j ∧ a - Finsupp.single i 1 + Finsupp.single j 1 ∈ S
+
 lemma isMConvex_def (S : Set (I →₀ ℕ)) :
     IsMConvex S = (∀ a ∈ S, ∀ b ∈ S, ∀ i : I, b i < a i →
       ∃ j : I, a j < b j ∧ a - Finsupp.single i 1 + Finsupp.single j 1 ∈ S) := rfl
+
 lemma isMConvex_iff {S : Set (I →₀ ℕ)} :
     IsMConvex S ↔ ∀ a ∈ S, ∀ b ∈ S, ∀ i : I, b i < a i →
       ∃ j : I, a j < b j ∧ a - Finsupp.single i 1 + Finsupp.single j 1 ∈ S := Iff.rfl
+
 @[simp] theorem isMConvex_empty : IsMConvex (∅ : Set (I →₀ ℕ)) := fun _ ha ↦ False.elim ha
+
 @[simp] theorem isMConvex_singleton (a : I →₀ ℕ) : IsMConvex ({a} : Set (I →₀ ℕ)) := by
   rintro _ rfl _ rfl i hi; exact False.elim (lt_irrefl _ hi)
 
@@ -345,9 +349,11 @@ if it has Lorentzian quadratic derivatives of degree $d$ and $\mathrm{M}$-convex
 def IsLorentzian {I K : Type*} [Field K] [LinearOrder K] [Fintype I] (d : ℕ)
     (f : MvPolynomial I K) : Prop :=
   f.HasLorentzianQuadDerivs d ∧ IsMConvex (f.support : Set (I →₀ ℕ))
+
 lemma isLorentzian_def {I K : Type*} [Field K] [LinearOrder K] [Fintype I] (d : ℕ)
     (f : MvPolynomial I K) :
     f.IsLorentzian d = (f.HasLorentzianQuadDerivs d ∧ IsMConvex (f.support : Set (I →₀ ℕ))) := rfl
+
 @[simp, grind =] lemma isLorentzian_iff {I K : Type*} [Field K] [LinearOrder K] [Fintype I]
     {d : ℕ} {f : MvPolynomial I K} :
     f.IsLorentzian d ↔ f.HasLorentzianQuadDerivs d ∧ IsMConvex (f.support : Set (I →₀ ℕ)) := Iff.rfl
@@ -356,10 +362,13 @@ section LorentzianBasic
 variable {I K : Type*} [Field K] [LinearOrder K] [Fintype I]
 theorem IsLorentzian.hasLorentzianQuadDerivs {d : ℕ} {f : MvPolynomial I K}
     (hf : f.IsLorentzian d) : f.HasLorentzianQuadDerivs d := hf.1
+
 theorem IsLorentzian.isHomogeneous {d : ℕ} {f : MvPolynomial I K}
     (hf : f.IsLorentzian d) : f.IsHomogeneous d := hf.1.1
+
 theorem IsLorentzian.coeff_nonneg {d : ℕ} {f : MvPolynomial I K}
     (hf : f.IsLorentzian d) (m : I →₀ ℕ) : 0 ≤ f.coeff m := hf.1.2.1 m
+
 theorem IsLorentzian.isMConvex_support {d : ℕ} {f : MvPolynomial I K}
     (hf : f.IsLorentzian d) : IsMConvex (f.support : Set (I →₀ ℕ)) := hf.2
 
@@ -373,6 +382,7 @@ private lemma isLorentzian_of_le_one {d : ℕ} (hd : d ≤ 1) {f : MvPolynomial 
 theorem isLorentzian_zero_iff {f : MvPolynomial I K} :
     f.IsLorentzian 0 ↔ f.IsHomogeneous 0 ∧ ∀ m : I →₀ ℕ, 0 ≤ f.coeff m :=
   isLorentzian_of_le_one (by omega)
+
 /-- Degree-$1$ Lorentzian polynomials are linear forms with nonnegative coefficients. -/
 theorem isLorentzian_one_iff {f : MvPolynomial I K} :
     f.IsLorentzian 1 ↔ f.IsHomogeneous 1 ∧ ∀ m : I →₀ ℕ, 0 ≤ f.coeff m :=
@@ -559,6 +569,7 @@ variable {I K : Type*} [Field K]
 /-- Factorial normalization $N(f) = \sum_{m \in \mathrm{supp}(f)} \frac{f_m}{m!} x^m$. -/
 noncomputable def normalizePoly (f : MvPolynomial I K) : MvPolynomial I K :=
   ∑ m ∈ f.support, monomial m (f.coeff m / (m.prod fun _ k ↦ (k.factorial : K)))
+
 lemma normalizePoly_def (f : MvPolynomial I K) : normalizePoly f =
     ∑ m ∈ f.support, monomial m (f.coeff m / (m.prod fun _ k ↦ (k.factorial : K))) := rfl
 
@@ -577,13 +588,18 @@ lemma normalizePoly_def (f : MvPolynomial I K) : normalizePoly f =
   classical
   ext n; rw [coeff_normalizePoly, coeff_monomial, coeff_monomial]
   split_ifs with h <;> [rw [h]; simp]
+
 @[simp] theorem normalizePoly_zero : normalizePoly (0 : MvPolynomial I K) = 0 := by ext m; simp
+
 @[simp] theorem normalizePoly_add (f g : MvPolynomial I K) :
     normalizePoly (f + g) = normalizePoly f + normalizePoly g := by ext m; simp [add_div]
+
 @[simp] theorem normalizePoly_smul (c : K) (f : MvPolynomial I K) :
     normalizePoly (c • f) = c • normalizePoly f := by ext m; simp [mul_div_assoc]
+
 @[simp] theorem normalizePoly_C (c : K) : normalizePoly (C c : MvPolynomial I K) = C c := by
   rw [← monomial_zero', normalizePoly_monomial, Finsupp.prod_zero_index, div_one]
+
 @[simp] theorem normalizePoly_X (i : I) : normalizePoly (X i : MvPolynomial I K) = X i := by
   rw [X, normalizePoly_monomial, Finsupp.prod_single_index (by simp), Nat.factorial_one,
     Nat.cast_one, div_one]
@@ -637,7 +653,9 @@ variable {W I R : Type*} [CommSemiring R]
 /-- Diagonal variable scaling on $R[x_i : i \in I]$, sending $X_i \mapsto c_i X_i$. -/
 noncomputable def scaleVars (c : I → R) : MvPolynomial I R →ₐ[R] MvPolynomial I R :=
   aeval fun i ↦ C (c i) * X i
+
 lemma scaleVars_def (c : I → R) : scaleVars c = aeval fun i ↦ C (c i) * X i := rfl
+
 @[simp, grind =] theorem scaleVars_X (c : I → R) (i : I) :
     scaleVars c (X i) = C (c i) * X i := aeval_X _ i
 
@@ -715,10 +733,12 @@ theorem IsLorentzian.scaleVars {K : Type*} [Field K] [LinearOrder K] [IsStrictOr
 $X_i \mapsto \sum_{\pi(w) = i} X_w$. -/
 noncomputable def blowUpVars [Fintype W] (π : W → I) : MvPolynomial I R →ₐ[R] MvPolynomial W R := by
   classical exact aeval fun i ↦ ∑ w ∈ Finset.univ.filter (fun w ↦ π w = i), X w
+
 lemma blowUpVars_def [Fintype W] [DecidableEq I] (π : W → I) : blowUpVars (R := R) π =
     aeval fun i ↦ ∑ w ∈ Finset.univ.filter (fun w ↦ π w = i), X w := by
   unfold blowUpVars; congr 1; funext i
   exact Finset.sum_congr (Finset.filter_congr_decidable _ _ _) fun _ _ ↦ rfl
+
 @[simp, grind =] theorem blowUpVars_X [Fintype W] [DecidableEq I] (π : W → I) (i : I) :
     blowUpVars (R := R) π (X i) = ∑ w ∈ Finset.univ.filter (fun w ↦ π w = i), X w := by
   rw [blowUpVars_def, aeval_X]
@@ -888,12 +908,15 @@ theorem IsLorentzian.rename_equiv {J K : Type*} [Field K] [LinearOrder K]
 /-- Restrict a polynomial to $p \subseteq I$ (setting $X_i \mapsto 0$ for $i \notin p$). -/
 noncomputable def restrictVars (p : Set I) : MvPolynomial I R →ₐ[R] MvPolynomial p R := by
   classical exact aeval fun i ↦ if h : i ∈ p then X ⟨i, h⟩ else 0
+
 lemma restrictVars_def (p : Set I) [DecidablePred (· ∈ p)] :
     restrictVars (R := R) p = aeval fun i ↦ if h : i ∈ p then X ⟨i, h⟩ else 0 := by
   unfold restrictVars; congr 1; funext i; split_ifs <;> rfl
+
 @[simp] theorem restrictVars_X_of_mem {p : Set I} {i : I} (hi : i ∈ p) :
     restrictVars (R := R) p (X i) = X ⟨i, hi⟩ := by
   classical rw [restrictVars_def, aeval_X, dite_eq_left hi]
+
 @[simp] theorem restrictVars_X_of_notMem {p : Set I} {i : I} (hi : i ∉ p) :
     restrictVars (R := R) p (X i) = 0 := by
   classical rw [restrictVars_def, aeval_X, dite_eq_right hi]

@@ -82,11 +82,17 @@ variable {H : ℝ → ℝ} {J : Set ℝ} (hH : IsOriginInvolution H J)
 include hH
 
 theorem IsOriginInvolution.isOpen : IsOpen J := hH.1
+
 theorem IsOriginInvolution.zero_mem : 0 ∈ J := hH.2.1
+
 theorem IsOriginInvolution.mapsTo : MapsTo H J J := hH.2.2.1
+
 theorem IsOriginInvolution.involutive {x : ℝ} (hx : x ∈ J) : H (H x) = x := hH.2.2.2.1 x hx
+
 theorem IsOriginInvolution.map_zero : H 0 = 0 := hH.2.2.2.2.1
+
 theorem IsOriginInvolution.contDiffOn : ContDiffOn ℝ 1 H J := hH.2.2.2.2.2.1
+
 theorem IsOriginInvolution.deriv_zero : deriv H 0 = -1 := hH.2.2.2.2.2.2
 
 theorem IsOriginInvolution.continuousOn : ContinuousOn H J := hH.contDiffOn.continuousOn

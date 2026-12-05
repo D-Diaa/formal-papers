@@ -33,6 +33,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 @[simp, grind =] theorem weightedNorm_zero_matrix (v : EuclideanSpace ℝ ι) :
     weightedNorm (0 : Matrix ι ι ℝ) v = 0 := by simp [weightedNorm_def]
+
 /-- For `A.PosSemidef`, `weightedNorm A v = ‖(CFC.sqrt A).toEuclideanLin v‖`. -/
 theorem weightedNorm_eq_norm_sqrt {A : Matrix ι ι ℝ} (hA : A.PosSemidef)
     (v : EuclideanSpace ℝ ι) : weightedNorm A v = ‖(CFC.sqrt A).toEuclideanLin v‖ := by
@@ -40,6 +41,7 @@ theorem weightedNorm_eq_norm_sqrt {A : Matrix ι ι ℝ} (hA : A.PosSemidef)
     rw [← conjTranspose_eq_transpose_of_trivial,
       (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg A)).isHermitian.eq]
   exact weightedNorm_eq_norm_toEuclideanLin (by rw [htr, CFC.sqrt_mul_sqrt_self A hA.nonneg]) v
+
 /-- Monotonicity of `weightedNorm` in the Loewner order on real matrices. -/
 theorem weightedNorm_mono {A B : Matrix ι ι ℝ} (hAB : A ≤ B) (v : EuclideanSpace ℝ ι) :
     weightedNorm A v ≤ weightedNorm B v := by
@@ -49,34 +51,42 @@ theorem weightedNorm_mono {A B : Matrix ι ι ℝ} (hAB : A ≤ B) (v : Euclidea
     simpa only [toEuclideanCLM_apply, star_trivial] using
       (inner_toEuclideanCLM (B - A) v v).symm ▸ hdot
   rw [map_sub, LinearMap.sub_apply, inner_sub_right] at hsub; linarith
+
 /-- Nonnegative scalar scaling of `weightedNorm` in the matrix argument. -/
 theorem weightedNorm_smul_matrix {c : ℝ} (hc : 0 ≤ c) (A : Matrix ι ι ℝ)
     (v : EuclideanSpace ℝ ι) : weightedNorm (c • A) v = Real.sqrt c * weightedNorm A v := by
   rw [weightedNorm_def, weightedNorm_def, map_smul, LinearMap.smul_apply, inner_smul_right,
     Real.sqrt_mul hc]
+
 theorem weightedNorm_sq_smul_matrix {c : ℝ} (hc : 0 ≤ c) (A : Matrix ι ι ℝ)
     (v : EuclideanSpace ℝ ι) : weightedNorm (c • A) v ^ 2 = c * weightedNorm A v ^ 2 := by
   rw [weightedNorm_smul_matrix hc, mul_pow, Real.sq_sqrt hc]
+
 /-- Congruence identity `weightedNorm (Bᴴ * A * B) v = weightedNorm A (B.toEuclideanLin v)`. -/
 theorem weightedNorm_conjTranspose_mul_mul (A B : Matrix ι ι ℝ) (v : EuclideanSpace ℝ ι) :
     weightedNorm (Bᴴ * A * B) v = weightedNorm A (B.toEuclideanLin v) := by
   rw [weightedNorm_def, weightedNorm_def, ← inner_toEuclideanLin_toEuclideanLin]
+
 theorem weightedNorm_mul_mul_of_isHermitian {A B : Matrix ι ι ℝ} (hB : B.IsHermitian)
     (v : EuclideanSpace ℝ ι) :
     weightedNorm (B * A * B) v = weightedNorm A (B.toEuclideanLin v) := by
   simpa only [hB.eq] using weightedNorm_conjTranspose_mul_mul A B v
+
 theorem weightedNorm_sq_mul_mul_of_isHermitian {A B : Matrix ι ι ℝ} (hB : B.IsHermitian)
     (v : EuclideanSpace ℝ ι) :
     weightedNorm (B * A * B) v ^ 2 = weightedNorm A (B.toEuclideanLin v) ^ 2 := by
   rw [weightedNorm_mul_mul_of_isHermitian hB]
+
 /-- Cancellation congruence identity for positive-definite `W`. -/
 theorem weightedNorm_mul_mul_inv {W A : Matrix ι ι ℝ} (hW : W.PosDef) (v : EuclideanSpace ℝ ι) :
     weightedNorm (W * A * W) (W⁻¹.toEuclideanLin v) = weightedNorm A v := by
   rw [weightedNorm_mul_mul_of_isHermitian hW.isHermitian, ← toEuclideanCLM_apply,
     ← toEuclideanCLM_apply, toEuclideanCLM_apply_toEuclideanCLM_nonsing_inv_apply hW.det_pos.ne']
+
 theorem weightedNorm_sq_mul_mul_inv {W A : Matrix ι ι ℝ} (hW : W.PosDef) (v : EuclideanSpace ℝ ι) :
     weightedNorm (W * A * W) (W⁻¹.toEuclideanLin v) ^ 2 = weightedNorm A v ^ 2 := by
   rw [weightedNorm_mul_mul_inv hW]
+
 /-- Joint measurability of `x ↦ weightedNorm (W x) (f x)`. -/
 @[fun_prop] theorem measurable_weightedNorm {α : Type*} [MeasurableSpace α] {W : α → Matrix ι ι ℝ}
     {f : α → EuclideanSpace ℝ ι} (hW : Measurable W) (hf : Measurable f) :
@@ -98,8 +108,10 @@ private noncomputable def evalEuclideanCLM (v : EuclideanSpace ℝ ι) :
   LinearMap.toContinuousLinearMap
     { toFun := fun A ↦ A.toEuclideanLin v, map_add' := fun _ _ ↦ by simp,
       map_smul' := fun _ _ ↦ by simp }
+
 private lemma evalEuclideanCLM_apply (v : EuclideanSpace ℝ ι) (A : Matrix ι ι ℝ) :
     evalEuclideanCLM v A = A.toEuclideanLin v := rfl
+
 private lemma dotProduct_mulVec_eq_inner (A : Matrix ι ι ℝ) (v : ι → ℝ) :
     star v ⬝ᵥ A *ᵥ v = ⟪WithLp.toLp 2 v, A.toEuclideanLin (WithLp.toLp 2 v)⟫_ℝ := by
   rw [← toEuclideanCLM_apply, inner_toEuclideanCLM, star_trivial]
@@ -122,29 +134,34 @@ theorem setIntegral_toEuclideanLin {W : α → Matrix ι ι ℝ} {s : Set α}
     (hW : IntegrableOn W s μ) (v : EuclideanSpace ℝ ι) :
     (∫ x in s, W x ∂μ).toEuclideanLin v = ∫ x in s, (W x).toEuclideanLin v ∂μ := by
   simpa only [evalEuclideanCLM_apply] using ((evalEuclideanCLM v).integral_comp_comm hW).symm
+
 /-- Bilinear form of a matrix set integral equals the set integral of pointwise bilinear forms. -/
 theorem inner_setIntegral_toEuclideanLin {W : α → Matrix ι ι ℝ} {s : Set α}
     (hW : IntegrableOn W s μ) (u v : EuclideanSpace ℝ ι) :
     ⟪u, (∫ x in s, W x ∂μ).toEuclideanLin v⟫_ℝ = ∫ x in s, ⟪u, (W x).toEuclideanLin v⟫_ℝ ∂μ := by
   rw [setIntegral_toEuclideanLin hW v]; simp_rw [← evalEuclideanCLM_apply]
   exact ((innerSL ℝ u).integral_comp_comm ((evalEuclideanCLM v).integrable_comp hW)).symm
+
 /-- Evaluating a matrix set average on a vector commutes with averaging. -/
 theorem setAverage_toEuclideanLin {W : α → Matrix ι ι ℝ} {s : Set α}
     (hW : IntegrableOn W s μ) (v : EuclideanSpace ℝ ι) :
     (⨍ x in s, W x ∂μ).toEuclideanLin v = ⨍ x in s, (W x).toEuclideanLin v ∂μ := by
   simp only [setAverage_eq, map_smul, LinearMap.smul_apply, setIntegral_toEuclideanLin hW v]
+
 /-- Bilinear form of a matrix set average equals the set average of pointwise bilinear forms. -/
 theorem inner_setAverage_toEuclideanLin {W : α → Matrix ι ι ℝ} {s : Set α}
     (hW : IntegrableOn W s μ) (u v : EuclideanSpace ℝ ι) :
     ⟪u, (⨍ x in s, W x ∂μ).toEuclideanLin v⟫_ℝ = ⨍ x in s, ⟪u, (W x).toEuclideanLin v⟫_ℝ ∂μ := by
   simp only [setAverage_eq, inner_smul_right, map_smul, LinearMap.smul_apply,
     inner_setIntegral_toEuclideanLin hW u v, smul_eq_mul]
+
 private lemma isHermitian_integral_aux {W : α → Matrix ι ι ℝ} (hW : Integrable W μ)
     (hH : ∀ᵐ x ∂μ, (W x).IsHermitian) : (∫ x, W x ∂μ).IsHermitian := by
   let L : Matrix ι ι ℝ →L[ℝ] Matrix ι ι ℝ := LinearMap.toContinuousLinearMap
     { toFun := fun A ↦ Aᴴ, map_add' := conjTranspose_add, map_smul' := fun _ _ ↦ by simp }
   change L (∫ x, W x ∂μ) = ∫ x, W x ∂μ
   rw [← L.integral_comp_comm hW]; exact integral_congr_ae (hH.mono fun _ hx ↦ hx.eq)
+
 /-- Set integral of a pointwise positive-semidefinite integrable matrix field is PSD. -/
 theorem posSemidef_setIntegral {W : α → Matrix ι ι ℝ} {s : Set α} (hW : IntegrableOn W s μ)
     (hP : ∀ x ∈ s, (W x).PosSemidef) : (∫ x in s, W x ∂μ).PosSemidef := by
@@ -156,10 +173,12 @@ theorem posSemidef_setIntegral {W : α → Matrix ι ι ℝ} {s : Set α} (hW : 
   exact integral_nonneg_of_ae (hP_ae.mono fun x hx ↦ show 0 ≤ ⟪WithLp.toLp 2 v,
     (W x).toEuclideanLin (WithLp.toLp 2 v)⟫_ℝ by
       rw [← dotProduct_mulVec_eq_inner]; exact hx.dotProduct_mulVec_nonneg v)
+
 /-- Set average of a pointwise positive-semidefinite integrable matrix field is PSD. -/
 theorem posSemidef_setAverage {W : α → Matrix ι ι ℝ} {s : Set α} (hW : IntegrableOn W s μ)
     (hP : ∀ x ∈ s, (W x).PosSemidef) : (⨍ x in s, W x ∂μ).PosSemidef := by
   rw [setAverage_eq]; exact (posSemidef_setIntegral hW hP).smul (inv_nonneg.mpr measureReal_nonneg)
+
 /-- Set integral of a pointwise PD integrable matrix field over a positive-measure set is PD. -/
 theorem posDef_setIntegral {W : α → Matrix ι ι ℝ} {s : Set α} (hW : IntegrableOn W s μ)
     (hs : 0 < μ s) (hP : ∀ x ∈ s, (W x).PosDef) : (∫ x in s, W x ∂μ).PosDef := by
@@ -180,6 +199,7 @@ theorem posDef_setIntegral {W : α → Matrix ι ι ℝ} {s : Set α} (hW : Inte
   have hle := measure_union_le (μ := μ.restrict s) (Function.support g) (Function.support g)ᶜ
   rw [Set.union_compl_self, hcompl, add_zero, Measure.restrict_apply_univ] at hle
   exact hs.trans_le hle
+
 /-- Set average of a pointwise PD integrable matrix field over a positive finite set is PD. -/
 theorem posDef_setAverage {W : α → Matrix ι ι ℝ} {s : Set α} (hW : IntegrableOn W s μ)
     (hs0 : 0 < μ s) (hsTop : μ s ≠ ⊤) (hP : ∀ x ∈ s, (W x).PosDef) :
@@ -214,44 +234,68 @@ instance instCountable : Countable UnitDyadic :=
 
 /-- The root dyadic interval `[0, 1)` at level `0` and index `0`. -/
 def root : UnitDyadic := ⟨0, 0, by norm_num⟩
+
 @[simp, grind =] theorem root_level : root.level = 0 := rfl
+
 @[simp, grind =] theorem root_idx : root.idx = 0 := rfl
+
 /-- The dyadic length `2 ^ (-level)` of a unit-interval dyadic interval. -/
 noncomputable def length (I : UnitDyadic) : ℝ := (2 : ℝ) ^ (-(I.level : ℤ))
+
 theorem length_def (I : UnitDyadic) : I.length = (2 : ℝ) ^ (-(I.level : ℤ)) := rfl
+
 @[simp, grind =] theorem length_root : root.length = 1 := by simp [length_def]
+
 theorem length_pos (I : UnitDyadic) : 0 < I.length := zpow_pos two_pos _
+
 /-- The left endpoint `idx · 2^{-level}` of `I`. -/
 noncomputable def leftEndpoint (I : UnitDyadic) : ℝ := (I.idx : ℝ) * I.length
+
 theorem leftEndpoint_def (I : UnitDyadic) : I.leftEndpoint = (I.idx : ℝ) * I.length := rfl
+
 /-- The right endpoint `(idx + 1) · 2^{-level}` of `I`. -/
 noncomputable def rightEndpoint (I : UnitDyadic) : ℝ := ((I.idx : ℝ) + 1) * I.length
+
 theorem rightEndpoint_def (I : UnitDyadic) : I.rightEndpoint = ((I.idx : ℝ) + 1) * I.length := rfl
+
 theorem leftEndpoint_lt_rightEndpoint (I : UnitDyadic) : I.leftEndpoint < I.rightEndpoint := by
   rw [leftEndpoint_def, rightEndpoint_def]; linarith [I.length_pos]
+
 /-- The underlying half-open subinterval of `[0, 1)` realized via `dyadicInterval1D`. -/
 noncomputable def toSet (I : UnitDyadic) : Set ℝ := dyadicInterval1D (I.level : ℤ) (I.idx : ℤ)
+
 theorem toSet_def (I : UnitDyadic) : I.toSet = dyadicInterval1D (I.level : ℤ) (I.idx : ℤ) := rfl
+
 theorem toSet_eq_Ico (I : UnitDyadic) : I.toSet = Set.Ico I.leftEndpoint I.rightEndpoint := by
   simp [toSet_def, dyadicInterval1D_def, leftEndpoint_def, rightEndpoint_def, length_def]
+
 @[simp, grind =] theorem mem_toSet {I : UnitDyadic} {x : ℝ} :
     x ∈ I.toSet ↔ I.leftEndpoint ≤ x ∧ x < I.rightEndpoint := by rw [toSet_eq_Ico, Set.mem_Ico]
+
 theorem toSet_root : root.toSet = Set.Ico (0 : ℝ) 1 := by
   simp [toSet_eq_Ico, leftEndpoint_def, rightEndpoint_def]
+
 theorem toSet_subset_Ico (I : UnitDyadic) : I.toSet ⊆ Set.Ico (0 : ℝ) 1 :=
   dyadicInterval1D_subset_Ico (Int.natCast_nonneg _) (by exact_mod_cast I.idx_lt)
+
 @[measurability] theorem measurableSet_toSet (I : UnitDyadic) : MeasurableSet I.toSet :=
   measurableSet_dyadicInterval1D _ _
+
 theorem volume_toSet (I : UnitDyadic) : volume I.toSet = ENNReal.ofReal I.length :=
   volume_dyadicInterval1D _ _
+
 theorem volume_real_toSet (I : UnitDyadic) : volume.real I.toSet = I.length :=
   volume_real_dyadicInterval1D _ _
+
 theorem volume_toSet_pos (I : UnitDyadic) : 0 < volume I.toSet :=
   volume_toSet I ▸ ENNReal.ofReal_pos.mpr I.length_pos
+
 theorem volume_toSet_ne_top (I : UnitDyadic) : volume I.toSet ≠ ⊤ :=
   volume_toSet I ▸ ENNReal.ofReal_ne_top
+
 theorem nonempty_toSet (I : UnitDyadic) : I.toSet.Nonempty :=
   ⟨I.leftEndpoint, mem_toSet.mpr ⟨le_rfl, I.leftEndpoint_lt_rightEndpoint⟩⟩
+
 theorem toSet_injective : Function.Injective UnitDyadic.toSet := fun I J hEq ↦ by
   have hlen : I.length = J.length := by rw [← volume_real_toSet, ← volume_real_toSet, hEq]
   have hlev : I.level = J.level := by
@@ -265,76 +309,107 @@ theorem toSet_injective : Function.Injective UnitDyadic.toSet := fun I J hEq ↦
 /-- Left dyadic child `[2k · 2^{-(n+1)}, (2k+1) · 2^{-(n+1)})`. -/
 def leftChild (I : UnitDyadic) : UnitDyadic :=
   ⟨I.level + 1, 2 * I.idx, by rw [pow_succ']; have := I.idx_lt; omega⟩
+
 /-- Right dyadic child `[(2k+1) · 2^{-(n+1)}, (2k+2) · 2^{-(n+1)})`. -/
 def rightChild (I : UnitDyadic) : UnitDyadic :=
   ⟨I.level + 1, 2 * I.idx + 1, by rw [pow_succ']; have := I.idx_lt; omega⟩
+
 @[simp, grind =] theorem leftChild_level (I : UnitDyadic) : I.leftChild.level = I.level + 1 := rfl
+
 @[simp, grind =] theorem leftChild_idx (I : UnitDyadic) : I.leftChild.idx = 2 * I.idx := rfl
+
 @[simp, grind =] theorem rightChild_level (I : UnitDyadic) : I.rightChild.level = I.level + 1 := rfl
+
 @[simp, grind =] theorem rightChild_idx (I : UnitDyadic) : I.rightChild.idx = 2 * I.idx + 1 := rfl
+
 /-- `UnitDyadic` is nontrivial (`root ≠ root.leftChild`). -/
 instance instNontrivial : Nontrivial UnitDyadic :=
   ⟨⟨root, root.leftChild, fun h ↦ by have := congrArg level h; simp at this⟩⟩
+
 theorem length_leftChild (I : UnitDyadic) : I.leftChild.length = I.length / 2 := by
   rw [length_def, length_def, leftChild_level, Nat.cast_add, Nat.cast_one, neg_add,
     zpow_add₀ two_ne_zero]; norm_num; ring
+
 theorem length_rightChild (I : UnitDyadic) : I.rightChild.length = I.length / 2 := by
   rw [length_def, length_def, rightChild_level, Nat.cast_add, Nat.cast_one, neg_add,
     zpow_add₀ two_ne_zero]; norm_num; ring
+
 theorem toSet_eq_leftChild_union_rightChild (I : UnitDyadic) :
     I.toSet = I.leftChild.toSet ∪ I.rightChild.toSet := by
   simpa [toSet_def, dyadicInterval1DEven_def, dyadicInterval1DOdd_def] using
     dyadicInterval1D_eq_even_union_odd (I.level : ℤ) (I.idx : ℤ)
+
 theorem disjoint_leftChild_rightChild (I : UnitDyadic) :
     Disjoint I.leftChild.toSet I.rightChild.toSet := by
   simpa [toSet_def, dyadicInterval1DEven_def, dyadicInterval1DOdd_def] using
     disjoint_dyadicInterval1DEven_odd (I.level : ℤ) (I.idx : ℤ)
+
 theorem leftChild_toSet_subset (I : UnitDyadic) : I.leftChild.toSet ⊆ I.toSet :=
   I.toSet_eq_leftChild_union_rightChild ▸ Set.subset_union_left
+
 theorem rightChild_toSet_subset (I : UnitDyadic) : I.rightChild.toSet ⊆ I.toSet :=
   I.toSet_eq_leftChild_union_rightChild ▸ Set.subset_union_right
+
 /-- Predicate stating that `I` is a right dyadic child (`Odd I.idx`). -/
 def isRightChild (I : UnitDyadic) : Prop := Odd I.idx
+
 @[simp, grind =] theorem isRightChild_iff {I : UnitDyadic} : I.isRightChild ↔ Odd I.idx := Iff.rfl
+
 /-- Predicate stating that `I` is a left dyadic child (`0 < I.level ∧ Even I.idx`). -/
 def isLeftChild (I : UnitDyadic) : Prop := 0 < I.level ∧ Even I.idx
+
 @[simp, grind =] theorem isLeftChild_iff {I : UnitDyadic} :
     I.isLeftChild ↔ 0 < I.level ∧ Even I.idx := Iff.rfl
+
 theorem isRightChild_rightChild (I : UnitDyadic) : I.rightChild.isRightChild := ⟨I.idx, rfl⟩
+
 theorem not_isRightChild_leftChild (I : UnitDyadic) : ¬ I.leftChild.isRightChild := by
   rw [isRightChild_iff, leftChild_idx, Nat.not_odd_iff_even]; exact ⟨I.idx, by ring⟩
+
 theorem not_isRightChild_root : ¬ root.isRightChild := by
   rw [isRightChild_iff, root_idx]; exact Nat.not_odd_zero
+
 theorem isLeftChild_leftChild (I : UnitDyadic) : I.leftChild.isLeftChild :=
   ⟨Nat.succ_pos _, ⟨I.idx, by simp [two_mul]⟩⟩
+
 theorem not_isLeftChild_rightChild (I : UnitDyadic) : ¬ I.rightChild.isLeftChild := by
   rintro ⟨_, he⟩; rw [rightChild_idx, ← Nat.not_odd_iff_even] at he; exact he ⟨I.idx, rfl⟩
+
 theorem not_isLeftChild_root : ¬ root.isLeftChild := by simp
+
 theorem child_predicates_witness :
     Nontrivial UnitDyadic ∧ root.leftChild.isLeftChild ∧ ¬ root.leftChild.isRightChild ∧
       root.rightChild.isRightChild ∧ ¬ root.rightChild.isLeftChild ∧
       ¬ root.isLeftChild ∧ ¬ root.isRightChild :=
   ⟨inferInstance, by simp, by simp, by simp, by simp, by simp, by simp⟩
+
 /-- Dyadic parent of `I` (with `root.parent = root`). -/
 def parent (I : UnitDyadic) : UnitDyadic :=
   ⟨I.level - 1, I.idx / 2, by
     cases h : I.level with
     | zero => have hi := I.idx_lt; rw [h, pow_zero] at hi; simp [show I.idx = 0 by omega]
     | succ n => have hi := I.idx_lt; rw [h, pow_succ'] at hi; simp only [Nat.add_sub_cancel]; omega⟩
+
 @[simp, grind =] theorem parent_level (I : UnitDyadic) : I.parent.level = I.level - 1 := rfl
+
 @[simp, grind =] theorem parent_idx (I : UnitDyadic) : I.parent.idx = I.idx / 2 := rfl
+
 @[simp, grind =] theorem parent_leftChild (I : UnitDyadic) : I.leftChild.parent = I := by
   ext <;> simp
+
 @[simp, grind =] theorem parent_rightChild (I : UnitDyadic) : I.rightChild.parent = I := by
   ext <;> simp; omega
+
 theorem leftChild_parent_of_isLeftChild {I : UnitDyadic} (h : I.isLeftChild) :
     I.parent.leftChild = I := by obtain ⟨_, ⟨k, hk⟩⟩ := h; ext <;> [simp; simp [hk]] <;> omega
+
 theorem rightChild_parent_of_isRightChild {I : UnitDyadic} (h : I.isRightChild) :
     I.parent.rightChild = I := by
   obtain ⟨k, hk⟩ := h
   have hpos : 0 < I.level := by
     by_contra h0; have := I.idx_lt; rw [show I.level = 0 by omega, pow_zero] at this; omega
   ext <;> [simp; simp [hk]] <;> omega
+
 theorem toSet_subset_parent (I : UnitDyadic) : I.toSet ⊆ I.parent.toSet := by
   by_cases h0 : I.level = 0
   · have hi := I.idx_lt; rw [h0, pow_zero] at hi
@@ -344,11 +419,13 @@ theorem toSet_subset_parent (I : UnitDyadic) : I.toSet ⊆ I.parent.toSet := by
       exact I.parent.leftChild_toSet_subset
     · conv_lhs => rw [← rightChild_parent_of_isRightChild ho]
       exact I.parent.rightChild_toSet_subset
+
 /-- Distinct `UnitDyadic` intervals of the same level are disjoint. -/
 theorem disjoint_of_level_eq_ne {I J : UnitDyadic} (hlev : I.level = J.level) (hne : I ≠ J) :
     Disjoint I.toSet J.toSet := by
   rw [toSet_def, toSet_def, hlev]
   exact disjoint_dyadicInterval1D_of_ne fun h ↦ hne (UnitDyadic.ext hlev (by exact_mod_cast h))
+
 /-- Dyadic nesting: any two `UnitDyadic` intervals satisfy `I ⊆ J`, `J ⊆ I`, or `Disjoint I J`. -/
 theorem subset_or_disjoint (I J : UnitDyadic) :
     I.toSet ⊆ J.toSet ∨ J.toSet ⊆ I.toSet ∨ Disjoint I.toSet J.toSet := by
@@ -361,19 +438,23 @@ theorem subset_or_disjoint (I J : UnitDyadic) :
     (a := (J.idx : ℤ)) (a' := (I.idx : ℤ)) (by exact_mod_cast h) with hsub | hdisj
   · exact Or.inl hsub
   · exact Or.inr (Or.inr hdisj)
+
 /-- The unique level-`n` dyadic interval containing `x ∈ [0, 1)`. -/
 noncomputable def containing (n : ℕ) (x : ℝ) (hx : x ∈ Set.Ico (0 : ℝ) 1) : UnitDyadic :=
   ⟨n, ⌊x * (2 : ℝ) ^ n⌋₊, by
     have h2 : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
     rw [Nat.floor_lt (mul_nonneg hx.1 h2.le)]; simpa using mul_lt_mul_of_pos_right hx.2 h2⟩
+
 @[simp, grind =] theorem containing_level (n : ℕ) (x : ℝ) (hx : x ∈ Set.Ico (0 : ℝ) 1) :
     (containing n x hx).level = n := rfl
+
 theorem mem_containing (n : ℕ) {x : ℝ} (hx : x ∈ Set.Ico (0 : ℝ) 1) :
     x ∈ (containing n x hx).toSet := by
   have h2 : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
   rw [mem_toSet, leftEndpoint_def, rightEndpoint_def, length_def, containing_level, zpow_neg,
     zpow_natCast, ← div_eq_mul_inv, ← div_eq_mul_inv, div_le_iff₀ h2, lt_div_iff₀ h2]
   exact ⟨Nat.floor_le (mul_nonneg hx.1 h2.le), Nat.lt_floor_add_one _⟩
+
 theorem existsUnique_level_mem (n : ℕ) {x : ℝ} (hx : x ∈ Set.Ico (0 : ℝ) 1) :
     ∃! I : UnitDyadic, I.level = n ∧ x ∈ I.toSet :=
   ⟨containing n x hx, ⟨rfl, mem_containing n hx⟩, fun _ ⟨hl, hm⟩ ↦ by
@@ -384,36 +465,46 @@ theorem existsUnique_level_mem (n : ℕ) {x : ℝ} (hx : x ∈ Set.Ico (0 : ℝ)
 def levelFinset (n : ℕ) : Finset UnitDyadic :=
   (Finset.range (2 ^ n)).attach.map
     ⟨fun k ↦ ⟨n, k.1, Finset.mem_range.mp k.2⟩, fun _ _ h ↦ Subtype.ext (congrArg idx h)⟩
+
 @[simp, grind =] theorem mem_levelFinset {n : ℕ} {I : UnitDyadic} :
     I ∈ levelFinset n ↔ I.level = n := by
   simp only [levelFinset, Finset.mem_map, Finset.mem_attach, true_and, Subtype.exists,
     Finset.mem_range]
   exact ⟨fun ⟨_, _, h⟩ ↦ by cases h; rfl,
     fun h ↦ ⟨I.idx, h ▸ I.idx_lt, UnitDyadic.ext h.symm rfl⟩⟩
+
 theorem card_levelFinset (n : ℕ) : (levelFinset n).card = 2 ^ n := by simp [levelFinset]
+
 theorem sum_length_levelFinset (n : ℕ) : ∑ I ∈ levelFinset n, I.length = 1 := by
   rw [Finset.sum_congr rfl fun I hI ↦ by rw [length_def, mem_levelFinset.mp hI], Finset.sum_const,
     card_levelFinset, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat, zpow_neg, zpow_natCast,
     mul_inv_cancel₀ (by positivity)]
+
 theorem biUnion_levelFinset (n : ℕ) : ⋃ I ∈ levelFinset n, I.toSet = Set.Ico (0 : ℝ) 1 := by
   ext x; simp only [Set.mem_iUnion, mem_levelFinset, exists_prop]
   exact ⟨fun ⟨I, _, hxI⟩ ↦ I.toSet_subset_Ico hxI,
     fun hx ↦ ⟨containing n x hx, rfl, mem_containing n hx⟩⟩
+
 theorem pairwiseDisjoint_levelFinset (n : ℕ) :
     Set.PairwiseDisjoint (levelFinset n : Set UnitDyadic) UnitDyadic.toSet :=
   fun _ hI _ hJ hne ↦ disjoint_of_level_eq_ne ((mem_levelFinset.mp (Finset.mem_coe.mp hI)).trans
     (mem_levelFinset.mp (Finset.mem_coe.mp hJ)).symm) hne
+
 /-- The finite set of all `UnitDyadic` intervals of level at most `n`. -/
 def leLevelFinset (n : ℕ) : Finset UnitDyadic := (Finset.range (n + 1)).biUnion levelFinset
+
 @[simp, grind =] theorem mem_leLevelFinset {n : ℕ} {I : UnitDyadic} :
     I ∈ leLevelFinset n ↔ I.level ≤ n := by
   simp only [leLevelFinset, Finset.mem_biUnion, Finset.mem_range, mem_levelFinset]
   exact ⟨fun ⟨_, hm, h⟩ ↦ by omega, fun h ↦ ⟨I.level, by omega, rfl⟩⟩
+
 /-- The finite set of all right-child `UnitDyadic` intervals at level `n`. -/
 def rightLevelFinset : ℕ → Finset UnitDyadic
   | 0 => ∅
   | m + 1 => (levelFinset m).image rightChild
+
 @[simp, grind =] theorem rightLevelFinset_zero : rightLevelFinset 0 = ∅ := rfl
+
 @[simp, grind =] theorem mem_rightLevelFinset {n : ℕ} {I : UnitDyadic} :
     I ∈ rightLevelFinset n ↔ I.level = n ∧ I.isRightChild := by
   cases n with
@@ -424,9 +515,11 @@ def rightLevelFinset : ℕ → Finset UnitDyadic
     simp only [rightLevelFinset, Finset.mem_image, mem_levelFinset]
     exact ⟨fun ⟨J, hJ, hEq⟩ ↦ hEq ▸ ⟨by simp [hJ], isRightChild_rightChild J⟩,
       fun ⟨hl, hr⟩ ↦ ⟨I.parent, by simp [hl], rightChild_parent_of_isRightChild hr⟩⟩
+
 theorem card_rightLevelFinset_succ (m : ℕ) : (rightLevelFinset (m + 1)).card = 2 ^ m := by
   rw [rightLevelFinset, Finset.card_image_of_injective _ (fun _ _ h ↦ by
     simpa using congrArg parent h), card_levelFinset]
+
 theorem sum_length_rightLevelFinset {n : ℕ} (hn : 1 ≤ n) :
     ∑ I ∈ rightLevelFinset n, I.length = 1 / 2 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
@@ -435,9 +528,11 @@ theorem sum_length_rightLevelFinset {n : ℕ} (hn : 1 ≤ n) :
     zpow_neg, zpow_natCast, pow_succ]
   have h2m : (2 : ℝ) ^ m ≠ 0 := by positivity
   field_simp [h2m]
+
 /-- The finite set of all right-child `UnitDyadic` intervals of level at most `n`. -/
 def rightLeLevelFinset (n : ℕ) : Finset UnitDyadic :=
   (Finset.range (n + 1)).biUnion rightLevelFinset
+
 @[simp, grind =] theorem mem_rightLeLevelFinset {n : ℕ} {I : UnitDyadic} :
     I ∈ rightLeLevelFinset n ↔ I.level ≤ n ∧ I.isRightChild := by
   simp only [rightLeLevelFinset, Finset.mem_biUnion, Finset.mem_range, mem_rightLevelFinset]
@@ -454,6 +549,7 @@ def subLevelFinset (K : UnitDyadic) (n : ℕ) : Finset UnitDyadic :=
         rw [Nat.add_mul, Nat.one_mul, ← pow_add, Nat.add_sub_of_le h] at h1; omega⟩,
         fun _ _ hEq ↦ Subtype.ext (by have := congrArg idx hEq; dsimp only at this; omega)⟩
   else ∅
+
 theorem mem_subLevelFinset {K I : UnitDyadic} {n : ℕ} (hKn : K.level ≤ n) :
     I ∈ subLevelFinset K n ↔ I.level = n ∧ I.toSet ⊆ K.toSet := by
   have h2m : (2 : ℝ) ^ (n - K.level) * (2 : ℝ) ^ (-(n : ℤ)) = (2 : ℝ) ^ (-(K.level : ℤ)) := by
@@ -478,13 +574,16 @@ theorem mem_subLevelFinset {K I : UnitDyadic} {n : ℕ} (hKn : K.level ≤ n) :
     rw [Nat.add_mul, Nat.one_mul] at hhi
     refine ⟨I.idx - K.idx * 2 ^ (n - K.level), by omega, UnitDyadic.ext hl.symm ?_⟩
     change K.idx * 2 ^ (n - K.level) + (I.idx - K.idx * 2 ^ (n - K.level)) = I.idx; omega
+
 theorem card_subLevelFinset {K : UnitDyadic} {n : ℕ} (hKn : K.level ≤ n) :
     (subLevelFinset K n).card = 2 ^ (n - K.level) := by simp [subLevelFinset, hKn]
+
 theorem sum_length_subLevelFinset {K : UnitDyadic} {n : ℕ} (hKn : K.level ≤ n) :
     ∑ I ∈ subLevelFinset K n, I.length = K.length := by
   rw [Finset.sum_congr rfl fun I hI ↦ by rw [length_def, ((mem_subLevelFinset hKn).mp hI).1],
     Finset.sum_const, card_subLevelFinset hKn, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat,
     ← zpow_natCast, ← zpow_add₀ two_ne_zero, length_def]; congr 1; omega
+
 theorem pairwiseDisjoint_subLevelFinset (K : UnitDyadic) (n : ℕ) :
     Set.PairwiseDisjoint (subLevelFinset K n : Set UnitDyadic) UnitDyadic.toSet := by
   by_cases hKn : K.level ≤ n
@@ -492,6 +591,7 @@ theorem pairwiseDisjoint_subLevelFinset (K : UnitDyadic) (n : ℕ) :
       (((mem_subLevelFinset hKn).mp (Finset.mem_coe.mp hI)).1.trans
         ((mem_subLevelFinset hKn).mp (Finset.mem_coe.mp hJ)).1.symm) hne
   · simp [subLevelFinset, hKn]
+
 theorem biUnion_subLevelFinset {K : UnitDyadic} {n : ℕ} (hKn : K.level ≤ n) :
     ⋃ I ∈ subLevelFinset K n, I.toSet = K.toSet := by
   ext x; simp only [Set.mem_iUnion, exists_prop, mem_subLevelFinset hKn]
@@ -513,6 +613,7 @@ theorem setIntegral_eq_add_children (I : UnitDyadic) {f : ℝ → E}
   rw [I.toSet_eq_leftChild_union_rightChild]
   exact setIntegral_union I.disjoint_leftChild_rightChild I.rightChild.measurableSet_toSet
     (hf.mono_set I.leftChild_toSet_subset) (hf.mono_set I.rightChild_toSet_subset)
+
 theorem setAverage_eq_half_add_children (I : UnitDyadic) {f : ℝ → E}
     (hf : IntegrableOn f I.toSet volume) :
     ⨍ x in I.toSet, f x =
@@ -521,6 +622,7 @@ theorem setAverage_eq_half_add_children (I : UnitDyadic) {f : ℝ → E}
     div_eq_inv_mul, smul_add, smul_smul]
   rw [I.setIntegral_eq_add_children hf, smul_add, mul_inv, inv_inv,
     show (2 : ℝ)⁻¹ * (2 * I.length⁻¹) = I.length⁻¹ by ring]
+
 theorem setIntegral_eq_sum_subLevelFinset {K : UnitDyadic} {n : ℕ} (hKn : K.level ≤ n)
     {f : ℝ → E} (hf : IntegrableOn f K.toSet volume) :
     ∫ x in K.toSet, f x = ∑ I ∈ subLevelFinset K n, ∫ x in I.toSet, f x := by
@@ -528,6 +630,7 @@ theorem setIntegral_eq_sum_subLevelFinset {K : UnitDyadic} {n : ℕ} (hKn : K.le
   exact integral_biUnion_finset (subLevelFinset K n) (fun I _ ↦ I.measurableSet_toSet)
     (pairwiseDisjoint_subLevelFinset K n)
     (fun I hI ↦ hf.mono_set ((mem_subLevelFinset hKn).mp hI).2)
+
 theorem setAverage_eq_sum_subLevelFinset {K : UnitDyadic} {n : ℕ} (hKn : K.level ≤ n)
     {f : ℝ → E} (hf : IntegrableOn f K.toSet volume) :
     ⨍ x in K.toSet, f x =
@@ -545,14 +648,18 @@ end IntegralAndAverage
 def shellInterval (k : ℕ) : UnitDyadic :=
   ⟨k + 1, 1, by
     rw [pow_succ']; exact Nat.one_lt_two.trans_le (Nat.le_mul_of_pos_right 2 (by positivity))⟩
+
 @[simp, grind =] theorem shellInterval_level (k : ℕ) : (shellInterval k).level = k + 1 := rfl
+
 @[simp, grind =] theorem shellInterval_idx (k : ℕ) : (shellInterval k).idx = 1 := rfl
+
 theorem toSet_shellInterval (k : ℕ) :
     (shellInterval k).toSet = Set.Ico ((2 : ℝ) ^ (-((k + 1 : ℕ) : ℤ))) ((2 : ℝ) ^ (-(k : ℤ))) := by
   rw [toSet_eq_Ico, leftEndpoint_def, rightEndpoint_def, length_def, shellInterval_level,
     shellInterval_idx]; congr 1
   · simp
   · rw [Nat.cast_one, Nat.cast_add, Nat.cast_one, neg_add, zpow_add₀ two_ne_zero]; norm_num; ring
+
 theorem pairwise_disjoint_shellInterval :
     Pairwise fun k₁ k₂ ↦ Disjoint (shellInterval k₁).toSet (shellInterval k₂).toSet := by
   intro k₁ k₂ hne; wlog hlt : k₁ < k₂ generalizing k₁ k₂
@@ -560,6 +667,7 @@ theorem pairwise_disjoint_shellInterval :
   rw [toSet_shellInterval, toSet_shellInterval, Set.disjoint_left]; intro _ hx₁ hx₂
   have := zpow_le_zpow_right₀ (a := (2 : ℝ)) one_le_two (by omega : -(k₂ : ℤ) ≤ -((k₁ + 1 : ℕ) : ℤ))
   linarith [hx₁.1, hx₂.2]
+
 theorem iUnion_shellInterval : ⋃ k : ℕ, (shellInterval k).toSet = Set.Ioo (0 : ℝ) 1 := by
   ext x; simp only [Set.mem_iUnion, toSet_shellInterval, Set.mem_Ico, Set.mem_Ioo]
   refine ⟨fun ⟨k, hlo, hhi⟩ ↦ ⟨lt_of_lt_of_le (zpow_pos two_pos _) hlo,
@@ -581,14 +689,19 @@ def transplant (k : ℕ) (I : UnitDyadic) : UnitDyadic :=
   ⟨I.level + k + 1, 2 ^ I.level + I.idx, by
     have h1 : 2 ^ I.level + I.idx < 2 ^ (I.level + 1) := by rw [pow_succ]; have := I.idx_lt; omega
     exact h1.trans_le (Nat.pow_le_pow_right two_pos (by omega))⟩
+
 @[simp, grind =] theorem transplant_level (k : ℕ) (I : UnitDyadic) :
     (transplant k I).level = I.level + k + 1 := rfl
+
 @[simp, grind =] theorem transplant_idx (k : ℕ) (I : UnitDyadic) :
     (transplant k I).idx = 2 ^ I.level + I.idx := rfl
+
 theorem transplant_root (k : ℕ) : transplant k root = shellInterval k := by ext <;> simp
+
 theorem length_transplant (k : ℕ) (I : UnitDyadic) :
     (transplant k I).length = I.length * (2 : ℝ) ^ (-((k + 1 : ℕ) : ℤ)) := by
   rw [length_def, length_def, transplant_level, ← zpow_add₀ two_ne_zero]; congr 1; push_cast; ring
+
 theorem toSet_transplant (k : ℕ) (I : UnitDyadic) :
     (transplant k I).toSet =
       (fun t : ℝ ↦ (t + 1) * (2 : ℝ) ^ (-((k + 1 : ℕ) : ℤ))) '' I.toSet := by
@@ -608,10 +721,12 @@ theorem toSet_transplant (k : ℕ) (I : UnitDyadic) :
       by rw [sub_add_cancel, div_mul_cancel₀ _ hc.ne']⟩,
     fun ⟨t, ht, hEq⟩ ↦ hEq ▸ ⟨mul_le_mul_of_nonneg_right (by linarith [(mem_toSet.mp ht).1]) hc.le,
       mul_lt_mul_of_pos_right (by linarith [(mem_toSet.mp ht).2]) hc⟩⟩
+
 theorem toSet_transplant_subset_shellInterval (k : ℕ) (I : UnitDyadic) :
     (transplant k I).toSet ⊆ (shellInterval k).toSet := by
   rw [← transplant_root k, toSet_transplant, toSet_transplant]
   exact Set.image_mono (toSet_root ▸ I.toSet_subset_Ico)
+
 theorem transplant_injective (k : ℕ) : Function.Injective (transplant k) := fun I J h ↦ by
   have hl : I.level = J.level := by have := congrArg level h; simp at this; omega
   have hi : I.idx = J.idx := by have := congrArg idx h; simp [hl] at this; omega
@@ -628,29 +743,38 @@ variable {d : ℕ}
 /-- A matrix weight on `s ⊆ ℝ`: measurable, `s`-integrable, and positive definite on `s`. -/
 def IsMatrixWeightOn (s : Set ℝ) (W : ℝ → Matrix (Fin d) (Fin d) ℝ) : Prop :=
   Measurable W ∧ IntegrableOn W s volume ∧ ∀ x ∈ s, (W x).PosDef
+
 @[simp, grind =] theorem isMatrixWeightOn_iff {s : Set ℝ} {W : ℝ → Matrix (Fin d) (Fin d) ℝ} :
     IsMatrixWeightOn s W ↔ Measurable W ∧ IntegrableOn W s volume ∧ ∀ x ∈ s, (W x).PosDef := Iff.rfl
+
 theorem IsMatrixWeightOn.mono {s t : Set ℝ} {W : ℝ → Matrix (Fin d) (Fin d) ℝ}
     (hW : IsMatrixWeightOn s W) (hts : t ⊆ s) : IsMatrixWeightOn t W :=
   ⟨hW.1, hW.2.1.mono_set hts, fun _ hx ↦ hW.2.2 _ (hts hx)⟩
+
 /-- A global matrix weight on `ℝ`: measurable, locally integrable, and positive definite. -/
 def IsMatrixWeight (W : ℝ → Matrix (Fin d) (Fin d) ℝ) : Prop :=
   Measurable W ∧ LocallyIntegrable W volume ∧ ∀ x, (W x).PosDef
+
 @[simp, grind =] theorem isMatrixWeight_iff {W : ℝ → Matrix (Fin d) (Fin d) ℝ} :
     IsMatrixWeight W ↔ Measurable W ∧ LocallyIntegrable W volume ∧ ∀ x, (W x).PosDef := Iff.rfl
+
 theorem IsMatrixWeight.isMatrixWeightOn_Ico {W : ℝ → Matrix (Fin d) (Fin d) ℝ}
     (hW : IsMatrixWeight W) (a b : ℝ) : IsMatrixWeightOn (Set.Ico a b) W :=
   ⟨hW.1, (hW.2.1.integrableOn_isCompact isCompact_Icc).mono_set Set.Ico_subset_Icc_self,
     fun x _ ↦ hW.2.2 x⟩
+
 theorem IsMatrixWeight.isMatrixWeightOn_unitDyadic {W : ℝ → Matrix (Fin d) (Fin d) ℝ}
     (hW : IsMatrixWeight W) (I : UnitDyadic) : IsMatrixWeightOn I.toSet W :=
   I.toSet_eq_Ico ▸ hW.isMatrixWeightOn_Ico _ _
+
 theorem isMatrixWeight_const_one (d : ℕ) :
     IsMatrixWeight (fun _ : ℝ ↦ (1 : Matrix (Fin d) (Fin d) ℝ)) :=
   ⟨measurable_const, locallyIntegrable_const _, fun _ ↦ Matrix.PosDef.one⟩
+
 theorem not_isMatrixWeight_const_zero :
     ¬ IsMatrixWeight (fun _ : ℝ ↦ (0 : Matrix (Fin 2) (Fin 2) ℝ)) := fun h ↦ by
   have hpos := (h.2.2 0).diag_pos (i := (0 : Fin 2)); simp at hpos
+
 theorem not_isMatrixWeightOn_Ico_const_zero :
     ¬ IsMatrixWeightOn (Set.Ico (0 : ℝ) 1) (fun _ : ℝ ↦ (0 : Matrix (Fin 2) (Fin 2) ℝ)) :=
   fun h ↦ by have hpos := (h.2.2 0 ⟨le_rfl, zero_lt_one⟩).diag_pos (i := (0 : Fin 2)); simp at hpos
@@ -659,36 +783,46 @@ theorem not_isMatrixWeightOn_Ico_const_zero :
 noncomputable def matrixWeightedL2ENormSqOn (s : Set ℝ)
     (W : ℝ → Matrix (Fin d) (Fin d) ℝ) (f : ℝ → EuclideanSpace ℝ (Fin d)) : ℝ≥0∞ :=
   ∫⁻ x in s, ENNReal.ofReal (Matrix.weightedNorm (W x) (f x) ^ 2) ∂volume
+
 theorem matrixWeightedL2ENormSqOn_def (s : Set ℝ) (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) :
     matrixWeightedL2ENormSqOn s W f =
       ∫⁻ x in s, ENNReal.ofReal (Matrix.weightedNorm (W x) (f x) ^ 2) ∂volume := rfl
+
 /-- Global extended nonnegative squared $L^2_W(\mathbb{R})$ norm. -/
 noncomputable def matrixWeightedL2ENormSq (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) : ℝ≥0∞ := matrixWeightedL2ENormSqOn Set.univ W f
+
 theorem matrixWeightedL2ENormSq_def (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) :
     matrixWeightedL2ENormSq W f = matrixWeightedL2ENormSqOn Set.univ W f := rfl
+
 /-- Membership in the matrix-weighted space $L^2_W(s)$. -/
 def MemMatrixWeightedL2On (s : Set ℝ) (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) : Prop :=
   Measurable f ∧ matrixWeightedL2ENormSqOn s W f < ⊤
+
 @[simp, grind =] theorem memMatrixWeightedL2On_iff {s : Set ℝ} {W : ℝ → Matrix (Fin d) (Fin d) ℝ}
     {f : ℝ → EuclideanSpace ℝ (Fin d)} :
     MemMatrixWeightedL2On s W f ↔ Measurable f ∧ matrixWeightedL2ENormSqOn s W f < ⊤ := Iff.rfl
+
 /-- Membership in the global matrix-weighted space $L^2_W(\mathbb{R})$. -/
 def MemMatrixWeightedL2 (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) : Prop :=
   Measurable f ∧ matrixWeightedL2ENormSq W f < ⊤
+
 @[simp, grind =] theorem memMatrixWeightedL2_iff {W : ℝ → Matrix (Fin d) (Fin d) ℝ}
     {f : ℝ → EuclideanSpace ℝ (Fin d)} :
     MemMatrixWeightedL2 W f ↔ Measurable f ∧ matrixWeightedL2ENormSq W f < ⊤ := Iff.rfl
+
 @[simp, grind =] theorem matrixWeightedL2ENormSqOn_zero_fun (s : Set ℝ)
     (W : ℝ → Matrix (Fin d) (Fin d) ℝ) : matrixWeightedL2ENormSqOn s W 0 = 0 := by
   simp [matrixWeightedL2ENormSqOn_def]
+
 @[simp, grind =] theorem matrixWeightedL2ENormSqOn_empty (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) : matrixWeightedL2ENormSqOn ∅ W f = 0 := by
   simp [matrixWeightedL2ENormSqOn_def]
+
 /-- Constant-vector identity for `matrixWeightedL2ENormSqOn` with a matrix weight on `s`. -/
 theorem matrixWeightedL2ENormSqOn_const_vec {s : Set ℝ} {W : ℝ → Matrix (Fin d) (Fin d) ℝ}
     (hW : IsMatrixWeightOn s W) (v : EuclideanSpace ℝ (Fin d)) :
@@ -710,6 +844,7 @@ theorem matrixWeightedL2ENormSqOn_const_vec {s : Set ℝ} {W : ℝ → Matrix (F
     ← ofReal_integral_eq_lintegral_ofReal hg_int (hP_ae.mono fun x hx ↦
       show 0 ≤ ⟪v, (W x).toEuclideanLin v⟫_ℝ by
         rw [← Matrix.weightedNorm_sq_of_posSemidef hx.posSemidef]; exact sq_nonneg _)]
+
 theorem matrixWeightedL2ENormSqOn_indicator (s : Set ℝ) {t : Set ℝ} (ht : MeasurableSet t)
     (W : ℝ → Matrix (Fin d) (Fin d) ℝ) (f : ℝ → EuclideanSpace ℝ (Fin d)) :
     matrixWeightedL2ENormSqOn s W (t.indicator f) = matrixWeightedL2ENormSqOn (s ∩ t) W f := by
@@ -718,6 +853,7 @@ theorem matrixWeightedL2ENormSqOn_indicator (s : Set ℝ) {t : Set ℝ} (ht : Me
     ext x; by_cases hx : x ∈ t <;> simp [hx]
   rw [matrixWeightedL2ENormSqOn_def, matrixWeightedL2ENormSqOn_def, hind, lintegral_indicator ht,
     Measure.restrict_restrict ht, Set.inter_comm]
+
 theorem matrixWeightedL2ENormSqOn_smul_weight (s : Set ℝ) {c : ℝ} (hc : 0 ≤ c)
     (W : ℝ → Matrix (Fin d) (Fin d) ℝ) (f : ℝ → EuclideanSpace ℝ (Fin d)) :
     matrixWeightedL2ENormSqOn s (fun x ↦ c • W x) f =
@@ -725,6 +861,7 @@ theorem matrixWeightedL2ENormSqOn_smul_weight (s : Set ℝ) {c : ℝ} (hc : 0 �
   simp only [matrixWeightedL2ENormSqOn_def, Matrix.weightedNorm_sq_smul_matrix hc,
     ENNReal.ofReal_mul hc]
   exact lintegral_const_mul' (ENNReal.ofReal c) _ ENNReal.ofReal_ne_top
+
 theorem matrixWeightedL2ENormSqOn_smul_fun (s : Set ℝ) (c : ℝ)
     (W : ℝ → Matrix (Fin d) (Fin d) ℝ) (f : ℝ → EuclideanSpace ℝ (Fin d)) :
     matrixWeightedL2ENormSqOn s W (fun x ↦ c • f x) =
@@ -732,11 +869,13 @@ theorem matrixWeightedL2ENormSqOn_smul_fun (s : Set ℝ) (c : ℝ)
   simp only [matrixWeightedL2ENormSqOn_def, Matrix.weightedNorm_smul, mul_pow, sq_abs,
     ENNReal.ofReal_mul (sq_nonneg c)]
   exact lintegral_const_mul' (ENNReal.ofReal (c ^ 2)) _ ENNReal.ofReal_ne_top
+
 theorem matrixWeightedL2ENormSqOn_iUnion {t : ℕ → Set ℝ} (ht : ∀ k, MeasurableSet (t k))
     (hd : Pairwise fun i j ↦ Disjoint (t i) (t j)) (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) :
     matrixWeightedL2ENormSqOn (⋃ k, t k) W f = ∑' k, matrixWeightedL2ENormSqOn (t k) W f :=
   lintegral_iUnion ht hd _
+
 theorem MemMatrixWeightedL2On.mono_set {s t : Set ℝ} {W : ℝ → Matrix (Fin d) (Fin d) ℝ}
     {f : ℝ → EuclideanSpace ℝ (Fin d)} (hf : MemMatrixWeightedL2On s W f) (hts : t ⊆ s) :
     MemMatrixWeightedL2On t W f :=
@@ -773,6 +912,7 @@ variable {d : ℕ}
 private noncomputable def coordCLM (i : Fin d) : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap
     { toFun := fun v ↦ v i, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 private lemma coordCLM_apply (i : Fin d) (v : EuclideanSpace ℝ (Fin d)) : coordCLM i v = v i := rfl
 
 /-- The convex-body average $\langle\langle f \rangle\rangle_I = \{ \fint_I \varphi(x) f(x) \, dx :
@@ -781,18 +921,22 @@ noncomputable def convexBodyAvg (f : ℝ → EuclideanSpace ℝ (Fin d)) (I : Se
     Set (EuclideanSpace ℝ (Fin d)) :=
   {v | ∃ φ : ℝ → ℝ, Measurable φ ∧ (∀ x, φ x ∈ Set.Icc (-1 : ℝ) 1) ∧
     v = ⨍ x in I, φ x • f x ∂volume}
+
 @[simp, grind =] theorem mem_convexBodyAvg_iff {f : ℝ → EuclideanSpace ℝ (Fin d)} {I : Set ℝ}
     {v : EuclideanSpace ℝ (Fin d)} :
     v ∈ convexBodyAvg f I ↔
       ∃ φ : ℝ → ℝ, Measurable φ ∧ (∀ x, φ x ∈ Set.Icc (-1 : ℝ) 1) ∧
         v = ⨍ x in I, φ x • f x ∂volume := Iff.rfl
+
 theorem zero_mem_convexBodyAvg (f : ℝ → EuclideanSpace ℝ (Fin d)) (I : Set ℝ) :
     0 ∈ convexBodyAvg f I := ⟨0, measurable_const, fun _ ↦ ⟨by norm_num, by norm_num⟩, by simp⟩
+
 theorem neg_mem_convexBodyAvg {f : ℝ → EuclideanSpace ℝ (Fin d)} {I : Set ℝ}
     {v : EuclideanSpace ℝ (Fin d)} (hv : v ∈ convexBodyAvg f I) : -v ∈ convexBodyAvg f I := by
   obtain ⟨φ, hφm, hφb, rfl⟩ := hv
   refine ⟨fun x ↦ -φ x, hφm.neg, fun x ↦ ⟨by linarith [(hφb x).2], by linarith [(hφb x).1]⟩, ?_⟩
   simp only [neg_smul, setAverage_eq, integral_neg, smul_neg]
+
 private lemma integrableOn_smul_of_mem_Icc {f : ℝ → EuclideanSpace ℝ (Fin d)} {I : Set ℝ}
     (hf : IntegrableOn f I volume) {φ : ℝ → ℝ} (hφm : Measurable φ)
     (hφb : ∀ x, φ x ∈ Set.Icc (-1 : ℝ) 1) : IntegrableOn (fun x ↦ φ x • f x) I volume := by
@@ -800,6 +944,7 @@ private lemma integrableOn_smul_of_mem_Icc {f : ℝ → EuclideanSpace ℝ (Fin 
     (Filter.Eventually.of_forall fun x ↦ ?_)
   rw [norm_smul, Real.norm_eq_abs]
   simpa only [one_mul] using mul_le_mul_of_nonneg_right (abs_le.mpr (hφb x)) (norm_nonneg (f x))
+
 /-- For an integrable vector field `f` on `I`, `convexBodyAvg f I` is convex. -/
 theorem convex_convexBodyAvg {f : ℝ → EuclideanSpace ℝ (Fin d)} {I : Set ℝ}
     (hf : IntegrableOn f I volume) : Convex ℝ (convexBodyAvg f I) := by
@@ -818,11 +963,14 @@ theorem convex_convexBodyAvg {f : ℝ → EuclideanSpace ℝ (Fin d)} {I : Set �
 /-- The matrix-weighted set norm `sSup (Matrix.weightedNorm A '' Ω)` of a subset `Ω ⊆ ℝ^d`. -/
 noncomputable def weightedSetNorm (A : Matrix (Fin d) (Fin d) ℝ)
     (Ω : Set (EuclideanSpace ℝ (Fin d))) : ℝ := sSup (Matrix.weightedNorm A '' Ω)
+
 theorem weightedSetNorm_def (A : Matrix (Fin d) (Fin d) ℝ) (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     weightedSetNorm A Ω = sSup (Matrix.weightedNorm A '' Ω) := rfl
+
 theorem weightedSetNorm_nonneg (A : Matrix (Fin d) (Fin d) ℝ) (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     0 ≤ weightedSetNorm A Ω :=
   Real.sSup_nonneg fun _ ⟨_, _, hx⟩ ↦ hx ▸ Matrix.weightedNorm_nonneg A _
+
 private lemma weightedNorm_le_setAverage_of_mem_convexBodyAvg {A : Matrix (Fin d) (Fin d) ℝ}
     (hA : A.PosSemidef) {f : ℝ → EuclideanSpace ℝ (Fin d)} {I : Set ℝ}
     (hf : IntegrableOn f I volume) {v : EuclideanSpace ℝ (Fin d)} (hv : v ∈ convexBodyAvg f I) :
@@ -840,11 +988,13 @@ private lemma weightedNorm_le_setAverage_of_mem_convexBodyAvg {A : Matrix (Fin d
   refine integral_mono (L.integrable_comp hφf).norm (L.integrable_comp hf).norm fun x ↦ ?_
   rw [map_smul, norm_smul, Real.norm_eq_abs]
   simpa only [one_mul] using mul_le_mul_of_nonneg_right (abs_le.mpr (hφb x)) (norm_nonneg _)
+
 theorem bddAbove_image_weightedNorm_convexBodyAvg {A : Matrix (Fin d) (Fin d) ℝ}
     (hA : A.PosSemidef) {f : ℝ → EuclideanSpace ℝ (Fin d)} {I : Set ℝ}
     (hf : IntegrableOn f I volume) : BddAbove (Matrix.weightedNorm A '' convexBodyAvg f I) :=
   ⟨⨍ x in I, Matrix.weightedNorm A (f x) ∂volume, fun _ ⟨_, hv, hEq⟩ ↦
     hEq ▸ weightedNorm_le_setAverage_of_mem_convexBodyAvg hA hf hv⟩
+
 /-- Upper comparison for convex-body averages:
 `weightedSetNorm A (convexBodyAvg f I) ≤ ⨍ x in I, Matrix.weightedNorm A (f x) ∂volume`. -/
 theorem weightedSetNorm_convexBodyAvg_le {A : Matrix (Fin d) (Fin d) ℝ} (hA : A.PosSemidef)
@@ -920,6 +1070,7 @@ theorem div_dim_le_weightedSetNorm_convexBodyAvg {A : Matrix (Fin d) (Fin d) ℝ
     _ ≤ ∑ _i : Fin d, weightedSetNorm A (convexBodyAvg f I) :=
         Finset.sum_le_sum fun i _ ↦ hcoord_bound i
     _ = (d : ℝ) * weightedSetNorm A (convexBodyAvg f I) := by simp
+
 private lemma convexBodyAvg_eq_singleton_zero_of_measureReal_eq_zero
     (f : ℝ → EuclideanSpace ℝ (Fin d)) {I : Set ℝ} (hI : volume.real I = 0) :
     convexBodyAvg f I = {0} := by

@@ -60,12 +60,16 @@ variable {M N : Type*} {r : M → M → Prop}
 
 /-- The partition leaf through `x : M` determined by a relation `r : M → M → Prop`. -/
 def leafOf (r : M → M → Prop) (x : M) : Set M := {y : M | r x y}
+
 /-- Definitional expansion of `Dynamics.leafOf`. -/
 lemma leafOf_def (r : M → M → Prop) (x : M) : leafOf r x = {y : M | r x y} := rfl
+
 /-- Membership characterization of `Dynamics.leafOf`. -/
 @[simp, grind =] lemma mem_leafOf_iff {x y : M} : y ∈ leafOf r x ↔ r x y := Iff.rfl
+
 /-- Every point belongs to its own leaf when `r` is an equivalence relation. -/
 lemma mem_leafOf_self (hr : Equivalence r) (x : M) : x ∈ leafOf r x := hr.refl x
+
 /-- Related points determine identical leaves under an equivalence relation. -/
 theorem leafOf_eq_of_rel (hr : Equivalence r) {x y : M} (hxy : r x y) :
     leafOf r x = leafOf r y :=
@@ -74,9 +78,11 @@ theorem leafOf_eq_of_rel (hr : Equivalence r) {x y : M} (hxy : r x y) :
 /-- A subset `S ⊆ M` is *leaf-saturated* with respect to `r : M → M → Prop` if `x ∈ S` and
 `r x y` imply `y ∈ S`. -/
 def IsLeafSaturated (r : M → M → Prop) (S : Set M) : Prop := ∀ x ∈ S, ∀ y, r x y → y ∈ S
+
 /-- Definitional expansion of `Dynamics.IsLeafSaturated`. -/
 lemma isLeafSaturated_def (r : M → M → Prop) (S : Set M) :
     IsLeafSaturated r S = (∀ x ∈ S, ∀ y, r x y → y ∈ S) := rfl
+
 /-- Characterization of `Dynamics.IsLeafSaturated`. -/
 @[simp, grind =] lemma isLeafSaturated_iff {S : Set M} :
     IsLeafSaturated r S ↔ ∀ x ∈ S, ∀ y, r x y → y ∈ S := Iff.rfl
@@ -84,37 +90,47 @@ lemma isLeafSaturated_def (r : M → M → Prop) (S : Set M) :
 /-- Every individual leaf of an equivalence relation is leaf-saturated. -/
 theorem isLeafSaturated_leafOf (hr : Equivalence r) (x : M) :
     IsLeafSaturated r (leafOf r x) := fun _ hy _ hyz ↦ hr.trans hy hyz
+
 /-- The empty set is leaf-saturated for every relation `r`. -/
 theorem isLeafSaturated_empty (r : M → M → Prop) : IsLeafSaturated r (∅ : Set M) :=
   fun _ hx ↦ hx.elim
+
 /-- `Set.univ` is leaf-saturated for every relation `r`. -/
 theorem isLeafSaturated_univ (r : M → M → Prop) : IsLeafSaturated r (Set.univ : Set M) :=
   fun _ _ _ _ ↦ trivial
+
 /-- Binary unions of leaf-saturated sets are leaf-saturated. -/
 theorem IsLeafSaturated.union {S T : Set M} (hS : IsLeafSaturated r S) (hT : IsLeafSaturated r T) :
     IsLeafSaturated r (S ∪ T) :=
   fun _ hx _ hxy ↦ hx.elim (fun h ↦ Or.inl (hS _ h _ hxy)) (fun h ↦ Or.inr (hT _ h _ hxy))
+
 /-- Binary intersections of leaf-saturated sets are leaf-saturated. -/
 theorem IsLeafSaturated.inter {S T : Set M} (hS : IsLeafSaturated r S) (hT : IsLeafSaturated r T) :
     IsLeafSaturated r (S ∩ T) := fun _ hx _ hxy ↦ ⟨hS _ hx.1 _ hxy, hT _ hx.2 _ hxy⟩
+
 /-- Complements of leaf-saturated sets are leaf-saturated for any equivalence relation `r`. -/
 theorem IsLeafSaturated.compl (hr : Equivalence r) {S : Set M} (hS : IsLeafSaturated r S) :
     IsLeafSaturated r Sᶜ := fun _ hx _ hxy hy ↦ hx (hS _ hy _ (hr.symm hxy))
+
 /-- Arbitrary `sUnion`s of leaf-saturated sets are leaf-saturated. -/
 theorem IsLeafSaturated.sUnion {𝒞 : Set (Set M)} (h𝒞 : ∀ S ∈ 𝒞, IsLeafSaturated r S) :
     IsLeafSaturated r (⋃₀ 𝒞) := by
   rintro x ⟨S, hS𝒞, hxS⟩ y hxy; exact ⟨S, hS𝒞, h𝒞 S hS𝒞 x hxS y hxy⟩
+
 /-- Arbitrary indexed unions of leaf-saturated sets are leaf-saturated. -/
 theorem IsLeafSaturated.iUnion {ι : Sort*} {S : ι → Set M} (hS : ∀ i, IsLeafSaturated r (S i)) :
     IsLeafSaturated r (⋃ i, S i) := fun x hx y hxy ↦
   let ⟨i, hxi⟩ := mem_iUnion.mp hx; mem_iUnion.mpr ⟨i, hS i x hxi y hxy⟩
+
 /-- Arbitrary `sInter`s of leaf-saturated sets are leaf-saturated. -/
 theorem IsLeafSaturated.sInter {𝒞 : Set (Set M)} (h𝒞 : ∀ S ∈ 𝒞, IsLeafSaturated r S) :
     IsLeafSaturated r (⋂₀ 𝒞) := fun x hx y hxy S hS𝒞 ↦ h𝒞 S hS𝒞 x (hx S hS𝒞) y hxy
+
 /-- Arbitrary indexed intersections of leaf-saturated sets are leaf-saturated. -/
 theorem IsLeafSaturated.iInter {ι : Sort*} {S : ι → Set M} (hS : ∀ i, IsLeafSaturated r (S i)) :
     IsLeafSaturated r (⋂ i, S i) := by
   intro x hx y hxy; rw [mem_iInter] at hx ⊢; exact fun i ↦ hS i x (hx i) y hxy
+
 /-- Preimages of leaf-saturated sets under relation-preserving maps are leaf-saturated. -/
 theorem IsLeafSaturated.preimage {rM : M → M → Prop} {rN : N → N → Prop} {f : M → N}
     (hf : ∀ x y, rM x y → rN (f x) (f y)) {S : Set N} (hS : IsLeafSaturated rN S) :
@@ -130,10 +146,12 @@ nonempty, closed, leaf-saturated, and contains no proper nonempty closed leaf-sa
 def IsPartitionMinimalSubset (r : M → M → Prop) (K : Set M) : Prop :=
   K.Nonempty ∧ IsClosed K ∧ IsLeafSaturated r K ∧
     ∀ C : Set M, C ⊆ K → C.Nonempty → IsClosed C → IsLeafSaturated r C → C = K
+
 /-- Definitional expansion of `Dynamics.IsPartitionMinimalSubset`. -/
 lemma isPartitionMinimalSubset_def (r : M → M → Prop) (K : Set M) :
     IsPartitionMinimalSubset r K = (K.Nonempty ∧ IsClosed K ∧ IsLeafSaturated r K ∧
       ∀ C : Set M, C ⊆ K → C.Nonempty → IsClosed C → IsLeafSaturated r C → C = K) := rfl
+
 /-- Characterization of `Dynamics.IsPartitionMinimalSubset`. -/
 @[simp, grind =] lemma isPartitionMinimalSubset_iff :
     IsPartitionMinimalSubset r K ↔ K.Nonempty ∧ IsClosed K ∧ IsLeafSaturated r K ∧
@@ -141,11 +159,14 @@ lemma isPartitionMinimalSubset_def (r : M → M → Prop) (K : Set M) :
 
 /-- Nonemptiness projection of `Dynamics.IsPartitionMinimalSubset`. -/
 lemma IsPartitionMinimalSubset.nonempty (hK : IsPartitionMinimalSubset r K) : K.Nonempty := hK.1
+
 /-- Closedness projection of `Dynamics.IsPartitionMinimalSubset`. -/
 lemma IsPartitionMinimalSubset.isClosed (hK : IsPartitionMinimalSubset r K) : IsClosed K := hK.2.1
+
 /-- Leaf-saturation projection of `Dynamics.IsPartitionMinimalSubset`. -/
 lemma IsPartitionMinimalSubset.isLeafSaturated (hK : IsPartitionMinimalSubset r K) :
     IsLeafSaturated r K := hK.2.2.1
+
 /-- Minimality projection of `Dynamics.IsPartitionMinimalSubset`. -/
 lemma IsPartitionMinimalSubset.eq_of_subset {C : Set M} (hK : IsPartitionMinimalSubset r K)
     (hCK : C ⊆ K) (hCne : C.Nonempty) (hCcl : IsClosed C) (hCsat : IsLeafSaturated r C) : C = K :=
@@ -155,17 +176,21 @@ lemma IsPartitionMinimalSubset.eq_of_subset {C : Set M} (hK : IsPartitionMinimal
 a partition minimal set admitting a dense leaf `closure (leafOf r x) = K` for some `x ∈ K`. -/
 def IsPartitionTransitiveSet (r : M → M → Prop) (K : Set M) : Prop :=
   IsPartitionMinimalSubset r K ∧ ∃ x ∈ K, closure (leafOf r x) = K
+
 /-- Definitional expansion of `Dynamics.IsPartitionTransitiveSet`. -/
 lemma isPartitionTransitiveSet_def (r : M → M → Prop) (K : Set M) :
     IsPartitionTransitiveSet r K =
       (IsPartitionMinimalSubset r K ∧ ∃ x ∈ K, closure (leafOf r x) = K) := rfl
+
 /-- Characterization of `Dynamics.IsPartitionTransitiveSet`. -/
 @[simp, grind =] lemma isPartitionTransitiveSet_iff :
     IsPartitionTransitiveSet r K ↔
       IsPartitionMinimalSubset r K ∧ ∃ x ∈ K, closure (leafOf r x) = K := Iff.rfl
+
 /-- Every partition transitive set is a partition minimal set. -/
 lemma IsPartitionTransitiveSet.isPartitionMinimalSubset (hK : IsPartitionTransitiveSet r K) :
     IsPartitionMinimalSubset r K := hK.1
+
 /-- Every partition transitive set contains a point whose leaf is dense in `K`. -/
 lemma IsPartitionTransitiveSet.exists_dense_leafOf (hK : IsPartitionTransitiveSet r K) :
     ∃ x ∈ K, closure (leafOf r x) = K := hK.2
@@ -258,11 +283,13 @@ def IsKernelSemigroupErgodic (κ : ℝ≥0 → Kernel M M) (μ : Measure M) : Pr
   IsProbabilityMeasure μ ∧ (∀ t : ℝ≥0, (κ t).Invariant μ) ∧
     ∀ ⦃A : Set M⦄, MeasurableSet A →
       (∀ t : ℝ≥0, ∀ᵐ x ∂μ, κ t x A = A.indicator (1 : M → ℝ≥0∞) x) → μ A = 0 ∨ μ A = 1
+
 /-- Definitional expansion of `ProbabilityTheory.IsKernelSemigroupErgodic`. -/
 lemma isKernelSemigroupErgodic_def (κ : ℝ≥0 → Kernel M M) (μ : Measure M) :
     IsKernelSemigroupErgodic κ μ = (IsProbabilityMeasure μ ∧ (∀ t : ℝ≥0, (κ t).Invariant μ) ∧
       ∀ ⦃A : Set M⦄, MeasurableSet A →
         (∀ t : ℝ≥0, ∀ᵐ x ∂μ, κ t x A = A.indicator (1 : M → ℝ≥0∞) x) → μ A = 0 ∨ μ A = 1) := rfl
+
 /-- Characterization of `ProbabilityTheory.IsKernelSemigroupErgodic`. -/
 @[simp, grind =] lemma isKernelSemigroupErgodic_iff :
     IsKernelSemigroupErgodic κ μ ↔ IsProbabilityMeasure μ ∧ (∀ t : ℝ≥0, (κ t).Invariant μ) ∧
@@ -272,9 +299,11 @@ lemma isKernelSemigroupErgodic_def (κ : ℝ≥0 → Kernel M M) (μ : Measure M
 /-- Probability-measure projection of `ProbabilityTheory.IsKernelSemigroupErgodic`. -/
 lemma IsKernelSemigroupErgodic.isProbabilityMeasure (hμ : IsKernelSemigroupErgodic κ μ) :
     IsProbabilityMeasure μ := hμ.1
+
 /-- Kernel-invariance projection of `ProbabilityTheory.IsKernelSemigroupErgodic`. -/
 lemma IsKernelSemigroupErgodic.invariant (hμ : IsKernelSemigroupErgodic κ μ) (t : ℝ≥0) :
     (κ t).Invariant μ := hμ.2.1 t
+
 /-- Zero-one law projection of `ProbabilityTheory.IsKernelSemigroupErgodic`. -/
 lemma IsKernelSemigroupErgodic.measure_eq_zero_or_one (hμ : IsKernelSemigroupErgodic κ μ)
     {A : Set M} (hA : MeasurableSet A)
@@ -732,10 +761,12 @@ variable {M : Type*} [PseudoMetricSpace M]
 `L_x = {y ∈ M | dist (φ^[n] x) (φ^[n] y) → 0 as n → ∞}`. -/
 def strongStableLeaf (φ : M → M) (x : M) : Set M :=
   {y : M | Tendsto (fun n : ℕ ↦ dist (φ^[n] x) (φ^[n] y)) atTop (𝓝 0)}
+
 /-- Definitional expansion of `Dynamics.strongStableLeaf`. -/
 lemma strongStableLeaf_def (φ : M → M) (x : M) :
     strongStableLeaf φ x =
       {y : M | Tendsto (fun n : ℕ ↦ dist (φ^[n] x) (φ^[n] y)) atTop (𝓝 0)} := rfl
+
 /-- Membership characterization of `Dynamics.strongStableLeaf`. -/
 @[simp, grind =] lemma mem_strongStableLeaf_iff {φ : M → M} {x y : M} :
     y ∈ strongStableLeaf φ x ↔

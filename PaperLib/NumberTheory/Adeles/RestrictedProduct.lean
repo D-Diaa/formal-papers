@@ -980,6 +980,7 @@ private abbrev witnessFamily : Unit ⊕ ℕ → Type
   | .inr _ => ZMod 2
 
 private local instance instTopologicalSpaceZMod2 : TopologicalSpace (ZMod 2) := ⊥
+
 private local instance instDiscreteTopologyZMod2 : DiscreteTopology (ZMod 2) := ⟨rfl⟩
 
 private instance instAddGroupWitnessFamily : ∀ i, AddGroup (witnessFamily i)

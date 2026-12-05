@@ -381,6 +381,7 @@ private def posSyl (v : V) (k : ℕ) (hk : 0 < k) : IntSyl V :=
   ⟨v, ⟨Multiplicative.ofAdd (k : ℤ), fun h ↦ by have := Multiplicative.ofAdd.injective h; omega⟩⟩
 
 @[simp] private lemma posSyl_fst (v : V) (k : ℕ) (hk : 0 < k) : (posSyl v k hk).1 = v := rfl
+
 @[simp] private lemma posSyl_toAdd (v : V) (k : ℕ) (hk : 0 < k) : (posSyl v k hk).2.1.toAdd = k :=
   rfl
 
@@ -399,6 +400,7 @@ private def monoidEvalWord (Γ : SimpleGraph V) : List (IntSyl V) → RightAngle
   | s :: W => raagMonoidGen Γ s.1 ^ s.2.1.toAdd.toNat * monoidEvalWord Γ W
 
 @[simp] private lemma monoidEvalWord_nil (Γ : SimpleGraph V) : monoidEvalWord Γ [] = 1 := rfl
+
 @[simp] private lemma monoidEvalWord_cons (Γ : SimpleGraph V) (s : IntSyl V) (W : List (IntSyl V)) :
     monoidEvalWord Γ (s :: W) = raagMonoidGen Γ s.1 ^ s.2.1.toAdd.toNat * monoidEvalWord Γ W := rfl
 

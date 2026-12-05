@@ -38,9 +38,11 @@ namespace Computability
 private lemma pfst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst {α β αΓ βΓ : Type} [Finite αΓ] {ea : α → List αΓ} {eb : β → List βΓ}
     (b : β) : ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
 
@@ -62,11 +64,14 @@ lemma monomialsOfDegreeLE_def (n d : ℕ) : monomialsOfDegreeLE n d =
       (List.range (d + 1)).flatMap fun e₀ ↦
         (monomialsOfDegreeLE m (d - e₀)).map (Finsupp.cons e₀) := by
   cases n <;> rfl
+
 @[simp, grind =] lemma monomialsOfDegreeLE_zero (d : ℕ) : monomialsOfDegreeLE 0 d = [0] := rfl
+
 /-- Recursive step for `monomialsOfDegreeLE (n + 1) d`. -/
 lemma monomialsOfDegreeLE_succ (n d : ℕ) : monomialsOfDegreeLE (n + 1) d =
     (List.range (d + 1)).flatMap fun e₀ ↦
       (monomialsOfDegreeLE n (d - e₀)).map (Finsupp.cons e₀) := rfl
+
 @[simp, grind =] lemma monomialsOfDegreeLE_degree_zero (n : ℕ) : monomialsOfDegreeLE n 0 = [0] := by
   induction n with | zero => rfl | succ _ ih => simp [monomialsOfDegreeLE_succ, ih]
 
@@ -303,8 +308,10 @@ noncomputable def monomialVarList {n : ℕ} (s : Fin n →₀ ℕ) : List ℕ :=
 /-- Definitional equality for `monomialVarList`. -/
 lemma monomialVarList_def {n : ℕ} (s : Fin n →₀ ℕ) :
     monomialVarList s = (List.finRange n).flatMap fun i ↦ List.replicate (s i) i.1 := rfl
+
 @[simp, grind =] lemma monomialVarList_zero (n : ℕ) : monomialVarList (0 : Fin n →₀ ℕ) = [] := by
   simp [monomialVarList_def]
+
 @[simp, grind =] lemma length_monomialVarList {n : ℕ} (s : Fin n →₀ ℕ) :
     (monomialVarList s).length = s.sum fun _ e ↦ e := by
   rw [monomialVarList_def, finsupp_sum_eq_univ_sum, List.length_flatMap, Fin.sum_univ_def]; simp
@@ -322,9 +329,12 @@ noncomputable def varListToMonomial (n : ℕ) (vs : List ℕ) : Fin n →₀ ℕ
 /-- Definitional equality for `varListToMonomial`. -/
 lemma varListToMonomial_def (n : ℕ) (vs : List ℕ) :
     varListToMonomial n vs = Finsupp.equivFunOnFinite.symm fun i : Fin n ↦ vs.count i.1 := rfl
+
 @[simp, grind =] lemma varListToMonomial_apply (n : ℕ) (vs : List ℕ) (i : Fin n) :
     varListToMonomial n vs i = vs.count i.1 := rfl
+
 @[simp, grind =] lemma varListToMonomial_nil (n : ℕ) : varListToMonomial n [] = 0 := by ext i; simp
+
 @[simp, grind =] lemma varListToMonomial_append (n : ℕ) (vs₁ vs₂ : List ℕ) :
     varListToMonomial n (vs₁ ++ vs₂) = varListToMonomial n vs₁ + varListToMonomial n vs₂ := by
   ext i; simp [List.count_append]
@@ -351,11 +361,14 @@ def encodeUnaryPow2List (vs : List ℕ) : List Bool := encodeBinaryNatList (vs.m
 /-- Definitional equality for `encodeUnaryPow2List`. -/
 lemma encodeUnaryPow2List_def (vs : List ℕ) :
     encodeUnaryPow2List vs = encodeBinaryNatList (vs.map (2 ^ ·)) := rfl
+
 @[simp, grind =] lemma encodeUnaryPow2List_nil : encodeUnaryPow2List [] = [] := by
   simp [encodeUnaryPow2List_def]
+
 @[simp, grind =] lemma encodeUnaryPow2List_cons (v : ℕ) (vs : List ℕ) :
     encodeUnaryPow2List (v :: vs) = encodeBinaryNatList [2 ^ v] ++ encodeUnaryPow2List vs := by
   simp [encodeUnaryPow2List_def]
+
 @[simp, grind =] lemma encodeUnaryPow2List_append (vs₁ vs₂ : List ℕ) :
     encodeUnaryPow2List (vs₁ ++ vs₂) = encodeUnaryPow2List vs₁ ++ encodeUnaryPow2List vs₂ := by
   simp [encodeUnaryPow2List_def]
@@ -616,30 +629,39 @@ lemma evalRatPolyEuclid_def {n : ℕ} (p : MvPolynomial (Fin n) ℚ)
 
 @[simp, grind =] lemma evalRatPolyEuclid_C {n : ℕ} (q : ℚ) (x : EuclideanSpace ℝ (Fin n)) :
     evalRatPolyEuclid (MvPolynomial.C q) x = (q : ℝ) := by simp [evalRatPolyEuclid_def]
+
 @[simp, grind =] lemma evalRatPolyEuclid_X {n : ℕ} (i : Fin n) (x : EuclideanSpace ℝ (Fin n)) :
     evalRatPolyEuclid (MvPolynomial.X i) x = x i := by simp [evalRatPolyEuclid_def]
+
 @[simp, grind =] lemma evalRatPolyEuclid_zero {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
     evalRatPolyEuclid 0 x = 0 := by simp [evalRatPolyEuclid_def]
+
 @[simp, grind =] lemma evalRatPolyEuclid_one {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
     evalRatPolyEuclid 1 x = 1 := by simp [evalRatPolyEuclid_def]
+
 @[simp, grind =] lemma evalRatPolyEuclid_add {n : ℕ} (p q : MvPolynomial (Fin n) ℚ)
     (x : EuclideanSpace ℝ (Fin n)) :
     evalRatPolyEuclid (p + q) x = evalRatPolyEuclid p x + evalRatPolyEuclid q x := by
   simp [evalRatPolyEuclid_def]
+
 @[simp, grind =] lemma evalRatPolyEuclid_sub {n : ℕ} (p q : MvPolynomial (Fin n) ℚ)
     (x : EuclideanSpace ℝ (Fin n)) :
     evalRatPolyEuclid (p - q) x = evalRatPolyEuclid p x - evalRatPolyEuclid q x := by
   simp [evalRatPolyEuclid_def]
+
 @[simp, grind =] lemma evalRatPolyEuclid_neg {n : ℕ} (p : MvPolynomial (Fin n) ℚ)
     (x : EuclideanSpace ℝ (Fin n)) :
     evalRatPolyEuclid (-p) x = -evalRatPolyEuclid p x := by simp [evalRatPolyEuclid_def]
+
 @[simp, grind =] lemma evalRatPolyEuclid_mul {n : ℕ} (p q : MvPolynomial (Fin n) ℚ)
     (x : EuclideanSpace ℝ (Fin n)) :
     evalRatPolyEuclid (p * q) x = evalRatPolyEuclid p x * evalRatPolyEuclid q x := by
   simp [evalRatPolyEuclid_def]
+
 @[simp, grind =] lemma evalRatPolyEuclid_pow {n : ℕ} (p : MvPolynomial (Fin n) ℚ) (k : ℕ)
     (x : EuclideanSpace ℝ (Fin n)) :
     evalRatPolyEuclid (p ^ k) x = evalRatPolyEuclid p x ^ k := by simp [evalRatPolyEuclid_def]
+
 @[simp, grind =] lemma evalRatPolyEuclid_sum {n : ℕ} {ι : Type*} (s : Finset ι)
     (g : ι → MvPolynomial (Fin n) ℚ) (x : EuclideanSpace ℝ (Fin n)) :
     evalRatPolyEuclid (∑ a ∈ s, g a) x = ∑ a ∈ s, evalRatPolyEuclid (g a) x := by

@@ -977,6 +977,7 @@ private lemma curvatureTensor_J_sub_J_curvatureTensor
   dsimp only
   simp only [map_sub]
   abel
+
 /-- **Lichnerowicz's curvature tensor formula**: for all tangent vectors `w, u, z ∈ T_x M`,
 `R^L(w, u) z = (1 / 2) (R(w, u) z - J(R(w, u)(J z))) -`
 `(1 / 4) ((D_w J)(D_u J) z - (D_u J)(D_w J) z)`. -/

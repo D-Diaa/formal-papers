@@ -606,7 +606,9 @@ private lemma eUnit_mul (p q r s : Fin 4) :
   · intro h; exact absurd (Finset.mem_univ q) h
 
 private def sl4E (i : Fin 3) : Matrix (Fin 4) (Fin 4) ℚ := eUnit i.castSucc i.succ
+
 private def sl4F (i : Fin 3) : Matrix (Fin 4) (Fin 4) ℚ := eUnit i.succ i.castSucc
+
 private def sl4H (i : Fin 3) : Matrix (Fin 4) (Fin 4) ℚ :=
   eUnit i.castSucc i.castSucc - eUnit i.succ i.succ
 

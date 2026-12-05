@@ -446,6 +446,7 @@ theorem delta_eq_univ (S : Type*) [Semigroup S] : delta S = Set.univ := by
 @[simp, grind =]
 theorem deltaMulEquiv_apply {S : Type*} [Semigroup S] (p : delta S) :
     deltaMulEquiv S p = p.1 := rfl
+
 /-- Evaluation of `(PaperLib.PartialSemigroup.deltaMulEquiv S).symm`. -/
 @[simp, grind =]
 theorem deltaMulEquiv_symm_apply {S : Type*} [Semigroup S] (p : Ultrafilter S) :
@@ -461,6 +462,7 @@ theorem deltaMulEquiv_symm_apply {S : Type*} [Semigroup S] (p : Ultrafilter S) :
 @[simp, grind =]
 theorem deltaHomeomorph_apply {S : Type*} [Semigroup S] (p : delta S) :
     deltaHomeomorph S p = p.1 := rfl
+
 /-- Evaluation of `(PaperLib.PartialSemigroup.deltaHomeomorph S).symm`. -/
 @[simp, grind =]
 theorem deltaHomeomorph_symm_apply {S : Type*} [Semigroup S] (p : Ultrafilter S) :
@@ -482,9 +484,11 @@ variable {S : Type*} [PartialSemigroup S]
 idempotent `p : delta S` such that `A ∈ p.1`. -/
 @[expose] def IsCentral (A : Set S) : Prop :=
   ∃ p : delta S, Semigroup.IsMinimalIdempotentElem p ∧ A ∈ p.1
+
 /-- Definitional unfolding of `PaperLib.PartialSemigroup.IsCentral`. -/
 theorem isCentral_def (A : Set S) :
     IsCentral A = (∃ p : delta S, Semigroup.IsMinimalIdempotentElem p ∧ A ∈ p.1) := rfl
+
 /-- Equivalence characterization of `PaperLib.PartialSemigroup.IsCentral`. -/
 @[grind =]
 theorem isCentral_iff {A : Set S} :
@@ -504,9 +508,11 @@ theorem isCentral_iff_exists_mem_minimalIdeal_idempotent {A : Set S} :
 such that `sigma H ⊆ ⋃ t ∈ H, leftPreimage t A`. -/
 @[expose] def IsCSyndetic (A : Set S) : Prop :=
   ∃ H : Finset S, H.Nonempty ∧ sigma H ⊆ ⋃ t ∈ H, leftPreimage t A
+
 /-- Definitional unfolding of `PaperLib.PartialSemigroup.IsCSyndetic`. -/
 theorem isCSyndetic_def (A : Set S) :
     IsCSyndetic A = (∃ H : Finset S, H.Nonempty ∧ sigma H ⊆ ⋃ t ∈ H, leftPreimage t A) := rfl
+
 /-- Equivalence characterization of `PaperLib.PartialSemigroup.IsCSyndetic`. -/
 @[grind =]
 theorem isCSyndetic_iff {A : Set S} :
@@ -567,11 +573,13 @@ theorem isCSyndetic_iff_delta_subset [IsAdequate S] {A : Set S} :
 left ideal `L` of `delta S`, `L ∩ {p : delta S | A ∈ p.1}` is nonempty. -/
 @[expose] def IsSyndetic (A : Set S) : Prop :=
   ∀ L : Set (delta S), Semigroup.IsLeftIdeal (delta S) L → (L ∩ {p : delta S | A ∈ p.1}).Nonempty
+
 /-- Definitional unfolding of `PaperLib.PartialSemigroup.IsSyndetic`. -/
 theorem isSyndetic_def (A : Set S) :
     IsSyndetic A =
       (∀ L : Set (delta S), Semigroup.IsLeftIdeal (delta S) L →
         (L ∩ {p : delta S | A ∈ p.1}).Nonempty) := rfl
+
 /-- Equivalence characterization of `PaperLib.PartialSemigroup.IsSyndetic`. -/
 @[grind =]
 theorem isSyndetic_iff {A : Set S} :

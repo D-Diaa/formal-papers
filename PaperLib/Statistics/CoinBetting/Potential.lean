@@ -57,11 +57,14 @@ variable {ι : Type*} [Fintype ι]
 
 lemma sampleVariance_apply (z : ι → ℝ) :
     sampleVariance z = (∑ i : ι, (z i - sampleMean z) ^ 2) / (Fintype.card ι : ℝ) := rfl
+
 lemma sampleMean_eq_inv_mul_sum {T : ℕ} (z : Fin T → ℝ) :
     sampleMean z = (T : ℝ)⁻¹ * ∑ t : Fin T, z t := by simp [sampleMean_apply, div_eq_inv_mul]
+
 lemma sampleVariance_eq_inv_mul_sum {T : ℕ} (z : Fin T → ℝ) :
     sampleVariance z = (T : ℝ)⁻¹ * ∑ t : Fin T, (z t - sampleMean z) ^ 2 := by
   simp [sampleVariance_apply, div_eq_inv_mul]
+
 lemma sampleMean_mem_Icc [Nonempty ι] {a b : ℝ} {z : ι → ℝ} (hz : ∀ i, z i ∈ Icc a b) :
     sampleMean z ∈ Icc a b := by
   have hp : (0 : ℝ) < Fintype.card ι := Nat.cast_pos.mpr Fintype.card_pos
@@ -69,30 +72,38 @@ lemma sampleMean_mem_Icc [Nonempty ι] {a b : ℝ} {z : ι → ℝ} (hz : ∀ i,
   exact ⟨(by simp [mul_comm] : a * (Fintype.card ι : ℝ) = ∑ _ : ι, a) ▸
     Finset.sum_le_sum fun i _ ↦ (hz i).1,
     (Finset.sum_le_sum fun i _ ↦ (hz i).2).trans_eq (by simp [mul_comm])⟩
+
 lemma sampleMean_mem_Icc_zero_one {z : ι → ℝ} (hz : ∀ i, z i ∈ Icc (0 : ℝ) 1) :
     sampleMean z ∈ Icc (0 : ℝ) 1 := by
   rcases isEmpty_or_nonempty ι with _ | _ <;> [simp; exact sampleMean_mem_Icc hz]
+
 lemma sampleMean_mem_Icc_of_binary {z : ι → ℝ} (hbin : ∀ i, z i = 0 ∨ z i = 1) :
     sampleMean z ∈ Icc (0 : ℝ) 1 :=
   sampleMean_mem_Icc_zero_one fun i ↦ by rcases hbin i with h | h <;> simp [h]
+
 lemma sampleMean_one_sub [Nonempty ι] (z : ι → ℝ) :
     sampleMean (fun i ↦ 1 - z i) = 1 - sampleMean z := by
   simp [sampleMean_apply, Finset.sum_sub_distrib, sub_div]
+
 lemma sampleMean_eq_zero_iff [Nonempty ι] {z : ι → ℝ} (hz : ∀ i, 0 ≤ z i) :
     sampleMean z = 0 ↔ ∀ i, z i = 0 := by
   rw [sampleMean_apply, div_eq_zero_iff,
     or_iff_left (Nat.cast_ne_zero.mpr Fintype.card_ne_zero : (Fintype.card ι : ℝ) ≠ 0),
     Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ hz i]; simp
+
 lemma sampleMean_eq_one_iff [Nonempty ι] {z : ι → ℝ} (hz : ∀ i, z i ≤ 1) :
     sampleMean z = 1 ↔ ∀ i, z i = 1 := by
   have h := sampleMean_eq_zero_iff (z := fun i ↦ 1 - z i) (fun i ↦ sub_nonneg.mpr (hz i))
   rw [sampleMean_one_sub, sub_eq_zero] at h
   exact (eq_comm.trans h).trans (forall_congr' fun _ ↦ sub_eq_zero.trans eq_comm)
+
 @[fun_prop] lemma continuous_sampleMean : Continuous (sampleMean : (ι → ℝ) → ℝ) := by
   rw [show (sampleMean : (ι → ℝ) → ℝ) = fun z ↦ (∑ i : ι, z i) / (Fintype.card ι : ℝ) from
     funext sampleMean_apply]; fun_prop
+
 @[fun_prop] lemma measurable_sampleMean : Measurable (sampleMean : (ι → ℝ) → ℝ) :=
   continuous_sampleMean.measurable
+
 lemma sampleVariance_one_sub (z : ι → ℝ) :
     sampleVariance (fun i ↦ 1 - z i) = sampleVariance z := by
   rcases isEmpty_or_nonempty ι with _ | _; · simp
@@ -138,6 +149,7 @@ theorem sampleVariance_le_mean_mul_one_sub {z : ι → ℝ} (hz : ∀ i, z i ∈
 theorem sampleVariance_le_quarter {z : ι → ℝ} (hz : ∀ i, z i ∈ Icc (0 : ℝ) 1) :
     sampleVariance z ≤ 1 / 4 := by
   have := sampleVariance_le_mean_mul_one_sub hz; nlinarith [sq_nonneg (sampleMean z - 1 / 2)]
+
 lemma sampleVariance_le_one {z : ι → ℝ} (hz : ∀ i, z i ∈ Icc (0 : ℝ) 1) : sampleVariance z ≤ 1 :=
   (sampleVariance_le_quarter hz).trans (by norm_num)
 
@@ -153,6 +165,7 @@ theorem sampleVariance_eq_of_binary {z : ι → ℝ} (hz : ∀ i, z i = 0 ∨ z 
 private lemma one_sub_mem_Icc {T : ℕ} {z : Fin T → ℝ} (hz : ∀ t, z t ∈ Icc (0 : ℝ) 1) :
     ∀ t : Fin T, 1 - z t ∈ Icc (0 : ℝ) 1 :=
   fun t ↦ ⟨sub_nonneg.mpr (hz t).2, by linarith [(hz t).1]⟩
+
 private lemma avg_affine {T : ℕ} (hT : 1 ≤ T) (z : Fin T → ℝ) (a b : ℝ) :
     (T : ℝ)⁻¹ * ∑ t : Fin T, (z t * a + (1 - z t) * b) =
       sampleMean z * a + (1 - sampleMean z) * b := by
@@ -170,18 +183,24 @@ variable {T : ℕ}
 noncomputable def coinBettingObj (z : Fin T → ℝ) (μ α : ℝ) : ℝ≥0∞ :=
   if ∀ t : Fin T, 0 < 1 + α * (z t - μ) then
     ENNReal.ofReal ((T : ℝ)⁻¹ * ∑ t : Fin T, Real.log (1 + α * (z t - μ))) else 0
+
 lemma coinBettingObj_def (z : Fin T → ℝ) (μ α : ℝ) : coinBettingObj z μ α =
     if ∀ t : Fin T, 0 < 1 + α * (z t - μ) then
       ENNReal.ofReal ((T : ℝ)⁻¹ * ∑ t : Fin T, Real.log (1 + α * (z t - μ))) else 0 := rfl
+
 lemma coinBettingObj_of_pos {z : Fin T → ℝ} {μ α : ℝ}
     (hpos : ∀ t : Fin T, 0 < 1 + α * (z t - μ)) : coinBettingObj z μ α =
       ENNReal.ofReal ((T : ℝ)⁻¹ * ∑ t : Fin T, Real.log (1 + α * (z t - μ))) := ite_eq_left hpos
+
 lemma coinBettingObj_of_not_pos {z : Fin T → ℝ} {μ α : ℝ}
     (hnot : ¬∀ t : Fin T, 0 < 1 + α * (z t - μ)) : coinBettingObj z μ α = 0 := ite_eq_right hnot
+
 @[simp, grind =] lemma coinBettingObj_zero (z : Fin T → ℝ) (μ : ℝ) :
     coinBettingObj z μ 0 = 0 := by rw [coinBettingObj_of_pos fun _ ↦ by norm_num]; simp
+
 @[simp, grind =] lemma coinBettingObj_fin_zero (z : Fin 0 → ℝ) (μ α : ℝ) :
     coinBettingObj z μ α = 0 := by rw [coinBettingObj_of_pos fun t ↦ Fin.elim0 t]; simp
+
 lemma coinBettingObj_symm (z : Fin T → ℝ) (μ α : ℝ) :
     coinBettingObj (fun t ↦ 1 - z t) (1 - μ) (-α) = coinBettingObj z μ α := by
   simp only [coinBettingObj_def,
@@ -192,25 +211,32 @@ noncomputable def coinLogPotential (z : Fin T → ℝ) (μ : ℝ) : ℝ≥0∞ :
   if μ ∈ Ioo (0 : ℝ) 1 then ⨆ α ∈ Icc (-(1 - μ)⁻¹) μ⁻¹, coinBettingObj z μ α
   else if μ = 0 then if ∀ t : Fin T, z t = 0 then 0 else ⊤
   else if μ = 1 then if ∀ t : Fin T, z t = 1 then 0 else ⊤ else ⊤
+
 lemma coinLogPotential_def (z : Fin T → ℝ) (μ : ℝ) : coinLogPotential z μ =
     if μ ∈ Ioo (0 : ℝ) 1 then ⨆ α ∈ Icc (-(1 - μ)⁻¹) μ⁻¹, coinBettingObj z μ α
     else if μ = 0 then if ∀ t : Fin T, z t = 0 then 0 else ⊤
     else if μ = 1 then if ∀ t : Fin T, z t = 1 then 0 else ⊤ else ⊤ := rfl
+
 lemma coinLogPotential_of_mem_Ioo (z : Fin T → ℝ) {μ : ℝ} (hμ : μ ∈ Ioo (0 : ℝ) 1) :
     coinLogPotential z μ = ⨆ α ∈ Icc (-(1 - μ)⁻¹) μ⁻¹, coinBettingObj z μ α := ite_eq_left hμ
+
 @[simp, grind =] lemma coinLogPotential_zero (z : Fin T → ℝ) :
     coinLogPotential z 0 = if ∀ t : Fin T, z t = 0 then 0 else ⊤ := by simp [coinLogPotential_def]
+
 @[simp, grind =] lemma coinLogPotential_one (z : Fin T → ℝ) :
     coinLogPotential z 1 = if ∀ t : Fin T, z t = 1 then 0 else ⊤ := by simp [coinLogPotential_def]
+
 lemma coinLogPotential_of_not_mem_Icc (z : Fin T → ℝ) {μ : ℝ} (hμ : μ ∉ Icc (0 : ℝ) 1) :
     coinLogPotential z μ = ⊤ := by
   simp only [coinLogPotential_def, show μ ∉ Ioo (0 : ℝ) 1 from fun h ↦ hμ ⟨h.1.le, h.2.le⟩,
     show μ ≠ 0 from fun h ↦ hμ (by simp [h]), show μ ≠ 1 from fun h ↦ hμ (by simp [h]), ↓reduceIte]
+
 lemma coinLogPotential_fin_zero (z : Fin 0 → ℝ) {μ : ℝ} (hμ : μ ∈ Icc (0 : ℝ) 1) :
     coinLogPotential z μ = 0 := by
   rcases hμ.1.eq_or_lt with rfl | h0; · simp
   rcases hμ.2.eq_or_lt with rfl | h1; · simp
   simp [coinLogPotential_of_mem_Ioo z ⟨h0, h1⟩]
+
 lemma coinBettingObj_le_coinLogPotential (z : Fin T → ℝ) {μ α : ℝ}
     (hμ : μ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Icc (-(1 - μ)⁻¹) μ⁻¹) :
     coinBettingObj z μ α ≤ coinLogPotential z μ := by
@@ -243,16 +269,20 @@ theorem coinLogPotential_symm (z : Fin T → ℝ) (μ : ℝ) :
 /-- Cumulative coin-betting log-wealth potential $\psi_T(z, \mu) = T \cdot \Psi(z, \mu)$. -/
 noncomputable def coinCumLogPotential (z : Fin T → ℝ) (μ : ℝ) : ℝ≥0∞ :=
   (T : ℝ≥0∞) * coinLogPotential z μ
+
 lemma coinCumLogPotential_def (z : Fin T → ℝ) (μ : ℝ) :
     coinCumLogPotential z μ = (T : ℝ≥0∞) * coinLogPotential z μ := rfl
+
 @[simp, grind =] lemma coinCumLogPotential_fin_zero (z : Fin 0 → ℝ) (μ : ℝ) :
     coinCumLogPotential z μ = 0 := by simp [coinCumLogPotential_def]
+
 @[grind =] lemma coinCumLogPotential_zero (z : Fin T → ℝ) :
     coinCumLogPotential z 0 = if ∀ t : Fin T, z t = 0 then 0 else ⊤ := by
   rw [coinCumLogPotential_def, coinLogPotential_zero]; by_cases h : ∀ t : Fin T, z t = 0
   · rw [ite_eq_left h, mul_zero]
   · rw [ite_eq_right h]; push Not at h; obtain ⟨t₀, _⟩ := h
     exact ENNReal.mul_top ((Nat.cast_ne_zero (R := ℝ≥0∞)).mpr (Nat.pos_iff_ne_zero.mp t₀.pos))
+
 @[grind =] lemma coinCumLogPotential_one (z : Fin T → ℝ) :
     coinCumLogPotential z 1 = if ∀ t : Fin T, z t = 1 then 0 else ⊤ := by
   rw [coinCumLogPotential_def, coinLogPotential_one]; by_cases h : ∀ t : Fin T, z t = 1
@@ -264,6 +294,7 @@ lemma coinCumLogPotential_def (z : Fin T → ℝ) (μ : ℝ) :
 theorem coinCumLogPotential_symm (z : Fin T → ℝ) (μ : ℝ) :
     coinCumLogPotential (fun t ↦ 1 - z t) (1 - μ) = coinCumLogPotential z μ := by
   simp only [coinCumLogPotential_def, coinLogPotential_symm]
+
 lemma coinCumLogPotential_le_iff (hT : 1 ≤ T) (z : Fin T → ℝ) (μ : ℝ) (C : ℝ≥0∞) :
     coinCumLogPotential z μ ≤ C ↔ coinLogPotential z μ ≤ C / (T : ℝ≥0∞) := by
   rw [coinCumLogPotential_def, mul_comm, ENNReal.le_div_iff_mul_le
@@ -281,11 +312,13 @@ private lemma continuousAt_sum {α : Type*} {s : Finset α} {g : α → ℝ → 
     simp_rw [Finset.sum_insert ha]
     exact (hg a (Finset.mem_insert_self a s)).add
       (ih fun i hi ↦ hg i (Finset.mem_insert_of_mem hi))
+
 private lemma avg_one_add {T : ℕ} (hT : 1 ≤ T) (z : Fin T → ℝ) (μ α : ℝ) :
     (T : ℝ)⁻¹ * ∑ t : Fin T, (1 + α * (z t - μ)) = 1 + α * (sampleMean z - μ) := by
   rw [Finset.sum_add_distrib, mul_add, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul, mul_one, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (by omega)), ← Finset.mul_sum,
     mul_left_comm, inv_mul_sum_sub hT z μ]
+
 private lemma mean_factor_pos {T : ℕ} (hT : 1 ≤ T) {z : Fin T → ℝ} {μ α : ℝ}
     (hpos : ∀ t : Fin T, 0 < 1 + α * (z t - μ)) : 0 < 1 + α * (sampleMean z - μ) := by
   rw [← avg_one_add hT z μ α]; have : (0 : ℝ) < T := Nat.cast_pos.mpr (by omega)
@@ -537,10 +570,12 @@ theorem quasiconvexOn_coinLogPotential : QuasiconvexOn ℝ (Icc (0 : ℝ) 1) (co
 theorem monotoneOn_coinCumLogPotential_Icc_one :
     MonotoneOn (coinCumLogPotential z) (Icc (sampleMean z) 1) :=
   fun _ h₁ _ h₂ h₁₂ ↦ mul_le_mul_right (monotoneOn_coinLogPotential_Icc_one hT hz h₁ h₂ h₁₂) _
+
 /-- Antitonicity of `coinCumLogPotential z` on `[0, sampleMean z]`. -/
 theorem antitoneOn_coinCumLogPotential_zero_Icc :
     AntitoneOn (coinCumLogPotential z) (Icc 0 (sampleMean z)) :=
   fun _ h₁ _ h₂ h₁₂ ↦ mul_le_mul_right (antitoneOn_coinLogPotential_zero_Icc hT hz h₁ h₂ h₁₂) _
+
 /-- Quasiconvexity of `coinCumLogPotential z` on `[0, 1]`. -/
 theorem quasiconvexOn_coinCumLogPotential :
     QuasiconvexOn ℝ (Icc (0 : ℝ) 1) (coinCumLogPotential z) :=
@@ -579,6 +614,7 @@ theorem coinCumLogPotential_le_of_le_of_sampleMean_le {z z' : Fin T → ℝ}
     (hz : ∀ t, z t ∈ Icc (0 : ℝ) 1) (hzz' : z' ≤ z) {μ : ℝ} (hμ : μ ∈ Icc (0 : ℝ) 1)
     (hμz : sampleMean z ≤ μ) : coinCumLogPotential z μ ≤ coinCumLogPotential z' μ :=
   mul_le_mul_right (coinLogPotential_le_of_le_of_sampleMean_le hT hz hzz' hμ hμz) _
+
 /-- Coordinatewise sample monotonicity of `coinCumLogPotential` below `sampleMean z'`. -/
 theorem coinCumLogPotential_ge_of_le_of_le_sampleMean {z z' : Fin T → ℝ}
     (hz' : ∀ t, z' t ∈ Icc (0 : ℝ) 1) (hzz' : z' ≤ z) {μ : ℝ} (hμ : μ ∈ Icc (0 : ℝ) 1)
@@ -699,6 +735,7 @@ theorem coinLogPotential_eq_zero_iff {z : Fin T → ℝ}
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ coinLogPotential_sampleMean hT hz⟩
   have hle := binaryKL_sampleMean_le_coinLogPotential hT hz ⟨μ, hμ⟩
   rw [h, le_zero_iff, binaryKL_eq_zero_iff] at hle; exact (congrArg Subtype.val hle).symm
+
 /-- Vanishing characterization of `coinCumLogPotential`. -/
 theorem coinCumLogPotential_eq_zero_iff {z : Fin T → ℝ}
     (hz : ∀ t, z t ∈ Icc (0 : ℝ) 1) {μ : ℝ} (hμ : μ ∈ Icc (0 : ℝ) 1) :
@@ -749,6 +786,7 @@ theorem mul_binaryKL_sampleMean_le_coinCumLogPotential {z : Fin T → ℝ}
     (T : ℝ≥0∞) * binaryKL ⟨sampleMean z, sampleMean_mem_Icc_zero_one hz⟩ μ ≤
       coinCumLogPotential z μ :=
   mul_le_mul_right (binaryKL_sampleMean_le_coinLogPotential hT hz μ) _
+
 /-- Cumulative exact equality for `{0, 1}`-valued samples. -/
 theorem coinCumLogPotential_eq_mul_binaryKL_of_binary {z : Fin T → ℝ}
     (hbin : ∀ t : Fin T, z t = 0 ∨ z t = 1) (μ : unitInterval) :

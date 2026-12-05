@@ -74,6 +74,7 @@ end InternalMonoidal
 /-- Identity morphisms in `CategoryTheory.InternalMonoidal` agree with those in $\mathbf{C}$. -/
 @[simp, grind =] lemma InternalMonoidal.id_def (X : InternalMonoidal C) :
     CategoryStruct.id X = CategoryStruct.id X.as := rfl
+
 /-- Composition in `CategoryTheory.InternalMonoidal` agrees with composition in $\mathbf{C}$. -/
 @[simp, grind =] lemma InternalMonoidal.comp_def {X Y Z : InternalMonoidal C} (f : X ⟶ Y)
     (g : Y ⟶ Z) : CategoryStruct.comp (X := X) (Y := Y) (Z := Z) f g =
@@ -175,33 +176,43 @@ end InternalMonoidal
 /-- Underlying object of the tensor product in `CategoryTheory.InternalMonoidal`. -/
 @[simp, grind =] lemma InternalMonoidal.tensorObj_as (X Y : InternalMonoidal C) :
     (X ⊗ Y).as = X.as ⊙ Y.as := rfl
+
 variable (C) in
 /-- Underlying object of the monoidal unit in `CategoryTheory.InternalMonoidal`. -/
 @[simp, grind =] lemma InternalMonoidal.tensorUnit_as : (𝟙_ (InternalMonoidal C)).as = 𝟙_ C := rfl
+
 /-- Tensor product of morphisms in `CategoryTheory.InternalMonoidal` is `circHom`. -/
 @[simp, grind =] lemma InternalMonoidal.tensorHom_def {X₁ Y₁ X₂ Y₂ : InternalMonoidal C}
     (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) : (f ⊗ₘ g) = circHom (C := C) f g := rfl
+
 /-- Left whiskering in `CategoryTheory.InternalMonoidal` is `circHom` with an identity. -/
 @[simp, grind =] lemma InternalMonoidal.whiskerLeft_def (X : InternalMonoidal C)
     {Y₁ Y₂ : InternalMonoidal C} (f : Y₁ ⟶ Y₂) : (X ◁ f) = circHom (C := C) (𝟙 X.as) f := rfl
+
 /-- Right whiskering in `CategoryTheory.InternalMonoidal` is `circHom` with an identity. -/
 @[simp, grind =] lemma InternalMonoidal.whiskerRight_def {X₁ X₂ : InternalMonoidal C}
     (f : X₁ ⟶ X₂) (Y : InternalMonoidal C) : (f ▷ Y) = circHom (C := C) f (𝟙 Y.as) := rfl
+
 /-- Forward component of the associator in `CategoryTheory.InternalMonoidal`. -/
 @[simp, grind =] lemma InternalMonoidal.associator_hom (X Y Z : InternalMonoidal C) :
     (α_ X Y Z).hom = (α⊙_ X.as Y.as Z.as).hom := rfl
+
 /-- Inverse component of the associator in `CategoryTheory.InternalMonoidal`. -/
 @[simp, grind =] lemma InternalMonoidal.associator_inv (X Y Z : InternalMonoidal C) :
     (α_ X Y Z).inv = (α⊙_ X.as Y.as Z.as).inv := rfl
+
 /-- Forward component of the left unitor in `CategoryTheory.InternalMonoidal`. -/
 @[simp, grind =] lemma InternalMonoidal.leftUnitor_hom (X : InternalMonoidal C) :
     (λ_ X).hom = (λ⊙_ X.as).hom := rfl
+
 /-- Inverse component of the left unitor in `CategoryTheory.InternalMonoidal`. -/
 @[simp, grind =] lemma InternalMonoidal.leftUnitor_inv (X : InternalMonoidal C) :
     (λ_ X).inv = (λ⊙_ X.as).inv := rfl
+
 /-- Forward component of the right unitor in `CategoryTheory.InternalMonoidal`. -/
 @[simp, grind =] lemma InternalMonoidal.rightUnitor_hom (X : InternalMonoidal C) :
     (ρ_ X).hom = (ρ⊙_ X.as).hom := rfl
+
 /-- Inverse component of the right unitor in `CategoryTheory.InternalMonoidal`. -/
 @[simp, grind =] lemma InternalMonoidal.rightUnitor_inv (X : InternalMonoidal C) :
     (ρ_ X).inv = (ρ⊙_ X.as).inv := rfl
@@ -421,22 +432,28 @@ def BraidedCategory.twoFoldMonoidalCategoryStruct : TwoFoldMonoidalCategoryStruc
 /-- Internal object product of `BraidedCategory.twoFoldMonoidalCategoryStruct` is `⊗`. -/
 @[simp, grind =] lemma BraidedCategory.twoFoldMonoidalCategoryStruct_circObj (A B : C) :
     (BraidedCategory.twoFoldMonoidalCategoryStruct C).circObj A B = (A ⊗ B) := rfl
+
 /-- Internal morphism product of `BraidedCategory.twoFoldMonoidalCategoryStruct` is `⊗ₘ`. -/
 @[simp, grind =] lemma BraidedCategory.twoFoldMonoidalCategoryStruct_circHom {A₁ B₁ A₂ B₂ : C}
     (f : A₁ ⟶ B₁) (g : A₂ ⟶ B₂) :
     (BraidedCategory.twoFoldMonoidalCategoryStruct C).circHom f g = (f ⊗ₘ g) := rfl
+
 /-- Internal associator of `BraidedCategory.twoFoldMonoidalCategoryStruct` is `α_`. -/
 @[simp, grind =] lemma BraidedCategory.twoFoldMonoidalCategoryStruct_circAssociator (A B D : C) :
     (BraidedCategory.twoFoldMonoidalCategoryStruct C).circAssociator A B D = α_ A B D := rfl
+
 /-- Internal left unitor of `BraidedCategory.twoFoldMonoidalCategoryStruct` is `λ_`. -/
 @[simp, grind =] lemma BraidedCategory.twoFoldMonoidalCategoryStruct_circLeftUnitor (A : C) :
     (BraidedCategory.twoFoldMonoidalCategoryStruct C).circLeftUnitor A = λ_ A := rfl
+
 /-- Internal right unitor of `BraidedCategory.twoFoldMonoidalCategoryStruct` is `ρ_`. -/
 @[simp, grind =] lemma BraidedCategory.twoFoldMonoidalCategoryStruct_circRightUnitor (A : C) :
     (BraidedCategory.twoFoldMonoidalCategoryStruct C).circRightUnitor A = ρ_ A := rfl
+
 /-- Interchange morphism of `BraidedCategory.twoFoldMonoidalCategoryStruct` is `tensorμ`. -/
 @[simp, grind =] lemma BraidedCategory.twoFoldMonoidalCategoryStruct_interchange (A B D E : C) :
     (BraidedCategory.twoFoldMonoidalCategoryStruct C).interchange A B D E = tensorμ A B D E := rfl
+
 /-- Definitional unfolding of `BraidedCategory.twoFoldMonoidalCategoryStruct`. -/
 lemma BraidedCategory.twoFoldMonoidalCategoryStruct_def :
     BraidedCategory.twoFoldMonoidalCategoryStruct C =
@@ -490,13 +507,16 @@ end Braided
 lemma typesTwoFoldMonoidalCategoryStruct_def :
     typesTwoFoldMonoidalCategoryStruct.{u} =
       BraidedCategory.twoFoldMonoidalCategoryStruct (Type u) := rfl
+
 /-- Internal object product of `CategoryTheory.typesTwoFoldMonoidalCategoryStruct`. -/
 @[simp, grind =] lemma typesTwoFoldMonoidalCategoryStruct_circObj (A B : Type u) :
     typesTwoFoldMonoidalCategoryStruct.{u}.circObj A B = (A ⊗ B) := rfl
+
 /-- Internal morphism product of `CategoryTheory.typesTwoFoldMonoidalCategoryStruct`. -/
 @[simp, grind =] lemma typesTwoFoldMonoidalCategoryStruct_circHom {A₁ B₁ A₂ B₂ : Type u}
     (f : A₁ ⟶ B₁) (g : A₂ ⟶ B₂) : typesTwoFoldMonoidalCategoryStruct.{u}.circHom f g = (f ⊗ₘ g) :=
   rfl
+
 /-- Interchange morphism of `CategoryTheory.typesTwoFoldMonoidalCategoryStruct`. -/
 @[simp, grind =] lemma typesTwoFoldMonoidalCategoryStruct_interchange (A B D E : Type u) :
     typesTwoFoldMonoidalCategoryStruct.{u}.interchange A B D E = tensorμ A B D E := rfl
@@ -856,6 +876,7 @@ variable (C) in
 /-- Identity element of `MonoidalCategory.tensorUnitHomCommMonoid C` is `𝟙 (𝟙_ C)`. -/
 lemma MonoidalCategory.tensorUnitHomCommMonoid_one :
     (MonoidalCategory.tensorUnitHomCommMonoid C).one = 𝟙 (𝟙_ C) := rfl
+
 variable (C) in
 /-- Multiplication in `MonoidalCategory.tensorUnitHomCommMonoid C` agrees with composition. -/
 lemma MonoidalCategory.tensorUnitHomCommMonoid_mul (f g : 𝟙_ C ⟶ 𝟙_ C) :

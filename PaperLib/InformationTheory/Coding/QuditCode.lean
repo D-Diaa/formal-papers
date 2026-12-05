@@ -170,10 +170,12 @@ theorem quditLocalOp_conjTranspose (S : Finset ι) (M : Matrix (S → A) (S → 
 private def finsetSplitEquiv [DecidableEq ι] (S : Finset ι) :
     (ι → A) ≃ (S → A) × ({i : ι // i ∉ S} → A) :=
   Equiv.piEquivPiSubtypeProd (· ∈ S) (fun _ ↦ A)
+
 private lemma finsetSplitEquiv_symm_mem [DecidableEq ι] (S : Finset ι)
     (u : S → A) (v : {i : ι // i ∉ S} → A) (s : S) :
     (finsetSplitEquiv S).symm (u, v) s.1 = u s := by
   simp [finsetSplitEquiv, Equiv.piEquivPiSubtypeProd, s.2]
+
 private lemma finsetSplitEquiv_symm_notMem [DecidableEq ι] (S : Finset ι)
     (u : S → A) (v : {i : ι // i ∉ S} → A) {i : ι} (hi : i ∉ S) :
     (finsetSplitEquiv S).symm (u, v) i = v ⟨i, hi⟩ := by
@@ -508,6 +510,7 @@ private lemma inner_eq_mul_inner_of_mem_span {E : Type*} [NormedAddCommGroup E]
   | zero => simp
   | add x y _ _ ihx ihy => rw [inner_add_left, inner_add_left, ihx, ihy, mul_add]
   | smul a x _ ihx => rw [inner_smul_left, inner_smul_left, ihx]; ring
+
 private lemma card_subtype_ne_add_one {ι : Type u} [Fintype ι] (i₀ : ι)
     [Fintype {i : ι // i ≠ i₀}] : Fintype.card {i : ι // i ≠ i₀} + 1 = Fintype.card ι := by
   classical
@@ -516,22 +519,27 @@ private lemma card_subtype_ne_add_one {ι : Type u} [Fintype ι] (i₀ : ι)
   have hU : Unique {i : ι // ¬ i ≠ i₀} :=
     ⟨⟨⟨i₀, not_not.mpr rfl⟩⟩, fun ⟨_, hj⟩ ↦ Subtype.ext (not_not.mp hj)⟩
   have := @Fintype.card_unique _ hU _; omega
+
 private def siteInsertEquiv {ι : Type u} {A : Type v} [DecidableEq ι] (i₀ : ι) :
     A × ({i : ι // i ≠ i₀} → A) ≃ (ι → A) where
   toFun p i := if hi : i = i₀ then p.1 else p.2 ⟨i, hi⟩
   invFun x := (x i₀, fun j ↦ x j.1)
   left_inv p := Prod.ext (by simp) (funext fun j ↦ by simp [j.2])
   right_inv x := funext fun i ↦ by by_cases hi : i = i₀ <;> simp [hi]
+
 private def liftEraseFinset {ι : Type u} [DecidableEq ι] (i₀ : ι)
     (S' : Finset {i : ι // i ≠ i₀}) : Finset ι :=
   insert i₀ (S'.map ⟨Subtype.val, Subtype.val_injective⟩)
+
 private lemma card_liftEraseFinset {ι : Type u} [DecidableEq ι] (i₀ : ι)
     (S' : Finset {i : ι // i ≠ i₀}) : (liftEraseFinset i₀ S').card = S'.card + 1 := by
   rw [liftEraseFinset, Finset.card_insert_of_notMem (by simp), Finset.card_map]
+
 private lemma mem_liftEraseFinset_iff_of_ne {ι : Type u} [DecidableEq ι] {i₀ i : ι}
     (hi : i ≠ i₀) (S' : Finset {i : ι // i ≠ i₀}) :
     i ∈ liftEraseFinset i₀ S' ↔ (⟨i, hi⟩ : {j : ι // j ≠ i₀}) ∈ S' := by
   simp [liftEraseFinset, hi]
+
 private def liftEraseSupportEquiv {ι : Type u} {A : Type v} [DecidableEq ι] (i₀ : ι)
     (S' : Finset {i : ι // i ≠ i₀}) : (liftEraseFinset i₀ S' → A) ≃ A × (S' → A) where
   toFun u := (u ⟨i₀, Finset.mem_insert_self _ _⟩,
@@ -543,12 +551,14 @@ private def liftEraseSupportEquiv {ι : Type u} {A : Type v} [DecidableEq ι] (i
     · simp only [hs, ↓reduceDIte]; congr 1; exact Subtype.ext hs.symm
     · simp [hs]
   right_inv p := Prod.ext (by simp) (funext fun j ↦ by simp [j.1.2])
+
 private noncomputable def liftEraseMatrix {ι : Type u} {A : Type v}
     [DecidableEq ι] [DecidableEq A] (i₀ : ι) (S' : Finset {i : ι // i ≠ i₀})
     (M' : Matrix (S' → A) (S' → A) ℂ) (z z' : A) :
     Matrix (liftEraseFinset i₀ S' → A) (liftEraseFinset i₀ S' → A) ℂ :=
   (Matrix.of fun (p q : A × (S' → A)) ↦ if p.1 = z ∧ q.1 = z' then M' p.2 q.2 else 0).submatrix
     (liftEraseSupportEquiv i₀ S') (liftEraseSupportEquiv i₀ S')
+
 private lemma trace_liftEraseMatrix {ι : Type u} {A : Type v} [Fintype A]
     [DecidableEq ι] [DecidableEq A] (i₀ : ι)
     (S' : Finset {i : ι // i ≠ i₀}) (M' : Matrix (S' → A) (S' → A) ℂ) (z z' : A) :
@@ -567,6 +577,7 @@ private lemma trace_liftEraseMatrix {ι : Type u} {A : Type v} [Fintype A]
     simp only [B, Matrix.diag, Matrix.of_apply]; split_ifs with h
     · exact absurd (h.1.symm.trans h.2) hzz
     · rfl
+
 private lemma quditLocalOp_liftEraseMatrix_apply {ι : Type u} {A : Type v}
     [DecidableEq ι] [DecidableEq A] (i₀ : ι) (S' : Finset {i : ι // i ≠ i₀})
     (M' : Matrix (S' → A) (S' → A) ℂ) (z z' a b : A) (x' y' : {i : ι // i ≠ i₀} → A) :

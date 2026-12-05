@@ -1344,10 +1344,15 @@ structure SimpleFpMod (p r : ℕ) : Type where
   val : ZMod p
 
 instance instZeroSimpleFpMod (p r : ℕ) : Zero (SimpleFpMod p r) := ⟨⟨0⟩⟩
+
 instance instAddSimpleFpMod (p r : ℕ) : Add (SimpleFpMod p r) := ⟨fun a b ↦ ⟨a.val + b.val⟩⟩
+
 instance instNegSimpleFpMod (p r : ℕ) : Neg (SimpleFpMod p r) := ⟨fun a ↦ ⟨-a.val⟩⟩
+
 instance instSubSimpleFpMod (p r : ℕ) : Sub (SimpleFpMod p r) := ⟨fun a b ↦ ⟨a.val - b.val⟩⟩
+
 instance instSMulNatSimpleFpMod (p r : ℕ) : SMul ℕ (SimpleFpMod p r) := ⟨fun n a ↦ ⟨n • a.val⟩⟩
+
 instance instSMulIntSimpleFpMod (p r : ℕ) : SMul ℤ (SimpleFpMod p r) := ⟨fun n a ↦ ⟨n • a.val⟩⟩
 
 instance instAddCommGroupSimpleFpMod (p r : ℕ) : AddCommGroup (SimpleFpMod p r) :=

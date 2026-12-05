@@ -475,6 +475,7 @@ variable (K) in
 /-- `X` has expected `k`-secant dimension. -/
 def HasExpectedSecantDim [Fintype ι] (k : ℕ) (X : Set (ℙ K (ι → K))) : Prop :=
   projDim K (secantVariety k X) = expectedSecantDim (Fintype.card ι - 1) (projDim K X) k
+
 theorem hasExpectedSecantDim_def [Fintype ι] (k : ℕ) (X : Set (ℙ K (ι → K))) :
     HasExpectedSecantDim K k X ↔
       projDim K (secantVariety k X) = expectedSecantDim (Fintype.card ι - 1) (projDim K X) k := by
@@ -484,6 +485,7 @@ variable (K) in
 /-- `X` is `k`-secant defective. -/
 def IsSecantDefective [Fintype ι] (k : ℕ) (X : Set (ℙ K (ι → K))) : Prop :=
   projDim K (secantVariety k X) < expectedSecantDim (Fintype.card ι - 1) (projDim K X) k
+
 theorem isSecantDefective_def [Fintype ι] (k : ℕ) (X : Set (ℙ K (ι → K))) :
     IsSecantDefective K k X ↔
       projDim K (secantVariety k X) < expectedSecantDim (Fintype.card ι - 1) (projDim K X) k := by
@@ -493,6 +495,7 @@ variable (K) in
 /-- The `k`-secant defect `expectedSecantDim N (projDim X) k - projDim (secantVariety k X)`. -/
 noncomputable def secantDefect [Fintype ι] (k : ℕ) (X : Set (ℙ K (ι → K))) : ℕ :=
   expectedSecantDim (Fintype.card ι - 1) (projDim K X) k - projDim K (secantVariety k X)
+
 theorem secantDefect_def [Fintype ι] (k : ℕ) (X : Set (ℙ K (ι → K))) : secantDefect K k X =
     expectedSecantDim (Fintype.card ι - 1) (projDim K X) k - projDim K (secantVariety k X) := by
   rfl
@@ -501,6 +504,7 @@ variable (K) in
 /-- `X` is defective if it is `k`-secant defective for some `k ≥ 1`. -/
 def IsDefective [Fintype ι] (X : Set (ℙ K (ι → K))) : Prop :=
   ∃ k : ℕ, 1 ≤ k ∧ IsSecantDefective K k X
+
 theorem isDefective_def [Fintype ι] (X : Set (ℙ K (ι → K))) :
     IsDefective K X ↔ ∃ k : ℕ, 1 ≤ k ∧ IsSecantDefective K k X := by rfl
 

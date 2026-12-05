@@ -37,9 +37,12 @@ open HeckeCosetModule (DominantCoweight iwasawaWeight wInvariantSubalgebra wOrbi
 open scoped HeckeCosetModule Pointwise
 
 private abbrev Mat (n : ℕ) (R : Type*) := Matrix (Fin n) (Fin n) R
+
 private abbrev UTG (n : ℕ) (R : Type*) [CommRing R] := TauCeti.upperTriangularGroup (Fin n) R
+
 private noncomputable abbrev GLInt (n : ℕ) (F : Type*) [Field F] [ValuativeRel F] :=
   integralSubgroup (Fin n) 𝒪[F]
+
 private abbrev topEl {G : Type*} [Monoid G] (g : G) : (⊤ : Submonoid G) := ⟨g, Submonoid.mem_top g⟩
 
 private noncomputable def sqrtResidueUnit (F : Type*) [Field F] [ValuativeRel F]
@@ -126,51 +129,65 @@ theorem glSatakeChar_eq_wOrbitAlgHom (F : Type*) [Field F] [ValuativeRel F] [Top
     glSatakeChar F α T = wOrbitAlgHom ℂ (W := Equiv.Perm (Fin n)) (satakeCoweightChar α)
       ⟨glSatakeTransform F n T, hT⟩ := by
   rw [wOrbitAlgHom_apply, glSatakeChar_apply]
+
 /-! ### 1. Fundamental and Indicator Coweights -/
+
 /-- The indicator coweight `1_S ∈ ℤⁿ` (viewed multiplicatively) of a subset `S ⊆ Fin n`. -/
 def indicatorCoweight {n : ℕ} (S : Finset (Fin n)) : Multiplicative (Fin n → ℤ) :=
   ofAdd (fun i => if i ∈ S then 1 else 0)
+
 theorem indicatorCoweight_def {n : ℕ} (S : Finset (Fin n)) :
     indicatorCoweight S = ofAdd (fun i => if i ∈ S then 1 else 0) := by rfl
+
 @[simp] theorem toAdd_indicatorCoweight {n : ℕ} (S : Finset (Fin n)) (i : Fin n) :
     toAdd (indicatorCoweight S) i = if i ∈ S then 1 else 0 := by rfl
+
 @[simp] theorem indicatorCoweight_empty (n : ℕ) : indicatorCoweight (∅ : Finset (Fin n)) = 1 :=
   toAdd.injective <| funext fun _ => by simp
+
 @[simp] theorem indicatorCoweight_univ (n : ℕ) :
     indicatorCoweight (Finset.univ : Finset (Fin n)) = ofAdd (fun _ : Fin n => (1 : ℤ)) :=
   toAdd.injective <| funext fun _ => by simp
+
 theorem indicatorCoweight_injective {n : ℕ} :
     Function.Injective (indicatorCoweight (n := n)) := fun S T h => by
   ext i; have hi := congrFun (congrArg toAdd h) i; simp only [toAdd_indicatorCoweight] at hi
   by_cases hS : i ∈ S <;> by_cases hT : i ∈ T <;> simp_all
+
 theorem addIndicatorCoweight_eq_mul {n : ℕ} (lam : Multiplicative (Fin n → ℤ))
     (S : Finset (Fin n)) : addIndicatorCoweight lam S = lam * indicatorCoweight S :=
   toAdd.injective <| funext fun i => by simp [toAdd_addIndicatorCoweight, toAdd_mul]
+
 /-- The `r`-th fundamental dominant coweight `ϖ_r = (1, …, 1, 0, …, 0)` (`r` ones) of rank `n`. -/
 def fundamentalCoweight (n r : ℕ) : DominantCoweight n where
   val := ofAdd (fun i => if (i : ℕ) < r then 1 else 0)
   antitone i j hij := by
     change (if (j : ℕ) < r then (1 : ℤ) else 0) ≤ if (i : ℕ) < r then 1 else 0
     have : (i : ℕ) ≤ (j : ℕ) := hij; split_ifs <;> omega
+
 @[simp] theorem toAdd_fundamentalCoweight (n r : ℕ) (i : Fin n) :
     toAdd (fundamentalCoweight n r).val i = if (i : ℕ) < r then 1 else 0 := by rfl
+
 /-- The `r`-th fundamental spherical Hecke operator `T_r = [K₀ · π^{ϖ_r} · K₀]` on `GL_n(F)`. -/
 noncomputable def fundamentalHeckeElem (F : Type*) [Field F] [ValuativeRel F]
     {n : ℕ} (π : Fˣ) (r : ℕ) :
     𝕋 (⊤ : Submonoid (GL (Fin n) F)) (integralSubgroup (Fin n) 𝒪[F]) ℂ :=
   HeckeCosetModule.single ℂ (HeckeCoset.mk (integralSubgroup (Fin n) 𝒪[F])
     (integralSubgroup (Fin n) 𝒪[F]) ⟨cartanDiag π (fundamentalCoweight n r).val, ⟨⟩⟩) 1
+
 theorem fundamentalHeckeElem_def (F : Type*) [Field F] [ValuativeRel F]
     {n : ℕ} (π : Fˣ) (r : ℕ) :
     fundamentalHeckeElem F π r = HeckeCosetModule.single ℂ (HeckeCoset.mk
       (integralSubgroup (Fin n) 𝒪[F]) (integralSubgroup (Fin n) 𝒪[F])
       ⟨cartanDiag π (fundamentalCoweight n r).val, Submonoid.mem_top _⟩) 1 := by rfl
+
 /-- The inverse central spherical Hecke operator `[K₀ · π^{(-1, …, -1)} · K₀]` on `GL_n(F)`. -/
 noncomputable def centralInvHeckeElem (F : Type*) [Field F] [ValuativeRel F]
     {n : ℕ} (π : Fˣ) :
     𝕋 (⊤ : Submonoid (GL (Fin n) F)) (integralSubgroup (Fin n) 𝒪[F]) ℂ :=
   HeckeCosetModule.single ℂ (HeckeCoset.mk (integralSubgroup (Fin n) 𝒪[F])
     (integralSubgroup (Fin n) 𝒪[F]) ⟨cartanDiag π (ofAdd fun _ : Fin n => (-1 : ℤ)), ⟨⟩⟩) 1
+
 theorem centralInvHeckeElem_def (F : Type*) [Field F] [ValuativeRel F]
     {n : ℕ} (π : Fˣ) :
     centralInvHeckeElem F π = HeckeCosetModule.single ℂ (HeckeCoset.mk
@@ -181,19 +198,26 @@ theorem centralInvHeckeElem_def (F : Type*) [Field F] [ValuativeRel F]
 /-- The finite set of inversion pairs `(i, j)` of `S ⊆ Fin n` with `i < j`, `i ∈ S`, `j ∉ S`. -/
 def invPairs {n : ℕ} (S : Finset (Fin n)) : Finset (Fin n × Fin n) :=
   (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2 ∧ p.1 ∈ S ∧ p.2 ∉ S)
+
 theorem invPairs_def {n : ℕ} (S : Finset (Fin n)) : invPairs S =
     (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2 ∧ p.1 ∈ S ∧ p.2 ∉ S) := by rfl
+
 @[simp] theorem mem_invPairs {n : ℕ} {S : Finset (Fin n)} {p : Fin n × Fin n} :
     p ∈ invPairs S ↔ p.1 < p.2 ∧ p.1 ∈ S ∧ p.2 ∉ S := by simp [invPairs]
+
 /-- The number of inversion pairs `(i, j)` of `S` with `i < j`, `i ∈ S`, `j ∉ S`. -/
 def invCount {n : ℕ} (S : Finset (Fin n)) : ℕ := (invPairs S).card
+
 theorem invCount_def {n : ℕ} (S : Finset (Fin n)) : invCount S = (invPairs S).card := by rfl
+
 /-- The number of non-inversion pairs `(i, j)` of `S` with `i < j`, `i ∉ S`, `j ∈ S`. -/
 def nonInvCount {n : ℕ} (S : Finset (Fin n)) : ℕ :=
   ((Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2 ∧ p.1 ∉ S ∧ p.2 ∈ S)).card
+
 theorem nonInvCount_def {n : ℕ} (S : Finset (Fin n)) : nonInvCount S =
     ((Finset.univ : Finset (Fin n × Fin n)).filter
       (fun p => p.1 < p.2 ∧ p.1 ∉ S ∧ p.2 ∈ S)).card := by rfl
+
 theorem invCount_add_nonInvCount {n : ℕ} (S : Finset (Fin n)) :
     invCount S + nonInvCount S = S.card * (n - S.card) := by
   have hA : invPairs S = (S ×ˢ Sᶜ).filter (fun p : Fin n × Fin n => p.1 < p.2) := by
@@ -208,6 +232,7 @@ theorem invCount_add_nonInvCount {n : ℕ} (S : Finset (Fin n)) :
                         (fun h => hp.1.2 (h.symm ▸ hp.1.1))], Prod.swap_swap p⟩)
   rw [invCount, hA, hB, Finset.card_filter_add_card_filter_not, Finset.card_product,
     Finset.card_compl, Fintype.card_fin]
+
 theorem sum_sub_indicatorCoweight {n : ℕ} (S : Finset (Fin n)) :
     (∑ i : Fin n, ∑ j ∈ Finset.univ.filter (i < ·),
       (toAdd (indicatorCoweight S) i - toAdd (indicatorCoweight S) j)) =
@@ -224,6 +249,7 @@ theorem sum_sub_indicatorCoweight {n : ℕ} (S : Finset (Fin n)) :
     by_cases h1 : p.1 ∈ S <;> by_cases h2 : p.2 ∈ S <;> simp [h1, h2],
     Finset.sum_sub_distrib, Finset.sum_boole, Finset.sum_boole, Finset.filter_filter,
     Finset.filter_filter, invCount, invPairs, nonInvCount]
+
 theorem card_pow_mul_modularHalfChar_indicatorCoweight (F : Type*) [Field F] [ValuativeRel F]
     [TopologicalSpace F] [IsNonarchimedeanLocalField F] {n : ℕ} (S : Finset (Fin n)) :
     ((Nat.card 𝓀[F] : ℂ) ^ (invCount S)) * (modularHalfChar F n (indicatorCoweight S) : ℂ) =
@@ -241,6 +267,7 @@ theorem card_pow_mul_modularHalfChar_indicatorCoweight (F : Type*) [Field F] [Va
 private def invPairMat {R : Type*} [Zero R] [One R] {n : ℕ} (S : Finset (Fin n))
     (a : invPairs S → R) : Mat n R :=
   Matrix.of fun i j => if i = j then 1 else if h : (i, j) ∈ invPairs S then a ⟨(i, j), h⟩ else 0
+
 private lemma invPairMat_isUpperUnitriangular {R : Type*} [Zero R] [One R] {n : ℕ}
     (S : Finset (Fin n)) (a : invPairs S → R) : (invPairMat S a).IsUpperUnitriangular :=
   (Matrix.isUpperUnitriangular_def _).mpr ⟨fun i j hij => by
@@ -248,6 +275,7 @@ private lemma invPairMat_isUpperUnitriangular {R : Type*} [Zero R] [One R] {n : 
     have hnot : (i, j) ∉ invPairs S := fun h => not_lt_of_gt hij (mem_invPairs.mp h).1
     simp only [invPairMat, Matrix.of_apply, hne, hnot, ↓reduceIte, ↓reduceDIte],
     fun i => by simp [invPairMat]⟩
+
 private lemma invPairMat_mul {R : Type*} [Ring R] {n : ℕ} (S : Finset (Fin n))
     (a b : invPairs S → R) : invPairMat S a * invPairMat S b = invPairMat S (a + b) := by
   ext i j; rw [Matrix.mul_apply]; conv_rhs => rw [invPairMat, Matrix.of_apply]
@@ -278,12 +306,14 @@ private lemma card_filter_fin_lt {n m : ℕ} (hm : m ≤ n) :
     (fun i hi => Finset.mem_range.mpr (Finset.mem_filter.mp hi).2) (fun _ _ _ _ h => Fin.ext h)
     (fun k hk => ⟨⟨k, lt_of_lt_of_le (Finset.mem_range.mp hk) hm⟩,
       by simp [Finset.mem_range.mp hk], rfl⟩)
+
 private lemma eq_indicator_of_zero_one {n : ℕ} (f : Fin n → ℤ) (h0 : ∀ i, 0 ≤ f i)
     (h1 : ∀ i, f i ≤ 1) (i : Fin n) :
     f i = toAdd (indicatorCoweight (Finset.univ.filter fun j => f j = 1)) i := by
   have := h0 i; have := h1 i; rw [toAdd_indicatorCoweight]; split_ifs with h
   · exact (Finset.mem_filter.mp h).2
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h; omega
+
 private lemma dominantCoweight_eq_fundamental_of_zero_one {n r : ℕ} (lam : DominantCoweight n)
     (h0 : ∀ i : Fin n, 0 ≤ toAdd lam.val i) (h1 : ∀ i : Fin n, toAdd lam.val i ≤ 1)
     (hsum : ∑ i : Fin n, toAdd lam.val i = (r : ℤ)) : lam = fundamentalCoweight n r := by
@@ -305,6 +335,7 @@ private lemma dominantCoweight_eq_fundamental_of_zero_one {n r : ℕ} (lam : Dom
         by_contra fun hge => hni (hdown (not_lt.mp hge) hj)⟩)
     rw [card_filter_fin_lt (le_of_lt i.isLt)] at hle; omega⟩
   cases lam; congr 1; apply toAdd.injective; ext i; rw [hval i]; simp [hT_eq i]
+
 private lemma sum_subtype_powersetCard {α : Type*} [AddCommMonoid α] {n r : ℕ}
     (f : Finset (Fin n) → α) : ∑ S : {S : Finset (Fin n) // S.card = r}, f S.1 =
       ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard r, f S :=
@@ -312,22 +343,27 @@ private lemma sum_subtype_powersetCard {α : Type*} [AddCommMonoid α] {n r : �
     (fun S _ => Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, S.2⟩)
     (fun _ _ _ _ h => Subtype.ext h)
     (fun S hS => ⟨⟨S, (Finset.mem_powersetCard.mp hS).2⟩, Finset.mem_univ _, rfl⟩) (fun _ _ => rfl)
+
 private lemma eval_esymm_eq_sum_powersetCard {n r : ℕ} (u : Fin n → ℂ) :
     MvPolynomial.eval u (MvPolynomial.esymm (Fin n) ℂ r) =
       ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard r, ∏ i ∈ S, u i := by
   rw [MvPolynomial.esymm_eq_sum_subtype, map_sum]; simp_rw [map_prod, MvPolynomial.eval_X]
   exact sum_subtype_powersetCard (fun S => ∏ i ∈ S, u i)
+
 private lemma cartanDiag_mem_upperTriangular {F : Type*} [Field F] {n : ℕ} (π : Fˣ)
     (lam : Multiplicative (Fin n → ℤ)) : cartanDiag π lam ∈ UTG n F :=
   TauCeti.UpperTriangularGroup.mem_iff.mpr fun _ _ hij =>
     coe_cartanDiag π lam ▸ Matrix.diagonal_apply_ne _ (ne_of_gt hij)
+
 /-- A section `𝓀[F] → 𝒪[F]` of the residue map sending `0` to `0`. -/
 noncomputable def residueSection (F : Type*) [Field F] [ValuativeRel F] [TopologicalSpace F]
     [IsNonarchimedeanLocalField F] (x : 𝓀[F]) : 𝒪[F] := by
   classical exact if x = 0 then 0 else
     Classical.choose (IsLocalRing.residue_surjective (R := 𝒪[F]) x)
+
 @[simp] theorem residueSection_zero (F : Type*) [Field F] [ValuativeRel F] [TopologicalSpace F]
     [IsNonarchimedeanLocalField F] : residueSection F 0 = 0 := by classical simp [residueSection]
+
 /-- The canonical upper-unitriangular matrix `1 + N_c` indexed by `c : invPairs S → 𝓀[F]`, where
 `(N_c)_{i, j} = residueSection F (c (i, j))` for `(i, j) ∈ invPairs S` and `0` otherwise. -/
 noncomputable def fundamentalCosetUnipotent (F : Type*) [Field F] [ValuativeRel F]
@@ -340,12 +376,15 @@ variable {F : Type*} [Field F] [ValuativeRel F]
 private lemma mat_mul_mem_integers {n : ℕ} {A B : Mat n F} (hA : ∀ i j, A i j ∈ 𝒪[F])
     (hB : ∀ i j, B i j ∈ 𝒪[F]) : ∀ i j, (A * B) i j ∈ 𝒪[F] := fun i j => by
   rw [Matrix.mul_apply]; exact sum_mem fun k _ => mul_mem (hA i k) (hB k j)
+
 private lemma smul_mat_mul_mem_integers {n : ℕ} {c : F} {A B : Mat n F}
     (hA : ∀ i j, c * A i j ∈ 𝒪[F]) (hB : ∀ i j, B i j ∈ 𝒪[F]) : ∀ i j, c * (A * B) i j ∈ 𝒪[F] :=
   fun i j => by simpa [Matrix.smul_mul] using mat_mul_mem_integers (A := c • A) hA hB i j
+
 private lemma mat_mul_smul_mem_integers {n : ℕ} {c : F} {A B : Mat n F}
     (hA : ∀ i j, A i j ∈ 𝒪[F]) (hB : ∀ i j, c * B i j ∈ 𝒪[F]) : ∀ i j, c * (A * B) i j ∈ 𝒪[F] :=
   fun i j => by simpa [Matrix.mul_smul] using mat_mul_mem_integers (B := c • B) hA hB i j
+
 private lemma doubleCoset_int_bounds {n : ℕ} {π : Fˣ} {g d k₁ k₂ : GL (Fin n) F}
     (hk₁ : k₁ ∈ GLInt n F) (hk₂ : k₂ ∈ GLInt n F) (hgeq : g = k₁ * d * k₂)
     (hd : ∀ i j : Fin n, (d : Mat n F) i j ∈ 𝒪[F])
@@ -358,6 +397,7 @@ private lemma doubleCoset_int_bounds {n : ℕ} {π : Fˣ} {g d k₁ k₂ : GL (F
    by rw [show g⁻¹ = k₂⁻¹ * d⁻¹ * k₁⁻¹ by rw [hgeq]; group, Units.val_mul, Units.val_mul]
       exact smul_mat_mul_mem_integers (mat_mul_smul_mem_integers
         (mem_integralSubgroup_iff.mp hk₂).2 hdinv) (mem_integralSubgroup_iff.mp hk₁).2⟩
+
 private lemma mem_integral_of_isUpperUnitriangular_mem {n : ℕ} {g : GL (Fin n) F}
     (hu : (g : Mat n F).IsUpperUnitriangular) (hi : ∀ i j, (g : Mat n F) i j ∈ 𝒪[F]) :
     g ∈ GLInt n F := by
@@ -368,6 +408,7 @@ private lemma mem_integral_of_isUpperUnitriangular_mem {n : ℕ} {g : GL (Fin n)
     by rw [equivIntegralSubgroup_apply_val]; change ((hM.toGL : Mat n 𝒪[F]) i j : F) = _
        rw [Matrix.IsUpperUnitriangular.coe_toGL]; rfl)
   exact heq ▸ (equivIntegralSubgroup (Fin n) 𝒪[F] hM.toGL).2
+
 private lemma inv_mul_mem_integers_of_upper_bounds {n : ℕ} {π : Fˣ} (S : Finset (Fin n))
     {M : GL (Fin n) F} (hM_tri : M ∈ UTG n F)
     (hMinv_int : ∀ i j : Fin n, (π : F) * (↑M⁻¹ : Mat n F) i j ∈ 𝒪[F])
@@ -427,10 +468,12 @@ variable {F : Type*} [Field F] [ValuativeRel F] [TopologicalSpace F]
   · subst hx; simp [residueSection]
   · simp only [residueSection, hx, ↓reduceIte]
     exact Classical.choose_spec (IsLocalRing.residue_surjective (R := 𝒪[F]) x)
+
 private lemma uniformizer_mem_integers {π : Fˣ} (hπ : IsUniformizer (K := F) π) :
     (π : F) ∈ 𝒪[F] := by
   rw [mem_integer_iff_toAdd_normalizedValuation_nonneg, (isUniformizer_def π).mp hπ, toAdd_ofAdd]
   omega
+
 private lemma residue_eq_iff_inv_mul_sub_mem {π : Fˣ} (hπ : IsUniformizer (K := F) π) (a b : 𝒪[F]) :
     IsLocalRing.residue 𝒪[F] a = IsLocalRing.residue 𝒪[F] b ↔
       (π : F)⁻¹ * ((a : F) - (b : F)) ∈ 𝒪[F] := by
@@ -447,16 +490,19 @@ private lemma residue_eq_iff_inv_mul_sub_mem {π : Fˣ} (hπ : IsUniformizer (K 
   · refine ⟨⟨(π : F)⁻¹ * ((a : F) - (b : F)), hdiv⟩, Subtype.ext ?_⟩
     change ((a : F) - (b : F)) = (ϖ : F) * ((π : F)⁻¹ * ((a : F) - (b : F)))
     rw [hϖ_eq, mul_inv_cancel_left₀ π.ne_zero]
+
 private lemma fundamentalCosetUnipotent_coe {n : ℕ} (S : Finset (Fin n)) (c : invPairs S → 𝓀[F]) :
     ((fundamentalCosetUnipotent F S c : GL (Fin n) F) : Mat n F) =
       invPairMat S (fun p => ((residueSection F (c p) : 𝒪[F]) : F)) :=
   Matrix.IsUpperUnitriangular.coe_toGL _
+
 theorem coe_fundamentalCosetUnipotent_apply {n : ℕ} (S : Finset (Fin n))
     (c : invPairs S → 𝓀[F]) (i j : Fin n) :
     ((fundamentalCosetUnipotent F S c : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) i j =
       if i = j then 1
       else if h : (i, j) ∈ invPairs S then ((residueSection F (c ⟨(i, j), h⟩) : 𝒪[F]) : F)
       else 0 := by rw [fundamentalCosetUnipotent_coe]; rfl
+
 private lemma fundamentalCosetUnipotent_inv_coe {n : ℕ} (S : Finset (Fin n))
     (c : invPairs S → 𝓀[F]) :
     (((fundamentalCosetUnipotent F S c)⁻¹ : GL (Fin n) F) : Mat n F) =
@@ -468,12 +514,14 @@ private lemma fundamentalCosetUnipotent_inv_coe {n : ℕ} (S : Finset (Fin n))
       1 := fundamentalCosetUnipotent_coe S c ▸
     congrArg Units.val (inv_mul_cancel (fundamentalCosetUnipotent F S c : GL (Fin n) F))
   simpa [Matrix.mul_assoc, hUV] using congrArg (· * invPairMat S (-a)) hUinv
+
 theorem coe_fundamentalCosetUnipotent_inv_apply {n : ℕ} (S : Finset (Fin n))
     (c : invPairs S → 𝓀[F]) (i j : Fin n) :
     (((fundamentalCosetUnipotent F S c)⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) i j =
       if i = j then 1
       else if h : (i, j) ∈ invPairs S then -((residueSection F (c ⟨(i, j), h⟩) : 𝒪[F]) : F)
       else 0 := by rw [fundamentalCosetUnipotent_inv_coe]; rfl
+
 theorem fundamentalCosetUnipotent_mul_inv {n : ℕ} (S : Finset (Fin n))
     (c c' : invPairs S → 𝓀[F]) (i j : Fin n) :
     (((fundamentalCosetUnipotent F S c : GL (Fin n) F)⁻¹ *
@@ -487,12 +535,14 @@ theorem fundamentalCosetUnipotent_mul_inv {n : ℕ} (S : Finset (Fin n))
       ((fundamentalCosetUnipotent F S c' : GL (Fin n) F) : Mat n F)) i j = _
   rw [fundamentalCosetUnipotent_inv_coe, fundamentalCosetUnipotent_coe, invPairMat_mul, invPairMat,
     Matrix.of_apply]; simp only [Pi.add_apply, Pi.neg_apply]; split_ifs <;> ring
+
 private lemma unipotent_mem_GLInt {n : ℕ} (S : Finset (Fin n)) (c : invPairs S → 𝓀[F]) :
     (fundamentalCosetUnipotent F S c : GL (Fin n) F) ∈ GLInt n F :=
   mem_integral_of_isUpperUnitriangular_mem
     (TauCeti.UpperUnitriangularGroup.isUpperUnitriangular _) fun i j => by
       rw [coe_fundamentalCosetUnipotent_apply]; split_ifs
       exacts [one_mem _, (residueSection F _).2, zero_mem _]
+
 private lemma cartanDiag_bool_mem_integers {n : ℕ} {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     (P : Fin n → Prop) [DecidablePred P] :
     let lam : Multiplicative (Fin n → ℤ) := ofAdd (fun i => if P i then 1 else 0)
@@ -505,19 +555,23 @@ private lemma cartanDiag_bool_mem_integers {n : ℕ} {π : Fˣ} (hπ : IsUniform
   · rw [cartanDiag_inv, coe_cartanDiag, Matrix.diagonal_apply]; split_ifs with h
     · subst h; rw [toAdd_inv, Pi.neg_apply, toAdd_ofAdd]; split_ifs <;> simp [one_mem, hπ_int]
     · simp [zero_mem]
+
 /-- The canonical upper-triangular left-coset representative `u_c · π^{1_S} ∈ GL_n(F)`. -/
 noncomputable def fundamentalCosetRep {n : ℕ} (π : Fˣ) (S : Finset (Fin n))
     (c : invPairs S → 𝓀[F]) : GL (Fin n) F :=
   (fundamentalCosetUnipotent F S c : GL (Fin n) F) * cartanDiag π (indicatorCoweight S)
+
 theorem fundamentalCosetRep_def {n : ℕ} (π : Fˣ) (S : Finset (Fin n)) (c : invPairs S → 𝓀[F]) :
     fundamentalCosetRep π S c =
       (fundamentalCosetUnipotent F S c : GL (Fin n) F) * cartanDiag π (indicatorCoweight S) := by
   rfl
+
 theorem fundamentalCosetRep_mem_upperTriangular {n : ℕ} (π : Fˣ) (S : Finset (Fin n))
     (c : invPairs S → 𝓀[F]) : fundamentalCosetRep π S c ∈ TauCeti.upperTriangularGroup (Fin n) F :=
   Subgroup.mul_mem _
     (upperUnitriangularGroup_le_upperTriangularGroup (fundamentalCosetUnipotent F S c).2)
     (cartanDiag_mem_upperTriangular π (indicatorCoweight S))
+
 theorem iwasawaWeight_fundamentalCosetRep {n : ℕ} {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     (S : Finset (Fin n)) (c : invPairs S → 𝓀[F]) :
     HeckeCosetModule.iwasawaWeight (exists_iwasawa_upper F n) (coweightHom F n)
@@ -538,9 +592,11 @@ theorem iwasawaWeight_fundamentalCosetRep {n : ℕ} {π : Fˣ} (hπ : IsUniformi
       rw [diag_apply_val]; change (cartanDiag π (indicatorCoweight S) : Mat n F) i i = _
       rw [coe_cartanDiag, Matrix.diagonal_apply_eq, Units.val_zpow_eq_zpow_val]),
     TauCeti.normalizedValuation_zpow_of_eq_ofAdd_one ((isUniformizer_def π).mp hπ), toAdd_ofAdd]
+
 private lemma val_zpow_unif {π : Fˣ} (hπ : IsUniformizer (K := F) π) (k : ℤ) :
     (normalizedValuation F (π ^ k)).toAdd = k := by
   rw [TauCeti.normalizedValuation_zpow_of_eq_ofAdd_one ((isUniformizer_def π).mp hπ), toAdd_ofAdd]
+
 private lemma normalizedValuation_det_integral_local {n : ℕ} {k : GL (Fin n) F}
     (hk : k ∈ GLInt n F) : normalizedValuation F (Matrix.GeneralLinearGroup.det k) = 1 := by
   let k0 : GL (Fin n) 𝒪[F] := (equivIntegralSubgroup (Fin n) 𝒪[F]).symm ⟨k, hk⟩
@@ -553,6 +609,7 @@ private lemma normalizedValuation_det_integral_local {n : ℕ} {k : GL (Fin n) F
     TauCeti.normalizedValuation_eq_one_iff]
   exact (Valuation.Integers.isUnit_iff_valuation_eq_one
     (Valuation.integer.integers (valuation F))).mp (Matrix.GeneralLinearGroup.det k0).isUnit
+
 private lemma normalizedValuation_det_cartanDiag_local {n : ℕ} {π : Fˣ}
     (hπ : IsUniformizer (K := F) π) (lam : Multiplicative (Fin n → ℤ)) :
     normalizedValuation F (Matrix.GeneralLinearGroup.det (cartanDiag π lam : GL (Fin n) F)) =
@@ -564,12 +621,14 @@ private lemma normalizedValuation_det_cartanDiag_local {n : ℕ} {π : Fˣ}
     map_prod]
   apply toAdd.injective; rw [toAdd_prod, toAdd_ofAdd]
   exact Finset.sum_congr rfl fun i _ => val_zpow_unif hπ _
+
 private lemma det_val_doubleCoset {n : ℕ} {g d k₁ k₂ : GL (Fin n) F}
     (hk₁ : k₁ ∈ GLInt n F) (hk₂ : k₂ ∈ GLInt n F) (hgeq : g = k₁ * d * k₂) :
     normalizedValuation F (Matrix.GeneralLinearGroup.det g) =
       normalizedValuation F (Matrix.GeneralLinearGroup.det d) := by
   rw [hgeq, map_mul, map_mul, map_mul, map_mul, normalizedValuation_det_integral_local hk₁,
     normalizedValuation_det_integral_local hk₂, one_mul, mul_one]
+
 private lemma mem_doubleCoset_fundamental_of_bounds {n r : ℕ} {π : Fˣ}
     (hπ : IsUniformizer (K := F) π) {g : GL (Fin n) F}
     (hg_int : ∀ i j : Fin n, (g : Mat n F) i j ∈ 𝒪[F])
@@ -598,6 +657,7 @@ private lemma mem_doubleCoset_fundamental_of_bounds {n r : ℕ} {π : Fˣ}
     simpa using congrArg toAdd ((normalizedValuation_det_cartanDiag_local hπ lam.val).symm.trans
       ((det_val_doubleCoset hk₁ hk₂ hgeq).symm.trans hdet))
   simpa [dominantCoweight_eq_fundamental_of_zero_one lam h0 h1 hsum] using hlam
+
 private lemma fundamentalCosetRep_mem_smulOrbit {n r : ℕ} {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     (S : Finset (Fin n)) (hS : S.card = r) (c : invPairs S → 𝓀[F]) :
     HeckeCoset.mk ⊥ (GLInt n F) (topEl (fundamentalCosetRep π S c)) ∈
@@ -611,6 +671,7 @@ private lemma fundamentalCosetRep_mem_smulOrbit {n r : ℕ} {π : Fˣ} (hπ : Is
   refine mem_doubleCoset_fundamental_of_bounds hπ h1 h2 ?_
   rw [det_val_doubleCoset (unipotent_mem_GLInt S c) (GLInt n F).one_mem heq,
     normalizedValuation_det_cartanDiag_local hπ]; congr 1; simp [hS]
+
 private lemma fundamentalCosetRep_injective {n r : ℕ} {π : Fˣ} (hπ : IsUniformizer (K := F) π) :
     Function.Injective (fun x : Σ S : {S : Finset (Fin n) // S.card = r}, (invPairs S.1 → 𝓀[F]) =>
       HeckeCoset.mk ⊥ (GLInt n F) (topEl (fundamentalCosetRep π x.1.1 x.2))) := by
@@ -631,6 +692,7 @@ private lemma fundamentalCosetRep_injective {n r : ℕ} {π : Fˣ} (hπ : IsUnif
   simp only [ne_of_lt hlt, hp, ↓reduceIte, ↓reduceDIte] at hentry
   simpa only [residue_residueSection] using ((residue_eq_iff_inv_mul_sub_mem hπ
     (residueSection F (c' ⟨(i, j), hp⟩)) (residueSection F (c ⟨(i, j), hp⟩))).mpr hentry).symm
+
 private noncomputable def buildCosetTupleAux {n : ℕ} (S : Finset (Fin n)) (M : Mat n F)
     (hM : ∀ i j, M i j ∈ 𝒪[F]) (i : Fin n) (j : ℕ) : 𝓀[F] :=
   if hj : j < n then if (i, ⟨j, hj⟩) ∈ invPairs S then
@@ -641,6 +703,7 @@ private noncomputable def buildCosetTupleAux {n : ℕ} (S : Finset (Fin n)) (M :
   else 0 else 0
 termination_by j
 decreasing_by all_goals exact (Finset.mem_filter.mp k.2).2.1
+
 private lemma inv_fundamentalUnipotent_mul_div_of_invPair {n : ℕ} {π : Fˣ}
     (hπ : IsUniformizer (K := F) π) (S : Finset (Fin n)) {b₁ : GL (Fin n) F}
     (hb₁_tri : b₁ ∈ UTG n F) (hb₁_int : ∀ i j : Fin n, (b₁ : Mat n F) i j ∈ 𝒪[F])
@@ -684,6 +747,7 @@ private lemma inv_fundamentalUnipotent_mul_div_of_invPair {n : ℕ} {π : Fˣ}
   exact (residue_eq_iff_inv_mul_sub_mem hπ r_elem (residueSection F (c ⟨(i, j), hp⟩))).mp (by
     rw [residue_residueSection]; symm; change buildCosetTupleAux S bM hb₁_int i j.1 = _
     rw [buildCosetTupleAux]; simp only [j.isLt, ↓reduceDIte, hp, ↓reduceIte]; rfl)
+
 private lemma diagGL_mem_integral_of_val_zero {n : ℕ} (u : Fin n → Fˣ)
     (hu : ∀ i, (normalizedValuation F (u i)).toAdd = 0) : TauCeti.diagGL u ∈ GLInt n F := by
   have hdiag : ∀ v : Fin n → Fˣ, (∀ i, (normalizedValuation F (v i)).toAdd = 0) →
@@ -695,6 +759,7 @@ private lemma diagGL_mem_integral_of_val_zero {n : ℕ} (u : Fin n → Fˣ)
     rw [show (TauCeti.diagGL u)⁻¹ = TauCeti.diagGL (fun k => (u k)⁻¹) from
       (map_inv TauCeti.diagGL u).symm]
     exact hdiag _ fun i => by rw [map_inv, toAdd_inv, hu i, neg_zero]⟩
+
 private lemma fundamentalCosetRep_surjective {n r : ℕ} (hr : r ≤ n) {π : Fˣ}
     (hπ : IsUniformizer (K := F) π) (z : HeckeCoset (⊤ : Submonoid (GL (Fin n) F)) ⊥ (GLInt n F))
     (hz : z ∈ smulOrbit (GLInt n F) (topEl (cartanDiag π (fundamentalCoweight n r).val)) 1) :
@@ -801,6 +866,7 @@ noncomputable def fundamentalCosetEquiv {n r : ℕ} (hr : r ≤ n) {π : Fˣ}
     ⟨fun _ _ h => fundamentalCosetRep_injective hπ (congrArg Subtype.val h),
       fun ⟨z, hz⟩ => let ⟨S, c, hc⟩ := fundamentalCosetRep_surjective hr hπ z hz
         ⟨⟨S, c⟩, Subtype.ext hc⟩⟩
+
 @[simp] theorem fundamentalCosetEquiv_apply {n r : ℕ} (hr : r ≤ n) {π : Fˣ}
     (hπ : IsUniformizer (K := F) π)
     (x : Σ S : {S : Finset (Fin n) // S.card = r}, (invPairs S.1 → 𝓀[F])) :
@@ -808,6 +874,7 @@ noncomputable def fundamentalCosetEquiv {n r : ℕ} (hr : r ≤ n) {π : Fˣ}
       HeckeCoset (⊤ : Submonoid (GL (Fin n) F)) ⊥ (integralSubgroup (Fin n) 𝒪[F])) =
       HeckeCoset.mk ⊥ (integralSubgroup (Fin n) 𝒪[F])
         ⟨fundamentalCosetRep π x.1.1 x.2, Submonoid.mem_top _⟩ := by rfl
+
 theorem card_smulOrbit_fundamentalHecke {n r : ℕ} (hr : r ≤ n) {π : Fˣ}
     (hπ : IsUniformizer (K := F) π) :
     (smulOrbit (integralSubgroup (Fin n) 𝒪[F])
@@ -817,7 +884,9 @@ theorem card_smulOrbit_fundamentalHecke {n r : ℕ} (hr : r ≤ n) {π : Fˣ}
   rw [← Fintype.card_coe, ← Fintype.card_congr (fundamentalCosetEquiv hr hπ), Fintype.card_sigma]
   simp only [Fintype.card_fun, Fintype.card_coe, Nat.card_eq_fintype_card, ← invCount_def]
   exact sum_subtype_powersetCard (fun S => (Fintype.card 𝓀[F]) ^ invCount S)
+
 /-! ### 4. Exact Satake Transform of Fundamental and Central-Inverse Hecke Operators -/
+
 private lemma card_filter_smulOrbit_indicatorCoweight {n r : ℕ} (hr : r ≤ n) {π : Fˣ}
     (hπ : IsUniformizer (K := F) π) (S : Finset (Fin n)) (hScard : S.card = r) :
     (Finset.filter (fun z => iwasawaWeight (exists_iwasawa_upper F n) (coweightHom F n) z =
@@ -842,6 +911,7 @@ private lemma card_filter_smulOrbit_indicatorCoweight {n r : ℕ} (hr : r ≤ n)
       exact ⟨c, Subtype.ext h1⟩⟩
   change A.card = _; rw [← Fintype.card_coe, ← Fintype.card_congr (Equiv.ofBijective f hf_bij),
     Fintype.card_fun, Fintype.card_coe, Nat.card_eq_fintype_card, invCount_def]
+
 private lemma glSatakeTransform_single_coeff_eq {n : ℕ} (g : (⊤ : Submonoid (GL (Fin n) F)))
     (μ : Multiplicative (Fin n → ℤ)) :
     (glSatakeTransform F n (HeckeCosetModule.single ℂ

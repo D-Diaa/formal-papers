@@ -125,29 +125,38 @@ variable {X : Type*}
 
 private lemma one_sub_inv_mul_eq (r x : ℝ) : (1 - r)⁻¹ * x = -(x / (r - 1)) := by
   rw [show 1 - r = -(r - 1) by ring, inv_neg, div_eq_inv_mul, neg_mul]
+
 private lemma shannon_term_nonneg (p : PMF X) (x : X) :
     0 ≤ -(p x).toReal * Real.log (p x).toReal := by
   nlinarith [ENNReal.toReal_nonneg (a := p x),
     Real.log_nonpos ENNReal.toReal_nonneg (ENNReal.toReal_mono ENNReal.one_ne_top (p.coe_le_one x))]
+
 private lemma iSup_apply_pos (p : PMF X) : 0 < ⨆ x, p x := by
   obtain ⟨a, ha⟩ := p.support_nonempty
   exact ((p.apply_pos_iff a).mpr ha).trans_le (le_iSup (fun x ↦ p x) a)
+
 private lemma iSup_apply_le_one (p : PMF X) : ⨆ x, p x ≤ 1 := iSup_le p.coe_le_one
+
 private lemma iSup_apply_ne_top (p : PMF X) : ⨆ x, p x ≠ ∞ :=
   ((iSup_apply_le_one p).trans_lt ENNReal.one_lt_top).ne
+
 private lemma pmfMinEntropy_eq_ofReal (p : PMF X) :
     pmfMinEntropy p = ENNReal.ofReal (-Real.log (⨆ x, p x).toReal) := by
   rw [pmfMinEntropy_def, ENNReal.log_pos_real (iSup_apply_pos p).ne' (iSup_apply_ne_top p)]; rfl
+
 private lemma one_le_support_encard_toENNReal (p : PMF X) : 1 ≤ p.support.encard.toENNReal := by
   exact_mod_cast Set.one_le_encard_iff_nonempty.mpr p.support_nonempty
+
 private lemma tsum_rpow_pos (r : ℝ) (p : PMF X) : 0 < ∑' x, p x ^ r := by
   obtain ⟨a, ha⟩ := p.support_nonempty
   exact (ENNReal.rpow_pos ((p.apply_pos_iff a).mpr ha) (p.apply_ne_top a)).trans_le
     (le_tsum (fun x ↦ p x ^ r) a)
+
 private lemma one_le_tsum_rpow_of_lt_one {r : ℝ} (hr1 : r < 1) (p : PMF X) :
     1 ≤ ∑' x, p x ^ r :=
   p.tsum_coe ▸ tsum_le_tsum fun x ↦ by
     simpa using ENNReal.rpow_le_rpow_of_exponent_ge (p.coe_le_one x) hr1.le
+
 private lemma tsum_rpow_le_iSup_rpow_sub_one {r : ℝ} (hr : 1 < r) (p : PMF X) :
     ∑' x, p x ^ r ≤ (⨆ y, p y) ^ (r - 1) := by
   refine (tsum_le_tsum fun x : X ↦ ?_).trans_eq
@@ -158,10 +167,12 @@ private lemma tsum_rpow_le_iSup_rpow_sub_one {r : ℝ} (hr : 1 < r) (p : PMF X) 
     rw [ENNReal.rpow_add 1 (r - 1) hx (p.apply_ne_top x), ENNReal.rpow_one]
     exact mul_le_mul_of_nonneg_left
       (ENNReal.rpow_le_rpow (le_iSup (fun y ↦ p y) x) (sub_nonneg.mpr hr.le)) zero_le
+
 private lemma tsum_rpow_le_one_of_one_lt {r : ℝ} (hr : 1 < r) (p : PMF X) : ∑' x, p x ^ r ≤ 1 :=
   (tsum_rpow_le_iSup_rpow_sub_one hr p).trans <|
     (ENNReal.rpow_le_rpow (iSup_apply_le_one p) (sub_nonneg.mpr hr.le)).trans_eq
       (ENNReal.one_rpow _)
+
 private lemma iSup_rpow_le_tsum_rpow {r : ℝ} (hr : 0 < r) (p : PMF X) :
     (⨆ x, p x) ^ r ≤ ∑' x, p x ^ r := by
   by_contra! hlt
@@ -170,6 +181,7 @@ private lemma iSup_rpow_le_tsum_rpow {r : ℝ} (hr : 0 < r) (p : PMF X) :
   have hcontra : ∑' x, p x ^ r < p a ^ r := by
     simpa [← ENNReal.rpow_mul, inv_mul_cancel₀ hr.ne'] using ENNReal.rpow_lt_rpow ha hr
   exact (hcontra.trans_le (le_tsum (fun x ↦ p x ^ r) a)).false
+
 private lemma pmfRenyiEntropy_eq_ofReal_of_one_lt {α : ℝ≥0∞} (h1 : 1 < α) (htop : α ≠ ∞)
     (p : PMF X) : pmfRenyiEntropy α p =
       ENNReal.ofReal ((1 - α.toReal)⁻¹ * Real.log (∑' x, p x ^ α.toReal).toReal) := by
@@ -178,6 +190,7 @@ private lemma pmfRenyiEntropy_eq_ofReal_of_one_lt {α : ℝ≥0∞} (h1 : 1 < α
     ENNReal.log_pos_real (tsum_rpow_pos α.toReal p).ne'
       ((tsum_rpow_le_one_of_one_lt hr p).trans_lt ENNReal.one_lt_top).ne,
     ← EReal.coe_mul, EReal.real_coe_toENNReal]
+
 private lemma renyi_ereal_nonneg {α : ℝ≥0∞} (h1 : α ≠ 1) (htop : α ≠ ∞) (p : PMF X) :
     0 ≤ (((1 - α.toReal)⁻¹ : ℝ) : EReal) * ENNReal.log (∑' x, p x ^ α.toReal) := by
   have hr1 : α.toReal ≠ 1 := fun heq ↦
@@ -219,6 +232,7 @@ theorem pmfRenyiEntropy_fintype [Fintype X] {α : ℝ≥0∞} (h0 : α ≠ 0) (h
 /-- Discrete min-entropy $H_\infty(p)$ is finite for every probability mass function $p$. -/
 theorem pmfMinEntropy_ne_top (p : PMF X) : pmfMinEntropy p ≠ ∞ :=
   pmfMinEntropy_eq_ofReal p ▸ ENNReal.ofReal_ne_top
+
 /-- Discrete Rényi entropy $H_\alpha(p)$ is finite whenever $1 < \alpha$ (including $\infty$). -/
 theorem pmfRenyiEntropy_ne_top_of_one_lt {α : ℝ≥0∞} (hα : 1 < α) (p : PMF X) :
     pmfRenyiEntropy α p ≠ ∞ := by
@@ -246,6 +260,7 @@ private lemma eq_pure_iff_apply_eq_one (p : PMF X) (a : X) : p = PMF.pure a ↔ 
   ext x; by_cases hxa : x = a
   · subst hxa; simp [h]
   · simp [(p.apply_eq_zero_iff x).mpr (by simp [hsupp, hxa]), PMF.pure_apply, hxa]
+
 /-- Discrete Shannon entropy of a Dirac point mass `PMF.pure a` vanishes. -/
 @[simp, grind =] lemma pmfShannonEntropy_pure (a : X) : pmfShannonEntropy (PMF.pure a) = 0 := by
   rw [pmfShannonEntropy_def]
@@ -358,12 +373,14 @@ private lemma tsum_rpow_le_mul_rpow_aux [MeasurableSpace X] [MeasurableSingleton
     lintegral_count (f := g) ▸ ENNReal.lintegral_mul_norm_pow_le
       ((show Measurable f from fun _ _ ↦ htop _).aemeasurable)
       ((show Measurable g from fun _ _ ↦ htop _).aemeasurable) ha hb hab
+
 private lemma tsum_rpow_le_mul_rpow (f g : X → ℝ≥0∞) {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
     ∑' x, f x ^ a * g x ^ b ≤ (∑' x, f x) ^ a * (∑' x, g x) ^ b :=
   @tsum_rpow_le_mul_rpow_aux X (⊤ : MeasurableSpace X)
     (@MeasurableSingletonClass.mk X (⊤ : MeasurableSpace X) fun _ ↦ trivial)
     (fun _ ↦ trivial) f g a b ha hb hab
+
 private lemma tsum_rpow_le_support_encard_rpow_aux [MeasurableSpace X] [MeasurableSingletonClass X]
     (htop : ∀ s : Set X, MeasurableSet s) (p : PMF X) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     ∑' x, p x ^ r ≤ p.support.encard.toENNReal ^ (1 - r) := by
@@ -384,11 +401,13 @@ private lemma tsum_rpow_le_support_encard_rpow_aux [MeasurableSpace X] [Measurab
     exact (tsum_congr fun x ↦ by
       by_cases hx : x ∈ p.support <;> simp [hx, (p.apply_eq_zero_iff x).mpr]).trans p.tsum_coe
   rw [hlhs, hrhs2] at hle; simpa [hμ] using hle
+
 private lemma tsum_rpow_le_support_encard_rpow (p : PMF X) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     ∑' x, p x ^ r ≤ p.support.encard.toENNReal ^ (1 - r) :=
   @tsum_rpow_le_support_encard_rpow_aux X (⊤ : MeasurableSpace X)
     (@MeasurableSingletonClass.mk X (⊤ : MeasurableSpace X) fun _ ↦ trivial)
     (fun _ ↦ trivial) p r hr0 hr1
+
 private lemma tsum_rpow_interp_one (p : PMF X) {r : ℝ} (hr0 : 0 < r) {θ : ℝ}
     (hθ0 : 0 < θ) (hθ1 : θ < 1) :
     ∑' x, p x ^ (θ * r + (1 - θ)) ≤ (∑' x, p x ^ r) ^ θ := by
@@ -402,6 +421,7 @@ private lemma tsum_rpow_interp_one (p : PMF X) {r : ℝ} (hr0 : 0 < r) {θ : ℝ
   simp_rw [hpoint]
   exact (tsum_rpow_le_mul_rpow (fun x ↦ p x ^ r) p hθ0.le h1θ.le (add_sub_cancel θ 1)).trans_eq
     (by rw [p.tsum_coe, ENNReal.one_rpow, mul_one])
+
 private lemma renyi_le_hartley_of_lt_one {α : ℝ≥0∞} (h0 : α ≠ 0) (h1 : α < 1) (p : PMF X) :
     pmfRenyiEntropy α p ≤ pmfHartleyEntropy p := by
   have htop : α ≠ ∞ := (h1.trans ENNReal.one_lt_top).ne
@@ -415,6 +435,7 @@ private lemma renyi_le_hartley_of_lt_one {α : ℝ≥0∞} (h0 : α ≠ 0) (h1 :
   rw [← mul_assoc, ← EReal.coe_mul, inv_mul_cancel₀ hc.ne', EReal.coe_one, one_mul] at hmul
   rw [pmfRenyiEntropy_of_ne h0 h1.ne htop, pmfHartleyEntropy_def]
   exact EReal.toENNReal_le_toENNReal hmul
+
 private lemma renyi_anti_lt_one {α β : ℝ≥0∞} (ha0 : α ≠ 0) (hab : α < β) (hb1 : β < 1)
     (p : PMF X) : pmfRenyiEntropy β p ≤ pmfRenyiEntropy α p := by
   have hatop : α ≠ ∞ := (hab.trans (hb1.trans ENNReal.one_lt_top)).ne
@@ -436,6 +457,7 @@ private lemma renyi_anti_lt_one {α β : ℝ≥0∞} (ha0 : α ≠ 0) (hab : α 
   rw [← mul_assoc, ← EReal.coe_mul, hθ_eq] at hmul
   rw [pmfRenyiEntropy_of_ne hb0 hb1.ne hbtop, pmfRenyiEntropy_of_ne ha0 (hab.trans hb1).ne hatop]
   exact EReal.toENNReal_le_toENNReal hmul
+
 private lemma renyi_anti_one_lt {α β : ℝ≥0∞} (ha1 : 1 < α) (hab : α < β) (hbtop : β ≠ ∞)
     (p : PMF X) : pmfRenyiEntropy β p ≤ pmfRenyiEntropy α p := by
   have hatop : α ≠ ∞ := (hab.trans (lt_top_iff_ne_top.mpr hbtop)).ne
@@ -466,6 +488,7 @@ private lemma renyi_anti_one_lt {α β : ℝ≥0∞} (ha1 : 1 < α) (hab : α < 
     pmfRenyiEntropy_eq_ofReal_of_one_lt ha1 hatop]
   refine ENNReal.ofReal_le_ofReal ?_
   rw [one_sub_inv_mul_eq, one_sub_inv_mul_eq]; linarith
+
 private lemma klFun_tilted_ineq (p : PMF X) {Z_r r : ℝ} (hr0 : 0 < r) (hZ : 0 < Z_r) (x : X) :
     0 ≤ (p x).toReal * Real.log Z_r + (1 - r) * (p x).toReal * Real.log (p x).toReal +
       (p x).toReal ^ r / Z_r - (p x).toReal := by
@@ -489,19 +512,23 @@ private lemma klFun_tilted_ineq (p : PMF X) {Z_r r : ℝ} (hr0 : 0 < r) (hZ : 0 
       calc s * (w * Real.log w + 1 - w) = (s * w) * Real.log w + s - s * w := by ring
         _ = t * Real.log Z_r + (1 - r) * t * Real.log t + s - t := by rw [hsw, hlogw]; ring
     dsimp [t, s] at hid ⊢; linarith
+
 private lemma tsum_ofReal_add {f g : X → ℝ} (hf : ∀ x, 0 ≤ f x) (hg : ∀ x, 0 ≤ g x) :
     ∑' x, ENNReal.ofReal (f x + g x) =
       (∑' x, ENNReal.ofReal (f x)) + ∑' x, ENNReal.ofReal (g x) :=
   (tsum_congr fun x ↦ ENNReal.ofReal_add (hf x) (hg x)).trans tsum_add
+
 private lemma tsum_ofReal_mul_pmf (p : PMF X) (d : ℝ) :
     ∑' x, ENNReal.ofReal ((p x).toReal * d) = ENNReal.ofReal d := by
   refine (tsum_congr fun x ↦ ?_).trans (by rw [ENNReal.tsum_mul_right, p.tsum_coe, one_mul])
   rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal (p.apply_ne_top x)]
+
 private lemma tsum_ofReal_shannon_mul (p : PMF X) {c : ℝ} (hc : 0 ≤ c) :
     ∑' x, ENNReal.ofReal (c * (-(p x).toReal * Real.log (p x).toReal)) =
       ENNReal.ofReal c * pmfShannonEntropy p := by
   refine (tsum_congr fun x ↦ ENNReal.ofReal_mul hc).trans ?_
   rw [ENNReal.tsum_mul_left, ← pmfShannonEntropy_def]
+
 private lemma tsum_ofReal_rpow_div_eq_one (p : PMF X) {r : ℝ} (hr0 : 0 < r)
     (hZ_top : ∑' x, p x ^ r ≠ ∞) :
     ∑' x, ENNReal.ofReal ((p x).toReal ^ r / (∑' y, p y ^ r).toReal) = 1 := by
@@ -515,6 +542,7 @@ private lemma tsum_ofReal_rpow_div_eq_one (p : PMF X) {r : ℝ} (hr0 : 0 < r)
         ENNReal.ofReal_toReal (p.apply_ne_top x)]
   rw [hcongr, ENNReal.tsum_mul_right, ← ENNReal.ofReal_toReal hZ_top,
     ← ENNReal.ofReal_mul hZr_pos.le, mul_inv_cancel₀ hZr_pos.ne', ENNReal.ofReal_one]
+
 private lemma shannon_le_renyi_of_lt_one {α : ℝ≥0∞} (h0 : α ≠ 0) (h1 : α < 1) (p : PMF X) :
     pmfShannonEntropy p ≤ pmfRenyiEntropy α p := by
   have htop : α ≠ ∞ := (h1.trans ENNReal.one_lt_top).ne
@@ -552,6 +580,7 @@ private lemma shannon_le_renyi_of_lt_one {α : ℝ≥0∞} (h0 : α ≠ 0) (h1 :
         ENNReal.ofReal_one, one_mul]
     _ ≤ ENNReal.ofReal (1 - α.toReal)⁻¹ * ENNReal.ofReal (Real.log Z.toReal) :=
       mul_le_mul_of_nonneg_left hmul_le zero_le
+
 private lemma renyi_le_shannon_of_one_lt {α : ℝ≥0∞} (h1 : 1 < α) (htop : α ≠ ∞) (p : PMF X) :
     pmfRenyiEntropy α p ≤ pmfShannonEntropy p := by
   have hr1 : 1 < α.toReal := by
@@ -809,6 +838,7 @@ theorem pmfRenyiEntropy_uniform_ofFintype [Fintype X] [Nonempty X] (α : ℝ≥0
         ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
           (ENNReal.natCast_ne_top _)])) = ENNReal.ofReal (Real.log (Fintype.card X)) :=
   pmfRenyiEntropy_of_apply_eq_inv_card α fun x ↦ by simp [Function.const]
+
 /-- Binary-entropy formula for discrete Shannon entropy on `Bool`. -/
 theorem pmfShannonEntropy_bool (p : PMF Bool) :
     pmfShannonEntropy p = ENNReal.ofReal (Real.binEntropy (p true).toReal) := by
@@ -817,10 +847,12 @@ theorem pmfShannonEntropy_bool (p : PMF Bool) :
   rw [pmfShannonEntropy_fintype, Fintype.sum_bool,
     show (p false).toReal = 1 - (p true).toReal by linarith,
     Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub]; simp [Real.negMulLog]
+
 /-- Binary-entropy specialization at order $\alpha = 1$ on `Bool`. -/
 theorem pmfRenyiEntropy_one_bool (p : PMF Bool) :
     pmfRenyiEntropy 1 p = ENNReal.ofReal (Real.binEntropy (p true).toReal) := by
   rw [pmfRenyiEntropy_one, pmfShannonEntropy_bool]
+
 /-- Positive witness on `Bool`: a distribution with $H_\alpha(p) = 0$ for all $\alpha$. -/
 theorem exists_pmf_bool_pmfRenyiEntropy_eq_zero :
     ∃ p : PMF Bool, ∀ α : ℝ≥0∞, pmfRenyiEntropy α p = 0 :=

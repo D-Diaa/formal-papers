@@ -554,10 +554,14 @@ instance : SMul 𝕜 (Space 𝕜 θ ℱ) :=
     rw [tsirelsonENorm_smul]; exact ENNReal.mul_lt_top eNorm_lt_top x.mem_tsirelson⟩⟩
 
 @[simp] theorem zero_apply (n : ℕ+) : (0 : Space 𝕜 θ ℱ) n = 0 := rfl
+
 @[simp] theorem add_apply (x y : Space 𝕜 θ ℱ) (n : ℕ+) : (x + y) n = x n + y n := rfl
+
 @[simp] theorem neg_apply (x : Space 𝕜 θ ℱ) (n : ℕ+) : (-x) n = -x n := rfl
+
 @[simp] theorem sub_apply (x y : Space 𝕜 θ ℱ) (n : ℕ+) : (x - y) n = x n - y n :=
   (sub_eq_add_neg (x n) (y n)).symm
+
 @[simp] theorem smul_apply (c : 𝕜) (x : Space 𝕜 θ ℱ) (n : ℕ+) : (c • x) n = c * x n := rfl
 
 instance : AddCommGroup (Space 𝕜 θ ℱ) where

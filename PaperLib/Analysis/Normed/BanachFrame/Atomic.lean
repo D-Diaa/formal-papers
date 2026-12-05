@@ -186,8 +186,11 @@ namespace IsAtomicDecomposition
 variable {ι : M_d →ₗ[𝕜] (ℕ → 𝕜)} {g : ℕ → StrongDual 𝕜 X} {ω : ℕ → X} {a b : ℝ}
 
 lemma isBKSpace (h : IsAtomicDecomposition ι g ω a b) : SequenceSpace.IsBKSpace ι := h.1
+
 lemma lower_pos (h : IsAtomicDecomposition ι g ω a b) : 0 < a := h.2.1
+
 lemma upper_pos (h : IsAtomicDecomposition ι g ω a b) : 0 < b := h.2.2.1
+
 lemma mem_range (h : IsAtomicDecomposition ι g ω a b) (x : X) :
     (fun n ↦ g n x) ∈ Set.range ι := h.2.2.2.1 x
 

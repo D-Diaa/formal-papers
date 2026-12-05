@@ -881,8 +881,10 @@ section WitnessesAndSharpness
 
 private lemma overlapFin2IFS_apply_eq (i : Fin 2) (x : ℝ) :
     overlapFin2IFS i x = 2 / 3 * x + (i : ℝ) / 3 := rfl
+
 private lemma cantorBoolIFS_apply_eq (b : Bool) (x : ℝ) :
     cantorBoolIFS b x = if b then x / 3 + 2 / 3 else x / 3 := rfl
+
 private lemma cantorRatio_apply_eq (b : Bool) : cantorRatio b = 1 / 3 := rfl
 
 private lemma attractor_eq_Icc {ι : Type*} [Fintype ι] [Nonempty ι] {r : ι → ℝ} {S : ι → ℝ → ℝ}

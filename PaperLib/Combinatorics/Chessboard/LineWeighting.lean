@@ -69,26 +69,36 @@ def queenLineEquiv (n : ℕ) :
     | Sum.inr (Sum.inr (Sum.inr ⟨k, hk⟩)) => .antidiag k hk
   left_inv L := by cases L <;> rfl
   right_inv x := by rcases x with ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ <;> rfl
+
 @[simp] lemma queenLineEquiv_row {n : ℕ} (i : ℤ) (hi : i ∈ Set.Icc (1 : ℤ) n) :
     queenLineEquiv n (.row i hi) = Sum.inl ⟨i, hi⟩ := rfl
+
 @[simp] lemma queenLineEquiv_col {n : ℕ} (j : ℤ) (hj : j ∈ Set.Icc (1 : ℤ) n) :
     queenLineEquiv n (.col j hj) = Sum.inr (Sum.inl ⟨j, hj⟩) := rfl
+
 @[simp] lemma queenLineEquiv_diag {n : ℕ} (k : ℤ) (hk : k ∈ Set.Icc (1 : ℤ) (2 * (n : ℤ) - 1)) :
     queenLineEquiv n (.diag k hk) = Sum.inr (Sum.inr (Sum.inl ⟨k, hk⟩)) := rfl
+
 @[simp] lemma queenLineEquiv_antidiag {n : ℕ} (k : ℤ)
     (hk : k ∈ Set.Icc (1 : ℤ) (2 * (n : ℤ) - 1)) :
     queenLineEquiv n (.antidiag k hk) = Sum.inr (Sum.inr (Sum.inr ⟨k, hk⟩)) := rfl
+
 @[simp] lemma queenLineEquiv_symm_inl {n : ℕ} (i : Set.Icc (1 : ℤ) n) :
     (queenLineEquiv n).symm (Sum.inl i) = .row i.1 i.2 := rfl
+
 @[simp] lemma queenLineEquiv_symm_inr_inl {n : ℕ} (j : Set.Icc (1 : ℤ) n) :
     (queenLineEquiv n).symm (Sum.inr (Sum.inl j)) = .col j.1 j.2 := rfl
+
 @[simp] lemma queenLineEquiv_symm_inr_inr_inl {n : ℕ} (k : Set.Icc (1 : ℤ) (2 * (n : ℤ) - 1)) :
     (queenLineEquiv n).symm (Sum.inr (Sum.inr (Sum.inl k))) = .diag k.1 k.2 := rfl
+
 @[simp] lemma queenLineEquiv_symm_inr_inr_inr {n : ℕ} (k : Set.Icc (1 : ℤ) (2 * (n : ℤ) - 1)) :
     (queenLineEquiv n).symm (Sum.inr (Sum.inr (Sum.inr k))) = .antidiag k.1 k.2 := rfl
+
 /-- Canonical `Fintype` instance on `QueenLine n` induced by `queenLineEquiv n`. -/
 instance instFintypeQueenLine (n : ℕ) : Fintype (QueenLine n) :=
   Fintype.ofEquiv _ (queenLineEquiv n).symm
+
 /-- For $n \ge 1$, the tagged chessboard line family `QueenLine n` has cardinality $6n - 2$. -/
 theorem card_queenLine {n : ℕ} (hn : 1 ≤ n) : Fintype.card (QueenLine n) = 6 * n - 2 := by
   have h1 : Fintype.card (Set.Icc (1 : ℤ) n) = n := Int.ofNat.inj (by simp)
@@ -96,6 +106,7 @@ theorem card_queenLine {n : ℕ} (hn : 1 ≤ n) : Fintype.card (QueenLine n) = 6
     simp only [Fintype.card_ofFinset, Int.card_Icc]; omega
   rw [Fintype.card_congr (queenLineEquiv n), Fintype.card_sum, Fintype.card_sum, Fintype.card_sum,
     h1, h2]; omega
+
 /-- On the empty $0 \times 0$ board, `QueenLine 0` has cardinality $0$. -/
 @[simp] theorem card_queenLine_zero : Fintype.card (QueenLine 0) = 0 := by
   rw [Fintype.card_congr (queenLineEquiv 0), Fintype.card_sum, Fintype.card_sum, Fintype.card_sum]
@@ -112,21 +123,29 @@ def squares {n : ℕ} : QueenLine n → Set (squareBoard n)
   | .col j _ => boardRow (squareBoard n) j
   | .diag k _ => boardDiag (squareBoard n) ((n : ℤ) - k)
   | .antidiag k _ => boardAntidiag (squareBoard n) (k + 1)
+
 lemma squares_row {n : ℕ} (i : ℤ) (hi : i ∈ Set.Icc (1 : ℤ) n) :
     (QueenLine.row i hi).squares = boardCol (squareBoard n) i := rfl
+
 lemma squares_col {n : ℕ} (j : ℤ) (hj : j ∈ Set.Icc (1 : ℤ) n) :
     (QueenLine.col j hj).squares = boardRow (squareBoard n) j := rfl
+
 lemma squares_diag {n : ℕ} (k : ℤ) (hk : k ∈ Set.Icc (1 : ℤ) (2 * (n : ℤ) - 1)) :
     (QueenLine.diag k hk).squares = boardDiag (squareBoard n) ((n : ℤ) - k) := rfl
+
 lemma squares_antidiag {n : ℕ} (k : ℤ) (hk : k ∈ Set.Icc (1 : ℤ) (2 * (n : ℤ) - 1)) :
     (QueenLine.antidiag k hk).squares = boardAntidiag (squareBoard n) (k + 1) := rfl
+
 @[simp, grind =] lemma mem_squares_row {n : ℕ} {i : ℤ} {hi : i ∈ Set.Icc (1 : ℤ) n}
     {v : squareBoard n} : v ∈ (QueenLine.row i hi).squares ↔ v.1.1 = i := Iff.rfl
+
 @[simp, grind =] lemma mem_squares_col {n : ℕ} {j : ℤ} {hj : j ∈ Set.Icc (1 : ℤ) n}
     {v : squareBoard n} : v ∈ (QueenLine.col j hj).squares ↔ v.1.2 = j := Iff.rfl
+
 @[simp, grind =] lemma mem_squares_diag {n : ℕ} {k : ℤ} {hk : k ∈ Set.Icc (1 : ℤ) (2 * (n : ℤ) - 1)}
     {v : squareBoard n} : v ∈ (QueenLine.diag k hk).squares ↔ v.1.2 - v.1.1 + (n : ℤ) = k := by
   rw [squares_diag, mem_boardDiag_iff]; omega
+
 @[simp, grind =] lemma mem_squares_antidiag {n : ℕ} {k : ℤ}
     {hk : k ∈ Set.Icc (1 : ℤ) (2 * (n : ℤ) - 1)} {v : squareBoard n} :
     v ∈ (QueenLine.antidiag k hk).squares ↔ v.1.1 + v.1.2 - 1 = k := by
@@ -144,14 +163,17 @@ theorem isClique_squares {n : ℕ} :
 /-- The tagged row line through `v : squareBoard n`. -/
 def rowOf {n : ℕ} (v : squareBoard n) : QueenLine n :=
   .row v.1.1 (Set.mem_Icc.mpr ⟨(mem_squareBoard_iff.mp v.2).1, (mem_squareBoard_iff.mp v.2).2.1⟩)
+
 /-- The tagged column line through `v : squareBoard n`. -/
 def colOf {n : ℕ} (v : squareBoard n) : QueenLine n :=
   .col v.1.2
     (Set.mem_Icc.mpr ⟨(mem_squareBoard_iff.mp v.2).2.2.1, (mem_squareBoard_iff.mp v.2).2.2.2⟩)
+
 /-- The tagged diagonal line (`j - i + n`) through `v : squareBoard n`. -/
 def diagOf {n : ℕ} (v : squareBoard n) : QueenLine n :=
   .diag (v.1.2 - v.1.1 + n) (Set.mem_Icc.mpr
     ⟨by have := mem_squareBoard_iff.mp v.2; omega, by have := mem_squareBoard_iff.mp v.2; omega⟩)
+
 /-- The tagged antidiagonal line (`i + j - 1`) through `v : squareBoard n`. -/
 def antidiagOf {n : ℕ} (v : squareBoard n) : QueenLine n :=
   .antidiag (v.1.1 + v.1.2 - 1) (Set.mem_Icc.mpr
@@ -159,32 +181,42 @@ def antidiagOf {n : ℕ} (v : squareBoard n) : QueenLine n :=
 
 lemma rowOf_def {n : ℕ} (v : squareBoard n) : rowOf v = .row v.1.1
     (Set.mem_Icc.mpr ⟨(mem_squareBoard_iff.mp v.2).1, (mem_squareBoard_iff.mp v.2).2.1⟩) := rfl
+
 lemma colOf_def {n : ℕ} (v : squareBoard n) : colOf v = .col v.1.2
     (Set.mem_Icc.mpr ⟨(mem_squareBoard_iff.mp v.2).2.2.1, (mem_squareBoard_iff.mp v.2).2.2.2⟩) :=
   rfl
+
 lemma diagOf_def {n : ℕ} (v : squareBoard n) : diagOf v = .diag (v.1.2 - v.1.1 + n)
     (Set.mem_Icc.mpr ⟨by have := mem_squareBoard_iff.mp v.2; omega,
       by have := mem_squareBoard_iff.mp v.2; omega⟩) := rfl
+
 lemma antidiagOf_def {n : ℕ} (v : squareBoard n) : antidiagOf v = .antidiag (v.1.1 + v.1.2 - 1)
     (Set.mem_Icc.mpr ⟨by have := mem_squareBoard_iff.mp v.2; omega,
       by have := mem_squareBoard_iff.mp v.2; omega⟩) := rfl
 
 @[simp, grind =] lemma mem_squares_rowOf {n : ℕ} {u v : squareBoard n} :
     u ∈ (rowOf v).squares ↔ u.1.1 = v.1.1 := Iff.rfl
+
 @[simp, grind =] lemma mem_squares_colOf {n : ℕ} {u v : squareBoard n} :
     u ∈ (colOf v).squares ↔ u.1.2 = v.1.2 := Iff.rfl
+
 @[simp, grind =] lemma mem_squares_diagOf {n : ℕ} {u v : squareBoard n} :
     u ∈ (diagOf v).squares ↔ u.1.2 - u.1.1 = v.1.2 - v.1.1 := by
   rw [diagOf_def, mem_squares_diag]; omega
+
 @[simp, grind =] lemma mem_squares_antidiagOf {n : ℕ} {u v : squareBoard n} :
     u ∈ (antidiagOf v).squares ↔ u.1.1 + u.1.2 = v.1.1 + v.1.2 := by
   rw [antidiagOf_def, mem_squares_antidiag]; omega
 
 lemma self_mem_squares_rowOf {n : ℕ} (v : squareBoard n) : v ∈ (rowOf v).squares := by simp
+
 lemma self_mem_squares_colOf {n : ℕ} (v : squareBoard n) : v ∈ (colOf v).squares := by simp
+
 lemma self_mem_squares_diagOf {n : ℕ} (v : squareBoard n) : v ∈ (diagOf v).squares := by simp
+
 lemma self_mem_squares_antidiagOf {n : ℕ} (v : squareBoard n) : v ∈ (antidiagOf v).squares := by
   simp
+
 /-- Exact characterization of the tagged lines incident to `v : squareBoard n`: `v ∈ L.squares` iff
 `L` is one of `rowOf v`, `colOf v`, `diagOf v`, or `antidiagOf v`. -/
 theorem mem_squares_iff {n : ℕ} {L : QueenLine n} {v : squareBoard n} :
@@ -196,11 +228,14 @@ theorem mem_squares_iff {n : ℕ} {L : QueenLine n} {v : squareBoard n} :
 
 @[simp] lemma rowOf_eq_rowOf_iff {n : ℕ} {u v : squareBoard n} :
     rowOf u = rowOf v ↔ u.1.1 = v.1.1 := by simp [rowOf_def]
+
 @[simp] lemma colOf_eq_colOf_iff {n : ℕ} {u v : squareBoard n} :
     colOf u = colOf v ↔ u.1.2 = v.1.2 := by simp [colOf_def]
+
 @[simp] lemma diagOf_eq_diagOf_iff {n : ℕ} {u v : squareBoard n} :
     diagOf u = diagOf v ↔ u.1.2 - u.1.1 = v.1.2 - v.1.1 := by
   simp only [diagOf_def, diag.injEq]; omega
+
 @[simp] lemma antidiagOf_eq_antidiagOf_iff {n : ℕ} {u v : squareBoard n} :
     antidiagOf u = antidiagOf v ↔ u.1.1 + u.1.2 = v.1.1 + v.1.2 := by
   simp only [antidiagOf_def, antidiag.injEq]; omega
@@ -209,15 +244,18 @@ theorem mem_squares_iff {n : ℕ} {L : QueenLine n} {v : squareBoard n} :
 theorem injOn_rowOf {n : ℕ} {U : Set (squareBoard n)} (hU : IsPartialNQueens n U) :
     Set.InjOn (rowOf (n := n)) U := fun u hu v hv heq ↦
   by_contra fun hne ↦ (isPartialNQueens_iff.mp hU u hu v hv hne).1 (rowOf_eq_rowOf_iff.mp heq)
+
 /-- `QueenLine.colOf` is injective on any partial $n$-queens configuration `U`. -/
 theorem injOn_colOf {n : ℕ} {U : Set (squareBoard n)} (hU : IsPartialNQueens n U) :
     Set.InjOn (colOf (n := n)) U := fun u hu v hv heq ↦
   by_contra fun hne ↦ (isPartialNQueens_iff.mp hU u hu v hv hne).2.1 (colOf_eq_colOf_iff.mp heq)
+
 /-- `QueenLine.diagOf` is injective on any partial $n$-queens configuration `U`. -/
 theorem injOn_diagOf {n : ℕ} {U : Set (squareBoard n)} (hU : IsPartialNQueens n U) :
     Set.InjOn (diagOf (n := n)) U := fun u hu v hv heq ↦ by
   by_contra hne; have := (isPartialNQueens_iff.mp hU u hu v hv hne).2.2.1
   have := diagOf_eq_diagOf_iff.mp heq; omega
+
 /-- `QueenLine.antidiagOf` is injective on any partial $n$-queens configuration `U`. -/
 theorem injOn_antidiagOf {n : ℕ} {U : Set (squareBoard n)} (hU : IsPartialNQueens n U) :
     Set.InjOn (antidiagOf (n := n)) U := fun u hu v hv heq ↦
@@ -225,27 +263,37 @@ theorem injOn_antidiagOf {n : ℕ} {U : Set (squareBoard n)} (hU : IsPartialNQue
     (isPartialNQueens_iff.mp hU u hu v hv hne).2.2.2 (antidiagOf_eq_antidiagOf_iff.mp heq)
 
 @[simp] lemma rowOf_ne_colOf {n : ℕ} (u v : squareBoard n) : rowOf u ≠ colOf v := nofun
+
 @[simp] lemma rowOf_ne_diagOf {n : ℕ} (u v : squareBoard n) : rowOf u ≠ diagOf v := nofun
+
 @[simp] lemma rowOf_ne_antidiagOf {n : ℕ} (u v : squareBoard n) : rowOf u ≠ antidiagOf v := nofun
+
 @[simp] lemma colOf_ne_diagOf {n : ℕ} (u v : squareBoard n) : colOf u ≠ diagOf v := nofun
+
 @[simp] lemma colOf_ne_antidiagOf {n : ℕ} (u v : squareBoard n) : colOf u ≠ antidiagOf v := nofun
+
 @[simp] lemma diagOf_ne_antidiagOf {n : ℕ} (u v : squareBoard n) : diagOf u ≠ antidiagOf v := nofun
 
 lemma disjoint_range_rowOf_colOf (n : ℕ) :
     Disjoint (Set.range (rowOf (n := n))) (Set.range (colOf (n := n))) :=
   Set.disjoint_left.mpr fun _ ⟨u, hu⟩ ⟨v, hv⟩ ↦ rowOf_ne_colOf u v (hu.trans hv.symm)
+
 lemma disjoint_range_rowOf_diagOf (n : ℕ) :
     Disjoint (Set.range (rowOf (n := n))) (Set.range (diagOf (n := n))) :=
   Set.disjoint_left.mpr fun _ ⟨u, hu⟩ ⟨v, hv⟩ ↦ rowOf_ne_diagOf u v (hu.trans hv.symm)
+
 lemma disjoint_range_rowOf_antidiagOf (n : ℕ) :
     Disjoint (Set.range (rowOf (n := n))) (Set.range (antidiagOf (n := n))) :=
   Set.disjoint_left.mpr fun _ ⟨u, hu⟩ ⟨v, hv⟩ ↦ rowOf_ne_antidiagOf u v (hu.trans hv.symm)
+
 lemma disjoint_range_colOf_diagOf (n : ℕ) :
     Disjoint (Set.range (colOf (n := n))) (Set.range (diagOf (n := n))) :=
   Set.disjoint_left.mpr fun _ ⟨u, hu⟩ ⟨v, hv⟩ ↦ colOf_ne_diagOf u v (hu.trans hv.symm)
+
 lemma disjoint_range_colOf_antidiagOf (n : ℕ) :
     Disjoint (Set.range (colOf (n := n))) (Set.range (antidiagOf (n := n))) :=
   Set.disjoint_left.mpr fun _ ⟨u, hu⟩ ⟨v, hv⟩ ↦ colOf_ne_antidiagOf u v (hu.trans hv.symm)
+
 lemma disjoint_range_diagOf_antidiagOf (n : ℕ) :
     Disjoint (Set.range (diagOf (n := n))) (Set.range (antidiagOf (n := n))) :=
   Set.disjoint_left.mpr fun _ ⟨u, hu⟩ ⟨v, hv⟩ ↦ diagOf_ne_antidiagOf u v (hu.trans hv.symm)
@@ -275,10 +323,13 @@ noncomputable def lineWeightSum {n : ℕ} (w : QueenLine n → ℝ) : ℝ := ∑
 
 lemma lineWeightSum_def {n : ℕ} (w : QueenLine n → ℝ) :
     lineWeightSum w = ∑ L : QueenLine n, w L := rfl
+
 @[simp] lemma lineWeightSum_zero (n : ℕ) : lineWeightSum (0 : QueenLine n → ℝ) = 0 := by
   simp [lineWeightSum_def]
+
 lemma lineWeightSum_nonneg {n : ℕ} {w : QueenLine n → ℝ} (hw : ∀ L, 0 ≤ w L) :
     0 ≤ lineWeightSum w := Finset.sum_nonneg fun L _ ↦ hw L
+
 lemma lineWeightSum_mono {n : ℕ} {w₁ w₂ : QueenLine n → ℝ} (h : ∀ L, w₁ L ≤ w₂ L) :
     lineWeightSum w₁ ≤ lineWeightSum w₂ := Finset.sum_le_sum fun L _ ↦ h L
 
@@ -330,6 +381,7 @@ def CoversSquare {n : ℕ} (w : QueenLine n → ℝ) (v : squareBoard n) : Prop 
 lemma coversSquare_def {n : ℕ} (w : QueenLine n → ℝ) (v : squareBoard n) :
     CoversSquare w v ↔ 1 ≤ w (QueenLine.rowOf v) + w (QueenLine.colOf v) +
       w (QueenLine.diagOf v) + w (QueenLine.antidiagOf v) := Iff.rfl
+
 @[simp, grind =] lemma coversSquare_iff {n : ℕ} {w : QueenLine n → ℝ} {v : squareBoard n} :
     CoversSquare w v ↔ 1 ≤ w (QueenLine.rowOf v) + w (QueenLine.colOf v) +
       w (QueenLine.diagOf v) + w (QueenLine.antidiagOf v) := Iff.rfl
@@ -340,10 +392,13 @@ def CoversSet {n : ℕ} (w : QueenLine n → ℝ) (S : Set (squareBoard n)) : Pr
 
 lemma coversSet_def {n : ℕ} (w : QueenLine n → ℝ) (S : Set (squareBoard n)) :
     CoversSet w S ↔ ∀ v ∈ S, CoversSquare w v := Iff.rfl
+
 lemma coversSet_iff {n : ℕ} {w : QueenLine n → ℝ} {S : Set (squareBoard n)} :
     CoversSet w S ↔ ∀ v ∈ S, CoversSquare w v := Iff.rfl
+
 @[simp] lemma coversSet_empty {n : ℕ} (w : QueenLine n → ℝ) : CoversSet w ∅ :=
   fun _ hv ↦ False.elim hv
+
 @[simp] lemma coversSet_singleton {n : ℕ} {w : QueenLine n → ℝ} {v : squareBoard n} :
     CoversSet w {v} ↔ CoversSquare w v := forall_eq
 
@@ -411,14 +466,18 @@ theorem ncard_le_lineWeightSum_of_coversSet {n : ℕ} {w : QueenLine n → ℝ}
 /-- `[0, 1]`-truncation `min (w L) 1` of a line weighting `w : QueenLine n → ℝ`. -/
 noncomputable def truncateUnitWeight {n : ℕ} (w : QueenLine n → ℝ) (L : QueenLine n) : ℝ :=
   min (w L) 1
+
 lemma truncateUnitWeight_def {n : ℕ} (w : QueenLine n → ℝ) (L : QueenLine n) :
     truncateUnitWeight w L = min (w L) 1 := rfl
+
 @[simp, grind =] lemma truncateUnitWeight_apply {n : ℕ} (w : QueenLine n → ℝ) (L : QueenLine n) :
     truncateUnitWeight w L = min (w L) 1 := rfl
+
 /-- Truncating a nonnegative line weighting at `1` yields a `[0, 1]`-valued line weighting. -/
 theorem truncateUnitWeight_mem_Icc {n : ℕ} {w : QueenLine n → ℝ} (hw : ∀ L, 0 ≤ w L)
     (L : QueenLine n) : truncateUnitWeight w L ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨le_min (hw L) zero_le_one, min_le_right (w L) 1⟩
+
 lemma coversSquare_truncateUnitWeight {n : ℕ} {w : QueenLine n → ℝ} (hw : ∀ L, 0 ≤ w L)
     {v : squareBoard n} (hcov : CoversSquare w v) : CoversSquare (truncateUnitWeight w) v := by
   rw [coversSquare_iff] at hcov ⊢; simp only [truncateUnitWeight_apply]
@@ -429,10 +488,12 @@ lemma coversSquare_truncateUnitWeight {n : ℕ} {w : QueenLine n → ℝ} (hw : 
   rcases le_or_gt 1 (w (.diagOf v)) with hd | hd; · linarith [min_eq_right hd]
   rcases le_or_gt 1 (w (.antidiagOf v)) with ha | ha; · linarith [min_eq_right ha]
   linarith [min_eq_left hr.le, min_eq_left hc.le, min_eq_left hd.le, min_eq_left ha.le]
+
 /-- Truncating a nonnegative line weighting at `1` preserves covering of any set of squares. -/
 theorem coversSet_truncateUnitWeight {n : ℕ} {w : QueenLine n → ℝ} {S : Set (squareBoard n)}
     (hw : ∀ L, 0 ≤ w L) (hcov : CoversSet w S) : CoversSet (truncateUnitWeight w) S :=
   fun v hv ↦ coversSquare_truncateUnitWeight hw (hcov v hv)
+
 /-- Truncating a line weighting at `1` does not increase `lineWeightSum`. -/
 theorem lineWeightSum_truncateUnitWeight_le {n : ℕ} (w : QueenLine n → ℝ) :
     lineWeightSum (truncateUnitWeight w) ≤ lineWeightSum w :=
@@ -450,6 +511,7 @@ theorem not_isCompletableNQueens_of_nonneg_lineWeight {n : ℕ} {Q' : Set (squar
   obtain ⟨hU_sub, hU_part, hU_card⟩ := IsNQueensConfig.completion_subset_unattackedSquares hdisj hQU
   have hle := ncard_le_lineWeightSum_of_coversSet hw hcov hU_sub hU_part
   rw [hU_card, Nat.cast_sub hQ'.ncard_le] at hle; exact not_lt_of_ge hle hlt
+
 /-- **Line-Weighting Non-Completability Criterion** (Glock–Munhá Correia–Sudakov, `[0, 1]`-valued
 form): if `Q'` is a partial $n$-queens configuration and `w : QueenLine n → ℝ` takes values in
 `[0, 1]`, covers `unattackedSquares n Q'`, and satisfies `lineWeightSum w < n - Q'.ncard`, then
@@ -459,6 +521,7 @@ theorem not_isCompletableNQueens_of_lineWeight {n : ℕ} {Q' : Set (squareBoard 
     (hcov : CoversSet w (unattackedSquares n Q'))
     (hlt : lineWeightSum w < (n : ℝ) - (Q'.ncard : ℝ)) : ¬ IsCompletableNQueens n Q' :=
   not_isCompletableNQueens_of_nonneg_lineWeight hQ' (fun L ↦ (hw L).1) hcov hlt
+
 /-- For $n \ge 4$, a nonnegative line weighting `w` covering `unattackedSquares n Q'` with
 `lineWeightSum w < n - Q'.ncard` certifies `completionThreshold n < Q'.ncard`. -/
 theorem completionThreshold_lt_of_nonneg_lineWeight {n : ℕ} (hn : 4 ≤ n)
@@ -467,6 +530,7 @@ theorem completionThreshold_lt_of_nonneg_lineWeight {n : ℕ} (hn : 4 ≤ n)
     (hlt : lineWeightSum w < (n : ℝ) - (Q'.ncard : ℝ)) : completionThreshold n < Q'.ncard :=
   completionThreshold_lt_of_not_isCompletable hn hQ'
     (not_isCompletableNQueens_of_nonneg_lineWeight hQ' hw hcov hlt)
+
 /-- For $n \ge 4$, a `[0, 1]`-valued line weighting `w` covering `unattackedSquares n Q'` with
 `lineWeightSum w < n - Q'.ncard` certifies `completionThreshold n < Q'.ncard`. -/
 theorem completionThreshold_lt_of_lineWeight {n : ℕ} (hn : 4 ≤ n)

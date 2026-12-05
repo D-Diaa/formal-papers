@@ -153,13 +153,17 @@ def chainLength (ρ : α → α → ℝ) (k : ℕ) (c : ℕ → α) : ℝ :=
 /-- Equational unfolding of `Metric.chainLength`. -/
 theorem chainLength_def (ρ : α → α → ℝ) (k : ℕ) (c : ℕ → α) :
     chainLength ρ k c = ∑ i ∈ Finset.range k, ρ (c i) (c (i + 1)) := rfl
+
 @[simp, grind =] lemma chainLength_zero (ρ : α → α → ℝ) (c : ℕ → α) :
     chainLength ρ 0 c = 0 := by simp [chainLength]
+
 @[simp, grind =] lemma chainLength_one (ρ : α → α → ℝ) (c : ℕ → α) :
     chainLength ρ 1 c = ρ (c 0) (c 1) := by simp [chainLength]
+
 lemma chainLength_succ (ρ : α → α → ℝ) (k : ℕ) (c : ℕ → α) :
     chainLength ρ (k + 1) c = chainLength ρ k c + ρ (c k) (c (k + 1)) :=
   Finset.sum_range_succ _ k
+
 lemma chainLength_nonneg {ρ : α → α → ℝ} (hρ : ∀ x y, 0 ≤ ρ x y) (k : ℕ) (c : ℕ → α) :
     0 ≤ chainLength ρ k c := Finset.sum_nonneg fun i _ ↦ hρ (c i) (c (i + 1))
 
@@ -197,11 +201,14 @@ def chainSet (ρ : α → α → ℝ) (x y : α) : Set ℝ :=
 theorem chainSet_def (ρ : α → α → ℝ) (x y : α) :
     chainSet ρ x y =
       { r : ℝ | ∃ (k : ℕ) (c : ℕ → α), c 0 = x ∧ c k = y ∧ r = chainLength ρ k c } := rfl
+
 @[simp, grind =] lemma mem_chainSet_iff (ρ : α → α → ℝ) (x y : α) (r : ℝ) :
     r ∈ chainSet ρ x y ↔
       ∃ (k : ℕ) (c : ℕ → α), c 0 = x ∧ c k = y ∧ r = chainLength ρ k c := Iff.rfl
+
 lemma nonempty_chainSet (ρ : α → α → ℝ) (x y : α) : (chainSet ρ x y).Nonempty :=
   ⟨ρ x y, 1, fun i ↦ if i = 0 then x else y, by simp, by simp, by simp [chainLength]⟩
+
 lemma bddBelow_chainSet {ρ : α → α → ℝ} (hρ : ∀ x y, 0 ≤ ρ x y) (x y : α) :
     BddBelow (chainSet ρ x y) :=
   ⟨0, fun _ ⟨k, c, _, _, hr⟩ ↦ hr ▸ chainLength_nonneg hρ k c⟩
@@ -213,19 +220,23 @@ noncomputable def chainInfDist (ρ : α → α → ℝ) (x y : α) : ℝ := sInf
 /-- Equational unfolding of `Metric.chainInfDist`. -/
 theorem chainInfDist_def (ρ : α → α → ℝ) (x y : α) :
     chainInfDist ρ x y = sInf (chainSet ρ x y) := rfl
+
 lemma chainInfDist_le_chainLength {ρ : α → α → ℝ} (hρ : ∀ u v, 0 ≤ ρ u v)
     {x y : α} {k : ℕ} {c : ℕ → α} (h0 : c 0 = x) (hk : c k = y) :
     chainInfDist ρ x y ≤ chainLength ρ k c :=
   csInf_le (bddBelow_chainSet hρ x y) ⟨k, c, h0, hk, rfl⟩
+
 /-- `Metric.chainInfDist` is bounded above by the single-step premetric $\rho(x, y)$. -/
 theorem chainInfDist_le {ρ : α → α → ℝ} (hρ : ∀ u v, 0 ≤ ρ u v) (x y : α) :
     chainInfDist ρ x y ≤ ρ x y :=
   csInf_le (bddBelow_chainSet hρ x y)
     ⟨1, fun i ↦ if i = 0 then x else y, by simp, by simp, by simp [chainLength]⟩
+
 /-- `Metric.chainInfDist` is nonnegative whenever $\rho$ is nonnegative. -/
 theorem chainInfDist_nonneg {ρ : α → α → ℝ} (hρ : ∀ u v, 0 ≤ ρ u v) (x y : α) :
     0 ≤ chainInfDist ρ x y :=
   Real.sInf_nonneg fun _ ⟨k, c, _, _, hr⟩ ↦ hr ▸ chainLength_nonneg hρ k c
+
 /-- `Metric.chainInfDist` vanishes on the diagonal via the empty chain. -/
 @[simp, grind =] theorem chainInfDist_self {ρ : α → α → ℝ} (hρ : ∀ u v, 0 ≤ ρ u v) (x : α) :
     chainInfDist ρ x x = 0 :=
@@ -393,24 +404,32 @@ noncomputable def visualPremetric (o : X) (a : ℝ) (ξ η : GromovBoundary o) :
 /-- Equational unfolding of `Metric.visualPremetric`. -/
 theorem visualPremetric_def (o : X) (a : ℝ) (ξ η : GromovBoundary o) :
     visualPremetric o a ξ η = expNegMulENNReal a (boundaryGromovProduct o ξ η) := rfl
+
 @[simp, grind =] lemma visualPremetric_self (o : X) (a : ℝ) (ξ : GromovBoundary o) :
     visualPremetric o a ξ ξ = 0 := by simp [visualPremetric]
+
 /-- `Metric.visualPremetric` is symmetric in its boundary arguments. -/
 theorem visualPremetric_comm (o : X) (a : ℝ) (ξ η : GromovBoundary o) :
     visualPremetric o a ξ η = visualPremetric o a η ξ := by
   rw [visualPremetric_def, visualPremetric_def, boundaryGromovProduct_comm]
+
 lemma visualPremetric_nonneg (o : X) (a : ℝ) (ξ η : GromovBoundary o) :
     0 ≤ visualPremetric o a ξ η := expNegMulENNReal_nonneg a _
+
 lemma visualPremetric_pos_of_ne (o : X) (a : ℝ) {ξ η : GromovBoundary o} (hne : ξ ≠ η) :
     0 < visualPremetric o a ξ η :=
   expNegMulENNReal_pos_of_ne_top a fun htop ↦ hne ((boundaryGromovProduct_eq_top_iff o ξ η).mp htop)
+
 @[simp, grind =] lemma visualPremetric_eq_zero_iff (o : X) (a : ℝ) (ξ η : GromovBoundary o) :
     visualPremetric o a ξ η = 0 ↔ ξ = η := by simp [visualPremetric]
+
 lemma visualPremetric_le_one (o : X) {a : ℝ} (ha : 0 ≤ a) (ξ η : GromovBoundary o) :
     visualPremetric o a ξ η ≤ 1 := expNegMulENNReal_le_one ha _
+
 /-- Raising `Metric.visualPremetric` to $p > 0$ multiplies the decay parameter by $p$. -/
 theorem visualPremetric_rpow (o : X) (a : ℝ) {p : ℝ} (hp : 0 < p) (ξ η : GromovBoundary o) :
     (visualPremetric o a ξ η) ^ p = visualPremetric o (a * p) ξ η := expNegMulENNReal_rpow a hp _
+
 /-- Parameter-change power identity for `Metric.visualPremetric` when $a_1, a_2 > 0$. -/
 theorem visualPremetric_rpow_div (o : X) {a₁ a₂ : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂)
     (ξ η : GromovBoundary o) :
@@ -448,23 +467,29 @@ noncomputable def visualDist (o : X) (a : ℝ) (ξ η : GromovBoundary o) : ℝ 
 /-- Equational unfolding of `Metric.visualDist`. -/
 theorem visualDist_def (o : X) (a : ℝ) (ξ η : GromovBoundary o) :
     visualDist o a ξ η = chainInfDist (visualPremetric o a) ξ η := rfl
+
 /-- `Metric.visualDist` is nonnegative. -/
 theorem visualDist_nonneg (o : X) (a : ℝ) (ξ η : GromovBoundary o) :
     0 ≤ visualDist o a ξ η := chainInfDist_nonneg (visualPremetric_nonneg o a) ξ η
+
 /-- `Metric.visualDist` vanishes on the diagonal. -/
 @[simp, grind =] theorem visualDist_self (o : X) (a : ℝ) (ξ : GromovBoundary o) :
     visualDist o a ξ ξ = 0 := chainInfDist_self (visualPremetric_nonneg o a) ξ
+
 /-- `Metric.visualDist` is symmetric. -/
 theorem visualDist_comm (o : X) (a : ℝ) (ξ η : GromovBoundary o) :
     visualDist o a ξ η = visualDist o a η ξ := chainInfDist_comm (visualPremetric_comm o a) ξ η
+
 /-- `Metric.visualDist` satisfies the triangle inequality. -/
 theorem visualDist_triangle (o : X) (a : ℝ) (ξ η ζ : GromovBoundary o) :
     visualDist o a ξ ζ ≤ visualDist o a ξ η + visualDist o a η ζ :=
   chainInfDist_triangle (visualPremetric_nonneg o a) ξ η ζ
+
 /-- `Metric.visualDist` is bounded above by `Metric.visualPremetric`. -/
 theorem visualDist_le_visualPremetric (o : X) (a : ℝ) (ξ η : GromovBoundary o) :
     visualDist o a ξ η ≤ visualPremetric o a ξ η :=
   chainInfDist_le (visualPremetric_nonneg o a) ξ η
+
 /-- `Metric.visualDist` is bounded above by $1$ for all $a \ge 0$. -/
 theorem visualDist_le_one (o : X) {a : ℝ} (ha : 0 ≤ a) (ξ η : GromovBoundary o) :
     visualDist o a ξ η ≤ 1 :=
@@ -529,6 +554,7 @@ theorem isVisualMetricWith_def (o : X) (a c₁ c₂ : ℝ)
     IsVisualMetricWith o a c₁ c₂ d =
       (0 < a ∧ 0 < c₁ ∧ c₁ ≤ c₂ ∧ (∀ ξ η, d ξ η = d η ξ) ∧ (∀ ξ η ζ, d ξ ζ ≤ d ξ η + d η ζ) ∧
         ∀ ξ η, c₁ * visualPremetric o a ξ η ≤ d ξ η ∧ d ξ η ≤ c₂ * visualPremetric o a ξ η) := rfl
+
 /-- Logical characterization of `Metric.IsVisualMetricWith`. -/
 @[simp, grind =] theorem isVisualMetricWith_iff {o : X} {a c₁ c₂ : ℝ}
     {d : GromovBoundary o → GromovBoundary o → ℝ} :
@@ -545,6 +571,7 @@ def IsVisualMetric (o : X) (a : ℝ) (d : GromovBoundary o → GromovBoundary o 
 /-- Equational unfolding of `Metric.IsVisualMetric`. -/
 theorem isVisualMetric_def (o : X) (a : ℝ) (d : GromovBoundary o → GromovBoundary o → ℝ) :
     IsVisualMetric o a d = ∃ c₁ c₂ : ℝ, IsVisualMetricWith o a c₁ c₂ d := rfl
+
 /-- Logical characterization of `Metric.IsVisualMetric` via `Metric.IsVisualMetricWith`. -/
 theorem isVisualMetric_iff {o : X} {a : ℝ}
     {d : GromovBoundary o → GromovBoundary o → ℝ} :
@@ -555,35 +582,49 @@ namespace IsVisualMetricWith
 variable {o : X} {a c₁ c₂ : ℝ} {d : GromovBoundary o → GromovBoundary o → ℝ}
 
 lemma pos_param (h : IsVisualMetricWith o a c₁ c₂ d) : 0 < a := h.1
+
 lemma pos_lower (h : IsVisualMetricWith o a c₁ c₂ d) : 0 < c₁ := h.2.1
+
 lemma lower_le_upper (h : IsVisualMetricWith o a c₁ c₂ d) : c₁ ≤ c₂ := h.2.2.1
+
 lemma pos_upper (h : IsVisualMetricWith o a c₁ c₂ d) : 0 < c₂ :=
   h.pos_lower.trans_le h.lower_le_upper
+
 lemma dist_comm (h : IsVisualMetricWith o a c₁ c₂ d) (ξ η : GromovBoundary o) :
     d ξ η = d η ξ := h.2.2.2.1 ξ η
+
 lemma dist_triangle (h : IsVisualMetricWith o a c₁ c₂ d) (ξ η ζ : GromovBoundary o) :
     d ξ ζ ≤ d ξ η + d η ζ := h.2.2.2.2.1 ξ η ζ
+
 lemma lower_le (h : IsVisualMetricWith o a c₁ c₂ d) (ξ η : GromovBoundary o) :
     c₁ * visualPremetric o a ξ η ≤ d ξ η := (h.2.2.2.2.2 ξ η).1
+
 lemma le_upper (h : IsVisualMetricWith o a c₁ c₂ d) (ξ η : GromovBoundary o) :
     d ξ η ≤ c₂ * visualPremetric o a ξ η := (h.2.2.2.2.2 ξ η).2
+
 /-- Forgetting the explicit constants of `Metric.IsVisualMetricWith` yields
 `Metric.IsVisualMetric`. -/
 theorem isVisualMetric (h : IsVisualMetricWith o a c₁ c₂ d) : IsVisualMetric o a d := ⟨c₁, c₂, h⟩
+
 lemma dist_nonneg (h : IsVisualMetricWith o a c₁ c₂ d) (ξ η : GromovBoundary o) : 0 ≤ d ξ η :=
   (mul_nonneg h.pos_lower.le (visualPremetric_nonneg o a ξ η)).trans (h.lower_le ξ η)
+
 lemma dist_self (h : IsVisualMetricWith o a c₁ c₂ d) (ξ : GromovBoundary o) : d ξ ξ = 0 :=
   le_antisymm (by simpa using h.le_upper ξ ξ) (h.dist_nonneg ξ ξ)
+
 lemma eq_of_dist_eq_zero (h : IsVisualMetricWith o a c₁ c₂ d) {ξ η : GromovBoundary o}
     (h0 : d ξ η = 0) : ξ = η :=
   (visualPremetric_eq_zero_iff o a ξ η).mp <|
     le_antisymm (nonpos_of_mul_nonpos_right (h0 ▸ h.lower_le ξ η) h.pos_lower)
       (visualPremetric_nonneg o a ξ η)
+
 lemma dist_eq_zero_iff (h : IsVisualMetricWith o a c₁ c₂ d) (ξ η : GromovBoundary o) :
     d ξ η = 0 ↔ ξ = η := ⟨h.eq_of_dist_eq_zero, fun heq ↦ heq ▸ h.dist_self ξ⟩
+
 lemma dist_pos_of_ne (h : IsVisualMetricWith o a c₁ c₂ d) {ξ η : GromovBoundary o}
     (hne : ξ ≠ η) : 0 < d ξ η :=
   lt_of_lt_of_le (mul_pos h.pos_lower (visualPremetric_pos_of_ne o a hne)) (h.lower_le ξ η)
+
 lemma le_upper_const (h : IsVisualMetricWith o a c₁ c₂ d) (ξ η : GromovBoundary o) :
     d ξ η ≤ c₂ :=
   (h.le_upper ξ η).trans <| by
@@ -747,25 +788,34 @@ namespace IsVisualMetric
 variable {o : X} {a : ℝ} {d : GromovBoundary o → GromovBoundary o → ℝ}
 
 lemma pos_param (h : IsVisualMetric o a d) : 0 < a := let ⟨_, _, hw⟩ := h; hw.pos_param
+
 lemma dist_nonneg (h : IsVisualMetric o a d) (ξ η : GromovBoundary o) : 0 ≤ d ξ η :=
   let ⟨_, _, hw⟩ := h; hw.dist_nonneg ξ η
+
 lemma dist_self (h : IsVisualMetric o a d) (ξ : GromovBoundary o) : d ξ ξ = 0 :=
   let ⟨_, _, hw⟩ := h; hw.dist_self ξ
+
 lemma dist_comm (h : IsVisualMetric o a d) (ξ η : GromovBoundary o) : d ξ η = d η ξ :=
   let ⟨_, _, hw⟩ := h; hw.dist_comm ξ η
+
 lemma dist_triangle (h : IsVisualMetric o a d) (ξ η ζ : GromovBoundary o) :
     d ξ ζ ≤ d ξ η + d η ζ := let ⟨_, _, hw⟩ := h; hw.dist_triangle ξ η ζ
+
 lemma eq_of_dist_eq_zero (h : IsVisualMetric o a d) {ξ η : GromovBoundary o} (h0 : d ξ η = 0) :
     ξ = η := let ⟨_, _, hw⟩ := h; hw.eq_of_dist_eq_zero h0
+
 lemma dist_eq_zero_iff (h : IsVisualMetric o a d) (ξ η : GromovBoundary o) :
     d ξ η = 0 ↔ ξ = η := let ⟨_, _, hw⟩ := h; hw.dist_eq_zero_iff ξ η
+
 lemma dist_pos_of_ne (h : IsVisualMetric o a d) {ξ η : GromovBoundary o} (hne : ξ ≠ η) :
     0 < d ξ η := let ⟨_, _, hw⟩ := h; hw.dist_pos_of_ne hne
+
 /-- Filter convergence characterization for an $a$-visual metric. -/
 theorem tendsto_iff {ι : Type*} {l : Filter ι} (h : IsVisualMetric o a d)
     {ξs : ι → GromovBoundary o} {ξ : GromovBoundary o} :
     Tendsto ξs l (𝓝 ξ) ↔ Tendsto (fun i ↦ d (ξs i) ξ) l (𝓝 0) :=
   let ⟨_, _, hw⟩ := h; hw.tendsto_iff
+
 /-- Open-set characterization of `instTopologicalSpaceGromovBoundary o` via $d$-balls. -/
 theorem isOpen_iff (h : IsVisualMetric o a d) (s : Set (GromovBoundary o)) :
     IsOpen s ↔ ∀ ξ ∈ s, ∃ ε > 0, ∀ η, d ξ η < ε → η ∈ s := let ⟨_, _, hw⟩ := h; hw.isOpen_iff s
@@ -776,15 +826,18 @@ sharing the exact topology `instTopologicalSpaceGromovBoundary o`. -/
 noncomputable def toMetricSpace (h : IsVisualMetric o a d) : MetricSpace (GromovBoundary o) :=
   MetricSpace.ofDistTopology d h.dist_self h.dist_comm h.dist_triangle h.isOpen_iff
     fun _ _ ↦ h.eq_of_dist_eq_zero
+
 /-- The distance function of `IsVisualMetric.toMetricSpace` is definitionally `d`. -/
 theorem dist_toMetricSpace (h : IsVisualMetric o a d) (ξ η : GromovBoundary o) :
     @dist (GromovBoundary o) h.toMetricSpace.toDist ξ η = d ξ η := rfl
+
 /-- Any `MetricSpace` whose distance satisfies `Metric.IsVisualMetric` induces
 `instTopologicalSpaceGromovBoundary o`. -/
 theorem topologicalSpace_eq_of_metricSpace (m : MetricSpace (GromovBoundary o))
     (h : IsVisualMetric o a (@dist _ m.toDist)) :
     m.toUniformSpace.toTopologicalSpace = instTopologicalSpaceGromovBoundary o :=
   let ⟨_, _, hw⟩ := h; hw.topologicalSpace_eq_of_metricSpace m
+
 /-- Every qualitative $a$-visual metric makes `GromovBoundary o` a bounded metric space. -/
 theorem boundedSpace (h : IsVisualMetric o a d) :
     @BoundedSpace (GromovBoundary o) h.toMetricSpace.toPseudoMetricSpace.toBornology := by
@@ -1075,19 +1128,23 @@ def gromovBoundaryChangeBasepoint (o o' : X) : GromovBoundary o ≃ₜ GromovBou
 `Metric.gromovBoundaryChangeBasepointMap`. -/
 theorem gromovBoundaryChangeBasepoint_apply (o o' : X) (ξ : GromovBoundary o) :
     gromovBoundaryChangeBasepoint o o' ξ = gromovBoundaryChangeBasepointMap o o' ξ := rfl
+
 /-- Action of `Metric.gromovBoundaryChangeBasepoint` on equivalence-class representatives. -/
 @[simp] theorem gromovBoundaryChangeBasepoint_mk (o o' : X) {u : ℕ → X} (hu : IsGromovSeq o u) :
     gromovBoundaryChangeBasepoint o o' (GromovBoundary.mk u hu) =
       GromovBoundary.mk u (hu.changeBasepoint o') := rfl
+
 /-- The inverse of `Metric.gromovBoundaryChangeBasepoint o o'` is basepoint change from $o'$ to
 $o$. -/
 @[simp] theorem gromovBoundaryChangeBasepoint_symm (o o' : X) :
     (gromovBoundaryChangeBasepoint o o').symm = gromovBoundaryChangeBasepoint o' o := rfl
+
 /-- Basepoint change from $o$ to $o$ is the identity homeomorphism. -/
 @[simp] theorem gromovBoundaryChangeBasepoint_self (o : X) :
     gromovBoundaryChangeBasepoint o o = Homeomorph.refl (GromovBoundary o) := by
   ext ξ; induction ξ using GromovBoundary.ind with
   | h _ hu => exact (GromovBoundary.mk_eq_mk_iff _ _).mpr hu
+
 /-- Basepoint-change homeomorphisms compose functorially. -/
 @[simp] theorem gromovBoundaryChangeBasepoint_trans (o o' o'' : X) :
     (gromovBoundaryChangeBasepoint o o').trans (gromovBoundaryChangeBasepoint o' o'') =

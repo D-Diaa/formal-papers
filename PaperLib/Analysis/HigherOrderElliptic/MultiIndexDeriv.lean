@@ -62,22 +62,29 @@ theorem multiIndicesLe_def (N d : ℕ) :
     multiIndicesLe N d =
       (Fintype.piFinset fun _ : Fin N ↦ Finset.range (d + 1)).filter fun α ↦
         MultiIndex.degree α ≤ d := rfl
+
 theorem multiIndicesEq_def (N d : ℕ) :
     multiIndicesEq N d = (multiIndicesLe N d).filter fun α ↦ MultiIndex.degree α = d := rfl
+
 @[simp, grind =] theorem mem_multiIndicesLe {N d : ℕ} {α : MultiIndex N} :
     α ∈ multiIndicesLe N d ↔ MultiIndex.degree α ≤ d := by
   simp only [multiIndicesLe, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range,
     and_iff_right_iff_imp]
   exact fun h i ↦ Nat.lt_succ_of_le ((MultiIndex.apply_le_degree α i).trans h)
+
 @[simp, grind =] theorem mem_multiIndicesEq {N d : ℕ} {α : MultiIndex N} :
     α ∈ multiIndicesEq N d ↔ MultiIndex.degree α = d := by
   simp only [multiIndicesEq, Finset.mem_filter, mem_multiIndicesLe]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.le, h⟩⟩
+
 @[simp] theorem multiIndicesLe_zero (N : ℕ) : multiIndicesLe N 0 = {0} := by
   ext α; simp [MultiIndex.degree_eq_zero_iff]
+
 @[simp] theorem multiIndicesEq_zero (N : ℕ) : multiIndicesEq N 0 = {0} := by
   ext α; simp [MultiIndex.degree_eq_zero_iff]
+
 theorem zero_mem_multiIndicesLe (N d : ℕ) : 0 ∈ multiIndicesLe N d := by simp
+
 theorem multiIndicesEq_subset_le (N d : ℕ) : multiIndicesEq N d ⊆ multiIndicesLe N d :=
   Finset.filter_subset _ _
 
@@ -88,6 +95,7 @@ appears `α i` times. -/
 
 theorem multiIndexCoordList_def {N : ℕ} (α : MultiIndex N) :
     multiIndexCoordList α = (List.finRange N).flatMap fun i ↦ List.replicate (α i) i := rfl
+
 private lemma count_flatMap_replicate {ι : Type*} [DecidableEq ι]
     (l : List ι) (f : ι → ℕ) (hl : l.Nodup) (j : ι) :
     (l.flatMap fun i ↦ List.replicate (f i) i).count j = if j ∈ l then f j else 0 := by
@@ -99,23 +107,29 @@ private lemma count_flatMap_replicate {ι : Type*} [DecidableEq ι]
     by_cases hja : j = a
     · subst hja; simp [hl.1]
     · simp [hja, Ne.symm hja]
+
 @[simp] theorem count_multiIndexCoordList {N : ℕ} (α : MultiIndex N) (j : Fin N) :
     (multiIndexCoordList α).count j = α j := by
   rw [multiIndexCoordList_def, count_flatMap_replicate _ α (List.nodup_finRange N) j]
   simp [List.mem_finRange j]
+
 @[simp] theorem length_multiIndexCoordList {N : ℕ} (α : MultiIndex N) :
     (multiIndexCoordList α).length = MultiIndex.degree α := by
   rw [multiIndexCoordList_def, List.length_flatMap, MultiIndex.degree_def, Fin.sum_univ_def]; simp
+
 @[simp] theorem multiIndexCoordList_zero (N : ℕ) : multiIndexCoordList (0 : MultiIndex N) = [] := by
   rw [← List.length_eq_zero_iff, length_multiIndexCoordList, MultiIndex.degree_zero]
+
 theorem multiIndexCoordList_single_one {N : ℕ} (i : Fin N) :
     multiIndexCoordList (Pi.single i 1 : MultiIndex N) = [i] := by
   refine List.perm_singleton.1 (List.perm_iff_count.2 fun j ↦ ?_)
   rw [count_multiIndexCoordList, List.count_singleton]
   by_cases hji : j = i <;> simp [hji, Ne.symm]
+
 theorem multiIndexCoordList_add_perm {N : ℕ} (α β : MultiIndex N) :
     (multiIndexCoordList (α + β)).Perm (multiIndexCoordList α ++ multiIndexCoordList β) :=
   List.perm_iff_count.2 fun j ↦ by simp [count_multiIndexCoordList]
+
 theorem multiIndexCoordList_single_add_perm {N : ℕ} (i : Fin N) (α : MultiIndex N) :
     (multiIndexCoordList (Pi.single i 1 + α)).Perm (i :: multiIndexCoordList α) :=
   List.perm_iff_count.2 fun j ↦ by

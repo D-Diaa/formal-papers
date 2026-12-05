@@ -1119,10 +1119,12 @@ def LevyTriplet.mapLinear (τ : LevyTriplet d)
 @[simp, grind =] theorem LevyTriplet.mapLinear_drift (τ : LevyTriplet d)
     (L : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin m)) : (τ.mapLinear L).drift =
       L τ.drift + ∫ z, (1 / (1 + ‖L z‖ ^ 2) - 1 / (1 + ‖z‖ ^ 2)) • L z ∂τ.levyMeasure := rfl
+
 @[simp, grind =] theorem LevyTriplet.mapLinear_cov (τ : LevyTriplet d)
     (L : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin m)) : (τ.mapLinear L).cov =
       (Matrix.of fun i j ↦ L (EuclideanSpace.single j (1 : ℝ)) i) * τ.cov *
         (Matrix.of fun i j ↦ L (EuclideanSpace.single j (1 : ℝ)) i)ᵀ := rfl
+
 @[simp, grind =] theorem LevyTriplet.mapLinear_levyMeasure (τ : LevyTriplet d)
     (L : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin m)) : (τ.mapLinear L).levyMeasure =
       (τ.levyMeasure.map L).restrict {(0 : EuclideanSpace ℝ (Fin m))}ᶜ := rfl

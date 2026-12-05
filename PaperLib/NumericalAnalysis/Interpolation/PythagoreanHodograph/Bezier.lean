@@ -556,8 +556,10 @@ theorem deCasteljauQuadLeft_def (q : Fin 3 → E) :
 
 @[simp, grind =] theorem deCasteljauQuadLeft_zero (q : Fin 3 → E) :
     deCasteljauQuadLeft q 0 = q 0 := by rfl
+
 @[simp, grind =] theorem deCasteljauQuadLeft_one (q : Fin 3 → E) :
     deCasteljauQuadLeft q 1 = (1 / 2 : ℝ) • (q 0 + q 1) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuadLeft_two (q : Fin 3 → E) :
     deCasteljauQuadLeft q 2 = (1 / 4 : ℝ) • (q 0 + (2 : ℝ) • q 1 + q 2) := by rfl
 
@@ -573,8 +575,10 @@ theorem deCasteljauQuadRight_def (q : Fin 3 → E) :
 
 @[simp, grind =] theorem deCasteljauQuadRight_zero (q : Fin 3 → E) :
     deCasteljauQuadRight q 0 = (1 / 4 : ℝ) • (q 0 + (2 : ℝ) • q 1 + q 2) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuadRight_one (q : Fin 3 → E) :
     deCasteljauQuadRight q 1 = (1 / 2 : ℝ) • (q 1 + q 2) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuadRight_two (q : Fin 3 → E) :
     deCasteljauQuadRight q 2 = q 2 := by rfl
 
@@ -625,16 +629,21 @@ theorem deCasteljauQuinticLeft_def (q : Fin 6 → E) :
 
 @[simp, grind =] theorem deCasteljauQuinticLeft_zero (q : Fin 6 → E) :
     deCasteljauQuinticLeft q 0 = q 0 := by rfl
+
 @[simp, grind =] theorem deCasteljauQuinticLeft_one (q : Fin 6 → E) :
     deCasteljauQuinticLeft q 1 = (1 / 2 : ℝ) • (q 0 + q 1) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuinticLeft_two (q : Fin 6 → E) :
     deCasteljauQuinticLeft q 2 = (1 / 4 : ℝ) • (q 0 + (2 : ℝ) • q 1 + q 2) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuinticLeft_three (q : Fin 6 → E) :
     deCasteljauQuinticLeft q 3 =
       (1 / 8 : ℝ) • (q 0 + (3 : ℝ) • q 1 + (3 : ℝ) • q 2 + q 3) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuinticLeft_four (q : Fin 6 → E) :
     deCasteljauQuinticLeft q 4 =
       (1 / 16 : ℝ) • (q 0 + (4 : ℝ) • q 1 + (6 : ℝ) • q 2 + (4 : ℝ) • q 3 + q 4) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuinticLeft_five (q : Fin 6 → E) :
     deCasteljauQuinticLeft q 5 =
       (1 / 32 : ℝ) •
@@ -664,16 +673,21 @@ theorem deCasteljauQuinticRight_def (q : Fin 6 → E) :
     deCasteljauQuinticRight q 0 =
       (1 / 32 : ℝ) •
         (q 0 + (5 : ℝ) • q 1 + (10 : ℝ) • q 2 + (10 : ℝ) • q 3 + (5 : ℝ) • q 4 + q 5) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuinticRight_one (q : Fin 6 → E) :
     deCasteljauQuinticRight q 1 =
       (1 / 16 : ℝ) • (q 1 + (4 : ℝ) • q 2 + (6 : ℝ) • q 3 + (4 : ℝ) • q 4 + q 5) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuinticRight_two (q : Fin 6 → E) :
     deCasteljauQuinticRight q 2 =
       (1 / 8 : ℝ) • (q 2 + (3 : ℝ) • q 3 + (3 : ℝ) • q 4 + q 5) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuinticRight_three (q : Fin 6 → E) :
     deCasteljauQuinticRight q 3 = (1 / 4 : ℝ) • (q 3 + (2 : ℝ) • q 4 + q 5) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuinticRight_four (q : Fin 6 → E) :
     deCasteljauQuinticRight q 4 = (1 / 2 : ℝ) • (q 4 + q 5) := by rfl
+
 @[simp, grind =] theorem deCasteljauQuinticRight_five (q : Fin 6 → E) :
     deCasteljauQuinticRight q 5 = q 5 := by rfl
 
@@ -1254,10 +1268,13 @@ noncomputable def twistedCubicControlPoints : Fin 4 → EuclideanSpace ℝ (Fin 
 
 @[simp, grind =] theorem twistedCubicControlPoints_zero :
     twistedCubicControlPoints 0 = WithLp.toLp 2 ![0, 0, 0] := by rfl
+
 @[simp, grind =] theorem twistedCubicControlPoints_one :
     twistedCubicControlPoints 1 = WithLp.toLp 2 ![1, 0, 0] := by rfl
+
 @[simp, grind =] theorem twistedCubicControlPoints_two :
     twistedCubicControlPoints 2 = WithLp.toLp 2 ![1, 2, 2] := by rfl
+
 @[simp, grind =] theorem twistedCubicControlPoints_three :
     twistedCubicControlPoints 3 = WithLp.toLp 2 ![2, 3, 6] := by rfl
 

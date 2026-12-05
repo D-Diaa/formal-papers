@@ -68,10 +68,12 @@ def mulCentralizerAlgHom (f : B →ₐ[R] A) :
     B ⊗[R] Subalgebra.centralizer R (Set.range f) →ₐ[R] A :=
   Algebra.TensorProduct.lift f (Subalgebra.centralizer R (Set.range f)).val fun b c ↦
     (Subalgebra.mem_centralizer_iff R).mp c.2 (f b) ⟨b, rfl⟩
+
 /-- Unfolding characterization of `IsAzumaya.mulCentralizerAlgHom`. -/
 theorem mulCentralizerAlgHom_def (f : B →ₐ[R] A) : mulCentralizerAlgHom f =
     Algebra.TensorProduct.lift f (Subalgebra.centralizer R (Set.range f)).val
       (fun b c ↦ (Subalgebra.mem_centralizer_iff R).mp c.2 (f b) ⟨b, rfl⟩) := (rfl)
+
 /-- Evaluation of `IsAzumaya.mulCentralizerAlgHom` on pure tensors `b ⊗ₜ c`. -/
 @[simp, grind =] theorem mulCentralizerAlgHom_tmul (f : B →ₐ[R] A) (b : B)
     (c : Subalgebra.centralizer R (Set.range f)) :
@@ -96,21 +98,28 @@ theorem algHom_injective [FaithfulSMul R A] (f : B →ₐ[R] A) : Function.Injec
     fun hr ↦ by rw [hr, map_zero]⟩
 
 private structure BimoduleMod (f : B →ₐ[R] A) where val : A
+
 private def bimoduleModEquiv (f : B →ₐ[R] A) : BimoduleMod f ≃ A :=
   ⟨BimoduleMod.val, BimoduleMod.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private instance instAddCommGroupBimoduleMod (f : B →ₐ[R] A) : AddCommGroup (BimoduleMod f) :=
   (bimoduleModEquiv f).addCommGroup
+
 private instance instSMulBaseBimoduleMod (f : B →ₐ[R] A) : SMul R (BimoduleMod f) :=
   ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 private instance instModuleBaseBimoduleMod (f : B →ₐ[R] A) : Module R (BimoduleMod f) :=
   Function.Injective.module R ⟨⟨BimoduleMod.val, rfl⟩, fun _ _ ↦ rfl⟩
     (bimoduleModEquiv f).injective fun _ _ ↦ rfl
+
 private def bimoduleModLinearEquiv (f : B →ₐ[R] A) : BimoduleMod f ≃ₗ[R] A :=
   { bimoduleModEquiv f with map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 private noncomputable def bimoduleModActionAlgHom (f : B →ₐ[R] A) :
     Module.End R B →ₐ[R] Module.End R A :=
   ((AlgHom.mulLeftRight R A).comp (Algebra.TensorProduct.map f f.op)).comp
     (AlgEquiv.ofBijective (AlgHom.mulLeftRight R B) IsAzumaya.bij).symm.toAlgHom
+
 private noncomputable instance instModuleEndBimoduleMod (f : B →ₐ[R] A) :
     Module (Module.End R B) (BimoduleMod f) where
   smul g x := ⟨bimoduleModActionAlgHom f g x.val⟩
@@ -120,9 +129,11 @@ private noncomputable instance instModuleEndBimoduleMod (f : B →ₐ[R] A) :
   smul_add _ _ _ := congrArg BimoduleMod.mk (map_add _ _ _)
   add_smul _ _ _ := congrArg BimoduleMod.mk <| by rw [map_add]; rfl
   zero_smul _ := congrArg BimoduleMod.mk <| by rw [map_zero]; rfl
+
 private instance instIsScalarTowerBimoduleMod (f : B →ₐ[R] A) :
     IsScalarTower R (Module.End R B) (BimoduleMod f) where
   smul_assoc _ _ _ := congrArg BimoduleMod.mk <| by rw [map_smul]; rfl
+
 private lemma bimoduleMod_mulLeftRight_smul (f : B →ₐ[R] A) (b₁ b₂ : B) (x : A) :
     (AlgHom.mulLeftRight R B (b₁ ⊗ₜ[R] op b₂) • (⟨x⟩ : BimoduleMod f)).val =
       f b₁ * x * f b₂ := by
@@ -131,18 +142,21 @@ private lemma bimoduleMod_mulLeftRight_smul (f : B →ₐ[R] A) (b₁ b₂ : B) 
       (AlgHom.mulLeftRight R B (b₁ ⊗ₜ[R] op b₂)) = b₁ ⊗ₜ[R] op b₂ :=
     (AlgEquiv.ofBijective (AlgHom.mulLeftRight R B) IsAzumaya.bij).symm_apply_apply _
   simp [bimoduleModActionAlgHom, hsymm]
+
 private lemma homEnd_apply_eq_mul_one (f : B →ₐ[R] A) (Λ : B →ₗ[Module.End R B] BimoduleMod f)
     (b : B) : (Λ b).val = f b * (Λ 1).val := by
   have h1 : AlgHom.mulLeftRight R B (b ⊗ₜ[R] op (1 : B)) • (1 : B) = b := by
     rw [Module.End.smul_def, AlgHom.mulLeftRight_apply, unop_op, mul_one, mul_one]
   have h2 := congrArg BimoduleMod.val (Λ.map_smul (AlgHom.mulLeftRight R B (b ⊗ₜ[R] op (1 : B))) 1)
   rwa [h1, show Λ 1 = ⟨(Λ 1).val⟩ from rfl, bimoduleMod_mulLeftRight_smul, map_one f, mul_one] at h2
+
 private lemma homEnd_apply_eq_one_mul (f : B →ₐ[R] A) (Λ : B →ₗ[Module.End R B] BimoduleMod f)
     (b : B) : (Λ b).val = (Λ 1).val * f b := by
   have h1 : AlgHom.mulLeftRight R B ((1 : B) ⊗ₜ[R] op b) • (1 : B) = b := by
     rw [Module.End.smul_def, AlgHom.mulLeftRight_apply, unop_op, one_mul, one_mul]
   have h2 := congrArg BimoduleMod.val (Λ.map_smul (AlgHom.mulLeftRight R B ((1 : B) ⊗ₜ[R] op b)) 1)
   rwa [h1, show Λ 1 = ⟨(Λ 1).val⟩ from rfl, bimoduleMod_mulLeftRight_smul, map_one f, one_mul] at h2
+
 private noncomputable def homEndToCentralizerEquiv (f : B →ₐ[R] A) :
     (B →ₗ[Module.End R B] BimoduleMod f) ≃ₗ[R] Subalgebra.centralizer R (Set.range f) where
   toFun Λ := ⟨(Λ 1).val, (Subalgebra.mem_centralizer_iff R).mpr fun _ ⟨b, hb⟩ ↦ by
@@ -192,10 +206,12 @@ theorem mulCentralizerAlgHom_bijective (f : B →ₐ[R] A) :
 noncomputable def tensorCentralizerAlgEquiv (f : B →ₐ[R] A) :
     B ⊗[R] Subalgebra.centralizer R (Set.range f) ≃ₐ[R] A :=
   AlgEquiv.ofBijective (mulCentralizerAlgHom f) (mulCentralizerAlgHom_bijective f)
+
 /-- Unfolding characterization of `IsAzumaya.tensorCentralizerAlgEquiv`. -/
 theorem tensorCentralizerAlgEquiv_def (f : B →ₐ[R] A)
     (z : B ⊗[R] Subalgebra.centralizer R (Set.range f)) :
     tensorCentralizerAlgEquiv f z = mulCentralizerAlgHom f z := (rfl)
+
 /-- Evaluation of `IsAzumaya.tensorCentralizerAlgEquiv` on pure tensors `b ⊗ₜ c`. -/
 @[simp, grind =] theorem tensorCentralizerAlgEquiv_tmul (f : B →ₐ[R] A) (b : B)
     (c : Subalgebra.centralizer R (Set.range f)) :
@@ -215,6 +231,7 @@ private lemma exists_envelopingSeparabilityIdempotent (R B : Type*) [CommRing R]
     have hR : AlgHom.mulLeftRight R B (((1 : B) ⊗ₜ[R] op b) * e) x = T x * b := by
       rw [map_mul, mul_apply_eq_comp, he, AlgHom.mulLeftRight_apply, unop_op, one_mul]
     rw [hL, hR]; simp [T, Algebra.commutes]
+
 private lemma moduleFaithfullyFlat_of_finite_projective_faithful (R P : Type*) [CommRing R]
     [AddCommGroup P] [Module R P] [Module.Finite R P] [Module.Projective R P]
     [FaithfulSMul R P] : Module.FaithfullyFlat R P := by
@@ -226,6 +243,7 @@ private lemma moduleFaithfullyFlat_of_finite_projective_faithful (R P : Type*) [
   refine Submodule.smul_induction_on hpi
     (fun r hr y _ ↦ by simpa [smul_eq_mul] using m.mul_mem_right (φ i y) hr)
     (fun x y hx hy ↦ by rw [map_add]; exact m.add_mem hx hy)
+
 private lemma exists_retraction_centralizer_range {R B C₀ : Type*} [CommRing R] [Ring B]
     [Algebra R B] [IsAzumaya R B] [Ring C₀] [Algebra R C₀] (f : B →ₐ[R] C₀) :
     ∃ retr : C₀ →ₗ[R] Subalgebra.centralizer R (Set.range f),
@@ -329,6 +347,7 @@ theorem centralizer_range (f : B →ₐ[R] A) :
     exact hbij_map.comp (TensorProduct.congr eBEnd.symm (.refl R (C ⊗[R] Cᵐᵒᵖ))).bijective
   exact { bij := (Module.FaithfullyFlat.lTensor_bijective_iff_bijective R (Module.End R B)
     (AlgHom.mulLeftRight R C).toLinearMap).mp hbij_lTensor }
+
 /-- In `B ⊗[R] C` (`B, C` Azumaya), the centralizer of `includeRight` is `includeLeft.range`. -/
 theorem centralizer_range_includeRight {C : Type*} [Ring C] [Algebra R C] [IsAzumaya R C] :
     Subalgebra.centralizer R
@@ -443,6 +462,7 @@ noncomputable def subalgebraTensorCentralizerAlgEquiv (B : Subalgebra R A) [IsAz
       (Subalgebra.centralizer R (Set.range B.val))
       (congrArg (Subalgebra.centralizer R) Subtype.range_val.symm))).trans
     (tensorCentralizerAlgEquiv B.val)
+
 /-- Unfolding characterization of `IsAzumaya.subalgebraTensorCentralizerAlgEquiv`. -/
 theorem subalgebraTensorCentralizerAlgEquiv_def (B : Subalgebra R A) [IsAzumaya R B]
     (z : B ⊗[R] Subalgebra.centralizer R (B : Set A)) :
@@ -452,6 +472,7 @@ theorem subalgebraTensorCentralizerAlgEquiv_def (B : Subalgebra R A) [IsAzumaya 
           (Subalgebra.equivOfEq (Subalgebra.centralizer R (B : Set A))
             (Subalgebra.centralizer R (Set.range B.val))
             (congrArg (Subalgebra.centralizer R) Subtype.range_val.symm)) z) := (rfl)
+
 /-- Evaluation of `IsAzumaya.subalgebraTensorCentralizerAlgEquiv` on pure tensors `b ⊗ₜ c`. -/
 @[simp, grind =] theorem subalgebraTensorCentralizerAlgEquiv_tmul (B : Subalgebra R A)
     [IsAzumaya R B] (b : B) (c : Subalgebra.centralizer R (B : Set A)) :
@@ -480,6 +501,7 @@ theorem subalgebra_faithfulSMul (S : Subalgebra R A) : FaithfulSMul S A :=
     have h1 := hs (1 : A)
     change (s₁ : A) * 1 = (s₂ : A) * 1 at h1
     simpa using h1⟩
+
 private noncomputable def subalgebraLeftEndLinearMap (S : Subalgebra R A) [IsMulCommutative S] :
     S ⊗[R] Aᵐᵒᵖ →ₗ[S] Module.End S A :=
   TensorProduct.AlgebraTensorModule.lift
@@ -511,9 +533,11 @@ noncomputable def subalgebraLeftEndAlgHom (S : Subalgebra R A) [IsMulCommutative
         (s₁ : A) * ((s₂ : A) * x * a₂.unop) * a₁.unop
       simp [mul_assoc])
     (LinearMap.ext fun x ↦ by change (1 : A) * x * 1 = x; simp)
+
 /-- Unfolding equation for `IsAzumaya.subalgebraLeftEndAlgHom` on pure tensors. -/
 theorem subalgebraLeftEndAlgHom_def (S : Subalgebra R A) [IsMulCommutative S] (s : S) (a : Aᵐᵒᵖ) :
     (subalgebraLeftEndAlgHom S (s ⊗ₜ[R] a) : A → A) = fun x ↦ (s : A) * x * a.unop := (rfl)
+
 /-- Evaluation of `IsAzumaya.subalgebraLeftEndAlgHom` on pure tensors `s ⊗ₜ a`. -/
 @[simp, grind =] theorem subalgebraLeftEndAlgHom_tmul_apply (S : Subalgebra R A)
     [IsMulCommutative S] (s : S) (a : Aᵐᵒᵖ) (x : A) :
@@ -569,15 +593,18 @@ noncomputable def centralizerAlgEquivSubalgebraLeftEndCommutant (S : Subalgebra 
         simpa using heval }
     (Subtype.ext <| LinearMap.ext fun x ↦ one_mul x)
     (fun c₁ c₂ ↦ Subtype.ext <| LinearMap.ext fun x ↦ mul_assoc (c₁ : A) (c₂ : A) x)
+
 /-- Unfolding equation for `IsAzumaya.centralizerAlgEquivSubalgebraLeftEndCommutant`. -/
 theorem centralizerAlgEquivSubalgebraLeftEndCommutant_def (S : Subalgebra R A)
     [IsMulCommutative S] (c : Subalgebra.centralizer R (S : Set A)) :
     ((centralizerAlgEquivSubalgebraLeftEndCommutant S c : Module.End S A) : A → A) =
       fun x ↦ (c : A) * x := (rfl)
+
 /-- Forward evaluation of `IsAzumaya.centralizerAlgEquivSubalgebraLeftEndCommutant`. -/
 @[simp, grind =] theorem coe_centralizerAlgEquivSubalgebraLeftEndCommutant_apply
     (S : Subalgebra R A) [IsMulCommutative S] (c : Subalgebra.centralizer R (S : Set A)) (x : A) :
     ((centralizerAlgEquivSubalgebraLeftEndCommutant S c : Module.End S A) x) = (c : A) * x := (rfl)
+
 /-- Inverse evaluation of `IsAzumaya.centralizerAlgEquivSubalgebraLeftEndCommutant` at `1 : A`. -/
 @[simp, grind =] theorem coe_centralizerAlgEquivSubalgebraLeftEndCommutant_symm_apply
     (S : Subalgebra R A) [IsMulCommutative S]
@@ -668,6 +695,7 @@ noncomputable def subalgebraLeftEndTensorCentralizerAlgEquiv (S : Subalgebra R A
   (Algebra.TensorProduct.congr (AlgEquiv.refl : S ⊗[R] Aᵐᵒᵖ ≃ₐ[S] S ⊗[R] Aᵐᵒᵖ)
     (centralizerAlgEquivSubalgebraLeftEndCommutant S)).trans
     (tensorCentralizerAlgEquiv (subalgebraLeftEndAlgHom S))
+
 /-- Unfolding characterization of `IsAzumaya.subalgebraLeftEndTensorCentralizerAlgEquiv`. -/
 theorem subalgebraLeftEndTensorCentralizerAlgEquiv_def (S : Subalgebra R A)
     [IsMulCommutative S] [Module.Projective S A]
@@ -676,6 +704,7 @@ theorem subalgebraLeftEndTensorCentralizerAlgEquiv_def (S : Subalgebra R A)
       tensorCentralizerAlgEquiv (subalgebraLeftEndAlgHom S)
         (Algebra.TensorProduct.congr (AlgEquiv.refl : S ⊗[R] Aᵐᵒᵖ ≃ₐ[S] S ⊗[R] Aᵐᵒᵖ)
           (centralizerAlgEquivSubalgebraLeftEndCommutant S) z) := (rfl)
+
 /-- Evaluation of `IsAzumaya.subalgebraLeftEndTensorCentralizerAlgEquiv` on pure tensors. -/
 @[simp, grind =] theorem subalgebraLeftEndTensorCentralizerAlgEquiv_tmul_apply (S : Subalgebra R A)
     [IsMulCommutative S] [Module.Projective S A]
@@ -836,6 +865,7 @@ variable (R : Type*) [CommRing R] (n : ℕ)
 range of `Matrix.diagonalAlgHom`. -/
 def diagonalSubalgebra : Subalgebra R (Matrix (Fin n) (Fin n) R) :=
   (Matrix.diagonalAlgHom R (n := Fin n) (α := R)).range
+
 /-- Unfolding equation for `Matrix.diagonalSubalgebra`. -/
 theorem diagonalSubalgebra_def :
     diagonalSubalgebra R n = (Matrix.diagonalAlgHom R (n := Fin n) (α := R)).range := (rfl)
@@ -873,13 +903,16 @@ def diagonalSubalgebraAlgEquivPi : diagonalSubalgebra R n ≃ₐ[R] (Fin n → R
       have h2 : Matrix.diagonal d₂ = (M₂ : Matrix (Fin n) (Fin n) R) := hd₂
       rw [← h1, ← h2, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply_eq,
         Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq])
+
 /-- Forward defining formula of `Matrix.diagonalSubalgebraAlgEquivPi`. -/
 theorem diagonalSubalgebraAlgEquivPi_def (M : diagonalSubalgebra R n) :
     diagonalSubalgebraAlgEquivPi R n M = fun i ↦ (M : Matrix (Fin n) (Fin n) R) i i := (rfl)
+
 /-- Forward evaluation of `Matrix.diagonalSubalgebraAlgEquivPi` at coordinate `i`. -/
 @[simp, grind =] theorem diagonalSubalgebraAlgEquivPi_apply (M : diagonalSubalgebra R n)
     (i : Fin n) :
     diagonalSubalgebraAlgEquivPi R n M i = (M : Matrix (Fin n) (Fin n) R) i i := (rfl)
+
 /-- Inverse evaluation of `Matrix.diagonalSubalgebraAlgEquivPi` on `d : Fin n → R`. -/
 @[simp, grind =] theorem coe_diagonalSubalgebraAlgEquivPi_symm_apply (d : Fin n → R) :
     ((diagonalSubalgebraAlgEquivPi R n).symm d : Matrix (Fin n) (Fin n) R) =

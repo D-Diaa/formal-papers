@@ -62,6 +62,7 @@ def psi1 (x : M) (T : LinearMap.BilinForm ℝ (TangentSpace I x)) :
 
 theorem psi1_eq_kulkarniNomizu (x : M) (T : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     S.psi1 x T = LinearMap.BilinForm.kulkarniNomizu T (S.metric x).toBilinForm := by rfl
+
 @[simp, grind =] theorem psi1_apply (x : M) (T : LinearMap.BilinForm ℝ (TangentSpace I x))
     (u v w z : TangentSpace I x) :
     S.psi1 x T u v w z =
@@ -69,15 +70,19 @@ theorem psi1_eq_kulkarniNomizu (x : M) (T : LinearMap.BilinForm ℝ (TangentSpac
         S.metric x u z * T v w - S.metric x v z * T u w := by
   rw [psi1_eq_kulkarniNomizu, LinearMap.BilinForm.kulkarniNomizu_apply]
   simp only [ContinuousLinearMap.toBilinForm_apply]; ring
+
 theorem psi1_antisymm_first (x : M) (T : LinearMap.BilinForm ℝ (TangentSpace I x))
     (u v w z : TangentSpace I x) : S.psi1 x T u v w z = -S.psi1 x T v u w z := by
   simp only [psi1_apply]; ring
+
 theorem psi1_antisymm_last (x : M) (T : LinearMap.BilinForm ℝ (TangentSpace I x))
     (u v w z : TangentSpace I x) : S.psi1 x T u v w z = -S.psi1 x T u v z w := by
   simp only [psi1_apply]; ring
+
 theorem psi1_swap_pairs (x : M) {T : LinearMap.BilinForm ℝ (TangentSpace I x)}
     (hT : T.IsSymm) (u v w z : TangentSpace I x) : S.psi1 x T u v w z = S.psi1 x T w z u v :=
   hT.kulkarniNomizu_swap_pairs (S.metric.symm x) u v w z
+
 theorem psi1_cyclic_eq_zero (x : M) {T : LinearMap.BilinForm ℝ (TangentSpace I x)}
     (hT : T.IsSymm) (u v w z : TangentSpace I x) :
     S.psi1 x T u v w z + S.psi1 x T v w u z + S.psi1 x T w u v z = 0 :=
@@ -94,31 +99,41 @@ def pi1 (x : M) :
 theorem pi1_def (x : M) :
     S.pi1 x = LinearMap.BilinForm.kulkarniNomizu
       ((1 / 2 : ℝ) • (S.metric x).toBilinForm) (S.metric x).toBilinForm := by rfl
+
 @[simp, grind =] theorem pi1_apply (x : M) (u v w z : TangentSpace I x) :
     S.pi1 x u v w z = S.metric x v w * S.metric x u z - S.metric x u w * S.metric x v z := by
   rw [pi1_def, LinearMap.BilinForm.kulkarniNomizu_apply]
   simp only [LinearMap.smul_apply, ContinuousLinearMap.toBilinForm_apply, smul_eq_mul]; ring
+
 theorem pi1_antisymm_first (x : M) (u v w z : TangentSpace I x) :
     S.pi1 x u v w z = -S.pi1 x v u w z := by simp only [pi1_apply]; ring
+
 theorem pi1_antisymm_last (x : M) (u v w z : TangentSpace I x) :
     S.pi1 x u v w z = -S.pi1 x u v z w := by simp only [pi1_apply]; ring
+
 theorem pi1_swap_pairs (x : M) (u v w z : TangentSpace I x) :
     S.pi1 x u v w z = S.pi1 x w z u v := by simp only [pi1_apply, S.metric.apply_comm x]; ring
+
 theorem pi1_cyclic_eq_zero (x : M) (u v w z : TangentSpace I x) :
     S.pi1 x u v w z + S.pi1 x v w u z + S.pi1 x w u v z = 0 := by
   simp only [pi1_apply, S.metric.apply_comm x]; ring
+
 theorem pi1_self_left (x : M) (u w z : TangentSpace I x) : S.pi1 x u u w z = 0 := by
   simp only [pi1_apply]; ring
+
 theorem pi1_self_right (x : M) (u v w : TangentSpace I x) : S.pi1 x u v w w = 0 := by
   simp only [pi1_apply]; ring
+
 theorem pi1_apply_swap_mid (x : M) (u v : TangentSpace I x) :
     S.pi1 x u v v u = S.metric.planeDisc x u v := by
   rw [pi1_apply, ContMDiffNondegenerateMetric.planeDisc_def, S.metric.apply_comm x v u]; ring
+
 /-- Gram discriminant of a holomorphic pair `(u, J_x u)`:
 `π₁(u, J u, J u, u) = -(g(u, u)² + g(u, J u)²)`. -/
 theorem pi1_self_J (x : M) (u : TangentSpace I x) :
     S.pi1 x u (S.J x u) (S.J x u) u = -(S.metric x u u ^ 2 + S.metric x u (S.J x u) ^ 2) := by
   rw [pi1_apply, S.metric_J_J, S.metric.apply_comm x (S.J x u) u]; ring
+
 theorem isNonDegeneratePlane_self_J_iff (x : M) (u : TangentSpace I x) :
     S.metric.IsNonDegeneratePlane x u (S.J x u) ↔
       S.metric x u u ^ 2 + S.metric x u (S.J x u) ^ 2 ≠ 0 := by
@@ -139,6 +154,7 @@ theorem pi2_def (x : M) :
       LinearMap.BilinForm.kulkarniNomizu
         ((1 / 2 : ℝ) • (S.metric x).toBilinForm.compRight (S.J x).toLinearMap)
         ((S.metric x).toBilinForm.compRight (S.J x).toLinearMap) := by rfl
+
 @[simp, grind =] theorem pi2_apply (x : M) (u v w z : TangentSpace I x) :
     S.pi2 x u v w z =
       S.metric x v (S.J x w) * S.metric x u (S.J x z) -
@@ -149,10 +165,13 @@ theorem pi2_def (x : M) :
   simp only [LinearMap.smul_apply, LinearMap.BilinForm.compRight_apply,
     ContinuousLinearMap.toBilinForm_apply, ContinuousLinearMap.coe_coe, smul_eq_mul]
   rw [hsym u z, hsym v w, hsym u w, hsym v z]; ring
+
 theorem pi2_antisymm_first (x : M) (u v w z : TangentSpace I x) :
     S.pi2 x u v w z = -S.pi2 x v u w z := by simp only [pi2_apply]; ring
+
 theorem pi2_antisymm_last (x : M) (u v w z : TangentSpace I x) :
     S.pi2 x u v w z = -S.pi2 x u v z w := by simp only [pi2_apply]; ring
+
 theorem pi2_swap_pairs (x : M) (u v w z : TangentSpace I x) :
     S.pi2 x u v w z = S.pi2 x w z u v := by
   simp only [pi2_apply]
@@ -160,16 +179,20 @@ theorem pi2_swap_pairs (x : M) (u v w z : TangentSpace I x) :
     S.metric.apply_comm x u (S.J x z), S.metric_J_apply x z u,
     S.metric.apply_comm x u (S.J x w), S.metric_J_apply x w u,
     S.metric.apply_comm x v (S.J x z), S.metric_J_apply x z v]; ring
+
 theorem pi2_cyclic_eq_zero (x : M) (u v w z : TangentSpace I x) :
     S.pi2 x u v w z + S.pi2 x v w u z + S.pi2 x w u v z = 0 := by
   simp only [pi2_apply]
   rw [S.metric.apply_comm x w (S.J x u), S.metric_J_apply x u w,
     S.metric.apply_comm x v (S.J x u), S.metric_J_apply x u v,
     S.metric.apply_comm x w (S.J x v), S.metric_J_apply x v w]; ring
+
 theorem pi2_self_left (x : M) (u w z : TangentSpace I x) : S.pi2 x u u w z = 0 := by
   simp only [pi2_apply]; ring
+
 theorem pi2_self_right (x : M) (u v w : TangentSpace I x) : S.pi2 x u v w w = 0 := by
   simp only [pi2_apply]; ring
+
 theorem pi2_self_J (x : M) (u : TangentSpace I x) :
     S.pi2 x u (S.J x u) (S.J x u) u = S.pi1 x u (S.J x u) (S.J x u) u := by
   rw [pi2_apply, S.pi1_self_J, S.J_apply_J, S.metric_J_J]
@@ -184,6 +207,7 @@ def IsHolomorphicPlane (x : M) (p : Submodule ℝ (TangentSpace I x)) : Prop :=
 
 theorem isHolomorphicPlane_def (x : M) (p : Submodule ℝ (TangentSpace I x)) :
     S.IsHolomorphicPlane x p ↔ Module.finrank ℝ p = 2 ∧ ∀ v ∈ p, S.J x v ∈ p := Iff.rfl
+
 @[simp, grind =] theorem isHolomorphicPlane_iff (x : M) (p : Submodule ℝ (TangentSpace I x)) :
     S.IsHolomorphicPlane x p ↔ Module.finrank ℝ p = 2 ∧ ∀ v ∈ p, S.J x v ∈ p := Iff.rfl
 
@@ -224,15 +248,18 @@ theorem isTotallyRealPair_def (x : M) (u v : TangentSpace I x) :
     S.IsTotallyRealPair x u v ↔
       S.metric x u (S.J x u) = 0 ∧ S.metric x u (S.J x v) = 0 ∧ S.metric x v (S.J x v) = 0 :=
   Iff.rfl
+
 @[simp, grind =] theorem isTotallyRealPair_iff (x : M) (u v : TangentSpace I x) :
     S.IsTotallyRealPair x u v ↔
       S.metric x u (S.J x u) = 0 ∧ S.metric x u (S.J x v) = 0 ∧ S.metric x v (S.J x v) = 0 :=
   Iff.rfl
+
 theorem isTotallyRealPair_comm (x : M) (u v : TangentSpace I x) :
     S.IsTotallyRealPair x u v ↔ S.IsTotallyRealPair x v u := by
   have hsym : S.metric x v (S.J x u) = S.metric x u (S.J x v) := by
     rw [S.metric.apply_comm x v (S.J x u), S.metric_J_apply]
   simp only [isTotallyRealPair_iff, hsym]; tauto
+
 theorem isTotallyRealPair_iff_forall_mem_span (x : M) (u v : TangentSpace I x) :
     S.IsTotallyRealPair x u v ↔
       ∀ a ∈ Submodule.span ℝ {u, v}, ∀ b ∈ Submodule.span ℝ {u, v},
@@ -250,6 +277,7 @@ theorem isTotallyRealPair_iff_forall_mem_span (x : M) (u v : TangentSpace I x) :
     have hv : v ∈ Submodule.span ℝ ({u, v} : Set (TangentSpace I x)) :=
       Submodule.subset_span (Set.mem_insert_of_mem u rfl)
     exact ⟨h u hu u hu, h u hu v hv, h v hv v hv⟩
+
 theorem pi2_eq_zero_of_isTotallyRealPair (x : M) {u v : TangentSpace I x}
     (h : S.IsTotallyRealPair x u v) : S.pi2 x u v v u = 0 := by
   rcases h with ⟨huu, huv, hvv⟩
@@ -281,6 +309,7 @@ theorem djelepovLHS_def (x : M)
         T v w (S.J x u) (S.J x z) + T u w (S.J x v) (S.J x z) -
         T (S.J x u) w v (S.J x z) + T (S.J x v) w u (S.J x z) -
         T u (S.J x w) (S.J x v) z + T v (S.J x w) (S.J x u) z := by rfl
+
 theorem djelepovLHS_sub (x : M)
     (T₁ T₂ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ]
       TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℝ)
@@ -288,12 +317,14 @@ theorem djelepovLHS_sub (x : M)
     S.djelepovLHS x (T₁ - T₂) u v w z =
       S.djelepovLHS x T₁ u v w z - S.djelepovLHS x T₂ u v w z := by
   simp only [djelepovLHS_def, LinearMap.sub_apply]; ring
+
 theorem djelepovLHS_smul (x : M) (c : ℝ)
     (T : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ]
       TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℝ)
     (u v w z : TangentSpace I x) :
     S.djelepovLHS x (c • T) u v w z = c * S.djelepovLHS x T u v w z := by
   simp only [djelepovLHS_def, LinearMap.smul_apply, smul_eq_mul]; ring
+
 /-- Exact identity `ℒ(π₁) = 8 * (π₁ + π₂)`. -/
 theorem djelepovLHS_pi1 (x : M) (u v w z : TangentSpace I x) :
     S.djelepovLHS x (S.pi1 x) u v w z = 8 * (S.pi1 x u v w z + S.pi2 x u v w z) := by
@@ -332,26 +363,33 @@ def curv (x : M) :
 
 theorem curv_def (x : M) (u v w z : TangentSpace I x) :
     S.curv x u v w z = S.metric x (S.cov.curvatureTensor x u v w) z := by rfl
+
 @[simp, grind =] theorem curv_apply (x : M) (u v w z : TangentSpace I x) :
     S.curv x u v w z = S.metric x (S.cov.curvatureTensor x u v w) z := by rfl
+
 theorem curv_antisymm_first (x : M) (u v w z : TangentSpace I x) :
     S.curv x u v w z = -S.curv x v u w z := by
   simp only [curv_apply, S.cov.curvatureTensor_antisymm x u v, LinearMap.neg_apply,
     map_neg, neg_apply]
+
 theorem curv_antisymm_last (x : M) (u v w z : TangentSpace I x) :
     S.curv x u v w z = -S.curv x u v z w := by
   simpa only [curv_apply, S.metric.apply_comm x] using
     S.isLeviCivitaConnection.apply_curvatureTensor_eq_neg x u v w z
+
 theorem curv_swap_pairs (x : M) (u v w z : TangentSpace I x) :
     S.curv x u v w z = S.curv x w z u v :=
   S.isLeviCivitaConnection.apply_curvatureTensor_swap_pairs x u v w z
+
 theorem curv_cyclic_eq_zero (x : M) (u v w z : TangentSpace I x) :
     S.curv x u v w z + S.curv x v w u z + S.curv x w u v z = 0 := by
   simpa only [curv_apply, map_add, add_apply, map_zero, zero_apply] using
     congrArg (fun q ↦ S.metric x q z)
       (S.cov.curvatureTensor_cyclic_eq_zero S.isLeviCivitaConnection.torsion x u v w)
+
 theorem curv_self_left (x : M) (u w z : TangentSpace I x) : S.curv x u u w z = 0 := by
   simp only [curv_apply, S.cov.curvatureTensor_self, LinearMap.zero_apply, map_zero, zero_apply]
+
 theorem curv_self_right (x : M) (u v w : TangentSpace I x) : S.curv x u v w w = 0 := by
   have h := S.curv_antisymm_last x u v w w; linarith
 
@@ -359,11 +397,13 @@ theorem curv_self_right (x : M) (u v w : TangentSpace I x) : S.curv x u v w w = 
 def ricci (x : M) : LinearMap.BilinForm ℝ (TangentSpace I x) := S.cov.ricciTensor x
 
 theorem ricci_def (x : M) : S.ricci x = S.cov.ricciTensor x := by rfl
+
 theorem ricci_eq_metricTrace (x : M) (u v : TangentSpace I x) :
     S.ricci x u v =
       (S.metric x).toBilinForm.metricTrace (S.metric.nondegenerate x)
         ((S.metric x).toBilinForm.compLeft (((S.cov.curvatureTensor x).flip u).flip v)) :=
   S.metric.ricciTensor_eq_metricTrace S.cov x u v
+
 theorem ricci_eq_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableEq ι] (x : M)
     (b : Module.Basis ι ℝ (TangentSpace I x)) (u v : TangentSpace I x) :
     S.ricci x u v =
@@ -371,24 +411,29 @@ theorem ricci_eq_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableEq ι] (x : M
         u v (b i) := by
   rw [ricci_eq_metricTrace,
     LinearMap.BilinForm.metricTrace_eq_sum_dualBasis _ (S.metric.nondegenerate x) _ b]; rfl
+
 theorem ricci_eq_sum_pseudoOrthonormal {ι : Type*} [Fintype ι] [DecidableEq ι] (x : M)
     (b : Module.Basis ι ℝ (TangentSpace I x)) (ε : ι → ℝ) (hε : ∀ i, ε i ^ 2 = 1)
     (hb : ∀ i j, S.metric x (b i) (b j) = if i = j then ε i else 0)
     (u v : TangentSpace I x) :
     S.ricci x u v = ∑ i, ε i * S.curv x (b i) u v (b i) :=
   S.metric.ricciTensor_eq_sum_pseudoOrthonormal S.cov x b ε hε hb u v
+
 theorem ricci_comm (x : M) (u v : TangentSpace I x) : S.ricci x u v = S.ricci x v u :=
   S.isLeviCivitaConnection.ricciTensor_comm x u v
+
 theorem ricci_isSymm (x : M) : (S.ricci x).IsSymm := ⟨S.ricci_comm x⟩
 
 /-- The **scalar curvature** `τ = tr_g(ρ)` of `S`. -/
 def scalarCurv (x : M) : ℝ := S.metric.scalarCurvature S.cov x
 
 theorem scalarCurv_def (x : M) : S.scalarCurv x = S.metric.scalarCurvature S.cov x := by rfl
+
 theorem scalarCurv_eq_metricTrace (x : M) :
     S.scalarCurv x =
       (S.metric x).toBilinForm.metricTrace (S.metric.nondegenerate x) (S.ricci x) := by
   rw [scalarCurv_def, ricci_def, ContMDiffNondegenerateMetric.scalarCurvature_def]
+
 theorem scalarCurv_eq_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableEq ι] (x : M)
     (b : Module.Basis ι ℝ (TangentSpace I x)) :
     S.scalarCurv x =
@@ -396,6 +441,7 @@ theorem scalarCurv_eq_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableEq ι] (
   rw [scalarCurv_eq_metricTrace]
   exact LinearMap.BilinForm.metricTrace_eq_sum_dualBasis (S.metric x).toBilinForm
     (S.metric.nondegenerate x) (S.ricci x) b
+
 theorem scalarCurv_eq_double_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableEq ι] (x : M)
     (b : Module.Basis ι ℝ (TangentSpace I x)) :
     S.scalarCurv x =
@@ -403,6 +449,7 @@ theorem scalarCurv_eq_double_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableE
         ((S.metric x).toBilinForm.dualBasis (S.metric.nondegenerate x) b j) (b j) (b i) := by
   rw [S.scalarCurv_eq_sum_dualBasis x b]
   simp_rw [S.ricci_eq_sum_dualBasis x b]; exact Finset.sum_comm
+
 theorem scalarCurv_eq_sum_pseudoOrthonormal {ι : Type*} [Fintype ι] [DecidableEq ι] (x : M)
     (b : Module.Basis ι ℝ (TangentSpace I x)) (ε : ι → ℝ) (hε : ∀ i, ε i ^ 2 = 1)
     (hb : ∀ i j, S.metric x (b i) (b j) = if i = j then ε i else 0) :
@@ -421,6 +468,7 @@ theorem associatedScalarCurv_def (x : M) :
   change (S.metric x).toBilinForm.metricTrace (S.metric.nondegenerate x)
     (LinearMap.BilinForm.compRight (S.cov.ricciTensor x) (S.J x).toLinearMap) = _
   rw [ricci_def]
+
 theorem associatedScalarCurv_eq_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableEq ι] (x : M)
     (b : Module.Basis ι ℝ (TangentSpace I x)) :
     S.associatedScalarCurv x =
@@ -429,6 +477,7 @@ theorem associatedScalarCurv_eq_sum_dualBasis {ι : Type*} [Fintype ι] [Decidab
   rw [associatedScalarCurv_def]
   exact LinearMap.BilinForm.metricTrace_eq_sum_dualBasis (S.metric x).toBilinForm
     (S.metric.nondegenerate x) _ b
+
 theorem associatedScalarCurv_eq_sum_pseudoOrthonormal {ι : Type*} [Fintype ι] [DecidableEq ι]
     (x : M) (b : Module.Basis ι ℝ (TangentSpace I x)) (ε : ι → ℝ) (hε : ∀ i, ε i ^ 2 = 1)
     (hb : ∀ i j, S.metric x (b i) (b j) = if i = j then ε i else 0) :
@@ -488,6 +537,7 @@ theorem secondAssociatedScalarCurv_eq_sum_dualBasis {ι : Type*} [Fintype ι] [D
     (S.secondAssociatedPair x _ _) = _
   rw [LinearMap.BilinForm.metricTrace_eq_sum_dualBasis (S.metric x).toBilinForm
     (S.metric.nondegenerate x) _ b]; rfl
+
 theorem secondAssociatedScalarCurv_eq_sum_pseudoOrthonormal {ι : Type*} [Fintype ι]
     [DecidableEq ι] (x : M) (b : Module.Basis ι ℝ (TangentSpace I x)) (ε : ι → ℝ)
     (hε : ∀ i, ε i ^ 2 = 1) (hb : ∀ i j, S.metric x (b i) (b j) = if i = j then ε i else 0) :
@@ -525,18 +575,22 @@ theorem weylTensor_apply (x : M) (u v w z : TangentSpace I x) :
             (S.scalarCurv x / (2 * (S.halfDim : ℝ) - 1)) * S.pi1 x u v w z) := by
   simp only [weylTensor, LinearMap.mk₂_apply, LinearMap.sub_apply, LinearMap.smul_apply,
     smul_eq_mul]
+
 theorem weylTensor_antisymm_first (x : M) (u v w z : TangentSpace I x) :
     S.weylTensor x u v w z = -S.weylTensor x v u w z := by
   rw [weylTensor_apply, weylTensor_apply, S.curv_antisymm_first x u v,
     S.psi1_antisymm_first x (S.ricci x) u v, S.pi1_antisymm_first x u v]; ring
+
 theorem weylTensor_antisymm_last (x : M) (u v w z : TangentSpace I x) :
     S.weylTensor x u v w z = -S.weylTensor x u v z w := by
   rw [weylTensor_apply, weylTensor_apply, S.curv_antisymm_last x u v w z,
     S.psi1_antisymm_last x (S.ricci x) u v w z, S.pi1_antisymm_last x u v w z]; ring
+
 theorem weylTensor_swap_pairs (x : M) (u v w z : TangentSpace I x) :
     S.weylTensor x u v w z = S.weylTensor x w z u v := by
   rw [weylTensor_apply, weylTensor_apply, S.curv_swap_pairs x u v w z,
     S.psi1_swap_pairs x (S.ricci_isSymm x) u v w z, S.pi1_swap_pairs x u v w z]
+
 theorem weylTensor_cyclic_eq_zero (x : M) (u v w z : TangentSpace I x) :
     S.weylTensor x u v w z + S.weylTensor x v w u z + S.weylTensor x w u v z = 0 := by
   have hR := S.curv_cyclic_eq_zero x u v w z

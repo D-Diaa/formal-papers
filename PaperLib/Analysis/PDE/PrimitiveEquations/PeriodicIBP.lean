@@ -850,7 +850,9 @@ private lemma integrable_mul_vertExt {L₁ L₂ h : ℝ} {ψ g : EuclideanSpace 
   rw [h0, zero_mul]
 
 private def vertChiNeg (h t : ℝ) : ℝ := 1 - Real.smoothTransition ((t + 3 * h / 2) / (h / 2))
+
 private def vertChiPos (h t : ℝ) : ℝ := Real.smoothTransition ((t - h) / (h / 2))
+
 private def vertChiMid (h t : ℝ) : ℝ := 1 - vertChiNeg h t - vertChiPos h t
 
 private lemma contDiff_vertChiNeg (h : ℝ) : ContDiff ℝ ∞ (vertChiNeg h) :=

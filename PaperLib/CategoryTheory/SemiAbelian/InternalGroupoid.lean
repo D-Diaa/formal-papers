@@ -127,6 +127,7 @@ lemma unitLeft_def (G : InternalReflGraph C) :
 
 @[reassoc (attr := simp), grind =] lemma unitLeft_fst (G : InternalReflGraph C) :
     G.unitLeft ≫ pullback.fst G.c G.d = G.d ≫ G.e := pullback.lift_fst _ _ _
+
 @[reassoc (attr := simp), grind =] lemma unitLeft_snd (G : InternalReflGraph C) :
     G.unitLeft ≫ pullback.snd G.c G.d = 𝟙 G.G₁ := pullback.lift_snd _ _ _
 
@@ -140,6 +141,7 @@ lemma unitRight_def (G : InternalReflGraph C) :
 
 @[reassoc (attr := simp), grind =] lemma unitRight_fst (G : InternalReflGraph C) :
     G.unitRight ≫ pullback.fst G.c G.d = 𝟙 G.G₁ := pullback.lift_fst _ _ _
+
 @[reassoc (attr := simp), grind =] lemma unitRight_snd (G : InternalReflGraph C) :
     G.unitRight ≫ pullback.snd G.c G.d = G.c ≫ G.e := pullback.lift_snd _ _ _
 
@@ -150,11 +152,14 @@ private noncomputable def map₂ {G H : InternalReflGraph C} (φ : G ⟶ H) :
 
 @[reassoc (attr := simp)] private lemma map₂_fst {G H : InternalReflGraph C} (φ : G ⟶ H) :
     map₂ φ ≫ pullback.fst H.c H.d = pullback.fst G.c G.d ≫ φ.φ₁ := pullback.lift_fst _ _ _
+
 @[reassoc (attr := simp)] private lemma map₂_snd {G H : InternalReflGraph C} (φ : G ⟶ H) :
     map₂ φ ≫ pullback.snd H.c H.d = pullback.snd G.c G.d ≫ φ.φ₁ := pullback.lift_snd _ _ _
+
 @[reassoc (attr := simp)] private lemma unitLeft_map₂ {G H : InternalReflGraph C} (φ : G ⟶ H) :
     G.unitLeft ≫ map₂ φ = φ.φ₁ ≫ H.unitLeft :=
   pullback.hom_ext (by simp [unitLeft_def]) (by simp [unitLeft_def])
+
 @[reassoc (attr := simp)] private lemma unitRight_map₂ {G H : InternalReflGraph C} (φ : G ⟶ H) :
     G.unitRight ≫ map₂ φ = φ.φ₁ ≫ H.unitRight :=
   pullback.hom_ext (by simp [unitRight_def]) (by simp [unitRight_def])
@@ -169,6 +174,7 @@ private noncomputable def map₃ {G H : InternalReflGraph C} (φ : G ⟶ H) :
 @[reassoc (attr := simp)] private lemma map₃_fst {G H : InternalReflGraph C} (φ : G ⟶ H) :
     map₃ φ ≫ pullback.fst (pullback.snd H.c H.d ≫ H.c) H.d =
       pullback.fst (pullback.snd G.c G.d ≫ G.c) G.d ≫ map₂ φ := pullback.lift_fst _ _ _
+
 @[reassoc (attr := simp)] private lemma map₃_snd {G H : InternalReflGraph C} (φ : G ⟶ H) :
     map₃ φ ≫ pullback.snd (pullback.snd H.c H.d ≫ H.c) H.d =
       pullback.snd (pullback.snd G.c G.d ≫ G.c) G.d ≫ φ.φ₁ := pullback.lift_snd _ _ _

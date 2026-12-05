@@ -52,6 +52,7 @@ noncomputable def hTransformMatrix (F : V → V → ℝ) (lam : ℝ) (r : V → 
 
 theorem hTransformMatrix_def (F : V → V → ℝ) (lam : ℝ) (r : V → ℝ) (i j : V) :
     hTransformMatrix F lam r i j = F i j * r j / (lam * r i) := rfl
+
 @[simp, grind =] theorem hTransformMatrix_apply (F : V → V → ℝ) (lam : ℝ) (r : V → ℝ) (i j : V) :
     hTransformMatrix F lam r i j = F i j * r j / (lam * r i) := rfl
 

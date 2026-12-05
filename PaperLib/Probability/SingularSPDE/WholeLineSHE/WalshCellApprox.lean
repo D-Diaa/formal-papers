@@ -1005,30 +1005,42 @@ lemma shiftAvgDet_tendsto_L2 {T : ℝ} (hT : 0 < T) {ψ : ℝ × ℝ → ℝ}
   simpa using h
 
 @[simp] lemma bdgDt_def (T : ℝ) (n : ℕ) : bdgDt T n = T / (n + 2 : ℝ) := rfl
+
 @[simp] lemma bdgDx_def (n : ℕ) : bdgDx n = (1 : ℝ) / (n + 2 : ℝ) := rfl
+
 @[simp] lemma bdgTPt_def (T : ℝ) (n k : ℕ) : bdgTPt T n k = (k : ℝ) * bdgDt T n := rfl
+
 @[simp] lemma bdgXPt_def (n j : ℕ) :
     bdgXPt n j = -((n + 2 : ℕ) : ℝ) + (j : ℝ) * bdgDx n := rfl
+
 @[simp] lemma bdgSpaceCount_def (n : ℕ) : bdgSpaceCount n = 2 * (n + 2) ^ 2 := rfl
+
 @[simp] lemma bdgAvgCell_def (T : ℝ) (n : ℕ) (k : Fin (n + 1)) (j : Fin (bdgSpaceCount n)) :
     bdgAvgCell T n k j =
       Ioc (bdgTPt T n k.1) (bdgTPt T n (k.1 + 1)) ×ˢ
         Ioc (bdgXPt n j.1) (bdgXPt n (j.1 + 1)) := rfl
+
 @[simp] lemma bdgOutCell_def (T : ℝ) (n : ℕ) (k : Fin (n + 1)) (j : Fin (bdgSpaceCount n)) :
     bdgOutCell T n k j =
       Ioc (bdgTPt T n (k.1 + 1)) (bdgTPt T n (k.1 + 2)) ×ˢ
         Ioc (bdgXPt n j.1) (bdgXPt n (j.1 + 1)) := rfl
 
 lemma bdgDt_pos {T : ℝ} (hT : 0 < T) (n : ℕ) : 0 < bdgDt T n := div_pos hT (by positivity)
+
 lemma bdgDx_pos (n : ℕ) : 0 < bdgDx n := by rw [bdgDx_def]; positivity
+
 lemma bdgSpaceCount_pos (n : ℕ) : 0 < bdgSpaceCount n := by rw [bdgSpaceCount_def]; positivity
+
 lemma bdgTPt_nonneg {T : ℝ} (hT : 0 < T) (n k : ℕ) : 0 ≤ bdgTPt T n k :=
   mul_nonneg (Nat.cast_nonneg k) (bdgDt_pos hT n).le
+
 lemma bdgTPt_mono {T : ℝ} (hT : 0 < T) (n : ℕ) {a b : ℕ} (hab : a ≤ b) :
     bdgTPt T n a ≤ bdgTPt T n b :=
   mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hab) (bdgDt_pos hT n).le
+
 lemma bdgTPt_last {T : ℝ} (n : ℕ) : bdgTPt T n (n + 2) = T := by
   rw [bdgTPt_def, bdgDt_def]; push_cast; field_simp
+
 lemma bdgXPt_Ioc_disjoint (n : ℕ) {i j : Fin (bdgSpaceCount n)} (hij : i ≠ j) :
     Disjoint (Ioc (bdgXPt n i.1) (bdgXPt n (i.1 + 1)))
       (Ioc (bdgXPt n j.1) (bdgXPt n (j.1 + 1))) := by

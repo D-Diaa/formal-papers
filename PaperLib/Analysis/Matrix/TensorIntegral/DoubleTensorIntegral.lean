@@ -1481,6 +1481,7 @@ theorem doubleTensorIntegral_dividedDiff₁_sq
     doubleTensorIntegral_mul_const (fun _ ↦ 1) id hA hB, cfcTensor_id hA, cfcTensor_id hB,
     cfcTensor_const 1 hA, cfcTensor_const 1 hB]
   simp
+
 /-- Benchmark check: quadratic divided-difference integral on `orderFourHermitianWitness`. -/
 theorem orderFourHermitianWitness_doubleTensorIntegral_sq :
     doubleTensorIntegral (dividedDiff₁ (fun z : ℝ ↦ z ^ 2))

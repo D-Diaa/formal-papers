@@ -82,6 +82,7 @@ variable (R S k)
 /-- The **Hilbert ideal-locus sheaf** on `scheme R S k`, glued from `N ↦ N.hilbIdealLocus`. -/
 @[expose] noncomputable def schemeHilbIdealLocus : (scheme R S k).IdealSheafData :=
   schemeIdealLocus (R := R) (M := S) (k := k) (fun N ↦ N.hilbIdealLocus) hilbIdealLocus_map
+
 /-- Definitional expansion of `Module.Grassmannian.schemeHilbIdealLocus`. -/
 theorem schemeHilbIdealLocus_def : schemeHilbIdealLocus R S k =
     schemeIdealLocus (R := R) (M := S) (k := k) (fun N ↦ N.hilbIdealLocus) hilbIdealLocus_map :=
@@ -89,12 +90,14 @@ theorem schemeHilbIdealLocus_def : schemeHilbIdealLocus R S k =
 
 /-- The **affine Hilbert scheme of `k` points** `Hilb^k_{S/R}` of `Spec S` over `Spec R`. -/
 @[expose] noncomputable def hilbScheme : Scheme.{u} := (schemeHilbIdealLocus R S k).subscheme
+
 /-- Definitional identification of `Module.Grassmannian.hilbScheme`. -/
 theorem hilbScheme_def : hilbScheme R S k = (schemeHilbIdealLocus R S k).subscheme := (rfl)
 
 /-- The canonical closed immersion `Hilb^k_{S/R} ↪ Gr_R(k, S)` into the Grassmannian. -/
 @[expose] noncomputable def hilbToGrassmannian : hilbScheme R S k ⟶ scheme R S k :=
   (schemeHilbIdealLocus R S k).subschemeι
+
 /-- Definitional identification of `Module.Grassmannian.hilbToGrassmannian` with `subschemeι`. -/
 theorem hilbToGrassmannian_def :
     hilbToGrassmannian R S k = (schemeHilbIdealLocus R S k).subschemeι := (rfl)
@@ -102,6 +105,7 @@ theorem hilbToGrassmannian_def :
 /-- The structure morphism `Hilb^k_{S/R} ⟶ Spec R` of the affine Hilbert scheme. -/
 @[expose] noncomputable def hilbToSpec : hilbScheme R S k ⟶ Spec (.of R) :=
   hilbToGrassmannian R S k ≫ toSpec R S k
+
 /-- Definitional expansion of `Module.Grassmannian.hilbToSpec`. -/
 theorem hilbToSpec_def : hilbToSpec R S k = hilbToGrassmannian R S k ≫ toSpec R S k := (rfl)
 
@@ -282,6 +286,7 @@ variable (R S k)
 /-- The **universal Hilbert closed subscheme family** over `hilbScheme R S k`. -/
 @[expose] noncomputable def hilbFamily : Scheme.{u} :=
   pullback ((schemeUniversalIdeal R S k).subschemeι ≫ pullback.fst _ _) (hilbToGrassmannian R S k)
+
 /-- Definitional expansion of `Module.Grassmannian.hilbFamily`. -/
 theorem hilbFamily_def : hilbFamily R S k =
     pullback ((schemeUniversalIdeal R S k).subschemeι ≫ pullback.fst _ _)
@@ -289,12 +294,14 @@ theorem hilbFamily_def : hilbFamily R S k =
 
 /-- The projection `p^{univ}_{R, S, k} : hilbFamily R S k ⟶ hilbScheme R S k`. -/
 @[expose] noncomputable def hilbFamilyHom : hilbFamily R S k ⟶ hilbScheme R S k := pullback.snd _ _
+
 /-- Definitional expansion of `Module.Grassmannian.hilbFamilyHom`. -/
 theorem hilbFamilyHom_def : hilbFamilyHom R S k = pullback.snd _ _ := (rfl)
 
 /-- The canonical closed immersion `hilbFamily R S k ⟶ (schemeUniversalIdeal R S k).subscheme`. -/
 @[expose] noncomputable def hilbFamilyι :
     hilbFamily R S k ⟶ (schemeUniversalIdeal R S k).subscheme := pullback.fst _ _
+
 /-- Definitional expansion of `Module.Grassmannian.hilbFamilyι`. -/
 theorem hilbFamilyι_def : hilbFamilyι R S k = pullback.fst _ _ := (rfl)
 
@@ -389,6 +396,7 @@ theorem comap_toPullbackHom_map_includeLeft_of_hilbIdealLocus :
 private noncomputable abbrev hilbQuotientMk :
     CommRingCat.of (A ⊗[R] S) ⟶ CommRingCat.of ((A ⊗[R] S) ⧸ N.hilbIdeal hN) :=
   CommRingCat.ofHom (Ideal.Quotient.mk (N.hilbIdeal hN))
+
 private instance : IsClosedImmersion (Spec.map (hilbQuotientMk N hN)) :=
   .spec_of_surjective _ Ideal.Quotient.mk_surjective
 
@@ -549,9 +557,11 @@ variable (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
 /-- At rank `k = 0`, `hilbToGrassmannian R S 0` is an isomorphism. -/
 instance isIso_hilbToGrassmannian_zero : IsIso (hilbToGrassmannian R S 0) :=
   (isIso_hilbToGrassmannian_iff (R := R) (S := S) (k := 0)).2 (schemeHilbIdealLocus_zero R S)
+
 /-- Canonical scheme isomorphism `hilbScheme R S 0 ≅ scheme R S 0`. -/
 noncomputable def hilbZeroIsoGrassmannian : hilbScheme R S 0 ≅ scheme R S 0 :=
   asIso (hilbToGrassmannian R S 0)
+
 /-- Forward morphism of `hilbZeroIsoGrassmannian R S`. -/
 @[simp] theorem hilbZeroIsoGrassmannian_hom :
     (hilbZeroIsoGrassmannian R S).hom = hilbToGrassmannian R S 0 := (rfl)
@@ -559,6 +569,7 @@ noncomputable def hilbZeroIsoGrassmannian : hilbScheme R S 0 ≅ scheme R S 0 :=
 /-- At rank `k = 0`, `hilbToSpec R S 0 : hilbScheme R S 0 ⟶ Spec (.of R)` is an isomorphism. -/
 instance isIso_hilbToSpec_zero : IsIso (hilbToSpec R S 0) :=
   inferInstanceAs (IsIso (hilbToGrassmannian R S 0 ≫ toSpec R S 0))
+
 /-- Canonical scheme isomorphism `hilbScheme R S 0 ≅ Spec (.of R)` induced by `hilbToSpec R S 0`. -/
 noncomputable def hilbZeroIsoSpec : hilbScheme R S 0 ≅ Spec (.of R) :=
   hilbZeroIsoGrassmannian R S ≪≫ rankZeroIsoSpec R S
@@ -567,6 +578,7 @@ noncomputable def hilbZeroIsoSpec : hilbScheme R S 0 ≅ Spec (.of R) :=
 @[simp] theorem hilbZeroIsoSpec_hom : (hilbZeroIsoSpec R S).hom = hilbToSpec R S 0 := by
   rw [hilbZeroIsoSpec, Iso.trans_hom, hilbZeroIsoGrassmannian_hom, rankZeroIsoSpec_hom,
     hilbToGrassmannian_toSpec]
+
 /-- Compatibility of `hilbZeroIsoGrassmannian R S` and `hilbZeroIsoSpec R S` over `toSpec`. -/
 @[reassoc] theorem hilbZeroIsoGrassmannian_hom_toSpec :
     (hilbZeroIsoGrassmannian R S).hom ≫ toSpec R S 0 = (hilbZeroIsoSpec R S).hom := by
@@ -666,6 +678,7 @@ theorem one_tmul_sub_tmul_one_mem_augPoint (σ : S →ₐ[R] A) (s : S) :
 private noncomputable def rankOneAlgInv {Q : Type*} [CommRing Q] [Algebra A Q]
     [Module.Finite A Q] [Module.Projective A Q] (q : Q) : A :=
   LinearMap.projectiveDet (LinearMap.mulLeft A q)
+
 private theorem rankOneAlgInv_algebraMap {Q : Type*} [CommRing Q] [Algebra A Q]
     [Module.Finite A Q] [Module.Projective A Q]
     (hQ : ∀ p : PrimeSpectrum A, Module.rankAtStalk (R := A) Q p = 1) (a : A) :
@@ -673,6 +686,7 @@ private theorem rankOneAlgInv_algebraMap {Q : Type*} [CommRing Q] [Algebra A Q]
   have hmul : LinearMap.mulLeft A (algebraMap A Q a) = a • LinearMap.id := by
     ext x; simp [Algebra.smul_def]
   rw [rankOneAlgInv, hmul, LinearMap.projectiveDet_smul_id hQ, pow_one]
+
 private theorem algebraMap_rankOneAlgInv {Q : Type*} [CommRing Q] [Algebra A Q]
     [Module.Finite A Q] [Module.Projective A Q]
     (hQ : ∀ p : PrimeSpectrum A, Module.rankAtStalk (R := A) Q p = 1) (q : Q) :
@@ -776,6 +790,7 @@ variable (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
 `augPoint (AlgHom.id R S)`. -/
 noncomputable def specToHilbOne : Spec (.of S) ⟶ hilbScheme R S 1 :=
   (schemeHilbIdealLocusHomEquiv R S 1 S ⟨augPoint (AlgHom.id R S), hilbIdealLocus_augPoint _⟩).1
+
 /-- Definitional expansion of `Module.Grassmannian.specToHilbOne`. -/
 theorem specToHilbOne_def : specToHilbOne R S =
     (schemeHilbIdealLocusHomEquiv R S 1 S
@@ -908,6 +923,7 @@ noncomputable def hilbOneIsoSpec : hilbScheme R S 1 ≅ Spec (.of S) :=
 
 /-- `hilbOneToSpec R S : hilbScheme R S 1 ⟶ Spec (.of S)` is an isomorphism. -/
 instance isIso_hilbOneToSpec : IsIso (hilbOneToSpec R S) := (hilbOneIsoSpec R S).isIso_hom
+
 /-- `specToHilbOne R S : Spec (.of S) ⟶ hilbScheme R S 1` is an isomorphism. -/
 instance isIso_specToHilbOne : IsIso (specToHilbOne R S) := (hilbOneIsoSpec R S).isIso_inv
 
@@ -947,9 +963,11 @@ open Polynomial
 
 private noncomputable def coeffOneIntMap : ℤ ⊗[ℤ] ℤ[X] →ₗ[ℤ] ℤ :=
   (lcoeff ℤ 1).comp (Algebra.TensorProduct.lid ℤ ℤ[X]).toLinearMap
+
 private theorem coeffOneIntMap_tmul (a : ℤ) (f : ℤ[X]) :
     coeffOneIntMap (a ⊗ₜ[ℤ] f) = a * f.coeff 1 := by
   change (lcoeff ℤ 1) (a • f) = a * f.coeff 1; rw [map_smul, lcoeff_apply, smul_eq_mul]
+
 private theorem coeffOneIntMap_surjective : Function.Surjective coeffOneIntMap :=
   fun a ↦ ⟨a ⊗ₜ[ℤ] X, by simp [coeffOneIntMap_tmul]⟩
 

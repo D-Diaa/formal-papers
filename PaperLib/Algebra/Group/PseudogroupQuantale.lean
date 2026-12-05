@@ -230,6 +230,7 @@ theorem principal_star (s : S) : principal (star s) = star (principal s) :=
 /-- Elementwise involution on $\mathcal{L}^\vee(S)$ is monotone. -/
 lemma star_mono : Monotone (star : CompatibleClosedDownset S → CompatibleClosedDownset S) :=
   fun _ _ hCD _ hs ↦ hCD hs
+
 /-- Elementwise involution on $\mathcal{L}^\vee(S)$ distributes over arbitrary suprema. -/
 theorem star_sSup (𝒜 : Set (CompatibleClosedDownset S)) :
     star (sSup 𝒜) = ⨆ C ∈ 𝒜, star C := by
@@ -243,6 +244,7 @@ private lemma principal_mul_sSup_left (s : S) ⦃X : Set S⦄ (hX : IsCompatible
     principal (s * sSup X) = sSup ((fun t ↦ principal (s * t)) '' X) := by
   rw [Pseudogroup.mul_sSup_of_isCompatibleSet s hX,
     principal_sSup (isCompatibleSet_image_mul_left hX s), Set.image_image]
+
 private lemma principal_sSup_mul_right (t : S) ⦃X : Set S⦄ (hX : IsCompatibleSet X) :
     principal (sSup X * t) = sSup ((fun s ↦ principal (s * t)) '' X) := by
   rw [Pseudogroup.sSup_mul_of_isCompatibleSet hX t,
@@ -252,6 +254,7 @@ private lemma principal_sSup_mul_right (t : S) ⦃X : Set S⦄ (hX : IsCompatibl
 $C \cdot D = \bigsqcup_{s \in C, t \in D} {\downarrow (s t)}$. -/
 instance instMul : Mul (CompatibleClosedDownset S) :=
   ⟨fun C D ↦ lift (fun s ↦ lift (fun t ↦ principal (s * t)) D) C⟩
+
 /-- Definitional formula for multiplication in $\mathcal{L}^\vee(S)$. -/
 lemma mul_def (C D : CompatibleClosedDownset S) :
     C * D = lift (fun s ↦ lift (fun t ↦ principal (s * t)) D) C := rfl
@@ -538,6 +541,7 @@ private lemma compatible_unique_right {U : Set (PartialPerm X)} (hU : IsCompatib
     (hb₁ : b₁ ∈ f.toPEquiv a) (hb₂ : b₂ ∈ g.toPEquiv a) : b₁ = b₂ :=
   (mem_idempotents_iff_eq.mp (hU hf hg).1 b₁ b₂
     ((PEquiv.mem_trans _ _ _ _).mpr ⟨a, (PEquiv.mem_iff_mem f.toPEquiv).mpr hb₁, hb₂⟩)).symm
+
 private lemma compatible_unique_left {U : Set (PartialPerm X)} (hU : IsCompatibleSet U)
     {f g : PartialPerm X} (hf : f ∈ U) (hg : g ∈ U) {a₁ a₂ b : X}
     (ha₁ : b ∈ f.toPEquiv a₁) (ha₂ : b ∈ g.toPEquiv a₂) : a₁ = a₂ :=
@@ -686,6 +690,7 @@ theorem id0_mem_idempotents : id0 ∈ idempotents (PartialPerm ℕ) :=
 /-- In $\mathcal{I}(\mathbb{N})$, $e_1 = \mathrm{id}_{\{1\}}$ is an idempotent. -/
 lemma id1_mem_idempotents : id1 ∈ idempotents (PartialPerm ℕ) :=
   PartialPerm.ext (PEquiv.single_trans_single 1 1 1)
+
 /-- In $\mathcal{I}(\mathbb{N})$, $e_0$ and $e_1$ are compatible. -/
 theorem areCompatible_id0_id1 : AreCompatible id0 id1 :=
   isCompatibleSet_idempotents id0_mem_idempotents id1_mem_idempotents

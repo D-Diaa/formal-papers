@@ -27,6 +27,7 @@ open Complex Metric Set Filter Topology MeasureTheory
 open PaperLib.Probability
 
 private lemma sqrt3_pos_sb : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma sqrt3_sq_sb : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
 
 namespace CardyChart

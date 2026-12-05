@@ -925,11 +925,16 @@ instance instAddCommGroup : AddCommGroup (RegularEnveloping P) where
     rw [negSucc_zsmul, natCast_zsmul]
 
 @[simp, grind =] theorem val_zero : (0 : RegularEnveloping P).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (x y : RegularEnveloping P) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_neg (x : RegularEnveloping P) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem val_sub (x y : RegularEnveloping P) : (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =]
 theorem val_nsmul (n : ℕ) (x : RegularEnveloping P) : (n • x).val = n • x.val := rfl
+
 @[simp, grind =]
 theorem val_zsmul (z : ℤ) (x : RegularEnveloping P) : (z • x).val = z • x.val := rfl
 

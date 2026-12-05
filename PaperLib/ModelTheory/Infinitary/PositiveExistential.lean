@@ -624,9 +624,11 @@ theorem IsPositivePrimitive.onBoundedFormulaInf {L' : Language.{u', v'}} (g : L 
 private def basicStage {n : ℕ} : ℕ → Set (L.BoundedFormulaInf ι α n)
   | 0 => insert ⊤ {φ | φ.IsAtomic}
   | d + 1 => basicStage d ∪ Set.image2 (· ⊓ ·) (basicStage d) (basicStage d)
+
 private theorem basicStage_mono {n : ℕ} :
     Monotone (basicStage (L := L) (ι := ι) (α := α) (n := n)) :=
   monotone_nat_of_le_succ fun _ ↦ Set.subset_union_left
+
 private theorem basicStage_countable {n : ℕ} [Countable α]
     [Countable (Σ l, L.Functions l)] [Countable (Σ l, L.Relations l)] :
     ∀ d, (basicStage (L := L) (ι := ι) (α := α) (n := n) d).Countable

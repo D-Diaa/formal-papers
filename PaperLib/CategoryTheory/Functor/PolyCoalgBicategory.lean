@@ -489,6 +489,7 @@ namespace PolyCoalgCat
 @[expose] def of (P : PolynomialFunctor.{u, u}) : PolyCoalgCat.{u} := ⟨P⟩
 
 @[simp] lemma of_as (P : PolynomialFunctor.{u, u}) : (of P).as = P := rfl
+
 @[simp] lemma mk_as (P : PolyCoalgCat.{u}) : mk P.as = P := rfl
 
 @[ext] lemma ext {P Q : PolyCoalgCat.{u}} (h : P.as = Q.as) : P = Q := by
@@ -755,6 +756,7 @@ theorem ofHom_id (P : PolyCoalgCat.{u}) : ofHom (𝟙 P.as) = 𝟙 P := rfl
 @[expose] def tensorUnit : PolyCoalgCat.{u} := ⟨yon.{u, u}⟩
 
 @[simp] lemma tensorObj_as (P Q : PolyCoalgCat.{u}) : (tensorObj P Q).as = P.as ⊗ Q.as := rfl
+
 @[simp] lemma tensorUnit_as : tensorUnit.{u}.as = yon.{u, u} := rfl
 
 /-- Dirichlet tensor product of 1-cells in `PolyCoalgCat`. -/
@@ -992,6 +994,7 @@ namespace PolyCoalgIsoCat
 @[expose] def of (P : PolynomialFunctor.{u, u}) : PolyCoalgIsoCat.{u} := ⟨P⟩
 
 @[simp] lemma of_as (P : PolynomialFunctor.{u, u}) : (of P).as = P := rfl
+
 @[simp] lemma mk_as (P : PolyCoalgIsoCat.{u}) : mk P.as = P := rfl
 
 @[ext] lemma ext {P Q : PolyCoalgIsoCat.{u}} (h : P.as = Q.as) : P = Q := by
@@ -1121,6 +1124,7 @@ theorem isLocallyGroupoid : Bicategory.IsLocallyGroupoid PolyCoalgIsoCat.{u} :=
 @[expose] def tensorUnit : PolyCoalgIsoCat.{u} := ⟨yon.{u, u}⟩
 
 @[simp] lemma tensorObj_as (P Q : PolyCoalgIsoCat.{u}) : (tensorObj P Q).as = P.as ⊗ Q.as := rfl
+
 @[simp] lemma tensorUnit_as : tensorUnit.{u}.as = yon.{u, u} := rfl
 
 /-- Dirichlet tensor product of 1-cells in `PolyCoalgIsoCat`. -/

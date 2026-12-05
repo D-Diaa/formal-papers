@@ -39,6 +39,7 @@ namespace NSym
 open Finset
 
 private def mkPNat (n : ℕ) (h : 0 < n) : ℕ+ := ⟨n, h⟩
+
 @[simp] private lemma mkPNat_val (n : ℕ) (h : 0 < n) : (mkPNat n h).val = n := rfl
 
 /-! ### Composition Diagrams and Bridge to `Composition.compDiagram` -/
@@ -152,6 +153,7 @@ instance instFunLike (α : List ℕ+) : FunLike (ImmaculateTableau α) (immacula
 
 @[simp, grind =] theorem toFun_eq_coe {α : List ℕ+} (T : ImmaculateTableau α) : T.toFun = ⇑T := by
   rfl
+
 @[simp] theorem coe_mk {α : List ℕ+} (f : immaculateDiagram α → ℕ+) (hc hr)
     (p : immaculateDiagram α) : (⟨f, hc, hr⟩ : ImmaculateTableau α) p = f p := by rfl
 
@@ -226,10 +228,12 @@ theorem topLeft_lt_of_row_pos {α : List ℕ+} (T : ImmaculateTableau α)
 
 private lemma zero_mem_cons (a : ℕ+) (α : List ℕ+) {j : ℕ} (hj : j < a.val) :
     (0, j) ∈ immaculateDiagram (a :: α) := mem_immaculateDiagram_iff.mpr ⟨Nat.zero_lt_succ _, hj⟩
+
 private lemma succ_mem_cons (a : ℕ+) {α : List ℕ+} {i j : ℕ} (h : (i, j) ∈ immaculateDiagram α) :
     (i + 1, j) ∈ immaculateDiagram (a :: α) :=
   let ⟨hi, hj⟩ := mem_immaculateDiagram_iff.mp h
   mem_immaculateDiagram_iff.mpr ⟨Nat.succ_lt_succ hi, hj⟩
+
 private lemma mem_of_succ_mem_cons {a : ℕ+} {α : List ℕ+} {i j : ℕ}
     (h : (i + 1, j) ∈ immaculateDiagram (a :: α)) : (i, j) ∈ immaculateDiagram α :=
   let ⟨hi, hj⟩ := mem_immaculateDiagram_iff.mp h

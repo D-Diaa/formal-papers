@@ -65,7 +65,9 @@ variable {m n : ℕ}
 
 /-- The `(i, ε)`-th standard basis matrix in `Matrix (Fin m) (Fin n) ℝ`. -/
 def jetBasis (i : Fin m) (ε : Fin n) : Matrix (Fin m) (Fin n) ℝ := Matrix.single i ε (1 : ℝ)
+
 theorem jetBasis_def (i : Fin m) (ε : Fin n) : jetBasis i ε = Matrix.single i ε (1 : ℝ) := rfl
+
 @[simp, grind =] theorem jetBasis_apply (i : Fin m) (ε : Fin n) (r : Fin m) (c : Fin n) :
     jetBasis i ε r c = if i = r ∧ ε = c then 1 else 0 := rfl
 
@@ -85,15 +87,20 @@ variable (g : Matrix (Fin m) (Fin n) ℝ → ℝ) (z : Matrix (Fin m) (Fin n) �
 /-- First jet partial derivative `∂g / ∂z^i_ε` of `g : Matrix (Fin m) (Fin n) ℝ → ℝ` at `z`. -/
 noncomputable def jetPartialDeriv (i : Fin m) (ε : Fin n) : ℝ :=
   fderiv ℝ g z (Matrix.single i ε 1)
+
 theorem jetPartialDeriv_def :
     jetPartialDeriv g z = fun i ε ↦ fderiv ℝ g z (Matrix.single i ε 1) := rfl
+
 @[simp, grind =] theorem jetPartialDeriv_apply (i : Fin m) (ε : Fin n) :
     jetPartialDeriv g z i ε = fderiv ℝ g z (Matrix.single i ε 1) := rfl
+
 /-- Second jet partial derivative `∂²g / (∂z^j_η ∂z^i_ε)` of `g` at `z`. -/
 noncomputable def jetPartialDeriv2 (i : Fin m) (ε : Fin n) (j : Fin m) (η : Fin n) : ℝ :=
   fderiv ℝ (fun w ↦ jetPartialDeriv g w i ε) z (Matrix.single j η 1)
+
 theorem jetPartialDeriv2_def (i : Fin m) (ε : Fin n) : jetPartialDeriv2 g z i ε = fun j η ↦
     fderiv ℝ (fun w ↦ jetPartialDeriv g w i ε) z (Matrix.single j η 1) := rfl
+
 @[simp, grind =] theorem jetPartialDeriv2_apply (i : Fin m) (ε : Fin n) (j : Fin m) (η : Fin n) :
     jetPartialDeriv2 g z i ε j η =
       fderiv ℝ (fun w ↦ fderiv ℝ g w (Matrix.single i ε 1)) z (Matrix.single j η 1) := rfl
@@ -105,15 +112,20 @@ variable (ℱ : EuclideanSpace ℝ (Fin m) → Matrix (Fin m) (Fin n) ℝ → �
 /-- Position partial derivative `∂ℱ / ∂x̃^i` of a position-jet density `ℱ(p, z)` at `(p, z)`. -/
 noncomputable def posPartialDeriv (i : Fin m) : ℝ :=
   fderiv ℝ (fun q ↦ ℱ q z) p (EuclideanSpace.single i 1)
+
 theorem posPartialDeriv_def :
     posPartialDeriv ℱ p z = fun i ↦ fderiv ℝ (fun q ↦ ℱ q z) p (EuclideanSpace.single i 1) := rfl
+
 @[simp, grind =] theorem posPartialDeriv_apply (i : Fin m) :
     posPartialDeriv ℱ p z i = fderiv ℝ (fun q ↦ ℱ q z) p (EuclideanSpace.single i 1) := rfl
+
 /-- Mixed position-jet partial derivative `∂²ℱ / (∂x̃^j ∂z^i_ε)` of `ℱ(p, z)` at `(p, z)`. -/
 noncomputable def jetPosPartialDeriv (i : Fin m) (ε : Fin n) (j : Fin m) : ℝ :=
   fderiv ℝ (fun q ↦ jetPartialDeriv (ℱ q) z i ε) p (EuclideanSpace.single j 1)
+
 theorem jetPosPartialDeriv_def (i : Fin m) (ε : Fin n) : jetPosPartialDeriv ℱ p z i ε = fun j ↦
     fderiv ℝ (fun q ↦ jetPartialDeriv (ℱ q) z i ε) p (EuclideanSpace.single j 1) := rfl
+
 @[simp, grind =] theorem jetPosPartialDeriv_apply (i : Fin m) (ε : Fin n) (j : Fin m) :
     jetPosPartialDeriv ℱ p z i ε j =
       fderiv ℝ (fun q ↦ fderiv ℝ (ℱ q) z (Matrix.single i ε 1)) p (EuclideanSpace.single j 1) :=
@@ -123,11 +135,14 @@ end PosDefs
 private def entryCLM (r : Fin m) (c : Fin n) : Matrix (Fin m) (Fin n) ℝ →L[ℝ] ℝ where
   toFun w := w r c; map_add' _ _ := rfl; map_smul' _ _ := rfl
   cont := (continuous_apply c).comp (continuous_apply r)
+
 private lemma entryCLM_apply (r : Fin m) (c : Fin n) (w : Matrix (Fin m) (Fin n) ℝ) :
     entryCLM r c w = w r c := rfl
+
 private lemma hasFDerivAt_entry (r : Fin m) (c : Fin n) (z : Matrix (Fin m) (Fin n) ℝ) :
     HasFDerivAt (fun w : Matrix (Fin m) (Fin n) ℝ ↦ w r c) (entryCLM r c) z :=
   (entryCLM r c).hasFDerivAt
+
 private lemma contDiffAt_eventually_differentiableAt {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) :
     ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f y := by
@@ -137,11 +152,13 @@ private lemma contDiffAt_eventually_differentiableAt {E : Type*} [NormedAddCommG
 /-- First jet partial derivative of a constant function vanishes. -/
 theorem jetPartialDeriv_const (c : ℝ) (z : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) (ε : Fin n) :
     jetPartialDeriv (fun _ ↦ c) z i ε = 0 := by simp [jetPartialDeriv_apply]
+
 /-- First jet partial derivative of the coordinate projection `w ↦ w r c`. -/
 theorem jetPartialDeriv_entry (z : Matrix (Fin m) (Fin n) ℝ) (r i : Fin m) (c ε : Fin n) :
     jetPartialDeriv (fun w : Matrix (Fin m) (Fin n) ℝ ↦ w r c) z i ε =
       if i = r ∧ ε = c then 1 else 0 := by
   rw [jetPartialDeriv_apply, (hasFDerivAt_entry r c z).fderiv]; exact Matrix.single_apply ..
+
 /-- Constant scalar multiplication rule for `jetPartialDeriv`. -/
 theorem jetPartialDeriv_const_mul (c : ℝ) (g : Matrix (Fin m) (Fin n) ℝ → ℝ)
     (z : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) (ε : Fin n) :
@@ -150,14 +167,17 @@ theorem jetPartialDeriv_const_mul (c : ℝ) (g : Matrix (Fin m) (Fin n) ℝ → 
   · subst hc; simp [jetPartialDeriv_apply]
   · have : Invertible c := invertibleOfNonzero hc
     exact DFunLike.congr_fun (fderiv_const_smul_of_invertible (𝕜 := ℝ) (f := g) (x := z) c) _
+
 /-- Position-independent densities have identically vanishing `posPartialDeriv`. -/
 theorem posPartialDeriv_const (ℱ₀ : Matrix (Fin m) (Fin n) ℝ → ℝ) (p : EuclideanSpace ℝ (Fin m))
     (z : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) : posPartialDeriv (fun _ ↦ ℱ₀) p z i = 0 := by
   simp [posPartialDeriv_apply]
+
 /-- Position-independent densities have identically vanishing `jetPosPartialDeriv`. -/
 theorem jetPosPartialDeriv_const (ℱ₀ : Matrix (Fin m) (Fin n) ℝ → ℝ) (p : EuclideanSpace ℝ (Fin m))
     (z : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) (ε : Fin n) (j : Fin m) :
     jetPosPartialDeriv (fun _ ↦ ℱ₀) p z i ε j = 0 := by simp [jetPosPartialDeriv_apply]
+
 /-- Finite sum rule for `jetPartialDeriv`. -/
 theorem jetPartialDeriv_sum {ι : Type*} (s : Finset ι) {g : ι → Matrix (Fin m) (Fin n) ℝ → ℝ}
     {z : Matrix (Fin m) (Fin n) ℝ} (hg : ∀ k ∈ s, DifferentiableAt ℝ (g k) z)
@@ -192,6 +212,7 @@ theorem jetPartialDeriv_eq_deriv_line (hg : DifferentiableAt ℝ g z) (i : Fin m
   have hg0 : HasFDerivAt g (fderiv ℝ g z) (z + (0 : ℝ) • Matrix.single i ε (1 : ℝ)) := by
     simpa only [zero_smul, add_zero] using hg.hasFDerivAt
   exact (hg0.comp_hasDerivAt 0 (h1.const_add z)).deriv.symm
+
 /-- Relation between `jetPartialDeriv2` and `fderiv ℝ (fderiv ℝ g)`. -/
 theorem jetPartialDeriv2_eq_fderiv2 (hd : DifferentiableAt ℝ (fderiv ℝ g) z)
     (i : Fin m) (ε : Fin n) (j : Fin m) (η : Fin n) :
@@ -199,17 +220,20 @@ theorem jetPartialDeriv2_eq_fderiv2 (hd : DifferentiableAt ℝ (fderiv ℝ g) z)
       fderiv ℝ (fderiv ℝ g) z (Matrix.single j η 1) (Matrix.single i ε 1) :=
   DFunLike.congr_fun ((ContinuousLinearMap.apply ℝ ℝ (Matrix.single i ε (1 : ℝ))).hasFDerivAt.comp
     z hd.hasFDerivAt).fderiv _
+
 /-- Differentiability of `w ↦ jetPartialDeriv g w i ε` at `z` when `g` is `C²` at `z`. -/
 theorem differentiableAt_jetPartialDeriv_of_contDiffAt (hg : ContDiffAt ℝ 2 g z)
     (i : Fin m) (ε : Fin n) : DifferentiableAt ℝ (fun w ↦ jetPartialDeriv g w i ε) z :=
   ((ContinuousLinearMap.apply ℝ ℝ (Matrix.single i ε (1 : ℝ))).hasFDerivAt.comp z
     ((hg.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero).hasFDerivAt).differentiableAt
+
 /-- **Schwarz Symmetry for Second Jet Partials.** For `C²` `g` at `z`, mixed partials commute. -/
 theorem jetPartialDeriv2_comm (hg : ContDiffAt ℝ 2 g z) (i : Fin m) (ε : Fin n) (j : Fin m)
     (η : Fin n) : jetPartialDeriv2 g z i ε j η = jetPartialDeriv2 g z j η i ε := by
   have hd := (hg.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero
   rw [jetPartialDeriv2_eq_fderiv2 hd, jetPartialDeriv2_eq_fderiv2 hd]
   exact (hg.isSymmSndFDerivAt (by simp)).eq _ _
+
 /-- Line derivative evaluation of `jetPartialDeriv2` for a `C²` function. -/
 theorem jetPartialDeriv2_eq_deriv_line (hg : ContDiffAt ℝ 2 g z) (i : Fin m) (ε : Fin n)
     (j : Fin m) (η : Fin n) :
@@ -223,12 +247,14 @@ theorem jetPartialDeriv_add (hg₁ : DifferentiableAt ℝ g₁ z) (hg₂ : Diffe
     jetPartialDeriv (fun w ↦ g₁ w + g₂ w) z i ε =
       jetPartialDeriv g₁ z i ε + jetPartialDeriv g₂ z i ε :=
   DFunLike.congr_fun (hg₁.hasFDerivAt.fun_add hg₂.hasFDerivAt).fderiv _
+
 /-- Difference rule for `jetPartialDeriv`. -/
 theorem jetPartialDeriv_sub (hg₁ : DifferentiableAt ℝ g₁ z) (hg₂ : DifferentiableAt ℝ g₂ z)
     (i : Fin m) (ε : Fin n) :
     jetPartialDeriv (fun w ↦ g₁ w - g₂ w) z i ε =
       jetPartialDeriv g₁ z i ε - jetPartialDeriv g₂ z i ε :=
   DFunLike.congr_fun (hg₁.hasFDerivAt.fun_sub hg₂.hasFDerivAt).fderiv _
+
 /-- Product rule for `jetPartialDeriv`. -/
 theorem jetPartialDeriv_mul (hg₁ : DifferentiableAt ℝ g₁ z) (hg₂ : DifferentiableAt ℝ g₂ z)
     (i : Fin m) (ε : Fin n) :
@@ -236,6 +262,7 @@ theorem jetPartialDeriv_mul (hg₁ : DifferentiableAt ℝ g₁ z) (hg₂ : Diffe
       jetPartialDeriv g₁ z i ε * g₂ z + g₁ z * jetPartialDeriv g₂ z i ε := by
   rw [jetPartialDeriv_apply, (hg₁.hasFDerivAt.fun_mul hg₂.hasFDerivAt).fderiv]
   change g₁ z * jetPartialDeriv g₂ z i ε + g₂ z * jetPartialDeriv g₁ z i ε = _; ring
+
 /-- Quotient rule for `jetPartialDeriv`. -/
 theorem jetPartialDeriv_div (hg₁ : DifferentiableAt ℝ g₁ z) (hg₂ : DifferentiableAt ℝ g₂ z)
     (hz : g₂ z ≠ 0) (i : Fin m) (ε : Fin n) :
@@ -245,10 +272,12 @@ theorem jetPartialDeriv_div (hg₁ : DifferentiableAt ℝ g₁ z) (hg₂ : Diffe
     ((hasDerivAt_inv hz).comp_hasFDerivAt z hg₂.hasFDerivAt).differentiableAt
   rw [show (fun w ↦ g₁ w / g₂ w) = fun w ↦ g₁ w * (g₂ w)⁻¹ from funext fun _ ↦ div_eq_mul_inv _ _,
     jetPartialDeriv_mul hg₁ hinv, jetPartialDeriv_inv hg₂ hz]; field_simp [hz]; ring
+
 /-- Local congruence for `jetPartialDeriv`. -/
 theorem jetPartialDeriv_congr_of_eventuallyEq (heq : g₁ =ᶠ[𝓝 z] g₂) (i : Fin m) (ε : Fin n) :
     jetPartialDeriv g₁ z i ε = jetPartialDeriv g₂ z i ε := by
   simp only [jetPartialDeriv_apply, heq.fderiv_eq]
+
 /-- Local congruence for `jetPartialDeriv2`. -/
 theorem jetPartialDeriv2_congr_of_eventuallyEq (heq : g₁ =ᶠ[𝓝 z] g₂) (i : Fin m) (ε : Fin n)
     (j : Fin m) (η : Fin n) : jetPartialDeriv2 g₁ z i ε j η = jetPartialDeriv2 g₂ z i ε j η := by
@@ -285,10 +314,12 @@ noncomputable def inducedBHJetDensity : ℝ :=
   (volume : Measure (EuclideanSpace ℝ (Fin n))).real (Metric.ball 0 1) /
     (volume : Measure (EuclideanSpace ℝ (Fin n))).real
       {y : EuclideanSpace ℝ (Fin n) | F p (WithLp.toLp 2 (z.mulVec y.ofLp)) < 1}
+
 theorem inducedBHJetDensity_def : inducedBHJetDensity F p z =
     (volume : Measure (EuclideanSpace ℝ (Fin n))).real (Metric.ball 0 1) /
       (volume : Measure (EuclideanSpace ℝ (Fin n))).real
         {y : EuclideanSpace ℝ (Fin n) | F p (WithLp.toLp 2 (z.mulVec y.ofLp)) < 1} := rfl
+
 /-- The induced Busemann--Hausdorff 1-jet density is everywhere nonnegative. -/
 theorem inducedBHJetDensity_nonneg : 0 ≤ inducedBHJetDensity F p z :=
   div_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg
@@ -322,6 +353,7 @@ theorem hasDerivAt_inducedBHJetDensity_one_add_smul (A : Matrix (Fin n) (Fin n) 
   refine ((hasDerivAt_det_one_add_smul A).mul_const _).congr_of_eventuallyEq ?_
   filter_upwards [eventually_det_one_add_smul_pos A] with t ht
   rw [inducedBHJetDensity_mul_right F p z ht.ne', abs_of_pos ht]
+
 /-- Derivative formula for the infinitesimal `GL(n)` variation of `inducedBHJetDensity`. -/
 theorem deriv_inducedBHJetDensity_one_add_smul (A : Matrix (Fin n) (Fin n) ℝ) :
     deriv (fun t : ℝ ↦ inducedBHJetDensity F p (z * (1 + t • A))) 0 =
@@ -333,14 +365,18 @@ section MinkowskiBH
 variable (F₀ : EuclideanSpace ℝ (Fin m) → ℝ) (z : Matrix (Fin m) (Fin n) ℝ)
 /-- Minkowski (position-independent) Busemann--Hausdorff 1-jet volume density associated to `F₀`. -/
 noncomputable def minkowskiBHJetDensity : ℝ := inducedBHJetDensity (fun _ ↦ F₀) 0 z
+
 theorem minkowskiBHJetDensity_def :
     minkowskiBHJetDensity F₀ z = inducedBHJetDensity (fun _ ↦ F₀) 0 z := rfl
+
 /-- The Minkowski Busemann--Hausdorff 1-jet density is everywhere nonnegative. -/
 theorem minkowskiBHJetDensity_nonneg : 0 ≤ minkowskiBHJetDensity F₀ z :=
   inducedBHJetDensity_nonneg (fun _ ↦ F₀) 0 z
+
 /-- For `fun _ ↦ F₀`, `inducedBHJetDensity` is base-independent. -/
 theorem inducedBHJetDensity_const_base (p : EuclideanSpace ℝ (Fin m)) :
     inducedBHJetDensity (fun _ ↦ F₀) p z = minkowskiBHJetDensity F₀ z := rfl
+
 /-- **GL(n)-Equivariance of Minkowski Busemann--Hausdorff 1-Jet Density.** -/
 theorem minkowskiBHJetDensity_mul_right {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.det ≠ 0) :
     minkowskiBHJetDensity F₀ (z * M) = |M.det| * minkowskiBHJetDensity F₀ z :=
@@ -354,13 +390,16 @@ all `M` with `0 < M.det`. -/
 def IsRightGLEquivariantAt (ℱ : Matrix (Fin m) (Fin n) ℝ → ℝ)
     (z : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∀ M : Matrix (Fin n) (Fin n) ℝ, 0 < M.det → ℱ (z * M) = M.det * ℱ z
+
 @[simp, grind =] theorem isRightGLEquivariantAt_iff {ℱ : Matrix (Fin m) (Fin n) ℝ → ℝ}
     {z : Matrix (Fin m) (Fin n) ℝ} : IsRightGLEquivariantAt ℱ z ↔
       ∀ M : Matrix (Fin n) (Fin n) ℝ, 0 < M.det → ℱ (z * M) = M.det * ℱ z := Iff.rfl
+
 /-- A 1-jet density `ℱ` is globally *right `GL⁺(n)`-equivariant* if `IsRightGLEquivariantAt` holds
 at every `z`. -/
 def IsRightGLEquivariant (ℱ : Matrix (Fin m) (Fin n) ℝ → ℝ) : Prop :=
   ∀ z, IsRightGLEquivariantAt ℱ z
+
 @[simp, grind =] theorem isRightGLEquivariant_iff {ℱ : Matrix (Fin m) (Fin n) ℝ → ℝ} :
     IsRightGLEquivariant ℱ ↔
       ∀ z (M : Matrix (Fin n) (Fin n) ℝ), 0 < M.det → ℱ (z * M) = M.det * ℱ z := Iff.rfl
@@ -370,6 +409,7 @@ theorem isRightGLEquivariant_inducedBHJetDensity
     (F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m) → ℝ) (p : EuclideanSpace ℝ (Fin m)) :
     IsRightGLEquivariant (inducedBHJetDensity F p : Matrix (Fin m) (Fin n) ℝ → ℝ) :=
   fun z M hM ↦ by rw [inducedBHJetDensity_mul_right F p z hM.ne', abs_of_pos hM]
+
 /-- Every Minkowski Busemann--Hausdorff 1-jet density is globally right `GL⁺(n)`-equivariant. -/
 theorem isRightGLEquivariant_minkowskiBHJetDensity (F₀ : EuclideanSpace ℝ (Fin m) → ℝ) :
     IsRightGLEquivariant (minkowskiBHJetDensity F₀ : Matrix (Fin m) (Fin n) ℝ → ℝ) :=
@@ -383,6 +423,7 @@ theorem jetAreaElement_mul_right (z : Matrix (Fin m) (Fin n) ℝ) (M : Matrix (F
     Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose,
     show M.det * ((zᵀ * z).det * M.det) = M.det ^ 2 * (zᵀ * z).det by ring,
     Real.sqrt_mul (sq_nonneg M.det), Real.sqrt_sq_eq_abs]
+
 /-- The Euclidean area element `jetAreaElement` is globally right `GL⁺(n)`-equivariant. -/
 theorem isRightGLEquivariant_jetAreaElement :
     IsRightGLEquivariant (jetAreaElement : Matrix (Fin m) (Fin n) ℝ → ℝ) :=
@@ -498,6 +539,7 @@ theorem sum_jetPartialDeriv2_mul_partialDeriv2_col_eq_zero
   refine Finset.sum_congr rfl fun ε _ ↦ ?_
   rw [Finset.sum_eq_single δ (fun _ _ hη ↦ by simp [hη.symm]) (by simp)]
   simp only [↓reduceIte]; rw [partialDeriv2_comm hφ j δ ε]
+
 /-- **Shen's Tangential Vanishing Theorem (Tangent Vector Form).** Contracting with any pushforward
 tangent vector `fderiv ℝ φ x u` vanishes identically. -/
 theorem sum_jetPartialDeriv2_mul_partialDeriv2_fderiv_eq_zero
@@ -530,6 +572,7 @@ noncomputable def shenMeanCurvatureOfDensity (v : EuclideanSpace ℝ (Fin m)) : 
       jetPartialDeriv2 (ℱ (φ x)) z i ε j η * partialDeriv2 φ x j ε η +
     ∑ j : Fin m, ∑ ε : Fin n, jetPosPartialDeriv ℱ (φ x) z i ε j * jacobianMatrix φ x j ε -
     posPartialDeriv ℱ (φ x) z i) * v i
+
 theorem shenMeanCurvatureOfDensity_def (v : EuclideanSpace ℝ (Fin m)) :
     shenMeanCurvatureOfDensity ℱ φ x v = (ℱ (φ x) (jacobianMatrix φ x))⁻¹ * ∑ i : Fin m,
       (∑ j : Fin m, ∑ ε : Fin n, ∑ η : Fin n,
@@ -537,24 +580,29 @@ theorem shenMeanCurvatureOfDensity_def (v : EuclideanSpace ℝ (Fin m)) :
         ∑ j : Fin m, ∑ ε : Fin n,
           jetPosPartialDeriv ℱ (φ x) (jacobianMatrix φ x) i ε j * jacobianMatrix φ x j ε -
         posPartialDeriv ℱ (φ x) (jacobianMatrix φ x) i) * v i := rfl
+
 @[simp] theorem shenMeanCurvatureOfDensity_zero : shenMeanCurvatureOfDensity ℱ φ x 0 = 0 := by
   simp [shenMeanCurvatureOfDensity_def]
+
 /-- Additivity of `shenMeanCurvatureOfDensity` in `v`. -/
 theorem shenMeanCurvatureOfDensity_add (u v : EuclideanSpace ℝ (Fin m)) :
     shenMeanCurvatureOfDensity ℱ φ x (u + v) =
       shenMeanCurvatureOfDensity ℱ φ x u + shenMeanCurvatureOfDensity ℱ φ x v := by
   simp only [shenMeanCurvatureOfDensity_def, PiLp.add_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `shenMeanCurvatureOfDensity` in `v`. -/
 theorem shenMeanCurvatureOfDensity_smul (c : ℝ) (v : EuclideanSpace ℝ (Fin m)) :
     shenMeanCurvatureOfDensity ℱ φ x (c • v) = c * shenMeanCurvatureOfDensity ℱ φ x v := by
   rw [shenMeanCurvatureOfDensity_def, shenMeanCurvatureOfDensity_def, mul_left_comm]
   congr 1; rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by simp only [PiLp.smul_apply, smul_eq_mul]; ring
+
 /-- Shen's mean curvature bundled as an `ℝ`-linear functional. -/
 noncomputable def shenMeanCurvatureLinearMap : EuclideanSpace ℝ (Fin m) →ₗ[ℝ] ℝ where
   toFun := shenMeanCurvatureOfDensity ℱ φ x
   map_add' := shenMeanCurvatureOfDensity_add ℱ φ x
   map_smul' := fun c v ↦ shenMeanCurvatureOfDensity_smul ℱ φ x c v
+
 @[simp, grind =] theorem shenMeanCurvatureLinearMap_apply (v : EuclideanSpace ℝ (Fin m)) :
     shenMeanCurvatureLinearMap ℱ φ x v = shenMeanCurvatureOfDensity ℱ φ x v := rfl
 end GeneralDensity
@@ -567,24 +615,29 @@ variable (ℱ₀ : Matrix (Fin m) (Fin n) ℝ → ℝ)
 noncomputable def minkowskiShenMeanCurvatureOfDensity (v : EuclideanSpace ℝ (Fin m)) : ℝ :=
   (ℱ₀ (jacobianMatrix φ x))⁻¹ * ∑ i : Fin m, (∑ j : Fin m, ∑ ε : Fin n, ∑ η : Fin n,
     jetPartialDeriv2 ℱ₀ (jacobianMatrix φ x) i ε j η * partialDeriv2 φ x j ε η) * v i
+
 theorem minkowskiShenMeanCurvatureOfDensity_def (v : EuclideanSpace ℝ (Fin m)) :
     minkowskiShenMeanCurvatureOfDensity ℱ₀ φ x v = (ℱ₀ (jacobianMatrix φ x))⁻¹ * ∑ i : Fin m,
       (∑ j : Fin m, ∑ ε : Fin n, ∑ η : Fin n,
         jetPartialDeriv2 ℱ₀ (jacobianMatrix φ x) i ε j η * partialDeriv2 φ x j ε η) * v i := rfl
+
 /-- Reduction of `shenMeanCurvatureOfDensity` for a position-independent density `fun _ ↦ ℱ₀`. -/
 theorem shenMeanCurvatureOfDensity_const (v : EuclideanSpace ℝ (Fin m)) :
     shenMeanCurvatureOfDensity (fun _ ↦ ℱ₀) φ x v =
       minkowskiShenMeanCurvatureOfDensity ℱ₀ φ x v := by
   simp [shenMeanCurvatureOfDensity_def, minkowskiShenMeanCurvatureOfDensity_def]
+
 @[simp] theorem minkowskiShenMeanCurvatureOfDensity_zero :
     minkowskiShenMeanCurvatureOfDensity ℱ₀ φ x 0 = 0 := by
   rw [← shenMeanCurvatureOfDensity_const]; exact shenMeanCurvatureOfDensity_zero _ φ x
+
 /-- Additivity of `minkowskiShenMeanCurvatureOfDensity` in `v`. -/
 theorem minkowskiShenMeanCurvatureOfDensity_add (u v : EuclideanSpace ℝ (Fin m)) :
     minkowskiShenMeanCurvatureOfDensity ℱ₀ φ x (u + v) =
       minkowskiShenMeanCurvatureOfDensity ℱ₀ φ x u +
         minkowskiShenMeanCurvatureOfDensity ℱ₀ φ x v := by
   simp_rw [← shenMeanCurvatureOfDensity_const]; exact shenMeanCurvatureOfDensity_add _ φ x u v
+
 /-- Scalar homogeneity of `minkowskiShenMeanCurvatureOfDensity` in `v`. -/
 theorem minkowskiShenMeanCurvatureOfDensity_smul (c : ℝ) (v : EuclideanSpace ℝ (Fin m)) :
     minkowskiShenMeanCurvatureOfDensity ℱ₀ φ x (c • v) =
@@ -603,6 +656,7 @@ theorem minkowskiShenMeanCurvatureOfDensity_eq_zero_iff_sum (hℱ₀ : ℱ₀ (j
       ∑ i : Fin m, (∑ j : Fin m, ∑ ε : Fin n, ∑ η : Fin n,
         jetPartialDeriv2 ℱ₀ (jacobianMatrix φ x) i ε j η * partialDeriv2 φ x j ε η) * v i = 0 := by
   rw [minkowskiShenMeanCurvatureOfDensity_def, mul_eq_zero, inv_eq_zero]; exact or_iff_right hℱ₀
+
 /-- Local congruence for `minkowskiShenMeanCurvatureOfDensity`. -/
 theorem minkowskiShenMeanCurvatureOfDensity_congr_of_eventuallyEq
     (heq : ℱ₁ =ᶠ[𝓝 (jacobianMatrix φ x)] ℱ₂) (v : EuclideanSpace ℝ (Fin m)) :
@@ -613,6 +667,7 @@ theorem minkowskiShenMeanCurvatureOfDensity_congr_of_eventuallyEq
   congr 1; refine Finset.sum_congr rfl fun i _ ↦ ?_; congr 1
   exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun ε _ ↦
     Finset.sum_congr rfl fun η _ ↦ by rw [jetPartialDeriv2_congr_of_eventuallyEq heq i ε j η]
+
 /-- Column-vector tangential vanishing for `minkowskiShenMeanCurvatureOfDensity`. -/
 theorem minkowskiShenMeanCurvatureOfDensity_col_eq_zero
     (hgl : ∀ᶠ w in 𝓝 (jacobianMatrix φ x), IsRightGLEquivariantAt ℱ₀ w)
@@ -621,6 +676,7 @@ theorem minkowskiShenMeanCurvatureOfDensity_col_eq_zero
       (WithLp.toLp 2 fun i ↦ jacobianMatrix φ x i δ) = 0 := by
   rw [minkowskiShenMeanCurvatureOfDensity_def,
     sum_jetPartialDeriv2_mul_partialDeriv2_col_eq_zero hgl hℱ₀ hφ δ, mul_zero]
+
 /-- Tangential vanishing of `minkowskiShenMeanCurvatureOfDensity` along `fderiv ℝ φ x u`. -/
 theorem minkowskiShenMeanCurvatureOfDensity_fderiv_eq_zero
     (hgl : ∀ᶠ w in 𝓝 (jacobianMatrix φ x), IsRightGLEquivariantAt ℱ₀ w)
@@ -638,18 +694,23 @@ variable (F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m) → ℝ)
 /-- **Shen Mean Curvature.** Mean curvature of `φ` at `x` along `v` with respect to `F`. -/
 noncomputable def shenMeanCurvature (v : EuclideanSpace ℝ (Fin m)) : ℝ :=
   shenMeanCurvatureOfDensity (inducedBHJetDensity F) φ x v
+
 theorem shenMeanCurvature_def (v : EuclideanSpace ℝ (Fin m)) :
     shenMeanCurvature F φ x v = shenMeanCurvatureOfDensity (inducedBHJetDensity F) φ x v := rfl
+
 @[simp] theorem shenMeanCurvature_zero : shenMeanCurvature F φ x 0 = 0 :=
   shenMeanCurvatureOfDensity_zero (inducedBHJetDensity F) φ x
+
 /-- Additivity of `shenMeanCurvature` in `v`. -/
 theorem shenMeanCurvature_add (u v : EuclideanSpace ℝ (Fin m)) :
     shenMeanCurvature F φ x (u + v) = shenMeanCurvature F φ x u + shenMeanCurvature F φ x v :=
   shenMeanCurvatureOfDensity_add (inducedBHJetDensity F) φ x u v
+
 /-- Scalar homogeneity of `shenMeanCurvature` in `v`. -/
 theorem shenMeanCurvature_smul (c : ℝ) (v : EuclideanSpace ℝ (Fin m)) :
     shenMeanCurvature F φ x (c • v) = c * shenMeanCurvature F φ x v :=
   shenMeanCurvatureOfDensity_smul (inducedBHJetDensity F) φ x c v
+
 /-- `φ` is a *Shen minimal immersion at `x`* w.r.t. `F` if it is an immersion at `x` with zero
 Shen mean curvature in every direction `v`. -/
 def IsShenMinimalImmersionAt : Prop := IsImmersionAt φ x ∧ ∀ v, shenMeanCurvature F φ x v = 0
@@ -666,6 +727,7 @@ end FinslerMeanCurvature
 def IsShenMinimalImmersionOn (F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m) → ℝ)
     (φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (U : Set (EuclideanSpace ℝ (Fin n))) : Prop := ∀ x ∈ U, IsShenMinimalImmersionAt F φ x
+
 @[simp, grind =] theorem isShenMinimalImmersionOn_iff
     {F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m) → ℝ}
     {φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)} {U : Set (EuclideanSpace ℝ (Fin n))} :
@@ -681,6 +743,7 @@ theorem shenMeanCurvature_const_base (v : EuclideanSpace ℝ (Fin m)) :
     shenMeanCurvature (fun _ ↦ F₀) φ x v =
       minkowskiShenMeanCurvatureOfDensity (minkowskiBHJetDensity F₀) φ x v :=
   shenMeanCurvatureOfDensity_const (minkowskiBHJetDensity F₀) φ x v
+
 /-- Congruence: if `ℱ₀` agrees with `minkowskiBHJetDensity F₀` near `jacobianMatrix φ x`, then
 `shenMeanCurvature (fun _ ↦ F₀) φ x v = minkowskiShenMeanCurvatureOfDensity ℱ₀ φ x v`. -/
 theorem shenMeanCurvature_eq_minkowski_of_eventuallyEq {ℱ₀ : Matrix (Fin m) (Fin n) ℝ → ℝ}
@@ -689,6 +752,7 @@ theorem shenMeanCurvature_eq_minkowski_of_eventuallyEq {ℱ₀ : Matrix (Fin m) 
     shenMeanCurvature (fun _ ↦ F₀) φ x v = minkowskiShenMeanCurvatureOfDensity ℱ₀ φ x v := by
   rw [shenMeanCurvature_const_base]
   exact minkowskiShenMeanCurvatureOfDensity_congr_of_eventuallyEq heq.symm v
+
 /-- Tangential vanishing of `shenMeanCurvature` in any Minkowski space. -/
 theorem shenMeanCurvature_const_base_fderiv_eq_zero
     (hℱ : ContDiffAt ℝ 2 (minkowskiBHJetDensity F₀) (jacobianMatrix φ x))
@@ -764,12 +828,14 @@ theorem isShenMinimalImmersionOn_affine (F₀ : EuclideanSpace ℝ (Fin m) → �
 def paraboloidMap (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 fun i : Fin 3 ↦ match i with
     | ⟨0, _⟩ => x 0 | ⟨1, _⟩ => x 1 | ⟨2, _⟩ => x 0 ^ 2 + x 1 ^ 2
+
 theorem paraboloidMap_def (x : EuclideanSpace ℝ (Fin 2)) :
     paraboloidMap x = WithLp.toLp 2 (fun i : Fin 3 ↦ match i with
       | ⟨0, _⟩ => x 0 | ⟨1, _⟩ => x 1 | ⟨2, _⟩ => x 0 ^ 2 + x 1 ^ 2) := rfl
 
 private def stdHorizJet : Matrix (Fin 3) (Fin 2) ℝ :=
   Matrix.of fun i ε ↦ if i.val = ε.val then 1 else 0
+
 private lemma stdHorizJet_inj : Function.Injective stdHorizJet.mulVec := by
   intro u v huv; have h0 := congrFun huv 0; have h1 := congrFun huv 1
   simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, stdHorizJet, Matrix.of_apply,
@@ -869,6 +935,7 @@ theorem paraboloid_minkowskiShenMeanCurvature_eq_four :
   simp_rw [partialDeriv2_paraboloidMap_zero]; rw [Fin.sum_univ_three]
   simp only [Fin.reduceEq, false_and, ↓reduceIte, mul_zero, Finset.sum_const_zero, zero_add,
     true_and, Fin.sum_univ_two, add_zero, jetPartialDeriv2_jetAreaElement_stdHorizJet]; norm_num
+
 /-- **Negative Witness.** `paraboloidMap` has nonzero Euclidean Shen mean curvature at `0`. -/
 theorem paraboloid_minkowskiShenMeanCurvature_ne_zero :
     minkowskiShenMeanCurvatureOfDensity (jetAreaElement : Matrix (Fin 3) (Fin 2) ℝ → ℝ)

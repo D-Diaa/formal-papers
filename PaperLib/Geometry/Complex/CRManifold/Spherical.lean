@@ -46,6 +46,7 @@ local notation:max "Euclid3" => EuclideanSpace ℝ (Fin 3)
 /-- Continuous linear equivalence identifying `TangentSpace (𝓡 3) p` with `ℝ³`. -/
 def tangentEquivEuclid (p : CRHeisenberg 1) : TangentSpace (𝓡 3) p ≃L[ℝ] Euclid3 :=
   ContinuousLinearEquiv.refl ℝ Euclid3
+
 /-- Manifold vector derivative of `euclidCoords 1` equals `tangentEquivEuclid p`. -/
 theorem mvfderiv_euclidCoords_one (p : CRHeisenberg 1) (v : TangentSpace (𝓡 3) p) :
     mvfderiv (𝓡 3) (euclidCoords 1) p v = tangentEquivEuclid p v :=
@@ -126,20 +127,25 @@ private lemma mfderiv_contactModelDiffeomorph_apply (p : CRHeisenberg 1)
 /-- Left-invariant horizontal tangent vector `X(p) = ∂_x|_p + 2 y ∂_t|_p` on `CRHeisenberg 1`. -/
 def leftXTangent (p : CRHeisenberg 1) : TangentSpace (𝓡 3) p := (tangentEquivEuclid p).symm
   (EuclideanSpace.single 0 (1 : ℝ) + (2 * p.zCoord.im) • EuclideanSpace.single 2 (1 : ℝ))
+
 @[simp] theorem tangentEquivEuclid_leftXTangent (p : CRHeisenberg 1) :
     tangentEquivEuclid p (leftXTangent p) =
       EuclideanSpace.single 0 (1 : ℝ) + (2 * p.zCoord.im) • EuclideanSpace.single 2 (1 : ℝ) :=
   (tangentEquivEuclid p).apply_symm_apply _
+
 /-- Left-invariant horizontal tangent vector `Y(p) = ∂_y|_p - 2 x ∂_t|_p` on `CRHeisenberg 1`. -/
 def leftYTangent (p : CRHeisenberg 1) : TangentSpace (𝓡 3) p := (tangentEquivEuclid p).symm
   (EuclideanSpace.single 1 (1 : ℝ) - (2 * p.zCoord.re) • EuclideanSpace.single 2 (1 : ℝ))
+
 @[simp] theorem tangentEquivEuclid_leftYTangent (p : CRHeisenberg 1) :
     tangentEquivEuclid p (leftYTangent p) =
       EuclideanSpace.single 1 (1 : ℝ) - (2 * p.zCoord.re) • EuclideanSpace.single 2 (1 : ℝ) :=
   (tangentEquivEuclid p).apply_symm_apply _
+
 /-- Bi-invariant vertical Reeb tangent vector `T(p) = ∂_t|_p` on `CRHeisenberg 1`. -/
 def vertTTangent (p : CRHeisenberg 1) : TangentSpace (𝓡 3) p :=
   (tangentEquivEuclid p).symm (EuclideanSpace.single 2 (1 : ℝ))
+
 @[simp] theorem tangentEquivEuclid_vertTTangent (p : CRHeisenberg 1) :
     tangentEquivEuclid p (vertTTangent p) = EuclideanSpace.single 2 (1 : ℝ) :=
   (tangentEquivEuclid p).apply_symm_apply _
@@ -148,6 +154,7 @@ def vertTTangent (p : CRHeisenberg 1) : TangentSpace (𝓡 3) p :=
 def standardContactForm : SmoothForm (𝓡 3) (CRHeisenberg 1) ℝ 1 :=
   SmoothForm.mpullback contactModelDiffeomorph contactModelDiffeomorph.contMDiff
     TauCeti.standardContactForm
+
 /-- Coordinate evaluation of `CRHeisenberg.standardContactForm` at `p = (x + i y, t)`. -/
 @[simp] theorem standardContactForm_apply (p : CRHeisenberg 1) (v : TangentSpace (𝓡 3) p) :
     standardContactForm.1 p ![v] = tangentEquivEuclid p v 2 +
@@ -159,12 +166,15 @@ def standardContactForm : SmoothForm (𝓡 3) (CRHeisenberg 1) ℝ 1 :=
     NormedSpace.fromTangentSpace_symm_apply]
   change _ - (contactModelFun (euclidCoords 1 p)).1 * _ = _
   simp only [contactModelFun, euclidCoords_apply, coords_one_zero]; ring
+
 /-- `CRHeisenberg.standardContactForm` annihilates `leftXTangent p`. -/
 theorem standardContactForm_leftXTangent (p : CRHeisenberg 1) :
     standardContactForm.1 p ![leftXTangent p] = 0 := by simp
+
 /-- `CRHeisenberg.standardContactForm` annihilates `leftYTangent p`. -/
 theorem standardContactForm_leftYTangent (p : CRHeisenberg 1) :
     standardContactForm.1 p ![leftYTangent p] = 0 := by simp
+
 /-- `CRHeisenberg.standardContactForm` evaluates to `1` on the Reeb vector `vertTTangent p`. -/
 theorem standardContactForm_vertTTangent (p : CRHeisenberg 1) :
     standardContactForm.1 p ![vertTTangent p] = 1 := by simp
@@ -181,14 +191,17 @@ theorem mextDeriv_standardContactForm_apply (p : CRHeisenberg 1) (v w : TangentS
     TauCeti.mextDeriv_standardContactForm_apply, mfderiv_contactModelDiffeomorph_apply,
     mfderiv_contactModelDiffeomorph_apply, NormedSpace.fromTangentSpace_symm_apply,
     NormedSpace.fromTangentSpace_symm_apply]; ring
+
 /-- Evaluation `dω_ℍ(X(p), Y(p)) = 4` on the horizontal frame. -/
 @[simp] theorem mextDeriv_standardContactForm_leftXTangent_leftYTangent (p : CRHeisenberg 1) :
     mextDeriv standardContactForm.1 p ![leftXTangent p, leftYTangent p] = 4 := by
   rw [mextDeriv_standardContactForm_apply]; simp
+
 /-- The standard one-form `ω_ℍ = dt + 2(x dy - y dx)` on `CRHeisenberg 1` is a contact form. -/
 theorem isContactForm_standardContactForm : standardContactForm.IsContactForm :=
   (contactModelDiffeomorph.isContactForm_mpullback_iff TauCeti.standardContactForm).mpr
     TauCeti.isContactForm_standardContactForm
+
 /-- Nonvanishing contact volume `ω_ℍ ∧ (dω_ℍ)¹ ≠ 0` on `CRHeisenberg 1`. -/
 theorem wedge_wedgePow_standardContactForm_ne_zero (p : CRHeisenberg 1) :
     (SmoothForm.wedge standardContactForm
@@ -220,15 +233,19 @@ private lemma contMDiff_of_euclid {V : Π p : CRHeisenberg 1, TangentSpace (𝓡
 /-- The global real-analytic `(1, 0)` generator `Z(p) = (1/2)(1 ⊗ X(p) - i ⊗ Y(p))`. -/
 def standardCRGenerator (p : CRHeisenberg 1) : ℂ ⊗[ℝ] TangentSpace (𝓡 3) p :=
   (2⁻¹ : ℝ) • ((1 : ℂ) ⊗ₜ[ℝ] leftXTangent p - Complex.I ⊗ₜ[ℝ] leftYTangent p)
+
 /-- Definitional formula for `CRHeisenberg.standardCRGenerator`. -/
 theorem standardCRGenerator_def (p : CRHeisenberg 1) : standardCRGenerator p =
     (2⁻¹ : ℝ) • ((1 : ℂ) ⊗ₜ[ℝ] leftXTangent p - Complex.I ⊗ₜ[ℝ] leftYTangent p) := (rfl)
+
 @[simp] theorem realPart_standardCRGenerator (p : CRHeisenberg 1) :
     realPart (TangentSpace (𝓡 3) p) (standardCRGenerator p) = (2⁻¹ : ℝ) • leftXTangent p := by
   simp [standardCRGenerator_def]
+
 @[simp] theorem imaginaryPart_standardCRGenerator (p : CRHeisenberg 1) :
     imaginaryPart (TangentSpace (𝓡 3) p) (standardCRGenerator p) = -(2⁻¹ : ℝ) • leftYTangent p := by
   simp [standardCRGenerator_def]
+
 /-- The `(1, 0)` generator `standardCRGenerator p` vanishes nowhere on `CRHeisenberg 1`. -/
 theorem standardCRGenerator_ne_zero (p : CRHeisenberg 1) : standardCRGenerator p ≠ 0 := fun h ↦ by
   have h0 : tangentEquivEuclid p (realPart (TangentSpace (𝓡 3) p) (standardCRGenerator p)) 0 =
@@ -292,9 +309,11 @@ def standardCRStructure : CRManifold.CRStructure (𝓡 3) (CRHeisenberg 1) ω 1 
       fun _ ↦ (contMDiff_imaginaryPart_standardCRGenerator ω).contMDiffOn,
       fun q _ ↦ linearIndependent_unique_iff.mpr (standardCRGenerator_ne_zero q),
       fun _ _ ↦ by rw [Set.range_const]⟩)
+
 @[simp] theorem standardCRStructure_dist (p : CRHeisenberg 1) :
     standardCRStructure.dist p = Submodule.span ℂ {standardCRGenerator p} := by
   unfold standardCRStructure; rw [CRManifold.CRStructure.mkOfRankOne_dist]
+
 @[simp] theorem standardCRStructure_conjDist (p : CRHeisenberg 1) : standardCRStructure.conjDist p =
     Submodule.span ℂ {tmulConj (TangentSpace (𝓡 3) p) (standardCRGenerator p)} := by
   ext w; rw [CRManifold.CRStructure.mem_conjDist_iff, standardCRStructure_dist,
@@ -344,6 +363,7 @@ theorem realDistribution_standardCRStructure_ofLe_eq_kerDistribution {k : ℕ∞
   rw [← realDistribution_standardCRStructure_eq_kerDistribution]; funext p
   rw [CRManifold.CRStructure.realDistribution_def, CRManifold.CRStructure.ofLe_dist,
     ← CRManifold.CRStructure.realDistribution_def]
+
 /-- For every `hk : k ≤ ω`, `standardCRStructure.ofLe hk` is strictly pseudoconvex. -/
 theorem isStrictlyPseudoconvex_standardCRStructure_ofLe {k : ℕ∞ω} (hk : k ≤ ω) :
     (standardCRStructure.ofLe hk).IsStrictlyPseudoconvex := by
@@ -353,6 +373,7 @@ theorem isStrictlyPseudoconvex_standardCRStructure_ofLe {k : ℕ∞ω} (hk : k �
   rw [CRManifold.CRStructure.isStrictlyPseudoconvex_iff]
   refine ⟨by simp, ⟨?_, hcd.ne_top, hcd.bijective_distributionLeviForm⟩⟩
   simpa using (standardCRStructure.ofLe hk).isContMDiffDistribution_realDistribution
+
 /-- The standard real-analytic CR structure on `CRHeisenberg 1` is strictly pseudoconvex. -/
 theorem isStrictlyPseudoconvex_standardCRStructure : standardCRStructure.IsStrictlyPseudoconvex :=
   (show standardCRStructure.ofLe le_rfl = standardCRStructure by ext p : 2; simp) ▸
@@ -414,6 +435,7 @@ theorem isCRFunctionOn_standardCRStructure_iff {U : Set (CRHeisenberg 1)} (hU : 
   refine ⟨fun h ↦ h _ (Submodule.mem_span_singleton_self _), fun h w hw ↦ ?_⟩
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
   rw [CRManifold.complexDirDeriv_smul_left, h, mul_zero]
+
 /-- Global CR functions on `CRHeisenberg 1` coincide with `IsAnalyticCRFunctionOn Set.univ`. -/
 theorem isCRFunction_standardCRStructure_iff {f : CRHeisenberg 1 → ℂ} :
     CRManifold.IsCRFunction (𝓡 3) standardCRStructure f ↔ IsAnalyticCRFunctionOn Set.univ f := by
@@ -475,6 +497,7 @@ theorem isCRMapOn_standardCRStructure_iff {U : Set (CRHeisenberg 1)} (hU : IsOpe
       Submodule.span_singleton_le_iff_mem,
       complexMfderiv_standardCRGenerator_of_isAnalyticCRMapOn hg hU hp]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
+
 /-- Global CR self-maps of `CRHeisenberg 1` coincide with `IsAnalyticCRMapOn Set.univ`. -/
 theorem isCRMap_standardCRStructure_iff {g : CRHeisenberg 1 → CRHeisenberg 1} :
     CRManifold.IsCRMap (𝓡 3) (𝓡 3) standardCRStructure standardCRStructure g ↔
@@ -558,10 +581,12 @@ variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ Euclid3 H}
 /-- Every point `x : M` belongs to the source of at least one chart in `A`. -/
 theorem exists_mem_source (A : SphericalCRAtlas I M k ι) (x : M) :
     ∃ i : ι, x ∈ (A.chart i).source := mem_iUnion.mp (A.cover.symm ▸ mem_univ x)
+
 /-- Overlap transition `C^k` partial diffeomorphism `(A.chart i).symm.trans (A.chart j)`. -/
 def transitionPartialDiffeomorph (A : SphericalCRAtlas I M k ι) (i j : ι) :
     PartialDiffeomorph (𝓡 3) (𝓡 3) (CRHeisenberg 1) (CRHeisenberg 1) k :=
   (A.chart i).symm.trans (A.chart j)
+
 /-- Image of `(A.chart i).source ∩ (A.chart j).source` under `A.chart i`. -/
 theorem image_source_inter_eq (A : SphericalCRAtlas I M k ι) (i j : ι) :
     (A.chart i) '' ((A.chart i).source ∩ (A.chart j).source) =
@@ -570,6 +595,7 @@ theorem image_source_inter_eq (A : SphericalCRAtlas I M k ι) (i j : ι) :
     ⟨by simpa [(A.chart i).left_inv hxi] using hxj, (A.chart i).map_source hxi⟩,
     fun ⟨hpj, hpi⟩ ↦ ⟨(A.chart i).symm p, ⟨(A.chart i).map_target hpi, hpj⟩,
       (A.chart i).right_inv hpi⟩⟩
+
 /-- Openness of `(A.chart i).symm ⁻¹' (A.chart j).source ∩ (A.chart i).target`. -/
 theorem isOpen_overlap (A : SphericalCRAtlas I M k ι) (i j : ι) :
     IsOpen ((A.chart i).symm ⁻¹' (A.chart j).source ∩ (A.chart i).target) := by
@@ -654,17 +680,20 @@ def inducedDist (A : SphericalCRAtlas I M k ι) (x : M) : Submodule ℂ (ℂ ⊗
   ⨅ (i : ι) (_ : x ∈ (A.chart i).source),
     (CRHeisenberg.standardCRStructure.dist (A.chart i x)).comap
       (complexMfderiv I (𝓡 3) (A.chart i) x)
+
 /-- Definitional formula for `CRManifold.SphericalCRAtlas.inducedDist`. -/
 theorem inducedDist_def (A : SphericalCRAtlas I M k ι) (x : M) : A.inducedDist x =
     ⨅ (i : ι) (_ : x ∈ (A.chart i).source),
       (CRHeisenberg.standardCRStructure.dist (A.chart i x)).comap
         (complexMfderiv I (𝓡 3) (A.chart i) x) := (rfl)
+
 /-- Pullback characterization of `A.inducedDist x` on any chart containing `x` (`k ≠ 0`). -/
 theorem inducedDist_eq_comap (A : SphericalCRAtlas I M k ι) (hk : k ≠ 0) {i : ι} {x : M}
     (hx : x ∈ (A.chart i).source) : A.inducedDist x =
       (CRHeisenberg.standardCRStructure.dist (A.chart i x)).comap
         (complexMfderiv I (𝓡 3) (A.chart i) x) :=
   le_antisymm (iInf₂_le i hx) (le_iInf₂ fun _ hj ↦ (A.comap_dist_eq_of_mem_source hk hx hj).le)
+
 /-- Pushforward characterization of `A.inducedDist x` on any chart containing `x` (`k ≠ 0`). -/
 theorem map_inducedDist_eq (A : SphericalCRAtlas I M k ι) (hk : k ≠ 0) {i : ι} {x : M}
     (hx : x ∈ (A.chart i).source) :
@@ -741,9 +770,11 @@ def inducedCRStructure (A : SphericalCRAtlas I M k ι) (hk' : 1 ≤ k') (hkk' : 
     exact ((A.chart i).bijective_complexMfderiv hk0 hx).injective (by
       simpa using Submodule.disjoint_def.mp
         (CRHeisenberg.standardCRStructure.disjoint_conj (A.chart i x)) _ hu' hconj')
+
 @[simp] theorem inducedCRStructure_dist (A : SphericalCRAtlas I M k ι) (hk' : 1 ≤ k')
     (hkk' : k' + 1 ≤ k) : (A.inducedCRStructure hk' hkk').dist = A.inducedDist := by
   unfold inducedCRStructure; rw [CRStructure.mkOfRankOne_dist]
+
 /-- Every chart `A.chart i` pushes forward `(A.inducedCRStructure hk' hkk').dist x` onto
 `CRHeisenberg.standardCRStructure.dist (A.chart i x)`. -/
 theorem map_inducedCRStructure_dist (A : SphericalCRAtlas I M k ι) (hk' : 1 ≤ k')
@@ -752,6 +783,7 @@ theorem map_inducedCRStructure_dist (A : SphericalCRAtlas I M k ι) (hk' : 1 ≤
       CRHeisenberg.standardCRStructure.dist (A.chart i x) := by
   rw [A.inducedCRStructure_dist hk' hkk']
   exact A.map_inducedDist_eq (by rintro rfl; simp at hkk') hx
+
 /-- **Uniqueness of the induced CR structure** carried into `standardCRStructure` by `A`. -/
 theorem eq_inducedCRStructure_of_map_dist_eq (A : SphericalCRAtlas I M k ι) (hk' : 1 ≤ k')
     (hkk' : k' + 1 ≤ k) {V : CRStructure I M k' 1}
@@ -763,6 +795,7 @@ theorem eq_inducedCRStructure_of_map_dist_eq (A : SphericalCRAtlas I M k ι) (hk
   ext x : 2; obtain ⟨i, hx⟩ := A.exists_mem_source x
   apply Submodule.map_injective_of_injective ((A.chart i).bijective_complexMfderiv hk0 hx).injective
   rw [hV i x hx, A.map_inducedCRStructure_dist hk' hkk' i hx]
+
 /-- **Existence and uniqueness of the CR structure induced by a spherical CR atlas**. -/
 theorem existsUnique_crStructure (A : SphericalCRAtlas I M k ι) (hk' : 1 ≤ k')
     (hkk' : k' + 1 ≤ k) : ∃! V : CRStructure I M k' 1, ∀ i : ι, ∀ x ∈ (A.chart i).source,
@@ -843,8 +876,10 @@ def sphericalCRAtlas (k : ℕ∞ω) :
   chart _ := idPartialDiffeomorph k
   cover := by ext p; simp [idPartialDiffeomorph]
   transition_cr _ _ := IsAnalyticCRMapOn.id _
+
 @[simp] theorem sphericalCRAtlas_chart_apply (k : ℕ∞ω) (u : Unit) (p : CRHeisenberg 1) :
     (sphericalCRAtlas k).chart u p = p := (rfl)
+
 @[simp] theorem sphericalCRAtlas_chart_source (k : ℕ∞ω) (u : Unit) :
     ((sphericalCRAtlas k).chart u).source = Set.univ := (rfl)
 

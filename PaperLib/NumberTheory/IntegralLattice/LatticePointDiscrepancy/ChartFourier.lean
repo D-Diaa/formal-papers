@@ -44,6 +44,7 @@ namespace PaperLib.LatticePointDiscrepancy
 /-! ### 1. Cubic One-Dimensional Integration by Parts and Hessian Determinant Bound -/
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
 
 private noncomputable def partialS (f : E2 × ℝ → ℂ) : E2 × ℝ → ℂ :=

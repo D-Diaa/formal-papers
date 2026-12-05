@@ -555,27 +555,33 @@ noncomputable def boundaryDistExitTime
 @[simp, grind =] lemma scaledBoundaryDistExitTime_apply (c : ℝ)
     (D : Set (EuclideanSpace ℝ (Fin d))) (ω : EuclideanSpace ℝ (Fin d)) :
     scaledBoundaryDistExitTime c D ω = ENNReal.ofReal (c * boundaryDist D ω) := rfl
+
 /-- Evaluation formula for `ProbabilityTheory.boundaryDistExitTime`. -/
 @[simp, grind =] lemma boundaryDistExitTime_apply
     (D : Set (EuclideanSpace ℝ (Fin d))) (ω : EuclideanSpace ℝ (Fin d)) :
     boundaryDistExitTime D ω = ENNReal.ofReal (boundaryDist D ω) := rfl
+
 /-- Unit-scaling specialization of `ProbabilityTheory.scaledBoundaryDistExitTime`. -/
 lemma scaledBoundaryDistExitTime_one :
     scaledBoundaryDistExitTime (d := d) 1 = boundaryDistExitTime := by ext D ω; simp
+
 /-- Measurability of `ProbabilityTheory.scaledBoundaryDistExitTime`. -/
 lemma measurable_scaledBoundaryDistExitTime (c : ℝ) (D : Set (EuclideanSpace ℝ (Fin d))) :
     Measurable (scaledBoundaryDistExitTime c D) :=
   ENNReal.measurable_ofReal.comp ((continuous_const.mul (continuous_boundaryDist D)).measurable)
+
 /-- Measurability of `ProbabilityTheory.boundaryDistExitTime`. -/
 lemma measurable_boundaryDistExitTime (D : Set (EuclideanSpace ℝ (Fin d))) :
     Measurable (boundaryDistExitTime D) := by
   rw [← scaledBoundaryDistExitTime_one]; exact measurable_scaledBoundaryDistExitTime 1 D
+
 /-- Positivity of `ProbabilityTheory.scaledBoundaryDistExitTime` at the origin of the unit ball. -/
 lemma scaledBoundaryDistExitTime_unitBall_zero_pos (hd : 1 ≤ d) {c : ℝ} (hc : 0 < c) :
     0 < scaledBoundaryDistExitTime c (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1) 0 := by
   have := nontrivial_euclideanSpace_of_one_le hd
   rw [scaledBoundaryDistExitTime_apply, boundaryDist_ball_self 0 zero_lt_one, mul_one]
   exact ENNReal.ofReal_pos.mpr hc
+
 /-- Positivity of `ProbabilityTheory.boundaryDistExitTime` at the origin of the unit ball. -/
 lemma boundaryDistExitTime_unitBall_zero_pos (hd : 1 ≤ d) :
     0 < boundaryDistExitTime (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1) 0 := by
@@ -805,6 +811,7 @@ noncomputable def coneSpectralWitnessKernel
 @[simp, grind =] lemma coneSpectralWitnessKernelScaled_apply (eig : ℝ)
     (D : Set (EuclideanSpace ℝ (Fin d))) (t : ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     coneSpectralWitnessKernelScaled eig D t x y = spectralModelKernel D 1 eig 1 t x y := rfl
+
 /-- Evaluation formula for `ProbabilityTheory.coneSpectralWitnessKernel`. -/
 @[simp, grind =] lemma coneSpectralWitnessKernel_apply
     (D : Set (EuclideanSpace ℝ (Fin d))) (t : ℝ) (x y : EuclideanSpace ℝ (Fin d)) :

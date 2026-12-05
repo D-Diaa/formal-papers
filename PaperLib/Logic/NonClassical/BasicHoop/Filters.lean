@@ -105,11 +105,14 @@ lemma isMaximalFilter_iff {F : Set L} :
 
 /-- Every maximal filter of a BL-algebra is a proper filter. -/
 lemma IsMaximalFilter.isProperFilter {F : Set L} (hF : IsMaximalFilter F) : IsProperFilter F := hF.1
+
 /-- Every maximal filter of a BL-algebra is a filter. -/
 lemma IsMaximalFilter.isFilter {F : Set L} (hF : IsMaximalFilter F) : IsFilter F := hF.1.isFilter
+
 /-- Every maximal filter of a BL-algebra excludes `0`. -/
 lemma IsMaximalFilter.zero_notMem {F : Set L} (hF : IsMaximalFilter F) : (0 : L) ∉ F :=
   hF.1.zero_notMem
+
 /-- Any proper filter containing a maximal filter `F` is equal to `F`. -/
 lemma IsMaximalFilter.eq_of_subset {F G : Set L} (hF : IsMaximalFilter F) (hG : IsProperFilter G)
     (hFG : F ⊆ G) : G = F := hF.2 G hG hFG
@@ -273,8 +276,10 @@ def IsFilter.toZeroFreeSubreduct {F : Set L} (hF : IsFilter F) : ZeroFreeSubredu
 lemma IsFilter.toZeroFreeSubreduct_def {F : Set L} (hF : IsFilter F) :
     IsFilter.toZeroFreeSubreduct hF =
       ⟨F, hF.one_mem, fun ha hb ↦ hF.mul_mem ha hb, fun _ hb ↦ hF.resid_mem_of_mem hb _⟩ := rfl
+
 @[simp, grind =] lemma IsFilter.mem_toZeroFreeSubreduct_iff {F : Set L} (hF : IsFilter F) {x : L} :
     x ∈ IsFilter.toZeroFreeSubreduct hF ↔ x ∈ F := Iff.rfl
+
 @[simp, grind =] lemma IsFilter.coe_toZeroFreeSubreduct {F : Set L} (hF : IsFilter F) :
     (IsFilter.toZeroFreeSubreduct hF : Set L) = F := rfl
 
@@ -349,12 +354,17 @@ instance instPartialOrder : PartialOrder (BLCon L) where
 
 @[grind =]
 lemma le_iff {θ₁ θ₂ : BLCon L} : θ₁ ≤ θ₂ ↔ ∀ a b : L, θ₁.r a b → θ₂.r a b := Iff.rfl
+
 lemma refl (θ : BLCon L) (a : L) : θ.r a a := θ.iseqv.refl a
+
 lemma symm (θ : BLCon L) {a b : L} (h : θ.r a b) : θ.r b a := θ.iseqv.symm h
+
 lemma trans (θ : BLCon L) {a b c : L} (h₁ : θ.r a b) (h₂ : θ.r b c) : θ.r a c :=
   θ.iseqv.trans h₁ h₂
+
 lemma mul (θ : BLCon L) {a₁ a₂ b₁ b₂ : L} (ha : θ.r a₁ a₂) (hb : θ.r b₁ b₂) :
     θ.r (a₁ * b₁) (a₂ * b₂) := θ.mul' ha hb
+
 lemma resid (θ : BLCon L) {a₁ a₂ b₁ b₂ : L} (ha : θ.r a₁ a₂) (hb : θ.r b₁ b₂) :
     θ.r (a₁ ↠ b₁) (a₂ ↠ b₂) := θ.resid' ha hb
 
@@ -379,7 +389,9 @@ theorem neg (θ : BLCon L) {a₁ a₂ : L} (ha : θ.r a₁ a₂) :
 /-- The `1`-congruence class `{a ∈ L | θ.r a 1}` of a BL-algebra congruence `θ`. -/
 @[expose]
 def oneBlock (θ : BLCon L) : Set L := {a : L | θ.r a 1}
+
 lemma oneBlock_def (θ : BLCon L) : θ.oneBlock = {a : L | θ.r a 1} := rfl
+
 @[simp, grind =] lemma mem_oneBlock_iff {θ : BLCon L} {a : L} : a ∈ θ.oneBlock ↔ θ.r a 1 := Iff.rfl
 
 /-- For every congruence `θ : BLCon L`, its `1`-block `θ.oneBlock` is a filter of `L`. -/
@@ -464,6 +476,7 @@ lemma filterOrderIsoCon_def :
 
 @[simp, grind =] lemma filterOrderIsoCon_apply (F : {F : Set L // IsFilter F}) :
     filterOrderIsoCon L F = IsFilter.toBLCon F.2 := rfl
+
 @[simp, grind =] lemma filterOrderIsoCon_symm_apply (θ : BLCon L) :
     (filterOrderIsoCon L).symm θ = ⟨θ.oneBlock, θ.isFilter_oneBlock⟩ := rfl
 
@@ -484,6 +497,7 @@ def radical : Set L := ⋂₀ {M : Set L | IsMaximalFilter M}
 
 variable (L) in
 lemma radical_def : radical L = ⋂₀ {M : Set L | IsMaximalFilter M} := rfl
+
 @[grind =] lemma mem_radical_iff {a : L} :
     a ∈ radical L ↔ ∀ M : Set L, IsMaximalFilter M → a ∈ M := Iff.rfl
 
@@ -730,8 +744,10 @@ lemma equivTrueSliceFilter_def (L : Type*) [BLAlgebra L] :
           left_inv := fun _ ↦ rfl
           right_inv := fun p ↦ Subtype.ext (_root_.Prod.ext p.2.symm rfl) }
         rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) := rfl
+
 @[simp, grind =] lemma equivTrueSliceFilter_apply (L : Type*) [BLAlgebra L] (a : L) :
     equivTrueSliceFilter L a = ⟨(true, a), rfl⟩ := rfl
+
 @[simp, grind =] lemma equivTrueSliceFilter_symm_apply (L : Type*) [BLAlgebra L]
     (p : IsFilter.toZeroFreeSubreduct (isMaximalFilter_trueSliceFilter (L := L)).isFilter) :
     (@BasicHoop.Equiv.symm L _ (BLAlgebra.toBasicHoop L) inferInstance
@@ -758,16 +774,22 @@ def IsFilter (F : Set H) : Prop :=
 lemma isFilter_iff {F : Set H} :
     IsFilter F ↔ (1 : H) ∈ F ∧ (∀ ⦃a b : H⦄, a ∈ F → b ∈ F → a * b ∈ F) ∧
       ∀ ⦃a b : H⦄, a ∈ F → a ≤ b → b ∈ F := Iff.rfl
+
 lemma IsFilter.one_mem {F : Set H} (hF : IsFilter F) : (1 : H) ∈ F := hF.1
+
 lemma IsFilter.mul_mem {F : Set H} (hF : IsFilter F) {a b : H} (ha : a ∈ F) (hb : b ∈ F) :
     a * b ∈ F := hF.2.1 ha hb
+
 lemma IsFilter.mem_of_le {F : Set H} (hF : IsFilter F) {a b : H} (ha : a ∈ F) (hab : a ≤ b) :
     b ∈ F := hF.2.2 ha hab
+
 lemma IsFilter.mp {F : Set H} (hF : IsFilter F) {a b : H} (ha : a ∈ F) (hab : a ↠ b ∈ F) :
     b ∈ F := hF.mem_of_le (hF.mul_mem ha hab) (mul_resid_le a b)
+
 /-- Every filter of a basic hoop is closed under lattice meet `⊓`. -/
 theorem IsFilter.inf_mem {F : Set H} (hF : IsFilter F) {a b : H} (ha : a ∈ F) (hb : b ∈ F) :
     a ⊓ b ∈ F := hF.mem_of_le (hF.mul_mem ha hb) (mul_le_inf a b)
+
 /-- In a filter `F` of a basic hoop, if `a ∈ F`, then `b ↠ a ∈ F` for every `b ∈ H`. -/
 theorem IsFilter.resid_mem_of_mem {F : Set H} (hF : IsFilter F) {a : H} (ha : a ∈ F) (b : H) :
     b ↠ a ∈ F := hF.mem_of_le ha (le_resid a b)
@@ -796,7 +818,9 @@ def IsDeductiveFilter (F : Set H) : Prop :=
 @[grind =]
 lemma isDeductiveFilter_iff {F : Set H} :
     IsDeductiveFilter F ↔ (1 : H) ∈ F ∧ ∀ ⦃a b : H⦄, a ∈ F → a ↠ b ∈ F → b ∈ F := Iff.rfl
+
 lemma IsDeductiveFilter.one_mem {F : Set H} (hF : IsDeductiveFilter F) : (1 : H) ∈ F := hF.1
+
 lemma IsDeductiveFilter.mp {F : Set H} (hF : IsDeductiveFilter F) {a b : H} (ha : a ∈ F)
     (hab : a ↠ b ∈ F) : b ∈ F := hF.2 ha hab
 
@@ -820,8 +844,10 @@ def IsFilter.toSubhoop {F : Set H} (hF : IsFilter F) : Subhoop H where
 lemma IsFilter.toSubhoop_def {F : Set H} (hF : IsFilter F) :
     hF.toSubhoop =
       ⟨F, hF.one_mem, fun ha hb ↦ hF.mul_mem ha hb, fun _ hb ↦ hF.resid_mem_of_mem hb _⟩ := rfl
+
 @[simp, grind =] lemma IsFilter.mem_toSubhoop_iff {F : Set H} (hF : IsFilter F) {x : H} :
     x ∈ hF.toSubhoop ↔ x ∈ F := Iff.rfl
+
 @[simp, grind =] lemma IsFilter.coe_toSubhoop {F : Set H} (hF : IsFilter F) :
     (hF.toSubhoop : Set H) = F := rfl
 
@@ -832,6 +858,7 @@ def filterGen (X : Set H) : Set H :=
 
 lemma filterGen_def (X : Set H) :
     filterGen X = {a : H | ∃ l : List H, (∀ x ∈ l, x ∈ X) ∧ l.prod ≤ a} := rfl
+
 @[grind =] lemma mem_filterGen_iff {X : Set H} {a : H} :
     a ∈ filterGen X ↔ ∃ l : List H, (∀ x ∈ l, x ∈ X) ∧ l.prod ≤ a := Iff.rfl
 

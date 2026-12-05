@@ -347,18 +347,24 @@ instance instNeg : Neg (DeligneTwoCocycle I U Γ) where
         exact Γ.neg_mem (C.overlap_four α β γ δ x) }
 
 @[simp] theorem zero_B (α : ι) : (0 : DeligneTwoCocycle I U Γ).B α = 0 := by rfl
+
 @[simp] theorem zero_Λ (α β : ι) : (0 : DeligneTwoCocycle I U Γ).Λ α β = 0 := by rfl
+
 @[simp] theorem zero_G (α β γ : ι) : (0 : DeligneTwoCocycle I U Γ).G α β γ = 0 := by rfl
 
 @[simp] theorem add_B (C₁ C₂ : DeligneTwoCocycle I U Γ) (α : ι) :
     (C₁ + C₂).B α = C₁.B α + C₂.B α := by rfl
+
 @[simp] theorem add_Λ (C₁ C₂ : DeligneTwoCocycle I U Γ) (α β : ι) :
     (C₁ + C₂).Λ α β = C₁.Λ α β + C₂.Λ α β := by rfl
+
 @[simp] theorem add_G (C₁ C₂ : DeligneTwoCocycle I U Γ) (α β γ : ι) :
     (C₁ + C₂).G α β γ = C₁.G α β γ + C₂.G α β γ := by rfl
 
 @[simp] theorem neg_B (C : DeligneTwoCocycle I U Γ) (α : ι) : (-C).B α = -C.B α := by rfl
+
 @[simp] theorem neg_Λ (C : DeligneTwoCocycle I U Γ) (α β : ι) : (-C).Λ α β = -C.Λ α β := by rfl
+
 @[simp] theorem neg_G (C : DeligneTwoCocycle I U Γ) (α β γ : ι) :
     (-C).G α β γ = -C.G α β γ := by rfl
 
@@ -466,12 +472,17 @@ instance instNeg : Neg (DeligneOneCoboundary I U) where
   neg E := ⟨fun α ↦ -E.η α, fun α β ↦ -E.η₂ α β⟩
 
 @[simp] theorem zero_η (α : ι) : (0 : DeligneOneCoboundary I U).η α = 0 := by rfl
+
 @[simp] theorem zero_η₂ (α β : ι) : (0 : DeligneOneCoboundary I U).η₂ α β = 0 := by rfl
+
 @[simp] theorem add_η (E₁ E₂ : DeligneOneCoboundary I U) (α : ι) :
     (E₁ + E₂).η α = E₁.η α + E₂.η α := by rfl
+
 @[simp] theorem add_η₂ (E₁ E₂ : DeligneOneCoboundary I U) (α β : ι) :
     (E₁ + E₂).η₂ α β = E₁.η₂ α β + E₂.η₂ α β := by rfl
+
 @[simp] theorem neg_η (E : DeligneOneCoboundary I U) (α : ι) : (-E).η α = -E.η α := by rfl
+
 @[simp] theorem neg_η₂ (E : DeligneOneCoboundary I U) (α β : ι) :
     (-E).η₂ α β = -E.η₂ α β := by rfl
 

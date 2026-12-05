@@ -439,12 +439,16 @@ theorem ofFischer_injective :
 
 /-- Zero element of `FischerSpace σ 𝕜`. -/
 noncomputable instance instZero : Zero (FischerSpace σ 𝕜) := ⟨⟨0⟩⟩
+
 /-- Addition on `FischerSpace σ 𝕜` inherited from `MvPolynomial`. -/
 noncomputable instance instAdd : Add (FischerSpace σ 𝕜) := ⟨fun u v ↦ ⟨u.1 + v.1⟩⟩
+
 /-- Negation on `FischerSpace σ 𝕜` inherited from `MvPolynomial`. -/
 noncomputable instance instNeg : Neg (FischerSpace σ 𝕜) := ⟨fun u ↦ ⟨-u.1⟩⟩
+
 /-- Subtraction on `FischerSpace σ 𝕜` inherited from `MvPolynomial`. -/
 noncomputable instance instSub : Sub (FischerSpace σ 𝕜) := ⟨fun u v ↦ ⟨u.1 - v.1⟩⟩
+
 /-- Scalar multiplication on `FischerSpace σ 𝕜` inherited from `MvPolynomial`. -/
 noncomputable instance instSMul {M : Type*} [SMul M (MvPolynomial σ 𝕜)] :
     SMul M (FischerSpace σ 𝕜) := ⟨fun c u ↦ ⟨c • u.1⟩⟩

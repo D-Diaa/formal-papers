@@ -71,15 +71,18 @@ $\frac{g(s + \delta) - g(s - \delta)}{2\delta}$ of $g : \mathbb{R} \to \mathbb{C
 complex-valued specialization of `symmDiffQuot`. -/
 noncomputable def centralDiff1 (g : ℝ → ℂ) (s δ : ℝ) : ℂ :=
   symmDiffQuot g s δ
+
 /-- Identification of `CentralDifference.centralDiff1` with `symmDiffQuot`. -/
 lemma centralDiff1_eq_symmDiffQuot (g : ℝ → ℂ) (s δ : ℝ) :
     centralDiff1 g s δ = symmDiffQuot g s δ := rfl
+
 /-- Pointwise evaluation of `CentralDifference.centralDiff1`:
 $D_1^\delta g(s) = (g(s + \delta) - g(s - \delta)) / (2\delta)$. -/
 @[simp, grind =] lemma centralDiff1_apply (g : ℝ → ℂ) (s δ : ℝ) :
     centralDiff1 g s δ = (g (s + δ) - g (s - δ)) / ((2 * δ : ℝ) : ℂ) := by
   rw [centralDiff1_eq_symmDiffQuot, symmDiffQuot_apply, Complex.real_smul, Complex.ofReal_inv,
     div_eq_inv_mul]
+
 /-- Function-level unfolding of `CentralDifference.centralDiff1`. -/
 lemma centralDiff1_def (g : ℝ → ℂ) :
     centralDiff1 g = fun s δ ↦ (g (s + δ) - g (s - δ)) / ((2 * δ : ℝ) : ℂ) := by
@@ -89,9 +92,11 @@ lemma centralDiff1_def (g : ℝ → ℂ) :
 $\frac{g(s + \delta) - g(s - \delta)}{2\delta} - g'(s)$ of $g : \mathbb{R} \to \mathbb{C}$. -/
 noncomputable def centralDiff1Rem (g : ℝ → ℂ) (s δ : ℝ) : ℂ :=
   centralDiff1 g s δ - deriv g s
+
 /-- Function-level unfolding of `CentralDifference.centralDiff1Rem`. -/
 lemma centralDiff1Rem_def (g : ℝ → ℂ) :
     centralDiff1Rem g = fun s δ ↦ centralDiff1 g s δ - deriv g s := rfl
+
 /-- Pointwise evaluation of `CentralDifference.centralDiff1Rem`:
 $R_1^\delta g(s) = D_1^\delta g(s) - g'(s)$. -/
 @[simp, grind =] lemma centralDiff1Rem_apply (g : ℝ → ℂ) (s δ : ℝ) :
@@ -102,9 +107,11 @@ $\frac{g(s + \delta) - 2 g(s) + g(s - \delta)}{\delta^2}$ of $g : \mathbb{R} \to
 defined as the complex-valued specialization of `schwarzDiffQuot`. -/
 noncomputable def centralDiff2 (g : ℝ → ℂ) (s δ : ℝ) : ℂ :=
   schwarzDiffQuot g s δ
+
 /-- Identification of `CentralDifference.centralDiff2` with `schwarzDiffQuot`. -/
 lemma centralDiff2_eq_schwarzDiffQuot (g : ℝ → ℂ) (s δ : ℝ) :
     centralDiff2 g s δ = schwarzDiffQuot g s δ := rfl
+
 /-- Pointwise evaluation of `CentralDifference.centralDiff2`:
 $D_2^\delta g(s) = (g(s + \delta) - 2g(s) + g(s - \delta)) / \delta^2$. -/
 @[simp, grind =] lemma centralDiff2_apply (g : ℝ → ℂ) (s δ : ℝ) :
@@ -112,6 +119,7 @@ $D_2^\delta g(s) = (g(s + \delta) - 2g(s) + g(s - \delta)) / \delta^2$. -/
   rw [centralDiff2_eq_schwarzDiffQuot, schwarzDiffQuot_apply, Complex.real_smul, Complex.real_smul,
     Complex.ofReal_inv, Complex.ofReal_ofNat, div_eq_inv_mul]
   ring
+
 /-- Function-level unfolding of `CentralDifference.centralDiff2`. -/
 lemma centralDiff2_def (g : ℝ → ℂ) :
     centralDiff2 g = fun s δ ↦ (g (s + δ) - 2 * g s + g (s - δ)) / ((δ ^ 2 : ℝ) : ℂ) := by
@@ -178,6 +186,7 @@ theorem norm_centralDiff1_le_of_interior {f f' : ℝ → ℂ} {s δ B : ℝ}
   rw [centralDiff1_apply, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_mul,
     abs_of_pos two_pos]
   exact (div_le_iff₀ hpos2).mpr hdiff
+
 /-- Second-order symmetric stencil bound
 $\|f(s + \delta) - 2 f(s) + f(s - \delta)\| \le 2 B \delta^2$ under two bounded interior
 derivatives on $(s - |\delta|, s + |\delta|)$. -/
@@ -384,6 +393,7 @@ def HasBoundedDerivsOn (a b : ℝ) : ℕ → ℝ → (ℝ → ℂ) → Prop
   | 0, B, f => ContinuousOn f (Icc a b) ∧ ∀ r ∈ Icc a b, ‖f r‖ ≤ B
   | k + 1, B, f => ContinuousOn f (Icc a b) ∧ (∀ r ∈ Icc a b, ‖f r‖ ≤ B) ∧
       ∃ f' : ℝ → ℂ, (∀ r ∈ Ioo a b, HasDerivAt f (f' r) r) ∧ HasBoundedDerivsOn a b k B f'
+
 /-- Definitional unfolding of `CentralDifference.HasBoundedDerivsOn` by case analysis on $k$. -/
 lemma hasBoundedDerivsOn_def (a b : ℝ) (k : ℕ) (B : ℝ) (f : ℝ → ℂ) :
     HasBoundedDerivsOn a b k B f = match k with
@@ -391,10 +401,12 @@ lemma hasBoundedDerivsOn_def (a b : ℝ) (k : ℕ) (B : ℝ) (f : ℝ → ℂ) :
       | k' + 1 => ContinuousOn f (Icc a b) ∧ (∀ r ∈ Icc a b, ‖f r‖ ≤ B) ∧
           ∃ f' : ℝ → ℂ, (∀ r ∈ Ioo a b, HasDerivAt f (f' r) r) ∧ HasBoundedDerivsOn a b k' B f' :=
   by cases k <;> rfl
+
 /-- Order-zero characterization of `CentralDifference.HasBoundedDerivsOn`. -/
 @[grind =] theorem hasBoundedDerivsOn_zero_iff {a b B : ℝ} {f : ℝ → ℂ} :
     HasBoundedDerivsOn a b 0 B f ↔ ContinuousOn f (Icc a b) ∧ ∀ r ∈ Icc a b, ‖f r‖ ≤ B :=
   Iff.rfl
+
 /-- Successor-order characterization of `CentralDifference.HasBoundedDerivsOn`. -/
 @[grind =] theorem hasBoundedDerivsOn_succ_iff {a b B : ℝ} {k : ℕ} {f : ℝ → ℂ} :
     HasBoundedDerivsOn a b (k + 1) B f ↔
@@ -408,6 +420,7 @@ theorem HasBoundedDerivsOn.continuousOn {a b B : ℝ} {k : ℕ} {f : ℝ → ℂ
   cases k with
   | zero => exact (hasBoundedDerivsOn_zero_iff.mp hf).1
   | succ _ => exact (hasBoundedDerivsOn_succ_iff.mp hf).1
+
 /-- Norm bound $\|f(r)\| \le B$ on $[a, b]$ from `CentralDifference.HasBoundedDerivsOn`. -/
 theorem HasBoundedDerivsOn.norm_le {a b B : ℝ} {k : ℕ} {f : ℝ → ℂ}
     (hf : HasBoundedDerivsOn a b k B f) {r : ℝ} (hr : r ∈ Icc a b) : ‖f r‖ ≤ B := by

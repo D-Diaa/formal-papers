@@ -89,6 +89,7 @@ noncomputable def SimpleRightModuleClass.ofSimpleModule
 /-- A ring $R$ has infinitely many isomorphism classes of simple right modules if
 `SimpleRightModuleClass R` is infinite. -/
 def HasInfinitelyManySimpleRightModules : Prop := Infinite (SimpleRightModuleClass R)
+
 /-- Definitional unfolding of `HasInfinitelyManySimpleRightModules`. -/
 theorem hasInfinitelyManySimpleRightModules_def :
     HasInfinitelyManySimpleRightModules R = Infinite (SimpleRightModuleClass R) := rfl
@@ -102,9 +103,11 @@ variable {R : Type*} [Ring R]
 /-- Quotient right $R$-module simplicity is equivalent to coatomicity in right ideals of $R$. -/
 theorem isSimpleModule_quotient_iff_isCoatom (m : Submodule Rᵐᵒᵖ R) :
     IsSimpleModule Rᵐᵒᵖ (R ⧸ m) ↔ IsCoatom m := isSimpleModule_iff_isCoatom
+
 /-- Definitional unfolding of the equivalence relation `SimpleRightModuleSetoid`. -/
 theorem SimpleRightModuleSetoid.rel_def (m₁ m₂ : MaximalRightIdeal R) :
     (SimpleRightModuleSetoid R).r m₁ m₂ = Nonempty ((R ⧸ m₁.1) ≃ₗ[Rᵐᵒᵖ] (R ⧸ m₂.1)) := rfl
+
 /-- Two maximal right ideals are related iff their simple right quotient modules are isomorphic. -/
 @[simp, grind =] theorem SimpleRightModuleSetoid.rel_iff (m₁ m₂ : MaximalRightIdeal R) :
     (SimpleRightModuleSetoid R).r m₁ m₂ ↔ Nonempty ((R ⧸ m₁.1) ≃ₗ[Rᵐᵒᵖ] (R ⧸ m₂.1)) := Iff.rfl
@@ -112,19 +115,23 @@ theorem SimpleRightModuleSetoid.rel_def (m₁ m₂ : MaximalRightIdeal R) :
 /-- Canonical projection $\mathfrak{m} \mapsto [R / \mathfrak{m}]$ into `SimpleRightModuleClass`. -/
 def SimpleRightModuleClass.mk (m : MaximalRightIdeal R) : SimpleRightModuleClass R :=
   Quotient.mk (SimpleRightModuleSetoid R) m
+
 /-- Definitional unfolding of `SimpleRightModuleClass.mk`. -/
 theorem SimpleRightModuleClass.mk_def (m : MaximalRightIdeal R) :
     SimpleRightModuleClass.mk m = Quotient.mk (SimpleRightModuleSetoid R) m := rfl
+
 /-- Equality in `SimpleRightModuleClass R` holds iff `R ⧸ m₁` and `R ⧸ m₂` are isomorphic. -/
 @[simp, grind =] theorem SimpleRightModuleClass.mk_eq_mk_iff (m₁ m₂ : MaximalRightIdeal R) :
     SimpleRightModuleClass.mk m₁ = SimpleRightModuleClass.mk m₂ ↔
       Nonempty ((R ⧸ m₁.1) ≃ₗ[Rᵐᵒᵖ] (R ⧸ m₂.1)) := Quotient.eq
+
 /-- Definitional unfolding of `SimpleRightModuleClass.ofSimpleModule`. -/
 theorem SimpleRightModuleClass.ofSimpleModule_def (M : Type*) [AddCommGroup M]
     [Module Rᵐᵒᵖ M] [IsSimpleModule Rᵐᵒᵖ M] :
     SimpleRightModuleClass.ofSimpleModule R M =
       SimpleRightModuleClass.mk
         (exists_maximalRightIdeal_linearEquiv_of_isSimpleModule R M).choose := rfl
+
 /-- `ofSimpleModule R M` equals `mk m` iff `M` is right `R`-linearly isomorphic to `R ⧸ m`. -/
 @[simp, grind =] theorem SimpleRightModuleClass.ofSimpleModule_eq_mk_iff
     (M : Type*) [AddCommGroup M] [Module Rᵐᵒᵖ M] [IsSimpleModule Rᵐᵒᵖ M]
@@ -134,6 +141,7 @@ theorem SimpleRightModuleClass.ofSimpleModule_def (M : Type*) [AddCommGroup M]
   rw [SimpleRightModuleClass.ofSimpleModule_def, SimpleRightModuleClass.mk_eq_mk_iff]
   obtain ⟨e₀⟩ := (exists_maximalRightIdeal_linearEquiv_of_isSimpleModule R M).choose_spec
   exact ⟨fun ⟨e⟩ ↦ ⟨e₀.trans e⟩, fun ⟨e⟩ ↦ ⟨e₀.symm.trans e⟩⟩
+
 /-- `HasInfinitelyManySimpleRightModules R` holds iff `SimpleRightModuleClass R` is infinite. -/
 @[simp, grind =] theorem hasInfinitelyManySimpleRightModules_iff :
     HasInfinitelyManySimpleRightModules R ↔ Infinite (SimpleRightModuleClass R) := Iff.rfl
@@ -171,6 +179,7 @@ def piCoordKernel {ι : Type*} (K : Type*) [Semiring K] (i : ι) :
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun (_ : (ι → K)ᵐᵒᵖ) (_ : ι → K) ↦ rfl
       : (ι → K) →ₛₗ[(Pi.evalRingHom (fun _ : ι ↦ K) i).op] K }
+
 /-- Definitional unfolding of `piCoordKernel`. -/
 theorem piCoordKernel_def {ι : Type*} (K : Type*) [Semiring K] (i : ι) :
     piCoordKernel K i =
@@ -179,6 +188,7 @@ theorem piCoordKernel_def {ι : Type*} (K : Type*) [Semiring K] (i : ι) :
           map_add' := fun _ _ ↦ rfl
           map_smul' := fun (_ : (ι → K)ᵐᵒᵖ) (_ : ι → K) ↦ rfl
           : (ι → K) →ₛₗ[(Pi.evalRingHom (fun _ : ι ↦ K) i).op] K } := rfl
+
 /-- Membership in `piCoordKernel K i` holds iff the `i`-th coordinate `f i` vanishes. -/
 @[simp, grind =] theorem mem_piCoordKernel_iff {ι K : Type*} [Semiring K] {i : ι} {f : ι → K} :
     f ∈ piCoordKernel K i ↔ f i = 0 := Iff.rfl
@@ -201,16 +211,19 @@ noncomputable def quotientPiCoordKernelEquiv {ι : Type*} (K : Type*) [Ring K] (
   map_smul' _ x := by
     obtain ⟨_, rfl⟩ := Submodule.Quotient.mk_surjective _ x
     rfl
+
 /-- Definitional unfolding of `quotientPiCoordKernelEquiv`. -/
 theorem quotientPiCoordKernelEquiv_def {ι : Type*} (K : Type*) [Ring K] (i : ι)
     (x : (ι → K) ⧸ piCoordKernel K i) :
     quotientPiCoordKernelEquiv K i x =
       Quotient.liftOn' x (fun f : ι → K ↦ f i)
         (fun _ _ hab ↦ sub_eq_zero.mp ((Submodule.quotientRel_def _).mp hab)) := rfl
+
 /-- Evaluation of `quotientPiCoordKernelEquiv` on a quotient class `Submodule.Quotient.mk f`. -/
 @[simp, grind =]
 theorem quotientPiCoordKernelEquiv_mk {ι : Type*} (K : Type*) [Ring K] (i : ι) (f : ι → K) :
     quotientPiCoordKernelEquiv K i (Submodule.Quotient.mk f) = f i := rfl
+
 /-- Inverse evaluation of `quotientPiCoordKernelEquiv` via constant functions. -/
 @[simp, grind =]
 theorem quotientPiCoordKernelEquiv_symm_apply {ι : Type*} (K : Type*) [Ring K] (i : ι) (k : K) :
@@ -240,6 +253,7 @@ theorem isSimpleModule_quotient_piCoordKernel {ι : Type*} (K : Type*) [Division
 def piCoordMaximalRightIdeal {ι : Type*} (K : Type*) [DivisionRing K] (i : ι) :
     MaximalRightIdeal (ι → K) :=
   ⟨piCoordKernel K i, isSimpleModule_quotient_piCoordKernel K i⟩
+
 /-- Definitional unfolding of `piCoordMaximalRightIdeal`. -/
 theorem piCoordMaximalRightIdeal_def {ι : Type*} (K : Type*) [DivisionRing K] (i : ι) :
     piCoordMaximalRightIdeal K i =
@@ -313,9 +327,11 @@ open MulOpposite
 $I \le R_R$ is projective as a right $R$-module. -/
 def IsRightHereditaryRing (R : Type*) [Semiring R] : Prop :=
   ∀ I : Submodule Rᵐᵒᵖ R, Module.Projective Rᵐᵒᵖ I
+
 /-- Definitional unfolding of `IsRightHereditaryRing`. -/
 theorem isRightHereditaryRing_def (R : Type*) [Semiring R] :
     IsRightHereditaryRing R = ∀ I : Submodule Rᵐᵒᵖ R, Module.Projective Rᵐᵒᵖ I := rfl
+
 /-- Characterization of `IsRightHereditaryRing` via projectivity of all right ideals. -/
 @[grind =] theorem isRightHereditaryRing_iff {R : Type*} [Semiring R] :
     IsRightHereditaryRing R ↔ ∀ I : Submodule Rᵐᵒᵖ R, Module.Projective Rᵐᵒᵖ I := Iff.rfl
@@ -374,9 +390,11 @@ theorem exists_not_isRightHereditaryRing :
 
 /-- A semiring $R$ is **right Noetherian** (`IsRightNoetherianRing`) if `IsNoetherian Rᵐᵒᵖ R`. -/
 def IsRightNoetherianRing (R : Type*) [Semiring R] : Prop := IsNoetherian Rᵐᵒᵖ R
+
 /-- Definitional unfolding of `IsRightNoetherianRing`. -/
 theorem isRightNoetherianRing_def (R : Type*) [Semiring R] :
     IsRightNoetherianRing R = IsNoetherian Rᵐᵒᵖ R := rfl
+
 /-- Characterization of `IsRightNoetherianRing` as `IsNoetherian Rᵐᵒᵖ R`. -/
 @[simp, grind =] theorem isRightNoetherianRing_iff {R : Type*} [Semiring R] :
     IsRightNoetherianRing R ↔ IsNoetherian Rᵐᵒᵖ R := Iff.rfl
@@ -451,9 +469,11 @@ section HereditaryNoetherianPrimeRings
 hereditary, right Noetherian, and prime (`IsPrimeRing`). -/
 def IsHNPRing (R : Type*) [Ring R] : Prop :=
   IsRightHereditaryRing R ∧ IsRightNoetherianRing R ∧ IsPrimeRing R
+
 /-- Definitional unfolding of `IsHNPRing`. -/
 theorem isHNPRing_def (R : Type*) [Ring R] :
     IsHNPRing R = (IsRightHereditaryRing R ∧ IsRightNoetherianRing R ∧ IsPrimeRing R) := rfl
+
 /-- Characterization of `IsHNPRing` as right hereditary, right Noetherian, and prime. -/
 @[grind =] theorem isHNPRing_iff {R : Type*} [Ring R] :
     IsHNPRing R ↔ IsRightHereditaryRing R ∧ IsRightNoetherianRing R ∧ IsPrimeRing R := Iff.rfl
@@ -530,6 +550,7 @@ def GoldieQuotient.rightLinearMap : R →ₗ[Rᵐᵒᵖ] GoldieQuotient R where
   map_smul' c r := by
     induction c using MulOpposite.rec' with | h c =>
     exact map_mul OreLocalization.numeratorRingHom r c
+
 /-- Definitional unfolding of `GoldieQuotient.rightLinearMap`. -/
 theorem GoldieQuotient.rightLinearMap_def :
     (GoldieQuotient.rightLinearMap R : R → GoldieQuotient R) =
@@ -544,6 +565,7 @@ def GoldieQuotient.mulRightLinearMap (s : GoldieQuotient R) : R →ₗ[Rᵐᵒ�
     induction c using MulOpposite.rec' with | h c =>
     exact (congr_arg (s * ·) (map_mul OreLocalization.numeratorRingHom r c)).trans
       (mul_assoc _ _ _).symm
+
 /-- Definitional unfolding of `GoldieQuotient.mulRightLinearMap`. -/
 theorem GoldieQuotient.mulRightLinearMap_def (s : GoldieQuotient R) :
     (GoldieQuotient.mulRightLinearMap R s : R → GoldieQuotient R) =
@@ -552,6 +574,7 @@ theorem GoldieQuotient.mulRightLinearMap_def (s : GoldieQuotient R) :
 /-- The canonical image $\iota(R)$ inside `GoldieQuotient R` as a right $R$-submodule. -/
 def GoldieQuotient.ringSubmodule : Submodule Rᵐᵒᵖ (GoldieQuotient R) :=
   LinearMap.range (GoldieQuotient.rightLinearMap R)
+
 /-- Definitional unfolding of `GoldieQuotient.ringSubmodule`. -/
 theorem GoldieQuotient.ringSubmodule_def :
     GoldieQuotient.ringSubmodule R = LinearMap.range (GoldieQuotient.rightLinearMap R) := rfl
@@ -560,6 +583,7 @@ theorem GoldieQuotient.ringSubmodule_def :
 def GoldieQuotient.supMulRightSubmodule (s : GoldieQuotient R) :
     Submodule Rᵐᵒᵖ (GoldieQuotient R) :=
   GoldieQuotient.ringSubmodule R ⊔ LinearMap.range (GoldieQuotient.mulRightLinearMap R s)
+
 /-- Definitional unfolding of `GoldieQuotient.supMulRightSubmodule`. -/
 theorem GoldieQuotient.supMulRightSubmodule_def (s : GoldieQuotient R) :
     GoldieQuotient.supMulRightSubmodule R s =
@@ -569,6 +593,7 @@ theorem GoldieQuotient.supMulRightSubmodule_def (s : GoldieQuotient R) :
 $s \in Q(R)$. -/
 def conductorRightIdeal (s : GoldieQuotient R) : Submodule Rᵐᵒᵖ R :=
   (GoldieQuotient.ringSubmodule R).comap (GoldieQuotient.mulRightLinearMap R s)
+
 /-- Definitional unfolding of `conductorRightIdeal`. -/
 theorem conductorRightIdeal_def (s : GoldieQuotient R) :
     conductorRightIdeal R s =
@@ -583,12 +608,15 @@ variable {R : Type*} [Ring R] [OreLocalization.OreSet R⁰]
 /-- Right `R`-action on `GoldieQuotient R` via right multiplication by `numeratorRingHom r`. -/
 @[simp, grind =] theorem op_smul_goldieQuotient (r : R) (q : GoldieQuotient R) :
     MulOpposite.op r • q = q * OreLocalization.numeratorRingHom r := rfl
+
 /-- Evaluation of `GoldieQuotient.rightLinearMap` at `r : R`. -/
 @[simp, grind =] theorem GoldieQuotient.rightLinearMap_apply (r : R) :
     GoldieQuotient.rightLinearMap R r = OreLocalization.numeratorRingHom r := rfl
+
 /-- Evaluation of `GoldieQuotient.mulRightLinearMap` at `s` and `r : R`. -/
 @[simp, grind =] theorem GoldieQuotient.mulRightLinearMap_apply (s : GoldieQuotient R) (r : R) :
     GoldieQuotient.mulRightLinearMap R s r = s * OreLocalization.numeratorRingHom r := rfl
+
 /-- Membership in `GoldieQuotient.ringSubmodule R` holds iff `q ∈ range numeratorRingHom`. -/
 @[simp, grind =] theorem GoldieQuotient.mem_ringSubmodule_iff {q : GoldieQuotient R} :
     q ∈ GoldieQuotient.ringSubmodule R ↔
@@ -604,6 +632,7 @@ variable {R : Type*} [Ring R] [OreLocalization.OreSet R⁰]
     s ∈ GoldieQuotient.supMulRightSubmodule R s :=
   Submodule.mem_sup_right
     ⟨1, by simp [GoldieQuotient.mulRightLinearMap_apply, ← OreLocalization.one_def]⟩
+
 /-- Membership in `conductorRightIdeal R s` holds iff `s * numeratorRingHom r` lies in `R`. -/
 @[simp, grind =] theorem mem_conductorRightIdeal_iff {s : GoldieQuotient R} {r : R} :
     r ∈ conductorRightIdeal R s ↔
@@ -684,6 +713,7 @@ noncomputable def quotientSupSpanSingletonEquivQuotientConductor (s : GoldieQuot
       GoldieQuotient.mulRightLinearMap_apply]
   exact ((Submodule.quotEquivOfEq _ _ hker).symm.trans
     (LinearMap.quotKerEquivOfSurjective φ hsurj)).symm
+
 /-- Inverse evaluation of `quotientSupSpanSingletonEquivQuotientConductor` on `mk r`. -/
 @[simp]
 theorem quotientSupSpanSingletonEquivQuotientConductor_symm_mk (s : GoldieQuotient R) (r : R) :
@@ -734,13 +764,16 @@ right $R$-linear map $f : J \to_R R$ and $b \in J$. -/
 noncomputable def dualQuotientElem {J : Submodule Rᵐᵒᵖ R} (f : J →ₗ[Rᵐᵒᵖ] R) (b : J) :
     GoldieQuotient R :=
   OreLocalization.numeratorRingHom (f b) * (OreLocalization.numeratorRingHom (b : R))⁻¹
+
 /-- Definitional unfolding of `dualQuotientElem`. -/
 theorem dualQuotientElem_def {J : Submodule Rᵐᵒᵖ R} (f : J →ₗ[Rᵐᵒᵖ] R) (b : J) :
     dualQuotientElem f b =
       OreLocalization.numeratorRingHom (f b) * (OreLocalization.numeratorRingHom (b : R))⁻¹ := rfl
+
 /-- `dualQuotientElem` vanishes on the zero homomorphism `0 : J →ₗ[Rᵐᵒᵖ] R`. -/
 @[simp, grind =] theorem dualQuotientElem_zero {J : Submodule Rᵐᵒᵖ R} (b : J) :
     dualQuotientElem (0 : J →ₗ[Rᵐᵒᵖ] R) b = 0 := by simp [dualQuotientElem_def]
+
 /-- Additivity of `dualQuotientElem` in the right `R`-linear map argument. -/
 @[simp, grind =] theorem dualQuotientElem_add {J : Submodule Rᵐᵒᵖ R} (f g : J →ₗ[Rᵐᵒᵖ] R) (b : J) :
     dualQuotientElem (f + g) b = dualQuotientElem f b + dualQuotientElem g b := by
@@ -876,11 +909,13 @@ noncomputable def dualLeftIdeal (b : R) (J : Submodule Rᵐᵒᵖ R) : Submodule
     rw [mem_conductorRightIdeal_iff, GoldieQuotient.mem_ringSubmodule_iff] at hax ⊢
     rcases hax with ⟨c, hc⟩
     exact ⟨r * c, by rw [smul_eq_mul, map_mul, map_mul, hc, mul_assoc, mul_assoc, ← mul_assoc]⟩
+
 /-- Carrier characterization of `dualLeftIdeal b J`. -/
 theorem dualLeftIdeal_def (b : R) (J : Submodule Rᵐᵒᵖ R) :
     (dualLeftIdeal b J : Set R) =
       {a : R | J ≤ conductorRightIdeal R
         (OreLocalization.numeratorRingHom a * (OreLocalization.numeratorRingHom b)⁻¹)} := rfl
+
 /-- Membership criterion for `dualLeftIdeal b J` via `conductorRightIdeal`. -/
 @[simp, grind =] theorem mem_dualLeftIdeal_iff {b a : R} {J : Submodule Rᵐᵒᵖ R} :
     a ∈ dualLeftIdeal b J ↔

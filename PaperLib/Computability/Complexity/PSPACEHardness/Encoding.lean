@@ -320,6 +320,7 @@ lemma decodeWord_wordBits {αΓ : Type} [Fintype αΓ] (a₀ : αΓ) (u : List �
   rw [dite_eq_left_of_eq_true (eq_true hN), haux u [], List.append_nil, List.reverse_reverse]
 
 private abbrev decWordΓ (αΓ : Type) : Fin 3 → Type | 0 => Bool | 1 | 2 => αΓ
+
 private abbrev decWordσ (αΓ : Type) (N : ℕ) := Option (Bool ⊕ αΓ) × Fin N × Fin N
 
 private def decWordProg {αΓ : Type} (a₀ : αΓ) (N : ℕ) (hN : 0 < N) (dec : Fin N → αΓ) :

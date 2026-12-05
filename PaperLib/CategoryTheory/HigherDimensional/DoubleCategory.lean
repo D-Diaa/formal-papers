@@ -310,9 +310,13 @@ def id (D : Type u) [StrictDoubleCategory.{w, v₁, v₂} D] : StrictDoubleFunct
   mapSq_hCompSq _ _ := HEq.rfl
 
 @[simp] lemma id_toFunctor : (id D).toFunctor = 𝟭 D := rfl
+
 @[simp] lemma id_obj (a : D) : (id D).obj a = a := rfl
+
 @[simp] lemma id_map {a b : D} (u : a ⟶ b) : (id D).map u = u := rfl
+
 @[simp] lemma id_mapPro {a b : D} (M : Pro a b) : (id D).mapPro M = M := rfl
+
 @[simp]
 lemma id_mapSq {a b a' b' : D} {M : Pro a b} {u : a ⟶ a'} {v : b ⟶ b'} {M' : Pro a' b'}
     (α : Sq M u v M') : (id D).mapSq α = α := rfl

@@ -60,22 +60,27 @@ noncomputable def symmetricAlgebra (f : IntertwiningMap ρ₁ ρ₂) :
     IntertwiningMap ρ₁.symmetricAlgebra ρ₂.symmetricAlgebra :=
   IntertwiningMap.mk (SymmetricAlgebra.map R f.toLinearMap).toLinearMap fun g ↦ LinearMap.ext <|
     (IsIntertwiningMap.mk (f.isIntertwining ρ₁ ρ₂)).symmetricAlgebraMap.isIntertwining g
+
 /-- Underlying linear map of `Representation.IntertwiningMap.symmetricAlgebra`. -/
 theorem symmetricAlgebra_def (f : IntertwiningMap ρ₁ ρ₂) :
     f.symmetricAlgebra.toLinearMap = (SymmetricAlgebra.map R f.toLinearMap).toLinearMap := by rfl
+
 /-- Evaluating `f.symmetricAlgebra` applies `SymmetricAlgebra.map R f.toLinearMap`. -/
 @[simp, grind =] theorem symmetricAlgebra_apply (f : IntertwiningMap ρ₁ ρ₂)
     (p : SymmetricAlgebra R M₁) :
     f.symmetricAlgebra p = SymmetricAlgebra.map R f.toLinearMap p := by rfl
+
 /-- The symmetric-algebra lift of `IntertwiningMap.id ρ₁` is the identity intertwining map. -/
 @[simp, grind =] theorem symmetricAlgebra_id :
     (IntertwiningMap.id ρ₁).symmetricAlgebra = IntertwiningMap.id ρ₁.symmetricAlgebra := by
   ext p; simp
+
 /-- The symmetric-algebra lift respects composition of intertwining maps. -/
 @[simp, grind =] theorem symmetricAlgebra_comp (g : IntertwiningMap ρ₂ ρ₃)
     (f : IntertwiningMap ρ₁ ρ₂) :
     (g.comp f).symmetricAlgebra = g.symmetricAlgebra.comp f.symmetricAlgebra := by
   ext p; simp [← SymmetricAlgebra.map_comp_map]
+
 /-- An intertwining map $f : \rho_1 \to \rho_2$ restricts in degree $n$ to $\mathrm{Sym}_R^n(f) :
 \mathrm{Sym}_R^n(\rho_1) \to \mathrm{Sym}_R^n(\rho_2)$. -/
 noncomputable def symmetricAlgebraHomogeneous (f : IntertwiningMap ρ₁ ρ₂) (n : ℕ) :
@@ -90,51 +95,61 @@ noncomputable def symmetricAlgebraHomogeneous (f : IntertwiningMap ρ₁ ρ₂) 
       rw [Representation.coe_symmetricAlgebraHomogeneous_apply,
         Representation.coe_symmetricAlgebraHomogeneous_apply]
       exact IntertwiningMap.isIntertwining _ _ f.symmetricAlgebra g p.1
+
 /-- Coercing `f.symmetricAlgebraHomogeneous n p` to `SymmetricAlgebra R M₂` applies
 `SymmetricAlgebra.map R f.toLinearMap`. -/
 @[simp, grind =] theorem coe_symmetricAlgebraHomogeneous_apply (f : IntertwiningMap ρ₁ ρ₂) (n : ℕ)
     (p : homogeneousSubmodule R M₁ n) : (f.symmetricAlgebraHomogeneous n p : SymmetricAlgebra R M₂)
       = SymmetricAlgebra.map R f.toLinearMap p.1 := by rfl
+
 /-- Defining commutation between `f.symmetricAlgebraHomogeneous n` and
 `SymmetricAlgebra.map R f.toLinearMap`. -/
 theorem symmetricAlgebraHomogeneous_def (f : IntertwiningMap ρ₁ ρ₂) (n : ℕ) :
     (homogeneousSubmodule R M₂ n).subtype.comp (f.symmetricAlgebraHomogeneous n).toLinearMap =
       (SymmetricAlgebra.map R f.toLinearMap).toLinearMap.comp
         (homogeneousSubmodule R M₁ n).subtype := LinearMap.ext fun _ ↦ rfl
+
 /-- The degree-`n` symmetric-algebra lift of `IntertwiningMap.id ρ₁` is the identity. -/
 @[simp, grind =] theorem symmetricAlgebraHomogeneous_id (n : ℕ) :
     (IntertwiningMap.id ρ₁).symmetricAlgebraHomogeneous n =
       IntertwiningMap.id (ρ₁.symmetricAlgebraHomogeneous n) :=
   IntertwiningMap.ext <| LinearMap.ext fun _ ↦ Subtype.ext (by simp)
+
 /-- The degree-`n` symmetric-algebra lift respects composition of intertwining maps. -/
 @[simp, grind =] theorem symmetricAlgebraHomogeneous_comp (g : IntertwiningMap ρ₂ ρ₃)
     (f : IntertwiningMap ρ₁ ρ₂) (n : ℕ) : (g.comp f).symmetricAlgebraHomogeneous n =
       (g.symmetricAlgebraHomogeneous n).comp (f.symmetricAlgebraHomogeneous n) :=
   IntertwiningMap.ext <| LinearMap.ext fun _ ↦
     Subtype.ext (by simp [← SymmetricAlgebra.map_comp_map])
+
 /-- $\mathrm{Sym}_R(f)$ maps $\mathrm{Sym}_R(M_1)^G$ into $\mathrm{Sym}_R(M_2)^G$. -/
 theorem mapsTo_symmetricAlgebraInvariants (f : IntertwiningMap ρ₁ ρ₂) :
     Set.MapsTo (SymmetricAlgebra.map R f.toLinearMap)
       ρ₁.symmetricAlgebraInvariants ρ₂.symmetricAlgebraInvariants :=
   fun _ hp ↦ map_mem_symmetricAlgebraInvariants ⟨f.isIntertwining ρ₁ ρ₂⟩ hp
+
 /-- Induced $R$-algebra map $\mathrm{Sym}_R(M_1)^G \to \mathrm{Sym}_R(M_2)^G$. -/
 noncomputable def symmetricAlgebraInvariantsAlgHom (f : IntertwiningMap ρ₁ ρ₂) :
     ρ₁.symmetricAlgebraInvariants →ₐ[R] ρ₂.symmetricAlgebraInvariants :=
   ((SymmetricAlgebra.map R f.toLinearMap).comp ρ₁.symmetricAlgebraInvariants.val).codRestrict
     ρ₂.symmetricAlgebraInvariants fun p ↦ f.mapsTo_symmetricAlgebraInvariants p.2
+
 /-- Defining commutation between `f.symmetricAlgebraInvariantsAlgHom` and
 `SymmetricAlgebra.map R f.toLinearMap`. -/
 theorem symmetricAlgebraInvariantsAlgHom_def (f : IntertwiningMap ρ₁ ρ₂) :
     ρ₂.symmetricAlgebraInvariants.val.comp f.symmetricAlgebraInvariantsAlgHom =
       (SymmetricAlgebra.map R f.toLinearMap).comp ρ₁.symmetricAlgebraInvariants.val := by rfl
+
 /-- Underlying value of `f.symmetricAlgebraInvariantsAlgHom p` in `SymmetricAlgebra R M₂`. -/
 @[simp, grind =] theorem coe_symmetricAlgebraInvariantsAlgHom_apply (f : IntertwiningMap ρ₁ ρ₂)
     (p : ρ₁.symmetricAlgebraInvariants) : (f.symmetricAlgebraInvariantsAlgHom p :
       SymmetricAlgebra R M₂) = SymmetricAlgebra.map R f.toLinearMap p.1 := by rfl
+
 /-- The invariant-subalgebra lift of `IntertwiningMap.id ρ₁` is `AlgHom.id`. -/
 @[simp, grind =] theorem symmetricAlgebraInvariantsAlgHom_id :
     (IntertwiningMap.id ρ₁).symmetricAlgebraInvariantsAlgHom =
       AlgHom.id R ρ₁.symmetricAlgebraInvariants := by ext p; simp
+
 /-- The invariant-subalgebra lift respects composition of intertwining maps. -/
 @[simp, grind =] theorem symmetricAlgebraInvariantsAlgHom_comp (g : IntertwiningMap ρ₂ ρ₃)
     (f : IntertwiningMap ρ₁ ρ₂) : (g.comp f).symmetricAlgebraInvariantsAlgHom =
@@ -165,22 +180,27 @@ noncomputable def symmetricAlgebra (e : ρ₁.Equiv ρ₂) :
     LinearMap.ext fun p ↦ by
       simpa [SymmetricAlgebra.mapEquiv_apply, e.toLinearEquiv_toLinearMap] using
         IntertwiningMap.isIntertwining _ _ e.toIntertwiningMap.symmetricAlgebra g p
+
 /-- Underlying linear equivalence of `Representation.Equiv.symmetricAlgebra`. -/
 theorem symmetricAlgebra_def (e : ρ₁.Equiv ρ₂) : e.symmetricAlgebra.toLinearEquiv =
     (SymmetricAlgebra.mapEquiv R e.toLinearEquiv).toLinearEquiv := by rfl
+
 /-- Evaluating `e.symmetricAlgebra` applies `SymmetricAlgebra.map R e.toLinearMap`. -/
 @[simp, grind =] theorem symmetricAlgebra_apply (e : ρ₁.Equiv ρ₂) (p : SymmetricAlgebra R M₁) :
     e.symmetricAlgebra p = SymmetricAlgebra.map R e.toLinearMap p :=
   SymmetricAlgebra.mapEquiv_apply R e.toLinearEquiv p
+
 /-- Underlying intertwining map of `e.symmetricAlgebra` is
 `e.toIntertwiningMap.symmetricAlgebra`. -/
 @[simp, grind =] theorem toIntertwiningMap_symmetricAlgebra (e : ρ₁.Equiv ρ₂) :
     e.symmetricAlgebra.toIntertwiningMap = e.toIntertwiningMap.symmetricAlgebra := by ext p; simp
+
 /-- Inverse of `e.symmetricAlgebra` equals `e.symm.symmetricAlgebra`. -/
 @[simp, grind =] theorem symmetricAlgebra_symm (e : ρ₁.Equiv ρ₂) :
     e.symmetricAlgebra.symm = e.symm.symmetricAlgebra := by
   ext p; change (SymmetricAlgebra.mapEquiv R e.toLinearEquiv).symm p = _
   rw [SymmetricAlgebra.mapEquiv_symm]; rfl
+
 /-- Degree-$n$ lift $\mathrm{Sym}_R^n(\rho_1) \simeq \mathrm{Sym}_R^n(\rho_2)$ of $e$. -/
 noncomputable def symmetricAlgebraHomogeneous (e : ρ₁.Equiv ρ₂) (n : ℕ) :
     (ρ₁.symmetricAlgebraHomogeneous n).Equiv (ρ₂.symmetricAlgebraHomogeneous n) :=
@@ -191,18 +211,22 @@ noncomputable def symmetricAlgebraHomogeneous (e : ρ₁.Equiv ρ₂) (n : ℕ) 
     (LinearMap.ext fun p ↦ Subtype.ext <| by
       simpa using SymmetricAlgebra.map_leftInverse R e.symm_apply_apply p.1))
     (e.toIntertwiningMap.symmetricAlgebraHomogeneous n).isIntertwining'
+
 /-- Underlying intertwining map of `e.symmetricAlgebraHomogeneous n`. -/
 theorem symmetricAlgebraHomogeneous_def (e : ρ₁.Equiv ρ₂) (n : ℕ) :
     (e.symmetricAlgebraHomogeneous n).toIntertwiningMap =
       e.toIntertwiningMap.symmetricAlgebraHomogeneous n := by rfl
+
 /-- Coercing `e.symmetricAlgebraHomogeneous n p` to `SymmetricAlgebra R M₂` applies
 `SymmetricAlgebra.map R e.toLinearMap`. -/
 @[simp, grind =] theorem coe_symmetricAlgebraHomogeneous_apply (e : ρ₁.Equiv ρ₂) (n : ℕ)
     (p : homogeneousSubmodule R M₁ n) : (e.symmetricAlgebraHomogeneous n p : SymmetricAlgebra R M₂)
       = SymmetricAlgebra.map R e.toLinearMap p.1 := by rfl
+
 /-- Inverse of `e.symmetricAlgebraHomogeneous n` equals `e.symm.symmetricAlgebraHomogeneous n`. -/
 @[simp, grind =] theorem symmetricAlgebraHomogeneous_symm (e : ρ₁.Equiv ρ₂) (n : ℕ) :
     (e.symmetricAlgebraHomogeneous n).symm = e.symm.symmetricAlgebraHomogeneous n := by ext; rfl
+
 /-- Invariant $R$-algebra isomorphism $\mathrm{Sym}_R(M_1)^G \simeq \mathrm{Sym}_R(M_2)^G$. -/
 noncomputable def symmetricAlgebraInvariantsAlgEquiv (e : ρ₁.Equiv ρ₂) :
     ρ₁.symmetricAlgebraInvariants ≃ₐ[R] ρ₂.symmetricAlgebraInvariants :=
@@ -210,19 +234,23 @@ noncomputable def symmetricAlgebraInvariantsAlgEquiv (e : ρ₁.Equiv ρ₂) :
     e.symm.toIntertwiningMap.symmetricAlgebraInvariantsAlgHom
     (AlgHom.ext fun q ↦ Subtype.ext (SymmetricAlgebra.map_leftInverse R e.apply_symm_apply q.1))
     (AlgHom.ext fun p ↦ Subtype.ext (SymmetricAlgebra.map_leftInverse R e.symm_apply_apply p.1))
+
 /-- Underlying `R`-algebra homomorphism of `e.symmetricAlgebraInvariantsAlgEquiv`. -/
 theorem symmetricAlgebraInvariantsAlgEquiv_def (e : ρ₁.Equiv ρ₂) :
     e.symmetricAlgebraInvariantsAlgEquiv.toAlgHom =
       e.toIntertwiningMap.symmetricAlgebraInvariantsAlgHom := by rfl
+
 /-- Underlying value of `e.symmetricAlgebraInvariantsAlgEquiv p` in `SymmetricAlgebra R M₂`. -/
 @[simp, grind =] theorem symmetricAlgebraInvariantsAlgEquiv_apply (e : ρ₁.Equiv ρ₂)
     (p : ρ₁.symmetricAlgebraInvariants) : (e.symmetricAlgebraInvariantsAlgEquiv p :
       SymmetricAlgebra R M₂) = SymmetricAlgebra.map R e.toLinearMap p.1 := by rfl
+
 /-- Underlying value of `e.symmetricAlgebraInvariantsAlgEquiv.symm q` in
 `SymmetricAlgebra R M₁`. -/
 @[simp, grind =] theorem symmetricAlgebraInvariantsAlgEquiv_symm_apply (e : ρ₁.Equiv ρ₂)
     (q : ρ₂.symmetricAlgebraInvariants) : (e.symmetricAlgebraInvariantsAlgEquiv.symm q :
       SymmetricAlgebra R M₁) = SymmetricAlgebra.map R e.symm.toLinearMap q.1 := by rfl
+
 private lemma map_symmetricAlgebraHilbertIdeal_le (e : ρ₁.Equiv ρ₂) :
     ρ₁.symmetricAlgebraHilbertIdeal.map (SymmetricAlgebra.map R e.toLinearMap) ≤
       ρ₂.symmetricAlgebraHilbertIdeal := by
@@ -230,6 +258,7 @@ private lemma map_symmetricAlgebraHilbertIdeal_le (e : ρ₁.Equiv ρ₂) :
   exact fun _ hp hp₀ ↦ ρ₂.mem_symmetricAlgebraHilbertIdeal_of_mem
     (e.toIntertwiningMap.mapsTo_symmetricAlgebraInvariants hp)
     (map_mem_irrelevant e.toLinearMap hp₀)
+
 /-- A representation equivalence $e$ transports $I_G(\rho_1)$ onto $I_G(\rho_2)$. -/
 theorem map_symmetricAlgebraHilbertIdeal (e : ρ₁.Equiv ρ₂) :
     ρ₁.symmetricAlgebraHilbertIdeal.map (SymmetricAlgebra.map R e.toLinearMap) =
@@ -263,6 +292,7 @@ private noncomputable def coinvariantAlgebraAlgEquiv (e : ρ₁.Equiv ρ₂) :
       simpa using congrArg (Ideal.Quotient.mk _)
         (SymmetricAlgebra.map_leftInverse R (f := e.toLinearMap) (g := e.symm.toLinearMap)
           e.symm_apply_apply p))
+
 /-- Coinvariant equivalence $\mathrm{Coinv}_R(\rho_1) \simeq \mathrm{Coinv}_R(\rho_2)$ from $e$. -/
 noncomputable def coinvariantAlgebra (e : ρ₁.Equiv ρ₂) :
     ρ₁.coinvariantAlgebra.Equiv ρ₂.coinvariantAlgebra :=
@@ -270,24 +300,29 @@ noncomputable def coinvariantAlgebra (e : ρ₁.Equiv ρ₂) :
     obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x
     simpa [coinvariantAlgebraAlgEquiv] using congrArg (Ideal.Quotient.mk _)
       (IntertwiningMap.isIntertwining _ _ e.toIntertwiningMap.symmetricAlgebra g p)
+
 /-- Underlying linear map of `Representation.Equiv.coinvariantAlgebra`. -/
 theorem coinvariantAlgebra_def (e : ρ₁.Equiv ρ₂) : e.coinvariantAlgebra.toLinearMap =
     (Ideal.quotientMapₐ ρ₂.symmetricAlgebraHilbertIdeal (SymmetricAlgebra.map R e.toLinearMap)
       (Ideal.map_le_iff_le_comap.mp e.map_symmetricAlgebraHilbertIdeal.le)).toLinearMap := by rfl
+
 /-- Action of `e.coinvariantAlgebra` on a coinvariant quotient class. -/
 @[simp, grind =] theorem coinvariantAlgebra_mk (e : ρ₁.Equiv ρ₂) (p : SymmetricAlgebra R M₁) :
     e.coinvariantAlgebra (Ideal.Quotient.mk ρ₁.symmetricAlgebraHilbertIdeal p) =
       Ideal.Quotient.mk ρ₂.symmetricAlgebraHilbertIdeal
         (SymmetricAlgebra.map R e.toLinearMap p) := by rfl
+
 /-- Action of `e.coinvariantAlgebra.symm` on a coinvariant quotient class. -/
 @[grind =] theorem coinvariantAlgebra_symm_mk (e : ρ₁.Equiv ρ₂) (q : SymmetricAlgebra R M₂) :
     e.coinvariantAlgebra.symm (Ideal.Quotient.mk ρ₂.symmetricAlgebraHilbertIdeal q) =
       Ideal.Quotient.mk ρ₁.symmetricAlgebraHilbertIdeal
         (SymmetricAlgebra.map R e.symm.toLinearMap q) := by rfl
+
 /-- Inverse of `e.coinvariantAlgebra` equals `e.symm.coinvariantAlgebra`. -/
 @[simp, grind =] theorem coinvariantAlgebra_symm (e : ρ₁.Equiv ρ₂) :
     e.coinvariantAlgebra.symm = e.symm.coinvariantAlgebra := by
   ext x; obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective x; rfl
+
 private noncomputable def coinvariantPieceLinearMap {ρ₁ : Representation R G M₁}
     {ρ₂ : Representation R G M₂} (e : ρ₁.Equiv ρ₂) (n : ℕ) :
     quotientPiece (homogeneousSubmodule R M₁) ρ₁.symmetricAlgebraHilbertIdeal n →ₗ[R]
@@ -299,6 +334,7 @@ private noncomputable def coinvariantPieceLinearMap {ρ₁ : Representation R G 
       change e.coinvariantAlgebra x.1 ∈ _
       rw [← hpx, coinvariantAlgebra_mk]
       exact mk_mem_quotientPiece _ _ (map_mem_homogeneousSubmodule _ hp)
+
 /-- Degree-$n$ coinvariant equivalence induced by $e : \rho_1 \simeq \rho_2$. -/
 noncomputable def coinvariantAlgebraHomogeneous (e : ρ₁.Equiv ρ₂) (n : ℕ) :
     (ρ₁.coinvariantAlgebraHomogeneous n).Equiv (ρ₂.coinvariantAlgebraHomogeneous n) :=
@@ -316,12 +352,14 @@ noncomputable def coinvariantAlgebraHomogeneous (e : ρ₁.Equiv ρ₂) (n : ℕ
       rw [Representation.coe_coinvariantAlgebraHomogeneous_apply,
         Representation.coe_coinvariantAlgebraHomogeneous_apply]
       exact IntertwiningMap.isIntertwining _ _ e.coinvariantAlgebra.toIntertwiningMap g x.1
+
 /-- Coercing `e.coinvariantAlgebraHomogeneous n x` to the coinvariant algebra equals
 `e.coinvariantAlgebra x.1`. -/
 @[simp, grind =] theorem coe_coinvariantAlgebraHomogeneous_apply (e : ρ₁.Equiv ρ₂) (n : ℕ)
     (x : quotientPiece (homogeneousSubmodule R M₁) ρ₁.symmetricAlgebraHilbertIdeal n) :
     (e.coinvariantAlgebraHomogeneous n x :
       SymmetricAlgebra R M₂ ⧸ ρ₂.symmetricAlgebraHilbertIdeal) = e.coinvariantAlgebra x.1 := by rfl
+
 /-- Defining commutation between `e.coinvariantAlgebraHomogeneous n` and
 `e.coinvariantAlgebra`. -/
 theorem coinvariantAlgebraHomogeneous_def (e : ρ₁.Equiv ρ₂) (n : ℕ) :
@@ -330,6 +368,7 @@ theorem coinvariantAlgebraHomogeneous_def (e : ρ₁.Equiv ρ₂) (n : ℕ) :
       e.coinvariantAlgebra.toLinearMap.comp
         (quotientPiece (homogeneousSubmodule R M₁) ρ₁.symmetricAlgebraHilbertIdeal n).subtype := by
   ext x; rfl
+
 /-- Action of `e.coinvariantAlgebraHomogeneous n` on the quotient class of a homogeneous
 element. -/
 @[simp, grind =] theorem coinvariantAlgebraHomogeneous_mk (e : ρ₁.Equiv ρ₂) {n : ℕ}
@@ -339,6 +378,7 @@ element. -/
       ⟨Ideal.Quotient.mk ρ₂.symmetricAlgebraHilbertIdeal (SymmetricAlgebra.map R e.toLinearMap p),
         mk_mem_quotientPiece _ _ (map_mem_homogeneousSubmodule e.toLinearMap hp)⟩ := by
   apply Subtype.ext; simp
+
 /-- Inverse of `e.coinvariantAlgebraHomogeneous n` equals
 `e.symm.coinvariantAlgebraHomogeneous n`. -/
 @[simp, grind =] theorem coinvariantAlgebraHomogeneous_symm (e : ρ₁.Equiv ρ₂) (n : ℕ) :
@@ -357,12 +397,15 @@ noncomputable def prodMap (ρ₁ : Representation R G₁ M₁) (ρ₂ : Represen
   toFun g := (ρ₁ g.1).prodMap (ρ₂ g.2)
   map_one' := by simp
   map_mul' _ _ := by simp [LinearMap.prodMap_mul]
+
 /-- Defining linear operator `(ρ₁ g.1).prodMap (ρ₂ g.2)` of `Representation.prodMap`. -/
 theorem prodMap_def (ρ₁ : Representation R G₁ M₁) (ρ₂ : Representation R G₂ M₂) (g : G₁ × G₂) :
     ρ₁.prodMap ρ₂ g = (ρ₁ g.1).prodMap (ρ₂ g.2) := by rfl
+
 /-- Coordinatewise evaluation of `Representation.prodMap` on `M₁ × M₂`. -/
 @[simp, grind =] theorem prodMap_apply (ρ₁ : Representation R G₁ M₁) (ρ₂ : Representation R G₂ M₂)
     (g : G₁ × G₂) (x : M₁ × M₂) : ρ₁.prodMap ρ₂ g x = (ρ₁ g.1 x.1, ρ₂ g.2 x.2) := by rfl
+
 /-- Restricting $\rho_1 \times \rho_2$ along $\Delta_G : G \to G \times G$ recovers `prod`. -/
 @[simp, grind =] theorem prodMap_comp_diag {G : Type*} [Monoid G]
     (ρ₁ : Representation R G M₁) (ρ₂ : Representation R G M₂) :
@@ -397,6 +440,7 @@ theorem symmetricAlgebra_mem_invariants_comp_subtype (g : G) {p : SymmetricAlgeb
   have hgroup : (n : G) * g = g * (g⁻¹ * (n : G) * g) := by group
   rw [← mul_apply_eq_comp, ← ρ.symmetricAlgebra.map_mul, hgroup, ρ.symmetricAlgebra.map_mul,
     mul_apply_eq_comp, hfix]
+
 /-- Residual action of $G / N$ by semiring endomorphisms on $\mathrm{Sym}_R(M)^N$. -/
 noncomputable abbrev symmetricAlgebraQuotientMulSemiringAction :
     MulSemiringAction (G ⧸ N) (symmetricAlgebraInvariants (ρ.comp N.subtype)) where
@@ -420,12 +464,14 @@ noncomputable abbrev symmetricAlgebraQuotientMulSemiringAction :
     (ρ.symmetricAlgebra_apply g (p₁.1 * p₂.1)).trans ((map_mul _ p₁.1 p₂.1).trans <|
       congrArg₂ (· * ·) (ρ.symmetricAlgebra_apply g p₁.1).symm
         (ρ.symmetricAlgebra_apply g p₂.1).symm)
+
 /-- On $g \in G$, the residual action of $gN \in G / N$ agrees with $\mathrm{Sym}_R(\rho(g))$. -/
 theorem coe_symmetricAlgebraQuotientMulSemiringAction_smul_mk (g : G)
     (p : symmetricAlgebraInvariants (ρ.comp N.subtype)) :
     let _ := symmetricAlgebraQuotientMulSemiringAction ρ N
     ((((g : G ⧸ N) • p : symmetricAlgebraInvariants (ρ.comp N.subtype)) :
       SymmetricAlgebra R M)) = ρ.symmetricAlgebra g p.1 := by rfl
+
 /-- Scalar multiplication by $R$ commutes with the residual action of $G / N$. -/
 theorem smulCommClass_symmetricAlgebraQuotientMulSemiringAction :
     let _ := symmetricAlgebraQuotientMulSemiringAction ρ N
@@ -433,6 +479,7 @@ theorem smulCommClass_symmetricAlgebraQuotientMulSemiringAction :
   let _ := symmetricAlgebraQuotientMulSemiringAction ρ N
   ⟨fun q r p ↦ QuotientGroup.induction_on q fun g ↦
     Subtype.ext (map_smul (ρ.symmetricAlgebra g) r p.1)⟩
+
 /-- **Normal-subgroup invariant tower.** For $N \trianglelefteq G$, the fixed subalgebra of $G / N$
 on $\mathrm{Sym}_R(M)^N$ is canonically isomorphic as an $R$-algebra to $\mathrm{Sym}_R(M)^G$. -/
 noncomputable def symmetricAlgebraInvariantsQuotientEquiv :
@@ -455,6 +502,7 @@ noncomputable def symmetricAlgebraInvariantsQuotientEquiv :
       map_one' := rfl, map_mul' := fun _ _ ↦ rfl
       map_zero' := rfl, map_add' := fun _ _ ↦ rfl, commutes' := fun _ ↦ rfl }
     rfl rfl
+
 /-- Coercing `symmetricAlgebraInvariantsQuotientEquiv ρ N x` to `SymmetricAlgebra R M` forgets the
 subtype wrappers. -/
 @[simp, grind =] theorem symmetricAlgebraInvariantsQuotientEquiv_apply :
@@ -463,6 +511,7 @@ subtype wrappers. -/
     ∀ x : FixedPoints.subalgebra R (symmetricAlgebraInvariants (ρ.comp N.subtype)) (G ⧸ N),
       (symmetricAlgebraInvariantsQuotientEquiv ρ N x : SymmetricAlgebra R M) = x.1.1 := by
   intro _ _ _; rfl
+
 /-- Defining compatibility of `Representation.symmetricAlgebraInvariantsQuotientEquiv` with
 subalgebra inclusions. -/
 theorem symmetricAlgebraInvariantsQuotientEquiv_def :
@@ -472,6 +521,7 @@ theorem symmetricAlgebraInvariantsQuotientEquiv_def :
       (symmetricAlgebraInvariants (ρ.comp N.subtype)).val.comp
         (FixedPoints.subalgebra R (symmetricAlgebraInvariants (ρ.comp N.subtype)) (G ⧸ N)).val := by
   intro _ _; rfl
+
 /-- Coercing `(symmetricAlgebraInvariantsQuotientEquiv ρ N).symm y` to `SymmetricAlgebra R M`
 recovers `y.1`. -/
 @[simp, grind =] theorem symmetricAlgebraInvariantsQuotientEquiv_symm_apply :
@@ -556,19 +606,23 @@ noncomputable def symmetricAlgebraProdMapEquiv :
     simp only [LinearMap.comp_apply, symmetricAlgebra_apply, prodMap_def, externalTensor_apply,
       hmap, AlgHom.toLinearMap_apply]
     exact SymmetricAlgebra.prodEquiv_map_prodMap (ρ₁ g.1) (ρ₂ g.2) p
+
 /-- Underlying linear equivalence of `Representation.symmetricAlgebraProdMapEquiv`. -/
 theorem symmetricAlgebraProdMapEquiv_def : (symmetricAlgebraProdMapEquiv ρ₁ ρ₂).toLinearEquiv =
     (SymmetricAlgebra.prodEquiv R M₁ M₂).toLinearEquiv := by rfl
+
 /-- Evaluating `symmetricAlgebraProdMapEquiv ρ₁ ρ₂` applies
 `SymmetricAlgebra.prodEquiv R M₁ M₂`. -/
 @[simp, grind =] theorem symmetricAlgebraProdMapEquiv_apply (p : SymmetricAlgebra R (M₁ × M₂)) :
     symmetricAlgebraProdMapEquiv ρ₁ ρ₂ p = SymmetricAlgebra.prodEquiv R M₁ M₂ p := by rfl
+
 /-- Evaluating `(symmetricAlgebraProdMapEquiv ρ₁ ρ₂).symm` applies
 `(SymmetricAlgebra.prodEquiv R M₁ M₂).symm`. -/
 @[simp, grind =] theorem symmetricAlgebraProdMapEquiv_symm_apply
     (x : SymmetricAlgebra R M₁ ⊗[R] SymmetricAlgebra R M₂) :
     (symmetricAlgebraProdMapEquiv ρ₁ ρ₂).symm x = (SymmetricAlgebra.prodEquiv R M₁ M₂).symm x := by
   rfl
+
 private lemma map_inl_mem_prodMap_symmetricAlgebraInvariants {p₁ : SymmetricAlgebra R M₁}
     (hp₁ : p₁ ∈ ρ₁.symmetricAlgebraInvariants) :
     SymmetricAlgebra.map R (LinearMap.inl R M₁ M₂) p₁ ∈
@@ -577,6 +631,7 @@ private lemma map_inl_mem_prodMap_symmetricAlgebraInvariants {p₁ : SymmetricAl
     ⟨fun g v ↦ Prod.ext (by simp) (by simp)⟩
     ((mem_symmetricAlgebraInvariants _ _).mpr fun g ↦ by
       simpa [symmetricAlgebra_comp_apply] using (ρ₁.mem_symmetricAlgebraInvariants p₁).mp hp₁ g.1)
+
 private lemma map_inr_mem_prodMap_symmetricAlgebraInvariants {p₂ : SymmetricAlgebra R M₂}
     (hp₂ : p₂ ∈ ρ₂.symmetricAlgebraInvariants) :
     SymmetricAlgebra.map R (LinearMap.inr R M₁ M₂) p₂ ∈
@@ -605,11 +660,13 @@ private noncomputable def symmetricAlgebraInvariantsProdMapHom :
         exact mul_mem (map_inl_mem_prodMap_symmetricAlgebraInvariants ρ₁ ρ₂ a.2)
           (map_inr_mem_prodMap_symmetricAlgebraInvariants ρ₁ ρ₂ b.2)
       | add _ _ hx hy => rw [map_add]; exact add_mem hx hy
+
 private lemma toSubmodule_symmetricAlgebraInvariants_eq_iInf_fixedSubmodule
     {G M : Type*} [Monoid G] [AddCommMonoid M] [Module K M] (ρ : Representation K G M) :
     Subalgebra.toSubmodule ρ.symmetricAlgebraInvariants =
       ⨅ g : G, (ρ.symmetricAlgebra g).fixedSubmodule := by
   ext p; simp [Submodule.mem_iInf, LinearMap.mem_fixedSubmodule_iff]
+
 private theorem bijective_symmetricAlgebraInvariantsProdMapHom :
     Function.Bijective (symmetricAlgebraInvariantsProdMapHom ρ₁ ρ₂) := by
   have hmapEq : (Algebra.TensorProduct.map ρ₁.symmetricAlgebraInvariants.val
@@ -650,6 +707,7 @@ private theorem bijective_symmetricAlgebraInvariantsProdMapHom :
     rw [hcongr z₀, ← externalTensorFixedSubmoduleEquiv_def, congrArg Subtype.val
       ((externalTensorFixedSubmoduleEquiv ρ₁.symmetricAlgebra ρ₂.symmetricAlgebra).apply_symm_apply
         _), AlgEquiv.symm_apply_apply]
+
 /-- **External Künneth decomposition for invariant subalgebras** over any field $K$ (without
 finiteness assumptions): $\mathrm{Sym}_K(M_1)^{G_1} \otimes_K \mathrm{Sym}_K(M_2)^{G_2}
 \xrightarrow{\sim} \mathrm{Sym}_K(M_1 \times M_2)^{G_1 \times G_2}$. -/
@@ -658,6 +716,7 @@ noncomputable def symmetricAlgebraInvariantsProdMapEquiv :
       (ρ₁.prodMap ρ₂).symmetricAlgebraInvariants :=
   AlgEquiv.ofBijective (symmetricAlgebraInvariantsProdMapHom ρ₁ ρ₂)
     (bijective_symmetricAlgebraInvariantsProdMapHom ρ₁ ρ₂)
+
 /-- Underlying value of `symmetricAlgebraInvariantsProdMapEquiv ρ₁ ρ₂ z` in
 `SymmetricAlgebra K (M₁ × M₂)`. -/
 theorem symmetricAlgebraInvariantsProdMapEquiv_def
@@ -665,6 +724,7 @@ theorem symmetricAlgebraInvariantsProdMapEquiv_def
     (symmetricAlgebraInvariantsProdMapEquiv ρ₁ ρ₂ z : SymmetricAlgebra K (M₁ × M₂)) =
       (SymmetricAlgebra.prodEquiv K M₁ M₂).symm (Algebra.TensorProduct.map
         ρ₁.symmetricAlgebraInvariants.val ρ₂.symmetricAlgebraInvariants.val z) := by rfl
+
 /-- Action of `symmetricAlgebraInvariantsProdMapEquiv ρ₁ ρ₂` on a pure tensor `a ⊗ₜ[K] b`. -/
 @[simp, grind =] theorem symmetricAlgebraInvariantsProdMapEquiv_apply_tmul
     (a : ρ₁.symmetricAlgebraInvariants) (b : ρ₂.symmetricAlgebraInvariants) :
@@ -672,6 +732,7 @@ theorem symmetricAlgebraInvariantsProdMapEquiv_def
       SymmetricAlgebra.map K (LinearMap.inl K M₁ M₂) a.1 *
         SymmetricAlgebra.map K (LinearMap.inr K M₁ M₂) b.1 :=
   SymmetricAlgebra.prodEquiv_symm_tmul a.1 b.1
+
 /-- Image of `(symmetricAlgebraInvariantsProdMapEquiv ρ₁ ρ₂).symm p` under inclusion into the
 tensor product. -/
 @[simp, grind =] theorem symmetricAlgebraInvariantsProdMapEquiv_symm_apply
@@ -681,6 +742,7 @@ tensor product. -/
       SymmetricAlgebra.prodEquiv K M₁ M₂ p.1 := by
   apply (SymmetricAlgebra.prodEquiv K M₁ M₂).symm.injective; rw [AlgEquiv.symm_apply_apply]
   exact congrArg Subtype.val ((symmetricAlgebraInvariantsProdMapEquiv ρ₁ ρ₂).apply_symm_apply p)
+
 /-- **Basic invariants of a Cartesian product representation** over any field $K$: polynomial
 generators on $I_1$ and $I_2$ concatenate along $\mathrm{inl}, \mathrm{inr}$ on $I_1 \sqcup I_2$. -/
 theorem bijective_aeval_symmetricAlgebraInvariants_prodMap {ι₁ ι₂ : Type*}
@@ -707,6 +769,7 @@ theorem bijective_aeval_symmetricAlgebraInvariants_prodMap {ι₁ ι₂ : Type*}
           rw [AlgEquiv.symm_apply_eq, MvPolynomial.tensorEquivSum_one_tmul_X]
         simp [e, hX, hF₂]
   exact he ▸ e.bijective
+
 /-- Over any field $K$, `SymmetricAlgebra.prodEquiv K M₁ M₂` maps
 $I_{G_1 \times G_2}(\rho_1 \times \rho_2)$ onto $I_{G_1}(\rho_1) \otimes_K \mathrm{Sym}_K(M_2) +
 \mathrm{Sym}_K(M_1) \otimes_K I_{G_2}(\rho_2)$. -/
@@ -798,6 +861,7 @@ theorem map_prodEquiv_symmetricAlgebraHilbertIdeal :
       ((ρ₁.prodMap ρ₂).mem_symmetricAlgebraHilbertIdeal_of_mem
         (map_inr_mem_prodMap_symmetricAlgebraInvariants ρ₁ ρ₂ hp₂)
         (map_mem_irrelevant (LinearMap.inr K M₁ M₂) hp₂₀))
+
 /-- **External Künneth $K$-algebra isomorphism for coinvariant algebras**:
 $\mathrm{Coinv}_K(\rho_1 \times \rho_2) \xrightarrow{\sim}
 \mathrm{Coinv}_K(\rho_1) \otimes_K \mathrm{Coinv}_K(\rho_2)$. -/
@@ -810,6 +874,7 @@ noncomputable def coinvariantAlgebraProdMapAlgEquiv :
     (map_prodEquiv_symmetricAlgebraHilbertIdeal ρ₁ ρ₂).symm).trans
     (Algebra.TensorProduct.quotientTensorQuotientEquiv (A := K)
       ρ₁.symmetricAlgebraHilbertIdeal ρ₂.symmetricAlgebraHilbertIdeal).symm
+
 /-- Action of `coinvariantAlgebraProdMapAlgEquiv ρ₁ ρ₂` on a coinvariant quotient class. -/
 theorem coinvariantAlgebraProdMapAlgEquiv_def (p : SymmetricAlgebra K (M₁ × M₂)) :
     coinvariantAlgebraProdMapAlgEquiv ρ₁ ρ₂
@@ -829,6 +894,7 @@ theorem coinvariantAlgebraProdMapAlgEquiv_def (p : SymmetricAlgebra K (M₁ × M
         (Ideal.Quotient.mk _ (u ⊗ₜ[K] v)) = _
     simp
   | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
+
 /-- Action of `(coinvariantAlgebraProdMapAlgEquiv ρ₁ ρ₂).symm` on a pure tensor of quotient
 classes. -/
 @[simp, grind =] theorem coinvariantAlgebraProdMapAlgEquiv_symm_tmul_mk
@@ -840,6 +906,7 @@ classes. -/
         (SymmetricAlgebra.map K (LinearMap.inl K M₁ M₂) p₁ *
           SymmetricAlgebra.map K (LinearMap.inr K M₁ M₂) p₂) := by
   simp [coinvariantAlgebraProdMapAlgEquiv, Ideal.quotientEquivAlg_symm, Ideal.quotientEquivAlg_mk]
+
 /-- **External Künneth decomposition for coinvariant representations** over any field $K$ (without
 finiteness assumptions): $\mathrm{Coinv}_K(\rho_1 \times \rho_2) \xrightarrow{\sim}
 \mathrm{Coinv}_K(\rho_1) \boxtimes \mathrm{Coinv}_K(\rho_2)$. -/
@@ -866,9 +933,11 @@ noncomputable def coinvariantAlgebraProdMapEquiv :
       apply (SymmetricAlgebra.prodEquiv K M₁ M₂).injective
       rw [AlgEquiv.apply_symm_apply, symmetricAlgebra_apply, prodMap_def,
         SymmetricAlgebra.prodEquiv_map_prodMap, AlgEquiv.apply_symm_apply]; simp
+
 /-- Underlying linear equivalence of `Representation.coinvariantAlgebraProdMapEquiv`. -/
 theorem coinvariantAlgebraProdMapEquiv_def : (coinvariantAlgebraProdMapEquiv ρ₁ ρ₂).toLinearEquiv =
     (coinvariantAlgebraProdMapAlgEquiv ρ₁ ρ₂).toLinearEquiv := by rfl
+
 /-- Action of `(coinvariantAlgebraProdMapEquiv ρ₁ ρ₂).symm` on a pure tensor of quotient
 classes. -/
 @[simp, grind =] theorem coinvariantAlgebraProdMapEquiv_symm_tmul_mk
@@ -880,6 +949,7 @@ classes. -/
         (SymmetricAlgebra.map K (LinearMap.inl K M₁ M₂) p₁ *
           SymmetricAlgebra.map K (LinearMap.inr K M₁ M₂) p₂) :=
   coinvariantAlgebraProdMapAlgEquiv_symm_tmul_mk ρ₁ ρ₂ p₁ p₂
+
 /-- Action of `coinvariantAlgebraProdMapAlgEquiv ρ₁ ρ₂` on the class of a degree-one generator. -/
 @[simp, grind =] theorem coinvariantAlgebraProdMapAlgEquiv_mk_ι (x : M₁ × M₂) :
     coinvariantAlgebraProdMapAlgEquiv ρ₁ ρ₂
@@ -900,6 +970,7 @@ classes. -/
   congr 1; have hx : x = (x.1, 0) + (0, x.2) := Prod.ext (add_zero x.1).symm (zero_add x.2).symm
   conv_lhs => rw [hx, map_add]
   simp
+
 /-- Action of `coinvariantAlgebraProdMapEquiv ρ₁ ρ₂` on the class of a degree-one generator. -/
 @[simp, grind =] theorem coinvariantAlgebraProdMapEquiv_mk_ι (x : M₁ × M₂) :
     coinvariantAlgebraProdMapEquiv ρ₁ ρ₂
@@ -940,6 +1011,7 @@ theorem finrank_invariants_prod_cyclicTwoSign_deg_two :
         (AlgHom.id ℚ (SymmetricAlgebra ℚ (ℚ × ℚ))) _ (-1) hact hp
   rw [inf_of_le_right hle, TauCeti.SymmetricAlgebra.finrank_homogeneousSubmodule,
     Module.finrank_prod, Module.finrank_self, Nat.multichoose_eq]; decide
+
 /-- Under `(ofLinearCharacter (TauCeti.cyclicTwoSign ℚˣ)).prodMap ...` on
 $\mathbb{Q} \times \mathbb{Q}$, the degree-$2$ invariant subspace has dimension $2$. -/
 theorem finrank_invariants_prodMap_cyclicTwoSign_deg_two :
@@ -1016,6 +1088,7 @@ theorem finrank_invariants_prodMap_cyclicTwoSign_deg_two :
         have hb : b = 0 := by norm_num at hev₃; linarith
         rw [ha, hc]; simp [hb] }
   exact e.finrank_eq.trans (by rw [Module.finrank_prod, Module.finrank_self])
+
 /-- Separation witness between `prodMap` ($C_2 \times C_2$) and `prod` ($C_2$) on degree-$2$
 invariants of $\mathrm{Sym}_{\mathbb{Q}}(\mathbb{Q} \times \mathbb{Q})$. -/
 theorem finrank_invariants_prodMap_ne_prod_cyclicTwoSign :

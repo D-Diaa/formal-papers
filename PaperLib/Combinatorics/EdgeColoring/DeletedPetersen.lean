@@ -60,14 +60,18 @@ namespace SimpleGraph
 subsets of `Fin 5` distinct from `{3, 4}`. -/
 def DeletedPetersenVert : Type :=
   {S : Finset (Fin 5) // S.card = 2 ∧ S ≠ ({3, 4} : Finset (Fin 5))}
+
 lemma deletedPetersenVert_def :
     DeletedPetersenVert = {S : Finset (Fin 5) // S.card = 2 ∧ S ≠ ({3, 4} : Finset (Fin 5))} := rfl
+
 /-- Decidable equality on `SimpleGraph.DeletedPetersenVert`. -/
 instance instDecidableEqDeletedPetersenVert : DecidableEq DeletedPetersenVert :=
   inferInstanceAs (DecidableEq {S : Finset (Fin 5) // S.card = 2 ∧ S ≠ ({3, 4} : Finset (Fin 5))})
+
 /-- Finite-type instance on `SimpleGraph.DeletedPetersenVert`. -/
 instance instFintypeDeletedPetersenVert : Fintype DeletedPetersenVert :=
   inferInstanceAs (Fintype {S : Finset (Fin 5) // S.card = 2 ∧ S ≠ ({3, 4} : Finset (Fin 5))})
+
 @[ext] theorem DeletedPetersenVert.ext {u v : DeletedPetersenVert} (h : u.1 = v.1) : u = v :=
   Subtype.ext h
 
@@ -79,51 +83,81 @@ def deletedPetersenGraph : SimpleGraph DeletedPetersenVert where
   loopless := ⟨fun u h ↦ by
     have hemp : u.1 = ∅ := disjoint_self.mp h
     have hcard := u.2.1; rw [hemp] at hcard; exact absurd hcard (by decide)⟩
+
 lemma deletedPetersenGraph_def (u v : DeletedPetersenVert) :
     deletedPetersenGraph.Adj u v = Disjoint u.1 v.1 := rfl
+
 @[simp, grind =] theorem deletedPetersenGraph_adj {u v : DeletedPetersenVert} :
     deletedPetersenGraph.Adj u v ↔ Disjoint u.1 v.1 := Iff.rfl
+
 /-- Decidability of adjacency in `SimpleGraph.deletedPetersenGraph`. -/
 instance instDecidableRelDeletedPetersenGraphAdj : DecidableRel deletedPetersenGraph.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (Disjoint u.1 v.1))
 
 /-- Cycle vertex `x₀ = {0, 3}` (matching `{1, 4}` in $1$-indexed notation) of $P^*$. -/
 def deletedPetersenX0 : DeletedPetersenVert := ⟨{0, 3}, by decide⟩
+
 lemma deletedPetersenX0_def : deletedPetersenX0 = ⟨{0, 3}, by decide⟩ := rfl
+
 @[simp] theorem deletedPetersenX0_val : deletedPetersenX0.1 = {0, 3} := rfl
+
 /-- Nonemptiness of `SimpleGraph.DeletedPetersenVert`. -/
 instance instNonemptyDeletedPetersenVert : Nonempty DeletedPetersenVert := ⟨deletedPetersenX0⟩
+
 /-- Cycle vertex `x₁ = {1, 4}` (matching `{2, 5}` in $1$-indexed notation) of $P^*$. -/
 def deletedPetersenX1 : DeletedPetersenVert := ⟨{1, 4}, by decide⟩
+
 lemma deletedPetersenX1_def : deletedPetersenX1 = ⟨{1, 4}, by decide⟩ := rfl
+
 @[simp] theorem deletedPetersenX1_val : deletedPetersenX1.1 = {1, 4} := rfl
+
 /-- Cycle vertex `x₂ = {2, 3}` (matching `{3, 4}` in $1$-indexed notation) of $P^*$. -/
 def deletedPetersenX2 : DeletedPetersenVert := ⟨{2, 3}, by decide⟩
+
 lemma deletedPetersenX2_def : deletedPetersenX2 = ⟨{2, 3}, by decide⟩ := rfl
+
 @[simp] theorem deletedPetersenX2_val : deletedPetersenX2.1 = {2, 3} := rfl
+
 /-- Cycle vertex `x₃ = {0, 4}` (matching `{1, 5}` in $1$-indexed notation) of $P^*$. -/
 def deletedPetersenX3 : DeletedPetersenVert := ⟨{0, 4}, by decide⟩
+
 lemma deletedPetersenX3_def : deletedPetersenX3 = ⟨{0, 4}, by decide⟩ := rfl
+
 @[simp] theorem deletedPetersenX3_val : deletedPetersenX3.1 = {0, 4} := rfl
+
 /-- Cycle vertex `x₄ = {1, 3}` (matching `{2, 4}` in $1$-indexed notation) of $P^*$. -/
 def deletedPetersenX4 : DeletedPetersenVert := ⟨{1, 3}, by decide⟩
+
 lemma deletedPetersenX4_def : deletedPetersenX4 = ⟨{1, 3}, by decide⟩ := rfl
+
 @[simp] theorem deletedPetersenX4_val : deletedPetersenX4.1 = {1, 3} := rfl
+
 /-- Cycle vertex `x₅ = {2, 4}` (matching `{3, 5}` in $1$-indexed notation) of $P^*$. -/
 def deletedPetersenX5 : DeletedPetersenVert := ⟨{2, 4}, by decide⟩
+
 lemma deletedPetersenX5_def : deletedPetersenX5 = ⟨{2, 4}, by decide⟩ := rfl
+
 @[simp] theorem deletedPetersenX5_val : deletedPetersenX5.1 = {2, 4} := rfl
+
 /-- Degree-$2$ vertex `a₁ = {0, 1}` (matching `{1, 2}` in $1$-indexed notation) of $P^*$. -/
 def deletedPetersenA1 : DeletedPetersenVert := ⟨{0, 1}, by decide⟩
+
 lemma deletedPetersenA1_def : deletedPetersenA1 = ⟨{0, 1}, by decide⟩ := rfl
+
 @[simp] theorem deletedPetersenA1_val : deletedPetersenA1.1 = {0, 1} := rfl
+
 /-- Degree-$2$ vertex `a₂ = {1, 2}` (matching `{2, 3}` in $1$-indexed notation) of $P^*$. -/
 def deletedPetersenA2 : DeletedPetersenVert := ⟨{1, 2}, by decide⟩
+
 lemma deletedPetersenA2_def : deletedPetersenA2 = ⟨{1, 2}, by decide⟩ := rfl
+
 @[simp] theorem deletedPetersenA2_val : deletedPetersenA2.1 = {1, 2} := rfl
+
 /-- Degree-$2$ vertex `a₃ = {0, 2}` (matching `{1, 3}` in $1$-indexed notation) of $P^*$. -/
 def deletedPetersenA3 : DeletedPetersenVert := ⟨{0, 2}, by decide⟩
+
 lemma deletedPetersenA3_def : deletedPetersenA3 = ⟨{0, 2}, by decide⟩ := rfl
+
 @[simp] theorem deletedPetersenA3_val : deletedPetersenA3.1 = {0, 2} := rfl
 
 private lemma finset_fin5_card_two_cases (S : Finset (Fin 5))
@@ -179,6 +213,7 @@ private def allDeletedPetersenList : List DeletedPetersenVert :=
   [deletedPetersenX0, deletedPetersenX1, deletedPetersenX2, deletedPetersenX3,
    deletedPetersenX4, deletedPetersenX5, deletedPetersenA1, deletedPetersenA2,
    deletedPetersenA3]
+
 private lemma nodup_allDeletedPetersenList : allDeletedPetersenList.Nodup := by decide
 
 private lemma univ_deletedPetersenVert :
@@ -204,14 +239,23 @@ private def spokeVert : Fin 6 → DeletedPetersenVert
 
 private lemma spokeVert_add_three (i : Fin 6) : spokeVert (i + 3) = spokeVert i := by
   fin_cases i <;> rfl
+
 private lemma cycVert_injective : Function.Injective cycVert := by decide
+
 private lemma cycVert_ne_spokeVert (i j : Fin 6) : cycVert i ≠ spokeVert j := by revert i j; decide
+
 private lemma fin6_add_five_add_one (j : Fin 6) : (j + 5) + 1 = j := by revert j; decide
+
 private lemma fin6_add_one_add_three (k : Fin 6) : (k + 1) + 3 = k + 4 := by revert k; decide
+
 private lemma fin6_add_two_add_three (k : Fin 6) : (k + 2) + 3 = k + 5 := by revert k; decide
+
 private lemma fin6_add_one_add_five (k : Fin 6) : (k + 1) + 5 = k := by revert k; decide
+
 private lemma fin6_add_three_add_five (k : Fin 6) : (k + 3) + 5 = k + 2 := by revert k; decide
+
 private lemma fin6_add_four_add_five (k : Fin 6) : (k + 4) + 5 = k + 3 := by revert k; decide
+
 private lemma fin6_ne_add_one_add_one (j : Fin 6) : j ≠ (j + 1) + 1 := by revert j; decide
 
 private lemma adj_cycVert_iff (i : Fin 6) (w : DeletedPetersenVert) :
@@ -228,6 +272,7 @@ private lemma adj_spokeVert_iff (k : Fin 6) (w : DeletedPetersenVert) :
 private lemma cycVert_adj_succ (i : Fin 6) :
     deletedPetersenGraph.Adj (cycVert i) (cycVert (i + 1)) :=
   (adj_cycVert_iff i (cycVert (i + 1))).mpr (Or.inr (Or.inl rfl))
+
 private lemma cycVert_adj_spokeVert (i : Fin 6) :
     deletedPetersenGraph.Adj (cycVert i) (spokeVert i) :=
   (adj_cycVert_iff i (spokeVert i)).mpr (Or.inr (Or.inr rfl))
@@ -256,27 +301,35 @@ private lemma degree_spokeVert (k : Fin 6) : deletedPetersenGraph.degree (spokeV
 /-- Vertex `deletedPetersenX0` has degree $3$ in `deletedPetersenGraph`. -/
 @[simp] theorem degree_deletedPetersenGraph_x0 :
     deletedPetersenGraph.degree deletedPetersenX0 = 3 := degree_cycVert 0
+
 /-- Vertex `deletedPetersenX1` has degree $3$ in `deletedPetersenGraph`. -/
 @[simp] theorem degree_deletedPetersenGraph_x1 :
     deletedPetersenGraph.degree deletedPetersenX1 = 3 := degree_cycVert 1
+
 /-- Vertex `deletedPetersenX2` has degree $3$ in `deletedPetersenGraph`. -/
 @[simp] theorem degree_deletedPetersenGraph_x2 :
     deletedPetersenGraph.degree deletedPetersenX2 = 3 := degree_cycVert 2
+
 /-- Vertex `deletedPetersenX3` has degree $3$ in `deletedPetersenGraph`. -/
 @[simp] theorem degree_deletedPetersenGraph_x3 :
     deletedPetersenGraph.degree deletedPetersenX3 = 3 := degree_cycVert 3
+
 /-- Vertex `deletedPetersenX4` has degree $3$ in `deletedPetersenGraph`. -/
 @[simp] theorem degree_deletedPetersenGraph_x4 :
     deletedPetersenGraph.degree deletedPetersenX4 = 3 := degree_cycVert 4
+
 /-- Vertex `deletedPetersenX5` has degree $3$ in `deletedPetersenGraph`. -/
 @[simp] theorem degree_deletedPetersenGraph_x5 :
     deletedPetersenGraph.degree deletedPetersenX5 = 3 := degree_cycVert 5
+
 /-- Vertex `deletedPetersenA1` has degree $2$ in `deletedPetersenGraph`. -/
 @[simp] theorem degree_deletedPetersenGraph_a1 :
     deletedPetersenGraph.degree deletedPetersenA1 = 2 := degree_spokeVert 2
+
 /-- Vertex `deletedPetersenA2` has degree $2$ in `deletedPetersenGraph`. -/
 @[simp] theorem degree_deletedPetersenGraph_a2 :
     deletedPetersenGraph.degree deletedPetersenA2 = 2 := degree_spokeVert 0
+
 /-- Vertex `deletedPetersenA3` has degree $2$ in `deletedPetersenGraph`. -/
 @[simp] theorem degree_deletedPetersenGraph_a3 :
     deletedPetersenGraph.degree deletedPetersenA3 = 2 := degree_spokeVert 1
@@ -309,9 +362,11 @@ theorem not_isOverfull_deletedPetersenGraph : ¬ deletedPetersenGraph.IsOverfull
 /-- Adjacency `deletedPetersenGraph.Adj deletedPetersenA2 deletedPetersenX0`. -/
 theorem deletedPetersenGraph_adj_a2_x0 :
     deletedPetersenGraph.Adj deletedPetersenA2 deletedPetersenX0 := (cycVert_adj_spokeVert 0).symm
+
 /-- Adjacency `deletedPetersenGraph.Adj deletedPetersenX0 deletedPetersenX1`. -/
 theorem deletedPetersenGraph_adj_x0_x1 :
     deletedPetersenGraph.Adj deletedPetersenX0 deletedPetersenX1 := cycVert_adj_succ 0
+
 /-- Adjacency `deletedPetersenGraph.Adj deletedPetersenX1 deletedPetersenA3`. -/
 theorem deletedPetersenGraph_adj_x1_a3 :
     deletedPetersenGraph.Adj deletedPetersenX1 deletedPetersenA3 := cycVert_adj_spokeVert 1
@@ -406,9 +461,11 @@ private lemma ne_succ_cyc_color_of_cyc_color {ψ : deletedPetersenGraph.EdgeLabe
 private def cycEdgeInd (ψ : deletedPetersenGraph.EdgeLabeling (Fin 3)) (α : Fin 3)
     (i : Fin 6) : ℕ :=
   if ψ.get (cycVert i) (cycVert (i + 1)) (cycVert_adj_succ i) = α then 1 else 0
+
 private lemma cycEdgeInd_eq_one {ψ : deletedPetersenGraph.EdgeLabeling (Fin 3)} {α : Fin 3}
     {i : Fin 6} (h : ψ.get (cycVert i) (cycVert (i + 1)) (cycVert_adj_succ i) = α) :
     cycEdgeInd ψ α i = 1 := by simp [cycEdgeInd, h]
+
 private lemma cycEdgeInd_eq_zero {ψ : deletedPetersenGraph.EdgeLabeling (Fin 3)} {α : Fin 3}
     {i : Fin 6} (h : ψ.get (cycVert i) (cycVert (i + 1)) (cycVert_adj_succ i) ≠ α) :
     cycEdgeInd ψ α i = 0 := by simp [cycEdgeInd, h]
@@ -577,11 +634,14 @@ end ClassTwo
 
 /-- The distinguished spoke edge `e = s(deletedPetersenA2, deletedPetersenX0)` of $P^*$. -/
 def deletedPetersenSpokeEdge : Sym2 DeletedPetersenVert := s(deletedPetersenA2, deletedPetersenX0)
+
 lemma deletedPetersenSpokeEdge_def :
     deletedPetersenSpokeEdge = s(deletedPetersenA2, deletedPetersenX0) := rfl
+
 /-- The spoke edge `deletedPetersenSpokeEdge` belongs to `deletedPetersenGraph.edgeSet`. -/
 theorem deletedPetersenSpokeEdge_mem_edgeSet :
     deletedPetersenSpokeEdge ∈ deletedPetersenGraph.edgeSet := deletedPetersenGraph_adj_a2_x0
+
 /-- Symmetric edge-color assignment on `Sym2 DeletedPetersenVert` for $P^* - \{a_2, x_0\}$
 (`0, 1, 2 : Fin 3` corresponding to colors `1, 2, 3`). -/
 def deletedPetersenSpokeColorFn (e : Sym2 DeletedPetersenVert) : Fin 3 :=
@@ -591,6 +651,7 @@ def deletedPetersenSpokeColorFn (e : Sym2 DeletedPetersenVert) : Fin 3 :=
   else if e = s(deletedPetersenX3, deletedPetersenX4) ∨
       e = s(deletedPetersenX5, deletedPetersenX0) ∨ e = s(deletedPetersenX1, deletedPetersenA3) ∨
       e = s(deletedPetersenX2, deletedPetersenA1) then 2 else 0
+
 lemma deletedPetersenSpokeColorFn_def (e : Sym2 DeletedPetersenVert) :
     deletedPetersenSpokeColorFn e =
       if e = s(deletedPetersenX1, deletedPetersenX2) ∨ e = s(deletedPetersenX4, deletedPetersenA3) ∨
@@ -608,9 +669,11 @@ def deletedPetersenSpokeColoring :
     (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).EdgeLabeling (Fin 3) :=
   EdgeLabeling.mk (fun u v _ ↦ deletedPetersenSpokeColorFn s(u, v))
     (fun u v _ ↦ by rw [Sym2.eq_swap])
+
 lemma deletedPetersenSpokeColoring_def (u v : DeletedPetersenVert)
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj u v) :
     deletedPetersenSpokeColoring.get u v h = deletedPetersenSpokeColorFn s(u, v) := rfl
+
 /-- Evaluation of `deletedPetersenSpokeColoring.get` via `deletedPetersenSpokeColorFn`. -/
 @[grind =] theorem deletedPetersenSpokeColoring_get_eq {u v : DeletedPetersenVert}
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj u v) :
@@ -621,51 +684,61 @@ lemma deletedPetersenSpokeColoring_def (u v : DeletedPetersenVert)
       deletedPetersenX0 deletedPetersenX1) :
     deletedPetersenSpokeColoring.get deletedPetersenX0 deletedPetersenX1 h = 0 := by
   rw [deletedPetersenSpokeColoring_get_eq]; decide
+
 @[simp] theorem deletedPetersenSpokeColoring_get_x1_x2
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj
       deletedPetersenX1 deletedPetersenX2) :
     deletedPetersenSpokeColoring.get deletedPetersenX1 deletedPetersenX2 h = 1 := by
   rw [deletedPetersenSpokeColoring_get_eq]; decide
+
 @[simp] theorem deletedPetersenSpokeColoring_get_x2_x3
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj
       deletedPetersenX2 deletedPetersenX3) :
     deletedPetersenSpokeColoring.get deletedPetersenX2 deletedPetersenX3 h = 0 := by
   rw [deletedPetersenSpokeColoring_get_eq]; decide
+
 @[simp] theorem deletedPetersenSpokeColoring_get_x3_x4
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj
       deletedPetersenX3 deletedPetersenX4) :
     deletedPetersenSpokeColoring.get deletedPetersenX3 deletedPetersenX4 h = 2 := by
   rw [deletedPetersenSpokeColoring_get_eq]; decide
+
 @[simp] theorem deletedPetersenSpokeColoring_get_x4_x5
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj
       deletedPetersenX4 deletedPetersenX5) :
     deletedPetersenSpokeColoring.get deletedPetersenX4 deletedPetersenX5 h = 0 := by
   rw [deletedPetersenSpokeColoring_get_eq]; decide
+
 @[simp] theorem deletedPetersenSpokeColoring_get_x5_x0
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj
       deletedPetersenX5 deletedPetersenX0) :
     deletedPetersenSpokeColoring.get deletedPetersenX5 deletedPetersenX0 h = 2 := by
   rw [deletedPetersenSpokeColoring_get_eq]; decide
+
 @[simp] theorem deletedPetersenSpokeColoring_get_x1_a3
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj
       deletedPetersenX1 deletedPetersenA3) :
     deletedPetersenSpokeColoring.get deletedPetersenX1 deletedPetersenA3 h = 2 := by
   rw [deletedPetersenSpokeColoring_get_eq]; decide
+
 @[simp] theorem deletedPetersenSpokeColoring_get_x4_a3
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj
       deletedPetersenX4 deletedPetersenA3) :
     deletedPetersenSpokeColoring.get deletedPetersenX4 deletedPetersenA3 h = 1 := by
   rw [deletedPetersenSpokeColoring_get_eq]; decide
+
 @[simp] theorem deletedPetersenSpokeColoring_get_x2_a1
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj
       deletedPetersenX2 deletedPetersenA1) :
     deletedPetersenSpokeColoring.get deletedPetersenX2 deletedPetersenA1 h = 2 := by
   rw [deletedPetersenSpokeColoring_get_eq]; decide
+
 @[simp] theorem deletedPetersenSpokeColoring_get_x5_a1
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj
       deletedPetersenX5 deletedPetersenA1) :
     deletedPetersenSpokeColoring.get deletedPetersenX5 deletedPetersenA1 h = 1 := by
   rw [deletedPetersenSpokeColoring_get_eq]; decide
+
 @[simp] theorem deletedPetersenSpokeColoring_get_x3_a2
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj
       deletedPetersenX3 deletedPetersenA2) :
@@ -729,13 +802,16 @@ def deletedPetersenSpokeMaxColoring :
     (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).EdgeLabeling
       (Fin deletedPetersenGraph.maxDegree) :=
   deletedPetersenSpokeColoring.compRight (finCongr maxDegree_deletedPetersenGraph.symm)
+
 lemma deletedPetersenSpokeMaxColoring_def :
     deletedPetersenSpokeMaxColoring =
       deletedPetersenSpokeColoring.compRight (finCongr maxDegree_deletedPetersenGraph.symm) := rfl
+
 @[simp, grind =] theorem deletedPetersenSpokeMaxColoring_get {u v : DeletedPetersenVert}
     (h : (deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}).Adj u v) :
     deletedPetersenSpokeMaxColoring.get u v h =
       finCongr maxDegree_deletedPetersenGraph.symm (deletedPetersenSpokeColoring.get u v h) := rfl
+
 /-- `deletedPetersenSpokeMaxColoring` is a proper `Fin deletedPetersenGraph.maxDegree`-edge-coloring
 of `deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}`. -/
 theorem isProperEdgeColoring_deletedPetersenSpokeMaxColoring :
@@ -743,6 +819,7 @@ theorem isProperEdgeColoring_deletedPetersenSpokeMaxColoring :
       deletedPetersenSpokeMaxColoring :=
   isProperEdgeColoring_deletedPetersenSpokeColoring.compRight_of_injective
     (finCongr maxDegree_deletedPetersenGraph.symm).injective
+
 /-- The spoke edge `deletedPetersenSpokeEdge` is index-critical in `deletedPetersenGraph`. -/
 theorem isIndexCriticalEdge_deletedPetersenSpokeEdge :
     deletedPetersenGraph.IsIndexCriticalEdge deletedPetersenSpokeEdge :=
@@ -769,16 +846,19 @@ private lemma mem_missingColorSet_spokeColoring_iff (v : DeletedPetersenVert) (c
     deletedPetersenSpokeColoring.missingColorSet deletedPetersenA2 = {0, 2} := by
   ext c; simp only [mem_missingColorSet_spokeColoring_iff, Set.mem_insert_iff,
     Set.mem_singleton_iff]; revert c; decide
+
 /-- Under `deletedPetersenSpokeColoring`, the missing-color set at `deletedPetersenX0` is `{1}`
 (color `{2}` in $1$-indexed notation). -/
 @[simp] theorem missingColorSet_deletedPetersenSpokeColoring_x0 :
     deletedPetersenSpokeColoring.missingColorSet deletedPetersenX0 = {1} := by
   ext c; simp only [mem_missingColorSet_spokeColoring_iff, Set.mem_singleton_iff]; revert c; decide
+
 /-- Under `deletedPetersenSpokeColoring`, the missing-color set at `deletedPetersenX1` is `∅`. -/
 @[simp] theorem missingColorSet_deletedPetersenSpokeColoring_x1 :
     deletedPetersenSpokeColoring.missingColorSet deletedPetersenX1 = ∅ := by
   ext c; simp only [mem_missingColorSet_spokeColoring_iff, Set.mem_empty_iff_false]
   revert c; decide
+
 /-- Under `deletedPetersenSpokeColoring`, the missing-color set at `deletedPetersenA3` is `{0}`
 (color `{1}` in $1$-indexed notation). -/
 @[simp] theorem missingColorSet_deletedPetersenSpokeColoring_a3 :
@@ -817,12 +897,15 @@ def deletedPetersenAut (σ : Equiv.Perm (Fin 5))
   left_inv u := by ext x; simp
   right_inv u := by ext x; simp
   map_rel_iff' := Finset.disjoint_map _
+
 lemma deletedPetersenAut_def (σ : Equiv.Perm (Fin 5))
     (hσ : ({3, 4} : Finset (Fin 5)).map σ.toEmbedding = {3, 4}) (u : DeletedPetersenVert) :
     (deletedPetersenAut σ hσ u).1 = u.1.map σ.toEmbedding := rfl
+
 @[simp, grind =] theorem deletedPetersenAut_apply_val (σ : Equiv.Perm (Fin 5))
     (hσ : ({3, 4} : Finset (Fin 5)).map σ.toEmbedding = {3, 4}) (u : DeletedPetersenVert) :
     (deletedPetersenAut σ hσ u).1 = u.1.map σ.toEmbedding := rfl
+
 @[simp] theorem deletedPetersenAut_symm_apply_val (σ : Equiv.Perm (Fin 5))
     (hσ : ({3, 4} : Finset (Fin 5)).map σ.toEmbedding = {3, 4}) (u : DeletedPetersenVert) :
     ((deletedPetersenAut σ hσ).symm u).1 = u.1.map σ.symm.toEmbedding := rfl
@@ -898,6 +981,7 @@ deletedPetersenA3]` is duplicate-free. -/
 theorem nodup_deletedPetersenKiersteadList :
     ([deletedPetersenA2, deletedPetersenX0, deletedPetersenX1, deletedPetersenA3] :
       List DeletedPetersenVert).Nodup := by decide
+
 /-- First Kierstead step on `Fin 3`: `s(deletedPetersenX0, deletedPetersenX1)` is an edge of
 `deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}` whose color under
 `deletedPetersenSpokeColoring` belongs to `missingColorSet deletedPetersenA2`. -/
@@ -908,6 +992,7 @@ theorem exists_get_x0_x1_mem_missingColorSet_deletedPetersenSpokeColoring :
         deletedPetersenSpokeColoring.missingColorSet deletedPetersenA2 := by
   refine ⟨adj_deleteSpoke deletedPetersenGraph_adj_x0_x1 (by decide), ?_⟩
   rw [deletedPetersenSpokeColoring_get_x0_x1, missingColorSet_deletedPetersenSpokeColoring_a2]; simp
+
 /-- Second Kierstead step on `Fin 3`: `s(deletedPetersenX1, deletedPetersenA3)` is an edge of
 `deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}` whose color under
 `deletedPetersenSpokeColoring` belongs to `missingColorSet deletedPetersenA2`. -/
@@ -918,6 +1003,7 @@ theorem exists_get_x1_a3_mem_missingColorSet_deletedPetersenSpokeColoring :
         deletedPetersenSpokeColoring.missingColorSet deletedPetersenA2 := by
   refine ⟨adj_deleteSpoke deletedPetersenGraph_adj_x1_a3 (by decide), ?_⟩
   rw [deletedPetersenSpokeColoring_get_x1_a3, missingColorSet_deletedPetersenSpokeColoring_a2]; simp
+
 /-- Under `deletedPetersenSpokeColoring`, the endpoints `deletedPetersenA2` and `deletedPetersenA3`
 share a common missing color (`0 : Fin 3`). -/
 theorem nonempty_inter_missingColorSet_deletedPetersenSpokeColoring :
@@ -926,6 +1012,7 @@ theorem nonempty_inter_missingColorSet_deletedPetersenSpokeColoring :
   refine ⟨0, ?_⟩
   rw [missingColorSet_deletedPetersenSpokeColoring_a2,
     missingColorSet_deletedPetersenSpokeColoring_a3]; simp
+
 /-- Under `deletedPetersenSpokeColoring`, the $4$-vertex Kierstead set
 `{deletedPetersenA2, deletedPetersenX0, deletedPetersenX1, deletedPetersenA3}` is not elementary. -/
 theorem not_isElementary_deletedPetersenSpokeColoring :
@@ -937,6 +1024,7 @@ theorem not_isElementary_deletedPetersenSpokeColoring :
   have hdisj := helem (by simp : deletedPetersenA2 ∈ _) (by simp : deletedPetersenA3 ∈ _)
     (by decide : deletedPetersenA2 ≠ deletedPetersenA3)
   exact Set.disjoint_left.mp hdisj hc2 hc3
+
 /-- Under `deletedPetersenSpokeColoring`, the intersection of `missingColorSet deletedPetersenA3`
 with `missingColorSet deletedPetersenA2 ∪ missingColorSet deletedPetersenX0` has size $1$. -/
 theorem ncard_inter_missingColorSet_deletedPetersenSpokeColoring :
@@ -974,6 +1062,7 @@ theorem exists_get_x0_x1_mem_missingColorSet_deletedPetersenSpokeMaxColoring :
   refine ⟨h₀₁, ?_⟩
   rw [deletedPetersenSpokeMaxColoring_get, missingColorSet_deletedPetersenSpokeMaxColoring_eq]
   exact Set.mem_image_of_mem _ hmem
+
 /-- Second Kierstead step on `Fin deletedPetersenGraph.maxDegree`: `s(deletedPetersenX1,
 deletedPetersenA3)` is an edge of `deletedPetersenGraph.deleteEdges {deletedPetersenSpokeEdge}`
 whose color under `deletedPetersenSpokeMaxColoring` belongs to
@@ -987,6 +1076,7 @@ theorem exists_get_x1_a3_mem_missingColorSet_deletedPetersenSpokeMaxColoring :
   refine ⟨h₁₃, ?_⟩
   rw [deletedPetersenSpokeMaxColoring_get, missingColorSet_deletedPetersenSpokeMaxColoring_eq]
   exact Set.mem_image_of_mem _ hmem
+
 /-- Under `deletedPetersenSpokeMaxColoring`, the endpoints `deletedPetersenA2` and
 `deletedPetersenA3` share a common missing color in `Fin deletedPetersenGraph.maxDegree`. -/
 theorem nonempty_inter_missingColorSet_deletedPetersenSpokeMaxColoring :
@@ -997,6 +1087,7 @@ theorem nonempty_inter_missingColorSet_deletedPetersenSpokeMaxColoring :
   rw [missingColorSet_deletedPetersenSpokeMaxColoring_eq,
     missingColorSet_deletedPetersenSpokeMaxColoring_eq]
   exact ⟨Set.mem_image_of_mem _ hc2, Set.mem_image_of_mem _ hc3⟩
+
 /-- Under `deletedPetersenSpokeMaxColoring`, the $4$-vertex Kierstead set
 `{deletedPetersenA2, deletedPetersenX0, deletedPetersenX1, deletedPetersenA3}` is not elementary. -/
 theorem not_isElementary_deletedPetersenSpokeMaxColoring :
@@ -1008,6 +1099,7 @@ theorem not_isElementary_deletedPetersenSpokeMaxColoring :
   have hdisj := helem (by simp : deletedPetersenA2 ∈ _) (by simp : deletedPetersenA3 ∈ _)
     (by decide : deletedPetersenA2 ≠ deletedPetersenA3)
   exact Set.disjoint_left.mp hdisj hc2 hc3
+
 /-- Under `deletedPetersenSpokeMaxColoring`, the intersection of `missingColorSet deletedPetersenA3`
 with `missingColorSet deletedPetersenA2 ∪ missingColorSet deletedPetersenX0` has size $1$. -/
 theorem ncard_inter_missingColorSet_deletedPetersenSpokeMaxColoring :

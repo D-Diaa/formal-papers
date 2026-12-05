@@ -10,23 +10,15 @@ import TauCeti.LinearAlgebra.RootSystem.InvariantForm.Hom
 import TauCeti.LinearAlgebra.RootSystem.Weyl.Orbit.Basic
 
 /-!
-# Restricted Root Systems, Bases, Irreducibility, Longest Element, and Non-Reducedness
+# Restricted Root Pairings and Restricted Root Systems
 
-This module formalizes parts (2a–c), (3), and (4b)
+This module formalizes parts (2a–b)
 (with parts (1a–c, 2a, 4a, 4c) exported from `RestrictedRoot.Satake`):
 * **(2a–b)** Diagonal pairing `toLinearMap_restrictedRoot_restrictedCoroot`, perfect anti-fixed
   pairing (`isPerfPair_antiFixedSubmodules`), the crystallographic restricted root pairing
   `restrictedRootPairing` on `(M^{-σ}, N^{-σ})` with `σ`-commuting Weyl reflections
   (`exists_weylGroup_commute_and_smul_restricted`), `instIsRootSystemRestrictedRootPairing`, and
   the canonical equivalence `restrictedRootPairingEquivHalf` with `halfRestrictedRootPairing`.
-* **(2c)** Simple bases `Base.restrictedSimpleBase` of `(P_{\overline{Φ}})_{\mathrm{ind}}` and
-  `Base.unmultipliableSimpleBase` of `(P_{\overline{Φ}})_{\mathrm{unm}}` (with simple coroots
-  `unmultipliableRestrictedCoroot`), irreducibility (`Base.isIrreducible_restrictedRootPairing`),
-  and highest restricted root (`Base.restrictedRoot_highestRoot_sub_mem`).
-* **(3)** Longest-element commutation (`Base.commute_longestElement`), opposition stabilization of
-  `Δ₀` (`Base.opposition_mapsTo_compactSimpleSet`), and `w₀ • Θ̄ = -Θ̄`
-  (`Base.longestElement_restrictedRoot_highestRoot`).
-* **(4b)** Non-reducedness characterization (`Base.not_isReduced_restrictedRootPairing_iff`).
 -/
 
 public section

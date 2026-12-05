@@ -327,6 +327,7 @@ private lemma isSortedExpPair_tupleToExp_pair_iff {a₁ b₁ a₂ b₂ : Fin 4}
   rw [hsucc, hsucc]; simp [Fin.forall_fin_two, and_assoc]
 
 private def witnessPairs13 : Fin 5 → Fin 4 × Fin 4 := ![(0, 3), (1, 2), (0, 1), (0, 2), (1, 3)]
+
 private def witnessCycle23 : Fin 4 → Fin 4 × Fin 4 := ![(0, 1), (0, 3), (2, 3), (1, 2)]
 
 /-- **Positive chordal witness on `Fin 4`.** Over any nontrivial commutative semiring `R`, the

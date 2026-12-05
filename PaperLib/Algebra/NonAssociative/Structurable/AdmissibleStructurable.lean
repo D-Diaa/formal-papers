@@ -100,8 +100,11 @@ with `(crossJ', norm')`. -/
     (symm t).traceForm j' j = t.traceForm j j' := rfl
 
 @[simp, grind =] theorem symm_crossJ (t : CubicTriple F J J') : (symm t).crossJ = t.crossJ' := rfl
+
 @[simp, grind =] theorem symm_crossJ' (t : CubicTriple F J J') : (symm t).crossJ' = t.crossJ := rfl
+
 @[simp, grind =] theorem symm_norm (t : CubicTriple F J J') : (symm t).norm = t.norm' := rfl
+
 @[simp, grind =] theorem symm_norm' (t : CubicTriple F J J') : (symm t).norm' = t.norm := rfl
 
 @[simp, grind =] theorem symm_sharpJ [Invertible (2 : F)] (t : CubicTriple F J J') (j' : J') :
@@ -166,10 +169,13 @@ instance instModuleFinite [Module.Finite F J] [Module.Finite F J'] (t : CubicTri
 
 @[simp, grind =] theorem swapEquiv_a (t : CubicTriple F J J') (x : AdmissibleMatrix t) :
     (swapEquiv t x).a = x.b := rfl
+
 @[simp, grind =] theorem swapEquiv_j (t : CubicTriple F J J') (x : AdmissibleMatrix t) :
     (swapEquiv t x).j = x.j' := rfl
+
 @[simp, grind =] theorem swapEquiv_j' (t : CubicTriple F J J') (x : AdmissibleMatrix t) :
     (swapEquiv t x).j' = x.j := rfl
+
 @[simp, grind =] theorem swapEquiv_b (t : CubicTriple F J J') (x : AdmissibleMatrix t) :
     (swapEquiv t x).b = x.a := rfl
 
@@ -197,6 +203,7 @@ instance instModuleFinite [Module.Finite F J] [Module.Finite F J'] (t : CubicTri
 @[simp] theorem swapEquiv_e22 (t : CubicTriple F J J') :
     swapEquiv t (_root_.StructurableAlgebra.AdmissibleMatrix.e22 t) =
       _root_.StructurableAlgebra.AdmissibleMatrix.e11 (CubicTriple.symm t) := rfl
+
 @[simp] theorem swapEquiv_ofJ' (t : CubicTriple F J J') (j' : J') :
     swapEquiv t (_root_.StructurableAlgebra.AdmissibleMatrix.ofJ' t j') =
       _root_.StructurableAlgebra.AdmissibleMatrix.ofJ (CubicTriple.symm t) j' := rfl

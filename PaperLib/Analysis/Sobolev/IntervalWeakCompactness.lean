@@ -160,6 +160,7 @@ theorem abs_intervalRepresentativeL_sub_le (hab : a < b)
   rcases le_total x.1 y.1 with hxy | hyx
   · rw [abs_sub_comm]; exact abs_intervalRepresentativeL_sub_le_of_le hab u hxy
   · rw [abs_sub_comm x.1 y.1]; exact abs_intervalRepresentativeL_sub_le_of_le hab u hyx
+
 /-- **Hölder continuity of `W1p.intervalRepresentativeL hab u` (`1 ≤ p ≤ ∞`).** -/
 theorem holderWith_intervalRepresentativeL (hab : a < b)
     (u : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p) :
@@ -170,6 +171,7 @@ theorem holderWith_intervalRepresentativeL (hab : a < b)
     ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hr, ← ENNReal.ofReal_coe_nnreal, coe_nnNorm,
     ← ENNReal.ofReal_mul (norm_nonneg _)]
   exact ENNReal.ofReal_le_ofReal (W1p.abs_intervalRepresentativeL_sub_le hab u x y)
+
 /-- **Lipschitz continuity of `W1p.intervalRepresentativeL hab u` at `p = ∞`.** -/
 theorem lipschitzWith_intervalRepresentativeL_top (hab : a < b)
     (u : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ ⊤) :
@@ -193,6 +195,7 @@ theorem norm_gradient_derivW1pL (u : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2) :
   refine eLpNorm_congr_eNorm_ae (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _) ?_
   filter_upwards [Wkp.gradient_derivW1pL_ae u] with x hx
   rw [hx, ← ofReal_norm, ← ofReal_norm, norm_apply_one_eq_opNorm]
+
 /-- **Second-order 1D Morrey–Hölder inequality (`1 ≤ p ≤ ∞`)**. -/
 theorem abs_derivIntervalRepresentativeL_sub_le (hab : a < b)
     (u : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2) (x y : Icc a b) :
@@ -200,6 +203,7 @@ theorem abs_derivIntervalRepresentativeL_sub_le (hab : a < b)
       ‖Wkp.iteratedGradient 1 u‖ * |x.1 - y.1| ^ (1 - 1 / p.toReal) := by
   rw [Wkp.derivIntervalRepresentativeL_def, ← Wkp.norm_gradient_derivW1pL u]
   exact W1p.abs_intervalRepresentativeL_sub_le hab (Wkp.derivW1pL a b p u) x y
+
 /-- **Hölder continuity of `Wkp.derivIntervalRepresentativeL hab u` (`1 ≤ p ≤ ∞`).** -/
 theorem holderWith_derivIntervalRepresentativeL (hab : a < b)
     (u : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2) :
@@ -209,6 +213,7 @@ theorem holderWith_derivIntervalRepresentativeL (hab : a < b)
     Subtype.ext (Wkp.norm_gradient_derivW1pL u)
   rw [Wkp.derivIntervalRepresentativeL_def, ← hnn]
   exact W1p.holderWith_intervalRepresentativeL hab (Wkp.derivW1pL a b p u)
+
 /-- **Lipschitz continuity of `Wkp.derivIntervalRepresentativeL hab u` at `p = ∞`.** -/
 theorem lipschitzWith_derivIntervalRepresentativeL_top (hab : a < b)
     (u : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ ⊤ 2) :
@@ -259,6 +264,7 @@ theorem isCompactOperator_intervalRepresentativeL (hp : 1 < p) (hab : a < b) :
   rw [Real.dist_eq, Subtype.dist_eq, Real.dist_eq]
   exact (W1p.abs_intervalRepresentativeL_sub_le hab u.1 x y).trans (by
     simpa only [one_mul] using mul_le_mul_of_nonneg_right hu (Real.rpow_nonneg (abs_nonneg _) α))
+
 /-- Every bounded set in `W^{1,p}(a, b)` (`1 < p ≤ ∞`) has compact image closure in `C([a, b])`. -/
 theorem isCompact_closure_image_intervalRepresentativeL (hp : 1 < p) (hab : a < b)
     {s : Set (W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p)} (hs : IsBounded s) :
@@ -266,6 +272,7 @@ theorem isCompact_closure_image_intervalRepresentativeL (hp : 1 < p) (hab : a < 
   obtain ⟨K, hK, hsub⟩ :=
     (W1p.isCompactOperator_intervalRepresentativeL hp hab).image_subset_compact_of_bounded hs
   exact hK.of_isClosed_subset isClosed_closure (closure_minimal hsub hK.isClosed)
+
 /-- Every bounded sequence in `W^{1,p}(a, b)` (`1 < p ≤ ∞`) has a uniformly convergent subseq. -/
 theorem exists_subseq_tendsto_intervalRepresentativeL (hp : 1 < p) (hab : a < b)
     {u : ℕ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p} (hu : IsBounded (range u)) :
@@ -274,6 +281,7 @@ theorem exists_subseq_tendsto_intervalRepresentativeL (hp : 1 < p) (hab : a < b)
   obtain ⟨R, hR⟩ := isBounded_iff_forall_norm_le.mp hu
   exact (W1p.isCompactOperator_intervalRepresentativeL hp hab).exists_subseq_tendsto
     fun n ↦ hR (u n) (mem_range_self n)
+
 /-- **Weak-and-uniform subsequence extraction in `W^{1,p}(a, b)` (`1 < p < ∞`).** -/
 theorem exists_subseq_tendsto_toWeakSpace_and_intervalRepresentativeL (hp : 1 < p)
     (hp_top : p ≠ ⊤) (hab : a < b) {u : ℕ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p}
@@ -297,6 +305,7 @@ theorem isCompactOperator_derivIntervalRepresentativeL (hp : 1 < p) (hab : a < b
     ContinuousLinearMap.ext fun u ↦ Wkp.derivIntervalRepresentativeL_def hab u
   rw [hcomp]
   exact (W1p.isCompactOperator_intervalRepresentativeL hp hab).comp_clm (Wkp.derivW1pL a b p)
+
 /-- **Weak-and-`C¹` subsequence extraction in `W^{2,p}(a, b)` (`1 < p < ∞`).** -/
 theorem exists_subseq_tendsto_toWeakSpace_and_c1_interval (hp : 1 < p) (hp_top : p ≠ ⊤)
     (hab : a < b) {v : ℕ → Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2} (hv : IsBounded (range v)) :
@@ -326,6 +335,7 @@ namespace TauCeti.W1p
 theorem isDunfordPettis_intervalRepresentativeL (hp : 1 < p) (hab : a < b) :
     (W1p.intervalRepresentativeL (p := p) hab).IsDunfordPettis :=
   (W1p.isCompactOperator_intervalRepresentativeL hp hab).isDunfordPettis
+
 /-- **Weak-to-uniform convergence in `W^{1,p}(a, b)` (`1 < p ≤ ∞`).** -/
 theorem tendsto_intervalRepresentativeL_of_tendsto_toWeakSpace (hp : 1 < p) (hab : a < b)
     {u : ℕ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p} {u₀ : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p}
@@ -334,6 +344,7 @@ theorem tendsto_intervalRepresentativeL_of_tendsto_toWeakSpace (hp : 1 < p) (hab
       (𝓝 (W1p.intervalRepresentativeL hab u₀)) :=
   ContinuousLinearMap.isDunfordPettis_def.mp
     (W1p.isDunfordPettis_intervalRepresentativeL hp hab) hu
+
 /-- **Weak-to-`L^q` convergence across all `0 ≤ q ≤ ∞` (`1 < p ≤ ∞`).** -/
 theorem tendsto_eLpNorm_value_sub_of_tendsto_toWeakSpace (hp : 1 < p) (hab : a < b)
     (q : ℝ≥0∞) {u : ℕ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p}
@@ -359,6 +370,7 @@ theorem tendsto_eLpNorm_value_sub_of_tendsto_toWeakSpace (hp : 1 < p) (hab : a <
   rw [htn, ht0]
   exact (W1p.intervalRepresentativeL hab (u n) -
     W1p.intervalRepresentativeL hab u₀).norm_coe_le_norm (projIcc a b hab.le t)
+
 /-- **Weak-to-strong `L^p(a, b)` convergence (`1 < p ≤ ∞`).** -/
 theorem tendsto_value_of_tendsto_toWeakSpace (hp : 1 < p) (hab : a < b)
     {u : ℕ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p} {u₀ : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p}
@@ -372,6 +384,7 @@ theorem tendsto_value_of_tendsto_toWeakSpace (hp : 1 < p) (hab : a < b)
         (W1p.tendsto_eLpNorm_value_sub_of_tendsto_toWeakSpace hp hab p hu)
   exact htoReal.congr fun n ↦ by
     rw [Lp.norm_def]; congr 1; exact eLpNorm_congr_ae (Lp.coeFn_sub _ _).symm
+
 /-- **Weak-to-`L²` interval-integral convergence (`1 < p ≤ ∞`, in particular `p = 2`).** -/
 theorem tendsto_intervalIntegral_abs_value_sub_sq_of_tendsto_toWeakSpace (hp : 1 < p)
     (hab : a < b) {u : ℕ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p}
@@ -401,6 +414,7 @@ theorem tendsto_intervalIntegral_abs_value_sub_sq_of_tendsto_toWeakSpace (hp : 1
       measurableSet_Ioo fun _ _ ↦ pow_le_pow_left₀ (abs_nonneg _) (d.norm_coe_le_norm _) 2
   simpa only [setIntegral_const, smul_eq_mul, measureReal_def, Real.volume_Ioo,
     ENNReal.toReal_ofReal (sub_nonneg.mpr hab.le)] using hbound
+
 /-- **Weak-to-pointwise evaluation in `W^{1,p}(a, b)` for all `1 ≤ p ≤ ∞`.** -/
 theorem tendsto_intervalRepresentativeL_apply_of_tendsto_toWeakSpace (hab : a < b)
     (t₀ : Icc a b) {u : ℕ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p}
@@ -410,6 +424,7 @@ theorem tendsto_intervalRepresentativeL_apply_of_tendsto_toWeakSpace (hab : a < 
       (𝓝 (W1p.intervalRepresentativeL hab u₀ t₀)) :=
   TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.mp hu
     ((ContinuousMap.evalCLM ℝ t₀).comp (W1p.intervalRepresentativeL hab))
+
 /-- Pointwise closed constraints `{u | ũ(t₀) ∈ K}` are sequentially weakly closed (`1 ≤ p ≤ ∞`). -/
 theorem isWeakSeqClosed_intervalRepresentativeL_eval_mem (hab : a < b) (t₀ : Icc a b)
     {K : Set ℝ} (hK : IsClosed K) : IsWeakSeqClosed
@@ -417,27 +432,32 @@ theorem isWeakSeqClosed_intervalRepresentativeL_eval_mem (hab : a < b) (t₀ : I
   isWeakSeqClosed_iff.mpr fun _ _ hu hlim ↦ hK.mem_of_tendsto
     (W1p.tendsto_intervalRepresentativeL_apply_of_tendsto_toWeakSpace hab t₀ hlim)
     (Eventually.of_forall hu)
+
 /-- Pointwise hyperplanes `{u | ũ(t₀) = c}` are sequentially weakly closed (`1 ≤ p ≤ ∞`). -/
 theorem isWeakSeqClosed_intervalRepresentativeL_eval_eq (hab : a < b) (t₀ : Icc a b) (c : ℝ) :
     IsWeakSeqClosed {u : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p |
       W1p.intervalRepresentativeL hab u t₀ = c} :=
   W1p.isWeakSeqClosed_intervalRepresentativeL_eval_mem hab t₀ isClosed_singleton
+
 /-- Pointwise upper obstacles `{u | ũ(t₀) ≤ c}` are sequentially weakly closed (`1 ≤ p ≤ ∞`). -/
 theorem isWeakSeqClosed_intervalRepresentativeL_eval_le (hab : a < b) (t₀ : Icc a b) (c : ℝ) :
     IsWeakSeqClosed {u : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p |
       W1p.intervalRepresentativeL hab u t₀ ≤ c} :=
   W1p.isWeakSeqClosed_intervalRepresentativeL_eval_mem hab t₀ isClosed_Iic
+
 /-- Pointwise lower obstacles `{u | c ≤ ũ(t₀)}` are sequentially weakly closed (`1 ≤ p ≤ ∞`). -/
 theorem isWeakSeqClosed_intervalRepresentativeL_eval_ge (hab : a < b) (t₀ : Icc a b) (c : ℝ) :
     IsWeakSeqClosed {u : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p |
       c ≤ W1p.intervalRepresentativeL hab u t₀} :=
   W1p.isWeakSeqClosed_intervalRepresentativeL_eval_mem hab t₀ isClosed_Ici
+
 /-- Arbitrary upper obstacle sets `{u | ∀ t, ũ(t) ≤ ψ t}` are sequentially weakly closed. -/
 theorem isWeakSeqClosed_intervalRepresentativeL_le_obstacle (hab : a < b) (ψ : Icc a b → ℝ) :
     IsWeakSeqClosed {u : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p |
       ∀ t : Icc a b, W1p.intervalRepresentativeL hab u t ≤ ψ t} :=
   isWeakSeqClosed_iff.mpr fun _ _ hu hlim t ↦ isWeakSeqClosed_iff.mp
     (W1p.isWeakSeqClosed_intervalRepresentativeL_eval_le hab t (ψ t)) (fun n ↦ hu n t) hlim
+
 /-- Arbitrary lower obstacle sets `{u | ∀ t, ψ t ≤ ũ(t)}` are sequentially weakly closed. -/
 theorem isWeakSeqClosed_intervalRepresentativeL_ge_obstacle (hab : a < b) (ψ : Icc a b → ℝ) :
     IsWeakSeqClosed {u : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ p |
@@ -451,6 +471,7 @@ namespace TauCeti.Wkp
 theorem isDunfordPettis_derivIntervalRepresentativeL (hp : 1 < p) (hab : a < b) :
     (Wkp.derivIntervalRepresentativeL (p := p) hab).IsDunfordPettis :=
   (Wkp.isCompactOperator_derivIntervalRepresentativeL hp hab).isDunfordPettis
+
 /-- **Weak-to-`C¹` uniform convergence in `W^{2,p}(a, b)` (`1 < p ≤ ∞`).** -/
 theorem tendsto_c1_interval_of_tendsto_toWeakSpace (hp : 1 < p) (hab : a < b)
     {v : ℕ → Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2} {v₀ : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2}
@@ -463,6 +484,7 @@ theorem tendsto_c1_interval_of_tendsto_toWeakSpace (hp : 1 < p) (hab : a < b)
       (tendsto_toWeakSpace_lowerOrder hv),
     ContinuousLinearMap.isDunfordPettis_def.mp
       (Wkp.isDunfordPettis_derivIntervalRepresentativeL hp hab) hv⟩
+
 /-- **Weak-to-pointwise derivative evaluation in `W^{2,p}(a, b)` for all `1 ≤ p ≤ ∞`.** -/
 theorem tendsto_derivIntervalRepresentativeL_apply_of_tendsto_toWeakSpace (hab : a < b)
     (t₀ : Icc a b) {v : ℕ → Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2}
@@ -472,6 +494,7 @@ theorem tendsto_derivIntervalRepresentativeL_apply_of_tendsto_toWeakSpace (hab :
       (𝓝 (Wkp.derivIntervalRepresentativeL hab v₀ t₀)) :=
   TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.mp hv
     ((ContinuousMap.evalCLM ℝ t₀).comp (Wkp.derivIntervalRepresentativeL hab))
+
 /-- Pointwise closed derivative constraints `{v | ṽ'(t₀) ∈ K}` are sequentially weakly closed. -/
 theorem isWeakSeqClosed_derivIntervalRepresentativeL_eval_mem (hab : a < b) (t₀ : Icc a b)
     {K : Set ℝ} (hK : IsClosed K) : IsWeakSeqClosed
@@ -479,27 +502,32 @@ theorem isWeakSeqClosed_derivIntervalRepresentativeL_eval_mem (hab : a < b) (t�
   isWeakSeqClosed_iff.mpr fun _ _ hv hlim ↦ hK.mem_of_tendsto
     (Wkp.tendsto_derivIntervalRepresentativeL_apply_of_tendsto_toWeakSpace hab t₀ hlim)
     (Eventually.of_forall hv)
+
 /-- Pointwise derivative hyperplanes `{v | ṽ'(t₀) = c}` are sequentially weakly closed. -/
 theorem isWeakSeqClosed_derivIntervalRepresentativeL_eval_eq (hab : a < b) (t₀ : Icc a b)
     (c : ℝ) : IsWeakSeqClosed {v : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2 |
       Wkp.derivIntervalRepresentativeL hab v t₀ = c} :=
   Wkp.isWeakSeqClosed_derivIntervalRepresentativeL_eval_mem hab t₀ isClosed_singleton
+
 /-- Pointwise derivative upper obstacles `{v | ṽ'(t₀) ≤ c}` are sequentially weakly closed. -/
 theorem isWeakSeqClosed_derivIntervalRepresentativeL_eval_le (hab : a < b) (t₀ : Icc a b)
     (c : ℝ) : IsWeakSeqClosed {v : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2 |
       Wkp.derivIntervalRepresentativeL hab v t₀ ≤ c} :=
   Wkp.isWeakSeqClosed_derivIntervalRepresentativeL_eval_mem hab t₀ isClosed_Iic
+
 /-- Pointwise derivative lower obstacles `{v | c ≤ ṽ'(t₀)}` are sequentially weakly closed. -/
 theorem isWeakSeqClosed_derivIntervalRepresentativeL_eval_ge (hab : a < b) (t₀ : Icc a b)
     (c : ℝ) : IsWeakSeqClosed {v : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2 |
       c ≤ Wkp.derivIntervalRepresentativeL hab v t₀} :=
   Wkp.isWeakSeqClosed_derivIntervalRepresentativeL_eval_mem hab t₀ isClosed_Ici
+
 /-- Arbitrary derivative upper obstacles `{v | ∀ t, ṽ'(t) ≤ ψ t}` are weakly seq closed. -/
 theorem isWeakSeqClosed_derivIntervalRepresentativeL_le_obstacle (hab : a < b)
     (ψ : Icc a b → ℝ) : IsWeakSeqClosed {v : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2 |
       ∀ t : Icc a b, Wkp.derivIntervalRepresentativeL hab v t ≤ ψ t} :=
   isWeakSeqClosed_iff.mpr fun _ _ hv hlim t ↦ isWeakSeqClosed_iff.mp
     (Wkp.isWeakSeqClosed_derivIntervalRepresentativeL_eval_le hab t (ψ t)) (fun n ↦ hv n t) hlim
+
 /-- Arbitrary derivative lower obstacles `{v | ∀ t, ψ t ≤ ṽ'(t)}` are weakly seq closed. -/
 theorem isWeakSeqClosed_derivIntervalRepresentativeL_ge_obstacle (hab : a < b)
     (ψ : Icc a b → ℝ) : IsWeakSeqClosed {v : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 2 |
@@ -559,17 +587,20 @@ theorem isWeakSeqLowerSemicontinuous_norm_value :
     IsWeakSeqLowerSemicontinuous (fun u : W1p mu Omega p ↦ (‖W1p.value u‖ : EReal)) := by
   simpa only [W1p.valueL_apply] using isWeakSeqLowerSemicontinuous_comp_clm
     isWeakSeqLowerSemicontinuous_norm (W1p.valueL (mu := mu) (Omega := Omega) (p := p))
+
 /-- `u ↦ ((‖W1p.value u‖ ^ 2 : ℝ) : EReal)` is sequentially weakly lower semicontinuous. -/
 theorem isWeakSeqLowerSemicontinuous_norm_value_sq :
     IsWeakSeqLowerSemicontinuous (fun u : W1p mu Omega p ↦ ((‖W1p.value u‖ ^ 2 : ℝ) : EReal)) := by
   simpa only [W1p.valueL_apply, Real.rpow_two] using isWeakSeqLowerSemicontinuous_comp_clm
     (isWeakSeqLowerSemicontinuous_rpow_norm (p := 2) (by norm_num))
     (W1p.valueL (mu := mu) (Omega := Omega) (p := p))
+
 /-- `u ↦ (‖W1p.gradient u‖ : EReal)` is sequentially weakly lower semicontinuous (`1 ≤ p ≤ ∞`). -/
 theorem isWeakSeqLowerSemicontinuous_norm_gradient :
     IsWeakSeqLowerSemicontinuous (fun u : W1p mu Omega p ↦ (‖W1p.gradient u‖ : EReal)) := by
   simpa only [W1p.gradientL_apply] using isWeakSeqLowerSemicontinuous_comp_clm
     isWeakSeqLowerSemicontinuous_norm (W1p.gradientL (mu := mu) (Omega := Omega) (p := p))
+
 /-- `u ↦ ((‖W1p.gradient u‖ ^ 2 : ℝ) : EReal)` is sequentially weakly lower semicontinuous. -/
 theorem isWeakSeqLowerSemicontinuous_norm_gradient_sq :
     IsWeakSeqLowerSemicontinuous
@@ -592,6 +623,7 @@ theorem isWeakSeqLowerSemicontinuous_norm_iteratedGradient (k : ℕ) :
       (fun v : Wkp mu Omega p (k + 1) ↦ (‖Wkp.iteratedGradient k v‖ : EReal)) := by
   simpa only [Wkp.iteratedGradientL_apply k] using isWeakSeqLowerSemicontinuous_comp_clm
     isWeakSeqLowerSemicontinuous_norm (Wkp.iteratedGradientL (mu := mu) (Omega := Omega) (p := p) k)
+
 /-- `v ↦ ((‖Wkp.iteratedGradient k v‖ ^ 2 : ℝ) : EReal)` is sequentially weakly LSC. -/
 theorem isWeakSeqLowerSemicontinuous_norm_iteratedGradient_sq (k : ℕ) :
     IsWeakSeqLowerSemicontinuous
@@ -617,6 +649,7 @@ theorem isWeakSeqLowerSemicontinuous_setIntegral_gradient_sq :
     funext fun u ↦ congrArg _ (by simpa only [Opens.coe_mk, Real.norm_eq_abs, sq_abs] using
       W1p.integral_norm_gradient_sq_eq_norm_gradient_sq u)
   rw [heq]; exact W1p.isWeakSeqLowerSemicontinuous_norm_gradient_sq
+
 /-- For `a ≤ b`, `u ↦ (∫ t in a..b, W1p.gradient u t ^ 2 : EReal)` is sequentially weakly LSC. -/
 theorem isWeakSeqLowerSemicontinuous_intervalIntegral_gradient_sq (hab : a ≤ b) :
     IsWeakSeqLowerSemicontinuous (fun u : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2 ↦
@@ -679,6 +712,7 @@ theorem tendstoUniformlyOn_comp_intervalRepresentativeL (hp : 1 < p) (hab : a < 
   refine hδf _ hmem0 _ hmemn ?_
   rw [Prod.dist_eq, dist_self, max_eq_right dist_nonneg, dist_comm]
   exact lt_of_lt_of_le hdu (min_le_left _ _)
+
 /-- **Limit passage in continuous Nemytskii integrals (`1 < p ≤ ∞`).** -/
 theorem tendsto_intervalIntegral_comp_intervalRepresentativeL (hp : 1 < p) (hab : a < b)
     {f : ℝ × ℝ → ℝ} (hf : ContinuousOn f (Icc a b ×ˢ univ))
@@ -848,6 +882,7 @@ theorem isWeakSeqLowerSemicontinuous_weightedDirichletEnergy (hab : a < b) {α :
       exists_tendsto_le_weightedDirichletEnergy hab hα_cont hα_nonneg hu
     exact ((continuous_coe_real_ereal.tendsto _).comp hL_lim).liminf_eq.symm.le.trans
       (liminf_le_liminf (Eventually.of_forall fun n ↦ EReal.coe_le_coe_iff.mpr (hL_le n)))
+
 /-- **Weak LSC of non-autonomous weighted Dirichlet energies in `H¹(a, b)` (real `liminf`).** -/
 theorem le_liminf_weightedDirichletEnergy_of_tendsto_toWeakSpace (hab : a < b) {α : ℝ × ℝ → ℝ}
     (hα_cont : ContinuousOn α (Icc a b ×ˢ univ))
@@ -882,6 +917,7 @@ theorem tendsto_of_tendsto_toWeakSpace_of_tendsto_norm_gradient (hab : a < b)
     tendsto_of_tendsto_toWeakSpace_of_tendsto_norm_hilbert ?_ hgrad⟩
   simpa only [W1p.gradientL_apply] using tendsto_toWeakSpace_comp
     (W1p.gradientL (mu := volume) (Omega := ⟨Ioo a b, isOpen_Ioo⟩) (p := 2)) hweak
+
 /-- **Radon–Riesz (Kadets–Klee) in `H¹(a, b)` from full `H¹`-norm convergence.** -/
 theorem tendsto_of_tendsto_toWeakSpace_of_tendsto_norm (hab : a < b)
     {u : ℕ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2} {u₀ : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
@@ -937,6 +973,7 @@ theorem tendsto_two_of_tendsto_toWeakSpace_of_tendsto_norm_iteratedGradient (hab
     rw [h1, h2, Wkp.norm_gradient_derivW1pL]
   exact (Wkp.tendsto_iff_lowerOrder_iteratedGradient 1).mpr
     ⟨tendsto_lowerOrder_one_of_tendsto_toWeakSpace hab hweak, hig⟩
+
 /-- **Radon–Riesz (Kadets–Klee) in `H²(a, b)` from full `H²`-norm convergence.** -/
 theorem tendsto_two_of_tendsto_toWeakSpace_of_tendsto_norm (hab : a < b)
     {v : ℕ → Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2} {v₀ : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}
@@ -1033,6 +1070,7 @@ private lemma exists_w11_p1Ramp (hab : a < b) (n : ℕ) :
     rw [MeasureTheory.integral_congr_ae hgc, hslope_int]
   exact ⟨u, fun t ↦ intervalRepresentativeL_apply_eq_of_ae hab hr_cont huv t,
     by linarith [W1p.norm_le_norm_value_add_norm_gradient u]⟩
+
 private lemma not_exists_continuous_pointwise_limit_p1Ramp (hab : a < b) {φ : ℕ → ℕ}
     (hφ : StrictMono φ) (w : C(Icc a b, ℝ))
     (hpt : ∀ t : Icc a b, Tendsto (fun k ↦ p1Ramp a b (φ k) t.1) atTop (𝓝 (w t))) : False := by
@@ -1104,6 +1142,7 @@ theorem exists_bounded_seq_no_uniform_or_weak_subseq_one (hab : a < b) :
       (W1p.intervalRepresentativeL hab u₀) fun t ↦ by
         simpa only [hrep] using
           W1p.tendsto_intervalRepresentativeL_apply_of_tendsto_toWeakSpace hab t hweak⟩
+
 /-- **Failure of compactness of `W1p.intervalRepresentativeL` at `p = 1`.** -/
 theorem not_isCompactOperator_intervalRepresentativeL_one (hab : a < b) :
     ¬ IsCompactOperator (W1p.intervalRepresentativeL (p := 1) hab) := fun hcomp ↦ by
@@ -1118,9 +1157,11 @@ end EndpointP1Failure
 
 section ActiveWitnesses
 private def oscSin (n : ℕ) (x : ℝ) : ℝ := ((n : ℝ) + 1)⁻¹ * Real.sin (((n : ℝ) + 1) * x)
+
 private lemma abs_oscSin_le (n : ℕ) (x : ℝ) : |oscSin n x| ≤ ((n : ℝ) + 1)⁻¹ := by
   dsimp [oscSin]; rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < ((n : ℝ) + 1)⁻¹)]
   exact mul_le_of_le_one_right (by positivity) (Real.abs_sin_le_one _)
+
 private lemma hasDerivAt_oscSin (n : ℕ) (x : ℝ) :
     HasDerivAt (oscSin n) (Real.cos (((n : ℝ) + 1) * x)) x := by
   have h1 : HasDerivAt (fun t : ℝ ↦ ((n : ℝ) + 1) * t) ((n : ℝ) + 1) x := by
@@ -1129,6 +1170,7 @@ private lemma hasDerivAt_oscSin (n : ℕ) (x : ℝ) :
   have hval : ((n : ℝ) + 1)⁻¹ * (Real.cos (((n : ℝ) + 1) * x) * ((n : ℝ) + 1)) =
       Real.cos (((n : ℝ) + 1) * x) := by field_simp
   exact ((((Real.hasDerivAt_sin _).comp x h1).const_mul ((n : ℝ) + 1)⁻¹).congr_deriv hval)
+
 private lemma norm_lp2_Ioo01_le {f : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1))}
     {h : ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C) (hae : f =ᵐ[volume.restrict (Ioo (0 : ℝ) 1)] h)
     (hb : ∀ x, |h x| ≤ C) : ‖f‖ ≤ C := by
@@ -1139,6 +1181,7 @@ private lemma norm_lp2_Ioo01_le {f : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1)
   simpa only [measureUnivNNReal, ENNReal.coe_toNNReal_eq_toReal, Measure.restrict_apply_univ,
     Real.volume_Ioo, sub_zero, ENNReal.ofReal_one, ENNReal.toReal_one, Real.one_rpow,
     one_mul] using hle
+
 private lemma w1p_two_inner_eq_add_setIntegral {a b : ℝ}
     (v u : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2) :
     ⟪v, u⟫_ℝ = (∫ x in Ioo a b, W1p.value v x * W1p.value u x) +
@@ -1155,6 +1198,7 @@ private lemma w1p_two_inner_eq_add_setIntegral {a b : ℝ}
     filter_upwards [W1p.coe_ae_eq_toLp_value_gradient v,
       W1p.coe_ae_eq_toLp_value_gradient u] with x hxv hxu
     rw [hxv, hxu, WithLp.prod_inner_apply]; simp only [RCLike.inner_apply, conj_trivial, mul_comm]
+
 private lemma integral_cos_sq_ge_quarter (n : ℕ) :
     (1 / 4 : ℝ) ≤ ∫ x in (0 : ℝ)..1, Real.cos (((n : ℝ) + 1) * x) ^ 2 := by
   let F : ℝ → ℝ := fun x ↦ x / 2 + Real.sin (2 * ((n : ℝ) + 1) * x) / (4 * ((n : ℝ) + 1))
@@ -1176,6 +1220,7 @@ private lemma integral_cos_sq_ge_quarter (n : ℕ) :
     rw [le_div_iff₀ (by positivity : (0 : ℝ) < 4 * ((n : ℝ) + 1))]
     nlinarith [Real.neg_one_le_sin (2 * ((n : ℝ) + 1)), Nat.cast_nonneg (α := ℝ) n]
   linarith
+
 private lemma tendsto_integral_deriv_mul_cos_zero {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) :
     Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..1, deriv g x * Real.cos (((n : ℝ) + 1) * x))
       atTop (𝓝 0) := by

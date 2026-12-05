@@ -175,16 +175,23 @@ theorem discreteApInftyChar_le_iff {C : ℝ≥0∞} :
   rw [discreteApInftyChar_def]; simp only [iSup_le_iff, discreteApInftyTerm_le_iff]
 
 theorem IsDiscreteApq.isDiscreteWeight (h : IsDiscreteApq p q ω) : IsDiscreteWeight ω := h.1
+
 theorem IsDiscreteApq.one_lt_left (h : IsDiscreteApq p q ω) : 1 < p := h.2.1
+
 theorem IsDiscreteApq.one_lt_right (h : IsDiscreteApq p q ω) : 1 < q := h.2.2.1
+
 theorem IsDiscreteApq.char_lt_top (h : IsDiscreteApq p q ω) : discreteApqChar p q ω < ⊤ := h.2.2.2
 
 theorem IsDiscreteA1q.isDiscreteWeight (h : IsDiscreteA1q q ω) : IsDiscreteWeight ω := h.1
+
 theorem IsDiscreteA1q.one_lt (h : IsDiscreteA1q q ω) : 1 < q := h.2.1
+
 theorem IsDiscreteA1q.char_lt_top (h : IsDiscreteA1q q ω) : discreteA1qChar q ω < ⊤ := h.2.2
 
 theorem IsDiscreteApInfty.isDiscreteWeight (h : IsDiscreteApInfty p ω) : IsDiscreteWeight ω := h.1
+
 theorem IsDiscreteApInfty.one_lt (h : IsDiscreteApInfty p ω) : 1 < p := h.2.1
+
 theorem IsDiscreteApInfty.char_lt_top (h : IsDiscreteApInfty p ω) : discreteApInftyChar p ω < ⊤ :=
   h.2.2
 

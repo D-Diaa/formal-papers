@@ -655,15 +655,21 @@ noncomputable instance instModule : Module k (FrobTwistMod p k N) where
   zero_smul x := FrobTwistMod.ext <| by change (frobeniusEquiv k p).symm 0 • x.toMod = 0; simp
 
 @[simp, grind =] theorem toMod_zero : (0 : FrobTwistMod p k N).toMod = 0 := rfl
+
 @[simp, grind =] theorem toMod_add (x y : FrobTwistMod p k N) :
     (x + y).toMod = x.toMod + y.toMod := rfl
+
 @[simp, grind =] theorem toMod_neg (x : FrobTwistMod p k N) : (-x).toMod = -x.toMod := rfl
+
 @[simp, grind =] theorem toMod_sub (x y : FrobTwistMod p k N) :
     (x - y).toMod = x.toMod - y.toMod := rfl
+
 @[simp, grind =] theorem toMod_nsmul (n : ℕ) (x : FrobTwistMod p k N) :
     (n • x).toMod = n • x.toMod := rfl
+
 @[simp, grind =] theorem toMod_zsmul (n : ℤ) (x : FrobTwistMod p k N) :
     (n • x).toMod = n • x.toMod := rfl
+
 @[simp, grind =] theorem toMod_smul (c : k) (x : FrobTwistMod p k N) :
     (c • x).toMod = (frobeniusEquiv k p).symm c • x.toMod := rfl
 
@@ -676,7 +682,9 @@ noncomputable def of : N →ₛₗ[(frobeniusEquiv k p).toRingHom] FrobTwistMod 
     rw [(frobeniusEquiv k p).symm_apply_apply]
 
 theorem of_def : ⇑(of p k N) = FrobTwistMod.mk := by rw [of]; rfl
+
 @[simp, grind =] theorem toMod_of (x : N) : (of p k N x).toMod = x := by rw [of]; rfl
+
 @[simp, grind =] theorem of_toMod (x : FrobTwistMod p k N) : of p k N x.toMod = x := by
   rw [of]; exact FrobTwistMod.ext rfl
 
@@ -690,20 +698,25 @@ noncomputable def map {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
 theorem map_def {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
     [AddCommGroup N₂] [Module k N₂] (f : N₁ →ₗ[k] N₂) :
     ⇑(map (p := p) (k := k) f) = fun x ↦ ⟨f x.toMod⟩ := by rw [map]; rfl
+
 @[simp, grind =] theorem map_toMod {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
     [AddCommGroup N₂] [Module k N₂] (f : N₁ →ₗ[k] N₂) (x : FrobTwistMod p k N₁) :
     (map f x).toMod = f x.toMod := by rw [map]; rfl
+
 @[simp] theorem map_id : map (LinearMap.id : N →ₗ[k] N) = LinearMap.id :=
   LinearMap.ext fun _ ↦ FrobTwistMod.ext (map_toMod _ _)
+
 @[simp, grind =] theorem map_comp {N₁ N₂ N₃ : Type*} [AddCommGroup N₁] [Module k N₁]
     [AddCommGroup N₂] [Module k N₂] [AddCommGroup N₃] [Module k N₃]
     (g : N₂ →ₗ[k] N₃) (f : N₁ →ₗ[k] N₂) :
     map (p := p) (k := k) (g.comp f) = (map g).comp (map f) :=
   LinearMap.ext fun x ↦ FrobTwistMod.ext (by simp)
+
 @[simp, grind =] theorem map_of {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
     [AddCommGroup N₂] [Module k N₂] (f : N₁ →ₗ[k] N₂) (x : N₁) :
     map (p := p) (k := k) f (of p k N₁ x) = of p k N₂ (f x) :=
   FrobTwistMod.ext (by rw [map_toMod, toMod_of, toMod_of])
+
 @[simp, grind =] theorem map_smul_id (c : k) :
     map (c • (LinearMap.id : N →ₗ[k] N)) = (c ^ p) • (LinearMap.id : FrobTwistMod p k N →ₗ[k] _) :=
   LinearMap.ext fun x ↦ FrobTwistMod.ext <| by
@@ -722,9 +735,11 @@ noncomputable def lift {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
 theorem lift_def {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
     [AddCommGroup N₂] [Module k N₂] (f : N₁ →ₛₗ[(frobeniusEquiv k p).toRingHom] N₂) :
     ⇑(lift (p := p) (k := k) f) = fun x ↦ f x.toMod := by rw [lift]; rfl
+
 @[simp, grind =] theorem lift_apply {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
     [AddCommGroup N₂] [Module k N₂] (f : N₁ →ₛₗ[(frobeniusEquiv k p).toRingHom] N₂)
     (x : FrobTwistMod p k N₁) : lift f x = f x.toMod := by rw [lift]; rfl
+
 theorem lift_of {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
     [AddCommGroup N₂] [Module k N₂] (f : N₁ →ₛₗ[(frobeniusEquiv k p).toRingHom] N₂)
     (x : N₁) : lift (p := p) (k := k) f (of p k N₁ x) = f x := by rw [lift_apply, toMod_of]
@@ -740,6 +755,7 @@ noncomputable def desc {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
 theorem desc_def {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
     [AddCommGroup N₂] [Module k N₂] (g : N₁ →ₛₗ[(frobeniusEquiv k p).symm.toRingHom] N₂) :
     ⇑(desc (p := p) (k := k) g) = fun x ↦ ⟨g x⟩ := by rw [desc]; rfl
+
 @[simp, grind =] theorem desc_toMod {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
     [AddCommGroup N₂] [Module k N₂] (g : N₁ →ₛₗ[(frobeniusEquiv k p).symm.toRingHom] N₂)
     (x : N₁) : (desc g x).toMod = g x := by rw [desc]; rfl
@@ -753,6 +769,7 @@ def twistSubmodule (S : Submodule k N) : Submodule k (FrobTwistMod p k N) where
 theorem twistSubmodule_def (S : Submodule k N) :
     (twistSubmodule p k S : Set (FrobTwistMod p k N)) = {x | x.toMod ∈ S} := by
   rw [twistSubmodule]; rfl
+
 @[simp, grind =] theorem mem_twistSubmodule_iff (S : Submodule k N) (x : FrobTwistMod p k N) :
     x ∈ twistSubmodule p k S ↔ x.toMod ∈ S := by rw [twistSubmodule]; rfl
 
@@ -767,6 +784,7 @@ def twistSubmoduleEquiv (S : Submodule k N) :
     (x : FrobTwistMod p k S) :
     ((twistSubmoduleEquiv p k S x : FrobTwistMod p k N).toMod) = (x.toMod : N) := by
   rw [twistSubmoduleEquiv]; rfl
+
 @[simp, grind =] theorem twistSubmoduleEquiv_symm_toMod (S : Submodule k N)
     (y : twistSubmodule p k S) :
     (((twistSubmoduleEquiv p k S).symm y).toMod : N) = y.1.toMod := by
@@ -776,6 +794,7 @@ theorem ker_lift_eq_twistSubmodule {N₁ N₂ : Type*} [AddCommGroup N₁] [Modu
     [AddCommGroup N₂] [Module k N₂] (f : N₁ →ₛₗ[(frobeniusEquiv k p).toRingHom] N₂) :
     LinearMap.ker (lift f) = twistSubmodule p k (LinearMap.ker f) :=
   Submodule.ext fun _ ↦ by simp only [LinearMap.mem_ker, lift_apply, mem_twistSubmodule_iff]
+
 theorem mem_range_desc_iff {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
     [AddCommGroup N₂] [Module k N₂] (g : N₁ →ₛₗ[(frobeniusEquiv k p).symm.toRingHom] N₂)
     (x : FrobTwistMod p k N₂) :
@@ -790,6 +809,7 @@ noncomputable def toModSemilinear :
 
 theorem toModSemilinear_def :
     ⇑(toModSemilinear (p := p) (k := k) (N := N)) = toMod := by rw [toModSemilinear]; rfl
+
 @[simp, grind =] theorem toModSemilinear_apply (x : FrobTwistMod p k N) :
     toModSemilinear x = x.toMod := by rw [toModSemilinear]; rfl
 
@@ -816,9 +836,11 @@ noncomputable def basis {ι : Type*} (b : Module.Basis ι k N) :
 
 @[simp, grind =] theorem basis_apply {ι : Type*} (b : Module.Basis ι k N) (i : ι) :
     basis b i = of p k N (b i) := by rw [basis, Module.Basis.mk_apply]
+
 theorem finrank_eq : Module.finrank k (FrobTwistMod p k N) = Module.finrank k N := by
   let b := Module.Free.chooseBasis k N
   exact congrArg Cardinal.toNat (by rw [← (basis b).mk_eq_rank'', b.mk_eq_rank''])
+
 theorem finrank_twistSubmodule (S : Submodule k N) :
     Module.finrank k (twistSubmodule p k S) = Module.finrank k S := by
   rw [← (twistSubmoduleEquiv p k S).finrank_eq, finrank_eq]
@@ -833,12 +855,15 @@ def piEquiv {B : Type*} (M : B → Type*) [∀ β, AddCommGroup (M β)] [∀ β,
 theorem piEquiv_def {B : Type*} (M : B → Type*)
     [∀ β, AddCommGroup (M β)] [∀ β, Module k (M β)] :
     ⇑(piEquiv (p := p) (k := k) M) = fun f ↦ ⟨fun β ↦ (f β).toMod⟩ := by rw [piEquiv]; rfl
+
 theorem piEquiv_symm_def {B : Type*} (M : B → Type*)
     [∀ β, AddCommGroup (M β)] [∀ β, Module k (M β)] :
     ⇑(piEquiv (p := p) (k := k) M).symm = fun z β ↦ ⟨z.toMod β⟩ := by rw [piEquiv]; rfl
+
 @[simp, grind =] theorem piEquiv_apply_toMod {B : Type*} (M : B → Type*)
     [∀ β, AddCommGroup (M β)] [∀ β, Module k (M β)] (f : ∀ β, FrobTwistMod p k (M β)) (β : B) :
     (piEquiv (p := p) (k := k) M f).toMod β = (f β).toMod := by rw [piEquiv]; rfl
+
 @[simp, grind =] theorem piEquiv_symm_apply {B : Type*} (M : B → Type*)
     [∀ β, AddCommGroup (M β)] [∀ β, Module k (M β)] (z : FrobTwistMod p k (∀ β, M β)) (β : B) :
     ((piEquiv (p := p) (k := k) M).symm z β).toMod = z.toMod β := by rw [piEquiv]; rfl
@@ -921,15 +946,21 @@ noncomputable instance instModule : Module k (ModPReduction W p k red N) where
     change quotSmul W p N (red.symm 0) x.toQuot = 0; rw [map_zero]; exact zero_smul W _
 
 @[simp, grind =] theorem toQuot_zero : (0 : ModPReduction W p k red N).toQuot = 0 := rfl
+
 @[simp, grind =] theorem toQuot_add (x y : ModPReduction W p k red N) :
     (x + y).toQuot = x.toQuot + y.toQuot := rfl
+
 @[simp, grind =] theorem toQuot_neg (x : ModPReduction W p k red N) : (-x).toQuot = -x.toQuot := rfl
+
 @[simp, grind =] theorem toQuot_sub (x y : ModPReduction W p k red N) :
     (x - y).toQuot = x.toQuot - y.toQuot := rfl
+
 @[simp, grind =] theorem toQuot_nsmul (n : ℕ) (x : ModPReduction W p k red N) :
     (n • x).toQuot = n • x.toQuot := rfl
+
 @[simp, grind =] theorem toQuot_zsmul (n : ℤ) (x : ModPReduction W p k red N) :
     (n • x).toQuot = n • x.toQuot := rfl
+
 @[simp, grind =] theorem toQuot_smul (c : k) (x : ModPReduction W p k red N) :
     (c • x).toQuot = quotSmul W p N (red.symm c) x.toQuot := rfl
 
@@ -940,16 +971,20 @@ def mkQuot : N →+ ModPReduction W p k red N where
 
 theorem mkQuot_def :
     ⇑(mkQuot W p k red N) = fun x ↦ ⟨Submodule.Quotient.mk x⟩ := by rw [mkQuot]; rfl
+
 @[simp, grind =] theorem mkQuot_toQuot (x : N) :
     (mkQuot W p k red N x).toQuot = Submodule.Quotient.mk x := by rw [mkQuot]; rfl
+
 theorem mkQuot_surjective : Function.Surjective (mkQuot W p k red N) := by
   rintro ⟨q⟩; obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective
     (p := PaperLib.DieudonneModule.pSubmodule p N) q; exact ⟨x, by rw [mkQuot]; rfl⟩
+
 @[simp, grind =] theorem mkQuot_eq_zero_iff (x : N) :
     mkQuot W p k red N x = 0 ↔ x ∈ PaperLib.DieudonneModule.pSubmodule p N := by
   refine ⟨fun h ↦ (Submodule.Quotient.mk_eq_zero _).mp ?_, fun hx ↦
     ModPReduction.ext <| by rw [mkQuot_toQuot]; exact (Submodule.Quotient.mk_eq_zero _).mpr hx⟩
   rw [← mkQuot_toQuot (W := W) (p := p) (k := k) (red := red) (N := N) x, h]; rfl
+
 @[simp, grind =] theorem mkQuot_smul (w : W) (x : N) :
     mkQuot W p k red N (w • x) = red (Ideal.Quotient.mk _ w) • mkQuot W p k red N x := by
   refine ModPReduction.ext ?_; rw [mkQuot_toQuot]; change Submodule.Quotient.mk (w • x) =
@@ -1054,6 +1089,7 @@ noncomputable def basis {ι : Type*} (b : Module.Basis ι W N) :
 @[simp, grind =] theorem basis_apply {ι : Type*} (b : Module.Basis ι W N) (i : ι) :
     basis (k := k) (red := red) b i = mkQuot W p k red N (b i) := by
   rw [basis, Module.Basis.mk_apply]
+
 theorem finrank_eq [Module.Free W N] [Module.Finite W N] :
     Module.finrank k (ModPReduction W p k red N) = Module.finrank W N := by
   have : Nontrivial (W ⧸ Ideal.span {p}) := red.toEquiv.nontrivial

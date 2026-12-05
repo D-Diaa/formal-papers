@@ -885,20 +885,24 @@ def AreGCospectral (Γ₁ : GainGraph V₁ G) (Γ₂ : GainGraph V₂ G) [Fintyp
 theorem areGCospectral_def (Γ₁ : GainGraph V₁ G) (Γ₂ : GainGraph V₂ G) [Fintype V₁] [Fintype V₂]
     [DecidableEq V₁] [DecidableEq V₂] [DecidableRel Γ₁.graph.Adj] [DecidableRel Γ₂.graph.Adj] :
     Γ₁.AreGCospectral Γ₂ ↔ (Γ₁.adjMatrix ℂ).AreGCospectral (Γ₂.adjMatrix ℂ) := Iff.rfl
+
 /-- Reflexivity of gain-graph `G`-cospectrality. -/
 theorem AreGCospectral.refl (Γ : GainGraph V G) [Fintype V] [DecidableEq V]
     [DecidableRel Γ.graph.Adj] : Γ.AreGCospectral Γ := Matrix.AreGCospectral.refl _
+
 /-- Symmetry of gain-graph `G`-cospectrality. -/
 @[symm] theorem AreGCospectral.symm {Γ₁ : GainGraph V₁ G} {Γ₂ : GainGraph V₂ G}
     [Fintype V₁] [Fintype V₂] [DecidableEq V₁] [DecidableEq V₂]
     [DecidableRel Γ₁.graph.Adj] [DecidableRel Γ₂.graph.Adj]
     (h : Γ₁.AreGCospectral Γ₂) : Γ₂.AreGCospectral Γ₁ := Matrix.AreGCospectral.symm h
+
 /-- Transitivity of gain-graph `G`-cospectrality. -/
 @[trans] theorem AreGCospectral.trans {Γ₁ : GainGraph V₁ G} {Γ₂ : GainGraph V₂ G}
     {Γ₃ : GainGraph V₃ G} [Fintype V₁] [Fintype V₂] [Fintype V₃] [DecidableEq V₁] [DecidableEq V₂]
     [DecidableEq V₃] [DecidableRel Γ₁.graph.Adj] [DecidableRel Γ₂.graph.Adj]
     [DecidableRel Γ₃.graph.Adj] (h₁₂ : Γ₁.AreGCospectral Γ₂) (h₂₃ : Γ₂.AreGCospectral Γ₃) :
     Γ₁.AreGCospectral Γ₃ := Matrix.AreGCospectral.trans h₁₂ h₂₃
+
 /-- `G`-cospectral gain graphs have the same number of vertices. -/
 theorem AreGCospectral.card_eq {Γ₁ : GainGraph V₁ G} {Γ₂ : GainGraph V₂ G} [Fintype V₁]
     [Fintype V₂] [DecidableEq V₁] [DecidableEq V₂] [DecidableRel Γ₁.graph.Adj]
@@ -1079,30 +1083,37 @@ theorem wqhBlock_def (ι : Type*) (α : Type*) [Fintype ι] [DecidableEq ι] [Ri
 /-- Top-left block of `wqhBlock ι α`. -/
 @[simp] theorem wqhBlock_toBlocks₁₁ (ι α : Type*) [Fintype ι] [DecidableEq ι] [Ring α]
     [Module ℚ α] : (wqhBlock ι α).toBlocks₁₁ = 1 - (Fintype.card ι : ℚ)⁻¹ • Matrix.of 1 := rfl
+
 /-- Top-right block of `wqhBlock ι α`. -/
 @[simp] theorem wqhBlock_toBlocks₁₂ (ι α : Type*) [Fintype ι] [DecidableEq ι] [Ring α]
     [Module ℚ α] : (wqhBlock ι α).toBlocks₁₂ = (Fintype.card ι : ℚ)⁻¹ • Matrix.of 1 := rfl
+
 /-- Bottom-left block of `wqhBlock ι α`. -/
 @[simp] theorem wqhBlock_toBlocks₂₁ (ι α : Type*) [Fintype ι] [DecidableEq ι] [Ring α]
     [Module ℚ α] : (wqhBlock ι α).toBlocks₂₁ = (Fintype.card ι : ℚ)⁻¹ • Matrix.of 1 := rfl
+
 /-- Bottom-right block of `wqhBlock ι α`. -/
 @[simp] theorem wqhBlock_toBlocks₂₂ (ι α : Type*) [Fintype ι] [DecidableEq ι] [Ring α]
     [Module ℚ α] : (wqhBlock ι α).toBlocks₂₂ = 1 - (Fintype.card ι : ℚ)⁻¹ • Matrix.of 1 := rfl
+
 /-- Top-left entrywise evaluation of `Matrix.wqhBlock`. -/
 @[simp] theorem wqhBlock_apply_inl_inl (ι α : Type*) [Fintype ι] [DecidableEq ι] [Ring α]
     [Module ℚ α] (i j : ι) : wqhBlock ι α (Sum.inl i) (Sum.inl j) =
       (if i = j then (1 : α) else 0) - (Fintype.card ι : ℚ)⁻¹ • (1 : α) := by
   simp [wqhBlock_def, Matrix.one_apply]
+
 /-- Top-right entrywise evaluation of `Matrix.wqhBlock`. -/
 @[simp] theorem wqhBlock_apply_inl_inr (ι α : Type*) [Fintype ι] [DecidableEq ι] [Ring α]
     [Module ℚ α] (i j : ι) :
     wqhBlock ι α (Sum.inl i) (Sum.inr j) = (Fintype.card ι : ℚ)⁻¹ • (1 : α) := by
   simp [wqhBlock_def]
+
 /-- Bottom-left entrywise evaluation of `Matrix.wqhBlock`. -/
 @[simp] theorem wqhBlock_apply_inr_inl (ι α : Type*) [Fintype ι] [DecidableEq ι] [Ring α]
     [Module ℚ α] (i j : ι) :
     wqhBlock ι α (Sum.inr i) (Sum.inl j) = (Fintype.card ι : ℚ)⁻¹ • (1 : α) := by
   simp [wqhBlock_def]
+
 /-- Bottom-right entrywise evaluation of `Matrix.wqhBlock`. -/
 @[simp] theorem wqhBlock_apply_inr_inr (ι α : Type*) [Fintype ι] [DecidableEq ι] [Ring α]
     [Module ℚ α] (i j : ι) : wqhBlock ι α (Sum.inr i) (Sum.inr j) =

@@ -83,18 +83,25 @@ def toCStarTerm {n : ℕ} : CountableTerm n → CStarTerm n
 
 @[simp] lemma toCStarTerm_var {n : ℕ} (k : Fin n) :
     (var k).toCStarTerm = CStarTerm.var k := rfl
+
 @[simp] lemma toCStarTerm_zero {n : ℕ} :
     (zero : CountableTerm n).toCStarTerm = CStarTerm.zero := rfl
+
 @[simp] lemma toCStarTerm_one {n : ℕ} :
     (one : CountableTerm n).toCStarTerm = CStarTerm.one := rfl
+
 @[simp] lemma toCStarTerm_add {n : ℕ} (t₁ t₂ : CountableTerm n) :
     (add t₁ t₂).toCStarTerm = CStarTerm.add t₁.toCStarTerm t₂.toCStarTerm := rfl
+
 @[simp] lemma toCStarTerm_neg {n : ℕ} (t : CountableTerm n) :
     (neg t).toCStarTerm = CStarTerm.neg t.toCStarTerm := rfl
+
 @[simp] lemma toCStarTerm_mul {n : ℕ} (t₁ t₂ : CountableTerm n) :
     (mul t₁ t₂).toCStarTerm = CStarTerm.mul t₁.toCStarTerm t₂.toCStarTerm := rfl
+
 @[simp] lemma toCStarTerm_star {n : ℕ} (t : CountableTerm n) :
     (star t).toCStarTerm = CStarTerm.star t.toCStarTerm := rfl
+
 @[simp] lemma toCStarTerm_smul {n : ℕ} (q : ℚ × ℚ) (t : CountableTerm n) :
     (smul q t).toCStarTerm =
       CStarTerm.smul ((q.1 : ℂ) + (q.2 : ℂ) * Complex.I) t.toCStarTerm := rfl

@@ -124,13 +124,16 @@ private theorem isPrime_nilradical_of_ker_le_nilradical {S T : Type*} [CommRing 
     (φ : S →+* T) (hker : RingHom.ker φ ≤ nilradical S) (hT : (nilradical T).IsPrime) :
     (nilradical S).IsPrime :=
   RingHom.nilradical_eq_comap_of_ker_le_nilradical φ hker ▸ Ideal.IsPrime.comap φ
+
 private theorem isPrime_nilradical_of_injective {S T : Type*} [CommRing S] [CommRing T]
     (φ : S →+* T) (hφ : Function.Injective φ) (hT : (nilradical T).IsPrime) :
     (nilradical S).IsPrime :=
   isPrime_nilradical_of_ker_le_nilradical φ
     (fun x hx ↦ by rw [hφ (hx.trans (map_zero φ).symm)]; exact zero_mem _) hT
+
 private theorem isPrime_nilradical_of_isDomain (S : Type*) [CommRing S] [IsDomain S] :
     (nilradical S).IsPrime := by rw [nilradical_eq_zero, Ideal.zero_eq_bot]; exact Ideal.isPrime_bot
+
 private theorem isPrime_nilradical_tensorProduct_of_isAlgClosed {F C D : Type*} [Field F]
     [IsAlgClosed F] [CommRing C] [CommRing D] [Algebra F C] [Algebra F D]
     (hC : (nilradical C).IsPrime) (hD : (nilradical D).IsPrime) :
@@ -148,6 +151,7 @@ private theorem isPrime_nilradical_tensorProduct_of_isAlgClosed {F C D : Type*} 
     Ideal.Quotient.mk_surjective, Ideal.map_le_iff_le_comap]
   intro c hc; obtain ⟨n, hn⟩ := mem_nilradical.mp (Ideal.Quotient.eq_zero_iff_mem.mp hc)
   exact mem_nilradical.mpr ⟨n, by rw [← map_pow, hn, map_zero]⟩
+
 private theorem isPrime_nilradical_mvPolynomial {C : Type*} [CommRing C]
     (hC : (nilradical C).IsPrime) (σ : Type*) : (nilradical (MvPolynomial σ C)).IsPrime := by
   let φ : MvPolynomial σ C →+* MvPolynomial σ (C ⧸ nilradical C) :=
@@ -156,14 +160,17 @@ private theorem isPrime_nilradical_mvPolynomial {C : Type*} [CommRing C]
     fun m ↦ mem_nilradical.mp <| Ideal.Quotient.eq_zero_iff_mem.mp ?_)
     (isPrime_nilradical_of_isDomain _)
   simpa [φ, MvPolynomial.coeff_map] using congrArg (fun q ↦ q.coeff m) hp
+
 private theorem irreducibleSpace_primeSpectrum_of_ringEquiv {S T : Type*} [CommRing S] [CommRing T]
     (e : S ≃+* T) : IrreducibleSpace (PrimeSpectrum S) ↔ IrreducibleSpace (PrimeSpectrum T) :=
   (PrimeSpectrum.homeomorphOfRingEquiv e).irreducibleSpace_iff
+
 private theorem irreducibleSpace_tensorProduct_of_isPurelyInseparable {k K A : Type*} [Field k]
     [Field K] [Algebra k K] [IsPurelyInseparable k K] [CommRing A] [Algebra k A] :
     IrreducibleSpace (PrimeSpectrum (K ⊗[k] A)) ↔ IrreducibleSpace (PrimeSpectrum A) :=
   (irreducibleSpace_primeSpectrum_of_ringEquiv (Algebra.TensorProduct.comm k K A).toRingEquiv).trans
     (PrimeSpectrum.isHomeomorph_comap_of_isPurelyInseparable k K A).homeomorph.irreducibleSpace_iff
+
 private theorem irreducibleSpace_separableClosure_iff_algebraicClosure
     {R F : Type u} {A : Type v} [CommRing R] [Field F] [Algebra R F] [CommRing A] [Algebra R A] :
     IrreducibleSpace (PrimeSpectrum (AlgebraicClosure F ⊗[R] A)) ↔
@@ -177,6 +184,7 @@ private theorem irreducibleSpace_separableClosure_iff_algebraicClosure
     (irreducibleSpace_primeSpectrum_of_ringEquiv e3).trans <|
       irreducibleSpace_tensorProduct_of_isPurelyInseparable.trans
         (irreducibleSpace_primeSpectrum_of_ringEquiv e2).symm
+
 private theorem irreducibleSpace_tensorProduct_of_algebraicClosure_residueField
     {R : Type u} {A : Type v} {K : Type w} [CommRing R] [CommRing A] [Algebra R A]
     [Field K] [Algebra R K] (p : Ideal R) [p.IsPrime] (hp : RingHom.ker (algebraMap R K) = p)
@@ -217,17 +225,20 @@ class IsGeometricallyIrreducible (R : Type u) (A : Type v) [CommRing R] [CommRin
   /-- Every base change `K ⊗[R] A` along a field `K : Type u` over `R` has irreducible spectrum. -/
   irreducibleSpace_primeSpectrum_tensorProduct :
     ∀ (K : Type u) [Field K] [Algebra R K], IrreducibleSpace (PrimeSpectrum (K ⊗[R] A))
+
 /-- Unfolded characterization of `Algebra.IsGeometricallyIrreducible R A`. -/
 @[grind =] theorem isGeometricallyIrreducible_iff (R : Type u) (A : Type v) [CommRing R]
     [CommRing A] [Algebra R A] : IsGeometricallyIrreducible R A ↔
       ∀ (K : Type u) [Field K] [Algebra R K], IrreducibleSpace (PrimeSpectrum (K ⊗[R] A)) :=
   ⟨fun h ↦ h.irreducibleSpace_primeSpectrum_tensorProduct, fun h ↦ ⟨h⟩⟩
+
 /-- Prime-nilradical characterization of `Algebra.IsGeometricallyIrreducible R A`. -/
 theorem isGeometricallyIrreducible_iff_isPrime_nilradical (R : Type u) (A : Type v) [CommRing R]
     [CommRing A] [Algebra R A] : IsGeometricallyIrreducible R A ↔
       ∀ (K : Type u) [Field K] [Algebra R K], (nilradical (K ⊗[R] A)).IsPrime :=
   (isGeometricallyIrreducible_iff R A).trans <| forall_congr' fun _ ↦ forall_congr' fun _ ↦
     forall_congr' fun _ ↦ PrimeSpectrum.irreducibleSpace_iff_isPrime_nilradical
+
 /-- Residue-field algebraic-closure criterion for `IsGeometricallyIrreducible R A`. -/
 theorem isGeometricallyIrreducible_iff_forall_algebraicClosure_residueField (R : Type u)
     (A : Type v) [CommRing R] [CommRing A] [Algebra R A] : IsGeometricallyIrreducible R A ↔
@@ -237,6 +248,7 @@ theorem isGeometricallyIrreducible_iff_forall_algebraicClosure_residueField (R :
     fun h ↦ ⟨fun K _ _ ↦ have := RingHom.ker_isPrime (algebraMap R K)
       irreducibleSpace_tensorProduct_of_algebraicClosure_residueField
         (RingHom.ker (algebraMap R K)) rfl (h (RingHom.ker (algebraMap R K)))⟩⟩
+
 /-- Residue-field separable-closure criterion for `IsGeometricallyIrreducible R A`. -/
 theorem isGeometricallyIrreducible_iff_forall_separableClosure_residueField (R : Type u)
     (A : Type v) [CommRing R] [CommRing A] [Algebra R A] : IsGeometricallyIrreducible R A ↔
@@ -254,25 +266,30 @@ theorem irreducibleSpace_tensorProduct {R : Type u} {A : Type v} [CommRing R] [C
   irreducibleSpace_tensorProduct_of_algebraicClosure_residueField (RingHom.ker (algebraMap R K)) rfl
     (h.irreducibleSpace_primeSpectrum_tensorProduct
       (AlgebraicClosure (RingHom.ker (algebraMap R K)).ResidueField))
+
 /-- Every base change `K ⊗[R] A` along a field `K : Type w` has connected prime spectrum. -/
 theorem connectedSpace_tensorProduct {R : Type u} {A : Type v} [CommRing R] [CommRing A]
     [Algebra R A] [IsGeometricallyIrreducible R A] (K : Type w) [Field K] [Algebra R K] :
     ConnectedSpace (PrimeSpectrum (K ⊗[R] A)) :=
   have := irreducibleSpace_tensorProduct (R := R) (A := A) K; inferInstance
+
 /-- Every geometrically irreducible `R`-algebra is a geometrically connected `R`-algebra. -/
 instance (priority := low) isGeometricallyConnected {R : Type u} {A : Type v} [CommRing R]
     [CommRing A] [Algebra R A] [IsGeometricallyIrreducible R A] :
     IsGeometricallyConnected R A where
   connectedSpace_primeSpectrum K _ _ := connectedSpace_tensorProduct K
+
 /-- Every commutative ring `R` is geometrically irreducible as an algebra over itself. -/
 instance self (R : Type u) [CommRing R] : IsGeometricallyIrreducible R R where
   irreducibleSpace_primeSpectrum_tensorProduct K _ _ := (irreducibleSpace_primeSpectrum_of_ringEquiv
       (Algebra.TensorProduct.rid R R K).toRingEquiv).mpr inferInstance
+
 /-- Over a field `k`, every geometrically irreducible `k`-algebra has irreducible spectrum. -/
 theorem irreducibleSpace (k : Type u) {A : Type v} [Field k] [CommRing A] [Algebra k A]
     [IsGeometricallyIrreducible k A] : IrreducibleSpace (PrimeSpectrum A) :=
   (irreducibleSpace_primeSpectrum_of_ringEquiv
     (Algebra.TensorProduct.lid k A).toRingEquiv).mp (irreducibleSpace_tensorProduct k)
+
 /-- **Four-way characterization of geometrically irreducible algebras over a field**. -/
 theorem tfae_over_field (k : Type u) (A : Type v) [Field k] [CommRing A] [Algebra k A] :
     List.TFAE [IsGeometricallyIrreducible k A,
@@ -295,27 +312,32 @@ theorem isGeometricallyIrreducible_field_iff_separableClosure (k : Type u) (A : 
     [CommRing A] [Algebra k A] : IsGeometricallyIrreducible k A ↔
       IrreducibleSpace (PrimeSpectrum (SeparableClosure k ⊗[k] A)) :=
   (IsGeometricallyIrreducible.tfae_over_field k A).out 1 2
+
 /-- Over `k`, `IsGeometricallyIrreducible k A` iff irreducible over `AlgebraicClosure k`. -/
 theorem isGeometricallyIrreducible_field_iff_algebraicClosure (k : Type u) (A : Type v) [Field k]
     [CommRing A] [Algebra k A] : IsGeometricallyIrreducible k A ↔
       IrreducibleSpace (PrimeSpectrum (AlgebraicClosure k ⊗[k] A)) :=
   (IsGeometricallyIrreducible.tfae_over_field k A).out 1 3
+
 /-- Over `k`, `IsGeometricallyIrreducible k A` iff prime nilradical over `SeparableClosure k`. -/
 theorem isGeometricallyIrreducible_field_iff_isPrime_nilradical_separableClosure (k : Type u)
     (A : Type v) [Field k] [CommRing A] [Algebra k A] :
     IsGeometricallyIrreducible k A ↔ (nilradical (SeparableClosure k ⊗[k] A)).IsPrime :=
   (IsGeometricallyIrreducible.tfae_over_field k A).out 1 4
+
 /-- Over `IsSepClosed k`, `IsGeometricallyIrreducible k A ↔ IrreducibleSpace (PrimeSpectrum A)`. -/
 theorem isGeometricallyIrreducible_iff_irreducibleSpace_of_isSepClosed (k : Type u) (A : Type v)
     [Field k] [IsSepClosed k] [CommRing A] [Algebra k A] :
     IsGeometricallyIrreducible k A ↔ IrreducibleSpace (PrimeSpectrum A) :=
   (isGeometricallyIrreducible_field_iff_algebraicClosure k A).trans
     irreducibleSpace_tensorProduct_of_isPurelyInseparable
+
 /-- Over `IsSepClosed k`, an algebra with irreducible spectrum is geometrically irreducible. -/
 instance (priority := low) IsGeometricallyIrreducible.of_isSepClosed (k : Type u) (A : Type v)
     [Field k] [IsSepClosed k] [CommRing A] [Algebra k A] [IrreducibleSpace (PrimeSpectrum A)] :
     IsGeometricallyIrreducible k A :=
   (isGeometricallyIrreducible_iff_irreducibleSpace_of_isSepClosed k A).mpr inferInstance
+
 /-- Over `IsAlgClosed k`, `IsGeometricallyIrreducible k A ↔ IrreducibleSpace (PrimeSpectrum A)`. -/
 theorem isGeometricallyIrreducible_iff_irreducibleSpace_of_isAlgClosed (k : Type u) (A : Type v)
     [Field k] [IsAlgClosed k] [CommRing A] [Algebra k A] :
@@ -338,11 +360,13 @@ theorem of_denseRange_comap {k : Type u} {A : Type v} {B : Type w} [Field k] [Co
       (PrimeSpectrum.irreducibleSpace_iff_isPrime_nilradical.mp (irreducibleSpace_tensorProduct K))
   exact isPrime_nilradical_of_ker_le_nilradical _
     (Algebra.TensorProduct.ker_lTensor_quotientMk_le_nilradical (R := k) hker) hPrimeKQ
+
 /-- **Injective descent over a field**: injective `A →ₐ[k] B` descends geometric irreducibility. -/
 theorem of_injective {k : Type u} {A : Type v} {B : Type w} [Field k] [CommRing A] [CommRing B]
     [Algebra k A] [Algebra k B] (φ : A →ₐ[k] B) (hφ : Function.Injective φ)
     [IsGeometricallyIrreducible k B] : IsGeometricallyIrreducible k A :=
   of_denseRange_comap φ (RingHom.denseRange_comap_of_injective φ.toRingHom hφ)
+
 /-- **Localization permanence over a field** away from `nilradical A`. -/
 theorem of_isLocalization_disjoint_nilradical {k : Type u} {A : Type v} {B : Type w} [Field k]
     [CommRing A] [CommRing B] [Algebra k A] [Algebra k B] [IsGeometricallyIrreducible k A]
@@ -377,11 +401,13 @@ theorem of_isLocalization_disjoint_nilradical {k : Type u} {A : Type v} {B : Typ
         mem_nilradical.mpr ⟨n, by rw [← map_pow, hcn, map_zero]⟩
   let eDB : K ⊗[k] B ≃+* B ⊗[k] K := (Algebra.TensorProduct.comm k K B).toRingEquiv
   exact isPrime_nilradical_of_injective eDB.toRingHom eDB.injective (hNilD ▸ hMapPrime)
+
 /-- `Localization S` of a geometrically irreducible `k`-algebra `A` away from `nilradical A`. -/
 theorem localization_of_disjoint_nilradical {k : Type u} {A : Type v} [Field k] [CommRing A]
     [Algebra k A] [IsGeometricallyIrreducible k A] (S : Submonoid A)
     (hS : Disjoint (S : Set A) (nilradical A : Set A)) :
     IsGeometricallyIrreducible k (Localization S) := of_isLocalization_disjoint_nilradical S hS
+
 /-- Localization of a geometrically irreducible domain `A` over `k` at non-zero-divisors. -/
 theorem of_isLocalization_of_isDomain {k : Type u} {A : Type v} {B : Type w} [Field k]
     [CommRing A] [IsDomain A] [CommRing B] [Algebra k A] [Algebra k B]
@@ -391,10 +417,12 @@ theorem of_isLocalization_of_isDomain {k : Type u} {A : Type v} {B : Type w} [Fi
     rw [nilradical_eq_zero, Ideal.zero_eq_bot]
     exact Set.disjoint_left.mpr fun _ hs hs0 ↦
       nonZeroDivisors.ne_zero (hS hs) (Ideal.mem_bot.mp hs0)
+
 /-- `FractionRing A` of a geometrically irreducible domain over `k` is geometrically irreducible. -/
 instance fractionRing {k : Type u} {A : Type v} [Field k] [CommRing A] [IsDomain A] [Algebra k A]
     [IsGeometricallyIrreducible k A] : IsGeometricallyIrreducible k (FractionRing A) :=
   of_isLocalization_of_isDomain (nonZeroDivisors A) le_rfl
+
 /-- **Tensor product permanence over a field**: `A ⊗[k] B` is geometrically irreducible. -/
 instance tensorProduct {k : Type u} {A : Type v} {B : Type w} [Field k] [CommRing A] [CommRing B]
     [Algebra k A] [Algebra k B] [IsGeometricallyIrreducible k A] [IsGeometricallyIrreducible k B] :
@@ -412,6 +440,7 @@ instance tensorProduct {k : Type u} {A : Type v} {B : Type w} [Field k] [CommRin
         (AlgEquiv.refl : A ⊗[k] B ≃ₐ[k] A ⊗[k] B))
   exact (irreducibleSpace_primeSpectrum_of_ringEquiv eClean.toRingEquiv).mp
     (PrimeSpectrum.irreducibleSpace_iff_isPrime_nilradical.mpr hPrimeAB)
+
 /-- **Multivariate polynomial permanence over any commutative ring**. -/
 instance mvPolynomial {R : Type u} {A : Type v} {σ : Type w} [CommRing R] [CommRing A]
     [Algebra R A] [IsGeometricallyIrreducible R A] :
@@ -420,6 +449,7 @@ instance mvPolynomial {R : Type u} {A : Type v} {σ : Type w} [CommRing R] [Comm
   let e := (MvPolynomial.rTensorAlgEquiv (R := R) (N := A) (σ := σ) (S := K)).toRingEquiv
   exact isPrime_nilradical_of_injective e.toRingHom e.injective <| isPrime_nilradical_mvPolynomial
     (PrimeSpectrum.irreducibleSpace_iff_isPrime_nilradical.mp (irreducibleSpace_tensorProduct K)) σ
+
 /-- **Univariate polynomial permanence over any commutative ring**. -/
 instance polynomial {R : Type u} {A : Type v} [CommRing R] [CommRing A] [Algebra R A]
     [IsGeometricallyIrreducible R A] : IsGeometricallyIrreducible R A[X] := by
@@ -442,16 +472,19 @@ section AffineBridge
   exact forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦
     (pullbackSpecIso R A K).hom.homeomorph.irreducibleSpace_iff.trans
       (irreducibleSpace_primeSpectrum_of_ringEquiv (Algebra.TensorProduct.comm R A K).toRingEquiv)
+
 /-- `Spec.algebraMap R A` form of `geometricallyIrreducible_Spec_iff`. -/
 theorem geometricallyIrreducible_specAlgebraMap_iff (R A : Type u) [CommRing R] [CommRing A]
     [Algebra R A] :
     GeometricallyIrreducible (Spec.algebraMap R A) ↔ Algebra.IsGeometricallyIrreducible R A :=
   geometricallyIrreducible_Spec_iff
+
 /-- Instance form of `geometricallyIrreducible_Spec_iff`. -/
 instance instGeometricallyIrreducibleSpecMapAlgebraMap {R A : Type u} [CommRing R] [CommRing A]
     [Algebra R A] [Algebra.IsGeometricallyIrreducible R A] :
     GeometricallyIrreducible (Spec.map (CommRingCat.ofHom (algebraMap R A))) :=
   geometricallyIrreducible_Spec_iff.mpr inferInstance
+
 /-- Instance form of `geometricallyIrreducible_specAlgebraMap_iff`. -/
 instance instGeometricallyIrreducibleSpecAlgebraMap (R A : Type u) [CommRing R] [CommRing A]
     [Algebra R A] [Algebra.IsGeometricallyIrreducible R A] :
@@ -466,16 +499,19 @@ noncomputable def baseChangeSection (s : Spec (.of R) ⟶ X) (hs : s ≫ f = �
     Spec (.of S) ⟶ pullback f (Spec.map (CommRingCat.ofHom (algebraMap R S))) :=
   pullback.lift (Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ s) (𝟙 _)
     (by rw [Category.assoc, hs, Category.comp_id, Category.id_comp])
+
 /-- Definitional unfolding of `baseChangeSection` as a pullback lift. -/
 theorem baseChangeSection_def (s : Spec (.of R) ⟶ X) (hs : s ≫ f = 𝟙 _) :
     baseChangeSection (S := S) s hs =
       pullback.lift (Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ s) (𝟙 _)
         (by rw [Category.assoc, hs, Category.comp_id, Category.id_comp]) := rfl
+
 /-- The first projection of `baseChangeSection s hs` factors through `s`. -/
 @[simp, grind =] theorem baseChangeSection_fst (s : Spec (.of R) ⟶ X) (hs : s ≫ f = 𝟙 _) :
     baseChangeSection (S := S) s hs ≫
       pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap R S))) =
       Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ s := by simp [baseChangeSection_def]
+
 /-- The second projection of `baseChangeSection s hs` is the identity on `Spec S`. -/
 @[simp, grind =] theorem baseChangeSection_snd (s : Spec (.of R) ⟶ X) (hs : s ≫ f = 𝟙 _) :
     baseChangeSection (S := S) s hs ≫
@@ -510,6 +546,7 @@ noncomputable def baseChangeFieldAut (σ : L ≃ₐ[k] L) :
       rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
       rw [show σ.toRingHom.comp σ.symm.toRingHom = RingHom.id L by ext; simp,
         CommRingCat.ofHom_id, Spec.map_id, Category.comp_id]
+
 /-- Definitional unfolding of `(baseChangeFieldAut f σ).hom` as a `pullback.map`. -/
 theorem baseChangeFieldAut_hom_def (σ : L ≃ₐ[k] L) :
     (baseChangeFieldAut f σ).hom = pullback.map f (Spec.map (CommRingCat.ofHom (algebraMap k L)))
@@ -517,30 +554,36 @@ theorem baseChangeFieldAut_hom_def (σ : L ≃ₐ[k] L) :
       (Spec.map (CommRingCat.ofHom σ.symm.toRingHom)) (𝟙 _) (by simp)
       (by rw [Category.comp_id, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
           congr 2; ext x; exact (σ.symm.commutes x).symm) := rfl
+
 /-- The inverse of `baseChangeFieldAut f σ` is the forward map of `baseChangeFieldAut f σ⁻¹`. -/
 theorem baseChangeFieldAut_inv_def (σ : L ≃ₐ[k] L) :
     (baseChangeFieldAut f σ).inv = (baseChangeFieldAut f σ⁻¹).hom := rfl
+
 /-- `(baseChangeFieldAut f σ).hom` commutes with the first projection to `X`. -/
 @[simp, grind =] theorem baseChangeFieldAut_hom_fst (σ : L ≃ₐ[k] L) :
     (baseChangeFieldAut f σ).hom ≫ pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k L))) =
       pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k L))) := by
   simp [baseChangeFieldAut_hom_def]
+
 /-- `(baseChangeFieldAut f σ).inv` commutes with the first projection to `X`. -/
 @[simp, grind =] theorem baseChangeFieldAut_inv_fst (σ : L ≃ₐ[k] L) :
     (baseChangeFieldAut f σ).inv ≫ pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k L))) =
       pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k L))) :=
   baseChangeFieldAut_hom_fst f σ⁻¹
+
 /-- `(baseChangeFieldAut f σ).hom` covers `Spec(σ⁻¹)` under the second projection to `Spec L`. -/
 @[simp, grind =] theorem baseChangeFieldAut_hom_snd (σ : L ≃ₐ[k] L) :
     (baseChangeFieldAut f σ).hom ≫ pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k L))) =
       pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k L))) ≫
         Spec.map (CommRingCat.ofHom σ.symm.toRingHom) := by simp [baseChangeFieldAut_hom_def]
+
 /-- `(baseChangeFieldAut f σ).inv` covers `Spec(σ)` under the second projection to `Spec L`. -/
 @[simp, grind =] theorem baseChangeFieldAut_inv_snd (σ : L ≃ₐ[k] L) :
     (baseChangeFieldAut f σ).inv ≫ pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k L))) =
       pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k L))) ≫
         Spec.map (CommRingCat.ofHom σ.toRingHom) :=
   baseChangeFieldAut_hom_snd f σ⁻¹
+
 /-- The identity automorphism of `L` induces the identity isomorphism on `X ×_{Spec k} Spec L`. -/
 @[simp, grind =] theorem baseChangeFieldAut_one :
     baseChangeFieldAut f (1 : L ≃ₐ[k] L) = Iso.refl _ := by
@@ -548,21 +591,25 @@ theorem baseChangeFieldAut_inv_def (σ : L ≃ₐ[k] L) :
   · rw [baseChangeFieldAut_hom_snd, Iso.refl_hom, Category.id_comp]
     rw [show (1 : L ≃ₐ[k] L).symm.toRingHom = RingHom.id L from rfl,
       CommRingCat.ofHom_id, Spec.map_id, Category.comp_id]
+
 /-- Composition law `(baseChangeFieldAut f (σ * τ)).hom = (.. τ).hom ≫ (.. σ).hom`. -/
 theorem baseChangeFieldAut_mul (σ τ : L ≃ₐ[k] L) : (baseChangeFieldAut f (σ * τ)).hom =
       (baseChangeFieldAut f τ).hom ≫ (baseChangeFieldAut f σ).hom := by
   apply pullback.hom_ext; · simp
   · rw [baseChangeFieldAut_hom_snd, Category.assoc, baseChangeFieldAut_hom_snd, ← Category.assoc,
       baseChangeFieldAut_hom_snd, Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]; rfl
+
 /-- Pointwise left action law for `baseChangeFieldAut` under composition in `L ≃ₐ[k] L`. -/
 @[simp, grind =] theorem baseChangeFieldAut_mul_apply (σ τ : L ≃ₐ[k] L)
     (z : ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) :
     (baseChangeFieldAut f (σ * τ)).hom z =
       (baseChangeFieldAut f σ).hom ((baseChangeFieldAut f τ).hom z) := by
   rw [baseChangeFieldAut_mul, Scheme.Hom.comp_apply]
+
 /-- Inverting `σ : L ≃ₐ[k] L` reverses the isomorphism `baseChangeFieldAut f σ`. -/
 @[simp, grind =] theorem baseChangeFieldAut_inv (σ : L ≃ₐ[k] L) :
     baseChangeFieldAut f σ⁻¹ = (baseChangeFieldAut f σ).symm := rfl
+
 variable {f} in
 /-- Left action of `L ≃ₐ[k] L` on the underlying points of `X ×_{Spec k} Spec L`. -/
 noncomputable instance instMulActionBaseChangeFieldCarrier :
@@ -570,21 +617,25 @@ noncomputable instance instMulActionBaseChangeFieldCarrier :
   smul σ z := (baseChangeFieldAut f σ).hom z
   one_smul z := by change (baseChangeFieldAut f 1).hom z = z; simp
   mul_smul σ τ z := baseChangeFieldAut_mul_apply f σ τ z
+
 /-- Definitional formula for the left action of `L ≃ₐ[k] L` on `X ×_{Spec k} Spec L`. -/
 theorem baseChangeField_smul_def (σ : L ≃ₐ[k] L)
     (z : ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) :
     σ • z = (baseChangeFieldAut f σ).hom z := rfl
+
 variable {f} in
 /-- Each field automorphism `σ : L ≃ₐ[k] L` acts continuously on `X ×_{Spec k} Spec L`. -/
 instance instContinuousConstSMulBaseChangeFieldCarrier : ContinuousConstSMul (L ≃ₐ[k] L)
       ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L)))) where
   continuous_const_smul σ := (baseChangeFieldAut f σ).hom.continuous
+
 /-- The first projection `X ×_{Spec k} Spec L ⟶ X` is invariant under the `L ≃ₐ[k] L` action. -/
 @[simp, grind =] theorem fst_smul_baseChangeField (σ : L ≃ₐ[k] L)
     (z : ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) :
     pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k L))) (σ • z) =
       pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k L))) z := by
   rw [baseChangeField_smul_def, ← Scheme.Hom.comp_apply, baseChangeFieldAut_hom_fst]
+
 /-- Permutation of `irreducibleComponents ↥(pullback f (Spec L))` induced by `σ : L ≃ₐ[k] L`. -/
 noncomputable def irreducibleComponentsBaseChangeFieldAut (σ : L ≃ₐ[k] L) :
     irreducibleComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L)))) ≃
@@ -593,12 +644,14 @@ noncomputable def irreducibleComponentsBaseChangeFieldAut (σ : L ≃ₐ[k] L) :
   (irreducibleComponentsEquivOfIsPreirreducibleFiber h h.continuous h.isOpenMap
     (fun _ ↦ (Set.subsingleton_singleton.preimage h.injective).isPreirreducible)
     h.surjective).symm.toEquiv
+
 /-- Underlying set of the image of an irreducible component under `σ : L ≃ₐ[k] L`. -/
 @[simp, grind =] theorem coe_irreducibleComponentsBaseChangeFieldAut (σ : L ≃ₐ[k] L)
     (Z : irreducibleComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) :
     (irreducibleComponentsBaseChangeFieldAut f σ Z :
       Set ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) =
       (baseChangeFieldAut f σ).hom '' Z.1 := rfl
+
 variable {f} in
 /-- Functorial left action of `L ≃ₐ[k] L` on `irreducibleComponents ↥(X_L)`. -/
 noncomputable instance instMulActionBaseChangeFieldIrreducibleComponents : MulAction (L ≃ₐ[k] L)
@@ -611,12 +664,14 @@ noncomputable instance instMulActionBaseChangeFieldIrreducibleComponents : MulAc
     change (baseChangeFieldAut f (σ * τ)).hom '' Z.1 =
       (baseChangeFieldAut f σ).hom '' ((baseChangeFieldAut f τ).hom '' Z.1)
     rw [← Set.image_comp]; congr 1; ext z; exact baseChangeFieldAut_mul_apply f σ τ z
+
 /-- Underlying set of `σ • Z` for an irreducible component `Z` of `X ×_{Spec k} Spec L`. -/
 @[simp, grind =] theorem coe_smul_irreducibleComponents_baseChangeField (σ : L ≃ₐ[k] L)
     (Z : irreducibleComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) :
     ((σ • Z : irreducibleComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) :
       Set ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) =
       (baseChangeFieldAut f σ).hom '' Z.1 := rfl
+
 /-- The action of `L ≃ₐ[k] L` on `irreducibleComponents ↥(X_L)` preserves images in `X`. -/
 @[simp, grind =] theorem image_fst_smul_irreducibleComponents_baseChangeField (σ : L ≃ₐ[k] L)
     (Z : irreducibleComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) :
@@ -625,6 +680,7 @@ noncomputable instance instMulActionBaseChangeFieldIrreducibleComponents : MulAc
         Set _) = pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k L))) '' Z.1 := by
   rw [coe_smul_irreducibleComponents_baseChangeField, ← Set.image_comp]
   congr 1; ext z; exact fst_smul_baseChangeField f σ z
+
 /-- Homeomorphism of `ConnectedComponents ↥(pullback f (Spec L))` induced by `σ : L ≃ₐ[k] L`. -/
 noncomputable def connectedComponentsBaseChangeFieldAut (σ : L ≃ₐ[k] L) :
     ConnectedComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L)))) ≃ₜ
@@ -636,15 +692,18 @@ noncomputable def connectedComponentsBaseChangeFieldAut (σ : L ≃ₐ[k] L) :
       have hpre : h ⁻¹' {h y} = {y} := Set.ext fun _ ↦
         ⟨fun hz ↦ h.injective hz, fun hz ↦ congrArg h (Set.mem_singleton_iff.mp hz)⟩
       exact hpre ▸ isConnected_singleton
+
 /-- `connectedComponentsBaseChangeFieldAut` acts via `Continuous.connectedComponentsMap`. -/
 theorem connectedComponentsBaseChangeFieldAut_def (σ : L ≃ₐ[k] L)
     (c : ConnectedComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) :
     connectedComponentsBaseChangeFieldAut f σ c =
       (baseChangeFieldAut f σ).hom.continuous.connectedComponentsMap c := rfl
+
 /-- Action of `connectedComponentsBaseChangeFieldAut f σ` on the component of a point `z`. -/
 @[simp, grind =] theorem connectedComponentsBaseChangeFieldAut_mk (σ : L ≃ₐ[k] L)
     (z : ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) :
     connectedComponentsBaseChangeFieldAut f σ (.mk z) = .mk ((baseChangeFieldAut f σ).hom z) := rfl
+
 variable {f} in
 /-- Functorial left action of `L ≃ₐ[k] L` on `ConnectedComponents ↥(X_L)`. -/
 noncomputable instance instMulActionBaseChangeFieldConnectedComponents : MulAction (L ≃ₐ[k] L)
@@ -658,10 +717,12 @@ noncomputable instance instMulActionBaseChangeFieldConnectedComponents : MulActi
     change connectedComponentsBaseChangeFieldAut f (σ * τ) (.mk z) =
       connectedComponentsBaseChangeFieldAut f σ (connectedComponentsBaseChangeFieldAut f τ (.mk z))
     simp
+
 /-- Equivariance of `ConnectedComponents.mk` for the left `L ≃ₐ[k] L` action. -/
 @[simp, grind =] theorem smul_connectedComponents_mk_baseChangeField (σ : L ≃ₐ[k] L)
     (z : ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) :
     σ • (ConnectedComponents.mk z) = ConnectedComponents.mk (σ • z) := rfl
+
 /-- Compatibility of the `L ≃ₐ[k] L` action on `ConnectedComponents ↥(X_L)` over `X`. -/
 @[simp, grind =] theorem connectedComponentsMap_fst_smul_baseChangeField (σ : L ≃ₐ[k] L)
     (c : ConnectedComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))))) :
@@ -670,6 +731,7 @@ noncomputable instance instMulActionBaseChangeFieldConnectedComponents : MulActi
       Continuous.connectedComponentsMap
         (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k L)))).continuous c := by
   obtain ⟨z, rfl⟩ := ConnectedComponents.surjective_coe c; simp
+
 variable {f} in
 /-- Every `σ : L ≃ₐ[k] L` fixes the `L`-point lifted from a `k`-rational section `s`. -/
 @[simp, grind =] theorem smul_baseChangeSection_closedPoint

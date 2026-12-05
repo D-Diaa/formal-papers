@@ -1077,6 +1077,7 @@ section Witnesses
 def polarWitnessBound : Fin 2 → ℕ := ![2, 3]
 
 @[simp] lemma polarWitnessBound_zero : polarWitnessBound 0 = 2 := rfl
+
 @[simp] lemma polarWitnessBound_one : polarWitnessBound 1 = 3 := rfl
 
 /-- The concrete non-squarefree monomial ideal `Ideal.span {X 0 ^ 2 * X 1, X 1 ^ 3}` in

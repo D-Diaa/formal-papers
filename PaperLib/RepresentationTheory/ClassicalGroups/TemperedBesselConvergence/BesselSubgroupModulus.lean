@@ -146,29 +146,37 @@ variable {H : Type u} {N : Type v} [Group H] [Group N] {act : H →* MulAut N}
 
 /-- Identity element `(1, 1)` of `BesselSemidirect H N act`. -/
 instance instOne : One (BesselSemidirect H N act) := ⟨⟨1, 1⟩⟩
+
 /-- Semidirect multiplication `(h₁, u₁) * (h₂, u₂) = (h₁ * h₂, u₁ * act h₁ u₂)`. -/
 instance instMul : Mul (BesselSemidirect H N act) :=
   ⟨fun r₁ r₂ ↦ ⟨r₁.levi * r₂.levi, r₁.unip * act r₁.levi r₂.unip⟩⟩
+
 /-- Semidirect inversion `(h, u)⁻¹ = (h⁻¹, act h⁻¹ u⁻¹)`. -/
 instance instInv : Inv (BesselSemidirect H N act) :=
   ⟨fun r ↦ ⟨r.levi⁻¹, act r.levi⁻¹ r.unip⁻¹⟩⟩
+
 /-- Semidirect division `r₁ / r₂ = r₁ * r₂⁻¹`. -/
 instance instDiv : Div (BesselSemidirect H N act) :=
   ⟨fun r₁ r₂ ↦ ⟨r₁.levi * r₂.levi⁻¹, r₁.unip * act r₁.levi (act r₂.levi⁻¹ r₂.unip⁻¹)⟩⟩
 
 /-- The Levi coordinate of `1` is `1`. -/
 @[simp, grind =] theorem one_levi : (1 : BesselSemidirect H N act).levi = 1 := rfl
+
 /-- The unipotent coordinate of `1` is `1`. -/
 @[simp, grind =] theorem one_unip : (1 : BesselSemidirect H N act).unip = 1 := rfl
+
 /-- The Levi coordinate of a product is the product of Levi coordinates. -/
 @[simp, grind =]
 theorem mul_levi (r₁ r₂ : BesselSemidirect H N act) : (r₁ * r₂).levi = r₁.levi * r₂.levi := rfl
+
 /-- The unipotent coordinate of `(h₁, u₁) * (h₂, u₂)` is `u₁ * act h₁ u₂`. -/
 @[simp, grind =]
 theorem mul_unip (r₁ r₂ : BesselSemidirect H N act) :
     (r₁ * r₂).unip = r₁.unip * act r₁.levi r₂.unip := rfl
+
 /-- The Levi coordinate of `r⁻¹` is `r.levi⁻¹`. -/
 @[simp, grind =] theorem inv_levi (r : BesselSemidirect H N act) : r⁻¹.levi = r.levi⁻¹ := rfl
+
 /-- The unipotent coordinate of `r⁻¹` is `act r.levi⁻¹ r.unip⁻¹`. -/
 @[simp, grind =]
 theorem inv_unip (r : BesselSemidirect H N act) : r⁻¹.unip = act r.levi⁻¹ r.unip⁻¹ := rfl
@@ -215,19 +223,25 @@ variable {act}
 
 /-- Evaluating `inl` gives `⟨h, 1⟩`. -/
 @[simp] theorem inl_apply (h : H) : inl act h = ⟨h, 1⟩ := rfl
+
 /-- Evaluating `inr` gives `⟨1, u⟩`. -/
 @[simp] theorem inr_apply (u : N) : inr act u = ⟨1, u⟩ := rfl
+
 /-- Evaluating `projLevi` extracts `r.levi`. -/
 @[simp] theorem projLevi_apply (r : BesselSemidirect H N act) : projLevi act r = r.levi := rfl
+
 /-- The reductive section `inl` is injective. -/
 theorem inl_injective : Function.Injective (inl act) := fun _ _ h ↦
   congrArg BesselSemidirect.levi h
+
 /-- The unipotent radical inclusion `inr` is injective. -/
 theorem inr_injective : Function.Injective (inr act) := fun _ _ h ↦
   congrArg BesselSemidirect.unip h
+
 /-- The Levi projection `projLevi` splits `inl`: `projLevi ∘ inl = id`. -/
 @[simp] theorem projLevi_comp_inl : (projLevi act).comp (inl act) = MonoidHom.id H :=
   MonoidHom.ext fun _ ↦ rfl
+
 /-- The Levi projection `projLevi` is surjective. -/
 theorem projLevi_surjective : Function.Surjective (projLevi act) := fun h ↦ ⟨inl act h, rfl⟩
 
@@ -430,27 +444,34 @@ def besselChar (ψ : GenericUnipotentChar act) : BesselSemidirect H N act →* C
 @[simp, grind =]
 theorem besselChar_apply (ψ : GenericUnipotentChar act) (r : BesselSemidirect H N act) :
     besselChar ψ r = ψ r.unip := rfl
+
 /-- Evaluating `besselChar ψ` on `⟨h, u⟩` gives `ψ u`. -/
 @[simp]
 theorem besselChar_mk (ψ : GenericUnipotentChar act) (h : H) (u : N) :
     besselChar ψ ⟨h, u⟩ = ψ u := rfl
+
 /-- Identity law `besselChar ψ 1 = 1`. -/
 theorem besselChar_one (ψ : GenericUnipotentChar act) : besselChar ψ 1 = 1 :=
   map_one (besselChar ψ)
+
 /-- Multiplicativity law `besselChar ψ (r₁ * r₂) = besselChar ψ r₁ * besselChar ψ r₂`. -/
 theorem besselChar_mul (ψ : GenericUnipotentChar act) (r₁ r₂ : BesselSemidirect H N act) :
     besselChar ψ (r₁ * r₂) = besselChar ψ r₁ * besselChar ψ r₂ :=
   map_mul (besselChar ψ) r₁ r₂
+
 /-- Inversion law `besselChar ψ r⁻¹ = (besselChar ψ r)⁻¹`. -/
 theorem besselChar_inv (ψ : GenericUnipotentChar act) (r : BesselSemidirect H N act) :
     besselChar ψ r⁻¹ = (besselChar ψ r)⁻¹ :=
   map_inv (besselChar ψ) r
+
 /-- `besselChar ψ` is trivial on `inl H`. -/
 theorem besselChar_inl (ψ : GenericUnipotentChar act) (h : H) :
     besselChar ψ (BesselSemidirect.inl act h) = 1 := by simp
+
 /-- `besselChar ψ` restricts to `ψ` on `inr N`. -/
 theorem besselChar_inr (ψ : GenericUnipotentChar act) (u : N) :
     besselChar ψ (BesselSemidirect.inr act u) = ψ u := by simp
+
 /-- Unit complex norm `‖(besselChar ψ r : ℂ)‖ = 1`. -/
 theorem norm_coe_besselChar (ψ : GenericUnipotentChar act) (r : BesselSemidirect H N act) :
     ‖(besselChar ψ r : ℂ)‖ = 1 :=
@@ -487,9 +508,11 @@ end BesselCharacterExtension
 
 /-- Trivial conjugation action `H →* MulAut Unit` in co-rank `1`. -/
 def corankOneAct (H : Type u) [Group H] : H →* MulAut Unit := 1
+
 /-- Canonical (trivial) unipotent character on `N = Unit` in co-rank `1`. -/
 noncomputable def corankOneUnipChar (H : Type u) [Group H] :
     GenericUnipotentChar (corankOneAct H) := 1
+
 /-- In co-rank `1` (`N = Unit`), `besselChar` is identically `1`. -/
 @[simp] theorem corankOne_besselChar_eq_one (H : Type u) [Group H] :
     besselChar (corankOneUnipChar H) = 1 :=
@@ -519,15 +542,20 @@ section RootModulusDeficit
 
 /-- Positive-root sum coordinate `2ρ_{U_n, i} = n - 1 - 2i` along a split torus of `U_n`. -/
 def unitaryTwoRho (n i : ℕ) : ℝ := (n : ℝ) - 1 - 2 * (i : ℝ)
+
 /-- Weyl half-sum coordinate `ρ_{U_n, i} = (n - 1 - 2i) / 2` along a split torus of `U_n`. -/
 noncomputable def unitaryRho (n i : ℕ) : ℝ := unitaryTwoRho n i / 2
+
 /-- Relative `BC_r`-root multiplicity sum `4(r - 1 - i) + 2(n - 2r) + 2` on the `i`-th fundamental
 coweight of a Hermitian unitary group `U_n(E/F)` of Witt rank `r` (`2r ≤ n`, `i < r`). -/
 def unitaryRelRootMultSum (n r i : ℕ) : ℕ := 4 * (r - 1 - i) + 2 * (n - 2 * r) + 2
+
 /-- Definitional expansion of `unitaryTwoRho`. -/
 theorem unitaryTwoRho_def (n i : ℕ) : unitaryTwoRho n i = (n : ℝ) - 1 - 2 * (i : ℝ) := rfl
+
 /-- Definitional expansion of `unitaryRho`. -/
 theorem unitaryRho_def (n i : ℕ) : unitaryRho n i = ((n : ℝ) - 1 - 2 * (i : ℝ)) / 2 := rfl
+
 /-- Doubling `unitaryRho n i` recovers `unitaryTwoRho n i`. -/
 @[simp] theorem two_mul_unitaryRho (n i : ℕ) : 2 * unitaryRho n i = unitaryTwoRho n i := by
   rw [unitaryRho]
@@ -585,9 +613,11 @@ theorem corankOdd_unitaryRho_add_sub (m k i : ℕ) :
 /-- Cartan-shell Haar volume exponent `⟨2ρ_{U_m}, λ⟩ = ∑_{i=0}^{r-1} (m - 1 - 2i) λ_i`. -/
 def cartanHaarExponent (m : ℕ) {r : ℕ} (lam : Fin r → ℤ) : ℝ :=
   ∑ i : Fin r, unitaryTwoRho m i.1 * (lam i : ℝ)
+
 /-- Harish-Chandra `Ξ`-decay exponent `⟨ρ_{U_n}, λ⟩ = ∑_{i=0}^{r-1} ((n - 1 - 2i)/2) λ_i`. -/
 noncomputable def xiDecayExponent (n : ℕ) {r : ℕ} (lam : Fin r → ℤ) : ℝ :=
   ∑ i : Fin r, unitaryRho n i.1 * (lam i : ℝ)
+
 /-- Parabolic unipotent Bessel half-modulus pairing `k ∑_{i=0}^{r-1} λ_i` for `P_{2k+1}`. -/
 def besselUnipotentHalfModulus (k : ℕ) {r : ℕ} (lam : Fin r → ℤ) : ℝ :=
   ∑ i : Fin r, (k : ℝ) * (lam i : ℝ)
@@ -950,16 +980,19 @@ theorem coe_embedUnitaryCorankOne (m : ℕ) (U : Matrix.unitaryGroup (Fin m) ℂ
     (U : Matrix.unitaryGroup (Fin m) ℂ) (i j : Fin m) :
     (embedUnitaryCorankOne m U : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ) i.castSucc j.castSucc =
       (U : Matrix (Fin m) (Fin m) ℂ) i j := by simp [coe_embedUnitaryCorankOne]
+
 /-- Top-right off-diagonal entry of `embedUnitaryCorankOne m U` vanishes. -/
 @[simp] theorem embedUnitaryCorankOne_apply_castSucc_last (m : ℕ)
     (U : Matrix.unitaryGroup (Fin m) ℂ) (i : Fin m) :
     (embedUnitaryCorankOne m U : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ) i.castSucc (Fin.last m) =
       0 := by simp [coe_embedUnitaryCorankOne]
+
 /-- Bottom-left off-diagonal entry of `embedUnitaryCorankOne m U` vanishes. -/
 @[simp] theorem embedUnitaryCorankOne_apply_last_castSucc (m : ℕ)
     (U : Matrix.unitaryGroup (Fin m) ℂ) (j : Fin m) :
     (embedUnitaryCorankOne m U : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ) (Fin.last m) j.castSucc =
       0 := by simp [coe_embedUnitaryCorankOne]
+
 /-- Bottom-right `(m, m)` corner entry of `embedUnitaryCorankOne m U` is `1`. -/
 @[simp] theorem embedUnitaryCorankOne_apply_last_last (m : ℕ) (U : Matrix.unitaryGroup (Fin m) ℂ) :
     (embedUnitaryCorankOne m U : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ) (Fin.last m) (Fin.last m) =
@@ -1130,11 +1163,14 @@ namespace BesselHeisenbergRad
 
 /-- Identity `(0, 0, 0)` of `BesselHeisenbergRad`. -/
 instance instOne : One BesselHeisenbergRad := ⟨⟨0, 0, 0⟩⟩
+
 /-- Heisenberg multiplication `(w₁ + w₂, z₁ + z₂, t₁ + t₂ + Im(conj(w₁) w₂))`. -/
 instance instMul : Mul BesselHeisenbergRad :=
   ⟨fun u₁ u₂ ↦ ⟨u₁.w + u₂.w, u₁.z + u₂.z, u₁.t + u₂.t + (u₁.w.re * u₂.w.im - u₁.w.im * u₂.w.re)⟩⟩
+
 /-- Group inverse `(-w, -z, -t)` on `BesselHeisenbergRad`. -/
 instance instInv : Inv BesselHeisenbergRad := ⟨fun u ↦ ⟨-u.w, -u.z, -u.t⟩⟩
+
 /-- Group division `u₁ * u₂⁻¹` on `BesselHeisenbergRad`. -/
 instance instDiv : Div BesselHeisenbergRad :=
   ⟨fun u₁ u₂ ↦

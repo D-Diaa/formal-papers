@@ -76,10 +76,13 @@ private def mkSL2 {R : Type*} [CommRing R] (a b c d : R) (hdet : a * d - b * c =
 
 @[simp] private theorem mkSL2_00 {R : Type*} [CommRing R] (a b c d : R) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 0 0 = a := rfl
+
 @[simp] private theorem mkSL2_01 {R : Type*} [CommRing R] (a b c d : R) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 0 1 = b := rfl
+
 @[simp] private theorem mkSL2_10 {R : Type*} [CommRing R] (a b c d : R) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 1 0 = c := rfl
+
 @[simp] private theorem mkSL2_11 {R : Type*} [CommRing R] (a b c d : R) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 1 1 = d := rfl
 
@@ -129,8 +132,11 @@ private theorem sl2_det_expl {R : Type*} [CommRing R] (A : SL(2, R)) :
   exact h
 
 private theorem sl2_one_00 {R : Type*} [CommRing R] : (1 : SL(2, R)) 0 0 = 1 := rfl
+
 private theorem sl2_one_01 {R : Type*} [CommRing R] : (1 : SL(2, R)) 0 1 = 0 := rfl
+
 private theorem sl2_one_10 {R : Type*} [CommRing R] : (1 : SL(2, R)) 1 0 = 0 := rfl
+
 private theorem sl2_one_11 {R : Type*} [CommRing R] : (1 : SL(2, R)) 1 1 = 1 := rfl
 
 private theorem sl2_inv_eq_mkSL2 {R : Type*} [CommRing R] (A : SL(2, R)) :
@@ -260,14 +266,17 @@ noncomputable def sl2ConjEmb (ℓ : ℕ) : SL(2, ℤ) →* SL(2, Localization.Aw
 
 @[simp] theorem sl2ConjEmb_apply_00 (ℓ : ℕ) (g : SL(2, ℤ)) :
     sl2ConjEmb ℓ g 0 0 = algebraMap ℤ (Localization.Away (ℓ : ℤ)) (g 0 0) := rfl
+
 @[simp] theorem sl2ConjEmb_apply_01 (ℓ : ℕ) (g : SL(2, ℤ)) :
     sl2ConjEmb ℓ g 0 1 =
       algebraMap ℤ (Localization.Away (ℓ : ℤ)) (g 0 1) *
         IsLocalization.Away.invSelf (S := Localization.Away (ℓ : ℤ)) (ℓ : ℤ) := rfl
+
 @[simp] theorem sl2ConjEmb_apply_10 (ℓ : ℕ) (g : SL(2, ℤ)) :
     sl2ConjEmb ℓ g 1 0 =
       algebraMap ℤ (Localization.Away (ℓ : ℤ)) (ℓ : ℤ) *
         algebraMap ℤ (Localization.Away (ℓ : ℤ)) (g 1 0) := rfl
+
 @[simp] theorem sl2ConjEmb_apply_11 (ℓ : ℕ) (g : SL(2, ℤ)) :
     sl2ConjEmb ℓ g 1 1 = algebraMap ℤ (Localization.Away (ℓ : ℤ)) (g 1 1) := rfl
 
@@ -349,10 +358,13 @@ def gamma0SwapHom (ℓ : ℕ) : CongruenceSubgroup.Gamma0 ℓ →* SL(2, ℤ) wh
 
 @[simp] theorem gamma0SwapHom_apply_00 (ℓ : ℕ) (h : CongruenceSubgroup.Gamma0 ℓ) :
     gamma0SwapHom ℓ h 0 0 = h.1 0 0 := rfl
+
 @[simp] theorem gamma0SwapHom_apply_01 (ℓ : ℕ) (h : CongruenceSubgroup.Gamma0 ℓ) :
     gamma0SwapHom ℓ h 0 1 = (ℓ : ℤ) * h.1 0 1 := rfl
+
 @[simp] theorem gamma0SwapHom_apply_10 (ℓ : ℕ) (h : CongruenceSubgroup.Gamma0 ℓ) :
     gamma0SwapHom ℓ h 1 0 = h.1 1 0 / (ℓ : ℤ) := rfl
+
 @[simp] theorem gamma0SwapHom_apply_11 (ℓ : ℕ) (h : CongruenceSubgroup.Gamma0 ℓ) :
     gamma0SwapHom ℓ h 1 1 = h.1 1 1 := rfl
 
@@ -432,6 +444,7 @@ def sl2AmalgamDiagram (ℓ : ℕ) : Bool → (CongruenceSubgroup.Gamma0 ℓ →*
 
 @[simp] theorem sl2AmalgamDiagram_false (ℓ : ℕ) :
     sl2AmalgamDiagram ℓ false = (CongruenceSubgroup.Gamma0 ℓ).subtype := rfl
+
 @[simp] theorem sl2AmalgamDiagram_true (ℓ : ℕ) :
     sl2AmalgamDiagram ℓ true = gamma0SwapHom ℓ := rfl
 
@@ -460,9 +473,11 @@ noncomputable def amalgamToSl2ZInv (ℓ : ℕ) :
 @[simp] theorem amalgamToSl2ZInv_of_false (ℓ : ℕ) (g : SL(2, ℤ)) :
     amalgamToSl2ZInv ℓ (Monoid.PushoutI.of false g) = sl2StdEmb ℓ g := by
   simp [amalgamToSl2ZInv]
+
 @[simp] theorem amalgamToSl2ZInv_of_true (ℓ : ℕ) (g : SL(2, ℤ)) :
     amalgamToSl2ZInv ℓ (Monoid.PushoutI.of true g) = sl2ConjEmb ℓ g := by
   simp [amalgamToSl2ZInv]
+
 @[simp] theorem amalgamToSl2ZInv_base (ℓ : ℕ) (h : CongruenceSubgroup.Gamma0 ℓ) :
     amalgamToSl2ZInv ℓ (Monoid.PushoutI.base (sl2AmalgamDiagram ℓ) h) = sl2StdEmb ℓ h.1 := by
   simp [amalgamToSl2ZInv]
@@ -508,8 +523,11 @@ theorem zInv_unit_eq_pm_selfZPow {ℓ : ℕ} (hℓ : Nat.Prime ℓ)
     ring
 
 private def upperElem {R : Type*} [CommRing R] (x : R) : SL(2, R) := mkSL2 1 x 0 1 (by ring)
+
 private def lowerElem {R : Type*} [CommRing R] (x : R) : SL(2, R) := mkSL2 1 0 x 1 (by ring)
+
 private def rotElem (R : Type*) [CommRing R] : SL(2, R) := mkSL2 0 (-1) 1 0 (by ring)
+
 private def negOneElem (R : Type*) [CommRing R] : SL(2, R) := mkSL2 (-1) 0 0 (-1) (by ring)
 
 private noncomputable def diagZPow (ℓ : ℕ) (r : ℤ) : SL(2, Localization.Away (ℓ : ℤ)) :=

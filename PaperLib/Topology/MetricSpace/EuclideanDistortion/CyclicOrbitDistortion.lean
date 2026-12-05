@@ -606,14 +606,19 @@ private structure ComplexWithJ (W : Type*) where
   val : W
 
 private instance instZeroComplexWithJ {W : Type*} [Zero W] : Zero (ComplexWithJ W) := ⟨⟨0⟩⟩
+
 private instance instAddComplexWithJ {W : Type*} [Add W] : Add (ComplexWithJ W) :=
   ⟨fun a b ↦ ⟨a.val + b.val⟩⟩
+
 private instance instNegComplexWithJ {W : Type*} [Neg W] : Neg (ComplexWithJ W) :=
   ⟨fun a ↦ ⟨-a.val⟩⟩
+
 private instance instSubComplexWithJ {W : Type*} [Sub W] : Sub (ComplexWithJ W) :=
   ⟨fun a b ↦ ⟨a.val - b.val⟩⟩
+
 private instance instSMulNatComplexWithJ {W : Type*} [SMul ℕ W] : SMul ℕ (ComplexWithJ W) :=
   ⟨fun n a ↦ ⟨n • a.val⟩⟩
+
 private instance instSMulIntComplexWithJ {W : Type*} [SMul ℤ W] : SMul ℤ (ComplexWithJ W) :=
   ⟨fun n a ↦ ⟨n • a.val⟩⟩
 

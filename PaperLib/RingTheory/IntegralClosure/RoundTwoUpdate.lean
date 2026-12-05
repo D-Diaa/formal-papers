@@ -88,11 +88,10 @@ private theorem eval_sum_eq {ι : Type*} (s : Finset ι) (f : ι → E[X]) (α :
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Polynomial.eval_add, ih]
 
-/-! ### 3. Linear-Algebraic Characterization of the Radical and Multiplier Subspace -/
+/-! ### 3. Fiber-Algebra Powering for the Radical and the Multiplier Subspace -/
 
-/-- Iterative `E`-algebra power `a ^ n` in the fiber algebra `(Fin D → E, mulAt T α)`.
-Because `(a + b) ^ |E| = a ^ |E| + b ^ |E|` and `(c • a) ^ |E| = c • a ^ |E|`, repeated
-`|E|`-th powering is an `E`-linear endomorphism of `Fin D → E`. -/
+/-- Iterative `E`-algebra power `a ^ n` in the fiber algebra `(Fin D → E, mulAt T α)`,
+defined recursively from `oneVec` by repeated multiplication with `a`. -/
 def mulAtPow {D : ℕ} (T : Fin D → Fin D → Fin D → E[X]) (α : E) (oneVec : Fin D → E)
     (a : Fin D → E) : ℕ → Fin D → E
   | 0 => oneVec
@@ -127,8 +126,8 @@ theorem exists_poly_pow_evalCoords {D : ℕ} {v : Fin D → K} {T : Fin D → Fi
     · rw [evalCoords_mul, hrev]
       rfl
 
-/-- Membership in `piRadical h α` in terms of `mulAtPow`: for any `k ≥ D` (in particular
-`k = Fintype.card E ^ e ≥ D`), `liftCoords v u ∈ piRadical h α ↔ mulAtPow T α oneVec u k = 0`. -/
+/-- Membership in `piRadical h α` in terms of `mulAtPow`: for any `k ≥ D`,
+`liftCoords v u ∈ piRadical h α ↔ mulAtPow T α oneVec u k = 0`. -/
 theorem liftCoords_mem_piRadical_iff_mulAtPow_eq_zero {D : ℕ} {v : Fin D → K}
     {T : Fin D → Fin D → Fin D → E[X]} (h : IsOrderBasis (E := E) v T) (α : E)
     {p1 : Fin D → E[X]} (hp1 : (1 : K) = ∑ i : Fin D, algebraMap E[X] K (p1 i) * v i)
@@ -201,9 +200,9 @@ def multiplierSubspace {D : ℕ} (T : Fin D → Fin D → Fin D → E[X]) (α : 
     · rw [derivMulAt_smul_left]
       exact Submodule.smul_mem N c (hm n hn).2
 
-/-- Exact equivalence between `multiplierSubspace` and `multiplierOrder h α`:
-for `N = {u | liftCoords v u ∈ piRadical h α}`,
-`u ∈ multiplierSubspace T α N ↔ (X - C α)⁻¹ * liftCoords v u ∈ multiplierOrder h α`. -/
+/-- Definitional membership characterization for `multiplierSubspace T α N`:
+`u ∈ multiplierSubspace T α N` iff `u ∈ N` and every `n ∈ N` satisfies
+`mulAt T α u n = 0` and `derivMulAt T α u n ∈ N`. -/
 theorem mem_multiplierSubspace_def {D : ℕ} {T : Fin D → Fin D → Fin D → E[X]} {α : E}
     {N : Submodule E (Fin D → E)} {u : Fin D → E} :
     u ∈ multiplierSubspace T α N ↔

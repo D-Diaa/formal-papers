@@ -124,7 +124,9 @@ instance instInvResGLLGroup : Inv (ResGLLGroup n C) where
 theorem one_def : (1 : ResGLLGroup n C) = ⟨1, 1, 0⟩ := rfl
 
 @[simp] theorem one_leftGL : (1 : ResGLLGroup n C).leftGL = 1 := rfl
+
 @[simp] theorem one_rightGL : (1 : ResGLLGroup n C).rightGL = 1 := rfl
+
 @[simp] theorem one_gal : (1 : ResGLLGroup n C).gal = 0 := rfl
 
 @[simp]
@@ -391,6 +393,7 @@ def asaiSignUnit (C : Type*) [CommRing C] (s : Bool) : Cˣ :=
   if s then -1 else 1
 
 @[simp] theorem asaiSignUnit_false (C : Type*) [CommRing C] : asaiSignUnit C false = 1 := rfl
+
 @[simp] theorem asaiSignUnit_true (C : Type*) [CommRing C] : asaiSignUnit C true = -1 := rfl
 
 @[simp]

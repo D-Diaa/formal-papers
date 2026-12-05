@@ -35,6 +35,7 @@ open scoped Topology NNReal ENNReal InnerProductSpace
 
 namespace ProbabilityTheory
 private noncomputable abbrev μIoo : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1)
+
 private lemma μIoo_null {s : Set ℝ} (hs : volume s = 0) : μIoo s = 0 :=
   nonpos_iff_eq_zero.mp ((Measure.restrict_apply_le _ s).trans_eq hs)
 
@@ -44,6 +45,7 @@ private lemma μIoo_null {s : Set ℝ} (hs : volume s = 0) : μIoo s = 0 :=
 def isotoneConeIoo : Set (Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1))) :=
   {f | ∃ j : ℝ → ℝ, MonotoneOn j (Ioo (0 : ℝ) 1) ∧
     (f : ℝ → ℝ) =ᵐ[volume.restrict (Ioo (0 : ℝ) 1)] j}
+
 theorem isotoneConeIoo_def : isotoneConeIoo = {f : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1)) |
     ∃ j : ℝ → ℝ, MonotoneOn j (Ioo (0 : ℝ) 1) ∧
       (f : ℝ → ℝ) =ᵐ[volume.restrict (Ioo (0 : ℝ) 1)] j} := by unfold isotoneConeIoo; rfl
@@ -52,40 +54,51 @@ variable {f g : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1))}
 @[simp, grind =]
 theorem mem_isotoneConeIoo_iff : f ∈ isotoneConeIoo ↔ ∃ j : ℝ → ℝ, MonotoneOn j (Ioo (0 : ℝ) 1) ∧
     (f : ℝ → ℝ) =ᵐ[volume.restrict (Ioo (0 : ℝ) 1)] j := by rw [isotoneConeIoo_def]; rfl
+
 private lemma const_mem_cone (c : ℝ) : (memLp_const c).toLp (fun _ ↦ c) ∈ isotoneConeIoo :=
   mem_isotoneConeIoo_iff.mpr ⟨fun _ ↦ c, monotoneOn_const, (memLp_const c).coeFn_toLp⟩
+
 private lemma zero_mem_cone : (0 : Lp ℝ 2 μIoo) ∈ isotoneConeIoo :=
   mem_isotoneConeIoo_iff.mpr ⟨0, monotoneOn_const, Lp.coeFn_zero ℝ 2 μIoo⟩
+
 private lemma add_mem_cone (hf : f ∈ isotoneConeIoo) (hg : g ∈ isotoneConeIoo) :
     f + g ∈ isotoneConeIoo := by
   obtain ⟨jf, hjf, hff⟩ := mem_isotoneConeIoo_iff.mp hf
   obtain ⟨jg, hjg, hgg⟩ := mem_isotoneConeIoo_iff.mp hg
   exact mem_isotoneConeIoo_iff.mpr ⟨jf + jg, hjf.add hjg, (Lp.coeFn_add f g).trans (hff.add hgg)⟩
+
 /-- The continuous isotonic cone `isotoneConeIoo` is nonempty. -/
 theorem nonempty_isotoneConeIoo : isotoneConeIoo.Nonempty := ⟨0, zero_mem_cone⟩
+
 /-- Nonnegative scalar multiplication preserves membership in `isotoneConeIoo`. -/
 theorem smul_mem_isotoneConeIoo {k : ℝ} (hk : 0 ≤ k) (hf : f ∈ isotoneConeIoo) :
     k • f ∈ isotoneConeIoo := by
   obtain ⟨j, hj, hfj⟩ := mem_isotoneConeIoo_iff.mp hf
   exact mem_isotoneConeIoo_iff.mpr ⟨k • j, fun _ hx _ hy hxy ↦
     mul_le_mul_of_nonneg_left (hj hx hy hxy) hk, (Lp.coeFn_smul k f).trans (hfj.const_smul k)⟩
+
 /-- Adding a constant `L^2((0, 1))` class preserves membership in `isotoneConeIoo`. -/
 theorem add_const_mem_isotoneConeIoo (hf : f ∈ isotoneConeIoo) (c : ℝ) :
     f + (memLp_const c).toLp (fun _ ↦ c) ∈ isotoneConeIoo := add_mem_cone hf (const_mem_cone c)
+
 /-- The continuous isotonic cone `isotoneConeIoo` is convex over `ℝ`. -/
 theorem convex_isotoneConeIoo : Convex ℝ isotoneConeIoo := fun _ hf _ hg _ _ ha hb _ ↦
   add_mem_cone (smul_mem_isotoneConeIoo ha hf) (smul_mem_isotoneConeIoo hb hg)
+
 /-- Canonical left-continuous interval-average representative on `(0, 1)` of `f ∈ L^2((0, 1))`. -/
 noncomputable def isoLeftContRep (f : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1))) (u : ℝ) : ℝ :=
   if u ∈ Ioo (0 : ℝ) 1 then
     sSup ((fun p : ℝ × ℝ ↦ (p.2 - p.1)⁻¹ * ∫ t in Ioo p.1 p.2, (f : ℝ → ℝ) t) ''
       {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 < u}) else 0
+
 theorem isoLeftContRep_def (f : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1))) (u : ℝ) :
     isoLeftContRep f u = if u ∈ Ioo (0 : ℝ) 1 then
       sSup ((fun p : ℝ × ℝ ↦ (p.2 - p.1)⁻¹ * ∫ t in Ioo p.1 p.2, (f : ℝ → ℝ) t) ''
         {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 < u}) else 0 := by unfold isoLeftContRep; rfl
+
 private lemma isoLeftContRep_of_notMem_Ioo (f : Lp ℝ 2 μIoo) {u : ℝ} (hu : u ∉ Ioo (0 : ℝ) 1) :
     isoLeftContRep f u = 0 := by simp only [isoLeftContRep_def, hu, ↓reduceIte]
+
 /-- On `(0, 1)`, `isoLeftContRep f u = sSup (j '' (0, u))` whenever `f =ᵐ j` with `j` monotone. -/
 theorem isoLeftContRep_eq_sSup_of_monotoneOn {j : ℝ → ℝ} (hj : MonotoneOn j (Ioo (0 : ℝ) 1))
     (hfj : (f : ℝ → ℝ) =ᵐ[volume.restrict (Ioo (0 : ℝ) 1)] j) {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
@@ -124,6 +137,7 @@ theorem isoLeftContRep_eq_sSup_of_monotoneOn {j : ℝ → ℝ} (hj : MonotoneOn 
     (csSup_le (hIoo.image j) ?_); rintro _ ⟨x, hx, rfl⟩
   have hp : (x, (x + u) / 2) ∈ P := ⟨hx.1, by linarith [hx.2], by linarith [hx.2]⟩
   exact (h_bd _ hp).1.trans (le_csSup ⟨_, by rintro _ ⟨q, hq, rfl⟩; exact hle q hq⟩ ⟨_, hp, rfl⟩)
+
 /-- For every `f ∈ isotoneConeIoo`, `isoLeftContRep f` is nondecreasing on `(0, 1)`. -/
 theorem monotoneOn_isoLeftContRep (hf : f ∈ isotoneConeIoo) :
     MonotoneOn (isoLeftContRep f) (Ioo (0 : ℝ) 1) := by
@@ -133,6 +147,7 @@ theorem monotoneOn_isoLeftContRep (hf : f ∈ isotoneConeIoo) :
   exact csSup_le_csSup ⟨j v, by rintro _ ⟨x, hx, rfl⟩; exact hj ⟨hx.1, hx.2.trans hv.2⟩ hv hx.2.le⟩
     ⟨j (u / 2), u / 2, ⟨by linarith [hu.1], by linarith [hu.1]⟩, rfl⟩
     (image_mono (Ioo_subset_Ioo_right huv))
+
 /-- Left-continuity of `isoLeftContRep f` at every `u ∈ (0, 1)` for `f ∈ isotoneConeIoo`. -/
 theorem continuousWithinAt_Iio_isoLeftContRep (hf : f ∈ isotoneConeIoo) {u : ℝ}
     (hu : u ∈ Ioo (0 : ℝ) 1) : ContinuousWithinAt (isoLeftContRep f) (Iio u) u := by
@@ -153,6 +168,7 @@ theorem continuousWithinAt_Iio_isoLeftContRep (hf : f ∈ isotoneConeIoo) {u : �
   have hw_bdd : BddAbove (j '' Ioo 0 ((x + u) / 2)) :=
     ⟨j ((x + u) / 2), by rintro _ ⟨y, hy, rfl⟩; exact hj ⟨hy.1, hy.2.trans hw1.2⟩ hw1 hy.2.le⟩
   exact le_csSup hw_bdd ⟨x, ⟨hx.1, by linarith [hx.2]⟩, rfl⟩
+
 private lemma isoLeftContRep_eq_of_lc {j : ℝ → ℝ} (hj : MonotoneOn j (Ioo (0 : ℝ) 1))
     (hfj : (f : ℝ → ℝ) =ᵐ[μIoo] j) {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1)
     (hlc : ContinuousWithinAt j (Ioo (0 : ℝ) 1 ∩ Iio u) u) : isoLeftContRep f u = j u := by
@@ -163,6 +179,7 @@ private lemma isoLeftContRep_eq_of_lc {j : ℝ → ℝ} (hj : MonotoneOn j (Ioo 
   have hnhds : 𝓝[Ioo (0 : ℝ) 1 ∩ Iio u] u = 𝓝[<] u :=
     nhdsWithin_inter_of_mem (mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds hu.1 hu.2))
   exact tendsto_nhds_unique ht (by simpa only [ContinuousWithinAt, hnhds] using hlc)
+
 /-- Every `f ∈ isotoneConeIoo` agrees a.e. on `(0, 1)` with `isoLeftContRep f`. -/
 theorem ae_eq_isoLeftContRep (hf : f ∈ isotoneConeIoo) :
     (f : ℝ → ℝ) =ᵐ[volume.restrict (Ioo (0 : ℝ) 1)] isoLeftContRep f := by
@@ -171,6 +188,7 @@ theorem ae_eq_isoLeftContRep (hf : f ∈ isotoneConeIoo) :
     μIoo_null (hj.countable_not_continuousWithinAt_Iio.measure_zero volume)
   filter_upwards [ae_restrict_mem measurableSet_Ioo, compl_mem_ae_iff.mpr hD] with u hu huD
   exact (isoLeftContRep_eq_of_lc hj hfj hu (by by_contra hnot; exact huD ⟨hu, hnot⟩)).symm
+
 /-- The continuous isotonic cone `isotoneConeIoo` is closed in `L^2((0, 1))`. -/
 theorem isClosed_isotoneConeIoo : IsClosed isotoneConeIoo := by
   rw [← isSeqClosed_iff_isClosed]; intro fn f₀ hfn hf_lim
@@ -228,6 +246,7 @@ noncomputable def isotoneProjIoo (f : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1
     Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1)) :=
   (exists_norm_eq_iInf_of_complete_convex nonempty_isotoneConeIoo
     isClosed_isotoneConeIoo.isComplete convex_isotoneConeIoo f).choose
+
 theorem isotoneProjIoo_def (f : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1))) :
     isotoneProjIoo f = (exists_norm_eq_iInf_of_complete_convex nonempty_isotoneConeIoo
       isClosed_isotoneConeIoo.isComplete convex_isotoneConeIoo f).choose := by
@@ -240,14 +259,17 @@ variable (f : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1)))
 theorem isotoneProjIoo_mem : isotoneProjIoo f ∈ isotoneConeIoo := by
   rw [isotoneProjIoo_def]; exact (exists_norm_eq_iInf_of_complete_convex nonempty_isotoneConeIoo
     isClosed_isotoneConeIoo.isComplete convex_isotoneConeIoo f).choose_spec.1
+
 /-- Distance optimality of `isotoneProjIoo f` on `isotoneConeIoo`. -/
 theorem isotoneProjIoo_norm_eq_iInf : ‖f - isotoneProjIoo f‖ = ⨅ u : isotoneConeIoo, ‖f - u‖ := by
   rw [isotoneProjIoo_def]; exact (exists_norm_eq_iInf_of_complete_convex nonempty_isotoneConeIoo
     isClosed_isotoneConeIoo.isComplete convex_isotoneConeIoo f).choose_spec.2
+
 private lemma isotoneProjIoo_inner_le_zero_raw (hw : w ∈ isotoneConeIoo) :
     inner ℝ (f - isotoneProjIoo f) (w - isotoneProjIoo f) ≤ 0 :=
   (norm_eq_iInf_iff_real_inner_le_zero convex_isotoneConeIoo (isotoneProjIoo_mem f)).mp
     (isotoneProjIoo_norm_eq_iInf f) w hw
+
 /-- Squared-$L^2$ optimality of `isotoneProjIoo f` against any `g ∈ isotoneConeIoo`. -/
 theorem isotoneProjIoo_min_sq (hg : g ∈ isotoneConeIoo) :
     ‖f - isotoneProjIoo f‖ ^ 2 ≤ ‖f - g‖ ^ 2 := by
@@ -255,11 +277,13 @@ theorem isotoneProjIoo_min_sq (hg : g ∈ isotoneConeIoo) :
       2 * inner ℝ (f - isotoneProjIoo f) (g - isotoneProjIoo f) + ‖g - isotoneProjIoo f‖ ^ 2 := by
     rw [← norm_sub_sq_real]; congr 2; abel
   linarith [isotoneProjIoo_inner_le_zero_raw f hg, sq_nonneg ‖g - isotoneProjIoo f‖]
+
 private lemma inner_Lp_sub_eq_setIntegral (f₁ g₁ w₁ : Lp ℝ 2 μIoo) :
     inner ℝ (f₁ - g₁) (w₁ - g₁) = ∫ t in Ioo (0 : ℝ) 1, (f₁ t - g₁ t) * (w₁ t - g₁ t) := by
   rw [L2.inner_def]; refine integral_congr_ae ?_
   filter_upwards [Lp.coeFn_sub f₁ g₁, Lp.coeFn_sub w₁ g₁] with _ hfg hwg
   simp only [hfg, hwg, Pi.sub_apply, RCLike.inner_apply, conj_trivial, mul_comm]
+
 /-- Variational inner-product characterization of `isotoneProjIoo f`. -/
 theorem isotoneProjIoo_iff_inner_le_zero {f g : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1))} :
     g = isotoneProjIoo f ↔ g ∈ isotoneConeIoo ∧ ∀ w ∈ isotoneConeIoo,
@@ -274,6 +298,7 @@ theorem isotoneProjIoo_iff_inner_le_zero {f g : Lp ℝ 2 (volume.restrict (Ioo (
   have hsq : ‖p - g‖ ^ 2 ≤ 0 := by
     rw [← real_inner_self_eq_norm_sq, hdiff]; linarith [isotoneProjIoo_inner_le_zero_raw f hg]
   exact (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hsq (sq_nonneg _))))).symm
+
 /-- Metric-minimizer uniqueness of `isotoneProjIoo f` on `isotoneConeIoo`. -/
 theorem isotoneProjIoo_unique {f g : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1))}
     (hg : g ∈ isotoneConeIoo) (hmin : ∀ w ∈ isotoneConeIoo, ‖f - g‖ ≤ ‖f - w‖) :
@@ -284,10 +309,12 @@ theorem isotoneProjIoo_unique {f g : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1)
     rw [← norm_sub_sq_real]; congr 2; abel
   have hsq : ‖g - p‖ ^ 2 ≤ 0 := by linarith [isotoneProjIoo_inner_le_zero_raw f hg]
   exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hsq (sq_nonneg _))))
+
 /-- Fixed-point property: `isotoneProjIoo f = f` whenever `f ∈ isotoneConeIoo`. -/
 @[simp] theorem isotoneProjIoo_eq_self_of_mem {f : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1))}
     (hf : f ∈ isotoneConeIoo) : isotoneProjIoo f = f :=
   (isotoneProjIoo_unique hf fun _ _ ↦ by rw [sub_self, norm_zero]; exact norm_nonneg _).symm
+
 /-- Non-expansiveness (1-Lipschitz stability) of `isotoneProjIoo` in $L^2((0, 1))$. -/
 theorem norm_isotoneProjIoo_sub_le (f₁ f₂ : Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1))) :
     ‖isotoneProjIoo f₁ - isotoneProjIoo f₂‖ ≤ ‖f₁ - f₂‖ := by
@@ -304,6 +331,7 @@ theorem norm_isotoneProjIoo_sub_le (f₁ f₂ : Lp ℝ 2 (volume.restrict (Ioo (
   · rw [hp]; exact norm_nonneg _
   · exact le_of_mul_le_mul_right (by simpa only [sq] using hfirm.trans (real_inner_le_norm _ _))
       (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hp))
+
 /-- Nonnegative scalar equivariance of `isotoneProjIoo`. -/
 theorem isotoneProjIoo_smul_nonneg {k : ℝ} (hk : 0 ≤ k) :
     isotoneProjIoo (k • f) = k • isotoneProjIoo f := by
@@ -316,6 +344,7 @@ theorem isotoneProjIoo_smul_nonneg {k : ℝ} (hk : 0 ≤ k) :
       real_inner_smul_left, real_inner_smul_right]
     exact mul_nonpos_of_nonneg_of_nonpos hk_pos.le (mul_nonpos_of_nonneg_of_nonpos hk_pos.le
       (isotoneProjIoo_inner_le_zero_raw f (smul_mem_isotoneConeIoo (inv_nonneg.mpr hk_pos.le) hu)))
+
 /-- Constant-shift equivariance of `isotoneProjIoo`. -/
 theorem isotoneProjIoo_add_const (c : ℝ) : isotoneProjIoo (f + (memLp_const c).toLp (fun _ ↦ c)) =
     isotoneProjIoo f + (memLp_const c).toLp (fun _ ↦ c) := by
@@ -336,6 +365,7 @@ end ProjLp
 noncomputable def isotoneProjIooFun (l : ℝ → ℝ) (u : ℝ) : ℝ :=
   @dite ℝ (MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1))) (Classical.propDecidable _)
     (fun hl ↦ isoLeftContRep (isotoneProjIoo (hl.toLp l)) u) (fun _ ↦ 0)
+
 theorem isotoneProjIooFun_def (l : ℝ → ℝ) (u : ℝ) : isotoneProjIooFun l u =
     @dite ℝ (MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1))) (Classical.propDecidable _)
       (fun hl ↦ isoLeftContRep (isotoneProjIoo (hl.toLp l)) u) (fun _ ↦ 0) := by
@@ -345,11 +375,13 @@ variable {l f ψ : ℝ → ℝ} {θ u : ℝ}
 private lemma isotoneProjIooFun_of_memLp (hl : MemLp l 2 μIoo) (u : ℝ) :
     isotoneProjIooFun l u = isoLeftContRep (isotoneProjIoo (hl.toLp l)) u := by
   rw [isotoneProjIooFun_def]; exact dite_eq_left hl
+
 private lemma isotoneProjIooFun_of_notMem_Ioo (l : ℝ → ℝ) (hu : u ∉ Ioo (0 : ℝ) 1) :
     isotoneProjIooFun l u = 0 := by
   by_cases hl : MemLp l 2 μIoo
   · rw [isotoneProjIooFun_of_memLp hl, isoLeftContRep_of_notMem_Ioo _ hu]
   · rw [isotoneProjIooFun_def]; exact dite_eq_right hl
+
 /-- For every `l : ℝ → ℝ`, `isotoneProjIooFun l` is nondecreasing on `(0, 1)`. -/
 theorem monotoneOn_isotoneProjIooFun (l : ℝ → ℝ) :
     MonotoneOn (isotoneProjIooFun l) (Ioo (0 : ℝ) 1) := by
@@ -357,12 +389,14 @@ theorem monotoneOn_isotoneProjIooFun (l : ℝ → ℝ) :
   · intro x hx y hy hxy; rw [isotoneProjIooFun_of_memLp hl, isotoneProjIooFun_of_memLp hl]
     exact monotoneOn_isoLeftContRep (isotoneProjIoo_mem (hl.toLp l)) hx hy hxy
   · intro _ _ _ _ _; simp only [isotoneProjIooFun_def, dite_eq_right hl, le_rfl]
+
 /-- For every `l : ℝ → ℝ`, `isotoneProjIooFun l` is Borel measurable on `ℝ`. -/
 theorem measurable_isotoneProjIooFun (l : ℝ → ℝ) : Measurable (isotoneProjIooFun l) :=
   measurable_of_restrict_of_restrict_compl (s := Ioo (0 : ℝ) 1) measurableSet_Ioo
     (Monotone.measurable fun x y hxy ↦ monotoneOn_isotoneProjIooFun l x.2 y.2 hxy)
     ((funext fun x ↦ isotoneProjIooFun_of_notMem_Ioo l x.2 :
       (Ioo (0 : ℝ) 1)ᶜ.domRestrict (isotoneProjIooFun l) = fun _ ↦ 0) ▸ measurable_const)
+
 /-- For every `l : ℝ → ℝ` and `u ∈ (0, 1)`, `isotoneProjIooFun l` is left-continuous at `u`. -/
 theorem continuousWithinAt_Iio_isotoneProjIooFun (l : ℝ → ℝ) (hu : u ∈ Ioo (0 : ℝ) 1) :
     ContinuousWithinAt (isotoneProjIooFun l) (Iio u) u := by
@@ -372,16 +406,19 @@ theorem continuousWithinAt_Iio_isotoneProjIooFun (l : ℝ → ℝ) (hu : u ∈ I
   · rw [show isotoneProjIooFun l = fun _ ↦ 0 from
       funext fun _ ↦ by rw [isotoneProjIooFun_def]; exact dite_eq_right hl]
     exact continuousWithinAt_const
+
 /-- When `l ∈ L^2((0, 1))`, `isotoneProjIooFun l =ᵐ isotoneProjIoo (hl.toLp l)` on `(0, 1)`. -/
 theorem isotoneProjIooFun_ae_eq (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1))) :
     isotoneProjIooFun l =ᵐ[volume.restrict (Ioo (0 : ℝ) 1)]
       (isotoneProjIoo (hl.toLp l) : ℝ → ℝ) := by
   rw [funext (isotoneProjIooFun_of_memLp hl)]
   exact (ae_eq_isoLeftContRep (isotoneProjIoo_mem (hl.toLp l))).symm
+
 /-- When `l ∈ L^2((0, 1))`, `isotoneProjIooFun l` belongs to `L^2((0, 1))`. -/
 theorem memLp_isotoneProjIooFun (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1))) :
     MemLp (isotoneProjIooFun l) 2 (volume.restrict (Ioo (0 : ℝ) 1)) :=
   (Lp.memLp (isotoneProjIoo (hl.toLp l))).ae_eq (isotoneProjIooFun_ae_eq hl).symm
+
 /-- Monotone `l ∈ L^2((0, 1))` satisfy `isotoneProjIooFun l =ᵐ l` on `(0, 1)`. -/
 theorem isotoneProjIooFun_ae_eq_self_of_monotoneOn
     (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1))) (hmono : MonotoneOn l (Ioo (0 : ℝ) 1)) :
@@ -389,6 +426,7 @@ theorem isotoneProjIooFun_ae_eq_self_of_monotoneOn
   refine (isotoneProjIooFun_ae_eq hl).trans ?_
   rw [isotoneProjIoo_eq_self_of_mem (mem_isotoneConeIoo_iff.mpr ⟨l, hmono, hl.coeFn_toLp⟩)]
   exact hl.coeFn_toLp
+
 /-- Left-continuous monotone `l ∈ L^2((0, 1))` satisfy `isotoneProjIooFun l u = l u` on `(0, 1)`. -/
 theorem isotoneProjIooFun_eq_self_of_monotoneOn (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1)))
     (hmono : MonotoneOn l (Ioo (0 : ℝ) 1))
@@ -397,6 +435,7 @@ theorem isotoneProjIooFun_eq_self_of_monotoneOn (hl : MemLp l 2 (volume.restrict
   rw [isotoneProjIooFun_of_memLp hl,
     isotoneProjIoo_eq_self_of_mem (mem_isotoneConeIoo_iff.mpr ⟨l, hmono, hl.coeFn_toLp⟩)]
   exact isoLeftContRep_eq_of_lc hmono hl.coeFn_toLp hu ((hlc u hu).mono inter_subset_right)
+
 /-- Pointwise nonnegative-scale equivariance of `isotoneProjIooFun` for `l ∈ L^2((0, 1))`. -/
 theorem isotoneProjIooFun_smul_nonneg (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1)))
     {k : ℝ} (hk : 0 ≤ k) (u : ℝ) : isotoneProjIooFun (k • l) u = k * isotoneProjIooFun l u := by
@@ -408,6 +447,7 @@ theorem isotoneProjIooFun_smul_nonneg (hl : MemLp l 2 (volume.restrict (Ioo (0 :
       ((Lp.coeFn_smul k _).trans ((isotoneProjIooFun_ae_eq hl).symm.const_smul k)) hu
       (((continuousWithinAt_Iio_isotoneProjIooFun l hu).const_smul k).mono inter_subset_right)
   · rw [isotoneProjIooFun_of_notMem_Ioo _ hu, isotoneProjIooFun_of_notMem_Ioo _ hu, mul_zero]
+
 /-- Pointwise constant-shift equivariance of `isotoneProjIooFun` on `(0, 1)`. -/
 theorem isotoneProjIooFun_add_const (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1))) (c : ℝ)
     (hu : u ∈ Ioo (0 : ℝ) 1) :
@@ -430,6 +470,7 @@ private lemma integrableOn_Ioo_mul_of_memLp {g₁ g₂ : ℝ → ℝ} (hf : MemL
   refine (L2.integrable_inner (𝕜 := ℝ) (hf.toLp g₁) (hg.toLp g₂)).congr ?_
   filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with _ hfs hgs
   simp only [RCLike.inner_apply, conj_trivial, hfs, hgs, mul_comm]
+
 /-- Variational inequality for `isotoneProjIooFun l` against any monotone `f ∈ L^2((0, 1))`. -/
 theorem integral_sub_isotoneProjIooFun_mul_sub_ge_zero
     (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1)))
@@ -447,6 +488,7 @@ theorem integral_sub_isotoneProjIooFun_mul_sub_ge_zero
     filter_upwards [hl.coeFn_toLp, hf.coeFn_toLp, isotoneProjIooFun_ae_eq hl] with _ hls hfs hjs
     rw [hls, hfs, hjs]; ring
   linarith
+
 /-- Total-mass conservation of `isotoneProjIooFun l` on `(0, 1)`. -/
 theorem setIntegral_isotoneProjIooFun_eq (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1))) :
     ∫ s in Ioo (0 : ℝ) 1, isotoneProjIooFun l s = ∫ s in Ioo (0 : ℝ) 1, l s := by
@@ -460,6 +502,7 @@ theorem setIntegral_isotoneProjIooFun_eq (hl : MemLp l 2 (volume.restrict (Ioo (
   rw [show (fun s ↦ (l s - j s) * (j s - (j s - 1))) = fun s ↦ l s - j s by ext; ring] at h2
   have hzero : ∫ s in Ioo (0 : ℝ) 1, (l s - j s) = 0 := le_antisymm (by linarith) h2
   rw [integral_sub (hl.integrable one_le_two) (hj_lp.integrable one_le_two)] at hzero; linarith
+
 private lemma integral_sub_isotoneProjIooFun_mul_lipschitz (hl : MemLp l 2 μIoo)
     {K : ℝ≥0} (hψ : LipschitzWith K ψ) :
     ∫ s in Ioo (0 : ℝ) 1, (l s - isotoneProjIooFun l s) * ψ (isotoneProjIooFun l s) = 0 := by
@@ -493,6 +536,7 @@ private lemma integral_sub_isotoneProjIooFun_mul_lipschitz (hl : MemLp l 2 μIoo
       fun s ↦ (-ε) * ((l s - j s) * ψ (j s)) by ext; ring, integral_const_mul] at hp
   rw [show (fun s ↦ (l s - j s) * (j s - (j s - ε * ψ (j s)))) =
       fun s ↦ ε * ((l s - j s) * ψ (j s)) by ext; ring, integral_const_mul] at hm; nlinarith
+
 private lemma setIntegral_preimage_eq_zero_of_Ioi {g h : ℝ → ℝ} (hg : Integrable g μIoo)
     (hh : Measurable h) (huniv : ∫ s, g s ∂μIoo = 0)
     (hIoi : ∀ a : ℝ, ∫ s in h ⁻¹' Ioi a, g s ∂μIoo = 0)
@@ -509,6 +553,7 @@ private lemma setIntegral_preimage_eq_zero_of_Ioi {g h : ℝ → ℝ} (hg : Inte
   | iUnion v hv_disj hv_meas ih =>
     rw [preimage_iUnion, integral_iUnion (fun n ↦ (hv_meas n).preimage hh)
       (fun m n hmn ↦ (hv_disj hmn).preimage h) hg.integrableOn]; simp [ih]
+
 private lemma setIntegral_preimage_isotoneProjIooFun_eq_zero (hl : MemLp l 2 μIoo)
     {B : Set ℝ} (hB : MeasurableSet B) :
     ∫ s in isotoneProjIooFun l ⁻¹' B, (l s - isotoneProjIooFun l s) ∂μIoo = 0 := by
@@ -552,11 +597,13 @@ private lemma setIntegral_preimage_isotoneProjIooFun_eq_zero (hl : MemLp l 2 μI
       fun s ↦ (l s - j s) * (Ioi a).indicator 1 (j s) by
       ext s; by_cases hs : j s ∈ Ioi a <;> simp [hs]]
   exact tendsto_nhds_unique htend tendsto_const_nhds
+
 /-- Cone complementarity: `∫_{(0, 1)} (l - isotoneProjIooFun l) * isotoneProjIooFun l = 0`. -/
 theorem integral_sub_isotoneProjIooFun_mul_self_eq_zero
     (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1))) :
     ∫ s in Ioo (0 : ℝ) 1, (l s - isotoneProjIooFun l s) * isotoneProjIooFun l s = 0 :=
   integral_sub_isotoneProjIooFun_mul_lipschitz hl LipschitzWith.id
+
 /-- Polar-cone inequality: `∫_{(0, 1)} (l - isotoneProjIooFun l) * f ≤ 0` for monotone `f ∈ L^2`. -/
 theorem integral_sub_isotoneProjIooFun_mul_le_zero
     (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1)))
@@ -579,36 +626,45 @@ theorem integral_sub_isotoneProjIooFun_mul_le_zero
 def isotoneFlatLevels (l : ℝ → ℝ) : Set ℝ :=
   {θ : ℝ | ∃ x y, x ∈ Ioo (0 : ℝ) 1 ∧ y ∈ Ioo (0 : ℝ) 1 ∧
     x < y ∧ isotoneProjIooFun l x = θ ∧ isotoneProjIooFun l y = θ}
+
 theorem isotoneFlatLevels_def (l : ℝ → ℝ) : isotoneFlatLevels l =
     {θ : ℝ | ∃ x y, x ∈ Ioo (0 : ℝ) 1 ∧ y ∈ Ioo (0 : ℝ) 1 ∧
       x < y ∧ isotoneProjIooFun l x = θ ∧ isotoneProjIooFun l y = θ} := by
   unfold isotoneFlatLevels; rfl
+
 @[simp, grind =] theorem mem_isotoneFlatLevels_iff : θ ∈ isotoneFlatLevels l ↔
     ∃ x y, x ∈ Ioo (0 : ℝ) 1 ∧ y ∈ Ioo (0 : ℝ) 1 ∧
       x < y ∧ isotoneProjIooFun l x = θ ∧ isotoneProjIooFun l y = θ := by
   rw [isotoneFlatLevels_def]; rfl
+
 /-- The level set `{s ∈ (0, 1) | isotoneProjIooFun l s = θ}` of `isotoneProjIooFun l` at `θ`. -/
 def isotoneFlatSet (l : ℝ → ℝ) (θ : ℝ) : Set ℝ := {s ∈ Ioo (0 : ℝ) 1 | isotoneProjIooFun l s = θ}
+
 theorem isotoneFlatSet_def (l : ℝ → ℝ) (θ : ℝ) :
     isotoneFlatSet l θ = {s ∈ Ioo (0 : ℝ) 1 | isotoneProjIooFun l s = θ} := by
   unfold isotoneFlatSet; rfl
+
 @[simp, grind =] theorem mem_isotoneFlatSet_iff {s : ℝ} :
     s ∈ isotoneFlatSet l θ ↔ s ∈ Ioo (0 : ℝ) 1 ∧ isotoneProjIooFun l s = θ := by
   rw [isotoneFlatSet_def]; rfl
+
 /-- `isotoneProjIooFun l` has at most countably many nondegenerate flat levels. -/
 theorem countable_isotoneFlatLevels (l : ℝ → ℝ) : (isotoneFlatLevels l).Countable :=
   isotoneFlatLevels_def l ▸ (monotoneOn_isotoneProjIooFun l).countable_setOfPred_two_preimages
+
 /-- Every level set `isotoneFlatSet l θ` is order-connected. -/
 theorem ordConnected_isotoneFlatSet (l : ℝ → ℝ) (θ : ℝ) : (isotoneFlatSet l θ).OrdConnected := by
   refine ordConnected_def.mpr fun x hx y hy z hz ↦ ?_; rw [mem_isotoneFlatSet_iff] at hx hy ⊢
   have hzIoo : z ∈ Ioo (0 : ℝ) 1 := ⟨hx.1.1.trans_le hz.1, hz.2.trans_lt hy.1.2⟩
   exact ⟨hzIoo, le_antisymm (hy.2 ▸ monotoneOn_isotoneProjIooFun l hzIoo hy.1 hz.2)
     (hx.2 ▸ monotoneOn_isotoneProjIooFun l hx.1 hzIoo hz.1)⟩
+
 /-- Distinct levels yield disjoint level sets `isotoneFlatSet l θ`. -/
 theorem pairwise_disjoint_isotoneFlatSet (l : ℝ → ℝ) :
     Pairwise (Function.onFun Disjoint (isotoneFlatSet l)) := fun _ _ hne ↦
   disjoint_left.mpr fun _ h1 h2 ↦
     hne ((mem_isotoneFlatSet_iff.mp h1).2.symm.trans (mem_isotoneFlatSet_iff.mp h2).2)
+
 private lemma isotoneFlatSet_ae_eq_Ioo
     (hab : sInf (isotoneFlatSet l θ) < sSup (isotoneFlatSet l θ))
     (hIoo : Ioo (sInf (isotoneFlatSet l θ)) (sSup (isotoneFlatSet l θ)) ⊆ isotoneFlatSet l θ)
@@ -618,6 +674,7 @@ private lemma isotoneFlatSet_ae_eq_Ioo
   refine measure_mono_null (fun _ ⟨ht1, ht2⟩ ↦ ?_)
     ((to_countable {sInf (isotoneFlatSet l θ), sSup (isotoneFlatSet l θ)}).measure_zero volume)
   rw [← Icc_sdiff_Ioo_same hab.le]; exact ⟨hIcc ht1, ht2⟩
+
 /-- Endpoint bounds, interval sandwiching, and positive Lebesgue length `b_θ - a_θ > 0`. -/
 theorem isotoneFlatSet_endpoints (hθ : θ ∈ isotoneFlatLevels l) :
     0 ≤ sInf (isotoneFlatSet l θ) ∧ sInf (isotoneFlatSet l θ) < sSup (isotoneFlatSet l θ) ∧
@@ -645,6 +702,7 @@ theorem isotoneFlatSet_endpoints (hθ : θ ∈ isotoneFlatLevels l) :
   exact ⟨le_csInf ⟨x, hx_m⟩ fun _ ht ↦ (mem_isotoneFlatSet_iff.mp ht).1.1.le, hab,
     csSup_le ⟨x, hx_m⟩ fun _ ht ↦ (mem_isotoneFlatSet_iff.mp ht).1.2.le, hIoo, hIcc, hvol,
     hvol ▸ sub_pos.mpr hab⟩
+
 /-- Local Lebesgue-mean identity for every nondegenerate flat value `θ ∈ isotoneFlatLevels l`. -/
 theorem isotoneFlatLevels_eq_average (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1)))
     (hθ : θ ∈ isotoneFlatLevels l) :
@@ -669,6 +727,7 @@ theorem isotoneFlatLevels_eq_average (hl : MemLp l 2 (volume.restrict (Ioo (0 : 
     rw [← heq, inv_mul_cancel_left₀ hpos.ne']
   exact ⟨h1, by
     nth_rw 1 [h1]; rw [hvol, setIntegral_congr_set (isotoneFlatSet_ae_eq_Ioo hab hIoo hIcc)]⟩
+
 /-- Pointwise unconditional summability of the flat-level indicator series at every `s : ℝ`. -/
 theorem summable_isotoneFlatLevels_indicator (l : ℝ → ℝ) (s : ℝ) :
     Summable fun θ : isotoneFlatLevels l ↦ (θ.1 - l s) * (isotoneFlatSet l θ.1).indicator 1 s := by
@@ -680,6 +739,7 @@ theorem summable_isotoneFlatLevels_indicator (l : ℝ → ℝ) (s : ℝ) :
     rw [indicator_of_notMem hnot, mul_zero]
   · push Not at hs; exact summable_of_ne_finset_zero (s := ∅) fun θ _ ↦ by
       rw [indicator_of_notMem (hs θ), mul_zero]
+
 /-- Countable disjoint flat-interval representation of `isotoneProjIooFun l` on `(0, 1)`. -/
 theorem isotoneProjIooFun_countable_flat_intervals
     (hl : MemLp l 2 (volume.restrict (Ioo (0 : ℝ) 1))) :

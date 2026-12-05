@@ -35,47 +35,58 @@ variable {P : Type*}
 /-- Point $m \in P$ is a *metric midpoint* of $[a, b]$ if $m \in [a, b]$ and $d(a, m) = d(m, b)$. -/
 def IsMetricMidpoint (L : Set (Set P)) (d : P → P → ℝ) (m a b : P) : Prop :=
   m ∈ metricSegment L d a b ∧ d a m = d m b
+
 /-- Definitional unfolding of `BirkhoffGeometry.IsMetricMidpoint`. -/
 lemma isMetricMidpoint_def (L : Set (Set P)) (d : P → P → ℝ) (m a b : P) :
     IsMetricMidpoint L d m a b = (m ∈ metricSegment L d a b ∧ d a m = d m b) := rfl
+
 /-- Characterization of `BirkhoffGeometry.IsMetricMidpoint` via membership in `[a, b]` and equal
 distances to the endpoints. -/
 @[simp, grind =] lemma isMetricMidpoint_iff {L : Set (Set P)} {d : P → P → ℝ} {m a b : P} :
     IsMetricMidpoint L d m a b ↔ m ∈ metricSegment L d a b ∧ d a m = d m b := Iff.rfl
+
 /-- Points $p, q$ lie on *opposite sides* of $l$ if $p, q \notin l$ and $(p, q)$ meets $l$. -/
 def OppositeSide (L : Set (Set P)) (d : P → P → ℝ) (l : Set P) (p q : P) : Prop :=
   p ∉ l ∧ q ∉ l ∧ (openMetricSegment L d p q ∩ l).Nonempty
+
 /-- Definitional unfolding of `BirkhoffGeometry.OppositeSide`. -/
 lemma oppositeSide_def (L : Set (Set P)) (d : P → P → ℝ) (l : Set P) (p q : P) :
     OppositeSide L d l p q = (p ∉ l ∧ q ∉ l ∧ (openMetricSegment L d p q ∩ l).Nonempty) := rfl
+
 /-- Characterization of `BirkhoffGeometry.OppositeSide` via non-membership in $l$ and nonempty
 intersection of the open segment with $l$. -/
 @[simp, grind =] lemma oppositeSide_iff {L : Set (Set P)} {d : P → P → ℝ} {l : Set P} {p q : P} :
     OppositeSide L d l p q ↔ p ∉ l ∧ q ∉ l ∧ (openMetricSegment L d p q ∩ l).Nonempty := Iff.rfl
+
 /-- Point $p$ bisects $\angle bac$ if $p$ is interior and $\mathrm{ang}(b,a,p) =
 \mathrm{ang}(p,a,c)$. -/
 def IsAngleBisectorPoint (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ) (a b c p : P) :
     Prop := p ∈ angleInterior L d a b c ∧ ang b a p = ang p a c
+
 /-- Definitional unfolding of `BirkhoffGeometry.IsAngleBisectorPoint`. -/
 lemma isAngleBisectorPoint_def (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ)
     (a b c p : P) : IsAngleBisectorPoint L d ang a b c p =
       (p ∈ angleInterior L d a b c ∧ ang b a p = ang p a c) := rfl
+
 /-- Characterization of `BirkhoffGeometry.IsAngleBisectorPoint` via angle-interior membership and
 equality of the two split angles. -/
 @[simp, grind =] lemma isAngleBisectorPoint_iff {L : Set (Set P)} {d : P → P → ℝ}
     {ang : P → P → P → ℝ} {a b c p : P} : IsAngleBisectorPoint L d ang a b c p ↔
       p ∈ angleInterior L d a b c ∧ ang b a p = ang p a c := Iff.rfl
+
 /-- Non-collinear triangles are *congruent* if all corresponding sides and angles agree. -/
 def AreCongruentTriangles (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ)
     (a b c a' b' c' : P) : Prop :=
   ¬ AreCollinear L a b c ∧ ¬ AreCollinear L a' b' c' ∧ d a b = d a' b' ∧ d b c = d b' c' ∧
     d a c = d a' c' ∧ ang b a c = ang b' a' c' ∧ ang a b c = ang a' b' c' ∧ ang a c b = ang a' c' b'
+
 /-- Definitional unfolding of `BirkhoffGeometry.AreCongruentTriangles`. -/
 lemma areCongruentTriangles_def (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ)
     (a b c a' b' c' : P) : AreCongruentTriangles L d ang a b c a' b' c' =
       (¬ AreCollinear L a b c ∧ ¬ AreCollinear L a' b' c' ∧ d a b = d a' b' ∧ d b c = d b' c' ∧
         d a c = d a' c' ∧ ang b a c = ang b' a' c' ∧ ang a b c = ang a' b' c' ∧
         ang a c b = ang a' c' b') := rfl
+
 /-- Characterization of `BirkhoffGeometry.AreCongruentTriangles` by non-collinearity and equality
 of all three corresponding sides and angles. -/
 @[simp, grind =] lemma areCongruentTriangles_iff {L : Set (Set P)} {d : P → P → ℝ}
@@ -93,6 +104,7 @@ theorem isMetricMidpoint_comap (m a b : P₁) :
     IsMetricMidpoint (comapLines e L₂) (comapDist e d₂) m a b ↔
       IsMetricMidpoint L₂ d₂ (e m) (e a) (e b) := by
   simp [isMetricMidpoint_iff, metricSegment_comap]
+
 /-- Pullback along a bijection preserves and reflects `BirkhoffGeometry.OppositeSide`. -/
 theorem oppositeSide_comap (l : Set P₁) (p q : P₁) :
     OppositeSide (comapLines e L₂) (comapDist e d₂) l p q ↔
@@ -100,11 +112,13 @@ theorem oppositeSide_comap (l : Set P₁) (p q : P₁) :
   simp only [oppositeSide_iff, openMetricSegment_comap, Set.mem_preimage, Equiv.symm_apply_apply]
   exact ⟨fun ⟨hp, hq, w, hwpq, hwl⟩ ↦ ⟨hp, hq, e w, hwpq, by simpa using hwl⟩,
     fun ⟨hp, hq, y, hypq, hyl⟩ ↦ ⟨hp, hq, e.symm y, by simpa using hypq, hyl⟩⟩
+
 /-- Pullback along a bijection preserves and reflects `BirkhoffGeometry.IsAngleBisectorPoint`. -/
 theorem isAngleBisectorPoint_comap (a b c p : P₁) :
     IsAngleBisectorPoint (comapLines e L₂) (comapDist e d₂) (comapAngle e ang₂) a b c p ↔
       IsAngleBisectorPoint L₂ d₂ ang₂ (e a) (e b) (e c) (e p) := by
   simp [isAngleBisectorPoint_iff, angleInterior_comap]
+
 /-- Pullback along a bijection preserves and reflects `BirkhoffGeometry.AreCongruentTriangles`. -/
 theorem areCongruentTriangles_comap (a b c a' b' c' : P₁) :
     AreCongruentTriangles (comapLines e L₂) (comapDist e d₂) (comapAngle e ang₂) a b c a' b' c' ↔
@@ -117,12 +131,15 @@ variable {P : Type*} {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → 
 /-- The apex $a$ always belongs to `metricRay L d a b`. -/
 lemma left_mem_metricRay (L : Set (Set P)) (d : P → P → ℝ) (a b : P) :
     a ∈ metricRay L d a b := mem_metricRay_iff.mpr (Or.inl rfl)
+
 /-- The directing point $b$ always belongs to `metricRay L d a b`. -/
 lemma right_mem_metricRay (L : Set (Set P)) (d : P → P → ℝ) (a b : P) :
     b ∈ metricRay L d a b := mem_metricRay_iff.mpr (Or.inr (Or.inl rfl))
+
 /-- When $a \neq b$, the directing point $b$ belongs to the open ray `metricRay L d a b \ {a}`. -/
 lemma right_mem_metricRay_sdiff {a b : P} (hab : a ≠ b) : b ∈ metricRay L d a b \ {a} :=
   ⟨right_mem_metricRay L d a b, fun h ↦ hab (Set.mem_singleton_iff.mp h).symm⟩
+
 /-- If $x * a * y$ in an incidence geometry, the lines $\overleftrightarrow{xy}$,
 $\overleftrightarrow{ax}$, and $\overleftrightarrow{ay}$ all coincide. -/
 lemma lineThrough_eq_of_metricBetween_mid (hL : IsIncidenceGeometry L) {x a y : P}
@@ -134,6 +151,7 @@ lemma lineThrough_eq_of_metricBetween_mid (hL : IsIncidenceGeometry L) {x a y : 
     (mem_lineThrough_right L x y)
   exact ⟨h1, ((eq_lineThrough_of_mem hL hxa.symm (lineThrough_mem hL hxy) ha_xy
     (mem_lineThrough_left L x y)).symm).trans h1⟩
+
 /-- Given a line $l \in L$ and a point $c \notin l$ in a Pasch geometry, there is a half-plane pair
 $(h, h')$ for $l$ with $c \in h$. -/
 lemma choose_halfPlane_of_notMem (hP : IsPaschGeometry L d) {l : Set P} (hl : l ∈ L)
@@ -142,12 +160,14 @@ lemma choose_halfPlane_of_notMem (hP : IsPaschGeometry L d) {l : Set P} (hl : l 
   rcases ((isHalfPlanePairFor_iff.mp hh).1.symm ▸ hc : c ∈ h₁ ∪ h₂) with hc₁ | hc₂
   · exact ⟨h₁, h₂, hh, hc₁⟩
   · exact ⟨h₂, h₁, hh.symm hP.isMetricGeometry.isDistanceFunction, hc₂⟩
+
 /-- If $x$ lies in half-plane $h$ of $l$ and $y$ lies on the same side of $l$ as $x$, then
 $y \in h$. -/
 lemma mem_halfPlane_of_sameSide {l h h' : Set P} (hh : IsHalfPlanePairFor L d l h h')
     (hd : IsDistanceFunction d) {x y : P} (hx : x ∈ h) (hss : SameSide L d l x y) : y ∈ h :=
   ((hh.sameSide_iff hd).mp hss).elim And.right fun ⟨hx', _⟩ ↦
     False.elim (Set.disjoint_left.mp (isHalfPlanePairFor_iff.mp hh).2.1 hx hx')
+
 /-- **Point-Off Theorem**: for $a \neq b$ and $r \ge 0$, a unique ray point has $d(a, p) = r$. -/
 theorem IsMetricGeometry.existsUnique_mem_metricRay_dist_eq (hM : IsMetricGeometry L d) {a b : P}
     (hab : a ≠ b) {r : ℝ} (hr : 0 ≤ r) : ∃! p : P, p ∈ metricRay L d a b ∧ d a p = r := by
@@ -179,6 +199,7 @@ theorem IsMetricGeometry.existsUnique_mem_metricRay_dist_eq (hM : IsMetricGeomet
     · rw [abs_of_nonneg (by linarith [(hmem.resolve_left fun h ↦ by linarith [h.1]).2])] at habs
       simp only [t, not_lt_of_gt hgt, ite_false]; linarith
   exact congrArg Subtype.val (hf.injective hfp)
+
 /-- Along $\overrightarrow{ab}$ ($a \neq b$), $0 < d(a, p) < d(a, b)$ implies $a * p * b$. -/
 theorem IsMetricGeometry.metricBetween_of_mem_metricRay_of_dist_lt (hM : IsMetricGeometry L d)
     {a b p : P} (hab : a ≠ b) (hp : p ∈ metricRay L d a b) (hpos : 0 < d a p)
@@ -189,6 +210,7 @@ theorem IsMetricGeometry.metricBetween_of_mem_metricRay_of_dist_lt (hM : IsMetri
   · exact False.elim (lt_irrefl _ hlt)
   · exact hapb
   · linarith [(metricBetween_iff.mp habp).2.2.2.2, hd.pos_of_ne (metricBetween_iff.mp habp).2.1]
+
 /-- Along $\overrightarrow{ab}$ ($a \neq b$), $d(a, b) < d(a, p)$ implies $a * b * p$. -/
 theorem IsMetricGeometry.metricBetween_of_mem_metricRay_of_dist_gt (hM : IsMetricGeometry L d)
     {a b p : P} (hab : a ≠ b) (hp : p ∈ metricRay L d a b) (hgt : d a b < d a p) :
@@ -198,6 +220,7 @@ theorem IsMetricGeometry.metricBetween_of_mem_metricRay_of_dist_gt (hM : IsMetri
   · exact False.elim (lt_irrefl _ hgt)
   · linarith [(metricBetween_iff.mp hapb).2.2.2.2, hd.pos_of_ne (metricBetween_iff.mp hapb).2.1]
   · exact habp
+
 /-- Any $p \neq a$ on ray `metricRay L d a b` ($a \neq b$) generates the same ray from $a$. -/
 theorem IsMetricGeometry.metricRay_eq_of_mem (hM : IsMetricGeometry L d) {a b p : P} (hab : a ≠ b)
     (hp : p ∈ metricRay L d a b \ {a}) : metricRay L d a p = metricRay L d a b := by
@@ -214,6 +237,7 @@ theorem IsMetricGeometry.metricRay_eq_of_mem (hM : IsMetricGeometry L d) {a b p 
   · simp only [not_lt_of_gt hgt,
       not_lt_of_gt (lt_of_le_of_ne (hmem.resolve_left fun h ↦ by linarith [h.1]).2 hfap.symm),
       ite_false]
+
 /-- Every closed segment $[a, b]$ in a metric geometry admits a unique metric midpoint. -/
 theorem IsMetricGeometry.existsUnique_isMetricMidpoint (hM : IsMetricGeometry L d) (a b : P) :
     ∃! m : P, IsMetricMidpoint L d m a b := by
@@ -231,20 +255,25 @@ theorem IsMetricGeometry.existsUnique_isMetricMidpoint (hM : IsMetricGeometry L 
     · rw [hd.self] at hm'eq; linarith
     · exact ⟨mem_metricRay_iff.mpr (Or.inr (Or.inr (Or.inl hm'btw))),
         by linarith [(metricBetween_iff.mp hm'btw).2.2.2.2]⟩
+
 /-- The canonical metric midpoint of $[a, b]$ in a metric geometry $(L, d)$. -/
 noncomputable def IsMetricGeometry.midpoint (hM : IsMetricGeometry L d) (a b : P) : P :=
   (hM.existsUnique_isMetricMidpoint a b).choose
+
 /-- Definitional unfolding of `BirkhoffGeometry.IsMetricGeometry.midpoint`. -/
 lemma IsMetricGeometry.midpoint_def (hM : IsMetricGeometry L d) (a b : P) :
     hM.midpoint a b = (hM.existsUnique_isMetricMidpoint a b).choose := rfl
+
 /-- The canonical midpoint `hM.midpoint a b` satisfies `BirkhoffGeometry.IsMetricMidpoint`. -/
 theorem IsMetricGeometry.midpoint_spec (hM : IsMetricGeometry L d) (a b : P) :
     IsMetricMidpoint L d (hM.midpoint a b) a b :=
   (hM.existsUnique_isMetricMidpoint a b).choose_spec.1
+
 /-- Uniqueness of `hM.midpoint a b`: any metric midpoint of $[a, b]$ equals `hM.midpoint a b`. -/
 theorem IsMetricGeometry.midpoint_unique (hM : IsMetricGeometry L d) {m a b : P}
     (hm : IsMetricMidpoint L d m a b) : m = hM.midpoint a b :=
   (hM.existsUnique_isMetricMidpoint a b).choose_spec.2 m hm
+
 /-- Distance from the left endpoint $a$ to `hM.midpoint a b` is $d(a, b) / 2$. -/
 theorem IsMetricGeometry.dist_midpoint_left (hM : IsMetricGeometry L d) (a b : P) :
     d a (hM.midpoint a b) = d a b / 2 := by
@@ -253,10 +282,12 @@ theorem IsMetricGeometry.dist_midpoint_left (hM : IsMetricGeometry L d) (a b : P
   · rw [h, hd.self] at heq ⊢; linarith
   · rw [h] at heq ⊢; rw [hd.self] at heq; linarith
   · linarith [(metricBetween_iff.mp hbtw).2.2.2.2]
+
 /-- Distance from `hM.midpoint a b` to the right endpoint $b$ is $d(a, b) / 2$. -/
 theorem IsMetricGeometry.dist_midpoint_right (hM : IsMetricGeometry L d) (a b : P) :
     d (hM.midpoint a b) b = d a b / 2 :=
   (hM.midpoint_spec a b).2.symm.trans (hM.dist_midpoint_left a b)
+
 /-- When $a \neq b$, `hM.midpoint a b` lies strictly metrically between $a$ and $b$. -/
 theorem IsMetricGeometry.metricBetween_midpoint (hM : IsMetricGeometry L d) {a b : P}
     (hab : a ≠ b) :
@@ -267,15 +298,18 @@ theorem IsMetricGeometry.metricBetween_midpoint (hM : IsMetricGeometry L d) {a b
   · rw [h, hd.self] at heq; linarith
   · rw [h, hd.self] at heq; linarith
   · exact hbtw
+
 /-- The metric midpoint of the degenerate segment $[a, a]$ is $a$. -/
 @[simp] theorem IsMetricGeometry.midpoint_self (hM : IsMetricGeometry L d) (a : P) :
     hM.midpoint a a = a := (hM.midpoint_unique ⟨left_mem_metricSegment a a, rfl⟩).symm
+
 /-- Symmetry of the metric midpoint: `hM.midpoint a b = hM.midpoint b a`. -/
 theorem IsMetricGeometry.midpoint_comm (hM : IsMetricGeometry L d) (a b : P) :
     hM.midpoint a b = hM.midpoint b a := by
   have hd := hM.isDistanceFunction; obtain ⟨hseg, heq⟩ := hM.midpoint_spec a b
   exact hM.midpoint_unique ⟨metricSegment_comm hd b a ▸ hseg, by
     rw [hd.comm b _, hd.comm _ a, heq.symm]⟩
+
 /-- **Opposite Rays Union**: if $b * a * c$, rays from $a$ through $b, c$ cover line $bc$. -/
 theorem IsMetricGeometry.metricRay_union_of_metricBetween (hM : IsMetricGeometry L d) {a b c : P}
     (hbac : MetricBetween L d b a c) :
@@ -295,6 +329,7 @@ theorem IsMetricGeometry.metricRay_union_of_metricBetween (hM : IsMetricGeometry
   · exact Or.inr (Or.inl ⟨h2, hle⟩)
   · exact Or.inr (Or.inr ⟨h2, hle⟩)
   · exact Or.inl (Or.inl ⟨h1, hle⟩)
+
 /-- **Opposite Rays Intersection**: if $b * a * c$, opposite rays from $a$ meet in $\{a\}$. -/
 theorem IsMetricGeometry.metricRay_inter_of_metricBetween (hM : IsMetricGeometry L d) {a b c : P}
     (hbac : MetricBetween L d b a c) : metricRay L d a b ∩ metricRay L d a c = {a} := by
@@ -314,9 +349,11 @@ theorem IsMetricGeometry.metricRay_inter_of_metricBetween (hM : IsMetricGeometry
     rcases hord with ⟨_, _⟩ | ⟨_, _⟩ <;> rcases h1 with ⟨_, _⟩ | ⟨_, _⟩ <;>
       rcases h2 with ⟨_, _⟩ | ⟨_, _⟩ <;> linarith
   exact congrArg Subtype.val (hf.injective hfp)
+
 /-- Reflexivity of `BirkhoffGeometry.SameSide` for points outside $l$. -/
 theorem SameSide.refl {l : Set P} {p : P} (hp : p ∉ l) : SameSide L d l p p :=
   sameSide_iff.mpr ⟨hp, hp, Or.inl rfl⟩
+
 /-- Transitivity of `BirkhoffGeometry.SameSide` across any line $l \in L$ in a Pasch geometry. -/
 theorem IsPaschGeometry.sameSide_trans (hP : IsPaschGeometry L d) {l : Set P} (hl : l ∈ L)
     {p q r : P} (hpq : SameSide L d l p q) (hqr : SameSide L d l q r) : SameSide L d l p r := by
@@ -327,10 +364,12 @@ theorem IsPaschGeometry.sameSide_trans (hP : IsPaschGeometry L d) {l : Set P} (h
   · exact False.elim (Set.disjoint_left.mp (isHalfPlanePairFor_iff.mp hh).2.1 hq₁ hq₂')
   · exact False.elim (Set.disjoint_left.mp (isHalfPlanePairFor_iff.mp hh).2.1 hq₁' hq₂)
   · exact Or.inr ⟨hp₂, hr₂⟩
+
 /-- Symmetry of `BirkhoffGeometry.OppositeSide` whenever $d$ is a distance function. -/
 theorem OppositeSide.symm (hd : IsDistanceFunction d) {l : Set P} {p q : P}
     (h : OppositeSide L d l p q) : OppositeSide L d l q p := by
   rw [oppositeSide_iff] at h ⊢; rw [openMetricSegment_comm hd]; exact ⟨h.2.1, h.1, h.2.2⟩
+
 /-- For $p, q \notin l$ ($l \in L$) in a Pasch geometry, `OppositeSide` holds iff `¬ SameSide`. -/
 theorem IsPaschGeometry.oppositeSide_iff_not_sameSide (hP : IsPaschGeometry L d) {l : Set P}
     (hl : l ∈ L) {p q : P} (hp : p ∉ l) (hq : q ∉ l) :
@@ -348,6 +387,7 @@ theorem IsPaschGeometry.oppositeSide_iff_not_sameSide (hP : IsPaschGeometry L d)
     · exact hsep p hp₁ q hq₂
     · rw [openMetricSegment_comm hd]; exact hsep q hq₁ p hp₂
     · exact False.elim (hnss (Or.inr ⟨hp₂, hq₂⟩))
+
 /-- Composing an opposite-side step with a same-side step across $l \in L$ yields opposite sides. -/
 theorem IsPaschGeometry.oppositeSide_of_oppositeSide_of_sameSide (hP : IsPaschGeometry L d)
     {l : Set P} (hl : l ∈ L) {p q r : P} (hpq : OppositeSide L d l p q) (hqr : SameSide L d l q r) :
@@ -356,6 +396,7 @@ theorem IsPaschGeometry.oppositeSide_of_oppositeSide_of_sameSide (hP : IsPaschGe
   rw [hP.oppositeSide_iff_not_sameSide hl hp (sameSide_iff.mp hqr).2.1]
   exact fun hpr ↦ (hP.oppositeSide_iff_not_sameSide hl hp hq).mp hpq
     (hP.sameSide_trans hl hpr (hqr.symm hd))
+
 /-- Two points on the opposite side of $l \in L$ from a common point lie on the same side of $l$. -/
 theorem IsPaschGeometry.sameSide_of_oppositeSide_of_oppositeSide (hP : IsPaschGeometry L d)
     {l : Set P} (hl : l ∈ L) {p q r : P} (hpq : OppositeSide L d l p q)
@@ -369,6 +410,7 @@ theorem IsPaschGeometry.sameSide_of_oppositeSide_of_oppositeSide (hP : IsPaschGe
   rw [hh.sameSide_iff hd] at hn₁ hn₂ ⊢
   have hqh' : q ∈ h' := (hu.symm ▸ hq : q ∈ h ∪ h').resolve_left fun hqh ↦ hn₁ (Or.inl ⟨hph, hqh⟩)
   exact Or.inl ⟨hph, (hu.symm ▸ hr : r ∈ h ∪ h').resolve_right fun hrh' ↦ hn₂ (Or.inr ⟨hqh', hrh'⟩)⟩
+
 /-- If $p * a * q$ with $a \in l$ and $p \notin l$ ($l \in L$), $p$ and $q$ have opposite sides. -/
 theorem IsPaschGeometry.oppositeSide_of_metricBetween (hP : IsPaschGeometry L d) {l : Set P}
     (hl : l ∈ L) {a p q : P} (ha : a ∈ l) (hp : p ∉ l) (hbtw : MetricBetween L d p a q) :
@@ -378,6 +420,7 @@ theorem IsPaschGeometry.oppositeSide_of_metricBetween (hP : IsPaschGeometry L d)
     ((eq_lineThrough_of_mem hL (metricBetween_iff.mp hbtw).2.1 hl ha hql).trans
       (lineThrough_eq_of_metricBetween_mid hL hbtw).1.symm) ▸ mem_lineThrough_left L p q
   exact oppositeSide_iff.mpr ⟨hp, hq, ⟨a, mem_openMetricSegment_iff.mpr hbtw, ha⟩⟩
+
 /-- If $a \in l$, $c \notin l$, and $a * b * c$ ($l \in L$), then $b, c$ lie on the same side. -/
 theorem IsPaschGeometry.sameSide_of_metricBetween_mem_line (hP : IsPaschGeometry L d) {l : Set P}
     (hl : l ∈ L) {a b c : P} (ha : a ∈ l) (hc : c ∉ l) (habc : MetricBetween L d a b c) :
@@ -397,6 +440,7 @@ theorem IsPaschGeometry.sameSide_of_metricBetween_mem_line (hP : IsPaschGeometry
     (openMetricSegment_subset_metricSegment b c hxbc)
   exact hxa (subsingleton_inter_of_mem_ne hL hm hl
     (fun heq ↦ hc (heq ▸ mem_lineThrough_right L a c)) ⟨hxm, hxl⟩ ⟨mem_lineThrough_left L a c, ha⟩)
+
 /-- Open ray points from $a \in l$ through $b \notin l$ lie on the same side of $l$ as $b$. -/
 theorem IsPaschGeometry.sameSide_of_mem_metricRay (hP : IsPaschGeometry L d) {l : Set P}
     (hl : l ∈ L) {a b p : P} (ha : a ∈ l) (hb : b ∉ l) (hp : p ∈ metricRay L d a b \ {a}) :
@@ -411,10 +455,12 @@ theorem IsPaschGeometry.sameSide_of_mem_metricRay (hP : IsPaschGeometry L d) {l 
     have hpl : p ∉ l := fun hpl' ↦ hb (eq_lineThrough_of_mem hL hap hl ha hpl' ▸
       (areCollinear_iff_mem_lineThrough hL hap b).mp hcol.perm₂₃)
     exact hP.sameSide_of_metricBetween_mem_line hl ha hpl habp
+
 /-- Symmetry of the angle interior in the two side points. -/
 theorem angleInterior_comm (L : Set (Set P)) (d : P → P → ℝ) (a b c : P) :
     angleInterior L d a b c = angleInterior L d a c b := by
   ext p; simp only [mem_angleInterior_iff, and_comm]
+
 /-- Interior points of non-collinear $\angle bac$ satisfy $a \neq p$ and side non-collinearity. -/
 theorem IsIncidenceGeometry.ne_and_not_areCollinear_of_mem_angleInterior
     (hL : IsIncidenceGeometry L) {a b c p : P} (hnc : ¬ AreCollinear L a b c)
@@ -426,6 +472,7 @@ theorem IsIncidenceGeometry.ne_and_not_areCollinear_of_mem_angleInterior
       ((areCollinear_iff_mem_lineThrough hL (ne₁₂_of_not_areCollinear hL hnc) p).mp hc),
     fun hc ↦ hp_ac ((areCollinear_iff_mem_lineThrough hL
       (ne₁₃_of_not_areCollinear hL hnc) p).mp hc.perm₂₃)⟩
+
 /-- Every $p$ with $b * p * c$ for non-collinear $(a, b, c)$ lies in $\mathrm{Int}(\angle bac)$. -/
 theorem IsPaschGeometry.mem_angleInterior_of_metricBetween (hP : IsPaschGeometry L d) {a b c p : P}
     (hnc : ¬ AreCollinear L a b c) (hbpc : MetricBetween L d b p c) :
@@ -438,6 +485,7 @@ theorem IsPaschGeometry.mem_angleInterior_of_metricBetween (hP : IsPaschGeometry
        (fun hc ↦ hnc ((areCollinear_iff_mem_lineThrough hL hab c).mpr hc)) hbpc,
      hP.sameSide_of_metricBetween_mem_line (lineThrough_mem hL hac) (mem_lineThrough_right L a c)
        (fun hb ↦ hnc ((areCollinear_iff_mem_lineThrough hL hac b).mpr hb).perm₂₃) (hbpc.symm hd)⟩
+
 /-- Open rays from the vertex $a$ preserve membership in `BirkhoffGeometry.angleInterior`. -/
 theorem IsPaschGeometry.mem_angleInterior_of_mem_metricRay (hP : IsPaschGeometry L d)
     {a b c p q : P} (hnc : ¬ AreCollinear L a b c) (hp : p ∈ angleInterior L d a b c)
@@ -453,6 +501,7 @@ theorem IsPaschGeometry.mem_angleInterior_of_mem_metricRay (hP : IsPaschGeometry
     (sameSide_iff.mp hpac).1 hq
   exact mem_angleInterior_iff.mpr
     ⟨hP.sameSide_trans hlab (hqab.symm hd) hpab, hP.sameSide_trans hlac (hqac.symm hd) hpac⟩
+
 /-- If $a \in l$, $p \notin l$, and $p * a * p'$, no point $x \neq a$ on the same side of $l$ as
 $p$ lies on the opposite ray $\overrightarrow{ap'}$. -/
 lemma not_mem_opp_ray_of_sameSide (hP : IsPaschGeometry L d) {l : Set P} (hl : l ∈ L)
@@ -463,6 +512,7 @@ lemma not_mem_opp_ray_of_sameSide (hP : IsPaschGeometry L d) {l : Set P} (hl : l
   have hx_ss := hP.sameSide_of_mem_metricRay hl ha (oppositeSide_iff.mp hp'_opp).1 ⟨hxp', hxa⟩
   have hx_opp := (hP.oppositeSide_of_oppositeSide_of_sameSide hl (hp'_opp.symm hd) hx_ss).symm hd
   exact (hP.oppositeSide_iff_not_sameSide hl (oppositeSide_iff.mp hx_opp).1 hp).mp hx_opp hss
+
 /-- **Crossbar Theorem**: for $p$ in `angleInterior`, open ray $ap$ meets $(b, c)$ uniquely. -/
 theorem IsPaschGeometry.existsUnique_inter_openMetricSegment_of_mem_angleInterior
     (hP : IsPaschGeometry L d) {a b c p : P} (hnc : ¬ AreCollinear L a b c)
@@ -534,23 +584,28 @@ theorem IsPaschGeometry.existsUnique_inter_openMetricSegment_of_mem_angleInterio
     (mem_lineThrough_right L a p) hap hw'ray.1
   exact subsingleton_inter_of_mem_ne hL hlbc hlap
     (fun heq ↦ hb_not_ap (heq ▸ mem_lineThrough_left L b c)) ⟨hw'_lbc, hw'_lap⟩ ⟨hw_lbc, hwap⟩
+
 /-- Symmetry of angle measure in the two side points in any protractor geometry. -/
 theorem IsProtractorGeometry.ang_comm (hG : IsProtractorGeometry L d ang) (b a c : P) :
     ang b a c = ang c a b :=
   (hasProtractorRayLaws_iff.mp (isProtractorGeometry_iff.mp hG).2.1).1 a b c
+
 /-- Every non-collinear $(a, b, c)$ in a protractor geometry has $\mathrm{ang}(b, a, c) > 0$. -/
 theorem IsProtractorGeometry.ang_pos_of_not_areCollinear (hG : IsProtractorGeometry L d ang)
     {a b c : P} (hnc : ¬ AreCollinear L a b c) : 0 < ang b a c :=
   ((hasProtractorRayLaws_iff.mp (isProtractorGeometry_iff.mp hG).2.1).2.2.1 a b c hnc).1
+
 /-- Every non-collinear $(a, b, c)$ in a protractor geometry has $\mathrm{ang}(b, a, c) < \pi$. -/
 theorem IsProtractorGeometry.ang_lt_pi_of_not_areCollinear (hG : IsProtractorGeometry L d ang)
     {a b c : P} (hnc : ¬ AreCollinear L a b c) : ang b a c < Real.pi :=
   ((hasProtractorRayLaws_iff.mp (isProtractorGeometry_iff.mp hG).2.1).2.2.1 a b c hnc).2
+
 /-- Invariance of angle measure along open rays from the vertex $a$ in a protractor geometry. -/
 theorem IsProtractorGeometry.ang_eq_of_mem_metricRay (hG : IsProtractorGeometry L d ang)
     {a b b' c c' : P} (hab : a ≠ b) (hac : a ≠ c) (hb' : b' ∈ metricRay L d a b \ {a})
     (hc' : c' ∈ metricRay L d a c \ {a}) : ang b a c = ang b' a c' :=
   (hasProtractorRayLaws_iff.mp (isProtractorGeometry_iff.mp hG).2.1).2.1 a b b' c c' hab hac hb' hc'
+
 /-- **Supplementary Linear Pair**: if $b * a * b'$ and $(a, b, c)$ non-collinear, sum is $\pi$. -/
 theorem IsProtractorGeometry.ang_add_ang_eq_pi_of_metricBetween (hG : IsProtractorGeometry L d ang)
     {a b b' c : P} (hbab' : MetricBetween L d b a b') (hnc : ¬ AreCollinear L a b c) :
@@ -564,6 +619,7 @@ theorem IsProtractorGeometry.ang_add_ang_eq_pi_of_metricBetween (hG : IsProtract
       (heq ▸ lineThrough_comm L b b' ▸ hc))
   exact (hasProtractorAdditionLaws_iff.mp (isProtractorGeometry_iff.mp hG).2.2).2 a b b' c
     hbab' hc_not_bb'
+
 /-- **Vertical Angles Theorem**: opposite rays $b * a * b'$ and $c * a * c'$ have equal angles. -/
 theorem IsProtractorGeometry.ang_eq_of_metricBetween_vertical (hG : IsProtractorGeometry L d ang)
     {a b b' c c' : P} (hnc : ¬ AreCollinear L a b c) (hbab' : MetricBetween L d b a b')
@@ -579,6 +635,7 @@ theorem IsProtractorGeometry.ang_eq_of_metricBetween_vertical (hG : IsProtractor
       (heq ▸ mem_lineThrough_left L b b')).perm₂₃
   linarith [hG.ang_add_ang_eq_pi_of_metricBetween hbab' hnc,
     hG.ang_add_ang_eq_pi_of_metricBetween hcac' hnc']
+
 /-- **Same-Side Angle Ordering**: on the $c$-side of $ab$ off $ac$, interior iff smaller angle. -/
 theorem IsProtractorGeometry.mem_angleInterior_iff_ang_lt (hG : IsProtractorGeometry L d ang)
     {a b c p : P} (hnc : ¬ AreCollinear L a b c) (hss : SameSide L d (lineThrough L a b) p c)
@@ -612,6 +669,7 @@ theorem IsProtractorGeometry.mem_angleInterior_iff_ang_lt (hG : IsProtractorGeom
     rw [hG.ang_comm c a b'] at hsupp_c; rw [hG.ang_comm p a b'] at hsupp_p
     linarith [hadd a b' c p hnc_ab'c hp_int, hG.ang_pos_of_not_areCollinear
       (hL.ne_and_not_areCollinear_of_mem_angleInterior hnc_ab'c hp_int).2.2]
+
 /-- Left half-angle formula $\mathrm{ang}(b, a, p) = \mathrm{ang}(b, a, c) / 2$ for a bisector. -/
 theorem IsProtractorGeometry.ang_left_of_isAngleBisectorPoint (hG : IsProtractorGeometry L d ang)
     {a b c p : P} (hnc : ¬ AreCollinear L a b c) (hp : IsAngleBisectorPoint L d ang a b c p) :
@@ -619,11 +677,13 @@ theorem IsProtractorGeometry.ang_left_of_isAngleBisectorPoint (hG : IsProtractor
   obtain ⟨hp_int, heq⟩ := isAngleBisectorPoint_iff.mp hp
   linarith [(hasProtractorAdditionLaws_iff.mp (isProtractorGeometry_iff.mp hG).2.2).1
     a b c p hnc hp_int]
+
 /-- Right half-angle formula $\mathrm{ang}(p, a, c) = \mathrm{ang}(b, a, c) / 2$ for a bisector. -/
 theorem IsProtractorGeometry.ang_right_of_isAngleBisectorPoint (hG : IsProtractorGeometry L d ang)
     {a b c p : P} (hnc : ¬ AreCollinear L a b c) (hp : IsAngleBisectorPoint L d ang a b c p) :
     ang p a c = ang b a c / 2 :=
   (isAngleBisectorPoint_iff.mp hp).2.symm.trans (hG.ang_left_of_isAngleBisectorPoint hnc hp)
+
 /-- **Angle Bisector Theorem**: non-collinear $\angle bac$ has a unique bisector $m \in (b, c)$. -/
 theorem IsProtractorGeometry.existsUnique_mem_openMetricSegment_isAngleBisectorPoint
     (hG : IsProtractorGeometry L d ang) {a b c : P} (hnc : ¬ AreCollinear L a b c) :
@@ -666,10 +726,12 @@ theorem IsProtractorGeometry.existsUnique_mem_openMetricSegment_isAngleBisectorP
   have hray_eq := huniq_ray m' hm'_h p hph (hm'_ang.trans hp_ang.symm)
   obtain ⟨ham', _, _⟩ := hL.ne_and_not_areCollinear_of_mem_angleInterior hnc hm'_int
   exact huniq_cross m' ⟨hm'bc, hray_eq ▸ right_mem_metricRay_sdiff ham'⟩
+
 /-- Reflexivity of triangle congruence for any non-collinear triple $(a, b, c)$. -/
 theorem AreCongruentTriangles.refl {a b c : P} (hnc : ¬ AreCollinear L a b c) :
     AreCongruentTriangles L d ang a b c a b c :=
   areCongruentTriangles_iff.mpr ⟨hnc, hnc, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 /-- Symmetry of `BirkhoffGeometry.AreCongruentTriangles`. -/
 theorem AreCongruentTriangles.symm {a b c a' b' c' : P}
     (h : AreCongruentTriangles L d ang a b c a' b' c') :
@@ -677,6 +739,7 @@ theorem AreCongruentTriangles.symm {a b c a' b' c' : P}
   obtain ⟨hnc, hnc', h1, h2, h3, h4, h5, h6⟩ := areCongruentTriangles_iff.mp h
   exact areCongruentTriangles_iff.mpr
     ⟨hnc', hnc, h1.symm, h2.symm, h3.symm, h4.symm, h5.symm, h6.symm⟩
+
 /-- Transitivity of `BirkhoffGeometry.AreCongruentTriangles`. -/
 theorem AreCongruentTriangles.trans {a b c a' b' c' a'' b'' c'' : P}
     (h₁ : AreCongruentTriangles L d ang a b c a' b' c')
@@ -686,6 +749,7 @@ theorem AreCongruentTriangles.trans {a b c a' b' c' a'' b'' c'' : P}
   obtain ⟨_, hnc'', d1', d2', d3', g1', g2', g3'⟩ := areCongruentTriangles_iff.mp h₂
   exact areCongruentTriangles_iff.mpr
     ⟨hnc, hnc'', d1.trans d1', d2.trans d2', d3.trans d3', g1.trans g1', g2.trans g2', g3.trans g3'⟩
+
 /-- Swapping the first two vertices of congruent triangles preserves congruence. -/
 theorem AreCongruentTriangles.perm₁₂ (hd : IsDistanceFunction d)
     (hsym : ∀ x y z : P, ang x y z = ang z y x) {a b c a' b' c' : P}
@@ -695,6 +759,7 @@ theorem AreCongruentTriangles.perm₁₂ (hd : IsDistanceFunction d)
   exact areCongruentTriangles_iff.mpr
     ⟨fun hc ↦ hnc hc.perm₁₂, fun hc ↦ hnc' hc.perm₁₂, by rw [hd.comm b a, hd.comm b' a', d1],
       d3, d2, g2, g1, by rw [hsym b c a, hsym b' c' a', g3]⟩
+
 /-- Swapping the last two vertices of congruent triangles preserves congruence. -/
 theorem AreCongruentTriangles.perm₂₃ (hd : IsDistanceFunction d)
     (hsym : ∀ x y z : P, ang x y z = ang z y x) {a b c a' b' c' : P}
@@ -704,16 +769,19 @@ theorem AreCongruentTriangles.perm₂₃ (hd : IsDistanceFunction d)
   exact areCongruentTriangles_iff.mpr
     ⟨fun hc ↦ hnc hc.perm₂₃, fun hc ↦ hnc' hc.perm₂₃, d3, by rw [hd.comm c b, hd.comm c' b', d2],
       d1, by rw [hsym c a b, hsym c' a' b', g1], g3, g2⟩
+
 /-- Cyclic rotation of vertices of congruent triangles preserves congruence. -/
 theorem AreCongruentTriangles.rot (hd : IsDistanceFunction d)
     (hsym : ∀ x y z : P, ang x y z = ang z y x) {a b c a' b' c' : P}
     (h : AreCongruentTriangles L d ang a b c a' b' c') :
     AreCongruentTriangles L d ang b c a b' c' a' := (h.perm₁₂ hd hsym).perm₂₃ hd hsym
+
 /-- Swapping the first and third vertices of congruent triangles preserves congruence. -/
 theorem AreCongruentTriangles.perm₁₃ (hd : IsDistanceFunction d)
     (hsym : ∀ x y z : P, ang x y z = ang z y x) {a b c a' b' c' : P}
     (h : AreCongruentTriangles L d ang a b c a' b' c') :
     AreCongruentTriangles L d ang c b a c' b' a' := (h.rot hd hsym).perm₁₂ hd hsym
+
 /-- **Side-Angle-Side (SAS) Congruence**: packaged in `BirkhoffGeometry.AreCongruentTriangles`. -/
 theorem IsNeutralGeometry.areCongruentTriangles_of_sas (hN : IsNeutralGeometry L d ang)
     {a b c a' b' c' : P} (hnc : ¬ AreCollinear L a b c) (hnc' : ¬ AreCollinear L a' b' c')
@@ -722,6 +790,7 @@ theorem IsNeutralGeometry.areCongruentTriangles_of_sas (hN : IsNeutralGeometry L
   obtain ⟨hdbc, hang_b, hang_c⟩ :=
     (satisfiesSAS_iff.mp (isNeutralGeometry_iff.mp hN).2) a b c a' b' c' hnc hnc' hdab hang hdac
   exact areCongruentTriangles_iff.mpr ⟨hnc, hnc', hdab, hdbc, hdac, hang, hang_b, hang_c⟩
+
 /-- **Angle-Side-Angle (ASA) Congruence** for non-collinear triangles in a neutral geometry. -/
 theorem IsNeutralGeometry.areCongruentTriangles_of_asa (hN : IsNeutralGeometry L d ang)
     {a b c a' b' c' : P} (hnc : ¬ AreCollinear L a b c) (hnc' : ¬ AreCollinear L a' b' c')
@@ -768,6 +837,7 @@ theorem IsNeutralGeometry.areCongruentTriangles_of_asa (hN : IsNeutralGeometry L
       (heq ▸ mem_lineThrough_left L a c)).rot.rot)
     ⟨hq_ac, hq_bc⟩ ⟨mem_lineThrough_right L a c, mem_lineThrough_right L b c⟩
   subst hqc; exact hcong_baq.perm₁₂ hd hG.ang_comm
+
 /-- **Pons Asinorum and Converse**: $d(a, b) = d(a, c)$ iff base angles at $b, c$ are equal. -/
 theorem IsNeutralGeometry.dist_eq_iff_ang_eq (hN : IsNeutralGeometry L d ang) {a b c : P}
     (hnc : ¬ AreCollinear L a b c) : d a b = d a c ↔ ang a b c = ang a c b := by
@@ -779,6 +849,7 @@ theorem IsNeutralGeometry.dist_eq_iff_ang_eq (hN : IsNeutralGeometry L d ang) {a
     hang_eq (hd.comm b c) (by rw [hG.ang_comm b c a, ← hang_eq, hG.ang_comm a b c])
   have hd_ba_ca := (areCongruentTriangles_iff.mp hcong).2.2.2.2.1
   rwa [hd.comm b a, hd.comm c a] at hd_ba_ca
+
 /-- **Side-Side-Side (SSS) Congruence** for non-collinear triangles in a neutral geometry. -/
 theorem IsNeutralGeometry.areCongruentTriangles_of_sss (hN : IsNeutralGeometry L d ang)
     {a b c a' b' c' : P} (hnc : ¬ AreCollinear L a b c) (hnc' : ¬ AreCollinear L a' b' c')
@@ -905,17 +976,20 @@ private lemma euclideanPlaneDist_origin (x y r : ℝ) (hr : 0 ≤ r) (h : x ^ 2 
     euclideanPlaneDist (0, 0) (x, y) = r := by
   rw [euclideanPlaneDist_apply, show ((0 : ℝ) - x) ^ 2 + (0 - y) ^ 2 = r ^ 2 by
     linear_combination h, Real.sqrt_sq hr]
+
 /-- Positive witness for `BirkhoffGeometry.IsMetricMidpoint` on the Euclidean plane. -/
 theorem isMetricMidpoint_euclideanPlane_witness :
     IsMetricMidpoint euclideanPlaneLines euclideanPlaneDist (1, 0) (0, 0) (2, 0) :=
   isMetricMidpoint_iff.mpr ⟨Or.inr (Or.inr metricBetween_euclideanPlane_witness), by
     simp only [euclideanPlaneDist_apply]; congr 1; norm_num⟩
+
 /-- Negative witness for `BirkhoffGeometry.IsMetricMidpoint` on the Euclidean plane. -/
 theorem not_isMetricMidpoint_euclideanPlane_witness :
     ¬ IsMetricMidpoint euclideanPlaneLines euclideanPlaneDist (0, 0) (0, 0) (2, 0) := fun hm ↦ by
   have heq := (isMetricMidpoint_iff.mp hm).2; rw [isDistanceFunction_euclideanPlaneDist.self] at heq
   exact (by norm_num : ((0 : ℝ), (0 : ℝ)) ≠ (2, 0))
     (isDistanceFunction_euclideanPlaneDist.eq_zero_iff.mp heq.symm)
+
 /-- Positive witness for `BirkhoffGeometry.OppositeSide` on the Euclidean plane. -/
 theorem oppositeSide_euclideanPlane_witness :
     OppositeSide euclideanPlaneLines euclideanPlaneDist
@@ -927,6 +1001,7 @@ theorem oppositeSide_euclideanPlane_witness :
   exact (isPaschGeometry_euclideanPlane.oppositeSide_iff_not_sameSide
     (lineThrough_mem isIncidenceGeometry_euclideanPlaneLines (by norm_num))
     (hnot one_ne_zero) (hnot (by norm_num))).mpr not_sameSide_euclideanPlane_witness
+
 /-- Negative witness for `BirkhoffGeometry.OppositeSide` on the Euclidean plane. -/
 theorem not_oppositeSide_euclideanPlane_witness :
     ¬ OppositeSide euclideanPlaneLines euclideanPlaneDist
@@ -935,6 +1010,7 @@ theorem not_oppositeSide_euclideanPlane_witness :
   exact fun hopp ↦ (isPaschGeometry_euclideanPlane.oppositeSide_iff_not_sameSide
     (lineThrough_mem isIncidenceGeometry_euclideanPlaneLines (by norm_num)) hp hq).mp
     hopp sameSide_euclideanPlane_witness
+
 /-- Positive witness for `BirkhoffGeometry.IsAngleBisectorPoint` on the Euclidean plane. -/
 theorem isAngleBisectorPoint_euclideanPlane_witness :
     IsAngleBisectorPoint euclideanPlaneLines euclideanPlaneDist euclideanPlaneAngle
@@ -947,11 +1023,13 @@ theorem isAngleBisectorPoint_euclideanPlane_witness :
     rw [cos_euclideanPlaneAngle, cos_euclideanPlaneAngle,
       euclideanPlaneDist_origin 1 0 1 (by norm_num) (by norm_num),
       euclideanPlaneDist_origin 0 1 1 (by norm_num) (by norm_num)]; ring)
+
 /-- Negative witness for `BirkhoffGeometry.IsAngleBisectorPoint` on the Euclidean plane. -/
 theorem not_isAngleBisectorPoint_euclideanPlane_witness :
     ¬ IsAngleBisectorPoint euclideanPlaneLines euclideanPlaneDist euclideanPlaneAngle
       (0, 0) (1, 0) (0, 1) (-1, 1) :=
   fun h ↦ notMem_angleInterior_euclideanPlane_witness (isAngleBisectorPoint_iff.mp h).1
+
 /-- Positive witness for `BirkhoffGeometry.AreCongruentTriangles` on the Euclidean plane. -/
 theorem areCongruentTriangles_euclideanPlane_witness :
     AreCongruentTriangles euclideanPlaneLines euclideanPlaneDist euclideanPlaneAngle
@@ -961,6 +1039,7 @@ theorem areCongruentTriangles_euclideanPlane_witness :
   refine isNeutralGeometry_euclideanPlane.areCongruentTriangles_of_sss
     not_areCollinear_euclideanPlaneLines_witness hnc₂ ?_ ?_ ?_ <;>
     (simp only [euclideanPlaneDist_apply]; congr 1; norm_num)
+
 /-- Negative witness for `BirkhoffGeometry.AreCongruentTriangles` on the Euclidean plane. -/
 theorem not_areCongruentTriangles_euclideanPlane_witness :
     ¬ AreCongruentTriangles euclideanPlaneLines euclideanPlaneDist euclideanPlaneAngle

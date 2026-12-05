@@ -423,20 +423,35 @@ section
 variable {G α : Type*} [Fintype G] [Ring α] (R A B C D : Matrix G G α)
 
 @[simp] theorem goethalsSeidelRevBlock_0_0 : goethalsSeidelRevBlock R A B C D 0 0 = A := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_0_1 : goethalsSeidelRevBlock R A B C D 0 1 = B * R := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_0_2 : goethalsSeidelRevBlock R A B C D 0 2 = C * R := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_0_3 : goethalsSeidelRevBlock R A B C D 0 3 = D * R := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_1_0 : goethalsSeidelRevBlock R A B C D 1 0 = -(B * R) := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_1_1 : goethalsSeidelRevBlock R A B C D 1 1 = A := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_1_2 : goethalsSeidelRevBlock R A B C D 1 2 = -(R * D) := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_1_3 : goethalsSeidelRevBlock R A B C D 1 3 = R * C := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_2_0 : goethalsSeidelRevBlock R A B C D 2 0 = -(C * R) := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_2_1 : goethalsSeidelRevBlock R A B C D 2 1 = R * D := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_2_2 : goethalsSeidelRevBlock R A B C D 2 2 = A := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_2_3 : goethalsSeidelRevBlock R A B C D 2 3 = -(R * B) := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_3_0 : goethalsSeidelRevBlock R A B C D 3 0 = -(D * R) := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_3_1 : goethalsSeidelRevBlock R A B C D 3 1 = -(R * C) := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_3_2 : goethalsSeidelRevBlock R A B C D 3 2 = R * B := rfl
+
 @[simp] theorem goethalsSeidelRevBlock_3_3 : goethalsSeidelRevBlock R A B C D 3 3 = A := rfl
 
 end
@@ -831,20 +846,35 @@ section
 variable {G α : Type*} [Fintype G] [Ring α] (R A B C D : Matrix G G α)
 
 @[simp] theorem baloninBlock_0_0 : baloninBlock R A B C D 0 0 = -A := rfl
+
 @[simp] theorem baloninBlock_0_1 : baloninBlock R A B C D 0 1 = B * R := rfl
+
 @[simp] theorem baloninBlock_0_2 : baloninBlock R A B C D 0 2 = C * R := rfl
+
 @[simp] theorem baloninBlock_0_3 : baloninBlock R A B C D 0 3 = D * R := rfl
+
 @[simp] theorem baloninBlock_1_0 : baloninBlock R A B C D 1 0 = B * R := rfl
+
 @[simp] theorem baloninBlock_1_1 : baloninBlock R A B C D 1 1 = R * D := rfl
+
 @[simp] theorem baloninBlock_1_2 : baloninBlock R A B C D 1 2 = A := rfl
+
 @[simp] theorem baloninBlock_1_3 : baloninBlock R A B C D 1 3 = -(R * C) := rfl
+
 @[simp] theorem baloninBlock_2_0 : baloninBlock R A B C D 2 0 = C * R := rfl
+
 @[simp] theorem baloninBlock_2_1 : baloninBlock R A B C D 2 1 = A := rfl
+
 @[simp] theorem baloninBlock_2_2 : baloninBlock R A B C D 2 2 = -(R * D) := rfl
+
 @[simp] theorem baloninBlock_2_3 : baloninBlock R A B C D 2 3 = R * B := rfl
+
 @[simp] theorem baloninBlock_3_0 : baloninBlock R A B C D 3 0 = D * R := rfl
+
 @[simp] theorem baloninBlock_3_1 : baloninBlock R A B C D 3 1 = -(R * C) := rfl
+
 @[simp] theorem baloninBlock_3_2 : baloninBlock R A B C D 3 2 = R * B := rfl
+
 @[simp] theorem baloninBlock_3_3 : baloninBlock R A B C D 3 3 = A := rfl
 
 end

@@ -830,8 +830,10 @@ noncomputable def starWordEval (T : H →L[𝕜] H) : List Bool → H →L[𝕜]
   | true :: w => T.adjoint * starWordEval T w
 
 @[simp] theorem starWordEval_nil (T : H →L[𝕜] H) : starWordEval T [] = 1 := rfl
+
 @[simp] theorem starWordEval_cons_false (T : H →L[𝕜] H) (w : List Bool) :
     starWordEval T (false :: w) = T * starWordEval T w := rfl
+
 @[simp] theorem starWordEval_cons_true (T : H →L[𝕜] H) (w : List Bool) :
     starWordEval T (true :: w) = T.adjoint * starWordEval T w := rfl
 

@@ -108,20 +108,24 @@ open TauCeti (hasDerivAt_comp_prodMk integrable_one_div_cosh_sq integral_one_div
 ($0$ for $\omega \le 0$). -/
 def nlsStandingProfile (ω x : ℝ) : ℝ :=
   if 0 < ω then Real.sqrt ω * (Real.cosh (Real.sqrt ω * x))⁻¹ else 0
+
 /-- Definitional unfolding of `PaperLib.PDE.nlsStandingProfile`. -/
 lemma nlsStandingProfile_def (ω x : ℝ) :
     nlsStandingProfile ω x = if 0 < ω then Real.sqrt ω * (Real.cosh (Real.sqrt ω * x))⁻¹ else 0 :=
   by rfl
+
 /-- Evaluation of `nlsStandingProfile` for $\omega > 0$. -/
 lemma nlsStandingProfile_of_pos {ω : ℝ} (hω : 0 < ω) (x : ℝ) :
     nlsStandingProfile ω x = Real.sqrt ω * (Real.cosh (Real.sqrt ω * x))⁻¹ := by
   simp [nlsStandingProfile_def, hω]
+
 /-- Vanishing of `nlsStandingProfile` for $\omega \le 0$. -/
 @[simp, grind =] lemma nlsStandingProfile_of_nonpos {ω : ℝ} (hω : ω ≤ 0) (x : ℝ) :
     nlsStandingProfile ω x = 0 := by simp [nlsStandingProfile_def, not_lt.mpr hω]
 
 /-- Vanishing of `PaperLib.PDE.nlsStandingProfile` at zero frequency `ω = 0`. -/
 lemma nlsStandingProfile_zero_freq (x : ℝ) : nlsStandingProfile 0 x = 0 := by simp
+
 /-- Peak amplitude `nlsStandingProfile ω 0 = Real.sqrt ω` for `0 < ω`. -/
 @[simp] lemma nlsStandingProfile_zero_arg {ω : ℝ} (hω : 0 < ω) :
     nlsStandingProfile ω 0 = Real.sqrt ω := by simp [nlsStandingProfile_of_pos hω]
@@ -149,14 +153,17 @@ theorem nlsStandingProfile_pos {ω : ℝ} (hω : 0 < ω) (x : ℝ) : 0 < nlsStan
 = \exp(i (v x - v^2 t + \gamma_0))\,u(t, x - 2 v t)$ on space-time fields. -/
 def nlsGalileanBoost (v γ₀ : ℝ) (u : ℝ → ℝ → ℂ) (t x : ℝ) : ℂ :=
   Complex.exp (Complex.I * ((v * x - v ^ 2 * t + γ₀ : ℝ) : ℂ)) * u t (x - 2 * v * t)
+
 /-- Definitional unfolding of `PaperLib.PDE.nlsGalileanBoost`. -/
 lemma nlsGalileanBoost_def (v γ₀ : ℝ) (u : ℝ → ℝ → ℂ) : nlsGalileanBoost v γ₀ u =
     fun t x ↦ Complex.exp (Complex.I * ((v * x - v ^ 2 * t + γ₀ : ℝ) : ℂ)) * u t (x - 2 * v * t) :=
   by rfl
+
 /-- Pointwise evaluation of `PaperLib.PDE.nlsGalileanBoost`. -/
 @[grind =] lemma nlsGalileanBoost_apply (v γ₀ : ℝ) (u : ℝ → ℝ → ℂ) (t x : ℝ) :
     nlsGalileanBoost v γ₀ u t x =
       Complex.exp (Complex.I * ((v * x - v ^ 2 * t + γ₀ : ℝ) : ℂ)) * u t (x - 2 * v * t) := by rfl
+
 /-- Pointwise modulus invariance of `PaperLib.PDE.nlsGalileanBoost`. -/
 @[grind =] lemma norm_nlsGalileanBoost (v γ₀ : ℝ) (u : ℝ → ℝ → ℂ) (t x : ℝ) :
     ‖nlsGalileanBoost v γ₀ u t x‖ = ‖u t (x - 2 * v * t)‖ := by
@@ -165,6 +172,7 @@ lemma nlsGalileanBoost_def (v γ₀ : ℝ) (u : ℝ → ℝ → ℂ) : nlsGalile
 /-- The trivial Galilean–gauge transform `(v, γ₀) = (0, 0)` acts as the identity. -/
 @[simp] lemma nlsGalileanBoost_zero_zero (u : ℝ → ℝ → ℂ) : nlsGalileanBoost 0 0 u = u := by
   ext t x; simp [nlsGalileanBoost_apply]
+
 /-- The Galilean–gauge transform maps the zero field to `0`. -/
 @[simp] lemma nlsGalileanBoost_zero_field (v γ₀ : ℝ) : nlsGalileanBoost v γ₀ 0 = 0 := by
   ext t x; simp [nlsGalileanBoost_apply]
@@ -183,15 +191,18 @@ theorem nlsGalileanBoost_comp (v₁ γ₁ v₂ γ₂ : ℝ) (u : ℝ → ℝ →
 def nlsTravelingSoliton (ω v x₀ γ₀ t x : ℝ) : ℂ :=
   (nlsStandingProfile ω (x - x₀ - 2 * v * t) : ℂ) *
     Complex.exp (Complex.I * ((v * x + (ω - v ^ 2) * t + γ₀ : ℝ) : ℂ))
+
 /-- Definitional unfolding of `PaperLib.PDE.nlsTravelingSoliton`. -/
 lemma nlsTravelingSoliton_def (ω v x₀ γ₀ : ℝ) : nlsTravelingSoliton ω v x₀ γ₀ = fun t x ↦
     (nlsStandingProfile ω (x - x₀ - 2 * v * t) : ℂ) *
       Complex.exp (Complex.I * ((v * x + (ω - v ^ 2) * t + γ₀ : ℝ) : ℂ)) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.PDE.nlsTravelingSoliton`. -/
 @[grind =] lemma nlsTravelingSoliton_apply (ω v x₀ γ₀ t x : ℝ) :
     nlsTravelingSoliton ω v x₀ γ₀ t x =
       (nlsStandingProfile ω (x - x₀ - 2 * v * t) : ℂ) *
         Complex.exp (Complex.I * ((v * x + (ω - v ^ 2) * t + γ₀ : ℝ) : ℂ)) := by rfl
+
 /-- Pointwise modulus of `PaperLib.PDE.nlsTravelingSoliton` equals the shifted standing
 profile. -/
 @[grind =] lemma norm_nlsTravelingSoliton (ω v x₀ γ₀ t x : ℝ) :
@@ -668,10 +679,12 @@ theorem hasDerivAt_nlsEnergy_nlsStandingProfile {ω : ℝ} (hω : 0 < ω) :
 $(L_{+, \omega} f)(x) = -f''(x) + \omega f(x) - 6 Q_\omega(x)^2 f(x)$. -/
 def nlsLinPlusOp (ω : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   -iteratedDeriv 2 f x + ω * f x - 6 * nlsStandingProfile ω x ^ 2 * f x
+
 /-- Pointwise evaluation of `PaperLib.PDE.nlsLinPlusOp`. -/
 @[grind =] lemma nlsLinPlusOp_apply (ω : ℝ) (f : ℝ → ℝ) (x : ℝ) :
     nlsLinPlusOp ω f x = -iteratedDeriv 2 f x + ω * f x - 6 * nlsStandingProfile ω x ^ 2 * f x :=
   by rfl
+
 /-- The even linearized operator `PaperLib.PDE.nlsLinPlusOp` annihilates the zero function. -/
 lemma nlsLinPlusOp_zero (ω x : ℝ) : nlsLinPlusOp ω 0 x = 0 := by
   rw [nlsLinPlusOp_apply, iteratedDeriv_succ']; simp
@@ -680,10 +693,12 @@ lemma nlsLinPlusOp_zero (ω x : ℝ) : nlsLinPlusOp ω 0 x = 0 := by
 $(L_{-, \omega} f)(x) = -f''(x) + \omega f(x) - 2 Q_\omega(x)^2 f(x)$. -/
 def nlsLinMinusOp (ω : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   -iteratedDeriv 2 f x + ω * f x - 2 * nlsStandingProfile ω x ^ 2 * f x
+
 /-- Pointwise evaluation of `PaperLib.PDE.nlsLinMinusOp`. -/
 @[grind =] lemma nlsLinMinusOp_apply (ω : ℝ) (f : ℝ → ℝ) (x : ℝ) :
     nlsLinMinusOp ω f x = -iteratedDeriv 2 f x + ω * f x - 2 * nlsStandingProfile ω x ^ 2 * f x :=
   by rfl
+
 /-- The odd linearized operator `PaperLib.PDE.nlsLinMinusOp` annihilates the zero function. -/
 lemma nlsLinMinusOp_zero (ω x : ℝ) : nlsLinMinusOp ω 0 x = 0 := by
   rw [nlsLinMinusOp_apply, iteratedDeriv_succ']; simp
@@ -692,6 +707,7 @@ lemma nlsLinMinusOp_zero (ω x : ℝ) : nlsLinMinusOp ω 0 x = 0 := by
 + \frac{x}{2 \omega} Q_\omega'(x)$. -/
 def nlsFreqMode (ω x : ℝ) : ℝ :=
   (1 / (2 * ω)) * nlsStandingProfile ω x + (x / (2 * ω)) * deriv (nlsStandingProfile ω) x
+
 /-- Pointwise evaluation of `PaperLib.PDE.nlsFreqMode`. -/
 @[grind =] lemma nlsFreqMode_apply (ω x : ℝ) : nlsFreqMode ω x =
     (1 / (2 * ω)) * nlsStandingProfile ω x + (x / (2 * ω)) * deriv (nlsStandingProfile ω) x := by
@@ -699,6 +715,7 @@ def nlsFreqMode (ω x : ℝ) : ℝ :=
 
 /-- Secular Galilean boost mode $\zeta_\omega(x) = \frac{1}{2} x Q_\omega(x)$. -/
 def nlsGalileanMode (ω x : ℝ) : ℝ := (1 / 2) * x * nlsStandingProfile ω x
+
 /-- Pointwise evaluation of `PaperLib.PDE.nlsGalileanMode`. -/
 @[grind =] lemma nlsGalileanMode_apply (ω x : ℝ) :
     nlsGalileanMode ω x = (1 / 2) * x * nlsStandingProfile ω x := by rfl
@@ -706,9 +723,11 @@ def nlsGalileanMode (ω x : ℝ) : ℝ := (1 / 2) * x * nlsStandingProfile ω x
 /-- Exact ground-state eigenfunction $\chi_\omega(x) = \mathrm{sech}^2(\sqrt{\omega}\,x)$ of
 $L_{+, \omega}$. -/
 def nlsGroundEigenmode (ω x : ℝ) : ℝ := (Real.cosh (Real.sqrt ω * x))⁻¹ ^ 2
+
 /-- Pointwise evaluation of `PaperLib.PDE.nlsGroundEigenmode`. -/
 @[grind =] lemma nlsGroundEigenmode_apply (ω x : ℝ) :
     nlsGroundEigenmode ω x = (Real.cosh (Real.sqrt ω * x))⁻¹ ^ 2 := by rfl
+
 /-- Strict positivity `0 < nlsGroundEigenmode ω x` everywhere on `ℝ`. -/
 lemma nlsGroundEigenmode_pos (ω x : ℝ) : 0 < nlsGroundEigenmode ω x := by
   rw [nlsGroundEigenmode_apply]; positivity
@@ -740,6 +759,7 @@ private lemma hasDerivAt_iteratedDeriv_two_nlsStandingProfile {ω : ℝ} (hω : 
   have hd0 := hasDerivAt_nlsStandingProfile hω x
   exact (((hd0.const_mul ω).sub ((hd0.pow 3).const_mul 2))).congr_deriv
     (by rw [deriv_nlsStandingProfile hω x]; simp only [Nat.cast_ofNat]; ring)
+
 private lemma iteratedDeriv_three_nlsStandingProfile {ω : ℝ} (hω : 0 < ω) (x : ℝ) :
     iteratedDeriv 3 (nlsStandingProfile ω) x = ω * deriv (nlsStandingProfile ω) x -
       6 * nlsStandingProfile ω x ^ 2 * deriv (nlsStandingProfile ω) x := by

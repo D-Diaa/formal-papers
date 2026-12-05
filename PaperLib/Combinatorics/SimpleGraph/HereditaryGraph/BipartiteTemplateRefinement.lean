@@ -314,10 +314,13 @@ lemma two_le_starCoverPiMax {n r k : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) :
 
 @[simp] lemma starCoverPi1_zero_right (n : ℕ) : starCoverPi1 n 0 = 1 := by
   simp [starCoverPi1_def]
+
 @[simp] lemma starCoverPi2_zero_right (n : ℕ) : starCoverPi2 n 0 = 1 := by
   simp [starCoverPi2_def]
+
 @[simp] lemma starCoverPi3_zero_mid (n k : ℕ) : starCoverPi3 n 0 k = 0 := by
   simp [starCoverPi3_def]
+
 @[simp] lemma starCoverPi3_one_left (r k : ℕ) : starCoverPi3 1 r k = 0 := by
   simp [starCoverPi3_def]
 
@@ -991,8 +994,10 @@ private def matchingTwoStarBagDecomposition :
 
 private lemma matchingTwoStarBagDecomposition_bagA (i : Fin 2) :
     matchingTwoStarBagDecomposition.bagA i = {i} := by rfl
+
 private lemma matchingTwoStarBagDecomposition_bagB (i : Fin 2) :
     matchingTwoStarBagDecomposition.bagB i = {i} := by rfl
+
 private lemma matchingTwoStarBagDecomposition_indexSet :
     matchingTwoStarBagDecomposition.indexSet = {0} := by rfl
 

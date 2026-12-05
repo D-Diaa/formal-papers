@@ -571,6 +571,7 @@ namespace TopologicalOver
 `U.obj Z → S` lifts to a morphism `Z ⟶ indiscreteObj U S`. -/
 @[expose] noncomputable def indiscreteObj (S : Type u) : B :=
   initialLiftObj U (Y := Empty.elim) (fun i : Empty ↦ i.elim) (X := S)
+
 /-- Definitional unfolding of `TopologicalOver.indiscreteObj`. -/
 lemma indiscreteObj_def (S : Type u) :
     indiscreteObj U S = initialLiftObj U (Y := Empty.elim) (fun i : Empty ↦ i.elim) (X := S) := rfl

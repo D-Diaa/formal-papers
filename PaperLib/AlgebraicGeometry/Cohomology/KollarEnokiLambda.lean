@@ -21,19 +21,16 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
-# Bundle Lefschetz `Λ`, Curved Pointwise Enoki Positivity, and `ℂℙᵏ` Cohomology Reduction
+# Bundle Lefschetz `Λ` and Local Kähler Flattening Helpers
 
 This module establishes:
-1. Bundle Lefschetz contraction `Λ`: `lefschetzLambdaBundle`, `lefschetzLambdaBundle_mapHom`,
+1. Bundle Lefschetz contraction `Λ` on smooth holomorphic line bundle-valued forms:
+   `lefschetzLambdaBundle`, `lefschetzLambdaBundle_mapHom`,
    `lefschetzLambdaBundle_mulNpowSectionHom`.
-2. Curved pointwise and `L²` Enoki curvature nonnegativity and equality characterization:
-   `enoki_bundlePointwiseInner_re_nonneg`, `enoki_bundleL2Inner_re_nonneg`,
-   `enoki_wedgeOneZeroNpow_delBundle_eq_zero_of_bundleL2Inner_re_le_zero`,
-   `eq_zero_of_mulNpowSectionHom_eq_zero_of_dense`.
-3. `ℂℙᵏ` analytic structure sheaf cohomology reduction:
-   `holomorphicStructureSheafIsoTrivial`, `sheafHUnitIsoDolbeaultTrivial`,
-   `dolbeaultClassOfClosed`,
-   `subsingleton_H_holomorphicStructureSheaf_complexProjectiveSpace_of_delHarmonic`.
+2. Algebraic wedge-product identities, local biholomorphic flattening of a Kähler form at a point
+   (`exists_flat_localBiholomorph`), positivity of the Kähler volume form
+   (`kahlerVolumeForm_apply_pos_enoki`), and injectivity of multiplication by a global holomorphic
+   section with dense nonvanishing locus (`eq_zero_of_mulNpowSectionHom_eq_zero_of_dense`).
 -/
 
 public section
@@ -281,7 +278,7 @@ theorem lefschetzLambdaBundle_mulNpowSectionHom {L : HolomorphicLineBundle (Fin 
 
 end LefschetzLambdaBundle
 
-/-! ### 2. Linear unitary flattening and curved pointwise Enoki positivity -/
+/-! ### 2. Local Kähler flattening and section-multiplication injectivity -/
 
 section FlatHelpers
 

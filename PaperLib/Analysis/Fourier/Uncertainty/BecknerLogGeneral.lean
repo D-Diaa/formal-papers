@@ -1008,8 +1008,8 @@ private lemma radialMode_mellin_intertwine {d : ℕ} (hd : 1 ≤ d)
 
 end GeneralIntertwine
 
-/-! ### Section 5: Public $d$-dimensional Beckner uncertainty theorems ($L^2$, Bochner–Plancherel,
-Schwartz) -/
+/-! ### Section 5: Public $d$-dimensional Beckner uncertainty theorems ($L^2$ and
+Bochner–Plancherel) -/
 
 section PublicTheorems
 

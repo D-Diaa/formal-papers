@@ -371,7 +371,9 @@ theorem sl22Center_le_centerSubmodule : sl22Center ≤ centerSubmodule sl22Gradi
 @[expose] def psl22 : Type := sl22 ⧸ sl22Center
 
 instance : Inhabited psl22 := inferInstanceAs (Inhabited (sl22 ⧸ sl22Center))
+
 instance : AddCommGroup psl22 := inferInstanceAs (AddCommGroup (sl22 ⧸ sl22Center))
+
 instance : Module ℂ psl22 := inferInstanceAs (Module ℂ (sl22 ⧸ sl22Center))
 
 /-- Canonical quotient map $\mathfrak{sl}(2\mid 2) \to \mathfrak{psl}(2\mid 2)$. -/

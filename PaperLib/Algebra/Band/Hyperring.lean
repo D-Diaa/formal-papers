@@ -74,11 +74,16 @@ instance instFunLike : FunLike (UnitalKrasnerInclHom H₁ H₂) H₁ H₂ where
 
 @[simp] theorem coe_toKrasnerInclHom (f : UnitalKrasnerInclHom H₁ H₂) :
     ⇑f.toKrasnerInclHom = f := by rfl
+
 theorem coe_toHypergroupInclHom (f : UnitalKrasnerInclHom H₁ H₂) :
     ⇑f.toHypergroupInclHom = f := by rfl
+
 @[simp, grind =] theorem id_apply (x : H₁) : UnitalKrasnerInclHom.id H₁ x = x := by rfl
+
 @[simp, grind =] theorem map_zero (f : UnitalKrasnerInclHom H₁ H₂) : f 0 = 0 := f.map_zero'
+
 @[simp, grind =] theorem map_one (f : UnitalKrasnerInclHom H₁ H₂) : f 1 = 1 := f.map_one'
+
 @[simp, grind =] theorem map_mul (f : UnitalKrasnerInclHom H₁ H₂) (x y : H₁) :
     f (x * y) = f x * f y := f.map_mul' x y
 
@@ -115,7 +120,9 @@ protected def comp (g : UnitalKrasnerInclHom H₂ H₃) (f : UnitalKrasnerInclHo
 
 @[simp, grind =] theorem comp_apply (g : UnitalKrasnerInclHom H₂ H₃)
     (f : UnitalKrasnerInclHom H₁ H₂) (x : H₁) : g.comp f x = g (f x) := by rfl
+
 @[simp] theorem comp_id (f : UnitalKrasnerInclHom H₁ H₂) : f.comp (.id H₁) = f := by ext; rfl
+
 @[simp] theorem id_comp (f : UnitalKrasnerInclHom H₁ H₂) :
     (UnitalKrasnerInclHom.id H₂).comp f = f := by ext; rfl
 
@@ -216,31 +223,46 @@ variable {H : Type u}
 @[expose] def of (x : H) : HyperringBand H := ⟨x⟩
 
 @[simp, grind =] lemma val_of (x : H) : (of x).val = x := rfl
+
 @[simp] lemma of_val (x : HyperringBand H) : of x.val = x := rfl
+
 lemma of_injective : Function.Injective (of (H := H)) := fun _ _ h ↦ congrArg val h
+
 lemma val_injective : Function.Injective (val (H := H)) := fun ⟨_⟩ ⟨_⟩ h ↦ congrArg mk h
+
 @[simp, grind =] lemma of_inj {x y : H} : of x = of y ↔ x = y := of_injective.eq_iff
+
 @[simp, grind =] lemma val_inj {x y : HyperringBand H} : x.val = y.val ↔ x = y :=
   val_injective.eq_iff
 
 instance instSubsingleton [Subsingleton H] : Subsingleton (HyperringBand H) :=
   val_injective.subsingleton
+
 instance instNontrivial [Nontrivial H] : Nontrivial (HyperringBand H) :=
   of_injective.nontrivial
+
 lemma nontrivial_iff : Nontrivial (HyperringBand H) ↔ Nontrivial H :=
   (⟨of, val, fun _ ↦ rfl, fun _ ↦ rfl⟩ : H ≃ HyperringBand H).symm.nontrivial_congr
 
 instance instZero [Zero H] : Zero (HyperringBand H) := ⟨⟨0⟩⟩
+
 instance instOne [One H] : One (HyperringBand H) := ⟨⟨1⟩⟩
+
 instance instMul [Mul H] : Mul (HyperringBand H) := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
+
 instance instPowNat [Pow H ℕ] : Pow (HyperringBand H) ℕ := ⟨fun x n ↦ ⟨x.val ^ n⟩⟩
 
 @[simp, grind =] lemma val_zero [Zero H] : (0 : HyperringBand H).val = 0 := rfl
+
 @[simp, grind =] lemma val_one [One H] : (1 : HyperringBand H).val = 1 := rfl
+
 @[simp, grind =] lemma val_mul [Mul H] (x y : HyperringBand H) :
     (x * y).val = x.val * y.val := rfl
+
 @[simp, grind =] lemma of_zero [Zero H] : of (0 : H) = 0 := rfl
+
 @[simp, grind =] lemma of_one [One H] : of (1 : H) = 1 := rfl
+
 @[simp, grind =] lemma of_mul [Mul H] (x y : H) : of (x * y) = of x * of y := rfl
 
 end Basic
@@ -256,6 +278,7 @@ instance instCommMonoidWithZero : CommMonoidWithZero (HyperringBand H) :=
 def mulEquiv : H ≃* HyperringBand H := ⟨⟨of, val, fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
 
 @[simp, grind =] lemma mulEquiv_apply (x : H) : mulEquiv x = of x := by rfl
+
 @[simp, grind =] lemma mulEquiv_symm_apply (x : HyperringBand H) :
     mulEquiv.symm x = x.val := by rfl
 
@@ -264,6 +287,7 @@ def unitsEquiv : Hˣ ≃* (HyperringBand H)ˣ := Units.mapEquiv mulEquiv
 
 @[simp, grind =] lemma val_unitsEquiv_apply (u : Hˣ) :
     ((unitsEquiv u : (HyperringBand H)ˣ) : HyperringBand H) = of (u : H) := by rfl
+
 @[simp, grind =] lemma val_unitsEquiv_symm_apply (u : (HyperringBand H)ˣ) :
     ((unitsEquiv.symm u : Hˣ) : H) = (u : HyperringBand H).val := by rfl
 
@@ -445,12 +469,16 @@ def mapHom (f : UnitalKrasnerInclHom H₁ H₂) : HyperringBand H₁ →ᵇ Hype
 
 lemma mapHom_def (f : UnitalKrasnerInclHom H₁ H₂) :
     (mapHom f : HyperringBand H₁ → HyperringBand H₂) = fun x ↦ of (f x.val) := by rfl
+
 @[simp, grind =] lemma val_mapHom_apply (f : UnitalKrasnerInclHom H₁ H₂)
     (x : HyperringBand H₁) : (mapHom f x).val = f x.val := by rfl
+
 @[simp, grind =] lemma mapHom_of (f : UnitalKrasnerInclHom H₁ H₂) (x : H₁) :
     mapHom f (of x) = of (f x) := by rfl
+
 @[simp] lemma mapHom_id :
     mapHom (UnitalKrasnerInclHom.id H₁) = BandHom.id (HyperringBand H₁) := by ext; rfl
+
 lemma mapHom_comp (g : UnitalKrasnerInclHom H₂ H₃) (f : UnitalKrasnerInclHom H₁ H₂) :
     mapHom (g.comp f) = (mapHom g).comp (mapHom f) := by ext; rfl
 
@@ -463,16 +491,22 @@ noncomputable def mapEquiv (e : KrasnerEquiv H₁ H₂) : HyperringBand H₁ ≃
 
 lemma mapEquiv_def (e : KrasnerEquiv H₁ H₂) :
     (mapEquiv e : HyperringBand H₁ → HyperringBand H₂) = fun x ↦ of (e x.val) := by rfl
+
 @[simp, grind =] lemma val_mapEquiv_apply (e : KrasnerEquiv H₁ H₂) (x : HyperringBand H₁) :
     (mapEquiv e x).val = e x.val := by rfl
+
 @[simp, grind =] lemma mapEquiv_of (e : KrasnerEquiv H₁ H₂) (x : H₁) :
     mapEquiv e (of x) = of (e x) := by rfl
+
 @[simp] lemma toBandHom_mapEquiv (e : KrasnerEquiv H₁ H₂) :
     (mapEquiv e).toBandHom = mapHom e.toUnitalInclHom := by ext; rfl
+
 @[simp] lemma mapEquiv_refl :
     mapEquiv (KrasnerEquiv.refl H₁) = BandEquiv.refl (HyperringBand H₁) := by ext; rfl
+
 @[simp] lemma mapEquiv_symm (e : KrasnerEquiv H₁ H₂) :
     (mapEquiv e).symm = mapEquiv e.symm := by ext; rfl
+
 lemma mapEquiv_trans (e₁ : KrasnerEquiv H₁ H₂) (e₂ : KrasnerEquiv H₂ H₃) :
     mapEquiv (e₁.trans e₂) = (mapEquiv e₁).trans (mapEquiv e₂) := by ext; rfl
 
@@ -509,14 +543,19 @@ noncomputable def toUnitalInclHom (g : HyperringBand H₁ →ᵇ HyperringBand H
 
 lemma toUnitalInclHom_def (g : HyperringBand H₁ →ᵇ HyperringBand H₂) :
     (toUnitalInclHom g : H₁ → H₂) = fun x ↦ (g (of x)).val := by rfl
+
 @[simp, grind =] lemma toUnitalInclHom_apply (g : HyperringBand H₁ →ᵇ HyperringBand H₂) (x : H₁) :
     toUnitalInclHom g x = (g (of x)).val := by rfl
+
 @[simp] lemma toUnitalInclHom_mapHom (f : UnitalKrasnerInclHom H₁ H₂) :
     toUnitalInclHom (mapHom f) = f := by ext; rfl
+
 @[simp] lemma mapHom_toUnitalInclHom (g : HyperringBand H₁ →ᵇ HyperringBand H₂) :
     mapHom (toUnitalInclHom g) = g := by ext; rfl
+
 @[simp] lemma toUnitalInclHom_id :
     toUnitalInclHom (BandHom.id (HyperringBand H₁)) = UnitalKrasnerInclHom.id H₁ := by ext; rfl
+
 lemma toUnitalInclHom_comp (h : HyperringBand H₂ →ᵇ HyperringBand H₃)
     (g : HyperringBand H₁ →ᵇ HyperringBand H₂) :
     toUnitalInclHom (h.comp g) = (toUnitalInclHom h).comp (toUnitalInclHom g) := by ext; rfl
@@ -529,6 +568,7 @@ noncomputable def inclHomEquivBandHom :
 
 @[simp, grind =] lemma inclHomEquivBandHom_apply (f : UnitalKrasnerInclHom H₁ H₂) :
     inclHomEquivBandHom f = mapHom f := by rfl
+
 @[simp, grind =] lemma inclHomEquivBandHom_symm_apply (g : HyperringBand H₁ →ᵇ HyperringBand H₂) :
     inclHomEquivBandHom.symm g = toUnitalInclHom g := by rfl
 
@@ -552,6 +592,7 @@ noncomputable def toKrasnerEquiv (e : HyperringBand H₁ ≃ᵇ HyperringBand H�
 
 @[simp, grind =] lemma toKrasnerEquiv_apply (e : HyperringBand H₁ ≃ᵇ HyperringBand H₂) (x : H₁) :
     toKrasnerEquiv e x = (e (of x)).val := by rfl
+
 @[simp, grind =] lemma toKrasnerEquiv_symm_apply (e : HyperringBand H₁ ≃ᵇ HyperringBand H₂)
     (y : H₂) : (toKrasnerEquiv e).symm y = (e.symm (of y)).val := by rfl
 
@@ -562,6 +603,7 @@ noncomputable def krasnerEquivEquivBandEquiv :
 
 @[simp, grind =] lemma krasnerEquivEquivBandEquiv_apply (e : KrasnerEquiv H₁ H₂) :
     krasnerEquivEquivBandEquiv e = mapEquiv e := by rfl
+
 @[simp, grind =] lemma krasnerEquivEquivBandEquiv_symm_apply
     (e : HyperringBand H₁ ≃ᵇ HyperringBand H₂) :
     krasnerEquivEquivBandEquiv.symm e = toKrasnerEquiv e := by rfl
@@ -593,9 +635,12 @@ noncomputable def discreteEquivCommRing : HyperringBand (DiscreteHyper R) ≃ᵇ
 
 @[simp, grind =] lemma discreteEquivCommRing_apply (x : HyperringBand (DiscreteHyper R)) :
     discreteEquivCommRing x = x.val.val := by rfl
+
 lemma discreteEquivCommRing_of (r : R) : discreteEquivCommRing (of ⟨r⟩) = r := by rfl
+
 @[simp, grind =] lemma discreteEquivCommRing_symm_apply (r : R) :
     discreteEquivCommRing.symm r = of ⟨r⟩ := by rfl
+
 lemma val_discreteEquivCommRing_symm_apply (r : R) :
     (discreteEquivCommRing.symm r).val = ⟨r⟩ := by rfl
 

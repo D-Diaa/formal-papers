@@ -191,21 +191,27 @@ def Subgroup.IsCoreFreeFactorization (A B : Subgroup G) : Prop :=
 /-- Underlying factorization `A.IsFactorization B` of a core-free factorization. -/
 theorem Subgroup.IsCoreFreeFactorization.isFactorization (h : A.IsCoreFreeFactorization B) :
     A.IsFactorization B := h.1
+
 /-- Triviality of the left normal core `A.normalCore = ⊥`. -/
 theorem Subgroup.IsCoreFreeFactorization.normalCore_left (h : A.IsCoreFreeFactorization B) :
     A.normalCore = ⊥ := h.2.1
+
 /-- Triviality of the right normal core `B.normalCore = ⊥`. -/
 theorem Subgroup.IsCoreFreeFactorization.normalCore_right (h : A.IsCoreFreeFactorization B) :
     B.normalCore = ⊥ := h.2.2.1
+
 /-- Properness `A ≠ ⊤` of the left factor in a core-free factorization. -/
 theorem Subgroup.IsCoreFreeFactorization.ne_top_left (h : A.IsCoreFreeFactorization B) :
     A ≠ ⊤ := h.2.2.2.1
+
 /-- Properness `B ≠ ⊤` of the right factor in a core-free factorization. -/
 theorem Subgroup.IsCoreFreeFactorization.ne_top_right (h : A.IsCoreFreeFactorization B) :
     B ≠ ⊤ := h.2.2.2.2
+
 /-- Strict properness `A < ⊤` of the left factor in a core-free factorization. -/
 theorem Subgroup.IsCoreFreeFactorization.lt_top_left (h : A.IsCoreFreeFactorization B) :
     A < ⊤ := lt_top_iff_ne_top.mpr h.ne_top_left
+
 /-- Strict properness `B < ⊤` of the right factor in a core-free factorization. -/
 theorem Subgroup.IsCoreFreeFactorization.lt_top_right (h : A.IsCoreFreeFactorization B) :
     B < ⊤ := lt_top_iff_ne_top.mpr h.ne_top_right
@@ -228,13 +234,16 @@ theorem Subgroup.isCoreFreeFactorization_comm :
 /-- `⊤` cannot be the left factor of a core-free factorization. -/
 theorem Subgroup.not_isCoreFreeFactorization_top_left (B : Subgroup G) :
     ¬ (⊤ : Subgroup G).IsCoreFreeFactorization B := fun h ↦ h.ne_top_left rfl
+
 /-- `⊤` cannot be the right factor of a core-free factorization. -/
 theorem Subgroup.not_isCoreFreeFactorization_top_right (A : Subgroup G) :
     ¬ A.IsCoreFreeFactorization ⊤ := fun h ↦ h.ne_top_right rfl
+
 /-- `⊥` cannot be the left factor of a core-free factorization. -/
 theorem Subgroup.not_isCoreFreeFactorization_bot_left (B : Subgroup G) :
     ¬ (⊥ : Subgroup G).IsCoreFreeFactorization B := fun h ↦
   h.ne_top_right (Subgroup.isFactorization_bot_left.mp h.isFactorization)
+
 /-- `⊥` cannot be the right factor of a core-free factorization. -/
 theorem Subgroup.not_isCoreFreeFactorization_bot_right (A : Subgroup G) :
     ¬ A.IsCoreFreeFactorization ⊥ := fun h ↦

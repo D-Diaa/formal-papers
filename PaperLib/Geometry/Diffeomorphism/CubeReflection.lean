@@ -54,6 +54,7 @@ open scoped ContDiff ENNReal Manifold
 namespace EuclideanSpace
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev EucDiffeo (n : ℕ) := Euc n ≃ₘ^∞⟮𝓘(ℝ, Euc n), 𝓘(ℝ, Euc n)⟯ Euc n
 
 /-! ### 1. Disjoint-Support Homeomorphism Composition and Analytic Helpers -/

@@ -263,7 +263,9 @@ lemma exists_eq_optimalArmMean (μ : A → ℝ) : ∃ a : A, μ a = optimalArmMe
 noncomputable def armGap (μ : A → ℝ) (a : A) : ℝ := optimalArmMean μ - μ a
 
 lemma armGap_def (μ : A → ℝ) : armGap μ = fun a ↦ optimalArmMean μ - μ a := by rfl
+
 lemma armGap_apply (μ : A → ℝ) (a : A) : armGap μ a = optimalArmMean μ - μ a := by rfl
+
 lemma armGap_nonneg (μ : A → ℝ) (a : A) : 0 ≤ armGap μ a := sub_nonneg.mpr (le_optimalArmMean μ a)
 
 @[simp] lemma armGap_eq_zero_iff (μ : A → ℝ) (a : A) : armGap μ a = 0 ↔ μ a = optimalArmMean μ :=
@@ -419,7 +421,9 @@ $n \in \mathbb{N}$ with multiplier $c \in \mathbb{R}$. -/
 noncomputable def ucbBonus (c : ℝ) (r n : ℕ) : ℝ := √(c * Real.log r / n)
 
 lemma ucbBonus_def (c : ℝ) : ucbBonus c = fun (r n : ℕ) ↦ √(c * Real.log r / n) := by rfl
+
 lemma ucbBonus_apply (c : ℝ) (r n : ℕ) : ucbBonus c r n = √(c * Real.log r / n) := by rfl
+
 lemma ucbBonus_nonneg (c : ℝ) (r n : ℕ) : 0 ≤ ucbBonus c r n := Real.sqrt_nonneg _
 
 /-- UCB1 index $\hat{\mu} + \sqrt{2 \ln r / n}$ combining an empirical mean $\hat{\mu}$ with
@@ -427,6 +431,7 @@ lemma ucbBonus_nonneg (c : ℝ) (r n : ℕ) : 0 ≤ ucbBonus c r n := Real.sqrt_
 noncomputable def ucbScore (μHat : ℝ) (r n : ℕ) : ℝ := μHat + ucbBonus 2 r n
 
 lemma ucbScore_def : ucbScore = fun μHat r n ↦ μHat + ucbBonus 2 r n := by rfl
+
 lemma ucbScore_apply (μHat : ℝ) (r n : ℕ) :
     ucbScore μHat r n = μHat + ucbBonus 2 r n := by rfl
 

@@ -11,17 +11,15 @@ import TauCeti.Analysis.Distribution.SchwartzSpace.LaplacianResolvent
 import TauCeti.Analysis.Fourier.L2Multiplier
 
 /-!
-# Whole-Space 3D Scalar Resolvent, Harmonic Liouville, and Stokes Resolvent in $L^q(\mathbb{R}^3)$
+# Whole-Space 3D Scalar Resolvent and Harmonic Liouville in $L^q(\mathbb{R}^3)$
 
 Provides the $\lambda$-uniform ($\mathrm{Re}\,\lambda > 0$) $L^q(\mathbb{R}^3)$ ($1 < q < \infty$)
 theory for:
-1. The scalar resolvent $(\lambda - \Delta) v = f$ (existence, weak derivatives, uniqueness,
-   $L^q$–$L^r$ compatibility, and a priori estimate).
+1. The scalar resolvent $(\lambda - \Delta) v = f$ (Fourier multiplier construction along with the
+   3D Riesz–Hessian multiplier, weak derivatives, distributional uniqueness, $L^q$–$L^r$
+   compatibility, and a priori estimate).
 2. The harmonic $L^q(\mathbb{R}^3)$ Liouville theorem ($\Delta h = 0$ distributionally $\implies$
    $h = 0$ a.e.).
-3. The whole-space 3D Stokes resolvent $(\lambda - \Delta) u + \nabla p = F$,
-   $\mathrm{div}\,u = g = \mathrm{div}\,G$ (existence, uniqueness, and $\lambda$-uniform
-   $L^q(\mathbb{R}^3)$ a priori estimate).
 -/
 public section
 noncomputable section

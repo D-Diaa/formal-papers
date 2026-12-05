@@ -74,6 +74,7 @@ theorem coe_finsetUniv_sup_eq_iSup {ι : Type*} [Fintype ι] (g : ι → Compact
   rw [coe_finsetSup]
   exact le_antisymm (Finset.sup_le fun i _ ↦ le_iSup (fun j : ι ↦ (g j : L.Congruence M)) i)
     (iSup_le fun i ↦ Finset.le_sup (f := fun j : ι ↦ (g j : L.Congruence M)) (Finset.mem_univ i))
+
 /-- Every `θ : CompactCongruence L M` is a `Fin k`-indexed supremum of principal congruences. -/
 theorem exists_fin_eq_sup_principal (θ : CompactCongruence L M) :
     ∃ (k : ℕ) (a b : Fin k → M), θ = Finset.univ.sup fun i : Fin k ↦ principal (a i) (b i) := by
@@ -85,21 +86,27 @@ theorem exists_fin_eq_sup_principal (θ : CompactCongruence L M) :
   let i : Fin F.card := e.symm ⟨p, hp⟩
   have hi : (e i).1 = p := congrArg Subtype.val (e.apply_symm_apply ⟨p, hp⟩); rw [← hi]
   exact Finset.le_sup (f := fun j : Fin F.card ↦ principal (e j).1.1 (e j).1.2) (Finset.mem_univ i)
+
 /-- Covariant pushforward `map φ θ : CompactCongruence L N` along `φ : M →[L] N`. -/
 def map (φ : M →[L] N) (θ : CompactCongruence L M) : CompactCongruence L N :=
   ⟨(θ : L.Congruence M).map φ, Congruence.isCompactElement_map θ.coe_isCompactElement φ⟩
+
 /-- Definitional unfolding of `CompactCongruence.map φ θ`. -/
 theorem map_def (φ : M →[L] N) (θ : CompactCongruence L M) :
     map φ θ = ⟨(θ : L.Congruence M).map φ, Congruence.isCompactElement_map θ.2 φ⟩ := rfl
+
 /-- Underlying congruence of `map φ θ` is `(θ : L.Congruence M).map φ`. -/
 @[simp, norm_cast, grind =] theorem coe_map (φ : M →[L] N) (θ : CompactCongruence L M) :
     ((map φ θ : CompactCongruence L N) : L.Congruence N) = (θ : L.Congruence M).map φ := rfl
+
 /-- Pushing forward `⊥ : CompactCongruence L M` along `φ` yields `⊥`. -/
 @[simp] theorem map_bot (φ : M →[L] N) : map φ (⊥ : CompactCongruence L M) = ⊥ :=
   ext (Congruence.map_bot φ)
+
 /-- `CompactCongruence.map φ` preserves binary joins `⊔`. -/
 @[simp] theorem map_sup (φ : M →[L] N) (θ₁ θ₂ : CompactCongruence L M) :
     map φ (θ₁ ⊔ θ₂) = map φ θ₁ ⊔ map φ θ₂ := ext (Congruence.map_sup φ θ₁ θ₂)
+
 /-- `CompactCongruence.map φ` commutes with finitary `Finset.sup` joins. -/
 @[simp] theorem map_finsetSup {ι : Type*} (φ : M →[L] N) (s : Finset ι)
     (g : ι → CompactCongruence L M) : map φ (s.sup g) = s.sup fun i ↦ map φ (g i) := by
@@ -107,11 +114,14 @@ theorem map_def (φ : M →[L] N) (θ : CompactCongruence L M) :
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s _ ih => rw [Finset.sup_insert, map_sup, ih, Finset.sup_insert]
+
 /-- Pushing forward `principal a b` along `φ` yields `principal (φ a) (φ b)`. -/
 @[simp] theorem map_principal (φ : M →[L] N) (a b : M) :
     map φ (principal a b) = principal (φ a) (φ b) := ext (Congruence.map_principal φ a b)
+
 /-- `CompactCongruence.map φ` is monotone with respect to compact congruence inclusion. -/
 theorem map_mono (φ : M →[L] N) : Monotone (map φ) := fun _ _ h ↦ Congruence.map_mono φ h
+
 /-- If `φ : M →[L] N` is surjective, then `CompactCongruence.map φ` is surjective. -/
 theorem surjective_map_of_surjective {φ : M →[L] N} (hφ : Function.Surjective φ) :
     Function.Surjective (map φ) := fun ξ ↦ by
@@ -119,6 +129,7 @@ theorem surjective_map_of_surjective {φ : M →[L] N} (hφ : Function.Surjectiv
   choose a ha using fun i : Fin k ↦ hφ (u i); choose b hb using fun i : Fin k ↦ hφ (v i)
   refine ⟨Finset.univ.sup fun i : Fin k ↦ principal (a i) (b i), ?_⟩
   rw [map_finsetSup]; exact Finset.sup_congr rfl fun i _ ↦ by rw [map_principal, ha i, hb i]
+
 private lemma map_dualDiff_le_iff_of_surjective {φ : M →[L] N} (hφ : Function.Surjective φ)
     [IsDuallyBrouwerian (CompactCongruence L M)] (θ ψ : CompactCongruence L M)
     (χ : CompactCongruence L N) : map φ (dualDiff θ ψ) ≤ χ ↔ map φ θ ≤ map φ ψ ⊔ χ := by
@@ -130,6 +141,7 @@ private lemma map_dualDiff_le_iff_of_surjective {φ : M →[L] N} (hφ : Functio
   rw [← Congruence.comap_map_of_surjective_of_ker_le hφ
     ((Congruence.ker_le_comap φ (χ : L.Congruence N)).trans le_sup_right), hsup,
     ← Congruence.map_le_iff]
+
 /-- **Surjective Descent of Dual Brouwerianity**: if `φ : M →[L] N` is surjective and
 `CompactCongruence L M` is dually Brouwerian, then `CompactCongruence L N` is dually Brouwerian. -/
 theorem isDuallyBrouwerian_of_surjective {φ : M →[L] N} (hφ : Function.Surjective φ)
@@ -138,6 +150,7 @@ theorem isDuallyBrouwerian_of_surjective {φ : M →[L] N} (hφ : Function.Surje
     obtain ⟨θ, rfl⟩ := surjective_map_of_surjective hφ θN
     obtain ⟨ψ, rfl⟩ := surjective_map_of_surjective hφ ψN
     exact ⟨map φ (dualDiff θ ψ), map_dualDiff_le_iff_of_surjective hφ θ ψ⟩
+
 /-- Along any surjective `φ : M →[L] N`, `CompactCongruence.map φ` commutes with `dualDiff`. -/
 theorem map_dualDiff_of_surjective {φ : M →[L] N} (hφ : Function.Surjective φ)
     [IsDuallyBrouwerian (CompactCongruence L M)] [IsDuallyBrouwerian (CompactCongruence L N)]
@@ -156,17 +169,20 @@ theorem HomClass.realize_term_fin4 {L : Language.{u, v}} {M : Type w} {N : Type 
   have hcomp : (![φ a, φ b, φ c, φ d] : Fin 4 → N) = φ ∘ ![a, b, c, d] := by
     ext i; fin_cases i <;> rfl
   rw [hcomp, HomClass.realize_term]
+
 /-- An `n`-tuple of pairs `(p, q)` of `4`-ary `L`-terms *defines principal congruences* on `M` if
 `Congruence.principal a b c d ↔ ∀ i, (p i).realize ![a, b, c, d] = (q i).realize ![a, b, c, d]`. -/
 def DefinesPrincipalCongruencesOn (L : Language.{u, v}) (M : Type w) [L.Structure M] {n : ℕ}
     (p q : Fin n → L.Term (Fin 4)) : Prop :=
   ∀ a b c d : M, Congruence.principal (L := L) a b c d ↔
     ∀ i : Fin n, (p i).realize ![a, b, c, d] = (q i).realize ![a, b, c, d]
+
 /-- Definitional unfolding of `DefinesPrincipalCongruencesOn L M p q`. -/
 theorem definesPrincipalCongruencesOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M]
     {n : ℕ} (p q : Fin n → L.Term (Fin 4)) :
     DefinesPrincipalCongruencesOn L M p q = (∀ a b c d : M, Congruence.principal (L := L) a b c d ↔
       ∀ i : Fin n, (p i).realize ![a, b, c, d] = (q i).realize ![a, b, c, d]) := rfl
+
 /-- Pointwise equational characterization of `DefinesPrincipalCongruencesOn L M p q`. -/
 @[simp, grind =] theorem definesPrincipalCongruencesOn_iff {L : Language.{u, v}} {M : Type w}
     [L.Structure M] {n : ℕ} {p q : Fin n → L.Term (Fin 4)} :
@@ -179,18 +195,21 @@ theorem DefinesPrincipalCongruencesOn.realize_diag_right {n : ℕ} {p q : Fin n 
     (h : DefinesPrincipalCongruencesOn L M p q) (a b c : M) (i : Fin n) :
     (p i).realize ![a, b, c, c] = (q i).realize ![a, b, c, c] :=
   (definesPrincipalCongruencesOn_iff.mp h a b c c).mp ((Congruence.principal a b).refl c) i
+
 /-- Left-diagonal equality reflection: agreement at `![a, a, c, d]` for all `i` implies `c = d`. -/
 theorem DefinesPrincipalCongruencesOn.eq_of_realize_diag_left {n : ℕ}
     {p q : Fin n → L.Term (Fin 4)} (h : DefinesPrincipalCongruencesOn L M p q) {a c d : M}
     (heq : ∀ i : Fin n, (p i).realize ![a, a, c, d] = (q i).realize ![a, a, c, d]) : c = d := by
   have hrel := (definesPrincipalCongruencesOn_iff.mp h a a c d).mpr heq
   rwa [Congruence.principal_self, Congruence.bot_rel] at hrel
+
 /-- On a `Nontrivial` `L`-structure `M`, any system defining principal congruences has `0 < n`. -/
 theorem DefinesPrincipalCongruencesOn.pos_of_nontrivial [Nontrivial M] {n : ℕ}
     {p q : Fin n → L.Term (Fin 4)} (h : DefinesPrincipalCongruencesOn L M p q) : 0 < n := by
   obtain ⟨c, d, hcd⟩ := exists_pair_ne M; by_contra hn
   obtain rfl : n = 0 := Nat.eq_zero_of_not_pos hn
   exact hcd (h.eq_of_realize_diag_left (a := c) fun i ↦ i.elim0)
+
 /-- On a `Subsingleton` `L`-structure `M`, `x₂ ≈ x₂` defines principal congruences on `M`. -/
 theorem definesPrincipalCongruencesOn_var2_of_subsingleton [Subsingleton M] :
     DefinesPrincipalCongruencesOn L M (fun _ : Fin 1 ↦ (Term.var 2 : L.Term (Fin 4)))
@@ -203,28 +222,35 @@ variable {L : Language.{u, v}}
 /-- `(p, q)` *defines principal congruences across* `K` if it defines them on every `M ∈ K`. -/
 def DefinesPrincipalCongruences (K : Set (Bundled.{w} L.Structure)) {n : ℕ}
     (p q : Fin n → L.Term (Fin 4)) : Prop := ∀ M ∈ K, DefinesPrincipalCongruencesOn L M p q
+
 /-- Definitional unfolding of `DefinesPrincipalCongruences K p q`. -/
 theorem definesPrincipalCongruences_def (K : Set (Bundled.{w} L.Structure)) {n : ℕ}
     (p q : Fin n → L.Term (Fin 4)) :
     DefinesPrincipalCongruences K p q = ∀ M ∈ K, DefinesPrincipalCongruencesOn L M p q := rfl
+
 /-- Pointwise characterization of `DefinesPrincipalCongruences K p q` across members `M ∈ K`. -/
 @[simp, grind =] theorem definesPrincipalCongruences_iff {K : Set (Bundled.{w} L.Structure)}
     {n : ℕ} {p q : Fin n → L.Term (Fin 4)} :
     DefinesPrincipalCongruences K p q ↔ ∀ M ∈ K, DefinesPrincipalCongruencesOn L M p q := Iff.rfl
+
 /-- `DefinesPrincipalCongruences` reverses class inclusion `K₁ ⊆ K₂`. -/
 theorem DefinesPrincipalCongruences.anti {K₁ K₂ : Set (Bundled.{w} L.Structure)} (hK : K₁ ⊆ K₂)
     {n : ℕ} {p q : Fin n → L.Term (Fin 4)} (h : DefinesPrincipalCongruences K₂ p q) :
     DefinesPrincipalCongruences K₁ p q := fun M hM ↦ h M (hK hM)
+
 /-- `K` has *(uniform) equationally definable principal congruences* (`HasEDPC`) if some system
 `p, q : Fin n → L.Term (Fin 4)` of length `n > 0` defines principal congruences across `K`. -/
 def HasEDPC (K : Set (Bundled.{w} L.Structure)) : Prop :=
   ∃ n > 0, ∃ p q : Fin n → L.Term (Fin 4), DefinesPrincipalCongruences K p q
+
 /-- Definitional unfolding of `HasEDPC K`. -/
 theorem hasEDPC_def (K : Set (Bundled.{w} L.Structure)) :
     HasEDPC K = ∃ n > 0, ∃ p q : Fin n → L.Term (Fin 4), DefinesPrincipalCongruences K p q := rfl
+
 /-- Existential characterization of `HasEDPC K`. -/
 @[simp, grind =] theorem hasEDPC_iff {K : Set (Bundled.{w} L.Structure)} : HasEDPC K ↔
     ∃ n > 0, ∃ p q : Fin n → L.Term (Fin 4), DefinesPrincipalCongruences K p q := Iff.rfl
+
 /-- **Unrestricted-Length Bridge**: `HasEDPC K` (with `n > 0`) holds iff some `n : ℕ` (allowing
 `n = 0`) and `p, q : Fin n → L.Term (Fin 4)` define principal congruences across `K`. -/
 theorem hasEDPC_iff_exists {K : Set (Bundled.{w} L.Structure)} :
@@ -236,20 +262,25 @@ theorem hasEDPC_iff_exists {K : Set (Bundled.{w} L.Structure)} :
       ⟨fun x y ↦ (hpq M hM).eq_of_realize_diag_left (a := x) fun i ↦ i.elim0⟩
     exact definesPrincipalCongruencesOn_var2_of_subsingleton
   · exact ⟨n, hn, p, q, hpq⟩
+
 /-- `HasEDPC` reverses class inclusion `K₁ ⊆ K₂`. -/
 theorem HasEDPC.anti {K₁ K₂ : Set (Bundled.{w} L.Structure)} (hK : K₁ ⊆ K₂) (h : HasEDPC K₂) :
     HasEDPC K₁ := let ⟨n, hn, p, q, hpq⟩ := h; ⟨n, hn, p, q, hpq.anti hK⟩
+
 /-- `K` has *pointwise equationally definable principal congruences* (`HasPointwiseEDPC`) if every
 `M ∈ K` admits `n > 0` and `p, q : Fin n → L.Term (Fin 4)` defining principal congruences on `M`. -/
 def HasPointwiseEDPC (K : Set (Bundled.{w} L.Structure)) : Prop :=
   ∀ M ∈ K, ∃ n > 0, ∃ p q : Fin n → L.Term (Fin 4), DefinesPrincipalCongruencesOn L M p q
+
 /-- Definitional unfolding of `HasPointwiseEDPC K`. -/
 theorem hasPointwiseEDPC_def (K : Set (Bundled.{w} L.Structure)) : HasPointwiseEDPC K =
     (∀ M ∈ K, ∃ n > 0, ∃ p q : Fin n → L.Term (Fin 4), DefinesPrincipalCongruencesOn L M p q) := rfl
+
 /-- Pointwise characterization of `HasPointwiseEDPC K` across members `M ∈ K`. -/
 @[simp, grind =] theorem hasPointwiseEDPC_iff {K : Set (Bundled.{w} L.Structure)} :
     HasPointwiseEDPC K ↔ ∀ M ∈ K, ∃ n > 0, ∃ p q : Fin n → L.Term (Fin 4),
       DefinesPrincipalCongruencesOn L M p q := Iff.rfl
+
 /-- Uniform `HasEDPC K` implies `HasPointwiseEDPC K` on every class `K`. -/
 theorem HasEDPC.hasPointwiseEDPC {K : Set (Bundled.{w} L.Structure)} (h : HasEDPC K) :
     HasPointwiseEDPC K := let ⟨n, hn, p, q, hpq⟩ := h; fun M hM ↦ ⟨n, hn, p, q, hpq M hM⟩
@@ -264,16 +295,19 @@ private lemma satisfiesEquation_of_mem_classHSP {K : Set (Bundled.{w} L.Structur
     {t₁ t₂ : L.Term α} (ht : equationalCongruence K α t₁ t₂) : SatisfiesEquation M t₁ t₂ :=
   (mem_modelsFinEquations_finEquationalTheory_iff.mp
     (classHSP_subset_modelsFinEquations_finEquationalTheory K hM)) α t₁ t₂ ht
+
 private def principalDiffCandidate {M : Type w} [L.Structure M] {n : ℕ}
     (p q : Fin n → L.Term (Fin 4)) (c d a b : M) : CompactCongruence L M :=
   Finset.univ.sup fun i : Fin n ↦
     CompactCongruence.principal ((p i).realize ![a, b, c, d]) ((q i).realize ![a, b, c, d])
+
 private lemma coe_principalDiffCandidate {M : Type w} [L.Structure M] {n : ℕ}
     (p q : Fin n → L.Term (Fin 4)) (c d a b : M) :
     ((principalDiffCandidate p q c d a b : CompactCongruence L M) : L.Congruence M) =
       ⨆ i : Fin n, Congruence.principal (L := L)
         ((p i).realize ![a, b, c, d]) ((q i).realize ![a, b, c, d]) := by
   rw [principalDiffCandidate, CompactCongruence.coe_finsetUniv_sup_eq_iSup]; rfl
+
 private lemma principalDiffCandidate_le_ker_iff {M : Type w} {N : Type w'} [L.Structure M]
     [L.Structure N] {n : ℕ} {p q : Fin n → L.Term (Fin 4)} (φ : M →[L] N) (c d a b : M) :
     ((principalDiffCandidate p q c d a b : CompactCongruence L M) : L.Congruence M) ≤
@@ -282,6 +316,7 @@ private lemma principalDiffCandidate_le_ker_iff {M : Type w} {N : Type w'} [L.St
   rw [coe_principalDiffCandidate, iSup_le_iff]; exact forall_congr' fun r ↦ by
     rw [Congruence.principal_le_iff, Congruence.ker_rel,
       HomClass.realize_term_fin4 φ, HomClass.realize_term_fin4 φ]
+
 /-- **Equivalence of Uniform and Pointwise EDPC on Varieties**: over an algebraic language `L`, a
 variety `classHSP K` has uniform `HasEDPC` iff it has pointwise `HasPointwiseEDPC`. -/
 theorem hasEDPC_classHSP_iff_hasPointwiseEDPC [L.IsAlgebraic]
@@ -415,6 +450,7 @@ theorem hasEDPC_classHSP_iff_hasPointwiseEDPC [L.IsAlgebraic]
       (((principalDiffCandidate_le_ker_iff φ (g 2) (g 3) (g 0) (g 1)).mpr heq).trans
         (Congruence.ker_le_comap φ (Congruence.principal a b))) :
       Congruence.principal (L := L) (g 0) (g 1) ⊔ θ₀ ≤ (Congruence.principal a b).comap φ) hrev
+
 /-- Equivalence of uniform `HasEDPC` and pointwise `HasPointwiseEDPC` on an equational variety. -/
 theorem IsEquationalVariety.hasEDPC_iff_hasPointwiseEDPC [L.IsAlgebraic]
     {V : Set (Bundled.{max u w} L.Structure)} (hV : IsEquationalVariety V) :
@@ -438,6 +474,7 @@ private lemma iSup_principal_realize_le_iff {M : Type w} [L.Structure M]
     definesPrincipalCongruencesOn_iff.mp hQ, iSup_le_iff]; exact forall_congr' fun i ↦ by
     rw [Congruence.principal_le_iff, ← χ.quotMk_eq_iff,
       HomClass.realize_term_fin4 χ.quotMk, HomClass.realize_term_fin4 χ.quotMk]
+
 private lemma isDuallyBrouwerian_compactCongruence_of_quotients {M : Type w} [L.Structure M] {n : ℕ}
     {p q : Fin n → L.Term (Fin 4)}
     (hquot : ∀ χ : L.Congruence M, DefinesPrincipalCongruencesOn L χ.Quotient p q) :
@@ -469,6 +506,7 @@ private lemma isDuallyBrouwerian_compactCongruence_of_quotients {M : Type w} [L.
     obtain ⟨δ, hδ⟩ := hind r θ u v; refine ⟨δ, fun ξ ↦ ?_⟩
     rw [← CompactCongruence.coe_le_coe, hδ ξ, ← CompactCongruence.coe_sup,
       CompactCongruence.coe_le_coe]
+
 private lemma coe_dualDiff_principal_of_quotients {M : Type w} [L.Structure M]
     [IsDuallyBrouwerian (CompactCongruence L M)] {n : ℕ} {p q : Fin n → L.Term (Fin 4)}
     (hquot : ∀ χ : L.Congruence M, DefinesPrincipalCongruencesOn L χ.Quotient p q) (a b c d : M) :
@@ -481,6 +519,7 @@ private lemma coe_dualDiff_principal_of_quotients {M : Type w} [L.Structure M]
       iSup_principal_realize_le_iff (hquot ξ), ← CompactCongruence.coe_principal,
       ← CompactCongruence.coe_principal, ← CompactCongruence.coe_sup, CompactCongruence.coe_le_coe]
   rw [← heq, coe_principalDiffCandidate]
+
 /-- If `classHSP K` has `HasEDPC`, then every `M ∈ classHSP K` has dually Brouwerian
 `CompactCongruence L M`. -/
 theorem HasEDPC.isDuallyBrouwerian_of_mem_classHSP
@@ -489,6 +528,7 @@ theorem HasEDPC.isDuallyBrouwerian_of_mem_classHSP
     IsDuallyBrouwerian (CompactCongruence L M) := let ⟨_, _, _, _, hpq⟩ := h
   isDuallyBrouwerian_compactCongruence_of_quotients fun χ ↦
     hpq (Bundled.of (c := L.Structure) χ.Quotient) (quotient_mem_classHSP hM χ)
+
 /-- On an equational variety `V`, `DefinesPrincipalCongruences V p q` makes `CompactCongruence L M`
 dually Brouwerian for every `M ∈ V`. -/
 theorem IsEquationalVariety.isDuallyBrouwerian_of_definesPrincipalCongruences
@@ -497,6 +537,7 @@ theorem IsEquationalVariety.isDuallyBrouwerian_of_definesPrincipalCongruences
     {M : Bundled.{w} L.Structure} (hM : M ∈ V) : IsDuallyBrouwerian (CompactCongruence L M) :=
   isDuallyBrouwerian_compactCongruence_of_quotients fun χ ↦
     hpq (Bundled.of (c := L.Structure) χ.Quotient) (hV.quotient_mem hM χ)
+
 /-- On an equational variety `V` with `HasEDPC V`, `CompactCongruence L M` is dually Brouwerian for
 every `M ∈ V`. -/
 theorem IsEquationalVariety.isDuallyBrouwerian_of_hasEDPC
@@ -504,6 +545,7 @@ theorem IsEquationalVariety.isDuallyBrouwerian_of_hasEDPC
     {M : Bundled.{w} L.Structure} (hM : M ∈ V) : IsDuallyBrouwerian (CompactCongruence L M) :=
   let ⟨_, _, _, _, hpq⟩ := h
   hV.isDuallyBrouwerian_of_definesPrincipalCongruences hpq hM
+
 /-- **Explicit Principal Difference Formula on Equational Varieties**. -/
 theorem IsEquationalVariety.coe_dualDiff_principal {V : Set (Bundled.{w} L.Structure)}
     (hV : IsEquationalVariety V) {n : ℕ} {p q : Fin n → L.Term (Fin 4)}
@@ -515,6 +557,7 @@ theorem IsEquationalVariety.coe_dualDiff_principal {V : Set (Bundled.{w} L.Struc
         ((p i).realize ![a, b, c, d]) ((q i).realize ![a, b, c, d]) :=
   coe_dualDiff_principal_of_quotients (fun χ ↦ hpq (Bundled.of (c := L.Structure) χ.Quotient)
     (hV.quotient_mem hM χ)) a b c d
+
 /-- **Homomorphism Compatibility of Principal Differences on Varieties**: on any equational variety
 `V` with `HasEDPC V`, every `f : A →[L] B` (`A, B ∈ V`) preserves `dualDiff` on principal compact
 congruences. -/
@@ -531,6 +574,7 @@ theorem IsEquationalVariety.map_dualDiff_principal {V : Set (Bundled.{w} L.Struc
     hV.coe_dualDiff_principal hpq hB (f a) (f b) (f c) (f d), Congruence.map_iSup]
   exact iSup_congr fun i ↦ by
     rw [Congruence.map_principal, HomClass.realize_term_fin4 f, HomClass.realize_term_fin4 f]
+
 /-- **Subalgebra Monotonicity of Principal Differences on Equational Varieties**. -/
 theorem IsEquationalVariety.coe_dualDiff_principal_le_restrict {V : Set (Bundled.{w} L.Structure)}
     (hV : IsEquationalVariety V) (h : HasEDPC V) {B : Bundled.{w} L.Structure} (hB : B ∈ V)
@@ -547,6 +591,7 @@ theorem IsEquationalVariety.coe_dualDiff_principal_le_restrict {V : Set (Bundled
     ‹IsDuallyBrouwerian (CompactCongruence L S)›
   rw [Congruence.restrict_def, ← Congruence.map_le_iff, ← CompactCongruence.coe_map,
     hV.map_dualDiff_principal h hS hB S.subtype.toHom x y s t]; exact le_rfl
+
 private lemma exists_ulift_nat_bound_of_term (t : L.Term (ULift.{max u w} ℕ)) :
     ∃ N : ℕ, ∀ {M : Type*} [L.Structure M] {ν₁ ν₂ : ULift.{max u w} ℕ → M},
       (∀ r : ℕ, r < N → ν₁ (ULift.up r) = ν₂ (ULift.up r)) → t.realize ν₁ = t.realize ν₂ := by
@@ -558,6 +603,7 @@ private lemma exists_ulift_nat_bound_of_term (t : L.Term (ULift.{max u w} ℕ)) 
     rw [Term.realize_func, Term.realize_func]
     exact congrArg (Structure.funMap f) (funext fun j ↦ hbnd j fun r hr ↦
       h r (lt_of_lt_of_le hr (Finset.le_sup (Finset.mem_univ j))))
+
 private lemma exists_finset_substructure_principal {M : Type w} [L.Structure M] {a b c d : M}
     (hcd : Congruence.principal (L := L) a b c d) :
     ∃ F : Finset M, ∀ (S : L.Substructure M) (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S),
@@ -596,6 +642,7 @@ private lemma exists_finset_substructure_principal {M : Type w} [L.Structure M] 
       show gS dstS = ⟨y, hd⟩ from
         Subtype.ext ((hgS_coe dstS).trans (by cases b₀ <;> exact hgy.symm))] at hstepS
     exact (Congruence.principal _ _).trans (hF₁ S ha hb hc hxS hF₁S) hstepS
+
 /-- **Köhler–Pigozzi Free-Algebra Equivalence**: over an algebraic language `L`, `classHSP K` has
 `HasEDPC` iff `CompactCongruence L (FreeAlgebra K (ULift.{max u w} ℕ))` is dually Brouwerian. -/
 theorem hasEDPC_classHSP_iff_isDuallyBrouwerian_freeAlgebra [L.IsAlgebraic]
@@ -690,6 +737,7 @@ theorem hasEDPC_classHSP_iff_isDuallyBrouwerian_freeAlgebra [L.IsAlgebraic]
       sup_le (Congruence.principal_le_iff.mpr (Congruence.self_principal a b))
         (hδN_ker.trans (Congruence.ker_le_comap φ (Congruence.principal a b)))
     exact (hunit.trans hcomap_le) (Congruence.self_principal (gN 2) (gN 3))
+
 /-- **Köhler–Pigozzi Variety Equivalence**: over an algebraic language `L`, `classHSP K` has
 `HasEDPC` iff `CompactCongruence L M` is dually Brouwerian for every `M ∈ classHSP K`. -/
 theorem hasEDPC_classHSP_iff_forall_isDuallyBrouwerian [L.IsAlgebraic]
@@ -698,12 +746,14 @@ theorem hasEDPC_classHSP_iff_forall_isDuallyBrouwerian [L.IsAlgebraic]
   ⟨fun h _ hM ↦ h.isDuallyBrouwerian_of_mem_classHSP hM,
    fun h ↦ (hasEDPC_classHSP_iff_isDuallyBrouwerian_freeAlgebra K).mpr
      (h _ (freeAlgebra_mem_classHSP K (ULift.{max u w} ℕ)))⟩
+
 /-- Free-algebra Köhler–Pigozzi characterization for an equational variety `V`. -/
 theorem IsEquationalVariety.hasEDPC_iff_isDuallyBrouwerian_freeAlgebra [L.IsAlgebraic]
     {V : Set (Bundled.{max u w} L.Structure)} (hV : IsEquationalVariety V) :
     HasEDPC V ↔ IsDuallyBrouwerian (CompactCongruence L (FreeAlgebra V (ULift.{max u w} ℕ))) := by
   conv_lhs => rw [isEquationalVariety_iff_eq_classHSP.mp hV]
   exact hasEDPC_classHSP_iff_isDuallyBrouwerian_freeAlgebra V
+
 /-- **Köhler–Pigozzi Characterization for Equational Varieties**: over an algebraic language `L`,
 `HasEDPC V` holds iff `CompactCongruence L M` is dually Brouwerian for every `M ∈ V`. -/
 theorem IsEquationalVariety.hasEDPC_iff_forall_isDuallyBrouwerian [L.IsAlgebraic]
@@ -711,6 +761,7 @@ theorem IsEquationalVariety.hasEDPC_iff_forall_isDuallyBrouwerian [L.IsAlgebraic
     HasEDPC V ↔ ∀ M ∈ V, IsDuallyBrouwerian (CompactCongruence L M) := by
   rw [isEquationalVariety_iff_eq_classHSP.mp hV]
   exact hasEDPC_classHSP_iff_forall_isDuallyBrouwerian V
+
 /-- Four-way `List.TFAE` equivalence for `HasEDPC` on an equational variety `V` over an algebraic
 language `L`. -/
 theorem IsEquationalVariety.hasEDPC_tfae [L.IsAlgebraic]
@@ -720,6 +771,7 @@ theorem IsEquationalVariety.hasEDPC_tfae [L.IsAlgebraic]
   tfae_have 1 ↔ 2 := hV.hasEDPC_iff_hasPointwiseEDPC
   tfae_have 1 ↔ 3 := hV.hasEDPC_iff_forall_isDuallyBrouwerian
   tfae_have 1 ↔ 4 := hV.hasEDPC_iff_isDuallyBrouwerian_freeAlgebra; tfae_finish
+
 /-- **Blok–Pigozzi Variety Congruence-Distributivity Theorem (`classHSP` form)**: if `classHSP K`
 has `HasEDPC`, then every `M ∈ classHSP K` satisfies `IsDistribLattice (L.Congruence M)`. -/
 theorem HasEDPC.isDistribLattice_congruence_of_mem_classHSP {K : Set (Bundled.{w} L.Structure)}
@@ -727,6 +779,7 @@ theorem HasEDPC.isDistribLattice_congruence_of_mem_classHSP {K : Set (Bundled.{w
     IsDistribLattice (L.Congruence M) :=
   let _ := h.isDuallyBrouwerian_of_mem_classHSP hM
   CompactCongruence.isDistribLattice_congruence_of_isDuallyBrouwerian
+
 /-- **Blok–Pigozzi Variety Congruence-Distributivity Theorem**: on any equational variety `V` with
 `HasEDPC V`, every `M ∈ V` satisfies `IsDistribLattice (L.Congruence M)`. -/
 theorem IsEquationalVariety.isDistribLattice_congruence_of_hasEDPC
@@ -742,27 +795,35 @@ section SeparationWitnesses
 `Language.ring`-structure inside the separation witnesses section. -/
 @[instance_reducible] local instance instCompatibleRingZMod2EDPC : Ring.CompatibleRing (ZMod 2) :=
   Ring.compatibleRingOfRing (ZMod 2)
+
 /-- Left-hand `4`-ary `Language.ring`-term `(x₀ + x₁) * (x₂ + x₃)` for Boolean rings. -/
 def boolRingEDPCLHS : Fin 1 → Language.ring.Term (Fin 4) :=
   fun _ ↦ (Term.var 0 + Term.var 1) * (Term.var 2 + Term.var 3)
+
 /-- Definitional unfolding of `boolRingEDPCLHS`. -/
 theorem boolRingEDPCLHS_def :
     boolRingEDPCLHS = fun _ ↦ (Term.var 0 + Term.var 1) * (Term.var 2 + Term.var 3) := rfl
+
 /-- Pointwise evaluation of `boolRingEDPCLHS` at `i : Fin 1`. -/
 @[simp, grind =] theorem boolRingEDPCLHS_apply (i : Fin 1) :
     boolRingEDPCLHS i = (Term.var 0 + Term.var 1) * (Term.var 2 + Term.var 3) := rfl
+
 /-- Right-hand `4`-ary `Language.ring`-term `x₂ + x₃` for Boolean rings. -/
 def boolRingEDPCRHS : Fin 1 → Language.ring.Term (Fin 4) := fun _ ↦ Term.var 2 + Term.var 3
+
 /-- Definitional unfolding of `boolRingEDPCRHS`. -/
 theorem boolRingEDPCRHS_def : boolRingEDPCRHS = fun _ ↦ Term.var 2 + Term.var 3 := rfl
+
 /-- Pointwise evaluation of `boolRingEDPCRHS` at `i : Fin 1`. -/
 @[simp, grind =] theorem boolRingEDPCRHS_apply (i : Fin 1) :
     boolRingEDPCRHS i = Term.var 2 + Term.var 3 := rfl
+
 private lemma classHSP_zmod2_subset_commRingClass :
     classHSP {Bundled.of (c := Language.ring.Structure) (ZMod 2)} ⊆ commRingClass.{0} := by
   conv_rhs => rw [isEquationalVariety_iff_eq_classHSP.mp isEquationalVariety_commRingClass.{0}]
   exact classHSP_mono (Set.singleton_subset_iff.mpr
     (mem_commRingClass_iff.mpr ⟨(inferInstance : CommRing (ZMod 2)), rfl⟩))
+
 private lemma zmod2_eq_transfer {m : ℕ} {t₁ t₂ : Language.ring.Term (Fin m)}
     (hz : ∀ v : Fin m → ZMod 2, t₁.realize v = t₂.realize v)
     {M : Bundled.{0} Language.ring.Structure}
@@ -770,6 +831,7 @@ private lemma zmod2_eq_transfer {m : ℕ} {t₁ t₂ : Language.ring.Term (Fin m
     t₁.realize v = t₂.realize v := satisfiesEquation_iff.mp (satisfiesEquation_of_mem_classHSP hM
     (equationalCongruence_rel.mpr fun A hA ↦ by
       rw [Set.mem_singleton_iff] at hA; subst hA; exact satisfiesEquation_iff.mpr hz)) v
+
 private lemma definesPrincipalCongruencesOn_of_bool_commRing (R : Type) [CommRing R]
     [Ring.CompatibleRing R] (hchar : ∀ x : R, x + x = 0) (hidem : ∀ x : R, x * x = x) :
     DefinesPrincipalCongruencesOn Language.ring R boolRingEDPCLHS boolRingEDPCRHS := by
@@ -811,6 +873,7 @@ private lemma definesPrincipalCongruencesOn_of_bool_commRing (R : Type) [CommRin
   have hpb : poly b = d := by dsimp [poly]; rw [hchar b, zero_mul, zero_add]
   rw [← hpa, ← hpb]
   exact hpoly.congr_congruence (Congruence.principal a b) (Congruence.self_principal a b)
+
 /-- **Boolean Ring Principal Congruence Theorem**: over `Language.ring`, the single `4`-ary equation
 `(x₀ + x₁) * (x₂ + x₃) ≈ x₂ + x₃` defines principal congruences across `classHSP {ZMod 2}`. -/
 theorem definesPrincipalCongruences_classHSP_zmod2 : DefinesPrincipalCongruences
@@ -834,20 +897,24 @@ theorem definesPrincipalCongruences_classHSP_zmod2 : DefinesPrincipalCongruences
     @Ring.compatibleRingOfRing R instCR.toAdd instCR.toMul instCR.toNeg instCR.toOne instCR.toZero
   exact definesPrincipalCongruencesOn_of_bool_commRing R
     (fun x ↦ by simpa using hchar_term x) (fun x ↦ by simpa using hidem_term x)
+
 /-- Over `Language.ring`, `(boolRingEDPCLHS, boolRingEDPCRHS)` defines principal congruences on
 `ZMod 2`. -/
 theorem definesPrincipalCongruencesOn_zmod2 :
     DefinesPrincipalCongruencesOn Language.ring (ZMod 2) boolRingEDPCLHS boolRingEDPCRHS :=
   definesPrincipalCongruences_classHSP_zmod2 (Bundled.of (c := Language.ring.Structure) (ZMod 2))
     (subset_classHSP _ (Set.mem_singleton _))
+
 /-- Positive witness: `classHSP {ZMod 2}` over `Language.ring` satisfies `HasEDPC`. -/
 theorem hasEDPC_classHSP_zmod2 :
     HasEDPC (classHSP {Bundled.of (c := Language.ring.Structure) (ZMod 2)}) :=
   ⟨1, Nat.one_pos, boolRingEDPCLHS, boolRingEDPCRHS, definesPrincipalCongruences_classHSP_zmod2⟩
+
 /-- Positive witness: `classHSP {ZMod 2}` over `Language.ring` satisfies `HasPointwiseEDPC`. -/
 theorem hasPointwiseEDPC_classHSP_zmod2 :
     HasPointwiseEDPC (classHSP {Bundled.of (c := Language.ring.Structure) (ZMod 2)}) :=
   hasEDPC_classHSP_zmod2.hasPointwiseEDPC
+
 /-- Negative witness: `x₂ ≈ x₂` does not define principal congruences on `ZMod 2`. -/
 theorem not_definesPrincipalCongruencesOn_zmod2_var2 :
     ¬ DefinesPrincipalCongruencesOn Language.ring (ZMod 2)
@@ -855,6 +922,7 @@ theorem not_definesPrincipalCongruencesOn_zmod2_var2 :
       (fun _ : Fin 1 ↦ (Term.var 2 : Language.ring.Term (Fin 4))) := by
   intro h; have h01 : (0 : ZMod 2) = 1 := h.eq_of_realize_diag_left (a := 0) fun _ ↦ rfl
   revert h01; decide
+
 /-- Negative witness: `x₂ ≈ x₂` does not define principal congruences across `classHSP {ZMod 2}`. -/
 theorem not_definesPrincipalCongruences_classHSP_zmod2_var2 :
     ¬ DefinesPrincipalCongruences (classHSP {Bundled.of (c := Language.ring.Structure) (ZMod 2)})
@@ -863,6 +931,7 @@ theorem not_definesPrincipalCongruences_classHSP_zmod2_var2 :
   fun h ↦ not_definesPrincipalCongruencesOn_zmod2_var2
     (h (Bundled.of (c := Language.ring.Structure) (ZMod 2))
       (subset_classHSP _ (Set.mem_singleton _)))
+
 /-- By the Blok–Pigozzi Structure Theorem, `binLanguage.CompactCongruence (BoolXor × BoolXor)` is
 not dually Brouwerian. -/
 theorem not_isDuallyBrouwerian_compactCongruence_boolXor_prod :
@@ -870,6 +939,7 @@ theorem not_isDuallyBrouwerian_compactCongruence_boolXor_prod :
   not_isCongruenceDistributive_boolXor_prod <|
     isCongruenceDistributive_iff.mpr
       CompactCongruence.isDistribLattice_congruence_of_isDuallyBrouwerian
+
 /-- Negative witness: `classHSP {BoolXor}` over `binLanguage` does not satisfy `HasEDPC`. -/
 theorem not_hasEDPC_classHSP_boolXor :
     ¬ HasEDPC (classHSP {Bundled.of (c := binLanguage.Structure) BoolXor}) := by
@@ -879,6 +949,7 @@ theorem not_hasEDPC_classHSP_boolXor :
   exact not_isCongruenceDistributive_boolXor_prod <|
     isCongruenceDistributive_iff.mpr
       (hedpc.isDistribLattice_congruence_of_mem_classHSP (prod_mem_classHSP hmem hmem))
+
 /-- Negative witness: `classHSP {BoolXor}` over `binLanguage` does not satisfy
 `HasPointwiseEDPC`. -/
 theorem not_hasPointwiseEDPC_classHSP_boolXor :

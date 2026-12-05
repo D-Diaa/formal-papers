@@ -84,8 +84,10 @@ def relSet (n : ℕ) : Set (FreeGroup (WeldedBraidGen n)) :=
 
 /-- Normal closure of `relSet n` in `FreeGroup (WeldedBraidGen n)`. -/
 def relNormal (n : ℕ) : Subgroup (FreeGroup (WeldedBraidGen n)) := Subgroup.normalClosure (relSet n)
+
 /-- Definitional formula for `relNormal n`. -/
 lemma relNormal_def (n : ℕ) : relNormal n = Subgroup.normalClosure (relSet n) := (rfl)
+
 /-- Normality of `relNormal n` in `FreeGroup (WeldedBraidGen n)`. -/
 instance instNormalRelNormal (n : ℕ) : (relNormal n).Normal := Subgroup.normalClosure_normal
 
@@ -104,11 +106,14 @@ section Basic
 /-- Canonical quotient homomorphism `FreeGroup (WeldedBraidGen n) →* WeldedBraidGroup n`. -/
 def mk (n : ℕ) : FreeGroup (WeldedBraidGen n) →* WeldedBraidGroup n :=
   QuotientGroup.mk' (relNormal n)
+
 /-- Definitional formula for `mk n`. -/
 lemma mk_def (n : ℕ) : mk n = QuotientGroup.mk' (relNormal n) := (rfl)
+
 /-- The quotient projection `mk n` is surjective. -/
 theorem mk_surjective (n : ℕ) : Function.Surjective (mk n) :=
   QuotientGroup.mk'_surjective (relNormal n)
+
 /-- An element of `FreeGroup (WeldedBraidGen n)` vanishes in `WeldedBraidGroup n` iff it lies
 in `relNormal n`. -/
 theorem mk_eq_one_iff {n : ℕ} {x : FreeGroup (WeldedBraidGen n)} :
@@ -121,11 +126,13 @@ theorem induction_on {n : ℕ} {P : WeldedBraidGroup n → Prop} (w : WeldedBrai
 
 /-- The `i`-th classical braid generator $\sigma_i \in WB_n$. -/
 def sigma {n : ℕ} (i : Fin (n - 1)) : WeldedBraidGroup n := mk n (FreeGroup.of (.sigma i))
+
 /-- Definitional formula for `sigma i`. -/
 lemma sigma_def {n : ℕ} (i : Fin (n - 1)) : sigma i = mk n (FreeGroup.of (.sigma i)) := (rfl)
 
 /-- The `i`-th virtual (permutation) crossing generator $\rho_i \in WB_n$. -/
 def rho {n : ℕ} (i : Fin (n - 1)) : WeldedBraidGroup n := mk n (FreeGroup.of (.rho i))
+
 /-- Definitional formula for `rho i`. -/
 lemma rho_def {n : ℕ} (i : Fin (n - 1)) : rho i = mk n (FreeGroup.of (.rho i)) := (rfl)
 
@@ -277,6 +284,7 @@ private lemma subsingleton_of_le_one {n : ℕ} (hn : n ≤ 1) : Subsingleton (We
 
 /-- On zero strands, `WeldedBraidGroup 0` is a subsingleton. -/
 theorem subsingleton_zero : Subsingleton (WeldedBraidGroup 0) := subsingleton_of_le_one (by omega)
+
 /-- On one strand, `WeldedBraidGroup 1` is a subsingleton. -/
 theorem subsingleton_one : Subsingleton (WeldedBraidGroup 1) := subsingleton_of_le_one (by omega)
 
@@ -290,6 +298,7 @@ section Homomorphisms
 `TauCeti.BraidGroup.sigma i ↦ WeldedBraidGroup.sigma i`. -/
 def ofBraid (n : ℕ) : TauCeti.BraidGroup n →* WeldedBraidGroup n :=
   TauCeti.BraidGroup.lift sigma (fun h ↦ sigma_mul_sigma_comm h) (fun h ↦ sigma_braid h)
+
 /-- Evaluating `ofBraid n` on `TauCeti.BraidGroup.sigma i` gives `sigma i`. -/
 @[simp, grind =] theorem ofBraid_sigma {n : ℕ} (i : Fin (n - 1)) :
     ofBraid n (TauCeti.BraidGroup.sigma i) = sigma i := by
@@ -305,12 +314,15 @@ def permHom (n : ℕ) : WeldedBraidGroup n →* Equiv.Perm (Fin n) :=
     (fun h ↦ transposition_braid (Or.inl h))
     (fun h ↦ transposition_mul_transposition_comm (by omega))
     (fun h ↦ transposition_braid (Or.inl h)) (fun h ↦ transposition_braid (Or.inl h))
+
 /-- Evaluating `permHom n` on `sigma i` gives `transposition i`. -/
 @[simp, grind =] theorem permHom_sigma {n : ℕ} (i : Fin (n - 1)) :
     permHom n (sigma i) = transposition i := by rw [permHom, lift_sigma]
+
 /-- Evaluating `permHom n` on `rho i` gives `transposition i`. -/
 @[simp, grind =] theorem permHom_rho {n : ℕ} (i : Fin (n - 1)) :
     permHom n (rho i) = transposition i := by rw [permHom, lift_rho]
+
 /-- `permHom n` restricts along `ofBraid n` to the classical braid permutation homomorphism. -/
 @[simp] theorem permHom_ofBraid (n : ℕ) :
     (permHom n).comp (ofBraid n) = TauCeti.BraidGroup.permHom n :=
@@ -336,29 +348,35 @@ private lemma isLiftable_rho (n : ℕ) : (CoxeterMatrix.A (n - 1)).IsLiftable (r
 `transposition i ↦ rho i`. -/
 noncomputable def ofPerm (n : ℕ) : Equiv.Perm (Fin n) →* WeldedBraidGroup n :=
   (TauCeti.permCoxeterSystem n).lift ⟨rho, isLiftable_rho n⟩
+
 /-- Evaluating `ofPerm n` on `transposition i` gives `rho i`. -/
 @[simp, grind =] theorem ofPerm_transposition {n : ℕ} (i : Fin (n - 1)) :
     ofPerm n (transposition i) = rho i := by
   rw [ofPerm, ← TauCeti.permCoxeterSystem_simple i]
   exact CoxeterSystem.lift_apply_simple (TauCeti.permCoxeterSystem n) (isLiftable_rho n) i
+
 /-- `ofPerm n` is a right inverse to `permHom n` as a group homomorphism. -/
 @[simp] theorem permHom_comp_ofPerm (n : ℕ) :
     (permHom n).comp (ofPerm n) = MonoidHom.id (Equiv.Perm (Fin n)) :=
   (TauCeti.permCoxeterSystem n).ext_simple fun i ↦ by
     rw [MonoidHom.comp_apply, MonoidHom.id_apply, TauCeti.permCoxeterSystem_simple,
       ofPerm_transposition, permHom_rho]
+
 /-- Evaluating `permHom n (ofPerm n π)` returns `π`. -/
 @[simp, grind =] theorem permHom_ofPerm {n : ℕ} (π : Equiv.Perm (Fin n)) :
     permHom n (ofPerm n π) = π := DFunLike.congr_fun (permHom_comp_ofPerm n) π
+
 /-- The virtual symmetric embedding `ofPerm n` is injective. -/
 theorem ofPerm_injective (n : ℕ) : Function.Injective (ofPerm n) :=
   Function.LeftInverse.injective (permHom_ofPerm (n := n))
+
 /-- The strand-permutation homomorphism `permHom n` is surjective. -/
 theorem permHom_surjective (n : ℕ) : Function.Surjective (permHom n) :=
   Function.RightInverse.surjective (permHom_ofPerm (n := n))
 
 /-- The pure welded braid subgroup $WPB_n = \ker(\pi_n^W) \trianglelefteq WB_n$. -/
 def pureSubgroup (n : ℕ) : Subgroup (WeldedBraidGroup n) := (permHom n).ker
+
 /-- Membership in `pureSubgroup n` is triviality of the induced strand permutation. -/
 @[simp, grind =] theorem mem_pureSubgroup_iff {n : ℕ} {w : WeldedBraidGroup n} :
     w ∈ pureSubgroup n ↔ permHom n w = 1 := MonoidHom.mem_ker
@@ -374,15 +392,20 @@ private def rhoAsc (n a k : ℕ) (hk : a + k ≤ n - 1) : WeldedBraidGroup n :=
 
 private def rhoDesc (n a k : ℕ) (hk : a + k ≤ n - 1) : WeldedBraidGroup n :=
   ((List.finRange k).reverse.map fun t ↦ rho ⟨a + t.1, by omega⟩).prod
+
 private lemma rhoAsc_zero {n a : ℕ} (ha : a + 0 ≤ n - 1) : rhoAsc n a 0 ha = 1 := rfl
+
 private lemma rhoAsc_eq_of_eq {n a k₁ k₂ : ℕ} (hk₁ : a + k₁ ≤ n - 1) (hk₂ : a + k₂ ≤ n - 1)
     (h : k₁ = k₂) : rhoAsc n a k₁ hk₁ = rhoAsc n a k₂ hk₂ := by subst h; rfl
+
 private lemma rhoAsc_succ_right {n a k : ℕ} (hk : a + (k + 1) ≤ n - 1) :
     rhoAsc n a (k + 1) hk = rhoAsc n a k (by omega) * rho ⟨a + k, by omega⟩ := by
   simp [rhoAsc, List.finRange_succ_last, List.map_map, Function.comp_def]
+
 private lemma rhoAsc_succ_left {n a k : ℕ} (hk : a + (k + 1) ≤ n - 1) :
     rhoAsc n a (k + 1) hk = rho ⟨a, by omega⟩ * rhoAsc n (a + 1) k (by omega) := by
   simp [rhoAsc, List.finRange_succ, List.map_map, Function.comp_def, Nat.add_assoc, Nat.add_comm 1]
+
 private lemma rhoDesc_eq_inv_rhoAsc {n a k : ℕ} (hk : a + k ≤ n - 1) :
     rhoDesc n a k hk = (rhoAsc n a k hk)⁻¹ := by
   unfold rhoDesc rhoAsc
@@ -430,6 +453,7 @@ private lemma rhoAsc_eq_ofPerm {n a k : ℕ} (hk : a + k ≤ n - 1) :
     rhoAsc n a k hk = ofPerm n (permHom n (rhoAsc n a k hk)) := by
   unfold rhoAsc; rw [map_list_prod, map_list_prod, List.map_map, List.map_map]
   congr 1; exact List.map_congr_left fun t _ ↦ by simp [Function.comp_def]
+
 private lemma permHom_rhoAsc_apply_right {n a k : ℕ} (hn : 1 ≤ n) (hk : a + k ≤ n - 1) :
     permHom n (rhoAsc n a k hk) ⟨a + k, by omega⟩ = ⟨a, by omega⟩ := by
   induction k with
@@ -439,6 +463,7 @@ private lemma permHom_rhoAsc_apply_right {n a k : ℕ} (hn : 1 ≤ n) (hk : a + 
     have ht : transposition (n := n) ⟨a + k, by omega⟩ ⟨a + (k + 1), by omega⟩ =
         ⟨a + k, by omega⟩ := by ext; rw [val_transposition_apply]; simp [Nat.add_assoc]
     rw [ht]; exact ih (by omega)
+
 private lemma permHom_rhoAsc_apply_outside {n a k : ℕ} (hk : a + k ≤ n - 1) {x : Fin n}
     (hx : x.1 < a ∨ a + k < x.1) : permHom n (rhoAsc n a k hk) x = x := by
   unfold rhoAsc; rw [map_list_prod, List.map_map]
@@ -448,6 +473,7 @@ private lemma permHom_rhoAsc_apply_outside {n a k : ℕ} (hk : a + k ≤ n - 1) 
       rw [List.map_cons, List.prod_cons, Equiv.Perm.mul_apply, ih, permHom_rho]
       have ht := t.2; ext; rw [val_transposition_apply]; simp only; split_ifs <;> omega
   exact hgen _
+
 private def shiftPermFun {m : ℕ} (σ : Equiv.Perm (Fin m)) (x : Fin (m + 2)) : Fin (m + 2) :=
   if hx : x.1 < 2 then x else ⟨(σ ⟨x.1 - 2, by omega⟩).1 + 2, by omega⟩
 
@@ -845,6 +871,7 @@ section ArtinAndMagnus
 open ReducedFreeGroup ReducedMagnusAlg
 
 private abbrev idx {n : ℕ} (i : Fin (n - 1)) : Fin n := ⟨i.1, by have := i.2; omega⟩
+
 private abbrev idxS {n : ℕ} (i : Fin (n - 1)) : Fin n := ⟨i.1 + 1, by have := i.2; omega⟩
 
 private lemma graffArtinAut_of_ne {n : ℕ} (i : Fin (n - 1)) {k : Fin n}
@@ -866,8 +893,10 @@ private lemma graffArtinAut_of_idxS {n : ℕ} (i : Fin (n - 1)) :
 
 private lemma trans_idx {n : ℕ} (i : Fin (n - 1)) : transposition i (idx i) = idxS i := by
   ext; rw [val_transposition_apply]; simp
+
 private lemma trans_idxS {n : ℕ} (i : Fin (n - 1)) : transposition i (idxS i) = idx i := by
   ext; rw [val_transposition_apply]; simp
+
 private lemma trans_ne {n : ℕ} (i : Fin (n - 1)) {k : Fin n} (h1 : k.1 ≠ i.1)
     (h2 : k.1 ≠ i.1 + 1) : transposition i k = k := by
   ext; rw [val_transposition_apply]; simp [h1, h2]
@@ -875,9 +904,11 @@ private lemma trans_ne {n : ℕ} (i : Fin (n - 1)) {k : Fin n} (h1 : k.1 ≠ i.1
 private lemma permAut_trans_idx {n : ℕ} (i : Fin (n - 1)) :
     permAut (transposition i) (ReducedFreeGroup.of (idx i)) = ReducedFreeGroup.of (idxS i) := by
   rw [permAut_of, trans_idx]
+
 private lemma permAut_trans_idxS {n : ℕ} (i : Fin (n - 1)) :
     permAut (transposition i) (ReducedFreeGroup.of (idxS i)) = ReducedFreeGroup.of (idx i) := by
   rw [permAut_of, trans_idxS]
+
 private lemma permAut_trans_ne {n : ℕ} (i : Fin (n - 1)) {k : Fin n}
     (h : k.1 ≠ i.1 ∧ k.1 ≠ i.1 + 1) :
     permAut (transposition i) (ReducedFreeGroup.of k) = ReducedFreeGroup.of k := by
@@ -1003,9 +1034,11 @@ def artinRep (n : ℕ) : WeldedBraidGroup n →* MulAut (ReducedFreeGroup n) :=
 /-- Under `artinRep n`, `sigma i` acts by `ReducedFreeGroup.graffArtinAut i`. -/
 @[simp, grind =] theorem artinRep_sigma {n : ℕ} (i : Fin (n - 1)) :
     artinRep n (sigma i) = graffArtinAut i := by rw [artinRep, lift_sigma]
+
 /-- Under `artinRep n`, `rho i` acts by `ReducedFreeGroup.permAut (transposition i)`. -/
 @[simp, grind =] theorem artinRep_rho {n : ℕ} (i : Fin (n - 1)) :
     artinRep n (rho i) = permAut (transposition i) := by rw [artinRep, lift_rho]
+
 /-- Under `artinRep n`, `ofPerm n π` acts by `ReducedFreeGroup.permAut π`. -/
 @[simp, grind =] theorem artinRep_ofPerm {n : ℕ} (π : Equiv.Perm (Fin n)) :
     artinRep n (ofPerm n π) = permAut π := by
@@ -1127,18 +1160,22 @@ private lemma ringHom_ext_magnus {n : ℕ} {f g : ReducedMagnusAlg n →+* Reduc
         h i, ih]
   apply RingHom.ext; intro a; rw [eq_sum_coeff_smul_basis a, map_sum, map_sum]
   exact Finset.sum_congr rfl fun w _ ↦ by rw [map_zsmul, map_zsmul, hbasis w]
+
 private noncomputable def evalWordM {n : ℕ} (f : Fin n → ReducedMagnusAlg n) :
     List (Fin n) → ReducedMagnusAlg n
   | [] => 1 | a :: t => f a * evalWordM f t
+
 private lemma evalWordM_append {n : ℕ} (f : Fin n → ReducedMagnusAlg n) (l₁ l₂ : List (Fin n)) :
     evalWordM f (l₁ ++ l₂) = evalWordM f l₁ * evalWordM f l₂ := by
   induction l₁ with | nil => simp [evalWordM] | cons a t ih => simp [evalWordM, ih, mul_assoc]
+
 private lemma hasLetter_evalWordM {n : ℕ} {ι : Fin n → Fin n} {f : Fin n → ReducedMagnusAlg n}
     (hf : ∀ k, HasLetter (ι k) (f k)) {l : List (Fin n)} {k : Fin n} (hk : k ∈ l) :
     HasLetter (ι k) (evalWordM f l) := by
   induction l with | nil => simp at hk | cons a t ih =>
     rcases List.mem_cons.mp hk with rfl | hkt
     exacts [hasLetter_mul_left (hf k), hasLetter_mul_right (ih hkt)]
+
 private noncomputable def mkAlgHom {n : ℕ} (ι : Fin n → Fin n) (f : Fin n → ReducedMagnusAlg n)
     (hf : ∀ k, HasLetter (ι k) (f k)) : ReducedMagnusAlg n →+* ReducedMagnusAlg n :=
   let F : ReducedMagnusAlg n →+ ReducedMagnusAlg n :=
@@ -1163,6 +1200,7 @@ private noncomputable def mkAlgHom {n : ℕ} (ι : Fin n → Fin n) (f : Fin n �
       rw [Finset.sum_mul]; simp_rw [Finset.mul_sum, smul_mul_smul_comm, map_sum, map_zsmul, hmul]
       conv_rhs => rw [eq_sum_coeff_smul_basis a, eq_sum_coeff_smul_basis b]
       simp_rw [map_sum, map_zsmul, hF, Finset.sum_mul, Finset.mul_sum, smul_mul_smul_comm] }
+
 private lemma mkAlgHom_var {n : ℕ} {ι : Fin n → Fin n} {f : Fin n → ReducedMagnusAlg n}
     (hf : ∀ k, HasLetter (ι k) (f k)) (k : Fin n) : mkAlgHom ι f hf (var k) = f k := by
   change (∑ u : NodupeWord n, (basis ⟨[k], List.nodup_singleton k⟩).coeff u • evalWordM f u.1) = _
@@ -1271,16 +1309,20 @@ private lemma relNormal_le_ker_magnusFreeLift (n : ℕ) :
 intertwining `ReducedFreeGroup.magnusHom n` with `artinRep n`. -/
 noncomputable def magnusAut (n : ℕ) : WeldedBraidGroup n →* RingAut (ReducedMagnusAlg n) :=
   QuotientGroup.lift (relNormal n) (magnusFreeLift n) (relNormal_le_ker_magnusFreeLift n)
+
 private lemma magnusAut_mk {n : ℕ} (x : FreeGroup (WeldedBraidGen n)) :
     magnusAut n (mk n x) = magnusFreeLift n x := rfl
+
 /-- Evaluating `magnusAut n (sigma i)` yields `ReducedMagnusAlg.artinAlgEnd i`. -/
 theorem magnusAut_sigma {n : ℕ} (i : Fin (n - 1)) (a : ReducedMagnusAlg n) :
     magnusAut n (sigma i) a = artinAlgEnd i a := by
   rw [sigma_def, magnusAut_mk, magnusFreeLift, FreeGroup.lift_apply_of]; rfl
+
 /-- Evaluating `magnusAut n (rho i)` yields `ReducedMagnusAlg.permAlgAut (transposition i)`. -/
 @[simp, grind =] theorem magnusAut_rho {n : ℕ} (i : Fin (n - 1)) :
     magnusAut n (rho i) = permAlgAut (transposition i) := by
   rw [rho_def, magnusAut_mk, magnusFreeLift, FreeGroup.lift_apply_of]
+
 /-- Evaluating `magnusAut n (ofPerm n π)` yields `ReducedMagnusAlg.permAlgAut π`. -/
 @[simp, grind =] theorem magnusAut_ofPerm {n : ℕ} (π : Equiv.Perm (Fin n)) :
     magnusAut n (ofPerm n π) = permAlgAut π := by
@@ -1324,6 +1366,7 @@ theorem topDegSum_magnusAut {n : ℕ} (b : WeldedBraidGroup n) (a : ReducedMagnu
       change (magnusAut n x * magnusAut n x⁻¹) a = a
       rw [← map_mul, mul_inv_cancel, map_one]; rfl
     rw [hid] at h; exact h.symm
+
 /-- Every welded braid preserves the top-degree Magnus coefficient sum of any element of
 `ReducedFreeGroup n`. -/
 theorem topDegSum_magnusHom_artinRep {n : ℕ} (b : WeldedBraidGroup n) (g : ReducedFreeGroup n) :
@@ -1365,6 +1408,7 @@ theorem hasLetter_magnusAut {n : ℕ} (b : WeldedBraidGroup n) {r : Fin n}
   by_cases hc : a.coeff w = 0
   · rw [hc, zero_smul]; exact hasLetter_zero _
   · exact fun u hu ↦ hbasis w (ha w hc) u (right_ne_zero_of_mul (by rwa [coeff_zsmul] at hu))
+
 /-- Every pure welded braid preserves letter support `HasLetter r` under `magnusAut n`. -/
 theorem hasLetter_magnusAut_of_mem_pureSubgroup {n : ℕ} {w : WeldedBraidGroup n}
     (hw : w ∈ pureSubgroup n) {r : Fin n} {a : ReducedMagnusAlg n} (ha : HasLetter r a) :
@@ -1379,6 +1423,7 @@ section CyclicVirtualAndWitnesses
 
 /-- The cyclic virtual braid $\lambda_n = \rho_0 \rho_1 \cdots \rho_{n-2} \in WB_n$. -/
 def lambda (n : ℕ) : WeldedBraidGroup n := ((List.finRange (n - 1)).map rho).prod
+
 /-- Definitional formula for `lambda n`. -/
 lemma lambda_def (n : ℕ) : lambda n = ((List.finRange (n - 1)).map rho).prod := (rfl)
 
@@ -1398,13 +1443,16 @@ theorem ofPerm_cyclicShiftPerm (n : ℕ) :
   rw [← finRotate_eq_cyclicShiftPerm, ← TauCeti.permCoxeterSystem_wordProd_finRange,
     TauCeti.permCoxeterSystem_wordProd, map_list_prod, List.map_map, lambda_def]
   congr 1; exact List.map_congr_left fun i _ ↦ ofPerm_transposition i
+
 /-- The underlying strand permutation of `lambda n` is `TauCeti.BraidGroup.cyclicShiftPerm n`. -/
 @[simp, grind =] theorem permHom_lambda (n : ℕ) :
     permHom n (lambda n) = TauCeti.BraidGroup.cyclicShiftPerm n := by
   rw [← ofPerm_cyclicShiftPerm, permHom_ofPerm]
+
 /-- The $n$-th power of `lambda n` is `1` in `WeldedBraidGroup n`. -/
 @[simp, grind =] theorem lambda_pow_self (n : ℕ) : lambda n ^ n = 1 := by
   rw [← ofPerm_cyclicShiftPerm, ← map_pow, TauCeti.BraidGroup.cyclicShiftPerm_pow_self, map_one]
+
 /-- For every `1 ≤ n`, the cyclic virtual braid `lambda n` has exact order `n`. -/
 theorem orderOf_lambda {n : ℕ} (hn : 1 ≤ n) : orderOf (lambda n) = n := by
   rw [← ofPerm_cyclicShiftPerm, orderOf_injective (ofPerm n) (ofPerm_injective n),

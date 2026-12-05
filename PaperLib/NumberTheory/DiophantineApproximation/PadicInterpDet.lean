@@ -71,7 +71,9 @@ noncomputable def ratInterpMatrix {M q : ℕ}
     (Ring.multichoose (Polynomial.X + 1 : ℚ[X]) (idx i).1.1).eval
         (((pts j).1 * d₂ + (pts j).2 * d₁ : ℤ) : ℚ) *
       (γ₁ ^ (pts j).1 * γ₂ ^ (pts j).2) ^ (((idx i).1.2 : ℤ) - (M : ℤ))
+
 /-! ### Part 1: All-Sign Rational Zero Estimate and Nonzero Determinant -/
+
 private theorem evalBivar_sum_rat {α : Type*} (s : Finset α) (f : α → (ℚ[X])[X]) (x y : ℚ) :
     (∑ a ∈ s, f a).evalEval x y = ∑ a ∈ s, (f a).evalEval x y := by
   classical
@@ -79,6 +81,7 @@ private theorem evalBivar_sum_rat {α : Type*} (s : Finset α) (f : α → (ℚ[
   | empty => simp
   | insert a s has ih =>
     rw [Finset.sum_insert has, Polynomial.evalEval_add, Finset.sum_insert has, ih]
+
 private theorem card_filter_eval_eq_zero_le {α : Type*} (Ω : Finset α) (φ : α → ℚ)
     (hinj : Set.InjOn φ (Ω : Set α)) {F : ℚ[X]} (hF : F ≠ 0) :
     (Ω.filter fun z ↦ F.eval (φ z) = 0).card ≤ F.natDegree := by
@@ -90,6 +93,7 @@ private theorem card_filter_eval_eq_zero_le {α : Type*} (Ω : Finset α) (φ : 
     ((Multiset.toFinset_card_le _).trans (Polynomial.card_roots' F))
   rcases Finset.mem_image.mp hx with ⟨z, hz, rfl⟩
   exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hF).mpr (Finset.mem_filter.mp hz).2)
+
 private theorem exists_linComb_avoiding_factors_rat {α : Type*} (S : Finset α)
     (Cσ : α → (ℚ[X])[X]) (e : ℕ) (σ₀ : α) (hσ₀ : σ₀ ∈ S) (hdeg : ∀ σ ∈ S, (Cσ σ).natDegree = e)
     (hne₀ : (Cσ σ₀).coeff e ≠ 0) (facList : List ((RatFunc ℚ)[X]))
@@ -147,6 +151,7 @@ private theorem exists_linComb_avoiding_factors_rat {α : Type*} (S : Finset α)
   simp only [lc, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul]
   exact Finset.sum_eq_zero fun σ hσ ↦ by
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt ((hdeg σ hσ).trans_lt hk), mul_zero]
+
 private theorem resultant_ne_zero_of_not_dvd_factors_rat (C₀ Q : (ℚ[X])[X]) (e : ℕ)
     (hC₀_deg : C₀.natDegree = e) (hQ_deg : Q.natDegree = e)
     (hC₀_ne : C₀.map (algebraMap ℚ[X] (RatFunc ℚ)) ≠ 0)
@@ -181,6 +186,7 @@ private theorem resultant_ne_zero_of_not_dvd_factors_rat (C₀ Q : (ℚ[X])[X]) 
       Polynomial.natDegree_map_eq_of_injective hinj, hQ_deg, Polynomial.resultant_map_map, h0,
       map_zero]
   exact (Polynomial.resultant_eq_zero_iff.mp hmap0).2 hcop
+
 open PaperLib.NumberTheory.DiophantineApproximation in
 private theorem exists_coprime_translate_linComb_rat (xPt : ℤ × ℤ → ℚ) {γ₁ γ₂ : ℚ} (hγ₁ : γ₁ ≠ 0)
     (hγ₂ : γ₂ ≠ 0) (hindep : ∀ k₁ k₂ : ℤ, γ₁ ^ k₁ * γ₂ ^ k₂ = 1 → k₁ = 0 ∧ k₂ = 0)
@@ -651,6 +657,7 @@ theorem zero_estimate_rat_liftedTri {γ₁ γ₂ : ℚ} (hγ₁ : γ₁ ≠ 0) (
       Finset.card_sdiff_add_card_eq_card (Finset.filter_subset _ Ω₂)
     have hcard₂' : 2 * (q * M ^ 2) + 1 ≤ Ω₂.card := hcard₂
     omega
+
 private theorem exists_det_ne_zero_of_row_linearIndependent_rat {α : Type*} {Ω : Finset α} {N : ℕ}
     (rowVec : Fin N → (↥Ω → ℚ)) (hli_row : LinearIndependent ℚ rowVec) :
     ∃ pts : Fin N → ↥Ω, Function.Injective pts ∧
@@ -832,7 +839,9 @@ theorem exists_rat_nonzero_interp_det {γ₁ γ₂ : ℚ} (hγ₁ : γ₁ ≠ 0)
   dsimp only
   rw [hmat_eq, Matrix.det_mul_row scale B]
   exact mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun j _ ↦ hscale_ne j) hB_det
+
 /-! ### Part 2: Clamped Lattice Diamonds, Place Decomposition, and Determinant Bound -/
+
 /-- **Clamped Weight Invariance of Lattice Diamonds**: $\Omega_T(a_1, a_2) =
 \Omega_T(\min(a_1, T + 1), \min(a_2, T + 1))$ for $a_1, a_2 > 0$ and $T \ge 0$. -/
 theorem latticeDiamond_eq_clamped {a₁ a₂ T : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hT : 0 ≤ T) :
@@ -928,6 +937,7 @@ theorem clampedHolderK4_ground_bounds :
     have hL3 := pow_lt_pow_left₀ hL_lt (by linarith) (by norm_num : 3 ≠ 0)
     rw [hpow4] at hp4
     nlinarith⟩
+
 private theorem padicValRat_eq_neg_log_adicAbv {E : IntermediateField ℚ ℝ} [NumberField E]
     (hfin : Module.finrank ℚ E = 1) {p : ℕ} (hp : p.Prime) {Δ : ℚ} (hΔ : Δ ≠ 0) :
     ∃ vp : HeightOneSpectrum (𝓞 E), (padicValRat p Δ : ℝ) * Real.log p =
@@ -1190,7 +1200,9 @@ theorem padicValRat_interp_det_le {p M q : ℕ} (hp : p.Prime) (hM : 1 ≤ M) (h
   change (padicValRat p Δ : ℝ) * Real.log p =
     -Real.log (NumberField.HeightOneSpectrum.adicAbv E0 vp ΔE) at hvp_eq
   linarith
+
 /-! ### Part 3: Elementary Rational Liouville Valuation Upper Bound -/
+
 private theorem zpow_eq_intCast_div_and_max_le {γ : ℚ} (hγ : γ ≠ 0) (m : ℤ) :
     ∃ a b : ℤ, b ≠ 0 ∧ γ ^ m = (a : ℚ) / (b : ℚ) ∧
       max |(a : ℝ)| |(b : ℝ)| ≤ (Height.mulHeight₁ γ) ^ m.natAbs := by
@@ -1283,7 +1295,9 @@ theorem padicValRat_pow_sub_pow_le_liouville {p : ℕ} (hp : p.Prime) {γ₁ γ�
     ← Height.logHeight₁_eq_log_mulHeight₁, ← Height.logHeight₁_eq_log_mulHeight₁, Nat.cast_natAbs,
     Int.cast_abs, Nat.cast_natAbs, Int.cast_abs] at hlog
   linarith
+
 /-! ### Part 4: Closed Ground Producers and Hypothesis-Sharpness Counterexamples -/
+
 private theorem mulIndep_neg_three_five :
     ∀ k₁ k₂ : ℤ, (-3 : ℚ) ^ k₁ * (5 : ℚ) ^ k₂ = 1 → k₁ = 0 ∧ k₂ = 0 := by
   intro k₁ k₂ hmul

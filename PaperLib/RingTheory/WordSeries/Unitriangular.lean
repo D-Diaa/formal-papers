@@ -60,6 +60,7 @@ variable {ι R : Type*} [Ring R]
 private theorem coeff_sub_eq {w : FreeMonoid ι} (f g : WordSeries ι R) :
     coeff w (f - g) = coeff w f - coeff w g := by
   rw [sub_eq_add_neg, coeff_add, coeff_neg, sub_eq_add_neg]
+
 private theorem sub_mem_filtration_of_mem_sub {f g : WordSeries ι R} {n : ℕ}
     (h : f - g ∈ filtration n) : g - f ∈ filtration n := by
   simpa only [neg_sub] using neg_mem h
@@ -67,9 +68,11 @@ private theorem sub_mem_filtration_of_mem_sub {f g : WordSeries ι R} {n : ℕ}
 /-- A sequence is filtration-Cauchy if differences eventually enter every `filtration n`. -/
 def IsFiltCauchy (a : ℕ → WordSeries ι R) : Prop :=
   ∀ n : ℕ, ∃ N : ℕ, ∀ i j : ℕ, N ≤ i → N ≤ j → a i - a j ∈ filtration n
+
 /-- Definitional unfolding of `IsFiltCauchy`. -/
 theorem isFiltCauchy_def (a : ℕ → WordSeries ι R) :
     IsFiltCauchy a = ∀ n, ∃ N, ∀ i j, N ≤ i → N ≤ j → a i - a j ∈ filtration n := by rfl
+
 /-- Characterization of `IsFiltCauchy`. -/
 theorem isFiltCauchy_iff (a : ℕ → WordSeries ι R) :
     IsFiltCauchy a ↔ ∀ n, ∃ N, ∀ i j, N ≤ i → N ≤ j → a i - a j ∈ filtration n := by rfl
@@ -77,9 +80,11 @@ theorem isFiltCauchy_iff (a : ℕ → WordSeries ι R) :
 /-- `f` is a filtration limit of `a` if `a i - f ∈ filtration n` eventually for every `n`. -/
 def IsFiltLimit (a : ℕ → WordSeries ι R) (f : WordSeries ι R) : Prop :=
   ∀ n : ℕ, ∃ N : ℕ, ∀ i : ℕ, N ≤ i → a i - f ∈ filtration n
+
 /-- Definitional unfolding of `IsFiltLimit`. -/
 theorem isFiltLimit_def (a : ℕ → WordSeries ι R) (f : WordSeries ι R) :
     IsFiltLimit a f = ∀ n, ∃ N, ∀ i, N ≤ i → a i - f ∈ filtration n := by rfl
+
 /-- Characterization of `IsFiltLimit`. -/
 theorem isFiltLimit_iff (a : ℕ → WordSeries ι R) (f : WordSeries ι R) :
     IsFiltLimit a f ↔ ∀ n, ∃ N, ∀ i, N ≤ i → a i - f ∈ filtration n := by rfl
@@ -88,6 +93,7 @@ theorem isFiltLimit_iff (a : ℕ → WordSeries ι R) (f : WordSeries ι R) :
 def filtLimit (a : ℕ → WordSeries ι R) : WordSeries ι R :=
   @dite _ (∃ f, IsFiltLimit a f) (Classical.propDecidable _)
     (fun h ↦ Classical.choose h) (fun _ ↦ 0)
+
 /-- Definitional unfolding of `filtLimit`. -/
 theorem filtLimit_def (a : ℕ → WordSeries ι R) :
     filtLimit a = @dite _ (∃ f, IsFiltLimit a f) (Classical.propDecidable _)
@@ -100,6 +106,7 @@ theorem isFiltLimit_unique {a : ℕ → WordSeries ι R} {f g : WordSeries ι R}
   obtain ⟨Nf, hNf⟩ := hf n; obtain ⟨Ng, hNg⟩ := hg n
   rw [show f - g = (a (max Nf Ng) - g) - (a (max Nf Ng) - f) by abel]
   exact sub_mem (hNg _ (le_max_right Nf Ng)) (hNf _ (le_max_left Nf Ng))
+
 /-- If `a` converges to `f` in the filtration topology, then `filtLimit a = f`. -/
 theorem isFiltLimit_eq_filtLimit {a : ℕ → WordSeries ι R} {f : WordSeries ι R}
     (hf : IsFiltLimit a f) : filtLimit a = f := by
@@ -131,6 +138,7 @@ theorem isFiltCauchy_iff_exists_isFiltLimit (a : ℕ → WordSeries ι R) :
   · rintro ⟨f, hf⟩ n; obtain ⟨N, hN⟩ := hf n
     exact ⟨N, fun i j hi hj ↦ by
       rw [show a i - a j = (a i - f) - (a j - f) by abel]; exact sub_mem (hN i hi) (hN j hj)⟩
+
 /-- Every filtration-Cauchy sequence converges to `filtLimit a`. -/
 theorem isFiltLimit_filtLimit {a : ℕ → WordSeries ι R} (ha : IsFiltCauchy a) :
     IsFiltLimit a (filtLimit a) := by
@@ -145,6 +153,7 @@ private theorem sub_mem_filtration_of_step {a : ℕ → WordSeries ι R} {d : �
   | succ k _ ih =>
     rw [show a (k + 1) - a m = (a (k + 1) - a k) + (a k - a m) by abel]
     exact (filtration (m + d)).add_mem (filtration_antitone (by omega) (hstep k)) ih
+
 /-- If `a (i + 1) - a i ∈ filtration (i + d)` for all `i`, then `a` is filtration-Cauchy. -/
 theorem isFiltCauchy_of_step_mem_filtration_add {a : ℕ → WordSeries ι R} {d : ℕ}
     (hstep : ∀ i : ℕ, a (i + 1) - a i ∈ filtration (i + d)) : IsFiltCauchy a := fun n ↦
@@ -153,10 +162,12 @@ theorem isFiltCauchy_of_step_mem_filtration_add {a : ℕ → WordSeries ι R} {d
     · exact sub_mem_filtration_of_mem_sub
         (filtration_antitone (by omega) (sub_mem_filtration_of_step hstep hij))
     · exact filtration_antitone (by omega) (sub_mem_filtration_of_step hstep hji)⟩
+
 /-- If `a (i + 1) - a i ∈ filtration (i + 1)` for all `i`, then `a` is filtration-Cauchy. -/
 theorem isFiltCauchy_of_step_mem_filtration {a : ℕ → WordSeries ι R}
     (hstep : ∀ i : ℕ, a (i + 1) - a i ∈ filtration (i + 1)) : IsFiltCauchy a :=
   isFiltCauchy_of_step_mem_filtration_add (d := 1) hstep
+
 /-- Error bound against any filtration limit when steps lie in `filtration (i + d)`. -/
 theorem sub_isFiltLimit_mem_filtration_of_step {a : ℕ → WordSeries ι R} {f : WordSeries ι R}
     {d : ℕ} (hstep : ∀ i : ℕ, a (i + 1) - a i ∈ filtration (i + d)) (hlim : IsFiltLimit a f)
@@ -164,12 +175,14 @@ theorem sub_isFiltLimit_mem_filtration_of_step {a : ℕ → WordSeries ι R} {f 
   obtain ⟨N, hN⟩ := hlim (n + d)
   rw [show a n - f = (a (max n N) - f) - (a (max n N) - a n) by abel]
   exact sub_mem (hN _ (le_max_right n N)) (sub_mem_filtration_of_step hstep (le_max_left n N))
+
 /-- Error bound against `filtLimit a` when steps lie in `filtration (i + d)`. -/
 theorem sub_filtLimit_mem_filtration_of_step {a : ℕ → WordSeries ι R} {d : ℕ}
     (hstep : ∀ i : ℕ, a (i + 1) - a i ∈ filtration (i + d)) (n : ℕ) :
     a n - filtLimit a ∈ filtration (n + d) :=
   sub_isFiltLimit_mem_filtration_of_step hstep
     (isFiltLimit_filtLimit (isFiltCauchy_of_step_mem_filtration_add hstep)) n
+
 /-- Error bound `a n - filtLimit a ∈ filtration (n + 1)` when steps lie in
 `filtration (i + 1)`. -/
 theorem sub_filtLimit_mem_filtration {a : ℕ → WordSeries ι R}
@@ -180,6 +193,7 @@ theorem sub_filtLimit_mem_filtration {a : ℕ → WordSeries ι R}
 /-- Constant sequences converge to their constant value. -/
 theorem isFiltLimit_const (f : WordSeries ι R) : IsFiltLimit (fun _ ↦ f) f := fun n ↦
   ⟨0, fun _ _ ↦ by rw [sub_self]; exact (filtration n).zero_mem⟩
+
 /-- Filtration limits respect addition. -/
 theorem isFiltLimit_add {a b : ℕ → WordSeries ι R} {f g : WordSeries ι R}
     (ha : IsFiltLimit a f) (hb : IsFiltLimit b g) :
@@ -188,16 +202,19 @@ theorem isFiltLimit_add {a b : ℕ → WordSeries ι R} {f g : WordSeries ι R}
   rw [show (a i + b i) - (f + g) = (a i - f) + (b i - g) by abel]
   exact (filtration n).add_mem (hNa i (le_trans (le_max_left Na Nb) hi))
     (hNb i (le_trans (le_max_right Na Nb) hi))
+
 /-- Filtration limits respect negation. -/
 theorem isFiltLimit_neg {a : ℕ → WordSeries ι R} {f : WordSeries ι R}
     (ha : IsFiltLimit a f) : IsFiltLimit (fun i ↦ -a i) (-f) := fun n ↦ by
   obtain ⟨N, hN⟩ := ha n
   exact ⟨N, fun i hi ↦ by rw [show -a i - -f = -(a i - f) by abel]; exact neg_mem (hN i hi)⟩
+
 /-- Filtration limits respect subtraction. -/
 theorem isFiltLimit_sub {a b : ℕ → WordSeries ι R} {f g : WordSeries ι R}
     (ha : IsFiltLimit a f) (hb : IsFiltLimit b g) :
     IsFiltLimit (fun i ↦ a i - b i) (f - g) := by
   simpa only [sub_eq_add_neg] using isFiltLimit_add ha (isFiltLimit_neg hb)
+
 /-- Filtration limits respect scalar multiplication by any semiring acting on `R`. -/
 theorem isFiltLimit_smul {S : Type*} [Semiring S] [Module S R] (c : S)
     {a : ℕ → WordSeries ι R} {f : WordSeries ι R} (ha : IsFiltLimit a f) :
@@ -205,6 +222,7 @@ theorem isFiltLimit_smul {S : Type*} [Semiring S] [Module S R] (c : S)
   obtain ⟨N, hN⟩ := ha n; refine ⟨N, fun i hi ↦ (mem_filtration _ _).mpr fun w hw ↦ ?_⟩
   have hmem := (mem_filtration _ _).mp (hN i hi) w hw
   rw [coeff_sub_eq, coeff_smul, coeff_smul, ← smul_sub, ← coeff_sub_eq, hmem, smul_zero]
+
 /-- Filtration limits respect multiplication via two-sidedness of the degree filtration. -/
 theorem isFiltLimit_mul {a b : ℕ → WordSeries ι R} {f g : WordSeries ι R}
     (ha : IsFiltLimit a f) (hb : IsFiltLimit b g) :
@@ -214,12 +232,14 @@ theorem isFiltLimit_mul {a b : ℕ → WordSeries ι R} {f g : WordSeries ι R}
   exact (filtration n).add_mem
     ((filtration n).mul_mem_right (b i) (hNa i (le_trans (le_max_left Na Nb) hi)))
     ((filtration n).mul_mem_left f (hNb i (le_trans (le_max_right Na Nb) hi)))
+
 /-- A filtration limit of elements of a two-sided ideal `I` lies in `filtrationClosure I`. -/
 theorem isFiltLimit_mem_filtrationClosure {a : ℕ → WordSeries ι R} {f : WordSeries ι R}
     {I : TwoSidedIdeal (WordSeries ι R)} (hlim : IsFiltLimit a f) (ha : ∀ i, a i ∈ I) :
     f ∈ filtrationClosure I := by
   rw [mem_filtrationClosure_iff]; intro n; obtain ⟨N, hN⟩ := hlim n
   exact ⟨a N, ha N, sub_mem_filtration_of_mem_sub (hN N le_rfl)⟩
+
 /-- Any ring homomorphism preserving every `filtration n` preserves filtration limits. -/
 theorem isFiltLimit_map_of_filtration_le {κ S : Type*} [Ring S]
     (ψ : WordSeries ι R →+* WordSeries κ S)
@@ -241,10 +261,12 @@ variable {ι R : Type*} [CommRing R]
 `S ≤ WordSeries ι R`. -/
 def filtClosureSubmodule (S : Submodule R (WordSeries ι R)) : Submodule R (WordSeries ι R) :=
   ⨅ n : ℕ, S ⊔ (filtration (ι := ι) (R := R) n).restrictScalars R
+
 /-- Definitional unfolding of `filtClosureSubmodule`. -/
 theorem filtClosureSubmodule_def (S : Submodule R (WordSeries ι R)) :
     filtClosureSubmodule S =
       ⨅ n : ℕ, S ⊔ (filtration (ι := ι) (R := R) n).restrictScalars R := by rfl
+
 /-- Membership characterization for `filtClosureSubmodule S`. -/
 theorem mem_filtClosureSubmodule_iff (S : Submodule R (WordSeries ι R)) (f : WordSeries ι R) :
     f ∈ filtClosureSubmodule S ↔ ∀ n : ℕ, ∃ g ∈ S, f - g ∈ filtration n := by
@@ -253,12 +275,15 @@ theorem mem_filtClosureSubmodule_iff (S : Submodule R (WordSeries ι R)) (f : Wo
   refine ⟨fun ⟨g, hg, h, hh, heq⟩ ↦ ⟨g, hg, ?_⟩, fun ⟨g, hg, hfg⟩ ↦
     ⟨g, hg, f - g, (Submodule.restrictScalars_mem R _ _).mpr hfg, add_sub_cancel g f⟩⟩
   rw [← heq, add_sub_cancel_left]; exact (Submodule.restrictScalars_mem R _ _).mp hh
+
 /-- Every submodule is contained in its filtration closure. -/
 theorem le_filtClosureSubmodule (S : Submodule R (WordSeries ι R)) : S ≤ filtClosureSubmodule S :=
   le_iInf fun _ ↦ le_sup_left
+
 /-- `filtClosureSubmodule` is monotone. -/
 theorem filtClosureSubmodule_mono {S T : Submodule R (WordSeries ι R)} (h : S ≤ T) :
     filtClosureSubmodule S ≤ filtClosureSubmodule T := iInf_mono fun _ ↦ sup_le_sup_right h _
+
 /-- `filtClosureSubmodule` is idempotent. -/
 @[simp] theorem filtClosureSubmodule_idem (S : Submodule R (WordSeries ι R)) :
     filtClosureSubmodule (filtClosureSubmodule S) = filtClosureSubmodule S := by
@@ -267,6 +292,7 @@ theorem filtClosureSubmodule_mono {S T : Submodule R (WordSeries ι R)} (h : S �
   obtain ⟨g, hg, hfg⟩ := hf n; obtain ⟨h, hh, hgh⟩ := (mem_filtClosureSubmodule_iff S g).mp hg n
   exact ⟨h, hh, by
     rw [show f - h = (f - g) + (g - h) by abel]; exact (filtration n).add_mem hfg hgh⟩
+
 /-- Any filtration limit of a sequence in an `R`-submodule `S` belongs to
 `filtClosureSubmodule S`. -/
 theorem isFiltLimit_mem_filtClosureSubmodule {S : Submodule R (WordSeries ι R)}
@@ -278,10 +304,12 @@ theorem isFiltLimit_mem_filtClosureSubmodule {S : Submodule R (WordSeries ι R)}
 /-- The `R`-submodule of `WordSeries ι R` spanned by all additive commutators `a * b - b * a`. -/
 def commutatorSubmodule : Submodule R (WordSeries ι R) :=
   Submodule.span R {c | ∃ a b : WordSeries ι R, c = a * b - b * a}
+
 /-- Definitional unfolding of `commutatorSubmodule`. -/
 theorem commutatorSubmodule_def :
     (commutatorSubmodule : Submodule R (WordSeries ι R)) =
       Submodule.span R {c | ∃ a b : WordSeries ι R, c = a * b - b * a} := by rfl
+
 /-- Every additive commutator `a * b - b * a` belongs to `commutatorSubmodule`. -/
 theorem sub_mul_mem_commutatorSubmodule (a b : WordSeries ι R) :
     a * b - b * a ∈ (commutatorSubmodule : Submodule R (WordSeries ι R)) :=
@@ -290,23 +318,28 @@ theorem sub_mul_mem_commutatorSubmodule (a b : WordSeries ι R) :
 /-- The filtration closure of `commutatorSubmodule` in `WordSeries ι R`. -/
 def closedCommutatorSubmodule : Submodule R (WordSeries ι R) :=
   filtClosureSubmodule commutatorSubmodule
+
 /-- Definitional unfolding of `closedCommutatorSubmodule`. -/
 theorem closedCommutatorSubmodule_def :
     (closedCommutatorSubmodule : Submodule R (WordSeries ι R)) =
       filtClosureSubmodule commutatorSubmodule := by rfl
+
 /-- Membership characterization for `closedCommutatorSubmodule`. -/
 theorem mem_closedCommutatorSubmodule_iff (f : WordSeries ι R) :
     f ∈ (closedCommutatorSubmodule : Submodule R (WordSeries ι R)) ↔
       ∀ n : ℕ, ∃ g ∈ (commutatorSubmodule : Submodule R (WordSeries ι R)),
         f - g ∈ filtration n := mem_filtClosureSubmodule_iff commutatorSubmodule f
+
 /-- `closedCommutatorSubmodule` is fixed by `filtClosureSubmodule`. -/
 @[simp] theorem filtClosureSubmodule_closedCommutatorSubmodule :
     filtClosureSubmodule (closedCommutatorSubmodule : Submodule R (WordSeries ι R)) =
       closedCommutatorSubmodule := filtClosureSubmodule_idem _
+
 /-- `commutatorSubmodule` is contained in `closedCommutatorSubmodule`. -/
 theorem commutatorSubmodule_le_closedCommutatorSubmodule :
     (commutatorSubmodule : Submodule R (WordSeries ι R)) ≤ closedCommutatorSubmodule :=
   le_filtClosureSubmodule _
+
 /-- Every additive commutator `a * b - b * a` belongs to `closedCommutatorSubmodule`. -/
 theorem sub_mul_mem_closedCommutatorSubmodule (a b : WordSeries ι R) :
     a * b - b * a ∈ (closedCommutatorSubmodule : Submodule R (WordSeries ι R)) :=
@@ -322,6 +355,7 @@ private theorem map_mem_commutatorSubmodule_of_algHom {κ : Type*}
     change φ (a * b - b * a) ∈ (commutatorSubmodule : Submodule R (WordSeries κ R))
     rw [map_sub, map_mul, map_mul]; exact sub_mul_mem_commutatorSubmodule (φ a) (φ b)
   exact hle hf
+
 /-- Any `R`-algebra homomorphism preserving every `filtration n` maps
 `closedCommutatorSubmodule` into `closedCommutatorSubmodule`. -/
 theorem map_mem_closedCommutatorSubmodule_of_algHom {κ : Type*}
@@ -332,6 +366,7 @@ theorem map_mem_closedCommutatorSubmodule_of_algHom {κ : Type*}
   rw [mem_closedCommutatorSubmodule_iff] at hf ⊢; intro n
   obtain ⟨g, hg, hfg⟩ := hf n
   exact ⟨φ g, map_mem_commutatorSubmodule_of_algHom φ hg, by rw [← map_sub]; exact hφ n _ hfg⟩
+
 /-- Any filtration-preserving `R`-algebra equivalence pulls back `closedCommutatorSubmodule` to
 `closedCommutatorSubmodule`. -/
 theorem closedCommutatorSubmodule_comap_of_filtration_preserving {κ : Type*}
@@ -557,25 +592,31 @@ for a family `g : ι → WordSeries ι R` with `g i ∈ filtration 2`. -/
 def unitriangularAlgEquiv : WordSeries ι R ≃ₐ[R] WordSeries ι R :=
   formalSubstAlgEquiv (fun i ↦ X i + g i)
     (constantCoeff_X_add_of_mem_filtration_two hg) (isUnit_linearPart_X_add hg)
+
 /-- Applying `unitriangularAlgEquiv g hg` evaluates formal substitution at `fun i ↦ X i + g i`. -/
 @[simp] theorem unitriangularAlgEquiv_apply (f : WordSeries ι R) :
     unitriangularAlgEquiv g hg f = subst f (fun i ↦ X i + g i) :=
   formalSubstAlgEquiv_apply _ _ _ f
+
 /-- Applying `(unitriangularAlgEquiv g hg).symm` evaluates substitution by `formalInv`. -/
 @[simp] theorem unitriangularAlgEquiv_symm_apply (f : WordSeries ι R) :
     (unitriangularAlgEquiv g hg).symm f = subst f (formalInv (fun i ↦ X i + g i)) :=
   formalSubstAlgEquiv_symm_apply _ _ _ f
+
 /-- Action of `unitriangularAlgEquiv g hg` on generators `X i`. -/
 theorem unitriangularAlgEquiv_X (i : ι) : unitriangularAlgEquiv g hg (X i) = X i + g i := by
   rw [unitriangularAlgEquiv_apply, subst_X (constantCoeff_X_add_of_mem_filtration_two hg)]
+
 /-- Every `unitriangularAlgEquiv` preserves every degree filtration ideal `filtration m`. -/
 theorem unitriangularAlgEquiv_mem_filtration {m : ℕ} {f : WordSeries ι R}
     (hf : f ∈ filtration m) : unitriangularAlgEquiv g hg f ∈ filtration m := by
   rw [unitriangularAlgEquiv_apply]; exact subst_mem_filtration _ hf
+
 /-- The inverse of `unitriangularAlgEquiv` preserves every `filtration m`. -/
 theorem unitriangularAlgEquiv_symm_mem_filtration {m : ℕ} {f : WordSeries ι R}
     (hf : f ∈ filtration m) : (unitriangularAlgEquiv g hg).symm f ∈ filtration m := by
   rw [unitriangularAlgEquiv_symm_apply]; exact subst_mem_filtration _ hf
+
 /-- If `∀ i, g i ∈ filtration m`, then `unitriangularAlgEquiv g hg f - f ∈ filtration m`. -/
 theorem unitriangularAlgEquiv_sub_mem_filtration_of_mem {m : ℕ} (hm : ∀ i, g i ∈ filtration m)
     (f : WordSeries ι R) : unitriangularAlgEquiv g hg f - f ∈ filtration m := by
@@ -583,10 +624,12 @@ theorem unitriangularAlgEquiv_sub_mem_filtration_of_mem {m : ℕ} (hm : ∀ i, g
   have hcongr : ∀ i v, v.toList.length < m → coeff v (X i + g i) = coeff v (X i) := fun i v hv ↦
     by rw [coeff_add, (mem_filtration _ _).mp (hm i) v hv, add_zero]
   rw [coeff_subst_congr_right f hcongr hw, subst_X_self, sub_self]
+
 /-- `unitriangularAlgEquiv g hg f - f ∈ filtration 2` for every `f`. -/
 theorem unitriangularAlgEquiv_sub_mem_filtration (f : WordSeries ι R) :
     unitriangularAlgEquiv g hg f - f ∈ filtration 2 :=
   unitriangularAlgEquiv_sub_mem_filtration_of_mem g hg hg f
+
 /-- If `∀ i, g i ∈ filtration m`, then
 `(unitriangularAlgEquiv g hg).symm f - f ∈ filtration m`. -/
 theorem unitriangularAlgEquiv_symm_sub_mem_filtration_of_mem {m : ℕ}
@@ -595,6 +638,7 @@ theorem unitriangularAlgEquiv_symm_sub_mem_filtration_of_mem {m : ℕ}
   have hsub := unitriangularAlgEquiv_sub_mem_filtration_of_mem g hg hm
     ((unitriangularAlgEquiv g hg).symm f)
   rw [AlgEquiv.apply_symm_apply] at hsub; exact sub_mem_filtration_of_mem_sub hsub
+
 /-- `(unitriangularAlgEquiv g hg).symm f - f ∈ filtration 2` for every `f`. -/
 theorem unitriangularAlgEquiv_symm_sub_mem_filtration (f : WordSeries ι R) :
     (unitriangularAlgEquiv g hg).symm f - f ∈ filtration 2 :=
@@ -609,14 +653,17 @@ def truncSeries (R ι : Type*) [CommSemiring R] (n : ℕ) : WordSeries ι R →�
   map_add' _ _ := by ext w; simp only [coeff_mk, coeff_add]; split_ifs <;> simp
   map_smul' _ _ := by
     ext w; simp only [RingHom.id_apply, coeff_mk, coeff_smul, smul_eq_mul]; split_ifs <;> simp
+
 /-- Definitional unfolding of `truncSeries`. -/
 theorem truncSeries_def (R ι : Type*) [CommSemiring R] (n : ℕ) (f : WordSeries ι R) :
     truncSeries R ι n f = mk fun w ↦ if w.toList.length < n then coeff w f else 0 := by rfl
+
 /-- Coefficient formula for `truncSeries`. -/
 @[simp] theorem coeff_truncSeries {R ι : Type*} [CommSemiring R] (n : ℕ) (w : FreeMonoid ι)
     (f : WordSeries ι R) :
     coeff w (truncSeries R ι n f) = if w.toList.length < n then coeff w f else 0 := by
   rw [truncSeries_def, coeff_mk]
+
 /-- The kernel of `truncSeries R ι n` is the degree filtration `filtration n`. -/
 theorem ker_truncSeries (R ι : Type*) [CommSemiring R] (n : ℕ) :
     LinearMap.ker (truncSeries R ι n) = (filtration (ι := ι) (R := R) n).restrictScalars R := by
@@ -637,9 +684,11 @@ variable [CommRing R]
 `φ (X i) - X i ∈ filtration (e + 1)` for every generator `i`. -/
 def HasUnitriangularDepth (φ : WordSeries ι R →ₐ[R] WordSeries ι R) (e : ℕ) : Prop :=
   1 ≤ e ∧ ∀ i : ι, φ (X i) - X i ∈ filtration (e + 1)
+
 /-- Definitional unfolding of `HasUnitriangularDepth`. -/
 theorem hasUnitriangularDepth_def (φ : WordSeries ι R →ₐ[R] WordSeries ι R) (e : ℕ) :
     HasUnitriangularDepth φ e = (1 ≤ e ∧ ∀ i : ι, φ (X i) - X i ∈ filtration (e + 1)) := by rfl
+
 /-- Characterization of `HasUnitriangularDepth`. -/
 theorem hasUnitriangularDepth_iff (φ : WordSeries ι R →ₐ[R] WordSeries ι R) (e : ℕ) :
     HasUnitriangularDepth φ e ↔ 1 ≤ e ∧ ∀ i : ι, φ (X i) - X i ∈ filtration (e + 1) := by rfl
@@ -764,15 +813,19 @@ def compPrefix (φ : ℕ → (WordSeries ι R ≃ₐ[R] WordSeries ι R)) :
     ℕ → (WordSeries ι R ≃ₐ[R] WordSeries ι R)
   | 0 => AlgEquiv.refl
   | n + 1 => (compPrefix φ n).trans (φ n)
+
 /-- Base case of `compPrefix`. -/
 @[simp] theorem compPrefix_zero (φ : ℕ → (WordSeries ι R ≃ₐ[R] WordSeries ι R)) :
     compPrefix φ 0 = AlgEquiv.refl := by rfl
+
 /-- Recursive step of `compPrefix`. -/
 @[simp] theorem compPrefix_succ (φ : ℕ → (WordSeries ι R ≃ₐ[R] WordSeries ι R)) (n : ℕ) :
     compPrefix φ (n + 1) = (compPrefix φ n).trans (φ n) := by rfl
+
 /-- Evaluation of `compPrefix φ (n + 1)` at `f`. -/
 theorem compPrefix_succ_apply (φ : ℕ → (WordSeries ι R ≃ₐ[R] WordSeries ι R)) (n : ℕ)
     (f : WordSeries ι R) : compPrefix φ (n + 1) f = φ n (compPrefix φ n f) := by rfl
+
 /-- Evaluation of `(compPrefix φ (n + 1)).symm` at `f`. -/
 theorem compPrefix_symm_succ_apply (φ : ℕ → (WordSeries ι R ≃ₐ[R] WordSeries ι R)) (n : ℕ)
     (f : WordSeries ι R) : (compPrefix φ (n + 1)).symm f = (compPrefix φ n).symm ((φ n).symm f) :=
@@ -889,18 +942,21 @@ variable (φ : ℕ → (WordSeries ι R ≃ₐ[R] WordSeries ι R))
     unitriangularLimitAlgEquiv φ hfilt hfilt_symm hφ hφ_symm f =
       filtLimit (fun n ↦ compPrefix φ n f) := by
   dsimp only [unitriangularLimitAlgEquiv]; rw [AlgEquiv.ofAlgHom_apply]; rfl
+
 /-- Evaluation of `(unitriangularLimitAlgEquiv ...).symm` as `filtLimit` of
 `(compPrefix φ n).symm`. -/
 @[simp] theorem unitriangularLimitAlgEquiv_symm_apply (f : WordSeries ι R) :
     (unitriangularLimitAlgEquiv φ hfilt hfilt_symm hφ hφ_symm).symm f =
       filtLimit (fun n ↦ (compPrefix φ n).symm f) := by
   dsimp only [unitriangularLimitAlgEquiv]; rw [AlgEquiv.ofAlgHom_symm_apply]; rfl
+
 /-- The sequence `compPrefix φ n f` converges to `unitriangularLimitAlgEquiv ... f`. -/
 theorem isFiltLimit_compPrefix (f : WordSeries ι R) :
     IsFiltLimit (fun n ↦ compPrefix φ n f)
       (unitriangularLimitAlgEquiv φ hfilt hfilt_symm hφ hφ_symm f) := by
   rw [unitriangularLimitAlgEquiv_apply]
   exact isFiltLimit_filtLimit (isFiltCauchy_compPrefix φ hφ f)
+
 /-- `unitriangularLimitAlgEquiv` preserves every `filtration m` in both directions. -/
 theorem unitriangularLimitAlgEquiv_mem_filtration_iff (m : ℕ) (f : WordSeries ι R) :
     unitriangularLimitAlgEquiv φ hfilt hfilt_symm hφ hφ_symm f ∈ filtration m ↔
@@ -917,6 +973,7 @@ theorem unitriangularLimitAlgEquiv_mem_filtration_iff (m : ℕ) (f : WordSeries 
     simpa using compPrefix_symm_mem_filtration φ hfilt_symm m m hcomp
   · rw [show e f = compPrefix φ m f - (compPrefix φ m f - e f) by abel]
     exact sub_mem (compPrefix_mem_filtration φ hfilt m m hf) herr_fwd
+
 /-- `unitriangularLimitAlgEquiv ... f - f ∈ filtration 2` for every `f`. -/
 theorem unitriangularLimitAlgEquiv_sub_mem_filtration (f : WordSeries ι R) :
     unitriangularLimitAlgEquiv φ hfilt hfilt_symm hφ hφ_symm f - f ∈ filtration 2 := by
@@ -992,18 +1049,22 @@ variable [Finite ι] (φ : ℕ → (WordSeries ι R ≃ₐ[R] WordSeries ι R))
 @[simp] theorem chaseLimitEquiv_apply (f : WordSeries ι R) :
     chaseLimitEquiv φ hdepth f = filtLimit (fun n ↦ compPrefix φ n f) :=
   unitriangularLimitAlgEquiv_apply φ _ _ _ _ f
+
 /-- Evaluation of `(chaseLimitEquiv φ hdepth).symm` as `filtLimit` of `(compPrefix φ n).symm`. -/
 @[simp] theorem chaseLimitEquiv_symm_apply (f : WordSeries ι R) :
     (chaseLimitEquiv φ hdepth).symm f = filtLimit (fun n ↦ (compPrefix φ n).symm f) :=
   unitriangularLimitAlgEquiv_symm_apply φ _ _ _ _ f
+
 /-- The sequence `compPrefix φ n f` converges to `chaseLimitEquiv φ hdepth f`. -/
 theorem isFiltLimit_compPrefix_chaseLimitEquiv (f : WordSeries ι R) :
     IsFiltLimit (fun n ↦ compPrefix φ n f) (chaseLimitEquiv φ hdepth f) :=
   isFiltLimit_compPrefix φ _ _ _ _ f
+
 /-- `chaseLimitEquiv` preserves every `filtration m` in both directions. -/
 theorem chaseLimitEquiv_mem_filtration_iff (m : ℕ) (f : WordSeries ι R) :
     chaseLimitEquiv φ hdepth f ∈ filtration m ↔ f ∈ filtration m :=
   unitriangularLimitAlgEquiv_mem_filtration_iff φ _ _ _ _ m f
+
 /-- `chaseLimitEquiv φ hdepth f - f ∈ filtration 2` for every `f`. -/
 theorem chaseLimitEquiv_sub_mem_filtration (f : WordSeries ι R) :
     chaseLimitEquiv φ hdepth f - f ∈ filtration 2 :=
@@ -1076,6 +1137,7 @@ def quotientFiltrationClosure (I : TwoSidedIdeal (WordSeries ι R))
     (J : TwoSidedIdeal (WordSeries ι R ⧸ I.asIdeal)) :
     TwoSidedIdeal (WordSeries ι R ⧸ I.asIdeal) :=
   ⨅ n : ℕ, J ⊔ TwoSidedIdeal.map (Ideal.Quotient.mk I.asIdeal) (filtrationTwoSided n)
+
 /-- Definitional unfolding of `quotientFiltrationClosure`. -/
 theorem quotientFiltrationClosure_def (I : TwoSidedIdeal (WordSeries ι R))
     (J : TwoSidedIdeal (WordSeries ι R ⧸ I.asIdeal)) :
@@ -1245,6 +1307,7 @@ variable (e : WordSeries ι R ≃ₐ[R] WordSeries ι R)
   rw [← Ideal.Quotient.mkₐ_eq_mk R, ← Ideal.Quotient.mkₐ_eq_mk R]
   dsimp only [quotientAlgEquivOfFiltrationPreserving]
   rw [AlgEquiv.ofAlgHom_apply]; exact quotientLiftHom_mkₐ e _ _ _ a
+
 /-- Action of `(quotientAlgEquivOfFiltrationPreserving ...).symm` on quotient classes. -/
 @[simp] theorem quotientAlgEquivOfFiltrationPreserving_symm_mk (a : WordSeries ι R) :
     (quotientAlgEquivOfFiltrationPreserving e he hesymm S f g hf hS hg hS').symm

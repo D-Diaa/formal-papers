@@ -787,12 +787,14 @@ theorem modAct_apply (u : InnerAutGroup K L V) (v : V) :
 
 @[simp, grind =] theorem adAct_one : adAct (1 : InnerAutGroup K L V) = LieEquiv.refl :=
   LieEquiv.ext fun x ↦ by rw [adAct_apply]; rfl
+
 @[simp, grind =] theorem modAct_one : modAct (1 : InnerAutGroup K L V) = LinearEquiv.refl K V :=
   LinearEquiv.ext fun _ ↦ rfl
 
 @[simp, grind =] theorem adAct_mul (u₁ u₂ : InnerAutGroup K L V) (x : L) :
     adAct (u₁ * u₂) x = adAct u₁ (adAct u₂ x) := by
   simp only [adAct_apply]; exact mul_smul u₁.1.1 u₂.1.1 x
+
 @[simp, grind =] theorem modAct_mul (u₁ u₂ : InnerAutGroup K L V) (v : V) :
     modAct (u₁ * u₂) v = modAct u₁ (modAct u₂ v) := mul_smul u₁.1.2 u₂.1.2 v
 
@@ -801,6 +803,7 @@ theorem modAct_apply (u : InnerAutGroup K L V) (v : V) :
     have h1 : adAct u (adAct u⁻¹ x) = x := by
       rw [← adAct_mul, mul_inv_cancel, adAct_one, LieEquiv.refl_apply]
     exact h1.trans ((adAct u).apply_symm_apply x).symm
+
 @[simp, grind =] theorem modAct_inv (u : InnerAutGroup K L V) : modAct u⁻¹ = (modAct u).symm :=
   LinearEquiv.ext fun _ ↦ rfl
 
@@ -866,6 +869,7 @@ noncomputable def exp (x : L) (hxL : _root_.IsNilpotent (LieAlgebra.ad K L x))
 @[simp] theorem adAct_exp (x : L) (hxL : _root_.IsNilpotent (LieAlgebra.ad K L x))
     (hxV : _root_.IsNilpotent (toEnd K L V x)) (y : L) :
     adAct (exp x hxL hxV) y = expAdGL K L x hxL • y := by rw [adAct_apply]; rfl
+
 @[simp] theorem modAct_exp (x : L) (hxL : _root_.IsNilpotent (LieAlgebra.ad K L x))
     (hxV : _root_.IsNilpotent (toEnd K L V x)) (v : V) :
     modAct (exp x hxL hxV) v = expToEndGL K L V x hxV • v := (rfl)
@@ -886,6 +890,7 @@ theorem expOfAdNilpotent_def [LieAlgebra.IsKilling K L] [FiniteDimensional K V]
     (x : L) (hx : _root_.IsNilpotent (LieAlgebra.ad K L x)) (y : L) :
     adAct (expOfAdNilpotent (V := V) x hx) y = expAdGL K L x hx • y :=
   adAct_exp x hx (TauCeti.isNilpotent_toEnd_of_isNilpotent_ad hx) y
+
 @[simp] theorem modAct_expOfAdNilpotent [LieAlgebra.IsKilling K L] [FiniteDimensional K V]
     (x : L) (hx : _root_.IsNilpotent (LieAlgebra.ad K L x)) (v : V) :
     modAct (expOfAdNilpotent (V := V) x hx) v =

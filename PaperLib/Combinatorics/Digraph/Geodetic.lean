@@ -191,10 +191,12 @@ def IsGeodetic (D : Digraph V) (k : ℕ) : Prop :=
 lemma isGeodetic_def (D : Digraph V) (k : ℕ) :
     D.IsGeodetic k =
       ∀ u v : V, ∀ p q : TauCeti.ArrowWalk D.AdjHom u v, p.length ≤ k → q.length ≤ k → p = q := rfl
+
 /-- Characterization of `Digraph.IsGeodetic`. -/
 @[grind =] theorem isGeodetic_iff {D : Digraph V} {k : ℕ} :
     D.IsGeodetic k ↔
       ∀ u v : V, ∀ p q : TauCeti.ArrowWalk D.AdjHom u v, p.length ≤ k → q.length ≤ k → p = q := .rfl
+
 /-- Pulling back along an injective digraph homomorphism preserves `k`-geodecity. -/
 theorem Hom.isGeodetic_of_injective {D : Digraph V} {E : Digraph W} (φ : D.Hom E)
     (hinj : Injective φ) {k : ℕ} (h : E.IsGeodetic k) : D.IsGeodetic k := by
@@ -204,18 +206,22 @@ theorem Hom.isGeodetic_of_injective {D : Digraph V} {E : Digraph W} (φ : D.Hom 
       (h (φ u) (φ v) (φ.mapArrowWalk p) (φ.mapArrowWalk q) (by simpa using hp) (by simpa using hq))
   rw [φ.vertices_mapArrowWalk, φ.vertices_mapArrowWalk] at hverts
   exact TauCeti.ArrowWalk.vertices_injective ((List.map_injective_iff.mpr hinj) hverts)
+
 /-- `k`-geodecity is downward closed under spanning subdigraph inclusion. -/
 theorem IsGeodetic.anti {D₁ D₂ : Digraph V} {k : ℕ} (hle : D₁ ≤ D₂) (h : D₂.IsGeodetic k) :
     D₁.IsGeodetic k :=
   Hom.isGeodetic_of_injective (⟨id, fun hadj ↦ hle hadj⟩ : D₁.Hom D₂) injective_id h
+
 /-- A `k`-geodetic digraph is `j`-geodetic for every `j ≤ k`. -/
 theorem IsGeodetic.of_le {D : Digraph V} {j k : ℕ} (hjk : j ≤ k) (h : D.IsGeodetic k) :
     D.IsGeodetic j := fun u v p q hp hq ↦ h u v p q (hp.trans hjk) (hq.trans hjk)
+
 /-- Induced subdigraphs of a `k`-geodetic digraph are `k`-geodetic. -/
 theorem IsGeodetic.induce {D : Digraph V} {k : ℕ} (h : D.IsGeodetic k) (S : Set V) :
     (D.induce S).IsGeodetic k :=
   Hom.isGeodetic_of_injective
     (⟨Subtype.val, fun hadj ↦ induce_adj.mp hadj⟩ : (D.induce S).Hom D) Subtype.val_injective h
+
 /-- Reversing all arcs preserves `k`-geodecity. -/
 theorem IsGeodetic.reverse {D : Digraph V} {k : ℕ} (h : D.IsGeodetic k) :
     D.reverse.IsGeodetic k := by
@@ -225,6 +231,7 @@ theorem IsGeodetic.reverse {D : Digraph V} {k : ℕ} (h : D.IsGeodetic k) :
       ((length_reverseArrowWalk p).le.trans hp) ((length_reverseArrowWalk q).le.trans hq))
   rw [vertices_reverseArrowWalk, vertices_reverseArrowWalk] at hverts
   exact TauCeti.ArrowWalk.vertices_injective (List.reverse_injective hverts)
+
 /-- Arc reversal preserves and reflects `k`-geodecity. -/
 @[simp] theorem isGeodetic_reverse_iff {D : Digraph V} {k : ℕ} :
     D.reverse.IsGeodetic k ↔ D.IsGeodetic k :=
@@ -242,12 +249,14 @@ theorem Iso.isGeodetic_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {k : �
   cases p with
   | nil => cases q with | nil => rfl | cons _ e => exact e.down.elim
   | cons _ e => exact e.down.elim
+
 /-- Every digraph is `0`-geodetic. -/
 @[simp] theorem isGeodetic_zero (D : Digraph V) : D.IsGeodetic 0 := by
   intro u v p q hp hq
   cases p with
   | nil => cases q with | nil => rfl | cons _ _ => simp at hq
   | cons _ _ => simp at hp
+
 /-- Every `k`-geodetic digraph with `1 ≤ k` is loopless. -/
 theorem IsGeodetic.isLoopless {D : Digraph V} {k : ℕ} (hk : 1 ≤ k) (h : D.IsGeodetic k) :
     D.IsLoopless := by
@@ -256,6 +265,7 @@ theorem IsGeodetic.isLoopless {D : Digraph V} {k : ℕ} (hk : 1 ≤ k) (h : D.Is
   have hlen : p.length = 0 :=
     congrArg TauCeti.ArrowWalk.length (h v v p (TauCeti.ArrowWalk.nil v) hk (Nat.zero_le k))
   simp [p] at hlen
+
 /-- Every `k`-geodetic digraph with `2 ≤ k` is oriented (asymmetric). -/
 theorem IsGeodetic.isOriented {D : Digraph V} {k : ℕ} (hk : 2 ≤ k) (h : D.IsGeodetic k) :
     D.IsOriented := by
@@ -341,6 +351,7 @@ noncomputable def geodeticGirth (D : Digraph V) : ℕ∞ :=
 /-- Definitional unfolding of `Digraph.geodeticGirth`. -/
 lemma geodeticGirth_def (D : Digraph V) :
     D.geodeticGirth = ⨆ (k : ℕ) (_ : D.IsGeodetic k), (k : ℕ∞) := rfl
+
 /-- `(n : ℕ∞) ≤ D.geodeticGirth` holds if and only if `D` is `n`-geodetic. -/
 theorem le_geodeticGirth_iff {D : Digraph V} {n : ℕ} :
     (n : ℕ∞) ≤ D.geodeticGirth ↔ D.IsGeodetic n := by
@@ -351,12 +362,15 @@ theorem le_geodeticGirth_iff {D : Digraph V} {n : ℕ} :
     have hkn : k < n := by by_contra hge; exact hnot (hk.of_le (not_lt.mp hge))
     exact Nat.cast_le.mpr (by omega)
   have hnat : n ≤ n - 1 := Nat.cast_le.mp (h.trans hle); omega
+
 /-- If `D` is `n`-geodetic, then `(n : ℕ∞) ≤ D.geodeticGirth`. -/
 theorem IsGeodetic.le_geodeticGirth {D : Digraph V} {n : ℕ} (h : D.IsGeodetic n) :
     (n : ℕ∞) ≤ D.geodeticGirth := le_geodeticGirth_iff.mpr h
+
 /-- If `(n : ℕ∞) ≤ D.geodeticGirth`, then `D` is `n`-geodetic. -/
 theorem isGeodetic_of_le_geodeticGirth {D : Digraph V} {n : ℕ}
     (h : (n : ℕ∞) ≤ D.geodeticGirth) : D.IsGeodetic n := le_geodeticGirth_iff.mp h
+
 /-- `D.geodeticGirth = (g : ℕ∞)` holds if and only if `D` is `g`-geodetic and not
 `(g + 1)`-geodetic. -/
 theorem geodeticGirth_eq_coe_iff {D : Digraph V} {g : ℕ} :
@@ -367,20 +381,25 @@ theorem geodeticGirth_eq_coe_iff {D : Digraph V} {g : ℕ} :
   · rintro ⟨hg, hnot⟩; refine le_antisymm ?_ hg.le_geodeticGirth
     exact Order.le_of_lt_add_one <| by
       simpa using lt_of_not_ge (fun hle ↦ hnot (isGeodetic_of_le_geodeticGirth hle))
+
 /-- Extended geodetic girth is antitone with respect to spanning subdigraph inclusion. -/
 @[gcongr] theorem geodeticGirth_anti {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) :
     D₂.geodeticGirth ≤ D₁.geodeticGirth := iSup₂_le fun _ hk ↦ (hk.anti h).le_geodeticGirth
+
 /-- Arc reversal preserves extended geodetic girth. -/
 @[simp] theorem geodeticGirth_reverse (D : Digraph V) :
     D.reverse.geodeticGirth = D.geodeticGirth := by simp [geodeticGirth_def]
+
 /-- Digraph isomorphisms preserve extended geodetic girth. -/
 theorem Iso.geodeticGirth_eq {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     E.geodeticGirth = D.geodeticGirth := by simp only [geodeticGirth_def, ← φ.isGeodetic_iff]
+
 /-- The empty digraph `⊥` has infinite extended geodetic girth `⊤`. -/
 @[simp] theorem geodeticGirth_bot : (⊥ : Digraph V).geodeticGirth = ⊤ :=
   eq_top_iff.mpr <| le_of_forall_lt fun a ha ↦ by
     lift a to ℕ using ha.ne_top
     exact (le_geodeticGirth_iff.mpr (isGeodetic_bot (a + 1))).trans_lt' (by norm_cast; omega)
+
 /-- For every digraph `D`, `D.geodeticGirth + 1 ≤ D.egirth`. -/
 theorem geodeticGirth_add_one_le_egirth (D : Digraph V) : D.geodeticGirth + 1 ≤ D.egirth := by
   rw [geodeticGirth_def, ENat.iSup_add]; refine iSup_le fun k ↦ ?_
@@ -393,16 +412,21 @@ variable {V : Type*}
 
 /-- The directed Moore bound `M(d, k) = ∑ i ∈ Finset.range (k + 1), d ^ i`. -/
 def mooreBound (d k : ℕ) : ℕ := ∑ i ∈ Finset.range (k + 1), d ^ i
+
 /-- Definitional unfolding of `Digraph.mooreBound`. -/
 lemma mooreBound_def (d k : ℕ) : mooreBound d k = ∑ i ∈ Finset.range (k + 1), d ^ i := rfl
+
 /-- At `k = 0`, the directed Moore bound equals `1`. -/
 @[simp, grind =] theorem mooreBound_zero (d : ℕ) : mooreBound d 0 = 1 := by simp [mooreBound_def]
+
 /-- Step recurrence for `Digraph.mooreBound`. -/
 theorem mooreBound_succ (d k : ℕ) : mooreBound d (k + 1) = mooreBound d k + d ^ (k + 1) := by
   simp [mooreBound_def, Finset.sum_range_succ]
+
 /-- Always `d ^ k ≤ mooreBound d k`. -/
 theorem pow_le_mooreBound (d k : ℕ) : d ^ k ≤ mooreBound d k :=
   Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_range.mpr (Nat.lt_succ_self k))
+
 /-- For `1 ≤ k`, `d ^ k < mooreBound d k`. -/
 theorem pow_lt_mooreBound {d k : ℕ} (hk : 1 ≤ k) : d ^ k < mooreBound d k := by
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, (Nat.sub_add_cancel hk).symm⟩
@@ -530,11 +554,13 @@ lemma permDigraph_def (d k : ℕ) :
     permDigraph d k = ⟨fun x y ↦ 0 < k ∧
       (∀ (i : ℕ) (hi : i + 1 < k), x ⟨i + 1, hi⟩ = y ⟨i, by omega⟩) ∧
       ∀ hk0 : 0 < k, y ⟨k - 1, Nat.sub_lt hk0 one_pos⟩ ≠ x ⟨0, hk0⟩⟩ := rfl
+
 /-- Adjacency characterization for `Digraph.permDigraph`. -/
 @[simp, grind =] theorem permDigraph_adj {d k : ℕ} (x y : Fin k ↪ Fin (d + k)) :
     (permDigraph d k).Adj x y ↔ 0 < k ∧
       (∀ (i : ℕ) (hi : i + 1 < k), x ⟨i + 1, hi⟩ = y ⟨i, by omega⟩) ∧
       ∀ hk0 : 0 < k, y ⟨k - 1, Nat.sub_lt hk0 one_pos⟩ ≠ x ⟨0, hk0⟩ := .rfl
+
 /-- Adjacency in `permDigraph d k` is decidable. -/
 instance instDecidableRelPermDigraphAdj (d k : ℕ) : DecidableRel (permDigraph d k).Adj :=
   fun x y ↦ if hk0 : 0 < k then by
@@ -544,12 +570,14 @@ instance instDecidableRelPermDigraphAdj (d k : ℕ) : DecidableRel (permDigraph 
       exact ⟨fun ⟨hshift, hne⟩ ↦ ⟨hk0, fun i hi ↦ hshift ⟨i, by omega⟩, fun _ ↦ hne⟩,
         fun ⟨_, hshift, hne⟩ ↦ ⟨fun i ↦ hshift i.1 (by omega), hne hk0⟩⟩
     else isFalse (fun h ↦ hk0 h.1)
+
 /-- Every permutation digraph `permDigraph d k` is loopless. -/
 theorem isLoopless_permDigraph (d k : ℕ) : (permDigraph d k).IsLoopless := by
   intro x h; rw [permDigraph_adj] at h; rcases h with ⟨hk0, hshift, hne⟩
   rcases eq_or_lt_of_le (Nat.succ_le_of_lt hk0) with hk1 | hk2
   · subst hk1; exact hne hk0 rfl
   · have hval : (1 : ℕ) = 0 := congrArg Fin.val (x.injective (hshift 0 hk2)); omega
+
 /-- The number of vertices of `permDigraph d k` is `(d + k).descFactorial k`. -/
 theorem card_permDigraph_vertex (d k : ℕ) :
     Fintype.card (Fin k ↪ Fin (d + k)) = (d + k).descFactorial k := by
@@ -750,8 +778,10 @@ section Witnesses
 
 /-- The directed `5`-cycle on `Fin 5`. -/
 def cycleFinFive : Digraph (Fin 5) where Adj u v := (u.val + 1) % 5 = v.val
+
 /-- Definitional unfolding of `Digraph.cycleFinFive`. -/
 lemma cycleFinFive_def : cycleFinFive = ⟨fun u v : Fin 5 ↦ (u.val + 1) % 5 = v.val⟩ := rfl
+
 /-- Adjacency characterization in `Digraph.cycleFinFive`. -/
 @[simp, grind =] theorem cycleFinFive_adj (u v : Fin 5) :
     cycleFinFive.Adj u v ↔ (u.val + 1) % 5 = v.val := .rfl

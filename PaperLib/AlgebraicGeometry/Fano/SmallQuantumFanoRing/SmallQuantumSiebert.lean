@@ -68,10 +68,13 @@ section SiebertTian
 noncomputable def qZeroEval (k : Type*) [CommRing k] (r m : ℕ) :
     MvPolynomial (Fin r ⊕ Fin m) k →ₐ[k] MvPolynomial (Fin r) k :=
   MvPolynomial.aeval (Sum.elim MvPolynomial.X fun _ ↦ 0)
+
 theorem qZeroEval_def (k : Type*) [CommRing k] (r m : ℕ) :
     qZeroEval k r m = MvPolynomial.aeval (Sum.elim MvPolynomial.X fun _ ↦ 0) := by rfl
+
 @[simp] theorem qZeroEval_X_inl (k : Type*) [CommRing k] (r m : ℕ) (i : Fin r) :
     qZeroEval k r m (MvPolynomial.X (Sum.inl i)) = MvPolynomial.X i := by simp [qZeroEval_def]
+
 @[simp] theorem qZeroEval_X_inr (k : Type*) [CommRing k] (r m : ℕ) (j : Fin m) :
     qZeroEval k r m (MvPolynomial.X (Sum.inr j)) = 0 := by simp [qZeroEval_def]
 
@@ -79,10 +82,13 @@ theorem qZeroEval_def (k : Type*) [CommRing k] (r m : ℕ) :
 noncomputable def xLift (k : Type*) [CommRing k] (r m : ℕ) :
     MvPolynomial (Fin r) k →ₐ[k] MvPolynomial (Fin r ⊕ Fin m) k :=
   MvPolynomial.rename Sum.inl
+
 theorem xLift_def (k : Type*) [CommRing k] (r m : ℕ) :
     xLift k r m = MvPolynomial.rename Sum.inl := by rfl
+
 @[simp] theorem xLift_X (k : Type*) [CommRing k] (r m : ℕ) (i : Fin r) :
     xLift k r m (MvPolynomial.X i) = MvPolynomial.X (Sum.inl i) := by simp [xLift_def]
+
 @[simp] theorem qZeroEval_xLift (k : Type*) [CommRing k] (r m : ℕ) (p : MvPolynomial (Fin r) k) :
     qZeroEval k r m (xLift k r m p) = p := by
   rw [qZeroEval_def, xLift_def, MvPolynomial.aeval_rename]
@@ -92,8 +98,10 @@ theorem xLift_def (k : Type*) [CommRing k] (r m : ℕ) :
 noncomputable def qLift (k : Type*) [CommRing k] (r m : ℕ) :
     MvPolynomial (Fin m) k →ₐ[k] MvPolynomial (Fin r ⊕ Fin m) k :=
   MvPolynomial.rename Sum.inr
+
 theorem qLift_def (k : Type*) [CommRing k] (r m : ℕ) :
     qLift k r m = MvPolynomial.rename Sum.inr := by rfl
+
 @[simp] theorem qLift_X (k : Type*) [CommRing k] (r m : ℕ) (j : Fin m) :
     qLift k r m (MvPolynomial.X j) = MvPolynomial.X (Sum.inr j) := by simp [qLift_def]
 
@@ -228,6 +236,7 @@ variable {k : Type*} [CommRing k] {r m s : ℕ}
 noncomputable def SiebertTianPresentation.transitionMatrix
     (D : SiebertTianPresentation k r m s B A) : Matrix B B (MvPolynomial (Fin m) k) :=
   fun b b' ↦ D.basisA.repr (D.evQ (xLift k r m (D.classBasisRep b))) b'
+
 @[simp] theorem SiebertTianPresentation.transitionMatrix_apply
     (D : SiebertTianPresentation k r m s B A) (b b' : B) :
     D.transitionMatrix b b' = D.basisA.repr (D.evQ (xLift k r m (D.classBasisRep b))) b' := by
@@ -501,10 +510,12 @@ noncomputable def siebertTianQuantumPresentationIso
     (MvPolynomial (Fin r ⊕ Fin m) k ⧸ Ideal.span (Set.range D.quantRel)) ≃ₐ[k] A :=
   (Ideal.quotientEquivAlgOfEq k (siebertTian_ker_evQ D).symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective (siebertTian_evQ_surjective D))
+
 @[simp] theorem siebertTianQuantumPresentationIso_mk (D : SiebertTianPresentation k r m s B A)
     (P : MvPolynomial (Fin r ⊕ Fin m) k) :
     siebertTianQuantumPresentationIso D
       (Ideal.Quotient.mk (Ideal.span (Set.range D.quantRel)) P) = D.evQ P := by rfl
+
 theorem siebertTianQuantumPresentationIso_qLift
     (D : SiebertTianPresentation k r m s B A) (p : MvPolynomial (Fin m) k) :
     siebertTianQuantumPresentationIso D
@@ -571,15 +582,21 @@ section AlgebraInstances
 variable {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
 
 instance instZero : Zero (ProjectiveSmallQuantumCohom n Λ q) := ⟨⟨0⟩⟩
+
 instance instOne : One (ProjectiveSmallQuantumCohom n Λ q) :=
   ⟨⟨fun k ↦ if k.val = 0 then 1 else 0⟩⟩
+
 instance instAdd : Add (ProjectiveSmallQuantumCohom n Λ q) :=
   ⟨fun u v ↦ ⟨fun k ↦ u.coeff k + v.coeff k⟩⟩
+
 instance instNeg : Neg (ProjectiveSmallQuantumCohom n Λ q) := ⟨fun u ↦ ⟨fun k ↦ -u.coeff k⟩⟩
+
 instance instSub : Sub (ProjectiveSmallQuantumCohom n Λ q) :=
   ⟨fun u v ↦ ⟨fun k ↦ u.coeff k - v.coeff k⟩⟩
+
 instance instSMul {R : Type*} [SMul R Λ] : SMul R (ProjectiveSmallQuantumCohom n Λ q) :=
   ⟨fun r u ↦ ⟨fun k ↦ r • u.coeff k⟩⟩
+
 instance instMul : Mul (ProjectiveSmallQuantumCohom n Λ q) :=
   ⟨fun u v ↦ ⟨fun k ↦
     (∑ i : Fin (n + 1), ∑ j : Fin (n + 1),
@@ -589,17 +606,23 @@ instance instMul : Mul (ProjectiveSmallQuantumCohom n Λ q) :=
 
 @[simp, grind =] theorem zero_coeff (k : Fin (n + 1)) :
     (0 : ProjectiveSmallQuantumCohom n Λ q).coeff k = 0 := rfl
+
 @[simp, grind =] theorem one_coeff (k : Fin (n + 1)) :
     (1 : ProjectiveSmallQuantumCohom n Λ q).coeff k = if k.val = 0 then 1 else 0 := rfl
+
 @[simp, grind =] theorem add_coeff (u v : ProjectiveSmallQuantumCohom n Λ q) (k : Fin (n + 1)) :
     (u + v).coeff k = u.coeff k + v.coeff k := rfl
+
 @[simp, grind =] theorem neg_coeff (u : ProjectiveSmallQuantumCohom n Λ q) (k : Fin (n + 1)) :
     (-u).coeff k = -u.coeff k := rfl
+
 @[simp, grind =] theorem sub_coeff (u v : ProjectiveSmallQuantumCohom n Λ q) (k : Fin (n + 1)) :
     (u - v).coeff k = u.coeff k - v.coeff k := rfl
+
 @[simp, grind =] theorem smul_coeff {R : Type*} [SMul R Λ] (r : R)
     (u : ProjectiveSmallQuantumCohom n Λ q) (k : Fin (n + 1)) :
     (r • u).coeff k = r • u.coeff k := rfl
+
 @[simp, grind =] theorem mul_coeff (u v : ProjectiveSmallQuantumCohom n Λ q) (k : Fin (n + 1)) :
     (u * v).coeff k =
       (∑ i : Fin (n + 1), ∑ j : Fin (n + 1),
@@ -781,6 +804,7 @@ instance instIsScalarTower {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (r : R) (k : Fin (n + 1)) :
     (algebraMap R (ProjectiveSmallQuantumCohom n Λ q) r).coeff k =
       if k.val = 0 then algebraMap R Λ r else 0 := by rfl
+
 @[simp] theorem algebraMap_eq_smul_one (r : Λ) :
     algebraMap Λ (ProjectiveSmallQuantumCohom n Λ q) r = r • 1 := by ext k; simp [smul_eq_mul]
 
@@ -792,10 +816,13 @@ section StructureTheory
 def basis (n : ℕ) (Λ : Type*) [CommRing Λ] (q : Λ) (i : Fin (n + 1)) :
     ProjectiveSmallQuantumCohom n Λ q :=
   ⟨fun j ↦ if i = j then 1 else 0⟩
+
 @[simp, grind =] theorem basis_coeff {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
     (i j : Fin (n + 1)) : (basis n Λ q i).coeff j = if i = j then 1 else 0 := by rfl
+
 @[simp] theorem basis_zero {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ} : basis n Λ q 0 = 1 := by
   ext j; simp [eq_comm]
+
 private theorem toQuot_basis {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ} (i : Fin (n + 1)) :
     toQuot (basis n Λ q i) =
       Ideal.Quotient.mk (Ideal.span {Polynomial.X ^ (n + 1) - Polynomial.C q})
@@ -808,14 +835,18 @@ private theorem toQuot_basis {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ} (i : 
 def hyperplaneClass (n : ℕ) (Λ : Type*) [CommRing Λ] (q : Λ) :
     ProjectiveSmallQuantumCohom n Λ q :=
   if h : 1 ≤ n then basis n Λ q ⟨1, Nat.succ_le_succ h⟩ else q • 1
+
 theorem hyperplaneClass_def (n : ℕ) (Λ : Type*) [CommRing Λ] (q : Λ) :
     hyperplaneClass n Λ q =
       if h : 1 ≤ n then basis n Λ q ⟨1, Nat.succ_le_succ h⟩ else q • 1 := by rfl
+
 theorem hyperplaneClass_eq_basis {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ} (h : 1 ≤ n) :
     hyperplaneClass n Λ q = basis n Λ q ⟨1, Nat.succ_le_succ h⟩ := by
   rw [hyperplaneClass_def]; split_ifs; rfl
+
 @[simp] theorem hyperplaneClass_zero {Λ : Type*} [CommRing Λ] {q : Λ} :
     hyperplaneClass 0 Λ q = q • 1 := by simp [hyperplaneClass_def]
+
 private theorem toQuot_pow_eq {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
     (u : ProjectiveSmallQuantumCohom n Λ q) (m : ℕ) : toQuot (u ^ m) = (toQuot u) ^ m := by
   induction m with
@@ -834,6 +865,7 @@ private theorem toQuot_pow_eq {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
     rw [halg, Ideal.Quotient.eq]; exact Ideal.subset_span rfl
   · have hn0 : n = 0 := by omega
     subst hn0; simp
+
 theorem hyperplaneClass_pow_of_lt {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
     (hn : 1 ≤ n) {k : ℕ} (hk : k < n + 1) :
     (hyperplaneClass n Λ q) ^ k = basis n Λ q ⟨k, hk⟩ := by
@@ -847,6 +879,7 @@ noncomputable def toQuotAlgHom (n : ℕ) (Λ : Type*) [CommRing Λ] (q : Λ) :
   toFun := toQuot; map_one' := toQuot_one; map_mul' := toQuot_mul; map_zero' := toQuot_zero
   map_add' := toQuot_add
   commutes' _ := by rw [algebraMap_eq_smul_one, toQuot_smul, toQuot_one, mul_one]; rfl
+
 theorem toQuotAlgHom_bijective (n : ℕ) (Λ : Type*) [CommRing Λ] (q : Λ) :
     Function.Bijective (toQuotAlgHom n Λ q) := by
   refine ⟨toQuot_injective, fun x ↦ ?_⟩; obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x
@@ -880,9 +913,11 @@ noncomputable def basisFun (n : ℕ) (Λ : Type*) [CommRing Λ] (q : Λ) :
     { toFun := fun u ↦ u.coeff, invFun := fun f ↦ ⟨f⟩,
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
       map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp] theorem basisFun_repr {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
     (u : ProjectiveSmallQuantumCohom n Λ q) (i : Fin (n + 1)) :
     (basisFun n Λ q).repr u i = u.coeff i := by rw [basisFun]; rfl
+
 @[simp] theorem basisFun_apply {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ} (i : Fin (n + 1)) :
     basisFun n Λ q i = basis n Λ q i := by
   ext j; rw [basis_coeff, basisFun]; simp [Pi.single_apply, eq_comm]
@@ -891,6 +926,7 @@ noncomputable def basisFun (n : ℕ) (Λ : Type*) [CommRing Λ] (q : Λ) :
 def projectivePoincarePairing {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
     (u v : ProjectiveSmallQuantumCohom n Λ q) : Λ :=
   ∑ i : Fin (n + 1), u.coeff i * v.coeff ⟨n - i.val, by omega⟩
+
 theorem projectivePoincarePairing_eq_mul_coeff_top {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
     (u v : ProjectiveSmallQuantumCohom n Λ q) :
     projectivePoincarePairing u v = (u * v).coeff ⟨n, Nat.lt_succ_self n⟩ := by
@@ -906,16 +942,19 @@ theorem projectivePoincarePairing_eq_mul_coeff_top {n : ℕ} {Λ : Type*} [CommR
     Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦
       ite_eq_right_iff.mpr fun h ↦ by have := i.isLt; have := j.isLt; omega
   rw [h1, h2, mul_zero, add_zero]
+
 theorem projectivePoincarePairing_comm {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
     (u v : ProjectiveSmallQuantumCohom n Λ q) :
     projectivePoincarePairing u v = projectivePoincarePairing v u := by
   rw [projectivePoincarePairing_eq_mul_coeff_top, projectivePoincarePairing_eq_mul_coeff_top,
     mul_comm]
+
 theorem projectivePoincarePairing_mul_assoc {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
     (u v w : ProjectiveSmallQuantumCohom n Λ q) :
     projectivePoincarePairing (u * v) w = projectivePoincarePairing u (v * w) := by
   rw [projectivePoincarePairing_eq_mul_coeff_top, projectivePoincarePairing_eq_mul_coeff_top,
     mul_assoc]
+
 theorem projectivePoincarePairing_nondegenerate_left {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
     {u : ProjectiveSmallQuantumCohom n Λ q} (h : ∀ v, projectivePoincarePairing u v = 0) :
     u = 0 := by
@@ -926,6 +965,7 @@ theorem projectivePoincarePairing_nondegenerate_left {n : ℕ} {Λ : Type*} [Com
       have := congrArg Fin.val heq; dsimp at this; have := k.isLt; have := i.isLt; omega)) hk,
       mul_zero]
   · exact fun hm ↦ absurd (Finset.mem_univ i) hm
+
 theorem projectivePoincarePairing_nondegenerate_right {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ}
     {v : ProjectiveSmallQuantumCohom n Λ q} (h : ∀ u, projectivePoincarePairing u v = 0) :
     v = 0 :=
@@ -938,9 +978,11 @@ section SeidelRepresentation
 def projectiveSeidelElement (n : ℕ) {Λ : Type*} [CommRing Λ] (qUnit qRoot : Λˣ) :
     ProjectiveSmallQuantumCohom n Λ (qUnit : Λ) :=
   ((qRoot⁻¹ : Λˣ) : Λ) • hyperplaneClass n Λ (qUnit : Λ)
+
 theorem projectiveSeidelElement_def (n : ℕ) {Λ : Type*} [CommRing Λ] (qUnit qRoot : Λˣ) :
     projectiveSeidelElement n qUnit qRoot =
       ((qRoot⁻¹ : Λˣ) : Λ) • hyperplaneClass n Λ (qUnit : Λ) := by rfl
+
 @[simp] theorem projectiveSeidelElement_pow_succ (n : ℕ) {Λ : Type*} [CommRing Λ]
     (qUnit qRoot : Λˣ) (hroot : qRoot ^ (n + 1) = qUnit) :
     (projectiveSeidelElement n qUnit qRoot) ^ (n + 1) = 1 := by
@@ -956,12 +998,14 @@ noncomputable def projectiveSeidelUnit (n : ℕ) {Λ : Type*} [CommRing Λ]
   inv := (projectiveSeidelElement n qUnit qRoot) ^ n
   val_inv := by rw [← pow_succ', projectiveSeidelElement_pow_succ n qUnit qRoot hroot]
   inv_val := by rw [← pow_succ, projectiveSeidelElement_pow_succ n qUnit qRoot hroot]
+
 @[simp] theorem val_projectiveSeidelUnit (n : ℕ) {Λ : Type*} [CommRing Λ]
     (qUnit qRoot : Λˣ) (hroot : qRoot ^ (n + 1) = qUnit) :
     ((projectiveSeidelUnit n qUnit qRoot hroot :
       (ProjectiveSmallQuantumCohom n Λ (qUnit : Λ))ˣ) :
         ProjectiveSmallQuantumCohom n Λ (qUnit : Λ)) =
       projectiveSeidelElement n qUnit qRoot := by rfl
+
 private theorem projectiveSeidelUnit_pow_succ (n : ℕ) {Λ : Type*} [CommRing Λ]
     (qUnit qRoot : Λˣ) (hroot : qRoot ^ (n + 1) = qUnit) :
     (projectiveSeidelUnit n qUnit qRoot hroot) ^ (n + 1) = 1 := by
@@ -980,6 +1024,7 @@ noncomputable def projectiveSeidelZModHom (n : ℕ) {Λ : Type*} [CommRing Λ]
     rw [zpow_natCast, projectiveSeidelUnit_pow_succ]; rfl⟩
   { toFun := fun x ↦ Additive.toMul (g (Multiplicative.toAdd x))
     map_one' := by simp, map_mul' := fun _ _ ↦ by simp }
+
 @[simp] theorem projectiveSeidelZModHom_ofAdd (n : ℕ) {Λ : Type*} [CommRing Λ]
     (qUnit qRoot : Λˣ) (hroot : qRoot ^ (n + 1) = qUnit) (a : ZMod (n + 1)) :
     projectiveSeidelZModHom n qUnit qRoot hroot (Multiplicative.ofAdd a) =
@@ -990,6 +1035,7 @@ noncomputable def projectiveSeidelZModHom (n : ℕ) {Λ : Type*} [CommRing Λ]
   rw [show Multiplicative.toAdd (Multiplicative.ofAdd ((a.val : ℤ) : ZMod (n + 1))) =
       ((a.val : ℤ) : ZMod (n + 1)) from rfl, ZMod.lift_coe]
   dsimp; rw [zpow_natCast]
+
 theorem projectiveSeidelZModHom_injective (n : ℕ) {Λ : Type*} [CommRing Λ] [Nontrivial Λ]
     (qUnit qRoot : Λˣ) (hroot : qRoot ^ (n + 1) = qUnit) :
     Function.Injective (projectiveSeidelZModHom n qUnit qRoot hroot) := by
@@ -1015,10 +1061,12 @@ theorem projectiveSeidelZModHom_injective (n : ℕ) {Λ : Type*} [CommRing Λ] [
 noncomputable def novikovQUnit (R : Type*) [CommRing R] :
     (TauCeti.NovikovSeries R ℚ (Rat.castHom ℝ))ˣ :=
   TauCeti.NovikovSeries.unitsSingle (1 : ℚ) (1 : Rˣ)
+
 /-- Fractional Novikov root $T^{1/(n+1)}$ in `TauCeti.NovikovSeries R ℚ (Rat.castHom ℝ)`. -/
 noncomputable def novikovQRoot (n : ℕ) (R : Type*) [CommRing R] :
     (TauCeti.NovikovSeries R ℚ (Rat.castHom ℝ))ˣ :=
   TauCeti.NovikovSeries.unitsSingle (1 / (n + 1 : ℚ)) (1 : Rˣ)
+
 theorem novikovQRoot_pow_succ (n : ℕ) (R : Type*) [CommRing R] :
     (novikovQRoot n R) ^ (n + 1) = novikovQUnit R := by
   ext; rw [Units.val_pow_eq_pow_val, novikovQRoot, novikovQUnit,
@@ -1026,6 +1074,7 @@ theorem novikovQRoot_pow_succ (n : ℕ) (R : Type*) [CommRing R] :
     TauCeti.NovikovSeries.single_pow, Units.val_one, one_pow, nsmul_eq_mul]
   congr 1; have hne : (n + 1 : ℚ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
   push_cast; field_simp
+
 /-- Unconditional Seidel `ZMod (n + 1)` representation over `TauCeti.NovikovSeries`. -/
 noncomputable def novikovProjectiveSeidelZModHom (n : ℕ) (R : Type*) [CommRing R] :
     Multiplicative (ZMod (n + 1)) →*
@@ -1033,6 +1082,7 @@ noncomputable def novikovProjectiveSeidelZModHom (n : ℕ) (R : Type*) [CommRing
         ((novikovQUnit R : (TauCeti.NovikovSeries R ℚ (Rat.castHom ℝ))ˣ) :
           TauCeti.NovikovSeries R ℚ (Rat.castHom ℝ)))ˣ :=
   projectiveSeidelZModHom n (novikovQUnit R) (novikovQRoot n R) (novikovQRoot_pow_succ n R)
+
 theorem novikovProjectiveSeidelZModHom_injective (n : ℕ) (R : Type*) [CommRing R] [Nontrivial R] :
     Function.Injective (novikovProjectiveSeidelZModHom n R) :=
   projectiveSeidelZModHom_injective n (novikovQUnit R) (novikovQRoot n R)
@@ -1051,11 +1101,13 @@ noncomputable def projectiveSpaceSmallQuantumCohomIso (n : ℕ) (Λ : Type*) [Co
       (Polynomial Λ ⧸ Ideal.span {Polynomial.X ^ (n + 1) - Polynomial.C q}) :=
   AlgEquiv.ofBijective (ProjectiveSmallQuantumCohom.toQuotAlgHom n Λ q)
     (ProjectiveSmallQuantumCohom.toQuotAlgHom_bijective n Λ q)
+
 @[simp] theorem projectiveSpaceSmallQuantumCohomIso_apply
     {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ} (u : ProjectiveSmallQuantumCohom n Λ q) :
     projectiveSpaceSmallQuantumCohomIso n Λ q u =
       Ideal.Quotient.mk (Ideal.span {Polynomial.X ^ (n + 1) - Polynomial.C q})
         (∑ i : Fin (n + 1), Polynomial.C (u.coeff i) * Polynomial.X ^ i.val) := by rfl
+
 theorem projectiveSpaceSmallQuantumCohomIso_symm_mk_X_pow
     {n : ℕ} {Λ : Type*} [CommRing Λ] {q : Λ} (i : Fin (n + 1)) :
     (projectiveSpaceSmallQuantumCohomIso n Λ q).symm
@@ -1065,6 +1117,7 @@ theorem projectiveSpaceSmallQuantumCohomIso_symm_mk_X_pow
   rw [AlgEquiv.apply_symm_apply, projectiveSpaceSmallQuantumCohomIso_apply]; congr 1; symm
   exact (Finset.sum_eq_single i (fun _ _ hji ↦ by simp [hji.symm])
     (fun h ↦ absurd (Finset.mem_univ i) h)).trans (by simp)
+
 /-- Existence of the canonical `Λ`-algebra isomorphism
 $\mathrm{QH}^*(\mathbb{P}^n; \Lambda) \simeq_\Lambda \Lambda[X]/(X^{n+1} - q)$ mapping
 `basis i` to `[X^i]`. -/
@@ -1091,12 +1144,15 @@ noncomputable def schubertCompletePoly (k : ℕ) (Λ : Type*) [CommRing Λ] :
   | r + 1 => ∑ i : Fin k,
       if i.val ≤ r then (-1 : Λ) ^ i.val • MvPolynomial.X i * schubertCompletePoly k Λ (r - i.val)
       else 0
+
 @[simp] theorem schubertCompletePoly_zero (k : ℕ) (Λ : Type*) [CommRing Λ] :
     schubertCompletePoly k Λ 0 = 1 := by rw [schubertCompletePoly]
+
 theorem schubertCompletePoly_succ (k : ℕ) (Λ : Type*) [CommRing Λ] (r : ℕ) :
     schubertCompletePoly k Λ (r + 1) = ∑ i : Fin k,
       if i.val ≤ r then (-1 : Λ) ^ i.val • MvPolynomial.X i * schubertCompletePoly k Λ (r - i.val)
       else 0 := by rw [schubertCompletePoly]
+
 private theorem sum_fin_ite_le {k : ℕ} {M : Type*} [AddCommMonoid M] (r : ℕ)
     (hr : r + 1 ≤ k) (f : Fin k → M) :
     (∑ i : Fin k, if i.val ≤ r then f i else 0) = ∑ j : Fin (r + 1), f (Fin.castLE hr j) := by
@@ -1106,10 +1162,12 @@ private theorem sum_fin_ite_le {k : ℕ} {M : Type*} [AddCommMonoid M] (r : ℕ)
       Fin.val_castLE]
     exact ⟨fun hi ↦ ⟨⟨i.val, Nat.lt_succ_of_le hi⟩, rfl⟩, fun ⟨j, hj⟩ ↦ hj ▸ by omega⟩
   rw [← Finset.sum_filter, hfilt, Finset.sum_image (fun _ _ _ _ h ↦ Fin.castLE_injective hr h)]
+
 @[simp] theorem schubertCompletePoly_one {k : ℕ} (hk : 1 ≤ k) (Λ : Type*) [CommRing Λ] :
     schubertCompletePoly k Λ 1 = MvPolynomial.X ⟨0, hk⟩ := by
   rw [schubertCompletePoly_succ, sum_fin_ite_le 0 hk, Fin.sum_univ_one]
   simp [show Fin.castLE hk 0 = ⟨0, hk⟩ from rfl]
+
 @[simp] theorem schubertCompletePoly_two {k : ℕ} (hk : 2 ≤ k) (Λ : Type*) [CommRing Λ] :
     schubertCompletePoly k Λ 2 = MvPolynomial.X ⟨0, by omega⟩ ^ 2 - MvPolynomial.X ⟨1, hk⟩ := by
   rw [schubertCompletePoly_succ, sum_fin_ite_le 1 hk, Fin.sum_univ_two]
@@ -1117,17 +1175,20 @@ private theorem sum_fin_ite_le {k : ℕ} {M : Type*} [AddCommMonoid M] (r : ℕ)
     schubertCompletePoly_zero, mul_one, schubertCompletePoly_one (by omega : 1 ≤ k),
     show Fin.castLE hk 0 = ⟨0, by omega⟩ from rfl, show Fin.castLE hk 1 = ⟨1, hk⟩ from rfl]
   ring
+
 theorem schubertCompletePoly_two_three (Λ : Type*) [CommRing Λ] :
     schubertCompletePoly 2 Λ 3 =
       MvPolynomial.X 0 ^ 3 - 2 * MvPolynomial.X 0 * MvPolynomial.X 1 := by
   rw [schubertCompletePoly_succ, Fin.sum_univ_two]
   simp [schubertCompletePoly_two (le_refl 2), schubertCompletePoly_one (by decide : 1 ≤ 2)]; ring
+
 theorem schubertCompletePoly_two_four (Λ : Type*) [CommRing Λ] :
     schubertCompletePoly 2 Λ 4 =
       MvPolynomial.X 0 ^ 4 - 3 * MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 +
         MvPolynomial.X 1 ^ 2 := by
   rw [schubertCompletePoly_succ, Fin.sum_univ_two]
   simp [schubertCompletePoly_two_three, schubertCompletePoly_two (le_refl 2)]; ring
+
 theorem schubertCompletePoly_three {k : ℕ} (hk : 3 ≤ k) (Λ : Type*) [CommRing Λ] :
     schubertCompletePoly k Λ 3 = MvPolynomial.X ⟨0, by omega⟩ ^ 3 -
       2 * MvPolynomial.X ⟨0, by omega⟩ * MvPolynomial.X ⟨1, by omega⟩ + MvPolynomial.X ⟨2, hk⟩ := by
@@ -1137,6 +1198,7 @@ theorem schubertCompletePoly_three {k : ℕ} (hk : 3 ≤ k) (Λ : Type*) [CommRi
     schubertCompletePoly_one (by omega : 1 ≤ k), show Fin.castLE hk 0 = ⟨0, by omega⟩ from rfl,
     show Fin.castLE hk 1 = ⟨1, by omega⟩ from rfl, show Fin.castLE hk 2 = ⟨2, hk⟩ from rfl]
   ring
+
 theorem schubertCompletePoly_four {k : ℕ} (hk : 4 ≤ k) (Λ : Type*) [CommRing Λ] :
     schubertCompletePoly k Λ 4 = MvPolynomial.X ⟨0, by omega⟩ ^ 4 -
       3 * MvPolynomial.X ⟨0, by omega⟩ ^ 2 * MvPolynomial.X ⟨1, by omega⟩ +
@@ -1150,6 +1212,7 @@ theorem schubertCompletePoly_four {k : ℕ} (hk : 4 ≤ k) (Λ : Type*) [CommRin
     show Fin.castLE hk 1 = ⟨1, by omega⟩ from rfl, show Fin.castLE hk 2 = ⟨2, by omega⟩ from rfl,
     show Fin.castLE hk 3 = ⟨3, hk⟩ from rfl]
   rw [show (-1 : Λ) ^ 3 = -1 by ring, neg_one_smul]; ring
+
 @[simp] theorem schubertCompletePoly_one_var (Λ : Type*) [CommRing Λ] (r : ℕ) :
     schubertCompletePoly 1 Λ r = MvPolynomial.X 0 ^ r := by
   induction r with
@@ -1162,6 +1225,7 @@ noncomputable def quantumGiambelliPoly (k : ℕ) (Λ : Type*) [CommRing Λ] (μ 
   Matrix.det (Matrix.of fun i j : Fin k ↦
     let idx : ℤ := (μ i : ℤ) + j.val - i.val
     if 0 ≤ idx then schubertCompletePoly k Λ idx.toNat else 0)
+
 theorem quantumGiambelliPoly_def (k : ℕ) (Λ : Type*) [CommRing Λ] (μ : Fin k → ℕ) :
     quantumGiambelliPoly k Λ μ = Matrix.det (Matrix.of fun i j : Fin k ↦
       let idx : ℤ := (μ i : ℤ) + j.val - i.val
@@ -1172,17 +1236,21 @@ noncomputable def grassmannQuantumRel (k m : ℕ) (Λ : Type*) [CommRing Λ] (q 
     (j : Fin k) : MvPolynomial (Fin k) Λ :=
   schubertCompletePoly k Λ (m + 1 + j.val) +
     if j.val + 1 = k then MvPolynomial.C ((-1 : Λ) ^ k * q) else 0
+
 theorem grassmannQuantumRel_def (k m : ℕ) (Λ : Type*) [CommRing Λ] (q : Λ) (j : Fin k) :
     grassmannQuantumRel k m Λ q j =
       schubertCompletePoly k Λ (m + 1 + j.val) +
         if j.val + 1 = k then MvPolynomial.C ((-1 : Λ) ^ k * q) else 0 := by rfl
+
 /-- The quantum ideal of $\mathrm{Gr}(k, k + m)$ generated by `grassmannQuantumRel k m Λ q`. -/
 noncomputable def grassmannQuantumIdeal (k m : ℕ) (Λ : Type*) [CommRing Λ] (q : Λ) :
     Ideal (MvPolynomial (Fin k) Λ) :=
   Ideal.span (Set.range (grassmannQuantumRel k m Λ q))
+
 theorem grassmannQuantumRel_mem (k m : ℕ) (Λ : Type*) [CommRing Λ] (q : Λ) (j : Fin k) :
     grassmannQuantumRel k m Λ q j ∈ grassmannQuantumIdeal k m Λ q :=
   Ideal.subset_span (Set.mem_range_self j)
+
 /-- Small quantum cohomology ring $\mathrm{QH}^*(\mathrm{Gr}(k, k + m); \Lambda)$. -/
 abbrev GrassmannSmallQuantumCohom (k m : ℕ) (Λ : Type*) [CommRing Λ] (q : Λ) : Type _ :=
   MvPolynomial (Fin k) Λ ⧸ grassmannQuantumIdeal k m Λ q
@@ -1215,15 +1283,19 @@ variable (Λ : Type*) [CommRing Λ] (q : Λ)
 /-- Schubert class $\sigma_1$ in $\mathrm{QH}^*(\mathrm{Gr}(2, 4); \Lambda)$. -/
 noncomputable def gr24Sigma1 : GrassmannSmallQuantumCohom 2 2 Λ q :=
   Ideal.Quotient.mk (grassmannQuantumIdeal 2 2 Λ q) (MvPolynomial.X 0)
+
 /-- Schubert class $\sigma_2$ in $\mathrm{QH}^*(\mathrm{Gr}(2, 4); \Lambda)$. -/
 noncomputable def gr24Sigma2 : GrassmannSmallQuantumCohom 2 2 Λ q :=
   Ideal.Quotient.mk (grassmannQuantumIdeal 2 2 Λ q) (MvPolynomial.X 0 ^ 2 - MvPolynomial.X 1)
+
 /-- Schubert class $\sigma_{1,1}$ in $\mathrm{QH}^*(\mathrm{Gr}(2, 4); \Lambda)$. -/
 noncomputable def gr24Sigma11 : GrassmannSmallQuantumCohom 2 2 Λ q :=
   Ideal.Quotient.mk (grassmannQuantumIdeal 2 2 Λ q) (MvPolynomial.X 1)
+
 /-- Schubert class $\sigma_{2,1}$ in $\mathrm{QH}^*(\mathrm{Gr}(2, 4); \Lambda)$. -/
 noncomputable def gr24Sigma21 : GrassmannSmallQuantumCohom 2 2 Λ q :=
   Ideal.Quotient.mk (grassmannQuantumIdeal 2 2 Λ q) (MvPolynomial.X 0 * MvPolynomial.X 1)
+
 /-- Schubert class $\sigma_{2,2}$ in $\mathrm{QH}^*(\mathrm{Gr}(2, 4); \Lambda)$. -/
 noncomputable def gr24Sigma22 : GrassmannSmallQuantumCohom 2 2 Λ q :=
   Ideal.Quotient.mk (grassmannQuantumIdeal 2 2 Λ q) (MvPolynomial.X 1 ^ 2)
@@ -1233,35 +1305,44 @@ theorem quantumGiambelliPoly_two_two_one :
   rw [quantumGiambelliPoly_def, Matrix.det_fin_two]
   simp [schubertCompletePoly_two (le_refl 2), schubertCompletePoly_one (by decide : 1 ≤ 2),
     schubertCompletePoly_two_three]; ring
+
 theorem quantumGiambelliPoly_two_two_two :
     quantumGiambelliPoly 2 Λ ![2, 2] = MvPolynomial.X 1 ^ 2 := by
   rw [quantumGiambelliPoly_def, Matrix.det_fin_two]
   simp [schubertCompletePoly_two (le_refl 2), schubertCompletePoly_two_three,
     schubertCompletePoly_one (by decide : 1 ≤ 2)]; ring
+
 theorem gr24_giambelli_21 :
     Ideal.Quotient.mk (grassmannQuantumIdeal 2 2 Λ q) (quantumGiambelliPoly 2 Λ ![2, 1]) =
       gr24Sigma21 Λ q := by rw [quantumGiambelliPoly_two_two_one]; rfl
+
 theorem gr24_giambelli_22 :
     Ideal.Quotient.mk (grassmannQuantumIdeal 2 2 Λ q) (quantumGiambelliPoly 2 Λ ![2, 2]) =
       gr24Sigma22 Λ q := by rw [quantumGiambelliPoly_two_two_two]; rfl
+
 private theorem gr24_rel0_eq : grassmannQuantumRel 2 2 Λ q 0 =
     MvPolynomial.X 0 ^ 3 - 2 * MvPolynomial.X 0 * MvPolynomial.X 1 := by
   rw [grassmannQuantumRel_def]; simp [schubertCompletePoly_two_three]
+
 private theorem gr24_rel1_eq : grassmannQuantumRel 2 2 Λ q 1 =
     MvPolynomial.X 0 ^ 4 - 3 * MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 +
       MvPolynomial.X 1 ^ 2 + MvPolynomial.C q := by
   rw [grassmannQuantumRel_def]; simp [schubertCompletePoly_two_four]
+
 theorem gr24_sigma1_mul_sigma1 :
     gr24Sigma1 Λ q * gr24Sigma1 Λ q = gr24Sigma2 Λ q + gr24Sigma11 Λ q := by
   rw [gr24Sigma1, gr24Sigma2, gr24Sigma11, ← map_mul, ← map_add]; congr 1; ring
+
 theorem gr24_sigma1_mul_sigma2 : gr24Sigma1 Λ q * gr24Sigma2 Λ q = gr24Sigma21 Λ q := by
   rw [gr24Sigma1, gr24Sigma2, gr24Sigma21, ← map_mul, Ideal.Quotient.eq,
     show MvPolynomial.X 0 * (MvPolynomial.X 0 ^ 2 - MvPolynomial.X 1) -
       MvPolynomial.X 0 * MvPolynomial.X 1 = grassmannQuantumRel 2 2 Λ q 0 by
       rw [gr24_rel0_eq]; ring]
   exact grassmannQuantumRel_mem 2 2 Λ q 0
+
 theorem gr24_sigma1_mul_sigma11 : gr24Sigma1 Λ q * gr24Sigma11 Λ q = gr24Sigma21 Λ q := by
   rw [gr24Sigma1, gr24Sigma11, gr24Sigma21, ← map_mul]
+
 theorem gr24_sigma1_mul_sigma21 :
     gr24Sigma1 Λ q * gr24Sigma21 Λ q = gr24Sigma22 Λ q + q • 1 := by
   let I := grassmannQuantumIdeal 2 2 Λ q
@@ -1273,6 +1354,7 @@ theorem gr24_sigma1_mul_sigma21 :
     rw [gr24_rel0_eq, gr24_rel1_eq]; ring]
   exact I.sub_mem (I.mul_mem_left _ (grassmannQuantumRel_mem 2 2 Λ q 0))
     (grassmannQuantumRel_mem 2 2 Λ q 1)
+
 theorem gr24_sigma1_mul_sigma22 :
     gr24Sigma1 Λ q * gr24Sigma22 Λ q = q • gr24Sigma1 Λ q := by
   let I := grassmannQuantumIdeal 2 2 Λ q
@@ -1285,6 +1367,7 @@ theorem gr24_sigma1_mul_sigma22 :
     rw [gr24_rel0_eq, gr24_rel1_eq]; ring]
   exact I.sub_mem (I.mul_mem_left _ (grassmannQuantumRel_mem 2 2 Λ q 0))
     (I.mul_mem_left _ (grassmannQuantumRel_mem 2 2 Λ q 1))
+
 theorem gr24_sigma22_mul_sigma22 : gr24Sigma22 Λ q * gr24Sigma22 Λ q = (q ^ 2) • 1 := by
   have h1 : gr24Sigma1 Λ q * gr24Sigma22 Λ q = algebraMap Λ _ q * gr24Sigma1 Λ q := by
     rw [gr24_sigma1_mul_sigma22, Algebra.smul_def]

@@ -907,7 +907,9 @@ end Curvature
 section Witnesses
 
 private theorem three_pos : (0 : ℕ) < 3 := by decide
+
 private def v0 : Fin (3 - 1) := ⟨0, by decide⟩
+
 private def v1 : Fin (3 - 1) := ⟨1, by decide⟩
 
 private def sampleCartanH : Fin 3 → Fin 3 → Fin (3 - 1) → ℝ :=

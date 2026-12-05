@@ -68,46 +68,60 @@ instance instPartialOrder : PartialOrder (ModalAlgebra.Subalgebra α) :=
 
 @[simp, grind =] lemma mem_toBooleanSubalgebra {S : ModalAlgebra.Subalgebra α} {a : α} :
     a ∈ S.toBooleanSubalgebra ↔ a ∈ S := Iff.rfl
+
 @[simp] lemma coe_toBooleanSubalgebra (S : ModalAlgebra.Subalgebra α) :
     (S.toBooleanSubalgebra : Set α) = S := rfl
+
 @[simp, grind =] lemma mem_mk {B : BooleanSubalgebra α} {hbox} {a : α} :
     a ∈ mk B hbox ↔ a ∈ B := Iff.rfl
+
 @[simp] lemma coe_mk (B : BooleanSubalgebra α) (hbox) : (mk B hbox : Set α) = B := rfl
 
 /-- Every modal subalgebra contains `⊥`. -/
 @[simp] theorem bot_mem (S : ModalAlgebra.Subalgebra α) : (⊥ : α) ∈ S :=
   S.toBooleanSubalgebra.bot_mem
+
 /-- Every modal subalgebra contains `⊤`. -/
 @[simp] theorem top_mem (S : ModalAlgebra.Subalgebra α) : (⊤ : α) ∈ S :=
   S.toBooleanSubalgebra.top_mem
+
 /-- Modal subalgebras are closed under Boolean complement. -/
 theorem compl_mem {S : ModalAlgebra.Subalgebra α} {a : α} (ha : a ∈ S) : aᶜ ∈ S :=
   S.toBooleanSubalgebra.compl_mem ha
+
 @[simp, grind =] theorem compl_mem_iff {S : ModalAlgebra.Subalgebra α} {a : α} :
     aᶜ ∈ S ↔ a ∈ S := S.toBooleanSubalgebra.compl_mem_iff
+
 /-- Modal subalgebras are closed under binary joins. -/
 theorem sup_mem {S : ModalAlgebra.Subalgebra α} {a b : α} (ha : a ∈ S) (hb : b ∈ S) :
     a ⊔ b ∈ S := S.toBooleanSubalgebra.sup_mem ha hb
+
 /-- Modal subalgebras are closed under binary meets. -/
 theorem inf_mem {S : ModalAlgebra.Subalgebra α} {a b : α} (ha : a ∈ S) (hb : b ∈ S) :
     a ⊓ b ∈ S := S.toBooleanSubalgebra.inf_mem ha hb
+
 /-- Modal subalgebras are closed under relative difference. -/
 theorem sdiff_mem {S : ModalAlgebra.Subalgebra α} {a b : α} (ha : a ∈ S) (hb : b ∈ S) :
     a \ b ∈ S := S.toBooleanSubalgebra.sdiff_mem ha hb
+
 /-- Modal subalgebras are closed under Heyting implication. -/
 theorem himp_mem {S : ModalAlgebra.Subalgebra α} {a b : α} (ha : a ∈ S) (hb : b ∈ S) :
     a ⇨ b ∈ S := S.toBooleanSubalgebra.himp_mem ha hb
+
 /-- Modal subalgebras are closed under finite `Finset.sup`. -/
 theorem finset_sup_mem {ι : Type*} (S : ModalAlgebra.Subalgebra α) (s : Finset ι) (f : ι → α)
     (hf : ∀ i ∈ s, f i ∈ S) : s.sup f ∈ S :=
   Finset.sup_mem (S : Set α) S.bot_mem (fun _ ha _ hb ↦ S.sup_mem ha hb) s f hf
+
 /-- Modal subalgebras are closed under finite `Finset.inf`. -/
 theorem finset_inf_mem {ι : Type*} (S : ModalAlgebra.Subalgebra α) (s : Finset ι) (f : ι → α)
     (hf : ∀ i ∈ s, f i ∈ S) : s.inf f ∈ S :=
   Finset.inf_mem (S : Set α) S.top_mem (fun _ ha _ hb ↦ S.inf_mem ha hb) s f hf
+
 /-- Modal subalgebras are closed under `ModalAlgebra.box`. -/
 theorem box_mem {S : ModalAlgebra.Subalgebra α} {a : α} (ha : a ∈ S) : ModalAlgebra.box a ∈ S :=
   S.box_mem' ha
+
 /-- Modal subalgebras are closed under the dual operator `ModalAlgebra.diamond`. -/
 theorem diamond_mem {S : ModalAlgebra.Subalgebra α} {a : α} (ha : a ∈ S) :
     ModalAlgebra.diamond a ∈ S := by
@@ -124,19 +138,27 @@ instance instModalAlgebraCoe (S : ModalAlgebra.Subalgebra α) : ModalAlgebra S w
   box_inf a b := Subtype.ext (ModalAlgebra.box_inf a.1 b.1)
 
 @[simp, norm_cast] lemma coe_bot (S : ModalAlgebra.Subalgebra α) : ((⊥ : S) : α) = ⊥ := rfl
+
 @[simp, norm_cast] lemma coe_top (S : ModalAlgebra.Subalgebra α) : ((⊤ : S) : α) = ⊤ := rfl
+
 @[simp, norm_cast] lemma coe_sup {S : ModalAlgebra.Subalgebra α} (a b : S) :
     ((a ⊔ b : S) : α) = (a : α) ⊔ b := rfl
+
 @[simp, norm_cast] lemma coe_inf {S : ModalAlgebra.Subalgebra α} (a b : S) :
     ((a ⊓ b : S) : α) = (a : α) ⊓ b := rfl
+
 @[simp, norm_cast] lemma coe_compl {S : ModalAlgebra.Subalgebra α} (a : S) :
     ((aᶜ : S) : α) = (a : α)ᶜ := rfl
+
 @[simp, norm_cast] lemma coe_sdiff {S : ModalAlgebra.Subalgebra α} (a b : S) :
     ((a \ b : S) : α) = (a : α) \ b := rfl
+
 @[simp, norm_cast] lemma coe_himp {S : ModalAlgebra.Subalgebra α} (a b : S) :
     ((a ⇨ b : S) : α) = (a : α) ⇨ b := rfl
+
 @[simp, norm_cast] lemma coe_box {S : ModalAlgebra.Subalgebra α} (a : S) :
     ((ModalAlgebra.box a : S) : α) = ModalAlgebra.box (a : α) := rfl
+
 @[simp, norm_cast] lemma coe_diamond {S : ModalAlgebra.Subalgebra α} (a : S) :
     ((ModalAlgebra.diamond a : S) : α) = ModalAlgebra.diamond (a : α) := by
   rw [ModalAlgebra.diamond_def, ModalAlgebra.diamond_def, coe_compl, coe_box, coe_compl]
@@ -156,8 +178,10 @@ def subtype (S : ModalAlgebra.Subalgebra α) : ModalHom S α where
 
 @[simp, grind =] lemma coe_subtype (S : ModalAlgebra.Subalgebra α) : ⇑S.subtype = Subtype.val :=
   rfl
+
 @[simp, grind =] lemma subtype_apply (S : ModalAlgebra.Subalgebra α) (a : S) :
     S.subtype a = a.1 := rfl
+
 /-- `S.subtype` is injective. -/
 theorem subtype_injective (S : ModalAlgebra.Subalgebra α) : Function.Injective S.subtype :=
   Subtype.coe_injective
@@ -169,16 +193,20 @@ def inclusion {S T : ModalAlgebra.Subalgebra α} (h : S ≤ T) : ModalHom S T wh
 
 @[simp, grind =] lemma coe_inclusion {S T : ModalAlgebra.Subalgebra α} (h : S ≤ T) :
     ⇑(inclusion h) = Set.inclusion h := rfl
+
 @[simp, grind =] lemma inclusion_apply {S T : ModalAlgebra.Subalgebra α} (h : S ≤ T) (a : S) :
     inclusion h a = ⟨a.1, h a.2⟩ := rfl
+
 /-- `ModalAlgebra.Subalgebra.inclusion h` is injective. -/
 theorem inclusion_injective {S T : ModalAlgebra.Subalgebra α} (h : S ≤ T) :
     Function.Injective (inclusion h) := Set.inclusion_injective h
 
 /-- The top modal subalgebra consisting of all elements of `α`. -/
 instance instTop : Top (ModalAlgebra.Subalgebra α) where top := ⟨⊤, fun _ ↦ trivial⟩
+
 @[simp, norm_cast] lemma coe_top_subalgebra :
     ((⊤ : ModalAlgebra.Subalgebra α) : Set α) = Set.univ := rfl
+
 @[simp] lemma mem_top {a : α} : a ∈ (⊤ : ModalAlgebra.Subalgebra α) := trivial
 
 /-- Modal isomorphism `(⊤ : ModalAlgebra.Subalgebra α) ≃ α`. -/
@@ -188,6 +216,7 @@ def topEquiv : ModalEquiv (⊤ : ModalAlgebra.Subalgebra α) α where
 
 @[simp, grind =] lemma topEquiv_apply (a : (⊤ : ModalAlgebra.Subalgebra α)) :
     topEquiv a = a.1 := rfl
+
 @[simp, grind =] lemma topEquiv_symm_apply (a : α) : topEquiv.symm a = ⟨a, trivial⟩ := rfl
 
 /-- Binary intersection of modal subalgebras. -/
@@ -197,6 +226,7 @@ instance instInf : Min (ModalAlgebra.Subalgebra α) where
 
 @[simp, norm_cast] lemma coe_inf_subalgebra (S T : ModalAlgebra.Subalgebra α) :
     ((S ⊓ T : ModalAlgebra.Subalgebra α) : Set α) = (S : Set α) ∩ T := rfl
+
 @[simp, grind =] lemma mem_inf {S T : ModalAlgebra.Subalgebra α} {a : α} :
     a ∈ S ⊓ T ↔ a ∈ S ∧ a ∈ T := Iff.rfl
 
@@ -238,6 +268,7 @@ instance instInhabited : Inhabited (ModalAlgebra.Subalgebra α) := ⟨⊤⟩
 
 /-- The modal subalgebra `ModalAlgebra.Subalgebra.closure s` generated by `s : Set α`. -/
 def closure (s : Set α) : ModalAlgebra.Subalgebra α := sInf {S : ModalAlgebra.Subalgebra α | s ⊆ S}
+
 lemma closure_def (s : Set α) :
     closure s = sInf {S : ModalAlgebra.Subalgebra α | s ⊆ S} := rfl
 
@@ -250,14 +281,18 @@ theorem mem_closure {s : Set α} {a : α} :
 /-- Every generator in `s` belongs to `ModalAlgebra.Subalgebra.closure s`. -/
 @[simp] theorem subset_closure {s : Set α} : s ⊆ closure s :=
   fun _ ha ↦ mem_closure.mpr fun _ hS ↦ hS ha
+
 /-- Elementwise form of `ModalAlgebra.Subalgebra.subset_closure`. -/
 theorem mem_closure_of_mem {s : Set α} {a : α} (ha : a ∈ s) : a ∈ closure s := subset_closure ha
+
 /-- Galois connection property of `ModalAlgebra.Subalgebra.closure`: `closure s ≤ S ↔ s ⊆ S`. -/
 @[simp, grind =] theorem closure_le {s : Set α} {S : ModalAlgebra.Subalgebra α} :
     closure s ≤ S ↔ s ⊆ S := ⟨subset_closure.trans, fun h ↦ sInf_le h⟩
+
 /-- Monotonicity of `ModalAlgebra.Subalgebra.closure`. -/
 theorem closure_mono {s t : Set α} (hst : s ⊆ t) : closure s ≤ closure t :=
   closure_le.mpr (hst.trans subset_closure)
+
 /-- Closing an already-closed modal subalgebra returns itself. -/
 @[simp] theorem closure_eq (S : ModalAlgebra.Subalgebra α) : closure (S : Set α) = S :=
   le_antisymm (closure_le.mpr Set.Subset.rfl) subset_closure
@@ -288,6 +323,7 @@ def comap (f : ModalHom α β) (T : ModalAlgebra.Subalgebra β) : ModalAlgebra.S
 
 @[simp, norm_cast] lemma coe_comap (f : ModalHom α β) (T : ModalAlgebra.Subalgebra β) :
     (T.comap f : Set α) = f ⁻¹' T := rfl
+
 @[simp, grind =] lemma mem_comap {f : ModalHom α β} {T : ModalAlgebra.Subalgebra β} {a : α} :
     a ∈ T.comap f ↔ f a ∈ T := Iff.rfl
 
@@ -298,6 +334,7 @@ def map (f : ModalHom α β) (S : ModalAlgebra.Subalgebra α) : ModalAlgebra.Sub
 
 @[simp, norm_cast] lemma coe_map (f : ModalHom α β) (S : ModalAlgebra.Subalgebra α) :
     (S.map f : Set β) = f '' S := rfl
+
 @[simp, grind =] lemma mem_map {f : ModalHom α β} {S : ModalAlgebra.Subalgebra α} {b : β} :
     b ∈ S.map f ↔ ∃ a ∈ S, f a = b := Iff.rfl
 
@@ -323,6 +360,7 @@ def range (f : ModalHom α β) : ModalAlgebra.Subalgebra β :=
     box_mem' := by rintro _ ⟨a, rfl⟩; exact ⟨ModalAlgebra.box a, map_box f a⟩ }
 
 @[simp, norm_cast] lemma coe_range (f : ModalHom α β) : (f.range : Set β) = Set.range f := rfl
+
 @[simp, grind =] lemma mem_range {f : ModalHom α β} {b : β} : b ∈ f.range ↔ ∃ a : α, f a = b :=
   Iff.rfl
 
@@ -337,6 +375,7 @@ def rangeRestrict (f : ModalHom α β) : ModalHom α f.range where
 
 @[simp, grind =] lemma coe_rangeRestrict_apply (f : ModalHom α β) (a : α) :
     (f.rangeRestrict a : β) = f a := rfl
+
 /-- `f.rangeRestrict` is surjective onto `f.range`. -/
 theorem rangeRestrict_surjective (f : ModalHom α β) : Function.Surjective f.rangeRestrict := by
   rintro ⟨_, ⟨a, rfl⟩⟩; exact ⟨a, rfl⟩
@@ -508,25 +547,33 @@ def MemSet (V : GeneralFrame R) (A : Set W) : Prop := ComplexAlgebra.ofSet (R :=
 
 @[simp, grind =] lemma memSet_iff {V : GeneralFrame R} {A : Set W} :
     V.MemSet A ↔ ComplexAlgebra.ofSet (R := R) A ∈ V := Iff.rfl
+
 /-- Every general frame contains the empty set. -/
 theorem empty_memSet (V : GeneralFrame R) : V.MemSet ∅ := V.bot_mem
+
 /-- Every general frame contains `Set.univ`. -/
 theorem univ_memSet (V : GeneralFrame R) : V.MemSet Set.univ := V.top_mem
+
 /-- Admissible subsets are closed under set complement. -/
 theorem compl_memSet {V : GeneralFrame R} {A : Set W} (hA : V.MemSet A) : V.MemSet Aᶜ :=
   V.compl_mem hA
+
 /-- Admissible subsets are closed under binary union. -/
 theorem union_memSet {V : GeneralFrame R} {A B : Set W} (hA : V.MemSet A) (hB : V.MemSet B) :
     V.MemSet (A ∪ B) := V.sup_mem hA hB
+
 /-- Admissible subsets are closed under binary intersection. -/
 theorem inter_memSet {V : GeneralFrame R} {A B : Set W} (hA : V.MemSet A) (hB : V.MemSet B) :
     V.MemSet (A ∩ B) := V.inf_mem hA hB
+
 /-- Admissible subsets are closed under set difference. -/
 theorem sdiff_memSet {V : GeneralFrame R} {A B : Set W} (hA : V.MemSet A) (hB : V.MemSet B) :
     V.MemSet (A \ B) := V.sdiff_mem hA hB
+
 /-- Admissible subsets are closed under `boxRel R`. -/
 theorem boxRel_memSet {V : GeneralFrame R} {A : Set W} (hA : V.MemSet A) :
     V.MemSet (boxRel R A) := V.box_mem hA
+
 /-- Admissible subsets are closed under `diamondRel R`. -/
 theorem diamondRel_memSet {V : GeneralFrame R} {A : Set W} (hA : V.MemSet A) :
     V.MemSet (diamondRel R A) := by
@@ -594,6 +641,7 @@ def AlgebraValid (α : Type*) [ModalAlgebra α] {P : Type*} (φ : UnimodalFormul
 
 lemma algebraValid_def (α : Type*) [ModalAlgebra α] {P : Type*} (φ : UnimodalFormula P) :
     AlgebraValid α φ = ∀ v : P → α, evalModalAlgebra v φ = ⊤ := rfl
+
 @[simp, grind =] lemma algebraValid_iff {α : Type*} [ModalAlgebra α] {P : Type*}
     {φ : UnimodalFormula P} : AlgebraValid α φ ↔ ∀ v : P → α, evalModalAlgebra v φ = ⊤ := Iff.rfl
 
@@ -605,6 +653,7 @@ def GeneralFrameValid {W P : Type*} {R : W → W → Prop} (V : KripkeFrame.Gene
 lemma generalFrameValid_def {W P : Type*} {R : W → W → Prop} (V : KripkeFrame.GeneralFrame R)
     (φ : UnimodalFormula P) : GeneralFrameValid V φ =
       ∀ v : P → Set W, (∀ p, V.MemSet (v p)) → ∀ w : W, satisfies R v w φ := rfl
+
 @[simp, grind =] lemma generalFrameValid_iff {W P : Type*} {R : W → W → Prop}
     {V : KripkeFrame.GeneralFrame R} {φ : UnimodalFormula P} :
     GeneralFrameValid V φ ↔
@@ -730,8 +779,10 @@ end IsSetPartition
 /-- `IsPartitionRefinement Q P` states that every element of `P` is a union of a subcollection of
 elements of `Q`. -/
 def IsPartitionRefinement (Q P : Set (Set W)) : Prop := ∀ A ∈ P, ∃ 𝒬 ⊆ Q, A = ⋃₀ 𝒬
+
 lemma isPartitionRefinement_def (Q P : Set (Set W)) :
     IsPartitionRefinement Q P = ∀ A ∈ P, ∃ 𝒬 ⊆ Q, A = ⋃₀ 𝒬 := rfl
+
 @[simp, grind =] lemma isPartitionRefinement_iff {Q P : Set (Set W)} :
     IsPartitionRefinement Q P ↔ ∀ A ∈ P, ∃ 𝒬 ⊆ Q, A = ⋃₀ 𝒬 := Iff.rfl
 
@@ -775,8 +826,10 @@ theorem isPartitionRefinement_iff_forall_subset {Q P : Set (Set W)} {U : Set W}
 to some $b \in B$ ($A, B \in P$), every $a' \in A$ relates to some $b' \in B$. -/
 def IsRTuned (R : W → W → Prop) (P : Set (Set W)) : Prop :=
   ∀ A ∈ P, ∀ B ∈ P, (∃ a ∈ A, ∃ b ∈ B, R a b) → ∀ a ∈ A, ∃ b ∈ B, R a b
+
 lemma isRTuned_def (R : W → W → Prop) (P : Set (Set W)) :
     IsRTuned R P = ∀ A ∈ P, ∀ B ∈ P, (∃ a ∈ A, ∃ b ∈ B, R a b) → ∀ a ∈ A, ∃ b ∈ B, R a b := rfl
+
 @[simp, grind =] lemma isRTuned_iff {R : W → W → Prop} {P : Set (Set W)} :
     IsRTuned R P ↔ ∀ A ∈ P, ∀ B ∈ P, (∃ a ∈ A, ∃ b ∈ B, R a b) → ∀ a ∈ A, ∃ b ∈ B, R a b :=
   Iff.rfl
@@ -1072,8 +1125,10 @@ theorem IsSetPartition.blockOf_surjective {Q : Set (Set W)} (hQpart : IsSetParti
 `quotientRel R Q A B ↔ ∃ a ∈ A.1, ∃ b ∈ B.1, R a b`. -/
 def IsRTuned.quotientRel (R : W → W → Prop) (Q : Set (Set W)) (A B : Q) : Prop :=
   ∃ a ∈ A.1, ∃ b ∈ B.1, R a b
+
 lemma IsRTuned.quotientRel_def (R : W → W → Prop) (Q : Set (Set W)) (A B : Q) :
     IsRTuned.quotientRel R Q A B = ∃ a ∈ A.1, ∃ b ∈ B.1, R a b := rfl
+
 @[simp, grind =] lemma IsRTuned.quotientRel_iff {Q : Set (Set W)} {A B : Q} :
     IsRTuned.quotientRel R Q A B ↔ ∃ a ∈ A.1, ∃ b ∈ B.1, R a b := Iff.rfl
 

@@ -370,6 +370,7 @@ over `ℝ` and `Complex.I` over `ℂ`. -/
 def rclikePhaseUnit (𝕜 : Type*) [RCLike 𝕜] : 𝕜 := ((1 - ‖(RCLike.I : 𝕜)‖ : ℝ) : 𝕜) + RCLike.I
 
 @[simp] theorem rclikePhaseUnit_real : rclikePhaseUnit ℝ = 1 := by simp [rclikePhaseUnit]
+
 @[simp] theorem rclikePhaseUnit_complex : rclikePhaseUnit ℂ = Complex.I := by simp [rclikePhaseUnit]
 
 private lemma rclikePhaseUnit_cases (𝕜 : Type*) [RCLike 𝕜] :

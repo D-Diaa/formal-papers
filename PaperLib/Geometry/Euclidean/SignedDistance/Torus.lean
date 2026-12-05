@@ -89,11 +89,13 @@ local notation "E3" => EuclideanSpace ℝ (Fin 3)
 
 private lemma inner_fin3 (u v : E3) : ⟪u, v⟫ = u 0 * v 0 + u 1 * v 1 + u 2 * v 2 := by
   rw [PiLp.inner_apply, Fin.sum_univ_three]; simp only [RCLike.inner_apply, conj_trivial]; ring
+
 private lemma norm_eq_one_of_sq_sum_eq_one {u : E3} (h : u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 = 1) :
     ‖u‖ = 1 := by
   have hsq : ‖u‖ ^ 2 = 1 := by
     rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]; simpa [Real.norm_eq_abs, sq_abs] using h
   nlinarith [norm_nonneg u]
+
 private lemma ext_fin3 {u v : E3} (h0 : u 0 = v 0) (h1 : u 1 = v 1) (h2 : u 2 = v 2) : u = v := by
   ext i; fin_cases i; exacts [h0, h1, h2]
 
@@ -115,8 +117,10 @@ private lemma exists_angle_mem_Icc_pi {a b L : ℝ} (hL : 0 ≤ L) (hab : a ^ 2 
 private noncomputable def clmFin3 (L0 L1 L2 : E3 →L[ℝ] ℝ) : E3 →L[ℝ] E3 :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 ↦ ℝ)).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi ![L0, L1, L2])
+
 private lemma clmFin3_apply (L0 L1 L2 : E3 →L[ℝ] ℝ) (v : E3) (i : Fin 3) :
     clmFin3 L0 L1 L2 v i = ![L0, L1, L2] i v := rfl
+
 private lemma hasFDerivAt_fin3 {f : E3 → E3} {L0 L1 L2 : E3 →L[ℝ] ℝ} {x : E3}
     (h0 : HasFDerivAt (fun z ↦ f z 0) L0 x) (h1 : HasFDerivAt (fun z ↦ f z 1) L1 x)
     (h2 : HasFDerivAt (fun z ↦ f z 2) L2 x) : HasFDerivAt f (clmFin3 L0 L1 L2) x := by
@@ -124,6 +128,7 @@ private lemma hasFDerivAt_fin3 {f : E3 → E3} {L0 L1 L2 : E3 →L[ℝ] ℝ} {x 
   rw [hasFDerivWithinAt_univ, show PiLp.proj 2 (fun _ : Fin 3 ↦ ℝ) i ∘L clmFin3 L0 L1 L2 =
     ![L0, L1, L2] i from by ext v; fin_cases i <;> rfl]
   fin_cases i; exacts [h0, h1, h2]
+
 private lemma hasFDerivAt_div {f g : E3 → ℝ} {f' g' : E3 →L[ℝ] ℝ} {x : E3}
     (hf : HasFDerivAt f f' x) (hg : HasFDerivAt g g' x) (hx : g x ≠ 0) :
     HasFDerivAt (fun z ↦ f z / g z) ((g x)⁻¹ • f' - (f x / g x ^ 2) • g') x := by
@@ -140,8 +145,10 @@ private lemma trace_fin3 (A : E3 →L[ℝ] E3) :
   simp only [Matrix.diag_apply, LinearMap.toMatrix_apply, ContinuousLinearMap.coe_coe, b,
     OrthonormalBasis.coe_toBasis, OrthonormalBasis.coe_toBasis_repr_apply,
     EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_repr]
+
 private lemma single_apply_fin3 (i j : Fin 3) :
     (EuclideanSpace.single i (1 : ℝ)) j = if j = i then 1 else 0 := by simp [EuclideanSpace.single]
+
 private lemma det_and_trace_of_orthonormal_eigenvectors (T : E3 →ₗ[ℝ] E3) (v : Fin 3 → E3)
     (μ : Fin 3 → ℝ) (hv : Orthonormal ℝ v) (hT : ∀ i, T (v i) = μ i • v i) :
     LinearMap.det T = μ 0 * μ 1 * μ 2 ∧ LinearMap.trace ℝ E3 T = μ 0 + μ 1 + μ 2 := by
@@ -162,32 +169,44 @@ section TorusSignedDist
 
 /-- Cylindrical distance $\rho(x) = \sqrt{x_0^2 + x_1^2}$ from the $e_2$-axis in $\mathbb{R}^3$. -/
 noncomputable def torusCylRadius (x : E3) : ℝ := Real.sqrt (x 0 ^ 2 + x 1 ^ 2)
+
 lemma torusCylRadius_def (x : E3) : torusCylRadius x = Real.sqrt (x 0 ^ 2 + x 1 ^ 2) := by rfl
+
 @[simp] lemma torusCylRadius_nonneg (x : E3) : 0 ≤ torusCylRadius x := Real.sqrt_nonneg _
+
 @[simp, grind =] lemma torusCylRadius_zero : torusCylRadius 0 = 0 := by simp [torusCylRadius_def]
+
 @[simp, grind =] lemma torusCylRadius_sq (x : E3) :
     torusCylRadius x ^ 2 = x 0 ^ 2 + x 1 ^ 2 := Real.sq_sqrt (by positivity)
+
 lemma torusCylRadius_pos_iff (x : E3) : 0 < torusCylRadius x ↔ 0 < x 0 ^ 2 + x 1 ^ 2 :=
   Real.sqrt_pos
 
 /-- Distance $s_R(x) = \sqrt{(\rho(x) - R)^2 + x_2^2}$ from the core circle of radius $R$. -/
 noncomputable def torusTubeRadius (R : ℝ) (x : E3) : ℝ :=
   Real.sqrt ((torusCylRadius x - R) ^ 2 + x 2 ^ 2)
+
 lemma torusTubeRadius_def (R : ℝ) (x : E3) :
     torusTubeRadius R x = Real.sqrt ((torusCylRadius x - R) ^ 2 + x 2 ^ 2) := by rfl
+
 @[simp] lemma torusTubeRadius_nonneg (R : ℝ) (x : E3) :
     0 ≤ torusTubeRadius R x := Real.sqrt_nonneg _
+
 @[simp, grind =] lemma torusTubeRadius_sq (R : ℝ) (x : E3) :
     torusTubeRadius R x ^ 2 = (torusCylRadius x - R) ^ 2 + x 2 ^ 2 := Real.sq_sqrt (by positivity)
+
 lemma torusTubeRadius_pos_iff (R : ℝ) (x : E3) :
     0 < torusTubeRadius R x ↔ 0 < (torusCylRadius x - R) ^ 2 + x 2 ^ 2 := Real.sqrt_pos
 
 /-- Signed distance $\phi_{R, r}(x) = \sqrt{(\rho(x) - R)^2 + x_2^2} - r$ to $T_{R, r}$. -/
 noncomputable def torusSignedDist (R r : ℝ) (x : E3) : ℝ := torusTubeRadius R x - r
+
 lemma torusSignedDist_def (R r : ℝ) (x : E3) :
     torusSignedDist R r x = torusTubeRadius R x - r := by rfl
+
 @[simp, grind =] lemma torusSignedDist_add_minor (R r : ℝ) (x : E3) :
     torusSignedDist R r x + r = torusTubeRadius R x := by rw [torusSignedDist_def, sub_add_cancel]
+
 lemma torusSignedDist_eq_zero_iff (R r : ℝ) (x : E3) :
     torusSignedDist R r x = 0 ↔ torusTubeRadius R x = r := sub_eq_zero
 
@@ -195,32 +214,40 @@ lemma torusSignedDist_eq_zero_iff (R r : ℝ) (x : E3) :
 $((R + r\cos\eta)\cos\theta,\; (R + r\cos\eta)\sin\theta,\; r\sin\eta)$. -/
 noncomputable def torusParam (R r θ η : ℝ) : E3 := WithLp.toLp 2
   ![(R + r * Real.cos η) * Real.cos θ, (R + r * Real.cos η) * Real.sin θ, r * Real.sin η]
+
 lemma torusParam_def (R r θ η : ℝ) : torusParam R r θ η = WithLp.toLp 2
     ![(R + r * Real.cos η) * Real.cos θ, (R + r * Real.cos η) * Real.sin θ, r * Real.sin η] := by
   rfl
+
 @[simp, grind =] lemma torusParam_apply_zero (R r θ η : ℝ) :
     torusParam R r θ η 0 = (R + r * Real.cos η) * Real.cos θ := by rfl
+
 @[simp, grind =] lemma torusParam_apply_one (R r θ η : ℝ) :
     torusParam R r θ η 1 = (R + r * Real.cos η) * Real.sin θ := by rfl
+
 @[simp, grind =] lemma torusParam_apply_two (R r θ η : ℝ) :
     torusParam R r θ η 2 = r * Real.sin η := by rfl
+
 /-- Cylindrical radius along `torusParam R r θ η` whenever $R + r\cos\eta \ge 0$. -/
 theorem torusCylRadius_torusParam {R r θ η : ℝ} (hρ : 0 ≤ R + r * Real.cos η) :
     torusCylRadius (torusParam R r θ η) = R + r * Real.cos η := by
   rw [torusCylRadius_def, torusParam_apply_zero, torusParam_apply_one,
     show ((R + r * Real.cos η) * Real.cos θ) ^ 2 + ((R + r * Real.cos η) * Real.sin θ) ^ 2 =
       (R + r * Real.cos η) ^ 2 by nlinarith [Real.cos_sq_add_sin_sq θ], Real.sqrt_sq hρ]
+
 /-- Tube radius along `torusParam R r θ η` whenever $r \ge 0$ and $R + r\cos\eta \ge 0$. -/
 theorem torusTubeRadius_torusParam {R r θ η : ℝ} (hr : 0 ≤ r) (hρ : 0 ≤ R + r * Real.cos η) :
     torusTubeRadius R (torusParam R r θ η) = r := by
   rw [torusTubeRadius_def, torusCylRadius_torusParam hρ, torusParam_apply_two, add_sub_cancel_left,
     show (r * Real.cos η) ^ 2 + (r * Real.sin η) ^ 2 = r ^ 2 by
       nlinarith [Real.cos_sq_add_sin_sq η], Real.sqrt_sq hr]
+
 /-- Signed distance along the parallel torus `torusParam R (r + h) θ η`. -/
 theorem torusSignedDist_torusParam {R r h θ η : ℝ} (hrh : 0 ≤ r + h)
     (hρ : 0 ≤ R + (r + h) * Real.cos η) :
     torusSignedDist R r (torusParam R (r + h) θ η) = h := by
   rw [torusSignedDist_def, torusTubeRadius_torusParam hrh hρ]; ring
+
 /-- Every point of `torusParam R r θ η` lies on $\{\phi_{R, r} = 0\}$ whenever $0 \le r \le R$. -/
 theorem torusSignedDist_torusParam_zero {R r θ η : ℝ} (hr : 0 ≤ r) (hR : r ≤ R) :
     torusSignedDist R r (torusParam R r θ η) = 0 := by
@@ -229,30 +256,39 @@ theorem torusSignedDist_torusParam_zero {R r θ η : ℝ} (hr : 0 ≤ r) (hR : r
 
 /-- Point on the parallel torus at signed offset $h$: `torusParam R (r + h) θ η`. -/
 noncomputable def torusPoint (R r h θ η : ℝ) : E3 := torusParam R (r + h) θ η
+
 lemma torusPoint_def (R r h θ η : ℝ) :
     torusPoint R r h θ η = torusParam R (r + h) θ η := by rfl
+
 @[simp, grind =] lemma torusPoint_zero (R r θ η : ℝ) :
     torusPoint R r 0 θ η = torusParam R r θ η := by rw [torusPoint_def, add_zero]
+
 @[simp, grind =] lemma torusPoint_apply_zero (R r h θ η : ℝ) :
     torusPoint R r h θ η 0 = (R + (r + h) * Real.cos η) * Real.cos θ := by rfl
+
 @[simp, grind =] lemma torusPoint_apply_one (R r h θ η : ℝ) :
     torusPoint R r h θ η 1 = (R + (r + h) * Real.cos η) * Real.sin θ := by rfl
+
 @[simp, grind =] lemma torusPoint_apply_two (R r h θ η : ℝ) :
     torusPoint R r h θ η 2 = (r + h) * Real.sin η := by rfl
 
 /-- Open sub-focal domain of $T_{R, r}$, complementing $\{\rho = 0\}$ and $\{s_R = 0\}$. -/
 def torusSubfocalDomain (R r : ℝ) : Set E3 :=
   {x | 0 < torusCylRadius x ∧ -r < torusSignedDist R r x}
+
 lemma torusSubfocalDomain_def (R r : ℝ) :
     torusSubfocalDomain R r = {x | 0 < torusCylRadius x ∧ -r < torusSignedDist R r x} := by rfl
+
 @[grind =] lemma mem_torusSubfocalDomain_iff {R r : ℝ} {x : E3} :
     x ∈ torusSubfocalDomain R r ↔ 0 < torusCylRadius x ∧ 0 < torusTubeRadius R x := by
   rw [torusSubfocalDomain_def, Set.mem_ofPred_eq, torusSignedDist_def]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, by linarith⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, by linarith⟩⟩
+
 private lemma torusParam_mem_subfocal {R r s θ η : ℝ} (hs : 0 < s)
     (hρ : 0 < R + s * Real.cos η) : torusParam R s θ η ∈ torusSubfocalDomain R r := by
   rw [mem_torusSubfocalDomain_iff, torusCylRadius_torusParam hρ.le,
     torusTubeRadius_torusParam hs.le hρ.le]; exact ⟨hρ, hs⟩
+
 /-- The sub-focal domain `torusSubfocalDomain R r` is open in $\mathbb{R}^3$. -/
 theorem isOpen_torusSubfocalDomain (R r : ℝ) : IsOpen (torusSubfocalDomain R r) := by
   have hρc : Continuous torusCylRadius :=
@@ -263,6 +299,7 @@ theorem isOpen_torusSubfocalDomain (R r : ℝ) : IsOpen (torusSubfocalDomain R r
   rw [show torusSubfocalDomain R r = (torusCylRadius ⁻¹' Ioi 0) ∩ (torusTubeRadius R ⁻¹' Ioi 0)
     from by ext x; simp [mem_torusSubfocalDomain_iff]]
   exact (isOpen_Ioi.preimage hρc).inter (isOpen_Ioi.preimage hsc)
+
 /-- Every open tube $\{x \mid |\phi_{R, r}(x)| < r_0\}$ with $r_0 \le r$ and $r + r_0 \le R$ is
 contained in `torusSubfocalDomain R r`. -/
 theorem openTube_subset_torusSubfocalDomain {R r r₀ : ℝ} (hr₀ : r₀ ≤ r) (hR : r + r₀ ≤ R) :
@@ -272,6 +309,7 @@ theorem openTube_subset_torusSubfocalDomain {R r r₀ : ℝ} (hr₀ : r₀ ≤ r
     rw [← sq_le_sq₀ (abs_nonneg _) (torusTubeRadius_nonneg R x), sq_abs, torusTubeRadius_sq]
     linarith [sq_nonneg (x 2)]
   exact mem_torusSubfocalDomain_iff.mpr ⟨by linarith [(abs_le.mp hdiff).1], by linarith⟩
+
 /-- Every parallel-torus point `torusPoint R r h θ η` with $|h| < r$ and $r + |h| < R$ lies in
 `torusSubfocalDomain R r` with signed distance $h$. -/
 theorem torusPoint_mem_torusSubfocalDomain {R r h : ℝ} (hh : |h| < r) (hR : r + |h| < R)
@@ -295,12 +333,14 @@ theorem image_torusParam_Icc_pi_eq_zeroLevel {R r : ℝ} (hr : 0 ≤ r) (hR : r 
       exists_angle_mem_Icc_pi (torusCylRadius_nonneg x) (torusCylRadius_sq x).symm
     exact ⟨(θ, η), ⟨hθ, hη⟩, ext_fin3 (by simp [hρ_eq, hcosθ]) (by simp [hρ_eq, hsinθ]) hsinη⟩
   · rintro ⟨⟨θ, η⟩, -, rfl⟩; exact torusSignedDist_torusParam_zero hr hR
+
 /-- The zero level set $\{\phi_{R, r} = 0\}$ equals `range (Function.uncurry (torusParam R r))`
 whenever $0 \le r \le R$. -/
 theorem image_torusParam_eq_zeroLevel {R r : ℝ} (hr : 0 ≤ r) (hR : r ≤ R) :
     {x | torusSignedDist R r x = 0} = range (Function.uncurry (torusParam R r)) := by
   refine Subset.antisymm ?_ (by rintro _ ⟨⟨θ, η⟩, rfl⟩; exact torusSignedDist_torusParam_zero hr hR)
   rw [image_torusParam_Icc_pi_eq_zeroLevel hr hR]; exact image_subset_range _ _
+
 /-- The revolution torus $\{\phi_{R, r} = 0\}$ is compact whenever $0 \le r \le R$. -/
 theorem isCompact_torusZeroLevel {R r : ℝ} (hr : 0 ≤ r) (hR : r ≤ R) :
     IsCompact {x | torusSignedDist R r x = 0} := by
@@ -313,6 +353,7 @@ theorem isCompact_torusZeroLevel {R r : ℝ} (hr : 0 ≤ r) (hR : r ≤ R) :
   · exact hrad.mul (Real.continuous_cos.comp continuous_fst)
   · exact hrad.mul (Real.continuous_sin.comp continuous_fst)
   · exact continuous_const.mul (Real.continuous_sin.comp continuous_snd)
+
 /-- The revolution torus $\{\phi_{R, r} = 0\}$ is nonempty whenever $0 \le r \le R$. -/
 theorem nonempty_torusZeroLevel {R r : ℝ} (hr : 0 ≤ r) (hR : r ≤ R) :
     {x | torusSignedDist R r x = 0}.Nonempty :=
@@ -330,14 +371,18 @@ noncomputable def torusUnitNormal (R : ℝ) (x : E3) : E3 :=
   WithLp.toLp 2 ![(torusCylRadius x - R) * x 0 / (torusCylRadius x * torusTubeRadius R x),
     (torusCylRadius x - R) * x 1 / (torusCylRadius x * torusTubeRadius R x),
     x 2 / torusTubeRadius R x]
+
 lemma torusUnitNormal_def (R : ℝ) (x : E3) : torusUnitNormal R x =
     WithLp.toLp 2 ![(torusCylRadius x - R) * x 0 / (torusCylRadius x * torusTubeRadius R x),
       (torusCylRadius x - R) * x 1 / (torusCylRadius x * torusTubeRadius R x),
       x 2 / torusTubeRadius R x] := by rfl
+
 @[simp, grind =] lemma torusUnitNormal_apply_zero (R : ℝ) (x : E3) : torusUnitNormal R x 0 =
     (torusCylRadius x - R) * x 0 / (torusCylRadius x * torusTubeRadius R x) := by rfl
+
 @[simp, grind =] lemma torusUnitNormal_apply_one (R : ℝ) (x : E3) : torusUnitNormal R x 1 =
     (torusCylRadius x - R) * x 1 / (torusCylRadius x * torusTubeRadius R x) := by rfl
+
 @[simp, grind =] lemma torusUnitNormal_apply_two (R : ℝ) (x : E3) :
     torusUnitNormal R x 2 = x 2 / torusTubeRadius R x := by rfl
 
@@ -345,13 +390,17 @@ lemma torusUnitNormal_def (R : ℝ) (x : E3) : torusUnitNormal R x =
 $\hat{\boldsymbol{\theta}}(x) = \rho(x)^{-1}(-x_1, x_0, 0)$. -/
 noncomputable def torusUnitToroidal (x : E3) : E3 :=
   WithLp.toLp 2 ![-x 1 / torusCylRadius x, x 0 / torusCylRadius x, 0]
+
 lemma torusUnitToroidal_def (x : E3) :
     torusUnitToroidal x =
       WithLp.toLp 2 ![-x 1 / torusCylRadius x, x 0 / torusCylRadius x, 0] := by rfl
+
 @[simp, grind =] lemma torusUnitToroidal_apply_zero (x : E3) :
     torusUnitToroidal x 0 = -x 1 / torusCylRadius x := by rfl
+
 @[simp, grind =] lemma torusUnitToroidal_apply_one (x : E3) :
     torusUnitToroidal x 1 = x 0 / torusCylRadius x := by rfl
+
 @[simp, grind =] lemma torusUnitToroidal_apply_two (x : E3) :
     torusUnitToroidal x 2 = 0 := by rfl
 
@@ -361,14 +410,18 @@ noncomputable def torusUnitPoloidal (R : ℝ) (x : E3) : E3 :=
   WithLp.toLp 2 ![-(x 2 * x 0) / (torusCylRadius x * torusTubeRadius R x),
     -(x 2 * x 1) / (torusCylRadius x * torusTubeRadius R x),
     (torusCylRadius x - R) / torusTubeRadius R x]
+
 lemma torusUnitPoloidal_def (R : ℝ) (x : E3) : torusUnitPoloidal R x =
     WithLp.toLp 2 ![-(x 2 * x 0) / (torusCylRadius x * torusTubeRadius R x),
       -(x 2 * x 1) / (torusCylRadius x * torusTubeRadius R x),
       (torusCylRadius x - R) / torusTubeRadius R x] := by rfl
+
 @[simp, grind =] lemma torusUnitPoloidal_apply_zero (R : ℝ) (x : E3) :
     torusUnitPoloidal R x 0 = -(x 2 * x 0) / (torusCylRadius x * torusTubeRadius R x) := by rfl
+
 @[simp, grind =] lemma torusUnitPoloidal_apply_one (R : ℝ) (x : E3) :
     torusUnitPoloidal R x 1 = -(x 2 * x 1) / (torusCylRadius x * torusTubeRadius R x) := by rfl
+
 @[simp, grind =] lemma torusUnitPoloidal_apply_two (R : ℝ) (x : E3) :
     torusUnitPoloidal R x 2 = (torusCylRadius x - R) / torusTubeRadius R x := by rfl
 
@@ -377,20 +430,24 @@ private lemma contDiffAt_torusCylRadius {x : E3} (hρ : 0 < torusCylRadius x) :
   (((contDiffAt_piLp_apply (𝕜 := ℝ) (n := ⊤) 2 (i := 0)).pow 2).add
     ((contDiffAt_piLp_apply (𝕜 := ℝ) (n := ⊤) 2 (i := 1)).pow 2)).sqrt
       ((torusCylRadius_pos_iff x).mp hρ).ne'
+
 private lemma contDiffAt_torusTubeRadius {R : ℝ} {x : E3} (hρ : 0 < torusCylRadius x)
     (hs : 0 < torusTubeRadius R x) : ContDiffAt ℝ ⊤ (torusTubeRadius R) x :=
   ((((contDiffAt_torusCylRadius hρ).sub contDiffAt_const).pow 2).add
     ((contDiffAt_piLp_apply (𝕜 := ℝ) (n := ⊤) 2 (i := 2)).pow 2)).sqrt
       ((torusTubeRadius_pos_iff R x).mp hs).ne'
+
 /-- `torusCylRadius` is real-analytic (`ContDiffOn ℝ ⊤`) on `torusSubfocalDomain R r`. -/
 theorem contDiffOn_torusCylRadius (R r : ℝ) :
     ContDiffOn ℝ ⊤ torusCylRadius (torusSubfocalDomain R r) := fun _ hx ↦
   (contDiffAt_torusCylRadius (mem_torusSubfocalDomain_iff.mp hx).1).contDiffWithinAt
+
 /-- `torusTubeRadius R` is real-analytic (`ContDiffOn ℝ ⊤`) on `torusSubfocalDomain R r`. -/
 theorem contDiffOn_torusTubeRadius (R r : ℝ) :
     ContDiffOn ℝ ⊤ (torusTubeRadius R) (torusSubfocalDomain R r) := fun _ hx ↦
   let ⟨hρ, hs⟩ := mem_torusSubfocalDomain_iff.mp hx
   (contDiffAt_torusTubeRadius hρ hs).contDiffWithinAt
+
 /-- `torusSignedDist R r` is real-analytic (`ContDiffOn ℝ ⊤`) on `torusSubfocalDomain R r`. -/
 theorem contDiffOn_torusSignedDist (R r : ℝ) :
     ContDiffOn ℝ ⊤ (torusSignedDist R r) (torusSubfocalDomain R r) :=
@@ -403,6 +460,7 @@ private lemma contDiffWithinAt_div_ρs {R r : ℝ} {x : E3} {f : E3 → ℝ}
   have ⟨hρ, hs⟩ := mem_torusSubfocalDomain_iff.mp hx
   exact (hf.div ((contDiffAt_torusCylRadius hρ).mul (contDiffAt_torusTubeRadius hρ hs))
     (mul_ne_zero hρ.ne' hs.ne')).contDiffWithinAt
+
 /-- `torusUnitNormal R` is real-analytic (`ContDiffOn ℝ ⊤`) on `torusSubfocalDomain R r`. -/
 theorem contDiffOn_torusUnitNormal (R r : ℝ) :
     ContDiffOn ℝ ⊤ (torusUnitNormal R) (torusSubfocalDomain R r) := by
@@ -414,6 +472,7 @@ theorem contDiffOn_torusUnitNormal (R r : ℝ) :
   · exact contDiffWithinAt_div_ρs hx
       (((contDiffAt_torusCylRadius hρ).sub contDiffAt_const).mul (contDiffAt_piLp_apply 2))
   · exact ((contDiffAt_piLp_apply 2).div (contDiffAt_torusTubeRadius hρ hs) hs.ne').contDiffWithinAt
+
 /-- `torusUnitToroidal` is real-analytic (`ContDiffOn ℝ ⊤`) on `torusSubfocalDomain R r`. -/
 theorem contDiffOn_torusUnitToroidal (R r : ℝ) :
     ContDiffOn ℝ ⊤ torusUnitToroidal (torusSubfocalDomain R r) := by
@@ -423,6 +482,7 @@ theorem contDiffOn_torusUnitToroidal (R r : ℝ) :
   · exact ((contDiffAt_piLp_apply 2).neg.div (contDiffAt_torusCylRadius hρ) hρ.ne').contDiffWithinAt
   · exact ((contDiffAt_piLp_apply 2).div (contDiffAt_torusCylRadius hρ) hρ.ne').contDiffWithinAt
   · exact contDiffWithinAt_const
+
 /-- `torusUnitPoloidal R` is real-analytic (`ContDiffOn ℝ ⊤`) on `torusSubfocalDomain R r`. -/
 theorem contDiffOn_torusUnitPoloidal (R r : ℝ) :
     ContDiffOn ℝ ⊤ (torusUnitPoloidal R) (torusSubfocalDomain R r) := by
@@ -445,6 +505,7 @@ private lemma hasFDerivAt_torusCylRadius {x : E3} (hρ : 0 < torusCylRadius x) :
   · ext z; rfl
   · ext v; simp only [PiLp.proj_apply, add_apply, smul_apply, smul_eq_mul, ← torusCylRadius_def]
     field_simp [hρ.ne']; ring
+
 private lemma hasFDerivAt_torusTubeRadius {R : ℝ} {x : E3} (hρ : 0 < torusCylRadius x)
     (hs : 0 < torusTubeRadius R x) :
     HasFDerivAt (torusTubeRadius R) (InnerProductSpace.toDual ℝ _ (torusUnitNormal R x)) x := by
@@ -457,16 +518,19 @@ private lemma hasFDerivAt_torusTubeRadius {R : ℝ} {x : E3} (hρ : 0 < torusCyl
     simp only [PiLp.proj_apply, add_apply, smul_apply, smul_eq_mul, torusUnitNormal_apply_zero,
       torusUnitNormal_apply_one, torusUnitNormal_apply_two, ← torusTubeRadius_def]
     field_simp [hρ.ne', hs.ne']; ring
+
 /-- Exact gradient of `torusSignedDist R r` on `torusSubfocalDomain R r`:
 $\nabla \phi_{R, r}(x) = \mathbf{n}(x)$. -/
 theorem hasGradientAt_torusSignedDist {R r : ℝ} {x : E3} (hx : x ∈ torusSubfocalDomain R r) :
     HasGradientAt (torusSignedDist R r) (torusUnitNormal R x) x :=
   let ⟨hρ, hs⟩ := mem_torusSubfocalDomain_iff.mp hx
   (hasGradientAt_iff_hasFDerivAt).mpr ((hasFDerivAt_torusTubeRadius hρ hs).sub_const r)
+
 /-- On `torusSubfocalDomain R r`, `gradient (torusSignedDist R r) x = torusUnitNormal R x`. -/
 theorem gradient_torusSignedDist_eq_torusUnitNormal {R r : ℝ} {x : E3}
     (hx : x ∈ torusSubfocalDomain R r) : gradient (torusSignedDist R r) x = torusUnitNormal R x :=
   (hasGradientAt_torusSignedDist hx).gradient
+
 /-- Unit norm of `torusUnitNormal R x` on `torusSubfocalDomain R r`. -/
 theorem norm_torusUnitNormal_eq_one {R r : ℝ} {x : E3} (hx : x ∈ torusSubfocalDomain R r) :
     ‖torusUnitNormal R x‖ = 1 := by
@@ -474,16 +538,19 @@ theorem norm_torusUnitNormal_eq_one {R r : ℝ} {x : E3} (hx : x ∈ torusSubfoc
   rw [torusUnitNormal_apply_zero, torusUnitNormal_apply_one, torusUnitNormal_apply_two]
   have hρ2 := torusCylRadius_sq x; have hs2 := torusTubeRadius_sq R x
   field_simp [hρ.ne', hs.ne']; nlinarith
+
 /-- Eikonal identity $\|\nabla \phi_{R, r}(x)\| = 1$ on `torusSubfocalDomain R r`. -/
 theorem norm_gradient_torusSignedDist_eq_one {R r : ℝ} {x : E3}
     (hx : x ∈ torusSubfocalDomain R r) : ‖gradient (torusSignedDist R r) x‖ = 1 := by
   rw [gradient_torusSignedDist_eq_torusUnitNormal hx, norm_torusUnitNormal_eq_one hx]
+
 /-- Unit norm of `torusUnitToroidal x` whenever `0 < torusCylRadius x`. -/
 theorem norm_torusUnitToroidal_eq_one {x : E3} (hρ : 0 < torusCylRadius x) :
     ‖torusUnitToroidal x‖ = 1 := by
   apply norm_eq_one_of_sq_sum_eq_one
   rw [torusUnitToroidal_apply_zero, torusUnitToroidal_apply_one, torusUnitToroidal_apply_two]
   have hρ2 := torusCylRadius_sq x; field_simp [hρ.ne']; linarith
+
 /-- Unit norm of `torusUnitPoloidal R x` on `torusSubfocalDomain R r`. -/
 theorem norm_torusUnitPoloidal_eq_one {R r : ℝ} {x : E3} (hx : x ∈ torusSubfocalDomain R r) :
     ‖torusUnitPoloidal R x‖ = 1 := by
@@ -498,12 +565,14 @@ theorem inner_torusUnitToroidal_torusUnitPoloidal_eq_zero (R : ℝ) (x : E3) :
   rw [inner_fin3, torusUnitToroidal_apply_zero, torusUnitToroidal_apply_one,
     torusUnitToroidal_apply_two, torusUnitPoloidal_apply_zero, torusUnitPoloidal_apply_one,
     torusUnitPoloidal_apply_two]; ring
+
 /-- Orthogonality of `torusUnitToroidal` and `torusUnitNormal`. -/
 theorem inner_torusUnitToroidal_torusUnitNormal_eq_zero (R : ℝ) (x : E3) :
     ⟪torusUnitToroidal x, torusUnitNormal R x⟫ = 0 := by
   rw [inner_fin3, torusUnitToroidal_apply_zero, torusUnitToroidal_apply_one,
     torusUnitToroidal_apply_two, torusUnitNormal_apply_zero, torusUnitNormal_apply_one,
     torusUnitNormal_apply_two]; ring
+
 /-- Orthogonality of `torusUnitPoloidal` and `torusUnitNormal` on `torusSubfocalDomain R r`. -/
 theorem inner_torusUnitPoloidal_torusUnitNormal_eq_zero {R r : ℝ} {x : E3}
     (hx : x ∈ torusSubfocalDomain R r) : ⟪torusUnitPoloidal R x, torusUnitNormal R x⟫ = 0 := by
@@ -512,6 +581,7 @@ theorem inner_torusUnitPoloidal_torusUnitNormal_eq_zero {R r : ℝ} {x : E3}
     torusUnitPoloidal_apply_two, torusUnitNormal_apply_zero, torusUnitNormal_apply_one,
     torusUnitNormal_apply_two]; field_simp [hρ.ne', hs.ne']
   linear_combination (x 2 * (torusCylRadius x - R)) * torusCylRadius_sq x
+
 /-- The moving frame `{torusUnitToroidal x, torusUnitPoloidal R x, torusUnitNormal R x}` is
 orthonormal on `torusSubfocalDomain R r`. -/
 theorem orthonormal_torusFrame {R r : ℝ} {x : E3} (hx : x ∈ torusSubfocalDomain R r) :
@@ -534,6 +604,7 @@ theorem torusUnitToroidal_torusParam {R s θ η : ℝ} (hρ : 0 < R + s * Real.c
   refine ext_fin3 ?_ ?_ rfl <;>
     simp only [torusUnitToroidal_apply_zero, torusUnitToroidal_apply_one, torusParam_apply_zero,
       torusParam_apply_one, torusCylRadius_torusParam hρ.le] <;> dsimp <;> field_simp [hρ.ne']
+
 /-- Angular formula for `torusUnitPoloidal` along `torusParam R s θ η`. -/
 theorem torusUnitPoloidal_torusParam {R s θ η : ℝ} (hs : 0 < s) (hρ : 0 < R + s * Real.cos η) :
     torusUnitPoloidal R (torusParam R s θ η) =
@@ -544,6 +615,7 @@ theorem torusUnitPoloidal_torusParam {R s θ η : ℝ} (hs : 0 < s) (hρ : 0 < R
       torusParam_apply_two, torusCylRadius_torusParam hρ.le,
       torusTubeRadius_torusParam hs.le hρ.le] <;> dsimp <;> field_simp [hs.ne', hρ.ne']
   ring
+
 /-- Angular formula for `torusUnitNormal` along `torusParam R s θ η`. -/
 theorem torusUnitNormal_torusParam {R s θ η : ℝ} (hs : 0 < s) (hρ : 0 < R + s * Real.cos η) :
     torusUnitNormal R (torusParam R s θ η) =
@@ -553,6 +625,7 @@ theorem torusUnitNormal_torusParam {R s θ η : ℝ} (hs : 0 < s) (hρ : 0 < R +
       torusParam_apply_zero, torusParam_apply_one, torusParam_apply_two,
       torusCylRadius_torusParam hρ.le, torusTubeRadius_torusParam hs.le hρ.le] <;>
     dsimp <;> field_simp [hs.ne', hρ.ne'] <;> ring
+
 /-- Closest-point retraction sends `torusParam R (r + h) θ η` back to `torusParam R r θ η`. -/
 theorem torusClosestPoint_torusPoint {R r h θ η : ℝ} (hrh : 0 < r + h)
     (hρ : 0 < R + (r + h) * Real.cos η) :
@@ -571,10 +644,13 @@ section TorusCurvatureAndWeingarten
 
 /-- Poloidal principal curvature $\kappa_\eta(x) = s_R(x)^{-1}$. -/
 noncomputable def torusPoloidalCurv (R : ℝ) (x : E3) : ℝ := (torusTubeRadius R x)⁻¹
+
 lemma torusPoloidalCurv_def (R : ℝ) (x : E3) :
     torusPoloidalCurv R x = (torusTubeRadius R x)⁻¹ := by rfl
+
 @[simp] lemma torusPoloidalCurv_nonneg (R : ℝ) (x : E3) :
     0 ≤ torusPoloidalCurv R x := inv_nonneg.mpr (torusTubeRadius_nonneg R x)
+
 /-- Poloidal principal curvature along `torusParam R s θ η` equals $s^{-1}$. -/
 theorem torusPoloidalCurv_torusParam {R s θ η : ℝ} (hs : 0 ≤ s) (hρ : 0 ≤ R + s * Real.cos η) :
     torusPoloidalCurv R (torusParam R s θ η) = s⁻¹ := by
@@ -583,9 +659,11 @@ theorem torusPoloidalCurv_torusParam {R s θ η : ℝ} (hs : 0 ≤ s) (hρ : 0 �
 /-- Toroidal principal curvature $\kappa_\theta(x) = (\rho(x) - R) / (\rho(x) s_R(x))$. -/
 noncomputable def torusToroidalCurv (R : ℝ) (x : E3) : ℝ :=
   (torusCylRadius x - R) / (torusCylRadius x * torusTubeRadius R x)
+
 lemma torusToroidalCurv_def (R : ℝ) (x : E3) :
     torusToroidalCurv R x =
       (torusCylRadius x - R) / (torusCylRadius x * torusTubeRadius R x) := by rfl
+
 /-- Difference $\kappa_\eta(x) - \kappa_\theta(x) = R / (\rho(x) s_R(x))$ on
 `torusSubfocalDomain R r`. -/
 theorem torusPoloidalCurv_sub_torusToroidalCurv {R r : ℝ} {x : E3}
@@ -593,11 +671,13 @@ theorem torusPoloidalCurv_sub_torusToroidalCurv {R r : ℝ} {x : E3}
       R / (torusCylRadius x * torusTubeRadius R x) := by
   have ⟨hρ, hs⟩ := mem_torusSubfocalDomain_iff.mp hx
   rw [torusPoloidalCurv_def, torusToroidalCurv_def]; field_simp [hρ.ne', hs.ne']; ring
+
 /-- Toroidal principal curvature along `torusParam R s θ η`: $\cos\eta / (R + s\cos\eta)$. -/
 theorem torusToroidalCurv_torusParam {R s θ η : ℝ} (hs : 0 < s) (hρ : 0 < R + s * Real.cos η) :
     torusToroidalCurv R (torusParam R s θ η) = Real.cos η / (R + s * Real.cos η) := by
   rw [torusToroidalCurv_def, torusCylRadius_torusParam hρ.le,
     torusTubeRadius_torusParam hs.le hρ.le]; field_simp [hs.ne', hρ.ne']; ring
+
 /-- Strict curvature separation $\kappa_\theta(x) < \kappa_\eta(x)$ on `torusSubfocalDomain R r`
 whenever $R > 0$. -/
 theorem torusToroidalCurv_lt_torusPoloidalCurv {R r : ℝ} (hR : 0 < R) {x : E3}
@@ -605,6 +685,7 @@ theorem torusToroidalCurv_lt_torusPoloidalCurv {R r : ℝ} (hR : 0 < R) {x : E3}
   have ⟨hρ, hs⟩ := mem_torusSubfocalDomain_iff.mp hx
   have hpos : 0 < R / (torusCylRadius x * torusTubeRadius R x) := by positivity
   linarith [torusPoloidalCurv_sub_torusToroidalCurv hx]
+
 /-- Sharp magnitude bound $|\kappa_\theta(x)| \le (R - r)^{-1}$ on $\{\phi_{R, r} = 0\}$
 whenever $0 < r < R$. -/
 theorem abs_torusToroidalCurv_le_on_zeroLevel {R r : ℝ} (hr : 0 < r) (hR : r < R) {x : E3}
@@ -644,6 +725,7 @@ private lemma fderiv_torusUnitNormal_coord {R : ℝ} {x : E3} (hρ : 0 < torusCy
       InnerProductSpace.toDual_apply_apply] <;> field_simp [hρ.ne', hs.ne']
   · ring
   · ring
+
 /-- Normal eigenvector identity $D\mathbf{n}(x)(\mathbf{n}(x)) = 0$ on `torusSubfocalDomain`. -/
 theorem fderiv_torusUnitNormal_apply_normal {R r : ℝ} {x : E3} (hx : x ∈ torusSubfocalDomain R r) :
     fderiv ℝ (torusUnitNormal R) x (torusUnitNormal R x) = 0 := by
@@ -659,6 +741,7 @@ theorem fderiv_torusUnitNormal_apply_normal {R r : ℝ} {x : E3} (hx : x ∈ tor
     field_simp [hρ.ne', hs.ne']
     linear_combination -(x 1 * R * (torusCylRadius x - R)) * torusCylRadius_sq x
   · rw [h2, hnn, torusUnitNormal_apply_two, PiLp.zero_apply]; field_simp [hs.ne']; ring
+
 /-- Poloidal eigenvector identity
 $D\mathbf{n}(x)(\hat{\boldsymbol{\eta}}(x)) = \kappa_\eta(x)\,\hat{\boldsymbol{\eta}}(x)$. -/
 theorem fderiv_torusUnitNormal_apply_poloidal {R r : ℝ} {x : E3}
@@ -677,6 +760,7 @@ theorem fderiv_torusUnitNormal_apply_poloidal {R r : ℝ} {x : E3}
     field_simp [hρ.ne', hs.ne']; linear_combination (x 1 * x 2 * R) * torusCylRadius_sq x
   · rw [h2, hnη, PiLp.smul_apply, smul_eq_mul, torusUnitPoloidal_apply_two, torusPoloidalCurv_def]
     field_simp [hs.ne']; ring
+
 /-- Toroidal eigenvector identity
 $D\mathbf{n}(x)(\hat{\boldsymbol{\theta}}(x)) = \kappa_\theta(x)\,\hat{\boldsymbol{\theta}}(x)$. -/
 theorem fderiv_torusUnitNormal_apply_toroidal {R r : ℝ} {x : E3}
@@ -697,17 +781,22 @@ theorem fderiv_torusUnitNormal_apply_toroidal {R r : ℝ} {x : E3}
 /-- Weingarten retraction linear map $I - \phi_{R, r}(x)\, D\mathbf{n}(x)$ on $\mathbb{R}^3$. -/
 noncomputable def torusWeingartenRetract (R r : ℝ) (x : E3) : E3 →L[ℝ] E3 :=
   ContinuousLinearMap.id ℝ E3 - torusSignedDist R r x • fderiv ℝ (torusUnitNormal R) x
+
 lemma torusWeingartenRetract_def (R r : ℝ) (x : E3) :
     torusWeingartenRetract R r x = ContinuousLinearMap.id ℝ E3 -
       torusSignedDist R r x • fderiv ℝ (torusUnitNormal R) x := by rfl
+
 @[simp, grind =] lemma torusWeingartenRetract_apply (R r : ℝ) (x v : E3) :
     torusWeingartenRetract R r x v =
       v - torusSignedDist R r x • fderiv ℝ (torusUnitNormal R) x v := by rfl
+
 /-- Tube Jacobian determinant $J_{R, r}(x) = \det(I - \phi_{R, r}(x)\, D\mathbf{n}(x))$. -/
 noncomputable def torusTubeJac (R r : ℝ) (x : E3) : ℝ :=
   LinearMap.det (torusWeingartenRetract R r x).toLinearMap
+
 lemma torusTubeJac_def (R r : ℝ) (x : E3) :
     torusTubeJac R r x = LinearMap.det (torusWeingartenRetract R r x).toLinearMap := by rfl
+
 /-- Principal-curvature factorization of `torusTubeJac` on `torusSubfocalDomain R r`:
 $J_{R, r}(x) = (1 - \phi_{R, r}(x)\kappa_\theta(x))(1 - \phi_{R, r}(x)\kappa_\eta(x))$. -/
 theorem torusTubeJac_eq_mul {R r : ℝ} {x : E3} (hx : x ∈ torusSubfocalDomain R r) :
@@ -725,6 +814,7 @@ theorem torusTubeJac_eq_mul {R r : ℝ} {x : E3} (hx : x ∈ torusSubfocalDomain
       · rw [fderiv_torusUnitNormal_apply_poloidal hx, smul_smul, sub_smul, one_smul]
       · rw [fderiv_torusUnitNormal_apply_normal hx, smul_zero, sub_zero, one_smul]).1
   simpa using hdet
+
 /-- Closed-form expression of the tube Jacobian determinant on `torusSubfocalDomain R r`. -/
 theorem torusTubeJac_eq_div {R r : ℝ} {x : E3} (hx : x ∈ torusSubfocalDomain R r) :
     torusTubeJac R r x = r * (R * torusTubeRadius R x + r * (torusCylRadius x - R)) /
@@ -732,12 +822,14 @@ theorem torusTubeJac_eq_div {R r : ℝ} {x : E3} (hx : x ∈ torusSubfocalDomain
   have ⟨hρ, hs⟩ := mem_torusSubfocalDomain_iff.mp hx
   rw [torusTubeJac_eq_mul hx, torusSignedDist_def, torusToroidalCurv_def, torusPoloidalCurv_def]
   field_simp [hρ.ne', hs.ne']; ring
+
 /-- Tube Jacobian determinant along a parallel torus `torusParam R (r + h) θ η`. -/
 theorem torusTubeJac_torusParam {R r h θ η : ℝ} (hrh : 0 < r + h)
     (hρ : 0 < R + (r + h) * Real.cos η) : torusTubeJac R r (torusParam R (r + h) θ η) =
       (r / (r + h)) * ((R + r * Real.cos η) / (R + (r + h) * Real.cos η)) := by
   rw [torusTubeJac_eq_div (torusParam_mem_subfocal hrh hρ), torusCylRadius_torusParam hρ.le,
     torusTubeRadius_torusParam hrh.le hρ.le]; field_simp [hrh.ne', hρ.ne']; ring
+
 /-- Positivity of `torusTubeJac R r` on every sub-focal tube $\{|\phi_{R, r}| < r_0\}$
 ($0 < r$, $r_0 \le r$, $r + r_0 \le R$). -/
 theorem torusTubeJac_pos_of_mem_openTube {R r r₀ : ℝ} (hr : 0 < r) (hr₀ : r₀ ≤ r)
@@ -775,6 +867,7 @@ theorem fderiv_torusTubeJac_apply_poloidal {R r : ℝ} {x : E3} (hx : x ∈ toru
     torusSignedDist_def]; field_simp [hρ.ne', hs.ne']
   linear_combination -(torusTubeRadius R x * r * R * (torusTubeRadius R x - r) * x 2) *
     torusCylRadius_sq x
+
 /-- Poloidal directional derivative of `torusTubeJac R r` along `torusParam R (r + h) θ η`. -/
 theorem fderiv_torusTubeJac_apply_poloidal_torusParam {R r h θ η : ℝ} (hrh : 0 < r + h)
     (hρ : 0 < R + (r + h) * Real.cos η) :
@@ -785,6 +878,7 @@ theorem fderiv_torusTubeJac_apply_poloidal_torusParam {R r h θ η : ℝ} (hrh :
     torusSignedDist_torusParam hrh.le hρ.le, torusParam_apply_two,
     torusCylRadius_torusParam hρ.le, torusTubeRadius_torusParam hrh.le hρ.le]
   field_simp [hrh.ne', hρ.ne']
+
 /-- Nonvanishing of the poloidal directional derivative of `torusTubeJac R r` off the torus
 whenever $R > 0$, $r > 0$, $h \ne 0$, and $\sin\eta \ne 0$. -/
 theorem fderiv_torusTubeJac_apply_poloidal_ne_zero {R r h θ η : ℝ} (hR : 0 < R) (hr : 0 < r)
@@ -809,6 +903,7 @@ theorem trace_fderiv_torusUnitNormal {R r : ℝ} {x : E3} (hx : x ∈ torusSubfo
       · exact fderiv_torusUnitNormal_apply_poloidal hx
       · simpa using fderiv_torusUnitNormal_apply_normal hx).2
   simpa using htr
+
 /-- The toroidal unit vector field `torusUnitToroidal` is divergence-free wherever $\rho(x) > 0$. -/
 theorem trace_fderiv_torusUnitToroidal {x : E3} (hρ : 0 < torusCylRadius x) :
     LinearMap.trace ℝ E3 (fderiv ℝ torusUnitToroidal x).toLinearMap = 0 := by
@@ -821,6 +916,7 @@ theorem trace_fderiv_torusUnitToroidal {x : E3} (hρ : 0 < torusCylRadius x) :
   simp only [sub_apply, add_apply, smul_apply, neg_apply, zero_apply,
     smul_eq_mul, PiLp.proj_apply, single_apply_fin3, Fin.isValue, Fin.reduceEq, ↓reduceIte]
   field_simp [hρ.ne']; ring
+
 /-- Euclidean divergence of `torusUnitPoloidal R` on `torusSubfocalDomain R r`:
 $\nabla \cdot \hat{\boldsymbol{\eta}}(x) = -x_2 / (\rho(x) s_R(x))$. -/
 theorem trace_fderiv_torusUnitPoloidal {R r : ℝ} {x : E3} (hx : x ∈ torusSubfocalDomain R r) :
@@ -845,6 +941,7 @@ theorem trace_fderiv_torusUnitPoloidal {R r : ℝ} {x : E3} (hx : x ∈ torusSub
     single_apply_fin3, Fin.isValue, Fin.reduceEq, ↓reduceIte]; field_simp [hρ.ne', hs.ne']
   linear_combination -(x 2 * (torusTubeRadius R x ^ 2 +
     torusCylRadius x * (torusCylRadius x - R))) * torusCylRadius_sq x
+
 /-- Explicit angular divergence of `torusUnitPoloidal R` along `torusParam R (r + h) θ η`:
 $\nabla \cdot \hat{\boldsymbol{\eta}} = -\sin\eta / (R + (r + h)\cos\eta)$. -/
 theorem trace_fderiv_torusUnitPoloidal_torusParam {R r h θ η : ℝ} (hrh : 0 < r + h)

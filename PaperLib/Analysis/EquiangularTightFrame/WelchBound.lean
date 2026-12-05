@@ -190,6 +190,7 @@ private lemma eigenvalue_eq_sum_norm_inner_sq (Φ : ι → E) (k : Fin (Module.f
     rw [hbk, inner_smul_left, RCLike.conj_ofReal, RCLike.re_ofReal_mul, inner_self_eq_norm_sq,
       b.orthonormal.norm_eq_one k, one_pow, mul_one]
   rw [← hre, re_inner_frameOp_self]
+
 private lemma re_inner_frameOp_eq_sum_eigenvalues (Φ : ι → E) (x : E) :
     RCLike.re ⟪frameOp 𝕜 Φ x, x⟫_𝕜 = ∑ k : Fin (Module.finrank 𝕜 E),
       (isSymmetric_frameOp (𝕜 := 𝕜) Φ).eigenvalues rfl k *
@@ -205,12 +206,14 @@ private lemma re_inner_frameOp_eq_sum_eigenvalues (Φ : ι → E) (x : E) :
     congr 1; rw [← inner_conj_symm x (b k), RCLike.conj_mul, RCLike.ofReal_pow]
   rw [hexp, map_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [RCLike.re_ofReal_mul, RCLike.ofReal_re]
+
 private lemma sum_eigenvalues_frameOp (Φ : ι → E) :
     ∑ k : Fin (Module.finrank 𝕜 E), (isSymmetric_frameOp (𝕜 := 𝕜) Φ).eigenvalues rfl k =
       ∑ i : ι, ‖Φ i‖ ^ 2 := by
   simp_rw [eigenvalue_eq_sum_norm_inner_sq Φ]; rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_; simp_rw [norm_inner_symm (Φ i)]
   exact ((isSymmetric_frameOp (𝕜 := 𝕜) Φ).eigenvectorBasis rfl).sum_sq_norm_inner_right (Φ i)
+
 private lemma sum_sq_eigenvalues_frameOp (Φ : ι → E) :
     ∑ k : Fin (Module.finrank 𝕜 E), ((isSymmetric_frameOp (𝕜 := 𝕜) Φ).eigenvalues rfl k) ^ 2 =
       ∑ i : ι, ∑ j : ι, ‖⟪Φ i, Φ j⟫_𝕜‖ ^ 2 := by
@@ -224,6 +227,7 @@ private lemma sum_sq_eigenvalues_frameOp (Φ : ι → E) :
   simp_rw [hrow]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun k _ ↦ by
     rw [← Finset.mul_sum, ← eigenvalue_eq_sum_norm_inner_sq Φ k, sq]
+
 private lemma isTight_iff_forall_eigenvalues_eq {A : ℝ} (hA : 0 < A) (Φ : ι → E) :
     IsTight 𝕜 A Φ ↔ ∀ k : Fin (Module.finrank 𝕜 E),
       (isSymmetric_frameOp (𝕜 := 𝕜) Φ).eigenvalues rfl k = A := by
@@ -267,6 +271,7 @@ private lemma variance_eigenvalues_frameOp (hn : 1 ≤ Module.finrank 𝕜 E) {�
   simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hsum1, hsum2]
   dsimp only [c]; field_simp [hn_pos.ne']; ring
+
 omit [FiniteDimensional 𝕜 E] in
 private lemma welch_gap_eq (hn : 1 ≤ Module.finrank 𝕜 E)
     (hnm : Module.finrank 𝕜 E < Fintype.card ι) (μ2 : ℝ) :
@@ -439,26 +444,33 @@ private lemma inGeneralLinearPosition_of_card_lt_one_add_inv_maxCoherence {m ι 
     (hmut.symm ▸ hpos) (hmut.symm ▸ hcard)
 
 private def onesVec (m : ℕ) : EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 fun _ ↦ (1 : ℝ)
+
 private lemma onesVec_ne_zero (n : ℕ) : onesVec (n + 1) ≠ 0 := fun h0 ↦ by
   simpa [onesVec] using congrArg (fun v : EuclideanSpace ℝ (Fin (n + 1)) ↦ v 0) h0
+
 private noncomputable def zeroSumSubspace (n : ℕ) :
     Submodule ℝ (EuclideanSpace ℝ (Fin (n + 1))) := (ℝ ∙ onesVec (n + 1))ᗮ
+
 private lemma mem_zeroSumSubspace_iff {n : ℕ} {v : EuclideanSpace ℝ (Fin (n + 1))} :
     v ∈ zeroSumSubspace n ↔ ∑ k : Fin (n + 1), v k = 0 := by
   rw [zeroSumSubspace, Submodule.mem_orthogonal_singleton_iff_inner_left]
   simp [onesVec, PiLp.inner_apply]
+
 private lemma finrank_zeroSumSubspace (n : ℕ) : Module.finrank ℝ (zeroSumSubspace n) = n := by
   have hadd := Submodule.finrank_add_finrank_orthogonal (ℝ ∙ onesVec (n + 1))
   rw [finrank_span_singleton (onesVec_ne_zero n), finrank_euclideanSpace,
     Fintype.card_fin] at hadd
   change 1 + Module.finrank ℝ (zeroSumSubspace n) = n + 1 at hadd; omega
+
 private noncomputable def zeroSumIso (n : ℕ) :
     zeroSumSubspace n ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n) :=
   (OrthonormalBasis.reindex (stdOrthonormalBasis ℝ (zeroSumSubspace n))
     (finCongr (finrank_zeroSumSubspace n))).repr
+
 private noncomputable def simplexRawVec (n : ℕ) (j : Fin (n + 1)) :
     EuclideanSpace ℝ (Fin (n + 1)) :=
   WithLp.toLp 2 fun k ↦ (if k = j then (1 : ℝ) else 0) - ((n : ℝ) + 1)⁻¹
+
 private lemma simplexRawVec_mem (n : ℕ) (j : Fin (n + 1)) :
     simplexRawVec n j ∈ zeroSumSubspace n := by
   rw [mem_zeroSumSubspace_iff]
@@ -466,6 +478,7 @@ private lemma simplexRawVec_mem (n : ℕ) (j : Fin (n + 1)) :
     Finset.mem_univ, ↓reduceIte, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
   rw [mul_inv_cancel₀ (by positivity), sub_self]
+
 private lemma inner_simplexRawVec_of_mem {n : ℕ} (j : Fin (n + 1))
     {v : EuclideanSpace ℝ (Fin (n + 1))} (hv : v ∈ zeroSumSubspace n) :
     ⟪simplexRawVec n j, v⟫_ℝ = v j := by
@@ -479,6 +492,7 @@ private lemma inner_simplexRawVec_of_mem {n : ℕ} (j : Fin (n + 1))
   rw [Finset.sum_congr rfl fun r _ ↦ hterm r, Finset.sum_sub_distrib, ← Finset.mul_sum, hsum0,
     mul_zero, sub_zero, Finset.sum_ite_eq' Finset.univ j fun r ↦ v.ofLp r,
     ite_eq_left_iff.mpr fun h ↦ absurd (Finset.mem_univ j) h]
+
 private noncomputable def simplexSubspaceVec (n : ℕ) (j : Fin (n + 1)) : zeroSumSubspace n :=
   √(((n : ℝ) + 1) / n) • ⟨simplexRawVec n j, simplexRawVec_mem n j⟩
 
@@ -573,9 +587,11 @@ private noncomputable def icosaRaw : Fin 4 → EuclideanSpace ℝ (Fin 3)
   | 1 => WithLp.toLp 2 ![0, -1, (1 + √5) / 2]
   | 2 => WithLp.toLp 2 ![1, (1 + √5) / 2, 0]
   | 3 => WithLp.toLp 2 ![(1 + √5) / 2, 0, 1]
+
 private lemma icosahedralEquiangularFrame_eq_smul_icosaRaw (j : Fin 4) :
     icosahedralEquiangularFrame j = (√(1 + ((1 + √5) / 2) ^ 2))⁻¹ • icosaRaw j := by
   fin_cases j <;> rfl
+
 private lemma golden_identities :
     2 < √5 ∧ √5 < 3 ∧ ((1 + √5) / 2) ^ 2 = (1 + √5) / 2 + 1 ∧
       1 + ((1 + √5) / 2) ^ 2 = √5 * ((1 + √5) / 2) := by

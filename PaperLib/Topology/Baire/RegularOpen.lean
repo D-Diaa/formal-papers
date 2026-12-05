@@ -104,11 +104,13 @@ instance instPartialOrder : PartialOrder (RegularOpen X) := PartialOrder.ofSetLi
 
 /-- Extensionality for bundled regular open sets via equality of underlying sets. -/
 @[ext] theorem ext {U V : RegularOpen X} (h : (U : Set X) = V) : U = V := SetLike.coe_injective h
+
 /-- Two bundled regular open sets have equal underlying sets if and only if they are equal. -/
 theorem coe_inj {U V : RegularOpen X} : (U : Set X) = V ↔ U = V := SetLike.ext'_iff.symm
 
 @[simp, grind =]
 lemma coe_mk (s : Set X) (hs : IsRegularOpen s) : ((⟨s, hs⟩ : RegularOpen X) : Set X) = s := rfl
+
 @[simp, grind =]
 lemma mem_mk {s : Set X} {hs : IsRegularOpen s} {x : X} :
     x ∈ (⟨s, hs⟩ : RegularOpen X) ↔ x ∈ s := Iff.rfl
@@ -132,6 +134,7 @@ lemma ofSet_def (s : Set X) :
 
 @[simp, norm_cast, grind =]
 lemma coe_ofSet (s : Set X) : ((ofSet s : RegularOpen X) : Set X) = interior (closure s) := rfl
+
 @[simp, grind =]
 lemma ofSet_coe (U : RegularOpen X) : ofSet (U : Set X) = U := ext U.interior_closure_coe
 
@@ -238,12 +241,16 @@ instance instNontrivial [Nonempty X] : Nontrivial (RegularOpen X) where
   exists_pair_ne := ⟨⊥, ⊤, fun h ↦ Set.empty_ne_univ (congrArg SetLike.coe h)⟩
 
 @[simp, norm_cast, grind =] theorem coe_bot : ((⊥ : RegularOpen X) : Set X) = ∅ := rfl
+
 @[simp, norm_cast, grind =] theorem coe_top : ((⊤ : RegularOpen X) : Set X) = Set.univ := rfl
+
 @[simp, norm_cast, grind =]
 theorem coe_inf (U V : RegularOpen X) : ((U ⊓ V : RegularOpen X) : Set X) = (U : Set X) ∩ V := rfl
+
 @[simp, norm_cast, grind =]
 theorem coe_sup (U V : RegularOpen X) :
     ((U ⊔ V : RegularOpen X) : Set X) = interior (closure ((U : Set X) ∪ V)) := rfl
+
 @[simp, norm_cast, grind =]
 theorem coe_compl (U : RegularOpen X) :
     ((Uᶜ : RegularOpen X) : Set X) = (closure (U : Set X))ᶜ := rfl
@@ -255,17 +262,21 @@ theorem coe_compl_eq_interior_compl (U : RegularOpen X) :
 @[simp, norm_cast, grind =]
 theorem coe_sdiff (U V : RegularOpen X) :
     ((U \ V : RegularOpen X) : Set X) = (U : Set X) \ closure (V : Set X) := rfl
+
 @[simp, norm_cast, grind =]
 theorem coe_sSup (S : Set (RegularOpen X)) :
     ((sSup S : RegularOpen X) : Set X) = interior (closure (⋃ U ∈ S, (U : Set X))) := rfl
+
 @[simp, norm_cast, grind =]
 theorem coe_sInf (S : Set (RegularOpen X)) :
     ((sInf S : RegularOpen X) : Set X) = interior (⋂ U ∈ S, (U : Set X)) := rfl
+
 @[simp, norm_cast, grind =]
 theorem coe_iSup {ι : Sort*} (U : ι → RegularOpen X) :
     ((⨆ i, U i : RegularOpen X) : Set X) = interior (closure (⋃ i, (U i : Set X))) := by
   change ((sSup (Set.range U) : RegularOpen X) : Set X) = _
   rw [coe_sSup, Set.biUnion_range]
+
 @[simp, norm_cast, grind =]
 theorem coe_iInf {ι : Sort*} (U : ι → RegularOpen X) :
     ((⨅ i, U i : RegularOpen X) : Set X) = interior (⋂ i, (U i : Set X)) := by
@@ -309,6 +320,7 @@ theorem TopologicalSpace.RegularOpen.baireMeasurableSet (U : TopologicalSpace.Re
 namespace BaireMeasurableSet
 
 @[simp] theorem empty : BaireMeasurableSet (∅ : Set X) := isOpen_empty.baireMeasurableSet
+
 @[simp] theorem univ : BaireMeasurableSet (Set.univ : Set X) := isOpen_univ.baireMeasurableSet
 
 /-- Every set $s \subseteq X$ with the property of Baire differs from some regular open set
@@ -514,6 +526,7 @@ instance instSetLike : SetLike (BaireMeasurableSubtype X) X where
 /-- Extensionality for `BaireMeasurableSubtype X` via equality of underlying sets. -/
 @[ext] theorem ext {s t : BaireMeasurableSubtype X} (h : (s : Set X) = t) : s = t :=
   SetLike.coe_injective h
+
 @[simp] lemma coe_mk (s : Set X) (hs : BaireMeasurableSet s) :
     ((⟨s, hs⟩ : BaireMeasurableSubtype X) : Set X) = s := rfl
 
@@ -603,7 +616,9 @@ instance instInhabited : Inhabited (BaireMeasurableQuotient X) := ⟨⊥⟩
 @[simp, grind =]
 theorem mk_le_mk_iff {s t : Set X} {hs : BaireMeasurableSet s} {ht : BaireMeasurableSet t} :
     mk s hs ≤ mk t ht ↔ s ≤ᶠ[residual X] t := Iff.rfl
+
 @[simp, grind =] theorem mk_empty (h : BaireMeasurableSet (∅ : Set X)) : mk ∅ h = ⊥ := rfl
+
 @[simp, grind =]
 theorem mk_univ (h : BaireMeasurableSet (Set.univ : Set X)) : mk Set.univ h = ⊤ := rfl
 
@@ -617,11 +632,14 @@ theorem mk_eq_bot_iff {s : Set X} {hs : BaireMeasurableSet s} : mk s hs = ⊥ �
 @[simp, grind =]
 theorem mk_sup_mk (s t : Set X) (hs : BaireMeasurableSet s) (ht : BaireMeasurableSet t) :
     mk s hs ⊔ mk t ht = mk (s ∪ t) (hs.union ht) := rfl
+
 @[simp, grind =]
 theorem mk_inf_mk (s t : Set X) (hs : BaireMeasurableSet s) (ht : BaireMeasurableSet t) :
     mk s hs ⊓ mk t ht = mk (s ∩ t) (hs.inter ht) := rfl
+
 @[simp, grind =]
 theorem compl_mk (s : Set X) (hs : BaireMeasurableSet s) : (mk s hs)ᶜ = mk sᶜ hs.compl := rfl
+
 @[simp, grind =]
 theorem mk_sdiff_mk (s t : Set X) (hs : BaireMeasurableSet s) (ht : BaireMeasurableSet t) :
     mk s hs \ mk t ht = mk (s \ t) (hs.diff ht) := rfl
@@ -657,11 +675,13 @@ lemma toBaireMeasurableQuotient_apply (U : RegularOpen X) :
 lemma toBaireMeasurableQuotient_mk (s : Set X) (hs : IsRegularOpen s) :
     toBaireMeasurableQuotient ⟨s, hs⟩ = BaireMeasurableQuotient.mk s hs.isOpen.baireMeasurableSet :=
   rfl
+
 /-- `RegularOpen.toBaireMeasurableQuotient` preserves Boolean complements. -/
 @[grind =]
 theorem toBaireMeasurableQuotient_compl (U : RegularOpen X) :
     toBaireMeasurableQuotient Uᶜ = (toBaireMeasurableQuotient U)ᶜ :=
   map_compl' toBaireMeasurableQuotient U
+
 /-- `RegularOpen.toBaireMeasurableQuotient` preserves Boolean relative differences. -/
 @[grind =]
 theorem toBaireMeasurableQuotient_sdiff (U V : RegularOpen X) :
@@ -759,14 +779,17 @@ variable {X}
 @[simp, grind =]
 lemma regularOpenOrderIsoBaireMeasurableQuotient_apply (U : RegularOpen X) :
     regularOpenOrderIsoBaireMeasurableQuotient X U = RegularOpen.toBaireMeasurableQuotient U := rfl
+
 @[simp, grind =]
 lemma RegularOpen.orderIso_symm_toBaireMeasurableQuotient (U : RegularOpen X) :
     (regularOpenOrderIsoBaireMeasurableQuotient X).symm (RegularOpen.toBaireMeasurableQuotient U) =
       U := (regularOpenOrderIsoBaireMeasurableQuotient X).symm_apply_apply U
+
 @[simp, grind =]
 lemma RegularOpen.toBaireMeasurableQuotient_orderIso_symm (q : BaireMeasurableQuotient X) :
     RegularOpen.toBaireMeasurableQuotient ((regularOpenOrderIsoBaireMeasurableQuotient X).symm q) =
       q := (regularOpenOrderIsoBaireMeasurableQuotient X).apply_symm_apply q
+
 @[simp, grind =]
 lemma regularOpenOrderIsoBaireMeasurableQuotient_symm_mk (s : Set X) (hs : BaireMeasurableSet s) :
     (regularOpenOrderIsoBaireMeasurableQuotient X).symm (BaireMeasurableQuotient.mk s hs) =

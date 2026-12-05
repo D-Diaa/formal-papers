@@ -62,8 +62,11 @@ section AutGroup
 variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 
 theorem aut_mul_apply (f g : L ≃ₗ⁅R⁆ L) (x : L) : (f * g) x = f (g x) := rfl
+
 private theorem aut_inv_apply (f : L ≃ₗ⁅R⁆ L) (x : L) : f⁻¹ x = f.symm x := rfl
+
 private theorem aut_one_eq_refl : (1 : L ≃ₗ⁅R⁆ L) = refl := rfl
+
 private theorem aut_mul_eq_trans (f g : L ≃ₗ⁅R⁆ L) : f * g = g.trans f := rfl
 
 end AutGroup
@@ -288,13 +291,18 @@ variable {R : Type*} {X : Type*} [CommRing R]
 
 instance : AddCommGroup (FreeMetabelianLie R X) := inferInstanceAs <| AddCommGroup
   (FreeLieAlgebra R X ⧸ LieAlgebra.derivedSeries R (FreeLieAlgebra R X) 2)
+
 instance : Module R (FreeMetabelianLie R X) := inferInstanceAs <| Module R
   (FreeLieAlgebra R X ⧸ LieAlgebra.derivedSeries R (FreeLieAlgebra R X) 2)
+
 instance : LieRing (FreeMetabelianLie R X) := inferInstanceAs <| LieRing
   (FreeLieAlgebra R X ⧸ LieAlgebra.derivedSeries R (FreeLieAlgebra R X) 2)
+
 instance : LieAlgebra R (FreeMetabelianLie R X) := inferInstanceAs <| LieAlgebra R
   (FreeLieAlgebra R X ⧸ LieAlgebra.derivedSeries R (FreeLieAlgebra R X) 2)
+
 instance : Inhabited (FreeMetabelianLie R X) := ⟨0⟩
+
 instance : LieAlgebra.IsMetabelian R (FreeMetabelianLie R X) :=
   inferInstanceAs <| LieAlgebra.IsMetabelian R
     (FreeLieAlgebra R X ⧸ LieAlgebra.derivedSeries R (FreeLieAlgebra R X) 2)
@@ -400,10 +408,13 @@ variable {R}
   (lift_mk f (FreeLieAlgebra.of R x)).trans (FreeLieAlgebra.lift_of_apply f x)
 
 @[simp] theorem of_comp_lift (f : X → L) : lift R f ∘ of R = f := (lift R).left_inv f
+
 @[simp] theorem lift_comp_of (F : FreeMetabelianLie R X →ₗ⁅R⁆ L) : lift R (F ∘ of R) = F :=
   (lift R).apply_symm_apply F
+
 @[simp] theorem lift_unique (f : X → L) (g : FreeMetabelianLie R X →ₗ⁅R⁆ L) :
     g ∘ of R = f ↔ g = lift R f := (lift R).symm_apply_eq
+
 @[ext] theorem hom_ext {F₁ F₂ : FreeMetabelianLie R X →ₗ⁅R⁆ L}
     (h : ∀ x, F₁ (of R x) = F₂ (of R x)) :
     F₁ = F₂ := (lift R).symm.injective (funext h)

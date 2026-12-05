@@ -21,22 +21,24 @@ open scoped Matrix.Norms.L2Operator RealInnerProductSpace
 namespace PaperLib.Probability.RandomMatrix.InhomogeneousBernoulliNorm
 
 /-!
-# Spectral Norm Bound for Inhomogeneous Symmetric Random Matrices
+# Spectral Norm Bound for Inhomogeneous Symmetric Random Matrices (Core I)
 
-This module develops the nonasymptotic trace-moment bound for the `ℓ²` operator norm of
-an `n × n` real symmetric random matrix `X` with independent centered bounded entries
-`|X_{ij}| ≤ K` a.s., `E[X_{ij}] = 0`, and `E[X_{ij}^2] ≤ σ_{ij}^2`.
+This module provides foundational matrix, combinatorial, and finite Rademacher tools
+for the trace-moment method on symmetric random matrices:
 
-Setting `σ = (max_i ∑_j σ_{ij}^2)^{1/2}`, we establish:
-1. Even-moment trace bound via Rademacher symmetrization, canonical even closed walk
-   factorization, spanning-tree weight peeling, and a finite Rademacher `1/4`-net bound
-   for canonical even-walk counts:
-   `E[‖X‖^{2p}] ≤ n * (5832 * σ + 5832 * K * √p)^{2p}`.
-2. Expected operator norm bound (for `n ≥ 2`):
-   `E[‖X‖] ≤ 17496 * σ + 34992 * K * √(log n)`.
-3. High-probability sub-Gaussian tail bound (for `n ≥ 2`, `K > 0`, `t ≥ 0`):
-   `P(‖X‖ ≥ 17496 * σ + 34992 * K * √(log n) + t) ≤ n * exp(-t^2 / (17496^2 * K^2))`.
-4. Corollaries for centered inhomogeneous symmetric Bernoulli adjacency matrices `A - E[A]`.
+1. **Symmetric matrix trace-norm bounds and parameters**: inequalities relating
+   `‖A‖ ^ (2 * p)` and `Tr(A ^ (2 * p))`, unordered-pair entry extraction `upperEntry`,
+   and the row-variance parameters `maxRowVar` and `bernoulliMaxRowStd`.
+2. **Closed walks, canonical shapes, and tree-weight peeling**: trace expansion into
+   closed walks, even and canonical walks (`IsEvenWalk`, `IsCanonicalWalk`), unique
+   canonicalization (`existsUnique_canonical_factorization`), parent-tree discovery,
+   and the tree-weight peeling bound (`sum_tree_weights_le`).
+3. **Finite Rademacher averages and `1/4`-net ingredients**: symmetric Rademacher
+   matrices `radMatrix` and uniform averages `radAvg`, the trace lower bound
+   `sum_canonicalEvenWalkCount_mul_pow_le_radAvg_trace`, Hoeffding MGF and even-moment
+   bounds for Rademacher linear forms (`radAvg_exp_linear_le`,
+   `radAvg_linear_pow_two_mul_le`), and existence of a `1/4`-net of cardinality at most
+   `9 ^ d` on the closed unit ball (`exists_quarter_net_closedBall`).
 -/
 
 /-! ### Section 1: Symmetric Matrix Entry Extraction, Trace-Norm Bounds, and Parameters -/

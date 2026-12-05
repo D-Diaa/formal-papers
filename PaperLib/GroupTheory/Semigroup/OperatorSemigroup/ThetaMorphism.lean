@@ -33,11 +33,13 @@ variable {D₁ D₂ : Type*}
 
 /-- Relational inverse of an operator relation `θ`, obtained by swapping coordinates. -/
 def relInv (θ : Set ((D₁ → D₁) × (D₂ → D₂))) : Set ((D₂ → D₂) × (D₁ → D₁)) := Prod.swap '' θ
+
 theorem relInv_def (θ : Set ((D₁ → D₁) × (D₂ → D₂))) : relInv θ = Prod.swap '' θ := by rfl
 
 /-- Pointwise single-valuedness of an operator relation `θ` on a subset `A : Set D₂`. -/
 def IsThetaMapOn (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (A : Set D₂) : Prop :=
   ∀ ⦃f g₁ g₂⦄, (f, g₁) ∈ θ → (f, g₂) ∈ θ → Set.EqOn g₁ g₂ A
+
 theorem isThetaMapOn_def (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (A : Set D₂) :
     IsThetaMapOn θ A = (∀ ⦃f g₁ g₂⦄, (f, g₁) ∈ θ → (f, g₂) ∈ θ → Set.EqOn g₁ g₂ A) := by rfl
 
@@ -45,6 +47,7 @@ theorem isThetaMapOn_def (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (A : Se
 noncomputable def thetaEval (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (f : D₁ → D₁) (a : D₂) : Part D₂ where
   Dom := (∃ g, (f, g) ∈ θ) ∧ ∃ y : D₂, ∀ g, (f, g) ∈ θ → g a = y
   get h := Classical.choose h.2
+
 theorem thetaEval_def (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (f : D₁ → D₁) (a : D₂) :
     thetaEval θ f a = ⟨(∃ g, (f, g) ∈ θ) ∧ ∃ y : D₂, ∀ g, (f, g) ∈ θ → g a = y,
       fun h ↦ Classical.choose h.2⟩ := by rfl
@@ -59,29 +62,36 @@ variable {θ : Set ((D₁ → D₁) × (D₂ → D₂))}
 
 @[simp] theorem relInv_relInv (θ : Set ((D₁ → D₁) × (D₂ → D₂))) : relInv (relInv θ) = θ := by
   ext ⟨f, g⟩; simp
+
 @[simp] theorem fst_image_relInv (θ : Set ((D₁ → D₁) × (D₂ → D₂))) :
     Prod.fst '' relInv θ = Prod.snd '' θ := by ext g; simp
+
 @[simp] theorem snd_image_relInv (θ : Set ((D₁ → D₁) × (D₂ → D₂))) :
     Prod.snd '' relInv θ = Prod.fst '' θ := by ext f; simp
+
 theorem relInv_subset_prod {A : Set (D₁ → D₁)} {B : Set (D₂ → D₂)} (hθ : θ ⊆ A ×ˢ B) :
     relInv θ ⊆ B ×ˢ A :=
   fun _ hgf ↦ ⟨(hθ (mem_relInv_iff.mp hgf)).2, (hθ (mem_relInv_iff.mp hgf)).1⟩
 
 @[simp, grind =] theorem isThetaMapOn_iff {A : Set D₂} :
     IsThetaMapOn θ A ↔ ∀ ⦃f g₁ g₂⦄, (f, g₁) ∈ θ → (f, g₂) ∈ θ → Set.EqOn g₁ g₂ A := by rfl
+
 theorem IsThetaMapOn.mono {A B : Set D₂} (hB : IsThetaMapOn θ B) (hAB : A ⊆ B) :
     IsThetaMapOn θ A := fun _ _ _ h₁ h₂ _ ha ↦ hB h₁ h₂ (hAB ha)
 
 @[simp, grind =] theorem thetaEval_dom (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (f : D₁ → D₁) (a : D₂) :
     (thetaEval θ f a).Dom ↔ (∃ g, (f, g) ∈ θ) ∧ ∃ y : D₂, ∀ g, (f, g) ∈ θ → g a = y := by rfl
+
 @[simp, grind =] theorem mem_thetaEval_iff {f : D₁ → D₁} {a y : D₂} :
     y ∈ thetaEval θ f a ↔ (∃ g, (f, g) ∈ θ) ∧ ∀ g, (f, g) ∈ θ → g a = y := by
   refine ⟨fun ⟨h, hy⟩ ↦ ⟨h.1, hy ▸ h.2.choose_spec⟩, fun ⟨hg, h⟩ ↦ ⟨⟨hg, y, h⟩, ?_⟩⟩
   rcases hg with ⟨g₀, hg₀⟩
   exact (Classical.choose_spec (⟨y, h⟩ : ∃ y₀, ∀ g, (f, g) ∈ θ → g a = y₀) g₀ hg₀).symm.trans
     (h g₀ hg₀)
+
 theorem thetaEval_get_eq {f : D₁ → D₁} {a : D₂} (h : (thetaEval θ f a).Dom) {g : D₂ → D₂}
     (hfg : (f, g) ∈ θ) : (thetaEval θ f a).get h = g a := (h.2.choose_spec g hfg).symm
+
 theorem eq_of_mem_thetaEval {f : D₁ → D₁} {a y : D₂} (hy : y ∈ thetaEval θ f a) {g : D₂ → D₂}
     (hfg : (f, g) ∈ θ) : g a = y := (mem_thetaEval_iff.mp hy).2 g hfg
 
@@ -107,6 +117,7 @@ def IsThetaMorphism (T₁ : OperatorSemigroup D₁) (T₂ : OperatorSemigroup D�
   T₁.IsTSpace S₁ ∧ T₂.IsTSpace S₂ ∧ θ ⊆ (T₁ : Set _) ×ˢ (T₂ : Set _) ∧
     ∀ f ∈ Prod.fst '' θ, ∀ a : S₁, ∀ ha : f a.1 ∈ S₁,
       ∃ y : D₂, y ∈ thetaEval θ f (φ a : D₂) ∧ (φ ⟨f a.1, ha⟩ : D₂) = y
+
 theorem isThetaMorphism_def (T₁ : OperatorSemigroup D₁) (T₂ : OperatorSemigroup D₂)
     (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (S₁ : Set D₁) (S₂ : Set D₂) (φ : S₁ → S₂) :
     IsThetaMorphism T₁ T₂ θ S₁ S₂ φ =
@@ -118,6 +129,7 @@ theorem isThetaMorphism_def (T₁ : OperatorSemigroup D₁) (T₂ : OperatorSemi
 def IsThetaIso (T₁ : OperatorSemigroup D₁) (T₂ : OperatorSemigroup D₂)
     (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (S₁ : Set D₁) (S₂ : Set D₂) (e : S₁ ≃ S₂) : Prop :=
   IsThetaMorphism T₁ T₂ θ S₁ S₂ e
+
 theorem isThetaIso_def (T₁ : OperatorSemigroup D₁) (T₂ : OperatorSemigroup D₂)
     (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (S₁ : Set D₁) (S₂ : Set D₂) (e : S₁ ≃ S₂) :
     IsThetaIso T₁ T₂ θ S₁ S₂ e = IsThetaMorphism T₁ T₂ θ S₁ S₂ e := by rfl
@@ -130,12 +142,16 @@ theorem isThetaMorphism_iff {φ : S₁ → S₂} : IsThetaMorphism T₁ T₂ θ 
     T₁.IsTSpace S₁ ∧ T₂.IsTSpace S₂ ∧ θ ⊆ (T₁ : Set _) ×ˢ (T₂ : Set _) ∧
       ∀ f ∈ Prod.fst '' θ, ∀ a : S₁, ∀ ha : f a.1 ∈ S₁,
         ∃ y : D₂, y ∈ thetaEval θ f (φ a : D₂) ∧ (φ ⟨f a.1, ha⟩ : D₂) = y := by rfl
+
 theorem IsThetaMorphism.isTSpace_dom {φ : S₁ → S₂} (hφ : IsThetaMorphism T₁ T₂ θ S₁ S₂ φ) :
     T₁.IsTSpace S₁ := hφ.1
+
 theorem IsThetaMorphism.isTSpace_cod {φ : S₁ → S₂} (hφ : IsThetaMorphism T₁ T₂ θ S₁ S₂ φ) :
     T₂.IsTSpace S₂ := hφ.2.1
+
 theorem IsThetaMorphism.subset_prod {φ : S₁ → S₂} (hφ : IsThetaMorphism T₁ T₂ θ S₁ S₂ φ) :
     θ ⊆ (T₁ : Set _) ×ˢ (T₂ : Set _) := hφ.2.2.1
+
 theorem IsThetaMorphism.apply_mem_thetaEval {φ : S₁ → S₂} (hφ : IsThetaMorphism T₁ T₂ θ S₁ S₂ φ)
     {f : D₁ → D₁} (hf : f ∈ Prod.fst '' θ) (a : S₁) (ha : f a.1 ∈ S₁) :
     (φ ⟨f a.1, ha⟩ : D₂) ∈ thetaEval θ f (φ a : D₂) :=
@@ -179,6 +195,7 @@ theorem IsThetaMorphism.isThetaMapOn_range {φ : S₁ → S₂} (hφ : IsThetaMo
 
 @[simp, grind =] theorem isThetaIso_iff {e : S₁ ≃ S₂} :
     IsThetaIso T₁ T₂ θ S₁ S₂ e ↔ IsThetaMorphism T₁ T₂ θ S₁ S₂ e := by rfl
+
 theorem IsThetaIso.isThetaMorphism {e : S₁ ≃ S₂} (he : IsThetaIso T₁ T₂ θ S₁ S₂ e) :
     IsThetaMorphism T₁ T₂ θ S₁ S₂ e := he
 
@@ -215,45 +232,57 @@ variable {D : Type*}
 
 /-- Single-element arrow relation relative to `M`: operators agreeing at `u` agree at `v`. -/
 def ArrowSingle (M : Set (D → D)) (u v : D) : Prop := ∀ f ∈ M, ∀ g ∈ M, f u = g u → f v = g v
+
 theorem arrowSingle_def (M : Set (D → D)) (u v : D) :
     ArrowSingle M u v = (∀ f ∈ M, ∀ g ∈ M, f u = g u → f v = g v) := by rfl
+
 @[simp, grind =] theorem arrowSingle_iff {M : Set (D → D)} {u v : D} :
     ArrowSingle M u v ↔ ∀ f ∈ M, ∀ g ∈ M, f u = g u → f v = g v := by rfl
 
 /-- Symmetric single-element arrow relation `ArrowSingle M u v ∧ ArrowSingle M v u`. -/
 def BiArrowSingle (M : Set (D → D)) (u v : D) : Prop := ArrowSingle M u v ∧ ArrowSingle M v u
+
 theorem biArrowSingle_def (M : Set (D → D)) (u v : D) :
     BiArrowSingle M u v = (ArrowSingle M u v ∧ ArrowSingle M v u) := by rfl
+
 @[grind =] theorem biArrowSingle_iff {M : Set (D → D)} {u v : D} :
     BiArrowSingle M u v ↔ ArrowSingle M u v ∧ ArrowSingle M v u := by rfl
 
 /-- The upper arrow set of `u` relative to `M`. -/
 def arrowUpper (M : Set (D → D)) (u : D) : Set D := {v | ArrowSingle M u v}
+
 theorem arrowUpper_def (M : Set (D → D)) (u : D) :
     arrowUpper M u = {v | ArrowSingle M u v} := by rfl
+
 @[simp, grind =] theorem mem_arrowUpper_iff {M : Set (D → D)} {u v : D} :
     v ∈ arrowUpper M u ↔ ∀ f ∈ M, ∀ g ∈ M, f u = g u → f v = g v := by rfl
 
 /-- The bidirectional arrow equivalence class of `u` relative to `M`. -/
 def biArrowClass (M : Set (D → D)) (u : D) : Set D := {v | BiArrowSingle M u v}
+
 theorem biArrowClass_def (M : Set (D → D)) (u : D) :
     biArrowClass M u = {v | BiArrowSingle M u v} := by rfl
+
 @[simp, grind =] theorem mem_biArrowClass_iff {M : Set (D → D)} {u v : D} :
     v ∈ biArrowClass M u ↔ BiArrowSingle M u v := by rfl
 
 /-- Set-level arrow condition relative to `M : Set (D → D)` for `α : U → D`. -/
 def ArrowSet (M : Set (D → D)) (U : Set D) (α : U → D) : Prop :=
   ∀ f ∈ M, ∀ g ∈ M, ∀ u w : U, f u.1 = g w.1 → f (α u) = g (α w)
+
 theorem arrowSet_def (M : Set (D → D)) (U : Set D) (α : U → D) : ArrowSet M U α =
     (∀ f ∈ M, ∀ g ∈ M, ∀ u w : U, f u.1 = g w.1 → f (α u) = g (α w)) := by rfl
+
 @[simp, grind =] theorem arrowSet_iff {M : Set (D → D)} {U : Set D} {α : U → D} :
     ArrowSet M U α ↔ ∀ f ∈ M, ∀ g ∈ M, ∀ u w : U, f u.1 = g w.1 → f (α u) = g (α w) := by rfl
 
 /-- Bidirectional set-level arrow condition for an equivalence `α : U ≃ V`. -/
 def BiArrowSet (M : Set (D → D)) (U V : Set D) (α : U ≃ V) : Prop :=
   ArrowSet M U (fun u ↦ (α u : D)) ∧ ArrowSet M V (fun v ↦ (α.symm v : D))
+
 theorem biArrowSet_def (M : Set (D → D)) (U V : Set D) (α : U ≃ V) : BiArrowSet M U V α =
     (ArrowSet M U (fun u ↦ (α u : D)) ∧ ArrowSet M V (fun v ↦ (α.symm v : D))) := by rfl
+
 @[grind =] theorem biArrowSet_iff {M : Set (D → D)} {U V : Set D} {α : U ≃ V} :
     BiArrowSet M U V α ↔
       ArrowSet M U (fun u ↦ (α u : D)) ∧ ArrowSet M V (fun v ↦ (α.symm v : D)) := by rfl
@@ -263,21 +292,27 @@ all `u ∈ U` and `f ∈ T`. -/
 def IsConstructibleBy (T : OperatorSemigroup D) (U : Set D) {S₂ : Set D}
     (σ : T.tSpan U → S₂) (α : U → D) : Prop :=
   ∀ u : U, ∀ f (hf : f ∈ T), (σ ⟨f u.1, mem_tSpan_iff.mpr ⟨f, hf, u.1, u.2, rfl⟩⟩ : D) = f (α u)
+
 theorem isConstructibleBy_def (T : OperatorSemigroup D) (U : Set D) {S₂ : Set D}
     (σ : T.tSpan U → S₂) (α : U → D) : IsConstructibleBy T U σ α = (∀ u : U, ∀ f (hf : f ∈ T),
       (σ ⟨f u.1, mem_tSpan_iff.mpr ⟨f, hf, u.1, u.2, rfl⟩⟩ : D) = f (α u)) := by rfl
+
 @[simp, grind =] theorem isConstructibleBy_iff {T : OperatorSemigroup D} {U : Set D}
     {S₂ : Set D} {σ : T.tSpan U → S₂} {α : U → D} : IsConstructibleBy T U σ α ↔
       ∀ u : U, ∀ f (hf : f ∈ T),
         (σ ⟨f u.1, mem_tSpan_iff.mpr ⟨f, hf, u.1, u.2, rfl⟩⟩ : D) = f (α u) := by rfl
 
 theorem ArrowSingle.refl (M : Set (D → D)) (u : D) : ArrowSingle M u u := fun _ _ _ _ h ↦ h
+
 theorem ArrowSingle.trans {M : Set (D → D)} {u v w : D} (h₁ : ArrowSingle M u v)
     (h₂ : ArrowSingle M v w) : ArrowSingle M u w := fun f hf g hg h ↦ h₂ f hf g hg (h₁ f hf g hg h)
+
 theorem BiArrowSingle.refl (M : Set (D → D)) (u : D) : BiArrowSingle M u u :=
   ⟨fun _ _ _ _ h ↦ h, fun _ _ _ _ h ↦ h⟩
+
 theorem BiArrowSingle.symm {M : Set (D → D)} {u v : D} (h : BiArrowSingle M u v) :
     BiArrowSingle M v u := ⟨h.2, h.1⟩
+
 theorem BiArrowSingle.trans {M : Set (D → D)} {u v w : D} (h₁ : BiArrowSingle M u v)
     (h₂ : BiArrowSingle M v w) : BiArrowSingle M u w := ⟨h₁.1.trans h₂.1, h₂.2.trans h₁.2⟩
 
@@ -288,6 +323,7 @@ variable {T : OperatorSemigroup D}
 theorem ArrowSingle.apply {u v : D} (h : ArrowSingle (T : Set (D → D)) u v) {f : D → D}
     (hf : f ∈ T) : ArrowSingle (T : Set (D → D)) (f u) (f v) :=
   fun g₁ hg₁ g₂ hg₂ hEq ↦ h (g₁ ∘ f) (T.comp_mem hg₁ hf) (g₂ ∘ f) (T.comp_mem hg₂ hf) hEq
+
 theorem BiArrowSingle.apply {u v : D} (h : BiArrowSingle (T : Set (D → D)) u v) {f : D → D}
     (hf : f ∈ T) : BiArrowSingle (T : Set (D → D)) (f u) (f v) := ⟨h.1.apply hf, h.2.apply hf⟩
 
@@ -430,9 +466,11 @@ variable {D D₁ D₂ : Type*}
 def ThetaArrowSet (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (U : Set D₁) (α : U → D₂) : Prop :=
   ∀ f ∈ Prod.fst '' θ, ∀ g ∈ Prod.fst '' θ, ∀ u w : U,
     f u.1 = g w.1 → ∃ y : D₂, y ∈ thetaEval θ f (α u) ∧ y ∈ thetaEval θ g (α w)
+
 theorem thetaArrowSet_def (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (U : Set D₁) (α : U → D₂) :
     ThetaArrowSet θ U α = (∀ f ∈ Prod.fst '' θ, ∀ g ∈ Prod.fst '' θ, ∀ u w : U,
       f u.1 = g w.1 → ∃ y : D₂, y ∈ thetaEval θ f (α u) ∧ y ∈ thetaEval θ g (α w)) := by rfl
+
 @[simp, grind =] theorem thetaArrowSet_iff {θ : Set ((D₁ → D₁) × (D₂ → D₂))}
     {U : Set D₁} {α : U → D₂} : ThetaArrowSet θ U α ↔
       ∀ f ∈ Prod.fst '' θ, ∀ g ∈ Prod.fst '' θ, ∀ u w : U,
@@ -442,9 +480,11 @@ theorem thetaArrowSet_def (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (U : S
 def ThetaBiArrowSet (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (U : Set D₁) (V : Set D₂)
     (α : U ≃ V) : Prop :=
   ThetaArrowSet θ U (fun u ↦ (α u : D₂)) ∧ ThetaArrowSet (relInv θ) V (fun v ↦ (α.symm v : D₁))
+
 theorem thetaBiArrowSet_def (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (U : Set D₁) (V : Set D₂)
     (α : U ≃ V) : ThetaBiArrowSet θ U V α = (ThetaArrowSet θ U (fun u ↦ (α u : D₂)) ∧
       ThetaArrowSet (relInv θ) V (fun v ↦ (α.symm v : D₁))) := by rfl
+
 @[grind =] theorem thetaBiArrowSet_iff {θ : Set ((D₁ → D₁) × (D₂ → D₂))} {U : Set D₁}
     {V : Set D₂} {α : U ≃ V} : ThetaBiArrowSet θ U V α ↔
       ThetaArrowSet θ U (fun u ↦ (α u : D₂)) ∧
@@ -454,16 +494,20 @@ theorem thetaBiArrowSet_def (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (U :
 def IsThetaDistributive (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (A : Set D₂) : Prop :=
   ∀ f ∈ Prod.fst '' θ, ∀ g ∈ Prod.fst '' θ, ∀ a ∈ A,
     ∃ y z : D₂, y ∈ thetaEval θ g a ∧ z ∈ thetaEval θ f y ∧ z ∈ thetaEval θ (f ∘ g) a
+
 theorem isThetaDistributive_def (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (A : Set D₂) :
     IsThetaDistributive θ A = (∀ f ∈ Prod.fst '' θ, ∀ g ∈ Prod.fst '' θ, ∀ a ∈ A,
       ∃ y z : D₂, y ∈ thetaEval θ g a ∧ z ∈ thetaEval θ f y ∧ z ∈ thetaEval θ (f ∘ g) a) := by rfl
+
 @[simp, grind =] theorem isThetaDistributive_iff {θ : Set ((D₁ → D₁) × (D₂ → D₂))}
     {A : Set D₂} : IsThetaDistributive θ A ↔
       ∀ f ∈ Prod.fst '' θ, ∀ g ∈ Prod.fst '' θ, ∀ a ∈ A,
         ∃ y z : D₂, y ∈ thetaEval θ g a ∧ z ∈ thetaEval θ f y ∧ z ∈ thetaEval θ (f ∘ g) a := by rfl
+
 theorem IsThetaDistributive.mono {θ : Set ((D₁ → D₁) × (D₂ → D₂))} {A B : Set D₂}
     (hB : IsThetaDistributive θ B) (hAB : A ⊆ B) : IsThetaDistributive θ A :=
   fun f hf g hg a ha ↦ hB f hf g hg a (hAB ha)
+
 theorem IsThetaDistributive.isThetaMapOn {θ : Set ((D₁ → D₁) × (D₂ → D₂))} {A : Set D₂}
     (hθ : IsThetaDistributive θ A) : IsThetaMapOn θ A :=
   isThetaMapOn_iff_dom_thetaEval.mpr fun f hf a ha ↦
@@ -476,11 +520,13 @@ def IsThetaConstructibleBy (T₁ : OperatorSemigroup D₁)
     (φ : T₁.tSpan U → S₂) (α : U → D₂) : Prop :=
   ∀ u : U, ∀ f (hf : f ∈ T₁),
     (φ ⟨f u.1, mem_tSpan_iff.mpr ⟨f, hf, u.1, u.2, rfl⟩⟩ : D₂) ∈ thetaEval θ f (α u)
+
 theorem isThetaConstructibleBy_def (T₁ : OperatorSemigroup D₁)
     (θ : Set ((D₁ → D₁) × (D₂ → D₂))) (U : Set D₁) {S₂ : Set D₂}
     (φ : T₁.tSpan U → S₂) (α : U → D₂) : IsThetaConstructibleBy T₁ θ U φ α =
       (∀ u : U, ∀ f (hf : f ∈ T₁),
         (φ ⟨f u.1, mem_tSpan_iff.mpr ⟨f, hf, u.1, u.2, rfl⟩⟩ : D₂) ∈ thetaEval θ f (α u)) := by rfl
+
 @[simp, grind =] theorem isThetaConstructibleBy_iff {T₁ : OperatorSemigroup D₁}
     {θ : Set ((D₁ → D₁) × (D₂ → D₂))} {U : Set D₁} {S₂ : Set D₂}
     {φ : T₁.tSpan U → S₂} {α : U → D₂} : IsThetaConstructibleBy T₁ θ U φ α ↔
@@ -733,12 +779,14 @@ variable {D : Type*}
 /-- The basic relation on `D × D` generated by `(x, y)` under `T`. -/
 def basicRelation (T : OperatorSemigroup D) (x y : D) : Set (D × D) :=
   {(x, y)} ∪ {p | ∃ f ∈ T, p = (f x, f y)}
+
 theorem basicRelation_def (T : OperatorSemigroup D) (x y : D) :
     T.basicRelation x y = {(x, y)} ∪ {p | ∃ f ∈ T, p = (f x, f y)} := by rfl
 
 /-- Restriction of `T.basicRelation x.1 y.1` to `S₁ × S₂`. -/
 def basicRelationOn (T : OperatorSemigroup D) (S₁ S₂ : Set D) (x : S₁) (y : S₂) :
     Set (S₁ × S₂) := {p : S₁ × S₂ | (p.1.1, p.2.1) ∈ T.basicRelation x.1 y.1}
+
 theorem basicRelationOn_def (T : OperatorSemigroup D) (S₁ S₂ : Set D) (x : S₁) (y : S₂) :
     T.basicRelationOn S₁ S₂ x y =
       {p : S₁ × S₂ | (p.1.1, p.2.1) ∈ T.basicRelation x.1 y.1} := by rfl
@@ -747,6 +795,7 @@ theorem basicRelationOn_def (T : OperatorSemigroup D) (S₁ S₂ : Set D) (x : S
 @[implicit_reducible]
 def relationTopology (T : OperatorSemigroup D) (S₁ S₂ : Set D) : TopologicalSpace (S₁ × S₂) :=
   TopologicalSpace.generateFrom (Set.range fun p : S₁ × S₂ ↦ T.basicRelationOn S₁ S₂ p.1 p.2)
+
 theorem relationTopology_def (T : OperatorSemigroup D) (S₁ S₂ : Set D) :
     T.relationTopology S₁ S₂ = TopologicalSpace.generateFrom
       (Set.range fun p : S₁ × S₂ ↦ T.basicRelationOn S₁ S₂ p.1 p.2) := by rfl
@@ -754,16 +803,20 @@ theorem relationTopology_def (T : OperatorSemigroup D) (S₁ S₂ : Set D) :
 /-- The domain in `D` of a relation `R : Set (S₁ × S₂)`. -/
 def relDom {S₁ S₂ : Set D} (R : Set (S₁ × S₂)) : Set D :=
   {x : D | ∃ hx : x ∈ S₁, ∃ b : S₂, (⟨x, hx⟩, b) ∈ R}
+
 theorem relDom_def {S₁ S₂ : Set D} (R : Set (S₁ × S₂)) :
     relDom R = {x : D | ∃ hx : x ∈ S₁, ∃ b : S₂, (⟨x, hx⟩, b) ∈ R} := by rfl
+
 @[simp, grind =] theorem mem_relDom_iff {S₁ S₂ : Set D} {R : Set (S₁ × S₂)} {x : D} :
     x ∈ relDom R ↔ ∃ hx : x ∈ S₁, ∃ b : S₂, (⟨x, hx⟩, b) ∈ R := by rfl
+
 theorem relDom_subset {S₁ S₂ : Set D} {R : Set (S₁ × S₂)} : relDom R ⊆ S₁ := fun _ ⟨hx, _⟩ ↦ hx
 
 /-- The partial function `relDom R → S₂` induced by a functional relation `R : Set (S₁ × S₂)`. -/
 noncomputable def relToFun {S₁ S₂ : Set D} {R : Set (S₁ × S₂)}
     (_hfunc : ∀ a b₁ b₂, (a, b₁) ∈ R → (a, b₂) ∈ R → b₁ = b₂) (x : relDom R) : S₂ :=
   Classical.choose (mem_relDom_iff.mp x.2).choose_spec
+
 theorem relToFun_def {S₁ S₂ : Set D} {R : Set (S₁ × S₂)}
     (hfunc : ∀ a b₁ b₂, (a, b₁) ∈ R → (a, b₂) ∈ R → b₁ = b₂) (x : relDom R) :
     relToFun hfunc x = Classical.choose (mem_relDom_iff.mp x.2).choose_spec := by rfl
@@ -777,8 +830,10 @@ variable {T : OperatorSemigroup D} {S₁ S₂ : Set D}
     Set.mem_ofPred_eq]
   exact ⟨fun h ↦ h.elim Or.inl fun ⟨f, hf, he⟩ ↦ Or.inr ⟨f, hf, he.1.symm, he.2.symm⟩,
     fun h ↦ h.elim Or.inl fun ⟨f, hf, ha, hb⟩ ↦ Or.inr ⟨f, hf, ha.symm, hb.symm⟩⟩
+
 theorem pair_mem_basicRelation (T : OperatorSemigroup D) (x y : D) :
     (x, y) ∈ T.basicRelation x y := mem_basicRelation_iff.mpr (Or.inl ⟨rfl, rfl⟩)
+
 theorem basicRelation_subset_of_mem {x y a b : D} (hab : (a, b) ∈ T.basicRelation x y) :
     T.basicRelation a b ⊆ T.basicRelation x y := by
   rintro ⟨c, d⟩ hcd; rw [mem_basicRelation_iff] at hab hcd ⊢
@@ -792,8 +847,10 @@ theorem basicRelation_subset_of_mem {x y a b : D} (hab : (a, b) ∈ T.basicRelat
     (a, b) ∈ T.basicRelationOn S₁ S₂ x y ↔
       (a = x ∧ b = y) ∨ ∃ f ∈ T, f x.1 = a.1 ∧ f y.1 = b.1 := by
   simp only [basicRelationOn_def, Set.mem_ofPred_eq, mem_basicRelation_iff, Subtype.ext_iff]
+
 theorem pair_mem_basicRelationOn (T : OperatorSemigroup D) (S₁ S₂ : Set D) (x : S₁) (y : S₂) :
     (x, y) ∈ T.basicRelationOn S₁ S₂ x y := mem_basicRelationOn_iff.mpr (Or.inl ⟨rfl, rfl⟩)
+
 theorem basicRelationOn_subset_of_mem {x a : S₁} {y b : S₂}
     (hab : (a, b) ∈ T.basicRelationOn S₁ S₂ x y) :
     T.basicRelationOn S₁ S₂ a b ⊆ T.basicRelationOn S₁ S₂ x y :=
@@ -894,6 +951,7 @@ end RelationTopology
 section Witnesses
 
 private def fin2Swap (x : Fin 2) : Fin 2 := if x = 0 then 1 else 0
+
 private def fin2Semigroup : OperatorSemigroup (Fin 2) where
   carrier := {_root_.id, fin2Swap}
   comp_mem' := by
@@ -904,8 +962,11 @@ private def fin2Semigroup : OperatorSemigroup (Fin 2) where
     · exact Or.inl (funext fun | 0 => rfl | 1 => rfl)
 
 private def fin3H1 (x : Fin 3) : Fin 3 := if x = 2 then 0 else x
+
 private def fin3H2 (x : Fin 3) : Fin 3 := if x = 2 then 1 else x
+
 private def fin3G1 (x : Fin 3) : Fin 3 := if x = 0 then 1 else 0
+
 private def fin3G2 (x : Fin 3) : Fin 3 := if x = 0 then 1 else if x = 1 then 0 else 1
 
 private def fin3Semigroup : OperatorSemigroup (Fin 3) where

@@ -87,6 +87,7 @@ variable {ι : Type*} [DecidableEq ι]
     · exact ofSubtype_apply_of_mem (p := (· ≠ u)) _ hxu
   right_inv τ :=
     _root_.Equiv.ext fun x ↦ Subtype.ext (ofSubtype_apply_of_mem (p := (· ≠ u)) τ x.2)
+
 /-- Unfolding of `(subtypeStabilizerEquiv u).symm τ` as `Equiv.Perm.ofSubtype τ`. -/
 @[simp] theorem subtypeStabilizerEquiv_symm_apply_coe (u : ι)
     (τ : _root_.Equiv.Perm {x : ι // x ≠ u}) :
@@ -102,14 +103,17 @@ private lemma card_subtype_ne_add_one (u : ι) :
     rw [← Fintype.card_coe]
     exact Fintype.card_congr (_root_.Equiv.subtypeEquivRight fun x ↦ by simp)
   rw [herase, Finset.card_erase_add_one (Finset.mem_univ u), Finset.card_univ]
+
 /-- For distinct $u \neq v$ in a finite type $\iota$, $\mathrm{fix}((u\,v)) + 2 = |\iota|$. -/
 theorem fixedPointCount_swap_add_two {u v : ι} (huv : u ≠ v) :
     (_root_.Equiv.swap u v).fixedPointCount + 2 = Fintype.card ι := by
   rw [← card_support_swap huv, fixedPointCount_add_card_support]
+
 /-- For distinct $u \neq v$ in a finite type $\iota$, $\mathrm{fix}((u\,v)) = |\iota| - 2$. -/
 theorem fixedPointCount_swap {u v : ι} (huv : u ≠ v) :
     (_root_.Equiv.swap u v).fixedPointCount = Fintype.card ι - 2 := by
   rw [fixedPointCount_eq_card_sub_card_support, card_support_swap huv]
+
 /-- Reindexing a permutation along $e : \kappa \simeq \iota$ preserves its fixed-point count. -/
 @[simp] theorem fixedPointCount_permCongr {κ : Type*} [Fintype κ] [DecidableEq κ] (e : κ ≃ ι)
     (σ : _root_.Equiv.Perm κ) : (e.permCongr σ).fixedPointCount = σ.fixedPointCount := by
@@ -120,6 +124,7 @@ theorem fixedPointCount_swap {u v : ι} (huv : u ≠ v) :
   · intro i hi; rw [Finset.mem_filter] at hi
     refine ⟨e.symm i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, e.apply_symm_apply i⟩
     exact e.injective (by simpa [permCongr_apply] using hi.2)
+
 /-- Extending $\tau \in \mathrm{Perm}(\{x : \iota \mid x \neq u\})$ by the identity at $u$ adds
 precisely the single fixed point $u$:
 $\mathrm{fix}(\mathrm{ofSubtype}(\tau)) = \mathrm{fix}(\tau) + 1$. -/
@@ -143,12 +148,14 @@ $\mathrm{fix}(\mathrm{ofSubtype}(\tau)) = \mathrm{fix}(\tau) + 1$. -/
   have h1 := fixedPointCount_add_card_support (_root_.Equiv.Perm.ofSubtype τ)
   have h2 := fixedPointCount_add_card_support τ
   omega
+
 private def filterStabilizerEquiv (u : ι) :
     {σ : _root_.Equiv.Perm ι //
         σ ∈ Finset.univ.filter fun σ : _root_.Equiv.Perm ι ↦ σ u = u} ≃
       _root_.Equiv.Perm {x : ι // x ≠ u} :=
   (_root_.Equiv.subtypeEquivRight fun σ ↦
     Finset.mem_filter.trans (and_iff_right (Finset.mem_univ σ))).trans (subtypeStabilizerEquiv u)
+
 private lemma prod_erase_ofSubtype {β : Type*} [CommMonoid β] (u : ι)
     (τ : _root_.Equiv.Perm {x : ι // x ≠ u}) (f : ι → ι → β) :
     (∏ v ∈ Finset.univ.erase u, f (_root_.Equiv.Perm.ofSubtype τ v) v) =
@@ -178,6 +185,7 @@ theorem spechtChar_singletonSecondRow_eq_fixedPointCount_sub_one (n : ℕ)
       Fintype.card_subtype, _root_.Equiv.Perm.fixedPointCount_eq_card_filter]
     simp [_root_.Equiv.Perm.smul_def]
   exact_mod_cast hrat
+
 /-- The conjugate of `TauCeti.Nat.Partition.singletonSecondRow n` ($(n + 1, 1) \vdash n + 2$) is the
 hook partition $(2^1, 1^n)$ whose multiset of parts is `2 ::ₘ Multiset.replicate n 1`. -/
 theorem conjugate_singletonSecondRow_parts (n : ℕ) :
@@ -203,6 +211,7 @@ theorem conjugate_singletonSecondRow_parts (n : ℕ) :
         simpa only [List.getElem_cons_succ, List.getElem_replicate] using
           hcol_succ j (Nat.lt_of_succ_lt_succ hk1)
   rw [Nat.Partition.conjugate_parts, hlist]; rfl
+
 /-- For every $n \in \mathbb{N}$ and $\sigma \in \mathfrak{S}_{n+2}$, the Specht character of the
 conjugate hook partition $((n + 1, 1))^{\mathsf{t}} = (2^1, 1^n)$ satisfies
 $\chi^{((n+1, 1))^{\mathsf{t}}}(\sigma) = \mathrm{sgn}(\sigma)(\mathrm{fix}(\sigma) - 1)$. -/
@@ -228,14 +237,17 @@ variable {ι : Type*}
   invFun x := ⟨⟨x.1, x.2.1⟩, fun hy ↦ x.2.2 (congrArg Subtype.val hy)⟩
   left_inv y := by ext; rfl
   right_inv x := by ext; rfl
+
 /-- Underlying index value of `PaperLib.Matrix.deleteRowColDeleteRowColEquiv hji y`. -/
 @[simp] theorem coe_deleteRowColDeleteRowColEquiv {i j : ι} (hji : j ≠ i)
     (y : {y : {x : ι // x ≠ i} // y ≠ ⟨j, hji⟩}) :
     (deleteRowColDeleteRowColEquiv hji y).1 = y.1.1 := (rfl)
+
 /-- Underlying index value of `(PaperLib.Matrix.deleteRowColDeleteRowColEquiv hji).symm x`. -/
 @[simp] theorem coe_deleteRowColDeleteRowColEquiv_symm {i j : ι} (hji : j ≠ i)
     (x : {x : ι // x ≠ i ∧ x ≠ j}) :
     ((deleteRowColDeleteRowColEquiv hji).symm x).1.1 = x.1 := (rfl)
+
 /-- Canonical symmetry equivalence swapping $i$ and $j$ in $\iota \setminus \{i, j\}$. -/
 @[expose] def deletePairRowColCommEquiv (i j : ι) :
     {x : ι // x ≠ i ∧ x ≠ j} ≃ {x : ι // x ≠ j ∧ x ≠ i} where
@@ -243,9 +255,11 @@ variable {ι : Type*}
   invFun x := ⟨x.1, x.2.symm⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Underlying index value of `PaperLib.Matrix.deletePairRowColCommEquiv i j x`. -/
 @[simp] theorem coe_deletePairRowColCommEquiv (i j : ι) (x : {x : ι // x ≠ i ∧ x ≠ j}) :
     (deletePairRowColCommEquiv i j x).1 = x.1 := (rfl)
+
 /-- Inversion law: `(deletePairRowColCommEquiv i j).symm = deletePairRowColCommEquiv j i`. -/
 @[simp] theorem symm_deletePairRowColCommEquiv (i j : ι) :
     (deletePairRowColCommEquiv i j).symm = deletePairRowColCommEquiv j i := (rfl)
@@ -258,56 +272,70 @@ column $i$, indexed by $\{x : \iota \mid x \neq i\}$. -/
 def deleteRowCol (M : _root_.Matrix ι ι α) (i : ι) :
     _root_.Matrix {x : ι // x ≠ i} {x : ι // x ≠ i} α :=
   M.submatrix Subtype.val Subtype.val
+
 /-- Definitional unfolding of `PaperLib.Matrix.deleteRowCol`. -/
 theorem deleteRowCol_def (M : _root_.Matrix ι ι α) (i : ι) :
     deleteRowCol M i = M.submatrix Subtype.val Subtype.val := (rfl)
+
 /-- Entrywise evaluation of `PaperLib.Matrix.deleteRowCol`. -/
 @[simp, grind =] theorem deleteRowCol_apply (M : _root_.Matrix ι ι α) (i : ι)
     (a b : {x : ι // x ≠ i}) : deleteRowCol M i a b = M a.1 b.1 := (rfl)
+
 /-- `PaperLib.Matrix.deleteRowCol` commutes with matrix transposition. -/
 @[simp] theorem deleteRowCol_transpose (M : _root_.Matrix ι ι α) (i : ι) :
     (deleteRowCol M i)ᵀ = deleteRowCol Mᵀ i := (rfl)
+
 /-- `PaperLib.Matrix.deleteRowCol` commutes with entrywise maps `Matrix.map`. -/
 theorem deleteRowCol_map {β : Type*} (M : _root_.Matrix ι ι α) (f : α → β) (i : ι) :
     deleteRowCol (M.map f) i = (deleteRowCol M i).map f := (rfl)
+
 /-- Any principal deletion `PaperLib.Matrix.deleteRowCol M i` of a symmetric matrix `M` is
 symmetric. -/
 theorem IsSymm.deleteRowCol {M : _root_.Matrix ι ι α} (hM : M.IsSymm) (i : ι) :
     (deleteRowCol M i).IsSymm := by rw [_root_.Matrix.IsSymm, deleteRowCol_transpose, hM.eq]
+
 /-- The principal submatrix $M^{(i, j)}$ obtained from $M \in M_\iota(\alpha)$ by deleting rows and
 columns $i$ and $j$, indexed by $\{x : \iota \mid x \neq i \wedge x \neq j\}$. -/
 def deletePairRowCol (M : _root_.Matrix ι ι α) (i j : ι) :
     _root_.Matrix {x : ι // x ≠ i ∧ x ≠ j} {x : ι // x ≠ i ∧ x ≠ j} α :=
   M.submatrix Subtype.val Subtype.val
+
 /-- Definitional unfolding of `PaperLib.Matrix.deletePairRowCol`. -/
 theorem deletePairRowCol_def (M : _root_.Matrix ι ι α) (i j : ι) :
     deletePairRowCol M i j = M.submatrix Subtype.val Subtype.val := (rfl)
+
 /-- Entrywise evaluation of `PaperLib.Matrix.deletePairRowCol`. -/
 @[simp, grind =] theorem deletePairRowCol_apply (M : _root_.Matrix ι ι α) (i j : ι)
     (a b : {x : ι // x ≠ i ∧ x ≠ j}) : deletePairRowCol M i j a b = M a.1 b.1 := (rfl)
+
 /-- `PaperLib.Matrix.deletePairRowCol` commutes with matrix transposition. -/
 @[simp] theorem deletePairRowCol_transpose (M : _root_.Matrix ι ι α) (i j : ι) :
     (deletePairRowCol M i j)ᵀ = deletePairRowCol Mᵀ i j := (rfl)
+
 /-- `PaperLib.Matrix.deletePairRowCol` commutes with entrywise maps `Matrix.map`. -/
 theorem deletePairRowCol_map {β : Type*} (M : _root_.Matrix ι ι α) (f : α → β) (i j : ι) :
     deletePairRowCol (M.map f) i j = (deletePairRowCol M i j).map f := (rfl)
+
 /-- Any pair-deleted principal submatrix `PaperLib.Matrix.deletePairRowCol M i j` of a symmetric
 matrix is symmetric. -/
 theorem IsSymm.deletePairRowCol {M : _root_.Matrix ι ι α} (hM : M.IsSymm) (i j : ι) :
     (deletePairRowCol M i j).IsSymm := by
   rw [_root_.Matrix.IsSymm, deletePairRowCol_transpose, hM.eq]
+
 /-- Iterated row/column deletion `deleteRowCol (deleteRowCol M i) ⟨j, hji⟩` is obtained from
 `deletePairRowCol M i j` by simultaneous reindexing along `deleteRowColDeleteRowColEquiv hji`. -/
 theorem deleteRowCol_deleteRowCol_eq_submatrix (M : _root_.Matrix ι ι α) {i j : ι} (hji : j ≠ i) :
     deleteRowCol (deleteRowCol M i) ⟨j, hji⟩ =
       (deletePairRowCol M i j).submatrix
         (deleteRowColDeleteRowColEquiv hji) (deleteRowColDeleteRowColEquiv hji) := by ext; rfl
+
 /-- `deletePairRowCol M i j` is obtained from `deletePairRowCol M j i` by reindexing along
 `deletePairRowColCommEquiv i j`. -/
 theorem deletePairRowCol_eq_submatrix_comm (M : _root_.Matrix ι ι α) (i j : ι) :
     deletePairRowCol M i j =
       (deletePairRowCol M j i).submatrix
         (deletePairRowColCommEquiv i j) (deletePairRowColCommEquiv i j) := by ext; rfl
+
 private lemma submatrix_eq_reindex_symm {κ : Type*} (e : κ ≃ ι) (A : _root_.Matrix ι ι α) :
     A.submatrix e e = reindex e.symm e.symm A := rfl
 end PrincipalDeletionsBasic
@@ -321,6 +349,7 @@ theorem charmatrix_deleteRowCol (M : _root_.Matrix ι ι R) (i : ι) :
   by_cases hab : a = b
   · subst hab; simp
   · simp [hab, show a.1 ≠ b.1 from fun h ↦ hab (Subtype.ext h)]
+
 /-- Deleting rows and columns $i, j$ commutes with forming `Matrix.charmatrix`. -/
 theorem charmatrix_deletePairRowCol (M : _root_.Matrix ι ι R) (i j : ι) :
     (deletePairRowCol M i j).charmatrix = deletePairRowCol M.charmatrix i j := by
@@ -328,19 +357,23 @@ theorem charmatrix_deletePairRowCol (M : _root_.Matrix ι ι R) (i j : ι) :
   by_cases hab : a = b
   · subst hab; simp
   · simp [hab, show a.1 ≠ b.1 from fun h ↦ hab (Subtype.ext h)]
+
 /-- Iterated row/column deletion has the same determinant as `deletePairRowCol M i j`. -/
 theorem det_deleteRowCol_deleteRowCol (M : _root_.Matrix ι ι R) {i j : ι} (hji : j ≠ i) :
     (deleteRowCol (deleteRowCol M i) ⟨j, hji⟩).det = (deletePairRowCol M i j).det := by
   rw [deleteRowCol_deleteRowCol_eq_submatrix, submatrix_eq_reindex_symm, det_reindex_self]
+
 /-- Pair row/column deletion is symmetric in $(i, j)$ at the level of determinants. -/
 theorem det_deletePairRowCol_comm (M : _root_.Matrix ι ι R) (i j : ι) :
     (deletePairRowCol M i j).det = (deletePairRowCol M j i).det := by
   rw [deletePairRowCol_eq_submatrix_comm, submatrix_eq_reindex_symm, det_reindex_self]
+
 /-- Iterated row/column deletion has the same characteristic polynomial as
 `deletePairRowCol M i j`. -/
 theorem charpoly_deleteRowCol_deleteRowCol (M : _root_.Matrix ι ι R) {i j : ι} (hji : j ≠ i) :
     (deleteRowCol (deleteRowCol M i) ⟨j, hji⟩).charpoly = (deletePairRowCol M i j).charpoly := by
   rw [deleteRowCol_deleteRowCol_eq_submatrix, submatrix_eq_reindex_symm, charpoly_reindex]
+
 /-- Pair row/column deletion is symmetric in $(i, j)$ at the level of characteristic polynomials. -/
 theorem charpoly_deletePairRowCol_comm (M : _root_.Matrix ι ι R) (i j : ι) :
     (deletePairRowCol M i j).charpoly = (deletePairRowCol M j i).charpoly := by
@@ -355,21 +388,26 @@ variable (R : Type*) [CommRing R] {ι : Type*} [Fintype ι]
 `Equiv.Perm ι` defining the second immanant over a commutative ring $R$. -/
 noncomputable def secondImmanantChar (σ : _root_.Equiv.Perm ι) : R := by
   classical exact (_root_.Equiv.Perm.sign σ : R) * ((σ.fixedPointCount : R) - 1)
+
 /-- Definitional unfolding of `PaperLib.Matrix.secondImmanantChar`. -/
 theorem secondImmanantChar_def (σ : _root_.Equiv.Perm ι) :
     secondImmanantChar R σ =
       by classical exact (_root_.Equiv.Perm.sign σ : R) * ((σ.fixedPointCount : R) - 1) := (rfl)
+
 /-- Pointwise formula for `PaperLib.Matrix.secondImmanantChar` with decidable equality. -/
 @[simp, grind =] theorem secondImmanantChar_apply [DecidableEq ι] (σ : _root_.Equiv.Perm ι) :
     secondImmanantChar R σ = (_root_.Equiv.Perm.sign σ : R) * ((σ.fixedPointCount : R) - 1) := by
   rw [secondImmanantChar_def]; convert rfl
+
 /-- Evaluation of `PaperLib.Matrix.secondImmanantChar` at the identity permutation. -/
 @[simp] theorem secondImmanantChar_one :
     secondImmanantChar R (1 : _root_.Equiv.Perm ι) = (Fintype.card ι : R) - 1 := by
   classical simp
+
 /-- `PaperLib.Matrix.secondImmanantChar` is invariant under permutation inversion. -/
 @[simp] theorem secondImmanantChar_inv (σ : _root_.Equiv.Perm ι) :
     secondImmanantChar R σ⁻¹ = secondImmanantChar R σ := by classical simp
+
 /-- `PaperLib.Matrix.secondImmanantChar` is invariant under conjugation in `Equiv.Perm ι`. -/
 theorem secondImmanantChar_conj (τ σ : _root_.Equiv.Perm ι) :
     secondImmanantChar R (τ * σ * τ⁻¹) = secondImmanantChar R σ := by
@@ -378,6 +416,7 @@ theorem secondImmanantChar_conj (τ σ : _root_.Equiv.Perm ι) :
     rw [map_mul, map_mul, map_inv, mul_inv_cancel_comm]
   rw [secondImmanantChar_apply, secondImmanantChar_apply, hs,
     _root_.Equiv.Perm.fixedPointCount_conj]
+
 private theorem secondImmanantChar_permCongr {κ : Type*} [Fintype κ] (e : κ ≃ ι)
     (σ : _root_.Equiv.Perm κ) :
     secondImmanantChar R (e.permCongr σ) = secondImmanantChar R σ := by
@@ -397,22 +436,27 @@ $d_2(M) = \sum_{\sigma \in \mathrm{Perm}(\iota)} \mathrm{sgn}(\sigma)(\mathrm{fi
 \prod_{i \in \iota} M_{\sigma(i), i}$ of a square matrix $M \in M_\iota(R)$. -/
 noncomputable def secondImmanant (M : _root_.Matrix ι ι R) : R :=
   _root_.Matrix.immanant (secondImmanantChar R) M
+
 /-- Definitional unfolding of `PaperLib.Matrix.secondImmanant` in terms of `Matrix.immanant`. -/
 theorem secondImmanant_def (M : _root_.Matrix ι ι R) :
     secondImmanant M = _root_.Matrix.immanant (secondImmanantChar R) M := (rfl)
+
 /-- Transpose invariance: $d_2(M^{\mathsf{T}}) = d_2(M)$. -/
 @[simp] theorem secondImmanant_transpose (M : _root_.Matrix ι ι R) :
     secondImmanant Mᵀ = secondImmanant M := by
   rw [secondImmanant_def, _root_.Matrix.immanant_transpose]; simp [secondImmanant_def]
+
 /-- On an empty index type $\iota$, $d_2(M) = -1$. -/
 @[simp] theorem secondImmanant_isEmpty [IsEmpty ι] (M : _root_.Matrix ι ι R) :
     secondImmanant M = -1 := by
   rw [secondImmanant_def, _root_.Matrix.immanant_isEmpty, secondImmanantChar_one,
     Fintype.card_eq_zero, Nat.cast_zero, zero_sub]
+
 /-- On any nonempty finite index type, $d_2(0) = 0$. -/
 @[simp] theorem secondImmanant_zero [Nonempty ι] :
     secondImmanant (0 : _root_.Matrix ι ι R) = 0 := by
   rw [secondImmanant_def, _root_.Matrix.immanant_zero_right]
+
 /-- Homogeneous scaling: $d_2(c M) = c^{|\iota|} d_2(M)$. -/
 @[simp] theorem secondImmanant_smul (c : R) (M : _root_.Matrix ι ι R) :
     secondImmanant (c • M) = c ^ Fintype.card ι * secondImmanant M := by
@@ -426,20 +470,24 @@ theorem secondImmanant_eq_sum (M : _root_.Matrix ι ι R) :
     secondImmanant M =
       ∑ σ : _root_.Equiv.Perm ι, secondImmanantChar R σ * ∏ i : ι, M (σ i) i := by
   rw [secondImmanant_def, _root_.Matrix.immanant_eq_sum]
+
 /-- Row-indexed `Finset.univ` sum expansion of `PaperLib.Matrix.secondImmanant`. -/
 theorem secondImmanant_eq_sum_row (M : _root_.Matrix ι ι R) :
     secondImmanant M =
       ∑ σ : _root_.Equiv.Perm ι, secondImmanantChar R σ * ∏ s : ι, M s (σ s) := by
   rw [← secondImmanant_transpose, secondImmanant_eq_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ rfl
+
 /-- Diagonal evaluation: $d_2(\mathrm{diag}(d)) = (|\iota| - 1) \prod_{i \in \iota} d_i$. -/
 @[simp] theorem secondImmanant_diagonal (d : ι → R) :
     secondImmanant (_root_.Matrix.diagonal d) = ((Fintype.card ι : R) - 1) * ∏ i : ι, d i := by
   rw [secondImmanant_def, _root_.Matrix.immanant_diagonal, secondImmanantChar_one]
+
 /-- Identity-matrix evaluation: $d_2(I_\iota) = |\iota| - 1$. -/
 @[simp] theorem secondImmanant_one :
     secondImmanant (1 : _root_.Matrix ι ι R) = (Fintype.card ι : R) - 1 := by
   rw [secondImmanant_def, _root_.Matrix.immanant_one, secondImmanantChar_one]
+
 private theorem sum_stabilizer_sign_prod_eq_mul_det (M : _root_.Matrix ι ι R) (i : ι) :
     (∑ σ : _root_.Equiv.Perm ι,
         if σ i = i then (_root_.Equiv.Perm.sign σ : R) * ∏ j : ι, M (σ j) j else 0) =
@@ -455,6 +503,7 @@ private theorem sum_stabilizer_sign_prod_eq_mul_det (M : _root_.Matrix ι ι R) 
     _root_.Equiv.Perm.ofSubtype_apply_of_not_mem (p := (· ≠ i)) τ (not_not.mpr rfl),
     PaperLib.Equiv.Perm.prod_erase_ofSubtype i τ fun a b ↦ M a b]
   simp only [deleteRowCol_apply]; ring
+
 /-- **Merris's principal-minor expansion** for the second immanant over any commutative ring $R$:
 $d_2(M) = \sum_{i \in \iota} M_{i, i} \det(M^{(i)}) - \det(M)$. -/
 theorem secondImmanant_eq_sum_mul_det_sub_det (M : _root_.Matrix ι ι R) :
@@ -494,12 +543,14 @@ theorem secondImmanant_of_subsingleton [Subsingleton ι] [Nonempty ι] (M : _roo
   let _ : Unique ι := uniqueOfSubsingleton i₀
   rw [secondImmanant_eq_sum, Fintype.sum_subsingleton _ 1, secondImmanantChar_one,
     Fintype.card_unique, Nat.cast_one, sub_self, zero_mul]
+
 /-- If $|\iota| = 1$, then $d_2(M) = 0$. -/
 theorem secondImmanant_of_card_eq_one (hcard : Fintype.card ι = 1) (M : _root_.Matrix ι ι R) :
     secondImmanant M = 0 := by
   have : Subsingleton ι := Fintype.card_le_one_iff_subsingleton.mp hcard.le
   have : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
   exact secondImmanant_of_subsingleton M
+
 /-- Simultaneous row-and-column reindexing along a bijection $e : \kappa \simeq \iota$ preserves
 `PaperLib.Matrix.secondImmanant`. -/
 theorem secondImmanant_submatrix_equiv {κ : Type*} [Fintype κ] (e : κ ≃ ι)
@@ -512,12 +563,14 @@ theorem secondImmanant_submatrix_equiv {κ : Type*} [Fintype κ] (e : κ ≃ ι)
   refine (Finset.prod_congr rfl fun k _ ↦ ?_).trans
     (_root_.Equiv.prod_comp e fun i ↦ M (e.permCongr σ i) i)
   simp [_root_.Equiv.permCongr_apply]
+
 /-- Iterated row/column deletion preserves `PaperLib.Matrix.secondImmanant`. -/
 theorem secondImmanant_deleteRowCol_deleteRowCol [DecidableEq ι] (M : _root_.Matrix ι ι R)
     {i j : ι} (hji : j ≠ i) :
     secondImmanant (deleteRowCol (deleteRowCol M i) ⟨j, hji⟩) =
       secondImmanant (deletePairRowCol M i j) := by
   rw [deleteRowCol_deleteRowCol_eq_submatrix, secondImmanant_submatrix_equiv]
+
 /-- Pair row/column deletion is symmetric in $(i, j)$ under `PaperLib.Matrix.secondImmanant`. -/
 theorem secondImmanant_deletePairRowCol_comm [DecidableEq ι] (M : _root_.Matrix ι ι R) (i j : ι) :
     secondImmanant (deletePairRowCol M i j) = secondImmanant (deletePairRowCol M j i) := by
@@ -561,6 +614,7 @@ variable {ι R : Type*} [Fintype ι] [CommRing R]
 of $M \in M_\iota(R)$ associated to a weight function $\chi : \mathrm{Perm}(\iota) \to R$. -/
 noncomputable def immanantPoly (χ : _root_.Equiv.Perm ι → R) (M : _root_.Matrix ι ι R) : R[X] := by
   classical exact _root_.Matrix.immanant (fun σ ↦ _root_.Polynomial.C (χ σ)) M.charmatrix
+
 /-- The **second immanantal polynomial** $d_2(X I_\iota - M) \in R[X]$ of $M \in M_\iota(R)$. -/
 noncomputable def secondImmanantPoly (M : _root_.Matrix ι ι R) : R[X] := by
   classical exact secondImmanant M.charmatrix
@@ -576,6 +630,7 @@ theorem immanantPoly_def (χ : _root_.Equiv.Perm ι → R) (M : _root_.Matrix ι
   rw [immanantPoly, _root_.Matrix.immanant_eq_sum, _root_.Matrix.immanant_eq_sum]
   refine Finset.sum_congr rfl fun σ _ ↦ congrArg _ (Finset.prod_congr rfl fun i _ ↦ ?_)
   by_cases h : σ i = i <;> simp [_root_.Matrix.charmatrix, _root_.Matrix.diagonal, h]
+
 /-- Evaluating `immanantPoly χ M` at $x \in R$ recovers $\mathrm{Imm}_\chi(x I_\iota - M)$. -/
 theorem eval_immanantPoly (χ : _root_.Equiv.Perm ι → R) (M : _root_.Matrix ι ι R) (x : R) :
     (immanantPoly χ M).eval x = _root_.Matrix.immanant χ (_root_.Matrix.scalar ι x - M) := by
@@ -585,10 +640,12 @@ theorem eval_immanantPoly (χ : _root_.Equiv.Perm ι → R) (M : _root_.Matrix �
   rw [_root_.Polynomial.eval_mul, _root_.Polynomial.eval_C, _root_.Polynomial.eval_prod]
   refine congrArg _ (Finset.prod_congr rfl fun i _ ↦ ?_)
   by_cases h : σ i = i <;> simp [h]
+
 /-- At the constant-one weight $\chi = 1$, `immanantPoly` is the permanent of `M.charmatrix`. -/
 @[simp] theorem immanantPoly_const_one (M : _root_.Matrix ι ι R) :
     immanantPoly (fun _ ↦ (1 : R)) M = M.charmatrix.permanent := by
   rw [immanantPoly_def]; simp only [map_one, _root_.Matrix.immanant_const_one_eq_permanent]
+
 /-- At the sign character $\chi = \mathrm{sgn}$, `immanantPoly` equals `M.charpoly`. -/
 @[simp] theorem immanantPoly_sign (M : _root_.Matrix ι ι R) :
     immanantPoly (fun σ ↦ (_root_.Equiv.Perm.sign σ : R)) M = M.charpoly := by
@@ -596,6 +653,7 @@ theorem eval_immanantPoly (χ : _root_.Equiv.Perm ι → R) (M : _root_.Matrix �
   have hsign : (fun σ : _root_.Equiv.Perm ι ↦ _root_.Polynomial.C (_root_.Equiv.Perm.sign σ : R)) =
       fun σ ↦ (_root_.Equiv.Perm.sign σ : R[X]) := funext fun σ ↦ by simp
   rw [hsign, _root_.Matrix.immanant_sign_eq_det]
+
 /-- Definitional unfolding of `PaperLib.Matrix.secondImmanantPoly` when `[DecidableEq ι]` is
 available. -/
 theorem secondImmanantPoly_def (M : _root_.Matrix ι ι R) :
@@ -603,12 +661,14 @@ theorem secondImmanantPoly_def (M : _root_.Matrix ι ι R) :
   rw [secondImmanantPoly, secondImmanant_eq_sum, secondImmanant_eq_sum]
   refine Finset.sum_congr rfl fun σ _ ↦ congrArg _ (Finset.prod_congr rfl fun i _ ↦ ?_)
   by_cases h : σ i = i <;> simp [_root_.Matrix.charmatrix, _root_.Matrix.diagonal, h]
+
 /-- On a diagonal matrix `Matrix.diagonal d`,
 `secondImmanantPoly (Matrix.diagonal d) = (|ι| - 1) * ∏ i, (X - C (d i))`. -/
 theorem secondImmanantPoly_diagonal (d : ι → R) :
     secondImmanantPoly (_root_.Matrix.diagonal d) =
       ((Fintype.card ι : R[X]) - 1) * ∏ i : ι, (X - C (d i)) := by
   rw [secondImmanantPoly_def, charmatrix_diagonal, secondImmanant_diagonal]
+
 /-- **Merris polynomial expansion** of `secondImmanantPoly M` in terms of `M.charpoly` and the
 deleted characteristic polynomials `(deleteRowCol M i).charpoly`. -/
 theorem secondImmanantPoly_eq_sum_mul_charpoly_sub_charpoly (M : _root_.Matrix ι ι R) :
@@ -628,23 +688,27 @@ theorem secondImmanantPoly_eq_immanantPoly (M : _root_.Matrix ι ι R) :
   rw [secondImmanantPoly_def, immanantPoly_def, secondImmanant_def]
   exact congrArg (_root_.Matrix.immanant · M.charmatrix)
     (funext fun σ ↦ (map_secondImmanantChar (_root_.Polynomial.C (R := R)) σ).symm)
+
 /-- Evaluating `secondImmanantPoly M` at $x \in R$ gives
 `secondImmanant (Matrix.scalar ι x - M)`. -/
 theorem eval_secondImmanantPoly [DecidableEq ι] (M : _root_.Matrix ι ι R) (x : R) :
     (secondImmanantPoly M).eval x = secondImmanant (_root_.Matrix.scalar ι x - M) := by
   rw [secondImmanantPoly_eq_immanantPoly, eval_immanantPoly, secondImmanant_def]
+
 /-- Transpose invariance of `PaperLib.Matrix.secondImmanantPoly`. -/
 @[simp] theorem secondImmanantPoly_transpose (M : _root_.Matrix ι ι R) :
     secondImmanantPoly Mᵀ = secondImmanantPoly M := by
   classical
   rw [secondImmanantPoly_def, secondImmanantPoly_def, charmatrix_transpose,
     secondImmanant_transpose]
+
 /-- Simultaneous bijection reindexing preserves `PaperLib.Matrix.secondImmanantPoly`. -/
 theorem secondImmanantPoly_submatrix_equiv {κ : Type*} [Fintype κ] (e : κ ≃ ι)
     (M : _root_.Matrix ι ι R) : secondImmanantPoly (M.submatrix e e) = secondImmanantPoly M := by
   classical
   rw [secondImmanantPoly_def, secondImmanantPoly_def, submatrix_eq_reindex_symm,
     charmatrix_reindex, reindex_apply, _root_.Equiv.symm_symm, secondImmanant_submatrix_equiv]
+
 /-- `PaperLib.Matrix.secondImmanantPoly` commutes with coefficient base change
 `Polynomial.map f`. -/
 theorem map_secondImmanantPoly {S : Type*} [CommRing S] (f : R →+* S) (M : _root_.Matrix ι ι R) :
@@ -652,20 +716,24 @@ theorem map_secondImmanantPoly {S : Type*} [CommRing S] (f : R →+* S) (M : _ro
   classical
   rw [secondImmanantPoly_def, secondImmanantPoly_def, charmatrix_map,
     ← _root_.Polynomial.coe_mapRingHom, PaperLib.RingHom.map_secondImmanant]
+
 /-- On an empty index type $\iota$, `secondImmanantPoly M = -1`. -/
 @[simp] theorem secondImmanantPoly_isEmpty [IsEmpty ι] (M : _root_.Matrix ι ι R) :
     secondImmanantPoly M = -1 := by
   classical rw [secondImmanantPoly_def, secondImmanant_isEmpty]
+
 /-- On a nonempty subsingleton index type $\iota$, `secondImmanantPoly M = 0`. -/
 theorem secondImmanantPoly_of_subsingleton [Subsingleton ι] [Nonempty ι]
     (M : _root_.Matrix ι ι R) : secondImmanantPoly M = 0 := by
   classical rw [secondImmanantPoly_def, secondImmanant_of_subsingleton]
+
 /-- For the zero matrix $0 \in M_\iota(R)$,
 `secondImmanantPoly (0 : Matrix ι ι R) = (|ι| - 1) * X ^ |ι|`. -/
 @[simp] theorem secondImmanantPoly_zero :
     secondImmanantPoly (0 : _root_.Matrix ι ι R) =
       ((Fintype.card ι : R[X]) - 1) * X ^ Fintype.card ι := by
   classical rw [← _root_.Matrix.diagonal_zero, secondImmanantPoly_diagonal]; simp
+
 /-- For every $M \in M_\iota(R)$, `(secondImmanantPoly M).natDegree ≤ Fintype.card ι`. -/
 theorem natDegree_secondImmanantPoly_le (M : _root_.Matrix ι ι R) :
     (secondImmanantPoly M).natDegree ≤ Fintype.card ι := by
@@ -678,6 +746,7 @@ theorem natDegree_secondImmanantPoly_le (M : _root_.Matrix ι ι R) :
       (q := (deleteRowCol M i).charpoly)).trans ?_
     rw [_root_.Polynomial.natDegree_X_sub_C, _root_.Matrix.charpoly_natDegree_eq_dim]; omega
   · rw [_root_.Matrix.charpoly_natDegree_eq_dim]
+
 /-- The coefficient of $X^{|\iota|}$ in `secondImmanantPoly M` equals $|\iota| - 1 \in R$. -/
 theorem coeff_secondImmanantPoly_card (M : _root_.Matrix ι ι R) :
     (secondImmanantPoly M).coeff (Fintype.card ι) = (Fintype.card ι : R) - 1 := by
@@ -703,10 +772,12 @@ theorem coeff_secondImmanantPoly_card (M : _root_.Matrix ι ι R) :
       rw [← _root_.Matrix.charpoly_natDegree_eq_dim M]
       exact (_root_.Matrix.charpoly_monic M).leadingCoeff
     simp [hterm, hchar]
+
 /-- Whenever $(|\iota| : R) - 1 \neq 0$, `secondImmanantPoly M` is nonzero. -/
 theorem secondImmanantPoly_ne_zero (M : _root_.Matrix ι ι R)
     (hcard : ((Fintype.card ι : R) - 1) ≠ 0) : secondImmanantPoly M ≠ 0 := by
   intro h0; apply hcard; rw [← coeff_secondImmanantPoly_card M, h0, coeff_zero]
+
 /-- Whenever $(|\iota| : R) - 1 \neq 0$, `secondImmanantPoly M` has `natDegree` equal to
 `Fintype.card ι`. -/
 theorem natDegree_secondImmanantPoly_eq_card (M : _root_.Matrix ι ι R)
@@ -714,6 +785,7 @@ theorem natDegree_secondImmanantPoly_eq_card (M : _root_.Matrix ι ι R)
     (secondImmanantPoly M).natDegree = Fintype.card ι :=
   le_antisymm (natDegree_secondImmanantPoly_le M)
     (_root_.Polynomial.le_natDegree_of_ne_zero (by rwa [coeff_secondImmanantPoly_card]))
+
 /-- Whenever $(|\iota| : R) - 1 \neq 0$, `secondImmanantPoly M` has `degree` equal to
 `(Fintype.card ι : WithBot ℕ)`. -/
 theorem degree_secondImmanantPoly_eq_card (M : _root_.Matrix ι ι R)
@@ -721,6 +793,7 @@ theorem degree_secondImmanantPoly_eq_card (M : _root_.Matrix ι ι R)
     (secondImmanantPoly M).degree = Fintype.card ι := by
   rw [_root_.Polynomial.degree_eq_natDegree (secondImmanantPoly_ne_zero M hcard),
     natDegree_secondImmanantPoly_eq_card M hcard]
+
 /-- Over a characteristic-zero commutative ring, `(secondImmanantPoly M).natDegree = Fintype.card ι`
 whenever $2 \le |\iota|$. -/
 theorem natDegree_secondImmanantPoly_eq_card_of_two_le [CharZero R]
@@ -766,6 +839,7 @@ theorem derivative_immanantPoly_eq_sum (χ : _root_.Equiv.Perm ι → R) (M : _r
       _root_.Equiv.Perm.ofSubtype τ := rfl
   rw [hcoe, PaperLib.Equiv.Perm.prod_erase_ofSubtype u τ fun a b ↦ M.charmatrix a b]
   rfl
+
 /-- **Jacobi's derivative identity** in `deleteRowCol` form: the formal derivative of `M.charpoly`
 equals the sum of `(deleteRowCol M u).charpoly` over all $u \in \iota$. -/
 theorem derivative_charpoly_eq_sum (M : _root_.Matrix ι ι R) :
@@ -777,6 +851,7 @@ theorem derivative_charpoly_eq_sum (M : _root_.Matrix ι ι R) :
       fun τ ↦ (_root_.Equiv.Perm.sign τ : R) :=
     funext fun τ ↦ by rw [_root_.Equiv.Perm.sign_ofSubtype]
   rw [hsign, immanantPoly_sign]
+
 /-- **Derivative identity for the second immanantal polynomial**:
 $\frac{\mathrm{d}}{\mathrm{d}X} D_2(M; X) = \sum_{u \in \iota} \bigl(\chi_{M^{(u)}}(X) +
 D_2(M^{(u)}; X)\bigr)$. -/
@@ -794,6 +869,7 @@ theorem derivative_secondImmanantPoly_eq_sum (M : _root_.Matrix ι ι R) :
     congr 1; push_cast; ring
   rw [immanantPoly_def, hchar, _root_.Matrix.immanant_add_left, ← immanantPoly_def,
     ← immanantPoly_def, immanantPoly_sign, ← secondImmanantPoly_eq_immanantPoly]
+
 /-- Characteristic-matrix form of `PaperLib.Matrix.derivative_secondImmanantPoly_eq_sum`. -/
 theorem derivative_secondImmanantPoly_eq_sum_charmatrix (M : _root_.Matrix ι ι R) :
     _root_.Polynomial.derivative (secondImmanantPoly M) =
@@ -818,9 +894,11 @@ variable {R : Type*} [Semiring R]
 `Polynomial R`. -/
 noncomputable def eulerShiftOp (c : R) (p : R[X]) : R[X] :=
   c • p + _root_.Polynomial.X * _root_.Polynomial.derivative p
+
 /-- Definitional unfolding of `PaperLib.Polynomial.eulerShiftOp`. -/
 theorem eulerShiftOp_def (c : R) (p : R[X]) :
     eulerShiftOp c p = c • p + _root_.Polynomial.X * _root_.Polynomial.derivative p := (rfl)
+
 /-- Monomial eigenvalue formula: `[X^k] (eulerShiftOp c p) = (c + k) * p.coeff k`. -/
 @[simp, grind =] theorem coeff_eulerShiftOp (c : R) (p : R[X]) (k : ℕ) :
     (eulerShiftOp c p).coeff k = (c + (k : R)) * p.coeff k := by
@@ -830,12 +908,15 @@ theorem eulerShiftOp_def (c : R) (p : R[X]) :
   | succ m =>
     rw [coeff_X_mul, coeff_derivative, ← Nat.cast_add_one,
       ← (Nat.cast_commute (m + 1) (p.coeff (m + 1))).eq, add_mul]
+
 /-- Annihilation of the zero polynomial under `PaperLib.Polynomial.eulerShiftOp`. -/
 @[simp] theorem eulerShiftOp_zero (c : R) : eulerShiftOp c (0 : R[X]) = 0 := by
   simp [eulerShiftOp_def]
+
 /-- Additivity of `PaperLib.Polynomial.eulerShiftOp` in $p \in R[X]$. -/
 theorem eulerShiftOp_add (c : R) (p q : R[X]) :
     eulerShiftOp c (p + q) = eulerShiftOp c p + eulerShiftOp c q := by ext k; simp [mul_add]
+
 /-- Evaluating `eulerShiftOp c p` at $0$ yields $c \cdot p(0)$. -/
 theorem eval_zero_eulerShiftOp (c : R) (p : R[X]) :
     (eulerShiftOp c p).eval 0 = c * p.eval 0 := by
@@ -859,6 +940,7 @@ variable {R : Type*} [CommRing R]
   split_ifs with hkd
   · subst hkd; rw [neg_add_cancel, zero_mul]
   · rw [mul_zero]
+
 /-- Over any nontrivial commutative ring $R$ and for every $d \in \mathbb{N}$, there exists a
 nonzero polynomial $p \in R[X]$ annihilated by `PaperLib.Polynomial.eulerShiftOp (-(d : R))`. -/
 theorem exists_ne_zero_eulerShiftOp_neg_natCast_eq_zero [Nontrivial R] (d : ℕ) :
@@ -882,14 +964,17 @@ by dividing `[X^k] (eulerShiftOp c p)` by $c + k$. -/
 theorem coeff_eq_div_of_eulerShiftOp {c : K} (p : K[X]) {k : ℕ} (hc : c + (k : K) ≠ 0) :
     p.coeff k = (eulerShiftOp c p).coeff k / (c + (k : K)) := by
   rw [coeff_eulerShiftOp, mul_div_cancel_left₀ _ hc]
+
 /-- Candidate inverse operator $\mathcal{I}_c(F) = \sum_{k \in \mathrm{supp}(F)} \frac{F_k}{c + k}
 X^k$ to `PaperLib.Polynomial.eulerShiftOp c` over a field $K$. -/
 noncomputable def invEulerShiftOp (c : K) (F : K[X]) : K[X] :=
   ∑ k ∈ F.support, _root_.Polynomial.monomial k (F.coeff k / (c + (k : K)))
+
 /-- Definitional unfolding of `PaperLib.Polynomial.invEulerShiftOp`. -/
 theorem invEulerShiftOp_def (c : K) (F : K[X]) :
     invEulerShiftOp c F =
       ∑ k ∈ F.support, _root_.Polynomial.monomial k (F.coeff k / (c + (k : K))) := (rfl)
+
 /-- Coefficient formula for `PaperLib.Polynomial.invEulerShiftOp`. -/
 @[simp, grind =] theorem coeff_invEulerShiftOp (c : K) (F : K[X]) (k : ℕ) :
     (invEulerShiftOp c F).coeff k = F.coeff k / (c + (k : K)) := by
@@ -903,6 +988,7 @@ theorem invEulerShiftOp_def (c : K) (F : K[X]) :
     refine Finset.sum_eq_zero fun j hj ↦ ?_
     have hjk : j ≠ k := fun h ↦ hk (h ▸ hj)
     rw [coeff_monomial_apply, ite_eq_right hjk]
+
 /-- Left-inverse reconstruction law: if $c + k \neq 0$ for all $k \le \deg(p)$, then
 `invEulerShiftOp c (eulerShiftOp c p) = p`. -/
 theorem invEulerShiftOp_eulerShiftOp {c : K} {p : K[X]}
@@ -911,6 +997,7 @@ theorem invEulerShiftOp_eulerShiftOp {c : K} {p : K[X]}
   rcases le_or_gt k p.natDegree with hk | hk
   · exact mul_div_cancel_left₀ (p.coeff k) (hc k hk)
   · rw [coeff_eq_zero_of_natDegree_lt hk, mul_zero, zero_div]
+
 /-- Right-inverse reconstruction law: if $c + k \neq 0$ for all $k \le \deg(F)$, then
 `eulerShiftOp c (invEulerShiftOp c F) = F`. -/
 theorem eulerShiftOp_invEulerShiftOp {c : K} {F : K[X]}
@@ -919,12 +1006,14 @@ theorem eulerShiftOp_invEulerShiftOp {c : K} {F : K[X]}
   rcases le_or_gt k F.natDegree with hk | hk
   · exact mul_div_cancel₀ (F.coeff k) (hc k hk)
   · rw [coeff_eq_zero_of_natDegree_lt hk, zero_div, mul_zero]
+
 /-- Injectivity of `PaperLib.Polynomial.eulerShiftOp c` over a field $K$ when $c + k \neq 0$ for
 all $k \in \mathbb{N}$. -/
 theorem eq_of_eulerShiftOp_eq {c : K} {p q : K[X]} (hc : ∀ k : ℕ, c + (k : K) ≠ 0)
     (h : eulerShiftOp c p = eulerShiftOp c q) : p = q := by
   rw [← invEulerShiftOp_eulerShiftOp (p := p) (fun k _ ↦ hc k), h,
     invEulerShiftOp_eulerShiftOp (p := q) (fun k _ ↦ hc k)]
+
 /-- Over a characteristic-zero field $K$, when $n < m$ in $\mathbb{N}$ and $c = m - n$, the shift
 $c + k$ is nonzero for every $k \in \mathbb{N}$, so `invEulerShiftOp` inverts `eulerShiftOp` on all
 of `K[X]`. -/
@@ -934,6 +1023,7 @@ theorem invEulerShiftOp_eulerShiftOp_sub_natCast [CharZero K] {n m : ℕ} (hnm :
   refine invEulerShiftOp_eulerShiftOp fun k _ ↦ ?_
   have hne : ((m + k : ℕ) : K) ≠ (n : K) := (Nat.cast_injective (R := K)).ne (by omega)
   rw [sub_add_eq_add_sub, ← Nat.cast_add]; exact sub_ne_zero.mpr hne
+
 /-- Over a characteristic-zero field $K$, when $n < m$ in $\mathbb{N}$,
 `PaperLib.Polynomial.eulerShiftOp ((m : K) - (n : K))` is injective on `K[X]`. -/
 theorem eq_of_eulerShiftOp_sub_natCast_eq [CharZero K] {n m : ℕ} (hnm : n < m) {p q : K[X]}
@@ -954,30 +1044,37 @@ sub-diagonals and $0$ at the $(0, 2)$ and $(2, 0)$ corners, separating `Matrix.d
 `PaperLib.Matrix.secondImmanant`, and `Matrix.permanent`. -/
 @[expose] def secondImmanantBenchmark3 : _root_.Matrix (Fin 3) (Fin 3) ℤ :=
   _root_.Matrix.of fun i j ↦ if (i : ℕ) + 1 < (j : ℕ) ∨ (j : ℕ) + 1 < (i : ℕ) then 0 else 1
+
 /-- $\det(T) = -1$ for `PaperLib.Matrix.secondImmanantBenchmark3`. -/
 theorem det_secondImmanantBenchmark3 : secondImmanantBenchmark3.det = -1 := by
   rw [_root_.Matrix.det_apply']; decide
+
 /-- $d_2(T) = 2$ for `PaperLib.Matrix.secondImmanantBenchmark3`. -/
 theorem secondImmanant_secondImmanantBenchmark3 :
     secondImmanant secondImmanantBenchmark3 = 2 := by
   rw [secondImmanant_eq_sum]
   simp only [secondImmanantChar_apply, _root_.Equiv.Perm.fixedPointCount_eq_card_filter]; decide
+
 /-- $\mathrm{perm}(T) = 3$ for `PaperLib.Matrix.secondImmanantBenchmark3`. -/
 theorem permanent_secondImmanantBenchmark3 :
     secondImmanantBenchmark3.permanent = 3 := by
   rw [_root_.Matrix.permanent]; decide
+
 /-- On `PaperLib.Matrix.secondImmanantBenchmark3`, $\det(T) \neq d_2(T)$. -/
 theorem det_ne_secondImmanant_secondImmanantBenchmark3 :
     secondImmanantBenchmark3.det ≠ secondImmanant secondImmanantBenchmark3 := by
   rw [det_secondImmanantBenchmark3, secondImmanant_secondImmanantBenchmark3]; decide
+
 /-- On `PaperLib.Matrix.secondImmanantBenchmark3`, $d_2(T) \neq \mathrm{perm}(T)$. -/
 theorem secondImmanant_ne_permanent_secondImmanantBenchmark3 :
     secondImmanant secondImmanantBenchmark3 ≠ secondImmanantBenchmark3.permanent := by
   rw [secondImmanant_secondImmanantBenchmark3, permanent_secondImmanantBenchmark3]; decide
+
 /-- On `PaperLib.Matrix.secondImmanantBenchmark3`, $\det(T) \neq \mathrm{perm}(T)$. -/
 theorem det_ne_permanent_secondImmanantBenchmark3 :
     secondImmanantBenchmark3.det ≠ secondImmanantBenchmark3.permanent := by
   rw [det_secondImmanantBenchmark3, permanent_secondImmanantBenchmark3]; decide
+
 /-- Characteristic polynomial of `PaperLib.Matrix.secondImmanantBenchmark3`:
 $\chi_T(X) = X^3 - 3 X^2 + X + 1$. -/
 theorem charpoly_secondImmanantBenchmark3 :
@@ -992,6 +1089,7 @@ private noncomputable def finSuccAboveEquiv {n : ℕ} (i : Fin (n + 1)) :
   _root_.Equiv.ofBijective (fun y ↦ ⟨i.succAbove y, Fin.succAbove_ne i y⟩)
     ⟨fun _ _ h ↦ Fin.succAbove_right_injective (congrArg Subtype.val h),
       fun z ↦ let ⟨y, hy⟩ := Fin.exists_succAbove_eq z.2; ⟨y, Subtype.ext hy⟩⟩
+
 private theorem coe_finSuccAboveEquiv {n : ℕ} (i : Fin (n + 1)) (y : Fin n) :
     (finSuccAboveEquiv i y).1 = i.succAbove y := rfl
 
@@ -1016,10 +1114,12 @@ theorem secondImmanantPoly_secondImmanantBenchmark3 :
   rw [hdel 0, hdel 1, hdel 2]
   have hs : Fin.succAbove (2 : Fin 3) 1 = 1 := rfl
   rw [hs]; simp only [secondImmanantBenchmark3, of_apply, Fin.isValue]; norm_num; ring
+
 /-- `secondImmanantPoly secondImmanantBenchmark3` has exact degree $3$. -/
 theorem natDegree_secondImmanantPoly_secondImmanantBenchmark3 :
     (secondImmanantPoly secondImmanantBenchmark3).natDegree = 3 :=
   natDegree_secondImmanantPoly_eq_card_of_two_le secondImmanantBenchmark3 (by decide)
+
 /-- Formal derivative of `secondImmanantPoly secondImmanantBenchmark3`. -/
 theorem derivative_secondImmanantPoly_secondImmanantBenchmark3 :
     _root_.Polynomial.derivative (secondImmanantPoly secondImmanantBenchmark3) =

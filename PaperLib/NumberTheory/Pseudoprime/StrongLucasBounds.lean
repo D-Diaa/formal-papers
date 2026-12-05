@@ -75,9 +75,13 @@ namespace PaperLib.NumberTheory.Pseudoprime
 section StrongLucasAndQFTBounds
 
 private abbrev QF := quadFrobeniusRing
+
 private abbrev L1 := lucasNormOneSubgroup
+
 private abbrev QFC := quadFrobeniusConjHom
+
 private abbrev SLL := strongLucasLiarSet
+
 private abbrev SQFL := strongQuadFrobeniusLiarSet
 
 private lemma cast_nz_jacobi {D : ℤ} {N p : ℕ} (hN : N ≠ 0) (hp : p.Prime)
@@ -160,6 +164,7 @@ private def quadMapRingHom {N M : ℕ} (f : ZMod N →+* ZMod M) (D : ℤ) : QF 
 
 @[simp] private lemma quadMapRingHom_re {N M : ℕ} (f : ZMod N →+* ZMod M) (D : ℤ) (z : QF N D) :
     (quadMapRingHom f D z).re = f z.re := rfl
+
 @[simp] private lemma quadMapRingHom_im {N M : ℕ} (f : ZMod N →+* ZMod M) (D : ℤ) (z : QF N D) :
     (quadMapRingHom f D z).im = f z.im := rfl
 
@@ -359,8 +364,10 @@ private lemma card_quadFrobeniusUnits_eq_totient_mul_normOne {N : ℕ} (hN : 0 <
 /-! #### 4.3 Generic Finite Abelian Splitting and Cyclic `2`-Group Counting -/
 
 private noncomputable def twoExp (A : Type*) : ℕ := (Nat.card A).factorization 2
+
 private noncomputable def oddSub (A : Type*) [CommGroup A] : Subgroup A :=
   (powMonoidHom (ordCompl[2] (Nat.card A)) : A →* A).ker
+
 private noncomputable def twoSub (A : Type*) [CommGroup A] : Subgroup A :=
   (powMonoidHom (2 ^ twoExp A) : A →* A).ker
 

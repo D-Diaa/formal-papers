@@ -329,7 +329,9 @@ end RightApproximation
 section Witness
 
 private abbrev zMod : ModuleCat.{0} ℤ := ModuleCat.of ℤ ℤ
+
 private noncomputable abbrev freeNatMod : ModuleCat.{0} ℤ := ModuleCat.of ℤ (ℕ →₀ ℤ)
+
 private abbrev zMod2Mod : ModuleCat.{0} ℤ := ModuleCat.of ℤ (ZMod 2)
 
 private lemma nontrivial_moduleCat_int : Nontrivial (ModuleCat.{0} ℤ) :=

@@ -67,8 +67,11 @@ namespace PatternPerm
 section ChainPatterns
 
 @[simp, grind =] theorem revComplement_perm1432 : perm1432.revComplement = perm3214 := by decide
+
 @[simp, grind =] theorem revComplement_perm3214 : perm3214.revComplement = perm1432 := by decide
+
 @[simp, grind =] theorem revComplement_perm1423 : perm1423.revComplement = perm2314 := by decide
+
 @[simp, grind =] theorem revComplement_perm2314 : perm2314.revComplement = perm1423 := by decide
 
 @[simp, grind =] theorem revComplement_perm2143 : perm2143.revComplement = perm2143 := by decide
@@ -97,6 +100,7 @@ theorem perm3214_le_iff (π : PatternPerm) :
       π.perm k < π.perm j ∧ π.perm j < π.perm i ∧ π.perm i < π.perm l :=
   le_revComplement_quad_iff revComplement_perm1432 (perm1432_le_iff π.revComplement)
     fun _ _ _ _ ↦ by simp only [revComplement_perm_lt_iff]; tauto
+
 theorem avoids_perm3214_iff (π : PatternPerm) :
     π.Avoids perm3214 ↔ ∀ i j k l : Fin π.size, i < j → j < k → k < l →
       ¬ (π.perm k < π.perm j ∧ π.perm j < π.perm i ∧ π.perm i < π.perm l) :=
@@ -109,6 +113,7 @@ theorem perm2314_le_iff (π : PatternPerm) :
       π.perm k < π.perm i ∧ π.perm i < π.perm j ∧ π.perm j < π.perm l :=
   le_revComplement_quad_iff revComplement_perm1423 (perm1423_le_iff π.revComplement)
     fun _ _ _ _ ↦ by simp only [revComplement_perm_lt_iff]; tauto
+
 theorem avoids_perm2314_iff (π : PatternPerm) :
     π.Avoids perm2314 ↔ ∀ i j k l : Fin π.size, i < j → j < k → k < l →
       ¬ (π.perm k < π.perm i ∧ π.perm i < π.perm j ∧ π.perm j < π.perm l) :=
@@ -135,14 +140,17 @@ theorem containsPattern_perm3214_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern perm3214 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω k < ω j ∧ ω j < ω i ∧ ω i < ω l :=
   containsPattern_lift_exists fun hn ↦ perm3214_le_iff (ofPerm hn ω)
+
 theorem avoidsPattern_perm3214_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern perm3214 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω k < ω j ∧ ω j < ω i ∧ ω i < ω l) :=
   (avoidsPattern_iff _ _).trans ((containsPattern_perm3214_iff ω).not.trans not_exists_quad)
+
 theorem containsPattern_perm2314_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern perm2314 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω k < ω i ∧ ω i < ω j ∧ ω j < ω l :=
   containsPattern_lift_exists fun hn ↦ perm2314_le_iff (ofPerm hn ω)
+
 theorem avoidsPattern_perm2314_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern perm2314 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω k < ω i ∧ ω i < ω j ∧ ω j < ω l) :=
@@ -159,37 +167,45 @@ section BlockSums
     (σ.directSum τ) (Fin.castAdd m i) = Fin.castAdd m (σ i) := by
   change finSumFinEquiv (Equiv.sumCongr σ τ (finSumFinEquiv.symm (Fin.castAdd m i))) = _
   rw [← finSumFinEquiv_apply_left, Equiv.symm_apply_apply]; rfl
+
 @[grind =] theorem directSum_apply_natAdd {l m : ℕ} (σ : Perm (Fin l))
     (τ : Perm (Fin m)) (j : Fin m) :
     (σ.directSum τ) (Fin.natAdd l j) = Fin.natAdd l (τ j) := by
   change finSumFinEquiv (Equiv.sumCongr σ τ (finSumFinEquiv.symm (Fin.natAdd l j))) = _
   rw [← finSumFinEquiv_apply_right, Equiv.symm_apply_apply]; rfl
+
 theorem directSum_apply_lt {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m))
     {x : Fin (l + m)} (hx : x.val < l) :
     (σ.directSum τ) x = Fin.castAdd m (σ ⟨x.val, hx⟩) := by
   conv_lhs => rw [show x = Fin.castAdd m ⟨x.val, hx⟩ from Fin.ext rfl]
   exact directSum_apply_castAdd σ τ ⟨x.val, hx⟩
+
 theorem directSum_apply_ge {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m))
     {x : Fin (l + m)} (hx : l ≤ x.val) :
     (σ.directSum τ) x = Fin.natAdd l (τ ⟨x.val - l, by omega⟩) := by
   conv_lhs => rw [show x = Fin.natAdd l ⟨x.val - l, by omega⟩ from Fin.ext (by simp; omega)]
   exact directSum_apply_natAdd σ τ ⟨x.val - l, by omega⟩
+
 @[grind =] theorem directSum_one' (l m : ℕ) :
     (1 : Perm (Fin l)).directSum (1 : Perm (Fin m)) = 1 := by
   ext x; simp
+
 @[simp, grind =] theorem directSum_mul {l m : ℕ} (σ₁ σ₂ : Perm (Fin l))
     (τ₁ τ₂ : Perm (Fin m)) :
     (σ₁.directSum τ₁) * (σ₂.directSum τ₂) = (σ₁ * σ₂).directSum (τ₁ * τ₂) := by
   ext x; by_cases hx : x.val < l
   · simp [Equiv.Perm.mul_apply, directSum_apply_lt _ _ hx]
   · simp [Equiv.Perm.mul_apply, directSum_apply_ge _ _ (not_lt.mp hx)]
+
 @[simp, grind =] theorem directSum_pow {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m))
     (k : ℕ) : (σ.directSum τ) ^ k = (σ ^ k).directSum (τ ^ k) := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, pow_succ, pow_succ, ih, directSum_mul]
+
 theorem directSum_sq {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m)) :
     (σ.directSum τ) ^ 2 = (σ ^ 2).directSum (τ ^ 2) := directSum_pow σ τ 2
+
 @[simp, grind =] theorem directSum_inv {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m)) :
     (σ.directSum τ)⁻¹ = σ⁻¹.directSum τ⁻¹ := by
   symm; refine eq_inv_of_mul_eq_one_left ?_
@@ -239,16 +255,19 @@ def skewSum {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m)) : Perm (Fin (l +
     (i : Fin l) : (σ.skewSum τ) (Fin.castAdd m i) = ⟨m + (σ i).val, by omega⟩ := by
   change (if hx : (Fin.castAdd m i).val < l then _ else _) = _
   rw [dite_eq_left (by simp : (Fin.castAdd m i).val < l)]; rfl
+
 @[simp, grind =] theorem skewSum_apply_natAdd {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m))
     (j : Fin m) :
     (σ.skewSum τ) (Fin.natAdd l j) = (Fin.castAdd l (τ j)).cast (Nat.add_comm m l) := by
   change (if hx : (Fin.natAdd l j).val < l then _ else _) = _
   rw [dite_eq_right (by simp : ¬ (Fin.natAdd l j).val < l)]; exact Fin.ext (by simp)
+
 theorem skewSum_apply_lt {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m))
     {x : Fin (l + m)} (hx : x.val < l) :
     (σ.skewSum τ) x = ⟨m + (σ ⟨x.val, hx⟩).val, by omega⟩ := by
   conv_lhs => rw [show x = Fin.castAdd m ⟨x.val, hx⟩ from Fin.ext rfl]
   exact skewSum_apply_castAdd σ τ ⟨x.val, hx⟩
+
 theorem skewSum_apply_ge {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m))
     {x : Fin (l + m)} (hx : l ≤ x.val) :
     (σ.skewSum τ) x = (Fin.castAdd l (τ ⟨x.val - l, by omega⟩)).cast (Nat.add_comm m l) := by
@@ -283,13 +302,17 @@ def permCongrCast {m n : ℕ} (h : m = n) : Perm (Fin m) ≃* Perm (Fin n) :=
 
 @[simp, grind =] theorem permCongrCast_apply {m n : ℕ} (h : m = n) (ω : Perm (Fin m))
     (j : Fin n) : permCongrCast h ω j = (ω (j.cast h.symm)).cast h := rfl
+
 @[simp, grind =] theorem permCongrCast_rfl {n : ℕ} (ω : Perm (Fin n)) :
     permCongrCast rfl ω = ω := by ext i; rfl
+
 @[simp, grind =] theorem permCongrCast_symm {m n : ℕ} (h : m = n) :
     (permCongrCast h).symm = permCongrCast h.symm := rfl
+
 @[simp, grind =] theorem containsPattern_permCongrCast_iff {m n : ℕ} (h : m = n)
     (ω : Perm (Fin m)) (π : PatternPerm) :
     (permCongrCast h ω).ContainsPattern π ↔ ω.ContainsPattern π := by subst h; simp
+
 @[grind =] theorem avoidsPattern_permCongrCast_iff {m n : ℕ} (h : m = n)
     (ω : Perm (Fin m)) (π : PatternPerm) :
     (permCongrCast h ω).AvoidsPattern π ↔ ω.AvoidsPattern π := by subst h; simp
@@ -385,6 +408,7 @@ private lemma perm_appendTop_castSucc_lt_castSucc (ρ : PatternPerm) (u v : Fin 
   have hv : ((Fin.castSucc v).cast (size_appendTop ρ).symm : Fin ρ.appendTop.size) =
       Fin.castSucc v := Fin.ext rfl
   rw [hu, hv, perm_appendTop_castSucc, perm_appendTop_castSucc]; exact Fin.castSucc_lt_castSucc_iff
+
 private lemma perm_appendTop_castSucc_lt_last (ρ : PatternPerm) (u : Fin ρ.size) :
     ρ.appendTop.perm ((Fin.castSucc u).cast (size_appendTop ρ).symm) <
       ρ.appendTop.perm ((Fin.last ρ.size).cast (size_appendTop ρ).symm) := by
@@ -393,6 +417,7 @@ private lemma perm_appendTop_castSucc_lt_last (ρ : PatternPerm) (u : Fin ρ.siz
   have hl : ((Fin.last ρ.size).cast (size_appendTop ρ).symm : Fin ρ.appendTop.size) =
       Fin.last ρ.size := Fin.ext rfl
   rw [hu, hl, perm_appendTop_castSucc, perm_appendTop_last]; exact Fin.castSucc_lt_last _
+
 private lemma avoidsPattern_appendTop_directSum_iff {ρ : PatternPerm}
     (hlt : ρ.perm ⟨ρ.size - 1, Nat.sub_lt ρ.size_pos one_pos⟩ < ρ.perm ⟨0, ρ.size_pos⟩)
     {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m)) :
@@ -469,14 +494,17 @@ private lemma avoidsPattern_appendTop_directSum_iff {ρ : PatternPerm}
 theorem avoidsPattern_perm312_directSum_iff {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m)) :
     (σ.directSum τ).AvoidsPattern perm312 ↔ σ.AvoidsPattern perm312 ∧ τ.AvoidsPattern perm312 :=
   avoidsPattern_directSum_iff_of_last_lt_zero (by decide) σ τ
+
 /-- `σ.directSum τ` avoids `231` iff both `σ` and `τ` avoid `231`. -/
 theorem avoidsPattern_perm231_directSum_iff {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m)) :
     (σ.directSum τ).AvoidsPattern perm231 ↔ σ.AvoidsPattern perm231 ∧ τ.AvoidsPattern perm231 :=
   avoidsPattern_directSum_iff_of_last_lt_zero (by decide) σ τ
+
 /-- `σ.directSum τ` avoids `321` iff both `σ` and `τ` avoid `321`. -/
 theorem avoidsPattern_perm321_directSum_iff {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m)) :
     (σ.directSum τ).AvoidsPattern perm321 ↔ σ.AvoidsPattern perm321 ∧ τ.AvoidsPattern perm321 :=
   avoidsPattern_directSum_iff_of_last_lt_zero (by decide) σ τ
+
 /-- `σ.directSum τ` avoids `3214` iff `σ` and `τ` avoid `3214` and, when `0 < m`, `σ` avoids
 `321`. -/
 theorem avoidsPattern_perm3214_directSum_iff {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m)) :
@@ -484,6 +512,7 @@ theorem avoidsPattern_perm3214_directSum_iff {l m : ℕ} (σ : Perm (Fin l)) (τ
       σ.AvoidsPattern perm3214 ∧ τ.AvoidsPattern perm3214 ∧ (0 < m → σ.AvoidsPattern perm321) := by
   simpa only [show perm321.appendTop = perm3214 by decide] using
     avoidsPattern_appendTop_directSum_iff (ρ := perm321) (by decide) σ τ
+
 /-- `σ.directSum τ` avoids `2314` iff `σ` and `τ` avoid `2314` and, when `0 < m`, `σ` avoids
 `231`. -/
 theorem avoidsPattern_perm2314_directSum_iff {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m)) :
@@ -637,14 +666,17 @@ def avoidsPerm312AtZeroEquiv (a b : ℕ) :
     exact Subtype.ext <| directSum_blocks_eq (fun _ ↦ rfl) (fun _ ↦ rfl)
       (avoidsPerm312_castAdd_lt_of_last_eq_zero ω.2.1 ω.2.2).2
   right_inv p := Prod.ext (Subtype.ext (by ext i; simp)) (Subtype.ext (by ext j; simp))
+
 @[simp] theorem avoidsPerm312AtZeroEquiv_symm_apply (a b : ℕ)
     (p : {σ : Perm (Fin (a + 1)) // σ.AvoidsPattern perm312 ∧ σ (Fin.last a) = 0} ×
       {τ : Perm (Fin b) // τ.AvoidsPattern perm312}) :
     ((avoidsPerm312AtZeroEquiv a b).symm p).1 = p.1.1.directSum p.2.1 := rfl
+
 @[simp] theorem avoidsPerm312AtZeroEquiv_apply_fst_val (a b : ℕ)
     (ω : {ω : Perm (Fin ((a + 1) + b)) //
       ω.AvoidsPattern perm312 ∧ ω (Fin.castAdd b (Fin.last a)) = 0}) (i : Fin (a + 1)) :
     ((avoidsPerm312AtZeroEquiv a b ω).1.1 i).val = (ω.1 (Fin.castAdd b i)).val := rfl
+
 @[simp] theorem avoidsPerm312AtZeroEquiv_apply_snd_val (a b : ℕ)
     (ω : {ω : Perm (Fin ((a + 1) + b)) //
       ω.AvoidsPattern perm312 ∧ ω (Fin.castAdd b (Fin.last a)) = 0}) (j : Fin b) :
@@ -690,19 +722,24 @@ section ChainAvoidance
 /-- A permutation `ω : Perm (Fin n)` strongly avoids `π` when both `ω` and `ω ^ 2` avoid `π`. -/
 def StronglyAvoids {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) : Prop :=
   ω.AvoidsPattern π ∧ (ω ^ 2).AvoidsPattern π
+
 theorem stronglyAvoids_def {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     ω.StronglyAvoids π ↔ ω.AvoidsPattern π ∧ (ω ^ 2).AvoidsPattern π := Iff.rfl
+
 @[simp, grind =] theorem stronglyAvoids_iff {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     ω.StronglyAvoids π ↔ ω.AvoidsPattern π ∧ (ω ^ 2).AvoidsPattern π := Iff.rfl
+
 /-- Computable decidability of `Equiv.Perm.StronglyAvoids`. -/
 instance instDecidableStronglyAvoids {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     Decidable (ω.StronglyAvoids π) :=
   inferInstanceAs (Decidable (ω.AvoidsPattern π ∧ (ω ^ 2).AvoidsPattern π))
+
 /-- Direct sum preserves strong avoidance of `312`. -/
 theorem stronglyAvoids_perm312_directSum_iff {l m : ℕ} (σ : Perm (Fin l)) (τ : Perm (Fin m)) :
     (σ.directSum τ).StronglyAvoids perm312 ↔
       σ.StronglyAvoids perm312 ∧ τ.StronglyAvoids perm312 := by
   simp only [stronglyAvoids_iff, directSum_pow, avoidsPattern_perm312_directSum_iff]; tauto
+
 @[grind =] theorem stronglyAvoids_permCongrCast_iff {m n : ℕ} (h : m = n)
     (ω : Perm (Fin m)) (π : PatternPerm) :
     (permCongrCast h ω).StronglyAvoids π ↔ ω.StronglyAvoids π := by subst h; simp
@@ -711,15 +748,19 @@ theorem stronglyAvoids_perm312_directSum_iff {l m : ℕ} (σ : Perm (Fin l)) (τ
 when `ω ^ (i + 1)` avoids every `π ∈ S[i]` for each `i < S.length`. -/
 def ChainAvoids {n : ℕ} (ω : Perm (Fin n)) (S : List (Finset PatternPerm)) : Prop :=
   ∀ i : Fin S.length, ∀ π ∈ S[i], (ω ^ (i.val + 1)).AvoidsPattern π
+
 theorem chainAvoids_def {n : ℕ} (ω : Perm (Fin n)) (S : List (Finset PatternPerm)) :
     ω.ChainAvoids S ↔ ∀ i : Fin S.length, ∀ π ∈ S[i], (ω ^ (i.val + 1)).AvoidsPattern π :=
   Iff.rfl
+
 /-- Computable decidability of `Equiv.Perm.ChainAvoids`. -/
 instance instDecidableChainAvoids {n : ℕ} (ω : Perm (Fin n)) (S : List (Finset PatternPerm)) :
     Decidable (ω.ChainAvoids S) :=
   inferInstanceAs (Decidable (∀ i : Fin S.length, ∀ π ∈ S[i], (ω ^ (i.val + 1)).AvoidsPattern π))
+
 @[simp] theorem chainAvoids_nil {n : ℕ} (ω : Perm (Fin n)) : ω.ChainAvoids [] :=
   fun i ↦ Fin.elim0 i
+
 /-- Characterization of `ChainAvoids` on a cons list `A :: S`. -/
 theorem chainAvoids_cons {n : ℕ} (ω : Perm (Fin n)) (A : Finset PatternPerm)
     (S : List (Finset PatternPerm)) :
@@ -730,14 +771,17 @@ theorem chainAvoids_cons {n : ℕ} (ω : Perm (Fin n)) (A : Finset PatternPerm)
   refine ⟨fun h ↦ ⟨by simpa using h 0, fun i ↦ h i.succ⟩, fun ⟨h0, hS⟩ i ↦ ?_⟩
   refine Fin.cases ?_ (fun j ↦ hS j) i
   simpa using h0
+
 /-- Characterization of `ChainAvoids` on a two-element list `[A, B]`. -/
 theorem chainAvoids_pair_iff {n : ℕ} (ω : Perm (Fin n)) (A B : Finset PatternPerm) :
     ω.ChainAvoids [A, B] ↔
       (∀ π ∈ A, ω.AvoidsPattern π) ∧ (∀ π ∈ B, (ω ^ 2).AvoidsPattern π) := by
   rw [chainAvoids_cons]; simp
+
 /-- Strong avoidance of `π` is chain avoidance of `[{π}, {π}]`. -/
 theorem stronglyAvoids_iff_chainAvoids {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     ω.StronglyAvoids π ↔ ω.ChainAvoids [{π}, {π}] := by simp [chainAvoids_pair_iff]
+
 @[simp, grind =] theorem chainAvoids_permCongrCast_iff {m n : ℕ} (h : m = n)
     (ω : Perm (Fin m)) (S : List (Finset PatternPerm)) :
     (permCongrCast h ω).ChainAvoids S ↔ ω.ChainAvoids S := by subst h; simp
@@ -745,24 +789,31 @@ theorem stronglyAvoids_iff_chainAvoids {n : ℕ} (ω : Perm (Fin n)) (π : Patte
 /-- The finset of all permutations in `Perm (Fin n)` chain-avoiding `S`. -/
 def chainAvoidingSet (n : ℕ) (S : List (Finset PatternPerm)) : Finset (Perm (Fin n)) :=
   Finset.univ.filter (fun ω ↦ ω.ChainAvoids S)
+
 @[simp, grind =] theorem mem_chainAvoidingSet {n : ℕ} {S : List (Finset PatternPerm)}
     {ω : Perm (Fin n)} : ω ∈ chainAvoidingSet n S ↔ ω.ChainAvoids S := by simp [chainAvoidingSet]
+
 /-- The number of permutations in `Perm (Fin n)` chain-avoiding `S`. -/
 def chainAvoidingCount (n : ℕ) (S : List (Finset PatternPerm)) : ℕ :=
   (chainAvoidingSet n S).card
+
 theorem chainAvoidingCount_def (n : ℕ) (S : List (Finset PatternPerm)) :
     chainAvoidingCount n S = (chainAvoidingSet n S).card := rfl
+
 /-- The finset of permutations in `Perm (Fin n)` chain-avoiding `S` and sending `i` to `0`. -/
 def chainAvoidingSetAt (n : ℕ) (i : Fin n) (S : List (Finset PatternPerm)) :
     Finset (Perm (Fin n)) :=
   (chainAvoidingSet n S).filter (fun ω ↦ ω i = ⟨0, i.pos⟩)
+
 @[simp, grind =] theorem mem_chainAvoidingSetAt {n : ℕ} {i : Fin n}
     {S : List (Finset PatternPerm)} {ω : Perm (Fin n)} :
     ω ∈ chainAvoidingSetAt n i S ↔ ω.ChainAvoids S ∧ ω i = ⟨0, i.pos⟩ := by
   simp [chainAvoidingSetAt]
+
 /-- The number of permutations in `Perm (Fin n)` chain-avoiding `S` and sending `i` to `0`. -/
 def chainAvoidingCountAt (n : ℕ) (i : Fin n) (S : List (Finset PatternPerm)) : ℕ :=
   (chainAvoidingSetAt n i S).card
+
 theorem chainAvoidingCountAt_def (n : ℕ) (i : Fin n) (S : List (Finset PatternPerm)) :
     chainAvoidingCountAt n i S = (chainAvoidingSetAt n i S).card := rfl
 
@@ -826,13 +877,16 @@ def chainAvoidingEquivRevComplement (n : ℕ) (S : List (Finset PatternPerm)) :
     (chainAvoids_map_revComplement_iff ω.1 S).mp (mem_chainAvoidingSet.mp ω.2)⟩
   left_inv ω := Subtype.ext (by ext i; simp [Equiv.Perm.mul_apply, Fin.revPerm_apply])
   right_inv ω := Subtype.ext (by ext i; simp [Equiv.Perm.mul_apply, Fin.revPerm_apply])
+
 @[simp] theorem chainAvoidingEquivRevComplement_apply (n : ℕ) (S : List (Finset PatternPerm))
     (ω : {ω : Perm (Fin n) // ω ∈ chainAvoidingSet n S}) :
     (chainAvoidingEquivRevComplement n S ω).1 = Fin.revPerm * ω.1 * Fin.revPerm := rfl
+
 @[simp] theorem chainAvoidingEquivRevComplement_symm_apply (n : ℕ) (S : List (Finset PatternPerm))
     (ω : {ω : Perm (Fin n) //
       ω ∈ chainAvoidingSet n (S.map (Finset.image PatternPerm.revComplement))}) :
     ((chainAvoidingEquivRevComplement n S).symm ω).1 = Fin.revPerm * ω.1 * Fin.revPerm := rfl
+
 /-- Reverse-complement preserves chain-avoidance counts for every length `n` and list `S`. -/
 theorem chainAvoidingCount_map_revComplement (n : ℕ) (S : List (Finset PatternPerm)) :
     chainAvoidingCount n (S.map (Finset.image PatternPerm.revComplement)) =

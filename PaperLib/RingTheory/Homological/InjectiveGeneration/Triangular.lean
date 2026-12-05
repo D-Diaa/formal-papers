@@ -128,10 +128,13 @@ private instance instAddCommGroupCoindLeft (I : ModuleCat.{u} A) :
 
 @[simp] private lemma coindLeft_zero_fst (I : ModuleCat.{u} A) :
     (0 : CoindLeft (M := M) B I).fst = 0 := rfl
+
 @[simp] private lemma coindLeft_zero_snd (I : ModuleCat.{u} A) :
     (0 : CoindLeft (M := M) B I).snd = 0 := rfl
+
 @[simp] private lemma coindLeft_add_fst {I : ModuleCat.{u} A} (x y : CoindLeft (M := M) B I) :
     (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] private lemma coindLeft_add_snd {I : ModuleCat.{u} A} (x y : CoindLeft (M := M) B I) :
     (x + y).snd = x.snd + y.snd := rfl
 

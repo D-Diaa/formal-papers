@@ -41,38 +41,48 @@ namespace Nat.RestrictedDigits.HarmanSieve
 
 /-- Trailing decimal digits in `{1, 3, 7, 9}` distinct from the forbidden digit `d`. -/
 def coprimeUnitsDigits (d : ℕ) : Finset ℕ := ({1, 3, 7, 9} : Finset ℕ).erase d
+
 /-- Membership characterization for `coprimeUnitsDigits`. -/
 @[scoped simp] theorem mem_coprimeUnitsDigits {d r : ℕ} :
     r ∈ coprimeUnitsDigits d ↔ r ≠ d ∧ (r = 1 ∨ r = 3 ∨ r = 7 ∨ r = 9) := by
   simp [coprimeUnitsDigits]
+
 /-- For every `d : ℕ`, at least `3` coprime decimal units differ from `d`. -/
 theorem three_le_card_coprimeUnitsDigits (d : ℕ) : 3 ≤ (coprimeUnitsDigits d).card := by
   by_cases hd : d ∈ ({1, 3, 7, 9} : Finset ℕ)
   · exact (by decide : ∀ x ∈ ({1, 3, 7, 9} : Finset ℕ), 3 ≤ (coprimeUnitsDigits x).card) d hd
   · rw [coprimeUnitsDigits, Finset.erase_eq_of_notMem hd]
     decide
+
 /-- For every `d : ℕ`, `coprimeUnitsDigits d` has at most `4` elements. -/
 theorem card_coprimeUnitsDigits_le_four (d : ℕ) : (coprimeUnitsDigits d).card ≤ 4 :=
   (Finset.card_le_card (Finset.erase_subset d ({1, 3, 7, 9} : Finset ℕ))).trans (by decide)
+
 private lemma coprimeUnitsDigits_nonempty (d : ℕ) : (coprimeUnitsDigits d).Nonempty :=
   Finset.card_pos.mp (lt_of_lt_of_le (by decide : 0 < 3) (three_le_card_coprimeUnitsDigits d))
+
 /-- Every `r ∈ coprimeUnitsDigits d` satisfies `1 ≤ r`. -/
 theorem one_le_of_mem_coprimeUnitsDigits {d r : ℕ} (hr : r ∈ coprimeUnitsDigits d) : 1 ≤ r :=
   (by decide : ∀ x ∈ ({1, 3, 7, 9} : Finset ℕ), 1 ≤ x) r (Finset.mem_of_mem_erase hr)
+
 /-- Every `r ∈ coprimeUnitsDigits d` satisfies `r < 10`. -/
 theorem lt_ten_of_mem_coprimeUnitsDigits {d r : ℕ} (hr : r ∈ coprimeUnitsDigits d) : r < 10 :=
   (by decide : ∀ x ∈ ({1, 3, 7, 9} : Finset ℕ), x < 10) r (Finset.mem_of_mem_erase hr)
+
 /-- Every `r ∈ coprimeUnitsDigits d` is distinct from `d`. -/
 theorem ne_of_mem_coprimeUnitsDigits {d r : ℕ} (hr : r ∈ coprimeUnitsDigits d) : r ≠ d :=
   (mem_coprimeUnitsDigits.mp hr).1
+
 /-- Every `r ∈ coprimeUnitsDigits d` is coprime to `10`. -/
 theorem coprime_ten_of_mem_coprimeUnitsDigits {d r : ℕ} (hr : r ∈ coprimeUnitsDigits d) :
     r.Coprime 10 :=
   (by decide : ∀ x ∈ ({1, 3, 7, 9} : Finset ℕ), x.Coprime 10) r (Finset.mem_of_mem_erase hr)
+
 /-- Prefix decimal core finset of length `k` omitting digit `d` in base `10`. -/
 def restrictedCoreFinset (d k : ℕ) : Finset ℕ :=
   if d = 0 then (Finset.Ico (10 ^ (k - 1)) (10 ^ k)).filter (Nat.OmitsDigit 10 0)
   else (Finset.range (10 ^ k)).filter (Nat.OmitsDigit 10 d)
+
 /-- Every element of `restrictedCoreFinset d k` is strictly less than `10 ^ k`. -/
 theorem lt_ten_pow_of_mem_restrictedCoreFinset {d k m : ℕ} (hm : m ∈ restrictedCoreFinset d k) :
     m < 10 ^ k := by
@@ -80,6 +90,7 @@ theorem lt_ten_pow_of_mem_restrictedCoreFinset {d k m : ℕ} (hm : m ∈ restric
   split_ifs at hm
   · exact (Finset.mem_Ico.mp (Finset.mem_filter.mp hm).1).2
   · exact Finset.mem_range.mp (Finset.mem_filter.mp hm).1
+
 /-- Every element of `restrictedCoreFinset d k` omits digit `d` in base `10`. -/
 theorem omitsDigit_of_mem_restrictedCoreFinset {d k m : ℕ} (hm : m ∈ restrictedCoreFinset d k) :
     Nat.OmitsDigit 10 d m := by
@@ -87,6 +98,7 @@ theorem omitsDigit_of_mem_restrictedCoreFinset {d k m : ℕ} (hm : m ∈ restric
   split_ifs at hm with hd0
   · exact hd0 ▸ (Finset.mem_filter.mp hm).2
   · exact (Finset.mem_filter.mp hm).2
+
 /-- Uniform exact cardinality `(restrictedCoreFinset d k).card = 9 ^ k` for `d < 10` and `1 ≤ k`. -/
 theorem card_restrictedCoreFinset {d k : ℕ} (hd : d < 10) (hk : 1 ≤ k) :
     (restrictedCoreFinset d k).card = 9 ^ k := by
@@ -123,9 +135,11 @@ theorem card_restrictedCoreFinset {d k : ℕ} (hd : d < 10) (hk : 1 ≤ k) :
   · have hd0 : d ≠ 0 := by omega
     simp only [restrictedCoreFinset, hd0, ↓reduceIte]
     exact Nat.card_filter_omitsDigit_ten_range_pow hd_pos hd k
+
 /-- Coprime-units restricted decimal block `{10 * m + r}` omitting digit `d`. -/
 def restrictedCoprimeBlock (d k : ℕ) : Finset ℕ :=
   (restrictedCoreFinset d k ×ˢ coprimeUnitsDigits d).image (fun p ↦ 10 * p.1 + p.2)
+
 /-- Euclidean injectivity of `(m, r) ↦ 10 * m + r` on `S ×ˢ coprimeUnitsDigits d`. -/
 theorem injOn_decimalAppend (d : ℕ) (S : Finset ℕ) :
     Set.InjOn (fun p : ℕ × ℕ ↦ 10 * p.1 + p.2)
@@ -137,6 +151,7 @@ theorem injOn_decimalAppend (d : ℕ) (S : Finset ℕ) :
   rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hr₁, Nat.mul_add_mod, Nat.mod_eq_of_lt hr₂] at hmod
   dsimp only at heq
   exact Prod.ext (by omega) hmod
+
 /-- Product cardinality formula for `restrictedCoprimeBlock d k`. -/
 theorem card_restrictedCoprimeBlock_eq_mul (d k : ℕ) :
     (restrictedCoprimeBlock d k).card =
@@ -144,26 +159,31 @@ theorem card_restrictedCoprimeBlock_eq_mul (d k : ℕ) :
   rw [restrictedCoprimeBlock,
     Finset.card_image_of_injOn (injOn_decimalAppend d (restrictedCoreFinset d k)),
     Finset.card_product]
+
 /-- Exact cardinality `(coprimeUnitsDigits d).card * 9 ^ k` of `restrictedCoprimeBlock`. -/
 theorem card_restrictedCoprimeBlock {d k : ℕ} (hd : d < 10) (hk : 1 ≤ k) :
     (restrictedCoprimeBlock d k).card = (coprimeUnitsDigits d).card * 9 ^ k := by
   rw [card_restrictedCoprimeBlock_eq_mul, card_restrictedCoreFinset hd hk, mul_comm]
+
 /-- Lower bound `3 * 9 ^ k ≤ (restrictedCoprimeBlock d k).card` for `d < 10`, `1 ≤ k`. -/
 theorem three_mul_nine_pow_le_card_restrictedCoprimeBlock {d k : ℕ} (hd : d < 10) (hk : 1 ≤ k) :
     3 * 9 ^ k ≤ (restrictedCoprimeBlock d k).card :=
   card_restrictedCoprimeBlock hd hk ▸
     Nat.mul_le_mul_right (9 ^ k) (three_le_card_coprimeUnitsDigits d)
+
 /-- Upper bound `(restrictedCoprimeBlock d k).card ≤ 4 * 9 ^ k` for `d < 10`, `1 ≤ k`. -/
 theorem card_restrictedCoprimeBlock_le_four_mul_nine_pow {d k : ℕ} (hd : d < 10) (hk : 1 ≤ k) :
     (restrictedCoprimeBlock d k).card ≤ 4 * 9 ^ k :=
   card_restrictedCoprimeBlock hd hk ▸
     Nat.mul_le_mul_right (9 ^ k) (card_coprimeUnitsDigits_le_four d)
+
 /-- Every `n ∈ restrictedCoprimeBlock d k` is positive (`1 ≤ n`). -/
 theorem one_le_of_mem_restrictedCoprimeBlock {d k n : ℕ} (hn : n ∈ restrictedCoprimeBlock d k) :
     1 ≤ n := by
   rcases Finset.mem_image.mp hn with ⟨⟨m, r⟩, hmr, rfl⟩
   have hr : 1 ≤ r := one_le_of_mem_coprimeUnitsDigits (Finset.mem_product.mp hmr).2
   omega
+
 /-- Every `n ∈ restrictedCoprimeBlock d k` satisfies `n < 10 ^ (k + 1)`. -/
 theorem lt_ten_pow_succ_of_mem_restrictedCoprimeBlock {d k n : ℕ}
     (hn : n ∈ restrictedCoprimeBlock d k) : n < 10 ^ (k + 1) := by
@@ -173,6 +193,7 @@ theorem lt_ten_pow_succ_of_mem_restrictedCoprimeBlock {d k n : ℕ}
   have hr_lt : r < 10 := lt_ten_of_mem_coprimeUnitsDigits hr_units
   have h10k : 10 * (m + 1) ≤ 10 ^ (k + 1) := Nat.pow_succ' ▸ Nat.mul_le_mul_left 10 hm_lt
   omega
+
 /-- Every `n ∈ restrictedCoprimeBlock d k` is coprime to `10`. -/
 theorem coprime_ten_of_mem_restrictedCoprimeBlock {d k n : ℕ}
     (hn : n ∈ restrictedCoprimeBlock d k) : n.Coprime 10 := by
@@ -181,6 +202,7 @@ theorem coprime_ten_of_mem_restrictedCoprimeBlock {d k n : ℕ}
   rw [Nat.Coprime, Nat.gcd_comm, Nat.gcd_rec 10 (10 * m + r), Nat.mul_add_mod,
     Nat.mod_eq_of_lt (lt_ten_of_mem_coprimeUnitsDigits hr_u)]
   exact coprime_ten_of_mem_coprimeUnitsDigits hr_u
+
 /-- Every `n ∈ restrictedCoprimeBlock d k` omits digit `d` in base `10`. -/
 theorem omitsDigit_of_mem_restrictedCoprimeBlock {d k n : ℕ}
     (hn : n ∈ restrictedCoprimeBlock d k) : Nat.OmitsDigit 10 d n := by
@@ -192,25 +214,30 @@ theorem omitsDigit_of_mem_restrictedCoprimeBlock {d k n : ℕ}
       (lt_ten_of_mem_coprimeUnitsDigits hr_u)).mpr hm_omit
   · exact (Nat.omitsDigit_mul_add_iff (by decide) hd_pos
       (lt_ten_of_mem_coprimeUnitsDigits hr_u)).mpr ⟨ne_of_mem_coprimeUnitsDigits hr_u, hm_omit⟩
+
 /-- Digit-list reformulation: `d ∉ Nat.digits 10 n` for `n ∈ restrictedCoprimeBlock d k`. -/
 theorem notMem_digits_of_mem_restrictedCoprimeBlock {d k n : ℕ}
     (hn : n ∈ restrictedCoprimeBlock d k) : d ∉ Nat.digits 10 n :=
   Nat.omitsDigit_iff.mp (omitsDigit_of_mem_restrictedCoprimeBlock hn)
+
 /-- Whenever `¬ q.Coprime 10`, no element of `restrictedCoprimeBlock d k` is divisible by `q`. -/
 theorem filter_dvd_restrictedCoprimeBlock_eq_empty {d k q : ℕ} (hq : ¬ q.Coprime 10) :
     (restrictedCoprimeBlock d k).filter (q ∣ ·) = ∅ :=
   Finset.filter_eq_empty_iff.mpr fun _ hn hdvd ↦
     hq ((coprime_ten_of_mem_restrictedCoprimeBlock hn).coprime_dvd_left hdvd)
+
 /-- Local vanishing at `p = 2` on `restrictedCoprimeBlock d k`. -/
 @[scoped simp] theorem card_filter_dvd_two_restrictedCoprimeBlock (d k : ℕ) :
     ((restrictedCoprimeBlock d k).filter (2 ∣ ·)).card = 0 := by
   rw [filter_dvd_restrictedCoprimeBlock_eq_empty (by decide : ¬ Nat.Coprime 2 10),
     Finset.card_empty]
+
 /-- Local vanishing at `p = 5` on `restrictedCoprimeBlock d k`. -/
 @[scoped simp] theorem card_filter_dvd_five_restrictedCoprimeBlock (d k : ℕ) :
     ((restrictedCoprimeBlock d k).filter (5 ∣ ·)).card = 0 := by
   rw [filter_dvd_restrictedCoprimeBlock_eq_empty (by decide : ¬ Nat.Coprime 5 10),
     Finset.card_empty]
+
 /-- Fiber decomposition of multiples of `q` in `restrictedCoprimeBlock d k` over trailing units. -/
 theorem card_filter_dvd_restrictedCoprimeBlock_eq_sum (d k q : ℕ) :
     ((restrictedCoprimeBlock d k).filter (q ∣ ·)).card =
@@ -225,6 +252,7 @@ theorem card_filter_dvd_restrictedCoprimeBlock_eq_sum (d k q : ℕ) :
   refine Finset.sum_congr rfl fun r _ ↦ ?_
   rw [← Finset.sum_filter, ← Finset.card_eq_sum_ones]
   exact congrArg Finset.card (Finset.filter_congr fun _ _ ↦ Nat.dvd_iff_mod_eq_zero)
+
 /-- For `1 ≤ q` with `q.Coprime 10`, `(10 * m + r) % q = 0` reduces to `m % q = a` (`a < q`). -/
 theorem exists_mod_iff_of_coprime_ten {q : ℕ} (hq1 : 1 ≤ q) (hq : q.Coprime 10) (r : ℕ) :
     ∃ a < q, ∀ m : ℕ, (10 * m + r) % q = 0 ↔ m % q = a := by
@@ -249,6 +277,7 @@ theorem exists_mod_iff_of_coprime_ten {q : ℕ} (hq1 : 1 ≤ q) (hq : q.Coprime 
           -(r : ZMod q) * ((u : ZMod q) * (↑u⁻¹ : ZMod q)) + (r : ZMod q) := by ring
       _ = -(r : ZMod q) * 1 + (r : ZMod q) := by simp
       _ = 0 := by ring
+
 /-- Mod-`q` progression error transfer from `restrictedCoreFinset` to `restrictedCoprimeBlock`. -/
 theorem abs_card_filter_dvd_restrictedCoprimeBlock_sub_le {d k q : ℕ} {E : ℝ}
     (hE : ∀ r ∈ coprimeUnitsDigits d,
@@ -283,6 +312,7 @@ private lemma pow_le_cast_prod_of_forall_le {z : ℝ} (hz : 0 ≤ z) :
     exact mul_le_mul (hall p List.mem_cons_self)
       (pow_le_cast_prod_of_forall_le hz fun q hq ↦ hall q (List.mem_cons_of_mem p hq))
       (pow_nonneg hz t.length) (Nat.cast_nonneg p)
+
 /-- Bound `n.primeFactorsList.length ≤ r` for `1 ≤ n < z ^ (r + 1)` coprime to `primorialLt`. -/
 theorem length_primeFactorsList_le_of_coprime_primorialLt {n r : ℕ} {z : ℝ} (hn : 1 ≤ n)
     (hz : 1 ≤ z) (hcop : n.Coprime (Nat.primorialLt z)) (hlt : (n : ℝ) < z ^ (r + 1)) :
@@ -295,6 +325,7 @@ theorem length_primeFactorsList_le_of_coprime_primorialLt {n r : ℕ} {z : ℝ} 
   have hpow2 := pow_le_cast_prod_of_forall_le (zero_le_one.trans hz) hall
   rw [Nat.prod_primeFactorsList (by omega : n ≠ 0)] at hpow2
   linarith
+
 /-- Almost-prime bound `n.primeFactorsList.length ≤ r` on `restrictedCoprimeBlock d k`. -/
 theorem length_primeFactorsList_le_of_mem_restrictedCoprimeBlock {d k n r : ℕ} {z : ℝ}
     (hn : n ∈ restrictedCoprimeBlock d k) (hcop : n.Coprime (Nat.primorialLt z))
@@ -314,6 +345,7 @@ theorem length_primeFactorsList_le_of_mem_restrictedCoprimeBlock {d k n r : ℕ}
     rw [← Real.rpow_natCast, ← Real.rpow_mul (zero_le_one.trans h10_ge1),
       one_div_mul_cancel hr_pos.ne', Real.rpow_one]
   linarith [pow_le_pow_left₀ (zero_le_one.trans hrpow_ge1) hz (r + 1)]
+
 /-- `P_3` specialization for `n ∈ restrictedCoprimeBlock d k` above `(10 ^ (k + 1)) ^ (1 / 4)`. -/
 theorem length_primeFactorsList_le_three_of_mem_coprimeBlock {d k n : ℕ} {z : ℝ}
     (hn : n ∈ restrictedCoprimeBlock d k) (hcop : n.Coprime (Nat.primorialLt z))
@@ -321,6 +353,7 @@ theorem length_primeFactorsList_le_three_of_mem_coprimeBlock {d k n : ℕ} {z : 
     n.primeFactorsList.length ≤ 3 :=
   length_primeFactorsList_le_of_mem_restrictedCoprimeBlock (r := 3) hn hcop
     (by simpa [show ((3 + 1 : ℕ) : ℝ) = 4 by norm_num] using hz)
+
 private lemma prime_of_coprime_primorialLt_of_lt {n M : ℕ} {z : ℝ} (hn2 : 2 ≤ n) (hlt : n < M)
     (hcop : n.Coprime (Nat.primorialLt z)) (hz : Real.sqrt (M : ℝ) ≤ z) : n.Prime := by
   by_contra hnp
@@ -330,28 +363,35 @@ private lemma prime_of_coprime_primorialLt_of_lt {n M : ℕ} {z : ℝ} (hn2 : 2 
   have hmin_lt : (n.minFac : ℝ) < Real.sqrt (M : ℝ) :=
     Real.sqrt_sq (Nat.cast_nonneg n.minFac) ▸ Real.sqrt_lt_sqrt (sq_nonneg _) hcast_lt
   linarith [Nat.coprime_primorialLt_iff.mp hcop n.minFac hm_pr (Nat.minFac_dvd n)]
+
 /-- Primality of `n ∈ restrictedCoprimeBlock d k` (`2 ≤ n`) sifted up to `√(10 ^ (k + 1))`. -/
 theorem prime_of_mem_restrictedCoprimeBlock_of_sqrt_le {d k n : ℕ} {z : ℝ}
     (hn : n ∈ restrictedCoprimeBlock d k) (hn2 : 2 ≤ n) (hcop : n.Coprime (Nat.primorialLt z))
     (hz : Real.sqrt ((10 ^ (k + 1) : ℕ) : ℝ) ≤ z) : n.Prime :=
   prime_of_coprime_primorialLt_of_lt hn2 (lt_ten_pow_succ_of_mem_restrictedCoprimeBlock hn) hcop hz
+
 /-- Indicator sieve numerator `ν(q) = 1` for `q.Coprime 10` and `0` otherwise. -/
 def coprimeTenSieveNu (q : ℕ) : ℝ := if q.Coprime 10 then 1 else 0
+
 /-- Local sieve density `g(q) = 1 / q` for `q.Coprime 10` and `0` otherwise. -/
 noncomputable def coprimeTenLocalDensity (q : ℕ) : ℝ := coprimeTenSieveNu q / (q : ℝ)
+
 /-- Evaluation `coprimeTenSieveNu 1 = 1`. -/
 @[scoped simp]
 theorem coprimeTenSieveNu_one : coprimeTenSieveNu 1 = 1 := by simp [coprimeTenSieveNu]
+
 /-- Local density vanishing when `¬ q.Coprime 10`. -/
 @[scoped simp] theorem coprimeTenLocalDensity_of_not_coprime {q : ℕ} (hq : ¬ q.Coprime 10) :
     coprimeTenLocalDensity q = 0 := by
   rw [coprimeTenLocalDensity, coprimeTenSieveNu,
     ite_eq_right_iff.mpr fun h ↦ False.elim (hq h), zero_div]
+
 /-- Local density formula `1 / q` when `q.Coprime 10`. -/
 theorem coprimeTenLocalDensity_of_coprime {q : ℕ} (hq : q.Coprime 10) :
     coprimeTenLocalDensity q = 1 / (q : ℝ) := by
   rw [coprimeTenLocalDensity, coprimeTenSieveNu,
     ite_eq_left_iff.mpr fun hnot ↦ False.elim (hnot hq)]
+
 /-- Multiplicativity of `coprimeTenLocalDensity` on divisors of any modulus `P`. -/
 theorem isMultiplicativeOnDivisors_coprimeTenLocalDensity (P : ℕ) :
     Nat.IsMultiplicativeOnDivisors P coprimeTenLocalDensity := by
@@ -367,6 +407,7 @@ theorem isMultiplicativeOnDivisors_coprimeTenLocalDensity (P : ℕ) :
         coprimeTenLocalDensity_of_not_coprime hb, mul_zero]
   · rw [coprimeTenLocalDensity_of_not_coprime (fun h ↦ ha (Nat.coprime_mul_iff_left.mp h).1),
       coprimeTenLocalDensity_of_not_coprime ha, zero_mul]
+
 private lemma absNorm_rat_injective :
     Function.Injective
       (fun v : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers ℚ) ↦
@@ -375,10 +416,12 @@ private lemma absNorm_rat_injective :
   rw [← Rat.RingOfIntegers.ideal_span_absNorm_eq_self v.asIdeal,
     ← Rat.RingOfIntegers.ideal_span_absNorm_eq_self w.asIdeal]
   exact congrArg (Ideal.span ∘ Set.singleton ∘ Nat.cast) hvw
+
 private lemma prime_absNorm_rat
     (v : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers ℚ)) :
     (Ideal.absNorm v.asIdeal).Prime :=
   Rat.HeightOneSpectrum.absNorm_asIdeal v ▸ Rat.HeightOneSpectrum.prime_natGenerator v
+
 private lemma image_primesLE_rat_eq {x : ℝ} (hx : 0 ≤ x) :
     (TauCeti.primesLE ℚ x).image (fun v ↦ Ideal.absNorm v.asIdeal) =
       (Finset.Icc 1 ⌊x⌋₊).filter Nat.Prime := by
@@ -388,9 +431,11 @@ private lemma image_primesLE_rat_eq {x : ℝ} (hx : 0 ≤ x) :
     prime_absNorm_rat v⟩, fun ⟨⟨_, hp_le⟩, hp⟩ ↦ ?_⟩
   obtain ⟨v, hv⟩ := Rat.HeightOneSpectrum.exists_absNorm_eq hp
   exact ⟨v, hv.symm ▸ (Nat.le_floor_iff hx).mp hp_le, hv⟩
+
 private lemma primeFactors_primorialLt (z : ℝ) :
     (Nat.primorialLt z).primeFactors = Nat.primesLt z :=
   Nat.primorialLt_eq_prod_primesLt z ▸ Nat.primeFactors_prod fun _ hp ↦ (Nat.mem_primesLt.mp hp).1
+
 private lemma one_le_prod_real {T : Finset ℕ} {f : ℕ → ℝ} (hf1 : ∀ p ∈ T, 1 ≤ f p) :
     1 ≤ ∏ p ∈ T, f p := by
   induction T using Finset.cons_induction with
@@ -399,12 +444,14 @@ private lemma one_le_prod_real {T : Finset ℕ} {f : ℕ → ℝ} (hf1 : ∀ p �
     rw [Finset.prod_cons]
     exact one_le_mul_of_one_le_of_one_le (hf1 a (Finset.mem_cons_self a s))
       (ih fun p hp ↦ hf1 p (Finset.mem_cons_of_mem hp))
+
 private lemma prod_le_prod_of_subset_real {S₁ S₂ : Finset ℕ} {f : ℕ → ℝ} (hsub : S₁ ⊆ S₂)
     (hf1 : ∀ p ∈ S₂, 1 ≤ f p) : ∏ p ∈ S₁, f p ≤ ∏ p ∈ S₂, f p := by
   rw [← Finset.sdiff_union_of_subset hsub, Finset.prod_union Finset.sdiff_disjoint]
   exact le_mul_of_one_le_left
     (Finset.prod_nonneg fun p hp ↦ zero_le_one.trans (hf1 p (hsub hp)))
     (one_le_prod_real fun p hp ↦ hf1 p (Finset.sdiff_subset hp))
+
 private lemma prod_le_prod_real {T : Finset ℕ} {f g : ℕ → ℝ} (hf0 : ∀ p ∈ T, 0 ≤ f p)
     (hfg : ∀ p ∈ T, f p ≤ g p) : ∏ p ∈ T, f p ≤ ∏ p ∈ T, g p := by
   induction T using Finset.cons_induction with
@@ -417,8 +464,10 @@ private lemma prod_le_prod_real {T : Finset ℕ} {f g : ℕ → ℝ} (hf0 : ∀ 
         (fun p hp ↦ hfg p (Finset.mem_cons_of_mem hp)))
       (Finset.prod_nonneg fun p hp ↦ hf0 p (Finset.mem_cons_of_mem hp))
       ((hf0 a ha_mem).trans (hfg a ha_mem))
+
 private lemma lt_cast_of_ceil_add_one_le {x : ℝ} {k : ℕ} (hk : ⌈x⌉₊ + 1 ≤ k) : x < (k : ℝ) :=
   (Nat.le_ceil x).trans_lt (by exact_mod_cast lt_of_lt_of_le (Nat.lt_succ_self ⌈x⌉₊) hk)
+
 private lemma exists_gt_of_card_gt_add_two {S : Finset ℕ} {N : ℕ} (h : N + 2 < S.card) :
     ∃ n ∈ S, 2 ≤ n ∧ N < n := by
   have hnot_sub : ¬ S ⊆ Finset.range (N + 2) := fun hsub ↦ by
@@ -427,6 +476,7 @@ private lemma exists_gt_of_card_gt_add_two {S : Finset ℕ} {N : ℕ} (h : N + 2
   obtain ⟨n, hnS, hn_not⟩ := Finset.not_subset.mp hnot_sub
   have hn_ge : N + 2 ≤ n := not_lt.mp (Finset.mem_range.not.mp hn_not)
   exact ⟨n, hnS, by omega, by omega⟩
+
 private lemma exists_abs_sum_primesLE_log_div_sub_log_le :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ w : ℝ, 1 ≤ w →
       |(∑ p ∈ (Finset.Icc 1 ⌊w⌋₊).filter Nat.Prime, Real.log (p : ℝ) / (p : ℝ)) -
@@ -464,6 +514,7 @@ private lemma exists_abs_sum_primesLE_log_div_sub_log_le :
     refine (abs_le.mpr ?_).trans (le_max_right B M₁)
     dsimp only [M₁]
     exact ⟨by linarith, by linarith⟩
+
 /-- Uniform Koukoulopoulos sieve density of dimension `κ = 1` for `coprimeTenSieveNu`. -/
 theorem exists_isKoukoulopoulosSieveDensity_coprimeTenSieveNu :
     ∃ C₂ : ℝ, 0 ≤ C₂ ∧ ∀ z : ℝ,
@@ -535,6 +586,7 @@ theorem exists_isKoukoulopoulosSieveDensity_coprimeTenSieveNu :
         linarith
     have hbase := abs_le.mp (hC w hw)
     exact abs_le.mpr ⟨by linarith, by linarith⟩
+
 /-- Uniform one-sided sieve dimension `(1, K)` for `coprimeTenLocalDensity` across all `z`. -/
 theorem exists_isOneSidedSieveDimension_coprimeTenLocalDensity :
     ∃ K : ℝ, 1 ≤ K ∧ ∀ z : ℝ,
@@ -546,6 +598,7 @@ theorem exists_isOneSidedSieveDimension_coprimeTenLocalDensity :
   have h := Nat.isOneSidedSieveDimension_of_isKoukoulopoulosSieveDensity (hkouk z)
   rw [max_self] at h
   exact h
+
 /-- Uniform Mertens lower bound `c₀ / log z` for the `coprimeTenLocalDensity` Euler product. -/
 theorem exists_eulerProd_coprimeTenLocalDensity_ge_div_log :
     ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ z : ℝ, 2 ≤ z →
@@ -628,6 +681,7 @@ theorem exists_eulerProd_coprimeTenLocalDensity_ge_div_log :
     · rw [coprimeTenLocalDensity_of_coprime hc, one_div]
     · rw [coprimeTenLocalDensity_of_not_coprime hc, sub_zero]
       exact sub_le_self 1 (inv_nonneg.mpr (Nat.cast_nonneg p))
+
 /-- Type I coprime progression equidistribution for `restrictedCoreFinset` up to `(10 ^ k) ^ θ`. -/
 def HasCoprimeCoreEquidistribution (d : ℕ) (θ : ℝ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∃ k₀ : ℕ, ∀ k : ℕ, k₀ ≤ k →
@@ -636,6 +690,7 @@ def HasCoprimeCoreEquidistribution (d : ℕ) (θ : ℝ) : Prop :=
         |(((restrictedCoreFinset d k).filter (fun m ↦ (10 * m + r) % q = 0)).card : ℝ) -
           ((restrictedCoreFinset d k).card : ℝ) / (q : ℝ)| ≤
       C * (9 : ℝ) ^ k / ((k : ℝ) ^ 2)
+
 /-- Constructor for `HasCoprimeCoreEquidistribution` from `O(9 ^ k / k ^ 3)` saving. -/
 theorem hasCoprimeCoreEquidistribution_of_cube_saving {d : ℕ} {θ C : ℝ} (hC : 0 < C) {k₀ : ℕ}
     (hbound : ∀ k : ℕ, k₀ ≤ k → ∀ a : ℕ → ℕ,
@@ -684,6 +739,7 @@ theorem hasCoprimeCoreEquidistribution_of_cube_saving {d : ℕ} {θ C : ℝ} (hC
   rw [show 4 * (C * (9 : ℝ) ^ k / ((k : ℝ) ^ 3)) = (4 * C * (9 : ℝ) ^ k) / ((k : ℝ) ^ 3) by ring,
     div_le_div_iff₀ (by positivity) (by positivity)]
   exact mul_le_mul_of_nonneg_left (by nlinarith : (k : ℝ) ^ 2 ≤ (k : ℝ) ^ 3) (by positivity)
+
 /-- Constructor for `HasCoprimeCoreEquidistribution` from `O(9 ^ k * exp(-c * √k))` saving. -/
 theorem hasCoprimeCoreEquidistribution_of_exp_sqrt {d : ℕ} {θ C c : ℝ} (hC : 0 < C) (hc : 0 < c)
     {k₀ : ℕ} (hbound : ∀ k : ℕ, k₀ ≤ k → ∀ a : ℕ → ℕ,
@@ -717,6 +773,7 @@ theorem hasCoprimeCoreEquidistribution_of_exp_sqrt {d : ℕ} {θ C c : ℝ} (hC 
     ring
   rw [hy_neg]
   exact (mul_le_mul_of_nonneg_left hexp_neg_le (by positivity)).trans_eq (by ring)
+
 /-- Unconditional producer for `HasCoprimeCoreEquidistribution` at `10 ≤ d` and `θ ≤ 0`. -/
 theorem hasCoprimeCoreEquidistribution_of_ten_le {d : ℕ} (hd : 10 ≤ d) {θ : ℝ}
     (hθ : θ ≤ 0) : HasCoprimeCoreEquidistribution d θ := by
@@ -741,6 +798,7 @@ theorem hasCoprimeCoreEquidistribution_of_ten_le {d : ℕ} (hd : 10 ≤ d) {θ :
     simp [Nat.mod_one]
   rw [hsum_zero]
   positivity
+
 private lemma sq_le_nine_pow {k : ℕ} (hk : 1 ≤ k) : (k : ℝ) ^ 2 ≤ (9 : ℝ) ^ k := by
   induction k, hk using Nat.le_induction with
   | base => norm_num
@@ -750,6 +808,7 @@ private lemma sq_le_nine_pow {k : ℕ} (hk : 1 ≤ k) : (k : ℝ) ^ 2 ≤ (9 : �
       rw [Nat.cast_add, Nat.cast_one]
       nlinarith
     exact hstep.trans ((mul_le_mul_of_nonneg_left ih (by norm_num)).trans_eq (by ring))
+
 /-- Infinitely many `r`-almost-primes omitting `d` from unbounded sifted counts. -/
 theorem infinite_almostPrimes_omitsDigit_of_siftedCount_unbounded {d r : ℕ}
     (hunb : ∀ B : ℕ, ∃ k : ℕ, ∃ z : ℝ,
@@ -764,6 +823,7 @@ theorem infinite_almostPrimes_omitsDigit_of_siftedCount_unbounded {d r : ℕ}
   obtain ⟨hn_block, hn_cop⟩ := Finset.mem_filter.mp hnS
   exact ⟨n, ⟨hn2, length_primeFactorsList_le_of_mem_restrictedCoprimeBlock hn_block hn_cop hz,
     notMem_digits_of_mem_restrictedCoprimeBlock hn_block⟩, hnN⟩
+
 /-- `P_3` specialization at sifting exponent `2502 / 10000 > 1 / 4`. -/
 theorem infinite_threeAlmostPrimes_omitsDigit_of_siftedCount {d : ℕ}
     (hunb : ∀ B : ℕ, ∃ k : ℕ,
@@ -775,6 +835,7 @@ theorem infinite_threeAlmostPrimes_omitsDigit_of_siftedCount {d : ℕ}
     have h10_ge1 : (1 : ℝ) ≤ ((10 ^ (k + 1) : ℕ) : ℝ) := by
       exact_mod_cast Nat.one_le_pow (k + 1) 10 (by decide)
     exact ⟨k, _, Real.rpow_le_rpow_of_exponent_le h10_ge1 (by norm_num), hk⟩
+
 /-- Explicit `(K, θ)`-quantitative beta-sieve almost-prime theorem for digits `d < 10`. -/
 theorem infinite_almostPrimes_omitsDigit_of_sieveDimension {d r : ℕ} (hd : d < 10) {θ K : ℝ}
     (hθ : 0 < θ) (hK : 1 ≤ K)
@@ -973,6 +1034,7 @@ theorem infinite_almostPrimes_omitsDigit_of_sieveDimension {d r : ℕ} (hd : d <
       ((hhalf_sub.symm.trans_le (sub_le_sub hmain_ge (hrem_bound.trans herr_half))).trans hbeta)
   have hnat_le : B + 1 ≤ M_blk.siftedCount z := by exact_mod_cast hB_lt_sift
   exact lt_of_lt_of_le (Nat.lt_succ_self B) hnat_le
+
 /-- Infinitely many bounded-factor almost-primes omitting `d < 10` under Type I bounds. -/
 theorem infinite_almostPrimes_omitsDigit_of_coreEquidistribution {d : ℕ} (hd : d < 10)
     {θ : ℝ} (hθ : 0 < θ) (heq : HasCoprimeCoreEquidistribution d θ) :
@@ -986,6 +1048,7 @@ theorem infinite_almostPrimes_omitsDigit_of_coreEquidistribution {d : ℕ} (hd :
   have hlt := Nat.lt_floor_add_one ((10 + 10 * Real.log K) / θ)
   push_cast
   linarith
+
 /-- Specialization at Type I level exponent `θ = 502 / 1000 > 1 / 2`. -/
 theorem infinite_almostPrimes_omitsDigit_of_maynardTypeI {d : ℕ} (hd : d < 10)
     (heq : HasCoprimeCoreEquidistribution d (502 / 1000)) :
@@ -998,6 +1061,7 @@ theorem infinite_almostPrimes_omitsDigit_of_maynardTypeI {d : ℕ} (hd : d < 10)
 /-- Full coprime decimal reference block `{10 * m + r : m ∈ [10 ^ (k - 1), 10 ^ k)}`. -/
 def referenceCoprimeBlock (d k : ℕ) : Finset ℕ :=
   (Finset.Ico (10 ^ (k - 1)) (10 ^ k) ×ˢ coprimeUnitsDigits d).image (fun p ↦ 10 * p.1 + p.2)
+
 /-- Exact cardinality formula for `referenceCoprimeBlock d k` (`1 ≤ k`). -/
 theorem card_referenceCoprimeBlock {d k : ℕ} (hk : 1 ≤ k) :
     (referenceCoprimeBlock d k).card = (coprimeUnitsDigits d).card * (9 * 10 ^ (k - 1)) := by
@@ -1009,6 +1073,7 @@ theorem card_referenceCoprimeBlock {d k : ℕ} (hk : 1 ≤ k) :
   rw [hpow]
   congr 1
   omega
+
 /-- Membership characterization for `referenceCoprimeBlock d k` when `1 ≤ k`. -/
 theorem mem_referenceCoprimeBlock_iff {d k n : ℕ} (hk : 1 ≤ k) :
     n ∈ referenceCoprimeBlock d k ↔
@@ -1030,12 +1095,14 @@ theorem mem_referenceCoprimeBlock_iff {d k n : ℕ} (hk : 1 ≤ k) :
       Nat.div_add_mod n 10⟩
     · exact (Nat.le_div_iff_mul_le (by decide : 0 < 10)).mpr (by linarith [hpow.symm ▸ hn_ge])
     · exact Nat.div_lt_of_lt_mul (by simpa [Nat.pow_succ'] using hn_lt)
+
 /-- Every `n ∈ referenceCoprimeBlock d k` is positive (`1 ≤ n`). -/
 theorem one_le_of_mem_referenceCoprimeBlock {d k n : ℕ} (hn : n ∈ referenceCoprimeBlock d k) :
     1 ≤ n := by
   rcases Finset.mem_image.mp hn with ⟨⟨m, r⟩, hmr, rfl⟩
   have hr : 1 ≤ r := one_le_of_mem_coprimeUnitsDigits (Finset.mem_product.mp hmr).2
   omega
+
 /-- Exact prime-count identity for `(referenceCoprimeBlock d k).siftedCount (√(10 ^ (k + 1)))`. -/
 theorem siftedCount_referenceCoprimeBlock_sqrt {d k : ℕ} (hk : 1 ≤ k) :
     (referenceCoprimeBlock d k).siftedCount (Real.sqrt ((10 ^ (k + 1) : ℕ) : ℝ)) =
@@ -1053,6 +1120,7 @@ theorem siftedCount_referenceCoprimeBlock_sqrt {d k : ℕ} (hk : 1 ≤ k) :
   refine ⟨fun hcop ↦ prime_of_coprime_primorialLt_of_lt (by omega) hn_lt hcop le_rfl,
     fun hpr ↦ Nat.coprime_primorialLt_iff.mpr fun p hp hpn ↦ ?_⟩
   exact (((Nat.dvd_prime hpr).mp hpn).resolve_left hp.ne_one).symm ▸ hsqrt_le_n
+
 /-- Fiber decomposition of primes in `referenceCoprimeBlock d k` (`1 ≤ k`) modulo `10`. -/
 theorem card_filter_prime_referenceCoprimeBlock_eq_sum {d k : ℕ} (hk : 1 ≤ k) :
     ((referenceCoprimeBlock d k).filter Nat.Prime).card =
@@ -1069,11 +1137,13 @@ theorem card_filter_prime_referenceCoprimeBlock_eq_sum {d k : ℕ} (hk : 1 ≤ k
   rw [heq, Finset.card_biUnion]
   exact fun r₁ _ r₂ _ hne ↦ Finset.disjoint_left.mpr fun p hp₁ hp₂ ↦
     hne ((Finset.mem_filter.mp hp₁).2.2.symm.trans (Finset.mem_filter.mp hp₂).2.2)
+
 private lemma not_prime_ten_pow {k : ℕ} (hk : 1 ≤ k) : ¬ (10 ^ k).Prime := fun hpr ↦ by
   have hdvd2 : 2 ∣ 10 ^ k := dvd_trans (by decide : 2 ∣ 10) (dvd_pow_self 10 (by omega))
   have h2_eq : 2 = 10 ^ k := ((Nat.dvd_prime hpr).mp hdvd2).resolve_left (by decide)
   have h10_le : 10 ≤ 10 ^ k := Nat.le_self_pow (by omega) 10
   omega
+
 /-- Unconditional prime lower bound `c * 10 ^ k / k` on `referenceCoprimeBlock d k`. -/
 theorem exists_card_prime_referenceCoprimeBlock_ge (d : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∃ k₀ : ℕ, ∀ k : ℕ, k₀ ≤ k →
@@ -1203,9 +1273,11 @@ theorem exists_card_prime_referenceCoprimeBlock_ge (d : ℕ) :
       exact Finset.sum_le_sum fun x _ ↦ hkr_fn x.1 x.2 k
         ((Finset.le_sup (f := fun y ↦ kr_fn y.1 y.2) (Finset.mem_attach _ x)).trans
           ((le_max_right 1 _).trans hk))
+
 /-- Harman mass-comparison ratio `#(restrictedCoprimeBlock d k) / #(referenceCoprimeBlock d k)`. -/
 noncomputable def harmanBlockRatio (d k : ℕ) : ℝ :=
   ((restrictedCoprimeBlock d k).card : ℝ) / ((referenceCoprimeBlock d k).card : ℝ)
+
 /-- For `d < 10` and `1 ≤ k`, `harmanBlockRatio d k = (9 / 10) ^ (k - 1)`. -/
 theorem harmanBlockRatio_eq_pow {d k : ℕ} (hd : d < 10) (hk : 1 ≤ k) :
     harmanBlockRatio d k = (9 / 10 : ℝ) ^ (k - 1) := by
@@ -1218,10 +1290,13 @@ theorem harmanBlockRatio_eq_pow {d k : ℕ} (hd : d < 10) (hk : 1 ≤ k) :
   push_cast
   rw [div_pow]
   field_simp [hc_pos.ne']
+
 /-- Lower Buchstab sifting cutoff `z₀(k) = (10 ^ (k + 1)) ^ (32 / 100)`. -/
 noncomputable def harmanLowerCutoff (k : ℕ) : ℝ := ((10 ^ (k + 1) : ℕ) : ℝ) ^ (32 / 100 : ℝ)
+
 /-- Upper Buchstab primality cutoff `z₁(k) = √(10 ^ (k + 1))`. -/
 noncomputable def harmanUpperCutoff (k : ℕ) : ℝ := Real.sqrt ((10 ^ (k + 1) : ℕ) : ℝ)
+
 /-- Cutoff ordering `harmanLowerCutoff k ≤ harmanUpperCutoff k` for all `k : ℕ`. -/
 theorem harmanLowerCutoff_le_harmanUpperCutoff (k : ℕ) :
     harmanLowerCutoff k ≤ harmanUpperCutoff k := by
@@ -1229,6 +1304,7 @@ theorem harmanLowerCutoff_le_harmanUpperCutoff (k : ℕ) :
   have h10_ge1 : (1 : ℝ) ≤ ((10 ^ (k + 1) : ℕ) : ℝ) := by
     exact_mod_cast Nat.one_le_pow (k + 1) 10 (by decide)
   exact Real.rpow_le_rpow_of_exponent_le h10_ge1 (by norm_num)
+
 /-- Exact `minFac` Buchstab decomposition for the weighted Harman sifted difference. -/
 theorem harmanSiftedDiff_eq_sum_minFac (d k : ℕ) :
     (((restrictedCoprimeBlock d k).siftedCount (harmanLowerCutoff k) : ℝ) -
@@ -1249,6 +1325,7 @@ theorem harmanSiftedDiff_eq_sum_minFac (d k : ℕ) :
   have hz := harmanLowerCutoff_le_harmanUpperCutoff k
   rw [Finset.siftedCount_sub_eq_sum_minFac hpos_res hz,
     Finset.siftedCount_sub_eq_sum_minFac hpos_ref hz, Finset.mul_sum, ← Finset.sum_sub_distrib]
+
 /-- Exact Type I (`buchstabSharpSum`) + Type II (`buchstabFlatSum`) Harman decomposition. -/
 theorem siftedCount_sub_harmanBlockRatio_eq_sharp_add_flat (d k : ℕ) (z M : ℝ) :
     ((restrictedCoprimeBlock d k).siftedCount z : ℝ) -
@@ -1273,6 +1350,7 @@ theorem siftedCount_sub_harmanBlockRatio_eq_sharp_add_flat (d k : ℕ) (z M : �
   exact Nat.primorialSiftedSeries_sub_eq_buchstabSharpSum_add_buchstabFlatSum
     ((restrictedCoprimeBlock d k).summable_indicator 1)
     ((referenceCoprimeBlock d k).summable_indicator _) z M
+
 /-- Harman Type I + Type II comparison balance condition at `z₀(k)` and `z₁(k)`. -/
 def HasMaynardTypeIIHarmanBalance (d : ℕ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∃ k₀ : ℕ, ∀ k : ℕ, k₀ ≤ k →
@@ -1286,6 +1364,7 @@ def HasMaynardTypeIIHarmanBalance (d : ℕ) : Prop :=
         ((referenceCoprimeBlock d k).siftedCount (harmanLowerCutoff k) : ℝ)| ≤
     (1 - δ) * harmanBlockRatio d k *
       ((referenceCoprimeBlock d k).siftedCount (harmanUpperCutoff k) : ℝ)
+
 /-- Quantitative lower bound on `(restrictedCoprimeBlock d k).siftedCount (harmanUpperCutoff k)`. -/
 theorem le_siftedCount_restrictedCoprimeBlock_of_balance {d k : ℕ} {δ : ℝ}
     (hbal :
@@ -1315,6 +1394,7 @@ theorem le_siftedCount_restrictedCoprimeBlock_of_balance {d k : ℕ} {δ : ℝ}
   change δ * ω * B₁ ≤ A₁
   change |((A₁ - A₀) - ω * (B₁ - B₀))| + |A₀ - ω * B₀| ≤ (1 - δ) * ω * B₁ at hbal
   linarith
+
 /-- Harman comparison reduction from `HasMaynardTypeIIHarmanBalance d` to prime infinitude. -/
 theorem infinite_primes_omitsDigit_ten_of_harmanBalance {d : ℕ} (hd : d < 10)
     (hbal : HasMaynardTypeIIHarmanBalance d) :

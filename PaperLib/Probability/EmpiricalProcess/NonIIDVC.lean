@@ -60,20 +60,25 @@ def marginalMeanExpectation (P : κ → Measure α) (f : α → ℝ) : ℝ :=
 
 lemma marginalMeanExpectation_def (P : κ → Measure α) (f : α → ℝ) :
     marginalMeanExpectation P f = (Fintype.card κ : ℝ)⁻¹ * ∑ i : κ, ∫ a, f a ∂(P i) := rfl
+
 @[simp, grind =] theorem marginalMeanExpectation_zero (P : κ → Measure α) :
     marginalMeanExpectation P (0 : α → ℝ) = 0 := by simp [marginalMeanExpectation_def]
+
 @[simp] theorem marginalMeanExpectation_const [Nonempty κ] (P : κ → Measure α)
     [∀ i, IsProbabilityMeasure (P i)] (c : ℝ) : marginalMeanExpectation P (fun _ ↦ c) = c := by
   rw [marginalMeanExpectation_def]
   simp only [integral_const, probReal_univ, one_smul, Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul]
   exact inv_mul_cancel_left₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero) c
+
 @[simp, grind =] theorem marginalMeanExpectation_of_isEmpty [IsEmpty κ] (P : κ → Measure α)
     (f : α → ℝ) : marginalMeanExpectation P f = 0 := by simp [marginalMeanExpectation_def]
+
 @[simp, grind =] theorem marginalMeanExpectation_comp_equiv (e : κ' ≃ κ) (P : κ → Measure α)
     (f : α → ℝ) : marginalMeanExpectation (P ∘ e) f = marginalMeanExpectation P f := by
   rw [marginalMeanExpectation_def, marginalMeanExpectation_def, Fintype.card_congr e]
   exact congrArg _ (e.sum_comp fun i ↦ ∫ a, f a ∂(P i))
+
 @[simp] theorem marginalMeanExpectation_add {P : κ → Measure α} {f g : α → ℝ}
     (hf : ∀ i, Integrable f (P i)) (hg : ∀ i, Integrable g (P i)) :
     marginalMeanExpectation P (fun a ↦ f a + g a) =
@@ -81,9 +86,11 @@ lemma marginalMeanExpectation_def (P : κ → Measure α) (f : α → ℝ) :
   rw [marginalMeanExpectation_def, marginalMeanExpectation_def, marginalMeanExpectation_def,
     ← mul_add, ← Finset.sum_add_distrib]
   exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ integral_add (hf i) (hg i))
+
 @[simp] theorem marginalMeanExpectation_neg (P : κ → Measure α) (f : α → ℝ) :
     marginalMeanExpectation P (fun a ↦ -f a) = -marginalMeanExpectation P f := by
   simp_rw [marginalMeanExpectation_def, integral_neg, Finset.sum_neg_distrib, mul_neg]
+
 @[simp] theorem marginalMeanExpectation_sub {P : κ → Measure α} {f g : α → ℝ}
     (hf : ∀ i, Integrable f (P i)) (hg : ∀ i, Integrable g (P i)) :
     marginalMeanExpectation P (fun a ↦ f a - g a) =
@@ -91,20 +98,25 @@ lemma marginalMeanExpectation_def (P : κ → Measure α) (f : α → ℝ) :
   rw [marginalMeanExpectation_def, marginalMeanExpectation_def, marginalMeanExpectation_def,
     ← mul_sub, ← Finset.sum_sub_distrib]
   exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ integral_sub (hf i) (hg i))
+
 @[simp] theorem marginalMeanExpectation_const_mul (P : κ → Measure α) (c : ℝ) (f : α → ℝ) :
     marginalMeanExpectation P (fun a ↦ c * f a) = c * marginalMeanExpectation P f := by
   simp_rw [marginalMeanExpectation_def, integral_const_mul, ← Finset.mul_sum, mul_left_comm]
+
 theorem marginalMeanExpectation_const_measure [Nonempty κ] {P : κ → Measure α} {μ : Measure α}
     (hP : ∀ i, P i = μ) (f : α → ℝ) : marginalMeanExpectation P f = ∫ a, f a ∂μ := by
   rw [marginalMeanExpectation_def]; simp_rw [hP, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   exact inv_mul_cancel_left₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero) _
+
 @[simp] theorem marginalMeanExpectation_const_fun [Nonempty κ] (μ : Measure α) (f : α → ℝ) :
     marginalMeanExpectation (fun _ : κ ↦ μ) f = ∫ a, f a ∂μ :=
   marginalMeanExpectation_const_measure (fun _ ↦ rfl) f
+
 theorem marginalMeanExpectation_dirac {x : κ → α} {f : α → ℝ} (hf : StronglyMeasurable f) :
     marginalMeanExpectation (fun i ↦ Measure.dirac (x i)) f = empiricalExpectation x f := by
   rw [marginalMeanExpectation_def, empiricalExpectation_def]
   exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ integral_dirac' f (x i) hf)
+
 @[simp] theorem marginalMeanExpectation_dirac_of_measurableSingleton [MeasurableSingletonClass α]
     (x : κ → α) (f : α → ℝ) :
     marginalMeanExpectation (fun i ↦ Measure.dirac (x i)) f = empiricalExpectation x f := by
@@ -140,18 +152,23 @@ lemma nonIIDSupDiscrepancy_def (ℱ : Set (α → ℝ)) (P : κ → Measure α) 
 
 @[simp, grind =] theorem nonIIDSupExcess_empty (P : κ → Measure α) (x : κ → α) :
     nonIIDSupExcess ∅ P x = 0 := by simp [nonIIDSupExcess_def]
+
 @[simp, grind =] theorem nonIIDSupExcess_singleton (f : α → ℝ) (P : κ → Measure α) (x : κ → α) :
     nonIIDSupExcess {f} P x = empiricalExpectation x f - marginalMeanExpectation P f := by
   simp [nonIIDSupExcess_def]
+
 @[simp, grind =] theorem nonIIDSupDiscrepancy_empty (P : κ → Measure α) (x : κ → α) :
     nonIIDSupDiscrepancy ∅ P x = 0 := by simp [nonIIDSupDiscrepancy_def]
+
 @[simp, grind =] theorem nonIIDSupDiscrepancy_singleton (f : α → ℝ) (P : κ → Measure α)
     (x : κ → α) :
     nonIIDSupDiscrepancy {f} P x = |empiricalExpectation x f - marginalMeanExpectation P f| := by
   simp [nonIIDSupDiscrepancy_def]
+
 @[simp, grind =] theorem nonIIDSupExcess_of_isEmpty [IsEmpty κ] (ℱ : Set (α → ℝ))
     (P : κ → Measure α) (x : κ → α) : nonIIDSupExcess ℱ P x = 0 := by
   rcases ℱ.eq_empty_or_nonempty with rfl | hne <;> simp [nonIIDSupExcess_def, *]
+
 @[simp, grind =] theorem nonIIDSupDiscrepancy_of_isEmpty [IsEmpty κ] (ℱ : Set (α → ℝ))
     (P : κ → Measure α) (x : κ → α) : nonIIDSupDiscrepancy ℱ P x = 0 := by
   rcases ℱ.eq_empty_or_nonempty with rfl | hne <;> simp [nonIIDSupDiscrepancy_def, *]
@@ -213,22 +230,27 @@ theorem nonIIDSupExcess_le_nonIIDSupDiscrepancy {ℱ : Set (α → ℝ)} {P : κ
     nonIIDSupDiscrepancy ℱ (P ∘ e) (x ∘ e) = nonIIDSupDiscrepancy ℱ P x := by
   simp_rw [nonIIDSupDiscrepancy_def, empiricalExpectation_comp_equiv,
     marginalMeanExpectation_comp_equiv]
+
 @[simp, grind =] theorem nonIIDSupExcess_comp_equiv (ℱ : Set (α → ℝ)) (e : κ' ≃ κ)
     (P : κ → Measure α) (x : κ → α) :
     nonIIDSupExcess ℱ (P ∘ e) (x ∘ e) = nonIIDSupExcess ℱ P x := by
   simp_rw [nonIIDSupExcess_def, empiricalExpectation_comp_equiv, marginalMeanExpectation_comp_equiv]
+
 theorem nonIIDSupDiscrepancy_const_measure [Nonempty κ] (ℱ : Set (α → ℝ)) {P : κ → Measure α}
     {μ : Measure α} (hP : ∀ i, P i = μ) (x : κ → α) :
     nonIIDSupDiscrepancy ℱ P x = empiricalSupDiscrepancy μ ℱ x := by
   simp_rw [nonIIDSupDiscrepancy_def, empiricalSupDiscrepancy_def,
     marginalMeanExpectation_const_measure hP]
+
 @[simp] theorem nonIIDSupDiscrepancy_const_fun [Nonempty κ] (ℱ : Set (α → ℝ)) (μ : Measure α)
     (x : κ → α) : nonIIDSupDiscrepancy ℱ (fun _ : κ ↦ μ) x = empiricalSupDiscrepancy μ ℱ x :=
   nonIIDSupDiscrepancy_const_measure ℱ (fun _ ↦ rfl) x
+
 theorem nonIIDSupExcess_const_measure [Nonempty κ] (ℱ : Set (α → ℝ)) {P : κ → Measure α}
     {μ : Measure α} (hP : ∀ i, P i = μ) (x : κ → α) :
     nonIIDSupExcess ℱ P x = empiricalSupExcess μ ℱ x := by
   simp_rw [nonIIDSupExcess_def, empiricalSupExcess_def, marginalMeanExpectation_const_measure hP]
+
 @[simp] theorem nonIIDSupExcess_const_fun [Nonempty κ] (ℱ : Set (α → ℝ)) (μ : Measure α)
     (x : κ → α) : nonIIDSupExcess ℱ (fun _ : κ ↦ μ) x = empiricalSupExcess μ ℱ x :=
   nonIIDSupExcess_const_measure ℱ (fun _ ↦ rfl) x
@@ -1118,19 +1140,26 @@ section OpenDiagHalfPlanes
 
 /-- Open planar upper-diagonal half-plane $H_t := \{(a, s) \in \mathbb{R}^2 : t < a + s\}$. -/
 def openDiagHalfPlane (t : ℝ) : Set (ℝ × ℝ) := {p : ℝ × ℝ | t < p.1 + p.2}
+
 lemma openDiagHalfPlane_def (t : ℝ) : openDiagHalfPlane t = {p : ℝ × ℝ | t < p.1 + p.2} := rfl
+
 @[simp, grind =] theorem mem_openDiagHalfPlane_iff {t : ℝ} {p : ℝ × ℝ} :
     p ∈ openDiagHalfPlane t ↔ t < p.1 + p.2 := Iff.rfl
+
 theorem isOpen_openDiagHalfPlane (t : ℝ) : IsOpen (openDiagHalfPlane t) :=
   isOpen_lt continuous_const (continuous_fst.add continuous_snd)
+
 theorem measurableSet_openDiagHalfPlane (t : ℝ) : MeasurableSet (openDiagHalfPlane t) :=
   (isOpen_openDiagHalfPlane t).measurableSet
 
 /-- Uncountable family $\mathcal{H}_{\mathrm{diag}}(T) := \{H_t : 0 \le t \le T\}$. -/
 def openDiagHalfPlanes (T : ℝ) : Set (Set (ℝ × ℝ)) := openDiagHalfPlane '' Icc 0 T
+
 lemma openDiagHalfPlanes_def (T : ℝ) : openDiagHalfPlanes T = openDiagHalfPlane '' Icc 0 T := rfl
+
 @[simp, grind =] theorem mem_openDiagHalfPlanes_iff {T : ℝ} {C : Set (ℝ × ℝ)} :
     C ∈ openDiagHalfPlanes T ↔ ∃ t ∈ Icc (0 : ℝ) T, openDiagHalfPlane t = C := Iff.rfl
+
 theorem measurableSet_of_mem_openDiagHalfPlanes {T : ℝ} {C : Set (ℝ × ℝ)}
     (hC : C ∈ openDiagHalfPlanes T) : MeasurableSet C := by
   obtain ⟨t, _, rfl⟩ := mem_openDiagHalfPlanes_iff.mp hC; exact measurableSet_openDiagHalfPlane t
@@ -1138,18 +1167,23 @@ theorem measurableSet_of_mem_openDiagHalfPlanes {T : ℝ} {C : Set (ℝ × ℝ)}
 /-- Countable rational-dense subclass of `openDiagHalfPlanes T`. -/
 def ratOpenDiagHalfPlanes (T : ℝ) : Set (Set (ℝ × ℝ)) :=
   openDiagHalfPlane '' (Icc 0 T ∩ (Set.range (Rat.cast : ℚ → ℝ) ∪ {0, T}))
+
 lemma ratOpenDiagHalfPlanes_def (T : ℝ) :
     ratOpenDiagHalfPlanes T =
       openDiagHalfPlane '' (Icc 0 T ∩ (Set.range (Rat.cast : ℚ → ℝ) ∪ {0, T})) := rfl
+
 @[simp, grind =] theorem mem_ratOpenDiagHalfPlanes_iff {T : ℝ} {C : Set (ℝ × ℝ)} :
     C ∈ ratOpenDiagHalfPlanes T ↔
       ∃ t ∈ Icc (0 : ℝ) T ∩ (Set.range (Rat.cast : ℚ → ℝ) ∪ {0, T}),
         openDiagHalfPlane t = C := Iff.rfl
+
 theorem ratOpenDiagHalfPlanes_subset_openDiagHalfPlanes (T : ℝ) :
     ratOpenDiagHalfPlanes T ⊆ openDiagHalfPlanes T := image_mono inter_subset_left
+
 theorem countable_ratOpenDiagHalfPlanes (T : ℝ) : (ratOpenDiagHalfPlanes T).Countable :=
   (((countable_range _).union (Set.toFinite ({0, T} : Set ℝ)).countable).mono
     inter_subset_right).image _
+
 theorem measurableSet_of_mem_ratOpenDiagHalfPlanes {T : ℝ} {C : Set (ℝ × ℝ)}
     (hC : C ∈ ratOpenDiagHalfPlanes T) : MeasurableSet C :=
   measurableSet_of_mem_openDiagHalfPlanes (ratOpenDiagHalfPlanes_subset_openDiagHalfPlanes T hC)

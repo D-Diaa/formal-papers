@@ -86,15 +86,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Kernel-weighted difference quotient `ε⁻¹ • (f (t + ε * F t α) - f t)`. -/
 noncomputable def kernelLocalDiffQuot (F : ℝ → ℝ → ℝ) (α : ℝ) (f : ℝ → E) (t ε : ℝ) : E :=
   ε⁻¹ • (f (t + ε * F t α) - f t)
+
 /-- Definitional unfolding formula for `kernelLocalDiffQuot`. -/
 theorem kernelLocalDiffQuot_def (F : ℝ → ℝ → ℝ) (α : ℝ) (f : ℝ → E) (t ε : ℝ) :
     kernelLocalDiffQuot F α f t ε = ε⁻¹ • (f (t + ε * F t α) - f t) := rfl
+
 /-- Pointwise evaluation formula for `kernelLocalDiffQuot`. -/
 @[simp, grind =] theorem kernelLocalDiffQuot_apply (F : ℝ → ℝ → ℝ) (α : ℝ) (f : ℝ → E)
     (t ε : ℝ) : kernelLocalDiffQuot F α f t ε = ε⁻¹ • (f (t + ε * F t α) - f t) := rfl
+
 /-- At `ε = 0`, `kernelLocalDiffQuot` vanishes. -/
 @[simp high] theorem kernelLocalDiffQuot_zero (F : ℝ → ℝ → ℝ) (α : ℝ) (f : ℝ → E) (t : ℝ) :
     kernelLocalDiffQuot F α f t 0 = 0 := by simp [kernelLocalDiffQuot_apply]
+
 /-- Scalar division form of `kernelLocalDiffQuot`. -/
 theorem kernelLocalDiffQuot_real_apply (F : ℝ → ℝ → ℝ) (α : ℝ) (f : ℝ → ℝ) (t ε : ℝ) :
     kernelLocalDiffQuot F α f t ε = (f (t + ε * F t α) - f t) / ε := by
@@ -103,19 +107,23 @@ theorem kernelLocalDiffQuot_real_apply (F : ℝ → ℝ → ℝ) (α : ℝ) (f :
 /-- `f : ℝ → E` has `F`-kernel local derivative `f'` of order `α` at `t`. -/
 def HasKernelLocalDerivAt (F : ℝ → ℝ → ℝ) (α : ℝ) (f : ℝ → E) (f' : E) (t : ℝ) : Prop :=
   Tendsto (kernelLocalDiffQuot F α f t) (nhdsWithin 0 {0}ᶜ) (nhds f')
+
 /-- Definitional characterization of `HasKernelLocalDerivAt`. -/
 theorem hasKernelLocalDerivAt_def {F : ℝ → ℝ → ℝ} {α : ℝ} {f : ℝ → E} {f' : E} {t : ℝ} :
     HasKernelLocalDerivAt F α f f' t ↔ Tendsto (kernelLocalDiffQuot F α f t) (𝓝[≠] 0) (𝓝 f') :=
   Iff.rfl
+
 /-- Simp characterization of `HasKernelLocalDerivAt`. -/
 @[simp, grind =] theorem hasKernelLocalDerivAt_iff {F : ℝ → ℝ → ℝ} {α : ℝ} {f : ℝ → E} {f' : E}
     {t : ℝ} : HasKernelLocalDerivAt F α f f' t ↔
       Tendsto (kernelLocalDiffQuot F α f t) (𝓝[≠] 0) (𝓝 f') := Iff.rfl
+
 /-- Scalar difference-quotient characterization of `HasKernelLocalDerivAt`. -/
 theorem hasKernelLocalDerivAt_real_iff {F : ℝ → ℝ → ℝ} {α : ℝ} {f : ℝ → ℝ} {f' t : ℝ} :
     HasKernelLocalDerivAt F α f f' t ↔
       Tendsto (fun ε : ℝ ↦ (f (t + ε * F t α) - f t) / ε) (𝓝[≠] 0) (𝓝 f') := by
   simp only [hasKernelLocalDerivAt_iff, ← kernelLocalDiffQuot_real_apply]
+
 /-- Uniqueness of the `F`-kernel local derivative at `t`. -/
 theorem HasKernelLocalDerivAt.unique {F : ℝ → ℝ → ℝ} {α : ℝ} {f : ℝ → E} {f₁' f₂' : E} {t : ℝ}
     (h₁ : HasKernelLocalDerivAt F α f f₁' t) (h₂ : HasKernelLocalDerivAt F α f f₂' t) :
@@ -124,12 +132,15 @@ theorem HasKernelLocalDerivAt.unique {F : ℝ → ℝ → ℝ} {α : ℝ} {f : �
 /-- `f : ℝ → E` is `(F, α)`-locally differentiable at `t`. -/
 def KernelLocalDifferentiableAt (F : ℝ → ℝ → ℝ) (α : ℝ) (f : ℝ → E) (t : ℝ) : Prop :=
   ∃ f' : E, HasKernelLocalDerivAt F α f f' t
+
 /-- Definitional characterization of `KernelLocalDifferentiableAt`. -/
 theorem kernelLocalDifferentiableAt_def {F : ℝ → ℝ → ℝ} {α : ℝ} {f : ℝ → E} {t : ℝ} :
     KernelLocalDifferentiableAt F α f t ↔ ∃ f' : E, HasKernelLocalDerivAt F α f f' t := Iff.rfl
+
 /-- Equational characterization of `KernelLocalDifferentiableAt` for `grind`. -/
 @[grind =] theorem kernelLocalDifferentiableAt_iff {F : ℝ → ℝ → ℝ} {α : ℝ} {f : ℝ → E} {t : ℝ} :
   KernelLocalDifferentiableAt F α f t ↔ ∃ f' : E, HasKernelLocalDerivAt F α f f' t := Iff.rfl
+
 /-- Witness of `KernelLocalDifferentiableAt` from `HasKernelLocalDerivAt`. -/
 theorem HasKernelLocalDerivAt.kernelLocalDifferentiableAt {F : ℝ → ℝ → ℝ} {α : ℝ} {f : ℝ → E}
     {f' : E} {t : ℝ} (h : HasKernelLocalDerivAt F α f f' t) :
@@ -138,20 +149,24 @@ theorem HasKernelLocalDerivAt.kernelLocalDifferentiableAt {F : ℝ → ℝ → �
 /-- The `(F, α)`-kernel local derivative of `f : ℝ → E` at `t`, with `0` fallback. -/
 noncomputable def kernelLocalDeriv (F : ℝ → ℝ → ℝ) (α : ℝ) (f : ℝ → E) (t : ℝ) : E := by
   classical exact if h : KernelLocalDifferentiableAt F α f t then h.choose else 0
+
 /-- Explicit `if`-`then`-`else` unfolding formula for `kernelLocalDeriv`. -/
 theorem kernelLocalDeriv_def (F : ℝ → ℝ → ℝ) (α : ℝ) (f : ℝ → E) (t : ℝ)
     [Decidable (KernelLocalDifferentiableAt F α f t)] : kernelLocalDeriv F α f t =
       if h : KernelLocalDifferentiableAt F α f t then h.choose else 0 :=
   dite_congr rfl (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 /-- `kernelLocalDeriv F α f t` is the kernel local derivative when differentiable. -/
 theorem KernelLocalDifferentiableAt.hasKernelLocalDerivAt {F : ℝ → ℝ → ℝ} {α : ℝ}
     {f : ℝ → E} {t : ℝ} (h : KernelLocalDifferentiableAt F α f t) :
     HasKernelLocalDerivAt F α f (kernelLocalDeriv F α f t) t := by
   classical rw [kernelLocalDeriv_def, dite_eq_left h]; exact h.choose_spec
+
 /-- Any kernel local derivative `f'` of `f` at `t` equals `kernelLocalDeriv F α f t`. -/
 theorem HasKernelLocalDerivAt.kernelLocalDeriv {F : ℝ → ℝ → ℝ} {α : ℝ} {f : ℝ → E} {f' : E}
     {t : ℝ} (h : HasKernelLocalDerivAt F α f f' t) :
     kernelLocalDeriv F α f t = f' := h.kernelLocalDifferentiableAt.hasKernelLocalDerivAt.unique h
+
 /-- Totalized fallback: `kernelLocalDeriv F α f t = 0` when not locally differentiable. -/
 theorem kernelLocalDeriv_zero_of_not_kernelLocalDifferentiableAt {F : ℝ → ℝ → ℝ} {α : ℝ}
     {f : ℝ → E} {t : ℝ} (h : ¬ KernelLocalDifferentiableAt F α f t) :
@@ -205,37 +220,44 @@ theorem kernelLocalDeriv_eq_smul_deriv (F : ℝ → ℝ → ℝ) (α : ℝ) (f :
 theorem hasKernelLocalDerivAt_const (F : ℝ → ℝ → ℝ) (α : ℝ) (c : E) (t : ℝ) :
     HasKernelLocalDerivAt F α (fun _ ↦ c) 0 t :=
   tendsto_const_nhds.congr fun ε ↦ by simp [kernelLocalDiffQuot_apply]
+
 /-- The `F`-kernel local derivative of a constant function is `0`. -/
 @[simp] theorem kernelLocalDeriv_const (F : ℝ → ℝ → ℝ) (α : ℝ) (c : E) (t : ℝ) :
   kernelLocalDeriv F α (fun _ ↦ c) t = 0 := (hasKernelLocalDerivAt_const F α c t).kernelLocalDeriv
+
 /-- Pointwise addition rule for `HasKernelLocalDerivAt`. -/
 theorem HasKernelLocalDerivAt.add {F : ℝ → ℝ → ℝ} {α : ℝ} {f g : ℝ → E} {f' g' : E} {t : ℝ}
     (hf : HasKernelLocalDerivAt F α f f' t) (hg : HasKernelLocalDerivAt F α g g' t) :
     HasKernelLocalDerivAt F α (fun s ↦ f s + g s) (f' + g') t :=
   (Tendsto.add hf hg).congr fun ε ↦ by
     simp only [kernelLocalDiffQuot_apply, ← smul_add, add_sub_add_comm]
+
 /-- Pointwise subtraction rule for `HasKernelLocalDerivAt`. -/
 theorem HasKernelLocalDerivAt.sub {F : ℝ → ℝ → ℝ} {α : ℝ} {f g : ℝ → E} {f' g' : E} {t : ℝ}
     (hf : HasKernelLocalDerivAt F α f f' t) (hg : HasKernelLocalDerivAt F α g g' t) :
     HasKernelLocalDerivAt F α (fun s ↦ f s - g s) (f' - g') t :=
   (Tendsto.sub hf hg).congr fun ε ↦ by
     simp only [kernelLocalDiffQuot_apply, ← smul_sub, sub_sub_sub_comm]
+
 /-- Pointwise negation rule for `HasKernelLocalDerivAt`. -/
 theorem HasKernelLocalDerivAt.neg {F : ℝ → ℝ → ℝ} {α : ℝ} {f : ℝ → E} {f' : E} {t : ℝ}
     (hf : HasKernelLocalDerivAt F α f f' t) : HasKernelLocalDerivAt F α (fun s ↦ -f s) (-f') t :=
   (Tendsto.neg hf).congr fun ε ↦ by
     rw [kernelLocalDiffQuot_apply, kernelLocalDiffQuot_apply, ← smul_neg, neg_sub, neg_sub_neg]
+
 /-- Left scalar multiplication rule for `HasKernelLocalDerivAt`. -/
 theorem HasKernelLocalDerivAt.const_smul {F : ℝ → ℝ → ℝ} {α : ℝ} (c : ℝ)
     {f : ℝ → E} {f' : E} {t : ℝ} (hf : HasKernelLocalDerivAt F α f f' t) :
     HasKernelLocalDerivAt F α (fun s ↦ c • f s) (c • f') t :=
   (Tendsto.const_smul hf c).congr fun ε ↦ by
     simp only [kernelLocalDiffQuot_apply, ← smul_sub, smul_comm c]
+
 /-- Left scalar multiplication rule for `HasKernelLocalDerivAt` on `ℝ → ℝ`. -/
 theorem HasKernelLocalDerivAt.const_mul {F : ℝ → ℝ → ℝ} {α : ℝ} (c : ℝ)
     {f : ℝ → ℝ} {f' t : ℝ} (hf : HasKernelLocalDerivAt F α f f' t) :
     HasKernelLocalDerivAt F α (fun s ↦ c * f s) (c * f') t := by
   simpa [smul_eq_mul] using hf.const_smul c
+
 /-- `ℝ`-linearity of `kernelLocalDeriv` on linear combinations `a * f s + b * g s`. -/
 theorem kernelLocalDeriv_linear_comb {F : ℝ → ℝ → ℝ} {α a b t : ℝ} {f g : ℝ → ℝ}
     (hf : KernelLocalDifferentiableAt F α f t) (hg : KernelLocalDifferentiableAt F α g t) :
@@ -256,6 +278,7 @@ theorem HasKernelLocalDerivAt.mul_of_hasDerivAt {F : ℝ → ℝ → ℝ} {α : 
   rw [add_comm, mul_comm df (g t)] at h1
   exact h1.congr fun ε ↦ by
     simp only [kernelLocalDiffQuot_apply, Function.comp_apply, smul_eq_mul]; ring
+
 /-- Leibniz product rule for `HasKernelLocalDerivAt` when `F t α ≠ 0`. -/
 theorem HasKernelLocalDerivAt.mul {F : ℝ → ℝ → ℝ} {α : ℝ} {f g : ℝ → ℝ} {df dg t : ℝ}
     (hF : F t α ≠ 0) (hf : HasKernelLocalDerivAt F α f df t)
@@ -265,6 +288,7 @@ theorem HasKernelLocalDerivAt.mul {F : ℝ → ℝ → ℝ} {α : ℝ} {f g : �
   convert ((hasKernelLocalDerivAt_iff_hasDerivAt_of_ne_zero hF).mp hf).mul
     ((hasKernelLocalDerivAt_iff_hasDerivAt_of_ne_zero hF).mp hg) using 1
   simp only [smul_eq_mul]; ring
+
 /-- Quotient rule for `HasKernelLocalDerivAt` when `F t α ≠ 0` and `g t ≠ 0`. -/
 theorem HasKernelLocalDerivAt.div {F : ℝ → ℝ → ℝ} {α : ℝ} {f g : ℝ → ℝ} {df dg t : ℝ}
     (hF : F t α ≠ 0) (hf : HasKernelLocalDerivAt F α f df t)
@@ -274,6 +298,7 @@ theorem HasKernelLocalDerivAt.div {F : ℝ → ℝ → ℝ} {α : ℝ} {f g : �
   convert ((hasKernelLocalDerivAt_iff_hasDerivAt_of_ne_zero hF).mp hf).div
     ((hasKernelLocalDerivAt_iff_hasDerivAt_of_ne_zero hF).mp hg) hg0 using 1
   simp only [smul_eq_mul]; ring
+
 /-- Chain rule for `HasKernelLocalDerivAt` with an ordinarily differentiable outer map. -/
 theorem HasKernelLocalDerivAt.comp_hasDerivAt {F : ℝ → ℝ → ℝ} {α t dg df : ℝ} {f g : ℝ → ℝ}
     (hg : HasKernelLocalDerivAt F α g dg t) (hf : HasDerivAt f df (g t)) :
@@ -290,9 +315,11 @@ theorem HasKernelLocalDerivAt.comp_hasDerivAt {F : ℝ → ℝ → ℝ} {α t dg
 theorem kernelLocalDeriv_one_eq_deriv (α : ℝ) (f : ℝ → E) (t : ℝ) :
     kernelLocalDeriv (fun _ _ ↦ 1) α f t = deriv f t := by
   rw [kernelLocalDeriv_eq_smul_deriv, one_smul]
+
 /-- Specialization to `F = fun t α ↦ t ^ (1 - α)`: equivalence with `HasConformableDerivAt`. -/
 theorem hasKernelLocalDerivAt_conformable_iff (α : ℝ) (f : ℝ → E) (f' : E) (t : ℝ) :
   HasKernelLocalDerivAt (fun t α ↦ t ^ (1 - α)) α f f' t ↔ HasConformableDerivAt α f f' t := Iff.rfl
+
 /-- Specialization to `F = fun t α ↦ t ^ (1 - α)`: agreement with `conformableDeriv`. -/
 theorem kernelLocalDeriv_conformable_eq (α : ℝ) (f : ℝ → E) (t : ℝ) :
     kernelLocalDeriv (fun t α ↦ t ^ (1 - α)) α f t = conformableDeriv α f t := rfl
@@ -307,26 +334,33 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The non-conformable exponential kernel `exp (t ^ (-α))`. -/
 noncomputable def nonConformableKernel (t α : ℝ) : ℝ := Real.exp (t ^ (-α))
+
 /-- Definitional unfolding formula for `nonConformableKernel`. -/
 theorem nonConformableKernel_def (t α : ℝ) : nonConformableKernel t α = Real.exp (t ^ (-α)) := rfl
+
 /-- Pointwise evaluation formula for `nonConformableKernel`. -/
 @[simp, grind =] theorem nonConformableKernel_apply (t α : ℝ) :
     nonConformableKernel t α = Real.exp (t ^ (-α)) := rfl
+
 /-- Strict positivity of `nonConformableKernel t α` for all `t, α : ℝ`. -/
 theorem nonConformableKernel_pos (t α : ℝ) : 0 < nonConformableKernel t α := Real.exp_pos _
 
 /-- The non-conformable difference quotient `ε⁻¹ • (f (t + ε * exp (t ^ (-α))) - f t)`. -/
 noncomputable def nonConformableDiffQuot (α : ℝ) (f : ℝ → E) (t ε : ℝ) : E :=
   kernelLocalDiffQuot nonConformableKernel α f t ε
+
 /-- Definitional unfolding formula for `nonConformableDiffQuot`. -/
 theorem nonConformableDiffQuot_def (α : ℝ) (f : ℝ → E) (t ε : ℝ) :
     nonConformableDiffQuot α f t ε = ε⁻¹ • (f (t + ε * nonConformableKernel t α) - f t) := rfl
+
 /-- Pointwise evaluation formula for `nonConformableDiffQuot`. -/
 @[simp, grind =] theorem nonConformableDiffQuot_apply (α : ℝ) (f : ℝ → E) (t ε : ℝ) :
     nonConformableDiffQuot α f t ε = ε⁻¹ • (f (t + ε * nonConformableKernel t α) - f t) := rfl
+
 /-- At `ε = 0`, `nonConformableDiffQuot` vanishes. -/
 @[simp high] theorem nonConformableDiffQuot_zero (α : ℝ) (f : ℝ → E) (t : ℝ) :
     nonConformableDiffQuot α f t 0 = 0 := by simp [nonConformableDiffQuot_apply]
+
 /-- Scalar division form of `nonConformableDiffQuot`. -/
 theorem nonConformableDiffQuot_real_apply (α : ℝ) (f : ℝ → ℝ) (t ε : ℝ) :
     nonConformableDiffQuot α f t ε = (f (t + ε * nonConformableKernel t α) - f t) / ε := by
@@ -335,19 +369,23 @@ theorem nonConformableDiffQuot_real_apply (α : ℝ) (f : ℝ → ℝ) (t ε : �
 /-- `f : ℝ → E` has non-conformable derivative `f'` of order `α` at `t`. -/
 def HasNonConformableDerivAt (α : ℝ) (f : ℝ → E) (f' : E) (t : ℝ) : Prop :=
   HasKernelLocalDerivAt nonConformableKernel α f f' t
+
 /-- Definitional characterization of `HasNonConformableDerivAt`. -/
 theorem hasNonConformableDerivAt_def {α : ℝ} {f : ℝ → E} {f' : E} {t : ℝ} :
     HasNonConformableDerivAt α f f' t ↔
       Tendsto (nonConformableDiffQuot α f t) (𝓝[≠] 0) (𝓝 f') := Iff.rfl
+
 /-- Simp characterization of `HasNonConformableDerivAt`. -/
 @[simp, grind =] theorem hasNonConformableDerivAt_iff {α : ℝ} {f : ℝ → E} {f' : E} {t : ℝ} :
     HasNonConformableDerivAt α f f' t ↔
       Tendsto (nonConformableDiffQuot α f t) (𝓝[≠] 0) (𝓝 f') := Iff.rfl
+
 /-- Scalar difference-quotient characterization of `HasNonConformableDerivAt`. -/
 theorem hasNonConformableDerivAt_real_iff {α : ℝ} {f : ℝ → ℝ} {f' t : ℝ} :
     HasNonConformableDerivAt α f f' t ↔
       Tendsto (fun ε : ℝ ↦ (f (t + ε * nonConformableKernel t α) - f t) / ε) (𝓝[≠] 0) (𝓝 f') := by
   simp only [hasNonConformableDerivAt_iff, ← nonConformableDiffQuot_real_apply]
+
 /-- Uniqueness of the non-conformable derivative at `t`. -/
 theorem HasNonConformableDerivAt.unique {α : ℝ} {f : ℝ → E} {f₁' f₂' : E} {t : ℝ}
     (h₁ : HasNonConformableDerivAt α f f₁' t) (h₂ : HasNonConformableDerivAt α f f₂' t) :
@@ -356,12 +394,15 @@ theorem HasNonConformableDerivAt.unique {α : ℝ} {f : ℝ → E} {f₁' f₂' 
 /-- `f : ℝ → E` is `α`-non-conformably differentiable at `t`. -/
 def NonConformableDifferentiableAt (α : ℝ) (f : ℝ → E) (t : ℝ) : Prop :=
   KernelLocalDifferentiableAt nonConformableKernel α f t
+
 /-- Definitional characterization of `NonConformableDifferentiableAt`. -/
 theorem nonConformableDifferentiableAt_def {α : ℝ} {f : ℝ → E} {t : ℝ} :
     NonConformableDifferentiableAt α f t ↔ ∃ f' : E, HasNonConformableDerivAt α f f' t := Iff.rfl
+
 /-- Equational characterization of `NonConformableDifferentiableAt` for `grind`. -/
 @[grind =] theorem nonConformableDifferentiableAt_iff {α : ℝ} {f : ℝ → E} {t : ℝ} :
     NonConformableDifferentiableAt α f t ↔ ∃ f' : E, HasNonConformableDerivAt α f f' t := Iff.rfl
+
 /-- Witness of `NonConformableDifferentiableAt` from `HasNonConformableDerivAt`. -/
 theorem HasNonConformableDerivAt.nonConformableDifferentiableAt {α : ℝ} {f : ℝ → E} {f' : E}
     {t : ℝ} (h : HasNonConformableDerivAt α f f' t) :
@@ -370,20 +411,24 @@ theorem HasNonConformableDerivAt.nonConformableDifferentiableAt {α : ℝ} {f : 
 /-- The order-`α` non-conformable derivative ${}_1N^\alpha f(t)$, with `0` fallback. -/
 noncomputable def nonConformableDeriv (α : ℝ) (f : ℝ → E) (t : ℝ) : E :=
   kernelLocalDeriv nonConformableKernel α f t
+
 /-- Explicit `if`-`then`-`else` unfolding formula for `nonConformableDeriv`. -/
 theorem nonConformableDeriv_def (α : ℝ) (f : ℝ → E) (t : ℝ)
     [Decidable (NonConformableDifferentiableAt α f t)] : nonConformableDeriv α f t =
       if h : NonConformableDifferentiableAt α f t then h.choose else 0 :=
   dite_congr rfl (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 /-- `nonConformableDeriv α f t` is the non-conformable derivative when differentiable. -/
 theorem NonConformableDifferentiableAt.hasNonConformableDerivAt {α : ℝ} {f : ℝ → E} {t : ℝ}
     (h : NonConformableDifferentiableAt α f t) :
     HasNonConformableDerivAt α f (nonConformableDeriv α f t) t :=
   KernelLocalDifferentiableAt.hasKernelLocalDerivAt h
+
 /-- Any non-conformable derivative `f'` of `f` at `t` equals `nonConformableDeriv α f t`. -/
 theorem HasNonConformableDerivAt.nonConformableDeriv {α : ℝ} {f : ℝ → E} {f' : E} {t : ℝ}
     (h : HasNonConformableDerivAt α f f' t) :
     nonConformableDeriv α f t = f' := HasKernelLocalDerivAt.kernelLocalDeriv h
+
 /-- Totalized fallback: `nonConformableDeriv α f t = 0` when not differentiable. -/
 theorem nonConformableDeriv_zero_of_not_nonConformableDifferentiableAt {α : ℝ}
     {f : ℝ → E} {t : ℝ} (h : ¬ NonConformableDifferentiableAt α f t) :
@@ -397,26 +442,31 @@ theorem hasNonConformableDerivAt_iff_hasDerivAt {α : ℝ} {f : ℝ → E} {f' :
   rw [HasNonConformableDerivAt,
     hasKernelLocalDerivAt_iff_hasDerivAt_of_ne_zero (nonConformableKernel_pos t α).ne',
     nonConformableKernel_apply, Real.exp_neg]
+
 /-- Positive-ray formula `nonConformableDeriv α f t = Real.exp (t ^ (-α)) • deriv f t`. -/
 theorem nonConformableDeriv_eq_smul_deriv (α : ℝ) (f : ℝ → E) {t : ℝ} (_ht : 0 < t) :
     nonConformableDeriv α f t = Real.exp (t ^ (-α)) • deriv f t :=
   kernelLocalDeriv_eq_smul_deriv nonConformableKernel α f t
+
 /-- `ℝ`-linearity of `nonConformableDeriv` on linear combinations `a * f s + b * g s`. -/
 theorem nonConformableDeriv_linear_comb {α a b t : ℝ} {f g : ℝ → ℝ}
     (hf : NonConformableDifferentiableAt α f t) (hg : NonConformableDifferentiableAt α g t) :
     nonConformableDeriv α (fun s ↦ a * f s + b * g s) t =
       a * nonConformableDeriv α f t + b * nonConformableDeriv α g t :=
   kernelLocalDeriv_linear_comb hf hg
+
 /-- Real power law for `HasNonConformableDerivAt` at `t > 0`. -/
 theorem hasNonConformableDerivAt_rpow (α p : ℝ) {t : ℝ} (ht : 0 < t) :
     HasNonConformableDerivAt α (fun s : ℝ ↦ s ^ p) (p * t ^ (p - 1) * Real.exp (t ^ (-α))) t := by
   have hd := hasKernelLocalDerivAt_of_hasDerivAt
     (Real.hasDerivAt_rpow_const (p := p) (Or.inl ht.ne')) nonConformableKernel α
   rw [nonConformableKernel_apply, smul_eq_mul, mul_comm] at hd; exact hd
+
 /-- Real power law for `nonConformableDeriv` at `t > 0`. -/
 theorem nonConformableDeriv_rpow (α p : ℝ) {t : ℝ} (ht : 0 < t) :
     nonConformableDeriv α (fun s : ℝ ↦ s ^ p) t = p * t ^ (p - 1) * Real.exp (t ^ (-α)) :=
   (hasNonConformableDerivAt_rpow α p ht).nonConformableDeriv
+
 /-- Leibniz product rule for `nonConformableDeriv` at `t > 0`. -/
 theorem nonConformableDeriv_mul {α : ℝ} {f g : ℝ → ℝ} {t : ℝ} (_ht : 0 < t)
     (hf : NonConformableDifferentiableAt α f t) (hg : NonConformableDifferentiableAt α g t) :
@@ -424,6 +474,7 @@ theorem nonConformableDeriv_mul {α : ℝ} {f g : ℝ → ℝ} {t : ℝ} (_ht : 
       f t * nonConformableDeriv α g t + g t * nonConformableDeriv α f t :=
   HasNonConformableDerivAt.nonConformableDeriv <| HasKernelLocalDerivAt.mul
     (nonConformableKernel_pos t α).ne' hf.hasNonConformableDerivAt hg.hasNonConformableDerivAt
+
 /-- Quotient rule for `nonConformableDeriv` at `t > 0` when `g t ≠ 0`. -/
 theorem nonConformableDeriv_div {α : ℝ} {f g : ℝ → ℝ} {t : ℝ} (_ht : 0 < t)
     (hf : NonConformableDifferentiableAt α f t)
@@ -432,6 +483,7 @@ theorem nonConformableDeriv_div {α : ℝ} {f g : ℝ → ℝ} {t : ℝ} (_ht : 
       (g t * nonConformableDeriv α f t - f t * nonConformableDeriv α g t) / (g t) ^ 2 :=
   HasNonConformableDerivAt.nonConformableDeriv <| HasKernelLocalDerivAt.div
     (nonConformableKernel_pos t α).ne' hf.hasNonConformableDerivAt hg.hasNonConformableDerivAt hg0
+
 /-- Chain rule for `nonConformableDeriv` at `t > 0`. -/
 theorem nonConformableDeriv_comp {α t : ℝ} {f g : ℝ → ℝ} (ht : 0 < t)
     (hg : NonConformableDifferentiableAt α g t) (hf : DifferentiableAt ℝ f (g t)) :
@@ -443,15 +495,19 @@ theorem nonConformableDeriv_comp {α t : ℝ} {f g : ℝ → ℝ} (ht : 0 < t)
 /-- The non-conformable fractional integral `${}_1J_{t_0}^\alpha f(t)`. -/
 noncomputable def nonConformableIntegral (α t₀ : ℝ) (f : ℝ → E) (t : ℝ) : E :=
   ∫ s in t₀..t, Real.exp (-s ^ (-α)) • f s
+
 /-- Definitional unfolding formula for `nonConformableIntegral`. -/
 theorem nonConformableIntegral_def (α t₀ : ℝ) (f : ℝ → E) (t : ℝ) :
     nonConformableIntegral α t₀ f t = ∫ s in t₀..t, Real.exp (-s ^ (-α)) • f s := rfl
+
 /-- Pointwise evaluation formula for `nonConformableIntegral`. -/
 @[grind =] theorem nonConformableIntegral_apply (α t₀ : ℝ) (f : ℝ → E) (t : ℝ) :
     nonConformableIntegral α t₀ f t = ∫ s in t₀..t, Real.exp (-s ^ (-α)) • f s := rfl
+
 /-- At `t = t₀`, `nonConformableIntegral α t₀ f t₀ = 0`. -/
 @[simp] theorem nonConformableIntegral_same (α t₀ : ℝ) (f : ℝ → E) :
     nonConformableIntegral α t₀ f t₀ = 0 := by simp [nonConformableIntegral_apply]
+
 /-- Additivity of `nonConformableIntegral`. -/
 theorem nonConformableIntegral_add {α t₀ t : ℝ} {f g : ℝ → E}
     (hf : IntervalIntegrable (fun s ↦ Real.exp (-s ^ (-α)) • f s) volume t₀ t)
@@ -459,14 +515,17 @@ theorem nonConformableIntegral_add {α t₀ t : ℝ} {f g : ℝ → E}
     nonConformableIntegral α t₀ (fun s ↦ f s + g s) t =
       nonConformableIntegral α t₀ f t + nonConformableIntegral α t₀ g t := by
   simp only [nonConformableIntegral_apply, smul_add]; exact intervalIntegral.integral_add hf hg
+
 /-- Negation rule for `nonConformableIntegral`. -/
 theorem nonConformableIntegral_neg (α t₀ : ℝ) (f : ℝ → E) (t : ℝ) :
     nonConformableIntegral α t₀ (fun s ↦ -f s) t = -nonConformableIntegral α t₀ f t := by
   simp only [nonConformableIntegral_apply, smul_neg, intervalIntegral.integral_neg]
+
 /-- Scalar multiplication rule for `nonConformableIntegral`. -/
 theorem nonConformableIntegral_const_smul (α t₀ c : ℝ) (f : ℝ → E) (t : ℝ) :
     nonConformableIntegral α t₀ (fun s ↦ c • f s) t = c • nonConformableIntegral α t₀ f t := by
   simp only [nonConformableIntegral_apply, smul_comm _ c, intervalIntegral.integral_smul]
+
 /-- `ℝ`-linearity of `nonConformableIntegral`. -/
 theorem nonConformableIntegral_linear_comb {α t₀ a b t : ℝ} {f g : ℝ → E}
     (hf : IntervalIntegrable (fun s ↦ Real.exp (-s ^ (-α)) • f s) volume t₀ t)
@@ -543,9 +602,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Mingarelli path difference quotient `ε⁻¹ • (f (p t ε) - f t)`. -/
 noncomputable def pathDiffQuot (p : ℝ → ℝ → ℝ) (f : ℝ → E) (t ε : ℝ) : E :=
   ε⁻¹ • (f (p t ε) - f t)
+
 /-- Pointwise evaluation formula for `pathDiffQuot`. -/
 @[simp, grind =] theorem pathDiffQuot_apply (p : ℝ → ℝ → ℝ) (f : ℝ → E) (t ε : ℝ) :
     pathDiffQuot p f t ε = ε⁻¹ • (f (p t ε) - f t) := rfl
+
 /-- At `ε = 0`, `pathDiffQuot` vanishes. -/
 @[simp high] theorem pathDiffQuot_zero (p : ℝ → ℝ → ℝ) (f : ℝ → E) (t : ℝ) :
     pathDiffQuot p f t 0 = 0 := by simp [pathDiffQuot_apply]
@@ -553,9 +614,11 @@ noncomputable def pathDiffQuot (p : ℝ → ℝ → ℝ) (f : ℝ → E) (t ε :
 /-- `f : ℝ → E` has Mingarelli `p`-derivative `f'` at `t`. -/
 def HasPathDerivAt (p : ℝ → ℝ → ℝ) (f : ℝ → E) (f' : E) (t : ℝ) : Prop :=
   Tendsto (pathDiffQuot p f t) (nhdsWithin 0 {0}ᶜ) (nhds f')
+
 /-- Simp characterization of `HasPathDerivAt`. -/
 @[simp, grind =] theorem hasPathDerivAt_iff {p : ℝ → ℝ → ℝ} {f : ℝ → E} {f' : E} {t : ℝ} :
     HasPathDerivAt p f f' t ↔ Tendsto (pathDiffQuot p f t) (𝓝[≠] 0) (𝓝 f') := Iff.rfl
+
 /-- Uniqueness of the Mingarelli `p`-derivative at `t`. -/
 theorem HasPathDerivAt.unique {p : ℝ → ℝ → ℝ} {f : ℝ → E} {f₁' f₂' : E} {t : ℝ}
     (h₁ : HasPathDerivAt p f f₁' t) (h₂ : HasPathDerivAt p f f₂' t) :
@@ -564,13 +627,16 @@ theorem HasPathDerivAt.unique {p : ℝ → ℝ → ℝ} {f : ℝ → E} {f₁' f
 /-- `f : ℝ → E` is `p`-path differentiable at `t`. -/
 def PathDifferentiableAt (p : ℝ → ℝ → ℝ) (f : ℝ → E) (t : ℝ) : Prop :=
   ∃ f' : E, HasPathDerivAt p f f' t
+
 /-- The Mingarelli `p`-derivative of `f : ℝ → E` at `t`, with `0` fallback. -/
 noncomputable def pathDeriv (p : ℝ → ℝ → ℝ) (f : ℝ → E) (t : ℝ) : E := by
   classical exact if h : PathDifferentiableAt p f t then h.choose else 0
+
 /-- Explicit `if`-`then`-`else` unfolding formula for `pathDeriv`. -/
 theorem pathDeriv_def (p : ℝ → ℝ → ℝ) (f : ℝ → E) (t : ℝ) [Decidable (PathDifferentiableAt p f t)] :
     pathDeriv p f t = if h : PathDifferentiableAt p f t then h.choose else 0 :=
   dite_congr rfl (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 /-- Any Mingarelli `p`-derivative `f'` of `f` at `t` equals `pathDeriv p f t`. -/
 theorem HasPathDerivAt.pathDeriv {p : ℝ → ℝ → ℝ} {f : ℝ → E} {f' : E} {t : ℝ}
     (h : HasPathDerivAt p f f' t) : pathDeriv p f t = f' := by
@@ -590,12 +656,15 @@ theorem hasDerivAt_comp_hasPathDerivAt {p : ℝ → ℝ → ℝ} {f : ℝ → E}
 /-- Katugampola conformable difference quotient `ε⁻¹ • (f (t * exp (ε * t ^ (-α))) - f t)`. -/
 noncomputable def katugampolaDiffQuot (α : ℝ) (f : ℝ → E) (t ε : ℝ) : E :=
   ε⁻¹ • (f (t * Real.exp (ε * t ^ (-α))) - f t)
+
 /-- Definitional unfolding formula for `katugampolaDiffQuot`. -/
 theorem katugampolaDiffQuot_def (α : ℝ) (f : ℝ → E) (t ε : ℝ) :
     katugampolaDiffQuot α f t ε = ε⁻¹ • (f (t * Real.exp (ε * t ^ (-α))) - f t) := rfl
+
 /-- Pointwise evaluation formula for `katugampolaDiffQuot`. -/
 @[simp, grind =] theorem katugampolaDiffQuot_apply (α : ℝ) (f : ℝ → E) (t ε : ℝ) :
     katugampolaDiffQuot α f t ε = ε⁻¹ • (f (t * Real.exp (ε * t ^ (-α))) - f t) := rfl
+
 /-- At `ε = 0`, `katugampolaDiffQuot` vanishes. -/
 @[simp high] theorem katugampolaDiffQuot_zero (α : ℝ) (f : ℝ → E) (t : ℝ) :
     katugampolaDiffQuot α f t 0 = 0 := by simp [katugampolaDiffQuot_apply]
@@ -603,9 +672,11 @@ theorem katugampolaDiffQuot_def (α : ℝ) (f : ℝ → E) (t ε : ℝ) :
 /-- `f : ℝ → E` has Katugampola conformable derivative `f'` of order `α` at `t`. -/
 def HasKatugampolaDerivAt (α : ℝ) (f : ℝ → E) (f' : E) (t : ℝ) : Prop :=
   Tendsto (katugampolaDiffQuot α f t) (nhdsWithin 0 {0}ᶜ) (nhds f')
+
 /-- Simp characterization of `HasKatugampolaDerivAt`. -/
 @[simp, grind =] theorem hasKatugampolaDerivAt_iff {α : ℝ} {f : ℝ → E} {f' : E} {t : ℝ} :
   HasKatugampolaDerivAt α f f' t ↔ Tendsto (katugampolaDiffQuot α f t) (𝓝[≠] 0) (𝓝 f') := Iff.rfl
+
 /-- Uniqueness of the Katugampola conformable derivative at `t`. -/
 theorem HasKatugampolaDerivAt.unique {α : ℝ} {f : ℝ → E} {f₁' f₂' : E} {t : ℝ}
     (h₁ : HasKatugampolaDerivAt α f f₁' t) (h₂ : HasKatugampolaDerivAt α f f₂' t) :
@@ -614,9 +685,11 @@ theorem HasKatugampolaDerivAt.unique {α : ℝ} {f : ℝ → E} {f₁' f₂' : E
 /-- `f : ℝ → E` is `α`-Katugampola differentiable at `t`. -/
 def KatugampolaDifferentiableAt (α : ℝ) (f : ℝ → E) (t : ℝ) : Prop :=
   ∃ f' : E, HasKatugampolaDerivAt α f f' t
+
 /-- Equational characterization of `KatugampolaDifferentiableAt` for `grind`. -/
 @[grind =] theorem katugampolaDifferentiableAt_iff {α : ℝ} {f : ℝ → E} {t : ℝ} :
     KatugampolaDifferentiableAt α f t ↔ ∃ f' : E, HasKatugampolaDerivAt α f f' t := Iff.rfl
+
 /-- Witness of `KatugampolaDifferentiableAt` from `HasKatugampolaDerivAt`. -/
 theorem HasKatugampolaDerivAt.katugampolaDifferentiableAt {α : ℝ} {f : ℝ → E} {f' : E}
     {t : ℝ} (h : HasKatugampolaDerivAt α f f' t) :
@@ -625,20 +698,24 @@ theorem HasKatugampolaDerivAt.katugampolaDifferentiableAt {α : ℝ} {f : ℝ �
 /-- The order-`α` Katugampola conformable derivative of `f : ℝ → E` at `t`, with `0` fallback. -/
 noncomputable def katugampolaDeriv (α : ℝ) (f : ℝ → E) (t : ℝ) : E := by
   classical exact if h : KatugampolaDifferentiableAt α f t then h.choose else 0
+
 /-- Explicit `if`-`then`-`else` unfolding formula for `katugampolaDeriv`. -/
 theorem katugampolaDeriv_def (α : ℝ) (f : ℝ → E) (t : ℝ)
     [Decidable (KatugampolaDifferentiableAt α f t)] : katugampolaDeriv α f t =
       if h : KatugampolaDifferentiableAt α f t then h.choose else 0 :=
   dite_congr rfl (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 /-- `katugampolaDeriv α f t` is the Katugampola derivative when differentiable. -/
 theorem KatugampolaDifferentiableAt.hasKatugampolaDerivAt {α : ℝ} {f : ℝ → E} {t : ℝ}
     (h : KatugampolaDifferentiableAt α f t) :
     HasKatugampolaDerivAt α f (katugampolaDeriv α f t) t := by
   classical rw [katugampolaDeriv_def, dite_eq_left h]; exact h.choose_spec
+
 /-- Any Katugampola derivative `f'` of `f` at `t` equals `katugampolaDeriv α f t`. -/
 theorem HasKatugampolaDerivAt.katugampolaDeriv {α : ℝ} {f : ℝ → E} {f' : E} {t : ℝ}
     (h : HasKatugampolaDerivAt α f f' t) :
     katugampolaDeriv α f t = f' := h.katugampolaDifferentiableAt.hasKatugampolaDerivAt.unique h
+
 /-- Totalized fallback: `katugampolaDeriv α f t = 0` when not differentiable. -/
 theorem katugampolaDeriv_zero_of_not_katugampolaDifferentiableAt {α : ℝ}
     {f : ℝ → E} {t : ℝ} (h : ¬ KatugampolaDifferentiableAt α f t) :
@@ -697,12 +774,14 @@ theorem hasKatugampolaDerivAt_iff_hasDerivAt {α : ℝ} {f : ℝ → E} {f' : E}
 theorem hasKatugampolaDerivAt_iff_hasConformableDerivAt {α : ℝ} {f : ℝ → E} {f' : E} {t : ℝ}
     (ht : 0 < t) : HasKatugampolaDerivAt α f f' t ↔ HasConformableDerivAt α f f' t := by
   rw [hasKatugampolaDerivAt_iff_hasDerivAt ht, hasConformableDerivAt_iff_hasDerivAt ht]
+
 /-- For `t > 0`, `KatugampolaDifferentiableAt α f t ↔ ConformableDifferentiableAt α f t`. -/
 theorem katugampolaDifferentiableAt_iff_conformableDifferentiableAt {α : ℝ}
     {f : ℝ → E} {t : ℝ} (ht : 0 < t) :
     KatugampolaDifferentiableAt α f t ↔ ConformableDifferentiableAt α f t := by
   simp only [katugampolaDifferentiableAt_iff, conformableDifferentiableAt_iff,
     hasKatugampolaDerivAt_iff_hasConformableDerivAt ht]
+
 /-- For `t > 0`, `katugampolaDeriv α f t = conformableDeriv α f t`. -/
 theorem katugampolaDeriv_eq_conformableDeriv (α : ℝ) (f : ℝ → E) {t : ℝ} (ht : 0 < t) :
     katugampolaDeriv α f t = conformableDeriv α f t := by
@@ -724,9 +803,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Affine-increment difference quotient `ε⁻¹ • (H ε β • f (t + ε * F t α) - f t)`. -/
 noncomputable def affineKernelDiffQuot (H F : ℝ → ℝ → ℝ) (α β : ℝ) (f : ℝ → E) (t ε : ℝ) : E :=
   ε⁻¹ • (H ε β • f (t + ε * F t α) - f t)
+
 /-- Pointwise evaluation formula for `affineKernelDiffQuot`. -/
 @[simp, grind =] theorem affineKernelDiffQuot_apply (H F : ℝ → ℝ → ℝ) (α β : ℝ) (f : ℝ → E)
     (t ε : ℝ) : affineKernelDiffQuot H F α β f t ε = ε⁻¹ • (H ε β • f (t + ε * F t α) - f t) := rfl
+
 /-- At `ε = 0`, `affineKernelDiffQuot` vanishes. -/
 @[simp high] theorem affineKernelDiffQuot_zero (H F : ℝ → ℝ → ℝ) (α β : ℝ) (f : ℝ → E) (t : ℝ) :
     affineKernelDiffQuot H F α β f t 0 = 0 := by simp [affineKernelDiffQuot_apply]
@@ -734,10 +815,12 @@ noncomputable def affineKernelDiffQuot (H F : ℝ → ℝ → ℝ) (α β : ℝ)
 /-- `f : ℝ → E` has affine-increment derivative `f'` with kernels `(H, F)` at `t`. -/
 def HasAffineKernelDerivAt (H F : ℝ → ℝ → ℝ) (α β : ℝ) (f : ℝ → E) (f' : E) (t : ℝ) : Prop :=
   Tendsto (affineKernelDiffQuot H F α β f t) (nhdsWithin 0 {0}ᶜ) (nhds f')
+
 /-- Simp characterization of `HasAffineKernelDerivAt`. -/
 @[simp, grind =] theorem hasAffineKernelDerivAt_iff {H F : ℝ → ℝ → ℝ} {α β : ℝ} {f : ℝ → E}
     {f' : E} {t : ℝ} : HasAffineKernelDerivAt H F α β f f' t ↔
       Tendsto (affineKernelDiffQuot H F α β f t) (𝓝[≠] 0) (𝓝 f') := Iff.rfl
+
 /-- Uniqueness of the affine-increment derivative at `t`. -/
 theorem HasAffineKernelDerivAt.unique {H F : ℝ → ℝ → ℝ} {α β : ℝ} {f : ℝ → E} {f₁' f₂' : E}
     {t : ℝ} (h₁ : HasAffineKernelDerivAt H F α β f f₁' t)
@@ -746,6 +829,7 @@ theorem HasAffineKernelDerivAt.unique {H F : ℝ → ℝ → ℝ} {α β : ℝ} 
 /-- `f : ℝ → E` is `(H, F, α, β)`-affine-increment differentiable at `t`. -/
 def AffineKernelDifferentiableAt (H F : ℝ → ℝ → ℝ) (α β : ℝ) (f : ℝ → E) (t : ℝ) : Prop :=
   ∃ f' : E, HasAffineKernelDerivAt H F α β f f' t
+
 /-- Witness of `AffineKernelDifferentiableAt` from `HasAffineKernelDerivAt`. -/
 theorem HasAffineKernelDerivAt.affineKernelDifferentiableAt {H F : ℝ → ℝ → ℝ} {α β : ℝ}
     {f : ℝ → E} {f' : E} {t : ℝ} (h : HasAffineKernelDerivAt H F α β f f' t) :
@@ -754,16 +838,19 @@ theorem HasAffineKernelDerivAt.affineKernelDifferentiableAt {H F : ℝ → ℝ �
 /-- The affine-increment operator $DH_\beta^\alpha f(t)$, with `0` fallback. -/
 noncomputable def affineKernelDeriv (H F : ℝ → ℝ → ℝ) (α β : ℝ) (f : ℝ → E) (t : ℝ) : E := by
   classical exact if h : AffineKernelDifferentiableAt H F α β f t then h.choose else 0
+
 /-- Explicit `if`-`then`-`else` unfolding formula for `affineKernelDeriv`. -/
 theorem affineKernelDeriv_def (H F : ℝ → ℝ → ℝ) (α β : ℝ) (f : ℝ → E) (t : ℝ)
     [Decidable (AffineKernelDifferentiableAt H F α β f t)] : affineKernelDeriv H F α β f t =
       if h : AffineKernelDifferentiableAt H F α β f t then h.choose else 0 :=
   dite_congr rfl (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 /-- `affineKernelDeriv H F α β f t` is the affine-increment derivative when differentiable. -/
 theorem AffineKernelDifferentiableAt.hasAffineKernelDerivAt {H F : ℝ → ℝ → ℝ} {α β : ℝ}
     {f : ℝ → E} {t : ℝ} (h : AffineKernelDifferentiableAt H F α β f t) :
     HasAffineKernelDerivAt H F α β f (affineKernelDeriv H F α β f t) t := by
   classical rw [affineKernelDeriv_def, dite_eq_left h]; exact h.choose_spec
+
 /-- Any affine-increment derivative `f'` of `f` at `t` equals `affineKernelDeriv H F α β f t`. -/
 theorem HasAffineKernelDerivAt.affineKernelDeriv {H F : ℝ → ℝ → ℝ} {α β : ℝ} {f : ℝ → E}
     {f' : E} {t : ℝ} (h : HasAffineKernelDerivAt H F α β f f' t) :
@@ -821,10 +908,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 noncomputable def backwardDiffOrder (n : ℕ) (h : ℝ) (T : ℝ) (f : ℝ → E) (t : ℝ) : E :=
   h⁻¹ ^ n • ∑ k ∈ Finset.range (n + 1),
     ((-1 : ℝ) ^ k * (Nat.choose n k : ℝ)) • f (t - (k : ℝ) * h * T)
+
 /-- Definitional unfolding formula for `backwardDiffOrder`. -/
 theorem backwardDiffOrder_def (n : ℕ) (h : ℝ) (T : ℝ) (f : ℝ → E) (t : ℝ) :
     backwardDiffOrder n h T f t = h⁻¹ ^ n • ∑ k ∈ Finset.range (n + 1),
       ((-1 : ℝ) ^ k * (Nat.choose n k : ℝ)) • f (t - (k : ℝ) * h * T) := rfl
+
 /-- Pointwise evaluation formula for `backwardDiffOrder`. -/
 @[simp, grind =] theorem backwardDiffOrder_apply (n : ℕ) (h : ℝ) (T : ℝ) (f : ℝ → E) (t : ℝ) :
     backwardDiffOrder n h T f t = h⁻¹ ^ n • ∑ k ∈ Finset.range (n + 1),
@@ -880,6 +969,7 @@ private lemma sum_neg_one_pow_mul_choose_mul_pow_aux (n : ℕ) :
 theorem sum_neg_one_pow_mul_choose_mul_pow_eq_zero {n j : ℕ} (hj : j < n) :
     ∑ k ∈ Finset.range (n + 1), (-1 : ℝ) ^ k * (Nat.choose n k : ℝ) * (k : ℝ) ^ j = 0 :=
   (sum_neg_one_pow_mul_choose_mul_pow_aux n).1 j hj
+
 /-- Top-order finite-difference moment identity (`j = n`). -/
 theorem sum_neg_one_pow_mul_choose_mul_pow_self (n : ℕ) :
     ∑ k ∈ Finset.range (n + 1), (-1 : ℝ) ^ k * (Nat.choose n k : ℝ) * (k : ℝ) ^ n =

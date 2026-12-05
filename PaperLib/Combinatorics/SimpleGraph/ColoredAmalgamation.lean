@@ -210,6 +210,7 @@ theorem inlEmbed_def (x : K ⊕ U₁) : (inlEmbed x : K ⊕ (U₁ ⊕ U₂)) =
 
 @[simp, grind =] theorem inlEmbed_inl (k : K) :
     (inlEmbed (.inl k) : K ⊕ (U₁ ⊕ U₂)) = .inl k := rfl
+
 @[simp, grind =] theorem inlEmbed_inr (u₁ : U₁) :
     (inlEmbed (.inr u₁) : K ⊕ (U₁ ⊕ U₂)) = .inr (.inl u₁) := rfl
 
@@ -223,6 +224,7 @@ theorem inrEmbed_def (y : K ⊕ U₂) : (inrEmbed y : K ⊕ (U₁ ⊕ U₂)) =
 
 @[simp, grind =] theorem inrEmbed_inl (k : K) :
     (inrEmbed (.inl k) : K ⊕ (U₁ ⊕ U₂)) = .inl k := rfl
+
 @[simp, grind =] theorem inrEmbed_inr (u₂ : U₂) :
     (inrEmbed (.inr u₂) : K ⊕ (U₁ ⊕ U₂)) = .inr (.inr u₂) := rfl
 
@@ -274,39 +276,53 @@ variable {G₁ : ColoredGraph (K ⊕ U₁) α β} {G₂ : ColoredGraph (K ⊕ U�
 
 @[simp, grind =] theorem amalgamate_adj_inl_inl (k₁ k₂ : K) :
     (G₁.amalgamate G₂).graph.Adj (.inl k₁) (.inl k₂) ↔ G₁.graph.Adj (.inl k₁) (.inl k₂) := Iff.rfl
+
 @[simp, grind =] theorem amalgamate_adj_inl_inr_inl (k : K) (u₁ : U₁) :
     (G₁.amalgamate G₂).graph.Adj (.inl k) (.inr (.inl u₁)) ↔ G₁.graph.Adj (.inl k) (.inr u₁) :=
   Iff.rfl
+
 @[simp, grind =] theorem amalgamate_adj_inr_inl_inl (u₁ : U₁) (k : K) :
     (G₁.amalgamate G₂).graph.Adj (.inr (.inl u₁)) (.inl k) ↔ G₁.graph.Adj (.inr u₁) (.inl k) :=
   Iff.rfl
+
 @[simp, grind =] theorem amalgamate_adj_inr_inl_inr_inl (u₁ v₁ : U₁) :
     (G₁.amalgamate G₂).graph.Adj (.inr (.inl u₁)) (.inr (.inl v₁)) ↔
       G₁.graph.Adj (.inr u₁) (.inr v₁) := Iff.rfl
+
 @[simp, grind =] theorem amalgamate_adj_inl_inr_inr (k : K) (u₂ : U₂) :
     (G₁.amalgamate G₂).graph.Adj (.inl k) (.inr (.inr u₂)) ↔ G₂.graph.Adj (.inl k) (.inr u₂) :=
   Iff.rfl
+
 @[simp, grind =] theorem amalgamate_adj_inr_inr_inl (u₂ : U₂) (k : K) :
     (G₁.amalgamate G₂).graph.Adj (.inr (.inr u₂)) (.inl k) ↔ G₂.graph.Adj (.inr u₂) (.inl k) :=
   Iff.rfl
+
 @[simp, grind =] theorem amalgamate_adj_inr_inr_inr_inr (u₂ v₂ : U₂) :
     (G₁.amalgamate G₂).graph.Adj (.inr (.inr u₂)) (.inr (.inr v₂)) ↔
       G₂.graph.Adj (.inr u₂) (.inr v₂) := Iff.rfl
+
 @[simp] theorem amalgamate_not_adj_inr_inl_inr_inr (u₁ : U₁) (u₂ : U₂) :
     ¬ (G₁.amalgamate G₂).graph.Adj (.inr (.inl u₁)) (.inr (.inr u₂)) := id
+
 @[simp] theorem amalgamate_not_adj_inr_inr_inr_inl (u₂ : U₂) (u₁ : U₁) :
     ¬ (G₁.amalgamate G₂).graph.Adj (.inr (.inr u₂)) (.inr (.inl u₁)) := id
+
 @[simp, grind =] theorem amalgamate_vertexColor_inl (k : K) :
     (G₁.amalgamate G₂).vertexColor (.inl k) = G₁.vertexColor (.inl k) := rfl
+
 @[simp, grind =] theorem amalgamate_vertexColor_inr_inl (u₁ : U₁) :
     (G₁.amalgamate G₂).vertexColor (.inr (.inl u₁)) = G₁.vertexColor (.inr u₁) := rfl
+
 @[simp, grind =] theorem amalgamate_vertexColor_inr_inr (u₂ : U₂) :
     (G₁.amalgamate G₂).vertexColor (.inr (.inr u₂)) = G₂.vertexColor (.inr u₂) := rfl
+
 @[simp, grind =] theorem amalgamate_adj_inlEmbed {x y : K ⊕ U₁} :
     (G₁.amalgamate G₂).graph.Adj (inlEmbed x) (inlEmbed y) ↔ G₁.graph.Adj x y := by
   cases x <;> cases y <;> rfl
+
 @[simp, grind =] theorem amalgamate_vertexColor_inlEmbed (x : K ⊕ U₁) :
     (G₁.amalgamate G₂).vertexColor (inlEmbed x) = G₁.vertexColor x := by cases x <;> rfl
+
 @[simp, grind =] theorem amalgamate_edgeColor_inlEmbed {x y : K ⊕ U₁}
     (h : (G₁.amalgamate G₂).graph.Adj (inlEmbed x) (inlEmbed y)) :
     (G₁.amalgamate G₂).edgeColor h = G₁.edgeColor (amalgamate_adj_inlEmbed.mp h) := by
@@ -544,6 +560,7 @@ theorem fiberEmbed_def (i : ι) (x : K ⊕ U i) : (fiberEmbed i x : K ⊕ Sigma 
 
 @[simp, grind =] theorem fiberEmbed_inl (i : ι) (k : K) :
     (fiberEmbed i (.inl k) : K ⊕ Sigma U) = .inl k := rfl
+
 @[simp, grind =] theorem fiberEmbed_inr (i : ι) (u : U i) :
     (fiberEmbed i (.inr u) : K ⊕ Sigma U) = .inr ⟨i, u⟩ := rfl
 
@@ -593,14 +610,18 @@ variable {vCol : K → α} {G : ∀ i : ι, ColoredGraph (K ⊕ U i) α β}
 
 @[simp] theorem familyAmalgamate_not_adj_inl_inl (k₁ k₂ : K) :
     ¬ (familyAmalgamate vCol G).graph.Adj (.inl k₁) (.inl k₂) := id
+
 @[simp, grind =] theorem familyAmalgamate_adj_inl_inr (k : K) (x : Sigma U) :
     (familyAmalgamate vCol G).graph.Adj (.inl k) (.inr x) ↔
       (G x.1).graph.Adj (.inl k) (.inr x.2) := Iff.rfl
+
 @[simp, grind =] theorem familyAmalgamate_adj_inr_inl (x : Sigma U) (k : K) :
     (familyAmalgamate vCol G).graph.Adj (.inr x) (.inl k) ↔
       (G x.1).graph.Adj (.inr x.2) (.inl k) := Iff.rfl
+
 @[simp, grind =] theorem familyAmalgamate_vertexColor_inl (k : K) :
     (familyAmalgamate vCol G).vertexColor (.inl k) = vCol k := rfl
+
 @[simp, grind =] theorem familyAmalgamate_vertexColor_inr (x : Sigma U) :
     (familyAmalgamate vCol G).vertexColor (.inr x) = (G x.1).vertexColor (.inr x.2) := rfl
 

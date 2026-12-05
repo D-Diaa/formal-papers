@@ -48,13 +48,17 @@ section Core
 instance instFunLike {n : ℕ} : FunLike (CayleyPerm n) (Fin n) (Fin n) where
   coe := CayleyPerm.toFun
   coe_injective f g h := by cases f; cases g; congr
+
 @[simp, grind =] theorem toFun_eq_coe {n : ℕ} (α : CayleyPerm n) : α.toFun = ⇑α := rfl
+
 @[simp, grind =] theorem coe_mk {n : ℕ} (f : Fin n → Fin n)
     (hf : ∀ ⦃x y : Fin n⦄, x ≤ y → y ∈ Set.range f → x ∈ Set.range f) :
     ⇑(⟨f, hf⟩ : CayleyPerm n) = f := rfl
+
 /-- Pointwise extensionality for `CayleyPerm n`. -/
 @[ext] theorem ext_apply {n : ℕ} {α β : CayleyPerm n} (h : ∀ i : Fin n, α i = β i) : α = β :=
   DFunLike.ext α β h
+
 /-- Any value in `Fin n` less than or equal to an attained value of `α` is also attained. -/
 theorem mem_range_of_le {n : ℕ} (α : CayleyPerm n) {x y : Fin n} (hxy : x ≤ y)
     (hy : y ∈ Set.range α) : x ∈ Set.range α := α.mem_range_of_le' hxy hy
@@ -65,14 +69,17 @@ theorem mem_range_of_le {n : ℕ} (α : CayleyPerm n) {x y : Fin n} (hxy : x ≤
       {f : Fin n → Fin n // ∀ x y : Fin n, x ≤ y → y ∈ Set.range f → x ∈ Set.range f} :=
   ⟨fun α ↦ ⟨α, fun _ _ hxy hy ↦ α.mem_range_of_le hxy hy⟩,
    fun f ↦ ⟨f.1, fun _ _ hxy hy ↦ f.2 _ _ hxy hy⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Computable decidable equality on `CayleyPerm n`. -/
 instance instDecidableEq {n : ℕ} : DecidableEq (CayleyPerm n) := fun α β ↦
   decidable_of_iff (⇑α = ⇑β) DFunLike.coe_fn_eq
+
 /-- Finite enumeration of `CayleyPerm n` via `equivSubtype`. -/
 instance instFintype {n : ℕ} : Fintype (CayleyPerm n) :=
   @Fintype.ofEquiv _ _ (@Subtype.fintype (Fin n → Fin n) _
     (fun f ↦ decidable_of_iff (∀ x y : Fin n, x ≤ y → (∃ i, f i = y) → ∃ j, f j = x)
       (by simp only [Set.mem_range])) inferInstance) (equivSubtype n).symm
+
 /-- Default Cayley permutation of length `n`: constant `0` for `n > 0` and empty for `n = 0`. -/
 instance instInhabited {n : ℕ} : Inhabited (CayleyPerm n) where
   default := ⟨fun i ↦ ⟨0, i.pos⟩, by
@@ -84,6 +91,7 @@ attained values are downward closed. -/
     (hlow : ∀ k m, k ≤ m → (∃ i, f i = m) → ∃ j, f j = k) : CayleyPerm n :=
   ⟨fun i ↦ ⟨f i, hlt i⟩, fun x y hxy ⟨i, hi⟩ ↦
     let ⟨j, hj⟩ := hlow x.val y.val hxy ⟨i, congrArg Fin.val hi⟩; ⟨j, Fin.ext hj⟩⟩
+
 @[simp, grind =] theorem val_ofNatFun_apply {n : ℕ} (f : Fin n → ℕ) (hlt : ∀ i, f i < n)
     (hlow : ∀ k m, k ≤ m → (∃ i, f i = m) → ∃ j, f j = k) (i : Fin n) :
     (ofNatFun f hlt hlow i : ℕ) = f i := rfl
@@ -94,6 +102,7 @@ section MaxValAndNub
 
 /-- Number of distinct values attained by `α` (the 1-indexed maximum when `n > 0`). -/
 def maxVal {n : ℕ} (α : CayleyPerm n) : ℕ := (Finset.univ.image α).card
+
 theorem maxVal_def {n : ℕ} (α : CayleyPerm n) : α.maxVal = (Finset.univ.image α).card := by rfl
 
 private lemma mem_range_iff_lt_sup {n : ℕ} (α : CayleyPerm n) (x : Fin n) :
@@ -116,21 +125,27 @@ theorem maxVal_eq_sup {n : ℕ} (α : CayleyPerm n) :
   · have hkM : k < M := Finset.mem_range.mp hk
     rcases (α.mem_range_iff_lt_sup ⟨k, hkM.trans_le hMn⟩).mpr hkM with ⟨i, hi⟩
     exact ⟨⟨k, hkM.trans_le hMn⟩, Finset.mem_image.mpr ⟨i, Finset.mem_univ i, hi⟩, rfl⟩
+
 /-- `x : Fin n` lies in the range of `α` if and only if `(x : ℕ) < α.maxVal`. -/
 @[grind =] theorem mem_range_iff_lt_maxVal {n : ℕ} {α : CayleyPerm n} {x : Fin n} :
     x ∈ Set.range α ↔ (x : ℕ) < α.maxVal := by
   rw [maxVal_eq_sup]; exact α.mem_range_iff_lt_sup x
+
 /-- Every attained value of `α` is strictly less than `α.maxVal`. -/
 theorem val_apply_lt_maxVal {n : ℕ} (α : CayleyPerm n) (i : Fin n) : (α i : ℕ) < α.maxVal :=
   mem_range_iff_lt_maxVal.mp ⟨i, rfl⟩
+
 /-- The unique Cayley permutation of length `0` has `maxVal = 0`. -/
 @[simp] theorem maxVal_zero (α : CayleyPerm 0) : α.maxVal = 0 := by simp [maxVal_eq_sup]
+
 /-- `α.maxVal` never exceeds the length `n`. -/
 theorem maxVal_le {n : ℕ} (α : CayleyPerm n) : α.maxVal ≤ n := by
   rw [maxVal_eq_sup]; exact Finset.sup_le fun i _ ↦ (α i).isLt
+
 /-- For `0 < n`, `α.maxVal` is strictly positive. -/
 theorem maxVal_pos {n : ℕ} (hn : 0 < n) (α : CayleyPerm n) : 0 < α.maxVal :=
   (Nat.zero_le _).trans_lt (α.val_apply_lt_maxVal ⟨0, hn⟩)
+
 /-- Every Cayley permutation of length `1` has `maxVal = 1`. -/
 @[simp] theorem maxVal_one (α : CayleyPerm 1) : α.maxVal = 1 :=
   le_antisymm α.maxVal_le (α.maxVal_pos Nat.zero_lt_one)
@@ -138,20 +153,25 @@ theorem maxVal_pos {n : ℕ} (hn : 0 < n) (α : CayleyPerm n) : 0 < α.maxVal :=
 /-- Finset of leftmost-occurrence indices of distinct values in `α`. -/
 def nub {n : ℕ} (α : CayleyPerm n) : Finset (Fin n) :=
   Finset.univ.filter fun i ↦ ∀ j : Fin n, j < i → α j ≠ α i
+
 theorem nub_def {n : ℕ} (α : CayleyPerm n) :
     α.nub = Finset.univ.filter fun i ↦ ∀ j : Fin n, j < i → α j ≠ α i := by rfl
+
 @[simp] theorem mem_nub_iff {n : ℕ} {α : CayleyPerm n} {i : Fin n} :
     i ∈ α.nub ↔ ∀ j : Fin n, j < i → α j ≠ α i := by simp [nub_def]
+
 /-- `i ∈ α.nub` iff `i` is the least index in the fiber `{j | α j = α i}`. -/
 theorem mem_nub_iff_isLeast {n : ℕ} {α : CayleyPerm n} {i : Fin n} :
     i ∈ α.nub ↔ IsLeast {j : Fin n | α j = α i} i := by
   rw [mem_nub_iff, IsLeast, mem_lowerBounds]
   exact ⟨fun h ↦ ⟨rfl, fun j hj ↦ not_lt.mp fun hji ↦ h j hji hj⟩,
     fun ⟨_, h⟩ j hji hj ↦ hji.not_ge (h j hj)⟩
+
 /-- `α` is injective on its leftmost-occurrence set `α.nub`. -/
 theorem injOn_nub {n : ℕ} (α : CayleyPerm n) : Set.InjOn α α.nub := fun i hi j hj hij ↦
   (lt_trichotomy i j).elim (fun hlt ↦ absurd hij ((mem_nub_iff.mp hj) i hlt))
     (Or.elim · id fun hgt ↦ absurd hij.symm ((mem_nub_iff.mp hi) j hgt))
+
 /-- Restricting `α` to `α.nub` preserves the full image of `α`. -/
 @[simp] theorem image_nub {n : ℕ} (α : CayleyPerm n) : α.nub.image α = Finset.univ.image α := by
   refine Finset.Subset.antisymm (Finset.image_subset_image (Finset.filter_subset _ _)) ?_
@@ -161,6 +181,7 @@ theorem injOn_nub {n : ℕ} (α : CayleyPerm n) : Set.InjOn α α.nub := fun i h
   have hm : α (S.min' hS) = α i₀ := (Finset.mem_filter.mp (Finset.min'_mem S hS)).2
   refine Finset.mem_image.mpr ⟨S.min' hS, mem_nub_iff.mpr fun j hj hjm ↦ ?_, hm⟩
   exact hj.not_ge (Finset.min'_le S j (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hjm.trans hm⟩))
+
 /-- The cardinality of `α.nub` equals `α.maxVal`. -/
 @[simp, grind =] theorem card_nub {n : ℕ} (α : CayleyPerm n) : α.nub.card = α.maxVal := by
   rw [maxVal_def, ← image_nub, Finset.card_image_of_injOn α.injOn_nub]
@@ -198,6 +219,7 @@ def standardize {β : Type*} [LinearOrder β] {n : ℕ} (w : Fin n → β) : Cay
         Finset.filter_ssubset.mpr ⟨w i, Finset.mem_image_of_mem w (Finset.mem_univ i), lt_irrefl _⟩
       exact (Finset.card_lt_card hss).trans_le (Finset.card_image_le.trans_eq (Finset.card_fin n)))
     (exists_rank_eq w)
+
 /-- Natural-number value of `standardize w` at index `i`. -/
 theorem val_standardize_apply {β : Type*} [LinearOrder β] {n : ℕ} (w : Fin n → β) (i : Fin n) :
     (standardize w i : ℕ) = ((Finset.univ.image w).filter (· < w i)).card := by rfl
@@ -219,18 +241,22 @@ private lemma card_filter_lt_of_lt {β : Type*} [LinearOrder β] {n : ℕ} {w : 
     card_filter_lt_of_lt⟩
   · rw [h] at hlt; exact absurd hlt (lt_irrefl _)
   · exact absurd hlt (card_filter_lt_of_lt h).asymm
+
 /-- `standardize w` reflects and preserves weak inequalities. -/
 @[simp, grind =] theorem standardize_le_iff {β : Type*} [LinearOrder β] {n : ℕ} {w : Fin n → β}
     {i j : Fin n} : standardize w i ≤ standardize w j ↔ w i ≤ w j := by
   rw [← not_lt, standardize_lt_iff, not_lt]
+
 /-- `standardize w` reflects and preserves equality of entries. -/
 @[simp, grind =] theorem standardize_eq_iff {β : Type*} [LinearOrder β] {n : ℕ} {w : Fin n → β}
     {i j : Fin n} : standardize w i = standardize w j ↔ w i = w j := by
   simp only [le_antisymm_iff, standardize_le_iff]
+
 /-- Leftmost-occurrence indices of `standardize w` coincide with those of `w`. -/
 theorem nub_standardize {β : Type*} [LinearOrder β] {n : ℕ} (w : Fin n → β) :
     (standardize w).nub = Finset.univ.filter fun i ↦ ∀ j < i, w j ≠ w i := by
   ext i; simp [mem_nub_iff]
+
 /-- `maxVal` of `standardize w` equals the number of distinct values of `w`. -/
 @[simp] theorem maxVal_standardize {β : Type*} [LinearOrder β] {n : ℕ} (w : Fin n → β) :
     (standardize w).maxVal = (Finset.univ.image w).card := by
@@ -244,6 +270,7 @@ theorem nub_standardize {β : Type*} [LinearOrder β] {n : ℕ} (w : Fin n → �
     exact Finset.mem_image.mpr ⟨j, hj, standardize_eq_iff.mp hji⟩
   rw [← himg, Finset.card_image_of_injOn
     (fun i hi j hj hij ↦ (standardize w).injOn_nub hi hj (standardize_eq_iff.mpr hij))]
+
 /-- Standardizing the underlying function of a Cayley permutation recovers it. -/
 @[simp] theorem standardize_coe {n : ℕ} (α : CayleyPerm n) :
     standardize (α : Fin n → Fin n) = α :=
@@ -252,6 +279,7 @@ theorem nub_standardize {β : Type*} [LinearOrder β] {n : ℕ} (w : Fin n → �
       ext x; simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and,
         Finset.mem_Iio]; exact ⟨And.right, fun hx ↦ ⟨α.mem_range_of_le hx.le ⟨i, rfl⟩, hx⟩⟩,
       Fin.card_Iio]
+
 /-- Two Cayley permutations with identical strict pairwise comparisons are equal. -/
 theorem eq_of_lt_iff {n : ℕ} {α₁ α₂ : CayleyPerm n}
     (h : ∀ i j : Fin n, α₁ i < α₁ j ↔ α₂ i < α₂ j) : α₁ = α₂ := by
@@ -269,19 +297,24 @@ theorem eq_of_lt_iff {n : ℕ} {α₁ α₂ : CayleyPerm n}
 /-- View a permutation `π : Equiv.Perm (Fin n)` as a Cayley permutation of length `n`. -/
 @[expose] def ofPerm {n : ℕ} (π : Equiv.Perm (Fin n)) : CayleyPerm n :=
   ⟨π, fun _ _ _ _ ↦ π.surjective _⟩
+
 @[simp, grind =] theorem ofPerm_apply {n : ℕ} (π : Equiv.Perm (Fin n)) (i : Fin n) :
     ofPerm π i = π i := rfl
+
 /-- Embedding permutations into Cayley permutations is injective. -/
 theorem ofPerm_injective {n : ℕ} : Function.Injective (@ofPerm n) := fun _ _ h ↦
   Equiv.ext fun i ↦ congrArg (· i) h
+
 /-- Every permutation `π : Equiv.Perm (Fin n)` has `maxVal = n`. -/
 @[simp] theorem maxVal_ofPerm {n : ℕ} (π : Equiv.Perm (Fin n)) : (ofPerm π).maxVal = n := by
   rw [maxVal_def, show ⇑(ofPerm π) = ⇑π from rfl,
     Finset.card_image_of_injective _ π.injective, Finset.card_fin]
+
 /-- Every permutation `π : Equiv.Perm (Fin n)` has `nub = Finset.univ`. -/
 @[simp] theorem nub_ofPerm {n : ℕ} (π : Equiv.Perm (Fin n)) : (ofPerm π).nub = Finset.univ := by
   ext i; simp only [mem_nub_iff, ofPerm_apply, Finset.mem_univ, iff_true]
   exact fun _ hj ↦ π.injective.ne hj.ne
+
 /-- `α : CayleyPerm n` comes from `Equiv.Perm (Fin n)` if and only if `α.maxVal = n`. -/
 theorem exists_ofPerm_iff_maxVal_eq {n : ℕ} {α : CayleyPerm n} :
     (∃ π : Equiv.Perm (Fin n), ofPerm π = α) ↔ α.maxVal = n := by
@@ -294,7 +327,9 @@ theorem exists_ofPerm_iff_maxVal_eq {n : ℕ} {α : CayleyPerm n} :
 
 /-- The identity Cayley permutation `i ↦ i` of length `n`. -/
 @[expose] def id (n : ℕ) : CayleyPerm n := ofPerm (Equiv.refl (Fin n))
+
 theorem id_def (n : ℕ) : CayleyPerm.id n = ofPerm (Equiv.refl (Fin n)) := rfl
+
 @[simp, grind =] theorem id_apply {n : ℕ} (i : Fin n) : CayleyPerm.id n i = i := rfl
 
 /-- Canonical weakly increasing rearrangement of `α`, defined via `Tuple.sort α`. -/
@@ -302,19 +337,24 @@ def sort {n : ℕ} (α : CayleyPerm n) : CayleyPerm n :=
   ⟨α ∘ Tuple.sort α, fun _ _ hxy ⟨i, hi⟩ ↦
     let ⟨j, hj⟩ := α.mem_range_of_le hxy ⟨Tuple.sort α i, hi⟩
     ⟨(Tuple.sort α).symm j, by simp [hj]⟩⟩
+
 theorem sort_apply {n : ℕ} (α : CayleyPerm n) (i : Fin n) :
     α.sort i = α (Tuple.sort α i) := by rfl
+
 /-- `α.sort` is monotone (weakly increasing). -/
 theorem monotone_sort {n : ℕ} (α : CayleyPerm n) : Monotone α.sort := Tuple.monotone_sort α
+
 /-- `α.sort` is obtained from `α` by permuting indices via `Equiv.Perm (Fin n)`. -/
 theorem exists_perm_sort {n : ℕ} (α : CayleyPerm n) :
     ∃ σ : Equiv.Perm (Fin n), ∀ i : Fin n, α.sort i = α (σ i) :=
   ⟨Tuple.sort α, fun _ ↦ sort_apply α _⟩
+
 /-- Sorting a Cayley permutation preserves `maxVal`. -/
 @[simp] theorem maxVal_sort {n : ℕ} (α : CayleyPerm n) : α.sort.maxVal = α.maxVal := by
   simp only [maxVal_def]; congr 1; ext x
   simp only [Finset.mem_image, Finset.mem_univ, true_and, sort_apply]
   exact ⟨fun ⟨i, hi⟩ ↦ ⟨Tuple.sort α i, hi⟩, fun ⟨j, hj⟩ ↦ ⟨(Tuple.sort α).symm j, by simp [hj]⟩⟩
+
 /-- Any monotone Cayley permutation obtained by permuting the entries of `α` equals `α.sort`. -/
 theorem eq_sort_of_monotone_of_exists_perm {n : ℕ} {α β : CayleyPerm n} (hmono : Monotone β)
     (hperm : ∃ σ : Equiv.Perm (Fin n), ∀ i : Fin n, β i = α (σ i)) : β = α.sort := by
@@ -322,6 +362,7 @@ theorem eq_sort_of_monotone_of_exists_perm {n : ℕ} {α β : CayleyPerm n} (hmo
   have hfn : ⇑β = ⇑α ∘ ⇑σ := funext hσ; rw [hfn] at hmono
   have huniq := Tuple.unique_monotone hmono (Tuple.monotone_sort α)
   exact ext_apply fun i ↦ (hσ i).trans ((congrFun huniq i).trans (sort_apply α i).symm)
+
 /-- Any monotone Cayley permutation with the same multiset of values as `α` equals `α.sort`. -/
 theorem eq_sort_of_monotone_of_map_univ_eq {n : ℕ} {α β : CayleyPerm n} (hmono : Monotone β)
     (hmap : Finset.univ.val.map β = Finset.univ.val.map α) : β = α.sort := by
@@ -345,21 +386,26 @@ section OrderedPartitions
 /-- The `k`-th value-fiber block `{i : Fin n | (α i : ℕ) = k.val}` of `α`. -/
 def fiberBlock {n : ℕ} (α : CayleyPerm n) (k : Fin α.maxVal) : Finset (Fin n) :=
   Finset.univ.filter fun i ↦ (α i : ℕ) = k.val
+
 theorem fiberBlock_def {n : ℕ} (α : CayleyPerm n) (k : Fin α.maxVal) :
     α.fiberBlock k = Finset.univ.filter fun i ↦ (α i : ℕ) = k.val := by rfl
+
 @[simp, grind =] theorem mem_fiberBlock_iff {n : ℕ} {α : CayleyPerm n} {k : Fin α.maxVal}
     {i : Fin n} : i ∈ α.fiberBlock k ↔ (α i : ℕ) = k.val := by simp [fiberBlock_def]
+
 /-- Every value-fiber block `α.fiberBlock k` for `k : Fin α.maxVal` is nonempty. -/
 theorem fiberBlock_nonempty {n : ℕ} (α : CayleyPerm n) (k : Fin α.maxVal) :
     (α.fiberBlock k).Nonempty := by
   rcases mem_range_iff_lt_maxVal.mpr
       (show (⟨k.val, k.isLt.trans_le α.maxVal_le⟩ : Fin n).val < α.maxVal from k.isLt) with ⟨i, hi⟩
   exact ⟨i, mem_fiberBlock_iff.mpr (congrArg Fin.val hi)⟩
+
 /-- Distinct fiber blocks of `α` are disjoint. -/
 theorem disjoint_fiberBlock {n : ℕ} (α : CayleyPerm n) {k₁ k₂ : Fin α.maxVal} (hne : k₁ ≠ k₂) :
     Disjoint (α.fiberBlock k₁) (α.fiberBlock k₂) :=
   Finset.disjoint_left.mpr fun _ h₁ h₂ ↦
     hne (Fin.ext ((mem_fiberBlock_iff.mp h₁).symm.trans (mem_fiberBlock_iff.mp h₂)))
+
 /-- The union of all fiber blocks of `α` is `Finset.univ`. -/
 theorem biUnion_fiberBlock {n : ℕ} (α : CayleyPerm n) :
     Finset.univ.biUnion α.fiberBlock = Finset.univ := by
@@ -368,6 +414,7 @@ theorem biUnion_fiberBlock {n : ℕ} (α : CayleyPerm n) :
 
 /-- Ordered list of nonempty fiber blocks `[B₀(α), …, B_{maxVal - 1}(α)]`. -/
 def fiberBlocks {n : ℕ} (α : CayleyPerm n) : List (Finset (Fin n)) := List.ofFn α.fiberBlock
+
 theorem fiberBlocks_def {n : ℕ} (α : CayleyPerm n) : α.fiberBlocks = List.ofFn α.fiberBlock := by
   rfl
 
@@ -472,9 +519,11 @@ instance Pattern.instDecidableEq : DecidableEq Pattern := fun p q ↦
 `e : Fin p.size ↪o Fin n` along which `α ∘ e` has the same strict comparisons as `p.cayley`. -/
 def Contains {n : ℕ} (α : CayleyPerm n) (p : Pattern) : Prop :=
   ∃ e : Fin p.size ↪o Fin n, ∀ i j : Fin p.size, α (e i) < α (e j) ↔ p.cayley i < p.cayley j
+
 theorem contains_def {n : ℕ} (α : CayleyPerm n) (p : Pattern) :
     α.Contains p ↔ ∃ e : Fin p.size ↪o Fin n,
       ∀ i j : Fin p.size, α (e i) < α (e j) ↔ p.cayley i < p.cayley j := by rfl
+
 /-- `α` contains `p` iff some order embedding `e : Fin p.size ↪o Fin n` standardizes to
 `p.cayley`. -/
 theorem contains_iff_standardize {n : ℕ} {α : CayleyPerm n} {p : Pattern} :
@@ -483,6 +532,7 @@ theorem contains_iff_standardize {n : ℕ} {α : CayleyPerm n} {p : Pattern} :
   refine exists_congr fun e ↦ ⟨fun h ↦ eq_of_lt_iff fun i j ↦ ?_, fun heq i j ↦ ?_⟩
   · rw [standardize_lt_iff]; exact h i j
   · rw [← heq, standardize_lt_iff]; rfl
+
 /-- Computable decidability of `CayleyPerm.Contains`. -/
 instance instDecidableContains {n : ℕ} (α : CayleyPerm n) (p : Pattern) :
     Decidable (α.Contains p) :=
@@ -494,32 +544,41 @@ instance instDecidableContains {n : ℕ} (α : CayleyPerm n) (p : Pattern) :
 
 /-- `α : CayleyPerm n` avoids `p : Pattern` when it does not contain `p`. -/
 def Avoids {n : ℕ} (α : CayleyPerm n) (p : Pattern) : Prop := ¬ α.Contains p
+
 @[simp, grind =] theorem avoids_iff {n : ℕ} {α : CayleyPerm n} {p : Pattern} :
     α.Avoids p ↔ ¬ α.Contains p := by rfl
+
 theorem avoids_def {n : ℕ} (α : CayleyPerm n) (p : Pattern) :
     α.Avoids p ↔ ¬ α.Contains p := avoids_iff
+
 /-- Computable decidability of `CayleyPerm.Avoids`. -/
 instance instDecidableAvoids {n : ℕ} (α : CayleyPerm n) (p : Pattern) : Decidable (α.Avoids p) :=
   decidable_of_iff (¬ α.Contains p) avoids_iff.symm
 
 /-- `α : CayleyPerm n` avoids a set `S` of patterns when it avoids every `p ∈ S`. -/
 def AvoidsSet {n : ℕ} (α : CayleyPerm n) (S : Set Pattern) : Prop := ∀ p ∈ S, α.Avoids p
+
 @[simp] theorem avoidsSet_iff {n : ℕ} {α : CayleyPerm n} {S : Set Pattern} :
     α.AvoidsSet S ↔ ∀ p ∈ S, α.Avoids p := by rfl
+
 theorem avoidsSet_def {n : ℕ} (α : CayleyPerm n) (S : Set Pattern) :
     α.AvoidsSet S ↔ ∀ p ∈ S, α.Avoids p := avoidsSet_iff
 
 /-- Embed a classical nonempty permutation pattern `τ : PatternPerm` as a `CayleyPerm.Pattern`. -/
 @[expose] def Pattern.ofPatternPerm (τ : PatternPerm) : Pattern :=
   ⟨τ.size, τ.size_pos, ofPerm τ.perm⟩
+
 @[simp, grind =] theorem Pattern.size_ofPatternPerm (τ : PatternPerm) :
     (Pattern.ofPatternPerm τ).size = τ.size := rfl
+
 @[simp, grind =] theorem Pattern.cayley_ofPatternPerm (τ : PatternPerm) :
     (Pattern.ofPatternPerm τ).cayley = ofPerm τ.perm := rfl
+
 /-- Containment of `Pattern.ofPatternPerm τ` in `ofPerm π` agrees with `π.ContainsPattern τ`. -/
 @[simp] theorem contains_ofPerm_ofPatternPerm {n : ℕ} (π : Equiv.Perm (Fin n)) (τ : PatternPerm) :
     (ofPerm π).Contains (Pattern.ofPatternPerm τ) ↔ π.ContainsPattern τ := by
   rw [Equiv.Perm.containsPattern_iff_exists_orderEmbedding, contains_def]; rfl
+
 /-- Avoidance of `Pattern.ofPatternPerm τ` in `ofPerm π` agrees with `π.AvoidsPattern τ`. -/
 theorem avoids_ofPerm_ofPatternPerm {n : ℕ} (π : Equiv.Perm (Fin n)) (τ : PatternPerm) :
     (ofPerm π).Avoids (Pattern.ofPatternPerm τ) ↔ π.AvoidsPattern τ := by
@@ -530,18 +589,24 @@ theorem avoids_ofPerm_ofPatternPerm {n : ℕ} (π : Equiv.Perm (Fin n)) (τ : Pa
   ⟨3, by decide, ⟨![0, 0, 1], by
     rintro x y hxy ⟨i, rfl⟩; fin_cases i <;> fin_cases x <;>
       first | exact ⟨0, rfl⟩ | exact ⟨2, rfl⟩ | exact absurd hxy (by decide)⟩⟩
+
 @[simp, grind =] theorem Pattern.val_pat112 (i : Fin 3) :
     (Pattern.pat112.cayley i : ℕ) = (![0, 0, 1] : Fin 3 → ℕ) i := by fin_cases i <;> rfl
+
 /-- The length-`3` Cayley pattern `213` (with 0-indexed values `1, 0, 2` on `Fin 3`). -/
 @[expose] def Pattern.pat213 : Pattern := Pattern.ofPatternPerm PatternPerm.perm213
+
 theorem Pattern.pat213_def : Pattern.pat213 = Pattern.ofPatternPerm PatternPerm.perm213 := by rfl
+
 @[simp, grind =] theorem Pattern.val_pat213 (i : Fin 3) :
     (Pattern.pat213.cayley i : ℕ) = (![1, 0, 2] : Fin 3 → ℕ) i := by
   fin_cases i <;> rfl
+
 @[simp] theorem Pattern.lt_pat112_iff (a b : Fin 3) :
     Pattern.pat112.cayley a < Pattern.pat112.cayley b ↔
       (![0, 0, 1] : Fin 3 → ℕ) a < (![0, 0, 1] : Fin 3 → ℕ) b := by
   simp only [Fin.lt_def, Pattern.val_pat112]
+
 @[simp] theorem Pattern.lt_pat213_iff (a b : Fin 3) :
     Pattern.pat213.cayley a < Pattern.pat213.cayley b ↔
       (![1, 0, 2] : Fin 3 → ℕ) a < (![1, 0, 2] : Fin 3 → ℕ) b := by
@@ -568,6 +633,7 @@ theorem contains_pat112_iff {n : ℕ} {α : CayleyPerm n} :
     iff_of_false (lt_irrefl _) (lt_irrefl _), iff_of_true hlt (by decide),
     iff_of_false (lt_asymm hik) (by decide), iff_of_false (lt_asymm hlt) (by decide),
     iff_of_false (lt_irrefl _) (lt_irrefl _)]
+
 /-- `α` avoids `112` iff no `i < j < k` satisfy `α i = α j` and `α j < α k`. -/
 theorem avoids_pat112_iff {n : ℕ} {α : CayleyPerm n} :
     α.Avoids Pattern.pat112 ↔ ∀ i j k : Fin n, i < j → j < k → ¬ (α i = α j ∧ α j < α k) := by
@@ -591,6 +657,7 @@ theorem contains_pat213_iff {n : ℕ} {α : CayleyPerm n} :
     iff_of_false (lt_irrefl _) (lt_irrefl _), iff_of_true hjk' (by decide),
     iff_of_false (lt_asymm hik) (by decide), iff_of_false (lt_asymm hjk') (by decide),
     iff_of_false (lt_irrefl _) (lt_irrefl _)]
+
 /-- `α` avoids `213` iff no `i < j < k` satisfy `α j < α i` and `α i < α k`. -/
 theorem avoids_pat213_iff {n : ℕ} {α : CayleyPerm n} :
     α.Avoids Pattern.pat213 ↔ ∀ i j k : Fin n, i < j → j < k → ¬ (α j < α i ∧ α i < α k) := by
@@ -600,8 +667,10 @@ theorem avoids_pat213_iff {n : ℕ} {α : CayleyPerm n} :
 
 /-- There is `1` Cayley permutation of length `1` (Fubini number `a₁ = 1`). -/
 theorem card_cayleyPerm_one : Fintype.card (CayleyPerm 1) = 1 := by decide
+
 /-- There are `3` Cayley permutations of length `2` (Fubini number `a₂ = 3`). -/
 theorem card_cayleyPerm_two : Fintype.card (CayleyPerm 2) = 3 := by decide
+
 /-- There are `13` Cayley permutations of length `3` (Fubini number `a₃ = 13`). -/
 theorem card_cayleyPerm_three : Fintype.card (CayleyPerm 3) = 13 := by decide
 

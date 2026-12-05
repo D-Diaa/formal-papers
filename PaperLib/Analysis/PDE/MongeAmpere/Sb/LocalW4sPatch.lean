@@ -462,8 +462,8 @@ private lemma shiftDir2_eq_basis_on_ball {m : ℕ} {Ω : Set (Euc m)}
   exact (congrArg (fun L : Euc m →L[ℝ] ℝ ↦ L (eBasis m p)) hclm).trans
     (iteratedFDeriv_two_apply v x ![eBasis m p, eBasis m q]).symm
 
-/-- **Interior local `W^{4,s}` patch**: around any `x₀ ∈ Ω`, there exists an open ball
-`V = ball x₀ r ⊆ Ω` and constant `C_int > 0` (independent of `(u, φ, gW)`) such that any smooth
+/-- **Interior local `W^{4,s}` patch**: around any `x₀ ∈ Ω`, there exists an open neighborhood
+`V ⊆ Ω` of `x₀` and a constant `C_int > 0` (independent of `(u, φ, gW)`) such that any smooth
 Monge–Ampère approximation sequence `u_seq` converging along `σ` in `C³(Ω)` admits a `W^{4,s}(V)`
 representation bounded by `C_int` and Cauchy along `σ`. -/
 theorem exists_interior_w4s_patch {m : ℕ}

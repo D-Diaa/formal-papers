@@ -39,45 +39,59 @@ variable {α β : Type*}
 /-- Unpacks a right-associated disjunction spine `φ₀ ∨ (φ₁ ∨ ... ∨ ⊥)` into its disjuncts. -/
 def unDisjList : Formula α → List (Formula α)
   | .sup φ ψ => φ :: unDisjList ψ | _ => []
+
 /-- Definitional unfolding of `Formula.unDisjList`. -/
 lemma unDisjList_def (φ : Formula α) :
     φ.unDisjList = match φ with | .sup φ₁ ψ => φ₁ :: ψ.unDisjList | _ => [] := by cases φ <;> rfl
+
 /-- `Formula.unDisjList` maps `.bot` to `[]`. -/
 @[simp, grind =] lemma unDisjList_bot : (Formula.bot : Formula α).unDisjList = [] := by rfl
+
 /-- `Formula.unDisjList` maps `.top` to `[]`. -/
 @[simp, grind =] lemma unDisjList_top : (Formula.top : Formula α).unDisjList = [] := by rfl
+
 /-- `Formula.unDisjList` maps `.var x` to `[]`. -/
 @[simp, grind =] lemma unDisjList_var (x : α) : (Formula.var x).unDisjList = [] := by rfl
+
 /-- `Formula.unDisjList` maps `.compl φ` to `[]`. -/
 @[simp, grind =] lemma unDisjList_compl (φ : Formula α) : φ.compl.unDisjList = [] := by rfl
+
 /-- `Formula.unDisjList` maps `.inf φ₁ φ₂` to `[]`. -/
 @[simp, grind =] lemma unDisjList_inf (φ₁ φ₂ : Formula α) : (φ₁.inf φ₂).unDisjList = [] := by rfl
+
 /-- `Formula.unDisjList` unpacks `.sup φ₁ φ₂` into `φ₁ :: φ₂.unDisjList`. -/
 @[simp, grind =] lemma unDisjList_sup (φ₁ φ₂ : Formula α) :
     (φ₁.sup φ₂).unDisjList = φ₁ :: φ₂.unDisjList := by rfl
+
 /-- `unDisjList` is a left inverse to `disjList`. -/
 @[simp, grind =] lemma unDisjList_disjList (L : List (Formula α)) :
     (disjList L).unDisjList = L := by induction L <;> simp [*]
+
 /-- If `φ = disjList L`, then `disjList φ.unDisjList = φ`. -/
 theorem disjList_unDisjList_of_eq {L : List (Formula α)} {φ : Formula α}
     (h : φ = disjList L) : disjList φ.unDisjList = φ := by subst h; simp
+
 /-- If `φ ∈ Set.range disjList`, then `disjList φ.unDisjList = φ`. -/
 theorem disjList_unDisjList_of_mem {φ : Formula α} (h : φ ∈ Set.range (@disjList α)) :
     disjList φ.unDisjList = φ := by rcases h with ⟨_, rfl⟩; simp
+
 /-- Any formula `φ` evaluates to `true` whenever some element of `φ.unDisjList` does. -/
 theorem eval_of_mem_unDisjList {φ ψ : Formula α} {v : α → Bool}
     (hmem : ψ ∈ φ.unDisjList) (hψ : ψ.eval v = true) : φ.eval v = true := by
   induction φ with
   | sup _ _ _ ih₂ => rcases List.mem_cons.mp (by simpa using hmem) with rfl | h₂ <;> simp [*]
   | _ => simp at hmem
+
 /-- Evaluation equivalence for `unDisjList` on any formal disjunction `disjList L`. -/
 theorem eval_unDisjList {L : List (Formula α)} (v : α → Bool) :
     (disjList L).eval v = true ↔ ∃ ψ ∈ (disjList L).unDisjList, ψ.eval v = true := by
   rw [unDisjList_disjList, eval_disjList_bool]
+
 /-- Evaluation equivalence for `unDisjList` whenever `φ ∈ Set.range disjList`. -/
 theorem eval_disjList_unDisjList_of_mem {φ : Formula α} (h : φ ∈ Set.range (@disjList α))
     (v : α → Bool) : φ.eval v = true ↔ ∃ ψ ∈ φ.unDisjList, ψ.eval v = true := by
   rcases h with ⟨_, rfl⟩; exact eval_unDisjList v
+
 /-- Any tautological formal disjunction `disjList L` has at least one disjunct. -/
 theorem length_unDisjList_pos_of_isTautology {L : List (Formula α)}
     (h : (disjList L).IsTautology) : 0 < (disjList L).unDisjList.length := by
@@ -87,20 +101,25 @@ theorem length_unDisjList_pos_of_isTautology {L : List (Formula α)}
 /-- Substitutes the prefix assignment `a : List Bool` into variables `v < a.length`. -/
 def substPrefix (a : List Bool) (φ : Formula ℕ) : Formula ℕ :=
   φ.substBool (fun v ↦ if h : v < a.length then some a[v] else none)
+
 /-- Definitional unfolding of `Formula.substPrefix`. -/
 lemma substPrefix_def (a : List Bool) (φ : Formula ℕ) :
     φ.substPrefix a = φ.substBool (fun v ↦ if h : v < a.length then some a[v] else none) := by rfl
+
 /-- Substituting the empty prefix `[]` leaves `φ` unchanged. -/
 @[simp, grind =] theorem substPrefix_nil (φ : Formula ℕ) : φ.substPrefix [] = φ := by
   rw [substPrefix_def]; simp only [List.length_nil, Nat.not_lt_zero, ↓reduceDIte]
   induction φ <;> rw [substBool_def] <;> simp [*]
+
 /-- Evaluating `φ.substPrefix a` at `v` equals evaluating `φ` with `a` below `a.length`. -/
 @[simp, grind =] theorem eval_substPrefix (a : List Bool) (φ : Formula ℕ) (v : ℕ → Bool) :
     (φ.substPrefix a).eval v = φ.eval (fun x ↦ if h : x < a.length then a[x] else v x) := by
   rw [substPrefix_def, eval_substBool]; congr 1; funext x; split_ifs <;> rfl
+
 /-- `Formula.substPrefix` preserves internal gate count. -/
 @[simp, grind =] theorem gateSize_substPrefix (a : List Bool) (φ : Formula ℕ) :
     (φ.substPrefix a).gateSize = φ.gateSize := by rw [substPrefix_def, gateSize_substBool]
+
 /-- Variable support of `φ.substPrefix a` consists of `x ∈ φ.vars` with `a.length ≤ x`. -/
 @[simp, grind =] theorem mem_vars_substPrefix {a : List Bool} {φ : Formula ℕ} {x : ℕ} :
     x ∈ (φ.substPrefix a).vars ↔ x ∈ φ.vars ∧ a.length ≤ x := by
@@ -111,35 +130,47 @@ lemma substPrefix_def (a : List Bool) (φ : Formula ℕ) :
 def varOccCount : Formula α → ℕ
   | .bot | .top => 0 | .var _ => 1 | .compl φ₁ => φ₁.varOccCount
   | .inf φ₁ φ₂ | .sup φ₁ φ₂ => φ₁.varOccCount + φ₂.varOccCount
+
 /-- Definitional unfolding of `Formula.varOccCount`. -/
 lemma varOccCount_def (φ : Formula α) : φ.varOccCount = match φ with
     | .bot | .top => 0 | .var _ => 1 | .compl φ₁ => φ₁.varOccCount
     | .inf φ₁ φ₂ | .sup φ₁ φ₂ => φ₁.varOccCount + φ₂.varOccCount := by cases φ <;> rfl
+
 /-- `varOccCount` of `.bot` is `0`. -/
 @[simp, grind =] lemma varOccCount_bot : (Formula.bot : Formula α).varOccCount = 0 := by rfl
+
 /-- `varOccCount` of `.top` is `0`. -/
 @[simp, grind =] lemma varOccCount_top : (Formula.top : Formula α).varOccCount = 0 := by rfl
+
 /-- `varOccCount` of `.var x` is `1`. -/
 @[simp, grind =] lemma varOccCount_var (x : α) : (Formula.var x).varOccCount = 1 := by rfl
+
 /-- `varOccCount` is preserved by `.compl`. -/
 @[simp, grind =] lemma varOccCount_compl (φ : Formula α) :
     φ.compl.varOccCount = φ.varOccCount := by rfl
+
 /-- `varOccCount` adds across `.inf`. -/
 @[simp, grind =] lemma varOccCount_inf (φ₁ φ₂ : Formula α) :
     (φ₁.inf φ₂).varOccCount = φ₁.varOccCount + φ₂.varOccCount := by rfl
+
 /-- `varOccCount` adds across `.sup`. -/
 @[simp, grind =] lemma varOccCount_sup (φ₁ φ₂ : Formula α) :
     (φ₁.sup φ₂).varOccCount = φ₁.varOccCount + φ₂.varOccCount := by rfl
+
 /-- Variable occurrence count specialized to `Formula ℕ`. -/
 def formulaVarOccCount (φ : Formula ℕ) : ℕ := φ.varOccCount
+
 /-- Definitional unfolding of `Formula.formulaVarOccCount`. -/
 lemma formulaVarOccCount_def (φ : Formula ℕ) : formulaVarOccCount φ = φ.varOccCount := by rfl
+
 /-- `formulaVarOccCount` simplifies directly to `Formula.varOccCount`. -/
 @[simp, grind =] lemma formulaVarOccCount_apply (φ : Formula ℕ) :
     formulaVarOccCount φ = φ.varOccCount := by rfl
+
 /-- Number of variable occurrences never exceeds syntactic leaf count. -/
 theorem varOccCount_le_leafSize (φ : Formula α) : φ.varOccCount ≤ φ.leafSize := by
   induction φ <;> simp [*] <;> omega
+
 /-- Number of distinct variables in `φ.vars` never exceeds `φ.varOccCount`. -/
 theorem card_vars_le_varOccCount [DecidableEq α] (φ : Formula α) :
     φ.vars.card ≤ φ.varOccCount := by
@@ -151,19 +182,24 @@ theorem card_vars_le_varOccCount [DecidableEq α] (φ : Formula α) :
 
 /-- Sorted list of variables occurring in `φ` with index at least `n`. -/
 def yVarsList (n : ℕ) (φ : Formula ℕ) : List ℕ := (φ.vars.filter (fun v ↦ n ≤ v)).sort (· ≤ ·)
+
 /-- Definitional unfolding of `Formula.yVarsList`. -/
 lemma yVarsList_def (n : ℕ) (φ : Formula ℕ) :
     yVarsList n φ = (φ.vars.filter (fun v ↦ n ≤ v)).sort (· ≤ ·) := by rfl
+
 /-- Membership characterization for `Formula.yVarsList`. -/
 @[simp, grind =] theorem mem_yVarsList {n : ℕ} {φ : Formula ℕ} {v : ℕ} :
     v ∈ yVarsList n φ ↔ v ∈ φ.vars ∧ n ≤ v := by simp [yVarsList]
+
 /-- `yVarsList n φ` is duplicate-free. -/
 theorem nodup_yVarsList (n : ℕ) (φ : Formula ℕ) : (yVarsList n φ).Nodup :=
   Finset.sort_nodup _ _
+
 /-- `yVarsList n φ` is sorted in strictly increasing order (`<`). -/
 theorem pairwise_lt_yVarsList (n : ℕ) (φ : Formula ℕ) : (yVarsList n φ).Pairwise (· < ·) :=
   ((Finset.pairwise_sort (φ.vars.filter (fun v ↦ n ≤ v)) (· ≤ ·)).and
     (nodup_yVarsList n φ)).imp fun h ↦ Nat.lt_of_le_of_ne h.1 h.2
+
 /-- Length of `yVarsList n φ` is at most `φ.varOccCount`. -/
 theorem length_yVarsList_le_varOccCount (n : ℕ) (φ : Formula ℕ) :
     (yVarsList n φ).length ≤ φ.varOccCount := by
@@ -173,20 +209,25 @@ theorem length_yVarsList_le_varOccCount (n : ℕ) (φ : Formula ℕ) :
 /-- Truth assignment pairing `vars` with `vals`, defaulting to `false` outside `vars`. -/
 def envOfList : List ℕ → List Bool → ℕ → Bool
   | [], _, _ | _, [], _ => false | x :: xs, b :: bs, v => if v = x then b else envOfList xs bs v
+
 /-- Definitional unfolding of `Formula.envOfList`. -/
 lemma envOfList_def (vars : List ℕ) (vals : List Bool) (v : ℕ) :
     envOfList vars vals v = match vars, vals with
       | [], _ | _, [] => false | x :: xs, b :: bs => if v = x then b else envOfList xs bs v := by
   cases vars <;> cases vals <;> rfl
+
 /-- On an empty variable list, `envOfList` returns `false`. -/
 @[simp, grind =] lemma envOfList_nil_left (vals : List Bool) (v : ℕ) :
     envOfList [] vals v = false := by rfl
+
 /-- On an empty value list, `envOfList` returns `false`. -/
 @[simp, grind =] lemma envOfList_nil_right (vars : List ℕ) (v : ℕ) :
     envOfList vars [] v = false := by cases vars <;> rfl
+
 /-- Recursive step for `Formula.envOfList`. -/
 @[simp, grind =] lemma envOfList_cons (x : ℕ) (xs : List ℕ) (b : Bool) (bs : List Bool) (v : ℕ) :
     envOfList (x :: xs) (b :: bs) v = if v = x then b else envOfList xs bs v := by rfl
+
 /-- Evaluating `envOfList vars (vars.map σ)` at any `v ∈ vars` recovers `σ v`. -/
 theorem envOfList_map_eq (vars : List ℕ) (σ : ℕ → Bool) {v : ℕ} (hv : v ∈ vars) :
     envOfList vars (vars.map σ) v = σ v := by
@@ -196,6 +237,7 @@ theorem envOfList_map_eq (vars : List ℕ) (σ : ℕ → Bool) {v : ℕ} (hv : v
     simp only [List.map_cons, envOfList_cons]; split_ifs with h
     · exact h ▸ rfl
     · exact ih ((List.mem_cons.mp hv).resolve_left h)
+
 /-- Evaluating `envOfList vars vals` on the `i`-th distinct variable recovers `vals[i]`. -/
 theorem envOfList_getElem_of_nodup {vars : List ℕ} {vals : List Bool}
     (hnd : vars.Nodup) (hlen : vals.length = vars.length) {i : ℕ} (hi : i < vars.length) :
@@ -217,21 +259,26 @@ theorem envOfList_getElem_of_nodup {vars : List ℕ} {vals : List Bool}
 /-- Combined assignment using `a` below `a.length` and `envOfList yVars b` at or above it. -/
 def combinedEnv (a : List Bool) (yVars : List ℕ) (b : List Bool) (v : ℕ) : Bool :=
   if h : v < a.length then a[v] else envOfList yVars b v
+
 /-- Definitional unfolding of `Formula.combinedEnv`. -/
 lemma combinedEnv_def (a : List Bool) (yVars : List ℕ) (b : List Bool) (v : ℕ) :
     combinedEnv a yVars b v = if h : v < a.length then a[v] else envOfList yVars b v := by rfl
+
 /-- Evaluation of `combinedEnv` below `a.length`. -/
 @[simp, grind =] lemma combinedEnv_of_lt {a : List Bool} (yVars : List ℕ) (b : List Bool)
     {v : ℕ} (hv : v < a.length) : combinedEnv a yVars b v = a[v] := by simp [combinedEnv_def, hv]
+
 /-- Evaluation of `combinedEnv` at or above `a.length`. -/
 @[simp, grind =] lemma combinedEnv_of_le {a : List Bool} (yVars : List ℕ) (b : List Bool)
     {v : ℕ} (hv : a.length ≤ v) : combinedEnv a yVars b v = envOfList yVars b v := by
   simp [combinedEnv_def, Nat.not_lt_of_ge hv]
+
 /-- Evaluating `φ.substPrefix a` under `envOfList yVars b` equals `φ.eval (combinedEnv ...)`. -/
 theorem eval_substPrefix_envOfList (a : List Bool) (yVars : List ℕ) (b : List Bool)
     (φ : Formula ℕ) :
     (φ.substPrefix a).eval (envOfList yVars b) = φ.eval (combinedEnv a yVars b) := by
   rw [eval_substPrefix]; rfl
+
 /-- `φ.substPrefix a` is a tautology iff it holds on every `b` matching `yVarsList`. -/
 theorem isTautology_substPrefix_iff_forall_envOfList (a : List Bool) (φ : Formula ℕ) :
     (φ.substPrefix a).IsTautology ↔
@@ -241,6 +288,7 @@ theorem isTautology_substPrefix_iff_forall_envOfList (a : List Bool) (φ : Formu
   rw [← h ((yVarsList a.length φ).map v) (by simp)]
   exact eval_congr_vars _ fun _ hx ↦
     (envOfList_map_eq _ v (mem_yVarsList.mpr (mem_vars_substPrefix.mp hx))).symm
+
 /-- `φ.substPrefix a` is a tautology iff `φ` evaluates to `true` under `combinedEnv` for `b`. -/
 theorem isTautology_substPrefix_iff_forall_combinedEnv (a : List Bool) (φ : Formula ℕ) :
     (φ.substPrefix a).IsTautology ↔
@@ -250,20 +298,26 @@ theorem isTautology_substPrefix_iff_forall_combinedEnv (a : List Bool) (φ : For
 
 /-- Depth-$3/2$ formulas: union of $\Sigma$-depth-$1$ and $\Pi$-depth-$1$ formulas. -/
 def IsDepth32 (φ : Formula α) : Prop := φ.IsSigmaDepthOne ∨ φ.IsPiDepthOne
+
 /-- Definitional unfolding of `Formula.IsDepth32`. -/
 lemma isDepth32_def (φ : Formula α) : φ.IsDepth32 = (φ.IsSigmaDepthOne ∨ φ.IsPiDepthOne) := by rfl
+
 /-- Equivalence characterization of `Formula.IsDepth32`. -/
 @[simp, grind =] lemma isDepth32_iff {φ : Formula α} :
     φ.IsDepth32 ↔ φ.IsSigmaDepthOne ∨ φ.IsPiDepthOne := Iff.rfl
+
 /-- Every $\Sigma$-depth-$1$ formula belongs to `IsDepth32`. -/
 theorem IsSigmaDepthOne.isDepth32 {φ : Formula α} (h : φ.IsSigmaDepthOne) : φ.IsDepth32 :=
   Or.inl h
+
 /-- Every $\Pi$-depth-$1$ formula belongs to `IsDepth32`. -/
 theorem IsPiDepthOne.isDepth32 {φ : Formula α} (h : φ.IsPiDepthOne) : φ.IsDepth32 := Or.inr h
+
 /-- `IsDepth32` is preserved under `Formula.mapInput`. -/
 theorem IsDepth32.mapInput (f : α → β) {φ : Formula α} (h : φ.IsDepth32) :
     (φ.mapInput f).IsDepth32 :=
   h.elim (fun s ↦ Or.inl (s.mapInput f)) fun p ↦ Or.inr (p.mapInput f)
+
 /-- `IsLiteral` is preserved under partial Boolean substitution `substBool`. -/
 theorem IsLiteral.substBool (p : α → Option Bool) {φ : Formula α} (h : φ.IsLiteral) :
     (φ.substBool p).IsLiteral := by
@@ -277,6 +331,7 @@ theorem IsLiteral.substBool (p : α → Option Bool) {φ : Formula α} (h : φ.I
     rw [substBool_def]; dsimp only; rw [substBool_def]; dsimp only
     cases p x with
     | none => exact .compl_var x | some b => cases b <;> [exact .compl_bot; exact .compl_top]
+
 /-- `IsWidth3Clause` is preserved under `substBool`. -/
 theorem IsWidth3Clause.substBool (p : α → Option Bool) {φ : Formula α}
     (h : φ.IsWidth3Clause) : (φ.substBool p).IsWidth3Clause := by
@@ -284,6 +339,7 @@ theorem IsWidth3Clause.substBool (p : α → Option Bool) {φ : Formula α}
   | lit h₁ => exact .lit (h₁.substBool p)
   | sup₂ h₁ h₂ => exact .sup₂ (h₁.substBool p) (h₂.substBool p)
   | sup₃ h₁ h₂ h₃ => exact .sup₃ (h₁.substBool p) (h₂.substBool p) (h₃.substBool p)
+
 /-- `IsWidth3Term` is preserved under `substBool`. -/
 theorem IsWidth3Term.substBool (p : α → Option Bool) {φ : Formula α} (h : φ.IsWidth3Term) :
     (φ.substBool p).IsWidth3Term := by
@@ -291,25 +347,30 @@ theorem IsWidth3Term.substBool (p : α → Option Bool) {φ : Formula α} (h : �
   | lit h₁ => exact .lit (h₁.substBool p)
   | inf₂ h₁ h₂ => exact .inf₂ (h₁.substBool p) (h₂.substBool p)
   | inf₃ h₁ h₂ h₃ => exact .inf₃ (h₁.substBool p) (h₂.substBool p) (h₃.substBool p)
+
 /-- `IsPiDepthOne` is preserved under `substBool`. -/
 theorem IsPiDepthOne.substBool (p : α → Option Bool) {φ : Formula α} (h : φ.IsPiDepthOne) :
     (φ.substBool p).IsPiDepthOne := by
   induction h with
   | bot => exact .bot | top => exact .top
   | clause hc => exact .clause (hc.substBool p) | inf _ _ ih₁ ih₂ => exact .inf ih₁ ih₂
+
 /-- `IsSigmaDepthOne` is preserved under `substBool`. -/
 theorem IsSigmaDepthOne.substBool (p : α → Option Bool) {φ : Formula α}
     (h : φ.IsSigmaDepthOne) : (φ.substBool p).IsSigmaDepthOne := by
   induction h with
   | bot => exact .bot | top => exact .top | term ht => exact .term (ht.substBool p)
   | compl_pi hp => exact .compl_pi (hp.substBool p) | sup _ _ ih₁ ih₂ => exact .sup ih₁ ih₂
+
 /-- `IsDepth32` is preserved under `substBool`. -/
 theorem IsDepth32.substBool (p : α → Option Bool) {φ : Formula α} (h : φ.IsDepth32) :
     (φ.substBool p).IsDepth32 :=
   h.elim (fun s ↦ Or.inl (s.substBool p)) (fun p' ↦ Or.inr (p'.substBool p))
+
 /-- `IsDepth32` is preserved under `Formula.substPrefix`. -/
 theorem IsDepth32.substPrefix (a : List Bool) {φ : Formula ℕ} (h : φ.IsDepth32) :
     (φ.substPrefix a).IsDepth32 := h.substBool _
+
 /-- Non-vacuity witness: `Formula ℕ` contains elements inside and outside `IsDepth32`. -/
 theorem exists_isDepth32_and_not_isDepth32 :
     ∃ φ₁ φ₂ : Formula ℕ, φ₁.IsDepth32 ∧ ¬ φ₂.IsDepth32 := by
@@ -328,57 +389,77 @@ open Computability
 
 section CodecPolyHelpers
 private abbrev idB : List Bool → List Bool := id
+
 private abbrev PT {α β αΓ βΓ : Type} := @ComputableInPolyTime α β αΓ βΓ
+
 private lemma ptId {α αΓ : Type} [Finite αΓ] (ea : α → List αΓ) : PT ea ea id :=
   computableInPolyTime_id ea
+
 private lemma ptK {α β αΓ βΓ : Type} [Finite αΓ] (ea : α → List αΓ) (eb : β → List βΓ)
     (b : β) : PT ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma ptFst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ] {ea : α → List αΓ}
     {eb : β → List βΓ} : PT (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma ptSnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ] {ea : α → List αΓ}
     {eb : β → List βΓ} : PT (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma ptLen {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} (hf : PT ea idB f) :
     PT ea unaryUnit (fun x ↦ (f x).length) := hf.comp (computableInPolyTime_length idB)
+
 private lemma ptAdd {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) :
     PT ea unaryUnit (fun x ↦ f x + g x) := (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma ptSub {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) :
     PT ea unaryUnit (fun x ↦ f x - g x) := (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma ptMul {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) :
     PT ea unaryUnit (fun x ↦ f x * g x) := (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma ptDiv {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) :
     PT ea unaryUnit (fun x ↦ f x / g x) := (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma ptMod {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) :
     PT ea unaryUnit (fun x ↦ f x % g x) := (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma ptLe {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) :
     PT ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma ptEq {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) :
     PT ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma ptGetD {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} {g : α → ℕ}
     (hf : PT ea idB f) (hg : PT ea unaryUnit g) :
     PT ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma ptTail {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} (hf : PT ea idB f) :
     PT ea idB (fun x ↦ (f x).tail) := hf.comp computableInPolyTime_list_tail
+
 private lemma ptApp {α αΓ : Type} {ea : α → List αΓ} {f g : α → List Bool}
     (hf : PT ea idB f) (hg : PT ea idB g) : PT ea idB (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private abbrev ptIte := @ComputableInPolyTime.ite
+
 private def nibbleEq (w : List Bool) (k : ℕ) (c0 c1 c2 c3 : Bool) : Bool :=
   (w.getD (4 * k) false == c0) && (w.getD (4 * k + 1) false == c1) &&
   (w.getD (4 * k + 2) false == c2) && (w.getD (4 * k + 3) false == c3)
+
 private lemma ptNibbleBit {α αΓ : Type} [Finite αΓ] {ea : α → List αΓ} {w : α → List Bool}
     {k : α → ℕ} (r : ℕ) (hw : PT ea idB w) (hk : PT ea unaryUnit k) :
     PT ea encodeBool (fun x ↦ (w x).getD (4 * k x + r) false) :=
   ptGetD hw (ptAdd (ptMul (ptK ea unaryUnit 4) hk) (ptK ea unaryUnit r))
+
 private lemma ptNibbleEq {α αΓ : Type} [Finite αΓ] {ea : α → List αΓ} {w : α → List Bool}
     {k : α → ℕ} (c0 c1 c2 c3 : Bool) (hw : PT ea idB w) (hk : PT ea unaryUnit k) :
     PT ea encodeBool (fun x ↦ nibbleEq (w x) (k x) c0 c1 c2 c3) :=
@@ -438,6 +519,7 @@ def encodeFormula : Formula ℕ → List Bool
   | .compl φ => [false, false, true, false] ++ encodeFormula φ
   | .inf φ₁ φ₂ => [false, false, true, true] ++ encodeFormula φ₁ ++ encodeFormula φ₂
   | .sup φ₁ φ₂ => [false, true, false, false] ++ encodeFormula φ₁ ++ encodeFormula φ₂
+
 /-- Definitional unfolding of `Formula.encodeFormula`. -/
 lemma encodeFormula_def (φ : Formula ℕ) : encodeFormula φ = match φ with
     | .bot => [false, false, false, false] | .top => [false, false, false, true]
@@ -447,22 +529,28 @@ lemma encodeFormula_def (φ : Formula ℕ) : encodeFormula φ = match φ with
     | .inf φ₁ φ₂ => [false, false, true, true] ++ encodeFormula φ₁ ++ encodeFormula φ₂
     | .sup φ₁ φ₂ => [false, true, false, false] ++ encodeFormula φ₁ ++ encodeFormula φ₂ := by
   cases φ <;> rfl
+
 /-- `encodeFormula` of `.bot`. -/
 @[simp, grind =] lemma encodeFormula_bot :
     encodeFormula .bot = [false, false, false, false] := by rfl
+
 /-- `encodeFormula` of `.top`. -/
 @[simp, grind =] lemma encodeFormula_top :
     encodeFormula .top = [false, false, false, true] := by rfl
+
 /-- `encodeFormula` of `.var x`. -/
 @[simp, grind =] lemma encodeFormula_var (x : ℕ) : encodeFormula (.var x) =
     [false, true, false, true] ++ ((natToBitsLSB x).flatMap fun b ↦ [false, true, true, b]) ++
       [true, false, false, false] := by rfl
+
 /-- `encodeFormula` of `.compl φ`. -/
 @[simp, grind =] lemma encodeFormula_compl (φ : Formula ℕ) :
     encodeFormula φ.compl = [false, false, true, false] ++ encodeFormula φ := by rfl
+
 /-- `encodeFormula` of `.inf φ₁ φ₂`. -/
 @[simp, grind =] lemma encodeFormula_inf (φ₁ φ₂ : Formula ℕ) : encodeFormula (φ₁.inf φ₂) =
     [false, false, true, true] ++ encodeFormula φ₁ ++ encodeFormula φ₂ := by rfl
+
 /-- `encodeFormula` of `.sup φ₁ φ₂`. -/
 @[simp, grind =] lemma encodeFormula_sup (φ₁ φ₂ : Formula ℕ) : encodeFormula (φ₁.sup φ₂) =
     [false, true, false, false] ++ encodeFormula φ₁ ++ encodeFormula φ₂ := by rfl
@@ -470,9 +558,11 @@ lemma encodeFormula_def (φ : Formula ℕ) : encodeFormula φ = match φ with
 /-- Every `encodeFormula φ` has bit length divisible by `4`. -/
 @[simp, grind =] theorem length_encodeFormula_mod_four (φ : Formula ℕ) :
     (encodeFormula φ).length % 4 = 0 := by induction φ <;> simp [*] <;> omega
+
 /-- Every `encodeFormula φ` has bit length at least `4`. -/
 theorem four_le_length_encodeFormula (φ : Formula ℕ) : 4 ≤ (encodeFormula φ).length := by
   cases φ <;> simp
+
 /-- Length of `encodeFormula φ` is bounded linearly by `φ.gateSize`, `φ.leafSize`, and `B`. -/
 theorem length_encodeFormula_le (φ : Formula ℕ) {B : ℕ}
     (hB : ∀ x ∈ φ.vars, (natToBitsLSB x).length ≤ B) :
@@ -493,12 +583,14 @@ def decodeVarBits : List Bool → Option (List Bool × List Bool)
   | false :: true :: true :: b :: tl =>
     (decodeVarBits tl).bind fun p ↦ if !p.1.isEmpty || b then some (b :: p.1, p.2) else none
   | _ => none
+
 /-- Definitional unfolding of `Formula.decodeVarBits`. -/
 lemma decodeVarBits_def (L : List Bool) : decodeVarBits L = match L with
     | true :: false :: false :: false :: tl => some ([], tl)
     | false :: true :: true :: b :: tl =>
       (decodeVarBits tl).bind fun p ↦ if !p.1.isEmpty || b then some (b :: p.1, p.2) else none
     | _ => none := by rcases L with _ | ⟨_ | _, _ | ⟨_ | _, _ | ⟨_ | _, _ | ⟨_ | _, tl⟩⟩⟩⟩ <;> rfl
+
 /-- Bounded-fuel prefix decoder for the $4$-bit Prefix Polish formula encoding. -/
 def decodeFormulaPrefix : ℕ → List Bool → Option (Formula ℕ × List Bool)
   | 0, _ => none
@@ -513,6 +605,7 @@ def decodeFormulaPrefix : ℕ → List Bool → Option (Formula ℕ × List Bool
   | _ + 1, false :: true :: false :: true :: tl =>
     (decodeVarBits tl).map fun p ↦ (.var (bitsToNat p.1), p.2)
   | _ + 1, _ => none
+
 /-- Definitional unfolding of `Formula.decodeFormulaPrefix`. -/
 lemma decodeFormulaPrefix_def (k : ℕ) (L : List Bool) : decodeFormulaPrefix k L = match k, L with
     | 0, _ => none
@@ -530,9 +623,11 @@ lemma decodeFormulaPrefix_def (k : ℕ) (L : List Bool) : decodeFormulaPrefix k 
   cases k with
   | zero => rfl
   | succ _ => rcases L with _ | ⟨_ | _, _ | ⟨_ | _, _ | ⟨_ | _, _ | ⟨_ | _, tl⟩⟩⟩⟩ <;> rfl
+
 /-- Left-inverse decoder for the $4$-bit Prefix Polish encoding `encodeFormula`. -/
 def decodeFormula (L : List Bool) : Option (Formula ℕ) :=
   match decodeFormulaPrefix L.length L with | some (φ, []) => some φ | _ => none
+
 /-- Definitional unfolding of `Formula.decodeFormula`. -/
 lemma decodeFormula_def (L : List Bool) : decodeFormula L =
     match decodeFormulaPrefix L.length L with | some (φ, []) => some φ | _ => none := by rfl
@@ -636,6 +731,7 @@ private lemma decodeFormulaPrefix_sound (k : ℕ) (rest : List Bool) (φ : Formu
   rw [decodeFormula_def]
   have h := decodeFormulaPrefix_complete φ [] (encodeFormula φ).length le_rfl
   rw [List.append_nil] at h; rw [h]
+
 /-- `decodeFormula L = some φ` holds if and only if `L = encodeFormula φ`. -/
 theorem decodeFormula_eq_some_iff {L : List Bool} {φ : Formula ℕ} :
     decodeFormula L = some φ ↔ L = encodeFormula φ := by
@@ -648,9 +744,11 @@ theorem decodeFormula_eq_some_iff {L : List Bool} {φ : Formula ℕ} :
       simp only [hdp, Option.some.injEq] at h; subst h
       simpa using decodeFormulaPrefix_sound L.length L ψ [] hdp
     | cons _ _ => simp [hdp] at h
+
 /-- `encodeFormula` is injective. -/
 theorem encodeFormula_injective : Function.Injective encodeFormula := fun _ _ h ↦ by
   have := congrArg decodeFormula h; simpa using this
+
 /-- `encodeFormula` is prefix-free: equal appended strings imply equal formulas and suffixes. -/
 theorem encodeFormula_append_inj {φ ψ : Formula ℕ} {r₁ r₂ : List Bool}
     (h : encodeFormula φ ++ r₁ = encodeFormula ψ ++ r₂) : φ = ψ ∧ r₁ = r₂ := by
@@ -677,6 +775,7 @@ private def wfStep (p : (List Bool × ℕ) × List Bool) : List Bool :=
 def isWellFormedFormulaBits (w : List Bool) : Bool :=
   let r := iterUnary wfStep (fun _ ↦ [true, false, false]) w (w.length / 4)
   decide (w.length % 4 = 0) && r.getD 0 false && !(r.getD 1 false) && decide (r.length = 4)
+
 /-- Definitional unfolding of `Formula.isWellFormedFormulaBits`. -/
 lemma isWellFormedFormulaBits_def (w : List Bool) :
     isWellFormedFormulaBits w =

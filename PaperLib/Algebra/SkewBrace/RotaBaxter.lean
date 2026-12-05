@@ -718,15 +718,21 @@ instance instGroup (R : AddGroup.RotaBaxterOp G) : Group R.SkewBrace where
     simp only [sub_eq_add_neg, neg_neg, add_assoc, add_neg_cancel_left, zero_add, neg_add_cancel]
 
 @[simp, grind =] theorem val_zero (R : AddGroup.RotaBaxterOp G) : (0 : R.SkewBrace).val = 0 := rfl
+
 @[grind =] theorem val_one (R : AddGroup.RotaBaxterOp G) : (1 : R.SkewBrace).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (R : AddGroup.RotaBaxterOp G) (a b : R.SkewBrace) :
     (a + b).val = a.val + b.val := rfl
+
 @[simp, grind =] theorem val_neg (R : AddGroup.RotaBaxterOp G) (a : R.SkewBrace) :
     (-a).val = -a.val := rfl
+
 @[simp, grind =] theorem val_sub (R : AddGroup.RotaBaxterOp G) (a b : R.SkewBrace) :
     (a - b).val = a.val - b.val := rfl
+
 @[simp, grind =] theorem val_mul (R : AddGroup.RotaBaxterOp G) (a b : R.SkewBrace) :
     (a * b).val = a.val + R a.val + b.val - R a.val := rfl
+
 @[simp, grind =] theorem val_inv (R : AddGroup.RotaBaxterOp G) (a : R.SkewBrace) :
     (a⁻¹).val = -R a.val - a.val + R a.val := rfl
 

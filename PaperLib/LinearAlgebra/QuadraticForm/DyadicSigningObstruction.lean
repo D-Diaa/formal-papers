@@ -119,7 +119,9 @@ private lemma not_isConsistentlySigned_of_checkRectCycle
 /-! ### Section 2: Bi-affine equivalence helpers from `DyadicAffineOrbit` -/
 
 private abbrev affEval := dyadicAffineMap
+
 private abbrev isGL4 := isDyadicGL4
+
 private abbrev RList := dyadicTenOrbitRep
 
 private abbrev affEval_injective := @dyadicAffineMap_injective
@@ -1063,14 +1065,19 @@ private lemma b1Witness_ok_56_5 (k : Fin 3) (t : Fin 56) : checkB1Witness k 5 t.
 
 private lemma canonB0_card0 (k : Fin 3) : (canonB0 k 0).toFinset.card = 8 := by
   fin_cases k <;> decide
+
 private lemma canonB0_card1 (k : Fin 3) : (canonB0 k 1).toFinset.card = 7 := by
   fin_cases k <;> decide
+
 private lemma canonB0_card2 (k : Fin 3) : (canonB0 k 2).toFinset.card = 6 := by
   fin_cases k <;> decide
+
 private lemma canonB0_card3 (k : Fin 3) : (canonB0 k 3).toFinset.card = 6 := by
   fin_cases k <;> decide
+
 private lemma canonB0_card4 (k : Fin 3) : (canonB0 k 4).toFinset.card = 5 := by
   fin_cases k <;> decide
+
 private lemma canonB0_card5 (k : Fin 3) : (canonB0 k 5).toFinset.card = 5 := by
   fin_cases k <;> decide
 

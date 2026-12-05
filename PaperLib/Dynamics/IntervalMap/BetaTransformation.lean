@@ -37,10 +37,13 @@ open Set
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 /-- Every nonempty open set maps onto $X$ under some iterate $T^{[n]}$. -/
 def IsTopologicallyExact (T : X → X) : Prop := ∀ U, IsOpen U → U.Nonempty → ∃ n, T^[n] '' U = univ
+
 lemma isTopologicallyExact_def (T : X → X) :
     IsTopologicallyExact T = ∀ U, IsOpen U → U.Nonempty → ∃ n, T^[n] '' U = univ := rfl
+
 @[simp, grind =] lemma isTopologicallyExact_iff {T : X → X} :
     IsTopologicallyExact T ↔ ∀ U, IsOpen U → U.Nonempty → ∃ n, T^[n] '' U = univ := .rfl
+
 /-- A topologically exact map on a $T_0$ space is surjective. -/
 lemma IsTopologicallyExact.surjective [T0Space X] {T : X → X} (h : IsTopologicallyExact T) :
     Function.Surjective T := fun y ↦ by
@@ -49,34 +52,43 @@ lemma IsTopologicallyExact.surjective [T0Space X] {T : X → X} (h : IsTopologic
   · simp only [Function.iterate_zero, image_id] at hn; simp [hn] at hx
   · rw [Function.iterate_succ', image_comp] at hn
     obtain ⟨x, _, e⟩ := hn.symm.subset (mem_univ y); exact hy ⟨x, e⟩
+
 /-- Nonempty relatively open subsets $U \subseteq s$ satisfy $s \subseteq T^{[n]}(U)$. -/
 def IsTopologicallyExactOn (T : X → X) (s : Set X) : Prop :=
   ∀ U, (∃ V, IsOpen V ∧ V ∩ s = U) → U.Nonempty → ∃ n, s ⊆ T^[n] '' U
+
 lemma isTopologicallyExactOn_def (T : X → X) (s : Set X) : IsTopologicallyExactOn T s =
     ∀ U, (∃ V, IsOpen V ∧ V ∩ s = U) → U.Nonempty → ∃ n, s ⊆ T^[n] '' U := rfl
+
 @[simp, grind =] lemma isTopologicallyExactOn_iff {T : X → X} {s : Set X} :
     IsTopologicallyExactOn T s ↔
       ∀ U, (∃ V, IsOpen V ∧ V ∩ s = U) → U.Nonempty → ∃ n, s ⊆ T^[n] '' U := .rfl
+
 /-- Ambient-open characterization of `IsTopologicallyExactOn`. -/
 lemma isTopologicallyExactOn_iff_forall_isOpen {T : X → X} {s : Set X} :
     IsTopologicallyExactOn T s ↔ ∀ V, IsOpen V → (V ∩ s).Nonempty → ∃ n, s ⊆ T^[n] '' (V ∩ s) :=
   ⟨fun h V hV ↦ h (V ∩ s) ⟨V, hV, rfl⟩, fun h _ ⟨V, hV, hVs⟩ hne ↦ hVs ▸ h V hV (hVs.symm ▸ hne)⟩
+
 @[grind =] lemma isTopologicallyExactOn_univ_iff {T : X → X} :
     IsTopologicallyExactOn T univ ↔ IsTopologicallyExact T := by
   rw [isTopologicallyExactOn_iff_forall_isOpen]; simp [univ_subset_iff]
+
 lemma IsTopologicallyExactOn.exists_image_iterate_eq {T : X → X} {s : Set X}
     (h : IsTopologicallyExactOn T s) (hinv : MapsTo T s s) {U : Set X}
     (hU : ∃ V, IsOpen V ∧ V ∩ s = U) (hne : U.Nonempty) : ∃ n, T^[n] '' U = s :=
   let ⟨_, hV, hVs⟩ := hU; let ⟨n, hn⟩ := h U ⟨_, hV, hVs⟩ hne
   ⟨n, ((hinv.iterate n).mono (hVs ▸ inter_subset_right) .rfl).image_subset.antisymm hn⟩
+
 lemma isTopologicallyExactOn_of_exists_image_iterate_eq {T : X → X} {s : Set X}
     (h : ∀ U, (∃ V, IsOpen V ∧ V ∩ s = U) → U.Nonempty → ∃ n, T^[n] '' U = s) :
     IsTopologicallyExactOn T s := fun U hU hne ↦ let ⟨n, hn⟩ := h U hU hne; ⟨n, hn.symm.subset⟩
+
 /-- Under `MapsTo T s s`, `IsTopologicallyExactOn` is equivalent to `T^[n] '' U = s`. -/
 lemma isTopologicallyExactOn_iff_exists_image_iterate_eq {T : X → X} {s : Set X}
     (hinv : MapsTo T s s) : IsTopologicallyExactOn T s ↔
       ∀ U, (∃ V, IsOpen V ∧ V ∩ s = U) → U.Nonempty → ∃ n, T^[n] '' U = s :=
   ⟨fun h _ ↦ h.exists_image_iterate_eq hinv, isTopologicallyExactOn_of_exists_image_iterate_eq⟩
+
 lemma IsTopologicallyExactOn.eventually_subset_image_iterate {T : X → X} {s : Set X}
     (h : IsTopologicallyExactOn T s) (hsurj : s ⊆ T '' s) {U : Set X}
     (hU : ∃ V, IsOpen V ∧ V ∩ s = U) (hne : U.Nonempty) : ∃ n₀, ∀ n ≥ n₀, s ⊆ T^[n] '' U := by
@@ -85,6 +97,7 @@ lemma IsTopologicallyExactOn.eventually_subset_image_iterate {T : X → X} {s : 
   obtain ⟨n₀, hn₀⟩ := h U hU hne; refine ⟨n₀, fun n hn ↦ ?_⟩
   rw [(Nat.sub_add_cancel hn).symm, Function.iterate_add, image_comp]
   exact (hit (n - n₀)).trans (image_mono hn₀)
+
 /-- Under `T '' s = s`, exact equality `T^[n] '' U = s` persists for all $n \ge n_0$. -/
 lemma IsTopologicallyExactOn.eventually_image_iterate_eq {T : X → X} {s : Set X}
     (h : IsTopologicallyExactOn T s) (hinv : T '' s = s) {U : Set X}
@@ -93,44 +106,56 @@ lemma IsTopologicallyExactOn.eventually_image_iterate_eq {T : X → X} {s : Set 
   obtain ⟨n₀, hn₀⟩ := h.eventually_subset_image_iterate hinv.symm.subset ⟨V, hV, rfl⟩ hne
   exact ⟨n₀, fun n hn ↦ ((hm.iterate n).mono inter_subset_right .rfl).image_subset.antisymm
     (hn₀ n hn)⟩
+
 /-- Subset-relative topological mixing of $T$ on $s \subseteq X$. -/
 def IsTopologicallyMixingOn (T : X → X) (s : Set X) : Prop := ∀ U V, IsOpen U → IsOpen V →
   (U ∩ s).Nonempty → (V ∩ s).Nonempty → ∃ N, ∀ n ≥ N, (T^[n] '' (U ∩ s) ∩ (V ∩ s)).Nonempty
+
 lemma isTopologicallyMixingOn_def (T : X → X) (s : Set X) : IsTopologicallyMixingOn T s =
     ∀ U V, IsOpen U → IsOpen V → (U ∩ s).Nonempty → (V ∩ s).Nonempty →
       ∃ N, ∀ n ≥ N, (T^[n] '' (U ∩ s) ∩ (V ∩ s)).Nonempty := rfl
+
 @[simp, grind =] lemma isTopologicallyMixingOn_iff {T : X → X} {s : Set X} :
     IsTopologicallyMixingOn T s ↔ ∀ U V, IsOpen U → IsOpen V → (U ∩ s).Nonempty →
       (V ∩ s).Nonempty → ∃ N, ∀ n ≥ N, (T^[n] '' (U ∩ s) ∩ (V ∩ s)).Nonempty := .rfl
+
 @[grind =] lemma isTopologicallyMixingOn_univ_iff {T : X → X} :
     IsTopologicallyMixingOn T univ ↔ IsTopologicallyMixing T := by
   simp only [isTopologicallyMixingOn_iff, isTopologicallyMixing_iff, inter_univ]
   exact ⟨fun h U V hU hUne hV ↦ h U V hU hV hUne, fun h U V hU hV hUne ↦ h U V hU hUne hV⟩
+
 /-- Subset-relative topological transitivity of $T$ on $s \subseteq X$. -/
 def IsTopologicallyTransitiveOn (T : X → X) (s : Set X) : Prop := ∀ U V, IsOpen U → IsOpen V →
   (U ∩ s).Nonempty → (V ∩ s).Nonempty → ∃ n, (T^[n] '' (U ∩ s) ∩ (V ∩ s)).Nonempty
+
 lemma isTopologicallyTransitiveOn_def (T : X → X) (s : Set X) : IsTopologicallyTransitiveOn T s =
     ∀ U V, IsOpen U → IsOpen V → (U ∩ s).Nonempty → (V ∩ s).Nonempty →
       ∃ n, (T^[n] '' (U ∩ s) ∩ (V ∩ s)).Nonempty := rfl
+
 @[simp, grind =] lemma isTopologicallyTransitiveOn_iff {T : X → X} {s : Set X} :
     IsTopologicallyTransitiveOn T s ↔ ∀ U V, IsOpen U → IsOpen V → (U ∩ s).Nonempty →
       (V ∩ s).Nonempty → ∃ n, (T^[n] '' (U ∩ s) ∩ (V ∩ s)).Nonempty := .rfl
+
 @[grind =] lemma isTopologicallyTransitiveOn_univ_iff {T : X → X} :
     IsTopologicallyTransitiveOn T univ ↔ IsTopologicallyTransitive T := by
   simp only [isTopologicallyTransitiveOn_iff, isTopologicallyTransitive_iff, inter_univ]
   exact ⟨fun h U V hU hUne hV ↦ h U V hU hV hUne, fun h U V hU hV hUne ↦ h U V hU hUne hV⟩
+
 lemma IsTopologicallyMixingOn.isTopologicallyTransitiveOn {T : X → X} {s : Set X}
     (h : IsTopologicallyMixingOn T s) : IsTopologicallyTransitiveOn T s :=
   fun U V hU hV hu hv ↦ let ⟨N, hN⟩ := h U V hU hV hu hv; ⟨N, hN N le_rfl⟩
+
 /-- Under `s ⊆ T '' s`, topological exactness on $s$ implies topological mixing on $s$. -/
 lemma IsTopologicallyExactOn.isTopologicallyMixingOn {T : X → X} {s : Set X}
     (h : IsTopologicallyExactOn T s) (hsurj : s ⊆ T '' s) : IsTopologicallyMixingOn T s :=
   fun U _ hU _ hu ⟨v, hvV, hvs⟩ ↦
     let ⟨N, hN⟩ := h.eventually_subset_image_iterate hsurj ⟨U, hU, rfl⟩ hu
     ⟨N, fun n hn ↦ ⟨v, hN n hn hvs, hvV, hvs⟩⟩
+
 lemma IsTopologicallyExactOn.isTopologicallyTransitiveOn {T : X → X} {s : Set X}
     (h : IsTopologicallyExactOn T s) (hsurj : s ⊆ T '' s) : IsTopologicallyTransitiveOn T s :=
   (h.isTopologicallyMixingOn hsurj).isTopologicallyTransitiveOn
+
 /-- Global topological exactness implies global topological mixing. -/
 lemma IsTopologicallyExact.isTopologicallyMixing {T : X → X} (h : IsTopologicallyExact T) :
     IsTopologicallyMixing T := fun U V hU ⟨u, hu⟩ hV hVne ↦ by
@@ -140,8 +165,10 @@ lemma IsTopologicallyExact.isTopologicallyMixing {T : X → X} (h : IsTopologica
   exact isTopologicallyMixingOn_univ_iff.mp ((isTopologicallyExactOn_univ_iff.mpr
     h).isTopologicallyMixingOn (hk.symm.subset.trans (image_mono (subset_univ _))))
     U V hU ⟨u, hu⟩ hV hVne
+
 lemma IsTopologicallyExact.isTopologicallyTransitive {T : X → X} (h : IsTopologicallyExact T) :
     IsTopologicallyTransitive T := h.isTopologicallyMixing.isTopologicallyTransitive
+
 private lemma homeomorph_isTopologicallyExactOn_image (e : X ≃ₜ Y) {T : X → X} {S : Y → Y}
     {s : Set X} (hinv : MapsTo T s s) (hconj : ∀ x ∈ s, e (T x) = S (e x))
     (h : IsTopologicallyExactOn T s) : IsTopologicallyExactOn S (e '' s) := by
@@ -152,6 +179,7 @@ private lemma homeomorph_isTopologicallyExactOn_image (e : X ≃ₜ Y) {T : X �
   obtain ⟨n, hn⟩ := h (e ⁻¹' V) (hV.preimage e.continuous) ⟨x, hyV, hxs⟩
   exact ⟨n, fun _ ⟨z, hzs, e'⟩ ↦ let ⟨w, ⟨hwV, hws⟩, hwz⟩ := hn hzs
     e' ▸ ⟨e w, ⟨hwV, w, hws, rfl⟩, by rw [← hit n w hws, hwz]⟩⟩
+
 /-- Topological exactness on subsets is preserved by homeomorphism conjugacy under `MapsTo`. -/
 lemma _root_.Homeomorph.isTopologicallyExactOn_iff (e : X ≃ₜ Y) {T : X → X} {S : Y → Y} {s : Set X}
     (hinv : MapsTo T s s) (hconj : ∀ x ∈ s, e (T x) = S (e x)) :
@@ -161,11 +189,13 @@ lemma _root_.Homeomorph.isTopologicallyExactOn_iff (e : X ≃ₜ Y) {T : X → X
       (by rintro _ ⟨x, hx, rfl⟩; exact ⟨T x, hinv hx, hconj x hx⟩)
       (by rintro _ ⟨x, hx, rfl⟩; simp [← hconj x hx]) hS
     rwa [← image_comp, e.symm_comp_self, image_id] at hT⟩
+
 lemma not_isTopologicallyExactOn_id_Ico : ¬ IsTopologicallyExactOn (id : ℝ → ℝ) (Ico 0 1) :=
   fun h ↦ by
     obtain ⟨n, hn⟩ := h (Ioo 0 (1 / 2)) ⟨Ioo 0 (1 / 2), isOpen_Ioo, inter_eq_left.mpr fun _ hx ↦
       ⟨hx.1.le, hx.2.trans (by norm_num)⟩⟩ ⟨1 / 4, by norm_num⟩
     have hm := hn (show (3 / 4 : ℝ) ∈ Ico 0 1 by norm_num); simp at hm; linarith
+
 lemma exists_not_isTopologicallyExactOn : ∃ (Z : Type) (_ : Nontrivial Z) (_ : TopologicalSpace Z)
     (T : Z → Z) (s : Set Z), ¬ IsTopologicallyExactOn T s :=
   ⟨ℝ, inferInstance, inferInstance, id, Ico 0 1, not_isTopologicallyExactOn_id_Ico⟩
@@ -207,46 +237,64 @@ open Set
 private lemma cast_ceil_sub_one_add_one {t : ℝ} (ht : 0 < t) :
     ((Nat.ceil t - 1 : ℕ) : ℝ) + 1 = (Nat.ceil t : ℝ) :=
   by exact_mod_cast Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr ht).ne')
+
 private lemma cast_ceil_sub_one_lt {t : ℝ} (ht : 0 < t) : ((Nat.ceil t - 1 : ℕ) : ℝ) < t :=
   Nat.lt_ceil.mp (Nat.sub_lt (Nat.ceil_pos.mpr ht) zero_lt_one)
+
 private lemma pairwise_disjoint_of_lt {ι α : Type*} [LinearOrder ι] [PartialOrder α] [OrderBot α]
     {f : ι → α} (h : ∀ {i j}, i < j → Disjoint (f i) (f j)) :
     Pairwise (Function.onFun Disjoint f) := fun _ _ e ↦ (lt_or_gt_of_ne e).elim h fun g ↦ (h g).symm
+
 /-- The Rényi–Parry $\beta$-transformation $T_\beta(x) = \mathrm{fract}(\beta x)$. -/
 noncomputable def betaMap (β x : ℝ) : ℝ := Int.fract (β * x)
+
 lemma betaMap_def (β : ℝ) : betaMap β = fun x ↦ Int.fract (β * x) := rfl
+
 @[simp, grind =] lemma betaMap_apply (β x : ℝ) : betaMap β x = Int.fract (β * x) := rfl
+
 lemma betaMap_zero (β : ℝ) : betaMap β 0 = 0 := by simp
+
 lemma betaMap_mem_Ico (β x : ℝ) : betaMap β x ∈ Ico 0 1 := ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
+
 lemma mapsTo_betaMap_Ico (β : ℝ) : MapsTo (betaMap β) (Ico 0 1) (Ico 0 1) :=
   fun x _ ↦ betaMap_mem_Ico β x
+
 lemma measurable_betaMap (β : ℝ) : Measurable (betaMap β) := measurable_fract.comp (by fun_prop)
+
 /-- For $\beta \ge 1$, `betaMap β` maps $[0, 1)$ surjectively onto $[0, 1)$. -/
 theorem image_betaMap_Ico {β : ℝ} (hβ : 1 ≤ β) : betaMap β '' Ico 0 1 = Ico 0 1 :=
   have hβ0 : 0 < β := by linarith
   (mapsTo_betaMap_Ico β).image_subset.antisymm fun y hy ↦ ⟨y / β, ⟨div_nonneg hy.1 hβ0.le,
     (div_lt_one hβ0).mpr (hy.2.trans_le hβ)⟩,
     by rw [betaMap_apply, mul_div_cancel₀ y hβ0.ne', Int.fract_eq_self.mpr hy]⟩
+
 /-- The $k$-th affine branch subinterval $[k / \beta, \min((k + 1) / \beta, 1))$ for $\beta > 0$. -/
 noncomputable def betaBranch (β : ℝ) (k : ℕ) : Set ℝ :=
   if 0 < β then Ico ((k : ℝ) / β) (min (((k : ℝ) + 1) / β) 1) else ∅
+
 lemma betaBranch_def (β : ℝ) (k : ℕ) :
     betaBranch β k = if 0 < β then Ico ((k : ℝ) / β) (min (((k : ℝ) + 1) / β) 1) else ∅ := rfl
+
 lemma betaBranch_of_pos {β : ℝ} (hβ : 0 < β) (k : ℕ) :
     betaBranch β k = Ico ((k : ℝ) / β) (min (((k : ℝ) + 1) / β) 1) := by simp [betaBranch, hβ]
+
 lemma betaBranch_eq_empty_of_nonpos {β : ℝ} (hβ : β ≤ 0) (k : ℕ) : betaBranch β k = ∅ := by
   simp [betaBranch, not_lt.mpr hβ]
+
 lemma betaBranch_nonempty {β : ℝ} (hβ : 0 < β) {k : ℕ} (hk : k < Nat.ceil β) :
     (betaBranch β k).Nonempty := by rw [betaBranch_of_pos hβ, nonempty_Ico, lt_min_iff]; exact
   ⟨div_lt_div_of_pos_right (by linarith) hβ, (div_lt_one hβ).mpr (Nat.lt_ceil.mp hk)⟩
+
 lemma betaBranch_subset_Ico (β : ℝ) (k : ℕ) : betaBranch β k ⊆ Ico 0 1 :=
   (le_or_gt β 0).elim (fun h ↦ by simp [betaBranch_eq_empty_of_nonpos h]) fun h _ hx ↦
     have hx := betaBranch_of_pos h k ▸ hx
     ⟨le_trans (by positivity) hx.1, hx.2.trans_le (min_le_right _ _)⟩
+
 lemma betaBranch_eq_empty_of_ceil_le {β : ℝ} {k : ℕ} (hk : Nat.ceil β ≤ k) : betaBranch β k = ∅ :=
   (le_or_gt β 0).elim (fun hβ ↦ betaBranch_eq_empty_of_nonpos hβ k) fun hβ ↦ by
     rw [betaBranch_of_pos hβ, Ico_eq_empty_iff, not_lt]
     exact (min_le_right _ _).trans ((one_le_div hβ).mpr (Nat.ceil_le.mp hk))
+
 /-- The branch intervals `betaBranch β k` are pairwise disjoint. -/
 theorem pairwise_disjoint_betaBranch (β : ℝ) : Pairwise (Function.onFun Disjoint (betaBranch β)) :=
   (le_or_gt β 0).elim (fun hβ _ _ _ ↦ by simp [Function.onFun, betaBranch_eq_empty_of_nonpos hβ])
@@ -254,6 +302,7 @@ theorem pairwise_disjoint_betaBranch (β : ℝ) : Pairwise (Function.onFun Disjo
       rw [betaBranch_of_pos hβ, betaBranch_of_pos hβ]; refine disjoint_left.mpr fun _ hj hk ↦ ?_
       linarith [hj.2, hk.1, (min_le_left (((j : ℝ) + 1) / β) 1).trans
         (div_le_div_of_nonneg_right (by exact_mod_cast hjk : (j : ℝ) + 1 ≤ k) hβ.le)]
+
 /-- For $\beta > 0$, $[0, 1)$ is the union of `betaBranch β k` over $k < \lceil \beta \rceil$. -/
 theorem biUnion_betaBranch {β : ℝ} (hβ : 0 < β) : (⋃ k < Nat.ceil β, betaBranch β k) = Ico 0 1 :=
   (iUnion₂_subset fun k _ ↦ betaBranch_subset_Ico β k).antisymm fun x hx ↦
@@ -261,28 +310,34 @@ theorem biUnion_betaBranch {β : ℝ} (hβ : 0 < β) : (⋃ k < Nat.ceil β, bet
     mem_iUnion₂.mpr ⟨⌊β * x⌋₊, Nat.lt_ceil.mpr (hk_le.trans_lt (mul_lt_of_lt_one_right hβ hx.2)),
       betaBranch_of_pos hβ _ ▸ ⟨(div_le_iff₀' hβ).mpr hk_le,
         lt_min ((lt_div_iff₀' hβ).mpr (Nat.lt_floor_add_one _)) hx.2⟩⟩
+
 /-- For $\beta > 0$, $[0, 1)$ is the union of `betaBranch β k` over `Fin (Nat.ceil β)`. -/
 theorem iUnion_fin_betaBranch {β : ℝ} (hβ : 0 < β) :
     (⋃ k : Fin (Nat.ceil β), betaBranch β k) = Ico 0 1 := by
   ext x; rw [← biUnion_betaBranch hβ]; simp [Fin.exists_iff]
+
 lemma betaMap_eq_on_betaBranch (β : ℝ) (k : ℕ) {x : ℝ} (hx : x ∈ betaBranch β k) :
     betaMap β x = β * x - (k : ℝ) := by
   have hβ : 0 < β := by by_contra h; simp [betaBranch, h] at hx
   rw [betaBranch_of_pos hβ] at hx; rw [betaMap_apply, Int.fract_eq_iff]
   exact ⟨by linarith [(div_le_iff₀' hβ).mp hx.1],
     by linarith [(lt_div_iff₀' hβ).mp (hx.2.trans_le (min_le_left _ _))], k, by push_cast; ring⟩
+
 lemma strictMonoOn_betaMap_betaBranch {β : ℝ} (hβ : 0 < β) (k : ℕ) :
     StrictMonoOn (betaMap β) (betaBranch β k) := fun _ hx _ hy hxy ↦ by
   rw [betaMap_eq_on_betaBranch β k hx, betaMap_eq_on_betaBranch β k hy]
   linarith [mul_lt_mul_of_pos_left hxy hβ]
+
 lemma continuousOn_betaMap_betaBranch (β : ℝ) (k : ℕ) : ContinuousOn (betaMap β) (betaBranch β k) :=
   (Continuous.continuousOn (by fun_prop)).congr fun _ ↦ betaMap_eq_on_betaBranch β k
+
 lemma hasDerivAt_betaMap_of_mem_interior_betaBranch (β : ℝ) (k : ℕ) {x : ℝ}
     (hx : x ∈ interior (betaBranch β k)) : HasDerivAt (betaMap β) β x :=
   (by simpa using ((hasDerivAt_id x).const_mul β).sub_const (k : ℝ) :
     HasDerivAt (fun y : ℝ ↦ β * y - k) β x).congr_of_eventuallyEq
     (Filter.eventually_of_mem (mem_interior_iff_mem_nhds.mp hx)
       fun _ ↦ betaMap_eq_on_betaBranch β k)
+
 /-- For $\beta > 0$, `betaBranch β k` maps bijectively onto $[0, \min(1, \beta - k))$. -/
 theorem bijOn_betaMap_betaBranch {β : ℝ} (hβ : 0 < β) (k : ℕ) :
     BijOn (betaMap β) (betaBranch β k) (Ico 0 (min 1 (β - (k : ℝ)))) := by
@@ -296,22 +351,27 @@ theorem bijOn_betaMap_betaBranch {β : ℝ} (hβ : 0 < β) (k : ℕ) :
         lt_min (div_lt_div_of_pos_right (by linarith [hy.2.trans_le (min_le_left _ _)]) hβ)
           ((div_lt_one hβ).mpr (by linarith [hy.2.trans_le (min_le_right _ _)]))⟩
     exact ⟨_, hm, by rw [betaMap_eq_on_betaBranch β k hm, mul_div_cancel₀ _ hβ.ne']; ring⟩
+
 /-- For $\beta > 0$, `betaMap β` maps `betaBranch β k` onto $[0, \min(1, \beta - k))$. -/
 theorem image_betaMap_betaBranch {β : ℝ} (hβ : 0 < β) (k : ℕ) :
     betaMap β '' betaBranch β k = Ico 0 (min 1 (β - (k : ℝ))) :=
   (bijOn_betaMap_betaBranch hβ k).image_eq
+
 /-- For $k + 1 \le \beta$, `betaMap β` maps `betaBranch β k` bijectively onto $[0, 1)$. -/
 theorem bijOn_betaMap_betaBranch_of_add_one_le {β : ℝ} {k : ℕ} (hk : (k : ℝ) + 1 ≤ β) :
     BijOn (betaMap β) (betaBranch β k) (Ico 0 1) := min_eq_left (by linarith : (1 : ℝ) ≤ β - k) ▸
   bijOn_betaMap_betaBranch (by linarith [Nat.cast_nonneg (α := ℝ) k]) k
+
 /-- For $k + 1 \le \beta$, `betaMap β` maps `betaBranch β k` onto $[0, 1)$. -/
 theorem image_betaMap_betaBranch_of_add_one_le {β : ℝ} {k : ℕ} (hk : (k : ℝ) + 1 ≤ β) :
     betaMap β '' betaBranch β k = Ico 0 1 := (bijOn_betaMap_betaBranch_of_add_one_le hk).image_eq
+
 /-- For $\beta > 0$, the top branch maps onto $[0, \beta - (\lceil \beta \rceil - 1))$. -/
 theorem image_betaMap_top_betaBranch {β : ℝ} (hβ : 0 < β) :
     betaMap β '' betaBranch β (Nat.ceil β - 1) = Ico 0 (β - ((Nat.ceil β - 1 : ℕ) : ℝ)) := by
   rw [image_betaMap_betaBranch hβ,
     min_eq_right (by linarith [Nat.le_ceil β, cast_ceil_sub_one_add_one hβ])]
+
 /-- For $\beta > 0$, the top branch maps onto $[0, 1)$ iff $\beta$ is a positive natural. -/
 theorem image_betaMap_top_betaBranch_eq_Ico_one_iff {β : ℝ} (hβ : 0 < β) :
     betaMap β '' betaBranch β (Nat.ceil β - 1) = Ico 0 1 ↔ ∃ m : ℕ, 1 ≤ m ∧ β = (m : ℝ) := by
@@ -327,18 +387,24 @@ section UpperBetaOrbitAndMarkov
 open Set
 /-- Upper $\beta$-transformation $T_\beta^*(y) = \beta y - \max(\lceil \beta y \rceil - 1, 0)$. -/
 noncomputable def upperBetaMap (β y : ℝ) : ℝ := β * y - ((Nat.ceil (β * y) - 1 : ℕ) : ℝ)
+
 lemma upperBetaMap_def (β : ℝ) :
     upperBetaMap β = fun y ↦ β * y - ((Nat.ceil (β * y) - 1 : ℕ) : ℝ) := rfl
+
 @[simp, grind =] lemma upperBetaMap_apply (β y : ℝ) :
     upperBetaMap β y = β * y - ((Nat.ceil (β * y) - 1 : ℕ) : ℝ) := rfl
+
 lemma upperBetaMap_mem_Ioc {β y : ℝ} (hβ : 0 < β) (hy : 0 < y) : upperBetaMap β y ∈ Ioc 0 1 :=
   ⟨by linarith [upperBetaMap_apply β y, cast_ceil_sub_one_lt (mul_pos hβ hy)],
     by linarith [upperBetaMap_apply β y, Nat.le_ceil (β * y),
       cast_ceil_sub_one_add_one (mul_pos hβ hy)]⟩
+
 lemma mapsTo_upperBetaMap_Ioc {β : ℝ} (hβ : 0 < β) : MapsTo (upperBetaMap β) (Ioc 0 1) (Ioc 0 1) :=
   fun _ hy ↦ upperBetaMap_mem_Ioc hβ hy.1
+
 lemma upperBetaMap_add_ceil_sub_one (β y : ℝ) :
     ((Nat.ceil (β * y) - 1 : ℕ) : ℝ) + upperBetaMap β y = β * y := by rw [upperBetaMap_apply]; ring
+
 lemma upperBetaMap_eq_betaMap_of_not_int {β y : ℝ} (hby : 0 < β * y)
     (hnot : ∀ m : ℕ, β * y ≠ (m : ℝ)) : upperBetaMap β y = betaMap β y := by
   have hc : Nat.ceil (β * y) = ⌊β * y⌋₊ + 1 := le_antisymm
@@ -348,44 +414,60 @@ lemma upperBetaMap_eq_betaMap_of_not_int {β y : ℝ} (hby : 0 < β * y)
   rw [upperBetaMap_apply, betaMap_apply, Int.fract, hc, Nat.add_sub_cancel, Int.floor_eq_iff.mpr
     ⟨by exact_mod_cast Nat.floor_le hby.le, by exact_mod_cast Nat.lt_floor_add_one _⟩,
     Int.cast_natCast]
+
 /-- For $\beta > 0$ not a natural number, the top branch maps onto $[0, \mathrm{fract}(\beta))$. -/
 theorem image_betaMap_top_betaBranch_of_not_nat {β : ℝ} (hβ : 0 < β) (hnot : ∀ m : ℕ, β ≠ (m : ℝ)) :
     betaMap β '' betaBranch β (Nat.ceil β - 1) = Ico 0 (Int.fract β) := by
   have heq := upperBetaMap_eq_betaMap_of_not_int (mul_pos hβ zero_lt_one) (by simpa using hnot)
   simp only [upperBetaMap_apply, betaMap_apply, mul_one] at heq
   rw [image_betaMap_top_betaBranch hβ, heq]
+
 /-- The upper endpoint orbit $b_n = (T_\beta^*)^{[n]}(1)$ of $1$ under `upperBetaMap β`. -/
 noncomputable def upperBetaOrbit (β : ℝ) (n : ℕ) : ℝ := (upperBetaMap β)^[n] 1
+
 lemma upperBetaOrbit_def (β : ℝ) (n : ℕ) : upperBetaOrbit β n = (upperBetaMap β)^[n] 1 := rfl
+
 @[simp, grind =] lemma upperBetaOrbit_zero (β : ℝ) : upperBetaOrbit β 0 = 1 := rfl
+
 @[simp, grind =] lemma upperBetaOrbit_succ (β : ℝ) (n : ℕ) :
     upperBetaOrbit β (n + 1) = upperBetaMap β (upperBetaOrbit β n) :=
   Function.iterate_succ_apply' (upperBetaMap β) n 1
+
 lemma upperBetaOrbit_mem_Ioc {β : ℝ} (hβ : 0 < β) (n : ℕ) : upperBetaOrbit β n ∈ Ioc 0 1 :=
   ((mapsTo_upperBetaMap_Ioc hβ).iterate n) ⟨zero_lt_one, le_rfl⟩
+
 lemma upperBetaOrbit_pos {β : ℝ} (hβ : 0 < β) (n : ℕ) : 0 < upperBetaOrbit β n :=
   (upperBetaOrbit_mem_Ioc hβ n).1
+
 lemma upperBetaOrbit_le_one {β : ℝ} (hβ : 0 < β) (n : ℕ) : upperBetaOrbit β n ≤ 1 :=
   (upperBetaOrbit_mem_Ioc hβ n).2
+
 lemma upperBetaOrbit_one (β : ℝ) : upperBetaOrbit β 1 = β - ((Nat.ceil β - 1 : ℕ) : ℝ) := by
   simp [upperBetaOrbit_def]
+
 lemma upperBetaOrbit_natCast {m : ℕ} (hm : 1 ≤ m) (n : ℕ) : upperBetaOrbit (m : ℝ) n = 1 :=
   Nat.recOn n rfl fun n ih ↦ by rw [upperBetaOrbit_succ, ih, upperBetaMap_apply, mul_one,
     Nat.ceil_natCast, Nat.cast_sub hm, Nat.cast_one, sub_sub_cancel]
+
 /-- For $k < m$, `betaMap m` maps `betaBranch m k` onto $\bigcup_{j < m} I_j(m)$. -/
 theorem image_betaMap_betaBranch_natCast {m k : ℕ} (hk : k < m) :
     betaMap (m : ℝ) '' betaBranch (m : ℝ) k = ⋃ j : Fin m, betaBranch (m : ℝ) j := by
   rw [image_betaMap_betaBranch_of_add_one_le (by exact_mod_cast hk),
     ← iUnion_fin_betaBranch (β := m) (by exact_mod_cast Nat.zero_lt_of_lt hk), Nat.ceil_natCast]
+
 /-- A real number $\beta > 1$ with finite upper orbit of $1$ under `upperBetaMap β`. -/
 def IsBetaNumber (β : ℝ) : Prop := 1 < β ∧ (range (upperBetaOrbit β)).Finite
+
 lemma isBetaNumber_def (β : ℝ) : IsBetaNumber β = (1 < β ∧ (range (upperBetaOrbit β)).Finite) := rfl
+
 @[simp, grind =] lemma isBetaNumber_iff {β : ℝ} :
     IsBetaNumber β ↔ 1 < β ∧ (range (upperBetaOrbit β)).Finite := .rfl
+
 /-- Every integer $m \ge 2$ is a Parry $\beta$-number. -/
 lemma isBetaNumber_natCast {m : ℕ} (hm : 2 ≤ m) : IsBetaNumber (m : ℝ) :=
   ⟨by exact_mod_cast hm, (finite_singleton 1).subset fun _ ⟨n, hn⟩ ↦
     hn ▸ mem_singleton_iff.mpr (upperBetaOrbit_natCast (by omega) n)⟩
+
 /-- The golden ratio $(1 + \sqrt{5}) / 2$ is a Parry $\beta$-number. -/
 lemma isBetaNumber_goldenRatio : IsBetaNumber ((1 + Real.sqrt 5) / 2) := by
   let φ : ℝ := (1 + Real.sqrt 5) / 2; have hs5 : (2 : ℝ) < Real.sqrt 5 ∧ Real.sqrt 5 < 3 :=
@@ -401,7 +483,9 @@ lemma isBetaNumber_goldenRatio : IsBetaNumber ((1 + Real.sqrt 5) / 2) := by
       fun h ↦ .inl (by rw [upperBetaOrbit_succ, (mem_singleton_iff.mp h), h2])
   exact ⟨by linarith [show (1 : ℝ) < φ by dsimp [φ]; linarith [hs5.1]],
     ((finite_singleton _).insert _).subset fun _ ⟨n, hn⟩ ↦ hn ▸ hm n⟩
+
 lemma exists_isBetaNumber : ∃ β : ℝ, IsBetaNumber β := ⟨_, isBetaNumber_goldenRatio⟩
+
 lemma injective_upperBetaOrbit_three_halves : Function.Injective (upperBetaOrbit (3 / 2)) := by
   have hodd : ∀ n, ∃ m : ℤ, (2 : ℝ) ^ n * upperBetaOrbit (3 / 2) n = ((2 * m + 1 : ℤ) : ℝ) :=
     fun n ↦ Nat.recOn n ⟨0, by simp⟩ fun n ⟨m, hm⟩ ↦ by
@@ -419,11 +503,14 @@ lemma injective_upperBetaOrbit_three_halves : Function.Injective (upperBetaOrbit
       rw [show k - j = (k - j - 1) + 1 by omega, pow_succ', mul_assoc] at hi; omega
   exact fun j k e ↦ (lt_trichotomy j k).elim (fun h ↦ (hne h e).elim)
     fun h ↦ h.elim id fun h' ↦ (hne h' e.symm).elim
+
 /-- $\beta = 3 / 2$ is not a Parry $\beta$-number. -/
 lemma not_isBetaNumber_three_halves : ¬ IsBetaNumber (3 / 2) :=
   fun h ↦ (infinite_range_of_injective injective_upperBetaOrbit_three_halves) h.2
+
 lemma exists_not_isBetaNumber : ∃ β : ℝ, 1 < β ∧ ¬ IsBetaNumber β :=
   ⟨3 / 2, by norm_num, not_isBetaNumber_three_halves⟩
+
 private lemma image_betaMap_Ico_of_subset_betaBranch {β : ℝ} (hβ : 0 < β) {k : ℕ} {a b : ℝ}
     (hsub : Ico a b ⊆ betaBranch β k) :
     betaMap β '' Ico a b = Ico (β * a - (k : ℝ)) (β * b - (k : ℝ)) := by
@@ -433,6 +520,7 @@ private lemma image_betaMap_Ico_of_subset_betaBranch {β : ℝ} (hβ : 0 < β) {
   have hm : (y + k) / β ∈ Ico a b :=
     ⟨(le_div_iff₀' hβ).mpr (by linarith [hy.1]), (div_lt_iff₀' hβ).mpr (by linarith [hy.2])⟩
   exact ⟨_, hm, by rw [betaMap_eq_on_betaBranch β k (hsub hm), mul_div_cancel₀ _ hβ.ne']; ring⟩
+
 /-- Telescoping union of adjacent half-open intervals `[u (p + r), u (p + r + 1))`. -/
 lemma biUnion_range_Ico_eq_Ico_of_monotone {α : Type*} [LinearOrder α] {u : ℕ → α} (p d : ℕ)
     (hmono : ∀ r < d, u (p + r) ≤ u (p + r + 1)) :
@@ -444,6 +532,7 @@ lemma biUnion_range_Ico_eq_Ico_of_monotone {α : Type*} [LinearOrder α] {u : �
       (fun s ihs hs ↦ (ihs fun r hr ↦ hs r (Nat.lt_succ_of_lt hr)).trans (hs s s.lt_succ_self))
       fun r hr ↦ hmono r (Nat.lt_succ_of_lt hr)
     simpa only [Nat.add_assoc] using Ico_union_Ico_eq_Ico hle1 (hmono d d.lt_succ_self)) hmono
+
 private lemma exists_cutFinset_of_isBetaNumber {β : ℝ} (h : IsBetaNumber β) :
     ∃ F : Finset ℝ, (0 : ℝ) ∈ F ∧ (1 : ℝ) ∈ F ∧ (∀ k < Nat.ceil β, (k : ℝ) / β ∈ F) ∧
       ∀ x ∈ F, x ∈ Icc (0 : ℝ) 1 ∧ (x < 1 → betaMap β x ∈ F) ∧
@@ -474,6 +563,7 @@ private lemma exists_cutFinset_of_isBetaNumber {β : ℝ} (h : IsBetaNumber β) 
     · obtain ⟨m, hm⟩ := hi; simpa [betaMap_apply, hm, Int.fract_natCast] using h0F
     · push Not at hi; rw [← upperBetaMap_eq_betaMap_of_not_int (mul_pos hβ0
         (upperBetaOrbit_pos hβ0 n)) hi, ← upperBetaOrbit_succ]; exact horb (n + 1)
+
 /-- Every Parry $\beta$-number admits a finite pairwise disjoint half-open Markov refinement of
 `betaBranch β` partitioning $[0, 1)$. -/
 theorem exists_finite_markov_refinement_of_isBetaNumber {β : ℝ} (h : IsBetaNumber β) :
@@ -548,18 +638,24 @@ open Set
 /-- Rank-$n$ cylinder $C_n(w) \subseteq [0, 1)$ of `betaMap β` for a word $w$. -/
 noncomputable def betaCylinder (β : ℝ) (n : ℕ) (w : Fin n → ℕ) : Set ℝ :=
   {x | x ∈ Ico 0 1 ∧ ∀ i, (betaMap β)^[i.1] x ∈ betaBranch β (w i)}
+
 lemma betaCylinder_def (β : ℝ) (n : ℕ) (w : Fin n → ℕ) : betaCylinder β n w =
     {x | x ∈ Ico 0 1 ∧ ∀ i, (betaMap β)^[i.1] x ∈ betaBranch β (w i)} := rfl
+
 @[simp, grind =] lemma mem_betaCylinder_iff {β : ℝ} {n : ℕ} {w : Fin n → ℕ} {x : ℝ} :
     x ∈ betaCylinder β n w ↔ x ∈ Ico 0 1 ∧ ∀ i, (betaMap β)^[i.1] x ∈ betaBranch β (w i) := .rfl
+
 lemma betaCylinder_zero (β : ℝ) (w : Fin 0 → ℕ) : betaCylinder β 0 w = Ico 0 1 := by ext x; simp
+
 lemma betaCylinder_subset_Ico (β : ℝ) (n : ℕ) (w : Fin n → ℕ) :
     betaCylinder β n w ⊆ Ico 0 1 := fun _ hx ↦ hx.1
+
 /-- Distinct words of length $n$ define disjoint rank-$n$ cylinders `betaCylinder β n`. -/
 theorem pairwise_disjoint_betaCylinder (β : ℝ) (n : ℕ) :
     Pairwise (Function.onFun Disjoint (betaCylinder β n)) := fun _ _ hw ↦
   let ⟨i, hi⟩ := Function.ne_iff.mp hw; disjoint_left.mpr fun _ hx₁ hx₂ ↦
     disjoint_left.mp (pairwise_disjoint_betaBranch β hi) (hx₁.2 i) (hx₂.2 i)
+
 /-- For $\beta > 0$ and $n \in \mathbb{N}$, `betaCylinder β n w` partitions $[0, 1)$. -/
 theorem iUnion_betaCylinder {β : ℝ} (hβ : 0 < β) (n : ℕ) :
     (⋃ w : Fin n → ℕ, betaCylinder β n w) = Ico 0 1 :=
@@ -568,6 +664,7 @@ theorem iUnion_betaCylinder {β : ℝ} (hβ : 0 < β) (n : ℕ) :
       have hm : (betaMap β)^[i.1] x ∈ Ico 0 1 := ((mapsTo_betaMap_Ico β).iterate i.1) hx
       betaBranch_of_pos hβ _ ▸ ⟨(div_le_iff₀' hβ).mpr (Nat.floor_le (mul_nonneg hβ.le hm.1)),
         lt_min ((lt_div_iff₀' hβ).mpr (Nat.lt_floor_add_one _)) hm.2⟩⟩
+
 private lemma inter_Ico_zero_betaBranch_self {β y : ℝ} (hβ : 0 < β) (hy : y ∈ Ioc 0 1) :
     Ico 0 y ∩ betaBranch β (⌈β * y⌉₊ - 1) = Ico (((⌈β * y⌉₊ - 1 : ℕ) : ℝ) / β) y := by
   have hle : y ≤ min ((((⌈β * y⌉₊ - 1 : ℕ) : ℝ) + 1) / β) 1 := le_min ((le_div_iff₀' hβ).mpr
@@ -575,6 +672,7 @@ private lemma inter_Ico_zero_betaBranch_self {β y : ℝ} (hβ : 0 < β) (hy : y
   ext z; simp only [mem_inter_iff, betaBranch_of_pos hβ, mem_Ico]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h2.1, h1.2⟩,
     fun hz ↦ ⟨⟨le_trans (by positivity) hz.1, hz.2⟩, ⟨hz.1, hz.2.trans_le hle⟩⟩⟩
+
 private lemma bijOn_pow_mul_sub_Ico {β : ℝ} (hβ : 0 < β) (n : ℕ) (a L : ℝ) :
     BijOn (fun x ↦ β ^ n * (x - a)) (Ico a (a + L / β ^ n)) (Ico 0 L) :=
   have hbn : 0 < β ^ n := pow_pos hβ n
@@ -582,6 +680,7 @@ private lemma bijOn_pow_mul_sub_Ico {β : ℝ} (hβ : 0 < β) (n : ℕ) (a L : �
    fun _ _ _ _ h ↦ by linarith [mul_left_cancel₀ hbn.ne' h], fun z ⟨h1, h2⟩ ↦ ⟨a + z / β ^ n,
     ⟨by linarith [div_nonneg h1 hbn.le], by linarith [div_lt_div_of_pos_right h2 hbn]⟩,
     by dsimp; rw [add_sub_cancel_left, mul_div_cancel₀ _ hbn.ne']⟩⟩
+
 /-- For $\beta > 0$, every nonempty `betaCylinder β n w` equals $[a, a + b_m / \beta^n)$ for some
 $a \in [0, 1)$ and $m \le n$, with `(betaMap β)^[n]` mapping bijectively onto $[0, b_m)$. -/
 theorem exists_Ico_eq_betaCylinder_of_nonempty {β : ℝ} (hβ : 0 < β) (n : ℕ) (w : Fin n → ℕ)
@@ -640,6 +739,7 @@ theorem exists_Ico_eq_betaCylinder_of_nonempty {β : ℝ} (hβ : 0 < β) (n : �
     exact ⟨a', ⟨add_nonneg ha.1 (by positivity), (hsub ▸ hx₀).1.trans_lt
       (betaCylinder_subset_Ico β (n + 1) w hx₀).2⟩, m', hm', hsub, haff,
       (hsub.symm ▸ bijOn_pow_mul_sub_Ico hβ (n + 1) a' _).congr fun x hx ↦ (haff x hx).symm⟩
+
 /-- For $\beta > 0$, every cylinder `betaCylinder β n w` has diameter at most $(1 / \beta)^n$. -/
 theorem diam_betaCylinder_le {β : ℝ} (hβ : 0 < β) (n : ℕ) (w : Fin n → ℕ) :
     Metric.diam (betaCylinder β n w) ≤ (1 / β) ^ n :=
@@ -651,6 +751,7 @@ theorem diam_betaCylinder_le {β : ℝ} (hβ : 0 < β) (n : ℕ) (w : Fin n → 
     exact ((Metric.diam_mono (hC ▸ fun _ hx ↦ ⟨hx.1, hx.2.le.trans (by linarith)⟩ :
       _ ⊆ Icc a (a + (1 / β) ^ n)) (Metric.isBounded_Icc _ _)).trans_eq
       (Real.diam_Icc (by linarith [show (0 : ℝ) ≤ (1 / β) ^ n by positivity]))).trans_eq (by ring)
+
 /-- Every open $(u, v) \subseteq [0, 1]$ contains a nonempty cylinder of rank $n \ge N_0$. -/
 theorem exists_betaCylinder_subset_Ioo {β : ℝ} (hβ : 1 < β) {u v : ℝ} (hu : 0 ≤ u) (huv : u < v)
     (hv : v ≤ 1) (N₀ : ℕ) : ∃ (n : ℕ) (w : Fin n → ℕ), N₀ ≤ n ∧
@@ -666,6 +767,7 @@ theorem exists_betaCylinder_subset_Ioo {β : ℝ} (hβ : 1 < β) {u v : ℝ} (hu
   have hl : upperBetaOrbit β m / β ^ n ≤ (1 / β) ^ n :=
     one_div_pow β n ▸ div_le_div_of_nonneg_right (upperBetaOrbit_le_one hβ0 m) (by positivity)
   dsimp [c, r] at hcw hp; exact ⟨by linarith [hcw.2, hx.1], by linarith [hcw.1, hx.2]⟩
+
 private lemma exists_inv_lt_upperBetaMap_iterate {β y : ℝ} (hβ : 1 < β) (hy : y ∈ Ioc 0 1) :
     ∃ j : ℕ, 1 / β < (upperBetaMap β)^[j] y := by
   have hβ0 : 0 < β := zero_lt_one.trans hβ; by_contra hall; push Not at hall
@@ -677,6 +779,7 @@ private lemma exists_inv_lt_upperBetaMap_iterate {β y : ℝ} (hβ : 1 < β) (hy
     rw [Function.iterate_succ_apply', upperBetaMap_apply, hc, ih]; simp [pow_succ']; ring
   obtain ⟨j, hj⟩ := (Filter.tendsto_atTop.mp (tendsto_pow_atTop_atTop_of_one_lt hβ) (2 / y)).exists
   linarith [hp j, (div_le_iff₀ hy.1).mp hj, (((mapsTo_upperBetaMap_Ioc hβ0).iterate j) hy).2]
+
 /-- For $\beta > 1$ and $y \in (0, 1]$, some positive iterate of `betaMap β` maps $[0, y)$ onto
 $[0, 1)$. -/
 theorem exists_image_iterate_betaMap_Ico_zero_eq {β : ℝ} (hβ : 1 < β) {y : ℝ}
@@ -699,6 +802,7 @@ theorem exists_image_iterate_betaMap_Ico_zero_eq {β : ℝ} (hβ : 1 < β) {y : 
   refine image_mono (Subset.trans (fun x hx ↦ ?_) (hit j))
   rw [betaBranch_of_pos hβ0, Nat.cast_zero, zero_div, zero_add] at hx
   exact ⟨hx.1, (hx.2.trans_le (min_le_left _ _)).trans hj⟩
+
 /-- Walters's covering theorem: for $\beta > 1$, every open $(u, v) \subseteq [0, 1]$ maps onto
 $[0, 1)$ under some iterate of `betaMap β`. -/
 theorem exists_image_iterate_betaMap_Ioo_eq {β : ℝ} (hβ : 1 < β) {u v : ℝ} (hu : 0 ≤ u)
@@ -711,6 +815,7 @@ theorem exists_image_iterate_betaMap_Ioo_eq {β : ℝ} (hβ : 1 < β) {u v : ℝ
     (fun _ (hx : _ ∈ Ioo u v) ↦ ⟨hu.trans hx.1.le, hx.2.trans_le hv⟩)
     .rfl).image_subset.antisymm ?_⟩
   rw [Function.iterate_add, image_comp, ← hj, ← hbij.image_eq]; exact image_mono (image_mono hsub)
+
 /-- For every $\beta > 1$, `betaMap β` is topologically exact on $[0, 1)$. -/
 theorem isTopologicallyExactOn_betaMap {β : ℝ} (hβ : 1 < β) :
     IsTopologicallyExactOn (betaMap β) (Ico 0 1) := by
@@ -723,14 +828,17 @@ theorem isTopologicallyExactOn_betaMap {β : ℝ} (hβ : 1 < β) :
     ⟨hball (by rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (sub_pos.mpr hx.1)]
                exact (by linarith [hx.2] : x - x₀ < δ).trans_le (min_le_left ε (1 - x₀))),
       hx₀I.1.trans hx.1.le, hx.2.trans_le hδ⟩)⟩
+
 /-- For every $\beta > 1$, `betaMap β` is topologically mixing on $[0, 1)$. -/
 theorem isTopologicallyMixingOn_betaMap {β : ℝ} (hβ : 1 < β) :
     IsTopologicallyMixingOn (betaMap β) (Ico 0 1) :=
   (isTopologicallyExactOn_betaMap hβ).isTopologicallyMixingOn (image_betaMap_Ico hβ.le).symm.subset
+
 /-- For every $\beta > 1$, `betaMap β` is topologically transitive on $[0, 1)$. -/
 theorem isTopologicallyTransitiveOn_betaMap {β : ℝ} (hβ : 1 < β) :
     IsTopologicallyTransitiveOn (betaMap β) (Ico 0 1) :=
   (isTopologicallyMixingOn_betaMap hβ).isTopologicallyTransitiveOn
+
 lemma exists_isTopologicallyExactOn : ∃ (Z : Type) (_ : Nontrivial Z) (_ : TopologicalSpace Z)
     (T : Z → Z) (s : Set Z), IsTopologicallyExactOn T s :=
   ⟨ℝ, inferInstance, inferInstance, betaMap 2, Ico 0 1, isTopologicallyExactOn_betaMap one_lt_two⟩
@@ -742,20 +850,25 @@ open scoped ENNReal
 /-- Parry's unnormalized invariant density $\sum_{n=0}^\infty \beta^{-n} \mathbf{1}_{x < b_n}$. -/
 noncomputable def unnormParryDensity (β x : ℝ) : ℝ :=
   ∑' n : ℕ, (1 / β) ^ n * (if x < upperBetaOrbit β n then 1 else 0)
+
 lemma unnormParryDensity_def (β x : ℝ) : unnormParryDensity β x =
     ∑' n : ℕ, (1 / β) ^ n * (if x < upperBetaOrbit β n then 1 else 0) := rfl
+
 /-- For $\beta > 1$, the defining series of `unnormParryDensity β x` is summable. -/
 theorem summable_unnormParryDensity_term {β : ℝ} (hβ : 1 < β) (x : ℝ) :
     Summable (fun n : ℕ ↦ (1 / β) ^ n * (if x < upperBetaOrbit β n then 1 else 0)) :=
   .of_nonneg_of_le (fun _ ↦ mul_nonneg (by positivity) (by split_ifs <;> norm_num))
     (fun _ ↦ mul_le_of_le_one_right (by positivity) (by split_ifs <;> norm_num))
     (summable_geometric_of_lt_one (by positivity) ((div_lt_one (zero_lt_one.trans hβ)).mpr hβ))
+
 private lemma unnormParryDensity_nonneg {β : ℝ} (hβ : 0 ≤ β) (x : ℝ) :
     0 ≤ unnormParryDensity β x := tsum_nonneg fun n ↦
   mul_nonneg (pow_nonneg (div_nonneg zero_le_one hβ) n) (by split_ifs <;> norm_num)
+
 private lemma unnormParryDensity_of_one_le {β : ℝ} (hβ : 0 < β) {x : ℝ} (hx : 1 ≤ x) :
     unnormParryDensity β x = 0 := by
   simp [unnormParryDensity_def, fun n ↦ not_lt.mpr ((upperBetaOrbit_le_one hβ n).trans hx)]
+
 private lemma unnormParryDensity_zero {β : ℝ} (hβ : 1 < β) :
     unnormParryDensity β 0 = β / (β - 1) := by
   have hβ0 : 0 < β := zero_lt_one.trans hβ
@@ -764,22 +877,26 @@ private lemma unnormParryDensity_zero {β : ℝ} (hβ : 1 < β) :
       ext n; simp [upperBetaOrbit_pos hβ0 n],
     tsum_geometric_of_lt_one (by positivity) ((div_lt_one hβ0).mpr hβ)]
   field_simp [hβ0.ne', sub_ne_zero.mpr hβ.ne']
+
 /-- For $\beta > 1$, `unnormParryDensity β` is antitone on $\mathbb{R}$. -/
 theorem antitone_unnormParryDensity {β : ℝ} (hβ : 1 < β) : Antitone (unnormParryDensity β) := by
   have hβ0 : 0 < β := zero_lt_one.trans hβ; intro x y hxy
   exact (summable_unnormParryDensity_term hβ y).tsum_le_tsum (fun n ↦ mul_le_mul_of_nonneg_left
     (by split_ifs with h1 h2; exacts [le_rfl, (h2 (hxy.trans_lt h1)).elim, zero_le_one, le_rfl])
     (by positivity)) (summable_unnormParryDensity_term hβ x)
+
 /-- For $\beta > 1$ and $x < 1$, `unnormParryDensity β x` is at least $1$. -/
 theorem one_le_unnormParryDensity {β : ℝ} (hβ : 1 < β) {x : ℝ} (hx : x < 1) :
     1 ≤ unnormParryDensity β x := by
   have hβ0 : 0 < β := zero_lt_one.trans hβ; rw [unnormParryDensity_def]
   exact le_trans (by simp [hx]) ((summable_unnormParryDensity_term hβ x).le_tsum 0 fun _ _ ↦
     mul_nonneg (by positivity) (by split_ifs <;> norm_num))
+
 /-- For $\beta > 1$ and $x \ge 0$, `unnormParryDensity β x` is at most $\beta / (\beta - 1)$. -/
 theorem unnormParryDensity_le {β : ℝ} (hβ : 1 < β) {x : ℝ} (hx : 0 ≤ x) :
     unnormParryDensity β x ≤ β / (β - 1) :=
   unnormParryDensity_zero hβ ▸ antitone_unnormParryDensity hβ hx
+
 private lemma boundedVariationOn_Ico_of_antitone {f : ℝ → ℝ} (hf : Antitone f) {C : ℝ}
     (h0 : ∀ x ∈ Ico (0 : ℝ) 1, 0 ≤ f x) (hC : ∀ x ∈ Ico (0 : ℝ) 1, f x ≤ C) :
     BoundedVariationOn f (Ico 0 1) :=
@@ -787,11 +904,13 @@ private lemma boundedVariationOn_Ico_of_antitone {f : ℝ → ℝ} (hf : Antiton
     (LipschitzWith.of_dist_le_mul (K := 1) fun _ _ ↦ by simp [dist_neg_neg]).comp_boundedVariationOn
       (((hf.antitoneOn _).neg).boundedVariationOn fun x hx ↦ by
         rw [abs_neg, abs_of_nonneg (h0 x hx)]; exact hC x hx)
+
 /-- For $\beta > 1$, `unnormParryDensity β` has bounded variation on $[0, 1)$. -/
 theorem boundedVariationOn_unnormParryDensity_Ico {β : ℝ} (hβ : 1 < β) :
     BoundedVariationOn (unnormParryDensity β) (Ico 0 1) :=
   boundedVariationOn_Ico_of_antitone (antitone_unnormParryDensity hβ)
     (fun x _ ↦ unnormParryDensity_nonneg (by linarith) x) fun _ hx ↦ unnormParryDensity_le hβ hx.1
+
 /-- For $\beta > 1$, `unnormParryDensity β` is Lebesgue integrable on $[0, 1)$. -/
 theorem integrableOn_unnormParryDensity_Ico {β : ℝ} (hβ : 1 < β) :
     IntegrableOn (unnormParryDensity β) (Ico 0 1) volume :=
@@ -800,21 +919,27 @@ theorem integrableOn_unnormParryDensity_Ico {β : ℝ} (hβ : 1 < β) :
     ((ae_restrict_mem measurableSet_Ico).mono fun x hx ↦ by
       rw [Real.norm_of_nonneg (unnormParryDensity_nonneg (by linarith) x)]
       exact unnormParryDensity_le hβ hx.1)
+
 /-- Lebesgue integral of `unnormParryDensity β` over $[0, 1)$, normalizing Parry's density. -/
 noncomputable def parryNormConst (β : ℝ) : ℝ := ∫ x in Ico 0 1, unnormParryDensity β x
+
 lemma parryNormConst_def (β : ℝ) : parryNormConst β = ∫ x in Ico 0 1, unnormParryDensity β x := rfl
+
 /-- For $\beta > 1$, `parryNormConst β` is at least $1$. -/
 theorem one_le_parryNormConst {β : ℝ} (hβ : 1 < β) : 1 ≤ parryNormConst β := by
   simpa [parryNormConst_def, Real.volume_real_Ico] using setIntegral_mono_on
     (integrableOn_const (by simp)) (integrableOn_unnormParryDensity_Ico hβ) measurableSet_Ico
     fun _ hx ↦ one_le_unnormParryDensity hβ hx.2
+
 /-- For $\beta > 1$, `parryNormConst β` is at most $\beta / (\beta - 1)$. -/
 theorem parryNormConst_le {β : ℝ} (hβ : 1 < β) : parryNormConst β ≤ β / (β - 1) := by
   simpa [parryNormConst_def, Real.volume_real_Ico] using setIntegral_mono_on
     (integrableOn_unnormParryDensity_Ico hβ) (integrableOn_const (by simp)) measurableSet_Ico
     fun _ hx ↦ unnormParryDensity_le hβ hx.1
+
 private lemma parryNormConst_pos {β : ℝ} (hβ : 1 < β) : 0 < parryNormConst β :=
   zero_lt_one.trans_le (one_le_parryNormConst hβ)
+
 private lemma sum_ite_div_lt_eq_ceil_sub_one_add {β y x : ℝ} (hβ : 0 < β) (hy : y ∈ Ioc 0 1)
     (hx : x ∈ Ico 0 1) : (∑ k : Fin ⌈β⌉₊, if (x + (k : ℝ)) / β < y then (1 : ℝ) else 0) =
       ((⌈β * y⌉₊ - 1 : ℕ) : ℝ) + (if x < upperBetaMap β y then 1 else 0) := by
@@ -834,6 +959,7 @@ private lemma sum_ite_div_lt_eq_ceil_sub_one_add {β y x : ℝ} (hβ : 0 < β) (
   have htop : ((x + (d : ℝ)) / β < y) ↔ (x < upperBetaMap β y) := by
     rw [div_lt_iff₀' hβ, upperBetaMap_apply]; dsimp [d]; constructor <;> intro h <;> linarith
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one, htop, d]
+
 /-- Perron–Frobenius fixed-point identity for `unnormParryDensity β` on $[0, 1)$. -/
 theorem perronFrobenius_unnormParryDensity {β : ℝ} (hβ : 1 < β) {x : ℝ} (hx : x ∈ Ico 0 1) :
     ∑ k : Fin (Nat.ceil β), (if (x + (k : ℝ)) / β < 1 then
@@ -868,15 +994,20 @@ theorem perronFrobenius_unnormParryDensity {β : ℝ} (hβ : 1 < β) {x : ℝ} (
         rw [pow_succ', mul_comm (1 / β), mul_assoc, one_div_mul_cancel hβ0.ne', mul_one]]
   simp_rw [hterm]; rw [(hgs.sub hg1).tsum_add hf1, hgs.tsum_sub hg1, hgs.tsum_eq_zero_add,
     hfs.tsum_eq_zero_add, show g 0 = 1 by simp [g], show f 0 = 1 by simp [f, hx.2]]; ring
+
 /-- Parry's normalized density, dividing `unnormParryDensity β x` by `parryNormConst β`. -/
 noncomputable def parryDensity (β x : ℝ) : ℝ := unnormParryDensity β x / parryNormConst β
+
 lemma parryDensity_def (β x : ℝ) :
     parryDensity β x = unnormParryDensity β x / parryNormConst β := rfl
+
 private lemma parryDensity_nonneg {β : ℝ} (hβ : 1 < β) (x : ℝ) : 0 ≤ parryDensity β x :=
   div_nonneg (unnormParryDensity_nonneg (zero_lt_one.trans hβ).le x) (parryNormConst_pos hβ).le
+
 /-- For $\beta > 1$, `parryDensity β` is antitone on $\mathbb{R}$. -/
 theorem antitone_parryDensity {β : ℝ} (hβ : 1 < β) : Antitone (parryDensity β) := fun _ _ hxy ↦
   div_le_div_of_nonneg_right (antitone_unnormParryDensity hβ hxy) (parryNormConst_pos hβ).le
+
 /-- For $\beta > 1$ and $x \in [0, 1)$, `parryDensity β x` is at least $(\beta - 1) / \beta$. -/
 theorem le_parryDensity_of_mem_Ico {β : ℝ} (hβ : 1 < β) {x : ℝ} (hx : x ∈ Ico 0 1) :
     (β - 1) / β ≤ parryDensity β x := by
@@ -884,27 +1015,33 @@ theorem le_parryDensity_of_mem_Ico {β : ℝ} (hβ : 1 < β) {x : ℝ} (hx : x �
   rw [show (β - 1) / β = 1 / (β / (β - 1)) by field_simp [hβ0.ne', hsub.ne'], parryDensity_def]
   exact div_le_div₀ (unnormParryDensity_nonneg hβ0.le x) (one_le_unnormParryDensity hβ hx.2)
     (parryNormConst_pos hβ) (parryNormConst_le hβ)
+
 lemma parryDensity_pos_of_mem_Ico {β : ℝ} (hβ : 1 < β) {x : ℝ} (hx : x ∈ Ico 0 1) :
     0 < parryDensity β x :=
   (div_pos (sub_pos.mpr hβ) (zero_lt_one.trans hβ)).trans_le (le_parryDensity_of_mem_Ico hβ hx)
+
 /-- For $\beta > 1$ and $x \ge 0$, `parryDensity β x` is at most $\beta / (\beta - 1)$. -/
 theorem parryDensity_le {β : ℝ} (hβ : 1 < β) {x : ℝ} (hx : 0 ≤ x) :
     parryDensity β x ≤ β / (β - 1) :=
   parryDensity_def β x ▸ (div_le_self (unnormParryDensity_nonneg (zero_lt_one.trans hβ).le x)
     (one_le_parryNormConst hβ)).trans (unnormParryDensity_le hβ hx)
+
 /-- For $\beta > 1$, `parryDensity β` has bounded variation on $[0, 1)$. -/
 theorem boundedVariationOn_parryDensity_Ico {β : ℝ} (hβ : 1 < β) :
     BoundedVariationOn (parryDensity β) (Ico 0 1) :=
   boundedVariationOn_Ico_of_antitone (antitone_parryDensity hβ)
     (fun x _ ↦ parryDensity_nonneg hβ x) fun _ hx ↦ parryDensity_le hβ hx.1
+
 /-- Lebesgue integrability of `parryDensity β` on $[0, 1)$ for $\beta > 1$. -/
 theorem integrableOn_parryDensity_Ico {β : ℝ} (hβ : 1 < β) :
     IntegrableOn (parryDensity β) (Ico 0 1) volume :=
   (integrableOn_unnormParryDensity_Ico hβ).div_const (parryNormConst β)
+
 /-- For $\beta > 1$, the Lebesgue integral of `parryDensity β` over $[0, 1)$ equals $1$. -/
 theorem setIntegral_parryDensity_Ico {β : ℝ} (hβ : 1 < β) :
     ∫ x in Ico 0 1, parryDensity β x = 1 := by
   simp [parryDensity_def, integral_div, ← parryNormConst_def, (parryNormConst_pos hβ).ne']
+
 /-- Perron–Frobenius fixed-point identity for `parryDensity β` on $[0, 1)$. -/
 theorem perronFrobenius_parryDensity {β : ℝ} (hβ : 1 < β) {x : ℝ} (hx : x ∈ Ico 0 1) :
     ∑ k : Fin (Nat.ceil β), (if (x + (k : ℝ)) / β < 1 then
@@ -914,23 +1051,28 @@ theorem perronFrobenius_parryDensity {β : ℝ} (hβ : 1 < β) {x : ℝ} (hx : x
       (if (x + (k : ℝ)) / β < 1 then (1 / β) * unnormParryDensity β ((x + (k : ℝ)) / β) else 0) /
         parryNormConst β := by split_ifs <;> simp [parryDensity_def, mul_div_assoc]
   simp_rw [heq, ← Finset.sum_div, perronFrobenius_unnormParryDensity hβ hx, parryDensity_def]
+
 /-- Parry's measure on $\mathbb{R}$, supported on $[0, 1)$ with density `parryDensity β`. -/
 noncomputable def parryMeasure (β : ℝ) : Measure ℝ :=
   (volume.restrict (Ico 0 1)).withDensity fun x ↦ ENNReal.ofReal (parryDensity β x)
+
 lemma parryMeasure_def (β : ℝ) : parryMeasure β =
     (volume.restrict (Ico 0 1)).withDensity fun x ↦ ENNReal.ofReal (parryDensity β x) := rfl
+
 /-- For $\beta > 1$, `parryMeasure β` is a probability measure on $\mathbb{R}$. -/
 theorem isProbabilityMeasure_parryMeasure {β : ℝ} (hβ : 1 < β) :
     IsProbabilityMeasure (parryMeasure β) := ⟨by
   rw [parryMeasure_def, withDensity_apply _ .univ, Measure.restrict_univ,
     ← ofReal_integral_eq_lintegral_ofReal (integrableOn_parryDensity_Ico hβ)
       (.of_forall fun x ↦ parryDensity_nonneg hβ x), setIntegral_parryDensity_Ico hβ]; simp⟩
+
 private lemma measurable_pfBranchTerm {β : ℝ} (hβ : 1 < β) (k : ℕ) :
     Measurable fun x : ℝ ↦ ENNReal.ofReal
       (if (x + (k : ℝ)) / β < 1 then (1 / β) * parryDensity β ((x + (k : ℝ)) / β) else 0) :=
   (Measurable.ite (measurableSet_lt ((measurable_id.add measurable_const).div_const β)
     measurable_const) (measurable_const.mul ((antitone_parryDensity hβ).measurable.comp
       ((measurable_id.add measurable_const).div_const β))) measurable_const).ennreal_ofReal
+
 private lemma setLIntegral_betaBranch_preimage {β : ℝ} (hβ : 1 < β) {B : Set ℝ}
     (hB : MeasurableSet B) (hBI : B ⊆ Ico 0 1) (k : ℕ) :
     (∫⁻ y in (betaMap β ⁻¹' B) ∩ betaBranch β k, ENNReal.ofReal (parryDensity β y) ∂volume) =
@@ -967,6 +1109,7 @@ private lemma setLIntegral_betaBranch_preimage {β : ℝ} (hβ : 1 < β) {B : Se
       by simpa [sub_eq_add_neg] using lintegral_add_right_eq_self gk (-k),
     ← mul_assoc, ← ENNReal.ofReal_mul hβ0.le, mul_inv_cancel₀ hβ0.ne', ENNReal.ofReal_one, one_mul,
     lintegral_indicator hB]
+
 /-- Parry's theorem: for every $\beta > 1$, `betaMap β` is measure-preserving with respect to
 `parryMeasure β`. -/
 theorem measurePreserving_betaMap_parryMeasure {β : ℝ} (hβ : 1 < β) :
@@ -993,6 +1136,7 @@ theorem measurePreserving_betaMap_parryMeasure {β : ℝ} (hβ : 1 < β) :
   refine setLIntegral_congr_fun hB fun x hxB ↦ ?_; rw [← ENNReal.ofReal_sum_of_nonneg fun k _ ↦ by
       split_ifs; exacts [mul_nonneg (by positivity) (parryDensity_nonneg hβ _), le_rfl],
     perronFrobenius_parryDensity hβ hxB.2]
+
 lemma parryDensity_natCast_of_mem_Ico {m : ℕ} (hm : 2 ≤ m) {x : ℝ} (hx : x ∈ Ico 0 1) :
     parryDensity (m : ℝ) x = 1 := by
   have hc : ∀ y ∈ Ico (0 : ℝ) 1, unnormParryDensity m y = unnormParryDensity m 0 := fun y hy ↦ by
@@ -1001,6 +1145,7 @@ lemma parryDensity_natCast_of_mem_Ico {m : ℕ} (hm : 2 ≤ m) {x : ℝ} (hx : x
   rw [parryDensity_def, hc x hx, ← show parryNormConst m = unnormParryDensity m 0 by
     simp [parryNormConst_def, setIntegral_congr_fun measurableSet_Ico hc, Real.volume_real_Ico],
     div_self (parryNormConst_pos (by exact_mod_cast hm)).ne']
+
 /-- For every integer $m \ge 2$, `parryMeasure m` coincides with Lebesgue measure on $[0, 1)$. -/
 theorem parryMeasure_natCast {m : ℕ} (hm : 2 ≤ m) :
     parryMeasure (m : ℝ) = volume.restrict (Ico (0 : ℝ) 1) := by

@@ -87,25 +87,38 @@ section Algebra
 variable {m n : ℕ}
 
 instance instZero : Zero (PdePointVectorField m n) := ⟨⟨0, 0⟩⟩
+
 instance instAdd : Add (PdePointVectorField m n) :=
   ⟨fun V W ↦ ⟨V.xi + W.xi, V.phi + W.phi⟩⟩
+
 instance instNeg : Neg (PdePointVectorField m n) := ⟨fun V ↦ ⟨-V.xi, -V.phi⟩⟩
+
 instance instSub : Sub (PdePointVectorField m n) :=
   ⟨fun V W ↦ ⟨V.xi - W.xi, V.phi - W.phi⟩⟩
+
 instance instSMul : SMul ℝ (PdePointVectorField m n) :=
   ⟨fun c V ↦ ⟨c • V.xi, c • V.phi⟩⟩
 
 section SimpFields
 variable (c : ℝ) (V W : PdePointVectorField m n) (x : Fin m → ℝ) (u : Fin n → ℝ)
 @[simp] theorem zero_xi : (0 : PdePointVectorField m n).xi x u = 0 := rfl
+
 @[simp] theorem zero_phi : (0 : PdePointVectorField m n).phi x u = 0 := rfl
+
 @[simp] theorem add_xi : (V + W).xi x u = V.xi x u + W.xi x u := rfl
+
 @[simp] theorem add_phi : (V + W).phi x u = V.phi x u + W.phi x u := rfl
+
 @[simp] theorem neg_xi : (-V).xi x u = -V.xi x u := rfl
+
 @[simp] theorem neg_phi : (-V).phi x u = -V.phi x u := rfl
+
 @[simp] theorem sub_xi : (V - W).xi x u = V.xi x u - W.xi x u := rfl
+
 @[simp] theorem sub_phi : (V - W).phi x u = V.phi x u - W.phi x u := rfl
+
 @[simp] theorem smul_xi : (c • V).xi x u = c • V.xi x u := rfl
+
 @[simp] theorem smul_phi : (c • V).phi x u = c • V.phi x u := rfl
 end SimpFields
 
@@ -157,14 +170,19 @@ instance instModule : Module ℝ (PdePointVectorField m n) where
 
 @[simp] theorem indepBasis_xi (i : Fin m) (x : Fin m → ℝ) (u : Fin n → ℝ) :
     (indepBasis (n := n) i).xi x u = Pi.single i 1 := rfl
+
 @[simp] theorem indepBasis_phi (i : Fin m) (x : Fin m → ℝ) (u : Fin n → ℝ) :
     (indepBasis (n := n) i).phi x u = 0 := rfl
+
 @[simp] theorem depBasis_xi (α : Fin n) (x : Fin m → ℝ) (u : Fin n → ℝ) :
     (depBasis (m := m) α).xi x u = 0 := rfl
+
 @[simp] theorem depBasis_phi (α : Fin n) (x : Fin m → ℝ) (u : Fin n → ℝ) :
     (depBasis (m := m) α).phi x u = Pi.single α 1 := rfl
+
 @[simp] theorem vertical_xi (W : (Fin m → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (x : Fin m → ℝ) (u : Fin n → ℝ) : (vertical W).xi x u = 0 := rfl
+
 @[simp] theorem vertical_phi (W : (Fin m → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (x : Fin m → ℝ) (u : Fin n → ℝ) : (vertical W).phi x u = W x u := rfl
 
@@ -197,16 +215,21 @@ variable (c : ℝ) (V W : PdePointVectorField m n) (F : (Fin m → ℝ) × (Fin 
   (x : Fin m → ℝ) (u : Fin n → ℝ)
 @[simp] theorem actionBase_zero_left : (0 : PdePointVectorField m n).actionBase F x u = 0 := by
   rw [actionBase_def, zero_xi, zero_phi]; exact map_zero _
+
 @[simp] theorem actionBase_add_left :
     (V + W).actionBase F x u = V.actionBase F x u + W.actionBase F x u := by
   simp only [actionBase_def, add_xi, add_phi, ← Prod.mk_add_mk, map_add]
+
 @[simp] theorem actionBase_smul_left :
     (c • V).actionBase F x u = c * V.actionBase F x u := by
   simp only [actionBase_def, smul_xi, smul_phi, ← Prod.smul_mk, map_smul, smul_eq_mul]
+
 @[simp] theorem actionBase_zero_right :
     V.actionBase (0 : (Fin m → ℝ) × (Fin n → ℝ) → ℝ) x u = 0 := by simp [actionBase_def]
+
 @[simp] theorem actionBase_const_right :
     V.actionBase (fun _ : (Fin m → ℝ) × (Fin n → ℝ) ↦ c) x u = 0 := by simp [actionBase_def]
+
 @[simp] theorem actionBase_smul_right :
     V.actionBase (fun p ↦ c * F p) x u = c * V.actionBase F x u := by
   rw [actionBase_def, actionBase_def]
@@ -242,18 +265,25 @@ variable (c : ℝ) (V W : PdePointVectorField m n) (x : Fin m → ℝ) (u : Fin 
 @[simp] theorem lieBracket_xi : (V.lieBracket W).xi x u i =
     V.actionBase (fun p ↦ W.xi p.1 p.2 i) x u -
       W.actionBase (fun p ↦ V.xi p.1 p.2 i) x u := rfl
+
 @[simp] theorem lieBracket_phi : (V.lieBracket W).phi x u α =
     V.actionBase (fun p ↦ W.phi p.1 p.2 α) x u -
       W.actionBase (fun p ↦ V.phi p.1 p.2 α) x u := rfl
+
 /-- Skew-symmetry of the Lie bracket: `[V, W] = -[W, V]`. -/
 theorem lieBracket_skew : V.lieBracket W = -(W.lieBracket V) := by ext x u <;> simp [neg_sub]
+
 @[simp] theorem lieBracket_self : V.lieBracket V = 0 := by ext x u <;> simp
+
 @[simp] theorem lieBracket_zero_left : (0 : PdePointVectorField m n).lieBracket W = 0 := by
   ext x u <;> simp
+
 @[simp] theorem lieBracket_zero_right : V.lieBracket 0 = 0 := by
   rw [lieBracket_skew, lieBracket_zero_left, neg_zero]
+
 @[simp] theorem lieBracket_smul_left : (c • V).lieBracket W = c • (V.lieBracket W) := by
   ext x u <;> simp [mul_sub]
+
 @[simp] theorem lieBracket_smul_right : V.lieBracket (c • W) = c • (V.lieBracket W) := by
   rw [lieBracket_skew, lieBracket_smul_left, ← smul_neg, ← lieBracket_skew]
 end LieSimp
@@ -811,18 +841,22 @@ variable (c : ℝ) (V : PdePointVectorField m n) (r : ℕ) (Φ : JetPoint m n r 
     (0 : PdePointVectorField m n).prolongAction r Φ w = 0 := by
   have hc : (fun J α ↦ (0 : PdePointVectorField m n).prolongCoeff r w J α) = 0 := by ext; simp
   rw [prolongAction_def, zero_xi, hc]; exact map_zero _
+
 /-- The prolongation action on the zero function vanishes. -/
 @[simp] theorem prolongAction_zero_right :
     V.prolongAction r (0 : JetPoint m n r → ℝ) w = 0 := by simp [prolongAction_def]
+
 /-- The prolongation action on a constant function vanishes. -/
 @[simp] theorem prolongAction_const :
     V.prolongAction r (fun _ : JetPoint m n r ↦ c) w = 0 := by simp [prolongAction_def]
+
 /-- Left scalar homogeneity of the prolongation action. -/
 @[simp] theorem prolongAction_smul_left :
     (c • V).prolongAction r Φ w = c * V.prolongAction r Φ w := by
   have hc : (fun J α ↦ (c • V).prolongCoeff r w J α) =
       c • fun J α ↦ V.prolongCoeff r w J α := by ext; simp [smul_eq_mul]
   rw [prolongAction_def, prolongAction_def, smul_xi, hc, ← Prod.smul_mk, map_smul, smul_eq_mul]
+
 /-- Right scalar homogeneity of the prolongation action. -/
 @[simp] theorem prolongAction_smul_right :
     V.prolongAction r (fun z ↦ c * Φ z) w = c * V.prolongAction r Φ w := by

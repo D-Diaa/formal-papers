@@ -69,10 +69,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- `V` has exact `k`-dimensional density `θ ≥ 0` at `x` if `varifoldVolumeRatio k V x r → θ`. -/
 def HasExactVarifoldDensityAt (k : ℕ) (V : Measure (E × (E →L[ℝ] E))) (x : E) (θ : ℝ) : Prop :=
   0 ≤ θ ∧ Tendsto (fun r ↦ varifoldVolumeRatio k V x r) (𝓝[>] 0) (𝓝 (ENNReal.ofReal θ))
+
 /-- `V` is unit-multiplicity on `Ω` if it is integral on `Ω` with exact density `1` `‖V‖`-a.e. -/
 def IsUnitMultiplicityVarifoldOn [BorelSpace E] (k : ℕ) (Ω : Set E)
     (V : Measure (E × (E →L[ℝ] E))) : Prop :=
   IsIntegralVarifoldOn k Ω V ∧ ∀ᵐ x ∂varifoldWeight k V, HasExactVarifoldDensityAt k V x 1
+
 /-- `V` has `L^p` generalized mean curvature `H : E → E` on `ball x₀ R ⊆ Ω`. -/
 def HasLpMeanCurvatureOnBall (k : ℕ) (Ω : Set E) (V : Measure (E × (E →L[ℝ] E)))
     (p : ℝ) (x₀ : E) (R : ℝ) (H : E → E) : Prop :=
@@ -87,19 +89,25 @@ variable (k : ℕ) (V : Measure (E × (E →L[ℝ] E))) (p : ℝ) (x₀ : E) (R 
 /-- Scale-invariant `L^p` mean-curvature norm `R^(1 - k/p) * ‖H‖_{L^p(ball x₀ R, ‖V‖)}`. -/
 @[expose] noncomputable def allardMeanCurvatureScale : ℝ := R ^ (1 - (k : ℝ) / p) *
   (eLpNorm H (ENNReal.ofReal p) ((varifoldWeight k V).restrict (ball x₀ R))).toReal
+
 /-- Nonnegative normalized mass excess `(Θ^k_V(x₀, R) - 1)_+`. -/
 @[expose] noncomputable def allardMassExcess : ℝ := max (varifoldRealVolumeRatio k V x₀ R - 1) 0
+
 theorem allardMeanCurvatureScale_def : allardMeanCurvatureScale k V p x₀ R H =
     R ^ (1 - (k : ℝ) / p) *
       (eLpNorm H (ENNReal.ofReal p) ((varifoldWeight k V).restrict (ball x₀ R))).toReal := rfl
+
 theorem allardMassExcess_def :
     allardMassExcess k V x₀ R = max (varifoldRealVolumeRatio k V x₀ R - 1) 0 := rfl
+
 /-- Nonnegativity of `allardMeanCurvatureScale` for `0 ≤ R`. -/
 theorem allardMeanCurvatureScale_nonneg {R : ℝ} (hR : 0 ≤ R) :
     0 ≤ allardMeanCurvatureScale k V p x₀ R H :=
   mul_nonneg (Real.rpow_nonneg hR _) ENNReal.toReal_nonneg
+
 @[simp] theorem allardMeanCurvatureScale_zero : allardMeanCurvatureScale k V p x₀ R 0 = 0 := by
   simp [allardMeanCurvatureScale_def]
+
 /-- Nonnegativity of `allardMassExcess`. -/
 theorem allardMassExcess_nonneg : 0 ≤ allardMassExcess k V x₀ R := le_max_right _ 0
 end ExplicitScale
@@ -110,10 +118,12 @@ variable {k : ℕ} {Ω : Set E} {V : Measure (E × (E →L[ℝ] E))} {x x₀ : E
 @[grind =] theorem hasExactVarifoldDensityAt_iff : HasExactVarifoldDensityAt k V x θ ↔
     0 ≤ θ ∧ Tendsto (fun r ↦ varifoldVolumeRatio k V x r) (𝓝[>] 0) (𝓝 (ENNReal.ofReal θ)) :=
   Iff.rfl
+
 @[grind =] theorem isUnitMultiplicityVarifoldOn_iff [BorelSpace E] :
     IsUnitMultiplicityVarifoldOn k Ω V ↔
       IsIntegralVarifoldOn k Ω V ∧ ∀ᵐ y ∂varifoldWeight k V, HasExactVarifoldDensityAt k V y 1 :=
   Iff.rfl
+
 @[grind =] theorem hasLpMeanCurvatureOnBall_iff :
     HasLpMeanCurvatureOnBall k Ω V p x₀ R H ↔ ball x₀ R ⊆ Ω ∧
       (∀ ⦃X : E → E⦄, IsC1CompactlySupportedOn (ball x₀ R) X →
@@ -125,11 +135,13 @@ variable {k : ℕ} {Ω : Set E} {V : Measure (E × (E →L[ℝ] E))} {x x₀ : E
 theorem HasExactVarifoldDensityAt.varifoldLowerDensity_eq (h : HasExactVarifoldDensityAt k V x θ) :
     varifoldLowerDensity k V x = ENNReal.ofReal θ := by
   rw [varifoldLowerDensity_def]; exact h.2.liminf_eq
+
 /-- Uniqueness of the exact `k`-dimensional varifold density at `x`. -/
 theorem HasExactVarifoldDensityAt.unique (h₁ : HasExactVarifoldDensityAt k V x θ₁)
     (h₂ : HasExactVarifoldDensityAt k V x θ₂) : θ₁ = θ₂ :=
   (ENNReal.ofReal_eq_ofReal_iff h₁.1 h₂.1).mp
     (h₁.varifoldLowerDensity_eq.symm.trans h₂.varifoldLowerDensity_eq)
+
 /-- Scaling a varifold by `c : ℝ≥0` multiplies its exact density by `(c : ℝ)`. -/
 theorem HasExactVarifoldDensityAt.smul (c : ℝ≥0) (h : HasExactVarifoldDensityAt k V x θ) :
     HasExactVarifoldDensityAt k (c • V) x ((c : ℝ) * θ) := by
@@ -140,15 +152,18 @@ theorem HasExactVarifoldDensityAt.smul (c : ℝ≥0) (h : HasExactVarifoldDensit
       ENNReal.smul_def, smul_eq_mul, div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
   rw [hmul, ENNReal.ofReal_mul (NNReal.coe_nonneg c), ENNReal.ofReal_coe_nnreal]
   exact ENNReal.Tendsto.const_mul h.2 (Or.inr ENNReal.coe_ne_top)
+
 /-- Every unit-multiplicity `k`-varifold on `Ω` is integral on `Ω`. -/
 theorem IsUnitMultiplicityVarifoldOn.isIntegralVarifoldOn [BorelSpace E]
     (hV : IsUnitMultiplicityVarifoldOn k Ω V) : IsIntegralVarifoldOn k Ω V := hV.1
+
 /-- Every stationary `k`-varifold on `Ω` has `L^p` generalized mean curvature `0` on `ball x₀ R`. -/
 theorem hasLpMeanCurvatureOnBall_zero_of_isStationaryVarifoldOn (hV : IsStationaryVarifoldOn k Ω V)
     (p : ℝ) (hball : ball x₀ R ⊆ Ω) : HasLpMeanCurvatureOnBall k Ω V p x₀ R 0 :=
   hasLpMeanCurvatureOnBall_iff.mpr ⟨hball, fun _ hX ↦ ⟨by simp, by
     simp [(isStationaryVarifoldOn_iff.mp hV).2
       (isC1CompactlySupportedOn_iff.mpr ⟨hX.1, hX.2.1, hX.2.2.trans hball⟩)]⟩, MemLp.zero⟩
+
 /-- Shrinking the radius `R ≤ R₀` preserves `HasLpMeanCurvatureOnBall`. -/
 theorem HasLpMeanCurvatureOnBall.mono_radius [BorelSpace E]
     (hH : HasLpMeanCurvatureOnBall k Ω V p x₀ R₀ H) (hR : R ≤ R₀) :
@@ -271,6 +286,7 @@ private noncomputable def euclideanTangentialProj (n k : ℕ) :
     map_add' := fun _ _ ↦ by ext j; simp only [PiLp.add_apply]; split_ifs <;> simp
     map_smul' := fun _ _ ↦ by
       ext j; simp only [PiLp.smul_apply, RingHom.id_apply]; split_ifs <;> simp }
+
 private noncomputable def euclideanNormalProj (n k : ℕ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin (n - k)) := LinearMap.toContinuousLinearMap
   { toFun := fun w ↦ WithLp.toLp 2 fun j : Fin (n - k) ↦
@@ -278,6 +294,7 @@ private noncomputable def euclideanNormalProj (n k : ℕ) :
     map_add' := fun _ _ ↦ by ext j; simp only [PiLp.add_apply]; split_ifs <;> simp
     map_smul' := fun _ _ ↦ by
       ext j; simp only [PiLp.smul_apply, RingHom.id_apply]; split_ifs <;> simp }
+
 /-- Orthogonal direct-sum assembly `ℝ^k × ℝ^{n - k} →L[ℝ] ℝ^n`. -/
 @[expose] noncomputable def euclideanOrthogonalSplit (n k : ℕ) :
     (EuclideanSpace ℝ (Fin k) × EuclideanSpace ℝ (Fin (n - k))) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
@@ -289,16 +306,20 @@ private noncomputable def euclideanNormalProj (n k : ℕ) :
       map_smul' := fun _ _ ↦ by
         ext i; simp only [Prod.smul_fst, Prod.smul_snd, PiLp.smul_apply, RingHom.id_apply]
         split_ifs <;> simp }
+
 @[simp] theorem euclideanOrthogonalSplit_apply (n k : ℕ)
     (p : EuclideanSpace ℝ (Fin k) × EuclideanSpace ℝ (Fin (n - k))) (i : Fin n) :
     euclideanOrthogonalSplit n k p i = if h : i.val < k then p.1 ⟨i.val, h⟩
       else if h' : i.val - k < n - k then p.2 ⟨i.val - k, h'⟩ else 0 := rfl
+
 private lemma euclideanTangentialProj_orthogonalSplit {n k : ℕ} (hkn : k ≤ n) (y z) :
     euclideanTangentialProj n k (euclideanOrthogonalSplit n k (y, z)) = y := by
   ext j; simp [euclideanTangentialProj, lt_of_lt_of_le j.isLt hkn]
+
 private lemma euclideanNormalProj_orthogonalSplit {n k : ℕ} (hkn : k ≤ n) (y z) :
     euclideanNormalProj n k (euclideanOrthogonalSplit n k (y, z)) = z := by
   ext j; simp [euclideanNormalProj, show k + j.val < n by omega]
+
 private lemma euclideanOrthogonalSplit_proj_eq {n k : ℕ} (hkn : k ≤ n) (w) :
     euclideanOrthogonalSplit n k
       (euclideanTangentialProj n k w, euclideanNormalProj n k w) = w := by
@@ -306,6 +327,7 @@ private lemma euclideanOrthogonalSplit_proj_eq {n k : ℕ} (hkn : k ≤ n) (w) :
   · simp [euclideanTangentialProj, hi]
   · simp [euclideanNormalProj, hi,
       show i.val - k < n - k by omega, show k + (i.val - k) = i.val by omega]
+
 private lemma norm_euclideanTangentialProj_le {n k : ℕ} (hkn : k ≤ n) (w) :
     ‖euclideanTangentialProj n k w‖ ≤ ‖w‖ := by
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.norm_sq_eq,
@@ -324,8 +346,10 @@ def coordPlaneSubmodule (n k : ℕ) : Submodule ℝ (EuclideanSpace ℝ (Fin n))
   add_mem' ha hb i hi := by simp [ha i hi, hb i hi]
   zero_mem' _ _ := by simp
   smul_mem' _ _ ha i hi := by simp [ha i hi]
+
 @[grind =] theorem mem_coordPlaneSubmodule_iff {n k : ℕ} {w : EuclideanSpace ℝ (Fin n)} :
     w ∈ coordPlaneSubmodule n k ↔ ∀ i : Fin n, k ≤ i.val → w i = 0 := Iff.rfl
+
 /-- For `k ≤ n`, `coordPlaneSubmodule n k` has dimension `k`. -/
 theorem finrank_coordPlaneSubmodule {n k : ℕ} (hkn : k ≤ n) :
     Module.finrank ℝ (coordPlaneSubmodule n k) = k := by
@@ -352,6 +376,7 @@ def IsSmoothEmbeddedSubmanifoldIn {n : ℕ} (k : ℕ) (W S : Set (EuclideanSpace
     IsOpen O ∧ IsOpen O' ∧ x ∈ O ∧ O ⊆ W ∧ ContDiffOn ℝ ∞ ψ O ∧ ContDiffOn ℝ ∞ ψ' O' ∧
     MapsTo ψ O O' ∧ MapsTo ψ' O' O ∧ (∀ y ∈ O, ψ' (ψ y) = y) ∧ (∀ z ∈ O', ψ (ψ' z) = z) ∧
     (∀ y ∈ O, y ∈ S ↔ ∀ i : Fin n, k ≤ i.val → ψ y i = 0)
+
 @[grind =] theorem isSmoothEmbeddedSubmanifoldIn_iff {n k : ℕ}
     {W S : Set (EuclideanSpace ℝ (Fin n))} :
     IsSmoothEmbeddedSubmanifoldIn k W S ↔
@@ -370,14 +395,17 @@ variable {n : ℕ} (k : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin n)))
 noncomputable def varifoldRegularSet : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | x ∈ (varifoldWeight k V).support ∧ x ∈ Ω ∧
     ∃ W, x ∈ W ∧ W ⊆ Ω ∧ IsSmoothEmbeddedSubmanifoldIn k W (varifoldWeight k V).support}
+
 /-- Unit-density smooth regular locus `Reg_1(V) ⊆ Reg(V)`. -/
 noncomputable def varifoldUnitDensityRegularSet : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | x ∈ (varifoldWeight k V).support ∧ x ∈ Ω ∧
     ∃ W, x ∈ W ∧ W ⊆ Ω ∧ IsSmoothEmbeddedSubmanifoldIn k W (varifoldWeight k V).support ∧
       ∀ y ∈ (varifoldWeight k V).support ∩ W, HasExactVarifoldDensityAt k V y 1}
+
 /-- Interior singular set `Sing(V) = (spt‖V‖ ∩ Ω) \ Reg(V)`. -/
 noncomputable def varifoldSingularSet : Set (EuclideanSpace ℝ (Fin n)) :=
   ((varifoldWeight k V).support ∩ Ω) \ varifoldRegularSet k Ω V
+
 /-- `Reg_1(V)` is open in the subspace topology of `spt‖V‖`. -/
 theorem isOpen_preimage_varifoldUnitDensityRegularSet :
     IsOpen ((Subtype.val : ↥(varifoldWeight k V).support → EuclideanSpace ℝ (Fin n)) ⁻¹'
@@ -391,10 +419,12 @@ theorem isOpen_preimage_varifoldUnitDensityRegularSet :
   ext ⟨x, hxS⟩; simp only [mem_preimage, mem_iUnion]
   exact ⟨fun ⟨W, hWΩ, hsm, hdens, hxW⟩ ↦ ⟨hxS, hWΩ hxW, W, hxW, hWΩ, hsm, hdens⟩,
     fun ⟨_, _, W, hxW, hWΩ, hsm, hdens⟩ ↦ ⟨W, hWΩ, hsm, hdens, hxW⟩⟩
+
 /-- `Reg_1(V) ⊆ Reg(V)`. -/
 theorem varifoldUnitDensityRegularSet_subset_varifoldRegularSet :
     varifoldUnitDensityRegularSet k Ω V ⊆ varifoldRegularSet k Ω V := by
   rintro x ⟨hxS, hxΩ, W, hxW, hWΩ, hsm, _⟩; exact ⟨hxS, hxΩ, W, hxW, hWΩ, hsm⟩
+
 /-- `Reg(V)` and `Sing(V)` partition `spt‖V‖ ∩ Ω`. -/
 @[simp] theorem varifoldRegularSet_union_varifoldSingularSet :
     varifoldRegularSet k Ω V ∪ varifoldSingularSet k Ω V = (varifoldWeight k V).support ∩ Ω :=
@@ -428,13 +458,16 @@ variable {n k : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
 @[grind =] theorem mem_varifoldRegularSet_iff {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ varifoldRegularSet k Ω V ↔ x ∈ (varifoldWeight k V).support ∧ x ∈ Ω ∧
       ∃ W, x ∈ W ∧ W ⊆ Ω ∧ IsSmoothEmbeddedSubmanifoldIn k W (varifoldWeight k V).support := Iff.rfl
+
 @[grind =] theorem mem_varifoldUnitDensityRegularSet_iff {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ varifoldUnitDensityRegularSet k Ω V ↔ x ∈ (varifoldWeight k V).support ∧ x ∈ Ω ∧
       ∃ W, x ∈ W ∧ W ⊆ Ω ∧ IsSmoothEmbeddedSubmanifoldIn k W (varifoldWeight k V).support ∧
         ∀ y ∈ (varifoldWeight k V).support ∩ W, HasExactVarifoldDensityAt k V y 1 := Iff.rfl
+
 @[grind =] theorem mem_varifoldSingularSet_iff {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ varifoldSingularSet k Ω V ↔
       (x ∈ (varifoldWeight k V).support ∧ x ∈ Ω) ∧ x ∉ varifoldRegularSet k Ω V := Iff.rfl
+
 @[grind =] theorem isAllardGraphOn_iff {p : ℝ} {x₀ : EuclideanSpace ℝ (Fin n)} {R γ C₀ : ℝ}
     {H : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} :
     IsAllardGraphOn k V p x₀ R γ C₀ H ↔
@@ -452,11 +485,13 @@ variable {n k : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
           {w | ∃ y ∈ ball (0 : EuclideanSpace ℝ (Fin k)) (γ * R),
             w = euclideanOrthogonalSplit n k (y, u y)} ∩ ball 0 (γ * R)) ∧
         (allardMeanCurvatureScale k V p x₀ R H = 0 → ContDiffOn ℝ ∞ u (ball 0 (γ * R))) := Iff.rfl
+
 /-- Every point of `Reg_1(V)` has exact `k`-dimensional varifold density `1`. -/
 theorem hasExactVarifoldDensityAt_one_of_mem_varifoldUnitDensityRegularSet
     {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ varifoldUnitDensityRegularSet k Ω V) :
     HasExactVarifoldDensityAt k V x 1 := by
   rcases hx with ⟨hxS, _, W, hxW, _, _, hdens⟩; exact hdens x ⟨hxS, hxW⟩
+
 /-- Empty singular set on open `Ω` (`k ≤ n`) makes `spt‖V‖` a smooth embedded `k`-submanifold. -/
 theorem isSmoothEmbeddedSubmanifoldIn_of_varifoldSingularSet_eq_empty (hΩ : IsOpen Ω)
     (hkn : k ≤ n) (hsing : varifoldSingularSet k Ω V = ∅) :
@@ -528,6 +563,7 @@ theorem IsAllardGraphOn.isSmoothEmbeddedSubmanifoldIn_of_zero
         rwa [sub_eq_zero.mp hnorm0] at h⟩, hAy⟩
     rw [← hgraph] at hAy_graph; obtain ⟨p, hpS, hpEq⟩ := hAy_graph.1
     rwa [← sub_left_injective (Q.injective hpEq)]
+
 /-- **Graph-to-regular-locus bridge (under standard Lean axioms).** An Allard graph with `H = 0`
 places `x₀` in
 `varifoldRegularSet k Ω V`. -/
@@ -538,6 +574,7 @@ theorem IsAllardGraphOn.mem_varifoldRegularSet_of_zero
     x₀ ∈ varifoldRegularSet k Ω V :=
   ⟨hx₀S, hballΩ (mem_ball_self hγR), ball x₀ (γ * R), mem_ball_self hγR, hballΩ,
     hG.isSmoothEmbeddedSubmanifoldIn_of_zero hkn⟩
+
 /-- **Graph-to-unit-density-regular-locus bridge (under standard Lean axioms).** An Allard graph
 with `H = 0` and
 uniform unit density on `ball x₀ (γ * R)` places `x₀` in `varifoldUnitDensityRegularSet k Ω V`. -/
@@ -570,6 +607,7 @@ def IsLocallyAreaMinimizingVarifoldOn : Prop :=
         ∀ B : Set (EuclideanSpace ℝ (Fin n)), MeasurableSet B → symmDiff B A ⊆ K →
           μHE[n - 1] (TauCeti.essentialBoundary volume A ∩ K) ≤
             μHE[n - 1] (TauCeti.essentialBoundary volume B ∩ K)
+
 /-- Clause (II) of Schoen–Simon–Wickramasekara regularity: stationary integral `(n - 1)`-varifold
 with two-sided area-stable regular locus and `μH[n - 2] (sing(V)) = 0`. -/
 def IsTwoSidedStableCodimOneVarifoldOn : Prop :=
@@ -586,6 +624,7 @@ def IsTwoSidedStableCodimOneVarifoldOn : Prop :=
           ((varifoldWeight (n - 1) V).support ∩ tsupport φ))).toReal
         ∀ ε > (0 : ℝ), ∀ᶠ t in 𝓝[>] 0, -ε * t ^ 2 ≤ areaAt t + areaAt (-t) - 2 * areaAt 0) ∧
     μH[(n : ℝ) - 2] (varifoldSingularSet (n - 1) Ω V) = 0
+
 /-- Codimension-one singular-set dimension bound in `ℝ^n` (`3 ≤ n ≤ 7`, `n = 8`, `n ≥ 9`). -/
 def HasCodimOneSingularBound : Prop :=
   (3 ≤ n ∧ n ≤ 7 → varifoldSingularSet (n - 1) Ω V = ∅) ∧
@@ -610,6 +649,7 @@ variable {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
             ∀ B : Set (EuclideanSpace ℝ (Fin n)), MeasurableSet B → symmDiff B A ⊆ K →
               μHE[n - 1] (TauCeti.essentialBoundary volume A ∩ K) ≤
                 μHE[n - 1] (TauCeti.essentialBoundary volume B ∩ K) := Iff.rfl
+
 @[grind =] theorem isTwoSidedStableCodimOneVarifoldOn_iff :
     IsTwoSidedStableCodimOneVarifoldOn n Ω V ↔
       IsIntegralVarifoldOn (n - 1) Ω V ∧ IsStationaryVarifoldOn (n - 1) Ω V ∧
@@ -625,6 +665,7 @@ variable {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
               ((varifoldWeight (n - 1) V).support ∩ tsupport φ))).toReal
             ∀ ε > (0 : ℝ), ∀ᶠ t in 𝓝[>] 0, -ε * t ^ 2 ≤ areaAt t + areaAt (-t) - 2 * areaAt 0) ∧
         μH[(n : ℝ) - 2] (varifoldSingularSet (n - 1) Ω V) = 0 := Iff.rfl
+
 @[grind =] theorem hasCodimOneSingularBound_iff : HasCodimOneSingularBound n Ω V ↔
     (3 ≤ n ∧ n ≤ 7 → varifoldSingularSet (n - 1) Ω V = ∅) ∧
       (n = 8 → DiscreteTopology (varifoldSingularSet (n - 1) Ω V) ∧
@@ -632,6 +673,7 @@ variable {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
           (varifoldSingularSet (n - 1) Ω V ∩ K).Finite) ∧
       (9 ≤ n → (∀ s : ℝ, (n : ℝ) - 8 < s → μH[s] (varifoldSingularSet (n - 1) Ω V) = 0) ∧
         dimH (varifoldSingularSet (n - 1) Ω V) ≤ ((n - 8 : ℕ) : ℝ≥0∞)) := Iff.rfl
+
 /-- An empty codimension-one singular set immediately satisfies `HasCodimOneSingularBound`. -/
 theorem hasCodimOneSingularBound_of_varifoldSingularSet_eq_empty
     (hsing : varifoldSingularSet (n - 1) Ω V = ∅) : HasCodimOneSingularBound n Ω V :=
@@ -677,6 +719,7 @@ private lemma varifoldVolumeRatio_flatPlaneVarifold_eq_one {k : ℕ} (W : Submod
   exact ENNReal.div_self (mul_ne_zero (measure_ball_pos volume _ one_pos).ne'
     (ENNReal.ofReal_pos.mpr (pow_pos hr k)).ne')
     (ENNReal.mul_lt_top measure_ball_lt_top ENNReal.ofReal_lt_top).ne
+
 /-- **Base-case witness 1a (under standard Lean axioms).** Every `k`-subspace `W ⊆ E` has exact
 density `1`. -/
 theorem hasExactVarifoldDensityAt_flatPlaneVarifold {k : ℕ} (W : Submodule ℝ E)
@@ -686,6 +729,7 @@ theorem hasExactVarifoldDensityAt_flatPlaneVarifold {k : ℕ} (W : Submodule ℝ
   rw [ENNReal.ofReal_one]
   exact tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun _ hr ↦
     (varifoldVolumeRatio_flatPlaneVarifold_eq_one W hW hx hr).symm)
+
 /-- Spatial support of `flatPlaneVarifold k W` equals `W`. -/
 theorem support_varifoldWeight_flatPlaneVarifold {k : ℕ} (W : Submodule ℝ E)
     (hW : Module.finrank ℝ W = k) :
@@ -697,6 +741,7 @@ theorem support_varifoldWeight_flatPlaneVarifold {k : ℕ} (W : Submodule ℝ E)
   obtain ⟨r, hr, hrU⟩ := Metric.mem_nhds_iff.mp hU; refine lt_of_lt_of_le ?_ (measure_mono hrU)
   have hvr := varifoldVolumeRatio_flatPlaneVarifold_eq_one W hW hx hr
   rw [varifoldVolumeRatio_def] at hvr; exact pos_iff_ne_zero.mpr fun h0 ↦ by simp [h0] at hvr
+
 /-- **Sharpness counterexample 1a ((under standard Lean axioms) — Allard density excess).**
 Multiplicity-`2` flat plane
 `(2 : ℝ≥0) • flatPlaneVarifold` has exact density `2` everywhere on `W`. -/
@@ -718,6 +763,7 @@ theorem varifoldUnitDensityRegularSet_flatPlaneVarifold {n k : ℕ} (hkn : k ≤
   rw [hsupp]; exact ⟨hkn, isOpen_univ, fun _ _ ↦ ⟨univ, univ, id, id, isOpen_univ, isOpen_univ,
     mem_univ _, Subset.rfl, contDiffOn_id, contDiffOn_id, mapsTo_id _, mapsTo_id _,
     fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ Iff.rfl⟩⟩
+
 /-- **Base-case witness 1c (under standard Lean axioms).** `flatPlaneVarifold` on
 `coordPlaneSubmodule n k` has empty
 singular set. -/
@@ -727,12 +773,14 @@ theorem varifoldSingularSet_flatPlaneVarifold_eq_empty {n k : ℕ} (hkn : k ≤ 
   refine eq_empty_iff_forall_notMem.mpr fun x hx ↦ hx.2
     (varifoldUnitDensityRegularSet_subset_varifoldRegularSet _ _ _ ?_)
   rw [varifoldUnitDensityRegularSet_flatPlaneVarifold hkn]; exact hsupp ▸ hx.1.1
+
 /-- **Base-case witness 2 (under standard Lean axioms).** Hyperplane `flatPlaneVarifold` satisfies
 `HasCodimOneSingularBound n univ V`. -/
 theorem hasCodimOneSingularBound_flatPlaneVarifold (n : ℕ) :
     HasCodimOneSingularBound n univ (flatPlaneVarifold (n - 1) (coordPlaneSubmodule n (n - 1))) :=
   hasCodimOneSingularBound_of_varifoldSingularSet_eq_empty
     (varifoldSingularSet_flatPlaneVarifold_eq_empty (Nat.sub_le n 1))
+
 /-- **Sharpness counterexample 1b ((under standard Lean axioms) — Allard density excess).**
 Multiplicity-`2` flat plane
 `(2 : ℝ≥0) • flatPlaneVarifold` has `Reg_1(V) = ∅`. -/
@@ -750,6 +798,7 @@ theorem varifoldUnitDensityRegularSet_two_smul_flatPlaneVarifold_eq_empty {n k :
   have heq : (1 : ℝ) = 2 := (hasExactVarifoldDensityAt_one_of_mem_varifoldUnitDensityRegularSet
     hx).unique (hasExactVarifoldDensityAt_two_smul_flatPlaneVarifold _ hfin (hsupp hx.1))
   norm_num at heq
+
 /-- **Sharpness counterexample 2a ((under standard Lean axioms) — Simons's cone at `0`).** `0 ∈ ℝ⁸`
 is not a smooth
 embedded `7`-submanifold point of `TauCeti.simonsCone 4`. -/
@@ -805,6 +854,7 @@ theorem not_isSmoothEmbeddedSubmanifoldIn_simonsCone_zero
     simpa [proj7, e7] using congrArg
       (fun L : EuclideanSpace ℝ (Fin 8) →L[ℝ] EuclideanSpace ℝ (Fin 8) ↦ proj7 (L e7)) hcomp_id
   linarith [hall (fderiv ℝ ψ' (ψ 0) e7)]
+
 /-- **Sharpness counterexample 2b ((under standard Lean axioms) — Simons's cone smooth away from
 `0`).** Away from `0`,
 `TauCeti.simonsCone 4` is a `C^∞` embedded `7`-submanifold of `ℝ⁸`. -/
@@ -910,6 +960,7 @@ theorem isSmoothEmbeddedSubmanifoldIn_simonsCone_compl_zero :
       rw [← hLσ_cone w, hquad7_cone (Lσ w)]
       exact ⟨fun h0 i hi ↦ by obtain rfl : i = b7 := Fin.ext (by dsimp [b7]; omega)
                               simpa [ψ₀] using h0, fun h0 ↦ by simpa [ψ₀] using h0 b7 le_rfl⟩⟩
+
 /-- **Sharpness counterexample 2c ((under standard Lean axioms) — isolated origin singularity of
 Simons's cone).**
 The smooth `7`-submanifold singular locus of `TauCeti.simonsCone 4 ⊆ ℝ⁸` equals `{0}`. -/
@@ -1001,6 +1052,7 @@ variable {n k : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
   exact ⟨R, C₀, hR_pos, hR_lt.le, hC₀, (hreg Ω V x₀ R H hR_pos hrect hx₀S
     (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball hR_lt.le) hae)
     hvrR.le (hH.mono_radius hR_lt.le) hmcR.le).1⟩
+
 /-- **Exact characterization of `Reg_1(V)`** for stationary rectifiable `k`-varifolds with lower
 density `≥ 1` a.e. (`1 ≤ k < n`). -/
 @[megatheorem_corollary] theorem mem_varifoldUnitDensityRegularSet_iff_hasExactVarifoldDensityAt_one
@@ -1024,6 +1076,7 @@ density `≥ 1` a.e. (`1 ≤ k < n`). -/
     (by simpa [allardMeanCurvatureScale_zero] using hε₀.le)
   exact hG.mem_varifoldUnitDensityRegularSet_of_zero hkn.le (by linarith) hx₀S
     ((ball_subset_ball (by linarith)).trans hballΩ) (hdens_stat hstat hdens)
+
 /-- **Regularity of stationary unit-multiplicity `k`-varifolds (`1 ≤ k < n`).** The complement of
 `Reg_1(V)` and the singular set `Sing(V)` have zero `‖V‖`-measure, and `Reg_1(V)` is dense in
 `spt‖V‖ ∩ Ω`. -/
@@ -1070,6 +1123,7 @@ theorem HasCodimOneSingularBound.singularSet_eq_empty_of_le_seven
     (hB : HasCodimOneSingularBound n Ω V) (hn3 : 3 ≤ n) (hn7 : n ≤ 7) :
     varifoldSingularSet (n - 1) Ω V = ∅ :=
   hB.1 ⟨hn3, hn7⟩
+
 /-- Projection of `HasCodimOneSingularBound`: discrete and compactly finite codimension-one
 singular set in ambient dimension `n = 8`. -/
 theorem HasCodimOneSingularBound.singularSet_discrete_and_compact_finite_of_eq_eight
@@ -1078,18 +1132,21 @@ theorem HasCodimOneSingularBound.singularSet_discrete_and_compact_finite_of_eq_e
       ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsCompact K → K ⊆ Ω →
         (varifoldSingularSet (n - 1) Ω V ∩ K).Finite :=
   hB.2.1 hn
+
 /-- Projection of `HasCodimOneSingularBound`: vanishing `s`-dimensional Hausdorff measure of
 `sing(V)` for `s > n - 8` in ambient dimensions `n ≥ 9`. -/
 theorem HasCodimOneSingularBound.singularSet_hausdorffMeasure_zero_of_ge_nine
     (hB : HasCodimOneSingularBound n Ω V) (hn : 9 ≤ n) {s : ℝ} (hs : (n : ℝ) - 8 < s) :
     μH[s] (varifoldSingularSet (n - 1) Ω V) = 0 :=
   (hB.2.2 hn).1 s hs
+
 /-- Projection of `HasCodimOneSingularBound`: Hausdorff dimension bound `dimH (sing(V)) ≤ n - 8`
 in ambient dimensions `n ≥ 9`. -/
 theorem HasCodimOneSingularBound.singularSet_dimH_le_of_ge_nine
     (hB : HasCodimOneSingularBound n Ω V) (hn : 9 ≤ n) :
     dimH (varifoldSingularSet (n - 1) Ω V) ≤ ((n - 8 : ℕ) : ℝ≥0∞) :=
   (hB.2.2 hn).2
+
 /-- **Global smooth embedded hypersurface regularity in dimensions `3 ≤ n ≤ 7`.** -/
 @[megatheorem_corollary] theorem codimOne_support_isSmoothEmbeddedSubmanifoldIn_of_le_seven
     (hn3 : 3 ≤ n) (hn7 : n ≤ 7)

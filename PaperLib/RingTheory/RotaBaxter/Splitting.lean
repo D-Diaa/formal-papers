@@ -50,6 +50,7 @@ def dendriformPrec (B : Bimodule R A M) (T : M →ₗ[R] A) : M →ₗ[R] M →�
 
 lemma dendriformPrec_def (B : Bimodule R A M) (T : M →ₗ[R] A) :
     B.dendriformPrec T = (B.rsmul.flip.comp T).flip := rfl
+
 @[simp, grind =] lemma dendriformPrec_apply (B : Bimodule R A M) (T : M →ₗ[R] A) (m m' : M) :
     B.dendriformPrec T m m' = B.rsmul m (T m') := rfl
 
@@ -59,6 +60,7 @@ def dendriformSucc (B : Bimodule R A M) (T : M →ₗ[R] A) : M →ₗ[R] M →�
 
 lemma dendriformSucc_def (B : Bimodule R A M) (T : M →ₗ[R] A) :
     B.dendriformSucc T = B.lsmul.comp T := rfl
+
 @[simp, grind =] lemma dendriformSucc_apply (B : Bimodule R A M) (T : M →ₗ[R] A) (m m' : M) :
     B.dendriformSucc T m m' = B.lsmul (T m) m' := rfl
 
@@ -90,8 +92,10 @@ lemma dendriformAlgebra_def (hT : IsRelRotaBaxterOperator B T) :
     hT.dendriformAlgebra =
       DendriformAlgebra.ofIsDendriformPair (B.dendriformPrec T) (B.dendriformSucc T)
         hT.isDendriformPair := rfl
+
 @[simp, grind =] lemma dendriformAlgebra_prec_apply (hT : IsRelRotaBaxterOperator B T) (m m' : M) :
     hT.dendriformAlgebra.prec m m' = B.rsmul m (T m') := rfl
+
 @[simp, grind =] lemma dendriformAlgebra_succ_apply (hT : IsRelRotaBaxterOperator B T) (m m' : M) :
     hT.dendriformAlgebra.succ m m' = B.lsmul (T m) m' := rfl
 
@@ -114,8 +118,10 @@ def dendriformAlgebra (T : RelRotaBaxterOperator B) : DendriformAlgebra R M :=
 
 lemma dendriformAlgebra_def (T : RelRotaBaxterOperator B) :
     T.dendriformAlgebra = T.isRelRotaBaxterOperator.dendriformAlgebra := rfl
+
 @[simp, grind =] lemma dendriformAlgebra_prec_apply (T : RelRotaBaxterOperator B) (m m' : M) :
     T.dendriformAlgebra.prec m m' = B.rsmul m (T m') := rfl
+
 @[simp, grind =] lemma dendriformAlgebra_succ_apply (T : RelRotaBaxterOperator B) (m m' : M) :
     T.dendriformAlgebra.succ m m' = B.lsmul (T m) m' := rfl
 
@@ -141,6 +147,7 @@ def toAssocMulHom (T : RelRotaBaxterOperator B) : T.dendriformAlgebra.Assoc →�
 lemma toAssocMulHom_def (T : RelRotaBaxterOperator B) :
     T.toAssocMulHom = ⟨⟨fun x ↦ T x.val, fun x y ↦ T.map_totalMul x.val y.val⟩, map_zero T,
       fun x y ↦ map_add T x.val y.val⟩ := rfl
+
 @[simp, grind =] lemma toAssocMulHom_apply (T : RelRotaBaxterOperator B)
     (x : T.dendriformAlgebra.Assoc) : T.toAssocMulHom x = T x.val := rfl
 
@@ -161,6 +168,7 @@ def dendriformPrec (P : A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] A := (Bimodule.
 
 lemma dendriformPrec_def (P : A →ₗ[R] A) :
     dendriformPrec P = (Bimodule.adjoint R A).dendriformPrec P := rfl
+
 @[simp, grind =] lemma dendriformPrec_apply (P : A →ₗ[R] A) (x y : A) :
     dendriformPrec P x y = x * P y := rfl
 
@@ -170,6 +178,7 @@ def dendriformSucc (P : A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] A := (Bimodule.
 
 lemma dendriformSucc_def (P : A →ₗ[R] A) :
     dendriformSucc P = (Bimodule.adjoint R A).dendriformSucc P := rfl
+
 @[simp, grind =] lemma dendriformSucc_apply (P : A →ₗ[R] A) (x y : A) :
     dendriformSucc P x y = P x * y := rfl
 
@@ -177,8 +186,10 @@ lemma dendriformSucc_def (P : A →ₗ[R] A) :
 def tridendriformDot (w : R) : A →ₗ[R] A →ₗ[R] A := w • LinearMap.mul R A
 
 lemma tridendriformDot_def (w : R) : tridendriformDot (A := A) w = w • LinearMap.mul R A := rfl
+
 @[simp, grind =] lemma tridendriformDot_apply (w : R) (x y : A) :
     tridendriformDot w x y = w • (x * y) := rfl
+
 @[simp, grind =] lemma tridendriformDot_zero : tridendriformDot (A := A) (0 : R) = 0 :=
   zero_smul R (LinearMap.mul R A)
 
@@ -222,12 +233,16 @@ lemma tridendriformAlgebra_def (hP : IsRotaBaxterOperator w P) :
       TridendriformAlgebra.ofIsTridendriformTriple (RotaBaxter.dendriformPrec P)
         (RotaBaxter.dendriformSucc P) (RotaBaxter.tridendriformDot w)
         hP.isTridendriformTriple := rfl
+
 @[simp, grind =] lemma tridendriformAlgebra_prec_apply (hP : IsRotaBaxterOperator w P) (x y : A) :
     hP.tridendriformAlgebra.prec x y = x * P y := rfl
+
 @[simp, grind =] lemma tridendriformAlgebra_succ_apply (hP : IsRotaBaxterOperator w P) (x y : A) :
     hP.tridendriformAlgebra.succ x y = P x * y := rfl
+
 @[simp, grind =] lemma tridendriformAlgebra_dot_apply (hP : IsRotaBaxterOperator w P) (x y : A) :
     hP.tridendriformAlgebra.dot x y = w • (x * y) := rfl
+
 @[grind =] lemma tridendriformAlgebra_totalMul_apply (hP : IsRotaBaxterOperator w P) (x y : A) :
     hP.tridendriformAlgebra.totalMul x y = x * P y + P x * y + w • (x * y) := rfl
 
@@ -249,12 +264,16 @@ def tridendriformAlgebra (P : RotaBaxterOperator w A) : TridendriformAlgebra R A
 
 lemma tridendriformAlgebra_def (P : RotaBaxterOperator w A) :
     P.tridendriformAlgebra = P.isRotaBaxterOperator.tridendriformAlgebra := rfl
+
 @[simp, grind =] lemma tridendriformAlgebra_prec_apply (P : RotaBaxterOperator w A) (x y : A) :
     P.tridendriformAlgebra.prec x y = x * P y := rfl
+
 @[simp, grind =] lemma tridendriformAlgebra_succ_apply (P : RotaBaxterOperator w A) (x y : A) :
     P.tridendriformAlgebra.succ x y = P x * y := rfl
+
 @[simp, grind =] lemma tridendriformAlgebra_dot_apply (P : RotaBaxterOperator w A) (x y : A) :
     P.tridendriformAlgebra.dot x y = w • (x * y) := rfl
+
 @[grind =] lemma tridendriformAlgebra_totalMul_apply (P : RotaBaxterOperator w A) (x y : A) :
     P.tridendriformAlgebra.totalMul x y = x * P y + P x * y + w • (x * y) := rfl
 
@@ -290,6 +309,7 @@ def weightedDendriformPrec (w : R) (P : A →ₗ[R] A) : A →ₗ[R] A →ₗ[R]
 
 lemma weightedDendriformPrec_def (w : R) (P : A →ₗ[R] A) :
     weightedDendriformPrec w P = dendriformPrec P + tridendriformDot w := rfl
+
 @[simp, grind =] lemma weightedDendriformPrec_apply (w : R) (P : A →ₗ[R] A) (x y : A) :
     weightedDendriformPrec w P x y = x * P y + w • (x * y) := rfl
 
@@ -319,8 +339,10 @@ lemma dendriformAlgebra_def (hP : IsRotaBaxterOperator (0 : R) P) :
     hP.dendriformAlgebra =
       DendriformAlgebra.ofIsDendriformPair (RotaBaxter.dendriformPrec P)
         (RotaBaxter.dendriformSucc P) hP.isDendriformPair := rfl
+
 @[simp, grind =] lemma dendriformAlgebra_prec_apply (hP : IsRotaBaxterOperator (0 : R) P)
     (x y : A) : hP.dendriformAlgebra.prec x y = x * P y := rfl
+
 @[simp, grind =] lemma dendriformAlgebra_succ_apply (hP : IsRotaBaxterOperator (0 : R) P)
     (x y : A) : hP.dendriformAlgebra.succ x y = P x * y := rfl
 
@@ -358,8 +380,10 @@ lemma weightedDendriformAlgebra_def (hP : IsRotaBaxterOperator w P) :
     hP.weightedDendriformAlgebra =
       DendriformAlgebra.ofIsDendriformPair (RotaBaxter.weightedDendriformPrec w P)
         (RotaBaxter.dendriformSucc P) hP.isDendriformPair_weighted := rfl
+
 @[simp, grind =] lemma weightedDendriformAlgebra_prec_apply (hP : IsRotaBaxterOperator w P)
     (x y : A) : hP.weightedDendriformAlgebra.prec x y = x * P y + w • (x * y) := rfl
+
 @[simp, grind =] lemma weightedDendriformAlgebra_succ_apply (hP : IsRotaBaxterOperator w P)
     (x y : A) : hP.weightedDendriformAlgebra.succ x y = P x * y := rfl
 
@@ -408,8 +432,10 @@ def dendriformAlgebra (P : RotaBaxterOperator w A) : DendriformAlgebra R A :=
 
 lemma dendriformAlgebra_def (P : RotaBaxterOperator w A) :
     P.dendriformAlgebra = P.isRotaBaxterOperator.weightedDendriformAlgebra := rfl
+
 @[simp, grind =] lemma dendriformAlgebra_prec_apply (P : RotaBaxterOperator w A) (x y : A) :
     P.dendriformAlgebra.prec x y = x * P y + w • (x * y) := rfl
+
 @[simp, grind =] lemma dendriformAlgebra_succ_apply (P : RotaBaxterOperator w A) (x y : A) :
     P.dendriformAlgebra.succ x y = P x * y := rfl
 
@@ -445,6 +471,7 @@ def toAssocMulHom (P : RotaBaxterOperator w A) : P.dendriformAlgebra.Assoc →�
 lemma toAssocMulHom_def (P : RotaBaxterOperator w A) :
     P.toAssocMulHom = ⟨⟨fun x ↦ P x.val, fun x y ↦ P.map_totalMul x.val y.val⟩, map_zero P,
       fun x y ↦ map_add P x.val y.val⟩ := rfl
+
 @[simp, grind =] lemma toAssocMulHom_apply (P : RotaBaxterOperator w A)
     (x : P.dendriformAlgebra.Assoc) : P.toAssocMulHom x = P x.val := rfl
 
@@ -466,8 +493,10 @@ lemma assocLinearMap_def (P : RotaBaxterOperator w A) :
     P.assocLinearMap = ⟨⟨fun x ↦ .ofAssoc (P x.val),
       fun x y ↦ DendriformAlgebra.Assoc.ext (map_add P x.val y.val)⟩,
       fun r x ↦ DendriformAlgebra.Assoc.ext (map_smul P r x.val)⟩ := rfl
+
 lemma coe_assocLinearMap (P : RotaBaxterOperator w A) :
     ⇑P.assocLinearMap = DendriformAlgebra.Assoc.ofAssoc ∘ P ∘ DendriformAlgebra.Assoc.val := rfl
+
 @[simp, grind =] lemma assocLinearMap_val (P : RotaBaxterOperator w A)
     (x : P.dendriformAlgebra.Assoc) : (P.assocLinearMap x).val = P x.val := rfl
 
@@ -485,8 +514,10 @@ def onAssoc (P : RotaBaxterOperator w A) : RotaBaxterOperator w P.dendriformAlge
 
 lemma onAssoc_def (P : RotaBaxterOperator w A) :
     P.onAssoc = ⟨P.assocLinearMap, P.isRotaBaxterOperator_assocLinearMap⟩ := rfl
+
 @[simp, grind =] lemma onAssoc_val (P : RotaBaxterOperator w A) (x : P.dendriformAlgebra.Assoc) :
     (P.onAssoc x).val = P x.val := rfl
+
 @[simp, grind =] lemma toLinearMap_onAssoc (P : RotaBaxterOperator w A) :
     P.onAssoc.toLinearMap = P.assocLinearMap := rfl
 
@@ -627,6 +658,7 @@ lemma toDendriformHom_def {w : R} (P₁ : RotaBaxterOperator w A) (P₂ : RotaBa
     (f : RotaBaxterHom P₁.toLinearMap P₂.toLinearMap) :
     f.toDendriformHom P₁ P₂ =
       DendriformHom.ofIsDendriformHom f.toLinearMap (f.isDendriformHom_weighted w) := rfl
+
 @[simp, grind =] lemma toDendriformHom_apply {w : R} (P₁ : RotaBaxterOperator w A)
     (P₂ : RotaBaxterOperator w B) (f : RotaBaxterHom P₁.toLinearMap P₂.toLinearMap) (x : A) :
     f.toDendriformHom P₁ P₂ x = f x := rfl
@@ -737,8 +769,10 @@ def zinbielAlgebra (hP : IsRotaBaxterOperator (0 : R) P) : ZinbielAlgebra R A :=
 lemma zinbielAlgebra_def (hP : IsRotaBaxterOperator (0 : R) P) :
     hP.zinbielAlgebra =
       ZinbielAlgebra.ofIsZinbielOp (RotaBaxter.dendriformPrec P) hP.isZinbielOp := rfl
+
 @[simp, grind =] lemma zinbielAlgebra_prec_apply (hP : IsRotaBaxterOperator (0 : R) P) (x y : A) :
     hP.zinbielAlgebra.prec x y = x * P y := rfl
+
 @[grind =] lemma zinbielAlgebra_totalMul_apply (hP : IsRotaBaxterOperator (0 : R) P) (x y : A) :
     hP.zinbielAlgebra.totalMul x y = x * P y + y * P x := rfl
 
@@ -768,8 +802,10 @@ def zinbielAlgebra (P : RotaBaxterOperator (0 : R) A) : ZinbielAlgebra R A :=
 
 lemma zinbielAlgebra_def (P : RotaBaxterOperator (0 : R) A) :
     P.zinbielAlgebra = P.isRotaBaxterOperator.zinbielAlgebra := rfl
+
 @[simp, grind =] lemma zinbielAlgebra_prec_apply (P : RotaBaxterOperator (0 : R) A) (x y : A) :
     P.zinbielAlgebra.prec x y = x * P y := rfl
+
 @[grind =] lemma zinbielAlgebra_totalMul_apply (P : RotaBaxterOperator (0 : R) A) (x y : A) :
     P.zinbielAlgebra.totalMul x y = x * P y + y * P x := rfl
 
@@ -896,6 +932,7 @@ def fstProjDendriformHom (R : Type*) [CommRing R] :
 lemma fstProjDendriformHom_def (R : Type*) [CommRing R] :
     fstProjDendriformHom R =
       (fstProjHom R).toDendriformHom (fstProjOperator R) (fstProjOperator R) := rfl
+
 @[simp, grind =] lemma fstProjDendriformHom_apply {R : Type*} [CommRing R] (x : R × R) :
     fstProjDendriformHom R x = (x.1, 0) := rfl
 

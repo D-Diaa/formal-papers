@@ -433,10 +433,15 @@ private def checkRangeLit (lo len : ℕ) : Bool :=
       else true
 
 private lemma chkLit_3_20 : checkRangeLit 3 20 = true := by decide
+
 private lemma chkLit_23_11 : checkRangeLit 23 11 = true := by decide
+
 private lemma chkLit_34_9 : checkRangeLit 34 9 = true := by decide
+
 private lemma chkLit_43_8 : checkRangeLit 43 8 = true := by decide
+
 private lemma chkLit_51_7 : checkRangeLit 51 7 = true := by decide
+
 private lemma chkLit_58_7 : checkRangeLit 58 7 = true := by decide
 
 private lemma sepPts_nzModFast_lt_65 {n k : ℕ} (hn65 : n < 65) (hk : 1 ≤ k)
@@ -692,7 +697,9 @@ private def gpPathSepAt (rel : ℤ → ℤ → Bool) (m : ℕ) : Bool :=
   (cS != cO && cS != cI) || (cO != cS && cO != cI) || (cI != cS && cI != cO)
 
 private lemma gp_sep_3_1 : gpPathSepAt (gpRelMod 3 1) 2 = true := by decide
+
 private lemma gp_sep_13_5 : gpPathSepAt (gpRelMod 13 5) 6 = true := by decide
+
 private lemma gp_sep_26_5 : gpPathSepAt (gpRelMod 26 5) 9 = true := by decide
 
 private lemma gp_path_count_separation {n k : ℕ} [NeZero n] (hk : 1 ≤ k) (hnk : 2 * k < n)

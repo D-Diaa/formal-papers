@@ -910,15 +910,23 @@ theorem ext {x y : UntwistedLie R L B} (h : x.val = y.val) : x = y := by
   cases x; cases y; subst h; rfl
 
 instance : Zero (UntwistedLie R L B) := ⟨⟨0⟩⟩
+
 instance : Add (UntwistedLie R L B) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (UntwistedLie R L B) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (UntwistedLie R L B) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance {S : Type*} [SMul S L] : SMul S (UntwistedLie R L B) := ⟨fun s x ↦ ⟨s • x.val⟩⟩
 
 @[simp] theorem val_zero : (0 : UntwistedLie R L B).val = 0 := rfl
+
 @[simp] theorem val_add (x y : UntwistedLie R L B) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : UntwistedLie R L B) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : UntwistedLie R L B) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem val_smul {S : Type*} [SMul S L] (s : S) (x : UntwistedLie R L B) :
     (s • x).val = s • x.val := rfl
 

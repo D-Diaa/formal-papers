@@ -1069,6 +1069,7 @@ noncomputable def complexVecFourierTransform (F : ℝ → Fin 3 → ℂ) (ξ : �
 
 @[simp] lemma realVecFourierTransform_apply (F : ℝ → Fin 3 → ℝ) (ξ : ℝ) (i : Fin 3) :
     realVecFourierTransform F ξ i = spatialFourierTransform (fun x ↦ (F x i : ℂ)) ξ := rfl
+
 @[simp] lemma complexVecFourierTransform_apply (F : ℝ → Fin 3 → ℂ) (ξ : ℝ) (i : Fin 3) :
     complexVecFourierTransform F ξ i = spatialFourierTransform (fun x ↦ F x i) ξ := rfl
 

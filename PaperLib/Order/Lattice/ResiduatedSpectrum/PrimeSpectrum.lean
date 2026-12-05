@@ -113,6 +113,7 @@ lemma isPrime_iff {P : RLFilter L} :
     P.IsPrime ↔ P.IsProper ∧ ∀ ⦃x y : L⦄, x ⊔ y ∈ P → x ∈ P ∨ y ∈ P := Iff.rfl
 
 lemma IsPrime.isProper {P : RLFilter L} (hP : P.IsPrime) : P.IsProper := hP.1
+
 lemma IsPrime.ne_top {P : RLFilter L} (hP : P.IsPrime) : P ≠ ⊤ := hP.1
 
 lemma IsPrime.mem_or_mem {P : RLFilter L} (hP : P.IsPrime) {x y : L} (h : x ⊔ y ∈ P) :
@@ -286,6 +287,7 @@ instance instPartialOrder : PartialOrder (RLPrimeSpec L) := PartialOrder.ofSetLi
 
 @[simp, grind =] lemma mem_mk {P : RLFilter L} {hP : P.IsPrime} {x : L} :
     x ∈ (⟨P, hP⟩ : RLPrimeSpec L) ↔ x ∈ P := Iff.rfl
+
 @[simp, grind =] lemma le_iff {P Q : RLPrimeSpec L} : P ≤ Q ↔ P.toRLFilter ≤ Q.toRLFilter := Iff.rfl
 
 /-- `RLPrimeSpec L` is nonempty whenever `L` is nontrivial. -/
@@ -330,6 +332,7 @@ variable {L : Type*} [CommResiduatedLattice L]
   exact θ.isLatticeCongruence.refl y
 
 @[simp, grind =] lemma mem_top_iff {x y : L} : (x, y) ∈ (⊤ : RLCon L) ↔ True := Iff.rfl
+
 @[simp, grind =] lemma mem_inf_iff {θ₁ θ₂ : RLCon L} {p : L × L} :
     p ∈ θ₁ ⊓ θ₂ ↔ p ∈ θ₁ ∧ p ∈ θ₂ :=
   ⟨fun h ↦ ⟨(inf_le_left : θ₁ ⊓ θ₂ ≤ θ₁) h, (inf_le_right : θ₁ ⊓ θ₂ ≤ θ₂) h⟩,

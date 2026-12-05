@@ -456,8 +456,10 @@ public theorem localI_apply_localJ {i : Q.Index} {x : M} (hx : x ∈ Q.openSet i
 
 @[simp] public theorem atChart_structI_apply (i : Q.Index) {x : M} (hx : x ∈ Q.openSet i)
     (v : TangentSpace I x) : (Q.atChart i hx).structI v = Q.localI i x v := rfl
+
 @[simp] public theorem atChart_structJ_apply (i : Q.Index) {x : M} (hx : x ∈ Q.openSet i)
     (v : TangentSpace I x) : (Q.atChart i hx).structJ v = Q.localJ i x v := rfl
+
 @[simp] public theorem atChart_structK_apply (i : Q.Index) {x : M} (hx : x ∈ Q.openSet i)
     (v : TangentSpace I x) : (Q.atChart i hx).structK v = Q.localK i x v := rfl
 

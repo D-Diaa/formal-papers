@@ -64,29 +64,36 @@ variable {d m : ℕ}
 /-- First Melnikov nonresonance: $\sum_i k_i \omega_i + \Omega_j \neq 0$ for all $k, j$. -/
 @[expose] def IsFirstMelnikovNonresonant (ω : Fin d → ℝ) (Ω : Fin m → ℝ) : Prop :=
   ∀ (k : Fin d → ℤ) (j : Fin m), ∑ i, (k i : ℝ) * ω i + Ω j ≠ 0
+
 /-- Defining equality for `IsFirstMelnikovNonresonant`. -/
 theorem isFirstMelnikovNonresonant_def (ω : Fin d → ℝ) (Ω : Fin m → ℝ) :
     IsFirstMelnikovNonresonant ω Ω =
       ∀ (k : Fin d → ℤ) (j : Fin m), ∑ i, (k i : ℝ) * ω i + Ω j ≠ 0 := rfl
+
 /-- Second Melnikov sum nonresonance: $\sum_i k_i \omega_i + \Omega_j + \Omega_l \neq 0$ for
 $k \neq 0$. -/
 @[expose] def IsSecondMelnikovSumNonresonant (ω : Fin d → ℝ) (Ω : Fin m → ℝ) : Prop :=
   ∀ (k : Fin d → ℤ) (j l : Fin m), k ≠ 0 → ∑ i, (k i : ℝ) * ω i + Ω j + Ω l ≠ 0
+
 /-- Defining equality for `IsSecondMelnikovSumNonresonant`. -/
 theorem isSecondMelnikovSumNonresonant_def (ω : Fin d → ℝ) (Ω : Fin m → ℝ) :
     IsSecondMelnikovSumNonresonant ω Ω =
       ∀ (k : Fin d → ℤ) (j l : Fin m), k ≠ 0 → ∑ i, (k i : ℝ) * ω i + Ω j + Ω l ≠ 0 := rfl
+
 /-- Second Melnikov difference nonresonance: $\sum_i k_i \omega_i + \Omega_j - \Omega_l \neq 0$
 for $k \neq 0$. -/
 @[expose] def IsSecondMelnikovDiffNonresonant (ω : Fin d → ℝ) (Ω : Fin m → ℝ) : Prop :=
   ∀ (k : Fin d → ℤ) (j l : Fin m), k ≠ 0 → ∑ i, (k i : ℝ) * ω i + Ω j - Ω l ≠ 0
+
 /-- Defining equality for `IsSecondMelnikovDiffNonresonant`. -/
 theorem isSecondMelnikovDiffNonresonant_def (ω : Fin d → ℝ) (Ω : Fin m → ℝ) :
     IsSecondMelnikovDiffNonresonant ω Ω =
       ∀ (k : Fin d → ℤ) (j l : Fin m), k ≠ 0 → ∑ i, (k i : ℝ) * ω i + Ω j - Ω l ≠ 0 := rfl
+
 /-- Second Melnikov nonresonance, combining the sum and difference conditions for $k \neq 0$. -/
 @[expose] def IsSecondMelnikovNonresonant (ω : Fin d → ℝ) (Ω : Fin m → ℝ) : Prop :=
   IsSecondMelnikovSumNonresonant ω Ω ∧ IsSecondMelnikovDiffNonresonant ω Ω
+
 /-- Defining equality for `IsSecondMelnikovNonresonant`. -/
 theorem isSecondMelnikovNonresonant_def (ω : Fin d → ℝ) (Ω : Fin m → ℝ) :
     IsSecondMelnikovNonresonant ω Ω =
@@ -97,18 +104,23 @@ variable {ω : Fin d → ℝ} {Ω : Fin m → ℝ}
 @[grind =] theorem isFirstMelnikovNonresonant_iff :
     IsFirstMelnikovNonresonant ω Ω ↔
       ∀ (k : Fin d → ℤ) (j : Fin m), ∑ i, (k i : ℝ) * ω i + Ω j ≠ 0 := Iff.rfl
+
 @[grind =] theorem isSecondMelnikovSumNonresonant_iff :
     IsSecondMelnikovSumNonresonant ω Ω ↔
       ∀ (k : Fin d → ℤ) (j l : Fin m), k ≠ 0 → ∑ i, (k i : ℝ) * ω i + Ω j + Ω l ≠ 0 := Iff.rfl
+
 @[grind =] theorem isSecondMelnikovDiffNonresonant_iff :
     IsSecondMelnikovDiffNonresonant ω Ω ↔
       ∀ (k : Fin d → ℤ) (j l : Fin m), k ≠ 0 → ∑ i, (k i : ℝ) * ω i + Ω j - Ω l ≠ 0 := Iff.rfl
+
 @[simp, grind =] theorem isSecondMelnikovNonresonant_iff :
     IsSecondMelnikovNonresonant ω Ω ↔
       IsSecondMelnikovSumNonresonant ω Ω ∧ IsSecondMelnikovDiffNonresonant ω Ω := Iff.rfl
+
 /-- Under `IsFirstMelnikovNonresonant ω Ω`, every normal frequency `Ω j` is nonzero. -/
 theorem IsFirstMelnikovNonresonant.normal_ne_zero (h : IsFirstMelnikovNonresonant ω Ω)
     (j : Fin m) : Ω j ≠ 0 := by simpa using h 0 j
+
 /-- Under `IsFirstMelnikovNonresonant ω Ω`, $\sum_i k_i \omega_i - \Omega_j \neq 0$. -/
 theorem IsFirstMelnikovNonresonant.sub_ne_zero (h : IsFirstMelnikovNonresonant ω Ω)
     (k : Fin d → ℤ) (j : Fin m) : ∑ i, (k i : ℝ) * ω i - Ω j ≠ 0 := by
@@ -116,6 +128,7 @@ theorem IsFirstMelnikovNonresonant.sub_ne_zero (h : IsFirstMelnikovNonresonant �
   have hsum : ∑ i, (((-k) i : ℤ) : ℝ) * ω i = -(∑ i, (k i : ℝ) * ω i) := by
     simp [Finset.sum_neg_distrib]
   linarith
+
 /-- Under `IsSecondMelnikovSumNonresonant ω Ω`, $\sum_i k_i \omega_i - \Omega_j - \Omega_l \neq 0$
 for $k \neq 0$. -/
 theorem IsSecondMelnikovSumNonresonant.sub_sub_ne_zero (h : IsSecondMelnikovSumNonresonant ω Ω)
@@ -124,6 +137,7 @@ theorem IsSecondMelnikovSumNonresonant.sub_sub_ne_zero (h : IsSecondMelnikovSumN
   have hsum : ∑ i, (((-k) i : ℤ) : ℝ) * ω i = -(∑ i, (k i : ℝ) * ω i) := by
     simp [Finset.sum_neg_distrib]
   linarith
+
 /-- Under `IsSecondMelnikovDiffNonresonant ω Ω`, $\sum_i k_i \omega_i - \Omega_j + \Omega_l \neq 0$
 for $k \neq 0$. -/
 theorem IsSecondMelnikovDiffNonresonant.sub_add_ne_zero (h : IsSecondMelnikovDiffNonresonant ω Ω)
@@ -136,6 +150,7 @@ theorem isFirstMelnikovNonresonant_finOne_const_iff (hm : 0 < m) (ω₀ Ω₀ : 
     IsFirstMelnikovNonresonant (fun _ : Fin 1 ↦ ω₀) (fun _ : Fin m ↦ Ω₀) ↔
       ∀ k : ℤ, (k : ℝ) * ω₀ + Ω₀ ≠ 0 :=
   ⟨fun h k ↦ by simpa using h (fun _ ↦ k) ⟨0, hm⟩, fun h k _ ↦ by simpa using h (k 0)⟩
+
 /-- Uniform single-frequency reduction of `IsSecondMelnikovSumNonresonant` (`d = 1`, `m > 0`). -/
 theorem isSecondMelnikovSumNonresonant_finOne_const_iff (hm : 0 < m) (ω₀ Ω₀ : ℝ) :
     IsSecondMelnikovSumNonresonant (fun _ : Fin 1 ↦ ω₀) (fun _ : Fin m ↦ Ω₀) ↔
@@ -145,6 +160,7 @@ theorem isSecondMelnikovSumNonresonant_finOne_const_iff (hm : 0 < m) (ω₀ Ω�
     simpa [two_mul, add_assoc] using h (fun _ ↦ k) ⟨0, hm⟩ ⟨0, hm⟩ hk'
   · have hk0 : k 0 ≠ 0 := fun h0 ↦ hk (funext fun i ↦ by fin_cases i; exact h0)
     simpa [two_mul, add_assoc] using h (k 0) hk0
+
 /-- Uniform single-frequency reduction of `IsSecondMelnikovDiffNonresonant` (`d = 1`, `m > 0`). -/
 theorem isSecondMelnikovDiffNonresonant_finOne_const_iff (hm : 0 < m) (ω₀ Ω₀ : ℝ) :
     IsSecondMelnikovDiffNonresonant (fun _ : Fin 1 ↦ ω₀) (fun _ : Fin m ↦ Ω₀) ↔ ω₀ ≠ 0 := by
@@ -153,6 +169,7 @@ theorem isSecondMelnikovDiffNonresonant_finOne_const_iff (hm : 0 < m) (ω₀ Ω�
     simp [hω] at this
   · have hk0 : k 0 ≠ 0 := fun h0 ↦ hk (funext fun i ↦ by fin_cases i; exact h0)
     simpa using mul_ne_zero (Int.cast_ne_zero.mpr hk0) hω
+
 /-- Uniform single-frequency reduction of `IsSecondMelnikovNonresonant` (`d = 1`, `m > 0`). -/
 theorem isSecondMelnikovNonresonant_finOne_const_iff (hm : 0 < m) (ω₀ Ω₀ : ℝ) :
     IsSecondMelnikovNonresonant (fun _ : Fin 1 ↦ ω₀) (fun _ : Fin m ↦ Ω₀) ↔
@@ -173,6 +190,7 @@ theorem exists_melnikovNonresonant :
     refine ⟨by norm_num, fun k _ hk ↦ ?_⟩
     have : k * 3 + 2 = 0 := Int.cast_eq_zero.mp (by push_cast; linarith : ((k * 3 + 2 : ℤ) : ℝ) = 0)
     omega
+
 /-- Negative witness on `Fin 1`, `Fin 2`: `ω = 1`, `Ω = (1, 1)` fail first and second-sum
 Melnikov nonresonance. -/
 theorem exists_not_melnikovNonresonant :
@@ -182,6 +200,7 @@ theorem exists_not_melnikovNonresonant :
   · rw [isFirstMelnikovNonresonant_finOne_const_iff (by omega)]; push Not; exact ⟨-1, by norm_num⟩
   · rw [isSecondMelnikovSumNonresonant_finOne_const_iff (by omega)]; push Not
     exact ⟨-2, by omega, by norm_num⟩
+
 /-- Negative witness on `Fin 1`, `Fin 2`: `ω = 0`, `Ω = (1, 1)` fail second-difference Melnikov
 nonresonance. -/
 theorem exists_not_isSecondMelnikovDiffNonresonant :
@@ -199,6 +218,7 @@ variable {ι : Type*} [Fintype ι]
 $m \sum_i |v_i| \le \sum_i |(C v)_i|$ for every $v : \iota \to \mathbb{R}$. -/
 @[expose] def SatisfiesL1Twist (C : Matrix ι ι ℝ) (m : ℝ) : Prop :=
   0 < m ∧ ∀ v : ι → ℝ, m * (∑ i, |v i|) ≤ ∑ i, |(C.mulVec v) i|
+
 /-- Defining equality for `SatisfiesL1Twist`. -/
 theorem satisfiesL1Twist_def (C : Matrix ι ι ℝ) (m : ℝ) :
     SatisfiesL1Twist C m = (0 < m ∧ ∀ v : ι → ℝ, m * (∑ i, |v i|) ≤ ∑ i, |(C.mulVec v) i|) := rfl
@@ -207,16 +227,20 @@ section L1TwistProps
 variable {C : Matrix ι ι ℝ} {m : ℝ}
 @[grind =] theorem satisfiesL1Twist_iff :
     SatisfiesL1Twist C m ↔ 0 < m ∧ ∀ v : ι → ℝ, m * (∑ i, |v i|) ≤ ∑ i, |(C.mulVec v) i| := Iff.rfl
+
 /-- Positivity of the twist constant `m` under `SatisfiesL1Twist C m`. -/
 theorem SatisfiesL1Twist.pos (h : SatisfiesL1Twist C m) : 0 < m := h.1
+
 /-- The $\ell^1$ lower bound under `SatisfiesL1Twist C m`. -/
 theorem SatisfiesL1Twist.bound (h : SatisfiesL1Twist C m) (v : ι → ℝ) :
     m * (∑ i, |v i|) ≤ ∑ i, |(C.mulVec v) i| := h.2 v
+
 /-- Decreasing a positive twist constant preserves `SatisfiesL1Twist`. -/
 theorem SatisfiesL1Twist.mono (h : SatisfiesL1Twist C m) {m' : ℝ} (hm' : 0 < m') (hle : m' ≤ m) :
     SatisfiesL1Twist C m' :=
   ⟨hm', fun v ↦
     (mul_le_mul_of_nonneg_right hle (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)).trans (h.2 v)⟩
+
 /-- Any matrix satisfying an $\ell^1$-twist condition acts injectively by `mulVec`. -/
 theorem SatisfiesL1Twist.injective_mulVec (h : SatisfiesL1Twist C m) :
     Function.Injective C.mulVec := by
@@ -227,9 +251,11 @@ theorem SatisfiesL1Twist.injective_mulVec (h : SatisfiesL1Twist C m) :
   ext i
   exact sub_eq_zero.mp (abs_eq_zero.mp
     ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ abs_nonneg _).mp hsum0 i (Finset.mem_univ i)))
+
 /-- Any real square matrix satisfying an $\ell^1$-twist condition is invertible (`IsUnit C`). -/
 theorem SatisfiesL1Twist.isUnit [DecidableEq ι] (h : SatisfiesL1Twist C m) : IsUnit C :=
   Matrix.mulVec_injective_iff_isUnit.mp h.injective_mulVec
+
 /-- Any real square matrix satisfying an $\ell^1$-twist condition has nonzero determinant. -/
 theorem SatisfiesL1Twist.det_ne_zero [DecidableEq ι] (h : SatisfiesL1Twist C m) : C.det ≠ 0 :=
   isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det C).mp h.isUnit)
@@ -241,12 +267,14 @@ theorem SatisfiesL1Twist.diagonal [DecidableEq ι] {d : ι → ℝ} {m : ℝ} (h
   refine ⟨hm, fun v ↦ ?_⟩; rw [Finset.mul_sum]
   exact Finset.sum_le_sum fun i _ ↦ by
     rw [Matrix.mulVec_diagonal, abs_mul]; exact mul_le_mul_of_nonneg_right (hd i) (abs_nonneg _)
+
 /-- Every nonzero scalar matrix `c • 1` satisfies `SatisfiesL1Twist` with constant `|c|`. -/
 theorem SatisfiesL1Twist.smul_one [DecidableEq ι] {c : ℝ} (hc : c ≠ 0) :
     SatisfiesL1Twist (c • (1 : Matrix ι ι ℝ)) |c| := by
   rw [show c • (1 : Matrix ι ι ℝ) = Matrix.diagonal (fun _ ↦ c) by
     ext i j; by_cases hij : i = j <;> simp [hij]]
   exact SatisfiesL1Twist.diagonal (abs_pos.mpr hc) (fun _ ↦ le_rfl)
+
 /-- Negative witness: on any nonempty finite index type, `0` fails `SatisfiesL1Twist`. -/
 theorem not_satisfiesL1Twist_zero [Nonempty ι] (m : ℝ) :
     ¬ SatisfiesL1Twist (0 : Matrix ι ι ℝ) m := by
@@ -274,29 +302,36 @@ section SymplecticAndBlockHamiltonian
 $J_n = \begin{pmatrix} 0 & I_n \\ -I_n & 0 \end{pmatrix}$. -/
 @[expose] def canonicalSymplecticMatrix (n : ℕ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks 0 1 (-1) 0
+
 /-- Defining formula of `canonicalSymplecticMatrix`. -/
 theorem canonicalSymplecticMatrix_def (n : ℕ) :
     canonicalSymplecticMatrix n = Matrix.fromBlocks 0 1 (-1) 0 := rfl
+
 /-- Relation to Mathlib's `Matrix.J`: `canonicalSymplecticMatrix n = -Matrix.J (Fin n) ℝ`. -/
 theorem canonicalSymplecticMatrix_eq_neg_J (n : ℕ) :
     canonicalSymplecticMatrix n = -Matrix.J (Fin n) ℝ := by
   rw [canonicalSymplecticMatrix_def, Matrix.J, Matrix.fromBlocks_neg]; simp
+
 /-- Skew-symmetry $J_n^{\mathsf{T}} = -J_n$. -/
 @[simp, grind =] theorem canonicalSymplecticMatrix_transpose (n : ℕ) :
     (canonicalSymplecticMatrix n)ᵀ = -canonicalSymplecticMatrix n := by
   rw [canonicalSymplecticMatrix_eq_neg_J, Matrix.transpose_neg, Matrix.J_transpose]
+
 /-- Square identity $J_n^2 = -I_{2n}$. -/
 @[simp, grind =] theorem canonicalSymplecticMatrix_mul_self (n : ℕ) :
     canonicalSymplecticMatrix n * canonicalSymplecticMatrix n = -1 := by
   rw [canonicalSymplecticMatrix_eq_neg_J, Matrix.neg_mul, Matrix.mul_neg, neg_neg, Matrix.J_squared]
+
 /-- Determinant identity $\det J_n = 1$. -/
 @[simp, grind =] theorem canonicalSymplecticMatrix_det (n : ℕ) :
     (canonicalSymplecticMatrix n).det = 1 := by
   rw [canonicalSymplecticMatrix_eq_neg_J]
   exact SymplecticGroup.det_eq_one (SymplecticGroup.neg_mem (SymplecticGroup.J_mem (Fin n) ℝ))
+
 /-- Invertibility of `canonicalSymplecticMatrix n`. -/
 theorem canonicalSymplecticMatrix_isUnit (n : ℕ) : IsUnit (canonicalSymplecticMatrix n) := by
   rw [Matrix.isUnit_iff_isUnit_det, canonicalSymplecticMatrix_det]; exact isUnit_one
+
 /-- Inverse identity $J_n^{-1} = -J_n$. -/
 @[simp, grind =] theorem canonicalSymplecticMatrix_inv (n : ℕ) :
     (canonicalSymplecticMatrix n)⁻¹ = -canonicalSymplecticMatrix n :=
@@ -305,6 +340,7 @@ theorem canonicalSymplecticMatrix_isUnit (n : ℕ) : IsUnit (canonicalSymplectic
 /-- Predicate asserting that `M` is a real symplectic matrix: $M^{\mathsf{T}} J_n M = J_n$. -/
 @[expose] def IsSymplecticMatrix {n : ℕ} (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) : Prop :=
   Mᵀ * canonicalSymplecticMatrix n * M = canonicalSymplecticMatrix n
+
 /-- Defining equality for `IsSymplecticMatrix`. -/
 theorem isSymplecticMatrix_def {n : ℕ} (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) :
     IsSymplecticMatrix M = (Mᵀ * canonicalSymplecticMatrix n * M = canonicalSymplecticMatrix n) :=
@@ -328,20 +364,24 @@ variable {n : ℕ} {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ}
 @[simp, grind =] theorem isSymplecticMatrix_iff :
     IsSymplecticMatrix M ↔ Mᵀ * canonicalSymplecticMatrix n * M = canonicalSymplecticMatrix n :=
   Iff.rfl
+
 /-- Equivalence with Mathlib's `Matrix.symplecticGroup (Fin n) ℝ`. -/
 theorem isSymplecticMatrix_iff_mem_symplecticGroup :
     IsSymplecticMatrix M ↔ M ∈ Matrix.symplecticGroup (Fin n) ℝ := by
   rw [isSymplecticMatrix_iff, SymplecticGroup.mem_iff', canonicalSymplecticMatrix_eq_neg_J]
   simp only [Matrix.mul_neg, Matrix.neg_mul, neg_inj]
+
 /-- The identity matrix is symplectic. -/
 theorem isSymplecticMatrix_one (n : ℕ) :
     IsSymplecticMatrix (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) := by
   simp [isSymplecticMatrix_iff]
+
 /-- The canonical symplectic matrix `canonicalSymplecticMatrix n` is symplectic. -/
 theorem isSymplecticMatrix_canonicalSymplecticMatrix (n : ℕ) :
     IsSymplecticMatrix (canonicalSymplecticMatrix n) := by
   rw [isSymplecticMatrix_iff_mem_symplecticGroup, canonicalSymplecticMatrix_eq_neg_J]
   exact SymplecticGroup.neg_mem (SymplecticGroup.J_mem (Fin n) ℝ)
+
 /-- Negative witness: for `n > 0`, the zero matrix is not symplectic. -/
 theorem not_isSymplecticMatrix_zero (hn : 0 < n) :
     ¬ IsSymplecticMatrix (0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) := by
@@ -350,12 +390,15 @@ theorem not_isSymplecticMatrix_zero (hn : 0 < n) :
   have hentry := congrArg (fun A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ ↦
     A (Sum.inl ⟨0, hn⟩) (Sum.inr ⟨0, hn⟩)) h
   simp [canonicalSymplecticMatrix_def] at hentry
+
 /-- Every real symplectic matrix has determinant `1`. -/
 theorem IsSymplecticMatrix.det_eq_one (hM : IsSymplecticMatrix M) : M.det = 1 :=
   SymplecticGroup.det_eq_one (isSymplecticMatrix_iff_mem_symplecticGroup.mp hM)
+
 /-- Every real symplectic matrix is invertible (`IsUnit M`). -/
 theorem IsSymplecticMatrix.isUnit (hM : IsSymplecticMatrix M) : IsUnit M := by
   rw [Matrix.isUnit_iff_isUnit_det, hM.det_eq_one]; exact isUnit_one
+
 /-- Symplectic inverse formula $M^{-1} = -J_n M^{\mathsf{T}} J_n$. -/
 theorem IsSymplecticMatrix.inv_eq (hM : IsSymplecticMatrix M) :
     M⁻¹ = -canonicalSymplecticMatrix n * Mᵀ * canonicalSymplecticMatrix n :=
@@ -365,6 +408,7 @@ theorem IsSymplecticMatrix.inv_eq (hM : IsSymplecticMatrix M) :
           simp [Matrix.mul_assoc]
       _ = -canonicalSymplecticMatrix n * canonicalSymplecticMatrix n := by rw [hM]
       _ = 1 := by rw [Matrix.neg_mul, canonicalSymplecticMatrix_mul_self, neg_neg]
+
 /-- Every complex eigenvalue of a real symplectic matrix is nonzero. -/
 theorem IsSymplecticMatrix.root_charpoly_ne_zero (hM : IsSymplecticMatrix M) {μ : ℂ}
     (hμ : (M.map (algebraMap ℝ ℂ)).charpoly.IsRoot μ) : μ ≠ 0 := by
@@ -376,6 +420,7 @@ theorem IsSymplecticMatrix.root_charpoly_ne_zero (hM : IsSymplecticMatrix M) {μ
   have hmap : (M.map (algebraMap ℝ ℂ)).det = 1 := by
     change ((algebraMap ℝ ℂ).mapMatrix M).det = 1; rw [← RingHom.map_det, hM.det_eq_one, map_one]
   exact one_ne_zero (hmap ▸ hdet)
+
 /-- Reciprocal spectral symmetry: if $\mu \in \mathbb{C}$ is an eigenvalue of a real symplectic
 matrix $M$, then $\mu^{-1}$ is also an eigenvalue. -/
 theorem IsSymplecticMatrix.root_charpoly_inv (hM : IsSymplecticMatrix M) {μ : ℂ}
@@ -410,6 +455,7 @@ theorem IsSymplecticMatrix.root_charpoly_inv (hM : IsSymplecticMatrix M) {μ : �
     simp [hμ0, sub_eq_add_neg, add_comm]
   change MC.charpoly.IsRoot μ⁻¹
   rw [Polynomial.IsRoot, eval_charpoly_eq_det_smul_sub, hfactor, Matrix.det_mul, hdet_inv, mul_zero]
+
 /-- Combined reciprocal and conjugate spectral symmetry for real symplectic matrices. -/
 theorem IsSymplecticMatrix.root_charpoly_spectral_symmetry (hM : IsSymplecticMatrix M) {μ : ℂ}
     (hμ : (M.map (algebraMap ℝ ℂ)).charpoly.IsRoot μ) :
@@ -424,14 +470,17 @@ variable {n : ℕ}
 $H(A, B) = \begin{pmatrix} 0 & A \\ -B & 0 \end{pmatrix}$ for $A, B \in M_n(\mathbb{R})$. -/
 @[expose] def blockHamiltonianMatrix (A B : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ := Matrix.fromBlocks 0 A (-B) 0
+
 /-- Defining formula of `blockHamiltonianMatrix`. -/
 theorem blockHamiltonianMatrix_def (A B : Matrix (Fin n) (Fin n) ℝ) :
     blockHamiltonianMatrix A B = Matrix.fromBlocks 0 A (-B) 0 := rfl
+
 /-- The square of `blockHamiltonianMatrix A B` is block-diagonal with blocks `-(A * B)` and
 `-(B * A)`. -/
 theorem blockHamiltonianMatrix_sq (A B : Matrix (Fin n) (Fin n) ℝ) :
     blockHamiltonianMatrix A B ^ 2 = Matrix.fromBlocks (-(A * B)) 0 0 (-(B * A)) := by
   rw [sq, blockHamiltonianMatrix_def, Matrix.fromBlocks_multiply]; simp
+
 /-- Unconditional block determinant identity over any field `K`:
 $\det \begin{pmatrix} \mu I_n & -A \\ B & \mu I_n \end{pmatrix} = \det(\mu^2 I_n + A B)$. -/
 theorem det_fromBlocks_smul_one_neg_mul {K : Type*} [Field K]
@@ -458,6 +507,7 @@ theorem det_fromBlocks_smul_one_neg_mul {K : Type*} [Field K]
     rw [Matrix.det_fromBlocks₂₂, ← Matrix.det_mul, invOf_eq_left_inv hlinv]; congr 1
     simp only [Matrix.one_mul, Matrix.mul_one, Matrix.neg_mul, Matrix.smul_mul, Matrix.mul_smul,
       smul_neg, sub_neg_eq_add, smul_add, smul_smul, mul_inv_cancel₀ hμ, one_smul, sq]
+
 /-- Exact characteristic polynomial evaluation identity for `blockHamiltonianMatrix A B`. -/
 theorem eval_charpoly_blockHamiltonianMatrix (A B : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) :
     ((blockHamiltonianMatrix A B).map (algebraMap ℝ ℂ)).charpoly.eval μ =
@@ -470,12 +520,14 @@ theorem eval_charpoly_blockHamiltonianMatrix (A B : Matrix (Fin n) (Fin n) ℝ) 
     ext (i | i) (j | j) <;> by_cases hij : i = j <;> simp [blockHamiltonianMatrix_def, AC, BC, hij]
   rw [h1, Matrix.map_neg _ (map_neg _), Matrix.map_mul, sub_neg_eq_add]
   exact det_fromBlocks_smul_one_neg_mul AC BC μ
+
 /-- **Block Hamiltonian spectral reduction**: $\mu \in \mathbb{C}$ is an eigenvalue of
 `blockHamiltonianMatrix A B` if and only if $\mu^2$ is an eigenvalue of $-(A B)$. -/
 theorem isRoot_charpoly_blockHamiltonianMatrix_iff (A B : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) :
     ((blockHamiltonianMatrix A B).map (algebraMap ℝ ℂ)).charpoly.IsRoot μ ↔
       ((-(A * B)).map (algebraMap ℝ ℂ)).charpoly.IsRoot (μ ^ 2) := by
   simp only [Polynomial.IsRoot, eval_charpoly_blockHamiltonianMatrix]
+
 /-- Spectral reduction for scalar kinetic block `A = c • 1` (`c ≠ 0`): $\mu \in \mathbb{C}$ is an
 eigenvalue of `blockHamiltonianMatrix (c • 1) B` iff $-\mu^2 / c$ is an eigenvalue of `B`. -/
 theorem isRoot_charpoly_blockHamiltonianMatrix_smul_one_iff {c : ℝ} (hc : c ≠ 0)
@@ -496,6 +548,7 @@ theorem isRoot_charpoly_blockHamiltonianMatrix_smul_one_iff {c : ℝ} (hc : c �
     · simp [hij]
   rw [hmat, Matrix.det_smul, Fintype.card_fin]
   exact mul_eq_zero_iff_left (pow_ne_zero n (neg_ne_zero.mpr hcC))
+
 /-- If $\beta \in \mathbb{R}$ is an eigenvalue of $B$ and $\mu^2 = -c \beta$ ($c \neq 0$), then
 $\mu$ is an eigenvalue of `blockHamiltonianMatrix (c • 1) B`. -/
 theorem isRoot_charpoly_blockHamiltonianMatrix_smul_one_of_sq_eq {c β : ℝ} (hc : c ≠ 0)
@@ -507,6 +560,7 @@ theorem isRoot_charpoly_blockHamiltonianMatrix_smul_one_of_sq_eq {c β : ℝ} (h
     rw [hμ, neg_div, neg_neg, mul_div_cancel_left₀ _ (Complex.ofReal_ne_zero.mpr hc)]; rfl
   rw [heq, Polynomial.IsRoot, Matrix.charpoly_map, Polynomial.eval_map_apply,
     Polynomial.IsRoot.eq_zero hβ, map_zero]
+
 /-- **Elliptic pair**: when $c \beta > 0$ and $\beta$ is a real eigenvalue of $B$,
 $\pm i\sqrt{c\beta}$ are purely imaginary nonzero eigenvalues of
 `blockHamiltonianMatrix (c • 1) B`. -/
@@ -522,6 +576,7 @@ theorem isRoot_charpoly_blockHamiltonianMatrix_elliptic {c β : ℝ} (hcβ : 0 <
   refine ⟨by simp, by simpa using (Real.sqrt_pos.mpr hcβ).ne',
     isRoot_charpoly_blockHamiltonianMatrix_smul_one_of_sq_eq hc hβ hsq,
     isRoot_charpoly_blockHamiltonianMatrix_smul_one_of_sq_eq hc hβ (by rw [neg_sq]; exact hsq)⟩
+
 /-- **Hyperbolic pair**: when $c \beta < 0$ and $\beta$ is a real eigenvalue of $B$,
 $\pm \sqrt{-c\beta}$ are real nonzero eigenvalues of `blockHamiltonianMatrix (c • 1) B`. -/
 theorem isRoot_charpoly_blockHamiltonianMatrix_hyperbolic {c β : ℝ} (hcβ : c * β < 0)
@@ -806,6 +861,7 @@ example (ϑ : ℝ) :
       ∑ i, F₁ (P ϑ) i * P' i = 0 :=
   ⟨fun _ ↦ by ext i; fin_cases i <;> simp, by ext i; fin_cases i <;> simp,
     fun _ ↦ by ext i; fin_cases i <;> simp, by simp [Pi.single_apply]⟩
+
 /-- Persistence obstruction witness on $\mathbb{R}^2$: $F_1(x) = (0, 1)$ violates secular
 orthogonality along $P(t) = (0, t)$ for $F_0(x_0, x_1) = (x_0, 0)$, so no differentiable branch
 emanating from $P(\vartheta)$ can solve

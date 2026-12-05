@@ -100,9 +100,13 @@ instance : Module R (TrivialCompatibleLie V) where
   zero_smul _ := by ext; exact zero_smul R _
 
 @[simp] theorem zero_val : (0 : TrivialCompatibleLie V).val = 0 := rfl
+
 @[simp] theorem add_val (a b : TrivialCompatibleLie V) : (a + b).val = a.val + b.val := rfl
+
 @[simp] theorem neg_val (a : TrivialCompatibleLie V) : (-a).val = -a.val := rfl
+
 @[simp] theorem sub_val (a b : TrivialCompatibleLie V) : (a - b).val = a.val - b.val := rfl
+
 @[simp] theorem smul_val (r : R) (a : TrivialCompatibleLie V) : (r • a).val = r • a.val := rfl
 
 instance : CompatibleLieRing (TrivialCompatibleLie V) where

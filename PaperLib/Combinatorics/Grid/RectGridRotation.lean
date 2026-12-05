@@ -49,6 +49,7 @@ open SimpleGraph Equiv Equiv.Perm
 section Helpers
 
 private lemma fin2_cases (i : Fin 2) : i = 0 ∨ i = 1 := by revert i; decide
+
 private lemma fin4_cases (s : Fin 4) : s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 := by revert s; decide
 
 private lemma fin2_eq {α : Fin 2 → ℕ} {x y : ∀ i : Fin 2, Fin (α i + 1)}
@@ -245,10 +246,13 @@ private lemma rectSlot_reach : ∀ (m : Bool × Bool × Bool × Bool) (s₁ s₂
 
 private lemma rectPrev_face_0 : ∀ b0 b3 : Bool, rectPrevSlot (b0, true, true, b3) 2 = 1 := by
   decide
+
 private lemma rectPrev_face_1 : ∀ b0 b1 : Bool, rectPrevSlot (b0, b1, true, true) 3 = 2 := by
   decide
+
 private lemma rectPrev_face_2 : ∀ b1 b2 : Bool, rectPrevSlot (true, b1, b2, true) 0 = 3 := by
   decide
+
 private lemma rectPrev_face_3 : ∀ b2 b3 : Bool, rectPrevSlot (true, true, b2, b3) 1 = 0 := by
   decide
 
@@ -257,7 +261,9 @@ private def rectAvail (a b : ℕ) (x : ∀ i : Fin 2, Fin (![a, b] i + 1)) :
   (decide ((x 0).val < a), decide ((x 1).val < b), decide (0 < (x 0).val), decide (0 < (x 1).val))
 
 private def rectSlotAxis : Fin 4 → Fin 2 | 0 => 0 | 1 => 1 | 2 => 0 | 3 => 1
+
 private def rectOppSlot : Fin 4 → Fin 4 := fun s ↦ s + 2
+
 private def rectFlipVal : Fin 4 → ℕ → ℕ
   | 0, v => v + 1 | 1, v => v + 1 | 2, v => v - 1 | 3, v => v - 1
 

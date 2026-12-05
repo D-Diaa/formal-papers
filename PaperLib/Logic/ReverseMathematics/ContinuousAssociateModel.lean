@@ -94,6 +94,7 @@ at `base`, and raw functions `M₀ → M₀` at arrow types. -/
   | _ ⇒ _ => M₀ → M₀
 
 @[simp, grind =] theorem objRep_base : ObjRep M₀ .base = M₀ := rfl
+
 @[simp, grind =] theorem objRep_arrow (σ τ : SimpleType) :
     ObjRep M₀ (σ ⇒ τ) = (M₀ → M₀) := rfl
 
@@ -104,6 +105,7 @@ arrow types. -/
   | _ ⇒ _, α => α
 
 @[simp, grind =] theorem streamRep_base (x : M₀) : streamRep (σ := .base) x = fun _ ↦ x := rfl
+
 @[simp, grind =] theorem streamRep_arrow {σ τ : SimpleType} (α : ObjRep M₀ (σ ⇒ τ)) :
     streamRep (σ := σ ⇒ τ) α = α := rfl
 
@@ -565,6 +567,7 @@ variable {M₀ : Type} [ExpArith M₀] {𝒮 : Set (Set M₀)}
   | _ ⇒ τ => arity τ + 1
 
 @[simp, grind =] theorem arity_base : arity .base = 0 := rfl
+
 @[simp, grind =] theorem arity_arrow (σ τ : SimpleType) : arity (σ ⇒ τ) = arity τ + 1 := rfl
 
 /-- Heterogeneous tuple of `ObjRep M₀` arguments consuming all arrow slots of $\sigma$ down to

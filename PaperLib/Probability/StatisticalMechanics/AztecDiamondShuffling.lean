@@ -280,7 +280,9 @@ private lemma dimerPartitionFn_congr {V : Type*} [Fintype V]
   exact Finset.sum_congr rfl fun M _ ↦ dimerWeight_congr fun e he ↦ h e (M.mem_edgeSet he)
 
 private abbrev AztecFace (n : ℕ) : Type := Fin (n + 1) × Fin (n + 1)
+
 private abbrev AztecInner (n : ℕ) : Type := AztecFace n × Fin 4
+
 private abbrev AztecFullV (n : ℕ) : Type := AztecVertex (n + 1) ⊕ AztecInner n
 
 private def aztecSiteOuter {n : ℕ} (i j : Fin (n + 1)) : Fin 4 → AztecVertex (n + 1)

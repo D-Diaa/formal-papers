@@ -23,10 +23,8 @@ Reusable mathematical infrastructure for Energy-Stable and Nonlinearly-Stable Fl
    exact polynomial divergence `divTensorVectorCorrection2D`, directional derivative bridge
    `divTensorVectorCorrection2D_eq_deriv_add`, facet Kronecker-delta interpolation predicate
    `IsFacetKroneckerCorrection`, and an explicit all-degree (`p : ℕ`) tensor-product Radau
-   vector correction family `radauTensorCorrection2D` (generalized to arbitrary injective facet
-   node families by `radauTensorCorrection2DOf`) on `[-1, 1]^2` satisfying
-   `isFacetKroneckerCorrection_radauTensorCorrection2DOf` and
-   `isFacetKroneckerCorrection_radauTensorCorrection2D`.
+   vector correction family `radauTensorCorrection2D` on GLL facet nodes of `[-1, 1]^2`
+   satisfying `isFacetKroneckerCorrection_radauTensorCorrection2D`.
 
 Declarations live in the `PaperLib.NumericalAnalysis.FluxReconstruction` namespace (omitting
 `FiniteElement` for brevity and stability across downstream flux-reconstruction developments).
@@ -48,10 +46,8 @@ Declarations live in the `PaperLib.NumericalAnalysis.FluxReconstruction` namespa
   `PaperLib.NumericalAnalysis.FluxReconstruction.divTensorVectorCorrection2D`,
   `PaperLib.NumericalAnalysis.FluxReconstruction.divTensorVectorCorrection2D_eq_deriv_add`,
   `PaperLib.NumericalAnalysis.FluxReconstruction.IsFacetKroneckerCorrection`,
-  `PaperLib.NumericalAnalysis.FluxReconstruction.radauRefFaceNodeOf`,
   `PaperLib.NumericalAnalysis.FluxReconstruction.radauRefFaceNode`,
   `PaperLib.NumericalAnalysis.FluxReconstruction.radauRefFaceNormal`,
-  `PaperLib.NumericalAnalysis.FluxReconstruction.radauTensorCorrection2DOf`,
   `PaperLib.NumericalAnalysis.FluxReconstruction.radauTensorCorrection2D`,
 `PaperLib.NumericalAnalysis.FluxReconstruction.isFacetKroneckerCorrection_radauTensorCorrection2D`.
 -/

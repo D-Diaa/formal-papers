@@ -645,11 +645,15 @@ theorem unitSquareLoop_def (t : ℝ) : unitSquareLoop t = if t ≤ 1 then !₂[t
 
 @[simp] theorem unitSquareLoop_zero : unitSquareLoop 0 = 0 := by
   ext i; fin_cases i <;> simp [unitSquareLoop]
+
 @[simp] theorem unitSquareLoop_one : unitSquareLoop 1 = !₂[1, 0] := by simp [unitSquareLoop]
+
 @[simp] theorem unitSquareLoop_two : unitSquareLoop 2 = !₂[1, 1] := by
   simp [unitSquareLoop]; norm_num
+
 @[simp] theorem unitSquareLoop_three : unitSquareLoop 3 = !₂[0, 1] := by
   simp [unitSquareLoop]; norm_num
+
 @[simp] theorem unitSquareLoop_four : unitSquareLoop 4 = 0 := by
   ext i; fin_cases i <;> simp [unitSquareLoop] <;> norm_num
 

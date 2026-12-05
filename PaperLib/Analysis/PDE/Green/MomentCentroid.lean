@@ -379,22 +379,32 @@ private lemma hasFDerivAt_norm_sq (z : ℂ) :
   norm_sq_eq_re_sq_add_im_sq ▸ (hasFDerivAt_re_sq z).add (hasFDerivAt_im_sq z)
 
 private def momentReP (z : ℂ) : ℝ := -(z.re * z.im) / 3
+
 private def momentReQ (z : ℂ) : ℝ := z.re ^ 2 / 3
+
 private def momentImP (z : ℂ) : ℝ := -(z.im ^ 2) / 3
+
 private def momentImQ (z : ℂ) : ℝ := (z.re * z.im) / 3
+
 private def polarP (z : ℂ) : ℝ := -(‖z‖ ^ 2 * z.im) / 4
+
 private def polarQ (z : ℂ) : ℝ := (‖z‖ ^ 2 * z.re) / 4
 
 private lemma contDiff_momentReP : ContDiff ℝ 1 momentReP :=
   ((Complex.reCLM.contDiff.mul Complex.imCLM.contDiff).neg).div_const 3
+
 private lemma contDiff_momentReQ : ContDiff ℝ 1 momentReQ :=
   (Complex.reCLM.contDiff.pow 2).div_const 3
+
 private lemma contDiff_momentImP : ContDiff ℝ 1 momentImP :=
   ((Complex.imCLM.contDiff.pow 2).neg).div_const 3
+
 private lemma contDiff_momentImQ : ContDiff ℝ 1 momentImQ :=
   (Complex.reCLM.contDiff.mul Complex.imCLM.contDiff).div_const 3
+
 private lemma contDiff_polarP : ContDiff ℝ 1 polarP :=
   ((contDiff_norm_sq.mul Complex.imCLM.contDiff).neg).div_const 4
+
 private lemma contDiff_polarQ : ContDiff ℝ 1 polarQ :=
   (contDiff_norm_sq.mul Complex.reCLM.contDiff).div_const 4
 

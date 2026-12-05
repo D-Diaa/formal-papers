@@ -596,6 +596,7 @@ section GmSquaring
 variable (k : Type u) [Field k]
 
 private abbrev GmRing : Type u := Localization.Away (Polynomial.X : k[X])
+
 private noncomputable abbrev gmQuadPoly : (GmRing k)[X] :=
   Polynomial.X ^ 2 - Polynomial.C (algebraMap k[X] (GmRing k) Polynomial.X)
 

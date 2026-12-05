@@ -194,12 +194,16 @@ section RealProjectiveWitnesses
 
 private noncomputable def pt100 : ℙ ℝ (Fin 3 → ℝ) :=
   Projectivization.mk ℝ (![1, 0, 0] : Fin 3 → ℝ) (by simp)
+
 private noncomputable def pt010 : ℙ ℝ (Fin 3 → ℝ) :=
   Projectivization.mk ℝ (![0, 1, 0] : Fin 3 → ℝ) (by simp)
+
 private noncomputable def pt001 : ℙ ℝ (Fin 3 → ℝ) :=
   Projectivization.mk ℝ (![0, 0, 1] : Fin 3 → ℝ) (by simp)
+
 private noncomputable def pt110 : ℙ ℝ (Fin 3 → ℝ) :=
   Projectivization.mk ℝ (![1, 1, 0] : Fin 3 → ℝ) (by simp)
+
 private noncomputable def pt1m10 : ℙ ℝ (Fin 3 → ℝ) :=
   Projectivization.mk ℝ (![1, -1, 0] : Fin 3 → ℝ) (by simp)
 
@@ -218,12 +222,19 @@ private lemma orthogonal_mk3 {a₁ b₁ c₁ a₂ b₂ c₂ : ℝ}
   simp [dotProduct, Fin.sum_univ_three]
 
 private lemma pt100_ne_pt010 : pt100 ≠ pt010 := mk_ne_of_det2 0 1 (by norm_num)
+
 private lemma pt100_ne_pt001 : pt100 ≠ pt001 := mk_ne_of_det2 0 2 (by norm_num)
+
 private lemma pt100_ne_pt110 : pt100 ≠ pt110 := mk_ne_of_det2 0 1 (by norm_num)
+
 private lemma pt100_ne_pt1m10 : pt100 ≠ pt1m10 := mk_ne_of_det2 0 1 (by norm_num)
+
 private lemma pt010_ne_pt001 : pt010 ≠ pt001 := mk_ne_of_det2 1 2 (by norm_num)
+
 private lemma pt010_ne_pt110 : pt010 ≠ pt110 := mk_ne_of_det2 0 1 (by norm_num)
+
 private lemma pt010_ne_pt1m10 : pt010 ≠ pt1m10 := mk_ne_of_det2 0 1 (by norm_num)
+
 private lemma pt001_ne_pt110 : pt001 ≠ pt110 := mk_ne_of_det2 0 2 (by norm_num)
 
 /-- In the real projective plane `ℙ ℝ (Fin 3 → ℝ)`, there exists a `3`-line concurrent pencil

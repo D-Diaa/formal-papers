@@ -17,22 +17,24 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Cell Reconstruction, Kolmogorov–Riesz Compactness, and Distributional Limit
+# Cell Reconstruction, Uniform Bounds, and Compactness Helpers
 
-Under standard Lean axioms, piecewise-constant cell reconstruction `stepCell1D` and `uScheme` for
-the coupled
-finite-difference scheme `FiltrationGrid1D`, together with Kolmogorov–Riesz `L¹(ℝ)` compactness
-and discrete summation-by-parts convergence to a distributional solution
-`IsDistributionalFiltrationSol1D Ψ u₀ u_bar T`.
+Piecewise-constant cell reconstruction `stepCell1D` and `uScheme` for the coupled
+finite-difference scheme `FiltrationGrid1D`, together with uniform `L¹`, `BV`, time-continuity,
+and tightness bounds, a diagonal Kolmogorov–Riesz `L¹(ℝ)` compactness helper, finite-difference
+approximation lemmas, and discrete summation by parts for `uGrid`.
 
 ## Main declarations
 
 - `PorousMedium.stepCell1D`, `PorousMedium.integral_Iic_stepCell1D_sub`,
   `PorousMedium.integral_abs_stepCell1D_sub_shift`, `PorousMedium.integral_tail_stepCell1D_le`:
   piecewise-constant cell reconstruction and exact `L¹`, antiderivative, shift, and tail bounds.
-- `PorousMedium.uScheme`: piecewise-constant cell density associated to `uGrid`.
-- `PorousMedium.exists_distributional_sol_of_uScheme`: existence of a distributional solution
-  `u_bar` whose spatial antiderivative equals the pointwise limit `vLim` of `vGrid`.
+- `PorousMedium.uScheme`, `PorousMedium.uScheme_uniform_bounds`: piecewise-constant cell density
+  associated to `uGrid` and uniform `L¹`, `BV`, time-continuity, tightness, and antiderivative
+  bounds.
+- `PorousMedium.exists_diag_subseq_L1_of_kolmogorovRiesz`, `PorousMedium.second_diff_approx_c2`,
+  `PorousMedium.discrete_ibp_uGrid`: diagonal `L¹(ℝ)` compactness, second-difference
+  approximation, and discrete summation-by-parts helpers.
 -/
 
 @[expose] public section

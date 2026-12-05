@@ -152,6 +152,7 @@ lemma inl_def (i : ι) : inl inc i =
 theorem inl_apply [DecidableEq ι] (i : ι) (x : G i) : inl inc i x = mk inc (Pi.mulSingle i x) := by
   dsimp only [inl, MonoidHom.coe_comp, Function.comp_apply, MonoidHom.mulSingle_apply]
   rw [pi_mulSingle_decEq_congr (Classical.decEq ι) _ i x]
+
 @[simp, grind =] theorem mk_mulSingle [DecidableEq ι] (i : ι) (x : G i) :
     mk inc (Pi.mulSingle i x) = inl inc i x := (inl_apply inc i x).symm
 
@@ -163,7 +164,9 @@ theorem commute_inl {i j : ι} (hij : i ≠ j) (x : G i) (y : G j) :
 
 /-- Canonical central map $Z \to^* \bigotimes_Z G_i$ through the $i$-th factor. -/
 noncomputable def zMap (i : ι) : Z →* CentralAmalgam inc := (inl inc i).comp (inc i)
+
 lemma zMap_def (i : ι) : zMap inc i = (inl inc i).comp (inc i) := rfl
+
 @[simp, grind =] theorem zMap_apply (i : ι) (z : Z) : zMap inc i z = inl inc i (inc i z) := rfl
 
 /-- The maps `Group.CentralAmalgam.zMap inc i` agree for all indices $i, j \in \iota$. -/
@@ -181,7 +184,9 @@ theorem zMap_apply_eq (i j : ι) (z : Z) : zMap inc i z = zMap inc j z :=
 /-- Canonical central homomorphism $Z \to^* \bigotimes_Z G_i$ when $[\mathrm{Nonempty}\ \iota]$. -/
 noncomputable def centralMap [Nonempty ι] : Z →* CentralAmalgam inc :=
   zMap inc (Classical.arbitrary ι)
+
 lemma centralMap_def [Nonempty ι] : centralMap inc = zMap inc (Classical.arbitrary ι) := rfl
+
 @[simp, grind =] theorem zMap_eq_centralMap [Nonempty ι] (i : ι) : zMap inc i = centralMap inc :=
   zMap_eq_zMap inc i (Classical.arbitrary ι)
 
@@ -280,8 +285,10 @@ noncomputable def mulEquivPiOfSubsingleton [Subsingleton Z] : CentralAmalgam inc
       mul_one]
     exact Subgroup.one_mem _
   (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
+
 @[simp, grind =] theorem mulEquivPiOfSubsingleton_mk [Subsingleton Z] (g : ∀ i, G i) :
     mulEquivPiOfSubsingleton inc (mk inc g) = g := rfl
+
 @[simp, grind =] theorem mulEquivPiOfSubsingleton_symm_apply [Subsingleton Z] (g : ∀ i, G i) :
     (mulEquivPiOfSubsingleton inc).symm g = mk inc g := rfl
 end BasicAPI
@@ -374,13 +381,16 @@ noncomputable def homEquiv [DecidableEq ι] (H : Type*) [Group H] :
   right_inv f := by
     ext i x; simp only [MonoidHom.coe_comp, Function.comp_apply, inl_apply, lift_mk,
       MonoidHom.noncommPiCoprod_mulSingle]
+
 @[simp, grind =] theorem homEquiv_apply_coe [DecidableEq ι] {H : Type*} [Group H]
     (φ : CentralAmalgam inc →* H) (i : ι) : (homEquiv inc H φ).1 i = φ.comp (inl inc i) := rfl
+
 @[simp, grind =] theorem homEquiv_symm_mk [DecidableEq ι] {H : Type*} [Group H]
     (f : {f : ∀ i, G i →* H // (Pairwise fun i j ↦ ∀ x y, Commute (f i x) (f j y)) ∧
       ∀ i j, (f i).comp (inc i) = (f j).comp (inc j)}) (g : ∀ i, G i) :
     (homEquiv inc H).symm f (mk inc g) = MonoidHom.noncommPiCoprod f.1 f.2.1 g :=
   lift_mk inc _ (homEquiv_ker_le inc f) g
+
 @[simp, grind =] theorem homEquiv_symm_inl [DecidableEq ι] {H : Type*} [Group H]
     (f : {f : ∀ i, G i →* H // (Pairwise fun i j ↦ ∀ x y, Commute (f i x) (f j y)) ∧
       ∀ i j, (f i).comp (inc i) = (f j).comp (inc j)}) (i : ι) (x : G i) :
@@ -395,7 +405,9 @@ variable {Z : Type*} [Group Z] {ι : Type*} {G : ι → Type*} [∀ i, Group (G 
 /-- Standard-like generating set $S_{\mathrm{std}} = \bigcup_i \iota_i^{\mathrm{am}}(S_i)$. -/
 noncomputable def stdLikeGenSet (S : ∀ i, Set (G i)) : Set (CentralAmalgam inc) :=
   ⋃ i, inl inc i '' S i
+
 lemma stdLikeGenSet_def (S : ∀ i, Set (G i)) : stdLikeGenSet inc S = ⋃ i, inl inc i '' S i := rfl
+
 @[simp, grind =] lemma mem_stdLikeGenSet_iff {S : ∀ i, Set (G i)} {q : CentralAmalgam inc} :
     q ∈ stdLikeGenSet inc S ↔ ∃ i, ∃ s : G i, s ∈ S i ∧ inl inc i s = q := by
   simp [stdLikeGenSet_def]
@@ -403,8 +415,10 @@ lemma stdLikeGenSet_def (S : ∀ i, Set (G i)) : stdLikeGenSet inc S = ⋃ i, in
 /-- Cubical-like generating set $S_{\mathrm{cube}} = \mathrm{mk}(\prod_i (S_i \cup \{1\}))$. -/
 noncomputable def cubeLikeGenSet (S : ∀ i, Set (G i)) : Set (CentralAmalgam inc) :=
   mk inc '' {f : ∀ i, G i | ∀ i, f i ∈ S i ∪ {1}}
+
 lemma cubeLikeGenSet_def (S : ∀ i, Set (G i)) :
     cubeLikeGenSet inc S = mk inc '' {f : ∀ i, G i | ∀ i, f i ∈ S i ∪ {1}} := rfl
+
 @[simp, grind =] lemma mem_cubeLikeGenSet_iff {S : ∀ i, Set (G i)} {q : CentralAmalgam inc} :
     q ∈ cubeLikeGenSet inc S ↔ ∃ f : ∀ i, G i, (∀ i, f i ∈ S i ∪ {1}) ∧ mk inc f = q := by
   simp [cubeLikeGenSet_def]
@@ -454,6 +468,7 @@ variable {Z : Type*} [Group Z] {ι : Type*} [Fintype ι] {G : ι → Type*} [∀
 $\mathrm{mk}(r) = g$. -/
 noncomputable def stdLikeLength (len : ∀ i, G i → ℝ) (g : CentralAmalgam inc) : ℝ :=
   sInf {x : ℝ | ∃ rep : ∀ i, G i, mk inc rep = g ∧ x = ∑ i, len i (rep i)}
+
 lemma stdLikeLength_def (len : ∀ i, G i → ℝ) (g : CentralAmalgam inc) : stdLikeLength inc len g =
     sInf {x : ℝ | ∃ rep : ∀ i, G i, mk inc rep = g ∧ x = ∑ i, len i (rep i)} := rfl
 
@@ -572,6 +587,7 @@ $\mathrm{mk}(r) = g$. -/
 noncomputable def cubeLikeLength (len : ∀ i, G i → ℝ) (g : CentralAmalgam inc) : ℝ :=
   sInf {x : ℝ | ∃ rep : ∀ i, G i,
     mk inc rep = g ∧ x = Finset.univ.sup' Finset.univ_nonempty (fun i ↦ len i (rep i))}
+
 lemma cubeLikeLength_def (len : ∀ i, G i → ℝ) (g : CentralAmalgam inc) : cubeLikeLength inc len g =
     sInf {x : ℝ | ∃ rep : ∀ i, G i,
       mk inc rep = g ∧ x = Finset.univ.sup' Finset.univ_nonempty (fun i ↦ len i (rep i))} := rfl
@@ -692,10 +708,12 @@ def higherHeisenbergInc (m : ℕ) (R : Type*) [Ring R] :
     Fin m → Multiplicative R →* TauCeti.HeisenbergGroup R := fun _ ↦
   { toFun := fun r ↦ ⟨0, 0, Multiplicative.toAdd r⟩,
     map_one' := rfl, map_mul' := fun _ _ ↦ by ext <;> simp }
+
 lemma higherHeisenbergInc_def (m : ℕ) (R : Type*) [Ring R] (i : Fin m) :
     higherHeisenbergInc m R i =
       { toFun := fun r ↦ ⟨0, 0, Multiplicative.toAdd r⟩, map_one' := rfl,
         map_mul' := fun _ _ ↦ by ext <;> simp } := rfl
+
 @[simp, grind =] lemma higherHeisenbergInc_apply (m : ℕ) (R : Type*) [Ring R] (i : Fin m)
     (r : Multiplicative R) : higherHeisenbergInc m R i r = ⟨0, 0, Multiplicative.toAdd r⟩ := rfl
 
@@ -724,6 +742,7 @@ namespace HigherHeisenbergGroup
 /-- Canonical central generator $z = (0, 0, 1)$ in `HigherHeisenbergGroup m R` when `[NeZero m]`. -/
 noncomputable def zGen (m : ℕ) (R : Type*) [Ring R] [NeZero m] : HigherHeisenbergGroup m R :=
   CentralAmalgam.centralMap (higherHeisenbergInc m R) (Multiplicative.ofAdd (1 : R))
+
 lemma zGen_def (m : ℕ) (R : Type*) [Ring R] [NeZero m] : zGen m R =
     CentralAmalgam.centralMap (higherHeisenbergInc m R) (Multiplicative.ofAdd (1 : R)) := rfl
 
@@ -810,6 +829,7 @@ noncomputable def cubeStdGenFinset (m : ℕ) : Finset (HigherHeisenbergGroup m �
   let _ : DecidableEq (HigherHeisenbergGroup m ℤ) := Classical.decEq _
   (Fintype.piFinset fun (_ : Fin m) ↦ insert 1 heisenbergIntStdFinset).image
     (CentralAmalgam.mk (higherHeisenbergInc m ℤ))
+
 lemma cubeStdGenFinset_def (m : ℕ) : cubeStdGenFinset m =
     let _ : DecidableEq (TauCeti.HeisenbergGroup ℤ) := Classical.decEq _
     let _ : DecidableEq (HigherHeisenbergGroup m ℤ) := Classical.decEq _

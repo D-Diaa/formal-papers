@@ -825,10 +825,13 @@ instance instSub (α : ℝ) (p : ℝ≥0∞) : Sub (FockSpaceLp α p) where
     rw [heq]; exact f.2.2.sub g.2.2⟩
 
 @[simp] theorem val_zero (α : ℝ) (p : ℝ≥0∞) : (0 : FockSpaceLp α p).1 = (0 : ℂ → ℂ) := rfl
+
 @[simp] theorem val_add {α : ℝ} {p : ℝ≥0∞} (f g : FockSpaceLp α p) :
     (f + g).1 = f.1 + g.1 := rfl
+
 @[simp] theorem val_neg {α : ℝ} {p : ℝ≥0∞} (f : FockSpaceLp α p) :
     (-f).1 = -f.1 := rfl
+
 @[simp] theorem val_sub {α : ℝ} {p : ℝ≥0∞} (f g : FockSpaceLp α p) :
     (f - g).1 = f.1 - g.1 := rfl
 

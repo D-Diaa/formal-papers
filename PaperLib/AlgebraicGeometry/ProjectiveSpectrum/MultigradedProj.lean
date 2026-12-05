@@ -507,9 +507,11 @@ noncomputable def glueData {τ : Type w} [Small.{max u v} τ]
 
 @[simp] theorem glueData_J {τ : Type w} [Small.{max u v} τ] (ℱ : τ → GoodPotionIngredient 𝒜) :
     (glueData ℱ).J = Shrink.{max u v} τ := rfl
+
 @[simp] theorem glueData_U {τ : Type w} [Small.{max u v} τ] (ℱ : τ → GoodPotionIngredient 𝒜)
     (i : Shrink.{max u v} τ) :
     (glueData ℱ).U i = Spec (.of (ℱ ((equivShrink.{max u v} τ).symm i)).Potion) := rfl
+
 @[simp] theorem glueData_V {τ : Type w} [Small.{max u v} τ] (ℱ : τ → GoodPotionIngredient 𝒜)
     (p : Shrink.{max u v} τ × Shrink.{max u v} τ) :
     (glueData ℱ).V p =
@@ -644,7 +646,9 @@ noncomputable def openCover : (MultigradedProj ℱ).OpenCover where
     exact ⟨fun x ↦ ι_jointly_surjective ℱ x, inferInstance⟩
 
 @[simp] theorem openCover_I₀ : (openCover ℱ).I₀ = τ := rfl
+
 @[simp] theorem openCover_X (i : τ) : (openCover ℱ).X i = Spec (.of (ℱ i).Potion) := rfl
+
 @[simp] theorem openCover_f (i : τ) : (openCover ℱ).f i = MultigradedProj.ι ℱ i := rfl
 
 /-- Containment `ℱ i ≤ ℱ j` is compatible with the chart open immersions `MultigradedProj.ι ℱ i`
@@ -949,22 +953,26 @@ private def sumOpenCoverFrac {d : ι} {c : A} (hc : c ∈ 𝒜 d)
     {κ : Type w'} (f : κ → A) (hf : ∀ p, f p ∈ 𝒜 d) (p : κ) :
     (powersGoodPotionIngredient hc hcRel).Potion :=
   HomogeneousLocalization.mk ⟨d, ⟨f p, hf p⟩, ⟨c, hc⟩, ⟨1, pow_one c⟩⟩
+
 private def sumOpenCoverPair [DecidableEq A] {d : ι} {c : A} (hc : c ∈ 𝒜 d)
     {κ : Type w'} (f : κ → A) (hf : ∀ p, f p ∈ 𝒜 d) (p : κ) : HomogeneousSubmonoid 𝒜 :=
   ofFinset ({c, f p} : Finset A) fun _ hx ↦ by
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
     rcases hx with rfl | rfl <;> [exact ⟨d, hc⟩; exact ⟨d, hf p⟩]
+
 private lemma powers_le_sumOpenCoverPair_left [DecidableEq A] {d : ι} {c : A} (hc : c ∈ 𝒜 d)
     (hcRel : (HomogeneousSubmonoid.powers ⟨d, hc⟩).IsRelevant)
     {κ : Type w'} (f : κ → A) (hf : ∀ p, f p ∈ 𝒜 d) (p : κ) :
     (powersGoodPotionIngredient hc hcRel).toHomogeneousSubmonoid ≤ sumOpenCoverPair hc f hf p :=
   powers_le_of_mem (hx := ⟨d, hc⟩) (subset_ofFinset (by simp))
+
 private lemma powers_le_sumOpenCoverPair_right [DecidableEq A] {d : ι} {c : A} (hc : c ∈ 𝒜 d)
     {κ : Type w'} (f : κ → A) (hf : ∀ p, f p ∈ 𝒜 d)
     (hfRel : ∀ p, (HomogeneousSubmonoid.powers ⟨d, hf p⟩).IsRelevant) (p : κ) :
     (powersGoodPotionIngredient (hf p) (hfRel p)).toHomogeneousSubmonoid ≤
       sumOpenCoverPair hc f hf p :=
   powers_le_of_mem (hx := ⟨d, hf p⟩) (subset_ofFinset (by simp))
+
 private noncomputable def sumOpenCoverEquiv [DecidableEq A] {d : ι} {c : A} (hc : c ∈ 𝒜 d)
     (hcRel : (HomogeneousSubmonoid.powers ⟨d, hc⟩).IsRelevant)
     {κ : Type w'} (f : κ → A) (hf : ∀ p, f p ∈ 𝒜 d) (p : κ) :
@@ -976,6 +984,7 @@ private noncomputable def sumOpenCoverEquiv [DecidableEq A] {d : ι} {c : A} (hc
   have _ : IsLocalization.Away (sumOpenCoverFrac hc hcRel f hf p)
       (sumOpenCoverPair hc f hf p).Potion := isLocalization_potion_ofFinset_pair hc (hf p)
   (IsLocalization.algEquiv (.powers (sumOpenCoverFrac hc hcRel f hf p)) _ _).toRingEquiv
+
 private lemma sumOpenCoverEquiv_symm_inclusion [DecidableEq A] {d : ι} {c : A} (hc : c ∈ 𝒜 d)
     (hcRel : (HomogeneousSubmonoid.powers ⟨d, hc⟩).IsRelevant)
     {κ : Type w'} (f : κ → A) (hf : ∀ p, f p ∈ 𝒜 d) (p : κ)
@@ -992,6 +1001,7 @@ private lemma sumOpenCoverEquiv_symm_inclusion [DecidableEq A] {d : ι} {c : A} 
   exact (IsLocalization.algEquiv (.powers (sumOpenCoverFrac hc hcRel f hf p))
     (Localization.Away (sumOpenCoverFrac hc hcRel f hf p))
     (sumOpenCoverPair hc f hf p).Potion).symm.commutes a
+
 private noncomputable def sumOpenCoverChart [DecidableEq A] {d : ι} {c : A} (hc : c ∈ 𝒜 d)
     (hcRel : (HomogeneousSubmonoid.powers ⟨d, hc⟩).IsRelevant)
     {κ : Type w'} [Fintype κ] (f : κ → A) (hf : ∀ p, f p ∈ 𝒜 d)
@@ -1002,6 +1012,7 @@ private noncomputable def sumOpenCoverChart [DecidableEq A] {d : ι} {c : A} (hc
     Spec.map (CommRingCat.ofHom (Potion.inclusion
       (powers_le_sumOpenCoverPair_right hc f hf hfRel p))) ≫
     MultigradedProj.ι (fun q ↦ powersGoodPotionIngredient (hf q) (hfRel q)) p
+
 private noncomputable def sumOpenCover {d : ι} {c : A} (hc : c ∈ 𝒜 d)
     (hcRel : (HomogeneousSubmonoid.powers ⟨d, hc⟩).IsRelevant)
     {κ : Type w'} [Fintype κ] (f : κ → A) (hf : ∀ p, f p ∈ 𝒜 d) (hsum : c = ∑ p, f p) :
@@ -1009,6 +1020,7 @@ private noncomputable def sumOpenCover {d : ι} {c : A} (hc : c ∈ 𝒜 d)
   (Scheme.affineOpenCoverOfSpanRangeEqTop
     (R := .of (powersGoodPotionIngredient hc hcRel).Potion)
     (sumOpenCoverFrac hc hcRel f hf) (sumOpenCover_span_eq_top hc f hf hsum)).openCover
+
 private lemma sumOpenCoverCompat_ring_left [DecidableEq A] {d : ι} {c : A} (hc : c ∈ 𝒜 d)
     (hcRel : (HomogeneousSubmonoid.powers ⟨d, hc⟩).IsRelevant)
     {κ : Type w'} (f : κ → A) (hf : ∀ p, f p ∈ 𝒜 d) (p q : κ)
@@ -1036,6 +1048,7 @@ private lemma sumOpenCoverCompat_ring_left [DecidableEq A] {d : ι} {c : A} (hc 
     RingHom.algebraMap_toAlgebra]
   rw [sumOpenCoverEquiv_symm_inclusion, IsLocalization.Away.awayToAwayRight_eq, h_alg,
     Potion.inclusion_inclusion]
+
 private lemma sumOpenCoverCompat_ring_right [DecidableEq A] {d : ι} {c : A} (hc : c ∈ 𝒜 d)
     (hcRel : (HomogeneousSubmonoid.powers ⟨d, hc⟩).IsRelevant)
     {κ : Type w'} (f : κ → A) (hf : ∀ p, f p ∈ 𝒜 d) (p q : κ)
@@ -1063,6 +1076,7 @@ private lemma sumOpenCoverCompat_ring_right [DecidableEq A] {d : ι} {c : A} (hc
     RingHom.algebraMap_toAlgebra]
   rw [sumOpenCoverEquiv_symm_inclusion, IsLocalization.Away.awayToAwayLeft_eq, h_alg,
     Potion.inclusion_inclusion]
+
 private lemma sumOpenCoverCompat [DecidableEq A] {d : ι} {c : A} (hc : c ∈ 𝒜 d)
     (hcRel : (HomogeneousSubmonoid.powers ⟨d, hc⟩).IsRelevant)
     {κ : Type w'} [Fintype κ] (f : κ → A) (hf : ∀ p, f p ∈ 𝒜 d)

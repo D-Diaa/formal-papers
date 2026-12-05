@@ -898,11 +898,13 @@ private def FiveSpanHom.comp : ∀ {x y z : FiveSpanObj},
   | _, _, _, .g₁₀, .q₂ => .w₁q₂₀ | _, _, _, .g₁₁, .q₂ => .w₁q₂₁
   | _, _, _, .g₂₀, .q₂ => .w₂q₂ | _, _, _, .g₂₁, .q₂ => .w₂q₂
   | _, _, _, .g₂₀, .q₁ => .w₂q₁₀ | _, _, _, .g₂₁, .q₁ => .w₂q₁₁
+
 private instance : SmallCategory FiveSpanObj where
   Hom := FiveSpanHom; id := FiveSpanHom.id; comp := FiveSpanHom.comp
   id_comp f := by cases f <;> rfl
   comp_id f := by cases f <;> rfl
   assoc f g h := by cases f <;> cases g <;> cases h <;> rfl
+
 private noncomputable def fiveSpanRegEpi₁ :
     @RegularEpi FiveSpanObj _ FiveSpanObj.a FiveSpanObj.b₁ FiveSpanHom.q₁ where
   W := .w₁; left := .g₁₀; right := .g₁₁; w := rfl
@@ -913,6 +915,7 @@ private noncomputable def fiveSpanRegEpi₁ :
       | .a, .id _, h => nomatch h | .b₁, .q₁, _ => rfl | .b₂, .q₂, h => nomatch h)
     (fun s m _ ↦ match s.pt, s.π, s.condition, m with
       | .a, .id _, h, _ => nomatch h | .b₁, .q₁, _, .id _ => rfl | .b₂, .q₂, h, _ => nomatch h)
+
 private noncomputable def fiveSpanRegEpi₂ :
     @RegularEpi FiveSpanObj _ FiveSpanObj.a FiveSpanObj.b₂ FiveSpanHom.q₂ where
   W := .w₂; left := .g₂₀; right := .g₂₁; w := rfl
@@ -923,6 +926,7 @@ private noncomputable def fiveSpanRegEpi₂ :
       | .a, .id _, h => nomatch h | .b₁, .q₁, h => nomatch h | .b₂, .q₂, _ => rfl)
     (fun s m _ ↦ match s.pt, s.π, s.condition, m with
       | .a, .id _, h, _ => nomatch h | .b₁, .q₁, h, _ => nomatch h | .b₂, .q₂, _, .id _ => rfl)
+
 private lemma fiveSpanNoCospan : ∀ {x : FiveSpanObj},
     (FiveSpanObj.b₁ ⟶ x) → (FiveSpanObj.b₂ ⟶ x) → False
   | .b₁, .id _, i₂ => nomatch i₂

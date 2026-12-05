@@ -153,7 +153,9 @@ private def w4 {A : Type*} (a b c d : A) : FreeSemigroup A :=
   FreeSemigroup.of a * FreeSemigroup.of b * FreeSemigroup.of c * FreeSemigroup.of d
 
 private lemma toList_w2 {A : Type*} (a b : A) : (w2 a b).toList = [a, b] := rfl
+
 private lemma toList_w3 {A : Type*} (a b c : A) : (w3 a b c).toList = [a, b, c] := rfl
+
 private lemma toList_w4 {A : Type*} (a b c d : A) : (w4 a b c d).toList = [a, b, c, d] := rfl
 
 private def postRuleFor [Fintype Γ] [Inhabited Γ] [DecidableEq Γ] [Inhabited Λ] [DecidableEq Λ]

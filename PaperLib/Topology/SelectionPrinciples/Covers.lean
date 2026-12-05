@@ -60,10 +60,13 @@ variable {X : Type*}
 /-- A family $\mathcal{U} \subseteq \mathcal{P}(X)$ is a **proper cover** ($o$-cover) of $X$
 if $\bigcup \mathcal{U} = X$ and $X \notin \mathcal{U}$. -/
 def IsProperCover (𝒰 : Set (Set X)) : Prop := ⋃₀ 𝒰 = Set.univ ∧ Set.univ ∉ 𝒰
+
 theorem isProperCover_def (𝒰 : Set (Set X)) :
     IsProperCover 𝒰 = (⋃₀ 𝒰 = Set.univ ∧ Set.univ ∉ 𝒰) := by rfl
+
 @[simp, grind =] theorem isProperCover_iff {𝒰 : Set (Set X)} :
     IsProperCover 𝒰 ↔ ⋃₀ 𝒰 = Set.univ ∧ Set.univ ∉ 𝒰 := by rfl
+
 /-- Every point of $X$ belongs to some member of a proper cover. -/
 theorem IsProperCover.exists_mem {𝒰 : Set (Set X)} (h : IsProperCover 𝒰) (x : X) :
     ∃ U ∈ 𝒰, x ∈ U := Set.mem_sUnion.mp (h.1.symm ▸ Set.mem_univ x)
@@ -72,10 +75,13 @@ theorem IsProperCover.exists_mem {𝒰 : Set (Set X)} (h : IsProperCover 𝒰) (
 if it is a proper cover and every point belongs to infinitely many members of $\mathcal{U}$. -/
 def IsLargeCover (𝒰 : Set (Set X)) : Prop :=
   IsProperCover 𝒰 ∧ ∀ x : X, {U ∈ 𝒰 | x ∈ U}.Infinite
+
 theorem isLargeCover_def (𝒰 : Set (Set X)) :
     IsLargeCover 𝒰 = (IsProperCover 𝒰 ∧ ∀ x : X, {U ∈ 𝒰 | x ∈ U}.Infinite) := by rfl
+
 @[simp, grind =] theorem isLargeCover_iff {𝒰 : Set (Set X)} :
     IsLargeCover 𝒰 ↔ IsProperCover 𝒰 ∧ ∀ x : X, {U ∈ 𝒰 | x ∈ U}.Infinite := by rfl
+
 /-- Every large cover is a proper cover. -/
 theorem IsLargeCover.isProperCover {𝒰 : Set (Set X)} (h : IsLargeCover 𝒰) :
     IsProperCover 𝒰 := h.1
@@ -84,57 +90,74 @@ theorem IsLargeCover.isProperCover {𝒰 : Set (Set X)} (h : IsLargeCover 𝒰) 
 proper cover and every finite subset of $X$ is contained in some member of $\mathcal{U}$. -/
 def IsOmegaCover (𝒰 : Set (Set X)) : Prop :=
   IsProperCover 𝒰 ∧ ∀ A : Finset X, ∃ U ∈ 𝒰, (A : Set X) ⊆ U
+
 theorem isOmegaCover_def (𝒰 : Set (Set X)) :
     IsOmegaCover 𝒰 = (IsProperCover 𝒰 ∧ ∀ A : Finset X, ∃ U ∈ 𝒰, (A : Set X) ⊆ U) := by rfl
+
 @[simp, grind =] theorem isOmegaCover_iff {𝒰 : Set (Set X)} :
     IsOmegaCover 𝒰 ↔ IsProperCover 𝒰 ∧ ∀ A : Finset X, ∃ U ∈ 𝒰, (A : Set X) ⊆ U := by rfl
+
 /-- A family $\mathcal{U} \subseteq \mathcal{P}(X)$ is a **$\gamma$-cover** of $X$ if it is an
 infinite proper cover such that every point misses only finitely many members of $\mathcal{U}$. -/
 def IsGammaCover (𝒰 : Set (Set X)) : Prop :=
   IsProperCover 𝒰 ∧ 𝒰.Infinite ∧ ∀ x : X, {U ∈ 𝒰 | x ∉ U}.Finite
+
 theorem isGammaCover_def (𝒰 : Set (Set X)) :
     IsGammaCover 𝒰 = (IsProperCover 𝒰 ∧ 𝒰.Infinite ∧ ∀ x : X, {U ∈ 𝒰 | x ∉ U}.Finite) := by rfl
+
 @[simp, grind =] theorem isGammaCover_iff {𝒰 : Set (Set X)} :
     IsGammaCover 𝒰 ↔ IsProperCover 𝒰 ∧ 𝒰.Infinite ∧ ∀ x : X, {U ∈ 𝒰 | x ∉ U}.Finite := by rfl
 
 /-- A family $\mathcal{U} \subseteq \mathcal{P}(X)$ is an **unrestricted cover** of $X$ if
 $\bigcup \mathcal{U} = X$ (possibly containing $X$). -/
 def IsUnrestrictedCover (𝒰 : Set (Set X)) : Prop := ⋃₀ 𝒰 = Set.univ
+
 theorem isUnrestrictedCover_def (𝒰 : Set (Set X)) :
     IsUnrestrictedCover 𝒰 = (⋃₀ 𝒰 = Set.univ) := by rfl
+
 @[simp, grind =] theorem isUnrestrictedCover_iff {𝒰 : Set (Set X)} :
     IsUnrestrictedCover 𝒰 ↔ ⋃₀ 𝒰 = Set.univ := by rfl
+
 /-- A family $\mathcal{U} \subseteq \mathcal{P}(X)$ is an **unrestricted $\omega$-cover** of $X$
 if every finite subset of $X$ is contained in some member of $\mathcal{U}$. -/
 def IsUnrestrictedOmegaCover (𝒰 : Set (Set X)) : Prop :=
   ∀ A : Finset X, ∃ U ∈ 𝒰, (A : Set X) ⊆ U
+
 theorem isUnrestrictedOmegaCover_def (𝒰 : Set (Set X)) :
     IsUnrestrictedOmegaCover 𝒰 = (∀ A : Finset X, ∃ U ∈ 𝒰, (A : Set X) ⊆ U) := by rfl
+
 @[simp, grind =] theorem isUnrestrictedOmegaCover_iff {𝒰 : Set (Set X)} :
     IsUnrestrictedOmegaCover 𝒰 ↔ ∀ A : Finset X, ∃ U ∈ 𝒰, (A : Set X) ⊆ U := by rfl
+
 /-- A family $\mathcal{U} \subseteq \mathcal{P}(X)$ is an **unrestricted $\gamma$-cover** of $X$
 if $\mathcal{U}$ is infinite and every point misses only finitely many members of $\mathcal{U}$. -/
 def IsUnrestrictedGammaCover (𝒰 : Set (Set X)) : Prop :=
   𝒰.Infinite ∧ ∀ x : X, {U ∈ 𝒰 | x ∉ U}.Finite
+
 theorem isUnrestrictedGammaCover_def (𝒰 : Set (Set X)) :
     IsUnrestrictedGammaCover 𝒰 = (𝒰.Infinite ∧ ∀ x : X, {U ∈ 𝒰 | x ∉ U}.Finite) := by rfl
+
 @[simp, grind =] theorem isUnrestrictedGammaCover_iff {𝒰 : Set (Set X)} :
     IsUnrestrictedGammaCover 𝒰 ↔ 𝒰.Infinite ∧ ∀ x : X, {U ∈ 𝒰 | x ∉ U}.Finite := by rfl
 
 /-- A family $\mathcal{V} \subseteq \mathcal{P}(X)$ is a **refinement** of $\mathcal{U}$ if every
 $V \in \mathcal{V}$ is contained in some $U \in \mathcal{U}$. -/
 def IsRefinement (𝒱 𝒰 : Set (Set X)) : Prop := ∀ V ∈ 𝒱, ∃ U ∈ 𝒰, V ⊆ U
+
 theorem isRefinement_def (𝒱 𝒰 : Set (Set X)) :
     IsRefinement 𝒱 𝒰 = (∀ V ∈ 𝒱, ∃ U ∈ 𝒰, V ⊆ U) := by rfl
+
 @[simp, grind =] theorem isRefinement_iff {𝒱 𝒰 : Set (Set X)} :
     IsRefinement 𝒱 𝒰 ↔ ∀ V ∈ 𝒱, ∃ U ∈ 𝒰, V ⊆ U := by rfl
 
 /-- Refinement is reflexive. -/
 theorem IsRefinement.refl (𝒰 : Set (Set X)) : IsRefinement 𝒰 𝒰 := fun U hU ↦ ⟨U, hU, Set.Subset.rfl⟩
+
 /-- Refinement is transitive. -/
 theorem IsRefinement.trans {𝒲 𝒱 𝒰 : Set (Set X)} (h₁ : IsRefinement 𝒲 𝒱)
     (h₂ : IsRefinement 𝒱 𝒰) : IsRefinement 𝒲 𝒰 :=
   fun W hW ↦ let ⟨V, hV, hWV⟩ := h₁ W hW; let ⟨U, hU, hVU⟩ := h₂ V hV; ⟨U, hU, hWV.trans hVU⟩
+
 /-- Every subfamily of $\mathcal{U}$ is a refinement of $\mathcal{U}$. -/
 theorem IsRefinement.of_subset {𝒱 𝒰 : Set (Set X)} (h : 𝒱 ⊆ 𝒰) : IsRefinement 𝒱 𝒰 :=
   fun V hV ↦ ⟨V, h hV, Set.Subset.rfl⟩
@@ -148,18 +171,22 @@ variable {X : Type*} [TopologicalSpace X]
 /-- A family $\mathcal{V}$ is a **closure refinement** of $\mathcal{U}$ if for every
 $V \in \mathcal{V}$ there exists $U \in \mathcal{U}$ with $\overline{V} \subseteq U$. -/
 def IsClosureRefinement (𝒱 𝒰 : Set (Set X)) : Prop := ∀ V ∈ 𝒱, ∃ U ∈ 𝒰, closure V ⊆ U
+
 theorem isClosureRefinement_def (𝒱 𝒰 : Set (Set X)) :
     IsClosureRefinement 𝒱 𝒰 = (∀ V ∈ 𝒱, ∃ U ∈ 𝒰, closure V ⊆ U) := by rfl
+
 @[simp, grind =] theorem isClosureRefinement_iff {𝒱 𝒰 : Set (Set X)} :
     IsClosureRefinement 𝒱 𝒰 ↔ ∀ V ∈ 𝒱, ∃ U ∈ 𝒰, closure V ⊆ U := by rfl
 
 /-- Every closure refinement is a set refinement. -/
 theorem IsClosureRefinement.isRefinement {𝒱 𝒰 : Set (Set X)} (h : IsClosureRefinement 𝒱 𝒰) :
     IsRefinement 𝒱 𝒰 := fun V hV ↦ let ⟨U, hU, hVU⟩ := h V hV; ⟨U, hU, subset_closure.trans hVU⟩
+
 /-- Composing a closure refinement with a set refinement yields a closure refinement. -/
 theorem IsClosureRefinement.trans_isRefinement {𝒲 𝒱 𝒰 : Set (Set X)}
     (h₁ : IsClosureRefinement 𝒲 𝒱) (h₂ : IsRefinement 𝒱 𝒰) : IsClosureRefinement 𝒲 𝒰 :=
   fun W hW ↦ let ⟨V, hV, hWV⟩ := h₁ W hW; let ⟨U, hU, hVU⟩ := h₂ V hV; ⟨U, hU, hWV.trans hVU⟩
+
 /-- Composing a set refinement with a closure refinement yields a closure refinement. -/
 theorem IsRefinement.trans_isClosureRefinement {𝒲 𝒱 𝒰 : Set (Set X)}
     (h₁ : IsRefinement 𝒲 𝒱) (h₂ : IsClosureRefinement 𝒱 𝒰) : IsClosureRefinement 𝒲 𝒰 :=
@@ -170,9 +197,11 @@ theorem IsRefinement.trans_isClosureRefinement {𝒲 𝒱 𝒰 : Set (Set X)}
 open cover $\mathcal{V} \in \Phi$ that is a closure refinement of $\mathcal{U}$. -/
 def IsShrinkableOpenCover (Φ : Set (Set (Set X))) (𝒰 : Set (Set X)) : Prop :=
   𝒰 ∈ Φ ∧ (∀ U ∈ 𝒰, IsOpen U) ∧ ∃ 𝒱 ∈ Φ, (∀ V ∈ 𝒱, IsOpen V) ∧ IsClosureRefinement 𝒱 𝒰
+
 theorem isShrinkableOpenCover_def (Φ : Set (Set (Set X))) (𝒰 : Set (Set X)) :
     IsShrinkableOpenCover Φ 𝒰 = (𝒰 ∈ Φ ∧ (∀ U ∈ 𝒰, IsOpen U) ∧
       ∃ 𝒱 ∈ Φ, (∀ V ∈ 𝒱, IsOpen V) ∧ IsClosureRefinement 𝒱 𝒰) := by rfl
+
 @[simp, grind =] theorem isShrinkableOpenCover_iff {Φ : Set (Set (Set X))} {𝒰 : Set (Set X)} :
     IsShrinkableOpenCover Φ 𝒰 ↔ 𝒰 ∈ Φ ∧ (∀ U ∈ 𝒰, IsOpen U) ∧
       ∃ 𝒱 ∈ Φ, (∀ V ∈ 𝒱, IsOpen V) ∧ IsClosureRefinement 𝒱 𝒰 := by rfl
@@ -187,58 +216,82 @@ variable {X Y : Type*}
 
 /-- The family $\mathcal{O}(\mathcal{A})$ of all proper covers of $X$ contained in $\mathcal{A}$. -/
 def properCoversIn (𝒜 : Set (Set X)) : Set (Set (Set X)) := {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsProperCover 𝒰}
+
 theorem properCoversIn_def (𝒜 : Set (Set X)) :
     properCoversIn 𝒜 = {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsProperCover 𝒰} := by rfl
+
 @[simp, grind =] theorem mem_properCoversIn_iff {𝒜 𝒰 : Set (Set X)} :
     𝒰 ∈ properCoversIn 𝒜 ↔ 𝒰 ⊆ 𝒜 ∧ IsProperCover 𝒰 := by rfl
+
 /-- The family $\Lambda(\mathcal{A})$ of all large covers of $X$ contained in $\mathcal{A}$. -/
 def largeCoversIn (𝒜 : Set (Set X)) : Set (Set (Set X)) := {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsLargeCover 𝒰}
+
 theorem largeCoversIn_def (𝒜 : Set (Set X)) :
     largeCoversIn 𝒜 = {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsLargeCover 𝒰} := by rfl
+
 @[simp, grind =] theorem mem_largeCoversIn_iff {𝒜 𝒰 : Set (Set X)} :
     𝒰 ∈ largeCoversIn 𝒜 ↔ 𝒰 ⊆ 𝒜 ∧ IsLargeCover 𝒰 := by rfl
+
 /-- The family $\Omega(\mathcal{A})$ of all $\omega$-covers of $X$ contained in $\mathcal{A}$. -/
 def omegaCoversIn (𝒜 : Set (Set X)) : Set (Set (Set X)) := {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsOmegaCover 𝒰}
+
 theorem omegaCoversIn_def (𝒜 : Set (Set X)) :
     omegaCoversIn 𝒜 = {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsOmegaCover 𝒰} := by rfl
+
 @[simp, grind =] theorem mem_omegaCoversIn_iff {𝒜 𝒰 : Set (Set X)} :
     𝒰 ∈ omegaCoversIn 𝒜 ↔ 𝒰 ⊆ 𝒜 ∧ IsOmegaCover 𝒰 := by rfl
+
 /-- The family $\Gamma(\mathcal{A})$ of all $\gamma$-covers of $X$ contained in $\mathcal{A}$. -/
 def gammaCoversIn (𝒜 : Set (Set X)) : Set (Set (Set X)) := {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsGammaCover 𝒰}
+
 theorem gammaCoversIn_def (𝒜 : Set (Set X)) :
     gammaCoversIn 𝒜 = {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsGammaCover 𝒰} := by rfl
+
 @[simp, grind =] theorem mem_gammaCoversIn_iff {𝒜 𝒰 : Set (Set X)} :
     𝒰 ∈ gammaCoversIn 𝒜 ↔ 𝒰 ⊆ 𝒜 ∧ IsGammaCover 𝒰 := by rfl
+
 /-- The family of all unrestricted covers of $X$ contained in $\mathcal{A}$. -/
 def unrestrictedCoversIn (𝒜 : Set (Set X)) : Set (Set (Set X)) :=
   {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsUnrestrictedCover 𝒰}
+
 theorem unrestrictedCoversIn_def (𝒜 : Set (Set X)) :
     unrestrictedCoversIn 𝒜 = {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsUnrestrictedCover 𝒰} := by rfl
+
 @[simp, grind =] theorem mem_unrestrictedCoversIn_iff {𝒜 𝒰 : Set (Set X)} :
     𝒰 ∈ unrestrictedCoversIn 𝒜 ↔ 𝒰 ⊆ 𝒜 ∧ IsUnrestrictedCover 𝒰 := by rfl
+
 /-- The family of all unrestricted $\omega$-covers of $X$ contained in $\mathcal{A}$. -/
 def unrestrictedOmegaCoversIn (𝒜 : Set (Set X)) : Set (Set (Set X)) :=
   {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsUnrestrictedOmegaCover 𝒰}
+
 theorem unrestrictedOmegaCoversIn_def (𝒜 : Set (Set X)) :
     unrestrictedOmegaCoversIn 𝒜 = {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsUnrestrictedOmegaCover 𝒰} := by rfl
+
 @[simp, grind =] theorem mem_unrestrictedOmegaCoversIn_iff {𝒜 𝒰 : Set (Set X)} :
     𝒰 ∈ unrestrictedOmegaCoversIn 𝒜 ↔ 𝒰 ⊆ 𝒜 ∧ IsUnrestrictedOmegaCover 𝒰 := by rfl
+
 /-- The family of all unrestricted $\gamma$-covers of $X$ contained in $\mathcal{A}$. -/
 def unrestrictedGammaCoversIn (𝒜 : Set (Set X)) : Set (Set (Set X)) :=
   {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsUnrestrictedGammaCover 𝒰}
+
 theorem unrestrictedGammaCoversIn_def (𝒜 : Set (Set X)) :
     unrestrictedGammaCoversIn 𝒜 = {𝒰 | 𝒰 ⊆ 𝒜 ∧ IsUnrestrictedGammaCover 𝒰} := by rfl
+
 @[simp, grind =] theorem mem_unrestrictedGammaCoversIn_iff {𝒜 𝒰 : Set (Set X)} :
     𝒰 ∈ unrestrictedGammaCoversIn 𝒜 ↔ 𝒰 ⊆ 𝒜 ∧ IsUnrestrictedGammaCover 𝒰 := by rfl
+
 /-- The subcollection $\mathcal{F}_{\mathrm{cnt}}$ of countable members of $\mathcal{F}$. -/
 def countableSubfamilies (ℱ : Set (Set Y)) : Set (Set Y) := {𝒰 ∈ ℱ | 𝒰.Countable}
+
 theorem countableSubfamilies_def (ℱ : Set (Set Y)) :
     countableSubfamilies ℱ = {𝒰 ∈ ℱ | 𝒰.Countable} := by rfl
+
 @[simp, grind =] theorem mem_countableSubfamilies_iff {ℱ : Set (Set Y)} {𝒰 : Set Y} :
     𝒰 ∈ countableSubfamilies ℱ ↔ 𝒰 ∈ ℱ ∧ 𝒰.Countable := by rfl
 
 /-- `countableSubfamilies ℱ` is a subset of `ℱ`. -/
 theorem countableSubfamilies_subset (ℱ : Set (Set Y)) : countableSubfamilies ℱ ⊆ ℱ := fun _ h ↦ h.1
+
 /-- `countableSubfamilies` is monotone with respect to inclusion. -/
 theorem countableSubfamilies_mono {ℱ 𝒢 : Set (Set Y)} (h : ℱ ⊆ 𝒢) :
     countableSubfamilies ℱ ⊆ countableSubfamilies 𝒢 := fun _ h𝒰 ↦ ⟨h h𝒰.1, h𝒰.2⟩
@@ -251,29 +304,42 @@ variable (X : Type*) [TopologicalSpace X]
 
 /-- The family $\mathcal{O}(X)$ of all proper open covers of $X$. -/
 def properOpenCovers : Set (Set (Set X)) := properCoversIn {U : Set X | IsOpen U}
+
 theorem properOpenCovers_def : properOpenCovers X = properCoversIn {U : Set X | IsOpen U} := by rfl
+
 /-- The family $\Lambda(X)$ of all large open covers of $X$. -/
 def largeOpenCovers : Set (Set (Set X)) := largeCoversIn {U : Set X | IsOpen U}
+
 theorem largeOpenCovers_def : largeOpenCovers X = largeCoversIn {U : Set X | IsOpen U} := by rfl
+
 /-- The family $\Omega(X)$ of all open $\omega$-covers of $X$. -/
 def omegaOpenCovers : Set (Set (Set X)) := omegaCoversIn {U : Set X | IsOpen U}
+
 theorem omegaOpenCovers_def : omegaOpenCovers X = omegaCoversIn {U : Set X | IsOpen U} := by rfl
+
 /-- The family $\Gamma(X)$ of all open $\gamma$-covers of $X$. -/
 def gammaOpenCovers : Set (Set (Set X)) := gammaCoversIn {U : Set X | IsOpen U}
+
 theorem gammaOpenCovers_def : gammaOpenCovers X = gammaCoversIn {U : Set X | IsOpen U} := by rfl
+
 /-- The family $\mathcal{O}^{\mathrm{sh}}(X)$ of all shrinkable proper open covers of $X$. -/
 def shrinkableProperOpenCovers : Set (Set (Set X)) :=
   {𝒰 | IsShrinkableOpenCover (properOpenCovers X) 𝒰}
+
 theorem shrinkableProperOpenCovers_def :
     shrinkableProperOpenCovers X = {𝒰 | IsShrinkableOpenCover (properOpenCovers X) 𝒰} := by rfl
+
 /-- The family $\Omega^{\mathrm{sh}}(X)$ of all shrinkable open $\omega$-covers of $X$. -/
 def shrinkableOmegaOpenCovers : Set (Set (Set X)) :=
   {𝒰 | IsShrinkableOpenCover (omegaOpenCovers X) 𝒰}
+
 theorem shrinkableOmegaOpenCovers_def :
     shrinkableOmegaOpenCovers X = {𝒰 | IsShrinkableOpenCover (omegaOpenCovers X) 𝒰} := by rfl
+
 /-- The family $\Gamma^{\mathrm{sh}}(X)$ of all shrinkable open $\gamma$-covers of $X$. -/
 def shrinkableGammaOpenCovers : Set (Set (Set X)) :=
   {𝒰 | IsShrinkableOpenCover (gammaOpenCovers X) 𝒰}
+
 theorem shrinkableGammaOpenCovers_def :
     shrinkableGammaOpenCovers X = {𝒰 | IsShrinkableOpenCover (gammaOpenCovers X) 𝒰} := by rfl
 
@@ -281,16 +347,22 @@ variable {X}
 
 @[simp, grind =] theorem mem_properOpenCovers_iff {𝒰 : Set (Set X)} :
     𝒰 ∈ properOpenCovers X ↔ (∀ U ∈ 𝒰, IsOpen U) ∧ IsProperCover 𝒰 := by rfl
+
 @[simp, grind =] theorem mem_largeOpenCovers_iff {𝒰 : Set (Set X)} :
     𝒰 ∈ largeOpenCovers X ↔ (∀ U ∈ 𝒰, IsOpen U) ∧ IsLargeCover 𝒰 := by rfl
+
 @[simp, grind =] theorem mem_omegaOpenCovers_iff {𝒰 : Set (Set X)} :
     𝒰 ∈ omegaOpenCovers X ↔ (∀ U ∈ 𝒰, IsOpen U) ∧ IsOmegaCover 𝒰 := by rfl
+
 @[simp, grind =] theorem mem_gammaOpenCovers_iff {𝒰 : Set (Set X)} :
     𝒰 ∈ gammaOpenCovers X ↔ (∀ U ∈ 𝒰, IsOpen U) ∧ IsGammaCover 𝒰 := by rfl
+
 @[simp, grind =] theorem mem_shrinkableProperOpenCovers_iff {𝒰 : Set (Set X)} :
     𝒰 ∈ shrinkableProperOpenCovers X ↔ IsShrinkableOpenCover (properOpenCovers X) 𝒰 := by rfl
+
 @[simp, grind =] theorem mem_shrinkableOmegaOpenCovers_iff {𝒰 : Set (Set X)} :
     𝒰 ∈ shrinkableOmegaOpenCovers X ↔ IsShrinkableOpenCover (omegaOpenCovers X) 𝒰 := by rfl
+
 @[simp, grind =] theorem mem_shrinkableGammaOpenCovers_iff {𝒰 : Set (Set X)} :
     𝒰 ∈ shrinkableGammaOpenCovers X ↔ IsShrinkableOpenCover (gammaOpenCovers X) 𝒰 := by rfl
 
@@ -320,10 +392,12 @@ theorem IsUnrestrictedGammaCover.isUnrestrictedOmegaCover {𝒰 : Set (Set X)}
 /-- A family is a proper cover iff it is an unrestricted cover not containing `Set.univ`. -/
 theorem isProperCover_iff_isUnrestrictedCover {𝒰 : Set (Set X)} :
     IsProperCover 𝒰 ↔ IsUnrestrictedCover 𝒰 ∧ Set.univ ∉ 𝒰 := by rfl
+
 /-- A family is an $\omega$-cover iff it is an unrestricted $\omega$-cover without `Set.univ`. -/
 theorem isOmegaCover_iff_isUnrestrictedOmegaCover {𝒰 : Set (Set X)} :
     IsOmegaCover 𝒰 ↔ IsUnrestrictedOmegaCover 𝒰 ∧ Set.univ ∉ 𝒰 :=
   ⟨fun h ↦ ⟨h.2, h.1.2⟩, fun h ↦ ⟨⟨h.1.isUnrestrictedCover, h.2⟩, h.1⟩⟩
+
 /-- A family is a $\gamma$-cover iff it is an unrestricted $\gamma$-cover without `Set.univ`. -/
 theorem isGammaCover_iff_isUnrestrictedGammaCover {𝒰 : Set (Set X)} :
     IsGammaCover 𝒰 ↔ IsUnrestrictedGammaCover 𝒰 ∧ Set.univ ∉ 𝒰 :=
@@ -335,6 +409,7 @@ theorem IsUnrestrictedGammaCover.diff_singleton_univ {𝒰 : Set (Set X)}
   isGammaCover_iff_isUnrestrictedGammaCover.mpr
     ⟨⟨h.1.sdiff (Set.finite_singleton Set.univ),
       fun x ↦ (h.2 x).subset fun _ hU ↦ ⟨hU.1.1, hU.2⟩⟩, fun hu ↦ hu.2 rfl⟩
+
 /-- Removing `Set.univ` sends `unrestrictedGammaCoversIn 𝒜` into `gammaCoversIn 𝒜`. -/
 theorem mem_gammaCoversIn_diff_univ_of_unrestricted {𝒜 𝒰 : Set (Set X)}
     (h : 𝒰 ∈ unrestrictedGammaCoversIn 𝒜) : 𝒰 \ {Set.univ} ∈ gammaCoversIn 𝒜 :=
@@ -344,11 +419,13 @@ theorem mem_gammaCoversIn_diff_univ_of_unrestricted {𝒜 𝒰 : Set (Set X)}
 theorem mem_properCoversIn_iff_unrestricted {𝒜 𝒰 : Set (Set X)} :
     𝒰 ∈ properCoversIn 𝒜 ↔ 𝒰 ∈ unrestrictedCoversIn 𝒜 ∧ Set.univ ∉ 𝒰 :=
   ⟨fun h ↦ ⟨⟨h.1, h.2.1⟩, h.2.2⟩, fun h ↦ ⟨h.1.1, h.1.2, h.2⟩⟩
+
 /-- Membership in `omegaCoversIn 𝒜` in terms of `unrestrictedOmegaCoversIn 𝒜`. -/
 theorem mem_omegaCoversIn_iff_unrestricted {𝒜 𝒰 : Set (Set X)} :
     𝒰 ∈ omegaCoversIn 𝒜 ↔ 𝒰 ∈ unrestrictedOmegaCoversIn 𝒜 ∧ Set.univ ∉ 𝒰 :=
   ⟨fun h ↦ ⟨⟨h.1, h.2.2⟩, h.2.1.2⟩,
     fun h ↦ ⟨h.1.1, isOmegaCover_iff_isUnrestrictedOmegaCover.mpr ⟨h.1.2, h.2⟩⟩⟩
+
 /-- Membership in `gammaCoversIn 𝒜` in terms of `unrestrictedGammaCoversIn 𝒜`. -/
 theorem mem_gammaCoversIn_iff_unrestricted {𝒜 𝒰 : Set (Set X)} :
     𝒰 ∈ gammaCoversIn 𝒜 ↔ 𝒰 ∈ unrestrictedGammaCoversIn 𝒜 ∧ Set.univ ∉ 𝒰 :=
@@ -358,9 +435,11 @@ theorem mem_gammaCoversIn_iff_unrestricted {𝒜 𝒰 : Set (Set X)} :
 /-- `properCoversIn 𝒜 ⊆ unrestrictedCoversIn 𝒜`. -/
 theorem properCoversIn_subset_unrestrictedCoversIn (𝒜 : Set (Set X)) :
     properCoversIn 𝒜 ⊆ unrestrictedCoversIn 𝒜 := fun _ h ↦ ⟨h.1, h.2.1⟩
+
 /-- `omegaCoversIn 𝒜 ⊆ unrestrictedOmegaCoversIn 𝒜`. -/
 theorem omegaCoversIn_subset_unrestrictedOmegaCoversIn (𝒜 : Set (Set X)) :
     omegaCoversIn 𝒜 ⊆ unrestrictedOmegaCoversIn 𝒜 := fun _ h ↦ ⟨h.1, h.2.2⟩
+
 /-- `gammaCoversIn 𝒜 ⊆ unrestrictedGammaCoversIn 𝒜`. -/
 theorem gammaCoversIn_subset_unrestrictedGammaCoversIn (𝒜 : Set (Set X)) :
     gammaCoversIn 𝒜 ⊆ unrestrictedGammaCoversIn 𝒜 := fun _ h ↦ ⟨h.1, h.2.2⟩
@@ -414,18 +493,23 @@ theorem IsLargeCover.infinite [Nonempty X] {𝒰 : Set (Set X)} (h : IsLargeCove
 /-- $\Gamma(\mathcal{A}) \subseteq \Omega(\mathcal{A})$ for every family $\mathcal{A}$. -/
 theorem gammaCoversIn_subset_omegaCoversIn (𝒜 : Set (Set X)) :
     gammaCoversIn 𝒜 ⊆ omegaCoversIn 𝒜 := fun _ h ↦ ⟨h.1, h.2.isOmegaCover⟩
+
 /-- $\Omega(\mathcal{A}) \subseteq \Lambda(\mathcal{A})$ for every family $\mathcal{A}$. -/
 theorem omegaCoversIn_subset_largeCoversIn (𝒜 : Set (Set X)) :
     omegaCoversIn 𝒜 ⊆ largeCoversIn 𝒜 := fun _ h ↦ ⟨h.1, h.2.isLargeCover⟩
+
 /-- $\Lambda(\mathcal{A}) \subseteq \mathcal{O}(\mathcal{A})$ for every family $\mathcal{A}$. -/
 theorem largeCoversIn_subset_properCoversIn (𝒜 : Set (Set X)) :
     largeCoversIn 𝒜 ⊆ properCoversIn 𝒜 := fun _ h ↦ ⟨h.1, h.2.isProperCover⟩
+
 /-- $\Gamma(X) \subseteq \Omega(X)$ for every topological space $X$. -/
 theorem gammaOpenCovers_subset_omegaOpenCovers (X : Type*) [TopologicalSpace X] :
     gammaOpenCovers X ⊆ omegaOpenCovers X := gammaCoversIn_subset_omegaCoversIn _
+
 /-- $\Omega(X) \subseteq \Lambda(X)$ for every topological space $X$. -/
 theorem omegaOpenCovers_subset_largeOpenCovers (X : Type*) [TopologicalSpace X] :
     omegaOpenCovers X ⊆ largeOpenCovers X := omegaCoversIn_subset_largeCoversIn _
+
 /-- $\Lambda(X) \subseteq \mathcal{O}(X)$ for every topological space $X$. -/
 theorem largeOpenCovers_subset_properOpenCovers (X : Type*) [TopologicalSpace X] :
     largeOpenCovers X ⊆ properOpenCovers X := largeCoversIn_subset_properCoversIn _
@@ -707,9 +791,11 @@ variable (X : Type*) [TopologicalSpace X]
 /-- Every shrinkable proper open cover is a proper open cover. -/
 theorem shrinkableProperOpenCovers_subset_properOpenCovers :
     shrinkableProperOpenCovers X ⊆ properOpenCovers X := fun _ h ↦ h.1
+
 /-- Every shrinkable open $\omega$-cover is an open $\omega$-cover. -/
 theorem shrinkableOmegaOpenCovers_subset_omegaOpenCovers :
     shrinkableOmegaOpenCovers X ⊆ omegaOpenCovers X := fun _ h ↦ h.1
+
 /-- Every shrinkable open $\gamma$-cover is an open $\gamma$-cover. -/
 theorem shrinkableGammaOpenCovers_subset_gammaOpenCovers :
     shrinkableGammaOpenCovers X ⊆ gammaOpenCovers X := fun _ h ↦ h.1

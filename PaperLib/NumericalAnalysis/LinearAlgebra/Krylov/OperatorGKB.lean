@@ -153,6 +153,7 @@ theorem gkbState_def (T : X →ₗ[ℝ] Y) (b : Y) :
 @[simp] theorem gkbState_zero (T : X →ₗ[ℝ] Y) (b : Y) :
     T.gkbState b 0 = (‖b‖⁻¹ • b, ‖T.adjoint (‖b‖⁻¹ • b)‖⁻¹ • T.adjoint (‖b‖⁻¹ • b),
       ‖b‖, ‖T.adjoint (‖b‖⁻¹ • b)‖) := by rfl
+
 @[simp] theorem gkbState_succ (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) :
     T.gkbState b (i + 1) =
       let st := T.gkbState b i; let r := T st.2.1 - st.2.2.2 • st.1
@@ -161,38 +162,51 @@ theorem gkbState_def (T : X →ₗ[ℝ] Y) (b : Y) :
 
 /-- Left Golub–Kahan bidiagonalization vector sequence `u_i : Y` for `(T, b)`. -/
 noncomputable def gkbU (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : Y := (T.gkbState b i).1
+
 /-- Right Golub–Kahan bidiagonalization vector sequence `v_i : X` for `(T, b)`. -/
 noncomputable def gkbV (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : X := (T.gkbState b i).2.1
+
 /-- Left normalization scalar sequence `δ_i : ℝ` (`δ₀ = ‖b‖`, `δ_{i+1}` subdiagonal). -/
 noncomputable def gkbDelta (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : ℝ := (T.gkbState b i).2.2.1
+
 /-- Right normalization scalar sequence `γ_i : ℝ` (main diagonal). -/
 noncomputable def gkbGamma (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : ℝ := (T.gkbState b i).2.2.2
 
 /-- Definitional projection formula for `LinearMap.gkbU`. -/
 theorem gkbU_def (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : T.gkbU b i = (T.gkbState b i).1 := by rfl
+
 /-- Definitional projection formula for `LinearMap.gkbV`. -/
 theorem gkbV_def (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : T.gkbV b i = (T.gkbState b i).2.1 := by rfl
+
 /-- Definitional projection formula for `LinearMap.gkbDelta`. -/
 theorem gkbDelta_def (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) :
     T.gkbDelta b i = (T.gkbState b i).2.2.1 := by rfl
+
 /-- Definitional projection formula for `LinearMap.gkbGamma`. -/
 theorem gkbGamma_def (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) :
     T.gkbGamma b i = (T.gkbState b i).2.2.2 := by rfl
 
 @[simp, grind =] theorem gkbDelta_zero (T : X →ₗ[ℝ] Y) (b : Y) : T.gkbDelta b 0 = ‖b‖ := by rfl
+
 @[simp, grind =] theorem gkbU_zero (T : X →ₗ[ℝ] Y) (b : Y) : T.gkbU b 0 = ‖b‖⁻¹ • b := by rfl
+
 @[simp] theorem gkbGamma_zero (T : X →ₗ[ℝ] Y) (b : Y) :
     T.gkbGamma b 0 = ‖T.adjoint (‖b‖⁻¹ • b)‖ := by rfl
+
 @[simp] theorem gkbV_zero (T : X →ₗ[ℝ] Y) (b : Y) :
     T.gkbV b 0 = ‖T.adjoint (‖b‖⁻¹ • b)‖⁻¹ • T.adjoint (‖b‖⁻¹ • b) := by rfl
+
 @[simp] theorem gkbDelta_succ (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) :
     T.gkbDelta b (i + 1) = ‖T (T.gkbV b i) - T.gkbGamma b i • T.gkbU b i‖ := by rfl
+
 @[simp] theorem gkbU_succ (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) :
     T.gkbU b (i + 1) = ‖T (T.gkbV b i) - T.gkbGamma b i • T.gkbU b i‖⁻¹ •
       (T (T.gkbV b i) - T.gkbGamma b i • T.gkbU b i) := by rfl
+
 @[simp] theorem gkbGamma_succ (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) :
     T.gkbGamma b (i + 1) =
       ‖T.adjoint (T.gkbU b (i + 1)) - T.gkbDelta b (i + 1) • T.gkbV b i‖ := by rfl
+
 @[simp] theorem gkbV_succ (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) :
     T.gkbV b (i + 1) = ‖T.adjoint (T.gkbU b (i + 1)) - T.gkbDelta b (i + 1) • T.gkbV b i‖⁻¹ •
       (T.adjoint (T.gkbU b (i + 1)) - T.gkbDelta b (i + 1) • T.gkbV b i) := by rfl
@@ -200,6 +214,7 @@ theorem gkbGamma_def (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) :
 /-- Every scalar `T.gkbDelta b i` is nonnegative. -/
 theorem gkbDelta_nonneg (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : 0 ≤ T.gkbDelta b i := by
   cases i <;> exact norm_nonneg _
+
 /-- Every scalar `T.gkbGamma b i` is nonnegative. -/
 theorem gkbGamma_nonneg (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : 0 ≤ T.gkbGamma b i := by
   cases i <;> exact norm_nonneg _
@@ -208,32 +223,39 @@ theorem gkbGamma_nonneg (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : 0 ≤ T.gkbGam
 theorem norm_gkbU_of_ne_zero {T : X →ₗ[ℝ] Y} {b : Y} {i : ℕ} (h : T.gkbDelta b i ≠ 0) :
     ‖T.gkbU b i‖ = 1 := by
   cases i <;> [rw [gkbU_zero]; rw [gkbU_succ]] <;> exact norm_inv_norm_smul (by simpa using h)
+
 /-- Whenever `T.gkbGamma b i ≠ 0`, the right vector `T.gkbV b i` has unit norm. -/
 theorem norm_gkbV_of_ne_zero {T : X →ₗ[ℝ] Y} {b : Y} {i : ℕ} (h : T.gkbGamma b i ≠ 0) :
     ‖T.gkbV b i‖ = 1 := by
   cases i <;> [rw [gkbV_zero]; rw [gkbV_succ]] <;> exact norm_inv_norm_smul (by simpa using h)
+
 /-- If `T.gkbDelta b i = 0`, then `T.gkbU b i = 0`. -/
 theorem gkbU_eq_zero_of_eq_zero {T : X →ₗ[ℝ] Y} {b : Y} {i : ℕ} (h : T.gkbDelta b i = 0) :
     T.gkbU b i = 0 := by
   cases i <;> [rw [gkbU_zero, ← T.gkbDelta_zero b]; rw [gkbU_succ, ← T.gkbDelta_succ b]] <;>
     rw [h, inv_zero, zero_smul]
+
 /-- If `T.gkbGamma b i = 0`, then `T.gkbV b i = 0`. -/
 theorem gkbV_eq_zero_of_eq_zero {T : X →ₗ[ℝ] Y} {b : Y} {i : ℕ} (h : T.gkbGamma b i = 0) :
     T.gkbV b i = 0 := by
   cases i <;> [rw [gkbV_zero, ← T.gkbGamma_zero b]; rw [gkbV_succ, ← T.gkbGamma_succ b]] <;>
     rw [h, inv_zero, zero_smul]
+
 /-- Unconditional initial alignment identity `δ₀ • u₀ = b`. -/
 theorem gkbDelta_zero_smul_gkbU_zero (T : X →ₗ[ℝ] Y) (b : Y) :
     T.gkbDelta b 0 • T.gkbU b 0 = b := norm_smul_inv_norm b
+
 /-- Unconditional initial adjoint identity `γ₀ • v₀ = T.adjoint u₀`. -/
 theorem gkbGamma_zero_smul_gkbV_zero (T : X →ₗ[ℝ] Y) (b : Y) :
     T.gkbGamma b 0 • T.gkbV b 0 = T.adjoint (T.gkbU b 0) :=
   norm_smul_inv_norm (T.adjoint (T.gkbU b 0))
+
 /-- Unconditional forward Golub–Kahan recurrence `δ_{i+1} • u_{i+1} = T v_i - γ_i • u_i`, valid
 even when `δ_{i+1} = 0`. -/
 theorem gkbDelta_succ_smul_gkbU_succ (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) :
     T.gkbDelta b (i + 1) • T.gkbU b (i + 1) = T (T.gkbV b i) - T.gkbGamma b i • T.gkbU b i :=
   norm_smul_inv_norm (T (T.gkbV b i) - T.gkbGamma b i • T.gkbU b i)
+
 /-- Unconditional adjoint Golub–Kahan recurrence
 `γ_{i+1} • v_{i+1} = T.adjoint u_{i+1} - δ_{i+1} • v_i`, valid even when `γ_{i+1} = 0`. -/
 theorem gkbGamma_succ_smul_gkbV_succ (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) :
@@ -312,26 +334,31 @@ theorem gkbDelta_comp_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
     (eX : X' ≃ₗᵢ[ℝ] X) (eY : Y' ≃ₗᵢ[ℝ] Y) (i : ℕ) :
     (eY.symm.toLinearMap ∘ₗ T ∘ₗ eX.toLinearMap).gkbDelta (eY.symm b) i = T.gkbDelta b i :=
   (gkbState_comp_linearIsometryEquiv T b eX eY i).2.2.1
+
 /-- Isometric invariance of `gkbGamma` under domain and codomain linear isometries. -/
 theorem gkbGamma_comp_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
     (eX : X' ≃ₗᵢ[ℝ] X) (eY : Y' ≃ₗᵢ[ℝ] Y) (i : ℕ) :
     (eY.symm.toLinearMap ∘ₗ T ∘ₗ eX.toLinearMap).gkbGamma (eY.symm b) i = T.gkbGamma b i :=
   (gkbState_comp_linearIsometryEquiv T b eX eY i).2.2.2
+
 /-- Pullback isometric equivariance of `gkbU` under domain and codomain linear isometries. -/
 theorem gkbU_comp_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
     (eX : X' ≃ₗᵢ[ℝ] X) (eY : Y' ≃ₗᵢ[ℝ] Y) (i : ℕ) :
     (eY.symm.toLinearMap ∘ₗ T ∘ₗ eX.toLinearMap).gkbU (eY.symm b) i = eY.symm (T.gkbU b i) :=
   (gkbState_comp_linearIsometryEquiv T b eX eY i).1
+
 /-- Isometric equivariance of `gkbU` (`eY`-pushforward form). -/
 theorem map_gkbU_comp_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
     (eX : X' ≃ₗᵢ[ℝ] X) (eY : Y' ≃ₗᵢ[ℝ] Y) (i : ℕ) :
     eY ((eY.symm.toLinearMap ∘ₗ T ∘ₗ eX.toLinearMap).gkbU (eY.symm b) i) = T.gkbU b i := by
   rw [gkbU_comp_linearIsometryEquiv, eY.apply_symm_apply]
+
 /-- Pullback isometric equivariance of `gkbV` under domain and codomain linear isometries. -/
 theorem gkbV_comp_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
     (eX : X' ≃ₗᵢ[ℝ] X) (eY : Y' ≃ₗᵢ[ℝ] Y) (i : ℕ) :
     (eY.symm.toLinearMap ∘ₗ T ∘ₗ eX.toLinearMap).gkbV (eY.symm b) i = eX.symm (T.gkbV b i) :=
   (gkbState_comp_linearIsometryEquiv T b eX eY i).2.1
+
 /-- Isometric equivariance of `gkbV` (`eX`-pushforward form). -/
 theorem map_gkbV_comp_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
     (eX : X' ≃ₗᵢ[ℝ] X) (eY : Y' ≃ₗᵢ[ℝ] Y) (i : ℕ) :
@@ -342,18 +369,22 @@ theorem map_gkbV_comp_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
 @[simp, grind =] theorem gkbDelta_comp_right_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
     (eX : X' ≃ₗᵢ[ℝ] X) (i : ℕ) : (T ∘ₗ eX.toLinearMap).gkbDelta b i = T.gkbDelta b i :=
   gkbDelta_comp_linearIsometryEquiv T b eX (LinearIsometryEquiv.refl ℝ Y) i
+
 /-- Right-isometry invariance of `gkbGamma` for `T ∘ₗ eX.toLinearMap`. -/
 @[simp, grind =] theorem gkbGamma_comp_right_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
     (eX : X' ≃ₗᵢ[ℝ] X) (i : ℕ) : (T ∘ₗ eX.toLinearMap).gkbGamma b i = T.gkbGamma b i :=
   gkbGamma_comp_linearIsometryEquiv T b eX (LinearIsometryEquiv.refl ℝ Y) i
+
 /-- Right-isometry invariance of `gkbU` for `T ∘ₗ eX.toLinearMap`. -/
 @[simp, grind =] theorem gkbU_comp_right_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
     (eX : X' ≃ₗᵢ[ℝ] X) (i : ℕ) : (T ∘ₗ eX.toLinearMap).gkbU b i = T.gkbU b i :=
   map_gkbU_comp_linearIsometryEquiv T b eX (LinearIsometryEquiv.refl ℝ Y) i
+
 /-- Right-isometry pullback formula for `gkbV` of `T ∘ₗ eX.toLinearMap`. -/
 theorem gkbV_comp_right_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
     (eX : X' ≃ₗᵢ[ℝ] X) (i : ℕ) : (T ∘ₗ eX.toLinearMap).gkbV b i = eX.symm (T.gkbV b i) :=
   gkbV_comp_linearIsometryEquiv T b eX (LinearIsometryEquiv.refl ℝ Y) i
+
 /-- Right-isometry pushforward identity `eX ((T ∘ₗ eX).gkbV b i) = T.gkbV b i`. -/
 @[simp, grind =] theorem map_gkbV_comp_right_linearIsometryEquiv (T : X →ₗ[ℝ] Y) (b : Y)
     (eX : X' ≃ₗᵢ[ℝ] X) (i : ℕ) : eX ((T ∘ₗ eX.toLinearMap).gkbV b i) = T.gkbV b i :=

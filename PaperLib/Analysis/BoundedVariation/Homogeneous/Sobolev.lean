@@ -88,37 +88,46 @@ section Exponent
 /-- The critical BV Sobolev conjugate exponent `1* = d / (d - 1)` in ambient dimension `d`. -/
 def dotBVSobolevExp (d : ℕ) : ℝ≥0∞ :=
   ENNReal.ofReal ((d : ℝ) / ((d : ℝ) - 1))
+
 /-- Definitional unfolding of `BoundedVariation.dotBVSobolevExp`. -/
 theorem dotBVSobolevExp_def (d : ℕ) :
     dotBVSobolevExp d = ENNReal.ofReal ((d : ℝ) / ((d : ℝ) - 1)) := (rfl)
+
 /-- In dimension `2`, `dotBVSobolevExp 2 = 2`. -/
 @[simp] theorem dotBVSobolevExp_two : dotBVSobolevExp 2 = 2 := by
   rw [dotBVSobolevExp_def]; norm_num
+
 private lemma dotBVSobolevExp_real_nonneg (d : ℕ) : 0 ≤ (d : ℝ) / ((d : ℝ) - 1) := by
   rcases Nat.lt_trichotomy d 1 with hd0 | rfl | hd1
   · simp [show d = 0 by omega]
   · simp
   · have : (1 : ℝ) < (d : ℝ) := by exact_mod_cast hd1
     exact div_nonneg (Nat.cast_nonneg d) (by linarith)
+
 /-- For `2 ≤ d`, the critical BV Sobolev exponent satisfies `1 < dotBVSobolevExp d`. -/
 theorem one_lt_dotBVSobolevExp {d : ℕ} (hd : 2 ≤ d) : 1 < dotBVSobolevExp d := by
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hpos : 0 < (d : ℝ) / ((d : ℝ) - 1) := div_pos (by linarith) (by linarith)
   rw [dotBVSobolevExp_def, ← ENNReal.ofReal_one, ENNReal.ofReal_lt_ofReal_iff hpos]
   exact (one_lt_div (by linarith)).2 (by linarith)
+
 /-- For `2 ≤ d`, the critical BV Sobolev exponent satisfies `1 ≤ dotBVSobolevExp d`. -/
 theorem one_le_dotBVSobolevExp {d : ℕ} (hd : 2 ≤ d) : 1 ≤ dotBVSobolevExp d :=
   (one_lt_dotBVSobolevExp hd).le
+
 /-- For `2 ≤ d`, the critical BV Sobolev exponent is nonzero. -/
 theorem dotBVSobolevExp_ne_zero {d : ℕ} (hd : 2 ≤ d) : dotBVSobolevExp d ≠ 0 :=
   (zero_lt_one.trans (one_lt_dotBVSobolevExp hd)).ne'
+
 /-- For every `d : ℕ`, the critical BV Sobolev exponent is finite. -/
 theorem dotBVSobolevExp_ne_top (d : ℕ) : dotBVSobolevExp d ≠ (∞ : ℝ≥0∞) :=
   ENNReal.ofReal_ne_top
+
 /-- Real value of `TauCeti.dotBVSobolevExp d`. -/
 theorem toReal_dotBVSobolevExp (d : ℕ) :
     (dotBVSobolevExp d).toReal = (d : ℝ) / ((d : ℝ) - 1) :=
   ENNReal.toReal_ofReal (dotBVSobolevExp_real_nonneg d)
+
 /-- For `2 ≤ d`, `(dotBVSobolevExp d)⁻¹ + d⁻¹ = 1`. -/
 theorem inv_dotBVSobolevExp_add_inv_eq_one {d : ℕ} (hd : 2 ≤ d) :
     (dotBVSobolevExp d)⁻¹ + (d : ℝ≥0∞)⁻¹ = 1 := by
@@ -132,6 +141,7 @@ theorem inv_dotBVSobolevExp_add_inv_eq_one {d : ℕ} (hd : 2 ≤ d) :
   rw [h1, h2, ← ENNReal.ofReal_add (div_nonneg hsub_pos.le hd_pos.le) (by positivity)]
   have hsum : ((d : ℝ) - 1) / d + 1 / (d : ℝ) = 1 := by field_simp [hd_pos.ne']; ring
   rw [hsum, ENNReal.ofReal_one]
+
 /-- For `2 ≤ d`, `dotBVSobolevExp d` and `d` are Hölder conjugate exponents in `ℝ≥0∞`. -/
 theorem holderConjugate_dotBVSobolevExp {d : ℕ} (hd : 2 ≤ d) :
     (dotBVSobolevExp d).HolderConjugate (d : ℝ≥0∞) :=
@@ -148,12 +158,14 @@ private lemma volume_eq_inv_smul_haar {E : Type*} [NormedAddCommGroup E] [InnerP
   have hc : c ≠ 0 := (Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure μ volume).ne'
   change (volume : Measure E) = c⁻¹ • μ
   rw [Measure.isAddLeftInvariant_eq_smul μ volume, smul_smul, inv_mul_cancel₀ hc, one_smul]
+
 private lemma locallyIntegrable_volume_of_haar {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {μ : Measure E} [μ.IsAddHaarMeasure] {u : E → ℝ} (hu : LocallyIntegrable u μ) :
     LocallyIntegrable u volume := by
   rw [volume_eq_inv_smul_haar μ, ← Measure.coe_nnreal_smul]
   exact locallyIntegrableOn_univ.mp ((hu.locallyIntegrableOn _).smul_measure ENNReal.coe_ne_top)
+
 private lemma vanishesAtInfinity_volume_of_haar {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {μ : Measure E} [μ.IsAddHaarMeasure] {u : E → ℝ} (hu : VanishesAtInfinity u μ) :
@@ -161,6 +173,7 @@ private lemma vanishesAtInfinity_volume_of_haar {E : Type*} [NormedAddCommGroup 
   rw [MeasureTheory.vanishesAtInfinity_iff] at hu ⊢
   intro M hM; rw [volume_eq_inv_smul_haar μ, Measure.coe_nnreal_smul_apply]
   exact ENNReal.mul_lt_top ENNReal.coe_lt_top (hu M hM)
+
 private lemma eLorentzNorm_oneStar_le_one_of_one_le {α : Type*} [MeasurableSpace α]
     (u : α → ℝ) {d : ℕ} (hd : 2 ≤ d) {q : ℝ≥0∞} (hq : 1 ≤ q) (ν : Measure α) :
     eLorentzNorm u (dotBVSobolevExp d) q ν ≤ eLorentzNorm u (dotBVSobolevExp d) 1 ν := by
@@ -184,6 +197,7 @@ private lemma eLorentzNorm_oneStar_le_one_of_one_le {α : Type*} [MeasurableSpac
           eLorentzNorm u (dotBVSobolevExp d) 1 ν := hle
     _ ≤ 1 * eLorentzNorm u (dotBVSobolevExp d) 1 ν := mul_le_mul_left hpow_le _
     _ = eLorentzNorm u (dotBVSobolevExp d) 1 ν := one_mul _
+
 private def mkDotBVToLpCLM {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
     [μ.IsAddHaarMeasure] [Nontrivial E] {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -218,12 +232,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 def dotBVSobolevSharpConst (μ : Measure E) : ℝ≥0∞ :=
   ENNReal.ofReal
     (((Module.finrank ℝ E : ℝ) - 1) * μ.real (Metric.ball 0 1) ^ ((Module.finrank ℝ E : ℝ)⁻¹))⁻¹
+
 /-- Definitional unfolding of `BoundedVariation.dotBVSobolevSharpConst`. -/
 theorem dotBVSobolevSharpConst_def (μ : Measure E) :
     dotBVSobolevSharpConst μ =
       ENNReal.ofReal
         (((Module.finrank ℝ E : ℝ) - 1) *
           μ.real (Metric.ball 0 1) ^ ((Module.finrank ℝ E : ℝ)⁻¹))⁻¹ := (rfl)
+
 /-- For `2 ≤ finrank ℝ E` and an additive Haar measure `μ`, `dotBVSobolevSharpConst μ` is
 strictly positive. -/
 theorem dotBVSobolevSharpConst_pos [FiniteDimensional ℝ E] (μ : Measure E)
@@ -232,6 +248,7 @@ theorem dotBVSobolevSharpConst_pos [FiniteDimensional ℝ E] (μ : Measure E)
   have hball : 0 < μ.real (Metric.ball (0 : E) 1) := Metric.measureReal_ball_pos μ 0 one_pos
   rw [dotBVSobolevSharpConst_def, ENNReal.ofReal_pos]
   exact inv_pos.2 (mul_pos (by linarith) (Real.rpow_pos_of_pos hball _))
+
 /-- For every measure `μ`, `dotBVSobolevSharpConst μ < ∞`. -/
 theorem dotBVSobolevSharpConst_lt_top (μ : Measure E) :
     dotBVSobolevSharpConst μ < (∞ : ℝ≥0∞) :=
@@ -247,6 +264,7 @@ private lemma totalVariationOn_smul_measure (c : ℝ≥0) (μ : Measure E) (Ω :
   refine iSup_congr fun _ ↦ ?_
   rw [integral_smul_nnreal_measure, NNReal.smul_def, smul_eq_mul,
     ENNReal.ofReal_mul NNReal.zero_le_coe, ENNReal.ofReal_coe_nnreal]
+
 private lemma eLorentzNorm_smul_measure_one {α F : Type*} [MeasurableSpace α] [ENorm F]
     (f : α → F) {q : ℝ} (hq : 0 < q) (c : ℝ≥0) (μ : Measure α) :
     eLorentzNorm f (ENNReal.ofReal q) 1 (c • μ) =
@@ -260,6 +278,7 @@ private lemma eLorentzNorm_smul_measure_one {α F : Type*} [MeasurableSpace α] 
   refine setLIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
   rw [Measure.coe_nnreal_smul_apply, one_div,
     ENNReal.mul_rpow_of_nonneg _ _ (inv_nonneg.2 hq.le), mul_left_comm]
+
 private lemma eLorentzNorm_oneStar_one_le_totalVariationOn_volume [BorelSpace E]
     (hd : 2 ≤ Module.finrank ℝ E) {u : E → ℝ} (hu_loc : LocallyIntegrable u volume)
     (hu_van : VanishesAtInfinity u volume) :
@@ -336,6 +355,7 @@ private lemma eLorentzNorm_oneStar_one_le_totalVariationOn_volume [BorelSpace E]
         rw [← mul_assoc, ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 hC₀_pos).ne'
           ENNReal.ofReal_ne_top, one_mul]
     _ ≤ (ENNReal.ofReal C₀)⁻¹ * totalVariationOn volume ⊤ u := mul_le_mul_right h_coarea _
+
 /-- **Critical Lorentz–Sobolev inequality for homogeneous BV functions (`dim E ≥ 2`).**
 For any additive Haar measure `μ` on a finite-dimensional real inner product space `E` of dimension
 `d ≥ 2`, every locally integrable function `u` vanishing at infinity satisfies
@@ -398,12 +418,14 @@ theorem eLorentzNorm_oneStar_one_le (hd : 2 ≤ Module.finrank ℝ E) (u : DotBV
       dotBVSobolevSharpConst μ * ‖u‖ₑ :=
   (eLorentzNorm_oneStar_one_le_totalVariationOn hd u.locallyIntegrable
     u.vanishesAtInfinity).trans_eq (by rw [← ofReal_norm u, _root_.ofReal_norm])
+
 /-- Every element of `DotBV μ` in dimension `d ≥ 2` belongs to `L^{1*, 1}(E, μ)`. -/
 theorem memLorentz_oneStar_one (hd : 2 ≤ Module.finrank ℝ E) (u : DotBV μ) :
     MemLorentz (u : E → ℝ) (dotBVSobolevExp (Module.finrank ℝ E)) 1 μ :=
   memLorentz_iff.2 ⟨u.locallyIntegrable.aestronglyMeasurable,
     (eLorentzNorm_oneStar_one_le hd u).trans_lt
       (ENNReal.mul_lt_top (dotBVSobolevSharpConst_lt_top μ) eNorm_lt_top)⟩
+
 /-- Every element of `DotBV μ` in dimension `d ≥ 2` satisfies the `L^{1*, q}` Lorentz bound
 for all `1 ≤ q ≤ ∞`. -/
 theorem eLorentzNorm_oneStar_le (hd : 2 ≤ Module.finrank ℝ E) {q : ℝ≥0∞} (hq : 1 ≤ q)
@@ -412,12 +434,14 @@ theorem eLorentzNorm_oneStar_le (hd : 2 ≤ Module.finrank ℝ E) {q : ℝ≥0�
       dotBVSobolevSharpConst μ * ‖u‖ₑ :=
   (eLorentzNorm_oneStar_le_one_of_one_le (u : E → ℝ) hd hq μ).trans
     (eLorentzNorm_oneStar_one_le hd u)
+
 /-- Every element of `DotBV μ` in dimension `d ≥ 2` belongs to `L^{1*, q}(E, μ)` for all
 `1 ≤ q ≤ ∞`. -/
 theorem memLorentz_oneStar (hd : 2 ≤ Module.finrank ℝ E) {q : ℝ≥0∞} (hq : 1 ≤ q) (u : DotBV μ) :
     MemLorentz (u : E → ℝ) (dotBVSobolevExp (Module.finrank ℝ E)) q μ :=
   (memLorentz_oneStar_one hd u).mono_exponent (dotBVSobolevExp_ne_zero hd)
     (dotBVSobolevExp_ne_top _) one_ne_zero hq
+
 /-- Every element of `DotBV μ` in dimension `d ≥ 2` satisfies the critical `L^{1*}` bound
 `eLpNorm u (dotBVSobolevExp d) μ ≤ dotBVSobolevSharpConst μ * ‖u‖ₑ`. -/
 theorem eLpNorm_oneStar_le (hd : 2 ≤ Module.finrank ℝ E) (u : DotBV μ) :
@@ -425,11 +449,13 @@ theorem eLpNorm_oneStar_le (hd : 2 ≤ Module.finrank ℝ E) (u : DotBV μ) :
       dotBVSobolevSharpConst μ * ‖u‖ₑ := by
   rw [← eLorentzNorm_same_eq_eLpNorm u.locallyIntegrable.aestronglyMeasurable]
   exact eLorentzNorm_oneStar_le hd (one_le_dotBVSobolevExp hd) u
+
 /-- Every element of `DotBV μ` in dimension `d ≥ 2` belongs to `L^{1*}(E, μ)`. -/
 theorem memLp_oneStar (hd : 2 ≤ Module.finrank ℝ E) (u : DotBV μ) :
     MemLp (u : E → ℝ) (dotBVSobolevExp (Module.finrank ℝ E)) μ :=
   (eLpNorm_oneStar_le hd u).trans_lt
     (ENNReal.mul_lt_top (dotBVSobolevSharpConst_lt_top μ) eNorm_lt_top)
+
 /-- Continuous linear embedding `DotBV μ →L[ℝ] Lp ℝ (dotBVSobolevExp (finrank ℝ E)) μ`
 for `2 ≤ finrank ℝ E`. -/
 def toLp (hd : 2 ≤ Module.finrank ℝ E) :
@@ -439,10 +465,12 @@ def toLp (hd : 2 ≤ Module.finrank ℝ E) :
   mkDotBVToLpCLM (memLp_oneStar hd) ENNReal.toReal_nonneg fun u ↦ by
     rw [ENNReal.ofReal_toReal (dotBVSobolevSharpConst_lt_top μ).ne]
     exact eLpNorm_oneStar_le hd u
+
 /-- `DotBV.toLp` preserves the underlying function almost everywhere. -/
 theorem coeFn_toLp (hd : 2 ≤ Module.finrank ℝ E) (u : DotBV μ) :
     (toLp (μ := μ) hd u : E → ℝ) =ᵐ[μ] u :=
   (memLp_oneStar hd u).coeFn_toLp
+
 /-- Quantitative operator bound for `DotBV.toLp`. -/
 theorem norm_toLp_le (hd : 2 ≤ Module.finrank ℝ E) (u : DotBV μ) :
     ‖toLp (μ := μ) hd u‖ ≤ (dotBVSobolevSharpConst μ).toReal * ‖u‖ := by
@@ -451,6 +479,7 @@ theorem norm_toLp_le (hd : 2 ≤ Module.finrank ℝ E) (u : DotBV μ) :
   rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg,
     ENNReal.ofReal_toReal (dotBVSobolevSharpConst_lt_top μ).ne, _root_.ofReal_norm]
   exact eLpNorm_oneStar_le hd u
+
 /-- `DotBV.toLp` is injective. -/
 theorem toLp_injective (hd : 2 ≤ Module.finrank ℝ E) :
     Function.Injective (toLp (μ := μ) hd) := by
@@ -538,6 +567,7 @@ private lemma exists_linearIsometryEquiv_real {E : Type*} [NormedAddCommGroup E]
       rw [h0, norm_zero] at hv_norm; exact zero_ne_one hv_norm)
   exact ⟨((LinearIsometryEquiv.toSpanUnitSingleton (b i₀) hv_norm).trans
     (LinearIsometryEquiv.ofTop E _ hspan)).symm⟩
+
 private lemma locallyIntegrable_comp_linearIsometryEquiv {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E]
@@ -549,6 +579,7 @@ private lemma locallyIntegrable_comp_linearIsometryEquiv {E F : Type*}
   exact ⟨e ⁻¹' K, e.continuous.continuousAt.preimage_mem_nhds hK_nhds,
     (e.measurePreserving.integrableOn_comp_preimage
       e.toMeasurableEquiv.measurableEmbedding).2 hK_int⟩
+
 private lemma vanishesAtInfinity_comp_linearIsometryEquiv {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E]
@@ -564,6 +595,7 @@ private lemma vanishesAtInfinity_comp_linearIsometryEquiv {E F : Type*}
   change (Measure.map e volume) {x | ENNReal.ofReal M < ‖u x‖ₑ} < ∞
   rw [e.measurePreserving.map_eq]
   exact hu M hM
+
 private lemma volume_ball_one_of_finrank_eq_one {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (hdim : Module.finrank ℝ E = 1) : (volume : Measure E) (Metric.ball 0 1) = 2 := by
@@ -614,6 +646,7 @@ theorem eLpNorm_top_le_half_totalVariationOn {μ : Measure E} [μ.IsAddHaarMeasu
   rwa [hμ_norm, hμ_tv, mul_assoc, ← mul_assoc (c : ℝ≥0∞)⁻¹,
     ENNReal.inv_mul_cancel (ENNReal.coe_ne_zero.2 hc_pos.ne') ENNReal.coe_ne_top, one_mul,
     he_norm, ← htv_eq]
+
 /-- Intrinsic ball-volume form of the one-dimensional `L^∞` homogeneous BV embedding:
 `eLpNorm u ∞ μ ≤ (μ (ball 0 1))⁻¹ * totalVariationOn μ ⊤ u`. -/
 theorem eLpNorm_top_le_inv_ball_totalVariationOn {μ : Measure E} [μ.IsAddHaarMeasure]
@@ -641,11 +674,13 @@ theorem eLpNorm_top_le (hdim : Module.finrank ℝ E = 1) (u : DotBV μ) :
     eLpNorm (u : E → ℝ) ∞ μ ≤ (μ (Metric.ball 0 1))⁻¹ * ‖u‖ₑ :=
   (eLpNorm_top_le_inv_ball_totalVariationOn hdim u.locallyIntegrable
     u.vanishesAtInfinity).trans_eq (by rw [← ofReal_norm u, _root_.ofReal_norm])
+
 /-- Every element of `DotBV μ` in dimension `1` belongs to `L^∞(E, μ)`. -/
 theorem memLp_top (hdim : Module.finrank ℝ E = 1) (u : DotBV μ) :
     MemLp (u : E → ℝ) ∞ μ :=
   (eLpNorm_top_le hdim u).trans_lt (ENNReal.mul_lt_top
     (ENNReal.inv_lt_top.mpr (Metric.measure_ball_pos μ 0 zero_lt_one)) eNorm_lt_top)
+
 /-- Continuous linear embedding `DotBV μ →L[ℝ] Lp ℝ ∞ μ` when `finrank ℝ E = 1`. -/
 def toLpTop (hdim : Module.finrank ℝ E = 1) :
     let _ : Fact (1 ≤ (∞ : ℝ≥0∞)) := ⟨le_top⟩
@@ -655,10 +690,12 @@ def toLpTop (hdim : Module.finrank ℝ E = 1) :
     rw [ENNReal.ofReal_inv_of_pos (Metric.measureReal_ball_pos μ 0 one_pos),
       ofReal_measureReal measure_ball_lt_top.ne]
     exact eLpNorm_top_le hdim u
+
 /-- `DotBV.toLpTop` preserves the underlying function almost everywhere. -/
 theorem coeFn_toLpTop (hdim : Module.finrank ℝ E = 1) (u : DotBV μ) :
     (toLpTop (μ := μ) hdim u : E → ℝ) =ᵐ[μ] u :=
   (memLp_top hdim u).coeFn_toLp
+
 /-- Quantitative operator bound for `DotBV.toLpTop`. -/
 theorem norm_toLpTop_le (hdim : Module.finrank ℝ E = 1) (u : DotBV μ) :
     ‖toLpTop (μ := μ) hdim u‖ ≤ (μ.real (Metric.ball 0 1))⁻¹ * ‖u‖ := by
@@ -668,6 +705,7 @@ theorem norm_toLpTop_le (hdim : Module.finrank ℝ E = 1) (u : DotBV μ) :
     ENNReal.ofReal_inv_of_pos (Metric.measureReal_ball_pos μ 0 one_pos),
     ofReal_measureReal measure_ball_lt_top.ne, _root_.ofReal_norm]
   exact eLpNorm_top_le hdim u
+
 /-- `DotBV.toLpTop` is injective. -/
 theorem toLpTop_injective (hdim : Module.finrank ℝ E = 1) :
     Function.Injective (toLpTop (μ := μ) hdim) := by
@@ -711,6 +749,7 @@ private lemma tendsto_setLIntegral_enorm_sub_of_tendsto_Lp {p : ℝ≥0∞} [Fac
       filter_upwards [Lp.coeFn_sub (f n) v] with x hx; rw [hx, Pi.sub_apply]))
   rw [hcongr]
   exact hle1.trans (mul_le_mul_left (eLpNorm_mono_measure _ Measure.restrict_le_self) _)
+
 private lemma variation_sub_limit_le_dotBV {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (T : DotBV μ →L[ℝ] Lp ℝ p μ) (hcoe : ∀ u : DotBV μ, (T u : E → ℝ) =ᵐ[μ] u)
     {u : ℕ → DotBV μ} {v : Lp ℝ p μ} (hv : Tendsto (fun n ↦ T (u n)) atTop (𝓝 v))
@@ -737,6 +776,7 @@ private lemma variation_sub_limit_le_dotBV {p : ℝ≥0∞} [Fact (1 ≤ p)]
       totalVariationOn_congr_ae (by simpa only [Opens.coe_top, Measure.restrict_univ] using hae)
     rw [htv_eq, ← DotBV.ofReal_norm (u n - u M)]
     exact ENNReal.ofReal_le_ofReal (hbound n hn)
+
 private lemma completeSpace_dotBV_of_toLp {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (T : DotBV μ →L[ℝ] Lp ℝ p μ) (hcoe : ∀ u : DotBV μ, (T u : E → ℝ) =ᵐ[μ] u)
     (hvan : ∀ (u : ℕ → DotBV μ) (v : Lp ℝ p μ),
@@ -780,6 +820,7 @@ private lemma completeSpace_dotBV_of_toLp {p : ℝ≥0∞} [Fact (1 ≤ p)]
     rwa [ENNReal.toReal_ofReal (by positivity)] at hto
   rw [dist_comm, dist_eq_norm]
   exact hnorm_le.trans_lt (by linarith)
+
 /-- On any nontrivial finite-dimensional real inner product space `E` equipped with an additive Haar
 measure `μ`, `DotBV μ` is a complete normed space (Banach space). -/
 instance DotBV.instCompleteSpace : CompleteSpace (DotBV μ) := by
@@ -879,6 +920,7 @@ private lemma eLorentzNorm_one_le_liminf_of_tendsto_ae {α : Type*} [MeasurableS
   have hn' := eLorentzNorm_rpow_eq_lintegral_meas_lt (f n) hq one_pos μ
   rw [ENNReal.rpow_one] at hn'
   exact (mul_le_mul_right (iInf₂_le n hn) _).trans_eq hn'.symm
+
 private lemma w1p_extension_eLorentzNorm_le {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (hd : 2 ≤ Module.finrank ℝ E) {Ω : Opens E}
@@ -941,6 +983,7 @@ private lemma w1p_extension_eLorentzNorm_le {E : Type*} [NormedAddCommGroup E]
           (∫⁻ x in (Ω : Set E), ‖w x‖ₑ ∂volume +
             ∫⁻ x in (Ω : Set E), ‖fderiv ℝ w x‖ₑ ∂volume) := by
         rw [mul_assoc, ← hWn_val_norm, ← hWn_grad_norm]; exact mul_le_mul_right hExt_norm _
+
 /-- **BV Lorentz–Sobolev embedding on bounded Lipschitz domains (`WithLp 2 (ℝ × E')`).**
 If `1 ≤ finrank ℝ E'` and `Ω` is a bounded `L`-Lipschitz domain in `WithLp 2 (ℝ × E')`, there
 exists a finite constant `C < ∞` such that every `u ∈ L¹(Ω)` satisfies
@@ -1033,6 +1076,7 @@ theorem exists_eLorentzNorm_oneStar_one_le_bv_of_isLipschitzDomainWith
           hk.trans (mul_le_mul_right (add_le_add_left (h_rhs_le (ns k)) _) C))
     _ = C * (eLpNorm u 1 (volume.restrict (Ω : Set E)) + totalVariationOn volume Ω u) :=
         h_rhs_lim.liminf_eq
+
 private lemma exists_eLorentzNorm_oneStar_one_le_bv_of_linearIsometryEquiv
     {E E' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E]
@@ -1068,6 +1112,7 @@ private lemma exists_eLorentzNorm_oneStar_one_le_bv_of_linearIsometryEquiv
   rw [e.toLinearEquiv.finrank_eq, (heq.eLorentzNorm_eq _ _).symm,
     (heq.eLpNorm_eq hv_int.aestronglyMeasurable hu.aestronglyMeasurable 1).symm, ← htv]
   exact hC v hv_int
+
 /-- **BV Lorentz–Sobolev embedding on bounded Lipschitz domains in `ℝ^d` (`2 ≤ d`).**
 For `Ω : Opens (EuclideanSpace ℝ (Fin d))` satisfying `IsBoundedLipschitzDomain (Ω : Set _)`,
 there exists `C < ∞` such that every `u ∈ L¹(Ω)` satisfies
@@ -1090,6 +1135,7 @@ theorem exists_eLorentzNorm_oneStar_one_le_bv_of_isBoundedLipschitzDomain {d : �
   simpa only [finrank_euclideanSpace_fin] using
     exists_eLorentzNorm_oneStar_one_le_bv_of_linearIsometryEquiv hE'
       (TauCeti.PDE.euclideanSplitEquiv hd_pos) hLip hb
+
 /-- **Full Lorentz staircase embedding `BV(Ω) ↪ L^{1*, q}(Ω)` (`1 ≤ q ≤ ∞`) on bounded
 Lipschitz domains in `ℝ^d` (`2 ≤ d`).** -/
 theorem exists_eLorentzNorm_oneStar_q_le_bv_of_isBoundedLipschitzDomain {d : ℕ} (hd : 2 ≤ d)
@@ -1105,6 +1151,7 @@ theorem exists_eLorentzNorm_oneStar_q_le_bv_of_isBoundedLipschitzDomain {d : ℕ
   obtain ⟨C, hC_lt, hC⟩ := exists_eLorentzNorm_oneStar_one_le_bv_of_isBoundedLipschitzDomain hd hΩ
   exact ⟨C, hC_lt, fun q hq u hu ↦
     (eLorentzNorm_oneStar_le_one_of_one_le u hd hq _).trans (hC u hu)⟩
+
 /-- **BV Lorentz–Sobolev embedding on bounded open convex domains in `ℝ^d` (`2 ≤ d`).** -/
 theorem exists_eLorentzNorm_oneStar_one_le_bv_of_convex {d : ℕ} (hd : 2 ≤ d)
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
@@ -1126,6 +1173,7 @@ theorem exists_eLorentzNorm_oneStar_one_le_bv_of_convex {d : ℕ} (hd : 2 ≤ d)
   simpa only [finrank_euclideanSpace_fin] using
     exists_eLorentzNorm_oneStar_one_le_bv_of_linearIsometryEquiv hE'
       (TauCeti.PDE.euclideanSplitEquiv hd_pos) hLip hb'
+
 /-- **Uniform BV Lorentz–Sobolev bound across all translates `y + (0, 1)^d` (`2 ≤ d`).**
 There exists a single finite constant `C < ∞` independent of `y : EuclideanSpace ℝ (Fin d)`,
 `q ≥ 1`, and locally integrable `u` such that
@@ -1203,6 +1251,7 @@ private lemma totalVariationOn_sobolevEmbeddingL (hd : 2 ≤ Module.finrank ℝ 
   rw [eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable _)]
   refine lintegral_congr fun x ↦ ?_
   rw [← _root_.ofReal_norm, ← _root_.ofReal_norm, innerSL_apply_norm]
+
 private lemma memDotBV_sobolevEmbeddingL (hd : 2 ≤ Module.finrank ℝ E) (u : D1p0 μ ⊤ 1) :
     MemDotBV μ (D1p0.sobolevEmbeddingL
       ((inv_dotBVSobolevExp_add_inv_eq_one hd).trans inv_one.symm) u : E → ℝ) := by
@@ -1216,12 +1265,15 @@ private lemma memDotBV_sobolevEmbeddingL (hd : 2 ≤ Module.finrank ℝ E) (u : 
     VanishesAtInfinity.of_memLp hmemLp (zero_lt_one.trans (one_lt_dotBVSobolevExp hd))
       (lt_top_iff_ne_top.2 (dotBVSobolevExp_ne_top _)), ?_⟩
   rw [totalVariationOn_sobolevEmbeddingL hd u]; exact eNorm_lt_top
+
 private def toDotBVFun (hd : 2 ≤ Module.finrank ℝ E) (u : D1p0 μ ⊤ 1) : DotBV μ :=
   DotBV.ofFunction _ (memDotBV_sobolevEmbeddingL hd u)
+
 private lemma coeFn_toDotBVFun (hd : 2 ≤ Module.finrank ℝ E) (u : D1p0 μ ⊤ 1) :
     (toDotBVFun (μ := μ) hd u : E → ℝ) =ᵐ[μ]
       D1p0.sobolevEmbeddingL ((inv_dotBVSobolevExp_add_inv_eq_one hd).trans inv_one.symm) u :=
   DotBV.coeFn_ofFunction _ _
+
 private lemma toDotBVFun_add (hd : 2 ≤ Module.finrank ℝ E)
     (u v : D1p0 μ ⊤ 1) :
     toDotBVFun (μ := μ) hd (u + v) = toDotBVFun hd u + toDotBVFun hd v := by
@@ -1234,6 +1286,7 @@ private lemma toDotBVFun_add (hd : 2 ≤ Module.finrank ℝ E)
   exact (coeFn_toDotBVFun hd _).trans (hae.trans
     (((coeFn_toDotBVFun hd u).symm.add (coeFn_toDotBVFun hd v).symm).trans
       (DotBV.coeFn_add _ _).symm))
+
 private lemma toDotBVFun_smul (hd : 2 ≤ Module.finrank ℝ E) (c : ℝ)
     (u : D1p0 μ ⊤ 1) :
     toDotBVFun (μ := μ) hd (c • u) = c • toDotBVFun hd u := by
@@ -1245,6 +1298,7 @@ private lemma toDotBVFun_smul (hd : 2 ≤ Module.finrank ℝ E) (c : ℝ)
       Lp.coeFn_smul c (D1p0.sobolevEmbeddingL hexp u)
   exact (coeFn_toDotBVFun hd _).trans (hae.trans
     (((coeFn_toDotBVFun hd u).symm.const_smul c).trans (DotBV.coeFn_smul c _).symm))
+
 private lemma norm_toDotBVFun (hd : 2 ≤ Module.finrank ℝ E)
     (u : D1p0 μ ⊤ 1) : ‖toDotBVFun (μ := μ) hd u‖ = ‖u‖ := by
   rw [toDotBVFun, DotBV.norm_def, DotBV.totalVariationOn_ofFunction,
@@ -1266,11 +1320,13 @@ def toDotBVₗᵢ [Nontrivial E] (hd : 2 ≤ Module.finrank ℝ E) :
   map_add' := toDotBVFun_add hd
   map_smul' := toDotBVFun_smul hd
   norm_map' := norm_toDotBVFun hd
+
 /-- `D1p0.toDotBVₗᵢ` is almost everywhere equal to the Sobolev embedding representative. -/
 theorem coeFn_toDotBVₗᵢ [Nontrivial E] (hd : 2 ≤ Module.finrank ℝ E) (u : D1p0 μ ⊤ 1) :
     (D1p0.toDotBVₗᵢ (μ := μ) hd u : E → ℝ) =ᵐ[μ]
       D1p0.sobolevEmbeddingL ((inv_dotBVSobolevExp_add_inv_eq_one hd).trans inv_one.symm) u :=
   coeFn_toDotBVFun hd u
+
 /-- On test functions, `D1p0.toDotBVₗᵢ` returns the `DotBV` class of the test function itself. -/
 theorem toDotBVₗᵢ_ofTestFunctionₗ [Nontrivial E] (hd : 2 ≤ Module.finrank ℝ E)
     (phi : 𝓓((⊤ : Opens E), ℝ)) :
@@ -1286,6 +1342,7 @@ theorem toDotBVₗᵢ_ofTestFunctionₗ [Nontrivial E] (hd : 2 ≤ Module.finran
       testFunctionLp_apply_ae (mu := μ) (dotBVSobolevExp (Module.finrank ℝ E)) phi
     exact (ae_restrict_iff' MeasurableSet.univ).1 hmem |>.mono fun x hx ↦ hx trivial
   exact h1.trans (DotBV.coeFn_ofFunction _ _).symm
+
 /-- `D1p0.toDotBVₗᵢ` intertwines `D1p0.dilate` with spatial dilation on `DotBV`. -/
 theorem toDotBVₗᵢ_dilate [Nontrivial E] (hd : 2 ≤ Module.finrank ℝ E) {r : ℝ} (hr : 0 < r)
     (u : D1p0 μ ⊤ 1) :
@@ -1315,6 +1372,7 @@ theorem toDotBVₗᵢ_dilate [Nontrivial E] (hd : 2 ≤ Module.finrank ℝ E) {r
     (coeFn_toDotBVₗᵢ hd u)] with x hx
   simp only [Function.comp_apply] at hx
   rw [hexp_eq, smul_eq_mul, hx]
+
 /-- `D1p0.toDotBVₗᵢ` intertwines dyadic `D1p0.dilate` with `DotBV.scaleShift j 0`. -/
 theorem toDotBVₗᵢ_dilate_zpow [Nontrivial E] (hd : 2 ≤ Module.finrank ℝ E) (j : ℤ)
     (u : D1p0 μ ⊤ 1) :
@@ -1328,6 +1386,7 @@ theorem toDotBVₗᵢ_dilate_zpow [Nontrivial E] (hd : 2 ≤ Module.finrank ℝ 
   rw [← zpow_neg, neg_neg]; congr 1
   rw [← Real.rpow_intCast, ← Real.rpow_intCast, ← Real.rpow_mul two_pos.le]
   congr 1; push_cast; ring
+
 /-- `D1p0.toDotBVₗᵢ` intertwines `D1p0.translate` with `DotBV.scaleShift 0 (-h)`. -/
 theorem toDotBVₗᵢ_translate [Nontrivial E] (hd : 2 ≤ Module.finrank ℝ E) (h : E)
     (u : D1p0 μ ⊤ 1) :

@@ -10,11 +10,19 @@ public import PaperLib.Probability.RandomMatrixUniversality.BlockShiftMatch
 import PaperLib.Probability.RandomMatrixUniversality.BGG.SemicircleCells
 
 /-!
-# Total-Variation Block-Shift Equivalence for Conditional GOE Gibbs Measures
+# Shifted Potential Constant Bound for Conditional GOE Gibbs Measures
 
-Completes the potential-shift error bounds (`abs_farMatch_shift_sub_le`,
-`abs_near_shift_sub_le`, `exists_shifted_potential_const_bound`) and proves
-Link 2 (`exists_N0_goeCondBlock_shiftTV_le`).
+Combines the far-match, near-wall, and quadratic potential-shift estimates from
+`BlockShiftMatch` to establish the uniform potential-shift constant bound for
+nearby bulk blocks in conditional GOE Gibbs measures.
+
+## Main results
+
+* `ProbabilityTheory.exists_nat_rpow_neg_le_tv`: threshold `N₀ ≥ 4` making
+  `C * N ^ α ≤ ε` for negative exponents `α < 0`.
+* `ProbabilityTheory.exists_shifted_potential_const_bound`: uniform bound on
+  the difference between conditional GOE block potentials at nearby bulk
+  starting indices `a` and `a'`, up to an additive constant.
 -/
 
 public section

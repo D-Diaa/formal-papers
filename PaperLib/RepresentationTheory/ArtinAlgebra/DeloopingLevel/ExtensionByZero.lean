@@ -265,9 +265,13 @@ theorem toExt_ofExt (n : N) : (ofExt n : ExtByZero k M N).toExt = n := rfl
 theorem ofExt_toExt (v : ExtByZero k M N) : ofExt v.toExt = v := rfl
 
 instance instZero [Zero N] : Zero (ExtByZero k M N) := ⟨⟨0⟩⟩
+
 instance instInhabited [Zero N] : Inhabited (ExtByZero k M N) := ⟨0⟩
+
 instance instAdd [Add N] : Add (ExtByZero k M N) := ⟨fun x y ↦ ⟨x.toExt + y.toExt⟩⟩
+
 instance instNeg [Neg N] : Neg (ExtByZero k M N) := ⟨fun x ↦ ⟨-x.toExt⟩⟩
+
 instance instSub [Sub N] : Sub (ExtByZero k M N) := ⟨fun x y ↦ ⟨x.toExt - y.toExt⟩⟩
 
 @[simp, grind =]
@@ -434,16 +438,23 @@ namespace RowOneMod
 variable {k A M : Type*}
 
 instance instZero [Zero k] [Zero M] : Zero (RowOneMod k M) := ⟨⟨0, 0⟩⟩
+
 instance instInhabited [Zero k] [Zero M] : Inhabited (RowOneMod k M) := ⟨0⟩
+
 instance instAdd [Add k] [Add M] : Add (RowOneMod k M) :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.offDiag + y.offDiag⟩⟩
+
 instance instNeg [Neg k] [Neg M] : Neg (RowOneMod k M) := ⟨fun x ↦ ⟨-x.fst, -x.offDiag⟩⟩
+
 instance instSub [Sub k] [Sub M] : Sub (RowOneMod k M) :=
   ⟨fun x y ↦ ⟨x.fst - y.fst, x.offDiag - y.offDiag⟩⟩
 
 @[simp] theorem zero_fst [Zero k] [Zero M] : (0 : RowOneMod k M).fst = 0 := rfl
+
 @[simp] theorem zero_offDiag [Zero k] [Zero M] : (0 : RowOneMod k M).offDiag = 0 := rfl
+
 @[simp] theorem add_fst [Add k] [Add M] (x y : RowOneMod k M) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] theorem add_offDiag [Add k] [Add M] (x y : RowOneMod k M) :
     (x + y).offDiag = x.offDiag + y.offDiag := rfl
 

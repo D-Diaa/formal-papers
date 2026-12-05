@@ -82,17 +82,21 @@ noncomputable def retractionIterTensorMap {M : Type v} {N : Type w}
 @[simp] theorem retractionIterTensorMap_zero {M : Type v} {N : Type w}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (f : M →ₗ[R] N) :
     retractionIterTensorMap f 0 = f := (rfl)
+
 @[simp] theorem retractionIterTensorMap_succ {M : Type v} {N : Type w}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (f : M →ₗ[R] N) (n : ℕ) :
     retractionIterTensorMap f (n + 1) = _root_.TensorProduct.map f (retractionIterTensorMap f n) :=
   (rfl)
+
 @[simp] theorem retractionIterTensorMap_id {M : Type v} [AddCommGroup M] [Module R M] :
     ∀ n : ℕ, retractionIterTensorMap (LinearMap.id : M →ₗ[R] M) n = LinearMap.id
   | 0 => rfl | n + 1 => by simp [retractionIterTensorMap_id n]
+
 @[simp] theorem retractionIterTensorMap_zero_map {M : Type v} {N : Type w}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] :
     ∀ n : ℕ, retractionIterTensorMap (0 : M →ₗ[R] N) n = 0
   | 0 => rfl | n + 1 => by simp [retractionIterTensorMap_zero_map n]
+
 theorem retractionIterTensorMap_comp {M : Type v} {N : Type w} {P : Type z}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P]
     (g : N →ₗ[R] P) (f : M →ₗ[R] N) : ∀ n : ℕ, retractionIterTensorMap (g ∘ₗ f) n =
@@ -106,9 +110,11 @@ noncomputable def retractionIterMap {M : Type v} [AddCommGroup M] [Module R M]
 
 @[simp] theorem retractionIterMap_zero {M : Type v} [AddCommGroup M] [Module R M]
     (d : M →ₗ[R] M ⊗[R] M) : retractionIterMap d 0 = LinearMap.id := (rfl)
+
 @[simp] theorem retractionIterMap_succ {M : Type v} [AddCommGroup M] [Module R M]
     (d : M →ₗ[R] M ⊗[R] M) (n : ℕ) :
     retractionIterMap d (n + 1) = (retractionIterMap d n).lTensor M ∘ₗ d := (rfl)
+
 theorem retractionIterMap_one {M : Type v} [AddCommGroup M] [Module R M]
     (d : M →ₗ[R] M ⊗[R] M) : retractionIterMap d 1 = d := by simp
 
@@ -121,11 +127,14 @@ noncomputable def retractionIterComul {C : Type v} [AddCommGroup C] [Module R C]
 theorem retractionIterComul_def {C : Type v} [AddCommGroup C] [Module R C] [Coalgebra R C]
     (n : ℕ) : retractionIterComul R (C := C) n =
       retractionIterMap (Coalgebra.comul (R := R) (A := C)) n := (rfl)
+
 @[simp] theorem retractionIterComul_zero {C : Type v} [AddCommGroup C] [Module R C]
     [Coalgebra R C] : retractionIterComul R (C := C) 0 = LinearMap.id := (rfl)
+
 @[simp] theorem retractionIterComul_succ {C : Type v} [AddCommGroup C] [Module R C]
     [Coalgebra R C] (n : ℕ) : retractionIterComul R (C := C) (n + 1) =
       (retractionIterComul R (C := C) n).lTensor C ∘ₗ Coalgebra.comul := (rfl)
+
 theorem retractionIterComul_one {C : Type v} [AddCommGroup C] [Module R C]
     [Coalgebra R C] : retractionIterComul R (C := C) 1 = Coalgebra.comul := retractionIterMap_one _
 
@@ -266,21 +275,27 @@ variable [AddCommGroup C] [Module R C] [Coalgebra R C]
 variable [AddCommGroup S] [Module R S] [Coalgebra R S] (r : CoalgRetraction R C S)
 
 @[simp] theorem δ_ι (s : S) : r.δ (r.ι s) = s := DFunLike.congr_fun r.retract s
+
 theorem ι_injective : Function.Injective r.ι := Function.LeftInverse.injective r.δ_ι
+
 theorem δ_surjective : Function.Surjective r.δ := Function.RightInverse.surjective r.δ_ι
 
 /-- The idempotent coalgebra endomorphism `idem = ι ∘ δ : C →ₗc[R] C`. -/
 def idem : C →ₗc[R] C := r.ι.comp r.δ
 
 theorem idem_def : r.idem = r.ι.comp r.δ := (rfl)
+
 @[simp] theorem idem_apply (c : C) : r.idem c = r.ι (r.δ c) := (rfl)
+
 theorem idem_idem (c : C) : r.idem (r.idem c) = r.idem c := by simp [idem_apply]
+
 theorem idem_ι (s : S) : r.idem (r.ι s) = r.ι s := by simp [idem_apply]
 
 /-- The retraction coideal `I = ker δ : Submodule R C`. -/
 def coideal : Submodule R C := LinearMap.ker (r.δ : C →ₗ[R] S)
 
 theorem coideal_def : r.coideal = LinearMap.ker (r.δ : C →ₗ[R] S) := (rfl)
+
 @[simp] theorem mem_coideal_iff {c : C} : c ∈ r.coideal ↔ r.δ c = 0 := Iff.rfl
 
 /-- `r.coideal` is a coideal of `C`. -/
@@ -291,15 +306,23 @@ instance isCoideal_coideal : r.coideal.IsCoideal :=
 def coidealProjEnd : C →ₗ[R] C := LinearMap.id - r.idem.toLinearMap
 
 theorem coidealProjEnd_def : r.coidealProjEnd = LinearMap.id - r.idem.toLinearMap := (rfl)
+
 @[simp] theorem coidealProjEnd_apply (c : C) : r.coidealProjEnd c = c - r.ι (r.δ c) := (rfl)
+
 theorem δ_coidealProjEnd (c : C) : r.δ (r.coidealProjEnd c) = 0 := by simp
+
 theorem coidealProjEnd_mem_coideal (c : C) : r.coidealProjEnd c ∈ r.coideal := r.δ_coidealProjEnd c
+
 theorem coidealProjEnd_ι (s : S) : r.coidealProjEnd (r.ι s) = 0 := by simp
+
 theorem coidealProjEnd_idem (c : C) : r.coidealProjEnd (r.idem c) = 0 := by simp
+
 theorem coidealProjEnd_eq_self_of_mem {c : C} (hc : c ∈ r.coideal) : r.coidealProjEnd c = c := by
   rw [coidealProjEnd_apply, r.mem_coideal_iff.mp hc, map_zero, sub_zero]
+
 @[simp] theorem coidealProjEnd_comp_self :
     r.coidealProjEnd ∘ₗ r.coidealProjEnd = r.coidealProjEnd := by ext c; simp
+
 theorem coidealProjEnd_idem_apply (c : C) :
     r.coidealProjEnd (r.coidealProjEnd c) = r.coidealProjEnd c := by simp
 
@@ -309,23 +332,32 @@ def coidealProj : C →ₗ[R] r.coideal :=
 
 theorem coidealProj_def :
     r.coidealProj = r.coidealProjEnd.codRestrict r.coideal r.coidealProjEnd_mem_coideal := (rfl)
+
 @[simp] theorem coe_coidealProj_apply (c : C) : (r.coidealProj c : C) = c - r.ι (r.δ c) := (rfl)
+
 @[simp] theorem subtype_comp_coidealProj : r.coideal.subtype ∘ₗ r.coidealProj = r.coidealProjEnd :=
   by ext c; rfl
+
 @[simp] theorem coidealProj_comp_subtype : r.coidealProj ∘ₗ r.coideal.subtype = LinearMap.id := by
   ext ⟨x, hx⟩; exact r.coidealProjEnd_eq_self_of_mem hx
+
 @[simp] theorem coidealProj_ι (s : S) : r.coidealProj (r.ι s) = 0 := Subtype.ext (by simp)
+
 theorem coidealProj_idem (c : C) : r.coidealProj (r.idem c) = 0 := Subtype.ext (by simp)
+
 @[simp] theorem coidealProj_comp_coidealProjEnd :
     r.coidealProj ∘ₗ r.coidealProjEnd = r.coidealProj := by ext x; simp
+
 theorem eq_ι_δ_add_coidealProj (c : C) : c = r.ι (r.δ c) + (r.coidealProj c : C) := by simp
 
 /-- Left `S`-coaction `ω_l = (δ ⊗ id) ∘ Δ : C →ₗ[R] S ⊗[R] C`. -/
 noncomputable def leftCoact : C →ₗ[R] S ⊗[R] C := r.δ.toLinearMap.rTensor C ∘ₗ Coalgebra.comul
+
 theorem leftCoact_def : r.leftCoact = r.δ.toLinearMap.rTensor C ∘ₗ Coalgebra.comul := (rfl)
 
 /-- Right `S`-coaction `ω_r = (id ⊗ δ) ∘ Δ : C →ₗ[R] C ⊗[R] S`. -/
 noncomputable def rightCoact : C →ₗ[R] C ⊗[R] S := r.δ.toLinearMap.lTensor C ∘ₗ Coalgebra.comul
+
 theorem rightCoact_def : r.rightCoact = r.δ.toLinearMap.lTensor C ∘ₗ Coalgebra.comul := (rfl)
 
 theorem leftCoact_ι (s : S) :
@@ -375,6 +407,7 @@ noncomputable def reducedComul : C →ₗ[R] C ⊗[R] C :=
 theorem reducedComul_def : r.reducedComul = Coalgebra.comul -
     r.idem.toLinearMap.lTensor C ∘ₗ Coalgebra.comul -
     r.idem.toLinearMap.rTensor C ∘ₗ Coalgebra.comul := (rfl)
+
 theorem reducedComul_apply (c : C) : r.reducedComul c = Coalgebra.comul c -
     r.idem.toLinearMap.lTensor C (Coalgebra.comul c) -
     r.idem.toLinearMap.rTensor C (Coalgebra.comul c) := (rfl)
@@ -445,9 +478,12 @@ noncomputable def iterReducedComul (n : ℕ) : C →ₗ[R] RetractionIterTensor 
 
 theorem iterReducedComul_def (n : ℕ) : r.iterReducedComul n = retractionIterMap r.reducedComul n :=
   (rfl)
+
 @[simp] theorem iterReducedComul_zero : r.iterReducedComul 0 = LinearMap.id := (rfl)
+
 @[simp] theorem iterReducedComul_succ (n : ℕ) :
     r.iterReducedComul (n + 1) = (r.iterReducedComul n).lTensor C ∘ₗ r.reducedComul := (rfl)
+
 theorem iterReducedComul_one : r.iterReducedComul 1 = r.reducedComul :=
   retractionIterMap_one r.reducedComul
 

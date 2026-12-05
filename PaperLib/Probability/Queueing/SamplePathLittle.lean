@@ -66,28 +66,37 @@ noncomputable def discreteEventSet (A : ℕ → ℕ) (τ : ℕ) : Finset ℕ := 
       have hle : A k ≤ τ := by simpa [Set.mem_ofPred_eq] using hk
       exact absurd (hN k (Nat.le_of_not_lt hge)) (by omega) : {k : ℕ | A k ≤ τ}.Finite).toFinset
   else ∅
+
 lemma discreteEventSet_def (hA : Tendsto A atTop atTop) (τ : ℕ) :
     (discreteEventSet A τ : Set ℕ) = {k : ℕ | A k ≤ τ} := by classical simp [discreteEventSet, hA]
+
 @[simp, grind =] lemma discreteEventSet_of_not_tendsto (hA : ¬ Tendsto A atTop atTop) (τ : ℕ) :
     discreteEventSet A τ = ∅ := by classical simp [discreteEventSet, hA]
+
 @[simp, grind =] lemma mem_discreteEventSet_iff (hA : Tendsto A atTop atTop) {τ k : ℕ} :
     k ∈ discreteEventSet A τ ↔ A k ≤ τ := by
   rw [← Finset.mem_coe, discreteEventSet_def hA, Set.mem_ofPred_eq]
+
 /-- Monotonicity of `ProbabilityTheory.discreteEventSet` in the time horizon $\tau$. -/
 theorem monotone_discreteEventSet (A : ℕ → ℕ) : Monotone (discreteEventSet A) := fun _ _ hτ ↦ by
   by_cases hA : Tendsto A atTop atTop
   · intro k hk; rw [mem_discreteEventSet_iff hA] at hk ⊢; exact hk.trans hτ
   · simp [hA]
+
 /-- Cumulative event count $N_A(\tau) = \#\{k \in \mathbb{N} : A_k \le \tau\}$ when $A_k \to
 \infty$, and $0$ otherwise. -/
 noncomputable def discreteEventCount (A : ℕ → ℕ) (τ : ℕ) : ℕ := (discreteEventSet A τ).card
+
 lemma discreteEventCount_def (A : ℕ → ℕ) (τ : ℕ) :
     discreteEventCount A τ = (discreteEventSet A τ).card := rfl
+
 @[simp, grind =] lemma discreteEventCount_of_not_tendsto (hA : ¬ Tendsto A atTop atTop) (τ : ℕ) :
     discreteEventCount A τ = 0 := by simp [discreteEventCount_def, hA]
+
 /-- Monotonicity of `ProbabilityTheory.discreteEventCount` in the time horizon $\tau$. -/
 theorem monotone_discreteEventCount (A : ℕ → ℕ) : Monotone (discreteEventCount A) :=
   fun _ _ hτ ↦ Finset.card_le_card (monotone_discreteEventSet A hτ)
+
 /-- Whenever $A_k \to \infty$, the cumulative count $N_A(\tau)$ diverges to $\infty$. -/
 theorem tendsto_discreteEventCount_atTop (hA : Tendsto A atTop atTop) :
     Tendsto (discreteEventCount A) atTop atTop := by
@@ -96,6 +105,7 @@ theorem tendsto_discreteEventCount_atTop (hA : Tendsto A atTop atTop) :
   have hsub : Finset.range M ⊆ discreteEventSet A τ := fun k hk ↦
     (mem_discreteEventSet_iff hA).mpr ((Finset.le_sup hk).trans hτ)
   simpa [discreteEventCount_def] using Finset.card_le_card hsub
+
 /-- For nondecreasing $A_k \to \infty$, `discreteEventSet A τ` equals `{0, ..., N_A(τ) - 1}`. -/
 theorem discreteEventSet_eq_range (hmono : Monotone A) (hA : Tendsto A atTop atTop) (τ : ℕ) :
     discreteEventSet A τ = Finset.range (discreteEventCount A τ) := by
@@ -108,6 +118,7 @@ theorem discreteEventSet_eq_range (hmono : Monotone A) (hA : Tendsto A atTop atT
   have hcard : k + 1 ≤ discreteEventCount A τ := by
     simpa [discreteEventCount_def] using Finset.card_le_card hsub
   omega
+
 /-- For nondecreasing $A_k \to \infty$, $n \le N_A(\tau) \iff \forall k < n,\, A_k \le \tau$. -/
 theorem le_discreteEventCount_iff (hmono : Monotone A) (hA : Tendsto A atTop atTop) {n τ : ℕ} :
     n ≤ discreteEventCount A τ ↔ ∀ k < n, A k ≤ τ := by
@@ -116,26 +127,31 @@ theorem le_discreteEventCount_iff (hmono : Monotone A) (hA : Tendsto A atTop atT
   · have hsub : Finset.range n ⊆ discreteEventSet A τ := fun k hk ↦
       (mem_discreteEventSet_iff hA).mpr (hall k (Finset.mem_range.mp hk))
     simpa [discreteEventCount_def] using Finset.card_le_card hsub
+
 /-- Galois correspondence $n + 1 \le N_A(\tau) \iff A_n \le \tau$ for nondecreasing $A_k \to
 \infty$. -/
 theorem succ_le_discreteEventCount_iff (hmono : Monotone A) (hA : Tendsto A atTop atTop)
     {n τ : ℕ} : n + 1 ≤ discreteEventCount A τ ↔ A n ≤ τ := by
   rw [le_discreteEventCount_iff hmono hA]
   exact ⟨fun h ↦ h n (Nat.lt_succ_self n), fun hn k hk ↦ (hmono (Nat.le_of_lt_succ hk)).trans hn⟩
+
 /-- For $n \ge 1$ and nondecreasing $A_k \to \infty$, $n \le N_A(\tau) \iff A_{n - 1} \le \tau$. -/
 theorem le_discreteEventCount_iff_pred_le (hmono : Monotone A) (hA : Tendsto A atTop atTop)
     {n τ : ℕ} (hn : 1 ≤ n) : n ≤ discreteEventCount A τ ↔ A (n - 1) ≤ τ := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   simpa using succ_le_discreteEventCount_iff hmono hA (n := m) (τ := τ)
+
 /-- Whenever $N_A(\tau) \ge 1$ for nondecreasing $A_k \to \infty$, $A_{N_A(\tau) - 1} \le \tau$. -/
 theorem arrival_pred_le_of_pos (hmono : Monotone A) (hA : Tendsto A atTop atTop) {τ : ℕ}
     (hpos : 1 ≤ discreteEventCount A τ) : A (discreteEventCount A τ - 1) ≤ τ :=
   (le_discreteEventCount_iff_pred_le hmono hA hpos).mp le_rfl
+
 /-- For nondecreasing $A_k \to \infty$ and every $\tau \in \mathbb{N}$, $\tau < A_{N_A(\tau)}$. -/
 theorem lt_arrival_discreteEventCount (hmono : Monotone A) (hA : Tendsto A atTop atTop) (τ : ℕ) :
     τ < A (discreteEventCount A τ) := by
   by_contra hge; have hmem := (mem_discreteEventSet_iff hA).mpr (Nat.le_of_not_lt hge)
   rw [discreteEventSet_eq_range hmono hA, Finset.mem_range] at hmem; exact lt_irrefl _ hmem
+
 /-- Sandwich $N_A(A_k - 1) \le k$ and $k + 1 \le N_A(A_k)$ when $A_k \ge 1$. -/
 theorem discreteEventCount_pred_le_and_lt (hmono : Monotone A) (hA : Tendsto A atTop atTop)
     {k : ℕ} (hk : 1 ≤ A k) :
@@ -143,25 +159,34 @@ theorem discreteEventCount_pred_le_and_lt (hmono : Monotone A) (hA : Tendsto A a
   refine ⟨?_, (succ_le_discreteEventCount_iff hmono hA).mpr le_rfl⟩
   by_contra hlt; have hle : A k ≤ A k - 1 := (succ_le_discreteEventCount_iff hmono hA).mp (by omega)
   omega
+
 /-- Right-closed queue set $\{k \in \mathbb{N} : A_k < \tau \le D_k\}$ when $A_k \to \infty$. -/
 noncomputable def discreteQueueSet (A D : ℕ → ℕ) (τ : ℕ) : Finset ℕ :=
   {k ∈ discreteEventSet A τ | A k < τ ∧ τ ≤ D k}
+
 lemma discreteQueueSet_def (A D : ℕ → ℕ) (τ : ℕ) :
     discreteQueueSet A D τ = {k ∈ discreteEventSet A τ | A k < τ ∧ τ ≤ D k} := rfl
+
 @[simp, grind =] lemma mem_discreteQueueSet_iff (hA : Tendsto A atTop atTop) {τ k : ℕ} :
     k ∈ discreteQueueSet A D τ ↔ A k < τ ∧ τ ≤ D k := by
   rw [discreteQueueSet_def, Finset.mem_filter, mem_discreteEventSet_iff hA]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.1.le, h⟩⟩
+
 @[simp, grind =] lemma discreteQueueSet_zero (A D : ℕ → ℕ) : discreteQueueSet A D 0 = ∅ := by
   ext k; simp [discreteQueueSet_def]
+
 /-- Right-closed queue length $L_{A, D}(\tau) = \#\{k \in \mathbb{N} : A_k < \tau \le D_k\}$. -/
 noncomputable def discreteQueueLength (A D : ℕ → ℕ) (τ : ℕ) : ℕ := (discreteQueueSet A D τ).card
+
 lemma discreteQueueLength_def (A D : ℕ → ℕ) (τ : ℕ) :
     discreteQueueLength A D τ = (discreteQueueSet A D τ).card := rfl
+
 @[simp, grind =] lemma discreteQueueLength_zero (A D : ℕ → ℕ) :
     discreteQueueLength A D 0 = 0 := by simp [discreteQueueLength_def]
+
 lemma discreteQueueLength_of_not_tendsto (hA : ¬ Tendsto A atTop atTop) (D : ℕ → ℕ) (τ : ℕ) :
     discreteQueueLength A D τ = 0 := by simp [discreteQueueLength_def, discreteQueueSet_def, hA]
+
 /-- Indicator `tsum` bridge $(L_{A, D}(\tau) : \mathbb{R}) = \sum_{k = 0}^\infty
 \mathbf{1}_{\{A_k < \tau \le D_k\}}$ when $A_k \to \infty$. -/
 theorem natCast_discreteQueueLength_eq_tsum_ite (hA : Tendsto A atTop atTop) (D : ℕ → ℕ) (τ : ℕ) :
@@ -170,35 +195,46 @@ theorem natCast_discreteQueueLength_eq_tsum_ite (hA : Tendsto A atTop atTop) (D 
   · rw [discreteQueueLength_def, Finset.sum_congr rfl fun k hk ↦
       ite_eq_left ((mem_discreteQueueSet_iff hA).mp hk)]; simp
   · exact fun k hk ↦ ite_eq_right ((mem_discreteQueueSet_iff hA).not.mp hk)
+
 /-- Left-closed queue set $\{k \in \mathbb{N} : A_k \le \tau < D_k\}$ when $A_k \to \infty$. -/
 noncomputable def discreteLeftQueueSet (A D : ℕ → ℕ) (τ : ℕ) : Finset ℕ :=
   {k ∈ discreteEventSet A τ | A k ≤ τ ∧ τ < D k}
+
 lemma discreteLeftQueueSet_def (A D : ℕ → ℕ) (τ : ℕ) :
     discreteLeftQueueSet A D τ = {k ∈ discreteEventSet A τ | A k ≤ τ ∧ τ < D k} := rfl
+
 @[simp, grind =] lemma mem_discreteLeftQueueSet_iff (hA : Tendsto A atTop atTop) {τ k : ℕ} :
     k ∈ discreteLeftQueueSet A D τ ↔ A k ≤ τ ∧ τ < D k := by
   rw [discreteLeftQueueSet_def, Finset.mem_filter, mem_discreteEventSet_iff hA]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.1, h⟩⟩
+
 /-- Left-closed queue length $L^{\mathrm{left}}_{A, D}(\tau) = \#\{k : A_k \le \tau < D_k\}$. -/
 noncomputable def discreteLeftQueueLength (A D : ℕ → ℕ) (τ : ℕ) : ℕ :=
   (discreteLeftQueueSet A D τ).card
+
 lemma discreteLeftQueueLength_def (A D : ℕ → ℕ) (τ : ℕ) :
     discreteLeftQueueLength A D τ = (discreteLeftQueueSet A D τ).card := rfl
+
 /-- Sample-path sojourn time $W_{A, D}(k) = D_k - A_k$ of customer $k$. -/
 def discreteSojournTime (A D : ℕ → ℕ) (k : ℕ) : ℕ := D k - A k
+
 lemma discreteSojournTime_def (A D : ℕ → ℕ) (k : ℕ) : discreteSojournTime A D k = D k - A k := rfl
+
 @[simp, grind =] lemma discreteSojournTime_apply (A D : ℕ → ℕ) (k : ℕ) :
     discreteSojournTime A D k = D k - A k := rfl
+
 /-- Real-cast difference formula for `ProbabilityTheory.discreteSojournTime` when $A_k \le D_k$. -/
 theorem natCast_discreteSojournTime_eq_sub {k : ℕ} (hk : A k ≤ D k) :
     (discreteSojournTime A D k : ℝ) = (D k : ℝ) - (A k : ℝ) := by
   rw [discreteSojournTime_def, Nat.cast_sub hk]
+
 /-- When $A_k \le D_k$, the sojourn time $W_{A, D}(k)$ equals `#(Finset.Ioc (A k) (D k))`. -/
 theorem discreteSojournTime_eq_card_Ioc {k : ℕ} (hk : A k ≤ D k) :
     #(Finset.Ioc (A k) (D k)) = discreteSojournTime A D k := by
   have hcard := congrArg Finset.card (Finset.Ioc_union_Ioc_eq_Ioc (Nat.zero_le (A k)) hk)
   rw [Finset.card_union_of_disjoint (Finset.Ioc_disjoint_Ioc_of_le le_rfl), Nat.card_Ioc 0 (A k),
     Nat.card_Ioc 0 (D k)] at hcard; rw [discreteSojournTime_def]; omega
+
 /-- Indicator `tsum` bridge $(W_{A, D}(k) : \mathbb{R}) = \sum_{\tau = 0}^\infty
 \mathbf{1}_{\{A_k < \tau \le D_k\}}$ when $A_k \le D_k$. -/
 theorem natCast_discreteSojournTime_eq_tsum_ite {k : ℕ} (hk : A k ≤ D k) :
@@ -219,10 +255,12 @@ private lemma tendsto_succ_div_natCast :
     simpa using tendsto_const_nhds.add hinv
   refine hadd.congr' ?_; filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
   have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega); field_simp
+
 private lemma tendsto_natCast_div_succ :
     Tendsto (fun n : ℕ ↦ (n : ℝ) / ((n : ℝ) + 1)) atTop (𝓝 1) := by
   have hinv := tendsto_succ_div_natCast.inv₀ one_ne_zero; rw [inv_one] at hinv
   refine hinv.congr' ?_; filter_upwards [eventually_ge_atTop (1 : ℕ)] with _ _; rw [inv_div]
+
 private lemma tendsto_pred_div_natCast :
     Tendsto (fun n : ℕ ↦ ((n - 1 : ℕ) : ℝ) / (n : ℝ)) atTop (𝓝 1) := by
   have hinv : Tendsto (fun n : ℕ ↦ (1 : ℝ) / (n : ℝ)) atTop (𝓝 0) :=
@@ -232,6 +270,7 @@ private lemma tendsto_pred_div_natCast :
   refine hsub.congr' ?_; filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
   have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   rw [Nat.cast_sub hn, Nat.cast_one]; field_simp
+
 private lemma tendsto_div_succ_iff_div_nhds {g : ℕ → ℝ} {L : ℝ} :
     Tendsto (fun k : ℕ ↦ g k / ((k : ℝ) + 1)) atTop (𝓝 L) ↔
       Tendsto (fun k : ℕ ↦ g k / (k : ℝ)) atTop (𝓝 L) := by
@@ -246,6 +285,7 @@ private lemma tendsto_div_succ_iff_div_nhds {g : ℕ → ℝ} {L : ℝ} :
     have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
     field_simp
+
 private lemma tendsto_div_succ_iff_div_atTop {g : ℕ → ℝ} (hg : ∀ k, 0 ≤ g k) :
     Tendsto (fun k : ℕ ↦ g k / ((k : ℝ) + 1)) atTop atTop ↔
       Tendsto (fun k : ℕ ↦ g k / (k : ℝ)) atTop atTop := by
@@ -258,6 +298,7 @@ private lemma tendsto_div_succ_iff_div_atTop {g : ℕ → ℝ} (hg : ∀ k, 0 �
     have hk1 : (1 : ℝ) ≤ (k : ℝ) := Nat.one_le_cast.mpr hk
     calc (1 / 2 : ℝ) * (g k / (k : ℝ)) = g k / (2 * (k : ℝ)) := by ring
       _ ≤ g k / ((k : ℝ) + 1) := div_le_div_of_nonneg_left (hg k) (by positivity) (by linarith)
+
 private lemma eventually_horizon_ratio_bounds (hmono : Monotone A) (hA : Tendsto A atTop atTop) :
     ∀ᶠ τ : ℕ in atTop, 1 ≤ τ ∧ 1 ≤ discreteEventCount A τ ∧
       (A (discreteEventCount A τ - 1) : ℝ) / (((discreteEventCount A τ - 1 : ℕ) : ℝ) + 1) ≤
@@ -280,6 +321,7 @@ private lemma eventually_horizon_ratio_bounds (hmono : Monotone A) (hA : Tendsto
         (A (discreteEventCount A τ) : ℝ) / (discreteEventCount A τ : ℝ) by field_simp]
     exact div_le_div_of_nonneg_right
       (Nat.cast_le.mpr (lt_arrival_discreteEventCount hmono hA τ).le) hn_cast_pos.le
+
 private lemma eventually_arrival_ratio_bounds (hmono : Monotone A) (hA : Tendsto A atTop atTop) :
     ∀ᶠ k : ℕ in atTop, 2 ≤ A k ∧
       (((A k - 1 : ℕ) : ℝ) / (A k : ℝ)) *
@@ -298,10 +340,12 @@ private lemma eventually_arrival_ratio_bounds (hmono : Monotone A) (hA : Tendsto
       (discreteEventCount A (A k - 1) : ℝ) / (A k : ℝ) by field_simp]
   have hk_cast : (discreteEventCount A (A k - 1) : ℝ) ≤ (k : ℝ) := Nat.cast_le.mpr hpred
   exact div_le_div_of_nonneg_right (by linarith) hA_pos.le
+
 private lemma tendsto_sub_one_atTop_of_atTop {f : ℕ → ℕ} (hf : Tendsto f atTop atTop) :
     Tendsto (fun n : ℕ ↦ f n - 1) atTop atTop := by
   rw [Filter.tendsto_atTop]; intro M
   filter_upwards [Filter.tendsto_atTop.mp hf (M + 1)] with _ _; omega
+
 /-- Discrete-time sample-path rate duality for $r > 0$: $N_A(\tau) / \tau \to r \iff
 A_k / (k + 1) \to r^{-1}$. -/
 theorem tendsto_discreteEventCount_div_iff_div_succ (hmono : Monotone A)
@@ -331,12 +375,14 @@ theorem tendsto_discreteEventCount_div_iff_div_succ (hmono : Monotone A)
       (hevτ.mono fun _ hτ ↦ hτ.2.2.1) (hevτ.mono fun _ hτ ↦ hτ.2.2.2)
     have hinv := htau_div.inv₀ (inv_ne_zero hr.ne'); rw [inv_inv] at hinv
     refine hinv.congr' ?_; filter_upwards [hevτ] with _ _; rw [inv_div]
+
 /-- Discrete-time sample-path rate duality in $A_k / k$ normalization for $r > 0$. -/
 theorem tendsto_discreteEventCount_div_iff_div (hmono : Monotone A) (hA : Tendsto A atTop atTop)
     {r : ℝ} (hr : 0 < r) :
     Tendsto (fun τ : ℕ ↦ (discreteEventCount A τ : ℝ) / τ) atTop (𝓝 r) ↔
       Tendsto (fun k : ℕ ↦ (A k : ℝ) / k) atTop (𝓝 r⁻¹) :=
   (tendsto_discreteEventCount_div_iff_div_succ hmono hA hr).trans tendsto_div_succ_iff_div_nhds
+
 /-- Boundary sample-path rate duality at $\lambda = 0$: $N_A(\tau) / \tau \to 0 \iff
 A_k / (k + 1) \to \infty$. -/
 theorem tendsto_discreteEventCount_div_zero_iff (hmono : Monotone A) (hA : Tendsto A atTop atTop) :
@@ -361,6 +407,7 @@ theorem tendsto_discreteEventCount_div_zero_iff (hmono : Monotone A) (hA : Tends
         (harr.comp (tendsto_sub_one_atTop_of_atTop hn_top))
     refine (tendsto_inv_atTop_zero.comp htau_top).congr' ?_; filter_upwards [hevτ] with _ _
     simp [inv_div]
+
 /-- Boundary sample-path rate duality at $\lambda = 0$ in $A_k / k$ normalization. -/
 theorem tendsto_discreteEventCount_div_zero_iff_div (hmono : Monotone A)
     (hA : Tendsto A atTop atTop) :
@@ -368,6 +415,7 @@ theorem tendsto_discreteEventCount_div_zero_iff_div (hmono : Monotone A)
       Tendsto (fun k : ℕ ↦ (A k : ℝ) / k) atTop atTop :=
   (tendsto_discreteEventCount_div_zero_iff hmono hA).trans
     (tendsto_div_succ_iff_div_atTop fun k ↦ Nat.cast_nonneg (A k))
+
 /-- Boundary sample-path rate duality at $\lambda = \infty$: $N_A(\tau) / \tau \to \infty \iff
 A_k / (k + 1) \to 0$. -/
 theorem tendsto_discreteEventCount_div_atTop_iff (hmono : Monotone A) (hA : Tendsto A atTop atTop) :
@@ -405,6 +453,7 @@ theorem tendsto_discreteEventCount_div_atTop_iff (hmono : Monotone A) (hA : Tend
       exact div_pos (Nat.cast_pos.mpr hτ.1) (Nat.cast_pos.mpr hτ.2.1)
     refine (tendsto_inv_nhdsGT_zero.comp htau_gt).congr' ?_; filter_upwards [hevτ] with _ _
     simp [inv_div]
+
 /-- Boundary sample-path rate duality at $\lambda = \infty$ in $A_k / k$ normalization. -/
 theorem tendsto_discreteEventCount_div_atTop_iff_div (hmono : Monotone A)
     (hA : Tendsto A atTop atTop) :
@@ -419,20 +468,24 @@ variable {A D : ℕ → ℕ}
 /-- Whenever $A_k \le D_k$ for all $k$ and $A_k \to \infty$, we also have $D_k \to \infty$. -/
 theorem tendsto_departure_atTop (hA : Tendsto A atTop atTop) (hAD : ∀ k, A k ≤ D k) :
     Tendsto D atTop atTop := tendsto_atTop_mono hAD hA
+
 /-- Cumulative departures never exceed cumulative arrivals: $N_D(\tau) \le N_A(\tau)$. -/
 theorem discreteEventCount_departure_le (hA : Tendsto A atTop atTop) (hAD : ∀ k, A k ≤ D k)
     (τ : ℕ) : discreteEventCount D τ ≤ discreteEventCount A τ :=
   Finset.card_le_card fun k hk ↦ (mem_discreteEventSet_iff hA).mpr
     ((hAD k).trans ((mem_discreteEventSet_iff (tendsto_departure_atTop hA hAD)).mp hk))
+
 @[grind =] lemma discreteLeftQueueSet_eq_succ (A D : ℕ → ℕ) (τ : ℕ) :
     discreteLeftQueueSet A D τ = discreteQueueSet A D (τ + 1) := by
   by_cases hA : Tendsto A atTop atTop
   · ext k; rw [mem_discreteLeftQueueSet_iff hA, mem_discreteQueueSet_iff hA]; omega
   · simp [discreteLeftQueueSet_def, discreteQueueSet_def, hA]
+
 /-- Exact one-slot shift identity $L^{\mathrm{left}}_{A, D}(\tau) = L_{A, D}(\tau + 1)$. -/
 @[simp, grind =] theorem discreteLeftQueueLength_eq_succ (A D : ℕ → ℕ) (τ : ℕ) :
     discreteLeftQueueLength A D τ = discreteQueueLength A D (τ + 1) := by
   rw [discreteLeftQueueLength_def, discreteQueueLength_def, discreteLeftQueueSet_eq_succ]
+
 /-- Left-closed queue-length conservation $L^{\mathrm{left}}_{A, D}(\tau) = N_A(\tau) - N_D(\tau)$.
 -/
 theorem discreteLeftQueueLength_eq_sub (hA : Tendsto A atTop atTop) (hAD : ∀ k, A k ≤ D k)
@@ -450,11 +503,13 @@ theorem discreteLeftQueueLength_eq_sub (hA : Tendsto A atTop atTop) (hAD : ∀ k
   have hcard := congrArg Finset.card hunion
   rw [Finset.card_union_of_disjoint hdisj, ← discreteEventCount_def, ← discreteLeftQueueLength_def,
     ← discreteEventCount_def] at hcard; omega
+
 /-- Shifted right-closed conservation $L_{A, D}(\tau + 1) = N_A(\tau) - N_D(\tau)$. -/
 theorem discreteQueueLength_succ_eq_sub (hA : Tendsto A atTop atTop) (hAD : ∀ k, A k ≤ D k)
     (τ : ℕ) : discreteQueueLength A D (τ + 1) =
       discreteEventCount A τ - discreteEventCount D τ := by
   rw [← discreteLeftQueueLength_eq_succ, discreteLeftQueueLength_eq_sub hA hAD]
+
 /-- Predecessor right-closed conservation $L_{A, D}(\tau) = N_A(\tau - 1) - N_D(\tau - 1)$ for
 $\tau \ge 1$. -/
 theorem discreteQueueLength_eq_sub_pred (hA : Tendsto A atTop atTop) (hAD : ∀ k, A k ≤ D k)
@@ -462,6 +517,7 @@ theorem discreteQueueLength_eq_sub_pred (hA : Tendsto A atTop atTop) (hAD : ∀ 
     discreteQueueLength A D τ = discreteEventCount A (τ - 1) - discreteEventCount D (τ - 1) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hτ
   simpa using discreteQueueLength_succ_eq_sub hA hAD m
+
 /-- Cumulative sum identity $\sum_{j = 0}^{\tau - 1} L^{\mathrm{left}}_{A, D}(j) =
 \sum_{j = 1}^\tau L_{A, D}(j)$. -/
 theorem sum_range_discreteLeftQueueLength_eq_sum_Icc (A D : ℕ → ℕ) (τ : ℕ) :
@@ -472,6 +528,7 @@ theorem sum_range_discreteLeftQueueLength_eq_sum_Icc (A D : ℕ → ℕ) (τ : �
   | succ m ih =>
     rw [Finset.sum_range_succ, ih, discreteLeftQueueLength_eq_succ,
       Finset.sum_Icc_succ_top (Nat.le_add_left 1 m)]
+
 private lemma sum_Icc_discreteQueueLength_eq_sum_arrival (hA : Tendsto A atTop atTop) (τ : ℕ) :
     ∑ j ∈ Finset.Icc 1 τ, discreteQueueLength A D j =
       ∑ k ∈ discreteEventSet A τ, ∑ j ∈ Finset.Icc 1 τ, (if A k < j ∧ j ≤ D k then 1 else 0) := by
@@ -482,6 +539,7 @@ private lemma sum_Icc_discreteQueueLength_eq_sum_arrival (hA : Tendsto A atTop a
       exact ⟨fun h ↦ ⟨h.1.le.trans (Finset.mem_Icc.mp hj).2, h⟩, fun h ↦ h.2⟩
     rw [discreteQueueLength_def, hfilter, Finset.card_filter]
   rw [Finset.sum_congr rfl hj_eq, Finset.sum_comm]
+
 private lemma sum_Icc_ite_mem_interval (a d τ : ℕ) (had : a ≤ d) (haτ : a ≤ τ) :
     (∑ j ∈ Finset.Icc 1 τ, if a < j ∧ j ≤ d then 1 else 0) = min τ d - a := by
   have hfilter : {j ∈ Finset.Icc 1 τ | a < j ∧ j ≤ d} = Finset.Ioc a (min τ d) := by
@@ -491,6 +549,7 @@ private lemma sum_Icc_ite_mem_interval (a d τ : ℕ) (had : a ≤ d) (haτ : a 
     Nat.card_Ioc 0 (min τ d)] at hcard
   have hle : a ≤ min τ d := le_min haτ had
   rw [← Finset.card_filter, hfilter]; omega
+
 /-- Exact finite-horizon arrival decomposition of cumulative queue length and remaining service. -/
 theorem sum_discreteQueueLength_add_rem_eq_sum_arrival (hA : Tendsto A atTop atTop)
     (hAD : ∀ k, A k ≤ D k) (τ : ℕ) :
@@ -505,6 +564,7 @@ theorem sum_discreteQueueLength_add_rem_eq_sum_arrival (hA : Tendsto A atTop atT
   by_cases hlt : τ < D k
   · rw [ite_eq_left ⟨hk_le, hlt⟩, min_eq_left hlt.le]; have hADk := hAD k; omega
   · rw [ite_eq_right (fun h ↦ hlt h.2), min_eq_right (Nat.le_of_not_lt hlt), add_zero]
+
 /-- Real-cast exact finite-horizon arrival decomposition of cumulative queue length. -/
 theorem natCast_sum_discreteQueueLength_add_rem_eq_sum_arrival (hA : Tendsto A atTop atTop)
     (hAD : ∀ k, A k ≤ D k) (τ : ℕ) :
@@ -516,6 +576,7 @@ theorem natCast_sum_discreteQueueLength_add_rem_eq_sum_arrival (hA : Tendsto A a
   push_cast at hnat
   rwa [Finset.sum_congr rfl fun k hk ↦ Nat.cast_sub ((mem_discreteLeftQueueSet_iff hA).mp hk).2.le]
     at hnat
+
 /-- Exact finite-horizon departure decomposition into completed and elapsed sojourn times. -/
 theorem sum_discreteQueueLength_eq_sum_departure_add_elapsed (hA : Tendsto A atTop atTop)
     (hAD : ∀ k, A k ≤ D k) (τ : ℕ) :
@@ -539,6 +600,7 @@ theorem sum_discreteQueueLength_eq_sum_departure_add_elapsed (hA : Tendsto A atT
     by_cases ha : A k < τ
     · rw [ite_eq_left ⟨ha, hltD⟩]
     · rw [ite_eq_right (fun h ↦ ha h.1), le_antisymm hk_le (Nat.le_of_not_lt ha), Nat.sub_self]
+
 /-- Real-cast exact finite-horizon departure decomposition of cumulative queue length. -/
 theorem natCast_sum_discreteQueueLength_eq_sum_departure_add_elapsed (hA : Tendsto A atTop atTop)
     (hAD : ∀ k, A k ≤ D k) (τ : ℕ) :
@@ -549,6 +611,7 @@ theorem natCast_sum_discreteQueueLength_eq_sum_departure_add_elapsed (hA : Tends
     (sum_discreteQueueLength_eq_sum_departure_add_elapsed hA hAD τ)
   push_cast at hnat
   rwa [Finset.sum_congr rfl fun _ hk ↦ Nat.cast_sub (Finset.mem_filter.mp hk).2.1.le] at hnat
+
 /-- Finite-horizon departure lower bound $\sum_{D_k \le \tau} W_{A, D}(k) \le
 \sum_{j = 1}^\tau L_{A, D}(j)$. -/
 theorem sum_departure_le_sum_discreteQueueLength (hA : Tendsto A atTop atTop)
@@ -556,6 +619,7 @@ theorem sum_departure_le_sum_discreteQueueLength (hA : Tendsto A atTop atTop)
     ∑ k ∈ discreteEventSet D τ, discreteSojournTime A D k ≤
       ∑ j ∈ Finset.Icc 1 τ, discreteQueueLength A D j := by
   rw [sum_discreteQueueLength_eq_sum_departure_add_elapsed hA hAD τ]; exact Nat.le_add_right _ _
+
 /-- Finite-horizon arrival upper bound $\sum_{j = 1}^\tau L_{A, D}(j) \le
 \sum_{A_k \le \tau} W_{A, D}(k)$. -/
 theorem sum_discreteQueueLength_le_sum_arrival (hA : Tendsto A atTop atTop)
@@ -563,12 +627,14 @@ theorem sum_discreteQueueLength_le_sum_arrival (hA : Tendsto A atTop atTop)
     ∑ j ∈ Finset.Icc 1 τ, discreteQueueLength A D j ≤
       ∑ k ∈ discreteEventSet A τ, discreteSojournTime A D k := by
   rw [← sum_discreteQueueLength_add_rem_eq_sum_arrival hA hAD τ]; exact Nat.le_add_right _ _
+
 /-- Real-cast finite-horizon departure lower bound on cumulative queue length. -/
 theorem natCast_sum_departure_le_sum_discreteQueueLength (hA : Tendsto A atTop atTop)
     (hAD : ∀ k, A k ≤ D k) (τ : ℕ) :
     ∑ k ∈ discreteEventSet D τ, (discreteSojournTime A D k : ℝ) ≤
       ∑ j ∈ Finset.Icc 1 τ, (discreteQueueLength A D j : ℝ) := by
   exact_mod_cast sum_departure_le_sum_discreteQueueLength hA hAD τ
+
 /-- Real-cast finite-horizon arrival upper bound on cumulative queue length. -/
 theorem natCast_sum_discreteQueueLength_le_sum_arrival (hA : Tendsto A atTop atTop)
     (hAD : ∀ k, A k ≤ D k) (τ : ℕ) :
@@ -582,31 +648,41 @@ variable {A D : ℕ → ℕ} {W : ℕ → ℝ} {f : ℕ → ℕ → ℝ} {r G : 
 
 /-- Instantaneous system cost rate $H_f(\tau) = \sum_{k = 0}^\infty f_k(\tau)$. -/
 noncomputable def discreteSystemCostRate (f : ℕ → ℕ → ℝ) (τ : ℕ) : ℝ := ∑' k : ℕ, f k τ
+
 lemma discreteSystemCostRate_def (f : ℕ → ℕ → ℝ) (τ : ℕ) :
     discreteSystemCostRate f τ = ∑' k : ℕ, f k τ := rfl
+
 @[simp, grind =] lemma discreteSystemCostRate_zero_kernel (τ : ℕ) :
     discreteSystemCostRate 0 τ = 0 := by simp [discreteSystemCostRate_def]
+
 /-- Nonnegativity of `ProbabilityTheory.discreteSystemCostRate` for nonnegative kernels. -/
 theorem discreteSystemCostRate_nonneg (hf : ∀ k τ, 0 ≤ f k τ) (τ : ℕ) :
     0 ≤ discreteSystemCostRate f τ := tsum_nonneg fun k ↦ hf k τ
+
 /-- Cumulative per-customer cost $G_f(k) = \sum_{j = 0}^\infty f_k(j)$. -/
 noncomputable def discreteCustomerCost (f : ℕ → ℕ → ℝ) (k : ℕ) : ℝ := ∑' j : ℕ, f k j
+
 lemma discreteCustomerCost_def (f : ℕ → ℕ → ℝ) (k : ℕ) :
     discreteCustomerCost f k = ∑' j : ℕ, f k j := rfl
+
 @[simp, grind =] lemma discreteCustomerCost_zero_kernel (k : ℕ) :
     discreteCustomerCost 0 k = 0 := by simp [discreteCustomerCost_def]
+
 /-- Nonnegativity of `ProbabilityTheory.discreteCustomerCost` for nonnegative kernels. -/
 theorem discreteCustomerCost_nonneg (hf : ∀ k τ, 0 ≤ f k τ) (k : ℕ) :
     0 ≤ discreteCustomerCost f k := tsum_nonneg fun j ↦ hf k j
+
 /-- Finite-window support condition: $f_k(\tau) = 0$ outside $A_k < \tau \le A_k + W_k$ and
 $W_k / A_k \to 0$. -/
 def HasFiniteCostWindow (A : ℕ → ℕ) (W : ℕ → ℝ) (f : ℕ → ℕ → ℝ) : Prop :=
   (∀ (k τ : ℕ), ¬ ((A k : ℝ) < (τ : ℝ) ∧ (τ : ℝ) ≤ (A k : ℝ) + W k) → f k τ = 0) ∧
     Tendsto (fun k : ℕ ↦ W k / (A k : ℝ)) atTop (𝓝 0)
+
 @[simp, grind =] lemma hasFiniteCostWindow_iff :
     HasFiniteCostWindow A W f ↔
       (∀ (k τ : ℕ), ¬ ((A k : ℝ) < (τ : ℝ) ∧ (τ : ℝ) ≤ (A k : ℝ) + W k) → f k τ = 0) ∧
         Tendsto (fun k : ℕ ↦ W k / (A k : ℝ)) atTop (𝓝 0) := Iff.rfl
+
 /-- At horizon $\tau = 0$, any kernel supported on $(A_k, A_k + W_k]$ satisfies $H_f(0) = 0$. -/
 theorem discreteSystemCostRate_zero_of_supp
     (hf_supp : ∀ (k τ : ℕ), ¬ ((A k : ℝ) < (τ : ℝ) ∧ (τ : ℝ) ≤ (A k : ℝ) + W k) → f k τ = 0) :
@@ -615,6 +691,7 @@ theorem discreteSystemCostRate_zero_of_supp
     have hlt : (A k : ℝ) < 0 := by simpa using h.1
     linarith [Nat.cast_nonneg (α := ℝ) (A k)]
   simp [discreteSystemCostRate_def, hz]
+
 private lemma discreteCustomerCost_eq_sum_Ioc (hW_nonneg : ∀ k, 0 ≤ W k)
     (hf_supp : ∀ (k τ : ℕ), ¬ ((A k : ℝ) < (τ : ℝ) ∧ (τ : ℝ) ≤ (A k : ℝ) + W k) → f k τ = 0)
     (k : ℕ) : discreteCustomerCost f k = ∑ j ∈ Finset.Ioc (A k) (A k + ⌊W k⌋₊), f k j := by
@@ -624,6 +701,7 @@ private lemma discreteCustomerCost_eq_sum_Ioc (hW_nonneg : ∀ k, 0 ≤ W k)
   have hsub_le : ((j - A k : ℕ) : ℝ) ≤ W k := by rw [Nat.cast_sub hlt.le]; linarith [h.2]
   have hfloor := (Nat.le_floor_iff (hW_nonneg k)).mpr hsub_le
   exact Finset.mem_Ioc.mpr ⟨hlt, by omega⟩
+
 private lemma sum_Icc_discreteSystemCostRate_eq_sum_arrival (hA : Tendsto A atTop atTop)
     (hf_supp : ∀ (k τ : ℕ), ¬ ((A k : ℝ) < (τ : ℝ) ∧ (τ : ℝ) ≤ (A k : ℝ) + W k) → f k τ = 0)
     (τ : ℕ) : ∑ j ∈ Finset.Icc 1 τ, discreteSystemCostRate f j =
@@ -635,6 +713,7 @@ private lemma sum_Icc_discreteSystemCostRate_eq_sum_arrival (hA : Tendsto A atTo
     exact hf_supp k j fun h ↦ ((mem_discreteEventSet_iff hA).not.mp hk)
       ((le_of_lt (by exact_mod_cast h.1)).trans hj_le)
   rw [Finset.sum_congr rfl hj_eq, Finset.sum_comm]
+
 /-- Equality $\sum_{j = 0}^\tau H_f(j) = \sum_{j = 1}^\tau H_f(j)$ under window support. -/
 theorem sum_range_succ_discreteSystemCostRate_eq_sum_Icc
     (hf_supp : ∀ (k τ : ℕ), ¬ ((A k : ℝ) < (τ : ℝ) ∧ (τ : ℝ) ≤ (A k : ℝ) + W k) → f k τ = 0)
@@ -643,6 +722,7 @@ theorem sum_range_succ_discreteSystemCostRate_eq_sum_Icc
   induction τ with
   | zero => simp [discreteSystemCostRate_zero_of_supp hf_supp]
   | succ m ih => rw [Finset.sum_range_succ, ih, Finset.sum_Icc_succ_top (Nat.le_add_left 1 m)]
+
 /-- Completed-window lower bound $\sum_{A_k + W_k \le \tau} G_f(k) \le \sum_{j = 1}^\tau H_f(j)$. -/
 theorem sum_discreteCustomerCost_completed_le_sum_discreteSystemCostRate
     (hA : Tendsto A atTop atTop) (hf_nonneg : ∀ k τ, 0 ≤ f k τ) (hW_nonneg : ∀ k, 0 ≤ W k)
@@ -661,6 +741,7 @@ theorem sum_discreteCustomerCost_completed_le_sum_discreteSystemCostRate
   have hj_le : (j : ℝ) ≤ (A k : ℝ) + (⌊W k⌋₊ : ℝ) := by exact_mod_cast hj2
   have hj_cast : (j : ℝ) ≤ (τ : ℝ) := by linarith [Nat.floor_le (hW_nonneg k)]
   exact Finset.mem_Icc.mpr ⟨by omega, by exact_mod_cast hj_cast⟩
+
 /-- Arrival upper bound $\sum_{j = 1}^\tau H_f(j) \le \sum_{A_k \le \tau} G_f(k)$. -/
 theorem sum_discreteSystemCostRate_le_sum_discreteCustomerCost_arrived
     (hA : Tendsto A atTop atTop) (hf_nonneg : ∀ k τ, 0 ≤ f k τ) (hW_nonneg : ∀ k, 0 ≤ W k)
@@ -681,6 +762,7 @@ theorem sum_discreteSystemCostRate_le_sum_discreteCustomerCost_arrived
   rw [hfilter_eq]
   exact Finset.sum_le_sum_of_subset_of_nonneg (fun _ hj ↦ (Finset.mem_filter.mp hj).2)
     fun j _ _ ↦ hf_nonneg k j
+
 private lemma tendsto_sum_arrival_div {g : ℕ → ℝ} (hmono : Monotone A) (hA : Tendsto A atTop atTop)
     (hlam : Tendsto (fun τ : ℕ ↦ (discreteEventCount A τ : ℝ) / τ) atTop (𝓝 r))
     (hG : Tendsto (fun n : ℕ ↦ (∑ k ∈ Finset.range n, g k) / n) atTop (𝓝 G)) :
@@ -692,11 +774,13 @@ private lemma tendsto_sum_arrival_div {g : ℕ → ℝ} (hmono : Monotone A) (hA
   have hn_ne : (discreteEventCount A τ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have hτ_ne : (τ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   simp only [Function.comp_apply, discreteEventSet_eq_range hmono hA τ]; field_simp
+
 private lemma tendsto_floor_div_const_atTop {c : ℝ} (hc : 0 < c) :
     Tendsto (fun τ : ℕ ↦ ⌊(τ : ℝ) / c⌋₊) atTop atTop := by
   rw [Filter.tendsto_atTop]; intro M
   filter_upwards [Filter.tendsto_atTop.mp (tendsto_natCast_atTop_atTop.atTop_div_const hc)
     (M : ℝ)] with _ hτ using Nat.le_floor hτ
+
 private lemma tendsto_floor_div_const_ratio {c : ℝ} (hc : 0 < c) :
     Tendsto (fun τ : ℕ ↦ (⌊(τ : ℝ) / c⌋₊ : ℝ) / (τ : ℝ)) atTop (𝓝 c⁻¹) := by
   have hinv_tau : Tendsto (fun τ : ℕ ↦ (1 : ℝ) / (τ : ℝ)) atTop (𝓝 0) :=
@@ -713,6 +797,7 @@ private lemma tendsto_floor_div_const_ratio {c : ℝ} (hc : 0 < c) :
     have hdiv := div_le_div_of_nonneg_right (Nat.floor_le (a := (τ : ℝ) / c) (by positivity))
       hτ_pos.le
     rwa [show ((τ : ℝ) / c) / (τ : ℝ) = c⁻¹ by field_simp [hτ_pos.ne']] at hdiv
+
 /-- Discrete-time sample-path $H = \lambda G$: $\frac{1}{\tau} \sum_{j = 1}^\tau H_f(j) \to r G$. -/
 theorem tendsto_discreteSystemCostRate_cesaro (hmono : Monotone A) (hA : Tendsto A atTop atTop)
     (hf_nonneg : ∀ k τ, 0 ≤ f k τ) (hW_nonneg : ∀ k, 0 ≤ W k)
@@ -805,6 +890,7 @@ theorem tendsto_discreteSystemCostRate_cesaro (hmono : Monotone A) (hA : Tendsto
       exact div_le_div_of_nonneg_right (by linarith) hτ_pos.le
     rw [Real.dist_eq, abs_lt]
     exact ⟨by linarith [hlow_τ.trans_le hL_le_S], by linarith [(hS_le_U τ).trans_lt hhigh_τ]⟩
+
 /-- Range-indexed $\{0, \dots, \tau\}$ version of sample-path $H = \lambda G$. -/
 theorem tendsto_discreteSystemCostRate_cesaro_range (hmono : Monotone A)
     (hA : Tendsto A atTop atTop) (hf_nonneg : ∀ k τ, 0 ≤ f k τ) (hW_nonneg : ∀ k, 0 ≤ W k)
@@ -818,6 +904,7 @@ theorem tendsto_discreteSystemCostRate_cesaro_range (hmono : Monotone A)
   simp_rw [sum_range_succ_discreteSystemCostRate_eq_sum_Icc hf_supp]
   exact tendsto_discreteSystemCostRate_cesaro hmono hA hf_nonneg hW_nonneg hf_supp hlam_nonneg hlam
     hG hwin
+
 /-- Sample-path $H = \lambda G$ under `ProbabilityTheory.HasFiniteCostWindow`. -/
 theorem tendsto_discreteSystemCostRate_cesaro_of_hasFiniteCostWindow (hmono : Monotone A)
     (hA : Tendsto A atTop atTop) (hf_nonneg : ∀ k τ, 0 ≤ f k τ) (hW_nonneg : ∀ k, 0 ≤ W k)
@@ -828,6 +915,7 @@ theorem tendsto_discreteSystemCostRate_cesaro_of_hasFiniteCostWindow (hmono : Mo
       atTop (𝓝 (r * G)) :=
   tendsto_discreteSystemCostRate_cesaro hmono hA hf_nonneg hW_nonneg hwin.1 hlam_nonneg hlam hG
     (Or.inr hwin.2)
+
 /-- Range-indexed $\{0, \dots, \tau\}$ sample-path $H = \lambda G$ under `HasFiniteCostWindow`. -/
 theorem tendsto_discreteSystemCostRate_cesaro_range_of_hasFiniteCostWindow (hmono : Monotone A)
     (hA : Tendsto A atTop atTop) (hf_nonneg : ∀ k τ, 0 ≤ f k τ) (hW_nonneg : ∀ k, 0 ≤ W k)
@@ -838,6 +926,7 @@ theorem tendsto_discreteSystemCostRate_cesaro_range_of_hasFiniteCostWindow (hmon
       atTop (𝓝 (r * G)) :=
   tendsto_discreteSystemCostRate_cesaro_range hmono hA hf_nonneg hW_nonneg hwin.1 hlam_nonneg hlam
     hG (Or.inr hwin.2)
+
 private lemma tendsto_div_succ_zero_of_cesaro {a : ℕ → ℝ} {M : ℝ}
     (ha : Tendsto (fun n : ℕ ↦ (∑ k ∈ Finset.range n, a k) / (n : ℝ)) atTop (𝓝 M)) :
     Tendsto (fun k : ℕ ↦ a k / ((k : ℝ) + 1)) atTop (𝓝 0) := by
@@ -848,6 +937,7 @@ private lemma tendsto_div_succ_zero_of_cesaro {a : ℕ → ℝ} {M : ℝ}
   have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
   simp only [Function.comp_apply, Finset.sum_range_succ, Nat.cast_add, Nat.cast_one]
   field_simp; ring
+
 /-- Discrete-time sample-path Little's law ($L = \lambda W$) for the right-closed queue length. -/
 theorem tendsto_discreteQueueLength_cesaro {W : ℝ} (hmono : Monotone A)
     (hA : Tendsto A atTop atTop) (hAD : ∀ k, A k ≤ D k) (hlam_nonneg : 0 ≤ r)
@@ -884,6 +974,7 @@ theorem tendsto_discreteQueueLength_cesaro {W : ℝ} (hmono : Monotone A)
       atTop (𝓝 W) := by simpa [hG_eq] using hW
   simpa [hH_eq] using tendsto_discreteSystemCostRate_cesaro hmono hA hf_nonneg hW_nonneg hf_supp
     hlam_nonneg hlam hG hwin
+
 /-- Range-indexed $\{0, \dots, \tau\}$ version of Little's law for the right-closed queue length. -/
 theorem tendsto_discreteQueueLength_cesaro_range {W : ℝ} (hmono : Monotone A)
     (hA : Tendsto A atTop atTop) (hAD : ∀ k, A k ≤ D k) (hlam_nonneg : 0 ≤ r)
@@ -898,6 +989,7 @@ theorem tendsto_discreteQueueLength_cesaro_range {W : ℝ} (hmono : Monotone A)
     | zero => simp
     | succ m ih => rw [Finset.sum_range_succ, ih, Finset.sum_Icc_succ_top (Nat.le_add_left 1 m)]
   simp_rw [hsum_eq]; exact tendsto_discreteQueueLength_cesaro hmono hA hAD hlam_nonneg hlam hW
+
 /-- Discrete-time sample-path Little's law ($L = \lambda W$) for the left-closed queue length. -/
 theorem tendsto_discreteLeftQueueLength_cesaro {W : ℝ} (hmono : Monotone A)
     (hA : Tendsto A atTop atTop) (hAD : ∀ k, A k ≤ D k) (hlam_nonneg : 0 ≤ r)
@@ -910,6 +1002,7 @@ theorem tendsto_discreteLeftQueueLength_cesaro {W : ℝ} (hmono : Monotone A)
       ∑ j ∈ Finset.Icc 1 τ, (discreteQueueLength A D j : ℝ) :=
     fun τ ↦ by exact_mod_cast sum_range_discreteLeftQueueLength_eq_sum_Icc A D τ
   simp_rw [hcast]; exact tendsto_discreteQueueLength_cesaro hmono hA hAD hlam_nonneg hlam hW
+
 /-- Range-indexed $\{0, \dots, \tau\}$ version of Little's law for the left-closed queue length. -/
 theorem tendsto_discreteLeftQueueLength_cesaro_succ {W : ℝ} (hmono : Monotone A)
     (hA : Tendsto A atTop atTop) (hAD : ∀ k, A k ≤ D k) (hlam_nonneg : 0 ≤ r)
@@ -946,6 +1039,7 @@ theorem discreteQueueLength_arithmetic_two_ne_sub :
   have hND : discreteEventSet (fun k ↦ 2 * (k + 1) + 3) 2 = ∅ := by
     ext k; rw [mem_discreteEventSet_iff hD]; simp only [Finset.notMem_empty, iff_false]; omega
   exact ⟨by simp [discreteQueueLength_def, hq], by simp [discreteEventCount_def, hNA, hND]⟩
+
 /-- Concrete verification of rate duality and Little's law on $A_k = 2(k + 1)$,
 $D_k = 2(k + 1) + 3$ with $r = 1 / 2$, $W = 3$, and $L = 3 / 2 = r W$. -/
 theorem tendsto_arithmetic_queue_little_law :
@@ -976,6 +1070,7 @@ theorem tendsto_arithmetic_queue_little_law :
     simp [mul_div_cancel_left₀ _ hn0]
   have hL := tendsto_discreteQueueLength_cesaro hmono hA hAD (by norm_num) hlam hW
   norm_num at hL; exact ⟨hlam, hW, hL⟩
+
 /-- Sharpness counterexample for $H = \lambda G$: for $A_k = k + 1$, $W_k = k + 1$, and
 $f_k(\tau) = \mathbf{1}_{\{\tau = 2(k + 1)\}}$, all hypotheses except $W_k / A_k \to 0$ hold with
 $\lambda = 1$ and $G = 1$, yet $\frac{1}{\tau} \sum_{j = 1}^\tau H_f(j) \to \frac{1}{2} \ne 1$. -/

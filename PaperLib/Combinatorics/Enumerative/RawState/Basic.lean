@@ -182,59 +182,77 @@ inductive StateTrie where
 
 /-- The all-`false` six-bit mask. -/
 @[expose] def Mask6.zero : Mask6 := ⟨false, false, false, false, false, false⟩
+
 /-- Construct a `Mask6` by sampling `f` at `0, 1, 2, 3, 4, 5`. -/
 @[expose] def Mask6.ofFn (f : Nat → Bool) : Mask6 := ⟨f 0, f 1, f 2, f 3, f 4, f 5⟩
+
 /-- Read bit `i` of `x : Mask6` (`false` for `6 ≤ i`). -/
 @[expose] def Mask6.get (x : Mask6) : Nat → Bool
   | 0 => x.b0 | 1 => x.b1 | 2 => x.b2 | 3 => x.b3 | 4 => x.b4 | 5 => x.b5 | _ => false
+
 /-- Bitwise OR on `Mask6`. -/
 @[expose] def Mask6.or (x y : Mask6) : Mask6 :=
   ⟨x.b0 || y.b0, x.b1 || y.b1, x.b2 || y.b2, x.b3 || y.b3, x.b4 || y.b4, x.b5 || y.b5⟩
+
 /-- Bitwise AND on `Mask6`. -/
 @[expose] def Mask6.and (x y : Mask6) : Mask6 :=
   ⟨x.b0 && y.b0, x.b1 && y.b1, x.b2 && y.b2, x.b3 && y.b3, x.b4 && y.b4, x.b5 && y.b5⟩
+
 /-- Bitwise relative complement `x \ y` on `Mask6`. -/
 @[expose] def Mask6.andNot (x y : Mask6) : Mask6 :=
   ⟨x.b0 && !y.b0, x.b1 && !y.b1, x.b2 && !y.b2, x.b3 && !y.b3, x.b4 && !y.b4, x.b5 && !y.b5⟩
+
 /-- Test whether every bit of `x : Mask6` is `false`. -/
 @[expose] def Mask6.isZero (x : Mask6) : Bool :=
   !x.b0 && !x.b1 && !x.b2 && !x.b3 && !x.b4 && !x.b5
+
 /-- Bitwise subset test `x ⊆ y` on `Mask6`. -/
 @[expose] def Mask6.subset (x y : Mask6) : Bool := (x.andNot y).isZero
+
 /-- Full mask on `{0, ..., m - 1}` (bits `< m` are `true`, bits `≥ m` are `false`). -/
 @[expose] def Mask6.full (m : Nat) : Mask6 :=
   ⟨Nat.blt 0 m, Nat.blt 1 m, Nat.blt 2 m, Nat.blt 3 m, Nat.blt 4 m, Nat.blt 5 m⟩
 
 @[simp] theorem Mask6.get_zero (i : Nat) : Mask6.zero.get i = false := by
   match i with | 0 | 1 | 2 | 3 | 4 | 5 | _ + 6 => rfl
+
 @[simp] theorem Mask6.isZero_zero : Mask6.zero.isZero = true := rfl
+
 /-- Reading `(Mask6.ofFn f)` at `i < 6` returns `f i`. -/
 theorem Mask6.get_ofFn (f : Nat → Bool) {i : Nat} (hi : i < 6) :
     (Mask6.ofFn f).get i = f i := by
   match i with | 0 | 1 | 2 | 3 | 4 | 5 => rfl | _ + 6 => omega
+
 /-- Reading `x : Mask6` at `6 ≤ i` returns `false`. -/
 theorem Mask6.get_of_ge (x : Mask6) {i : Nat} (hi : 6 ≤ i) : x.get i = false := by
   obtain ⟨k, rfl⟩ : ∃ k, i = k + 6 := ⟨i - 6, by omega⟩; rfl
+
 /-- Extensionality of `Mask6` via `Mask6.get` on `i < 6`. -/
 theorem Mask6.ext_get {x y : Mask6} (h : ∀ i < 6, x.get i = y.get i) : x = y :=
   Mask6.ext (h 0 (by omega)) (h 1 (by omega)) (h 2 (by omega))
     (h 3 (by omega)) (h 4 (by omega)) (h 5 (by omega))
+
 @[simp] theorem Mask6.get_or (x y : Mask6) (i : Nat) :
     (x.or y).get i = (x.get i || y.get i) := by
   match i with | 0 | 1 | 2 | 3 | 4 | 5 | _ + 6 => rfl
+
 @[simp] theorem Mask6.get_and (x y : Mask6) (i : Nat) :
     (x.and y).get i = (x.get i && y.get i) := by
   match i with | 0 | 1 | 2 | 3 | 4 | 5 | _ + 6 => rfl
+
 @[simp] theorem Mask6.get_andNot (x y : Mask6) (i : Nat) :
     (x.andNot y).get i = (x.get i && !y.get i) := by
   match i with | 0 | 1 | 2 | 3 | 4 | 5 | _ + 6 => rfl
+
 @[simp] theorem Mask6.andNot_or_self (f a : Mask6) : f.andNot (f.or a) = Mask6.zero := by
   have hb : ∀ x y : Bool, (x && !(x || y)) = false := fun x _ ↦ by cases x <;> rfl
   exact Mask6.ext (hb _ _) (hb _ _) (hb _ _) (hb _ _) (hb _ _) (hb _ _)
+
 @[simp] theorem Mask6.andNot_or_self_or (f a b : Mask6) :
     f.andNot ((f.or a).or b) = Mask6.zero := by
   have hb : ∀ x y z : Bool, (x && !((x || y) || z)) = false := fun x _ _ ↦ by cases x <;> rfl
   exact Mask6.ext (hb _ _ _) (hb _ _ _) (hb _ _ _) (hb _ _ _) (hb _ _ _) (hb _ _ _)
+
 @[simp] theorem Mask6.zero_andNot (a : Mask6) : Mask6.zero.andNot a = Mask6.zero := rfl
 
 /-- `x.isZero = true` iff every bit of `x` is `false`. -/
@@ -261,11 +279,13 @@ theorem Mask6.subset_eq_true_iff {x y : Mask6} :
 
 @[simp] theorem Mask6.subset_refl (x : Mask6) : x.subset x = true :=
   Mask6.subset_eq_true_iff.mpr fun _ h ↦ h
+
 /-- Transitivity of `Mask6.subset`. -/
 theorem Mask6.subset_trans {x y z : Mask6} (hxy : x.subset y = true) (hyz : y.subset z = true) :
     x.subset z = true :=
   Mask6.subset_eq_true_iff.mpr fun i hi ↦
     Mask6.subset_eq_true_iff.mp hyz i (Mask6.subset_eq_true_iff.mp hxy i hi)
+
 /-- For `m ≤ 6`, bit `i` of `Mask6.full m` is `true` iff `i < m`. -/
 theorem Mask6.get_full_eq_true_iff {m i : Nat} (hm : m ≤ 6) :
     (Mask6.full m).get i = true ↔ i < m := by
@@ -325,10 +345,13 @@ theorem lexCombine_total {α : Type*} [DecidableEq α] {leA : α → α → Bool
 
 /-- Pure boolean `≤` (`false ≤ true`). -/
 @[expose] def boolLe (a b : Bool) : Bool := !a || b
+
 private lemma boolLe_antisymm (a b : Bool) (h1 : boolLe a b = true) (h2 : boolLe b a = true) :
     a = b := by cases a <;> cases b <;> simp_all [boolLe]
+
 private lemma boolLe_trans (a b c : Bool) (h1 : boolLe a b = true) (h2 : boolLe b c = true) :
     boolLe a c = true := by cases a <;> cases b <;> cases c <;> simp_all [boolLe]
+
 private lemma boolLe_total (a b : Bool) : boolLe a b = true ∨ boolLe b a = true := by
   cases a <;> cases b <;> simp [boolLe]
 
@@ -337,10 +360,12 @@ private lemma boolLe_total (a b : Bool) : boolLe a b = true ∨ boolLe b a = tru
   lexCombine boolLe x.b0 y.b0 (lexCombine boolLe x.b1 y.b1 (lexCombine boolLe x.b2 y.b2
     (lexCombine boolLe x.b3 y.b3
       (lexCombine boolLe x.b4 y.b4 (lexCombine boolLe x.b5 y.b5 true)))))
+
 /-- Strict lexicographic order `<` on `Mask6`. -/
 @[expose] def Mask6.lt (x y : Mask6) : Bool := x.le y && !(y.le x)
 
 @[simp] theorem Mask6.le_refl (x : Mask6) : x.le x = true := by simp [Mask6.le]
+
 /-- Antisymmetry of `Mask6.le`. -/
 theorem Mask6.le_antisymm {x y : Mask6} (h1 : x.le y = true) (h2 : y.le x = true) : x = y := by
   obtain ⟨e0, h1, h2⟩ := lexCombine_antisymm boolLe_antisymm h1 h2
@@ -350,6 +375,7 @@ theorem Mask6.le_antisymm {x y : Mask6} (h1 : x.le y = true) (h2 : y.le x = true
   obtain ⟨e4, h1, h2⟩ := lexCombine_antisymm boolLe_antisymm h1 h2
   obtain ⟨e5, _, _⟩ := lexCombine_antisymm boolLe_antisymm h1 h2
   exact Mask6.ext e0 e1 e2 e3 e4 e5
+
 /-- Transitivity of `Mask6.le`. -/
 theorem Mask6.le_trans {x y z : Mask6} (h1 : x.le y = true) (h2 : y.le z = true) :
     x.le z = true :=
@@ -357,6 +383,7 @@ theorem Mask6.le_trans {x y z : Mask6} (h1 : x.le y = true) (h2 : y.le z = true)
     (lexCombine_trans boolLe_antisymm boolLe_trans (lexCombine_trans boolLe_antisymm boolLe_trans
       (lexCombine_trans boolLe_antisymm boolLe_trans
         (lexCombine_trans boolLe_antisymm boolLe_trans (fun _ _ ↦ rfl)))))) h1 h2
+
 /-- Totality of `Mask6.le`. -/
 theorem Mask6.le_total (x y : Mask6) : x.le y = true ∨ y.le x = true :=
   lexCombine_total boolLe_total <| lexCombine_total boolLe_total <|
@@ -365,15 +392,20 @@ theorem Mask6.le_total (x y : Mask6) : x.le y = true ∨ y.le x = true :=
 
 /-- Identity permutation on `{0, ..., 5}`. -/
 @[expose] def Perm6.id : Perm6 := ⟨0, 1, 2, 3, 4, 5⟩
+
 /-- Apply `g : Perm6` to a natural index (`i` for `6 ≤ i`). -/
 @[expose] def Perm6.ap (g : Perm6) : Nat → Nat
   | 0 => g.p0 | 1 => g.p1 | 2 => g.p2 | 3 => g.p3 | 4 => g.p4 | 5 => g.p5 | i => i
+
 /-- Composition `(g.comp h)` satisfying `(g.comp h).ap i = g.ap (h.ap i)` on `0..5`. -/
 @[expose] def Perm6.comp (g h : Perm6) : Perm6 :=
   ⟨g.ap h.p0, g.ap h.p1, g.ap h.p2, g.ap h.p3, g.ap h.p4, g.ap h.p5⟩
+
 @[simp] theorem Perm6.ap_id (i : Nat) : Perm6.id.ap i = i := by
   match i with | 0 | 1 | 2 | 3 | 4 | 5 | _ + 6 => rfl
+
 @[simp] theorem Perm6.comp_id (g : Perm6) : g.comp Perm6.id = g := rfl
+
 @[simp] theorem Perm6.id_comp (g : Perm6) : Perm6.id.comp g = g := by
   cases g; simp [Perm6.comp]
 
@@ -381,10 +413,12 @@ theorem Mask6.le_total (x y : Mask6) : x.le y = true ∨ y.le x = true :=
 @[expose] def anyLt : Nat → (Nat → Bool) → Bool
   | 0, _ => false
   | k + 1, p => anyLt k p || p k
+
 /-- Boolean universal quantifier over `{0, ..., m - 1}`. -/
 @[expose] def allLt : Nat → (Nat → Bool) → Bool
   | 0, _ => true
   | k + 1, p => allLt k p && p k
+
 /-- Sum `∑ r < m, b r` computed by structural recursion on `m`. -/
 @[expose] def sumLt : Nat → (Nat → Nat) → Nat
   | 0, _ => 0
@@ -446,11 +480,14 @@ private lemma Perm6.ap_lt_m_iff_of_checkValid {m : Nat} {g : Perm6}
 /-- Permute a six-bit mask `x : Mask6` by pulling back along `g : Perm6`. -/
 @[expose] def Mask6.perm (x : Mask6) (g : Perm6) : Mask6 :=
   ⟨x.get g.p0, x.get g.p1, x.get g.p2, x.get g.p3, x.get g.p4, x.get g.p5⟩
+
 /-- Reading `(x.perm g)` at `i < 6` returns `x.get (g.ap i)`. -/
 theorem Mask6.get_perm (x : Mask6) (g : Perm6) {i : Nat} (hi : i < 6) :
     (x.perm g).get i = x.get (g.ap i) := by
   match i with | 0 | 1 | 2 | 3 | 4 | 5 => rfl | _ + 6 => omega
+
 @[simp] theorem Mask6.perm_id (x : Mask6) : x.perm Perm6.id = x := by cases x; rfl
+
 @[simp] theorem Mask6.zero_perm (g : Perm6) : Mask6.zero.perm g = Mask6.zero :=
   Mask6.ext (Mask6.get_zero g.p0) (Mask6.get_zero g.p1) (Mask6.get_zero g.p2)
     (Mask6.get_zero g.p3) (Mask6.get_zero g.p4) (Mask6.get_zero g.p5)
@@ -513,8 +550,11 @@ theorem Mask6.isZero_perm_of_comp_id {g h : Perm6} (hinv : g.comp h = Perm6.id) 
   ⟨mv.c0.perm g, mv.c1.perm g, mv.c2.perm g, mv.cost⟩
 
 @[simp] theorem ColMove.perm_c0 (mv : ColMove) (g : Perm6) : (mv.perm g).c0 = mv.c0.perm g := rfl
+
 @[simp] theorem ColMove.perm_c1 (mv : ColMove) (g : Perm6) : (mv.perm g).c1 = mv.c1.perm g := rfl
+
 @[simp] theorem ColMove.perm_c2 (mv : ColMove) (g : Perm6) : (mv.perm g).c2 = mv.c2.perm g := rfl
+
 @[simp] theorem ColMove.perm_cost (mv : ColMove) (g : Perm6) : (mv.perm g).cost = mv.cost := rfl
 
 @[simp] theorem ColMove.perm_id (mv : ColMove) : mv.perm Perm6.id = mv := by
@@ -544,11 +584,13 @@ theorem ColMove.dominates_trans {mv₁ mv₂ mv₃ : ColMove}
 @[expose] def RawState.le (s t : RawState) : Bool :=
   lexCombine Mask6.le s.p1 t.p1 (lexCombine Mask6.le s.p2 t.p2
     (lexCombine Mask6.le s.u2 t.u2 (lexCombine Mask6.le s.u1 t.u1 true)))
+
 /-- Strict lexicographic order `<` on `RawState`. -/
 @[expose] def RawState.lt (s t : RawState) : Bool := s.le t && !(t.le s)
 
 @[simp] theorem RawState.le_refl (s : RawState) : s.le s = true := by
   simp [RawState.le]
+
 /-- Antisymmetry of `RawState.le`. -/
 theorem RawState.le_antisymm {s t : RawState} (h1 : s.le t = true) (h2 : t.le s = true) :
     s = t := by
@@ -557,6 +599,7 @@ theorem RawState.le_antisymm {s t : RawState} (h1 : s.le t = true) (h2 : t.le s 
   obtain ⟨e3, h1, h2⟩ := lexCombine_antisymm (fun _ _ ↦ Mask6.le_antisymm) h1 h2
   obtain ⟨e4, _, _⟩ := lexCombine_antisymm (fun _ _ ↦ Mask6.le_antisymm) h1 h2
   exact RawState.ext e1 e2 e3 e4
+
 /-- Transitivity of `RawState.le`. -/
 theorem RawState.le_trans {s t u : RawState} (h1 : s.le t = true) (h2 : t.le u = true) :
     s.le u = true :=
@@ -565,6 +608,7 @@ theorem RawState.le_trans {s t u : RawState} (h1 : s.le t = true) (h2 : t.le u =
       (lexCombine_trans (fun _ _ ↦ Mask6.le_antisymm) (fun _ _ _ ↦ Mask6.le_trans)
         (lexCombine_trans (fun _ _ ↦ Mask6.le_antisymm) (fun _ _ _ ↦ Mask6.le_trans)
           (fun _ _ ↦ rfl)))) h1 h2
+
 /-- Totality of `RawState.le`. -/
 theorem RawState.le_total (s t : RawState) : s.le t = true ∨ t.le s = true :=
   lexCombine_total Mask6.le_total <| lexCombine_total Mask6.le_total <|
@@ -573,12 +617,18 @@ theorem RawState.le_total (s t : RawState) : s.le t = true ∨ t.le s = true :=
 /-- Permute all four component masks of `s : RawState` by `g : Perm6`. -/
 @[expose] def RawState.perm (s : RawState) (g : Perm6) : RawState :=
   ⟨s.p1.perm g, s.p2.perm g, s.u2.perm g, s.u1.perm g⟩
+
 @[simp] theorem RawState.perm_p1 (s : RawState) (g : Perm6) : (s.perm g).p1 = s.p1.perm g := rfl
+
 @[simp] theorem RawState.perm_p2 (s : RawState) (g : Perm6) : (s.perm g).p2 = s.p2.perm g := rfl
+
 @[simp] theorem RawState.perm_u2 (s : RawState) (g : Perm6) : (s.perm g).u2 = s.u2.perm g := rfl
+
 @[simp] theorem RawState.perm_u1 (s : RawState) (g : Perm6) : (s.perm g).u1 = s.u1.perm g := rfl
+
 @[simp] theorem RawState.perm_id (s : RawState) : s.perm Perm6.id = s := by
   cases s; simp [RawState.perm]
+
 /-- Unconditional composition law `(s.perm g).perm h = s.perm (g.comp h)`. -/
 theorem RawState.perm_comp (s : RawState) (g h : Perm6) :
     (s.perm g).perm h = s.perm (g.comp h) := by
@@ -606,6 +656,7 @@ branch). -/
 
 @[simp] theorem StateTrie.all_leaf (P : AutoState → Bool) (a : AutoState) :
     (StateTrie.leaf a).all P = P a := rfl
+
 @[simp] theorem StateTrie.all_branch (P : AutoState → Bool) (bit : Nat) (l r : StateTrie) :
     (StateTrie.branch bit l r).all P = (l.all P && r.all P) := rfl
 

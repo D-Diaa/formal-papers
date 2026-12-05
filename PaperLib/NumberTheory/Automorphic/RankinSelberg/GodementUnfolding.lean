@@ -531,6 +531,7 @@ private lemma godementRadialKernel_theta_inversion_gu {F : Type*} [Field F] [Num
     integral_add (hint_φ.const_mul _) hint_rs, integral_const_mul,
     horig_zero, mul_zero, hrhs_sing_zero, add_zero, zero_add, ← heq_rd] at hint_eq
   exact hint_eq
+
 private def UnfoldHaarProp_gu {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (μQ₁ : NormOneQuotMeas F n) (c_rad : ℝ) : Prop :=
   ∀ Φ_fn : GL (Fin n) (AdeleRing (𝓞 F) F) → ℝ≥0∞,

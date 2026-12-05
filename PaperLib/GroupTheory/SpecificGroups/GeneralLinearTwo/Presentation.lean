@@ -90,16 +90,19 @@ abbrev GL2Presented : Type := _root_.PresentedGroup gl2Relators
 
 /-- First Coxeter–Moser generator $R_1$ of `PaperLib.PresentedGroup.GL2Presented`. -/
 def gl2R1 : GL2Presented := _root_.PresentedGroup.of (rels := gl2Relators) 0
+
 /-- Definitional unfolding of `PaperLib.PresentedGroup.gl2R1`. -/
 theorem gl2R1_def : gl2R1 = _root_.PresentedGroup.of (rels := gl2Relators) 0 := by rfl
 
 /-- Second Coxeter–Moser generator $R_2$ of `PaperLib.PresentedGroup.GL2Presented`. -/
 def gl2R2 : GL2Presented := _root_.PresentedGroup.of (rels := gl2Relators) 1
+
 /-- Definitional unfolding of `PaperLib.PresentedGroup.gl2R2`. -/
 theorem gl2R2_def : gl2R2 = _root_.PresentedGroup.of (rels := gl2Relators) 1 := by rfl
 
 /-- Third Coxeter–Moser generator $R_3$ of `PaperLib.PresentedGroup.GL2Presented`. -/
 def gl2R3 : GL2Presented := _root_.PresentedGroup.of (rels := gl2Relators) 2
+
 /-- Definitional unfolding of `PaperLib.PresentedGroup.gl2R3`. -/
 theorem gl2R3_def : gl2R3 = _root_.PresentedGroup.of (rels := gl2Relators) 2 := by rfl
 
@@ -110,15 +113,23 @@ instance instIsFinitelyPresentedGL2Presented : Group.IsFinitelyPresented GL2Pres
 
 @[simp, grind =] theorem gl2R1_sq : gl2R1 ^ 2 = 1 :=
   _root_.PresentedGroup.one_of_mem (x := (FreeGroup.of 0) ^ 2) (by simp [gl2Relators_def])
+
 @[simp, grind =] theorem gl2R2_sq : gl2R2 ^ 2 = 1 :=
   _root_.PresentedGroup.one_of_mem (x := (FreeGroup.of 1) ^ 2) (by simp [gl2Relators_def])
+
 @[simp, grind =] theorem gl2R3_sq : gl2R3 ^ 2 = 1 :=
   _root_.PresentedGroup.one_of_mem (x := (FreeGroup.of 2) ^ 2) (by simp [gl2Relators_def])
+
 @[simp, grind =] theorem gl2R1_mul_self : gl2R1 * gl2R1 = 1 := by rw [← sq, gl2R1_sq]
+
 @[simp, grind =] theorem gl2R2_mul_self : gl2R2 * gl2R2 = 1 := by rw [← sq, gl2R2_sq]
+
 @[simp, grind =] theorem gl2R3_mul_self : gl2R3 * gl2R3 = 1 := by rw [← sq, gl2R3_sq]
+
 @[simp, grind =] theorem gl2R1_inv : gl2R1⁻¹ = gl2R1 := inv_eq_of_mul_eq_one_right gl2R1_mul_self
+
 @[simp, grind =] theorem gl2R2_inv : gl2R2⁻¹ = gl2R2 := inv_eq_of_mul_eq_one_right gl2R2_mul_self
+
 @[simp, grind =] theorem gl2R3_inv : gl2R3⁻¹ = gl2R3 := inv_eq_of_mul_eq_one_right gl2R3_mul_self
 
 /-- In `PaperLib.PresentedGroup.GL2Presented`, $(R_1 R_2)^3 = (R_1 R_3)^2$. -/
@@ -130,6 +141,7 @@ theorem gl2R1_mul_gl2R2_cubed : (gl2R1 * gl2R2) ^ 3 = (gl2R1 * gl2R3) ^ 2 :=
 @[simp, grind =] theorem gl2R1_mul_gl2R2_pow_six : (gl2R1 * gl2R2) ^ 6 = 1 :=
   _root_.PresentedGroup.one_of_mem (x :=
     (FreeGroup.of 0 * FreeGroup.of 1) ^ 6) (by simp [gl2Relators_def])
+
 @[simp, grind =] theorem gl2R1_mul_gl2R3_pow_four : (gl2R1 * gl2R3) ^ 4 = 1 :=
   _root_.PresentedGroup.one_of_mem (x :=
     (FreeGroup.of 0 * FreeGroup.of 2) ^ 4) (by simp [gl2Relators_def])
@@ -158,11 +170,13 @@ Coxeter–Moser relations for $\mathrm{GL}_2(\mathbb{Z})$. -/
 def IsGL2CoxeterMoserTriple {G : Type*} [Group G] (r₁ r₂ r₃ : G) : Prop :=
   r₁ ^ 2 = 1 ∧ r₂ ^ 2 = 1 ∧ r₃ ^ 2 = 1 ∧
     (r₁ * r₂) ^ 3 = (r₁ * r₃) ^ 2 ∧ (r₁ * r₂) ^ 6 = 1 ∧ (r₁ * r₃) ^ 4 = 1
+
 /-- Definitional unfolding of `PaperLib.PresentedGroup.IsGL2CoxeterMoserTriple`. -/
 theorem isGL2CoxeterMoserTriple_def {G : Type*} [Group G] (r₁ r₂ r₃ : G) :
     IsGL2CoxeterMoserTriple r₁ r₂ r₃ =
       (r₁ ^ 2 = 1 ∧ r₂ ^ 2 = 1 ∧ r₃ ^ 2 = 1 ∧
         (r₁ * r₂) ^ 3 = (r₁ * r₃) ^ 2 ∧ (r₁ * r₂) ^ 6 = 1 ∧ (r₁ * r₃) ^ 4 = 1) := by rfl
+
 @[grind =] theorem isGL2CoxeterMoserTriple_iff {G : Type*} [Group G] (r₁ r₂ r₃ : G) :
     IsGL2CoxeterMoserTriple r₁ r₂ r₃ ↔
       r₁ ^ 2 = 1 ∧ r₂ ^ 2 = 1 ∧ r₃ ^ 2 = 1 ∧
@@ -214,14 +228,17 @@ def gl2PresentedHomEquiv (G : Type*) [Group G] :
 
 @[simp, grind =] theorem gl2PresentedHomEquiv_apply {G : Type*} [Group G] (φ : GL2Presented →* G) :
     (gl2PresentedHomEquiv G φ).1 = (φ gl2R1, φ gl2R2, φ gl2R3) := by rfl
+
 @[simp, grind =] theorem gl2PresentedHomEquiv_symm_apply_gl2R1 {G : Type*} [Group G]
     (t : {t : G × G × G // IsGL2CoxeterMoserTriple t.1 t.2.1 t.2.2}) :
     (gl2PresentedHomEquiv G).symm t gl2R1 = t.1.1 := by
   simp [gl2PresentedHomEquiv, gl2R1, _root_.PresentedGroup.toGroup.of]
+
 @[simp, grind =] theorem gl2PresentedHomEquiv_symm_apply_gl2R2 {G : Type*} [Group G]
     (t : {t : G × G × G // IsGL2CoxeterMoserTriple t.1 t.2.1 t.2.2}) :
     (gl2PresentedHomEquiv G).symm t gl2R2 = t.1.2.1 := by
   simp [gl2PresentedHomEquiv, gl2R2, _root_.PresentedGroup.toGroup.of]
+
 @[simp, grind =] theorem gl2PresentedHomEquiv_symm_apply_gl2R3 {G : Type*} [Group G]
     (t : {t : G × G × G // IsGL2CoxeterMoserTriple t.1 t.2.1 t.2.2}) :
     (gl2PresentedHomEquiv G).symm t gl2R3 = t.1.2.2 := by
@@ -242,8 +259,11 @@ private def mat2 (a b c d : ℤ) : _root_.Matrix (Fin 2) (Fin 2) ℤ :=
     | ⟨0, _⟩, ⟨0, _⟩ => a | ⟨0, _⟩, _ => b | _, ⟨0, _⟩ => c | _, _ => d
 
 @[simp] private lemma mat2_00 (a b c d : ℤ) : mat2 a b c d 0 0 = a := rfl
+
 @[simp] private lemma mat2_01 (a b c d : ℤ) : mat2 a b c d 0 1 = b := rfl
+
 @[simp] private lemma mat2_10 (a b c d : ℤ) : mat2 a b c d 1 0 = c := rfl
+
 @[simp] private lemma mat2_11 (a b c d : ℤ) : mat2 a b c d 1 1 = d := rfl
 
 private lemma mat2_mul_adj (p q r s d : ℤ) (hd : p * s - q * r = d) (hd2 : d ^ 2 = 1) :
@@ -284,38 +304,65 @@ def r3GL : GL (Fin 2) ℤ :=
     by ext i j; fin_cases i <;> fin_cases j <;> decide⟩
 
 @[simp, grind =] theorem r1GL_apply_zero_zero : r1GL.val 0 0 = 0 := by rfl
+
 @[simp, grind =] theorem r1GL_apply_zero_one : r1GL.val 0 1 = 1 := by rfl
+
 @[simp, grind =] theorem r1GL_apply_one_zero : r1GL.val 1 0 = 1 := by rfl
+
 @[simp, grind =] theorem r1GL_apply_one_one : r1GL.val 1 1 = 0 := by rfl
+
 @[simp, grind =] theorem r2GL_apply_zero_zero : r2GL.val 0 0 = -1 := by rfl
+
 @[simp, grind =] theorem r2GL_apply_zero_one : r2GL.val 0 1 = 0 := by rfl
+
 @[simp, grind =] theorem r2GL_apply_one_zero : r2GL.val 1 0 = 1 := by rfl
+
 @[simp, grind =] theorem r2GL_apply_one_one : r2GL.val 1 1 = 1 := by rfl
+
 @[simp, grind =] theorem r3GL_apply_zero_zero : r3GL.val 0 0 = -1 := by rfl
+
 @[simp, grind =] theorem r3GL_apply_zero_one : r3GL.val 0 1 = 0 := by rfl
+
 @[simp, grind =] theorem r3GL_apply_one_zero : r3GL.val 1 0 = 0 := by rfl
+
 @[simp, grind =] theorem r3GL_apply_one_one : r3GL.val 1 1 = 1 := by rfl
 
 @[simp, grind =] theorem det_r1GL : r1GL.det = -1 := by ext; simp [_root_.Matrix.det_fin_two]
+
 @[simp, grind =] theorem det_r2GL : r2GL.det = -1 := by ext; simp [_root_.Matrix.det_fin_two]
+
 @[simp, grind =] theorem det_r3GL : r3GL.det = -1 := by ext; simp [_root_.Matrix.det_fin_two]
+
 @[simp, grind =] theorem det_coe_r1GL : r1GL.val.det = -1 := by simp [_root_.Matrix.det_fin_two]
+
 @[simp, grind =] theorem det_coe_r2GL : r2GL.val.det = -1 := by simp [_root_.Matrix.det_fin_two]
+
 @[simp, grind =] theorem det_coe_r3GL : r3GL.val.det = -1 := by simp [_root_.Matrix.det_fin_two]
+
 @[simp, grind =] theorem r1GL_mul_self : r1GL * r1GL = 1 := Units.ext r1GL.val_inv
+
 @[simp, grind =] theorem r2GL_mul_self : r2GL * r2GL = 1 := Units.ext r2GL.val_inv
+
 @[simp, grind =] theorem r3GL_mul_self : r3GL * r3GL = 1 := Units.ext r3GL.val_inv
+
 @[simp, grind =] theorem r1GL_sq : r1GL ^ 2 = 1 := by rw [sq, r1GL_mul_self]
+
 @[simp, grind =] theorem r2GL_sq : r2GL ^ 2 = 1 := by rw [sq, r2GL_mul_self]
+
 @[simp, grind =] theorem r3GL_sq : r3GL ^ 2 = 1 := by rw [sq, r3GL_mul_self]
+
 @[simp, grind =] theorem r1GL_inv : r1GL⁻¹ = r1GL := inv_eq_of_mul_eq_one_right r1GL_mul_self
+
 @[simp, grind =] theorem r2GL_inv : r2GL⁻¹ = r2GL := inv_eq_of_mul_eq_one_right r2GL_mul_self
+
 @[simp, grind =] theorem r3GL_inv : r3GL⁻¹ = r3GL := inv_eq_of_mul_eq_one_right r3GL_mul_self
 
 @[simp, grind =] theorem r1GL_mulVec (a b : ℤ) : r1GL.val *ᵥ ![a, b] = ![b, a] := by
   ext i; fin_cases i <;> simp [_root_.Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 @[simp, grind =] theorem r2GL_mulVec (a b : ℤ) : r2GL.val *ᵥ ![a, b] = ![-a, a + b] := by
   ext i; fin_cases i <;> simp [_root_.Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 @[simp, grind =] theorem r3GL_mulVec (a b : ℤ) : r3GL.val *ᵥ ![a, b] = ![-a, b] := by
   ext i; fin_cases i <;> simp [_root_.Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
@@ -345,6 +392,7 @@ theorem isGL2CoxeterMoserTriple_rGL : IsGL2CoxeterMoserTriple r1GL r2GL r3GL :=
 `gl2R2 ↦ r2GL`, and `gl2R3 ↦ r3GL`. -/
 def gl2PresentedToGL2 : GL2Presented →* GL (Fin 2) ℤ :=
   (gl2PresentedHomEquiv (GL (Fin 2) ℤ)).symm ⟨(r1GL, r2GL, r3GL), isGL2CoxeterMoserTriple_rGL⟩
+
 /-- Definitional unfolding of `PaperLib.Matrix.GeneralLinearGroup.gl2PresentedToGL2`. -/
 theorem gl2PresentedToGL2_def :
     gl2PresentedToGL2 = (gl2PresentedHomEquiv (GL (Fin 2) ℤ)).symm
@@ -352,16 +400,21 @@ theorem gl2PresentedToGL2_def :
 
 @[simp, grind =] theorem gl2PresentedToGL2_gl2R1 : gl2PresentedToGL2 gl2R1 = r1GL := by
   rw [gl2PresentedToGL2_def, gl2PresentedHomEquiv_symm_apply_gl2R1]
+
 @[simp, grind =] theorem gl2PresentedToGL2_gl2R2 : gl2PresentedToGL2 gl2R2 = r2GL := by
   rw [gl2PresentedToGL2_def, gl2PresentedHomEquiv_symm_apply_gl2R2]
+
 @[simp, grind =] theorem gl2PresentedToGL2_gl2R3 : gl2PresentedToGL2 gl2R3 = r3GL := by
   rw [gl2PresentedToGL2_def, gl2PresentedHomEquiv_symm_apply_gl2R3]
+
 @[simp, grind =] theorem gl2PresentedToGL2_of_zero :
     gl2PresentedToGL2 (_root_.PresentedGroup.of (rels := gl2Relators) 0) = r1GL :=
       gl2PresentedToGL2_gl2R1
+
 @[simp, grind =] theorem gl2PresentedToGL2_of_one :
     gl2PresentedToGL2 (_root_.PresentedGroup.of (rels := gl2Relators) 1) = r2GL :=
       gl2PresentedToGL2_gl2R2
+
 @[simp, grind =] theorem gl2PresentedToGL2_of_two :
     gl2PresentedToGL2 (_root_.PresentedGroup.of (rels := gl2Relators) 2) = r3GL :=
       gl2PresentedToGL2_gl2R3
@@ -415,23 +468,36 @@ theorem closure_r1GL_r2GL_r3GL : Subgroup.closure {r1GL, r2GL, r3GL} = ⊤ := by
 section Injectivity
 
 private def gl2S : GL2Presented := gl2R1 * gl2R3
+
 private def gl2U : GL2Presented := gl2R1 * gl2R2
+
 private def gl2Z : GL2Presented := gl2S ^ 2
+
 private lemma gl2U_cubed_eq_gl2Z : gl2U ^ 3 = gl2Z := gl2R1_mul_gl2R2_cubed
+
 private lemma gl2Z_sq : gl2Z ^ 2 = 1 := by rw [gl2Z, ← pow_mul]; exact gl2R1_mul_gl2R3_pow_four
+
 private lemma gl2Z_mul_self : gl2Z * gl2Z = 1 := by rw [← sq, gl2Z_sq]
+
 private lemma gl2S_comm_gl2Z : gl2S * gl2Z = gl2Z * gl2S := by rw [gl2Z, sq, mul_assoc]
+
 private lemma gl2U_sq_mul_gl2U : gl2U ^ 2 * gl2U = gl2Z := by rw [← pow_succ, gl2U_cubed_eq_gl2Z]
+
 private lemma gl2U_mul_gl2U_sq : gl2U * gl2U ^ 2 = gl2Z := by rw [← pow_succ', gl2U_cubed_eq_gl2Z]
+
 private lemma gl2U_comm_gl2Z : gl2U * gl2Z = gl2Z * gl2U := by rw [← gl2U_cubed_eq_gl2Z]; group
+
 private lemma gl2S_inv_eq : gl2S⁻¹ = gl2Z * gl2S :=
   inv_eq_of_mul_eq_one_left <| by rw [mul_assoc, ← sq, ← gl2Z, gl2Z_mul_self]
+
 private lemma gl2U_inv_eq : gl2U⁻¹ = gl2Z * (gl2U * gl2U) :=
   inv_eq_of_mul_eq_one_left <| by rw [mul_assoc, ← sq, gl2U_sq_mul_gl2U, gl2Z_mul_self]
+
 private lemma gl2PresentedToGL2_gl2Z : gl2PresentedToGL2 gl2Z =
     _root_.Matrix.GeneralLinearGroup.scalar (Fin 2) (-1) := by
   simp only [gl2Z, gl2S, map_pow, map_mul, gl2PresentedToGL2_gl2R1, gl2PresentedToGL2_gl2R3]
   exact r1GL_mul_r3GL_sq_eq_scalar_neg_one
+
 private def gl2OrientSubgroup : Subgroup GL2Presented := Subgroup.closure {gl2S, gl2U}
 
 private lemma mem_gl2OrientSubgroup_or_mul_gl2R1 (x : GL2Presented) :
@@ -488,10 +554,14 @@ private lemma det_gl2PresentedToGL2_of_mem_orient {h : GL2Presented}
   rw [Set.mem_singleton_iff.mp hxU]; simp [gl2U]
 
 private def zPow : Bool → GL2Presented | false => 1 | true => gl2Z
+
 @[simp] private lemma zPow_false : zPow false = 1 := rfl
+
 @[simp] private lemma zPow_true : zPow true = gl2Z := rfl
+
 private lemma zPow_mul_zPow (ε₁ ε₂ : Bool) : zPow ε₁ * zPow ε₂ = zPow (xor ε₁ ε₂) := by
   cases ε₁ <;> cases ε₂ <;> simp [gl2Z_mul_self]
+
 private def altElem : Option Bool → GL2Presented
   | none => gl2S | some false => gl2U | some true => gl2U ^ 2
 
@@ -510,10 +580,13 @@ private lemma altElem_comm_zPow (a : Option Bool) (ε : Bool) :
           _ = gl2Z * gl2U ^ 2 := by rw [gl2U_comm_gl2Z, sq, mul_assoc]
 
 private def evalAlt (L : List (Option Bool)) : GL2Presented := (L.map altElem).prod
+
 private def sameKind : Option Bool → Option Bool → Bool
   | none, none => true | some _, some _ => true | _, _ => false
+
 private def isAlt : List (Option Bool) → Bool
   | [] => true | [_] => true | a :: b :: rest => !sameKind a b && isAlt (b :: rest)
+
 private def mulLeftS : List (Option Bool) → Bool × List (Option Bool)
   | [] => (false, [none]) | none :: tail => (true, tail)
   | some b :: tail => (false, none :: some b :: tail)
@@ -585,7 +658,9 @@ private lemma exists_alt_of_mem_orient {h : GL2Presented} (hh : h ∈ gl2OrientS
       rw [gl2U_inv_eq, mul_assoc, mul_assoc]; exact mulZ _ (mulU _ (mulU y hy))⟩
 
 private def coordProd (v : Fin 2 → ℤ) : ℤ := v 0 * v 1
+
 private lemma coordProd_one_one : coordProd ![1, 1] = 1 := rfl
+
 private lemma coordProd_one_neg_one : coordProd ![1, -1] = -1 := rfl
 
 private lemma sq_ge_one_of_ne_zero {n : ℤ} (hn : n ≠ 0) : 1 ≤ n ^ 2 := by
@@ -719,29 +794,39 @@ noncomputable def gl2PresentedEquivGL2 : GL2Presented ≃* GL (Fin 2) ℤ :=
 
 @[simp] theorem coe_gl2PresentedEquivGL2_toMonoidHom :
     (gl2PresentedEquivGL2 : GL2Presented →* GL (Fin 2) ℤ) = gl2PresentedToGL2 := by rfl
+
 /-- Applying `PaperLib.Matrix.GeneralLinearGroup.gl2PresentedEquivGL2` agrees with
 `gl2PresentedToGL2`. -/
 theorem gl2PresentedEquivGL2_apply (x : GL2Presented) :
     gl2PresentedEquivGL2 x = gl2PresentedToGL2 x := by rfl
+
 @[simp, grind =] theorem gl2PresentedEquivGL2_gl2R1 : gl2PresentedEquivGL2 gl2R1 = r1GL :=
   gl2PresentedToGL2_gl2R1
+
 @[simp, grind =] theorem gl2PresentedEquivGL2_gl2R2 : gl2PresentedEquivGL2 gl2R2 = r2GL :=
   gl2PresentedToGL2_gl2R2
+
 @[simp, grind =] theorem gl2PresentedEquivGL2_gl2R3 : gl2PresentedEquivGL2 gl2R3 = r3GL :=
   gl2PresentedToGL2_gl2R3
+
 @[simp, grind =] theorem gl2PresentedEquivGL2_of_zero :
     gl2PresentedEquivGL2 (_root_.PresentedGroup.of (rels := gl2Relators) 0) = r1GL :=
   gl2PresentedToGL2_of_zero
+
 @[simp, grind =] theorem gl2PresentedEquivGL2_of_one :
     gl2PresentedEquivGL2 (_root_.PresentedGroup.of (rels := gl2Relators) 1) = r2GL :=
   gl2PresentedToGL2_of_one
+
 @[simp, grind =] theorem gl2PresentedEquivGL2_of_two :
     gl2PresentedEquivGL2 (_root_.PresentedGroup.of (rels := gl2Relators) 2) = r3GL :=
   gl2PresentedToGL2_of_two
+
 @[simp, grind =] theorem gl2PresentedEquivGL2_symm_r1GL : gl2PresentedEquivGL2.symm r1GL = gl2R1 :=
   gl2PresentedEquivGL2.injective (by simp)
+
 @[simp, grind =] theorem gl2PresentedEquivGL2_symm_r2GL : gl2PresentedEquivGL2.symm r2GL = gl2R2 :=
   gl2PresentedEquivGL2.injective (by simp)
+
 @[simp, grind =] theorem gl2PresentedEquivGL2_symm_r3GL : gl2PresentedEquivGL2.symm r3GL = gl2R3 :=
   gl2PresentedEquivGL2.injective (by simp)
 
@@ -767,12 +852,15 @@ noncomputable def gl2HomEquiv (G : Type*) [Group G] :
 
 @[simp, grind =] theorem gl2HomEquiv_apply {G : Type*} [Group G] (φ : GL (Fin 2) ℤ →* G) :
     (gl2HomEquiv G φ).1 = (φ r1GL, φ r2GL, φ r3GL) := by rfl
+
 @[simp, grind =] theorem gl2HomEquiv_symm_apply_r1GL {G : Type*} [Group G]
     (t : {t : G × G × G // IsGL2CoxeterMoserTriple t.1 t.2.1 t.2.2}) :
     (gl2HomEquiv G).symm t r1GL = t.1.1 := by simp [gl2HomEquiv]
+
 @[simp, grind =] theorem gl2HomEquiv_symm_apply_r2GL {G : Type*} [Group G]
     (t : {t : G × G × G // IsGL2CoxeterMoserTriple t.1 t.2.1 t.2.2}) :
     (gl2HomEquiv G).symm t r2GL = t.1.2.1 := by simp [gl2HomEquiv]
+
 @[simp, grind =] theorem gl2HomEquiv_symm_apply_r3GL {G : Type*} [Group G]
     (t : {t : G × G × G // IsGL2CoxeterMoserTriple t.1 t.2.1 t.2.2}) :
     (gl2HomEquiv G).symm t r3GL = t.1.2.2 := by simp [gl2HomEquiv]
@@ -844,21 +932,28 @@ theorem exists_gl2_mulVec_eq_iff (v w : Fin 2 → ℤ) :
 /-- The split quadratic pairing $v_0 v_2 + v_1 v_3$ on $\mathbb{Z}^4$, equal to $a b + x y$ on
 $v = ![a, x, b, y]$. -/
 def splitProductVec (v : Fin 4 → ℤ) : ℤ := v 0 * v 2 + v 1 * v 3
+
 /-- Definitional unfolding of `PaperLib.Matrix.GeneralLinearGroup.splitProductVec`. -/
 theorem splitProductVec_def (v : Fin 4 → ℤ) : splitProductVec v = v 0 * v 2 + v 1 * v 3 := by rfl
+
 @[simp, grind =] theorem splitProductVec_vec4 (a x b y : ℤ) :
     splitProductVec ![a, x, b, y] = a * b + x * y := by rfl
+
 @[simp, grind =] theorem splitProductVec_zero : splitProductVec 0 = 0 := by simp [splitProductVec]
+
 @[simp, grind =] theorem splitProductVec_neg (v : Fin 4 → ℤ) :
     splitProductVec (-v) = splitProductVec v := by simp [splitProductVec]
 
 /-- The standard symplectic form $u_0 v_2 - u_2 v_0 + u_1 v_3 - u_3 v_1$ on $\mathbb{Z}^4$. -/
 def symplecticFormVec (u v : Fin 4 → ℤ) : ℤ := u 0 * v 2 - u 2 * v 0 + u 1 * v 3 - u 3 * v 1
+
 /-- Definitional unfolding of `PaperLib.Matrix.GeneralLinearGroup.symplecticFormVec`. -/
 theorem symplecticFormVec_def (u v : Fin 4 → ℤ) :
     symplecticFormVec u v = u 0 * v 2 - u 2 * v 0 + u 1 * v 3 - u 3 * v 1 := by rfl
+
 @[simp, grind =] theorem symplecticFormVec_self (v : Fin 4 → ℤ) : symplecticFormVec v v = 0 := by
   simp only [symplecticFormVec]; ring
+
 theorem symplecticFormVec_swap (u v : Fin 4 → ℤ) :
     symplecticFormVec u v = -symplecticFormVec v u := by simp only [symplecticFormVec]; ring
 
@@ -869,8 +964,10 @@ private def blockDiagMat4 (A B : _root_.Matrix (Fin 2) (Fin 2) ℤ) : _root_.Mat
     else if i = 1 then (if j = 0 then A 1 0 else if j = 1 then A 1 1 else 0)
     else if i = 2 then (if j = 2 then B 0 0 else if j = 3 then B 0 1 else 0)
     else (if j = 2 then B 1 0 else if j = 3 then B 1 1 else 0)
+
 private lemma blockDiagMat4_one : blockDiagMat4 1 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 private lemma blockDiagMat4_mul (A₁ A₂ B₁ B₂ : _root_.Matrix (Fin 2) (Fin 2) ℤ) :
     blockDiagMat4 (A₁ * A₂) (B₁ * B₂) = blockDiagMat4 A₁ B₁ * blockDiagMat4 A₂ B₂ := by
   ext i j; fin_cases i <;> fin_cases j <;>
@@ -898,6 +995,7 @@ theorem goeritzBlock_def (C : GL (Fin 2) ℤ) :
   ext i j; fin_cases i <;> fin_cases j <;> simp [goeritzBlock, blockDiagMat4]
 
 @[simp, grind =] theorem goeritzBlock_one : goeritzBlock 1 = 1 := Units.ext blockDiagMat4_one
+
 @[simp, grind =] theorem goeritzBlock_mul (C₁ C₂ : GL (Fin 2) ℤ) :
     goeritzBlock (C₁ * C₂) = goeritzBlock C₁ * goeritzBlock C₂ := by
   apply Units.ext; have hinv : (C₁ * C₂)⁻¹ = C₂⁻¹ * C₁⁻¹ := by group
@@ -911,8 +1009,10 @@ def goeritzBlockHom : GL (Fin 2) ℤ →* GL (Fin 4) ℤ :=
 
 /-- Definitional unfolding of `PaperLib.Matrix.GeneralLinearGroup.goeritzBlockHom`. -/
 theorem goeritzBlockHom_def : ⇑goeritzBlockHom = goeritzBlock := by rfl
+
 @[simp, grind =] theorem goeritzBlockHom_apply (C : GL (Fin 2) ℤ) :
     goeritzBlockHom C = goeritzBlock C := by rfl
+
 @[simp, grind =] theorem goeritzBlock_inv (C : GL (Fin 2) ℤ) :
     goeritzBlock C⁻¹ = (goeritzBlock C)⁻¹ := map_inv goeritzBlockHom C
 
@@ -930,12 +1030,15 @@ theorem injective_goeritzBlockHom : Function.Injective goeritzBlockHom := inject
 @[simp, grind =] theorem goeritzBlock_mulVec_zero (C : GL (Fin 2) ℤ) (v : Fin 4 → ℤ) :
     ((goeritzBlock C).val *ᵥ v) 0 = C.val 0 0 * v 0 + C.val 0 1 * v 1 := by
   simp [goeritzBlock, blockDiagMat4, _root_.Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+
 @[simp, grind =] theorem goeritzBlock_mulVec_one (C : GL (Fin 2) ℤ) (v : Fin 4 → ℤ) :
     ((goeritzBlock C).val *ᵥ v) 1 = C.val 1 0 * v 0 + C.val 1 1 * v 1 := by
   simp [goeritzBlock, blockDiagMat4, _root_.Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+
 @[simp, grind =] theorem goeritzBlock_mulVec_two (C : GL (Fin 2) ℤ) (v : Fin 4 → ℤ) :
     ((goeritzBlock C).val *ᵥ v) 2 = (C⁻¹).val 0 0 * v 2 + (C⁻¹).val 1 0 * v 3 := by
   simp [goeritzBlock, blockDiagMat4, _root_.Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+
 @[simp, grind =] theorem goeritzBlock_mulVec_three (C : GL (Fin 2) ℤ) (v : Fin 4 → ℤ) :
     ((goeritzBlock C).val *ᵥ v) 3 = (C⁻¹).val 0 1 * v 2 + (C⁻¹).val 1 1 * v 3 := by
   simp [goeritzBlock, blockDiagMat4, _root_.Matrix.mulVec, dotProduct, Fin.sum_univ_four]

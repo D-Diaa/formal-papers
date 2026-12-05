@@ -101,11 +101,15 @@ theorem isWeightOn_iff : IsWeightOn μ ℬ Q₀ σ ↔
 
 theorem IsWeightOn.aestronglyMeasurable (h : IsWeightOn μ ℬ Q₀ σ) :
     AEStronglyMeasurable σ (μ.restrict Q₀) := h.1
+
 theorem IsWeightOn.ae_pos (h : IsWeightOn μ ℬ Q₀ σ) : ∀ᵐ x ∂μ.restrict Q₀, 0 < σ x := h.2.1
+
 theorem IsWeightOn.ae_nonneg (h : IsWeightOn μ ℬ Q₀ σ) : ∀ᵐ x ∂μ.restrict Q₀, 0 ≤ σ x :=
   h.ae_pos.mono fun _ hx ↦ hx.le
+
 theorem IsWeightOn.integrableOn (h : IsWeightOn μ ℬ Q₀ σ) (hQ : Q ∈ ℬ) (hQQ₀ : Q ⊆ Q₀) :
     IntegrableOn σ Q μ := h.2.2 Q hQ hQQ₀
+
 theorem IsWeightOn.mono_family (h : IsWeightOn μ ℬ₂ Q₀ σ) (hℬ : ℬ₁ ⊆ ℬ₂) :
     IsWeightOn μ ℬ₁ Q₀ σ := ⟨h.1, h.2.1, fun Q hQ hQQ₀ ↦ h.2.2 Q (hℬ hQ) hQQ₀⟩
 
@@ -126,19 +130,24 @@ theorem not_isWeightOn_zero (hQ₀ : μ Q₀ ≠ 0) : ¬ IsWeightOn μ ℬ Q₀ 
 @[simp, grind =]
 theorem eWeightMeasure_apply (μ : Measure X) (σ : X → ℝ) (Q : Set X) :
     eWeightMeasure μ σ Q = ∫⁻ x in Q, ENNReal.ofReal (σ x) ∂μ := rfl
+
 @[simp, grind =]
 theorem weightMeasure_apply (μ : Measure X) (σ : X → ℝ) (Q : Set X) :
     weightMeasure μ σ Q = ∫ x in Q, σ x ∂μ := rfl
+
 @[simp, grind =]
 theorem weightedMeasure_apply (μ : Measure X) (σ : X → ℝ) (hQ : MeasurableSet Q) :
     weightedMeasure μ σ Q = eWeightMeasure μ σ Q := withDensity_apply _ hQ
+
 @[simp, grind =]
 theorem eWeightedLpNorm_apply (μ : Measure X) (Q₀ : Set X) (σ : X → ℝ) (p : ℝ) (f : X → ℝ) :
     eWeightedLpNorm μ Q₀ σ p f =
       (∫⁻ x in Q₀, ENNReal.ofReal (|f x| ^ p) * ENNReal.ofReal (σ x) ∂μ) ^ (1 / p) := rfl
+
 @[simp, grind =]
 theorem weightedLpNorm_apply (μ : Measure X) (Q₀ : Set X) (σ : X → ℝ) (p : ℝ) (f : X → ℝ) :
     weightedLpNorm μ Q₀ σ p f = (eWeightedLpNorm μ Q₀ σ p f).toReal := rfl
+
 @[simp, grind =]
 theorem memWeightedLp_iff {p : ℝ} {f : X → ℝ} :
     MemWeightedLp μ Q₀ σ p f ↔
@@ -213,21 +222,27 @@ variable {X : Type*} [MeasurableSpace X]
 /-- Localized maximal operator `⨆_{R ∈ ℬ, R ⊆ Q, x ∈ R} ⨍⁻ y in R, σ y ∂μ`. -/
 noncomputable def eLocalMaximal (μ : Measure X) (ℬ : Set (Set X)) (Q : Set X) (σ : X → ℝ≥0∞)
     (x : X) : ℝ≥0∞ := ⨆ (R ∈ ℬ) (_ : R ⊆ Q) (_ : x ∈ R), ⨍⁻ y in R, σ y ∂μ
+
 /-- Real-valued wrapper for `eLocalMaximal` using `ENNReal.ofReal ∘ σ`. -/
 noncomputable def eRealLocalMaximal (μ : Measure X) (ℬ : Set (Set X)) (Q : Set X) (σ : X → ℝ)
     (x : X) : ℝ≥0∞ := eLocalMaximal μ ℬ Q (fun y ↦ ENNReal.ofReal (σ y)) x
+
 /-- The Fujii–Wilson ratio `(∫⁻ x in Q, σ x ∂μ)⁻¹ * ∫⁻ x in Q, M_{Q, ℬ} σ x ∂μ` on `Q`. -/
 noncomputable def eFujiiWilsonTerm (μ : Measure X) (ℬ : Set (Set X)) (Q : Set X) (σ : X → ℝ≥0∞) :
     ℝ≥0∞ := (∫⁻ x in Q, σ x ∂μ)⁻¹ * ∫⁻ x in Q, eLocalMaximal μ ℬ Q σ x ∂μ
+
 /-- Extended Fujii–Wilson $A_\infty$ characteristic `⨆ Q ∈ ℬ, eFujiiWilsonTerm μ ℬ Q σ`. -/
 noncomputable def eFujiiWilsonChar (μ : Measure X) (ℬ : Set (Set X)) (σ : X → ℝ≥0∞) : ℝ≥0∞ :=
   ⨆ Q ∈ ℬ, eFujiiWilsonTerm μ ℬ Q σ
+
 /-- Extended Fujii–Wilson $A_\infty$ characteristic for a real-valued weight `σ`. -/
 noncomputable def eRealFujiiWilsonChar (μ : Measure X) (ℬ : Set (Set X)) (σ : X → ℝ) : ℝ≥0∞ :=
   eFujiiWilsonChar μ ℬ (fun x ↦ ENNReal.ofReal (σ x))
+
 /-- Real-valued Fujii–Wilson $A_\infty$ characteristic `(eRealFujiiWilsonChar μ ℬ σ).toReal`. -/
 noncomputable def fujiiWilsonChar (μ : Measure X) (ℬ : Set (Set X)) (σ : X → ℝ) : ℝ :=
   (eRealFujiiWilsonChar μ ℬ σ).toReal
+
 /-- Quantitative Fujii–Wilson $A_\infty$ predicate `eFujiiWilsonChar μ ℬ σ ≤ K`. -/
 def IsFujiiWilsonAInfty (μ : Measure X) (ℬ : Set (Set X)) (σ : X → ℝ≥0∞) (K : ℝ≥0∞) : Prop :=
   eFujiiWilsonChar μ ℬ σ ≤ K
@@ -238,23 +253,29 @@ variable {μ : Measure X} {ℬ ℬ₁ ℬ₂ : Set (Set X)} {Q R : Set X}
 @[simp, grind =]
 theorem eLocalMaximal_apply (μ : Measure X) (ℬ : Set (Set X)) (Q : Set X) (σ : X → ℝ≥0∞) (x : X) :
     eLocalMaximal μ ℬ Q σ x = ⨆ (R ∈ ℬ) (_ : R ⊆ Q) (_ : x ∈ R), ⨍⁻ y in R, σ y ∂μ := rfl
+
 @[simp, grind =]
 theorem eRealLocalMaximal_apply (μ : Measure X) (ℬ : Set (Set X)) (Q : Set X) (σ : X → ℝ)
     (x : X) :
     eRealLocalMaximal μ ℬ Q σ x = eLocalMaximal μ ℬ Q (fun y ↦ ENNReal.ofReal (σ y)) x := rfl
+
 @[simp, grind =]
 theorem eFujiiWilsonTerm_apply (μ : Measure X) (ℬ : Set (Set X)) (Q : Set X) (σ : X → ℝ≥0∞) :
     eFujiiWilsonTerm μ ℬ Q σ =
       (∫⁻ x in Q, σ x ∂μ)⁻¹ * ∫⁻ x in Q, eLocalMaximal μ ℬ Q σ x ∂μ := rfl
+
 @[simp, grind =]
 theorem eFujiiWilsonChar_apply (μ : Measure X) (ℬ : Set (Set X)) (σ : X → ℝ≥0∞) :
     eFujiiWilsonChar μ ℬ σ = ⨆ Q ∈ ℬ, eFujiiWilsonTerm μ ℬ Q σ := rfl
+
 @[simp, grind =]
 theorem eRealFujiiWilsonChar_apply (μ : Measure X) (ℬ : Set (Set X)) (σ : X → ℝ) :
     eRealFujiiWilsonChar μ ℬ σ = eFujiiWilsonChar μ ℬ (fun x ↦ ENNReal.ofReal (σ x)) := rfl
+
 @[simp, grind =]
 theorem fujiiWilsonChar_apply (μ : Measure X) (ℬ : Set (Set X)) (σ : X → ℝ) :
     fujiiWilsonChar μ ℬ σ = (eRealFujiiWilsonChar μ ℬ σ).toReal := rfl
+
 @[simp, grind =]
 theorem isFujiiWilsonAInfty_iff {σ : X → ℝ≥0∞} {K : ℝ≥0∞} :
     IsFujiiWilsonAInfty μ ℬ σ K ↔ eFujiiWilsonChar μ ℬ σ ≤ K := Iff.rfl
@@ -262,9 +283,11 @@ theorem isFujiiWilsonAInfty_iff {σ : X → ℝ≥0∞} {K : ℝ≥0∞} :
 theorem eLocalMaximal_of_notMem {σ : X → ℝ≥0∞} {x : X} (hx : x ∉ Q) :
     eLocalMaximal μ ℬ Q σ x = 0 :=
   le_zero_iff.mp <| iSup₂_le fun _ _ ↦ iSup₂_le fun hRQ hxR ↦ absurd (hRQ hxR) hx
+
 theorem setLAverage_le_eLocalMaximal (σ : X → ℝ≥0∞) {x : X} (hR : R ∈ ℬ) (hRQ : R ⊆ Q)
     (hxR : x ∈ R) : ⨍⁻ y in R, σ y ∂μ ≤ eLocalMaximal μ ℬ Q σ x :=
   le_iSup_of_le R <| le_iSup_of_le hR <| le_iSup_of_le hRQ <| le_iSup_of_le hxR le_rfl
+
 theorem setLAverage_self_le_eLocalMaximal (σ : X → ℝ≥0∞) {x : X} (hQ : Q ∈ ℬ) (hxQ : x ∈ Q) :
     ⨍⁻ y in Q, σ y ∂μ ≤ eLocalMaximal μ ℬ Q σ x := setLAverage_le_eLocalMaximal σ hQ subset_rfl hxQ
 
@@ -288,10 +311,12 @@ theorem one_le_eFujiiWilsonChar {σ : X → ℝ≥0∞} (hQ : Q ∈ ℬ) (hQm : 
     1 ≤ eFujiiWilsonChar μ ℬ σ :=
   (one_le_eFujiiWilsonTerm hQ hQm hQ_top hσ0 hσ_top).trans <|
     le_iSup₂ (f := fun Q (_ : Q ∈ ℬ) ↦ eFujiiWilsonTerm μ ℬ Q σ) Q hQ
+
 theorem one_le_eRealFujiiWilsonChar {σ : X → ℝ} (hQ : Q ∈ ℬ) (hQm : NullMeasurableSet Q μ)
     (hQ_top : μ Q ≠ ∞) (hσ0 : ∫⁻ x in Q, ENNReal.ofReal (σ x) ∂μ ≠ 0)
     (hσ_top : ∫⁻ x in Q, ENNReal.ofReal (σ x) ∂μ ≠ ∞) :
     1 ≤ eRealFujiiWilsonChar μ ℬ σ := one_le_eFujiiWilsonChar hQ hQm hQ_top hσ0 hσ_top
+
 theorem one_le_fujiiWilsonChar {σ : X → ℝ} (hQ : Q ∈ ℬ) (hQm : NullMeasurableSet Q μ)
     (hQ_top : μ Q ≠ ∞) (hσ0 : ∫⁻ x in Q, ENNReal.ofReal (σ x) ∂μ ≠ 0)
     (hσ_top : ∫⁻ x in Q, ENNReal.ofReal (σ x) ∂μ ≠ ∞)
@@ -302,14 +327,17 @@ theorem one_le_fujiiWilsonChar {σ : X → ℝ} (hQ : Q ∈ ℬ) (hQm : NullMeas
 theorem eLocalMaximal_mono_family (hℬ : ℬ₁ ⊆ ℬ₂) (Q : Set X) (σ : X → ℝ≥0∞) (x : X) :
     eLocalMaximal μ ℬ₁ Q σ x ≤ eLocalMaximal μ ℬ₂ Q σ x :=
   iSup₂_le fun _ hR ↦ iSup₂_le fun hRQ hxR ↦ setLAverage_le_eLocalMaximal σ (hℬ hR) hRQ hxR
+
 theorem eFujiiWilsonTerm_mono_family (hℬ : ℬ₁ ⊆ ℬ₂) (Q : Set X) (σ : X → ℝ≥0∞) :
     eFujiiWilsonTerm μ ℬ₁ Q σ ≤ eFujiiWilsonTerm μ ℬ₂ Q σ := by
   rw [eFujiiWilsonTerm_apply, eFujiiWilsonTerm_apply]; gcongr
   exact eLocalMaximal_mono_family hℬ Q σ _
+
 theorem eFujiiWilsonChar_mono_family (hℬ : ℬ₁ ⊆ ℬ₂) (σ : X → ℝ≥0∞) :
     eFujiiWilsonChar μ ℬ₁ σ ≤ eFujiiWilsonChar μ ℬ₂ σ :=
   iSup₂_le fun Q hQ ↦ (eFujiiWilsonTerm_mono_family hℬ Q σ).trans <|
     le_iSup₂ (f := fun Q (_ : Q ∈ ℬ₂) ↦ eFujiiWilsonTerm μ ℬ₂ Q σ) Q (hℬ hQ)
+
 theorem eRealFujiiWilsonChar_mono_family (hℬ : ℬ₁ ⊆ ℬ₂) (σ : X → ℝ) :
     eRealFujiiWilsonChar μ ℬ₁ σ ≤ eRealFujiiWilsonChar μ ℬ₂ σ := eFujiiWilsonChar_mono_family hℬ _
 
@@ -317,15 +345,18 @@ theorem eLocalMaximal_const_mul {c : ℝ≥0∞} (hc : c ≠ ∞) (σ : X → �
     eLocalMaximal μ ℬ Q (fun y ↦ c * σ y) x = c * eLocalMaximal μ ℬ Q σ x := by
   rw [eLocalMaximal_apply, eLocalMaximal_apply]
   simp_rw [TauCeti.laverage_const_mul hc, ENNReal.mul_iSup]
+
 theorem eFujiiWilsonTerm_const_mul {c : ℝ≥0∞} (hc0 : c ≠ 0) (hc : c ≠ ∞) (σ : X → ℝ≥0∞) :
     eFujiiWilsonTerm μ ℬ Q (fun y ↦ c * σ y) = eFujiiWilsonTerm μ ℬ Q σ := by
   rw [eFujiiWilsonTerm_apply, eFujiiWilsonTerm_apply]; simp_rw [eLocalMaximal_const_mul hc]
   rw [lintegral_const_mul' _ _ hc, lintegral_const_mul' _ _ hc,
     ENNReal.mul_inv (.inl hc0) (.inl hc), mul_comm c⁻¹, mul_assoc, ← mul_assoc c⁻¹ c,
     ENNReal.inv_mul_cancel hc0 hc, one_mul]
+
 theorem eFujiiWilsonChar_const_mul {c : ℝ≥0∞} (hc0 : c ≠ 0) (hc : c ≠ ∞) (σ : X → ℝ≥0∞) :
     eFujiiWilsonChar μ ℬ (fun y ↦ c * σ y) = eFujiiWilsonChar μ ℬ σ :=
   iSup_congr fun _ ↦ iSup_congr fun _ ↦ eFujiiWilsonTerm_const_mul hc0 hc σ
+
 theorem eRealFujiiWilsonChar_const_mul {c : ℝ} (hc : 0 < c) (σ : X → ℝ) :
     eRealFujiiWilsonChar μ ℬ (fun y ↦ c * σ y) = eRealFujiiWilsonChar μ ℬ σ := by
   simpa [eRealFujiiWilsonChar_apply, ENNReal.ofReal_mul hc.le] using
@@ -336,11 +367,13 @@ theorem eLocalMaximal_congr_ae {σ₁ σ₂ : X → ℝ≥0∞} (h : σ₁ =ᵐ[
     eLocalMaximal μ ℬ Q σ₁ x = eLocalMaximal μ ℬ Q σ₂ x :=
   iSup_congr fun _ ↦ iSup_congr fun _ ↦ iSup_congr fun _ ↦ iSup_congr fun _ ↦
     laverage_congr (ae_restrict_of_ae h)
+
 theorem eFujiiWilsonChar_congr_ae {σ₁ σ₂ : X → ℝ≥0∞} (h : σ₁ =ᵐ[μ] σ₂) :
     eFujiiWilsonChar μ ℬ σ₁ = eFujiiWilsonChar μ ℬ σ₂ :=
   iSup_congr fun _ ↦ iSup_congr fun _ ↦ by
     rw [eFujiiWilsonTerm_apply, eFujiiWilsonTerm_apply, lintegral_congr_ae (ae_restrict_of_ae h)]
     simp_rw [eLocalMaximal_congr_ae h]
+
 theorem eRealFujiiWilsonChar_congr_ae {σ₁ σ₂ : X → ℝ} (h : σ₁ =ᵐ[μ] σ₂) :
     eRealFujiiWilsonChar μ ℬ σ₁ = eRealFujiiWilsonChar μ ℬ σ₂ :=
   eFujiiWilsonChar_congr_ae (h.mono fun _ hx ↦ congrArg ENNReal.ofReal hx)
@@ -390,24 +423,31 @@ variable {X : Type*} [MeasurableSpace X]
 `(⨍⁻ x in Q, w x ∂μ) * (⨍⁻ x in Q, σ x ∂μ) ^ (p - 1)`. -/
 noncomputable def eJointApTerm (μ : Measure X) (Q : Set X) (w σ : X → ℝ≥0∞) (p : ℝ) : ℝ≥0∞ :=
   (⨍⁻ x in Q, w x ∂μ) * (⨍⁻ x in Q, σ x ∂μ) ^ (p - 1)
+
 /-- Extended joint two-weight Muckenhoupt $A_p$ characteristic over a family `ℬ`. -/
 noncomputable def eJointApChar (μ : Measure X) (ℬ : Set (Set X)) (w σ : X → ℝ≥0∞) (p : ℝ) :
     ℝ≥0∞ := ⨆ Q ∈ ℬ, eJointApTerm μ Q w σ p
+
 /-- Single-set extended joint Muckenhoupt $A_p$ pairing for real-valued weights. -/
 noncomputable def eRealJointApTerm (μ : Measure X) (Q : Set X) (w σ : X → ℝ) (p : ℝ) : ℝ≥0∞ :=
   eJointApTerm μ Q (fun x ↦ ENNReal.ofReal (w x)) (fun x ↦ ENNReal.ofReal (σ x)) p
+
 /-- Real-valued single-set joint Muckenhoupt $A_p$ pairing. -/
 noncomputable def jointApTerm (μ : Measure X) (Q : Set X) (w σ : X → ℝ) (p : ℝ) : ℝ :=
   (eRealJointApTerm μ Q w σ p).toReal
+
 /-- Extended joint two-weight Muckenhoupt $A_p$ characteristic for real-valued weights. -/
 noncomputable def eRealJointApChar (μ : Measure X) (ℬ : Set (Set X)) (w σ : X → ℝ) (p : ℝ) :
     ℝ≥0∞ := eJointApChar μ ℬ (fun x ↦ ENNReal.ofReal (w x)) (fun x ↦ ENNReal.ofReal (σ x)) p
+
 /-- Real-valued joint two-weight Muckenhoupt $A_p$ characteristic over a family `ℬ`. -/
 noncomputable def jointApChar (μ : Measure X) (ℬ : Set (Set X)) (w σ : X → ℝ) (p : ℝ) : ℝ :=
   (eRealJointApChar μ ℬ w σ p).toReal
+
 /-- Family one-weight Muckenhoupt $A_p$ characteristic `eJointApChar μ ℬ w (dualWeight p w) p`. -/
 noncomputable def eFamilyApChar (μ : Measure X) (ℬ : Set (Set X)) (w : X → ℝ≥0∞) (p : ℝ) :
     ℝ≥0∞ := eJointApChar μ ℬ w (dualWeight p w) p
+
 /-- Quantitative joint two-weight Muckenhoupt $A_p$ predicate `eJointApChar μ ℬ w σ p ≤ K`. -/
 def IsJointMuckenhouptAp (μ : Measure X) (ℬ : Set (Set X)) (w σ : X → ℝ≥0∞) (p : ℝ)
     (K : ℝ≥0∞) : Prop := eJointApChar μ ℬ w σ p ≤ K
@@ -418,26 +458,33 @@ variable {μ : Measure X} {ℬ ℬ₁ ℬ₂ : Set (Set X)}
 @[simp, grind =]
 theorem eJointApTerm_apply (μ : Measure X) (Q : Set X) (w σ : X → ℝ≥0∞) (p : ℝ) :
     eJointApTerm μ Q w σ p = (⨍⁻ x in Q, w x ∂μ) * (⨍⁻ x in Q, σ x ∂μ) ^ (p - 1) := rfl
+
 @[simp, grind =]
 theorem eJointApChar_apply (μ : Measure X) (ℬ : Set (Set X)) (w σ : X → ℝ≥0∞) (p : ℝ) :
     eJointApChar μ ℬ w σ p = ⨆ Q ∈ ℬ, eJointApTerm μ Q w σ p := rfl
+
 @[simp, grind =]
 theorem eRealJointApTerm_apply (μ : Measure X) (Q : Set X) (w σ : X → ℝ) (p : ℝ) :
     eRealJointApTerm μ Q w σ p =
       eJointApTerm μ Q (fun x ↦ ENNReal.ofReal (w x)) (fun x ↦ ENNReal.ofReal (σ x)) p := rfl
+
 @[simp, grind =]
 theorem jointApTerm_apply (μ : Measure X) (Q : Set X) (w σ : X → ℝ) (p : ℝ) :
     jointApTerm μ Q w σ p = (eRealJointApTerm μ Q w σ p).toReal := rfl
+
 @[simp, grind =]
 theorem eRealJointApChar_apply (μ : Measure X) (ℬ : Set (Set X)) (w σ : X → ℝ) (p : ℝ) :
     eRealJointApChar μ ℬ w σ p =
       eJointApChar μ ℬ (fun x ↦ ENNReal.ofReal (w x)) (fun x ↦ ENNReal.ofReal (σ x)) p := rfl
+
 @[simp, grind =]
 theorem jointApChar_apply (μ : Measure X) (ℬ : Set (Set X)) (w σ : X → ℝ) (p : ℝ) :
     jointApChar μ ℬ w σ p = (eRealJointApChar μ ℬ w σ p).toReal := rfl
+
 @[simp, grind =]
 theorem eFamilyApChar_apply (μ : Measure X) (ℬ : Set (Set X)) (w : X → ℝ≥0∞) (p : ℝ) :
     eFamilyApChar μ ℬ w p = eJointApChar μ ℬ w (dualWeight p w) p := rfl
+
 @[simp, grind =]
 theorem isJointMuckenhouptAp_iff {w σ : X → ℝ≥0∞} {p : ℝ} {K : ℝ≥0∞} :
     IsJointMuckenhouptAp μ ℬ w σ p K ↔ eJointApChar μ ℬ w σ p ≤ K := Iff.rfl
@@ -445,11 +492,14 @@ theorem isJointMuckenhouptAp_iff {w σ : X → ℝ≥0∞} {p : ℝ} {K : ℝ≥
 theorem eJointApChar_le_iff {w σ : X → ℝ≥0∞} {p : ℝ} {K : ℝ≥0∞} :
     eJointApChar μ ℬ w σ p ≤ K ↔ ∀ Q ∈ ℬ, eJointApTerm μ Q w σ p ≤ K := by
   rw [eJointApChar_apply]; simp only [iSup_le_iff]
+
 theorem eRealJointApChar_le_iff {w σ : X → ℝ} {p : ℝ} {K : ℝ≥0∞} :
     eRealJointApChar μ ℬ w σ p ≤ K ↔ ∀ Q ∈ ℬ, eRealJointApTerm μ Q w σ p ≤ K := eJointApChar_le_iff
+
 theorem eJointApChar_mono_family (hℬ : ℬ₁ ⊆ ℬ₂) (w σ : X → ℝ≥0∞) (p : ℝ) :
     eJointApChar μ ℬ₁ w σ p ≤ eJointApChar μ ℬ₂ w σ p :=
   eJointApChar_le_iff.mpr fun Q hQ ↦ eJointApChar_le_iff.mp le_rfl Q (hℬ hQ)
+
 theorem eRealJointApChar_mono_family (hℬ : ℬ₁ ⊆ ℬ₂) (w σ : X → ℝ) (p : ℝ) :
     eRealJointApChar μ ℬ₁ w σ p ≤ eRealJointApChar μ ℬ₂ w σ p := eJointApChar_mono_family hℬ _ _ p
 
@@ -490,27 +540,32 @@ theorem eJointApTerm_const_mul_left (μ : Measure X) (Q : Set X) {c : ℝ≥0∞
     (w σ : X → ℝ≥0∞) (p : ℝ) :
     eJointApTerm μ Q (fun x ↦ c * w x) σ p = c * eJointApTerm μ Q w σ p := by
   rw [eJointApTerm_apply, eJointApTerm_apply, TauCeti.laverage_const_mul hc, mul_assoc]
+
 theorem eJointApChar_const_mul_left (μ : Measure X) (ℬ : Set (Set X)) {c : ℝ≥0∞} (hc : c ≠ ∞)
     (w σ : X → ℝ≥0∞) (p : ℝ) :
     eJointApChar μ ℬ (fun x ↦ c * w x) σ p = c * eJointApChar μ ℬ w σ p := by
   rw [eJointApChar_apply, eJointApChar_apply]
   simp_rw [eJointApTerm_const_mul_left μ _ hc, ENNReal.mul_iSup]
+
 theorem eJointApTerm_const_mul_right (μ : Measure X) (Q : Set X) {c : ℝ≥0∞} (hc : c ≠ ∞)
     (w σ : X → ℝ≥0∞) {p : ℝ} (hp : 1 < p) :
     eJointApTerm μ Q w (fun x ↦ c * σ x) p = c ^ (p - 1) * eJointApTerm μ Q w σ p := by
   rw [eJointApTerm_apply, eJointApTerm_apply, TauCeti.laverage_const_mul hc,
     ENNReal.mul_rpow_of_nonneg _ _ (sub_nonneg.mpr hp.le), mul_left_comm]
+
 theorem eJointApChar_const_mul_right (μ : Measure X) (ℬ : Set (Set X)) {c : ℝ≥0∞} (hc : c ≠ ∞)
     (w σ : X → ℝ≥0∞) {p : ℝ} (hp : 1 < p) :
     eJointApChar μ ℬ w (fun x ↦ c * σ x) p = c ^ (p - 1) * eJointApChar μ ℬ w σ p := by
   rw [eJointApChar_apply, eJointApChar_apply]
   simp_rw [eJointApTerm_const_mul_right μ _ hc _ _ hp, ENNReal.mul_iSup]
+
 theorem eRealJointApChar_const_mul_left (μ : Measure X) (ℬ : Set (Set X)) {c : ℝ} (hc : 0 ≤ c)
     (w σ : X → ℝ) (p : ℝ) :
     eRealJointApChar μ ℬ (fun x ↦ c * w x) σ p = ENNReal.ofReal c * eRealJointApChar μ ℬ w σ p := by
   simpa [eRealJointApChar_apply, ENNReal.ofReal_mul hc] using
     eJointApChar_const_mul_left μ ℬ ENNReal.ofReal_ne_top
       (fun x ↦ ENNReal.ofReal (w x)) (fun x ↦ ENNReal.ofReal (σ x)) p
+
 theorem eRealJointApChar_const_mul_right (μ : Measure X) (ℬ : Set (Set X)) {c : ℝ} (hc : 0 ≤ c)
     (w σ : X → ℝ) {p : ℝ} (hp : 1 < p) :
     eRealJointApChar μ ℬ w (fun x ↦ c * σ x) p =
@@ -524,13 +579,16 @@ theorem eJointApChar_congr_ae {w₁ w₂ σ₁ σ₂ : X → ℝ≥0∞} (hw : w
   iSup_congr fun _ ↦ iSup_congr fun _ ↦ by
     rw [eJointApTerm_apply, eJointApTerm_apply, laverage_congr (ae_restrict_of_ae hw),
       laverage_congr (ae_restrict_of_ae hσ)]
+
 theorem eRealJointApChar_congr_ae {w₁ w₂ σ₁ σ₂ : X → ℝ} (hw : w₁ =ᵐ[μ] w₂) (hσ : σ₁ =ᵐ[μ] σ₂)
     (p : ℝ) : eRealJointApChar μ ℬ w₁ σ₁ p = eRealJointApChar μ ℬ w₂ σ₂ p :=
   eJointApChar_congr_ae (hw.mono fun _ h ↦ congrArg ENNReal.ofReal h)
     (hσ.mono fun _ h ↦ congrArg ENNReal.ofReal h) p
+
 theorem eFamilyApChar_congr_ae {w₁ w₂ : X → ℝ≥0∞} (hw : w₁ =ᵐ[μ] w₂) (p : ℝ) :
     eFamilyApChar μ ℬ w₁ p = eFamilyApChar μ ℬ w₂ p :=
   eJointApChar_congr_ae hw (hw.mono fun _ hx ↦ by simp [dualWeight_apply, hx]) p
+
 theorem eFamilyApChar_mono_family (hℬ : ℬ₁ ⊆ ℬ₂) (w : X → ℝ≥0∞) (p : ℝ) :
     eFamilyApChar μ ℬ₁ w p ≤ eFamilyApChar μ ℬ₂ w p :=
   eJointApChar_mono_family hℬ w (dualWeight p w) p

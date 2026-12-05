@@ -122,14 +122,18 @@ def ofTopologicalSpace (α : Type*) [TopologicalSpace α] : Semitopology α wher
 
 /-- The collection of all open subsets of `α`. -/
 def opens (α : Type*) [Semitopology α] : Set (Set α) := {O | IsOpen O}
+
 theorem opens_def (α : Type*) [Semitopology α] : opens α = {O | IsOpen O} := by rfl
+
 @[simp, grind =] theorem mem_opens_iff {α : Type*} [Semitopology α] {O : Set α} :
     O ∈ opens α ↔ IsOpen O := Iff.rfl
 
 /-- The collection of all nonempty open subsets of `α`. -/
 def nonemptyOpens (α : Type*) [Semitopology α] : Set (Set α) := {O | IsOpen O ∧ O.Nonempty}
+
 theorem nonemptyOpens_def (α : Type*) [Semitopology α] :
     nonemptyOpens α = {O | IsOpen O ∧ O.Nonempty} := by rfl
+
 @[simp, grind =] theorem mem_nonemptyOpens_iff {α : Type*} [Semitopology α] {O : Set α} :
     O ∈ nonemptyOpens α ↔ IsOpen O ∧ O.Nonempty := Iff.rfl
 
@@ -253,8 +257,10 @@ theorem generateFrom_le_iff {α : Type*} {g : Set (Set α)} {s : Semitopology α
 /-- A map `f : α → β` is **continuous** if preimages of open sets are open. -/
 def Continuous {α β : Type*} [Semitopology α] [Semitopology β] (f : α → β) : Prop :=
   ∀ s, IsOpen s → IsOpen (f ⁻¹' s)
+
 theorem continuous_def {α β : Type*} [Semitopology α] [Semitopology β] (f : α → β) :
     Continuous f = ∀ s, IsOpen s → IsOpen (f ⁻¹' s) := by rfl
+
 theorem continuous_iff {α β : Type*} [Semitopology α] [Semitopology β] (f : α → β) :
     Continuous f ↔ ∀ s, IsOpen s → IsOpen (f ⁻¹' s) := Iff.rfl
 
@@ -266,6 +272,7 @@ theorem Continuous.isOpen_preimage {α β : Type*} [Semitopology α] [Semitopolo
 image of an open neighborhood of `p`. -/
 def ContinuousAt {α β : Type*} [Semitopology α] [Semitopology β] (f : α → β) (p : α) : Prop :=
   ∀ s, IsOpen s → f p ∈ s → ∃ O, IsOpen O ∧ p ∈ O ∧ O ⊆ f ⁻¹' s
+
 theorem continuousAt_def {α β : Type*} [Semitopology α] [Semitopology β] (f : α → β) (p : α) :
     ContinuousAt f p = ∀ s, IsOpen s → f p ∈ s → ∃ O, IsOpen O ∧ p ∈ O ∧ O ⊆ f ⁻¹' s := by rfl
 
@@ -274,6 +281,7 @@ Note that this requires ambient pointwise continuity (`ContinuousAt f p`) at eac
 rather than subspace-relative continuity within `s` as in Mathlib's `_root_.ContinuousOn`. -/
 def ContinuousOn {α β : Type*} [Semitopology α] [Semitopology β] (f : α → β) (s : Set α) : Prop :=
   ∀ p ∈ s, ContinuousAt f p
+
 theorem continuousOn_def {α β : Type*} [Semitopology α] [Semitopology β] (f : α → β)
     (s : Set α) : ContinuousOn f s = ∀ p ∈ s, ContinuousAt f p := by rfl
 
@@ -316,12 +324,14 @@ theorem continuous_ofTopologicalSpace_iff {X Y : Type*} [TopologicalSpace X]
 of `p`. -/
 def IsLocallyConstantAt {α β : Type*} [Semitopology α] (f : α → β) (p : α) : Prop :=
   ∃ O, IsOpen O ∧ p ∈ O ∧ ∀ q ∈ O, f q = f p
+
 theorem isLocallyConstantAt_def {α β : Type*} [Semitopology α] (f : α → β) (p : α) :
     IsLocallyConstantAt f p = ∃ O, IsOpen O ∧ p ∈ O ∧ ∀ q ∈ O, f q = f p := by rfl
 
 /-- A map `f : α → β` is **locally constant** if it is locally constant at every point. -/
 def IsLocallyConstant {α β : Type*} [Semitopology α] (f : α → β) : Prop :=
   ∀ p, IsLocallyConstantAt f p
+
 theorem isLocallyConstant_def {α β : Type*} [Semitopology α] (f : α → β) :
     IsLocallyConstant f = ∀ p, IsLocallyConstantAt f p := by rfl
 
@@ -406,6 +416,7 @@ theorem ContinuousMap.comp_assoc {α β γ δ : Type*} [Semitopology α] [Semito
 the non-disjointness relation through `t`). -/
 def IsTransitive {α : Type*} [Semitopology α] (t : Set α) : Prop :=
   ∀ O₁ O₂, IsOpen O₁ → IsOpen O₂ → (O₁ ∩ t).Nonempty → (t ∩ O₂).Nonempty → (O₁ ∩ O₂).Nonempty
+
 theorem isTransitive_def {α : Type*} [Semitopology α] (t : Set α) :
     IsTransitive t = ∀ O₁ O₂, IsOpen O₁ → IsOpen O₂ →
       (O₁ ∩ t).Nonempty → (t ∩ O₂).Nonempty → (O₁ ∩ O₂).Nonempty := by rfl
@@ -413,12 +424,14 @@ theorem isTransitive_def {α : Type*} [Semitopology α] (t : Set α) :
 /-- A **topen** is a nonempty open transitive subset. -/
 def IsTopen {α : Type*} [Semitopology α] (t : Set α) : Prop :=
   t.Nonempty ∧ IsOpen t ∧ IsTransitive t
+
 theorem isTopen_def {α : Type*} [Semitopology α] (t : Set α) :
     IsTopen t = (t.Nonempty ∧ IsOpen t ∧ IsTransitive t) := by rfl
 
 /-- A **maximal topen** is a topen not properly contained in any larger topen. -/
 def IsMaximalTopen {α : Type*} [Semitopology α] (t : Set α) : Prop :=
   IsTopen t ∧ ∀ t', IsTopen t' → t ⊆ t' → t' = t
+
 theorem isMaximalTopen_def {α : Type*} [Semitopology α] (t : Set α) :
     IsMaximalTopen t = (IsTopen t ∧ ∀ t', IsTopen t' → t ⊆ t' → t' = t) := by rfl
 
@@ -426,14 +439,17 @@ theorem isMaximalTopen_def {α : Type*} [Semitopology α] (t : Set α) :
 open neighborhood of `q`. -/
 def Intertwined {α : Type*} [Semitopology α] (p q : α) : Prop :=
   ∀ O₁ O₂, IsOpen O₁ → IsOpen O₂ → p ∈ O₁ → q ∈ O₂ → (O₁ ∩ O₂).Nonempty
+
 theorem intertwined_def {α : Type*} [Semitopology α] (p q : α) :
     Intertwined p q =
       ∀ O₁ O₂, IsOpen O₁ → IsOpen O₂ → p ∈ O₁ → q ∈ O₂ → (O₁ ∩ O₂).Nonempty := by rfl
 
 /-- The **intertwined set** of `p` is `{q | Intertwined p q}`. -/
 def intertwinedSet {α : Type*} [Semitopology α] (p : α) : Set α := {q | Intertwined p q}
+
 theorem intertwinedSet_def {α : Type*} [Semitopology α] (p : α) :
     intertwinedSet p = {q | Intertwined p q} := by rfl
+
 @[simp, grind =] theorem mem_intertwinedSet_iff {α : Type*} [Semitopology α] {p q : α} :
     q ∈ intertwinedSet p ↔ Intertwined p q := Iff.rfl
 
@@ -547,8 +563,10 @@ theorem IsTopen.existsUnique_isMaximalTopen {α : Type*} [Semitopology α] {t : 
 sets. -/
 def TopIndistinguishable {α : Type*} [Semitopology α] (p q : α) : Prop :=
   ∀ O, IsOpen O → (p ∈ O ↔ q ∈ O)
+
 theorem topIndistinguishable_def {α : Type*} [Semitopology α] (p q : α) :
     TopIndistinguishable p q = ∀ O, IsOpen O → (p ∈ O ↔ q ∈ O) := by rfl
+
 @[simp] theorem topIndistinguishable_refl {α : Type*} [Semitopology α] (p : α) :
     TopIndistinguishable p p := fun _ _ ↦ Iff.rfl
 
@@ -630,6 +648,7 @@ theorem t2Space_discrete (X : Type*) : @T2Space X (discrete X) :=
 
 /-- The **interior** of `s` is the union of all open subsets contained in `s`. -/
 def interior {α : Type*} [Semitopology α] (s : Set α) : Set α := ⋃₀ {O | IsOpen O ∧ O ⊆ s}
+
 theorem interior_def {α : Type*} [Semitopology α] (s : Set α) :
     interior s = ⋃₀ {O | IsOpen O ∧ O ⊆ s} := by rfl
 
@@ -677,6 +696,7 @@ theorem interior_mono {α : Type*} [Semitopology α] {s t : Set α} (h : s ⊆ t
 
 /-- The **community** of a point `p` is `interior (intertwinedSet p)`. -/
 def community {α : Type*} [Semitopology α] (p : α) : Set α := interior (intertwinedSet p)
+
 theorem community_def {α : Type*} [Semitopology α] (p : α) :
     community p = interior (intertwinedSet p) := by rfl
 
@@ -700,6 +720,7 @@ theorem mem_community_iff {α : Type*} [Semitopology α] {p q : α} :
 
 /-- The **community of a set `s`** is `⋃ p ∈ s, community p`. -/
 def communitySet {α : Type*} [Semitopology α] (s : Set α) : Set α := ⋃ p ∈ s, community p
+
 theorem communitySet_def {α : Type*} [Semitopology α] (s : Set α) :
     communitySet s = ⋃ p ∈ s, community p := by rfl
 
@@ -715,17 +736,20 @@ theorem isOpen_communitySet {α : Type*} [Semitopology α] (s : Set α) :
 
 /-- A point `p` is **quasiregular** if `community p` is nonempty. -/
 def IsQuasiregularPoint {α : Type*} [Semitopology α] (p : α) : Prop := (community p).Nonempty
+
 theorem isQuasiregularPoint_def {α : Type*} [Semitopology α] (p : α) :
     IsQuasiregularPoint p = (community p).Nonempty := by rfl
 
 /-- A point `p` is **weakly regular** if `p ∈ community p`. -/
 def IsWeaklyRegularPoint {α : Type*} [Semitopology α] (p : α) : Prop := p ∈ community p
+
 theorem isWeaklyRegularPoint_def {α : Type*} [Semitopology α] (p : α) :
     IsWeaklyRegularPoint p = (p ∈ community p) := by rfl
 
 /-- A point `p` is **regular** if `p ∈ community p` and `community p` is a topen. -/
 def IsRegularPoint {α : Type*} [Semitopology α] (p : α) : Prop :=
   p ∈ community p ∧ IsTopen (community p)
+
 theorem isRegularPoint_def {α : Type*} [Semitopology α] (p : α) :
     IsRegularPoint p = (p ∈ community p ∧ IsTopen (community p)) := by rfl
 
@@ -733,12 +757,14 @@ theorem isRegularPoint_def {α : Type*} [Semitopology α] (p : α) :
 `Intertwined q r`. -/
 def IsUnconflictedPoint {α : Type*} [Semitopology α] (p : α) : Prop :=
   ∀ q r : α, Intertwined q p → Intertwined p r → Intertwined q r
+
 theorem isUnconflictedPoint_def {α : Type*} [Semitopology α] (p : α) :
     IsUnconflictedPoint p =
       ∀ q r : α, Intertwined q p → Intertwined p r → Intertwined q r := by rfl
 
 /-- A point `p` is **conflicted** if it is not unconflicted. -/
 def IsConflictedPoint {α : Type*} [Semitopology α] (p : α) : Prop := ¬ IsUnconflictedPoint p
+
 theorem isConflictedPoint_def {α : Type*} [Semitopology α] (p : α) :
     IsConflictedPoint p = ¬ IsUnconflictedPoint p := by rfl
 

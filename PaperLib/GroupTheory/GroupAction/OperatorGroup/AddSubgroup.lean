@@ -93,26 +93,37 @@ section SMul
 variable [SMul A B]
 
 @[simp] lemma carrier_eq_coe (H : StableAddSubgroup A B) : H.carrier = H := rfl
+
 @[simp] lemma mem_toAddSubgroup {H : StableAddSubgroup A B} {x : B} :
     x ∈ H.toAddSubgroup ↔ x ∈ H := Iff.rfl
+
 @[simp] lemma coe_toAddSubgroup (H : StableAddSubgroup A B) : (H.toAddSubgroup : Set B) = H := rfl
+
 lemma toAddSubgroup_injective :
     Function.Injective (toAddSubgroup : StableAddSubgroup A B → AddSubgroup B) :=
   fun _ _ h ↦ SetLike.coe_injective congr(($h : Set B))
+
 @[simp] lemma toAddSubgroup_inj {H K : StableAddSubgroup A B} :
     H.toAddSubgroup = K.toAddSubgroup ↔ H = K := toAddSubgroup_injective.eq_iff
+
 @[simp] lemma toAddSubgroup_le {H K : StableAddSubgroup A B} :
     H.toAddSubgroup ≤ K.toAddSubgroup ↔ H ≤ K := Iff.rfl
+
 @[simp] lemma mem_toSubMulAction {H : StableAddSubgroup A B} {x : B} :
     x ∈ H.toSubMulAction ↔ x ∈ H := Iff.rfl
+
 @[simp] lemma coe_toSubMulAction (H : StableAddSubgroup A B) :
     (H.toSubMulAction : Set B) = H := rfl
+
 @[simp] lemma mem_mk {S : AddSubgroup B} {x : B} (h) :
     x ∈ (⟨S, h⟩ : StableAddSubgroup A B) ↔ x ∈ S := Iff.rfl
+
 @[simp] lemma coe_set_mk (S : AddSubgroup B) (h) :
     ((⟨S, h⟩ : StableAddSubgroup A B) : Set B) = S := rfl
+
 @[simp] lemma eta {H : StableAddSubgroup A B} (h) :
     ({ H with smul_mem' := h } : StableAddSubgroup A B) = H := rfl
+
 @[ext] lemma ext {H K : StableAddSubgroup A B} (h : ∀ x, x ∈ H ↔ x ∈ K) : H = K := SetLike.ext h
 
 /-- Copy of a `StableAddSubgroup` with a new `carrier` equal to the old one. -/
@@ -123,6 +134,7 @@ protected def copy (H : StableAddSubgroup A B) (s : Set B) (hs : s = ↑H) :
 
 lemma copy_eq (H : StableAddSubgroup A B) (s : Set B) (hs : s = ↑H) : H.copy s hs = H :=
   SetLike.coe_injective hs
+
 lemma isStable (H : StableAddSubgroup A B) : Set.IsStable A (H : Set B) :=
   fun a _ hx ↦ SMulMemClass.smul_mem a hx
 
@@ -135,16 +147,21 @@ end SMul
 
 instance smulZeroClass [SMulZeroClass A B] (H : StableAddSubgroup A B) : SMulZeroClass A H :=
   Subtype.coe_injective.smulZeroClass H.subtype.toZeroHom (SetLike.val_smul H)
+
 instance zeroSMulClass [Zero A] [SMul A B] [ZeroSMulClass A B] (H : StableAddSubgroup A B) :
     ZeroSMulClass A H where zero_smul x := Subtype.ext (ZeroSMulClass.zero_smul (x : B))
+
 instance distribSMul [DistribSMul A B] (H : StableAddSubgroup A B) : DistribSMul A H :=
   Subtype.coe_injective.distribSMul H.subtype (SetLike.val_smul H)
+
 instance rightDistribSMul [Add A] [SMul A B] [RightDistribSMul A B] (H : StableAddSubgroup A B) :
     RightDistribSMul A H where
   add_smul a₁ a₂ x := Subtype.ext (RightDistribSMul.add_smul' a₁ a₂ (x : B))
+
 instance distribMulAction {M : Type*} [Monoid M] [DistribMulAction M B]
     (H : StableAddSubgroup M B) : DistribMulAction M H :=
   Subtype.coe_injective.distribMulAction H.subtype (SetLike.val_smul H)
+
 instance module {R M : Type*} [Semiring R] [AddCommGroup M] [Module R M]
     (H : StableAddSubgroup R M) : Module R H where
   add_smul r s x := Subtype.ext (add_smul r s (x : M))
@@ -163,26 +180,36 @@ section SMul
 variable [SMul A B]
 
 instance : Top (StableAddSubgroup A B) := ⟨⟨⊤, fun _ _ _ ↦ AddSubgroup.mem_top _⟩⟩
+
 instance : Min (StableAddSubgroup A B) :=
   ⟨fun H K ↦ ⟨H.toAddSubgroup ⊓ K.toAddSubgroup, fun a _ ⟨hxH, hxK⟩ ↦
     ⟨H.smul_mem' a hxH, K.smul_mem' a hxK⟩⟩⟩
+
 instance : InfSet (StableAddSubgroup A B) :=
   ⟨fun S ↦ ⟨sInf (toAddSubgroup '' S), fun a _ hx ↦ AddSubgroup.mem_sInf.2 fun _ ⟨H, hH, hHK⟩ ↦
     hHK ▸ H.smul_mem' a (AddSubgroup.mem_sInf.1 hx H.toAddSubgroup ⟨H, hH, rfl⟩)⟩⟩
 
 @[simp] lemma toAddSubgroup_top : (⊤ : StableAddSubgroup A B).toAddSubgroup = ⊤ := rfl
+
 @[simp, norm_cast] lemma coe_top : ((⊤ : StableAddSubgroup A B) : Set B) = Set.univ := rfl
+
 @[simp] lemma mem_top (x : B) : x ∈ (⊤ : StableAddSubgroup A B) := Set.mem_univ x
+
 @[simp] lemma toAddSubgroup_inf (H K : StableAddSubgroup A B) :
     (H ⊓ K).toAddSubgroup = H.toAddSubgroup ⊓ K.toAddSubgroup := rfl
+
 @[simp, norm_cast] lemma coe_inf (H K : StableAddSubgroup A B) :
     ((H ⊓ K : StableAddSubgroup A B) : Set B) = ↑H ∩ ↑K := rfl
+
 @[simp] lemma mem_inf {H K : StableAddSubgroup A B} {x : B} :
     x ∈ H ⊓ K ↔ x ∈ H ∧ x ∈ K := Iff.rfl
+
 @[simp] lemma toAddSubgroup_sInf (S : Set (StableAddSubgroup A B)) :
     (sInf S).toAddSubgroup = sInf (toAddSubgroup '' S) := rfl
+
 @[simp] lemma mem_sInf {S : Set (StableAddSubgroup A B)} {x : B} :
     x ∈ sInf S ↔ ∀ H ∈ S, x ∈ H := by simp [← mem_toAddSubgroup, AddSubgroup.mem_sInf]
+
 @[simp, norm_cast] lemma coe_sInf (S : Set (StableAddSubgroup A B)) :
     ((sInf S : StableAddSubgroup A B) : Set B) = ⋂ H ∈ S, ↑H := by ext x; simp
 
@@ -195,8 +222,10 @@ instance : CompleteLattice (StableAddSubgroup A B) :=
 
 @[simp] lemma toAddSubgroup_iInf {ι : Sort*} (H : ι → StableAddSubgroup A B) :
     (⨅ i, H i).toAddSubgroup = ⨅ i, (H i).toAddSubgroup := by ext x; simp [iInf]
+
 @[simp, norm_cast] lemma coe_iInf {ι : Sort*} (H : ι → StableAddSubgroup A B) :
     ((⨅ i, H i : StableAddSubgroup A B) : Set B) = ⋂ i, ↑(H i) := by ext x; simp [iInf]
+
 @[simp] lemma mem_iInf {ι : Sort*} {H : ι → StableAddSubgroup A B} {x : B} :
     x ∈ ⨅ i, H i ↔ ∀ i, x ∈ H i := by simp [iInf]
 
@@ -227,9 +256,11 @@ end SMul
     (⊥ : StableAddSubgroup A B).toAddSubgroup = ⊥ :=
   le_antisymm (bot_le (a := (⟨⊥, fun a _ hx ↦ by simp [AddSubgroup.mem_bot.1 hx]⟩ :
     StableAddSubgroup A B))) bot_le
+
 @[simp, norm_cast] lemma coe_bot [SMulZeroClass A B] :
     ((⊥ : StableAddSubgroup A B) : Set B) = {0} := by
   rw [← coe_toAddSubgroup, toAddSubgroup_bot, AddSubgroup.coe_bot]
+
 @[simp] lemma mem_bot [SMulZeroClass A B] {x : B} : x ∈ (⊥ : StableAddSubgroup A B) ↔ x = 0 := by
   rw [← mem_toAddSubgroup, toAddSubgroup_bot, AddSubgroup.mem_bot]
 
@@ -279,15 +310,21 @@ variable (A) in
 def closure (s : Set B) : StableAddSubgroup A B := sInf { K : StableAddSubgroup A B | s ⊆ K }
 
 lemma closure_def (s : Set B) : closure A s = sInf { K : StableAddSubgroup A B | s ⊆ K } := rfl
+
 lemma mem_closure {s : Set B} {x : B} :
     x ∈ closure A s ↔ ∀ K : StableAddSubgroup A B, s ⊆ K → x ∈ K := mem_sInf
+
 @[simp] lemma subset_closure {s : Set B} : s ⊆ closure A s :=
   fun _ hx ↦ mem_closure.2 fun _ hK ↦ hK hx
+
 lemma mem_closure_of_mem {s : Set B} {x : B} (hx : x ∈ s) : x ∈ closure A s := subset_closure hx
+
 @[simp] lemma closure_le {s : Set B} {K : StableAddSubgroup A B} : closure A s ≤ K ↔ s ⊆ K :=
   ⟨subset_closure.trans, fun h _ hx ↦ mem_closure.1 hx K h⟩
+
 lemma closure_eq_of_le {s : Set B} {K : StableAddSubgroup A B} (h₁ : s ⊆ K)
     (h₂ : K ≤ closure A s) : closure A s = K := le_antisymm (closure_le.2 h₁) h₂
+
 @[gcongr] lemma closure_mono {s t : Set B} (h : s ⊆ t) : closure A s ≤ closure A t :=
   closure_le.2 (h.trans subset_closure)
 
@@ -302,15 +339,21 @@ noncomputable def gi : GaloisInsertion (closure A : Set B → StableAddSubgroup 
 
 @[simp] lemma closure_eq (K : StableAddSubgroup A B) : closure A (K : Set B) = K :=
   (gi A B).l_u_eq K
+
 @[simp] lemma closure_empty : closure A (∅ : Set B) = ⊥ := (gi A B).gc.l_bot
+
 @[simp] lemma closure_univ : closure A (Set.univ : Set B) = ⊤ :=
   eq_top_iff.2 fun _ _ ↦ subset_closure trivial
+
 lemma closure_union (s t : Set B) : closure A (s ∪ t) = closure A s ⊔ closure A t :=
   (gi A B).gc.l_sup
+
 lemma sup_eq_closure (H K : StableAddSubgroup A B) : H ⊔ K = closure A ((H : Set B) ∪ K) := by
   rw [closure_union, closure_eq, closure_eq]
+
 lemma closure_iUnion {ι : Sort*} (s : ι → Set B) :
     closure A (⋃ i, s i) = ⨆ i, closure A (s i) := (gi A B).gc.l_iSup
+
 lemma iSup_eq_closure {ι : Sort*} (H : ι → StableAddSubgroup A B) :
     ⨆ i, H i = closure A (⋃ i, (H i : Set B)) := by simp_rw [closure_iUnion, closure_eq]
 
@@ -332,6 +375,7 @@ lemma closure_induction {s : Set B} {p : (x : B) → x ∈ closure A s → Prop}
 
 lemma stableClosure_subset_closure (s : Set B) : Set.stableClosure A s ⊆ closure A s :=
   Set.stableClosure_minimal subset_closure (closure A s).isStable
+
 lemma closure_eq_closure_stableClosure (s : Set B) :
     closure A s = closure A (Set.stableClosure A s) :=
   le_antisymm (closure_mono (Set.subset_stableClosure s))
@@ -424,24 +468,33 @@ def FG (H : StableAddSubgroup A B) : Prop := ∃ s : Finset B, closure A (s : Se
 
 lemma fg_def {H : StableAddSubgroup A B} : H.FG ↔ ∃ s : Set B, s.Finite ∧ closure A s = H :=
   ⟨fun ⟨s, hs⟩ ↦ ⟨s, s.finite_toSet, hs⟩, fun ⟨s, hs, h⟩ ↦ ⟨hs.toFinset, by simpa using h⟩⟩
+
 lemma fg_iff {H : StableAddSubgroup A B} : H.FG ↔ ∃ s : Finset B, closure A (s : Set B) = H :=
   Iff.rfl
+
 @[simp] lemma fg_bot : (⊥ : StableAddSubgroup A B).FG := ⟨∅, by simp⟩
+
 @[simp] lemma fg_closure (s : Finset B) : (closure A (s : Set B)).FG := ⟨s, rfl⟩
+
 lemma fg_closure_finite {s : Set B} (hs : s.Finite) : (closure A s).FG := fg_def.2 ⟨s, hs, rfl⟩
+
 lemma FG.sup {H K : StableAddSubgroup A B} (hH : H.FG) (hK : K.FG) : (H ⊔ K).FG := by
   classical
   rcases hH with ⟨s, rfl⟩; rcases hK with ⟨t, rfl⟩
   exact ⟨s ∪ t, by simp [closure_union]⟩
+
 lemma FG.finset_sup {ι : Type*} (s : Finset ι) (H : ι → StableAddSubgroup A B)
     (hH : ∀ i ∈ s, (H i).FG) : (s.sup H).FG :=
   Finset.sup_induction fg_bot (fun _ ha _ hb ↦ ha.sup hb) hH
+
 lemma FG.biSup_finset {ι : Type*} (s : Finset ι) (H : ι → StableAddSubgroup A B)
     (hH : ∀ i ∈ s, (H i).FG) : (⨆ i ∈ s, H i).FG := by
   simpa only [Finset.sup_eq_iSup] using finset_sup s H hH
+
 lemma FG.biSup {ι : Type*} {s : Set ι} (hs : s.Finite) (H : ι → StableAddSubgroup A B)
     (hH : ∀ i ∈ s, (H i).FG) : (⨆ i ∈ s, H i).FG := by
   simpa using biSup_finset hs.toFinset H (by simpa)
+
 lemma FG.iSup {ι : Sort*} [Finite ι] (H : ι → StableAddSubgroup A B)
     (hH : ∀ i, (H i).FG) : (⨆ i, H i).FG := by
   simpa [iSup_plift_down] using biSup Set.finite_univ (H ∘ PLift.down) fun i _ ↦ hH i.down
@@ -462,14 +515,19 @@ section SMul
 variable [SMul A B] [SMul A C] [SMul A D]
 
 lemma normal_iff {N : StableAddSubgroup A B} : N.Normal ↔ N.toAddSubgroup.Normal := Iff.rfl
+
 lemma Normal.conj_mem {N : StableAddSubgroup A B} (hN : N.Normal) (x : B) (hx : x ∈ N) (g : B) :
     g + x + -g ∈ N := @AddSubgroup.Normal.conj_mem B _ N.toAddSubgroup hN x hx g
+
 instance normal_of_isAddCommutative [IsAddCommutative B] (N : StableAddSubgroup A B) : N.Normal :=
   AddSubgroup.normal_of_isAddCommutative N.toAddSubgroup
+
 instance normal_top : (⊤ : StableAddSubgroup A B).Normal := by
   rw [normal_iff, toAddSubgroup_top]; infer_instance
+
 instance normal_inf (H K : StableAddSubgroup A B) [H.Normal] [K.Normal] : (H ⊓ K).Normal := by
   rw [normal_iff, toAddSubgroup_inf]; infer_instance
+
 lemma normal_iInf {ι : Sort*} {H : ι → StableAddSubgroup A B} (hH : ∀ i, (H i).Normal) :
     (⨅ i, H i).Normal := by
   rw [normal_iff, toAddSubgroup_iInf]; exact AddSubgroup.normal_iInf_normal hH
@@ -500,24 +558,34 @@ variable (f : B →+ C) (hf : ∀ (a : A) (b : B), f (a • b) = a • f b)
 
 @[simp] lemma toAddSubgroup_comap (H : StableAddSubgroup A C) :
     (H.comap f hf).toAddSubgroup = H.toAddSubgroup.comap f := rfl
+
 @[simp, norm_cast] lemma coe_comap (H : StableAddSubgroup A C) :
     ((H.comap f hf : StableAddSubgroup A B) : Set B) = f ⁻¹' H := rfl
+
 @[simp] lemma comap_top : (⊤ : StableAddSubgroup A C).comap f hf = ⊤ :=
   toAddSubgroup_injective (AddSubgroup.comap_top f)
+
 lemma comap_inf (H K : StableAddSubgroup A C) :
     (H ⊓ K).comap f hf = H.comap f hf ⊓ K.comap f hf := rfl
+
 @[simp] lemma toAddSubgroup_map (H : StableAddSubgroup A B) :
     (H.map f hf).toAddSubgroup = H.toAddSubgroup.map f := rfl
+
 @[simp, norm_cast] lemma coe_map (H : StableAddSubgroup A B) :
     ((H.map f hf : StableAddSubgroup A C) : Set C) = f '' H := rfl
+
 lemma gc_map_comap : GaloisConnection (map f hf) (comap f hf) := fun _ _ ↦ Set.image_subset_iff
+
 lemma map_top_of_surjective (hsurj : Function.Surjective f) :
     (⊤ : StableAddSubgroup A B).map f hf = ⊤ :=
   toAddSubgroup_injective (AddSubgroup.map_top_of_surjective f hsurj)
+
 lemma map_comap_le (H : StableAddSubgroup A C) : (H.comap f hf).map f hf ≤ H :=
   (gc_map_comap f hf).l_u_le _
+
 lemma le_comap_map (H : StableAddSubgroup A B) : H ≤ (H.map f hf).comap f hf :=
   (gc_map_comap f hf).le_u_l _
+
 lemma map_comap_eq_self {H : StableAddSubgroup A C} (h : H.toAddSubgroup ≤ f.range) :
     (H.comap f hf).map f hf = H := toAddSubgroup_injective (AddSubgroup.map_comap_eq_self h)
 
@@ -528,19 +596,26 @@ section EquivHomImplicit
 variable {f : B →+ C} {hf : ∀ (a : A) (b : B), f (a • b) = a • f b}
 
 @[simp] lemma mem_comap {H : StableAddSubgroup A C} {x : B} : x ∈ H.comap f hf ↔ f x ∈ H := Iff.rfl
+
 @[gcongr] lemma comap_mono {H K : StableAddSubgroup A C} (h : H ≤ K) :
     H.comap f hf ≤ K.comap f hf := Set.preimage_mono h
+
 @[simp] lemma mem_map {H : StableAddSubgroup A B} {y : C} :
     y ∈ H.map f hf ↔ ∃ x ∈ H, f x = y := Iff.rfl
+
 @[gcongr] lemma map_mono {H K : StableAddSubgroup A B} (h : H ≤ K) :
     H.map f hf ≤ K.map f hf := Set.image_mono h
+
 lemma map_le_iff_le_comap {H : StableAddSubgroup A B} {K : StableAddSubgroup A C} :
     H.map f hf ≤ K ↔ H ≤ K.comap f hf := Set.image_subset_iff
+
 lemma map_comap_eq_self_of_surjective (hsurj : Function.Surjective f) (H : StableAddSubgroup A C) :
     (H.comap f hf).map f hf = H :=
   map_comap_eq_self f hf (le_top.trans_eq (f.range_eq_top_of_surjective hsurj).symm)
+
 lemma comap_le_comap_of_surjective (hsurj : Function.Surjective f) {H K : StableAddSubgroup A C} :
     H.comap f hf ≤ K.comap f hf ↔ H ≤ K := AddSubgroup.comap_le_comap_of_surjective hsurj
+
 lemma FG.map {H : StableAddSubgroup A B} (hH : H.FG) : (H.map f hf).FG := by
   classical
   rcases hH with ⟨s, rfl⟩
@@ -553,22 +628,29 @@ end EquivHomImplicit
 @[simp] lemma toAddSubgroup_comap' (f : B →+ C)
     (hf : ∀ (a : A) (b : B), ∃ a' : A, f (a • b) = a' • f b) (H : StableAddSubgroup A C) :
     (H.comap' f hf).toAddSubgroup = H.toAddSubgroup.comap f := rfl
+
 @[simp] lemma mem_comap' {f : B →+ C} {hf : ∀ (a : A) (b : B), ∃ a' : A, f (a • b) = a' • f b}
     {H : StableAddSubgroup A C} {x : B} : x ∈ H.comap' f hf ↔ f x ∈ H := Iff.rfl
+
 @[simp] lemma comap_id (H : StableAddSubgroup A B) :
     H.comap (AddMonoidHom.id B) (fun _ _ ↦ rfl) = H := by ext; rfl
+
 lemma comap_comap (H : StableAddSubgroup A D) (g : C →+ D)
     (hg : ∀ (a : A) (c : C), g (a • c) = a • g c) (f : B →+ C)
     (hf : ∀ (a : A) (b : B), f (a • b) = a • f b) :
     (H.comap g hg).comap f hf = H.comap (g.comp f) (fun a b ↦ by simp [hf, hg]) := rfl
+
 lemma comap_iInf {ι : Sort*} (f : B →+ C) (hf : ∀ (a : A) (b : B), f (a • b) = a • f b)
     (H : ι → StableAddSubgroup A C) : (⨅ i, H i).comap f hf = ⨅ i, (H i).comap f hf := by
   ext; simp
+
 lemma Normal.comap {N : StableAddSubgroup A C} (hN : N.Normal) (f : B →+ C)
     (hf : ∀ (a : A) (b : B), f (a • b) = a • f b) : (N.comap f hf).Normal :=
   AddSubgroup.Normal.comap hN f
+
 @[simp] lemma map_id (H : StableAddSubgroup A B) :
     H.map (AddMonoidHom.id B) (fun _ _ ↦ rfl) = H := SetLike.coe_injective (Set.image_id _)
+
 lemma map_map (g : C →+ D) (hg : ∀ (a : A) (c : C), g (a • c) = a • g c) (f : B →+ C)
     (hf : ∀ (a : A) (b : B), f (a • b) = a • f b) (H : StableAddSubgroup A B) :
     (H.map f hf).map g hg = H.map (g.comp f) (fun a b ↦ by simp [hf, hg]) :=
@@ -580,14 +662,18 @@ def addSubgroupOf (H K : StableAddSubgroup A B) : StableAddSubgroup A K :=
 
 @[simp] lemma toAddSubgroup_addSubgroupOf (H K : StableAddSubgroup A B) :
     (H.addSubgroupOf K).toAddSubgroup = H.toAddSubgroup.addSubgroupOf K.toAddSubgroup := rfl
+
 @[simp] lemma mem_addSubgroupOf {H K : StableAddSubgroup A B} {x : K} :
     x ∈ H.addSubgroupOf K ↔ (x : B) ∈ H := Iff.rfl
+
 @[simp] lemma addSubgroupOf_map_subtype (H K : StableAddSubgroup A B) :
     (H.addSubgroupOf K).map K.subtype (fun _ _ ↦ rfl) = H ⊓ K :=
   toAddSubgroup_injective (AddSubgroup.addSubgroupOf_map_subtype H.toAddSubgroup K.toAddSubgroup)
+
 lemma map_addSubgroupOf_eq_of_le {H K : StableAddSubgroup A B} (h : H ≤ K) :
     (H.addSubgroupOf K).map K.subtype (fun _ _ ↦ rfl) = H := by
   rw [addSubgroupOf_map_subtype, inf_eq_left.2 h]
+
 @[simp] lemma addSubgroupOf_self (H : StableAddSubgroup A B) : H.addSubgroupOf H = ⊤ :=
   toAddSubgroup_injective (AddSubgroup.addSubgroupOf_self H.toAddSubgroup)
 
@@ -595,12 +681,15 @@ end SMul
 
 instance normal_bot [SMulZeroClass A B] : (⊥ : StableAddSubgroup A B).Normal := by
   rw [normal_iff, toAddSubgroup_bot]; infer_instance
+
 lemma map_sup [DistribSMul A B] [DistribSMul A C] (f : B →+ C)
     (hf : ∀ (a : A) (b : B), f (a • b) = a • f b) (H K : StableAddSubgroup A B) :
     (H ⊔ K).map f hf = H.map f hf ⊔ K.map f hf := (gc_map_comap f hf).l_sup
+
 lemma map_iSup [DistribSMul A B] [DistribSMul A C] {ι : Sort*} (f : B →+ C)
     (hf : ∀ (a : A) (b : B), f (a • b) = a • f b) (H : ι → StableAddSubgroup A B) :
     (⨆ i, H i).map f hf = ⨆ i, (H i).map f hf := (gc_map_comap f hf).l_iSup
+
 @[simp] lemma map_bot [SMulZeroClass A B] [SMulZeroClass A C] (f : B →+ C)
     (hf : ∀ (a : A) (b : B), f (a • b) = a • f b) :
     (⊥ : StableAddSubgroup A B).map f hf = ⊥ := (gc_map_comap f hf).l_bot
@@ -752,8 +841,10 @@ def OperatorGroup.StableAddSubgroup.toSubmodule (H : StableAddSubgroup R M) : Su
 
 @[simp] lemma OperatorGroup.StableAddSubgroup.toSubmodule_coe (H : StableAddSubgroup R M) :
     (H.toSubmodule : Set M) = H := rfl
+
 @[simp] lemma OperatorGroup.StableAddSubgroup.mem_toSubmodule {H : StableAddSubgroup R M} {x : M} :
     x ∈ H.toSubmodule ↔ x ∈ H := Iff.rfl
+
 @[simp] lemma OperatorGroup.StableAddSubgroup.toSubmodule_toAddSubgroup
     (H : StableAddSubgroup R M) : H.toSubmodule.toAddSubgroup = H.toAddSubgroup := rfl
 
@@ -767,8 +858,10 @@ def Submodule.toStableAddSubgroup (P : Submodule R M) : StableAddSubgroup R M wh
 
 @[simp] lemma Submodule.toStableAddSubgroup_coe (P : Submodule R M) :
     (P.toStableAddSubgroup : Set M) = P := rfl
+
 @[simp] lemma Submodule.mem_toStableAddSubgroup {P : Submodule R M} {x : M} :
     x ∈ P.toStableAddSubgroup ↔ x ∈ P := Iff.rfl
+
 @[simp] lemma Submodule.toStableAddSubgroup_toAddSubgroup (P : Submodule R M) :
     P.toStableAddSubgroup.toAddSubgroup = P.toAddSubgroup := rfl
 

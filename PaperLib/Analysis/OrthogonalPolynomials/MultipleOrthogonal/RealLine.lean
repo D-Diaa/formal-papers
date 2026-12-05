@@ -69,6 +69,7 @@ def moprlMomentMatrix (M : Fin r → (R[X] →ₗ[R] R)) (n : Fin r → ℕ) :
 theorem moprlMomentMatrix_def (M : Fin r → (R[X] →ₗ[R] R)) (n : Fin r → ℕ) :
     moprlMomentMatrix M n = Matrix.of fun row col ↦
       let jp := finSigmaFinEquiv.symm row; M jp.1 (X ^ (col.1 + jp.2.1)) := rfl
+
 @[simp, grind =] theorem moprlMomentMatrix_apply (M : Fin r → (R[X] →ₗ[R] R)) (n : Fin r → ℕ)
     (row col : Fin (∑ j : Fin r, n j)) :
     moprlMomentMatrix M n row col =
@@ -121,11 +122,14 @@ def IsMoprlNormal (M : Fin r → (R[X] →ₗ[R] R)) (n : Fin r → ℕ) : Prop 
 
 theorem isMoprlNormal_def (M : Fin r → (R[X] →ₗ[R] R)) (n : Fin r → ℕ) :
     IsMoprlNormal M n = ((moprlMomentMatrix M n).det ≠ 0) := rfl
+
 @[simp, grind =] theorem isMoprlNormal_iff {M : Fin r → (R[X] →ₗ[R] R)} {n : Fin r → ℕ} :
     IsMoprlNormal M n ↔ (moprlMomentMatrix M n).det ≠ 0 := Iff.rfl
+
 /-- Over any nontrivial commutative ring, the zero multi-index `0` is normal. -/
 theorem isMoprlNormal_zero [Nontrivial R] (M : Fin r → (R[X] →ₗ[R] R)) : IsMoprlNormal M 0 := by
   simp
+
 /-- Normality at `Pi.single k m` reduces to nonvanishing of `(hankelMatrix (M k) m).det`. -/
 theorem isMoprlNormal_single_iff (M : Fin r → (R[X] →ₗ[R] R)) (k : Fin r) (m : ℕ) :
     IsMoprlNormal M (Pi.single k m) ↔ (hankelMatrix (M k) m).det ≠ 0 := by
@@ -136,8 +140,10 @@ def IsMoprlPerfect (M : Fin r → (R[X] →ₗ[R] R)) : Prop := ∀ n : Fin r �
 
 theorem isMoprlPerfect_def (M : Fin r → (R[X] →ₗ[R] R)) :
     IsMoprlPerfect M = ∀ n : Fin r → ℕ, IsMoprlNormal M n := rfl
+
 @[simp, grind =] theorem isMoprlPerfect_iff {M : Fin r → (R[X] →ₗ[R] R)} :
     IsMoprlPerfect M ↔ ∀ n : Fin r → ℕ, IsMoprlNormal M n := Iff.rfl
+
 /-- Every marginal functional `M k` of a perfect system is quasi-definite. -/
 theorem IsMoprlPerfect.isQuasiDefinite {M : Fin r → (R[X] →ₗ[R] R)} (hM : IsMoprlPerfect M)
     (k : Fin r) : IsQuasiDefinite (M k) :=
@@ -150,6 +156,7 @@ theorem isMoprlPerfect_fin_one_iff (M : Fin 1 → (R[X] →ₗ[R] R)) :
     rw [show n = Pi.single 0 (n 0) by ext i; rw [Subsingleton.elim i 0]; simp,
       isMoprlNormal_single_iff]
     exact hQ.det_ne_zero (n 0)⟩
+
 /-- A functional `L : R[X] →ₗ[R] R` is quasi-definite iff `fun _ : Fin 1 ↦ L` is perfect. -/
 theorem isQuasiDefinite_iff_isMoprlPerfect (L : R[X] →ₗ[R] R) :
     IsQuasiDefinite L ↔ IsMoprlPerfect (fun _ : Fin 1 ↦ L) :=
@@ -181,23 +188,28 @@ variable {K : Type*} [Field K] {r : ℕ}
 private lemma sum_add_single (n : Fin r → ℕ) (j : Fin r) :
     ∑ i : Fin r, (n + (Pi.single j 1 : Fin r → ℕ)) i = ∑ i : Fin r, n i + 1 := by
   simp only [Pi.add_apply]; rw [Finset.sum_add_distrib, Fintype.sum_pi_single' j 1]
+
 private lemma sub_add_single_cancel {n : Fin r → ℕ} {j : Fin r} (hj : 1 ≤ n j) :
     n - (Pi.single j 1 : Fin r → ℕ) + (Pi.single j 1 : Fin r → ℕ) = n := by
   ext i; by_cases hij : i = j
   · subst hij; simp [Nat.sub_add_cancel hj]
   · simp [hij]
+
 private lemma sum_sub_single {n : Fin r → ℕ} {j : Fin r} (hj : 1 ≤ n j) :
     ∑ i : Fin r, (n - (Pi.single j 1 : Fin r → ℕ)) i = ∑ i : Fin r, n i - 1 := by
   have hs := sum_add_single (n - (Pi.single j 1 : Fin r → ℕ)) j
   rw [sub_add_single_cancel hj] at hs; omega
+
 private lemma apply_C_mul_mul (L : K[X] →ₗ[K] K) (c : K) (p q : K[X]) :
     L (C c * p * q) = c * L (p * q) := by
   rw [mul_assoc, ← smul_eq_C_mul, map_smul, smul_eq_mul]
+
 private lemma degree_lt_succ_iff {p : K[X]} {N : ℕ} :
     p.degree < ((N + 1 : ℕ) : WithBot ℕ) ↔ p.degree ≤ (N : WithBot ℕ) := by
   rw [degree_lt_iff_coeff_zero, degree_le_iff_coeff_zero]
   exact ⟨fun h m hm ↦ h m (by have := Nat.cast_lt.mp hm; omega),
     fun h m hm ↦ h m (Nat.cast_lt.mpr (by omega))⟩
+
 private lemma degree_sub_C_mul_X_pow_lt {p : K[X]} {d : ℕ} (hp : p.degree ≤ (d : WithBot ℕ)) :
     (p - C (p.coeff d) * X ^ d).degree < (d : WithBot ℕ) := by
   rw [degree_lt_iff_coeff_zero]; intro m hm
@@ -206,22 +218,26 @@ private lemma degree_sub_C_mul_X_pow_lt {p : K[X]} {d : ℕ} (hp : p.degree ≤ 
   · simp
   · rw [coeff_eq_zero_of_degree_lt (hp.trans_lt (Nat.cast_lt.mpr hgt)),
       ite_eq_right (by omega), sub_zero]
+
 private lemma eq_sum_fin_of_degree_lt {p : K[X]} {N : ℕ} (hp : p.degree < (N : WithBot ℕ)) :
     p = ∑ col : Fin N, C (p.coeff col.1) * X ^ col.1 := by
   by_cases hp0 : p = 0
   · simp [hp0]
   · rw [Fin.sum_univ_eq_sum_range (fun i ↦ C (p.coeff i) * X ^ i) N]
     exact as_sum_range_C_mul_X_pow' p ((natDegree_lt_iff_degree_lt hp0).mpr hp)
+
 private lemma coeff_sum_fin_lt {N : ℕ} (v : Fin N → K) (col : Fin N) :
     (∑ i : Fin N, C (v i) * X ^ i.1).coeff col.1 = v col := by
   simp only [finsetSum_coeff, coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_eq_single col (fun i _ hne ↦ ite_eq_right fun h ↦ hne (Fin.ext h.symm))
     (fun h ↦ absurd (mem_univ col) h), ite_eq_left rfl]
+
 private lemma poly_sum_fin_ne_zero {N : ℕ} {v : Fin N → K} (hv : v ≠ 0) :
     (∑ col : Fin N, C (v col) * X ^ col.1) ≠ 0 := by
   intro h0; apply hv; ext col
   have hc := congrArg (fun p : K[X] ↦ p.coeff col.1) h0
   rw [coeff_sum_fin_lt, coeff_zero] at hc; exact hc
+
 private lemma moprlMomentMatrix_mulVec_apply (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → ℕ)
     (v : Fin (∑ j : Fin r, n j) → K) (j : Fin r) (p : Fin (n j)) :
     (moprlMomentMatrix M n *ᵥ v) (finSigmaFinEquiv ⟨j, p⟩) =
@@ -237,10 +253,12 @@ def IsMoprlTypeII (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → ℕ) (P : K[
 theorem isMoprlTypeII_def (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → ℕ) (P : K[X]) :
     IsMoprlTypeII M n P = (P.degree ≤ (∑ j : Fin r, n j : ℕ) ∧
       ∀ (j : Fin r) (k : ℕ), k < n j → M j (P * X ^ k) = 0) := rfl
+
 @[simp, grind =] theorem isMoprlTypeII_iff {M : Fin r → (K[X] →ₗ[K] K)} {n : Fin r → ℕ}
     {P : K[X]} :
     IsMoprlTypeII M n P ↔ P.degree ≤ (∑ j : Fin r, n j : ℕ) ∧
       ∀ (j : Fin r) (k : ℕ), k < n j → M j (P * X ^ k) = 0 := Iff.rfl
+
 /-- Any Type II polynomial at `n` is `M j`-orthogonal to all polynomials of degree `< n j`. -/
 theorem IsMoprlTypeII.orthog_of_degree_lt {M : Fin r → (K[X] →ₗ[K] K)} {n : Fin r → ℕ}
     {P : K[X]} (hP : IsMoprlTypeII M n P) (j : Fin r) {q : K[X]} (hq : q.degree < (n j : ℕ)) :
@@ -301,16 +319,20 @@ theorem moprlPoly_def (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → ℕ) :
       C (((moprlMomentMatrix M n)⁻¹ *ᵥ fun row ↦
         let jp := finSigmaFinEquiv.symm row
         M jp.1 (X ^ (∑ i : Fin r, n i + jp.2.1))) col) * X ^ col.1 := rfl
+
 @[simp, grind =] theorem moprlPoly_zero (M : Fin r → (K[X] →ₗ[K] K)) : moprlPoly M 0 = 1 := by
   simp [moprlPoly_def]
+
 /-- Every `moprlPoly M n` is monic. -/
 theorem moprlPoly_monic (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → ℕ) : (moprlPoly M n).Monic := by
   rw [moprlPoly_def]
   exact (monic_X_pow _).sub_of_left (by rw [degree_X_pow]; exact degree_sum_fin_lt _)
+
 @[simp, grind =] theorem moprlPoly_degree (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → ℕ) :
     (moprlPoly M n).degree = (∑ j : Fin r, n j : ℕ) := by
   rw [moprlPoly_def, degree_sub_eq_left_of_degree_lt, degree_X_pow]
   rw [degree_X_pow]; exact degree_sum_fin_lt _
+
 @[simp, grind =] theorem moprlPoly_natDegree (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → ℕ) :
     (moprlPoly M n).natDegree = ∑ j : Fin r, n j :=
   natDegree_eq_of_degree_eq_some (moprlPoly_degree M n)
@@ -490,6 +512,7 @@ def IsMoprlTypeI (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → ℕ) (A : Fin
 theorem isMoprlTypeI_def (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → ℕ) (A : Fin r → K[X]) :
     IsMoprlTypeI M n A = ((∀ j : Fin r, (A j).degree < (n j : WithBot ℕ)) ∧
       ∀ k : ℕ, k + 2 ≤ ∑ j : Fin r, n j → ∑ j : Fin r, M j (A j * X ^ k) = 0) := rfl
+
 @[simp, grind =] theorem isMoprlTypeI_iff {M : Fin r → (K[X] →ₗ[K] K)} {n : Fin r → ℕ}
     {A : Fin r → K[X]} :
     IsMoprlTypeI M n A ↔ (∀ j : Fin r, (A j).degree < (n j : WithBot ℕ)) ∧
@@ -519,6 +542,7 @@ theorem moprlTypeI_def (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → ℕ) :
       C ((((moprlMomentMatrix M n)ᵀ)⁻¹ *ᵥ
         fun col : Fin (∑ i : Fin r, n i) ↦ if col.1 + 1 = ∑ i : Fin r, n i then 1 else 0)
           (finSigmaFinEquiv ⟨j, q⟩)) * X ^ q.1 := rfl
+
 @[simp, grind =] theorem moprlTypeI_zero (M : Fin r → (K[X] →ₗ[K] K)) : moprlTypeI M 0 = 0 := by
   ext j; simp [moprlTypeI_def]
 
@@ -526,8 +550,10 @@ private lemma moprlTypeI_apply_eq_zero_of_eq_zero (M : Fin r → (K[X] →ₗ[K]
     {j : Fin r} (hj : n j = 0) : moprlTypeI M n j = 0 := by
   have : IsEmpty (Fin (n j)) := by rw [hj]; infer_instance
   rw [moprlTypeI_def]; exact Finset.sum_of_isEmpty _
+
 private lemma moprlTypeI_degree_lt (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → ℕ) (j : Fin r) :
     (moprlTypeI M n j).degree < (n j : WithBot ℕ) := degree_sum_fin_lt _
+
 private lemma moprlTypeI_sum_X_pow_col {M : Fin r → (K[X] →ₗ[K] K)} {n : Fin r → ℕ}
     (hn : IsMoprlNormal M n) (col : Fin (∑ i : Fin r, n i)) :
     ∑ j : Fin r, M j (moprlTypeI M n j * X ^ col.1) =
@@ -675,10 +701,12 @@ theorem moprlRecurrenceA_def (M : Fin r → (K[X] →ₗ[K] K)) (n : Fin r → �
     moprlRecurrenceA M n j = if n j = 0 then 0
       else M j (moprlPoly M n * X ^ (n j)) /
         M j (moprlPoly M (n - Pi.single j 1) * X ^ (n j - 1)) := rfl
+
 /-- Vanishing of `moprlRecurrenceA M n j` when `n j = 0`. -/
 theorem moprlRecurrenceA_of_eq_zero (M : Fin r → (K[X] →ₗ[K] K)) {n : Fin r → ℕ}
     {j : Fin r} (hj : n j = 0) : moprlRecurrenceA M n j = 0 := by
   rw [moprlRecurrenceA_def, ite_eq_left hj]
+
 /-- Moment-ratio expression for `moprlRecurrenceA M n j` when `1 ≤ n j`. -/
 theorem moprlRecurrenceA_of_one_le (M : Fin r → (K[X] →ₗ[K] K)) {n : Fin r → ℕ}
     {j : Fin r} (hj : 1 ≤ n j) :
@@ -915,12 +943,15 @@ def realMomentFunctional (γ : Measure ℝ) : ℂ[X] →ₗ[ℂ] ℂ :=
 
 theorem realMomentFunctional_def (γ : Measure ℝ) :
     realMomentFunctional γ = momentFunctional (fun k ↦ ∫ x : ℝ, (x : ℂ) ^ k ∂γ) := rfl
+
 @[simp, grind =] theorem realMomentFunctional_X_pow (γ : Measure ℝ) (k : ℕ) :
     realMomentFunctional γ (Polynomial.X ^ k) = ∫ x : ℝ, (x : ℂ) ^ k ∂γ :=
   PaperLib.Polynomial.momentFunctional_X_pow _ k
+
 @[simp, grind =] theorem realMomentFunctional_C (γ : Measure ℝ) (c : ℂ) :
     realMomentFunctional γ (Polynomial.C c) = c * (γ.real Set.univ : ℂ) := by
   rw [realMomentFunctional_def, PaperLib.Polynomial.momentFunctional_C]; simp
+
 @[simp, grind =] theorem realMomentFunctional_one (γ : Measure ℝ) :
     realMomentFunctional γ 1 = (γ.real Set.univ : ℂ) := by
   rw [← Polynomial.C_1, realMomentFunctional_C, one_mul]
@@ -1106,6 +1137,7 @@ namespace MeasureTheory
 
 private def mapRealCLM (L : ℂ →L[ℝ] ℝ) (P : ℂ[X]) : ℝ[X] :=
   ∑ i ∈ P.support, Polynomial.monomial i (L (P.coeff i))
+
 private lemma coeff_mapRealCLM (L : ℂ →L[ℝ] ℝ) (P : ℂ[X]) (m : ℕ) :
     (mapRealCLM L P).coeff m = L (P.coeff m) := by
   dsimp [mapRealCLM]; rw [Polynomial.finsetSum_coeff]
@@ -1115,6 +1147,7 @@ private lemma coeff_mapRealCLM (L : ℂ →L[ℝ] ℝ) (P : ℂ[X]) (m : ℕ) :
       ite_eq_left rfl]
   · rw [Finset.sum_eq_zero fun i hi ↦ ite_eq_right fun (h : i = m) ↦ hm (h ▸ hi),
       Polynomial.notMem_support_iff.mp hm, map_zero]
+
 private lemma eval_mapRealCLM (L : ℂ →L[ℝ] ℝ) (P : ℂ[X]) (x : ℝ) :
     (mapRealCLM L P).eval x = L (P.eval (x : ℂ)) := by
   have hdegL : (mapRealCLM L P).natDegree < P.natDegree + 1 :=

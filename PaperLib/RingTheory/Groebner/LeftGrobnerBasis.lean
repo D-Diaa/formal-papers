@@ -100,6 +100,7 @@ lemma isLeftGrobnerBasis_def (I : Submodule (FreeStarPoly R g) (MatrixNCPoly R �
 lemma IsLeftGrobnerBasis.subset {I : Submodule (FreeStarPoly R g) (MatrixNCPoly R ν ℓ g)}
     {G : Set (MatrixNCPoly R ν ℓ g)} (hG : IsLeftGrobnerBasis I G) :
     G ⊆ (I : Set (MatrixNCPoly R ν ℓ g)) := hG.1
+
 /-- For a left Gröbner basis $\mathcal{G}$ of $I$,
 $\mathrm{Span}_{R\langle x, x^* \rangle}(\iota_R(\mathrm{lm}(\mathcal{G}))) =
 \mathrm{Span}_{R\langle x, x^* \rangle}(\iota_R(\mathrm{lm}(I)))$. -/
@@ -224,11 +225,13 @@ lemma isReducedLeftGrobnerBasis_def (I : Submodule (FreeStarPoly R g) (MatrixNCP
 lemma IsReducedLeftGrobnerBasis.isLeftGrobnerBasis
     {I : Submodule (FreeStarPoly R g) (MatrixNCPoly R ν ℓ g)} {G : Set (MatrixNCPoly R ν ℓ g)}
     (hG : IsReducedLeftGrobnerBasis I G) : IsLeftGrobnerBasis I G := hG.1
+
 /-- Every element of a reduced left Gröbner basis is monic. -/
 lemma IsReducedLeftGrobnerBasis.isMonic
     {I : Submodule (FreeStarPoly R g) (MatrixNCPoly R ν ℓ g)} {G : Set (MatrixNCPoly R ν ℓ g)}
     (hG : IsReducedLeftGrobnerBasis I G) {g₀ : MatrixNCPoly R ν ℓ g} (hg₀ : g₀ ∈ G) :
     g₀.IsMonic := hG.2.1 g₀ hg₀
+
 /-- Every element of a reduced left Gröbner basis is nonzero. -/
 lemma IsReducedLeftGrobnerBasis.ne_zero
     {I : Submodule (FreeStarPoly R g) (MatrixNCPoly R ν ℓ g)} {G : Set (MatrixNCPoly R ν ℓ g)}
@@ -726,6 +729,7 @@ lemma reducedLeftGrobnerBasis_offDiagTwoGenSubmodule_eq (R : Type*) [Ring R] [No
 /-- Concrete witness over $\mathbb{Z}$: `offDiagTwoGenSubmodule ℤ` is nonzero. -/
 lemma offDiagTwoGenSubmodule_int_ne_bot : offDiagTwoGenSubmodule ℤ ≠ ⊥ :=
   offDiagTwoGenSubmodule_ne_bot ℤ
+
 /-- Concrete witness over $\mathbb{Z}$: `offDiagTwoGenSubmodule ℤ` is proper. -/
 lemma offDiagTwoGenSubmodule_int_ne_top : offDiagTwoGenSubmodule ℤ ≠ ⊤ :=
   offDiagTwoGenSubmodule_ne_top ℤ

@@ -62,6 +62,7 @@ private lemma prod_one_sub_bounds {ι : Type*} (A : Finset ι) {u : ι → ℝ}
     have hP_nn := Finset.prod_nonneg fun i hi ↦ sub_nonneg.mpr (huA₁ i hi)
     have hS_nn := Finset.sum_nonneg huA₀; rw [Finset.prod_insert ha, Finset.sum_insert ha]
     exact ⟨⟨by nlinarith, by nlinarith⟩, ⟨by nlinarith, by nlinarith⟩⟩
+
 private lemma summable_norm_of_summable_sum_sq {d : Type*} [Fintype d] {γ : (d → ℤ) → ℂ}
     (hγ₂ : Summable fun k : d → ℤ ↦ (∑ i : d, ((k i).natAbs : ℝ)) ^ 2 * ‖γ k‖) :
     Summable fun k : d → ℤ ↦ ‖γ k‖ := by
@@ -75,6 +76,7 @@ private lemma summable_norm_of_summable_sum_sq {d : Type*} [Fintype d] {γ : (d 
   have hsq1 : (1 : ℝ) ≤ (∑ i : d, ((k i).natAbs : ℝ)) ^ 2 := by nlinarith
   rw [Real.norm_of_nonneg (norm_nonneg _)]
   simpa only [one_mul] using mul_le_mul_of_nonneg_right hsq1 (norm_nonneg (γ k))
+
 private lemma summable_coord_natAbs_of_summable_sum_sq {d : Type*} [Fintype d] {γ : (d → ℤ) → ℂ}
     (hγ₂ : Summable fun k : d → ℤ ↦ (∑ i : d, ((k i).natAbs : ℝ)) ^ 2 * ‖γ k‖) (i : d) :
     Summable fun k : d → ℤ ↦ ((k i).natAbs : ℝ) * ‖γ k‖ := by
@@ -85,6 +87,7 @@ private lemma summable_coord_natAbs_of_summable_sum_sq {d : Type*} [Fintype d] {
   · rw [← h0]; simp only [Nat.cast_zero, zero_mul]; positivity
   · have h1 := (show (1 : ℝ) ≤ (k i).natAbs by exact_mod_cast hpos).trans hle
     exact mul_le_mul_of_nonneg_right (by nlinarith) (norm_nonneg _)
+
 private lemma norm_tsum_fourier_le {d : Type*} [Fintype d] {c : (d → ℤ) → ℂ} {u : (d → ℤ) → ℝ}
     (hu : Summable u) (hcu : ∀ k, ‖c k‖ ≤ u k) (x : UnitAddTorus d) :
     ‖∑' k : d → ℤ, c k * mFourier (-k) x‖ ≤ ∑' k : d → ℤ, u k := by
@@ -92,6 +95,7 @@ private lemma norm_tsum_fourier_le {d : Type*} [Fintype d] {c : (d → ℤ) → 
     rw [norm_mul, norm_mFourier_apply, mul_one]; exact hcu k
   have hs := Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hterm hu
   exact (norm_tsum_le_tsum_norm hs).trans (hs.tsum_le_tsum hterm hu)
+
 private lemma summable_fourier_of_le_one {d : Type*} [Fintype d] {w : (d → ℤ) → ℂ}
     (hw : ∀ k, ‖w k‖ ≤ 1) {γ : (d → ℤ) → ℂ} (hγ : Summable fun k ↦ ‖γ k‖) (x : UnitAddTorus d) :
     Summable fun k : d → ℤ ↦ w k * γ k * mFourier (-k) x :=
@@ -106,6 +110,7 @@ variable {d : Type*} [Fintype d]
 /-- For every bandwidth tuple `N : d → ℕ` and lag `k : d → ℤ`, `0 ≤ 1 - mBartlettWeight N k`. -/
 theorem one_sub_mBartlettWeight_nonneg (N : d → ℕ) (k : d → ℤ) :
     0 ≤ 1 - mBartlettWeight N k := sub_nonneg.mpr (mBartlettWeight_le_one N k)
+
 /-- **Global first-order upper bound**: `1 - mBartlettWeight N k ≤ ∑ i, |k i| / N i`. -/
 theorem one_sub_mBartlettWeight_le_sum {N : d → ℕ} (hN : ∀ i, 0 < N i) (k : d → ℤ) :
     1 - mBartlettWeight N k ≤ ∑ i : d, ((k i).natAbs : ℝ) / (N i : ℝ) := by
@@ -124,6 +129,7 @@ theorem one_sub_mBartlettWeight_le_sum {N : d → ℕ} (hN : ∀ i, 0 < N i) (k 
 theorem mBartlettWeight_sub_one_add_sum_nonneg {N : d → ℕ} (hN : ∀ i, 0 < N i) (k : d → ℤ) :
     0 ≤ (mBartlettWeight N k - 1) + ∑ i : d, ((k i).natAbs : ℝ) / (N i : ℝ) := by
   linarith [one_sub_mBartlettWeight_le_sum hN k]
+
 /-- **Global quadratic remainder bound**:
 `(mBartlettWeight N k - 1) + ∑ i, |k i| / N i ≤ (∑ i, |k i| / N i) ^ 2`. -/
 theorem mBartlettWeight_sub_one_add_sum_le_sq {N : d → ℕ} (hN : ∀ i, 0 < N i) (k : d → ℤ) :
@@ -151,6 +157,7 @@ variable {d : Type*} [Fintype d]
 /-- **Spectral density Fourier series** `f(x) = ∑' k, γ k * mFourier (-k) x` on `UnitAddTorus d`. -/
 def spectralDensitySeries (γ : (d → ℤ) → ℂ) (x : UnitAddTorus d) : ℂ :=
   ∑' k : d → ℤ, γ k * mFourier (-k) x
+
 /-- Definitional unfolding of `spectralDensitySeries`. -/
 theorem spectralDensitySeries_def (γ : (d → ℤ) → ℂ) (x : UnitAddTorus d) :
     spectralDensitySeries γ x = ∑' k : d → ℤ, γ k * mFourier (-k) x := by rfl
@@ -163,6 +170,7 @@ theorem spectralDensitySeries_def (γ : (d → ℤ) → ℂ) (x : UnitAddTorus d
 theorem continuous_spectralDensitySeries {γ : (d → ℤ) → ℂ} (hγ : Summable fun k ↦ ‖γ k‖) :
     Continuous (spectralDensitySeries γ) :=
   continuous_tsum (fun k ↦ by fun_prop) hγ fun k x ↦ by rw [norm_mul, norm_mFourier_apply, mul_one]
+
 /-- When `∑' k, ‖γ k‖ < ∞`, `γ k = ∫ y, mFourier k y * spectralDensitySeries γ y` for all `k`. -/
 theorem integral_mFourier_mul_spectralDensitySeries {γ : (d → ℤ) → ℂ} (hγ : Summable fun k ↦ ‖γ k‖)
     (k : d → ℤ) : ∫ y : UnitAddTorus d, mFourier k y * spectralDensitySeries γ y = γ k := by
@@ -213,6 +221,7 @@ theorem norm_isotropicEdgeBiasCoeff_le {γ : (d → ℤ) → ℂ}
     ‖isotropicEdgeBiasCoeff γ x‖ ≤ ∑' k : d → ℤ, (∑ i : d, ((k i).natAbs : ℝ)) * ‖γ k‖ := by
   rw [isotropicEdgeBiasCoeff_def, norm_neg]
   exact norm_tsum_fourier_le hγ₁ (fun k ↦ by rw [norm_mul, Complex.norm_natCast, Nat.cast_sum]) x
+
 private lemma norm_weighted_sub_spectralDensitySeries_le {w : (d → ℤ) → ℂ} (hw : ∀ k, ‖w k‖ ≤ 1)
     {γ : (d → ℤ) → ℂ} (hγ : Summable fun k ↦ ‖γ k‖) {u : d → (d → ℤ) → ℝ}
     (hu : ∀ i, Summable (u i)) (hwu : ∀ k, ‖w k - 1‖ * ‖γ k‖ ≤ ∑ i : d, u i k)
@@ -477,6 +486,7 @@ theorem productProfileTaper_def (φ : ℝ → ℝ) (N : d → ℕ) (s : d → �
 @[simp, grind =] theorem productProfileTaper_const_one (N : d → ℕ) (s : d → ℤ) :
     productProfileTaper (fun _ ↦ 1) N s = 1 := by
   simp [productProfileTaper_def, coordProfileTaper_def]
+
 private lemma taperAutocorr_productProfileTaper_eq_prod (φ : ℝ → ℝ) (N : d → ℕ) (k : d → ℤ) :
     taperAutocorr (spatialBox N) (productProfileTaper φ N) k =
       ((∏ i : d, (∑ m ∈ Finset.range (N i), coordProfileTaper φ (N i) (m : ℤ) ^ 2)⁻¹ *
@@ -524,6 +534,7 @@ private lemma taperAutocorr_productProfileTaper_eq_prod (φ : ℝ → ℝ) (N : 
       rw [map_one, one_mul, mul_one, productProfileTaper_def, productProfileTaper_def, map_prod,
         ← Finset.prod_mul_distrib]
       exact Finset.prod_congr rfl fun i _ ↦ by simp [Complex.conj_ofReal, Complex.ofReal_mul]).symm
+
 private lemma coord_autocorr_bounds {φ : ℝ → ℝ} (hφ_nonneg : ∀ t, 0 ≤ φ t)
     (hφ_le_zero : ∀ t ≤ 0, φ t = 0) (hφ_one_le : ∀ t, 1 ≤ t → φ t = 0)
     {L : ℝ} (hφ_lip : ∀ t s, |φ t - φ s| ≤ L * |t - s|) {c₀ : ℝ} (hc₀ : 0 < c₀) {N : ℕ}
@@ -586,6 +597,7 @@ private lemma coord_autocorr_bounds {φ : ℝ → ℝ} (hφ_nonneg : ∀ t, 0 �
 theorem taperAutocorr_productProfileTaper_im_eq_zero (φ : ℝ → ℝ) (N : d → ℕ) (k : d → ℤ) :
     (taperAutocorr (spatialBox N) (productProfileTaper φ N) k).im = 0 := by
   rw [taperAutocorr_productProfileTaper_eq_prod, Complex.ofReal_im]
+
 /-- For nonnegative `φ`, `taperAutocorr (spatialBox N) (productProfileTaper φ N) k` has
 nonnegative real part. -/
 theorem taperAutocorr_productProfileTaper_re_nonneg {φ : ℝ → ℝ} (hφ_nonneg : ∀ t, 0 ≤ φ t)
@@ -595,6 +607,7 @@ theorem taperAutocorr_productProfileTaper_re_nonneg {φ : ℝ → ℝ} (hφ_nonn
   exact Finset.prod_nonneg fun i _ ↦ mul_nonneg
     (inv_nonneg.mpr (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
     (Finset.sum_nonneg fun _ _ ↦ mul_nonneg (hφ_nonneg _) (hφ_nonneg _))
+
 /-- `1 - (taperAutocorr (spatialBox N) (productProfileTaper φ N) k).re` is always nonnegative. -/
 theorem one_sub_re_taperAutocorr_productProfileTaper_nonneg (φ : ℝ → ℝ) (N : d → ℕ) (k : d → ℤ) :
     0 ≤ 1 - (taperAutocorr (spatialBox N) (productProfileTaper φ N) k).re := by
@@ -842,6 +855,7 @@ def movingAvgCov {m : ℕ} [NeZero m] (k : Fin m → ℤ) : ℂ :=
 /-- Definitional unfolding of `movingAvgCov`. -/
 theorem movingAvgCov_def {m : ℕ} [NeZero m] (k : Fin m → ℤ) : movingAvgCov k =
     if k = 0 then 5 / 4 else if k = Pi.single 0 1 ∨ k = -Pi.single 0 1 then 1 / 2 else 0 := by rfl
+
 private lemma movingAvgField_properties {m : ℕ} [NeZero m] :
     Nontrivial (UnitAddTorus (Fin m)) ∧ isotropicEdgeBiasCoeff (movingAvgCov (m := m)) 0 = -1 ∧
       (∀ s t : Fin m → ℤ, Integrable (fun ω ↦ movingAvgField s ω * conj (movingAvgField t ω))

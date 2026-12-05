@@ -216,7 +216,9 @@ def voigtPair2 (a : Fin 3) : Fin 2 × Fin 2 :=
   | 2 => (0, 1)
 
 theorem voigtPair2_zero : voigtPair2 0 = (0, 0) := by rfl
+
 theorem voigtPair2_one : voigtPair2 1 = (1, 1) := by rfl
+
 theorem voigtPair2_two : voigtPair2 2 = (0, 1) := by rfl
 
 /-- Extracts the `3 × 3` Voigt matrix of a fourth-order tensor `C : FourthOrderTensor (Fin 2)`
@@ -232,20 +234,28 @@ theorem voigtFromTensor2D_def (C : Elasticity.FourthOrderTensor (Fin 2)) :
 
 @[simp, grind =] theorem voigtFromTensor2D_apply_00 (C : Elasticity.FourthOrderTensor (Fin 2)) :
     voigtFromTensor2D C 0 0 = C 0 0 0 0 := by rfl
+
 @[simp, grind =] theorem voigtFromTensor2D_apply_01 (C : Elasticity.FourthOrderTensor (Fin 2)) :
     voigtFromTensor2D C 0 1 = C 0 0 1 1 := by rfl
+
 @[simp, grind =] theorem voigtFromTensor2D_apply_02 (C : Elasticity.FourthOrderTensor (Fin 2)) :
     voigtFromTensor2D C 0 2 = C 0 0 0 1 := by rfl
+
 @[simp, grind =] theorem voigtFromTensor2D_apply_10 (C : Elasticity.FourthOrderTensor (Fin 2)) :
     voigtFromTensor2D C 1 0 = C 1 1 0 0 := by rfl
+
 @[simp, grind =] theorem voigtFromTensor2D_apply_11 (C : Elasticity.FourthOrderTensor (Fin 2)) :
     voigtFromTensor2D C 1 1 = C 1 1 1 1 := by rfl
+
 @[simp, grind =] theorem voigtFromTensor2D_apply_12 (C : Elasticity.FourthOrderTensor (Fin 2)) :
     voigtFromTensor2D C 1 2 = C 1 1 0 1 := by rfl
+
 @[simp, grind =] theorem voigtFromTensor2D_apply_20 (C : Elasticity.FourthOrderTensor (Fin 2)) :
     voigtFromTensor2D C 2 0 = C 0 1 0 0 := by rfl
+
 @[simp, grind =] theorem voigtFromTensor2D_apply_21 (C : Elasticity.FourthOrderTensor (Fin 2)) :
     voigtFromTensor2D C 2 1 = C 0 1 1 1 := by rfl
+
 @[simp, grind =] theorem voigtFromTensor2D_apply_22 (C : Elasticity.FourthOrderTensor (Fin 2)) :
     voigtFromTensor2D C 2 2 = C 0 1 0 1 := by rfl
 
@@ -314,8 +324,11 @@ def voigtPad4 (v : Fin 3 → ℝ) : Fin 4 → ℝ :=
 theorem voigtPad4_def (v : Fin 3 → ℝ) : voigtPad4 v = ![v 0, v 1, v 2, 0] := by rfl
 
 @[simp, grind =] theorem voigtPad4_zero_apply (v : Fin 3 → ℝ) : voigtPad4 v 0 = v 0 := by rfl
+
 @[simp, grind =] theorem voigtPad4_one_apply (v : Fin 3 → ℝ) : voigtPad4 v 1 = v 1 := by rfl
+
 @[simp, grind =] theorem voigtPad4_two_apply (v : Fin 3 → ℝ) : voigtPad4 v 2 = v 2 := by rfl
+
 @[simp, grind =] theorem voigtPad4_three_apply (v : Fin 3 → ℝ) : voigtPad4 v 3 = 0 := by rfl
 
 @[simp, grind =] theorem voigtPad4_zero : voigtPad4 (0 : Fin 3 → ℝ) = 0 := by
@@ -344,10 +357,13 @@ theorem voigtPad4Complex_def (v : Fin 3 → ℂ) :
 
 @[simp, grind =] theorem voigtPad4Complex_zero_apply (v : Fin 3 → ℂ) :
     voigtPad4Complex v 0 = v 0 := by rfl
+
 @[simp, grind =] theorem voigtPad4Complex_one_apply (v : Fin 3 → ℂ) :
     voigtPad4Complex v 1 = v 1 := by rfl
+
 @[simp, grind =] theorem voigtPad4Complex_two_apply (v : Fin 3 → ℂ) :
     voigtPad4Complex v 2 = v 2 := by rfl
+
 @[simp, grind =] theorem voigtPad4Complex_three_apply (v : Fin 3 → ℂ) :
     voigtPad4Complex v 3 = 0 := by rfl
 

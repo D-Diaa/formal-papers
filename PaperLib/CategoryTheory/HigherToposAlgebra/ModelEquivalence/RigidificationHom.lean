@@ -571,6 +571,7 @@ noncomputable def pinchedAdj : pinchedLeft.{u} ⊣ pinchedRight.{u} :=
     pinchedRightIsoRestrictedULiftYoneda.{u}
 
 instance instJbrU24 : pinchedLeft.{u}.IsLeftAdjoint := pinchedAdj.{u}.isLeftAdjoint
+
 instance instJbrU25 : PreservesColimitsOfSize.{u, u} pinchedLeft.{u} :=
   pinchedAdj.{u}.leftAdjoint_preservesColimits
 

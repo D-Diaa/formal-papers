@@ -87,33 +87,46 @@ variable {k R M : Type*} [CommSemiring k] [Ring R] [Algebra k R] [AddCommMonoid 
 /-- `toFinsupp` is injective on `ShiftDiffOp act`. -/
 theorem toFinsupp_injective : Function.Injective (toFinsupp : ShiftDiffOp act → M →₀ R) :=
   fun ⟨_⟩ ⟨_⟩ h ↦ congrArg ofFinsupp h
+
 @[simp] theorem toFinsupp_inj {a b : ShiftDiffOp act} : a.toFinsupp = b.toFinsupp ↔ a = b :=
   toFinsupp_injective.eq_iff
+
 @[simp] theorem ofFinsupp_toFinsupp (a : ShiftDiffOp act) : ofFinsupp a.toFinsupp = a := rfl
+
 @[simp] theorem toFinsupp_ofFinsupp (f : M →₀ R) :
     (ofFinsupp f : ShiftDiffOp act).toFinsupp = f := rfl
 
 /-- Zero operator in `ShiftDiffOp act`. -/
 instance : Zero (ShiftDiffOp act) := ⟨⟨0⟩⟩
+
 /-- Addition of difference operators in `ShiftDiffOp act`. -/
 instance : Add (ShiftDiffOp act) := ⟨fun a b ↦ ⟨a.toFinsupp + b.toFinsupp⟩⟩
+
 /-- Negation of a difference operator in `ShiftDiffOp act`. -/
 instance : Neg (ShiftDiffOp act) := ⟨fun a ↦ ⟨-a.toFinsupp⟩⟩
+
 /-- Subtraction of difference operators in `ShiftDiffOp act`. -/
 instance : Sub (ShiftDiffOp act) := ⟨fun a b ↦ ⟨a.toFinsupp - b.toFinsupp⟩⟩
+
 /-- Natural number scalar multiplication on `ShiftDiffOp act`. -/
 instance : SMul ℕ (ShiftDiffOp act) := ⟨fun n a ↦ ⟨n • a.toFinsupp⟩⟩
+
 /-- Integer scalar multiplication on `ShiftDiffOp act`. -/
 instance : SMul ℤ (ShiftDiffOp act) := ⟨fun z a ↦ ⟨z • a.toFinsupp⟩⟩
+
 /-- Base scalar multiplication by `k` on `ShiftDiffOp act`. -/
 instance : SMul k (ShiftDiffOp act) := ⟨fun c a ↦ ⟨c • a.toFinsupp⟩⟩
 
 @[simp, grind =] theorem toFinsupp_zero : (0 : ShiftDiffOp act).toFinsupp = 0 := rfl
+
 @[simp, grind =] theorem toFinsupp_add (a b : ShiftDiffOp act) :
     (a + b).toFinsupp = a.toFinsupp + b.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_neg (a : ShiftDiffOp act) : (-a).toFinsupp = -a.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_sub (a b : ShiftDiffOp act) :
     (a - b).toFinsupp = a.toFinsupp - b.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_smul (c : k) (a : ShiftDiffOp act) :
     (c • a).toFinsupp = c • a.toFinsupp := rfl
 
@@ -144,17 +157,22 @@ theorem single_def (m : M) (r : R) : (single m r : ShiftDiffOp act) = ⟨Finsupp
 
 @[simp, grind =] theorem toFinsupp_single (m : M) (r : R) :
     (single m r : ShiftDiffOp act).toFinsupp = Finsupp.single m r := rfl
+
 @[simp, grind =] theorem single_zero (m : M) : (single m (0 : R) : ShiftDiffOp act) = 0 :=
   toFinsupp_injective (Finsupp.single_zero m)
+
 @[simp, grind =] theorem single_add (m : M) (r₁ r₂ : R) :
     (single m (r₁ + r₂) : ShiftDiffOp act) = single m r₁ + single m r₂ :=
   toFinsupp_injective (Finsupp.single_add m r₁ r₂)
+
 @[simp, grind =] theorem single_neg (m : M) (r : R) :
     (single m (-r) : ShiftDiffOp act) = -single m r :=
   toFinsupp_injective (Finsupp.single_neg m r)
+
 @[simp, grind =] theorem single_sub (m : M) (r₁ r₂ : R) :
     (single m (r₁ - r₂) : ShiftDiffOp act) = single m r₁ - single m r₂ :=
   toFinsupp_injective (Finsupp.single_sub m r₁ r₂)
+
 @[simp, grind =] theorem smul_single (c : k) (m : M) (r : R) :
     c • (single m r : ShiftDiffOp act) = single m (c • r) :=
   toFinsupp_injective (Finsupp.smul_single c m r)
@@ -200,6 +218,7 @@ variable {k R M : Type*} [CommSemiring k] [Ring R] [Algebra k R] [AddCommMonoid 
 
 /-- Identity operator `1 = single 0 1` in `ShiftDiffOp act`. -/
 instance : One (ShiftDiffOp act) := ⟨single 0 1⟩
+
 /-- Skewed multiplication in `ShiftDiffOp act`. -/
 instance : Mul (ShiftDiffOp act) :=
   ⟨fun a b ↦ a.toFinsupp.sum fun m₁ r₁ ↦
@@ -207,12 +226,14 @@ instance : Mul (ShiftDiffOp act) :=
 
 /-- Definitional unfolding of `1 : ShiftDiffOp act`. -/
 theorem one_def : (1 : ShiftDiffOp act) = single 0 1 := rfl
+
 /-- Definitional unfolding of multiplication on `ShiftDiffOp act`. -/
 theorem mul_def (a b : ShiftDiffOp act) :
     a * b = a.toFinsupp.sum fun m₁ r₁ ↦
       b.toFinsupp.sum fun m₂ r₂ ↦ single (m₁ + m₂) (r₁ * act (Multiplicative.ofAdd m₁) r₂) := rfl
 
 @[simp, grind =] theorem toFinsupp_one : (1 : ShiftDiffOp act).toFinsupp = Finsupp.single 0 1 := rfl
+
 @[simp, grind =] theorem single_zero_one : (single (0 : M) (1 : R) : ShiftDiffOp act) = 1 := rfl
 
 @[simp, grind =]
@@ -304,7 +325,9 @@ theorem C_def (r : R) : (C r : ShiftDiffOp act) = single 0 r := rfl
 
 @[simp, grind =] theorem toFinsupp_C (r : R) :
     (C r : ShiftDiffOp act).toFinsupp = Finsupp.single 0 r := rfl
+
 @[simp] theorem C_inj {r₁ r₂ : R} : (C r₁ : ShiftDiffOp act) = C r₂ ↔ r₁ = r₂ := single_inj 0
+
 @[simp] theorem C_eq_zero {r : R} : (C r : ShiftDiffOp act) = 0 ↔ r = 0 := single_eq_zero 0
 
 /-- `algebraMap` into `ShiftDiffOp act` factors through `C` and `algebraMap k R`. -/
@@ -320,16 +343,21 @@ theorem shiftOp_def (m : M) : (shiftOp m : ShiftDiffOp act) = single m 1 := rfl
 
 @[simp, grind =] theorem toFinsupp_shiftOp (m : M) :
     (shiftOp m : ShiftDiffOp act).toFinsupp = Finsupp.single m 1 := rfl
+
 @[simp, grind =] theorem shiftOp_zero : (shiftOp (0 : M) : ShiftDiffOp act) = 1 := rfl
+
 @[simp, grind =] theorem shiftOp_mul_shiftOp (m₁ m₂ : M) :
     (shiftOp m₁ : ShiftDiffOp act) * shiftOp m₂ = shiftOp (m₁ + m₂) := by simp [shiftOp_def]
+
 @[simp, grind =] theorem shiftOp_pow (m : M) (n : ℕ) :
     (shiftOp m : ShiftDiffOp act) ^ n = shiftOp (n • m) := by
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ, ih, shiftOp_mul_shiftOp, succ_nsmul]
+
 @[simp, grind =] theorem C_mul_shiftOp (r : R) (m : M) :
     (C r : ShiftDiffOp act) * shiftOp m = single m r := by simp [C_def, shiftOp_def]
+
 @[simp, grind =] theorem shiftOp_mul_C (m : M) (r : R) :
     (shiftOp m : ShiftDiffOp act) * C r = single m (act (Multiplicative.ofAdd m) r) := by
   simp [C_def, shiftOp_def]
@@ -390,17 +418,21 @@ def evalHom : ShiftDiffOp act →ₐ[k] (R →ₗ[k] R) where
 /-- Definitional expansion of `evalHom`. -/
 theorem evalHom_def (a : ShiftDiffOp act) : evalHom a = a.toFinsupp.sum fun m r ↦
     (LinearMap.mulLeft k r).comp (act (Multiplicative.ofAdd m)).toLinearMap := rfl
+
 /-- Pointwise evaluation formula for `evalHom a f`. -/
 theorem evalHom_apply (a : ShiftDiffOp act) (f : R) :
     evalHom a f = a.toFinsupp.sum fun m r ↦ r * act (Multiplicative.ofAdd m) f := by
   change (a.toFinsupp.sum fun m r ↦
     (LinearMap.mulLeft k r).comp (act (Multiplicative.ofAdd m)).toLinearMap) f = _
   rw [Finsupp.sum, LinearMap.sum_apply]; rfl
+
 @[simp, grind =] theorem evalHom_single (m : M) (r f : R) :
     evalHom (single m r : ShiftDiffOp act) f = r * act (Multiplicative.ofAdd m) f := by
   rw [evalHom_apply, toFinsupp_single, Finsupp.sum_single_index (zero_mul _)]
+
 @[simp, grind =] theorem evalHom_C (r f : R) : evalHom (C r : ShiftDiffOp act) f = r * f := by
   rw [C_def, evalHom_single, ofAdd_zero, map_one, AlgHom.one_apply]
+
 @[simp, grind =] theorem evalHom_shiftOp (m : M) (f : R) :
     evalHom (shiftOp m : ShiftDiffOp act) f = act (Multiplicative.ofAdd m) f := by
   rw [shiftOp_def, evalHom_single, one_mul]

@@ -68,15 +68,19 @@ variable {𝕜 X : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup X] 
 /-- **Banach Neumann continuous linear equivalence** $1 - G \colon X \simeq_L X$ for $\|G\| < 1$. -/
 def oneSubCLE (G : X →L[𝕜] X) (hG : ‖G‖ < 1) : X ≃L[𝕜] X :=
   ContinuousLinearEquiv.unitsEquiv 𝕜 X (Units.oneSub G hG)
+
 /-- Definitional formula for `ContinuousLinearMap.oneSubCLE`. -/
 lemma oneSubCLE_def (G : X →L[𝕜] X) (hG : ‖G‖ < 1) :
     oneSubCLE G hG = ContinuousLinearEquiv.unitsEquiv 𝕜 X (Units.oneSub G hG) := by rfl
+
 /-- Pointwise evaluation of `ContinuousLinearMap.oneSubCLE`. -/
 @[simp, grind =] theorem oneSubCLE_apply (G : X →L[𝕜] X) (hG : ‖G‖ < 1) (x : X) :
     oneSubCLE G hG x = x - G x := by rfl
+
 /-- Underlying continuous linear map of `ContinuousLinearMap.oneSubCLE` equals $1 - G$. -/
 @[simp, grind =] theorem coe_oneSubCLE (G : X →L[𝕜] X) (hG : ‖G‖ < 1) :
     (oneSubCLE G hG : X →L[𝕜] X) = 1 - G := by rfl
+
 /-- At $G = 0$, `ContinuousLinearMap.oneSubCLE` is the identity equivalence. -/
 @[simp] theorem oneSubCLE_zero :
     oneSubCLE (0 : X →L[𝕜] X) (by simp) = ContinuousLinearEquiv.refl 𝕜 X := by ext x; simp
@@ -111,24 +115,31 @@ namespace MeasureTheory
 section CausalHalfLineExt
 /-- Causal half-line extension $g_+(s) = \mathbf{1}_{[0, \infty)}(s)\,g(s)$. -/
 def causalHalfLineExt (g : ℝ → ℝ) : ℝ → ℝ := (Ici (0 : ℝ)).indicator g
+
 /-- Definitional formula for `MeasureTheory.causalHalfLineExt`. -/
 lemma causalHalfLineExt_def (g : ℝ → ℝ) : causalHalfLineExt g = (Ici (0 : ℝ)).indicator g := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.causalHalfLineExt`. -/
 @[simp, grind =] theorem causalHalfLineExt_apply (g : ℝ → ℝ) (s : ℝ) :
     causalHalfLineExt g s = if 0 ≤ s then g s else 0 := by
   by_cases hs : 0 ≤ s <;> simp [causalHalfLineExt_def, hs]
+
 /-- On $[0, \infty)$, `MeasureTheory.causalHalfLineExt` agrees with $g$. -/
 theorem causalHalfLineExt_of_nonneg (g : ℝ → ℝ) {s : ℝ} (hs : 0 ≤ s) :
     causalHalfLineExt g s = g s := by simp [hs]
+
 /-- On $(-\infty, 0)$, `MeasureTheory.causalHalfLineExt` vanishes. -/
 theorem causalHalfLineExt_of_neg (g : ℝ → ℝ) {s : ℝ} (hs : s < 0) :
     causalHalfLineExt g s = 0 := by simp [not_le.mpr hs]
+
 /-- The causal half-line extension of the zero function is zero. -/
 @[simp] theorem causalHalfLineExt_zero : causalHalfLineExt 0 = 0 := by ext s; simp
+
 /-- Absolute value commutes with `MeasureTheory.causalHalfLineExt`. -/
 theorem abs_causalHalfLineExt (g : ℝ → ℝ) (s : ℝ) :
     |causalHalfLineExt g s| = causalHalfLineExt (fun t ↦ |g t|) s := by
   by_cases hs : 0 ≤ s <;> simp [hs]
+
 /-- Equivalence of integrability of `causalHalfLineExt` with `IntegrableOn` on $[0, \infty)$. -/
 @[simp] theorem integrable_causalHalfLineExt_iff {g : ℝ → ℝ} :
     Integrable (causalHalfLineExt g) volume ↔ IntegrableOn g (Ici (0 : ℝ)) volume := by
@@ -166,17 +177,22 @@ variable {Y : Type*}
 
 /-- Temporal convolution $(T_K f)(t, y) = \int_{\mathbb{R}} K(s)\,f(t - s, y)\,\mathrm{d}s$. -/
 def temporalConv (K : ℝ → ℝ) (f : ℝ × Y → ℝ) (p : ℝ × Y) : ℝ := ∫ s : ℝ, K s * f (p.1 - s, p.2)
+
 /-- Definitional formula for `MeasureTheory.temporalConv`. -/
 lemma temporalConv_def (K : ℝ → ℝ) (f : ℝ × Y → ℝ) :
     temporalConv K f = fun p ↦ ∫ s : ℝ, K s * f (p.1 - s, p.2) := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.temporalConv`. -/
 @[simp, grind =] theorem temporalConv_apply (K : ℝ → ℝ) (f : ℝ × Y → ℝ) (p : ℝ × Y) :
     temporalConv K f p = ∫ s : ℝ, K s * f (p.1 - s, p.2) := by rfl
+
 /-- Temporal convolution with the zero kernel vanishes identically. -/
 @[simp] theorem temporalConv_zero_left (f : ℝ × Y → ℝ) : temporalConv 0 f = 0 := by ext p; simp
+
 /-- Temporal convolution of the zero space-time function vanishes identically. -/
 @[simp] theorem temporalConv_zero_right (K : ℝ → ℝ) :
     temporalConv K (0 : ℝ × Y → ℝ) = 0 := by ext p; simp
+
 /-- Scalar homogeneity of `MeasureTheory.temporalConv` in the space-time function. -/
 theorem temporalConv_smul_right (c : ℝ) (K : ℝ → ℝ) (f : ℝ × Y → ℝ) :
     temporalConv K (c • f) = c • temporalConv K f := by
@@ -192,20 +208,25 @@ theorem temporalConv_eq_convolution (K : ℝ → ℝ) (f : ℝ × Y → ℝ) (t 
 /-- Spatial-multiplier temporal convolution $(G_{K, b} f)(t, y) = b(y)\,(T_K f)(t, y)$. -/
 def spatialMultiplierTemporalConv (K : ℝ → ℝ) (b : Y → ℝ) (f : ℝ × Y → ℝ) (p : ℝ × Y) : ℝ :=
   b p.2 * temporalConv K f p
+
 /-- Definitional formula for `MeasureTheory.spatialMultiplierTemporalConv`. -/
 lemma spatialMultiplierTemporalConv_def (K : ℝ → ℝ) (b : Y → ℝ) (f : ℝ × Y → ℝ) :
     spatialMultiplierTemporalConv K b f = fun p ↦ b p.2 * temporalConv K f p := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.spatialMultiplierTemporalConv`. -/
 @[simp, grind =] theorem spatialMultiplierTemporalConv_apply (K : ℝ → ℝ) (b : Y → ℝ)
     (f : ℝ × Y → ℝ) (p : ℝ × Y) :
     spatialMultiplierTemporalConv K b f p = b p.2 * temporalConv K f p := by rfl
+
 /-- Spatial-multiplier temporal convolution of the zero function vanishes identically. -/
 @[simp] theorem spatialMultiplierTemporalConv_zero_right (K : ℝ → ℝ) (b : Y → ℝ) :
     spatialMultiplierTemporalConv K b (0 : ℝ × Y → ℝ) = 0 := by ext p; simp
+
 /-- With unit spatial multiplier $b = 1$, `spatialMultiplierTemporalConv` reduces to
 `temporalConv`. -/
 @[simp] theorem spatialMultiplierTemporalConv_one_multiplier (K : ℝ → ℝ) (f : ℝ × Y → ℝ) :
     spatialMultiplierTemporalConv K 1 f = temporalConv K f := by ext p; simp
+
 /-- Scalar homogeneity of `MeasureTheory.spatialMultiplierTemporalConv` in the input function. -/
 theorem spatialMultiplierTemporalConv_smul_right (K : ℝ → ℝ) (b : Y → ℝ) (c : ℝ)
     (f : ℝ × Y → ℝ) :
@@ -246,15 +267,18 @@ measurable, and $\exists M \ge 0$ with $|b| \le M$ $\nu$-a.e. and $M \int_{\math
 def IsContractiveTemporalMultiplier (ν : Measure Y) (K : ℝ → ℝ) (b : Y → ℝ) : Prop :=
   Integrable K volume ∧ AEStronglyMeasurable b ν ∧
     ∃ M : ℝ, 0 ≤ M ∧ (∀ᵐ y ∂ν, |b y| ≤ M) ∧ M * (∫ s : ℝ, |K s|) < 1
+
 /-- Definitional characterization of `MeasureTheory.IsContractiveTemporalMultiplier`. -/
 @[simp, grind =] theorem isContractiveTemporalMultiplier_iff {ν : Measure Y} {K : ℝ → ℝ}
     {b : Y → ℝ} : IsContractiveTemporalMultiplier ν K b ↔
       Integrable K volume ∧ AEStronglyMeasurable b ν ∧
         ∃ M : ℝ, 0 ≤ M ∧ (∀ᵐ y ∂ν, |b y| ≤ M) ∧ M * (∫ s : ℝ, |K s|) < 1 := Iff.rfl
+
 /-- Extract kernel integrability $K \in L^1(\mathbb{R})$ from
 `MeasureTheory.IsContractiveTemporalMultiplier`. -/
 theorem IsContractiveTemporalMultiplier.integrable {ν : Measure Y} {K : ℝ → ℝ} {b : Y → ℝ}
     (h : IsContractiveTemporalMultiplier ν K b) : Integrable K volume := h.1
+
 /-- Extract $\nu$-a.e. strong measurability of the spatial multiplier from
 `MeasureTheory.IsContractiveTemporalMultiplier`. -/
 theorem IsContractiveTemporalMultiplier.aestronglyMeasurable {ν : Measure Y} {K : ℝ → ℝ}
@@ -263,14 +287,17 @@ theorem IsContractiveTemporalMultiplier.aestronglyMeasurable {ν : Measure Y} {K
 /-- Chosen nonnegative essential multiplier bound $M \ge 0$ witnessing contractivity. -/
 def IsContractiveTemporalMultiplier.multiplierBound {ν : Measure Y} {K : ℝ → ℝ} {b : Y → ℝ}
     (h : IsContractiveTemporalMultiplier ν K b) : ℝ := h.2.2.choose
+
 /-- Nonnegativity of the chosen essential multiplier bound `multiplierBound`. -/
 theorem IsContractiveTemporalMultiplier.multiplierBound_nonneg {ν : Measure Y} {K : ℝ → ℝ}
     {b : Y → ℝ} (h : IsContractiveTemporalMultiplier ν K b) : 0 ≤ h.multiplierBound :=
   h.2.2.choose_spec.1
+
 /-- Almost-everywhere bound $|b(y)| \le M$ by `multiplierBound`. -/
 theorem IsContractiveTemporalMultiplier.ae_abs_le_multiplierBound {ν : Measure Y} {K : ℝ → ℝ}
     {b : Y → ℝ} (h : IsContractiveTemporalMultiplier ν K b) :
     ∀ᵐ y ∂ν, |b y| ≤ h.multiplierBound := h.2.2.choose_spec.2.1
+
 /-- Strict contractivity $M \int_{\mathbb{R}} |K(s)|\,\mathrm{d}s < 1$ for `multiplierBound`. -/
 theorem IsContractiveTemporalMultiplier.multiplierBound_mul_integral_abs_lt_one {ν : Measure Y}
     {K : ℝ → ℝ} {b : Y → ℝ} (h : IsContractiveTemporalMultiplier ν K b) :
@@ -509,6 +536,7 @@ def spatialMultiplierTemporalConvL2CLM :
         (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.eLpNorm_lt_top u).ne)
         (eLpNorm_two_spatialMultiplierTemporalConv_le hK hb hM hbM (Lp.aestronglyMeasurable u))
       rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hC_nn] at h_tr
+
 /-- Definitional formula for `MeasureTheory.spatialMultiplierTemporalConvL2CLM`. -/
 lemma spatialMultiplierTemporalConvL2CLM_def (u : Lp ℝ 2 ((volume : Measure ℝ).prod ν)) :
     spatialMultiplierTemporalConvL2CLM hK hb hM hbM u =
@@ -531,16 +559,19 @@ def oneSubSpatialMultiplierTemporalConvCLE (hcontr : M * (∫ s : ℝ, |K s|) < 
     Lp ℝ 2 ((volume : Measure ℝ).prod ν) ≃L[ℝ] Lp ℝ 2 ((volume : Measure ℝ).prod ν) :=
   ContinuousLinearMap.oneSubCLE (spatialMultiplierTemporalConvL2CLM hK hb hM hbM)
     ((norm_spatialMultiplierTemporalConvL2CLM_le hK hb hM hbM).trans_lt hcontr)
+
 /-- Definitional formula for `MeasureTheory.oneSubSpatialMultiplierTemporalConvCLE`. -/
 lemma oneSubSpatialMultiplierTemporalConvCLE_def (hcontr : M * (∫ s : ℝ, |K s|) < 1) :
     oneSubSpatialMultiplierTemporalConvCLE hK hb hM hbM hcontr =
       ContinuousLinearMap.oneSubCLE (spatialMultiplierTemporalConvL2CLM hK hb hM hbM)
         ((norm_spatialMultiplierTemporalConvL2CLM_le hK hb hM hbM).trans_lt hcontr) := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.oneSubSpatialMultiplierTemporalConvCLE`. -/
 @[simp, grind =] theorem oneSubSpatialMultiplierTemporalConvCLE_apply
     (hcontr : M * (∫ s : ℝ, |K s|) < 1) (u : Lp ℝ 2 ((volume : Measure ℝ).prod ν)) :
     oneSubSpatialMultiplierTemporalConvCLE hK hb hM hbM hcontr u =
       u - spatialMultiplierTemporalConvL2CLM hK hb hM hbM u := by rfl
+
 /-- Underlying continuous linear map of `oneSubSpatialMultiplierTemporalConvCLE` equals
 $1 - \mathcal{G}_{K, b}$. -/
 @[simp, grind =] theorem coe_oneSubSpatialMultiplierTemporalConvCLE
@@ -610,6 +641,7 @@ variable {Y : Type*} [MeasurableSpace Y] {ν : Measure Y} [SFinite ν]
 def viscoelasticMemoryL2CLM :
     Lp ℝ 2 ((volume : Measure ℝ).prod ν) →L[ℝ] Lp ℝ 2 ((volume : Measure ℝ).prod ν) :=
   spatialMultiplierTemporalConvL2CLM (integrable_causalHalfLineExt_iff.mpr hg) hb hM hbM
+
 /-- Definitional formula for `MeasureTheory.viscoelasticMemoryL2CLM`. -/
 lemma viscoelasticMemoryL2CLM_def : viscoelasticMemoryL2CLM hg hb hM hbM =
       spatialMultiplierTemporalConvL2CLM (integrable_causalHalfLineExt_iff.mpr hg) hb hM hbM := by
@@ -637,18 +669,21 @@ def oneSubViscoelasticMemoryCLE (hg_nn : 0 ≤ᵐ[volume.restrict (Ici (0 : ℝ)
     Lp ℝ 2 ((volume : Measure ℝ).prod ν) ≃L[ℝ] Lp ℝ 2 ((volume : Measure ℝ).prod ν) :=
   oneSubSpatialMultiplierTemporalConvCLE (integrable_causalHalfLineExt_iff.mpr hg) hb hM hbM
     (by rw [integral_abs_causalHalfLineExt_eq_Ioi hg_nn, mul_comm]; linarith)
+
 /-- Definitional formula for `MeasureTheory.oneSubViscoelasticMemoryCLE`. -/
 lemma oneSubViscoelasticMemoryCLE_def (hg_nn : 0 ≤ᵐ[volume.restrict (Ici (0 : ℝ))] g)
     (hl : 0 < 1 - (∫ s in Ioi (0 : ℝ), g s) * M) :
     oneSubViscoelasticMemoryCLE hg hb hM hbM hg_nn hl =
       oneSubSpatialMultiplierTemporalConvCLE (integrable_causalHalfLineExt_iff.mpr hg) hb hM hbM
         (by rw [integral_abs_causalHalfLineExt_eq_Ioi hg_nn, mul_comm]; linarith) := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.oneSubViscoelasticMemoryCLE`. -/
 @[simp, grind =] theorem oneSubViscoelasticMemoryCLE_apply
     (hg_nn : 0 ≤ᵐ[volume.restrict (Ici (0 : ℝ))] g) (hl : 0 < 1 - (∫ s in Ioi (0 : ℝ), g s) * M)
     (u : Lp ℝ 2 ((volume : Measure ℝ).prod ν)) :
     oneSubViscoelasticMemoryCLE hg hb hM hbM hg_nn hl u =
       u - viscoelasticMemoryL2CLM hg hb hM hbM u := by rfl
+
 /-- Underlying continuous linear map of `oneSubViscoelasticMemoryCLE` equals
 $1 - \mathcal{G}_{g_+, b}$. -/
 @[simp, grind =] theorem coe_oneSubViscoelasticMemoryCLE
@@ -686,8 +721,10 @@ end ViscoelasticMemory
 section ExponentialMemoryThresholds
 /-- Exponential viscoelastic memory kernel $g_\alpha(s) = \alpha e^{-s}$. -/
 def expMemoryKernel (α : ℝ) (s : ℝ) : ℝ := α * Real.exp (-s)
+
 /-- Definitional formula for `MeasureTheory.expMemoryKernel`. -/
 lemma expMemoryKernel_def (α : ℝ) : expMemoryKernel α = fun s ↦ α * Real.exp (-s) := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.expMemoryKernel`. -/
 @[simp, grind =] theorem expMemoryKernel_apply (α : ℝ) (s : ℝ) :
     expMemoryKernel α s = α * Real.exp (-s) := by rfl

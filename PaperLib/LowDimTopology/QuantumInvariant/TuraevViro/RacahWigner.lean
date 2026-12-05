@@ -68,9 +68,11 @@ section Admissibility
 inequalities, has even perimeter `x + y + z`, and obeys `x + y + z + 4 ≤ 2 * r`. -/
 def IsAdmissibleTriple (r x y z : ℕ) : Prop :=
   z ≤ x + y ∧ x ≤ y + z ∧ y ≤ z + x ∧ Even (x + y + z) ∧ x + y + z + 4 ≤ 2 * r
+
 theorem isAdmissibleTriple_def (r x y z : ℕ) :
     IsAdmissibleTriple r x y z ↔
       z ≤ x + y ∧ x ≤ y + z ∧ y ≤ z + x ∧ Even (x + y + z) ∧ x + y + z + 4 ≤ 2 * r := by rfl
+
 /-- Computable decidability of `IsAdmissibleTriple`. -/
 instance instDecidableIsAdmissibleTriple (r x y z : ℕ) : Decidable (IsAdmissibleTriple r x y z) :=
   decidable_of_iff _ (isAdmissibleTriple_def r x y z).symm
@@ -82,45 +84,57 @@ variable {r x y z : ℕ}
     IsAdmissibleTriple r x y z ↔
       z ≤ x + y ∧ x ≤ y + z ∧ y ≤ z + x ∧ Even (x + y + z) ∧ x + y + z ≤ 2 * r - 4 := by
   rw [isAdmissibleTriple_def, show (x + y + z + 4 ≤ 2 * r) ↔ (x + y + z ≤ 2 * r - 4) by omega]
+
 /-- Swapping the first two entries preserves `IsAdmissibleTriple`. -/
 theorem IsAdmissibleTriple.swap12 (h : IsAdmissibleTriple r x y z) : IsAdmissibleTriple r y x z :=
   by simp only [isAdmissibleTriple_def, Nat.even_iff] at h ⊢; omega
+
 /-- Swapping the last two entries preserves `IsAdmissibleTriple`. -/
 theorem IsAdmissibleTriple.swap23 (h : IsAdmissibleTriple r x y z) : IsAdmissibleTriple r x z y :=
   by simp only [isAdmissibleTriple_def, Nat.even_iff] at h ⊢; omega
+
 /-- Swapping the first and third entries preserves `IsAdmissibleTriple`. -/
 theorem IsAdmissibleTriple.swap13 (h : IsAdmissibleTriple r x y z) : IsAdmissibleTriple r z y x :=
   by simp only [isAdmissibleTriple_def, Nat.even_iff] at h ⊢; omega
+
 /-- Cyclic rotation `(x, y, z) ↦ (y, z, x)` preserves `IsAdmissibleTriple`. -/
 theorem IsAdmissibleTriple.rot (h : IsAdmissibleTriple r x y z) : IsAdmissibleTriple r y z x :=
   by simp only [isAdmissibleTriple_def, Nat.even_iff] at h ⊢; omega
+
 /-- Equivalence expressing invariance of `IsAdmissibleTriple` under swapping the first two
 entries. -/
 theorem isAdmissibleTriple_swap12_iff : IsAdmissibleTriple r y x z ↔ IsAdmissibleTriple r x y z :=
   ⟨IsAdmissibleTriple.swap12, IsAdmissibleTriple.swap12⟩
+
 /-- Equivalence expressing invariance of `IsAdmissibleTriple` under swapping the last two
 entries. -/
 theorem isAdmissibleTriple_swap23_iff : IsAdmissibleTriple r x z y ↔ IsAdmissibleTriple r x y z :=
   ⟨IsAdmissibleTriple.swap23, IsAdmissibleTriple.swap23⟩
+
 /-- Equivalence expressing invariance of `IsAdmissibleTriple` under swapping the first and third
 entries. -/
 theorem isAdmissibleTriple_swap13_iff : IsAdmissibleTriple r z y x ↔ IsAdmissibleTriple r x y z :=
   ⟨IsAdmissibleTriple.swap13, IsAdmissibleTriple.swap13⟩
+
 /-- Equivalence expressing cyclic rotation invariance of `IsAdmissibleTriple`. -/
 theorem isAdmissibleTriple_rot_iff : IsAdmissibleTriple r y z x ↔ IsAdmissibleTriple r x y z :=
   ⟨fun h ↦ h.rot.rot, IsAdmissibleTriple.rot⟩
+
 /-- Characterization of an `r`-admissible triple with first entry `0`. -/
 @[grind =] theorem isAdmissibleTriple_zero_left_iff :
     IsAdmissibleTriple r 0 y z ↔ y = z ∧ y + 2 ≤ r := by
   simp only [isAdmissibleTriple_def, Nat.even_iff]; omega
+
 /-- Characterization of an `r`-admissible triple with middle entry `0`. -/
 @[grind =] theorem isAdmissibleTriple_zero_mid_iff :
     IsAdmissibleTriple r x 0 z ↔ x = z ∧ x + 2 ≤ r := by
   rw [isAdmissibleTriple_swap12_iff, isAdmissibleTriple_zero_left_iff]
+
 /-- Characterization of an `r`-admissible triple with third entry `0`. -/
 @[grind =] theorem isAdmissibleTriple_zero_right_iff :
     IsAdmissibleTriple r x y 0 ↔ x = y ∧ x + 2 ≤ r := by
   rw [isAdmissibleTriple_swap13_iff, isAdmissibleTriple_zero_left_iff]; omega
+
 /-- Characterization of an `r`-admissible triple of even colours `(2a, 2b, 2c)`. -/
 @[grind =] theorem isAdmissibleTriple_two_mul_iff {a b c : ℕ} :
     IsAdmissibleTriple r (2 * a) (2 * b) (2 * c) ↔
@@ -132,39 +146,51 @@ namespace IsAdmissibleTriple
 /-- Existence of any `r`-admissible triple forces `2 ≤ r`. -/
 theorem two_le (h : IsAdmissibleTriple r x y z) : 2 ≤ r := by
   rw [isAdmissibleTriple_def] at h; omega
+
 /-- First colour bound `x + 2 ≤ r` for an `r`-admissible triple. -/
 theorem left_add_two_le (h : IsAdmissibleTriple r x y z) : x + 2 ≤ r := by
   rw [isAdmissibleTriple_def] at h; omega
+
 /-- Second colour bound `y + 2 ≤ r` for an `r`-admissible triple. -/
 theorem mid_add_two_le (h : IsAdmissibleTriple r x y z) : y + 2 ≤ r := h.swap12.left_add_two_le
+
 /-- Third colour bound `z + 2 ≤ r` for an `r`-admissible triple. -/
 theorem right_add_two_le (h : IsAdmissibleTriple r x y z) : z + 2 ≤ r := h.swap13.left_add_two_le
+
 /-- Evenness of `x + y - z` for an `r`-admissible triple. -/
 theorem even_add_sub_right (h : IsAdmissibleTriple r x y z) : Even (x + y - z) := by
   simp only [isAdmissibleTriple_def, Nat.even_iff] at h ⊢; omega
+
 /-- Evenness of `y + z - x` for an `r`-admissible triple. -/
 theorem even_add_sub_left (h : IsAdmissibleTriple r x y z) : Even (y + z - x) :=
   h.rot.even_add_sub_right
+
 /-- Evenness of `z + x - y` for an `r`-admissible triple. -/
 theorem even_add_sub_mid (h : IsAdmissibleTriple r x y z) : Even (z + x - y) :=
   h.rot.rot.even_add_sub_right
+
 /-- Exact division identity `2 * ((x + y - z) / 2) = x + y - z` for an `r`-admissible triple. -/
 theorem two_mul_add_sub_div_two (h : IsAdmissibleTriple r x y z) :
     2 * ((x + y - z) / 2) = x + y - z := by
   simp only [isAdmissibleTriple_def, Nat.even_iff] at h; omega
+
 /-- Exact division identity `2 * ((x + y + z) / 2) = x + y + z` for an `r`-admissible triple. -/
 theorem two_mul_sum_div_two (h : IsAdmissibleTriple r x y z) : 2 * ((x + y + z) / 2) = x + y + z :=
   by simp only [isAdmissibleTriple_def, Nat.even_iff] at h; omega
+
 /-- Denominator index bound `(x + y + z) / 2 + 1 < r` for an `r`-admissible triple. -/
 theorem sum_div_two_add_one_lt (h : IsAdmissibleTriple r x y z) : (x + y + z) / 2 + 1 < r := by
   simp only [isAdmissibleTriple_def, Nat.even_iff] at h; omega
+
 /-- Numerator index bound `(x + y - z) / 2 < r` for an `r`-admissible triple. -/
 theorem add_sub_div_two_lt (h : IsAdmissibleTriple r x y z) : (x + y - z) / 2 < r := by
   simp only [isAdmissibleTriple_def, Nat.even_iff] at h; omega
+
 /-- If two entries of an `r`-admissible triple are even, then so is the third. -/
 theorem even_right_of_even_left_of_even_mid (h : IsAdmissibleTriple r x y z) (hx : Even x)
     (hy : Even y) : Even z := by
   simp only [isAdmissibleTriple_def, Nat.even_iff] at h hx hy ⊢; omega
+
 /-- Exact `ℚ`-cast half-spin bridge `(x/2 + y/2 - z/2 : ℚ) = ((x + y - z) / 2 : ℕ)`. -/
 theorem half_add_half_sub_half (h : IsAdmissibleTriple r x y z) :
     (x : ℚ) / 2 + (y : ℚ) / 2 - (z : ℚ) / 2 = (((x + y - z) / 2 : ℕ) : ℚ) := by
@@ -172,6 +198,7 @@ theorem half_add_half_sub_half (h : IsAdmissibleTriple r x y z) :
   have hcast : ((2 * ((x + y - z) / 2) : ℕ) : ℚ) = ((x + y - z : ℕ) : ℚ) :=
     congrArg Nat.cast h.two_mul_add_sub_div_two
   rw [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_sub hle, Nat.cast_add] at hcast; linarith
+
 /-- Exact `ℚ`-cast half-spin bridge `(x/2 + y/2 + z/2 : ℚ) = ((x + y + z) / 2 : ℕ)`. -/
 theorem half_add_half_add_half (h : IsAdmissibleTriple r x y z) :
     (x : ℚ) / 2 + (y : ℚ) / 2 + (z : ℚ) / 2 = (((x + y + z) / 2 : ℕ) : ℚ) := by
@@ -186,13 +213,16 @@ triples `(i, j, k)`, `(k, l, m)`, `(m, n, i)`, and `(j, l, n)` are `r`-admissibl
 def IsAdmissibleTetrahedron (r i j k l m n : ℕ) : Prop :=
   IsAdmissibleTriple r i j k ∧ IsAdmissibleTriple r k l m ∧
     IsAdmissibleTriple r m n i ∧ IsAdmissibleTriple r j l n
+
 theorem isAdmissibleTetrahedron_def (r i j k l m n : ℕ) :
     IsAdmissibleTetrahedron r i j k l m n ↔ IsAdmissibleTriple r i j k ∧
       IsAdmissibleTriple r k l m ∧ IsAdmissibleTriple r m n i ∧ IsAdmissibleTriple r j l n := by rfl
+
 /-- Computable decidability of `IsAdmissibleTetrahedron`. -/
 instance instDecidableIsAdmissibleTetrahedron (r i j k l m n : ℕ) :
     Decidable (IsAdmissibleTetrahedron r i j k l m n) :=
   decidable_of_iff _ (isAdmissibleTetrahedron_def r i j k l m n).symm
+
 @[simp, grind =] theorem isAdmissibleTetrahedron_zeros_iff :
     IsAdmissibleTetrahedron r 0 0 0 0 0 0 ↔ 2 ≤ r := by
   simp [isAdmissibleTetrahedron_def, isAdmissibleTriple_zero_left_iff]
@@ -205,18 +235,21 @@ theorem isAdmissibleTetrahedron_swap23_iff :
   simp only [isAdmissibleTetrahedron_def]
   exact ⟨fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1.swap23, h4, h3.swap12, h2⟩,
     fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1.swap23, h4, h3.swap12, h2⟩⟩
+
 /-- Column-`(1, 3)` invariance of `IsAdmissibleTetrahedron`. -/
 theorem isAdmissibleTetrahedron_swap13_iff :
     IsAdmissibleTetrahedron r k j i n m l ↔ IsAdmissibleTetrahedron r i j k l m n := by
   simp only [isAdmissibleTetrahedron_def]
   exact ⟨fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1.swap13, h3.swap13, h2.swap13, h4.swap23⟩,
     fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1.swap13, h3.swap13, h2.swap13, h4.swap23⟩⟩
+
 /-- Row-flip invariance of `IsAdmissibleTetrahedron` on columns `2` and `3`. -/
 theorem isAdmissibleTetrahedron_flip23_iff :
     IsAdmissibleTetrahedron r i n m l k j ↔ IsAdmissibleTetrahedron r i j k l m n := by
   simp only [isAdmissibleTetrahedron_def]
   exact ⟨fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h3.swap13, h2.swap13, h1.swap13, h4.swap13⟩,
     fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h3.swap13, h2.swap13, h1.swap13, h4.swap13⟩⟩
+
 /-- Column-`(1, 2)` invariance of `IsAdmissibleTetrahedron`. -/
 theorem isAdmissibleTetrahedron_swap12_iff :
     IsAdmissibleTetrahedron r j i k m l n ↔ IsAdmissibleTetrahedron r i j k l m n := by
@@ -227,38 +260,50 @@ theorem isAdmissibleTetrahedron_swap12_iff :
 /-- Lower summation bound `α` for the Racah–Wigner quantum `6j`-symbol. -/
 def racahAlpha (i j k l m n : ℕ) : ℕ :=
   max (max ((i + j + k) / 2) ((i + m + n) / 2)) (max ((j + l + n) / 2) ((k + l + m) / 2))
+
 /-- Upper summation bound `β` for the Racah–Wigner quantum `6j`-symbol. -/
 def racahBeta (i j k l m n : ℕ) : ℕ :=
   min (min ((i + j + l + m) / 2) ((i + k + l + n) / 2)) ((j + k + m + n) / 2)
+
 theorem racahAlpha_def (i j k l m n : ℕ) : racahAlpha i j k l m n =
     max (max ((i + j + k) / 2) ((i + m + n) / 2)) (max ((j + l + n) / 2) ((k + l + m) / 2)) := by
   rfl
+
 theorem racahBeta_def (i j k l m n : ℕ) : racahBeta i j k l m n =
     min (min ((i + j + l + m) / 2) ((i + k + l + n) / 2)) ((j + k + m + n) / 2) := by rfl
+
 @[simp, grind =] theorem racahAlpha_zeros : racahAlpha 0 0 0 0 0 0 = 0 := by rfl
+
 @[simp, grind =] theorem racahBeta_zeros : racahBeta 0 0 0 0 0 0 = 0 := by rfl
 
 /-- Column-`(2, 3)` invariance of `racahAlpha`. -/
 theorem racahAlpha_swap23 (i j k l m n : ℕ) : racahAlpha i k j l n m = racahAlpha i j k l m n := by
   rw [racahAlpha_def, racahAlpha_def]; omega
+
 /-- Column-`(1, 3)` invariance of `racahAlpha`. -/
 theorem racahAlpha_swap13 (i j k l m n : ℕ) : racahAlpha k j i n m l = racahAlpha i j k l m n := by
   rw [racahAlpha_def, racahAlpha_def]; omega
+
 /-- Row-flip invariance of `racahAlpha` on columns `2` and `3`. -/
 theorem racahAlpha_flip23 (i j k l m n : ℕ) : racahAlpha i n m l k j = racahAlpha i j k l m n := by
   rw [racahAlpha_def, racahAlpha_def]; omega
+
 /-- Column-`(1, 2)` invariance of `racahAlpha`. -/
 theorem racahAlpha_swap12 (i j k l m n : ℕ) : racahAlpha j i k m l n = racahAlpha i j k l m n := by
   rw [racahAlpha_def, racahAlpha_def]; omega
+
 /-- Column-`(2, 3)` invariance of `racahBeta`. -/
 theorem racahBeta_swap23 (i j k l m n : ℕ) : racahBeta i k j l n m = racahBeta i j k l m n := by
   rw [racahBeta_def, racahBeta_def]; omega
+
 /-- Column-`(1, 3)` invariance of `racahBeta`. -/
 theorem racahBeta_swap13 (i j k l m n : ℕ) : racahBeta k j i n m l = racahBeta i j k l m n := by
   rw [racahBeta_def, racahBeta_def]; omega
+
 /-- Row-flip invariance of `racahBeta` on columns `2` and `3`. -/
 theorem racahBeta_flip23 (i j k l m n : ℕ) : racahBeta i n m l k j = racahBeta i j k l m n := by
   rw [racahBeta_def, racahBeta_def]; omega
+
 /-- Column-`(1, 2)` invariance of `racahBeta`. -/
 theorem racahBeta_swap12 (i j k l m n : ℕ) : racahBeta j i k m l n = racahBeta i j k l m n := by
   rw [racahBeta_def, racahBeta_def]; omega
@@ -274,21 +319,27 @@ private lemma mem_Icc_racah_bounds
 /-- Lower face bound `(i + j + k) / 2 ≤ z` for `z ∈ [α, β]`. -/
 theorem face_ijk_le_of_mem_Icc (hz : z ∈ Finset.Icc (racahAlpha i j k l m n)
     (racahBeta i j k l m n)) : (i + j + k) / 2 ≤ z := (mem_Icc_racah_bounds hz).1
+
 /-- Lower face bound `(i + m + n) / 2 ≤ z` for `z ∈ [α, β]`. -/
 theorem face_imn_le_of_mem_Icc (hz : z ∈ Finset.Icc (racahAlpha i j k l m n)
     (racahBeta i j k l m n)) : (i + m + n) / 2 ≤ z := (mem_Icc_racah_bounds hz).2.1
+
 /-- Lower face bound `(j + l + n) / 2 ≤ z` for `z ∈ [α, β]`. -/
 theorem face_jln_le_of_mem_Icc (hz : z ∈ Finset.Icc (racahAlpha i j k l m n)
     (racahBeta i j k l m n)) : (j + l + n) / 2 ≤ z := (mem_Icc_racah_bounds hz).2.2.1
+
 /-- Lower face bound `(k + l + m) / 2 ≤ z` for `z ∈ [α, β]`. -/
 theorem face_klm_le_of_mem_Icc (hz : z ∈ Finset.Icc (racahAlpha i j k l m n)
     (racahBeta i j k l m n)) : (k + l + m) / 2 ≤ z := (mem_Icc_racah_bounds hz).2.2.2.1
+
 /-- Upper `4`-cycle bound `z ≤ (i + j + l + m) / 2` for `z ∈ [α, β]`. -/
 theorem le_quad_ijlm_of_mem_Icc (hz : z ∈ Finset.Icc (racahAlpha i j k l m n)
     (racahBeta i j k l m n)) : z ≤ (i + j + l + m) / 2 := (mem_Icc_racah_bounds hz).2.2.2.2.1
+
 /-- Upper `4`-cycle bound `z ≤ (i + k + l + n) / 2` for `z ∈ [α, β]`. -/
 theorem le_quad_ikln_of_mem_Icc (hz : z ∈ Finset.Icc (racahAlpha i j k l m n)
     (racahBeta i j k l m n)) : z ≤ (i + k + l + n) / 2 := (mem_Icc_racah_bounds hz).2.2.2.2.2.1
+
 /-- Upper `4`-cycle bound `z ≤ (j + k + m + n) / 2` for `z ∈ [α, β]`. -/
 theorem le_quad_jkmn_of_mem_Icc (hz : z ∈ Finset.Icc (racahAlpha i j k l m n)
     (racahBeta i j k l m n)) : z ≤ (j + k + m + n) / 2 := (mem_Icc_racah_bounds hz).2.2.2.2.2.2
@@ -298,9 +349,11 @@ namespace IsAdmissibleTetrahedron
 /-- Evenness of the opposite `4`-cycle sum `i + j + l + m` on an admissible tetrahedron. -/
 theorem even_quad_ijlm (h : IsAdmissibleTetrahedron r i j k l m n) : Even (i + j + l + m) := by
   simp only [isAdmissibleTetrahedron_def, isAdmissibleTriple_def, Nat.even_iff] at h ⊢; omega
+
 /-- Evenness of the opposite `4`-cycle sum `i + k + l + n` on an admissible tetrahedron. -/
 theorem even_quad_ikln (h : IsAdmissibleTetrahedron r i j k l m n) : Even (i + k + l + n) :=
   (isAdmissibleTetrahedron_swap23_iff.mpr h).even_quad_ijlm
+
 /-- Evenness of the opposite `4`-cycle sum `j + k + m + n` on an admissible tetrahedron. -/
 theorem even_quad_jkmn (h : IsAdmissibleTetrahedron r i j k l m n) : Even (j + k + m + n) := by
   have h' := (isAdmissibleTetrahedron_swap13_iff.mpr h).even_quad_ijlm
@@ -329,26 +382,32 @@ private lemma mem_Icc_denom_bounds (h : IsAdmissibleTetrahedron r i j k l m n)
 theorem sub_face_ijk_add_two_le (h : IsAdmissibleTetrahedron r i j k l m n)
     (hz : z ∈ Finset.Icc (racahAlpha i j k l m n) (racahBeta i j k l m n)) :
     z - (i + j + k) / 2 + 2 ≤ r := (h.mem_Icc_denom_bounds hz).1.1
+
 /-- Denominator index bound `(z - (i + m + n) / 2) + 2 ≤ r` on an admissible tetrahedron. -/
 theorem sub_face_imn_add_two_le (h : IsAdmissibleTetrahedron r i j k l m n)
     (hz : z ∈ Finset.Icc (racahAlpha i j k l m n) (racahBeta i j k l m n)) :
     z - (i + m + n) / 2 + 2 ≤ r := (h.mem_Icc_denom_bounds hz).1.2.1
+
 /-- Denominator index bound `(z - (j + l + n) / 2) + 2 ≤ r` on an admissible tetrahedron. -/
 theorem sub_face_jln_add_two_le (h : IsAdmissibleTetrahedron r i j k l m n)
     (hz : z ∈ Finset.Icc (racahAlpha i j k l m n) (racahBeta i j k l m n)) :
     z - (j + l + n) / 2 + 2 ≤ r := (h.mem_Icc_denom_bounds hz).1.2.2.1
+
 /-- Denominator index bound `(z - (k + l + m) / 2) + 2 ≤ r` on an admissible tetrahedron. -/
 theorem sub_face_klm_add_two_le (h : IsAdmissibleTetrahedron r i j k l m n)
     (hz : z ∈ Finset.Icc (racahAlpha i j k l m n) (racahBeta i j k l m n)) :
     z - (k + l + m) / 2 + 2 ≤ r := (h.mem_Icc_denom_bounds hz).1.2.2.2
+
 /-- Denominator index bound `((i + j + l + m) / 2 - z) + 2 ≤ r` on an admissible tetrahedron. -/
 theorem quad_ijlm_sub_add_two_le (h : IsAdmissibleTetrahedron r i j k l m n)
     (hz : z ∈ Finset.Icc (racahAlpha i j k l m n) (racahBeta i j k l m n)) :
     (i + j + l + m) / 2 - z + 2 ≤ r := (h.mem_Icc_denom_bounds hz).2.1
+
 /-- Denominator index bound `((i + k + l + n) / 2 - z) + 2 ≤ r` on an admissible tetrahedron. -/
 theorem quad_ikln_sub_add_two_le (h : IsAdmissibleTetrahedron r i j k l m n)
     (hz : z ∈ Finset.Icc (racahAlpha i j k l m n) (racahBeta i j k l m n)) :
     (i + k + l + n) / 2 - z + 2 ≤ r := (h.mem_Icc_denom_bounds hz).2.2.1
+
 /-- Denominator index bound `((j + k + m + n) / 2 - z) + 2 ≤ r` on an admissible tetrahedron. -/
 theorem quad_jkmn_sub_add_two_le (h : IsAdmissibleTetrahedron r i j k l m n)
     (hz : z ∈ Finset.Icc (racahAlpha i j k l m n) (racahBeta i j k l m n)) :
@@ -367,6 +426,7 @@ variable {K : Type*} [Field K] {q : K} {r m : ℕ}
 /-- If `q ^ 2` is a primitive `r`-th root of unity with `2 ≤ r`, then `q ≠ 0`. -/
 theorem ne_zero_of_isPrimitiveRoot_sq (hq : IsPrimitiveRoot (q ^ 2) r) (hr : 2 ≤ r) : q ≠ 0 :=
   pow_ne_zero_iff (by decide : 2 ≠ 0) |>.mp (hq.ne_zero (by omega))
+
 /-- If `q ^ 2` is a primitive `r`-th root of unity with `2 ≤ r`, then `q - q⁻¹ ≠ 0`. -/
 theorem sub_inv_ne_zero_of_isPrimitiveRoot_sq (hq : IsPrimitiveRoot (q ^ 2) r) (hr : 2 ≤ r) :
     q - q⁻¹ ≠ 0 := by
@@ -375,17 +435,21 @@ theorem sub_inv_ne_zero_of_isPrimitiveRoot_sq (hq : IsPrimitiveRoot (q ^ 2) r) (
   calc q ^ 2 = q * q := sq q
     _ = q⁻¹ * q := congrArg (· * q) (sub_eq_zero.mp hsub)
     _ = 1 := inv_mul_cancel₀ hq0
+
 /-- If `q ^ 2` is a primitive `r`-th root of unity, then `q ^ (2 * r) = 1`. -/
 theorem pow_two_mul_eq_one_of_isPrimitiveRoot_sq (hq : IsPrimitiveRoot (q ^ 2) r) :
     q ^ (2 * r) = 1 := by rw [pow_mul]; exact hq.pow_eq_one
+
 /-- If `q ^ 2` is a primitive `r`-th root of unity, then `q ^ r = 1` or `q ^ r = -1`. -/
 theorem pow_eq_one_or_neg_one_of_isPrimitiveRoot_sq (hq : IsPrimitiveRoot (q ^ 2) r) :
     q ^ r = 1 ∨ q ^ r = -1 := by
   refine sq_eq_one_iff.mp ?_; rw [← pow_mul, mul_comm]
   exact pow_two_mul_eq_one_of_isPrimitiveRoot_sq hq
+
 /-- If `q ^ 2` is a primitive `r`-th root of unity with `2 ≤ r`, then `[1]_q = 1`. -/
 theorem quantumInteger_one_of_isPrimitiveRoot_sq (hq : IsPrimitiveRoot (q ^ 2) r) (hr : 2 ≤ r) :
     quantumInteger q 1 = 1 := quantumInteger_one (sub_inv_ne_zero_of_isPrimitiveRoot_sq hq hr)
+
 /-- If `q ^ 2` is a primitive `r`-th root of unity, then `[r]_q = 0`. -/
 theorem quantumInteger_self_of_isPrimitiveRoot_sq (hq : IsPrimitiveRoot (q ^ 2) r) :
     quantumInteger q r = 0 := by
@@ -393,10 +457,12 @@ theorem quantumInteger_self_of_isPrimitiveRoot_sq (hq : IsPrimitiveRoot (q ^ 2) 
   · simp
   · have hq0 : q ≠ 0 := pow_ne_zero_iff (by decide : 2 ≠ 0) |>.mp (hq.ne_zero hr0)
     rw [quantumInteger_eq_zero_iff hq0]; exact_mod_cast pow_two_mul_eq_one_of_isPrimitiveRoot_sq hq
+
 /-- If `q ^ 2` is a primitive `r`-th root of unity and `m < r`, then `[m]_q! ≠ 0`. -/
 theorem quantumFactorial_ne_zero_of_isPrimitiveRoot_sq (hq : IsPrimitiveRoot (q ^ 2) r)
     (hm : m < r) : quantumFactorial q m ≠ 0 :=
   (quantumFactorial_ne_zero_iff_lt hq (by omega)).mpr hm
+
 /-- Reflection identity `[r - k]_q = [k]_q` when `q ≠ 0` and `q ^ r = -1`. -/
 theorem quantumInteger_sub_of_pow_eq_neg_one (hq : q ≠ 0) (hr : q ^ r = -1) (k : ℤ) :
     quantumInteger q ((r : ℤ) - k) = quantumInteger q k := by
@@ -406,6 +472,7 @@ theorem quantumInteger_sub_of_pow_eq_neg_one (hq : q ≠ 0) (hr : q ^ r = -1) (k
     rw [neg_sub, sub_eq_add_neg, zpow_add₀ hq, zpow_neg, zpow_natCast, hr, inv_neg, inv_one,
       mul_neg, mul_one]
   rw [quantumInteger_def, quantumInteger_def, h1, h2, neg_sub_neg]
+
 /-- Reflection identity `[r - k]_q = -[k]_q` when `q ≠ 0` and `q ^ r = 1`. -/
 theorem quantumInteger_sub_of_pow_eq_one (hq : q ≠ 0) (hr : q ^ r = 1) (k : ℤ) :
     quantumInteger q ((r : ℤ) - k) = -quantumInteger q k := by
@@ -423,6 +490,7 @@ section UnitCircleComplex
 theorem inv_eq_conj_of_norm_eq_one {q : ℂ} (hq : ‖q‖ = 1) : q⁻¹ = starRingEnd ℂ q := by
   have hns : Complex.normSq q = 1 := by rw [Complex.normSq_eq_norm_sq, hq, one_pow]
   rw [Complex.inv_def, hns, inv_one, Complex.ofReal_one, mul_one]
+
 /-- Every complex `m`-th root of unity (`0 < m`) has norm `1`. -/
 theorem norm_eq_one_of_pow_eq_one {q : ℂ} {m : ℕ} (hq : q ^ m = 1) (hm : 0 < m) : ‖q‖ = 1 := by
   refine pow_eq_one_iff_of_nonneg (norm_nonneg q) hm.ne' |>.mp ?_; rw [← norm_pow, hq, norm_one]
@@ -432,15 +500,18 @@ theorem quantumInteger_im_eq_zero_of_norm_eq_one {q : ℂ} (hq : ‖q‖ = 1) (n
     (quantumInteger q n).im = 0 := by
   rw [← Complex.conj_eq_iff_im, RingHom.map_quantumInteger, ← inv_eq_conj_of_norm_eq_one hq,
     quantumInteger_inv]
+
 /-- Quantum integers at `‖q‖ = 1` equal the `ℂ`-cast of their real part. -/
 theorem ofReal_re_quantumInteger_of_norm_eq_one {q : ℂ} (hq : ‖q‖ = 1) (n : ℤ) :
     ((quantumInteger q n).re : ℂ) = quantumInteger q n :=
   Complex.ext rfl (quantumInteger_im_eq_zero_of_norm_eq_one hq n).symm
+
 /-- Quantum factorials at `‖q‖ = 1` have vanishing imaginary part. -/
 theorem quantumFactorial_im_eq_zero_of_norm_eq_one {q : ℂ} (hq : ‖q‖ = 1) (k : ℕ) :
     (quantumFactorial q k).im = 0 := by
   rw [← Complex.conj_eq_iff_im, RingHom.map_quantumFactorial, ← inv_eq_conj_of_norm_eq_one hq,
     quantumFactorial_inv]
+
 /-- Quantum factorials at `‖q‖ = 1` equal the `ℂ`-cast of their real part. -/
 theorem ofReal_re_quantumFactorial_of_norm_eq_one {q : ℂ} (hq : ‖q‖ = 1) (k : ℕ) :
     ((quantumFactorial q k).re : ℂ) = quantumFactorial q k :=
@@ -450,14 +521,17 @@ theorem ofReal_re_quantumFactorial_of_norm_eq_one {q : ℂ} (hq : ‖q‖ = 1) (
 theorem quantumInteger_im_eq_zero_of_pow_eq_one {q : ℂ} {m : ℕ} (hq : q ^ m = 1) (hm : 0 < m)
     (n : ℤ) : (quantumInteger q n).im = 0 :=
   quantumInteger_im_eq_zero_of_norm_eq_one (norm_eq_one_of_pow_eq_one hq hm) n
+
 /-- Quantum integers at a complex root of unity equal the `ℂ`-cast of their real part. -/
 theorem ofReal_re_quantumInteger_of_pow_eq_one {q : ℂ} {m : ℕ} (hq : q ^ m = 1) (hm : 0 < m)
     (n : ℤ) : ((quantumInteger q n).re : ℂ) = quantumInteger q n :=
   ofReal_re_quantumInteger_of_norm_eq_one (norm_eq_one_of_pow_eq_one hq hm) n
+
 /-- Quantum factorials at a complex root of unity have zero imaginary part. -/
 theorem quantumFactorial_im_eq_zero_of_pow_eq_one {q : ℂ} {m : ℕ} (hq : q ^ m = 1) (hm : 0 < m)
     (k : ℕ) : (quantumFactorial q k).im = 0 :=
   quantumFactorial_im_eq_zero_of_norm_eq_one (norm_eq_one_of_pow_eq_one hq hm) k
+
 /-- Quantum factorials at a complex root of unity equal the `ℂ`-cast of their real part. -/
 theorem ofReal_re_quantumFactorial_of_pow_eq_one {q : ℂ} {m : ℕ} (hq : q ^ m = 1) (hm : 0 < m)
     (k : ℕ) : ((quantumFactorial q k).re : ℂ) = quantumFactorial q k :=
@@ -468,23 +542,28 @@ noncomputable def turaevViroRoot (r : ℕ) : ℂ := Complex.exp (Real.pi * Compl
 
 theorem turaevViroRoot_def (r : ℕ) : turaevViroRoot r = Complex.exp (Real.pi * Complex.I / r) := by
   rfl
+
 @[simp, grind =] theorem norm_turaevViroRoot (r : ℕ) : ‖turaevViroRoot r‖ = 1 := by
   rw [turaevViroRoot_def, show (Real.pi : ℂ) * Complex.I / r = ((Real.pi / r : ℝ) : ℂ) * Complex.I
     by push_cast; ring]
   exact Complex.norm_exp_ofReal_mul_I (Real.pi / r)
+
 /-- For `2 ≤ r`, `(turaevViroRoot r) ^ r = -1`. -/
 theorem turaevViroRoot_pow_self {r : ℕ} (hr : 2 ≤ r) : turaevViroRoot r ^ r = -1 := by
   have hr0 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   rw [turaevViroRoot_def, ← Complex.exp_nat_mul, mul_div_cancel₀ _ hr0, Complex.exp_pi_mul_I]
+
 /-- For `2 ≤ r`, `turaevViroRoot r` is a primitive `(2 * r)`-th root of unity. -/
 theorem isPrimitiveRoot_turaevViroRoot {r : ℕ} (hr : 2 ≤ r) :
     IsPrimitiveRoot (turaevViroRoot r) (2 * r) := by
   have hprim := Complex.isPrimitiveRoot_exp (2 * r) (by omega)
   rwa [show (2 : ℂ) * Real.pi * Complex.I / ((2 * r : ℕ) : ℂ) = Real.pi * Complex.I / r by
     push_cast; field_simp, ← turaevViroRoot_def] at hprim
+
 /-- For `2 ≤ r`, `(turaevViroRoot r) ^ (2 * r) = 1`. -/
 theorem turaevViroRoot_pow_two_mul {r : ℕ} (hr : 2 ≤ r) : turaevViroRoot r ^ (2 * r) = 1 :=
   (isPrimitiveRoot_turaevViroRoot hr).pow_eq_one
+
 /-- For `2 ≤ r`, `(turaevViroRoot r) ^ 2` is a primitive `r`-th root of unity. -/
 theorem isPrimitiveRoot_turaevViroRoot_sq {r : ℕ} (hr : 2 ≤ r) :
     IsPrimitiveRoot (turaevViroRoot r ^ 2) r := by
@@ -492,6 +571,7 @@ theorem isPrimitiveRoot_turaevViroRoot_sq {r : ℕ} (hr : 2 ≤ r) :
   have heq : turaevViroRoot r ^ 2 = Complex.exp (2 * Real.pi * Complex.I / r) := by
     rw [turaevViroRoot_def, ← Complex.exp_nat_mul]; congr 1; push_cast; ring
   rwa [← heq] at hprim
+
 /-- For `2 ≤ r`, `turaevViroRoot r - (turaevViroRoot r)⁻¹ ≠ 0`. -/
 theorem sub_inv_ne_zero_turaevViroRoot {r : ℕ} (hr : 2 ≤ r) :
     turaevViroRoot r - (turaevViroRoot r)⁻¹ ≠ 0 :=
@@ -534,14 +614,18 @@ noncomputable def realComplexSqrt (x : ℝ) : ℂ :=
 theorem realComplexSqrt_def (x : ℝ) :
     realComplexSqrt x = if 0 ≤ x then (Real.sqrt x : ℂ) else Complex.I * (Real.sqrt (-x) : ℂ) := by
   rfl
+
 @[simp, grind =] theorem realComplexSqrt_of_nonneg {x : ℝ} (hx : 0 ≤ x) :
     realComplexSqrt x = (Real.sqrt x : ℂ) := by simp [realComplexSqrt_def, hx]
+
 /-- Evaluation of `realComplexSqrt` on negative real numbers. -/
 theorem realComplexSqrt_of_neg {x : ℝ} (hx : x < 0) :
     realComplexSqrt x = Complex.I * (Real.sqrt (-x) : ℂ) := by
   simp [realComplexSqrt_def, not_le.mpr hx]
+
 /-- `realComplexSqrt 0 = 0`. -/
 @[grind =] theorem realComplexSqrt_zero : realComplexSqrt 0 = 0 := by simp
+
 /-- `realComplexSqrt 1 = 1`. -/
 @[grind =] theorem realComplexSqrt_one : realComplexSqrt 1 = 1 := by simp
 
@@ -551,11 +635,13 @@ theorem realComplexSqrt_of_neg {x : ℝ} (hx : x < 0) :
   · rw [realComplexSqrt_of_nonneg hx, ← Complex.ofReal_pow, Real.sq_sqrt hx]
   · rw [realComplexSqrt_of_neg (not_le.mp hx), mul_pow, Complex.I_sq, ← Complex.ofReal_pow,
       Real.sq_sqrt (by linarith), Complex.ofReal_neg]; ring
+
 /-- Multiplicativity of `realComplexSqrt` on nonnegative real numbers. -/
 theorem realComplexSqrt_mul_of_nonneg {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     realComplexSqrt (x * y) = realComplexSqrt x * realComplexSqrt y := by
   rw [realComplexSqrt_of_nonneg (mul_nonneg hx hy), realComplexSqrt_of_nonneg hx,
     realComplexSqrt_of_nonneg hy, ← Complex.ofReal_mul, Real.sqrt_mul hx]
+
 /-- Division compatibility of `realComplexSqrt` on nonnegative real numbers. -/
 theorem realComplexSqrt_div_of_nonneg {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     realComplexSqrt (x / y) = realComplexSqrt x / realComplexSqrt y := by
@@ -572,16 +658,21 @@ variable {M : Type*} [CommMonoidWithZero M]
 
 /-- Factorwise square root `∏_{j=0}^{m-1} s(j + 1)` of `[m]_q!` associated with `s : ℕ → M`. -/
 def quantumFactorialSqrt (s : ℕ → M) (m : ℕ) : M := ∏ j ∈ Finset.range m, s (j + 1)
+
 theorem quantumFactorialSqrt_def (s : ℕ → M) (m : ℕ) :
     quantumFactorialSqrt s m = ∏ j ∈ Finset.range m, s (j + 1) := by rfl
+
 @[simp, grind =] theorem quantumFactorialSqrt_zero (s : ℕ → M) : quantumFactorialSqrt s 0 = 1 := by
   simp [quantumFactorialSqrt_def]
+
 @[simp, grind =] theorem quantumFactorialSqrt_one (s : ℕ → M) : quantumFactorialSqrt s 1 = s 1 := by
   simp [quantumFactorialSqrt_def]
+
 /-- Multiplicative step `quantumFactorialSqrt s (m + 1) = quantumFactorialSqrt s m * s (m + 1)`. -/
 theorem quantumFactorialSqrt_succ (s : ℕ → M) (m : ℕ) :
     quantumFactorialSqrt s (m + 1) = quantumFactorialSqrt s m * s (m + 1) := by
   simp [quantumFactorialSqrt_def, Finset.prod_range_succ]
+
 /-- `quantumFactorialSqrt s m` is nonzero whenever `s k ≠ 0` for `1 ≤ k ≤ m`. -/
 theorem quantumFactorialSqrt_ne_zero [Nontrivial M] [NoZeroDivisors M] {s : ℕ → M} {m : ℕ}
     (hs : ∀ k, 0 < k → k ≤ m → s k ≠ 0) : quantumFactorialSqrt s m ≠ 0 := by
@@ -597,13 +688,17 @@ variable {K : Type*} [Field K]
 
 /-- The `i`-th Turaev–Viro colour weight `w_i = (-1)^i [i + 1]_q` over a field `K`. -/
 noncomputable def turaevViroWeight (q : K) (i : ℕ) : K := (-1) ^ i * quantumInteger q (i + 1)
+
 theorem turaevViroWeight_def (q : K) (i : ℕ) :
     turaevViroWeight q i = (-1) ^ i * quantumInteger q (i + 1) := by rfl
+
 @[simp, grind =] theorem turaevViroWeight_zero (q : K) :
     turaevViroWeight q 0 = quantumInteger q 1 := by simp [turaevViroWeight_def]
+
 @[simp, grind =] theorem turaevViroWeight_two_mul (q : K) (a : ℕ) :
     turaevViroWeight q (2 * a) = quantumInteger q (2 * (a : ℤ) + 1) := by
   rw [turaevViroWeight_def, pow_mul, neg_one_sq, one_pow, one_mul, Nat.cast_mul, Nat.cast_ofNat]
+
 /-- If `s k ^ 2 = [k]_q` for `1 ≤ k ≤ m`, then `quantumFactorialSqrt s m ^ 2 = [m]_q!`. -/
 theorem sq_quantumFactorialSqrt {q : K} {s : ℕ → K} {m : ℕ}
     (hs : ∀ k, 0 < k → k ≤ m → s k ^ 2 = quantumInteger q k) :
@@ -617,31 +712,37 @@ theorem sq_quantumFactorialSqrt {q : K} {s : ℕ → K} {m : ℕ}
 noncomputable def racahDeltaAlg (s : ℕ → K) (x y z : ℕ) : K :=
   (quantumFactorialSqrt s ((x + y - z) / 2) * quantumFactorialSqrt s ((y + z - x) / 2) *
       quantumFactorialSqrt s ((z + x - y) / 2)) / quantumFactorialSqrt s ((x + y + z) / 2 + 1)
+
 theorem racahDeltaAlg_def (s : ℕ → K) (x y z : ℕ) : racahDeltaAlg s x y z =
     (quantumFactorialSqrt s ((x + y - z) / 2) * quantumFactorialSqrt s ((y + z - x) / 2) *
       quantumFactorialSqrt s ((z + x - y) / 2)) / quantumFactorialSqrt s ((x + y + z) / 2 + 1) := by
   rfl
+
 /-- Nonvanishing of the denominator of `racahDeltaAlg` on an `r`-admissible triple. -/
 theorem racahDeltaAlg_denom_ne_zero {r x y z : ℕ} {s : ℕ → K} (h : IsAdmissibleTriple r x y z)
     (hs : ∀ k, 0 < k → k < r → s k ≠ 0) : quantumFactorialSqrt s ((x + y + z) / 2 + 1) ≠ 0 :=
   quantumFactorialSqrt_ne_zero fun k hk0 hkle ↦
     hs k hk0 (lt_of_le_of_lt hkle h.sum_div_two_add_one_lt)
+
 /-- Transposition `(1, 2)` symmetry of `racahDeltaAlg`. -/
 theorem racahDeltaAlg_swap12 (s : ℕ → K) (x y z : ℕ) :
     racahDeltaAlg s y x z = racahDeltaAlg s x y z := by
   rw [racahDeltaAlg_def, racahDeltaAlg_def, show y + x - z = x + y - z by omega,
     show x + z - y = z + x - y by omega, show z + y - x = y + z - x by omega,
     show y + x + z = x + y + z by omega]; ring
+
 /-- Transposition `(2, 3)` symmetry of `racahDeltaAlg`. -/
 theorem racahDeltaAlg_swap23 (s : ℕ → K) (x y z : ℕ) :
     racahDeltaAlg s x z y = racahDeltaAlg s x y z := by
   rw [racahDeltaAlg_def, racahDeltaAlg_def, show x + z - y = z + x - y by omega,
     show z + y - x = y + z - x by omega, show y + x - z = x + y - z by omega,
     show x + z + y = x + y + z by omega]; ring
+
 /-- Transposition `(1, 3)` symmetry of `racahDeltaAlg`. -/
 theorem racahDeltaAlg_swap13 (s : ℕ → K) (x y z : ℕ) :
     racahDeltaAlg s z y x = racahDeltaAlg s x y z := by
   rw [racahDeltaAlg_swap12, racahDeltaAlg_swap23, racahDeltaAlg_swap12]
+
 /-- Cyclic rotation symmetry of `racahDeltaAlg`. -/
 theorem racahDeltaAlg_rot (s : ℕ → K) (x y z : ℕ) :
     racahDeltaAlg s y z x = racahDeltaAlg s x y z := by
@@ -655,6 +756,7 @@ noncomputable def racahSumTerm (q : K) (i j k l m n z : ℕ) : K :=
       (quantumFactorial q ((i + j + l + m) / 2 - z) *
         quantumFactorial q ((i + k + l + n) / 2 - z) *
         quantumFactorial q ((j + k + m + n) / 2 - z)))
+
 theorem racahSumTerm_def (q : K) (i j k l m n z : ℕ) :
     racahSumTerm q i j k l m n z = ((-1) ^ z * quantumFactorial q (z + 1)) /
       ((quantumFactorial q (z - (i + j + k) / 2) * quantumFactorial q (z - (i + m + n) / 2) *
@@ -662,6 +764,7 @@ theorem racahSumTerm_def (q : K) (i j k l m n z : ℕ) :
         (quantumFactorial q ((i + j + l + m) / 2 - z) *
           quantumFactorial q ((i + k + l + n) / 2 - z) *
           quantumFactorial q ((j + k + m + n) / 2 - z))) := by rfl
+
 /-- Nonvanishing of the seven-factorial denominator of `racahSumTerm` for `z ∈ [α, β]` on an
 `r`-admissible tetrahedron when `q ^ 2` is a primitive `r`-th root of unity. -/
 theorem racahSumTerm_denom_ne_zero {q : K} {r i j k l m n z : ℕ} (hq : IsPrimitiveRoot (q ^ 2) r)
@@ -679,11 +782,13 @@ theorem racahSumTerm_denom_ne_zero {q : K} {r i j k l m n z : ℕ} (hq : IsPrimi
     (fnz (h.sub_face_klm_add_two_le hz))) (mul_ne_zero (mul_ne_zero
     (fnz (h.quad_ijlm_sub_add_two_le hz)) (fnz (h.quad_ikln_sub_add_two_le hz)))
     (fnz (h.quad_jkmn_sub_add_two_le hz)))
+
 /-- Column-`(2, 3)` invariance of `racahSumTerm`. -/
 theorem racahSumTerm_swap23 (q : K) (i j k l m n z : ℕ) :
     racahSumTerm q i k j l n m z = racahSumTerm q i j k l m n z := by
   rw [racahSumTerm_def, racahSumTerm_def, show i + k + j = i + j + k by omega,
     show i + n + m = i + m + n by omega, show k + j + n + m = j + k + m + n by omega]; ring
+
 /-- Column-`(1, 3)` invariance of `racahSumTerm`. -/
 theorem racahSumTerm_swap13 (q : K) (i j k l m n z : ℕ) :
     racahSumTerm q k j i n m l z = racahSumTerm q i j k l m n z := by
@@ -692,6 +797,7 @@ theorem racahSumTerm_swap13 (q : K) (i j k l m n z : ℕ) :
     show i + n + m = i + m + n by omega, show k + j + n + m = j + k + m + n by omega,
     show k + i + n + l = i + k + l + n by omega,
     show j + i + m + l = i + j + l + m by omega]; ring
+
 /-- Row-flip invariance of `racahSumTerm` on columns `2` and `3`. -/
 theorem racahSumTerm_flip23 (q : K) (i j k l m n z : ℕ) :
     racahSumTerm q i n m l k j z = racahSumTerm q i j k l m n z := by
@@ -700,6 +806,7 @@ theorem racahSumTerm_flip23 (q : K) (i j k l m n z : ℕ) :
     show m + l + k = k + l + m by omega, show i + n + l + k = i + k + l + n by omega,
     show i + m + l + j = i + j + l + m by omega,
     show n + m + k + j = j + k + m + n by omega]; ring
+
 /-- Column-`(1, 2)` invariance of `racahSumTerm`. -/
 theorem racahSumTerm_swap12 (q : K) (i j k l m n z : ℕ) :
     racahSumTerm q j i k m l n z = racahSumTerm q i j k l m n z := by
@@ -758,9 +865,11 @@ theorem racahSixJAlg_def (r : ℕ) (q iUnit : K) (s : ℕ → K) (i j k l m n : 
         racahDeltaAlg s j l n * racahDeltaAlg s k l m *
         ∑ z ∈ Finset.Icc (racahAlpha i j k l m n) (racahBeta i j k l m n),
           racahSumTerm q i j k l m n z else 0 := by rfl
+
 @[simp, grind =] theorem racahSixJAlg_eq_zero_of_not {r : ℕ} (q iUnit : K) (s : ℕ → K)
     {i j k l m n : ℕ} (h : ¬ IsAdmissibleTetrahedron r i j k l m n) :
     racahSixJAlg r q iUnit s i j k l m n = 0 := by simp [racahSixJAlg_def, h]
+
 @[simp, grind =] theorem racahSixJAlg_zeros {r : ℕ} {q : K} (iUnit : K) {s : ℕ → K}
     (hr : 2 ≤ r) (hq : q - q⁻¹ ≠ 0) (hs1 : s 1 = 1) :
     racahSixJAlg r q iUnit s 0 0 0 0 0 0 = 1 := by
@@ -770,16 +879,19 @@ theorem racahSixJAlg_def (r : ℕ) (q iUnit : K) (s : ℕ → K) (i j k l m n : 
 theorem racahSixJAlg_swap23 (r : ℕ) (q iUnit : K) (s : ℕ → K) (i j k l m n : ℕ) :
     racahSixJAlg r q iUnit s i k j l n m = racahSixJAlg r q iUnit s i j k l m n :=
   racahSixJGen_swap23 r q (congrArg (iUnit ^ ·) (by omega)) (racahDeltaAlg_swap23 s) i j k l m n
+
 /-- Column-`(1, 3)` Coxeter symmetry of `racahSixJAlg`. -/
 theorem racahSixJAlg_swap13 (r : ℕ) (q iUnit : K) (s : ℕ → K) (i j k l m n : ℕ) :
     racahSixJAlg r q iUnit s k j i n m l = racahSixJAlg r q iUnit s i j k l m n :=
   racahSixJGen_swap13 r q (congrArg (iUnit ^ ·) (by omega)) (racahDeltaAlg_swap23 s)
     (racahDeltaAlg_swap13 s) i j k l m n
+
 /-- Row-flip Coxeter symmetry of `racahSixJAlg` on columns `2` and `3`. -/
 theorem racahSixJAlg_flip23 (r : ℕ) (q iUnit : K) (s : ℕ → K) (i j k l m n : ℕ) :
     racahSixJAlg r q iUnit s i n m l k j = racahSixJAlg r q iUnit s i j k l m n :=
   racahSixJGen_flip23 r q (congrArg (iUnit ^ ·) (by omega)) (racahDeltaAlg_swap23 s)
     (racahDeltaAlg_swap13 s) i j k l m n
+
 /-- Column-`(1, 2)` Coxeter symmetry of `racahSixJAlg`. -/
 theorem racahSixJAlg_swap12 (r : ℕ) (q iUnit : K) (s : ℕ → K) (i j k l m n : ℕ) :
     racahSixJAlg r q iUnit s j i k m l n = racahSixJAlg r q iUnit s i j k l m n := by
@@ -791,6 +903,7 @@ theorem racahSixJAlg_eq_zero_of_not_even_face (r : ℕ) (q iUnit : K) (s : ℕ �
   racahSixJAlg_eq_zero_of_not q iUnit s fun hadm ↦ by
     have h1 := ((isAdmissibleTetrahedron_def r i j k l m n).mp hadm).1
     exact h ((isAdmissibleTriple_def r i j k).mp h1).2.2.2.1
+
 /-- Face parity selection rule on `(k, l, m)`: `racahSixJAlg` vanishes whenever `k + l + m` is
 odd. -/
 theorem racahSixJAlg_eq_zero_of_not_even_klm (r : ℕ) (q iUnit : K) (s : ℕ → K)
@@ -798,6 +911,7 @@ theorem racahSixJAlg_eq_zero_of_not_even_klm (r : ℕ) (q iUnit : K) (s : ℕ �
   racahSixJAlg_eq_zero_of_not q iUnit s fun hadm ↦ by
     have h2 := ((isAdmissibleTetrahedron_def r i j k l m n).mp hadm).2.1
     exact h ((isAdmissibleTriple_def r k l m).mp h2).2.2.2.1
+
 /-- Pentagon parity selection rule: if `k` and `m` are even and `l` is odd, `racahSixJAlg = 0`. -/
 theorem racahSixJAlg_eq_zero_of_even_even_odd (r : ℕ) (q iUnit : K) (s : ℕ → K) {i j k l m n : ℕ}
     (hk : Even k) (hm : Even m) (hl : ¬ Even l) : racahSixJAlg r q iUnit s i j k l m n = 0 :=
@@ -824,10 +938,12 @@ theorem evenRacahSixJAlg_def (r : ℕ) (q : K) (s : ℕ → K) (a b c d e f : �
           ∑ z ∈ Finset.Icc (racahAlpha (2 * a) (2 * b) (2 * c) (2 * d) (2 * e) (2 * f))
               (racahBeta (2 * a) (2 * b) (2 * c) (2 * d) (2 * e) (2 * f)),
             racahSumTerm q (2 * a) (2 * b) (2 * c) (2 * d) (2 * e) (2 * f) z else 0 := by rfl
+
 @[simp, grind =] theorem evenRacahSixJAlg_eq_zero_of_not {r : ℕ} (q : K) (s : ℕ → K)
     {a b c d e f : ℕ}
     (h : ¬ IsAdmissibleTetrahedron r (2 * a) (2 * b) (2 * c) (2 * d) (2 * e) (2 * f)) :
     evenRacahSixJAlg r q s a b c d e f = 0 := by simp [evenRacahSixJAlg_def, h]
+
 @[simp, grind =] theorem evenRacahSixJAlg_zeros {r : ℕ} {q : K} {s : ℕ → K} (hr : 2 ≤ r)
     (hq : q - q⁻¹ ≠ 0) (hs1 : s 1 = 1) : evenRacahSixJAlg r q s 0 0 0 0 0 0 = 1 := by
   simp [evenRacahSixJAlg_def, hr, racahDeltaAlg_def, racahSumTerm_def, hs1, hq]
@@ -845,11 +961,13 @@ theorem racahSixJAlg_two_mul_eq_evenRacahSixJAlg (r : ℕ) (q : K) {iUnit : K} (
 theorem evenRacahSixJAlg_swap23 (r : ℕ) (q : K) (s : ℕ → K) (a b c d e f : ℕ) :
     evenRacahSixJAlg r q s a c b d f e = evenRacahSixJAlg r q s a b c d e f :=
   racahSixJGen_swap23 r q (congrArg ((-1 : K) ^ ·) (by omega)) (racahDeltaAlg_swap23 s) _ _ _ _ _ _
+
 /-- Column-`(1, 3)` Coxeter symmetry of `evenRacahSixJAlg`. -/
 theorem evenRacahSixJAlg_swap13 (r : ℕ) (q : K) (s : ℕ → K) (a b c d e f : ℕ) :
     evenRacahSixJAlg r q s c b a f e d = evenRacahSixJAlg r q s a b c d e f :=
   racahSixJGen_swap13 r q (congrArg ((-1 : K) ^ ·) (by omega)) (racahDeltaAlg_swap23 s)
     (racahDeltaAlg_swap13 s) _ _ _ _ _ _
+
 /-- Row-flip Coxeter symmetry of `evenRacahSixJAlg` on columns `2` and `3`. -/
 theorem evenRacahSixJAlg_flip23 (r : ℕ) (q : K) (s : ℕ → K) (a b c d e f : ℕ) :
     evenRacahSixJAlg r q s a f e d c b = evenRacahSixJAlg r q s a b c d e f :=
@@ -869,19 +987,23 @@ theorem racahDelta_def (q : ℂ) (x y z : ℕ) : racahDelta q x y z = realComple
     (((quantumFactorial q ((x + y - z) / 2) * quantumFactorial q ((y + z - x) / 2) *
       quantumFactorial q ((z + x - y) / 2)) / quantumFactorial q ((x + y + z) / 2 + 1)).re) := by
   rfl
+
 /-- Transposition `(1, 2)` symmetry of `racahDelta`. -/
 theorem racahDelta_swap12 (q : ℂ) (x y z : ℕ) : racahDelta q y x z = racahDelta q x y z := by
   rw [racahDelta_def, racahDelta_def, show y + x - z = x + y - z by omega,
     show x + z - y = z + x - y by omega, show z + y - x = y + z - x by omega,
     show y + x + z = x + y + z by omega]; congr 2; ring
+
 /-- Transposition `(2, 3)` symmetry of `racahDelta`. -/
 theorem racahDelta_swap23 (q : ℂ) (x y z : ℕ) : racahDelta q x z y = racahDelta q x y z := by
   rw [racahDelta_def, racahDelta_def, show x + z - y = z + x - y by omega,
     show z + y - x = y + z - x by omega, show y + x - z = x + y - z by omega,
     show x + z + y = x + y + z by omega]; congr 2; ring
+
 /-- Transposition `(1, 3)` symmetry of `racahDelta`. -/
 theorem racahDelta_swap13 (q : ℂ) (x y z : ℕ) : racahDelta q z y x = racahDelta q x y z := by
   rw [racahDelta_swap12, racahDelta_swap23, racahDelta_swap12]
+
 /-- Cyclic rotation symmetry of `racahDelta`. -/
 theorem racahDelta_rot (q : ℂ) (x y z : ℕ) : racahDelta q y z x = racahDelta q x y z := by
   rw [racahDelta_swap23, racahDelta_swap12]
@@ -900,9 +1022,11 @@ theorem racahSixJ_def (r : ℕ) (q : ℂ) (i j k l m n : ℕ) :
         racahDelta q j l n * racahDelta q k l m *
         ∑ z ∈ Finset.Icc (racahAlpha i j k l m n) (racahBeta i j k l m n),
           racahSumTerm q i j k l m n z else 0 := by rfl
+
 @[simp, grind =] theorem racahSixJ_eq_zero_of_not {r : ℕ} (q : ℂ) {i j k l m n : ℕ}
     (h : ¬ IsAdmissibleTetrahedron r i j k l m n) : racahSixJ r q i j k l m n = 0 := by
   simp [racahSixJ_def, h]
+
 @[simp, grind =] theorem racahSixJ_zeros {r : ℕ} {q : ℂ} (hr : 2 ≤ r) (hq : q - q⁻¹ ≠ 0) :
     racahSixJ r q 0 0 0 0 0 0 = 1 := by
   simp [racahSixJ_def, hr, racahDelta_def, racahSumTerm_def, hq]
@@ -911,22 +1035,26 @@ theorem racahSixJ_def (r : ℕ) (q : ℂ) (i j k l m n : ℕ) :
 theorem racahSixJ_swap23 (r : ℕ) (q : ℂ) (i j k l m n : ℕ) :
     racahSixJ r q i k j l n m = racahSixJ r q i j k l m n :=
   racahSixJGen_swap23 r q (congrArg (Complex.I ^ ·) (by omega)) (racahDelta_swap23 q) i j k l m n
+
 /-- Column-`(1, 3)` Coxeter symmetry of `racahSixJ`. -/
 theorem racahSixJ_swap13 (r : ℕ) (q : ℂ) (i j k l m n : ℕ) :
     racahSixJ r q k j i n m l = racahSixJ r q i j k l m n :=
   racahSixJGen_swap13 r q (congrArg (Complex.I ^ ·) (by omega)) (racahDelta_swap23 q)
     (racahDelta_swap13 q) i j k l m n
+
 /-- Row-flip Coxeter symmetry of `racahSixJ` on columns `2` and `3`. -/
 theorem racahSixJ_flip23 (r : ℕ) (q : ℂ) (i j k l m n : ℕ) :
     racahSixJ r q i n m l k j = racahSixJ r q i j k l m n :=
   racahSixJGen_flip23 r q (congrArg (Complex.I ^ ·) (by omega)) (racahDelta_swap23 q)
     (racahDelta_swap13 q) i j k l m n
+
 /-- Face parity selection rule on `(k, l, m)`: `racahSixJ` vanishes whenever `k + l + m` is odd. -/
 theorem racahSixJ_eq_zero_of_not_even_klm (r : ℕ) (q : ℂ) {i j k l m n : ℕ}
     (h : ¬ Even (k + l + m)) : racahSixJ r q i j k l m n = 0 :=
   racahSixJ_eq_zero_of_not q fun hadm ↦ by
     have h2 := ((isAdmissibleTetrahedron_def r i j k l m n).mp hadm).2.1
     exact h ((isAdmissibleTriple_def r k l m).mp h2).2.2.2.1
+
 /-- Pentagon parity selection rule for `racahSixJ`: if `k` and `m` are even and `l` is odd, then
 `racahSixJ r q i j k l m n = 0`. -/
 theorem racahSixJ_eq_zero_of_even_even_odd (r : ℕ) (q : ℂ) {i j k l m n : ℕ}
@@ -978,6 +1106,7 @@ theorem racahDelta_eq_racahDeltaAlg_of_pos {r x y z : ℕ} {q : ℂ} (hq : ‖q�
     realComplexSqrt_div_of_nonneg (mul_nonneg (mul_nonneg ha_pos.le hb_pos.le) hc_pos.le) hd_pos.le,
     realComplexSqrt_mul_of_nonneg (mul_nonneg ha_pos.le hb_pos.le) hc_pos.le,
     realComplexSqrt_mul_of_nonneg ha_pos.le hb_pos.le, ha_sq, hb_sq, hc_sq, hd_sq]
+
 /-- Exact bridge between the complex single-radical `racahSixJ` and the factorwise-root algebraic
 `racahSixJAlg` whenever `‖q‖ = 1` and `[k]_q > 0` for `0 < k < r`. -/
 theorem racahSixJ_eq_racahSixJAlg_of_pos {r : ℕ} {q : ℂ} (hq : ‖q‖ = 1)
@@ -991,6 +1120,7 @@ theorem racahSixJ_eq_racahSixJAlg_of_pos {r : ℕ} {q : ℂ} (hq : ‖q‖ = 1)
       racahDelta_eq_racahDeltaAlg_of_pos hq hpos ht
     simp only [racahSixJ_def, racahSixJAlg_def, h, ↓reduceIte, br h1, br h3.rot.rot, br h4, br h2]
   · rw [racahSixJ_eq_zero_of_not q h, racahSixJAlg_eq_zero_of_not q Complex.I _ h]
+
 /-- At the canonical Turaev–Viro root `turaevViroRoot r = exp(π i / r)`, `racahSixJ` agrees
 identically with `racahSixJAlg` for every level `r`. -/
 theorem racahSixJ_turaevViroRoot_eq_racahSixJAlg (r i j k l m n : ℕ) :

@@ -58,16 +58,21 @@ noncomputable def toUnitAddTorus (x : Fin d → ℝ) : UnitAddTorus (Fin d) :=
 
 lemma toUnitAddTorus_def (x : Fin d → ℝ) :
     toUnitAddTorus x = fun j ↦ (x j : UnitAddCircle) := by rfl
+
 @[simp, grind =] lemma toUnitAddTorus_apply (x : Fin d → ℝ) (j : Fin d) :
     toUnitAddTorus x j = (x j : UnitAddCircle) := by rfl
+
 @[simp, grind =] lemma toUnitAddTorus_zero : toUnitAddTorus (0 : Fin d → ℝ) = 0 := by
   ext j; simp [toUnitAddTorus]
+
 lemma toUnitAddTorus_add (x y : Fin d → ℝ) :
     toUnitAddTorus (x + y) = toUnitAddTorus x + toUnitAddTorus y := by
   ext j; exact QuotientAddGroup.mk_add (AddSubgroup.zmultiples (1 : ℝ)) (x j) (y j)
+
 private lemma toUnitAddTorus_sub (x y : Fin d → ℝ) :
     toUnitAddTorus (x - y) = toUnitAddTorus x - toUnitAddTorus y := by
   ext j; exact QuotientAddGroup.mk_sub (AddSubgroup.zmultiples (1 : ℝ)) (x j) (y j)
+
 @[simp] lemma toUnitAddTorus_intCast (m : Fin d → ℤ) :
     toUnitAddTorus (fun j : Fin d ↦ (m j : ℝ)) = 0 := by
   ext j; exact (AddCircle.coe_eq_zero_iff (p := (1 : ℝ))).2 ⟨m j, by simp⟩
@@ -76,18 +81,25 @@ private lemma toUnitAddTorus_sub (x y : Fin d → ℝ) :
 noncomputable def fractVec (x : Fin d → ℝ) : Fin d → ℝ := fun j ↦ Int.fract (x j)
 
 lemma fractVec_def (x : Fin d → ℝ) : fractVec x = fun j ↦ Int.fract (x j) := by rfl
+
 @[simp, grind =] lemma fractVec_apply (x : Fin d → ℝ) (j : Fin d) :
     fractVec x j = Int.fract (x j) := by rfl
+
 @[simp, grind =] lemma fractVec_zero : fractVec (0 : Fin d → ℝ) = 0 := by ext j; simp [fractVec]
+
 lemma fractVec_mem_halfOpenUnitCube (x : Fin d → ℝ) : fractVec x ∈ halfOpenUnitCube d :=
   fun j _ ↦ ⟨Int.fract_nonneg (x j), Int.fract_lt_one (x j)⟩
+
 lemma fractVec_mem_unitCube (x : Fin d → ℝ) : fractVec x ∈ unitCube d :=
   fun j _ ↦ ⟨Int.fract_nonneg (x j), (Int.fract_lt_one (x j)).le⟩
+
 private lemma halfOpenUnitCube_subset_unitCube : halfOpenUnitCube d ⊆ unitCube d :=
   fun _ hx j hj ↦ Ico_subset_Icc_self (hx j hj)
+
 lemma fractVec_eq_self_of_mem_halfOpenUnitCube {x : Fin d → ℝ} (hx : x ∈ halfOpenUnitCube d) :
     fractVec x = x := by
   ext j; exact Int.fract_eq_self.2 ⟨(hx j (mem_univ j)).1, (hx j (mem_univ j)).2⟩
+
 @[simp, grind =] lemma toUnitAddTorus_fractVec (x : Fin d → ℝ) :
     toUnitAddTorus (fractVec x) = toUnitAddTorus x := by
   have hsub : fractVec x = x - fun j : Fin d ↦ (⌊x j⌋ : ℝ) := by
@@ -150,15 +162,19 @@ lemma latticeUnitPoints_def (L : AddSubgroup (Fin d → ℝ)) :
       classical
       exact if hf : ((L : Set (Fin d → ℝ)) ∩ halfOpenUnitCube d).Finite then hf.toFinset else ∅ :=
   by rfl
+
 @[simp, grind =] lemma mem_latticeUnitPoints {L : AddSubgroup (Fin d → ℝ)}
     (hL : IsIntegrationLattice L) {x : Fin d → ℝ} :
     x ∈ latticeUnitPoints L ↔ x ∈ L ∧ x ∈ halfOpenUnitCube d := by
   classical simp [latticeUnitPoints, hL.finite_halfOpen]
+
 lemma zero_mem_latticeUnitPoints {L : AddSubgroup (Fin d → ℝ)} (hL : IsIntegrationLattice L) :
     (0 : Fin d → ℝ) ∈ latticeUnitPoints L :=
   (mem_latticeUnitPoints hL).2 ⟨L.zero_mem, fun _ _ ↦ by simp⟩
+
 lemma card_latticeUnitPoints_pos {L : AddSubgroup (Fin d → ℝ)} (hL : IsIntegrationLattice L) :
     0 < (latticeUnitPoints L).card := card_pos.2 ⟨0, zero_mem_latticeUnitPoints hL⟩
+
 lemma fractVec_mem_latticeUnitPoints {L : AddSubgroup (Fin d → ℝ)} (hL : IsIntegrationLattice L)
     {x : Fin d → ℝ} (hx : x ∈ L) : fractVec x ∈ latticeUnitPoints L := by
   have hsub : fractVec x = x - fun j : Fin d ↦ (⌊x j⌋ : ℝ) := by
@@ -213,6 +229,7 @@ def dualIntLattice (L : AddSubgroup (Fin d → ℝ)) : AddSubgroup (Fin d → �
 lemma dualIntLattice_def (L : AddSubgroup (Fin d → ℝ)) :
     (dualIntLattice L : Set (Fin d → ℤ)) =
       {h : Fin d → ℤ | ∀ x ∈ L, ∃ m : ℤ, ∑ j : Fin d, (h j : ℝ) * x j = (m : ℝ)} := by rfl
+
 @[simp, grind =] lemma mem_dualIntLattice {L : AddSubgroup (Fin d → ℝ)} {h : Fin d → ℤ} :
     h ∈ dualIntLattice L ↔ ∀ x ∈ L, ∃ m : ℤ, ∑ j : Fin d, (h j : ℝ) * x j = (m : ℝ) := by rfl
 
@@ -275,10 +292,13 @@ noncomputable def rankOneNode (n : ℕ) (z : Fin d → ℤ) (i : ℕ) : Fin d �
 
 lemma rankOneNode_def (n : ℕ) (z : Fin d → ℤ) (i : ℕ) :
     rankOneNode n z i = fun j ↦ Int.fract ((i : ℝ) * (z j : ℝ) / (n : ℝ)) := by rfl
+
 @[simp, grind =] lemma rankOneNode_apply (n : ℕ) (z : Fin d → ℤ) (i : ℕ) (j : Fin d) :
     rankOneNode n z i j = Int.fract ((i : ℝ) * (z j : ℝ) / (n : ℝ)) := by rfl
+
 @[simp, grind =] lemma rankOneNode_zero (n : ℕ) (z : Fin d → ℤ) : rankOneNode n z 0 = 0 := by
   ext j; simp [rankOneNode]
+
 lemma rankOneNode_mem_halfOpenUnitCube (n : ℕ) (z : Fin d → ℤ) (i : ℕ) :
     rankOneNode n z i ∈ halfOpenUnitCube d := fractVec_mem_halfOpenUnitCube _
 
@@ -304,6 +324,7 @@ noncomputable def rankOneSubgroup (n : ℕ) (z : Fin d → ℤ) : AddSubgroup (F
 lemma rankOneSubgroup_def (n : ℕ) (z : Fin d → ℤ) :
     (rankOneSubgroup n z : Set (Fin d → ℝ)) = {x : Fin d → ℝ | ∃ (k : ℤ) (m : Fin d → ℤ),
       ∀ j : Fin d, x j = (k : ℝ) * (z j : ℝ) / (n : ℝ) + (m j : ℝ)} := by rfl
+
 @[simp, grind =] lemma mem_rankOneSubgroup {n : ℕ} {z : Fin d → ℤ} {x : Fin d → ℝ} :
     x ∈ rankOneSubgroup n z ↔ ∃ (k : ℤ) (m : Fin d → ℤ),
       ∀ j : Fin d, x j = (k : ℝ) * (z j : ℝ) / (n : ℝ) + (m j : ℝ) := by rfl
@@ -426,6 +447,7 @@ noncomputable def cubeFourierCoeff (f : (Fin d → ℝ) → ℂ) (h : Fin d → 
 lemma cubeFourierCoeff_def (f : (Fin d → ℝ) → ℂ) (h : Fin d → ℤ) :
     cubeFourierCoeff f h =
       ∫ x in unitCube d, f x * UnitAddTorus.mFourier (-h) (toUnitAddTorus x) := by rfl
+
 @[simp, grind =] lemma cubeFourierCoeff_zero (f : (Fin d → ℝ) → ℂ) :
     cubeFourierCoeff f 0 = ∫ x in unitCube d, f x := by
   rw [cubeFourierCoeff_def]; simp_rw [neg_zero, mFourier_toUnitAddTorus]; simp
@@ -614,19 +636,26 @@ variable {d : ℕ}
 def barInt (k : ℤ) : ℝ := max 1 |(k : ℝ)|
 
 lemma barInt_def (k : ℤ) : barInt k = max 1 |(k : ℝ)| := by rfl
+
 @[simp, grind =] lemma barInt_zero : barInt 0 = 1 := by simp [barInt]
+
 @[simp, grind =] lemma barInt_neg (k : ℤ) : barInt (-k) = barInt k := by simp [barInt]
+
 lemma barInt_eq_abs_of_ne_zero {k : ℤ} (hk : k ≠ 0) : barInt k = |(k : ℝ)| :=
   max_eq_right (by exact_mod_cast Int.one_le_abs hk)
+
 private lemma barInt_pos (k : ℤ) : 0 < barInt k := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
 
 /-- Coordinatewise product `∏ j : Fin d, max 1 |h_j|` on `ℤ^d`. -/
 def prodBarInt (h : Fin d → ℤ) : ℝ := ∏ j : Fin d, barInt (h j)
 
 lemma prodBarInt_def (h : Fin d → ℤ) : prodBarInt h = ∏ j : Fin d, barInt (h j) := by rfl
+
 @[simp, grind =] lemma prodBarInt_zero : prodBarInt (0 : Fin d → ℤ) = 1 := by simp [prodBarInt]
+
 @[simp, grind =] lemma prodBarInt_neg (h : Fin d → ℤ) : prodBarInt (-h) = prodBarInt h := by
   simp [prodBarInt]
+
 private lemma prodBarInt_pos (h : Fin d → ℤ) : 0 < prodBarInt h :=
   prod_pos fun j _ ↦ barInt_pos (h j)
 

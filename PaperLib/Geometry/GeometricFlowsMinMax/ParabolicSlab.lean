@@ -1227,8 +1227,11 @@ variable {α β : ℝ≥0} {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   [NormedAddCommGroup F] [NormedSpace ℝ F] {a b : ℝ} {hab : a < b}
 
 private local instance : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
+
 private local instance : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
+
 private local instance : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] F) := inferInstance
+
 private local instance : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] F) := inferInstance
 
 private def embedFun (hβα : β ≤ α) (hα : α ≠ 0) (u : ParabolicC2HolderSpace α E F hab) :

@@ -62,24 +62,34 @@ theorem atoms_def (φ : Formula I P) :
       | .and ψ χ => ψ.atoms ∪ χ.atoms | .box _ ψ => ψ.atoms := by cases φ <;> rfl
 
 @[simp, grind =] theorem atoms_bot : (Formula.bot : Formula I P).atoms = ∅ := by rfl
+
 @[simp, grind =] theorem atoms_var (p : P) : (Formula.var p : Formula I P).atoms = {p} := by rfl
+
 @[simp, grind =] theorem atoms_neg (φ : Formula I P) : φ.neg.atoms = φ.atoms := by rfl
+
 @[simp, grind =] theorem atoms_and (φ ψ : Formula I P) :
     (φ.and ψ).atoms = φ.atoms ∪ ψ.atoms := by rfl
+
 @[simp, grind =] theorem atoms_box (a : I) (φ : Formula I P) :
     (Formula.box a φ).atoms = φ.atoms := by rfl
+
 @[simp, grind =] theorem atoms_top : (Formula.top : Formula I P).atoms = ∅ := by
   rw [top_def, atoms_neg, atoms_bot]
+
 @[simp, grind =] theorem atoms_or (φ ψ : Formula I P) :
     (φ.or ψ).atoms = φ.atoms ∪ ψ.atoms := by
   rw [or_def, atoms_neg, atoms_and, atoms_neg, atoms_neg]
+
 @[simp, grind =] theorem atoms_imp (φ ψ : Formula I P) :
     (φ.imp ψ).atoms = φ.atoms ∪ ψ.atoms := by
   rw [imp_def, atoms_neg, atoms_and, atoms_neg]
+
 @[simp, grind =] theorem atoms_iff (φ ψ : Formula I P) :
     (φ.iff ψ).atoms = φ.atoms ∪ ψ.atoms := by ext p; simp [iff_def]
+
 @[simp, grind =] theorem atoms_dia (a : I) (φ : Formula I P) :
     (Formula.dia a φ).atoms = φ.atoms := by rw [dia_def, atoms_neg, atoms_box, atoms_neg]
+
 @[simp, grind =] theorem atoms_conjList (l : List (Formula I P)) :
     (conjList l).atoms = ⋃ φ ∈ l, φ.atoms := by
   induction l with
@@ -468,6 +478,7 @@ theorem top_def (F : Frame.{u, w} Ag) :
   by rfl
 
 @[simp, grind =] theorem top_space (F : Frame.{u, w} Ag) : (top F).space = ⊥ := by rfl
+
 @[simp] theorem mem_top (w : F.World) : w ∈ top F := by trivial
 
 /-- Contradictory empty event $(\emptyset, \bot)$ with minimal base space $\bot$. -/
@@ -478,6 +489,7 @@ theorem bot_def (F : Frame.{u, w} Ag) :
     bot F = ⟨∅, ⊥, ⟨∅, Set.empty_subset _, F.upClosure_empty.symm⟩⟩ := by rfl
 
 @[simp, grind =] theorem bot_space (F : Frame.{u, w} Ag) : (bot F).space = ⊥ := by rfl
+
 @[simp] theorem not_mem_bot (w : F.World) : w ∉ bot F := by
   change w ∉ (∅ : Set F.World); exact Set.notMem_empty w
 
@@ -751,13 +763,17 @@ theorem evalEvent_def (M : Structure.{u, v, w} Ag At) (φ : MultiModal.Formula A
 
 @[simp, grind =] theorem evalEvent_bot (M : Structure.{u, v, w} Ag At) :
     M.evalEvent .bot = Event.bot M.toFrame := by rfl
+
 @[simp, grind =] theorem evalEvent_var (M : Structure.{u, v, w} Ag At) (p : At) :
     M.evalEvent (.var p) = M.val p := by rfl
+
 @[simp, grind =] theorem evalEvent_neg (M : Structure.{u, v, w} Ag At)
     (φ : MultiModal.Formula Ag At) : M.evalEvent (.neg φ) = (M.evalEvent φ).neg := by rfl
+
 @[simp, grind =] theorem evalEvent_and (M : Structure.{u, v, w} Ag At)
     (φ ψ : MultiModal.Formula Ag At) :
     M.evalEvent (.and φ ψ) = (M.evalEvent φ).inf (M.evalEvent ψ) := by rfl
+
 @[simp, grind =] theorem evalEvent_box (M : Structure.{u, v, w} Ag At) (a : Ag)
     (φ : MultiModal.Formula Ag At) :
     M.evalEvent (.box a φ) = (M.evalEvent φ).know a := by rfl
@@ -926,16 +942,20 @@ private inductive TwoSpaceWorld : Type
   deriving DecidableEq
 
 private def botSet : Set (ULift.{w} TwoSpaceWorld) := {ULift.up .botWorld}
+
 private def topSet : Set (ULift.{w} TwoSpaceWorld) := {ULift.up .topTrue, ULift.up .topFalse}
+
 private def twoSpaces : Set (Set (ULift.{w} TwoSpaceWorld)) := {botSet.{w}, topSet.{w}}
 
 private def botElem : SpaceElem twoSpaces.{w} := ⟨botSet.{w}, Or.inl rfl⟩
+
 private def topElem : SpaceElem twoSpaces.{w} := ⟨topSet.{w}, Or.inr rfl⟩
 
 private def isTopSpace (S : SpaceElem twoSpaces.{w}) : Prop :=
   ULift.up .topTrue ∈ (S : Set (ULift.{w} TwoSpaceWorld))
 
 private lemma not_isTopSpace_bot : ¬ isTopSpace botElem.{w} := by rintro ⟨⟩
+
 private lemma isTopSpace_top : isTopSpace topElem.{w} := Or.inl rfl
 
 private local instance instPartialOrderTwoSpaces : PartialOrder (SpaceElem twoSpaces.{w}) where

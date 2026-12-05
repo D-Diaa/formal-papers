@@ -132,6 +132,7 @@ theorem eq_hermitianRe_and_eq_hermitianIm_of_isHermitian {W A B : Matrix I I ℂ
     linear_combination B i j * Complex.I_sq
 
 @[simp] theorem hermitianRe_zero : (0 : Matrix I I ℂ).hermitianRe = 0 := by ext i j; simp
+
 @[simp] theorem hermitianIm_zero : (0 : Matrix I I ℂ).hermitianIm = 0 := by ext i j; simp
 
 @[simp] theorem hermitianRe_add (W₁ W₂ : Matrix I I ℂ) :

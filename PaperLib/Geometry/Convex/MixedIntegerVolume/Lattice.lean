@@ -103,6 +103,7 @@ in a type with addition. -/
 
 theorem minkowskiErosion_def (A B : Set E) :
     minkowskiErosion A B = {z | ∀ b ∈ B, z + b ∈ A} := rfl
+
 @[grind =]
 theorem mem_minkowskiErosion_iff {A B : Set E} {z : E} :
     z ∈ minkowskiErosion A B ↔ ∀ b ∈ B, z + b ∈ A := Iff.rfl
@@ -207,17 +208,22 @@ section IntLattice
 
 theorem intEuclideanVec_def {n : ℕ} (z : Fin n → ℤ) :
     intEuclideanVec z = WithLp.toLp 2 (fun i ↦ (z i : ℝ)) := rfl
+
 @[simp, grind =]
 theorem intEuclideanVec_apply {n : ℕ} (z : Fin n → ℤ) (i : Fin n) :
     intEuclideanVec z i = (z i : ℝ) := rfl
+
 @[simp]
 theorem intEuclideanVec_zero {n : ℕ} : intEuclideanVec (0 : Fin n → ℤ) = 0 := by ext i; simp
+
 @[simp]
 theorem intEuclideanVec_add {n : ℕ} (z w : Fin n → ℤ) :
     intEuclideanVec (z + w) = intEuclideanVec z + intEuclideanVec w := by ext i; simp
+
 @[simp]
 theorem intEuclideanVec_neg {n : ℕ} (z : Fin n → ℤ) :
     intEuclideanVec (-z) = -intEuclideanVec z := by ext i; simp
+
 @[simp]
 theorem intEuclideanVec_sub {n : ℕ} (z w : Fin n → ℤ) :
     intEuclideanVec (z - w) = intEuclideanVec z - intEuclideanVec w := by ext i; simp
@@ -246,6 +252,7 @@ private theorem one_le_dist_intEuclideanVec_of_ne {n : ℕ} {z w : Fin n → ℤ
 @[expose] def intLattice (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) := Set.range intEuclideanVec
 
 theorem intLattice_def (n : ℕ) : intLattice n = Set.range intEuclideanVec := rfl
+
 @[grind =]
 theorem mem_intLattice_iff {n : ℕ} {u : EuclideanSpace ℝ (Fin n)} :
     u ∈ intLattice n ↔ ∃ z : Fin n → ℤ, u = intEuclideanVec z := by simp [intLattice, eq_comm]
@@ -329,6 +336,7 @@ section UnitCenterCube
 
 theorem unitCenterCube_def (n : ℕ) :
     unitCenterCube n = {u : EuclideanSpace ℝ (Fin n) | ∀ i, |u i| ≤ 1 / 2} := rfl
+
 @[grind =]
 theorem mem_unitCenterCube_iff {n : ℕ} {u : EuclideanSpace ℝ (Fin n)} :
     u ∈ unitCenterCube n ↔ ∀ i, |u i| ≤ 1 / 2 := Iff.rfl
@@ -364,9 +372,11 @@ theorem isConvexBody_unitCenterCube (n : ℕ) : IsConvexBody (unitCenterCube n) 
 /-- `unitCenterCube n` is closed. -/
 theorem isClosed_unitCenterCube (n : ℕ) : IsClosed (unitCenterCube n) :=
   (isConvexBody_unitCenterCube n).isClosed
+
 /-- `unitCenterCube n` is compact. -/
 theorem isCompact_unitCenterCube (n : ℕ) : IsCompact (unitCenterCube n) :=
   (isConvexBody_unitCenterCube n).isCompact
+
 /-- `unitCenterCube n` is convex. -/
 theorem convex_unitCenterCube (n : ℕ) : Convex ℝ (unitCenterCube n) :=
   (isConvexBody_unitCenterCube n).convex
@@ -571,6 +581,7 @@ section MixedIntMeasure
   intLattice n ×ˢ Set.univ
 
 theorem mixedIntLattice_def (n d : ℕ) : mixedIntLattice n d = intLattice n ×ˢ Set.univ := rfl
+
 @[simp, grind =]
 theorem mem_mixedIntLattice_iff {n d : ℕ}
     {y : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin d)} :
@@ -752,6 +763,7 @@ section UnimodularInvariance
 theorem intMatrixLin_def {n : ℕ} (U : Matrix (Fin n) (Fin n) ℤ) :
     intMatrixLin U =
       (Matrix.toEuclideanLin (U.map (Int.cast : ℤ → ℝ))).toContinuousLinearMap := rfl
+
 @[simp, grind =]
 theorem intMatrixLin_apply {n : ℕ} (U : Matrix (Fin n) (Fin n) ℤ)
     (u : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
@@ -796,9 +808,11 @@ matrix `U` (`|U.det| = 1`), with forward map `intMatrixLin U` and inverse `intMa
 theorem unimodularEquiv_def {n : ℕ} (U : Matrix (Fin n) (Fin n) ℤ) (hU : |U.det| = 1) :
     (unimodularEquiv U hU : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) =
       intMatrixLin U := rfl
+
 @[simp, grind =]
 theorem unimodularEquiv_apply {n : ℕ} (U : Matrix (Fin n) (Fin n) ℤ) (hU : |U.det| = 1)
     (u : EuclideanSpace ℝ (Fin n)) : unimodularEquiv U hU u = intMatrixLin U u := rfl
+
 @[simp, grind =]
 theorem unimodularEquiv_symm_apply {n : ℕ} (U : Matrix (Fin n) (Fin n) ℤ) (hU : |U.det| = 1)
     (u : EuclideanSpace ℝ (Fin n)) : (unimodularEquiv U hU).symm u = intMatrixLin U⁻¹ u := rfl
@@ -831,10 +845,12 @@ theorem unimodularProdEquiv_def {n d : ℕ} (U : Matrix (Fin n) (Fin n) ℤ) (hU
     unimodularProdEquiv (d := d) U hU =
       (unimodularEquiv U hU).prodCongr
         (ContinuousLinearEquiv.refl ℝ (EuclideanSpace ℝ (Fin d))) := rfl
+
 @[simp, grind =]
 theorem unimodularProdEquiv_apply {n d : ℕ} (U : Matrix (Fin n) (Fin n) ℤ) (hU : |U.det| = 1)
     (y : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin d)) :
     unimodularProdEquiv U hU y = (intMatrixLin U y.1, y.2) := rfl
+
 @[simp, grind =]
 theorem unimodularProdEquiv_symm_apply {n d : ℕ} (U : Matrix (Fin n) (Fin n) ℤ)
     (hU : |U.det| = 1) (y : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin d)) :

@@ -119,10 +119,13 @@ variable {R : Type*} [CommRing R]
 `AdjoinRoot D = R[X] ⧸ Ideal.span {D}` for a monic polynomial `D : Polynomial R`. -/
 def torsionPowerBasis {D : Polynomial R} (hD : D.Monic) : PowerBasis R (AdjoinRoot D) :=
   AdjoinRoot.powerBasis' hD
+
 theorem torsionPowerBasis_def {D : Polynomial R} (hD : D.Monic) :
     torsionPowerBasis hD = AdjoinRoot.powerBasis' hD := rfl
+
 @[simp] theorem torsionPowerBasis_gen {D : Polynomial R} (hD : D.Monic) :
     (torsionPowerBasis hD).gen = AdjoinRoot.root D := rfl
+
 @[simp] theorem torsionPowerBasis_dim {D : Polynomial R} (hD : D.Monic) :
     (torsionPowerBasis hD).dim = D.natDegree := rfl
 
@@ -130,10 +133,13 @@ theorem torsionPowerBasis_def {D : Polynomial R} (hD : D.Monic) :
 `AdjoinRoot D` for a monic torsion polynomial `D : Polynomial R`. -/
 def torsionBasis {D : Polynomial R} (hD : D.Monic) :
     Module.Basis (Fin D.natDegree) R (AdjoinRoot D) := (torsionPowerBasis hD).basis
+
 theorem torsionBasis_def {D : Polynomial R} (hD : D.Monic) :
     torsionBasis hD = (torsionPowerBasis hD).basis := rfl
+
 @[simp] theorem torsionBasis_apply {D : Polynomial R} (hD : D.Monic) (i : Fin D.natDegree) :
     torsionBasis hD i = AdjoinRoot.root D ^ (i : ℕ) := (torsionPowerBasis hD).basis_eq_pow i
+
 @[simp] theorem torsionBasis_repr_apply {D : Polynomial R} (hD : D.Monic) (x : AdjoinRoot D)
     (i : Fin D.natDegree) :
     (torsionBasis hD).repr x i = (AdjoinRoot.modByMonicHom hD x).coeff (i : ℕ) := rfl
@@ -142,11 +148,14 @@ theorem torsionBasis_def {D : Polynomial R} (hD : D.Monic) :
 canonical monomial basis `{1, x, …, x^{d-1}}`. -/
 def torsionCoordEquiv {D : Polynomial R} (hD : D.Monic) :
     AdjoinRoot D ≃ₗ[R] (Fin D.natDegree → R) := (torsionBasis hD).equivFun
+
 theorem torsionCoordEquiv_def {D : Polynomial R} (hD : D.Monic) :
     torsionCoordEquiv hD = (torsionBasis hD).equivFun := rfl
+
 @[simp] theorem torsionCoordEquiv_apply {D : Polynomial R} (hD : D.Monic) (x : AdjoinRoot D)
     (i : Fin D.natDegree) :
     torsionCoordEquiv hD x i = (AdjoinRoot.modByMonicHom hD x).coeff (i : ℕ) := rfl
+
 @[simp] theorem torsionCoordEquiv_symm_apply {D : Polynomial R} (hD : D.Monic)
     (c : Fin D.natDegree → R) :
     (torsionCoordEquiv hD).symm c =
@@ -276,14 +285,17 @@ def torsionPointEquiv (D : Polynomial R) (S : Type*) [CommRing S] [Algebra R S] 
 theorem torsionPointEquiv_def (D : Polynomial R) (S : Type*) [CommRing S] [Algebra R S]
     (φ : AdjoinRoot D →ₐ[R] S) :
     (torsionPointEquiv D S φ : S) = φ (AdjoinRoot.root D) := rfl
+
 @[simp] theorem torsionPointEquiv_apply_coe (D : Polynomial R) {S : Type*} [CommRing S]
     [Algebra R S] (φ : AdjoinRoot D →ₐ[R] S) :
     ((torsionPointEquiv D S φ : { x : S // Polynomial.aeval x D = 0 }) : S) =
       φ (AdjoinRoot.root D) := rfl
+
 @[simp] theorem torsionPointEquiv_symm_apply_root (D : Polynomial R) {S : Type*} [CommRing S]
     [Algebra R S] (x : { x : S // Polynomial.aeval x D = 0 }) :
     (torsionPointEquiv D S).symm x (AdjoinRoot.root D) = x.1 := by
   simp [torsionPointEquiv]
+
 @[simp] theorem torsionPointEquiv_symm_apply_mk (D : Polynomial R) {S : Type*} [CommRing S]
     [Algebra R S] (x : { x : S // Polynomial.aeval x D = 0 }) (p : Polynomial R) :
     (torsionPointEquiv D S).symm x (AdjoinRoot.mk D p) = Polynomial.aeval x.1 p := by
@@ -291,6 +303,7 @@ theorem torsionPointEquiv_def (D : Polynomial R) (S : Type*) [CommRing S] [Algeb
     Polynomial.aeval x.1 p
   rw [AdjoinRoot.liftAlgHom_mk]
   rfl
+
 theorem torsionPointEquiv_symm_apply_aeval (D : Polynomial R) {S : Type*} [CommRing S]
     [Algebra R S] (x : { x : S // Polynomial.aeval x D = 0 }) (p : Polynomial R) :
     (torsionPointEquiv D S).symm x (Polynomial.aeval (AdjoinRoot.root D) p) =
@@ -301,11 +314,14 @@ theorem torsionPointEquiv_symm_apply_aeval (D : Polynomial R) {S : Type*} [CommR
 def universalTorsionPoint (D : Polynomial R) :
     { x : AdjoinRoot D // Polynomial.aeval x D = 0 } :=
   torsionPointEquiv D (AdjoinRoot D) (AlgHom.id R (AdjoinRoot D))
+
 theorem universalTorsionPoint_def (D : Polynomial R) :
     universalTorsionPoint D =
       torsionPointEquiv D (AdjoinRoot D) (AlgHom.id R (AdjoinRoot D)) := rfl
+
 @[simp] theorem universalTorsionPoint_coe (D : Polynomial R) :
     (universalTorsionPoint D : AdjoinRoot D) = AdjoinRoot.root D := rfl
+
 @[simp] theorem torsionPointEquiv_symm_universalTorsionPoint (D : Polynomial R) :
     (torsionPointEquiv D (AdjoinRoot D)).symm (universalTorsionPoint D) =
       AlgHom.id R (AdjoinRoot D) :=
@@ -317,16 +333,20 @@ def torsionPointMap (D : Polynomial R) {S T : Type*} [CommRing S] [CommRing T]
     (x : { x : S // Polynomial.aeval x D = 0 }) :
     { y : T // Polynomial.aeval y D = 0 } :=
   ⟨f x.1, by rw [Polynomial.aeval_algHom_apply, x.2, map_zero]⟩
+
 theorem torsionPointMap_def (D : Polynomial R) {S T : Type*} [CommRing S] [CommRing T]
     [Algebra R S] [Algebra R T] (f : S →ₐ[R] T)
     (x : { x : S // Polynomial.aeval x D = 0 }) : (torsionPointMap D f x : T) = f x.1 := rfl
+
 @[simp] theorem torsionPointMap_coe (D : Polynomial R) {S T : Type*} [CommRing S] [CommRing T]
     [Algebra R S] [Algebra R T] (f : S →ₐ[R] T)
     (x : { x : S // Polynomial.aeval x D = 0 }) :
     ((torsionPointMap D f x : { y : T // Polynomial.aeval y D = 0 }) : T) = f x.1 := rfl
+
 @[simp] theorem torsionPointMap_id (D : Polynomial R) {S : Type*} [CommRing S] [Algebra R S]
     (x : { x : S // Polynomial.aeval x D = 0 }) :
     torsionPointMap D (AlgHom.id R S) x = x := Subtype.ext rfl
+
 theorem torsionPointMap_comp (D : Polynomial R) {S T U : Type*} [CommRing S] [CommRing T]
     [CommRing U] [Algebra R S] [Algebra R T] [Algebra R U]
     (g : T →ₐ[R] U) (f : S →ₐ[R] T) (x : { x : S // Polynomial.aeval x D = 0 }) :
@@ -356,11 +376,14 @@ theorem torsionPointMap_universalTorsionPoint (D : Polynomial R) {S : Type*} [Co
 /-- Closed-subscheme coordinate projection `AdjoinRoot D₂ →ₐ[R] AdjoinRoot D₁` for `D₁ ∣ D₂`. -/
 def torsionDivProj {D₁ D₂ : Polynomial R} (h : D₁ ∣ D₂) :
     AdjoinRoot D₂ →ₐ[R] AdjoinRoot D₁ := AdjoinRoot.algHomOfDvd R D₂ D₁ h
+
 theorem torsionDivProj_def {D₁ D₂ : Polynomial R} (h : D₁ ∣ D₂) :
     torsionDivProj h = AdjoinRoot.algHomOfDvd R D₂ D₁ h := rfl
+
 @[simp] theorem torsionDivProj_root {D₁ D₂ : Polynomial R} (h : D₁ ∣ D₂) :
     torsionDivProj h (AdjoinRoot.root D₂) = AdjoinRoot.root D₁ :=
   AdjoinRoot.algHomOfDvd_root D₂ D₁ h
+
 @[simp] theorem torsionDivProj_mk {D₁ D₂ : Polynomial R} (h : D₁ ∣ D₂) (p : Polynomial R) :
     torsionDivProj h (AdjoinRoot.mk D₂ p) = AdjoinRoot.mk D₁ p := by
   rw [← AdjoinRoot.aeval_eq, ← Polynomial.aeval_algHom_apply, torsionDivProj_root,
@@ -379,12 +402,15 @@ def torsionPointInclusion {D₁ D₂ : Polynomial R} (h : D₁ ∣ D₂) {S : Ty
   ⟨x.1, by
     rcases h with ⟨Q, rfl⟩
     rw [map_mul, x.2, zero_mul]⟩
+
 theorem torsionPointInclusion_def {D₁ D₂ : Polynomial R} (h : D₁ ∣ D₂) {S : Type*}
     [CommRing S] [Algebra R S] (x : { x : S // Polynomial.aeval x D₁ = 0 }) :
     (torsionPointInclusion h x : S) = x.1 := rfl
+
 @[simp] theorem torsionPointInclusion_coe {D₁ D₂ : Polynomial R} (h : D₁ ∣ D₂) {S : Type*}
     [CommRing S] [Algebra R S] (x : { x : S // Polynomial.aeval x D₁ = 0 }) :
     ((torsionPointInclusion h x : { x : S // Polynomial.aeval x D₂ = 0 }) : S) = x.1 := rfl
+
 theorem torsionPointInclusion_injective {D₁ D₂ : Polynomial R} (h : D₁ ∣ D₂) {S : Type*}
     [CommRing S] [Algebra R S] :
     Function.Injective (torsionPointInclusion h (S := S)) := fun _ _ hxy ↦
@@ -507,8 +533,10 @@ theorem minpolyGen_torsionPowerBasis {D : Polynomial R} (hD : D.Monic) :
 /-- The `R`-linear endomorphism of `AdjoinRoot D` given by left multiplication by `root D`. -/
 def rootMulLeft (D : Polynomial R) : AdjoinRoot D →ₗ[R] AdjoinRoot D :=
   LinearMap.mulLeft R (AdjoinRoot.root D)
+
 theorem rootMulLeft_def (D : Polynomial R) :
     rootMulLeft D = LinearMap.mulLeft R (AdjoinRoot.root D) := rfl
+
 @[simp] theorem rootMulLeft_apply (D : Polynomial R) (x : AdjoinRoot D) :
     rootMulLeft D x = AdjoinRoot.root D * x := rfl
 
@@ -527,6 +555,7 @@ theorem aeval_rootMulLeft_self (D : Polynomial R) :
 def torsionCompanionMatrix {D : Polynomial R} (hD : D.Monic) :
     Matrix (Fin D.natDegree) (Fin D.natDegree) R :=
   Algebra.leftMulMatrix (torsionBasis hD) (AdjoinRoot.root D)
+
 theorem torsionCompanionMatrix_def {D : Polynomial R} (hD : D.Monic) :
     torsionCompanionMatrix hD = Algebra.leftMulMatrix (torsionBasis hD) (AdjoinRoot.root D) := rfl
 
@@ -655,8 +684,10 @@ theorem trace_root_pureEisensteinPoly_of_two_le (π : R) {d : ℕ} (hd : 2 ≤ d
 
 /-- Full height-`n` Lubin–Tate $\pi$-torsion polynomial `X ^ (q ^ n) + C π * X`. -/
 def lubinTateTorsionPoly (π : R) (q n : ℕ) : Polynomial R := X ^ (q ^ n) + C π * X
+
 theorem lubinTateTorsionPoly_def (π : R) (q n : ℕ) :
     lubinTateTorsionPoly π q n = X ^ (q ^ n) + C π * X := rfl
+
 @[simp] theorem coeff_lubinTateTorsionPoly (π : R) (q n k : ℕ) :
     (lubinTateTorsionPoly π q n).coeff k =
       (if k = q ^ n then 1 else 0) + (if k = 1 then π else 0) := by
@@ -730,8 +761,10 @@ theorem norm_root_lubinTateTorsionPoly (π : R) {q n : ℕ} (hq : 2 ≤ q) (hn :
 
 /-- Primitive Lubin–Tate $\pi$-division polynomial `X ^ (q ^ n - 1) + C π`. -/
 def primitiveLubinTatePoly (π : R) (q n : ℕ) : Polynomial R := X ^ (q ^ n - 1) + C π
+
 theorem primitiveLubinTatePoly_def (π : R) (q n : ℕ) :
     primitiveLubinTatePoly π q n = X ^ (q ^ n - 1) + C π := rfl
+
 @[simp] theorem coeff_primitiveLubinTatePoly (π : R) (q n k : ℕ) :
     (primitiveLubinTatePoly π q n).coeff k =
       (if k = q ^ n - 1 then 1 else 0) + (if k = 0 then π else 0) := by
@@ -754,12 +787,15 @@ def primitiveTorsionQuotientHom (π : R) {q : ℕ} (hq : 0 < q) (n : ℕ) :
     AdjoinRoot (lubinTateTorsionPoly π q n) →ₐ[R]
       AdjoinRoot (primitiveLubinTatePoly π q n) :=
   torsionDivProj (primitiveLubinTatePoly_dvd_lubinTateTorsionPoly π hq n)
+
 theorem primitiveTorsionQuotientHom_def (π : R) {q : ℕ} (hq : 0 < q) (n : ℕ) :
     primitiveTorsionQuotientHom π hq n =
       torsionDivProj (primitiveLubinTatePoly_dvd_lubinTateTorsionPoly π hq n) := rfl
+
 @[simp] theorem primitiveTorsionQuotientHom_root (π : R) {q : ℕ} (hq : 0 < q) (n : ℕ) :
     primitiveTorsionQuotientHom π hq n (AdjoinRoot.root (lubinTateTorsionPoly π q n)) =
       AdjoinRoot.root (primitiveLubinTatePoly π q n) := torsionDivProj_root _
+
 theorem primitiveLubinTatePoly_eq_pureEisensteinPoly (π : R) (q n : ℕ) :
     primitiveLubinTatePoly π q n = pureEisensteinPoly π (q ^ n - 1) := rfl
 
@@ -831,7 +867,9 @@ namespace IsDistinguishedWeierstrass
 variable {R : Type*} [CommRing R] {I : Ideal R} {d : ℕ} {D : Polynomial R}
 
 theorem monic (h : IsDistinguishedWeierstrass I d D) : D.Monic := h.1
+
 theorem natDegree_eq (h : IsDistinguishedWeierstrass I d D) : D.natDegree = d := h.2.1
+
 theorem coeff_mem (h : IsDistinguishedWeierstrass I d D) {k : ℕ} (hk : k < d) :
     D.coeff k ∈ I := h.2.2 k hk
 
@@ -980,9 +1018,12 @@ theorem intLubinTatePrim3_2_properties :
 
 /-- Non-monic polynomial `D(X) = 2 X - 2` over `ZMod 6`. -/
 def nonMonicZMod6Poly : Polynomial (ZMod 6) := C 2 * X - C 2
+
 theorem nonMonicZMod6Poly_def : nonMonicZMod6Poly = C 2 * X - C 2 := rfl
+
 @[simp] theorem coeff_zero_nonMonicZMod6Poly : nonMonicZMod6Poly.coeff 0 = -2 := by
   simp [nonMonicZMod6Poly_def]
+
 @[simp] theorem coeff_one_nonMonicZMod6Poly : nonMonicZMod6Poly.coeff 1 = 2 := by
   simp [nonMonicZMod6Poly_def]
 

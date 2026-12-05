@@ -41,12 +41,15 @@ theorem mono (h : IsMultilevelNodeHierarchy n f J) {J' : ℕ} (hJ' : J' ≤ J) :
     IsMultilevelNodeHierarchy n f J' :=
   ⟨fun j h0 hj ↦ h.fineNodes_disjoint j h0 (hj.trans hJ'),
    fun j h0 hj ↦ h.nodes_succ j h0 (hj.trans hJ')⟩
+
 /-- Previous-level nodes lie in `n j` (`0 < j ≤ J`). -/
 theorem nodes_subset_succ (h : IsMultilevelNodeHierarchy n f J) {j : ℕ} (h0 : 0 < j) (hj : j ≤ J) :
     n (j - 1) ⊆ n j := by rw [h.nodes_succ j h0 hj]; exact Finset.subset_union_left
+
 /-- Fine nodes at level `j` lie in `n j` (`0 < j ≤ J`). -/
 theorem fineNodes_subset (h : IsMultilevelNodeHierarchy n f J) {j : ℕ} (h0 : 0 < j) (hj : j ≤ J) :
     f j ⊆ n j := by rw [h.nodes_succ j h0 hj]; exact Finset.subset_union_right
+
 /-- Nestedness of node sets: `n j ⊆ n k` for `j ≤ k ≤ J`. -/
 theorem nodes_mono (h : IsMultilevelNodeHierarchy n f J) {j k : ℕ} (hjk : j ≤ k) (hk : k ≤ J) :
     n j ⊆ n k := by
@@ -57,17 +60,21 @@ theorem nodes_mono (h : IsMultilevelNodeHierarchy n f J) {j k : ℕ} (hjk : j �
     · exact Finset.Subset.rfl
     · exact (ih (Nat.lt_succ_iff.mp hlt) (Nat.le_of_succ_le hk)).trans
         (h.nodes_subset_succ (Nat.succ_pos m) hk)
+
 /-- Monotonicity of node cardinalities across levels `j ≤ k ≤ J`. -/
 theorem nodes_card_mono (h : IsMultilevelNodeHierarchy n f J) {j k : ℕ} (hjk : j ≤ k) (hk : k ≤ J) :
     (n j).card ≤ (n k).card := Finset.card_le_card (h.nodes_mono hjk hk)
+
 /-- Additive cardinality recurrence `|N_j| = |N_{j-1}| + |N_j^f|` (`0 < j ≤ J`). -/
 theorem nodes_card_succ (h : IsMultilevelNodeHierarchy n f J) {j : ℕ} (h0 : 0 < j) (hj : j ≤ J) :
     (n j).card = (n (j - 1)).card + (f j).card := by
   rw [h.nodes_succ j h0 hj, Finset.card_union_of_disjoint (h.fineNodes_disjoint j h0 hj)]
+
 /-- Fine-node cardinality equals `|N_j| - |N_{j-1}|` in `ℕ` (`0 < j ≤ J`). -/
 theorem fineNodes_card_eq_sub (h : IsMultilevelNodeHierarchy n f J) {j : ℕ} (h0 : 0 < j)
     (hj : j ≤ J) : (f j).card = (n j).card - (n (j - 1)).card := by
   have := h.nodes_card_succ h0 hj; omega
+
 /-- Subtraction-free telescoping sum `|N_0| + ∑_{j=1}^J |N_j^f| = |N_J|`. -/
 theorem card_nodes_zero_add_sum_fineNodes (h : IsMultilevelNodeHierarchy n f J) :
     (n 0).card + ∑ j ∈ Finset.Icc 1 J, (f j).card = (n J).card := by
@@ -80,15 +87,18 @@ theorem card_nodes_zero_add_sum_fineNodes (h : IsMultilevelNodeHierarchy n f J) 
     have hc : (n (m + 1)).card = (n m).card + (f (m + 1)).card := by
       simpa using h.nodes_card_succ (Nat.succ_pos m) le_rfl
     omega
+
 /-- Exact telescoping sum in `ℕ`: `∑_{j=1}^J |N_j^f| = |N_J| - |N_0|`. -/
 theorem sum_fineNodes_card_eq_sub (h : IsMultilevelNodeHierarchy n f J) :
     ∑ j ∈ Finset.Icc 1 J, (f j).card = (n J).card - (n 0).card := by
   have := h.card_nodes_zero_add_sum_fineNodes; omega
+
 /-- Proportional local smoothing total work bound in `ℕ` over `1 ≤ j ≤ J`. -/
 theorem sum_card_le_of_proportional_nat (h : IsMultilevelNodeHierarchy n f J) {X : ℕ → Finset α}
     {C : ℕ} (hprop : ∀ j ∈ Finset.Icc 1 J, (X j).card ≤ C * (f j).card) :
     ∑ j ∈ Finset.Icc 1 J, (X j).card ≤ C * ((n J).card - (n 0).card) :=
   (Finset.sum_le_sum hprop).trans_eq (by rw [← Finset.mul_sum, h.sum_fineNodes_card_eq_sub])
+
 /-- Optimal `O(N_J)` total smoothing work in `ℕ` (including level `0`). -/
 theorem sum_card_range_le_of_proportional_nat (h : IsMultilevelNodeHierarchy n f J)
     {X : ℕ → Finset α} {C : ℕ} (h0 : (X 0).card ≤ (n 0).card) (hC : 1 ≤ C)
@@ -100,6 +110,7 @@ theorem sum_card_range_le_of_proportional_nat (h : IsMultilevelNodeHierarchy n f
     rw [show (C - 1) * (n 0).card + (n 0).card = (C - 1 + 1) * (n 0).card by ring,
       Nat.sub_add_cancel hC]
   have hCN := Nat.mul_le_mul_left C (h.nodes_card_mono (Nat.zero_le J) le_rfl); omega
+
 /-- Proportional local smoothing total work bound in `ℝ` over `1 ≤ j ≤ J`. -/
 theorem sum_card_le_of_proportional (h : IsMultilevelNodeHierarchy n f J) {X : ℕ → Finset α}
     {C : ℝ} (hprop : ∀ j ∈ Finset.Icc 1 J, ((X j).card : ℝ) ≤ C * ((f j).card : ℝ)) :
@@ -109,6 +120,7 @@ theorem sum_card_le_of_proportional (h : IsMultilevelNodeHierarchy n f J) {X : �
   exact (Finset.sum_le_sum hprop).trans_eq (by
     rw [← Finset.mul_sum, show ∑ j ∈ Finset.Icc 1 J, ((f j).card : ℝ) =
       ((n J).card : ℝ) - ((n 0).card : ℝ) by linarith])
+
 /-- Sharp `O(N_J)` total smoothing bound in `ℝ` including level `0`. -/
 theorem sum_card_range_le_of_proportional (h : IsMultilevelNodeHierarchy n f J) {X : ℕ → Finset α}
     {C : ℝ} (h0 : ((X 0).card : ℝ) ≤ ((n 0).card : ℝ))
@@ -129,9 +141,11 @@ namespace LocalSmootherKind
 /-- Integer rank of `LocalSmootherKind` (`hb ↦ 0, ..., mg ↦ 4`). -/
 def rank : LocalSmootherKind → ℕ
   | .hb => 0 | .bpx => 1 | .bek => 2 | .onering => 3 | .mg => 4
+
 /-- Injectivity of `LocalSmootherKind.rank`. -/
 theorem rank_injective : Function.Injective rank := fun a b h ↦ by
   cases a <;> cases b <;> simp_all [rank]
+
 /-- Computable linear order `hb < bpx < bek < onering < mg` on `LocalSmootherKind`. -/
 instance : LinearOrder LocalSmootherKind where
   le a b := a.rank ≤ b.rank; lt a b := a.rank < b.rank
@@ -142,7 +156,9 @@ instance : LinearOrder LocalSmootherKind where
   toDecidableLE a b := inferInstanceAs (Decidable (a.rank ≤ b.rank))
   toDecidableLT a b := inferInstanceAs (Decidable (a.rank < b.rank))
   toDecidableEq := inferInstance
+
 @[simp] theorem hb_le (k : LocalSmootherKind) : .hb ≤ k := Nat.zero_le k.rank
+
 @[simp] theorem le_mg (k : LocalSmootherKind) : k ≤ .mg := by cases k <;> decide
 end LocalSmootherKind
 variable {α : Type*}
@@ -151,20 +167,29 @@ variable (n h b k o : ℕ → Finset α)
 /-- Selects the level-`j` smoothing node set associated with a `LocalSmootherKind`. -/
 def smoothingNodes : LocalSmootherKind → ℕ → Finset α
   | .hb => h | .bpx => b | .bek => k | .onering => o | .mg => n
+
 theorem smoothingNodes_def (kind : LocalSmootherKind) (j : ℕ) : smoothingNodes n h b k o kind j =
     match kind with | .hb => h j | .bpx => b j | .bek => k j | .onering => o j | .mg => n j := by
   cases kind <;> rfl
+
 @[simp, grind =] theorem smoothingNodes_hb (j : ℕ) : smoothingNodes n h b k o .hb j = h j := rfl
+
 @[simp, grind =] theorem smoothingNodes_bpx (j : ℕ) : smoothingNodes n h b k o .bpx j = b j := rfl
+
 @[simp, grind =] theorem smoothingNodes_bek (j : ℕ) : smoothingNodes n h b k o .bek j = k j := rfl
+
 @[simp, grind =] theorem smoothingNodes_onering (j : ℕ) :
     smoothingNodes n h b k o .onering j = o j := rfl
+
 @[simp, grind =] theorem smoothingNodes_mg (j : ℕ) : smoothingNodes n h b k o .mg j = n j := rfl
+
 /-- Fraction `|X_j(kind)| / |N_j|` of level-`j` nodes smoothed by `kind` (`0` if `n j = ∅`). -/
 noncomputable def smoothingRatio (kind : LocalSmootherKind) (j : ℕ) : ℝ :=
   ((smoothingNodes n h b k o kind j).card : ℝ) / ((n j).card : ℝ)
+
 theorem smoothingRatio_def (kind : LocalSmootherKind) (j : ℕ) : smoothingRatio n h b k o kind j =
     ((smoothingNodes n h b k o kind j).card : ℝ) / ((n j).card : ℝ) := rfl
+
 /-- On any nonempty level `n j`, classical multigrid has smoothing ratio `1`. -/
 theorem smoothingRatio_mg_of_nonempty {j : ℕ} (hne : (n j).Nonempty) :
     smoothingRatio n h b k o .mg j = 1 := by
@@ -209,12 +234,14 @@ theorem smoothingNodes_mono (H : IsLocalSmoothingHierarchy n f h b k o J) {j : �
     | exact h45 | exact h12.trans h23 | exact h23.trans h34 | exact h34.trans h45
     | exact (h12.trans h23).trans h34 | exact (h23.trans h34).trans h45
     | exact ((h12.trans h23).trans h34).trans h45
+
 /-- Monotonicity of smoothed-to-total DOF ratios across `LocalSmootherKind`. -/
 theorem smoothingRatio_mono (H : IsLocalSmoothingHierarchy n f h b k o J) {j : ℕ} (h0 : 0 < j)
     (hj : j ≤ J) {k₁ k₂ : LocalSmootherKind} (hk : k₁ ≤ k₂) :
     smoothingRatio n h b k o k₁ j ≤ smoothingRatio n h b k o k₂ j :=
   div_le_div_of_nonneg_right
     (by exact_mod_cast Finset.card_le_card (H.smoothingNodes_mono h0 hj hk)) (Nat.cast_nonneg _)
+
 /-- Every local smoother's ratio is bounded above by `1` for `0 < j ≤ J`. -/
 theorem smoothingRatio_le_one (H : IsLocalSmoothingHierarchy n f h b k o J) {j : ℕ} (h0 : 0 < j)
     (hj : j ≤ J) (kind : LocalSmootherKind) : smoothingRatio n h b k o kind j ≤ 1 := by
@@ -230,10 +257,13 @@ section SupportFilters
 variable (n : ℕ → Finset α) (s : ℕ → α → Finset β) (r : ℕ → Finset β)
 /-- Nodes at level `j` whose basis support is contained in `r j` (DOF-2 / BPX). -/
 def supportContainedNodes (j : ℕ) : Finset α := (n j).filter fun i ↦ s j i ⊆ r j
+
 theorem supportContainedNodes_def (j : ℕ) :
     supportContainedNodes n s r j = (n j).filter fun i ↦ s j i ⊆ r j := rfl
+
 /-- Nodes at level `j` whose basis support intersects `r j` (BEK / ONERING). -/
 def supportIntersectNodes (j : ℕ) : Finset α := (n j).filter fun i ↦ ¬ Disjoint (s j i) (r j)
+
 theorem supportIntersectNodes_def (j : ℕ) :
     supportIntersectNodes n s r j = (n j).filter fun i ↦ ¬ Disjoint (s j i) (r j) := rfl
 end SupportFilters
@@ -241,15 +271,18 @@ end SupportFilters
     {r : ℕ → Finset β} {j : ℕ} {i : α} :
     i ∈ supportContainedNodes n s r j ↔ i ∈ n j ∧ s j i ⊆ r j := by
   rw [supportContainedNodes_def, Finset.mem_filter]
+
 @[simp, grind =] theorem mem_supportIntersectNodes {n : ℕ → Finset α} {s : ℕ → α → Finset β}
     {r : ℕ → Finset β} {j : ℕ} {i : α} :
     i ∈ supportIntersectNodes n s r j ↔ i ∈ n j ∧ ¬ Disjoint (s j i) (r j) := by
   rw [supportIntersectNodes_def, Finset.mem_filter]
+
 /-- Support/mesh-intersection family of local smoothing node sets indexed by `LocalSmootherKind`. -/
 def localSmoothingSetsOfSupport (n f : ℕ → Finset α) (s : ℕ → α → Finset β)
     (marked ref : ℕ → Finset β) : LocalSmootherKind → ℕ → Finset α
   | .hb => f | .bpx => supportContainedNodes n s ref | .bek => supportIntersectNodes n s marked
   | .onering => supportIntersectNodes n s ref | .mg => n
+
 /-- Support-based constructor for `IsLocalSmoothingHierarchy`. -/
 theorem isLocalSmoothingHierarchy_of_support [DecidableEq α] {n f : ℕ → Finset α}
     {s : ℕ → α → Finset β} {marked ref : ℕ → Finset β} {J : ℕ}
@@ -276,17 +309,23 @@ end FiveLevelHierarchy
 section AdditiveBPXAndMatrixOperators
 /-- Level-`j` BPX scaling weight `2 ^ (j * (d - 2))` in spatial dimension `d`. -/
 noncomputable def bpxLevelWeight (d j : ℕ) : ℝ := (2 : ℝ) ^ ((j : ℤ) * ((d : ℤ) - 2))
+
 theorem bpxLevelWeight_def (d j : ℕ) : bpxLevelWeight d j =
     (2 : ℝ) ^ ((j : ℤ) * ((d : ℤ) - 2)) := rfl
+
 @[simp, grind =] theorem bpxLevelWeight_zero (d : ℕ) :
     bpxLevelWeight d 0 = 1 := by simp [bpxLevelWeight_def]
+
 @[simp, grind =] theorem bpxLevelWeight_two (j : ℕ) :
     bpxLevelWeight 2 j = 1 := by simp [bpxLevelWeight_def]
+
 @[simp, grind =] theorem bpxLevelWeight_three (j : ℕ) : bpxLevelWeight 3 j = (2 : ℝ) ^ j := by
   rw [bpxLevelWeight_def, show (j : ℤ) * ((3 : ℕ) - 2 : ℤ) = (j : ℤ) by omega, zpow_natCast]
+
 /-- Positivity of `Matrix.bpxLevelWeight`. -/
 theorem bpxLevelWeight_pos (d j : ℕ) : 0 < bpxLevelWeight d j := by
   rw [bpxLevelWeight_def]; positivity
+
 /-- Nonnegativity of `Matrix.bpxLevelWeight`. -/
 theorem bpxLevelWeight_nonneg (d j : ℕ) : 0 ≤ bpxLevelWeight d j := (bpxLevelWeight_pos d j).le
 section AdditiveQuad
@@ -294,21 +333,26 @@ variable {α : Type*}
 /-- Additive BPX/HB quadratic form `∑_{j=0}^J 2^{j(d-2)} ∑_{i ∈ X j} (coeff j i) ^ 2`. -/
 noncomputable def additiveBPXQuad (d J : ℕ) (X : ℕ → Finset α) (coeff : ℕ → α → ℝ) : ℝ :=
   ∑ j ∈ Finset.range (J + 1), bpxLevelWeight d j * ∑ i ∈ X j, (coeff j i) ^ 2
+
 theorem additiveBPXQuad_def (d J : ℕ) (X : ℕ → Finset α) (coeff : ℕ → α → ℝ) :
     additiveBPXQuad d J X coeff =
       ∑ j ∈ Finset.range (J + 1), bpxLevelWeight d j * ∑ i ∈ X j, (coeff j i) ^ 2 := rfl
+
 @[simp, grind =] theorem additiveBPXQuad_zero_coeff (d J : ℕ) (X : ℕ → Finset α) :
     additiveBPXQuad d J X (fun _ _ ↦ 0) = 0 := by simp [additiveBPXQuad_def]
+
 /-- Nonnegativity of `Matrix.additiveBPXQuad`. -/
 theorem additiveBPXQuad_nonneg (d J : ℕ) (X : ℕ → Finset α) (coeff : ℕ → α → ℝ) :
     0 ≤ additiveBPXQuad d J X coeff := Finset.sum_nonneg fun j _ ↦
   mul_nonneg (bpxLevelWeight_nonneg d j) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- Loewner monotonicity of `additiveBPXQuad` under subset inclusion `X j ⊆ Y j`. -/
 theorem additiveBPXQuad_mono {d J : ℕ} {X Y : ℕ → Finset α} (hXY : ∀ j ≤ J, X j ⊆ Y j)
     (coeff : ℕ → α → ℝ) : additiveBPXQuad d J X coeff ≤ additiveBPXQuad d J Y coeff :=
   Finset.sum_le_sum fun j hj ↦ mul_le_mul_of_nonneg_left
     (Finset.sum_le_sum_of_subset_of_nonneg (hXY j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)))
       fun _ _ _ ↦ sq_nonneg _) (bpxLevelWeight_nonneg d j)
+
 /-- Two-sided Loewner sandwich (`HB ≤ local BPX ≤ global BPX`). -/
 theorem additiveBPXQuad_hb_le_local_le_global {d J : ℕ} {hbNodes X nodes : ℕ → Finset α}
     (h1 : ∀ j ≤ J, hbNodes j ⊆ X j) (h2 : ∀ j ≤ J, X j ⊆ nodes j) (coeff : ℕ → α → ℝ) :
@@ -323,11 +367,14 @@ variable {R : Type*} {I : ℕ → Type*} [∀ k, Fintype (I k)] [∀ k, Decidabl
 def compositeProlongation [Semiring R] (P : ∀ k, Matrix (I (k + 1)) (I k) R) (j : ℕ) :
     ∀ m : ℕ, Matrix (I (j + m)) (I j) R
   | 0 => 1 | m + 1 => P (j + m) * compositeProlongation P j m
+
 @[simp, grind =] theorem compositeProlongation_zero [Semiring R]
     (P : ∀ k, Matrix (I (k + 1)) (I k) R) (j : ℕ) : compositeProlongation P j 0 = 1 := rfl
+
 @[simp, grind =] theorem compositeProlongation_succ [Semiring R]
     (P : ∀ k, Matrix (I (k + 1)) (I k) R) (j m : ℕ) :
     compositeProlongation P j (m + 1) = P (j + m) * compositeProlongation P j m := rfl
+
 /-- Full column rank (`mulVec` injectivity) is preserved along the composite prolongation chain. -/
 theorem compositeProlongation_mulVec_injective [CommSemiring R]
     {P : ∀ k, Matrix (I (k + 1)) (I k) R} (hP : ∀ k, Function.Injective (P k).mulVec) (j m : ℕ) :
@@ -344,14 +391,17 @@ variable {R : Type*} [CommRing R] (J : ℕ) (P : ∀ j, Matrix I_top (I j) R)
 /-- Additive multilevel preconditioner with explicit smoothers `∑_{j=0}^J P_j * G_j * P_jᵀ`. -/
 def matrixSmootherPreconditioner (G : ∀ j, Matrix (I j) (I j) R) : Matrix I_top I_top R :=
   ∑ j ∈ Finset.range (J + 1), P j * G j * (P j)ᵀ
+
 theorem matrixSmootherPreconditioner_def (G : ∀ j, Matrix (I j) (I j) R) :
     matrixSmootherPreconditioner J P G = ∑ j ∈ Finset.range (J + 1), P j * G j * (P j)ᵀ := rfl
+
 /-- Symmetry preservation of `matrixSmootherPreconditioner`. -/
 theorem isSymm_matrixSmootherPreconditioner {G : ∀ j, Matrix (I j) (I j) R}
     (hG : ∀ j ≤ J, (G j).IsSymm) : (matrixSmootherPreconditioner J P G).IsSymm := by
   rw [IsSymm, matrixSmootherPreconditioner_def, transpose_sum]
   exact Finset.sum_congr rfl fun j hj ↦ by rw [transpose_mul, transpose_mul, transpose_transpose,
     (hG j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))).eq, Matrix.mul_assoc]
+
 /-- Quadratic-form expansion of `matrixSmootherPreconditioner` via `Matrix.energyQuad`. -/
 theorem energyQuad_matrixSmootherPreconditioner [Fintype I_top] (G : ∀ j, Matrix (I j) (I j) R)
     (u : I_top → R) : energyQuad (matrixSmootherPreconditioner J P G) u =
@@ -367,17 +417,21 @@ theorem posSemidef_matrixSmootherPreconditioner [Finite I_top] (J : ℕ)
     (hG : ∀ j ≤ J, (G j).PosSemidef) : (matrixSmootherPreconditioner J P G).PosSemidef :=
   posSemidef_sum _ fun j hj ↦ by simpa [conjTranspose_eq_transpose_of_trivial] using
     (hG j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))).mul_mul_conjTranspose_same (P j)
+
 /-- Matrix BPX preconditioner `∑_{j=0}^J 2^{j(d-2)} • (P_j * P_jᵀ)`. -/
 noncomputable def matrixBPXPreconditioner (d J : ℕ) (P : ∀ j, Matrix I_top (I j) ℝ) :
     Matrix I_top I_top ℝ := ∑ j ∈ Finset.range (J + 1), bpxLevelWeight d j • (P j * (P j)ᵀ)
+
 theorem matrixBPXPreconditioner_def (d J : ℕ) (P : ∀ j, Matrix I_top (I j) ℝ) :
     matrixBPXPreconditioner d J P =
       ∑ j ∈ Finset.range (J + 1), bpxLevelWeight d j • (P j * (P j)ᵀ) := rfl
+
 /-- `matrixBPXPreconditioner` is always symmetric. -/
 theorem isSymm_matrixBPXPreconditioner (d J : ℕ) (P : ∀ j, Matrix I_top (I j) ℝ) :
     (matrixBPXPreconditioner d J P).IsSymm := by
   rw [IsSymm, matrixBPXPreconditioner_def, transpose_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [transpose_smul, transpose_mul, transpose_transpose]
+
 /-- Quadratic-form expansion of `matrixBPXPreconditioner`. -/
 theorem energyQuad_matrixBPXPreconditioner [Fintype I_top] (d J : ℕ)
     (P : ∀ j, Matrix I_top (I j) ℝ) (u : I_top → ℝ) : energyQuad (matrixBPXPreconditioner d J P) u =
@@ -387,6 +441,7 @@ theorem energyQuad_matrixBPXPreconditioner [Fintype I_top] (d J : ℕ)
     rw [smul_mulVec, dotProduct_smul, smul_eq_mul, ← mulVec_mulVec, dotProduct_mulVec,
       ← mulVec_transpose, dotProduct]
     congr 1; exact Finset.sum_congr rfl fun i _ ↦ (sq _).symm
+
 /-- `matrixBPXPreconditioner` is always positive semidefinite over `ℝ`. -/
 theorem posSemidef_matrixBPXPreconditioner [Finite I_top] (d J : ℕ)
     (P : ∀ j, Matrix I_top (I j) ℝ) : (matrixBPXPreconditioner d J P).PosSemidef := by
@@ -405,9 +460,11 @@ section TransposeHelpers
 variable {I : Type*} [LinearOrder I]
 private theorem diagPart_transpose {R : Type*} [Zero R] (A : Matrix I I R) :
     A.diagPartᵀ = A.diagPart := by rw [diagPart_def, diagonal_transpose]
+
 private theorem strictLowerNegPart_transpose {R : Type*} [Neg R] [Zero R] (A : Matrix I I R) :
     A.strictLowerNegPartᵀ = Aᵀ.strictUpperNegPart := by
   ext i j; simp only [transpose_apply, strictLowerNegPart_apply, strictUpperNegPart_apply]
+
 private theorem strictUpperNegPart_transpose {R : Type*} [Neg R] [Zero R] (A : Matrix I I R) :
     A.strictUpperNegPartᵀ = Aᵀ.strictLowerNegPart := by
   ext i j; simp only [transpose_apply, strictLowerNegPart_apply, strictUpperNegPart_apply]
@@ -418,32 +475,40 @@ variable {R : Type*} [CommRing R]
 /-- Backward Gauss–Seidel iteration matrix `(D - U)⁻¹ * L` of `A` (in `A = D - L - U`). -/
 noncomputable def backwardGaussSeidelMatrix (A : Matrix I I R) : Matrix I I R :=
   (A.diagPart - A.strictUpperNegPart)⁻¹ * A.strictLowerNegPart
+
 theorem backwardGaussSeidelMatrix_def (A : Matrix I I R) :
     A.backwardGaussSeidelMatrix = (A.diagPart - A.strictUpperNegPart)⁻¹ * A.strictLowerNegPart :=
   rfl
+
 /-- Symmetric Gauss–Seidel preconditioner `(D - U)⁻¹ * D * (D - L)⁻¹` (`A = D - L - U`). -/
 noncomputable def symmGaussSeidelPrecond (A : Matrix I I R) : Matrix I I R :=
   (A.diagPart - A.strictUpperNegPart)⁻¹ * A.diagPart * (A.diagPart - A.strictLowerNegPart)⁻¹
+
 theorem symmGaussSeidelPrecond_def (A : Matrix I I R) : A.symmGaussSeidelPrecond =
     (A.diagPart - A.strictUpperNegPart)⁻¹ * A.diagPart *
       (A.diagPart - A.strictLowerNegPart)⁻¹ := rfl
+
 /-- Symmetric Gauss–Seidel error propagation matrix `1 - symmGaussSeidelPrecond A * A`. -/
 noncomputable def symmGaussSeidelErrorMatrix (A : Matrix I I R) : Matrix I I R :=
   1 - A.symmGaussSeidelPrecond * A
+
 theorem symmGaussSeidelErrorMatrix_def (A : Matrix I I R) :
     A.symmGaussSeidelErrorMatrix = 1 - A.symmGaussSeidelPrecond * A := rfl
+
 /-- Symmetry preservation: if `A` is symmetric, then `symmGaussSeidelPrecond A` is symmetric. -/
 theorem isSymm_symmGaussSeidelPrecond {A : Matrix I I R} (hA : A.IsSymm) :
     A.symmGaussSeidelPrecond.IsSymm := by
   rw [IsSymm, symmGaussSeidelPrecond_def, transpose_mul, transpose_mul, diagPart_transpose,
     transpose_nonsing_inv, transpose_nonsing_inv, transpose_sub, transpose_sub, diagPart_transpose,
     strictLowerNegPart_transpose, strictUpperNegPart_transpose, hA.eq, Matrix.mul_assoc]
+
 /-- `A`-self-adjointness of symmetric Gauss–Seidel error propagation. -/
 theorem mul_symmGaussSeidelErrorMatrix_eq_transpose_mul {A : Matrix I I R} (hA : A.IsSymm) :
     A * A.symmGaussSeidelErrorMatrix = A.symmGaussSeidelErrorMatrixᵀ * A := by
   rw [symmGaussSeidelErrorMatrix_def, Matrix.mul_sub, Matrix.mul_one, transpose_sub, transpose_one,
     transpose_mul, hA.eq, (isSymm_symmGaussSeidelPrecond hA).eq, Matrix.sub_mul, Matrix.one_mul,
     Matrix.mul_assoc]
+
 /-- Backward-times-forward factorization of symmetric Gauss–Seidel for unit `D - L`, `D - U`. -/
 theorem symmGaussSeidelErrorMatrix_eq_mul_of_isUnit {A : Matrix I I R}
     (hL : IsUnit (A.diagPart - A.strictLowerNegPart))
@@ -531,11 +596,14 @@ variable {I_c I_f R : Type*} [Fintype I_c] [Fintype I_f] [Zero R] [DecidableEq R
 /-- Coarse-node one-ring from the nonzero pattern of the coarse–fine subblock `A₁₂`. -/
 def coarseOneRingOfBlock (A₁₂ : Matrix I_c I_f R) : Finset I_c :=
   Finset.univ.filter fun c ↦ (Finset.univ.filter fun f : I_f ↦ A₁₂ c f ≠ 0).Nonempty
+
 theorem coarseOneRingOfBlock_def (A₁₂ : Matrix I_c I_f R) : coarseOneRingOfBlock A₁₂ =
     Finset.univ.filter fun c ↦ (Finset.univ.filter fun f : I_f ↦ A₁₂ c f ≠ 0).Nonempty := rfl
+
 @[simp, grind =] theorem mem_coarseOneRingOfBlock (A₁₂ : Matrix I_c I_f R) (c : I_c) :
     c ∈ coarseOneRingOfBlock A₁₂ ↔ ∃ f : I_f, A₁₂ c f ≠ 0 := by
   rw [coarseOneRingOfBlock_def, Finset.mem_filter]; simp [Finset.Nonempty]
+
 /-- Characterization of `coarseOneRingOfBlock` directly in `Matrix.fromBlocks`. -/
 theorem mem_coarseOneRingOfBlock_iff_fromBlocks (A₁₁ : Matrix I_c I_c R) (A₁₂ : Matrix I_c I_f R)
     (A₂₁ : Matrix I_f I_c R) (A₂₂ : Matrix I_f I_f R) (c : I_c) : c ∈ coarseOneRingOfBlock A₁₂ ↔
@@ -554,13 +622,17 @@ section Basic
 variable [Zero R] [One R]
 /-- Diagonal coordinate projector `R_X` keeping coordinates in `X : Finset I`. -/
 def subsetProjMatrix (X : Finset I) : Matrix I I R := diagonal fun i ↦ if i ∈ X then 1 else 0
+
 theorem subsetProjMatrix_def (X : Finset I) : (subsetProjMatrix X : Matrix I I R) =
     diagonal fun i ↦ if i ∈ X then 1 else 0 := rfl
+
 @[simp, grind =] theorem subsetProjMatrix_univ [Fintype I] :
     (subsetProjMatrix (Finset.univ : Finset I) : Matrix I I R) = 1 := by
   ext i j; by_cases h : i = j <;> simp [subsetProjMatrix_def, h, Matrix.one_apply]
+
 @[simp, grind =] theorem subsetProjMatrix_empty : (subsetProjMatrix (∅ : Finset I) : Matrix I I R)
     = 0 := by ext i j; by_cases h : i = j <;> simp [subsetProjMatrix_def, h]
+
 /-- Symmetry of `subsetProjMatrix X`. -/
 theorem isSymm_subsetProjMatrix (X : Finset I) : (subsetProjMatrix X : Matrix I I R).IsSymm := by
   rw [IsSymm, subsetProjMatrix_def, diagonal_transpose]
@@ -570,6 +642,7 @@ theorem subsetProjMatrix_mul_self [Fintype I] [Semiring R] (X : Finset I) :
     (subsetProjMatrix X : Matrix I I R) * subsetProjMatrix X = subsetProjMatrix X := by
   rw [subsetProjMatrix_def, diagonal_mul_diagonal]; congr 1; ext i
   by_cases hi : i ∈ X <;> simp [hi]
+
 @[simp, grind =] theorem subsetProjMatrix_mulVec_apply [Fintype I] [Semiring R] (X : Finset I)
     (v : I → R) (i : I) : (subsetProjMatrix X *ᵥ v) i = if i ∈ X then v i else 0 := by
   rw [subsetProjMatrix_def, mulVec_diagonal]; by_cases hi : i ∈ X <;> simp [hi]
@@ -579,16 +652,20 @@ variable {I R : Type*} [Fintype I] [DecidableEq I] [Ring R] (A B : Matrix I I R)
 /-- Restricted affine local smoother on `X`: `u ↦ u + (R_X * B * R_X) *ᵥ (f - A *ᵥ u)`. -/
 def localAffineSmoother (f u : I → R) : I → R :=
   u + (subsetProjMatrix X * B * subsetProjMatrix X) *ᵥ (f - A *ᵥ u)
+
 theorem localAffineSmoother_def (f u : I → R) : localAffineSmoother A B X f u =
     u + (subsetProjMatrix X * B * subsetProjMatrix X) *ᵥ (f - A *ᵥ u) := rfl
+
 /-- Coordinates outside `X` are left unchanged by `localAffineSmoother`. -/
 theorem localAffineSmoother_apply_of_notMem (f u : I → R) {i : I} (hi : i ∉ X) :
     localAffineSmoother A B X f u i = u i := by
   rw [localAffineSmoother_def, Pi.add_apply, Matrix.mul_assoc, ← mulVec_mulVec,
     subsetProjMatrix_mulVec_apply]; simp [hi]
+
 /-- Exact solutions `A *ᵥ u = f` are fixed points of `localAffineSmoother`. -/
 theorem localAffineSmoother_fixed_of_mulVec_eq {f u : I → R} (hu : A *ᵥ u = f) :
     localAffineSmoother A B X f u = u := by simp [localAffineSmoother_def, hu]
+
 /-- Single-step error propagation identity for `localAffineSmoother`. -/
 theorem localAffineSmoother_sub_eq {f uStar : I → R} (hsol : A *ᵥ uStar = f) (u : I → R) :
     localAffineSmoother A B X f u - uStar =
@@ -597,6 +674,7 @@ theorem localAffineSmoother_sub_eq {f uStar : I → R} (hsol : A *ᵥ uStar = f)
       rw [← hsol, mulVec_sub]; ext i; simp,
     mulVec_neg, mulVec_mulVec, sub_mulVec, one_mulVec]
   ext i; simp only [Pi.sub_apply, Pi.add_apply, Pi.neg_apply]; abel
+
 /-- `s`-step error propagation identity for `localAffineSmoother`. -/
 theorem localAffineSmoother_iterate_sub_eq {f uStar : I → R} (hsol : A *ᵥ uStar = f) (u : I → R)
     (s : ℕ) : (localAffineSmoother A B X f)^[s] u - uStar =
@@ -621,9 +699,11 @@ def localMGVcycle (solveCoarse : (I 0 → R) → (I 0 → R))
     let u₁ := pre (j + 1) f u
     post (j + 1) f (u₁ + P j *ᵥ localMGVcycle solveCoarse pre post j 0
       (R_op j *ᵥ (f - A (j + 1) *ᵥ u₁)))
+
 @[simp, grind =] theorem localMGVcycle_zero (sc : (I 0 → R) → (I 0 → R))
     (pre post : ∀ k, (I k → R) → (I k → R) → (I k → R)) (u f : I 0 → R) :
     localMGVcycle A P R_op sc pre post 0 u f = sc f := rfl
+
 /-- Fixed-point consistency: exact solutions `A j *ᵥ u = f` are fixed points of `localMGVcycle`. -/
 theorem localMGVcycle_fixed_point (sc : (I 0 → R) → (I 0 → R))
     (pre post : ∀ k, (I k → R) → (I k → R) → (I k → R))
@@ -638,6 +718,7 @@ theorem localMGVcycle_fixed_point (sc : (I 0 → R) → (I 0 → R))
     intro u f hs; dsimp only [localMGVcycle]
     rw [hpre (m + 1) u f hs, hs, sub_self, mulVec_zero, ih 0 0 (mulVec_zero _), mulVec_zero,
       add_zero]; exact hpost (m + 1) u f hs
+
 /-- Two-grid local V-cycle error propagation for coarse solver `B_c` and `(s₁, s₂)` steps. -/
 theorem twoGridLocalVcycle_sub_eq [∀ k, DecidableEq (I k)] (B_c : Matrix (I 0) (I 0) R)
     (B₁ B₂ : Matrix (I 1) (I 1) R) (X : Finset (I 1)) (s₁ s₂ : ℕ)
@@ -691,19 +772,24 @@ section CoarsePartition
 variable (n : ℕ → Finset α) (b : ℕ → α → β)
 /-- Coarse nodes at level `j - 1` whose basis function changed at level `j`. -/
 def changedCoarseNodes (j : ℕ) : Finset α := (n (j - 1)).filter fun i ↦ b j i ≠ b (j - 1) i
+
 theorem changedCoarseNodes_def (j : ℕ) :
     changedCoarseNodes n b j = (n (j - 1)).filter fun i ↦ b j i ≠ b (j - 1) i := rfl
+
 /-- Coarse nodes at level `j - 1` whose basis function remained unchanged at level `j`. -/
 def unchangedCoarseNodes (j : ℕ) : Finset α := (n (j - 1)).filter fun i ↦ b j i = b (j - 1) i
+
 theorem unchangedCoarseNodes_def (j : ℕ) :
     unchangedCoarseNodes n b j = (n (j - 1)).filter fun i ↦ b j i = b (j - 1) i := rfl
 end CoarsePartition
 @[simp, grind =] theorem mem_changedCoarseNodes {n : ℕ → Finset α} {b : ℕ → α → β} {j : ℕ} {i : α} :
     i ∈ changedCoarseNodes n b j ↔ i ∈ n (j - 1) ∧ b j i ≠ b (j - 1) i := by
   rw [changedCoarseNodes_def, Finset.mem_filter]
+
 @[simp, grind =] theorem mem_unchangedCoarseNodes {n : ℕ → Finset α} {b : ℕ → α → β} {j : ℕ}
     {i : α} : i ∈ unchangedCoarseNodes n b j ↔ i ∈ n (j - 1) ∧ b j i = b (j - 1) i := by
   rw [unchangedCoarseNodes_def, Finset.mem_filter]
+
 /-- `changedCoarseNodes` and `unchangedCoarseNodes` are disjoint. -/
 theorem disjoint_changedCoarseNodes_unchangedCoarseNodes (n : ℕ → Finset α) (b : ℕ → α → β)
     (j : ℕ) : Disjoint (changedCoarseNodes n b j) (unchangedCoarseNodes n b j) :=
@@ -715,16 +801,21 @@ variable [DecidableEq α]
 theorem changedCoarseNodes_union_unchangedCoarseNodes (n : ℕ → Finset α) (b : ℕ → α → β) (j : ℕ) :
     changedCoarseNodes n b j ∪ unchangedCoarseNodes n b j = n (j - 1) := by
   ext i; simp only [Finset.mem_union, mem_changedCoarseNodes, mem_unchangedCoarseNodes]; tauto
+
 /-- BEK / DOF-3 smoothing set: `n 0` at `j = 0`, `f j ∪ changedCoarseNodes n b j` for `j ≥ 1`. -/
 def bekSmoothingNodes (n f : ℕ → Finset α) (b : ℕ → α → β) (j : ℕ) : Finset α :=
   if j = 0 then n 0 else f j ∪ changedCoarseNodes n b j
+
 theorem bekSmoothingNodes_def (n f : ℕ → Finset α) (b : ℕ → α → β) (j : ℕ) :
     bekSmoothingNodes n f b j = if j = 0 then n 0 else f j ∪ changedCoarseNodes n b j := rfl
+
 @[simp, grind =] theorem bekSmoothingNodes_zero (n f : ℕ → Finset α) (b : ℕ → α → β) :
     bekSmoothingNodes n f b 0 = n 0 := by simp [bekSmoothingNodes_def]
+
 @[simp, grind =] theorem bekSmoothingNodes_of_pos (n f : ℕ → Finset α) (b : ℕ → α → β) {j : ℕ}
     (hj : 0 < j) : bekSmoothingNodes n f b j = f j ∪ changedCoarseNodes n b j := by
   simp [bekSmoothingNodes_def, Nat.ne_of_gt hj]
+
 /-- Three-way partition of `n j` into `f j`, `changedCoarseNodes`, and `unchangedCoarseNodes`. -/
 theorem bek_three_way_partition_nodes {n f : ℕ → Finset α} (b : ℕ → α → β) {J j : ℕ}
     (hH : IsMultilevelNodeHierarchy n f J) (h0 : 0 < j) (hj : j ≤ J) :
@@ -736,6 +827,7 @@ theorem bek_three_way_partition_nodes {n f : ℕ → Finset α} (b : ℕ → α 
     disjoint_changedCoarseNodes_unchangedCoarseNodes n b j, by
       rw [hH.nodes_succ j h0 hj, Finset.union_comm (n (j - 1)), Finset.union_assoc,
         changedCoarseNodes_union_unchangedCoarseNodes]⟩
+
 /-- Three-way partition of `n (j - 1)` relative to `dof2 j ⊆ changedCoarseNodes n b j`. -/
 theorem bek_three_way_partition_coarse (n : ℕ → Finset α) (b : ℕ → α → β) (dof2 : ℕ → Finset α)
     {j : ℕ} (hdof2 : dof2 j ⊆ changedCoarseNodes n b j) :
@@ -746,6 +838,7 @@ theorem bek_three_way_partition_coarse (n : ℕ → Finset α) (b : ℕ → α �
   let hdu := disjoint_changedCoarseNodes_unchangedCoarseNodes n b j
   ⟨Finset.disjoint_sdiff, hdu.mono_left hdof2, hdu.mono_left Finset.sdiff_subset, by
     rw [Finset.union_sdiff_of_subset hdof2, changedCoarseNodes_union_unchangedCoarseNodes]⟩
+
 /-- Exact cardinality identity `\tilde{N}_j = (N_j - N_{j-1}) + #changedCoarseNodes_j`. -/
 theorem bekSmoothingNodes_card {n f : ℕ → Finset α} (b : ℕ → α → β) {J j : ℕ}
     (hH : IsMultilevelNodeHierarchy n f J) (h0 : 0 < j) (hj : j ≤ J) :
@@ -772,6 +865,7 @@ theorem bek_dim_smoothing_sum_nat {d : ℕ} (hH : IsMultilevelNodeHierarchy n f 
       have h1 := Nat.mul_le_mul_left d (hcard j hj); have h2 := hclos j hj
       rw [Nat.mul_add] at h1; linarith
   have := hH.card_nodes_zero_add_sum_fineNodes; have := Nat.mul_le_mul_left d h0; nlinarith
+
 /-- Bornemann–Erdmann–Kornhuber Lemma (`ℕ`): `3 * ∑ \tilde{N}_j ≤ 5 * N_J - 2 * N_0`. -/
 theorem bek_smoothing_sum_bound_nat (hH : IsMultilevelNodeHierarchy n f J)
     (h0 : (k 0).card ≤ (n 0).card)
@@ -779,6 +873,7 @@ theorem bek_smoothing_sum_bound_nat (hH : IsMultilevelNodeHierarchy n f J)
     (hclos : ∀ j ∈ Finset.Icc 1 J, 3 * (c j).card ≤ 2 * (f j).card) :
     3 * ∑ j ∈ Finset.range (J + 1), (k j).card ≤ 5 * (n J).card - 2 * (n 0).card := by
   have := bek_dim_smoothing_sum_nat (d := 3) hH h0 hcard hclos; omega
+
 /-- Bornemann–Erdmann–Kornhuber Lemma (`ℝ`): `∑ \tilde{N}_j ≤ (5/3) N_J - (2/3) N_0`. -/
 theorem bek_smoothing_sum_bound (hH : IsMultilevelNodeHierarchy n f J)
     (h0 : (k 0).card ≤ (n 0).card)
@@ -789,6 +884,7 @@ theorem bek_smoothing_sum_bound (hH : IsMultilevelNodeHierarchy n f J)
   have hcast : (3 : ℝ) * ∑ j ∈ Finset.range (J + 1), ((k j).card : ℝ) + 2 * ((n 0).card : ℝ) ≤
       5 * ((n J).card : ℝ) := by exact_mod_cast bek_dim_smoothing_sum_nat (d := 3) hH h0 hcard hclos
   linarith
+
 /-- Strict BEK Lemma when `(n 0).Nonempty`: `∑ \tilde{N}_j < (5 / 3) N_J`. -/
 theorem bek_smoothing_sum_lt (hH : IsMultilevelNodeHierarchy n f J) (hne : (n 0).Nonempty)
     (h0 : (k 0).card ≤ (n 0).card)
@@ -797,6 +893,7 @@ theorem bek_smoothing_sum_lt (hH : IsMultilevelNodeHierarchy n f J) (hne : (n 0)
     ∑ j ∈ Finset.range (J + 1), ((k j).card : ℝ) < (5 / 3 : ℝ) * ((n J).card : ℝ) := by
   have hle := bek_smoothing_sum_bound hH h0 hcard hclos
   have hpos : (0 : ℝ) < ((n 0).card : ℝ) := Nat.cast_pos.mpr hne.card_pos; linarith
+
 /-- Specialization of the BEK bound directly to `bekSmoothingNodes`. -/
 theorem bekSmoothingNodes_sum_bound {β : Type*} [DecidableEq β] (b : ℕ → α → β)
     (hH : IsMultilevelNodeHierarchy n f J)
@@ -866,6 +963,7 @@ theorem exists_isLocalSmoothingHierarchy_and_not :
       (mem_supportIntersectNodes.mp ((h.bpx_subset_bek 1 (by decide) le_rfl)
         ((mem_supportContainedNodes (i := 0)).mpr ⟨by decide, Finset.Subset.rfl⟩))).2
         (Finset.disjoint_empty_right _)⟩⟩
+
 /-- Sharp `J = 2` 3D octasection witness attaining BEK equality: `24 = (5/3)*16 - (2/3)*4`. -/
 theorem exists_bek_octasection_witness_sharp :
     ∃ (n f k c : ℕ → Finset ℕ), IsMultilevelNodeHierarchy n f 2 ∧
@@ -894,6 +992,7 @@ theorem exists_bek_octasection_witness_sharp :
       (fun j hj ↦ le_of_eq (hcard j hj)) (fun j hj ↦ le_of_eq (hclos j hj))⟩
   rw [show ∑ j ∈ Finset.range 3, ((k j).card : ℝ) = 24 by exact_mod_cast hsum,
     show ((n 0).card : ℝ) = 4 by norm_num [n], show ((n 2).card : ℝ) = 16 by norm_num [n]]; norm_num
+
 /-- Concrete `2 × 2` SPD symmetric Gauss–Seidel witness (`A = [[2, -1], [-1, 2]]`). -/
 theorem exists_symmGaussSeidel_posDef_fin_two :
     ∃ A : Matrix (Fin 2) (Fin 2) ℝ, A.PosDef ∧ A.symmGaussSeidelPrecond.PosDef ∧

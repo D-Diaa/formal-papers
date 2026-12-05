@@ -89,30 +89,40 @@ section HingeLoss
 /-- Hinge loss $\ell_{\mathrm{hinge}}(m) = \max(0, 1 - m)$ for functional margin
 $m \in \mathbb{R}$. -/
 noncomputable def hingeLoss (m : ℝ) : ℝ := max 0 (1 - m)
+
 lemma hingeLoss_def (m : ℝ) : hingeLoss m = max 0 (1 - m) := rfl
+
 @[simp, grind =] lemma hingeLoss_one : hingeLoss 1 = 0 := by simp [hingeLoss_def]
+
 @[simp, grind =] lemma hingeLoss_zero : hingeLoss 0 = 1 := by simp [hingeLoss_def]
 
 /-- Hinge loss is nonnegative everywhere. -/
 theorem hingeLoss_nonneg (m : ℝ) : 0 ≤ hingeLoss m := le_max_left 0 (1 - m)
+
 /-- Affine lower bound $1 - m \le \ell_{\mathrm{hinge}}(m)$. -/
 theorem sub_le_hingeLoss (m : ℝ) : 1 - m ≤ hingeLoss m := le_max_right 0 (1 - m)
+
 /-- Hinge loss vanishes if and only if the functional margin satisfies $1 \le m$. -/
 theorem hingeLoss_eq_zero_iff {m : ℝ} : hingeLoss m = 0 ↔ 1 ≤ m := by
   rw [hingeLoss_def]
   exact ⟨fun h ↦ sub_nonpos.mp ((le_max_right 0 (1 - m)).trans h.le),
     fun h ↦ max_eq_left (sub_nonpos.mpr h)⟩
+
 /-- When $1 \le m$, `hingeLoss m` equals $0$. -/
 theorem hingeLoss_of_one_le {m : ℝ} (hm : 1 ≤ m) : hingeLoss m = 0 := hingeLoss_eq_zero_iff.mpr hm
+
 /-- When $m \le 1$, `hingeLoss m` simplifies to $1 - m$. -/
 theorem hingeLoss_of_le_one {m : ℝ} (hm : m ≤ 1) : hingeLoss m = 1 - m := by
   rw [hingeLoss_def, max_eq_right (sub_nonneg.mpr hm)]
+
 /-- Strict positivity of `hingeLoss m` below unit functional margin ($m < 1$). -/
 theorem hingeLoss_pos_iff {m : ℝ} : 0 < hingeLoss m ↔ m < 1 := by
   rw [hingeLoss_def, lt_max_iff]; simp [sub_pos]
+
 /-- Hinge loss is antitone (monotone nonincreasing) in the functional margin $m$. -/
 theorem antitone_hingeLoss : Antitone hingeLoss :=
   fun _ _ hm ↦ max_le_max_left 0 (sub_le_sub_left hm 1)
+
 /-- Monotone comparison of `hingeLoss` in the functional margin. -/
 theorem hingeLoss_le_of_le {m₁ m₂ : ℝ} (hm : m₁ ≤ m₂) : hingeLoss m₂ ≤ hingeLoss m₁ :=
   antitone_hingeLoss hm
@@ -137,6 +147,7 @@ theorem abs_hingeLoss_sub_le (m₁ m₂ : ℝ) : |hingeLoss m₁ - hingeLoss m�
 theorem lipschitzWith_hingeLoss : LipschitzWith 1 hingeLoss :=
   LipschitzWith.of_dist_le_mul fun m₁ m₂ ↦ by
     simpa [Real.dist_eq] using abs_hingeLoss_sub_le m₁ m₂
+
 /-- `hingeLoss` is continuous on $\mathbb{R}$. -/
 theorem continuous_hingeLoss : Continuous hingeLoss := lipschitzWith_hingeLoss.continuous
 
@@ -155,22 +166,28 @@ theorem convexOn_hingeLoss : ConvexOn ℝ Set.univ hingeLoss := by
 /-- Minimal nonnegative slack $\xi^*(m) = \max(0, 1 - m)$ satisfying $\xi \ge 0$ and
 $1 - \xi \le m$. -/
 noncomputable def hingeSlack (m : ℝ) : ℝ := max 0 (1 - m)
+
 lemma hingeSlack_def (m : ℝ) : hingeSlack m = max 0 (1 - m) := rfl
+
 @[simp, grind =] lemma hingeSlack_eq_hingeLoss (m : ℝ) : hingeSlack m = hingeLoss m := rfl
 
 /-- Nonnegativity of `hingeSlack`. -/
 theorem hingeSlack_nonneg (m : ℝ) : 0 ≤ hingeSlack m := le_max_left 0 (1 - m)
+
 /-- Margin constraint $1 - \xi^*(m) \le m$ satisfied by `hingeSlack`. -/
 theorem one_sub_hingeSlack_le (m : ℝ) : 1 - hingeSlack m ≤ m := by
   rw [hingeSlack_def]; linarith [le_max_right 0 (1 - m)]
+
 /-- Epigraph bound: every nonnegative slack $\xi$ satisfying $1 - \xi \le m$ upper-bounds
 `hingeLoss m`. -/
 theorem hingeLoss_le_of_slack {m ξ : ℝ} (hξ : 0 ≤ ξ) (hm : 1 - ξ ≤ m) : hingeLoss m ≤ ξ := by
   rw [hingeLoss_def]; exact max_le hξ (by linarith)
+
 /-- Exact epigraph equivalence: `hingeLoss m ≤ ξ ↔ 0 ≤ ξ ∧ 1 - ξ ≤ m`. -/
 theorem hingeLoss_le_iff_exists_slack {m ξ : ℝ} : hingeLoss m ≤ ξ ↔ 0 ≤ ξ ∧ 1 - ξ ≤ m := by
   rw [hingeLoss_def, max_le_iff]
   exact ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, by linarith⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, by linarith⟩⟩
+
 /-- Variational characterization: `hingeLoss m` is the least value of $\xi$ over all
 $\xi \ge 0$ satisfying $1 - \xi \le m$, attained at `hingeSlack m`. -/
 theorem isLeast_hingeSlack (m : ℝ) :
@@ -188,13 +205,17 @@ variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- Linear decision score $s_{w,b}(x) = \langle w, x \rangle + b$ in a real inner product
 space `H`, defined via `PaperLib.Optimization.svrLinearPredictor`. -/
 def svmScore (w : H) (b : ℝ) (x : H) : ℝ := svrLinearPredictor id w b x
+
 lemma svmScore_def (w : H) (b : ℝ) : svmScore w b = fun x ↦ ⟪w, x⟫_ℝ + b := by
   funext x; exact svrLinearPredictor_apply id w b x
+
 @[simp, grind =] lemma svmScore_apply (w : H) (b : ℝ) (x : H) :
     svmScore w b x = ⟪w, x⟫_ℝ + b :=
   svrLinearPredictor_apply id w b x
+
 @[grind =] lemma svmScore_zero (b : ℝ) (x : H) : svmScore (0 : H) b x = b := by
   simp [svmScore_apply]
+
 /-- Compatibility between `PaperLib.Optimization.svrLinearPredictor` for a feature map `Φ : X → H`
 and
 `svmScore` applied to the embedded feature vector `Φ z`. -/
@@ -206,25 +227,31 @@ lemma svrLinearPredictor_eq_svmScore {X : Type*} (Φ : X → H) (w : H) (b : ℝ
 $-1$ otherwise. -/
 noncomputable def svmBinaryPredict (w : H) (b : ℝ) (x : H) : ℝ :=
   if 0 ≤ svmScore w b x then 1 else -1
+
 lemma svmBinaryPredict_def (w : H) (b : ℝ) (x : H) :
     svmBinaryPredict w b x = if 0 ≤ svmScore w b x then 1 else -1 := rfl
+
 /-- Positive branch of `svmBinaryPredict`. -/
 theorem svmBinaryPredict_pos {w : H} {b : ℝ} {x : H} (h : 0 ≤ svmScore w b x) :
     svmBinaryPredict w b x = 1 := by rw [svmBinaryPredict_def]; split_ifs; rfl
+
 /-- Negative branch of `svmBinaryPredict`. -/
 theorem svmBinaryPredict_neg {w : H} {b : ℝ} {x : H} (h : svmScore w b x < 0) :
     svmBinaryPredict w b x = -1 := by
   rw [svmBinaryPredict_def]; split_ifs with hle
   · exact False.elim (not_le_of_gt h hle)
   · rfl
+
 /-- `svmBinaryPredict` takes values strictly in $\{+1, -1\}$. -/
 theorem svmBinaryPredict_eq_one_or_neg_one (w : H) (b : ℝ) (x : H) :
     svmBinaryPredict w b x = 1 ∨ svmBinaryPredict w b x = -1 := by
   rw [svmBinaryPredict_def]; split_ifs <;> simp
+
 /-- Every predicted binary label satisfies $\hat{y}_{w,b}(x)^2 = 1$. -/
 @[simp, grind =] theorem svmBinaryPredict_sq (w : H) (b : ℝ) (x : H) :
     svmBinaryPredict w b x ^ 2 = 1 := by
   rcases svmBinaryPredict_eq_one_or_neg_one w b x with h | h <;> rw [h] <;> norm_num
+
 /-- Whenever $y \in \{+1, -1\}$ and $y s_{w,b}(x) > 0$, `svmBinaryPredict w b x = y`. -/
 theorem svmBinaryPredict_eq_of_pos_mul {w : H} {b : ℝ} {x : H} {y : ℝ}
     (hy : y = 1 ∨ y = -1) (h : 0 < y * svmScore w b x) :
@@ -237,9 +264,11 @@ theorem svmBinaryPredict_eq_of_pos_mul {w : H} {b : ℝ} {x : H} {y : ℝ}
 $\xi_i \ge 0$ and $1 - \xi_i \le y_i (\langle w, x_i \rangle + b)$. -/
 def IsSVMPrimalFeasible (x : ι → H) (y : ι → ℝ) (w : H) (b : ℝ) (ξ : ι → ℝ) : Prop :=
   ∀ i : ι, 0 ≤ ξ i ∧ 1 - ξ i ≤ y i * svmScore w b (x i)
+
 lemma isSVMPrimalFeasible_def (x : ι → H) (y : ι → ℝ) (w : H) (b : ℝ) (ξ : ι → ℝ) :
     IsSVMPrimalFeasible x y w b ξ =
       (∀ i : ι, 0 ≤ ξ i ∧ 1 - ξ i ≤ y i * svmScore w b (x i)) := rfl
+
 @[simp, grind =] lemma isSVMPrimalFeasible_iff {x : ι → H} {y : ι → ℝ} {w : H} {b : ℝ}
     {ξ : ι → ℝ} :
     IsSVMPrimalFeasible x y w b ξ ↔
@@ -249,8 +278,10 @@ lemma isSVMPrimalFeasible_def (x : ι → H) (y : ι → ℝ) (w : H) (b : ℝ) 
 slack-constrained soft-margin binary SVM program. -/
 def svmPrimalFeasibleSet (x : ι → H) (y : ι → ℝ) : Set (H × ℝ × (ι → ℝ)) :=
   {p | IsSVMPrimalFeasible x y p.1 p.2.1 p.2.2}
+
 lemma svmPrimalFeasibleSet_def (x : ι → H) (y : ι → ℝ) :
     svmPrimalFeasibleSet x y = {p | IsSVMPrimalFeasible x y p.1 p.2.1 p.2.2} := rfl
+
 @[simp, grind =] lemma mem_svmPrimalFeasibleSet_iff {x : ι → H} {y : ι → ℝ}
     {p : H × ℝ × (ι → ℝ)} :
     p ∈ svmPrimalFeasibleSet x y ↔ IsSVMPrimalFeasible x y p.1 p.2.1 p.2.2 := Iff.rfl
@@ -312,8 +343,10 @@ variable {ι H : Type*} [Fintype ι] [NormedAddCommGroup H]
 /-- Primal slack objective $P_C(w, \xi) = \frac{1}{2}\|w\|^2 + C \sum_i \xi_i$. -/
 noncomputable def svmPrimalSlackObj (C : ℝ) (w : H) (ξ : ι → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ‖w‖ ^ 2 + C * ∑ i : ι, ξ i
+
 lemma svmPrimalSlackObj_def (C : ℝ) (w : H) (ξ : ι → ℝ) :
     svmPrimalSlackObj C w ξ = (1 / 2 : ℝ) * ‖w‖ ^ 2 + C * ∑ i : ι, ξ i := rfl
+
 @[simp, grind =] lemma svmPrimalSlackObj_zero (C : ℝ) :
     svmPrimalSlackObj C (0 : H) (0 : ι → ℝ) = 0 := by simp [svmPrimalSlackObj_def]
 
@@ -324,12 +357,15 @@ $J_C(w, b) = \frac{1}{2}\|w\|^2 + C \sum_i \ell_{\mathrm{hinge}}(y_i (\langle w,
 -/
 noncomputable def svmPrimalObj (C : ℝ) (x : ι → H) (y : ι → ℝ) (wb : H × ℝ) : ℝ :=
   (1 / 2 : ℝ) * ‖wb.1‖ ^ 2 + C * ∑ i : ι, hingeLoss (y i * svmScore wb.1 wb.2 (x i))
+
 lemma svmPrimalObj_def (C : ℝ) (x : ι → H) (y : ι → ℝ) (wb : H × ℝ) :
     svmPrimalObj C x y wb =
       (1 / 2 : ℝ) * ‖wb.1‖ ^ 2 + C * ∑ i : ι, hingeLoss (y i * svmScore wb.1 wb.2 (x i)) := rfl
+
 lemma svmPrimalObj_pair (C : ℝ) (x : ι → H) (y : ι → ℝ) (w : H) (b : ℝ) :
     svmPrimalObj C x y (w, b) =
       (1 / 2 : ℝ) * ‖w‖ ^ 2 + C * ∑ i : ι, hingeLoss (y i * svmScore w b (x i)) := rfl
+
 @[simp, grind =] lemma svmPrimalObj_zero_reg (x : ι → H) (y : ι → ℝ) (wb : H × ℝ) :
     svmPrimalObj 0 x y wb = (1 / 2 : ℝ) * ‖wb.1‖ ^ 2 := by simp [svmPrimalObj_def]
 
@@ -461,6 +497,7 @@ theorem eq_fst_of_isMinOn_svmPrimalSlackObj {C : ℝ} (hC : 0 ≤ C) {x : ι →
 $\Phi : X \to H$ and sample family $z : \iota \to X$. -/
 noncomputable def svmKernelWeight {X : Type*} (Φ : X → H) (z : ι → X) (y α : ι → ℝ) : H :=
   ∑ i : ι, (α i * y i) • Φ (z i)
+
 lemma svmKernelWeight_def {X : Type*} (Φ : X → H) (z : ι → X) (y α : ι → ℝ) :
     svmKernelWeight Φ z y α = ∑ i : ι, (α i * y i) • Φ (z i) := rfl
 
@@ -496,9 +533,11 @@ variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 $y_i \in \{+1, -1\}$ and every sample satisfies $y_i (\langle w, x_i \rangle + b) \ge 1$. -/
 def IsLinearlySeparableWithMargin (x : ι → H) (y : ι → ℝ) (w : H) (b : ℝ) : Prop :=
   (∀ i : ι, y i = 1 ∨ y i = -1) ∧ (∀ i : ι, 1 ≤ y i * svmScore w b (x i))
+
 lemma isLinearlySeparableWithMargin_def (x : ι → H) (y : ι → ℝ) (w : H) (b : ℝ) :
     IsLinearlySeparableWithMargin x y w b =
       ((∀ i : ι, y i = 1 ∨ y i = -1) ∧ (∀ i : ι, 1 ≤ y i * svmScore w b (x i))) := rfl
+
 @[simp, grind =] lemma isLinearlySeparableWithMargin_iff {x : ι → H} {y : ι → ℝ} {w : H}
     {b : ℝ} :
     IsLinearlySeparableWithMargin x y w b ↔
@@ -507,27 +546,33 @@ lemma isLinearlySeparableWithMargin_def (x : ι → H) (y : ι → ℝ) (w : H) 
 /-- Every label under `IsLinearlySeparableWithMargin` lies in $\{+1, -1\}$. -/
 theorem IsLinearlySeparableWithMargin.label_eq {x : ι → H} {y : ι → ℝ} {w : H} {b : ℝ}
     (hsep : IsLinearlySeparableWithMargin x y w b) (i : ι) : y i = 1 ∨ y i = -1 := hsep.1 i
+
 /-- Every sample under `IsLinearlySeparableWithMargin` has functional margin at least $1$. -/
 theorem IsLinearlySeparableWithMargin.one_le_margin {x : ι → H} {y : ι → ℝ} {w : H} {b : ℝ}
     (hsep : IsLinearlySeparableWithMargin x y w b) (i : ι) : 1 ≤ y i * svmScore w b (x i) :=
   hsep.2 i
+
 /-- Exact binary classification on every sample under `IsLinearlySeparableWithMargin`. -/
 theorem IsLinearlySeparableWithMargin.predict_eq {x : ι → H} {y : ι → ℝ} {w : H} {b : ℝ}
     (hsep : IsLinearlySeparableWithMargin x y w b) (i : ι) : svmBinaryPredict w b (x i) = y i :=
   svmBinaryPredict_eq_of_pos_mul (hsep.1 i) (zero_lt_one.trans_le (hsep.2 i))
+
 /-- Signed geometric margin lower bound: $\frac{1}{\|w\|} \le \frac{y_i s_{w,b}(x_i)}{\|w\|}$. -/
 theorem IsLinearlySeparableWithMargin.inv_norm_le_signed_dist {x : ι → H} {y : ι → ℝ} {w : H}
     {b : ℝ} (hsep : IsLinearlySeparableWithMargin x y w b) (i : ι) :
     1 / ‖w‖ ≤ y i * svmScore w b (x i) / ‖w‖ :=
   div_le_div_of_nonneg_right (hsep.2 i) (norm_nonneg w)
+
 /-- Zero hinge loss on every sample under `IsLinearlySeparableWithMargin`. -/
 theorem IsLinearlySeparableWithMargin.hingeLoss_eq_zero {x : ι → H} {y : ι → ℝ} {w : H} {b : ℝ}
     (hsep : IsLinearlySeparableWithMargin x y w b) (i : ι) :
     hingeLoss (y i * svmScore w b (x i)) = 0 := hingeLoss_of_one_le (hsep.2 i)
+
 /-- Under `IsLinearlySeparableWithMargin`, `(w, b, 0)` is primal feasible. -/
 theorem IsLinearlySeparableWithMargin.isSVMPrimalFeasible_zero {x : ι → H} {y : ι → ℝ}
     {w : H} {b : ℝ} (hsep : IsLinearlySeparableWithMargin x y w b) :
     IsSVMPrimalFeasible x y w b 0 := fun i ↦ ⟨le_rfl, by simpa using hsep.2 i⟩
+
 /-- Under `IsLinearlySeparableWithMargin`, `svmPrimalObj C x y (w, b) = (1 / 2) * ‖w‖ ^ 2`. -/
 theorem IsLinearlySeparableWithMargin.svmPrimalObj_eq [Fintype ι] {x : ι → H} {y : ι → ℝ}
     {w : H} {b : ℝ} (hsep : IsLinearlySeparableWithMargin x y w b) (C : ℝ) :
@@ -566,11 +611,13 @@ theorem IsLinearlySeparableWithMargin.norm_pos {x : ι → H} {y : ι → ℝ} {
     (hsep : IsLinearlySeparableWithMargin x y w b)
     (hpos : ∃ i : ι, y i = 1) (hneg : ∃ j : ι, y j = -1) : 0 < ‖w‖ :=
   norm_pos_iff.mpr (hsep.ne_zero hpos hneg)
+
 /-- Strictly positive canonical geometric margin `0 < 1 / ‖w‖` when both classes occur. -/
 theorem IsLinearlySeparableWithMargin.inv_norm_pos {x : ι → H} {y : ι → ℝ} {w : H} {b : ℝ}
     (hsep : IsLinearlySeparableWithMargin x y w b)
     (hpos : ∃ i : ι, y i = 1) (hneg : ∃ j : ι, y j = -1) : 0 < 1 / ‖w‖ :=
   one_div_pos.mpr (hsep.norm_pos hpos hneg)
+
 /-- Strictly positive signed distance on every sample when both classes occur. -/
 theorem IsLinearlySeparableWithMargin.signed_dist_pos {x : ι → H} {y : ι → ℝ} {w : H} {b : ℝ}
     (hsep : IsLinearlySeparableWithMargin x y w b)
@@ -607,12 +654,15 @@ variable {ι κ H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 class $c \in \kappa$. -/
 def svmClassScore (w : κ → H) (b : κ → ℝ) (c : κ) (x : H) : ℝ :=
   svrLinearPredictor id (w c) (b c) x
+
 lemma svmClassScore_def (w : κ → H) (b : κ → ℝ) (c : κ) (x : H) :
     svmClassScore w b c x = ⟪w c, x⟫_ℝ + b c :=
   svrLinearPredictor_apply id (w c) (b c) x
+
 @[simp, grind =] lemma svmClassScore_apply (w : κ → H) (b : κ → ℝ) (c : κ) (x : H) :
     svmClassScore w b c x = ⟪w c, x⟫_ℝ + b c :=
   svrLinearPredictor_apply id (w c) (b c) x
+
 @[grind =] lemma svmClassScore_zero (b : κ → ℝ) (c : κ) (x : H) :
     svmClassScore (0 : κ → H) b c x = b c := by
   simp [svmClassScore_apply]
@@ -620,6 +670,7 @@ lemma svmClassScore_def (w : κ → H) (b : κ → ℝ) (c : κ) (x : H) :
 /-- One-vs-rest binary encoding $y_i^{(c)} \in \{+1, -1\}$ for class $c \in \kappa$. -/
 def svmOvRTarget [DecidableEq κ] (y : ι → κ) (c : κ) (i : ι) : ℝ :=
   if y i = c then 1 else -1
+
 lemma svmOvRTarget_def [DecidableEq κ] (y : ι → κ) (c : κ) (i : ι) :
     svmOvRTarget y c i = if y i = c then 1 else -1 := rfl
 
@@ -633,6 +684,7 @@ $J_C^{\mathrm{OvR}}(w, b) = \sum_{c \in \kappa} J_C(x, y^{(c)}; w_c, b_c)$. -/
 noncomputable def svmOvRPrimalObj [Fintype ι] [Fintype κ] [DecidableEq κ]
     (C : ℝ) (x : ι → H) (y : ι → κ) (wb : (κ → H) × (κ → ℝ)) : ℝ :=
   ∑ c : κ, svmPrimalObj C x (svmOvRTarget y c) (wb.1 c, wb.2 c)
+
 lemma svmOvRPrimalObj_def [Fintype ι] [Fintype κ] [DecidableEq κ]
     (C : ℝ) (x : ι → H) (y : ι → κ) (wb : (κ → H) × (κ → ℝ)) :
     svmOvRPrimalObj C x y wb =
@@ -696,8 +748,10 @@ theorem eq_fst_of_isMinOn_svmOvRPrimalObj [Fintype ι] [Fintype κ] [DecidableEq
 /-- Predicate stating that class $c \in \kappa$ achieves the maximum class score at $x \in H$. -/
 def IsSVMClassWinner (w : κ → H) (b : κ → ℝ) (x : H) (c : κ) : Prop :=
   ∀ c' : κ, svmClassScore w b c' x ≤ svmClassScore w b c x
+
 lemma isSVMClassWinner_def (w : κ → H) (b : κ → ℝ) (x : H) (c : κ) :
     IsSVMClassWinner w b x c = (∀ c' : κ, svmClassScore w b c' x ≤ svmClassScore w b c x) := rfl
+
 @[simp, grind =] lemma isSVMClassWinner_iff {w : κ → H} {b : κ → ℝ} {x : H} {c : κ} :
     IsSVMClassWinner w b x c ↔ ∀ c' : κ, svmClassScore w b c' x ≤ svmClassScore w b c x := Iff.rfl
 
@@ -706,6 +760,7 @@ when `κ` is finite and nonempty. -/
 noncomputable def svmOvRPredict [Fintype κ] [Nonempty κ] (w : κ → H) (b : κ → ℝ) (x : H) : κ :=
   Classical.choose (Finset.univ.exists_max_image (fun c : κ ↦ svmClassScore w b c x)
     Finset.univ_nonempty)
+
 lemma svmOvRPredict_def [Fintype κ] [Nonempty κ] (w : κ → H) (b : κ → ℝ) (x : H) :
     svmOvRPredict w b x = Classical.choose
       (Finset.univ.exists_max_image (fun c : κ ↦ svmClassScore w b c x) Finset.univ_nonempty) := rfl
@@ -739,18 +794,22 @@ $\mathrm{Acc}(\hat{y}, y) = \frac{|\{i \in \iota : \hat{y}_i = y_i\}|}{|\iota|}$
 noncomputable def classificationAccuracy [Fintype ι] [DecidableEq κ]
     (pred truth : ι → κ) : ℝ :=
   ((Finset.univ.filter fun i ↦ pred i = truth i).card : ℝ) / (Fintype.card ι : ℝ)
+
 lemma classificationAccuracy_def [Fintype ι] [DecidableEq κ] (pred truth : ι → κ) :
     classificationAccuracy pred truth =
       ((Finset.univ.filter fun i ↦ pred i = truth i).card : ℝ) / (Fintype.card ι : ℝ) := rfl
+
 /-- Empirical classification accuracy is always nonnegative. -/
 theorem classificationAccuracy_nonneg [Fintype ι] [DecidableEq κ] (pred truth : ι → κ) :
     0 ≤ classificationAccuracy pred truth := by rw [classificationAccuracy_def]; positivity
+
 /-- Empirical classification accuracy never exceeds $1$. -/
 theorem classificationAccuracy_le_one [Fintype ι] [DecidableEq κ] (pred truth : ι → κ) :
     classificationAccuracy pred truth ≤ 1 := by
   rw [classificationAccuracy_def]
   refine div_le_one_of_le₀ ?_ (Nat.cast_nonneg _)
   exact Nat.cast_le.mpr ((Finset.card_filter_le _ _).trans_eq Finset.card_univ)
+
 /-- On a nonempty sample set, `classificationAccuracy pred truth = 1 ↔ pred = truth`. -/
 theorem classificationAccuracy_eq_one_iff [Fintype ι] [Nonempty ι] [DecidableEq κ]
     {pred truth : ι → κ} :
@@ -758,15 +817,18 @@ theorem classificationAccuracy_eq_one_iff [Fintype ι] [Nonempty ι] [DecidableE
   have hcard_pos : (0 : ℝ) < (Fintype.card ι : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
   rw [classificationAccuracy_def, div_eq_one_iff_eq hcard_pos.ne', Nat.cast_inj,
     ← Finset.card_univ, Finset.card_filter_eq_iff, funext_iff]; simp
+
 /-- Self-accuracy `classificationAccuracy y y` equals $1$ on any nonempty sample set. -/
 @[simp, grind =] theorem classificationAccuracy_self [Fintype ι] [Nonempty ι] [DecidableEq κ]
     (y : ι → κ) : classificationAccuracy y y = 1 := classificationAccuracy_eq_one_iff.mpr rfl
+
 /-- On a nonempty sample set, `classificationAccuracy pred truth = 0 ↔ ∀ i, pred i ≠ truth i`. -/
 theorem classificationAccuracy_eq_zero_iff [Fintype ι] [Nonempty ι] [DecidableEq κ]
     {pred truth : ι → κ} :
     classificationAccuracy pred truth = 0 ↔ ∀ i : ι, pred i ≠ truth i := by
   have hcard_pos : (0 : ℝ) < (Fintype.card ι : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
   rw [classificationAccuracy_def, div_eq_zero_iff]; simp [hcard_pos.ne', Finset.filter_eq_empty_iff]
+
 /-- Every canonically linearly separable binary classifier achieves unit empirical accuracy on a
 nonempty sample set. -/
 theorem classificationAccuracy_binary_of_isLinearlySeparableWithMargin [Fintype ι] [Nonempty ι]
@@ -774,6 +836,7 @@ theorem classificationAccuracy_binary_of_isLinearlySeparableWithMargin [Fintype 
     (hsep : IsLinearlySeparableWithMargin x y w b) :
     classificationAccuracy (fun i ↦ svmBinaryPredict w b (x i)) y = 1 :=
   classificationAccuracy_eq_one_iff.mpr (funext hsep.predict_eq)
+
 /-- Every one-vs-rest canonically separated multi-class SVM achieves unit empirical accuracy when
 both `ι` and `κ` are nonempty. -/
 theorem classificationAccuracy_ovr_of_separable [Fintype ι] [Nonempty ι] [Fintype κ] [Nonempty κ]
@@ -789,19 +852,28 @@ end MultiClassAndAccuracy
 section Witnesses
 
 private abbrev SVM2D := EuclideanSpace ℝ (Fin 2)
+
 private def vec2D (u v : ℝ) : SVM2D := WithLp.toLp 2 ![u, v]
+
 private lemma inner_svm2D (w z : SVM2D) : ⟪w, z⟫_ℝ = w 0 * z 0 + w 1 * z 1 := by
   simp only [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, conj_trivial]; ring
+
 private lemma inner_vec2D (u₁ v₁ u₂ v₂ : ℝ) :
     ⟪vec2D u₁ v₁, vec2D u₂ v₂⟫_ℝ = u₁ * u₂ + v₁ * v₂ := by rw [inner_svm2D]; rfl
+
 private lemma norm_sq_vec2D (u v : ℝ) : ‖vec2D u v‖ ^ 2 = u ^ 2 + v ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_vec2D]; ring
+
 private lemma norm_sq_eq_coords (w : SVM2D) : ‖w‖ ^ 2 = w 0 ^ 2 + w 1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_svm2D]; ring
+
 private def witnessX2 : Fin 2 → SVM2D := fun i ↦ if i = 0 then vec2D 2 1 else vec2D 0 1
+
 private def witnessY2 : Fin 2 → ℝ := fun i ↦ if i = 0 then 1 else -1
+
 private lemma vec2D_ne_zero_of_fst {u v : ℝ} (hu : u ≠ 0) : vec2D u v ≠ 0 := fun h0 ↦ by
   have h := congr_fun (congrArg WithLp.ofLp h0) 0; exact hu (by simpa [vec2D] using h)
+
 private lemma svmPrimalObj_witness2 (C : ℝ) (wb : SVM2D × ℝ) :
     svmPrimalObj C witnessX2 witnessY2 wb = (1 / 2 : ℝ) * (wb.1 0 ^ 2 + wb.1 1 ^ 2) +
       C * (hingeLoss (1 * (wb.1 0 * 2 + wb.1 1 * 1 + wb.2)) +
@@ -809,6 +881,7 @@ private lemma svmPrimalObj_witness2 (C : ℝ) (wb : SVM2D × ℝ) :
   rw [svmPrimalObj_def, Fin.sum_univ_two, norm_sq_eq_coords wb.1,
     svmScore_apply, inner_svm2D, svmScore_apply, inner_svm2D]
   simp [witnessX2, witnessY2, vec2D]
+
 private lemma svmPrimalObj_witness2_ge {C : ℝ} (hC : 0 ≤ C) (wb : SVM2D × ℝ) :
     (1 / 2 : ℝ) * wb.1 0 ^ 2 + C * (2 - 2 * wb.1 0) ≤ svmPrimalObj C witnessX2 witnessY2 wb := by
   rw [svmPrimalObj_witness2]
@@ -819,6 +892,7 @@ private lemma svmPrimalObj_witness2_ge {C : ℝ} (hC : 0 ≤ C) (wb : SVM2D × �
       sub_le_hingeLoss (-1 * (wb.1 0 * 0 + wb.1 1 * 1 + wb.2))]
   have hC_ge := mul_le_mul_of_nonneg_left hsum_ge hC
   nlinarith [sq_nonneg (wb.1 1)]
+
 private lemma svmPrimalObj_witness2_gt_of_one_lt {C : ℝ} (hC : 0 ≤ C) {wb : SVM2D × ℝ}
     (hu : 1 < wb.1 0) : (1 / 2 : ℝ) < svmPrimalObj C witnessX2 witnessY2 wb := by
   rw [svmPrimalObj_witness2]

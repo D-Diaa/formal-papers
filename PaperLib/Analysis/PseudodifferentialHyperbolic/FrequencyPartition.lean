@@ -927,7 +927,7 @@ theorem exists_norm_iteratedFDeriv_lpEnlarged_le (n k : ℕ) :
 
 end LittlewoodPaleyRoot
 
-/-! ### Spatial convolution remainder bounds, rescaled `S(R⁴, R⁻² |dz|²)` bounds, and Plancherel -/
+/-! ### Rescaled `S(R⁴, R⁻² |dz|²)` bounds and Plancherel -/
 
 /-! ### Semiclassical `S(R⁴, R⁻² |dz|²)` rescaling of the Littlewood–Paley shells -/
 

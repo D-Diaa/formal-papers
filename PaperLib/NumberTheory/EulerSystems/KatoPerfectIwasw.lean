@@ -41,58 +41,73 @@ section AmplitudeOneTwo
 structure PerfectIwasawaComplex (Λ : Type u) [CommRing Λ] (r₁ r₂ : ℕ) where
   /-- The degree-one cochain differential `(Fin r₁ → Λ) →ₗ[Λ] (Fin r₂ → Λ)`. -/
   diff : (Fin r₁ → Λ) →ₗ[Λ] (Fin r₂ → Λ)
+
 /-- Construct a `PerfectIwasawaComplex` from its `r₂ × r₁` matrix in the standard basis. -/
 def ofMatrix {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (M : Matrix (Fin r₂) (Fin r₁) Λ) :
     PerfectIwasawaComplex Λ r₁ r₂ := ⟨Matrix.toLin' M⟩
+
 /-- Standard-basis `r₂ × r₁` presentation matrix attached to `C : PerfectIwasawaComplex Λ r₁ r₂`. -/
 def diffMatrix {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C : PerfectIwasawaComplex Λ r₁ r₂) : Matrix
     (Fin r₂) (Fin r₁) Λ := LinearMap.toMatrix' C.diff
+
 /-- Recovering the matrix of `ofMatrix M` yields `M`. -/
 @[scoped simp] theorem diffMatrix_ofMatrix {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (M : Matrix (Fin
     r₂) (Fin r₁) Λ) : diffMatrix (ofMatrix M) = M := LinearMap.toMatrix'_toLin' M
+
 /-- Reconstructing a complex via `ofMatrix (diffMatrix C)` recovers `C`. -/
 @[scoped simp] theorem ofMatrix_diffMatrix {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C :
     PerfectIwasawaComplex Λ r₁ r₂) : ofMatrix (diffMatrix C) = C := by
   cases C with
   | mk d => simp only [ofMatrix, diffMatrix, Matrix.toLin'_toMatrix']
+
 /-- Evaluating `C.diff x` equals `Matrix.mulVec (diffMatrix C) x`. -/
 theorem diff_apply_eq_mulVec {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C : PerfectIwasawaComplex Λ r₁
     r₂) (x : Fin r₁ → Λ) : C.diff x = (diffMatrix C).mulVec x :=
   LinearMap.congr_fun (Matrix.toLin'_toMatrix' C.diff).symm x
+
 /-- First cohomology submodule `H¹(C•) = ker(d) ≤ (Fin r₁ → Λ)`. -/
 def firstCohomology {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C : PerfectIwasawaComplex Λ r₁ r₂) :
     Submodule Λ (Fin r₁ → Λ) := LinearMap.ker C.diff
+
 /-- Coboundary image submodule `im(d) ≤ (Fin r₂ → Λ)` presenting `H²(C•) = coker(d)`. -/
 def secondCohomologyRel {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C : PerfectIwasawaComplex Λ r₁ r₂) :
     Submodule Λ (Fin r₂ → Λ) := LinearMap.range C.diff
+
 /-- Canonical quotient map `(Fin r₂ → Λ) →ₗ[Λ] ((Fin r₂ → Λ) ⧸ secondCohomologyRel C)`. -/
 def secondCohomologyMk {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C : PerfectIwasawaComplex Λ r₁ r₂) :
     (Fin r₂ → Λ) →ₗ[Λ] ((Fin r₂ → Λ) ⧸ secondCohomologyRel C) := (secondCohomologyRel C).mkQ
+
 /-- Kernel of `secondCohomologyMk C` equals `secondCohomologyRel C`. -/
 @[scoped simp] theorem ker_secondCohomologyMk {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C :
     PerfectIwasawaComplex Λ r₁ r₂) : LinearMap.ker (secondCohomologyMk C) = secondCohomologyRel C :=
   Submodule.ker_mkQ (secondCohomologyRel C)
+
 /-- Canonical projection `secondCohomologyMk C` onto `H²(C•)` is surjective. -/
 theorem surjective_secondCohomologyMk {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C :
     PerfectIwasawaComplex Λ r₁ r₂) : Function.Surjective (secondCohomologyMk C) :=
   Submodule.mkQ_surjective (secondCohomologyRel C)
+
 /-- Dual-transpose differential `dᵗ : (Fin r₂ → Λ) →ₗ[Λ] (Fin r₁ → Λ)` on dual coordinates. -/
 def dualDiffMap {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C : PerfectIwasawaComplex Λ r₁ r₂) : (Fin r₂
     → Λ) →ₗ[Λ] (Fin r₁ → Λ) := Matrix.toLin' (Matrix.transpose (diffMatrix C))
+
 /-- Dual perfect complex `(C•)* = [P₂* →[dᵗ] P₁*]` attached to `C`. -/
 def dualComplex {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C : PerfectIwasawaComplex Λ r₁ r₂) :
     PerfectIwasawaComplex Λ r₂ r₁ := ⟨dualDiffMap C⟩
+
 /-- Bidual involution law `dualDiffMap (dualComplex C) = C.diff`. -/
 @[scoped simp] theorem dualDiffMap_dualComplex {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C :
     PerfectIwasawaComplex Λ r₁ r₂) : dualDiffMap (dualComplex C) = C.diff := by
   dsimp only [dualComplex, dualDiffMap, diffMatrix]
   rw [LinearMap.toMatrix'_toLin', Matrix.transpose_transpose, Matrix.toLin'_toMatrix']
+
 /-- Standard dot-product adjunction `dotProduct (C.diff x) y = dotProduct x (dualDiffMap C y)`. -/
 theorem dotProduct_diff_eq_dualDiffMap {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C :
     PerfectIwasawaComplex Λ r₁ r₂) (x : Fin r₁ → Λ) (y : Fin r₂ → Λ) : dotProduct (C.diff x) y =
     dotProduct x (dualDiffMap C y) := by
   rw [diff_apply_eq_mulVec, dualDiffMap, Matrix.toLin'_apply, Matrix.dotProduct_mulVec,
     Matrix.vecMul_transpose, dotProduct_comm]
+
 /-- Pointwise non-scalarity of `dualDiffMap` on a square presentation with nonzero off-diagonal
 `(i, j)`. -/
 theorem exists_dualDiffMap_ne_smul {Λ : Type u} [CommRing Λ] {r : ℕ}
@@ -105,6 +120,7 @@ theorem exists_dualDiffMap_ne_smul {Λ : Type u} [CommRing Λ] {r : ℕ}
     smul_zero] at h_app
   simpa only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Pi.single_apply, mul_ite,
     mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] using h_app
+
 /-- Nekovář transpose injectivity: if `H²(C•)` is `Λ`-torsion over a domain, `ker(dᵗ) = ⊥`. -/
 theorem ker_dualDiffMap_eq_bot_of_isTorsion {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r₁ r₂ : ℕ} (C :
     PerfectIwasawaComplex Λ r₁ r₂) (htors : Module.IsTorsion Λ ((Fin r₂ → Λ) ⧸ secondCohomologyRel
@@ -120,10 +136,12 @@ theorem ker_dualDiffMap_eq_bot_of_isTorsion {Λ : Type u} [CommRing Λ] [IsDomai
   simp only [dotProduct, Pi.smul_apply, Pi.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
     ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h_adj
   exact (mul_eq_zero.mp h_adj).resolve_left (mem_nonZeroDivisors_iff_ne_zero.mp hs_mem)
+
 /-- Strict `Λ`-torsion-freeness of `H¹(C•)` in amplitude `[1, 2]`: `a • z = 0 ↔ a = 0 ∨ z = 0`. -/
 theorem firstCohomology_smul_eq_zero_iff {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r₁ r₂ : ℕ} (C :
     PerfectIwasawaComplex Λ r₁ r₂) (a : Λ) (z : firstCohomology C) : a • z = 0 ↔ a = 0 ∨ z = 0 :=
     smul_eq_zero
+
 /-- Every `Λ`-torsion submodule inside `firstCohomology C` over an integral domain is `⊥`. -/
 theorem eq_bot_of_isTorsion_le_firstCohomology {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r₁ r₂ : ℕ} (C
     : PerfectIwasawaComplex Λ r₁ r₂) (N : Submodule Λ (firstCohomology C)) (hN : Module.IsTorsion Λ
@@ -133,6 +151,7 @@ theorem eq_bot_of_isTorsion_le_firstCohomology {Λ : Type u} [CommRing Λ] [IsDo
   obtain ⟨⟨a, ha_mem⟩, ha_kill⟩ := @hN ⟨z, hz⟩
   exact (smul_eq_zero.mp (congrArg Subtype.val ha_kill)).resolve_left
     (mem_nonZeroDivisors_iff_ne_zero.mp ha_mem)
+
 /-- Over an integral domain `Λ`, any submodule of `firstCohomology C` killed by `a ≠ 0` is `⊥`. -/
 theorem eq_bot_of_mem_annihilator_firstCohomology {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r₁ r₂ : ℕ}
     (C : PerfectIwasawaComplex Λ r₁ r₂) (N : Submodule Λ (firstCohomology C)) {a : Λ} (ha : a ≠ 0)
@@ -140,6 +159,7 @@ theorem eq_bot_of_mem_annihilator_firstCohomology {Λ : Type u} [CommRing Λ] [I
   rw [Submodule.eq_bot_iff]
   refine fun z hz ↦ (smul_eq_zero.mp ?_).resolve_left ha
   exact congrArg Subtype.val (Module.mem_annihilator.mp h_ann ⟨z, hz⟩)
+
 /-- Over an infinite integral domain `Λ`, `firstCohomology C` has zero nonzero finite submodules. -/
 theorem eq_bot_of_finite_le_firstCohomology {Λ : Type u} [CommRing Λ] [IsDomain Λ] [Infinite Λ] {r₁
     r₂ : ℕ} (C : PerfectIwasawaComplex Λ r₁ r₂) (N : Submodule Λ (firstCohomology C)) [Finite N] : N
@@ -164,6 +184,7 @@ theorem isTorsion_iff_rank_eq_zero {Λ : Type u} {M : Type v} [CommRing Λ] [IsD
     exact ⟨a, mem_nonZeroDivisors_iff_ne_zero.mp ha, hax⟩
   · obtain ⟨a, ha, hax⟩ := h x
     exact ⟨⟨a, mem_nonZeroDivisors_of_ne_zero ha⟩, hax⟩
+
 /-- Integer-valued Euler-Poincaré characteristic formula `(n₁ : ℤ) - n₂ = r₁ - r₂` for `C`. -/
 theorem exists_nat_ranks_eulerPoincare {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r₁ r₂ : ℕ} (C :
     PerfectIwasawaComplex Λ r₁ r₂) : ∃ n₁ n₂ : ℕ, Module.rank Λ (firstCohomology C) = (n₁ :
@@ -190,6 +211,7 @@ theorem exists_nat_ranks_eulerPoincare {Λ : Type u} [CommRing Λ] [IsDomain Λ]
   have h_nat₁ : m + n₁ = r₁ := by exact_mod_cast h_rn
   have h_nat₂ : n₂ + m = r₂ := by exact_mod_cast h_quot
   exact ⟨n₁, n₂, hn₁, hn₂, by omega⟩
+
 /-- Unconditional cardinal Euler-Poincaré rank identity `rk H¹ + r₂ = rk H² + r₁`. -/
 theorem eulerPoincare_rank_add_eq {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r₁ r₂ : ℕ} (C :
     PerfectIwasawaComplex Λ r₁ r₂) : Module.rank Λ (firstCohomology C) + (r₂ : Cardinal.{u}) =
@@ -198,10 +220,12 @@ theorem eulerPoincare_rank_add_eq {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r�
   have h_nat : n₁ + r₂ = n₂ + r₁ := by omega
   rw [hn₁, hn₂]
   exact_mod_cast h_nat
+
 /-- Zeroth Fitting ideal `Fitt₀(H²(C•))` generated by `r₂ × r₂` column minors of `diffMatrix C`. -/
 def cokerFittingIdeal {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C : PerfectIwasawaComplex Λ r₁ r₂) :
     Ideal Λ :=
   Ideal.span (Set.range fun cols : Fin r₂ → Fin r₁ ↦ ((diffMatrix C).submatrix id cols).det)
+
 /-- For a square `r × r` complex `C`, `cokerFittingIdeal C = Ideal.span {(diffMatrix C).det}`. -/
 theorem cokerFittingIdeal_square_eq_span_det {Λ : Type u} [CommRing Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ r r) : cokerFittingIdeal C = Ideal.span {(diffMatrix C).det} := by
@@ -221,6 +245,7 @@ theorem cokerFittingIdeal_square_eq_span_det {Λ : Type u} [CommRing Λ] {r : �
       exact Ideal.zero_mem _
   · rw [Ideal.span_singleton_le_iff_mem, ← Matrix.submatrix_id_id (diffMatrix C)]
     exact Ideal.subset_span ⟨id, rfl⟩
+
 /-- Cramer-Fitting annihilator theorem: `Fitt₀(H²(C•)) ≤ ann_Λ(H²(C•))`. -/
 theorem cokerFittingIdeal_le_annihilator {Λ : Type u} [CommRing Λ] {r₁ r₂ : ℕ} (C :
     PerfectIwasawaComplex Λ r₁ r₂) : cokerFittingIdeal C ≤ Module.annihilator Λ ((Fin r₂ → Λ) ⧸
@@ -246,6 +271,7 @@ theorem cokerFittingIdeal_le_annihilator {Λ : Type u} [CommRing Λ] {r₁ r₂ 
     Finset.sum_comm]
   exact Finset.sum_congr rfl fun k _ ↦ by
     simp only [mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+
 /-- Over an integral domain `Λ`, `cokerFittingIdeal C ≠ ⊥` forces `H²(C•)` to be `Λ`-torsion. -/
 theorem isTorsion_coker_of_fittingIdeal_ne_bot {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r₁ r₂ : ℕ} (C
     : PerfectIwasawaComplex Λ r₁ r₂) (hne : cokerFittingIdeal C ≠ ⊥) : Module.IsTorsion Λ ((Fin r₂ →
@@ -260,30 +286,38 @@ section OddGaloisInvolution
 structure GaloisConjugationLattice (R : Type u) [CommRing R] where
   /-- The complex-conjugation operator `c : (Fin 2 → R) →ₗ[R] (Fin 2 → R)`. -/
   conj : (Fin 2 → R) →ₗ[R] (Fin 2 → R)
+
 /-- Predicate asserting that `L.conj` is an involution (`c ∘ c = id`). -/
 def IsConjugationInvolution {R : Type u} [CommRing R] (L : GaloisConjugationLattice R) : Prop :=
   L.conj ∘ₗ L.conj = LinearMap.id
+
 /-- Plus eigenspace `T_f^{c = +1} = ker(c - id)` of complex conjugation on `(Fin 2 → R)`. -/
 def plusEigenspace {R : Type u} [CommRing R] (L : GaloisConjugationLattice R) : Submodule R (Fin 2 →
     R) := LinearMap.ker (L.conj - .id)
+
 /-- Minus eigenspace `T_f^{c = -1} = ker(c + id)` of complex conjugation on `(Fin 2 → R)`. -/
 def minusEigenspace {R : Type u} [CommRing R] (L : GaloisConjugationLattice R) : Submodule R (Fin 2
     → R) := LinearMap.ker (L.conj + .id)
+
 /-- Membership in `plusEigenspace L` is `L.conj v = v`. -/
 @[scoped simp] theorem mem_plusEigenspace_iff {R : Type u} [CommRing R] (L :
     GaloisConjugationLattice R) (v : Fin 2 → R) : v ∈ plusEigenspace L ↔ L.conj v = v := by
   rw [plusEigenspace, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero]
+
 /-- Membership in `minusEigenspace L` is `L.conj v = -v`. -/
 @[scoped simp] theorem mem_minusEigenspace_iff {R : Type u} [CommRing R] (L :
     GaloisConjugationLattice R) (v : Fin 2 → R) : v ∈ minusEigenspace L ↔ L.conj v = -v := by
   rw [minusEigenspace, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply,
     add_eq_zero_iff_eq_neg]
+
 /-- Plus-eigenspace operator `(1 + c)/2` defined using `Ring.inverse (2 : R)`. -/
 noncomputable def plusEigenProj {R : Type u} [CommRing R] (L : GaloisConjugationLattice R) : (Fin 2
     → R) →ₗ[R] (Fin 2 → R) := Ring.inverse (2 : R) • (LinearMap.id + L.conj)
+
 /-- Minus-eigenspace operator `(1 - c)/2` defined using `Ring.inverse (2 : R)`. -/
 noncomputable def minusEigenProj {R : Type u} [CommRing R] (L : GaloisConjugationLattice R) : (Fin 2
     → R) →ₗ[R] (Fin 2 → R) := Ring.inverse (2 : R) • (LinearMap.id - L.conj)
+
 /-- When `2` is a unit in `R`, `plusEigenProj L + minusEigenProj L = LinearMap.id`. -/
 theorem plusEigenProj_add_minusEigenProj {R : Type u} [CommRing R] (L : GaloisConjugationLattice R)
     (h2 : IsUnit (2 : R)) : plusEigenProj L + minusEigenProj L = LinearMap.id :=
@@ -292,6 +326,7 @@ theorem plusEigenProj_add_minusEigenProj {R : Type u} [CommRing R] (L : GaloisCo
       LinearMap.sub_apply, LinearMap.id_apply, Pi.add_apply, Pi.smul_apply, Pi.sub_apply,
       smul_eq_mul]
     linear_combination v i * Ring.inverse_mul_cancel (2 : R) h2
+
 /-- Idempotence `(minusEigenProj L)² = minusEigenProj L` when `c² = id` and `IsUnit (2 : R)`. -/
 theorem minusEigenProj_comp_self {R : Type u} [CommRing R] (L : GaloisConjugationLattice R) (hinv :
     IsConjugationInvolution L) (h2 : IsUnit (2 : R)) : minusEigenProj L ∘ₗ minusEigenProj L =
@@ -302,6 +337,7 @@ theorem minusEigenProj_comp_self {R : Type u} [CommRing R] (L : GaloisConjugatio
       LinearMap.sub_apply, LinearMap.id_apply, hcv, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
     have h2i := Ring.inverse_mul_cancel (2 : R) h2
     linear_combination Ring.inverse (2 : R) * (v i - L.conj v i) * h2i
+
 /-- When `c² = id` and `IsUnit (2 : R)`, `range (minusEigenProj L) = minusEigenspace L`. -/
 theorem range_minusEigenProj {R : Type u} [CommRing R] (L : GaloisConjugationLattice R) (hinv :
     IsConjugationInvolution L) (h2 : IsUnit (2 : R)) : LinearMap.range (minusEigenProj L) =
@@ -318,6 +354,7 @@ theorem range_minusEigenProj {R : Type u} [CommRing R] (L : GaloisConjugationLat
   · simp only [minusEigenProj, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply,
       hw, Pi.smul_apply, Pi.sub_apply, Pi.neg_apply, smul_eq_mul]
     linear_combination w i * Ring.inverse_mul_cancel (2 : R) h2
+
 /-- When `IsUnit (2 : R)`, `ker (minusEigenProj L) = plusEigenspace L`. -/
 theorem ker_minusEigenProj {R : Type u} [CommRing R] (L : GaloisConjugationLattice R) (h2 : IsUnit
     (2 : R)) : LinearMap.ker (minusEigenProj L) = plusEigenspace L := by
@@ -330,6 +367,7 @@ theorem ker_minusEigenProj {R : Type u} [CommRing R] (L : GaloisConjugationLatti
     linear_combination (v i - L.conj v i) * Ring.mul_inverse_cancel (2 : R) h2 - 2 * hi
   · simp only [minusEigenProj, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply,
       hv, sub_self, smul_zero, Pi.zero_apply]
+
 /-- When `c² = id` and `IsUnit (2 : R)`, `plusEigenspace L` and `minusEigenspace L` split `R²`. -/
 theorem isCompl_eigenspaces {R : Type u} [CommRing R] (L : GaloisConjugationLattice R) (hinv :
     IsConjugationInvolution L) (h2 : IsUnit (2 : R)) : IsCompl (plusEigenspace L) (minusEigenspace
@@ -362,6 +400,7 @@ theorem isCompl_eigenspaces {R : Type u} [CommRing R] (L : GaloisConjugationLatt
       ring
     · rw [← range_minusEigenProj L hinv h2]
       exact ⟨v, rfl⟩
+
 /-- Pointwise non-scalarity of `minusEigenProj L` over a domain `R` with `IsUnit (2 : R)` and
 nontrivial eigenspaces. -/
 theorem exists_minusEigenProj_ne_smul {R : Type u} [CommRing R] [IsDomain R]
@@ -382,19 +421,23 @@ theorem exists_minusEigenProj_ne_smul {R : Type u} [CommRing R] [IsDomain R]
   have hv0 : minusEigenProj L (minusEigenProj L u) = 0 := by
     rw [h_all (minusEigenProj L u), ha_zero, zero_smul]
   exact hv_ne (hv_idem.symm.trans hv0)
+
 /-- Predicate that `L` is an odd rank-two Galois conjugation lattice (`rk R T^{c = ±1} = 1`). -/
 def IsOddGaloisLattice {R : Type u} [CommRing R] (L : GaloisConjugationLattice R) : Prop :=
   IsConjugationInvolution L ∧ Module.rank R (plusEigenspace L) = 1 ∧
     Module.rank R (minusEigenspace L) = 1
+
 /-- Canonical swap complex-conjugation lattice `(x₀, x₁) ↦ (x₁, x₀)` on `(Fin 2 → R)`. -/
 def swapConjugationLattice (R : Type u) [CommRing R] : GaloisConjugationLattice R where
   conj := LinearMap.pi fun i ↦ if (i : ℕ) = 0 then LinearMap.proj 1 else LinearMap.proj 0
+
 /-- The swap operator on `swapConjugationLattice R` satisfies `c² = id`. -/
 theorem isConjugationInvolution_swap (R : Type u) [CommRing R] : IsConjugationInvolution
     (swapConjugationLattice R) :=
   LinearMap.ext fun _ ↦ funext fun i ↦ by
     fin_cases i
     all_goals rfl
+
 /-- Pointwise non-scalarity of `minusEigenProj (swapConjugationLattice R)` when `IsUnit (2 : R)`. -/
 theorem exists_minusEigenProj_swap_ne_smul {R : Type u} [CommRing R] [Nontrivial R]
     (h2 : IsUnit (2 : R)) (a : R) :
@@ -410,10 +453,13 @@ theorem exists_minusEigenProj_swap_ne_smul {R : Type u} [CommRing R] [Nontrivial
   have h_inv : Ring.inverse (2 : R) * 2 = 1 := Ring.inverse_mul_cancel (2 : R) h2
   rw [h_app, zero_mul] at h_inv
   exact zero_ne_one h_inv
+
 /-- Diagonal basis vector `(1, 1)` generating `plusEigenspace (swapConjugationLattice R)`. -/
 def swapPlusGen (R : Type u) [CommRing R] : Fin 2 → R := fun _ ↦ 1
+
 /-- Anti-diagonal basis vector `(1, -1)` generating `minusEigenspace (swapConjugationLattice R)`. -/
 def swapMinusGen (R : Type u) [CommRing R] : Fin 2 → R := fun i ↦ if (i : ℕ) = 0 then 1 else -1
+
 /-- The `+1` eigenspace of `swapConjugationLattice R` is spanned by `swapPlusGen R = (1, 1)`. -/
 theorem plusEigenspace_swap_eq_span (R : Type u) [CommRing R] : plusEigenspace
     (swapConjugationLattice R) = Submodule.span R {swapPlusGen R} := by
@@ -427,6 +473,7 @@ theorem plusEigenspace_swap_eq_span (R : Type u) [CommRing R] : plusEigenspace
     ext i
     fin_cases i
     all_goals simp [swapConjugationLattice, swapPlusGen]
+
 /-- The `-1` eigenspace of `swapConjugationLattice R` is spanned by `swapMinusGen R = (1, -1)`. -/
 theorem minusEigenspace_swap_eq_span (R : Type u) [CommRing R] : minusEigenspace
     (swapConjugationLattice R) = Submodule.span R {swapMinusGen R} := by
@@ -440,10 +487,12 @@ theorem minusEigenspace_swap_eq_span (R : Type u) [CommRing R] : minusEigenspace
     ext i
     fin_cases i
     all_goals simp [swapConjugationLattice, swapMinusGen]
+
 /-- The diagonal generator `swapPlusGen R = (1, 1)` belongs to `plusEigenspace`. -/
 theorem swapPlusGen_mem (R : Type u) [CommRing R] :
     swapPlusGen R ∈ plusEigenspace (swapConjugationLattice R) :=
   (plusEigenspace_swap_eq_span R).symm.le (Submodule.subset_span rfl)
+
 /-- Bijectivity of scalar-span map `R →ₗ[R] plusEigenspace (swapConjugationLattice R)`. -/
 theorem swapPlus_bijective (R : Type u) [CommRing R] :
     Function.Bijective (LinearMap.toSpanSingleton R (plusEigenspace (swapConjugationLattice R))
@@ -452,18 +501,22 @@ theorem swapPlus_bijective (R : Type u) [CommRing R] :
    fun ⟨v, hv⟩ ↦ by
      obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp ((plusEigenspace_swap_eq_span R).le hv)
      exact ⟨r, rfl⟩⟩
+
 /-- Linear equivalence `R ≃ₗ[R] plusEigenspace (swapConjugationLattice R)` sending `1 ↦ (1, 1)`. -/
 noncomputable def swapPlusEquiv (R : Type u) [CommRing R] : R ≃ₗ[R] plusEigenspace
     (swapConjugationLattice R) :=
   LinearEquiv.ofBijective (LinearMap.toSpanSingleton R (plusEigenspace (swapConjugationLattice R))
     ⟨swapPlusGen R, swapPlusGen_mem R⟩) (swapPlus_bijective R)
+
 /-- Evaluating `swapPlusEquiv R` at `1` yields `swapPlusGen R`. -/
 @[scoped simp] theorem swapPlusEquiv_apply_one (R : Type u) [CommRing R] : (swapPlusEquiv R 1 : Fin
     2 → R) = swapPlusGen R := one_smul R (swapPlusGen R)
+
 /-- The anti-diagonal generator `swapMinusGen R = (1, -1)` belongs to `minusEigenspace`. -/
 theorem swapMinusGen_mem (R : Type u) [CommRing R] :
     swapMinusGen R ∈ minusEigenspace (swapConjugationLattice R) :=
   (minusEigenspace_swap_eq_span R).symm.le (Submodule.subset_span rfl)
+
 /-- Bijectivity of scalar-span map `R →ₗ[R] minusEigenspace (swapConjugationLattice R)`. -/
 theorem swapMinus_bijective (R : Type u) [CommRing R] :
     Function.Bijective (LinearMap.toSpanSingleton R (minusEigenspace (swapConjugationLattice R))
@@ -472,14 +525,17 @@ theorem swapMinus_bijective (R : Type u) [CommRing R] :
    fun ⟨v, hv⟩ ↦ by
      obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp ((minusEigenspace_swap_eq_span R).le hv)
      exact ⟨r, rfl⟩⟩
+
 /-- Linear equivalence `R ≃ₗ[R] minusEigenspace (swapConjugationLattice R)` (`1 ↦ (1, -1)`). -/
 noncomputable def swapMinusEquiv (R : Type u) [CommRing R] : R ≃ₗ[R] minusEigenspace
     (swapConjugationLattice R) :=
   LinearEquiv.ofBijective (LinearMap.toSpanSingleton R (minusEigenspace (swapConjugationLattice R))
     ⟨swapMinusGen R, swapMinusGen_mem R⟩) (swapMinus_bijective R)
+
 /-- Evaluating `swapMinusEquiv R` at `1` yields `swapMinusGen R`. -/
 @[scoped simp] theorem swapMinusEquiv_apply_one (R : Type u) [CommRing R] : (swapMinusEquiv R 1 :
     Fin 2 → R) = swapMinusGen R := one_smul R (swapMinusGen R)
+
 /-- Over any commutative ring `R` with `StrongRankCondition R`, `swapConjugationLattice R` is odd.
 -/
 theorem isOddGaloisLattice_swap (R : Type u) [CommRing R] [StrongRankCondition R] :
@@ -487,6 +543,7 @@ theorem isOddGaloisLattice_swap (R : Type u) [CommRing R] [StrongRankCondition R
   refine ⟨isConjugationInvolution_swap R, ?_, ?_⟩
   · rw [← (swapPlusEquiv R).rank_eq, Module.rank_self]
   · rw [← (swapMinusEquiv R).rank_eq, Module.rank_self]
+
 /-- Compatibility predicate recording Tate's global Euler-Poincaré formula `r₁ = r₂ + rk T^{c=-1}`.
 -/
 def HasOddEulerPoincare {R : Type u} [CommRing R] {Λ : Type v} [CommRing Λ] {r₁ r₂ : ℕ} (L :
@@ -494,6 +551,7 @@ def HasOddEulerPoincare {R : Type u} [CommRing R] {Λ : Type v} [CommRing Λ] {r
   IsOddGaloisLattice L ∧
     (r₁ : Cardinal.{u}) = (r₂ : Cardinal.{u}) + Module.rank R (minusEigenspace L) ∧
     Module.rank Λ (firstCohomology C) ≤ (r₁ : Cardinal.{v})
+
 /-- Under `IsOddGaloisLattice L` over a domain `Λ`, `HasOddEulerPoincare L C ↔ r₁ = r₂ + 1`. -/
 theorem hasOddEulerPoincare_iff_succ {R : Type u} [CommRing R] {Λ : Type v} [CommRing Λ] [IsDomain
     Λ] {r₁ r₂ : ℕ} (L : GaloisConjugationLattice R) (C : PerfectIwasawaComplex Λ r₁ r₂) (hodd :
@@ -505,11 +563,13 @@ theorem hasOddEulerPoincare_iff_succ {R : Type u} [CommRing R] {Λ : Type v} [Co
     push_cast
     rfl
   · simpa only [rank_fin_fun] using Submodule.rank_le (firstCohomology C)
+
 /-- Any `(r + 1) × r` complex over a domain `Λ` satisfies `HasOddEulerPoincare` for swap `R`. -/
 theorem hasOddEulerPoincare_swap_succ (R : Type u) [CommRing R] [StrongRankCondition R] {Λ : Type v}
     [CommRing Λ] [IsDomain Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) : HasOddEulerPoincare
     (swapConjugationLattice R) C :=
   (hasOddEulerPoincare_iff_succ (swapConjugationLattice R) C (isOddGaloisLattice_swap R)).mpr rfl
+
 private theorem exists_nonzero_minor_of_surjective_field {K : Type u} [Field K] {r : ℕ}
     (M : Matrix (Fin r) (Fin (r + 1)) K) (hsurj : Function.Surjective (Matrix.mulVecLin M)) :
     ∃ cols : Fin r → Fin (r + 1), (M.submatrix id cols).det ≠ 0 := by
@@ -591,6 +651,7 @@ private theorem exists_nonzero_minor_of_surjective_field {K : Type u} [Field K] 
     rw [Matrix.det_mul, hL_det, one_mul] at hLB_det
     rw [show M.submatrix id cols = B from rfl, hLB_det]
     exact mul_ne_zero hj₀ hdet'
+
 /-- Kato's Proposition 12.4 rank-torsion equivalence: `rk_Λ H¹(C•) = 1 ↔ IsTorsion Λ H²(C•)`. -/
 theorem kato_prop_12_4_rank_one_iff_isTorsion {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) : Module.rank Λ (firstCohomology C) = 1 ↔ Module.IsTorsion Λ
@@ -602,6 +663,7 @@ theorem kato_prop_12_4_rank_one_iff_isTorsion {Λ : Type u} [CommRing Λ] [IsDom
   have h0 : ((n₂ : Cardinal.{u}) = 0) ↔ n₂ = 0 := by exact_mod_cast Iff.rfl
   rw [h1, h0]
   omega
+
 /-- For `(r + 1) × r` complexes over a domain `Λ`, `H²(C•)` is `Λ`-torsion iff `Fitt₀(H²) ≠ ⊥`. -/
 theorem isTorsion_coker_iff_fittingIdeal_ne_bot {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) : Module.IsTorsion Λ ((Fin r → Λ) ⧸ secondCohomologyRel C) ↔
@@ -654,11 +716,13 @@ theorem isTorsion_coker_iff_fittingIdeal_ne_bot {Λ : Type u} [CommRing Λ] [IsD
       simp [Matrix.det_apply', AK, Matrix.submatrix_apply]
     rw [hmap, h0, map_zero])
   exact fun hbot ↦ hdetΛ (Ideal.mem_bot.mp (hbot.le (Ideal.subset_span ⟨cols, rfl⟩)))
+
 /-- Kato's Proposition 12.4 Fitting-ideal equivalence: `Fitt₀(H²) ≠ ⊥ ↔ rk_Λ H¹(C•) = 1`. -/
 theorem kato_prop_12_4_fittingIdeal_iff_rank_one {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) : cokerFittingIdeal C ≠ ⊥ ↔ Module.rank Λ (firstCohomology C)
     = 1 := by
   rw [← isTorsion_coker_iff_fittingIdeal_ne_bot, kato_prop_12_4_rank_one_iff_isTorsion]
+
 /-- Global odd-Galois form of Kato's Proposition 12.4 under `HasOddEulerPoincare L C`. -/
 theorem kato_prop_12_4_odd_galois {R : Type u} [CommRing R] {Λ : Type v} [CommRing Λ] [IsDomain Λ]
     {r₁ r₂ : ℕ} (L : GaloisConjugationLattice R) (C : PerfectIwasawaComplex Λ r₁ r₂) (hodd_ep :
@@ -673,9 +737,11 @@ section CramerAndReflexivity
 /-- The `j`-th maximal `r × r` minor of an `(r + 1) × r` complex `C`, deleting column `j`. -/
 def maximalMinor {Λ : Type u} [CommRing Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) (j : Fin
     (r + 1)) : Λ := ((diffMatrix C).submatrix id j.succAbove).det
+
 /-- Alternating signed maximal-minor Cramer vector `z_Cramer(C) : Fin (r + 1) → Λ`. -/
 def cramerVector {Λ : Type u} [CommRing Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) : Fin (r
     + 1) → Λ := fun j ↦ (-1 : Λ) ^ (j : ℕ) * maximalMinor C j
+
 /-- Laplace-expansion syzygy law `C.diff (cramerVector C) = 0` for any `(r + 1) × r` complex `C`. -/
 theorem diff_cramerVector_eq_zero {Λ : Type u} [CommRing Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r
     + 1) r) : C.diff (cramerVector C) = 0 := by
@@ -695,13 +761,16 @@ theorem diff_cramerVector_eq_zero {Λ : Type u} [CommRing Λ] {r : ℕ} (C : Per
     (-1 : Λ) ^ (j : ℕ) * diffMatrix C i₀ j * (B.submatrix Fin.succ j.succAbove).det
   rw [hsub]
   ring
+
 /-- The signed maximal-minor vector `cramerVector C` lies in `firstCohomology C`. -/
 theorem cramerVector_mem_firstCohomology {Λ : Type u} [CommRing Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) : cramerVector C ∈ firstCohomology C :=
   diff_cramerVector_eq_zero C
+
 /-- Bundled Cramer cohomology class in `firstCohomology C`. -/
 def cramerClass {Λ : Type u} [CommRing Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) :
     firstCohomology C := ⟨cramerVector C, cramerVector_mem_firstCohomology C⟩
+
 /-- For an `(r + 1) × r` complex `C`, `cokerFittingIdeal C` is generated by `maximalMinor C`. -/
 theorem cokerFittingIdeal_eq_span_maximalMinor {Λ : Type u} [CommRing Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) : cokerFittingIdeal C = Ideal.span (Set.range (maximalMinor
@@ -731,6 +800,7 @@ theorem cokerFittingIdeal_eq_span_maximalMinor {Λ : Type u} [CommRing Λ] {r : 
       exact Ideal.zero_mem _
   · rintro d ⟨j, rfl⟩
     exact Ideal.subset_span ⟨j.succAbove, rfl⟩
+
 /-- `cokerFittingIdeal C` coincides with `Ideal.span (Set.range (cramerVector C))`. -/
 theorem cokerFittingIdeal_eq_span_cramerVector {Λ : Type u} [CommRing Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) : cokerFittingIdeal C = Ideal.span (Set.range (cramerVector
@@ -744,6 +814,7 @@ theorem cokerFittingIdeal_eq_span_cramerVector {Λ : Type u} [CommRing Λ] {r : 
     exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨j, rfl⟩)
   · rintro d ⟨j, rfl⟩
     exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨j, rfl⟩)
+
 /-- Universal Cramer cross-multiplication syzygy identity `z_k * x_j = x_k * z_j` on `H¹(C•)`. -/
 theorem cramerVector_mul_eq_mul {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) {x : Fin (r + 1) → Λ} (hx : x ∈ firstCohomology C) (k j : Fin
@@ -787,6 +858,7 @@ theorem cramerVector_mul_eq_mul {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r : �
     rw [Finset.sum_congr rfl fun m _ ↦ hterm m, Finset.sum_sub_distrib] at hB_lap
     simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at hB_lap
     linear_combination -hB_lap
+
 private theorem bijective_dual_eval_self (Λ : Type u) [CommRing Λ] : Function.Bijective
     (Module.Dual.eval Λ Λ) := by
   refine ⟨fun a b hab ↦ ?_, fun G ↦ ⟨G LinearMap.id, LinearMap.ext fun f ↦ ?_⟩⟩
@@ -804,6 +876,7 @@ private theorem bijective_dual_eval_self (Λ : Type u) [CommRing Λ] : Function.
       _ = G (f 1 • LinearMap.mulRight Λ (1 : Λ)) := by
           rw [G.map_smul, hid, smul_eq_mul, mul_comm]
       _ = G f := by rw [← hsmul, ← hf]
+
 private theorem bijective_dual_eval_of_equiv_self {Λ : Type u} [CommRing Λ] {N : Type v}
     [AddCommGroup N] [Module Λ N] (e : Λ ≃ₗ[Λ] N) : Function.Bijective (Module.Dual.eval Λ N) := by
   let ed : Module.Dual Λ (Module.Dual Λ N) ≃ₗ[Λ] Module.Dual Λ (Module.Dual Λ Λ) :=
@@ -815,6 +888,7 @@ private theorem bijective_dual_eval_of_equiv_self {Λ : Type u} [CommRing Λ] {N
         e.apply_symm_apply]
   rw [h_eq, LinearMap.coe_comp, LinearMap.coe_comp]
   exact ed.symm.bijective.comp ((bijective_dual_eval_self Λ).comp e.symm.bijective)
+
 private theorem exists_linear_comb_of_mem_span_range {Λ : Type u} [CommRing Λ] {n : ℕ} (v : Fin n →
     Λ) {x : Λ} (hx : x ∈ Ideal.span (Set.range v)) : ∃ c : Fin n → Λ, ∑ k : Fin n, c k * v k = x :=
     by
@@ -832,9 +906,11 @@ private theorem exists_linear_comb_of_mem_span_range {Λ : Type u} [CommRing Λ]
     refine ⟨r • c, ?_⟩
     rw [smul_eq_mul, ← hc, Finset.mul_sum]
     exact Finset.sum_congr rfl fun k _ ↦ by simp [mul_assoc]
+
 /-- Unit-ideal maximal-minor condition `cokerFittingIdeal C = ⊤` (coprime maximal minors). -/
 def HasUnitMinorSpan {Λ : Type u} [CommRing Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) :
     Prop := cokerFittingIdeal C = ⊤
+
 /-- Under `HasUnitMinorSpan C` over an integral domain `Λ`, `cramerVector C` spans `H¹(C•)`. -/
 theorem firstCohomology_eq_span_of_unitSpan {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) (hunit : HasUnitMinorSpan C) : firstCohomology C =
@@ -856,6 +932,7 @@ theorem firstCohomology_eq_span_of_unitSpan {Λ : Type u} [CommRing Λ] [IsDomai
         rw [Finset.sum_mul]
         exact Finset.sum_congr rfl fun k _ ↦ (mul_assoc _ _ _).symm
     _ = x j := by rw [hc, one_mul]
+
 /-- Bijectivity of scalar-span map `Λ →ₗ[Λ] firstCohomology C` on `cramerClass C`. -/
 theorem unitSpan_bijective {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r : ℕ}
     (C : PerfectIwasawaComplex Λ (r + 1) r) (hunit : HasUnitMinorSpan C) :
@@ -871,30 +948,36 @@ theorem unitSpan_bijective {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r : ℕ}
     obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp
       ((firstCohomology_eq_span_of_unitSpan C hunit).le hx)
     exact ⟨a, Subtype.ext rfl⟩⟩
+
 /-- Linear equivalence `Λ ≃ₗ[Λ] firstCohomology C` (`a ↦ a • cramerClass C`) under
 `HasUnitMinorSpan C`. -/
 noncomputable def unitSpanFirstCohomologyEquiv {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) (hunit : HasUnitMinorSpan C) : Λ ≃ₗ[Λ] firstCohomology C :=
   LinearEquiv.ofBijective (LinearMap.toSpanSingleton Λ (firstCohomology C) (cramerClass C))
     (unitSpan_bijective C hunit)
+
 /-- `unitSpanFirstCohomologyEquiv C hunit` maps `1` to `cramerClass C`. -/
 @[scoped simp] theorem unitSpanFirstCohomologyEquiv_one {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r :
     ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) (hunit : HasUnitMinorSpan C) :
     unitSpanFirstCohomologyEquiv C hunit 1 = cramerClass C := one_smul Λ (cramerClass C)
+
 /-- Double-dual reflexivity of `firstCohomology C` under `HasUnitMinorSpan C`. -/
 theorem bijective_dual_eval_of_unitSpan {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) (hunit : HasUnitMinorSpan C) : Function.Bijective
     (Module.Dual.eval Λ (firstCohomology C)) :=
   bijective_dual_eval_of_equiv_self (unitSpanFirstCohomologyEquiv C hunit)
+
 /-- Divided Cramer factorization `cramerVector C = g • u` with `g ≠ 0` and primitive `u`. -/
 def IsDividedCramerFactorization {Λ : Type u} [CommRing Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r +
     1) r) (g : Λ) (u : Fin (r + 1) → Λ) : Prop :=
   g ≠ 0 ∧ cramerVector C = g • u ∧ ∀ d : Λ, (∀ j : Fin (r + 1), d ∣ u j) → IsUnit d
+
 /-- The common minor factor `g` of any `IsDividedCramerFactorization C g u` is nonzero. -/
 theorem ne_zero_of_dividedCramer {Λ : Type u} [CommRing Λ] {r : ℕ}
     (C : PerfectIwasawaComplex Λ (r + 1) r) {g : Λ} {u : Fin (r + 1) → Λ}
     (hf : IsDividedCramerFactorization C g u) : g ≠ 0 :=
   hf.1
+
 /-- Any primitive divided Cramer vector `u` lies in `firstCohomology C` and is nonzero. -/
 theorem mem_and_ne_zero_of_dividedCramer {Λ : Type u} [CommRing Λ] [IsDomain Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) {g : Λ} {u : Fin (r + 1) → Λ} (hf :
@@ -903,10 +986,12 @@ theorem mem_and_ne_zero_of_dividedCramer {Λ : Type u} [CommRing Λ] [IsDomain �
   refine ⟨?_, fun hu0 ↦ not_isUnit_zero (hprim 0 fun j ↦ by simp [hu0])⟩
   have h0 : g • C.diff u = 0 := by rw [← map_smul, ← hgu, diff_cramerVector_eq_zero]
   exact funext fun i ↦ (mul_eq_zero.mp (congrFun h0 i)).resolve_left hg
+
 private noncomputable def finTupleGcd {Λ : Type u} [CommRing Λ] [IsDomain Λ]
     (G : GCDMonoid Λ) : ∀ {n : ℕ}, (Fin n → Λ) → Λ
   | 0, _ => 0
   | _ + 1, v => @GCDMonoid.gcd Λ _ G (v 0) (finTupleGcd G (v ∘ Fin.succ))
+
 private theorem finTupleGcd_dvd {Λ : Type u} [CommRing Λ] [IsDomain Λ] (G : GCDMonoid Λ) {n : ℕ}
     (v : Fin n → Λ) (j : Fin n) : finTupleGcd G v ∣ v j := by
   induction n with
@@ -915,14 +1000,17 @@ private theorem finTupleGcd_dvd {Λ : Type u} [CommRing Λ] [IsDomain Λ] (G : G
     cases j using Fin.cases with
     | zero => exact @GCDMonoid.gcd_dvd_left Λ _ G _ _
     | succ k => exact (@GCDMonoid.gcd_dvd_right Λ _ G _ _).trans (ih (v ∘ Fin.succ) k)
+
 private theorem dvd_finTupleGcd {Λ : Type u} [CommRing Λ] [IsDomain Λ] (G : GCDMonoid Λ) {n : ℕ}
     (v : Fin n → Λ) {d : Λ} (hd : ∀ j : Fin n, d ∣ v j) : d ∣ finTupleGcd G v := by
   induction n with
   | zero => exact dvd_zero _
   | succ _ ih =>
     exact @GCDMonoid.dvd_gcd Λ _ G _ _ _ (hd 0) (ih (v ∘ Fin.succ) fun k ↦ hd k.succ)
+
 private theorem isUnit_of_mul_eq_one_comm {R : Type u} [CommRing R] (a b : R) (h : a * b = 1) :
     IsUnit a := ⟨⟨a, b, h, by rw [mul_comm, h]⟩, rfl⟩
+
 private theorem span_eq_of_gcdMonoid {Λ : Type u} [CommRing Λ] [IsDomain Λ] [GCDMonoid Λ] {r : ℕ} (C
     : PerfectIwasawaComplex Λ (r + 1) r) {g : Λ} {u : Fin (r + 1) → Λ} (hf :
     IsDividedCramerFactorization C g u) : firstCohomology C = Submodule.span Λ {u} := by
@@ -972,6 +1060,7 @@ private theorem span_eq_of_gcdMonoid {Λ : Type u} [CommRing Λ] [IsDomain Λ] [
       rw [← hvu]
       exact Units.mul_inv vu
     exact mul_left_cancel₀ hu'_ne (by linear_combination hvu_inv * (x' * u j) - h_rel j)
+
 /-- Existence of a primitive divided Cramer factorization over any UFD `Λ` when `H²` is torsion. -/
 theorem exists_dividedCramerFactorization {Λ : Type u} [CommRing Λ] [IsDomain Λ]
     [UniqueFactorizationMonoid Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) (htors :
@@ -994,12 +1083,14 @@ theorem exists_dividedCramerFactorization {Λ : Type u} [CommRing Λ] [IsDomain 
     exact ⟨q, by rw [hu j, hq, mul_assoc]⟩
   obtain ⟨w, hw⟩ := dvd_finTupleGcd G (cramerVector C) hgd
   exact isUnit_of_mul_eq_one_comm d w (mul_left_cancel₀ hg_ne (by linear_combination hw.symm))
+
 /-- Over a UFD `Λ`, any divided Cramer generator `u` spans `firstCohomology C` freely. -/
 theorem firstCohomology_eq_span_of_dividedCramer {Λ : Type u} [CommRing Λ] [IsDomain Λ]
     [UniqueFactorizationMonoid Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) {g : Λ} {u : Fin
     (r + 1) → Λ} (hf : IsDividedCramerFactorization C g u) : firstCohomology C = Submodule.span Λ
     {u} :=
   @span_eq_of_gcdMonoid Λ _ _ (UniqueFactorizationMonoid.toGCDMonoid Λ) r C g u hf
+
 /-- Bijectivity of scalar-span map `Λ →ₗ[Λ] firstCohomology C` on a divided Cramer generator. -/
 theorem dividedCramer_bijective {Λ : Type u} [CommRing Λ] [IsDomain Λ]
     [UniqueFactorizationMonoid Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) {g : Λ}
@@ -1013,17 +1104,20 @@ theorem dividedCramer_bijective {Λ : Type u} [CommRing Λ] [IsDomain Λ]
     obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp
       ((firstCohomology_eq_span_of_dividedCramer C hf).le hx)
     exact ⟨a, rfl⟩⟩
+
 /-- Linear isomorphism `Λ ≃ₗ[Λ] firstCohomology C` induced by a divided Cramer generator `u`. -/
 noncomputable def dividedCramerEquiv {Λ : Type u} [CommRing Λ] [IsDomain Λ]
     [UniqueFactorizationMonoid Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) {g : Λ} {u : Fin
     (r + 1) → Λ} (hf : IsDividedCramerFactorization C g u) : Λ ≃ₗ[Λ] firstCohomology C :=
   LinearEquiv.ofBijective (LinearMap.toSpanSingleton Λ (firstCohomology C)
     ⟨u, (mem_and_ne_zero_of_dividedCramer C hf).1⟩) (dividedCramer_bijective C hf)
+
 /-- `dividedCramerEquiv C hf` sends `1 : Λ` to the divided Cramer vector `u`. -/
 @[scoped simp] theorem dividedCramerEquiv_apply_one {Λ : Type u} [CommRing Λ] [IsDomain Λ]
     [UniqueFactorizationMonoid Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) {g : Λ} {u : Fin
     (r + 1) → Λ} (hf : IsDividedCramerFactorization C g u) : (dividedCramerEquiv C hf 1 : Fin (r +
     1) → Λ) = u := one_smul Λ u
+
 /-- Kato-Nekovář rank-one freeness and `Λ`-reflexivity of `firstCohomology C` over any UFD `Λ`. -/
 theorem free_and_reflexive_of_isTorsion_ufd {Λ : Type u} [CommRing Λ] [IsDomain Λ]
     [UniqueFactorizationMonoid Λ] {r : ℕ} (C : PerfectIwasawaComplex Λ (r + 1) r) (htors :
@@ -1034,6 +1128,7 @@ theorem free_and_reflexive_of_isTorsion_ufd {Λ : Type u} [CommRing Λ] [IsDomai
   let e := dividedCramerEquiv C hf
   have hbij := bijective_dual_eval_of_equiv_self e
   exact ⟨⟨e⟩, hbij, ⟨hbij⟩⟩
+
 /-- Factorization `cokerFittingIdeal C = Ideal.span {g} * Ideal.span (Set.range u)`. -/
 theorem fittingIdeal_eq_mul_of_dividedCramer {Λ : Type u} [CommRing Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) {g : Λ} {u : Fin (r + 1) → Λ} (hf :
@@ -1046,6 +1141,7 @@ theorem fittingIdeal_eq_mul_of_dividedCramer {Λ : Type u} [CommRing Λ] {r : �
   · rintro x ⟨a, ha, b, ⟨j, rfl⟩, rfl⟩
     rw [Set.mem_singleton_iff.mp ha]
     exact Ideal.subset_span ⟨j, rfl⟩
+
 /-- Zero codimension-one Fitting defect when `Ideal.span (Set.range u) = ⊤`. -/
 theorem fittingIdeal_eq_span_gcd_of_unitDefect {Λ : Type u} [CommRing Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) {g : Λ} {u : Fin (r + 1) → Λ} (hf :
@@ -1054,6 +1150,7 @@ theorem fittingIdeal_eq_span_gcd_of_unitDefect {Λ : Type u} [CommRing Λ] {r : 
   have hfit : cokerFittingIdeal C = Ideal.span {g} := by
     rw [fittingIdeal_eq_mul_of_dividedCramer C hf, h_top, Ideal.mul_top]
   exact ⟨hfit, cokerFittingIdeal_le_annihilator C (hfit ▸ Ideal.mem_span_singleton_self g)⟩
+
 /-- Codimension-two pseudo-null annihilator divisibility: `(g) * span(u) ≤ ann_Λ(H²(C•))`. -/
 theorem annihilator_divisibility_of_dividedCramer {Λ : Type u} [CommRing Λ] {r : ℕ} (C :
     PerfectIwasawaComplex Λ (r + 1) r) {g : Λ} {u : Fin (r + 1) → Λ} (hf :

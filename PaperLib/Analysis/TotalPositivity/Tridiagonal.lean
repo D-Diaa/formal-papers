@@ -68,27 +68,37 @@ def IsTridiagonalSeq (A : Matrix ℕ ℕ R) : Prop :=
 
 theorem isTridiagonalSeq_def (A : Matrix ℕ ℕ R) :
     A.IsTridiagonalSeq ↔ ∀ i j : ℕ, i + 1 < j ∨ j + 1 < i → A i j = 0 := Iff.rfl
+
 @[grind =] theorem isTridiagonalSeq_iff {A : Matrix ℕ ℕ R} :
     A.IsTridiagonalSeq ↔ ∀ i j : ℕ, i + 1 < j ∨ j + 1 < i → A i j = 0 := Iff.rfl
+
 @[simp] theorem isTridiagonalSeq_zero : (0 : Matrix ℕ ℕ R).IsTridiagonalSeq := fun _ _ _ ↦ rfl
+
 @[simp] theorem isTridiagonalSeq_diagonal (d : ℕ → R) : (diagonal d).IsTridiagonalSeq := by
   intro i j hij; apply diagonal_apply_ne; rintro rfl; omega
+
 @[simp] theorem isTridiagonalSeq_one [One R] : (1 : Matrix ℕ ℕ R).IsTridiagonalSeq := by
   simpa using isTridiagonalSeq_diagonal (fun _ : ℕ ↦ (1 : R))
+
 @[simp, grind =] theorem isTridiagonalSeq_transpose_iff {A : Matrix ℕ ℕ R} :
     Aᵀ.IsTridiagonalSeq ↔ A.IsTridiagonalSeq :=
   ⟨fun h i j hij ↦ h j i hij.symm, fun h i j hij ↦ h j i hij.symm⟩
+
 theorem IsTridiagonalSeq.transpose {A : Matrix ℕ ℕ R} (hA : A.IsTridiagonalSeq) :
     Aᵀ.IsTridiagonalSeq := isTridiagonalSeq_transpose_iff.mpr hA
+
 theorem IsTridiagonalSeq.smul {S : Type*} [SMulZeroClass S R] (c : S) {A : Matrix ℕ ℕ R}
     (hA : A.IsTridiagonalSeq) : (c • A).IsTridiagonalSeq := fun i j hij ↦ by
   rw [Matrix.smul_apply, hA i j hij, smul_zero]
+
 theorem IsTridiagonalSeq.add {R' : Type*} [AddZeroClass R'] {A B : Matrix ℕ ℕ R'}
     (hA : A.IsTridiagonalSeq) (hB : B.IsTridiagonalSeq) : (A + B).IsTridiagonalSeq :=
   fun i j hij ↦ by rw [Matrix.add_apply, hA i j hij, hB i j hij, add_zero]
+
 theorem IsTridiagonal.smul {S : Type*} [SMulZeroClass S R] (c : S) {n : ℕ}
     {A : Matrix (Fin n) (Fin n) R} (hA : A.IsTridiagonal) : (c • A).IsTridiagonal :=
   fun i j hij ↦ by rw [Matrix.smul_apply, hA i j hij, smul_zero]
+
 theorem IsTridiagonal.leadingPrincipalSubmatrix {n p : ℕ} {A : Matrix (Fin n) (Fin n) R}
     (hA : A.IsTridiagonal) (hp : p ≤ n) : (A.leadingPrincipalSubmatrix hp).IsTridiagonal :=
   fun i j hij ↦ hA (Fin.castLE hp i) (Fin.castLE hp j) hij
@@ -103,32 +113,44 @@ def leadingBlock (A : Matrix ℕ ℕ R) (n : ℕ) : Matrix (Fin n) (Fin n) R :=
 
 theorem leadingBlock_def (A : Matrix ℕ ℕ R) (n : ℕ) :
     A.leadingBlock n = A.submatrix Fin.val Fin.val := rfl
+
 @[simp, grind =] theorem leadingBlock_apply (A : Matrix ℕ ℕ R) (n : ℕ) (i j : Fin n) :
     A.leadingBlock n i j = A i.1 j.1 := rfl
+
 @[simp] theorem leadingBlock_zero [Zero R] (n : ℕ) : (0 : Matrix ℕ ℕ R).leadingBlock n = 0 := rfl
+
 @[simp] theorem leadingBlock_one [Zero R] [One R] (n : ℕ) :
     (1 : Matrix ℕ ℕ R).leadingBlock n = 1 := by
   ext i j; simp [leadingBlock_apply, Matrix.one_apply, Fin.ext_iff]
+
 @[simp] theorem leadingBlock_diagonal [Zero R] (d : ℕ → R) (n : ℕ) :
     (diagonal d).leadingBlock n = diagonal (d ∘ Fin.val) := by
   ext i j; simp [leadingBlock_apply, Matrix.diagonal_apply, Fin.ext_iff]
+
 @[simp] theorem leadingBlock_transpose (A : Matrix ℕ ℕ R) (n : ℕ) :
     Aᵀ.leadingBlock n = (A.leadingBlock n)ᵀ := rfl
+
 @[simp] theorem leadingBlock_add [Add R] (A B : Matrix ℕ ℕ R) (n : ℕ) :
     (A + B).leadingBlock n = A.leadingBlock n + B.leadingBlock n := rfl
+
 @[simp] theorem leadingBlock_smul {S : Type*} [SMul S R] (c : S) (A : Matrix ℕ ℕ R) (n : ℕ) :
     (c • A).leadingBlock n = c • A.leadingBlock n := rfl
+
 @[simp] theorem leadingBlock_leadingPrincipalSubmatrix (A : Matrix ℕ ℕ R) {p n : ℕ} (hp : p ≤ n) :
     (A.leadingBlock n).leadingPrincipalSubmatrix hp = A.leadingBlock p := rfl
+
 @[simp] theorem leadingBlock_leadingPrincipalMinor [CommRing R] (A : Matrix ℕ ℕ R) {p n : ℕ}
     (hp : p ≤ n) : (A.leadingBlock n).leadingPrincipalMinor hp = (A.leadingBlock p).det := rfl
+
 @[simp] theorem leadingBlock_principalMinor [CommRing R] (A : Matrix ℕ ℕ R) (n : ℕ)
     (S : Finset (Fin n)) :
     (A.leadingBlock n).principalMinor S =
       A.principalMinor (S.map ⟨Fin.val, Fin.val_injective⟩) :=
   principalMinor_submatrix A ⟨Fin.val, Fin.val_injective⟩ S
+
 theorem IsTridiagonalSeq.leadingBlock [Zero R] {A : Matrix ℕ ℕ R} (hA : A.IsTridiagonalSeq)
     (n : ℕ) : (A.leadingBlock n).IsTridiagonal := fun i j hij ↦ hA i.1 j.1 hij
+
 theorem isTridiagonalSeq_iff_forall_leadingBlock [Zero R] (A : Matrix ℕ ℕ R) :
     A.IsTridiagonalSeq ↔ ∀ n : ℕ, (A.leadingBlock n).IsTridiagonal :=
   ⟨fun h n ↦ h.leadingBlock n, fun h i j hij ↦ h (max i j + 1) ⟨i, by omega⟩ ⟨j, by omega⟩ hij⟩
@@ -683,24 +705,30 @@ def IsIrreducibleTridiagonalSeq (A : Matrix ℕ ℕ R) : Prop :=
 theorem isIrreducibleTridiagonalSeq_def (A : Matrix ℕ ℕ R) :
     A.IsIrreducibleTridiagonalSeq ↔
       A.IsTridiagonalSeq ∧ ∀ i : ℕ, A i (i + 1) ≠ 0 ∧ A (i + 1) i ≠ 0 := Iff.rfl
+
 @[grind =] theorem isIrreducibleTridiagonalSeq_iff {A : Matrix ℕ ℕ R} :
     A.IsIrreducibleTridiagonalSeq ↔
       A.IsTridiagonalSeq ∧ ∀ i : ℕ, A i (i + 1) ≠ 0 ∧ A (i + 1) i ≠ 0 := Iff.rfl
+
 theorem IsIrreducibleTridiagonalSeq.isTridiagonalSeq {A : Matrix ℕ ℕ R}
     (hA : A.IsIrreducibleTridiagonalSeq) : A.IsTridiagonalSeq := hA.1
+
 @[simp, grind =] theorem isIrreducibleTridiagonalSeq_transpose_iff {A : Matrix ℕ ℕ R} :
     Aᵀ.IsIrreducibleTridiagonalSeq ↔ A.IsIrreducibleTridiagonalSeq := by
   simp only [isIrreducibleTridiagonalSeq_iff, isTridiagonalSeq_transpose_iff, transpose_apply]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, fun i ↦ (h2 i).symm⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, fun i ↦ (h2 i).symm⟩⟩
+
 theorem IsIrreducibleTridiagonalSeq.transpose {A : Matrix ℕ ℕ R}
     (hA : A.IsIrreducibleTridiagonalSeq) : Aᵀ.IsIrreducibleTridiagonalSeq :=
   isIrreducibleTridiagonalSeq_transpose_iff.mpr hA
+
 theorem IsIrreducibleTridiagonalSeq.leadingBlock {A : Matrix ℕ ℕ R}
     (hA : A.IsIrreducibleTridiagonalSeq) (n : ℕ) : (A.leadingBlock n).IsIrredTridiagonal :=
   isIrredTridiagonal_iff.mpr
     ⟨hA.1.leadingBlock n,
       fun i j hij ↦ by simpa [leadingBlock_apply, ← hij] using (hA.2 i.1).1,
       fun i j hij ↦ by simpa [leadingBlock_apply, ← hij] using (hA.2 j.1).2⟩
+
 theorem isIrreducibleTridiagonalSeq_iff_forall_leadingBlock (A : Matrix ℕ ℕ R) :
     A.IsIrreducibleTridiagonalSeq ↔ ∀ n : ℕ, (A.leadingBlock n).IsIrredTridiagonal :=
   ⟨fun h n ↦ h.leadingBlock n, fun h ↦

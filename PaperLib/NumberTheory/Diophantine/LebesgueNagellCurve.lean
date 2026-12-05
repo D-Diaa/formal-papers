@@ -528,9 +528,13 @@ an exponent-$3$ Lebesgue–Nagell point $x^2 + D = y^3$. -/
   ⟨0, 0, 0, -3 * y, 2 * x⟩
 
 @[simp] theorem lebesgueNagellCubic_a₁ (x y : R) : (lebesgueNagellCubic x y).a₁ = 0 := rfl
+
 @[simp] theorem lebesgueNagellCubic_a₂ (x y : R) : (lebesgueNagellCubic x y).a₂ = 0 := rfl
+
 @[simp] theorem lebesgueNagellCubic_a₃ (x y : R) : (lebesgueNagellCubic x y).a₃ = 0 := rfl
+
 @[simp] theorem lebesgueNagellCubic_a₄ (x y : R) : (lebesgueNagellCubic x y).a₄ = -3 * y := rfl
+
 @[simp] theorem lebesgueNagellCubic_a₆ (x y : R) : (lebesgueNagellCubic x y).a₆ = 2 * x := rfl
 
 /-- The invariant $c_4$ of `WeierstrassCurve.lebesgueNagellCubic` is $144 y$. -/

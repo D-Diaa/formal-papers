@@ -80,6 +80,7 @@ def upperShiftPascal {R : Type*} [Semiring R] (n : ℕ) : Matrix (Fin n) (Fin n)
 theorem upperShiftPascal_def {R : Type*} [Semiring R] (n : ℕ) :
     (upperShiftPascal n : Matrix (Fin n) (Fin n) R) =
       Matrix.of fun (i j : Fin n) ↦ ((j : ℕ).choose i : R) := by rfl
+
 /-- Entrywise formula for `PaperLib.Matrix.upperShiftPascal`. -/
 @[simp, grind =] theorem upperShiftPascal_apply {R : Type*} [Semiring R] (n : ℕ) (i j : Fin n) :
     (upperShiftPascal n : Matrix (Fin n) (Fin n) R) i j = ((j : ℕ).choose i : R) := by rfl
@@ -167,9 +168,11 @@ noncomputable def fallingBasisPoly (K : Type*) [Field K] (k : ℕ) : K[X] :=
 /-- Definitional expansion of `PaperLib.Matrix.fallingBasisPoly`. -/
 theorem fallingBasisPoly_def (K : Type*) [Field K] (k : ℕ) :
     fallingBasisPoly K k = ((k.factorial : K))⁻¹ • descPochhammer K k := by rfl
+
 /-- The `0`-th falling-factorial basis polynomial is `1`. -/
 @[simp] theorem fallingBasisPoly_zero (K : Type*) [Field K] :
     fallingBasisPoly K 0 = 1 := by simp [fallingBasisPoly]
+
 /-- The `k`-th falling-factorial basis polynomial has degree `k` in characteristic zero. -/
 @[simp] theorem natDegree_fallingBasisPoly (K : Type*) [Field K] [CharZero K] (k : ℕ) :
     (fallingBasisPoly K k).natDegree = k := by
@@ -177,6 +180,7 @@ theorem fallingBasisPoly_def (K : Type*) [Field K] (k : ℕ) :
     inv_ne_zero (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k))
   rw [fallingBasisPoly_def, Polynomial.smul_eq_C_mul, Polynomial.natDegree_C_mul hk,
     TauCeti.descPochhammer_natDegree]
+
 /-- The leading coefficient of `PaperLib.Matrix.fallingBasisPoly K k` is `(k! : K)⁻¹`. -/
 @[simp] theorem fallingBasisPoly_coeff_self (K : Type*) [Field K] (k : ℕ) :
     (fallingBasisPoly K k).coeff k = ((k.factorial : K))⁻¹ := by
@@ -219,6 +223,7 @@ noncomputable def fallingFactorialMatrix (n : ℕ) : Matrix (Fin n) (Fin n) K :=
 theorem fallingFactorialMatrix_def (n : ℕ) :
     (fallingFactorialMatrix n : Matrix (Fin n) (Fin n) K) =
       Matrix.of fun (i j : Fin n) ↦ (fallingBasisPoly K j).coeff i := by rfl
+
 /-- Entrywise formula for `PaperLib.Matrix.fallingFactorialMatrix`. -/
 @[simp, grind =] theorem fallingFactorialMatrix_apply (n : ℕ) (i j : Fin n) :
     (fallingFactorialMatrix n : Matrix (Fin n) (Fin n) K) i j =
@@ -232,6 +237,7 @@ noncomputable def pascalJordanConj (n : ℕ) (μ : K) : Matrix (Fin n) (Fin n) K
 theorem pascalJordanConj_def (n : ℕ) (μ : K) :
     pascalJordanConj n μ =
       fallingFactorialMatrix n * Matrix.diagonal fun k : Fin n ↦ μ⁻¹ ^ (k : ℕ) := by rfl
+
 /-- Entrywise formula for `PaperLib.Matrix.pascalJordanConj`. -/
 @[simp, grind =] theorem pascalJordanConj_apply (n : ℕ) (μ : K) (i j : Fin n) :
     pascalJordanConj n μ i j = (fallingBasisPoly K j).coeff i * μ⁻¹ ^ (j : ℕ) := by
@@ -374,18 +380,23 @@ def rotMatrix2 {R : Type*} [Ring R] (c s : R) : Matrix (Fin 2) (Fin 2) R :=
 theorem rotMatrix2_def {R : Type*} [Ring R] (c s : R) :
     rotMatrix2 c s = Matrix.of fun i j ↦ match i.1, j.1 with
       | 0, 0 => c | 0, 1 => -s | 1, 0 => s | _, _ => c := by rfl
+
 /-- Top-left entry of `PaperLib.Matrix.rotMatrix2 c s`. -/
 @[simp, grind =] theorem rotMatrix2_apply_zero_zero {R : Type*} [Ring R] (c s : R) :
     rotMatrix2 c s 0 0 = c := by rfl
+
 /-- Top-right entry of `PaperLib.Matrix.rotMatrix2 c s`. -/
 @[simp, grind =] theorem rotMatrix2_apply_zero_one {R : Type*} [Ring R] (c s : R) :
     rotMatrix2 c s 0 1 = -s := by rfl
+
 /-- Bottom-left entry of `PaperLib.Matrix.rotMatrix2 c s`. -/
 @[simp, grind =] theorem rotMatrix2_apply_one_zero {R : Type*} [Ring R] (c s : R) :
     rotMatrix2 c s 1 0 = s := by rfl
+
 /-- Bottom-right entry of `PaperLib.Matrix.rotMatrix2 c s`. -/
 @[simp, grind =] theorem rotMatrix2_apply_one_one {R : Type*} [Ring R] (c s : R) :
     rotMatrix2 c s 1 1 = c := by rfl
+
 /-- `PaperLib.Matrix.rotMatrix2 1 0` is the identity matrix. -/
 @[simp] theorem rotMatrix2_one_zero {R : Type*} [Ring R] : rotMatrix2 (1 : R) 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
@@ -486,18 +497,23 @@ noncomputable def realRotMatrix (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- Definitional expansion of `PaperLib.Matrix.realRotMatrix`. -/
 theorem realRotMatrix_def (φ : ℝ) : realRotMatrix φ = rotMatrix2 (Real.cos φ) (Real.sin φ) := by rfl
+
 /-- Top-left entry of `PaperLib.Matrix.realRotMatrix φ`. -/
 @[simp, grind =] theorem realRotMatrix_apply_zero_zero (φ : ℝ) :
     realRotMatrix φ 0 0 = Real.cos φ := by rfl
+
 /-- Top-right entry of `PaperLib.Matrix.realRotMatrix φ`. -/
 @[simp, grind =] theorem realRotMatrix_apply_zero_one (φ : ℝ) :
     realRotMatrix φ 0 1 = -Real.sin φ := by rfl
+
 /-- Bottom-left entry of `PaperLib.Matrix.realRotMatrix φ`. -/
 @[simp, grind =] theorem realRotMatrix_apply_one_zero (φ : ℝ) :
     realRotMatrix φ 1 0 = Real.sin φ := by rfl
+
 /-- Bottom-right entry of `PaperLib.Matrix.realRotMatrix φ`. -/
 @[simp, grind =] theorem realRotMatrix_apply_one_one (φ : ℝ) :
     realRotMatrix φ 1 1 = Real.cos φ := by rfl
+
 /-- Rotation by angle `0` is the identity matrix. -/
 @[simp] theorem realRotMatrix_zero : realRotMatrix 0 = 1 := by simp [realRotMatrix_def]
 
@@ -559,11 +575,13 @@ def kroneckerReindexGL {m d : ℕ} {R : Type*} [CommRing R] (A : GL (Fin m) R)
 /-- Definitional expansion of `PaperLib.Matrix.kroneckerReindexGL`. -/
 theorem kroneckerReindexGL_def {m d : ℕ} {R : Type*} [CommRing R] (A : GL (Fin m) R)
     (B : GL (Fin d) R) : (kroneckerReindexGL A B).1 = kroneckerReindex A.1 B.1 := by rfl
+
 /-- Matrix coercion of `PaperLib.Matrix.kroneckerReindexGL`. -/
 @[simp, grind =] theorem coe_kroneckerReindexGL {m d : ℕ} {R : Type*} [CommRing R]
     (A : GL (Fin m) R) (B : GL (Fin d) R) :
     (kroneckerReindexGL A B : Matrix (Fin (m * d)) (Fin (m * d)) R) =
       kroneckerReindex A.1 B.1 := by rfl
+
 /-- Inverse of `PaperLib.Matrix.kroneckerReindexGL`. -/
 @[simp] theorem kroneckerReindexGL_inv {m d : ℕ} {R : Type*} [CommRing R] (A : GL (Fin m) R)
     (B : GL (Fin d) R) : (kroneckerReindexGL A B)⁻¹ = kroneckerReindexGL A⁻¹ B⁻¹ := by rfl
@@ -596,11 +614,13 @@ theorem blockDiagPow_def {d : ℕ} {R : Type*} [Semiring R] (m : ℕ) (X : GL (F
     (blockDiagPow m X).1 = Matrix.reindex ((Equiv.prodComm (Fin d) (Fin m)).trans finProdFinEquiv)
       ((Equiv.prodComm (Fin d) (Fin m)).trans finProdFinEquiv)
       (Matrix.blockDiagonal fun i : Fin m ↦ X.1 ^ (i : ℕ)) := by rfl
+
 /-- Entrywise formula for `PaperLib.Matrix.blockDiagPow`. -/
 @[simp, grind =] theorem blockDiagPow_apply {d : ℕ} {R : Type*} [Semiring R] (m : ℕ)
     (X : GL (Fin d) R) (i j : Fin (m * d)) :
     (blockDiagPow m X).1 i j =
       if i.divNat = j.divNat then (X.1 ^ (i.divNat : ℕ)) i.modNat j.modNat else 0 := by rfl
+
 /-- Inverse of `PaperLib.Matrix.blockDiagPow`. -/
 @[simp] theorem blockDiagPow_inv {d : ℕ} {R : Type*} [Semiring R] (m : ℕ) (X : GL (Fin d) R) :
     (blockDiagPow m X)⁻¹ = blockDiagPow m X⁻¹ := by ext i j; rfl
@@ -608,6 +628,7 @@ theorem blockDiagPow_def {d : ℕ} {R : Type*} [Semiring R] (m : ℕ) (X : GL (F
 private lemma divNat_finProdFinEquiv {m d : ℕ} (x : Fin m) (y : Fin d) :
     (finProdFinEquiv (x, y)).divNat = x :=
   congrArg Prod.fst (finProdFinEquiv_symm_apply _ ▸ finProdFinEquiv.symm_apply_apply (x, y))
+
 private lemma modNat_finProdFinEquiv {m d : ℕ} (x : Fin m) (y : Fin d) :
     (finProdFinEquiv (x, y)).modNat = y :=
   congrArg Prod.snd (finProdFinEquiv_symm_apply _ ▸ finProdFinEquiv.symm_apply_apply (x, y))

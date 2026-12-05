@@ -267,33 +267,40 @@ theorem univRational_bot_bot : univRational R ⊥ ⊥ = 1 := by
     (β : Fin m → ℤ) (i j : Fin n) :
     univRationalTupleMatrixBi R α β (Sum.inl i) (Sum.inl j) =
       inlX R (hsymmZ R (α i - i + j)) := (rfl)
+
 /-- Top-right `(inl i, inr j)` block entry of `univRationalTupleMatrixBi`. -/
 @[simp, grind =] theorem univRationalTupleMatrixBi_inl_inr {n m : ℕ} (α : Fin n → ℤ)
     (β : Fin m → ℤ) (i : Fin n) (j : Fin m) :
     univRationalTupleMatrixBi R α β (Sum.inl i) (Sum.inr j) =
       inlX R (hsymmZ R (α i - i - j - 1)) := (rfl)
+
 /-- Bottom-left `(inr i, inl j)` block entry of `univRationalTupleMatrixBi`. -/
 @[simp, grind =] theorem univRationalTupleMatrixBi_inr_inl {n m : ℕ} (α : Fin n → ℤ)
     (β : Fin m → ℤ) (i : Fin m) (j : Fin n) :
     univRationalTupleMatrixBi R α β (Sum.inr i) (Sum.inl j) =
       inrY R (hsymmZ R (β i - i - j - 1)) := (rfl)
+
 /-- Bottom-right `(inr i, inr j)` block entry of `univRationalTupleMatrixBi`. -/
 @[simp, grind =] theorem univRationalTupleMatrixBi_inr_inr {n m : ℕ} (α : Fin n → ℤ)
     (β : Fin m → ℤ) (i j : Fin m) :
     univRationalTupleMatrixBi R α β (Sum.inr i) (Sum.inr j) =
       inrY R (hsymmZ R (β i - i + j)) := (rfl)
+
 /-- Top-left `(inl i, inl j)` block entry of `univRationalTupleMatrix`. -/
 @[simp, grind =] theorem univRationalTupleMatrix_inl_inl {n m : ℕ} (α : Fin n → ℤ)
     (β : Fin m → ℤ) (i j : Fin n) :
     univRationalTupleMatrix R α β (Sum.inl i) (Sum.inl j) = hsymmZ R (α i - i + j) := (rfl)
+
 /-- Top-right `(inl i, inr j)` block entry of `univRationalTupleMatrix`. -/
 @[simp, grind =] theorem univRationalTupleMatrix_inl_inr {n m : ℕ} (α : Fin n → ℤ)
     (β : Fin m → ℤ) (i : Fin n) (j : Fin m) :
     univRationalTupleMatrix R α β (Sum.inl i) (Sum.inr j) = hsymmZ R (α i - i - j - 1) := (rfl)
+
 /-- Bottom-left `(inr i, inl j)` block entry of `univRationalTupleMatrix`. -/
 @[simp, grind =] theorem univRationalTupleMatrix_inr_inl {n m : ℕ} (α : Fin n → ℤ)
     (β : Fin m → ℤ) (i : Fin m) (j : Fin n) :
     univRationalTupleMatrix R α β (Sum.inr i) (Sum.inl j) = hsymmZ R (β i - i - j - 1) := (rfl)
+
 /-- Bottom-right `(inr i, inr j)` block entry of `univRationalTupleMatrix`. -/
 @[simp, grind =] theorem univRationalTupleMatrix_inr_inr {n m : ℕ} (α : Fin n → ℤ)
     (β : Fin m → ℤ) (i j : Fin m) :

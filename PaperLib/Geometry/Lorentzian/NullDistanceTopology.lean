@@ -579,6 +579,7 @@ variable {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
   toFun := ofNullDist; invFun := toNullDist τ_or τ; left_inv _ := rfl; right_inv _ := rfl
 
 @[simp] theorem ofNullDist_toNullDist (x : X) : (toNullDist τ_or τ x).ofNullDist = x := rfl
+
 @[simp] theorem toNullDist_ofNullDist (x : NullDistSpace τ_or τ) :
     toNullDist τ_or τ x.ofNullDist = x := rfl
 

@@ -58,32 +58,41 @@ variable {R : Type*} [CommRing R]
 /-- The `ℤ`-indexed signed coordinate monomials on `NodeAlgebra R a`. -/
 def signedMonomial (a : R) : ℤ → NodeAlgebra R a
   | Int.ofNat n => coord a 0 ^ n | Int.negSucc n => coord a 1 ^ (n + 1)
+
 /-- Definitional case formula for `signedMonomial`. -/
 theorem signedMonomial_def (a : R) (k : ℤ) : signedMonomial a k =
     match k with | Int.ofNat n => coord a 0 ^ n | Int.negSucc n => coord a 1 ^ (n + 1) := by rfl
+
 /-- The degree-`0` signed coordinate monomial equals `1`. -/
 @[simp, grind =] theorem signedMonomial_zero (a : R) : signedMonomial a 0 = 1 := pow_zero _
+
 /-- For a natural number `n`, `signedMonomial a n` equals `coord a 0 ^ n`. -/
 @[simp, grind =] theorem signedMonomial_natCast (a : R) (n : ℕ) :
     signedMonomial a (n : ℤ) = coord a 0 ^ n := by rfl
+
 /-- For a natural number `n`, `signedMonomial a (-n)` equals `coord a 1 ^ n`. -/
 @[simp, grind =] theorem signedMonomial_neg_natCast (a : R) (n : ℕ) :
     signedMonomial a (-(n : ℤ)) = coord a 1 ^ n := by cases n <;> [simp; rfl]
+
 /-- The degree-`1` signed coordinate monomial equals `coord a 0`. -/
 @[simp, grind =] theorem signedMonomial_one (a : R) : signedMonomial a 1 = coord a 0 := pow_one _
+
 /-- The degree-`-1` signed coordinate monomial equals `coord a 1`. -/
 @[simp, grind =] theorem signedMonomial_neg_one (a : R) : signedMonomial a (-1) = coord a 1 :=
   pow_one _
+
 /-- Cancellation law `x^n y^m = a^m x^{n - m}` for `m ≤ n` in `NodeAlgebra R a`. -/
 theorem coord_zero_pow_mul_coord_one_pow_of_ge (a : R) {n m : ℕ} (h : m ≤ n) : coord a 0 ^ n *
     coord a 1 ^ m = algebraMap R (NodeAlgebra R a) (a ^ m) * coord a 0 ^ (n - m) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h; rw [Nat.add_sub_cancel_left, add_comm m d, pow_add,
     mul_assoc, ← mul_pow, coord_zero_mul_coord_one, map_pow, mul_comm]
+
 /-- Cancellation law `x^m y^n = a^m y^{n - m}` for `m ≤ n` in `NodeAlgebra R a`. -/
 theorem coord_zero_pow_mul_coord_one_pow_of_le (a : R) {n m : ℕ} (h : m ≤ n) : coord a 0 ^ m *
     coord a 1 ^ n = algebraMap R (NodeAlgebra R a) (a ^ m) * coord a 1 ^ (n - m) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
   rw [Nat.add_sub_cancel_left, pow_add, ← mul_assoc, ← mul_pow, coord_zero_mul_coord_one, map_pow]
+
 private lemma signedMonomial_nat_mul_neg (a : R) (n m : ℕ) : signedMonomial a (n : ℤ) *
     signedMonomial a (-(m : ℤ)) = algebraMap R (NodeAlgebra R a) (a ^ min n m) *
       signedMonomial a ((n : ℤ) - (m : ℤ)) := by
@@ -94,6 +103,7 @@ private lemma signedMonomial_nat_mul_neg (a : R) (n m : ℕ) : signedMonomial a 
   · push Not at h; rw [show (n : ℤ) - (m : ℤ) = -((m - n : ℕ) : ℤ) by omega, Nat.min_eq_left h.le,
       signedMonomial_natCast, signedMonomial_neg_natCast, signedMonomial_neg_natCast]
     exact coord_zero_pow_mul_coord_one_pow_of_le a h.le
+
 /-- Closed-form multiplication law for signed coordinate monomials in `NodeAlgebra R a`. -/
 theorem signedMonomial_mul (a : R) (k l : ℤ) : signedMonomial a k * signedMonomial a l =
     algebraMap R (NodeAlgebra R a)
@@ -120,12 +130,14 @@ theorem signedMonomial_mul (a : R) (k l : ℤ) : signedMonomial a k * signedMono
 private def polyToFinsupp (a : R) : MvPolynomial (Fin 2) R →ₗ[R] (ℤ →₀ R) :=
   (MvPolynomial.basisMonomials (Fin 2) R).constr R fun d ↦
     Finsupp.single ((d 0 : ℤ) - (d 1 : ℤ)) (a ^ min (d 0) (d 1))
+
 private lemma polyToFinsupp_monomial (a : R) (d : Fin 2 →₀ ℕ) (r : R) :
     polyToFinsupp a (MvPolynomial.monomial d r) =
       Finsupp.single ((d 0 : ℤ) - (d 1 : ℤ)) (r * a ^ min (d 0) (d 1)) := by
   rw [show MvPolynomial.monomial d r = r • MvPolynomial.basisMonomials (Fin 2) R d by
     rw [MvPolynomial.coe_basisMonomials, MvPolynomial.smul_monomial, smul_eq_mul, mul_one],
     map_smul, polyToFinsupp, Module.Basis.constr_basis, Finsupp.smul_single, smul_eq_mul]
+
 private lemma ker_mk_le_ker_polyToFinsupp (a : R) :
     LinearMap.ker (mk a).toLinearMap ≤ LinearMap.ker (polyToFinsupp a) := fun p hp ↦ by
   have hp' : p ∈ Ideal.span {MvPolynomial.X 0 * MvPolynomial.X 1 - MvPolynomial.C a} := by
@@ -146,9 +158,11 @@ private lemma ker_mk_le_ker_polyToFinsupp (a : R) :
       show min (d 0 + 1) (d 1 + 1) = min (d 0) (d 1) + 1 by omega]
     congr 1; · push_cast; ring
     · rw [pow_succ]; ring
+
 private def toFinsuppHom (a : R) : NodeAlgebra R a →ₗ[R] (ℤ →₀ R) :=
   ((LinearMap.ker (mk a).toLinearMap).liftQ (polyToFinsupp a) (ker_mk_le_ker_polyToFinsupp a)).comp
     (LinearMap.quotKerEquivOfSurjective (mk a).toLinearMap (mk_surjective a)).symm.toLinearMap
+
 private lemma toFinsuppHom_mk (a : R) (p : MvPolynomial (Fin 2) R) :
     toFinsuppHom a (mk a p) = polyToFinsupp a p := by
   let eqv := LinearMap.quotKerEquivOfSurjective (mk a).toLinearMap (mk_surjective a)
@@ -156,6 +170,7 @@ private lemma toFinsuppHom_mk (a : R) (p : MvPolynomial (Fin 2) R) :
     eqv.injective (by rw [LinearEquiv.apply_symm_apply]; rfl)
   change (LinearMap.ker (mk a).toLinearMap).liftQ (polyToFinsupp a)
     (ker_mk_le_ker_polyToFinsupp a) (eqv.symm (mk a p)) = _; rw [hsymm, Submodule.liftQ_apply]
+
 private lemma toFinsuppHom_signedMonomial (a : R) (k : ℤ) :
     toFinsuppHom a (signedMonomial a k) = Finsupp.single k 1 := by
   rcases Int.eq_nat_or_neg k with ⟨n, rfl | rfl⟩
@@ -165,6 +180,7 @@ private lemma toFinsuppHom_signedMonomial (a : R) (k : ℤ) :
   · rw [signedMonomial_neg_natCast, show coord a 1 ^ n = mk a (MvPolynomial.monomial
       (Finsupp.single 1 n) 1) by rw [← MvPolynomial.X_pow_eq_monomial, map_pow, mk_X],
       toFinsuppHom_mk, polyToFinsupp_monomial]; simp
+
 /-- Canonical `R`-linear coordinate isomorphism `NodeAlgebra R a ≃ₗ[R] (ℤ →₀ R)`. -/
 def finsuppEquiv (a : R) : NodeAlgebra R a ≃ₗ[R] (ℤ →₀ R) :=
   LinearEquiv.ofLinearMap (toFinsuppHom a) (Finsupp.linearCombination R (signedMonomial a))
@@ -188,38 +204,50 @@ def finsuppEquiv (a : R) : NodeAlgebra R a ≃ₗ[R] (ℤ →₀ R) :=
       | add p q hp hq =>
         simp only [LinearMap.comp_apply, LinearMap.id_apply] at hp hq ⊢
         rw [map_add, map_add, map_add, hp, hq])
+
 /-- `finsuppEquiv a` maps `signedMonomial a k` to the standard unit vector `Finsupp.single k 1`. -/
 @[simp] theorem finsuppEquiv_signedMonomial (a : R) (k : ℤ) :
     finsuppEquiv a (signedMonomial a k) = Finsupp.single k 1 := toFinsuppHom_signedMonomial a k
+
 /-- The inverse `(finsuppEquiv a).symm` maps `Finsupp.single k r` to `r • signedMonomial a k`. -/
 @[simp] theorem finsuppEquiv_symm_single (a : R) (k : ℤ) (r : R) :
     (finsuppEquiv a).symm (Finsupp.single k r) = r • signedMonomial a k := by simp [finsuppEquiv]
+
 /-- The `ℤ`-indexed `R`-module basis `(signedMonomial a k)_{k : ℤ}` of `NodeAlgebra R a`. -/
 def monomialBasis (a : R) : Module.Basis ℤ R (NodeAlgebra R a) := .ofRepr (finsuppEquiv a)
+
 /-- Coercion of `monomialBasis a` to a function coincides with `signedMonomial a`. -/
 @[simp] theorem coe_monomialBasis (a : R) : ⇑(monomialBasis a) = signedMonomial a := by
   ext k; simp [monomialBasis]
+
 /-- Evaluation of `monomialBasis a` at index `k : ℤ`. -/
 theorem monomialBasis_apply (a : R) (k : ℤ) : monomialBasis a k = signedMonomial a k :=
   congrFun (coe_monomialBasis a) k
+
 /-- The representation equivalence of `monomialBasis a` is `finsuppEquiv a`. -/
 @[simp] theorem monomialBasis_repr_eq (a : R) : (monomialBasis a).repr = finsuppEquiv a := by rfl
+
 /-- The `R`-linear constant-term retraction `NodeAlgebra R a →ₗ[R] R` (`0`-th coordinate). -/
 def constantTerm (a : R) : NodeAlgebra R a →ₗ[R] R := (monomialBasis a).coord 0
+
 /-- Definitional formula for `constantTerm` as the `0`-th coordinate of `monomialBasis`. -/
 theorem constantTerm_def (a : R) : constantTerm a = (monomialBasis a).coord 0 := by rfl
+
 /-- `constantTerm a` sends `signedMonomial a k` to `1` if `k = 0` and `0` otherwise. -/
 @[simp, grind =] theorem constantTerm_signedMonomial (a : R) (k : ℤ) :
     constantTerm a (signedMonomial a k) = if k = 0 then 1 else 0 := by
   rw [constantTerm_def, Module.Basis.coord_apply, monomialBasis_repr_eq,
     finsuppEquiv_signedMonomial, Finsupp.single_apply]
+
 /-- The constant term of `1 : NodeAlgebra R a` equals `1`. -/
 @[simp, grind =] theorem constantTerm_one (a : R) : constantTerm a 1 = 1 := by
   simpa using constantTerm_signedMonomial a 0
+
 /-- `constantTerm a` is a left inverse to `algebraMap R (NodeAlgebra R a)`. -/
 @[simp, grind =] theorem constantTerm_algebraMap (a : R) (r : R) :
     constantTerm a (algebraMap R (NodeAlgebra R a) r) = r := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, constantTerm_one, smul_eq_mul, mul_one]
+
 /-- Every positive power of `coord a i` has constant term `0`. -/
 @[simp, grind =] theorem constantTerm_coord_pow_succ (a : R) (i : Fin 2) (n : ℕ) :
     constantTerm a (coord a i ^ (n + 1)) = 0 := by
@@ -227,37 +255,46 @@ theorem constantTerm_def (a : R) : constantTerm a = (monomialBasis a).coord 0 :=
     change constantTerm a (coord a 1 ^ (n + 1)) = 0]
   · rw [← signedMonomial_natCast, constantTerm_signedMonomial, ite_eq_right_iff.mpr (by omega)]
   · rw [← signedMonomial_neg_natCast, constantTerm_signedMonomial, ite_eq_right_iff.mpr (by omega)]
+
 /-- The structure homomorphism `algebraMap R (NodeAlgebra R a)` is universally injective. -/
 theorem universallyInjective_algebraMap (a : R) :
     (algebraMap R (NodeAlgebra R a)).UniversallyInjective :=
   RingHom.universallyInjective_algebraMap.mpr
     (Algebra.UniversallyInjective.of_linearMap_apply_one (constantTerm a) (constantTerm_one a))
+
 /-- The structure homomorphism `algebraMap R (NodeAlgebra R a)` is injective. -/
 theorem algebraMap_injective (a : R) : Function.Injective (algebraMap R (NodeAlgebra R a)) :=
   (universallyInjective_algebraMap a).injective
 
 /-- The `k`-th homogeneous weight `R`-submodule `R ∙ signedMonomial a k` of `NodeAlgebra R a`. -/
 def weightSubmodule (a : R) (k : ℤ) : Submodule R (NodeAlgebra R a) := .span R {signedMonomial a k}
+
 /-- Definitional formula for `weightSubmodule`. -/
 theorem weightSubmodule_def (a : R) (k : ℤ) :
     weightSubmodule a k = Submodule.span R {signedMonomial a k} := by rfl
+
 /-- The generator `signedMonomial a k` lies in `weightSubmodule a k`. -/
 @[simp] theorem signedMonomial_mem_weightSubmodule (a : R) (k : ℤ) :
     signedMonomial a k ∈ weightSubmodule a k := Submodule.subset_span rfl
+
 /-- The identity `1 : NodeAlgebra R a` lies in `weightSubmodule a 0`. -/
 theorem one_mem_weightSubmodule_zero (a : R) : (1 : NodeAlgebra R a) ∈ weightSubmodule a 0 :=
   (signedMonomial_zero a).symm ▸ signedMonomial_mem_weightSubmodule a 0
+
 /-- The first coordinate `coord a 0` has homogeneous weight `1`. -/
 theorem coord_zero_mem_weightSubmodule_one (a : R) : coord a 0 ∈ weightSubmodule a 1 :=
   (signedMonomial_one a).symm ▸ signedMonomial_mem_weightSubmodule a 1
+
 /-- The second coordinate `coord a 1` has homogeneous weight `-1`. -/
 theorem coord_one_mem_weightSubmodule_neg_one (a : R) : coord a 1 ∈ weightSubmodule a (-1) :=
   (signedMonomial_neg_one a).symm ▸ signedMonomial_mem_weightSubmodule a (-1)
+
 /-- `weightSubmodule a 0` coincides with the scalar range of `Algebra.linearMap R _`. -/
 theorem weightSubmodule_zero_eq_range (a : R) :
     weightSubmodule a 0 = LinearMap.range (Algebra.linearMap R (NodeAlgebra R a)) := by
   ext z; rw [weightSubmodule_def, Submodule.mem_span_singleton, signedMonomial_zero,
     LinearMap.mem_range]; simp [Algebra.algebraMap_eq_smul_one]
+
 /-- The weight submodules `weightSubmodule a` form a multiplicative `ℤ`-graded monoid. -/
 instance instGradedMonoidWeightSubmodule (a : R) : SetLike.GradedMonoid (weightSubmodule a) where
   one_mem := one_mem_weightSubmodule_zero a
@@ -266,18 +303,22 @@ instance instGradedMonoidWeightSubmodule (a : R) : SetLike.GradedMonoid (weightS
     rcases hx with ⟨rx, rfl⟩; rcases hy with ⟨ry, rfl⟩
     exact ⟨rx * ry * a ^ (min (Int.toNat k) (Int.toNat (-l)) + min (Int.toNat (-k)) (Int.toNat l)),
       by rw [smul_mul_smul_comm, signedMonomial_mul, ← Algebra.smul_def, smul_smul]⟩
+
 private def decomposeWeight (a : R) : NodeAlgebra R a →ₗ[R] ⨁ k : ℤ, weightSubmodule a k :=
   (monomialBasis a).constr R fun k ↦ DirectSum.lof R ℤ (fun i ↦ weightSubmodule a i) k
     ⟨signedMonomial a k, signedMonomial_mem_weightSubmodule a k⟩
+
 private lemma decomposeWeight_signedMonomial (a : R) (k : ℤ) :
     decomposeWeight a (signedMonomial a k) = DirectSum.lof R ℤ (fun i ↦ weightSubmodule a i) k
       ⟨signedMonomial a k, signedMonomial_mem_weightSubmodule a k⟩ := by
   conv_lhs => rw [← monomialBasis_apply a k, decomposeWeight, Module.Basis.constr_basis]
+
 private lemma coe_decomposeWeight (a : R) :
     (DirectSum.coeLinearMap (weightSubmodule a)).comp (decomposeWeight a) = LinearMap.id :=
   (monomialBasis a).ext fun k ↦ by rw [LinearMap.comp_apply, monomialBasis_apply,
     decomposeWeight_signedMonomial, DirectSum.lof_eq_of, DirectSum.coeLinearMap_of,
     LinearMap.id_apply]
+
 private lemma decomposeWeight_coe (a : R) :
     (decomposeWeight a).comp (DirectSum.coeLinearMap (weightSubmodule a)) = LinearMap.id := by
   ext k ⟨x, hx⟩ : 2; obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp hx
@@ -285,6 +326,7 @@ private lemma decomposeWeight_coe (a : R) :
     ⟨signedMonomial a k, signedMonomial_mem_weightSubmodule a k⟩; rw [DirectSum.lof_eq_of] at hlof
   simp only [LinearMap.comp_apply, LinearMap.id_apply, DirectSum.lof_eq_of,
     DirectSum.coeLinearMap_of, map_smul, decomposeWeight_signedMonomial]; exact hlof.symm
+
 /-- Internal `ℤ`-graded `R`-algebra structure on `NodeAlgebra R a` via `weightSubmodule a`. -/
 @[instance_reducible] def gradedAlgebra (a : R) : GradedAlgebra (weightSubmodule a) :=
   { decompose' := decomposeWeight a, left_inv := DFunLike.congr_fun (coe_decomposeWeight a),
@@ -294,33 +336,41 @@ private lemma decomposeWeight_coe (a : R) :
 def swapEquiv (a : R) : NodeAlgebra R a ≃ₐ[R] NodeAlgebra R a :=
   let f := lift a (coord a 1) (coord a 0) ((mul_comm _ _).trans (coord_zero_mul_coord_one a))
   AlgEquiv.ofAlgHom f f (by ext <;> simp [f]) (by ext <;> simp [f])
+
 /-- `swapEquiv a` sends `coord a 0` to `coord a 1`. -/
 @[simp, grind =] theorem swapEquiv_coord_zero (a : R) :
     swapEquiv a (coord a 0) = coord a 1 := by simp [swapEquiv]
+
 /-- `swapEquiv a` sends `coord a 1` to `coord a 0`. -/
 @[simp, grind =] theorem swapEquiv_coord_one (a : R) :
     swapEquiv a (coord a 1) = coord a 0 := by simp [swapEquiv]
+
 /-- `swapEquiv a` is its own inverse. -/
 @[simp] theorem swapEquiv_symm (a : R) : (swapEquiv a).symm = swapEquiv a :=
   AlgEquiv.coe_toAlgHom_injective (by ext <;> simp [swapEquiv])
+
 /-- Applying `swapEquiv a` twice is the identity on `NodeAlgebra R a`. -/
 @[simp] theorem swapEquiv_apply_swapEquiv (a : R) (z : NodeAlgebra R a) :
     swapEquiv a (swapEquiv a z) = z := by
   simpa only [swapEquiv_symm] using (swapEquiv a).symm_apply_apply z
+
 /-- `swapEquiv a` sends `signedMonomial a k` to `signedMonomial a (-k)`. -/
 @[simp, grind =] theorem swapEquiv_signedMonomial (a : R) (k : ℤ) :
     swapEquiv a (signedMonomial a k) = signedMonomial a (-k) := by
   rcases Int.eq_nat_or_neg k with ⟨n, rfl | rfl⟩ <;> [simp;
     rw [neg_neg, signedMonomial_neg_natCast, map_pow, swapEquiv_coord_one, signedMonomial_natCast]]
+
 /-- `swapEquiv a` maps `weightSubmodule a k` onto `weightSubmodule a (-k)`. -/
 @[simp] theorem map_weightSubmodule_swapEquiv (a : R) (k : ℤ) :
     Submodule.map (swapEquiv a).toLinearMap (weightSubmodule a k) = weightSubmodule a (-k) := by
   rw [weightSubmodule_def, weightSubmodule_def, Submodule.map_span, Set.image_singleton]; simp
+
 /-- `swapEquiv a` preserves `jacobianIdeal a`. -/
 @[simp] theorem map_jacobianIdeal_swapEquiv (a : R) :
     Ideal.map (swapEquiv a) (jacobianIdeal a) = jacobianIdeal a := by
   rw [jacobianIdeal_def, Ideal.map_span, Set.image_insert_eq, Set.image_singleton,
     swapEquiv_coord_zero, swapEquiv_coord_one, Set.pair_comm]
+
 /-- On the split node `a = 0`, `branchMap R` intertwines `swapEquiv 0` with `Prod.swap`. -/
 @[simp] theorem branchMap_swapEquiv (z : NodeAlgebra R 0) :
     branchMap R (swapEquiv (0 : R) z) = (branchMap R z).swap := by
@@ -337,15 +387,19 @@ def torusEquiv (a : R) (u : Rˣ) : NodeAlgebra R a ≃ₐ[R] NodeAlgebra R a := 
   exact AlgEquiv.ofAlgHom (lift a ((u : R) • coord a 0) ((↑u⁻¹ : R) • coord a 1) (hrel u))
     (lift a ((↑u⁻¹ : R) • coord a 0) ((u : R) • coord a 1) (by simpa using hrel u⁻¹))
     (by ext <;> simp [smul_smul]) (by ext <;> simp [smul_smul])
+
 /-- `torusEquiv a u` scales `coord a 0` by `u`. -/
 @[simp, grind =] theorem torusEquiv_coord_zero (a : R) (u : Rˣ) :
     torusEquiv a u (coord a 0) = u • coord a 0 := by simp [torusEquiv, Units.smul_def]
+
 /-- `torusEquiv a u` scales `coord a 1` by `u⁻¹`. -/
 @[simp, grind =] theorem torusEquiv_coord_one (a : R) (u : Rˣ) :
     torusEquiv a u (coord a 1) = u⁻¹ • coord a 1 := by simp [torusEquiv, Units.smul_def]
+
 /-- Scaling by `1 : Rˣ` gives the identity automorphism `AlgEquiv.refl`. -/
 @[simp] theorem torusEquiv_one (a : R) : torusEquiv a 1 = AlgEquiv.refl :=
   AlgEquiv.coe_toAlgHom_injective (by ext <;> simp)
+
 /-- `torusEquiv a` turns multiplication in `Rˣ` into composition of automorphisms. -/
 @[simp] theorem torusEquiv_mul (a : R) (u v : Rˣ) :
     torusEquiv a (u * v) = (torusEquiv a v).trans (torusEquiv a u) := by
@@ -354,9 +408,11 @@ def torusEquiv (a : R) (u : Rˣ) : NodeAlgebra R a ≃ₐ[R] NodeAlgebra R a := 
       map_smul, Units.val_mul, smul_smul, mul_comm]
   · simp only [AlgEquiv.coe_toAlgHom, AlgEquiv.trans_apply, torusEquiv_coord_one, mul_inv_rev,
       Units.smul_def, map_smul, Units.val_mul, smul_smul, mul_comm]
+
 /-- The inverse of `torusEquiv a u` is `torusEquiv a u⁻¹`. -/
 @[simp] theorem torusEquiv_symm (a : R) (u : Rˣ) : (torusEquiv a u).symm = torusEquiv a u⁻¹ :=
   AlgEquiv.coe_toAlgHom_injective (by ext <;> simp [torusEquiv])
+
 /-- `torusEquiv a u` scales `signedMonomial a k` by `u ^ k`. -/
 @[simp, grind =] theorem torusEquiv_signedMonomial (a : R) (u : Rˣ) (k : ℤ) :
     torusEquiv a u (signedMonomial a k) = (u ^ k : Rˣ) • signedMonomial a k := by
@@ -365,6 +421,7 @@ def torusEquiv (a : R) (u : Rˣ) : NodeAlgebra R a ≃ₐ[R] NodeAlgebra R a := 
       Units.smul_def, Units.smul_def, Units.val_pow_eq_pow_val, smul_pow]
   · rw [signedMonomial_neg_natCast, map_pow, torusEquiv_coord_one, zpow_neg, zpow_natCast,
       ← inv_pow, Units.smul_def, Units.smul_def, Units.val_pow_eq_pow_val, smul_pow]
+
 private lemma map_weightSubmodule_torusEquiv_le (a : R) (u : Rˣ) (k : ℤ) :
     Submodule.map (torusEquiv a u).toLinearMap (weightSubmodule a k) ≤ weightSubmodule a k := by
   rw [Submodule.map_le_iff_le_comap, weightSubmodule_def, Submodule.span_le,
@@ -372,6 +429,7 @@ private lemma map_weightSubmodule_torusEquiv_le (a : R) (u : Rˣ) (k : ℤ) :
   change torusEquiv a u (signedMonomial a k) ∈ weightSubmodule a k
   rw [torusEquiv_signedMonomial, Units.smul_def]
   exact Submodule.smul_mem _ _ (signedMonomial_mem_weightSubmodule a k)
+
 /-- `torusEquiv a u` stabilizes each homogeneous weight submodule `weightSubmodule a k`. -/
 @[simp] theorem map_weightSubmodule_torusEquiv (a : R) (u : Rˣ) (k : ℤ) :
     Submodule.map (torusEquiv a u).toLinearMap (weightSubmodule a k) = weightSubmodule a k := by
@@ -379,6 +437,7 @@ private lemma map_weightSubmodule_torusEquiv_le (a : R) (u : Rˣ) (k : ℤ) :
     ⟨torusEquiv a u⁻¹ x, map_weightSubmodule_torusEquiv_le a u⁻¹ k (Submodule.mem_map_of_mem hx),
       ?_⟩
   change torusEquiv a u (torusEquiv a u⁻¹ x) = x; rw [← torusEquiv_symm, AlgEquiv.apply_symm_apply]
+
 /-- `torusEquiv a u` preserves `jacobianIdeal a`. -/
 @[simp] theorem map_jacobianIdeal_torusEquiv (a : R) (u : Rˣ) :
     Ideal.map (torusEquiv a u) (jacobianIdeal a) = jacobianIdeal a := by
@@ -387,6 +446,7 @@ private lemma map_weightSubmodule_torusEquiv_le (a : R) (u : Rˣ) (k : ℤ) :
     Algebra.smul_def, Algebra.smul_def, Ideal.span_insert, Ideal.span_insert,
     Ideal.span_singleton_mul_left_unit (u.isUnit.map (algebraMap R (NodeAlgebra R a))),
     Ideal.span_singleton_mul_left_unit (u⁻¹.isUnit.map (algebraMap R (NodeAlgebra R a)))]
+
 /-- Group homomorphism `Rˣ →* (NodeAlgebra R a ≃ₐ[R] NodeAlgebra R a)` via `torusEquiv a`. -/
 def torusAutHom (a : R) : Rˣ →* (NodeAlgebra R a ≃ₐ[R] NodeAlgebra R a) where
   toFun := torusEquiv a
@@ -394,6 +454,7 @@ def torusAutHom (a : R) : Rˣ →* (NodeAlgebra R a ≃ₐ[R] NodeAlgebra R a) w
   map_mul' u v := AlgEquiv.ext fun z ↦ by
     change torusEquiv a (u * v) z = torusEquiv a u (torusEquiv a v z)
     rw [torusEquiv_mul, AlgEquiv.trans_apply]
+
 /-- Evaluation of `torusAutHom a` at `u : Rˣ` returns `torusEquiv a u`. -/
 @[simp] theorem torusAutHom_apply (a : R) (u : Rˣ) : torusAutHom a u = torusEquiv a u := by rfl
 end Structure
@@ -407,11 +468,14 @@ private def toLaurentCoordZero (a : R) : NodeAlgebra R a →ₐ[R] R[T;T⁻¹] :
   lift a (LaurentPolynomial.T 1) (LaurentPolynomial.C a * LaurentPolynomial.T (-1)) (by
     rw [mul_left_comm, ← LaurentPolynomial.T_add, add_neg_cancel, LaurentPolynomial.T_zero,
       mul_one, LaurentPolynomial.C_eq_algebraMap])
+
 private def toLaurentCoordOne (a : R) : NodeAlgebra R a →ₐ[R] R[T;T⁻¹] :=
   (toLaurentCoordZero a).comp (swapEquiv a).toAlgHom
+
 private def laurentEvalAlgHom {S : Type*} [CommRing S] [Algebra R S] (u : Sˣ) : R[T;T⁻¹] →ₐ[R] S :=
   { toRingHom := LaurentPolynomial.eval₂ (algebraMap R S) u
     commutes' := fun r ↦ LaurentPolynomial.eval₂_C _ _ r }
+
 private lemma laurentEvalAlgHom_comp_lift_eq {S : Type*} [CommRing S] [Algebra R S] (u : Sˣ)
     (f : S →ₐ[R] R[T;T⁻¹]) (hfu : f u = LaurentPolynomial.T 1) :
     f.comp (laurentEvalAlgHom u) = AlgHom.id R R[T;T⁻¹] := by
@@ -431,6 +495,7 @@ private lemma laurentEvalAlgHom_comp_lift_eq {S : Type*} [CommRing S] [Algebra R
     · rw [zpow_natCast, Units.val_pow_eq_pow_val, map_pow, hfu, LaurentPolynomial.T_pow, mul_one]
     · rw [zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val, map_pow, hfu_inv,
         LaurentPolynomial.T_pow, mul_neg_one]
+
 private def awayLaurentEquivAux {a : R} (c : NodeAlgebra R a)
     (φ : NodeAlgebra R a →ₐ[R] R[T;T⁻¹]) (hφc : φ c = LaurentPolynomial.T 1)
     (S : Type*) [CommRing S] [Algebra R S] [Algebra (NodeAlgebra R a) S]
@@ -468,12 +533,14 @@ def awayCoordZeroLaurentEquiv (a : R) (S : Type*) [CommRing S] [Algebra R S]
       refine u.mul_left_inj.mp ?_
       rw [mul_assoc, Units.inv_mul, mul_one, IsScalarTower.algebraMap_apply R (NodeAlgebra R a) S a,
         ← coord_zero_mul_coord_one, mul_comm (coord a 0), map_mul, hu_val]; rfl)
+
 /-- `awayCoordZeroLaurentEquiv a S` sends the image of `coord a 0` to `T`. -/
 @[simp] theorem awayCoordZeroLaurentEquiv_algebraMap_coord_zero (a : R) (S : Type*) [CommRing S]
     [Algebra R S] [Algebra (NodeAlgebra R a) S] [IsScalarTower R (NodeAlgebra R a) S]
     [IsLocalization.Away (coord a 0) S] : awayCoordZeroLaurentEquiv a S
       (algebraMap (NodeAlgebra R a) S (coord a 0)) = LaurentPolynomial.T 1 :=
   (IsLocalization.lift_eq _ (coord a 0)).trans (lift_coord_zero _ _ _ _)
+
 /-- `awayCoordZeroLaurentEquiv a S` sends the image of `coord a 1` to `C a * T⁻¹`. -/
 @[simp] theorem awayCoordZeroLaurentEquiv_algebraMap_coord_one (a : R) (S : Type*) [CommRing S]
     [Algebra R S] [Algebra (NodeAlgebra R a) S] [IsScalarTower R (NodeAlgebra R a) S]
@@ -481,6 +548,7 @@ def awayCoordZeroLaurentEquiv (a : R) (S : Type*) [CommRing S] [Algebra R S]
       (algebraMap (NodeAlgebra R a) S (coord a 1)) =
       LaurentPolynomial.C a * LaurentPolynomial.T (-1) :=
   (IsLocalization.lift_eq _ (coord a 1)).trans (lift_coord_one _ _ _ _)
+
 /-- The inverse `(awayCoordZeroLaurentEquiv a S).symm` sends `T^k` to the `k`-th power of the unit
 image of `coord a 0`. -/
 @[simp] theorem awayCoordZeroLaurentEquiv_symm_T (a : R) (S : Type*) [CommRing S]
@@ -510,6 +578,7 @@ def awayCoordOneLaurentEquiv (a : R) (S : Type*) [CommRing S] [Algebra R S]
       · change LaurentPolynomial.eval₂ (algebraMap R S) u (toLaurentCoordOne a (coord a 1)) = _
         simp only [toLaurentCoordOne, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, swapEquiv_coord_one,
           toLaurentCoordZero, lift_coord_zero, LaurentPolynomial.eval₂_T, zpow_one, hu_val]; rfl)
+
 /-- `awayCoordOneLaurentEquiv a S` sends the image of `coord a 0` to `C a * T⁻¹`. -/
 @[simp] theorem awayCoordOneLaurentEquiv_algebraMap_coord_zero (a : R) (S : Type*) [CommRing S]
     [Algebra R S] [Algebra (NodeAlgebra R a) S] [IsScalarTower R (NodeAlgebra R a) S]
@@ -517,12 +586,14 @@ def awayCoordOneLaurentEquiv (a : R) (S : Type*) [CommRing S] [Algebra R S]
       (algebraMap (NodeAlgebra R a) S (coord a 0)) =
       LaurentPolynomial.C a * LaurentPolynomial.T (-1) :=
   (IsLocalization.lift_eq _ (coord a 0)).trans (by simp [toLaurentCoordOne, toLaurentCoordZero])
+
 /-- `awayCoordOneLaurentEquiv a S` sends the image of `coord a 1` to `T`. -/
 @[simp] theorem awayCoordOneLaurentEquiv_algebraMap_coord_one (a : R) (S : Type*) [CommRing S]
     [Algebra R S] [Algebra (NodeAlgebra R a) S] [IsScalarTower R (NodeAlgebra R a) S]
     [IsLocalization.Away (coord a 1) S] : awayCoordOneLaurentEquiv a S
       (algebraMap (NodeAlgebra R a) S (coord a 1)) = LaurentPolynomial.T 1 :=
   (IsLocalization.lift_eq _ (coord a 1)).trans (by simp [toLaurentCoordOne, toLaurentCoordZero])
+
 /-- The inverse `(awayCoordOneLaurentEquiv a S).symm` sends `T^k` to the `k`-th power of the unit
 image of `coord a 1`. -/
 @[simp] theorem awayCoordOneLaurentEquiv_symm_T (a : R) (S : Type*) [CommRing S]
@@ -535,29 +606,35 @@ image of `coord a 1`. -/
 /-- When `a : R` is a unit, `coord a 0` is a unit in `NodeAlgebra R a`. -/
 theorem isUnit_coord_zero_of_isUnit {a : R} (ha : IsUnit a) : IsUnit (coord a 0) :=
   isUnit_of_mul_isUnit_left ((coord_zero_mul_coord_one a).symm ▸ ha.map (algebraMap R _))
+
 private lemma isLoc_away_of_isUnit {a : R} (ha : IsUnit a) :
     IsLocalization.Away (coord a 0) (NodeAlgebra R a) :=
   IsLocalization.away_of_isUnit_of_bijective _ (isUnit_coord_zero_of_isUnit ha)
     Function.bijective_id
+
 /-- Global `R`-algebra isomorphism `NodeAlgebra R a ≃ₐ[R] R[T;T⁻¹]` when `a` is a unit of `R`. -/
 def laurentEquivOfIsUnit {a : R} (ha : IsUnit a) : NodeAlgebra R a ≃ₐ[R] R[T;T⁻¹] :=
   let _ := isLoc_away_of_isUnit ha; awayCoordZeroLaurentEquiv a (NodeAlgebra R a)
+
 /-- `laurentEquivOfIsUnit ha` sends `coord a 0` to `T`. -/
 @[simp] theorem laurentEquivOfIsUnit_coord_zero {a : R} (ha : IsUnit a) :
     laurentEquivOfIsUnit ha (coord a 0) = LaurentPolynomial.T 1 := by
   let _ := isLoc_away_of_isUnit ha
   simpa only [laurentEquivOfIsUnit, Algebra.algebraMap_self, RingHom.id_apply] using
     awayCoordZeroLaurentEquiv_algebraMap_coord_zero a (NodeAlgebra R a)
+
 /-- `laurentEquivOfIsUnit ha` sends `coord a 1` to `C a * T⁻¹`. -/
 @[simp] theorem laurentEquivOfIsUnit_coord_one {a : R} (ha : IsUnit a) :
     laurentEquivOfIsUnit ha (coord a 1) = LaurentPolynomial.C a * LaurentPolynomial.T (-1) := by
   let _ := isLoc_away_of_isUnit ha
   simpa only [laurentEquivOfIsUnit, Algebra.algebraMap_self, RingHom.id_apply] using
     awayCoordZeroLaurentEquiv_algebraMap_coord_one a (NodeAlgebra R a)
+
 /-- The inverse of `laurentEquivOfIsUnit ha` sends `T` to `coord a 0`. -/
 theorem laurentEquivOfIsUnit_symm_T_one {a : R} (ha : IsUnit a) :
     (laurentEquivOfIsUnit ha).symm (LaurentPolynomial.T 1) = coord a 0 :=
   (laurentEquivOfIsUnit ha).injective (by simp)
+
 /-- The inverse `(laurentEquivOfIsUnit ha).symm` sends `T^k` to the `k`-th power of the unit
 `coord a 0`. -/
 @[simp] theorem laurentEquivOfIsUnit_symm_T {a : R} (ha : IsUnit a) (k : ℤ) :
@@ -573,6 +650,7 @@ theorem laurentEquivOfIsUnit_symm_T_one {a : R} (ha : IsUnit a) :
 @[simp] theorem map_signedMonomial {S : Type*} [CommRing S] [Algebra R S] (a : R) (k : ℤ) :
     TauCeti.NodeAlgebra.map a (signedMonomial a k) = signedMonomial (algebraMap R S a) k := by
   rcases Int.eq_nat_or_neg k with ⟨n, rfl | rfl⟩ <;> simp
+
 private lemma finsuppEquiv_map {S : Type*} [CommRing S] [Algebra R S] (a : R)
     (z : NodeAlgebra R a) : finsuppEquiv (algebraMap R S a)
       (TauCeti.NodeAlgebra.map (S := S) a z) =
@@ -586,6 +664,7 @@ private lemma finsuppEquiv_map {S : Type*} [CommRing S] [Algebra R S] (a : R)
       map_algebraMap, map_signedMonomial, ← Algebra.smul_def, map_smul,
       finsuppEquiv_signedMonomial, Finsupp.mapRange_single, Finsupp.smul_single, smul_eq_mul,
       mul_one]
+
 /-- Base-change injectivity: if `algebraMap R S` is injective, then `NodeAlgebra.map a` is
 injective. -/
 theorem map_injective_of_injective {S : Type*} [CommRing S] [Algebra R S] (a : R)
@@ -604,9 +683,11 @@ private lemma isReduced_polynomial {A : Type*} [CommRing A] [IsReduced A] : IsRe
     have hzero : f.map (Ideal.Quotient.mk P) = 0 :=
       IsNilpotent.eq_zero ⟨2, by rw [← Polynomial.map_pow, hf, Polynomial.map_zero]⟩
     exact Ideal.Quotient.eq_zero_iff_mem.mp (by simpa using congrArg (fun g ↦ g.coeff n) hzero)
+
 private lemma isReduced_of_field {F : Type*} [Field F] (c : F) : IsReduced (NodeAlgebra F c) := by
   by_cases hc : c = 0; · subst hc; exact isReduced_of_injective _ (branchMap_injective F)
   exact isReduced_of_injective _ (laurentEquivOfIsUnit (IsUnit.mk0 c hc)).injective
+
 /-- Over any reduced commutative ring `R`, `NodeAlgebra R a` is reduced for every `a : R`. -/
 scoped instance instIsReduced [IsReduced R] (a : R) : IsReduced (NodeAlgebra R a) :=
   (isReduced_iff_pow_one_lt 2 one_lt_two).mpr fun z hz ↦ (finsuppEquiv a).injective <| by
@@ -622,10 +703,12 @@ scoped instance instIsReduced [IsReduced R] (a : R) : IsReduced (NodeAlgebra R a
     have hπ : π (finsuppEquiv a z k) = 0 := hk.symm
     exact Ideal.Quotient.eq_zero_iff_mem.mp
       (IsFractionRing.injective (R ⧸ P) K (hπ.trans (map_zero _).symm))
+
 /-- `NodeAlgebra R a` is reduced if and only if `R` is reduced. -/
 theorem isReduced_iff (a : R) : IsReduced (NodeAlgebra R a) ↔ IsReduced R :=
   ⟨fun _ ↦ isReduced_of_injective (algebraMap R (NodeAlgebra R a)) (algebraMap_injective a),
     fun _ ↦ inferInstance⟩
+
 /-- `NodeAlgebra R a` is an integral domain if and only if `R` is an integral domain and `a ≠ 0`. -/
 theorem isDomain_iff (a : R) : IsDomain (NodeAlgebra R a) ↔ IsDomain R ∧ a ≠ 0 := by
   refine ⟨fun hD ↦ ?_, fun ⟨hR, ha⟩ ↦ ?_⟩
@@ -652,16 +735,21 @@ section SplitNode
 variable {R : Type*} [CommRing R]
 
 private def fstBranchHom : NodeAlgebra R 0 →ₐ[R] R[X] := (AlgHom.fst R R[X] R[X]).comp (branchMap R)
+
 private def sndBranchHom : NodeAlgebra R 0 →ₐ[R] R[X] := (AlgHom.snd R R[X] R[X]).comp (branchMap R)
+
 private lemma fstBranchHom_aeval (p : R[X]) :
     fstBranchHom (Polynomial.aeval (coord (0 : R) 0) p) = p := AlgHom.congr_fun
   (by ext; simp [fstBranchHom] :
     (fstBranchHom (R := R)).comp (Polynomial.aeval (coord (0 : R) 0)) = AlgHom.id R R[X]) p
+
 private lemma fstBranchHom_surjective : Function.Surjective (fstBranchHom (R := R)) :=
   fun p ↦ ⟨_, fstBranchHom_aeval p⟩
+
 private lemma sndBranchHom_surjective : Function.Surjective (sndBranchHom (R := R)) := fun p ↦
   ⟨Polynomial.aeval (coord (0 : R) 1) p, AlgHom.congr_fun (by ext; simp [sndBranchHom] :
     (sndBranchHom (R := R)).comp (Polynomial.aeval (coord (0 : R) 1)) = AlgHom.id R R[X]) p⟩
+
 private lemma ker_sndBranchHom :
     RingHom.ker (sndBranchHom (R := R)).toRingHom = Ideal.span {coord (0 : R) 0} := by
   apply le_antisymm
@@ -677,6 +765,7 @@ private lemma ker_sndBranchHom :
     exact hzeq ▸ Ideal.mem_span_singleton.mpr ⟨Polynomial.aeval (coord (0 : R) 0) q, mul_comm _ _⟩
   · rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, RingHom.mem_ker]
     simp [sndBranchHom]
+
 private lemma ker_fstBranchHom :
     RingHom.ker (fstBranchHom (R := R)).toRingHom = Ideal.span {coord (0 : R) 1} := by
   ext z; have hz : (fstBranchHom (R := R)).toRingHom z =
@@ -692,26 +781,32 @@ private lemma ker_fstBranchHom :
 def quotientSpanCoordZeroEquiv : (NodeAlgebra R 0 ⧸ Ideal.span {coord (0 : R) 0}) ≃ₐ[R] R[X] :=
   (Ideal.quotientEquivAlgOfEq R ker_sndBranchHom.symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective sndBranchHom_surjective)
+
 /-- `quotientSpanCoordZeroEquiv` sends the class of `coord 0 1` to `X`. -/
 @[simp] theorem quotientSpanCoordZeroEquiv_mk_coord_one : quotientSpanCoordZeroEquiv
     (Ideal.Quotient.mk (Ideal.span {coord (0 : R) 0}) (coord (0 : R) 1)) = X := by
   change sndBranchHom (coord (0 : R) 1) = X; simp [sndBranchHom]
+
 /-- The inverse `quotientSpanCoordZeroEquiv.symm` sends `X` to the class of `coord 0 1`. -/
 @[simp] theorem quotientSpanCoordZeroEquiv_symm_X : (quotientSpanCoordZeroEquiv (R := R)).symm X =
     Ideal.Quotient.mk (Ideal.span {coord (0 : R) 0}) (coord (0 : R) 1) :=
   quotientSpanCoordZeroEquiv.injective (by simp)
+
 /-- Canonical `R`-algebra isomorphism `(NodeAlgebra R 0 ⧸ Ideal.span {coord 0 1}) ≃ₐ[R] R[X]`. -/
 def quotientSpanCoordOneEquiv : (NodeAlgebra R 0 ⧸ Ideal.span {coord (0 : R) 1}) ≃ₐ[R] R[X] :=
   (Ideal.quotientEquivAlgOfEq R ker_fstBranchHom.symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective fstBranchHom_surjective)
+
 /-- `quotientSpanCoordOneEquiv` sends the class of `coord 0 0` to `X`. -/
 @[simp] theorem quotientSpanCoordOneEquiv_mk_coord_zero : quotientSpanCoordOneEquiv
     (Ideal.Quotient.mk (Ideal.span {coord (0 : R) 1}) (coord (0 : R) 0)) = X := by
   change fstBranchHom (coord (0 : R) 0) = X; simp [fstBranchHom]
+
 /-- The inverse `quotientSpanCoordOneEquiv.symm` sends `X` to the class of `coord 0 0`. -/
 @[simp] theorem quotientSpanCoordOneEquiv_symm_X : (quotientSpanCoordOneEquiv (R := R)).symm X =
     Ideal.Quotient.mk (Ideal.span {coord (0 : R) 1}) (coord (0 : R) 0) :=
   quotientSpanCoordOneEquiv.injective (by simp)
+
 /-- In `NodeAlgebra R 0`, `(x) ⊓ (y) = ⊥`. -/
 @[simp] theorem span_coord_zero_inf_span_coord_one :
     Ideal.span {coord (0 : R) 0} ⊓ Ideal.span {coord (0 : R) 1} = ⊥ := by
@@ -719,6 +814,7 @@ def quotientSpanCoordOneEquiv : (NodeAlgebra R 0 ⧸ Ideal.span {coord (0 : R) 1
   simp only [Ideal.mem_inf, RingHom.mem_ker, Ideal.mem_bot]
   exact ⟨fun ⟨h2, h1⟩ ↦ branchMap_injective R (by rw [map_zero]; exact Prod.ext h1 h2),
     fun h ↦ by simp [h]⟩
+
 /-- In `NodeAlgebra R 0`, `(x) ⊔ (y) = jacobianIdeal 0`. -/
 @[simp] theorem span_coord_zero_sup_span_coord_one :
     Ideal.span {coord (0 : R) 0} ⊔ Ideal.span {coord (0 : R) 1} = jacobianIdeal (0 : R) := by
@@ -735,18 +831,22 @@ theorem isPrime_span_coord (i : Fin 2) : (Ideal.span {coord (0 : R) i}).IsPrime 
   · change (Ideal.span {coord (0 : R) 1}).IsPrime; rw [← Ideal.Quotient.isDomain_iff_prime]
     exact Function.Injective.isDomain quotientSpanCoordOneEquiv.toRingHom
       quotientSpanCoordOneEquiv.injective
+
 private lemma span_coord_not_le_zero :
     ¬ Ideal.span {coord (0 : R) 1} ≤ Ideal.span {coord (0 : R) 0} := fun hle ↦
   (Polynomial.X_ne_zero (R := R))
     (by simpa [← ker_sndBranchHom, sndBranchHom] using hle (Ideal.subset_span rfl))
+
 private lemma span_coord_not_le_one :
     ¬ Ideal.span {coord (0 : R) 0} ≤ Ideal.span {coord (0 : R) 1} := fun hle ↦
   (Polynomial.X_ne_zero (R := R))
     (by simpa [← ker_fstBranchHom, fstBranchHom] using hle (Ideal.subset_span rfl))
+
 /-- Over an integral domain `R`, `(coord 0 0) ≠ (coord 0 1)` in `NodeAlgebra R 0`. -/
 theorem span_coord_zero_ne_span_coord_one :
     Ideal.span {coord (0 : R) 0} ≠ Ideal.span {coord (0 : R) 1} :=
   fun heq ↦ span_coord_not_le_one heq.le
+
 /-- Over an integral domain `R`, `minimalPrimes (NodeAlgebra R 0) = {(x), (y)}`. -/
 theorem minimalPrimes_eq : minimalPrimes (NodeAlgebra R 0) =
     {Ideal.span {coord (0 : R) 0}, Ideal.span {coord (0 : R) 1}} := by
@@ -777,6 +877,7 @@ theorem isSeminormal_of_nodeAlgebra (h : IsSeminormal (NodeAlgebra R 0)) : IsSem
       rw [← map_pow, ← map_pow, hbc])
   exact ⟨nodeValue R z, by simpa [map_pow] using congrArg (nodeValue R) hz2,
     by simpa [map_pow] using congrArg (nodeValue R) hz3⟩
+
 /-- Over any reduced commutative ring `R`, `NodeAlgebra R 0` is seminormal in `R[X] × R[X]` along
 `branchMap R`. -/
 theorem isSeminormalIn_branchMap [IsReduced R] :
@@ -791,6 +892,7 @@ theorem isSeminormalIn_branchMap [IsReduced R] :
     simpa only [Prod.pow_fst, Prod.pow_snd, coeff_zero_eq_eval_zero, eval_pow] using
       (mem_range_branchMap_iff R (w ^ 3)).mp ⟨c, hc⟩
   exact (mem_range_branchMap_iff R w).mpr (eq_of_sq_eq_of_cube_eq hw2 hw3)
+
 /-- Whenever `R[X]` is intrinsically seminormal, `NodeAlgebra R 0` is intrinsically seminormal. -/
 theorem isSeminormal_of_polynomial (h : IsSeminormal R[X]) : IsSeminormal (NodeAlgebra R 0) := by
   have : IsReduced R[X] := h.toIsReduced
@@ -880,16 +982,19 @@ private theorem isSeminormal_polynomial_of_finite_minimalPrimes [IsReduced R]
   have ha' : a.map (algebraMap R K) = Q := ha
   exact ⟨a, Polynomial.map_injective _ hRK (by rw [Polynomial.map_pow, ha', hQ2]),
     Polynomial.map_injective _ hRK (by rw [Polynomial.map_pow, ha', hQ3])⟩
+
 /-- Over any reduced integrally closed ring `R` with `(minimalPrimes R).Finite`, `NodeAlgebra R 0`
 is intrinsically seminormal. -/
 theorem isSeminormal_of_isIntegrallyClosed_of_finite_minimalPrimes [IsReduced R]
     [IsIntegrallyClosed R] (hfin : (minimalPrimes R).Finite) : IsSeminormal (NodeAlgebra R 0) :=
   isSeminormal_of_polynomial (isSeminormal_polynomial_of_finite_minimalPrimes hfin)
+
 /-- Over any reduced Noetherian integrally closed ring `R`, `NodeAlgebra R 0` is seminormal. -/
 theorem isSeminormal_of_isIntegrallyClosed [IsNoetherianRing R] [IsReduced R]
     [IsIntegrallyClosed R] : IsSeminormal (NodeAlgebra R 0) :=
   isSeminormal_of_isIntegrallyClosed_of_finite_minimalPrimes
     (minimalPrimes.finite_of_isNoetherianRing R)
+
 /-- Over any integrally closed integral domain `R`, `NodeAlgebra R 0` is seminormal. -/
 theorem isSeminormal_of_domain_isIntegrallyClosed [IsDomain R] [IsIntegrallyClosed R] :
     IsSeminormal (NodeAlgebra R 0) := isSeminormal_of_polynomial IsIntegrallyClosed.isSeminormal
@@ -901,14 +1006,17 @@ section Witnesses
 /-- `NodeAlgebra ℤ 1` is an integral domain (`1 : ℤ` is a unit). -/
 theorem isDomain_nodeAlgebra_int_one : IsDomain (NodeAlgebra ℤ 1) :=
   (isDomain_iff (1 : ℤ)).mpr ⟨inferInstance, one_ne_zero⟩
+
 /-- `NodeAlgebra ℤ 2` is an integral domain with non-unit smoothing parameter `¬ IsUnit (2 : ℤ)`. -/
 theorem isDomain_nodeAlgebra_int_two : IsDomain (NodeAlgebra ℤ 2) ∧ ¬ IsUnit (2 : ℤ) :=
   ⟨(isDomain_iff (2 : ℤ)).mpr ⟨inferInstance, by decide⟩,
     fun ⟨u, hu⟩ ↦ by rcases Int.units_eq_one_or u with rfl | rfl <;> norm_num at hu⟩
+
 /-- `NodeAlgebra ℚ 0` is reduced and nontrivial, yet is not an integral domain. -/
 theorem not_isDomain_nodeAlgebra_rat_zero :
     IsReduced (NodeAlgebra ℚ 0) ∧ Nontrivial (NodeAlgebra ℚ 0) ∧ ¬ IsDomain (NodeAlgebra ℚ 0) :=
   ⟨inferInstance, inferInstance, fun h ↦ ((isDomain_iff (0 : ℚ)).mp h).2 rfl⟩
+
 /-- `NodeAlgebra (ZMod 4) 0` is nontrivial and not reduced. -/
 theorem not_isReduced_nodeAlgebra_zmod_four_zero :
     Nontrivial (NodeAlgebra (ZMod 4) 0) ∧ ¬ IsReduced (NodeAlgebra (ZMod 4) 0) :=
@@ -926,9 +1034,11 @@ def cuspidalTailSubring : Subring (ℚ[X] × (ℕ → ℚ)) where
     ⟨add_mem ha1 hb1, by filter_upwards [ha2, hb2] with _ h1 h2; simp [h1, h2]⟩
   zero_mem' := ⟨zero_mem _, by simp⟩
   neg_mem' := fun ⟨ha1, ha2⟩ ↦ ⟨neg_mem ha1, by filter_upwards [ha2] with _ h; simp [h]⟩
+
 /-- `cuspidalTailSubring` is reduced. -/
 instance instIsReducedCuspidalTailSubring : IsReduced cuspidalTailSubring :=
   isReduced_of_injective cuspidalTailSubring.subtype Subtype.val_injective
+
 private lemma isIntegral_div_of_hom {A B K : Type*} [CommRing A] [CommRing B] [Field K]
     [Algebra B K] (f : A →+* B) {a d : A} (hd : algebraMap B K (f d) ≠ 0) {P : A[X]}
     (hPm : P.Monic)
@@ -949,6 +1059,7 @@ private lemma isIntegral_div_of_hom {A B K : Type*} [CommRing A] [CommRing B] [F
     rw [← mul_pow, hqd]
   rw [hpow]; linear_combination (algebraMap B K (f (P.coeff i))) *
     (algebraMap B K (f d)) ^ (P.natDegree - i) * hqpow
+
 /-- `cuspidalTailSubring` is integrally closed in `FractionRing cuspidalTailSubring`. -/
 theorem isIntegrallyClosed_cuspidalTailSubring : IsIntegrallyClosed cuspidalTailSubring := by
   rw [isIntegrallyClosed_iff (FractionRing cuspidalTailSubring)]; intro q ⟨P, hPm, hPq⟩
@@ -998,6 +1109,7 @@ theorem isIntegrallyClosed_cuspidalTailSubring : IsIntegrallyClosed cuspidalTail
     (_root_.funext fun k ↦ div_mul_cancel₀ _ (hd2 k))
   exact ⟨y, (IsLocalization.map_units (FractionRing cuspidalTailSubring) d).mul_left_inj.mp
     (by rw [hxd, ← map_mul, hyd])⟩
+
 /-- `cuspidalTailSubring` is not intrinsically seminormal. -/
 theorem not_isSeminormal_cuspidalTailSubring : ¬ IsSeminormal cuspidalTailSubring := fun hsn ↦ by
   let b : cuspidalTailSubring := ⟨(X ^ 2, 0), by simp [coeff_X_pow], by simp⟩
@@ -1008,6 +1120,7 @@ theorem not_isSeminormal_cuspidalTailSubring : ¬ IsSeminormal cuspidalTailSubri
   have hX : a.1.1 = X := eq_of_sq_eq_of_cube_eq (congrArg (·.1.1) ha2) (congrArg (·.1.1) ha3)
   have hc1 := mem_cuspidalRatSubalgebra_iff.mp a.2.1
   rw [hX, coeff_X_one] at hc1; exact one_ne_zero hc1
+
 /-- Counterexample witness showing that finiteness of minimal primes cannot be dropped from
 seminormality permanence: `cuspidalTailSubring` is a nontrivial reduced integrally closed ring whose
 split node algebra `NodeAlgebra cuspidalTailSubring 0` is not seminormal. -/

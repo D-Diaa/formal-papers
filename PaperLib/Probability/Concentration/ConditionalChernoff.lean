@@ -1125,20 +1125,27 @@ section Witnesses
 
 private noncomputable def bitMassNN (z b : Bool) : NNReal :=
   if z then (if b then 3 / 4 else 1 / 4) else (if b then 1 / 4 else 3 / 4)
+
 private noncomputable def condChernoffMassNN (ω : Bool × Bool × Bool) : NNReal :=
   (if ω.1 then 1 / 4 else 3 / 4) * bitMassNN ω.1 ω.2.1 * bitMassNN ω.1 ω.2.2
+
 private lemma sum_condChernoffMassNN :
     ∑ ω : Bool × Bool × Bool, condChernoffMassNN ω = 1 := by
   simp only [Fintype.sum_prod_type, Fintype.sum_bool, condChernoffMassNN, bitMassNN]
   norm_num
+
 private noncomputable def condChernoffMass (ω : Bool × Bool × Bool) : ℝ≥0∞ :=
   (condChernoffMassNN ω : ℝ≥0∞)
+
 private lemma sum_condChernoffMass : ∑ ω : Bool × Bool × Bool, condChernoffMass ω = 1 := by
   simpa [condChernoffMass] using congrArg ((↑) : NNReal → ℝ≥0∞) sum_condChernoffMassNN
+
 private noncomputable def condChernoffPMF : PMF (Bool × Bool × Bool) :=
   PMF.ofFintype condChernoffMass sum_condChernoffMass
+
 private noncomputable def condChernoffProb : Measure (Bool × Bool × Bool) :=
   condChernoffPMF.toMeasure
+
 private lemma condFstSigma_le :
     MeasurableSpace.comap (fun ω : Bool × Bool × Bool ↦ ω.1) inferInstance ≤
       (inferInstance : MeasurableSpace (Bool × Bool × Bool)) :=

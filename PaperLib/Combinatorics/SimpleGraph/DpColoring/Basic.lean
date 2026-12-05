@@ -148,8 +148,10 @@ variable {V C : Type*} {G : SimpleGraph V}
 
 /-- Predicate that a DP-cover `ℋ` assigns `f v` colors to each vertex `v : V`. -/
 def IsCoverSize (ℋ : DpCover G C) (f : V → ℕ) : Prop := ∀ v : V, (ℋ.list v).card = f v
+
 theorem isCoverSize_def (ℋ : DpCover G C) (f : V → ℕ) :
     ℋ.IsCoverSize f = ∀ v : V, (ℋ.list v).card = f v := rfl
+
 @[simp, grind =] theorem isCoverSize_iff {ℋ : DpCover G C} {f : V → ℕ} :
     ℋ.IsCoverSize f ↔ ∀ v : V, (ℋ.list v).card = f v := Iff.rfl
 
@@ -157,9 +159,11 @@ theorem isCoverSize_def (ℋ : DpCover G C) (f : V → ℕ) :
 within a single vertex list. -/
 def IsQuasiIndep (ℋ : DpCover G C) (S : Set C) : Prop :=
   ∀ x ∈ S, ∀ y ∈ S, ℋ.graph.Adj x y → ∃ v : V, x ∈ ℋ.list v ∧ y ∈ ℋ.list v
+
 theorem isQuasiIndep_def (ℋ : DpCover G C) (S : Set C) :
     ℋ.IsQuasiIndep S =
       ∀ x ∈ S, ∀ y ∈ S, ℋ.graph.Adj x y → ∃ v : V, x ∈ ℋ.list v ∧ y ∈ ℋ.list v := rfl
+
 @[simp, grind =] theorem isQuasiIndep_iff {ℋ : DpCover G C} {S : Set C} :
     ℋ.IsQuasiIndep S ↔
       ∀ x ∈ S, ∀ y ∈ S, ℋ.graph.Adj x y → ∃ v : V, x ∈ ℋ.list v ∧ y ∈ ℋ.list v := Iff.rfl
@@ -188,9 +192,11 @@ theorem IsQuasiIndep.not_adj_of_mem {ℋ : DpCover G C} {S : Set C}
 from each vertex list `ℋ.list v`. -/
 def IsColoring (ℋ : DpCover G C) (g : V → ℕ) (S : Finset C) : Prop :=
   by classical exact ℋ.IsQuasiIndep (S : Set C) ∧ ∀ v : V, (S ∩ ℋ.list v).card = g v
+
 theorem isColoring_def (ℋ : DpCover G C) (g : V → ℕ) (S : Finset C) :
     ℋ.IsColoring g S =
       (by classical exact ℋ.IsQuasiIndep (S : Set C) ∧ ∀ v : V, (S ∩ ℋ.list v).card = g v) := rfl
+
 @[simp, grind =] theorem isColoring_iff [DecidableEq C] {ℋ : DpCover G C} {g : V → ℕ}
     {S : Finset C} :
     ℋ.IsColoring g S ↔ ℋ.IsQuasiIndep (S : Set C) ∧ ∀ v : V, (S ∩ ℋ.list v).card = g v := by
@@ -201,10 +207,12 @@ of cardinality `g v` with no cover-graph edges between adjacent vertices of `G`.
 def IsVertexColoring (ℋ : DpCover G C) (g : V → ℕ) (φ : V → Finset C) : Prop :=
   (∀ v, φ v ⊆ ℋ.list v) ∧ (∀ v, (φ v).card = g v) ∧
     ∀ ⦃u v : V⦄, G.Adj u v → ∀ x ∈ φ u, ∀ y ∈ φ v, ¬ ℋ.graph.Adj x y
+
 theorem isVertexColoring_def (ℋ : DpCover G C) (g : V → ℕ) (φ : V → Finset C) :
     ℋ.IsVertexColoring g φ =
       ((∀ v, φ v ⊆ ℋ.list v) ∧ (∀ v, (φ v).card = g v) ∧
         ∀ ⦃u v : V⦄, G.Adj u v → ∀ x ∈ φ u, ∀ y ∈ φ v, ¬ ℋ.graph.Adj x y) := rfl
+
 @[simp, grind =] theorem isVertexColoring_iff {ℋ : DpCover G C} {g : V → ℕ} {φ : V → Finset C} :
     ℋ.IsVertexColoring g φ ↔
       (∀ v, φ v ⊆ ℋ.list v) ∧ (∀ v, (φ v).card = g v) ∧
@@ -212,8 +220,10 @@ theorem isVertexColoring_def (ℋ : DpCover G C) (g : V → ℕ) (φ : V → Fin
 
 /-- A DP-cover `ℋ` is `g`-colorable if it admits an `(ℋ, g)`-coloring. -/
 def IsColorable (ℋ : DpCover G C) (g : V → ℕ) : Prop := ∃ S : Finset C, ℋ.IsColoring g S
+
 theorem isColorable_def (ℋ : DpCover G C) (g : V → ℕ) :
     ℋ.IsColorable g = ∃ S : Finset C, ℋ.IsColoring g S := rfl
+
 @[simp, grind =] theorem isColorable_iff {ℋ : DpCover G C} {g : V → ℕ} :
     ℋ.IsColorable g ↔ ∃ S : Finset C, ℋ.IsColoring g S := Iff.rfl
 
@@ -266,9 +276,11 @@ variable {V : Type u}
 `g`-colorable. -/
 def IsMultiDpColorable (G : SimpleGraph V) (f g : V → ℕ) : Prop :=
   ∀ {C : Type u} (ℋ : DpCover G C), ℋ.IsCoverSize f → ℋ.IsColorable g
+
 theorem isMultiDpColorable_def (G : SimpleGraph V) (f g : V → ℕ) :
     G.IsMultiDpColorable f g =
       ∀ {C : Type u} (ℋ : DpCover G C), ℋ.IsCoverSize f → ℋ.IsColorable g := rfl
+
 @[grind =] theorem isMultiDpColorable_iff {G : SimpleGraph V} {f g : V → ℕ} :
     G.IsMultiDpColorable f g ↔
       ∀ {C : Type u} (ℋ : DpCover G C), ℋ.IsCoverSize f → ℋ.IsColorable g := Iff.rfl
@@ -378,18 +390,23 @@ def mapEquiv (ℋ : DpCover G C) (e : C ≃ D) : DpCover G D where
 
 theorem mapEquiv_graph (ℋ : DpCover G C) (e : C ≃ D) :
     (ℋ.mapEquiv e).graph = ℋ.graph.comap e.symm := rfl
+
 @[simp, grind =] theorem mapEquiv_adj {ℋ : DpCover G C} {e : C ≃ D} {x y : D} :
     (ℋ.mapEquiv e).graph.Adj x y ↔ ℋ.graph.Adj (e.symm x) (e.symm y) := Iff.rfl
+
 theorem mapEquiv_list (ℋ : DpCover G C) (e : C ≃ D) (v : V) :
     (ℋ.mapEquiv e).list v = (ℋ.list v).map e.toEmbedding := rfl
+
 @[simp, grind =] theorem mem_mapEquiv_list_iff {ℋ : DpCover G C} {e : C ≃ D} {v : V} {y : D} :
     y ∈ (ℋ.mapEquiv e).list v ↔ e.symm y ∈ ℋ.list v := by
   simp only [mapEquiv_list, Finset.mem_map, Equiv.toEmbedding_apply]
   exact ⟨fun ⟨x, hx, hxy⟩ ↦ hxy ▸ (e.symm_apply_apply x).symm ▸ hx,
     fun h ↦ ⟨e.symm y, h, e.apply_symm_apply y⟩⟩
+
 @[simp] theorem partOf_mapEquiv (ℋ : DpCover G C) (e : C ≃ D) (y : D) :
     (ℋ.mapEquiv e).partOf y = ℋ.partOf (e.symm y) := by
   rw [partOf_eq_iff, mem_mapEquiv_list_iff, ← partOf_eq_iff]
+
 theorem isCoverSize_mapEquiv_iff {ℋ : DpCover G C} {e : C ≃ D} {f : V → ℕ} :
     (ℋ.mapEquiv e).IsCoverSize f ↔ ℋ.IsCoverSize f := by simp [isCoverSize_iff, mapEquiv_list]
 
@@ -432,12 +449,15 @@ def comapIso (e : G' ≃g G) (ℋ : DpCover G C) : DpCover G' C where
 
 @[simp] theorem comapIso_graph (e : G' ≃g G) (ℋ : DpCover G C) : (ℋ.comapIso e).graph = ℋ.graph :=
   rfl
+
 @[simp] theorem comapIso_list (e : G' ≃g G) (ℋ : DpCover G C) (v' : V') :
     (ℋ.comapIso e).list v' = ℋ.list (e v') := rfl
+
 theorem isCoverSize_comapIso_iff {e : G' ≃g G} {ℋ : DpCover G C} {f : V → ℕ} :
     (ℋ.comapIso e).IsCoverSize (f ∘ e) ↔ ℋ.IsCoverSize f := by
   simp only [isCoverSize_iff, comapIso_list, Function.comp_apply]
   exact ⟨fun h v ↦ by simpa using h (e.symm v), fun h v' ↦ h (e v')⟩
+
 theorem isColorable_comapIso_iff {e : G' ≃g G} {ℋ : DpCover G C} {g : V → ℕ} :
     (ℋ.comapIso e).IsColorable (g ∘ e) ↔ ℋ.IsColorable g := by
   classical
@@ -533,18 +553,21 @@ noncomputable def induce (ℋ : DpCover G C) (X : Set V) :
 @[simp, grind =] theorem induce_adj {ℋ : DpCover G C} {X : Set V}
     {x y : {c : C // ∃ u ∈ X, c ∈ ℋ.list u}} : (ℋ.induce X).graph.Adj x y ↔ ℋ.graph.Adj x.1 y.1 :=
   Iff.rfl
+
 @[simp, grind =] theorem mem_induce_list_iff {ℋ : DpCover G C} {X : Set V}
     {u : X} {x : {c : C // ∃ w ∈ X, c ∈ ℋ.list w}} :
     x ∈ (ℋ.induce X).list u ↔ x.1 ∈ ℋ.list u.1 := by
   classical
   change x ∈ (ℋ.list u.1).subtype (fun c ↦ ∃ w ∈ X, c ∈ ℋ.list w) ↔ x.1 ∈ ℋ.list u.1
   exact Finset.mem_subtype
+
 @[simp] theorem card_induce_list (ℋ : DpCover G C) (X : Set V) (u : X) :
     ((ℋ.induce X).list u).card = (ℋ.list u.1).card := by
   classical
   refine Finset.card_bij (fun x _ ↦ x.1) (fun _ hx ↦ mem_induce_list_iff.mp hx)
     (fun _ _ _ _ h ↦ Subtype.ext h)
     (fun c hc ↦ ⟨⟨c, u.1, u.2, hc⟩, mem_induce_list_iff.mpr hc, rfl⟩)
+
 /-- Restricting an `f`-cover to an induced subgraph preserves the corresponding list sizes. -/
 theorem IsCoverSize.induce {ℋ : DpCover G C} {f : V → ℕ} (hf : ℋ.IsCoverSize f) (X : Set V) :
     (ℋ.induce X).IsCoverSize (fun u : X ↦ f u.1) := fun u ↦ by rw [card_induce_list, hf u.1]
@@ -570,9 +593,11 @@ noncomputable def subcover (ℋ : DpCover G C) (K : Set C) : DpCover G {c : C //
 
 @[simp, grind =] theorem subcover_adj {ℋ : DpCover G C} {K : Set C} {x y : {c : C // c ∉ K}} :
     (ℋ.subcover K).graph.Adj x y ↔ ℋ.graph.Adj x.1 y.1 := Iff.rfl
+
 @[simp, grind =] theorem mem_subcover_list_iff {ℋ : DpCover G C} {K : Set C} {v : V}
     {x : {c : C // c ∉ K}} : x ∈ (ℋ.subcover K).list v ↔ x.1 ∈ ℋ.list v := by
   classical change x ∈ (ℋ.list v).subtype (fun c ↦ c ∉ K) ↔ x.1 ∈ ℋ.list v; exact Finset.mem_subtype
+
 /-- Each vertex list in a subcover has size at most that of the ambient cover. -/
 theorem card_subcover_list_le (ℋ : DpCover G C) (K : Set C) (v : V) :
     ((ℋ.subcover K).list v).card ≤ (ℋ.list v).card := by
@@ -621,11 +646,14 @@ def deleteEdges (ℋ : DpCover G C) (E : Set (Sym2 V)) : DpCover (G.deleteEdges 
     (ℋ.deleteEdges E).graph.Adj x y ↔
       ℋ.graph.Adj x y ∧ ∀ ⦃u v : V⦄, x ∈ ℋ.list u → y ∈ ℋ.list v → u ≠ v → s(u, v) ∉ E :=
   Iff.rfl
+
 @[simp] theorem deleteEdges_list (ℋ : DpCover G C) (E : Set (Sym2 V)) :
     (ℋ.deleteEdges E).list = ℋ.list := rfl
+
 /-- Deleting edges from a DP-cover yields a subgraph of the ambient cover graph. -/
 theorem deleteEdges_graph_le (ℋ : DpCover G C) (E : Set (Sym2 V)) :
     (ℋ.deleteEdges E).graph ≤ ℋ.graph := fun _ _ h ↦ h.1
+
 theorem isCoverSize_deleteEdges_iff {ℋ : DpCover G C} {E : Set (Sym2 V)} {f : V → ℕ} :
     (ℋ.deleteEdges E).IsCoverSize f ↔ ℋ.IsCoverSize f := Iff.rfl
 
@@ -648,10 +676,13 @@ def monoGraph (hHG : H ≤ G) (ℋ : DpCover H C) : DpCover G C where
 
 @[simp] theorem monoGraph_graph (hHG : H ≤ G) (ℋ : DpCover H C) :
     (ℋ.monoGraph hHG).graph = ℋ.graph := rfl
+
 @[simp] theorem monoGraph_list (hHG : H ≤ G) (ℋ : DpCover H C) :
     (ℋ.monoGraph hHG).list = ℋ.list := rfl
+
 theorem isCoverSize_monoGraph_iff {hHG : H ≤ G} {ℋ : DpCover H C} {f : V → ℕ} :
     (ℋ.monoGraph hHG).IsCoverSize f ↔ ℋ.IsCoverSize f := Iff.rfl
+
 theorem isColorable_monoGraph_iff {hHG : H ≤ G} {ℋ : DpCover H C} {g : V → ℕ} :
     (ℋ.monoGraph hHG).IsColorable g ↔ ℋ.IsColorable g := Iff.rfl
 

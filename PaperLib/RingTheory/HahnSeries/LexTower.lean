@@ -89,12 +89,19 @@ instance : AddCommGroup (LexAddPair Γ₁ Γ₂) where
   add_comm p q := by ext <;> exact add_comm _ _
 
 @[simp] theorem fst_zero : (0 : LexAddPair Γ₁ Γ₂).fst = 0 := by rfl
+
 @[simp] theorem snd_zero : (0 : LexAddPair Γ₁ Γ₂).snd = 0 := by rfl
+
 @[simp] theorem fst_add (p q : LexAddPair Γ₁ Γ₂) : (p + q).fst = p.fst + q.fst := by rfl
+
 @[simp] theorem snd_add (p q : LexAddPair Γ₁ Γ₂) : (p + q).snd = p.snd + q.snd := by rfl
+
 @[simp] theorem fst_neg (p : LexAddPair Γ₁ Γ₂) : (-p).fst = -p.fst := by rfl
+
 @[simp] theorem snd_neg (p : LexAddPair Γ₁ Γ₂) : (-p).snd = -p.snd := by rfl
+
 @[simp] theorem fst_sub (p q : LexAddPair Γ₁ Γ₂) : (p - q).fst = p.fst - q.fst := by rfl
+
 @[simp] theorem snd_sub (p q : LexAddPair Γ₁ Γ₂) : (p - q).snd = p.snd - q.snd := by rfl
 
 /-- Left coordinate additive homomorphism `g₁ ↦ ⟨g₁, 0⟩`. -/
@@ -110,8 +117,11 @@ def inr : Γ₂ →+ LexAddPair Γ₁ Γ₂ where
   map_add' _ _ := by ext <;> simp
 
 @[simp] theorem fst_inl (g₁ : Γ₁) : (inl g₁ : LexAddPair Γ₁ Γ₂).fst = g₁ := by rfl
+
 @[simp] theorem snd_inl (g₁ : Γ₁) : (inl g₁ : LexAddPair Γ₁ Γ₂).snd = 0 := by rfl
+
 @[simp] theorem fst_inr (g₂ : Γ₂) : (inr g₂ : LexAddPair Γ₁ Γ₂).fst = 0 := by rfl
+
 @[simp] theorem snd_inr (g₂ : Γ₂) : (inr g₂ : LexAddPair Γ₁ Γ₂).snd = g₂ := by rfl
 
 theorem inr_injective : Function.Injective (inr : Γ₂ →+ LexAddPair Γ₁ Γ₂) :=
@@ -295,6 +305,7 @@ noncomputable instance [CommRing R] : CommRing (LexHahnSeries Γ R) where
   intCast_negSucc n := by ext1; exact Int.cast_negSucc n
 
 @[simp] theorem toSeries_zero [CommRing R] : (0 : LexHahnSeries Γ R).toSeries = 0 := by rfl
+
 @[simp] theorem toSeries_one [CommRing R] : (1 : LexHahnSeries Γ R).toSeries = 1 := by rfl
 
 @[simp] theorem toSeries_add [CommRing R] (x y : LexHahnSeries Γ R) :
@@ -1034,6 +1045,7 @@ private lemma exists_common_rep₃ (a b c : C.Colimit) :
   · exact (C.mkColim_transStep (Nat.le_max_right N₁ m) z).symm
 
 instance : Zero C.Colimit := ⟨C.mkColim 0 0⟩
+
 instance : One C.Colimit := ⟨C.mkColim 0 1⟩
 
 /-- Addition on `C.Colimit` lifted from stages. -/
@@ -1097,8 +1109,11 @@ noncomputable def colimInv (a : C.Colimit) : C.Colimit :=
     a.toQuot⟩
 
 noncomputable instance : Add C.Colimit := ⟨C.colimAdd⟩
+
 noncomputable instance : Neg C.Colimit := ⟨C.colimNeg⟩
+
 noncomputable instance : Mul C.Colimit := ⟨C.colimMul⟩
+
 noncomputable instance : Inv C.Colimit := ⟨C.colimInv⟩
 
 private lemma mkColim_zero (n : ℕ) : C.mkColim n 0 = 0 := by

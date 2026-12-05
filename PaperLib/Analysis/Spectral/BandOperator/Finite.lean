@@ -81,15 +81,22 @@ theorem isFiniteBandMatrix_iff [Zero R] [One R] {r q L : ℕ} {M : Matrix (Fin L
 section Projections
 variable [Zero R] [One R] {r q L : ℕ} {M : Matrix (Fin L) (Fin L) R}
 theorem IsFiniteBandMatrix.r_pos (hM : IsFiniteBandMatrix r q L M) : 0 < r := hM.1
+
 theorem IsFiniteBandMatrix.q_pos (hM : IsFiniteBandMatrix r q L M) : 0 < q := hM.2.1
+
 theorem IsFiniteBandMatrix.r_le (hM : IsFiniteBandMatrix r q L M) : r ≤ L := hM.2.2.1
+
 theorem IsFiniteBandMatrix.q_le (hM : IsFiniteBandMatrix r q L M) : q ≤ L := hM.2.2.2.1
+
 theorem IsFiniteBandMatrix.apply_eq_zero_of_upper (hM : IsFiniteBandMatrix r q L M)
     {i k : Fin L} (hik : i.1 + r < k.1) : M i k = 0 := hM.2.2.2.2.1 i k hik
+
 theorem IsFiniteBandMatrix.apply_eq_zero_of_lower (hM : IsFiniteBandMatrix r q L M)
     {i k : Fin L} (hik : k.1 + q < i.1) : M i k = 0 := hM.2.2.2.2.2.1 i k hik
+
 theorem IsFiniteBandMatrix.apply_superdiag (hM : IsFiniteBandMatrix r q L M)
     {i : ℕ} (hi : i + r < L) : M ⟨i, by omega⟩ ⟨i + r, hi⟩ = 1 := hM.2.2.2.2.2.2.1 i hi
+
 theorem IsFiniteBandMatrix.apply_subdiag_ne_zero (hM : IsFiniteBandMatrix r q L M)
     {i : ℕ} (hi : i + q < L) : M ⟨i + q, hi⟩ ⟨i, by omega⟩ ≠ 0 := hM.2.2.2.2.2.2.2 i hi
 end Projections
@@ -770,6 +777,7 @@ theorem finMoment_eq_sum_charpoly {L : ℕ} (M : Matrix (Fin L) (Fin L) K) {k : 
   · simp [finMoment_def, hm]
 
 private lemma add_sub_sub_one {a L v : ℕ} (hv : v < L) : a + L - v - 1 = a + (L - 1 - v) := by omega
+
 private lemma add_sub_sub_one_left {a L v : ℕ} (hv : v < L) :
     L + a - v - 1 = L - 1 - v + a := by omega
 

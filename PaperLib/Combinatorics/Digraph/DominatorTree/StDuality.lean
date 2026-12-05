@@ -132,14 +132,20 @@ lemma isSTGraph_def (G : _root_.Digraph V) (s t : V) :
 namespace IsSTGraph
 
 theorem ne {G : _root_.Digraph V} {s t : V} (h : IsSTGraph G s t) : s ≠ t := h.1
+
 theorem isSource {G : _root_.Digraph V} {s t : V} (h : IsSTGraph G s t) : G.IsSource s := h.2.1
+
 theorem eq_source_of_isSource {G : _root_.Digraph V} {s t : V} (h : IsSTGraph G s t) {x : V}
     (hx : G.IsSource x) : x = s := h.2.2.1 x hx
+
 theorem isSink {G : _root_.Digraph V} {s t : V} (h : IsSTGraph G s t) : G.IsSink t := h.2.2.2.1
+
 theorem eq_sink_of_isSink {G : _root_.Digraph V} {s t : V} (h : IsSTGraph G s t) {x : V}
     (hx : G.IsSink x) : x = t := h.2.2.2.2.1 x hx
+
 theorem reachable_from_source {G : _root_.Digraph V} {s t : V} (h : IsSTGraph G s t) (v : V) :
     Relation.ReflTransGen G.Adj s v := h.2.2.2.2.2.1 v
+
 theorem reachable_to_sink {G : _root_.Digraph V} {s t : V} (h : IsSTGraph G s t) (v : V) :
     Relation.ReflTransGen G.Adj v t := h.2.2.2.2.2.2 v
 
@@ -599,6 +605,7 @@ theorem tidom_eq_iff {G : _root_.Digraph V} {t v m : V} (hne : v ≠ t)
 
 @[simp] theorem tidom_reverse (G : _root_.Digraph V) (r v : V) :
     tidom G.reverse r v = idom G r v := rfl
+
 @[simp] theorem idom_reverse (G : _root_.Digraph V) (t v : V) :
     idom G.reverse t v = tidom G t v := rfl
 
@@ -607,21 +614,29 @@ theorem tidom_eq_iff {G : _root_.Digraph V} {t v m : V} (hne : v ≠ t)
   dom G.reverse t v k
 
 lemma tdom_def (G : _root_.Digraph V) (t v : V) (k : ℕ) : tdom G t v k = dom G.reverse t v k := rfl
+
 @[simp] theorem tdom_zero (G : _root_.Digraph V) (t v : V) : tdom G t v 0 = v := rfl
+
 theorem tdom_one (G : _root_.Digraph V) (t v : V) : tdom G t v 1 = tidom G t v := rfl
+
 theorem tdom_succ (G : _root_.Digraph V) (t v : V) (k : ℕ) :
     tdom G t v (k + 1) = tidom G t (tdom G t v k) :=
   dom_succ G.reverse t v k
+
 theorem tdom_succ_right (G : _root_.Digraph V) (t v : V) (k : ℕ) :
     tdom G t v (k + 1) = tdom G t (tidom G t v) k :=
   dom_succ_right G.reverse t v k
+
 @[simp] theorem tdom_sink (G : _root_.Digraph V) (t : V) (k : ℕ) : tdom G t t k = t :=
   dom_root G.reverse t k
+
 theorem tDominates_tdom {G : _root_.Digraph V} {t v : V} (hvt : Relation.ReflTransGen G.Adj v t)
     (k : ℕ) : tDominates G t (tdom G t v k) v :=
   dominates_dom (reflTransGen_reverse_iff.mpr hvt) k
+
 @[simp] theorem tdom_reverse (G : _root_.Digraph V) (r v : V) (k : ℕ) :
     tdom G.reverse r v k = dom G r v k := rfl
+
 @[simp] theorem dom_reverse (G : _root_.Digraph V) (t v : V) (k : ℕ) :
     dom G.reverse t v k = tdom G t v k := rfl
 
@@ -644,6 +659,7 @@ theorem tDomTree_adj_iff_of_reach {G : _root_.Digraph V} {t : V}
 
 @[simp] theorem domTree_reverse (G : _root_.Digraph V) (t : V) :
     domTree G.reverse t = (tDomTree G t).reverse := rfl
+
 @[simp] theorem tDomTree_reverse (G : _root_.Digraph V) (s : V) :
     tDomTree G.reverse s = (domTree G s).reverse := rfl
 
@@ -714,10 +730,13 @@ theorem tdomPath_of_tDomTree_adj {G : _root_.Digraph V} {t u v : V} (huv : (tDom
 
 lemma tdomDepth_def (G : _root_.Digraph V) (t v : V) :
     tdomDepth G t v = domDepth G.reverse t v := rfl
+
 @[simp] theorem tdomDepth_sink (G : _root_.Digraph V) (t : V) : tdomDepth G t t = 0 :=
   domDepth_root G.reverse t
+
 @[simp] theorem tdomDepth_reverse (G : _root_.Digraph V) (s v : V) :
     tdomDepth G.reverse s v = domDepth G s v := rfl
+
 @[simp] theorem domDepth_reverse (G : _root_.Digraph V) (t v : V) :
     domDepth G.reverse t v = tdomDepth G t v := rfl
 

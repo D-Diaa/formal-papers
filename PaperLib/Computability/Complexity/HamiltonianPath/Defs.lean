@@ -189,25 +189,33 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] : ComputableInPolyTime
     (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] : ComputableInPolyTime
     (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) : ComputableInPolyTime ea eb (fun _ ↦ b) :=
   computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x + g x) := (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x * g x) := (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x - g x) := (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ decide (f x < g x)) := (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ decide (f x = g x)) := (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ (f x).getD (g x) false) := (hf.prodMk hg).comp computableInPolyTime_list_getD
@@ -247,11 +255,14 @@ private lemma poly_hpGraph :
     ComputableInPolyTime encodeHamiltonianPath SimpleGraph.encodeFinGraph (fun I ↦ I.1.1) :=
   (computableInPolyTime_fst (encodeProdList SimpleGraph.encodeFinGraph unaryUnit) unaryUnit).comp
     (computableInPolyTime_fst SimpleGraph.encodeFinGraph unaryUnit)
+
 private lemma poly_hpS : ComputableInPolyTime encodeHamiltonianPath unaryUnit (fun I ↦ I.1.2) :=
   (computableInPolyTime_fst (encodeProdList SimpleGraph.encodeFinGraph unaryUnit) unaryUnit).comp
     (computableInPolyTime_snd SimpleGraph.encodeFinGraph unaryUnit)
+
 private lemma poly_hpT : ComputableInPolyTime encodeHamiltonianPath unaryUnit (fun I ↦ I.2) :=
   computableInPolyTime_snd (encodeProdList SimpleGraph.encodeFinGraph unaryUnit) unaryUnit
+
 private lemma poly_hpNumVerts :
     ComputableInPolyTime encodeHamiltonianPath unaryUnit (fun I ↦ I.1.1.1) :=
   (poly_hpGraph.comp ((computableInPolyTime_length SimpleGraph.encodeFinGraph).comp

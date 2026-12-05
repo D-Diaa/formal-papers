@@ -43,10 +43,13 @@ open scoped ENNReal
 /-! ### Section 1: Pentagon and quadrilateral region definitions -/
 
 private noncomputable def pentagonA (N k : ℕ) : ℝ := (2 * (N : ℝ) + 2 + k) / (2 * N * (k + 2))
+
 private noncomputable def pentagonB (N k : ℕ) : ℝ :=
   3 / 2 - ((k : ℝ) + 1) / (2 * N) - ((k : ℝ) + 4) / (2 * (k + 2))
+
 private noncomputable def pentagonC (N k : ℕ) : ℝ :=
   ((k : ℝ) + 2) * ((N : ℝ) - k - 1) / ((k : ℝ) * N)
+
 private noncomputable def pentagonR (N k : ℕ) : ℝ :=
   (4 * (N : ℝ) + 2 * k * N - 4 - 6 * k - (k : ℝ) ^ 2) / (2 * k * N)
 

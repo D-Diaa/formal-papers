@@ -46,9 +46,11 @@ def IsSymmetricJumpMeasure (J : Measure (E × E)) : Prop := J.map Prod.swap = J
 /-- Definitional unfolding of `IsSymmetricJumpMeasure`. -/
 lemma isSymmetricJumpMeasure_def (J : Measure (E × E)) :
     IsSymmetricJumpMeasure J = (J.map Prod.swap = J) := rfl
+
 /-- Characterization of a symmetric jump measure via coordinate swap pushforward. -/
 @[simp, grind =] lemma isSymmetricJumpMeasure_iff (J : Measure (E × E)) :
     IsSymmetricJumpMeasure J ↔ J.map Prod.swap = J := Iff.rfl
+
 /-- A symmetric jump measure is invariant under pushforward by `Prod.swap`. -/
 lemma IsSymmetricJumpMeasure.map_swap {J : Measure (E × E)} (hJ : IsSymmetricJumpMeasure J) :
     J.map Prod.swap = J := hJ
@@ -66,6 +68,7 @@ theorem IsSymmetricJumpMeasure.integral_swap {J : Measure (E × E)}
         h1.comp_measurable measurable_swap
     rw [integral_undef (fun hi ↦ hF_sw hi.aestronglyMeasurable),
       integral_undef (fun hi ↦ hF hi.aestronglyMeasurable)]
+
 /-- Integrability is preserved under coordinate transposition for a symmetric jump measure. -/
 lemma IsSymmetricJumpMeasure.integrable_swap {J : Measure (E × E)}
     (hJ : IsSymmetricJumpMeasure J) {F : E × E → ℝ} (hF : Integrable F J) :
@@ -76,17 +79,20 @@ lemma IsSymmetricJumpMeasure.integrable_swap {J : Measure (E × E)}
 /-- The zero measure on $E \times E$ is a symmetric jump measure. -/
 lemma isSymmetricJumpMeasure_zero : IsSymmetricJumpMeasure (0 : Measure (E × E)) := by
   rw [isSymmetricJumpMeasure_iff, Measure.map_zero]
+
 /-- The sum of two symmetric jump measures is a symmetric jump measure. -/
 lemma IsSymmetricJumpMeasure.add {J₁ J₂ : Measure (E × E)}
     (hJ₁ : IsSymmetricJumpMeasure J₁) (hJ₂ : IsSymmetricJumpMeasure J₂) :
     IsSymmetricJumpMeasure (J₁ + J₂) := by
   rw [isSymmetricJumpMeasure_iff, Measure.map_add _ _ measurable_swap, hJ₁.map_swap, hJ₂.map_swap]
+
 /-- A nonnegative scalar multiple of a symmetric jump measure is a symmetric jump measure. -/
 lemma IsSymmetricJumpMeasure.smul {J : Measure (E × E)} (hJ : IsSymmetricJumpMeasure J)
     (c : ℝ≥0∞) : IsSymmetricJumpMeasure (c • J) := by
   rw [isSymmetricJumpMeasure_iff]; ext s hs
   rw [Measure.map_apply measurable_swap hs, smul_apply, smul_apply,
     ← Measure.map_apply measurable_swap hs, hJ.map_swap]
+
 private lemma not_isSymmetricJumpMeasure_dirac [MeasurableSingletonClass (E × E)] {a b : E}
     (hab : a ≠ b) : ¬ IsSymmetricJumpMeasure (Measure.dirac (a, b)) := by
   rw [isSymmetricJumpMeasure_iff]; intro h
@@ -104,13 +110,16 @@ theorem isSymmetricJumpMeasure_bool_witness :
   rw [isSymmetricJumpMeasure_iff, Measure.map_add _ _ measurable_swap,
     Measure.map_dirac' measurable_swap, Measure.map_dirac' measurable_swap]
   exact add_comm _ _
+
 /-- Negative witness on `Bool`: $\delta_{(\mathrm{false}, \mathrm{true})}$ is not symmetric. -/
 theorem not_isSymmetricJumpMeasure_dirac_bool :
     ¬ IsSymmetricJumpMeasure (Measure.dirac (false, true)) :=
   not_isSymmetricJumpMeasure_dirac Bool.false_ne_true
+
 /-- Positive witness on `ℝ`: `volume.prod volume` is a symmetric jump measure. -/
 theorem isSymmetricJumpMeasure_volume_prod_real :
     IsSymmetricJumpMeasure ((volume : Measure ℝ).prod (volume : Measure ℝ)) := Measure.prod_swap
+
 /-- Negative witness on `ℝ`: $\delta_{(0, 1)}$ is not a symmetric jump measure. -/
 theorem not_isSymmetricJumpMeasure_dirac_real :
     ¬ IsSymmetricJumpMeasure (Measure.dirac ((0 : ℝ), (1 : ℝ))) :=
@@ -122,33 +131,43 @@ variable {E : Type*} [MeasurableSpace E]
 /-- Extended quadratic jump Dirichlet energy $\mathcal{E}_J^{\mathrm{ext}}(u) \in [0, \infty]$. -/
 noncomputable def jumpExtEnergy (J : Measure (E × E)) (u : E → ℝ) : ℝ≥0∞ :=
   (1 / 2 : ℝ≥0∞) * ∫⁻ z, ENNReal.ofReal ((u z.1 - u z.2) ^ 2) ∂J
+
 /-- Definitional unfolding of `jumpExtEnergy`. -/
 lemma jumpExtEnergy_def (J : Measure (E × E)) :
     jumpExtEnergy J = fun u ↦ (1 / 2 : ℝ≥0∞) * ∫⁻ z, ENNReal.ofReal ((u z.1 - u z.2) ^ 2) ∂J := rfl
+
 /-- Evaluation formula for the extended quadratic jump Dirichlet energy. -/
 @[simp, grind =] lemma jumpExtEnergy_apply (J : Measure (E × E)) (u : E → ℝ) :
     jumpExtEnergy J u = (1 / 2 : ℝ≥0∞) * ∫⁻ z, ENNReal.ofReal ((u z.1 - u z.2) ^ 2) ∂J := rfl
+
 /-- The zero function has zero extended jump Dirichlet energy. -/
 lemma jumpExtEnergy_zero (J : Measure (E × E)) : jumpExtEnergy J 0 = 0 := by
   simp [jumpExtEnergy_apply]
+
 /-- Any constant function has zero extended jump Dirichlet energy. -/
 lemma jumpExtEnergy_const (J : Measure (E × E)) (c : ℝ) : jumpExtEnergy J (fun _ ↦ c) = 0 := by
   simp [jumpExtEnergy_apply]
+
 /-- Predicate asserting that $(x, y) \mapsto (u(x) - u(y))^2$ is $J$-integrable. -/
 def HasFiniteJumpEnergy (J : Measure (E × E)) (u : E → ℝ) : Prop :=
   Integrable (fun z : E × E ↦ (u z.1 - u z.2) ^ 2) J
+
 /-- Definitional unfolding of `HasFiniteJumpEnergy`. -/
 lemma hasFiniteJumpEnergy_def (J : Measure (E × E)) (u : E → ℝ) :
     HasFiniteJumpEnergy J u = Integrable (fun z : E × E ↦ (u z.1 - u z.2) ^ 2) J := rfl
+
 /-- Characterization of `HasFiniteJumpEnergy` via $J$-integrability of squared increments. -/
 @[simp, grind =] lemma hasFiniteJumpEnergy_iff (J : Measure (E × E)) (u : E → ℝ) :
     HasFiniteJumpEnergy J u ↔ Integrable (fun z : E × E ↦ (u z.1 - u z.2) ^ 2) J := Iff.rfl
+
 /-- The zero function has finite jump energy. -/
 lemma hasFiniteJumpEnergy_zero (J : Measure (E × E)) : HasFiniteJumpEnergy J 0 := by
   simp [hasFiniteJumpEnergy_iff]
+
 /-- Any constant function has finite jump energy. -/
 lemma hasFiniteJumpEnergy_const (J : Measure (E × E)) (c : ℝ) :
     HasFiniteJumpEnergy J (fun _ ↦ c) := by simp [hasFiniteJumpEnergy_iff]
+
 /-- Every bounded measurable function has finite jump energy with respect to a finite measure. -/
 lemma HasFiniteJumpEnergy.of_isBoundedMeasurable {J : Measure (E × E)} [IsFiniteMeasure J]
     {u : E → ℝ} (hu : IsBoundedMeasurable u) : HasFiniteJumpEnergy J u := by
@@ -159,34 +178,43 @@ lemma HasFiniteJumpEnergy.of_isBoundedMeasurable {J : Measure (E × E)} [IsFinit
   have hdiff : |u z.1 - u z.2| ≤ 2 * max Mu 0 := (abs_sub _ _).trans
     (by linarith [(hMu z.1).trans (le_max_left Mu 0), (hMu z.2).trans (le_max_left Mu 0)])
   nlinarith [sq_abs (u z.1 - u z.2), abs_nonneg (u z.1 - u z.2)]
+
 /-- Real bilinear jump Dirichlet form $\mathcal{E}_J(u, v)$. -/
 noncomputable def jumpDirichletForm (J : Measure (E × E)) (u v : E → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ z, (u z.1 - u z.2) * (v z.1 - v z.2) ∂J
+
 /-- Evaluation formula for the real bilinear jump Dirichlet form. -/
 @[simp, grind =] lemma jumpDirichletForm_apply (J : Measure (E × E)) (u v : E → ℝ) :
     jumpDirichletForm J u v = (1 / 2 : ℝ) * ∫ z, (u z.1 - u z.2) * (v z.1 - v z.2) ∂J := rfl
+
 /-- Symmetry of the bilinear jump Dirichlet form: $\mathcal{E}_J(u, v) = \mathcal{E}_J(v, u)$. -/
 lemma jumpDirichletForm_comm (J : Measure (E × E)) (u v : E → ℝ) :
     jumpDirichletForm J u v = jumpDirichletForm J v u :=
   congrArg _ (integral_congr_ae (ae_of_all _ fun _ ↦ mul_comm _ _))
+
 /-- Nonnegativity of the diagonal jump Dirichlet form $\mathcal{E}_J(u, u) \ge 0$. -/
 lemma jumpDirichletForm_self_nonneg (J : Measure (E × E)) (u : E → ℝ) :
     0 ≤ jumpDirichletForm J u u :=
   mul_nonneg (by positivity) (integral_nonneg fun _ ↦ mul_self_nonneg _)
+
 /-- Diagonal representation
 $\mathcal{E}_J(u, u) = \frac{1}{2} \int (u(x) - u(y))^2\,\mathrm{d}J$. -/
 lemma jumpDirichletForm_self_eq_integral_sq (J : Measure (E × E)) (u : E → ℝ) :
     jumpDirichletForm J u u = (1 / 2 : ℝ) * ∫ z, (u z.1 - u z.2) ^ 2 ∂J :=
   congrArg _ (integral_congr_ae (ae_of_all _ fun _ ↦ (sq _).symm))
+
 /-- The jump Dirichlet form vanishes when its left argument is zero. -/
 lemma jumpDirichletForm_zero_left (J : Measure (E × E)) (v : E → ℝ) :
     jumpDirichletForm J 0 v = 0 := by simp [jumpDirichletForm_apply]
+
 /-- The jump Dirichlet form vanishes when its right argument is zero. -/
 lemma jumpDirichletForm_zero_right (J : Measure (E × E)) (u : E → ℝ) :
     jumpDirichletForm J u 0 = 0 := by simp [jumpDirichletForm_apply]
+
 /-- The jump Dirichlet form vanishes when its left argument is constant. -/
 lemma jumpDirichletForm_const_left (J : Measure (E × E)) (c : ℝ) (v : E → ℝ) :
     jumpDirichletForm J (fun _ ↦ c) v = 0 := by simp [jumpDirichletForm_apply]
+
 /-- The jump Dirichlet form vanishes when its right argument is constant. -/
 lemma jumpDirichletForm_const_right (J : Measure (E × E)) (u : E → ℝ) (c : ℝ) :
     jumpDirichletForm J u (fun _ ↦ c) = 0 := by simp [jumpDirichletForm_apply]
@@ -196,6 +224,7 @@ end JumpEnergiesAndForms
 theorem hasFiniteJumpEnergy_zero_volume_prod_real :
     HasFiniteJumpEnergy ((volume : Measure ℝ).prod (volume : Measure ℝ)) (0 : ℝ → ℝ) :=
   hasFiniteJumpEnergy_zero _
+
 /-- Negative witness: `id` fails `HasFiniteJumpEnergy` on `volume.prod volume`. -/
 theorem not_hasFiniteJumpEnergy_id_volume_prod_real :
     ¬ HasFiniteJumpEnergy ((volume : Measure ℝ).prod (volume : Measure ℝ)) (id : ℝ → ℝ) := by
@@ -212,37 +241,47 @@ theorem not_hasFiniteJumpEnergy_id_volume_prod_real :
   have hvol : (volume.prod volume) ((Ici (2 : ℝ)) ×ˢ (Icc (0 : ℝ) 1)) = ⊤ := by
     rw [Measure.prod_prod, Real.volume_Ici, Real.volume_Icc]; norm_num
   rw [hvol, top_le_iff] at hle1; exact hlt.ne (top_le_iff.mp (hle1 ▸ hle2))
+
 /-- Origin-fixing $1$-Lipschitz normal contraction on $\mathbb{R}$. -/
 def IsNormalContraction (φ : ℝ → ℝ) : Prop := φ 0 = 0 ∧ LipschitzWith 1 φ
+
 /-- Definitional unfolding of `IsNormalContraction`. -/
 lemma isNormalContraction_def (φ : ℝ → ℝ) :
     IsNormalContraction φ = (φ 0 = 0 ∧ LipschitzWith 1 φ) := rfl
+
 /-- Characterization of `IsNormalContraction` via vanishing at $0$ and $1$-Lipschitz continuity. -/
 @[simp, grind =] lemma isNormalContraction_iff (φ : ℝ → ℝ) :
     IsNormalContraction φ ↔ φ 0 = 0 ∧ LipschitzWith 1 φ := Iff.rfl
+
 /-- Pointwise absolute-increment characterization of `IsNormalContraction`. -/
 theorem isNormalContraction_iff_abs_sub_le (φ : ℝ → ℝ) :
     IsNormalContraction φ ↔ φ 0 = 0 ∧ ∀ a b : ℝ, |φ a - φ b| ≤ |a - b| := by
   rw [isNormalContraction_iff, lipschitzWith_iff_dist_le_mul]; simp [Real.dist_eq]
+
 /-- Normal contractions are closed under composition. -/
 theorem IsNormalContraction.comp {ψ φ : ℝ → ℝ}
     (hψ : IsNormalContraction ψ) (hφ : IsNormalContraction φ) : IsNormalContraction (ψ ∘ φ) :=
   ⟨by simp [hφ.1, hψ.1], by simpa using hψ.2.comp hφ.2⟩
+
 /-- The identity map on $\mathbb{R}$ is a normal contraction. -/
 theorem isNormalContraction_id : IsNormalContraction (id : ℝ → ℝ) := ⟨rfl, LipschitzWith.id⟩
+
 /-- The absolute value map on $\mathbb{R}$ is a normal contraction. -/
 theorem isNormalContraction_abs : IsNormalContraction (abs : ℝ → ℝ) :=
   (isNormalContraction_iff_abs_sub_le _).mpr ⟨abs_zero, abs_abs_sub_abs_le_abs_sub⟩
+
 /-- The positive-part map $r \mapsto \max(r, 0)$ is a normal contraction. -/
 theorem isNormalContraction_posPart : IsNormalContraction (fun r : ℝ ↦ max r 0) := by
   refine (isNormalContraction_iff_abs_sub_le _).mpr ⟨max_self 0, fun a b ↦ ?_⟩
   rcases le_total 0 a with ha | ha <;> rcases le_total 0 b with hb | hb <;>
     simp only [max_eq_left, max_eq_right, ha, hb] <;>
     rw [abs_le] <;> constructor <;> linarith [le_abs_self (a - b), neg_le_abs (a - b)]
+
 /-- The negative-part map $r \mapsto \max(-r, 0)$ is a normal contraction. -/
 theorem isNormalContraction_negPart : IsNormalContraction (fun r : ℝ ↦ max (-r) 0) :=
   isNormalContraction_posPart.comp ((isNormalContraction_iff_abs_sub_le _).mpr
     ⟨neg_zero, fun a b ↦ by rw [show -a - -b = -(a - b) by ring, abs_neg]⟩)
+
 /-- The unit-interval clamping map $r \mapsto \min(\max(r, 0), 1)$ is a normal contraction. -/
 theorem isNormalContraction_unitClamp : IsNormalContraction (fun r : ℝ ↦ min (max r 0) 1) := by
   refine (isNormalContraction_iff_abs_sub_le _).mpr ⟨by norm_num, fun a b ↦ ?_⟩
@@ -252,9 +291,11 @@ theorem isNormalContraction_unitClamp : IsNormalContraction (fun r : ℝ ↦ min
       rw [abs_le] <;> constructor <;> linarith [le_abs_self (x - y), neg_le_abs (x - y)]
   exact (hmin _ _).trans
     (((isNormalContraction_iff_abs_sub_le _).mp isNormalContraction_posPart).2 a b)
+
 /-- Negative witness: $r \mapsto r + 1$ is not a normal contraction. -/
 theorem not_isNormalContraction_add_one : ¬ IsNormalContraction (fun r : ℝ ↦ r + 1) := by
   rintro ⟨h0, _⟩; norm_num at h0
+
 /-- Negative witness: $r \mapsto 2 r$ is not a normal contraction. -/
 theorem not_isNormalContraction_two_mul : ¬ IsNormalContraction (fun r : ℝ ↦ 2 * r) := by
   rw [isNormalContraction_iff_abs_sub_le]; rintro ⟨_, hlip⟩; have h1 := hlip 1 0; norm_num at h1
@@ -266,11 +307,13 @@ variable {E : Type*} [MeasurableSpace E]
 private lemma pairMeasurable {u : E → ℝ} (hu : Measurable u) :
     Measurable (fun z : E × E ↦ u z.1 - u z.2) :=
   (hu.comp measurable_fst).sub (hu.comp measurable_snd)
+
 private lemma hasFiniteJumpEnergy_of_dom {J : Measure (E × E)} {d : E → ℝ} {g : E × E → ℝ}
     (hm : Measurable d) (hg : Integrable g J)
     (hdom : ∀ z : E × E, (d z.1 - d z.2) ^ 2 ≤ g z) : HasFiniteJumpEnergy J d := by
   refine hg.mono' ((pairMeasurable hm).pow_const 2).aestronglyMeasurable (ae_of_all _ fun z ↦ ?_)
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]; exact hdom z
+
 /-- Integrability of $(u(x) - u(y))(v(x) - v(y))$ from finite jump energy of $u$ and $v$. -/
 theorem HasFiniteJumpEnergy.integrable_mul_sub {J : Measure (E × E)} {u v : E → ℝ}
     (hu : HasFiniteJumpEnergy J u) (hv : HasFiniteJumpEnergy J v)
@@ -282,6 +325,7 @@ theorem HasFiniteJumpEnergy.integrable_mul_sub {J : Measure (E × E)} {u v : E �
       (u z.1 - u z.2) ^ 2 - 2 * |u z.1 - u z.2| * |v z.1 - v z.2| + (v z.1 - v z.2) ^ 2 := by
     rw [sub_sq, sq_abs, sq_abs]
   nlinarith [sq_nonneg (|u z.1 - u z.2| - |v z.1 - v z.2|), hsq]
+
 /-- Integrability of $(u(x) - u(y))(v(x) - v(y))$ for measurable observables of finite energy. -/
 lemma HasFiniteJumpEnergy.integrable_mul_sub_of_measurable {J : Measure (E × E)} {u v : E → ℝ}
     (hu_meas : Measurable u) (hv_meas : Measurable v)
@@ -289,6 +333,7 @@ lemma HasFiniteJumpEnergy.integrable_mul_sub_of_measurable {J : Measure (E × E)
     Integrable (fun z : E × E ↦ (u z.1 - u z.2) * (v z.1 - v z.2)) J :=
   hu.integrable_mul_sub hv
     ((pairMeasurable hu_meas).mul (pairMeasurable hv_meas)).aestronglyMeasurable
+
 /-- Bridge $\mathrm{ofReal}(\mathcal{E}_J(u, u)) = \mathcal{E}_J^{\mathrm{ext}}(u)$ under
 `HasFiniteJumpEnergy J u`. -/
 theorem ofReal_jumpDirichletForm_self {J : Measure (E × E)} {u : E → ℝ}
@@ -297,6 +342,7 @@ theorem ofReal_jumpDirichletForm_self {J : Measure (E × E)} {u : E → ℝ}
   rw [jumpDirichletForm_self_eq_integral_sq, ENNReal.ofReal_mul (by norm_num),
     ofReal_integral_eq_lintegral_ofReal hu (ae_of_all _ fun _ ↦ sq_nonneg _), jumpExtEnergy_apply,
     ENNReal.ofReal_div_of_pos two_pos, ENNReal.ofReal_one, ENNReal.ofReal_ofNat]
+
 /-- For measurable $u : E \to \mathbb{R}$, `HasFiniteJumpEnergy J u` iff `jumpExtEnergy J u < ⊤`. -/
 theorem hasFiniteJumpEnergy_iff_jumpExtEnergy_lt_top {J : Measure (E × E)} {u : E → ℝ}
     (hu : Measurable u) : HasFiniteJumpEnergy J u ↔ jumpExtEnergy J u < ⊤ := by
@@ -311,18 +357,21 @@ theorem hasFiniteJumpEnergy_iff_jumpExtEnergy_lt_top {J : Measure (E × E)} {u :
   rw [hasFiniteJumpEnergy_iff, Integrable, and_iff_right hm.aestronglyMeasurable, HasFiniteIntegral,
     show (fun a : E × E ↦ ‖(u a.1 - u a.2) ^ 2‖ₑ) = fun z ↦ ENNReal.ofReal ((u z.1 - u z.2) ^ 2)
       from funext fun _ ↦ Real.eNorm_eq_ofReal (sq_nonneg _), hlt_iff]
+
 /-- Finite jump energy is preserved under negation. -/
 lemma HasFiniteJumpEnergy.neg {J : Measure (E × E)} {u : E → ℝ} (hu : HasFiniteJumpEnergy J u) :
     HasFiniteJumpEnergy J (-u) := by
   have hpt : (fun z : E × E ↦ ((-u) z.1 - (-u) z.2) ^ 2) = fun z ↦ (u z.1 - u z.2) ^ 2 := by
     ext z; simp; ring
   rwa [hasFiniteJumpEnergy_iff, hpt]
+
 /-- Finite jump energy is preserved under scalar multiplication. -/
 lemma HasFiniteJumpEnergy.const_mul {J : Measure (E × E)} {u : E → ℝ}
     (hu : HasFiniteJumpEnergy J u) (c : ℝ) : HasFiniteJumpEnergy J (fun x ↦ c * u x) := by
   have hpt : (fun z : E × E ↦ (c * u z.1 - c * u z.2) ^ 2) = fun z ↦ c ^ 2 * (u z.1 - u z.2) ^ 2 :=
     by ext z; ring
   rw [hasFiniteJumpEnergy_iff, hpt]; exact Integrable.const_mul hu (c ^ 2)
+
 /-- Measurable functions of finite jump energy are closed under pointwise addition. -/
 lemma HasFiniteJumpEnergy.add {J : Measure (E × E)} {u v : E → ℝ} (hu_meas : Measurable u)
     (hv_meas : Measurable v) (hu : HasFiniteJumpEnergy J u) (hv : HasFiniteJumpEnergy J v) :
@@ -330,28 +379,34 @@ lemma HasFiniteJumpEnergy.add {J : Measure (E × E)} {u v : E → ℝ} (hu_meas 
   hasFiniteJumpEnergy_of_dom (hu_meas.add hv_meas)
     (Integrable.add (Integrable.const_mul hu 2) (Integrable.const_mul hv 2)) fun z ↦ by
       simp only [Pi.add_apply]; nlinarith [sq_nonneg ((u z.1 - u z.2) - (v z.1 - v z.2))]
+
 /-- Measurable functions of finite jump energy are closed under pointwise subtraction. -/
 lemma HasFiniteJumpEnergy.sub {J : Measure (E × E)} {u v : E → ℝ} (hu_meas : Measurable u)
     (hv_meas : Measurable v) (hu : HasFiniteJumpEnergy J u) (hv : HasFiniteJumpEnergy J v) :
     HasFiniteJumpEnergy J (u - v) := by rw [sub_eq_add_neg]; exact hu.add hu_meas hv_meas.neg hv.neg
+
 /-- Left scalar homogeneity of the bilinear jump Dirichlet form. -/
 lemma jumpDirichletForm_const_mul_left (J : Measure (E × E)) (c : ℝ) (u v : E → ℝ) :
     jumpDirichletForm J (fun x ↦ c * u x) v = c * jumpDirichletForm J u v := by
   have hpt : (fun z : E × E ↦ (c * u z.1 - c * u z.2) * (v z.1 - v z.2)) =
       fun z ↦ c * ((u z.1 - u z.2) * (v z.1 - v z.2)) := by ext z; ring
   rw [jumpDirichletForm_apply, hpt, integral_const_mul, jumpDirichletForm_apply]; ring
+
 /-- Right scalar homogeneity of the bilinear jump Dirichlet form. -/
 lemma jumpDirichletForm_const_mul_right (J : Measure (E × E)) (c : ℝ) (u v : E → ℝ) :
     jumpDirichletForm J u (fun x ↦ c * v x) = c * jumpDirichletForm J u v := by
   rw [jumpDirichletForm_comm, jumpDirichletForm_const_mul_left, jumpDirichletForm_comm]
+
 /-- Left negation identity for the bilinear jump Dirichlet form. -/
 lemma jumpDirichletForm_neg_left (J : Measure (E × E)) (u v : E → ℝ) :
     jumpDirichletForm J (-u) v = -jumpDirichletForm J u v := by
   simpa using jumpDirichletForm_const_mul_left J (-1) u v
+
 /-- Right negation identity for the bilinear jump Dirichlet form. -/
 lemma jumpDirichletForm_neg_right (J : Measure (E × E)) (u v : E → ℝ) :
     jumpDirichletForm J u (-v) = -jumpDirichletForm J u v := by
   simpa using jumpDirichletForm_const_mul_right J (-1) u v
+
 /-- Left additivity of the bilinear jump Dirichlet form on measurable finite-energy functions. -/
 lemma jumpDirichletForm_add_left {J : Measure (E × E)} {u₁ u₂ v : E → ℝ}
     (hu₁m : Measurable u₁) (hu₂m : Measurable u₂) (hvm : Measurable v)
@@ -365,6 +420,7 @@ lemma jumpDirichletForm_add_left {J : Measure (E × E)} {u₁ u₂ v : E → ℝ
     ext z; simp [Pi.add_apply]; ring
   rw [jumpDirichletForm_apply, hpt, integral_add hi1 hi2, jumpDirichletForm_apply,
     jumpDirichletForm_apply]; ring
+
 /-- Right additivity of the bilinear jump Dirichlet form on measurable finite-energy functions. -/
 lemma jumpDirichletForm_add_right {J : Measure (E × E)} {u v₁ v₂ : E → ℝ}
     (hum : Measurable u) (hv₁m : Measurable v₁) (hv₂m : Measurable v₂)
@@ -373,6 +429,7 @@ lemma jumpDirichletForm_add_right {J : Measure (E × E)} {u v₁ v₂ : E → �
     jumpDirichletForm J u (v₁ + v₂) = jumpDirichletForm J u v₁ + jumpDirichletForm J u v₂ := by
   rw [jumpDirichletForm_comm, jumpDirichletForm_add_left hv₁m hv₂m hum hv₁ hv₂ hu,
     jumpDirichletForm_comm J v₁ u, jumpDirichletForm_comm J v₂ u]
+
 /-- Left subtractivity of the bilinear jump Dirichlet form on measurable finite-energy functions. -/
 lemma jumpDirichletForm_sub_left {J : Measure (E × E)} {u₁ u₂ v : E → ℝ}
     (hu₁m : Measurable u₁) (hu₂m : Measurable u₂) (hvm : Measurable v)
@@ -381,6 +438,7 @@ lemma jumpDirichletForm_sub_left {J : Measure (E × E)} {u₁ u₂ v : E → ℝ
     jumpDirichletForm J (u₁ - u₂) v = jumpDirichletForm J u₁ v - jumpDirichletForm J u₂ v := by
   rw [sub_eq_add_neg, jumpDirichletForm_add_left hu₁m hu₂m.neg hvm hu₁ hu₂.neg hv,
     jumpDirichletForm_neg_left, sub_eq_add_neg]
+
 /-- Right subtractivity of the jump Dirichlet form on measurable finite-energy functions. -/
 lemma jumpDirichletForm_sub_right {J : Measure (E × E)} {u v₁ v₂ : E → ℝ}
     (hum : Measurable u) (hv₁m : Measurable v₁) (hv₂m : Measurable v₂)
@@ -389,6 +447,7 @@ lemma jumpDirichletForm_sub_right {J : Measure (E × E)} {u v₁ v₂ : E → �
     jumpDirichletForm J u (v₁ - v₂) = jumpDirichletForm J u v₁ - jumpDirichletForm J u v₂ := by
   rw [sub_eq_add_neg, jumpDirichletForm_add_right hum hv₁m hv₂m.neg hu hv₁ hv₂.neg,
     jumpDirichletForm_neg_right, sub_eq_add_neg]
+
 private lemma jumpDirichletForm_add_self {J : Measure (E × E)} {u v : E → ℝ} (hum : Measurable u)
     (hvm : Measurable v) (hu : HasFiniteJumpEnergy J u) (hv : HasFiniteJumpEnergy J v) :
     jumpDirichletForm J (u + v) (u + v) =
@@ -396,6 +455,7 @@ private lemma jumpDirichletForm_add_self {J : Measure (E × E)} {u v : E → ℝ
   rw [jumpDirichletForm_add_left hum hvm (hum.add hvm) hu hv (hu.add hum hvm hv),
     jumpDirichletForm_add_right hum hum hvm hu hu hv,
     jumpDirichletForm_add_right hvm hum hvm hv hu hv, jumpDirichletForm_comm J v u]; ring
+
 private lemma jumpDirichletForm_sub_self {J : Measure (E × E)} {u v : E → ℝ} (hum : Measurable u)
     (hvm : Measurable v) (hu : HasFiniteJumpEnergy J u) (hv : HasFiniteJumpEnergy J v) :
     jumpDirichletForm J (u - v) (u - v) =
@@ -403,18 +463,21 @@ private lemma jumpDirichletForm_sub_self {J : Measure (E × E)} {u v : E → ℝ
   rw [jumpDirichletForm_sub_left hum hvm (hum.sub hvm) hu hv (hu.sub hum hvm hv),
     jumpDirichletForm_sub_right hum hum hvm hu hu hv,
     jumpDirichletForm_sub_right hvm hum hvm hv hu hv, jumpDirichletForm_comm J v u]; ring
+
 /-- Polarization identity for measurable observables of finite jump energy. -/
 theorem jumpDirichletForm_polarization {J : Measure (E × E)} {u v : E → ℝ} (hum : Measurable u)
     (hvm : Measurable v) (hu : HasFiniteJumpEnergy J u) (hv : HasFiniteJumpEnergy J v) :
     jumpDirichletForm J u v = (1 / 4 : ℝ) *
       (jumpDirichletForm J (u + v) (u + v) - jumpDirichletForm J (u - v) (u - v)) := by
   rw [jumpDirichletForm_add_self hum hvm hu hv, jumpDirichletForm_sub_self hum hvm hu hv]; ring
+
 /-- Parallelogram law for measurable observables of finite jump energy. -/
 theorem jumpDirichletForm_parallelogram {J : Measure (E × E)} {u v : E → ℝ} (hum : Measurable u)
     (hvm : Measurable v) (hu : HasFiniteJumpEnergy J u) (hv : HasFiniteJumpEnergy J v) :
     jumpDirichletForm J (u + v) (u + v) + jumpDirichletForm J (u - v) (u - v) =
       2 * jumpDirichletForm J u u + 2 * jumpDirichletForm J v v := by
   rw [jumpDirichletForm_add_self hum hvm hu hv, jumpDirichletForm_sub_self hum hvm hu hv]; ring
+
 /-- Cauchy–Schwarz inequality for the jump Dirichlet form. -/
 theorem sq_jumpDirichletForm_le {J : Measure (E × E)} {u v : E → ℝ} (hum : Measurable u)
     (hvm : Measurable v) (hu : HasFiniteJumpEnergy J u) (hv : HasFiniteJumpEnergy J v) :
@@ -424,6 +487,7 @@ theorem sq_jumpDirichletForm_le {J : Measure (E × E)} {u v : E → ℝ} (hum : 
     ((memLp_two_iff_integrable_sq (pairMeasurable hvm).aestronglyMeasurable).mpr hv)
   rw [jumpDirichletForm_apply, jumpDirichletForm_self_eq_integral_sq,
     jumpDirichletForm_self_eq_integral_sq]; nlinarith
+
 /-- Reversible Markov kernel characterization: $\mu \otimes_s \kappa$ is symmetric iff $\kappa$ is
 $\mu$-reversible. -/
 theorem isSymmetricJumpMeasure_compProd_iff_isReversible
@@ -450,11 +514,13 @@ theorem isSymmetricJumpMeasure_compProd_iff_isReversible
     rintro _ ⟨A, hA, B, hB, rfl⟩
     rw [Measure.map_apply measurable_swap (hA.prod hB), preimage_swap_prod,
       Measure.compProd_apply_prod hA hB, Measure.compProd_apply_prod hB hA, hrev hA hB]
+
 /-- Every bounded measurable observable has finite jump energy against $\mu \otimes_s \kappa$. -/
 theorem hasFiniteJumpEnergy_compProd_of_isBoundedMeasurable
     (μ : Measure E) [IsFiniteMeasure μ] (κ : Kernel E E) [IsMarkovKernel κ]
     {u : E → ℝ} (hu : IsBoundedMeasurable u) : HasFiniteJumpEnergy (μ.compProd κ) u :=
   HasFiniteJumpEnergy.of_isBoundedMeasurable hu
+
 /-- For finite $\mu$ and Markov kernel $\kappa$, $\mathcal{E}_{\mu \otimes_s \kappa}(u, v) =
 \int_E \Gamma_\kappa(u, v)(x)\,\mu(\mathrm{d}x)$ on bounded measurable observables. -/
 theorem jumpDirichletForm_compProd_eq_integral_carreDuChamp
@@ -470,6 +536,7 @@ theorem jumpDirichletForm_compProd_eq_integral_carreDuChamp
     hu.integrable_finite hv.integrable_finite (hu.mul hv).integrable_finite
   rw [integral_congr_ae (ae_of_all _ fun y ↦ show (u x - u y) * (v x - v y) =
     (u y - u x) * (v y - v x) by ring), ← h2]; ring
+
 /-- Green's identity with `markovStepOp` for a $\mu$-reversible Markov kernel $\kappa$. -/
 theorem jumpDirichletForm_compProd_eq_integral_sub_stepOp
     (μ : Measure E) [IsFiniteMeasure μ] (κ : Kernel E E) [IsMarkovKernel κ]
@@ -504,6 +571,7 @@ theorem jumpDirichletForm_compProd_eq_integral_sub_stepOp
   refine integral_congr_ae (ae_of_all _ fun x ↦ ?_); dsimp only
   rw [integral_const_mul, integral_sub (integrable_const (v x)) hv.integrable_finite,
     integral_const, probReal_univ, one_smul, markovStepOp_apply]
+
 /-- Green's identity with `markovDiffGenerator` for a $\mu$-reversible Markov kernel $\kappa$. -/
 theorem jumpDirichletForm_compProd_eq_neg_integral_diffGenerator
     (μ : Measure E) [IsFiniteMeasure μ] (κ : Kernel E E) [IsMarkovKernel κ]
@@ -513,11 +581,13 @@ theorem jumpDirichletForm_compProd_eq_neg_integral_diffGenerator
   rw [jumpDirichletForm_compProd_eq_integral_sub_stepOp μ κ hrev hu hv, ← integral_neg]
   refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   dsimp only; rw [markovDiffGenerator_apply]; ring
+
 private lemma sq_lipschitz_one_sub_le {φ : ℝ → ℝ} (hφ : LipschitzWith 1 φ) (a b : ℝ) :
     (φ a - φ b) ^ 2 ≤ (a - b) ^ 2 := by
   have hdist := hφ.dist_le_mul a b
   rw [NNReal.coe_one, one_mul, Real.dist_eq, Real.dist_eq] at hdist
   simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hdist 2
+
 /-- Extended Beurling–Deny contraction $\mathcal{E}_J^{\mathrm{ext}}(\varphi \circ u) \le
 \mathcal{E}_J^{\mathrm{ext}}(u)$ for $1$-Lipschitz $\varphi$. -/
 theorem jumpExtEnergy_comp_le (J : Measure (E × E)) {φ : ℝ → ℝ} (hφ : LipschitzWith 1 φ)
@@ -525,6 +595,7 @@ theorem jumpExtEnergy_comp_le (J : Measure (E × E)) {φ : ℝ → ℝ} (hφ : L
   rw [jumpExtEnergy_apply, jumpExtEnergy_apply]
   refine mul_le_mul_right (lintegral_mono fun z ↦ ?_) _
   exact ENNReal.ofReal_le_ofReal (sq_lipschitz_one_sub_le hφ (u z.1) (u z.2))
+
 /-- Composing a measurable observable of finite jump energy with a $K$-Lipschitz map preserves
 finite jump energy. -/
 theorem HasFiniteJumpEnergy.comp_lipschitz {J : Measure (E × E)} {u : E → ℝ} (hum : Measurable u)
@@ -535,6 +606,7 @@ theorem HasFiniteJumpEnergy.comp_lipschitz {J : Measure (E × E)} {u : E → ℝ
   have hdist := hφ.dist_le_mul (u z.1) (u z.2); rw [Real.dist_eq, Real.dist_eq] at hdist
   have hsq := pow_le_pow_left₀ (abs_nonneg _) hdist 2
   rwa [sq_abs, mul_pow, sq_abs] at hsq
+
 /-- Real Beurling–Deny contraction $\mathcal{E}_J(\varphi \circ u, \varphi \circ u) \le
 \mathcal{E}_J(u, u)$ for $1$-Lipschitz $\varphi$. -/
 theorem jumpDirichletForm_comp_le {J : Measure (E × E)} {φ : ℝ → ℝ} (hφ : LipschitzWith 1 φ)
@@ -543,32 +615,38 @@ theorem jumpDirichletForm_comp_le {J : Measure (E × E)} {φ : ℝ → ℝ} (hφ
   rw [jumpDirichletForm_self_eq_integral_sq, jumpDirichletForm_self_eq_integral_sq]
   exact mul_le_mul_of_nonneg_left (integral_mono (hu.comp_lipschitz hum hφ) hu fun z ↦
     sq_lipschitz_one_sub_le hφ (u z.1) (u z.2)) (by positivity)
+
 /-- Normal contractions reduce the real quadratic jump Dirichlet form. -/
 theorem IsNormalContraction.jumpDirichletForm_comp_le {J : Measure (E × E)} {φ : ℝ → ℝ}
     (hφ : IsNormalContraction φ) {u : E → ℝ} (hum : Measurable u) (hu : HasFiniteJumpEnergy J u) :
     jumpDirichletForm J (φ ∘ u) (φ ∘ u) ≤ jumpDirichletForm J u u :=
   ProbabilityTheory.jumpDirichletForm_comp_le hφ.2 hum hu
+
 /-- Absolute-value jump energy contraction $\mathcal{E}_J(|u|, |u|) \le \mathcal{E}_J(u, u)$. -/
 theorem jumpDirichletForm_abs_le {J : Measure (E × E)} {u : E → ℝ} (hum : Measurable u)
     (hu : HasFiniteJumpEnergy J u) :
     jumpDirichletForm J (fun x ↦ |u x|) (fun x ↦ |u x|) ≤ jumpDirichletForm J u u :=
   isNormalContraction_abs.jumpDirichletForm_comp_le hum hu
+
 /-- Positive-part jump energy contraction $\mathcal{E}_J(u^+, u^+) \le \mathcal{E}_J(u, u)$. -/
 theorem jumpDirichletForm_posPart_le {J : Measure (E × E)} {u : E → ℝ} (hum : Measurable u)
     (hu : HasFiniteJumpEnergy J u) :
     jumpDirichletForm J (fun x ↦ max (u x) 0) (fun x ↦ max (u x) 0) ≤ jumpDirichletForm J u u :=
   isNormalContraction_posPart.jumpDirichletForm_comp_le hum hu
+
 /-- Negative-part jump energy contraction $\mathcal{E}_J(u^-, u^-) \le \mathcal{E}_J(u, u)$. -/
 theorem jumpDirichletForm_negPart_le {J : Measure (E × E)} {u : E → ℝ} (hum : Measurable u)
     (hu : HasFiniteJumpEnergy J u) :
     jumpDirichletForm J (fun x ↦ max (-u x) 0) (fun x ↦ max (-u x) 0) ≤ jumpDirichletForm J u u :=
   isNormalContraction_negPart.jumpDirichletForm_comp_le hum hu
+
 /-- Unit-clamping jump energy contraction. -/
 theorem jumpDirichletForm_unitClamp_le {J : Measure (E × E)} {u : E → ℝ} (hum : Measurable u)
     (hu : HasFiniteJumpEnergy J u) :
     jumpDirichletForm J (fun x ↦ min (max (u x) 0) 1) (fun x ↦ min (max (u x) 0) 1) ≤
       jumpDirichletForm J u u :=
   isNormalContraction_unitClamp.jumpDirichletForm_comp_le hum hu
+
 /-- Nonpositivity $\mathcal{E}_J(u^+, u^-) \le 0$ for any $u : E \to \mathbb{R}$. -/
 theorem jumpDirichletForm_posPart_negPart_nonpos (J : Measure (E × E)) (u : E → ℝ) :
     jumpDirichletForm J (fun x ↦ max (u x) 0) (fun x ↦ max (-u x) 0) ≤ 0 := by
@@ -587,11 +665,13 @@ theorem jumpDirichletForm_posPart_negPart_nonpos (J : Measure (E × E)) (u : E �
         (max (u z.1) 0 * max (-u z.1) 0 + max (u z.2) 0 * max (-u z.2) 0) by ring]
   have hnn : 0 ≤ ∫ z, g z ∂J := integral_nonneg hg
   dsimp [g] at hnn; rw [integral_neg] at hnn; linarith
+
 private lemma sq_max_sub_add_sq_min_sub_le (a₁ a₂ b₁ b₂ : ℝ) :
     (max a₁ b₁ - max a₂ b₂) ^ 2 + (min a₁ b₁ - min a₂ b₂) ^ 2 ≤
       (a₁ - a₂) ^ 2 + (b₁ - b₂) ^ 2 := by
   rcases le_total a₁ b₁ with h₁ | h₁ <;> rcases le_total a₂ b₂ with h₂ | h₂ <;>
     simp only [max_eq_left, max_eq_right, min_eq_left, min_eq_right, h₁, h₂] <;> nlinarith
+
 /-- Measurable functions of finite jump energy are closed under pointwise supremum. -/
 lemma HasFiniteJumpEnergy.sup {J : Measure (E × E)} {u v : E → ℝ} (hum : Measurable u)
     (hvm : Measurable v) (hu : HasFiniteJumpEnergy J u) (hv : HasFiniteJumpEnergy J v) :
@@ -599,6 +679,7 @@ lemma HasFiniteJumpEnergy.sup {J : Measure (E × E)} {u v : E → ℝ} (hum : Me
   hasFiniteJumpEnergy_of_dom (hum.max hvm) (Integrable.add hu hv) fun z ↦ by
     dsimp; linarith [sq_max_sub_add_sq_min_sub_le (u z.1) (u z.2) (v z.1) (v z.2),
       sq_nonneg (min (u z.1) (v z.1) - min (u z.2) (v z.2))]
+
 /-- Measurable functions of finite jump energy are closed under pointwise infimum. -/
 lemma HasFiniteJumpEnergy.inf {J : Measure (E × E)} {u v : E → ℝ} (hum : Measurable u)
     (hvm : Measurable v) (hu : HasFiniteJumpEnergy J u) (hv : HasFiniteJumpEnergy J v) :
@@ -606,6 +687,7 @@ lemma HasFiniteJumpEnergy.inf {J : Measure (E × E)} {u v : E → ℝ} (hum : Me
   hasFiniteJumpEnergy_of_dom (hum.min hvm) (Integrable.add hu hv) fun z ↦ by
     dsimp; linarith [sq_max_sub_add_sq_min_sub_le (u z.1) (u z.2) (v z.1) (v z.2),
       sq_nonneg (max (u z.1) (v z.1) - max (u z.2) (v z.2))]
+
 /-- Submodular lattice inequality $\mathcal{E}_J(\max(u, v), \max(u, v)) +
 \mathcal{E}_J(\min(u, v), \min(u, v)) \le \mathcal{E}_J(u, u) + \mathcal{E}_J(v, v)$. -/
 theorem jumpDirichletForm_max_add_min_le {J : Measure (E × E)} {u v : E → ℝ} (hum : Measurable u)
@@ -618,6 +700,7 @@ theorem jumpDirichletForm_max_add_min_le {J : Measure (E × E)} {u v : E → ℝ
     ← integral_add hu hv]
   exact mul_le_mul_of_nonneg_left (integral_mono (Integrable.add hmax hmin) (Integrable.add hu hv)
     fun z ↦ sq_max_sub_add_sq_min_sub_le (u z.1) (u z.2) (v z.1) (v z.2)) (by positivity)
+
 private lemma mul_sub_mul_sq_le {a₁ a₂ b₁ b₂ Ma Mb : ℝ} (ha : |a₁| ≤ Ma) (hb : |b₂| ≤ Mb) :
     (a₁ * b₁ - a₂ * b₂) ^ 2 ≤
       Ma ^ 2 * (b₁ - b₂) ^ 2 + 2 * Ma * Mb * (|a₁ - a₂| * |b₁ - b₂|) + Mb ^ 2 * (a₁ - a₂) ^ 2 := by
@@ -631,6 +714,7 @@ private lemma mul_sub_mul_sq_le {a₁ a₂ b₁ b₂ Ma Mb : ℝ} (ha : |a₁| �
   have hsq := pow_le_pow_left₀ (abs_nonneg _) hinc 2
   rw [sq_abs, add_sq, mul_pow, mul_pow, sq_abs, sq_abs] at hsq
   linarith
+
 /-- Bounded observables of finite jump energy are closed under pointwise multiplication. -/
 theorem HasFiniteJumpEnergy.mul_of_bounded {J : Measure (E × E)} {u v : E → ℝ} {Mu Mv : ℝ}
     (hum : Measurable u) (hvm : Measurable v) (hMu : ∀ x, |u x| ≤ Mu) (hMv : ∀ x, |v x| ≤ Mv)
@@ -645,6 +729,7 @@ theorem HasFiniteJumpEnergy.mul_of_bounded {J : Measure (E × E)} {u v : E → �
     have hexp : 0 ≤ (max Mu 0 * |v z.1 - v z.2| - max Mv 0 * |u z.1 - u z.2|) ^ 2 := sq_nonneg _
     rw [sub_sq, mul_pow, mul_pow, sq_abs, sq_abs] at hexp
     linarith
+
 /-- Submultiplicative seminorm bound $\sqrt{\mathcal{E}_J(u v, u v)} \le
 M_u \sqrt{\mathcal{E}_J(v, v)} + M_v \sqrt{\mathcal{E}_J(u, u)}$. -/
 theorem sqrt_jumpDirichletForm_mul_le {J : Measure (E × E)} {u v : E → ℝ} {Mu Mv : ℝ}
@@ -713,6 +798,7 @@ theorem sqrt_jumpDirichletForm_mul_le {J : Measure (E × E)} {u v : E → ℝ} {
       rw [jumpDirichletForm_apply, integral_eq_zero_of_ae (ae_of_all _ fun z ↦ hEmpty.elim z),
         mul_zero]
     rw [hz, hz, hz, Real.sqrt_zero, mul_zero, mul_zero, add_zero]
+
 /-- Integrability of $(u(x) + u(y))(v(x) - v(y))(w(x) - w(y))$. -/
 theorem integrable_leibniz_sum_mul {J : Measure (E × E)} {u v w : E → ℝ} {Mu : ℝ}
     (hum : Measurable u) (hvm : Measurable v) (hwm : Measurable w) (hMu : ∀ x, |u x| ≤ Mu)
@@ -727,6 +813,7 @@ theorem integrable_leibniz_sum_mul {J : Measure (E × E)} {u v w : E → ℝ} {M
   exact mul_le_mul_of_nonneg_right ((abs_add_le _ _).trans
     (by linarith [(hMu z.1).trans (le_max_left Mu 0), (hMu z.2).trans (le_max_left Mu 0)]))
     (mul_nonneg (abs_nonneg _) (abs_nonneg _))
+
 /-- General nonlocal Leibniz product identity. -/
 theorem jumpDirichletForm_leibniz {J : Measure (E × E)} {u v w : E → ℝ}
     (hu_bm : IsBoundedMeasurable u) (hv_bm : IsBoundedMeasurable v)
@@ -752,6 +839,7 @@ theorem jumpDirichletForm_leibniz {J : Measure (E × E)} {u v w : E → ℝ}
     ((u * w) z.1 - (u * w) z.2) * (v z.1 - v z.2)) J := Integrable.add hi1 hi2
   rw [hpt, integral_sub hi12 hi3, integral_add hi1 hi2,
     jumpDirichletForm_apply, jumpDirichletForm_apply, jumpDirichletForm_apply]; ring
+
 /-- Integrability of $u(x)(v(x) - v(y))(w(x) - w(y))$. -/
 theorem integrable_leibniz_left_mul {J : Measure (E × E)} {u v w : E → ℝ} {Mu : ℝ}
     (hum : Measurable u) (hvm : Measurable v) (hwm : Measurable w) (hMu : ∀ x, |u x| ≤ Mu)
@@ -764,6 +852,7 @@ theorem integrable_leibniz_left_mul {J : Measure (E × E)} {u v w : E → ℝ} {
   rw [Real.norm_eq_abs, abs_mul, abs_mul, Real.norm_eq_abs, abs_mul, mul_assoc]
   exact mul_le_mul_of_nonneg_right ((hMu z.1).trans (le_max_left _ _))
     (mul_nonneg (abs_nonneg _) (abs_nonneg _))
+
 /-- Symmetric-jump nonlocal Leibniz product identity. -/
 theorem jumpDirichletForm_leibniz_symm {J : Measure (E × E)} (hJ : IsSymmetricJumpMeasure J)
     {u v w : E → ℝ} (hu_bm : IsBoundedMeasurable u) (hv_bm : IsBoundedMeasurable v)
@@ -793,6 +882,7 @@ theorem jumpDirichletForm_leibniz_symm {J : Measure (E × E)} (hJ : IsSymmetricJ
         u z.2 * (v z.1 - v z.2) * (w z.1 - w z.2) := by ext z; ring
   rw [jumpDirichletForm_leibniz hu_bm hv_bm hw_bm hu hv hw, hsum, hdiff,
     integral_add hi_left hi_right, integral_sub hi_left hi_right, hsw_eq]; ring
+
 /-- Sharp Stroock–Lévy scalar power inequality for $p \ge 2$ and $a, b \ge 0$. -/
 theorem sq_rpow_half_sub_le {p a b : ℝ} (hp : 2 ≤ p) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (a ^ (p / 2) - b ^ (p / 2)) ^ 2 ≤
@@ -857,6 +947,7 @@ theorem sq_rpow_half_sub_le {p a b : ℝ} (hp : 2 ≤ p) (ha : 0 ≤ a) (hb : 0 
   · calc (a ^ (p / 2) - b ^ (p / 2)) ^ 2 = (b ^ (p / 2) - a ^ (p / 2)) ^ 2 := by ring
       _ ≤ p ^ 2 / (4 * (p - 1)) * ((b - a) * (b ^ (p - 1) - a ^ (p - 1))) := aux ha hab
       _ = p ^ 2 / (4 * (p - 1)) * ((a - b) * (a ^ (p - 1) - b ^ (p - 1))) := by ring
+
 /-- Sharpness of `sq_rpow_half_sub_le` at $p = 2$. -/
 theorem sq_rpow_half_sub_eq_at_two (a b : ℝ) :
     (a ^ ((2 : ℝ) / 2) - b ^ ((2 : ℝ) / 2)) ^ 2 =
@@ -864,6 +955,7 @@ theorem sq_rpow_half_sub_eq_at_two (a b : ℝ) :
         ((a - b) * (a ^ ((2 : ℝ) - 1) - b ^ ((2 : ℝ) - 1))) := by
   rw [show (2 : ℝ) / 2 = 1 by norm_num, show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_one,
     Real.rpow_one]; ring
+
 /-- Finite jump energy of $u^{p/2}$ from $J$-integrability of
 $(u(x) - u(y))(u(x)^{p - 1} - u(y)^{p - 1})$. -/
 theorem hasFiniteJumpEnergy_rpow_half {J : Measure (E × E)} {p : ℝ} (hp : 2 ≤ p)
@@ -872,6 +964,7 @@ theorem hasFiniteJumpEnergy_rpow_half {J : Measure (E × E)} {p : ℝ} (hp : 2 �
     HasFiniteJumpEnergy J (fun x ↦ u x ^ (p / 2)) :=
   hasFiniteJumpEnergy_of_dom hum (Integrable.const_mul hint (p ^ 2 / (4 * (p - 1)))) fun z ↦
     sq_rpow_half_sub_le hp (hu_nn z.1) (hu_nn z.2)
+
 /-- Stroock–Lévy Dirichlet power inequality for $p \ge 2$ and $u \ge 0$. -/
 theorem jumpDirichletForm_rpow_half_le {J : Measure (E × E)} {p : ℝ} (hp : 2 ≤ p)
     {u : E → ℝ} (hu_nn : ∀ x, 0 ≤ u x) (hum : Measurable (fun x ↦ u x ^ (p / 2)))
@@ -883,6 +976,7 @@ theorem jumpDirichletForm_rpow_half_le {J : Measure (E × E)} {p : ℝ} (hp : 2 
   have hle := integral_mono hfin (Integrable.const_mul hint (p ^ 2 / (4 * (p - 1)))) fun z ↦
     sq_rpow_half_sub_le hp (hu_nn z.1) (hu_nn z.2)
   rw [integral_const_mul] at hle; linarith
+
 private lemma abs_rpow_sub_rpow_le_of_le {p M a b : ℝ} (hp : 2 ≤ p)
     (ha0 : 0 ≤ a) (haM : a ≤ M) (hb0 : 0 ≤ b) (hbM : b ≤ M) :
     |a ^ (p - 1) - b ^ (p - 1)| ≤ (p - 1) * M ^ (p - 2) * |a - b| := by
@@ -899,6 +993,7 @@ private lemma abs_rpow_sub_rpow_le_of_le {p M a b : ℝ} (hp : 2 ≤ p)
       exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hx.1 hx.2 hp2) (by linarith)
   simpa only [Real.norm_eq_abs] using Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
     hd hbound (convex_Icc 0 M) ⟨hb0, hbM⟩ ⟨ha0, haM⟩
+
 /-- Integrability of $(u(x) - u(y))(u(x)^{p - 1} - u(y)^{p - 1})$ for bounded nonnegative $u$. -/
 lemma integrable_sub_mul_rpow_sub_of_bounded {J : Measure (E × E)} {p : ℝ} (hp : 2 ≤ p)
     {u : E → ℝ} (hu_nn : ∀ x, 0 ≤ u x) (hu_bm : IsBoundedMeasurable u)
@@ -916,12 +1011,14 @@ lemma integrable_sub_mul_rpow_sub_of_bounded {J : Measure (E × E)} {p : ℝ} (h
   calc |u z.1 - u z.2| * |u z.1 ^ (p - 1) - u z.2 ^ (p - 1)| ≤ _ := hm_le
     _ = (p - 1) * max M 0 ^ (p - 2) * |u z.1 - u z.2| ^ 2 := by ring
     _ = (p - 1) * max M 0 ^ (p - 2) * (u z.1 - u z.2) ^ 2 := by rw [sq_abs]
+
 /-- Finite jump energy of $u^{p/2}$ for bounded nonnegative measurable $u$ with $p \ge 2$. -/
 lemma hasFiniteJumpEnergy_rpow_half_of_bounded {J : Measure (E × E)} {p : ℝ} (hp : 2 ≤ p)
     {u : E → ℝ} (hu_nn : ∀ x, 0 ≤ u x) (hu_bm : IsBoundedMeasurable u)
     (hu : HasFiniteJumpEnergy J u) : HasFiniteJumpEnergy J (fun x ↦ u x ^ (p / 2)) :=
   hasFiniteJumpEnergy_rpow_half hp hu_nn (hu_bm.measurable.pow_const (p / 2))
     (integrable_sub_mul_rpow_sub_of_bounded hp hu_nn hu_bm hu)
+
 /-- Automatic Stroock–Lévy Dirichlet power inequality for nonnegative bounded measurable
 observables of finite jump energy ($p \ge 2$). -/
 theorem jumpDirichletForm_rpow_half_le_of_bounded {J : Measure (E × E)} {p : ℝ} (hp : 2 ≤ p)

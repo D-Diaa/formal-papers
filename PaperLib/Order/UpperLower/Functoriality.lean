@@ -57,6 +57,7 @@ variable {α β : Type*} [CompleteLattice α] [CompleteLattice β]
 /-- Pointwise partial order on `CompleteLatticeHom α β` lifted from `α → β`. -/
 instance instPartialOrder : PartialOrder (CompleteLatticeHom α β) :=
   PartialOrder.lift _ DFunLike.coe_injective
+
 /-- Pointwise characterization of the order on `CompleteLatticeHom α β`. -/
 @[simp, grind =] theorem le_def {f g : CompleteLatticeHom α β} : f ≤ g ↔ ∀ x, f x ≤ g x := Iff.rfl
 end CompleteLatticeHom
@@ -87,12 +88,15 @@ def comap (f : α →o β) : CompleteLatticeHom (LowerSet β) (LowerSet α) wher
 /-- Explicit constructor presentation of `LowerSet.comap`. -/
 theorem comap_def (f : α →o β) (J : LowerSet β) :
     comap f J = ⟨f ⁻¹' J, J.lower.preimage f.monotone⟩ := rfl
+
 /-- Underlying carrier set of `LowerSet.comap f J`. -/
 @[simp, grind =] theorem coe_comap (f : α →o β) (J : LowerSet β) : (comap f J : Set α) = f ⁻¹' J :=
   rfl
+
 /-- Membership criterion for `LowerSet.comap f J`. -/
 @[simp, grind =] theorem mem_comap {f : α →o β} {J : LowerSet β} {x : α} :
     x ∈ comap f J ↔ f x ∈ J := Iff.rfl
+
 /-- Pullback along the identity order homomorphism is the identity on `LowerSet α`. -/
 @[simp, grind =] theorem comap_id :
     comap (OrderHom.id : α →o α) = CompleteLatticeHom.id (LowerSet α) := by ext; rfl
@@ -100,6 +104,7 @@ theorem comap_def (f : α →o β) (J : LowerSet β) :
 /-- Contravariant composition identity `(g ∘ f)^* = f^* ∘ g^*` for `LowerSet.comap`. -/
 theorem comap_comp (g : β →o γ) (f : α →o β) :
     comap (g.comp f) = (comap f).comp (comap g) := by ext; rfl
+
 /-- Pointwise contravariant composition identity for `LowerSet.comap`. -/
 @[simp, grind =] theorem comap_comp_apply (g : β →o γ) (f : α →o β) (J : LowerSet γ) :
     comap (g.comp f) J = comap f (comap g J) := rfl
@@ -107,6 +112,7 @@ theorem comap_comp (g : β →o γ) (f : α →o β) :
 /-- Pointwise dominance `f₁ ≤ f₂` reverses the inclusion order on `LowerSet.comap`. -/
 theorem comap_anti {f₁ f₂ : α →o β} (h : f₁ ≤ f₂) : comap f₂ ≤ comap f₁ :=
   fun J _ hx ↦ J.lower (h _) hx
+
 /-- Compatibility of `LowerSet.comap` with `LowerSet.map` along `e : α ≃o β`. -/
 @[simp, grind =] theorem comap_coe_orderIso (e : α ≃o β) (J : LowerSet β) :
     comap (e : α →o β) J = LowerSet.map e.symm J := by rw [← LowerSet.symm_map]; rfl
@@ -138,12 +144,15 @@ def comap (f : α →o β) : CompleteLatticeHom (UpperSet β) (UpperSet α) wher
 /-- Explicit constructor presentation of `UpperSet.comap`. -/
 theorem comap_def (f : α →o β) (V : UpperSet β) :
     comap f V = ⟨f ⁻¹' V, V.upper.preimage f.monotone⟩ := rfl
+
 /-- Underlying carrier set of `UpperSet.comap f V`. -/
 @[simp, grind =] theorem coe_comap (f : α →o β) (V : UpperSet β) : (comap f V : Set α) = f ⁻¹' V :=
   rfl
+
 /-- Membership criterion for `UpperSet.comap f V`. -/
 @[simp, grind =] theorem mem_comap {f : α →o β} {V : UpperSet β} {x : α} :
     x ∈ comap f V ↔ f x ∈ V := Iff.rfl
+
 /-- Pullback along the identity order homomorphism is the identity on `UpperSet α`. -/
 @[simp, grind =] theorem comap_id :
     comap (OrderHom.id : α →o α) = CompleteLatticeHom.id (UpperSet α) := by ext; rfl
@@ -151,6 +160,7 @@ theorem comap_def (f : α →o β) (V : UpperSet β) :
 /-- Contravariant composition identity `(g ∘ f)^# = f^# ∘ g^#` for `UpperSet.comap`. -/
 theorem comap_comp (g : β →o γ) (f : α →o β) :
     comap (g.comp f) = (comap f).comp (comap g) := by ext; rfl
+
 /-- Pointwise contravariant composition identity for `UpperSet.comap`. -/
 @[simp, grind =] theorem comap_comp_apply (g : β →o γ) (f : α →o β) (V : UpperSet γ) :
     comap (g.comp f) V = comap f (comap g V) := rfl
@@ -158,9 +168,11 @@ theorem comap_comp (g : β →o γ) (f : α →o β) :
 /-- Pointwise dominance `f₁ ≤ f₂` reverses the reverse-inclusion order on `UpperSet.comap`. -/
 theorem comap_anti {f₁ f₂ : α →o β} (h : f₁ ≤ f₂) : comap f₂ ≤ comap f₁ :=
   fun V _ hx ↦ V.upper (h _) hx
+
 /-- Compatibility of `UpperSet.comap` with `UpperSet.map` along `e : α ≃o β`. -/
 @[simp, grind =] theorem comap_coe_orderIso (e : α ≃o β) (V : UpperSet β) :
     comap (e : α →o β) V = UpperSet.map e.symm V := by rw [← UpperSet.symm_map]; rfl
+
 /-- Set complementation intertwines `UpperSet.comap` and `LowerSet.comap`. -/
 @[simp, grind =] theorem compl_comap (f : α →o β) (V : UpperSet β) :
     (comap f V).compl = LowerSet.comap f V.compl := rfl
@@ -280,6 +292,7 @@ def existsMap (f : α →o β) : sSupHom (LowerSet α) (LowerSet β) where
 /-- Explicit formula for `LowerSet.existsMap`. -/
 theorem existsMap_def (f : α →o β) (I : LowerSet α) :
     existsMap f I = lowerClosure (f '' (I : Set α)) := rfl
+
 /-- Membership criterion for `LowerSet.existsMap f I`. -/
 @[simp, grind =] theorem mem_existsMap {f : α →o β} {I : LowerSet α} {q : β} :
     q ∈ existsMap f I ↔ ∃ p ∈ I, q ≤ f p := by
@@ -301,9 +314,11 @@ def forallMap (f : α →o β) : sInfHom (LowerSet α) (LowerSet β) where
 theorem forallMap_def (f : α →o β) (I : LowerSet α) :
     forallMap f I = ⟨{q : β | ∀ p : α, f p ≤ q → p ∈ I},
       fun _ _ hq₁₂ hq₂ p hfp ↦ hq₂ p (hfp.trans hq₁₂)⟩ := rfl
+
 /-- Underlying carrier set of `LowerSet.forallMap`. -/
 @[simp, grind =] theorem coe_forallMap (f : α →o β) (I : LowerSet α) :
     (forallMap f I : Set β) = {q : β | ∀ p : α, f p ≤ q → p ∈ I} := rfl
+
 /-- Membership criterion for `LowerSet.forallMap f I`. -/
 @[simp, grind =] theorem mem_forallMap {f : α →o β} {I : LowerSet α} {q : β} :
     q ∈ forallMap f I ↔ ∀ p : α, f p ≤ q → p ∈ I := Iff.rfl
@@ -311,9 +326,11 @@ theorem forallMap_def (f : α →o β) (I : LowerSet α) :
 /-- Left Galois connection `f_! ⊣ f^*` between `LowerSet.existsMap` and `LowerSet.comap`. -/
 theorem gc_existsMap_comap (f : α →o β) : GaloisConnection (existsMap f) (comap f) :=
   fun _ _ ↦ lowerClosure_le.trans Set.image_subset_iff
+
 /-- Right Galois connection `f^* ⊣ f_*` between `LowerSet.comap` and `LowerSet.forallMap`. -/
 theorem gc_comap_forallMap (f : α →o β) : GaloisConnection (comap f) (forallMap f) :=
   fun J _ ↦ ⟨fun h _ hq _ hfp ↦ h (J.lower hfp hq), fun h p hp ↦ h hp p le_rfl⟩
+
 /-- Existential pushforward along the identity is the identity on `LowerSet α`. -/
 @[simp, grind =] theorem existsMap_id :
     existsMap (OrderHom.id : α →o α) = sSupHom.id (LowerSet α) := by
@@ -326,10 +343,12 @@ theorem existsMap_comp (g : β →o γ) (f : α →o β) :
   ext I r; simp only [SetLike.mem_coe, mem_existsMap, sSupHom.comp_apply]
   exact ⟨fun ⟨p, hp, hrg⟩ ↦ ⟨f p, ⟨p, hp, le_rfl⟩, hrg⟩,
     fun ⟨_, ⟨p, hp, hqf⟩, hrg⟩ ↦ ⟨p, hp, hrg.trans (g.monotone hqf)⟩⟩
+
 /-- Pointwise covariant composition identity for `LowerSet.existsMap`. -/
 @[simp, grind =] theorem existsMap_comp_apply (g : β →o γ) (f : α →o β) (I : LowerSet α) :
     existsMap (g.comp f) I = existsMap g (existsMap f I) := by
   rw [existsMap_comp, sSupHom.comp_apply]
+
 /-- Universal pushforward along the identity is the identity on `LowerSet α`. -/
 @[simp, grind =] theorem forallMap_id :
     forallMap (OrderHom.id : α →o α) = sInfHom.id (LowerSet α) := by
@@ -341,6 +360,7 @@ theorem forallMap_comp (g : β →o γ) (f : α →o β) :
     forallMap (g.comp f) = (forallMap g).comp (forallMap f) := by
   ext I r; simp only [SetLike.mem_coe, mem_forallMap, sInfHom.comp_apply]
   exact ⟨fun h q hqr p hfp ↦ h p ((g.monotone hfp).trans hqr), fun h p hgf ↦ h (f p) hgf p le_rfl⟩
+
 /-- Pointwise covariant composition identity for `LowerSet.forallMap`. -/
 @[simp, grind =] theorem forallMap_comp_apply (g : β →o γ) (f : α →o β) (I : LowerSet α) :
     forallMap (g.comp f) I = forallMap g (forallMap f I) := by
@@ -377,9 +397,11 @@ def forallMap (f : α →o β) : sSupHom (UpperSet α) (UpperSet β) where
 theorem forallMap_def (f : α →o β) (U : UpperSet α) :
     forallMap f U = ⟨{q : β | ∀ p : α, q ≤ f p → p ∈ U},
       fun _ _ hq₁₂ hq₁ p hq₂f ↦ hq₁ p (hq₁₂.trans hq₂f)⟩ := rfl
+
 /-- Underlying carrier set of `UpperSet.forallMap`. -/
 @[simp, grind =] theorem coe_forallMap (f : α →o β) (U : UpperSet α) :
     (forallMap f U : Set β) = {q : β | ∀ p : α, q ≤ f p → p ∈ U} := rfl
+
 /-- Membership criterion for `UpperSet.forallMap f U`. -/
 @[simp, grind =] theorem mem_forallMap {f : α →o β} {U : UpperSet α} {q : β} :
     q ∈ forallMap f U ↔ ∀ p : α, q ≤ f p → p ∈ U := Iff.rfl
@@ -398,6 +420,7 @@ def existsMap (f : α →o β) : sInfHom (UpperSet α) (UpperSet β) where
 /-- Explicit formula for `UpperSet.existsMap`. -/
 theorem existsMap_def (f : α →o β) (U : UpperSet α) :
     existsMap f U = upperClosure (f '' (U : Set α)) := rfl
+
 /-- Membership criterion for `UpperSet.existsMap f U`. -/
 @[simp, grind =] theorem mem_existsMap {f : α →o β} {U : UpperSet α} {q : β} :
     q ∈ existsMap f U ↔ ∃ p ∈ U, f p ≤ q := by
@@ -406,9 +429,11 @@ theorem existsMap_def (f : α →o β) (U : UpperSet α) :
 /-- Left Galois connection `f_∀ ⊣ f^#` on `UpperSet` (ordered by reverse inclusion). -/
 theorem gc_forallMap_comap (f : α →o β) : GaloisConnection (forallMap f) (comap f) :=
   fun _ V ↦ ⟨fun h p hp ↦ h hp p le_rfl, fun h _ hq _ hqfp ↦ h (V.upper hqfp hq)⟩
+
 /-- Right Galois connection `f^# ⊣ f_∃` on `UpperSet` (ordered by reverse inclusion). -/
 theorem gc_comap_existsMap (f : α →o β) : GaloisConnection (comap f) (existsMap f) :=
   fun _ _ ↦ Set.image_subset_iff.symm.trans le_upperClosure.symm
+
 /-- Universal pushforward along the identity is the identity on `UpperSet α`. -/
 @[simp, grind =] theorem forallMap_id :
     forallMap (OrderHom.id : α →o α) = sSupHom.id (UpperSet α) := by
@@ -420,10 +445,12 @@ theorem forallMap_comp (g : β →o γ) (f : α →o β) :
     forallMap (g.comp f) = (forallMap g).comp (forallMap f) := by
   ext U r; simp only [SetLike.mem_coe, mem_forallMap, sSupHom.comp_apply]
   exact ⟨fun h q hrq p hqf ↦ h p (hrq.trans (g.monotone hqf)), fun h p hrgf ↦ h (f p) hrgf p le_rfl⟩
+
 /-- Pointwise covariant composition identity for `UpperSet.forallMap`. -/
 @[simp, grind =] theorem forallMap_comp_apply (g : β →o γ) (f : α →o β) (U : UpperSet α) :
     forallMap (g.comp f) U = forallMap g (forallMap f U) := by
   rw [forallMap_comp, sSupHom.comp_apply]
+
 /-- Existential pushforward along the identity is the identity on `UpperSet α`. -/
 @[simp, grind =] theorem existsMap_id :
     existsMap (OrderHom.id : α →o α) = sInfHom.id (UpperSet α) := by
@@ -436,6 +463,7 @@ theorem existsMap_comp (g : β →o γ) (f : α →o β) :
   ext U r; simp only [SetLike.mem_coe, mem_existsMap, sInfHom.comp_apply]
   exact ⟨fun ⟨p, hp, hgfr⟩ ↦ ⟨f p, ⟨p, hp, le_rfl⟩, hgfr⟩,
     fun ⟨_, ⟨p, hp, hfpq⟩, hgqr⟩ ↦ ⟨p, hp, (g.monotone hfpq).trans hgqr⟩⟩
+
 /-- Pointwise covariant composition identity for `UpperSet.existsMap`. -/
 @[simp, grind =] theorem existsMap_comp_apply (g : β →o γ) (f : α →o β) (U : UpperSet α) :
     existsMap (g.comp f) U = existsMap g (existsMap f U) := by
@@ -473,6 +501,7 @@ variable {α β : Type*} [Preorder α] [Preorder β]
     (existsMap f I).compl = UpperSet.forallMap f I.compl := by
   simpa only [compl_compl, UpperSet.compl_compl] using
     congrArg LowerSet.compl (UpperSet.compl_forallMap f I.compl).symm
+
 /-- Dual De Morgan complementation identity `(f_* I)^c = f_∃ (I^c)` on `LowerSet`. -/
 @[simp, grind =] theorem compl_forallMap (f : α →o β) (I : LowerSet α) :
     (forallMap f I).compl = UpperSet.existsMap f I.compl := by
@@ -484,24 +513,29 @@ theorem comap_existsMap_of_le_imp_le {f : α →o β} (hf : ∀ ⦃x y : α⦄, 
     (I : LowerSet α) : comap f (existsMap f I) = I := by
   ext x; simp only [SetLike.mem_coe, mem_comap, mem_existsMap]
   exact ⟨fun ⟨p, hp, hfxp⟩ ↦ I.lower (hf hfxp) hp, fun hx ↦ ⟨x, hx, le_rfl⟩⟩
+
 /-- When `f : α →o β` is order-reflecting, `f^* ∘ f_* = id` on `LowerSet α`. -/
 theorem comap_forallMap_of_le_imp_le {f : α →o β} (hf : ∀ ⦃x y : α⦄, f x ≤ f y → x ≤ y)
     (I : LowerSet α) : comap f (forallMap f I) = I := by
   ext x; simp only [SetLike.mem_coe, mem_comap, mem_forallMap]
   exact ⟨fun h ↦ h x le_rfl, fun hx p hfp ↦ I.lower (hf hfp) hx⟩
+
 /-- For an order embedding `e : α ↪o β`, `e^* ∘ e_! = id` on `LowerSet α`. -/
 @[simp, grind =] theorem comap_existsMap_orderEmbedding (e : α ↪o β) (I : LowerSet α) :
     comap (e : α →o β) (existsMap (e : α →o β) I) = I :=
   comap_existsMap_of_le_imp_le (fun _ _ h ↦ e.le_iff_le.mp h) I
+
 /-- For an order embedding `e : α ↪o β`, `e^* ∘ e_* = id` on `LowerSet α`. -/
 @[simp, grind =] theorem comap_forallMap_orderEmbedding (e : α ↪o β) (I : LowerSet α) :
     comap (e : α →o β) (forallMap (e : α →o β) I) = I :=
   comap_forallMap_of_le_imp_le (fun _ _ h ↦ e.le_iff_le.mp h) I
+
 /-- `GaloisCoinsertion` between `LowerSet.existsMap f` and `LowerSet.comap f` for order-reflecting
 `f`. -/
 def gciExistsMapComap {f : α →o β} (hf : ∀ ⦃x y : α⦄, f x ≤ f y → x ≤ y) :
     GaloisCoinsertion (existsMap f) (comap f) :=
   (gc_existsMap_comap f).toGaloisCoinsertion fun I ↦ (comap_existsMap_of_le_imp_le hf I).le
+
 /-- `GaloisInsertion` between `LowerSet.comap f` and `LowerSet.forallMap f` for order-reflecting
 `f`. -/
 def giComapForallMap {f : α →o β} (hf : ∀ ⦃x y : α⦄, f x ≤ f y → x ≤ y) :
@@ -520,25 +554,30 @@ theorem comap_forallMap_of_le_imp_le {f : α →o β} (hf : ∀ ⦃x y : α⦄, 
   have h : (comap f (forallMap f U)).compl = U.compl := by
     rw [compl_comap, compl_forallMap, LowerSet.comap_existsMap_of_le_imp_le hf]
   simpa only [compl_compl] using congrArg LowerSet.compl h
+
 /-- When `f : α →o β` is order-reflecting, `f^# ∘ f_∃ = id` on `UpperSet α`. -/
 theorem comap_existsMap_of_le_imp_le {f : α →o β} (hf : ∀ ⦃x y : α⦄, f x ≤ f y → x ≤ y)
     (U : UpperSet α) : comap f (existsMap f U) = U := by
   have h : (comap f (existsMap f U)).compl = U.compl := by
     rw [compl_comap, compl_existsMap, LowerSet.comap_forallMap_of_le_imp_le hf]
   simpa only [compl_compl] using congrArg LowerSet.compl h
+
 /-- For an order embedding `e : α ↪o β`, `e^# ∘ e_∀ = id` on `UpperSet α`. -/
 @[simp, grind =] theorem comap_forallMap_orderEmbedding (e : α ↪o β) (U : UpperSet α) :
     comap (e : α →o β) (forallMap (e : α →o β) U) = U :=
   comap_forallMap_of_le_imp_le (fun _ _ h ↦ e.le_iff_le.mp h) U
+
 /-- For an order embedding `e : α ↪o β`, `e^# ∘ e_∃ = id` on `UpperSet α`. -/
 @[simp, grind =] theorem comap_existsMap_orderEmbedding (e : α ↪o β) (U : UpperSet α) :
     comap (e : α →o β) (existsMap (e : α →o β) U) = U :=
   comap_existsMap_of_le_imp_le (fun _ _ h ↦ e.le_iff_le.mp h) U
+
 /-- `GaloisCoinsertion` between `UpperSet.forallMap f` and `UpperSet.comap f` for order-reflecting
 `f`. -/
 def gciForallMapComap {f : α →o β} (hf : ∀ ⦃x y : α⦄, f x ≤ f y → x ≤ y) :
     GaloisCoinsertion (forallMap f) (comap f) :=
   (gc_forallMap_comap f).toGaloisCoinsertion fun U ↦ (comap_forallMap_of_le_imp_le hf U).le
+
 /-- `GaloisInsertion` between `UpperSet.comap f` and `UpperSet.existsMap f` for order-reflecting
 `f`. -/
 def giComapExistsMap {f : α →o β} (hf : ∀ ⦃x y : α⦄, f x ≤ f y → x ≤ y) :
@@ -557,12 +596,15 @@ variable {α : Type*} [Preorder α] {L : Type*} [CompleteLattice L]
 def iicOrderHom : α →o LowerSet α where
   toFun := LowerSet.Iic
   monotone' _ _ hab := LowerSet.coe_subset_coe.mp (Set.Iic_subset_Iic.mpr hab)
+
 /-- Explicit constructor formula for `LowerSet.iicOrderHom`. -/
 theorem iicOrderHom_def :
     (iicOrderHom : α →o LowerSet α) =
       ⟨LowerSet.Iic, fun _ _ hab ↦ LowerSet.coe_subset_coe.mp (Set.Iic_subset_Iic.mpr hab)⟩ := rfl
+
 /-- Coercion of `LowerSet.iicOrderHom` to a function is `LowerSet.Iic`. -/
 @[simp, grind =] theorem coe_iicOrderHom : ⇑(iicOrderHom : α →o LowerSet α) = LowerSet.Iic := rfl
+
 /-- Evaluation of `LowerSet.iicOrderHom` at `p : α`. -/
 @[simp, grind =] theorem iicOrderHom_apply (p : α) : iicOrderHom p = LowerSet.Iic p := rfl
 
@@ -576,8 +618,10 @@ def liftSup (g : α →o L) : sSupHom (LowerSet α) L where
           LowerSet α)) :=
       fun _ _ ↦ sSup_le_iff.trans Set.forall_mem_image
     simpa only [sSup_image] using hgc.l_sSup
+
 /-- Explicit evaluation formula `liftSup g I = sSup (g '' I)` for `LowerSet.liftSup`. -/
 theorem liftSup_def (g : α →o L) (I : LowerSet α) : liftSup g I = sSup (g '' (I : Set α)) := rfl
+
 /-- Indexed supremum formula for `LowerSet.liftSup g I`. -/
 @[grind =] theorem liftSup_apply (g : α →o L) (I : LowerSet α) :
     liftSup g I = ⨆ p ∈ I, g p := by
@@ -588,12 +632,15 @@ theorem liftSup_def (g : α →o L) (I : LowerSet α) : liftSup g I = sSup (g ''
 def nerve (g : α →o L) : L →o LowerSet α where
   toFun x := ⟨{p : α | g p ≤ x}, fun _ _ hp₁₂ hp₂ ↦ (g.monotone hp₁₂).trans hp₂⟩
   monotone' _ _ hxy _ hp := hp.trans hxy
+
 /-- Explicit constructor presentation of `LowerSet.nerve`. -/
 theorem nerve_def (g : α →o L) (x : L) :
     nerve g x = ⟨{p : α | g p ≤ x}, fun _ _ hp₁₂ hp₂ ↦ (g.monotone hp₁₂).trans hp₂⟩ := rfl
+
 /-- Underlying carrier set of `LowerSet.nerve`. -/
 @[simp, grind =] theorem coe_nerve (g : α →o L) (x : L) : (nerve g x : Set α) = {p : α | g p ≤ x} :=
   rfl
+
 /-- Membership criterion for `LowerSet.nerve g x`. -/
 @[simp, grind =] theorem mem_nerve {g : α →o L} {x : L} {p : α} : p ∈ nerve g x ↔ g p ≤ x :=
   Iff.rfl
@@ -601,6 +648,7 @@ theorem nerve_def (g : α →o L) (x : L) :
 /-- Galois connection `Φ_g ⊣ N_g` between `LowerSet.liftSup g` and `LowerSet.nerve g`. -/
 theorem gc_liftSup_nerve (g : α →o L) : GaloisConnection (liftSup g) (nerve g) :=
   fun _ _ ↦ sSup_le_iff.trans Set.forall_mem_image
+
 /-- `LowerSet.liftSup g` extends `g` along principal lower cones `LowerSet.Iic`. -/
 @[simp, grind =] theorem liftSup_Iic (g : α →o L) (p : α) : liftSup g (LowerSet.Iic p) = g p := by
   apply le_antisymm
@@ -633,9 +681,11 @@ def sSupHomOrderIso : (α →o L) ≃o sSupHom (LowerSet α) L where
       rwa [liftSup_Iic, liftSup_Iic] at hp
     · exact sSup_le <| Set.forall_mem_image.mpr fun p hp ↦
         (h p).trans (le_sSup (s := g₂ '' (I : Set α)) ⟨p, hp, rfl⟩)
+
 /-- Explicit evaluation of `LowerSet.sSupHomOrderIso`. -/
 @[simp, grind =] theorem sSupHomOrderIso_apply (g : α →o L) (I : LowerSet α) :
     sSupHomOrderIso g I = liftSup g I := rfl
+
 /-- Explicit evaluation of `LowerSet.sSupHomOrderIso.symm`. -/
 @[simp, grind =] theorem sSupHomOrderIso_symm_apply (Φ : sSupHom (LowerSet α) L) (p : α) :
     sSupHomOrderIso.symm Φ p = Φ (LowerSet.Iic p) := rfl
@@ -650,12 +700,15 @@ variable {α : Type*} [Preorder α] {L : Type*} [CompleteLattice L]
 def iciOrderHom : α →o UpperSet α where
   toFun := UpperSet.Ici
   monotone' _ _ hab := UpperSet.coe_subset_coe.mp (Set.Ici_subset_Ici.mpr hab)
+
 /-- Explicit constructor formula for `UpperSet.iciOrderHom`. -/
 theorem iciOrderHom_def :
     (iciOrderHom : α →o UpperSet α) =
       ⟨UpperSet.Ici, fun _ _ hab ↦ UpperSet.coe_subset_coe.mp (Set.Ici_subset_Ici.mpr hab)⟩ := rfl
+
 /-- Coercion of `UpperSet.iciOrderHom` to a function is `UpperSet.Ici`. -/
 @[simp, grind =] theorem coe_iciOrderHom : ⇑(iciOrderHom : α →o UpperSet α) = UpperSet.Ici := rfl
+
 /-- Evaluation of `UpperSet.iciOrderHom` at `p : α`. -/
 @[simp, grind =] theorem iciOrderHom_apply (p : α) : iciOrderHom p = UpperSet.Ici p := rfl
 
@@ -671,8 +724,10 @@ def liftInf (g : α →o L) : sInfHom (UpperSet α) L where
       fun _ _ ↦ ⟨fun h ↦ le_sInf <| Set.forall_mem_image.mpr fun _ hp ↦ h hp,
         fun h p hp ↦ h.trans (sInf_le ⟨p, hp, rfl⟩)⟩
     simpa only [sInf_image] using hgc.u_sInf
+
 /-- Explicit evaluation formula `liftInf g U = sInf (g '' U)` for `UpperSet.liftInf`. -/
 theorem liftInf_def (g : α →o L) (U : UpperSet α) : liftInf g U = sInf (g '' (U : Set α)) := rfl
+
 /-- Indexed infimum formula for `UpperSet.liftInf g U`. -/
 @[grind =] theorem liftInf_apply (g : α →o L) (U : UpperSet α) :
     liftInf g U = ⨅ p ∈ U, g p := by
@@ -683,12 +738,15 @@ theorem liftInf_def (g : α →o L) (U : UpperSet α) : liftInf g U = sInf (g ''
 def coNerve (g : α →o L) : L →o UpperSet α where
   toFun x := ⟨{p : α | x ≤ g p}, fun _ _ hp₁₂ hp₁ ↦ hp₁.trans (g.monotone hp₁₂)⟩
   monotone' _ _ hxy _ hp := hxy.trans hp
+
 /-- Explicit constructor presentation of `UpperSet.coNerve`. -/
 theorem coNerve_def (g : α →o L) (x : L) :
     coNerve g x = ⟨{p : α | x ≤ g p}, fun _ _ hp₁₂ hp₁ ↦ hp₁.trans (g.monotone hp₁₂)⟩ := rfl
+
 /-- Underlying carrier set of `UpperSet.coNerve`. -/
 @[simp, grind =] theorem coe_coNerve (g : α →o L) (x : L) :
     (coNerve g x : Set α) = {p : α | x ≤ g p} := rfl
+
 /-- Membership criterion for `UpperSet.coNerve g x`. -/
 @[simp, grind =] theorem mem_coNerve {g : α →o L} {x : L} {p : α} :
     p ∈ coNerve g x ↔ x ≤ g p := Iff.rfl
@@ -697,6 +755,7 @@ theorem coNerve_def (g : α →o L) (x : L) :
 theorem gc_coNerve_liftInf (g : α →o L) : GaloisConnection (coNerve g) (liftInf g) :=
   fun _ _ ↦ ⟨fun h ↦ le_sInf <| Set.forall_mem_image.mpr fun _ hp ↦ h hp,
     fun h p hp ↦ h.trans (sInf_le ⟨p, hp, rfl⟩)⟩
+
 /-- `UpperSet.liftInf g` extends `g` along principal upper cones `UpperSet.Ici`. -/
 @[simp, grind =] theorem liftInf_Ici (g : α →o L) (p : α) : liftInf g (UpperSet.Ici p) = g p := by
   apply le_antisymm
@@ -729,9 +788,11 @@ def sInfHomOrderIso : (α →o L) ≃o sInfHom (UpperSet α) L where
       rwa [liftInf_Ici, liftInf_Ici] at hp
     · exact le_sInf <| Set.forall_mem_image.mpr fun p hp ↦
         (sInf_le (s := g₁ '' (U : Set α)) ⟨p, hp, rfl⟩).trans (h p)
+
 /-- Explicit evaluation of `UpperSet.sInfHomOrderIso`. -/
 @[simp, grind =] theorem sInfHomOrderIso_apply (g : α →o L) (U : UpperSet α) :
     sInfHomOrderIso g U = liftInf g U := rfl
+
 /-- Explicit evaluation of `UpperSet.sInfHomOrderIso.symm`. -/
 @[simp, grind =] theorem sInfHomOrderIso_symm_apply (Ψ : sInfHom (UpperSet α) L) (p : α) :
     sInfHomOrderIso.symm Ψ p = Ψ (UpperSet.Ici p) := rfl
@@ -751,10 +812,12 @@ variable {α β : Type*} [Preorder α] [Preorder β]
   rw [← Iic_le, le_himp_iff, ← coe_subset_coe]
   simp only [coe_inf, coe_Iic, Set.subset_def, Set.mem_inter_iff, Set.mem_Iic, SetLike.mem_coe,
     and_imp]
+
 /-- Pointwise formula for `I ⇨ ⊥` in `LowerSet α`. -/
 theorem mem_himp_bot_iff {I : LowerSet α} {x : α} :
     x ∈ I ⇨ ⊥ ↔ ∀ ⦃y : α⦄, y ≤ x → y ∉ I := by
   rw [mem_himp_iff]; simp only [notMem_bot, imp_false]
+
 /-- Pointwise Kripke characterization of the Heyting pseudocomplement `Iᶜ = I ⇨ ⊥` in `LowerSet α`
 (distinct from the set-complement `LowerSet.compl : LowerSet α → UpperSet α`). -/
 @[simp, grind =] theorem mem_compl_iff_forall {I : LowerSet α} {x : α} :
@@ -826,10 +889,12 @@ def comapHeytingHom (f : α →o β) (hf : Relation.Fibration (· ≤ ·) (· �
   map_inf' := map_inf (comap f)
   map_bot' := map_bot (comap f)
   map_himp' := ((comap_heyting_tfae f).out 1 2).mpr hf
+
 /-- Explicit evaluation equation for `LowerSet.comapHeytingHom`. -/
 @[simp, grind =] theorem comapHeytingHom_apply (f : α →o β)
     (hf : Relation.Fibration (· ≤ ·) (· ≤ ·) f) (J : LowerSet β) :
     comapHeytingHom f hf J = comap f J := rfl
+
 /-- `LowerSet.comapHeytingHom` along the identity fibration is the identity `HeytingHom`. -/
 @[simp, grind =] theorem comapHeytingHom_id {γ : Type*} [PartialOrder γ] :
     comapHeytingHom (OrderHom.id : γ →o γ) (fun {_ q} hq ↦ ⟨q, hq, rfl⟩) =
@@ -866,11 +931,14 @@ theorem exists_nontrivial_fibration_comap_himp :
 def finTwoToFinThreeStep : Fin 2 →o Fin 3 where
   toFun i := if i = 0 then 0 else 2
   monotone' := by decide
+
 /-- Explicit evaluation formula for `LowerSet.finTwoToFinThreeStep`. -/
 theorem finTwoToFinThreeStep_def (i : Fin 2) :
     finTwoToFinThreeStep i = if i = 0 then 0 else 2 := rfl
+
 /-- Evaluation of `LowerSet.finTwoToFinThreeStep` at `0`. -/
 @[simp, grind =] theorem finTwoToFinThreeStep_zero : finTwoToFinThreeStep 0 = 0 := rfl
+
 /-- Evaluation of `LowerSet.finTwoToFinThreeStep` at `1`. -/
 @[simp, grind =] theorem finTwoToFinThreeStep_one : finTwoToFinThreeStep 1 = 2 := rfl
 

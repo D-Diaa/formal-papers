@@ -79,7 +79,9 @@ variable {Λ : Type u} {S : Type v} [Zero S]
 
 /-- The `(i, j)` entry of a finitely supported matrix. -/
 def entry (A : FinSuppMatrix Λ S) (i j : Λ) : S := A.toFinsupp (i, j)
+
 theorem entry_def (A : FinSuppMatrix Λ S) (i j : Λ) : A.entry i j = A.toFinsupp (i, j) := rfl
+
 @[simp, grind =] theorem entry_mk (f : (Λ × Λ) →₀ S) (i j : Λ) : (mk f).entry i j = f (i, j) := rfl
 
 /-- Two finitely supported matrices are equal if all their entries coincide. -/
@@ -92,16 +94,22 @@ theorem toFinsupp_injective : Function.Injective (toFinsupp (Λ := Λ) (S := S))
 
 /-- The zero finitely supported matrix. -/
 instance instZero : Zero (FinSuppMatrix Λ S) := ⟨⟨0⟩⟩
+
 /-- Default inhabitant of `FinSuppMatrix Λ S`, given by `0`. -/
 instance instInhabited : Inhabited (FinSuppMatrix Λ S) := ⟨0⟩
+
 @[simp, grind =] theorem toFinsupp_zero : (0 : FinSuppMatrix Λ S).toFinsupp = 0 := rfl
+
 @[simp, grind =] theorem entry_zero (i j : Λ) : (0 : FinSuppMatrix Λ S).entry i j = 0 := rfl
 
 /-- The matrix unit with entry `s` at position `(i, j)` and `0` elsewhere. -/
 noncomputable def single (i j : Λ) (s : S) : FinSuppMatrix Λ S := ⟨Finsupp.single (i, j) s⟩
+
 theorem single_def (i j : Λ) (s : S) : single i j s = ⟨Finsupp.single (i, j) s⟩ := rfl
+
 @[simp, grind =] theorem toFinsupp_single (i j : Λ) (s : S) :
     (single i j s).toFinsupp = Finsupp.single (i, j) s := rfl
+
 @[simp, grind =] theorem entry_single_same (i j : Λ) (s : S) : (single i j s).entry i j = s := by
   simp [entry_def, single_def]
 
@@ -133,12 +141,14 @@ instance instNontrivial [Nonempty Λ] [Nontrivial S] : Nontrivial (FinSuppMatrix
 /-- The finite set of row indices carrying at least one nonzero entry of `A`. -/
 noncomputable def rowSupport (A : FinSuppMatrix Λ S) : Finset Λ :=
   @Finset.image _ _ (Classical.decEq Λ) Prod.fst A.toFinsupp.support
+
 /-- The finite set of column indices carrying at least one nonzero entry of `A`. -/
 noncomputable def colSupport (A : FinSuppMatrix Λ S) : Finset Λ :=
   @Finset.image _ _ (Classical.decEq Λ) Prod.snd A.toFinsupp.support
 
 theorem rowSupport_def [DecidableEq Λ] (A : FinSuppMatrix Λ S) :
     A.rowSupport = A.toFinsupp.support.image Prod.fst := by ext i; simp [rowSupport]
+
 theorem colSupport_def [DecidableEq Λ] (A : FinSuppMatrix Λ S) :
     A.colSupport = A.toFinsupp.support.image Prod.snd := by ext j; simp [colSupport]
 
@@ -167,6 +177,7 @@ theorem entry_eq_zero_of_notMem_colSupport {A : FinSuppMatrix Λ S} {j : Λ}
   by_contra h; exact hj (mem_colSupport_iff.mpr ⟨i, h⟩)
 
 @[simp] theorem rowSupport_zero : (0 : FinSuppMatrix Λ S).rowSupport = ∅ := by ext i; simp
+
 @[simp] theorem colSupport_zero : (0 : FinSuppMatrix Λ S).colSupport = ∅ := by ext j; simp
 
 /-- The row support of `single i j s` is contained in `{i}`. -/
@@ -192,8 +203,10 @@ noncomputable instance instSMulZeroClass : SMulZeroClass R (FinSuppMatrix Λ S) 
 
 @[simp, grind =] theorem toFinsupp_smul (r : R) (A : FinSuppMatrix Λ S) :
     (r • A).toFinsupp = r • A.toFinsupp := rfl
+
 @[simp, grind =] theorem entry_smul (r : R) (A : FinSuppMatrix Λ S) (i j : Λ) :
     (r • A).entry i j = r • A.entry i j := rfl
+
 @[simp] theorem single_smul (r : R) (i j : Λ) (s : S) : single i j (r • s) = r • single i j s :=
   toFinsupp_injective (by simp [single_def, Finsupp.smul_single])
 
@@ -215,8 +228,10 @@ variable {Λ : Type u} {S : Type v} [AddCommMonoid S]
 
 /-- Entrywise addition on `FinSuppMatrix Λ S`. -/
 noncomputable instance instAdd : Add (FinSuppMatrix Λ S) := ⟨fun A B ↦ ⟨A.toFinsupp + B.toFinsupp⟩⟩
+
 @[simp, grind =] theorem toFinsupp_add (A B : FinSuppMatrix Λ S) :
     (A + B).toFinsupp = A.toFinsupp + B.toFinsupp := rfl
+
 @[simp, grind =] theorem entry_add (A B : FinSuppMatrix Λ S) (i j : Λ) :
     (A + B).entry i j = A.entry i j + B.entry i j := rfl
 
@@ -305,15 +320,20 @@ variable {Λ : Type u} {S : Type v} [AddCommGroup S]
 
 /-- Entrywise negation on `FinSuppMatrix Λ S`. -/
 noncomputable instance instNeg : Neg (FinSuppMatrix Λ S) := ⟨fun A ↦ ⟨-A.toFinsupp⟩⟩
+
 /-- Entrywise subtraction on `FinSuppMatrix Λ S`. -/
 noncomputable instance instSub : Sub (FinSuppMatrix Λ S) :=
   ⟨fun A B ↦ ⟨A.toFinsupp - B.toFinsupp⟩⟩
+
 @[simp, grind =] theorem toFinsupp_neg (A : FinSuppMatrix Λ S) : (-A).toFinsupp = -A.toFinsupp :=
   rfl
+
 @[simp, grind =] theorem toFinsupp_sub (A B : FinSuppMatrix Λ S) :
     (A - B).toFinsupp = A.toFinsupp - B.toFinsupp := rfl
+
 @[simp, grind =] theorem entry_neg (A : FinSuppMatrix Λ S) (i j : Λ) :
     (-A).entry i j = -A.entry i j := rfl
+
 @[simp, grind =] theorem entry_sub (A B : FinSuppMatrix Λ S) (i j : Λ) :
     (A - B).entry i j = A.entry i j - B.entry i j := rfl
 
@@ -328,11 +348,14 @@ noncomputable instance instAddCommGroup : AddCommGroup (FinSuppMatrix Λ S) wher
 
 @[simp] theorem single_neg (i j : Λ) (s : S) : single i j (-s) = -single i j s :=
   toFinsupp_injective (by simp [single_def, Finsupp.single_neg])
+
 /-- Matrix unit formation preserves subtraction in the entry value. -/
 theorem single_sub (i j : Λ) (s t : S) : single i j (s - t) = single i j s - single i j t :=
   toFinsupp_injective (by simp [single_def, Finsupp.single_sub])
+
 @[simp] theorem rowSupport_neg (A : FinSuppMatrix Λ S) : (-A).rowSupport = A.rowSupport := by
   ext i; simp
+
 @[simp] theorem colSupport_neg (A : FinSuppMatrix Λ S) : (-A).colSupport = A.colSupport := by
   ext j; simp
 end AddCommGroup
@@ -504,6 +527,7 @@ noncomputable def toMatrixRingEquiv [Fintype Λ] : FinSuppMatrix Λ S ≃+* Matr
 
 @[simp, grind =] theorem toMatrixRingEquiv_apply [Fintype Λ] (A : FinSuppMatrix Λ S) (i j : Λ) :
     toMatrixRingEquiv A i j = A.entry i j := rfl
+
 @[simp, grind =] theorem toMatrixRingEquiv_symm_apply [Fintype Λ] (M : Matrix Λ Λ S) (i j : Λ) :
     (toMatrixRingEquiv.symm M).entry i j = M i j := rfl
 
@@ -517,6 +541,7 @@ noncomputable def toMatrixNonUnitalAlgEquiv (R : Type*) [Semiring R] [Module R S
 @[simp, grind =] theorem toMatrixNonUnitalAlgEquiv_apply {R : Type*} [Semiring R] [Module R S]
     [Fintype Λ] (A : FinSuppMatrix Λ S) (i j : Λ) :
     toMatrixNonUnitalAlgEquiv R A i j = A.entry i j := rfl
+
 @[simp, grind =] theorem toMatrixNonUnitalAlgEquiv_symm_apply {R : Type*} [Semiring R] [Module R S]
     [Fintype Λ] (M : Matrix Λ Λ S) (i j : Λ) :
     ((toMatrixNonUnitalAlgEquiv R).symm M).entry i j = M i j := rfl
@@ -534,6 +559,7 @@ variable {Λ : Type u} {S : Type v} [Semiring S]
 
 /-- The diagonal idempotent projection `∑ i ∈ F, single i i 1` supported on `F : Finset Λ`. -/
 noncomputable def diagProj (F : Finset Λ) : FinSuppMatrix Λ S := ∑ i ∈ F, single i i (1 : S)
+
 theorem diagProj_def (F : Finset Λ) : diagProj (S := S) F = ∑ i ∈ F, single i i (1 : S) := rfl
 
 /-- Entry evaluation of `diagProj F` at `(i, j)`. -/
@@ -760,7 +786,9 @@ variable {Γ : Type w} {Λ : Γ → Type u} {S : Γ → Type v} [∀ γ, Zero (S
 
 /-- The `γ`-th matrix component of an element of `DirectSumFinSupp Γ Λ S`. -/
 def component (x : DirectSumFinSupp Γ Λ S) (γ : Γ) : FinSuppMatrix (Λ γ) (S γ) := x.toDFinsupp γ
+
 theorem component_def (x : DirectSumFinSupp Γ Λ S) (γ : Γ) : x.component γ = x.toDFinsupp γ := rfl
+
 @[simp, grind =] theorem component_mk (f : Π₀ γ : Γ, FinSuppMatrix (Λ γ) (S γ)) (γ : Γ) :
     (mk f).component γ = f γ := rfl
 
@@ -774,9 +802,12 @@ theorem toDFinsupp_injective : Function.Injective (toDFinsupp (Γ := Γ) (Λ := 
 
 /-- The zero element of `DirectSumFinSupp Γ Λ S`. -/
 instance instZero : Zero (DirectSumFinSupp Γ Λ S) := ⟨⟨0⟩⟩
+
 /-- Default inhabitant of `DirectSumFinSupp Γ Λ S`, given by `0`. -/
 instance instInhabited : Inhabited (DirectSumFinSupp Γ Λ S) := ⟨0⟩
+
 @[simp, grind =] theorem toDFinsupp_zero : (0 : DirectSumFinSupp Γ Λ S).toDFinsupp = 0 := rfl
+
 @[simp, grind =] theorem component_zero (γ : Γ) : (0 : DirectSumFinSupp Γ Λ S).component γ = 0 :=
   rfl
 
@@ -809,6 +840,7 @@ noncomputable instance instSMulZeroClass : SMulZeroClass R (DirectSumFinSupp Γ 
 
 @[simp, grind =] theorem toDFinsupp_smul (r : R) (x : DirectSumFinSupp Γ Λ S) :
     (r • x).toDFinsupp = r • x.toDFinsupp := rfl
+
 @[simp, grind =] theorem component_smul (r : R) (x : DirectSumFinSupp Γ Λ S) (γ : Γ) :
     (r • x).component γ = r • x.component γ := rfl
 end SMul
@@ -819,8 +851,10 @@ variable {Γ : Type w} {Λ : Γ → Type u} {S : Γ → Type v} [∀ γ, AddComm
 /-- Coordinatewise addition on `DirectSumFinSupp Γ Λ S`. -/
 noncomputable instance instAdd : Add (DirectSumFinSupp Γ Λ S) :=
   ⟨fun x y ↦ ⟨x.toDFinsupp + y.toDFinsupp⟩⟩
+
 @[simp, grind =] theorem toDFinsupp_add (x y : DirectSumFinSupp Γ Λ S) :
     (x + y).toDFinsupp = x.toDFinsupp + y.toDFinsupp := rfl
+
 @[simp, grind =] theorem component_add (x y : DirectSumFinSupp Γ Λ S) (γ : Γ) :
     (x + y).component γ = x.component γ + y.component γ := rfl
 
@@ -858,11 +892,14 @@ variable {Γ : Type w} {Λ : Γ → Type u} {S : Γ → Type v} [∀ γ, AddComm
 
 /-- Coordinatewise negation on `DirectSumFinSupp Γ Λ S`. -/
 noncomputable instance instNeg : Neg (DirectSumFinSupp Γ Λ S) := ⟨fun x ↦ ⟨-x.toDFinsupp⟩⟩
+
 /-- Coordinatewise subtraction on `DirectSumFinSupp Γ Λ S`. -/
 noncomputable instance instSub : Sub (DirectSumFinSupp Γ Λ S) :=
   ⟨fun x y ↦ ⟨x.toDFinsupp - y.toDFinsupp⟩⟩
+
 @[simp, grind =] theorem component_neg (x : DirectSumFinSupp Γ Λ S) (γ : Γ) :
     (-x).component γ = -x.component γ := rfl
+
 @[simp, grind =] theorem component_sub (x y : DirectSumFinSupp Γ Λ S) (γ : Γ) :
     (x - y).component γ = x.component γ - y.component γ := rfl
 
@@ -1036,6 +1073,7 @@ noncomputable def ofAlgHom (R : Type*) [Semiring R] [∀ γ, Module R (S γ)] (�
 
 theorem ofAlgHom_def (R : Type*) [Semiring R] [∀ γ, Module R (S γ)] (γ : Γ)
     (A : FinSuppMatrix (Λ γ) (S γ)) : ofAlgHom R γ A = of γ A := rfl
+
 @[simp, grind =] theorem coe_ofAlgHom (R : Type*) [Semiring R] [∀ γ, Module R (S γ)] (γ : Γ) :
     ⇑(ofAlgHom (Γ := Γ) (Λ := Λ) (S := S) R γ) = of γ := rfl
 end NonUnitalSemiring
@@ -1144,6 +1182,7 @@ noncomputable def principalLeftIdeal (a : DirectSumFinSupp Γ Λ S) :
 
 theorem principalLeftIdeal_def (a : DirectSumFinSupp Γ Λ S) :
     (principalLeftIdeal a : Set (DirectSumFinSupp Γ Λ S)) = {x | ∃ r, r * a = x} := rfl
+
 @[simp, grind =] theorem mem_principalLeftIdeal_iff {a x : DirectSumFinSupp Γ Λ S} :
     x ∈ principalLeftIdeal a ↔ ∃ r, r * a = x := Iff.rfl
 

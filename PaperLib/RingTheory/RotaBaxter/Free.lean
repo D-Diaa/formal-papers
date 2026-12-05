@@ -133,22 +133,28 @@ variable {R : Type u} [CommRing R] {w : R} {A : Type v} [Ring A] [Algebra R A]
 
 /-- Additive zero `0` in `FreeRotaBaxterAlgebra R w A`. -/
 instance instZero : Zero (FreeRotaBaxterAlgebra R w A) := ⟨Quot.mk (Rel R w A) .zero⟩
+
 /-- Multiplicative unit `1` in `FreeRotaBaxterAlgebra R w A`. -/
 instance instOne : One (FreeRotaBaxterAlgebra R w A) := ⟨Quot.mk (Rel R w A) .one⟩
+
 /-- Addition in `FreeRotaBaxterAlgebra R w A`. -/
 instance instAdd : Add (FreeRotaBaxterAlgebra R w A) :=
   ⟨Quot.map₂ PreTerm.add (fun _ _ _ h ↦ Rel.add_congr (.refl _) h)
     (fun _ _ _ h ↦ Rel.add_congr h (.refl _))⟩
+
 /-- Negation in `FreeRotaBaxterAlgebra R w A`. -/
 instance instNeg : Neg (FreeRotaBaxterAlgebra R w A) :=
   ⟨Quot.map PreTerm.neg fun _ _ ↦ Rel.neg_congr⟩
+
 /-- Multiplication in `FreeRotaBaxterAlgebra R w A`. -/
 instance instMul : Mul (FreeRotaBaxterAlgebra R w A) :=
   ⟨Quot.map₂ PreTerm.mul (fun _ _ _ h ↦ Rel.mul_congr (.refl _) h)
     (fun _ _ _ h ↦ Rel.mul_congr h (.refl _))⟩
+
 /-- `R`-scalar multiplication on `FreeRotaBaxterAlgebra R w A`. -/
 instance instSMul : SMul R (FreeRotaBaxterAlgebra R w A) :=
   ⟨fun r ↦ Quot.map (PreTerm.smul r) fun _ _ ↦ Rel.smul_congr r⟩
+
 /-- Default inhabitant `0` of `FreeRotaBaxterAlgebra R w A`. -/
 instance instInhabited : Inhabited (FreeRotaBaxterAlgebra R w A) := ⟨0⟩
 
@@ -285,8 +291,10 @@ def op : RotaBaxterOperator w (FreeRotaBaxterAlgebra R w A) :=
 
 variable (R w A) in
 lemma op_def : op R w A = ⟨opLinearMap R w A, isRotaBaxterOperator_opLinearMap R w A⟩ := rfl
+
 variable (R w A) in
 @[grind =] lemma toLinearMap_op : (op R w A).toLinearMap = opLinearMap R w A := rfl
+
 @[grind =]
 lemma op_apply_eq_opLinearMap (x : FreeRotaBaxterAlgebra R w A) :
     op R w A x = opLinearMap R w A x := rfl
@@ -445,13 +453,16 @@ lemma liftEquiv_def (P_B : RotaBaxterOperator w B) :
         left_inv := fun g ↦ Subtype.ext <|
           ((eq_lift_iff P_B (g.1.comp (ι R w A)) g.1 g.2).mpr rfl).symm
         right_inv := fun f ↦ lift_ι P_B f } := rfl
+
 @[simp, grind =]
 lemma liftEquiv_apply (P_B : RotaBaxterOperator w B)
     (g : { g : FreeRotaBaxterAlgebra R w A →ₐ[R] B //
       IsRotaBaxterHom (op R w A).toLinearMap P_B.toLinearMap g.toLinearMap }) :
     liftEquiv P_B g = g.1.comp (ι R w A) := rfl
+
 @[simp, grind =] theorem liftEquiv_symm_apply (P_B : RotaBaxterOperator w B) (f : A →ₐ[R] B) :
     (liftEquiv P_B).symm f = ⟨lift P_B f, isRotaBaxterHom_lift P_B f⟩ := rfl
+
 @[simp, grind =] theorem liftEquiv_symm_coe (P_B : RotaBaxterOperator w B) (f : A →ₐ[R] B) :
     ((liftEquiv P_B).symm f).1 = lift P_B f := rfl
 
@@ -470,6 +481,7 @@ theorem ι_injective : Function.Injective (ι R w A) :=
 
 @[simp, grind =] theorem ι_inj {a₁ a₂ : A} : ι R w A a₁ = ι R w A a₂ ↔ a₁ = a₂ :=
   ι_injective.eq_iff
+
 @[simp, grind =] theorem ι_eq_zero_iff {a : A} : ι R w A a = 0 ↔ a = 0 := by
   rw [← map_zero (ι R w A), ι_inj]
 
@@ -484,10 +496,13 @@ def map (f : A →ₐ[R] B) : FreeRotaBaxterAlgebra R w A →ₐ[R] FreeRotaBaxt
 
 variable (w) in
 lemma map_def (f : A →ₐ[R] B) : map w f = lift (op R w B) ((ι R w B).comp f) := rfl
+
 @[simp, grind =] theorem map_comp_ι (f : A →ₐ[R] B) :
     (map w f).comp (ι R w A) = (ι R w B).comp f := lift_ι (op R w B) ((ι R w B).comp f)
+
 @[simp, grind =] theorem map_ι_apply (f : A →ₐ[R] B) (a : A) :
     map w f (ι R w A a) = ι R w B (f a) := lift_ι_apply (op R w B) ((ι R w B).comp f) a
+
 @[simp, grind =] theorem map_op_apply (f : A →ₐ[R] B) (x : FreeRotaBaxterAlgebra R w A) :
     map w f (op R w A x) = op R w B (map w f x) := lift_op_apply (op R w B) ((ι R w B).comp f) x
 
@@ -517,10 +532,13 @@ def augLift (ε_A : A →ₐ[R] R) : FreeRotaBaxterAlgebra R w A →ₐ[R] R :=
 variable (w) in
 lemma augLift_def (ε_A : A →ₐ[R] R) :
     augLift w ε_A = lift (0 : RotaBaxterOperator w R) ε_A := rfl
+
 @[simp, grind =] theorem augLift_comp_ι (ε_A : A →ₐ[R] R) :
     (augLift w ε_A).comp (ι R w A) = ε_A := lift_ι (0 : RotaBaxterOperator w R) ε_A
+
 @[simp, grind =] theorem augLift_ι_apply (ε_A : A →ₐ[R] R) (a : A) :
     augLift w ε_A (ι R w A a) = ε_A a := lift_ι_apply (0 : RotaBaxterOperator w R) ε_A a
+
 @[simp, grind =] theorem augLift_op_apply (ε_A : A →ₐ[R] R) (x : FreeRotaBaxterAlgebra R w A) :
     augLift w ε_A (op R w A x) = 0 := lift_op_apply (0 : RotaBaxterOperator w R) ε_A x
 
@@ -549,9 +567,12 @@ def unitIterate (P : A →ₗ[R] A) : ℕ → A
 
 lemma unitIterate_def (P : A →ₗ[R] A) (n : ℕ) :
     unitIterate P n = match n with | 0 => 1 | n + 1 => P (unitIterate P n) := by cases n <;> rfl
+
 @[simp, grind =] lemma unitIterate_zero (P : A →ₗ[R] A) : unitIterate P 0 = 1 := rfl
+
 @[simp, grind =] lemma unitIterate_succ (P : A →ₗ[R] A) (n : ℕ) :
     unitIterate P (n + 1) = P (unitIterate P n) := rfl
+
 @[grind =] lemma unitIterate_one (P : A →ₗ[R] A) : unitIterate P 1 = P 1 := rfl
 
 /-- Agreement of `RotaBaxter.unitIterate` with endomorphism powers `(P ^ n) 1`. -/
@@ -611,10 +632,13 @@ def unitIterate (P : RotaBaxterOperator w A) (n : ℕ) : A := RotaBaxter.unitIte
 
 lemma unitIterate_def (P : RotaBaxterOperator w A) (n : ℕ) :
     P.unitIterate n = RotaBaxter.unitIterate P.toLinearMap n := rfl
+
 @[simp, grind =] lemma unitIterate_zero (P : RotaBaxterOperator w A) : P.unitIterate 0 = 1 := rfl
+
 @[simp, grind =]
 lemma unitIterate_succ (P : RotaBaxterOperator w A) (n : ℕ) :
     P.unitIterate (n + 1) = P (P.unitIterate n) := rfl
+
 @[grind =] lemma unitIterate_one (P : RotaBaxterOperator w A) : P.unitIterate 1 = P 1 := rfl
 
 /-- Agreement of `RotaBaxterOperator.unitIterate` with `(P.toLinearMap ^ n) 1`. -/
@@ -870,44 +894,53 @@ namespace RotaBaxterOperator
 theorem apply_one_mul_unitIterate (P : RotaBaxterOperator w A) (n : ℕ) :
     P 1 * P.unitIterate n = (n + 1) • P.unitIterate (n + 1) + n • (w • P.unitIterate n) :=
   P.isRotaBaxterOperator.apply_one_mul_unitIterate n
+
 /-- Bundled right Baxter–Guo unit-iterate recurrence for a `RotaBaxterOperator`. -/
 theorem unitIterate_mul_apply_one (P : RotaBaxterOperator w A) (n : ℕ) :
     P.unitIterate n * P 1 = (n + 1) • P.unitIterate (n + 1) + n • (w • P.unitIterate n) :=
   P.isRotaBaxterOperator.unitIterate_mul_apply_one n
+
 /-- Bundled commutativity of $P(1)$ with `P.unitIterate n`. -/
 theorem commute_apply_one_unitIterate (P : RotaBaxterOperator w A) (n : ℕ) :
     Commute (P 1) (P.unitIterate n) := P.isRotaBaxterOperator.commute_apply_one_unitIterate n
+
 /-- Bundled mutual commutativity of `P.unitIterate m` and `P.unitIterate n`. -/
 theorem commute_unitIterate (P : RotaBaxterOperator w A) (m n : ℕ) :
     Commute (P.unitIterate m) (P.unitIterate n) := P.isRotaBaxterOperator.commute_unitIterate m n
+
 /-- Bundled Stirling number of the second kind expansion for $(P(1))^n$. -/
 theorem apply_one_pow_eq_sum_stirlingSecond (P : RotaBaxterOperator w A) (n : ℕ) :
     (P 1) ^ n = ∑ k ∈ Finset.range (n + 1),
       (k.factorial * Nat.stirlingSecond n k) • (w ^ (n - k) • P.unitIterate k) :=
   P.isRotaBaxterOperator.apply_one_pow_eq_sum_stirlingSecond n
+
 /-- Bundled positive-index `Finset.Icc 1 n` Stirling second kind expansion for $1 \le n$. -/
 theorem apply_one_pow_eq_sum_Icc_stirlingSecond
     (P : RotaBaxterOperator w A) {n : ℕ} (hn : 1 ≤ n) :
     (P 1) ^ n = ∑ k ∈ Finset.Icc 1 n,
       (k.factorial * Nat.stirlingSecond n k) • (w ^ (n - k) • P.unitIterate k) :=
   P.isRotaBaxterOperator.apply_one_pow_eq_sum_Icc_stirlingSecond hn
+
 /-- Bundled falling-factorial polynomial identity for `P.unitIterate n`. -/
 theorem factorial_nsmul_unitIterate_eq_aeval_prod (P : RotaBaxterOperator w A) (n : ℕ) :
     n.factorial • P.unitIterate n =
       Polynomial.aeval (P 1)
         (∏ j ∈ Finset.range n, (Polynomial.X - Polynomial.C ((j : R) * w))) :=
   P.isRotaBaxterOperator.factorial_nsmul_unitIterate_eq_aeval_prod n
+
 /-- Bundled falling-factorial product identity for `P.unitIterate n` in a commutative ring. -/
 theorem factorial_nsmul_unitIterate_eq_prod {B : Type*} [CommRing B] [Algebra R B]
     (P : RotaBaxterOperator w B) (n : ℕ) :
     n.factorial • P.unitIterate n = ∏ j ∈ Finset.range n, (P 1 - ((j : R) * w) • (1 : B)) :=
   P.isRotaBaxterOperator.factorial_nsmul_unitIterate_eq_prod n
+
 /-- Bundled signed Stirling number of the first kind expansion for $n!\, P^n(1)$. -/
 theorem factorial_nsmul_unitIterate_eq_sum_signedStirlingFirst
     (P : RotaBaxterOperator w A) (n : ℕ) :
     n.factorial • P.unitIterate n =
       ∑ k ∈ Finset.range (n + 1), Nat.signedStirlingFirst n k • (w ^ (n - k) • (P 1) ^ k) :=
   P.isRotaBaxterOperator.factorial_nsmul_unitIterate_eq_sum_signedStirlingFirst n
+
 /-- Bundled positive-index `Finset.Icc 1 n` signed Stirling first kind expansion for $1 \le n$. -/
 theorem factorial_nsmul_unitIterate_eq_sum_Icc_signedStirlingFirst
     (P : RotaBaxterOperator w A) {n : ℕ} (hn : 1 ≤ n) :

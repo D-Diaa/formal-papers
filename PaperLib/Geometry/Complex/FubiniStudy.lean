@@ -63,15 +63,22 @@ local notation "C3" => ℂ × ℂ × ℂ
 def toProd : AffineFubiniStudy3 ≃ C3 := Equiv.refl _
 
 instance : TopologicalSpace AffineFubiniStudy3 := inferInstanceAs (TopologicalSpace C3)
+
 instance : T2Space AffineFubiniStudy3 := inferInstanceAs (T2Space C3)
+
 instance : ChartedSpace C3 AffineFubiniStudy3 := inferInstanceAs (ChartedSpace C3 C3)
+
 instance : IsManifold 𝓘(ℝ, C3) ∞ AffineFubiniStudy3 :=
   inferInstanceAs (IsManifold 𝓘(ℝ, C3) ∞ C3)
+
 instance : Zero AffineFubiniStudy3 := ⟨toProd.symm 0⟩
+
 instance : Inhabited AffineFubiniStudy3 := ⟨0⟩
+
 instance : Nontrivial AffineFubiniStudy3 := inferInstanceAs (Nontrivial C3)
 
 @[simp, grind =] theorem toProd_zero : toProd 0 = 0 := by rfl
+
 @[simp, grind =] theorem toProd_symm_zero : toProd.symm 0 = 0 := by rfl
 
 /-- The Fubini–Study denominator `r2 z = 1 + |z₁|² + |z₂|² + |z₃|²`. -/
@@ -109,6 +116,7 @@ theorem hinner_def (u v : C3) :
       u.1 * starRingEnd ℂ v.1 + u.2.1 * starRingEnd ℂ v.2.1 + u.2.2 * starRingEnd ℂ v.2.2 := rfl
 
 @[simp, grind =] theorem hinner_zero_left (v : C3) : hinner 0 v = 0 := by simp [hinner_def]
+
 @[simp, grind =] theorem hinner_zero_right (u : C3) : hinner u 0 = 0 := by simp [hinner_def]
 
 /-- Conjugate symmetry `conj (hinner u v) = hinner v u`. -/
@@ -186,16 +194,21 @@ theorem conj_fsHerm (z u v : C3) : starRingEnd ℂ (fsHerm z u v) = fsHerm z v u
 private theorem fsHerm_add_left (z u₁ u₂ v : C3) :
     fsHerm z (u₁ + u₂) v = fsHerm z u₁ v + fsHerm z u₂ v := by
   simp only [fsHerm_def, hinner_add_left]; ring
+
 private theorem fsHerm_add_right (z u v₁ v₂ : C3) :
     fsHerm z u (v₁ + v₂) = fsHerm z u v₁ + fsHerm z u v₂ := by
   simp only [fsHerm_def, hinner_add_right]; ring
+
 private theorem fsHerm_smul_left (z : C3) (c : ℂ) (u v : C3) :
     fsHerm z (c • u) v = c * fsHerm z u v := by simp only [fsHerm_def, hinner_smul_left]; ring
+
 private theorem fsHerm_smul_right (z u : C3) (c : ℂ) (v : C3) :
     fsHerm z u (c • v) = starRingEnd ℂ c * fsHerm z u v := by
   simp only [fsHerm_def, hinner_smul_right]; ring
+
 private theorem fsHerm_neg_left (z u v : C3) : fsHerm z (-u) v = -fsHerm z u v := by
   simpa using fsHerm_smul_left z (-1) u v
+
 private theorem fsHerm_neg_right (z u v : C3) : fsHerm z u (-v) = -fsHerm z u v := by
   simpa using fsHerm_smul_right z u (-1) v
 
@@ -240,28 +253,36 @@ theorem fsMetric_self_ge (z u : C3) :
 /-! ### Smooth Fubini–Study Riemannian Metric -/
 
 private def c1L : C3 →L[ℝ] ℂ := ContinuousLinearMap.fst ℝ ℂ (ℂ × ℂ)
+
 private def c2L : C3 →L[ℝ] ℂ :=
   (ContinuousLinearMap.fst ℝ ℂ ℂ).comp (ContinuousLinearMap.snd ℝ ℂ (ℂ × ℂ))
+
 private def c3L : C3 →L[ℝ] ℂ :=
   (ContinuousLinearMap.snd ℝ ℂ ℂ).comp (ContinuousLinearMap.snd ℝ ℂ (ℂ × ℂ))
+
 private def reL : Fin 3 → C3 →L[ℝ] ℝ
   | 0 => Complex.reCLM.comp c1L
   | 1 => Complex.reCLM.comp c2L
   | 2 => Complex.reCLM.comp c3L
+
 private def imL : Fin 3 → C3 →L[ℝ] ℝ
   | 0 => Complex.imCLM.comp c1L
   | 1 => Complex.imCLM.comp c2L
   | 2 => Complex.imCLM.comp c3L
+
 private def euclidForm : C3 →L[ℝ] C3 →L[ℝ] ℝ :=
   (reL 0).smulRight (reL 0) + (imL 0).smulRight (imL 0) +
   (reL 1).smulRight (reL 1) + (imL 1).smulRight (imL 1) +
   (reL 2).smulRight (reL 2) + (imL 2).smulRight (imL 2)
+
 private def projReL (z : C3) : C3 →L[ℝ] ℝ :=
   z.1.re • reL 0 + z.1.im • imL 0 + z.2.1.re • reL 1 + z.2.1.im • imL 1 +
     z.2.2.re • reL 2 + z.2.2.im • imL 2
+
 private def projImL (z : C3) : C3 →L[ℝ] ℝ :=
   z.1.re • imL 0 - z.1.im • reL 0 + z.2.1.re • imL 1 - z.2.1.im • reL 1 +
     z.2.2.re • imL 2 - z.2.2.im • reL 2
+
 private def fsForm (z : C3) : C3 →L[ℝ] C3 →L[ℝ] ℝ :=
   (r2 z)⁻¹ • euclidForm - ((r2 z) ^ 2)⁻¹ •
     ((projReL z).smulRight (projReL z) + (projImL z).smulRight (projImL z))
@@ -387,6 +408,7 @@ private theorem hasFDerivAt_hinner_left (v z : C3) :
   have h (f : C3 →L[ℝ] ℂ) (c : ℂ) : HasFDerivAt (fun q : C3 ↦ f q * c) (c • f) z := by
     convert f.hasFDerivAt.mul_const c using 1
   exact ((h c1L _).add (h c2L _)).add (h c3L _)
+
 private theorem hasFDerivAt_hinner_right (u z : C3) :
     HasFDerivAt (fun q : C3 ↦ hinner u q)
       (u.1 • (Complex.conjCLE.toContinuousLinearMap.comp c1L) +
@@ -395,16 +417,19 @@ private theorem hasFDerivAt_hinner_right (u z : C3) :
   (((Complex.conjCLE.toContinuousLinearMap.comp c1L).hasFDerivAt.const_mul u.1).add
     ((Complex.conjCLE.toContinuousLinearMap.comp c2L).hasFDerivAt.const_mul u.2.1)).add
     ((Complex.conjCLE.toContinuousLinearMap.comp c3L).hasFDerivAt.const_mul u.2.2)
+
 private theorem fderiv_hinner_left_apply (v z w : C3) :
     fderiv ℝ (fun q : C3 ↦ hinner q v) z w = hinner w v := by
   rw [(hasFDerivAt_hinner_left v z).fderiv]
   simp only [add_apply, smul_apply, c1L, c2L, c3L, ContinuousLinearMap.coe_fst',
     ContinuousLinearMap.coe_snd', ContinuousLinearMap.comp_apply, smul_eq_mul, hinner_def]; ring
+
 private theorem fderiv_hinner_right_apply (u z w : C3) :
     fderiv ℝ (fun q : C3 ↦ hinner u q) z w = hinner u w := by
   rw [(hasFDerivAt_hinner_right u z).fderiv]
   simp only [add_apply, smul_apply, c1L, c2L, c3L, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul, hinner_def]; rfl
+
 private theorem hasFDerivAt_mul_conj (f g : C3 →L[ℝ] ℂ) (z : C3) :
     HasFDerivAt (fun q : C3 ↦ f q * starRingEnd ℂ (g q))
       (starRingEnd ℂ (g z) • f + f z • (Complex.conjCLE.toContinuousLinearMap.comp g)) z := by
@@ -414,6 +439,7 @@ private theorem hasFDerivAt_mul_conj (f g : C3 →L[ℝ] ℂ) (z : C3) :
   simp only [add_apply, smul_apply, ContinuousLinearMap.comp_apply, smul_eq_mul]
   change f z * starRingEnd ℂ (g w) + starRingEnd ℂ (g z) * f w =
     starRingEnd ℂ (g z) * f w + f z * starRingEnd ℂ (g w); ring
+
 private theorem hasFDerivAt_r2_complex (z : C3) :
     HasFDerivAt (fun q : C3 ↦ (r2 q : ℂ))
       ((starRingEnd ℂ z.1 • c1L + starRingEnd ℂ z.2.1 • c2L + starRingEnd ℂ z.2.2 • c3L) +
@@ -430,6 +456,7 @@ private theorem hasFDerivAt_r2_complex (z : C3) :
   refine hsum.congr_fderiv (ContinuousLinearMap.ext fun w ↦ ?_)
   simp only [add_apply, smul_apply, zero_add, ContinuousLinearMap.comp_apply, c1L, c2L, c3L,
     ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]; ring
+
 private theorem fderiv_r2_complex_apply (z w : C3) :
     fderiv ℝ (fun q : C3 ↦ (r2 q : ℂ)) z w = hinner w z + hinner z w := by
   rw [(hasFDerivAt_r2_complex z).fderiv]
@@ -437,6 +464,7 @@ private theorem fderiv_r2_complex_apply (z w : C3) :
     ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul, hinner_def]
   change starRingEnd ℂ z.1 * w.1 + starRingEnd ℂ z.2.1 * w.2.1 + starRingEnd ℂ z.2.2 * w.2.2 +
     (z.1 * starRingEnd ℂ w.1 + z.2.1 * starRingEnd ℂ w.2.1 + z.2.2 * starRingEnd ℂ w.2.2) = _; ring
+
 private theorem hasFDerivAt_r2_inv_complex (z : C3) :
     HasFDerivAt (fun q : C3 ↦ (r2 q : ℂ)⁻¹)
       ((-(r2 z : ℂ) ^ 2)⁻¹ • fderiv ℝ (fun q : C3 ↦ (r2 q : ℂ)) z) z := by
@@ -447,11 +475,13 @@ private theorem hasFDerivAt_r2_inv_complex (z : C3) :
   refine hcomp.congr_fderiv (ContinuousLinearMap.ext fun w ↦ ?_)
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
     ContinuousLinearMap.toSpanSingleton_apply, smul_apply, smul_eq_mul]; ring
+
 private theorem fderiv_r2_inv_complex_apply (z w : C3) :
     fderiv ℝ (fun q : C3 ↦ (r2 q : ℂ)⁻¹) z w =
       -((r2 z : ℂ) ^ 2)⁻¹ * (hinner w z + hinner z w) := by
   rw [(hasFDerivAt_r2_inv_complex z).fderiv]
   simp only [smul_apply, fderiv_r2_complex_apply, smul_eq_mul]; ring
+
 private theorem hasFDerivAt_r2_sq_inv_complex (z : C3) :
     HasFDerivAt (fun q : C3 ↦ ((r2 q : ℂ) ^ 2)⁻¹)
       ((-2 * ((r2 z : ℂ) ^ 3)⁻¹) • fderiv ℝ (fun q : C3 ↦ (r2 q : ℂ)) z) z := by
@@ -559,16 +589,19 @@ theorem leviCivitaConnection_const_apply (z : AffineFubiniStudy3) (u v : C3) :
 
 private def constVec (v : C3) : Π q : AffineFubiniStudy3, TangentSpace 𝓘(ℝ, C3) q :=
   fun q ↦ (tangentSpaceCastModel 𝓘(ℝ, C3) q).symm v
+
 private theorem contMDiff_of_coord {f : C3 → C3} (hf : ContDiff ℝ ∞ f) :
     ContMDiff 𝓘(ℝ, C3) (𝓘(ℝ, C3).prod 𝓘(ℝ, C3)) ∞
       (fun q : AffineFubiniStudy3 ↦
         (⟨q, (tangentSpaceCastModel 𝓘(ℝ, C3) q).symm (f (toProd q))⟩ :
           TangentBundle 𝓘(ℝ, C3) AffineFubiniStudy3)) :=
   (contMDiff_vectorSpace_iff_contDiff (𝕜 := ℝ) (n := ∞) (V := f)).2 hf
+
 private theorem contMDiff_constVec (v : C3) : ContMDiff 𝓘(ℝ, C3) (𝓘(ℝ, C3).prod 𝓘(ℝ, C3)) ∞
     (fun q : AffineFubiniStudy3 ↦
       (⟨q, constVec v q⟩ : TangentBundle 𝓘(ℝ, C3) AffineFubiniStudy3)) :=
   contMDiff_of_coord contDiff_const
+
 private def fsJ (z : AffineFubiniStudy3) :
     TangentSpace 𝓘(ℝ, C3) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, C3) z where
   toFun w := (tangentSpaceCastModel 𝓘(ℝ, C3) z).symm
@@ -581,13 +614,16 @@ private def fsJ (z : AffineFubiniStudy3) :
     rw [← map_smul]
     exact congrArg (tangentSpaceCastModel 𝓘(ℝ, C3) z).symm
       (smul_comm Complex.I c (tangentSpaceCastModel 𝓘(ℝ, C3) z w))
+
 private theorem fsJ_cast (z : AffineFubiniStudy3) (w : TangentSpace 𝓘(ℝ, C3) z) :
     tangentSpaceCastModel 𝓘(ℝ, C3) z (fsJ z w) =
       Complex.I • tangentSpaceCastModel 𝓘(ℝ, C3) z w :=
   ContinuousLinearEquiv.apply_symm_apply _ _
+
 private theorem inner_fsJ_left_eq_im (z u v : C3) :
     fsMetric z (Complex.I • u) v = -(fsHerm z u v).im := by
   rw [fsMetric_def, fsHerm_smul_left, Complex.mul_re, Complex.I_re, Complex.I_im]; ring
+
 private theorem complex_smul_eq_real_smul_add (c : ℂ) (u : C3) :
     c • u = c.re • u + c.im • (Complex.I • u) := by
   have hre : c = (c.re : ℂ) + (c.im : ℂ) * Complex.I := (Complex.re_add_im c).symm
@@ -790,33 +826,40 @@ theorem scalarCurvature_eq (z : AffineFubiniStudy3) :
 private def fsUCoord (z : C3) : C3 :=
   (1 + z.1 * starRingEnd ℂ z.1, -starRingEnd ℂ z.2.2 + z.2.1 * starRingEnd ℂ z.1,
     starRingEnd ℂ z.2.1 + z.2.2 * starRingEnd ℂ z.1)
+
 private def fsGCoord (z u : C3) : C3 :=
   (-z.1 * starRingEnd ℂ u.1, starRingEnd ℂ u.2.2 - z.2.1 * starRingEnd ℂ u.1,
     -starRingEnd ℂ u.2.1 - z.2.2 * starRingEnd ℂ u.1) + ((r2 z : ℂ)⁻¹ * hinner z u) • fsUCoord z
+
 private theorem fsGCoord_add (z u₁ u₂ : C3) :
     fsGCoord z (u₁ + u₂) = fsGCoord z u₁ + fsGCoord z u₂ := by
   simp only [fsGCoord, hinner_add_right, map_add, Prod.fst_add, Prod.snd_add, mul_add, add_smul]
   ext <;> simp <;> ring
+
 private theorem fsGCoord_real_smul (z : C3) (c : ℝ) (u : C3) :
     fsGCoord z (c • u) = c • fsGCoord z u := by
   have hc : starRingEnd ℂ (c : ℂ) = (c : ℂ) := Complex.conj_ofReal c
   simp only [fsGCoord, hinner_real_smul_right]
   ext <;> simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, Complex.real_smul,
     smul_eq_mul, map_mul, hc] <;> ring
+
 private theorem fsGCoord_I_smul (z u : C3) :
     fsGCoord z (Complex.I • u) = -Complex.I • fsGCoord z u := by
   simp only [fsGCoord, hinner_smul_right, Complex.conj_I]; ext <;> simp [map_mul] <;> ring
+
 private theorem fsHerm_U_U (z : C3) : fsHerm z (fsUCoord z) (fsUCoord z) = 1 := by
   have hr : (r2 z : ℂ) ≠ 0 := r2_complex_ne_zero z
   rw [fsHerm_def, hinner_def, hinner_def, hinner_def, fsUCoord]
   simp only [map_add, map_neg, map_mul, map_one, Complex.conj_conj]
   field_simp [hr]; rw [r2_complex_eq z]; ring
+
 private theorem fsGCoord_U (z : C3) : fsGCoord z (fsUCoord z) = 0 := by
   have hr : (r2 z : ℂ) ≠ 0 := r2_complex_ne_zero z
   rw [fsGCoord, hinner_def, fsUCoord]
   ext <;> simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, Prod.fst_zero,
     Prod.snd_zero, smul_eq_mul, map_add, map_neg, map_mul, map_one, Complex.conj_conj] <;>
     field_simp [hr] <;> rw [r2_complex_eq z] <;> ring
+
 private theorem fsGCoord_sq (z u : C3) :
     fsGCoord z (fsGCoord z u) = -u + fsHerm z u (fsUCoord z) • fsUCoord z := by
   have hr : (r2 z : ℂ) ≠ 0 := r2_complex_ne_zero z
@@ -824,6 +867,7 @@ private theorem fsGCoord_sq (z u : C3) :
   ext <;> simp only [Prod.fst_add, Prod.snd_add, Prod.fst_neg, Prod.snd_neg, Prod.smul_fst,
     Prod.smul_snd, smul_eq_mul, map_add, map_sub, map_neg, map_mul, map_inv₀, map_one,
     Complex.conj_ofReal, Complex.conj_conj] <;> field_simp [hr] <;> rw [r2_complex_eq z] <;> ring
+
 private theorem fsMetric_G_right (z u v : C3) :
     fsMetric z u (fsGCoord z v) = -fsMetric z (fsGCoord z u) v := by
   have hr : (r2 z : ℂ) ≠ 0 := r2_complex_ne_zero z
@@ -1078,20 +1122,24 @@ private theorem cast_fubiniStudy_U (z : AffineFubiniStudy3) :
     tangentSpaceCastModel 𝓘(ℝ, C3) z (fubiniStudyComplexContact.U z) =
       AffineFubiniStudy3.fsUCoord (AffineFubiniStudy3.toProd z) :=
   ContinuousLinearEquiv.apply_symm_apply _ _
+
 private theorem cast_fubiniStudy_J (z : AffineFubiniStudy3) (w : TangentSpace 𝓘(ℝ, C3) z) :
     tangentSpaceCastModel 𝓘(ℝ, C3) z (fubiniStudyComplexContact.J z w) =
       Complex.I • tangentSpaceCastModel 𝓘(ℝ, C3) z w :=
   AffineFubiniStudy3.fsJ_cast z w
+
 private theorem cast_fubiniStudy_G (z : AffineFubiniStudy3) (w : TangentSpace 𝓘(ℝ, C3) z) :
     tangentSpaceCastModel 𝓘(ℝ, C3) z (fubiniStudyComplexContact.G z w) =
       AffineFubiniStudy3.fsGCoord (AffineFubiniStudy3.toProd z)
         (tangentSpaceCastModel 𝓘(ℝ, C3) z w) :=
   AffineFubiniStudy3.fsG_cast z w
+
 private theorem inner_fubiniStudy_G_swap (z : AffineFubiniStudy3)
     (w₁ w₂ : TangentSpace 𝓘(ℝ, C3) z) :
     inner ℝ w₂ (fubiniStudyComplexContact.G z w₁) =
       -inner ℝ w₁ (fubiniStudyComplexContact.G z w₂) := by
   rw [real_inner_comm, fubiniStudyComplexContact.inner_G_left]
+
 private theorem inner_fubiniStudy_H_swap (z : AffineFubiniStudy3)
     (w₁ w₂ : TangentSpace 𝓘(ℝ, C3) z) :
     inner ℝ w₂ (fubiniStudyComplexContact.H z w₁) =

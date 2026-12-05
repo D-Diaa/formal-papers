@@ -65,6 +65,7 @@ decreasing_by have hj := Finset.mem_range.mp j.2; omega
 
 @[simp, grind =] theorem momentCumulant_zero (μ : ℕ → ℝ) : momentCumulant μ 0 = 0 := by
   rw [momentCumulant]
+
 @[simp, grind =] theorem momentCumulant_one (μ : ℕ → ℝ) : momentCumulant μ 1 = 0 := by
   rw [momentCumulant]
 
@@ -83,6 +84,7 @@ theorem momentCumulant_add_two (μ : ℕ → ℝ) (m : ℕ) :
 theorem momentCumulant_three_of_one_eq_zero {μ : ℕ → ℝ} (h1 : μ 1 = 0) :
     momentCumulant μ 3 = μ 3 := by
   rw [show (3 : ℕ) = 1 + 2 from rfl, momentCumulant_add_two]; simp [h1]
+
 /-- For a centered moment sequence (`μ 1 = 0`), `momentCumulant μ 4 = μ 4 - 3 * (μ 2) ^ 2`. -/
 theorem momentCumulant_four_of_one_eq_zero {μ : ℕ → ℝ} (h1 : μ 1 = 0) :
     momentCumulant μ 4 = μ 4 - 3 * (μ 2) ^ 2 := by
@@ -90,6 +92,7 @@ theorem momentCumulant_four_of_one_eq_zero {μ : ℕ → ℝ} (h1 : μ 1 = 0) :
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.sub_zero,
     show 2 - 1 = 1 from rfl, h1, mul_zero, add_zero, momentCumulant_two]
   norm_num [Nat.choose]; ring
+
 /-- For a centered random variable `X`, `momentCumulant` at order `2, 3, 4` agrees with
 `secondCumulant`, `thirdCumulant`, and `fourthCumulant`. -/
 theorem momentCumulant_eq_lowCumulants {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -102,6 +105,7 @@ theorem momentCumulant_eq_lowCumulants {Ω : Type*} [MeasurableSpace Ω] {P : Me
   exact ⟨by rw [momentCumulant_two, secondCumulant_of_integral_eq_zero hX0],
     by rw [momentCumulant_three_of_one_eq_zero h1, thirdCumulant_of_integral_eq_zero hX0],
     by rw [momentCumulant_four_of_one_eq_zero h1, fourthCumulant_of_integral_eq_zero hX0]⟩
+
 /-- Recursive upper-bound constant `K m` for `|momentCumulant μ m|` depending solely on `B`. -/
 def momentCumulantBound (B : ℕ → ℝ) : ℕ → ℝ
   | 0 => 0
@@ -110,10 +114,13 @@ def momentCumulantBound (B : ℕ → ℝ) : ℕ → ℝ
       ((m + 1).choose (j.1 + 1) : ℝ) * momentCumulantBound B (j.1 + 2) * B (m - j.1)
 termination_by k => k
 decreasing_by have hj := Finset.mem_range.mp j.2; omega
+
 @[simp, grind =] theorem momentCumulantBound_zero (B : ℕ → ℝ) : momentCumulantBound B 0 = 0 := by
   rw [momentCumulantBound]
+
 @[simp, grind =] theorem momentCumulantBound_one (B : ℕ → ℝ) : momentCumulantBound B 1 = 0 := by
   rw [momentCumulantBound]
+
 /-- Explicit recursion for `momentCumulantBound B (m + 2)` over `Finset.range m`. -/
 theorem momentCumulantBound_add_two (B : ℕ → ℝ) (m : ℕ) :
     momentCumulantBound B (m + 2) = B (m + 2) + ∑ j ∈ Finset.range m,
@@ -121,6 +128,7 @@ theorem momentCumulantBound_add_two (B : ℕ → ℝ) (m : ℕ) :
   conv_lhs => rw [momentCumulantBound]
   exact congrArg (B (m + 2) + ·) (Finset.sum_attach (Finset.range m)
     fun j ↦ ((m + 1).choose (j + 1) : ℝ) * momentCumulantBound B (j + 2) * B (m - j))
+
 /-- Nonnegativity of `momentCumulantBound B m` when `B` is nonnegative up to `L`. -/
 theorem momentCumulantBound_nonneg {B : ℕ → ℝ} {L m : ℕ} (hB : ∀ r ≤ L, 0 ≤ B r) (hm : m ≤ L) :
     0 ≤ momentCumulantBound B m := by
@@ -133,6 +141,7 @@ theorem momentCumulantBound_nonneg {B : ℕ → ℝ} {L m : ℕ} (hB : ∀ r ≤
       refine add_nonneg (hB _ hm) (Finset.sum_nonneg fun j hj ↦ ?_)
       have hjm := Finset.mem_range.mp hj
       have h1 := ih (j + 2) (by omega) (by omega); have h2 := hB (m - j) (by omega); positivity
+
 /-- **Scaling bound for classical cumulants**: if `∀ r ≤ L, |μ r| ≤ B r * s ^ r` (`0 ≤ s`, `0 ≤ B`),
 then `|momentCumulant μ m| ≤ momentCumulantBound B m * s ^ m` for all `m ≤ L`. -/
 theorem abs_momentCumulant_le {μ B : ℕ → ℝ} {s : ℝ} {L m : ℕ}
@@ -156,19 +165,24 @@ theorem abs_momentCumulant_le {μ B : ℕ → ℝ} {s : ℝ} {L m : ℕ}
               (B (m - j) * s ^ (m - j)) := by gcongr
         _ = ((m + 1).choose (j + 1) : ℝ) * momentCumulantBound B (j + 2) * B (m - j) *
               s ^ (m + 2) := by rw [← hpow]; ring
+
 /-- Moment-cumulant remainder coefficient for the `L`-order cumulant expansion. -/
 def cumulantRemainderCoeff (L : ℕ) (μ m_abs : ℕ → ℝ) : ℝ :=
   m_abs (L + 1) / (L.factorial : ℝ) + ∑ ℓ ∈ Finset.Ico 1 L,
     |momentCumulant μ (ℓ + 1)| / (ℓ.factorial : ℝ) * (m_abs (L - ℓ) / ((L - ℓ).factorial : ℝ))
+
 /-- Definitional expansion of `cumulantRemainderCoeff`. -/
 theorem cumulantRemainderCoeff_def (L : ℕ) (μ m_abs : ℕ → ℝ) :
     cumulantRemainderCoeff L μ m_abs = m_abs (L + 1) / (L.factorial : ℝ) +
       ∑ ℓ ∈ Finset.Ico 1 L, |momentCumulant μ (ℓ + 1)| / (ℓ.factorial : ℝ) *
         (m_abs (L - ℓ) / ((L - ℓ).factorial : ℝ)) := by rw [cumulantRemainderCoeff]
+
 @[simp, grind =] theorem cumulantRemainderCoeff_zero (μ m_abs : ℕ → ℝ) :
     cumulantRemainderCoeff 0 μ m_abs = m_abs 1 := by simp [cumulantRemainderCoeff_def]
+
 @[simp, grind =] theorem cumulantRemainderCoeff_one (μ m_abs : ℕ → ℝ) :
     cumulantRemainderCoeff 1 μ m_abs = m_abs 2 := by simp [cumulantRemainderCoeff_def]
+
 /-- Nonnegativity of `cumulantRemainderCoeff` when `m_abs` is nonnegative. -/
 theorem cumulantRemainderCoeff_nonneg (L : ℕ) (μ : ℕ → ℝ) {m_abs : ℕ → ℝ}
     (hm : ∀ r, 0 ≤ m_abs r) : 0 ≤ cumulantRemainderCoeff L μ m_abs := by
@@ -176,6 +190,7 @@ theorem cumulantRemainderCoeff_nonneg (L : ℕ) (μ : ℕ → ℝ) {m_abs : ℕ 
   exact add_nonneg (div_nonneg (hm _) (Nat.cast_nonneg _))
     (Finset.sum_nonneg fun ℓ _ ↦ mul_nonneg (div_nonneg (abs_nonneg _) (Nat.cast_nonneg _))
       (div_nonneg (hm _) (Nat.cast_nonneg _)))
+
 private lemma moment_eq_sum_choose_momentCumulant {μ : ℕ → ℝ} (h0 : μ 0 = 1) (m : ℕ) :
     μ (m + 2) = ∑ ℓ ∈ Finset.Ico 1 (m + 2),
       ((m + 1).choose ℓ : ℝ) * momentCumulant μ (ℓ + 1) * μ (m + 1 - ℓ) := by
@@ -197,6 +212,7 @@ private lemma moment_eq_sum_choose_momentCumulant {μ : ℕ → ℝ} (h0 : μ 0 
           show m - (ℓ - 1) = m + 1 - ℓ by omega])
   rw [show ((m + 1).choose (m + 1) : ℝ) * momentCumulant μ (m + 1 + 1) * μ (m + 1 - (m + 1)) =
       momentCumulant μ (m + 2) by simp [h0], hrest, momentCumulant_add_two μ m]; ring
+
 private lemma cumulant_taylor_telescope {μ : ℕ → ℝ} (h0 : μ 0 = 1) (h1 : μ 1 = 0)
     (c : ℕ → ℝ) (L : ℕ) :
     ∑ k ∈ Finset.range L, (k ! : ℝ)⁻¹ * c k * μ (k + 1) =
@@ -600,6 +616,7 @@ theorem sum_norm_sq_resolvent_apply_eq {A : Matrix n n ℂ} (hA : A.IsHermitian)
     (hz : 0 < z.im) (a : n) :
     ∑ k, ‖(A - z • 1)⁻¹ a k‖ ^ 2 = ((A - z • 1)⁻¹ a a).im / z.im := by
   simpa using hA.sum_norm_inv_sub_smul_one_apply_sq (z := z) (by simpa using hz.ne') a
+
 /-- **Column Ward identity** for `G = (A - z • 1)⁻¹`: `∑ k, ‖G k a‖ ^ 2 = (G a a).im / z.im`. -/
 theorem sum_norm_sq_resolvent_apply_col_eq {A : Matrix n n ℂ} (hA : A.IsHermitian) {z : ℂ}
     (hz : 0 < z.im) (a : n) :
@@ -612,15 +629,18 @@ theorem sum_norm_sq_resolvent_apply_col_eq {A : Matrix n n ℂ} (hA : A.IsHermit
     rw [← hA.conjTranspose_inv_sub_smul_one z, Matrix.conjTranspose_apply,
       Complex.star_def, conj_im]
   simp_rw [hconj]; rw [hrow, hdiag, neg_div_neg_eq]
+
 private lemma im_resolvent_diag_pos {A : Matrix n n ℂ} (hA : A.IsHermitian) {z : ℂ} (hz : 0 < z.im)
     (a : n) : 0 < ((A - z • 1)⁻¹ a a).im := by
   simpa using hA.im_inv_sub_smul_one_apply_self_pos (z := z) (by simpa using hz) a
+
 /-- **Global Ward / Hilbert–Schmidt identity**: `∑ a, ∑ k, ‖G a k‖ ^ 2 = (G.trace).im / z.im`. -/
 theorem sum_sum_norm_sq_resolvent_apply_eq {A : Matrix n n ℂ} (hA : A.IsHermitian) {z : ℂ}
     (hz : 0 < z.im) :
     ∑ a, ∑ k, ‖(A - z • 1)⁻¹ a k‖ ^ 2 = ((A - z • 1)⁻¹.trace).im / z.im := by
   simp_rw [sum_norm_sq_resolvent_apply_eq hA hz, ← Finset.sum_div]
   congr 1; simp [Matrix.trace, Matrix.diag]
+
 /-- Normalized-trace form of the global Ward identity. -/
 theorem sum_sum_norm_sq_resolvent_apply_eq_normalized {A : Matrix n n ℂ} (hA : A.IsHermitian)
     {z : ℂ} (hz : 0 < z.im) :
@@ -633,6 +653,7 @@ theorem sum_sum_norm_sq_resolvent_apply_eq_normalized {A : Matrix n n ℂ} (hA :
       exact Finset.sum_eq_zero fun i _ ↦ absurd (Fintype.card_pos_iff.mpr ⟨i⟩) (by omega)
     simp [htr]
   · have hne : (Fintype.card n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hcard; field_simp [hne]
+
 private lemma norm_resolvent_mul_resolvent_pair_le {A : Matrix n n ℂ} (hA : A.IsHermitian)
     {z₁ z₂ : ℂ} (hz₁ : 0 < z₁.im) (hz₂ : 0 < z₂.im) (a b : n) :
     ‖((A - z₁ • 1)⁻¹ * (A - z₂ • 1)⁻¹) a b‖ ≤
@@ -646,6 +667,7 @@ private lemma norm_resolvent_mul_resolvent_pair_le {A : Matrix n n ℂ} (hA : A.
     _ = Real.sqrt ((((A - z₁ • 1)⁻¹ a a).im / z₁.im) * (((A - z₂ • 1)⁻¹ b b).im / z₂.im)) := by
         rw [sum_norm_sq_resolvent_apply_eq hA hz₁ a, sum_norm_sq_resolvent_apply_col_eq hA hz₂ b,
           ← Real.sqrt_mul (div_nonneg (im_resolvent_diag_pos hA hz₁ a).le hz₁.le)]
+
 /-- **Cauchy–Schwarz + Ward entrywise bound on `G * G`**. -/
 theorem norm_resolvent_mul_resolvent_apply_le {A : Matrix n n ℂ} (hA : A.IsHermitian) {z : ℂ}
     (hz : 0 < z.im) (a b : n) :
@@ -656,6 +678,7 @@ theorem norm_resolvent_mul_resolvent_apply_le {A : Matrix n n ℂ} (hA : A.IsHer
   rw [show (((A - z • 1)⁻¹ a a).im / z.im) * (((A - z • 1)⁻¹ b b).im / z.im) =
       (((A - z • 1)⁻¹ a a).im * ((A - z • 1)⁻¹ b b).im) / z.im ^ 2 by ring,
     Real.sqrt_div (mul_nonneg ha.le hb.le), Real.sqrt_sq hz.le]
+
 private lemma sum_norm_sq_inv_eig_eq {A : Matrix n n ℂ} (hA : A.IsHermitian) {z : ℂ}
     (hz : 0 < z.im) :
     ∑ j, ‖((hA.eigenvalues j : ℂ) - z)⁻¹‖ ^ 2 = ((A - z • 1)⁻¹.trace).im / z.im := by
@@ -668,11 +691,13 @@ private lemma sum_norm_sq_inv_eig_eq {A : Matrix n n ℂ} (hA : A.IsHermitian) {
     rw [Complex.inv_im, Complex.sub_im, Complex.ofReal_im, zero_sub, neg_neg,
       Complex.normSq_eq_norm_sq, norm_inv, inv_pow, div_eq_mul_inv]
   rw [him, mul_div_cancel_left₀ _ hz.ne']
+
 private lemma norm_inv_eig_le {A : Matrix n n ℂ} (hA : A.IsHermitian) {z : ℂ} (hz : 0 < z.im)
     (j : n) : ‖((hA.eigenvalues j : ℂ) - z)⁻¹‖ ≤ z.im⁻¹ := by
   rw [norm_inv]
   have him := Complex.abs_im_le_norm ((hA.eigenvalues j : ℂ) - z)
   exact inv_anti₀ hz (by simpa [abs_of_pos hz] using him)
+
 /-- **Hilbert–Schmidt bound for `G * G`**: `∑ a, ∑ b, ‖(G * G) a b‖ ^ 2 ≤ (G.trace).im / z.im^3`. -/
 theorem sum_sum_norm_sq_resolvent_mul_resolvent_le {A : Matrix n n ℂ} (hA : A.IsHermitian) {z : ℂ}
     (hz : 0 < z.im) :
@@ -1046,6 +1071,7 @@ theorem deriv_perturbedResolvent_skewHermitianElementary_of_ne {A : Matrix n n �
     Matrix.skewHermitianElementary_of_ne hij, Matrix.smul_mul, Matrix.mul_smul, Matrix.sub_mul,
     Matrix.mul_sub, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.smul_apply, Matrix.sub_apply,
     smul_eq_mul, mul_single_mul_apply, mul_single_mul_apply]
+
 /-- **Wirtinger cancellation (`∂_S + i ∂_A`)**: for `i ≠ j`, `= -2 * G a j * G i b`. -/
 theorem deriv_symmElementary_add_I_mul_skewHermitianElementary {A : Matrix n n ℂ}
     (hA : A.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) {i j : n} (hij : i ≠ j) (a b : n) :
@@ -1056,6 +1082,7 @@ theorem deriv_symmElementary_add_I_mul_skewHermitianElementary {A : Matrix n n �
     deriv_perturbedResolvent_skewHermitianElementary_of_ne hA hz hij a b]
   linear_combination
     -((A - z • 1)⁻¹ a i * (A - z • 1)⁻¹ j b - (A - z • 1)⁻¹ a j * (A - z • 1)⁻¹ i b) * Complex.I_sq
+
 /-- **Wirtinger cancellation (`∂_S - i ∂_A`)**: for `i ≠ j`, `= -2 * G a i * G j b`. -/
 theorem deriv_symmElementary_sub_I_mul_skewHermitianElementary {A : Matrix n n ℂ}
     (hA : A.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) {i j : n} (hij : i ≠ j) (a b : n) :
@@ -1066,6 +1093,7 @@ theorem deriv_symmElementary_sub_I_mul_skewHermitianElementary {A : Matrix n n �
     deriv_perturbedResolvent_skewHermitianElementary_of_ne hA hz hij a b]
   linear_combination
     ((A - z • 1)⁻¹ a i * (A - z • 1)⁻¹ j b - (A - z • 1)⁻¹ a j * (A - z • 1)⁻¹ i b) * Complex.I_sq
+
 private lemma star_perturbedResolvent_eq {A B : Matrix n n ℂ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) (z : ℂ) (a b : n) :
     (fun t : ℝ ↦ star ((A + t • B - z • 1)⁻¹ a b)) =
@@ -1073,6 +1101,7 @@ private lemma star_perturbedResolvent_eq {A B : Matrix n n ℂ} (hA : A.IsHermit
   have hAt : (A + t • B).IsHermitian := hA.add (hB.smul (by simp [IsSelfAdjoint]))
   simpa [Matrix.conjTranspose_apply, Complex.star_def] using
     congrFun (congrFun (hAt.conjTranspose_inv_sub_smul_one z) b) a
+
 /-- First derivative of `star (G_t a b)` along `symmElementary i j` (`i ≠ j`). -/
 theorem deriv_star_perturbedResolvent_symmElementary_of_ne {A : Matrix n n ℂ} (hA : A.IsHermitian)
     {z : ℂ} (hz : z.im ≠ 0) {i j : n} (hij : i ≠ j) (a b : n) :
@@ -1081,6 +1110,7 @@ theorem deriv_star_perturbedResolvent_symmElementary_of_ne {A : Matrix n n ℂ} 
   rw [star_perturbedResolvent_eq hA (Matrix.isHermitian_symmElementary i j) z a b,
     deriv_perturbedResolvent_symmElementary_of_ne hA (by simpa using hz) hij b a,
     show (A - star z • 1)⁻¹ = (A - z • 1)⁻¹ᴴ from (hA.conjTranspose_inv_sub_smul_one z).symm]
+
 /-- First derivative of `star (G_t a b)` along `skewHermitianElementary i j` (`i ≠ j`). -/
 theorem deriv_star_perturbedResolvent_skewHermitianElementary_of_ne {A : Matrix n n ℂ}
     (hA : A.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) {i j : n} (hij : i ≠ j) (a b : n) :
@@ -1090,6 +1120,7 @@ theorem deriv_star_perturbedResolvent_skewHermitianElementary_of_ne {A : Matrix 
   rw [star_perturbedResolvent_eq hA (Matrix.isHermitian_skewHermitianElementary i j) z a b,
     deriv_perturbedResolvent_skewHermitianElementary_of_ne hA (by simpa using hz) hij b a,
     show (A - star z • 1)⁻¹ = (A - z • 1)⁻¹ᴴ from (hA.conjTranspose_inv_sub_smul_one z).symm]
+
 /-- **Conjugate Wirtinger cancellation (`∂_S + i ∂_A`)**: `= -2 * Gᴴ b j * Gᴴ i a`. -/
 theorem deriv_star_symmElementary_add_I_mul_skewHermitianElementary {A : Matrix n n ℂ}
     (hA : A.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) {i j : n} (hij : i ≠ j) (a b : n) :
@@ -1101,6 +1132,7 @@ theorem deriv_star_symmElementary_add_I_mul_skewHermitianElementary {A : Matrix 
     star_perturbedResolvent_eq hA (Matrix.isHermitian_skewHermitianElementary i j) z a b,
     deriv_symmElementary_add_I_mul_skewHermitianElementary hA (by simpa using hz) hij b a,
     show (A - star z • 1)⁻¹ = (A - z • 1)⁻¹ᴴ from (hA.conjTranspose_inv_sub_smul_one z).symm]
+
 /-- **Conjugate Wirtinger cancellation (`∂_S - i ∂_A`)**: `= -2 * Gᴴ b i * Gᴴ j a`. -/
 theorem deriv_star_symmElementary_sub_I_mul_skewHermitianElementary {A : Matrix n n ℂ}
     (hA : A.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) {i j : n} (hij : i ≠ j) (a b : n) :
@@ -1112,6 +1144,7 @@ theorem deriv_star_symmElementary_sub_I_mul_skewHermitianElementary {A : Matrix 
     star_perturbedResolvent_eq hA (Matrix.isHermitian_skewHermitianElementary i j) z a b,
     deriv_symmElementary_sub_I_mul_skewHermitianElementary hA (by simpa using hz) hij b a,
     show (A - star z • 1)⁻¹ = (A - z • 1)⁻¹ᴴ from (hA.conjTranspose_inv_sub_smul_one z).symm]
+
 /-- Explicit `k`-th unnormalized trace derivative at any `t : ℝ`: `(-1)^k k! Tr(G_t (B G_t)^k)`. -/
 theorem iteratedDeriv_resolvent_trace {A B : Matrix n n ℂ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) (k : ℕ) (t : ℝ) :
@@ -1128,6 +1161,7 @@ theorem iteratedDeriv_resolvent_trace {A B : Matrix n n ℂ} (hA : A.IsHermitian
     simp [trCLM, Matrix.perturbedResolvent_def]
   rw [hcomp, Matrix.iteratedDeriv_perturbedResolvent hA hB hz k t] at hc
   simpa [trCLM, map_smul, smul_eq_mul] using hc
+
 /-- Explicit `k`-th unnormalized trace derivative at `t = 0`: `(-1)^k k! Tr(G (B G)^k)`. -/
 theorem iteratedDeriv_resolvent_trace_zero {A B : Matrix n n ℂ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) (k : ℕ) :
@@ -1135,6 +1169,7 @@ theorem iteratedDeriv_resolvent_trace_zero {A B : Matrix n n ℂ} (hA : A.IsHerm
       ((-1 : ℂ) ^ k * (k.factorial : ℂ)) *
         ((A - z • 1)⁻¹ * (B * (A - z • 1)⁻¹) ^ k).trace := by
   simpa only [Matrix.perturbedResolvent_zero] using iteratedDeriv_resolvent_trace hA hB hz k 0
+
 private lemma norm_resolvent_mul_pow_rankTwo_le {R B : Matrix n n ℂ} {i j : n} {M : ℝ}
     (hM : 0 ≤ M) (hsupp : ∀ p q, (p ≠ i ∨ q ≠ j) → (p ≠ j ∨ q ≠ i) → B p q = 0)
     (hBij : ‖B i j‖ ≤ 1) (hBji : ‖B j i‖ ≤ 1) (hR : ∀ a b, ‖R a b‖ ≤ M) :
@@ -1146,6 +1181,7 @@ private lemma norm_resolvent_mul_pow_rankTwo_le {R B : Matrix n n ℂ} {i j : n}
     have ih := norm_resolvent_mul_pow_rankTwo_le hM hsupp hBij hBji hR k
     exact (norm_mul_rankTwo_mul_apply_le zero_le_one hM (by positivity) hsupp hBij hBji
       ⟨hR a i, hR a j⟩ ⟨ih i b, ih j b⟩).trans_eq (by rw [pow_succ', pow_succ']; ring)
+
 /-- **Entry-bound estimate on `k`-th resolvent entry derivatives** for a unit rank-2 `B`. -/
 theorem norm_iteratedDeriv_resolvent_apply_le_of_entry_bound {A B : Matrix n n ℂ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) {i j : n} {M : ℝ}
@@ -1160,6 +1196,7 @@ theorem norm_iteratedDeriv_resolvent_apply_le_of_entry_bound {A B : Matrix n n �
   exact (mul_le_mul_of_nonneg_left
     (norm_resolvent_mul_pow_rankTwo_le hM hsupp hBij hBji hGt k a b)
     (Nat.cast_nonneg _)).trans_eq (by ring)
+
 /-- **Dimension-free trace derivative bound** for `k = m + 1 ≥ 1` and a unit rank-2 `B`. -/
 theorem norm_iteratedDeriv_resolvent_trace_succ_le_of_entry_bound {A B : Matrix n n ℂ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) {z : ℂ} (hz : 0 < z.im) {i j : n} {M : ℝ}
@@ -1244,10 +1281,12 @@ theorem norm_resolventTransform_semicircleReal_lt_one {z : ℂ} (hz : 0 < z.im) 
   have him_eq := (resolventTransform_semicircle_add_inv hz).2
   have hlt_sq : ‖m‖ ^ 2 < 1 := by nlinarith [mul_pos hz hn_pos]
   nlinarith [norm_nonneg m]
+
 /-- In the upper half-plane, `‖resolventTransform (semicircleReal 0 1) z‖ ≤ 1`. -/
 theorem norm_resolventTransform_semicircleReal_le_one {z : ℂ} (hz : 0 < z.im) :
     ‖resolventTransform (semicircleReal 0 1) z‖ ≤ 1 :=
   (norm_resolventTransform_semicircleReal_lt_one hz).le
+
 /-- In the upper half-plane, `1 ≤ ‖z + resolventTransform (semicircleReal 0 1) z‖`. -/
 theorem one_le_norm_add_resolventTransform_semicircleReal {z : ℂ} (hz : 0 < z.im) :
     1 ≤ ‖z + resolventTransform (semicircleReal 0 1) z‖ := by
@@ -1258,6 +1297,7 @@ theorem one_le_norm_add_resolventTransform_semicircleReal {z : ℂ} (hz : 0 < z.
   have hnorm : ‖z + m‖ * ‖m‖ = 1 := by
     simpa [norm_mul] using congrArg norm (show (z + m) * m = -1 by linear_combination hquad)
   nlinarith [norm_resolventTransform_semicircleReal_le_one hz, norm_nonneg (z + m), norm_nonneg m]
+
 /-- **Two-sided edge stability lower bound**:
 `√(|(|z.re| - 2)| + z.im) ≤ ‖semicircleStabilityDenom 0 1 z‖`. -/
 theorem sqrt_abs_abs_re_sub_two_add_im_le_norm_semicircleStabilityDenom {z : ℂ} (hz : 0 < z.im) :
@@ -1275,6 +1315,7 @@ theorem sqrt_abs_abs_re_sub_two_add_im_le_norm_semicircleStabilityDenom {z : ℂ
     have hc : |z.re - 2| ≤ ‖z - 2‖ := by simpa using Complex.abs_re_le_norm (z - 2)
     rw [abs_of_neg hre', show |-z.re - 2| = |z.re + 2| by rw [← abs_neg]; congr 1; ring]
     nlinarith [norm_nonneg (z + 2), neg_le_abs (z.re - 2)]
+
 /-- **Right-edge stability lower bound**: for `E ≥ 0` and `η > 0`,
 `√(|E - 2| + η) ≤ 2 * ‖semicircleStabilityDenom 0 1 (E + I * η)‖`. -/
 theorem sqrt_abs_sub_two_add_im_le_norm_semicircleStabilityDenom {E η : ℝ} (hE : 0 ≤ E)
@@ -1286,6 +1327,7 @@ theorem sqrt_abs_sub_two_add_im_le_norm_semicircleStabilityDenom {E η : ℝ} (h
     (by simpa [z] using hη)
   rw [show z.re = E by simp [z], show z.im = η by simp [z], abs_of_nonneg hE] at h1
   linarith [norm_nonneg (semicircleStabilityDenom 0 1 z)]
+
 /-- **Square-root edge upper bound on `Im m_sc(z)` (both edges)**. -/
 theorem im_resolventTransform_semicircleReal_le_two_mul_sqrt_abs {z : ℂ} (hz : 0 < z.im) :
     (resolventTransform (semicircleReal 0 1) z).im ≤ 2 * Real.sqrt (|(|z.re| - 2)| + z.im) := by
@@ -1330,6 +1372,7 @@ theorem im_resolventTransform_semicircleReal_le_two_mul_sqrt_abs {z : ℂ} (hz :
       rw [Real.sqrt_mul (by norm_num), show Real.sqrt 16 = 4 by
         rw [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
     linarith
+
 /-- **Square-root edge upper bound on `Im m_sc(z)` at the right edge**. -/
 theorem im_resolventTransform_semicircleReal_le_two_mul_sqrt {z : ℂ} (hz : 0 < z.im) :
     (resolventTransform (semicircleReal 0 1) z).im ≤ 2 * Real.sqrt (|z.re - 2| + z.im) := by
@@ -1337,6 +1380,7 @@ theorem im_resolventTransform_semicircleReal_le_two_mul_sqrt {z : ℂ} (hz : 0 <
     simpa [abs_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num)] using abs_abs_sub_abs_le_abs_sub z.re 2
   exact (im_resolventTransform_semicircleReal_le_two_mul_sqrt_abs hz).trans
     (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (by linarith)) zero_le_two)
+
 /-- **Sharp exterior bound on `Im m_sc(z)`**: for `2 < |z.re|` and `0 < z.im`,
 `m_sc(z).im ≤ z.im / (2 * √(|z.re| - 2))`. -/
 theorem im_resolventTransform_semicircleReal_le_div_two_sqrt {z : ℂ} (hE : 2 < |z.re|)
@@ -1379,6 +1423,7 @@ theorem im_resolventTransform_semicircleReal_le_div_two_sqrt {z : ℂ} (hE : 2 <
       _ ≤ m.im * (1 - r ^ 2) := mul_le_mul_of_nonneg_left hlin hm_im.le
       _ = z.im * r ^ 2 := him_eq
   exact le_of_mul_le_mul_right hmul (sq_pos_of_pos hr_pos)
+
 /-- **Exterior bound on `Im m_sc(E + i η)`**: for `E > 2`, `η > 0`, `Im m_sc ≤ η / √(E - 2)`. -/
 theorem im_resolventTransform_semicircleReal_le_div_sqrt {E η : ℝ} (hE : 2 < E) (hη : 0 < η) :
     (resolventTransform (semicircleReal 0 1) ((E : ℂ) + Complex.I * (η : ℂ))).im ≤

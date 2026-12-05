@@ -27,19 +27,25 @@ namespace UpperHalfPlane
 
 /-- Jacobi elliptic modulus $k(\tau) = \theta_{10}(\tau, 0)^2 / \theta_{00}(\tau, 0)^2$. -/
 noncomputable def jacobiModulus (τ : ℍ) : ℂ := theta10 τ 0 ^ 2 / theta00 τ 0 ^ 2
+
 /-- Defining formula for `UpperHalfPlane.jacobiModulus`. -/
 theorem jacobiModulus_def (τ : ℍ) : τ.jacobiModulus = theta10 τ 0 ^ 2 / theta00 τ 0 ^ 2 := (rfl)
+
 /-- Complementary Jacobi modulus $k'(\tau) = \theta_{01}(\tau, 0)^2 / \theta_{00}(\tau, 0)^2$. -/
 noncomputable def jacobiCompModulus (τ : ℍ) : ℂ := theta01 τ 0 ^ 2 / theta00 τ 0 ^ 2
+
 /-- Defining formula for `UpperHalfPlane.jacobiCompModulus`. -/
 theorem jacobiCompModulus_def (τ : ℍ) :
     τ.jacobiCompModulus = theta01 τ 0 ^ 2 / theta00 τ 0 ^ 2 := (rfl)
+
 /-- Nonvanishing of $k(\tau)$ on $\mathbb{H}$. -/
 theorem jacobiModulus_ne_zero (τ : ℍ) : τ.jacobiModulus ≠ 0 :=
   div_ne_zero (pow_ne_zero 2 (theta10_zero_ne_zero τ)) (pow_ne_zero 2 (theta00_zero_ne_zero τ))
+
 /-- Nonvanishing of $k'(\tau)$ on $\mathbb{H}$. -/
 theorem jacobiCompModulus_ne_zero (τ : ℍ) : τ.jacobiCompModulus ≠ 0 :=
   div_ne_zero (pow_ne_zero 2 (theta01_zero_ne_zero τ)) (pow_ne_zero 2 (theta00_zero_ne_zero τ))
+
 /-- Jacobi's four-square identity $\theta_{10}(0)^4 + \theta_{01}(0)^4 = \theta_{00}(0)^4$. -/
 theorem theta10_zero_pow_four_add_theta01_zero_pow_four (τ : ℍ) :
     theta10 τ 0 ^ 4 + theta01 τ 0 ^ 4 = theta00 τ 0 ^ 4 := by
@@ -50,6 +56,7 @@ theorem theta10_zero_pow_four_add_theta01_zero_pow_four (τ : ℍ) :
       (2 * theta10 (scalePos 2 two_pos τ) 0 * theta00 (scalePos 2 two_pos τ) 0) ^ 2 := by
     rw [h1, h2]; ring
   rw [← h3] at h12; linear_combination -h12
+
 /-- Pythagorean relation $k(\tau)^2 + k'(\tau)^2 = 1$. -/
 @[simp] theorem jacobiModulus_sq_add_jacobiCompModulus_sq (τ : ℍ) :
     τ.jacobiModulus ^ 2 + τ.jacobiCompModulus ^ 2 = 1 := by
@@ -57,6 +64,7 @@ theorem theta10_zero_pow_four_add_theta01_zero_pow_four (τ : ℍ) :
   calc _ = (theta10 τ 0 ^ 4 + theta01 τ 0 ^ 4) / theta00 τ 0 ^ 4 := by ring
     _ = 1 := by rw [theta10_zero_pow_four_add_theta01_zero_pow_four,
       div_self (pow_ne_zero 4 (theta00_zero_ne_zero τ))]
+
 /-- Formula $\theta_{11}'(\tau, 0) = -\pi\theta_{00}(0)\theta_{01}(0)\theta_{10}(0)$. -/
 theorem theta11_deriv_zero_eq_neg_pi_mul_triple (τ : ℍ) :
     deriv (theta11 τ) 0 = -Real.pi * theta00 τ 0 * theta01 τ 0 * theta10 τ 0 := by
@@ -64,6 +72,7 @@ theorem theta11_deriv_zero_eq_neg_pi_mul_triple (τ : ℍ) :
   field_simp [ModularForm.eta_ne_zero τ.im_pos,
     ModularForm.eta_ne_zero (show 0 < ((τ : ℂ) / 2).im by simpa using τ.im_pos),
     ModularForm.eta_ne_zero (show 0 < (2 * (τ : ℂ)).im by simpa using τ.im_pos)]
+
 private lemma tprod_div_pow_four {f g : ℕ → ℂ} (hf : Multipliable f) (hg : Multipliable g)
     (hg0 : ∏' n : ℕ, g n ≠ 0) :
     ∏' n : ℕ, (f n / g n) ^ 4 = ((∏' n : ℕ, f n) / ∏' n : ℕ, g n) ^ 4 := by
@@ -72,6 +81,7 @@ private lemma tprod_div_pow_four {f g : ℕ → ℂ} (hf : Multipliable f) (hg :
     rw [show (4 : ℕ) = 2 + 2 by rfl, pow_add, pow_two]; simp_rw [pow_add, pow_two]
     rw [← hfg.tprod_mul hfg, ← h2.tprod_mul h2]
   rw [← h4, hf.tprod_div₀ hg hg0]
+
 private lemma tprod_theta_setup (τ : ℍ) : let s := cexp (π * Complex.I * (τ : ℂ))
     ‖s‖ < 1 ∧ ‖s ^ 2‖ < 1 ∧ (∏' n : ℕ, (1 + s ^ (2 * n + 1))) ≠ 0 ∧
       theta00 τ 0 = (∏' n : ℕ, (1 + s ^ (2 * n + 1))) ^ 2 * ∏' n : ℕ, (1 - (s ^ 2) ^ (n + 1)) ∧
@@ -83,6 +93,7 @@ private lemma tprod_theta_setup (τ : ℍ) : let s := cexp (π * Complex.I * (τ
       ∏' n : ℕ, (1 - (s ^ 2) ^ (n + 1)) := by simpa only [hq] using theta00_zero_eq_tprod τ
   exact ⟨hs, hs2, fun h0 ↦ theta00_zero_ne_zero τ (by rw [h00, h0, zero_pow two_ne_zero, zero_mul]),
     h00, hq⟩
+
 /-- Product formula $k(\tau) = 4 q^{1/2} \prod_{n=0}^\infty ((1+q^{2n+2})/(1+q^{2n+1}))^4$. -/
 theorem jacobiModulus_eq_tprod (τ : ℍ) :
     τ.jacobiModulus = 4 * cexp (Real.pi * Complex.I * (τ : ℂ) / 2) *
@@ -103,6 +114,7 @@ theorem jacobiModulus_eq_tprod (τ : ℍ) :
     rw [← Complex.exp_nat_mul]; congr 1; push_cast; ring
   rw [jacobiModulus_def, h10, h00, hdiv]; dsimp only [s] at *
   field_simp [TauCeti.tprod_one_sub_pow_ne_zero hs2, hodd_ne]; rw [hexp]; ring
+
 /-- Product formula $k'(\tau) = \prod_{n=0}^\infty ((1-q^{2n+1})/(1+q^{2n+1}))^4$. -/
 theorem jacobiCompModulus_eq_tprod (τ : ℍ) :
     τ.jacobiCompModulus = ∏' n : ℕ, ((1 - cexp (Real.pi * Complex.I * (τ : ℂ)) ^ (2 * n + 1)) /
@@ -117,59 +129,79 @@ theorem jacobiCompModulus_eq_tprod (τ : ℍ) :
 
 /-- Normalized theta-coordinate map $z \mapsto z / (\pi\,\theta_{00}(\tau, 0)^2)$. -/
 noncomputable def jacobiThetaCoord (τ : ℍ) (z : ℂ) : ℂ := z / ((Real.pi : ℂ) * theta00 τ 0 ^ 2)
+
 /-- Defining formula for `UpperHalfPlane.jacobiThetaCoord`. -/
 theorem jacobiThetaCoord_def (τ : ℍ) (z : ℂ) :
     τ.jacobiThetaCoord z = z / ((Real.pi : ℂ) * theta00 τ 0 ^ 2) := (rfl)
+
 /-- The normalized theta coordinate vanishes at $z = 0$. -/
 @[simp] theorem jacobiThetaCoord_zero (τ : ℍ) : τ.jacobiThetaCoord 0 = 0 := zero_div _
+
 /-- Oddness of `jacobiThetaCoord`. -/
 @[simp] theorem jacobiThetaCoord_neg (τ : ℍ) (z : ℂ) :
     τ.jacobiThetaCoord (-z) = -τ.jacobiThetaCoord z := neg_div _ _
+
 private lemma pi_mul_theta00_sq_ne_zero (τ : ℍ) : (Real.pi : ℂ) * theta00 τ 0 ^ 2 ≠ 0 :=
   mul_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero) (pow_ne_zero 2 (theta00_zero_ne_zero τ))
+
 /-- Regularity locus $\theta_{01}(\tau, z / (\pi\,\theta_{00}(\tau, 0)^2)) \neq 0$. -/
 def IsRegularJacobiPoint (τ : ℍ) (z : ℂ) : Prop := theta01 τ (τ.jacobiThetaCoord z) ≠ 0
+
 /-- Characterization of `UpperHalfPlane.IsRegularJacobiPoint`. -/
 @[simp] theorem isRegularJacobiPoint_iff (τ : ℍ) (z : ℂ) :
     τ.IsRegularJacobiPoint z ↔ theta01 τ (τ.jacobiThetaCoord z) ≠ 0 := Iff.rfl
+
 /-- The origin $z = 0$ is always a regular Jacobi point. -/
 theorem isRegularJacobiPoint_zero (τ : ℍ) : τ.IsRegularJacobiPoint 0 := by
   simpa using theta01_zero_ne_zero τ
+
 /-- Regularity is invariant under negation. -/
 theorem isRegularJacobiPoint_neg (τ : ℍ) (z : ℂ) :
     τ.IsRegularJacobiPoint (-z) ↔ τ.IsRegularJacobiPoint z := by simp [isRegularJacobiPoint_iff]
+
 /-- Complex Jacobi elliptic sine $\mathrm{sn}(z, k(\tau))$ via Mumford theta functions. -/
 noncomputable def jacobiSn (τ : ℍ) (z : ℂ) : ℂ := -(theta00 τ 0 / theta10 τ 0) *
     (theta11 τ (τ.jacobiThetaCoord z) / theta01 τ (τ.jacobiThetaCoord z))
+
 /-- Defining formula for `UpperHalfPlane.jacobiSn`. -/
 theorem jacobiSn_def (τ : ℍ) (z : ℂ) : τ.jacobiSn z = -(theta00 τ 0 / theta10 τ 0) *
     (theta11 τ (τ.jacobiThetaCoord z) / theta01 τ (τ.jacobiThetaCoord z)) := (rfl)
+
 /-- Complex Jacobi elliptic cosine $\mathrm{cn}(z, k(\tau))$ via Mumford theta functions. -/
 noncomputable def jacobiCn (τ : ℍ) (z : ℂ) : ℂ := (theta01 τ 0 / theta10 τ 0) *
     (theta10 τ (τ.jacobiThetaCoord z) / theta01 τ (τ.jacobiThetaCoord z))
+
 /-- Defining formula for `UpperHalfPlane.jacobiCn`. -/
 theorem jacobiCn_def (τ : ℍ) (z : ℂ) : τ.jacobiCn z = (theta01 τ 0 / theta10 τ 0) *
     (theta10 τ (τ.jacobiThetaCoord z) / theta01 τ (τ.jacobiThetaCoord z)) := (rfl)
+
 /-- Complex Jacobi elliptic delta-amplitude $\mathrm{dn}(z, k(\tau))$ via theta functions. -/
 noncomputable def jacobiDn (τ : ℍ) (z : ℂ) : ℂ := (theta01 τ 0 / theta00 τ 0) *
     (theta00 τ (τ.jacobiThetaCoord z) / theta01 τ (τ.jacobiThetaCoord z))
+
 /-- Defining formula for `UpperHalfPlane.jacobiDn`. -/
 theorem jacobiDn_def (τ : ℍ) (z : ℂ) : τ.jacobiDn z = (theta01 τ 0 / theta00 τ 0) *
     (theta00 τ (τ.jacobiThetaCoord z) / theta01 τ (τ.jacobiThetaCoord z)) := (rfl)
+
 /-- Value of `jacobiSn` at the origin. -/
 @[simp] theorem jacobiSn_zero (τ : ℍ) : τ.jacobiSn 0 = 0 := by simp [jacobiSn_def]
+
 /-- Value of `jacobiCn` at the origin. -/
 @[simp] theorem jacobiCn_zero (τ : ℍ) : τ.jacobiCn 0 = 1 := by
   simp [jacobiCn_def]; field_simp [theta10_zero_ne_zero τ, theta01_zero_ne_zero τ]
+
 /-- Value of `jacobiDn` at the origin. -/
 @[simp] theorem jacobiDn_zero (τ : ℍ) : τ.jacobiDn 0 = 1 := by
   simp [jacobiDn_def]; field_simp [theta00_zero_ne_zero τ, theta01_zero_ne_zero τ]
+
 /-- Oddness of `jacobiSn`. -/
 @[simp] theorem jacobiSn_neg (τ : ℍ) (z : ℂ) : τ.jacobiSn (-z) = -τ.jacobiSn z := by
   simp [jacobiSn_def, neg_div]
+
 /-- Evenness of `jacobiCn`. -/
 @[simp] theorem jacobiCn_neg (τ : ℍ) (z : ℂ) : τ.jacobiCn (-z) = τ.jacobiCn z := by
   simp [jacobiCn_def]
+
 /-- Evenness of `jacobiDn`. -/
 @[simp] theorem jacobiDn_neg (τ : ℍ) (z : ℂ) : τ.jacobiDn (-z) = τ.jacobiDn z := by
   simp [jacobiDn_def]
@@ -194,16 +226,20 @@ private lemma theta11_shifts (τ : ℍ) (x : ℂ) :
     by rw [show x - (1 + (τ : ℂ)) / 2 = -(-x + (1 + (τ : ℂ)) / 2) by ring, theta11_neg, h3 (-x),
          theta00_neg, neg_mul, neg_neg, show -π * Complex.I * (τ : ℂ) / 4 - π * Complex.I * -x =
            -π * Complex.I * (τ : ℂ) / 4 + π * Complex.I * x by ring]⟩
+
 private lemma cexp_pair {a b e : ℂ} (h : a + b = e) : cexp a * cexp b = cexp e := by
   rw [← Complex.exp_add, h]
+
 private lemma i_cexp_pair {a b e : ℂ} (h : a + b = e) :
     (-Complex.I * cexp a) * (Complex.I * cexp b) = cexp e := by
   calc _ = (-Complex.I * Complex.I) * (cexp a * cexp b) := by ring
     _ = _ := by rw [← Complex.exp_add, h]; simp
+
 private lemma i_cexp_quad {a b c d e : ℂ} (h : a + b + c + d = e) :
     (cexp a * (-Complex.I * cexp b)) * (cexp c * (Complex.I * cexp d)) = cexp e := by
   calc _ = (-Complex.I * Complex.I) * (cexp a * cexp b * cexp c * cexp d) := by ring
     _ = _ := by rw [← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add, h]; simp
+
 private lemma theta11_pairs (τ : ℍ) (x : ℂ) :
     theta11 τ (x + (τ : ℂ) / 2) * theta11 τ (x - (τ : ℂ) / 2) =
       cexp (-π * Complex.I * (τ : ℂ) / 2) * theta01 τ x ^ 2 ∧
@@ -220,6 +256,7 @@ private lemma theta11_pairs (τ : ℍ) (x : ℂ) :
   · rw [show (1 - (τ : ℂ)) / 2 = -(1 + (τ : ℂ)) / 2 + 1 by ring, theta11_add_one,
       show -(1 + (τ : ℂ)) / 2 = -((1 + (τ : ℂ)) / 2) by ring, theta11_neg, neg_neg,
       show (1 + (τ : ℂ)) / 2 = 0 + (1 + (τ : ℂ)) / 2 by ring, (theta11_shifts τ 0).2.2.1]; simp
+
 private lemma riemann_theta11_eq (τ : ℍ) (u v w r : ℂ) {a₁ a₂ a₃ a₄ b₁ b₂ b₃ b₄ c₁ c₂ c₃ c₄ : ℂ}
     (ha₁ : u + v = a₁ := by ring) (ha₂ : u - v = a₂ := by ring) (ha₃ : w + r = a₃ := by ring)
     (ha₄ : w - r = a₄ := by ring) (hb₁ : u + w = b₁ := by ring) (hb₂ : u - w = b₂ := by ring)
@@ -230,6 +267,7 @@ private lemma riemann_theta11_eq (τ : ℍ) (u v w r : ℂ) {a₁ a₂ a₃ a₄
         theta11 τ c₁ * theta11 τ c₂ * theta11 τ c₃ * theta11 τ c₄ := by
   rw [← ha₁, ← ha₂, ← ha₃, ← ha₄, ← hb₁, ← hb₂, ← hb₃, ← hb₄, ← hc₁, ← hc₂, ← hc₃, ← hc₄]
   simpa only [← theta11_eq_jacobiOddTheta] using jacobiOddTheta_riemann_addition τ u v w r
+
 /-- First Pythagorean identity $\mathrm{sn}(z, k(\tau))^2 + \mathrm{cn}(z, k(\tau))^2 = 1$. -/
 theorem jacobiSn_sq_add_jacobiCn_sq (τ : ℍ) {z : ℂ} (hz : τ.IsRegularJacobiPoint z) :
     τ.jacobiSn z ^ 2 + τ.jacobiCn z ^ 2 = 1 := by
@@ -250,6 +288,7 @@ theorem jacobiSn_sq_add_jacobiCn_sq (τ : ℍ) {z : ℂ} (hz : τ.IsRegularJacob
       theta10 τ x ^ 2 * (theta11_pairs τ 0).1 + theta10 τ 0 ^ 2 * (theta11_pairs τ x).1
   rw [jacobiSn_def, jacobiCn_def]
   field_simp [theta10_zero_ne_zero τ, (isRegularJacobiPoint_iff τ z).mp hz]; linear_combination hid
+
 /-- Second Pythagorean identity $\mathrm{dn}(z, k)^2 + k^2\,\mathrm{sn}(z, k)^2 = 1$. -/
 theorem jacobiDn_sq_add_jacobiModulus_sq_mul_jacobiSn_sq (τ : ℍ) {z : ℂ}
     (hz : τ.IsRegularJacobiPoint z) :
@@ -279,6 +318,7 @@ theorem jacobiDn_sq_add_jacobiModulus_sq_mul_jacobiSn_sq (τ : ℍ) {z : ℂ}
   rw [jacobiDn_def, jacobiModulus_def, jacobiSn_def]
   field_simp [theta00_zero_ne_zero τ, theta10_zero_ne_zero τ, (isRegularJacobiPoint_iff τ z).mp hz]
   linear_combination hid
+
 private lemma hasDerivAt_jacobi_riemann (τ : ℍ) {f g p q : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hp : Differentiable ℂ p) (hq : Differentiable ℂ q) {c₀ : ℂ}
     (hg : g = fun z ↦ c₀ * (f (τ.jacobiThetaCoord z) / theta01 τ (τ.jacobiThetaCoord z)))
@@ -332,6 +372,7 @@ private lemma hasDerivAt_jacobi_riemann (τ : ℍ) {f g p q : ℂ → ℂ} (hf :
       ((differentiable_theta01 τ (τ.jacobiThetaCoord z)).hasDerivAt.comp z hc') h01).congr_deriv ?_
     simp only [Function.comp_apply, ← hwr]; field_simp [h01, pi_mul_theta00_sq_ne_zero τ]
   subst hg; exact (hr.const_mul c₀).congr_deriv hd
+
 /-- $\frac{d}{dz}\mathrm{sn}(z, k(\tau)) = \mathrm{cn}(z, k(\tau))\,\mathrm{dn}(z, k(\tau))$. -/
 theorem hasDerivAt_jacobiSn (τ : ℍ) {z : ℂ} (hz : τ.IsRegularJacobiPoint z) :
     HasDerivAt τ.jacobiSn (τ.jacobiCn z * τ.jacobiDn z) z := by
@@ -372,6 +413,7 @@ theorem hasDerivAt_jacobiSn (τ : ℍ) {z : ℂ} (hz : τ.IsRegularJacobiPoint z
   · dsimp only [w]; rw [jacobiCn_def, jacobiDn_def]
     field_simp [theta00_zero_ne_zero τ, theta10_zero_ne_zero τ,
       (isRegularJacobiPoint_iff τ z).mp hz, Complex.ofReal_ne_zero.mpr Real.pi_ne_zero]
+
 /-- $\frac{d}{dz}\mathrm{cn}(z, k(\tau)) = -\mathrm{sn}(z, k(\tau))\,\mathrm{dn}(z, k(\tau))$. -/
 theorem hasDerivAt_jacobiCn (τ : ℍ) {z : ℂ} (hz : τ.IsRegularJacobiPoint z) :
     HasDerivAt τ.jacobiCn (-τ.jacobiSn z * τ.jacobiDn z) z := by
@@ -411,6 +453,7 @@ theorem hasDerivAt_jacobiCn (τ : ℍ) {z : ℂ} (hz : τ.IsRegularJacobiPoint z
   · dsimp only [w]; rw [jacobiSn_def, jacobiDn_def]
     field_simp [theta00_zero_ne_zero τ, theta10_zero_ne_zero τ,
       (isRegularJacobiPoint_iff τ z).mp hz, Complex.ofReal_ne_zero.mpr Real.pi_ne_zero]
+
 /-- $\frac{d}{dz}\mathrm{dn}(z, k) = -k^2\,\mathrm{sn}(z, k)\,\mathrm{cn}(z, k)$. -/
 theorem hasDerivAt_jacobiDn (τ : ℍ) {z : ℂ} (hz : τ.IsRegularJacobiPoint z) :
     HasDerivAt τ.jacobiDn (-τ.jacobiModulus ^ 2 * τ.jacobiSn z * τ.jacobiCn z) z := by
@@ -473,6 +516,7 @@ private lemma meromorphic_and_ne_zero_of_eq (τ : ℍ) {g f : ℂ → ℂ} (hf :
       ((hfc.analyticAt z₀).meromorphicAt.div (h01c.analyticAt z₀).meromorphicAt), ?_⟩
   filter_upwards [hev w hfc hw, hev 0 h01c (by simp [theta01_zero_ne_zero τ])] with z hfz hz01
     using mul_ne_zero hc (div_ne_zero hfz hz01)
+
 private lemma jacobi_mero_ne (τ : ℍ) (z₀ : ℂ) :
     (MeromorphicAt τ.jacobiSn z₀ ∧ ∀ᶠ z in 𝓝[≠] z₀, τ.jacobiSn z ≠ 0) ∧
     (MeromorphicAt τ.jacobiCn z₀ ∧ ∀ᶠ z in 𝓝[≠] z₀, τ.jacobiCn z ≠ 0) ∧
@@ -491,35 +535,47 @@ private lemma jacobi_mero_ne (τ : ℍ) (z₀ : ℂ) :
     meromorphic_and_ne_zero_of_eq τ (differentiable_theta00 τ) 0 _
       (by simpa using theta00_zero_ne_zero τ)
       (div_ne_zero (theta01_zero_ne_zero τ) (theta00_zero_ne_zero τ)) (jacobiDn_def τ) z₀⟩
+
 /-- `τ.jacobiSn` is meromorphic at every point of $\mathbb{C}$. -/
 theorem meromorphicAt_jacobiSn (τ : ℍ) (z₀ : ℂ) : MeromorphicAt τ.jacobiSn z₀ :=
   (jacobi_mero_ne τ z₀).1.1
+
 /-- `τ.jacobiCn` is meromorphic at every point of $\mathbb{C}$. -/
 theorem meromorphicAt_jacobiCn (τ : ℍ) (z₀ : ℂ) : MeromorphicAt τ.jacobiCn z₀ :=
   (jacobi_mero_ne τ z₀).2.1.1
+
 /-- `τ.jacobiDn` is meromorphic at every point of $\mathbb{C}$. -/
 theorem meromorphicAt_jacobiDn (τ : ℍ) (z₀ : ℂ) : MeromorphicAt τ.jacobiDn z₀ :=
   (jacobi_mero_ne τ z₀).2.2.1
+
 /-- Every point of $\mathbb{C}$ has a punctured neighborhood of regular Jacobi points. -/
 theorem eventually_isRegularJacobiPoint (τ : ℍ) (z₀ : ℂ) :
     ∀ᶠ z in 𝓝[≠] z₀, τ.IsRegularJacobiPoint z :=
   (jacobi_mero_ne τ z₀).2.2.2.mono fun _ hz h0 ↦ hz (by simp [jacobiDn_def, h0])
+
 /-- On a punctured neighborhood of any $z_0 \in \mathbb{C}$, `τ.jacobiSn` does not vanish. -/
 theorem eventually_jacobiSn_ne_zero (τ : ℍ) (z₀ : ℂ) : ∀ᶠ z in 𝓝[≠] z₀, τ.jacobiSn z ≠ 0 :=
   (jacobi_mero_ne τ z₀).1.2
+
 /-- On a punctured neighborhood of any $z_0 \in \mathbb{C}$, `τ.jacobiCn` does not vanish. -/
 theorem eventually_jacobiCn_ne_zero (τ : ℍ) (z₀ : ℂ) : ∀ᶠ z in 𝓝[≠] z₀, τ.jacobiCn z ≠ 0 :=
   (jacobi_mero_ne τ z₀).2.1.2
+
 /-- On a punctured neighborhood of any $z_0 \in \mathbb{C}$, `τ.jacobiDn` does not vanish. -/
 theorem eventually_jacobiDn_ne_zero (τ : ℍ) (z₀ : ℂ) : ∀ᶠ z in 𝓝[≠] z₀, τ.jacobiDn z ≠ 0 :=
   (jacobi_mero_ne τ z₀).2.2.2
+
 /-- Embedding of $(0, \infty)$ into $\mathbb{H}$ via $t \mapsto i t$. -/
 noncomputable def ofImag (t : ℝ) (ht : 0 < t) : ℍ := ⟨Complex.I * t, by simpa using ht⟩
+
 /-- Defining formula for `UpperHalfPlane.ofImag`. -/
 theorem ofImag_def (t : ℝ) (ht : 0 < t) : ofImag t ht = ⟨Complex.I * t, by simpa using ht⟩ := (rfl)
+
 /-- Coercion of `ofImag t ht` to `ℂ` is `Complex.I * (t : ℂ)`. -/
 @[simp] theorem coe_ofImag (t : ℝ) (ht : 0 < t) : ((ofImag t ht : ℍ) : ℂ) = Complex.I * t := (rfl)
+
 private lemma eq_re_of_im_zero {z : ℂ} (hz : z.im = 0) : z = (z.re : ℂ) := Complex.ext rfl hz
+
 private lemma theta_ofImag_im (t : ℝ) (ht : 0 < t) (x : ℝ) :
     (theta00 (ofImag t ht) x).im = 0 ∧ (theta01 (ofImag t ht) x).im = 0 ∧
       (theta10 (ofImag t ht) x).im = 0 ∧ (theta11 (ofImag t ht) x).im = 0 := by
@@ -540,6 +596,7 @@ private lemma theta_ofImag_im (t : ℝ) (ht : 0 < t) (x : ℝ) :
     by simpa [theta01_def] using him 0 (1 / 2) (.inl rfl),
     by simpa [theta10_def] using him (1 / 2) 0 (.inr rfl),
     by simpa [theta11_def] using him (1 / 2) (1 / 2) (.inr rfl)⟩
+
 private lemma sq_div_sq_im_and_pos {a b : ℂ} (ha : a.im = 0) (hb : b.im = 0)
     (hne : a ^ 2 / b ^ 2 ≠ 0) : (a ^ 2 / b ^ 2).im = 0 ∧ 0 < (a ^ 2 / b ^ 2).re := by
   have heq : a ^ 2 / b ^ 2 = (((a.re / b.re) ^ 2 : ℝ) : ℂ) := by
@@ -548,6 +605,7 @@ private lemma sq_div_sq_im_and_pos {a b : ℂ} (ha : a.im = 0) (hb : b.im = 0)
   have him : (a ^ 2 / b ^ 2).im = 0 := by rw [heq]; exact Complex.ofReal_im _
   exact ⟨him, lt_of_le_of_ne (by rw [heq, Complex.ofReal_re]; exact sq_nonneg _)
     (fun h0 ↦ hne (Complex.ext h0.symm him))⟩
+
 private lemma ofImag_moduli_props (t : ℝ) (ht : 0 < t) :
     ((ofImag t ht).jacobiModulus).im = 0 ∧ ((ofImag t ht).jacobiCompModulus).im = 0 ∧
       0 < ((ofImag t ht).jacobiModulus).re ∧ 0 < ((ofImag t ht).jacobiCompModulus).re ∧
@@ -560,19 +618,24 @@ private lemma ofImag_moduli_props (t : ℝ) (ht : 0 < t) :
   have hsq := jacobiModulus_sq_add_jacobiCompModulus_sq (ofImag t ht)
   rw [eq_re_of_im_zero hk.1, eq_re_of_im_zero hk'.1] at hsq
   exact ⟨hk.1, hk'.1, hk.2, hk'.2, by exact_mod_cast hsq⟩
+
 /-- For $t > 0$, the Jacobi modulus $k(it)$ is real. -/
 theorem jacobiModulus_ofImag_im (t : ℝ) (ht : 0 < t) : ((ofImag t ht).jacobiModulus).im = 0 :=
   (ofImag_moduli_props t ht).1
+
 /-- For $t > 0$, the complementary Jacobi modulus $k'(it)$ is real. -/
 theorem jacobiCompModulus_ofImag_im (t : ℝ) (ht : 0 < t) :
     ((ofImag t ht).jacobiCompModulus).im = 0 := (ofImag_moduli_props t ht).2.1
+
 /-- For $t > 0$, $0 < k(it)$. -/
 theorem jacobiModulus_ofImag_re_pos (t : ℝ) (ht : 0 < t) :
     0 < ((ofImag t ht).jacobiModulus).re := (ofImag_moduli_props t ht).2.2.1
+
 /-- For $t > 0$, $k(it) < 1$. -/
 theorem jacobiModulus_ofImag_re_lt_one (t : ℝ) (ht : 0 < t) :
     ((ofImag t ht).jacobiModulus).re < 1 := by
   obtain ⟨_, _, hk0, hk'0, hsq⟩ := ofImag_moduli_props t ht; nlinarith [sq_pos_of_pos hk'0]
+
 /-- For $t > 0$, $k'(it) = \sqrt{1 - k(it)^2}$. -/
 theorem jacobiCompModulus_ofImag_re_eq_sqrt (t : ℝ) (ht : 0 < t) :
     ((ofImag t ht).jacobiCompModulus).re =
@@ -580,6 +643,7 @@ theorem jacobiCompModulus_ofImag_re_eq_sqrt (t : ℝ) (ht : 0 < t) :
   obtain ⟨_, _, _, hk'0, hsq⟩ := ofImag_moduli_props t ht
   rw [show 1 - ((ofImag t ht).jacobiModulus).re ^ 2 = ((ofImag t ht).jacobiCompModulus).re ^ 2 by
     linarith, Real.sqrt_sq hk'0.le]
+
 /-- **Modulus surjectivity on the positive imaginary ray**: for $\gamma \in (0, 1)$, there exists
 $t > 0$ with $k(it) = \gamma$ and $k'(it) = \sqrt{1 - \gamma^2}$. -/
 theorem exists_ofImag_jacobiModulus_eq {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
@@ -658,11 +722,13 @@ theorem exists_ofImag_jacobiModulus_eq {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1
   exact ⟨t, ht0, Complex.ext hre (jacobiModulus_ofImag_im t ht0), Complex.ext
     (by rw [jacobiCompModulus_ofImag_re_eq_sqrt t ht0, hre, Complex.ofReal_re])
     (jacobiCompModulus_ofImag_im t ht0)⟩
+
 private lemma jacobiThetaCoord_ofImag_ofReal_im (t : ℝ) (ht : 0 < t) (x : ℝ) :
     ((ofImag t ht).jacobiThetaCoord (x : ℂ)).im = 0 := by
   have h0 : (theta00 (ofImag t ht) 0).im = 0 := by simpa using (theta_ofImag_im t ht 0).1
   rw [jacobiThetaCoord_def, eq_re_of_im_zero h0, ← Complex.ofReal_pow, ← Complex.ofReal_mul,
     ← Complex.ofReal_div]; exact Complex.ofReal_im _
+
 /-- Every $x \in \mathbb{R}$ is regular for pure-imaginary $\tau = i t$ ($t > 0$). -/
 theorem isRegularJacobiPoint_ofImag_ofReal (t : ℝ) (ht : 0 < t) (x : ℝ) :
     (ofImag t ht).IsRegularJacobiPoint (x : ℂ) := by
@@ -678,6 +744,7 @@ theorem isRegularJacobiPoint_ofImag_ofReal (t : ℝ) (ht : 0 < t) (x : ℝ) :
     exact_mod_cast (by linarith [mul_right_cancel₀ ht.ne' (by linarith : (m : ℝ) * t = 1 / 2 * t)] :
       (2 : ℝ) * m = 1)
   omega
+
 private lemma ode_uniqueness_jacobi_real (t : ℝ) (ht : 0 < t) (x : ℝ) :
     let τ := ofImag t ht; let γ := (τ.jacobiModulus).re
     τ.jacobiSn x = TauCeti.Real.jacobiSn γ x ∧ τ.jacobiCn x = TauCeti.Real.jacobiCn γ x ∧
@@ -776,14 +843,17 @@ private lemma ode_uniqueness_jacobi_real (t : ℝ) (ht : 0 < t) (x : ℝ) :
       (by simpa using (him x).1), Complex.ext (by simpa [Complex.ofReal_neg] using hc)
       (by simpa using (him x).2.1), Complex.ext (by simpa [Complex.ofReal_neg] using hd)
       (by simpa using (him x).2.2)⟩
+
 /-- Agreement of theta-realized `jacobiSn` on `ofImag t ht` with `TauCeti.Real.jacobiSn`. -/
 theorem jacobiSn_ofImag_ofReal (t : ℝ) (ht : 0 < t) (x : ℝ) :
     (ofImag t ht).jacobiSn x = TauCeti.Real.jacobiSn ((ofImag t ht).jacobiModulus).re x :=
   (ode_uniqueness_jacobi_real t ht x).1
+
 /-- Agreement of theta-realized `jacobiCn` on `ofImag t ht` with `TauCeti.Real.jacobiCn`. -/
 theorem jacobiCn_ofImag_ofReal (t : ℝ) (ht : 0 < t) (x : ℝ) :
     (ofImag t ht).jacobiCn x = TauCeti.Real.jacobiCn ((ofImag t ht).jacobiModulus).re x :=
   (ode_uniqueness_jacobi_real t ht x).2.1
+
 /-- Agreement of theta-realized `jacobiDn` on `ofImag t ht` with `TauCeti.Real.jacobiDn`. -/
 theorem jacobiDn_ofImag_ofReal (t : ℝ) (ht : 0 < t) (x : ℝ) :
     (ofImag t ht).jacobiDn x = TauCeti.Real.jacobiDn ((ofImag t ht).jacobiModulus).re x :=

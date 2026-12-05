@@ -12,13 +12,23 @@ import Mathlib.RingTheory.QuasiFinite.Basic
 import Mathlib.RingTheory.ZariskisMainTheorem
 
 /-!
-# Inductive Dimension Reduction for Local Semipositivity
+# Commutative-Algebraic Slicing and Berkovich Closed Immersions
 
-Proves the slicing / dimension-reduction step (`dim X ≥ 2`) for `gubler_local_semipositivity`:
-using Noether normalization of the special fiber, Zariski's Main Theorem, and Going-Down for
-integrally closed polynomial domains over `K°`, every vertical curve `C ⟶ 𝒳_s` on an integral
-proper flat model `𝒳` of a `K`-variety `X` of dimension `≥ 2` factors through an integral
-flat model `𝒴` of an integral proper closed subvariety `Y ⊂ X` with `dim Y < dim X`.
+Provides the affine commutative-algebraic prime-existence lemma over a valuation subring `K°`
+and closed-immersion properties for Berkovich analytifications used in dimension-reduction
+arguments for local semipositivity.
+
+## Main results
+
+- `AlgebraicGeometry.exists_nonzero_prime_lt_of_valuationSubring`: in a finitely generated domain
+  `A` over `R = K°` with `trdeg_K Frac(A) ≥ 2`, any prime `Q` lying over `𝔪_R` with
+  `trdeg_κ κ(Q) < trdeg_K Frac(A)` strictly contains a nonzero prime `P < Q` lying over
+  `(0) ⊂ R`, proved via Noether normalization of the special fiber, Zariski's Main Theorem,
+  and Going-Down.
+- `AlgebraicGeometry.IsClosedImmersion.isClosedEmbedding_berkovichMap`: a closed immersion of
+  `K`-schemes induces a closed topological embedding on Berkovich analytifications.
+- `AlgebraicGeometry.IsClosedImmersion.compactSpace_berkovich`: compactness of the Berkovich
+  analytification is inherited along closed immersions.
 -/
 
 public section

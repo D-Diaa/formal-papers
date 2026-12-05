@@ -95,19 +95,24 @@ namespace PaperLib.Dynamics.IntervalDiffeo
 def ContDiffRealOn (r : ℝ) (f : ℝ → ℝ) (S : Set ℝ) : Prop :=
   1 ≤ r ∧ ContDiffOn ℝ (Nat.floor r) f S ∧ ∃ C : ℝ≥0,
     HolderOnWith C (r - (Nat.floor r : ℝ)).toNNReal (iteratedDerivWithin (Nat.floor r) f S) S
+
 /-- Definitional equality characterizing `ContDiffRealOn r f S`. -/
 lemma contDiffRealOn_def (r : ℝ) (f : ℝ → ℝ) (S : Set ℝ) : ContDiffRealOn r f S = (1 ≤ r ∧
     ContDiffOn ℝ (Nat.floor r) f S ∧ ∃ C : ℝ≥0, HolderOnWith C
       (r - (Nat.floor r : ℝ)).toNNReal (iteratedDerivWithin (Nat.floor r) f S) S) := by rfl
+
 /-- Equivalence characterization of `ContDiffRealOn r f S`. -/
 @[grind =] lemma contDiffRealOn_iff {r f S} : ContDiffRealOn r f S ↔ 1 ≤ r ∧
     ContDiffOn ℝ (Nat.floor r) f S ∧ ∃ C : ℝ≥0, HolderOnWith C
       (r - (Nat.floor r : ℝ)).toNNReal (iteratedDerivWithin (Nat.floor r) f S) S := by rfl
+
 /-- A map in `ContDiffRealOn r f S` has regularity order `1 ≤ r`. -/
 lemma ContDiffRealOn.one_le {r f S} (h : ContDiffRealOn r f S) : 1 ≤ r := h.1
+
 /-- A map in `ContDiffRealOn r f S` is $C^{\lfloor r \rfloor}$ on `S`. -/
 lemma ContDiffRealOn.contDiffOn_floor {r f S} (h : ContDiffRealOn r f S) :
     ContDiffOn ℝ (Nat.floor r) f S := h.2.1
+
 /-- A map in `ContDiffRealOn r f S` is $C^1$ on `S`. -/
 theorem ContDiffRealOn.contDiffOn_one {r f S} (h : ContDiffRealOn r f S) : ContDiffOn ℝ 1 f S :=
   h.contDiffOn_floor.of_le (by exact_mod_cast (Nat.one_le_floor_iff r).mpr h.one_le)
@@ -136,6 +141,7 @@ private lemma holderOnWith_derivWithin_of_contDiffOn_two {a b : ℝ} (hab : a < 
     (hc1.differentiableOn (by norm_num)) fun x hx ↦ ?_).holderOnWith⟩
   rw [← NNReal.coe_le_coe, coe_nnNorm]
   exact (hM x hx).trans ((le_max_left M 0).trans_eq (Real.coe_toNNReal _ (le_max_right M 0)).symm)
+
 private lemma ContDiffRealOn.holderOnWith_derivWithin_min {r a b : ℝ} (hr : 1 < r)
     (hab : a < b) {f : ℝ → ℝ} (hf : ContDiffRealOn r f (Icc a b)) :
     ∃ C : ℝ≥0, HolderOnWith C (min (r - 1) 1).toNNReal (derivWithin f (Icc a b)) (Icc a b) := by
@@ -200,17 +206,21 @@ theorem strictMonoOn_Icc_of_derivWithin_pos {a b : ℝ} {f : ℝ → ℝ}
 /-- Extends a permutation of `[a, b]` to `ℝ` by the identity outside `[a, b]`. -/
 noncomputable def permIccToPerm {a b : ℝ} (e : Equiv.Perm (Icc a b)) : Equiv.Perm ℝ :=
   by classical exact Equiv.Perm.ofSubtype e
+
 /-- Definitional unfolding of `permIccToPerm e` as `Equiv.Perm.ofSubtype e`. -/
 lemma permIccToPerm_def {a b : ℝ} (e : Equiv.Perm (Icc a b)) :
     permIccToPerm e = by classical exact Equiv.Perm.ofSubtype e := by rfl
+
 /-- Evaluating `permIccToPerm e` at $x \in [a, b]$ returns `(e ⟨x, hx⟩ : ℝ)`. -/
 @[simp] lemma permIccToPerm_apply_of_mem {a b : ℝ} (e : Equiv.Perm (Icc a b)) {x : ℝ}
     (hx : x ∈ Icc a b) : permIccToPerm e x = (e ⟨x, hx⟩ : ℝ) := by
   classical exact Equiv.Perm.ofSubtype_apply_of_mem e hx
+
 /-- Evaluating `permIccToPerm e` at $x \notin [a, b]$ fixes $x$. -/
 @[simp] lemma permIccToPerm_apply_of_notMem {a b : ℝ} (e : Equiv.Perm (Icc a b)) {x : ℝ}
     (hx : x ∉ Icc a b) : permIccToPerm e x = x := by
   classical exact Equiv.Perm.ofSubtype_apply_of_not_mem e hx
+
 /-- `permIccToPerm e` maps $[a, b]$ bijectively onto $[a, b]$. -/
 lemma permIccToPerm_bijOn {a b : ℝ} (e : Equiv.Perm (Icc a b)) :
     Set.BijOn (permIccToPerm e) (Icc a b) (Icc a b) :=
@@ -219,24 +229,30 @@ lemma permIccToPerm_bijOn {a b : ℝ} (e : Equiv.Perm (Icc a b)) :
     exact congrArg Subtype.val (e.injective (Subtype.ext h)),
    fun y hy ↦ ⟨_, (e.symm ⟨y, hy⟩).2,
      (permIccToPerm_apply_of_mem e (e.symm ⟨y, hy⟩).2).trans (by simp)⟩⟩
+
 /-- Group homomorphism extending `Equiv.Perm (Icc a b)` to `Equiv.Perm ℝ`. -/
 noncomputable def permIccToPermHom (a b : ℝ) : Equiv.Perm (Icc a b) →* Equiv.Perm ℝ :=
   by classical exact Equiv.Perm.ofSubtype
+
 /-- Applying `permIccToPermHom a b` to `e` equals `permIccToPerm e`. -/
 @[simp] lemma permIccToPermHom_apply {a b : ℝ} (e : Equiv.Perm (Icc a b)) :
     permIccToPermHom a b e = permIccToPerm e := by rfl
+
 /-- Evaluating `permIccToPermHom a b e` at $x \in [a, b]$ returns `(e ⟨x, hx⟩ : ℝ)`. -/
 lemma permIccToPermHom_apply_of_mem {a b : ℝ} (e : Equiv.Perm (Icc a b)) {x : ℝ}
     (hx : x ∈ Icc a b) : permIccToPermHom a b e x = (e ⟨x, hx⟩ : ℝ) :=
   permIccToPerm_apply_of_mem e hx
+
 /-- Evaluating `permIccToPermHom a b e` at $x \notin [a, b]$ fixes $x$. -/
 lemma permIccToPermHom_apply_of_notMem {a b : ℝ} (e : Equiv.Perm (Icc a b)) {x : ℝ}
     (hx : x ∉ Icc a b) : permIccToPermHom a b e x = x :=
   permIccToPerm_apply_of_notMem e hx
+
 /-- `permIccToPermHom a b e` maps $[a, b]$ bijectively onto $[a, b]$. -/
 lemma permIccToPermHom_bijOn (a b : ℝ) (e : Equiv.Perm (Icc a b)) :
     Set.BijOn (permIccToPermHom a b e) (Icc a b) (Icc a b) :=
   permIccToPerm_bijOn e
+
 /-- The extension homomorphism `permIccToPermHom a b` is injective. -/
 lemma permIccToPermHom_injective (a b : ℝ) : Function.Injective (permIccToPermHom a b) :=
   by classical exact Equiv.Perm.ofSubtype_injective
@@ -246,35 +262,47 @@ lemma permIccToPermHom_injective (a b : ℝ) : Function.Injective (permIccToPerm
 /-- Smooth polynomial mapping $[0, 1]$ onto $[0, 1]$ and $(1/8, 7/8)$ into $(1/8, 3/8)$. -/
 noncomputable def pingPongPolyA (t : ℝ) : ℝ :=
   (1 - (1 - t) ^ 15 + 3 * t ^ 15 + t / 100) / (401 / 100)
+
 /-- Conjugate polynomial $t \mapsto 1 - A(1 - t)$ mapping $(1/8, 7/8)$ into $(5/8, 7/8)$. -/
 noncomputable def pingPongPolyB (t : ℝ) : ℝ := 1 - pingPongPolyA (1 - t)
+
 /-- Definitional formula for `pingPongPolyA t`. -/
 lemma pingPongPolyA_def (t : ℝ) :
     pingPongPolyA t = (1 - (1 - t) ^ 15 + 3 * t ^ 15 + t / 100) / (401 / 100) := by rfl
+
 /-- Definitional formula for `pingPongPolyB t` as `1 - pingPongPolyA (1 - t)`. -/
 lemma pingPongPolyB_def (t : ℝ) : pingPongPolyB t = 1 - pingPongPolyA (1 - t) := by rfl
+
 /-- Endpoint value `pingPongPolyA 0 = 0`. -/
 @[simp] lemma pingPongPolyA_zero : pingPongPolyA 0 = 0 := by norm_num [pingPongPolyA_def]
+
 /-- Endpoint value `pingPongPolyA 1 = 1`. -/
 @[simp] lemma pingPongPolyA_one : pingPongPolyA 1 = 1 := by norm_num [pingPongPolyA_def]
+
 /-- Endpoint value `pingPongPolyB 0 = 0`. -/
 @[simp] lemma pingPongPolyB_zero : pingPongPolyB 0 = 0 := by norm_num [pingPongPolyB_def]
+
 /-- Endpoint value `pingPongPolyB 1 = 1`. -/
 @[simp] lemma pingPongPolyB_one : pingPongPolyB 1 = 1 := by norm_num [pingPongPolyB_def]
+
 private lemma hasDerivAt_pingPongPolyA (t : ℝ) :
     HasDerivAt pingPongPolyA ((15 * (1 - t) ^ 14 + 45 * t ^ 14 + 1 / 100) / (401 / 100)) t :=
   (((((((hasDerivAt_id' t).const_sub 1).fun_pow 15).const_sub 1).fun_add
     ((hasDerivAt_pow 15 t).const_mul 3)).fun_add
       ((hasDerivAt_id t).div_const 100)).div_const (401 / 100)).congr_deriv (by ring)
+
 /-- Uniform positive lower bound `1 / 401 ≤ deriv pingPongPolyA t` on $\mathbb{R}$. -/
 theorem deriv_pingPongPolyA_ge (t : ℝ) : 1 / 401 ≤ deriv pingPongPolyA t := by
   rw [(hasDerivAt_pingPongPolyA t).deriv]
   linarith [Even.pow_nonneg (by decide : Even 14) (1 - t), Even.pow_nonneg (by decide : Even 14) t]
+
 /-- `pingPongPolyA` is strictly increasing on $\mathbb{R}$. -/
 theorem strictMono_pingPongPolyA : StrictMono pingPongPolyA :=
   strictMono_of_deriv_pos fun t ↦ lt_of_lt_of_le (by norm_num) (deriv_pingPongPolyA_ge t)
+
 /-- `pingPongPolyA` is $C^\infty$ smooth on $\mathbb{R}$. -/
 theorem pingPongPolyA_contDiff : ContDiff ℝ ⊤ pingPongPolyA := by unfold pingPongPolyA; fun_prop
+
 /-- `pingPongPolyB` is $C^\infty$ smooth on $\mathbb{R}$. -/
 theorem pingPongPolyB_contDiff : ContDiff ℝ ⊤ pingPongPolyB := by
   unfold pingPongPolyB; exact contDiff_const.sub (pingPongPolyA_contDiff.comp (by fun_prop))
@@ -295,18 +323,23 @@ theorem surjective_pingPongPolyA : Function.Surjective pingPongPolyA := fun y �
 /-- `pingPongPolyA` packaged as a permutation of $\mathbb{R}$. -/
 noncomputable def pingPongPolyAPerm : Equiv.Perm ℝ :=
   (strictMono_pingPongPolyA.orderIsoOfSurjective pingPongPolyA surjective_pingPongPolyA).toEquiv
+
 /-- Pointwise evaluation of `pingPongPolyAPerm` equals `pingPongPolyA`. -/
 @[simp] lemma pingPongPolyAPerm_apply (t : ℝ) : pingPongPolyAPerm t = pingPongPolyA t := by rfl
+
 /-- `pingPongPolyB` packaged as a permutation of $\mathbb{R}$. -/
 noncomputable def pingPongPolyBPerm : Equiv.Perm ℝ :=
   (Equiv.subLeft (1 : ℝ)).trans (pingPongPolyAPerm.trans (Equiv.subLeft (1 : ℝ)))
+
 /-- Pointwise evaluation of `pingPongPolyBPerm` equals `pingPongPolyB`. -/
 @[simp] lemma pingPongPolyBPerm_apply (t : ℝ) : pingPongPolyBPerm t = pingPongPolyB t := by rfl
+
 /-- `pingPongPolyA` maps $(1/8, 7/8)$ into $(1/8, 3/8)$. -/
 theorem pingPongPolyA_maps_Ioo :
     ∀ x ∈ Ioo (1 / 8 : ℝ) (7 / 8), pingPongPolyA x ∈ Ioo (1 / 8) (3 / 8) := fun x hx ↦
   ⟨lt_of_le_of_lt (by norm_num [pingPongPolyA_def]) (strictMono_pingPongPolyA hx.1),
     lt_of_lt_of_le (strictMono_pingPongPolyA hx.2) (by norm_num [pingPongPolyA_def])⟩
+
 /-- `pingPongPolyB` maps $(1/8, 7/8)$ into $(5/8, 7/8)$. -/
 theorem pingPongPolyB_maps_Ioo :
     ∀ x ∈ Ioo (1 / 8 : ℝ) (7 / 8), pingPongPolyB x ∈ Ioo (5 / 8) (7 / 8) := fun x hx ↦ by
@@ -319,8 +352,10 @@ private structure SmoothIccDiffeo (f : Equiv.Perm ℝ) : Prop where
   bij : Set.BijOn f (Icc 0 1) (Icc 0 1)
   contDiff : ContDiff ℝ ⊤ (f : ℝ → ℝ)
   deriv_pos : ∀ x : ℝ, 0 < deriv (f : ℝ → ℝ) x
+
 private lemma smoothIccDiffeo_one : SmoothIccDiffeo (1 : Equiv.Perm ℝ) :=
   ⟨Set.bijOn_id _, contDiff_id, fun _ ↦ by simp⟩
+
 private lemma smoothIccDiffeo_mul {f g : Equiv.Perm ℝ}
     (hf : SmoothIccDiffeo f) (hg : SmoothIccDiffeo g) : SmoothIccDiffeo (f * g) :=
   ⟨hf.bij.comp hg.bij, hf.contDiff.comp hg.contDiff, fun x ↦ by
@@ -328,6 +363,7 @@ private lemma smoothIccDiffeo_mul {f g : Equiv.Perm ℝ}
     rw [deriv_comp x (hf.contDiff.contDiffAt.differentiableAt (by simp))
       (hg.contDiff.contDiffAt.differentiableAt (by simp))]
     exact mul_pos (hf.deriv_pos (g x)) (hg.deriv_pos x)⟩
+
 private lemma smoothIccDiffeo_inv {f : Equiv.Perm ℝ} (hf : SmoothIccDiffeo f) :
     SmoothIccDiffeo f⁻¹ := by
   have hcd : ContDiff ℝ ⊤ ((f.symm : Equiv.Perm ℝ) : ℝ → ℝ) :=
@@ -352,6 +388,7 @@ private lemma smoothIccDiffeo_inv {f : Equiv.Perm ℝ} (hf : SmoothIccDiffeo f) 
   rw [deriv_comp y (hf.contDiff.contDiffAt.differentiableAt (by simp))
     (hcd.contDiffAt.differentiableAt (by simp))] at hc
   change 0 < deriv (f.symm : ℝ → ℝ) y; nlinarith [hf.deriv_pos (f.symm y)]
+
 private lemma smoothIccDiffeo_pingPongA : SmoothIccDiffeo pingPongPolyAPerm :=
   ⟨⟨fun _ hx ↦ ⟨by simpa using strictMono_pingPongPolyA.monotone hx.1,
       by simpa using strictMono_pingPongPolyA.monotone hx.2⟩,
@@ -362,6 +399,7 @@ private lemma smoothIccDiffeo_pingPongA : SmoothIccDiffeo pingPongPolyAPerm :=
         (by rw [pingPongPolyA_zero, hinv]; exact hy.1), strictMono_pingPongPolyA.le_iff_le.mp
         (by rw [pingPongPolyA_one, hinv]; exact hy.2)⟩, by simp⟩⟩,
    pingPongPolyA_contDiff, fun x ↦ lt_of_lt_of_le (by norm_num) (deriv_pingPongPolyA_ge x)⟩
+
 private lemma smoothIccDiffeo_pingPongB : SmoothIccDiffeo pingPongPolyBPerm :=
   let hτ : Set.BijOn (Equiv.subLeft (1 : ℝ)) (Icc 0 1) (Icc 0 1) :=
     ⟨fun _ hx ↦ by simp only [Equiv.subLeft_apply, mem_Icc] at hx ⊢; constructor <;> linarith,
@@ -374,11 +412,13 @@ private lemma smoothIccDiffeo_pingPongB : SmoothIccDiffeo pingPongPolyBPerm :=
       funext fun t ↦ by simp [pingPongPolyB_def], hB.deriv]
     linarith [Even.pow_nonneg (by decide : Even 14) (1 - (1 - x)),
       Even.pow_nonneg (by decide : Even 14) (1 - x)]⟩
+
 private lemma SmoothIccDiffeo.derivWithin_pos {f : Equiv.Perm ℝ} (hf : SmoothIccDiffeo f)
     {x : ℝ} (hx : x ∈ Icc 0 1) : 0 < derivWithin (f : ℝ → ℝ) (Icc 0 1) x := by
   rw [(hf.contDiff.contDiffAt.differentiableAt (by simp)).derivWithin
     (uniqueDiffOn_Icc zero_lt_one x hx)]
   exact hf.deriv_pos x
+
 private lemma smoothIccDiffeo_holder {f : Equiv.Perm ℝ} (hf : SmoothIccDiffeo f)
     {α : ℝ} (hα₀ : 0 < α) (hα₁ : α ≤ 1) :
     ∃ C : ℝ≥0, HolderOnWith C α.toNNReal (derivWithin (f : ℝ → ℝ) (Icc 0 1)) (Icc 0 1) :=
@@ -395,10 +435,12 @@ private lemma finite_set_pow {G : Type*} [Group G] {S : Set G} (hS : S.Finite) :
     ∀ n : ℕ, (S ^ n).Finite
   | 0 => by rw [pow_zero]; exact Set.finite_one
   | n + 1 => by rw [pow_succ]; exact (finite_set_pow hS n).mul hS
+
 private lemma finite_symmUnit_pow {G : Type*} [Group G] (S : Finset G) (n : ℕ) :
     (Group.symmUnit (S : Set G) ^ n).Finite := by
   rw [Group.symmUnit_def]
   exact finite_set_pow ((S.finite_toSet.union S.finite_toSet.inv).union (Set.finite_singleton 1)) n
+
 private lemma symmUnit_pow_int_bound (S : Finset (Multiplicative ℤ)) :
     ∀ n : ℕ, ∀ g ∈ Group.symmUnit (S : Set (Multiplicative ℤ)) ^ n,
       g.toAdd.natAbs ≤ n * S.sup (fun x ↦ x.toAdd.natAbs)
@@ -412,6 +454,7 @@ private lemma symmUnit_pow_int_bound (S : Finset (Multiplicative ℤ)) :
         · simp
       simpa [Nat.succ_mul] using (Int.natAbs_add_le u.toAdd v.toAdd).trans
         (add_le_add (symmUnit_pow_int_bound S n u hu) hv_le)
+
 private lemma multiplicative_int_subexponential (S : Finset (Multiplicative ℤ)) :
     Tendsto (fun n : ℕ ↦ ((Group.symmUnit (S : Set (Multiplicative ℤ)) ^ n).ncard : ℝ) ^
       (1 / (n : ℝ))) atTop (𝓝 1) := by
@@ -441,6 +484,7 @@ private lemma multiplicative_int_subexponential (S : Finset (Multiplicative ℤ)
       rw [Int.card_Icc, show (n * M : ℤ) + 1 - -(n * M : ℤ) = ↑(2 * n * M + 1) by push_cast; ring,
         Int.toNat_natCast, add_mul, one_mul]; nlinarith [hn]
     exact Real.rpow_le_rpow (Nat.cast_nonneg _) (by exact_mod_cast hcard.trans hF) (by positivity)
+
 private lemma pingPongPolyAPerm_pow_half_lt :
     ∀ n : ℕ, (pingPongPolyAPerm ^ (n + 1)) (1 / 2) < 1 / 2
   | 0 => by simp only [Nat.zero_add, pow_one, pingPongPolyAPerm_apply, pingPongPolyA_def]; norm_num
@@ -560,16 +604,21 @@ theorem isVirtuallyNilpotent_of_one_lt_holder {G : Type*} [Group G] {a b α : �
 /-- The 2-generator subgroup generated by `pingPongPolyAPerm` and `pingPongPolyBPerm`. -/
 noncomputable def pingPongSubgroup : Subgroup (Equiv.Perm ℝ) :=
   Subgroup.closure ({pingPongPolyAPerm, pingPongPolyBPerm} : Set (Equiv.Perm ℝ))
+
 /-- First generator of `pingPongSubgroup`. -/
 noncomputable def pingPongGenA : pingPongSubgroup :=
   ⟨pingPongPolyAPerm, Subgroup.subset_closure (by simp)⟩
+
 /-- Second generator of `pingPongSubgroup`. -/
 noncomputable def pingPongGenB : pingPongSubgroup :=
   ⟨pingPongPolyBPerm, Subgroup.subset_closure (by simp)⟩
+
 /-- Coercion of `pingPongGenA` to `Equiv.Perm ℝ` equals `pingPongPolyAPerm`. -/
 @[simp] lemma pingPongGenA_coe : (pingPongGenA : Equiv.Perm ℝ) = pingPongPolyAPerm := by rfl
+
 /-- Coercion of `pingPongGenB` to `Equiv.Perm ℝ` equals `pingPongPolyBPerm`. -/
 @[simp] lemma pingPongGenB_coe : (pingPongGenB : Equiv.Perm ℝ) = pingPongPolyBPerm := by rfl
+
 private lemma pingPongSubgroup_smooth (g : pingPongSubgroup) :
     SmoothIccDiffeo (g : Equiv.Perm ℝ) := by
   rcases g with ⟨g, hg⟩; induction hg using Subgroup.closure_induction with
@@ -578,6 +627,7 @@ private lemma pingPongSubgroup_smooth (g : pingPongSubgroup) :
   | one => exact smoothIccDiffeo_one
   | mul _ _ _ _ ihx ihy => exact smoothIccDiffeo_mul ihx ihy
   | inv _ _ ihx => exact smoothIccDiffeo_inv ihx
+
 private lemma pingPongSubgroup_closure_eq_top :
     Subgroup.closure ({pingPongGenA, pingPongGenB} : Set pingPongSubgroup) = ⊤ :=
   (by ext; simp [Subtype.ext_iff] : (Subtype.val ⁻¹' ({pingPongPolyAPerm,
@@ -587,29 +637,36 @@ private lemma pingPongSubgroup_closure_eq_top :
 /-- `pingPongSubgroup` is finitely generated (by `pingPongGenA` and `pingPongGenB`). -/
 theorem pingPongSubgroup_fg : Group.FG pingPongSubgroup := Group.fg_iff.mpr
   ⟨{pingPongGenA, pingPongGenB}, pingPongSubgroup_closure_eq_top, (Set.finite_singleton _).insert _⟩
+
 /-- Every element of `pingPongSubgroup` maps $[0, 1]$ bijectively onto $[0, 1]$. -/
 theorem pingPongSubgroup_bijOn (g : pingPongSubgroup) :
     Set.BijOn (g : Equiv.Perm ℝ) (Icc 0 1) (Icc 0 1) := (pingPongSubgroup_smooth g).bij
+
 /-- Every element of `pingPongSubgroup` is $C^\infty$ smooth on $\mathbb{R}$. -/
 theorem pingPongSubgroup_contDiff (g : pingPongSubgroup) :
     ContDiff ℝ ⊤ (g : Equiv.Perm ℝ) := (pingPongSubgroup_smooth g).contDiff
+
 /-- Every element of `pingPongSubgroup` has strictly positive within-derivative on $[0, 1]$. -/
 theorem pingPongSubgroup_derivWithin_pos (g : pingPongSubgroup) {x : ℝ} (hx : x ∈ Icc 0 1) :
     0 < derivWithin (g : Equiv.Perm ℝ) (Icc 0 1) x := (pingPongSubgroup_smooth g).derivWithin_pos hx
+
 /-- Every element of `pingPongSubgroup` has $\alpha$-Hölder within-derivative on $[0, 1]$ for
 $0 < \alpha \le 1$. -/
 theorem pingPongSubgroup_holderOnWith {α : ℝ} (hα₀ : 0 < α) (hα₁ : α ≤ 1) (g : pingPongSubgroup) :
     ∃ C : ℝ≥0, HolderOnWith C α.toNNReal (derivWithin (g : Equiv.Perm ℝ) (Icc 0 1)) (Icc 0 1) :=
   smoothIccDiffeo_holder (pingPongSubgroup_smooth g) hα₀ hα₁
+
 private noncomputable def pingPongWord : ∀ n : ℕ, (Fin n → Bool) → pingPongSubgroup
   | 0, _ => 1
   | n + 1, w => (if w 0 then pingPongGenA else pingPongGenB) * pingPongWord n (fun i ↦ w i.succ)
+
 private lemma pingPongWord_mem_pow : ∀ (n : ℕ) (w : Fin n → Bool),
     pingPongWord n w ∈ ({pingPongGenA, pingPongGenB} : Set pingPongSubgroup) ^ n
   | 0, _ => by simp [pingPongWord, pow_zero]
   | n + 1, w => by
       rw [pingPongWord, pow_succ']
       exact Set.mul_mem_mul (by cases w 0 <;> simp) (pingPongWord_mem_pow n _)
+
 private lemma pingPongWord_eval_half : ∀ (n : ℕ) (w : Fin n → Bool),
     ((pingPongWord n w : pingPongSubgroup) : Equiv.Perm ℝ) (1 / 2) ∈ Ioo (1 / 8 : ℝ) (7 / 8)
   | 0, _ => by simp only [pingPongWord, Subgroup.coe_one, Equiv.Perm.coe_one, id_eq]; norm_num
@@ -621,6 +678,7 @@ private lemma pingPongWord_eval_half : ∀ (n : ℕ) (w : Fin n → Bool),
         have hB := pingPongPolyB_maps_Ioo _ ih; exact ⟨by linarith [hB.1], hB.2⟩
       · simp only [↓reduceIte, pingPongGenA_coe, pingPongPolyAPerm_apply]
         have hA := pingPongPolyA_maps_Ioo _ ih; exact ⟨hA.1, by linarith [hA.2]⟩
+
 private lemma pingPongWord_fst_eq_of_eval_half_eq {n : ℕ} {w₁ w₂ : Fin (n + 1) → Bool}
     (heval : ((pingPongWord (n + 1) w₁ : pingPongSubgroup) : Equiv.Perm ℝ) (1 / 2) =
       ((pingPongWord (n + 1) w₂ : pingPongSubgroup) : Equiv.Perm ℝ) (1 / 2)) :
@@ -634,6 +692,7 @@ private lemma pingPongWord_fst_eq_of_eval_half_eq {n : ℕ} {w₁ w₂ : Fin (n 
       pingPongPolyAPerm_apply, pingPongPolyBPerm_apply] at heval
     first | linarith [(pingPongPolyB_maps_Ioo _ h1).1, (pingPongPolyA_maps_Ioo _ h2).2]
           | linarith [(pingPongPolyA_maps_Ioo _ h1).2, (pingPongPolyB_maps_Ioo _ h2).1]
+
 private lemma pingPongWord_injective : ∀ n : ℕ, Function.Injective (pingPongWord n)
   | 0, _, _, _ => funext fun i ↦ i.elim0
   | n + 1, w₁, w₂, heq => by

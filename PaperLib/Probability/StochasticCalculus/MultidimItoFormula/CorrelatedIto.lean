@@ -50,11 +50,15 @@ private lemma integrableOn_Iic_iff_Ioc {f : ℝ≥0 → ℝ} (t : ℝ≥0) :
   simp only [IntegrableOn, nnvolume_restrict_Iic_eq_Ioc]
 
 private def bivarPartial1 (F : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ := deriv (fun u ↦ F (u, p.2)) p.1
+
 private def bivarPartial2 (F : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ := deriv (fun v ↦ F (p.1, v)) p.2
+
 private def bivarPartial11 (F : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun u ↦ bivarPartial1 F (u, p.2)) p.1
+
 private def bivarPartial12 (F : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun v ↦ bivarPartial1 F (p.1, v)) p.2
+
 private def bivarPartial22 (F : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun v ↦ bivarPartial2 F (p.1, v)) p.2
 

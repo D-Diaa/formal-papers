@@ -638,8 +638,11 @@ namespace IsWaveletDecayKernel
 variable {A B : EReal} {c β : ℝ} {φ : ℤ → ℤ → ℝ → ℝ}
 
 theorem lt (h : IsWaveletDecayKernel A B c β φ) : A < B := h.1
+
 theorem c_pos (h : IsWaveletDecayKernel A B c β φ) : 0 < c := h.2.1
+
 theorem beta_pos (h : IsWaveletDecayKernel A B c β φ) : 0 < β := h.2.2.1
+
 theorem beta_le_one (h : IsWaveletDecayKernel A B c β φ) : β ≤ 1 := h.2.2.2.1
 
 theorem eq_zero_of_not_mem (h : IsWaveletDecayKernel A B c β φ) {n j : ℤ}
@@ -719,10 +722,15 @@ namespace IsWaveletTypeKernel
 variable {A B : EReal} {c α β : ℝ} {φ : ℤ → ℤ → ℝ → ℝ}
 
 theorem lt (h : IsWaveletTypeKernel A B c α β φ) : A < B := h.1
+
 theorem c_pos (h : IsWaveletTypeKernel A B c α β φ) : 0 < c := h.2.1
+
 theorem alpha_pos (h : IsWaveletTypeKernel A B c α β φ) : 0 < α := h.2.2.1
+
 theorem alpha_le_one (h : IsWaveletTypeKernel A B c α β φ) : α ≤ 1 := h.2.2.2.1
+
 theorem beta_pos (h : IsWaveletTypeKernel A B c α β φ) : 0 < β := h.2.2.2.2.1
+
 theorem beta_le_one (h : IsWaveletTypeKernel A B c α β φ) : β ≤ 1 := h.2.2.2.2.2.1
 
 theorem eq_zero_of_not_mem (h : IsWaveletTypeKernel A B c α β φ) {n j : ℤ}

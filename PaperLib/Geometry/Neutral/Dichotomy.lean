@@ -46,39 +46,48 @@ variable {P : Type*}
 geometry satisfying Playfair's postulate. -/
 def IsEuclideanNeutralGeometry (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ) : Prop :=
   IsNeutralGeometry L d ang ∧ SatisfiesPlayfair L
+
 /-- Definitional unfolding of `BirkhoffGeometry.IsEuclideanNeutralGeometry`. -/
 lemma isEuclideanNeutralGeometry_def (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ) :
     IsEuclideanNeutralGeometry L d ang = (IsNeutralGeometry L d ang ∧ SatisfiesPlayfair L) := rfl
+
 /-- Characterization of `BirkhoffGeometry.IsEuclideanNeutralGeometry` as neutral geometry plus
 Playfair's postulate. -/
 @[simp, grind =] lemma isEuclideanNeutralGeometry_iff {L : Set (Set P)} {d : P → P → ℝ}
     {ang : P → P → P → ℝ} :
     IsEuclideanNeutralGeometry L d ang ↔ IsNeutralGeometry L d ang ∧ SatisfiesPlayfair L := Iff.rfl
+
 /-- Every Euclidean neutral geometry is a neutral geometry. -/
 theorem IsEuclideanNeutralGeometry.isNeutralGeometry {L : Set (Set P)} {d : P → P → ℝ}
     {ang : P → P → P → ℝ} (hE : IsEuclideanNeutralGeometry L d ang) :
     IsNeutralGeometry L d ang := (isEuclideanNeutralGeometry_iff.mp hE).1
+
 /-- Every Euclidean neutral geometry satisfies Playfair's postulate. -/
 theorem IsEuclideanNeutralGeometry.satisfiesPlayfair {L : Set (Set P)} {d : P → P → ℝ}
     {ang : P → P → P → ℝ} (hE : IsEuclideanNeutralGeometry L d ang) :
     SatisfiesPlayfair L := (isEuclideanNeutralGeometry_iff.mp hE).2
+
 /-- A structure $(L, d, \mathrm{ang})$ is a *hyperbolic neutral geometry* if it is a neutral
 geometry failing Playfair's postulate. -/
 def IsHyperbolicNeutralGeometry (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ) : Prop :=
   IsNeutralGeometry L d ang ∧ ¬ SatisfiesPlayfair L
+
 /-- Definitional unfolding of `BirkhoffGeometry.IsHyperbolicNeutralGeometry`. -/
 lemma isHyperbolicNeutralGeometry_def (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ) :
     IsHyperbolicNeutralGeometry L d ang =
       (IsNeutralGeometry L d ang ∧ ¬ SatisfiesPlayfair L) := rfl
+
 /-- Characterization of `BirkhoffGeometry.IsHyperbolicNeutralGeometry` as neutral geometry failing
 Playfair's postulate. -/
 @[simp, grind =] lemma isHyperbolicNeutralGeometry_iff {L : Set (Set P)} {d : P → P → ℝ}
     {ang : P → P → P → ℝ} : IsHyperbolicNeutralGeometry L d ang ↔
       IsNeutralGeometry L d ang ∧ ¬ SatisfiesPlayfair L := Iff.rfl
+
 /-- Every hyperbolic neutral geometry is a neutral geometry. -/
 theorem IsHyperbolicNeutralGeometry.isNeutralGeometry {L : Set (Set P)} {d : P → P → ℝ}
     {ang : P → P → P → ℝ} (hH : IsHyperbolicNeutralGeometry L d ang) :
     IsNeutralGeometry L d ang := (isHyperbolicNeutralGeometry_iff.mp hH).1
+
 /-- Every hyperbolic neutral geometry fails Playfair's postulate. -/
 theorem IsHyperbolicNeutralGeometry.not_satisfiesPlayfair {L : Set (Set P)} {d : P → P → ℝ}
     {ang : P → P → P → ℝ} (hH : IsHyperbolicNeutralGeometry L d ang) :
@@ -94,6 +103,7 @@ theorem isEuclideanNeutralGeometry_comap :
     IsEuclideanNeutralGeometry (comapLines e L₂) (comapDist e d₂) (comapAngle e ang₂) ↔
       IsEuclideanNeutralGeometry L₂ d₂ ang₂ := by
   simp only [isEuclideanNeutralGeometry_iff, isNeutralGeometry_comapLines, satisfiesPlayfair_comap]
+
 /-- Pullback along a bijection preserves and reflects
 `BirkhoffGeometry.IsHyperbolicNeutralGeometry`. -/
 theorem isHyperbolicNeutralGeometry_comap :
@@ -112,6 +122,7 @@ theorem IsEuclideanNeutralGeometry.existsUnique_areDisjointParallel_mem
   obtain ⟨m, hpm, hpar⟩ := hE.isNeutralGeometry.exists_areDisjointParallel_mem hl hp
   exact ⟨m, ⟨hpm, hpar⟩, fun m' ⟨hpm', hpar'⟩ ↦
     (satisfiesPlayfair_iff.mp hE.satisfiesPlayfair) l hl p hp m' m hpm' hpm hpar' hpar⟩
+
 /-- In any Euclidean neutral geometry, every non-collinear triangle has angle sum $\pi$. -/
 theorem IsEuclideanNeutralGeometry.triangleAngleSum_eq_pi
     (hE : IsEuclideanNeutralGeometry L d ang) {a b c : P} (hnc : ¬ AreCollinear L a b c) :
@@ -119,6 +130,7 @@ theorem IsEuclideanNeutralGeometry.triangleAngleSum_eq_pi
   hasZeroAngularDefect_iff_triangleAngleSum_eq_pi.mp
     (hE.isNeutralGeometry.satisfiesPlayfair_iff_hasZeroAngularDefect.mp hE.satisfiesPlayfair)
     a b c hnc
+
 /-- **Universal Euclidean–Hyperbolic Dichotomy**: every neutral geometry is either Euclidean or
 hyperbolic. -/
 theorem IsNeutralGeometry.isEuclideanNeutralGeometry_or_isHyperbolicNeutralGeometry
@@ -126,11 +138,13 @@ theorem IsNeutralGeometry.isEuclideanNeutralGeometry_or_isHyperbolicNeutralGeome
     IsEuclideanNeutralGeometry L d ang ∨ IsHyperbolicNeutralGeometry L d ang :=
   (em (SatisfiesPlayfair L)).imp (fun hp ↦ isEuclideanNeutralGeometry_iff.mpr ⟨hN, hp⟩)
     (fun hnp ↦ isHyperbolicNeutralGeometry_iff.mpr ⟨hN, hnp⟩)
+
 /-- No structure is simultaneously a Euclidean neutral geometry and a hyperbolic neutral
 geometry. -/
 theorem not_isEuclideanNeutralGeometry_and_isHyperbolicNeutralGeometry :
     ¬ (IsEuclideanNeutralGeometry L d ang ∧ IsHyperbolicNeutralGeometry L d ang) :=
   fun h ↦ h.2.not_satisfiesPlayfair h.1.satisfiesPlayfair
+
 /-- In any hyperbolic neutral geometry, every non-collinear triple has strictly positive angular
 defect ($\delta(a, b, c) > 0$). -/
 theorem IsHyperbolicNeutralGeometry.angularDefect_pos
@@ -143,12 +157,14 @@ theorem IsHyperbolicNeutralGeometry.angularDefect_pos
       hN.parallel_postulate_tfae.out 1 5
     exact hH.not_satisfiesPlayfair (hiff.mpr ⟨a, b, c, hnc, h0⟩)
   exact lt_of_le_of_ne (hN.angularDefect_nonneg hnc) hne.symm
+
 /-- In any hyperbolic neutral geometry, every non-collinear triple has angle sum strictly less than
 $\pi$ ($\sigma(a, b, c) < \pi$). -/
 theorem IsHyperbolicNeutralGeometry.triangleAngleSum_lt_pi
     (hH : IsHyperbolicNeutralGeometry L d ang) {a b c : P} (hnc : ¬ AreCollinear L a b c) :
     triangleAngleSum ang a b c < Real.pi := by
   have hpos := hH.angularDefect_pos hnc; rw [angularDefect_def] at hpos; linarith
+
 /-- In any hyperbolic neutral geometry, the left summit angle of every Saccheri quadrilateral is
 strictly less than $\pi / 2$. -/
 theorem IsHyperbolicNeutralGeometry.summit_ang_lt_pi_div_two_of_isSaccheriQuad
@@ -158,6 +174,7 @@ theorem IsHyperbolicNeutralGeometry.summit_ang_lt_pi_div_two_of_isSaccheriQuad
   obtain ⟨hnc₁, hnc₂⟩ := hN.not_areCollinear_diags_of_isSaccheriQuad hS
   linarith [hN.two_mul_summit_ang_add_pi_eq_of_isSaccheriQuad hS,
     hH.triangleAngleSum_lt_pi hnc₁, hH.triangleAngleSum_lt_pi hnc₂]
+
 /-- In any hyperbolic neutral geometry, the right summit angle of every Saccheri quadrilateral is
 strictly less than $\pi / 2$. -/
 theorem IsHyperbolicNeutralGeometry.summit_ang_right_lt_pi_div_two_of_isSaccheriQuad
@@ -165,6 +182,7 @@ theorem IsHyperbolicNeutralGeometry.summit_ang_right_lt_pi_div_two_of_isSaccheri
     (hS : IsSaccheriQuad L d ang a b c d_pt) : ang b c d_pt < Real.pi / 2 :=
   (hH.isNeutralGeometry.summit_ang_eq_of_isSaccheriQuad hS).symm ▸
     hH.summit_ang_lt_pi_div_two_of_isSaccheriQuad hS
+
 /-- In any hyperbolic neutral geometry, the fourth angle of every Lambert quadrilateral is strictly
 less than $\pi / 2$. -/
 theorem IsHyperbolicNeutralGeometry.ang_lt_pi_div_two_of_isLambertQuad
@@ -175,11 +193,13 @@ theorem IsHyperbolicNeutralGeometry.ang_lt_pi_div_two_of_isLambertQuad
     (hN.satisfiesPlayfair_iff_exists_isRectangle.mpr
       ⟨a, b, c, d_pt, isRectangle_iff.mpr ⟨hLmb, h0⟩⟩)
   exact lt_of_le_of_ne (hN.ang_le_pi_div_two_of_isLambertQuad hLmb) hne
+
 /-- Every hyperbolic neutral geometry satisfies Angle-Angle-Angle (AAA) triangle congruence. -/
 theorem IsHyperbolicNeutralGeometry.satisfiesAAACongruence
     (hH : IsHyperbolicNeutralGeometry L d ang) : SatisfiesAAACongruence L d ang :=
   not_not.mp fun hnaaa ↦ hH.not_satisfiesPlayfair
     (hH.isNeutralGeometry.satisfiesPlayfair_iff_not_satisfiesAAACongruence.mpr hnaaa)
+
 /-- In any hyperbolic neutral geometry, for *every* line $l \in L$ and *every* external point
 $p \notin l$, there exist two distinct lines $m_1 \neq m_2$ in $L$ containing $p$ both disjointly
 parallel to $l$. -/

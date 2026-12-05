@@ -168,14 +168,20 @@ theorem floatingCount_star (a b : PartitionDiagram X) :
   rw [← floatingCount_star, h1, floatingCount_one_left]
 
 private def twJ01 : X ⊕ X → Fin 4 × X := Sum.elim (0, ·) (1, ·)
+
 private def twJ12 : X ⊕ X → Fin 4 × X := Sum.elim (1, ·) (2, ·)
+
 private def twJ23 : X ⊕ X → Fin 4 × X := Sum.elim (2, ·) (3, ·)
+
 private def twK012 : Fin 3 × X → Fin 4 × X := fun p ↦
   match p.1 with | 0 => (0, p.2) | 1 => (1, p.2) | 2 => (2, p.2)
+
 private def twK023 : Fin 3 × X → Fin 4 × X := fun p ↦
   match p.1 with | 0 => (0, p.2) | 1 => (2, p.2) | 2 => (3, p.2)
+
 private def twGraph4 (a b c : PartitionDiagram X) : Setoid (Fin 4 × X) :=
   a.toSetoid.map twJ01 ⊔ b.toSetoid.map twJ12 ⊔ c.toSetoid.map twJ23
+
 private def twRev4 (p : Fin 4 × X) : Fin 4 × X := (⟨3 - p.1.1, by omega⟩, p.2)
 
 private lemma tw_prod_map_k012 (a b : PartitionDiagram X) :
@@ -550,6 +556,7 @@ instance instOne : One (TwistedPartition X) where
     (x * y).diagram = x.diagram * y.diagram := rfl
 
 @[simp, grind =] theorem one_twist : (1 : TwistedPartition X).twist = 0 := rfl
+
 @[simp, grind =] theorem one_diagram : (1 : TwistedPartition X).diagram = 1 := rfl
 
 /-- Monoid structure on `TwistedPartition X` for finite `X`, using the 2-cocycle identity for

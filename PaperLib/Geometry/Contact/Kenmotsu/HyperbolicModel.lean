@@ -101,6 +101,7 @@ private theorem uhsJ0_sq (n : ℕ) (v : EuclideanSpace ℝ (Fin (2 * n))) :
     simp [hi, hmod]
 
 private abbrev UHSHoriz (n : ℕ) := EuclideanSpace ℝ (Fin (2 * n))
+
 private abbrev UHSModel (n : ℕ) := WithLp 2 (UHSHoriz n × ℝ)
 
 private def uhsPhiModel (n : ℕ) : UHSModel n →L[ℝ] UHSModel n :=

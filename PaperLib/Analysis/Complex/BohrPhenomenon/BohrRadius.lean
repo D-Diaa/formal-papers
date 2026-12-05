@@ -54,17 +54,21 @@ section DefinitionsAndBasicAPI
 
 /-- The Bohr majorant series $M_f(r) = \sum_{n=0}^\infty \|a_n(f)\| r^n$ of `f : ℂ → ℂ` at `r`. -/
 noncomputable def bohrMajorantSum (f : ℂ → ℂ) (r : ℝ) : ℝ := ∑' n : ℕ, ‖taylorCoeffZero f n‖ * r ^ n
+
 /-- Explicit formula for `Complex.bohrMajorantSum`. -/
 theorem bohrMajorantSum_def (f : ℂ → ℂ) (r : ℝ) :
     bohrMajorantSum f r = ∑' n : ℕ, ‖taylorCoeffZero f n‖ * r ^ n := by rfl
+
 /-- At radius `r = 0`, `Complex.bohrMajorantSum f 0` equals `‖f 0‖`. -/
 @[simp] theorem bohrMajorantSum_zero (f : ℂ → ℂ) : bohrMajorantSum f 0 = ‖f 0‖ := by
   rw [bohrMajorantSum_def, tsum_eq_single 0]
   · simp
   · intro n hn; simp [zero_pow hn]
+
 /-- Nonnegativity of `Complex.bohrMajorantSum f r` for `0 ≤ r`. -/
 theorem bohrMajorantSum_nonneg (f : ℂ → ℂ) {r : ℝ} (hr : 0 ≤ r) : 0 ≤ bohrMajorantSum f r := by
   rw [bohrMajorantSum_def]; exact tsum_nonneg fun n ↦ mul_nonneg (norm_nonneg _) (pow_nonneg hr n)
+
 /-- Absolute convergence of `∑ ‖taylorCoeffZero f n‖ * r ^ n` on `r ∈ [0, 1)` for `f` holomorphic
 on `Metric.ball (0 : ℂ) 1`. -/
 theorem summable_norm_taylorCoeffZero_mul_pow {f : ℂ → ℂ}
@@ -96,14 +100,18 @@ theorem summable_norm_taylorCoeffZero_mul_pow {f : ℂ → ℂ}
 /-- The `N`-th Taylor partial sum $S_N(f)(z) = \sum_{n=0}^{N-1} a_n(f) z^n$ of `f : ℂ → ℂ`. -/
 noncomputable def taylorPartialSum (f : ℂ → ℂ) (N : ℕ) (z : ℂ) : ℂ :=
   ∑ n ∈ Finset.range N, taylorCoeffZero f n * z ^ n
+
 /-- Explicit function-level formula for `Complex.taylorPartialSum`. -/
 theorem taylorPartialSum_def (f : ℂ → ℂ) (N : ℕ) :
     taylorPartialSum f N = fun z : ℂ ↦ ∑ n ∈ Finset.range N, taylorCoeffZero f n * z ^ n := by rfl
+
 /-- Pointwise evaluation of `Complex.taylorPartialSum`. -/
 @[simp, grind =] theorem taylorPartialSum_apply (f : ℂ → ℂ) (N : ℕ) (z : ℂ) :
     taylorPartialSum f N z = ∑ n ∈ Finset.range N, taylorCoeffZero f n * z ^ n := by rfl
+
 /-- The `0`-th Taylor partial sum is the zero function. -/
 @[simp] theorem taylorPartialSum_zero_left (f : ℂ → ℂ) : taylorPartialSum f 0 = 0 := by ext; simp
+
 /-- The `1`-st Taylor partial sum is the constant function `f 0`. -/
 theorem taylorPartialSum_one_left (f : ℂ → ℂ) (z : ℂ) : taylorPartialSum f 1 z = f 0 := by simp
 
@@ -111,18 +119,22 @@ theorem taylorPartialSum_one_left (f : ℂ → ℂ) (z : ℂ) : taylorPartialSum
 $R_N^f(z) = \|f(z)\| + \sum_{n=N}^\infty \|a_n(f)\|\,\|z\|^n$ of order `N` at `z : ℂ`. -/
 noncomputable def bohrRogosinskiSum (f : ℂ → ℂ) (N : ℕ) (z : ℂ) : ℝ :=
   ‖f z‖ + ∑' n : ℕ, ‖taylorCoeffZero f (n + N)‖ * ‖z‖ ^ (n + N)
+
 /-- Explicit function-level formula for `Complex.bohrRogosinskiSum`. -/
 theorem bohrRogosinskiSum_def (f : ℂ → ℂ) (N : ℕ) :
     bohrRogosinskiSum f N =
       fun z : ℂ ↦ ‖f z‖ + ∑' n : ℕ, ‖taylorCoeffZero f (n + N)‖ * ‖z‖ ^ (n + N) := by rfl
+
 /-- Pointwise evaluation of `Complex.bohrRogosinskiSum`. -/
 @[simp, grind =] theorem bohrRogosinskiSum_apply (f : ℂ → ℂ) (N : ℕ) (z : ℂ) :
     bohrRogosinskiSum f N z =
       ‖f z‖ + ∑' n : ℕ, ‖taylorCoeffZero f (n + N)‖ * ‖z‖ ^ (n + N) := by rfl
+
 /-- Nonnegativity of `Complex.bohrRogosinskiSum f N z`. -/
 theorem bohrRogosinskiSum_nonneg (f : ℂ → ℂ) (N : ℕ) (z : ℂ) : 0 ≤ bohrRogosinskiSum f N z :=
   add_nonneg (norm_nonneg _)
     (tsum_nonneg fun n ↦ mul_nonneg (norm_nonneg _) (pow_nonneg (norm_nonneg z) (n + N)))
+
 /-- Convergence of the majorant tail in `Complex.bohrRogosinskiSum` on `Metric.ball (0 : ℂ) 1`. -/
 theorem summable_norm_taylorCoeffZero_add_mul_norm_pow {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) (N : ℕ) {z : ℂ}
@@ -135,20 +147,25 @@ theorem summable_norm_taylorCoeffZero_add_mul_norm_pow {f : ℂ → ℂ}
 $S_r(f) = \int_{B(0, r)} \|f'(z)\|^2\,\mathrm{d}A(z)$ with respect to Lebesgue measure on `ℂ`. -/
 noncomputable def diskDirichletArea (f : ℂ → ℂ) (r : ℝ) : ℝ :=
   ∫ z in Metric.ball (0 : ℂ) r, ‖deriv f z‖ ^ 2
+
 /-- Explicit formula for `Complex.diskDirichletArea`. -/
 theorem diskDirichletArea_def (f : ℂ → ℂ) (r : ℝ) :
     diskDirichletArea f r = ∫ z in Metric.ball (0 : ℂ) r, ‖deriv f z‖ ^ 2 := by rfl
+
 /-- Nonnegativity of `Complex.diskDirichletArea f r`. -/
 theorem diskDirichletArea_nonneg (f : ℂ → ℂ) (r : ℝ) : 0 ≤ diskDirichletArea f r := by
   rw [diskDirichletArea_def]
   exact setIntegral_nonneg isOpen_ball.measurableSet fun _ _ ↦ sq_nonneg _
+
 /-- For `r ≤ 0`, `Metric.ball (0 : ℂ) r = ∅`, so `Complex.diskDirichletArea f r = 0`. -/
 theorem diskDirichletArea_eq_zero_of_nonpos (f : ℂ → ℂ) {r : ℝ} (hr : r ≤ 0) :
     diskDirichletArea f r = 0 := by
   rw [diskDirichletArea_def, Metric.ball_eq_empty.mpr hr, setIntegral_empty]
+
 /-- At `r = 0`, `Complex.diskDirichletArea f 0 = 0`. -/
 @[simp] theorem diskDirichletArea_zero (f : ℂ → ℂ) : diskDirichletArea f 0 = 0 :=
   diskDirichletArea_eq_zero_of_nonpos f le_rfl
+
 /-- Square-integrability of `deriv f` on every subdisk `Metric.ball (0 : ℂ) r` (`r < 1`) for `f`
 holomorphic on `Metric.ball (0 : ℂ) 1`. -/
 theorem integrableOn_norm_deriv_sq_ball {f : ℂ → ℂ}

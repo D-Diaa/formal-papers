@@ -974,8 +974,11 @@ private def q8CharHom (b₁ b₂ : Bool) : QuaternionGroup 2 →* ℚ where
       cases b₁ <;> cases b₂ <;> simp [q8Sgn_two_add_sub]
 
 private lemma q8Sgn_zero : q8Sgn 0 = 1 := rfl
+
 private lemma q8Sgn_one : q8Sgn 1 = -1 := rfl
+
 private lemma q8Sgn_two : q8Sgn 2 = 1 := rfl
+
 private lemma q8Sgn_three : q8Sgn 3 = -1 := rfl
 
 private lemma q8CharHom_a (b₁ b₂ : Bool) (i : ZMod 4) :
@@ -1026,12 +1029,19 @@ private def q8QuatHom : QuaternionGroup 2 →* Quaternion ℚ :=
   quatIntToRat.toMonoidHom.comp q8QuatIntHom
 
 private lemma q8QuatHom_a0 : q8QuatHom (.a 0) = 1 := rfl
+
 private lemma q8QuatHom_a1 : q8QuatHom (.a 1) = ⟨0, 1, 0, 0⟩ := rfl
+
 private lemma q8QuatHom_a2 : q8QuatHom (.a 2) = -1 := rfl
+
 private lemma q8QuatHom_a3 : q8QuatHom (.a 3) = ⟨0, -1, 0, 0⟩ := rfl
+
 private lemma q8QuatHom_xa0 : q8QuatHom (.xa 0) = ⟨0, 0, 1, 0⟩ := rfl
+
 private lemma q8QuatHom_xa1 : q8QuatHom (.xa 1) = ⟨0, 0, 0, -1⟩ := rfl
+
 private lemma q8QuatHom_xa2 : q8QuatHom (.xa 2) = ⟨0, 0, -1, 0⟩ := rfl
+
 private lemma q8QuatHom_xa3 : q8QuatHom (.xa 3) = ⟨0, 0, 0, 1⟩ := rfl
 
 private def ratQ8BaseHom : ℚ →+* (Bool × Bool → ℚ) × Quaternion ℚ where

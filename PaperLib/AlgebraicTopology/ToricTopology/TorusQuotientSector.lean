@@ -51,56 +51,72 @@ namespace TopologicalSpace
 section OrthantFlattening
 /-- Boundary $\partial \mathbb{R}_{\ge 0}^m = \{s \mid \exists i,\, s_i = 0\}$ of the orthant. -/
 abbrev OrthantBoundary (m : ℕ) : Type := {s : Fin m → NNReal // ∃ i, s i = 0}
+
 /-- Zero-sum hyperplane $H_m = \{v \in \mathbb{R}^m \mid \sum_{i = 0}^{m - 1} v_i = 0\}$. -/
 abbrev ZeroSumSpace (m : ℕ) : Type := {v : Fin m → ℝ // ∑ i, v i = 0}
+
 /-- Minimum coordinate $\min_i f(i)$ of `f : Fin m → α` for a linear order `α` when `0 < m`. -/
 def finMin {m : ℕ} {α : Type*} [LinearOrder α] (hm : 0 < m) (f : Fin m → α) : α :=
   Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hm⟩⟩) f
+
 lemma finMin_def {m : ℕ} {α : Type*} [LinearOrder α] (hm : 0 < m) (f : Fin m → α) :
     finMin hm f = Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hm⟩⟩) f := rfl
+
 lemma finMin_le {m : ℕ} {α : Type*} [LinearOrder α] (hm : 0 < m) (f : Fin m → α) (i : Fin m) :
     finMin hm f ≤ f i := Finset.inf'_le f (Finset.mem_univ i)
+
 @[grind =] lemma le_finMin_iff {m : ℕ} {α : Type*} [LinearOrder α] (hm : 0 < m)
     {f : Fin m → α} {a : α} : a ≤ finMin hm f ↔ ∀ i : Fin m, a ≤ f i := by
   rw [finMin_def, Finset.le_inf'_iff]; simp
+
 /-- `finMin hm f` is attained at some coordinate `i : Fin m`. -/
 theorem exists_finMin_eq {m : ℕ} {α : Type*} [LinearOrder α] (hm : 0 < m) (f : Fin m → α) :
     ∃ i : Fin m, f i = finMin hm f :=
   let ⟨i, _, hi⟩ := Finset.exists_mem_eq_inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hm⟩⟩) f
   ⟨i, hi.symm⟩
+
 /-- Adding a constant shifts `finMin` by that constant in any ordered additive type. -/
 @[simp] theorem finMin_add_const {m : ℕ} {α : Type*} [Add α] [LinearOrder α] [AddRightMono α]
     (hm : 0 < m) (f : Fin m → α) (a : α) : finMin hm (fun i ↦ f i + a) = finMin hm f + a :=
   le_antisymm (let ⟨i, hi⟩ := exists_finMin_eq hm f; (finMin_le hm _ i).trans (by rw [hi]))
     ((le_finMin_iff hm).mpr fun i ↦ add_le_add_left (finMin_le hm f i) a)
+
 /-- Subtracting a constant shifts `finMin` on `ℝ` by that constant. -/
 @[simp] theorem finMin_sub_const_real {m : ℕ} (hm : 0 < m) (f : Fin m → ℝ) (a : ℝ) :
     finMin hm (fun i ↦ f i - a) = finMin hm f - a := by simp [sub_eq_add_neg]
+
 /-- If `f` is bounded below by `a` and attains `a`, then `finMin hm f = a`. -/
 theorem finMin_eq_of_le_of_exists {m : ℕ} {α : Type*} [LinearOrder α] (hm : 0 < m)
     {f : Fin m → α} {a : α} (hle : ∀ i, a ≤ f i) (heq : ∃ i, f i = a) : finMin hm f = a :=
   let ⟨i, hi⟩ := heq; le_antisymm ((finMin_le hm f i).trans hi.le) ((le_finMin_iff hm).mpr hle)
+
 private lemma continuous_finset_inf'_aux {ι α : Type*} [LinearOrder α] [TopologicalSpace α]
     [ContinuousInf α] (s : Finset ι) (hs : s.Nonempty) :
     Continuous (fun f : ι → α ↦ s.inf' hs f) := by
   induction hs using Finset.Nonempty.cons_induction with
   | singleton a => simpa using continuous_apply a
   | cons a t ha ht ih => simpa only [Finset.inf'_cons ht] using (continuous_apply a).inf ih
+
 /-- `finMin hm` is continuous on `Fin m → α` for any linearly ordered space with continuous inf. -/
 @[fun_prop] theorem continuous_finMin {m : ℕ} {α : Type*} [LinearOrder α] [TopologicalSpace α]
     [ContinuousInf α] (hm : 0 < m) : Continuous (finMin (α := α) hm) :=
   continuous_finset_inf'_aux Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, hm⟩⟩)
+
 /-- Coordinatewise average $\frac{1}{m} \sum_{j = 0}^{m - 1} f(j)$ of `f : Fin m → ℝ`. -/
 noncomputable def finAvg {m : ℕ} (f : Fin m → ℝ) : ℝ := (∑ j : Fin m, f j) / (m : ℝ)
+
 lemma finAvg_def {m : ℕ} (f : Fin m → ℝ) : finAvg f = (∑ j : Fin m, f j) / (m : ℝ) := rfl
+
 /-- Subtracting `finAvg f` from each coordinate yields a zero-sum vector when `0 < m`. -/
 theorem sum_sub_finAvg {m : ℕ} (hm : 0 < m) (f : Fin m → ℝ) :
     ∑ i : Fin m, (f i - finAvg f) = 0 := by
   rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     finAvg_def, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hm.ne'), sub_self]
+
 /-- `finAvg` is continuous on `Fin m → ℝ`. -/
 @[fun_prop] theorem continuous_finAvg {m : ℕ} : Continuous (finAvg (m := m)) := by
   unfold finAvg; fun_prop
+
 /-- Piecewise-linear homeomorphism flattening `OrthantBoundary m` onto `ZeroSumSpace m`. -/
 noncomputable def orthantBoundaryHomeoZeroSum {m : ℕ} (hm : 0 < m) :
     OrthantBoundary m ≃ₜ ZeroSumSpace m where
@@ -126,12 +142,15 @@ noncomputable def orthantBoundaryHomeoZeroSum {m : ℕ} (hm : 0 < m) :
   continuous_invFun := Continuous.subtype_mk (continuous_pi fun i ↦ Continuous.subtype_mk
     (((continuous_apply i).comp continuous_subtype_val).sub
       ((continuous_finMin hm).comp continuous_subtype_val)) _) _
+
 @[simp] lemma orthantBoundaryHomeoZeroSum_apply {m : ℕ} (hm : 0 < m) (s : OrthantBoundary m)
     (i : Fin m) : (orthantBoundaryHomeoZeroSum hm s).1 i =
     (s.1 i : ℝ) - finAvg (fun j ↦ (s.1 j : ℝ)) := rfl
+
 @[simp] lemma orthantBoundaryHomeoZeroSum_symm_apply {m : ℕ} (hm : 0 < m) (v : ZeroSumSpace m)
     (i : Fin m) : ((orthantBoundaryHomeoZeroSum hm).symm v).1 i =
     ⟨v.1 i - finMin hm v.1, sub_nonneg.mpr (finMin_le hm v.1 i)⟩ := rfl
+
 /-- Linear homeomorphism identifying `ZeroSumSpace (k + 1)` with `Fin k → ℝ`. -/
 def zeroSumSpaceHomeoFinSucc (k : ℕ) : ZeroSumSpace (k + 1) ≃ₜ (Fin k → ℝ) where
   toFun v i := v.1 i.castSucc
@@ -145,13 +164,16 @@ def zeroSumSpaceHomeoFinSucc (k : ℕ) : ZeroSumSpace (k + 1) ≃ₜ (Fin k → 
   continuous_invFun := Continuous.subtype_mk (continuous_pi fun j ↦
     Fin.lastCases (by simp only [Fin.lastCases_last]; fun_prop)
       (fun i ↦ by simpa using continuous_apply i) j) _
+
 /-- Linear homeomorphism identifying `ZeroSumSpace m` with `Fin (m - 1) → ℝ` for `0 < m`. -/
 def zeroSumSpaceHomeoFin : ∀ {m : ℕ}, 0 < m → ZeroSumSpace m ≃ₜ (Fin (m - 1) → ℝ)
   | k + 1, _ => zeroSumSpaceHomeoFinSucc k
+
 /-- Flattening homeomorphism `OrthantBoundary m ≃ₜ (Fin (m - 1) → ℝ)` for `0 < m`. -/
 noncomputable def orthantBoundaryHomeoFin {m : ℕ} (hm : 0 < m) :
     OrthantBoundary m ≃ₜ (Fin (m - 1) → ℝ) :=
   (orthantBoundaryHomeoZeroSum hm).trans (zeroSumSpaceHomeoFin hm)
+
 /-- Decomposition of `(Fin k → NNReal)` as `OrthantBoundary k × NNReal` for `0 < k`. -/
 noncomputable def nnrealPowHomeoBoundaryProd {k : ℕ} (hk : 0 < k) :
     (Fin k → NNReal) ≃ₜ OrthantBoundary k × NNReal where
@@ -166,6 +188,7 @@ noncomputable def nnrealPowHomeoBoundaryProd {k : ℕ} (hk : 0 < k) :
   continuous_toFun := by fun_prop
   continuous_invFun := continuous_pi fun i ↦
     ((continuous_apply i).comp (continuous_subtype_val.comp continuous_fst)).add continuous_snd
+
 /-- Half-space homeomorphism `(Fin k → NNReal) ≃ₜ (Fin (k - 1) → ℝ) × NNReal` for `0 < k`. -/
 noncomputable def nnrealPowHomeoHalfSpace {k : ℕ} (hk : 0 < k) :
     (Fin k → NNReal) ≃ₜ (Fin (k - 1) → ℝ) × NNReal :=
@@ -179,19 +202,24 @@ variable {ι : Type*}
 noncomputable def relationCharSection (b : ι → ℤ) : Circle →* (ι → Circle) where
   toFun u i := u ^ (b i); map_one' := funext fun _ ↦ one_zpow _
   map_mul' u v := funext fun _ ↦ mul_zpow u v _
+
 @[simp, grind =] lemma relationCharSection_apply (b : ι → ℤ) (u : Circle) (i : ι) :
     relationCharSection b u i = u ^ (b i) := rfl
+
 /-- The $\mathbb{Z}$-linear map `u ↦ (i ↦ ∑ j, u j * α i j)` induced by integer weights `α`. -/
 def weightLinearMap {κ : Type*} [Fintype κ] (α : ι → κ → ℤ) : (κ → ℤ) →ₗ[ℤ] (ι → ℤ) where
   toFun u i := ∑ j : κ, u j * α i j
   map_add' _ _ := funext fun _ ↦ by simp [add_mul, Finset.sum_add_distrib]
   map_smul' r u := funext fun _ ↦ by simp [Finset.mul_sum, mul_assoc]
+
 @[simp, grind =] lemma weightLinearMap_apply {κ : Type*} [Fintype κ] (α : ι → κ → ℤ)
     (u : κ → ℤ) (i : ι) : weightLinearMap α u i = ∑ j : κ, u j * α i j := rfl
+
 lemma weightLinearMap_classicalSingle {κ : Type*} [Fintype κ] (α : ι → κ → ℤ)
     (j : κ) (i : ι) : weightLinearMap α (Pi.classicalSingle j 1) i = α i j := by
   classical rw [weightLinearMap_apply, Finset.sum_eq_single j (fun _ _ hk ↦ by simp [hk]) (by simp)]
   simp
+
 /-- Torus map evaluation `t ↦ (∏ j, t j ^ α i j)`. -/
 theorem weightLinearMap_circleTorusHom_apply {κ : Type*} [Fintype κ] (α : ι → κ → ℤ)
     (t : κ → Circle) (i : ι) :
@@ -206,40 +234,54 @@ private lemma circle_exp_sum {α : Type*} (s : Finset α) (f : α → ℝ) :
     Circle.exp (∑ i ∈ s, f i) = ∏ i ∈ s, Circle.exp (f i) :=
   Finset.cons_induction (by simp)
     (fun a t ha ih ↦ by rw [Finset.sum_cons, Finset.prod_cons, Circle.exp_add, ih]) s
+
 private lemma prod_zpow_eq_zpow_sum {α : Type*} (s : Finset α) (u : Circle) (f : α → ℤ) :
     ∏ i ∈ s, u ^ (f i) = u ^ (∑ i ∈ s, f i) :=
   Finset.cons_induction (by simp)
     (fun a t ha ih ↦ by rw [Finset.prod_cons, Finset.sum_cons, zpow_add, ih]) s
+
 /-- Monomial character $\chi_c : (S^1)^\iota \to S^1$, $\chi_c(t) = \prod_i t_i^{c_i}$. -/
 noncomputable def relationChar (c : ι → ℤ) : (ι → Circle) →* Circle where
   toFun t := ∏ i : ι, (t i) ^ (c i); map_one' := by simp
   map_mul' _ _ := by simp [mul_zpow, Finset.prod_mul_distrib]
+
 @[simp, grind =] lemma relationChar_apply (c : ι → ℤ) (t : ι → Circle) :
     relationChar c t = ∏ i : ι, (t i) ^ (c i) := rfl
+
 /-- `relationChar c` is continuous on `(ι → Circle)`. -/
 @[fun_prop] theorem continuous_relationChar (c : ι → ℤ) : Continuous (relationChar c) :=
   continuous_finsetProd _ fun i _ ↦ (continuous_zpow _).comp (continuous_apply i)
+
 /-- Codimension-one relation subgroup $T_c = \{t \in (S^1)^\iota \mid \prod_i t_i^{c_i} = 1\}$. -/
 noncomputable def relationSubtorus (c : ι → ℤ) : Subgroup (ι → Circle) := (relationChar c).ker
+
 lemma relationSubtorus_def (c : ι → ℤ) : relationSubtorus c = (relationChar c).ker := rfl
+
 @[simp, grind =] theorem mem_relationSubtorus_iff {c : ι → ℤ} {t : ι → Circle} :
     t ∈ relationSubtorus c ↔ ∏ i : ι, (t i) ^ (c i) = 1 := MonoidHom.mem_ker
+
 /-- For the zero weight vector `c = 0`, `relationSubtorus 0` is the full torus `⊤`. -/
 @[simp] theorem relationSubtorus_zero : relationSubtorus (0 : ι → ℤ) = ⊤ := by ext; simp
+
 /-- Every relation subgroup `relationSubtorus c` is closed in `(ι → Circle)`. -/
 theorem isClosed_relationSubtorus (c : ι → ℤ) :
     IsClosed (relationSubtorus c : Set (ι → Circle)) :=
   isClosed_eq (continuous_relationChar c) continuous_const
+
 /-- Every relation subgroup `relationSubtorus c` is compact in `(ι → Circle)`. -/
 theorem isCompact_relationSubtorus (c : ι → ℤ) :
     IsCompact (relationSubtorus c : Set (ι → Circle)) := (isClosed_relationSubtorus c).isCompact
+
 /-- The relation subgroup `relationSubtorus c` is a compact topological space. -/
 instance instCompactSpaceRelationSubtorus (c : ι → ℤ) : CompactSpace (relationSubtorus c) :=
   isCompact_iff_compactSpace.mp (isCompact_relationSubtorus c)
+
 /-- A weight vector `c : ι → ℤ` is primitive if $\exists b,\, \sum_i b_i c_i = 1$. -/
 def IsPrimitiveWeights (c : ι → ℤ) : Prop := ∃ b : ι → ℤ, ∑ i : ι, b i * c i = 1
+
 lemma isPrimitiveWeights_def (c : ι → ℤ) :
     IsPrimitiveWeights c = ∃ b : ι → ℤ, ∑ i : ι, b i * c i = 1 := rfl
+
 private theorem exists_linear_comb_eq_finset_gcd {α : Type*} (s : Finset α) (c : α → ℤ) :
     ∃ b : α → ℤ, ∑ i ∈ s, b i * c i = s.gcd c := by
   classical
@@ -252,6 +294,7 @@ private theorem exists_linear_comb_eq_finset_gcd {α : Type*} (s : Finset α) (c
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i hi ↦ by
       simp [ne_of_mem_of_not_mem hi ha, mul_assoc]
   rw [hsum, hb]; change _ = (Int.gcd (c a) (t.gcd c) : ℤ); rw [Int.gcd_eq_gcd_ab]; ring
+
 /-- Primitivity of `c : ι → ℤ` is equivalent to `Finset.univ.gcd c = 1`. -/
 theorem isPrimitiveWeights_iff_gcd_eq_one {c : ι → ℤ} :
     IsPrimitiveWeights c ↔ Finset.univ.gcd c = 1 := by
@@ -261,6 +304,7 @@ theorem isPrimitiveWeights_iff_gcd_eq_one {c : ι → ℤ} :
     dvd_mul_of_dvd_right (Finset.gcd_dvd (Finset.mem_univ i)) _
   have hnn : 0 ≤ Finset.univ.gcd c := Int.nonneg_of_normalize_eq_self Finset.normalize_gcd
   rcases Int.isUnit_iff.mp (isUnit_of_dvd_one hdvd) with h | h <;> omega
+
 /-- Primitivity of `c : ι → ℤ` is equivalent to no natural prime dividing every `c i`. -/
 theorem isPrimitiveWeights_iff_forall_prime_not_dvd {c : ι → ℤ} :
     IsPrimitiveWeights c ↔ ∀ p : ℕ, Nat.Prime p → ¬ ∀ i : ι, (p : ℤ) ∣ c i := by
@@ -275,12 +319,14 @@ theorem isPrimitiveWeights_iff_forall_prime_not_dvd {c : ι → ℤ} :
       by_contra hne1; obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd hne1
       exact h p hp fun i ↦ (Int.natCast_dvd.mpr hpdvd).trans (Finset.gcd_dvd (Finset.mem_univ i))
     omega
+
 /-- When `∑ i, b i * c i = 1`, `relationCharSection b` is a right inverse of `relationChar c`. -/
 theorem relationChar_comp_section {c b : ι → ℤ} (hb : ∑ i : ι, b i * c i = 1) :
     (relationChar c).comp (relationCharSection b) = MonoidHom.id Circle :=
   MonoidHom.ext fun u ↦ by
     change ∏ i : ι, (u ^ (b i)) ^ (c i) = u
     simp_rw [← zpow_mul]; rw [prod_zpow_eq_zpow_sum Finset.univ u, hb, zpow_one]
+
 /-- Lifting `t ∈ relationSubtorus c` (primitive `c`) to real angles `x` with `∑ c_i x_i = 0`. -/
 theorem exists_real_lift_sum_zero {c : ι → ℤ} (hc : IsPrimitiveWeights c)
     {t : ι → Circle} (ht : t ∈ relationSubtorus c) :
@@ -300,6 +346,7 @@ theorem exists_real_lift_sum_zero {c : ι → ℤ} (hc : IsPrimitiveWeights c)
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by push_cast; ring
   rw [hrew, hm, hbc]; ring
+
 /-- When `c : ι → ℤ` is primitive, `relationSubtorus c` is path-connected. -/
 theorem pathConnectedSpace_relationSubtorus {c : ι → ℤ} (hc : IsPrimitiveWeights c) :
     PathConnectedSpace (relationSubtorus c) := by
@@ -319,19 +366,24 @@ theorem pathConnectedSpace_relationSubtorus {c : ι → ℤ} (hc : IsPrimitiveWe
       source' := Subtype.ext (funext fun _ ↦ by simp)
       target' := Subtype.ext (funext fun i ↦ by simp [hxexp i]) }⟩
   exact ⟨⟨1⟩, fun x y ↦ (hjoin x).symm.trans (hjoin y)⟩
+
 /-- When `c : ι → ℤ` is primitive, `relationSubtorus c` is connected in `(ι → Circle)`. -/
 theorem isConnected_relationSubtorus {c : ι → ℤ} (hc : IsPrimitiveWeights c) :
     IsConnected (relationSubtorus c : Set (ι → Circle)) :=
   have := pathConnectedSpace_relationSubtorus hc; isConnected_iff_connectedSpace.mpr inferInstance
+
 /-- The linear functional $u \mapsto \sum_i c_i u_i$ on $\mathbb{Z}^\iota$. -/
 def relationLinearForm (c : ι → ℤ) : (ι → ℤ) →ₗ[ℤ] ℤ where
   toFun u := ∑ i : ι, c i * u i
   map_add' _ _ := by simp [mul_add, Finset.sum_add_distrib]
   map_smul' r u := by simp [Finset.mul_sum, mul_left_comm]
+
 /-- The $\mathbb{Z}$-submodule $\ker(u \mapsto \sum_i c_i u_i) \le \mathbb{Z}^\iota$. -/
 def relationKernel (c : ι → ℤ) : Submodule ℤ (ι → ℤ) := LinearMap.ker (relationLinearForm c)
+
 @[simp, grind =] theorem mem_relationKernel_iff {c : ι → ℤ} {u : ι → ℤ} :
     u ∈ relationKernel c ↔ ∑ i : ι, c i * u i = 0 := Iff.rfl
+
 /-- If `∑ i, c i * α i j = 0` for all `j`, the torus image lies in `relationSubtorus c`. -/
 theorem range_weightLinearMap_circleTorusHom_le {κ : Type*} [Fintype κ] {α : ι → κ → ℤ}
     {c : ι → ℤ} (hrel : ∀ j : κ, ∑ i : ι, c i * α i j = 0) :
@@ -344,6 +396,7 @@ theorem range_weightLinearMap_circleTorusHom_le {κ : Type*} [Fintype κ] {α : 
       fun j _ ↦ by change ((s j) ^ (α i j)) ^ (c i) = _; rw [← zpow_mul, mul_comm])
   rw [h1, Finset.prod_comm]
   simp [Finset.prod_congr rfl fun j _ ↦ prod_zpow_eq_zpow_sum Finset.univ (s j) _, hrel]
+
 /-- Primitive `c` and `range (weightLinearMap α) = relationKernel c` yield `relationSubtorus c`. -/
 theorem range_weightLinearMap_circleTorusHom_eq {κ : Type*} [Fintype κ] {α : ι → κ → ℤ}
     {c : ι → ℤ} (hc : IsPrimitiveWeights c)
@@ -392,9 +445,11 @@ section GeneralPositionWeights
 /-- `α : Fin n → Fin k → ℤ` is in general position if every `k`-subset is `ℤ`-independent. -/
 def IsGeneralPositionWeights {n k : ℕ} (α : Fin n → Fin k → ℤ) : Prop :=
   ∀ S : Finset (Fin n), S.card = k → LinearIndependent ℤ (fun i : S ↦ α i.1)
+
 lemma isGeneralPositionWeights_def {n k : ℕ} (α : Fin n → Fin k → ℤ) :
     IsGeneralPositionWeights α =
       ∀ S : Finset (Fin n), S.card = k → LinearIndependent ℤ (fun i : S ↦ α i.1) := rfl
+
 /-- In complexity one, general position forces every nonzero relation `∑ c_i • α_i = 0` nonzero. -/
 theorem forall_ne_zero_of_isGeneralPositionWeights {k : ℕ} {α : Fin (k + 1) → Fin k → ℤ}
     (hgp : IsGeneralPositionWeights α) {c : Fin (k + 1) → ℤ} (hc0 : c ≠ 0)
@@ -408,6 +463,7 @@ theorem forall_ne_zero_of_isGeneralPositionWeights {k : ℕ} {α : Fin (k + 1) �
   ext i; by_cases hi : i = i₀
   · exact hi ▸ hi₀
   · exact hzero ⟨i, Finset.mem_erase.mpr ⟨hi, Finset.mem_univ i⟩⟩
+
 /-- Converse criterion: if every relation scales into a nowhere-vanishing `c`, `α` is general. -/
 theorem isGeneralPositionWeights_of_relation_unique {k : ℕ} {α : Fin (k + 1) → Fin k → ℤ}
     {c : Fin (k + 1) → ℤ} (hcne : ∀ i, c i ≠ 0)
@@ -437,15 +493,19 @@ noncomputable def unitPhase (z : ℂ) (hz : z ≠ 0) : Circle :=
     change z / (‖z‖ : ℂ) ∈ Metric.sphere (0 : ℂ) 1
     rw [mem_sphere_zero_iff_norm, norm_div, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg z)]
     exact div_self (norm_ne_zero_iff.mpr hz)⟩
+
 @[simp, grind =] lemma coe_unitPhase (z : ℂ) (hz : z ≠ 0) :
     (unitPhase z hz : ℂ) = z / (‖z‖ : ℂ) := rfl
+
 lemma norm_mul_coe_unitPhase (z : ℂ) (hz : z ≠ 0) : (‖z‖ : ℂ) * (unitPhase z hz : ℂ) = z := by
   rw [coe_unitPhase, mul_div_cancel₀ _ (by exact_mod_cast norm_ne_zero_iff.mpr hz)]
+
 lemma unitPhase_circle_smul (u : Circle) {z : ℂ} (hz : z ≠ 0) :
     unitPhase ((u : ℂ) * z) (mul_ne_zero (Circle.coe_ne_zero u) hz) = u * unitPhase z hz :=
   Subtype.ext (by
     change ((u : ℂ) * z) / (‖(u : ℂ) * z‖ : ℂ) = (u : ℂ) * (z / (‖z‖ : ℂ))
     rw [norm_mul, Circle.norm_coe, one_mul, mul_div_assoc])
+
 private lemma unitPhase_ratio_smul {z₁ z₂ : ℂ} (hnorm : ‖z₁‖ = ‖z₂‖)
     (h1 : z₁ ≠ 0) (h2 : z₂ ≠ 0) :
     ((unitPhase z₁ h1 * (unitPhase z₂ h2)⁻¹ : Circle) : ℂ) * z₂ = z₁ := by
@@ -454,23 +514,29 @@ private lemma unitPhase_ratio_smul {z₁ z₂ : ℂ} (hnorm : ‖z₁‖ = ‖z�
   rw [coe_unitPhase, hinv, ← hnorm]
   have hr : (‖z₁‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr h1)
   field_simp [hr, h2]
+
 private lemma circle_zpow_surjective {k : ℤ} (hk : k ≠ 0) :
     Function.Surjective (fun u : Circle ↦ u ^ k) := fun w ↦
   ⟨Circle.exp ((w : ℂ).arg / (k : ℝ)), by
     change Circle.exp ((w : ℂ).arg / (k : ℝ)) ^ k = w
     rw [← Circle.exp_intCast_mul, mul_div_cancel₀ _ (Int.cast_ne_zero.mpr hk), Circle.exp_arg]⟩
+
 /-- First coordinate `v ∈ ZeroSumSpace m` of the invariant map, `z ↦ (‖z i‖ - avg ‖z‖)`. -/
 noncomputable def generalPositionFst {m : ℕ} (hm : 0 < m) (z : Fin m → ℂ) : ZeroSumSpace m :=
   ⟨fun i ↦ ‖z i‖ - finAvg (fun j ↦ ‖z j‖), sum_sub_finAvg hm _⟩
+
 @[simp] lemma generalPositionFst_apply {m : ℕ} (hm : 0 < m) (z : Fin m → ℂ) (i : Fin m) :
     (generalPositionFst hm z).1 i = ‖z i‖ - finAvg (fun j ↦ ‖z j‖) := rfl
+
 /-- Second coordinate of $\Phi$: $\rho(z)\prod_i (z_i/\|z_i\|)^{c_i}$ if nonzero, else $0$. -/
 noncomputable def generalPositionSnd {m : ℕ} (hm : 0 < m) (c : Fin m → ℤ) (z : Fin m → ℂ) : ℂ :=
   if h : ∀ i : Fin m, z i ≠ 0 then ((finMin hm (fun i ↦ ‖z i‖) : ℝ) : ℂ) *
     ((∏ i : Fin m, (unitPhase (z i) (h i)) ^ (c i) : Circle) : ℂ) else 0
+
 /-- Explicit $T_c$-invariant map $\Phi : \mathbb{C}^m \to H_m \times \mathbb{C}$ for `0 < m`. -/
 noncomputable def generalPositionMap {m : ℕ} (hm : 0 < m) (c : Fin m → ℤ) (z : Fin m → ℂ) :
     ZeroSumSpace m × ℂ := (generalPositionFst hm z, generalPositionSnd hm c z)
+
 /-- Modulus of `generalPositionSnd hm c z` is unconditionally `finMin hm (fun i ↦ ‖z i‖)`. -/
 @[simp] theorem norm_generalPositionSnd {m : ℕ} (hm : 0 < m) (c : Fin m → ℤ) (z : Fin m → ℂ) :
     ‖generalPositionSnd hm c z‖ = finMin hm (fun i ↦ ‖z i‖) := by
@@ -479,6 +545,7 @@ noncomputable def generalPositionMap {m : ℕ} (hm : 0 < m) (c : Fin m → ℤ) 
       Real.norm_of_nonneg ((le_finMin_iff hm).mpr fun _ ↦ norm_nonneg _)]
   · push Not at h; obtain ⟨i, hi⟩ := h; rw [norm_zero]
     exact (finMin_eq_of_le_of_exists hm (fun _ ↦ norm_nonneg _) ⟨i, by simp [hi]⟩).symm
+
 /-- Exact norm-recovery identity determining `‖z i‖` from `generalPositionMap hm c z`. -/
 theorem norm_eq_of_generalPositionMap {m : ℕ} (hm : 0 < m) (c : Fin m → ℤ) (z : Fin m → ℂ)
     (i : Fin m) : ‖z i‖ = ((generalPositionMap hm c z).1.1 i -
@@ -486,9 +553,11 @@ theorem norm_eq_of_generalPositionMap {m : ℕ} (hm : 0 < m) (c : Fin m → ℤ)
   change ‖z i‖ = ((‖z i‖ - finAvg (fun j ↦ ‖z j‖)) -
       finMin hm (fun k ↦ ‖z k‖ - finAvg (fun j ↦ ‖z j‖))) + ‖generalPositionSnd hm c z‖
   rw [finMin_sub_const_real, norm_generalPositionSnd]; ring
+
 /-- `generalPositionFst hm` is continuous. -/
 @[fun_prop] theorem continuous_generalPositionFst {m : ℕ} (hm : 0 < m) :
     Continuous (generalPositionFst hm) := by unfold generalPositionFst; fun_prop
+
 private lemma continuousAt_finsetProd_aux {ι X : Type*} [TopologicalSpace X] (s : Finset ι)
     (F : ι → X → ℂ) {x₀ : X} (h : ∀ i ∈ s, ContinuousAt (F i) x₀) :
     ContinuousAt (fun x ↦ ∏ i ∈ s, F i x) x₀ :=
@@ -497,6 +566,7 @@ private lemma continuousAt_finsetProd_aux {ι X : Type*} [TopologicalSpace X] (s
       funext fun x ↦ Finset.prod_cons ha]
     exact (h a (Finset.mem_cons_self a t)).mul
       (ih fun i hi ↦ h i (Finset.mem_cons.mpr (Or.inr hi)))) s h
+
 /-- `generalPositionSnd hm c` is continuous everywhere on `Fin m → ℂ`. -/
 @[fun_prop] theorem continuous_generalPositionSnd {m : ℕ} (hm : 0 < m) (c : Fin m → ℤ) :
     Continuous (generalPositionSnd hm c) := by
@@ -527,10 +597,12 @@ private lemma continuousAt_finsetProd_aux {ι X : Type*} [TopologicalSpace X] (s
     have hnorm0 : finMin hm (fun i ↦ ‖z₀ i‖) = 0 := by
       rw [← norm_generalPositionSnd hm c z₀, hval, norm_zero]
     rw [ContinuousAt, hnorm0] at hc; simpa only [norm_generalPositionSnd] using hc
+
 /-- `generalPositionMap hm c` is continuous on `Fin m → ℂ`. -/
 @[fun_prop] theorem continuous_generalPositionMap {m : ℕ} (hm : 0 < m) (c : Fin m → ℤ) :
     Continuous (generalPositionMap hm c) :=
   (continuous_generalPositionFst hm).prodMk (continuous_generalPositionSnd hm c)
+
 /-- `generalPositionMap hm c` is invariant under the action of `relationSubtorus c`. -/
 @[simp] theorem generalPositionMap_smul {m : ℕ} (hm : 0 < m) {c : Fin m → ℤ}
     (t : relationSubtorus c) (z : Fin m → ℂ) :
@@ -549,6 +621,7 @@ private lemma continuousAt_finsetProd_aux {ι X : Type*} [TopologicalSpace X] (s
         fun i ↦ unitPhase_circle_smul (t.1 i) (h2 i)
       simp_rw [hp, mul_zpow, Finset.prod_mul_distrib]; rw [mem_relationSubtorus_iff.mp t.2, one_mul]
   · rw [dite_eq_right (fun h ↦ h2 (hiff.mp h)), dite_eq_right h2]
+
 /-- When `∀ i, c i ≠ 0`, `generalPositionMap hm c` separates `relationSubtorus c`-orbits. -/
 theorem generalPositionMap_eq_iff_orbitRel {m : ℕ} (hm : 0 < m) {c : Fin m → ℤ}
     (hc : ∀ i : Fin m, c i ≠ 0) {z₁ z₂ : Fin m → ℂ} :
@@ -587,6 +660,7 @@ theorem generalPositionMap_eq_iff_orbitRel {m : ℕ} (hm : 0 < m) {c : Fin m →
           simp [t, Finset.ne_of_mem_erase hi]]
       simp only [t, ite_true, hu, inv_mul_cancel]⟩, funext fun i ↦ by
       change (t i : ℂ) * z₂ i = z₁ i; by_cases hij : i = j <;> simp [t, hij, hj1, hj2, hs_smul]⟩
+
 /-- Whenever some weight `c i₀` is nonzero, `generalPositionMap hm c` is surjective. -/
 theorem generalPositionMap_surjective {m : ℕ} (hm : 0 < m) {c : Fin m → ℤ}
     (hc : ∃ i₀ : Fin m, c i₀ ≠ 0) : Function.Surjective (generalPositionMap hm c) := by
@@ -624,8 +698,10 @@ theorem generalPositionMap_surjective {m : ℕ} (hm : 0 < m) {c : Fin m → ℤ}
       simp [phase, hu]
     rw [show finMin hm (fun i ↦ ‖z i‖) = ‖w‖ by simp_rw [hz_norm]; simp [r], hprod]
     exact norm_mul_coe_unitPhase w hw
+
 private theorem isClosed_zeroSumSpace (m : ℕ) : IsClosed {v : Fin m → ℝ | ∑ i, v i = 0} :=
   isClosed_eq (by fun_prop) continuous_const
+
 /-- `generalPositionMap hm c` is a proper map (compact preimages of compact sets). -/
 theorem isProperMap_generalPositionMap {m : ℕ} (hm : 0 < m) (c : Fin m → ℤ) :
     IsProperMap (generalPositionMap hm c) := by
@@ -648,6 +724,7 @@ theorem isProperMap_generalPositionMap {m : ℕ} (hm : 0 < m) (c : Fin m → ℤ
   linarith [(le_abs_self _).trans ((norm_le_pi_norm _ i).trans hv),
     show -finMin hm (generalPositionMap hm c z).1.1 ≤ max R₁ 0 by
       rw [← hj]; exact (neg_le_abs _).trans ((norm_le_pi_norm _ j).trans hv)]
+
 /-- Universal homeomorphism descending a surjective closed map whose fibers equal `s`. -/
 noncomputable def quotientHomeoOfClosedMap {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {s : Setoid X} {f : X → Y} (hf_cont : Continuous f) (hf_closed : IsClosedMap f)
@@ -664,6 +741,7 @@ noncomputable def quotientHomeoOfClosedMap {X Y : Type*} [TopologicalSpace X] [T
       change IsClosed ((e.symm : Y → Quotient s) ⁻¹' C)
       rw [show (e.symm : Y → Quotient s) ⁻¹' C = e '' C by ext; simp, ← himg]
       exact hf_closed _ (hC.preimage continuous_quot_mk) }
+
 /-- General-position orbit-space homeomorphism onto `ZeroSumSpace m × ℂ`. -/
 noncomputable def quotientRelationSubtorusHomeo {m : ℕ} (hm : 0 < m) {c : Fin m → ℤ}
     (hc : ∀ i : Fin m, c i ≠ 0) :
@@ -672,6 +750,7 @@ noncomputable def quotientRelationSubtorusHomeo {m : ℕ} (hm : 0 < m) {c : Fin 
     (isProperMap_generalPositionMap hm c).isClosedMap
     (generalPositionMap_surjective hm ⟨⟨0, hm⟩, hc ⟨0, hm⟩⟩)
     (fun _ _ ↦ generalPositionMap_eq_iff_orbitRel hm hc)
+
 /-- Homeomorphism identifying `ℂ` with `Fin 2 → ℝ` via real and imaginary parts. -/
 noncomputable def complexHomeoFinTwo : ℂ ≃ₜ (Fin 2 → ℝ) where
   toFun z := ![z.re, z.im]; invFun v := (v 0 : ℂ) + (v 1 : ℂ) * Complex.I
@@ -680,16 +759,19 @@ noncomputable def complexHomeoFinTwo : ℂ ≃ₜ (Fin 2 → ℝ) where
   continuous_toFun := continuous_pi fun i ↦ by
     fin_cases i <;> [exact Complex.continuous_re; exact Complex.continuous_im]
   continuous_invFun := by fun_prop
+
 /-- Linear homeomorphism identifying `ZeroSumSpace m × ℂ` with `Fin (m + 1) → ℝ` for `0 < m`. -/
 noncomputable def zeroSumProdComplexHomeoFin {m : ℕ} (hm : 0 < m) :
     ZeroSumSpace m × ℂ ≃ₜ (Fin (m + 1) → ℝ) :=
   ((zeroSumSpaceHomeoFin hm).prodCongr complexHomeoFinTwo).trans ((Fin.appendHomeomorph (m - 1) 2)
     |>.trans (Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ) (finCongr (by omega))))
+
 /-- General-position orbit-space homeomorphism onto `Fin (m + 1) → ℝ`. -/
 noncomputable def quotientRelationSubtorusHomeoFin {m : ℕ} (hm : 0 < m) {c : Fin m → ℤ}
     (hc : ∀ i : Fin m, c i ≠ 0) :
     MulAction.orbitRel.Quotient (relationSubtorus c) (Fin m → ℂ) ≃ₜ (Fin (m + 1) → ℝ) :=
   (quotientRelationSubtorusHomeo hm hc).trans (zeroSumProdComplexHomeoFin hm)
+
 /-- General-position orbit-space homeomorphism onto `EuclideanSpace ℝ (Fin (m + 1))`. -/
 noncomputable def quotientRelationSubtorusHomeoEuclidean {m : ℕ} (hm : 0 < m) {c : Fin m → ℤ}
     (hc : ∀ i : Fin m, c i ≠ 0) :
@@ -711,6 +793,7 @@ theorem nnnorm_eq_iff_circle_orbit {z₁ z₂ : ℂ} :
   · exact ⟨1, by simp [norm_eq_zero.mp (by rw [hnorm, hz₂, norm_zero]), hz₂]⟩
   · have hz₁ : z₁ ≠ 0 := norm_ne_zero_iff.mp (hnorm ▸ norm_ne_zero_iff.mpr hz₂)
     exact ⟨unitPhase z₁ hz₁ * (unitPhase z₂ hz₂)⁻¹, unitPhase_ratio_smul hnorm hz₁ hz₂⟩
+
 /-- Helper descending a continuous quotient map with a continuous right inverse `σ`. -/
 noncomputable def quotientHomeoOfSection {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {s : Setoid X} {f : X → Y} {σ : Y → X} (hf : Continuous f) (hσ : Continuous σ)
@@ -720,12 +803,14 @@ noncomputable def quotientHomeoOfSection {X Y : Type*} [TopologicalSpace X] [Top
   left_inv q := Quotient.inductionOn q fun x ↦ Quotient.sound ((hiff _ _).mp (hinv (f x)))
   right_inv := hinv; continuous_toFun := hf.quotient_lift _
   continuous_invFun := continuous_quot_mk.comp hσ
+
 /-- The quotient `ℂ / S¹` is homeomorphic to `NNReal` via `z ↦ ‖z‖₊`. -/
 noncomputable def complexOrbitCircleHomeoNNReal :
     MulAction.orbitRel.Quotient Circle ℂ ≃ₜ NNReal :=
   quotientHomeoOfSection (σ := fun r : NNReal ↦ ((r : ℝ) : ℂ)) continuous_nnNorm (by fun_prop)
     (fun r ↦ Subtype.ext (by change ‖((r : ℝ) : ℂ)‖ = r; simp))
     (fun _ _ ↦ nnnorm_eq_iff_circle_orbit)
+
 /-- For any index type `κ`, `(κ → ℂ) / (κ → Circle) ≃ₜ (κ → NNReal)` via coordinatewise modulus. -/
 noncomputable def piComplexOrbitFullTorusHomeo (κ : Type*) :
     MulAction.orbitRel.Quotient (κ → Circle) (κ → ℂ) ≃ₜ (κ → NNReal) :=
@@ -736,26 +821,34 @@ noncomputable def piComplexOrbitFullTorusHomeo (κ : Type*) :
       choose u hu using fun i ↦ nnnorm_eq_iff_circle_orbit.mp (congrFun h i)
       exact ⟨u, funext hu⟩,
       fun ⟨u, hu⟩ ↦ hu ▸ funext fun i ↦ nnnorm_eq_iff_circle_orbit.mpr ⟨u i, rfl⟩⟩)
+
 /-- Number of nonzero coordinates $|\{i \in \iota \mid c_i \neq 0\}|$ of a weight vector `c`. -/
 def supportCard {ι : Type*} [Fintype ι] (c : ι → ℤ) : ℕ := (Finset.univ.filter fun i ↦ c i ≠ 0).card
+
 lemma supportCard_def {ι : Type*} [Fintype ι] (c : ι → ℤ) :
     supportCard c = (Finset.univ.filter fun i ↦ c i ≠ 0).card := rfl
+
 /-- Corner depth $|\{i \in \iota \mid c_i = 0\}|$ (number of orthant factors) of `c`. -/
 def cornerDepth {ι : Type*} [Fintype ι] (c : ι → ℤ) : ℕ := (Finset.univ.filter fun i ↦ c i = 0).card
+
 lemma cornerDepth_def {ι : Type*} [Fintype ι] (c : ι → ℤ) :
     cornerDepth c = (Finset.univ.filter fun i ↦ c i = 0).card := rfl
+
 /-- The nonzero support size and corner depth partition `Fintype.card ι`. -/
 @[simp] theorem supportCard_add_cornerDepth {ι : Type*} [Fintype ι] (c : ι → ℤ) :
     supportCard c + cornerDepth c = Fintype.card ι := by
   rw [supportCard_def, cornerDepth_def]
   simpa [not_not] using Finset.card_filter_add_card_filter_not (s := Finset.univ) (p := (c · ≠ 0))
+
 /-- `cornerDepth c = 0` holds if and only if every weight `c i` is nonzero. -/
 theorem cornerDepth_eq_zero_iff {ι : Type*} [Fintype ι] (c : ι → ℤ) :
     cornerDepth c = 0 ↔ ∀ i : ι, c i ≠ 0 := by simp [cornerDepth_def, Finset.filter_eq_empty_iff]
+
 /-- `0 < cornerDepth c` holds if and only if some weight `c i` vanishes. -/
 theorem cornerDepth_pos_iff {ι : Type*} [Fintype ι] (c : ι → ℤ) :
     0 < cornerDepth c ↔ ∃ i : ι, c i = 0 := by
   rw [Nat.pos_iff_ne_zero, ne_eq, cornerDepth_eq_zero_iff]; push Not; rfl
+
 /-- Coordinatewise modulus map `(Z → ℂ) → (Z → NNReal)` is proper for finite `Z`. -/
 theorem isProperMap_piNNNorm {Z : Type*} [Finite Z] :
     IsProperMap (fun z : Z → ℂ ↦ fun j : Z ↦ ‖z j‖₊) := by
@@ -768,6 +861,7 @@ theorem isProperMap_piNNNorm {Z : Type*} [Finite Z] :
       (pi_norm_le_iff_of_nonneg (le_max_right _ _)).mpr fun j ↦
         ((le_abs_self _).trans ((norm_le_pi_norm _ j).trans
           (mem_closedBall_zero_iff.mp (hR ⟨_, hz, rfl⟩)))).trans (le_max_left _ _)⟩)
+
 /-- Split orbit-space homeomorphism for `c : Fin n → ℤ` with `0 < supportCard c`. -/
 noncomputable def quotientRelationSubtorusSplitHomeo {n : ℕ} (c : Fin n → ℤ)
     (hm : 0 < supportCard c) :
@@ -828,6 +922,7 @@ noncomputable def quotientRelationSubtorusSplitHomeo {n : ℕ} (c : Fin n → �
     · push Not at h; simpa [t, h, split] using huZ ⟨i, h⟩
   exact (quotientHomeoOfClosedMap hf_proper.continuous hf_proper.isClosedMap hf_surj hf_iff).trans
     ((zeroSumProdComplexHomeoFin hm).prodCongr (Homeomorph.refl _))
+
 /-- Corner-sector homeomorphism onto `(Fin (m + 1) → ℝ) × (Fin (n - m) → NNReal)`. -/
 noncomputable def quotientRelationSubtorusCornerHomeo {n : ℕ} (c : Fin n → ℤ)
     (hm : 0 < supportCard c) :
@@ -838,6 +933,7 @@ noncomputable def quotientRelationSubtorusCornerHomeo {n : ℕ} (c : Fin n → �
     rw [Fintype.card_subtype, ← cornerDepth_def]; omega
   (quotientRelationSubtorusSplitHomeo c hm).trans ((Homeomorph.refl _).prodCongr
     (Homeomorph.piCongrLeft (Y := fun _ ↦ NNReal) (Fintype.equivFinOfCardEq hcardZ)))
+
 /-- Half-space homeomorphism `ℂ^n / T_c ≃ₜ (Fin n → ℝ) × NNReal` when `0 < supportCard c < n`. -/
 noncomputable def quotientRelationSubtorusHalfSpaceHomeo {n : ℕ} (c : Fin n → ℤ)
     (hm : 0 < supportCard c) (hmn : supportCard c < n) :
@@ -848,6 +944,7 @@ noncomputable def quotientRelationSubtorusHalfSpaceHomeo {n : ℕ} (c : Fin n �
     (((Fin.appendHomeomorph (supportCard c + 1) (n - supportCard c - 1)).trans
       (Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ) (finCongr (by omega)))).prodCongr
       (Homeomorph.refl _))
+
 /-- Special case `c = 0`: `relationSubtorus 0 = ⊤`, so the orbit space is `(Fin n → NNReal)`. -/
 noncomputable def quotientRelationSubtorusZeroHomeo (n : ℕ) :
     MulAction.orbitRel.Quotient (relationSubtorus (0 : Fin n → ℤ)) (Fin n → ℂ) ≃ₜ
@@ -859,6 +956,7 @@ noncomputable def quotientRelationSubtorusZeroHomeo (n : ℕ) :
       choose u hu using fun i ↦ nnnorm_eq_iff_circle_orbit.mp (congrFun h i)
       exact ⟨⟨u, by simp⟩, funext hu⟩,
       fun ⟨u, hu⟩ ↦ hu ▸ funext fun i ↦ nnnorm_eq_iff_circle_orbit.mpr ⟨u.1 i, rfl⟩⟩)
+
 /-- Special case `c = 0` with `0 < n`: half-space homeomorphism `(Fin (n - 1) → ℝ) × NNReal`. -/
 noncomputable def quotientRelationSubtorusZeroHalfSpaceHomeo {n : ℕ} (hn : 0 < n) :
     MulAction.orbitRel.Quotient (relationSubtorus (0 : Fin n → ℤ)) (Fin n → ℂ) ≃ₜ
@@ -871,49 +969,59 @@ section Witnesses
 /-- Positive witness (`n = 2`, `c = ![1, -1]`): primitive with `cornerDepth = 0`. -/
 theorem witness_one_neg_one : IsPrimitiveWeights (![1, -1] : Fin 2 → ℤ) ∧
     cornerDepth (![1, -1] : Fin 2 → ℤ) = 0 := ⟨⟨![1, 0], by decide⟩, by decide⟩
+
 /-- Concrete general-position orbit-space homeomorphism for `n = 2, c = ![1, -1]`. -/
 noncomputable def quotientRelationSubtorusOneNegOneHomeo :
     MulAction.orbitRel.Quotient (relationSubtorus (![1, -1] : Fin 2 → ℤ)) (Fin 2 → ℂ) ≃ₜ
       (Fin 3 → ℝ) :=
   quotientRelationSubtorusHomeoFin (by decide)
     ((cornerDepth_eq_zero_iff _).mp witness_one_neg_one.2)
+
 /-- Non-vacuity witness: the orbit quotient for `c = ![1, -1]` is `Nontrivial`. -/
 instance instNontrivialQuotientRelationSubtorusTwo :
     Nontrivial
       (MulAction.orbitRel.Quotient (relationSubtorus (![1, -1] : Fin 2 → ℤ)) (Fin 2 → ℂ)) :=
   quotientRelationSubtorusOneNegOneHomeo.symm.injective.nontrivial
+
 /-- Positive witness (`n = 2`, `c = ![1, 1]`): `relationSubtorus ![1, 1]` is connected. -/
 theorem isConnected_relationSubtorus_one_one :
     IsConnected (relationSubtorus (![1, 1] : Fin 2 → ℤ) : Set (Fin 2 → Circle)) :=
   isConnected_relationSubtorus ⟨![1, 0], by decide⟩
+
 /-- Non-general-position witness (`n = 3`, `c = ![1, -1, 0]`): primitive, support 2, depth 1. -/
 theorem witness_one_neg_one_zero : IsPrimitiveWeights (![1, -1, 0] : Fin 3 → ℤ) ∧
     supportCard (![1, -1, 0] : Fin 3 → ℤ) = 2 ∧ cornerDepth (![1, -1, 0] : Fin 3 → ℤ) = 1 :=
   ⟨⟨![1, 0, 0], by decide⟩, by decide, by decide⟩
+
 /-- Concrete boundary-sector homeomorphism `(Fin 3 → ℂ) / T_{![1,-1,0]} ≃ₜ (Fin 3 → ℝ) × NNReal`. -/
 noncomputable def quotientRelationSubtorusOneNegOneZeroHomeo :
     MulAction.orbitRel.Quotient (relationSubtorus (![1, -1, 0] : Fin 3 → ℤ)) (Fin 3 → ℂ) ≃ₜ
       (Fin 3 → ℝ) × NNReal :=
   quotientRelationSubtorusHalfSpaceHomeo (![1, -1, 0] : Fin 3 → ℤ)
     (by rw [witness_one_neg_one_zero.2.1]; decide) (by rw [witness_one_neg_one_zero.2.1]; decide)
+
 /-- Negative witness (`c = 0` on `Fin 2`): non-primitive, `supportCard = 0`, `cornerDepth = 2`. -/
 theorem witness_zero_two : ¬ IsPrimitiveWeights (0 : Fin 2 → ℤ) ∧
     supportCard (0 : Fin 2 → ℤ) = 0 ∧ cornerDepth (0 : Fin 2 → ℤ) = 2 :=
   ⟨fun ⟨_, hb⟩ ↦ by simp at hb, by decide, by decide⟩
+
 /-- Negative witness (`c = ![2, 2]`): fails primitivity because `2` divides both weights. -/
 theorem not_isPrimitiveWeights_two_two : ¬ IsPrimitiveWeights (![2, 2] : Fin 2 → ℤ) := by
   rw [isPrimitiveWeights_iff_forall_prime_not_dvd]; push Not
   exact ⟨2, Nat.prime_two, fun i ↦ by fin_cases i <;> decide⟩
+
 /-- The element `![(-1 : Circle), 1]` lies in `relationSubtorus ![2, 2]`. -/
 theorem neg_one_one_mem_relationSubtorus_two_two :
     (![(-1 : Circle), 1] : Fin 2 → Circle) ∈ relationSubtorus (![2, 2] : Fin 2 → ℤ) := by
   rw [mem_relationSubtorus_iff, Fin.prod_univ_two]; simp
+
 /-- Sharpness witness: `relationSubtorus ![2, 2] ≠ relationSubtorus ![1, 1]`. -/
 theorem relationSubtorus_two_two_ne_one_one :
     relationSubtorus (![2, 2] : Fin 2 → ℤ) ≠ relationSubtorus (![1, 1] : Fin 2 → ℤ) := by
   intro h; have hmem := h ▸ neg_one_one_mem_relationSubtorus_two_two
   rw [mem_relationSubtorus_iff, Fin.prod_univ_two] at hmem
   exact absurd (by simpa using congrArg Subtype.val hmem) (by norm_num : (-1 : ℂ) ≠ 1)
+
 /-- Sharpness witness: non-primitive `relationSubtorus ![2, 2]` is disconnected. -/
 theorem not_isConnected_relationSubtorus_two_two :
     ¬ IsConnected (relationSubtorus (![2, 2] : Fin 2 → ℤ) : Set (Fin 2 → Circle)) := by

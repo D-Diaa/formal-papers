@@ -260,12 +260,17 @@ instance instCompleteSpace : CompleteSpace A.Carrier := by
   exact (@UniformEquiv.completeSpace_iff A.Carrier H _ n.toUniformSpace ue).mpr A.completeSpace
 
 @[simp, grind =] lemma val_zero : (0 : A.Carrier).val = 0 := rfl
+
 @[simp, grind =] lemma val_add (u v : A.Carrier) : (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] lemma val_neg (u : A.Carrier) : (-u).val = -u.val := rfl
+
 @[simp, grind =] lemma val_sub (u v : A.Carrier) : (u - v).val = u.val - v.val := rfl
+
 @[simp, grind =] lemma val_smul (c : ℂ) (u : A.Carrier) : (c • u).val = c • u.val := rfl
 
 lemma norm_eq (u : A.Carrier) : ‖u‖ = @norm H A.normedAddCommGroup.toNorm u.val := rfl
+
 lemma inner_eq (u v : A.Carrier) :
     ⟪u, v⟫_ℂ = @inner ℂ H A.innerProductSpace.toInner u.val v.val := rfl
 
@@ -304,55 +309,74 @@ noncomputable def toCarrier (A : AssocHilbert H) : H ≃L[ℂ] A.Carrier where
     rwa [himg]
 
 theorem toCarrier_def (A : AssocHilbert H) : (A.toCarrier : H → A.Carrier) = Carrier.mk := by rfl
+
 @[simp, grind =] theorem val_toCarrier (A : AssocHilbert H) (x : H) :
     (A.toCarrier x).val = x := by rfl
+
 @[simp, grind =] theorem toCarrier_symm_apply (A : AssocHilbert H) (u : A.Carrier) :
     A.toCarrier.symm u = u.val := by rfl
 
 /-- The Hilbert norm on `H` induced by an associated Hilbert structure `A : AssocHilbert H`. -/
 noncomputable def norm (A : AssocHilbert H) (x : H) : ℝ := ‖A.toCarrier x‖
+
 theorem norm_def (A : AssocHilbert H) (x : H) : A.norm x = ‖A.toCarrier x‖ := by rfl
 
 /-- The Hilbert inner product on `H` induced by an associated Hilbert structure `A`. -/
 noncomputable def inner (A : AssocHilbert H) (x y : H) : ℂ := ⟪A.toCarrier x, A.toCarrier y⟫_ℂ
+
 theorem inner_def (A : AssocHilbert H) (x y : H) :
     A.inner x y = ⟪A.toCarrier x, A.toCarrier y⟫_ℂ := by rfl
 
 lemma norm_nonneg (A : AssocHilbert H) (x : H) : 0 ≤ A.norm x := _root_.norm_nonneg _
+
 @[simp, grind =] lemma norm_zero (A : AssocHilbert H) : A.norm 0 = 0 := by simp [norm_def]
+
 @[simp, grind =] lemma norm_eq_zero (A : AssocHilbert H) {x : H} : A.norm x = 0 ↔ x = 0 := by
   simp [norm_def]
+
 lemma norm_add_le (A : AssocHilbert H) (x y : H) : A.norm (x + y) ≤ A.norm x + A.norm y := by
   simpa [norm_def] using _root_.norm_add_le (A.toCarrier x) (A.toCarrier y)
+
 @[simp, grind =] lemma norm_smul (A : AssocHilbert H) (c : ℂ) (x : H) :
     A.norm (c • x) = ‖c‖ * A.norm x := by rw [norm_def, norm_def, map_smul, _root_.norm_smul]
+
 @[simp, grind =] lemma norm_neg (A : AssocHilbert H) (x : H) : A.norm (-x) = A.norm x := by
   simp [norm_def]
+
 lemma norm_sub_rev (A : AssocHilbert H) (x y : H) : A.norm (x - y) = A.norm (y - x) := by
   simpa [norm_def] using _root_.norm_sub_rev (A.toCarrier x) (A.toCarrier y)
 
 @[simp, grind =] lemma inner_conj_symm (A : AssocHilbert H) (x y : H) :
     starRingEnd ℂ (A.inner y x) = A.inner x y := by simp [inner_def]
+
 lemma inner_add_left (A : AssocHilbert H) (x y z : H) :
     A.inner (x + y) z = A.inner x z + A.inner y z := by
   rw [inner_def, map_add, _root_.inner_add_left]; rfl
+
 lemma inner_add_right (A : AssocHilbert H) (x y z : H) :
     A.inner x (y + z) = A.inner x y + A.inner x z := by
   rw [inner_def, map_add, _root_.inner_add_right]; rfl
+
 lemma inner_smul_left (A : AssocHilbert H) (x y : H) (c : ℂ) :
     A.inner (c • x) y = starRingEnd ℂ c * A.inner x y := by
   rw [inner_def, map_smul, _root_.inner_smul_left]; rfl
+
 lemma inner_smul_right (A : AssocHilbert H) (x y : H) (c : ℂ) :
     A.inner x (c • y) = c * A.inner x y := by
   rw [inner_def, map_smul, _root_.inner_smul_right]; rfl
+
 @[simp, grind =] lemma inner_zero_left (A : AssocHilbert H) (x : H) : A.inner 0 x = 0 := by
   simp [inner_def]
+
 @[simp, grind =] lemma inner_zero_right (A : AssocHilbert H) (x : H) : A.inner x 0 = 0 := by
   simp [inner_def]
+
 lemma norm_sq_eq_re_inner (A : AssocHilbert H) (x : H) : A.norm x ^ 2 = (A.inner x x).re :=
   InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ) (A.toCarrier x)
+
 lemma norm_inner_le (A : AssocHilbert H) (x y : H) : ‖A.inner x y‖ ≤ A.norm x * A.norm y :=
   norm_inner_le_norm (𝕜 := ℂ) (A.toCarrier x) (A.toCarrier y)
+
 lemma continuous_norm (A : AssocHilbert H) : Continuous A.norm :=
   _root_.continuous_norm.comp A.toCarrier.continuous
 
@@ -401,31 +425,43 @@ variable {H₂ : Type v} [AddCommGroup H₂] [Module ℂ H₂] [TopologicalSpace
 noncomputable def mapCLM (A₁ : AssocHilbert H₁) (A₂ : AssocHilbert H₂) (T : H₁ →L[ℂ] H₂) :
     A₁.Carrier →L[ℂ] A₂.Carrier :=
   A₂.toCarrier.toContinuousLinearMap.comp (T.comp A₁.toCarrier.symm.toContinuousLinearMap)
+
 theorem mapCLM_def (A₁ : AssocHilbert H₁) (A₂ : AssocHilbert H₂) (T : H₁ →L[ℂ] H₂) :
     A₁.mapCLM A₂ T = A₂.toCarrier.toContinuousLinearMap.comp
       (T.comp A₁.toCarrier.symm.toContinuousLinearMap) := by rfl
+
 @[simp, grind =] theorem mapCLM_apply (A₁ : AssocHilbert H₁) (A₂ : AssocHilbert H₂)
     (T : H₁ →L[ℂ] H₂) (u : A₁.Carrier) : A₁.mapCLM A₂ T u = A₂.toCarrier (T u.val) := by rfl
 
 /-- Conjugation of `T : H →L[ℂ] H` onto `A.Carrier →L[ℂ] A.Carrier`. -/
 noncomputable def conjCLM (A : AssocHilbert H) (T : H →L[ℂ] H) : A.Carrier →L[ℂ] A.Carrier :=
   A.mapCLM A T
+
 theorem conjCLM_def (A : AssocHilbert H) (T : H →L[ℂ] H) : A.conjCLM T = A.mapCLM A T := by rfl
+
 @[simp, grind =] theorem conjCLM_apply (A : AssocHilbert H) (T : H →L[ℂ] H) (u : A.Carrier) :
     A.conjCLM T u = A.toCarrier (T u.val) := by rfl
+
 @[simp, grind =] lemma conjCLM_id (A : AssocHilbert H) :
     A.conjCLM (ContinuousLinearMap.id ℂ H) = ContinuousLinearMap.id ℂ A.Carrier := by ext; rfl
+
 @[simp, grind =] lemma conjCLM_zero (A : AssocHilbert H) : A.conjCLM 0 = 0 := by ext; simp
+
 @[simp, grind =] lemma conjCLM_add (A : AssocHilbert H) (T S : H →L[ℂ] H) :
     A.conjCLM (T + S) = A.conjCLM T + A.conjCLM S := by ext; rfl
+
 @[simp, grind =] lemma conjCLM_neg (A : AssocHilbert H) (T : H →L[ℂ] H) :
     A.conjCLM (-T) = -A.conjCLM T := by ext; rfl
+
 @[simp, grind =] lemma conjCLM_sub (A : AssocHilbert H) (T S : H →L[ℂ] H) :
     A.conjCLM (T - S) = A.conjCLM T - A.conjCLM S := by ext; rfl
+
 @[simp, grind =] lemma conjCLM_smul (A : AssocHilbert H) (c : ℂ) (T : H →L[ℂ] H) :
     A.conjCLM (c • T) = c • A.conjCLM T := by ext; rfl
+
 @[simp, grind =] lemma conjCLM_comp (A : AssocHilbert H) (T S : H →L[ℂ] H) :
     A.conjCLM (T.comp S) = (A.conjCLM T).comp (A.conjCLM S) := by ext; rfl
+
 lemma conjCLM_sum {ι : Type*} (A : AssocHilbert H) (s : Finset ι) (T : ι → H →L[ℂ] H) :
     A.conjCLM (∑ i ∈ s, T i) = ∑ i ∈ s, A.conjCLM (T i) := by
   classical
@@ -436,7 +472,9 @@ lemma conjCLM_sum {ι : Type*} (A : AssocHilbert H) (s : Finset ι) (T : ι → 
 /-- The fundamental symmetry `A.symmetry` transported to `A.Carrier →L[ℂ] A.Carrier`. -/
 noncomputable def symmetryCLM (A : AssocHilbert H) : A.Carrier →L[ℂ] A.Carrier :=
   A.conjCLM A.symmetry
+
 theorem symmetryCLM_def (A : AssocHilbert H) : A.symmetryCLM = A.conjCLM A.symmetry := by rfl
+
 @[simp, grind =] theorem symmetryCLM_apply (A : AssocHilbert H) (u : A.Carrier) :
     A.symmetryCLM u = A.toCarrier (A.symmetry u.val) := by rfl
 
@@ -481,28 +519,39 @@ theorem assoc_inner_symmetry_left (A : AssocHilbert H) (x y : H) :
 
 /-- The operator norm of `T : H →L[ℂ] H` induced by an associated Hilbert structure `A`. -/
 noncomputable def opNorm (A : AssocHilbert H) (T : H →L[ℂ] H) : ℝ := ‖A.conjCLM T‖
+
 theorem opNorm_def (A : AssocHilbert H) (T : H →L[ℂ] H) : A.opNorm T = ‖A.conjCLM T‖ := by rfl
+
 lemma opNorm_nonneg (A : AssocHilbert H) (T : H →L[ℂ] H) : 0 ≤ A.opNorm T := _root_.norm_nonneg _
+
 lemma le_opNorm (A : AssocHilbert H) (T : H →L[ℂ] H) (x : H) :
     A.norm (T x) ≤ A.opNorm T * A.norm x := (A.conjCLM T).le_opNorm (A.toCarrier x)
+
 lemma opNorm_le_bound (A : AssocHilbert H) (T : H →L[ℂ] H) {M : ℝ} (hM : 0 ≤ M)
     (h : ∀ x : H, A.norm (T x) ≤ M * A.norm x) : A.opNorm T ≤ M :=
   (A.conjCLM T).opNorm_le_bound hM fun u ↦ h u.val
+
 lemma opNorm_comp_le (A : AssocHilbert H) (T S : H →L[ℂ] H) :
     A.opNorm (T.comp S) ≤ A.opNorm T * A.opNorm S := by
   rw [opNorm_def, conjCLM_comp]; exact ContinuousLinearMap.opNorm_comp_le _ _
+
 lemma opNorm_add_le (A : AssocHilbert H) (T S : H →L[ℂ] H) :
     A.opNorm (T + S) ≤ A.opNorm T + A.opNorm S := by
   rw [opNorm_def, conjCLM_add]; exact ContinuousLinearMap.opNorm_add_le _ _
+
 @[simp, grind =] lemma opNorm_smul (A : AssocHilbert H) (c : ℂ) (T : H →L[ℂ] H) :
     A.opNorm (c • T) = ‖c‖ * A.opNorm T := by
   rw [opNorm_def, opNorm_def, conjCLM_smul, _root_.norm_smul]
+
 @[simp, grind =] lemma opNorm_zero (A : AssocHilbert H) : A.opNorm 0 = 0 := by simp [opNorm_def]
+
 @[simp, grind =] lemma opNorm_neg (A : AssocHilbert H) (T : H →L[ℂ] H) :
     A.opNorm (-T) = A.opNorm T := by simp [opNorm_def]
+
 lemma opNorm_sub_le (A : AssocHilbert H) (T S : H →L[ℂ] H) :
     A.opNorm (T - S) ≤ A.opNorm T + A.opNorm S := by
   simpa [opNorm_def, conjCLM_sub] using _root_.norm_sub_le (A.conjCLM T) (A.conjCLM S)
+
 lemma opNorm_sub_rev (A : AssocHilbert H) (T S : H →L[ℂ] H) :
     A.opNorm (T - S) = A.opNorm (S - T) := by
   rw [opNorm_def, opNorm_def, conjCLM_sub, conjCLM_sub]
@@ -531,15 +580,20 @@ lemma kreinInner_smul_left (x y : H) (c : ℂ) :
 
 @[simp, grind =] lemma kreinInner_zero_left (x : H) : kreinInner 0 x = 0 := by
   simpa using kreinInner_smul_left x x 0
+
 @[simp, grind =] lemma kreinInner_zero_right (x : H) : kreinInner x 0 = 0 := by
   simpa using kreinInner_smul_right x x 0
+
 @[simp, grind =] lemma kreinInner_neg_left (x y : H) : kreinInner (-x) y = -kreinInner x y := by
   simpa using kreinInner_smul_left x y (-1)
+
 @[simp, grind =] lemma kreinInner_neg_right (x y : H) : kreinInner x (-y) = -kreinInner x y := by
   simpa using kreinInner_smul_right x y (-1)
+
 lemma kreinInner_sub_left (x y z : H) :
     kreinInner (x - y) z = kreinInner x z - kreinInner y z := by
   rw [sub_eq_add_neg, kreinInner_add_left, kreinInner_neg_left, sub_eq_add_neg]
+
 lemma kreinInner_sub_right (x y z : H) :
     kreinInner x (y - z) = kreinInner x y - kreinInner x z := by
   rw [sub_eq_add_neg, kreinInner_add_right, kreinInner_neg_right, sub_eq_add_neg]
@@ -779,10 +833,13 @@ noncomputable def negProj (A : AssocHilbert H) : H →L[ℂ] H :=
 
 theorem posProj_def (A : AssocHilbert H) :
     A.posProj = ((1 / 2 : ℂ)) • (ContinuousLinearMap.id ℂ H + A.symmetry) := by rfl
+
 theorem negProj_def (A : AssocHilbert H) :
     A.negProj = ((1 / 2 : ℂ)) • (ContinuousLinearMap.id ℂ H - A.symmetry) := by rfl
+
 @[simp, grind =] lemma posProj_apply (A : AssocHilbert H) (x : H) :
     A.posProj x = ((1 / 2 : ℂ)) • (x + A.symmetry x) := by rfl
+
 @[simp, grind =] lemma negProj_apply (A : AssocHilbert H) (x : H) :
     A.negProj x = ((1 / 2 : ℂ)) • (x - A.symmetry x) := by rfl
 
@@ -802,22 +859,27 @@ lemma posProj_sub_negProj (A : AssocHilbert H) : A.posProj - A.negProj = A.symme
     A.posProj.comp A.posProj = A.posProj := by
   ext x; simp only [ContinuousLinearMap.comp_apply, posProj_apply, map_smul, map_add,
     A.symmetry_symmetry x]; module
+
 @[simp, grind =] lemma negProj_comp_self (A : AssocHilbert H) :
     A.negProj.comp A.negProj = A.negProj := by
   ext x; simp only [ContinuousLinearMap.comp_apply, negProj_apply, map_smul, map_sub,
     A.symmetry_symmetry x]; module
+
 @[simp, grind =] lemma posProj_comp_negProj (A : AssocHilbert H) :
     A.posProj.comp A.negProj = 0 := by
   ext x; simp only [ContinuousLinearMap.comp_apply, posProj_apply, negProj_apply, zero_apply,
     map_smul, map_sub, A.symmetry_symmetry x]; module
+
 @[simp, grind =] lemma negProj_comp_posProj (A : AssocHilbert H) :
     A.negProj.comp A.posProj = 0 := by
   ext x; simp only [ContinuousLinearMap.comp_apply, posProj_apply, negProj_apply, zero_apply,
     map_smul, map_add, A.symmetry_symmetry x]; module
+
 @[simp, grind =] lemma symmetry_comp_posProj (A : AssocHilbert H) :
     A.symmetry.comp A.posProj = A.posProj := by
   ext x; simp only [ContinuousLinearMap.comp_apply, posProj_apply, map_smul, map_add,
     A.symmetry_symmetry x, add_comm]
+
 @[simp, grind =] lemma symmetry_comp_negProj (A : AssocHilbert H) :
     A.symmetry.comp A.negProj = -A.negProj := by
   ext x; simp only [ContinuousLinearMap.comp_apply, neg_apply, negProj_apply, map_smul, map_sub,
@@ -833,6 +895,7 @@ noncomputable def negSubspace (A : AssocHilbert H) : Submodule ℂ H :=
 
 theorem posSubspace_def (A : AssocHilbert H) :
     A.posSubspace = LinearMap.ker ((ContinuousLinearMap.id ℂ H - A.symmetry) : H →ₗ[ℂ] H) := by rfl
+
 theorem negSubspace_def (A : AssocHilbert H) :
     A.negSubspace = LinearMap.ker ((ContinuousLinearMap.id ℂ H + A.symmetry) : H →ₗ[ℂ] H) := by rfl
 
@@ -840,6 +903,7 @@ theorem negSubspace_def (A : AssocHilbert H) :
     x ∈ A.posSubspace ↔ A.symmetry x = x := by
   rw [posSubspace_def, LinearMap.mem_ker]
   change x - A.symmetry x = 0 ↔ A.symmetry x = x; rw [sub_eq_zero, eq_comm]
+
 @[simp, grind =] lemma mem_negSubspace_iff (A : AssocHilbert H) {x : H} :
     x ∈ A.negSubspace ↔ A.symmetry x = -x := by
   rw [negSubspace_def, LinearMap.mem_ker]
@@ -847,10 +911,13 @@ theorem negSubspace_def (A : AssocHilbert H) :
 
 lemma isClosed_posSubspace (A : AssocHilbert H) : IsClosed (A.posSubspace : Set H) :=
   ContinuousLinearMap.isClosed_ker (ContinuousLinearMap.id ℂ H - A.symmetry)
+
 lemma isClosed_negSubspace (A : AssocHilbert H) : IsClosed (A.negSubspace : Set H) :=
   ContinuousLinearMap.isClosed_ker (ContinuousLinearMap.id ℂ H + A.symmetry)
+
 lemma posProj_mem_posSubspace (A : AssocHilbert H) (x : H) : A.posProj x ∈ A.posSubspace :=
   A.mem_posSubspace_iff.mpr (DFunLike.congr_fun A.symmetry_comp_posProj x)
+
 lemma negProj_mem_negSubspace (A : AssocHilbert H) (x : H) : A.negProj x ∈ A.negSubspace :=
   A.mem_negSubspace_iff.mpr (DFunLike.congr_fun A.symmetry_comp_negProj x)
 
@@ -906,8 +973,10 @@ variable {H : Type u} [AddCommGroup H] [Module ℂ H] [TopologicalSpace H] [Krei
 and `δ > 0` such that `δ * A.norm x ^ 2 ≤ (kreinInner x x).re` for all `x ∈ M`. -/
 def IsUniformlyPositive (M : Submodule ℂ H) : Prop :=
   ∃ A : AssocHilbert H, ∃ δ > 0, ∀ x ∈ M, δ * A.norm x ^ 2 ≤ (kreinInner x x).re
+
 theorem isUniformlyPositive_def (M : Submodule ℂ H) : IsUniformlyPositive M =
     (∃ A : AssocHilbert H, ∃ δ > 0, ∀ x ∈ M, δ * A.norm x ^ 2 ≤ (kreinInner x x).re) := by rfl
+
 @[grind =] theorem isUniformlyPositive_iff {M : Submodule ℂ H} : IsUniformlyPositive M ↔
     ∃ A : AssocHilbert H, ∃ δ > 0, ∀ x ∈ M, δ * A.norm x ^ 2 ≤ (kreinInner x x).re := by rfl
 
@@ -926,8 +995,10 @@ theorem isUniformlyPositive_iff_forall {M : Submodule ℂ H} : IsUniformlyPositi
 and `δ > 0` such that `δ * A.norm x ^ 2 ≤ -(kreinInner x x).re` for all `x ∈ M`. -/
 def IsUniformlyNegative (M : Submodule ℂ H) : Prop :=
   ∃ A : AssocHilbert H, ∃ δ > 0, ∀ x ∈ M, δ * A.norm x ^ 2 ≤ -(kreinInner x x).re
+
 theorem isUniformlyNegative_def (M : Submodule ℂ H) : IsUniformlyNegative M =
     (∃ A : AssocHilbert H, ∃ δ > 0, ∀ x ∈ M, δ * A.norm x ^ 2 ≤ -(kreinInner x x).re) := by rfl
+
 @[grind =] theorem isUniformlyNegative_iff {M : Submodule ℂ H} : IsUniformlyNegative M ↔
     ∃ A : AssocHilbert H, ∃ δ > 0, ∀ x ∈ M, δ * A.norm x ^ 2 ≤ -(kreinInner x x).re := by rfl
 
@@ -944,8 +1015,10 @@ theorem isUniformlyNegative_iff_forall {M : Submodule ℂ H} : IsUniformlyNegati
 
 /-- A subspace `M : Submodule ℂ H` is positive if `0 ≤ (kreinInner x x).re` for all `x ∈ M`. -/
 def IsPositiveSubspace (M : Submodule ℂ H) : Prop := ∀ x ∈ M, 0 ≤ (kreinInner x x).re
+
 theorem isPositiveSubspace_def (M : Submodule ℂ H) :
     IsPositiveSubspace M = (∀ x ∈ M, 0 ≤ (kreinInner x x).re) := by rfl
+
 @[grind =] theorem isPositiveSubspace_iff {M : Submodule ℂ H} :
     IsPositiveSubspace M ↔ ∀ x ∈ M, 0 ≤ (kreinInner x x).re := by rfl
 
@@ -953,15 +1026,19 @@ theorem isPositiveSubspace_def (M : Submodule ℂ H) :
 nonzero `x ∈ M`. -/
 def IsStrictlyPositiveSubspace (M : Submodule ℂ H) : Prop :=
   ∀ x ∈ M, x ≠ 0 → 0 < (kreinInner x x).re
+
 theorem isStrictlyPositiveSubspace_def (M : Submodule ℂ H) :
     IsStrictlyPositiveSubspace M = (∀ x ∈ M, x ≠ 0 → 0 < (kreinInner x x).re) := by rfl
+
 @[grind =] theorem isStrictlyPositiveSubspace_iff {M : Submodule ℂ H} :
     IsStrictlyPositiveSubspace M ↔ ∀ x ∈ M, x ≠ 0 → 0 < (kreinInner x x).re := by rfl
 
 /-- A subspace `M : Submodule ℂ H` is negative if `(kreinInner x x).re ≤ 0` for all `x ∈ M`. -/
 def IsNegativeSubspace (M : Submodule ℂ H) : Prop := ∀ x ∈ M, (kreinInner x x).re ≤ 0
+
 theorem isNegativeSubspace_def (M : Submodule ℂ H) :
     IsNegativeSubspace M = (∀ x ∈ M, (kreinInner x x).re ≤ 0) := by rfl
+
 @[grind =] theorem isNegativeSubspace_iff {M : Submodule ℂ H} :
     IsNegativeSubspace M ↔ ∀ x ∈ M, (kreinInner x x).re ≤ 0 := by rfl
 
@@ -969,15 +1046,19 @@ theorem isNegativeSubspace_def (M : Submodule ℂ H) :
 nonzero `x ∈ M`. -/
 def IsStrictlyNegativeSubspace (M : Submodule ℂ H) : Prop :=
   ∀ x ∈ M, x ≠ 0 → (kreinInner x x).re < 0
+
 theorem isStrictlyNegativeSubspace_def (M : Submodule ℂ H) :
     IsStrictlyNegativeSubspace M = (∀ x ∈ M, x ≠ 0 → (kreinInner x x).re < 0) := by rfl
+
 @[grind =] theorem isStrictlyNegativeSubspace_iff {M : Submodule ℂ H} :
     IsStrictlyNegativeSubspace M ↔ ∀ x ∈ M, x ≠ 0 → (kreinInner x x).re < 0 := by rfl
 
 /-- A subspace `M : Submodule ℂ H` is neutral (isotropic) if `kreinInner x y = 0` on `M`. -/
 def IsNeutral (M : Submodule ℂ H) : Prop := ∀ x ∈ M, ∀ y ∈ M, kreinInner x y = 0
+
 theorem isNeutral_def (M : Submodule ℂ H) :
     IsNeutral M = (∀ x ∈ M, ∀ y ∈ M, kreinInner x y = 0) := by rfl
+
 @[grind =] theorem isNeutral_iff {M : Submodule ℂ H} :
     IsNeutral M ↔ ∀ x ∈ M, ∀ y ∈ M, kreinInner x y = 0 := by rfl
 
@@ -1101,8 +1182,10 @@ variable {H₃ : Type w} [AddCommGroup H₃] [Module ℂ H₃] [TopologicalSpace
 /-- A continuous linear equivalence between complex Kreĭn spaces is a Kreĭn isomorphism if it
 preserves the indefinite inner product `kreinInner`. -/
 def IsKreinIso (e : H₁ ≃L[ℂ] H₂) : Prop := ∀ x y : H₁, kreinInner (e x) (e y) = kreinInner x y
+
 theorem isKreinIso_def (e : H₁ ≃L[ℂ] H₂) :
     IsKreinIso e = (∀ x y : H₁, kreinInner (e x) (e y) = kreinInner x y) := by rfl
+
 @[grind =] theorem isKreinIso_iff {e : H₁ ≃L[ℂ] H₂} :
     IsKreinIso e ↔ ∀ x y : H₁, kreinInner (e x) (e y) = kreinInner x y := by rfl
 
@@ -1169,6 +1252,7 @@ def ofHilbert (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Com
     KreinSpace H :=
   ofSymmetry H (ContinuousLinearMap.id ℂ H)
     (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr fun _ _ ↦ rfl) rfl
+
 theorem ofHilbert_kreinInner {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (x y : H) : @kreinInner H _ _ _ (ofHilbert H) x y = ⟪x, y⟫_ℂ := rfl
 
@@ -1178,6 +1262,7 @@ def antiSpace (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Com
     KreinSpace H :=
   ofSymmetry H (-ContinuousLinearMap.id ℂ H)
     (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr fun _ _ ↦ by simp) (by ext; simp)
+
 theorem antiSpace_kreinInner {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (x y : H) : @kreinInner H _ _ _ (antiSpace H) x y = -⟪x, y⟫_ℂ := by
   change ⟪(-ContinuousLinearMap.id ℂ H) x, y⟫_ℂ = -⟪x, y⟫_ℂ; simp

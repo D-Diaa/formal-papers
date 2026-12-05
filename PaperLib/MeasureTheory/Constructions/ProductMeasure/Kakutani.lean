@@ -1111,6 +1111,7 @@ end GaussianInfiniteProduct
 
 section Witnesses
 private lemma nnreal_one_eq_sq : (1 : ℝ≥0) = ⟨(1 : ℝ) ^ 2, sq_nonneg 1⟩ := Subtype.ext (by simp)
+
 private lemma not_summable_inv_add_one : ¬ Summable (fun n : ℕ ↦ ((n : ℝ) + 1)⁻¹) := fun h ↦
   Real.not_summable_natCast_inv ((summable_nat_add_iff (f := fun k : ℕ ↦ (k : ℝ)⁻¹) 1).1
     (h.congr fun _ ↦ by push_cast; rfl))

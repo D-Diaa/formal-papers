@@ -294,6 +294,7 @@ noncomputable def shift (χ : NonarchimedeanNorm v V) (c : ℝ) : Nonarchimedean
 
 lemma shift_def (χ : NonarchimedeanNorm v V) (c : ℝ) (s : V) :
     χ.shift c s = χ s + (c : WithTop ℝ) := rfl
+
 @[simp, grind =] lemma shift_apply (χ : NonarchimedeanNorm v V) (c : ℝ) (s : V) :
     χ.shift c s = χ s + (c : WithTop ℝ) := rfl
 
@@ -348,8 +349,10 @@ lemma spectralDist_def (p : ℝ) (χ₁ χ₂ : NonarchimedeanNorm v V) :
     spectralDist p χ₁ χ₂ = if Module.finrank F V = 0 ∨ p ≤ 0 then 0
       else (((relativeWeightMultiset χ₁ χ₂).map fun w ↦ |w| ^ p).sum /
         (Module.finrank F V : ℝ)) ^ p⁻¹ := rfl
+
 @[simp, grind =] lemma spectralDist_of_finrank_eq_zero (h0 : Module.finrank F V = 0) (p : ℝ)
     (χ₁ χ₂ : NonarchimedeanNorm v V) : spectralDist p χ₁ χ₂ = 0 := by simp [spectralDist_def, h0]
+
 @[simp, grind =] lemma spectralDist_of_nonpos {p : ℝ} (hp : p ≤ 0)
     (χ₁ χ₂ : NonarchimedeanNorm v V) : spectralDist p χ₁ χ₂ = 0 := by simp [spectralDist_def, hp]
 
@@ -360,8 +363,10 @@ noncomputable def spectralSupDist (χ₁ χ₂ : NonarchimedeanNorm v V) : ℝ :
 lemma spectralSupDist_def (χ₁ χ₂ : NonarchimedeanNorm v V) :
     spectralSupDist χ₁ χ₂ = if Module.finrank F V = 0 then 0
       else max (relativeMaxWeight χ₁ χ₂) (relativeMaxWeight χ₂ χ₁) := rfl
+
 @[simp, grind =] lemma spectralSupDist_of_finrank_eq_zero (h0 : Module.finrank F V = 0)
     (χ₁ χ₂ : NonarchimedeanNorm v V) : spectralSupDist χ₁ χ₂ = 0 := by simp [spectralSupDist, h0]
+
 lemma spectralSupDist_of_finrank_pos (hd : 0 < Module.finrank F V)
     (χ₁ χ₂ : NonarchimedeanNorm v V) :
     spectralSupDist χ₁ χ₂ = max (relativeMaxWeight χ₁ χ₂) (relativeMaxWeight χ₂ χ₁) := by
@@ -685,6 +690,7 @@ noncomputable def spectralMeasure (χ₁ χ₂ : NonarchimedeanNorm v V) : Measu
 lemma spectralMeasure_def (χ₁ χ₂ : NonarchimedeanNorm v V) :
     spectralMeasure χ₁ χ₂ = ENNReal.ofReal (Module.finrank F V : ℝ)⁻¹ •
       ((relativeWeightMultiset χ₁ χ₂).map MeasureTheory.Measure.dirac).sum := rfl
+
 @[simp, grind =] lemma spectralMeasure_of_finrank_eq_zero (h0 : Module.finrank F V = 0)
     (χ₁ χ₂ : NonarchimedeanNorm v V) : spectralMeasure χ₁ χ₂ = 0 := by simp [spectralMeasure, h0]
 

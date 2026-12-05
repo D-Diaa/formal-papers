@@ -293,10 +293,14 @@ theorem eval_def (x : ℕ → ℕ) (t : QFArithTerm) :
       | .mul t₁ t₂ => t₁.eval x * t₂.eval x := by cases t <;> rfl
 
 @[simp, grind =] theorem eval_var (x : ℕ → ℕ) (i : ℕ) : (var i).eval x = x i := rfl
+
 @[simp, grind =] theorem eval_zero (x : ℕ → ℕ) : zero.eval x = 0 := rfl
+
 @[simp, grind =] theorem eval_one (x : ℕ → ℕ) : one.eval x = 1 := rfl
+
 @[simp, grind =] theorem eval_add (x : ℕ → ℕ) (t₁ t₂ : QFArithTerm) :
     (t₁.add t₂).eval x = t₁.eval x + t₂.eval x := rfl
+
 @[simp, grind =] theorem eval_mul (x : ℕ → ℕ) (t₁ t₂ : QFArithTerm) :
     (t₁.mul t₂).eval x = t₁.eval x * t₂.eval x := rfl
 
@@ -316,10 +320,14 @@ theorem boundedVars_def (k : ℕ) (t : QFArithTerm) :
       | .mul t₁ t₂ => t₁.BoundedVars k ∧ t₂.BoundedVars k := by cases t <;> rfl
 
 @[simp, grind =] theorem boundedVars_var (k i : ℕ) : (var i).BoundedVars k ↔ i < k := Iff.rfl
+
 @[simp, grind =] theorem boundedVars_zero (k : ℕ) : zero.BoundedVars k ↔ True := Iff.rfl
+
 @[simp, grind =] theorem boundedVars_one (k : ℕ) : one.BoundedVars k ↔ True := Iff.rfl
+
 @[simp, grind =] theorem boundedVars_add (k : ℕ) (t₁ t₂ : QFArithTerm) :
     (t₁.add t₂).BoundedVars k ↔ t₁.BoundedVars k ∧ t₂.BoundedVars k := Iff.rfl
+
 @[simp, grind =] theorem boundedVars_mul (k : ℕ) (t₁ t₂ : QFArithTerm) :
     (t₁.mul t₂).BoundedVars k ↔ t₁.BoundedVars k ∧ t₂.BoundedVars k := Iff.rfl
 
@@ -347,10 +355,14 @@ theorem varBound_def (t : QFArithTerm) :
       | .mul t₁ t₂ => max t₁.varBound t₂.varBound := by cases t <;> rfl
 
 @[simp, grind =] theorem varBound_var (i : ℕ) : (var i).varBound = i + 1 := rfl
+
 @[simp, grind =] theorem varBound_zero : zero.varBound = 0 := rfl
+
 @[simp, grind =] theorem varBound_one : one.varBound = 0 := rfl
+
 @[simp, grind =] theorem varBound_add (t₁ t₂ : QFArithTerm) :
     (t₁.add t₂).varBound = max t₁.varBound t₂.varBound := rfl
+
 @[simp, grind =] theorem varBound_mul (t₁ t₂ : QFArithTerm) :
     (t₁.mul t₂).varBound = max t₁.varBound t₂.varBound := rfl
 
@@ -390,10 +402,14 @@ theorem isAdditive_def (t : QFArithTerm) :
       | .mul _ _ => False := by cases t <;> rfl
 
 @[simp, grind =] theorem isAdditive_var (i : ℕ) : (var i).IsAdditive ↔ True := Iff.rfl
+
 @[simp, grind =] theorem isAdditive_zero : zero.IsAdditive ↔ True := Iff.rfl
+
 @[simp, grind =] theorem isAdditive_one : one.IsAdditive ↔ True := Iff.rfl
+
 @[simp, grind =] theorem isAdditive_add (t₁ t₂ : QFArithTerm) :
     (t₁.add t₂).IsAdditive ↔ t₁.IsAdditive ∧ t₂.IsAdditive := Iff.rfl
+
 @[simp, grind =] theorem isAdditive_mul (t₁ t₂ : QFArithTerm) :
     (t₁.mul t₂).IsAdditive ↔ False := Iff.rfl
 
@@ -413,10 +429,14 @@ theorem mulCount_def (t : QFArithTerm) :
       | .mul t₁ t₂ => t₁.mulCount + t₂.mulCount + 1 := by cases t <;> rfl
 
 @[simp, grind =] theorem mulCount_var (i : ℕ) : (var i).mulCount = 0 := rfl
+
 @[simp, grind =] theorem mulCount_zero : zero.mulCount = 0 := rfl
+
 @[simp, grind =] theorem mulCount_one : one.mulCount = 0 := rfl
+
 @[simp, grind =] theorem mulCount_add (t₁ t₂ : QFArithTerm) :
     (t₁.add t₂).mulCount = t₁.mulCount + t₂.mulCount := rfl
+
 @[simp, grind =] theorem mulCount_mul (t₁ t₂ : QFArithTerm) :
     (t₁.mul t₂).mulCount = t₁.mulCount + t₂.mulCount + 1 := rfl
 
@@ -718,12 +738,16 @@ theorem eval_def (x : ℕ → ℕ) (Q : QFArithFormula) :
 
 @[simp, grind =] theorem eval_eq (x : ℕ → ℕ) (t₁ t₂ : QFArithTerm) :
     (eq t₁ t₂).Eval x ↔ t₁.eval x = t₂.eval x := Iff.rfl
+
 @[simp, grind =] theorem eval_le (x : ℕ → ℕ) (t₁ t₂ : QFArithTerm) :
     (le t₁ t₂).Eval x ↔ t₁.eval x ≤ t₂.eval x := Iff.rfl
+
 @[simp, grind =] theorem eval_not (x : ℕ → ℕ) (φ : QFArithFormula) :
     (not φ).Eval x ↔ ¬ φ.Eval x := Iff.rfl
+
 @[simp, grind =] theorem eval_and (x : ℕ → ℕ) (φ₁ φ₂ : QFArithFormula) :
     (and φ₁ φ₂).Eval x ↔ φ₁.Eval x ∧ φ₂.Eval x := Iff.rfl
+
 @[simp, grind =] theorem eval_or (x : ℕ → ℕ) (φ₁ φ₂ : QFArithFormula) :
     (or φ₁ φ₂).Eval x ↔ φ₁.Eval x ∨ φ₂.Eval x := Iff.rfl
 
@@ -773,12 +797,16 @@ theorem boundedVars_def (k : ℕ) (Q : QFArithFormula) :
 
 @[simp, grind =] theorem boundedVars_eq (k : ℕ) (t₁ t₂ : QFArithTerm) :
     (eq t₁ t₂).BoundedVars k ↔ t₁.BoundedVars k ∧ t₂.BoundedVars k := Iff.rfl
+
 @[simp, grind =] theorem boundedVars_le (k : ℕ) (t₁ t₂ : QFArithTerm) :
     (le t₁ t₂).BoundedVars k ↔ t₁.BoundedVars k ∧ t₂.BoundedVars k := Iff.rfl
+
 @[simp, grind =] theorem boundedVars_not (k : ℕ) (φ : QFArithFormula) :
     (not φ).BoundedVars k ↔ φ.BoundedVars k := Iff.rfl
+
 @[simp, grind =] theorem boundedVars_and (k : ℕ) (φ₁ φ₂ : QFArithFormula) :
     (and φ₁ φ₂).BoundedVars k ↔ φ₁.BoundedVars k ∧ φ₂.BoundedVars k := Iff.rfl
+
 @[simp, grind =] theorem boundedVars_or (k : ℕ) (φ₁ φ₂ : QFArithFormula) :
     (or φ₁ φ₂).BoundedVars k ↔ φ₁.BoundedVars k ∧ φ₂.BoundedVars k := Iff.rfl
 
@@ -809,12 +837,16 @@ theorem varBound_def (Q : QFArithFormula) :
 
 @[simp, grind =] theorem varBound_eq (t₁ t₂ : QFArithTerm) :
     (eq t₁ t₂).varBound = max t₁.varBound t₂.varBound := rfl
+
 @[simp, grind =] theorem varBound_le (t₁ t₂ : QFArithTerm) :
     (le t₁ t₂).varBound = max t₁.varBound t₂.varBound := rfl
+
 @[simp, grind =] theorem varBound_not (φ : QFArithFormula) :
     (not φ).varBound = φ.varBound := rfl
+
 @[simp, grind =] theorem varBound_and (φ₁ φ₂ : QFArithFormula) :
     (and φ₁ φ₂).varBound = max φ₁.varBound φ₂.varBound := rfl
+
 @[simp, grind =] theorem varBound_or (φ₁ φ₂ : QFArithFormula) :
     (or φ₁ φ₂).varBound = max φ₁.varBound φ₂.varBound := rfl
 
@@ -864,12 +896,16 @@ theorem isAdditive_def (Q : QFArithFormula) :
 
 @[simp, grind =] theorem isAdditive_eq (t₁ t₂ : QFArithTerm) :
     (eq t₁ t₂).IsAdditive ↔ t₁.IsAdditive ∧ t₂.IsAdditive := Iff.rfl
+
 @[simp, grind =] theorem isAdditive_le (t₁ t₂ : QFArithTerm) :
     (le t₁ t₂).IsAdditive ↔ t₁.IsAdditive ∧ t₂.IsAdditive := Iff.rfl
+
 @[simp, grind =] theorem isAdditive_not (φ : QFArithFormula) :
     (not φ).IsAdditive ↔ φ.IsAdditive := Iff.rfl
+
 @[simp, grind =] theorem isAdditive_and (φ₁ φ₂ : QFArithFormula) :
     (and φ₁ φ₂).IsAdditive ↔ φ₁.IsAdditive ∧ φ₂.IsAdditive := Iff.rfl
+
 @[simp, grind =] theorem isAdditive_or (φ₁ φ₂ : QFArithFormula) :
     (or φ₁ φ₂).IsAdditive ↔ φ₁.IsAdditive ∧ φ₂.IsAdditive := Iff.rfl
 
@@ -892,12 +928,16 @@ theorem mulCount_def (Q : QFArithFormula) :
 
 @[simp, grind =] theorem mulCount_eq (t₁ t₂ : QFArithTerm) :
     (eq t₁ t₂).mulCount = t₁.mulCount + t₂.mulCount := rfl
+
 @[simp, grind =] theorem mulCount_le (t₁ t₂ : QFArithTerm) :
     (le t₁ t₂).mulCount = t₁.mulCount + t₂.mulCount := rfl
+
 @[simp, grind =] theorem mulCount_not (φ : QFArithFormula) :
     (not φ).mulCount = φ.mulCount := rfl
+
 @[simp, grind =] theorem mulCount_and (φ₁ φ₂ : QFArithFormula) :
     (and φ₁ φ₂).mulCount = φ₁.mulCount + φ₂.mulCount := rfl
+
 @[simp, grind =] theorem mulCount_or (φ₁ φ₂ : QFArithFormula) :
     (or φ₁ φ₂).mulCount = φ₁.mulCount + φ₂.mulCount := rfl
 

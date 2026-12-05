@@ -82,8 +82,11 @@ lemma rightPt_def (t : I) : rightPt t = ⟨t, true, by simp⟩ := rfl
 lemma leftPt_def (t : I) (ht : (0 : I) < t) : leftPt t ht = ⟨t, false, fun _ ↦ ht⟩ := rfl
 
 @[simp, grind =] lemma time_rightPt (t : I) : (rightPt t).time = t := rfl
+
 @[simp, grind =] lemma isRight_rightPt (t : I) : (rightPt t).isRight = true := rfl
+
 @[simp, grind =] lemma time_leftPt (t : I) (ht : (0 : I) < t) : (leftPt t ht).time = t := rfl
+
 @[simp, grind =] lemma isRight_leftPt (t : I) (ht : (0 : I) < t) :
     (leftPt t ht).isRight = false := rfl
 
@@ -221,11 +224,15 @@ instance instBoundedOrder : BoundedOrder SplitUnitInterval where
     · exact le_iff.mpr (.inr ⟨heq, by simp [isRight_eq_true_of_time_eq_zero heq.symm]⟩)
 
 lemma bot_def : (⊥ : SplitUnitInterval) = rightPt 0 := rfl
+
 lemma top_def : (⊤ : SplitUnitInterval) = rightPt 1 := rfl
 
 @[simp, grind =] lemma time_bot : (⊥ : SplitUnitInterval).time = 0 := rfl
+
 @[simp, grind =] lemma isRight_bot : (⊥ : SplitUnitInterval).isRight = true := rfl
+
 @[simp, grind =] lemma time_top : (⊤ : SplitUnitInterval).time = 1 := rfl
+
 @[simp, grind =] lemma isRight_top : (⊤ : SplitUnitInterval).isRight = true := rfl
 
 /-- Default point $0+ \in \widehat{I}$. -/

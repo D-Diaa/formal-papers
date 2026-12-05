@@ -28,34 +28,43 @@ noncomputable def permAlgHom (w : SymmInf) : MvPolynomial ℕ S →ₐ[S] MvPoly
 
 variable (S) in
 lemma permAlgHom_def (w : SymmInf) : permAlgHom S w = MvPolynomial.rename (w : Equiv.Perm ℕ) := rfl
+
 @[simp, grind =] theorem permAlgHom_X (w : SymmInf) (j : ℕ) :
     permAlgHom S w (MvPolynomial.X j) = MvPolynomial.X ((w : Equiv.Perm ℕ) j) := by
   simp [permAlgHom_def]
+
 @[simp] theorem permAlgHom_one :
     permAlgHom S (1 : SymmInf) = AlgHom.id S (MvPolynomial ℕ S) := by ext j; simp
+
 /-- Multiplicativity of the `permAlgHom` action on $S[x]$. -/
 theorem permAlgHom_mul (u v : SymmInf) (P : MvPolynomial ℕ S) :
     permAlgHom S (u * v) P = permAlgHom S u (permAlgHom S v P) := by
   simp [permAlgHom_def, MvPolynomial.rename_rename, Function.comp_def]
+
 /-- Composition of two `permAlgHom` algebra homomorphisms. -/
 theorem permAlgHom_comp (u v : SymmInf) :
     (permAlgHom S u).comp (permAlgHom S v) = permAlgHom S (u * v) :=
   AlgHom.ext fun P ↦ (permAlgHom_mul u v P).symm
+
 /-- Left-inverse cancellation for `permAlgHom`. -/
 theorem permAlgHom_inv_mul (w : SymmInf) (P : MvPolynomial ℕ S) :
     permAlgHom S w⁻¹ (permAlgHom S w P) = P := by
   rw [← permAlgHom_mul, inv_mul_cancel, permAlgHom_one, AlgHom.id_apply]
+
 /-- Right-inverse cancellation for `permAlgHom`. -/
 theorem permAlgHom_mul_inv (w : SymmInf) (P : MvPolynomial ℕ S) :
     permAlgHom S w (permAlgHom S w⁻¹ P) = P := by
   rw [← permAlgHom_mul, mul_inv_cancel, permAlgHom_one, AlgHom.id_apply]
+
 /-- `permAlgHom` fixes scalar polynomials `MvPolynomial.C c`. -/
 theorem permAlgHom_C (w : SymmInf) (c : S) :
     permAlgHom S w (MvPolynomial.C c) = MvPolynomial.C c := by simp [permAlgHom_def]
+
 /-- Action of a simple reflection $s_i$ via `permAlgHom` swaps variables $x_i$ and $x_{i+1}$. -/
 theorem permAlgHom_simpleReflection (i : ℕ) (P : MvPolynomial ℕ S) :
     permAlgHom S (simpleReflection i) P = MvPolynomial.rename (Equiv.swap i (i + 1)) P := by
   rw [permAlgHom_def, coe_simpleReflection]
+
 @[simp] theorem permAlgHom_simpleReflection_self (i : ℕ) (P : MvPolynomial ℕ S) :
     permAlgHom S (simpleReflection i) (permAlgHom S (simpleReflection i) P) = P := by
   rw [← permAlgHom_mul, simpleReflection_mul_self, permAlgHom_one, AlgHom.id_apply]
@@ -79,11 +88,14 @@ def splitFinEquiv (n : ℕ) : Fin n ⊕ {k : ℕ // n ≤ k} ≃ ℕ where
 
 @[simp, grind =] theorem splitFinEquiv_inl (n : ℕ) (i : Fin n) :
     splitFinEquiv n (Sum.inl i) = i.val := rfl
+
 @[simp, grind =] theorem splitFinEquiv_inr (n : ℕ) (k : {k : ℕ // n ≤ k}) :
     splitFinEquiv n (Sum.inr k) = k.val := rfl
+
 /-- Inverse image of $k < n$ under `splitFinEquiv n` lies in the left summand. -/
 theorem splitFinEquiv_symm_of_lt {n k : ℕ} (hk : k < n) :
     (splitFinEquiv n).symm k = Sum.inl ⟨k, hk⟩ := dite_eq_left hk
+
 /-- Inverse image of $n \le k$ under `splitFinEquiv n` lies in the right summand. -/
 theorem splitFinEquiv_symm_of_ge {n k : ℕ} (hk : n ≤ k) :
     (splitFinEquiv n).symm k = Sum.inr ⟨k, hk⟩ := dite_eq_right (Nat.not_lt.mpr hk)
@@ -102,18 +114,23 @@ noncomputable def splitFinAlgEquiv (n : ℕ) :
 lemma splitFinAlgEquiv_def (n : ℕ) : splitFinAlgEquiv S n =
     (MvPolynomial.renameEquiv S (splitFinEquiv n).symm).trans
       (MvPolynomial.sumAlgEquiv S (Fin n) {k : ℕ // n ≤ k}) := rfl
+
 @[simp] theorem splitFinAlgEquiv_X_of_lt {n i : ℕ} (hi : i < n) :
     splitFinAlgEquiv S n (MvPolynomial.X i) = MvPolynomial.X ⟨i, hi⟩ := by
   simp [splitFinAlgEquiv_def, splitFinEquiv_symm_of_lt hi]
+
 @[simp] theorem splitFinAlgEquiv_X_of_ge {n k : ℕ} (hk : n ≤ k) :
     splitFinAlgEquiv S n (MvPolynomial.X k) = MvPolynomial.C (MvPolynomial.X ⟨k, hk⟩) := by
   simp [splitFinAlgEquiv_def, splitFinEquiv_symm_of_ge hk]
+
 @[simp] theorem splitFinAlgEquiv_C (n : ℕ) (c : S) :
     splitFinAlgEquiv S n (MvPolynomial.C c) = MvPolynomial.C (MvPolynomial.C c) := by
   simp [splitFinAlgEquiv_def]
+
 @[simp, grind =] theorem splitFinAlgEquiv_symm_X (n : ℕ) (i : Fin n) :
     (splitFinAlgEquiv S n).symm (MvPolynomial.X i) = MvPolynomial.X i.val := by
   simp [splitFinAlgEquiv_def]
+
 @[simp, grind =] theorem splitFinAlgEquiv_symm_C_X (n : ℕ) (k : {k : ℕ // n ≤ k}) :
     (splitFinAlgEquiv S n).symm (MvPolynomial.C (MvPolynomial.X k)) = MvPolynomial.X k.val := by
   simp [splitFinAlgEquiv_def]
@@ -160,6 +177,7 @@ theorem splitFinAlgEquiv_adjNatDivDiff {n : ℕ} (r : Fin (n - 1)) (P : MvPolyno
       Fin.ext (TauCeti.BraidGroup.val_strand r).symm,
     show (⟨r.val + 1, by omega⟩ : Fin n) = TauCeti.BraidGroup.strandSucc r from
       Fin.ext (TauCeti.BraidGroup.val_strandSucc r).symm, hperm] at hmul
+
 private lemma splitFinAlgEquiv_prod_map_adjNatDivDiff {n : ℕ} (L : List ℕ)
     (hL : ∀ i ∈ L, i + 1 < n) (P : MvPolynomial ℕ S) :
     splitFinAlgEquiv S n (((L.map (adjNatDivDiff S)).prod) P) =
@@ -172,6 +190,7 @@ private lemma splitFinAlgEquiv_prod_map_adjNatDivDiff {n : ℕ} (L : List ℕ)
     simp only [List.pmap_cons, List.map_cons, List.prod_cons, mul_apply_eq_comp]
     rw [splitFinAlgEquiv_adjNatDivDiff ⟨i, Nat.lt_sub_of_add_lt (hL i (List.mem_cons_self ..))⟩,
       ih (fun j hj ↦ hL j (List.mem_cons_of_mem i hj)) P]
+
 private lemma prod_map_adjNatDivDiff_eq_splitFinAlgEquiv {n : ℕ} {w : SymmInf}
     (hw : w ∈ symmSubgroup n) {L : List ℕ} (hprod : wordProd L = w)
     (hlen : L.length = coxeterLength w) (P : MvPolynomial ℕ S) :
@@ -264,10 +283,12 @@ theorem eq_zero_of_sum_lmul_divDiff_eq_zero {n : ℕ} {P : symmSubgroup n → Mv
     divDiff S (simpleReflection i) = adjNatDivDiff S i := by
   rw [divDiff_eq_prod_of_reduced (L := [i]) (wordProd_singleton i)
     (by simp [coxeterLength_simpleReflection]), List.map_singleton, List.prod_singleton]
+
 private lemma exists_common_symmSubgroup (u v : SymmInf) :
     ∃ n, u ∈ symmSubgroup n ∧ v ∈ symmSubgroup n := by
   obtain ⟨n₁, hu⟩ := exists_mem_symmSubgroup u; obtain ⟨n₂, hv⟩ := exists_mem_symmSubgroup v
   exact ⟨max n₁ n₂, symmSubgroup_mono (le_max_left _ _) hu, symmSubgroup_mono (le_max_right _ _) hv⟩
+
 private lemma length_symmSubgroup_mul {n : ℕ} {u v : SymmInf} (hu : u ∈ symmSubgroup n)
     (hv : v ∈ symmSubgroup n) : (TauCeti.permCoxeterSystem n).length
       (symmSubgroupEquivPermFin n ⟨u, hu⟩ * symmSubgroupEquivPermFin n ⟨v, hv⟩) =
@@ -311,6 +332,7 @@ theorem divDiff_mul_eq_zero_of_length_lt_apply {u v : SymmInf}
     (h : coxeterLength (u * v) < coxeterLength u + coxeterLength v) (P : MvPolynomial ℕ S) :
     divDiff S u (divDiff S v P) = 0 := by
   rw [← mul_apply_eq_comp, divDiff_mul_eq_zero_of_length_lt h, LinearMap.zero_apply]
+
 private lemma prod_map_adjNatDivDiff_eq_zero_of_lt_length (L : List ℕ) :
     ∀ {P : MvPolynomial ℕ S}, P.totalDegree < L.length →
       ((L.map (adjNatDivDiff S)).prod) P = 0 := by
@@ -333,6 +355,7 @@ theorem divDiff_eq_zero_of_totalDegree_lt {w : SymmInf} {P : MvPolynomial ℕ S}
     (hP : P.totalDegree < coxeterLength w) : divDiff S w P = 0 :=
   prod_map_adjNatDivDiff_eq_zero_of_lt_length _
     ((Classical.choose_spec (exists_reduced_word w)).2.symm ▸ hP)
+
 private lemma prod_map_adjNatDivDiff_mul_of_vars_ge {n : ℕ} (L : List ℕ)
     (hbd : ∀ i ∈ L, i + 1 < n) {P : MvPolynomial ℕ S} (hP : ∀ i ∈ P.vars, n ≤ i)
     (Q : MvPolynomial ℕ S) :
@@ -496,20 +519,24 @@ noncomputable def skewDivDiff (u w : SymmInf) : MvPolynomial ℕ S →ₗ[S] MvP
 variable (S) in
 lemma skewDivDiff_def (u w : SymmInf) :
     skewDivDiff S u w = wordSkewDivDiff S (Classical.choose (exists_reduced_word w)) u := rfl
+
 /-- Evaluation of `skewDivDiff S u w` along any reduced word `L` for `w`. -/
 theorem skewDivDiff_eq_wordSkewDivDiff_of_reduced (u : SymmInf) {w : SymmInf} {L : List ℕ}
     (hprod : wordProd L = w) (hlen : L.length = coxeterLength w) :
     skewDivDiff S u w = wordSkewDivDiff S L u :=
   have hch := Classical.choose_spec (exists_reduced_word w)
   wordSkewDivDiff_eq_of_wordProd_eq_of_reduced hch.1 hch.2 hprod hlen u
+
 /-- Skew divided-difference operator $\partial_u^1$ at $w = 1$. -/
 theorem skewDivDiff_one_right (u : SymmInf) [Decidable (u = 1)] :
     skewDivDiff S u 1 = if u = 1 then 1 else 0 := by
   rw [skewDivDiff_eq_wordSkewDivDiff_of_reduced u wordProd_nil coxeterLength_one.symm,
     wordSkewDivDiff_nil]
+
 @[simp] theorem skewDivDiff_one_one : skewDivDiff S 1 1 = 1 := by
   classical
   rw [skewDivDiff_one_right, ite_eq_left rfl]
+
 /-- Vanishing of $\partial_u^1$ when $u \ne 1$. -/
 theorem skewDivDiff_one_right_of_ne {u : SymmInf} (hu : u ≠ 1) : skewDivDiff S u 1 = 0 := by
   classical
@@ -521,6 +548,7 @@ theorem skewDivDiff_eq_zero_of_not_mem_symmSubgroup {n : ℕ} {u w : SymmInf}
   obtain ⟨L, hprod, hlen, hbd⟩ := exists_reduced_word_of_mem_symmSubgroup hw
   rw [skewDivDiff_eq_wordSkewDivDiff_of_reduced u hprod hlen]
   exact wordSkewDivDiff_eq_zero_of_not_mem hbd hu
+
 private lemma wordSkewDivDiff_eq_zero_of_length_lt (L : List ℕ) :
     ∀ u : SymmInf, L.length < coxeterLength u → wordSkewDivDiff S L u = 0 := by
   classical
@@ -583,6 +611,7 @@ theorem skewDivDiff_one_left (w : SymmInf) : skewDivDiff S 1 w = divDiff S w := 
   obtain ⟨L, hprod, hlen⟩ := exists_reduced_word w
   rw [skewDivDiff_eq_wordSkewDivDiff_of_reduced 1 hprod hlen,
     divDiff_eq_prod_of_reduced hprod hlen, hL]
+
 private lemma skewDivDiff_apply_one_aux :
     ∀ (k : ℕ) (w u : SymmInf) [Decidable (u = w)], coxeterLength w = k →
       skewDivDiff S u w 1 = if u = w then 1 else 0
@@ -620,6 +649,7 @@ theorem skewDivDiff_apply_C (u w : SymmInf) [Decidable (u = w)] (c : S) :
   rw [hsmul, map_smul, skewDivDiff_apply_one]
   by_cases h : u = w <;> [rw [ite_eq_left h, ite_eq_left h, ← hsmul];
     rw [ite_eq_right h, ite_eq_right h, smul_zero]]
+
 private lemma skewDivDiff_self_aux :
     ∀ (k : ℕ) (w : SymmInf) (Q : MvPolynomial ℕ S), coxeterLength w = k →
       skewDivDiff S w w Q = permAlgHom S w Q
@@ -649,6 +679,7 @@ theorem skewDivDiff_mul_simpleReflection_of_lt {u w : SymmInf} {i : ℕ}
       coxeterLength (w * simpleReflection i) := by simpa [mul_assoc] using hw
   rw [skewDivDiff_rec_of_rightDescent hdesc, ite_eq_right (not_lt.mpr hu.le), mul_assoc,
     simpleReflection_mul_self, mul_one]
+
 private lemma swapPerm_mul_simpleReflection (i r q : ℕ) :
     swapPerm i q * simpleReflection r = simpleReflection r *
       swapPerm ((simpleReflection r : Equiv.Perm ℕ) i) ((simpleReflection r : Equiv.Perm ℕ) q) := by
@@ -662,18 +693,21 @@ private lemma swapPerm_mul_simpleReflection (i r q : ℕ) :
     · subst hxq; rw [hsr, Equiv.swap_apply_right, Equiv.swap_apply_right, hsr]
     · rw [Equiv.swap_apply_of_ne_of_ne (fun h ↦ hx (by rw [← h, hsr]))
         (fun h ↦ hxq (by rw [← h, hsr])), Equiv.swap_apply_of_ne_of_ne hx hxq]
+
 private lemma eq_mul_swapPerm_conj {w u : SymmInf} {r a b : ℕ} :
     w * simpleReflection r = u * simpleReflection r *
         swapPerm ((simpleReflection r : Equiv.Perm ℕ) a) ((simpleReflection r : Equiv.Perm ℕ) b) ↔
       w = u * swapPerm a b := by
   rw [mul_assoc u, ← swapPerm_mul_simpleReflection, ← mul_assoc,
     (mul_left_injective (simpleReflection r)).eq_iff]
+
 private lemma swap_lt_iff_of_ne_swap {r a b : ℕ} (hne : swapPerm a b ≠ simpleReflection r) :
     (Equiv.swap r (r + 1) a < Equiv.swap r (r + 1) b ↔ a < b) := by
   have hnot : ¬ (a = r ∧ b = r + 1) ∧ ¬ (a = r + 1 ∧ b = r) :=
     ⟨fun ⟨ha, hb⟩ ↦ by subst ha hb; exact hne rfl,
      fun ⟨ha, hb⟩ ↦ by subst ha hb; exact hne (swapPerm_comm _ _)⟩
   simp only [Equiv.swap_apply_def]; split_ifs <;> omega
+
 private lemma swapPerm_eq_simpleReflection_iff {i q r : ℕ} (hqi : q ≠ i) :
     swapPerm i q = simpleReflection r ↔ (i = r ∧ q = r + 1) ∨ (i = r + 1 ∧ q = r) := by
   constructor
@@ -685,6 +719,7 @@ private lemma swapPerm_eq_simpleReflection_iff {i q r : ℕ} (hqi : q ≠ i) :
     · exact Or.inl ⟨rfl, by simpa [swapPerm_apply_left, simpleReflection_apply_self] using hval⟩
     · exact Or.inr ⟨rfl, by simpa [swapPerm_apply_left, simpleReflection_apply_succ] using hval⟩
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> [rfl; exact swapPerm_comm _ _]
+
 private lemma swapPerm_eq_simpleReflection_of_length_add_one {u : SymmInf} {a b r : ℕ}
     (hab : a ≠ b) (hlen : coxeterLength (u * swapPerm a b) = coxeterLength u + 1)
     (hstep : coxeterLength u < coxeterLength (u * simpleReflection r))
@@ -715,6 +750,7 @@ private lemma swapPerm_eq_simpleReflection_of_length_add_one {u : SymmInf} {a b 
           exact False.elim (hnobet r (by omega) (by omega) ⟨hwr, hur⟩)
         · rw [Equiv.swap_apply_of_ne_of_ne hrx hry, Equiv.swap_apply_of_ne_of_ne hr1x hr1y] at hwr
           exact False.elim (lt_asymm hur hwr)
+
 private lemma adjNatDivDiff_X_sub_C (r i : ℕ) (c : S) :
     adjNatDivDiff S r (MvPolynomial.X i - MvPolynomial.C c) =
       if i = r then 1 else if i = r + 1 then -1 else 0 := by
@@ -722,6 +758,7 @@ private lemma adjNatDivDiff_X_sub_C (r i : ℕ) (c : S) :
   by_cases hir : i = r; · subst hir; simp
   · rw [ite_eq_right hir]; by_cases hir1 : i = r + 1; · subst hir1; simp
     · rw [ite_eq_right hir1, adjNatDivDiff_X_of_ne hir hir1]
+
 private lemma skewDivDiff_adjNatDivDiff_X_sub_C_eq_zero {u w' : SymmInf} (huw' : u ≠ w')
     (r i : ℕ) (c : S) :
     skewDivDiff S u w' (adjNatDivDiff S r (MvPolynomial.X i - MvPolynomial.C c)) = 0 := by
@@ -731,6 +768,7 @@ private lemma skewDivDiff_adjNatDivDiff_X_sub_C_eq_zero {u w' : SymmInf} (huw' :
   · have hneg1 : (-1 : MvPolynomial ℕ S) = (-1 : S) • 1 := by simp
     rw [hneg1, map_smul, skewDivDiff_apply_one, ite_eq_right huw', smul_zero]
   · simp
+
 private lemma skewDivDiff_apply_X_sub_C_aux :
     ∀ (k : ℕ) (w u : SymmInf) (i : ℕ) (c : S), coxeterLength w = k →
       (∀ q : ℕ, q ≠ i → coxeterLength w = coxeterLength u + 1 → w = u * swapPerm i q →
@@ -867,15 +905,18 @@ theorem divDiff_int_X_zero_sq : divDiff ℤ (simpleReflection 0)
     (MvPolynomial.X 0 ^ 2 : MvPolynomial ℕ ℤ) = MvPolynomial.X 0 + MvPolynomial.X 1 := by
   rw [divDiff_simpleReflection, adjNatDivDiff_eq_iff, map_pow, MvPolynomial.rename_X,
     Equiv.swap_apply_left]; ring
+
 /-- Concrete non-vanishing witness over `ℤ` for `divDiff`. -/
 theorem divDiff_int_simpleReflection_zero_ne_zero :
     divDiff ℤ (simpleReflection 0) (MvPolynomial.X 0 ^ 2 : MvPolynomial ℕ ℤ) ≠ 0 := by
   rw [divDiff_int_X_zero_sq]; intro h0
   have h1 := congrArg (MvPolynomial.eval fun _ ↦ (1 : ℤ)) h0; simp at h1
+
 /-- Concrete skew witness over `ℤ`: $\partial_1^{s_0}(x_0^2) = x_0 + x_1$. -/
 theorem skewDivDiff_int_simpleReflection_zero : skewDivDiff ℤ 1 (simpleReflection 0)
     (MvPolynomial.X 0 ^ 2 : MvPolynomial ℕ ℤ) = MvPolynomial.X 0 + MvPolynomial.X 1 := by
   rw [skewDivDiff_one_left, divDiff_int_X_zero_sq]
+
 /-- Concrete diagonal skew witness over `ℤ`: $\partial_{s_0}^{s_0}(x_0) = x_1$. -/
 theorem skewDivDiff_int_simpleReflection_zero_self : skewDivDiff ℤ (simpleReflection 0)
     (simpleReflection 0) (MvPolynomial.X 0 : MvPolynomial ℕ ℤ) = MvPolynomial.X 1 := by

@@ -526,9 +526,13 @@ instance : Module ℂ (CompactSliceSpace hgℂ hW) where
   zero_smul _ := by ext; exact zero_smul ℂ _
 
 @[simp] theorem val_zero : (0 : CompactSliceSpace hgℂ hW).val = 0 := rfl
+
 @[simp] theorem val_add (x y : CompactSliceSpace hgℂ hW) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : CompactSliceSpace hgℂ hW) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : CompactSliceSpace hgℂ hW) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem val_smul (c : ℂ) (x : CompactSliceSpace hgℂ hW) : (c • x).val = c • x.val := rfl
 
 /-- Canonical `ℂ`-linear equivalence between `E` and `CompactSliceSpace hgℂ hW`. -/
@@ -542,6 +546,7 @@ def equiv (hgℂ : gℂ.IsSymm) (hW : gℂ.IsCompactRealSlice W) :
   right_inv _ := rfl
 
 @[simp] theorem val_equiv (z : E) : (equiv hgℂ hW z).val = z := by rfl
+
 @[simp] theorem equiv_symm_apply (x : CompactSliceSpace hgℂ hW) :
     (equiv hgℂ hW).symm x = x.val := by rfl
 

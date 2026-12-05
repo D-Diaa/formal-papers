@@ -106,13 +106,17 @@ instance instAlgebra : Algebra ℂ (GroupAlgebra Γ) :=
   congrArg (fun u : Γ →₀ ℂ ↦ u g) (MonoidAlgebra.coeff_smul c f)
 
 @[simp] lemma single_zero (g : Γ) : single g 0 = 0 := MonoidAlgebra.single_zero g
+
 lemma single_add (g : Γ) (c₁ c₂ : ℂ) : single g (c₁ + c₂) = single g c₁ + single g c₂ :=
   MonoidAlgebra.single_add g c₁ c₂
+
 @[simp] lemma smul_single (c₁ c₂ : ℂ) (g : Γ) : c₁ • single g c₂ = single g (c₁ * c₂) :=
   MonoidAlgebra.smul_single c₁ g c₂
+
 @[simp] lemma single_mul_single (g₁ g₂ : Γ) (c₁ c₂ : ℂ) :
     single g₁ c₁ * single g₂ c₂ = single (g₁ * g₂) (c₁ * c₂) :=
   MonoidAlgebra.single_mul_single g₁ g₂ c₁ c₂
+
 lemma one_def : (1 : GroupAlgebra Γ) = single 1 1 := MonoidAlgebra.one_def
 
 /-- Linear induction principle on `GroupAlgebra Γ`. -/
@@ -284,11 +288,17 @@ namespace IsCStarSeminorm
 variable {R S : Type*} [Ring R] [StarRing R] [Algebra ℂ R] {p : R → ℝ}
 
 lemma map_zero (hp : IsCStarSeminorm p) : p 0 = 0 := hp.1
+
 lemma nonneg (hp : IsCStarSeminorm p) (x : R) : 0 ≤ p x := hp.2.1 x
+
 lemma add_le (hp : IsCStarSeminorm p) (x y : R) : p (x + y) ≤ p x + p y := hp.2.2.1 x y
+
 lemma smul (hp : IsCStarSeminorm p) (c : ℂ) (x : R) : p (c • x) = ‖c‖ * p x := hp.2.2.2.1 c x
+
 lemma mul_le (hp : IsCStarSeminorm p) (x y : R) : p (x * y) ≤ p x * p y := hp.2.2.2.2.1 x y
+
 lemma map_star (hp : IsCStarSeminorm p) (x : R) : p (star x) = p x := hp.2.2.2.2.2.1 x
+
 lemma star_mul_self (hp : IsCStarSeminorm p) (x : R) : p (star x * x) = p x ^ 2 :=
   hp.2.2.2.2.2.2 x
 
@@ -475,12 +485,15 @@ variable {Γ : Type*} [Group Γ]
 
 /-- Ring structure on `PreGroupCStarAlgebra Γ`. -/
 instance instRing : Ring (PreGroupCStarAlgebra Γ) := inferInstanceAs (Ring (GroupAlgebra Γ))
+
 /-- Complex algebra structure on `PreGroupCStarAlgebra Γ`. -/
 instance instAlgebra : Algebra ℂ (PreGroupCStarAlgebra Γ) :=
   inferInstanceAs (Algebra ℂ (GroupAlgebra Γ))
+
 /-- $*$-ring structure on `PreGroupCStarAlgebra Γ`. -/
 instance instStarRing : StarRing (PreGroupCStarAlgebra Γ) :=
   inferInstanceAs (StarRing (GroupAlgebra Γ))
+
 /-- Complex $*$-module structure on `PreGroupCStarAlgebra Γ`. -/
 instance instStarModule : StarModule ℂ (PreGroupCStarAlgebra Γ) :=
   inferInstanceAs (StarModule ℂ (GroupAlgebra Γ))
@@ -548,22 +561,28 @@ variable {Γ Δ : Type*} [Group Γ] [Group Δ]
 /-- Normed ring structure on `GroupCStarAlgebra Γ`. -/
 instance instNormedRing : NormedRing (GroupCStarAlgebra Γ) :=
   inferInstanceAs (NormedRing (UniformSpace.Completion (PreGroupCStarAlgebra Γ)))
+
 /-- Completeness of `GroupCStarAlgebra Γ`. -/
 instance instCompleteSpace : CompleteSpace (GroupCStarAlgebra Γ) :=
   inferInstanceAs (CompleteSpace (UniformSpace.Completion (PreGroupCStarAlgebra Γ)))
+
 /-- Complex algebra structure on `GroupCStarAlgebra Γ`. -/
 instance instAlgebra : Algebra ℂ (GroupCStarAlgebra Γ) :=
   inferInstanceAs (Algebra ℂ (UniformSpace.Completion (PreGroupCStarAlgebra Γ)))
+
 /-- Normed complex vector space structure on `GroupCStarAlgebra Γ`. -/
 instance instNormedSpace : NormedSpace ℂ (GroupCStarAlgebra Γ) :=
   inferInstanceAs (NormedSpace ℂ (UniformSpace.Completion (PreGroupCStarAlgebra Γ)))
+
 /-- Normed complex algebra structure on `GroupCStarAlgebra Γ`. -/
 instance instNormedAlgebra : NormedAlgebra ℂ (GroupCStarAlgebra Γ) where
   __ := instAlgebra
   __ := instNormedSpace
+
 /-- Involution on `GroupCStarAlgebra Γ` extending `star` on `PreGroupCStarAlgebra Γ`. -/
 instance instStar : Star (GroupCStarAlgebra Γ) where
   star := UniformSpace.Completion.map (star : PreGroupCStarAlgebra Γ → PreGroupCStarAlgebra Γ)
+
 /-- Continuity of `star` on `GroupCStarAlgebra Γ`. -/
 instance instContinuousStar : ContinuousStar (GroupCStarAlgebra Γ) where
   continuous_star := UniformSpace.Completion.continuous_map
@@ -713,9 +732,11 @@ def lift : (Γ →* unitary A) ≃ (GroupCStarAlgebra Γ →⋆ₐ[ℂ] A) where
 
 @[simp] lemma lift_ofGroup (ρ : Γ →* unitary A) (g : Γ) : lift ρ (ofGroup Γ g) = ρ g :=
   congr_arg Subtype.val (DFunLike.congr_fun (lift.symm_apply_apply ρ) g)
+
 @[simp] lemma lift_ofGroupAlgebra (ρ : Γ →* unitary A) (f : GroupAlgebra Γ) :
     lift ρ (ofGroupAlgebra Γ f) = GroupAlgebra.lift ρ f :=
   extensionStarAlgHom_coePre _ (PreGroupCStarAlgebra.ofGroupAlgebra f)
+
 @[simp] lemma lift_symm_apply (π : GroupCStarAlgebra Γ →⋆ₐ[ℂ] A) (g : Γ) :
     (lift.symm π g : A) = π (ofGroup Γ g) := rfl
 
@@ -736,8 +757,10 @@ def map (f : Γ →* Δ) : GroupCStarAlgebra Γ →⋆ₐ[ℂ] GroupCStarAlgebra
 
 @[simp] lemma map_ofGroup (f : Γ →* Δ) (g : Γ) : map f (ofGroup Γ g) = ofGroup Δ (f g) := by
   simp [map]
+
 @[simp] lemma map_id : map (MonoidHom.id Γ) = StarAlgHom.id ℂ (GroupCStarAlgebra Γ) := by
   ext g; simp
+
 lemma map_comp {Ξ : Type*} [Group Ξ] (g : Δ →* Ξ) (f : Γ →* Δ) :
     map (g.comp f) = (map g).comp (map f) := by ext x; simp
 
@@ -749,6 +772,7 @@ def mapEquiv (e : Γ ≃* Δ) : GroupCStarAlgebra Γ ≃⋆ₐ[ℂ] GroupCStarAl
 
 @[simp] lemma mapEquiv_apply (e : Γ ≃* Δ) (x : GroupCStarAlgebra Γ) :
     mapEquiv e x = map e.toMonoidHom x := rfl
+
 @[simp] lemma mapEquiv_symm (e : Γ ≃* Δ) : (mapEquiv e).symm = mapEquiv e.symm := rfl
 
 end GroupCStarAlgebra

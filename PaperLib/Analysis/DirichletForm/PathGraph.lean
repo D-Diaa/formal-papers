@@ -67,14 +67,18 @@ def pathGraphEnergy (n : ℕ) (u v : Fin (n + 1) → ℝ) : ℝ :=
 lemma pathGraphEnergy_def (n : ℕ) (u v : Fin (n + 1) → ℝ) :
     pathGraphEnergy n u v =
       ∑ i : Fin n, (u i.succ - u i.castSucc) * (v i.succ - v i.castSucc) := rfl
+
 @[simp, grind =] lemma pathGraphEnergy_zero (u v : Fin 1 → ℝ) : pathGraphEnergy 0 u v = 0 := by
   simp [pathGraphEnergy_def]
+
 lemma pathGraphEnergy_comm (n : ℕ) (u v : Fin (n + 1) → ℝ) :
     pathGraphEnergy n u v = pathGraphEnergy n v u := by
   simp only [pathGraphEnergy_def]; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 lemma pathGraphEnergy_self (n : ℕ) (u : Fin (n + 1) → ℝ) :
     pathGraphEnergy n u u = ∑ i : Fin n, (u i.succ - u i.castSucc) ^ 2 := by
   simp only [pathGraphEnergy_def, sq]
+
 lemma pathGraphEnergy_self_nonneg (n : ℕ) (u : Fin (n + 1) → ℝ) :
     0 ≤ pathGraphEnergy n u u := by
   rw [pathGraphEnergy_self]; exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
@@ -109,6 +113,7 @@ def pathGraphEnergyBilin (n : ℕ) :
 
 lemma pathGraphEnergyBilin_def (n : ℕ) (u v : Fin (n + 1) → ℝ) :
     pathGraphEnergyBilin n u v = pathGraphEnergy n u v := rfl
+
 @[simp, grind =] lemma pathGraphEnergyBilin_apply (n : ℕ) (u v : Fin (n + 1) → ℝ) :
     pathGraphEnergyBilin n u v = pathGraphEnergy n u v := rfl
 
@@ -142,17 +147,21 @@ lemma pathGraphLaplacian_def {n : ℕ} (u : Fin (n + 1) → ℝ) (k : Fin (n + 1
       if h : 1 ≤ k.val ∧ k.val < n then
         u ⟨k.val - 1, by omega⟩ + u ⟨k.val + 1, by omega⟩ - 2 * u k
       else 0 := rfl
+
 lemma pathGraphLaplacian_of_interior {n : ℕ} (u : Fin (n + 1) → ℝ) {k : Fin (n + 1)}
     (hk1 : 1 ≤ k.val) (hkn : k.val < n) :
     pathGraphLaplacian u k =
       u ⟨k.val - 1, by omega⟩ + u ⟨k.val + 1, by omega⟩ - 2 * u k := by
   rw [pathGraphLaplacian_def]; simp [hk1, hkn]
+
 lemma pathGraphLaplacian_eq_interior {n : ℕ} (u : Fin (n + 1) → ℝ) {k : Fin (n + 1)}
     (hk1 : 1 ≤ k.val) (hkn : k.val < n) :
     pathGraphLaplacian u k = pathGraphInteriorLaplacian u k.val hk1 hkn := by
   rw [pathGraphLaplacian_of_interior u hk1 hkn, pathGraphInteriorLaplacian_def]
+
 @[simp, grind =] lemma pathGraphLaplacian_zero {n : ℕ} (u : Fin (n + 1) → ℝ) :
     pathGraphLaplacian u 0 = 0 := by rw [pathGraphLaplacian_def]; simp
+
 @[simp, grind =] lemma pathGraphLaplacian_last {n : ℕ} (u : Fin (n + 1) → ℝ) :
     pathGraphLaplacian u (Fin.last n) = 0 := by rw [pathGraphLaplacian_def]; simp
 
@@ -206,15 +215,18 @@ section ThreeEdgeHarmonicSubdivision
 
 /-- Dirichlet energy `(x - a)^2 + (y - x)^2 + (b - y)^2` of a 3-edge path. -/
 def threeEdgeEnergy (a x y b : ℝ) : ℝ := (x - a) ^ 2 + (y - x) ^ 2 + (b - y) ^ 2
+
 lemma threeEdgeEnergy_def (a x y b : ℝ) :
     threeEdgeEnergy a x y b = (x - a) ^ 2 + (y - x) ^ 2 + (b - y) ^ 2 := rfl
 
 /-- Left interior harmonic value `(2a + b) / 3` on a 3-edge path with endpoints `a, b`. -/
 noncomputable def harmonicLeftVal (a b : ℝ) : ℝ := (2 * a + b) / 3
+
 lemma harmonicLeftVal_def (a b : ℝ) : harmonicLeftVal a b = (2 * a + b) / 3 := rfl
 
 /-- Right interior harmonic value `(a + 2b) / 3` on a 3-edge path with endpoints `a, b`. -/
 noncomputable def harmonicRightVal (a b : ℝ) : ℝ := (a + 2 * b) / 3
+
 lemma harmonicRightVal_def (a b : ℝ) : harmonicRightVal a b = (a + 2 * b) / 3 := rfl
 
 /-- Exact completion-of-squares decomposition of `threeEdgeEnergy` around the harmonic values. -/
@@ -439,6 +451,7 @@ def IsPathDirichletEigenpair (n : ℕ) (lam : ℝ) (u : Fin (n + 1) → ℝ) : P
 lemma isPathDirichletEigenpair_def (n : ℕ) (lam : ℝ) (u : Fin (n + 1) → ℝ) :
     IsPathDirichletEigenpair n lam u = (u ≠ 0 ∧ u 0 = 0 ∧ u (Fin.last n) = 0 ∧
       ∀ k : Fin (n + 1), 1 ≤ k.val → k.val < n → -pathGraphLaplacian u k = lam * u k) := rfl
+
 @[simp, grind =]
 lemma isPathDirichletEigenpair_iff {n : ℕ} {lam : ℝ} {u : Fin (n + 1) → ℝ} :
     IsPathDirichletEigenpair n lam u ↔ u ≠ 0 ∧ u 0 = 0 ∧ u (Fin.last n) = 0 ∧
@@ -454,10 +467,13 @@ private lemma isPathDirichletEigenpair_one_le {n : ℕ} {lam : ℝ} {u : Fin (n 
 /-- The `j`-th discrete Dirichlet sine mode `k ↦ sin(j π k / n)` on the `n`-edge path graph. -/
 noncomputable def pathDirichletEigenvec (n : ℕ) (j : ℕ) (k : Fin (n + 1)) : ℝ :=
   Real.sin ((j : ℝ) * Real.pi * (k.val : ℝ) / (n : ℝ))
+
 lemma pathDirichletEigenvec_def (n : ℕ) (j : ℕ) (k : Fin (n + 1)) :
     pathDirichletEigenvec n j k = Real.sin ((j : ℝ) * Real.pi * (k.val : ℝ) / (n : ℝ)) := rfl
+
 @[simp, grind =] lemma pathDirichletEigenvec_zero (n j : ℕ) :
     pathDirichletEigenvec n j 0 = 0 := by simp [pathDirichletEigenvec_def]
+
 lemma pathDirichletEigenvec_last {n : ℕ} (hn : n ≠ 0) (j : ℕ) :
     pathDirichletEigenvec n j (Fin.last n) = 0 := by
   rw [pathDirichletEigenvec_def, Fin.val_last,
@@ -466,6 +482,7 @@ lemma pathDirichletEigenvec_last {n : ℕ} (hn : n ≠ 0) (j : ℕ) :
 /-- The `j`-th Dirichlet eigenvalue `2 - 2 cos(j π / n)` of `-Δ` on the `n`-edge path graph. -/
 noncomputable def pathDirichletEigenval (n : ℕ) (j : ℕ) : ℝ :=
   2 - 2 * Real.cos ((j : ℝ) * Real.pi / (n : ℝ))
+
 lemma pathDirichletEigenval_def (n : ℕ) (j : ℕ) :
     pathDirichletEigenval n j = 2 - 2 * Real.cos ((j : ℝ) * Real.pi / (n : ℝ)) := rfl
 
@@ -522,13 +539,17 @@ def chebyshevPathSeq (lam : ℝ) : ℕ → ℝ
   | 0 => 0
   | 1 => 1
   | k + 2 => (2 - lam) * chebyshevPathSeq lam (k + 1) - chebyshevPathSeq lam k
+
 lemma chebyshevPathSeq_def (lam : ℝ) (k : ℕ) :
     chebyshevPathSeq lam k = match k with
       | 0 => 0 | 1 => 1
       | m + 2 => (2 - lam) * chebyshevPathSeq lam (m + 1) - chebyshevPathSeq lam m := by
   cases k with | zero => rfl | succ m => cases m <;> rfl
+
 @[simp, grind =] lemma chebyshevPathSeq_zero (lam : ℝ) : chebyshevPathSeq lam 0 = 0 := rfl
+
 @[simp, grind =] lemma chebyshevPathSeq_one (lam : ℝ) : chebyshevPathSeq lam 1 = 1 := rfl
+
 @[simp, grind =] lemma chebyshevPathSeq_succ_succ (lam : ℝ) (k : ℕ) :
     chebyshevPathSeq lam (k + 2) =
       (2 - lam) * chebyshevPathSeq lam (k + 1) - chebyshevPathSeq lam k := rfl
@@ -708,6 +729,7 @@ section SpectralDecimationAndZhukovsky
 
 /-- The 3-step cubic spectral decimation polynomial `R(lam) = lam * (3 - lam)^2`. -/
 def cubicDecimationPoly (lam : ℝ) : ℝ := lam * (3 - lam) ^ 2
+
 lemma cubicDecimationPoly_def (lam : ℝ) : cubicDecimationPoly lam = lam * (3 - lam) ^ 2 := rfl
 
 /-- Trigonometric triple-angle decimation: `R(2 - 2 cos θ) = 2 - 2 cos (3 θ)`. -/
@@ -786,27 +808,34 @@ theorem isPathDirichletEigenpair_coarse {n : ℕ} {lam : ℝ} {u : Fin (3 * n + 
 
 /-- Discriminant `(lam - 2)^2 - 4 = lam * (lam - 4)` of `r^2 + (lam - 2) * r + 1 = 0`. -/
 def zhukovskyDiscriminant (lam : ℝ) : ℝ := (lam - 2) ^ 2 - 4
+
 lemma zhukovskyDiscriminant_def (lam : ℝ) : zhukovskyDiscriminant lam = (lam - 2) ^ 2 - 4 := rfl
+
 lemma zhukovskyDiscriminant_eq_mul (lam : ℝ) :
     zhukovskyDiscriminant lam = lam * (lam - 4) := by rw [zhukovskyDiscriminant_def]; ring
+
 lemma zhukovskyDiscriminant_pos {lam : ℝ} (hlam : 4 < lam) :
     0 < zhukovskyDiscriminant lam := by rw [zhukovskyDiscriminant_eq_mul]; nlinarith
 
 /-- Root `(2 - lam + √((lam - 2)^2 - 4)) / 2 ∈ (-1, 0)` of `r^2 + (lam - 2) * r + 1 = 0`. -/
 noncomputable def zhukovskyNegRoot (lam : ℝ) : ℝ :=
   (2 - lam + Real.sqrt (zhukovskyDiscriminant lam)) / 2
+
 lemma zhukovskyNegRoot_def (lam : ℝ) :
     zhukovskyNegRoot lam = (2 - lam + Real.sqrt (zhukovskyDiscriminant lam)) / 2 := rfl
 
 /-- Positive Zhukovsky map `-zhukovskyNegRoot lam`, mapping `(4, ∞)` bijectively onto `(0, 1)`. -/
 noncomputable def zhukovskyPosMap (lam : ℝ) : ℝ := -zhukovskyNegRoot lam
+
 lemma zhukovskyPosMap_def (lam : ℝ) : zhukovskyPosMap lam = -zhukovskyNegRoot lam := rfl
+
 lemma zhukovskyPosMap_eq (lam : ℝ) :
     zhukovskyPosMap lam = (lam - 2 - Real.sqrt (zhukovskyDiscriminant lam)) / 2 := by
   rw [zhukovskyPosMap_def, zhukovskyNegRoot_def]; ring
 
 /-- Inverse Zhukovsky map `x ↦ 2 + x + 1 / x`, mapping `(0, 1)` bijectively onto `(4, ∞)`. -/
 noncomputable def zhukovskyInvMap (x : ℝ) : ℝ := 2 + x + 1 / x
+
 lemma zhukovskyInvMap_def (x : ℝ) : zhukovskyInvMap x = 2 + x + 1 / x := rfl
 
 lemma zhukovskyNegRoot_mem_Ioo {lam : ℝ} (hlam : 4 < lam) :
@@ -859,8 +888,10 @@ noncomputable def zhukovskyEquiv : Set.Ioi (4 : ℝ) ≃ Set.Ioo (0 : ℝ) 1 whe
 
 lemma zhukovskyEquiv_def (lam : Set.Ioi (4 : ℝ)) :
     zhukovskyEquiv lam = ⟨zhukovskyPosMap lam.1, zhukovskyPosMap_mem_Ioo lam.2⟩ := rfl
+
 @[simp, grind =] lemma zhukovskyEquiv_apply (lam : Set.Ioi (4 : ℝ)) :
     (zhukovskyEquiv lam : ℝ) = zhukovskyPosMap lam.1 := rfl
+
 @[simp, grind =] lemma zhukovskyEquiv_symm_apply (x : Set.Ioo (0 : ℝ) 1) :
     (zhukovskyEquiv.symm x : ℝ) = zhukovskyInvMap x.1 := rfl
 

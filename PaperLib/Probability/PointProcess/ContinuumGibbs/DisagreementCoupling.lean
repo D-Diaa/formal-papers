@@ -68,41 +68,53 @@ variable {V S : Type*}
 def cellUnion (C : V → Set S) (W : Finset V) : Set S := ⋃ v ∈ W, C v
 
 theorem cellUnion_def (C : V → Set S) (W : Finset V) : cellUnion C W = ⋃ v ∈ W, C v := (rfl)
+
 @[simp, grind =] theorem cellUnion_empty (C : V → Set S) : cellUnion C ∅ = ∅ := by
   simp [cellUnion_def]
+
 @[simp, grind =] theorem mem_cellUnion {C : V → Set S} {W : Finset V} {x : S} :
     x ∈ cellUnion C W ↔ ∃ v ∈ W, x ∈ C v := by simp [cellUnion_def]
+
 @[simp, grind =] theorem cellUnion_singleton (C : V → Set S) (v : V) :
     cellUnion C {v} = C v := by simp [cellUnion_def]
+
 theorem cellUnion_insert [DecidableEq V] (C : V → Set S) (v : V) (W : Finset V) :
     cellUnion C (insert v W) = C v ∪ cellUnion C W := by ext x; simp [mem_cellUnion]
+
 theorem subset_cellUnion {C : V → Set S} {W : Finset V} {v : V} (hv : v ∈ W) :
     C v ⊆ cellUnion C W := fun _ hx ↦ mem_cellUnion.mpr ⟨v, hv, hx⟩
+
 theorem cellUnion_mono {C : V → Set S} {W₁ W₂ : Finset V} (h : W₁ ⊆ W₂) :
     cellUnion C W₁ ⊆ cellUnion C W₂ := fun _ hx ↦
   let ⟨v, hv, hxv⟩ := mem_cellUnion.mp hx; mem_cellUnion.mpr ⟨v, h hv, hxv⟩
+
 theorem cellUnion_union_erase [DecidableEq V] (C : V → Set S) {W : Finset V} {v : V} (hv : v ∈ W) :
     C v ∪ cellUnion C (W.erase v) = cellUnion C W := by
   rw [← cellUnion_insert, Finset.insert_erase hv]
+
 theorem disjoint_cell_cellUnion_erase [DecidableEq V] {C : V → Set S}
     (hdisj : Pairwise (Disjoint on C)) (v : V) (W : Finset V) :
     Disjoint (C v) (cellUnion C (W.erase v)) :=
   disjoint_left.mpr fun _ hxv hx ↦ let ⟨_, hu, hxu⟩ := mem_cellUnion.mp hx
     (hdisj (Finset.ne_of_mem_erase hu).symm).le_bot ⟨hxv, hxu⟩
+
 theorem disjoint_cell_cellUnion_of_notMem {C : V → Set S}
     (hdisj : Pairwise (Disjoint on C)) {v : V} {W : Finset V} (hv : v ∉ W) :
     Disjoint (C v) (cellUnion C W) :=
   disjoint_left.mpr fun _ hxv hx ↦ let ⟨u, hu, hxu⟩ := mem_cellUnion.mp hx
     (hdisj (show v ≠ u from fun heq ↦ hv (heq ▸ hu))).le_bot ⟨hxv, hxu⟩
+
 theorem cellUnion_sdiff_cell [DecidableEq V] {C : V → Set S}
     (hdisj : Pairwise (Disjoint on C)) (W : Finset V) (v : V) :
     cellUnion C W \ C v = cellUnion C (W.erase v) := by
   ext x; simp only [mem_sdiff, mem_cellUnion, Finset.mem_erase]
   exact ⟨fun ⟨⟨u, huW, hxu⟩, hnv⟩ ↦ ⟨u, ⟨fun h ↦ hnv (h ▸ hxu), huW⟩, hxu⟩,
     fun ⟨u, ⟨huv, huW⟩, hxu⟩ ↦ ⟨⟨u, huW, hxu⟩, fun hxv ↦ (hdisj huv).le_bot ⟨hxu, hxv⟩⟩⟩
+
 theorem measurableSet_cellUnion [MeasurableSpace S] {C : V → Set S} {W : Finset V}
     (hC : ∀ v ∈ W, MeasurableSet (C v)) : MeasurableSet (cellUnion C W) :=
   Finset.measurableSet_biUnion W hC
+
 theorem isBounded_cellUnion [Bornology S] {C : V → Set S} {W : Finset V}
     (hC : ∀ v ∈ W, IsBounded (C v)) : IsBounded (cellUnion C W) := by
   classical induction W using Finset.induction_on with
@@ -110,6 +122,7 @@ theorem isBounded_cellUnion [Bornology S] {C : V → Set S} {W : Finset V}
   | insert v W _ ih =>
     rw [cellUnion_insert]; exact (hC v (Finset.mem_insert_self v W)).union
       (ih fun u hu ↦ hC u (Finset.mem_insert_of_mem hu))
+
 theorem measure_cellUnion_ne_top [MeasurableSpace S] {ν : Measure S} {C : V → Set S}
     {W : Finset V} (hfin : ∀ v ∈ W, ν (C v) ≠ ⊤) : ν (cellUnion C W) ≠ ⊤ :=
   ne_top_of_le_ne_top (ENNReal.sum_lt_top.mpr fun v hv ↦ (hfin v hv).lt_top).ne
@@ -123,10 +136,13 @@ def PairPotentialRespectsGraph (G : SimpleGraph V) (C : V → Set S) (φ : S →
 @[grind =] theorem pairPotentialRespectsGraph_iff {G : SimpleGraph V} {C : V → Set S}
     {φ : S → S → ℝ≥0∞} : PairPotentialRespectsGraph G C φ ↔
       ∀ ⦃u v : V⦄, u ≠ v → ¬ G.Adj u v → ∀ x ∈ C u, ∀ y ∈ C v, φ x y = 0 := Iff.rfl
+
 @[simp] theorem pairPotentialRespectsGraph_zero (G : SimpleGraph V) (C : V → Set S) :
     PairPotentialRespectsGraph G C (fun _ _ ↦ 0) := fun _ _ _ _ _ _ _ _ ↦ rfl
+
 @[simp] theorem pairPotentialRespectsGraph_top (C : V → Set S) (φ : S → S → ℝ≥0∞) :
     PairPotentialRespectsGraph ⊤ C φ := fun _ _ hne hadj ↦ (hadj hne).elim
+
 theorem PairPotentialRespectsGraph.mono {G₁ G₂ : SimpleGraph V} {C : V → Set S}
     {φ : S → S → ℝ≥0∞} (hG : G₁ ≤ G₂) (h : PairPotentialRespectsGraph G₁ C φ) :
     PairPotentialRespectsGraph G₂ C φ := fun _ _ hne hadj ↦ h hne fun h1 ↦ hadj (hG h1)
@@ -148,11 +164,14 @@ def MatchesOutsideBoundary (C : V → Set S) (φ : S → S → ℝ≥0∞) (W B 
       ∀ v ∈ W, v ∉ B → ∀ x ∈ C v,
         insertionPairEnergy φ x (γ₁.window (cellUnion C W)ᶜ) =
           insertionPairEnergy φ x (γ₂.window (cellUnion C W)ᶜ) := Iff.rfl
+
 theorem MatchesOutsideBoundary.refl (C : V → Set S) (φ : S → S → ℝ≥0∞) (W B : Finset V)
     (γ : PointConfig S) : MatchesOutsideBoundary C φ W B γ γ := fun _ _ _ _ _ ↦ rfl
+
 theorem MatchesOutsideBoundary.symm {C : V → Set S} {φ : S → S → ℝ≥0∞} {W B : Finset V}
     {γ₁ γ₂ : PointConfig S} (h : MatchesOutsideBoundary C φ W B γ₁ γ₂) :
     MatchesOutsideBoundary C φ W B γ₂ γ₁ := fun v hv hvB x hx ↦ (h v hv hvB x hx).symm
+
 theorem MatchesOutsideBoundary.mono_boundary {C : V → Set S} {φ : S → S → ℝ≥0∞} {W B₁ B₂ : Finset V}
     {γ₁ γ₂ : PointConfig S} (hB : B₁ ⊆ B₂) (h : MatchesOutsideBoundary C φ W B₁ γ₁ γ₂) :
     MatchesOutsideBoundary C φ W B₂ γ₁ γ₂ := fun v hv hvB x hx ↦ h v hv (fun h1 ↦ hvB (hB h1)) x hx
@@ -192,17 +211,21 @@ def cellOccProb (z : ℝ≥0) (ν : Measure S) (C : V → Set S) (v : V) : ℝ :
 
 theorem cellOccProb_def (z : ℝ≥0) (ν : Measure S) (C : V → Set S) (v : V) :
     cellOccProb z ν C v = 1 - (expNegENNReal ((z : ℝ≥0∞) * ν (C v))).toReal := (rfl)
+
 theorem cellOccProb_nonneg (z : ℝ≥0) (ν : Measure S) (C : V → Set S) (v : V) :
     0 ≤ cellOccProb z ν C v := by
   rw [cellOccProb_def, sub_nonneg]
   simpa using ENNReal.toReal_mono ENNReal.one_ne_top (expNegENNReal_le_one ((z : ℝ≥0∞) * ν (C v)))
+
 theorem cellOccProb_le_one (z : ℝ≥0) (ν : Measure S) (C : V → Set S) (v : V) :
     cellOccProb z ν C v ≤ 1 := by
   rw [cellOccProb_def]
   linarith [ENNReal.toReal_nonneg (a := expNegENNReal ((z : ℝ≥0∞) * ν (C v)))]
+
 theorem one_sub_cellOccProb (z : ℝ≥0) (ν : Measure S) (C : V → Set S) (v : V) :
     1 - cellOccProb z ν C v = (expNegENNReal ((z : ℝ≥0∞) * ν (C v))).toReal := by
   rw [cellOccProb_def]; ring
+
 @[simp, grind =] theorem cellOccProb_zero_activity (ν : Measure S) (C : V → Set S) (v : V) :
     cellOccProb 0 ν C v = 0 := by simp [cellOccProb_def]
 
@@ -223,9 +246,11 @@ theorem extendSiteBool_def [DecidableEq V] {W : Finset V} (v : V) (t : Bool)
     (b' : ↥(W.erase v) → Bool) (x : ↥W) :
     extendSiteBool v t b' x =
       if hx : x.1 = v then t else b' ⟨x.1, Finset.mem_erase.mpr ⟨hx, x.2⟩⟩ := (rfl)
+
 @[simp, grind =] theorem extendSiteBool_self [DecidableEq V] {W : Finset V} {v : V} (hv : v ∈ W)
     (t : Bool) (b' : ↥(W.erase v) → Bool) : extendSiteBool v t b' ⟨v, hv⟩ = t := by
   simp [extendSiteBool_def]
+
 @[grind =] theorem extendSiteBool_of_ne [DecidableEq V] {W : Finset V} {v : V} (t : Bool)
     (b' : ↥(W.erase v) → Bool) {x : ↥W} (hx : x.1 ≠ v) :
     extendSiteBool v t b' x = b' ⟨x.1, Finset.mem_erase.mpr ⟨hx, x.2⟩⟩ := by
@@ -237,8 +262,10 @@ def bernoulliSiteWeight (p : V → ℝ) (W : Finset V) (b : ↥W → Bool) : ℝ
 
 theorem bernoulliSiteWeight_def (p : V → ℝ) (W : Finset V) (b : ↥W → Bool) :
     bernoulliSiteWeight p W b = ∏ v : ↥W, if b v then p v.1 else 1 - p v.1 := (rfl)
+
 @[simp, grind =] theorem bernoulliSiteWeight_empty (p : V → ℝ) (b : ↥(∅ : Finset V) → Bool) :
     bernoulliSiteWeight p ∅ b = 1 := by simp [bernoulliSiteWeight_def]
+
 theorem bernoulliSiteWeight_nonneg {p : V → ℝ} {W : Finset V}
     (hp : ∀ v ∈ W, 0 ≤ p v ∧ p v ≤ 1) (b : ↥W → Bool) : 0 ≤ bernoulliSiteWeight p W b :=
   Finset.prod_nonneg fun v _ ↦ by
@@ -350,12 +377,15 @@ def cellOccupancy [Bornology S] (C : V → Set S) (W : Finset V) (ω : PointConf
 theorem cellOccupancy_def [Bornology S] (C : V → Set S) (W : Finset V) (ω : PointConfig S)
     (v : ↥W) : cellOccupancy C W ω v =
       @decide ((ω.pts ∩ C v.1).Nonempty) (Classical.propDecidable _) := (rfl)
+
 @[simp, grind =] theorem cellOccupancy_eq_true_iff [Bornology S] {C : V → Set S} {W : Finset V}
     {ω : PointConfig S} {v : ↥W} : cellOccupancy C W ω v = true ↔ (ω.pts ∩ C v.1).Nonempty := by
   simp [cellOccupancy_def]
+
 @[simp, grind =] theorem cellOccupancy_eq_false_iff [Bornology S] {C : V → Set S} {W : Finset V}
     {ω : PointConfig S} {v : ↥W} : cellOccupancy C W ω v = false ↔ ω.pts ∩ C v.1 = ∅ := by
   rw [cellOccupancy_def, decide_eq_false_iff_not, not_nonempty_iff_eq_empty]
+
 @[simp, grind =] theorem cellOccupancy_window_cellUnion [Bornology S] (C : V → Set S)
     (W : Finset V) (ω : PointConfig S) :
     cellOccupancy C W (ω.window (cellUnion C W)) = cellOccupancy C W ω := by
@@ -526,28 +556,36 @@ def HasOpenVertexPath (G : SimpleGraph V) (W U B : Finset V) (b : ↥W → Bool)
     HasOpenVertexPath G W U B b ↔
       ∃ l : List V, ∃ hne : l ≠ [], l.head hne ∈ U ∧ l.getLast hne ∈ B ∧
         (∀ x ∈ l, ∃ hx : x ∈ W, b ⟨x, hx⟩ = true) ∧ l.IsChain G.Adj := Iff.rfl
+
 @[simp] theorem hasOpenVertexPath_empty_window (G : SimpleGraph V) (U B : Finset V)
     (b : ↥(∅ : Finset V) → Bool) : ¬ HasOpenVertexPath G ∅ U B b :=
   fun ⟨l, hne, _, _, hopen, _⟩ ↦ Finset.notMem_empty _ (hopen (l.head hne) (List.head_mem hne)).1
+
 @[simp] theorem hasOpenVertexPath_empty_target (G : SimpleGraph V) (W B : Finset V)
     (b : ↥W → Bool) : ¬ HasOpenVertexPath G W ∅ B b :=
   fun ⟨_, _, hh, _⟩ ↦ Finset.notMem_empty _ hh
+
 @[simp] theorem hasOpenVertexPath_empty_boundary (G : SimpleGraph V) (W U : Finset V)
     (b : ↥W → Bool) : ¬ HasOpenVertexPath G W U ∅ b :=
   fun ⟨_, _, _, hl, _⟩ ↦ Finset.notMem_empty _ hl
+
 theorem not_hasOpenVertexPath_of_disjoint_boundary {G : SimpleGraph V} {W U B : Finset V}
     (hdisj : Disjoint W B) (b : ↥W → Bool) : ¬ HasOpenVertexPath G W U B b :=
   fun ⟨l, hne, _, hl, ho, _⟩ ↦
     Finset.disjoint_left.mp hdisj (ho (l.getLast hne) (List.getLast_mem hne)).1 hl
+
 theorem HasOpenVertexPath.mono_target {G : SimpleGraph V} {W U₁ U₂ B : Finset V} {b : ↥W → Bool}
     (hU : U₁ ⊆ U₂) (h : HasOpenVertexPath G W U₁ B b) : HasOpenVertexPath G W U₂ B b :=
   let ⟨l, hne, hh, hl, ho, hc⟩ := h; ⟨l, hne, hU hh, hl, ho, hc⟩
+
 theorem HasOpenVertexPath.mono_boundary {G : SimpleGraph V} {W U B₁ B₂ : Finset V} {b : ↥W → Bool}
     (hB : B₁ ⊆ B₂) (h : HasOpenVertexPath G W U B₁ b) : HasOpenVertexPath G W U B₂ b :=
   let ⟨l, hne, hh, hl, ho, hc⟩ := h; ⟨l, hne, hh, hB hl, ho, hc⟩
+
 theorem HasOpenVertexPath.mono_graph {G₁ G₂ : SimpleGraph V} {W U B : Finset V} {b : ↥W → Bool}
     (hG : G₁ ≤ G₂) (h : HasOpenVertexPath G₁ W U B b) : HasOpenVertexPath G₂ W U B b :=
   let ⟨l, hne, hh, hl, ho, hc⟩ := h; ⟨l, hne, hh, hl, ho, hc.imp fun _ _ hab ↦ hG hab⟩
+
 theorem HasOpenVertexPath.symm {G : SimpleGraph V} {W U B : Finset V} {b : ↥W → Bool}
     (h : HasOpenVertexPath G W U B b) : HasOpenVertexPath G W B U b :=
   let ⟨l, hne, hh, hl, ho, hc⟩ := h
@@ -1226,16 +1264,20 @@ end DisagreementCoupling
 section Witnesses
 
 private def twoCell (v : Fin 2) : Set ℝ := if v = 0 then Ico 0 1 else Ico 1 2
+
 private lemma twoCell_disjoint : Pairwise (Disjoint on twoCell) := fun i j hij ↦ by
   fin_cases i <;> fin_cases j
   · exact (hij rfl).elim
   · exact disjoint_left.mpr fun x h0 h1 ↦ by simp [twoCell] at h0 h1; linarith
   · exact disjoint_left.mpr fun x h1 h0 ↦ by simp [twoCell] at h0 h1; linarith
   · exact (hij rfl).elim
+
 private lemma twoCell_measurable (v : Fin 2) : MeasurableSet (twoCell v) := by
   fin_cases v <;> simp [twoCell, measurableSet_Ico]
+
 private lemma volume_twoCell (v : Fin 2) : (volume : Measure ℝ) (twoCell v) = 1 := by
   fin_cases v <;> simp [twoCell, Real.volume_Ico]; norm_num
+
 private lemma cellOccProb_twoCell (v : Fin 2) :
     cellOccProb 1 (volume : Measure ℝ) twoCell v = 1 - Real.exp (-1) := by
   rw [cellOccProb_def, volume_twoCell v, ENNReal.coe_one, one_mul,

@@ -78,6 +78,7 @@ section SimpleReflection
 @[expose] def rightIdx {n : ℕ} (i : Fin (n - 1)) : Fin n := ⟨i.1 + 1, by omega⟩
 
 @[simp] theorem val_leftIdx {n : ℕ} (i : Fin (n - 1)) : (leftIdx i : ℕ) = i.1 := rfl
+
 @[simp] theorem val_rightIdx {n : ℕ} (i : Fin (n - 1)) : (rightIdx i : ℕ) = i.1 + 1 := rfl
 
 private theorem ne_of_val_ne {n : ℕ} {x y : Fin n} (h : (x : ℕ) ≠ (y : ℕ)) : x ≠ y :=

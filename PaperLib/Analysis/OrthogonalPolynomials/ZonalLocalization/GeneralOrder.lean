@@ -59,9 +59,12 @@ private noncomputable def stdBumpData :
 private def stdBump : ℝ → ℝ := stdBumpData.1
 
 private lemma stdBump_contDiff : ContDiff ℝ ∞ stdBump := stdBumpData.2.1
+
 private lemma stdBump_nonneg : ∀ y, 0 ≤ stdBump y := stdBumpData.2.2.1
+
 private lemma stdBump_eq_zero_of_notMem : ∀ y ∉ Set.Ioo (-1 : ℝ) 1, stdBump y = 0 :=
   stdBumpData.2.2.2.1
+
 private lemma stdBump_integral : ∫ y in (-1 : ℝ)..1, stdBump y = 1 := stdBumpData.2.2.2.2
 
 private lemma deriv_stdBump_eq_zero_of_notMem {y : ℝ} (hy : y ∉ Set.Ioo (-1 : ℝ) 1) :

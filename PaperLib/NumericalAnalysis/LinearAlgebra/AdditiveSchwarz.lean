@@ -75,11 +75,13 @@ private lemma bilin_cauchy_schwarz_sq {E : Type*} [AddCommGroup E] [Module ℝ E
     have : (c x x + 2 * (-c x y / c y y) * c x y + (-c x y / c y y) ^ 2 * c y y) * c y y =
         c x x * c y y - (c x y) ^ 2 := by field_simp [hypos.ne']; ring
     linarith
+
 private lemma bilin_abs_le_sqrt_mul_sqrt {E : Type*} [AddCommGroup E] [Module ℝ E]
     {c : E →ₗ[ℝ] E →ₗ[ℝ] ℝ} (hsym : ∀ x y, c x y = c y x) (hpsd : ∀ x, 0 ≤ c x x)
     (x y : E) : |c x y| ≤ Real.sqrt (c x x) * Real.sqrt (c y y) := by
   rw [← Real.sqrt_mul (hpsd x), ← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt (bilin_cauchy_schwarz_sq hsym hpsd x y)
+
 private lemma bilin_le_of_self_le {E : Type*} [AddCommGroup E] [Module ℝ E]
     {c : E →ₗ[ℝ] E →ₗ[ℝ] ℝ} (hsym : ∀ x y, c x y = c y x) (hpsd : ∀ x, 0 ≤ c x x)
     {u v : E} {C : ℝ} (hC : 0 ≤ C) (huv : 0 ≤ c v u) (hself : c v v ≤ C * c v u) :
@@ -99,10 +101,12 @@ variable {ι V : Type*} [AddCommGroup V] [Module ℝ V]
 def IsSchwarzProjection (a : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (R : ∀ i, W i →ₗ[ℝ] V)
     (b : ∀ i, W i →ₗ[ℝ] W i →ₗ[ℝ] ℝ) (P : ∀ i, V →ₗ[ℝ] W i) : Prop :=
   ∀ i u w, b i (P i u) w = a u (R i w)
+
 /-- Definitional expansion of `Matrix.IsSchwarzProjection`. -/
 theorem isSchwarzProjection_def (a : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (R : ∀ i, W i →ₗ[ℝ] V)
     (b : ∀ i, W i →ₗ[ℝ] W i →ₗ[ℝ] ℝ) (P : ∀ i, V →ₗ[ℝ] W i) :
     IsSchwarzProjection a R b P ↔ ∀ i u w, b i (P i u) w = a u (R i w) := Iff.rfl
+
 @[simp, grind =] theorem isSchwarzProjection_iff (a : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (R : ∀ i, W i →ₗ[ℝ] V)
     (b : ∀ i, W i →ₗ[ℝ] W i →ₗ[ℝ] ℝ) (P : ∀ i, V →ₗ[ℝ] W i) :
     IsSchwarzProjection a R b P ↔ ∀ i u w, b i (P i u) w = a u (R i w) := Iff.rfl
@@ -113,19 +117,23 @@ variable {a : V →ₗ[ℝ] V →ₗ[ℝ] ℝ} {R : ∀ i, W i →ₗ[ℝ] V}
 /-- Local energy identity `b i (P i u) (P i u) = a u (R i (P i u))`. -/
 theorem IsSchwarzProjection.energy_identity (hP : IsSchwarzProjection a R b P) (i : ι) (u : V) :
     b i (P i u) (P i u) = a u (R i (P i u)) := hP i u (P i u)
+
 /-- Each subspace operator `R i ∘ P i` is `a`-self-adjoint when `a`, `b i` are symmetric. -/
 theorem IsSchwarzProjection.symm (hP : IsSchwarzProjection a R b P)
     (ha_symm : ∀ u v, a u v = a v u) (hb_symm : ∀ i w₁ w₂, b i w₁ w₂ = b i w₂ w₁)
     (i : ι) (u v : V) : a (R i (P i u)) v = a u (R i (P i v)) := by
   rw [ha_symm (R i (P i u)) v, ← hP i v (P i u), hb_symm i (P i v) (P i u), hP i u (P i v)]
+
 /-- Diagonal energy identity `a (R i (P i u)) u = b i (P i u) (P i u)` for symmetric `a`. -/
 theorem IsSchwarzProjection.energy_self (hP : IsSchwarzProjection a R b P)
     (ha_symm : ∀ u v, a u v = a v u) (i : ι) (u : V) :
     a (R i (P i u)) u = b i (P i u) (P i u) := by rw [ha_symm, hP.energy_identity]
+
 /-- Nonnegativity `0 ≤ a (R i (P i u)) u` for symmetric `a` and PSD `b i`. -/
 theorem IsSchwarzProjection.energy_nonneg (hP : IsSchwarzProjection a R b P)
     (ha_symm : ∀ u v, a u v = a v u) (hb_psd : ∀ i w, 0 ≤ b i w w) (i : ι) (u : V) :
     0 ≤ a (R i (P i u)) u := by rw [hP.energy_self ha_symm]; exact hb_psd i (P i u)
+
 /-- **Local stability contraction**: `a (R i w) (R i w) ≤ ω * b i w w` (`0 ≤ ω`) implies
 `a (R i (P i u)) u ≤ ω * a u u`. -/
 theorem IsSchwarzProjection.energy_le_of_local_stability (hP : IsSchwarzProjection a R b P)
@@ -143,16 +151,21 @@ variable {ι V : Type*} [Fintype ι] [AddCommGroup V] [Module ℝ V]
 /-- The **abstract additive Schwarz operator** `P_ad = ∑ i, R i ∘ P i : V →ₗ[ℝ] V`. -/
 def additiveSchwarzOp (R : ∀ i, W i →ₗ[ℝ] V) (P : ∀ i, V →ₗ[ℝ] W i) : V →ₗ[ℝ] V :=
   ∑ i, (R i).comp (P i)
+
 /-- Definitional expansion of `Matrix.additiveSchwarzOp`. -/
 theorem additiveSchwarzOp_def (R : ∀ i, W i →ₗ[ℝ] V) (P : ∀ i, V →ₗ[ℝ] W i) :
     additiveSchwarzOp R P = ∑ i, (R i).comp (P i) := rfl
+
 @[simp, grind =] theorem additiveSchwarzOp_apply (R : ∀ i, W i →ₗ[ℝ] V)
     (P : ∀ i, V →ₗ[ℝ] W i) (u : V) :
     additiveSchwarzOp R P u = ∑ i, R i (P i u) := by simp [additiveSchwarzOp_def]
+
 @[simp, grind =] theorem additiveSchwarzOp_zero_left (P : ∀ i, V →ₗ[ℝ] W i) :
     additiveSchwarzOp (fun _ ↦ (0 : W _ →ₗ[ℝ] V)) P = 0 := by ext u; simp
+
 @[simp, grind =] theorem additiveSchwarzOp_zero_right (R : ∀ i, W i →ₗ[ℝ] V) :
     additiveSchwarzOp R (fun _ ↦ (0 : V →ₗ[ℝ] W _)) = 0 := by ext u; simp
+
 @[simp, grind =] theorem additiveSchwarzOp_empty [IsEmpty ι] (R : ∀ i, W i →ₗ[ℝ] V)
     (P : ∀ i, V →ₗ[ℝ] W i) : additiveSchwarzOp R P = 0 := by ext u; simp
 
@@ -165,17 +178,20 @@ theorem IsSchwarzProjection.additiveSchwarzOp_symm (hP : IsSchwarzProjection a R
     a (additiveSchwarzOp R P u) v = a u (additiveSchwarzOp R P v) := by
   simp only [additiveSchwarzOp_apply, map_sum, LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun i _ ↦ hP.symm ha_symm hb_symm i u v
+
 /-- Global energy identity `a (P_ad u) u = ∑ i, b i (P i u) (P i u)`. -/
 theorem IsSchwarzProjection.additiveSchwarzOp_energy (hP : IsSchwarzProjection a R b P)
     (ha_symm : ∀ u v, a u v = a v u) (u : V) :
     a (additiveSchwarzOp R P u) u = ∑ i, b i (P i u) (P i u) := by
   simp only [additiveSchwarzOp_apply, map_sum, LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun i _ ↦ hP.energy_self ha_symm i u
+
 /-- Nonnegativity `0 ≤ a (P_ad u) u` for symmetric `a` and PSD `b i`. -/
 theorem IsSchwarzProjection.additiveSchwarzOp_energy_nonneg (hP : IsSchwarzProjection a R b P)
     (ha_symm : ∀ u v, a u v = a v u) (hb_psd : ∀ i w, 0 ≤ b i w w) (u : V) :
     0 ≤ a (additiveSchwarzOp R P u) u := by
   rw [hP.additiveSchwarzOp_energy ha_symm]; exact Finset.sum_nonneg fun i _ ↦ hb_psd i (P i u)
+
 /-- **Lions' Lemma**: for any decomposition `u = ∑ i, R i (u_i i)`,
 `(a u u) ^ 2 ≤ (∑ i, b i (u_i i) (u_i i)) * a (additiveSchwarzOp R P u) u`. -/
 theorem IsSchwarzProjection.sq_energy_le_sum_mul_additiveSchwarzOp
@@ -199,6 +215,7 @@ theorem IsSchwarzProjection.sq_energy_le_sum_mul_additiveSchwarzOp
       (∑ i, Real.sqrt (b i (u_i i) (u_i i)) * Real.sqrt (b i (P i u) (P i u))) ^ 2 := by
     rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) habs 2
   exact hpow.trans hcs
+
 /-- **Stable-decomposition lower bound (cleared form)**:
 `a u u ≤ C0 ^ 2 * a (additiveSchwarzOp R P u) u`. -/
 theorem IsSchwarzProjection.energy_le_of_stable_decomposition
@@ -212,6 +229,7 @@ theorem IsSchwarzProjection.energy_le_of_stable_decomposition
   · have hpos : 0 < a u u := lt_of_le_of_ne (ha_psd u) (Ne.symm h0)
     nlinarith [hP.sq_energy_le_sum_mul_additiveSchwarzOp ha_symm hb_symm hb_psd hdecomp,
       mul_le_mul_of_nonneg_right hstab (hP.additiveSchwarzOp_energy_nonneg ha_symm hb_psd u)]
+
 /-- **Stable-decomposition lower bound (spectral form)**: for `0 < C0`,
 `C0⁻¹ ^ 2 * a u u ≤ a (additiveSchwarzOp R P u) u`. -/
 theorem IsSchwarzProjection.inv_sq_mul_energy_le_additiveSchwarzOp
@@ -260,6 +278,7 @@ theorem energy_sum_le_of_scs (ha_psd : ∀ u, 0 ≤ a u u) {ε : ι → ι → �
     rw [Finset.mul_sum]
     exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right (hε_row i) (ha_psd (R i (w i)))
   linarith
+
 /-- **Strengthened Cauchy–Schwarz upper bound**:
 `a (additiveSchwarzOp R P u) u ≤ ω * ρ_ε * a u u`. -/
 theorem IsSchwarzProjection.additiveSchwarzOp_energy_le_of_scs
@@ -282,6 +301,7 @@ theorem IsSchwarzProjection.additiveSchwarzOp_energy_le_of_scs
         mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ hω i (P i u)) hρ_nonneg
     _ = ω * ρ_ε * a (additiveSchwarzOp R P u) u := by
         rw [← Finset.mul_sum, ← hP.additiveSchwarzOp_energy ha_symm]; ring
+
 /-- **Finite coloring quadratic bound**: an `nc`-coloring with pairwise `a`-orthogonality inside
 each color class gives
 `a (∑ i, R i (w i)) (∑ i, R i (w i)) ≤ (nc : ℝ) * ∑ i, a (R i (w i)) (R i (w i))`. -/
@@ -310,6 +330,7 @@ theorem energy_sum_le_of_coloring (ha_symm : ∀ u v, a u v = a v u) (ha_psd : �
   rw [hdecomp]; refine hscs.trans_eq ?_; simp only [hcolor]; congr 1
   exact Finset.sum_fiberwise_of_maps_to (s := Finset.univ) (t := Finset.univ)
     (g := color) (fun _ _ ↦ Finset.mem_univ _) (fun i ↦ a (R i (w i)) (R i (w i)))
+
 /-- **One-level finite coloring upper bound**: `a (additiveSchwarzOp R P u) u ≤ ω * nc * a u u`. -/
 theorem IsSchwarzProjection.additiveSchwarzOp_energy_le_of_coloring
     (hP : IsSchwarzProjection a R b P) (ha_symm : ∀ u v, a u v = a v u)
@@ -376,6 +397,7 @@ theorem IsSchwarzProjection.additiveSchwarzOp_energy_le_of_twoLevel_coloring
       (fun _ _ ↦ Finset.mem_univ _) (fun i ↦ a (R (some i) (P (some i) u)) u)]
     exact (Finset.sum_le_sum fun c _ ↦ hcolor_le c).trans (by simp)
   linarith
+
 /-- Exact-solver specialization (`ω = 1`) of the two-level coloring upper bound:
 `a (additiveSchwarzOp R P u) u ≤ ((nc : ℝ) + 1) * a u u`. -/
 theorem IsSchwarzProjection.additiveSchwarzOp_energy_le_of_twoLevel_coloring_exact
@@ -401,16 +423,20 @@ variable {ι n K : Type*} [Fintype ι] [CommRing K]
 noncomputable def additiveSchwarzPrecondInv (R : ∀ i, Matrix (m i) n K)
     (Btilde : ∀ i, Matrix (m i) (m i) K) : Matrix n n K :=
   ∑ i, (R i)ᵀ * (Btilde i)⁻¹ * R i
+
 /-- Definitional expansion of `Matrix.additiveSchwarzPrecondInv`. -/
 theorem additiveSchwarzPrecondInv_def (R : ∀ i, Matrix (m i) n K)
     (Btilde : ∀ i, Matrix (m i) (m i) K) :
     additiveSchwarzPrecondInv R Btilde = ∑ i, (R i)ᵀ * (Btilde i)⁻¹ * R i := rfl
+
 @[simp, grind =] theorem additiveSchwarzPrecondInv_zero_left (Btilde : ∀ i, Matrix (m i) (m i) K) :
     additiveSchwarzPrecondInv (fun i ↦ (0 : Matrix (m i) n K)) Btilde = 0 := by
   simp [additiveSchwarzPrecondInv_def]
+
 @[simp, grind =] theorem additiveSchwarzPrecondInv_empty [IsEmpty ι] (R : ∀ i, Matrix (m i) n K)
     (Btilde : ∀ i, Matrix (m i) (m i) K) :
     additiveSchwarzPrecondInv R Btilde = 0 := by simp [additiveSchwarzPrecondInv_def]
+
 /-- Symmetry of `Matrix.additiveSchwarzPrecondInv` when every `Btilde i` is symmetric. -/
 theorem isSymm_additiveSchwarzPrecondInv {R : ∀ i, Matrix (m i) n K}
     {Btilde : ∀ i, Matrix (m i) (m i) K} (hBtilde : ∀ i, (Btilde i).IsSymm) :
@@ -432,20 +458,25 @@ theorem additiveSchwarzPrecondInv_galerkin_eq_sum_amgCoarseCorrection
     additiveSchwarzPrecondInv R (fun i ↦ amgCoarseMatrix (R i) B (R i)ᵀ) =
       ∑ i, amgCoarseCorrection (R i) B (R i)ᵀ := by
   simp [additiveSchwarzPrecondInv_def, amgCoarseCorrection_def]
+
 /-- The **matrix additive Schwarz preconditioned operator** `P_ad = B_ad⁻¹ * B`. -/
 noncomputable def additiveSchwarzMatrix (R : ∀ i, Matrix (m i) n K)
     (Btilde : ∀ i, Matrix (m i) (m i) K) (B : Matrix n n K) : Matrix n n K :=
   additiveSchwarzPrecondInv R Btilde * B
+
 /-- Definitional expansion of `Matrix.additiveSchwarzMatrix`. -/
 theorem additiveSchwarzMatrix_def (R : ∀ i, Matrix (m i) n K)
     (Btilde : ∀ i, Matrix (m i) (m i) K) (B : Matrix n n K) :
     additiveSchwarzMatrix R Btilde B = additiveSchwarzPrecondInv R Btilde * B := rfl
+
 @[simp, grind =] theorem additiveSchwarzMatrix_zero_right (R : ∀ i, Matrix (m i) n K)
     (Btilde : ∀ i, Matrix (m i) (m i) K) :
     additiveSchwarzMatrix R Btilde (0 : Matrix n n K) = 0 := by simp [additiveSchwarzMatrix_def]
+
 @[simp, grind =] theorem additiveSchwarzMatrix_empty [IsEmpty ι] (R : ∀ i, Matrix (m i) n K)
     (Btilde : ∀ i, Matrix (m i) (m i) K) (B : Matrix n n K) :
     additiveSchwarzMatrix R Btilde B = 0 := by simp [additiveSchwarzMatrix_def]
+
 /-- **`B`-self-adjointness**: `B * P_ad = P_adᵀ * B` for symmetric `B` and `Btilde i`. -/
 theorem mul_additiveSchwarzMatrix_eq_transpose_mul {R : ∀ i, Matrix (m i) n K}
     {Btilde : ∀ i, Matrix (m i) (m i) K} {B : Matrix n n K}
@@ -460,6 +491,7 @@ private lemma dotProduct_mulVec_left {p q : Type*} [Fintype p] [Fintype q]
     (M : Matrix p q ℝ) (u : q → ℝ) (y : p → ℝ) : (M *ᵥ u) ⬝ᵥ y = u ⬝ᵥ (Mᵀ *ᵥ y) := by
   rw [dotProduct_comm, dotProduct_mulVec, ← transpose_transpose M, vecMul_transpose,
     transpose_transpose, dotProduct_comm]
+
 private lemma dotProduct_transpose_mulVec_mulVec {p₁ p₂ q : Type*} [Fintype p₁] [Fintype p₂]
     [Fintype q] (A : Matrix p₁ q ℝ) (B : Matrix q q ℝ) (C : Matrix p₂ q ℝ)
     (u : p₁ → ℝ) (v : p₂ → ℝ) :
@@ -478,6 +510,7 @@ theorem posSemidef_additiveSchwarzPrecondInv [Finite n] (R : ∀ i, Matrix (m i)
   rw [show (R i)ᵀ * (Btilde i)⁻¹ * R i = (R i)ᵀ * (Btilde i)⁻¹ * (R i)ᵀᴴ by
     rw [conjTranspose_eq_transpose_of_trivial, transpose_transpose]]
   exact (hBtilde i).inv.posSemidef.mul_mul_conjTranspose_same (R i)ᵀ
+
 /-- Every real eigenvalue `μ` of `additiveSchwarzMatrix R Btilde B` (with nonzero eigenvector `x`)
 lies in `[c_min, c_max]` under two-sided `B`-energy bounds. -/
 theorem eigenvalue_mem_Icc_additiveSchwarzMatrix [Fintype n] {R : ∀ i, Matrix (m i) n ℝ}
@@ -504,14 +537,17 @@ variable {ι n : Type*} [Fintype ι] [Fintype n] [DecidableEq n]
 noncomputable def additiveSchwarzSymmMatrix (R : ∀ i, Matrix (m i) n ℝ)
     (Btilde : ∀ i, Matrix (m i) (m i) ℝ) (B : Matrix n n ℝ) : Matrix n n ℝ :=
   CFC.sqrt B * additiveSchwarzPrecondInv R Btilde * CFC.sqrt B
+
 /-- Definitional expansion of `Matrix.additiveSchwarzSymmMatrix`. -/
 theorem additiveSchwarzSymmMatrix_def (R : ∀ i, Matrix (m i) n ℝ)
     (Btilde : ∀ i, Matrix (m i) (m i) ℝ) (B : Matrix n n ℝ) :
     additiveSchwarzSymmMatrix R Btilde B =
       CFC.sqrt B * additiveSchwarzPrecondInv R Btilde * CFC.sqrt B := rfl
+
 @[simp, grind =] theorem additiveSchwarzSymmMatrix_empty [IsEmpty ι] (R : ∀ i, Matrix (m i) n ℝ)
     (Btilde : ∀ i, Matrix (m i) (m i) ℝ) (B : Matrix n n ℝ) :
     additiveSchwarzSymmMatrix R Btilde B = 0 := by simp [additiveSchwarzSymmMatrix_def]
+
 /-- Symmetry of `Matrix.additiveSchwarzSymmMatrix` when every `Btilde i` is symmetric. -/
 theorem isSymm_additiveSchwarzSymmMatrix (R : ∀ i, Matrix (m i) n ℝ)
     {Btilde : ∀ i, Matrix (m i) (m i) ℝ} (B : Matrix n n ℝ) (hBtilde : ∀ i, (Btilde i).IsSymm) :
@@ -521,6 +557,7 @@ theorem isSymm_additiveSchwarzSymmMatrix (R : ∀ i, Matrix (m i) n ℝ)
       (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg B)).isHermitian.eq
   rw [IsSymm, additiveSchwarzSymmMatrix_def, transpose_mul, transpose_mul, htr,
     (isSymm_additiveSchwarzPrecondInv hBtilde).eq, Matrix.mul_assoc]
+
 /-- Positive semidefiniteness of `Matrix.additiveSchwarzSymmMatrix` for SPD local solvers. -/
 theorem posSemidef_additiveSchwarzSymmMatrix (R : ∀ i, Matrix (m i) n ℝ)
     {Btilde : ∀ i, Matrix (m i) (m i) ℝ} (B : Matrix n n ℝ) (hBtilde : ∀ i, (Btilde i).PosDef) :
@@ -533,6 +570,7 @@ theorem posSemidef_additiveSchwarzSymmMatrix (R : ∀ i, Matrix (m i) n ℝ)
       CFC.sqrt B * additiveSchwarzPrecondInv R Btilde * (CFC.sqrt B)ᴴ by
         rw [conjTranspose_eq_transpose_of_trivial, htr]]
   exact (posSemidef_additiveSchwarzPrecondInv R hBtilde).mul_mul_conjTranspose_same (CFC.sqrt B)
+
 /-- Intertwining identity `B^{1/2} * P_ad = S_ad * B^{1/2}` for positive semidefinite `B`. -/
 theorem sqrt_mul_additiveSchwarzMatrix (R : ∀ i, Matrix (m i) n ℝ)
     (Btilde : ∀ i, Matrix (m i) (m i) ℝ) {B : Matrix n n ℝ} (hB : B.PosSemidef) :
@@ -540,6 +578,7 @@ theorem sqrt_mul_additiveSchwarzMatrix (R : ∀ i, Matrix (m i) n ℝ)
       additiveSchwarzSymmMatrix R Btilde B * CFC.sqrt B := by
   rw [additiveSchwarzMatrix_def, additiveSchwarzSymmMatrix_def, Matrix.mul_assoc, Matrix.mul_assoc,
     CFC.sqrt_mul_sqrt_self B hB.nonneg]
+
 /-- Explicit similarity `B^{1/2} * P_ad * B^{-1/2} = S_ad` for positive definite `B`. -/
 theorem conj_sqrt_additiveSchwarzMatrix (R : ∀ i, Matrix (m i) n ℝ)
     (Btilde : ∀ i, Matrix (m i) (m i) ℝ) {B : Matrix n n ℝ} (hB : B.PosDef) :
@@ -548,6 +587,7 @@ theorem conj_sqrt_additiveSchwarzMatrix (R : ∀ i, Matrix (m i) n ℝ)
   have hdet := (isUnit_iff_isUnit_det _).mp (hB.isStrictlyPositive.isUnit_cfcSqrt B)
   rw [sqrt_mul_additiveSchwarzMatrix R Btilde hB.posSemidef, Matrix.mul_assoc,
     mul_nonsing_inv (CFC.sqrt B) hdet, Matrix.mul_one]
+
 /-- Characteristic polynomial equality `P_ad.charpoly = S_ad.charpoly` for PSD `B`. -/
 theorem charpoly_additiveSchwarzMatrix_eq_symm (R : ∀ i, Matrix (m i) n ℝ)
     (Btilde : ∀ i, Matrix (m i) (m i) ℝ) {B : Matrix n n ℝ} (hB : B.PosSemidef) :
@@ -558,6 +598,7 @@ theorem charpoly_additiveSchwarzMatrix_eq_symm (R : ∀ i, Matrix (m i) n ℝ)
       (additiveSchwarzPrecondInv R Btilde * CFC.sqrt B) * CFC.sqrt B by
         rw [Matrix.mul_assoc, CFC.sqrt_mul_sqrt_self B hB.nonneg],
     charpoly_mul_comm, Matrix.mul_assoc]
+
 /-- Real spectrum equality `spectrum ℝ P_ad = spectrum ℝ S_ad` for positive definite `B`. -/
 theorem spectrum_additiveSchwarzMatrix_eq_symm (R : ∀ i, Matrix (m i) n ℝ)
     (Btilde : ∀ i, Matrix (m i) (m i) ℝ) {B : Matrix n n ℝ} (hB : B.PosDef) :
@@ -582,6 +623,7 @@ theorem spectrum_additiveSchwarzMatrix_eq_symm (R : ∀ i, Matrix (m i) n ℝ)
           mul_nonsing_inv S hdet] }
   simpa only [e, S, AlgEquiv.coe_mk, Equiv.coe_fn_mk, conj_sqrt_additiveSchwarzMatrix R Btilde hB]
     using (AlgEquiv.spectrum_eq e (additiveSchwarzMatrix R Btilde B)).symm
+
 /-- Exact pullback of the quadratic forms under `B^{1/2}` for PSD `B`. -/
 theorem dotProduct_mulVec_additiveSchwarzSymmMatrix_sqrt (R : ∀ i, Matrix (m i) n ℝ)
     (Btilde : ∀ i, Matrix (m i) (m i) ℝ) {B : Matrix n n ℝ} (hB : B.PosSemidef) (x : n → ℝ) :
@@ -638,6 +680,7 @@ theorem le_minEigenvalue_additiveSchwarzSymmMatrix {R : ∀ i, Matrix (m i) n �
   (isSymm_additiveSchwarzSymmMatrix R B hBtilde).le_minEigenvalue_of_forall_dotProduct_le fun y ↦ by
     have ⟨h1, h2⟩ := dotProduct_symm_eq_energy (R := R) (Btilde := Btilde) hB y
     rw [h1, h2]; exact hlo _
+
 /-- Upper bound `λ_max(S_ad) ≤ c_max` from an upper `B`-energy bound. -/
 theorem maxEigenvalue_additiveSchwarzSymmMatrix_le {R : ∀ i, Matrix (m i) n ℝ}
     {Btilde : ∀ i, Matrix (m i) (m i) ℝ} {B : Matrix n n ℝ} (hB : B.PosDef)
@@ -648,6 +691,7 @@ theorem maxEigenvalue_additiveSchwarzSymmMatrix_le {R : ∀ i, Matrix (m i) n �
   (isSymm_additiveSchwarzSymmMatrix R B hBtilde).maxEigenvalue_le_of_forall_le_dotProduct fun y ↦ by
     have ⟨h1, h2⟩ := dotProduct_symm_eq_energy (R := R) (Btilde := Btilde) hB y
     rw [h1, h2]; exact hhi _
+
 /-- **Spectral condition number bound**: `0 < c_min` and two-sided `B`-energy bounds yield
 `κ₂(B^{1/2} B_ad⁻¹ B^{1/2}) ≤ c_max / c_min`. -/
 theorem spectralCond_additiveSchwarzSymmMatrix_le {R : ∀ i, Matrix (m i) n ℝ}
@@ -696,6 +740,7 @@ section MatrixSchwarzBridge
 private lemma bilin_symm_of_isSymm {p : Type*} [Fintype p] [DecidableEq p] {A : Matrix p p ℝ}
     (hA : A.IsSymm) (u v : p → ℝ) : Matrix.toBilin' A u v = Matrix.toBilin' A v u := by
   simp only [Matrix.toBilin'_apply']; rw [hA.dotProduct_mulVec_comm]
+
 private lemma bilin_nonneg_of_posSemidef {p : Type*} [Fintype p] [DecidableEq p] {A : Matrix p p ℝ}
     (hA : A.PosSemidef) (u : p → ℝ) : 0 ≤ Matrix.toBilin' A u u := by
   simpa only [Matrix.toBilin'_apply', star_trivial] using hA.dotProduct_mulVec_nonneg u
@@ -715,6 +760,7 @@ theorem isSchwarzProjection_matrix {ι n : Type*} [Fintype n] [DecidableEq n] {m
   rw [dotProduct_mulVec_left, mulVec_mulVec, mulVec_mulVec]; congr 2
   rw [transpose_mul, transpose_mul, hB.eq, hinv_sym, Matrix.mul_assoc, Matrix.mul_assoc,
     nonsing_inv_mul (Btilde i) hdet, Matrix.mul_one]
+
 /-- Identification of the abstract `additiveSchwarzOp` for `P_i = B̃_i⁻¹ R_i B` with
 `additiveSchwarzMatrix R Btilde B *ᵥ x`. -/
 theorem additiveSchwarzOp_matrix_eq_mulVec {ι n : Type*} [Fintype ι] [Fintype n]
@@ -728,6 +774,7 @@ theorem additiveSchwarzOp_matrix_eq_mulVec {ι n : Type*} [Fintype ι] [Fintype 
     Finset.sum_mul, sum_mulVec]
   exact Finset.sum_congr rfl fun i _ ↦ by
     simp only [mulVecLin_apply, mulVec_mulVec, Matrix.mul_assoc]
+
 /-- Exact Galerkin local matrix positive definiteness: `B.PosDef` and injective `R_locᵀ.mulVec`
 imply `(R_loc * B * R_locᵀ).PosDef`. -/
 theorem posDef_galerkinLocalMatrix {n p : Type*} [Fintype n] [Fintype p] {B : Matrix n n ℝ}
@@ -735,6 +782,7 @@ theorem posDef_galerkinLocalMatrix {n p : Type*} [Fintype n] [Fintype p] {B : Ma
     (R_loc * B * R_locᵀ).PosDef := by
   simpa only [amgCoarseMatrix_def, conjTranspose_eq_transpose_of_trivial, transpose_transpose] using
     posDef_amgCoarseMatrix (P := R_locᵀ) hB hR
+
 /-- **Matrix stable-decomposition lower bound**: a stable decomposition (`C0 > 0`) implies
 `C0⁻¹ ^ 2 * (x ⬝ᵥ B *ᵥ x) ≤ x ⬝ᵥ (B * P_ad *ᵥ x)`. -/
 theorem inv_sq_mul_dotProduct_le_additiveSchwarzMatrix {ι n : Type*} [Fintype ι] [Fintype n]
@@ -757,6 +805,7 @@ theorem inv_sq_mul_dotProduct_le_additiveSchwarzMatrix {ι n : Type*} [Fintype �
     (by simpa only [mulVecLin_apply] using hdec) (by simpa only [Matrix.toBilin'_apply'] using hst)
   rw [additiveSchwarzOp_matrix_eq_mulVec] at hlow; simp only [Matrix.toBilin'_apply'] at hlow
   exact hlow.trans_eq (by rw [hB.isHermitian.isSymm.dotProduct_mulVec_comm, mulVec_mulVec])
+
 /-- **Matrix two-level coloring upper bound**: coarse space `none` + `nc`-colored local spaces
 `some i` (`R (some i) * B * (R (some j))ᵀ = 0`) with local stability `ω ≥ 0` give
 `x ⬝ᵥ (B * P_ad *ᵥ x) ≤ ω * ((nc : ℝ) + 1) * (x ⬝ᵥ B *ᵥ x)`. -/
@@ -810,6 +859,7 @@ theorem spectralCond_additiveSchwarzSymmMatrix_le_of_twoLevel_coloring
   exact ⟨posDef_additiveSchwarzSymmMatrix hB hsym hc_pos hlo,
     (spectralCond_additiveSchwarzSymmMatrix_le hB hsym hc_pos hlo hhi).trans_eq
       (by rw [inv_pow, div_inv_eq_mul, mul_comm])⟩
+
 /-- **Two-level exact Galerkin additive Schwarz condition number theorem**: for exact solvers
 `B_k = R_k * B * R_kᵀ` with injective `(R k)ᵀ.mulVec`, stable decomposition constant `C0 > 0`, and
 an `nc`-coloring of local subspaces `some i`, one has two-sided `B`-energy bounds,

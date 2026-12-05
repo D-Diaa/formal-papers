@@ -226,52 +226,76 @@ variable {P : UCPIdempotent M}
 
 /-- Zero element of `P.ChoiEffros`. -/
 instance instZero : Zero P.ChoiEffros := ⟨⟨0, map_zero P⟩⟩
+
 /-- Multiplicative identity of `P.ChoiEffros`, given by the ambient unit $1 \in M$. -/
 instance instOne : One P.ChoiEffros := ⟨⟨1, map_one P⟩⟩
+
 /-- Addition in `P.ChoiEffros` inherited from $M$. -/
 instance instAdd : Add P.ChoiEffros :=
   ⟨fun x y ↦ ⟨x.val + y.val, by rw [map_add, x.map_val, y.map_val]⟩⟩
+
 /-- Negation in `P.ChoiEffros` inherited from $M$. -/
 instance instNeg : Neg P.ChoiEffros := ⟨fun x ↦ ⟨-x.val, by rw [map_neg, x.map_val]⟩⟩
+
 /-- Subtraction in `P.ChoiEffros` inherited from $M$. -/
 instance instSub : Sub P.ChoiEffros :=
   ⟨fun x y ↦ ⟨x.val - y.val, by rw [map_sub, x.map_val, y.map_val]⟩⟩
+
 /-- Scalar multiplication by natural numbers on `P.ChoiEffros`. -/
 instance instSMulNat : SMul ℕ P.ChoiEffros :=
   ⟨fun n x ↦ ⟨n • x.val, by rw [map_nsmul, x.map_val]⟩⟩
+
 /-- Scalar multiplication by integers on `P.ChoiEffros`. -/
 instance instSMulInt : SMul ℤ P.ChoiEffros :=
   ⟨fun n x ↦ ⟨n • x.val, by rw [map_zsmul, x.map_val]⟩⟩
+
 /-- Scalar multiplication by real numbers on `P.ChoiEffros`. -/
 instance instSMulReal : SMul ℝ P.ChoiEffros :=
   ⟨fun r x ↦ ⟨r • x.val, by simp only [← Complex.coe_smul, map_smul, x.map_val]⟩⟩
+
 /-- Scalar multiplication by complex numbers on `P.ChoiEffros`. -/
 instance instSMulComplex : SMul ℂ P.ChoiEffros :=
   ⟨fun c x ↦ ⟨c • x.val, by rw [map_smul, x.map_val]⟩⟩
+
 /-- Compressed Choi–Effros multiplication $x \cdot_P y \coloneqq P(xy)$. -/
 instance instMul : Mul P.ChoiEffros := ⟨fun x y ↦ ⟨P (x.val * y.val), P.idem _⟩⟩
+
 /-- Adjoint operation on `P.ChoiEffros` inherited from $M$. -/
 instance instStar : Star P.ChoiEffros := ⟨fun x ↦ ⟨star x.val, by rw [map_star, x.map_val]⟩⟩
+
 /-- Natural number cast on `P.ChoiEffros`. -/
 instance instNatCast : NatCast P.ChoiEffros :=
   ⟨fun n ↦ ⟨n, by rw [← Nat.smul_one_eq_cast, map_nsmul, map_one]⟩⟩
+
 /-- Integer cast on `P.ChoiEffros`. -/
 instance instIntCast : IntCast P.ChoiEffros :=
   ⟨fun n ↦ ⟨n, by rw [← Int.smul_one_eq_cast, map_zsmul, map_one]⟩⟩
 
 @[simp, grind =] theorem val_zero : (0 : P.ChoiEffros).val = 0 := by rfl
+
 @[simp, grind =] theorem val_one : (1 : P.ChoiEffros).val = 1 := by rfl
+
 @[simp, grind =] theorem val_add (x y : P.ChoiEffros) : (x + y).val = x.val + y.val := by rfl
+
 @[simp, grind =] theorem val_neg (x : P.ChoiEffros) : (-x).val = -x.val := by rfl
+
 @[simp, grind =] theorem val_sub (x y : P.ChoiEffros) : (x - y).val = x.val - y.val := by rfl
+
 theorem val_nsmul (n : ℕ) (x : P.ChoiEffros) : (n • x).val = n • x.val := by rfl
+
 theorem val_zsmul (n : ℤ) (x : P.ChoiEffros) : (n • x).val = n • x.val := by rfl
+
 @[simp, grind =]
 theorem val_smul_real (r : ℝ) (x : P.ChoiEffros) : (r • x).val = r • x.val := by rfl
+
 @[simp, grind =] theorem val_smul (c : ℂ) (x : P.ChoiEffros) : (c • x).val = c • x.val := by rfl
+
 @[simp, grind =] theorem val_mul (x y : P.ChoiEffros) : (x * y).val = P (x.val * y.val) := by rfl
+
 @[simp, grind =] theorem val_star (x : P.ChoiEffros) : (star x).val = star x.val := by rfl
+
 @[simp, grind =] theorem val_natCast (n : ℕ) : ((n : P.ChoiEffros)).val = n := by rfl
+
 @[simp, grind =] theorem val_intCast (n : ℤ) : ((n : P.ChoiEffros)).val = n := by rfl
 
 theorem val_injective : Function.Injective (ChoiEffros.val : P.ChoiEffros → M) :=
@@ -355,10 +379,12 @@ instance instNormedAddCommGroup : NormedAddCommGroup P.ChoiEffros :=
     val_injective
 
 theorem norm_def (x : P.ChoiEffros) : ‖x‖ = ‖x.val‖ := by rfl
+
 theorem dist_def (x y : P.ChoiEffros) : dist x y = dist x.val y.val := by rfl
 
 /-- Real normed space structure on `P.ChoiEffros`. -/
 instance instNormedSpaceReal : NormedSpace ℝ P.ChoiEffros := ⟨fun r x ↦ (norm_smul r x.val).le⟩
+
 /-- Complex normed space structure on `P.ChoiEffros`. -/
 instance instNormedSpaceComplex : NormedSpace ℂ P.ChoiEffros := ⟨fun c x ↦ (norm_smul c x.val).le⟩
 
@@ -400,6 +426,7 @@ instance instCStarAlgebra : CStarAlgebra P.ChoiEffros where
 instance instPartialOrder : PartialOrder P.ChoiEffros := PartialOrder.lift val val_injective
 
 theorem le_def {x y : P.ChoiEffros} : x ≤ y ↔ x.val ≤ y.val := Iff.rfl
+
 @[grind =] theorem nonneg_iff {x : P.ChoiEffros} : 0 ≤ x ↔ 0 ≤ x.val := Iff.rfl
 
 @[simp] theorem algebraMap_real_val (r : ℝ) :

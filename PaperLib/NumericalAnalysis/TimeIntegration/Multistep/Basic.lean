@@ -296,6 +296,7 @@ variable {k : ℕ}
 /-- The zeroth error constant $C_0(\mathcal{M})$ equals $\rho(1)$. -/
 theorem errorConstant_zero_eq_eval_one (M : LinearMultistep k) :
     M.errorConstant 0 = M.rhoPoly.eval 1 := by simp [rhoPoly, eval_finsetSum]
+
 private lemma rhoPoly_deriv_eval_one (M : LinearMultistep k) :
     M.rhoPoly.derivative.eval 1 = ∑ j : Fin (k + 1), M.alpha j * (j : ℝ) := by
   simp only [rhoPoly, derivative_sum, eval_finsetSum]; refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -317,6 +318,7 @@ theorem errorConstant_one_eq_deriv_sub_eval_one (M : LinearMultistep k) :
       M.rhoPoly.eval 1 = 0 ∧ M.rhoPoly.derivative.eval 1 = M.sigmaPoly.eval 1 := by
   rw [isConsistent_def, errorConstant_zero_eq_eval_one, errorConstant_one_eq_deriv_sub_eval_one,
     sub_eq_zero]
+
 private lemma multistepDefect_monomial (M : LinearMultistep k) :
     ∀ q : ℕ, M.multistepDefect (fun τ : ℝ ↦ (X ^ q : ℝ[X]).eval τ)
       (fun τ : ℝ ↦ (X ^ q : ℝ[X]).derivative.eval τ) 0 1 =
@@ -363,6 +365,7 @@ theorem isConsistentOfOrder_iff_polynomial_defect_eq_zero (M : LinearMultistep k
   · have h0 := hpoly (X ^ q) (by rw [degree_X_pow]; exact_mod_cast hq)
     rw [multistepDefect_monomial] at h0
     exact (mul_eq_zero.mp h0).resolve_left (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero q))
+
 private lemma global_taylor_integral {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] (y : ℝ → E) (n : ℕ) (t x : ℝ) (hy : ContDiff ℝ (n + 1 : ℕ) y) :
     y x =
@@ -384,6 +387,7 @@ private lemma global_taylor_integral {E : Type*} [NormedAddCommGroup E] [NormedS
   rw [hpoly, intervalIntegral.integral_congr fun s hs ↦ by
     rw [iteratedDerivWithin_eq_iteratedDeriv hu hy.contDiffAt hs]] at hrem
   exact eq_add_of_sub_eq' hrem
+
 private lemma norm_taylor_rem_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (g : ℝ → E) (n : ℕ) (t x B : ℝ) (htx : t ≤ x)
     (hg_bound : ∀ s ∈ Set.Icc t x, ‖g s‖ ≤ B) :

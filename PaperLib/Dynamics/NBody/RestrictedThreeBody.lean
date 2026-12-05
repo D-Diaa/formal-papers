@@ -68,114 +68,163 @@ section PlanarEuclidean
 def planarVec (x y : ℝ) : E₂ := !₂[x, y]
 
 lemma planarVec_def (x y : ℝ) : planarVec x y = !₂[x, y] := by rfl
+
 @[simp, grind =] lemma planarVec_zero_apply (x y : ℝ) : planarVec x y 0 = x := by rfl
+
 @[simp, grind =] lemma planarVec_one_apply (x y : ℝ) : planarVec x y 1 = y := by rfl
+
 lemma planarVec_ext {q₁ q₂ : E₂} (h0 : q₁ 0 = q₂ 0) (h1 : q₁ 1 = q₂ 1) : q₁ = q₂ := by
   ext i; fin_cases i <;> assumption
 
 @[simp, grind =] lemma planarVec_zero_zero : planarVec 0 0 = 0 := by exact planarVec_ext rfl rfl
+
 @[simp, grind =] lemma planarVec_add (x₁ y₁ x₂ y₂ : ℝ) :
     planarVec x₁ y₁ + planarVec x₂ y₂ = planarVec (x₁ + x₂) (y₁ + y₂) := by
   exact planarVec_ext rfl rfl
+
 @[simp, grind =] lemma planarVec_sub (x₁ y₁ x₂ y₂ : ℝ) :
     planarVec x₁ y₁ - planarVec x₂ y₂ = planarVec (x₁ - x₂) (y₁ - y₂) := by
   exact planarVec_ext rfl rfl
+
 @[simp, grind =] lemma planarVec_neg (x y : ℝ) : -planarVec x y = planarVec (-x) (-y) := by
   exact planarVec_ext rfl rfl
+
 @[simp, grind =] lemma planarVec_smul (c x y : ℝ) :
     c • planarVec x y = planarVec (c * x) (c * y) := by exact planarVec_ext rfl rfl
+
 lemma planarVec_eta (q : E₂) : planarVec (q 0) (q 1) = q := by exact planarVec_ext rfl rfl
+
 @[simp, grind =] lemma planarVec_ext_iff {x₁ y₁ x₂ y₂ : ℝ} :
     planarVec x₁ y₁ = planarVec x₂ y₂ ↔ x₁ = x₂ ∧ y₁ = y₂ := by
   exact ⟨fun h ↦ ⟨by simpa using congr_arg (· 0) h, by simpa using congr_arg (· 1) h⟩,
     fun ⟨hx, hy⟩ ↦ by rw [hx, hy]⟩
+
 @[simp, grind =] lemma planarVec_eq_zero_iff {x y : ℝ} : planarVec x y = 0 ↔ x = 0 ∧ y = 0 := by
   rw [← planarVec_zero_zero, planarVec_ext_iff]
 
 /-- Squared Euclidean norm in terms of coordinates: $\|q\|^2 = q_0^2 + q_1^2$. -/
 lemma norm_sq_eq_coords (q : E₂) : ‖q‖ ^ 2 = q 0 ^ 2 + q 1 ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+
 @[simp, grind =] lemma norm_planarVec_sq (x y : ℝ) : ‖planarVec x y‖ ^ 2 = x ^ 2 + y ^ 2 := by
   rw [norm_sq_eq_coords, planarVec_zero_apply, planarVec_one_apply]
+
 lemma norm_planarVec (x y : ℝ) : ‖planarVec x y‖ = √(x ^ 2 + y ^ 2) := by
   rw [← Real.sqrt_sq (norm_nonneg _), norm_planarVec_sq]
 
 private lemma inner_eq_coords (q v : E₂) : ⟪q, v⟫ = q 0 * v 0 + q 1 * v 1 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [mul_comm]
+
 @[simp, grind =] lemma inner_planarVec (x₁ y₁ x₂ y₂ : ℝ) :
     ⟪planarVec x₁ y₁, planarVec x₂ y₂⟫ = x₁ * x₂ + y₁ * y₂ := by rw [inner_eq_coords]; simp
 
 /-- Standard $90^\circ$ counterclockwise rotation $J(v_0, v_1) = (-v_1, v_0)$ on $\mathbb{R}^2$. -/
 def planarJ (v : E₂) : E₂ := planarVec (-v 1) (v 0)
+
 /-- Reflection $R_x(v_0, v_1) = (v_0, -v_1)$ across the horizontal axis on $\mathbb{R}^2$. -/
 def planarReflX (v : E₂) : E₂ := planarVec (v 0) (-v 1)
+
 /-- Reflection $R_y(v_0, v_1) = (-v_0, v_1)$ across the vertical axis on $\mathbb{R}^2$. -/
 def planarReflY (v : E₂) : E₂ := planarVec (-v 0) (v 1)
+
 /-- Diagonal reflection $S(v_0, v_1) = (v_1, v_0)$ swapping planar coordinates on $\mathbb{R}^2$. -/
 def planarSwap (v : E₂) : E₂ := planarVec (v 1) (v 0)
 
 lemma planarJ_def (v : E₂) : planarJ v = planarVec (-v 1) (v 0) := by rfl
+
 lemma planarReflX_def (v : E₂) : planarReflX v = planarVec (v 0) (-v 1) := by rfl
+
 lemma planarReflY_def (v : E₂) : planarReflY v = planarVec (-v 0) (v 1) := by rfl
+
 lemma planarSwap_def (v : E₂) : planarSwap v = planarVec (v 1) (v 0) := by rfl
 
 @[simp, grind =] lemma planarJ_zero_apply (v : E₂) : planarJ v 0 = -v 1 := by rfl
+
 @[simp, grind =] lemma planarJ_one_apply (v : E₂) : planarJ v 1 = v 0 := by rfl
+
 @[simp, grind =] lemma planarReflX_zero_apply (v : E₂) : planarReflX v 0 = v 0 := by rfl
+
 @[simp, grind =] lemma planarReflX_one_apply (v : E₂) : planarReflX v 1 = -v 1 := by rfl
+
 @[simp, grind =] lemma planarReflY_zero_apply (v : E₂) : planarReflY v 0 = -v 0 := by rfl
+
 @[simp, grind =] lemma planarReflY_one_apply (v : E₂) : planarReflY v 1 = v 1 := by rfl
+
 @[simp, grind =] lemma planarSwap_zero_apply (v : E₂) : planarSwap v 0 = v 1 := by rfl
+
 @[simp, grind =] lemma planarSwap_one_apply (v : E₂) : planarSwap v 1 = v 0 := by rfl
+
 @[simp, grind =] lemma planarJ_planarVec (x y : ℝ) :
     planarJ (planarVec x y) = planarVec (-y) x := by rfl
+
 @[simp, grind =] lemma planarReflX_planarVec (x y : ℝ) :
     planarReflX (planarVec x y) = planarVec x (-y) := by rfl
+
 @[simp, grind =] lemma planarReflY_planarVec (x y : ℝ) :
     planarReflY (planarVec x y) = planarVec (-x) y := by rfl
+
 @[simp, grind =] lemma planarSwap_planarVec (x y : ℝ) :
     planarSwap (planarVec x y) = planarVec y x := by rfl
+
 @[simp, grind =] lemma planarJ_zero : planarJ 0 = 0 := by exact planarVec_ext (by simp) (by simp)
+
 @[simp, grind =] lemma planarReflX_zero : planarReflX 0 = 0 := by
   exact planarVec_ext (by simp) (by simp)
+
 @[simp, grind =] lemma planarReflY_zero : planarReflY 0 = 0 := by
   exact planarVec_ext (by simp) (by simp)
+
 @[simp, grind =] lemma planarJ_neg (v : E₂) : planarJ (-v) = -planarJ v := by
   exact planarVec_ext (by simp) (by simp)
+
 @[simp, grind =] lemma planarReflX_sub (u v : E₂) :
     planarReflX (u - v) = planarReflX u - planarReflX v := by
   exact planarVec_ext (by simp) (by simp; ring)
+
 @[simp, grind =] lemma planarJ_planarJ (v : E₂) : planarJ (planarJ v) = -v := by
   exact planarVec_ext (by simp) (by simp)
+
 @[simp, grind =] lemma planarReflX_planarReflX (v : E₂) : planarReflX (planarReflX v) = v := by
   exact planarVec_ext (by simp) (by simp)
+
 @[simp, grind =] lemma planarReflY_planarReflY (v : E₂) : planarReflY (planarReflY v) = v := by
   exact planarVec_ext (by simp) (by simp)
+
 @[simp, grind =] lemma planarSwap_planarSwap (v : E₂) : planarSwap (planarSwap v) = v := by
   exact planarVec_ext (by simp) (by simp)
+
 lemma planarJ_planarReflX (v : E₂) : planarJ (planarReflX v) = -planarReflX (planarJ v) := by
   exact planarVec_ext (by simp) (by simp)
+
 lemma planarJ_planarReflY (v : E₂) : planarJ (planarReflY v) = -planarReflY (planarJ v) := by
   exact planarVec_ext (by simp) (by simp)
+
 @[simp, grind =] lemma norm_planarJ (v : E₂) : ‖planarJ v‖ = ‖v‖ := by
   rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq (norm_nonneg v), norm_sq_eq_coords,
     norm_sq_eq_coords]; simp [add_comm]
+
 @[simp, grind =] lemma norm_planarReflX (v : E₂) : ‖planarReflX v‖ = ‖v‖ := by
   rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq (norm_nonneg v), norm_sq_eq_coords,
     norm_sq_eq_coords]; simp
+
 @[simp, grind =] lemma norm_planarReflY (v : E₂) : ‖planarReflY v‖ = ‖v‖ := by
   rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq (norm_nonneg v), norm_sq_eq_coords,
     norm_sq_eq_coords]; simp
+
 @[simp, grind =] lemma norm_planarSwap (v : E₂) : ‖planarSwap v‖ = ‖v‖ := by
   rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq (norm_nonneg v), norm_sq_eq_coords,
     norm_sq_eq_coords]; simp [add_comm]
+
 @[simp, grind =] lemma planarReflX_eq_zero_iff {v : E₂} : planarReflX v = 0 ↔ v = 0 := by
   exact ⟨fun h ↦ by simpa using congr_arg planarReflX h, fun h ↦ by simp [h]⟩
+
 @[simp, grind =] lemma planarReflY_eq_zero_iff {v : E₂} : planarReflY v = 0 ↔ v = 0 := by
   exact ⟨fun h ↦ by simpa using congr_arg planarReflY h, fun h ↦ by simp [h]⟩
+
 /-- Pointwise orthogonality $\langle v, J v \rangle = 0$ on $\mathbb{R}^2$. -/
 @[simp, grind =] lemma inner_self_planarJ (v : E₂) : ⟪v, planarJ v⟫ = 0 := by
   rw [inner_eq_coords]; simp; ring
+
 /-- Pointwise orthogonality $\langle J v, v \rangle = 0$ on $\mathbb{R}^2$. -/
 @[simp, grind =] lemma inner_planarJ_self (v : E₂) : ⟪planarJ v, v⟫ = 0 := by
   rw [real_inner_comm, inner_self_planarJ]
@@ -276,17 +325,25 @@ section RTBP
 
 /-- Position $P_1(\mu) = (\mu, 0)$ of the first primary (mass $1 - \mu$) in synodic coordinates. -/
 def rtbpPrimary1 (μ : ℝ) : E₂ := planarVec μ 0
+
 /-- Position $P_2(\mu) = (\mu - 1, 0)$ of the second primary (mass $\mu$) in synodic coordinates. -/
 def rtbpPrimary2 (μ : ℝ) : E₂ := planarVec (μ - 1) 0
 
 lemma rtbpPrimary1_def (μ : ℝ) : rtbpPrimary1 μ = planarVec μ 0 := by rfl
+
 lemma rtbpPrimary2_def (μ : ℝ) : rtbpPrimary2 μ = planarVec (μ - 1) 0 := by rfl
+
 @[simp, grind =] lemma rtbpPrimary1_zero_apply (μ : ℝ) : rtbpPrimary1 μ 0 = μ := by rfl
+
 @[simp, grind =] lemma rtbpPrimary1_one_apply (μ : ℝ) : rtbpPrimary1 μ 1 = 0 := by rfl
+
 @[simp, grind =] lemma rtbpPrimary2_zero_apply (μ : ℝ) : rtbpPrimary2 μ 0 = μ - 1 := by rfl
+
 @[simp, grind =] lemma rtbpPrimary2_one_apply (μ : ℝ) : rtbpPrimary2 μ 1 = 0 := by rfl
+
 @[simp, grind =] lemma planarReflX_rtbpPrimary1 (μ : ℝ) :
     planarReflX (rtbpPrimary1 μ) = rtbpPrimary1 μ := by exact planarVec_ext rfl (by simp)
+
 @[simp, grind =] lemma planarReflX_rtbpPrimary2 (μ : ℝ) :
     planarReflX (rtbpPrimary2 μ) = rtbpPrimary2 μ := by exact planarVec_ext rfl (by simp)
 
@@ -331,12 +388,15 @@ lemma rtbpPotentialGrad_def (μ : ℝ) (q : E₂) :
           μ * (q 0 - μ + 1) / ‖q - rtbpPrimary2 μ‖ ^ 3)
         (q 1 - (1 - μ) * q 1 / ‖q - rtbpPrimary1 μ‖ ^ 3 -
           μ * q 1 / ‖q - rtbpPrimary2 μ‖ ^ 3) := by rfl
+
 @[simp, grind =] lemma rtbpPotentialGrad_zero_apply (μ : ℝ) (q : E₂) :
     rtbpPotentialGrad μ q 0 = q 0 - (1 - μ) * (q 0 - μ) / ‖q - rtbpPrimary1 μ‖ ^ 3 -
       μ * (q 0 - μ + 1) / ‖q - rtbpPrimary2 μ‖ ^ 3 := by rfl
+
 @[simp, grind =] lemma rtbpPotentialGrad_one_apply (μ : ℝ) (q : E₂) :
     rtbpPotentialGrad μ q 1 = q 1 - (1 - μ) * q 1 / ‖q - rtbpPrimary1 μ‖ ^ 3 -
       μ * q 1 / ‖q - rtbpPrimary2 μ‖ ^ 3 := by rfl
+
 @[simp, grind =] lemma rtbpPotentialGrad_planarReflX (μ : ℝ) (q : E₂) :
     rtbpPotentialGrad μ (planarReflX q) = planarReflX (rtbpPotentialGrad μ q) := by
   obtain ⟨h1, h2⟩ := norm_planarReflX_sub_primaries μ q
@@ -368,14 +428,17 @@ theorem hasDerivWithinAt_rtbpPotential_comp (μ : ℝ) {q : ℝ → E₂} {q' : 
 
 /-- Jacobi integral $C_\mu(q, v) = 2\Omega_\mu(q) - \|v\|^2$ of the synodic RTBP. -/
 noncomputable def rtbpJacobi (μ : ℝ) (q v : E₂) : ℝ := 2 * rtbpPotential μ q - ‖v‖ ^ 2
+
 lemma rtbpJacobi_def (μ : ℝ) (q v : E₂) : rtbpJacobi μ q v = 2 * rtbpPotential μ q - ‖v‖ ^ 2 := by
   rfl
 
 /-- Hill region $\mathcal{R}_\mu(C) = \{q \notin \{P_1, P_2\} \mid C \le 2\Omega_\mu(q)\}$. -/
 def rtbpHillRegion (μ C : ℝ) : Set E₂ :=
   {q | q ≠ rtbpPrimary1 μ ∧ q ≠ rtbpPrimary2 μ ∧ C ≤ 2 * rtbpPotential μ q}
+
 lemma rtbpHillRegion_def (μ C : ℝ) : rtbpHillRegion μ C =
     {q | q ≠ rtbpPrimary1 μ ∧ q ≠ rtbpPrimary2 μ ∧ C ≤ 2 * rtbpPotential μ q} := by rfl
+
 @[simp, grind =] lemma mem_rtbpHillRegion_iff {μ C : ℝ} {q : E₂} :
     q ∈ rtbpHillRegion μ C ↔
       q ≠ rtbpPrimary1 μ ∧ q ≠ rtbpPrimary2 μ ∧ C ≤ 2 * rtbpPotential μ q := by rfl
@@ -453,6 +516,7 @@ def IsRTBPEquilibrium (μ : ℝ) (q : E₂) : Prop :=
 
 lemma isRTBPEquilibrium_def (μ : ℝ) (q : E₂) : IsRTBPEquilibrium μ q =
     (q ≠ rtbpPrimary1 μ ∧ q ≠ rtbpPrimary2 μ ∧ rtbpPotentialGrad μ q = 0) := by rfl
+
 @[simp, grind =] lemma isRTBPEquilibrium_iff {μ : ℝ} {q : E₂} :
     IsRTBPEquilibrium μ q ↔
       q ≠ rtbpPrimary1 μ ∧ q ≠ rtbpPrimary2 μ ∧ rtbpPotentialGrad μ q = 0 := by rfl
@@ -466,11 +530,13 @@ theorem IsRTBPEquilibrium.isRTBPSolutionOn_const {μ : ℝ} {q₀ : E₂}
 /-- Equilateral triangular Lagrange equilibrium
 $L_4(\mu) = (\mu - \frac{1}{2}, \frac{\sqrt{3}}{2})$. -/
 noncomputable def rtbpTriangularL4 (μ : ℝ) : E₂ := planarVec (μ - 1 / 2) (√3 / 2)
+
 /-- Equilateral triangular Lagrange equilibrium
 $L_5(\mu) = (\mu - \frac{1}{2}, -\frac{\sqrt{3}}{2})$. -/
 noncomputable def rtbpTriangularL5 (μ : ℝ) : E₂ := planarVec (μ - 1 / 2) (-√3 / 2)
 
 lemma rtbpTriangularL4_def (μ : ℝ) : rtbpTriangularL4 μ = planarVec (μ - 1 / 2) (√3 / 2) := by rfl
+
 lemma rtbpTriangularL5_def (μ : ℝ) : rtbpTriangularL5 μ = planarVec (μ - 1 / 2) (-√3 / 2) := by rfl
 
 /-- $L_4(\mu)$ is a synodic equilibrium of the RTBP for every $\mu \in \mathbb{R}$. -/
@@ -676,9 +742,11 @@ theorem existsUnique_rtbpCollinearL3 {μ : ℝ} (hμ₀ : 0 < μ) (hμ₁ : μ <
 /-- Collinear Euler equilibrium $L_1(\mu) \in (\mu - 1, \mu) \times \{0\}$ for $\mu \in (0, 1)$. -/
 noncomputable def rtbpCollinearL1 (μ : ℝ) : E₂ :=
   if h : 0 < μ ∧ μ < 1 then planarVec (existsUnique_rtbpCollinearL1 h.1 h.2).choose 0 else 0
+
 /-- Collinear Euler equilibrium $L_2(\mu) \in (-\infty, \mu - 1) \times \{0\}$. -/
 noncomputable def rtbpCollinearL2 (μ : ℝ) : E₂ :=
   if h : 0 < μ ∧ μ < 1 then planarVec (existsUnique_rtbpCollinearL2 h.1 h.2).choose 0 else 0
+
 /-- Collinear Euler equilibrium $L_3(\mu) \in (\mu, \infty) \times \{0\}$ for $\mu \in (0, 1)$. -/
 noncomputable def rtbpCollinearL3 (μ : ℝ) : E₂ :=
   if h : 0 < μ ∧ μ < 1 then planarVec (existsUnique_rtbpCollinearL3 h.1 h.2).choose 0 else 0
@@ -770,6 +838,7 @@ section Hill
 
 /-- Planar Hill effective potential $\Psi(q) = \frac{3}{2} q_0^2 + \|q\|^{-1}$. -/
 noncomputable def hillPotential (q : E₂) : ℝ := (3 / 2) * q 0 ^ 2 + ‖q‖⁻¹
+
 lemma hillPotential_def (q : E₂) : hillPotential q = (3 / 2) * q 0 ^ 2 + ‖q‖⁻¹ := by rfl
 
 /-- Gradient vector field $\nabla \Psi(q) = (3 q_0 - q_0 / \|q\|^3, -q_1 / \|q\|^3)$. -/
@@ -778,16 +847,21 @@ noncomputable def hillPotentialGrad (q : E₂) : E₂ :=
 
 lemma hillPotentialGrad_def (q : E₂) :
     hillPotentialGrad q = planarVec (3 * q 0 - q 0 / ‖q‖ ^ 3) (-q 1 / ‖q‖ ^ 3) := by rfl
+
 @[simp, grind =] lemma hillPotentialGrad_zero_apply (q : E₂) :
     hillPotentialGrad q 0 = 3 * q 0 - q 0 / ‖q‖ ^ 3 := by rfl
+
 @[simp, grind =] lemma hillPotentialGrad_one_apply (q : E₂) :
     hillPotentialGrad q 1 = -q 1 / ‖q‖ ^ 3 := by rfl
+
 @[simp, grind =] lemma hillPotentialGrad_planarReflX (q : E₂) :
     hillPotentialGrad (planarReflX q) = planarReflX (hillPotentialGrad q) := by
   exact planarVec_ext (by simp) (by simp; ring)
+
 @[simp, grind =] lemma hillPotentialGrad_planarReflY (q : E₂) :
     hillPotentialGrad (planarReflY q) = planarReflY (hillPotentialGrad q) := by
   exact planarVec_ext (by simp; ring) (by simp)
+
 @[simp, grind =] lemma hillPotentialGrad_neg (q : E₂) :
     hillPotentialGrad (-q) = -hillPotentialGrad q := by
   exact planarVec_ext (by simp; ring) (by simp; ring)
@@ -816,16 +890,21 @@ theorem hasDerivWithinAt_hillPotential_comp {q : ℝ → E₂} {q' : E₂} {S : 
 
 /-- Hill Jacobi integral $K(q, v) = 2\Psi(q) - \|v\|^2$. -/
 noncomputable def hillJacobi (q v : E₂) : ℝ := 2 * hillPotential q - ‖v‖ ^ 2
+
 lemma hillJacobi_def (q v : E₂) : hillJacobi q v = 2 * hillPotential q - ‖v‖ ^ 2 := by rfl
+
 @[simp, grind =] lemma hillJacobi_zero_vel (q : E₂) : hillJacobi q 0 = 2 * hillPotential q := by
   simp [hillJacobi_def]
+
 @[simp, grind =] lemma hillJacobi_neg (q v : E₂) : hillJacobi (-q) (-v) = hillJacobi q v := by
   simp [hillJacobi_def, hillPotential_def]
 
 /-- Planar Hill region $\mathcal{R}_{\mathrm{H}}(K) = \{q \ne 0 \mid K \le 2\Psi(q)\}$. -/
 def planarHillRegion (K : ℝ) : Set E₂ := {q | q ≠ 0 ∧ K ≤ 2 * hillPotential q}
+
 lemma planarHillRegion_def (K : ℝ) :
     planarHillRegion K = {q | q ≠ 0 ∧ K ≤ 2 * hillPotential q} := by rfl
+
 @[simp, grind =] lemma mem_planarHillRegion_iff {K : ℝ} {q : E₂} :
     q ∈ planarHillRegion K ↔ q ≠ 0 ∧ K ≤ 2 * hillPotential q := by rfl
 
@@ -908,18 +987,23 @@ theorem IsHillSolutionOn.neg {S : Set ℝ} {q : ℝ → E₂}
 
 /-- Equilibrium predicate for the planar Hill problem: $q \ne 0$ and $\nabla \Psi(q) = 0$. -/
 def IsHillEquilibrium (q : E₂) : Prop := q ≠ 0 ∧ hillPotentialGrad q = 0
+
 lemma isHillEquilibrium_def (q : E₂) : IsHillEquilibrium q = (q ≠ 0 ∧ hillPotentialGrad q = 0) :=
   by rfl
 
 /-- Positive Hill Lagrange point $L_{1,\mathrm{H}} = (3^{-1/3}, 0)$. -/
 noncomputable def hillL1 : E₂ := planarVec ((3 : ℝ) ^ (-1 / 3 : ℝ)) 0
+
 /-- Negative Hill Lagrange point $L_{2,\mathrm{H}} = (-3^{-1/3}, 0)$. -/
 noncomputable def hillL2 : E₂ := planarVec (-(3 : ℝ) ^ (-1 / 3 : ℝ)) 0
+
 /-- Critical Hill Jacobi constant $K_L = 3^{4/3}$ shared by `hillL1` and `hillL2`. -/
 noncomputable def hillCriticalJacobi : ℝ := (3 : ℝ) ^ (4 / 3 : ℝ)
 
 lemma hillL1_def : hillL1 = planarVec ((3 : ℝ) ^ (-1 / 3 : ℝ)) 0 := by rfl
+
 lemma hillL2_def : hillL2 = planarVec (-(3 : ℝ) ^ (-1 / 3 : ℝ)) 0 := by rfl
+
 lemma hillCriticalJacobi_def : hillCriticalJacobi = (3 : ℝ) ^ (4 / 3 : ℝ) := by rfl
 
 private lemma three_rpow_neg_third_cubed : ((3 : ℝ) ^ (-1 / 3 : ℝ)) ^ 3 = 1 / 3 := by

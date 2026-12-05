@@ -40,8 +40,10 @@ variable {E : Type*}
 
 /-- The displacement map $(\mathrm{id} - f)(x) = x - f(x)$ on a type $E$ with subtraction. -/
 def displacementMap [Sub E] (f : E → E) (x : E) : E := x - f x
+
 /-- Definitional equality for `Dynamics.displacementMap`. -/
 theorem displacementMap_def [Sub E] (f : E → E) : displacementMap f = fun x ↦ x - f x := rfl
+
 /-- Pointwise evaluation of `Dynamics.displacementMap`. -/
 @[simp, grind =] theorem displacementMap_apply [Sub E] (f : E → E) (x : E) :
     displacementMap f x = x - f x := rfl
@@ -60,9 +62,11 @@ theorem displacementMap_sub_const [AddCommGroup E] (c : E) :
 
 /-- The displacement homotopy $(\mathrm{id} - H)_t(x) = x - H_t(x)$. -/
 def displacementHomotopy [Sub E] (H : ℝ → E → E) (t : ℝ) (x : E) : E := x - H t x
+
 /-- Definitional equality for `Dynamics.displacementHomotopy`. -/
 theorem displacementHomotopy_def [Sub E] (H : ℝ → E → E) :
     displacementHomotopy H = fun t x ↦ x - H t x := rfl
+
 /-- Pointwise evaluation of `Dynamics.displacementHomotopy`. -/
 @[simp, grind =] theorem displacementHomotopy_apply [Sub E] (H : ℝ → E → E) (t : ℝ) (x : E) :
     displacementHomotopy H t x = x - H t x := rfl
@@ -83,12 +87,15 @@ variable {E : Type*} [Zero E] [TopologicalSpace E]
 
 /-- Closed-domain zero locus $f^{-1}(\{0\}) \cap \overline{U}$ of $f : E \to E$ on $U$. -/
 def degreeZeroLocus (f : E → E) (U : Set E) : Set E := f ⁻¹' {0} ∩ closure U
+
 /-- Definitional equality for `Dynamics.degreeZeroLocus`. -/
 theorem degreeZeroLocus_def (f : E → E) (U : Set E) :
     degreeZeroLocus f U = f ⁻¹' {0} ∩ closure U := rfl
+
 /-- Membership characterization for `Dynamics.degreeZeroLocus`. -/
 @[simp, grind =] theorem mem_degreeZeroLocus (f : E → E) (U : Set E) (x : E) :
     x ∈ degreeZeroLocus f U ↔ f x = 0 ∧ x ∈ closure U := by simp [degreeZeroLocus]
+
 /-- The degree zero locus on the empty set is empty. -/
 @[simp, grind =] theorem degreeZeroLocus_empty (f : E → E) :
     degreeZeroLocus f ∅ = ∅ := by simp [degreeZeroLocus]
@@ -97,19 +104,24 @@ theorem degreeZeroLocus_def (f : E → E) (U : Set E) :
 `degreeZeroLocus f U` is a compact subset of $U$. -/
 def IsDegreeAdmissiblePair (f : E → E) (U : Set E) : Prop :=
   IsOpen U ∧ ContinuousOn f (closure U) ∧ degreeZeroLocus f U ⊆ U ∧ IsCompact (degreeZeroLocus f U)
+
 /-- Characterization of `Dynamics.IsDegreeAdmissiblePair`. -/
 @[simp, grind =] theorem isDegreeAdmissiblePair_iff (f : E → E) (U : Set E) :
     IsDegreeAdmissiblePair f U ↔ IsOpen U ∧ ContinuousOn f (closure U) ∧
       degreeZeroLocus f U ⊆ U ∧ IsCompact (degreeZeroLocus f U) := Iff.rfl
+
 /-- The domain $U$ of a degree-admissible pair is open. -/
 theorem IsDegreeAdmissiblePair.isOpen {f : E → E} {U : Set E} (hf : IsDegreeAdmissiblePair f U) :
     IsOpen U := hf.1
+
 /-- The map $f$ of a degree-admissible pair is continuous on $\overline{U}$. -/
 theorem IsDegreeAdmissiblePair.continuousOn {f : E → E} {U : Set E}
     (hf : IsDegreeAdmissiblePair f U) : ContinuousOn f (closure U) := hf.2.1
+
 /-- The zero locus `degreeZeroLocus f U` of a degree-admissible pair lies inside $U$. -/
 theorem IsDegreeAdmissiblePair.subset {f : E → E} {U : Set E} (hf : IsDegreeAdmissiblePair f U) :
     degreeZeroLocus f U ⊆ U := hf.2.2.1
+
 /-- The zero locus `degreeZeroLocus f U` of a degree-admissible pair is compact. -/
 theorem IsDegreeAdmissiblePair.isCompact {f : E → E} {U : Set E}
     (hf : IsDegreeAdmissiblePair f U) : IsCompact (degreeZeroLocus f U) := hf.2.2.2
@@ -117,12 +129,15 @@ theorem IsDegreeAdmissiblePair.isCompact {f : E → E} {U : Set E}
 /-- Spacetime zero locus $\{(t, x) \in [0, 1] \times \overline{U} \mid h_t(x) = 0\}$ of $h$. -/
 def homotopyZeroLocus (h : ℝ → E → E) (U : Set E) : Set (ℝ × E) :=
   {p : ℝ × E | p.1 ∈ Icc 0 1 ∧ p.2 ∈ closure U ∧ h p.1 p.2 = 0}
+
 /-- Definitional equality for `Dynamics.homotopyZeroLocus`. -/
 theorem homotopyZeroLocus_def (h : ℝ → E → E) (U : Set E) :
     homotopyZeroLocus h U = {p : ℝ × E | p.1 ∈ Icc 0 1 ∧ p.2 ∈ closure U ∧ h p.1 p.2 = 0} := rfl
+
 /-- Membership characterization for `Dynamics.homotopyZeroLocus`. -/
 @[simp, grind =] theorem mem_homotopyZeroLocus (h : ℝ → E → E) (U : Set E) (p : ℝ × E) :
     p ∈ homotopyZeroLocus h U ↔ p.1 ∈ Icc 0 1 ∧ p.2 ∈ closure U ∧ h p.1 p.2 = 0 := Iff.rfl
+
 /-- The homotopy zero locus on the empty set is empty. -/
 @[simp, grind =] theorem homotopyZeroLocus_empty (h : ℝ → E → E) :
     homotopyZeroLocus h ∅ = ∅ := by ext p; simp
@@ -133,21 +148,26 @@ is a compact subset of $[0, 1] \times U$. -/
 def IsDegreeAdmissibleHomotopy (h : ℝ → E → E) (U : Set E) : Prop :=
   IsOpen U ∧ ContinuousOn (fun p : ℝ × E ↦ h p.1 p.2) (Icc 0 1 ×ˢ closure U) ∧
     homotopyZeroLocus h U ⊆ Icc 0 1 ×ˢ U ∧ IsCompact (homotopyZeroLocus h U)
+
 /-- Characterization of `Dynamics.IsDegreeAdmissibleHomotopy`. -/
 @[simp, grind =] theorem isDegreeAdmissibleHomotopy_iff (h : ℝ → E → E) (U : Set E) :
     IsDegreeAdmissibleHomotopy h U ↔
       IsOpen U ∧ ContinuousOn (fun p : ℝ × E ↦ h p.1 p.2) (Icc 0 1 ×ˢ closure U) ∧
         homotopyZeroLocus h U ⊆ Icc 0 1 ×ˢ U ∧ IsCompact (homotopyZeroLocus h U) := Iff.rfl
+
 /-- The domain $U$ of a degree-admissible homotopy is open. -/
 theorem IsDegreeAdmissibleHomotopy.isOpen {h : ℝ → E → E} {U : Set E}
     (hh : IsDegreeAdmissibleHomotopy h U) : IsOpen U := hh.1
+
 /-- A degree-admissible homotopy is jointly continuous on $[0, 1] \times \overline{U}$. -/
 theorem IsDegreeAdmissibleHomotopy.continuousOn {h : ℝ → E → E} {U : Set E}
     (hh : IsDegreeAdmissibleHomotopy h U) :
     ContinuousOn (fun p : ℝ × E ↦ h p.1 p.2) (Icc 0 1 ×ˢ closure U) := hh.2.1
+
 /-- The spacetime zero locus of a degree-admissible homotopy lies in $[0, 1] \times U$. -/
 theorem IsDegreeAdmissibleHomotopy.subset {h : ℝ → E → E} {U : Set E}
     (hh : IsDegreeAdmissibleHomotopy h U) : homotopyZeroLocus h U ⊆ Icc 0 1 ×ˢ U := hh.2.2.1
+
 /-- The spacetime zero locus of a degree-admissible homotopy is compact. -/
 theorem IsDegreeAdmissibleHomotopy.isCompact {h : ℝ → E → E} {U : Set E}
     (hh : IsDegreeAdmissibleHomotopy h U) : IsCompact (homotopyZeroLocus h U) := hh.2.2.2
@@ -160,15 +180,19 @@ variable {X : Type*} [TopologicalSpace X]
 
 /-- Closed-domain $n$-th iterate fixed-point locus $\mathrm{Fix}(f^{[n]}) \cap \overline{U}$. -/
 def iterateFixedLocus (n : ℕ) (f : X → X) (U : Set X) : Set X := fixedPoints (f^[n]) ∩ closure U
+
 /-- Definitional equality for `Dynamics.iterateFixedLocus`. -/
 theorem iterateFixedLocus_def (n : ℕ) (f : X → X) (U : Set X) :
     iterateFixedLocus n f U = fixedPoints (f^[n]) ∩ closure U := rfl
+
 /-- Membership characterization for `Dynamics.iterateFixedLocus`. -/
 @[simp, grind =] theorem mem_iterateFixedLocus (n : ℕ) (f : X → X) (U : Set X) (x : X) :
     x ∈ iterateFixedLocus n f U ↔ f^[n] x = x ∧ x ∈ closure U := Iff.rfl
+
 /-- The iterate fixed-point locus on the empty set is empty. -/
 @[simp, grind =] theorem iterateFixedLocus_empty (n : ℕ) (f : X → X) :
     iterateFixedLocus n f ∅ = ∅ := by simp [iterateFixedLocus]
+
 /-- The $0$-th iterate fixed-point locus on $U$ is $\overline{U}$. -/
 @[simp, grind =] theorem iterateFixedLocus_zero (f : X → X) (U : Set X) :
     iterateFixedLocus 0 f U = closure U := by ext x; simp
@@ -178,19 +202,24 @@ and `iterateFixedLocus n f U` is a compact subset of $U$. -/
 def IsIterateAdmissiblePair (n : ℕ) (f : X → X) (U : Set X) : Prop :=
   IsOpen U ∧ ContinuousOn (f^[n]) (closure U) ∧
     iterateFixedLocus n f U ⊆ U ∧ IsCompact (iterateFixedLocus n f U)
+
 /-- Characterization of `Dynamics.IsIterateAdmissiblePair`. -/
 @[simp, grind =] theorem isIterateAdmissiblePair_iff (n : ℕ) (f : X → X) (U : Set X) :
     IsIterateAdmissiblePair n f U ↔ IsOpen U ∧ ContinuousOn (f^[n]) (closure U) ∧
       iterateFixedLocus n f U ⊆ U ∧ IsCompact (iterateFixedLocus n f U) := Iff.rfl
+
 /-- The domain $U$ of an $n$-admissible pair is open. -/
 theorem IsIterateAdmissiblePair.isOpen {n : ℕ} {f : X → X} {U : Set X}
     (hf : IsIterateAdmissiblePair n f U) : IsOpen U := hf.1
+
 /-- The $n$-th iterate of an $n$-admissible pair is continuous on $\overline{U}$. -/
 theorem IsIterateAdmissiblePair.continuousOn {n : ℕ} {f : X → X} {U : Set X}
     (hf : IsIterateAdmissiblePair n f U) : ContinuousOn (f^[n]) (closure U) := hf.2.1
+
 /-- The iterate fixed-point locus of an $n$-admissible pair lies inside $U$. -/
 theorem IsIterateAdmissiblePair.subset {n : ℕ} {f : X → X} {U : Set X}
     (hf : IsIterateAdmissiblePair n f U) : iterateFixedLocus n f U ⊆ U := hf.2.2.1
+
 /-- The iterate fixed-point locus of an $n$-admissible pair is compact. -/
 theorem IsIterateAdmissiblePair.isCompact {n : ℕ} {f : X → X} {U : Set X}
     (hf : IsIterateAdmissiblePair n f U) : IsCompact (iterateFixedLocus n f U) := hf.2.2.2
@@ -199,17 +228,21 @@ theorem IsIterateAdmissiblePair.isCompact {n : ℕ} {f : X → X} {U : Set X}
 $\{(t, x) \in [0, 1] \times \overline{U} \mid H_t^{[n]}(x) = x\}$ of $H$. -/
 def homotopyIterateFixedLocus (n : ℕ) (H : ℝ → X → X) (U : Set X) : Set (ℝ × X) :=
   {p : ℝ × X | p.1 ∈ Icc 0 1 ∧ p.2 ∈ closure U ∧ (H p.1)^[n] p.2 = p.2}
+
 /-- Definitional equality for `Dynamics.homotopyIterateFixedLocus`. -/
 theorem homotopyIterateFixedLocus_def (n : ℕ) (H : ℝ → X → X) (U : Set X) :
     homotopyIterateFixedLocus n H U =
       {p : ℝ × X | p.1 ∈ Icc 0 1 ∧ p.2 ∈ closure U ∧ (H p.1)^[n] p.2 = p.2} := rfl
+
 /-- Membership characterization for `Dynamics.homotopyIterateFixedLocus`. -/
 @[simp, grind =] theorem mem_homotopyIterateFixedLocus (n : ℕ) (H : ℝ → X → X) (U : Set X)
     (p : ℝ × X) : p ∈ homotopyIterateFixedLocus n H U ↔
       p.1 ∈ Icc 0 1 ∧ p.2 ∈ closure U ∧ (H p.1)^[n] p.2 = p.2 := Iff.rfl
+
 /-- The homotopy iterate fixed-point locus on the empty set is empty. -/
 @[simp, grind =] theorem homotopyIterateFixedLocus_empty (n : ℕ) (H : ℝ → X → X) :
     homotopyIterateFixedLocus n H ∅ = ∅ := by ext p; simp
+
 /-- The $0$-th homotopy iterate fixed-point locus on $U$ is $[0, 1] \times \overline{U}$. -/
 @[simp, grind =] theorem homotopyIterateFixedLocus_zero (H : ℝ → X → X) (U : Set X) :
     homotopyIterateFixedLocus 0 H U = Icc 0 1 ×ˢ closure U := by ext ⟨t, x⟩; simp
@@ -220,29 +253,35 @@ $(t, x) \mapsto H_t^{[n]}(x)$ is continuous on $[0, 1] \times \overline{U}$, and
 def IsIterateAdmissibleHomotopy (n : ℕ) (H : ℝ → X → X) (U : Set X) : Prop :=
   IsOpen U ∧ ContinuousOn (fun p : ℝ × X ↦ (H p.1)^[n] p.2) (Icc 0 1 ×ˢ closure U) ∧
     homotopyIterateFixedLocus n H U ⊆ Icc 0 1 ×ˢ U ∧ IsCompact (homotopyIterateFixedLocus n H U)
+
 /-- Characterization of `Dynamics.IsIterateAdmissibleHomotopy`. -/
 @[simp, grind =] theorem isIterateAdmissibleHomotopy_iff (n : ℕ) (H : ℝ → X → X) (U : Set X) :
     IsIterateAdmissibleHomotopy n H U ↔
       IsOpen U ∧ ContinuousOn (fun p : ℝ × X ↦ (H p.1)^[n] p.2) (Icc 0 1 ×ˢ closure U) ∧
         homotopyIterateFixedLocus n H U ⊆ Icc 0 1 ×ˢ U ∧
         IsCompact (homotopyIterateFixedLocus n H U) := Iff.rfl
+
 /-- The domain $U$ of an $n$-admissible homotopy is open. -/
 theorem IsIterateAdmissibleHomotopy.isOpen {n : ℕ} {H : ℝ → X → X} {U : Set X}
     (hH : IsIterateAdmissibleHomotopy n H U) : IsOpen U := hH.1
+
 /-- The $n$-th iterate of an $n$-admissible homotopy is jointly continuous on
 $[0, 1] \times \overline{U}$. -/
 theorem IsIterateAdmissibleHomotopy.continuousOn {n : ℕ} {H : ℝ → X → X} {U : Set X}
     (hH : IsIterateAdmissibleHomotopy n H U) :
     ContinuousOn (fun p : ℝ × X ↦ (H p.1)^[n] p.2) (Icc 0 1 ×ˢ closure U) := hH.2.1
+
 /-- The spacetime iterate fixed-point locus of an $n$-admissible homotopy lies in
 $[0, 1] \times U$. -/
 theorem IsIterateAdmissibleHomotopy.subset {n : ℕ} {H : ℝ → X → X} {U : Set X}
     (hH : IsIterateAdmissibleHomotopy n H U) :
     homotopyIterateFixedLocus n H U ⊆ Icc 0 1 ×ˢ U := hH.2.2.1
+
 /-- The spacetime iterate fixed-point locus of an $n$-admissible homotopy is compact. -/
 theorem IsIterateAdmissibleHomotopy.isCompact {n : ℕ} {H : ℝ → X → X} {U : Set X}
     (hH : IsIterateAdmissibleHomotopy n H U) :
     IsCompact (homotopyIterateFixedLocus n H U) := hH.2.2.2
+
 /-- Every slice $(H_t, W)$ ($t \in [0, 1]$) of an $n$-admissible homotopy is $n$-admissible. -/
 theorem IsIterateAdmissibleHomotopy.at_mem {n : ℕ} {H : ℝ → X → X} {W : Set X}
     (hH : IsIterateAdmissibleHomotopy n H W) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
@@ -255,10 +294,12 @@ theorem IsIterateAdmissibleHomotopy.at_mem {n : ℕ} {H : ℝ → X → X} {W : 
   refine ⟨hH.isOpen, hH.continuousOn.comp (Continuous.prodMk_right t).continuousOn
       fun _ hx ↦ ⟨ht, hx⟩, fun x hx ↦ (hH.subset (a := (t, x)) ⟨ht, hx.2, hx.1⟩).2,
     himg ▸ (hH.isCompact.inter_right (isClosed_singleton.prod isClosed_univ)).image continuous_snd⟩
+
 /-- Initial slice admissibility at $t = 0$ for an $n$-admissible homotopy on $W$. -/
 theorem IsIterateAdmissibleHomotopy.at_zero {n : ℕ} {H : ℝ → X → X} {W : Set X}
     (hH : IsIterateAdmissibleHomotopy n H W) : IsIterateAdmissiblePair n (H 0) W :=
   hH.at_mem ⟨le_rfl, zero_le_one⟩
+
 /-- Terminal slice admissibility at $t = 1$ for an $n$-admissible homotopy on $W$. -/
 theorem IsIterateAdmissibleHomotopy.at_one {n : ℕ} {H : ℝ → X → X} {W : Set X}
     (hH : IsIterateAdmissibleHomotopy n H W) : IsIterateAdmissiblePair n (H 1) W :=
@@ -319,6 +360,7 @@ class IsTopologicalDegree (deg : (E → E) → Set E → ℤ) : Prop where
 def TopologicalDegreeTheory.ofIsTopologicalDegree (d : (E → E) → Set E → ℤ)
     (hd : IsTopologicalDegree d) : TopologicalDegreeTheory E :=
   ⟨d, hd.norm_in, hd.norm_out, hd.add_disjoint, hd.homotopy_invariant⟩
+
 /-- The underlying degree functional of `TopologicalDegreeTheory.ofIsTopologicalDegree` is `d`. -/
 @[simp] theorem TopologicalDegreeTheory.ofIsTopologicalDegree_deg (d : (E → E) → Set E → ℤ)
     (h : IsTopologicalDegree d) : (TopologicalDegreeTheory.ofIsTopologicalDegree d h).deg = d := rfl
@@ -326,6 +368,7 @@ def TopologicalDegreeTheory.ofIsTopologicalDegree (d : (E → E) → Set E → �
 /-- Canonical Brouwer topological degree $\deg(f, U) \in \mathbb{Z}$ on $E$. -/
 def brouwerTopologicalDegree [TopologicalDegreeTheory E] (f : E → E) (U : Set E) : ℤ :=
   TopologicalDegreeTheory.deg f U
+
 /-- Definitional equality for `Dynamics.brouwerTopologicalDegree`. -/
 theorem brouwerTopologicalDegree_def [TopologicalDegreeTheory E] (f : E → E) (U : Set E) :
     brouwerTopologicalDegree f U = TopologicalDegreeTheory.deg f U := rfl
@@ -392,6 +435,7 @@ class IsFixedPointIndex (idx : (X → X) → Set X → ℤ) : Prop where
 def FixedPointIndexTheory.ofIsFixedPointIndex (idx : (X → X) → Set X → ℤ)
     (hidx : IsFixedPointIndex idx) : FixedPointIndexTheory X :=
   ⟨idx, hidx.norm_in, hidx.norm_out, hidx.add_disjoint, hidx.homotopy_invariant⟩
+
 /-- The underlying index functional of `FixedPointIndexTheory.ofIsFixedPointIndex` is `i`. -/
 @[simp] theorem FixedPointIndexTheory.ofIsFixedPointIndex_index (i : (X → X) → Set X → ℤ)
     (hi : IsFixedPointIndex i) : (FixedPointIndexTheory.ofIsFixedPointIndex i hi).index = i := rfl
@@ -399,6 +443,7 @@ def FixedPointIndexTheory.ofIsFixedPointIndex (idx : (X → X) → Set X → ℤ
 /-- Canonical fixed-point index $i(f, U) \in \mathbb{Z}$ on $X$. -/
 def fixedPointIndex [FixedPointIndexTheory X] (f : X → X) (U : Set X) : ℤ :=
   FixedPointIndexTheory.index f U
+
 /-- Definitional equality for `Dynamics.fixedPointIndex`. -/
 theorem fixedPointIndex_def [FixedPointIndexTheory X] (f : X → X) (U : Set X) :
     fixedPointIndex f U = FixedPointIndexTheory.index f U := rfl
@@ -467,9 +512,11 @@ theorem degreeZeroLocus_eq_iterateFixedLocus_one_displacementMap
 $f \mapsto \mathrm{id} - f$: $(\Phi^\flat)(f, U) = \Phi(\mathrm{id} - f, U)$. -/
 def displacementTransfer [Sub E] (Φ : (E → E) → Set E → ℤ) (f : E → E) (U : Set E) : ℤ :=
   Φ (displacementMap f) U
+
 /-- Definitional equality for `Dynamics.displacementTransfer`. -/
 theorem displacementTransfer_def [Sub E] (Φ : (E → E) → Set E → ℤ) :
     displacementTransfer Φ = fun f U ↦ Φ (displacementMap f) U := rfl
+
 /-- Pointwise evaluation of `Dynamics.displacementTransfer`. -/
 @[simp, grind =] theorem displacementTransfer_apply [Sub E] (Φ : (E → E) → Set E → ℤ) (f : E → E)
     (U : Set E) : displacementTransfer Φ f U = Φ (displacementMap f) U := rfl
@@ -486,12 +533,15 @@ def displacementEquiv [AddCommGroup E] : ((E → E) → Set E → ℤ) ≃ ((E �
   invFun := displacementTransfer
   left_inv := displacementTransfer_involutive
   right_inv := displacementTransfer_involutive
+
 /-- Definitional equality for the underlying function of `Dynamics.displacementEquiv`. -/
 theorem displacementEquiv_def [AddCommGroup E] :
     ⇑(displacementEquiv E) = displacementTransfer := rfl
+
 /-- Forward evaluation of `Dynamics.displacementEquiv`. -/
 @[simp, grind =] theorem displacementEquiv_apply [AddCommGroup E] (Φ : (E → E) → Set E → ℤ) :
     displacementEquiv E Φ = displacementTransfer Φ := rfl
+
 /-- Inverse evaluation of `Dynamics.displacementEquiv`. -/
 @[simp, grind =] theorem displacementEquiv_symm_apply [AddCommGroup E] (Φ : (E → E) → Set E → ℤ) :
     (displacementEquiv E).symm Φ = displacementTransfer Φ := rfl
@@ -571,6 +621,7 @@ def TopologicalDegreeTheory.toFixedPointIndexTheory (D : TopologicalDegreeTheory
   FixedPointIndexTheory.ofIsFixedPointIndex (displacementTransfer D.deg)
     (IsTopologicalDegree.displacementTransfer ⟨D.norm_in, D.norm_out,
       D.add_disjoint, D.homotopy_invariant⟩)
+
 /-- Evaluation of `TopologicalDegreeTheory.toFixedPointIndexTheory` via `displacementMap`. -/
 @[simp, grind =] theorem TopologicalDegreeTheory.toFixedPointIndexTheory_index
     (D : TopologicalDegreeTheory E) (f : E → E) (U : Set E) :
@@ -583,6 +634,7 @@ def FixedPointIndexTheory.toTopologicalDegreeTheory (I : FixedPointIndexTheory E
   TopologicalDegreeTheory.ofIsTopologicalDegree (displacementTransfer I.index)
     (IsFixedPointIndex.displacementTransfer ⟨I.norm_in, I.norm_out,
       I.add_disjoint, I.homotopy_invariant⟩)
+
 /-- Evaluation of `FixedPointIndexTheory.toTopologicalDegreeTheory` via `displacementMap`. -/
 @[simp, grind =] theorem FixedPointIndexTheory.toTopologicalDegreeTheory_deg
     (I : FixedPointIndexTheory E) (f : E → E) (U : Set E) :

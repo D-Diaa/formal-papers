@@ -52,17 +52,21 @@ variable (ℒ : ZMod 2 → Submodule R L) [DirectSum.Decomposition ℒ] [LieSupe
 
 /-- The inner Lie superderivation `ad x = bracket ℒ x : L →ₗ[R] L` determined by `x : L`. -/
 def innerSuperderivation (x : L) : L →ₗ[R] L := bracket ℒ x
+
 /-- Definitional unfolding of `innerSuperderivation ℒ x`. -/
 theorem innerSuperderivation_def (x : L) : innerSuperderivation ℒ x = bracket ℒ x := by rfl
+
 /-- Pointwise evaluation of `innerSuperderivation ℒ x` as `bracket ℒ x y`. -/
 @[simp, grind =] theorem innerSuperderivation_apply (x y : L) :
     innerSuperderivation ℒ x y = bracket ℒ x y := by rfl
+
 /-- Any homogeneous Lie superderivation belongs to `totalLieSuperderivationSubmodule ℒ`. -/
 theorem isLieSuperderivation_mem_total {d : ZMod 2} {D : L →ₗ[R] L}
     (hD : IsLieSuperderivation ℒ d D) : D ∈ totalLieSuperderivationSubmodule ℒ := by
   rw [totalLieSuperderivationSubmodule_def]; rcases eq_zero_or_eq_one d with rfl | rfl
   · exact Submodule.mem_sup_left ((mem_lieSuperderivationSubmodule_iff ℒ).mpr hD)
   · exact Submodule.mem_sup_right ((mem_lieSuperderivationSubmodule_iff ℒ).mpr hD)
+
 /-- Every inner superderivation belongs to `totalLieSuperderivationSubmodule ℒ`. -/
 theorem innerSuperderivation_mem_totalLieSuperderivationSubmodule (x : L) :
     innerSuperderivation ℒ x ∈ totalLieSuperderivationSubmodule ℒ := by
@@ -70,20 +74,25 @@ theorem innerSuperderivation_mem_totalLieSuperderivationSubmodule (x : L) :
   exact add_mem
     (isLieSuperderivation_mem_total ℒ (isLieSuperderivation_bracket ℒ (proj_mem ℒ 0 x)))
     (isLieSuperderivation_mem_total ℒ (isLieSuperderivation_bracket ℒ (proj_mem ℒ 1 x)))
+
 /-- The `R`-submodule of inner Lie superderivations of `(L, ℒ)`. -/
 def innerSuperderivationSubmodule : Submodule R (L →ₗ[R] L) := LinearMap.range (bracket ℒ)
+
 /-- Definitional unfolding of `innerSuperderivationSubmodule ℒ`. -/
 theorem innerSuperderivationSubmodule_def :
     innerSuperderivationSubmodule ℒ = LinearMap.range (bracket ℒ) := by rfl
+
 /-- Membership in `innerSuperderivationSubmodule ℒ` characterizes inner superderivations. -/
 @[simp, grind =] theorem mem_innerSuperderivationSubmodule_iff {D : L →ₗ[R] L} :
     D ∈ innerSuperderivationSubmodule ℒ ↔ ∃ x : L, innerSuperderivation ℒ x = D := by
   rw [innerSuperderivationSubmodule_def, LinearMap.mem_range]; rfl
+
 /-- Every inner superderivation belongs to `totalLieSuperderivationSubmodule ℒ`. -/
 theorem innerSuperderivationSubmodule_le_total :
     innerSuperderivationSubmodule ℒ ≤ totalLieSuperderivationSubmodule ℒ := fun _ hD ↦ by
   obtain ⟨x, rfl⟩ := (mem_innerSuperderivationSubmodule_iff ℒ).mp hD
   exact innerSuperderivation_mem_totalLieSuperderivationSubmodule ℒ x
+
 /-- An endomorphism `D` lies in `totalLieSuperderivationSubmodule ℒ` iff `D = D₀ + D₁` with
 `D₀` even and `D₁` odd Lie superderivations. -/
 @[simp, grind =] theorem mem_totalLieSuperderivationSubmodule_iff {D : L →ₗ[R] L} :
@@ -107,9 +116,11 @@ variable (ℒ : ZMod 2 → Submodule R L) [DirectSum.Decomposition ℒ] [LieSupe
 left superbrackets `[x, y]` for `x ∈ I`, `y : L`. -/
 def IsGradedIdeal (I : Submodule R L) : Prop :=
   IsGradedSubmodule ℒ I ∧ ∀ x ∈ I, ∀ y : L, bracket ℒ x y ∈ I
+
 /-- Definitional unfolding of `IsGradedIdeal ℒ I`. -/
 theorem isGradedIdeal_def (I : Submodule R L) :
     IsGradedIdeal ℒ I = (IsGradedSubmodule ℒ I ∧ ∀ x ∈ I, ∀ y : L, bracket ℒ x y ∈ I) := by rfl
+
 /-- Characterization of `IsGradedIdeal ℒ I`. -/
 @[simp, grind =] theorem isGradedIdeal_iff {I : Submodule R L} :
     IsGradedIdeal ℒ I ↔ IsGradedSubmodule ℒ I ∧ ∀ x ∈ I, ∀ y : L, bracket ℒ x y ∈ I := by rfl
@@ -119,9 +130,11 @@ variable {ℒ}
 /-- Every graded ideal is a graded submodule. -/
 theorem IsGradedIdeal.isGradedSubmodule {I : Submodule R L} (hI : IsGradedIdeal ℒ I) :
     IsGradedSubmodule ℒ I := ((isGradedIdeal_iff ℒ).mp hI).1
+
 /-- Left ideal closure of a graded ideal under the superbracket. -/
 theorem IsGradedIdeal.bracket_mem_left {I : Submodule R L} (hI : IsGradedIdeal ℒ I)
     {x : L} (hx : x ∈ I) (y : L) : bracket ℒ x y ∈ I := ((isGradedIdeal_iff ℒ).mp hI).2 x hx y
+
 /-- Right ideal closure of a graded ideal under the superbracket, via graded skew-symmetry. -/
 theorem IsGradedIdeal.bracket_mem_right {I : Submodule R L} (hI : IsGradedIdeal ℒ I)
     (x : L) {y : L} (hy : y ∈ I) : bracket ℒ x y ∈ I := by
@@ -138,13 +151,16 @@ end IdealDot
 /-- The trivial submodule `⊥` is a graded ideal. -/
 theorem isGradedIdeal_bot : IsGradedIdeal ℒ ⊥ :=
   (isGradedIdeal_iff ℒ).mpr ⟨fun _ _ hx ↦ by simp_all, fun _ hx _ ↦ by simp_all⟩
+
 /-- The full ambient module `⊤` is a graded ideal. -/
 theorem isGradedIdeal_top : IsGradedIdeal ℒ ⊤ :=
   (isGradedIdeal_iff ℒ).mpr ⟨fun _ _ _ ↦ trivial, fun _ _ _ ↦ trivial⟩
+
 /-- The center submodule `centerSubmodule ℒ` is a graded ideal. -/
 theorem isGradedIdeal_centerSubmodule : IsGradedIdeal ℒ (centerSubmodule ℒ) :=
   (isGradedIdeal_iff ℒ).mpr ⟨isGradedSubmodule_centerSubmodule ℒ, fun _ hx y ↦ by
     rw [(mem_centerSubmodule_iff ℒ).mp hx y]; exact zero_mem _⟩
+
 /-- The derived submodule `derivedSubmodule ℒ` is a graded ideal. -/
 theorem isGradedIdeal_derivedSubmodule : IsGradedIdeal ℒ (derivedSubmodule ℒ) :=
   ⟨isGradedSubmodule_derivedSubmodule ℒ, fun x _ y ↦ bracket_mem_derivedSubmodule ℒ x y⟩
@@ -157,14 +173,17 @@ variable {R L : Type*} [CommRing R] [AddCommGroup L] [Module R L]
 /-- The induced `ZMod 2`-grading on `L ⧸ I` given by mapping `ℒ i` along `I.mkQ`. -/
 def quotientGrading (ℒ : ZMod 2 → Submodule R L) (I : Submodule R L) (i : ZMod 2) :
     Submodule R (L ⧸ I) := (ℒ i).map I.mkQ
+
 /-- Definitional unfolding of `quotientGrading ℒ I i`. -/
 theorem quotientGrading_def (ℒ : ZMod 2 → Submodule R L) (I : Submodule R L) (i : ZMod 2) :
     quotientGrading ℒ I i = (ℒ i).map I.mkQ := by rfl
+
 /-- Membership in `quotientGrading ℒ I i` characterizes images of `ℒ i` in `L ⧸ I`. -/
 @[simp, grind =] theorem mem_quotientGrading_iff {ℒ : ZMod 2 → Submodule R L}
     {I : Submodule R L} {i : ZMod 2} {z : L ⧸ I} :
     z ∈ quotientGrading ℒ I i ↔ ∃ x ∈ ℒ i, Submodule.Quotient.mk x = z := by
   rw [quotientGrading_def, Submodule.mem_map]; simp only [Submodule.mkQ_apply]
+
 /-- The quotient class of any element `x ∈ ℒ i` lies in `quotientGrading ℒ I i`. -/
 theorem mem_quotientGrading_mk (ℒ : ZMod 2 → Submodule R L) {I : Submodule R L}
     {i : ZMod 2} {x : L} (hx : x ∈ ℒ i) :
@@ -301,25 +320,32 @@ variable [LieSuperalgebra R ℒ] [LieSuperalgebra R ℒ'] [LieSuperalgebra R ℒ
 /-- Injectivity of the forgetful projection `SuperEquiv.toLinearEquiv`. -/
 theorem toLinearEquiv_inj {φ ψ : SuperEquiv R ℒ ℒ'}
     (h : φ.toLinearEquiv = ψ.toLinearEquiv) : φ = ψ := by cases φ; cases ψ; congr
+
 /-- `EquivLike` instance for `SuperEquiv R ℒ ℒ'`. -/
 instance instEquivLike : EquivLike (SuperEquiv R ℒ ℒ') L L' where
   coe φ := φ.toLinearEquiv; inv φ := φ.toLinearEquiv.symm
   left_inv φ := φ.toLinearEquiv.left_inv; right_inv φ := φ.toLinearEquiv.right_inv
   coe_injective' _ _ h _ := toLinearEquiv_inj (DFunLike.coe_injective h)
+
 /-- `LinearEquivClass` instance witnessing `R`-linearity of `SuperEquiv R ℒ ℒ'`. -/
 instance instLinearEquivClass : LinearEquivClass (SuperEquiv R ℒ ℒ') R L L' where
   map_add φ := map_add φ.toLinearEquiv; map_smulₛₗ φ := map_smulₛₗ φ.toLinearEquiv
+
 /-- Extensionality for `SuperEquiv`: two equivalences agreeing pointwise are equal. -/
 @[ext] theorem ext {φ ψ : SuperEquiv R ℒ ℒ'} (h : ∀ x : L, φ x = ψ x) : φ = ψ :=
   DFunLike.ext φ ψ h
+
 /-- Coercion of `φ.toLinearEquiv` to a function coincides with `φ`. -/
 @[simp] theorem coe_toLinearEquiv (φ : SuperEquiv R ℒ ℒ') : ⇑φ.toLinearEquiv = φ := by rfl
+
 /-- Coercion of `⟨e, h₁, h₂⟩ : SuperEquiv R ℒ ℒ'` to a function coincides with `e`. -/
 @[simp] theorem coe_mk (e : L ≃ₗ[R] L') (h₁) (h₂) :
     ⇑(⟨e, h₁, h₂⟩ : SuperEquiv R ℒ ℒ') = e := by rfl
+
 /-- A Lie superalgebra equivalence maps `ℒ i` into `ℒ' i`. -/
 theorem map_mem (φ : SuperEquiv R ℒ ℒ') {i : ZMod 2} {x : L} (hx : x ∈ ℒ i) :
     φ x ∈ ℒ' i := by rw [← coe_toLinearEquiv]; exact φ.map_mem' hx
+
 /-- A Lie superalgebra equivalence preserves the superbracket. -/
 @[simp, grind =] theorem map_bracket (φ : SuperEquiv R ℒ ℒ') (x y : L) :
     φ (bracket ℒ x y) = bracket ℒ' (φ x) (φ y) := by
@@ -329,6 +355,7 @@ variable (R ℒ) in
 /-- The identity Lie superalgebra automorphism on `(L, ℒ)`. -/
 @[refl] def refl : SuperEquiv R ℒ ℒ where
   toLinearEquiv := LinearEquiv.refl R L; map_mem' _ _ hx := hx; map_bracket' _ _ := rfl
+
 /-- Evaluation of `SuperEquiv.refl`. -/
 @[simp, grind =] theorem refl_apply (x : L) : refl R ℒ x = x := by rfl
 
@@ -352,12 +379,15 @@ variable (R ℒ) in
 /-- The underlying linear equivalence of `φ.symm` is `φ.toLinearEquiv.symm`. -/
 @[simp] theorem toLinearEquiv_symm (φ : SuperEquiv R ℒ ℒ') :
     φ.symm.toLinearEquiv = φ.toLinearEquiv.symm := by rfl
+
 /-- Involution law `φ.symm.symm = φ`. -/
 @[simp, grind =] theorem symm_symm (φ : SuperEquiv R ℒ ℒ') : φ.symm.symm = φ := by rfl
+
 /-- Right-inverse cancellation `φ (φ.symm y) = y`. -/
 @[simp, grind =] theorem apply_symm_apply (φ : SuperEquiv R ℒ ℒ') (y : L') :
     φ (φ.symm y) = y := by
   simp only [← coe_toLinearEquiv, toLinearEquiv_symm]; exact φ.toLinearEquiv.apply_symm_apply y
+
 /-- Left-inverse cancellation `φ.symm (φ x) = x`. -/
 @[simp, grind =] theorem symm_apply_apply (φ : SuperEquiv R ℒ ℒ') (x : L) :
     φ.symm (φ x) = x := by
@@ -368,6 +398,7 @@ variable (R ℒ) in
   toLinearEquiv := φ.toLinearEquiv.trans ψ.toLinearEquiv
   map_mem' _ _ hx := by simpa using ψ.map_mem (φ.map_mem hx)
   map_bracket' x y := by simp
+
 /-- Evaluation of `φ.trans ψ`. -/
 @[simp, grind =] theorem trans_apply (φ : SuperEquiv R ℒ ℒ') (ψ : SuperEquiv R ℒ' ℒ'')
     (x : L) : (φ.trans ψ) x = ψ (φ x) := by rfl
@@ -383,8 +414,10 @@ instance instGroup : Group (SuperEquiv R ℒ ℒ) where
 /-- Evaluation of multiplication `φ * ψ` in `SuperEquiv R ℒ ℒ` as composition `φ (ψ x)`. -/
 @[simp, grind =] theorem mul_apply (φ ψ : SuperEquiv R ℒ ℒ) (x : L) :
     (φ * ψ) x = φ (ψ x) := by rfl
+
 /-- Evaluation of the identity automorphism `1 : SuperEquiv R ℒ ℒ`. -/
 @[simp, grind =] theorem one_apply (x : L) : (1 : SuperEquiv R ℒ ℒ) x = x := by rfl
+
 /-- Evaluation of the inverse automorphism `φ⁻¹ : SuperEquiv R ℒ ℒ` as `φ.symm x`. -/
 @[simp, grind =] theorem inv_apply (φ : SuperEquiv R ℒ ℒ) (x : L) : φ⁻¹ x = φ.symm x := by rfl
 
@@ -415,9 +448,11 @@ def parityAut : SuperEquiv R ℒ ℒ where
 /-- Evaluation of `SuperEquiv.parityAut ℒ` as `parityInvolution ℒ`. -/
 @[simp, grind =] theorem parityAut_apply (x : L) :
     parityAut ℒ x = parityInvolution ℒ x := by rfl
+
 /-- `SuperEquiv.parityAut ℒ` fixes every even element `x ∈ ℒ 0`. -/
 theorem parityAut_of_mem_zero {x : L} (hx : x ∈ ℒ 0) : parityAut ℒ x = x := by
   rw [parityAut_apply, parityInvolution_of_mem_zero ℒ hx]
+
 /-- `SuperEquiv.parityAut ℒ` negates every odd element `x ∈ ℒ 1`. -/
 theorem parityAut_of_mem_one {x : L} (hx : x ∈ ℒ 1) : parityAut ℒ x = -x := by
   rw [parityAut_apply, parityInvolution_of_mem_one ℒ hx]
@@ -438,16 +473,20 @@ variable [LieSuperalgebra R ℒ] [LieSuperalgebra R ℒ']
 `x : L` there exists `D ∈ totalLieSuperderivationSubmodule ℒ` with `Δ x = D x`. -/
 def IsLocalSuperderivation (Δ : L →ₗ[R] L) : Prop :=
   ∀ x : L, ∃ D ∈ totalLieSuperderivationSubmodule ℒ, Δ x = D x
+
 /-- Definitional unfolding of `IsLocalSuperderivation ℒ Δ`. -/
 theorem isLocalSuperderivation_def (Δ : L →ₗ[R] L) : IsLocalSuperderivation ℒ Δ =
     (∀ x : L, ∃ D ∈ totalLieSuperderivationSubmodule ℒ, Δ x = D x) := by rfl
+
 /-- Characterization of `IsLocalSuperderivation ℒ Δ`. -/
 @[simp, grind =] theorem isLocalSuperderivation_iff {Δ : L →ₗ[R] L} : IsLocalSuperderivation ℒ Δ ↔
     ∀ x : L, ∃ D ∈ totalLieSuperderivationSubmodule ℒ, Δ x = D x := by rfl
+
 /-- Every global superderivation is a local superderivation. -/
 theorem isLocalSuperderivation_of_mem_total {D : L →ₗ[R] L}
     (hD : D ∈ totalLieSuperderivationSubmodule ℒ) : IsLocalSuperderivation ℒ D :=
   fun _ ↦ ⟨D, hD, rfl⟩
+
 /-- The zero endomorphism is a local superderivation. -/
 theorem isLocalSuperderivation_zero : IsLocalSuperderivation ℒ (0 : L →ₗ[R] L) :=
   isLocalSuperderivation_of_mem_total ℒ (zero_mem _)
@@ -460,22 +499,27 @@ theorem IsLocalSuperderivation.add (h₁ : IsLocalSuperderivation ℒ Δ₁)
     (h₂ : IsLocalSuperderivation ℒ Δ₂) : IsLocalSuperderivation ℒ (Δ₁ + Δ₂) := fun x ↦
   let ⟨D₁, hD₁, hx₁⟩ := h₁ x; let ⟨D₂, hD₂, hx₂⟩ := h₂ x
   ⟨D₁ + D₂, add_mem hD₁ hD₂, by simp only [LinearMap.add_apply, hx₁, hx₂]⟩
+
 /-- Negation of a local superderivation. -/
 theorem IsLocalSuperderivation.neg (h : IsLocalSuperderivation ℒ Δ) :
     IsLocalSuperderivation ℒ (-Δ) := fun x ↦
   let ⟨D, hD, hx⟩ := h x; ⟨-D, neg_mem hD, by simp only [LinearMap.neg_apply, hx]⟩
+
 /-- Difference of two local superderivations. -/
 theorem IsLocalSuperderivation.sub (h₁ : IsLocalSuperderivation ℒ Δ₁)
     (h₂ : IsLocalSuperderivation ℒ Δ₂) : IsLocalSuperderivation ℒ (Δ₁ - Δ₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 /-- Scalar multiple of a local superderivation. -/
 theorem IsLocalSuperderivation.smul (h : IsLocalSuperderivation ℒ Δ) (r : R) :
     IsLocalSuperderivation ℒ (r • Δ) := fun x ↦
   let ⟨D, hD, hx⟩ := h x; ⟨r • D, Submodule.smul_mem _ r hD, by simp [hx]⟩
+
 /-- Subtracting a global superderivation from a local superderivation preserves locality. -/
 theorem IsLocalSuperderivation.sub_derivation (hΔ : IsLocalSuperderivation ℒ Δ)
     {D : L →ₗ[R] L} (hD : D ∈ totalLieSuperderivationSubmodule ℒ) :
     IsLocalSuperderivation ℒ (Δ - D) := hΔ.sub (isLocalSuperderivation_of_mem_total ℒ hD)
+
 /-- Subtracting an inner superderivation from a local superderivation preserves locality. -/
 theorem IsLocalSuperderivation.sub_inner (hΔ : IsLocalSuperderivation ℒ Δ) (x : L) :
     IsLocalSuperderivation ℒ (Δ - innerSuperderivation ℒ x) :=
@@ -531,15 +575,19 @@ theorem isLocalSuperderivation_of_isAbelian (hab : IsAbelianSubalgebra ℒ ⊤)
 `x : L` there exists `φ : SuperEquiv R ℒ ℒ` with `Φ x = φ x`. -/
 def IsLocalSuperautomorphism (Φ : L →ₗ[R] L) : Prop :=
   ∀ x : L, ∃ φ : SuperEquiv R ℒ ℒ, Φ x = φ x
+
 /-- Definitional unfolding of `IsLocalSuperautomorphism ℒ Φ`. -/
 theorem isLocalSuperautomorphism_def (Φ : L →ₗ[R] L) :
     IsLocalSuperautomorphism ℒ Φ = (∀ x : L, ∃ φ : SuperEquiv R ℒ ℒ, Φ x = φ x) := by rfl
+
 /-- Characterization of `IsLocalSuperautomorphism ℒ Φ`. -/
 @[simp, grind =] theorem isLocalSuperautomorphism_iff {Φ : L →ₗ[R] L} :
     IsLocalSuperautomorphism ℒ Φ ↔ ∀ x : L, ∃ φ : SuperEquiv R ℒ ℒ, Φ x = φ x := by rfl
+
 /-- Every Lie superalgebra automorphism defines a local superautomorphism. -/
 theorem isLocalSuperautomorphism_of_superEquiv (φ : SuperEquiv R ℒ ℒ) :
     IsLocalSuperautomorphism ℒ φ.toLinearEquiv.toLinearMap := fun _ ↦ ⟨φ, rfl⟩
+
 /-- The identity linear map is a local superautomorphism. -/
 theorem isLocalSuperautomorphism_id : IsLocalSuperautomorphism ℒ LinearMap.id :=
   fun _ ↦ ⟨SuperEquiv.refl R ℒ, rfl⟩
@@ -551,10 +599,12 @@ variable {ℒ} {Φ : L →ₗ[R] L}
 theorem IsLocalSuperautomorphism.comp_superEquiv (hΦ : IsLocalSuperautomorphism ℒ Φ)
     (ψ : SuperEquiv R ℒ ℒ) : IsLocalSuperautomorphism ℒ (Φ.comp ψ.toLinearEquiv.toLinearMap) :=
   fun x ↦ let ⟨φ, hx⟩ := hΦ (ψ x); ⟨φ * ψ, by simpa using hx⟩
+
 /-- Postcomposing a local superautomorphism with a `SuperEquiv` preserves locality. -/
 theorem IsLocalSuperautomorphism.superEquiv_comp (hΦ : IsLocalSuperautomorphism ℒ Φ)
     (ψ : SuperEquiv R ℒ ℒ) : IsLocalSuperautomorphism ℒ (ψ.toLinearEquiv.toLinearMap.comp Φ) :=
   fun x ↦ let ⟨φ, hx⟩ := hΦ x; ⟨ψ * φ, by simp [hx]⟩
+
 /-- Every local superautomorphism is injective. -/
 theorem IsLocalSuperautomorphism.injective (hΦ : IsLocalSuperautomorphism ℒ Φ) :
     Function.Injective Φ := fun x y hxy ↦ by
@@ -578,17 +628,21 @@ theorem isLocalSuperautomorphism_conj_iff (ψ : SuperEquiv R ℒ ℒ') (Φ : L �
 is matched by some `θ : SuperEquiv R ℒ ℒ`. -/
 def IsTwoLocalSuperautomorphism (φ : L → L) : Prop :=
   ∀ x y : L, ∃ θ : SuperEquiv R ℒ ℒ, φ x = θ x ∧ φ y = θ y
+
 /-- Definitional unfolding of `IsTwoLocalSuperautomorphism ℒ φ`. -/
 theorem isTwoLocalSuperautomorphism_def (φ : L → L) :
     IsTwoLocalSuperautomorphism ℒ φ =
       (∀ x y : L, ∃ θ : SuperEquiv R ℒ ℒ, φ x = θ x ∧ φ y = θ y) := by rfl
+
 /-- Characterization of `IsTwoLocalSuperautomorphism ℒ φ`. -/
 @[simp, grind =] theorem isTwoLocalSuperautomorphism_iff {φ : L → L} :
     IsTwoLocalSuperautomorphism ℒ φ ↔
       ∀ x y : L, ∃ θ : SuperEquiv R ℒ ℒ, φ x = θ x ∧ φ y = θ y := by rfl
+
 /-- Every Lie superalgebra automorphism is a `2`-local superautomorphism. -/
 theorem isTwoLocalSuperautomorphism_of_superEquiv (θ : SuperEquiv R ℒ ℒ) :
     IsTwoLocalSuperautomorphism ℒ θ := fun _ _ ↦ ⟨θ, rfl, rfl⟩
+
 /-- The identity function is a `2`-local superautomorphism. -/
 theorem isTwoLocalSuperautomorphism_id : IsTwoLocalSuperautomorphism ℒ id :=
   fun _ _ ↦ ⟨SuperEquiv.refl R ℒ, rfl, rfl⟩
@@ -600,27 +654,33 @@ variable {ℒ} {φ : L → L}
 theorem IsTwoLocalSuperautomorphism.comp_superEquiv (hφ : IsTwoLocalSuperautomorphism ℒ φ)
     (ψ : SuperEquiv R ℒ ℒ) : IsTwoLocalSuperautomorphism ℒ (φ ∘ ψ) := fun x y ↦ by
   obtain ⟨θ, hx, hy⟩ := hφ (ψ x) (ψ y); exact ⟨θ * ψ, by simp [hx], by simp [hy]⟩
+
 /-- Postcomposing a `2`-local superautomorphism with a `SuperEquiv` preserves `2`-locality. -/
 theorem IsTwoLocalSuperautomorphism.superEquiv_comp (hφ : IsTwoLocalSuperautomorphism ℒ φ)
     (ψ : SuperEquiv R ℒ ℒ) : IsTwoLocalSuperautomorphism ℒ (ψ ∘ φ) := fun x y ↦ by
   obtain ⟨θ, hx, hy⟩ := hφ x y; exact ⟨ψ * θ, by simp [hx], by simp [hy]⟩
+
 /-- Every `2`-local superautomorphism is injective. -/
 theorem IsTwoLocalSuperautomorphism.injective (hφ : IsTwoLocalSuperautomorphism ℒ φ) :
     Function.Injective φ := fun x y hxy ↦ by
   obtain ⟨θ, hx, hy⟩ := hφ x y; exact EquivLike.injective θ (hx.symm.trans (hxy.trans hy))
+
 /-- Every `2`-local superautomorphism preserves `0`. -/
 theorem IsTwoLocalSuperautomorphism.map_zero (hφ : IsTwoLocalSuperautomorphism ℒ φ) :
     φ 0 = 0 := by obtain ⟨θ, h0, _⟩ := hφ 0 0; exact h0.trans (_root_.map_zero θ)
+
 /-- Every `2`-local superautomorphism is `R`-homogeneous. -/
 theorem IsTwoLocalSuperautomorphism.map_smul (hφ : IsTwoLocalSuperautomorphism ℒ φ)
     (r : R) (x : L) : φ (r • x) = r • φ x := by
   obtain ⟨θ, hrx, hx⟩ := hφ (r • x) x
   exact hrx.trans ((_root_.map_smul θ r x).trans (congrArg (r • ·) hx.symm))
+
 /-- Every `2`-local superautomorphism commutes with negation. -/
 theorem IsTwoLocalSuperautomorphism.map_neg (hφ : IsTwoLocalSuperautomorphism ℒ φ)
     (x : L) : φ (-x) = -φ x := by
   obtain ⟨θ, hnx, hx⟩ := hφ (-x) x
   exact hnx.trans ((_root_.map_neg θ x).trans (congrArg Neg.neg hx.symm))
+
 /-- Any `R`-linear `2`-local superautomorphism is a local superautomorphism. -/
 theorem IsTwoLocalSuperautomorphism.isLocalSuperautomorphism_of_linear {Φ : L →ₗ[R] L}
     (hΦ : IsTwoLocalSuperautomorphism ℒ Φ) : IsLocalSuperautomorphism ℒ Φ := fun x ↦ by

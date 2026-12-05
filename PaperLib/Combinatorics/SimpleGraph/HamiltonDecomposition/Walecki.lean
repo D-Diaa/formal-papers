@@ -55,22 +55,26 @@ section ChainHelpers
 private theorem adj_zero_of_adj {V : Type*} {P : SimpleGraph V} {m : ℕ} {w : Fin (m + 2) → V}
     (hadj : ∀ t : Fin (m + 1), P.Adj (w t.castSucc) (w t.succ)) :
     P.Adj (w 0) (w (Fin.succ 0)) := hadj 0
+
 private def chainWalk {V : Type*} {P : SimpleGraph V} :
     ∀ {m : ℕ} (w : Fin (m + 1) → V),
       (∀ t : Fin m, P.Adj (w t.castSucc) (w t.succ)) → P.Walk (w 0) (w (Fin.last m))
   | 0, _, _ => .nil
   | m + 1, w, hadj =>
     .cons (adj_zero_of_adj hadj) (chainWalk (fun k : Fin (m + 1) ↦ w k.succ) fun t ↦ hadj t.succ)
+
 private theorem support_chainWalk {V : Type*} {P : SimpleGraph V} :
     ∀ {m : ℕ} (w : Fin (m + 1) → V) (hadj : ∀ t : Fin m, P.Adj (w t.castSucc) (w t.succ)),
       (chainWalk w hadj).support = List.ofFn w
   | 0, _, _ => by simp [chainWalk]
   | _ + 1, w, hadj => by rw [chainWalk, Walk.support_cons, support_chainWalk, ← List.ofFn_succ]
+
 private theorem edges_chainWalk {V : Type*} {P : SimpleGraph V} :
     ∀ {m : ℕ} (w : Fin (m + 1) → V) (hadj : ∀ t : Fin m, P.Adj (w t.castSucc) (w t.succ)),
       (chainWalk w hadj).edges = List.ofFn fun t : Fin m ↦ s(w t.castSucc, w t.succ)
   | 0, _, _ => by simp [chainWalk]
   | _ + 1, w, hadj => by rw [chainWalk, Walk.edges_cons, edges_chainWalk, List.ofFn_succ]; simp
+
 private theorem isHamiltonianPathSubgraph_of_bijective {V : Type*} {G P : SimpleGraph V}
     {m : ℕ} (w : Fin (m + 1) → V) (hw : Bijective w) (hPG : P ≤ G)
     (hPadj : ∀ x y : V, P.Adj x y ↔ ∃ t : Fin m, s(x, y) = s(w t.castSucc, w t.succ)) :
@@ -94,38 +98,46 @@ section WaleckiZigzag
 def waleckiZigzagVert (h : ℕ) (i : Fin h) (t : Fin (2 * h)) : ZMod (2 * h) :=
   if t.1 % 2 = 0 then (i.1 : ZMod (2 * h)) - ((t.1 / 2 : ℕ) : ZMod (2 * h))
   else (i.1 : ZMod (2 * h)) + ((t.1 / 2 + 1 : ℕ) : ZMod (2 * h))
+
 theorem waleckiZigzagVert_def (h : ℕ) (i : Fin h) (t : Fin (2 * h)) :
     waleckiZigzagVert h i t =
       if t.1 % 2 = 0 then (i.1 : ZMod (2 * h)) - ((t.1 / 2 : ℕ) : ZMod (2 * h))
       else (i.1 : ZMod (2 * h)) + ((t.1 / 2 + 1 : ℕ) : ZMod (2 * h)) := by rfl
+
 /-- Evaluation of `waleckiZigzagVert` at an even step index `t.1 % 2 = 0`. -/
 theorem waleckiZigzagVert_of_mod_two_eq_zero {h : ℕ} (i : Fin h) {t : Fin (2 * h)}
     (ht : t.1 % 2 = 0) :
     waleckiZigzagVert h i t = (i.1 : ZMod (2 * h)) - ((t.1 / 2 : ℕ) : ZMod (2 * h)) := by
   simp [waleckiZigzagVert_def, ht]
+
 /-- Evaluation of `waleckiZigzagVert` at an odd step index `t.1 % 2 = 1`. -/
 theorem waleckiZigzagVert_of_mod_two_eq_one {h : ℕ} (i : Fin h) {t : Fin (2 * h)}
     (ht : t.1 % 2 = 1) :
     waleckiZigzagVert h i t = (i.1 : ZMod (2 * h)) + ((t.1 / 2 + 1 : ℕ) : ZMod (2 * h)) := by
   have hne : t.1 % 2 ≠ 0 := by omega
   simp [waleckiZigzagVert_def, hne]
+
 private theorem waleckiZigzagVert_two_mul {h : ℕ} (i : Fin h) {m : ℕ} (hm : 2 * m < 2 * h) :
     waleckiZigzagVert h i ⟨2 * m, hm⟩ = (i.1 : ZMod (2 * h)) - (m : ZMod (2 * h)) := by
   rw [waleckiZigzagVert_of_mod_two_eq_zero i (by simp)]; simp
+
 private theorem waleckiZigzagVert_two_mul_add_one {h : ℕ} (i : Fin h) {m : ℕ}
     (hm : 2 * m + 1 < 2 * h) :
     waleckiZigzagVert h i ⟨2 * m + 1, hm⟩ =
       (i.1 : ZMod (2 * h)) + ((m + 1 : ℕ) : ZMod (2 * h)) := by
   rw [waleckiZigzagVert_of_mod_two_eq_one i (by dsimp; omega)]
   congr 2; exact Nat.succ_inj.mpr (by dsimp; omega)
+
 /-- At step `0`, `waleckiZigzagVert h i` starts at `(i.1 : ZMod (2 * h))`. -/
 theorem waleckiZigzagVert_zero {h : ℕ} (hh : 1 ≤ h) (i : Fin h) :
     waleckiZigzagVert h i ⟨0, by omega⟩ = (i.1 : ZMod (2 * h)) := by simp [waleckiZigzagVert_def]
+
 /-- At step `2 * h - 1` (`1 ≤ h`), `waleckiZigzagVert h i` ends at `i + h`. -/
 theorem waleckiZigzagVert_last {h : ℕ} (hh : 1 ≤ h) (i : Fin h) :
     waleckiZigzagVert h i ⟨2 * h - 1, by omega⟩ = (i.1 : ZMod (2 * h)) + (h : ZMod (2 * h)) := by
   rw [waleckiZigzagVert_of_mod_two_eq_one i (by omega : (2 * h - 1) % 2 = 1)]
   simp [show (2 * h - 1) / 2 + 1 = h by omega]
+
 /-- Shifting `waleckiZigzagVert` by `i : Fin h` translates the base sequence at `0`. -/
 theorem waleckiZigzagVert_eq_add_zero {h : ℕ} (hh : 1 ≤ h) (i : Fin h) (t : Fin (2 * h)) :
     waleckiZigzagVert h i t = (i.1 : ZMod (2 * h)) + waleckiZigzagVert h ⟨0, hh⟩ t := by
@@ -164,6 +176,7 @@ theorem bijective_waleckiZigzagVert {h : ℕ} (hh : 1 ≤ h) (i : Fin h) :
 noncomputable def waleckiZigzagEquiv {h : ℕ} (hh : 1 ≤ h) (i : Fin h) :
     Fin (2 * h) ≃ ZMod (2 * h) :=
   Equiv.ofBijective (waleckiZigzagVert h i) (bijective_waleckiZigzagVert hh i)
+
 @[simp, grind =]
 theorem waleckiZigzagEquiv_apply {h : ℕ} (hh : 1 ≤ h) (i : Fin h) (t : Fin (2 * h)) :
     waleckiZigzagEquiv hh i t = waleckiZigzagVert h i t := by rfl
@@ -177,6 +190,7 @@ theorem waleckiZigzagVert_add_succ_of_even {h : ℕ} (hh : 1 ≤ h) (i : Fin h)
   rw [waleckiZigzagVert_of_mod_two_eq_zero i ht,
     waleckiZigzagVert_of_mod_two_eq_one i (by omega : (t.1 + 1) % 2 = 1)]
   simp only [show (t.1 + 1) / 2 = t.1 / 2 by omega, Nat.cast_add, Nat.cast_one]; ring
+
 /-- At an odd step `t.1 % 2 = 1` (`t : Fin (2 * h - 1)`, `1 ≤ h`), consecutive vertices of
 `waleckiZigzagVert h i` sum to `(2 * i.1 : ZMod (2 * h))`. -/
 theorem waleckiZigzagVert_add_succ_of_odd {h : ℕ} (hh : 1 ≤ h) (i : Fin h)
@@ -186,6 +200,7 @@ theorem waleckiZigzagVert_add_succ_of_odd {h : ℕ} (hh : 1 ≤ h) (i : Fin h)
   rw [waleckiZigzagVert_of_mod_two_eq_one i ht,
     waleckiZigzagVert_of_mod_two_eq_zero i (by omega : (t.1 + 1) % 2 = 0)]
   simp only [show (t.1 + 1) / 2 = t.1 / 2 + 1 by omega]; ring
+
 /-- **Sum-Residue Invariant**: for `t : Fin (2 * h - 1)` (`1 ≤ h`), consecutive vertices sum to
 `(2 * i.1 : ZMod (2 * h)) + 1` for even `t.1` and `(2 * i.1 : ZMod (2 * h))` for odd `t.1`. -/
 theorem waleckiZigzagVert_add_succ {h : ℕ} (hh : 1 ≤ h) (i : Fin h) (t : Fin (2 * h - 1)) :
@@ -201,10 +216,12 @@ def waleckiPathSubgraph (h : ℕ) (i : Fin h) : SimpleGraph (ZMod (2 * h)) :=
   fromEdgeSet {e : Sym2 (ZMod (2 * h)) | ∃ t : Fin (2 * h - 1),
     e = s(waleckiZigzagVert h i ⟨t.1, by have := i.2; omega⟩,
       waleckiZigzagVert h i ⟨t.1 + 1, by have := i.2; omega⟩)}
+
 theorem waleckiPathSubgraph_def (h : ℕ) (i : Fin h) :
     waleckiPathSubgraph h i = fromEdgeSet {e : Sym2 (ZMod (2 * h)) | ∃ t : Fin (2 * h - 1),
       e = s(waleckiZigzagVert h i ⟨t.1, by have := i.2; omega⟩,
         waleckiZigzagVert h i ⟨t.1 + 1, by have := i.2; omega⟩)} := by rfl
+
 @[simp, grind =]
 theorem waleckiPathSubgraph_adj {h : ℕ} (i : Fin h) (x y : ZMod (2 * h)) :
     (waleckiPathSubgraph h i).Adj x y ↔ ∃ t : Fin (2 * h - 1),
@@ -513,14 +530,19 @@ private def pathFour (a b c d : Fin 4) (hab : a ≠ b) (hbc : b ≠ c) (hcd : c 
     rcases hx with h | h | h <;> rcases Sym2.eq_iff.mp h with ⟨h1, h2⟩ | ⟨h1, h2⟩
     exacts [hab (h1.symm.trans h2), hab (h2.symm.trans h1), hbc (h1.symm.trans h2),
       hbc (h2.symm.trans h1), hcd (h1.symm.trans h2), hcd (h2.symm.trans h1)]⟩
+
 private instance instDecidableRelPathFour (a b c d : Fin 4) (hab : a ≠ b) (hbc : b ≠ c)
     (hcd : c ≠ d) : DecidableRel (pathFour a b c d hab hbc hcd).Adj := fun x y ↦
   inferInstanceAs (Decidable (s(x, y) = s(a, b) ∨ s(x, y) = s(b, c) ∨ s(x, y) = s(c, d)))
+
 private def k4Start : Fin 2 → Fin 4 := fun i ↦ if i = 0 then 0 else 2
+
 private def k4End : Fin 2 → Fin 4 := fun i ↦ if i = 0 then 1 else 3
+
 private def k4DecompA (i : Fin 2) : SimpleGraph (Fin 4) :=
   if i = 0 then pathFour 0 2 3 1 (by decide) (by decide) (by decide)
   else pathFour 2 1 0 3 (by decide) (by decide) (by decide)
+
 private def k4DecompB (i : Fin 2) : SimpleGraph (Fin 4) :=
   if i = 0 then pathFour 0 3 2 1 (by decide) (by decide) (by decide)
   else pathFour 2 0 1 3 (by decide) (by decide) (by decide)
@@ -541,6 +563,7 @@ private theorem isHamiltonianPathDecomposition_of_k4 {P : Fin 2 → SimpleGraph 
   · fin_cases i <;> fin_cases j <;> [exact absurd rfl hij;
       exact _root_.SimpleGraph.disjoint_left.mpr hd;
       exact (_root_.SimpleGraph.disjoint_left.mpr hd).symm; exact absurd rfl hij]
+
 private theorem isHamiltonianPathDecomposition_k4DecompA :
     IsHamiltonianPathDecomposition (⊤ : SimpleGraph (Fin 4)) k4DecompA k4Start k4End :=
   isHamiltonianPathDecomposition_of_k4 ![0, 2, 3, 1] ![2, 1, 0, 3] (by decide) (by decide)
@@ -549,6 +572,7 @@ private theorem isHamiltonianPathDecomposition_k4DecompA :
     (fun x y ↦ by dsimp [k4DecompA, pathFour]; fin_cases x <;> fin_cases y <;> decide)
     (fun x y ↦ by dsimp [k4DecompA, pathFour]; fin_cases x <;> fin_cases y <;> decide)
     (fun x y ↦ by dsimp [k4DecompA, pathFour]; fin_cases x <;> fin_cases y <;> decide)
+
 private theorem isHamiltonianPathDecomposition_k4DecompB :
     IsHamiltonianPathDecomposition (⊤ : SimpleGraph (Fin 4)) k4DecompB k4Start k4End :=
   isHamiltonianPathDecomposition_of_k4 ![0, 3, 2, 1] ![2, 0, 1, 3] (by decide) (by decide)
@@ -662,6 +686,7 @@ def apexCycleSubgraph {V₀ : Type*} (P : SimpleGraph V₀) (u v : V₀) :
     | some x, some y => P.Adj x y
   symm.symm a b := by cases a <;> cases b <;> simp [adj_comm]
   loopless := ⟨fun a ↦ by cases a <;> simp⟩
+
 theorem apexCycleSubgraph_adj_def {V₀ : Type*} (P : SimpleGraph V₀) (u v : V₀)
     (a b : Option V₀) : (apexCycleSubgraph P u v).Adj a b =
       match a, b with
@@ -669,12 +694,15 @@ theorem apexCycleSubgraph_adj_def {V₀ : Type*} (P : SimpleGraph V₀) (u v : V
       | none, some x => x = u ∨ x = v
       | some x, none => x = u ∨ x = v
       | some x, some y => P.Adj x y := by rfl
+
 @[simp, grind =]
 theorem apexCycleSubgraph_adj_none_some {V₀ : Type*} (P : SimpleGraph V₀) (u v x : V₀) :
     (apexCycleSubgraph P u v).Adj none (some x) ↔ x = u ∨ x = v := Iff.rfl
+
 @[simp, grind =]
 theorem apexCycleSubgraph_adj_some_none {V₀ : Type*} (P : SimpleGraph V₀) (u v x : V₀) :
     (apexCycleSubgraph P u v).Adj (some x) none ↔ x = u ∨ x = v := Iff.rfl
+
 @[simp, grind =]
 theorem apexCycleSubgraph_adj_some_some {V₀ : Type*} (P : SimpleGraph V₀) (u v x y : V₀) :
     (apexCycleSubgraph P u v).Adj (some x) (some y) ↔ P.Adj x y := Iff.rfl
@@ -779,17 +807,21 @@ and `(i.1 : ZMod (2 * h)) + (h : ZMod (2 * h))`. -/
 def waleckiCycleSubgraph (h : ℕ) (i : Fin h) : SimpleGraph (Option (ZMod (2 * h))) :=
   apexCycleSubgraph (waleckiPathSubgraph h i) (i.1 : ZMod (2 * h))
     ((i.1 : ZMod (2 * h)) + (h : ZMod (2 * h)))
+
 theorem waleckiCycleSubgraph_def (h : ℕ) (i : Fin h) :
     waleckiCycleSubgraph h i = apexCycleSubgraph (waleckiPathSubgraph h i) (i.1 : ZMod (2 * h))
       ((i.1 : ZMod (2 * h)) + (h : ZMod (2 * h))) := by rfl
+
 @[simp, grind =]
 theorem waleckiCycleSubgraph_adj_none_some {h : ℕ} (i : Fin h) (x : ZMod (2 * h)) :
     (waleckiCycleSubgraph h i).Adj none (some x) ↔
       x = (i.1 : ZMod (2 * h)) ∨ x = (i.1 : ZMod (2 * h)) + (h : ZMod (2 * h)) := Iff.rfl
+
 @[simp, grind =]
 theorem waleckiCycleSubgraph_adj_some_none {h : ℕ} (i : Fin h) (x : ZMod (2 * h)) :
     (waleckiCycleSubgraph h i).Adj (some x) none ↔
       x = (i.1 : ZMod (2 * h)) ∨ x = (i.1 : ZMod (2 * h)) + (h : ZMod (2 * h)) := Iff.rfl
+
 @[simp, grind =]
 theorem waleckiCycleSubgraph_adj_some_some {h : ℕ} (i : Fin h) (x y : ZMod (2 * h)) :
     (waleckiCycleSubgraph h i).Adj (some x) (some y) ↔ (waleckiPathSubgraph h i).Adj x y := Iff.rfl
@@ -903,14 +935,17 @@ def completeBipartiteGraphOneLineGraphIso (W : Type*) :
     rw [top_adj, (LeftInverse.injective hli).ne_iff, lineGraph_adj_iff_exists]
     exact ⟨fun hne ↦ ⟨hne, Sum.inl 0, by rw [← hli e₁]; exact Sym2.mem_mk_left _ _,
       by rw [← hli e₂]; exact Sym2.mem_mk_left _ _⟩, fun h ↦ h.1⟩
+
 /-- Evaluation of `completeBipartiteGraphOneLineGraphIso` on `s(Sum.inl 0, Sum.inr w)`. -/
 theorem completeBipartiteGraphOneLineGraphIso_apply_inl_inr (W : Type*) (w : W)
     (h : s(Sum.inl (0 : Fin 1), Sum.inr w) ∈ (completeBipartiteGraph (Fin 1) W).edgeSet) :
     completeBipartiteGraphOneLineGraphIso W ⟨s(Sum.inl 0, Sum.inr w), h⟩ = w := by rfl
+
 /-- Evaluation of `completeBipartiteGraphOneLineGraphIso` on `s(Sum.inr w, Sum.inl 0)`. -/
 theorem completeBipartiteGraphOneLineGraphIso_apply_inr_inl (W : Type*) (w : W)
     (h : s(Sum.inr w, Sum.inl (0 : Fin 1)) ∈ (completeBipartiteGraph (Fin 1) W).edgeSet) :
     completeBipartiteGraphOneLineGraphIso W ⟨s(Sum.inr w, Sum.inl 0), h⟩ = w := by rfl
+
 /-- Evaluation of `(completeBipartiteGraphOneLineGraphIso W).symm`. -/
 @[simp, grind =]
 theorem completeBipartiteGraphOneLineGraphIso_symm_apply (W : Type*) (w : W) :
@@ -945,20 +980,24 @@ noncomputable def starGraphLineGraphIso {V : Type*} (r : V) :
     rw [top_adj, f.injective.ne_iff, lineGraph_adj_iff_exists]
     exact ⟨fun hne ↦ ⟨hne, r, by rw [← f.left_inv e₁]; exact Sym2.mem_mk_left _ _,
       by rw [← f.left_inv e₂]; exact Sym2.mem_mk_left _ _⟩, fun h ↦ h.1⟩
+
 /-- Evaluation of `(starGraphLineGraphIso r).symm`. -/
 @[simp, grind =]
 theorem starGraphLineGraphIso_symm_apply {V : Type*} (r : V) (u : {v : V // v ≠ r}) :
     (starGraphLineGraphIso r).symm u = ⟨s(r, u.1), starGraph_center_adj u.2.symm⟩ := by rfl
+
 /-- Evaluation of `starGraphLineGraphIso r` on `s(r, v)`. -/
 theorem starGraphLineGraphIso_apply_center_left {V : Type*} (r v : V)
     (h : s(r, v) ∈ (starGraph r).edgeSet) :
     starGraphLineGraphIso r ⟨s(r, v), h⟩ = ⟨v, ((starGraph r).mem_edgeSet.mp h).ne.symm⟩ :=
   ((starGraphLineGraphIso r).toEquiv.eq_symm_apply).mp rfl
+
 /-- Evaluation of `starGraphLineGraphIso r` on `s(v, r)`. -/
 theorem starGraphLineGraphIso_apply_center_right {V : Type*} (r v : V)
     (h : s(v, r) ∈ (starGraph r).edgeSet) :
     starGraphLineGraphIso r ⟨s(v, r), h⟩ = ⟨v, ((starGraph r).mem_edgeSet.mp h).ne⟩ :=
   ((starGraphLineGraphIso r).toEquiv.eq_symm_apply).mp (Subtype.ext Sym2.eq_swap)
+
 /-- **Star Line-Graph Hamilton Decomposability**: for `1 ≤ h`, the line graph of the star graph
 `completeBipartiteGraph (Fin 1) (Fin (2 * h + 1))` ($L(K_{1, 2h+1}) \cong K_{2h+1}$) is
 Hamilton-decomposable into `h` Hamiltonian cycles. -/
@@ -967,6 +1006,7 @@ theorem isHamiltonDecomposableInto_lineGraph_completeBipartiteGraph_one {h : ℕ
   (Iso.isHamiltonDecomposableInto_iff
     (completeBipartiteGraphOneLineGraphIso (Fin (2 * h + 1)))).mpr
     (isHamiltonDecomposableInto_top_odd hh (Fintype.card_fin (2 * h + 1)))
+
 /-- For every `m : ℕ`, the star line graph `(completeBipartiteGraph (Fin 1) (Fin m)).lineGraph` is
 Hamilton-decomposable if and only if `m` is odd and `3 ≤ m`. -/
 theorem isHamiltonDecomposable_lineGraph_completeBipartiteGraph_one_iff {m : ℕ} :
@@ -974,6 +1014,7 @@ theorem isHamiltonDecomposable_lineGraph_completeBipartiteGraph_one_iff {m : ℕ
       Odd m ∧ 3 ≤ m := by
   rw [Iso.isHamiltonDecomposable_iff (completeBipartiteGraphOneLineGraphIso (Fin m)),
     isHamiltonDecomposable_top_iff, Fintype.card_fin]
+
 /-- Concrete specialization at $h = 2$: the line graph of $K_{1, 5}$
 (`completeBipartiteGraph (Fin 1) (Fin 5)`) is Hamilton-decomposable into `2` Hamiltonian cycles. -/
 theorem isHamiltonDecomposableInto_two_lineGraph_k15 :

@@ -51,6 +51,7 @@ open scoped ENNReal Interval Topology
 
 private lemma isFiniteMeasure_Ioo (a b : ℝ) : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
   ⟨by simp⟩
+
 private noncomputable def mulLeftCLM (c : ℂ) : ℂ →L[ℝ] ℂ := (ContinuousLinearMap.mul ℝ ℂ) c
 
 private lemma memLp_star_of_memLp {μ : Measure ℝ} {w : ℝ → ℂ} (hw : MemLp w 2 μ) :
@@ -83,8 +84,10 @@ variable {a b : ℝ} {u v u₁ u₂ v₁ v₂ w q q₁ q₂ : ℝ → ℂ}
 
 /-- Membership predicate for the complex Lebesgue space `L²(a, b; ℂ)` on `Ioo a b`. -/
 def IsInL2Interval (a b : ℝ) (w : ℝ → ℂ) : Prop := MemLp w 2 (volume.restrict (Ioo a b))
+
 theorem isInL2Interval_def (a b : ℝ) (w : ℝ → ℂ) :
     IsInL2Interval a b w = MemLp w 2 (volume.restrict (Ioo a b)) := by rfl
+
 @[simp, grind =] theorem isInL2Interval_iff :
     IsInL2Interval a b w ↔ MemLp w 2 (volume.restrict (Ioo a b)) := by rfl
 
@@ -98,15 +101,21 @@ theorem isInL2Interval_iff_integrableOn_norm_sq :
     fun ⟨hm, hi⟩ ↦ (memLp_two_iff_integrable_sq_norm hm).2 hi⟩
 
 theorem isInL2Interval_zero (a b : ℝ) : IsInL2Interval a b 0 := MemLp.zero
+
 theorem IsInL2Interval.add (hu : IsInL2Interval a b u) (hv : IsInL2Interval a b v) :
     IsInL2Interval a b (u + v) := MemLp.add hu hv
+
 theorem IsInL2Interval.neg (hu : IsInL2Interval a b u) : IsInL2Interval a b (-u) := MemLp.neg hu
+
 theorem IsInL2Interval.sub (hu : IsInL2Interval a b u) (hv : IsInL2Interval a b v) :
     IsInL2Interval a b (u - v) := MemLp.sub hu hv
+
 theorem IsInL2Interval.const_smul (hu : IsInL2Interval a b u) (c : ℂ) :
     IsInL2Interval a b (c • u) := MemLp.const_smul hu c
+
 theorem IsInL2Interval.star (hu : IsInL2Interval a b u) :
     IsInL2Interval a b (fun y ↦ Star.star (u y)) := memLp_star_of_memLp hu
+
 theorem IsInL2Interval.congr_ae (hu : IsInL2Interval a b u)
     (huv : u =ᵐ[volume.restrict (Ioo a b)] v) : IsInL2Interval a b v := MemLp.ae_eq huv hu
 
@@ -131,8 +140,10 @@ def l2IntervalSubmodule (a b : ℝ) : Submodule ℂ (ℝ → ℂ) where
   zero_mem' := isInL2Interval_zero a b
   add_mem' := fun hu hv ↦ hu.add hv
   smul_mem' := fun c _ hu ↦ hu.const_smul c
+
 theorem l2IntervalSubmodule_def (a b : ℝ) :
     (l2IntervalSubmodule a b : Set (ℝ → ℂ)) = {w | IsInL2Interval a b w} := by rfl
+
 @[simp, grind =] theorem mem_l2IntervalSubmodule_iff :
     w ∈ l2IntervalSubmodule a b ↔ IsInL2Interval a b w := by rfl
 
@@ -140,8 +151,10 @@ theorem l2IntervalSubmodule_def (a b : ℝ) :
 argument and conjugate-linear in the second. -/
 noncomputable def l2IntervalPairing (a b : ℝ) (u v : ℝ → ℂ) : ℂ :=
   ∫ y in a..b, u y * star (v y)
+
 theorem l2IntervalPairing_def (a b : ℝ) (u v : ℝ → ℂ) :
     l2IntervalPairing a b u v = ∫ y in a..b, u y * star (v y) := by rfl
+
 @[simp, grind =] theorem l2IntervalPairing_apply (a b : ℝ) (u v : ℝ → ℂ) :
     l2IntervalPairing a b u v = ∫ y in a..b, u y * star (v y) := by rfl
 
@@ -153,6 +166,7 @@ theorem intervalIntegrable_mul_star_of_isInL2Interval (hab : a ≤ b)
     (isInL2Interval_iff.1 hu).integrable_mul (isInL2Interval_iff.1 hv.star)
 
 theorem l2IntervalPairing_zero_left (a b : ℝ) (v : ℝ → ℂ) : l2IntervalPairing a b 0 v = 0 := by simp
+
 theorem l2IntervalPairing_zero_right (a b : ℝ) (u : ℝ → ℂ) : l2IntervalPairing a b u 0 = 0 := by
   simp
 
@@ -210,17 +224,22 @@ theorem l2IntervalPairing_self_re_nonneg (hab : a ≤ b) (u : ℝ → ℂ) :
 /-- Membership predicate for the zero-mean subspace `L₀²(a, b; ℂ)`. -/
 def IsInZeroMeanL2Interval (a b : ℝ) (q : ℝ → ℂ) : Prop :=
   IsInL2Interval a b q ∧ ∫ y in a..b, q y = 0
+
 theorem isInZeroMeanL2Interval_def (a b : ℝ) (q : ℝ → ℂ) :
     IsInZeroMeanL2Interval a b q = (IsInL2Interval a b q ∧ ∫ y in a..b, q y = 0) := by rfl
+
 @[simp, grind =] theorem isInZeroMeanL2Interval_iff :
     IsInZeroMeanL2Interval a b q ↔ IsInL2Interval a b q ∧ ∫ y in a..b, q y = 0 := by rfl
 
 theorem IsInZeroMeanL2Interval.isInL2Interval (hq : IsInZeroMeanL2Interval a b q) :
     IsInL2Interval a b q := hq.1
+
 theorem IsInZeroMeanL2Interval.integral_eq_zero (hq : IsInZeroMeanL2Interval a b q) :
     ∫ y in a..b, q y = 0 := hq.2
+
 theorem isInZeroMeanL2Interval_zero (a b : ℝ) : IsInZeroMeanL2Interval a b 0 :=
   ⟨isInL2Interval_zero a b, by simp⟩
+
 /-- For `a ≤ b`, `L₀²(a, b; ℂ)` is closed under addition. The guard `a ≤ b` is necessary because
 for `b < a`, `Ioo a b = ∅` gives no integrability on `(b, a]` against totalized integrals. -/
 theorem IsInZeroMeanL2Interval.add (hab : a ≤ b)
@@ -230,16 +249,20 @@ theorem IsInZeroMeanL2Interval.add (hab : a ≤ b)
     rw [show (fun y ↦ (q₁ + q₂) y) = fun y ↦ q₁ y + q₂ y from rfl,
       intervalIntegral.integral_add (hq₁.1.intervalIntegrable hab) (hq₂.1.intervalIntegrable hab),
       hq₁.2, hq₂.2, add_zero]⟩
+
 theorem IsInZeroMeanL2Interval.neg (hq : IsInZeroMeanL2Interval a b q) :
     IsInZeroMeanL2Interval a b (-q) := ⟨hq.1.neg, by simp [hq.2]⟩
+
 theorem IsInZeroMeanL2Interval.sub (hab : a ≤ b)
     (hq₁ : IsInZeroMeanL2Interval a b q₁) (hq₂ : IsInZeroMeanL2Interval a b q₂) :
     IsInZeroMeanL2Interval a b (q₁ - q₂) := by
   simpa only [sub_eq_add_neg] using hq₁.add hab hq₂.neg
+
 theorem IsInZeroMeanL2Interval.const_smul (hq : IsInZeroMeanL2Interval a b q) (c : ℂ) :
     IsInZeroMeanL2Interval a b (c • q) :=
   ⟨hq.1.const_smul c, by
     simp only [Pi.smul_apply, smul_eq_mul, intervalIntegral.integral_const_mul, hq.2, mul_zero]⟩
+
 theorem IsInZeroMeanL2Interval.star (hq : IsInZeroMeanL2Interval a b q) :
     IsInZeroMeanL2Interval a b (fun y ↦ Star.star (q y)) :=
   ⟨hq.1.star, by rw [intervalIntegral_conj_eq, hq.2, star_zero]⟩
@@ -251,9 +274,11 @@ def zeroMeanL2IntervalSubmodule (a b : ℝ) (hab : a ≤ b) : Submodule ℂ (ℝ
   zero_mem' := isInZeroMeanL2Interval_zero a b
   add_mem' := fun hq₁ hq₂ ↦ hq₁.add hab hq₂
   smul_mem' := fun c _ hq ↦ hq.const_smul c
+
 theorem zeroMeanL2IntervalSubmodule_def (a b : ℝ) (hab : a ≤ b) :
     (zeroMeanL2IntervalSubmodule a b hab : Set (ℝ → ℂ)) =
       {q | IsInZeroMeanL2Interval a b q} := by rfl
+
 @[simp, grind =] theorem mem_zeroMeanL2IntervalSubmodule_iff (hab : a ≤ b) :
     q ∈ zeroMeanL2IntervalSubmodule a b hab ↔ IsInZeroMeanL2Interval a b q := by rfl
 
@@ -283,34 +308,44 @@ def IsInH1Interval (a b : ℝ) (w : ℝ → ℂ) : Prop :=
   ContinuousOn w (Icc a b) ∧
     ∃ w' : ℝ → ℂ, HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ w w' 1 ∧
       MemLp w' 2 (volume.restrict (Ioo a b))
+
 theorem isInH1Interval_def (a b : ℝ) (w : ℝ → ℂ) :
     IsInH1Interval a b w = (ContinuousOn w (Icc a b) ∧
       ∃ w' : ℝ → ℂ, HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ w w' 1 ∧
         MemLp w' 2 (volume.restrict (Ioo a b))) := by rfl
+
 @[simp, grind =] theorem isInH1Interval_iff :
     IsInH1Interval a b w ↔ ContinuousOn w (Icc a b) ∧
       ∃ w' : ℝ → ℂ, HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ w w' 1 ∧
         MemLp w' 2 (volume.restrict (Ioo a b)) := by rfl
 
 theorem IsInH1Interval.continuousOn (hw : IsInH1Interval a b w) : ContinuousOn w (Icc a b) := hw.1
+
 /-- Embedding `H¹(a, b; ℂ) ⊆ L²(a, b; ℂ)`. -/
 theorem IsInH1Interval.isInL2Interval (hw : IsInH1Interval a b w) : IsInL2Interval a b w :=
   isInL2Interval_of_continuousOn hw.1
+
 theorem isInH1Interval_zero (a b : ℝ) : IsInH1Interval a b 0 :=
   ⟨continuousOn_const, 0, hasWeakLineDerivOn_zero, MemLp.zero⟩
+
 theorem isInH1Interval_const (a b : ℝ) (c : ℂ) : IsInH1Interval a b (fun _ ↦ c) :=
   ⟨continuousOn_const, 0, hasWeakLineDerivOn_const c, MemLp.zero⟩
+
 theorem IsInH1Interval.add : IsInH1Interval a b u → IsInH1Interval a b v →
     IsInH1Interval a b (u + v)
   | ⟨hcu, u', hwu, hlu⟩, ⟨hcv, v', hwv, hlv⟩ => ⟨hcu.add hcv, u' + v', hwu.add hwv, hlu.add hlv⟩
+
 theorem IsInH1Interval.neg : IsInH1Interval a b u → IsInH1Interval a b (-u)
   | ⟨hcu, u', hwu, hlu⟩ => ⟨hcu.neg, -u', hwu.neg, hlu.neg⟩
+
 theorem IsInH1Interval.sub : IsInH1Interval a b u → IsInH1Interval a b v →
     IsInH1Interval a b (u - v)
   | ⟨hcu, u', hwu, hlu⟩, ⟨hcv, v', hwv, hlv⟩ => ⟨hcu.sub hcv, u' - v', hwu.sub hwv, hlu.sub hlv⟩
+
 theorem IsInH1Interval.const_smul : IsInH1Interval a b u → (c : ℂ) → IsInH1Interval a b (c • u)
   | ⟨hcu, u', hwu, hlu⟩, c =>
       ⟨hcu.const_smul c, c • u', hwu.clm_comp (mulLeftCLM c), hlu.const_smul c⟩
+
 /-- `H¹(a, b; ℂ)` is closed under complex conjugation. -/
 theorem IsInH1Interval.star : IsInH1Interval a b u →
     IsInH1Interval a b (fun y ↦ Star.star (u y))
@@ -324,8 +359,10 @@ def h1IntervalSubmodule (a b : ℝ) : Submodule ℂ (ℝ → ℂ) where
   zero_mem' := isInH1Interval_zero a b
   add_mem' := fun hu hv ↦ hu.add hv
   smul_mem' := fun c _ hu ↦ hu.const_smul c
+
 theorem h1IntervalSubmodule_def (a b : ℝ) :
     (h1IntervalSubmodule a b : Set (ℝ → ℂ)) = {w | IsInH1Interval a b w} := by rfl
+
 @[simp, grind =] theorem mem_h1IntervalSubmodule_iff :
     w ∈ h1IntervalSubmodule a b ↔ IsInH1Interval a b w := by rfl
 
@@ -502,27 +539,37 @@ theorem isInH1Interval_of_subdivision_continuousOn {N : ℕ} {y : Fin (N + 1) �
 /-- Membership predicate for `H₀¹(a, b; ℂ)`: functions in `H¹(a, b; ℂ)` vanishing at `a` and `b`. -/
 def IsInH1ZeroInterval (a b : ℝ) (w : ℝ → ℂ) : Prop :=
   IsInH1Interval a b w ∧ w a = 0 ∧ w b = 0
+
 theorem isInH1ZeroInterval_def (a b : ℝ) (w : ℝ → ℂ) :
     IsInH1ZeroInterval a b w = (IsInH1Interval a b w ∧ w a = 0 ∧ w b = 0) := by rfl
+
 @[simp, grind =] theorem isInH1ZeroInterval_iff :
     IsInH1ZeroInterval a b w ↔ IsInH1Interval a b w ∧ w a = 0 ∧ w b = 0 := by rfl
 
 theorem IsInH1ZeroInterval.isInH1Interval (hw : IsInH1ZeroInterval a b w) :
     IsInH1Interval a b w := hw.1
+
 theorem IsInH1ZeroInterval.left_eq_zero (hw : IsInH1ZeroInterval a b w) : w a = 0 := hw.2.1
+
 theorem IsInH1ZeroInterval.right_eq_zero (hw : IsInH1ZeroInterval a b w) : w b = 0 := hw.2.2
+
 theorem isInH1ZeroInterval_zero (a b : ℝ) : IsInH1ZeroInterval a b 0 :=
   ⟨isInH1Interval_zero a b, rfl, rfl⟩
+
 theorem IsInH1ZeroInterval.add (hu : IsInH1ZeroInterval a b u) (hv : IsInH1ZeroInterval a b v) :
     IsInH1ZeroInterval a b (u + v) :=
   ⟨hu.1.add hv.1, by simp [hu.2.1, hv.2.1], by simp [hu.2.2, hv.2.2]⟩
+
 theorem IsInH1ZeroInterval.neg (hu : IsInH1ZeroInterval a b u) :
     IsInH1ZeroInterval a b (-u) := ⟨hu.1.neg, by simp [hu.2.1], by simp [hu.2.2]⟩
+
 theorem IsInH1ZeroInterval.sub (hu : IsInH1ZeroInterval a b u) (hv : IsInH1ZeroInterval a b v) :
     IsInH1ZeroInterval a b (u - v) :=
   ⟨hu.1.sub hv.1, by simp [hu.2.1, hv.2.1], by simp [hu.2.2, hv.2.2]⟩
+
 theorem IsInH1ZeroInterval.const_smul (hu : IsInH1ZeroInterval a b u) (c : ℂ) :
     IsInH1ZeroInterval a b (c • u) := ⟨hu.1.const_smul c, by simp [hu.2.1], by simp [hu.2.2]⟩
+
 theorem IsInH1ZeroInterval.star (hu : IsInH1ZeroInterval a b u) :
     IsInH1ZeroInterval a b (fun y ↦ Star.star (u y)) :=
   ⟨hu.1.star, by simp [hu.2.1], by simp [hu.2.2]⟩
@@ -533,8 +580,10 @@ def h1ZeroIntervalSubmodule (a b : ℝ) : Submodule ℂ (ℝ → ℂ) where
   zero_mem' := isInH1ZeroInterval_zero a b
   add_mem' := fun hu hv ↦ hu.add hv
   smul_mem' := fun c _ hu ↦ hu.const_smul c
+
 theorem h1ZeroIntervalSubmodule_def (a b : ℝ) :
     (h1ZeroIntervalSubmodule a b : Set (ℝ → ℂ)) = {w | IsInH1ZeroInterval a b w} := by rfl
+
 @[simp, grind =] theorem mem_h1ZeroIntervalSubmodule_iff :
     w ∈ h1ZeroIntervalSubmodule a b ↔ IsInH1ZeroInterval a b w := by rfl
 
@@ -590,16 +639,21 @@ section DuBoisReymond
 `((t - x₁) * (x₂ - t)) ^ 2` for `t ∈ Icc x₁ x₂` and `0` outside. -/
 noncomputable def quarticBump (x₁ x₂ t : ℝ) : ℂ :=
   if t ∈ Icc x₁ x₂ then ((((t - x₁) * (x₂ - t)) ^ 2 : ℝ) : ℂ) else 0
+
 theorem quarticBump_def (x₁ x₂ t : ℝ) :
     quarticBump x₁ x₂ t =
       if t ∈ Icc x₁ x₂ then ((((t - x₁) * (x₂ - t)) ^ 2 : ℝ) : ℂ) else 0 := by rfl
+
 @[simp, grind =] theorem quarticBump_apply (x₁ x₂ t : ℝ) :
     quarticBump x₁ x₂ t =
       if t ∈ Icc x₁ x₂ then ((((t - x₁) * (x₂ - t)) ^ 2 : ℝ) : ℂ) else 0 := by rfl
+
 theorem quarticBump_eq_zero_of_notMem {x₁ x₂ t : ℝ} (ht : t ∉ Icc x₁ x₂) :
     quarticBump x₁ x₂ t = 0 := by simp [ht]
+
 theorem quarticBump_left (x₁ x₂ : ℝ) : quarticBump x₁ x₂ x₁ = 0 := by
   by_cases h : x₁ ≤ x₂ <;> simp [h]
+
 theorem quarticBump_right (x₁ x₂ : ℝ) : quarticBump x₁ x₂ x₂ = 0 := by
   by_cases h : x₁ ≤ x₂ <;> simp [h]
 
@@ -754,34 +808,46 @@ theorem eq_zero_on_Ioo_of_integral_mul_star_h1Zero {a b : ℝ} {F : ℝ → ℂ}
 
 /-- Affine boundary-trace test function taking value `1` at `a` and `0` at `b` (for `a ≠ b`). -/
 noncomputable def leftAffineTest (a b t : ℝ) : ℂ := (((b - t) / (b - a) : ℝ) : ℂ)
+
 theorem leftAffineTest_def (a b t : ℝ) :
     leftAffineTest a b t = (((b - t) / (b - a) : ℝ) : ℂ) := by rfl
+
 @[simp, grind =] theorem leftAffineTest_apply (a b t : ℝ) :
     leftAffineTest a b t = (((b - t) / (b - a) : ℝ) : ℂ) := by rfl
+
 theorem leftAffineTest_left {a b : ℝ} (hab : a ≠ b) : leftAffineTest a b a = 1 := by
   simp [div_self (sub_ne_zero.2 hab.symm)]
+
 theorem leftAffineTest_right (a b : ℝ) : leftAffineTest a b b = 0 := by simp
+
 theorem deriv_leftAffineTest (a b t : ℝ) :
     deriv (leftAffineTest a b) t = ((-(b - a)⁻¹ : ℝ) : ℂ) :=
   (hasDerivAt_ofReal_comp (by
     simpa [div_eq_mul_inv] using ((hasDerivAt_id' t).const_sub b).div_const (b - a))).deriv
+
 theorem isInH1Interval_leftAffineTest (a b : ℝ) : IsInH1Interval a b (leftAffineTest a b) :=
   isInH1Interval_of_contDiff
     (Complex.ofRealCLM.contDiff.comp (show ContDiff ℝ 1 fun s : ℝ ↦ (b - s) / (b - a) by fun_prop))
 
 /-- Affine boundary-trace test function taking value `0` at `a` and `1` at `b` (for `a ≠ b`). -/
 noncomputable def rightAffineTest (a b t : ℝ) : ℂ := (((t - a) / (b - a) : ℝ) : ℂ)
+
 theorem rightAffineTest_def (a b t : ℝ) :
     rightAffineTest a b t = (((t - a) / (b - a) : ℝ) : ℂ) := by rfl
+
 @[simp, grind =] theorem rightAffineTest_apply (a b t : ℝ) :
     rightAffineTest a b t = (((t - a) / (b - a) : ℝ) : ℂ) := by rfl
+
 theorem rightAffineTest_left (a b : ℝ) : rightAffineTest a b a = 0 := by simp
+
 theorem rightAffineTest_right {a b : ℝ} (hab : a ≠ b) : rightAffineTest a b b = 1 := by
   simp [div_self (sub_ne_zero.2 hab.symm)]
+
 theorem deriv_rightAffineTest (a b t : ℝ) :
     deriv (rightAffineTest a b) t = (((b - a)⁻¹ : ℝ) : ℂ) :=
   (hasDerivAt_ofReal_comp (by
     simpa [div_eq_mul_inv] using ((hasDerivAt_id' t).sub_const a).div_const (b - a))).deriv
+
 theorem isInH1Interval_rightAffineTest (a b : ℝ) : IsInH1Interval a b (rightAffineTest a b) :=
   isInH1Interval_of_contDiff
     (Complex.ofRealCLM.contDiff.comp (show ContDiff ℝ 1 fun s : ℝ ↦ (s - a) / (b - a) by fun_prop))
@@ -802,7 +868,9 @@ section Witnesses
 
 /-- Parabolic arch `(t - a) * (b - t)` valued in `ℂ`: positive witness for `H₀¹(a, b; ℂ)`. -/
 def intervalArch (a b t : ℝ) : ℂ := (((t - a) * (b - t) : ℝ) : ℂ)
+
 theorem intervalArch_def (a b t : ℝ) : intervalArch a b t = (((t - a) * (b - t) : ℝ) : ℂ) := by rfl
+
 @[simp, grind =] theorem intervalArch_apply (a b t : ℝ) :
     intervalArch a b t = (((t - a) * (b - t) : ℝ) : ℂ) := by rfl
 
@@ -838,8 +906,10 @@ theorem not_isInH1ZeroInterval_one (a b : ℝ) : ¬ IsInH1ZeroInterval a b (fun 
 /-- Zero-mean Haar-like step function `1` on `(-∞, (a + b) / 2]` and `-1` on `((a + b) / 2, ∞)`:
 witnesses `L₀²(a, b; ℂ) \ H¹(a, b; ℂ)`. -/
 noncomputable def intervalZeroMeanStep (a b t : ℝ) : ℂ := if t ≤ (a + b) / 2 then 1 else -1
+
 theorem intervalZeroMeanStep_def (a b t : ℝ) :
     intervalZeroMeanStep a b t = if t ≤ (a + b) / 2 then 1 else -1 := by rfl
+
 @[simp, grind =] theorem intervalZeroMeanStep_apply (a b t : ℝ) :
     intervalZeroMeanStep a b t = if t ≤ (a + b) / 2 then 1 else -1 := by rfl
 
@@ -892,7 +962,9 @@ theorem not_isInH1Interval_step {a b : ℝ} (hab : a < b) :
 
 /-- Reciprocal singularity `t ↦ (t - a)⁻¹` witnessing functions outside `L²(a, b; ℂ)`. -/
 noncomputable def leftInvWitness (a t : ℝ) : ℂ := (((t - a)⁻¹ : ℝ) : ℂ)
+
 theorem leftInvWitness_def (a t : ℝ) : leftInvWitness a t = (((t - a)⁻¹ : ℝ) : ℂ) := by rfl
+
 @[simp, grind =] theorem leftInvWitness_apply (a t : ℝ) :
     leftInvWitness a t = (((t - a)⁻¹ : ℝ) : ℂ) := by rfl
 

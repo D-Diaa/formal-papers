@@ -1315,7 +1315,9 @@ theorem subsingleton_groupLike_of_isUniformLattice {n : ℕ}
     Subsingleton (GroupLike ℚ (generalLinearQuotient ℚ n I).obj) := by
   let μ : Measure ↥(realPointsSubgroup I) := Measure.haar
   exact subsingleton_groupLike_of_isLattice I hRed hΓ μ (Subgroup.IsUniformLattice.isLattice Γ μ)
+
 /-! #### Concise unconditional non-degenerate witnesses (`SO_n`, `SL₂`, `GL₁`) -/
+
 /-- **Witness 1 (`SO_n`):** for every `n : ℕ`, every `ℚ`-cocharacter
 `O(SO_{n, ℚ}) →ₐc[ℚ] ℚ[T; T⁻¹]` is trivial, derived unconditionally from compactness of `SO_n(ℝ)`
 and `forall_laurentBialgHom_eq_counit_of_isUniformLattice`. -/
@@ -1347,6 +1349,7 @@ theorem forall_laurentBialgHom_eq_counit_specialOrthogonal (n : ℕ) :
     (Subgroup.isUniformLattice_iff_isCocompact _).mpr ⟨inferInstance, inferInstance⟩
   exact forall_laurentBialgHom_eq_counit_of_isUniformLattice
     (TauCeti.SpecialOrthogonal.definingHopfIdeal ℚ n) (isArithmeticSubgroupOf_integralSubgroup _) hU
+
 private def diagSL2 (A : Type*) [CommRing A] : Aˣ →* Matrix.SpecialLinearGroup (Fin 2) A where
   toFun u := ⟨!![(u : A), 0; 0, (↑u⁻¹ : A)], by simp [Matrix.det_fin_two_of]⟩
   map_one' := by apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp
@@ -1355,8 +1358,10 @@ private def diagSL2 (A : Type*) [CommRing A] : Aˣ →* Matrix.SpecialLinearGrou
     change (!![((u * v : Aˣ) : A), 0; 0, (↑(u * v)⁻¹ : A)] : Matrix (Fin 2) (Fin 2) A) =
       !![(u : A), 0; 0, (↑u⁻¹ : A)] * !![(v : A), 0; 0, (↑v⁻¹ : A)]
     ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
+
 private lemma diagSL2_apply (A : Type*) [CommRing A] (u : Aˣ) :
     (diagSL2 A u : Matrix (Fin 2) (Fin 2) A) = !![(u : A), 0; 0, (↑u⁻¹ : A)] := rfl
+
 private lemma diagSL2_map {A B : Type*} [CommRing A] [CommRing B] (φ : A →+* B) (u : Aˣ) :
     diagSL2 B (Units.map φ.toMonoidHom u) = Matrix.SpecialLinearGroup.map φ (diagSL2 A u) := by
   apply Subtype.ext; ext i j

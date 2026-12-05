@@ -70,6 +70,7 @@ lemma attenuatedDomainPotential_def (M : Set (EuclideanSpace ℝ (Fin n))) (η :
     attenuatedDomainPotential M 0 x₀ f₀ f₁ x =
       (closure M).indicator (fun z ↦ ∫ t in (0 : ℝ)..1, f₁ (x₀ + t • (z - x₀)) (z - x₀)) x := by
   simp [attenuatedDomainPotential_apply]
+
 /-- Evaluation of `attenuatedDomainPotential` at $\eta = 0$ for $x \in \overline{M}$. -/
 theorem attenuatedDomainPotential_zero_freq_of_mem_closure {M : Set (EuclideanSpace ℝ (Fin n))}
     (x₀ : EuclideanSpace ℝ (Fin n)) (f₀ : EuclideanSpace ℝ (Fin n) → ℂ)
@@ -77,6 +78,7 @@ theorem attenuatedDomainPotential_zero_freq_of_mem_closure {M : Set (EuclideanSp
     {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ closure M) :
     attenuatedDomainPotential M 0 x₀ f₀ f₁ x =
       ∫ t in (0 : ℝ)..1, f₁ (x₀ + t • (x - x₀)) (x - x₀) := by simp [hx]
+
 /-- Formula for `attenuatedDomainPotential` at nonzero frequency $\eta \neq 0$. -/
 theorem attenuatedDomainPotential_of_ne_zero (M : Set (EuclideanSpace ℝ (Fin n))) {η : ℝ}
     (hη : η ≠ 0) (x₀ : EuclideanSpace ℝ (Fin n)) (f₀ : EuclideanSpace ℝ (Fin n) → ℂ)
@@ -85,6 +87,7 @@ theorem attenuatedDomainPotential_of_ne_zero (M : Set (EuclideanSpace ℝ (Fin n
     attenuatedDomainPotential M η x₀ f₀ f₁ x =
       (closure M).indicator (fun z ↦ (Complex.I * η)⁻¹ * f₀ z) x := by
   simp [attenuatedDomainPotential_apply, hη]
+
 /-- Evaluation of `attenuatedDomainPotential` at $\eta \neq 0$ for $x \in \overline{M}$. -/
 theorem attenuatedDomainPotential_of_ne_zero_of_mem_closure {M : Set (EuclideanSpace ℝ (Fin n))}
     {η : ℝ} (hη : η ≠ 0) (x₀ : EuclideanSpace ℝ (Fin n)) (f₀ : EuclideanSpace ℝ (Fin n) → ℂ)
@@ -92,6 +95,7 @@ theorem attenuatedDomainPotential_of_ne_zero_of_mem_closure {M : Set (EuclideanS
     {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ closure M) :
     attenuatedDomainPotential M η x₀ f₀ f₁ x = (Complex.I * η)⁻¹ * f₀ x := by
   simp [attenuatedDomainPotential_apply, hη, hx]
+
 /-- Outside $\overline{M}$, `attenuatedDomainPotential` vanishes identically. -/
 theorem attenuatedDomainPotential_of_notMem_closure {M : Set (EuclideanSpace ℝ (Fin n))} (η : ℝ)
     (x₀ : EuclideanSpace ℝ (Fin n)) (f₀ : EuclideanSpace ℝ (Fin n) → ℂ)
@@ -115,6 +119,7 @@ private lemma line_mem_of_convex {E : Type*} [AddCommGroup E] [Module ℝ E] {K 
     a + t • (b - a) ∈ K := by
   rw [show a + t • (b - a) = (1 - t) • a + t • b by rw [sub_smul, one_smul, smul_sub]; abel]
   exact hK ha hb (sub_nonneg.mpr ht.2) ht.1 (sub_add_cancel 1 t)
+
 private lemma eq_zero_of_ae_eq_zero_of_eqOn_open {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))}
     (hU : IsOpen U) {G Gf : EuclideanSpace ℝ (Fin n) → ℂ} (h_ae : G =ᵐ[volume] 0)
     (h_eq : Set.EqOn G Gf U) (h_cont : ContinuousOn Gf U) {w₀ : EuclideanSpace ℝ (Fin n)}
@@ -123,6 +128,7 @@ private lemma eq_zero_of_ae_eq_zero_of_eqOn_open {n : ℕ} {U : Set (EuclideanSp
     ((h_cont.continuousAt (hU.mem_nhds hw₀)).congr
       (Filter.eventuallyEq_of_mem (hU.mem_nhds hw₀) h_eq).symm)
   rwa [h_eq hw₀] at h0
+
 private lemma continuousOn_segment_integral_prod {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))}
     (hK_comp : IsCompact K) (hK_conv : Convex ℝ K)
     {f₁ : EuclideanSpace ℝ (Fin n) → (EuclideanSpace ℝ (Fin n) →L[ℝ] ℂ)} (hf₁ : ContinuousOn f₁ K) :
@@ -156,6 +162,7 @@ private lemma continuousOn_segment_integral_prod {n : ℕ} {K : Set (EuclideanSp
         p.1 + t • (p.2 - p.1)) (K ×ˢ K) K :=
       fun p hp ↦ line_mem_of_convex hK_conv hp.1 hp.2 ⟨ht.1.le, ht.2⟩
     exact (hf₁.comp (by fun_prop) hmaps).clm_apply (continuous_snd.sub continuous_fst).continuousOn
+
 private lemma continuousOn_segment_shift {n : ℕ} {K V : Set (EuclideanSpace ℝ (Fin n))}
     (hK_comp : IsCompact K) (hK_conv : Convex ℝ K)
     {f₁ : EuclideanSpace ℝ (Fin n) → (EuclideanSpace ℝ (Fin n) →L[ℝ] ℂ)} (hf₁ : ContinuousOn f₁ K)
@@ -165,6 +172,7 @@ private lemma continuousOn_segment_shift {n : ℕ} {K V : Set (EuclideanSpace �
   have hmap : Continuous (fun w : EuclideanSpace ℝ (Fin n) ↦ (w + c, w + c + d)) := by fun_prop
   refine (hprod.comp hmap.continuousOn hV).congr fun w _ ↦ ?_
   dsimp only [Function.comp_def]; rw [show w + c + d - (w + c) = d by abel]
+
 private lemma angularFourierEuclidean_linear_3 {n : ℕ} {g₁ g₂ g₃ : EuclideanSpace ℝ (Fin n) → ℂ}
     (hg₁ : Integrable g₁ volume) (hg₂ : Integrable g₂ volume) (hg₃ : Integrable g₃ volume)
     (ξ : EuclideanSpace ℝ (Fin n)) :
@@ -189,6 +197,7 @@ private lemma angularFourierEuclidean_linear_3 {n : ℕ} {g₁ g₂ g₃ : Eucli
         g₂ w * Complex.exp (-Complex.I * ⟪w, ξ⟫_ℝ)) -
         g₃ w * Complex.exp (-Complex.I * ⟪w, ξ⟫_ℝ) by ext w; ring,
     integral_sub i12 i3, integral_add i1 i2]
+
 private lemma indicator_pair_setup {n : ℕ} {M : Set (EuclideanSpace ℝ (Fin n))} (hM_open : IsOpen M)
     (hM_bdd : Bornology.IsBounded M) (hM_conv : Convex ℝ M) {η : ℝ}
     {f₀ : EuclideanSpace ℝ (Fin n) → ℂ}
@@ -218,6 +227,7 @@ private lemma indicator_pair_setup {n : ℕ} {M : Set (EuclideanSpace ℝ (Fin n
   by_cases hxM : x ∈ M
   · rw [Set.indicator_of_mem hxM]; exact (hC₀ x (subset_closure hxM)).trans (le_max_left C₀ 0)
   · rw [Set.indicator_of_notMem hxM, norm_zero]; exact le_max_right C₀ 0
+
 private lemma exists_line_slice_frontier {n : ℕ} {M : Set (EuclideanSpace ℝ (Fin n))}
     (hM_open : IsOpen M) (hM_bdd : Bornology.IsBounded M) (hM_conv : Convex ℝ M)
     {c₀ u : EuclideanSpace ℝ (Fin n)} (hc₀ : c₀ ∈ M) (hu : ‖u‖ = 1) :
@@ -431,6 +441,7 @@ theorem segment_triangle_eq_of_chord_eq_zero (hM_open : IsOpen M) (hM_bdd : Born
   have h0 := eq_zero_of_ae_eq_zero_of_eqOn_open hU_open hΨ_ae hΨ_eqU hΨ_f_contU hw₀U
   dsimp only [Ψ_f] at h0
   rw [show w₀ + u = a' from add_sub_cancel w₀ a', huv] at h0; exact sub_eq_zero.mp h0
+
 private lemma ae_eq_zero_radial_diff (hn : 2 ≤ n) (hM_open : IsOpen M)
     (hM_bdd : Bornology.IsBounded M) (hM_conv : Convex ℝ M) {η : ℝ} (hη : η ≠ 0)
     (hf₀ : ContinuousOn f₀ (closure M)) (hf₁ : ContinuousOn f₁ (closure M))
@@ -626,6 +637,7 @@ theorem hasFDerivAt_attenuatedDomainPotential (hn : 2 ≤ n) (hM_open : IsOpen M
     HasFDerivAt (attenuatedDomainPotential M η x₀ f₀ f₁) (f₁ x) x :=
   (hasFDerivWithinAt_attenuatedDomainPotential hn hM_open hM_bdd hM_conv η hx₀ hf₀ hf₁ hchord
     (subset_closure hx)).hasFDerivAt (Filter.mem_of_superset (hM_open.mem_nhds hx) subset_closure)
+
 private lemma frontier_eq_zero_zero_freq (hn : 2 ≤ n) (hM_open : IsOpen M)
     (hM_bdd : Bornology.IsBounded M) (hM_conv : Convex ℝ M)
     {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ frontier M)

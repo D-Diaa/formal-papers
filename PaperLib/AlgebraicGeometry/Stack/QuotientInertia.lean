@@ -62,18 +62,22 @@ variable {G : Type u} [Group G] {X : Type u} [MulAction G X]
 def sigmaSingleObjHom {I : Type u} {S : I → Subgroup G} {i j : I} (h : i = j) (g : S j) :
     (⟨i, SingleObj.star (S i)⟩ : Σ k, SingleObj (S k)) ⟶ ⟨j, SingleObj.star (S j)⟩ := by
   subst h; exact CategoryTheory.Sigma.SigmaHom.mk (g : SingleObj.star (S i) ⟶ SingleObj.star (S i))
+
 /-- Definitional unfolding of `AlgebraicGeometry.sigmaSingleObjHom` at `rfl`. -/
 lemma sigmaSingleObjHom_def {I : Type u} {S : I → Subgroup G} {i : I} (g : S i) :
     sigmaSingleObjHom (S := S) (rfl : i = i) g =
       CategoryTheory.Sigma.SigmaHom.mk (g : SingleObj.star (S i) ⟶ SingleObj.star (S i)) := rfl
+
 @[simp, grind =] lemma sigmaSingleObjHom_rfl {I : Type u} {S : I → Subgroup G} {i : I} (g : S i) :
     sigmaSingleObjHom (S := S) (rfl : i = i) g =
       CategoryTheory.Sigma.SigmaHom.mk (g : SingleObj.star (S i) ⟶ SingleObj.star (S i)) := rfl
+
 /-- Two `sigmaSingleObjHom` arrows coincide when their underlying group elements agree. -/
 lemma sigmaSingleObjHom_eq {I : Type u} {S : I → Subgroup G} {i j : I}
     (h₁ h₂ : i = j) {g₁ g₂ : S j} (hg : (g₁ : G) = (g₂ : G)) :
     sigmaSingleObjHom (S := S) h₁ g₁ = sigmaSingleObjHom (S := S) h₂ g₂ := by
   subst h₁; congr 1; exact Subtype.ext hg
+
 /-- Composition rule for `sigmaSingleObjHom` (reverse-order multiplication matching `SingleObj`). -/
 lemma sigmaSingleObjHom_comp {I : Type u} {S : I → Subgroup G} {i j k : I}
     (h₁ : i = j) (h₂ : j = k) (g₁ : S j) (g₂ : S k) (g₃ : S k)
@@ -96,14 +100,18 @@ def actionGrpdAutEquivStabilizer (x : ActionGrpd G X) :
   left_inv _ := by ext; exact rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
+
 /-- Definitional unfolding of `AlgebraicGeometry.actionGrpdAutEquivStabilizer`. -/
 lemma actionGrpdAutEquivStabilizer_def (x : ActionGrpd G X) (e : Aut x) :
     (actionGrpdAutEquivStabilizer x e : G) = e.asIso.hom.1 := rfl
+
 @[simp, grind =] lemma actionGrpdAutEquivStabilizer_apply_coe (x : ActionGrpd G X) (e : Aut x) :
     (actionGrpdAutEquivStabilizer x e : G) = e.asIso.hom.1 := rfl
+
 @[simp, grind =] lemma actionGrpdAutEquivStabilizer_symm_hom_val (x : ActionGrpd G X)
     (g : MulAction.stabilizer G x.obj) :
     ((actionGrpdAutEquivStabilizer x).symm g).asIso.hom.1 = (g : G) := rfl
+
 @[simp, grind =] lemma actionGrpdAutEquivStabilizer_symm_inv_val (x : ActionGrpd G X)
     (g : MulAction.stabilizer G x.obj) :
     ((actionGrpdAutEquivStabilizer x).symm g).asIso.inv.1 = (g : G)⁻¹ := rfl
@@ -120,17 +128,21 @@ noncomputable def sigmaStabilizerToActionGrpd :
       map := fun g ↦ let g' : MulAction.stabilizer G (Quotient.out τ) := g; ⟨(g' : G), g'.2⟩
       map_id := fun _ ↦ ActionGrpd.hom_ext rfl
       map_comp := fun _ _ ↦ ActionGrpd.hom_ext rfl }
+
 /-- Definitional object unfolding of `AlgebraicGeometry.sigmaStabilizerToActionGrpd`. -/
 lemma sigmaStabilizerToActionGrpd_def (τ : MulAction.orbitRel.Quotient G X)
     (s : SingleObj (MulAction.stabilizer G (Quotient.out τ))) :
     (sigmaStabilizerToActionGrpd G X).obj ⟨τ, s⟩ = ⟨Quotient.out τ⟩ := rfl
+
 @[simp, grind =] lemma sigmaStabilizerToActionGrpd_obj (τ : MulAction.orbitRel.Quotient G X)
     (s : SingleObj (MulAction.stabilizer G (Quotient.out τ))) :
     (sigmaStabilizerToActionGrpd G X).obj ⟨τ, s⟩ = ⟨Quotient.out τ⟩ := rfl
+
 @[simp, grind =] lemma sigmaStabilizerToActionGrpd_map_val {τ : MulAction.orbitRel.Quotient G X}
     {s₁ s₂ : SingleObj (MulAction.stabilizer G (Quotient.out τ))} (g : s₁ ⟶ s₂) :
     ((sigmaStabilizerToActionGrpd G X).map (CategoryTheory.Sigma.SigmaHom.mk g)).1 =
       (g : MulAction.stabilizer G (Quotient.out τ)).1 := rfl
+
 private lemma sigmaStabilizerToActionGrpd_map_sigmaSingleObjHom
     {τ₁ τ₂ : MulAction.orbitRel.Quotient G X} (h : τ₁ = τ₂)
     (g : MulAction.stabilizer G (Quotient.out τ₂)) :
@@ -144,6 +156,7 @@ noncomputable def actionOrbitRep (x : X) : G :=
   Classical.choose (show ∃ g : G,
     g • x = Quotient.out (Quotient.mk'' x : MulAction.orbitRel.Quotient G X) from
       Quotient.exact (Quotient.out_eq' (Quotient.mk'' x : MulAction.orbitRel.Quotient G X)))
+
 /-- Specification of `AlgebraicGeometry.actionOrbitRep`: `actionOrbitRep G X x • x` equals
 `(Quotient.mk'' x).out`. -/
 lemma actionOrbitRep_smul (x : X) :
@@ -178,6 +191,7 @@ noncomputable def actionGrpdToSigmaStabilizer :
         (actionOrbitRep G X z.obj * k.1 * (actionOrbitRep G X y.obj)⁻¹) *
           (actionOrbitRep G X y.obj * f.1 * (actionOrbitRep G X x.obj)⁻¹)
       simp [mul_assoc])).symm
+
 @[simp, grind =] lemma actionGrpdToSigmaStabilizer_obj (x : ActionGrpd G X) :
     (actionGrpdToSigmaStabilizer G X).obj x = ⟨Quotient.mk'' x.obj, SingleObj.star _⟩ := rfl
 
@@ -278,9 +292,11 @@ noncomputable def actionGrpdEquivSigmaStabilizer :
       (actionOrbitRep G X (Quotient.out τ) * actionOrbitRep G X x.obj *
         (actionOrbitRep G X x.obj)⁻¹)
     simp [mul_assoc]
+
 @[simp, grind =] lemma actionGrpdEquivSigmaStabilizer_functor_obj (x : ActionGrpd G X) :
     (actionGrpdEquivSigmaStabilizer G X).functor.obj x =
       ⟨Quotient.mk'' x.obj, SingleObj.star _⟩ := rfl
+
 @[simp, grind =] lemma actionGrpdEquivSigmaStabilizer_inverse :
     (actionGrpdEquivSigmaStabilizer G X).inverse = sigmaStabilizerToActionGrpd G X := rfl
 
@@ -307,8 +323,10 @@ def connectedComponentsEquivIsoQuot (C : Type u) [Groupoid.{v} C] :
     Quotient.sound (zigzag_iff_nonempty_iso.mpr h)
   left_inv q := Quotient.inductionOn q fun _ ↦ rfl
   right_inv q := Quot.inductionOn q fun _ ↦ rfl
+
 @[simp, grind =] lemma connectedComponentsEquivIsoQuot_mk {C : Type u} [Groupoid.{v} C] (x : C) :
     connectedComponentsEquivIsoQuot C (Quotient.mk (Zigzag.setoid C) x) = Quot.mk _ x := rfl
+
 @[simp, grind =] lemma connectedComponentsEquivIsoQuot_symm_mk {C : Type u} [Groupoid.{v} C]
     (x : C) :
     (connectedComponentsEquivIsoQuot C).symm (Quot.mk _ x) =
@@ -335,10 +353,13 @@ instance instMulAction : MulAction G (StabilizerPair G Z) where
   one_smul p := StabilizerPair.ext (one_smul G p.point) (by change 1 * p.elem * 1⁻¹ = p.elem; simp)
   mul_smul g₁ g₂ p := StabilizerPair.ext (mul_smul g₁ g₂ p.point) (by
     change g₁ * g₂ * p.elem * (g₁ * g₂)⁻¹ = g₁ * (g₂ * p.elem * g₂⁻¹) * g₁⁻¹; simp [mul_assoc])
+
 @[simp, grind =] lemma smul_point (g : G) (p : StabilizerPair G Z) :
     (g • p).point = g • p.point := rfl
+
 @[simp, grind =] lemma smul_elem (g : G) (p : StabilizerPair G Z) :
     (g • p).elem = g * p.elem * g⁻¹ := rfl
+
 variable (G Z) in
 /-- Equivalence identifying `StabilizerPair G Z` with `{p : Z × G // p.2 • p.1 = p.1}`. -/
 @[simps] def equivSubtype : StabilizerPair G Z ≃ {p : Z × G // p.2 • p.1 = p.1} where
@@ -346,6 +367,7 @@ variable (G Z) in
   invFun q := ⟨q.1.1, q.1.2, q.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Definitional unfolding of `StabilizerPair.equivSubtype`. -/
 lemma equivSubtype_def (p : StabilizerPair G Z) :
     equivSubtype G Z p = ⟨(p.point, p.elem), p.smul_eq⟩ := rfl
@@ -384,15 +406,19 @@ def actionGrpdStabilizerEquivInertia :
       change X.aut.asIso.hom ≫ 𝟙 X.obj = 𝟙 X.obj ≫ X.aut.asIso.hom; simp))
     fun φ ↦ InertiaCat.hom_ext (ActionGrpd.hom_ext (by change 1 * φ.hom.1 = φ.hom.1 * 1; simp))
   functor_unitIso_comp _ := InertiaCat.hom_ext (ActionGrpd.hom_ext (mul_one (1 : G)))
+
 @[simp, grind =] lemma actionGrpdStabilizerEquivInertia_functor_obj_obj
     (x : ActionGrpd G (StabilizerPair G Z)) :
     ((actionGrpdStabilizerEquivInertia G Z).functor.obj x).obj = ⟨x.obj.point⟩ := rfl
+
 @[simp, grind =] lemma actionGrpdStabilizerEquivInertia_functor_obj_aut
     (x : ActionGrpd G (StabilizerPair G Z)) :
     (((actionGrpdStabilizerEquivInertia G Z).functor.obj x).aut.asIso.hom).1 = x.obj.elem := rfl
+
 @[simp, grind =] lemma actionGrpdStabilizerEquivInertia_inverse_obj_point
     (X : InertiaCat (ActionGrpd G Z)) :
     ((actionGrpdStabilizerEquivInertia G Z).inverse.obj X).obj.point = X.obj.obj := rfl
+
 @[simp, grind =] lemma actionGrpdStabilizerEquivInertia_inverse_obj_elem
     (X : InertiaCat (ActionGrpd G Z)) :
     ((actionGrpdStabilizerEquivInertia G Z).inverse.obj X).obj.elem = X.aut.asIso.hom.1 := rfl
@@ -404,11 +430,14 @@ def stabilizerToConjGrpd : ActionGrpd G (StabilizerPair G Z) ⥤ ActionGrpd (Con
     rw [ConjAct.toConjAct_smul]; exact congrArg StabilizerPair.elem f.2⟩
   map_id _ := ActionGrpd.hom_ext ConjAct.toConjAct_one
   map_comp _ _ := ActionGrpd.hom_ext (ConjAct.toConjAct_mul _ _)
+
 /-- Definitional unfolding of `AlgebraicGeometry.stabilizerToConjGrpd` on objects. -/
 lemma stabilizerToConjGrpd_def (x : ActionGrpd G (StabilizerPair G Z)) :
     (stabilizerToConjGrpd G Z).obj x = ⟨x.obj.elem⟩ := rfl
+
 @[simp, grind =] lemma stabilizerToConjGrpd_obj (x : ActionGrpd G (StabilizerPair G Z)) :
     ((stabilizerToConjGrpd G Z).obj x).obj = x.obj.elem := rfl
+
 @[simp, grind =] lemma stabilizerToConjGrpd_map_val {x y : ActionGrpd G (StabilizerPair G Z)}
     (f : x ⟶ y) : ((stabilizerToConjGrpd G Z).map f).1 = ConjAct.toConjAct f.1 := rfl
 
@@ -418,11 +447,14 @@ def stabilizerToActionGrpd : ActionGrpd G (StabilizerPair G Z) ⥤ ActionGrpd G 
   map f := ⟨f.1, congrArg StabilizerPair.point f.2⟩
   map_id _ := ActionGrpd.hom_ext rfl
   map_comp _ _ := ActionGrpd.hom_ext rfl
+
 /-- Definitional unfolding of `AlgebraicGeometry.stabilizerToActionGrpd` on objects. -/
 lemma stabilizerToActionGrpd_def (x : ActionGrpd G (StabilizerPair G Z)) :
     (stabilizerToActionGrpd G Z).obj x = ⟨x.obj.point⟩ := rfl
+
 @[simp, grind =] lemma stabilizerToActionGrpd_obj (x : ActionGrpd G (StabilizerPair G Z)) :
     ((stabilizerToActionGrpd G Z).obj x).obj = x.obj.point := rfl
+
 @[simp, grind =] lemma stabilizerToActionGrpd_map_val {x y : ActionGrpd G (StabilizerPair G Z)}
     (f : x ⟶ y) : ((stabilizerToActionGrpd G Z).map f).1 = f.1 := rfl
 
@@ -432,24 +464,30 @@ def actionGrpdToStabilizer : ActionGrpd G Z ⥤ ActionGrpd G (StabilizerPair G Z
   map f := ⟨f.1, StabilizerPair.ext f.2 (by simp)⟩
   map_id _ := ActionGrpd.hom_ext rfl
   map_comp _ _ := ActionGrpd.hom_ext rfl
+
 /-- Definitional unfolding of `AlgebraicGeometry.actionGrpdToStabilizer` on objects. -/
 lemma actionGrpdToStabilizer_def (x : ActionGrpd G Z) :
     (actionGrpdToStabilizer G Z).obj x = ⟨⟨x.obj, 1, one_smul G x.obj⟩⟩ := rfl
+
 @[simp, grind =] lemma actionGrpdToStabilizer_obj_point (x : ActionGrpd G Z) :
     ((actionGrpdToStabilizer G Z).obj x).obj.point = x.obj := rfl
+
 @[simp, grind =] lemma actionGrpdToStabilizer_obj_elem (x : ActionGrpd G Z) :
     ((actionGrpdToStabilizer G Z).obj x).obj.elem = 1 := rfl
+
 @[simp, grind =] lemma actionGrpdToStabilizer_map_val {x y : ActionGrpd G Z} (f : x ⟶ y) :
     ((actionGrpdToStabilizer G Z).map f).1 = f.1 := rfl
 
 /-- The constant-loop section is a strict section of `stabilizerToActionGrpd`. -/
 @[simp, grind =] theorem actionGrpdToStabilizer_comp_stabilizerToActionGrpd :
     actionGrpdToStabilizer G Z ⋙ stabilizerToActionGrpd G Z = 𝟭 (ActionGrpd G Z) := rfl
+
 /-- `actionGrpdStabilizerEquivInertia` intertwines `stabilizerToActionGrpd` with
 `InertiaCat.forget`. -/
 @[simp, grind =] theorem actionGrpdStabilizerEquivInertia_comp_forget :
     (actionGrpdStabilizerEquivInertia G Z).functor ⋙ InertiaCat.forget (ActionGrpd G Z) =
       stabilizerToActionGrpd G Z := rfl
+
 /-- `actionGrpdStabilizerEquivInertia` intertwines `actionGrpdToStabilizer` with
 `InertiaCat.idSection`. -/
 theorem actionGrpdToStabilizer_comp_equivInertia :
@@ -505,15 +543,19 @@ def conjActionGrpdEquivProd (T : Type u) [CommGroup T] :
     (by change (1 : T) * ConjAct.ofConjAct (ConjAct.toConjAct _) = _ * 1; simp)
   functor_unitIso_comp _ := Prod.ext (Subsingleton.elim _ _) (by
     change (1 : T) * ConjAct.ofConjAct (1 : ConjAct T) = 1; simp)
+
 @[simp, grind =] lemma conjActionGrpdEquivProd_functor_obj (T : Type u) [CommGroup T]
     (x : ActionGrpd (ConjAct T) T) :
     (conjActionGrpdEquivProd T).functor.obj x = (Discrete.mk x.obj, SingleObj.star T) := rfl
+
 @[simp, grind =] lemma conjActionGrpdEquivProd_inverse_obj (T : Type u) [CommGroup T]
     (p : Discrete T × SingleObj T) :
     (conjActionGrpdEquivProd T).inverse.obj p = ⟨p.1.as⟩ := rfl
+
 @[simp, grind =] lemma conjActionGrpdEquivProd_functor_map_snd (T : Type u) [CommGroup T]
     {x y : ActionGrpd (ConjAct T) T} (f : x ⟶ y) :
     ((conjActionGrpdEquivProd T).functor.map f).2 = ConjAct.ofConjAct f.1 := rfl
+
 @[simp, grind =] lemma conjActionGrpdEquivProd_inverse_map_val (T : Type u) [CommGroup T]
     {p q : Discrete T × SingleObj T} (f : p ⟶ q) :
     ((conjActionGrpdEquivProd T).inverse.map f).1 = ConjAct.toConjAct f.2 := rfl
@@ -603,9 +645,11 @@ def orbitQuotientHomogeneousEquivDoubleCoset (H K : Subgroup G) :
     induction q using Quotient.inductionOn with | _ x =>
     induction x using QuotientGroup.induction_on with | H g => rfl
   right_inv q := by induction q using Quotient.inductionOn with | _ g => rfl
+
 @[simp, grind =] lemma orbitQuotientHomogeneousEquivDoubleCoset_mk (H K : Subgroup G) (g : G) :
     orbitQuotientHomogeneousEquivDoubleCoset H K
       (Quotient.mk'' (QuotientGroup.mk (s := K) g)) = DoubleCoset.mk H K g := rfl
+
 @[simp, grind =] lemma orbitQuotientHomogeneousEquivDoubleCoset_symm_mk (H K : Subgroup G)
     (g : G) :
     (orbitQuotientHomogeneousEquivDoubleCoset H K).symm (DoubleCoset.mk H K g) =
@@ -656,11 +700,13 @@ def classifyingTwoFiberConnectedComponentsEquivDoubleCoset (H K : Subgroup G) :
   right_inv q := by
     induction q using Quotient.inductionOn with | _ g =>
       change DoubleCoset.mk H K g⁻¹⁻¹ = DoubleCoset.mk H K g; rw [inv_inv]
+
 @[simp, grind =] lemma classifyingTwoFiberConnectedComponentsEquivDoubleCoset_mk
     (H K : Subgroup G)
     (x : GrpdTwoFiber (SingleObj.mapHom _ _ H.subtype) (SingleObj.mapHom _ _ K.subtype)) :
     classifyingTwoFiberConnectedComponentsEquivDoubleCoset H K
       (Quotient.mk (Zigzag.setoid _) x) = DoubleCoset.mk H K (x.iso.inv : G) := rfl
+
 @[simp, grind =] lemma classifyingTwoFiberConnectedComponentsEquivDoubleCoset_symm_mk
     (H K : Subgroup G) (g : G) :
     (classifyingTwoFiberConnectedComponentsEquivDoubleCoset H K).symm (DoubleCoset.mk H K g) =
@@ -676,6 +722,7 @@ def classifyingTwoFiberIsoClassesEquivDoubleCoset (H K : Subgroup G) :
       DoubleCoset.Quotient (H : Set G) K :=
   (connectedComponentsEquivIsoQuot _).symm.trans
     (classifyingTwoFiberConnectedComponentsEquivDoubleCoset H K)
+
 @[simp, grind =] lemma classifyingTwoFiberIsoClassesEquivDoubleCoset_mk (H K : Subgroup G)
     (x : GrpdTwoFiber (SingleObj.mapHom _ _ H.subtype) (SingleObj.mapHom _ _ K.subtype)) :
     classifyingTwoFiberIsoClassesEquivDoubleCoset H K (Quot.mk _ x) =
@@ -736,11 +783,15 @@ namespace InvolutionCocycle
 variable {θ : MulAut G} {hθ : ∀ g, θ (θ g) = g}
 /-- The trivial 1-cocycle `c = 1`. -/
 def one : InvolutionCocycle θ hθ := ⟨1, by simp⟩
+
 /-- Definitional unfolding of `InvolutionCocycle.one`. -/
 lemma one_def : (one (θ := θ) (hθ := hθ)).val = 1 := rfl
+
 @[simp, grind =] lemma one_val : (one (θ := θ) (hθ := hθ)).val = 1 := rfl
+
 /-- The trivial 1-cocycle witnesses inhabitedness of `InvolutionCocycle θ hθ`. -/
 instance instInhabited : Inhabited (InvolutionCocycle θ hθ) := ⟨one⟩
+
 /-- Twisted conjugation action of `G` on `InvolutionCocycle θ hθ`: `g • c = g * c * (θ g)⁻¹`. -/
 instance instMulAction : MulAction G (InvolutionCocycle θ hθ) where
   smul g c := ⟨g * c.val * (θ g)⁻¹, by
@@ -753,8 +804,10 @@ instance instMulAction : MulAction G (InvolutionCocycle θ hθ) where
   mul_smul g₁ g₂ c := InvolutionCocycle.ext <| by
     change g₁ * g₂ * c.val * (θ (g₁ * g₂))⁻¹ = g₁ * (g₂ * c.val * (θ g₂)⁻¹) * (θ g₁)⁻¹
     rw [map_mul, mul_inv_rev]; simp [mul_assoc]
+
 @[simp, grind =] lemma smul_val (g : G) (c : InvolutionCocycle θ hθ) :
     (g • c).val = g * c.val * (θ g)⁻¹ := rfl
+
 /-- Equivalence identifying `InvolutionCocycle θ hθ` with `{c : G // c * θ c = 1}`. -/
 @[simps] def equivSubtype (θ : MulAut G) (hθ : ∀ g, θ (θ g) = g) :
     InvolutionCocycle θ hθ ≃ {c : G // c * θ c = 1} where
@@ -762,6 +815,7 @@ instance instMulAction : MulAction G (InvolutionCocycle θ hθ) where
   invFun q := ⟨q.1, q.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Definitional unfolding of `InvolutionCocycle.equivSubtype`. -/
 lemma equivSubtype_def (c : InvolutionCocycle θ hθ) :
     equivSubtype θ hθ c = ⟨c.val, c.cocycle⟩ := rfl
@@ -785,10 +839,12 @@ def twistedFixedSubgroup (θ : MulAut G) (hθ : ∀ g, θ (θ g) = g)
     calc g⁻¹ * c.val = g⁻¹ * (c.val * θ g) * (θ g)⁻¹ := by simp [mul_assoc]
       _ = g⁻¹ * (g * c.val) * (θ g)⁻¹ := by rw [← hg]
       _ = c.val * (θ g)⁻¹ := by rw [inv_mul_cancel_left]
+
 /-- Definitional carrier membership for `twistedFixedSubgroup`. -/
 lemma twistedFixedSubgroup_def (θ : MulAut G) (hθ : ∀ g, θ (θ g) = g)
     (c : InvolutionCocycle θ hθ) :
     (twistedFixedSubgroup θ hθ c : Set G) = {g : G | g * c.val = c.val * θ g} := rfl
+
 @[simp, grind =] lemma mem_twistedFixedSubgroup_iff (θ : MulAut G) (hθ : ∀ g, θ (θ g) = g)
     (c : InvolutionCocycle θ hθ) (g : G) :
     g ∈ twistedFixedSubgroup θ hθ c ↔ g * c.val = c.val * θ g := Iff.rfl
@@ -810,9 +866,11 @@ def twistedInvolutionAutEquiv (θ : MulAut G) (hθ : ∀ g, θ (θ g) = g)
     Aut (⟨c⟩ : TwistedInvolutionGrpd θ hθ) ≃* twistedFixedSubgroup θ hθ c :=
   (actionGrpdAutEquivStabilizer ⟨c⟩).trans
     (MulEquiv.subgroupCongr (twistedFixedSubgroup_eq_stabilizer θ hθ c).symm)
+
 @[simp, grind =] lemma twistedInvolutionAutEquiv_apply_coe (θ : MulAut G) (hθ : ∀ g, θ (θ g) = g)
     (c : InvolutionCocycle θ hθ) (e : Aut (⟨c⟩ : TwistedInvolutionGrpd θ hθ)) :
     (twistedInvolutionAutEquiv θ hθ c e : G) = e.asIso.hom.1 := rfl
+
 @[simp, grind =] lemma twistedInvolutionAutEquiv_symm_hom_val (θ : MulAut G)
     (hθ : ∀ g, θ (θ g) = g) (c : InvolutionCocycle θ hθ) (g : twistedFixedSubgroup θ hθ c) :
     ((twistedInvolutionAutEquiv θ hθ c).symm g).asIso.hom.1 = (g : G) := rfl
@@ -852,9 +910,11 @@ def sigmaSingleObjCongr {I : Type u} {S T : I → Subgroup G} (hST : ∀ i, S i 
     rintro ⟨i, _⟩
     exact congrArg (fun a : T i ↦ @CategoryTheory.Sigma.SigmaHom.mk I (fun m ↦ SingleObj (T m))
       _ i (SingleObj.star (T i)) (SingleObj.star (T i)) a) (mul_one (1 : T i))
+
 @[simp, grind =] lemma sigmaSingleObjCongr_functor_obj {I : Type u} {S T : I → Subgroup G}
     (hST : ∀ i, S i = T i) (x : Σ i, SingleObj (S i)) :
     (sigmaSingleObjCongr hST).functor.obj x = ⟨x.1, SingleObj.star (T x.1)⟩ := rfl
+
 @[simp, grind =] lemma sigmaSingleObjCongr_inverse_obj {I : Type u} {S T : I → Subgroup G}
     (hST : ∀ i, S i = T i) (y : Σ i, SingleObj (T i)) :
     (sigmaSingleObjCongr hST).inverse.obj y = ⟨y.1, SingleObj.star (S y.1)⟩ := rfl
@@ -867,10 +927,12 @@ noncomputable def twistedInvolutionGrpdEquivSigma (θ : MulAut G) (hθ : ∀ g, 
         SingleObj (twistedFixedSubgroup θ hθ (Quotient.out τ)) :=
   (actionGrpdEquivSigmaStabilizer G (InvolutionCocycle θ hθ)).trans
     (sigmaSingleObjCongr fun τ ↦ (twistedFixedSubgroup_eq_stabilizer θ hθ (Quotient.out τ)).symm)
+
 @[simp, grind =] lemma twistedInvolutionGrpdEquivSigma_functor_obj (θ : MulAut G)
     (hθ : ∀ g, θ (θ g) = g) (x : TwistedInvolutionGrpd θ hθ) :
     (twistedInvolutionGrpdEquivSigma θ hθ).functor.obj x =
       ⟨Quotient.mk'' x.obj, SingleObj.star _⟩ := rfl
+
 @[simp, grind =] lemma twistedInvolutionGrpdEquivSigma_inverse_obj (θ : MulAut G)
     (hθ : ∀ g, θ (θ g) = g) (τ : MulAction.orbitRel.Quotient G (InvolutionCocycle θ hθ))
     (s : SingleObj (twistedFixedSubgroup θ hθ (Quotient.out τ))) :
@@ -882,9 +944,12 @@ section InvolutiveWitnesses
 
 /-- The trivial identity involution on `Multiplicative (ZMod 2)`. -/
 def zmod2IdAut : MulAut (Multiplicative (ZMod 2)) := MulEquiv.refl _
+
 /-- Definitional unfolding of `AlgebraicGeometry.zmod2IdAut`. -/
 lemma zmod2IdAut_def (x : Multiplicative (ZMod 2)) : zmod2IdAut x = x := rfl
+
 @[simp, grind =] lemma zmod2IdAut_apply (x : Multiplicative (ZMod 2)) : zmod2IdAut x = x := rfl
+
 /-- `zmod2IdAut` is an involution. -/
 lemma zmod2IdAut_involutive (x : Multiplicative (ZMod 2)) : zmod2IdAut (zmod2IdAut x) = x := rfl
 
@@ -906,9 +971,12 @@ theorem nontrivial_orbitQuotient_involutionCocycle_zmod2 :
 
 /-- The nontrivial inversion involution `x ↦ x⁻¹` on `Multiplicative ℤ` (`MulEquiv.inv`). -/
 def intInvAut : MulAut (Multiplicative ℤ) := MulEquiv.inv (Multiplicative ℤ)
+
 /-- Definitional unfolding of `AlgebraicGeometry.intInvAut`. -/
 lemma intInvAut_def : intInvAut = MulEquiv.inv (Multiplicative ℤ) := rfl
+
 @[simp, grind =] lemma intInvAut_apply (x : Multiplicative ℤ) : intInvAut x = x⁻¹ := rfl
+
 /-- `intInvAut` is an involution. -/
 lemma intInvAut_involutive (x : Multiplicative ℤ) : intInvAut (intInvAut x) = x := inv_inv x
 
@@ -922,8 +990,10 @@ theorem intInvAut_ne_refl : intInvAut ≠ MulEquiv.refl (Multiplicative ℤ) := 
 /-- Cocycle `Multiplicative.ofAdd n` for the inversion involution `intInvAut`. -/
 def intInvCocycle (n : ℤ) : InvolutionCocycle intInvAut intInvAut_involutive :=
   ⟨Multiplicative.ofAdd n, by simp [intInvAut]⟩
+
 /-- Definitional unfolding of `AlgebraicGeometry.intInvCocycle`. -/
 lemma intInvCocycle_def (n : ℤ) : (intInvCocycle n).val = Multiplicative.ofAdd n := rfl
+
 @[simp, grind =] lemma intInvCocycle_val (n : ℤ) :
     (intInvCocycle n).val = Multiplicative.ofAdd n := rfl
 

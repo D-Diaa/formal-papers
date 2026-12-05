@@ -165,8 +165,10 @@ def retractLinearEquiv (o e : a) : Retract o ≃ₗ[F] Retract e where
 
 @[simp, grind =] theorem retractLinearEquiv_apply (o e : a) (x : Retract o) :
     retractLinearEquiv (F := F) o e x = retractAddEquiv o e x := rfl
+
 @[simp, grind =] theorem retractLinearEquiv_symm (o e : a) :
     (retractLinearEquiv (F := F) o e).symm = retractLinearEquiv (F := F) e o := rfl
+
 @[simp, grind =] theorem retractLinearEquiv_symm_apply (o e : a) (y : Retract e) :
     (retractLinearEquiv (F := F) o e).symm y = retractAddEquiv e o y := rfl
 
@@ -260,6 +262,7 @@ def retractZeroLinearEquiv (F R : Type*) [CommRing F] [Ring R] [_root_.Algebra F
 @[simp, grind =] theorem retractZeroLinearEquiv_apply {F R : Type*} [CommRing F] [Ring R]
     [_root_.Algebra F R] (x : Retract (0 : R)) :
     retractZeroLinearEquiv F R x = ofRetract 0 x := rfl
+
 @[simp, grind =] theorem retractZeroLinearEquiv_symm_apply {F R : Type*} [CommRing F] [Ring R]
     [_root_.Algebra F R] (x : R) : (retractZeroLinearEquiv F R).symm x = toRetract 0 x := rfl
 
@@ -323,6 +326,7 @@ def retractZeroLinearEquiv (F V : Type*) [Ring F] [AddCommGroup V] [_root_.Modul
 @[simp, grind =] theorem retractZeroLinearEquiv_apply {F V : Type*} [Ring F] [AddCommGroup V]
     [_root_.Module F V] (x : Retract (0 : V)) :
     retractZeroLinearEquiv F V x = ofRetract 0 x := rfl
+
 @[simp, grind =] theorem retractZeroLinearEquiv_symm_apply {F V : Type*} [Ring F] [AddCommGroup V]
     [_root_.Module F V] (x : V) : (retractZeroLinearEquiv F V).symm x = toRetract 0 x := rfl
 
@@ -419,6 +423,7 @@ instance instFunLike : FunLike (AffineHom F a b) a b where
   coe_injective f g h := by cases f; cases g; congr
 
 @[simp, grind =] theorem toFun_eq_coe (f : AffineHom F a b) : f.toFun = f := rfl
+
 @[simp, grind =] theorem coe_mk (f : a → b) (h₁ h₂) :
     ((⟨f, h₁, h₂⟩ : AffineHom F a b) : a → b) = f := rfl
 
@@ -457,8 +462,10 @@ def comp (g : AffineHom F b c) (f : AffineHom F a b) : AffineHom F a c where
 
 @[simp, grind =] theorem comp_apply (g : AffineHom F b c) (f : AffineHom F a b) (x : a) :
     (g.comp f) x = g (f x) := rfl
+
 @[simp, grind =] theorem comp_id (f : AffineHom F a b) :
     f.comp (AffineHom.id F a) = f := DFunLike.ext _ _ fun _ ↦ rfl
+
 @[simp, grind =] theorem id_comp (f : AffineHom F a b) :
     (AffineHom.id F b).comp f = f := DFunLike.ext _ _ fun _ ↦ rfl
 
@@ -511,6 +518,7 @@ def toAffineHom (e : AffineEquiv F a b) : AffineHom F a b := ⟨e, e.map_heapOp,
 
 @[simp, grind =] theorem coe_toAffineHom (e : AffineEquiv F a b) :
     (e.toAffineHom : a → b) = e := rfl
+
 @[simp, grind =] theorem toAffineHom_apply (e : AffineEquiv F a b) (x : a) :
     e.toAffineHom x = e x := rfl
 
@@ -539,9 +547,12 @@ def symm (e : AffineEquiv F a b) : AffineEquiv F b a where
 
 @[simp, grind =] theorem symm_apply_apply (e : AffineEquiv F a b) (x : a) :
     e.symm (e x) = x := e.toEquiv.symm_apply_apply x
+
 @[simp, grind =] theorem apply_symm_apply (e : AffineEquiv F a b) (y : b) :
     e (e.symm y) = y := e.toEquiv.apply_symm_apply y
+
 @[simp, grind =] theorem symm_symm (e : AffineEquiv F a b) : e.symm.symm = e := rfl
+
 @[simp, grind =] theorem toEquiv_symm (e : AffineEquiv F a b) :
     e.symm.toEquiv = e.toEquiv.symm := rfl
 

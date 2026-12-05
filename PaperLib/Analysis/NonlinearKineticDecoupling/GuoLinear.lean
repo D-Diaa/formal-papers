@@ -3,12 +3,26 @@ module
 public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoOps
 
 /-!
-# Weighted $L^2_\nu$ Bounds and Symmetry of Linearized Boltzmann Operators
+# Weighted $L^2_\nu$ Bounds for Linearized Boltzmann Operators
 
-Sharp $\nu^{-1/2} K \nu^{-1/2}$ operator bounds on $L^2(\mathbb{R}^d)$ for general angular
-profiles $\varphi$ in $K_{2,1}^{(\varphi)}$ and $K_{2,2}^{(\varphi)}$, Hilbert–Schmidt bound for
-$K_1$, boundedness of $K = K_{2,1} + K_{2,2} - K_1$, symmetry of $K$ and $L$ in $L^2(\mathbb{R}^d)$,
-and Gaussian-polynomial decay estimates.
+Weighted $L^2_\nu$-to-$L^2_{\nu^{-1}}$ (equivalently $\nu^{-1/2} K \nu^{-1/2}$ on
+$L^2(\mathbb{R}^d)$) operator bounds for the linearized Boltzmann integral operators:
+the gain operators $K_{2,1}^{(\varphi)}$ (for even measurable angular profiles $\varphi$) and
+$K_{2,2}^{(\varphi)}$ (for measurable angular profiles $\varphi$), the integral operator $K_1$,
+and the combined operator $K = K_{2,1} + K_{2,2} - K_1$.
+
+## Main results
+
+- `MeasureTheory.integrable_inv_nu_sq_guoLinearK2GainProf_le`: weighted
+  $L^2_\nu$-to-$L^2_{\nu^{-1}}$ bound for $K_{2,1}^{(\varphi)}$ with an even measurable
+  weighted-$L^1$ angular profile $\varphi$.
+- `MeasureTheory.integrable_inv_nu_sq_guoLinearK2StarProf_le`: weighted
+  $L^2_\nu$-to-$L^2_{\nu^{-1}}$ bound for $K_{2,2}^{(\varphi)}$ with a measurable
+  weighted-$L^1$ angular profile $\varphi$.
+- `MeasureTheory.integrable_inv_nu_sq_guoLinearK1_le`: weighted
+  $L^2_\nu$-to-$L^2_{\nu^{-1}}$ bound for $K_1$.
+- `MeasureTheory.integrable_inv_nu_sq_guoLinearK_le`: weighted
+  $L^2_\nu$-to-$L^2_{\nu^{-1}}$ bound for $K = K_{2,1} + K_{2,2} - K_1$.
 -/
 
 @[expose] public section
@@ -251,7 +265,8 @@ lemma integral_triple_nu_kernel_base {d : ℕ} (hd : 2 ≤ d)
   simp_rw [h_v, integral_const_mul, guoNuNormSq_def]
 
 /-- Weighted $L^2_\nu$-to-$L^2_{\nu^{-1}}$ operator bound for the first gain operator
-$K_{2,1}^{(\varphi)}$ with an arbitrary measurable angular profile $\varphi$. -/
+$K_{2,1}^{(\varphi)}$ with an even measurable angular profile $\varphi$ satisfying weighted
+$L^1$ integrability on $[-1, 1]$. -/
 theorem integrable_inv_nu_sq_guoLinearK2GainProf_le {d : ℕ} (hd : 2 ≤ d)
     {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1) {b : ℝ → ℝ} (hb : IsGradCutoffProfile d b)
     {φ : ℝ → ℝ} (hφ_meas : Measurable φ) (hφ_even : ∀ s, φ (-s) = φ s)

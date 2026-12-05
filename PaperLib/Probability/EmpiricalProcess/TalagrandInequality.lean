@@ -49,18 +49,25 @@ namespace ProbabilityTheory
 
 section AnalyticHelpers
 private noncomputable def phiNeg (u : ℝ) : ℝ := exp (-u) + u - 1
+
 private lemma phiNeg_nonneg (u : ℝ) : 0 ≤ phiNeg u := by
   dsimp [phiNeg]; linarith [add_one_le_exp (-u)]
+
 private lemma phiNeg_pos {u : ℝ} (hu : 0 < u) : 0 < phiNeg u := by
   dsimp [phiNeg]; linarith [add_one_lt_exp (show -u ≠ 0 by linarith)]
+
 private lemma phiNeg_le_self {u : ℝ} (hu : 0 ≤ u) : phiNeg u ≤ u := by
   dsimp [phiNeg]; linarith [exp_le_one_iff.mpr (show -u ≤ 0 by linarith)]
+
 private lemma measurable_phiNeg : Measurable phiNeg :=
   (measurable_id.neg.exp.add measurable_id).sub measurable_const
+
 private lemma sq_le_sq_of_abs_le {x a : ℝ} (h : |x| ≤ a) : x ^ 2 ≤ a ^ 2 := by
   rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h 2
+
 private lemma units_abs_one (u : ℤˣ) : |((u : ℤ) : ℝ)| = 1 := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> norm_num
+
 private lemma nonneg_of_deriv_nonneg_Ici {g g' : ℝ → ℝ} {u : ℝ} (hu : 0 ≤ u) (h0 : 0 ≤ g 0)
     (hd : ∀ x ∈ Ici (0 : ℝ), HasDerivAt g (g' x) x) (hnn : ∀ x ∈ Ioi (0 : ℝ), 0 ≤ g' x) :
     0 ≤ g u := h0.trans <| monotoneOn_of_deriv_nonneg (convex_Ici 0)
@@ -68,25 +75,30 @@ private lemma nonneg_of_deriv_nonneg_Ici {g g' : ℝ → ℝ} {u : ℝ} (hu : 0 
   (fun x hx ↦ (hd x (interior_subset hx)).differentiableAt.differentiableWithinAt)
   (fun x hx ↦ by rw [interior_Ici] at hx; rw [(hd x hx.out.le).deriv]; exact hnn x hx)
   (le_refl 0) hu hu
+
 private lemma hasDerivAt_phiNeg (u : ℝ) : HasDerivAt phiNeg (1 - exp (-u)) u :=
   (((by simpa using (hasDerivAt_neg u).exp : HasDerivAt (fun x : ℝ ↦ exp (-x)) (-exp (-u)) u).add
     (hasDerivAt_id u)).sub_const 1).congr_deriv (by ring)
+
 private lemma phiNeg_mono {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) : phiNeg u ≤ phiNeg v :=
   monotoneOn_of_deriv_nonneg (convex_Ici 0)
     (fun x _ ↦ (hasDerivAt_phiNeg x).continuousAt.continuousWithinAt)
     (fun x _ ↦ (hasDerivAt_phiNeg x).differentiableAt.differentiableWithinAt)
     (fun x hx ↦ by rw [interior_Ici] at hx; rw [(hasDerivAt_phiNeg x).deriv]; linarith
       [exp_le_one_iff.mpr (show -x ≤ 0 by linarith [hx.out])]) hu (hu.trans huv) huv
+
 private lemma phiNeg_le_half_sq {u : ℝ} (hu : 0 ≤ u) : phiNeg u ≤ u ^ 2 / 2 := by
   linarith [nonneg_of_deriv_nonneg_Ici (g := fun x ↦ x ^ 2 / 2 - phiNeg x) (g' := phiNeg) hu
     (by simp [phiNeg]) (fun x _ ↦ (((hasDerivAt_pow 2 x).div_const 2).sub
       (hasDerivAt_phiNeg x)).congr_deriv (by dsimp [phiNeg]; ring)) (fun x _ ↦ phiNeg_nonneg x)]
+
 private lemma convexOn_phiNeg : ConvexOn ℝ Set.univ phiNeg := ⟨convex_univ, fun x _ y _ a b ha hb
     hab ↦ by
   have hexp := convexOn_exp.2 (mem_univ (-x)) (mem_univ (-y)) ha hb hab
   simp only [phiNeg, smul_eq_mul] at hexp ⊢
   rw [show -(a * x + b * y) = a * (-x) + b * (-y) by ring]
   linarith [show a * x + b * y - 1 = a * (x - 1) + b * (y - 1) by nlinarith]⟩
+
 private lemma phiNeg_le_div_mul {r R : ℝ} (hr : 0 ≤ r) (hrR : r ≤ R) (hR : 0 < R) :
     phiNeg r ≤ (phiNeg R / R) * r := by
   have hc := convexOn_phiNeg.2 (mem_univ 0) (mem_univ R)
@@ -94,6 +106,7 @@ private lemma phiNeg_le_div_mul {r R : ℝ} (hr : 0 ≤ r) (hrR : r ≤ R) (hR :
   simp only [smul_eq_mul, mul_zero, zero_add, div_mul_cancel₀ r hR.ne',
     show phiNeg 0 = 0 by simp [phiNeg]] at hc
   linarith [show r / R * phiNeg R = (phiNeg R / R) * r by ring]
+
 private lemma mul_one_sub_exp_neg_le_two_phiNeg {u : ℝ} (hu : 0 ≤ u) :
     u * (1 - exp (-u)) ≤ 2 * phiNeg u := by
   linarith [nonneg_of_deriv_nonneg_Ici (g := fun x ↦ 2 * phiNeg x - x * (1 - exp (-x)))
@@ -104,6 +117,7 @@ private lemma mul_one_sub_exp_neg_le_two_phiNeg {u : ℝ} (hu : 0 ≤ u) :
       have h1 := (mul_le_mul_of_nonneg_right (add_one_le_exp x) (exp_pos (-x)).le).trans_eq
         (by rw [← exp_add, add_neg_cancel, exp_zero])
       linarith)]
+
 private lemma mul_exp_sub_one_le_bennettPhi_two {u : ℝ} (hu : 0 ≤ u) :
     u * (exp u - 1) ≤ bennettPhi (2 * u) := by
   have h := nonneg_of_deriv_nonneg_Ici (g := fun x ↦ (exp (2 * x) - 1 - 2 * x) - x * (exp x - 1))
@@ -117,6 +131,7 @@ private lemma mul_exp_sub_one_le_bennettPhi_two {u : ℝ} (hu : 0 ≤ u) :
         (by rw [← exp_add, ← two_mul])
       linarith [one_le_exp (show 0 ≤ 2 * x by linarith [hx.out])])
   rw [bennettPhi_def]; linarith
+
 private lemma half_mul_log_one_add_le_bennettRate {u : ℝ} (hu : 0 ≤ u) :
     u * log (1 + u) / 2 ≤ bennettRate u := by
   have h := nonneg_of_deriv_nonneg_Ici (g := fun x ↦ (1 + x / 2) * log (1 + x) - x)
@@ -130,16 +145,19 @@ private lemma half_mul_log_one_add_le_bennettRate {u : ℝ} (hu : 0 ≤ u) :
       linarith [one_sub_inv_le_log_of_pos hx1,
         show x / (2 * (1 + x)) = (1 - (1 + x)⁻¹) / 2 by field_simp; ring])
   rw [bennettRate_def]; linarith
+
 private lemma exp_sub_one_div_le_exp {r : ℝ} (hr : 0 < r) : (exp r - 1) / r ≤ exp r := by
   rw [div_le_iff₀ hr]
   have hm := (mul_le_mul_of_nonneg_left (show 1 - r ≤ exp (-r) by linarith [add_one_le_exp (-r)])
     (exp_pos r).le).trans_eq (by rw [← exp_add, add_neg_cancel, exp_zero])
   linarith
+
 private lemma log_one_add_div_four_ge {u : ℝ} (hu : 0 ≤ u) : log (1 + u) / 4 ≤ log (1 + u / 4) := by
   have hlog := log_le_log (by linarith) (show 1 + u ≤ (1 + u / 4) ^ 4 by
     linarith [show (1 + u / 4) ^ 4 - (1 + u) = u ^ 2 * (3 / 8 + u / 16 + u ^ 2 / 256) by ring,
       show (0 : ℝ) ≤ u ^ 2 * (3 / 8 + u / 16 + u ^ 2 / 256) by positivity])
   rw [log_pow] at hlog; push_cast at hlog; linarith
+
 private lemma four_mul_log_and_quarter_log_of_gt {u : ℝ} (hu : 80 < u) :
     4 * log (1 + u) ≤ u ∧ log (1 + u) / 4 ≤ log (1 + u / (4 * log (1 + u))) := by
   have hu1 : (0 : ℝ) < 1 + u := by linarith
@@ -155,6 +173,7 @@ private lemma four_mul_log_and_quarter_log_of_gt {u : ℝ} (hu : 80 < u) :
   linarith [log_le_log (by linarith) (show w ≤ 1 + u / (4 * log (1 + u)) by
     rw [← sub_le_iff_le_add', le_div_iff₀ (by positivity)]
     nlinarith [sq_nonneg (w - 3), sq_nonneg w])]
+
 private lemma sq_div_add_le_div_mul_log {V a t : ℝ} (hV : 0 < V) (ha : 0 < a) (ht : 0 ≤ t) :
     t ^ 2 / (V + a * t) ≤ (t / a) * log (1 + t * a / V) := by
   set x : ℝ := t * a / V; have h1x : 0 < 1 + x := by positivity
@@ -177,21 +196,25 @@ private lemma meas_finset_sup' {β ι : Type*} [MeasurableSpace β] (s : Finset 
   | cons a t _ ht ih =>
     simp_rw [Finset.sup'_cons ht]
     exact (hg a (Finset.mem_cons_self a t)).max (ih fun j hj ↦ hg j (Finset.mem_cons_of_mem hj))
+
 private lemma integrable_of_abs_le_const {β : Type*} [MeasurableSpace β] {ν : Measure β}
     [IsProbabilityMeasure ν] {g : β → ℝ} {C : ℝ} (hm : Measurable g) (hb : ∀ x, |g x| ≤ C) :
     Integrable g ν := Integrable.of_bound hm.aestronglyMeasurable C
   (ae_of_all ν fun x ↦ (Real.norm_eq_abs _).trans_le (hb x))
+
 private lemma integrable_finset_sup' {β ι : Type*} [MeasurableSpace β] {ν : Measure β}
     [IsProbabilityMeasure ν] (s : Finset ι) (hs : s.Nonempty) (g : ι → β → ℝ) {C : ℝ}
     (hm : ∀ j ∈ s, Measurable (g j)) (hb : ∀ j ∈ s, ∀ x, |g j x| ≤ C) :
     Integrable (fun x ↦ s.sup' hs fun j ↦ g j x) ν :=
   integrable_of_abs_le_const (meas_finset_sup' s hs g hm) fun x ↦ by
     obtain ⟨j₀, hj₀, hsup⟩ := s.exists_mem_eq_sup' hs fun j ↦ g j x; rw [hsup]; exact hb j₀ hj₀ x
+
 private lemma sup'_sum_nonneg {n : ℕ} {S ι : Type*} (s : Finset ι) (hs : s.Nonempty)
     {g : ι → S → ℝ} (hnn : ∀ j ∈ s, ∀ y, 0 ≤ g j y) (x : Fin n → S) :
     0 ≤ s.sup' hs fun j ↦ ∑ i, g j (x i) := by
   obtain ⟨j₀, hj₀, hsup⟩ := s.exists_mem_eq_sup' hs fun j ↦ ∑ i, g j (x i)
   rw [hsup]; exact Finset.sum_nonneg fun _ _ ↦ hnn j₀ hj₀ _
+
 private lemma sup'_sum_meas_bdd {n : ℕ} {S ι : Type*} [MeasurableSpace S] (s : Finset ι)
     (hs : s.Nonempty) {g : ι → S → ℝ} {B : ℝ} (hm : ∀ j ∈ s, Measurable (g j))
     (hb : ∀ j ∈ s, ∀ y, |g j y| ≤ B) :
@@ -202,12 +225,14 @@ private lemma sup'_sum_meas_bdd {n : ℕ} {S ι : Type*} [MeasurableSpace S] (s 
     obtain ⟨j₀, hj₀, hsup⟩ := s.exists_mem_eq_sup' hs fun j ↦ ∑ i, g j (x i); rw [hsup]
     exact (Finset.abs_sum_le_sum_abs _ _).trans <|
       (Finset.sum_le_sum (g := fun _ : Fin n ↦ B) fun i _ ↦ hb j₀ hj₀ (x i)).trans_eq (by simp)⟩
+
 private lemma sup'_sum_nn_meas_bdd {n : ℕ} {S ι : Type*} [MeasurableSpace S] (s : Finset ι)
     (hs : s.Nonempty) {g : ι → S → ℝ} {B : ℝ} (hm : ∀ j ∈ s, Measurable (g j))
     (hnn : ∀ j ∈ s, ∀ y, 0 ≤ g j y) (hle : ∀ j ∈ s, ∀ y, g j y ≤ B) :
     Measurable (fun x : Fin n → S ↦ s.sup' hs fun j ↦ ∑ i, g j (x i)) ∧
       ∀ x : Fin n → S, |s.sup' hs fun j ↦ ∑ i, g j (x i)| ≤ n * B :=
   sup'_sum_meas_bdd s hs hm fun j hj y ↦ by rw [abs_of_nonneg (hnn j hj y)]; exact hle j hj y
+
 private lemma sum_abs_sq_bdd {n : ℕ} {S ι : Type*} [Nonempty ι] {f : ι → S → ℝ} {a : ℝ}
     (hf : ∀ j y, |f j y| ≤ a) (x : Fin n → S) :
     (BddAbove (range fun j : ι ↦ ∑ i, f j (x i)) ∧
@@ -232,6 +257,7 @@ private lemma sum_abs_sq_bdd {n : ℕ} {S ι : Type*} [Nonempty ι] {f : ι → 
       ciSup_le fun j ↦ (le_abs_self _).trans (habs j)⟩,
     ⟨le_ciSup_of_le hb2 j₀ (abs_nonneg _), ciSup_le habs⟩,
     ⟨le_ciSup_of_le hb3 j₀ (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _), ciSup_le hsq⟩⟩
+
 private lemma tendsto_finset_sup'_iSup {ι : Type*} [DecidableEq ι] [Nonempty ι] (u : ℕ → ι)
     (hu : Function.Surjective u) (φ : ι → ℝ) (hb : BddAbove (range φ)) :
     Tendsto (fun m : ℕ ↦ ((Finset.range (m + 1)).image u).sup'
@@ -242,26 +268,32 @@ private lemma tendsto_finset_sup'_iSup {ι : Type*} [DecidableEq ι] [Nonempty �
      fun _ hb_up ↦ ciSup_le fun j ↦ by
       obtain ⟨k, rfl⟩ := hu j; exact (Finset.le_sup' φ (Finset.mem_image_of_mem u
         (Finset.mem_range.mpr (Nat.lt_succ_self k)))).trans (hb_up ⟨k, rfl⟩)⟩
+
 private lemma integral_comp_mp {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} {ν : Measure β} {φ : α → β} (hmp : MeasurePreserving φ μ ν)
     {g : β → ℝ} (hg : Measurable g) : ∫ a, g (φ a) ∂μ = ∫ b, g b ∂ν := by
   rw [← hmp.map_eq, integral_map hmp.measurable.aemeasurable hg.aestronglyMeasurable]
+
 private lemma measurePreserving_pi_of_iIndepFun {n : ℕ} {Ω S : Type*} [MeasurableSpace Ω]
     [MeasurableSpace S] {μ : Measure Ω} {X : Fin n → Ω → S}
     (hX_meas : ∀ i, Measurable (X i)) (hX_indep : iIndepFun X μ) :
     MeasurePreserving (fun ω i ↦ X i ω) μ (Measure.pi fun i ↦ μ.map (X i)) :=
   ⟨measurable_pi_iff.mpr hX_meas, hX_indep.map_fun_eq_pi_map fun i ↦ (hX_meas i).aemeasurable⟩
+
 private lemma integrable_expect {α β : Type*} [Fintype α] [MeasurableSpace β] {ν : Measure β}
     {g : α → β → ℝ} (hg : ∀ a, Integrable (g a) ν) : Integrable (fun x ↦ 𝔼 a, g a x) ν := by
   simp_rw [Fintype.expect_eq_sum_div_card]
   exact (integrable_finsetSum _ fun a _ ↦ hg a).div_const _
+
 private lemma integral_expect_eq {α β : Type*} [Fintype α] [MeasurableSpace β] {ν : Measure β}
     {g : α → β → ℝ} (hg : ∀ a, Integrable (g a) ν) :
     (𝔼 a, ∫ x, g a x ∂ν) = ∫ x, (𝔼 a, g a x) ∂ν := by
   simp_rw [Fintype.expect_eq_sum_div_card]; rw [← integral_finsetSum _ fun a _ ↦ hg a, integral_div]
+
 private def heteroSwap {n : ℕ} {S : Type*} (ε : Fin n → ℤˣ)
     (p : (Fin n → S) × (Fin n → S)) : (Fin n → S) × (Fin n → S) :=
   (fun i ↦ if ε i = 1 then p.1 i else p.2 i, fun i ↦ if ε i = 1 then p.2 i else p.1 i)
+
 private lemma measurePreserving_heteroSwap {n : ℕ} {S : Type*} [MeasurableSpace S]
     (P : Fin n → Measure S) [∀ i, IsProbabilityMeasure (P i)] (ε : Fin n → ℤˣ) :
     MeasurePreserving (heteroSwap (S := S) ε)
@@ -311,6 +343,7 @@ private lemma integrable_rad_sq (hf_meas : ∀ j ∈ s, Measurable (f j))
     (Finset.sum_le_sum (g := fun _ : Fin n ↦ a ^ 2) fun i _ ↦ by
       rw [abs_mul, units_abs_one, one_mul, abs_of_nonneg (sq_nonneg _)]
       exact sq_le_sq_of_abs_le (hf_bdd j hj (x i))).trans_eq (by simp)
+
 private lemma sum_sub_integral_le_prod {B : ℝ} {g : ι → S → ℝ} (hg_m : ∀ j ∈ s, Measurable (g j))
     (hg_b : ∀ j ∈ s, ∀ y, |g j y| ≤ B) (x : Fin n → S) {j : ι} (hj : j ∈ s)
     {D : (Fin n → S) → ℝ} (hD_int : Integrable D (Measure.pi P))
@@ -326,6 +359,7 @@ private lemma sum_sub_integral_le_prod {B : ℝ} {g : ι → S → ℝ} (hg_m : 
     rw [integral_sub (integrable_const _) (hfi i), integral_const, probReal_univ, smul_eq_mul,
       one_mul, integral_comp_mp (measurePreserving_eval P i) (hg_m j hj)]]
   exact integral_mono (integrable_finsetSum _ fun i _ ↦ hsub i) hD_int hD_le
+
 private lemma symmetrize_sq_finset_pi (hf_meas : ∀ j ∈ s, Measurable (f j))
     (hf_bdd : ∀ j ∈ s, ∀ y, |f j y| ≤ a) :
     ∫ x, s.sup' hs (fun j ↦ ∑ i, (f j (x i)) ^ 2) ∂Measure.pi P ≤
@@ -393,6 +427,7 @@ private lemma symmetrize_sq_finset_pi (hf_meas : ∀ j ∈ s, Measurable (f j))
       𝔼 ε : Fin n → ℤˣ, ∫ x, rad2 ε x ∂ν :=
     Fintype.expect_equiv (Equiv.neg (Fin n → ℤˣ)) _ (fun ε ↦ ∫ x, rad2 ε x ∂ν) fun _ ↦ rfl
   rw [Finset.expect_add_distrib, hneg_eq, integral_expect_eq hrad2_int] at havg; linarith
+
 private lemma ledoux_talagrand_finset_pi (hf_meas : ∀ j ∈ s, Measurable (f j)) (ha : 0 ≤ a)
     (hf_bdd : ∀ j ∈ s, ∀ y, |f j y| ≤ a) (hf_mean : ∀ j ∈ s, ∀ i, ∫ y, f j y ∂P i = 0) :
     ∫ x, s.sup' hs (fun j ↦ ∑ i, (f j (x i)) ^ 2) ∂Measure.pi P ≤
@@ -611,6 +646,7 @@ private lemma integrable_exp_mul_of_bdd (μ : Measure Ω) [IsProbabilityMeasure 
       rw [log_exp, abs_mul, abs_of_pos (exp_pos _)]
       exact mul_le_mul (exp_le_exp.mpr ((le_abs_self _).trans (htg x))) (htg x)
         (abs_nonneg _) (exp_pos _).le⟩
+
 private lemma entropy_exp_mul_eq {g : Ω → ℝ} (s : ℝ) :
     μ.entropy (fun x ↦ exp (s * g x)) = s * (∫ x, g x * exp (s * g x) ∂μ) -
       (∫ x, exp (s * g x) ∂μ) * log (∫ x, exp (s * g x) ∂μ) := by
@@ -618,18 +654,21 @@ private lemma entropy_exp_mul_eq {g : Ω → ℝ} (s : ℝ) :
     s * ∫ x, g x * exp (s * g x) ∂μ by
       rw [← integral_const_mul]; exact integral_congr_ae (.of_forall fun _ ↦ by
         dsimp only; rw [log_exp]; ring)]
+
 private lemma hasDerivAt_log_mgf_of_bdd [IsProbabilityMeasure μ] {g : Ω → ℝ} {M : ℝ}
     (hg : Measurable g) (hM : ∀ x, |g x| ≤ M) (s : ℝ) :
     HasDerivAt (fun u ↦ log (∫ x, exp (u * g x) ∂μ))
       ((∫ x, g x * exp (s * g x) ∂μ) / ∫ x, exp (s * g x) ∂μ) s :=
   (hasDerivAt_mgf (by simp [integrableExpSet, fun t ↦ (integrable_exp_mul_of_bdd μ hg hM t).1])).log
     (integral_exp_pos (integrable_exp_mul_of_bdd μ hg hM s).1).ne'
+
 private lemma tendsto_log_mgf_div [IsProbabilityMeasure μ] {g : Ω → ℝ} {M : ℝ}
     (hg : Measurable g) (hM : ∀ x, |g x| ≤ M) :
     Tendsto (fun s ↦ log (∫ x, exp (s * g x) ∂μ) / s) (𝓝[>] 0) (𝓝 (∫ x, g x ∂μ)) :=
   ((hasDerivAt_iff_tendsto_slope.mp
       (by simpa using hasDerivAt_log_mgf_of_bdd (μ := μ) hg hM 0)).mono_left
     (nhdsWithin_mono 0 (s := Ioi 0) fun _ hu ↦ ne_of_gt hu)).congr fun _ ↦ by simp [slope_def_field]
+
 private lemma herbst_of_entropy_le [IsProbabilityMeasure μ] {g : Ω → ℝ} {M : ℝ}
     (hg : Measurable g) (hM : ∀ x, |g x| ≤ M) {t : ℝ} (ht : 0 < t) {F F' : ℝ → ℝ}
     (hF_cont : ContinuousAt F 0) (hF_deriv : ∀ s ∈ Ioc 0 t, HasDerivAt F (F' s) s)
@@ -660,6 +699,7 @@ private lemma herbst_of_entropy_le [IsProbabilityMeasure μ] {g : Ω → ℝ} {M
       filter_upwards [Ioo_mem_nhdsGT ht] with ε hε
       exact hΦ_mono ⟨hε.1, hε.2.le⟩ ⟨ht, le_rfl⟩ hε.2.le
   rw [mul_comm, ← div_le_iff₀ ht]; dsimp only [Φ] at hle; linarith
+
 private lemma measureReal_ge_le_of_log_mgf [IsProbabilityMeasure μ] {g : Ω → ℝ} {M : ℝ}
     (hg : Measurable g) (hM : ∀ x, |g x| ≤ M) {lam B u : ℝ} (hlam : 0 < lam)
     (hmgf : log (∫ x, exp (lam * g x) ∂μ) ≤ lam * ∫ x, g x ∂μ + B) :
@@ -680,6 +720,7 @@ private lemma entropyDefect_exp_eq (c x y : ℝ) :
       exp (c * x) * phiNeg (c * (x - y)) := by
   rw [entropyDefect_apply, log_exp, log_exp, phiNeg,
     show exp (c * y) = exp (c * x) * exp (-(c * (x - y))) by rw [← exp_add]; congr 1; ring]; ring
+
 private lemma selfBounding_entropy_le {n : ℕ} {S ι : Type*} [MeasurableSpace S]
     (P : Fin n → Measure S) [∀ i, IsProbabilityMeasure (P i)]
     {s : Finset ι} (hs : s.Nonempty) {g : ι → S → ℝ} {b : ℝ}
@@ -760,6 +801,7 @@ private lemma selfBounding_entropy_le {n : ℕ} {S ι : Type*} [MeasurableSpace 
         (mul_le_mul_of_nonneg_left (hsum_diff x)
           (mul_nonneg (div_nonneg (phiNeg_nonneg _) hb.le) (exp_pos _).le)).trans_eq
             (by ring)).trans_eq (integral_const_mul _ _)
+
 private lemma selfBounding_log_mgf_le {n : ℕ} {S ι : Type*} [MeasurableSpace S]
     (P : Fin n → Measure S) [∀ i, IsProbabilityMeasure (P i)]
     {s : Finset ι} (hs : s.Nonempty) {g : ι → S → ℝ} {b : ℝ}
@@ -817,6 +859,7 @@ private lemma selfBounding_log_mgf_le {n : ℕ} {S ι : Type*} [MeasurableSpace 
     filter_upwards [Ioo_mem_nhdsGT hθ] with ε hε; exact hG_anti hε.1 hθ hε.2.le
   dsimp only [G] at hle; rw [div_le_iff₀ (sub_pos.mpr (one_lt_exp_iff.mpr (by positivity)))] at hle
   rw [div_mul_eq_mul_div, le_div_iff₀ hb]; linarith
+
 private lemma selfBounding_tail_le {n : ℕ} {S ι : Type*} [MeasurableSpace S]
     (P : Fin n → Measure S) [∀ i, IsProbabilityMeasure (P i)]
     {s : Finset ι} (hs : s.Nonempty) {g : ι → S → ℝ} {b v u : ℝ}
@@ -851,6 +894,7 @@ private lemma selfBounding_tail_le {n : ℕ} {S ι : Type*} [MeasurableSpace S]
       (show 0 ≤ v / b by positivity),
     show v / b * (u / v * log (1 + u / v) / 2) = u / (2 * b) * log (1 + u / v) by
       field_simp [hb.ne', hv.ne']]
+
 private lemma abs_exp_sub_mul_le {c M x y : ℝ} (hx : |x| ≤ M) (hy : |y| ≤ M) :
     |(exp (c * x) - exp (c * y)) * (c * (x - y))| ≤ 4 * exp (|c| * M) * (|c| * M) := by
   have hcx : |c * x| ≤ |c| * M := by rw [abs_mul]; exact mul_le_mul_of_nonneg_left hx (abs_nonneg c)
@@ -862,6 +906,7 @@ private lemma abs_exp_sub_mul_le {c M x y : ℝ} (hx : |x| ≤ M) (hy : |y| ≤ 
   rw [abs_mul, mul_sub]; exact (mul_le_mul (b := 2 * exp (|c| * M)) (d := 2 * (|c| * M))
     (by linarith [abs_sub (exp (c * x)) (exp (c * y))])
     (by linarith [abs_sub (c * x) (c * y)]) (abs_nonneg _) (by positivity)).trans_eq (by ring)
+
 private lemma entropy_exp_le_integral_prod_lt {S : Type*} [MeasurableSpace S]
     (Q : Measure S) [IsProbabilityMeasure Q] {h : S → ℝ} {M : ℝ}
     (hh : Measurable h) (hM : ∀ y, |h y| ≤ M) (c : ℝ) :
@@ -931,11 +976,13 @@ private lemma entropy_exp_le_integral_prod_lt {S : Type*} [MeasurableSpace S]
       simp_rw [hK_split]; rw [integral_add hKpos_int hKpos_swap,
         integral_comp_mp hswap_mp hKpos_meas, two_mul]
   linarith
+
 private noncomputable def updateKernel {n : ℕ} {S : Type*} (Z : (Fin n → S) → ℝ) (c : ℝ)
     (i : Fin n) (x : Fin n → S) (y' : S) : ℝ :=
   if Z (Function.update x i y') < Z x then
     (exp (c * Z x) - exp (c * Z (Function.update x i y'))) *
       (c * (Z x - Z (Function.update x i y'))) else 0
+
 private lemma updateKernel_meas_bdd {n : ℕ} {S : Type*} [MeasurableSpace S]
     {Z : (Fin n → S) → ℝ} {M : ℝ} (hZ : Measurable Z) (hM : ∀ x, |Z x| ≤ M) (c : ℝ) (i : Fin n) :
     Measurable (fun q : (Fin n → S) × S ↦ updateKernel Z c i q.1 q.2) ∧
@@ -948,6 +995,7 @@ private lemma updateKernel_meas_bdd {n : ℕ} {S : Type*} [MeasurableSpace S]
   dsimp only [updateKernel]; split_ifs
   · exact abs_exp_sub_mul_le (hM x) (hM _)
   · rw [abs_zero]; have hM0 : 0 ≤ M := (abs_nonneg (Z x)).trans (hM x); positivity
+
 private lemma entropy_exp_pi_le_sum_update {n : ℕ} {S : Type*} [MeasurableSpace S]
     (P : Fin n → Measure S) [∀ i, IsProbabilityMeasure (P i)]
     {Z : (Fin n → S) → ℝ} {M : ℝ} (hZ : Measurable Z) (hM : ∀ x, |Z x| ≤ M) (c : ℝ) :
@@ -990,6 +1038,7 @@ private lemma sup'_sub_update_le {n : ℕ} {S ι : Type*} {s : Finset ι} (hs : 
     · intro k _ hki; simp [Function.update_of_ne hki]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   linarith [le_abs_self (f j₀ (x i)), neg_le_abs (f j₀ y')]
+
 private lemma talagrand_entropy_master_finset_pi {n : ℕ} {S ι : Type*} [MeasurableSpace S]
     (P : Fin n → Measure S) [∀ i, IsProbabilityMeasure (P i)]
     {s : Finset ι} (hs : s.Nonempty) {f q : ι → S → ℝ} {a c Q : ℝ}
@@ -1080,6 +1129,7 @@ private lemma talagrand_entropy_master_finset_pi {n : ℕ} {S ι : Type*} [Measu
     (2 * exp (2 * Q) + 2) * (∫ x, U x ∂ν) * ∫ x, exp (c * Z x) ∂ν
   linarith [mul_le_mul_of_nonneg_left hsb2
     (integral_nonneg (μ := ν) fun x ↦ (exp_pos (c * Z x)).le)]
+
 /-- Finite-class product-space upper-tail Talagrand Bennett inequality. -/
 theorem talagrand_upper_bennett_finset_pi {n : ℕ} {S ι : Type*} [MeasurableSpace S]
     (P : Fin n → Measure S) [∀ i, IsProbabilityMeasure (P i)]
@@ -1172,6 +1222,7 @@ theorem talagrand_upper_bennett_finset_pi {n : ℕ} {S ι : Type*} [MeasurableSp
       log_one_add_div_four_ge (show 0 ≤ t * a / V by positivity))
       (show 0 ≤ t / (16 * a) by positivity),
     show t / (16 * a) * (log (1 + t * a / V) / 4) = 1 / 64 * (t / a) * log (1 + t * a / V) by ring]
+
 /-- Finite-class product-space lower-tail Talagrand Bernstein inequality. -/
 theorem talagrand_lower_bernstein_finset_pi {n : ℕ} {S ι : Type*} [MeasurableSpace S]
     (P : Fin n → Measure S) [∀ i, IsProbabilityMeasure (P i)]
@@ -1266,6 +1317,7 @@ theorem talagrand_lower_bernstein_finset_pi {n : ℕ} {S ι : Type*} [Measurable
     (show (64 * V + 8 * a * t) ^ 2 ≤ (32 * V + 8 * a * t) * (128 * (V + a * t)) by
       nlinarith [sq_nonneg V, sq_nonneg (a * t), show 0 ≤ V * (a * t) by positivity])
     (sq_nonneg t)).trans_eq' (by ring) |>.trans_eq (by ring)
+
 /-- Finite-class product-space lower-tail Talagrand Bennett inequality. -/
 theorem talagrand_lower_bennett_finset_pi {n : ℕ} {S ι : Type*} [MeasurableSpace S]
     (P : Fin n → Measure S) [∀ i, IsProbabilityMeasure (P i)]

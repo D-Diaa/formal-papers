@@ -86,6 +86,7 @@ def phiAdj (G : SimpleGraph V) (H : SimpleGraph W) (f g : DigitalMap G H) : Prop
 
 theorem phiAdj_def (G : SimpleGraph V) (H : SimpleGraph W) (f g : DigitalMap G H) :
     phiAdj G H f g = (f ≠ g ∧ ∀ x : V, H.AdjOrEq (f x) (g x)) := rfl
+
 @[simp, grind =] theorem phiAdj_iff {G : SimpleGraph V} {H : SimpleGraph W}
     {f g : DigitalMap G H} :
     phiAdj G H f g ↔ f ≠ g ∧ ∀ x : V, H.AdjOrEq (f x) (g x) := Iff.rfl
@@ -108,6 +109,7 @@ theorem phiGraph_def (G : SimpleGraph V) (H : SimpleGraph W) :
       { Adj := phiAdj G H
         symm.symm := fun _ _ h ↦ phiAdj_symm h
         loopless.irrefl := fun f h ↦ phiAdj_irrefl G H f h } := rfl
+
 @[simp, grind =] theorem phiGraph_adj {G : SimpleGraph V} {H : SimpleGraph W}
     {f g : DigitalMap G H} : (phiGraph G H).Adj f g ↔ phiAdj G H f g := Iff.rfl
 
@@ -132,6 +134,7 @@ def psiAdj (G : SimpleGraph V) (H : SimpleGraph W) (f g : DigitalMap G H) : Prop
 
 theorem psiAdj_def (G : SimpleGraph V) (H : SimpleGraph W) (f g : DigitalMap G H) :
     psiAdj G H f g = (f ≠ g ∧ ∀ x₀ x₁ : V, G.AdjOrEq x₀ x₁ → H.AdjOrEq (f x₀) (g x₁)) := rfl
+
 @[simp, grind =] theorem psiAdj_iff {G : SimpleGraph V} {H : SimpleGraph W}
     {f g : DigitalMap G H} :
     psiAdj G H f g ↔ f ≠ g ∧ ∀ x₀ x₁ : V, G.AdjOrEq x₀ x₁ → H.AdjOrEq (f x₀) (g x₁) := Iff.rfl
@@ -154,6 +157,7 @@ theorem psiGraph_def (G : SimpleGraph V) (H : SimpleGraph W) :
       { Adj := psiAdj G H
         symm.symm := fun _ _ h ↦ psiAdj_symm h
         loopless.irrefl := fun f h ↦ psiAdj_irrefl G H f h } := rfl
+
 @[simp, grind =] theorem psiGraph_adj {G : SimpleGraph V} {H : SimpleGraph W}
     {f g : DigitalMap G H} : (psiGraph G H).Adj f g ↔ psiAdj G H f g := Iff.rfl
 
@@ -203,6 +207,7 @@ def Iso.phiGraph {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
 @[simp] theorem Iso.phiGraph_apply {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂} (eG : G₁ ≃g G₂) (eH : H₁ ≃g H₂)
     (f : DigitalMap G₁ H₁) (y : V₂) : eG.phiGraph eH f y = eH (f (eG.symm y)) := rfl
+
 @[simp] theorem Iso.phiGraph_symm_apply {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂} (eG : G₁ ≃g G₂) (eH : H₁ ≃g H₂)
     (g : DigitalMap G₂ H₂) (x : V₁) : (eG.phiGraph eH).symm g x = eH.symm (g (eG x)) := rfl
@@ -320,6 +325,7 @@ def phiGraphInduceIso (G : SimpleGraph V) (H : SimpleGraph W) (Y : Set W) :
 @[simp] theorem phiGraphInduceIso_apply_coe (G : SimpleGraph V) (H : SimpleGraph W) (Y : Set W)
     (f : DigitalMap G (H.induce Y)) :
     (phiGraphInduceIso G H Y f).1 = (DigitalMap.subtypeVal H Y).comp f := rfl
+
 @[simp] theorem phiGraphInduceIso_symm_apply_apply (G : SimpleGraph V) (H : SimpleGraph W)
     (Y : Set W) (g : { f : DigitalMap G H | Set.range f ⊆ Y }) (x : V) :
     (phiGraphInduceIso G H Y).symm g x = ⟨g.1 x, g.2 ⟨x, rfl⟩⟩ := rfl
@@ -357,10 +363,13 @@ def postcompPhi (G : SimpleGraph U) (f : DigitalMap H K) :
 
 @[simp] theorem postcompPhi_apply (G : SimpleGraph U) (f : DigitalMap H K) (F : DigitalMap G H) :
     f.postcompPhi G F = f.comp F := rfl
+
 @[simp] theorem postcompPhi_id (G : SimpleGraph U) (H : SimpleGraph V) :
     (DigitalMap.id H).postcompPhi G = DigitalMap.id (phiGraph G H) := by ext F x; rfl
+
 @[simp] theorem postcompPhi_comp (G : SimpleGraph U) (g : DigitalMap K L) (f : DigitalMap H K) :
     (g.comp f).postcompPhi G = (g.postcompPhi G).comp (f.postcompPhi G) := by ext F x; rfl
+
 @[simp] theorem postcompPhi_const (G : SimpleGraph U) (H : SimpleGraph V) (K : SimpleGraph W)
     (w : W) : (DigitalMap.const H K w).postcompPhi G =
       DigitalMap.const (phiGraph G H) (phiGraph G K) (DigitalMap.const G K w) := by ext F x; rfl
@@ -373,12 +382,16 @@ def precompPhi (K : SimpleGraph W) (f : DigitalMap G H) :
 
 @[simp] theorem precompPhi_apply (K : SimpleGraph W) (f : DigitalMap G H) (F : DigitalMap H K) :
     f.precompPhi K F = F.comp f := rfl
+
 @[simp] theorem precompPhi_id (G : SimpleGraph U) (K : SimpleGraph W) :
     (DigitalMap.id G).precompPhi K = DigitalMap.id (phiGraph G K) := by ext F x; rfl
+
 @[simp] theorem precompPhi_comp (L : SimpleGraph Z) (g : DigitalMap H K) (f : DigitalMap G H) :
     (g.comp f).precompPhi L = (f.precompPhi L).comp (g.precompPhi L) := by ext F x; rfl
+
 @[simp] theorem const_comp (K : SimpleGraph W) (f : DigitalMap G H) (w : W) :
     (DigitalMap.const H K w).comp f = DigitalMap.const G K w := by ext x; rfl
+
 /-- Evaluating `precompPhi` on a constant digital map yields a constant digital map. -/
 theorem precompPhi_const (K : SimpleGraph W) (f : DigitalMap G H) (w : W) :
     f.precompPhi K (DigitalMap.const H K w) = DigitalMap.const G K w := const_comp K f w
@@ -813,16 +826,19 @@ theorem phiGraph_vs_psiGraph_pathGraph_three_witness :
   exact ⟨hphi, hpsi, lt_of_le_of_ne (psiGraph_le_phiGraph _ _) fun hEq ↦ hpsi (hEq ▸ hphi)⟩
 
 private def c4Adj (i j : Fin 4) : Prop := (i.1 + 1) % 4 = j.1 ∨ (j.1 + 1) % 4 = i.1
+
 private instance : DecidableRel c4Adj := fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
 private def c4Graph : SimpleGraph (Fin 4) where
   Adj := c4Adj; symm.symm _ _ h := h.symm
   loopless.irrefl i h := by fin_cases i <;> exact absurd h (by decide)
+
 private instance : DecidableRel c4Graph.Adj := inferInstanceAs (DecidableRel c4Adj)
 
 private def c4LeafAdj (i j : Fin 5) : Prop :=
   (i.1 < 4 ∧ j.1 < 4 ∧ ((i.1 + 1) % 4 = j.1 ∨ (j.1 + 1) % 4 = i.1)) ∨
     (i = 0 ∧ j = 4) ∨ (i = 4 ∧ j = 0)
+
 private instance : DecidableRel c4LeafAdj := fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
 private def c4LeafGraph : SimpleGraph (Fin 5) where
@@ -833,6 +849,7 @@ private def c4LeafGraph : SimpleGraph (Fin 5) where
     · exact Or.inr (Or.inr ⟨rfl, rfl⟩)
     · exact Or.inr (Or.inl ⟨rfl, rfl⟩)
   loopless.irrefl i h := by fin_cases i <;> exact absurd h (by decide)
+
 private instance : DecidableRel c4LeafGraph.Adj := inferInstanceAs (DecidableRel c4LeafAdj)
 
 private def c4Retract : DigitalMap c4LeafGraph c4Graph where
@@ -970,8 +987,10 @@ private lemma not_c4Leaf_endoPhi_strongEquiv :
   exact Bool.false_ne_true (congrArg Prod.snd (hι hγ₀))
 
 private def z2Pt (a b : ℤ) : Fin 2 → ℤ := fun i ↦ if i = 0 then a else b
+
 private def c4GridPt : Fin 4 → (Fin 2 → ℤ)
   | 0 => z2Pt 0 0 | 1 => z2Pt 1 0 | 2 => z2Pt 1 1 | 3 => z2Pt 0 1
+
 private def c4LeafGridPt : Fin 5 → (Fin 2 → ℤ)
   | 0 => z2Pt 0 0 | 1 => z2Pt 1 0 | 2 => z2Pt 1 1 | 3 => z2Pt 0 1 | 4 => z2Pt (-1) 0
 

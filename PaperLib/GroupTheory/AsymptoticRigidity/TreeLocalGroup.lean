@@ -101,15 +101,20 @@ instance : Group (AltTreeGroup X) where
   inv_mul_cancel a := toIso_injective (inv_mul_cancel a.toIso)
 
 @[simp] lemma toIso_one : (1 : AltTreeGroup X).toIso = 1 := rfl
+
 @[simp] lemma toIso_mul (g₁ g₂ : AltTreeGroup X) :
     (g₁ * g₂).toIso = g₁.toIso * g₂.toIso := rfl
+
 @[simp] lemma toIso_inv (g : AltTreeGroup X) : g⁻¹.toIso = g.toIso⁻¹ := rfl
 
 @[simp] lemma one_apply (u : FreeGroup X) : (1 : AltTreeGroup X) u = u := rfl
+
 @[simp] lemma mul_apply (g₁ g₂ : AltTreeGroup X) (u : FreeGroup X) :
     (g₁ * g₂) u = g₁ (g₂ u) := rfl
+
 lemma inv_apply_apply (g : AltTreeGroup X) (u : FreeGroup X) : g⁻¹ (g u) = u :=
   g.toIso.symm_apply_apply u
+
 lemma apply_inv_apply (g : AltTreeGroup X) (u : FreeGroup X) : g (g⁻¹ u) = u :=
   g.toIso.apply_symm_apply u
 

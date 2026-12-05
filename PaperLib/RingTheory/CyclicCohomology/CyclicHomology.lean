@@ -213,12 +213,16 @@ section BinaryTensors
 
 private theorem update_vec2_0 {α : Type*} (a b x : α) :
     Function.update ![a, b] 0 x = ![x, b] := by ext i; fin_cases i <;> rfl
+
 private theorem update_vec2_1 {α : Type*} (a b x : α) :
     Function.update ![a, b] 1 x = ![a, x] := by ext i; fin_cases i <;> rfl
+
 private theorem update_vec3_0 {α : Type*} (a b c x : α) :
     Function.update ![a, b, c] 0 x = ![x, b, c] := by ext i; fin_cases i <;> rfl
+
 private theorem update_vec3_1 {α : Type*} (a b c x : α) :
     Function.update ![a, b, c] 1 x = ![a, x, c] := by ext i; fin_cases i <;> rfl
+
 private theorem update_vec3_2 {α : Type*} (a b c x : α) :
     Function.update ![a, b, c] 2 x = ![a, b, x] := by ext i; fin_cases i <;> rfl
 

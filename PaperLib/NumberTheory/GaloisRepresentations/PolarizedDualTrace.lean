@@ -1408,30 +1408,39 @@ end ProducersAndCounterexamples
 /-- Concrete identity involution on `Equiv.Perm (Fin 3)`. -/
 def permThreeIdInvolution : GroupInvolution (Equiv.Perm (Fin 3)) :=
   idInvolution (Equiv.Perm (Fin 3))
+
 /-- Concrete factor-swap involution on `Multiplicative ℤ × Multiplicative ℤ`. -/
 def intPairSwapInvolution : GroupInvolution (Multiplicative ℤ × Multiplicative ℤ) :=
   swapInvolution (Multiplicative ℤ)
+
 /-- Trivial `ℤ`-valued polarized multiplier on `Equiv.Perm (Fin 3)`. -/
 def permThreeTrivialMultiplier : PolarizedMultiplier permThreeIdInvolution ℤ :=
   trivialPolarizedMultiplier permThreeIdInvolution ℤ
+
 /-- Norm-square `ℚ`-valued polarized multiplier attached to `doublingChar` on `Multiplicative ℤ`. -/
 def intDoublingNormMultiplier : PolarizedMultiplier (idInvolution (Multiplicative ℤ)) ℚ :=
   normPolarizedMultiplier (idInvolution (Multiplicative ℤ)) doublingChar
+
 /-- Concrete integral symplectic rank-two unipotent shear representation on `Multiplicative ℤ`. -/
 def intShearSymplecticRep : PolarizedMatrixRep 2 (Multiplicative ℤ) ℤ :=
   unipotentShearSymplecticRep ℤ
+
 /-- Concrete rational hyperbolic swap rank-two representation attached to `doublingChar`. -/
 def ratDoublingSwapHyperbolicRep :
     PolarizedMatrixRep 2 (Multiplicative ℤ × Multiplicative ℤ) ℚ :=
   hyperbolicSwapRankTwo doublingChar
+
 /-- Polarized trace function of `intShearSymplecticRep` over `ℤ`. -/
 def intShearPolarizedTrace : PolarizedTraceFunction (Multiplicative ℤ) ℤ :=
   intShearSymplecticRep.toPolarizedTraceFunction
+
 /-- Polarized swap-pair trace function attached to `doublingChar` over `ℚ`. -/
 def ratDoublingSwapTrace : PolarizedTraceFunction (Multiplicative ℤ × Multiplicative ℤ) ℚ :=
   swapPairPolarizedTrace doublingChar
+
 /-- Weight-two elliptic regular polarized weight tuple `(1, 0)`. -/
 def ellipticWeightTwo : PolarizedWeights 2 := rankTwoEllipticWeight 2 (by decide)
+
 /-- Rank-three step-two regular polarized weight tuple `(2, 0, -2)` of purity `0`. -/
 def arithmeticThreeStepTwoWeight : PolarizedWeights 3 :=
   arithmeticProgressionWeight 3 2 (by decide) (-2)

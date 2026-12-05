@@ -60,11 +60,14 @@ def IsColimit {X : Type*} (d : X → X → ℝ≥0∞) (φ : X → ℝ≥0∞) (
 
 lemma isColimit_def (d : X → X → ℝ≥0∞) (φ : X → ℝ≥0∞) (a : X) :
     IsColimit d φ a = (∀ y : X, d a y = rhoDist X φ (fun z ↦ d z y)) := rfl
+
 @[simp, grind =] lemma isColimit_iff {d : X → X → ℝ≥0∞} {φ : X → ℝ≥0∞} {a : X} :
     IsColimit d φ a ↔ ∀ y : X, d a y = rhoDist X φ (fun z ↦ d z y) := Iff.rfl
+
 lemma isColimit_iff_yonedaMap {d : X → X → ℝ≥0∞} {φ : X → ℝ≥0∞} {a : X} :
     IsColimit d φ a ↔ ∀ y : X, d a y = rhoDist X φ (yonedaMap d y) := by
   simp only [isColimit_iff, yonedaMap_def]
+
 lemma IsColimit.eq_rhoDist {d : X → X → ℝ≥0∞} {φ : X → ℝ≥0∞} {a : X}
     (ha : IsColimit d φ a) (y : X) : d a y = rhoDist X φ (fun z ↦ d z y) := ha y
 
@@ -111,16 +114,21 @@ def IsLimit {X : Type*} (d : X → X → ℝ≥0∞) (ψ : X → ℝ≥0∞) (a 
 
 lemma isLimit_def (d : X → X → ℝ≥0∞) (ψ : X → ℝ≥0∞) (a : X) :
     IsLimit d ψ a = IsColimit (lawvereOp d) ψ a := rfl
+
 lemma isLimit_iff_isColimit_lawvereOp {d : X → X → ℝ≥0∞} {ψ : X → ℝ≥0∞} {a : X} :
     IsLimit d ψ a ↔ IsColimit (lawvereOp d) ψ a := Iff.rfl
+
 lemma isColimit_lawvereOp_iff {d : X → X → ℝ≥0∞} {ψ : X → ℝ≥0∞} {a : X} :
     IsColimit (lawvereOp d) ψ a ↔ IsLimit d ψ a := Iff.rfl
+
 lemma isLimit_lawvereOp_iff {d : X → X → ℝ≥0∞} {φ : X → ℝ≥0∞} {a : X} :
     IsLimit (lawvereOp d) φ a ↔ IsColimit d φ a := by
   rw [isLimit_iff_isColimit_lawvereOp, lawvereOp_lawvereOp]
+
 @[simp, grind =] lemma isLimit_iff {d : X → X → ℝ≥0∞} {ψ : X → ℝ≥0∞} {a : X} :
     IsLimit d ψ a ↔ ∀ y : X, d y a = rhoDist X ψ (fun z ↦ d y z) := by
   simp only [isLimit_iff_isColimit_lawvereOp, isColimit_iff, lawvereOp_apply]
+
 lemma IsLimit.eq_rhoDist {d : X → X → ℝ≥0∞} {ψ : X → ℝ≥0∞} {a : X}
     (ha : IsLimit d ψ a) (y : X) : d y a = rhoDist X ψ (fun z ↦ d y z) := isLimit_iff.mp ha y
 
@@ -167,6 +175,7 @@ def IsCocomplete {X : Type*} (d : X → X → ℝ≥0∞) : Prop :=
 
 lemma isCocomplete_def (d : X → X → ℝ≥0∞) :
     IsCocomplete d = (∀ φ : X → ℝ≥0∞, IsWeight d φ → ∃ a : X, IsColimit d φ a) := rfl
+
 @[simp, grind =] lemma isCocomplete_iff {d : X → X → ℝ≥0∞} :
     IsCocomplete d ↔ ∀ φ : X → ℝ≥0∞, IsWeight d φ → ∃ a : X, IsColimit d φ a := Iff.rfl
 
@@ -182,6 +191,7 @@ def IsComplete {X : Type*} (d : X → X → ℝ≥0∞) : Prop :=
 
 lemma isComplete_def (d : X → X → ℝ≥0∞) :
     IsComplete d = (∀ ψ : X → ℝ≥0∞, IsCoweight d ψ → ∃ a : X, IsLimit d ψ a) := rfl
+
 @[simp, grind =] lemma isComplete_iff {d : X → X → ℝ≥0∞} :
     IsComplete d ↔ ∀ ψ : X → ℝ≥0∞, IsCoweight d ψ → ∃ a : X, IsLimit d ψ a := Iff.rfl
 
@@ -246,12 +256,16 @@ def IsTensor {X : Type*} (d : X → X → ℝ≥0∞) (r : ℝ≥0∞) (x t : X)
 
 lemma isTensor_def (d : X → X → ℝ≥0∞) (r : ℝ≥0∞) (x t : X) :
     IsTensor d r x t = (∀ y : X, d t y = d x y - r) := rfl
+
 @[simp, grind =] lemma isTensor_iff {d : X → X → ℝ≥0∞} {r : ℝ≥0∞} {x t : X} :
     IsTensor d r x t ↔ ∀ y : X, d t y = d x y - r := Iff.rfl
+
 lemma IsTensor.eq_sub {d : X → X → ℝ≥0∞} {r : ℝ≥0∞} {x t : X} (ht : IsTensor d r x t) (y : X) :
     d t y = d x y - r := ht y
+
 lemma IsTensor.le_iff {d : X → X → ℝ≥0∞} {r : ℝ≥0∞} {x t : X} (ht : IsTensor d r x t)
     (y : X) (s : ℝ≥0∞) : d t y ≤ s ↔ d x y ≤ r + s := by rw [ht y, tsub_le_iff_left]
+
 lemma IsTensor.specializationLE_iff {d : X → X → ℝ≥0∞} {r : ℝ≥0∞} {x t : X}
     (ht : IsTensor d r x t) (y : X) : specializationLE d t y ↔ d x y ≤ r := by
   rw [LawvereMetric.specializationLE_iff, ht y, tsub_eq_zero_iff_le]
@@ -299,6 +313,7 @@ def IsTensored {X : Type*} (d : X → X → ℝ≥0∞) : Prop :=
 
 lemma isTensored_def (d : X → X → ℝ≥0∞) :
     IsTensored d = (∀ (r : ℝ≥0∞) (x : X), ∃ t : X, IsTensor d r x t) := rfl
+
 @[simp, grind =] lemma isTensored_iff {d : X → X → ℝ≥0∞} :
     IsTensored d ↔ ∀ (r : ℝ≥0∞) (x : X), ∃ t : X, IsTensor d r x t := Iff.rfl
 
@@ -309,21 +324,28 @@ def IsCotensor {X : Type*} (d : X → X → ℝ≥0∞) (r : ℝ≥0∞) (x t : 
 
 lemma isCotensor_def (d : X → X → ℝ≥0∞) (r : ℝ≥0∞) (x t : X) :
     IsCotensor d r x t = (∀ y : X, d y t = d y x - r) := rfl
+
 @[simp, grind =] lemma isCotensor_iff {d : X → X → ℝ≥0∞} {r : ℝ≥0∞} {x t : X} :
     IsCotensor d r x t ↔ ∀ y : X, d y t = d y x - r := Iff.rfl
+
 lemma isCotensor_iff_isTensor_lawvereOp {d : X → X → ℝ≥0∞} {r : ℝ≥0∞} {x t : X} :
     IsCotensor d r x t ↔ IsTensor (lawvereOp d) r x t := by
   simp only [isCotensor_iff, isTensor_iff, lawvereOp_apply]
+
 lemma isTensor_lawvereOp_iff {d : X → X → ℝ≥0∞} {r : ℝ≥0∞} {x t : X} :
     IsTensor (lawvereOp d) r x t ↔ IsCotensor d r x t := isCotensor_iff_isTensor_lawvereOp.symm
+
 lemma isCotensor_lawvereOp_iff {d : X → X → ℝ≥0∞} {r : ℝ≥0∞} {x t : X} :
     IsCotensor (lawvereOp d) r x t ↔ IsTensor d r x t := by
   rw [isCotensor_iff_isTensor_lawvereOp, lawvereOp_lawvereOp]
+
 lemma IsCotensor.eq_sub {d : X → X → ℝ≥0∞} {r : ℝ≥0∞} {x t : X} (ht : IsCotensor d r x t)
     (y : X) : d y t = d y x - r := ht y
+
 lemma IsCotensor.le_iff {d : X → X → ℝ≥0∞} {r : ℝ≥0∞} {x t : X} (ht : IsCotensor d r x t)
     (y : X) (s : ℝ≥0∞) : d y t ≤ s ↔ d y x ≤ r + s :=
   (isCotensor_iff_isTensor_lawvereOp.mp ht).le_iff y s
+
 lemma IsCotensor.specializationLE_iff {d : X → X → ℝ≥0∞} {r : ℝ≥0∞} {x t : X}
     (ht : IsCotensor d r x t) (y : X) : specializationLE d y t ↔ d y x ≤ r :=
   (specializationLE_lawvereOp_iff.symm).trans
@@ -373,13 +395,17 @@ def IsCotensored {X : Type*} (d : X → X → ℝ≥0∞) : Prop :=
 
 lemma isCotensored_def (d : X → X → ℝ≥0∞) :
     IsCotensored d = (∀ (r : ℝ≥0∞) (x : X), ∃ t : X, IsCotensor d r x t) := rfl
+
 @[simp, grind =] lemma isCotensored_iff {d : X → X → ℝ≥0∞} :
     IsCotensored d ↔ ∀ (r : ℝ≥0∞) (x : X), ∃ t : X, IsCotensor d r x t := Iff.rfl
+
 lemma isCotensored_iff_isTensored_lawvereOp {d : X → X → ℝ≥0∞} :
     IsCotensored d ↔ IsTensored (lawvereOp d) := by
   simp only [isCotensored_iff, isTensored_iff, isCotensor_iff_isTensor_lawvereOp]
+
 lemma isTensored_lawvereOp_iff {d : X → X → ℝ≥0∞} :
     IsTensored (lawvereOp d) ↔ IsCotensored d := isCotensored_iff_isTensored_lawvereOp.symm
+
 lemma isCotensored_lawvereOp_iff {d : X → X → ℝ≥0∞} :
     IsCotensored (lawvereOp d) ↔ IsTensored d := by
   rw [isCotensored_iff_isTensored_lawvereOp, lawvereOp_lawvereOp]
@@ -723,15 +749,19 @@ theorem isCocomplete_subtype_rhoDist_of_iSup {X : Type u} {P : (X → ℝ≥0∞
 /-- In `(ℝ≥0∞, lawvereLeft)`, `r + a` is the tensor of `r` with `a`. -/
 theorem isTensor_lawvereLeft (r a : ℝ≥0∞) : IsTensor lawvereLeft r a (r + a) := fun b ↦ by
   simp only [lawvereLeft_apply, add_comm r a, tsub_tsub]
+
 /-- In `(ℝ≥0∞, lawvereLeft)`, `a - r` is the cotensor of `r` with `a`. -/
 theorem isCotensor_lawvereLeft (r a : ℝ≥0∞) : IsCotensor lawvereLeft r a (a - r) := fun b ↦ by
   simp only [lawvereLeft_apply, tsub_right_comm]
+
 /-- `(ℝ≥0∞, lawvereLeft)` is tensored. -/
 theorem isTensored_lawvereLeft : IsTensored lawvereLeft := fun r a ↦
   ⟨r + a, isTensor_lawvereLeft r a⟩
+
 /-- `(ℝ≥0∞, lawvereLeft)` is cotensored. -/
 theorem isCotensored_lawvereLeft : IsCotensored lawvereLeft := fun r a ↦
   ⟨a - r, isCotensor_lawvereLeft r a⟩
+
 /-- `(ℝ≥0∞, lawvereLeft)` is cocomplete. -/
 theorem isCocomplete_lawvereLeft : IsCocomplete lawvereLeft := by
   have hd := isLawvereMetric_lawvereLeft
@@ -739,24 +769,31 @@ theorem isCocomplete_lawvereLeft : IsCocomplete lawvereLeft := by
   have hdist : ∀ y : ℝ≥0∞, lawvereLeft (⨅ a : A, a.1) y = ⨆ a : A, lawvereLeft a.1 y :=
     fun y ↦ by simp only [lawvereLeft_apply, ENNReal.sub_iInf]
   exact ⟨⨅ a : A, a.1, isLUB_specializationPreorder_of_dist_eq_iSup hd hdist, hdist⟩
+
 /-- `(ℝ≥0∞, lawvereLeft)` is complete. -/
 theorem isComplete_lawvereLeft : IsComplete lawvereLeft :=
   isCocomplete_lawvereLeft.isComplete isLawvereMetric_lawvereLeft
+
 /-- In `(ℝ≥0∞, lawvereRight)`, `a - r` is the tensor of `r` with `a`. -/
 theorem isTensor_lawvereRight (r a : ℝ≥0∞) : IsTensor lawvereRight r a (a - r) :=
   (isTensor_lawvereOp_iff (d := lawvereLeft)).mpr (isCotensor_lawvereLeft r a)
+
 /-- In `(ℝ≥0∞, lawvereRight)`, `r + a` is the cotensor of `r` with `a`. -/
 theorem isCotensor_lawvereRight (r a : ℝ≥0∞) : IsCotensor lawvereRight r a (r + a) :=
   (isCotensor_lawvereOp_iff (d := lawvereLeft)).mpr (isTensor_lawvereLeft r a)
+
 /-- `(ℝ≥0∞, lawvereRight)` is tensored. -/
 theorem isTensored_lawvereRight : IsTensored lawvereRight := fun r a ↦
   ⟨a - r, isTensor_lawvereRight r a⟩
+
 /-- `(ℝ≥0∞, lawvereRight)` is cotensored. -/
 theorem isCotensored_lawvereRight : IsCotensored lawvereRight := fun r a ↦
   ⟨r + a, isCotensor_lawvereRight r a⟩
+
 /-- `(ℝ≥0∞, lawvereRight)` is cocomplete. -/
 theorem isCocomplete_lawvereRight : IsCocomplete lawvereRight :=
   (isCocomplete_lawvereOp_iff isLawvereMetric_lawvereLeft).mpr isCocomplete_lawvereLeft
+
 /-- `(ℝ≥0∞, lawvereRight)` is complete. -/
 theorem isComplete_lawvereRight : IsComplete lawvereRight :=
   (isComplete_lawvereOp_iff isLawvereMetric_lawvereLeft).mpr isComplete_lawvereLeft

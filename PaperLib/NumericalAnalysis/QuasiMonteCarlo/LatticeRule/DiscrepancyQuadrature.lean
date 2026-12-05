@@ -68,29 +68,38 @@ variable {ι' ι α : Type*} [Fintype ι'] [Fintype ι]
 /-- Equal-weight quadrature functional $(\sum_{i : \iota} f(P_i)) / |\iota|$ on `P : ι → α`. -/
 noncomputable def equalWeightRule (P : ι → α) (f : α → ℝ) : ℝ :=
   (∑ i : ι, f (P i)) / (Fintype.card ι : ℝ)
+
 theorem equalWeightRule_def (P : ι → α) (f : α → ℝ) :
     equalWeightRule P f = (∑ i : ι, f (P i)) / (Fintype.card ι : ℝ) := by rfl
+
 @[simp, grind =] theorem equalWeightRule_zero (P : ι → α) : equalWeightRule P 0 = 0 := by
   simp [equalWeightRule_def]
+
 @[simp, grind =] theorem equalWeightRule_add (P : ι → α) (f g : α → ℝ) :
     equalWeightRule P (f + g) = equalWeightRule P f + equalWeightRule P g := by
   simp [equalWeightRule_def, Finset.sum_add_distrib, add_div]
+
 @[simp, grind =] theorem equalWeightRule_neg (P : ι → α) (f : α → ℝ) :
     equalWeightRule P (-f) = -equalWeightRule P f := by simp [equalWeightRule_def, neg_div]
+
 @[simp, grind =] theorem equalWeightRule_sub (P : ι → α) (f g : α → ℝ) :
     equalWeightRule P (f - g) = equalWeightRule P f - equalWeightRule P g := by
   simp [equalWeightRule_def, Finset.sum_sub_distrib, sub_div]
+
 @[simp, grind =] theorem equalWeightRule_smul (P : ι → α) (c : ℝ) (f : α → ℝ) :
     equalWeightRule P (c • f) = c * equalWeightRule P f := by
   simp [equalWeightRule_def, mul_div_assoc', Finset.mul_sum]
+
 @[simp] theorem equalWeightRule_const [Nonempty ι] (P : ι → α) (c : ℝ) :
     equalWeightRule P (fun _ ↦ c) = c := by
   rw [equalWeightRule_def, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     mul_div_cancel_left₀ c (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)]
+
 /-- Pointwise monotonicity of `PaperLib.Quadrature.equalWeightRule` on the sample points `P i`. -/
 theorem equalWeightRule_mono (P : ι → α) {f g : α → ℝ} (hfg : ∀ i : ι, f (P i) ≤ g (P i)) :
     equalWeightRule P f ≤ equalWeightRule P g :=
   div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ ↦ hfg i) (Nat.cast_nonneg _)
+
 @[simp, grind =] theorem equalWeightRule_comp_equiv (P : ι → α) (f : α → ℝ) (e : ι' ≃ ι) :
     equalWeightRule (P ∘ e) f = equalWeightRule P f := by
   rw [equalWeightRule_def, equalWeightRule_def, Fintype.card_congr e]
@@ -99,10 +108,12 @@ end EqualWeightRule
 
 /-! ### 2. Multidimensional Weyl–Riemann box and unit-cube quadrature convergence -/
 private noncomputable def boxSubNode (a b : ℝ) (M k : ℕ) : ℝ := a + (k : ℝ) / (M : ℝ) * (b - a)
+
 private lemma boxSubNode_mono {a b : ℝ} (hab : a ≤ b) {M k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     boxSubNode a b M k₁ ≤ boxSubNode a b M k₂ := by
   dsimp only [boxSubNode]; have := sub_nonneg.mpr hab; have : (k₁ : ℝ) ≤ k₂ := Nat.cast_le.mpr hk
   gcongr
+
 private lemma disjoint_Ico_boxSubNode {a b : ℝ} (hab : a ≤ b) {M : ℕ} {k₁ k₂ : Fin M}
     (hne : k₁ ≠ k₂) : Disjoint (Set.Ico (boxSubNode a b M k₁.val) (boxSubNode a b M (k₁.val + 1)))
       (Set.Ico (boxSubNode a b M k₂.val) (boxSubNode a b M (k₂.val + 1))) := by
@@ -111,6 +122,7 @@ private lemma disjoint_Ico_boxSubNode {a b : ℝ} (hab : a ≤ b) {M : ℕ} {k�
   · linarith [hx₁.2, hx₂.1, boxSubNode_mono hab (Nat.succ_le_of_lt hlt) (M := M)]
   · exact hne (Fin.ext heq)
   · linarith [hx₂.2, hx₁.1, boxSubNode_mono hab (Nat.succ_le_of_lt hgt) (M := M)]
+
 private lemma mem_Ico_iff_exists_boxSubNode {a b : ℝ} (hab : a ≤ b) {M : ℕ} (hM : 1 ≤ M) (x : ℝ) :
     x ∈ Set.Ico a b ↔
       ∃ k : Fin M, x ∈ Set.Ico (boxSubNode a b M k.val) (boxSubNode a b M (k.val + 1)) := by
@@ -134,8 +146,10 @@ private lemma mem_Ico_iff_exists_boxSubNode {a b : ℝ} (hab : a ≤ b) {M : ℕ
     have htop : boxSubNode a b M M = b := by dsimp only [boxSubNode]; field_simp [hMpos.ne']; ring
     exact ⟨ha.trans hk₁,
       hk₂.trans_le ((boxSubNode_mono hab (Nat.succ_le_of_lt k.isLt)).trans_eq htop)⟩
+
 private lemma axisBox_subset_Icc {d : ℕ} (u v : Fin d → ℝ) : axisBox u v ⊆ Set.Icc u v :=
   fun _ hz ↦ ⟨fun i ↦ (mem_axisBox.mp hz i).1, fun i ↦ ((mem_axisBox.mp hz i).2).le⟩
+
 private lemma axisBox_ae_eq_Icc {d : ℕ} (u v : Fin d → ℝ) : axisBox u v =ᵐ[volume] Set.Icc u v :=
   ae_eq_of_subset_of_measure_ge (axisBox_subset_Icc u v)
     (by rw [Real.volume_Icc_pi, axisBox_def, Real.volume_pi_Ico])
@@ -319,6 +333,7 @@ theorem tendsto_equalWeightRule_Icc_of_tendsto_linfStarDiscrepancy {d : ℕ} {N 
             mul_div_assoc]
           exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hcnt_diff hNm_pos.le) hB0)
   simpa only [add_zero, add_sub_cancel] using hbox_lim.add hdiff_zero
+
 /-- Sequence corollary of `tendsto_indicator_axisBox_sum_div_of_tendsto_linfStarDiscrepancy`. -/
 theorem tendsto_indicator_axisBox_seqPrefix_of_isUniformlyDistributedCube {d : ℕ}
     {ω : ℕ → Fin d → ℝ} (hω : IsUniformlyDistributedCube ω) {u v : Fin d → ℝ}
@@ -332,6 +347,7 @@ theorem tendsto_indicator_axisBox_seqPrefix_of_isUniformlyDistributedCube {d : �
     funext (seqStarDiscrepancy_def ω)] at hdisc
   exact tendsto_indicator_axisBox_sum_div_of_tendsto_linfStarDiscrepancy hu hv huv hf
     (Filter.eventually_ge_atTop 1) hdisc
+
 /-- Sequence corollary of `tendsto_equalWeightRule_Icc_of_tendsto_linfStarDiscrepancy`. -/
 theorem tendsto_equalWeightRule_seqPrefix_of_isUniformlyDistributedCube {d : ℕ}
     {ω : ℕ → Fin d → ℝ} (hω : IsUniformlyDistributedCube ω)
@@ -345,6 +361,7 @@ theorem tendsto_equalWeightRule_seqPrefix_of_isUniformlyDistributedCube {d : ℕ
   refine tendsto_equalWeightRule_Icc_of_tendsto_linfStarDiscrepancy hf
     (Filter.eventually_ge_atTop 1) (Filter.Eventually.of_forall fun N i ↦ ?_) hdisc
   rw [seqPrefix_apply]; exact hmem (i.val + 1) (Nat.le_add_left 1 i.val)
+
 /-- Non-vacuity witness: the `d`-dimensional Halton sequence achieves equal-weight quadrature
 convergence on every continuous `f` on `[0, 1]^d`. -/
 theorem tendsto_equalWeightRule_haltonSeq (d : ℕ) {f : (Fin d → ℝ) → ℝ}
@@ -360,22 +377,28 @@ theorem tendsto_equalWeightRule_haltonSeq (d : ℕ) {f : (Fin d → ℝ) → ℝ
 
 /-- Left-endpoint equidistant nodes `k ↦ k / n` on `[0, 1)` for `k : Fin n`. -/
 noncomputable def leftEquidistantNodes (n : ℕ) (k : Fin n) : ℝ := (k.val : ℝ) / (n : ℝ)
+
 theorem leftEquidistantNodes_def (n : ℕ) :
     leftEquidistantNodes n = fun k : Fin n ↦ (k.val : ℝ) / (n : ℝ) := by rfl
+
 @[simp, grind =] theorem leftEquidistantNodes_apply (n : ℕ) (k : Fin n) :
     leftEquidistantNodes n k = (k.val : ℝ) / (n : ℝ) := by rfl
+
 /-- The left-endpoint equidistant nodes `leftEquidistantNodes n` are strictly increasing. -/
 theorem strictMono_leftEquidistantNodes (n : ℕ) : StrictMono (leftEquidistantNodes n) :=
   fun i _ hij ↦ div_lt_div_of_pos_right (Nat.cast_lt.mpr hij)
     (Nat.cast_pos.mpr (Nat.zero_lt_of_lt i.isLt))
+
 /-- The left-endpoint equidistant nodes `leftEquidistantNodes n` are pairwise distinct. -/
 theorem injective_leftEquidistantNodes (n : ℕ) : Function.Injective (leftEquidistantNodes n) :=
   (strictMono_leftEquidistantNodes n).injective
+
 /-- Every left-endpoint equidistant node lies in `[0, 1)`. -/
 theorem leftEquidistantNodes_mem_Ico (n : ℕ) (k : Fin n) :
     leftEquidistantNodes n k ∈ Set.Ico (0 : ℝ) 1 := by
   have hn : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_of_lt k.isLt)
   exact ⟨div_nonneg (Nat.cast_nonneg _) hn.le, (div_lt_one hn).mpr (Nat.cast_lt.mpr k.isLt)⟩
+
 /-- Every left-endpoint equidistant node lies in `[0, 1]`. -/
 theorem leftEquidistantNodes_mem_Icc (n : ℕ) (k : Fin n) :
     leftEquidistantNodes n k ∈ Set.Icc (0 : ℝ) 1 :=
@@ -384,11 +407,14 @@ theorem leftEquidistantNodes_mem_Icc (n : ℕ) (k : Fin n) :
 /-- Cell-average values `n * ∫ u in (k / n)..((k + 1) / n), g u` on `[k / n, (k + 1) / n]`. -/
 noncomputable def cellAverageVal (n : ℕ) (g : ℝ → ℝ) (k : Fin n) : ℝ :=
   (n : ℝ) * ∫ u in ((k.val : ℝ) / (n : ℝ))..(((k.val + 1 : ℕ) : ℝ) / (n : ℝ)), g u
+
 theorem cellAverageVal_def (n : ℕ) (g : ℝ → ℝ) : cellAverageVal n g = fun k : Fin n ↦
     (n : ℝ) * ∫ u in ((k.val : ℝ) / (n : ℝ))..(((k.val + 1 : ℕ) : ℝ) / (n : ℝ)), g u := by rfl
+
 @[simp, grind =] theorem cellAverageVal_apply (n : ℕ) (g : ℝ → ℝ) (k : Fin n) :
     cellAverageVal n g k =
       (n : ℝ) * ∫ u in ((k.val : ℝ) / (n : ℝ))..(((k.val + 1 : ℕ) : ℝ) / (n : ℝ)), g u := by rfl
+
 /-- Affine unit-interval representation `cellAverageVal n g k = ∫ u in 0..1, g (k / n + u / n)`. -/
 theorem cellAverageVal_eq_integral_unit (n : ℕ) (g : ℝ → ℝ) (k : Fin n) :
     cellAverageVal n g k = ∫ u in (0 : ℝ)..1, g (leftEquidistantNodes n k + u / (n : ℝ)) := by
@@ -401,6 +427,7 @@ theorem cellAverageVal_eq_integral_unit (n : ℕ) (g : ℝ → ℝ) (k : Fin n) 
   have hb_end : 1 / (n : ℝ) * 1 + (k.val : ℝ) / (n : ℝ) = ((k.val + 1 : ℕ) : ℝ) / (n : ℝ) := by
     push_cast; ring
   rw [hrw, hcomp, mul_zero, zero_add, hb_end, one_div, inv_inv, smul_eq_mul, cellAverageVal_apply]
+
 /-- Cell averages reproduce constant functions on every cell. -/
 theorem cellAverageVal_const (n : ℕ) (c : ℝ) (k : Fin n) :
     cellAverageVal n (fun _ ↦ c) k = c := by
@@ -427,6 +454,7 @@ private lemma add_one_le_choose_succ :
           rw [show m + 1 + 1 = (m + 1) + 1 by rfl, Nat.choose_succ_succ' (m + 1) r']
           have := add_one_le_choose_succ (M := m) (r := r') (by omega) (by omega)
           have := add_one_le_choose_succ (M := m) (r := r' + 1) (by omega) (by omega); omega
+
 private lemma factorial_succ_mul_factorial_sub_le {M j : ℕ} (hj : j < M) :
     (j + 1).factorial * (M - j).factorial ≤ M.factorial := by
   have hch := add_one_le_choose_succ (Nat.succ_pos j) (Nat.succ_le_of_lt hj)
@@ -435,12 +463,14 @@ private lemma factorial_succ_mul_factorial_sub_le {M j : ℕ} (hj : j < M) :
   rw [Nat.succ_sub_succ, Nat.factorial_succ M] at hid
   exact Nat.le_of_mul_le_mul_left ((Nat.mul_le_mul_right _ hch).trans_eq (by rw [← mul_assoc, hid]))
     (Nat.succ_pos M)
+
 private lemma prod_range_sub_eq_factorial (n : ℕ) :
     ∏ k ∈ Finset.range n, (((n - k : ℕ) : ℝ)) = (n.factorial : ℝ) := by
   have h := congrArg (Nat.cast (R := ℝ)) (Finset.prod_range_add_one_eq_factorial n)
   rw [← Finset.prod_range_reflect (fun i ↦ i + 1) n, Nat.cast_prod] at h
   exact (Finset.prod_congr rfl fun k hk ↦ by
     congr 1; have := Finset.mem_range.mp hk; omega).trans h
+
 private lemma prod_range_abs_sub_le_factorial_div_four {M : ℕ} {s : ℝ}
     (hs0 : 0 ≤ s) (hsM : s ≤ (M : ℝ)) :
     ∏ k ∈ Finset.range (M + 1), |s - (k : ℝ)| ≤ (M.factorial : ℝ) / 4 := by
@@ -493,6 +523,7 @@ theorem prod_abs_sub_equidistantUnitNodes_le {M : ℕ} (hM : 1 ≤ M) {z : ℝ}
   simp_rw [hterm, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range]
   exact mul_le_mul_of_nonneg_right (prod_range_abs_sub_le_factorial_div_four
     (mul_nonneg hz.1 hMpos.le) (by dsimp only [s]; nlinarith [hz.2])) (by positivity)
+
 /-- **Uniform Lagrange interpolation remainder on equidistant Lobatto nodes** (`M ≥ 1`). -/
 theorem abs_sub_nodalReconstruct_equidistantUnitNodes_le {M : ℕ} (hM : 1 ≤ M) {B : ℝ}
     {g : ℝ → ℝ} (hg : ContDiffOn ℝ (M + 1) g (Set.Icc 0 1))
@@ -510,6 +541,7 @@ theorem abs_sub_nodalReconstruct_equidistantUnitNodes_le {M : ℕ} (hM : 1 ≤ M
   refine (hrem.trans (mul_le_mul_of_nonneg_left (prod_abs_sub_equidistantUnitNodes_le hM hz)
     (by positivity))).trans_eq ?_
   rw [Nat.factorial_succ, Nat.cast_mul, one_div, inv_pow]; field_simp [hfac_ne, hMp1_ne, hMpos.ne']
+
 /-- **Left-endpoint equidistant nodal product bound** `∏ k, |z - k / n| ≤ n! / n ^ n` (`n ≥ 1`). -/
 theorem prod_abs_sub_leftEquidistantNodes_le {n : ℕ} (hn : 1 ≤ n) {z : ℝ}
     (hz : z ∈ Set.Icc (0 : ℝ) 1) :
@@ -537,6 +569,7 @@ theorem prod_abs_sub_leftEquidistantNodes_le {n : ℕ} (hn : 1 ≤ n) {z : ℝ}
     have hfac : (M.factorial : ℝ) ≤ ((M + 1).factorial : ℝ) := by
       exact_mod_cast Nat.factorial_le (Nat.le_succ M)
     linarith [Nat.cast_nonneg (α := ℝ) M.factorial]
+
 /-- **Sharpness at `z = 1` of the left-equidistant nodal product** (`n ≥ 1`). -/
 theorem prod_abs_one_sub_leftEquidistantNodes {n : ℕ} (hn : 1 ≤ n) :
     ∏ k : Fin n, |(1 : ℝ) - leftEquidistantNodes n k| = (n.factorial : ℝ) / (n : ℝ) ^ n := by
@@ -550,6 +583,7 @@ theorem prod_abs_one_sub_leftEquidistantNodes {n : ℕ} (hn : 1 ≤ n) :
       abs_of_nonneg (div_nonneg (Nat.cast_nonneg _) hnpos.le)]
   rw [Finset.prod_congr rfl hterm, Finset.prod_div_distrib, Finset.prod_const,
     Finset.card_range, prod_range_sub_eq_factorial]
+
 /-- **Uniform Lagrange interpolation remainder on `(M + 1)` left-equidistant nodes**. -/
 theorem abs_sub_nodalReconstruct_leftEquidistantNodes_le {M : ℕ} {B : ℝ}
     {g : ℝ → ℝ} (hg : ContDiffOn ℝ (M + 1) g (Set.Icc 0 1))
@@ -567,28 +601,37 @@ theorem abs_sub_nodalReconstruct_leftEquidistantNodes_le {M : ℕ} {B : ℝ}
   exact (hrem.trans (mul_le_mul_of_nonneg_left
     (prod_abs_sub_leftEquidistantNodes_le (Nat.succ_pos M) hz) (by positivity))).trans_eq
     (by field_simp [hfac_ne])
+
 /-! ### 5. Smooth cell-average polynomial interpolation convergence -/
+
 /-- Cell-average Lagrange reconstruction on `M + 1` left-equidistant nodes in `C([0, 1], ℝ)`. -/
 noncomputable def cellAverageInterpMap (M : ℕ) (g : ℝ → ℝ) : C(Set.Icc (0 : ℝ) 1, ℝ) :=
   ContinuousMap.restrict (Set.Icc (0 : ℝ) 1) ⟨nodalReconstruct (leftEquidistantNodes (M + 1))
     (cellAverageVal (M + 1) g), (contDiff_nodalReconstruct _ _ 0).continuous⟩
+
 theorem cellAverageInterpMap_def (M : ℕ) (g : ℝ → ℝ) : cellAverageInterpMap M g =
     ContinuousMap.restrict (Set.Icc (0 : ℝ) 1) ⟨nodalReconstruct (leftEquidistantNodes (M + 1))
       (cellAverageVal (M + 1) g), (contDiff_nodalReconstruct _ _ 0).continuous⟩ := by rfl
+
 @[simp, grind =] theorem cellAverageInterpMap_apply (M : ℕ) (g : ℝ → ℝ) (z : Set.Icc (0 : ℝ) 1) :
     cellAverageInterpMap M g z =
       nodalReconstruct (leftEquidistantNodes (M + 1)) (cellAverageVal (M + 1) g) z.1 := by rfl
+
 private noncomputable def taylorSplice (n : ℕ) (g : ℝ → ℝ) (x : ℝ) : ℝ :=
   if x ≤ 1 then g x else taylorWithinEval g n (Set.Icc (0 : ℝ) 1) 1 x
+
 private lemma taylorSplice_of_le {n : ℕ} {g : ℝ → ℝ} {x : ℝ} (hx : x ≤ 1) :
     taylorSplice n g x = g x := by simp [taylorSplice, hx]
+
 private lemma taylorSplice_eq_taylor_on_Ici (n : ℕ) (g : ℝ → ℝ) {x : ℝ} (hx : 1 ≤ x) :
     taylorSplice n g x = taylorWithinEval g n (Set.Icc (0 : ℝ) 1) 1 x := by
   dsimp only [taylorSplice]; split_ifs with hle
   · exact le_antisymm hle hx ▸ (taylorWithinEval_self g n (Set.Icc (0 : ℝ) 1) 1).symm
   · rfl
+
 private lemma Icc_zero_two_eq_union : Set.Icc (0 : ℝ) 2 = Set.Icc (0 : ℝ) 1 ∪ Set.Icc (1 : ℝ) 2 :=
   (Set.Icc_union_Icc_eq_Icc zero_le_one one_le_two).symm
+
 private lemma hasDerivWithinAt_Icc_zero_two_of_pieces {F F' : ℝ → ℝ}
     (h1 : ∀ x ∈ Set.Icc (0 : ℝ) 1, HasDerivWithinAt F (F' x) (Set.Icc (0 : ℝ) 1) x)
     (h2 : ∀ x ∈ Set.Icc (1 : ℝ) 2, HasDerivWithinAt F (F' x) (Set.Icc (1 : ℝ) 2) x)
@@ -599,6 +642,7 @@ private lemma hasDerivWithinAt_Icc_zero_two_of_pieces {F F' : ℝ → ℝ}
   · rw [Icc_zero_two_eq_union]; exact (h1 1 ⟨zero_le_one, le_rfl⟩).union (h2 1 ⟨le_rfl, one_le_two⟩)
   · exact (h2 x ⟨hgt.le, hx.2⟩).mono_of_mem_nhdsWithin (mem_nhdsWithin.mpr
       ⟨Set.Ioi 1, isOpen_Ioi, hgt, fun y ⟨hy1, hy2⟩ ↦ ⟨hy1.le, hy2.2⟩⟩)
+
 private lemma contDiffOn_and_iteratedDerivWithin_taylorSplice :
     ∀ (n : ℕ) {g : ℝ → ℝ}, ContDiffOn ℝ n g (Set.Icc (0 : ℝ) 1) →
       ContDiffOn ℝ n (taylorSplice n g) (Set.Icc (0 : ℝ) 2) ∧
@@ -633,6 +677,7 @@ private lemma contDiffOn_and_iteratedDerivWithin_taylorSplice :
           hcd_ih.congr hd_eq⟩, fun x hx ↦ ?_⟩
       rw [iteratedDerivWithin_succ', iteratedDerivWithin_congr hd_eq hx, hderiv_ih x hx]
       simp only [← iteratedDerivWithin_succ']
+
 private lemma iteratedDerivWithin_shift_Icc {c : ℝ} (hc : c ∈ Set.Icc (0 : ℝ) 1) :
     ∀ (k : ℕ) {F : ℝ → ℝ}, ContDiffOn ℝ k F (Set.Icc (0 : ℝ) 2) → ∀ z ∈ Set.Icc (0 : ℝ) 1,
       iteratedDerivWithin k (fun t ↦ F (t + c)) (Set.Icc (0 : ℝ) 1) z =
@@ -652,11 +697,13 @@ private lemma iteratedDerivWithin_shift_Icc {c : ℝ} (hc : c ∈ Set.Icc (0 : �
       rw [iteratedDerivWithin_succ', iteratedDerivWithin_congr hd_congr hz,
         iteratedDerivWithin_shift_Icc hc k (hF.derivWithin hu02 (by norm_cast)) z hz,
         ← iteratedDerivWithin_succ']
+
 private lemma two_pow_le_succ_factorial : ∀ k : ℕ, 2 ^ k ≤ (k + 1).factorial
   | 0 => by simp
   | k + 1 => (by ring : 2 ^ (k + 1) = 2 * 2 ^ k).trans_le
       ((Nat.mul_le_mul (by omega) (two_pow_le_succ_factorial k)).trans_eq
         (Nat.factorial_succ (k + 1)).symm)
+
 private lemma tendsto_taylor_tail_sum {C : ℕ → ℝ} (hC0 : ∀ r, 1 ≤ r → 0 ≤ C r)
     (hC : Filter.Tendsto (fun r : ℕ ↦ C r / ((r - 1 : ℕ) : ℝ) ^ r) Filter.atTop (nhds 0)) :
     Filter.Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.range n,
@@ -718,6 +765,7 @@ private lemma tendsto_taylor_tail_sum {C : ℕ → ℝ} (hC0 : ∀ r, 1 ≤ r �
           linarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ n by positivity])
       exact (mul_le_mul_of_nonneg_left hgeom (by positivity)).trans_eq (by ring)
   linarith
+
 private lemma abs_sub_taylorSplice_shift_le {n : ℕ} (hn1 : 1 ≤ n) {C : ℕ → ℝ} {g : ℝ → ℝ}
     (hg : ContDiffOn ℝ n g (Set.Icc 0 1)) (hC : ∀ r, 1 ≤ r → r ≤ n → ∀ ξ ∈ Set.Icc (0 : ℝ) 1,
       |iteratedDerivWithin r g (Set.Icc (0 : ℝ) 1) ξ| ≤ C r)
@@ -763,6 +811,7 @@ private lemma abs_sub_taylorSplice_shift_le {n : ℕ} (hn1 : 1 ≤ n) {C : ℕ �
         (by positivity)) (hC (k + 1) (Nat.succ_pos k) hkn 1 ⟨zero_le_one, le_rfl⟩)
         (abs_nonneg _) (by positivity)).trans_eq (by ring)
     linarith [abs_sub_le (g z) (g 1) (taylorSplice n g (z + u / (n : ℝ)))]
+
 private lemma abs_intervalIntegral_zero_one_sub_le {f₁ f₂ : ℝ → ℝ} {B : ℝ}
     (hf₁ : ContinuousOn f₁ (Set.Icc 0 1)) (hf₂ : ContinuousOn f₂ (Set.Icc 0 1))
     (hB : ∀ u ∈ Set.Icc (0 : ℝ) 1, |f₁ u - f₂ u| ≤ B) :
@@ -773,6 +822,7 @@ private lemma abs_intervalIntegral_zero_one_sub_le {f₁ f₂ : ℝ → ℝ} {B 
     (a := (0 : ℝ)) (b := 1) (C := B) (f := fun u ↦ f₁ u - f₂ u) fun u hu ↦ by
       rw [Set.uIoc_of_le zero_le_one] at hu; rw [Real.norm_eq_abs]
       exact hB u (Set.Ioc_subset_Icc_self hu)
+
 private lemma abs_sub_cellAverage_nodalReconstruct_le {M : ℕ} {C : ℕ → ℝ} {g : ℝ → ℝ}
     (hg : ContDiffOn ℝ (M + 1) g (Set.Icc 0 1)) (hC : ∀ r, 1 ≤ r → r ≤ M + 1 →
       ∀ ξ ∈ Set.Icc (0 : ℝ) 1, |iteratedDerivWithin r g (Set.Icc 0 1) ξ| ≤ C r)
@@ -832,6 +882,7 @@ private lemma abs_sub_cellAverage_nodalReconstruct_le {M : ℕ} {C : ℕ → ℝ
   have htri := abs_sub_le (g z) (∫ u in (0 : ℝ)..1, taylorSplice n g (z + u / (n : ℝ)))
     (nodalReconstruct (leftEquidistantNodes n) (cellAverageVal n g) z)
   dsimp only [n] at hbias_int hinterp_int htri; linarith
+
 /-- **Banach-space convergence in `C([0, 1], ℝ)` of cell-average Lagrange interpolation**. -/
 theorem tendsto_cellAverage_nodalReconstruct_continuousMap {C : ℕ → ℝ} {g : ℝ → ℝ}
     (hg : ContDiffOn ℝ ⊤ g (Set.Icc (0 : ℝ) 1))
@@ -873,6 +924,7 @@ theorem tendsto_cellAverage_nodalReconstruct_continuousMap {C : ℕ → ℝ} {g 
   refine (ContinuousMap.norm_le _ h0).mpr fun z ↦ ?_
   rw [ContinuousMap.sub_apply, cellAverageInterpMap_apply, Real.norm_eq_abs, abs_sub_comm]
   exact abs_sub_cellAverage_nodalReconstruct_le (M := M) hgm (fun r hr1 _ ξ hξ ↦ hC r hr1 ξ hξ) z.2
+
 /-- **Uniform convergence of cell-average Lagrange interpolation (`ε`-form)** on `[0, 1]`. -/
 theorem eventually_abs_sub_cellAverage_nodalReconstruct_lt {C : ℕ → ℝ} {g : ℝ → ℝ}
     (hg : ContDiffOn ℝ ⊤ g (Set.Icc (0 : ℝ) 1))
@@ -890,12 +942,14 @@ theorem eventually_abs_sub_cellAverage_nodalReconstruct_lt {C : ℕ → ℝ} {g 
     ⟨(Set.Icc (0 : ℝ) 1).domRestrict g, hg.continuousOn.domRestrict⟩) ⟨z, hz⟩
   rw [ContinuousMap.sub_apply, cellAverageInterpMap_apply, Real.norm_eq_abs, abs_sub_comm] at hle
   exact hle.trans_lt hM
+
 /-- Boundedness above of the uniform error image on `[0, 1]` for any continuous `g`. -/
 theorem bddAbove_image_abs_sub_nodalReconstruct {M : ℕ} {g : ℝ → ℝ}
     (hg : ContinuousOn g (Set.Icc (0 : ℝ) 1)) (ξ : Fin (M + 1) → ℝ) (v : Fin (M + 1) → ℝ) :
     BddAbove ((fun z ↦ |g z - nodalReconstruct ξ v z|) '' Set.Icc (0 : ℝ) 1) :=
   (isCompact_Icc.image_of_continuousOn
     (hg.sub (contDiff_nodalReconstruct ξ v 0).continuous.continuousOn).abs).bddAbove
+
 /-- **Uniform supremum convergence of cell-average Lagrange interpolation** on `[0, 1]`. -/
 theorem tendsto_sup_abs_sub_cellAverage_nodalReconstruct {C : ℕ → ℝ} {g : ℝ → ℝ}
     (hg : ContDiffOn ℝ ⊤ g (Set.Icc (0 : ℝ) 1))
@@ -914,6 +968,7 @@ theorem tendsto_sup_abs_sub_cellAverage_nodalReconstruct {C : ℕ → ℝ} {g : 
   have hle := ContinuousMap.norm_coe_le_norm (cellAverageInterpMap M g -
     ⟨(Set.Icc (0 : ℝ) 1).domRestrict g, hg.continuousOn.domRestrict⟩) ⟨z, hz⟩
   rwa [ContinuousMap.sub_apply, cellAverageInterpMap_apply, Real.norm_eq_abs, abs_sub_comm] at hle
+
 private lemma tendsto_const_div_sub_one_pow (C₀ : ℝ) :
     Filter.Tendsto (fun n : ℕ ↦ C₀ / ((n - 1 : ℕ) : ℝ) ^ n) Filter.atTop (nhds 0) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
@@ -928,6 +983,7 @@ private lemma tendsto_const_div_sub_one_pow (C₀ : ℝ) :
     pow_le_pow_left₀ (by positivity) (by exact_mod_cast (by omega : 2 ≤ n - 1)) n
   rw [abs_of_pos (lt_of_lt_of_le (by positivity) hpow), one_div_pow, mul_one_div]
   exact div_le_div_of_nonneg_left (abs_nonneg C₀) (by positivity) hpow
+
 /-- Constant-bound specialization (`ε`-form) of uniform cell-average interpolation convergence. -/
 theorem eventually_abs_sub_cellAverage_nodalReconstruct_lt_of_const_bound {C₀ : ℝ} {g : ℝ → ℝ}
     (hg : ContDiffOn ℝ ⊤ g (Set.Icc (0 : ℝ) 1))
@@ -937,6 +993,7 @@ theorem eventually_abs_sub_cellAverage_nodalReconstruct_lt_of_const_bound {C₀ 
       |g z - nodalReconstruct (leftEquidistantNodes (M + 1)) (cellAverageVal (M + 1) g) z| < ε :=
   eventually_abs_sub_cellAverage_nodalReconstruct_lt hg (C := fun _ ↦ C₀)
     (fun n hn ξ hξ ↦ hC₀ n hn ξ hξ) (tendsto_const_div_sub_one_pow C₀)
+
 /-- Constant-bound specialization (supremum form) of cell-average interpolation convergence. -/
 theorem tendsto_sup_abs_sub_cellAverage_nodalReconstruct_of_const_bound {C₀ : ℝ} {g : ℝ → ℝ}
     (hg : ContDiffOn ℝ ⊤ g (Set.Icc (0 : ℝ) 1))
@@ -947,6 +1004,7 @@ theorem tendsto_sup_abs_sub_cellAverage_nodalReconstruct_of_const_bound {C₀ : 
       Filter.atTop (nhds 0) :=
   tendsto_sup_abs_sub_cellAverage_nodalReconstruct hg (C := fun _ ↦ C₀)
     (fun n hn ξ hξ ↦ hC₀ n hn ξ hξ) (tendsto_const_div_sub_one_pow C₀)
+
 /-- Constant-bound specialization (`ContinuousMap` form) of cell-average convergence. -/
 theorem tendsto_cellAverage_nodalReconstruct_continuousMap_of_const_bound {C₀ : ℝ} {g : ℝ → ℝ}
     (hg : ContDiffOn ℝ ⊤ g (Set.Icc (0 : ℝ) 1))
@@ -956,6 +1014,7 @@ theorem tendsto_cellAverage_nodalReconstruct_continuousMap_of_const_bound {C₀ 
       (nhds ⟨(Set.Icc (0 : ℝ) 1).domRestrict g, hg.continuousOn.domRestrict⟩) :=
   tendsto_cellAverage_nodalReconstruct_continuousMap hg (C := fun _ ↦ C₀)
     (fun n hn ξ hξ ↦ hC₀ n hn ξ hξ) (tendsto_const_div_sub_one_pow C₀)
+
 /-- Under `C n / (n - 1) ^ n → 0`, `Polynomial.bestUniformError 0 1 M` of `g|_{[0, 1]}` tends to
 `0`. -/
 theorem tendsto_bestUniformError_of_cellAverage {C : ℕ → ℝ} {g : ℝ → ℝ}
@@ -982,6 +1041,7 @@ theorem tendsto_bestUniformError_of_cellAverage {C : ℕ → ℝ} {g : ℝ → �
   have hp_eq : p.toContinuousMapOn (Set.Icc (0 : ℝ) 1) = cellAverageInterpMap M g := by
     ext z; simp [p, _root_.Lagrange.interpolate_apply, Polynomial.eval_finsetSum, mul_comm]
   rw [← hp_eq]; exact Polynomial.bestUniformError_le_of_mem_degreeLE gMap hp_deg
+
 private lemma abs_iteratedDeriv_sin_cos_le_one :
     ∀ (k : ℕ) (x : ℝ), |iteratedDeriv k Real.sin x| ≤ 1 ∧ |iteratedDeriv k Real.cos x| ≤ 1
   | 0, x => ⟨Real.abs_sin_le_one x, Real.abs_cos_le_one x⟩
@@ -990,6 +1050,7 @@ private lemma abs_iteratedDeriv_sin_cos_le_one :
         show deriv Real.cos = -Real.sin from funext fun _ ↦ Real.deriv_cos,
         iteratedDeriv_neg, abs_neg]
       exact ⟨(abs_iteratedDeriv_sin_cos_le_one k x).2, (abs_iteratedDeriv_sin_cos_le_one k x).1⟩
+
 /-- Transcendental non-vacuity witness: cell-average Lagrange interpolants of `Real.sin` converge
 uniformly on `[0, 1]`. -/
 theorem tendsto_cellAverage_nodalReconstruct_sin :

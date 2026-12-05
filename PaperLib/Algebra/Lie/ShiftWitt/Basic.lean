@@ -61,16 +61,21 @@ variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
 /-- Evaluate an additive `ℤ`-action `T : Multiplicative ℤ →* (A ≃ₐ[R] A)` at `m : ℤ`. -/
 def shift (m : ℤ) : A ≃ₐ[R] A := T (Multiplicative.ofAdd m)
+
 /-- Definitional unfolding of `ShiftWitt.shift`. -/
 lemma shift_def (m : ℤ) : shift T m = T (Multiplicative.ofAdd m) := rfl
+
 /-- Shifting by `0` is the identity automorphism. -/
 @[simp, grind =] lemma shift_zero : shift T 0 = 1 := by rw [shift_def, ofAdd_zero, map_one]
+
 /-- Shifting by `m + n` composes the shifts by `m` and `n`. -/
 @[simp, grind =] lemma shift_add (m n : ℤ) : shift T (m + n) = shift T m * shift T n := by
   rw [shift_def, ofAdd_add, map_mul, shift_def, shift_def]
+
 /-- Iterated application of `shift T m` and `shift T n` equals `shift T (m + n)`. -/
 @[grind =] lemma shift_apply_shift (m n : ℤ) (a : A) :
     shift T m (shift T n a) = shift T (m + n) a := by rw [shift_add, AlgEquiv.mul_apply]
+
 /-- Shifting by `-m` inverts `shift T m`. -/
 @[simp, grind =] lemma shift_neg (m : ℤ) : shift T (-m) = (shift T m)⁻¹ := by
   rw [shift_def, ofAdd_neg, map_inv, shift_def]
@@ -84,26 +89,34 @@ variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
 /-- Canonical equivalence between `ℤ →₀ A` and `ShiftWitt R A T g`. -/
 def ofFinsupp : (ℤ →₀ A) ≃ ShiftWitt R A T g := ⟨mk, toFinsupp, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Definitional unfolding of `ShiftWitt.ofFinsupp`. -/
 lemma ofFinsupp_def (f : ℤ →₀ A) : (ofFinsupp (R := R) (T := T) (g := g) f) = ⟨f⟩ := rfl
+
 /-- Unwrapping `ofFinsupp f` recovers `f`. -/
 @[simp, grind =] lemma toFinsupp_ofFinsupp (f : ℤ →₀ A) :
     (ofFinsupp (R := R) (T := T) (g := g) f).toFinsupp = f := rfl
+
 /-- The inverse of `ofFinsupp` extracts `x.toFinsupp`. -/
 @[simp, grind =] lemma ofFinsupp_symm_apply (x : ShiftWitt R A T g) :
     (ofFinsupp (R := R) (T := T) (g := g)).symm x = x.toFinsupp := rfl
+
 /-- Re-wrapping `x.toFinsupp` via `ofFinsupp` recovers `x`. -/
 @[simp, grind =] lemma ofFinsupp_toFinsupp (x : ShiftWitt R A T g) :
     ofFinsupp x.toFinsupp = x := rfl
 
 /-- Zero element of `ShiftWitt R A T g`. -/
 instance instZero : Zero (ShiftWitt R A T g) := (ofFinsupp (R := R) (T := T) (g := g)).symm.zero
+
 /-- The underlying `Finsupp` of `0` is `0`. -/
 @[simp, grind =] lemma toFinsupp_zero : (0 : ShiftWitt R A T g).toFinsupp = 0 := rfl
+
 /-- `ofFinsupp 0` is `0`. -/
 @[simp, grind =] lemma ofFinsupp_zero : (ofFinsupp (R := R) (T := T) (g := g) 0) = 0 := rfl
+
 /-- Default inhabitant of `ShiftWitt R A T g`. -/
 instance instInhabited : Inhabited (ShiftWitt R A T g) := ⟨0⟩
+
 /-- `ShiftWitt R A T g` is a subsingleton when `A` is a subsingleton. -/
 instance instSubsingleton [Subsingleton A] : Subsingleton (ShiftWitt R A T g) :=
   (ofFinsupp (R := R) (T := T) (g := g)).symm.injective.subsingleton
@@ -111,29 +124,38 @@ instance instSubsingleton [Subsingleton A] : Subsingleton (ShiftWitt R A T g) :=
 /-- Additive commutative group structure on `ShiftWitt R A T g`. -/
 instance instAddCommGroup : AddCommGroup (ShiftWitt R A T g) :=
   (ofFinsupp (R := R) (T := T) (g := g)).symm.addCommGroup
+
 /-- `toFinsupp` commutes with addition. -/
 @[simp, grind =] lemma toFinsupp_add (x y : ShiftWitt R A T g) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 /-- `toFinsupp` commutes with negation. -/
 @[simp, grind =] lemma toFinsupp_neg (x : ShiftWitt R A T g) : (-x).toFinsupp = -x.toFinsupp := rfl
+
 /-- `toFinsupp` commutes with subtraction. -/
 @[simp, grind =] lemma toFinsupp_sub (x y : ShiftWitt R A T g) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := rfl
+
 /-- `toFinsupp` commutes with natural-number scalar multiplication. -/
 @[simp, grind =] lemma toFinsupp_nsmul (n : ℕ) (x : ShiftWitt R A T g) :
     (n • x).toFinsupp = n • x.toFinsupp := rfl
+
 /-- `toFinsupp` commutes with integer scalar multiplication. -/
 @[simp, grind =] lemma toFinsupp_zsmul (n : ℤ) (x : ShiftWitt R A T g) :
     (n • x).toFinsupp = n • x.toFinsupp := rfl
+
 /-- `ofFinsupp` commutes with addition. -/
 @[simp, grind =] lemma ofFinsupp_add (f h : ℤ →₀ A) :
     ofFinsupp (R := R) (T := T) (g := g) (f + h) = ofFinsupp f + ofFinsupp h := rfl
+
 /-- `ofFinsupp` commutes with negation. -/
 @[simp, grind =] lemma ofFinsupp_neg (f : ℤ →₀ A) :
     ofFinsupp (R := R) (T := T) (g := g) (-f) = -ofFinsupp f := rfl
+
 /-- `ofFinsupp` commutes with subtraction. -/
 @[simp, grind =] lemma ofFinsupp_sub (f h : ℤ →₀ A) :
     ofFinsupp (R := R) (T := T) (g := g) (f - h) = ofFinsupp f - ofFinsupp h := rfl
+
 /-- `ShiftWitt R A T g` is nontrivial whenever `A` is nontrivial. -/
 instance instNontrivial [Nontrivial A] : Nontrivial (ShiftWitt R A T g) :=
   (ofFinsupp (R := R) (T := T) (g := g)).injective.nontrivial
@@ -141,16 +163,20 @@ instance instNontrivial [Nontrivial A] : Nontrivial (ShiftWitt R A T g) :=
 variable (R A T g) in
 /-- Additive equivalence between `ℤ →₀ A` and `ShiftWitt R A T g`. -/
 def ofFinsuppAddEquiv : (ℤ →₀ A) ≃+ ShiftWitt R A T g := { ofFinsupp with map_add' _ _ := rfl }
+
 /-- Module structure on `ShiftWitt R A T g` over any semiring `S` acting on `A` (in particular
 both `R` and `A`). -/
 instance instModule {S : Type*} [Semiring S] [Module S A] : Module S (ShiftWitt R A T g) :=
   (ofFinsuppAddEquiv R A T g).symm.module S
+
 /-- `toFinsupp` commutes with scalar multiplication. -/
 @[simp, grind =] lemma toFinsupp_smul {S : Type*} [Semiring S] [Module S A] (s : S)
     (x : ShiftWitt R A T g) : (s • x).toFinsupp = s • x.toFinsupp := rfl
+
 /-- `ofFinsupp` commutes with scalar multiplication. -/
 @[simp, grind =] lemma ofFinsupp_smul {S : Type*} [Semiring S] [Module S A] (s : S) (f : ℤ →₀ A) :
     ofFinsupp (R := R) (T := T) (g := g) (s • f) = s • ofFinsupp f := rfl
+
 /-- Compatibility of the `R`- and `A`-module actions on `ShiftWitt R A T g`. -/
 instance instIsScalarTower : IsScalarTower R A (ShiftWitt R A T g) where
   smul_assoc r a x := by ext k; simp [smul_assoc]
@@ -163,31 +189,39 @@ def ofFinsuppLinearEquiv (S : Type*) [Semiring S] [Module S A] :
 
 /-- Mode generator `gen a n` (`a : A`, `n : ℤ`) in `ShiftWitt R A T g`. -/
 def gen (a : A) (n : ℤ) : ShiftWitt R A T g := ofFinsupp (Finsupp.single n a)
+
 /-- Definitional unfolding of `ShiftWitt.gen`. -/
 lemma gen_def (a : A) (n : ℤ) :
     gen (R := R) (T := T) (g := g) a n = ofFinsupp (Finsupp.single n a) := rfl
+
 /-- The underlying `Finsupp` of `gen a n` is `Finsupp.single n a`. -/
 @[simp, grind =] lemma toFinsupp_gen (a : A) (n : ℤ) :
     (gen (R := R) (T := T) (g := g) a n).toFinsupp = Finsupp.single n a := rfl
+
 /-- `gen 0 n = 0`. -/
 @[simp, grind =] lemma gen_zero_left (n : ℤ) : gen (R := R) (T := T) (g := g) 0 n = 0 := by
   ext k; simp
+
 /-- `gen` is additive in its coefficient argument. -/
 @[simp, grind =] lemma gen_add_left (a b : A) (n : ℤ) :
     gen (R := R) (T := T) (g := g) (a + b) n = gen a n + gen b n := by
   ext k; simp [Finsupp.single_add]
+
 /-- `gen` preserves subtraction in its coefficient argument. -/
 @[simp, grind =] lemma gen_sub_left (a b : A) (n : ℤ) :
     gen (R := R) (T := T) (g := g) (a - b) n = gen a n - gen b n := by
   ext k; simp [Finsupp.single_sub]
+
 /-- `gen` preserves negation in its coefficient argument. -/
 @[simp, grind =] lemma gen_neg_left (a : A) (n : ℤ) :
     gen (R := R) (T := T) (g := g) (-a) n = -gen a n := by
   ext k; simp [Finsupp.single_neg]
+
 /-- The `A`-module action satisfies `b • gen a n = gen (b * a) n`. -/
 @[simp, grind =] lemma gen_smul_left (b a : A) (n : ℤ) :
     b • gen (R := R) (T := T) (g := g) a n = gen (b * a) n := by
   ext k; simp [Finsupp.smul_single]
+
 /-- The `R`-module action satisfies `r • gen a n = gen (r • a) n`. -/
 @[simp, grind =] lemma gen_smul_left_ring (r : R) (a : A) (n : ℤ) :
     r • gen (R := R) (T := T) (g := g) a n = gen (r • a) n := by

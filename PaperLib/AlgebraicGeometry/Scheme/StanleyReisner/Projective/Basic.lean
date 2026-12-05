@@ -86,32 +86,39 @@ variable (R : Type*) [CommRing R] {ι : Type*}
 @[expose] noncomputable def stanleyReisnerHomogeneousIdeal (F : LowerSet (Set ι)) :
     HomogeneousIdeal (homogeneousSubmodule ι R) :=
   ⟨stanleyReisnerIdeal R F, isHomogeneous_stanleyReisnerIdeal R F⟩
+
 /-- Definitional unfolding of `PaperLib.MvPolynomial.stanleyReisnerHomogeneousIdeal`. -/
 lemma stanleyReisnerHomogeneousIdeal_def (F : LowerSet (Set ι)) :
     stanleyReisnerHomogeneousIdeal R F =
       ⟨stanleyReisnerIdeal R F, isHomogeneous_stanleyReisnerIdeal R F⟩ := (rfl)
+
 /-- The underlying ideal of `stanleyReisnerHomogeneousIdeal R F` is `stanleyReisnerIdeal R F`. -/
 @[simp, grind =] lemma toIdeal_stanleyReisnerHomogeneousIdeal (F : LowerSet (Set ι)) :
     (stanleyReisnerHomogeneousIdeal R F).toIdeal = stanleyReisnerIdeal R F := (rfl)
+
 /-- Membership in `stanleyReisnerHomogeneousIdeal R F` matches `stanleyReisnerIdeal R F`. -/
 @[simp, grind =] theorem mem_stanleyReisnerHomogeneousIdeal_iff {F : LowerSet (Set ι)}
     {f : _root_.MvPolynomial ι R} :
     f ∈ stanleyReisnerHomogeneousIdeal R F ↔ f ∈ stanleyReisnerIdeal R F := Iff.rfl
+
 /-- The homogeneous Stanley–Reisner ideal of `⊥` is `⊤`. -/
 @[simp, grind =] theorem stanleyReisnerHomogeneousIdeal_bot :
     stanleyReisnerHomogeneousIdeal R (⊥ : LowerSet (Set ι)) = ⊤ :=
   HomogeneousIdeal.toIdeal_injective ((stanleyReisnerIdeal_bot R).trans
     HomogeneousIdeal.toIdeal_top.symm)
+
 /-- The homogeneous Stanley–Reisner ideal of `⊤` is `⊥`. -/
 @[simp, grind =] theorem stanleyReisnerHomogeneousIdeal_top :
     stanleyReisnerHomogeneousIdeal R (⊤ : LowerSet (Set ι)) = ⊥ :=
   HomogeneousIdeal.toIdeal_injective ((stanleyReisnerIdeal_top R).trans
     HomogeneousIdeal.toIdeal_bot.symm)
+
 /-- `stanleyReisnerHomogeneousIdeal R` reverses inclusion of lower sets. -/
 theorem stanleyReisnerHomogeneousIdeal_anti :
     Antitone (stanleyReisnerHomogeneousIdeal R :
       LowerSet (Set ι) → HomogeneousIdeal (homogeneousSubmodule ι R)) :=
   fun _ _ hFG ↦ stanleyReisnerIdeal_anti R hFG
+
 /-- Identifies `stanleyReisnerVar R F i` with `Ideal.Quotient.mk _ (X i)`. -/
 theorem stanleyReisnerVar_eq_mk_X (F : LowerSet (Set ι)) (i : ι) :
     (stanleyReisnerVar R F i :
@@ -119,6 +126,7 @@ theorem stanleyReisnerVar_eq_mk_X (F : LowerSet (Set ι)) (i : ι) :
       Ideal.Quotient.mk (stanleyReisnerHomogeneousIdeal R F).toIdeal (X i) :=
   show stanleyReisnerVar R F i = Ideal.Quotient.mk (stanleyReisnerIdeal R F) (X i) by
     rw [stanleyReisnerVar_def, stanleyReisnerMk_def, Ideal.Quotient.mkₐ_eq_mk]
+
 /-- Each coordinate residue class `stanleyReisnerVar R F i` has degree `1` in the quotient. -/
 theorem stanleyReisnerVar_mem_quotientGrading (F : LowerSet (Set ι)) (i : ι) :
     (stanleyReisnerVar R F i :
@@ -126,34 +134,41 @@ theorem stanleyReisnerVar_mem_quotientGrading (F : LowerSet (Set ι)) (i : ι) :
       (stanleyReisnerHomogeneousIdeal R F).quotientGrading 1 :=
   stanleyReisnerVar_eq_mk_X R F i ▸
     TauCeti.GradedAlgebra.mk_mem_quotientPiece _ _ (isHomogeneous_X R i)
+
 /-- Canonical surjective graded quotient homomorphism onto the graded Stanley–Reisner ring. -/
 @[expose] noncomputable def stanleyReisnerGradedMk (F : LowerSet (Set ι)) :
     homogeneousSubmodule ι R →+*ᵍ (stanleyReisnerHomogeneousIdeal R F).quotientGrading :=
   ⟨(Ideal.Quotient.mkₐ R (stanleyReisnerHomogeneousIdeal R F).toIdeal).toRingHom,
     fun hx ↦ TauCeti.GradedAlgebra.mk_mem_quotientPiece _ _ hx⟩
+
 /-- Definitional unfolding of `PaperLib.MvPolynomial.stanleyReisnerGradedMk`. -/
 lemma stanleyReisnerGradedMk_def (F : LowerSet (Set ι)) :
     stanleyReisnerGradedMk R F =
       ⟨(Ideal.Quotient.mkₐ R (stanleyReisnerHomogeneousIdeal R F).toIdeal).toRingHom,
         fun hx ↦ TauCeti.GradedAlgebra.mk_mem_quotientPiece _ _ hx⟩ := (rfl)
+
 /-- Evaluating `stanleyReisnerGradedMk R F` on `f` equals `stanleyReisnerMk R F f`. -/
 @[simp, grind =] lemma stanleyReisnerGradedMk_apply (F : LowerSet (Set ι))
     (f : _root_.MvPolynomial ι R) :
     stanleyReisnerGradedMk R F f = stanleyReisnerMk R F f := by
   change Ideal.Quotient.mk (stanleyReisnerIdeal R F) f = stanleyReisnerMk R F f
   rw [stanleyReisnerMk_def, Ideal.Quotient.mkₐ_eq_mk]
+
 /-- `stanleyReisnerGradedMk R F` sends `X i` to `stanleyReisnerVar R F i`. -/
 @[grind =] lemma stanleyReisnerGradedMk_X (F : LowerSet (Set ι)) (i : ι) :
     stanleyReisnerGradedMk R F (X i) = stanleyReisnerVar R F i := by
   rw [stanleyReisnerGradedMk_apply, stanleyReisnerMk_X]
+
 /-- `stanleyReisnerGradedMk R F` is surjective. -/
 theorem stanleyReisnerGradedMk_surjective (F : LowerSet (Set ι)) :
     Function.Surjective (stanleyReisnerGradedMk R F) := Ideal.Quotient.mk_surjective
+
 /-- The quotient irrelevant ideal lies in the mapped polynomial irrelevant ideal. -/
 theorem irrelevant_le_map_stanleyReisnerGradedMk (F : LowerSet (Set ι)) :
     HomogeneousIdeal.irrelevant (stanleyReisnerHomogeneousIdeal R F).quotientGrading ≤
       (HomogeneousIdeal.irrelevant (homogeneousSubmodule ι R)).map (stanleyReisnerGradedMk R F) :=
   HomogeneousIdeal.irrelevant_le_map_of_surjective _ (stanleyReisnerGradedMk_surjective R F)
+
 /-- Surjective graded quotient homomorphism induced by an inclusion `F ≤ G` of lower sets. -/
 @[expose] noncomputable def stanleyReisnerGradedFactor {F G : LowerSet (Set ι)} (hFG : F ≤ G) :
     (stanleyReisnerHomogeneousIdeal R G).quotientGrading →+*ᵍ
@@ -165,10 +180,12 @@ theorem irrelevant_le_map_stanleyReisnerGradedMk (F : LowerSet (Set ι)) :
     obtain ⟨p, hp, rfl⟩ := (TauCeti.GradedAlgebra.mem_quotientPiece_iff _ _).mp hx
     change Ideal.Quotient.factor _ (Ideal.Quotient.mk _ p) ∈ _
     rw [Ideal.Quotient.factor_mk]; exact TauCeti.GradedAlgebra.mk_mem_quotientPiece _ _ hp
+
 /-- Definitional unfolding of `(stanleyReisnerGradedFactor R hFG).toRingHom`. -/
 lemma stanleyReisnerGradedFactor_def {F G : LowerSet (Set ι)} (hFG : F ≤ G) :
     (stanleyReisnerGradedFactor R hFG).toRingHom =
       Ideal.Quotient.factor (stanleyReisnerIdeal_anti R hFG) := (rfl)
+
 /-- Evaluating `stanleyReisnerGradedFactor R hFG` on `x` equals `stanleyReisnerFactor R hFG x`. -/
 @[simp, grind =] lemma stanleyReisnerGradedFactor_apply {F G : LowerSet (Set ι)} (hFG : F ≤ G)
     (x : StanleyReisnerRing R G) :
@@ -177,26 +194,31 @@ lemma stanleyReisnerGradedFactor_def {F G : LowerSet (Set ι)} (hFG : F ≤ G) :
   rw [stanleyReisnerFactor_mk, stanleyReisnerMk_def, stanleyReisnerMk_def,
     Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.mkₐ_eq_mk]
   exact Ideal.Quotient.factor_mk (stanleyReisnerIdeal_anti R hFG) f
+
 /-- Action of `stanleyReisnerGradedFactor R hFG` on `stanleyReisnerMk R G f`. -/
 @[grind =] lemma stanleyReisnerGradedFactor_mk {F G : LowerSet (Set ι)} (hFG : F ≤ G)
     (f : _root_.MvPolynomial ι R) :
     stanleyReisnerGradedFactor R hFG (stanleyReisnerMk R G f) = stanleyReisnerMk R F f := by
   rw [stanleyReisnerGradedFactor_apply, stanleyReisnerFactor_mk]
+
 /-- Action of `stanleyReisnerGradedFactor R hFG` on `stanleyReisnerVar R G i`. -/
 @[grind =] lemma stanleyReisnerGradedFactor_var {F G : LowerSet (Set ι)} (hFG : F ≤ G)
     (i : ι) :
     stanleyReisnerGradedFactor R hFG (stanleyReisnerVar R G i) = stanleyReisnerVar R F i := by
   rw [stanleyReisnerGradedFactor_apply, stanleyReisnerFactor_var]
+
 /-- `stanleyReisnerGradedFactor R hFG` is surjective for every inclusion `F ≤ G`. -/
 theorem stanleyReisnerGradedFactor_surjective {F G : LowerSet (Set ι)} (hFG : F ≤ G) :
     Function.Surjective (stanleyReisnerGradedFactor R hFG) :=
   Ideal.Quotient.factor_surjective (stanleyReisnerIdeal_anti R hFG)
+
 /-- For `le_refl F`, `stanleyReisnerGradedFactor R` is the identity graded ring homomorphism. -/
 @[simp] theorem stanleyReisnerGradedFactor_refl (F : LowerSet (Set ι)) :
     stanleyReisnerGradedFactor R (le_refl F) =
       GradedRingHom.id (stanleyReisnerHomogeneousIdeal R F).quotientGrading := by
   ext x; obtain ⟨f, rfl⟩ := Ideal.Quotient.mk_surjective x
   exact Ideal.Quotient.factor_mk (stanleyReisnerIdeal_anti R (le_refl F)) f
+
 /-- Composition of graded quotient factor maps induced by `F ≤ G` and `G ≤ H`. -/
 @[simp] theorem stanleyReisnerGradedFactor_comp {F G H : LowerSet (Set ι)}
     (hFG : F ≤ G) (hGH : G ≤ H) :
@@ -209,6 +231,7 @@ theorem stanleyReisnerGradedFactor_surjective {F G : LowerSet (Set ι)} (hFG : F
     Ideal.Quotient.factor (stanleyReisnerIdeal_anti R (hFG.trans hGH))
       (Ideal.Quotient.mk (stanleyReisnerIdeal R H) f)
   rw [Ideal.Quotient.factor_mk, Ideal.Quotient.factor_mk, Ideal.Quotient.factor_mk]
+
 /-- Composing `stanleyReisnerGradedFactor R hFG` with `stanleyReisnerGradedMk R G` yields
 `stanleyReisnerGradedMk R F`. -/
 @[simp] theorem stanleyReisnerGradedFactor_comp_stanleyReisnerGradedMk {F G : LowerSet (Set ι)}
@@ -216,6 +239,7 @@ theorem stanleyReisnerGradedFactor_surjective {F G : LowerSet (Set ι)} (hFG : F
     (stanleyReisnerGradedFactor R hFG).comp (stanleyReisnerGradedMk R G) =
       stanleyReisnerGradedMk R F := by
   ext f; exact Ideal.Quotient.factor_mk (stanleyReisnerIdeal_anti R hFG) f
+
 /-- The irrelevant ideal of the `F`-quotient lies in the mapped irrelevant ideal of `G`. -/
 theorem irrelevant_le_map_stanleyReisnerGradedFactor {F G : LowerSet (Set ι)} (hFG : F ≤ G) :
     HomogeneousIdeal.irrelevant (stanleyReisnerHomogeneousIdeal R F).quotientGrading ≤
@@ -230,10 +254,12 @@ section ProjectiveSchemeAndClosedImmersions
 noncomputable abbrev projStanleyReisner (R : Type (max u v)) [CommRing R] {ι : Type v}
     (F : LowerSet (Set ι)) : Scheme.{max u v} :=
   Proj (MvPolynomial.stanleyReisnerHomogeneousIdeal R F).quotientGrading
+
 /-- Definitional unfolding of `PaperLib.AlgebraicGeometry.projStanleyReisner`. -/
 lemma projStanleyReisner_def (R : Type (max u v)) [CommRing R] {ι : Type v} (F : LowerSet (Set ι)) :
     projStanleyReisner R F =
       Proj (MvPolynomial.stanleyReisnerHomogeneousIdeal R F).quotientGrading := (rfl)
+
 /-- Over any reduced commutative ring `R`, `projStanleyReisner R F` is a reduced scheme. -/
 instance instIsReducedProjStanleyReisner (R : Type (max u v)) [CommRing R] [_root_.IsReduced R]
     {ι : Type v} (F : LowerSet (Set ι)) : IsReduced (projStanleyReisner R F) :=
@@ -241,21 +267,25 @@ instance instIsReducedProjStanleyReisner (R : Type (max u v)) [CommRing R] [_roo
       (MvPolynomial.stanleyReisnerHomogeneousIdeal R F).toIdeal) :=
     _root_.MvPolynomial.instIsReducedStanleyReisnerRing R F
   Proj.isReduced (MvPolynomial.stanleyReisnerHomogeneousIdeal R F).quotientGrading
+
 /-- Closed immersion of `projStanleyReisner R F` into ambient projective polynomial space. -/
 @[expose] noncomputable def projStanleyReisnerι (R : Type (max u v)) [CommRing R] {ι : Type v}
     (F : LowerSet (Set ι)) :
     projStanleyReisner R F ⟶ Proj (_root_.MvPolynomial.homogeneousSubmodule ι R) :=
   Proj.map (MvPolynomial.stanleyReisnerGradedMk R F)
     (MvPolynomial.irrelevant_le_map_stanleyReisnerGradedMk R F)
+
 /-- Definitional unfolding of `PaperLib.AlgebraicGeometry.projStanleyReisnerι`. -/
 lemma projStanleyReisnerι_def (R : Type (max u v)) [CommRing R] {ι : Type v}
     (F : LowerSet (Set ι)) :
     projStanleyReisnerι R F = Proj.map (MvPolynomial.stanleyReisnerGradedMk R F)
       (MvPolynomial.irrelevant_le_map_stanleyReisnerGradedMk R F) := (rfl)
+
 /-- `projStanleyReisnerι R F` is a closed immersion. -/
 instance instIsClosedImmersionProjStanleyReisnerι (R : Type (max u v)) [CommRing R] {ι : Type v}
     (F : LowerSet (Set ι)) : IsClosedImmersion (projStanleyReisnerι R F) :=
   Proj.isClosedImmersion_map _ _ (MvPolynomial.stanleyReisnerGradedMk_surjective R F)
+
 /-- `projStanleyReisnerι R F` commutes with `Proj.toSpecCoeff`. -/
 @[reassoc (attr := simp)]
 theorem projStanleyReisnerι_toSpecCoeff (R : Type (max u v)) [CommRing R] {ι : Type v}
@@ -268,21 +298,25 @@ theorem projStanleyReisnerι_toSpecCoeff (R : Type (max u v)) [CommRing R] {ι :
       algebraMap R ((MvPolynomial.stanleyReisnerHomogeneousIdeal R F).quotientGrading 0) r
   rw [SetLike.GradeZero.coe_algebraMap, SetLike.GradeZero.coe_algebraMap,
     ← Ideal.Quotient.mk_algebraMap]
+
 /-- Functorial closed immersion `projStanleyReisner R F ⟶ projStanleyReisner R G` for `F ≤ G`. -/
 @[expose] noncomputable def projStanleyReisnerMap (R : Type (max u v)) [CommRing R] {ι : Type v}
     {F G : LowerSet (Set ι)} (hFG : F ≤ G) :
     projStanleyReisner R F ⟶ projStanleyReisner R G :=
   Proj.map (MvPolynomial.stanleyReisnerGradedFactor R hFG)
     (MvPolynomial.irrelevant_le_map_stanleyReisnerGradedFactor R hFG)
+
 /-- Definitional unfolding of `PaperLib.AlgebraicGeometry.projStanleyReisnerMap`. -/
 lemma projStanleyReisnerMap_def (R : Type (max u v)) [CommRing R] {ι : Type v}
     {F G : LowerSet (Set ι)} (hFG : F ≤ G) :
     projStanleyReisnerMap R hFG = Proj.map (MvPolynomial.stanleyReisnerGradedFactor R hFG)
       (MvPolynomial.irrelevant_le_map_stanleyReisnerGradedFactor R hFG) := (rfl)
+
 /-- `projStanleyReisnerMap R hFG` is a closed immersion for every inclusion `F ≤ G`. -/
 instance instIsClosedImmersionProjStanleyReisnerMap (R : Type (max u v)) [CommRing R] {ι : Type v}
     {F G : LowerSet (Set ι)} (hFG : F ≤ G) : IsClosedImmersion (projStanleyReisnerMap R hFG) :=
   Proj.isClosedImmersion_map _ _ (MvPolynomial.stanleyReisnerGradedFactor_surjective R hFG)
+
 /-- For `le_refl F`, `projStanleyReisnerMap R` is the identity morphism on
 `projStanleyReisner R F`. -/
 @[simp] theorem projStanleyReisnerMap_refl (R : Type (max u v)) [CommRing R] {ι : Type v}
@@ -291,6 +325,7 @@ instance instIsClosedImmersionProjStanleyReisnerMap (R : Type (max u v)) [CommRi
   rw [projStanleyReisnerMap_def]
   exact (Proj.map_congr (MvPolynomial.stanleyReisnerGradedFactor_refl R F) _ (by simp)).trans
     Proj.map_id
+
 /-- Functorial composition of `projStanleyReisnerMap` for `F ≤ G` and `G ≤ H`. -/
 @[reassoc (attr := simp)]
 theorem projStanleyReisnerMap_comp (R : Type (max u v)) [CommRing R] {ι : Type v}
@@ -299,6 +334,7 @@ theorem projStanleyReisnerMap_comp (R : Type (max u v)) [CommRing R] {ι : Type 
       projStanleyReisnerMap R (hFG.trans hGH) := by
   rw [projStanleyReisnerMap_def, projStanleyReisnerMap_def, ← Proj.map_comp]
   exact Proj.map_congr (MvPolynomial.stanleyReisnerGradedFactor_comp R hFG hGH) _ _
+
 /-- Compatibility of `projStanleyReisnerMap R hFG` with the ambient closed immersions
 `projStanleyReisnerι`. -/
 @[reassoc (attr := simp)]
@@ -308,6 +344,7 @@ theorem projStanleyReisnerMap_ι (R : Type (max u v)) [CommRing R] {ι : Type v}
   rw [projStanleyReisnerMap_def, projStanleyReisnerι_def, ← Proj.map_comp]
   exact Proj.map_congr
     (MvPolynomial.stanleyReisnerGradedFactor_comp_stanleyReisnerGradedMk R hFG) _ _
+
 /-- `projStanleyReisnerMap R hFG` commutes with `Proj.toSpecCoeff`. -/
 @[reassoc (attr := simp)]
 theorem projStanleyReisnerMap_toSpecCoeff (R : Type (max u v)) [CommRing R] {ι : Type v}
@@ -317,10 +354,12 @@ theorem projStanleyReisnerMap_toSpecCoeff (R : Type (max u v)) [CommRing R] {ι 
       Proj.toSpecCoeff (MvPolynomial.stanleyReisnerHomogeneousIdeal R F).quotientGrading := by
   rw [← projStanleyReisnerι_toSpecCoeff R G, ← Category.assoc, projStanleyReisnerMap_ι,
     projStanleyReisnerι_toSpecCoeff]
+
 /-- On `Fin (n + 1)` vertices, `projStanleyReisner R F` is proper over `Spec (.of R)`. -/
 instance instIsProperProjStanleyReisner (R : Type u) [CommRing R] {n : ℕ}
     (F : LowerSet (Set (Fin (n + 1)))) :
     IsProper (projStanleyReisner R F ↘ Spec (.of R)) := inferInstance
+
 /-- On `Fin (n + 1)` vertices, the standard opens `D₊(xᵢ)` cover `projStanleyReisner R F`. -/
 theorem iSup_basicOpen_projStanleyReisner_eq_top (R : Type u) [CommRing R] {n : ℕ}
     (F : LowerSet (Set (Fin (n + 1)))) :
@@ -370,6 +409,7 @@ private lemma map_mem_evalSingleVar {R : Type*} [CommRing R] {ι : Type*} [Decid
           (_root_.MvPolynomial.X () : _root_.MvPolynomial Unit (R ⧸ 𝔪)) else 0) ^ e) = 0 :=
       Finset.prod_eq_zero hjm (by simp [hji, zero_pow (Finsupp.mem_support_iff.mp hjm)])
     rw [hprod0, mul_zero]; exact Submodule.zero_mem _
+
 /-- Over `[Nontrivial R]`, `D₊(xᵢ)` in `projStanleyReisner R F` is nonempty iff `{i} ∈ F`. -/
 theorem nonempty_basicOpen_stanleyReisnerVar_iff (R : Type (max u v)) [CommRing R] [Nontrivial R]
     {ι : Type v} (F : LowerSet (Set ι)) (i : ι) : Nonempty (Proj.basicOpen
@@ -423,6 +463,7 @@ theorem nonempty_basicOpen_stanleyReisnerVar_iff (R : Type (max u v)) [CommRing 
           (HomogeneousIdeal.mem_irrelevant_of_mem 𝒜 one_pos
             (MvPolynomial.stanleyReisnerVar_mem_quotientGrading R F i))))⟩
     exact ⟨⟨pt, fun (hmem : barψ xᵢ = 0) ↦ hX_ne (hx_bar.symm.trans hmem)⟩⟩
+
 /-- Over `[Nontrivial R]`, `projStanleyReisner R F` is nonempty iff `∃ i : ι, {i} ∈ F`. -/
 theorem nonempty_projStanleyReisner_iff (R : Type (max u v)) [CommRing R] [Nontrivial R]
     {ι : Type v} (F : LowerSet (Set ι)) :
@@ -448,6 +489,7 @@ theorem nonempty_projStanleyReisner_iff (R : Type (max u v)) [CommRing R] [Nontr
         (by simpa using hall i)
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr (hqI hqX)]; exact x'.asHomogeneousIdeal.zero_mem
   · obtain ⟨pt⟩ := (nonempty_basicOpen_stanleyReisnerVar_iff R F i).mpr hiF; exact ⟨pt.1⟩
+
 /-- Over `[Nontrivial R]`, `projStanleyReisner R F` is empty iff `∀ i : ι, {i} ∉ F`. -/
 theorem isEmpty_projStanleyReisner_iff (R : Type (max u v)) [CommRing R] [Nontrivial R]
     {ι : Type v} (F : LowerSet (Set ι)) :
@@ -460,6 +502,7 @@ namespace PreAbstractSimplicialComplex
 noncomputable abbrev projStanleyReisner {ι : Type v} (K : _root_.PreAbstractSimplicialComplex ι)
     (R : Type (max u v)) [CommRing R] : Scheme.{max u v} :=
   AlgebraicGeometry.projStanleyReisner R K.faceIdeal
+
 /-- Definitional unfolding of `PaperLib.PreAbstractSimplicialComplex.projStanleyReisner`. -/
 lemma projStanleyReisner_def {ι : Type v} (K : _root_.PreAbstractSimplicialComplex ι)
     (R : Type (max u v)) [CommRing R] :
@@ -470,16 +513,19 @@ namespace AbstractSimplicialComplex
 noncomputable abbrev projStanleyReisner {ι : Type v} (K : _root_.AbstractSimplicialComplex ι)
     (R : Type (max u v)) [CommRing R] : Scheme.{max u v} :=
   AlgebraicGeometry.projStanleyReisner R K.faceIdeal
+
 /-- Definitional unfolding of `PaperLib.AbstractSimplicialComplex.projStanleyReisner`. -/
 lemma projStanleyReisner_def {ι : Type v} (K : _root_.AbstractSimplicialComplex ι)
     (R : Type (max u v)) [CommRing R] :
     projStanleyReisner K R = AlgebraicGeometry.projStanleyReisner R K.faceIdeal := (rfl)
+
 /-- `PreAbstractSimplicialComplex.projStanleyReisner K.toPreAbstractSimplicialComplex R` coincides
 definitionally with `AbstractSimplicialComplex.projStanleyReisner K R`. -/
 lemma toPreAbstractSimplicialComplex_projStanleyReisner {ι : Type v}
     (K : _root_.AbstractSimplicialComplex ι) (R : Type (max u v)) [CommRing R] :
     PreAbstractSimplicialComplex.projStanleyReisner K.toPreAbstractSimplicialComplex R =
       projStanleyReisner K R := (rfl)
+
 /-- For `[Nonempty ι]` and `[Nontrivial R]`, `projStanleyReisner K R` is nonempty. -/
 instance instNonemptyProjStanleyReisner {ι : Type v} [Nonempty ι]
     (K : _root_.AbstractSimplicialComplex ι) (R : Type (max u v)) [CommRing R] [Nontrivial R] :
@@ -496,20 +542,24 @@ def contractNth (i : Fin (n + 1)) (F : _root_.LowerSet (Set (Fin (n + 1)))) :
     _root_.LowerSet (Set (Fin n)) :=
   ⟨{T : Set (Fin n) | insert i (i.succAbove '' T) ∈ F},
     fun _ _ hUT hT ↦ F.lower (Set.insert_subset_insert (Set.image_mono hUT)) hT⟩
+
 /-- Definitional unfolding of `PaperLib.LowerSet.contractNth`. -/
 lemma contractNth_def (i : Fin (n + 1)) (F : _root_.LowerSet (Set (Fin (n + 1)))) :
     contractNth i F =
       ⟨{T : Set (Fin n) | insert i (i.succAbove '' T) ∈ F},
         fun _ _ hUT hT ↦ F.lower (Set.insert_subset_insert (Set.image_mono hUT)) hT⟩ := (rfl)
+
 /-- Underlying set of `contractNth i F` in `Set (Set (Fin n))`. -/
 @[simp] lemma coe_contractNth (i : Fin (n + 1)) (F : _root_.LowerSet (Set (Fin (n + 1)))) :
     (contractNth i F : Set (Set (Fin n))) =
       {T : Set (Fin n) | insert i (i.succAbove '' T) ∈ F} := (rfl)
+
 /-- Membership in `contractNth i F`: `T ∈ contractNth i F` iff
 `insert i (i.succAbove '' T) ∈ F`. -/
 @[simp, grind =] lemma mem_contractNth_iff {i : Fin (n + 1)}
     {F : _root_.LowerSet (Set (Fin (n + 1)))} {T : Set (Fin n)} :
     T ∈ contractNth i F ↔ insert i (i.succAbove '' T) ∈ F := Iff.rfl
+
 /-- `contractNth i F = ⊥` holds iff `{i} ∉ F`. -/
 @[simp, grind =] theorem contractNth_eq_bot_iff {i : Fin (n + 1)}
     {F : _root_.LowerSet (Set (Fin (n + 1)))} :
@@ -517,13 +567,16 @@ lemma contractNth_def (i : Fin (n + 1)) (F : _root_.LowerSet (Set (Fin (n + 1)))
   rw [← not_iff_not, ← ne_eq, ← _root_.LowerSet.empty_mem_iff_ne_bot, not_not,
     mem_contractNth_iff]
   simp
+
 /-- Contracting `⊥ : LowerSet (Set (Fin (n + 1)))` at `i` yields `⊥`. -/
 @[simp] theorem contractNth_bot (i : Fin (n + 1)) :
     contractNth i (⊥ : _root_.LowerSet (Set (Fin (n + 1)))) = ⊥ :=
   contractNth_eq_bot_iff.mpr _root_.LowerSet.notMem_bot
+
 /-- Contracting `⊤ : LowerSet (Set (Fin (n + 1)))` at `i` yields `⊤`. -/
 @[simp] theorem contractNth_top (i : Fin (n + 1)) :
     contractNth i (⊤ : _root_.LowerSet (Set (Fin (n + 1)))) = ⊤ := SetLike.ext fun _ ↦ by simp
+
 /-- `PaperLib.LowerSet.contractNth i` is monotone in `F`. -/
 theorem contractNth_mono (i : Fin (n + 1)) :
     Monotone (contractNth i :
@@ -555,6 +608,7 @@ theorem coe_mem_contractNth_faceIdeal_iff {K : _root_.PreAbstractSimplicialCompl
       (Finset.singleton_nonempty i).mono Finset.subset_union_right
     rw [or_iff_right hne'.ne_empty, or_iff_right hne.ne_empty, mem_link_nonempty]
     exact ⟨fun hK ↦ ⟨hne.map, hdisj, hK⟩, fun ⟨_, _, hK⟩ ↦ hK⟩
+
 private lemma isRelLowerSet_pullbackLink_faces
     (K : _root_.PreAbstractSimplicialComplex (Fin (n + 1))) (i : Fin (n + 1)) :
     IsRelLowerSet
@@ -566,17 +620,20 @@ private lemma isRelLowerSet_pullbackLink_faces
     (K.isRelLowerSet_faces haK).2
       (Finset.union_subset_union_left (Finset.map_subset_map.mpr hba))
       (hbne.map.mono Finset.subset_union_left)⟩
+
 /-- Vertex link of `i : Fin (n + 1)` in `K`, pulled back to `Fin n` along `i.succAbove`. -/
 def pullbackLink (K : _root_.PreAbstractSimplicialComplex (Fin (n + 1))) (i : Fin (n + 1)) :
     _root_.PreAbstractSimplicialComplex (Fin n) :=
   ⟨{σ : Finset (Fin n) | σ.map ⟨i.succAbove, i.succAbove_right_injective⟩ ∈ K.link {i}},
     isRelLowerSet_pullbackLink_faces K i⟩
+
 /-- Definitional unfolding of `(pullbackLink K i).faces`. -/
 lemma pullbackLink_def (K : _root_.PreAbstractSimplicialComplex (Fin (n + 1)))
     (i : Fin (n + 1)) :
     (pullbackLink K i).faces =
       {σ : Finset (Fin n) |
         σ.map ⟨i.succAbove, i.succAbove_right_injective⟩ ∈ K.link {i}} := (rfl)
+
 /-- A finite set `σ : Finset (Fin n)` belongs to `pullbackLink K i` iff its `i.succAbove`-image
 lies in `K.link {i}`. -/
 @[simp, grind =] lemma mem_pullbackLink_iff
@@ -584,6 +641,7 @@ lies in `K.link {i}`. -/
     {i : Fin (n + 1)} {σ : Finset (Fin n)} :
     σ ∈ pullbackLink K i ↔
       σ.map ⟨i.succAbove, i.succAbove_right_injective⟩ ∈ K.link {i} := Iff.rfl
+
 /-- When `{i} ∈ K`, `(pullbackLink K i).faceIdeal` coincides with
 `LowerSet.contractNth i K.faceIdeal`. -/
 theorem faceIdeal_pullbackLink {K : _root_.PreAbstractSimplicialComplex (Fin (n + 1))}

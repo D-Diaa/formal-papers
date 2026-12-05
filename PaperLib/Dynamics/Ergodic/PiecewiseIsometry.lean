@@ -334,6 +334,7 @@ namespace PaperLib.Dynamics
 section WeaklyPeriodic
 
 private lemma end_mul_apply {X : Type*} (f g : Function.End X) (x : X) : (f * g) x = f (g x) := rfl
+
 private lemma end_one_apply {X : Type*} (x : X) : (1 : Function.End X) x = x := rfl
 
 private lemma pow_eq_below_of_pow_add_eq {M : Type*} [Monoid M] {g : M} {m p : ℕ}

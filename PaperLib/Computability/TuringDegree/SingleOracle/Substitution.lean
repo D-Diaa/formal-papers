@@ -111,23 +111,31 @@ theorem size_def (c : Code) :
 
 /-- The syntactic size of `zero` is `1`. -/
 @[simp, grind =] theorem size_zero : size zero = 1 := (rfl)
+
 /-- The syntactic size of `succ` is `1`. -/
 @[simp, grind =] theorem size_succ : size succ = 1 := (rfl)
+
 /-- The syntactic size of `left` is `1`. -/
 @[simp, grind =] theorem size_left : size left = 1 := (rfl)
+
 /-- The syntactic size of `right` is `1`. -/
 @[simp, grind =] theorem size_right : size right = 1 := (rfl)
+
 /-- The syntactic size of `oracle` is `1`. -/
 @[simp, grind =] theorem size_oracle : size oracle = 1 := (rfl)
+
 /-- The syntactic size of `pair cf cg` is `1 + size cf + size cg`. -/
 @[simp, grind =] theorem size_pair (cf cg : Code) :
     size (pair cf cg) = 1 + size cf + size cg := (rfl)
+
 /-- The syntactic size of `comp cf cg` is `1 + size cf + size cg`. -/
 @[simp, grind =] theorem size_comp (cf cg : Code) :
     size (comp cf cg) = 1 + size cf + size cg := (rfl)
+
 /-- The syntactic size of `prec cf cg` is `1 + size cf + size cg`. -/
 @[simp, grind =] theorem size_prec (cf cg : Code) :
     size (prec cf cg) = 1 + size cf + size cg := (rfl)
+
 /-- The syntactic size of `rfind' cf` is `1 + size cf`. -/
 @[simp, grind =] theorem size_rfind' (cf : Code) : size (rfind' cf) = 1 + size cf := (rfl)
 
@@ -189,23 +197,31 @@ theorem oracleCount_def (c : Code) :
 
 /-- The oracle leaf count of `zero` is `0`. -/
 @[simp, grind =] theorem oracleCount_zero : oracleCount zero = 0 := (rfl)
+
 /-- The oracle leaf count of `succ` is `0`. -/
 @[simp, grind =] theorem oracleCount_succ : oracleCount succ = 0 := (rfl)
+
 /-- The oracle leaf count of `left` is `0`. -/
 @[simp, grind =] theorem oracleCount_left : oracleCount left = 0 := (rfl)
+
 /-- The oracle leaf count of `right` is `0`. -/
 @[simp, grind =] theorem oracleCount_right : oracleCount right = 0 := (rfl)
+
 /-- The oracle leaf count of `oracle` is `1`. -/
 @[simp, grind =] theorem oracleCount_oracle : oracleCount oracle = 1 := (rfl)
+
 /-- The oracle leaf count of `pair cf cg` is `oracleCount cf + oracleCount cg`. -/
 @[simp, grind =] theorem oracleCount_pair (cf cg : Code) :
     oracleCount (pair cf cg) = oracleCount cf + oracleCount cg := (rfl)
+
 /-- The oracle leaf count of `comp cf cg` is `oracleCount cf + oracleCount cg`. -/
 @[simp, grind =] theorem oracleCount_comp (cf cg : Code) :
     oracleCount (comp cf cg) = oracleCount cf + oracleCount cg := (rfl)
+
 /-- The oracle leaf count of `prec cf cg` is `oracleCount cf + oracleCount cg`. -/
 @[simp, grind =] theorem oracleCount_prec (cf cg : Code) :
     oracleCount (prec cf cg) = oracleCount cf + oracleCount cg := (rfl)
+
 /-- The oracle leaf count of `rfind' cf` is `oracleCount cf`. -/
 @[simp, grind =] theorem oracleCount_rfind' (cf : Code) :
     oracleCount (rfind' cf) = oracleCount cf := (rfl)
@@ -239,23 +255,31 @@ theorem isQueryFree_def (c : Code) :
 
 /-- `zero` is syntactically query-free. -/
 @[simp, grind .] theorem isQueryFree_zero : IsQueryFree zero := trivial
+
 /-- `succ` is syntactically query-free. -/
 @[simp, grind .] theorem isQueryFree_succ : IsQueryFree succ := trivial
+
 /-- `left` is syntactically query-free. -/
 @[simp, grind .] theorem isQueryFree_left : IsQueryFree left := trivial
+
 /-- `right` is syntactically query-free. -/
 @[simp, grind .] theorem isQueryFree_right : IsQueryFree right := trivial
+
 /-- `oracle` is not syntactically query-free. -/
 @[simp, grind .] theorem not_isQueryFree_oracle : ¬ IsQueryFree oracle := not_false
+
 /-- `pair cf cg` is syntactically query-free iff both `cf` and `cg` are query-free. -/
 @[simp, grind =] theorem isQueryFree_pair {cf cg : Code} :
     IsQueryFree (pair cf cg) ↔ IsQueryFree cf ∧ IsQueryFree cg := Iff.rfl
+
 /-- `comp cf cg` is syntactically query-free iff both `cf` and `cg` are query-free. -/
 @[simp, grind =] theorem isQueryFree_comp {cf cg : Code} :
     IsQueryFree (comp cf cg) ↔ IsQueryFree cf ∧ IsQueryFree cg := Iff.rfl
+
 /-- `prec cf cg` is syntactically query-free iff both `cf` and `cg` are query-free. -/
 @[simp, grind =] theorem isQueryFree_prec {cf cg : Code} :
     IsQueryFree (prec cf cg) ↔ IsQueryFree cf ∧ IsQueryFree cg := Iff.rfl
+
 /-- `rfind' cf` is syntactically query-free iff `cf` is query-free. -/
 @[simp, grind =] theorem isQueryFree_rfind' {cf : Code} :
     IsQueryFree (rfind' cf) ↔ IsQueryFree cf := Iff.rfl
@@ -296,29 +320,37 @@ theorem toPartrecCode?_def (c : Code) :
 
 /-- Projection of `zero` yields `some Nat.Partrec.Code.zero`. -/
 @[simp, grind =] theorem toPartrecCode?_zero : toPartrecCode? zero = some .zero := (rfl)
+
 /-- Projection of `succ` yields `some Nat.Partrec.Code.succ`. -/
 @[simp, grind =] theorem toPartrecCode?_succ : toPartrecCode? succ = some .succ := (rfl)
+
 /-- Projection of `left` yields `some Nat.Partrec.Code.left`. -/
 @[simp, grind =] theorem toPartrecCode?_left : toPartrecCode? left = some .left := (rfl)
+
 /-- Projection of `right` yields `some Nat.Partrec.Code.right`. -/
 @[simp, grind =] theorem toPartrecCode?_right : toPartrecCode? right = some .right := (rfl)
+
 /-- Projection of `oracle` fails and returns `none`. -/
 @[simp, grind =] theorem toPartrecCode?_oracle : toPartrecCode? oracle = none := (rfl)
+
 /-- Projection of `pair cf cg` lifts `Nat.Partrec.Code.pair` across the projections of `cf` and
 `cg`. -/
 @[simp, grind =] theorem toPartrecCode?_pair (cf cg : Code) :
     toPartrecCode? (pair cf cg) =
       (toPartrecCode? cf).bind fun pf ↦ (toPartrecCode? cg).map fun pg ↦ .pair pf pg := (rfl)
+
 /-- Projection of `comp cf cg` lifts `Nat.Partrec.Code.comp` across the projections of `cf` and
 `cg`. -/
 @[simp, grind =] theorem toPartrecCode?_comp (cf cg : Code) :
     toPartrecCode? (comp cf cg) =
       (toPartrecCode? cf).bind fun pf ↦ (toPartrecCode? cg).map fun pg ↦ .comp pf pg := (rfl)
+
 /-- Projection of `prec cf cg` lifts `Nat.Partrec.Code.prec` across the projections of `cf` and
 `cg`. -/
 @[simp, grind =] theorem toPartrecCode?_prec (cf cg : Code) :
     toPartrecCode? (prec cf cg) =
       (toPartrecCode? cf).bind fun pf ↦ (toPartrecCode? cg).map fun pg ↦ .prec pf pg := (rfl)
+
 /-- Projection of `rfind' cf` maps `Nat.Partrec.Code.rfind'` over the projection of `cf`. -/
 @[simp, grind =] theorem toPartrecCode?_rfind' (cf : Code) :
     toPartrecCode? (rfind' cf) = (toPartrecCode? cf).map .rfind' := (rfl)
@@ -718,23 +750,31 @@ theorem substOracle_def (c d : Code) :
 
 /-- Substituting into `zero` leaves `zero` unchanged. -/
 @[simp, grind =] theorem substOracle_zero (d : Code) : substOracle zero d = zero := (rfl)
+
 /-- Substituting into `succ` leaves `succ` unchanged. -/
 @[simp, grind =] theorem substOracle_succ (d : Code) : substOracle succ d = succ := (rfl)
+
 /-- Substituting into `left` leaves `left` unchanged. -/
 @[simp, grind =] theorem substOracle_left (d : Code) : substOracle left d = left := (rfl)
+
 /-- Substituting into `right` leaves `right` unchanged. -/
 @[simp, grind =] theorem substOracle_right (d : Code) : substOracle right d = right := (rfl)
+
 /-- Substituting `d` into `oracle` produces `d`. -/
 @[simp, grind =] theorem substOracle_oracle (d : Code) : substOracle oracle d = d := (rfl)
+
 /-- Substitution distributes over `pair`. -/
 @[simp, grind =] theorem substOracle_pair (cf cg d : Code) :
     substOracle (pair cf cg) d = pair (substOracle cf d) (substOracle cg d) := (rfl)
+
 /-- Substitution distributes over `comp`. -/
 @[simp, grind =] theorem substOracle_comp (cf cg d : Code) :
     substOracle (comp cf cg) d = comp (substOracle cf d) (substOracle cg d) := (rfl)
+
 /-- Substitution distributes over `prec`. -/
 @[simp, grind =] theorem substOracle_prec (cf cg d : Code) :
     substOracle (prec cf cg) d = prec (substOracle cf d) (substOracle cg d) := (rfl)
+
 /-- Substitution distributes over `rfind'`. -/
 @[simp, grind =] theorem substOracle_rfind' (cf d : Code) :
     substOracle (rfind' cf) d = rfind' (substOracle cf d) := (rfl)

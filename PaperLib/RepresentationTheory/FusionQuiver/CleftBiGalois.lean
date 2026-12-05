@@ -39,6 +39,7 @@ section Bialg
 variable {R K : Type*} [CommRing R] [Ring K] [Bialgebra R K] (σ : TwoCocycle R K)
 
 instance instAddCommGroup : AddCommGroup (CleftDeform σ) := inferInstanceAs (AddCommGroup K)
+
 instance instModule : Module R (CleftDeform σ) := inferInstanceAs (Module R K)
 
 /-- Underlying $R$-linear equivalence `CleftDeform σ ≃ₗ[R] K`. -/
@@ -506,6 +507,7 @@ instance : FunLike (CleavingMap R K A) K A where
     cases Φ₁; cases Φ₂; simp only at hlin hinv; subst hlin; subst hinv; rfl
 
 @[simp, grind =] theorem coe_toComoduleHom (Φ : CleavingMap R K A) : ⇑Φ.toComoduleHom = Φ := rfl
+
 @[simp, grind =] theorem apply_one (Φ : CleavingMap R K A) : Φ 1 = 1 := Φ.map_one
 
 @[simp, grind =] theorem inv_one (Φ : CleavingMap R K A) : Φ.inv 1 = 1 := by
@@ -1261,15 +1263,19 @@ noncomputable def idCleavingMap : TauCeti.ComoduleAlgebra.CleavingMap R K (Cleft
 
 @[simp, grind =] theorem idCleavingMap_apply (x : K) :
     idCleavingMap σ x = (linearEquiv σ).symm x := (rfl)
+
 @[simp, grind =] theorem idCleavingMap_inv : (idCleavingMap σ).inv = idInvMap σ := (rfl)
+
 /-- `CleftDeform σ` is a cleft right $K$-comodule algebra. -/
 theorem isCleft : TauCeti.ComoduleAlgebra.IsCleft R K (CleftDeform σ) :=
   (idCleavingMap σ).toIsCleft
+
 private theorem idInv_right_cancel (u : K) :
     ∑ j ∈ (ℛ R u).index, (linearEquiv σ).symm ((ℛ R u).left j) * idInvMap σ ((ℛ R u).right j) =
       algebraMap R (CleftDeform σ) (Coalgebra.counit u) := by
   simpa [(ℛ R u).convMul_apply, LinearMap.convOne_apply] using
     LinearMap.congr_fun (congrArg WithConv.ofConv (idCleavingMap_convMul_inv σ)) u
+
 private theorem idInv_left_cancel (u : K) :
     ∑ j ∈ (ℛ R u).index, idInvMap σ ((ℛ R u).left j) * (linearEquiv σ).symm ((ℛ R u).right j) =
       algebraMap R (CleftDeform σ) (Coalgebra.counit u) := by

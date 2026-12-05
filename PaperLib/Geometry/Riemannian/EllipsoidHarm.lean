@@ -23,6 +23,7 @@ private theorem integrable_sphereEval_mul (P Q : MvPolynomial (Fin 3) ℝ) :
     Integrable (fun u : UnitSphereTwo ↦ sphereEval P u * sphereEval Q u) sphMeas := ((sphereEval
       P).continuous.mul (sphereEval Q).continuous).integrable_of_hasCompactSupport
     (.of_compactSpace _)
+
 private def rSphereInner : MvPolynomial (Fin 3) ℝ →ₗ[ℝ] MvPolynomial (Fin 3) ℝ →ₗ[ℝ] ℝ where
   toFun P := {
     toFun Q := ∫ u : UnitSphereTwo, sphereEval P u * sphereEval Q u ∂sphMeas
@@ -35,13 +36,16 @@ private def rSphereInner : MvPolynomial (Fin 3) ℝ →ₗ[ℝ] MvPolynomial (Fi
       (integral_add (integrable_sphereEval_mul A Q) (integrable_sphereEval_mul B Q))
   map_smul' c A := LinearMap.ext fun Q ↦ (integral_congr_ae (.of_forall fun _ ↦ by
     simp [mul_assoc])).trans (integral_const_mul c _)
+
 private theorem rSphereInner_comm (P Q : MvPolynomial (Fin 3) ℝ) :
     rSphereInner P Q = rSphereInner Q P := integral_congr_ae (.of_forall fun _ ↦ mul_comm _ _)
+
 private theorem rSphereInner_X_mul_harm {l : ℕ} (a : Fin 3) {R P : MvPolynomial (Fin 3) ℝ}
     (hR : R ∈ harmonicSubmodule (Fin 3) ℝ (l + 1)) (hP : P ∈ harmonicSubmodule (Fin 3) ℝ l) :
     rSphereInner R (X a * P) = (2 * (l : ℝ) + 3)⁻¹ * rSphereInner (pderiv a R) P :=
       (integral_congr_ae (.of_forall fun _ ↦ by simp [sphereEval_apply])).trans
     (integral_harmonic_mul_coord_mul l a hR hP)
+
 private theorem re_im_smul (c : ℂ) (A : MvPolynomial (Fin 3) ℂ) :
     reMvPoly (c • A) = c.re • reMvPoly A - c.im • imMvPoly A ∧ imMvPoly (c • A) = c.re • imMvPoly A
       + c.im • reMvPoly A := (reMvPoly_imMvPoly_decomp (c • A)).2 _ _ (by
@@ -51,6 +55,7 @@ private theorem re_im_smul (c : ℂ) (A : MvPolynomial (Fin 3) ℂ) :
       (C (c.im : ℂ) : MvPolynomial (Fin 3) ℂ) * map Complex.ofRealHom (imMvPoly A) * (by rw [←
         map_mul, Complex.I_mul_I, map_neg, map_one] :
           (C Complex.I : MvPolynomial (Fin 3) ℂ) * C Complex.I = -1))
+
 private def cSphereInner : MvPolynomial (Fin 3) ℂ →ₗ⋆[ℂ] MvPolynomial (Fin 3) ℂ →ₗ[ℂ] ℂ where
   toFun P := {
     toFun Q := ((rSphereInner (reMvPoly P) (reMvPoly Q) + rSphereInner (imMvPoly P) (imMvPoly Q) :
@@ -96,6 +101,7 @@ private def cSphereInner : MvPolynomial (Fin 3) ℂ →ₗ⋆[ℂ] MvPolynomial 
     linear_combination
       -(c.im : ℂ) * ((rSphereInner (reMvPoly A) (imMvPoly Q) : ℂ) - (rSphereInner (imMvPoly A)
         (reMvPoly Q) : ℂ)) * (-Complex.I_sq)
+
 private theorem cSphereInner_conj_symm (P Q : MvPolynomial (Fin 3) ℂ) :
     cSphereInner Q P = star (cSphereInner P Q) := by
   dsimp only [cSphereInner, LinearMap.coe_mk, AddHom.coe_mk]
@@ -104,6 +110,7 @@ private theorem cSphereInner_conj_symm (P Q : MvPolynomial (Fin 3) ℂ) :
   simp only [map_add, map_sub, map_mul, Complex.conj_ofReal, Complex.conj_I,
     Complex.ofReal_add, Complex.ofReal_sub]
   ring
+
 private theorem cSphereInner_eq_integral (P Q : MvPolynomial (Fin 3) ℂ) :
     cSphereInner P Q = ∫ u : UnitSphereTwo,
         star (eval (fun i : Fin 3 ↦ (u.1 i : ℂ)) P) * eval (fun i : Fin 3 ↦ (u.1 i : ℂ)) Q
@@ -142,17 +149,21 @@ private theorem cSphereInner_eq_integral (P Q : MvPolynomial (Fin 3) ℂ) :
     integral_add (integrable_sphereEval_mul _ _) (integrable_sphereEval_mul _ _),
     integral_sub (integrable_sphereEval_mul _ _) (integrable_sphereEval_mul _ _)]
   rfl
+
 private theorem pderiv_eq_zero_of_homog_zero {P : MvPolynomial (Fin 3) ℝ}
     (hP : P.IsHomogeneous 0) (a : Fin 3) : pderiv a P = 0 := by
   rw [← totalDegree_zero_iff_isHomogeneous, totalDegree_eq_zero_iff_eq_C] at hP
   rw [hP, pderiv_C]
+
 private theorem laplacian_pderiv_comm (a : Fin 3) (P : MvPolynomial (Fin 3) ℝ) :
     laplacian (pderiv a P) = pderiv a (laplacian P) := by
   rw [laplacian_apply, laplacian_apply, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [pderiv_comm i a P, pderiv_comm i a (pderiv i P)]
+
 /-- Kelvin harmonic projection `K_a(P) = X_a P - (2 l + 1)⁻¹ ‖X‖² ∂_a P` into `H_{l+1}`. -/
 def kelvinHarmPoly (l : ℕ) (a : Fin 3) (P : MvPolynomial (Fin 3) ℝ) : MvPolynomial (Fin 3) ℝ := X a
   * P - C ((2 * (l : ℝ) + 1)⁻¹) * normSq (Fin 3) ℝ * pderiv a P
+
 private theorem rSphereInner_harm_pderiv_zero {l : ℕ} (a : Fin 3) {R P : MvPolynomial (Fin 3) ℝ}
     (hR : R ∈ harmonicSubmodule (Fin 3) ℝ (l + 1)) (hP : P ∈ harmonicSubmodule (Fin 3) ℝ l) :
     rSphereInner R (pderiv a P) = 0 := by
@@ -163,6 +174,7 @@ private theorem rSphereInner_harm_pderiv_zero {l : ℕ} (a : Fin 3) {R P : MvPol
     exact integral_sphereEval_mul_uniformSphereMeasure_eq_zero_of_ne hR
       (mem_harmonicSubmodule_iff.mpr ⟨hPhom.pderiv (i := a),
         by rw [laplacian_pderiv_comm, hPΔ, map_zero]⟩) (by omega)
+
 /-- Kelvin `H_{l+1}` membership and `UnitSphereTwo` adjointness
 `⟨R, K_a(P)⟩_σ = (2 l + 3)⁻¹ ⟨∂_a R, P⟩_σ`. -/
 theorem kelvinHarmPoly_mem_and_adjoint (l : ℕ) (a : Fin 3) {R P : MvPolynomial (Fin 3) ℝ}
@@ -222,22 +234,27 @@ theorem kelvinHarmPoly_mem_and_adjoint (l : ℕ) (a : Fin 3) {R P : MvPolynomial
     change rSphereInner R (kelvinHarmPoly l a P) = (2 * (l : ℝ) + 3)⁻¹ * rSphereInner (pderiv a R) P
     rw [hpt, rSphereInner_harm_pderiv_zero a hR hP, mul_zero, sub_zero, rSphereInner_X_mul_harm a hR
       hP]
+
 /-! ### 2. Exact Closed-Form Evaluation of Ellipsoid Rayleigh Perturbation Entries -/
+
 /-- First-order ellipsoid Rayleigh perturbation bilinear entry at spherical harmonic degree `l`. -/
 def harmPertEntry (α β γ : ℝ) (l : ℕ) (P Q : MvPolynomial (Fin 3) ℝ) : ℝ := ∑ k : Fin 3,
   ellipsoidWeight α β γ k * ∫ u : UnitSphereTwo,
       ((2 * (l : ℝ) ^ 2 + 6 * (l : ℝ) + 3) * (u : EllipsoidAmbient) k ^ 2 * sphereEval P u *
         sphereEval Q u - (2 * (l : ℝ) + 1) * sphereEval P u * sphereEval Q u - 2 * sphereEval
         (pderiv k P) u * sphereEval (pderiv k Q) u) ∂sphMeas
+
 /-- Definitional unfolding of `harmPertEntry`. -/
 theorem harmPertEntry_def (α β γ : ℝ) (l : ℕ) (P Q : MvPolynomial (Fin 3) ℝ) :
     harmPertEntry α β γ l P Q = ∑ k : Fin 3, ellipsoidWeight α β γ k * ∫ u : UnitSphereTwo,
           ((2 * (l : ℝ) ^ 2 + 6 * (l : ℝ) + 3) * (u : EllipsoidAmbient) k ^ 2 * sphereEval P u *
             sphereEval Q u - (2 * (l : ℝ) + 1) * sphereEval P u * sphereEval Q u - 2 * sphereEval
             (pderiv k P) u * sphereEval (pderiv k Q) u) ∂sphMeas := rfl
+
 private theorem harmPertEntry_symm (α β γ : ℝ) (l : ℕ) (P Q : MvPolynomial (Fin 3) ℝ) :
     harmPertEntry α β γ l P Q = harmPertEntry α β γ l Q P := Finset.sum_congr rfl fun k _ ↦ congrArg
       (ellipsoidWeight α β γ k * ·) (integral_congr_ae (.of_forall fun _ ↦ by ring))
+
 private theorem harmPertEntry_smul (α β γ : ℝ) (l : ℕ) (c₁ c₂ : ℝ) (P Q : MvPolynomial (Fin 3) ℝ) :
     harmPertEntry α β γ l (c₁ • P) (c₂ • Q) = c₁ * c₂ * harmPertEntry α β γ l P Q := by
   rw [harmPertEntry, harmPertEntry, Finset.mul_sum]
@@ -257,6 +274,7 @@ private theorem harmPertEntry_smul (α β γ : ℝ) (l : ℕ) (c₁ c₂ : ℝ) 
     ring
   rw [hiint]
   ring
+
 private theorem harmPertEntry_eq_of_harmonic (α β γ : ℝ) {l : ℕ} {P Q : MvPolynomial (Fin 3) ℝ}
     (hP : P ∈ harmonicSubmodule (Fin 3) ℝ l) (hQ : Q ∈ harmonicSubmodule (Fin 3) ℝ l) :
     harmPertEntry α β γ l P Q = -(2 * (l : ℝ) * ((l : ℝ) + 1) / (2 * (l : ℝ) + 3)) * (α + β + γ) *
@@ -357,26 +375,32 @@ private theorem harmPertEntry_eq_of_harmonic (α β γ : ℝ) {l : ℕ} {P Q : M
   simp_rw [hterm]
   simp only [Fin.sum_univ_three, ellipsoidWeight_zero, ellipsoidWeight_one, ellipsoidWeight_two]
   ring
+
 /-- At `l = 0`, `harmPertEntry α β γ 0 (realHarmCos 0 0) (realHarmCos 0 0) = 0`. -/
 @[scoped simp] theorem harmPertEntry_zero_realHarmCos (α β γ : ℝ) :
     harmPertEntry α β γ 0 (realHarmCos 0 0) (realHarmCos 0 0) = 0 := by
   rw [harmPertEntry_eq_of_harmonic α β γ (realHarm_mem_harmonicSubmodule 0 0).1
     (realHarm_mem_harmonicSubmodule 0 0).1]
   simp
+
 private theorem two_mul_sub_one_ne_zero {l : ℕ} (hl : 1 ≤ l) : 2 * (l : ℝ) - 1 ≠ 0 := by
   have : (1 : ℝ) ≤ (l : ℝ) := by exact_mod_cast hl
   linarith
+
 private theorem solidHarmNorm_sq (l k : ℕ) :
     solidHarmNorm l k ^ 2 = ∫ u : UnitSphereTwo,
         ‖eval (fun i : Fin 3 ↦ (u.1 i : ℂ)) (solidHarmPoly l k)‖ ^ 2 ∂sphMeas := by
   rw [solidHarmNorm_def]
   exact Real.sq_sqrt (integral_nonneg fun _ ↦ sq_nonneg _)
+
 private theorem solidHarmNorm_pos {l k : ℕ} (hk : k ≤ 2 * l) : 0 < solidHarmNorm l k :=
   Real.sqrt_pos.mpr ((integral_norm_sq_solidHarmPoly l k).2.2 hk)
+
 private theorem solidHarmNorm_succ_sq (l k : ℕ) :
     solidHarmNorm l (k + 1) ^ 2 = ((k : ℝ) + 1) * (2 * (l : ℝ) - (k : ℝ)) * solidHarmNorm l k ^ 2 :=
       by
   rw [solidHarmNorm_sq, (integral_norm_sq_solidHarmPoly l k).2.1, ← solidHarmNorm_sq]
+
 private theorem cSphereInner_solidHarmPoly (l j₁ j₂ : ℕ) :
     cSphereInner (solidHarmPoly l j₁) (solidHarmPoly l j₂) = if j₁ = j₂ then ((solidHarmNorm l j₁ ^
       2 : ℝ) : ℂ) else 0 := by
@@ -388,6 +412,7 @@ private theorem cSphereInner_solidHarmPoly (l j₁ j₂ : ℕ) :
       rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq])).trans
         integral_complex_ofReal
   else by rw [ite_eq_right heq, integral_conj_solidHarmPoly_mul_eq_zero_of_ne l heq]
+
 private theorem solidHarmNorm_pred_sq {l : ℕ} (hl : 1 ≤ l) (k : ℕ) :
     4 * (l : ℝ) ^ 2 * solidHarmNorm (l - 1) k ^ 2 = ((2 * (l : ℝ) + 1) / (2 * (l : ℝ) - 1)) * (2 *
       (l : ℝ) - (k : ℝ)) * (2 * (l : ℝ) - 1 - (k : ℝ)) * solidHarmNorm l k ^ 2 := by
@@ -405,10 +430,12 @@ private theorem solidHarmNorm_pred_sq {l : ℕ} (hl : 1 ≤ l) (k : ℕ) :
     rw [solidHarmNorm_succ_sq, solidHarmNorm_succ_sq, Nat.cast_sub hl, Nat.cast_one, Nat.cast_add,
       Nat.cast_one]
     linear_combination ((k : ℝ) + 1) * (2 * (l : ℝ) - 2 - (k : ℝ)) * ih
+
 private def sPert (α β γ : ℝ) (l : ℕ) (A B : MvPolynomial (Fin 3) ℂ) : ℂ := -(((2 * (l : ℝ) * ((l :
   ℝ) + 1) / (2 * (l : ℝ) + 3)) * (α + β + γ) : ℝ) : ℂ) * cSphereInner A B - (((4 * (l : ℝ) * ((l :
   ℝ) + 1) / ((2 * (l : ℝ) + 1) * (2 * (l : ℝ) + 3))) : ℝ) : ℂ) * ∑ a : Fin 3, (ellipsoidWeight α β γ
   a : ℂ) * cSphereInner (pderiv a A) (pderiv a B)
+
 private theorem sPert_real_smul_left (α β γ : ℝ) (l : ℕ) (c : ℝ) (A B : MvPolynomial (Fin 3) ℂ) :
     sPert α β γ l ((c : ℂ) • A) B = (c : ℂ) * sPert α β γ l A B := by
   have hp (a : Fin 3) : pderiv a ((c : ℂ) • A) = (c : ℂ) • pderiv a A := by
@@ -416,6 +443,7 @@ private theorem sPert_real_smul_left (α β γ : ℝ) (l : ℕ) (c : ℝ) (A B :
   simp only [sPert, hp, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul,
     Complex.conj_ofReal, Fin.sum_univ_three]
   ring
+
 private theorem harmPertEntry_re_im_eq (α β γ : ℝ) (l k₁ k₂ : ℕ) :
     harmPertEntry α β γ l (reMvPoly (solidHarmPoly l k₁)) (reMvPoly (solidHarmPoly l k₂)) = 2⁻¹ *
       ((sPert α β γ l (solidHarmPoly l k₁) (solidHarmPoly l k₂)).re + (sPert α β γ l (map
@@ -473,19 +501,25 @@ private theorem harmPertEntry_re_im_eq (α β γ : ℝ) (l k₁ k₂ : ℕ) :
     Complex.mul_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero, add_zero,
     zero_add] at h1r h2r h1i h2i
   exact ⟨by linarith, by linarith, by linarith⟩
+
 private def cPertDiag (α β γ : ℝ) (l k : ℕ) : ℝ := -(2 * (l : ℝ) * ((l : ℝ) + 1) / (2 * (l : ℝ) +
   3)) * (α + β + γ) - ((l : ℝ) * ((l : ℝ) + 1) / ((2 * (l : ℝ) - 1) * (2 * (l : ℝ) + 3))) * ((α + β)
   * ((k : ℝ) * ((k : ℝ) - 1) + (2 * (l : ℝ) - (k : ℝ)) * (2 * (l : ℝ) - 1 - (k : ℝ))) + 4 * γ * (k :
   ℝ) * (2 * (l : ℝ) - (k : ℝ)))
+
 private def cPertAdj (α β : ℝ) (l k : ℕ) : ℝ := -(β - α) * ((l : ℝ) * ((l : ℝ) + 1) / ((2 * (l : ℝ)
   + 3) * (2 * (l : ℝ) - 1))) * Real.sqrt (((k : ℝ) + 1) * ((k : ℝ) + 2) * (2 * (l : ℝ) - (k : ℝ)) *
   (2 * (l : ℝ) - 1 - (k : ℝ)))
+
 private def pertRad (l k : ℕ) : ℝ := ((k : ℝ) + 1) * ((k : ℝ) + 2) * (2 * (l : ℝ) - (k : ℝ)) * (2 *
   (l : ℝ) - 1 - (k : ℝ))
+
 private def dMinusPoly (P : MvPolynomial (Fin 3) ℂ) : MvPolynomial (Fin 3) ℂ := pderiv 0 P - C
   Complex.I * pderiv 1 P
+
 private def dPlusPoly (P : MvPolynomial (Fin 3) ℂ) : MvPolynomial (Fin 3) ℂ := pderiv 0 P + C
   Complex.I * pderiv 1 P
+
 private theorem cSphereInner_real_smul (a b : ℝ) (l j₁ j₂ : ℕ) :
     cSphereInner ((a : ℂ) • solidHarmPoly l j₁) ((b : ℂ) • solidHarmPoly l j₂) = if j₁ = j₂ then ((a
       * b * solidHarmNorm l j₁ ^ 2 : ℝ) : ℂ) else 0 := by
@@ -496,6 +530,7 @@ private theorem cSphereInner_real_smul (a b : ℝ) (l j₁ j₂ : ℕ) :
     push_cast
     ring
   · simp [h]
+
 private theorem sPert_solidHarmPoly (α β γ : ℝ) {l : ℕ} (hl : 1 ≤ l) (k₁ k₂ : ℕ) :
     sPert α β γ l (solidHarmPoly l k₁) (solidHarmPoly l k₂) = ((if k₁ = k₂ then cPertDiag α β γ l k₁
       * solidHarmNorm l k₁ ^ 2
@@ -652,6 +687,7 @@ private theorem sPert_solidHarmPoly (α β γ : ℝ) {l : ℕ} (hl : 1 ≤ l) (k
         field_simp [h2l1c, h2l1pc, h2l3c]
         ring
       · simp [heq, h12, h21]
+
 private theorem sPert_map_conj_eq_zero (α β γ : ℝ) {l m₁ m₂ : ℕ} (hl : 1 ≤ l)
     (hm₁ : m₁ ≤ l) (hm₂ : m₂ ≤ l) (h0 : m₁ + m₂ ≠ 0) (h2 : m₁ + m₂ ≠ 2) :
     sPert α β γ l (map (starRingEnd ℂ) (solidHarmPoly l (l - m₁))) (solidHarmPoly l (l - m₂)) = 0 :=
@@ -659,6 +695,7 @@ private theorem sPert_map_conj_eq_zero (α β γ : ℝ) {l m₁ m₂ : ℕ} (hl 
   obtain ⟨c, hc⟩ := (map_conj_solidHarmPoly l m₁).2.2 hm₁
   rw [hc, sPert_real_smul_left, sPert_solidHarmPoly α β γ hl, ite_eq_right (by omega),
     ite_eq_right (by omega), ite_eq_right (by omega), Complex.ofReal_zero, mul_zero]
+
 private theorem sPert_map_conj_one_one (α β γ : ℝ) {l : ℕ} (hl : 1 ≤ l) :
     sPert α β γ l (map (starRingEnd ℂ) (solidHarmPoly l (l - 1))) (solidHarmPoly l (l - 1)) =
       ((-cPertAdj α β l (l - 1) * solidHarmNorm l (l - 1) ^ 2 : ℝ) : ℂ) := by
@@ -675,19 +712,24 @@ private theorem sPert_map_conj_one_one (α β γ : ℝ) {l : ℕ} (hl : 1 ≤ l)
       * (l : ℝ) - 1 - ((l - 1 : ℕ) : ℝ)) = pertRad l (l - 1) from rfl,
     hrad1, Real.sqrt_sq (by positivity)]
   field_simp
+
 private def cosFactor (l m : ℕ) : ℝ := if l < m then 0 else if m = 0 then (solidHarmNorm l l)⁻¹ else
   Real.sqrt 2 * (solidHarmNorm l (l - m))⁻¹
+
 private def sinFactor (l m : ℕ) : ℝ := if m = 0 ∨ l < m then 0 else Real.sqrt 2 * (solidHarmNorm l
   (l - m))⁻¹
+
 private theorem realHarmCos_eq_smul (l m : ℕ) :
     realHarmCos l m = cosFactor l m • reMvPoly (solidHarmPoly l (l - m)) := by
   rw [realHarmCos_def, cosFactor]
   exact if h1 : l < m then by simp [h1]
     else if h2 : m = 0 then by simp [h2] else by simp [h1, h2]
+
 private theorem realHarmSin_eq_smul (l m : ℕ) :
     realHarmSin l m = sinFactor l m • imMvPoly (solidHarmPoly l (l - m)) := by
   rw [realHarmSin_def, sinFactor]
   exact if h : m = 0 ∨ l < m then by simp [h] else by simp [h]
+
 private theorem sqrt2_norm_cancel {N : ℝ} (hN : N ≠ 0) (a : ℝ) :
     Real.sqrt 2 * N⁻¹ * (Real.sqrt 2 * N⁻¹) * (2⁻¹ * (a * N ^ 2)) = a := by
   calc Real.sqrt 2 * N⁻¹ * (Real.sqrt 2 * N⁻¹) * (2⁻¹ * (a * N ^ 2))
@@ -695,6 +737,7 @@ private theorem sqrt2_norm_cancel {N : ℝ} (hN : N ≠ 0) (a : ℝ) :
     _ = a := by
         rw [Real.mul_self_sqrt (by norm_num)]
         field_simp [hN]
+
 /-- Cross `(realHarmCos, realHarmSin)` and `(realHarmSin, realHarmCos)` entries vanish. -/
 theorem harmPertEntry_realHarmCos_sin_eq_zero (α β γ : ℝ) (l m₁ m₂ : ℕ) :
     harmPertEntry α β γ l (realHarmCos l m₁) (realHarmSin l m₂) = 0 ∧ harmPertEntry α β γ l
@@ -710,6 +753,7 @@ theorem harmPertEntry_realHarmCos_sin_eq_zero (α β γ : ℝ) (l m₁ m₂ : �
         sPert_solidHarmPoly α β γ hl, sPert_solidHarmPoly α β γ hl, ← Complex.ofReal_mul,
         Complex.ofReal_im, Complex.ofReal_im, add_zero, mul_zero, mul_zero]
   exact ⟨hcs m₁ m₂, (harmPertEntry_symm α β γ l _ _).trans (hcs m₂ m₁)⟩
+
 /-- Non-adjacent or opposite-parity cosine and sine perturbation entries vanish. -/
 theorem harmPertEntry_eq_zero_of_nonadj (α β γ : ℝ) (l : ℕ) {m₁ m₂ : ℕ}
     (hne : m₁ ≠ m₂) (h12 : m₁ + 2 ≠ m₂) (h21 : m₂ + 2 ≠ m₁) :
@@ -733,6 +777,7 @@ theorem harmPertEntry_eq_zero_of_nonadj (α β γ : ℝ) (l : ℕ) {m₁ m₂ : 
       ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
       sPert_map_conj_eq_zero α β γ hl (by omega) (by omega) (by omega) (by omega)]
     simp⟩
+
 private theorem harmPertEntry_cos_diag (α β γ : ℝ) {l m : ℕ} (hl : 1 ≤ l) (hm : m ≤ l) :
     harmPertEntry α β γ l (realHarmCos l m) (realHarmCos l m) = cPertDiag α β γ l (l - m) - if m = 1
       then cPertAdj α β l (l - 1) else 0 := by
@@ -754,6 +799,7 @@ private theorem harmPertEntry_cos_diag (α β γ : ℝ) {l m : ℕ} (hl : 1 ≤ 
     · rw [ite_eq_right hm1, sub_zero, sPert_map_conj_eq_zero α β γ hl hm hm (by omega) (by omega),
         Complex.zero_re, add_zero]
       exact sqrt2_norm_cancel (solidHarmNorm_pos (by omega)).ne' _
+
 private theorem harmPertEntry_sin_diag (α β γ : ℝ) {l m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ l) :
     harmPertEntry α β γ l (realHarmSin l m) (realHarmSin l m) = cPertDiag α β γ l (l - m) + if m = 1
       then cPertAdj α β l (l - 1) else 0 := by
@@ -768,6 +814,7 @@ private theorem harmPertEntry_sin_diag (α β γ : ℝ) {l m : ℕ} (hm1 : 1 ≤
   · rw [ite_eq_right h1, add_zero, sPert_map_conj_eq_zero α β γ hl hm hm (by omega) (by omega),
       Complex.zero_re, sub_zero]
     exact sqrt2_norm_cancel (solidHarmNorm_pos (by omega)).ne' _
+
 private theorem norm_step_two_cancel {l j : ℕ} (hj : j + 2 ≤ 2 * l) :
     (solidHarmNorm l (j + 2))⁻¹ * (solidHarmNorm l j)⁻¹ * (pertRad l j * solidHarmNorm l j ^ 2) =
       Real.sqrt (pertRad l j) := by
@@ -791,6 +838,7 @@ private theorem norm_step_two_cancel {l j : ℕ} (hj : j + 2 ≤ 2 * l) :
   rw [hnorm2]
   field_simp [hne, hsne]
   exact (Real.sq_sqrt hrad_pos.le).symm
+
 private theorem adj_scale_ident (α β : ℝ) {l j : ℕ} (hj : j + 2 ≤ 2 * l) :
     Real.sqrt 2 * (solidHarmNorm l (j + 2))⁻¹ * (Real.sqrt 2 * (solidHarmNorm l j)⁻¹) * (2⁻¹ * (-(β
       - α) * ((l : ℝ) * ((l : ℝ) + 1) / ((2 * (l : ℝ) + 3) * (2 * (l : ℝ) - 1))) * pertRad l j *
@@ -804,6 +852,7 @@ private theorem adj_scale_ident (α β : ℝ) {l j : ℕ} (hj : j + 2 ≤ 2 * l)
     _ = cPertAdj α β l j := by
         rw [Real.mul_self_sqrt (by norm_num), norm_step_two_cancel hj, cPertAdj, pertRad]
         ring
+
 private theorem harmPertEntry_cos_adj (α β γ : ℝ) {l m : ℕ} (hm : m + 2 ≤ l) :
     harmPertEntry α β γ l (realHarmCos l m) (realHarmCos l (m + 2)) = (if m = 0 then Real.sqrt 2
       else 1) * cPertAdj α β l (l - (m + 2)) := by
@@ -830,6 +879,7 @@ private theorem harmPertEntry_cos_adj (α β γ : ℝ) {l m : ℕ} (hm : m + 2 �
       add_zero, show l - m = j + 2 by omega, sPert_solidHarmPoly α β γ hl,
       ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl, Complex.ofReal_re]
     exact adj_scale_ident α β (by omega)
+
 private theorem harmPertEntry_sin_adj (α β γ : ℝ) {l m : ℕ} (hm1 : 1 ≤ m) (hm : m + 2 ≤ l) :
     harmPertEntry α β γ l (realHarmSin l m) (realHarmSin l (m + 2)) = cPertAdj α β l (l - (m + 2))
       := by
@@ -841,6 +891,7 @@ private theorem harmPertEntry_sin_adj (α β γ : ℝ) {l m : ℕ} (hm1 : 1 ≤ 
     show l - m = j + 2 by omega, sPert_solidHarmPoly α β γ hl, ite_eq_right (by omega),
     ite_eq_right (by omega), ite_eq_left rfl, Complex.ofReal_re]
   exact adj_scale_ident α β (by omega)
+
 /-- Biaxial off-diagonal cosine and sine perturbation entries vanish (`α = β`, `m₁ ≠ m₂`). -/
 theorem harmPertEntry_biaxial_offDiag (α β' : ℝ) (l : ℕ) {m₁ m₂ : ℕ} (hne : m₁ ≠ m₂) :
     harmPertEntry α α β' l (realHarmCos l m₁) (realHarmCos l m₂) = 0 ∧ harmPertEntry α α β' l
@@ -858,6 +909,7 @@ theorem harmPertEntry_biaxial_offDiag (α β' : ℝ) (l : ℕ) {m₁ m₂ : ℕ}
     if h12 : m₁ + 2 = m₂ then h12 ▸ hsa
     else if h21 : m₂ + 2 = m₁ then h21 ▸ (harmPertEntry_symm α α β' l _ _).trans hsa
     else (harmPertEntry_eq_zero_of_nonadj α α β' l hne h12 h21).2⟩
+
 /-- Exact biaxial diagonal evaluation on `realHarmCos` and `realHarmSin`, matching `biaxialShift`.
 -/
 theorem harmPertEntry_biaxial_diag (α β' : ℝ) (l m : ℕ) :
@@ -882,6 +934,7 @@ theorem harmPertEntry_biaxial_diag (α β' : ℝ) (l m : ℕ) :
       rw [harmPertEntry_sin_diag α α β' hm1 hm,
         show cPertAdj α α l (l - 1) = 0 by simp [cPertAdj], ite_self, add_zero,
         hd (le_trans hm1 hm) hm]⟩
+
 /-- Exact triaxial even-cosine and even-sine diagonal evaluations, matching `triaxialEvenDiag`. -/
 theorem harmPertEntry_triaxial_even_diag (α β γ : ℝ) (l p : ℕ) :
     (1 ≤ l → p ≤ l / 2 → harmPertEntry α β γ l (realHarmCos l (2 * p)) (realHarmCos l (2 * p)) = -(2
@@ -904,6 +957,7 @@ theorem harmPertEntry_triaxial_even_diag (α β γ : ℝ) (l p : ℕ) :
     fun hp1 hp ↦ by
       rw [harmPertEntry_sin_diag α β γ (by omega) (by omega), ite_eq_right (by omega), add_zero,
         hev (by omega) (by omega)]⟩
+
 private theorem cPertAdj_sub_eq (α β : ℝ) {l m : ℕ} (hm : m + 2 ≤ l) :
     cPertAdj α β l (l - (m + 2)) = -((β - α) * ((l : ℝ) * ((l : ℝ) + 1) / ((2 * (l : ℝ) + 3) * (2 *
       (l : ℝ) - 1))) * Real.sqrt (((l : ℝ) - (m : ℝ) - 1) * ((l : ℝ) - (m : ℝ)) * ((l : ℝ) + (m : ℝ)
@@ -913,6 +967,7 @@ private theorem cPertAdj_sub_eq (α β : ℝ) {l m : ℕ} (hm : m + 2 ≤ l) :
       ((m : ℝ) + 2))) * (2 * (l : ℝ) - 1 - ((l : ℝ) - ((m : ℝ) + 2))) = ((l : ℝ) - (m : ℝ) - 1) *
       ((l : ℝ) - (m : ℝ)) * ((l : ℝ) + (m : ℝ) + 1) * ((l : ℝ) + (m : ℝ) + 2) by ring]
   ring
+
 /-- Exact triaxial even-cosine and even-sine adjacent off-diagonal evaluations. -/
 theorem harmPertEntry_triaxial_even_offDiag (α β γ : ℝ) {l p : ℕ} (hp : p + 1 ≤ l / 2) :
     harmPertEntry α β γ l (realHarmCos l (2 * p)) (realHarmCos l (2 * (p + 1))) = (if p = 0 then
@@ -934,6 +989,7 @@ theorem harmPertEntry_triaxial_even_offDiag (α β γ : ℝ) {l p : ℕ} (hp : p
    fun hp1 ↦ by
     rw [show 2 * (p + 1) = 2 * p + 2 by omega, harmPertEntry_sin_adj α β γ (by omega) (by omega),
       cPertAdj_sub_eq α β (by omega), Nat.cast_mul, Nat.cast_ofNat]⟩
+
 private theorem cPertDiag_sub_adj_one (u v γ : ℝ) {l : ℕ} (hl : 1 ≤ l) :
     cPertDiag u v γ l (l - 1) - cPertAdj u v l (l - 1) = -((3 * u / 2 + v / 2 - 2 * γ) * (2 * (l :
       ℝ) ^ 2 * ((l : ℝ) + 1) ^ 2 / ((2 * (l : ℝ) - 1) * (2 * (l : ℝ) + 3))) + 2 * (l : ℝ) * ((l : ℝ)
@@ -944,6 +1000,7 @@ private theorem cPertDiag_sub_adj_one (u v γ : ℝ) {l : ℕ} (hl : 1 ≤ l) :
     Real.sqrt_sq (by positivity)]
   field_simp [two_mul_sub_one_ne_zero hl]
   ring
+
 private theorem cPertDiag_odd_pos_eq (α β γ : ℝ) {l p : ℕ} (hp : 2 * p + 1 ≤ l) :
     cPertDiag α β γ l (l - (2 * p + 1)) = -((α + β) * (2 * (l : ℝ) * ((l : ℝ) + 1) / ((2 * (l : ℝ) +
       3) * (2 * (l : ℝ) - 1))) * ((l : ℝ) ^ 2 + 4 * (p : ℝ) ^ 2 + 4 * (p : ℝ) + (l : ℝ)) + 2 * γ *
@@ -953,6 +1010,7 @@ private theorem cPertDiag_odd_pos_eq (α β γ : ℝ) {l p : ℕ} (hp : 2 * p + 
   push_cast
   field_simp [two_mul_sub_one_ne_zero (by omega : 1 ≤ l)]
   ring
+
 /-- Exact triaxial odd-cosine and odd-sine diagonal evaluations (`2 * p + 1 ≤ l`). -/
 theorem harmPertEntry_triaxial_odd_diag (α β γ : ℝ) {l p : ℕ} (hp : 2 * p + 1 ≤ l) :
     harmPertEntry α β γ l (realHarmCos l (2 * p + 1)) (realHarmCos l (2 * p + 1)) = (if p = 0 then
@@ -982,6 +1040,7 @@ theorem harmPertEntry_triaxial_odd_diag (α β γ : ℝ) {l p : ℕ} (hp : 2 * p
       simp only [cPertDiag, cPertAdj]
       ring
     · rw [ite_eq_right (by omega), ite_eq_right hz, add_zero, cPertDiag_odd_pos_eq α β γ hp]
+
 /-- Exact triaxial odd-cosine and odd-sine adjacent off-diagonal evaluations (`2 * p + 3 ≤ l`). -/
 theorem harmPertEntry_triaxial_odd_offDiag (α β γ : ℝ) {l p : ℕ} (hp : 2 * p + 3 ≤ l) :
     harmPertEntry α β γ l (realHarmCos l (2 * p + 1)) (realHarmCos l (2 * p + 3)) = -((β - α) * ((l
@@ -1004,11 +1063,15 @@ theorem harmPertEntry_triaxial_odd_offDiag (α β γ : ℝ) {l p : ℕ} (hp : 2 
     by
       rw [show 2 * p + 3 = (2 * p + 1) + 2 by omega, harmPertEntry_sin_adj α β γ (by omega) hp,
         cPertAdj_sub_eq α β hp, hrad]⟩
+
 /-! ### 3. Closed Ground Producers and Concrete Witnesses -/
+
 /-- Closed ground producer for `kelvinHarmPoly` (`l = 0, a = 0`). -/
 def kelvinBase : MvPolynomial (Fin 3) ℝ := kelvinHarmPoly 0 0 harmCosBase
+
 /-- Closed ground producer for `harmPertEntry` (`l = 0`). -/
 def pertEntryBase : ℝ := harmPertEntry 1 1 1 0 harmCosBase harmCosBase
+
 /-- Concrete evaluations of `kelvinBase` and `pertEntryBase`. -/
 theorem ground_producers_kelvin_pert_eq : kelvinBase = X 0 ∧ pertEntryBase = 0 := ⟨by simp
   [kelvinBase, (ground_producers_ladder_norm_rot 0).2.1, kelvinHarmPoly],

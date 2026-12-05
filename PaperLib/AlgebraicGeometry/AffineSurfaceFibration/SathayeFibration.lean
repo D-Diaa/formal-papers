@@ -120,13 +120,16 @@ private noncomputable def mvPolynomialFinOneEquivPolynomial (R : Type*) [CommSem
   AlgEquiv.ofAlgHom (MvPolynomial.aeval fun i ↦ Fin.cases Polynomial.X Fin.elim0 i)
     (Polynomial.aeval (MvPolynomial.X 0)) (Polynomial.algHom_ext (by simp))
     (MvPolynomial.algHom_ext fun i ↦ by fin_cases i; simp)
+
 /-- Over every commutative ring `R`, `Polynomial R` has affine line fibers. -/
 theorem hasAffineLineFibers_polynomial (R : Type*) [CommRing R] :
     HasAffineLineFibers R (Polynomial R) := fun p _ ↦ ⟨(polyEquivTensor' R p.ResidueField).symm⟩
+
 /-- Over every commutative ring `R`, `Polynomial R` has geometric affine line fibers. -/
 theorem hasGeometricAffineLineFibers_polynomial (R : Type*) [CommRing R] :
     HasGeometricAffineLineFibers R (Polynomial R) :=
   fun p _ ↦ ⟨(polyEquivTensor' R (AlgebraicClosure p.ResidueField)).symm⟩
+
 /-- Over every commutative ring `R`, `MvPolynomial (Fin 2) R` has geometric affine plane fibers. -/
 theorem hasGeometricAffinePlaneFibers_mvPolynomial_fin_two (R : Type*) [CommRing R] :
     HasGeometricAffinePlaneFibers R (MvPolynomial (Fin 2) R) :=
@@ -138,11 +141,13 @@ theorem HasAffineLineFibers.of_algEquiv (h : HasAffineLineFibers R B₁) (e : B�
     HasAffineLineFibers R B₂ := fun p _ ↦ by
   obtain ⟨φ⟩ := h p; exact ⟨(Algebra.TensorProduct.congr
     (AlgEquiv.refl : p.ResidueField ≃ₐ[p.ResidueField] p.ResidueField) e.symm).trans φ⟩
+
 /-- `Algebra.HasGeometricAffineLineFibers` transfers forward along any `R`-algebra isomorphism. -/
 theorem HasGeometricAffineLineFibers.of_algEquiv (h : HasGeometricAffineLineFibers R B₁)
     (e : B₁ ≃ₐ[R] B₂) : HasGeometricAffineLineFibers R B₂ := fun p _ ↦ by
   obtain ⟨φ⟩ := h p; let L := AlgebraicClosure p.ResidueField
   exact ⟨(Algebra.TensorProduct.congr (AlgEquiv.refl : L ≃ₐ[L] L) e.symm).trans φ⟩
+
 /-- `Algebra.HasGeometricAffinePlaneFibers` transfers forward along any `R`-algebra isomorphism. -/
 theorem HasGeometricAffinePlaneFibers.of_algEquiv (h : HasGeometricAffinePlaneFibers R B₁)
     (e : B₁ ≃ₐ[R] B₂) : HasGeometricAffinePlaneFibers R B₂ := fun p _ ↦ by
@@ -158,10 +163,12 @@ variable {R B₁ B₂ : Type*} [CommRing R] [CommRing B₁] [CommRing B₂] [Alg
 theorem hasAffineLineFibers_iff (e : B₁ ≃ₐ[R] B₂) :
     Algebra.HasAffineLineFibers R B₁ ↔ Algebra.HasAffineLineFibers R B₂ :=
   ⟨fun h ↦ h.of_algEquiv e, fun h ↦ h.of_algEquiv e.symm⟩
+
 /-- Invariance of `Algebra.HasGeometricAffineLineFibers` across `R`-algebra isomorphisms. -/
 theorem hasGeometricAffineLineFibers_iff (e : B₁ ≃ₐ[R] B₂) :
     Algebra.HasGeometricAffineLineFibers R B₁ ↔ Algebra.HasGeometricAffineLineFibers R B₂ :=
   ⟨fun h ↦ h.of_algEquiv e, fun h ↦ h.of_algEquiv e.symm⟩
+
 /-- Invariance of `Algebra.HasGeometricAffinePlaneFibers` across `R`-algebra isomorphisms. -/
 theorem hasGeometricAffinePlaneFibers_iff (e : B₁ ≃ₐ[R] B₂) :
     Algebra.HasGeometricAffinePlaneFibers R B₁ ↔ Algebra.HasGeometricAffinePlaneFibers R B₂ :=
@@ -176,15 +183,18 @@ variable {R B : Type*} [CommRing R] [CommRing B] [Algebra R B]
 theorem hasAffineLineFibers_of_nonempty_algEquiv :
     Nonempty (B ≃ₐ[R] Polynomial R) → HasAffineLineFibers R B :=
   fun ⟨e⟩ ↦ (hasAffineLineFibers_polynomial R).of_algEquiv e.symm
+
 /-- Every `R`-algebra isomorphic over `R` to `Polynomial R` has geometric affine line fibers. -/
 theorem hasGeometricAffineLineFibers_of_nonempty_algEquiv :
     Nonempty (B ≃ₐ[R] Polynomial R) → HasGeometricAffineLineFibers R B :=
   fun ⟨e⟩ ↦ (hasGeometricAffineLineFibers_polynomial R).of_algEquiv e.symm
+
 /-- Every `R`-algebra isomorphic over `R` to `MvPolynomial (Fin 2) R` has geometric affine plane
 fibers. -/
 theorem hasGeometricAffinePlaneFibers_of_nonempty_algEquiv :
     Nonempty (B ≃ₐ[R] MvPolynomial (Fin 2) R) → HasGeometricAffinePlaneFibers R B :=
   fun ⟨e⟩ ↦ (hasGeometricAffinePlaneFibers_mvPolynomial_fin_two R).of_algEquiv e.symm
+
 /-- Schematic affine line fibers imply geometric affine line fibers by base change. -/
 theorem HasAffineLineFibers.hasGeometricAffineLineFibers (h : HasAffineLineFibers R B) :
     HasGeometricAffineLineFibers R B := fun p _ ↦ by
@@ -192,6 +202,7 @@ theorem HasAffineLineFibers.hasGeometricAffineLineFibers (h : HasAffineLineFiber
   exact ⟨(((Algebra.TensorProduct.cancelBaseChange R K L L B).symm).trans
     (Algebra.TensorProduct.congr (AlgEquiv.refl : L ≃ₐ[L] L) φ)).trans
     (polyEquivTensor' K L).symm⟩
+
 /-- Schematic affine plane fibers imply geometric affine plane fibers by base change. -/
 theorem HasAffinePlaneFibers.hasGeometricAffinePlaneFibers (h : HasAffinePlaneFibers R B) :
     HasGeometricAffinePlaneFibers R B := fun p _ ↦ by
@@ -199,6 +210,7 @@ theorem HasAffinePlaneFibers.hasGeometricAffinePlaneFibers (h : HasAffinePlaneFi
   exact ⟨(((Algebra.TensorProduct.cancelBaseChange R K L L B).symm).trans
     (Algebra.TensorProduct.congr (AlgEquiv.refl : L ≃ₐ[L] L) φ)).trans
     (MvPolynomial.algebraTensorAlgEquiv K L)⟩
+
 /-- Adjoining one polynomial indeterminate to an `R`-algebra with geometric affine line fibers
 yields an `R`-algebra with geometric affine plane fibers. -/
 theorem HasGeometricAffineLineFibers.polynomial (h : HasGeometricAffineLineFibers R B) :
@@ -220,10 +232,12 @@ theorem not_hasGeometricAffineLineFibers_self (R : Type*) [CommRing R] [IsDomain
   have hdeg := congr_arg Polynomial.natDegree
     ((ψ.apply_symm_apply Polynomial.X).symm.trans (ψ.commutes _))
   simp at hdeg
+
 /-- Over every integral domain `R`, `R` does not have affine line fibers. -/
 theorem not_hasAffineLineFibers_self (R : Type*) [CommRing R] [IsDomain R] :
     ¬ HasAffineLineFibers R R :=
   fun h ↦ not_hasGeometricAffineLineFibers_self R h.hasGeometricAffineLineFibers
+
 /-- Over every integral domain `R`, `Polynomial R` does not have geometric affine plane fibers,
 since its geometric generic fiber has transcendence degree `1 ≠ 2`. -/
 theorem not_hasGeometricAffinePlaneFibers_polynomial (R : Type*) [CommRing R] [IsDomain R] :
@@ -232,36 +246,42 @@ theorem not_hasGeometricAffinePlaneFibers_polynomial (R : Type*) [CommRing R] [I
   have htr :=
     (((mvPolynomialFinOneEquivPolynomial L).trans (polyEquivTensor' R L)).trans φ).trdeg_eq
   rw [MvPolynomial.trdeg_of_isDomain, MvPolynomial.trdeg_of_isDomain] at htr; simp at htr
+
 /-- Non-degenerate `[Nontrivial]` positive witness for `Algebra.HasAffineLineFibers`. -/
 theorem exists_nontrivial_hasAffineLineFibers :
     ∃ (R B : Type) (_ : CommRing R) (_ : Nontrivial R) (_ : CommRing B) (_ : Nontrivial B)
       (_ : Algebra R B), HasAffineLineFibers R B :=
   ⟨ℤ, Polynomial ℤ, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     hasAffineLineFibers_polynomial ℤ⟩
+
 /-- Non-degenerate `[Nontrivial]` negative witness for `Algebra.HasAffineLineFibers`. -/
 theorem exists_nontrivial_not_hasAffineLineFibers :
     ∃ (R B : Type) (_ : CommRing R) (_ : Nontrivial R) (_ : CommRing B) (_ : Nontrivial B)
       (_ : Algebra R B), ¬ HasAffineLineFibers R B :=
   ⟨ℤ, ℤ, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     not_hasAffineLineFibers_self ℤ⟩
+
 /-- Non-degenerate `[Nontrivial]` positive witness for `Algebra.HasGeometricAffineLineFibers`. -/
 theorem exists_nontrivial_hasGeometricAffineLineFibers :
     ∃ (R B : Type) (_ : CommRing R) (_ : Nontrivial R) (_ : CommRing B) (_ : Nontrivial B)
       (_ : Algebra R B), HasGeometricAffineLineFibers R B :=
   ⟨ℤ, Polynomial ℤ, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     hasGeometricAffineLineFibers_polynomial ℤ⟩
+
 /-- Non-degenerate `[Nontrivial]` negative witness for `Algebra.HasGeometricAffineLineFibers`. -/
 theorem exists_nontrivial_not_hasGeometricAffineLineFibers :
     ∃ (R B : Type) (_ : CommRing R) (_ : Nontrivial R) (_ : CommRing B) (_ : Nontrivial B)
       (_ : Algebra R B), ¬ HasGeometricAffineLineFibers R B :=
   ⟨ℤ, ℤ, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     not_hasGeometricAffineLineFibers_self ℤ⟩
+
 /-- Non-degenerate `[Nontrivial]` positive witness for `Algebra.HasGeometricAffinePlaneFibers`. -/
 theorem exists_nontrivial_hasGeometricAffinePlaneFibers :
     ∃ (R B : Type) (_ : CommRing R) (_ : Nontrivial R) (_ : CommRing B) (_ : Nontrivial B)
       (_ : Algebra R B), HasGeometricAffinePlaneFibers R B :=
   ⟨ℤ, MvPolynomial (Fin 2) ℤ, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, hasGeometricAffinePlaneFibers_mvPolynomial_fin_two ℤ⟩
+
 /-- Non-degenerate `[Nontrivial]` negative witness for `Algebra.HasGeometricAffinePlaneFibers`. -/
 theorem exists_nontrivial_not_hasGeometricAffinePlaneFibers :
     ∃ (R B : Type) (_ : CommRing R) (_ : Nontrivial R) (_ : CommRing B) (_ : Nontrivial B)
@@ -283,6 +303,7 @@ theorem nonempty_algEquiv_polynomial_of_hasGeometricAffineLineFibers
   -- Prove this A1 triviality through char-0 residue reduction,
   -- discrete valuation coordinate construction together with principal-ideal globalization for B.
   exact nonempty_algEquiv_polynomial_of_charZero_geometricAffineLineFibers hfib
+
 /-- **Sathaye $\mathbb{A}^2$-Fibration Theorem** (Sathaye 1983, *Polynomial Ring in Two Variables
 over a D.V.R.: A Criterion*, Invent. Math. 74, 159–168): over a characteristic-zero field `k`,
 every flat finite-type `k[T]`-algebra `B` with geometric affine plane fibers over
@@ -304,12 +325,14 @@ theorem nonempty_algEquiv_polynomial_of_hasAffineLineFibers
     (hfib : HasAffineLineFibers (Polynomial k) B) :
     Nonempty (B ≃ₐ[Polynomial k] Polynomial (Polynomial k)) :=
   nonempty_algEquiv_polynomial_of_hasGeometricAffineLineFibers hfib.hasGeometricAffineLineFibers
+
 /-- Over a characteristic-zero field `k`, a flat finite-type `k[T]`-algebra `B` is isomorphic over
 `k[T]` to `(k[T])[Y]` iff it has affine line fibers over $\mathrm{Spec}(k[T])$. -/
 theorem nonempty_algEquiv_polynomial_iff_hasAffineLineFibers :
     Nonempty (B ≃ₐ[Polynomial k] Polynomial (Polynomial k)) ↔
       HasAffineLineFibers (Polynomial k) B :=
   ⟨hasAffineLineFibers_of_nonempty_algEquiv, nonempty_algEquiv_polynomial_of_hasAffineLineFibers⟩
+
 /-- Over a characteristic-zero field `k`, a flat finite-type `k[T]`-algebra `B` is isomorphic over
 `k[T]` to `(k[T])[Y]` iff it has geometric affine line fibers over $\mathrm{Spec}(k[T])$. -/
 theorem nonempty_algEquiv_polynomial_iff_hasGeometricAffineLineFibers :
@@ -317,6 +340,7 @@ theorem nonempty_algEquiv_polynomial_iff_hasGeometricAffineLineFibers :
       HasGeometricAffineLineFibers (Polynomial k) B :=
   ⟨hasGeometricAffineLineFibers_of_nonempty_algEquiv,
     nonempty_algEquiv_polynomial_of_hasGeometricAffineLineFibers⟩
+
 /-- Over a characteristic-zero field `k`, every flat finite-type `k[T]`-algebra `B` with schematic
 affine plane fibers is isomorphic over `k[T]` to `(k[T])[Y_0, Y_1]`. -/
 theorem nonempty_algEquiv_mvPolynomial_fin_two_of_hasAffinePlaneFibers
@@ -324,6 +348,7 @@ theorem nonempty_algEquiv_mvPolynomial_fin_two_of_hasAffinePlaneFibers
     Nonempty (B ≃ₐ[Polynomial k] MvPolynomial (Fin 2) (Polynomial k)) :=
   nonempty_algEquiv_mvPolynomial_fin_two_of_hasGeometricAffinePlaneFibers
     hfib.hasGeometricAffinePlaneFibers
+
 /-- Over a characteristic-zero field `k`, a flat finite-type `k[T]`-algebra `B` is isomorphic over
 `k[T]` to `(k[T])[Y_0, Y_1]` iff it has geometric affine plane fibers over
 $\mathrm{Spec}(k[T])$. -/
@@ -332,6 +357,7 @@ theorem nonempty_algEquiv_mvPolynomial_fin_two_iff_hasGeometricAffinePlaneFibers
       HasGeometricAffinePlaneFibers (Polynomial k) B :=
   ⟨hasGeometricAffinePlaneFibers_of_nonempty_algEquiv,
     nonempty_algEquiv_mvPolynomial_fin_two_of_hasGeometricAffinePlaneFibers⟩
+
 /-- Sathaye's $\mathbb{A}^2$-fibration theorem implies `Algebra.SathayeAffinePlaneFibrationProperty`
 in every universe `u`. -/
 theorem sathayeAffinePlaneFibrationProperty : SathayeAffinePlaneFibrationProperty.{u} :=
@@ -366,6 +392,7 @@ private theorem finiteType_and_flat_of_algEquiv_mvPolynomial {k B : Type*} [Fiel
   change (r : Polynomial k) • b = 0 at hr; rw [Algebra.smul_def] at hr
   exact (mul_eq_zero.mp hr).resolve_left
     fun hr0 ↦ nonZeroDivisors.ne_zero r.2 (hinj (hr0.trans (map_zero _).symm))
+
 /-- By Sathaye's $\mathbb{A}^2$-fibration theorem, if a `k[T]`-algebra `B` over a
 characteristic-zero field `k` has geometric affine plane fibers and admits a compatible `k`-algebra
 isomorphism `e : B ≃ₐ[k] MvPolynomial (Fin 3) k`, then
@@ -383,6 +410,7 @@ theorem isCoordinate_algebraMap_X_of_hasGeometricAffinePlaneFibers
     by simp only [AlgEquiv.trans_apply, AlgEquiv.restrictScalars_apply,
       MvPolynomial.finZeroPolynomialEquiv_X_zero]; rw [← MvPolynomial.algebraMap_eq,
       ψ.symm.commutes Polynomial.X]⟩
+
 /-- By the Sathaye–Kambayashi–Miyanishi–Takeuchi $\mathbb{A}^1$-fibration theorem, if a
 `k[T]`-algebra `B` over a characteristic-zero field `k` has geometric affine line fibers and admits
 a compatible `k`-algebra isomorphism `e : B ≃ₐ[k] MvPolynomial (Fin 2) k`, then
@@ -416,6 +444,7 @@ theorem exists_sathayeLineFibration_baseCase_polynomial :
       Nonempty (B ≃ₐ[Polynomial ℚ] Polynomial (Polynomial ℚ)) :=
   ⟨Polynomial (Polynomial ℚ), inferInstance, inferInstance, inferInstance, inferInstance,
     Module.Flat.of_free, hasGeometricAffineLineFibers_polynomial (Polynomial ℚ), ⟨AlgEquiv.refl⟩⟩
+
 private noncomputable def quotientGraphEquiv (R : Type*) [CommRing R] {n : ℕ}
     (g : MvPolynomial (Fin n) R) :
     (MvPolynomial (Fin (n + 1)) R ⧸
@@ -448,6 +477,7 @@ private noncomputable def quotientGraphEquiv (R : Type*) [CommRing R] {n : ℕ}
         change Ideal.Quotient.mk I (MvPolynomial.rename Fin.castSucc (fwd0 (MvPolynomial.X _))) =
           Ideal.Quotient.mk I (MvPolynomial.X j.castSucc)
         simp [fwd0]) i)
+
 /-- Under standard Lean axioms, twisted linear quotient isomorphism: over any commutative ring `R`
 and any `f, g : R`,
 `R[X_0, X_1] ⧸ (X_1 - f X_0 - g)` is isomorphic over `R` to `Polynomial R`. -/
@@ -461,6 +491,7 @@ theorem nonempty_algEquiv_polynomial_twistedLineQuotient (R : Type*) [CommRing R
     congr 1; ext q; simp [h, Fin.last, sub_sub]
   exact ⟨(Ideal.quotientEquivAlgOfEq R heq).trans
     ((quotientGraphEquiv R h).trans (mvPolynomialFinOneEquivPolynomial R))⟩
+
 /-- Under standard Lean axioms, nontrivial twisted base-case witness for the
 $\mathbb{A}^1$-fibration theorem:
 the twisted quotient `(ℚ[T])[X_0, X_1] ⧸ (X_1 - T X_0 - 1)` is nontrivial, of finite type, flat,
@@ -479,6 +510,7 @@ theorem sathayeLineFibration_baseCase_twistedQuotient :
     Algebra.FiniteType.of_surjective e.symm.toAlgHom e.symm.surjective,
     Module.Flat.of_linearEquiv e.toLinearEquiv,
     hasGeometricAffineLineFibers_of_nonempty_algEquiv ⟨e⟩, ⟨e⟩⟩
+
 /-- Under standard Lean axioms, trivial base-case witness for the $\mathbb{A}^2$-fibration
 theorem. -/
 theorem exists_sathayePlaneFibration_baseCase_mvPolynomial :
@@ -491,6 +523,7 @@ theorem exists_sathayePlaneFibration_baseCase_mvPolynomial :
   exact ⟨MvPolynomial (Fin 2) (Polynomial ℚ), inferInstance, inferInstance, inferInstance,
     inferInstance, Module.Flat.of_free,
     hasGeometricAffinePlaneFibers_mvPolynomial_fin_two (Polynomial ℚ), ⟨AlgEquiv.refl⟩⟩
+
 /-- Under standard Lean axioms, twisted nonlinear quotient isomorphism: over any commutative ring
 `R` and any `f : R`,
 `R[X_0, X_1, X_2] ⧸ (X_2 - f X_0 - X_1^2)` is isomorphic over `R` to `MvPolynomial (Fin 2) R`. -/
@@ -505,6 +538,7 @@ theorem nonempty_algEquiv_mvPolynomial_fin_two_twistedPlaneQuotient (R : Type*) 
       Ideal.span {MvPolynomial.X (Fin.last 2) - MvPolynomial.rename Fin.castSucc h} := by
     congr 1; ext q; simp [h, Fin.last, sub_sub]
   exact ⟨(Ideal.quotientEquivAlgOfEq R heq).trans (quotientGraphEquiv R h)⟩
+
 /-- Under standard Lean axioms, nontrivial twisted base-case witness for the
 $\mathbb{A}^2$-fibration theorem:
 the twisted quotient `(ℚ[T])[X_0, X_1, X_2] ⧸ (X_2 - T X_0 - X_1^2)` is nontrivial, of finite
@@ -534,13 +568,16 @@ theorem sathayePlaneFibration_baseCase_twistedQuotient :
 noncomputable def charTwoFrobeniusLineIdeal : Ideal (MvPolynomial (Fin 2) (Polynomial (ZMod 2))) :=
   Ideal.span {MvPolynomial.X 1 ^ 2 - MvPolynomial.X 0 -
     MvPolynomial.C (Polynomial.X : Polynomial (ZMod 2)) * MvPolynomial.X 0 ^ 2}
+
 /-- Definitional unfolding of `Algebra.charTwoFrobeniusLineIdeal`. -/
 theorem charTwoFrobeniusLineIdeal_def :
     charTwoFrobeniusLineIdeal =
       Ideal.span {MvPolynomial.X 1 ^ 2 - MvPolynomial.X 0 -
         MvPolynomial.C (Polynomial.X : Polynomial (ZMod 2)) * MvPolynomial.X 0 ^ 2} := rfl
+
 private theorem two_eq_zero_polyZMod2 : (2 : Polynomial (ZMod 2)) = 0 := by
   change Polynomial.C (2 : ZMod 2) = 0; rw [show (2 : ZMod 2) = 0 by decide, map_zero]
+
 private theorem charTwoFrobeniusLine_rel :
     Ideal.Quotient.mk charTwoFrobeniusLineIdeal (MvPolynomial.X 1) ^ 2 =
       Ideal.Quotient.mk charTwoFrobeniusLineIdeal (MvPolynomial.X 0) +
@@ -557,6 +594,7 @@ private theorem charTwoFrobeniusLine_rel :
   change _ = _ + Ideal.Quotient.mk charTwoFrobeniusLineIdeal
     (MvPolynomial.C (Polynomial.X : Polynomial (ZMod 2))) * _
   exact sub_eq_zero.mp (by rw [← h0]; ring)
+
 /-- `𝔽_2[T][X_0, X_1] ⧸ (X_1^2 - X_0 - T X_0^2)` is of finite type over `𝔽_2[T]`. -/
 theorem finiteType_charTwoFrobeniusLine :
     Algebra.FiniteType (Polynomial (ZMod 2))
@@ -564,6 +602,7 @@ theorem finiteType_charTwoFrobeniusLine :
   Algebra.FiniteType.of_surjective
     (Ideal.Quotient.mkₐ (Polynomial (ZMod 2)) charTwoFrobeniusLineIdeal)
     Ideal.Quotient.mk_surjective
+
 /-- `𝔽_2[T][X_0, X_1] ⧸ (X_1^2 - X_0 - T X_0^2)` is flat over `𝔽_2[T]` (free of rank `2` over
 `(𝔽_2[T])[X_0]`). -/
 theorem flat_charTwoFrobeniusLine :
@@ -632,6 +671,7 @@ theorem flat_charTwoFrobeniusLine :
   have : Module.Flat (Polynomial (ZMod 2)) (AdjoinRoot q) :=
     Module.Flat.trans (Polynomial (ZMod 2)) S (AdjoinRoot q)
   exact Module.Flat.of_linearEquiv e.toLinearEquiv
+
 /-- Every geometric fiber of `𝔽_2[T][X_0, X_1] ⧸ (X_1^2 - X_0 - T X_0^2)` over
 $\mathrm{Spec}(\mathbb{F}_2[T])$ is isomorphic to the affine line via `U = X_1 + s X_0`
 (`s^2 = T`). -/
@@ -697,6 +737,7 @@ theorem hasGeometricAffineLineFibers_charTwoFrobeniusLine :
       Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul,
       show (1 : L) ⊗ₜ[R] x1 + s ⊗ₜ[R] x0 + s ⊗ₜ[R] x0 =
         (1 : L) ⊗ₜ[R] x1 + (2 : L ⊗[R] B) * (s ⊗ₜ[R] x0) by ring, h2T, zero_mul, add_zero]
+
 private theorem not_injective_algHom_mvPolynomial_charTwoFrobeniusLine {ι : Type*}
     (φ : (MvPolynomial (Fin 2) (Polynomial (ZMod 2)) ⧸ charTwoFrobeniusLineIdeal)
       →ₐ[Polynomial (ZMod 2)] MvPolynomial ι (Polynomial (ZMod 2))) :
@@ -751,6 +792,7 @@ private theorem not_injective_algHom_mvPolynomial_charTwoFrobeniusLine {ι : Typ
     show ev (algebraMap (Polynomial (ZMod 2)) B (f.coeff 0)) = Polynomial.C ((f.coeff 0).eval 0)
       by change ev0 (MvPolynomial.C (f.coeff 0)) = _; simp [ev0]] at hev_eq
   have hdeg := congr_arg Polynomial.natDegree hev_eq; simp at hdeg
+
 /-- **Characteristic-two sharpness for Sathaye's $\mathbb{A}^1$-fibration theorem**:
 `𝔽_2[T][X_0, X_1] ⧸ (X_1^2 - X_0 - T X_0^2)` is not isomorphic over `𝔽_2[T]` to
 `Polynomial (Polynomial (ZMod 2))`. -/
@@ -760,11 +802,13 @@ theorem not_nonempty_algEquiv_polynomial_charTwoFrobeniusLine :
   not_injective_algHom_mvPolynomial_charTwoFrobeniusLine
     (((mvPolynomialFinOneEquivPolynomial (Polynomial (ZMod 2))).symm.toAlgHom).comp e.toAlgHom)
     ((mvPolynomialFinOneEquivPolynomial _).symm.injective.comp e.injective)
+
 /-- `(𝔽_2[T][X_0, X_1] ⧸ (X_1^2 - X_0 - T X_0^2))[Z]` is of finite type over `𝔽_2[T]`. -/
 theorem finiteType_charTwoFrobeniusPlane :
     Algebra.FiniteType (Polynomial (ZMod 2))
       (Polynomial (MvPolynomial (Fin 2) (Polynomial (ZMod 2)) ⧸ charTwoFrobeniusLineIdeal)) := by
   have := finiteType_charTwoFrobeniusLine; infer_instance
+
 /-- `(𝔽_2[T][X_0, X_1] ⧸ (X_1^2 - X_0 - T X_0^2))[Z]` is flat over `𝔽_2[T]`. -/
 theorem flat_charTwoFrobeniusPlane :
     Module.Flat (Polynomial (ZMod 2))
@@ -772,12 +816,14 @@ theorem flat_charTwoFrobeniusPlane :
   let B₁ := MvPolynomial (Fin 2) (Polynomial (ZMod 2)) ⧸ charTwoFrobeniusLineIdeal
   have := flat_charTwoFrobeniusLine; have : Module.Flat B₁ (Polynomial B₁) := Module.Flat.of_free
   exact Module.Flat.trans (Polynomial (ZMod 2)) B₁ (Polynomial B₁)
+
 /-- Every geometric fiber of `(𝔽_2[T][X_0, X_1] ⧸ (X_1^2 - X_0 - T X_0^2))[Z]` over
 $\mathrm{Spec}(\mathbb{F}_2[T])$ is isomorphic to the affine plane. -/
 theorem hasGeometricAffinePlaneFibers_charTwoFrobeniusPlane :
     HasGeometricAffinePlaneFibers (Polynomial (ZMod 2))
       (Polynomial (MvPolynomial (Fin 2) (Polynomial (ZMod 2)) ⧸ charTwoFrobeniusLineIdeal)) :=
   hasGeometricAffineLineFibers_charTwoFrobeniusLine.polynomial
+
 /-- **Characteristic-two sharpness for Sathaye's $\mathbb{A}^2$-fibration theorem**:
 `(𝔽_2[T][X_0, X_1] ⧸ (X_1^2 - X_0 - T X_0^2))[Z]` is not isomorphic over `𝔽_2[T]` to
 `MvPolynomial (Fin 2) (Polynomial (ZMod 2))`. -/
@@ -907,6 +953,7 @@ private theorem trivSqZeroExt_sharpness_aux (A : Type) [CommRing A] [IsDomain A]
     exact hz_ne (e.injective ((eq_zero_of_pow_eq_zero hez2).trans (map_zero e).symm))
   exact ⟨B, inferInstance, inferInstance, hfib, fun hred ↦ hz_ne (hred.eq_zero z ⟨2, hz_sq⟩),
     hnot_flat, hnot_ft, hnot_iso⟩
+
 /-- **Characteristic-zero flatness / finiteness sharpness for Sathaye's $\mathbb{A}^1$-fibration
 theorem**: over `Polynomial ℚ` (`CharZero ℚ`), there exists a commutative `ℚ[T]`-algebra `B`
 having both schematic and geometric affine line fibers, yet `B` is neither reduced, nor flat, nor
@@ -923,6 +970,7 @@ theorem exists_charZero_hasAffineLineFibers_not_algEquiv_polynomial :
     exact ⟨φ.trans (polyEquivTensor' (Polynomial ℚ) p.ResidueField).symm⟩
   exact ⟨B, inferInstance, inferInstance, hline, hline.hasGeometricAffineLineFibers,
     hnot_red, hnot_flat, hnot_ft, hnot_iso⟩
+
 /-- **Characteristic-zero flatness / finiteness sharpness for Sathaye's $\mathbb{A}^2$-fibration
 theorem**: over `Polynomial ℚ` (`CharZero ℚ`), there exists a commutative `ℚ[T]`-algebra `B`
 having both schematic and geometric affine plane fibers, yet `B` is neither reduced, nor flat, nor

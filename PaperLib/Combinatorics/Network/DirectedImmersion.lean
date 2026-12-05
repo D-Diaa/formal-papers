@@ -1335,8 +1335,11 @@ end ArcDisjointAndCutMenger
 section Witnesses
 
 private abbrev SingleArcFin2 (x y : Fin 2) : Type := PLift (x = 0 ∧ y = 1)
+
 private abbrev DigonFin2 (x y : Fin 2) : Type := PLift (x ≠ y)
+
 private abbrev PathFin3 (x y : Fin 3) : Type := PLift ((x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2))
+
 private abbrev DiamondFin3 (x y : Fin 3) : Type :=
   PLift ((x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) ∨ (x = 0 ∧ y = 2))
 

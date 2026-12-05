@@ -245,9 +245,11 @@ theorem abelianizationWindingHom_def :
   Group.Abelianization.lift_apply_of productWindingHom g
 
 private def dyadicLeft (n : ℕ) : ℝ := 1 - (2 : ℝ) ^ (-(n : ℤ))
+
 private def dyadicRight (n : ℕ) : ℝ := 1 - (2 : ℝ) ^ (-((n : ℤ) + 1))
 
 private theorem dyadicLeft_zero : dyadicLeft 0 = 0 := by simp [dyadicLeft]
+
 private theorem dyadicRight_eq_dyadicLeft_succ (n : ℕ) : dyadicRight n = dyadicLeft (n + 1) := by
   simp [dyadicLeft, dyadicRight]
 

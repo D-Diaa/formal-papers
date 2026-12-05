@@ -71,24 +71,29 @@ variable {d : ℕ}
 @[expose] noncomputable def polyGrad (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   ∑ i : Fin d, fderiv ℝ f x (EuclideanSpace.single i 1) • EuclideanSpace.single i 1
+
 /-- Explicit coordinate-sum definition of `PaperLib.PolytopalGalerkin.polyGrad`. -/
 theorem polyGrad_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     polyGrad f x =
       ∑ i : Fin d, fderiv ℝ f x (EuclideanSpace.single i 1) • EuclideanSpace.single i 1 := rfl
+
 @[simp, grind =] theorem polyGrad_apply (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     polyGrad f x i = fderiv ℝ f x (EuclideanSpace.single i 1) := by
   rw [polyGrad_def]
   change (∑ j : Fin d, fderiv ℝ f x (EuclideanSpace.single j 1) •
     EuclideanSpace.single j 1).ofLp i = _; simp [Pi.single_apply]
+
 @[simp, grind =] theorem inner_polyGrad_single (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     ⟪polyGrad f x, EuclideanSpace.single i 1⟫ = fderiv ℝ f x (EuclideanSpace.single i 1) := by
   rw [EuclideanSpace.inner_single_right]; simp
+
 @[simp, grind =] theorem inner_single_polyGrad (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     ⟪EuclideanSpace.single i 1, polyGrad f x⟫ = fderiv ℝ f x (EuclideanSpace.single i 1) := by
   rw [real_inner_comm, inner_polyGrad_single]
+
 /-- At any differentiable point `x`, `polyGrad f x` represents `fderiv ℝ f x`. -/
 @[simp, grind =] theorem inner_polyGrad_eq_fderiv {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {x : EuclideanSpace ℝ (Fin d)} (hf : DifferentiableAt ℝ f x)
@@ -113,15 +118,18 @@ variable {d p : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
 @[fun_prop] theorem contDiff_of_mem_polyFunSubmodule
     (hf : f ∈ Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) p) : ContDiff ℝ (⊤ : ℕ∞) f :=
   (FiniteElement.analyticOnNhd_of_mem_polyFunSubmodule hf).contDiff
+
 /-- Left Riesz representation of `fderiv ℝ f x` by `polyGrad f x` on `Module.polyFunSubmodule`. -/
 theorem inner_polyGrad (hf : f ∈ Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) p)
     {x ω : EuclideanSpace ℝ (Fin d)} : ⟪polyGrad f x, ω⟫ = fderiv ℝ f x ω :=
   inner_polyGrad_eq_fderiv
     ((FiniteElement.differentiable_and_continuous_fderiv_of_mem_polyFunSubmodule hf).1 x) ω
+
 /-- Right Riesz representation of `fderiv ℝ f x` by `polyGrad f x` on `Module.polyFunSubmodule`. -/
 theorem inner_polyGrad_right (hf : f ∈ Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) p)
     {x ω : EuclideanSpace ℝ (Fin d)} : ⟪ω, polyGrad f x⟫ = fderiv ℝ f x ω := by
   rw [real_inner_comm, inner_polyGrad hf]
+
 /-- Coordinate sum formula for `‖polyGrad f x‖ ^ 2` on `Module.polyFunSubmodule`. -/
 theorem norm_polyGrad_sq (hf : f ∈ Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) p)
     (x : EuclideanSpace ℝ (Fin d)) :
@@ -140,6 +148,7 @@ private lemma pderiv_mem_restrictTotalDegree {P : MvPolynomial (Fin d) ℝ}
   rw [show s.sum (fun _ e ↦ e) ≤ p ↔ _ from Iff.rfl]
   exact (by rw [Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)]; exact Nat.le_add_right _ _
     : (s.sum fun _ e ↦ e) ≤ (s + Finsupp.single j 1).sum (fun _ e ↦ e)).trans (hsup.trans hP)
+
 private lemma hasFDerivAt_eval_mvPolynomial (P : MvPolynomial (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     HasFDerivAt (fun y : EuclideanSpace ℝ (Fin d) ↦ MvPolynomial.eval y.ofLp P)
@@ -184,6 +193,7 @@ theorem fderiv_apply_mem_polyFunSubmodule
   rw [funext hfP, (hasFDerivAt_eval_mvPolynomial P x).fderiv]
   simp only [sum_apply, smul_apply, smul_eq_mul, map_sum, MvPolynomial.smul_eq_C_mul, map_mul,
     MvPolynomial.eval_C]; exact Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
+
 /-- Each coordinate component of `polyGrad f` lies in `Module.polyFunSubmodule`. -/
 theorem polyGrad_coord_mem_polyFunSubmodule
     (hf : f ∈ Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) p) (i : Fin d) :
@@ -275,19 +285,23 @@ section UnivariateInverse
 private lemma sum_range_two_mul_add_one (n : ℕ) :
     ∑ k ∈ Finset.range n, (2 * (k : ℝ) + 1) = (n : ℝ) ^ 2 := by
   induction n with | zero => simp | succ m ih => rw [Finset.sum_range_succ, ih]; push_cast; ring
+
 private lemma intervalIntegral_eq_setIntegral_Ioo {a b : ℝ} (hab : a ≤ b) (g : ℝ → ℝ) :
     ∫ t in a..b, g t = ∫ t in Set.Ioo a b, g t := by
   rw [intervalIntegral.integral_of_le hab, MeasureTheory.integral_Ioc_eq_integral_Ioo]
+
 private lemma degree_lt_succ_of_natDegree_le {p : ℕ} {q : ℝ[X]} (hq : q.natDegree ≤ p) :
     q.degree < ((p + 1 : ℕ) : WithBot ℕ) := by
   by_cases hq0 : q = 0 <;> [simp [hq0];
     (rw [Polynomial.degree_eq_natDegree hq0, Nat.cast_lt]; omega)]
+
 private lemma natDegree_comp_linear_le {p : ℕ} {q : ℝ[X]} (hq : q.natDegree ≤ p) (α β : ℝ) :
     (q.comp (Polynomial.C α * Polynomial.X + Polynomial.C β)).natDegree ≤ p :=
   Polynomial.natDegree_comp_le.trans ((Nat.mul_le_mul hq
     ((Polynomial.natDegree_add_le _ _).trans (max_le
       ((Polynomial.natDegree_C_mul_le _ _).trans Polynomial.natDegree_X_le)
       ((Polynomial.natDegree_C β).trans_le zero_le_one)))).trans_eq (Nat.mul_one p))
+
 private lemma intervalIntegral_sq_finset_sum_of_ortho {a b : ℝ} (φ : ℕ → ℝ → ℝ)
     (hcont : ∀ k, Continuous (φ k)) (horth : ∀ j k, j ≠ k → ∫ t in a..b, φ j t * φ k t = 0)
     (n : ℕ) (c : ℕ → ℝ) : ∫ t in a..b, (∑ k ∈ Finset.range n, c k * φ k t) ^ 2 =
@@ -317,6 +331,7 @@ private lemma intervalIntegral_sq_finset_sum_of_ortho {a b : ℝ} (φ : ℕ → 
       intervalIntegral.integral_const_mul, huw0, mul_zero, add_zero, ih, Finset.sum_range_succ,
       show (fun t ↦ (w t) ^ 2) = fun t ↦ (c m) ^ 2 * (φ m t) ^ 2 by ext t; dsimp [w]; ring,
       intervalIntegral.integral_const_mul]
+
 private lemma integral_sq_sum_shiftedLegendreOrthonormal (n : ℕ) (c : ℕ → ℝ) :
     ∫ s in (0 : ℝ)..1,
       (∑ k ∈ Finset.range n, c k * Polynomial.shiftedLegendreOrthonormal k s) ^ 2 =
@@ -392,6 +407,7 @@ private lemma derivative_legendre_eq_sum (k : ℕ) : (Polynomial.legendre k).der
     · refine Finset.sum_congr rfl fun j hj ↦ ?_
       have hjn := Finset.mem_range.mp hj; rw [show (n + 2 - j) % 2 = (n - j) % 2 by omega]
     · congr 1; ring_nf
+
 private lemma integral_sq_sum_legendre (n : ℕ) (c : ℕ → ℝ) :
     ∫ ξ in (-1 : ℝ)..1,
       (∑ k ∈ Finset.range n, Polynomial.C (c k) * Polynomial.legendre k).eval ξ ^ 2 =
@@ -408,6 +424,7 @@ private lemma integral_sq_sum_legendre (n : ℕ) (c : ℕ → ℝ) :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   have h1 := Polynomial.integral_legendre_mul_legendre k k
   simp only [↓reduceIte, ← sq] at h1; rw [h1]
+
 private lemma integral_legendre_derivative_sq_le_ref {p : ℕ} {u : ℝ[X]} (hu : u.natDegree ≤ p)
     (hp : 1 ≤ p) : ∫ ξ in (-1 : ℝ)..1, (u.derivative.eval ξ) ^ 2 ≤
       (9 / 2 : ℝ) * (p : ℝ) ^ 4 * ∫ ξ in (-1 : ℝ)..1, (u.eval ξ) ^ 2 := by
@@ -528,19 +545,24 @@ section HypercubeInverse
 /-- Open axis-aligned $d$-dimensional hypercube cell `∏_i (x₀ i, x₀ i + ℓ)` in `ℝ^d`. -/
 @[expose] def cubeCell {d : ℕ} (x₀ : Fin d → ℝ) (ℓ : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   (TauCeti.polyhedronBox x₀ (fun i ↦ x₀ i + ℓ) : Set (EuclideanSpace ℝ (Fin d)))
+
 /-- Explicit `TauCeti.polyhedronBox` definition of `PaperLib.PolytopalGalerkin.cubeCell`. -/
 theorem cubeCell_def {d : ℕ} (x₀ : Fin d → ℝ) (ℓ : ℝ) : cubeCell x₀ ℓ =
     (TauCeti.polyhedronBox x₀ (fun i ↦ x₀ i + ℓ) : Set (EuclideanSpace ℝ (Fin d))) := rfl
+
 /-- Coordinatewise membership characterization for `PaperLib.PolytopalGalerkin.cubeCell`. -/
 @[grind =] theorem mem_cubeCell_iff {d : ℕ} {x₀ : Fin d → ℝ} {ℓ : ℝ}
     {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ cubeCell x₀ ℓ ↔ ∀ i : Fin d, x₀ i < x i ∧ x i < x₀ i + ℓ := TauCeti.mem_polyhedronBox_iff
+
 /-- Every hypercube cell `cubeCell x₀ ℓ` is open in `EuclideanSpace ℝ (Fin d)`. -/
 theorem isOpen_cubeCell {d : ℕ} (x₀ : Fin d → ℝ) (ℓ : ℝ) : IsOpen (cubeCell x₀ ℓ) :=
   (TauCeti.polyhedronBox x₀ (fun i ↦ x₀ i + ℓ)).isOpen
+
 /-- Every hypercube cell `cubeCell x₀ ℓ` is bounded in `EuclideanSpace ℝ (Fin d)`. -/
 theorem isBounded_cubeCell {d : ℕ} (x₀ : Fin d → ℝ) (ℓ : ℝ) :
     Bornology.IsBounded (cubeCell x₀ ℓ) := TauCeti.isBounded_polyhedronBox x₀ (fun i ↦ x₀ i + ℓ)
+
 /-- For `0 < ℓ`, `cubeCell x₀ ℓ` is nonempty. -/
 theorem nonempty_cubeCell {d : ℕ} (x₀ : Fin d → ℝ) {ℓ : ℝ} (hℓ : 0 < ℓ) :
     (cubeCell x₀ ℓ).Nonempty := TauCeti.nonempty_polyhedronBox fun i ↦ lt_add_of_pos_right (x₀ i) hℓ
@@ -579,45 +601,58 @@ theorem diam_cubeCell {d : ℕ} (hd : 0 < d) (x₀ : Fin d → ℝ) {ℓ : ℝ} 
 
 /-- Explicit $d$-dimensional hypercube gradient inverse constant $3\sqrt{2}\,d$. -/
 @[expose] noncomputable def cubeInvConst (d : ℕ) : ℝ := 3 * Real.sqrt 2 * (d : ℝ)
+
 /-- Explicit definition of `PaperLib.PolytopalGalerkin.cubeInvConst`. -/
 theorem cubeInvConst_def (d : ℕ) : cubeInvConst d = 3 * Real.sqrt 2 * (d : ℝ) := rfl
+
 @[simp, grind =] theorem cubeInvConst_zero : cubeInvConst 0 = 0 := by simp [cubeInvConst_def]
+
 /-- Positivity of `cubeInvConst d` for `0 < d`. -/
 theorem cubeInvConst_pos {d : ℕ} (hd : 0 < d) : 0 < cubeInvConst d := by
   rw [cubeInvConst_def]; have : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd; positivity
+
 /-- Explicit $d$-dimensional hypercube boundary trace inverse constant $8 d \sqrt{d}$. -/
 @[expose] noncomputable def cubeTraceConst (d : ℕ) : ℝ := 8 * (d : ℝ) * Real.sqrt (d : ℝ)
+
 /-- Explicit definition of `PaperLib.PolytopalGalerkin.cubeTraceConst`. -/
 theorem cubeTraceConst_def (d : ℕ) : cubeTraceConst d = 8 * (d : ℝ) * Real.sqrt (d : ℝ) := rfl
+
 @[simp, grind =] theorem cubeTraceConst_zero : cubeTraceConst 0 = 0 := by simp [cubeTraceConst_def]
+
 /-- Positivity of `cubeTraceConst d` for `0 < d`. -/
 theorem cubeTraceConst_pos {d : ℕ} (hd : 0 < d) : 0 < cubeTraceConst d := by
   rw [cubeTraceConst_def]; have : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd; positivity
 
 private abbrev cubeSlice {n : ℕ} (i : Fin (n + 1)) (t : ℝ) (z : Fin n → ℝ) :
     EuclideanSpace ℝ (Fin (n + 1)) := WithLp.toLp 2 (@Fin.insertNth n (fun _ ↦ ℝ) i t z)
+
 private lemma cubeSlice_eq_update {n : ℕ} (i : Fin (n + 1)) (t : ℝ) (z : Fin n → ℝ) :
     cubeSlice i t z = WithLp.toLp 2 (Function.update (@Fin.insertNth n (fun _ ↦ ℝ) i 0 z) i t) := by
   ext m; refine @Fin.succAboveCases n (fun m ↦ @Fin.insertNth n (fun _ ↦ ℝ) i t z m =
     Function.update (@Fin.insertNth n (fun _ ↦ ℝ) i 0 z) i t m) i (by simp)
     (fun j ↦ by rw [Function.update_of_ne (i.succAbove_ne j)]; simp) m
+
 private def cubeBaseSet {n : ℕ} (x₀ : Fin (n + 1) → ℝ) (ℓ : ℝ) (i : Fin (n + 1)) :
     Set (Fin n → ℝ) :=
   Set.univ.pi fun j : Fin n ↦ Set.Ioo (x₀ (i.succAbove j)) (x₀ (i.succAbove j) + ℓ)
+
 private lemma measurableSet_cubeBaseSet {n : ℕ} (x₀ : Fin (n + 1) → ℝ) (ℓ : ℝ)
     (i : Fin (n + 1)) : MeasurableSet (cubeBaseSet x₀ ℓ i) :=
   MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioo
+
 private lemma volume_cubeBaseSet {n : ℕ} (x₀ : Fin (n + 1) → ℝ) {ℓ : ℝ} (hℓ : 0 ≤ ℓ)
     (i : Fin (n + 1)) : volume.real (cubeBaseSet x₀ ℓ i) = ℓ ^ n := by
   rw [Measure.real, cubeBaseSet, volume_pi_pi]; simp_rw [Real.volume_Ioo, add_sub_cancel_left]
   rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← ENNReal.ofReal_pow hℓ,
     ENNReal.toReal_ofReal (pow_nonneg hℓ n)]
+
 private lemma integrableOn_cubeBaseSet_of_continuous {n : ℕ} (x₀ : Fin (n + 1) → ℝ) (ℓ : ℝ)
     (i : Fin (n + 1)) {h : (Fin n → ℝ) → ℝ} (hh : Continuous h) :
     IntegrableOn h (cubeBaseSet x₀ ℓ i) volume :=
   (hh.continuousOn.integrableOn_compact (isCompact_univ_pi fun (j : Fin n) ↦
     isCompact_Icc (a := x₀ (i.succAbove j)) (b := x₀ (i.succAbove j) + ℓ))).mono_set
     (Set.pi_mono fun _ _ ↦ Set.Ioo_subset_Icc_self)
+
 private lemma continuous_cubeSlice {n : ℕ} {X : Type*} [TopologicalSpace X] (i : Fin (n + 1))
     {f : X → ℝ} {g : X → Fin n → ℝ} (hf : Continuous f) (hg : Continuous g) :
     Continuous (fun x : X ↦ cubeSlice i (f x) (g x)) :=
@@ -626,6 +661,7 @@ private lemma continuous_cubeSlice {n : ℕ} {X : Type*} [TopologicalSpace X] (i
       (fun m ↦ Continuous fun x : X ↦ @Fin.insertNth n (fun _ ↦ ℝ) i (f x) (g x) m) i
       (by simp only [Fin.insertNth_apply_same]; exact hf)
       (fun j ↦ by simp only [Fin.insertNth_apply_succAbove]; exact (continuous_apply j).comp hg) m
+
 private lemma setIntegral_cubeCell_eq_iterated {n : ℕ} (x₀ : Fin (n + 1) → ℝ) (ℓ : ℝ)
     (i : Fin (n + 1)) {g : EuclideanSpace ℝ (Fin (n + 1)) → ℝ} (hg : Continuous g) :
     ∫ x in cubeCell x₀ ℓ, g x =
@@ -654,6 +690,7 @@ private lemma setIntegral_cubeCell_eq_iterated {n : ℕ} (x₀ : Fin (n + 1) →
       (Set.prod_mono (Set.pi_mono fun _ _ ↦ Set.Ioo_subset_Icc_self) Set.Ioo_subset_Icc_self)
   rw [← hψ_mp.setIntegral_preimage_emb ψ.measurableEmbedding g (cubeCell x₀ ℓ), hpre,
     MeasureTheory.setIntegral_prod _ hint_prod]; simp_rw [hψ_apply]
+
 private lemma continuous_setIntegral_Ioo {n : ℕ} (a b : ℝ)
     {F : (Fin n → ℝ) → ℝ → ℝ} (hF : Continuous (Function.uncurry F)) :
     Continuous (fun z : Fin n → ℝ ↦ ∫ t in Set.Ioo a b, F z t) := by
@@ -661,6 +698,7 @@ private lemma continuous_setIntegral_Ioo {n : ℕ} (a b : ℝ)
   · simp_rw [← intervalIntegral_eq_setIntegral_Ioo hab]
     exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hF a b
   · rw [Set.Ioo_eq_empty (not_lt.mpr (le_of_not_ge hab))]; simp [continuous_const]
+
 private lemma integrableOn_cubeBaseSet_fiber {n : ℕ} (x₀ : Fin (n + 1) → ℝ) (ℓ : ℝ)
     (i : Fin (n + 1)) {g : EuclideanSpace ℝ (Fin (n + 1)) → ℝ} (hg : Continuous g) :
     IntegrableOn (fun z : Fin n → ℝ ↦ ∫ t in Set.Ioo (x₀ i) (x₀ i + ℓ), g (cubeSlice i t z))
@@ -769,6 +807,7 @@ private lemma setIntegral_frontier_openPolyhedron_eq_sum {n : ℕ} {ι : Type*} 
   exact (setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
     (TauCeti.measurableSet_polyhedronFacet ν c s).nullMeasurableSet (hsub_open s)
     ((measure_eq_zero_iff_ae_notMem.mp hdiff_s).mono fun _ hx hxs ↦ absurd hxs hx)).symm
+
 private lemma setIntegral_polyhedronFacet_cubeCell {n : ℕ} (x₀ : Fin (n + 1) → ℝ) {ℓ : ℝ}
     (hℓ : 0 < ℓ) (s : Fin (n + 1) ⊕ Fin (n + 1)) (g : EuclideanSpace ℝ (Fin (n + 1)) → ℝ) :
     ∫ x in TauCeti.polyhedronFacet (TauCeti.polyhedronBoxNormal (ι := Fin (n + 1)))
@@ -836,11 +875,13 @@ private lemma setIntegral_polyhedronFacet_cubeCell {n : ℕ} (x₀ : Fin (n + 1)
     (MeasureTheory.Measure.pi_Ioo_ae_eq_pi_Icc (μ := fun _ : Fin n ↦ (volume : Measure ℝ))
       (s := Set.univ) (f := fun j ↦ x₀ (i.succAbove j))
       (g := fun j ↦ x₀ (i.succAbove j) + ℓ)).symm
+
 private lemma integrableOn_cubeBaseSet_slice {n : ℕ} (x₀ : Fin (n + 1) → ℝ) (ℓ : ℝ)
     (i : Fin (n + 1)) (t : ℝ) {g : EuclideanSpace ℝ (Fin (n + 1)) → ℝ} (hg : Continuous g) :
     IntegrableOn (fun z : Fin n → ℝ ↦ g (cubeSlice i t z)) (cubeBaseSet x₀ ℓ i) volume :=
   integrableOn_cubeBaseSet_of_continuous x₀ ℓ i <|
     hg.comp (continuous_cubeSlice (f := fun _ ↦ t) (g := id) i continuous_const continuous_id)
+
 private lemma setIntegral_frontier_cubeCell_eq_sum_pairs {n : ℕ} (x₀ : Fin (n + 1) → ℝ)
     {ℓ : ℝ} (hℓ : 0 < ℓ) {g : EuclideanSpace ℝ (Fin (n + 1)) → ℝ} (hg : Continuous g) :
     ∫ x in frontier (cubeCell x₀ ℓ), g x ∂μHE[n] = ∑ i : Fin (n + 1), ∫ z in cubeBaseSet x₀ ℓ i,

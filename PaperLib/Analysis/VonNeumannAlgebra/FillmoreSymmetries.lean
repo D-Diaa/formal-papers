@@ -43,22 +43,31 @@ section LocalHelpers
 
 variable {M : VonNeumannAlgebra H}
 private lemma pIdem {p : M} (hp : IsP p) : p * p = p := hp.isIdempotentElem.eq
+
 private lemma pStar {p : M} (hp : IsP p) : star p = p := hp.isSelfAdjoint.star_eq
+
 private lemma supP {ι : Type*} (p : ι → M) : IsP (projSupFamily p) :=
   isStarProjection_projSupFamily p
+
 private lemma leSup {ι : Type*} (p : ι → M) (hp : ∀ i, IsP (p i)) (i : ι) :
     p i ≤ₚ projSupFamily p := projLe_projSupFamily p hp i
+
 private lemma supLe {ι : Type*} {p : ι → M} {q : M} (hp : ∀ i, IsP (p i))
     (hq : IsP q) (h : ∀ i, p i ≤ₚ q) : projSupFamily p ≤ₚ q :=
   projSupFamily_projLe hp hq h
+
 private lemma orthSymm {p q : M} (hp : IsP p) (hq : IsP q)
     (h : p * q = 0) : q * p = 0 := mul_eq_zero_symm_of_isStarProjection hp hq h
+
 private lemma pAddL {p q : M} (hp : IsP p) (h : p * q = 0) : p ≤ₚ p + q :=
   projLe_iff.mpr <| by rw [mul_add, pIdem hp, h, add_zero]
+
 private lemma pAddR {p q : M} (hp : IsP p) (hq : IsP q) (h : p * q = 0) : q ≤ₚ p + q :=
   projLe_iff.mpr <| by rw [mul_add, orthSymm hp hq h, pIdem hq, zero_add]
+
 private lemma pAddLe {p q r : M} (hp : p ≤ₚ r) (hq : q ≤ₚ r) : p + q ≤ₚ r :=
   projLe_iff.mpr <| by rw [add_mul, hp.mul_eq, hq.mul_eq]
+
 private lemma commStar {U x : M} (hU : U ∈ unitary M) (h : Commute U x) : Commute (star U) x := by
   rw [Unitary.mem_iff] at hU; change star U * x = x * star U
   calc star U * x = (star U * x) * (U * star U) := by rw [hU.2, mul_one]
@@ -86,6 +95,7 @@ private lemma eqOfMulOrthProj {p : ℕ → M} (hp : ∀ k, IsP (p k))
     · ext k; exact (DFunLike.congr_fun (congrArg Subtype.val (h k)) x).symm
     · rfl
   simpa only [OneMemClass.coe_one, one_apply_eq_self] using h1'.unique h2
+
 private lemma existsSymmSotSum {p v : ℕ → M} (hp : ∀ k, IsP (p k))
     (hpo : ∀ i j, i ≠ j → p i * p j = 0) (hps : projSupFamily p = 1)
     (hvsa : ∀ k, IsSelfAdjoint (v k)) (hvsq : ∀ k, v k * v k = p k) :
@@ -118,18 +128,22 @@ private lemma existsSymmSotSum {p v : ℕ → M} (hp : ∀ k, IsP (p k))
     rw [mul_assoc, hSp k, ← hpvk, ← mul_assoc, hSp k, hvsq k, one_mul]
   exact ⟨S, Unitary.mem_iff.mpr ⟨hSsrc, hSrng⟩,
     by change star S = S; rw [← mul_one (star S), ← hSS, ← mul_assoc, hSsrc, one_mul], hSp⟩
+
 private def IsCornerUnit (f0 u : M) : Prop :=
   star u * u = f0 ∧ u * star u = f0 ∧ f0 * u = u ∧ u * f0 = u
+
 private lemma cUnitStar {f0 u : M} (hf0 : IsP f0) (hu : IsCornerUnit f0 u) :
     IsCornerUnit f0 (star u) :=
   ⟨by rw [star_star]; exact hu.2.1, by rw [star_star]; exact hu.1,
    by have := congrArg star hu.2.2.2; rwa [star_mul, pStar hf0] at this,
    by have := congrArg star hu.2.2.1; rwa [star_mul, pStar hf0] at this⟩
+
 private lemma cUnitMul {f0 x y : M} (hx : IsCornerUnit f0 x) (hy : IsCornerUnit f0 y) :
     IsCornerUnit f0 (x * y) :=
   ⟨by rw [star_mul, mul_assoc, ← mul_assoc (star x), hx.1, hy.2.2.1, hy.1],
    by rw [star_mul, mul_assoc, ← mul_assoc y, hy.2.1, ← mul_assoc, hx.2.2.2, hx.2.1],
    by rw [← mul_assoc, hx.2.2.1], by rw [mul_assoc, hy.2.2.2]⟩
+
 private lemma swapOpSpec {f0 p₁ p₂ w₁ w₂ a : M} (hf0 : IsP f0)
     (hp₁ : IsP p₁) (hp₂ : IsP p₂) (h12 : p₁ * p₂ = 0)
     (hw₁ : star w₁ * w₁ = f0 ∧ w₁ * star w₁ = p₁ ∧ p₁ * w₁ = w₁ ∧ w₁ * f0 = w₁)
@@ -164,6 +178,7 @@ private lemma swapOpSpec {f0 p₁ p₂ w₁ w₂ a : M} (hf0 : IsP f0)
     by dsimp only [v]; rw [add_mul, show w₂ * a * star w₁ * p₂ = 0 by
          rw [← hws1, mul_assoc (w₂ * a), mul_assoc (star w₁), h12, mul_zero, mul_zero],
          add_zero, mul_assoc (w₁ * star a), hws2]⟩
+
 private lemma swapProdApply {f0 p₁ p₂ w₁ w₂ a Sp St : M} (hf0 : IsP f0)
     (hp₁ : IsP p₁) (hp₂ : IsP p₂) (h12 : p₁ * p₂ = 0)
     (hw₁ : star w₁ * w₁ = f0 ∧ w₁ * star w₁ = p₁ ∧ p₁ * w₁ = w₁ ∧ w₁ * f0 = w₁)

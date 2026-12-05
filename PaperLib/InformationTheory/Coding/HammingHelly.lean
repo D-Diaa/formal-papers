@@ -76,9 +76,13 @@ private lemma ext {f g : SubsetAlg R s} (h : ∀ S, f.coeff S = g.coeff S) : f =
   cases f; cases g; congr; funext S; exact h S
 
 private instance [Zero R] : Zero (SubsetAlg R s) := ⟨⟨fun _ ↦ 0⟩⟩
+
 private instance [Add R] : Add (SubsetAlg R s) := ⟨fun f g ↦ ⟨fun S ↦ f.coeff S + g.coeff S⟩⟩
+
 private instance [Neg R] : Neg (SubsetAlg R s) := ⟨fun f ↦ ⟨fun S ↦ -f.coeff S⟩⟩
+
 private instance [Sub R] : Sub (SubsetAlg R s) := ⟨fun f g ↦ ⟨fun S ↦ f.coeff S - g.coeff S⟩⟩
+
 private instance [SMul R' R] : SMul R' (SubsetAlg R s) := ⟨fun c f ↦ ⟨fun S ↦ c • f.coeff S⟩⟩
 
 private instance [Zero R] [One R] : One (SubsetAlg R s) :=

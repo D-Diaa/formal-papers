@@ -61,9 +61,11 @@ inductive hasFiniteCoresolutionOfLength (P : ObjectProperty C) : ℕ → ObjectP
 \widehat{\mathrm{cores}}_n(\mathcal{P})$ of an object property `P`. -/
 def hasFiniteCoresolution (P : ObjectProperty C) : ObjectProperty C :=
   ⨆ n : ℕ, P.hasFiniteCoresolutionOfLength n
+
 /-- Definitional equation for `hasFiniteCoresolution`. -/
 lemma hasFiniteCoresolution_def (P : ObjectProperty C) :
     P.hasFiniteCoresolution = ⨆ n : ℕ, P.hasFiniteCoresolutionOfLength n := rfl
+
 /-- `X` belongs to `P.hasFiniteCoresolution` iff it belongs to `P.hasFiniteCoresolutionOfLength n`
 for some `n : ℕ`. -/
 @[simp, grind =] theorem hasFiniteCoresolution_iff {P : ObjectProperty C} {X : C} :
@@ -142,14 +144,17 @@ namespace hasFiniteCoresolution
 /-- Every object satisfying `P` belongs to `P.hasFiniteCoresolution`. -/
 theorem le {P : ObjectProperty C} : P ≤ P.hasFiniteCoresolution := fun X hX ↦
   hasFiniteCoresolutionOfLength.le_hasFiniteCoresolution X (.zero X hX)
+
 /-- Monotonicity of `hasFiniteCoresolution` in `P`. -/
 theorem monotone {P Q : ObjectProperty C} (hPQ : P ≤ Q) :
     P.hasFiniteCoresolution ≤ Q.hasFiniteCoresolution :=
   iSup_mono fun _ ↦ hasFiniteCoresolutionOfLength.monotone hPQ
+
 /-- When `P` is closed under subobjects, `P.hasFiniteCoresolution = P`. -/
 theorem eq_of_isClosedUnderSubobjects {P : ObjectProperty C} [P.IsClosedUnderSubobjects] :
     P.hasFiniteCoresolution = P :=
   le_antisymm (iSup_le fun _ ↦ hasFiniteCoresolutionOfLength.property_of_isClosedUnderSubobjects) le
+
 /-- When `P` is closed under isomorphisms, so is `P.hasFiniteCoresolution`. -/
 instance instIsClosedUnderIsomorphisms {P : ObjectProperty C} [P.IsClosedUnderIsomorphisms] :
     P.hasFiniteCoresolution.IsClosedUnderIsomorphisms :=
@@ -259,14 +264,17 @@ instance instContainsZeroHasFiniteCoresolutionOfLength :
     (P.hasFiniteCoresolutionOfLength n).ContainsZero :=
   ⟨0, isZero_zero C, hasFiniteCoresolutionOfLength.mono_length P (Nat.zero_le n) 0
     (.zero 0 P.prop_zero)⟩
+
 /-- `P.hasFiniteCoresolution` contains a zero object when `P` does and is replete. -/
 instance instContainsZeroHasFiniteCoresolution : P.hasFiniteCoresolution.ContainsZero :=
   ⟨0, isZero_zero C, hasFiniteCoresolution.le 0 P.prop_zero⟩
+
 /-- `P.hasFiniteResolutionOfLength n` contains a zero object when `P` does and is replete. -/
 instance instContainsZeroHasFiniteResolutionOfLength :
     (P.hasFiniteResolutionOfLength n).ContainsZero :=
   ⟨0, isZero_zero C, hasFiniteResolutionOfLength.mono_length P (Nat.zero_le n) 0
     (.zero 0 P.prop_zero)⟩
+
 /-- `P.hasFiniteResolution` contains a zero object when `P` does and is replete. -/
 instance instContainsZeroHasFiniteResolution : P.hasFiniteResolution.ContainsZero :=
   ⟨0, isZero_zero C, hasFiniteResolution.le 0 P.prop_zero⟩
@@ -278,6 +286,7 @@ instance instIsClosedUnderBinaryProductsHasFiniteCoresolutionOfLength :
     (P.hasFiniteCoresolutionOfLength n).IsClosedUnderBinaryProducts :=
   (P.hasFiniteCoresolutionOfLength n).isClosedUnderBinaryProducts_of_prop_biprod
     fun _ _ ↦ hasFiniteCoresolutionOfLength.prop_biprod P
+
 /-- `P.hasFiniteCoresolution` is closed under binary products. -/
 instance instIsClosedUnderBinaryProductsHasFiniteCoresolution :
     P.hasFiniteCoresolution.IsClosedUnderBinaryProducts :=
@@ -288,11 +297,13 @@ instance instIsClosedUnderBinaryProductsHasFiniteCoresolution :
       (hasFiniteCoresolutionOfLength.prop_biprod P
         (hasFiniteCoresolutionOfLength.mono_length P (Nat.le_max_left a b) X hX)
         (hasFiniteCoresolutionOfLength.mono_length P (Nat.le_max_right a b) Y hY))
+
 /-- `P.hasFiniteResolutionOfLength n` is closed under binary products. -/
 instance instIsClosedUnderBinaryProductsHasFiniteResolutionOfLength :
     (P.hasFiniteResolutionOfLength n).IsClosedUnderBinaryProducts :=
   (P.hasFiniteResolutionOfLength n).isClosedUnderBinaryProducts_of_prop_biprod
     fun _ _ ↦ hasFiniteResolutionOfLength.prop_biprod P
+
 /-- `P.hasFiniteResolution` is closed under binary products. -/
 instance instIsClosedUnderBinaryProductsHasFiniteResolution :
     P.hasFiniteResolution.IsClosedUnderBinaryProducts :=

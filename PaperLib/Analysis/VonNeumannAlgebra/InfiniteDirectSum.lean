@@ -50,26 +50,33 @@ variable {Γ : Type*} {H : Γ → Type*}
 theorem piInftyVNAIncl_def (α : Γ) :
     piInftyVNAIncl (H := H) α = let _ := Classical.decEq Γ; lp.singleContinuousLinearMap ℂ H 2 α :=
   rfl
+
 @[simp] theorem piInftyVNAIncl_apply (α : Γ) (x : H α) :
     piInftyVNAIncl α x = let _ := Classical.decEq Γ; lp.single 2 α x := rfl
+
 /-- Each coordinate inclusion `piInftyVNAIncl α` is an isometry. -/
 theorem isometry_piInftyVNAIncl (α : Γ) : Isometry (piInftyVNAIncl (H := H) α) :=
   let _ := Classical.decEq Γ; lp.isometry_single (E := H) (p := 2) α
+
 /-- Each coordinate inclusion preserves vector norms. -/
 theorem norm_piInftyVNAIncl_apply (α : Γ) (x : H α) : ‖piInftyVNAIncl α x‖ = ‖x‖ :=
   let _ := Classical.decEq Γ; lp.norm_single (E := H) (p := 2) (by norm_num) α x
+
 /-- Each coordinate inclusion has operator norm at most `1`. -/
 theorem norm_piInftyVNAIncl_le (α : Γ) : ‖piInftyVNAIncl (H := H) α‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun _ ↦ by
     rw [one_mul, norm_piInftyVNAIncl_apply]
+
 /-- Inner product of a coordinate-included vector with a vector in $\ell^2(\Gamma, H)$. -/
 theorem inner_piInftyVNAIncl_left (α : Γ) (x : H α) (ξ : lp H 2) :
     ⟪piInftyVNAIncl α x, ξ⟫_ℂ = ⟪x, ξ α⟫_ℂ :=
   let _ := Classical.decEq Γ; lp.inner_single_left (𝕜 := ℂ) α x ξ
+
 /-- Inner product of a vector in $\ell^2(\Gamma, H)$ with a coordinate-included vector. -/
 theorem inner_piInftyVNAIncl_right (α : Γ) (x : H α) (ξ : lp H 2) :
     ⟪ξ, piInftyVNAIncl α x⟫_ℂ = ⟪ξ α, x⟫_ℂ :=
   let _ := Classical.decEq Γ; lp.inner_single_right (𝕜 := ℂ) α x ξ
+
 /-- Every vector in $\ell^2(\Gamma, H)$ is the unconditionally convergent sum of its coordinate
 embeddings. -/
 theorem hasSum_piInftyVNAIncl (ξ : lp H 2) : HasSum (fun α : Γ ↦ piInftyVNAIncl α (ξ α)) ξ :=
@@ -79,16 +86,20 @@ theorem hasSum_piInftyVNAIncl (ξ : lp H 2) : HasSum (fun α : Γ ↦ piInftyVNA
 @[expose] noncomputable def piInftyVNACoord (α : Γ) : lp H 2 →L[ℂ] H α := lp.evalCLM ℂ H 2 α
 
 theorem piInftyVNACoord_def (α : Γ) : piInftyVNACoord (H := H) α = lp.evalCLM ℂ H 2 α := rfl
+
 @[simp] theorem piInftyVNACoord_apply (α : Γ) (ξ : lp H 2) : piInftyVNACoord α ξ = ξ α := rfl
+
 /-- Each coordinate projection has operator norm at most `1`. -/
 theorem norm_piInftyVNACoord_le (α : Γ) : ‖piInftyVNACoord (H := H) α‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun ξ ↦ by
     simpa only [piInftyVNACoord_apply, one_mul] using
       lp.norm_apply_le_norm (by norm_num : (2 : ℝ≥0∞) ≠ 0) ξ α
+
 /-- Coordinate evaluation of a coordinate-included vector vanishes off the diagonal. -/
 theorem piInftyVNACoord_piInftyVNAIncl_of_ne {α β : Γ} (hαβ : α ≠ β) (x : H β) :
     piInftyVNACoord α (piInftyVNAIncl β x) = 0 := by
   let _ := Classical.decEq Γ; simp [piInftyVNAIncl_apply, hαβ]
+
 /-- Coordinate evaluation of a coordinate-included vector on the diagonal. -/
 theorem piInftyVNACoord_piInftyVNAIncl_self (α : Γ) (x : H α) :
     piInftyVNACoord α (piInftyVNAIncl α x) = x := by
@@ -98,6 +109,7 @@ private lemma inner_piInftyVNAIncl_incl_of_ne {α β : Γ} (hαβ : α ≠ β) (
     ⟪piInftyVNAIncl α x, piInftyVNAIncl β y⟫_ℂ = 0 := by
   rw [inner_piInftyVNAIncl_left, ← piInftyVNACoord_apply,
     piInftyVNACoord_piInftyVNAIncl_of_ne hαβ, inner_zero_right]
+
 private lemma inner_piInftyVNAIncl_incl_self (α : Γ) (x y : H α) :
     ⟪piInftyVNAIncl α x, piInftyVNAIncl α y⟫_ℂ = ⟪x, y⟫_ℂ := by
   rw [inner_piInftyVNAIncl_left, ← piInftyVNACoord_apply, piInftyVNACoord_piInftyVNAIncl_self]
@@ -105,6 +117,7 @@ private lemma inner_piInftyVNAIncl_incl_self (α : Γ) (x y : H α) :
 @[simp] theorem piInftyVNACoord_comp_piInftyVNAIncl_self (α : Γ) :
     piInftyVNACoord (H := H) α ∘L piInftyVNAIncl α = 1 := by
   ext x; exact piInftyVNACoord_piInftyVNAIncl_self α x
+
 /-- Composition of a coordinate projection with a coordinate inclusion at distinct indices. -/
 theorem piInftyVNACoord_comp_piInftyVNAIncl_of_ne {α β : Γ} (hαβ : α ≠ β) :
     piInftyVNACoord (H := H) α ∘L piInftyVNAIncl β = 0 := by
@@ -115,6 +128,7 @@ variable [∀ α, CompleteSpace (H α)]
     (piInftyVNAIncl (H := H) α).adjoint = piInftyVNACoord α := by
   symm; rw [ContinuousLinearMap.eq_adjoint_iff]; intro ξ x
   rw [piInftyVNACoord_apply, inner_piInftyVNAIncl_right]
+
 @[simp] theorem adjoint_piInftyVNACoord (α : Γ) :
     (piInftyVNACoord (H := H) α).adjoint = piInftyVNAIncl α := by
   rw [← adjoint_piInftyVNAIncl, ContinuousLinearMap.adjoint_adjoint]
@@ -132,22 +146,30 @@ bounded operator `T : lp H 2 →L[ℂ] lp H 2`. -/
 
 theorem piInftyVNAEntry_def (T : lp H 2 →L[ℂ] lp H 2) (α β : Γ) :
     piInftyVNAEntry T α β = piInftyVNACoord α ∘L T ∘L piInftyVNAIncl β := rfl
+
 @[simp] theorem piInftyVNAEntry_apply (T : lp H 2 →L[ℂ] lp H 2) (α β : Γ) (x : H β) :
     piInftyVNAEntry T α β x = T (piInftyVNAIncl β x) α := rfl
+
 @[simp] theorem piInftyVNAEntry_zero (α β : Γ) :
     piInftyVNAEntry (0 : lp H 2 →L[ℂ] lp H 2) α β = 0 := by ext x; simp
+
 @[simp] theorem piInftyVNAEntry_one_self (α : Γ) :
     piInftyVNAEntry (1 : lp H 2 →L[ℂ] lp H 2) α α = 1 := by ext x; simp
+
 /-- Off-diagonal `(α, β)` block entries of the identity operator vanish. -/
 theorem piInftyVNAEntry_one_of_ne {α β : Γ} (hαβ : α ≠ β) :
     piInftyVNAEntry (1 : lp H 2 →L[ℂ] lp H 2) α β = 0 := by
   ext x; exact piInftyVNACoord_piInftyVNAIncl_of_ne hαβ x
+
 @[simp] theorem piInftyVNAEntry_add (A B : lp H 2 →L[ℂ] lp H 2) (α β : Γ) :
     piInftyVNAEntry (A + B) α β = piInftyVNAEntry A α β + piInftyVNAEntry B α β := by ext x; simp
+
 @[simp] theorem piInftyVNAEntry_sub (A B : lp H 2 →L[ℂ] lp H 2) (α β : Γ) :
     piInftyVNAEntry (A - B) α β = piInftyVNAEntry A α β - piInftyVNAEntry B α β := by ext x; simp
+
 @[simp] theorem piInftyVNAEntry_smul (c : ℂ) (A : lp H 2 →L[ℂ] lp H 2) (α β : Γ) :
     piInftyVNAEntry (c • A) α β = c • piInftyVNAEntry A α β := by ext x; simp
+
 /-- Every block entry has operator norm bounded by the operator norm of `T`. -/
 theorem norm_piInftyVNAEntry_le (T : lp H 2 →L[ℂ] lp H 2) (α β : Γ) :
     ‖piInftyVNAEntry T α β‖ ≤ ‖T‖ :=
@@ -156,6 +178,7 @@ theorem norm_piInftyVNAEntry_le (T : lp H 2 →L[ℂ] lp H 2) (α β : Γ) :
       _ ≤ ‖T (piInftyVNAIncl β x)‖ := lp.norm_apply_le_norm (by norm_num : (2 : ℝ≥0∞) ≠ 0) _ α
       _ ≤ ‖T‖ * ‖piInftyVNAIncl β x‖ := T.le_opNorm _
       _ = ‖T‖ * ‖x‖ := by rw [norm_piInftyVNAIncl_apply]
+
 /-- Two bounded operators on $\ell^2(\Gamma, H)$ with identical block entries are equal. -/
 theorem ext_piInftyVNAEntry {A B : lp H 2 →L[ℂ] lp H 2}
     (h : ∀ α β : Γ, piInftyVNAEntry A α β = piInftyVNAEntry B α β) : A = B := by
@@ -179,10 +202,12 @@ variable {Γ : Type*} {H : Γ → Type*}
 private lemma piInftyVNAEntry_mapCLM_self (f : ∀ α, H α →L[ℂ] H α) {C : ℝ} (hC : 0 ≤ C)
     (hf : ∀ α, ‖f α‖ ≤ C) (α : Γ) : piInftyVNAEntry (lp.mapCLM 2 f hC hf) α α = f α := by
   ext x; simp [piInftyVNAIncl_apply]
+
 private lemma piInftyVNAEntry_mapCLM_of_ne (f : ∀ α, H α →L[ℂ] H α) {C : ℝ} (hC : 0 ≤ C)
     (hf : ∀ α, ‖f α‖ ≤ C) {α β : Γ} (hαβ : α ≠ β) :
     piInftyVNAEntry (lp.mapCLM 2 f hC hf) α β = 0 := by
   let _ := Classical.decEq Γ; ext x; simp [piInftyVNAIncl_apply, hαβ]
+
 private lemma eq_mapCLM_of_offDiag_zero {T : lp H 2 →L[ℂ] lp H 2}
     (hoff : ∀ α β : Γ, α ≠ β → piInftyVNAEntry T α β = 0) :
     T = lp.mapCLM 2 (fun α ↦ piInftyVNAEntry T α α) (norm_nonneg T)
@@ -191,6 +216,7 @@ private lemma eq_mapCLM_of_offDiag_zero {T : lp H 2 →L[ℂ] lp H 2}
   by_cases hαβ : α = β
   · subst hαβ; rw [piInftyVNAEntry_mapCLM_self]
   · rw [hoff α β hαβ, piInftyVNAEntry_mapCLM_of_ne _ _ _ hαβ]
+
 private lemma mul_eq_mapCLM_of_offDiag_zero {S T : lp H 2 →L[ℂ] lp H 2}
     (hoffS : ∀ α β : Γ, α ≠ β → piInftyVNAEntry S α β = 0)
     (hoffT : ∀ α β : Γ, α ≠ β → piInftyVNAEntry T α β = 0) :
@@ -287,17 +313,20 @@ noncomputable def piInftyVNADiag {M : ∀ α, VonNeumannAlgebra (H α)} (f : ∀
 @[simp] theorem piInftyVNA_diag_apply {M : ∀ α, VonNeumannAlgebra (H α)} (f : ∀ α, M α) {C : ℝ}
     (hC : ∀ α, ‖f α‖ ≤ C) (ξ : lp H 2) (α : Γ) :
     (piInftyVNADiag f hC : lp H 2 →L[ℂ] lp H 2) ξ α = (f α : H α →L[ℂ] H α) (ξ α) := by rfl
+
 @[simp] theorem piInftyVNA_diag_entry {M : ∀ α, VonNeumannAlgebra (H α)} (f : ∀ α, M α) {C : ℝ}
     (hC : ∀ α, ‖f α‖ ≤ C) (α : Γ) :
     piInftyVNAEntry (piInftyVNADiag f hC : lp H 2 →L[ℂ] lp H 2) α α = (f α : H α →L[ℂ] H α) :=
   piInftyVNAEntry_mapCLM_self (fun γ ↦ (f γ : H γ →L[ℂ] H γ))
     (le_max_right C 0) (fun β ↦ (hC β).trans (le_max_left C 0)) α
+
 /-- Off-diagonal block entries of `piInftyVNADiag f hC` vanish. -/
 theorem piInftyVNA_diag_entry_of_ne {M : ∀ α, VonNeumannAlgebra (H α)} (f : ∀ α, M α) {C : ℝ}
     (hC : ∀ α, ‖f α‖ ≤ C) {α β : Γ} (hαβ : α ≠ β) :
     piInftyVNAEntry (piInftyVNADiag f hC : lp H 2 →L[ℂ] lp H 2) α β = 0 :=
   piInftyVNAEntry_mapCLM_of_ne (fun γ ↦ (f γ : H γ →L[ℂ] H γ))
     (le_max_right C 0) (fun γ ↦ (hC γ).trans (le_max_left C 0)) hαβ
+
 /-- Every element `T : piInftyVNA M` is canonically reassembled from its diagonal block entries
 via `piInftyVNADiag`. -/
 theorem piInftyVNADiag_eq_self {M : ∀ α, VonNeumannAlgebra (H α)} (T : piInftyVNA M) :
@@ -309,6 +338,7 @@ theorem piInftyVNADiag_eq_self {M : ∀ α, VonNeumannAlgebra (H α)} (T : piInf
   by_cases hαβ : α = β
   · subst hαβ; exact piInftyVNA_diag_entry f hC α
   · rw [piInftyVNA_diag_entry_of_ne f hC hαβ, (mem_piInftyVNA_iff.mp T.2).1 α β hαβ]
+
 /-- Every element of `piInftyVNA M` arises as `piInftyVNADiag f hC` for a uniformly bounded
 family `f : ∀ α, M α`. -/
 theorem piInftyVNADiag_surjective {M : ∀ α, VonNeumannAlgebra (H α)} (T : piInftyVNA M) :
@@ -322,6 +352,7 @@ private lemma piInftyVNA_mul_entry {M : ∀ α, VonNeumannAlgebra (H α)} (S T :
   change piInftyVNAEntry (S.1 * T.1) α α = _
   rw [mul_eq_mapCLM_of_offDiag_zero (mem_piInftyVNA_iff.mp S.2).1
     (mem_piInftyVNA_iff.mp T.2).1, piInftyVNAEntry_mapCLM_self]
+
 private lemma piInftyVNA_star_entry {M : ∀ α, VonNeumannAlgebra (H α)} (T : piInftyVNA M)
     (α : Γ) : piInftyVNAEntry (star T).1 α α = star (piInftyVNAEntry T.1 α α) := by
   change piInftyVNAEntry (star T.1) α α = _
@@ -346,6 +377,7 @@ noncomputable def piInftyVNAFinStarAlgEquiv : piInftyVNA M ≃⋆ₐ[ℂ] ∀ i 
 @[simp] theorem piInftyVNAFinStarAlgEquiv_apply (T : piInftyVNA M) (i : Fin n) :
     piInftyVNAFinStarAlgEquiv n H M T i =
       ⟨piInftyVNAEntry T.1 i i, (mem_piInftyVNA_iff.mp T.2).2 i⟩ := by rfl
+
 @[simp] theorem piInftyVNAFinStarAlgEquiv_symm_apply (f : ∀ i : Fin n, M i) (i : Fin n) :
     piInftyVNAEntry ((piInftyVNAFinStarAlgEquiv n H M).symm f : lp H 2 →L[ℂ] lp H 2) i i =
       (f i : H i →L[ℂ] H i) := by simp [piInftyVNAFinStarAlgEquiv]
@@ -422,9 +454,11 @@ private noncomputable def lpSigmaIncl (p : (i : ι) × κ i) :
   ⟨((piInftyVNAIncl (H := fun i ↦ lp (F i) 2) p.1).comp (piInftyVNAIncl p.2)).toLinearMap,
     fun x ↦ (norm_piInftyVNAIncl_apply (H := fun i ↦ lp (F i) 2) p.1 _).trans
       (norm_piInftyVNAIncl_apply p.2 x)⟩
+
 private lemma lpSigmaIncl_apply (i : ι) (j : κ i) (x : F i j) :
     lpSigmaIncl F ⟨i, j⟩ x =
       piInftyVNAIncl (H := fun r ↦ lp (F r) 2) i (piInftyVNAIncl j x) := rfl
+
 private lemma isHilbertSum_lpSigmaIncl [∀ i j, CompleteSpace (F i j)] :
     IsHilbertSum ℂ (fun p : (i : ι) × κ i ↦ F p.1 p.2) (lpSigmaIncl F) := by
   refine IsHilbertSum.mk ?_ fun ξ _ ↦ ?_
@@ -443,9 +477,11 @@ private lemma isHilbertSum_lpSigmaIncl [∀ i j, CompleteSpace (F i j)] :
     rw [← SetLike.mem_coe, ← (Submodule.isClosed_topologicalClosure _).closure_eq]
     exact mem_closure_of_tendsto (hasSum_piInftyVNAIncl ξ)
       (Filter.Eventually.of_forall fun _ ↦ SetLike.mem_coe.mpr (sum_mem fun i _ ↦ hc i))
+
 private noncomputable def lpSigmaEquiv [∀ i j, CompleteSpace (F i j)] :
     lp (fun i ↦ lp (F i) 2) 2 ≃ₗᵢ[ℂ] lp (fun p : (i : ι) × κ i ↦ F p.1 p.2) 2 :=
   (isHilbertSum_lpSigmaIncl F).linearIsometryEquiv
+
 private lemma lpSigmaEquiv_symm_single [∀ i j, CompleteSpace (F i j)] (i : ι) (j : κ i)
     (x : F i j) : (lpSigmaEquiv F).symm (piInftyVNAIncl ⟨i, j⟩ x) =
       piInftyVNAIncl (H := fun r ↦ lp (F r) 2) i (piInftyVNAIncl j x) := by
@@ -459,10 +495,13 @@ variable {ι₁ ι₂ : Type*} {E : ι₁ → Type*} {F : ι₂ → Type*}
   [∀ j, NormedAddCommGroup (F j)] [∀ j, InnerProductSpace ℂ (F j)]
 private noncomputable def hetBlockEntry (T : lp E 2 →L[ℂ] lp F 2) (j : ι₂) (i : ι₁) :
     E i →L[ℂ] F j := piInftyVNACoord j ∘L T ∘L piInftyVNAIncl i
+
 private lemma hetBlockEntry_apply (T : lp E 2 →L[ℂ] lp F 2) (j : ι₂) (i : ι₁) (x : E i) :
     hetBlockEntry T j i x = T (piInftyVNAIncl i x) j := rfl
+
 private lemma hetBlockEntry_zero (j : ι₂) (i : ι₁) :
     hetBlockEntry (0 : lp E 2 →L[ℂ] lp F 2) j i = 0 := by ext x; simp [hetBlockEntry_apply]
+
 private lemma eq_zero_of_hetBlockEntry_eq_zero {A : lp E 2 →L[ℂ] lp F 2}
     (h : ∀ j i, hetBlockEntry A j i = 0) : A = 0 := by
   let _ := Classical.decEq ι₁
@@ -479,10 +518,12 @@ private lemma hetBlockEntry_eq_indexedMatrixVNAEntry {J L : Type*} [NormedAddCom
 section Equiv
 private lemma card_fiber_pos {J : Type*} (h : Nonempty J ∧ Finite J) : 0 < Nat.card J := by
   have := h.1; have := h.2; exact Nat.card_pos
+
 private noncomputable def boundedDimFin {J : Type*} {N : ℕ}
     (h : Nonempty J ∧ Finite J ∧ Nat.card J ≤ N) : Fin N := ⟨Nat.card J - 1,
   (Nat.sub_lt_of_pos_le zero_lt_one
     (Nat.succ_le_of_lt (card_fiber_pos ⟨h.1, h.2.1⟩))).trans_le h.2.2⟩
+
 private lemma card_fiber_eq_succ {J : Type*} {N : ℕ}
     (h : Nonempty J ∧ Finite J ∧ Nat.card J ≤ N) : Nat.card J = (boundedDimFin h).1 + 1 :=
   (Nat.sub_add_cancel (card_fiber_pos ⟨h.1, h.2.1⟩)).symm
@@ -504,6 +545,7 @@ private noncomputable def boundedDimTripleIncl (k : Fin N) (r : Fin (k.1 + 1))
     ((norm_piInftyVNAIncl_apply (H := fun _ : Fin (k.1 + 1) ↦
       lp (fun α : {α : Γ // Nat.card (I α) = k.1 + 1} ↦ K α.1) 2) r _).trans
       (norm_piInftyVNAIncl_apply (H := fun α : {α : Γ // Nat.card (I α) = k.1 + 1} ↦ K α.1) α x))
+
 private lemma boundedDimTripleIncl_apply (k : Fin N) (r : Fin (k.1 + 1))
     (α : {α : Γ // Nat.card (I α) = k.1 + 1}) (x : K α.1) :
     boundedDimTripleIncl (K := K) I N k r α x =
@@ -512,6 +554,7 @@ private lemma boundedDimTripleIncl_apply (k : Fin N) (r : Fin (k.1 + 1))
         (piInftyVNAIncl (H := fun _ : Fin (k.1 + 1) ↦
           lp (fun α : {α : Γ // Nat.card (I α) = k.1 + 1} ↦ K α.1) 2) r
           (piInftyVNAIncl (H := fun α : {α : Γ // Nat.card (I α) = k.1 + 1} ↦ K α.1) α x)) := rfl
+
 private lemma boundedDimTripleIncl_ortho {k₁ k₂ : Fin N} {r₁ : Fin (k₁.1 + 1)}
     {r₂ : Fin (k₂.1 + 1)} {α₁ : {α : Γ // Nat.card (I α) = k₁.1 + 1}}
     {α₂ : {α : Γ // Nat.card (I α) = k₂.1 + 1}}
@@ -529,6 +572,7 @@ private lemma boundedDimTripleIncl_ortho {k₁ k₂ : Fin N} {r₁ : Fin (k₁.1
         [exact hne rfl; exact hr' rfl; exact hα' (congrArg Subtype.val h)]
     · exact inner_piInftyVNAIncl_incl_of_ne hr _ _
   · exact inner_piInftyVNAIncl_incl_of_ne hk _ _
+
 private lemma inner_boundedDimTripleIncl_left (k : Fin N) (r : Fin (k.1 + 1))
     (α : {α : Γ // Nat.card (I α) = k.1 + 1}) (w : K α.1)
     (z : lp (fun k : Fin N ↦ lp (fun _ : Fin (k.1 + 1) ↦
@@ -546,6 +590,7 @@ private noncomputable def boundedDimRhsIncl (p : (α : Γ) × I α) :
   let _ : Finite (I p.1) := (hI p.1).2.1
   boundedDimTripleIncl (K := K) I N (boundedDimFin (hI p.1))
     (Finite.equivFinOfCardEq (card_fiber_eq_succ (hI p.1)) p.2) ⟨p.1, card_fiber_eq_succ (hI p.1)⟩
+
 private lemma boundedDimRhsIncl_apply_eq (k : Fin N) (r : Fin (k.1 + 1))
     (α : {α : Γ // Nat.card (I α) = k.1 + 1}) (x : K α.1) :
     let _ : Finite (I α.1) := (hI α.1).2.1
@@ -760,6 +805,7 @@ noncomputable def piInftyIndexedMatrixVNABoundedDimStarAlgEquiv :
       lp (fun k : Fin N ↦ lp (fun _ : Fin (k.1 + 1) ↦
         lp (fun α : {α : Γ // Nat.card (I α) = k.1 + 1} ↦ K α.1) 2) 2) 2) =
       (boundedDimUnitaryEquiv (K := K) I N hI).conjStarAlgEquiv T.1 := by rfl
+
 @[simp] theorem piInftyIndexedMatrixVNABoundedDimStarAlgEquiv_symm_apply
     (S : piInftyVNA (fun k : Fin N ↦ indexedMatrixVNA (Fin (k.1 + 1))
       (piInftyVNA (fun α : {α : Γ // Nat.card (I α) = k.1 + 1} ↦ A α.1)))) :

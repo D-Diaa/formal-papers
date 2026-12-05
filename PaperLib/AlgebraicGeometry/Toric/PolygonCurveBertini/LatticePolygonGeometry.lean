@@ -65,6 +65,7 @@ private lemma vecToComplex_ne_zero {v : Fin 2 → ℝ} (hv : v ≠ 0) : vecToCom
   · exact congrArg Complex.im h
 
 private lemma vecToComplex_re (v : Fin 2 → ℝ) : (vecToComplex v).re = v 0 := rfl
+
 private lemma vecToComplex_im (v : Fin 2 → ℝ) : (vecToComplex v).im = v 1 := rfl
 
 private lemma det_eq_norm_mul_sin_sub (u v : Fin 2 → ℝ) (hu : u ≠ 0) (hv : v ≠ 0) :

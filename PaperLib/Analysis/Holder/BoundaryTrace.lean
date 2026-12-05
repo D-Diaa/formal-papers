@@ -986,32 +986,46 @@ theorem toBoundaryC1Holder_apply (u : BoundaryC1HolderZero α Ω) (z : frontier 
     u.toBoundaryC1Holder z = u z := rfl
 
 instance : Zero (BoundaryC1HolderZero α Ω) := ⟨⟨0⟩⟩
+
 instance : Add (BoundaryC1HolderZero α Ω) := ⟨fun u v ↦ ⟨u.toSubmodule + v.toSubmodule⟩⟩
+
 instance : Neg (BoundaryC1HolderZero α Ω) := ⟨fun u ↦ ⟨-u.toSubmodule⟩⟩
+
 instance : Sub (BoundaryC1HolderZero α Ω) := ⟨fun u v ↦ ⟨u.toSubmodule - v.toSubmodule⟩⟩
+
 instance : SMul ℝ (BoundaryC1HolderZero α Ω) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 instance : SMul ℕ (BoundaryC1HolderZero α Ω) := ⟨fun m u ↦ ⟨m • u.toSubmodule⟩⟩
+
 instance : SMul ℤ (BoundaryC1HolderZero α Ω) := ⟨fun m u ↦ ⟨m • u.toSubmodule⟩⟩
 
 @[simp] theorem toBoundaryC1Holder_zero :
     (0 : BoundaryC1HolderZero α Ω).toBoundaryC1Holder = 0 := by rfl
+
 @[simp] theorem toBoundaryC1Holder_add (u v : BoundaryC1HolderZero α Ω) :
     (u + v).toBoundaryC1Holder = u.toBoundaryC1Holder + v.toBoundaryC1Holder := by rfl
+
 @[simp] theorem toBoundaryC1Holder_sub (u v : BoundaryC1HolderZero α Ω) :
     (u - v).toBoundaryC1Holder = u.toBoundaryC1Holder - v.toBoundaryC1Holder := by rfl
+
 @[simp] theorem toBoundaryC1Holder_neg (u : BoundaryC1HolderZero α Ω) :
     (-u).toBoundaryC1Holder = -u.toBoundaryC1Holder := by rfl
+
 @[simp] theorem toBoundaryC1Holder_smul (c : ℝ) (u : BoundaryC1HolderZero α Ω) :
     (c • u).toBoundaryC1Holder = c • u.toBoundaryC1Holder := by rfl
 
 @[simp] theorem zero_apply (z : frontier Ω) : (0 : BoundaryC1HolderZero α Ω) z = 0 :=
   BoundaryC1Holder.zero_apply z
+
 @[simp] theorem add_apply (u v : BoundaryC1HolderZero α Ω) (z : frontier Ω) :
     (u + v) z = u z + v z := BoundaryC1Holder.add_apply u.toBoundaryC1Holder v.toBoundaryC1Holder z
+
 @[simp] theorem sub_apply (u v : BoundaryC1HolderZero α Ω) (z : frontier Ω) :
     (u - v) z = u z - v z := BoundaryC1Holder.sub_apply u.toBoundaryC1Holder v.toBoundaryC1Holder z
+
 @[simp] theorem neg_apply (u : BoundaryC1HolderZero α Ω) (z : frontier Ω) :
     (-u) z = -u z := BoundaryC1Holder.neg_apply u.toBoundaryC1Holder z
+
 @[simp] theorem smul_apply (c : ℝ) (u : BoundaryC1HolderZero α Ω) (z : frontier Ω) :
     (c • u) z = c • u z := BoundaryC1Holder.smul_apply c u.toBoundaryC1Holder z
 

@@ -231,8 +231,10 @@ lemma step_def (a b : V →₀ ℕ) : Step a b = Relation.ReflTransGen Step1 a b
 
 /-- A single rewrite step induces a multi-step rewrite. -/
 theorem Step1.step {a b : V →₀ ℕ} (h : Step1 a b) : Step a b := Relation.ReflTransGen.single h
+
 /-- Reflexivity of `GraphMonoid.Step`. -/
 @[refl] theorem Step.refl (a : V →₀ ℕ) : Step a a := Relation.ReflTransGen.refl
+
 /-- Transitivity of `GraphMonoid.Step`. -/
 @[trans] theorem Step.trans {a b c : V →₀ ℕ} (hab : Step a b) (hbc : Step b c) : Step a c :=
   Relation.ReflTransGen.trans hab hbc
@@ -448,6 +450,7 @@ variable (V) in
 /-- Evaluating `equivProd V` on `x` returns `(x.vertex, x.level)`. -/
 @[simp, grind =] theorem equivProd_apply (x : CoveringQuiver V) :
     equivProd V x = (x.vertex, x.level) := (rfl)
+
 /-- Evaluating `(equivProd V).symm` on `(v, n)` returns `⟨v, n⟩`. -/
 @[simp, grind =] theorem equivProd_symm_apply (p : V × ℤ) :
     (equivProd V).symm p = ⟨p.1, p.2⟩ := (rfl)
@@ -472,6 +475,7 @@ def starEquiv (x : CoveringQuiver V) : Star x ≃ Star x.vertex where
 /-- Evaluating `starEquiv x` extracts the base target vertex and underlying arrow. -/
 @[simp, grind =] theorem starEquiv_apply (x : CoveringQuiver V) (s : Star x) :
     starEquiv x s = ⟨s.1.vertex, s.2.1⟩ := (rfl)
+
 /-- The inverse of `starEquiv x` lifts a base outgoing arrow to level `x.level + 1`. -/
 @[simp, grind =] theorem starEquiv_symm_apply (x : CoveringQuiver V) (s : Star x.vertex) :
     (starEquiv x).symm s = ⟨⟨s.1, x.level + 1⟩, ⟨s.2, rfl⟩⟩ := (rfl)
@@ -648,8 +652,10 @@ lemma step_def (a b : (V × ℤ) →₀ ℕ) : Step a b = Relation.ReflTransGen 
 
 /-- A single rewrite step induces a multi-step rewrite. -/
 theorem Step1.step {a b : (V × ℤ) →₀ ℕ} (h : Step1 a b) : Step a b := Relation.ReflTransGen.single h
+
 /-- Reflexivity of `TalentedMonoid.Step`. -/
 @[refl] theorem Step.refl (a : (V × ℤ) →₀ ℕ) : Step a a := Relation.ReflTransGen.refl
+
 /-- Transitivity of `TalentedMonoid.Step`. -/
 @[trans] theorem Step.trans {a b c : (V × ℤ) →₀ ℕ} (hab : Step a b) (hbc : Step b c) : Step a c :=
   Relation.ReflTransGen.trans hab hbc

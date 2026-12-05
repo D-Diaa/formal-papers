@@ -8,9 +8,10 @@ public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Tactic
 
 /-!
-# Optimal `(1 - ε) ln n` Inapproximability Reduction from 3SAT to Set Cover
+# Optimal `(1 - ε) ln N` Inapproximability Reduction from Label Cover to Set Cover
 
-This module formalizes the reduction from 3SAT (via gap-amplified Label Cover) to Set Cover
+This module formalizes abstract Set Cover instances, collision-free-sound partition systems, and
+the reduction from Label Cover (projection games with uniform left marginal) to Set Cover
 achieving the sharp `(1 - ε) ln N` inapproximability threshold, where `N` is the universe size
 of the resulting Set Cover instance.
 
@@ -25,10 +26,6 @@ of the resulting Set Cover instance.
 3. `labelCoverToSetCover_inapproximability`: For any `ε ∈ (0, 1)`, explicit parameters `k, d, N₀`
    and a partition system `PS : PartitionSystem (Fin N₀) L k` yielding a `(1 - ε) ln N` Set Cover
    gap from low-soundness Label Cover.
-4. `satToSetCover_completeness` and `satToSetCover_inapproximability`: Composition with the
-   `r`-fold parallel repetition of the clause-variable projection game for 3SAT, mapping
-   satisfiable formulas to Set Cover instances of optimum `≤ m^r` and low-value instances to
-   Set Cover instances with optimum `> (1 - ε) ln N · m^r`.
 -/
 
 @[expose] public section

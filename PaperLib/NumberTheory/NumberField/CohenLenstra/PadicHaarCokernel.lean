@@ -57,18 +57,26 @@ open PaperLib.AddCommGroup Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal Topology
 
 private abbrev MatP (p n : ℕ) [Fact p.Prime] := Matrix (Fin n) (Fin n) ℤ_[p]
+
 private abbrev MatZ (a n : ℕ) := Matrix (Fin n) (Fin n) (ZMod a)
+
 private abbrev VecP (p n : ℕ) [Fact p.Prime] := Fin n → ℤ_[p]
+
 private abbrev SurjFree (n : ℕ) (A : Type*) [AddCommGroup A] :=
   {φ : (Fin n → ℤ) →+ A // Function.Surjective φ}
+
 private abbrev FlagAut (G : Type*) [AddCommGroup G] {k : ℕ} (H : Fin (k + 1) → AddSubgroup G) :=
   {α : G ≃+ G // ∀ j, (H j).map α.toAddMonoidHom = H j}
+
 private noncomputable def etaProd (p n : ℕ) : ℝ :=
   ∏ j ∈ Finset.range n, (1 - ((p : ℝ) ^ (j + 1))⁻¹)
+
 private noncomputable abbrev redMat {p n : ℕ} [Fact p.Prime] (m : ℕ) (A : MatP p n) :
     MatZ (p ^ m) n := A.map (PadicInt.toZModPow m)
+
 private lemma redMat_mul {p n : ℕ} [Fact p.Prime] (m : ℕ) (A B : MatP p n) :
     redMat m (A * B) = redMat m A * redMat m B := by ext; simp [redMat, Matrix.mul_apply]
+
 private noncomputable abbrev piHaar (p k n : ℕ) [Fact p.Prime]
     [MeasurableSpace ℤ_[p]] [BorelSpace ℤ_[p]] : Measure (Fin k → MatP p n) :=
   Measure.pi fun _ : Fin k ↦ padicMatrixHaarProb p n
@@ -86,16 +94,20 @@ private lemma prod_ofFn_succ {α : Type*} [Monoid α] {k : ℕ} (M : Fin k → �
 private noncomputable def zmodPowVecHom (p n N : ℕ) [Fact p.Prime] :
     VecP p n →+ (Fin n → ZMod (p ^ N)) :=
   AddMonoidHom.mk' (fun v i ↦ PadicInt.toZModPow N (v i)) fun _ _ ↦ by funext i; simp
+
 private lemma surjective_zmodPowVecHom (p n N : ℕ) [Fact p.Prime] [NeZero (p ^ N)] :
     Function.Surjective (zmodPowVecHom p n N) :=
   fun w ↦ ⟨fun i ↦ ((w i).val : ℤ_[p]), funext fun i ↦ by simp [zmodPowVecHom]⟩
+
 private lemma zmodPowVecHom_mulVec {p n N : ℕ} [Fact p.Prime] (X : MatP p n) (x : VecP p n) :
     zmodPowVecHom p n N (X.mulVec x) = (redMat N X).mulVec (zmodPowVecHom p n N x) :=
   funext fun i ↦ by simp [zmodPowVecHom, redMat, Matrix.mulVec, dotProduct]
+
 private lemma zmodPowVecHom_nsmul_self {p n N : ℕ} [Fact p.Prime] (u : VecP p n) :
     zmodPowVecHom p n N ((p ^ N) • u) = 0 := funext fun i ↦ by
   change PadicInt.toZModPow N ((p ^ N) • u i) = 0; rw [nsmul_eq_mul, Nat.cast_pow]
   exact (PadicInt.toZModPow_eq_zero_iff_dvd N _).mpr ⟨_, rfl⟩
+
 private lemma exists_nsmul_eq_of_zmodPowVecHom_eq_zero {p n N : ℕ} [Fact p.Prime]
     {v : VecP p n} (hv : zmodPowVecHom p n N v = 0) : ∃ u : VecP p n, v = (p ^ N) • u := by
   choose u hu using fun i ↦ (PadicInt.toZModPow_eq_zero_iff_dvd N (v i)).mp (congr_fun hv i)
@@ -110,15 +122,18 @@ private lemma addSubgroup_map_symm {A B : Type*} [AddCommGroup A] [AddCommGroup 
   ext x; simp only [AddSubgroup.mem_map, AddEquiv.coe_toAddMonoidHom]
   exact ⟨fun ⟨_, ⟨y, hy, rfl⟩, hyx⟩ ↦ (α.symm_apply_apply y ▸ hyx) ▸ hy,
     fun hx ↦ ⟨α x, ⟨x, hx, rfl⟩, α.symm_apply_apply x⟩⟩
+
 private lemma addSubgroup_map_top {A B : Type*} [AddCommGroup A] [AddCommGroup B] (α : A ≃+ B) :
     (⊤ : AddSubgroup A).map α.toAddMonoidHom = ⊤ :=
   eq_top_iff.mpr fun b _ ↦ ⟨α.symm b, trivial, α.apply_symm_apply b⟩
+
 private lemma addSubgroup_map_trans {A B C : Type*} [AddCommGroup A] [AddCommGroup B]
     [AddCommGroup C] (e₁ : A ≃+ B) (e₂ : B ≃+ C) (S : AddSubgroup A) :
     S.map (e₁.trans e₂).toAddMonoidHom = (S.map e₁.toAddMonoidHom).map e₂.toAddMonoidHom := by
   ext x; simp only [AddSubgroup.mem_map, AddEquiv.coe_toAddMonoidHom, AddEquiv.coe_trans,
     Function.comp_apply]
   exact ⟨fun ⟨y, hy, hyx⟩ ↦ ⟨e₁ y, ⟨y, hy, rfl⟩, hyx⟩, fun ⟨_, ⟨y, hy, rfl⟩, hyx⟩ ↦ ⟨y, hy, hyx⟩⟩
+
 private def addEquivMapSubgroup {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (e : A ≃+ B) (N : AddSubgroup A) : N ≃+ N.map e.toAddMonoidHom where
   toFun x := ⟨e x.1, x.1, x.2, rfl⟩
@@ -126,6 +141,7 @@ private def addEquivMapSubgroup {A B : Type*} [AddCommGroup A] [AddCommGroup B]
   left_inv x := Subtype.ext (e.symm_apply_apply x.1)
   right_inv y := Subtype.ext (e.apply_symm_apply y.1)
   map_add' _ _ := Subtype.ext (map_add e _ _)
+
 private def addSubgroupCongr {A : Type*} [AddCommGroup A] {N M : AddSubgroup A} (h : N = M) :
     N ≃+ M where
   toFun x := ⟨x.1, h ▸ x.2⟩; invFun y := ⟨y.1, h.symm ▸ y.2⟩

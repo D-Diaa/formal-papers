@@ -7,17 +7,20 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 /-!
-# Explicit Non-Residually Finite Alternating-Local BMW Lattice (`BurgerMozesGrid`)
+# Non-Residually Finite BMW Square Complex and Complex Combinators (`BurgerMozesGrid`)
 
-Constructs an explicit finite square complex `burgerMozesComplex f₀` whose parity-preserving
-BMW group `evenSubgroup (burgerMozesComplex f₀)` satisfies:
-1. Free, cocompact, inversion-free action on `freeCayleyTree A × freeCayleyTree B` with
-   even degrees `2|A|, 2|B| ≥ 6` and `f₀ ≤ |B|`.
-2. Every local permutation on both trees lies in `alternatingGroup` with respect to the legal
-   coloring `freeCayleyColor`, and the vertex stabilizers at `1` surject onto `alternatingGroup`
-   on both trees.
-3. Non-trivial finite-quotient-invisible witnesses exist for both projections, implying both
-   vertex stabilizers in the projected groups are infinite (non-discreteness).
+Provides building blocks for constructing non-residually finite alternating-local BMW lattices:
+1. Finite derived-series stabilization and the finite-quotient collapse lemma
+   `eq_top_of_mulEquiv_of_surj_A5_of_isSolvable` for `A₅` versus solvable quotients.
+2. Wise's explicit non-residually finite BMW square complex `nonRFComplex` on `(A₅, Option A₅)`
+   together with its parity-preserving witness `nonRFWitness`, which lies in the kernel of every
+   homomorphism to a finite group (`nonRFWitness_mem_ker_of_finite`) yet acts nontrivially on the
+   second tree (`pr₂_nonRFWitness_one_ne_one`).
+3. Equivariant subcomplex embeddings `BMWGroup.mapHom` compatible with the tree projections
+   `BMWGroup.pr₁` and `BMWGroup.pr₂`.
+4. Square complex combinators `idComplex`, `blockDiag`, and `signFixComplex`, the last of which
+   ensures that every vertical and horizontal generator induces an even permutation on the
+   opposite factor (`signFixComplex_stepPermA_mem_alt`, `signFixComplex_symm_stepPermA_mem_alt`).
 -/
 
 @[expose] public section

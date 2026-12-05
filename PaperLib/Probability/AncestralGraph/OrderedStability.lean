@@ -51,6 +51,7 @@ graphoid axioms. -/
 theorem IsAncestral.isDisjointCompositionalGraphoid_mSeparated {G : DirectedMixedGraph V}
     (hG : G.IsAncestral) : IsDisjointCompositionalGraphoid G.MSeparated :=
   hG.isCompositionalGraphoid_mSeparated.isDisjointCompositionalGraphoid
+
 /-- On every ancestral graph `G`, `G.MSeparated` satisfies ordered upward-stability with respect to
 `G.minimalOrder hG`. -/
 theorem IsAncestral.isOrderedUpwardStable_mSeparated {G : DirectedMixedGraph V}
@@ -58,6 +59,7 @@ theorem IsAncestral.isOrderedUpwardStable_mSeparated {G : DirectedMixedGraph V}
   rw [isOrderedUpwardStable_iff]; intro i j k C _ _ _ _ _ hlt hsep
   rw [minimalOrder_lt_iff, minimalOrder_lt_iff] at hlt
   exact hG.mSeparated_insert_of_ancestor hlt hsep
+
 /-- On every ancestral graph `G`, `G.MSeparated` satisfies ordered downward-stability with respect
 to `G.minimalOrder hG`. -/
 theorem IsAncestral.isOrderedDownwardStable_mSeparated {G : DirectedMixedGraph V}
@@ -66,12 +68,14 @@ theorem IsAncestral.isOrderedDownwardStable_mSeparated {G : DirectedMixedGraph V
   rw [minimalOrder_lt_iff] at hni hnj
   exact hG.mSeparated_erase_of_not_ancestor hki hkj hni hnj
     (fun l hl ↦ by simpa only [minimalOrder_lt_iff] using hnC l hl) hsep
+
 /-- On every ancestral graph `G`, `G.MSeparated` satisfies combined ordered stability with respect
 to `G.minimalOrder hG`. -/
 theorem IsAncestral.isOrderedStable_mSeparated {G : DirectedMixedGraph V}
     (hG : G.IsAncestral) : IsOrderedStable (G.minimalOrder hG) G.MSeparated :=
   isOrderedStable_iff.mpr
     ⟨hG.isOrderedUpwardStable_mSeparated, hG.isOrderedDownwardStable_mSeparated⟩
+
 /-- On a maximal ancestral graph `G`, the independence skeleton `indepSkeleton G.MSeparated`
 coincides with `G.skeleton`. -/
 theorem IsAncestral.indepSkeleton_mSeparated_of_isMaximal {G : DirectedMixedGraph V}
@@ -86,6 +90,7 @@ theorem IsAncestral.indepSkeleton_mSeparated_of_isMaximal {G : DirectedMixedGrap
   have hpath : hadj.toWalk.IsPath := (isColliderPath_iff.mp (isColliderPath_toWalk hadj)).1
   exact ⟨fun hsep ↦ mSeparated_iff.mp hsep rfl rfl hadj.toWalk hpath hconn,
     fun hsep ↦ mSeparated_iff.mp hsep rfl rfl hadj.toWalk.reverse hpath.reverse hconn.reverse⟩
+
 /-- Recovering an ancestral graph `G` as `directedSkeleton J (G.minimalOrder hG)` whenever
 `indepSkeleton J = G.skeleton`. -/
 theorem IsAncestral.directedSkeleton_minimalOrder_of_skeleton {G : DirectedMixedGraph V}
@@ -105,12 +110,14 @@ theorem IsAncestral.directedSkeleton_minimalOrder_of_skeleton {G : DirectedMixed
       fun harc ↦ ⟨.inr (.inr harc), ?_⟩⟩
     simpa only [minimalOrder_le_iff] using
       (isCompatibleOrder_iff.mp hG.isCompatibleOrder_minimalOrder).2 harc
+
 /-- On a maximal ancestral graph `G`, `directedSkeleton G.MSeparated (G.minimalOrder hG)` recovers
 `G`. -/
 theorem IsAncestral.directedSkeleton_mSeparated_minimalOrder {G : DirectedMixedGraph V}
     (hG : G.IsAncestral) (hM : G.IsMaximal) :
     directedSkeleton G.MSeparated (G.minimalOrder hG) = G :=
   hG.directedSkeleton_minimalOrder_of_skeleton (hG.indepSkeleton_mSeparated_of_isMaximal hM)
+
 private lemma IsFaithful.indepSkeleton_eq_mSeparated {G : DirectedMixedGraph V}
     {J : Set V → Set V → Set V → Prop} (hF : G.IsFaithful J) :
     indepSkeleton J = indepSkeleton G.MSeparated := by
@@ -121,22 +128,26 @@ private lemma IsFaithful.indepSkeleton_eq_mSeparated {G : DirectedMixedGraph V}
   have hiC' := Set.disjoint_singleton_left.mpr hiC
   have hjC' := Set.disjoint_singleton_left.mpr hjC
   rw [isFaithful_iff.mp hF hij hiC' hjC', isFaithful_iff.mp hF hij.symm hjC' hiC']
+
 /-- If `J` is faithful to a maximal ancestral graph `G`, then `indepSkeleton J = G.skeleton`. -/
 theorem IsFaithful.indepSkeleton_eq_skeleton {G : DirectedMixedGraph V}
     {J : Set V → Set V → Set V → Prop} (hG : G.IsAncestral) (hM : G.IsMaximal)
     (hF : G.IsFaithful J) : indepSkeleton J = G.skeleton :=
   hF.indepSkeleton_eq_mSeparated.trans (hG.indepSkeleton_mSeparated_of_isMaximal hM)
+
 /-- If `J` is faithful to a maximal ancestral graph `G`, then
 `directedSkeleton J (G.minimalOrder hG) = G`. -/
 theorem IsFaithful.directedSkeleton_minimalOrder_eq {G : DirectedMixedGraph V}
     {J : Set V → Set V → Set V → Prop} (hG : G.IsAncestral) (hM : G.IsMaximal)
     (hF : G.IsFaithful J) : directedSkeleton J (G.minimalOrder hG) = G :=
   hG.directedSkeleton_minimalOrder_of_skeleton (hF.indepSkeleton_eq_skeleton hG hM)
+
 /-- If `J` is faithful to a maximal ancestral graph `G`, then `J` is minimally Markovian to `G`. -/
 theorem IsFaithful.isMinimallyMarkov {G : DirectedMixedGraph V}
     {J : Set V → Set V → Set V → Prop} (hG : G.IsAncestral) (hM : G.IsMaximal)
     (hF : G.IsFaithful J) : G.IsMinimallyMarkov J :=
   isMinimallyMarkov_iff.mpr ⟨hF.isAncestralMarkov, hF.indepSkeleton_eq_skeleton hG hM⟩
+
 /-- If `J` is faithful to an ancestral graph `G`, then `J` satisfies ordered stability with respect
 to `G.minimalOrder hG`. -/
 theorem IsFaithful.isOrderedStable_minimalOrder {G : DirectedMixedGraph V}
@@ -161,6 +172,7 @@ theorem IsFaithful.isOrderedStable_minimalOrder {G : DirectedMixedGraph V}
     have hjC' := Set.disjoint_singleton_left.mpr hjC
     exact (hf hdisj (hiC'.mono_right Set.sdiff_subset) (hjC'.mono_right Set.sdiff_subset)).mpr
       (hdown hij hiC hjC hki hkj hni hnj hnC ((hf hdisj hiC' hjC').mp hJ))
+
 /-- If `J` is faithful to an ancestral graph `G`, then `J` is a disjoint-subset compositional
 graphoid. -/
 theorem IsFaithful.isDisjointCompositionalGraphoid {G : DirectedMixedGraph V}
@@ -172,6 +184,7 @@ theorem IsFaithful.isDisjointCompositionalGraphoid {G : DirectedMixedGraph V}
       isFaithful_iff.mp hF hAB Set.disjoint_sdiff_left Set.disjoint_sdiff_left
   exact isCompositionalGraphoid_sdiffIndep_iff.mp (hsdiff ▸
     isCompositionalGraphoid_sdiffIndep_iff.mpr hG.isDisjointCompositionalGraphoid_mSeparated)
+
 /-- If `J` is faithful to an ancestral graph `G`, then `J` satisfies singleton-transitivity. -/
 theorem IsFaithful.isSingletonTransitive {G : DirectedMixedGraph V}
     {J : Set V → Set V → Set V → Prop} (hG : G.IsAncestral) (hF : G.IsFaithful J) :
@@ -201,6 +214,7 @@ private lemma ncard_sdiff_singleton_lt [Finite V] {S : Set V} {w : V} (hw : w �
   have hne0 : S.ncard ≠ 0 :=
     fun h0 ↦ Set.notMem_empty w (((Set.ncard_eq_zero (s := S)).mp h0) ▸ hw)
   omega
+
 private lemma exists_le_of_linearOrder {S : Set V} (hfin : S.Finite) (hne : S.Nonempty)
     (lo : LinearOrder V) : ∃ z ∈ S, ∀ x ∈ S, lo.le z x := by
   refine Set.Finite.induction_on S hfin
@@ -218,6 +232,7 @@ private lemma exists_le_of_linearOrder {S : Set V} (hfin : S.Finite) (hne : S.No
     · refine ⟨z, Set.mem_insert_of_mem a hzT, fun x hx ↦ ?_⟩
       rcases Set.mem_insert_iff.mp hx with heq | hxT
       exacts [heq ▸ hza, hzle x hxT]
+
 private lemma exists_not_mem_ancestors_of_nonempty [Finite V] {G : DirectedMixedGraph V}
     (hG : G.IsAcyclic) {S : Set V} (hne : S.Nonempty) :
     ∃ z ∈ S, ∀ x ∈ S, z ∉ G.ancestors x := by
@@ -225,6 +240,7 @@ private lemma exists_not_mem_ancestors_of_nonempty [Finite V] {G : DirectedMixed
   obtain ⟨z, hzS, hzle⟩ := exists_le_of_linearOrder S.toFinite hne lo
   exact ⟨z, hzS, fun x hxS hanc ↦
     @not_lt_of_ge V lo.toPreorder _ _ (hzle x hxS) (hlo.lt_of_mem_ancestors hanc)⟩
+
 private lemma exists_sdiff_singleton_indep [Finite V] {G : DirectedMixedGraph V}
     (hG : G.IsAncestral) {J : Set V → Set V → Set V → Prop}
     (hdown : IsOrderedDownwardStable (G.minimalOrder hG) J) {i j : V} {C : Set V}
@@ -247,6 +263,7 @@ private lemma exists_sdiff_singleton_indep [Finite V] {G : DirectedMixedGraph V}
     · exact hkno l ⟨hl.1, hlP⟩ (mem_ancestors_iff.mpr hlt)
   exact ⟨z, ⟨hzC, hknotP⟩,
     isOrderedDownwardStable_iff.mp hdown hij hiC hjC hzi hzj hni hnj hnC hJ⟩
+
 /-- Iterated ordered downward-stability on `[Finite V]`: removing all conditioning vertices outside
 `G.ancestorsPair i j` preserves `J {i} {j}` under `IsOrderedDownwardStable (G.minimalOrder hG) J`.
 -/
@@ -273,6 +290,7 @@ theorem IsOrderedDownwardStable.sdiff_ancestorsPair [Finite V] {G : DirectedMixe
       rw [← hinter_eq]
       exact ih _ (hsdiff_eq ▸ hcard ▸ ncard_sdiff_singleton_lt hk_mem) (C \ {k}) rfl
         (fun h ↦ hiC h.1) (fun h ↦ hjC h.1) hJ'
+
 /-- Iterated ordered upward-stability on `[Finite V]`: adjoining any subset
 `U ⊆ G.ancestorsPair i j` to a conditioning set `C ⊆ V \ {i, j}` preserves `J {i} {j}` under
 `IsOrderedUpwardStable (G.minimalOrder hG) J`. -/
@@ -294,6 +312,7 @@ theorem IsOrderedUpwardStable.union_of_subset_ancestorsPair [Finite V] {G : Dire
     rwa [minimalOrder_lt_iff, minimalOrder_lt_iff]
   rw [Set.insert_union]
   exact isOrderedUpwardStable_iff.mp hup hij hiSC hjSC hki hkj hlt (ih hS)
+
 /-- Under ordered stability `IsOrderedStable (G.minimalOrder hG) J` on `[Finite V]`, any separating
 set `C ⊆ V \ {i, j}` satisfying `J {i} {j} C` implies `J {i} {j} (G.ancestorsPair i j)`. -/
 theorem IsOrderedStable.ancestorsPair_of_indep [Finite V] {G : DirectedMixedGraph V}
@@ -969,6 +988,7 @@ def nonMaximalCounterexampleDAG : DirectedMixedGraph (Fin 4) where
   loopless_arrow v h := lt_irrefl v h.2
   antisymm_arrow _ _ h₁ h₂ := lt_asymm h₁.2 h₂.2
   disjoint_arrow_arc _ _ _ h := h
+
 lemma nonMaximalCounterexampleDAG_def :
     nonMaximalCounterexampleDAG =
       { toDigraph := ⟨fun u v ↦ (u = 0 ∨ u = 1) ∧ u < v⟩
@@ -976,10 +996,13 @@ lemma nonMaximalCounterexampleDAG_def :
         loopless_arrow := fun v h ↦ lt_irrefl v h.2
         antisymm_arrow := fun _ _ h₁ h₂ ↦ lt_asymm h₁.2 h₂.2
         disjoint_arrow_arc := fun _ _ _ h ↦ h } := rfl
+
 @[simp, grind =] theorem nonMaximalCounterexampleDAG_arrow (u v : Fin 4) :
     nonMaximalCounterexampleDAG.arrow u v ↔ (u = 0 ∨ u = 1) ∧ u < v := .rfl
+
 @[simp, grind =] theorem nonMaximalCounterexampleDAG_arc :
     nonMaximalCounterexampleDAG.arc = ⊥ := rfl
+
 /-- The non-maximal 4-vertex directed ancestral graph on `Fin 4` (`0 = v₁`, `1 = v₂`, `2 = i`,
 `3 = j`) with directed arrows `0 → 3`, `1 → 2` and bidirected arcs `{0, 2}`, `{1, 3}`, `{0, 1}`. -/
 def nonMaximalCounterexampleGraph : DirectedMixedGraph (Fin 4) where
@@ -992,15 +1015,19 @@ def nonMaximalCounterexampleGraph : DirectedMixedGraph (Fin 4) where
   loopless_arrow := by intro v; fin_cases v <;> simp
   antisymm_arrow := by intro u v; fin_cases u <;> fin_cases v <;> simp
   disjoint_arrow_arc := by intro u v; fin_cases u <;> fin_cases v <;> simp
+
 lemma nonMaximalCounterexampleGraph_def :
     nonMaximalCounterexampleGraph.arrow =
       (fun u v ↦ (u = 0 ∧ v = 3) ∨ (u = 1 ∧ v = 2)) := rfl
+
 @[simp, grind =] theorem nonMaximalCounterexampleGraph_arrow (u v : Fin 4) :
     nonMaximalCounterexampleGraph.arrow u v ↔ (u = 0 ∧ v = 3) ∨ (u = 1 ∧ v = 2) := .rfl
+
 @[simp, grind =] theorem nonMaximalCounterexampleGraph_arc_adj (u v : Fin 4) :
     nonMaximalCounterexampleGraph.arc.Adj u v ↔
       (u = 0 ∧ v = 2) ∨ (u = 2 ∧ v = 0) ∨ (u = 1 ∧ v = 3) ∨ (u = 3 ∧ v = 1) ∨
       (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) := .rfl
+
 /-- `nonMaximalCounterexampleDAG` is a directed acyclic graph (`IsDAG`). -/
 theorem isDAG_nonMaximalCounterexampleDAG : nonMaximalCounterexampleDAG.IsDAG := by
   rw [isDAG_iff, isAcyclic_iff]; refine ⟨fun v hv ↦ ?_, rfl⟩
@@ -1009,6 +1036,7 @@ theorem isDAG_nonMaximalCounterexampleDAG : nonMaximalCounterexampleDAG.IsDAG :=
     | single h => exact h.2
     | tail _ h ih => exact lt_trans ih h.2
   exact lt_irrefl v (hlt hv)
+
 /-- `nonMaximalCounterexampleGraph` is a directed ancestral graph (`IsAncestral`). -/
 theorem isAncestral_nonMaximalCounterexampleGraph :
     nonMaximalCounterexampleGraph.IsAncestral := by
@@ -1022,6 +1050,7 @@ theorem isAncestral_nonMaximalCounterexampleGraph :
     fun u v harc hanc ↦ ?_⟩
   exact nonMaximalCounterexampleGraph.disjoint_arrow_arc u v
     (htr (mem_ancestors_iff.mp hanc)) harc
+
 private lemma not_mSeparated_two_three_nonMaximalCounterexampleGraph :
     ¬ nonMaximalCounterexampleGraph.MSeparated {2} {3}
         (nonMaximalCounterexampleGraph.ancestorsPair 2 3) := by
@@ -1036,15 +1065,18 @@ private lemma not_mSeparated_two_three_nonMaximalCounterexampleGraph :
   rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
   · exact ⟨by simp [q], by simp [q], .inr (mem_ancestors_iff.mpr (.single (by simp [q])))⟩
   · exact ⟨by simp [q], by simp [q], .inl (mem_ancestors_iff.mpr (.single (by simp [q])))⟩
+
 /-- `nonMaximalCounterexampleGraph` is not maximal (`¬ IsMaximal`), witnessed by the inducing path
 `2 ↔ 0 ↔ 1 ↔ 3` between the non-adjacent vertices `2` and `3`. -/
 theorem not_isMaximal_nonMaximalCounterexampleGraph :
     ¬ nonMaximalCounterexampleGraph.IsMaximal := by
   rw [isAncestral_nonMaximalCounterexampleGraph.isMaximal_iff_mSeparated_ancestorsPair]
   exact fun hM ↦ not_mSeparated_two_three_nonMaximalCounterexampleGraph (hM (by decide) (by simp))
+
 private lemma skeleton_nonMaximalCounterexample_eq :
     nonMaximalCounterexampleDAG.skeleton = nonMaximalCounterexampleGraph.skeleton := by
   ext u v; fin_cases u <;> fin_cases v <;> simp
+
 private lemma mSeparated_singleton_nonMaximalCounterexampleDAG {a b : Fin 4} {C : Set (Fin 4)}
     (hab : a ≠ b) (haC : a ∉ C) (hbC : b ∉ C)
     (hsep : nonMaximalCounterexampleDAG.MSeparated {a} {b} C) :
@@ -1075,6 +1107,7 @@ private lemma mSeparated_singleton_nonMaximalCounterexampleDAG {a b : Fin 4} {C 
   refine ⟨hpair, ?_⟩
   ext x; have h0 := hmem01 0 (.inl rfl); have h1 := hmem01 1 (.inr rfl)
   fin_cases x <;> simp [h0, h1, h2C, h3C]
+
 private lemma ancestorsPair_two_three_nonMaximalCounterexampleDAG :
     nonMaximalCounterexampleDAG.ancestorsPair 2 3 = {0, 1} := by
   ext x; fin_cases x <;>
@@ -1084,6 +1117,7 @@ private lemma ancestorsPair_two_three_nonMaximalCounterexampleDAG :
   · exact ⟨fun _ ↦ .inr rfl, fun _ ↦ ⟨.inl (.single (by simp)), by decide, by decide⟩⟩
   · simp
   · simp
+
 private lemma ancestorsPair_two_three_nonMaximalCounterexampleGraph :
     nonMaximalCounterexampleGraph.ancestorsPair 2 3 = {0, 1} := by
   ext x; fin_cases x <;>

@@ -297,8 +297,10 @@ variable {X H : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- The Hilbert $T$-sphere `{u : X | ‖T u‖ = a}` associated with `T : X →L[ℝ] H` and radius `a`. -/
 def linearSphere (T : X →L[ℝ] H) (a : ℝ) : Set X := {u : X | ‖T u‖ = a}
+
 theorem linearSphere_def (T : X →L[ℝ] H) (a : ℝ) :
     linearSphere T a = {u : X | ‖T u‖ = a} := by rfl
+
 @[simp, grind =] theorem mem_linearSphere_iff {T : X →L[ℝ] H} {a : ℝ} {u : X} :
     u ∈ linearSphere T a ↔ ‖T u‖ = a := Iff.rfl
 
@@ -310,9 +312,11 @@ theorem isClosed_linearSphere (T : X →L[ℝ] H) (a : ℝ) : IsClosed (linearSp
 endpoints `u₀` and `u₁`. -/
 def spherePaths (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ : X) : Set C(Icc (0 : ℝ) 1, X) :=
   {γ | (∀ t, ‖T (γ t)‖ = a) ∧ γ ⟨0, by simp⟩ = u₀ ∧ γ ⟨1, by simp⟩ = u₁}
+
 theorem spherePaths_def (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ : X) : spherePaths T a u₀ u₁ =
     {γ : C(Icc (0 : ℝ) 1, X) | (∀ t, ‖T (γ t)‖ = a) ∧ γ ⟨0, by simp⟩ = u₀ ∧ γ ⟨1, by simp⟩ = u₁} :=
   by rfl
+
 @[simp, grind =] theorem mem_spherePaths_iff {T : X →L[ℝ] H} {a : ℝ} {u₀ u₁ : X}
     {γ : C(Icc (0 : ℝ) 1, X)} :
     γ ∈ spherePaths T a u₀ u₁ ↔
@@ -338,9 +342,11 @@ theorem isClosed_spherePaths (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ : X) :
 `linearSphere T a × ℝ` with fixed endpoints `(u₀, 0)` and `(u₁, 0)`. -/
 def augSpherePaths (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ : X) : Set C(Icc (0 : ℝ) 1, X × ℝ) :=
   {γ | (∀ t, ‖T (γ t).1‖ = a) ∧ γ ⟨0, by simp⟩ = (u₀, 0) ∧ γ ⟨1, by simp⟩ = (u₁, 0)}
+
 theorem augSpherePaths_def (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ : X) : augSpherePaths T a u₀ u₁ =
     {γ : C(Icc (0 : ℝ) 1, X × ℝ) |
       (∀ t, ‖T (γ t).1‖ = a) ∧ γ ⟨0, by simp⟩ = (u₀, 0) ∧ γ ⟨1, by simp⟩ = (u₁, 0)} := by rfl
+
 @[simp, grind =] theorem mem_augSpherePaths_iff {T : X →L[ℝ] H} {a : ℝ} {u₀ u₁ : X}
     {γ : C(Icc (0 : ℝ) 1, X × ℝ)} :
     γ ∈ augSpherePaths T a u₀ u₁ ↔
@@ -354,9 +360,11 @@ theorem isClosed_augSpherePaths (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ : X) :
 /-- Sphere paths starting at `u₀` and ending in a target subset `U₁ : Set X`. -/
 def spherePathsTo (T : X →L[ℝ] H) (a : ℝ) (u₀ : X) (U₁ : Set X) : Set C(Icc (0 : ℝ) 1, X) :=
   {γ | (∀ t, ‖T (γ t)‖ = a) ∧ γ ⟨0, by simp⟩ = u₀ ∧ γ ⟨1, by simp⟩ ∈ U₁}
+
 theorem spherePathsTo_def (T : X →L[ℝ] H) (a : ℝ) (u₀ : X) (U₁ : Set X) :
     spherePathsTo T a u₀ U₁ = {γ : C(Icc (0 : ℝ) 1, X) |
       (∀ t, ‖T (γ t)‖ = a) ∧ γ ⟨0, by simp⟩ = u₀ ∧ γ ⟨1, by simp⟩ ∈ U₁} := by rfl
+
 @[simp, grind =] theorem mem_spherePathsTo_iff {T : X →L[ℝ] H} {a : ℝ} {u₀ : X} {U₁ : Set X}
     {γ : C(Icc (0 : ℝ) 1, X)} : γ ∈ spherePathsTo T a u₀ U₁ ↔
       (∀ t, ‖T (γ t)‖ = a) ∧ γ ⟨0, by simp⟩ = u₀ ∧ γ ⟨1, by simp⟩ ∈ U₁ := Iff.rfl
@@ -366,9 +374,11 @@ def augSpherePathsTo (T : X →L[ℝ] H) (a : ℝ) (u₀ : X) (U₁ : Set X) :
     Set C(Icc (0 : ℝ) 1, X × ℝ) :=
   {γ | (∀ t, ‖T (γ t).1‖ = a) ∧ γ ⟨0, by simp⟩ = (u₀, 0) ∧
     (γ ⟨1, by simp⟩).1 ∈ U₁ ∧ (γ ⟨1, by simp⟩).2 = 0}
+
 theorem augSpherePathsTo_def (T : X →L[ℝ] H) (a : ℝ) (u₀ : X) (U₁ : Set X) :
     augSpherePathsTo T a u₀ U₁ = {γ : C(Icc (0 : ℝ) 1, X × ℝ) | (∀ t, ‖T (γ t).1‖ = a) ∧
       γ ⟨0, by simp⟩ = (u₀, 0) ∧ (γ ⟨1, by simp⟩).1 ∈ U₁ ∧ (γ ⟨1, by simp⟩).2 = 0} := by rfl
+
 @[simp, grind =] theorem mem_augSpherePathsTo_iff {T : X →L[ℝ] H} {a : ℝ} {u₀ : X} {U₁ : Set X}
     {γ : C(Icc (0 : ℝ) 1, X × ℝ)} : γ ∈ augSpherePathsTo T a u₀ U₁ ↔ (∀ t, ‖T (γ t).1‖ = a) ∧
       γ ⟨0, by simp⟩ = (u₀, 0) ∧ (γ ⟨1, by simp⟩).1 ∈ U₁ ∧ (γ ⟨1, by simp⟩).2 = 0 := Iff.rfl
@@ -390,6 +400,7 @@ theorem liftSpherePath_mem_augSpherePathsTo {T : X →L[ℝ] H} {a : ℝ} {u₀ 
 /-- Fixed-endpoint minimax level of `J : X → ℝ` over `Variational.spherePaths T a u₀ u₁`. -/
 noncomputable def sphereMountainPassLevel (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ : X) (J : X → ℝ) : ℝ :=
   sInf {s | ∃ γ ∈ spherePaths T a u₀ u₁, s = ⨆ t, J (γ t)}
+
 theorem sphereMountainPassLevel_def (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ : X) (J : X → ℝ) :
     sphereMountainPassLevel T a u₀ u₁ J =
       sInf {s | ∃ γ ∈ spherePaths T a u₀ u₁, s = ⨆ t, J (γ t)} := by rfl
@@ -399,6 +410,7 @@ theorem sphereMountainPassLevel_def (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ : X
 noncomputable def augSphereMountainPassLevel (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ : X)
     (J_tilde : X × ℝ → ℝ) : ℝ :=
   sInf {s | ∃ γ ∈ augSpherePaths T a u₀ u₁, s = ⨆ t, J_tilde (γ t)}
+
 theorem augSphereMountainPassLevel_def (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ : X) (J_tilde : X × ℝ → ℝ) :
     augSphereMountainPassLevel T a u₀ u₁ J_tilde =
       sInf {s | ∃ γ ∈ augSpherePaths T a u₀ u₁, s = ⨆ t, J_tilde (γ t)} := by rfl
@@ -407,6 +419,7 @@ theorem augSphereMountainPassLevel_def (T : X →L[ℝ] H) (a : ℝ) (u₀ u₁ 
 noncomputable def sphereMountainPassLevelTo (T : X →L[ℝ] H) (a : ℝ) (u₀ : X) (U₁ : Set X)
     (J : X → ℝ) : ℝ :=
   sInf {s | ∃ γ ∈ spherePathsTo T a u₀ U₁, s = ⨆ t, J (γ t)}
+
 theorem sphereMountainPassLevelTo_def (T : X →L[ℝ] H) (a : ℝ) (u₀ : X) (U₁ : Set X) (J : X → ℝ) :
     sphereMountainPassLevelTo T a u₀ U₁ J =
       sInf {s | ∃ γ ∈ spherePathsTo T a u₀ U₁, s = ⨆ t, J (γ t)} := by rfl
@@ -416,6 +429,7 @@ theorem sphereMountainPassLevelTo_def (T : X →L[ℝ] H) (a : ℝ) (u₀ : X) (
 noncomputable def augSphereMountainPassLevelTo (T : X →L[ℝ] H) (a : ℝ) (u₀ : X) (U₁ : Set X)
     (J_tilde : X × ℝ → ℝ) : ℝ :=
   sInf {s | ∃ γ ∈ augSpherePathsTo T a u₀ U₁, s = ⨆ t, J_tilde (γ t)}
+
 theorem augSphereMountainPassLevelTo_def (T : X →L[ℝ] H) (a : ℝ) (u₀ : X) (U₁ : Set X)
     (J_tilde : X × ℝ → ℝ) :
     augSphereMountainPassLevelTo T a u₀ U₁ J_tilde =

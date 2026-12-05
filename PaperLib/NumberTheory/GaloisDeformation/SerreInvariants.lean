@@ -105,12 +105,14 @@ def IsUpperTriangularWithDiag (ρ : G →* GL (Fin 2) R) (χ₁ χ₂ : G →* R
   ∃ u : GL (Fin 2) R, ∀ g : G, (conjRep u ρ g : Matrix (Fin 2) (Fin 2) R) 0 0 = (χ₁ g : R) ∧
     (conjRep u ρ g : Matrix (Fin 2) (Fin 2) R) 1 0 = 0 ∧
     (conjRep u ρ g : Matrix (Fin 2) (Fin 2) R) 1 1 = (χ₂ g : R)
+
 /-- Definitional unfolding of `IsUpperTriangularWithDiag`. -/
 theorem isUpperTriangularWithDiag_def (ρ : G →* GL (Fin 2) R) (χ₁ χ₂ : G →* Rˣ) :
     IsUpperTriangularWithDiag ρ χ₁ χ₂ = (∃ u : GL (Fin 2) R, ∀ g : G,
       (conjRep u ρ g : Matrix (Fin 2) (Fin 2) R) 0 0 = (χ₁ g : R) ∧
       (conjRep u ρ g : Matrix (Fin 2) (Fin 2) R) 1 0 = 0 ∧
       (conjRep u ρ g : Matrix (Fin 2) (Fin 2) R) 1 1 = (χ₂ g : R)) := (rfl)
+
 /-- Equivalence characterization of `IsUpperTriangularWithDiag`. -/
 @[grind =]
 theorem isUpperTriangularWithDiag_iff {ρ : G →* GL (Fin 2) R} {χ₁ χ₂ : G →* Rˣ} :
@@ -118,6 +120,7 @@ theorem isUpperTriangularWithDiag_iff {ρ : G →* GL (Fin 2) R} {χ₁ χ₂ : 
       (conjRep u ρ g : Matrix (Fin 2) (Fin 2) R) 0 0 = (χ₁ g : R) ∧
       (conjRep u ρ g : Matrix (Fin 2) (Fin 2) R) 1 0 = 0 ∧
       (conjRep u ρ g : Matrix (Fin 2) (Fin 2) R) 1 1 = (χ₂ g : R) := Iff.rfl
+
 /-- `IsUpperTriangularWithDiag` is invariant under matrix conjugation `conjRep`. -/
 theorem isUpperTriangularWithDiag_conjRep_iff (v : GL (Fin 2) R) (ρ : G →* GL (Fin 2) R)
     (χ₁ χ₂ : G →* Rˣ) :
@@ -125,6 +128,7 @@ theorem isUpperTriangularWithDiag_conjRep_iff (v : GL (Fin 2) R) (ρ : G →* GL
   ⟨fun ⟨u, hu⟩ ↦ ⟨u * v, fun g ↦ by simpa [conjRep_mul] using hu g⟩,
    fun ⟨u, hu⟩ ↦ ⟨u * v⁻¹, fun g ↦ by
     rw [← conjRep_mul, mul_assoc, inv_mul_cancel, mul_one]; exact hu g⟩⟩
+
 /-- $\rho_1, \rho_2 : G \to \mathrm{GL}_2(R)$ have the same *semisimplification* if they are
 conjugate in $\mathrm{GL}_2(R)$ or both admit upper-triangular forms with the same unordered pair
 of diagonal characters $\{\chi_1, \chi_2\}$. -/
@@ -132,20 +136,24 @@ def HasSemisimplificationGL2 (ρ₁ ρ₂ : G →* GL (Fin 2) R) : Prop :=
   (∃ u : GL (Fin 2) R, ρ₂ = conjRep u ρ₁) ∨
     ∃ χ₁ χ₂ : G →* Rˣ, IsUpperTriangularWithDiag ρ₁ χ₁ χ₂ ∧
       (IsUpperTriangularWithDiag ρ₂ χ₁ χ₂ ∨ IsUpperTriangularWithDiag ρ₂ χ₂ χ₁)
+
 /-- Definitional unfolding of `HasSemisimplificationGL2`. -/
 theorem hasSemisimplificationGL2_def (ρ₁ ρ₂ : G →* GL (Fin 2) R) :
     HasSemisimplificationGL2 ρ₁ ρ₂ = ((∃ u : GL (Fin 2) R, ρ₂ = conjRep u ρ₁) ∨
       ∃ χ₁ χ₂ : G →* Rˣ, IsUpperTriangularWithDiag ρ₁ χ₁ χ₂ ∧
         (IsUpperTriangularWithDiag ρ₂ χ₁ χ₂ ∨ IsUpperTriangularWithDiag ρ₂ χ₂ χ₁)) := (rfl)
+
 /-- Equivalence characterization of `HasSemisimplificationGL2`. -/
 @[grind =]
 theorem hasSemisimplificationGL2_iff {ρ₁ ρ₂ : G →* GL (Fin 2) R} :
     HasSemisimplificationGL2 ρ₁ ρ₂ ↔ (∃ u : GL (Fin 2) R, ρ₂ = conjRep u ρ₁) ∨
       ∃ χ₁ χ₂ : G →* Rˣ, IsUpperTriangularWithDiag ρ₁ χ₁ χ₂ ∧
         (IsUpperTriangularWithDiag ρ₂ χ₁ χ₂ ∨ IsUpperTriangularWithDiag ρ₂ χ₂ χ₁) := Iff.rfl
+
 /-- `HasSemisimplificationGL2` is reflexive. -/
 theorem HasSemisimplificationGL2.refl (ρ : G →* GL (Fin 2) R) : HasSemisimplificationGL2 ρ ρ :=
   Or.inl ⟨1, (conjRep_one ρ).symm⟩
+
 /-- `HasSemisimplificationGL2` is symmetric. -/
 theorem HasSemisimplificationGL2.symm {ρ₁ ρ₂ : G →* GL (Fin 2) R}
     (h : HasSemisimplificationGL2 ρ₁ ρ₂) : HasSemisimplificationGL2 ρ₂ ρ₁ := by
@@ -153,6 +161,7 @@ theorem HasSemisimplificationGL2.symm {ρ₁ ρ₂ : G →* GL (Fin 2) R}
   · exact Or.inl ⟨u⁻¹, by rw [hu, ← conjRep_mul, inv_mul_cancel, conjRep_one]⟩
   · exact Or.inr ⟨χ₁, χ₂, h₂, Or.inl h₁⟩
   · exact Or.inr ⟨χ₂, χ₁, h₂, Or.inr h₁⟩
+
 /-- Representations with the same semisimplification have equal traces at every element. -/
 theorem HasSemisimplificationGL2.trace_eq {ρ₁ ρ₂ : G →* GL (Fin 2) R}
     (h : HasSemisimplificationGL2 ρ₁ ρ₂) (g : G) :
@@ -166,6 +175,7 @@ theorem HasSemisimplificationGL2.trace_eq {ρ₁ ρ₂ : G →* GL (Fin 2) R}
   · rcases hu₁ g with ⟨h100, _, h111⟩; rcases hu₂ g with ⟨h200, _, h211⟩
     rw [← trace_conjRep_apply u₁ ρ₁ g, ← trace_conjRep_apply u₂ ρ₂ g,
       Matrix.trace_fin_two, Matrix.trace_fin_two, h100, h111, h200, h211, add_comm]
+
 /-- Representations with the same semisimplification have equal determinants at every element. -/
 theorem HasSemisimplificationGL2.det_eq {ρ₁ ρ₂ : G →* GL (Fin 2) R}
     (h : HasSemisimplificationGL2 ρ₁ ρ₂) (g : G) :
@@ -550,12 +560,14 @@ private lemma finiteDimensional_fixedField_of_isOpen
   have hopen' : IsOpen ((IntermediateField.fixedField H).fixingSubgroup :
       Set (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)) := by rwa [hfix]
   exact (InfiniteGalois.isOpen_iff_finite (IntermediateField.fixedField H)).mp hopen'
+
 private lemma isGalois_fixedField_of_isOpen
     {H : Subgroup (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)} [H.Normal]
     (hopen : IsOpen (H : Set (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ))) :
     IsGalois ℚ (IntermediateField.fixedField H) :=
   (InfiniteGalois.normal_iff_isGalois (IntermediateField.fixedField H)).mp (by
     rw [InfiniteGalois.fixingSubgroup_fixedField ⟨H, H.isClosed_of_isOpen hopen⟩]; infer_instance)
+
 private noncomputable def descendToFixedField
     (H : Subgroup (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)) [H.Normal]
     (hopen : IsOpen (H : Set (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)))
@@ -564,6 +576,7 @@ private noncomputable def descendToFixedField
   have _ := isGalois_fixedField_of_isOpen hopen
   (QuotientGroup.lift H ρ fun _ hg ↦ hH hg).comp
     (InfiniteGalois.normalAutEquivQuotient ⟨H, H.isClosed_of_isOpen hopen⟩).symm.toMonoidHom
+
 private lemma descendToFixedField_restrictNormal
     (H : Subgroup (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)) [H.Normal]
     (hopen : IsOpen (H : Set (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)))
@@ -578,6 +591,7 @@ private lemma descendToFixedField_restrictNormal
     ((InfiniteGalois.normalAutEquivQuotient Hc).symm
       (InfiniteGalois.normalAutEquivQuotient Hc (QuotientGroup.mk σ))) = ρ σ
   rw [MulEquiv.symm_apply_apply]; rfl
+
 private lemma exists_prime_over_nat_prime (L : IntermediateField ℚ (AlgebraicClosure ℚ))
     {ℓ : ℕ} (hℓ : ℓ.Prime) :
     ∃ Q : Ideal (𝓞 L), Q.IsPrime ∧ Q.LiesOver (Ideal.span {(ℓ : ℤ)}) := by
@@ -624,6 +638,7 @@ private noncomputable def localSerreExponentAux
     artinExponentAtPrime (descendToFixedField H h.1 ρ hH)
       (exists_prime_over_nat_prime (IntermediateField.fixedField H) h.2).choose
   else 0
+
 private lemma localSerreExponentAux_congr_subgroup
     {H₁ H₂ : Subgroup (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)} [H₁.Normal] [H₂.Normal]
     (hEq : H₁ = H₂) (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k)
@@ -724,6 +739,7 @@ theorem localSerreExponent_eq_zero_of_unramified
     simp [artinExponentAtPrime, Representation.artinConductorNum_def, hi,
       Representation.invariantCodim_bot]
   · rw [localSerreExponent, localSerreExponentAux, dite_eq_right h]
+
 /-- `localSerreExponent` is invariant under matrix conjugation `conjRep`. -/
 @[simp]
 theorem localSerreExponent_conjRep (u : GL (Fin 2) k)
@@ -753,6 +769,7 @@ theorem localSerreExponent_conjRep (u : GL (Fin 2) k)
       artinExponentAtPrime, artinExponentAtPrime,
       (toRepresentationConjEquiv u (descendToFixedField ρ.ker h.1 ρ le_rfl)).artinConductorNum_eq]
   · rw [localSerreExponentAux, localSerreExponentAux, dite_eq_right h, dite_eq_right h]
+
 /-- `localSerreExponent` vanishes identically for the trivial representation. -/
 @[simp]
 theorem localSerreExponent_one (ℓ : ℕ) :
@@ -779,6 +796,7 @@ theorem localSerreExponent_one (ℓ : ℕ) :
     simp [artinExponentAtPrime, Representation.artinConductorNum_def, htriv,
       Representation.invariantCodim_trivial]
   · rw [localSerreExponent, localSerreExponentAux, dite_eq_right h]
+
 /-- Only finitely many primes $\ell$ have nonzero `localSerreExponent ρ ℓ`. -/
 theorem finite_support_localSerreExponent
     (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) :
@@ -800,11 +818,13 @@ $N(\rho) = \prod_{\ell \ne p} \ell^{n(\ell, \rho)} \in \mathbb{N}$. -/
 noncomputable def serreConductor (p : ℕ)
     (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) : ℕ :=
   ∏ᶠ ℓ : {ℓ : ℕ // ℓ.Prime ∧ ℓ ≠ p}, ℓ.1 ^ localSerreExponent ρ ℓ.1
+
 /-- Definitional unfolding of `serreConductor`. -/
 theorem serreConductor_def (p : ℕ)
     (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) :
     serreConductor p ρ =
       ∏ᶠ ℓ : {ℓ : ℕ // ℓ.Prime ∧ ℓ ≠ p}, ℓ.1 ^ localSerreExponent ρ ℓ.1 := (rfl)
+
 private lemma finite_mulSupport_serreConductor (p : ℕ)
     (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) :
     (Function.mulSupport fun ℓ : {ℓ : ℕ // ℓ.Prime ∧ ℓ ≠ p} ↦
@@ -812,16 +832,19 @@ private lemma finite_mulSupport_serreConductor (p : ℕ)
   Set.Finite.of_finite_image ((finite_support_localSerreExponent ρ).subset <| by
     rintro _ ⟨⟨ℓ, _, _⟩, hmem, rfl⟩
     exact fun h0 ↦ hmem (by dsimp only; rw [h0, pow_zero])) Subtype.val_injective.injOn
+
 /-- The prime-to-$p$ Serre conductor $N(\rho)$ is strictly positive. -/
 theorem serreConductor_pos (p : ℕ)
     (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) :
     0 < serreConductor p ρ := by
   rw [serreConductor_def, finprod_eq_prod _ (finite_mulSupport_serreConductor p ρ)]
   exact Finset.prod_pos fun ⟨_, hℓp, _⟩ _ ↦ pow_pos hℓp.pos _
+
 /-- `NeZero` instance for the prime-to-$p$ Serre conductor $N(\rho)$. -/
 instance neZero_serreConductor (p : ℕ)
     (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) :
     NeZero (serreConductor p ρ) := ⟨(serreConductor_pos p ρ).ne'⟩
+
 /-- For any prime $p$, the prime-to-$p$ Serre conductor $N(\rho)$ is coprime to $p$. -/
 theorem coprime_serreConductor {p : ℕ} (hp : p.Prime)
     (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) :
@@ -831,17 +854,20 @@ theorem coprime_serreConductor {p : ℕ} (hp : p.Prime)
   intro hdvd
   rcases Prime.exists_mem_finset_dvd hp.prime hdvd with ⟨⟨ℓ, hℓp, hne⟩, _, hℓ⟩
   exact hne ((Nat.prime_dvd_prime_iff_eq hp hℓp).mp (hp.prime.dvd_of_dvd_pow hℓ)).symm
+
 /-- The prime-to-$p$ Serre conductor is invariant under matrix conjugation `conjRep`. -/
 @[simp]
 theorem serreConductor_conjRep (p : ℕ) (u : GL (Fin 2) k)
     (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) :
     serreConductor p (conjRep u ρ) = serreConductor p ρ := by
   simp only [serreConductor_def, localSerreExponent_conjRep]
+
 /-- The trivial representation has Serre conductor $N(1) = 1$. -/
 @[simp]
 theorem serreConductor_one (p : ℕ) :
     serreConductor p (1 : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) = 1 :=
   finprod_eq_one_of_forall_eq_one fun _ ↦ by rw [localSerreExponent_one, pow_zero]
+
 /-- If $\overline{\mathbb{Q}}^{\ker \rho}$ is unramified at every prime $\ell \ne p$, then
 $N(\rho) = 1$. -/
 theorem serreConductor_eq_one_of_unramified_away_from_p {p : ℕ}
@@ -897,6 +923,7 @@ def IsModularModPAt (p N w : ℕ)
               lam (newformCharInt f
                 (ZMod.unitOfCoprime ℓ (hℓpN.coprime_dvd_right (dvd_mul_left N p)))) *
                 (ℓ : AlgebraicClosure k) ^ (w - 1)
+
 /-- Equivalence characterization of `IsModularModPAt`. -/
 @[grind =]
 theorem isModularModPAt_iff {p N w : ℕ}
@@ -919,6 +946,7 @@ theorem isModularModPAt_iff {p N w : ℕ}
                   lam (newformCharInt f
                     (ZMod.unitOfCoprime ℓ (hℓpN.coprime_dvd_right (dvd_mul_left N p)))) *
                     (ℓ : AlgebraicClosure k) ^ (w - 1) := Iff.rfl
+
 /-- `IsModularModP p ρ` holds iff `IsModularModPAt p N w ρ` holds for some $N, w$. -/
 theorem isModularModP_iff_exists_at (p : ℕ)
     (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) :
@@ -927,11 +955,13 @@ theorem isModularModP_iff_exists_at (p : ℕ)
       ⟨N, w, L, hfin, hgal, ρL, hfac, hN, hpN, hw, f, lam, hfrob⟩,
    fun ⟨N, w, L, hfin, hgal, ρL, hfac, hN, hpN, hw, f, lam, hfrob⟩ ↦
       ⟨L, hfin, hgal, ρL, hfac, N, hN, hpN, w, hw, f, lam, hfrob⟩⟩
+
 /-- Pinned level-weight modularity implies `IsModularModP`. -/
 theorem IsModularModPAt.toIsModularModP {p N w : ℕ}
     {ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k}
     (h : IsModularModPAt p N w ρ) : IsModularModP p ρ :=
   (isModularModP_iff_exists_at p ρ).mpr ⟨N, w, h⟩
+
 /-- Pinned level-weight modularity is invariant under matrix conjugation `conjRep`. -/
 theorem IsModularModPAt.conjRep {p N w : ℕ}
     {ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k}
@@ -948,6 +978,7 @@ theorem IsModularModPAt.conjRep {p N w : ℕ}
           trace_conjRep_apply u ρL σ]; exact htr,
          by rw [show ((det (_root_.Matrix.GeneralLinearGroup.conjRep u ρL σ) : kˣ) : k) =
           ((det (ρL σ) : kˣ) : k) from det_conjRep_apply u ρL σ]; exact hdet⟩
+
 /-- Pinned level-weight modularity is invariant under `conjRep` in both directions. -/
 theorem isModularModPAt_conjRep_iff (p N w : ℕ) (u : GL (Fin 2) k)
     (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) :
@@ -955,6 +986,7 @@ theorem isModularModPAt_conjRep_iff (p N w : ℕ) (u : GL (Fin 2) k)
   ⟨fun h ↦ by
     have h' := h.conjRep u⁻¹; rwa [← conjRep_mul, inv_mul_cancel, conjRep_one] at h',
    fun h ↦ h.conjRep u⟩
+
 /-- Pinned level-weight modularity is preserved by scalar extension along `φ : k →+* k'`. -/
 theorem IsModularModPAt.map {k' : Type*} [Field k'] {p N w : ℕ}
     {ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k}
@@ -982,6 +1014,7 @@ theorem IsModularModPAt.map {k' : Type*} [Field k'] {p N w : ℕ}
         k') =
         φ ((det (ρL σ) : kˣ) : k) from (RingHom.map_det φ (ρL σ : Matrix (Fin 2) (Fin 2) k)).symm,
       hcomm, hdet, map_mul, map_pow, map_natCast]; rfl
+
 /-- Under standard Lean axioms, level-$1$ modularity obstruction: no representation is modular of
 level $1$ and odd
 weight or weight $w < 12$. -/
@@ -991,6 +1024,7 @@ theorem not_isModularModPAt_level_one_of_odd_or_lt_twelve (p : ℕ) {w : ℕ} (h
   rintro ⟨_, _, _, _, _, _, _, _, f, _⟩
   exact (PaperLib.HeckeRing.GL2.isEmpty_newform_one_of_odd_or_lt_twelve
     (hw.imp (by exact_mod_cast ·) (by exact_mod_cast ·))).false f
+
 /-- Under standard Lean axioms, level-$1$, weight-$2$ modularity obstruction. -/
 theorem not_isModularModPAt_level_one_weight_two (p : ℕ)
     (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) k) :

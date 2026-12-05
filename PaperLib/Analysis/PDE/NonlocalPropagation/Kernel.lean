@@ -422,29 +422,40 @@ theorem nonlocalInnerOp_eq_Icc (J : ℝ → ℝ) (r : ℝ) (u : ℝ → ℝ) (x 
 
 @[simp, grind =] theorem nonlocalTruncOp_zero_kernel (δ : ℝ) (u : ℝ → ℝ) (x : ℝ) :
     nonlocalTruncOp 0 δ u x = 0 := by simp [nonlocalTruncOp_def]
+
 @[simp, grind =] theorem nonlocalTruncOp_zero (J : ℝ → ℝ) (δ x : ℝ) :
     nonlocalTruncOp J δ 0 x = 0 := by simp [nonlocalTruncOp_def]
+
 @[simp] theorem nonlocalTruncOp_const (J : ℝ → ℝ) (δ c x : ℝ) :
     nonlocalTruncOp J δ (fun _ ↦ c) x = 0 := by simp [nonlocalTruncOp_def]
+
 @[simp, grind =] theorem nonlocalInnerOp_zero_kernel (r : ℝ) (u : ℝ → ℝ) (x : ℝ) :
     nonlocalInnerOp 0 r u x = 0 := by simp [nonlocalInnerOp_def]
+
 @[simp, grind =] theorem nonlocalInnerOp_zero (J : ℝ → ℝ) (r x : ℝ) :
     nonlocalInnerOp J r 0 x = 0 := by simp [nonlocalInnerOp_def]
+
 @[simp] theorem nonlocalInnerOp_const (J : ℝ → ℝ) (r c x : ℝ) :
     nonlocalInnerOp J r (fun _ ↦ c) x = 0 := by
   rw [nonlocalInnerOp_def]
   have h0 : (fun y : ℝ ↦ (c + c - 2 * c) * J y) = fun _ ↦ 0 := by ext y; ring
   simp [h0]
+
 @[simp, grind =] theorem nonlocalOuterOp_zero_kernel (r : ℝ) (u : ℝ → ℝ) (x : ℝ) :
     nonlocalOuterOp 0 r u x = 0 := by simp [nonlocalOuterOp_def]
+
 @[simp, grind =] theorem nonlocalOuterOp_zero (J : ℝ → ℝ) (r x : ℝ) :
     nonlocalOuterOp J r 0 x = 0 := by simp [nonlocalOuterOp_def]
+
 @[simp] theorem nonlocalOuterOp_const (J : ℝ → ℝ) (r c x : ℝ) :
     nonlocalOuterOp J r (fun _ ↦ c) x = 0 := by simp [nonlocalOuterOp_def]
+
 @[simp, grind =] theorem nonlocalPVOp_zero_kernel (u : ℝ → ℝ) (x : ℝ) :
     nonlocalPVOp 0 u x = 0 := by simp [nonlocalPVOp_def]
+
 @[simp, grind =] theorem nonlocalPVOp_zero (J : ℝ → ℝ) (x : ℝ) :
     nonlocalPVOp J 0 x = 0 := by simp [nonlocalPVOp_def]
+
 @[simp] theorem nonlocalPVOp_const (J : ℝ → ℝ) (c x : ℝ) :
     nonlocalPVOp J (fun _ ↦ c) x = 0 := by simp [nonlocalPVOp_def]
 

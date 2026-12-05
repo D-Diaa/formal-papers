@@ -111,10 +111,13 @@ theorem isKPerfect_iff {n k : ℕ} : n.IsKPerfect k ↔ 0 < n ∧ σ 1 n = k * n
 
 /-- Every `k`-perfect number is positive. -/
 theorem IsKPerfect.pos {n k : ℕ} (h : n.IsKPerfect k) : 0 < n := h.1
+
 /-- For a `k`-perfect number `n`, `σ 1 n = k * n`. -/
 theorem IsKPerfect.sigma_one_eq {n k : ℕ} (h : n.IsKPerfect k) : σ 1 n = k * n := h.2
+
 /-- If `n` is `k`-perfect, then `k` divides `σ 1 n`. -/
 theorem IsKPerfect.dvd_sigma_one {n k : ℕ} (h : n.IsKPerfect k) : k ∣ σ 1 n := ⟨n, h.2⟩
+
 /-- If `n` is `k`-perfect, then `n` divides `σ 1 n`. -/
 theorem IsKPerfect.self_dvd_sigma_one {n k : ℕ} (h : n.IsKPerfect k) : n ∣ σ 1 n :=
   ⟨k, by rw [h.2, mul_comm]⟩
@@ -128,6 +131,7 @@ theorem IsKPerfect.pos_right {n k : ℕ} (h : n.IsKPerfect k) : 0 < k := by
 
 /-- `0` is not `k`-perfect for any `k`. -/
 theorem not_isKPerfect_zero_left (k : ℕ) : ¬ (0 : ℕ).IsKPerfect k := fun h ↦ Nat.lt_irrefl 0 h.pos
+
 /-- No natural number is `0`-perfect. -/
 theorem not_isKPerfect_zero_right (n : ℕ) : ¬ n.IsKPerfect 0 :=
   fun h ↦ Nat.lt_irrefl 0 h.pos_right
@@ -187,11 +191,14 @@ private theorem sigma_one_672 : σ 1 672 = 2016 := by
 
 /-- `6` is `2`-perfect. -/
 theorem isKPerfect_six : (6 : ℕ).IsKPerfect 2 := by decide
+
 /-- `28` is `2`-perfect. -/
 theorem isKPerfect_twenty_eight : (28 : ℕ).IsKPerfect 2 := by decide
+
 /-- `120` is `3`-perfect (the smallest triperfect number, `σ 1 120 = 360 = 3 * 120`). -/
 theorem isKPerfect_one_hundred_twenty : (120 : ℕ).IsKPerfect 3 :=
   ⟨by norm_num, by rw [sigma_one_120]⟩
+
 /-- `672` is `3`-perfect (`σ 1 672 = 2016 = 3 * 672`). -/
 theorem isKPerfect_six_hundred_seventy_two : (672 : ℕ).IsKPerfect 3 :=
   ⟨by norm_num, by rw [sigma_one_672]⟩
@@ -672,10 +679,13 @@ theorem IsPractical.not_weird {n : ℕ} (hn : IsPractical n) : ¬ n.Weird :=
 
 /-- `18` is a practical number. -/
 theorem isPractical_eighteen : IsPractical 18 := by decide
+
 /-- `20` is a practical number. -/
 theorem isPractical_twenty : IsPractical 20 := by decide
+
 /-- `24` is a practical number. -/
 theorem isPractical_twenty_four : IsPractical 24 := by decide
+
 /-- `70` is not a practical number (since `70` is weird). -/
 theorem not_isPractical_seventy : ¬ IsPractical 70 :=
   fun h ↦ IsPractical.not_weird h weird_seventy

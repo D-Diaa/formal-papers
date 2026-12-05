@@ -65,6 +65,7 @@ def verticalFiberTrace (φ : M → N) (x : M) : TangentSpace I x :=
     (CovariantDerivative.leviCivitaConnection I M)
     (fun y ↦ (mfderiv I J φ y).kerᗮ.starProjection) x
     (stdOrthonormalBasis ℝ (mfderiv I J φ x).ker β) (stdOrthonormalBasis ℝ (mfderiv I J φ x).ker β))
+
 /-- Definitional unfolding of `TauCeti.Manifold.verticalFiberTrace`. -/
 theorem verticalFiberTrace_def (φ : M → N) (x : M) : verticalFiberTrace I J φ x =
     -∑ β, (mfderiv I J φ x).kerᗮ.starProjection ((CovariantDerivative.leviCivitaConnection I M).hom
@@ -72,20 +73,24 @@ theorem verticalFiberTrace_def (φ : M → N) (x : M) : verticalFiberTrace I J �
       (fun y ↦ (mfderiv I J φ y).kerᗮ.starProjection) x
       (stdOrthonormalBasis ℝ (mfderiv I J φ x).ker β)
       (stdOrthonormalBasis ℝ (mfderiv I J φ x).ker β)) := by rw [verticalFiberTrace]
+
 /-- `verticalFiberTrace I J φ x` lies in the horizontal subspace `(mfderiv I J φ x).kerᗮ`. -/
 theorem verticalFiberTrace_mem_orthogonal_ker (φ : M → N) (x : M) :
     verticalFiberTrace I J φ x ∈ (mfderiv I J φ x).kerᗮ := by
   rw [verticalFiberTrace_def]
   exact neg_mem (Submodule.sum_mem _ fun _ _ ↦ Submodule.starProjection_apply_mem _ _)
+
 @[simp, grind =] theorem starProjection_orthogonal_ker_verticalFiberTrace (φ : M → N) (x : M) :
     (mfderiv I J φ x).kerᗮ.starProjection (verticalFiberTrace I J φ x) =
       verticalFiberTrace I J φ x :=
   Submodule.starProjection_eq_self_iff.mpr (verticalFiberTrace_mem_orthogonal_ker φ x)
+
 @[simp, grind =] theorem starProjection_ker_verticalFiberTrace (φ : M → N) (x : M) :
     (mfderiv I J φ x).ker.starProjection (verticalFiberTrace I J φ x) = 0 := by
   have h := (mfderiv I J φ x).ker.starProjection_add_starProjection_orthogonal
     (verticalFiberTrace I J φ x)
   rw [starProjection_orthogonal_ker_verticalFiberTrace] at h; exact add_eq_right.mp h
+
 /-- Constant maps have vanishing vertical fiber trace everywhere. -/
 @[simp] theorem verticalFiberTrace_const (y₀ : N) (x : M) :
     verticalFiberTrace I J (fun _ : M ↦ y₀) x = 0 := by
@@ -93,6 +98,7 @@ theorem verticalFiberTrace_mem_orthogonal_ker (φ : M → N) (x : M) :
   have h0 (v : TangentSpace I x) : v ∈ (mfderiv I J (fun _ : M ↦ y₀) x).ker := by
     rw [LinearMap.mem_ker, mfderiv_const]; rfl
   exact Finset.sum_eq_zero fun _ _ ↦ Submodule.starProjection_orthogonal_apply_eq_zero (h0 _)
+
 /-- The identity map on a smooth Riemannian manifold has vanishing vertical fiber trace. -/
 @[simp, grind =] theorem verticalFiberTrace_id (x : M) :
     verticalFiberTrace I I (id : M → M) x = 0 := by
@@ -103,6 +109,7 @@ theorem verticalFiberTrace_mem_orthogonal_ker (φ : M → N) (x : M) :
     have hw0 : w = 0 := by simpa [LinearMap.mem_ker] using hw
     rw [hw0, inner_zero_left]
   rw [hP, CovariantDerivative.hom_id]; simp
+
 /-- **Orthonormal-basis independence** of `verticalFiberTrace` on `(mfderiv I J φ x).ker`. -/
 theorem verticalFiberTrace_eq_sum {φ : M → N} {x : M} {κ : Type*} [Fintype κ]
     (bV : OrthonormalBasis κ ℝ (mfderiv I J φ x).ker) : verticalFiberTrace I J φ x =
@@ -124,6 +131,7 @@ theorem verticalFiberTrace_eq_sum {φ : M → N} {x : M} {κ : Type*} [Fintype �
       (fun _ _ _ ↦ by simp [map_smul, real_inner_smul_right])
   exact (TauCeti.bilinFormTrace_eq_sum B (stdOrthonormalBasis ℝ (mfderiv I J φ x).ker)).symm.trans
     (TauCeti.bilinFormTrace_eq_sum B bV)
+
 /-- **Vertical-field trace formula** for `verticalFiberTrace`: when the horizontal projection
 `y ↦ (mfderiv I J φ y).kerᗮ.starProjection` is differentiable at `x`, for any family of
 differentiable vertical vector fields `V β` forming an orthonormal basis of `(mfderiv I J φ x).ker`
@@ -147,6 +155,7 @@ theorem verticalFiberTrace_eq_sum_vertical_fields_of_mdifferentiableAt {φ : M �
   rw [hbV β, CovariantDerivative.hom_apply cov cov hP (hV β) (V β x), hzero,
     cov.isCovariantDerivativeOnUniv.zero, zero_apply, zero_sub, map_neg, neg_neg,
     Submodule.starProjection_eq_self_iff.mpr (Submodule.starProjection_apply_mem _ _)]
+
 private theorem inner_hom_starProjection_selfAdjoint {φ : M → N} {x : M}
     (hP : MDifferentiableAt I (I.prod 𝓘(ℝ, E →L[ℝ] E)) (fun y ↦ TotalSpace.mk' (E →L[ℝ] E)
       (E := fun z : M ↦ TangentSpace I z →L[ℝ] TangentSpace I z) y
@@ -176,6 +185,7 @@ private theorem inner_hom_starProjection_selfAdjoint {φ : M → N} {x : M}
   rw [eq_add_of_sub_eq hhom_a.symm] at h1; rw [eq_add_of_sub_eq hhom_b.symm] at h2
   simp only [inner_add_left, inner_add_right, Submodule.inner_starProjection_left_eq_right] at h1 h2
   linarith
+
 private theorem sum_inner_covariantDerivative_vertical_eq_neg_inner_verticalFiberTrace
     {φ : M → N} {x : M}
     (hP : MDifferentiableAt I (I.prod 𝓘(ℝ, E →L[ℝ] E)) (fun y ↦ TotalSpace.mk' (E →L[ℝ] E)
@@ -236,6 +246,7 @@ theorem verticalFiberTrace_eq_sum_vertical_fields (h : IsRiemannianSubmersion I 
   exact Manifold.verticalFiberTrace_eq_sum_vertical_fields_of_mdifferentiableAt
     ((h.contMDiff_starProjection_orthogonal_ker (n := ∞) (by simp)).mdifferentiableAt (by simp))
     V hV hker bV hbV
+
 private def submersionOrthonormalBasis (h : IsRiemannianSubmersion I J φ) (x : M) :
     OrthonormalBasis (Fin (Module.finrank ℝ (TangentSpace J (φ x))) ⊕
       Fin (Module.finrank ℝ (mfderiv I J φ x).ker)) ℝ (TangentSpace I x) := by
@@ -332,6 +343,7 @@ theorem tensionField_eq (h : IsRiemannianSubmersion I J φ) (x : M) :
     dsimp only [Z, Y]
     rw [h.horizontalLift_apply, ContinuousLinearMap.adjoint_inner_left, inner_neg_right]
   rw [Finset.sum_congr rfl fun i _ ↦ hhoriz i, hvert_lhs, hvert_rhs, add_zero, add_comm]
+
 /-- **Minimal-fiber harmonic map criterion for Riemannian submersions:** a Riemannian submersion
 onto a boundaryless smooth Riemannian manifold is a harmonic map if and only if its vertical fiber
 trace vanishes everywhere. -/
@@ -344,6 +356,7 @@ theorem isHarmonicMap_iff_verticalFiberTrace_eq_zero
   have hlift := congrArg (h.horizontalLift x) hx
   rwa [h.horizontalLift_mfderiv_of_mem x (Manifold.verticalFiberTrace_mem_orthogonal_ker φ x),
     map_zero] at hlift
+
 /-- **Minimal-fiber harmonic morphism theorem for Riemannian submersions:** every Riemannian
 submersion onto a boundaryless smooth Riemannian manifold with minimal fibers
 (`verticalFiberTrace = 0`) is a harmonic morphism. -/
@@ -371,6 +384,7 @@ private theorem leviCivitaConnection_mgradient_id_real (x : ℝ) (v : TangentSpa
     ContinuousLinearEquiv.symm_apply_apply _ v
   rw [hv, ← hgrad] at hconn
   exact (tangentSpaceCastModel 𝓘(ℝ, ℝ) x).injective (hconn.trans (map_zero _).symm)
+
 /-- **Positive witness:** `Prod.fst : ℝ × ℝ → ℝ` is a Riemannian submersion with
 `verticalFiberTrace = 0`, `IsHarmonicMap`, and `IsHarmonicMorphism`. -/
 theorem verticalFiberTrace_fst_eq_zero :

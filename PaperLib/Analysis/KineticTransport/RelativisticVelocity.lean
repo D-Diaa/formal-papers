@@ -90,7 +90,9 @@ lemma invSpeedSq_def (c : WithTop ℝ) :
     invSpeedSq c = match c with | ⊤ => 0 | (r : ℝ) => r⁻¹ ^ 2 := rfl
 
 @[simp, grind =] lemma invSpeedSq_coe (r : ℝ) : invSpeedSq (r : WithTop ℝ) = r⁻¹ ^ 2 := rfl
+
 @[simp, grind =] lemma invSpeedSq_top : invSpeedSq ⊤ = 0 := rfl
+
 @[simp, grind =] lemma invSpeedSq_one : invSpeedSq (1 : WithTop ℝ) = 1 := by
   rw [← WithTop.coe_one, invSpeedSq_coe, inv_one, one_pow]
 
@@ -121,8 +123,11 @@ lemma lorentzFactor_def (c : WithTop ℝ) :
 
 @[simp, grind =] lemma lorentzFactor_apply (c : WithTop ℝ) (p : E) :
     lorentzFactor c p = Real.sqrt (1 + invSpeedSq c * ‖p‖ ^ 2) := rfl
+
 @[grind =] lemma lorentzFactor_zero (c : WithTop ℝ) : lorentzFactor c (0 : E) = 1 := by simp
+
 @[grind =] lemma lorentzFactor_top (p : E) : lorentzFactor ⊤ p = 1 := by simp
+
 @[grind =] lemma lorentzFactor_neg (c : WithTop ℝ) (p : E) :
     lorentzFactor c (-p) = lorentzFactor c p := by simp
 
@@ -181,6 +186,7 @@ lemma velocityRange_def (c : WithTop ℝ) :
 
 @[simp, grind =] lemma velocityRange_coe (r : ℝ) :
     velocityRange (E := E) (r : WithTop ℝ) = Metric.ball 0 r := rfl
+
 @[simp, grind =] lemma velocityRange_top : velocityRange (E := E) ⊤ = Set.univ := rfl
 
 /-- Bridge at $c = 1$: `velocityRange 1` is the open unit ball `Metric.ball 0 1`. -/
@@ -214,9 +220,12 @@ lemma relativisticVelocity_def (c : WithTop ℝ) :
 
 @[simp, grind =] lemma relativisticVelocity_apply (c : WithTop ℝ) (p : E) :
     relativisticVelocity c p = (lorentzFactor c p)⁻¹ • p := rfl
+
 @[grind =] lemma relativisticVelocity_zero (c : WithTop ℝ) :
     relativisticVelocity c (0 : E) = 0 := by simp
+
 @[grind =] lemma relativisticVelocity_top (p : E) : relativisticVelocity ⊤ p = p := by simp
+
 @[grind =] lemma relativisticVelocity_neg (c : WithTop ℝ) (p : E) :
     relativisticVelocity c (-p) = -relativisticVelocity c p := by simp
 
@@ -237,10 +246,13 @@ lemma relativisticVelocityInv_def (c : WithTop ℝ) :
 
 @[simp, grind =] lemma relativisticVelocityInv_apply (c : WithTop ℝ) (q : E) :
     relativisticVelocityInv c q = (Real.sqrt (1 - invSpeedSq c * ‖q‖ ^ 2))⁻¹ • q := rfl
+
 @[grind =] lemma relativisticVelocityInv_zero (c : WithTop ℝ) :
     relativisticVelocityInv c (0 : E) = 0 := by simp
+
 @[grind =] lemma relativisticVelocityInv_top (q : E) :
     relativisticVelocityInv ⊤ q = q := by simp
+
 @[grind =] lemma relativisticVelocityInv_neg (c : WithTop ℝ) (q : E) :
     relativisticVelocityInv c (-q) = -relativisticVelocityInv c q := by simp
 
@@ -317,10 +329,13 @@ lemma relativisticJacobian_def (c : WithTop ℝ) (p : E) :
     relativisticJacobian c p h =
       (lorentzFactor c p)⁻¹ • h - (invSpeedSq c / lorentzFactor c p ^ 3 * ⟪p, h⟫) • p := by
   simp [relativisticJacobian_def, smul_smul]
+
 @[simp, grind =] lemma relativisticJacobian_zero (c : WithTop ℝ) :
     relativisticJacobian c (0 : E) = ContinuousLinearMap.id ℝ E := by ext h; simp
+
 @[simp, grind =] lemma relativisticJacobian_top (p : E) :
     relativisticJacobian ⊤ p = ContinuousLinearMap.id ℝ E := by ext h; simp
+
 @[simp, grind =] lemma relativisticJacobian_neg (c : WithTop ℝ) (p : E) :
     relativisticJacobian c (-p) = relativisticJacobian c p := by ext h; simp [smul_neg, neg_smul]
 
@@ -672,12 +687,16 @@ lemma interpVelocity_def (c : WithTop ℝ) (θ : ℝ) :
 
 @[simp, grind =] lemma interpVelocity_apply (c : WithTop ℝ) (θ : ℝ) (p : E) :
     interpVelocity c θ p = θ • relativisticVelocity c p + (1 - θ) • p := rfl
+
 @[grind =] lemma interpVelocity_zero (c : WithTop ℝ) (θ : ℝ) :
     interpVelocity c θ (0 : E) = 0 := by simp
+
 @[grind =] lemma interpVelocity_top (θ : ℝ) (p : E) :
     interpVelocity ⊤ θ p = p := by simp [← add_smul]
+
 @[grind =] lemma interpVelocity_one (c : WithTop ℝ) (p : E) :
     interpVelocity c 1 p = relativisticVelocity c p := by simp
+
 @[grind =] lemma interpVelocity_zero_param (c : WithTop ℝ) (p : E) :
     interpVelocity c 0 p = p := by simp
 
@@ -693,10 +712,13 @@ lemma interpVelocityDeriv_def (c : WithTop ℝ) (θ : ℝ) (p : E) :
 
 @[simp, grind =] lemma interpVelocityDeriv_apply (c : WithTop ℝ) (θ : ℝ) (p h : E) :
     interpVelocityDeriv c θ p h = θ • relativisticJacobian c p h + (1 - θ) • h := rfl
+
 @[simp, grind =] lemma interpVelocityDeriv_top (θ : ℝ) (p : E) :
     interpVelocityDeriv ⊤ θ p = ContinuousLinearMap.id ℝ E := by ext h; simp [← add_smul]
+
 @[simp, grind =] lemma interpVelocityDeriv_one (c : WithTop ℝ) (p : E) :
     interpVelocityDeriv c 1 p = relativisticJacobian c p := by ext h; simp
+
 @[simp, grind =] lemma interpVelocityDeriv_zero_param (c : WithTop ℝ) (p : E) :
     interpVelocityDeriv c 0 p = ContinuousLinearMap.id ℝ E := by ext h; simp
 

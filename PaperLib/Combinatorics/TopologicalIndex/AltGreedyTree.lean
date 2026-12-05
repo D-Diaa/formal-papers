@@ -82,13 +82,17 @@ private lemma altCount_multiset_map_filter_eq {α : Type*} [Fintype α]
 /-- Canonical embedding of `V₂` into `V₁ ⊕ {w : V₂ // w ≠ r}` sending `r` to `.inl v`. -/
 def graftEmb (v : V₁) (r : V₂) [DecidableEq V₂] (w : V₂) : V₁ ⊕ {x : V₂ // x ≠ r} :=
   if hw : w = r then .inl v else .inr ⟨w, hw⟩
+
 /-- Definitional unfolding of `SimpleGraph.graftEmb`. -/
 theorem graftEmb_def (v : V₁) (r : V₂) [DecidableEq V₂] (w : V₂) :
     graftEmb v r w = if hw : w = r then .inl v else .inr ⟨w, hw⟩ := rfl
+
 @[simp, grind =] theorem graftEmb_self (v : V₁) (r : V₂) [DecidableEq V₂] :
     graftEmb v r r = .inl v := by simp [graftEmb_def]
+
 @[simp] theorem graftEmb_of_ne (v : V₁) {r w : V₂} [DecidableEq V₂] (hw : w ≠ r) :
     graftEmb v r w = .inr ⟨w, hw⟩ := by simp [graftEmb_def, hw]
+
 /-- `SimpleGraph.graftEmb v r` is injective. -/
 theorem graftEmb_injective (v : V₁) (r : V₂) [DecidableEq V₂] :
     Function.Injective (graftEmb v r) := by
@@ -128,15 +132,19 @@ instance instDecidableRelGraftAtLeafAdj [DecidableEq V₁] (S : SimpleGraph V₁
 @[simp, grind =] theorem graftAtLeaf_adj_inl_inl (S : SimpleGraph V₁) (v : V₁)
     (T₀ : SimpleGraph V₂) (r : V₂) (a b : V₁) :
     (graftAtLeaf S v T₀ r).Adj (.inl a) (.inl b) ↔ S.Adj a b := Iff.rfl
+
 @[simp, grind =] theorem graftAtLeaf_adj_inr_inr (S : SimpleGraph V₁) (v : V₁)
     (T₀ : SimpleGraph V₂) (r : V₂) (x y : {w : V₂ // w ≠ r}) :
     (graftAtLeaf S v T₀ r).Adj (.inr x) (.inr y) ↔ T₀.Adj x.1 y.1 := Iff.rfl
+
 @[simp, grind =] theorem graftAtLeaf_adj_inl_inr (S : SimpleGraph V₁) (v : V₁)
     (T₀ : SimpleGraph V₂) (r : V₂) (a : V₁) (y : {w : V₂ // w ≠ r}) :
     (graftAtLeaf S v T₀ r).Adj (.inl a) (.inr y) ↔ a = v ∧ T₀.Adj r y.1 := Iff.rfl
+
 @[simp, grind =] theorem graftAtLeaf_adj_inr_inl (S : SimpleGraph V₁) (v : V₁)
     (T₀ : SimpleGraph V₂) (r : V₂) (x : {w : V₂ // w ≠ r}) (b : V₁) :
     (graftAtLeaf S v T₀ r).Adj (.inr x) (.inl b) ↔ b = v ∧ T₀.Adj x.1 r := Iff.rfl
+
 /-- Pullback of adjacency along `SimpleGraph.graftEmb` agrees with `T₀.Adj`. -/
 theorem graftEmb_adj_iff (S : SimpleGraph V₁) (v : V₁) (T₀ : SimpleGraph V₂) (r : V₂)
     [DecidableEq V₂] (x y : V₂) :
@@ -196,6 +204,7 @@ noncomputable def graftEdgeEquiv (S : SimpleGraph V₁) (v : V₁) (T₀ : Simpl
 @[simp] theorem graftEdgeEquiv_inl (S : SimpleGraph V₁) (v : V₁) (T₀ : SimpleGraph V₂) (r : V₂)
     [DecidableEq V₂] (e : S.edgeSet) :
     (graftEdgeEquiv S v T₀ r (.inl e)).1 = Sym2.map Sum.inl e.1 := rfl
+
 @[simp] theorem graftEdgeEquiv_inr (S : SimpleGraph V₁) (v : V₁) (T₀ : SimpleGraph V₂) (r : V₂)
     [DecidableEq V₂] (e : T₀.edgeSet) :
     (graftEdgeEquiv S v T₀ r (.inr e)).1 = Sym2.map (graftEmb v r) e.1 := rfl
@@ -553,11 +562,14 @@ instance instDecidableRelAltGreedyStarAdj (k : ℕ) (cs : List ℕ) :
 
 @[simp] theorem altGreedyStar_adj_none_inl (k : ℕ) (cs : List ℕ) (i : Fin k) :
     (altGreedyStar k cs).Adj none (some (.inl i)) := trivial
+
 @[simp] theorem altGreedyStar_adj_inl_none (k : ℕ) (cs : List ℕ) (i : Fin k) :
     (altGreedyStar k cs).Adj (some (.inl i)) none := trivial
+
 @[simp] theorem altGreedyStar_adj_inl_inr (k : ℕ) (cs : List ℕ) (i : Fin k)
     (p : Σ j : Fin (min k cs.length), Fin (cs.getD j.1 0 - 1)) :
     (altGreedyStar k cs).Adj (some (.inl i)) (some (.inr p)) ↔ i.1 = p.1.1 := Iff.rfl
+
 @[simp] theorem altGreedyStar_adj_inr_inl (k : ℕ) (cs : List ℕ)
     (p : Σ j : Fin (min k cs.length), Fin (cs.getD j.1 0 - 1)) (i : Fin k) :
     (altGreedyStar k cs).Adj (some (.inr p)) (some (.inl i)) ↔ i.1 = p.1.1 := Iff.rfl

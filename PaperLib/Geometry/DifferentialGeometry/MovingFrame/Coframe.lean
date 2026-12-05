@@ -129,6 +129,7 @@ theorem coeffDy_planeOneForm (P Q : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
   simp [coeffDy_def]
 
 @[simp] theorem coeffDx_zero (p : ℝ × ℝ) : coeffDx (0 : Ω¹) p = 0 := by simp [coeffDx_def]
+
 @[simp] theorem coeffDy_zero (p : ℝ × ℝ) : coeffDy (0 : Ω¹) p = 0 := by simp [coeffDy_def]
 
 @[simp] theorem coeffDx_add (ω₁ ω₂ : Ω¹) (p : ℝ × ℝ) :
@@ -876,6 +877,7 @@ def planeBasisVec (i : Fin 2) : ℝ × ℝ :=
   | 1 => (0, 1)
 
 @[simp] theorem planeBasisVec_zero : planeBasisVec 0 = (1, 0) := by rfl
+
 @[simp] theorem planeBasisVec_one : planeBasisVec 1 = (0, 1) := by rfl
 
 /-- The **coframe first fundamental form** `I(v) = ω₁(v)² + ω₂(v)²` of `(ω₁, ω₂)` at `p`. -/

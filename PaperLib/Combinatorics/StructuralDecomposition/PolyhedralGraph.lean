@@ -115,10 +115,13 @@ theorem stdThreeSimplexVertex_def (i : Fin 4) :
       | 3 => EuclideanSpace.single 2 1 := rfl
 
 @[simp, grind =] theorem stdThreeSimplexVertex_zero : stdThreeSimplexVertex 0 = 0 := rfl
+
 @[simp, grind =]
 theorem stdThreeSimplexVertex_one : stdThreeSimplexVertex 1 = EuclideanSpace.single 0 1 := rfl
+
 @[simp, grind =]
 theorem stdThreeSimplexVertex_two : stdThreeSimplexVertex 2 = EuclideanSpace.single 1 1 := rfl
+
 @[simp, grind =]
 theorem stdThreeSimplexVertex_three : stdThreeSimplexVertex 3 = EuclideanSpace.single 2 1 := rfl
 

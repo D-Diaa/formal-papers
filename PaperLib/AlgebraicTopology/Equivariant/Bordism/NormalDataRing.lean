@@ -103,13 +103,16 @@ section Carriers
 /-- The representation Laurent ring $A(J) = \mathbb{Z}[\mathbb{Z}^{(J)}]$ on an index set $J$ of
 nontrivial irreducible representations. -/
 abbrev RepLaurentRing (J : Type*) : Type _ := AddMonoidAlgebra ℤ (J →₀ ℤ)
+
 /-- The Euler generator $e_V \in A(J)$ corresponding to $-\delta_V \in \mathbb{Z}^{(J)}$. -/
 @[expose] def repEuler {J : Type*} (V : J) : RepLaurentRing J :=
   AddMonoidAlgebra.single (Finsupp.single V (-1)) 1
+
 /-- The formal inverse Euler generator $e_V^{-1} \in A(J)$ corresponding to
 $+\delta_V \in \mathbb{Z}^{(J)}$. -/
 @[expose] def repEulerInv {J : Type*} (V : J) : RepLaurentRing J :=
   AddMonoidAlgebra.single (Finsupp.single V 1) 1
+
 @[simp, grind =]
 theorem repEuler_mul_repEulerInv {J : Type*} (V : J) :
     repEuler V * repEulerInv V = (1 : RepLaurentRing J) := by
@@ -117,23 +120,29 @@ theorem repEuler_mul_repEulerInv {J : Type*} (V : J) :
   rw [repEuler, repEulerInv, AddMonoidAlgebra.single_mul_single,
     ← Finsupp.single_add, neg_add_cancel, Finsupp.single_zero, mul_one]
   rfl
+
 @[simp, grind =]
 theorem repEulerInv_mul_repEuler {J : Type*} (V : J) :
     repEulerInv V * repEuler V = (1 : RepLaurentRing J) := by
   rw [mul_comm, repEuler_mul_repEulerInv]
+
 /-- Every representation Euler generator $e_V \in A(J)$ is a unit. -/
 theorem isUnit_repEuler {J : Type*} (V : J) : IsUnit (repEuler V) :=
   ⟨⟨repEuler V, repEulerInv V, repEuler_mul_repEulerInv V, repEulerInv_mul_repEuler V⟩, rfl⟩
+
 /-- Classifying-space polynomial algebra $B_R(J) = R[X_{V, m}]_{V \in J, m \in \mathbb{N}_+}$. -/
 abbrev ClassifyingPolyRing (R J : Type*) [CommSemiring R] : Type _ :=
   MvPolynomial (J × ℕ+) R
+
 /-- Polynomial generator $X_{V, m} \in B_R(J)$. -/
 @[expose] def classifyingGen (R : Type*) [CommSemiring R] {J : Type*} (V : J) (m : ℕ+) :
     ClassifyingPolyRing R J :=
   MvPolynomial.X (V, m)
+
 /-- The fixed-point tensor algebra $T_R(J) = B_R(J)[\mathbb{Z}^{(J)}]$. -/
 abbrev FixedPointTensorRing (R J : Type*) [CommSemiring R] : Type _ :=
   AddMonoidAlgebra (ClassifyingPolyRing R J) (J →₀ ℤ)
+
 /-- Canonical $\mathbb{Z}$-algebra isomorphism $B_R(J) \otimes_{\mathbb{Z}} A(J) \simeq_{\mathbb{Z}}
 T_R(J)$. -/
 def tensorRepLaurentAlgEquiv (R J : Type*) [CommRing R] :
@@ -179,6 +188,7 @@ def tensorRepLaurentAlgEquiv (R J : Type*) [CommRing R] :
               simp [rightHom]
             rw [hf]; simp [invS, invOnMon])
   exact { equivS with commutes' := fun z ↦ (equivS.toAlgHom.restrictScalars ℤ).commutes z }
+
 /-- Index type $\mathcal{V}(\rho) = \{(V, d) \in J \times \mathbb{N} \mid \rho(V) + 1 \le d\}$ of
 normal-data variables $Y_{V, d}$. -/
 @[ext]
@@ -189,21 +199,27 @@ structure NormalDataVar {J : Type*} (rankV : J → ℕ) where
   deg : ℕ
   /-- Lower bound $\rho(V) + 1 \le d$. -/
   rank_add_one_le : rankV rep + 1 ≤ deg
+
 /-- The normal-data Laurent–polynomial algebra $\Lambda_R(\rho) = R[e_V, e_V^{-1}, Y_{V, d}]$. -/
 abbrev NormalDataRing (R : Type*) [CommSemiring R] {J : Type*} (rankV : J → ℕ) : Type _ :=
   AddMonoidAlgebra (MvPolynomial (NormalDataVar rankV) R) (J →₀ ℤ)
+
 /-- The Euler class $e_V \in \Lambda_R(\rho)$ at exponent $-\delta_V$. -/
 def normalEuler (R : Type*) [CommSemiring R] {J : Type*} (rankV : J → ℕ) (V : J) :
     NormalDataRing R rankV :=
   AddMonoidAlgebra.single (Finsupp.single V (-1)) 1
+
 theorem normalEuler_def (R : Type*) [CommSemiring R] {J : Type*} (rankV : J → ℕ) (V : J) :
     normalEuler R rankV V = AddMonoidAlgebra.single (Finsupp.single V (-1)) 1 := by rfl
+
 /-- The formal inverse Euler class $e_V^{-1} \in \Lambda_R(\rho)$ at exponent $+\delta_V$. -/
 def normalEulerInv (R : Type*) [CommSemiring R] {J : Type*} (rankV : J → ℕ) (V : J) :
     NormalDataRing R rankV :=
   AddMonoidAlgebra.single (Finsupp.single V 1) 1
+
 theorem normalEulerInv_def (R : Type*) [CommSemiring R] {J : Type*} (rankV : J → ℕ) (V : J) :
     normalEulerInv R rankV V = AddMonoidAlgebra.single (Finsupp.single V 1) 1 := by rfl
+
 @[simp, grind =]
 theorem normalEuler_mul_normalEulerInv (R : Type*) [CommSemiring R] {J : Type*}
     (rankV : J → ℕ) (V : J) :
@@ -212,20 +228,24 @@ theorem normalEuler_mul_normalEulerInv (R : Type*) [CommSemiring R] {J : Type*}
   rw [normalEuler_def, normalEulerInv_def, AddMonoidAlgebra.single_mul_single,
     ← Finsupp.single_add, neg_add_cancel, Finsupp.single_zero, mul_one]
   rfl
+
 @[simp, grind =]
 theorem normalEulerInv_mul_normalEuler (R : Type*) [CommSemiring R] {J : Type*}
     (rankV : J → ℕ) (V : J) :
     normalEulerInv R rankV V * normalEuler R rankV V = 1 := by
   rw [mul_comm, normalEuler_mul_normalEulerInv]
+
 /-- Every Euler generator $e_V \in \Lambda_R(\rho)$ is a unit. -/
 theorem isUnit_normalEuler (R : Type*) [CommSemiring R] {J : Type*} (rankV : J → ℕ) (V : J) :
     IsUnit (normalEuler R rankV V) :=
   ⟨⟨normalEuler R rankV V, normalEulerInv R rankV V,
     normalEuler_mul_normalEulerInv R rankV V, normalEulerInv_mul_normalEuler R rankV V⟩, rfl⟩
+
 /-- The normal-data polynomial generator $Y_{V, d} \in \Lambda_R(\rho)$ ($\rho(V) + 1 \le d$). -/
 def normalVar (R : Type*) [CommSemiring R] {J : Type*} (rankV : J → ℕ) (V : J) (d : ℕ)
     (hd : rankV V + 1 ≤ d) : NormalDataRing R rankV :=
   AddMonoidAlgebra.single 0 (MvPolynomial.X ⟨V, d, hd⟩)
+
 theorem normalVar_def (R : Type*) [CommSemiring R] {J : Type*} (rankV : J → ℕ) (V : J) (d : ℕ)
     (hd : rankV V + 1 ≤ d) :
     normalVar R rankV V d hd = AddMonoidAlgebra.single 0 (MvPolynomial.X ⟨V, d, hd⟩) := by rfl
@@ -247,6 +267,7 @@ def laurentBasisMonoidHom (P : Type*) [CommSemiring P] (J : Type*) :
       rfl
     rw [hm, ← mul_one (1 : P), AddMonoidAlgebra.single_mul_single]
     simp
+
 /-- Forward $R$-algebra homomorphism $\Xi_\rho : T_R(J) \to \Lambda_R(\rho)$ sending
 $X_{V, m} \mapsto Y_{V, \rho(V) + m} \cdot e_V$ and fixing $e_V^{\pm 1}$. -/
 def kochmanNormalDataToFun (R : Type*) [CommRing R] {J : Type*} (rankV : J → ℕ) :
@@ -256,6 +277,7 @@ def kochmanNormalDataToFun (R : Type*) [CommRing R] {J : Type*} (rankV : J → �
       normalVar R rankV p.1 (rankV p.1 + p.2.1) (by have := p.2.2; omega) *
         normalEuler R rankV p.1
   AddMonoidAlgebra.liftNCAlgHom onPoly (laurentBasisMonoidHom _ J) fun _ _ ↦ mul_comm _ _
+
 /-- Inverse $R$-algebra homomorphism $\Xi_\rho^{-1} : \Lambda_R(\rho) \to T_R(J)$ sending
 $Y_{V, d} \mapsto X_{V, d - \rho(V)} \cdot e_V^{-1}$ and fixing $e_V^{\pm 1}$. -/
 def kochmanNormalDataInvFun (R : Type*) [CommRing R] {J : Type*} (rankV : J → ℕ) :
@@ -265,6 +287,7 @@ def kochmanNormalDataInvFun (R : Type*) [CommRing R] {J : Type*} (rankV : J → 
       AddMonoidAlgebra.single (Finsupp.single v.rep 1)
         (MvPolynomial.X (v.rep, (⟨v.deg - rankV v.rep, by have := v.rank_add_one_le; omega⟩ : ℕ+)))
   AddMonoidAlgebra.liftNCAlgHom onPoly (laurentBasisMonoidHom _ J) fun _ _ ↦ mul_comm _ _
+
 /-- **Kochman–Sinha–Hanke–Firsching normal-data algebra isomorphism**
 $T_R(J) \simeq_R \Lambda_R(\rho)$. -/
 def kochmanNormalDataAlgEquiv (R : Type*) [CommRing R] {J : Type*} (rankV : J → ℕ) :
@@ -325,6 +348,7 @@ def kochmanNormalDataAlgEquiv (R : Type*) [CommRing R] {J : Type*} (rankV : J �
         Finsupp.single_zero, mul_one]
       have hm_eq : m' = m := PNat.eq (by change rankV V + m.1 - rankV V = m.1; omega)
       rw [hm_eq]
+
 @[simp, grind =]
 theorem kochmanNormalDataAlgEquiv_classifyingGen (R : Type*) [CommRing R] {J : Type*}
     (rankV : J → ℕ) (V : J) (m : ℕ+) :
@@ -332,12 +356,14 @@ theorem kochmanNormalDataAlgEquiv_classifyingGen (R : Type*) [CommRing R] {J : T
       normalVar R rankV V (rankV V + m.1) (by have := m.2; omega) * normalEuler R rankV V := by
   simp [kochmanNormalDataAlgEquiv, kochmanNormalDataToFun, classifyingGen,
     laurentBasisMonoidHom, ← AddMonoidAlgebra.one_def]
+
 @[simp, grind =]
 theorem kochmanNormalDataAlgEquiv_laurentSingle (R : Type*) [CommRing R] {J : Type*}
     (rankV : J → ℕ) (α : J →₀ ℤ) :
     kochmanNormalDataAlgEquiv R rankV (AddMonoidAlgebra.single α 1) =
       AddMonoidAlgebra.single α 1 := by
   simp [kochmanNormalDataAlgEquiv, kochmanNormalDataToFun, laurentBasisMonoidHom]
+
 @[simp, grind =]
 theorem kochmanNormalDataAlgEquiv_symm_normalVar (R : Type*) [CommRing R] {J : Type*}
     (rankV : J → ℕ) (V : J) (d : ℕ) (hd : rankV V + 1 ≤ d) :
@@ -346,15 +372,18 @@ theorem kochmanNormalDataAlgEquiv_symm_normalVar (R : Type*) [CommRing R] {J : T
         (classifyingGen R V (⟨d - rankV V, by omega⟩ : ℕ+)) := by
   simp [kochmanNormalDataAlgEquiv, kochmanNormalDataInvFun, normalVar_def, classifyingGen,
     laurentBasisMonoidHom, ← AddMonoidAlgebra.one_def]
+
 /-- Weighted integer degree of a monomial $(X^\mu, e^{-\alpha})$ in $T_R(J)$ (`step = 2` for
 unitary bordism, `step = 1` for unoriented bordism). -/
 @[expose] def fixedPointMonomialDeg {J : Type*} (step : ℤ) (rankV : J → ℕ)
     (μ : (J × ℕ+) →₀ ℕ) (α : J →₀ ℤ) : ℤ :=
   (μ.sum fun p k ↦ (k : ℤ) * (step * p.2.1)) + (α.sum fun V c ↦ c * (step * rankV V))
+
 /-- Weighted integer degree of a monomial $(Y^\nu, e^{-\alpha})$ in $\Lambda_R(\rho)$. -/
 @[expose] def normalDataMonomialDeg {J : Type*} (step : ℤ) (rankV : J → ℕ)
     (ν : NormalDataVar rankV →₀ ℕ) (α : J →₀ ℤ) : ℤ :=
   (ν.sum fun v k ↦ (k : ℤ) * (step * v.deg)) + (α.sum fun V c ↦ c * (step * rankV V))
+
 /-- Degree identity $\deg(Y_{V, \rho(V) + m} \cdot e_V) = \deg(X_{V, m})$ matching the Kochman
 generator substitution. -/
 theorem normalDataMonomialDeg_kochman_step {J : Type*} (step : ℤ) (rankV : J → ℕ)
@@ -387,13 +416,16 @@ section WhitneyAntipode
 def classifyingGenOrOne (R : Type*) [CommRing R] {J : Type*} (V : J) : ℕ → ClassifyingPolyRing R J
   | 0 => 1
   | n + 1 => classifyingGen R V (⟨n + 1, Nat.succ_pos n⟩ : ℕ+)
+
 @[simp]
 theorem classifyingGenOrOne_zero (R : Type*) [CommRing R] {J : Type*} (V : J) :
     classifyingGenOrOne R V 0 = 1 := by rfl
+
 @[simp]
 theorem classifyingGenOrOne_succ (R : Type*) [CommRing R] {J : Type*} (V : J) (n : ℕ) :
     classifyingGenOrOne R V (n + 1) =
       classifyingGen R V (⟨n + 1, Nat.succ_pos n⟩ : ℕ+) := by rfl
+
 /-- Recursive Whitney antipode polynomial sequence $\nu_{V, n} \in B_R(J)$ satisfying
 $\sum_{k = 0}^n X_{V, k} \nu_{V, n - k} = \delta_{n, 0}$. -/
 def whitneyAntipodeSeq (R : Type*) [CommRing R] {J : Type*} (V : J) : ℕ → ClassifyingPolyRing R J
@@ -402,13 +434,16 @@ def whitneyAntipodeSeq (R : Type*) [CommRing R] {J : Type*} (V : J) : ℕ → Cl
     - ∑ i : Fin (n + 1),
         have _hbound : n - i.1 < n + 1 := Nat.lt_succ_of_le (Nat.sub_le n i.1)
         classifyingGen R V (⟨i.1 + 1, Nat.succ_pos i.1⟩ : ℕ+) * whitneyAntipodeSeq R V (n - i.1)
+
 @[simp, grind =]
 theorem whitneyAntipodeSeq_zero (R : Type*) [CommRing R] {J : Type*} (V : J) :
     whitneyAntipodeSeq R V 0 = 1 := by rw [whitneyAntipodeSeq]
+
 @[simp, grind =]
 theorem whitneyAntipodeSeq_one (R : Type*) [CommRing R] {J : Type*} (V : J) :
     whitneyAntipodeSeq R V 1 = -classifyingGen R V 1 := by
   rw [whitneyAntipodeSeq]; simp
+
 theorem whitneyAntipodeSeq_two (R : Type*) [CommRing R] {J : Type*} (V : J) :
     whitneyAntipodeSeq R V 2 = classifyingGen R V 1 ^ 2 - classifyingGen R V 2 := by
   rw [whitneyAntipodeSeq, Fin.sum_univ_two]
@@ -416,6 +451,7 @@ theorem whitneyAntipodeSeq_two (R : Type*) [CommRing R] {J : Type*} (V : J) :
     whitneyAntipodeSeq_one, whitneyAntipodeSeq_zero, mul_neg, mul_one]
   change -(-(classifyingGen R V 1 * classifyingGen R V 1) + classifyingGen R V 2) = _
   ring
+
 /-- Right convolution identity $\sum_{k = 0}^n X_{V, k} \nu_{V, n - k} = \delta_{n, 0}$. -/
 theorem sum_classGen_mul_whitneyAntipodeSeq (R : Type*) [CommRing R] {J : Type*}
     (V : J) (n : ℕ) :
@@ -434,6 +470,7 @@ theorem sum_classGen_mul_whitneyAntipodeSeq (R : Type*) [CommRing R] {J : Type*}
       rw [← Fin.sum_univ_eq_sum_range]
       exact Finset.sum_congr rfl fun i _ ↦ by rw [classifyingGenOrOne_succ, Nat.succ_sub_succ]
     rw [hrest, whitneyAntipodeSeq]; abel
+
 /-- Left convolution identity $\sum_{k = 0}^n \nu_{V, k} X_{V, n - k} = \delta_{n, 0}$. -/
 theorem sum_whitneyAntipodeSeq_mul_classGen (R : Type*) [CommRing R] {J : Type*}
     (V : J) (n : ℕ) :
@@ -448,21 +485,25 @@ theorem sum_whitneyAntipodeSeq_mul_classGen (R : Type*) [CommRing R] {J : Type*}
     (fun k hk ↦ ?_) |>.trans (sum_classGen_mul_whitneyAntipodeSeq R V n)
   have := Finset.mem_range.mp hk
   rw [show n - (n - k) = k by omega, mul_comm]
+
 /-- The Whitney-sum $H$-space antipode $\nu : B_R(J) \toₐ[R] B_R(J)$ sending
 $X_{V, m} \mapsto \nu_{V, m}$. -/
 def whitneyAntipode (R : Type*) [CommRing R] (J : Type*) :
     ClassifyingPolyRing R J →ₐ[R] ClassifyingPolyRing R J :=
   MvPolynomial.aeval fun p ↦ whitneyAntipodeSeq R p.1 p.2.1
+
 @[simp, grind =]
 theorem whitneyAntipode_classifyingGen (R : Type*) [CommRing R] {J : Type*} (V : J) (m : ℕ+) :
     whitneyAntipode R J (classifyingGen R V m) = whitneyAntipodeSeq R V m.1 := by
   simp [whitneyAntipode, classifyingGen]
+
 private lemma whitneyAntipode_classifyingGenOrOne (R : Type*) [CommRing R] {J : Type*}
     (V : J) (k : ℕ) :
     whitneyAntipode R J (classifyingGenOrOne R V k) = whitneyAntipodeSeq R V k := by
   cases k with
   | zero => simp
   | succ m => simp [classifyingGenOrOne, whitneyAntipode, classifyingGen]
+
 private lemma whitneyAntipode_whitneyAntipodeSeq (R : Type*) [CommRing R] {J : Type*}
     (V : J) : ∀ n : ℕ, whitneyAntipode R J (whitneyAntipodeSeq R V n) =
       classifyingGenOrOne R V n := by
@@ -488,6 +529,7 @@ private lemma whitneyAntipode_whitneyAntipodeSeq (R : Type*) [CommRing R] {J : T
       rw [Finset.sum_range_succ] at hright
       simp only [Nat.sub_self, whitneyAntipodeSeq_zero, mul_one] at hright
       linear_combination hconv - hright
+
 /-- The Whitney antipode $\nu$ is an involution ($\nu(\nu(p)) = p$). -/
 theorem whitneyAntipode_involutive (R : Type*) [CommRing R] (J : Type*) :
     Function.Involutive (whitneyAntipode R J) := by
@@ -502,16 +544,19 @@ theorem whitneyAntipode_involutive (R : Type*) [CommRing R] (J : Type*) :
     rcases hm with ⟨k, rfl⟩
     exact whitneyAntipode_whitneyAntipodeSeq R V (k + 1)
   exact fun p ↦ DFunLike.congr_fun hcomp p
+
 /-- Bundled $R$-algebra involution $\nu : B_R(J) \simeq_R B_R(J)$. -/
 def whitneyAntipodeAlgEquiv (R : Type*) [CommRing R] (J : Type*) :
     ClassifyingPolyRing R J ≃ₐ[R] ClassifyingPolyRing R J :=
   AlgEquiv.ofAlgHom (whitneyAntipode R J) (whitneyAntipode R J)
     (AlgHom.ext (whitneyAntipode_involutive R J))
     (AlgHom.ext (whitneyAntipode_involutive R J))
+
 /-- Coefficientwise extension $\widetilde{\nu} = \nu \otimes \mathrm{id}$ on $T_R(J)$. -/
 def tensorWhitneyAntipode (R : Type*) [CommRing R] (J : Type*) :
     FixedPointTensorRing R J ≃ₐ[R] FixedPointTensorRing R J :=
   AddMonoidAlgebra.mapAlgEquiv R (J →₀ ℤ) (whitneyAntipodeAlgEquiv R J)
+
 @[simp]
 theorem tensorWhitneyAntipode_single (R : Type*) [CommRing R] {J : Type*}
     (α : J →₀ ℤ) (p : ClassifyingPolyRing R J) :
@@ -519,12 +564,14 @@ theorem tensorWhitneyAntipode_single (R : Type*) [CommRing R] {J : Type*}
       AddMonoidAlgebra.single α (whitneyAntipode R J p) := by
   change AddMonoidAlgebra.mapAlgHom (J →₀ ℤ) (whitneyAntipodeAlgEquiv R J).toAlgHom _ = _
   rw [AddMonoidAlgebra.mapAlgHom_single]; rfl
+
 /-- The normal-data involution $\iota : \Lambda_R(\rho) \simeq_R \Lambda_R(\rho)$ transported from
 $\nu \otimes \mathrm{id}$ along $\Xi_\rho$. -/
 def normalDataInvolution (R : Type*) [CommRing R] {J : Type*} (rankV : J → ℕ) :
     NormalDataRing R rankV ≃ₐ[R] NormalDataRing R rankV :=
   (kochmanNormalDataAlgEquiv R rankV).symm.trans
     ((tensorWhitneyAntipode R J).trans (kochmanNormalDataAlgEquiv R rankV))
+
 /-- Commutativity of $\iota \circ \Xi_\rho = \Xi_\rho \circ \widetilde{\nu}$. -/
 @[simp, grind =]
 theorem normalDataInvolution_kochman (R : Type*) [CommRing R] {J : Type*} (rankV : J → ℕ)
@@ -532,6 +579,7 @@ theorem normalDataInvolution_kochman (R : Type*) [CommRing R] {J : Type*} (rankV
     normalDataInvolution R rankV (kochmanNormalDataAlgEquiv R rankV x) =
       kochmanNormalDataAlgEquiv R rankV (tensorWhitneyAntipode R J x) := by
   simp [normalDataInvolution]
+
 /-- $\iota$ has order dividing $2$ ($\iota(\iota(z)) = z$). -/
 @[simp]
 theorem normalDataInvolution_involutive (R : Type*) [CommRing R] {J : Type*} (rankV : J → ℕ)
@@ -545,6 +593,7 @@ theorem normalDataInvolution_involutive (R : Type*) [CommRing R] {J : Type*} (ra
     refine Finsupp.ext fun α ↦ ?_
     exact whitneyAntipode_involutive R J _
   rw [hinv, AlgEquiv.apply_symm_apply]
+
 /-- $\iota(e_V) = e_V$ for every $V \in J$. -/
 @[simp, grind =]
 theorem normalDataInvolution_normalEuler (R : Type*) [CommRing R] {J : Type*}
@@ -663,6 +712,7 @@ abbrev GeometricConeRing (R : Type*) [CommSemiring R] {J : Type*} (rankV : J →
 /-- Canonical inclusion homomorphism $(J \to_0 \mathbb{N}) \to_+ (J \to_0 \mathbb{Z})$. -/
 @[expose] def natToIntFinsuppHom (J : Type*) : (J →₀ ℕ) →+ (J →₀ ℤ) :=
   Finsupp.mapRange.addMonoidHom (Nat.castAddMonoidHom ℤ)
+
 theorem natToIntFinsuppHom_injective (J : Type*) :
     Function.Injective (natToIntFinsuppHom J) := by
   intro a b h
@@ -744,15 +794,18 @@ def HasFactorDegreeLE {R J : Type*} [CommSemiring R] (r : J →₀ ℕ) (b : Cla
     Prop :=
   ∀ μ ∈ b.support, ∀ V : J,
     (let dec : DecidableEq J := Classical.decEq J; @vFactorCount J dec μ V) ≤ r V
+
 @[grind =]
 theorem hasFactorDegreeLE_iff {R J : Type*} [CommSemiring R] (r : J →₀ ℕ)
     (b : ClassifyingPolyRing R J) :
     HasFactorDegreeLE r b ↔
       ∀ μ ∈ b.support, ∀ V : J,
         (let dec : DecidableEq J := Classical.decEq J; @vFactorCount J dec μ V) ≤ r V := Iff.rfl
+
 private def shiftMonomial {J : Type*} (rankV : J → ℕ) (μ : (J × ℕ+) →₀ ℕ) :
     NormalDataVar rankV →₀ ℕ :=
   μ.mapDomain fun p ↦ ⟨p.1, rankV p.1 + p.2.1, by have := p.2.2; omega⟩
+
 private lemma shiftMonomial_injective {J : Type*} (rankV : J → ℕ) :
     Function.Injective (shiftMonomial rankV) := by
   refine Finsupp.mapDomain_injective ?_
@@ -761,8 +814,10 @@ private lemma shiftMonomial_injective {J : Type*} (rankV : J → ℕ) :
   subst hV
   have hd : rankV V₁ + m₁.1 = rankV V₁ + m₂.1 := congrArg NormalDataVar.deg h
   exact Prod.ext rfl (PNat.eq (Nat.add_left_cancel hd))
+
 private def factorCountFinsupp {J : Type*} (μ : (J × ℕ+) →₀ ℕ) : J →₀ ℕ :=
   μ.mapDomain Prod.fst
+
 private lemma finsupp_sum_apply {ι α β : Type*} [AddCommMonoid β] (s : Finset ι)
     (f : ι → α →₀ β) (a : α) : (∑ i ∈ s, f i) a = ∑ i ∈ s, f i a := by
   classical
@@ -777,6 +832,7 @@ private lemma factorCountFinsupp_apply {J : Type*} [DecidableEq J] (μ : (J × �
   rw [Finsupp.sum, finsupp_sum_apply, vFactorCount, Finset.sum_filter]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   by_cases hp : p.1 = V <;> simp [hp]
+
 private lemma kochman_monomial_eq (R : Type*) [CommRing R] {J : Type*} (rankV : J → ℕ)
     (c : R) (μ : (J × ℕ+) →₀ ℕ) (α : J →₀ ℤ) :
     kochmanNormalDataAlgEquiv R rankV (AddMonoidAlgebra.single α (MvPolynomial.monomial μ c)) =
@@ -953,6 +1009,7 @@ def projectiveBundleConeElem (R : Type*) [CommRing R] {J : Type*} (rankV : J →
     else
       AddMonoidAlgebra.single (Finsupp.single V 1) 1) +
     AddMonoidAlgebra.single (Finsupp.single Vstar d) 1
+
 @[simp, grind =]
 theorem geometricConeIncl_projectiveBundleConeElem_of_two_le (R : Type*) [CommRing R] {J : Type*}
     (rankV : J → ℕ) (V Vstar : J) (hV : rankV V = 1) (d : ℕ) (hd : 2 ≤ d) :
@@ -983,6 +1040,7 @@ theorem geometricConeIncl_projectiveBundleConeElem_of_two_le (R : Type*) [CommRi
       refine Finsupp.ext fun W ↦ ?_
       by_cases hW : W = Vstar <;> simp [hW, natToIntFinsuppHom]
     rw [hepow, h2]
+
 @[simp, grind =]
 theorem geometricConeIncl_projectiveBundleConeElem_one (R : Type*) [CommRing R] {J : Type*}
     (rankV : J → ℕ) (V Vstar : J) (hV : rankV V = 1) :

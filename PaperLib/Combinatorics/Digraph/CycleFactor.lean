@@ -179,11 +179,14 @@ variable {V W : Type*}
 
 @[grind =] theorem sum_adj_inl (D₁ : Digraph V) (D₂ : Digraph W) (u₁ u₂ : V) :
     (D₁.sum D₂).Adj (.inl u₁) (.inl u₂) ↔ D₁.Adj u₁ u₂ := sum_adj_inl_inl D₁ D₂ u₁ u₂
+
 @[grind =] theorem sum_adj_inr (D₁ : Digraph V) (D₂ : Digraph W) (w₁ w₂ : W) :
     (D₁.sum D₂).Adj (.inr w₁) (.inr w₂) ↔ D₂.Adj w₁ w₂ := sum_adj_inr_inr D₁ D₂ w₁ w₂
+
 /-- Absence of left-to-right arcs in `D₁.sum D₂`. -/
 theorem not_sum_adj_inl_inr (D₁ : Digraph V) (D₂ : Digraph W) (u : V) (w : W) :
     ¬ (D₁.sum D₂).Adj (.inl u) (.inr w) := sum_adj_inl_inr D₁ D₂ u w
+
 /-- Absence of right-to-left arcs in `D₁.sum D₂`. -/
 theorem not_sum_adj_inr_inl (D₁ : Digraph V) (D₂ : Digraph W) (w : W) (u : V) :
     ¬ (D₁.sum D₂).Adj (.inr w) (.inl u) := sum_adj_inr_inl D₁ D₂ w u
@@ -200,12 +203,15 @@ theorem not_sum_adj_inr_inl (D₁ : Digraph V) (D₂ : Digraph W) (w : W) (u : V
 sum `Σ i, β i`, with directed arcs occurring only within individual fibers. -/
 def sigma {ι : Type*} {β : ι → Type*} (D : ∀ i, Digraph (β i)) : Digraph (Σ i, β i) where
   Adj x y := ∃ h : x.1 = y.1, (D y.1).Adj (h ▸ x.2) y.2
+
 /-- Definitional unfolding of `Digraph.sigma`. -/
 lemma sigma_def {ι : Type*} {β : ι → Type*} (D : ∀ i, Digraph (β i)) :
     Digraph.sigma D = ⟨fun x y ↦ ∃ h : x.1 = y.1, (D y.1).Adj (h ▸ x.2) y.2⟩ := rfl
+
 @[simp, grind =] theorem sigma_adj_mk_mk {ι : Type*} {β : ι → Type*} (D : ∀ i, Digraph (β i))
     (i : ι) (u v : β i) : (Digraph.sigma D).Adj ⟨i, u⟩ ⟨i, v⟩ ↔ (D i).Adj u v :=
   ⟨fun ⟨heq, h⟩ ↦ by rw [Subsingleton.elim heq rfl] at h; exact h, fun h ↦ ⟨rfl, h⟩⟩
+
 @[simp] theorem not_sigma_adj_of_ne {ι : Type*} {β : ι → Type*} (D : ∀ i, Digraph (β i))
     {i j : ι} (h : i ≠ j) (u : β i) (v : β j) : ¬ (Digraph.sigma D).Adj ⟨i, u⟩ ⟨j, v⟩ :=
   fun ⟨hij, _⟩ ↦ h hij
@@ -237,6 +243,7 @@ theorem isRegularOfDegree_sigma {ι : Type*} [Fintype ι] {β : ι → Type*} [�
     {D : ∀ i, Digraph (β i)} {d : ℕ} (h : ∀ i, (D i).IsRegularOfDegree d) :
     (Digraph.sigma D).IsRegularOfDegree d := by
   rintro ⟨i, v⟩; rw [outDegree_sigma, inDegree_sigma]; exact h i v
+
 @[simp, grind =] theorem isRegularOfDegree_sigma_iff {ι : Type*} [Fintype ι] {β : ι → Type*}
     [∀ i, Fintype (β i)] {D : ∀ i, Digraph (β i)} {d : ℕ} :
     (Digraph.sigma D).IsRegularOfDegree d ↔ ∀ i, (D i).IsRegularOfDegree d :=
@@ -245,15 +252,19 @@ theorem isRegularOfDegree_sigma {ι : Type*} [Fintype ι] {β : ι → Type*} [�
 /-- The disjoint union `k K_d^\circ` of `k` copies of the complete looped digraph on `Fin d`. -/
 def disjointCompleteDigraph (k d : ℕ) : Digraph (Σ _ : Fin k, Fin d) :=
   Digraph.sigma fun _ : Fin k ↦ (⊤ : Digraph (Fin d))
+
 /-- Definitional unfolding of `Digraph.disjointCompleteDigraph`. -/
 lemma disjointCompleteDigraph_def (k d : ℕ) :
     disjointCompleteDigraph k d = Digraph.sigma fun _ : Fin k ↦ (⊤ : Digraph (Fin d)) := rfl
+
 @[simp, grind =] theorem disjointCompleteDigraph_adj_iff (k d : ℕ) (x y : Σ _ : Fin k, Fin d) :
     (disjointCompleteDigraph k d).Adj x y ↔ x.1 = y.1 :=
   ⟨fun ⟨h, _⟩ ↦ h, fun h ↦ ⟨h, trivial⟩⟩
+
 /-- The vertex set of `disjointCompleteDigraph k d` has cardinality `k * d`. -/
 theorem card_disjointCompleteDigraph (k d : ℕ) : Fintype.card (Σ _ : Fin k, Fin d) = k * d := by
   simp
+
 /-- `disjointCompleteDigraph k d` (`k K_d^\circ`) is `d`-regular. -/
 theorem isRegularOfDegree_disjointCompleteDigraph (k d : ℕ) :
     (disjointCompleteDigraph k d).IsRegularOfDegree d :=
@@ -292,8 +303,10 @@ def disjointCompleteDigraphAddIso (k₁ k₂ d : ℕ) :
 
 /-- The number `λ(D)` of self-loops `{v : V | D.Adj v v}` in a digraph `D` (`0` if infinite). -/
 noncomputable def loopCount (D : Digraph V) : ℕ := {v : V | D.Adj v v}.ncard
+
 /-- Definitional unfolding of `Digraph.loopCount`. -/
 lemma loopCount_def (D : Digraph V) : D.loopCount = {v : V | D.Adj v v}.ncard := rfl
+
 /-- Filter cardinality formula for `Digraph.loopCount` under `[DecidableRel D.Adj]`. -/
 theorem loopCount_eq_card_filter [Fintype V] (D : Digraph V) [DecidableRel D.Adj] :
     D.loopCount = #(Finset.univ.filter fun v : V ↦ D.Adj v v) := by
@@ -320,6 +333,7 @@ theorem Iso.loopCount_eq {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
 
 @[simp] theorem loopCount_top [Fintype V] : (⊤ : Digraph V).loopCount = Fintype.card V :=
   loopCount_eq_card_iff.mpr fun _ ↦ trivial
+
 @[simp] theorem loopCount_bot : (⊥ : Digraph V).loopCount = 0 := by
   simp [loopCount_def]
 
@@ -352,11 +366,13 @@ def bipartiteDoubleCover (D : Digraph V) : SimpleGraph (V ⊕ V) where
   Adj | .inl u, .inr v => D.Adj u v | .inr v, .inl u => D.Adj u v | _, _ => False
   symm := ⟨by rintro (u | u) (v | v) h <;> exact h⟩
   loopless := ⟨by rintro (u | u) h <;> exact h⟩
+
 /-- Definitional characterization of adjacency in `D.bipartiteDoubleCover`. -/
 lemma bipartiteDoubleCover_def (D : Digraph V) (x y : V ⊕ V) :
     D.bipartiteDoubleCover.Adj x y ↔
       match x, y with
       | .inl u, .inr v => D.Adj u v | .inr v, .inl u => D.Adj u v | _, _ => False := .rfl
+
 /-- Decidable adjacency instance on `D.bipartiteDoubleCover` induced by `[DecidableRel D.Adj]`. -/
 instance instDecidableRelBipartiteDoubleCoverAdj (D : Digraph V) [DecidableRel D.Adj] :
     DecidableRel D.bipartiteDoubleCover.Adj
@@ -364,12 +380,16 @@ instance instDecidableRelBipartiteDoubleCoverAdj (D : Digraph V) [DecidableRel D
   | .inr v, .inl u => inferInstanceAs (Decidable (D.Adj u v))
   | .inl _, .inl _ => isFalse id
   | .inr _, .inr _ => isFalse id
+
 @[simp, grind =] theorem bipartiteDoubleCover_adj_inl_inr (D : Digraph V) (u v : V) :
     D.bipartiteDoubleCover.Adj (.inl u) (.inr v) ↔ D.Adj u v := .rfl
+
 @[simp, grind =] theorem bipartiteDoubleCover_adj_inr_inl (D : Digraph V) (v u : V) :
     D.bipartiteDoubleCover.Adj (.inr v) (.inl u) ↔ D.Adj u v := .rfl
+
 @[simp] theorem not_bipartiteDoubleCover_adj_inl_inl (D : Digraph V) (u v : V) :
     ¬ D.bipartiteDoubleCover.Adj (.inl u) (.inl v) := id
+
 @[simp] theorem not_bipartiteDoubleCover_adj_inr_inr (D : Digraph V) (u v : V) :
     ¬ D.bipartiteDoubleCover.Adj (.inr u) (.inr v) := id
 
@@ -406,14 +426,18 @@ theorem isBipartiteWith_bipartiteDoubleCover (D : Digraph V) :
 /-- The `Finset` of all cycle-factors (`Digraph.IsOneFactor`) of a finite digraph `D`. -/
 noncomputable def cycleFactors [Fintype V] (D : Digraph V) : Finset (Equiv.Perm V) := by
   classical exact Finset.univ.filter D.IsOneFactor
+
 /-- Definitional characterization of `Digraph.cycleFactors` under decidability. -/
 lemma cycleFactors_def [Fintype V] [DecidableEq V] (D : Digraph V)
     [DecidablePred D.IsOneFactor] : D.cycleFactors = Finset.univ.filter D.IsOneFactor := by
   ext σ; simp [cycleFactors]
+
 @[simp, grind =] theorem mem_cycleFactors_iff [Fintype V] {D : Digraph V} {σ : Equiv.Perm V} :
     σ ∈ D.cycleFactors ↔ D.IsOneFactor σ := by classical simp [cycleFactors]
+
 @[simp] theorem cycleFactors_top [Fintype V] [DecidableEq V] :
     (⊤ : Digraph V).cycleFactors = Finset.univ := by ext σ; simp [isOneFactor_iff]
+
 @[simp] theorem coe_cycleFactors [Fintype V] (D : Digraph V) :
     (D.cycleFactors : Set (Equiv.Perm V)) = {σ : Equiv.Perm V | D.IsOneFactor σ} := by ext σ; simp
 
@@ -433,12 +457,15 @@ noncomputable def Iso.cycleFactorsEquiv [Fintype V] [Fintype W] {D : Digraph V} 
     simp only [Equiv.permCongr_apply, Equiv.symm_symm, φ.toEquiv.symm_apply_apply])
   right_inv τ := Subtype.ext (Equiv.ext fun w ↦ by
     simp only [Equiv.permCongr_apply, Equiv.symm_symm, φ.toEquiv.apply_symm_apply])
+
 @[simp] theorem Iso.coe_cycleFactorsEquiv_apply [Fintype V] [Fintype W] {D : Digraph V}
     {E : Digraph W} (φ : D.Iso E) (σ : D.cycleFactors) :
     (φ.cycleFactorsEquiv σ : Equiv.Perm W) = φ.toEquiv.permCongr σ.1 := rfl
+
 @[simp] theorem Iso.coe_cycleFactorsEquiv_symm_apply [Fintype V] [Fintype W] {D : Digraph V}
     {E : Digraph W} (φ : D.Iso E) (τ : E.cycleFactors) :
     (φ.cycleFactorsEquiv.symm τ : Equiv.Perm V) = φ.toEquiv.symm.permCongr τ.1 := rfl
+
 /-- Digraph isomorphisms preserve the number of cycle-factors. -/
 theorem Iso.card_cycleFactors_eq [Fintype V] [Fintype W] {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) : #D.cycleFactors = #E.cycleFactors := by
@@ -559,6 +586,7 @@ of a digraph `D`. -/
 noncomputable def cycleFactorMeasure (D : Digraph V) [MeasurableSpace (Equiv.Perm V)] :
     Measure (Equiv.Perm V) :=
   ProbabilityTheory.uniformOn {σ : Equiv.Perm V | D.IsOneFactor σ}
+
 /-- Definitional unfolding of `Digraph.cycleFactorMeasure`. -/
 lemma cycleFactorMeasure_def (D : Digraph V) [MeasurableSpace (Equiv.Perm V)] :
     D.cycleFactorMeasure = ProbabilityTheory.uniformOn {σ : Equiv.Perm V | D.IsOneFactor σ} := rfl
@@ -599,6 +627,7 @@ theorem cycleFactorMeasure_real_setOf [Fintype V] (D : Digraph V)
 finite digraph `D` (evaluating to `0` if `D.cycleFactors` is empty). -/
 noncomputable def expectedCycleCount [Fintype V] (D : Digraph V) : ℝ :=
   (∑ σ ∈ D.cycleFactors, (TauCeti.orbitCount σ : ℝ)) / (#D.cycleFactors : ℝ)
+
 /-- Definitional unfolding of `Digraph.expectedCycleCount`. -/
 lemma expectedCycleCount_def [Fintype V] (D : Digraph V) :
     D.expectedCycleCount =
@@ -608,6 +637,7 @@ lemma expectedCycleCount_def [Fintype V] (D : Digraph V) :
 of a finite digraph `D` (evaluating to `0` if `D.cycleFactors` is empty). -/
 noncomputable def expectedFixedPointCount [Fintype V] (D : Digraph V) : ℝ :=
   (∑ σ ∈ D.cycleFactors, (Nat.card (Function.fixedPoints σ) : ℝ)) / (#D.cycleFactors : ℝ)
+
 /-- Definitional unfolding of `Digraph.expectedFixedPointCount`. -/
 lemma expectedFixedPointCount_def [Fintype V] (D : Digraph V) :
     D.expectedFixedPointCount =
@@ -717,9 +747,11 @@ noncomputable def cycleFactorsEquivSum [Fintype V] [Fintype W] (D₁ : Digraph V
     · rcases h : σ.1 (.inr w) with u' | w'
       exacts [(not_sum_adj_inr_inl D₁ D₂ w u' (h ▸ hσ (.inr w))).elim,
         by simp [Equiv.permCongr_apply, Equiv.sumIsRight, h]]
+
 @[simp] theorem coe_cycleFactorsEquivSum_apply [Fintype V] [Fintype W] (D₁ : Digraph V)
     (D₂ : Digraph W) (p : D₁.cycleFactors × D₂.cycleFactors) :
     (cycleFactorsEquivSum D₁ D₂ p : Equiv.Perm (V ⊕ W)) = Equiv.Perm.sumCongr p.1.1 p.2.1 := rfl
+
 /-- The number of cycle-factors of `D₁.sum D₂` is `#D₁.cycleFactors * #D₂.cycleFactors`. -/
 @[simp] theorem card_cycleFactors_sum [Fintype V] [Fintype W] (D₁ : Digraph V) (D₂ : Digraph W) :
     #(D₁.sum D₂).cycleFactors = #D₁.cycleFactors * #D₂.cycleFactors := by
@@ -777,10 +809,12 @@ noncomputable def cycleFactorsEquivSigma {ι : Type*} [Fintype ι] {β : ι → 
         (⟨i, Equiv.sigmaSubtype i ⟨y, hy⟩⟩ : Σ j, β j) = y := by
       rintro ⟨j, v⟩ hy; dsimp only at hy; subst hy; rfl
     exact haux (σ.1 ⟨i, u⟩) (hσ ⟨i, u⟩).1.symm
+
 @[simp] theorem coe_cycleFactorsEquivSigma_apply {ι : Type*} [Fintype ι] {β : ι → Type*}
     [∀ i, Fintype (β i)] (D : ∀ i, Digraph (β i)) (f : ∀ i, (D i).cycleFactors) :
     (cycleFactorsEquivSigma D f : Equiv.Perm (Σ i, β i)) =
       Equiv.Perm.sigmaCongrRight (fun i ↦ (f i).1) := rfl
+
 /-- The number of cycle-factors of `Digraph.sigma D` equals `∏ i, #(D i).cycleFactors`. -/
 @[simp] theorem card_cycleFactors_sigma {ι : Type*} [Fintype ι] {β : ι → Type*}
     [∀ i, Fintype (β i)] (D : ∀ i, Digraph (β i)) :
@@ -843,11 +877,13 @@ section ExtremalConjectures
 /-- The finite set of all `d`-regular digraphs on `Fin n`. -/
 noncomputable def regularDigraphs (n d : ℕ) : Finset (Digraph (Fin n)) := by
   classical exact Finset.univ.filter fun G : Digraph (Fin n) ↦ G.IsRegularOfDegree d
+
 /-- Definitional characterization of `Digraph.regularDigraphs` under decidability. -/
 lemma regularDigraphs_def (n d : ℕ)
     [DecidablePred fun G : Digraph (Fin n) ↦ G.IsRegularOfDegree d] :
     regularDigraphs n d = Finset.univ.filter fun G : Digraph (Fin n) ↦ G.IsRegularOfDegree d := by
   classical ext G; simp [regularDigraphs]
+
 @[simp, grind =] theorem mem_regularDigraphs_iff {n d : ℕ} {G : Digraph (Fin n)} :
     G ∈ regularDigraphs n d ↔ G.IsRegularOfDegree d := by classical simp [regularDigraphs]
 
@@ -886,6 +922,7 @@ noncomputable def maxExpectedCycleCount (d n : ℕ) : ℝ :=
   if h : (regularDigraphs n d).Nonempty then
     ((regularDigraphs n d).image expectedCycleCount).max' (h.image _)
   else 0
+
 /-- Definitional unfolding of `Digraph.maxExpectedCycleCount`. -/
 lemma maxExpectedCycleCount_def (d n : ℕ) :
     maxExpectedCycleCount d n =
@@ -929,6 +966,7 @@ def CDGHMMConjectureAt (d n : ℕ) : Prop :=
     G.expectedCycleCount ≤ (disjointCompleteDigraph (n / d) d).expectedCycleCount ∧
       (G.expectedCycleCount = (disjointCompleteDigraph (n / d) d).expectedCycleCount ↔
         Nonempty (G.Iso (disjointCompleteDigraph (n / d) d)))
+
 /-- Definitional unfolding of `Digraph.CDGHMMConjectureAt`. -/
 lemma cdghmmConjectureAt_def (d n : ℕ) :
     CDGHMMConjectureAt d n =
@@ -936,6 +974,7 @@ lemma cdghmmConjectureAt_def (d n : ℕ) :
         G.expectedCycleCount ≤ (disjointCompleteDigraph (n / d) d).expectedCycleCount ∧
           (G.expectedCycleCount = (disjointCompleteDigraph (n / d) d).expectedCycleCount ↔
             Nonempty (G.Iso (disjointCompleteDigraph (n / d) d)))) := rfl
+
 @[grind =] theorem cdghmmConjectureAt_iff {d n : ℕ} :
     CDGHMMConjectureAt d n ↔
       (d ∣ n → ∀ G : Digraph (Fin n), G.IsRegularOfDegree d →
@@ -1040,11 +1079,13 @@ k * harmonic d * (1 + o(1))` uniformly over all integers `k ≥ 2`. -/
 def AsymptoticCliqueCycleFactorConjecture : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ D₀ : ℕ, ∀ d : ℕ, D₀ ≤ d → ∀ k : ℕ, 2 ≤ k →
     |maxExpectedCycleCount d (k * d) / ((k : ℝ) * (harmonic d : ℝ)) - 1| ≤ ε
+
 /-- Definitional unfolding of `Digraph.AsymptoticCliqueCycleFactorConjecture`. -/
 lemma asymptoticCliqueCycleFactorConjecture_def :
     AsymptoticCliqueCycleFactorConjecture =
       (∀ ε : ℝ, 0 < ε → ∃ D₀ : ℕ, ∀ d : ℕ, D₀ ≤ d → ∀ k : ℕ, 2 ≤ k →
         |maxExpectedCycleCount d (k * d) / ((k : ℝ) * (harmonic d : ℝ)) - 1| ≤ ε) := rfl
+
 @[grind =] theorem asymptoticCliqueCycleFactorConjecture_iff :
     AsymptoticCliqueCycleFactorConjecture ↔
       ∀ ε : ℝ, 0 < ε → ∃ D₀ : ℕ, ∀ d : ℕ, D₀ ≤ d → ∀ k : ℕ, 2 ≤ k →

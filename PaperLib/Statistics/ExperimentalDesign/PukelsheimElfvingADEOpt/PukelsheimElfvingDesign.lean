@@ -94,23 +94,31 @@ variable {ι : Type*}
 def pukelsheimPhiP [Fintype ι] [DecidableEq ι] (p : ℝ) (M : Matrix ι ι ℝ) : ℝ :=
   if p = 0 then M.det ^ ((Fintype.card ι : ℝ)⁻¹)
   else ((Fintype.card ι : ℝ)⁻¹ * (M ^ p).trace) ^ p⁻¹
+
 theorem pukelsheimPhiP_def [Fintype ι] [DecidableEq ι] (p : ℝ) (M : Matrix ι ι ℝ) :
     pukelsheimPhiP p M = if p = 0 then M.det ^ ((Fintype.card ι : ℝ)⁻¹)
       else ((Fintype.card ι : ℝ)⁻¹ * (M ^ p).trace) ^ p⁻¹ := by rfl
+
 theorem pukelsheimPhiP_zero [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℝ) :
     pukelsheimPhiP 0 M = M.det ^ ((Fintype.card ι : ℝ)⁻¹) := by simp [pukelsheimPhiP_def]
+
 theorem pukelsheimPhiP_of_ne_zero [Fintype ι] [DecidableEq ι] {p : ℝ} (hp : p ≠ 0)
     (M : Matrix ι ι ℝ) : pukelsheimPhiP p M = ((Fintype.card ι : ℝ)⁻¹ * (M ^ p).trace) ^ p⁻¹ := by
   simp [pukelsheimPhiP_def, hp]
+
 /-- Minimum Rayleigh quotient (minimum eigenvalue for Hermitian matrices) `minEigenvalue M`. -/
 def minEigenvalue [Fintype ι] (M : Matrix ι ι ℝ) : ℝ :=
   sInf {r : ℝ | ∃ v : ι → ℝ, v ⬝ᵥ v = 1 ∧ r = v ⬝ᵥ (M *ᵥ v)}
+
 theorem minEigenvalue_def [Fintype ι] (M : Matrix ι ι ℝ) :
     minEigenvalue M = sInf {r : ℝ | ∃ v : ι → ℝ, v ⬝ᵥ v = 1 ∧ r = v ⬝ᵥ (M *ᵥ v)} := by rfl
+
 /-- Pukelsheim's `E`-optimality criterion `Φ_{-∞}(M) = minEigenvalue M`. -/
 def pukelsheimPhiE [Fintype ι] (M : Matrix ι ι ℝ) : ℝ := minEigenvalue M
+
 theorem pukelsheimPhiE_def [Fintype ι] (M : Matrix ι ι ℝ) :
     pukelsheimPhiE M = minEigenvalue M := by rfl
+
 theorem pukelsheimPhiE_apply [Fintype ι] (M : Matrix ι ι ℝ) :
     pukelsheimPhiE M = minEigenvalue M := by rfl
 
@@ -126,15 +134,19 @@ private lemma rayleigh_le_of_unit [Fintype ι] (M : Matrix ι ι ℝ) {v : ι �
     (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_))
   rw [abs_mul, abs_mul]; simpa using mul_le_mul (hvi i)
     (mul_le_mul_of_nonneg_left (hvi j) (abs_nonneg _)) (by positivity) zero_le_one
+
 private lemma bddBelow_rayleigh [Fintype ι] (M : Matrix ι ι ℝ) :
     BddBelow {r : ℝ | ∃ v : ι → ℝ, v ⬝ᵥ v = 1 ∧ r = v ⬝ᵥ (M *ᵥ v)} :=
   ⟨-(∑ i : ι, ∑ j : ι, |M i j|), fun _ ⟨_, hv, hr⟩ ↦ hr ▸ rayleigh_le_of_unit M hv⟩
+
 private lemma trace_rpow_eq_sum_eigenvalues [Fintype ι] [DecidableEq ι] {M : Matrix ι ι ℝ}
     (hM : M.PosDef) (p : ℝ) : (M ^ p).trace = ∑ i : ι, (hM.isHermitian.eigenvalues i) ^ p := by
   rw [CFC.rpow_eq_cfc_real hM.posSemidef.nonneg, hM.isHermitian.trace_cfc]; simp
+
 private lemma sum_eigenvalues_rpow_pos [Fintype ι] [DecidableEq ι] [Nonempty ι] {M : Matrix ι ι ℝ}
     (hM : M.PosDef) (p : ℝ) : 0 < ∑ i : ι, (hM.isHermitian.eigenvalues i) ^ p :=
   Finset.sum_pos (fun i _ ↦ Real.rpow_pos_of_pos (hM.eigenvalues_pos i) p) Finset.univ_nonempty
+
 private lemma trace_rpow_pos [Fintype ι] [DecidableEq ι] [Nonempty ι] {M : Matrix ι ι ℝ}
     (hM : M.PosDef) (p : ℝ) : 0 < (M ^ p).trace :=
   (trace_rpow_eq_sum_eigenvalues hM p).symm ▸ sum_eigenvalues_rpow_pos hM p
@@ -147,6 +159,7 @@ theorem pukelsheimPhiP_eq_eigenvalues {p : ℝ} (hp : p ≠ 0) {M : Matrix ι ι
     pukelsheimPhiP p M =
       ((Fintype.card ι : ℝ)⁻¹ * ∑ i : ι, (hM.isHermitian.eigenvalues i) ^ p) ^ p⁻¹ := by
   rw [pukelsheimPhiP_of_ne_zero hp, trace_rpow_eq_sum_eigenvalues hM p]
+
 /-- On a nonempty finite index type, `pukelsheimPhiP p M` is strictly positive for positive-definite
 `M` and all `p : ℝ`. -/
 theorem pukelsheimPhiP_pos [Nonempty ι] (p : ℝ) {M : Matrix ι ι ℝ} (hM : M.PosDef) :
@@ -156,6 +169,7 @@ theorem pukelsheimPhiP_pos [Nonempty ι] (p : ℝ) {M : Matrix ι ι ℝ} (hM : 
   · rw [pukelsheimPhiP_of_ne_zero hp]
     exact Real.rpow_pos_of_pos (mul_pos (inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos))
       (trace_rpow_pos hM p)) _
+
 /-- Positive homogeneity of degree `1`: `Φ_p(c • M) = c * Φ_p(M)` for `c > 0` and `M.PosDef`. -/
 theorem pukelsheimPhiP_smul [Nonempty ι] (p : ℝ) {M : Matrix ι ι ℝ} (hM : M.PosDef)
     {c : ℝ} (hc : 0 < c) : pukelsheimPhiP p (c • M) = c * pukelsheimPhiP p M := by
@@ -172,16 +186,19 @@ theorem pukelsheimPhiP_smul [Nonempty ι] (p : ℝ) {M : Matrix ι ι ℝ} (hM :
         c ^ p * ((Fintype.card ι : ℝ)⁻¹ * (M ^ p).trace) by ring,
       Real.mul_rpow (Real.rpow_nonneg hc.le p) htr, ← Real.rpow_mul hc.le,
       mul_inv_cancel₀ hp, Real.rpow_one]
+
 /-- Normalization at the identity matrix: `Φ_p(1) = 1` for `[Nonempty ι]` and all `p : ℝ`. -/
 theorem pukelsheimPhiP_one [Nonempty ι] (p : ℝ) : pukelsheimPhiP p (1 : Matrix ι ι ℝ) = 1 := by
   by_cases hp : p = 0
   · subst hp; simp [pukelsheimPhiP_zero]
   · rw [pukelsheimPhiP_of_ne_zero hp, CFC.one_rpow, Matrix.trace_one,
       inv_mul_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero), Real.one_rpow]
+
 /-- Exact specialization at `p = 1` (`T`-optimality): `Φ_1(M) = |ι|⁻¹ * M.trace` for `M ≥ 0`. -/
 theorem pukelsheimPhiP_one_eq_trace {M : Matrix ι ι ℝ} (hM : M.PosSemidef) :
     pukelsheimPhiP 1 M = (Fintype.card ι : ℝ)⁻¹ * M.trace := by
   rw [pukelsheimPhiP_of_ne_zero one_ne_zero, inv_one, Real.rpow_one, CFC.rpow_one M hM.nonneg]
+
 /-- Exact specialization at `p = -1` (`A`-optimality): `Φ_{-1}(M) = (|ι|⁻¹ * M⁻¹.trace)⁻¹`
 for positive-definite `M`. -/
 theorem pukelsheimPhiP_neg_one_eq_trace_inv {M : Matrix ι ι ℝ} (hM : M.PosDef) :
@@ -195,6 +212,7 @@ section MinEigenvalueAndLoewner
 for any unit vector `v` (`v ⬝ᵥ v = 1`). -/
 theorem minEigenvalue_le_dotProduct [Fintype ι] (M : Matrix ι ι ℝ) {v : ι → ℝ} (hv : v ⬝ᵥ v = 1) :
     minEigenvalue M ≤ v ⬝ᵥ (M *ᵥ v) := csInf_le (bddBelow_rayleigh M) ⟨v, hv, rfl⟩
+
 /-- On a nonempty finite index type, `minEigenvalue M` equals the last sorted eigenvalue
 `hM.eigenvalues₀ ⟨Fintype.card ι - 1, _⟩` for every Hermitian matrix `M`. -/
 theorem minEigenvalue_eq_eigenvalues₀_last [Fintype ι] [DecidableEq ι] [Nonempty ι]
@@ -220,6 +238,7 @@ theorem minEigenvalue_eq_eigenvalues₀_last [Fintype ι] [DecidableEq ι] [None
   subst hveq; let x : EuclideanSpace ℝ ι := WithLp.toLp 2 v
   have hlow := hM.eigenvalues₀_last_mul_norm_sq_le_inner_toEuclideanLin x
   rwa [← hdot_norm x, show x.ofLp = v from rfl, hv, mul_one, hinner x] at hlow
+
 /-- `minEigenvalue M` equals `⨅ i : ι, hM.eigenvalues i` for Hermitian `M` on `[Nonempty ι]`. -/
 theorem minEigenvalue_eq_ciInf_eigenvalues [Fintype ι] [DecidableEq ι] [Nonempty ι]
     {M : Matrix ι ι ℝ} (hM : M.IsHermitian) : minEigenvalue M = ⨅ i : ι, hM.eigenvalues i := by
@@ -231,12 +250,14 @@ theorem minEigenvalue_eq_ciInf_eigenvalues [Fintype ι] [DecidableEq ι] [Nonemp
     exact hM.eigenvalues₀_antitone (by rw [Fin.le_def]; dsimp [idxMin]; omega)
   · rw [← hM.eigenvalues_apply_equivOfCardEq idxMin]
     exact ciInf_le (Set.Finite.bddBelow (Set.finite_range _)) (e idxMin)
+
 /-- Positivity of `minEigenvalue` (and `pukelsheimPhiE`) on positive-definite matrices. -/
 theorem minEigenvalue_pos_of_posDef [Fintype ι] [Nonempty ι] {M : Matrix ι ι ℝ} (hM : M.PosDef) :
     0 < minEigenvalue M := by
   classical
   rw [minEigenvalue_eq_eigenvalues₀_last hM.isHermitian,
     ← hM.isHermitian.eigenvalues_apply_equivOfCardEq]; exact hM.eigenvalues_pos _
+
 /-- Positive homogeneity of `minEigenvalue`: `minEigenvalue (c • M) = c * minEigenvalue M`
 for `c > 0`. -/
 theorem minEigenvalue_smul [Fintype ι] {M : Matrix ι ι ℝ} {c : ℝ} (hc : 0 < c) :
@@ -257,6 +278,7 @@ theorem minEigenvalue_smul [Fintype ι] {M : Matrix ι ι ℝ} {c : ℝ} (hc : 0
           rintro ⟨v, hv, _⟩; simp [dotProduct] at hv,
       Set.image_empty, Real.sInf_empty, mul_zero]
   | inr _ => exact (Real.sInf_smul_of_nonneg hc.le _).symm ▸ by simp [smul_eq_mul]
+
 /-- Normalization of `minEigenvalue` at the identity matrix. -/
 theorem minEigenvalue_one [Fintype ι] [DecidableEq ι] [Nonempty ι] :
     minEigenvalue (1 : Matrix ι ι ℝ) = 1 := by
@@ -269,6 +291,7 @@ theorem minEigenvalue_one [Fintype ι] [DecidableEq ι] [Nonempty ι] :
       simpa [dotProduct, Real.norm_eq_abs, sq_abs, ← pow_two] using hsq.symm
     simpa [Matrix.one_mulVec, RCLike.re_to_real, star_trivial, hdot] using h1.eigenvalues_eq i]
   exact ciInf_const
+
 private lemma eigenvalues₀_le_of_le [Fintype ι] [DecidableEq ι] {A B : Matrix ι ι ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (hAB : A ≤ B) (k : Fin (Fintype.card ι)) :
     hA.eigenvalues₀ k ≤ hB.eigenvalues₀ k := by
@@ -283,6 +306,7 @@ private lemma eigenvalues₀_le_of_le [Fintype ι] [DecidableEq ι] {A B : Matri
   simpa only [Matrix.IsHermitian.eigenvalues₀] using (Matrix.isSymmetric_toEuclideanLin_iff.mpr
     hA).eigenvalue_mono (Matrix.isSymmetric_toEuclideanLin_iff.mpr hB)
     (finrank_euclideanSpace (𝕜 := ℝ) (ι := ι)) hle k
+
 /-- Lower spectral bound: `minEigenvalue M ≤ pukelsheimPhiP p M` for all `p : ℝ` and positive
 definite `M` on `[Nonempty ι]`. -/
 theorem minEigenvalue_le_pukelsheimPhiP [Fintype ι] [DecidableEq ι] [Nonempty ι] (p : ℝ)
@@ -318,6 +342,7 @@ theorem minEigenvalue_le_pukelsheimPhiP [Fintype ι] [DecidableEq ι] [Nonempty 
           Real.rpow_le_rpow hμ_pos.le (hμ_le i) hp.le) (inv_nonneg.mpr hcard.le))
     exact (hrpow_id p hp.ne').symm.trans_le
       (Real.rpow_le_rpow (Real.rpow_nonneg hμ_pos.le p) havg_ge (inv_nonneg.mpr hp.le))
+
 /-- **Loewner monotonicity of `pukelsheimPhiP`**: for every `p : ℝ` and positive-definite `A ≤ B`,
 `Φ_p(A) ≤ Φ_p(B)`. -/
 theorem pukelsheimPhiP_mono [Fintype ι] [DecidableEq ι] [Nonempty ι] (p : ℝ) {A B : Matrix ι ι ℝ}
@@ -359,6 +384,7 @@ theorem pukelsheimPhiP_mono [Fintype ι] [DecidableEq ι] [Nonempty ι] (p : ℝ
       (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k _ ↦
         Real.rpow_le_rpow (heig_pos hA k).le (heig k) hp.le) (inv_nonneg.mpr hcard.le))
       (inv_nonneg.mpr hp.le)
+
 /-- **Loewner monotonicity of `pukelsheimPhiE`**: if `A ≤ B`, then
 `pukelsheimPhiE A ≤ pukelsheimPhiE B`. -/
 theorem pukelsheimPhiE_mono [Fintype ι] [Nonempty ι] {A B : Matrix ι ι ℝ} (hAB : A ≤ B) :
@@ -414,6 +440,7 @@ theorem pukelsheimPhiP_tendsto_zero {M : Matrix ι ι ℝ} (hM : M.PosDef) :
       (hg_eq.symm ▸ mul_pos (inv_pos.mpr hd) (sum_eigenvalues_rpow_pos hM p)), mul_comm]
   rw [← nhdsNE_sup_pure (0 : ℝ), tendsto_sup]
   exact ⟨hexp.congr' hcongr, tendsto_pure_left.mpr fun _ h ↦ mem_of_mem_nhds h⟩
+
 /-- **Limit `p → -∞`**: `pukelsheimPhiP p M → pukelsheimPhiE M` as `p → -∞` (`atBot`) for
 positive-definite `M`. -/
 theorem pukelsheimPhiP_tendsto_atBot {M : Matrix ι ι ℝ} (hM : M.PosDef) :
@@ -510,6 +537,7 @@ private lemma trace_cfc_convexOn_of_convexOn [Fintype ι] [DecidableEq ι] {g : 
         congr 1 <;> refine Finset.sum_congr rfl fun i _ ↦ ?_ <;>
           first | rw [u.sum_sq_norm_inner_left (v i), v.norm_eq_one i, one_pow, one_mul]
                 | rw [u.sum_sq_norm_inner_left (w i), w.norm_eq_one i, one_pow, one_mul]
+
 private lemma convexOn_rpow_Ioi_of_neg {p : ℝ} (hp : p < 0) :
     ConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun x : ℝ ↦ x ^ p) := by
   have hneg_log : ConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun x : ℝ ↦ (-p) * (-Real.log x)) :=
@@ -525,10 +553,12 @@ private lemma convexOn_rpow_Ioi_of_neg {p : ℝ} (hp : p < 0) :
   exact (Real.exp_le_exp.mpr (by
     simpa [smul_eq_mul, mul_comm p] using hneg_log.2 hx hy ha hb hab)).trans
     (by simpa [smul_eq_mul, mul_comm p] using hcv)
+
 private lemma trace_rpow_convexOn_of_neg [Fintype ι] [DecidableEq ι] {p : ℝ} (hp : p < 0) :
     ConvexOn ℝ {M : Matrix ι ι ℝ | M.PosDef} (fun M ↦ (M ^ p).trace) :=
   (trace_cfc_convexOn_of_convexOn (convexOn_rpow_Ioi_of_neg hp)).congr fun M hM ↦ by
     dsimp only; rw [CFC.rpow_eq_cfc_real hM.posSemidef.nonneg]
+
 private lemma trace_rpow_concaveOn_of_mem_Ioc [Fintype ι] [DecidableEq ι] {p : ℝ} (hp : 0 < p)
     (hp1 : p ≤ 1) : ConcaveOn ℝ {M : Matrix ι ι ℝ | M.PosDef} (fun M ↦ (M ^ p).trace) := by
   have hconc := (Real.concaveOn_rpow hp.le hp1).subset Set.Ioi_subset_Ici_self (convex_Ioi 0)
@@ -537,6 +567,7 @@ private lemma trace_rpow_concaveOn_of_mem_Ioc [Fintype ι] [DecidableEq ι] {p :
   rw [show cfc (-fun x : ℝ ↦ x ^ p) M = -cfc (fun x : ℝ ↦ x ^ p) M by
     simpa [Pi.neg_def] using cfc_neg (fun x : ℝ ↦ x ^ p) M, Matrix.trace_neg, neg_neg,
     ← CFC.rpow_eq_cfc_real hM.posSemidef.nonneg]
+
 private lemma concaveOn_of_pos_homog_convex_superlevel {Φ : Matrix ι ι ℝ → ℝ}
     (hpos : ∀ M : Matrix ι ι ℝ, M.PosDef → 0 < Φ M)
     (hhom : ∀ (c : ℝ) (M : Matrix ι ι ℝ), 0 < c → M.PosDef → Φ (c • M) = c * Φ M)
@@ -563,6 +594,7 @@ private lemma concaveOn_of_pos_homog_convex_superlevel {Φ : Matrix ι ι ℝ �
   have hge := (hcomb_eq ▸ hcomb_mem).2
   rw [hhom w⁻¹ (a • A + b • B) (inv_pos.mpr hw) hAB_pos, inv_mul_eq_div, one_le_div hw] at hge
   simpa only [smul_eq_mul, w, u, v] using hge
+
 /-- **Pukelsheim's Matrix Mean Concavity Theorem**: for every `p ≤ 1` (covering `p < 0`, `p = 0`,
 and `0 < p ≤ 1`), `pukelsheimPhiP p` is concave on the positive-definite cone `{M | M.PosDef}`. -/
 theorem pukelsheimPhiP_informationMean_concavity [Fintype ι] [DecidableEq ι] {p : ℝ} (hp : p ≤ 1) :
@@ -615,6 +647,7 @@ theorem pukelsheimPhiP_informationMean_concavity [Fintype ι] [DecidableEq ι] {
             add_le_add (mul_le_mul_of_nonneg_left hA.2 ha) (mul_le_mul_of_nonneg_left hB.2 hb)
         _ ≤ ((a • A + b • B) ^ p).trace :=
             (trace_rpow_concaveOn_of_mem_Ioc (ι := ι) hp0 hp).2 hA.1 hB.1 ha hb hab
+
 /-- Concavity of `pukelsheimPhiE` (`minEigenvalue`) on all real `ι × ι` matrices. -/
 theorem pukelsheimPhiE_concavity [Fintype ι] [Nonempty ι] :
     ConcaveOn ℝ Set.univ (pukelsheimPhiE : Matrix ι ι ℝ → ℝ) := by
@@ -639,14 +672,17 @@ def IsPhiPOptimal [Fintype ι] [DecidableEq ι] (p : ℝ) (f : X → ι → ℝ)
   (infoMatrix f ξ_star).PosDef ∧
     ∀ ξ : DiscreteDesign X, (infoMatrix f ξ).PosDef →
       pukelsheimPhiP p (infoMatrix f ξ) ≤ pukelsheimPhiP p (infoMatrix f ξ_star)
+
 theorem isPhiPOptimal_def [Fintype ι] [DecidableEq ι] (p : ℝ) (f : X → ι → ℝ)
     (ξ_star : DiscreteDesign X) : IsPhiPOptimal p f ξ_star ↔ (infoMatrix f ξ_star).PosDef ∧
       ∀ ξ : DiscreteDesign X, (infoMatrix f ξ).PosDef →
         pukelsheimPhiP p (infoMatrix f ξ) ≤ pukelsheimPhiP p (infoMatrix f ξ_star) := by rfl
+
 theorem isPhiPOptimal_iff [Fintype ι] [DecidableEq ι] (p : ℝ) (f : X → ι → ℝ)
     (ξ_star : DiscreteDesign X) : IsPhiPOptimal p f ξ_star ↔ (infoMatrix f ξ_star).PosDef ∧
       ∀ ξ : DiscreteDesign X, (infoMatrix f ξ).PosDef →
         pukelsheimPhiP p (infoMatrix f ξ) ≤ pukelsheimPhiP p (infoMatrix f ξ_star) := by rfl
+
 /-- **Carathéodory support reduction for `Φ_p`-optimal designs**: every `Φ_p`-optimal design
 `ξ_star` admits an equivalent `Φ_p`-optimal sub-design `ξ'` supported in `ξ_star.support` with
 `infoMatrix f ξ' = infoMatrix f ξ_star` and at most `|ι| * (|ι| + 1) / 2 + 1` support points. -/
@@ -667,13 +703,18 @@ variable {X ι : Type*}
 `f : X → ι → ℝ`. -/
 def elfvingSet (f : X → ι → ℝ) : Set (ι → ℝ) :=
   convexHull ℝ (Set.range f ∪ Set.range (fun x ↦ -f x))
+
 theorem elfvingSet_def (f : X → ι → ℝ) :
     elfvingSet f = convexHull ℝ (Set.range f ∪ Set.range (fun x ↦ -f x)) := by rfl
+
 theorem mem_elfvingSet_of_mem (f : X → ι → ℝ) (x : X) : f x ∈ elfvingSet f :=
   subset_convexHull ℝ _ (Or.inl ⟨x, rfl⟩)
+
 theorem neg_mem_elfvingSet_of_mem (f : X → ι → ℝ) (x : X) : -f x ∈ elfvingSet f :=
   subset_convexHull ℝ _ (Or.inr ⟨x, rfl⟩)
+
 theorem convex_elfvingSet (f : X → ι → ℝ) : Convex ℝ (elfvingSet f) := convex_convexHull ℝ _
+
 theorem neg_mem_elfvingSet (f : X → ι → ℝ) {v : ι → ℝ} (hv : v ∈ elfvingSet f) :
     -v ∈ elfvingSet f := by
   have hconv : Convex ℝ {w : ι → ℝ | -w ∈ elfvingSet f} := fun u hu w hw a b ha hb hab ↦ by
@@ -683,10 +724,12 @@ theorem neg_mem_elfvingSet (f : X → ι → ℝ) {v : ι → ℝ} (hv : v ∈ e
   rintro _ (⟨x, rfl⟩ | ⟨x, rfl⟩)
   · exact neg_mem_elfvingSet_of_mem f x
   · dsimp only [Set.mem_ofPred_eq]; rw [neg_neg]; exact mem_elfvingSet_of_mem f x
+
 theorem zero_mem_elfvingSet [Nonempty X] (f : X → ι → ℝ) : (0 : ι → ℝ) ∈ elfvingSet f := by
   obtain ⟨x₀⟩ := ‹Nonempty X›
   simpa [smul_neg] using (convex_elfvingSet f) (mem_elfvingSet_of_mem f x₀)
     (neg_mem_elfvingSet_of_mem f x₀) (by norm_num) (by norm_num) (by norm_num : (1/2 : ℝ) + 1/2 = 1)
+
 theorem balanced_elfvingSet [Nonempty X] (f : X → ι → ℝ) : Balanced ℝ (elfvingSet f) := by
   rintro a ha _ ⟨y, hy, rfl⟩; rw [Real.norm_eq_abs, abs_le] at ha
   by_cases ha0 : 0 ≤ a
@@ -695,9 +738,11 @@ theorem balanced_elfvingSet [Nonempty X] (f : X → ι → ℝ) : Balanced ℝ (
       (convex_elfvingSet f).smul_mem_of_zero_mem (zero_mem_elfvingSet f)
         (neg_mem_elfvingSet f hy) ⟨by linarith, by linarith⟩
     simpa [neg_smul, smul_neg] using hmem
+
 theorem isCompact_elfvingSet [TopologicalSpace X] [CompactSpace X] [Finite ι] (f : X → ι → ℝ)
     (hf : Continuous f) : IsCompact (elfvingSet f) :=
   ((isCompact_range hf).union (isCompact_range hf.neg)).convexHull
+
 theorem elfvingSet_mem_nhds_zero [Nonempty X] [Finite ι] (f : X → ι → ℝ)
     (hspan : Submodule.span ℝ (Set.range f) = ⊤) : elfvingSet f ∈ 𝓝 (0 : ι → ℝ) := by
   classical
@@ -728,9 +773,11 @@ theorem elfvingSet_mem_nhds_zero [Nonempty X] [Finite ι] (f : X → ι → ℝ)
     (by rw [Fintype.sum_option]; dsimp [w, L]; simp [Module.Basis.coord_apply]) ?_
   rintro (_ | k) _ <;> [exact zero_mem_elfvingSet f;
     (dsimp [pts]; split_ifs <;> [exact hb_mem k; exact neg_mem_elfvingSet f (hb_mem k)])]
+
 theorem absorbent_elfvingSet [Nonempty X] [Finite ι] (f : X → ι → ℝ)
     (hspan : Submodule.span ℝ (Set.range f) = ⊤) : Absorbent ℝ (elfvingSet f) :=
   absorbent_nhds_zero (elfvingSet_mem_nhds_zero f hspan)
+
 /-- A discrete design `ξ_star` is `c`-optimal for `f : X → ι → ℝ` and `c : ι → ℝ` if there
 exists `w_star` with `infoMatrix f ξ_star *ᵥ w_star = c` minimizing the estimable variance
 `w ⬝ᵥ (infoMatrix f ξ *ᵥ w)` over all discrete designs `ξ` and vectors `w` with
@@ -739,20 +786,24 @@ def IsCOptimalDesign [Fintype ι] (c : ι → ℝ) (f : X → ι → ℝ) (ξ_st
   ∃ w_star : ι → ℝ, infoMatrix f ξ_star *ᵥ w_star = c ∧
     ∀ (ξ : DiscreteDesign X) (w : ι → ℝ), infoMatrix f ξ *ᵥ w = c →
       w_star ⬝ᵥ (infoMatrix f ξ_star *ᵥ w_star) ≤ w ⬝ᵥ (infoMatrix f ξ *ᵥ w)
+
 theorem isCOptimalDesign_def [Fintype ι] (c : ι → ℝ) (f : X → ι → ℝ) (ξ_star : DiscreteDesign X) :
     IsCOptimalDesign c f ξ_star ↔
       ∃ w_star : ι → ℝ, infoMatrix f ξ_star *ᵥ w_star = c ∧
         ∀ (ξ : DiscreteDesign X) (w : ι → ℝ), infoMatrix f ξ *ᵥ w = c →
           w_star ⬝ᵥ (infoMatrix f ξ_star *ᵥ w_star) ≤ w ⬝ᵥ (infoMatrix f ξ *ᵥ w) := by rfl
+
 theorem isCOptimalDesign_iff [Fintype ι] (c : ι → ℝ) (f : X → ι → ℝ) (ξ_star : DiscreteDesign X) :
     IsCOptimalDesign c f ξ_star ↔
       ∃ w_star : ι → ℝ, infoMatrix f ξ_star *ᵥ w_star = c ∧
         ∀ (ξ : DiscreteDesign X) (w : ι → ℝ), infoMatrix f ξ *ᵥ w = c →
           w_star ⬝ᵥ (infoMatrix f ξ_star *ᵥ w_star) ≤ w ⬝ᵥ (infoMatrix f ξ *ᵥ w) := by rfl
+
 private lemma mulVec_inv_mulVec_eq [Fintype ι] [DecidableEq ι] {M : Matrix ι ι ℝ} (hM : M.PosDef)
     (c : ι → ℝ) : M *ᵥ (M⁻¹ *ᵥ c) = c := by
   rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hM.det_pos.ne'),
     Matrix.one_mulVec]
+
 /-- When `infoMatrix f ξ_star` is positive definite, `IsCOptimalDesign c f ξ_star` implies local
 `c`-optimality `cᵀ M(ξ_star)⁻¹ c ≤ cᵀ M(ξ)⁻¹ c` over all positive-definite designs `ξ`. -/
 theorem IsCOptimalDesign.c_dotProduct_inv_le [Fintype ι] [DecidableEq ι] {c : ι → ℝ}
@@ -768,6 +819,7 @@ theorem IsCOptimalDesign.c_dotProduct_inv_le [Fintype ι] [DecidableEq ι] {c : 
     rw [hw_star, hw_eq, dotProduct_comm]
   have hmul := mulVec_inv_mulVec_eq hpos c
   simpa only [h1, hmul, dotProduct_comm] using hmin ξ ((infoMatrix f ξ)⁻¹ *ᵥ c) hmul
+
 /-- Any dual vector `h` satisfying `|h ⬝ᵥ f x| ≤ 1` for all `x` satisfies `|h ⬝ᵥ v| ≤ 1` on the
 entire Elfving set `elfvingSet f`. -/
 theorem abs_dotProduct_le_one_of_mem_elfvingSet [Fintype ι] {f : X → ι → ℝ} {h : ι → ℝ}
@@ -779,6 +831,7 @@ theorem abs_dotProduct_le_one_of_mem_elfvingSet [Fintype ι] {f : X → ι → �
     rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]; nlinarith
   refine convexHull_min ?_ hconv hv
   rintro _ (⟨x, rfl⟩ | ⟨x, rfl⟩) <;> [exact hh x; simpa [dotProduct_neg, abs_neg] using hh x]
+
 /-- **Weak duality for Elfving's gauge**: for any discrete design `ξ` and any `w` with
 `infoMatrix f ξ *ᵥ w = c`, `(gauge (elfvingSet f) c) ^ 2 ≤ w ⬝ᵥ (infoMatrix f ξ *ᵥ w)`. -/
 theorem gauge_elfvingSet_sq_le_quadForm [Fintype ι] (f : X → ι → ℝ) {c w : ι → ℝ}
@@ -824,6 +877,7 @@ theorem gauge_elfvingSet_sq_le_quadForm [Fintype ι] (f : X → ι → ℝ) {c w
           rw [mul_pow, Real.sq_sqrt (ξ.apply_nonneg x), sq_abs],
       one_mul] at hcs
     exact (pow_le_pow_left₀ (gauge_nonneg _) hgauge_le 2).trans hcs
+
 /-- **Weak duality corollary for positive-definite designs**: if `(infoMatrix f ξ).PosDef`, then
 `(gauge (elfvingSet f) c) ^ 2 ≤ c ⬝ᵥ ((infoMatrix f ξ)⁻¹ *ᵥ c)`. -/
 theorem gauge_elfvingSet_sq_le_inv_quadForm [Fintype ι] [DecidableEq ι] (f : X → ι → ℝ)
@@ -831,6 +885,7 @@ theorem gauge_elfvingSet_sq_le_inv_quadForm [Fintype ι] [DecidableEq ι] (f : X
     (gauge (elfvingSet f) c) ^ 2 ≤ c ⬝ᵥ ((infoMatrix f ξ)⁻¹ *ᵥ c) := by
   have hmul := mulVec_inv_mulVec_eq hpos c
   simpa only [hmul, dotProduct_comm] using gauge_elfvingSet_sq_le_quadForm f hmul
+
 private lemma polar_face_match [Fintype ι] {f : X → ι → ℝ} {h u : ι → ℝ}
     (hh_bound : ∀ x : X, |h ⬝ᵥ f x| ≤ 1) (hh_u : h ⬝ᵥ u = 1)
     {κ : Type*} [Fintype κ] {p : κ → ℝ} {z : κ → ι → ℝ}
@@ -849,6 +904,7 @@ private lemma polar_face_match [Fintype ι] {f : X → ι → ℝ} {h u : ι →
       _ = 1 - h ⬝ᵥ u := by rw [hp1, ← hdot, hz_eq]
       _ = 0 := by rw [hh_u, sub_self]
   exact (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ hterm_nn j).mp hsum0 k (Finset.mem_univ k)
+
 private lemma realization_of_polar_face [Fintype ι] (f : X → ι → ℝ) {c h : ι → ℝ} {ρ : ℝ}
     (hρ_pos : 0 < ρ) (hh_bound : ∀ x : X, |h ⬝ᵥ f x| ≤ 1) (hh_c : h ⬝ᵥ c = ρ)
     {κ : Type*} [Fintype κ] (p : κ → ℝ) (z : κ → ι → ℝ) (hp0 : ∀ k : κ, 0 ≤ p k)
@@ -890,6 +946,7 @@ private lemma realization_of_polar_face [Fintype ι] (f : X → ι → ℝ) {c h
     exact Finset.mem_image.mpr ⟨k, Finset.mem_univ k, hyx.symm⟩).trans
       (Finset.card_image_le.trans (by simp))
   exact ⟨ξ, hξw, by rw [hξw, smul_dotProduct, smul_eq_mul, hh_c, sq], hsupp⟩
+
 private lemma gauge_elfvingSet_pos_and_unit_mem [TopologicalSpace X] [CompactSpace X] [Nonempty X]
     [Finite ι] {f : X → ι → ℝ} (hf : Continuous f)
     (hspan : Submodule.span ℝ (Set.range f) = ⊤) {c : ι → ℝ} (hc_ne : c ≠ 0) :
@@ -905,6 +962,7 @@ private lemma gauge_elfvingSet_pos_and_unit_mem [TopologicalSpace X] [CompactSpa
     (gauge_le_one_iff_mem_closure (convex_elfvingSet f) (elfvingSet_mem_nhds_zero f hspan)).mp
       hu_g.le
   exact ⟨hρ_pos, hu_g, (isCompact_elfvingSet f hf).isClosed.closure_subset hu_cl⟩
+
 /-- **Elfving's `c`-Optimality Theorem (Polar Norm and Boundary Attainment)**:
 on a nonempty compact design space `X` with continuous spanning regression map `f : X → ι → ℝ`
 and target vector `c : ι → ℝ`:
@@ -998,6 +1056,7 @@ theorem elfvingTheorem_cOptimalDesign_polarNormBoundary [TopologicalSpace X] [Co
     refine ⟨⟨hsSup_eq, ⟨h, hh_bound, hh_c⟩⟩, ⟨ξ, ρ • h, hξw, hvar⟩,
       ⟨ξ, ρ • h, hξw, hvar.symm⟩, fun v ⟨ξ', w', hw', hveq⟩ ↦ ?_⟩
     simpa [hveq] using gauge_elfvingSet_sq_le_quadForm f hw'
+
 /-- Existence of a `c`-optimal discrete design on compact spanning regression models. -/
 theorem exists_isCOptimalDesign_of_compact [TopologicalSpace X] [CompactSpace X] [Nonempty X]
     [Fintype ι] (f : X → ι → ℝ) (hf : Continuous f)
@@ -1006,6 +1065,7 @@ theorem exists_isCOptimalDesign_of_compact [TopologicalSpace X] [CompactSpace X]
   obtain ⟨_, ⟨ξ, w, hξw, hvar⟩, _, hmin⟩ :=
     elfvingTheorem_cOptimalDesign_polarNormBoundary f hf hspan c
   exact ⟨ξ, w, hξw, fun ξ' w' hξw' ↦ hvar ▸ hmin ⟨ξ', w', hξw', rfl⟩⟩
+
 /-- **Carathéodory support bound for Elfving `c`-optimal designs**: on compact spanning models
 with `[Nonempty ι]`, there exists a `c`-optimal discrete design supported on at most
 `Fintype.card ι` points. -/
@@ -1088,10 +1148,12 @@ private lemma line_hasDerivAt [Finite ι] (M₀ M : Matrix ι ι ℝ) :
   rw [show (fun t : ℝ ↦ (1 - t) • M₀ + t • M) = fun t ↦ M₀ + t • (M - M₀) by ext t i j; simp; ring]
   exact HasDerivAt.const_add M₀
     (by simpa only [one_smul, id_eq] using (hasDerivAt_id (0 : ℝ)).smul_const (M - M₀))
+
 private lemma inv_mulVec_of_mulVec [Fintype ι] [DecidableEq ι] {M : Matrix ι ι ℝ} (hM : M.PosDef)
     {w c : ι → ℝ} (hw : M *ᵥ w = c) : M⁻¹ *ᵥ c = w := by
   rw [← hw, Matrix.mulVec_mulVec,
     Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hM.det_pos.ne'), Matrix.one_mulVec]
+
 /-- **Whittle's General Equivalence Theorem (Fréchet directional derivative form)**: for any
 concave criterion `Φ` on `{M : Matrix ι ι ℝ | M.PosDef}` differentiable at `infoMatrix f ξ_star`
 with `(infoMatrix f ξ_star).PosDef`, global optimality of `ξ_star`, nonpositivity of the Fréchet
@@ -1158,6 +1220,7 @@ theorem generalEquivalence_frechetDirectional_optimal [Finite ι]
           le_div_iff₀ ht.1] at hcv ⊢; linarith
       linarith [h2 ξ]
   exact ⟨⟨h12, h21⟩, ⟨h23, h32⟩, ⟨fun h1 ↦ h23 (h12 h1), fun h3 ↦ h21 (h32 h3)⟩⟩
+
 /-- **`D`-optimality equivalence corollary** derived from
 `generalEquivalence_frechetDirectional_optimal` for `Φ(M) = Real.log M.det`. -/
 theorem dOptimality_equivalence_of_generalEquivalence [Fintype ι] [DecidableEq ι]
@@ -1171,6 +1234,7 @@ theorem dOptimality_equivalence_of_generalEquivalence [Fintype ι] [DecidableEq 
       rw [Matrix.fderiv_log_det_apply_of_posDef hpos_star,
         Matrix.trace_inv_mul_sub_self hpos_star.det_pos.ne',
         ProbabilityTheory.trace_mul_elemInfoMatrix, sub_nonpos])
+
 private lemma differentiableAt_neg_trace_inv [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (hA : A.PosDef) :
     DifferentiableAt ℝ (fun M : Matrix ι ι ℝ ↦ -M⁻¹.trace) A := by
@@ -1198,6 +1262,7 @@ private lemma differentiableAt_neg_trace_inv [Fintype ι] [DecidableEq ι]
     congr 2; rw [Matrix.trace]
     exact Finset.sum_congr rfl fun i _ ↦ by simpa [Matrix.diag] using Matrix.adjugate_apply M i i
   exact ((hdetA.inv hA.det_pos.ne').mul hdiff_adj.differentiableAt).neg.congr_of_eventuallyEq heq
+
 /-- **`A`-optimality equivalence corollary** derived from
 `generalEquivalence_frechetDirectional_optimal` for `Φ(M) = -M⁻¹.trace` (and matching
 `IsLocallyAOptimal`). -/
@@ -1237,6 +1302,7 @@ theorem aOptimality_equivalence_of_generalEquivalence [Fintype ι] [DecidableEq 
         (M₀⁻¹ * (elemInfoMatrix (f x) - M₀) * M₀⁻¹).trace := by convert hfd
     rw [hfd', htr, sub_nonpos]
   exact ⟨(isLocallyAOptimal_iff f ξ_star).trans (by simp [hpos_star, M₀, hmain]), hmain⟩
+
 /-- **`T`-optimality equivalence corollary** derived from
 `generalEquivalence_frechetDirectional_optimal` for `Φ(M) = M.trace`. -/
 theorem tOptimality_equivalence_of_generalEquivalence [Fintype ι]
@@ -1274,6 +1340,7 @@ private lemma quad3_posDef {X : Type*} (f : X → Fin 3 → ℝ) (ξ : DiscreteD
   have hm := hsqz a _ ha (by linarith : a * (v 0 - v 1 + v 2) ^ 2 = 0)
   have hp := hsqz c _ hc (by linarith : c * (v 0 + v 1 + v 2) ^ 2 = 0)
   exact hv (by ext i; fin_cases i <;> simp <;> linarith)
+
 -- Non-vacuity witness for `pukelsheimPhiP` showing exact values, strict ordering
 -- `Φ_{-1} < Φ_0 < Φ_1`, and strict concavity of `pukelsheimPhiP 0` on `Fin 2` diagonal matrices.
 private theorem pukelsheimPhiP_strictOrdering_and_concavity_witness :
@@ -1308,6 +1375,7 @@ private theorem pukelsheimPhiP_strictOrdering_and_concavity_witness :
       pukelsheimPhiP_smul 0 Matrix.PosDef.one (by norm_num), pukelsheimPhiP_one, mul_one]
   refine ⟨hA, hB, hPhi_neg1, hPhi_0A, hPhi_1, hPhi_0B, by linarith, hPhi_mid,
     ?_, ?_, ?_⟩ <;> linarith
+
 -- Chebyshev Extrapolation `c`-Optimality Witness: for quadratic regression
 -- `f(x) = (1, x, x^2)` on `[-1, 1]` and any extrapolation point `x₀ > 1` with `c = (1, x₀, x₀^2)`,
 -- the 3-point Chebyshev design `ξ_opt` on `{-1, 0, 1}` has positive-definite information matrix,

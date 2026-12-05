@@ -85,9 +85,11 @@ for every valuation `v : e.Var → A`. -/
 @[expose] def Holds {Δ : OpSignature.{u,
   u}} (e : Equation Δ) (A : Type w) [InfinitaryAlgebra Δ A] : Prop :=
   ∀ v : e.Var → A, Term.evalHom v e.lhs = Term.evalHom v e.rhs
+
 /-- Definitional unfolding of `Equation.Holds`. -/
 theorem holds_def {Δ : OpSignature.{u, u}} (e : Equation Δ) (A : Type w) [InfinitaryAlgebra Δ A] :
     e.Holds A = (∀ v : e.Var → A, Term.evalHom v e.lhs = Term.evalHom v e.rhs) := rfl
+
 @[grind =] theorem holds_iff {Δ : OpSignature.{u, u}} {e : Equation Δ} {A : Type w}
     [InfinitaryAlgebra Δ A] :
     e.Holds A ↔ ∀ v : e.Var → A, Term.evalHom v e.lhs = Term.evalHom v e.rhs := Iff.rfl
@@ -106,14 +108,18 @@ variable {Δ : OpSignature.{u, u}}
 /-- A `Δ`-algebra `A` models `V : PrimitiveClass Δ` if `A` satisfies every `e ∈ V.identities`. -/
 @[expose] def Models (V : PrimitiveClass Δ) (A : Type w) [InfinitaryAlgebra Δ A] : Prop :=
   ∀ e ∈ V.identities, e.Holds A
+
 /-- Definitional unfolding of `PrimitiveClass.Models`. -/
 theorem models_def (V : PrimitiveClass Δ) (A : Type w) [InfinitaryAlgebra Δ A] :
     V.Models A = (∀ e ∈ V.identities, e.Holds A) := rfl
+
 @[grind =] theorem models_iff {V : PrimitiveClass Δ} {A : Type w} [InfinitaryAlgebra Δ A] :
     V.Models A ↔ ∀ e ∈ V.identities, e.Holds A := Iff.rfl
+
 /-- `PUnit` belongs to every primitive class `V`. -/
 @[simp] theorem Models.punit (V : PrimitiveClass Δ) : V.Models PUnit.{w + 1} :=
   fun _ _ _ ↦ Subsingleton.elim _ _
+
 /-- Every primitive class is closed under binary products. -/
 theorem Models.prod {V : PrimitiveClass Δ} {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B] (hA : V.Models A) (hB : V.Models B) :
@@ -124,6 +130,7 @@ theorem Models.prod {V : PrimitiveClass Δ} {A : Type w₁} {B : Type w₂}
   (by change ((AlgHom.snd (Δ := Δ)).comp (Term.evalHom v)) e.lhs =
         ((AlgHom.snd (Δ := Δ)).comp (Term.evalHom v)) e.rhs
       rw [Term.comp_evalHom]; exact hB e he _)
+
 /-- Every primitive class is closed under arbitrary indexed direct products. -/
 theorem Models.pi {V : PrimitiveClass Δ} {J : Type w₁} {B : J → Type w₂}
     [∀ j, InfinitaryAlgebra Δ (B j)] (hB : ∀ j, V.Models (B j)) : V.Models (∀ j, B j) :=
@@ -131,30 +138,36 @@ theorem Models.pi {V : PrimitiveClass Δ} {J : Type w₁} {B : J → Type w₂}
     change ((AlgHom.piProj (Δ := Δ) j).comp (Term.evalHom v)) e.lhs =
       ((AlgHom.piProj (Δ := Δ) j).comp (Term.evalHom v)) e.rhs
     rw [Term.comp_evalHom]; exact hB j e he _
+
 /-- Every primitive class is closed under domains of injective `Δ`-homomorphisms. -/
 theorem Models.of_injective {V : PrimitiveClass Δ} {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B] (hB : V.Models B) (f : AlgHom Δ A B)
     (hf : Function.Injective f) : V.Models A := fun e he v ↦ hf <| by
   change (f.comp (Term.evalHom v)) e.lhs = (f.comp (Term.evalHom v)) e.rhs
   rw [Term.comp_evalHom]; exact hB e he (f ∘ v)
+
 /-- Every primitive class is closed under `Δ`-subalgebras. -/
 theorem Models.subalgebra {V : PrimitiveClass Δ} {A : Type w} [InfinitaryAlgebra Δ A]
     (hA : V.Models A) (S : Subalgebra Δ A) : V.Models S :=
   hA.of_injective S.subtypeHom S.subtypeHom_injective
+
 /-- Every primitive class is closed under codomains of surjective `Δ`-homomorphisms. -/
 theorem Models.of_surjective {V : PrimitiveClass Δ} {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B] (hA : V.Models A) (f : AlgHom Δ A B)
     (hf : Function.Surjective f) : V.Models B := fun e he v ↦ by
   classical choose u hu using fun x ↦ hf (v x); have hfu : f ∘ u = v := funext hu
   rw [← hfu, ← Term.comp_evalHom, AlgHom.comp_apply, AlgHom.comp_apply, hA e he u]
+
 /-- Every primitive class is closed under `Δ`-algebra equivalences. -/
 theorem Models.of_algEquiv {V : PrimitiveClass Δ} {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B] (hA : V.Models A) (e : AlgEquiv Δ A B) :
     V.Models B := hA.of_injective e.symm.toAlgHom e.symm.injective
+
 /-- Equivalence invariance of `PrimitiveClass.Models` along `e : AlgEquiv Δ A B`. -/
 theorem models_algEquiv_iff (V : PrimitiveClass Δ) {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B] (e : AlgEquiv Δ A B) :
     V.Models A ↔ V.Models B := ⟨fun h ↦ h.of_algEquiv e, fun h ↦ h.of_algEquiv e.symm⟩
+
 /-- Every primitive class is closed under pulling back `Δ`-algebra structures along `e : A ≃ B`. -/
 theorem Models.comapEquiv {V : PrimitiveClass Δ} {A : Type w₁} {B : Type w₂}
     [instB : InfinitaryAlgebra Δ B] (hB : V.Models B) (e : A ≃ B) :
@@ -164,18 +177,24 @@ theorem Models.comapEquiv {V : PrimitiveClass Δ} {A : Type w₁} {B : Type w₂
 
 /-- Full primitive class `PrimitiveClass.top Δ` defined by the empty set of identities. -/
 @[expose] def top (Δ : OpSignature.{u, u}) : PrimitiveClass Δ := ⟨∅⟩
+
 /-- Definitional unfolding of `PrimitiveClass.top`. -/
 theorem top_def (Δ : OpSignature.{u, u}) : top Δ = ⟨∅⟩ := rfl
+
 @[simp, grind =] theorem top_identities (Δ : OpSignature.{u, u}) : (top Δ).identities = ∅ := rfl
+
 /-- Every `Δ`-algebra models `PrimitiveClass.top Δ`. -/
 @[simp, grind =] theorem top_models {A : Type w} [InfinitaryAlgebra Δ A] :
     (top Δ).Models A ↔ True := iff_true_intro fun _ h ↦ False.elim h
+
 /-- Trivial primitive class `PrimitiveClass.bot Δ` defined by `var false ≈ var true`. -/
 @[expose] def bot (Δ : OpSignature.{u, u}) : PrimitiveClass Δ :=
   ⟨{⟨ULift.{u} Bool, .var (.up false), .var (.up true)⟩}⟩
+
 /-- Definitional unfolding of `PrimitiveClass.bot`. -/
 theorem bot_def (Δ : OpSignature.{u, u}) :
     bot Δ = ⟨{⟨ULift.{u} Bool, .var (.up false), .var (.up true)⟩}⟩ := rfl
+
 /-- A `Δ`-algebra models `PrimitiveClass.bot Δ` if and only if its carrier is a `Subsingleton`. -/
 @[simp, grind =] theorem bot_models_iff_subsingleton {A : Type w} [InfinitaryAlgebra Δ A] :
     (bot Δ).Models A ↔ Subsingleton A := by
@@ -209,9 +228,11 @@ instance instInhabited : Inhabited V.ModelCat := ⟨⟨PUnit.{u + 1}, Models.pun
 
 /-- Bundle a `Δ`-algebra `A : Type u` with `hA : V.Models A` as an object of `V.ModelCat`. -/
 @[expose] def of (A : Type u) [InfinitaryAlgebra Δ A] (hA : V.Models A) : V.ModelCat := ⟨A, hA⟩
+
 /-- Definitional unfolding of `PrimitiveClass.ModelCat.of`. -/
 theorem of_def (A : Type u) [InfinitaryAlgebra Δ A] (hA : V.Models A) :
     of (V := V) A hA = ⟨A, hA⟩ := rfl
+
 @[simp, grind =] theorem coe_of (A : Type u) [InfinitaryAlgebra Δ A] (hA : V.Models A) :
     (of (V := V) A hA : Type u) = A := rfl
 
@@ -225,6 +246,7 @@ theorem of_def (A : Type u) [InfinitaryAlgebra Δ A] (hA : V.Models A) :
 /-- `Category` instance on `V.ModelCat`. -/
 instance instCategory : Category.{u} V.ModelCat where
   Hom := Hom; id A := ⟨AlgHom.id Δ A.carrier⟩; comp f g := ⟨g.hom'.comp f.hom'⟩
+
 /-- `ConcreteCategory` instance on `V.ModelCat` with `(forget V.ModelCat).obj A = A.carrier`. -/
 instance instConcreteCategory :
     ConcreteCategory.{u} V.ModelCat (fun A B ↦ AlgHom Δ A.carrier B.carrier) where
@@ -233,6 +255,7 @@ instance instConcreteCategory :
 /-- Extract the underlying `AlgHom` from a morphism in `V.ModelCat`. -/
 abbrev Hom.hom {A B : V.ModelCat} (f : Hom A B) : AlgHom Δ A.carrier B.carrier :=
   ConcreteCategory.hom (C := V.ModelCat) f
+
 /-- View `f : AlgHom Δ X Y` as a morphism `of X hX ⟶ of Y hY` in `V.ModelCat`. -/
 abbrev ofHom {X Y : Type u} [InfinitaryAlgebra Δ X] [InfinitaryAlgebra Δ Y] {hX : V.Models X}
     {hY : V.Models Y} (f : AlgHom Δ X Y) : of (V := V) X hX ⟶ of (V := V) Y hY :=
@@ -240,13 +263,18 @@ abbrev ofHom {X Y : Type u} [InfinitaryAlgebra Δ X] [InfinitaryAlgebra Δ Y] {h
 
 /-- Morphism extensionality in `V.ModelCat` via equality of underlying `AlgHom`s. -/
 @[ext] theorem hom_ext {A B : V.ModelCat} {f g : A ⟶ B} (hf : f.hom = g.hom) : f = g := Hom.ext hf
+
 /-- Pointwise extensionality for morphisms in `V.ModelCat`. -/
 @[ext] theorem ext {A B : V.ModelCat} {f g : A ⟶ B} (h : ∀ x : A, f x = g x) : f = g :=
   ConcreteCategory.hom_ext f g h
+
 @[simp] theorem hom_id (A : V.ModelCat) : (𝟙 A : A ⟶ A).hom = AlgHom.id Δ A.carrier := rfl
+
 @[simp] theorem hom_comp {A B C : V.ModelCat} (f : A ⟶ B) (g : B ⟶ C) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 @[simp] theorem forget_obj (A : V.ModelCat) : (forget V.ModelCat).obj A = A.carrier := rfl
+
 @[simp] theorem forget_map_apply {A B : V.ModelCat} (f : A ⟶ B) (x : A.carrier) :
     (forget V.ModelCat).map f x = f x := rfl
 
@@ -254,8 +282,10 @@ abbrev ofHom {X Y : Type u} [InfinitaryAlgebra Δ X] [InfinitaryAlgebra Δ Y] {h
 @[expose] def isoOfEquiv {A B : V.ModelCat} (e : AlgEquiv Δ A B) : A ≅ B where
   hom := ConcreteCategory.ofHom e.toAlgHom; inv := ConcreteCategory.ofHom e.symm.toAlgHom
   hom_inv_id := ext fun x ↦ e.symm_apply_apply x; inv_hom_id := ext fun y ↦ e.apply_symm_apply y
+
 @[simp, grind =] theorem isoOfEquiv_hom_apply {A B : V.ModelCat} (e : AlgEquiv Δ A B) (x : A) :
     (isoOfEquiv e).hom x = e x := rfl
+
 @[simp, grind =] theorem isoOfEquiv_inv_apply {A B : V.ModelCat} (e : AlgEquiv Δ A B) (y : B) :
     (isoOfEquiv e).inv y = e.symm y := rfl
 
@@ -264,8 +294,10 @@ abbrev ofHom {X Y : Type u} [InfinitaryAlgebra Δ X] [InfinitaryAlgebra Δ Y] {h
   toFun := e.hom.hom; invFun := e.inv.hom
   left_inv x := ConcreteCategory.congr_hom e.hom_inv_id x
   right_inv y := ConcreteCategory.congr_hom e.inv_hom_id y; map_op' := e.hom.hom.map_op
+
 @[simp, grind =] theorem equivOfIso_apply {A B : V.ModelCat} (e : A ≅ B) (x : A) :
     equivOfIso e x = e.hom x := rfl
+
 @[simp, grind =] theorem equivOfIso_symm_apply {A B : V.ModelCat} (e : A ≅ B) (y : B) :
     (equivOfIso e).symm y = e.inv y := rfl
 
@@ -431,9 +463,11 @@ variable {Δ : OpSignature.{u, u}}
     { obj := fun A ↦ { carrier := A.carrier, str := A.str, models := fun _ h ↦ False.elim h }
       map := fun f ↦ ConcreteCategory.ofHom f.hom }
   hom_inv_id := rfl; inv_hom_id := rfl
+
 @[simp] theorem topModelCatIsoAlgCat_comp_forget (Δ : OpSignature.{u, u}) :
     (topModelCatIsoAlgCat Δ).hom.toFunctor ⋙ forget (AlgCat.{u} Δ) =
       forget (PrimitiveClass.top Δ).ModelCat := rfl
+
 @[simp] theorem topModelCatIsoAlgCat_inv_comp_forget (Δ : OpSignature.{u, u}) :
     (topModelCatIsoAlgCat Δ).inv.toFunctor ⋙ forget (PrimitiveClass.top Δ).ModelCat =
       forget (AlgCat.{u} Δ) := rfl
@@ -442,9 +476,11 @@ variable {Δ : OpSignature.{u, u}}
 @[expose] def ofSubalgebra (V : PrimitiveClass Δ) {A : V.ModelCat} (S : Subalgebra Δ A) :
     V.ModelCat :=
   ⟨S, A.models.subalgebra S⟩
+
 /-- Definitional unfolding of `PrimitiveClass.ofSubalgebra`. -/
 theorem ofSubalgebra_def (V : PrimitiveClass Δ) {A : V.ModelCat} (S : Subalgebra Δ A) :
     V.ofSubalgebra S = ⟨S, A.models.subalgebra S⟩ := rfl
+
 @[simp, grind =] theorem coe_ofSubalgebra (V : PrimitiveClass Δ) {A : V.ModelCat}
     (S : Subalgebra Δ A) : (V.ofSubalgebra S : Type u) = S := rfl
 
@@ -460,13 +496,16 @@ variable {Δ : OpSignature.{u, u}}
 @[expose] def eqSetoid (V : PrimitiveClass Δ) (X : Type u) : Setoid (Term Δ X) where
   r t₁ t₂ := ∀ (A : V.ModelCat) (v : X → A), Term.evalHom v t₁ = Term.evalHom v t₂
   iseqv := ⟨fun _ _ _ ↦ rfl, fun h A v ↦ (h A v).symm, fun h₁ h₂ A v ↦ (h₁ A v).trans (h₂ A v)⟩
+
 /-- Definitional unfolding of `(V.eqSetoid X).r`. -/
 theorem eqSetoid_rel_def (V : PrimitiveClass Δ) (X : Type u) (t₁ t₂ : Term Δ X) :
     (V.eqSetoid X).r t₁ t₂ =
       (∀ (A : V.ModelCat) (v : X → A), Term.evalHom v t₁ = Term.evalHom v t₂) := rfl
+
 @[simp] theorem eqSetoid_rel {V : PrimitiveClass Δ} {X : Type u} {t₁ t₂ : Term Δ X} :
     (V.eqSetoid X).r t₁ t₂ ↔
       ∀ (A : V.ModelCat) (v : X → A), Term.evalHom v t₁ = Term.evalHom v t₂ := Iff.rfl
+
 private theorem eqSetoid_app {V : PrimitiveClass Δ} {X : Type u} (i : Δ.Idx)
     {α β : Δ.Arity i → Term Δ X} (h : ∀ k, (V.eqSetoid X).r (α k) (β k)) :
     (V.eqSetoid X).r (Term.app i α) (Term.app i β) := fun A v ↦ by
@@ -476,12 +515,14 @@ private theorem eqSetoid_app {V : PrimitiveClass Δ} {X : Type u} (i : Δ.Idx)
 noncomputable instance instInfinitaryAlgebraQuotientEqSetoid (V : PrimitiveClass Δ) (X : Type u) :
     InfinitaryAlgebra Δ (Quotient (V.eqSetoid X)) where
   op i γ := Quotient.mk (V.eqSetoid X) (Term.app i (fun k ↦ Quotient.out (γ k)))
+
 @[simp] theorem quotientEqSetoid_op_mk (V : PrimitiveClass Δ) (X : Type u) (i : Δ.Idx)
     (α : Δ.Arity i → Term Δ X) :
     InfinitaryAlgebra.op i (fun k ↦ Quotient.mk (V.eqSetoid X) (α k)) =
       Quotient.mk (V.eqSetoid X) (Term.app i α) :=
   Quotient.sound <| eqSetoid_app i fun k ↦
     Quotient.exact (Quotient.out_eq (Quotient.mk (V.eqSetoid X) (α k)))
+
 /-- The equational quotient `Quotient (V.eqSetoid X)` models `V`. -/
 theorem models_quotient_eqSetoid (V : PrimitiveClass Δ) (X : Type u) :
     V.Models (Quotient (V.eqSetoid X)) := by
@@ -498,31 +539,41 @@ theorem models_quotient_eqSetoid (V : PrimitiveClass Δ) (X : Type u) :
 /-- Bundled relativized free algebra `V.FreeAlg X : V.ModelCat` over `X : Type u`. -/
 @[expose] noncomputable def FreeAlg (V : PrimitiveClass Δ) (X : Type u) : V.ModelCat :=
   ⟨Quotient (V.eqSetoid X), V.models_quotient_eqSetoid X⟩
+
 /-- Definitional unfolding of `PrimitiveClass.FreeAlg`. -/
 theorem FreeAlg_def (V : PrimitiveClass Δ) (X : Type u) :
     V.FreeAlg X = ⟨Quotient (V.eqSetoid X), V.models_quotient_eqSetoid X⟩ := rfl
+
 @[simp, grind =] theorem coe_FreeAlg (V : PrimitiveClass Δ) (X : Type u) :
     (V.FreeAlg X : Type u) = Quotient (V.eqSetoid X) := rfl
+
 /-- Canonical quotient homomorphism `Term Δ X → V.FreeAlg X`. -/
 @[expose] noncomputable def quotMk (V : PrimitiveClass Δ) (X : Type u) :
     AlgHom Δ (Term Δ X) (V.FreeAlg X) :=
   ⟨Quotient.mk (V.eqSetoid X), fun i α ↦ (quotientEqSetoid_op_mk V X i α).symm⟩
+
 /-- Definitional unfolding of `PrimitiveClass.quotMk`. -/
 theorem quotMk_def (V : PrimitiveClass Δ) (X : Type u) :
     V.quotMk X = ⟨Quotient.mk (V.eqSetoid X), fun i α ↦ (quotientEqSetoid_op_mk V X i α).symm⟩ :=
   rfl
+
 @[simp, grind =] theorem quotMk_apply (V : PrimitiveClass Δ) (X : Type u) (t : Term Δ X) :
     dsimp% V.quotMk X t = Quotient.mk (V.eqSetoid X) t := rfl
+
 /-- `PrimitiveClass.quotMk` is surjective. -/
 theorem quotMk_surjective (V : PrimitiveClass Δ) (X : Type u) :
     Function.Surjective (V.quotMk X) := Quotient.mk_surjective
+
 /-- Canonical generator map `X → V.FreeAlg X` sending `x ↦ V.quotMk X (Term.var x)`. -/
 @[expose] noncomputable def iot (V : PrimitiveClass Δ) (X : Type u) : X → V.FreeAlg X :=
   V.quotMk X ∘ Term.var
+
 /-- Definitional unfolding of `PrimitiveClass.iot`. -/
 theorem iot_def (V : PrimitiveClass Δ) (X : Type u) : V.iot X = V.quotMk X ∘ Term.var := rfl
+
 @[simp, grind =] theorem iot_apply (V : PrimitiveClass Δ) (X : Type u) (x : X) :
     V.iot X x = V.quotMk X (Term.var x) := rfl
+
 /-- Morphisms out of `V.FreeAlg X` in `V.ModelCat` are determined by their values on `V.iot X`. -/
 theorem freeAlg_hom_ext {V : PrimitiveClass Δ} {X : Type u} {A : V.ModelCat}
     {f g : V.FreeAlg X ⟶ A} (h : ∀ x : X, f (V.iot X x) = g (V.iot X x)) : f = g :=
@@ -541,12 +592,15 @@ theorem freeAlg_hom_ext {V : PrimitiveClass Δ} {X : Type u} {A : V.ModelCat}
       conv_rhs => rw [← Quotient.out_eq (γ k)]
       rfl⟩
   left_inv _ := freeAlg_hom_ext fun _ ↦ rfl; right_inv _ := rfl
+
 @[simp, grind =] theorem freeHomEquiv_apply (V : PrimitiveClass Δ) {X : Type u} {A : V.ModelCat}
     (f : V.FreeAlg X ⟶ A) (x : X) : V.freeHomEquiv f x = f (V.iot X x) := rfl
+
 @[simp, grind =] theorem freeHomEquiv_symm_apply_quotMk (V : PrimitiveClass Δ) {X : Type u}
     {A : V.ModelCat} (v : X → A) (t : Term Δ X) :
     dsimp% (V.freeHomEquiv (A := A).symm v : V.FreeAlg X → A) (V.quotMk X t) =
       Term.evalHom v t := rfl
+
 /-- Evaluating `V.freeHomEquiv.symm v` at a generator `V.iot X x` recovers `v x`. -/
 @[grind =] theorem freeHomEquiv_symm_apply_iot (V : PrimitiveClass Δ) {X : Type u}
     {A : V.ModelCat} (v : X → A) (x : X) :
@@ -556,11 +610,14 @@ theorem freeAlg_hom_ext {V : PrimitiveClass Δ} {X : Type u} {A : V.ModelCat}
 @[expose] noncomputable def freeFunctor (V : PrimitiveClass Δ) : Type u ⥤ V.ModelCat where
   obj X := V.FreeAlg X; map {_ Y} f := V.freeHomEquiv.symm (V.iot Y ∘ f)
   map_id _ := freeAlg_hom_ext fun _ ↦ rfl; map_comp _ _ := freeAlg_hom_ext fun _ ↦ rfl
+
 @[simp, grind =] theorem freeFunctor_obj (V : PrimitiveClass Δ) (X : Type u) :
     V.freeFunctor.obj X = V.FreeAlg X := rfl
+
 @[simp, grind =] theorem freeFunctor_map_iot (V : PrimitiveClass Δ) {X Y : Type u} (f : X ⟶ Y)
     (x : X) :
     dsimp% (V.freeFunctor.map f : V.FreeAlg X → V.FreeAlg Y) (V.iot X x) = V.iot Y (f x) := rfl
+
 /-- Canonical free–forgetful adjunction `V.freeFunctor ⊣ forget V.ModelCat`. -/
 @[expose] noncomputable def freeAdj (V : PrimitiveClass Δ) : V.freeFunctor ⊣ forget V.ModelCat :=
   Adjunction.mk'
@@ -569,11 +626,13 @@ theorem freeAlg_hom_ext {V : PrimitiveClass Δ} {X : Type u} {A : V.ModelCat}
       counit := { app := fun _ ↦ V.freeHomEquiv.symm id
                   naturality := fun _ _ _ ↦ freeAlg_hom_ext fun _ ↦ rfl }
       homEquiv_unit := rfl, homEquiv_counit := freeAlg_hom_ext fun _ ↦ rfl }
+
 /-- `V.FreeAlg PEmpty.{u + 1}` is an initial object in `V.ModelCat`. -/
 noncomputable def isInitialFreeEmpty (V : PrimitiveClass Δ) :
     Limits.IsInitial (V.FreeAlg PEmpty.{u + 1}) :=
   Limits.IsInitial.ofUniqueHom (fun _ ↦ V.freeHomEquiv.symm PEmpty.elim)
     (fun _ _ ↦ freeAlg_hom_ext fun x ↦ x.elim)
+
 /-- Corepresentability of `forget V.ModelCat` by `V.FreeAlg PUnit.{u + 1}`. -/
 @[expose] noncomputable def forgetIsoCoyonedaFreeUnit (V : PrimitiveClass Δ) :
     forget V.ModelCat ≅ coyoneda.obj (Opposite.op (V.FreeAlg PUnit.{u + 1})) where
@@ -583,9 +642,11 @@ noncomputable def isInitialFreeEmpty (V : PrimitiveClass Δ) :
              fun (f : V.FreeAlg PUnit.{u + 1} ⟶ A) ↦ f (V.iot PUnit.{u + 1} PUnit.unit)
            naturality := fun _ _ _ ↦ rfl }
   hom_inv_id := rfl; inv_hom_id := by ext _ f; exact freeAlg_hom_ext fun ⟨⟩ ↦ rfl
+
 @[simp, grind =] theorem forgetIsoCoyonedaFreeUnit_hom_app_apply (V : PrimitiveClass Δ)
     (A : V.ModelCat) (x : A) :
     V.forgetIsoCoyonedaFreeUnit.hom.app A x = V.freeHomEquiv.symm (fun _ ↦ x) := rfl
+
 @[simp, grind =] theorem forgetIsoCoyonedaFreeUnit_inv_app_apply (V : PrimitiveClass Δ)
     (A : V.ModelCat) (f : V.FreeAlg PUnit.{u + 1} ⟶ A) :
     V.forgetIsoCoyonedaFreeUnit.inv.app A f = f (V.iot PUnit.{u + 1} PUnit.unit) := rfl
@@ -594,10 +655,13 @@ noncomputable def isInitialFreeEmpty (V : PrimitiveClass Δ) :
 @[expose] noncomputable def unitCofan (V : PrimitiveClass Δ) (X : Type u) :
     Limits.Cofan (fun _ : X ↦ V.FreeAlg PUnit.{u + 1}) :=
   Limits.Cofan.mk (V.FreeAlg X) (fun x ↦ V.freeHomEquiv.symm (fun _ ↦ V.iot X x))
+
 @[simp, grind =] theorem unitCofan_pt (V : PrimitiveClass Δ) (X : Type u) :
     (V.unitCofan X).pt = V.FreeAlg X := rfl
+
 @[simp, grind =] theorem unitCofan_inj (V : PrimitiveClass Δ) (X : Type u) (x : X) :
     (V.unitCofan X).inj x = V.freeHomEquiv.symm (fun _ ↦ V.iot X x) := rfl
+
 /-- `V.FreeAlg X` is an `X`-indexed coproduct of `V.FreeAlg PUnit.{u + 1}` in `V.ModelCat`. -/
 noncomputable def isColimitUnitCofan (V : PrimitiveClass Δ) (X : Type u) :
     Limits.IsColimit (V.unitCofan X) :=
@@ -606,14 +670,18 @@ noncomputable def isColimitUnitCofan (V : PrimitiveClass Δ) (X : Type u) :
     (fun _ _ ↦ freeAlg_hom_ext fun ⟨⟩ ↦ rfl)
     (fun _ _ hm ↦ freeAlg_hom_ext fun x ↦
       ConcreteCategory.congr_hom (hm x) (V.iot PUnit.{u + 1} PUnit.unit))
+
 /-- Canonical cofan exhibiting `V.FreeAlg (J × W)` over `J`-indexed copies of `V.FreeAlg W`. -/
 @[expose] noncomputable def freeAlgProdCofan (V : PrimitiveClass Δ) (J W : Type u) :
     Limits.Cofan (fun _ : J ↦ V.FreeAlg W) :=
   Limits.Cofan.mk (V.FreeAlg (J × W)) (fun j ↦ V.freeHomEquiv.symm (fun w ↦ V.iot (J × W) (j, w)))
+
 @[simp, grind =] theorem freeAlgProdCofan_pt (V : PrimitiveClass Δ) (J W : Type u) :
     (V.freeAlgProdCofan J W).pt = V.FreeAlg (J × W) := rfl
+
 @[simp, grind =] theorem freeAlgProdCofan_inj (V : PrimitiveClass Δ) (J W : Type u) (j : J) :
     (V.freeAlgProdCofan J W).inj j = V.freeHomEquiv.symm (fun w ↦ V.iot (J × W) (j, w)) := rfl
+
 /-- `V.FreeAlg (J × W)` is a `J`-indexed coproduct of copies of `V.FreeAlg W` in `V.ModelCat`. -/
 noncomputable def isColimitFreeAlgProdCofan (V : PrimitiveClass Δ) (J W : Type u) :
     Limits.IsColimit (V.freeAlgProdCofan J W) :=
@@ -631,10 +699,12 @@ noncomputable def isColimitFreeAlgProdCofan (V : PrimitiveClass Δ) (J W : Type 
   inv := ConcreteCategory.ofHom ((PrimitiveClass.top Δ).quotMk X)
   hom_inv_id := freeAlg_hom_ext fun _ ↦ rfl
   inv_hom_id := ModelCat.hom_ext (Term.hom_ext fun _ ↦ rfl)
+
 @[simp, grind =] theorem topFreeAlgIsoTerm_hom_quotMk (Δ : OpSignature.{u, u}) (X : Type u)
     (t : Term Δ X) :
     dsimp% (topFreeAlgIsoTerm Δ X).hom ((PrimitiveClass.top Δ).quotMk X t) = t := by
   change Term.evalHom Term.var t = t; rw [Term.evalHom_var_eq_id, AlgHom.id_apply]
+
 @[simp, grind =] theorem topFreeAlgIsoTerm_inv_apply (Δ : OpSignature.{u, u}) (X : Type u)
     (t : Term Δ X) :
     dsimp% (topFreeAlgIsoTerm Δ X).inv t = (PrimitiveClass.top Δ).quotMk X t := rfl
@@ -704,6 +774,7 @@ theorem surjective_of_regularEpi {A B : V.ModelCat} {f : A ⟶ B} (hf : RegularE
 theorem isRegularEpi_iff_surjective {A B : V.ModelCat} (f : A ⟶ B) :
     IsRegularEpi f ↔ Function.Surjective f :=
   ⟨fun ⟨⟨hf⟩⟩ ↦ surjective_of_regularEpi hf, fun hf ↦ ⟨⟨regularEpiOfSurjective f hf⟩⟩⟩
+
 /-- Nonempty-witness formulation of the regular epimorphism characterization in `V.ModelCat`. -/
 theorem regularEpi_iff_surjective {A B : V.ModelCat} (f : A ⟶ B) :
     Nonempty (RegularEpi f) ↔ Function.Surjective f :=
@@ -735,26 +806,33 @@ variable {C : Type*} [Category* C]
 `RegularEpi p`. -/
 @[expose] def IsRegularProjective (P : C) : Prop :=
   ∀ ⦃A B : C⦄ (p : A ⟶ B), RegularEpi p → ∀ (g : P ⟶ B), ∃ h : P ⟶ A, h ≫ p = g
+
 /-- Definitional unfolding of `IsRegularProjective`. -/
 theorem isRegularProjective_def (P : C) : IsRegularProjective P =
     (∀ ⦃A B : C⦄ (p : A ⟶ B), RegularEpi p → ∀ (g : P ⟶ B), ∃ h : P ⟶ A, h ≫ p = g) := rfl
+
 @[grind =] theorem isRegularProjective_iff {P : C} : IsRegularProjective P ↔
     ∀ ⦃A B : C⦄ (p : A ⟶ B), RegularEpi p → ∀ (g : P ⟶ B), ∃ h : P ⟶ A, h ≫ p = g := Iff.rfl
+
 /-- Characterization of `IsRegularProjective` via the `Prop` class `IsRegularEpi`. -/
 theorem isRegularProjective_iff_isRegularEpi {P : C} : IsRegularProjective P ↔
     ∀ ⦃A B : C⦄ (p : A ⟶ B), IsRegularEpi p → ∀ (g : P ⟶ B), ∃ h : P ⟶ A, h ≫ p = g :=
   ⟨fun hP _ _ p ⟨⟨hp⟩⟩ g ↦ hP p hp g, fun hP _ _ p hp g ↦ hP p ⟨⟨hp⟩⟩ g⟩
+
 /-- Every regular epimorphism into a regular-projective object `P` admits a section. -/
 theorem IsRegularProjective.exists_section {P E : C} (hP : IsRegularProjective P)
     {p : E ⟶ P} (hp : RegularEpi p) : ∃ s : P ⟶ E, s ≫ p = 𝟙 P := hP p hp (𝟙 P)
+
 /-- Any retract of a regular-projective object is regular-projective. -/
 theorem IsRegularProjective.of_retract {Q P : C} (hQ : IsRegularProjective Q)
     (s : P ⟶ Q) (r : Q ⟶ P) (hsr : s ≫ r = 𝟙 P) : IsRegularProjective P := fun _ _ p hp g ↦
   let ⟨k, hk⟩ := hQ p hp (r ≫ g)
   ⟨s ≫ k, by rw [Category.assoc, hk, ← Category.assoc, hsr, Category.id_comp]⟩
+
 /-- Regular-projectivity transfers along categorical isomorphisms of objects. -/
 theorem IsRegularProjective.of_iso {P Q : C} (e : P ≅ Q) (hP : IsRegularProjective P) :
     IsRegularProjective Q := hP.of_retract e.inv e.hom e.inv_hom_id
+
 /-- Isomorphic objects in `C` have equivalent `IsRegularProjective` predicates. -/
 theorem isRegularProjective_iso_iff {P Q : C} (e : P ≅ Q) :
     IsRegularProjective P ↔ IsRegularProjective Q :=
@@ -795,6 +873,7 @@ universe v u
 theorem IsRegularProjective.of_catIso {C D : Type u} [Category.{v} C] [Category.{v} D]
     (e : Cat.of C ≅ Cat.of D) {P : C} (hP : IsRegularProjective P) :
     IsRegularProjective (e.hom.toFunctor.obj P) := hP.of_equivalence (Cat.equivOfIso e)
+
 /-- Invariance of `IsRegularProjective` across `e : Cat.of C ≅ Cat.of D` in `Cat`. -/
 theorem isRegularProjective_catIso_iff {C D : Type u} [Category.{v} C] [Category.{v} D]
     (e : Cat.of C ≅ Cat.of D) (P : C) :
@@ -815,6 +894,7 @@ theorem isRegularProjective_freeAlg (V : PrimitiveClass Δ) (X : Type u) :
     IsRegularProjective (V.FreeAlg X) := fun _ _ _ hp g ↦ by
   choose u hu using fun x : X ↦ ModelCat.surjective_of_regularEpi hp (g (V.iot X x))
   exact ⟨V.freeHomEquiv.symm u, freeAlg_hom_ext fun x ↦ hu x⟩
+
 /-- Canonical counit evaluation morphism `V.FreeAlg P.carrier ⟶ P` extending `id : P → P`. -/
 @[expose] noncomputable def evalFreeCarrier (V : PrimitiveClass Δ) (P : V.ModelCat) :
     V.FreeAlg P.carrier ⟶ P := V.freeHomEquiv.symm id
@@ -828,6 +908,7 @@ theorem exists_retract_freeAlg_carrier
   hP.exists_section <|
     PrimitiveClass.ModelCat.regularEpiOfSurjective (V.evalFreeCarrier P)
       (fun x ↦ ⟨V.iot P.carrier x, rfl⟩)
+
 /-- Every regular-projective `P : V.ModelCat` is isomorphic to `V.ofSubalgebra S` for a subalgebra
 `S : Subalgebra Δ (V.FreeAlg P.carrier)`. -/
 theorem exists_iso_ofSubalgebra_freeAlg
@@ -850,6 +931,7 @@ theorem ModelCat.isRegularProjective_iff_forall_exists_section {V : PrimitiveCla
     let ⟨s, hs⟩ := hsec (V.evalFreeCarrier P)
       (ModelCat.regularEpiOfSurjective (V.evalFreeCarrier P) (fun x ↦ ⟨V.iot P.carrier x, rfl⟩))
     (V.isRegularProjective_freeAlg P.carrier).of_retract s (V.evalFreeCarrier P) hs⟩
+
 /-- `P : V.ModelCat` is regular-projective iff `P` is a retract of some `V.FreeAlg X`. -/
 theorem ModelCat.isRegularProjective_iff_exists_retract_freeAlg {V : PrimitiveClass Δ}
     (P : V.ModelCat) : IsRegularProjective P ↔
@@ -863,13 +945,16 @@ theorem ModelCat.isRegularProjective_iff_exists_retract_freeAlg {V : PrimitiveCl
 @[expose] def IsSchreier (V : PrimitiveClass Δ) : Prop :=
   ∀ (X : Type u) (S : Subalgebra Δ (V.FreeAlg X)),
     ∃ Y : Type u, Nonempty (V.ofSubalgebra S ≅ V.FreeAlg Y)
+
 /-- Definitional unfolding of `PrimitiveClass.IsSchreier`. -/
 theorem isSchreier_def (V : PrimitiveClass Δ) : V.IsSchreier =
     (∀ (X : Type u) (S : Subalgebra Δ (V.FreeAlg X)),
       ∃ Y : Type u, Nonempty (V.ofSubalgebra S ≅ V.FreeAlg Y)) := rfl
+
 @[grind =] theorem isSchreier_iff {V : PrimitiveClass Δ} : V.IsSchreier ↔
     ∀ (X : Type u) (S : Subalgebra Δ (V.FreeAlg X)),
       ∃ Y : Type u, Nonempty (V.ofSubalgebra S ≅ V.FreeAlg Y) := Iff.rfl
+
 /-- In a Schreier primitive class `V`, every regular-projective `P : V.ModelCat` is isomorphic to
 `V.FreeAlg Y` for some `Y : Type u`. -/
 theorem IsSchreier.exists_iso_freeAlg_of_isRegularProjective {V : PrimitiveClass Δ}
@@ -877,6 +962,7 @@ theorem IsSchreier.exists_iso_freeAlg_of_isRegularProjective {V : PrimitiveClass
     ∃ Y : Type u, Nonempty (P ≅ V.FreeAlg Y) :=
   let ⟨S, ⟨e₁⟩⟩ := hP.exists_iso_ofSubalgebra_freeAlg
   let ⟨Y, ⟨e₂⟩⟩ := hV P.carrier S; ⟨Y, ⟨e₁ ≪≫ e₂⟩⟩
+
 /-- **Regular-Projective Characterization in Schreier Classes**: in a Schreier primitive class `V`,
 `P : V.ModelCat` is regular-projective if and only if `P ≅ V.FreeAlg Y` for some `Y : Type u`. -/
 theorem IsSchreier.isRegularProjective_iff_exists_iso_freeAlg {V : PrimitiveClass Δ}
@@ -884,6 +970,7 @@ theorem IsSchreier.isRegularProjective_iff_exists_iso_freeAlg {V : PrimitiveClas
     IsRegularProjective P ↔ ∃ Y : Type u, Nonempty (P ≅ V.FreeAlg Y) :=
   ⟨hV.exists_iso_freeAlg_of_isRegularProjective,
    fun ⟨Y, ⟨e⟩⟩ ↦ (V.isRegularProjective_freeAlg Y).of_iso e.symm⟩
+
 /-- The full primitive class `PrimitiveClass.top Δ` is a Schreier primitive class. -/
 theorem isSchreier_top (Δ : OpSignature.{u, u}) : (PrimitiveClass.top Δ).IsSchreier := fun X S ↦ by
   let e : AlgEquiv Δ (Term Δ X) ((PrimitiveClass.top Δ).FreeAlg X) :=
@@ -931,6 +1018,7 @@ theorem PrimitiveClass.isSchreier_bot_pointed :
 @[expose] def constantUnaryClass : PrimitiveClass OpSignature.unary.{u, u} :=
   ⟨{⟨ULift.{u} Bool, .app (PUnit.unit : OpSignature.unary.{u, u}.Idx) (fun _ ↦ .var (.up false)),
       .app (PUnit.unit : OpSignature.unary.{u, u}.Idx) (fun _ ↦ .var (.up true))⟩}⟩
+
 /-- Definitional unfolding of `constantUnaryClass`. -/
 theorem constantUnaryClass_def : constantUnaryClass.{u} = ⟨{⟨ULift.{u} Bool,
     .app (PUnit.unit : OpSignature.unary.{u, u}.Idx) (fun _ ↦ .var (.up false)),

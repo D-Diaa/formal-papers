@@ -58,7 +58,9 @@ section DisjointBlocks
 variable {𝕜 : Type*} {p : ℝ} [RCLike 𝕜] [Fact (1 < p)]
 
 private lemma one_lt_p : (1 : ℝ) < p := Fact.out
+
 private lemma p_pos : (0 : ℝ) < p := lt_trans zero_lt_one one_lt_p
+
 private lemma one_le_p : (1 : ℝ) ≤ p := (one_lt_p (p := p)).le
 
 private lemma add_rpow_le_two_rpow_mul_add {a b p : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hp : 0 ≤ p) :

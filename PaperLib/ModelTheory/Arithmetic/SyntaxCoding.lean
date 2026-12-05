@@ -45,26 +45,31 @@ section CodeCombinators
 
 /-- Code-level falsum `⊥`: `Nat.pair 0 0`. -/
 def botCode : ℕ := Nat.pair 0 0
+
 /-- Definitional equation unfolding `botCode`. -/
 theorem botCode_def : botCode = Nat.pair 0 0 := rfl
 
 /-- Code-level negation of a formula code `c`: `Nat.pair 3 (Nat.pair c (Nat.pair 0 0))`. -/
 def negCode (c : ℕ) : ℕ := Nat.pair 3 (Nat.pair c (Nat.pair 0 0))
+
 /-- Definitional equation unfolding `negCode`. -/
 theorem negCode_def (c : ℕ) : negCode c = Nat.pair 3 (Nat.pair c (Nat.pair 0 0)) := rfl
 
 /-- Code-level implication of formula codes `c₁, c₂`: `Nat.pair 3 (Nat.pair c₁ c₂)`. -/
 def impCode (c₁ c₂ : ℕ) : ℕ := Nat.pair 3 (Nat.pair c₁ c₂)
+
 /-- Definitional equation unfolding `impCode`. -/
 theorem impCode_def (c₁ c₂ : ℕ) : impCode c₁ c₂ = Nat.pair 3 (Nat.pair c₁ c₂) := rfl
 
 /-- Code-level universal quantification of a formula code `c`: `Nat.pair 4 c`. -/
 def allCode (c : ℕ) : ℕ := Nat.pair 4 c
+
 /-- Definitional equation unfolding `allCode`. -/
 theorem allCode_def (c : ℕ) : allCode c = Nat.pair 4 c := rfl
 
 /-- Code-level conjunction `c₁ ⊓ c₂ = ∼(c₁ ⟹ ∼c₂)`. -/
 def infCode (c₁ c₂ : ℕ) : ℕ := negCode (impCode c₁ (negCode c₂))
+
 /-- Definitional equation unfolding `infCode`. -/
 theorem infCode_def (c₁ c₂ : ℕ) : infCode c₁ c₂ = negCode (impCode c₁ (negCode c₂)) := rfl
 
@@ -74,6 +79,7 @@ def allsCode : ℕ → ℕ → ℕ
   | k + 1, c => allsCode k (allCode c)
 
 @[simp, grind =] theorem allsCode_zero (c : ℕ) : allsCode 0 c = c := rfl
+
 @[simp, grind =] theorem allsCode_succ (k c : ℕ) :
     allsCode (k + 1) c = allsCode k (allCode c) := rfl
 
@@ -399,6 +405,7 @@ theorem mapFormulaCode_spec {α : Type*} (tmap : α → ℕ → ℕ) (a : α) (c
 `Language.arithmetic.Term (Empty ⊕ Fin k)`. -/
 def IsTermCode (k t : ℕ) : Prop :=
   ∃ u : Language.arithmetic.Term (Empty ⊕ Fin k), encodeTerm u = t
+
 /-- Definitional equation unfolding `IsTermCode`. -/
 theorem isTermCode_def (k t : ℕ) :
     IsTermCode k t = ∃ u : Language.arithmetic.Term (Empty ⊕ Fin k), encodeTerm u = t := rfl
@@ -520,6 +527,7 @@ theorem primrecRel_isTermCode : PrimrecRel IsTermCode := by
 `Language.arithmetic.BoundedFormula Empty k`. -/
 def IsFormulaCode (k c : ℕ) : Prop :=
   ∃ φ : Language.arithmetic.BoundedFormula Empty k, encodeBoundedFormula φ = c
+
 /-- Definitional equation unfolding `IsFormulaCode`. -/
 theorem isFormulaCode_def (k c : ℕ) :
     IsFormulaCode k c =
@@ -810,6 +818,7 @@ def weakenZeroCode : ℕ → ℕ → ℕ
   | n + 1, c => shiftFormulaCode n (weakenZeroCode n c)
 
 @[simp, grind =] theorem weakenZeroCode_zero (c : ℕ) : weakenZeroCode 0 c = c := rfl
+
 @[simp, grind =] theorem weakenZeroCode_succ (n c : ℕ) :
     weakenZeroCode (n + 1) c = shiftFormulaCode n (weakenZeroCode n c) := rfl
 

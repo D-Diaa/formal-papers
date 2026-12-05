@@ -78,10 +78,13 @@ instance instPartialOrder : PartialOrder (Sobrification X) := .ofSetLike (Sobrif
 
 /-- Inclusion characterization of the partial order on `Sobrification X`. -/
 @[grind =] theorem le_iff_subset {C D : Sobrification X} : C ≤ D ↔ (C : Set X) ⊆ D := by rfl
+
 @[simp] theorem coe_ofIrreducibleCloseds (C : IrreducibleCloseds X) :
     ((ofIrreducibleCloseds C : Sobrification X) : Set X) = C := by rfl
+
 @[simp] theorem toIrreducibleCloseds_ofIrreducibleCloseds (C : IrreducibleCloseds X) :
     (ofIrreducibleCloseds C).toIrreducibleCloseds = C := by rfl
+
 @[simp] theorem ofIrreducibleCloseds_toIrreducibleCloseds (C : Sobrification X) :
     ofIrreducibleCloseds C.toIrreducibleCloseds = C := by rfl
 
@@ -111,6 +114,7 @@ theorem orderIsoIrreducibleCloseds_def (X : Type u) [TopologicalSpace X] :
 
 @[simp] theorem orderIsoIrreducibleCloseds_apply {X : Type u} [TopologicalSpace X]
     (C : Sobrification X) : orderIsoIrreducibleCloseds X C = C.toIrreducibleCloseds := by rfl
+
 @[simp] theorem orderIsoIrreducibleCloseds_symm_apply {X : Type u} [TopologicalSpace X]
     (C : IrreducibleCloseds X) :
     (orderIsoIrreducibleCloseds X).symm C = ofIrreducibleCloseds C := by rfl
@@ -133,6 +137,7 @@ theorem diamond_def (U : Opens X) :
     C ∈ diamond U ↔ ((C : Set X) ∩ U).Nonempty := by rfl
 
 @[simp] theorem diamond_bot : diamond (⊥ : Opens X) = ∅ := by ext C; simp [mem_diamond_iff]
+
 @[simp] theorem diamond_top : diamond (⊤ : Opens X) = Set.univ := by
   ext C; simp [mem_diamond_iff, C.nonempty_coe]
 
@@ -177,8 +182,10 @@ def diamondOpens (U : Opens X) : Opens (Sobrification X) := ⟨diamond U, isOpen
 
 /-- Unfolding equation for `TopologicalSpace.Sobrification.diamondOpens`. -/
 theorem diamondOpens_def (U : Opens X) : diamondOpens U = ⟨diamond U, isOpen_diamond U⟩ := by rfl
+
 @[simp] theorem coe_diamondOpens (U : Opens X) :
     (diamondOpens U : Set (Sobrification X)) = diamond U := by rfl
+
 @[simp, grind =] theorem mem_diamondOpens_iff {U : Opens X} {C : Sobrification X} :
     C ∈ diamondOpens U ↔ C ∈ diamond U := by rfl
 
@@ -232,6 +239,7 @@ end DiamondExplicit
 
 @[simp] theorem diamondFrameHom_apply {X : Type u} [TopologicalSpace X] (U : Opens X) :
     diamondFrameHom X U = diamondOpens U := by rfl
+
 @[simp] theorem diamondOrderIso_apply {X : Type u} [TopologicalSpace X] (U : Opens X) :
     diamondOrderIso X U = diamondOpens U := by rfl
 
@@ -266,9 +274,12 @@ variable {X : Type u} [TopologicalSpace X]
 
 @[simp] theorem coe_unit_apply (x : X) :
     ((unit X x : Sobrification X) : Set X) = closure {x} := by rfl
+
 @[simp] theorem mem_unit_iff {x y : X} : y ∈ unit X x ↔ x ⤳ y := specializes_iff_mem_closure.symm
+
 @[simp] theorem unit_mem_diamond_iff {U : Opens X} {x : X} : unit X x ∈ diamond U ↔ x ∈ U :=
   closure_singleton_inter_open_nonempty_iff
+
 @[simp] theorem preimage_unit_diamond (U : Opens X) : unit X ⁻¹' diamond U = U :=
   Set.ext fun _ ↦ closure_singleton_inter_open_nonempty_iff
 
@@ -312,9 +323,11 @@ theorem map_def (f : C(X, Y)) : ⇑(map f) = fun C ↦
 
 @[simp] theorem coe_map_apply (f : C(X, Y)) (C : Sobrification X) :
     ((map f C : Sobrification Y) : Set Y) = closure (f '' (C : Set X)) := by rfl
+
 @[simp] theorem map_mem_diamond_iff {f : C(X, Y)} {V : Opens Y} {C : Sobrification X} :
     map f C ∈ diamond V ↔ C ∈ diamond (Opens.comap f V) :=
   closure_image_inter_open_nonempty_iff f C V
+
 @[simp] theorem preimage_map_diamond (f : C(X, Y)) (V : Opens Y) :
     map f ⁻¹' diamond V = diamond (Opens.comap f V) :=
   Set.ext fun C ↦ closure_image_inter_open_nonempty_iff f C V
@@ -353,6 +366,7 @@ def toPTOpens (C : Sobrification X) : Locale.PT (Opens X) where
 /-- Unfolding equation for `TopologicalSpace.Sobrification.toPTOpens`. -/
 theorem toPTOpens_def (C : Sobrification X) :
     ⇑(toPTOpens C) = fun U : Opens X ↦ ((C : Set X) ∩ U).Nonempty := by rfl
+
 @[simp, grind =] theorem toPTOpens_apply (C : Sobrification X) (U : Opens X) :
     toPTOpens C U ↔ ((C : Set X) ∩ U).Nonempty := by rfl
 
@@ -376,6 +390,7 @@ theorem coe_ofPTOpens (ξ : Locale.PT (Opens X)) :
 
 @[simp] theorem mem_ofPTOpens_diamond_iff {ξ : Locale.PT (Opens X)} {U : Opens X} :
     ofPTOpens ξ ∈ diamond U ↔ ξ U := Locale.nonempty_compl_primeElement_inter_iff ξ U
+
 @[simp] theorem toPTOpens_ofPTOpens (ξ : Locale.PT (Opens X)) : toPTOpens (ofPTOpens ξ) = ξ :=
   FrameHom.ext fun U ↦ propext (Locale.nonempty_compl_primeElement_inter_iff ξ U)
 
@@ -443,6 +458,7 @@ variable {X : Type u} [TopologicalSpace X]
 
 @[simp] theorem homeomorphPTOpens_apply (C : Sobrification X) :
     homeomorphPTOpens X C = toPTOpens C := by rfl
+
 @[simp] theorem homeomorphPTOpens_symm_apply (ξ : Locale.PT (Opens X)) :
     (homeomorphPTOpens X).symm ξ = ofPTOpens ξ := by rfl
 
@@ -527,6 +543,7 @@ open TopologicalSpace
 
 @[simp] theorem sobrification_obj (X : TopCat.{u}) :
     sobrification.obj X = TopCat.of (Sobrification X) := by rfl
+
 @[simp] theorem sobrification_map {X Y : TopCat.{u}} (f : X ⟶ Y) :
     sobrification.map f = TopCat.ofHom (Sobrification.map f.hom) := by rfl
 
@@ -551,6 +568,7 @@ def sobrificationIsoPtOpens : sobrification.{u} ≅ topToLocale.{u} ⋙ Locale.p
     sobrificationIsoPtOpens.hom.app X =
       TopCat.ofHom (Sobrification.homeomorphPTOpens X :
         C(Sobrification X, Locale.PT (Opens X))) := by rfl
+
 @[simp] theorem sobrificationIsoPtOpens_inv_app (X : TopCat.{u}) :
     sobrificationIsoPtOpens.inv.app X =
       TopCat.ofHom ((Sobrification.homeomorphPTOpens X).symm :

@@ -65,20 +65,26 @@ namespace MNAE3Clause
 
 /-- Predicate asserting that the three variable indices of clause `c` are pairwise distinct. -/
 def IsDistinct {n : ℕ} (c : MNAE3Clause n) : Prop := c.1 ≠ c.2.1 ∧ c.2.1 ≠ c.2.2 ∧ c.1 ≠ c.2.2
+
 lemma isDistinct_def {n : ℕ} (c : MNAE3Clause n) :
     c.IsDistinct = (c.1 ≠ c.2.1 ∧ c.2.1 ≠ c.2.2 ∧ c.1 ≠ c.2.2) := rfl
+
 @[simp, grind =] lemma isDistinct_iff {n : ℕ} {c : MNAE3Clause n} :
     c.IsDistinct ↔ c.1 ≠ c.2.1 ∧ c.2.1 ≠ c.2.2 ∧ c.1 ≠ c.2.2 := Iff.rfl
+
 /-- Decidability of `MNAE3Clause.IsDistinct`. -/
 instance instDecidableIsDistinct {n : ℕ} (c : MNAE3Clause n) : Decidable c.IsDistinct :=
   inferInstanceAs (Decidable (c.1 ≠ c.2.1 ∧ c.2.1 ≠ c.2.2 ∧ c.1 ≠ c.2.2))
 
 /-- Predicate asserting that variable `v` occurs in clause `c`. -/
 def HasVar {n : ℕ} (c : MNAE3Clause n) (v : Fin n) : Prop := v = c.1 ∨ v = c.2.1 ∨ v = c.2.2
+
 lemma hasVar_def {n : ℕ} (c : MNAE3Clause n) (v : Fin n) :
     c.HasVar v = (v = c.1 ∨ v = c.2.1 ∨ v = c.2.2) := rfl
+
 @[simp, grind =] lemma hasVar_iff {n : ℕ} {c : MNAE3Clause n} {v : Fin n} :
     c.HasVar v ↔ v = c.1 ∨ v = c.2.1 ∨ v = c.2.2 := Iff.rfl
+
 /-- Decidability of `MNAE3Clause.HasVar`. -/
 instance instDecidableHasVar {n : ℕ} (c : MNAE3Clause n) (v : Fin n) : Decidable (c.HasVar v) :=
   inferInstanceAs (Decidable (v = c.1 ∨ v = c.2.1 ∨ v = c.2.2))
@@ -86,10 +92,13 @@ instance instDecidableHasVar {n : ℕ} (c : MNAE3Clause n) (v : Fin n) : Decidab
 /-- Not-all-equal satisfaction of a monotone clause `c` under truth assignment `τ`. -/
 def Satisfies {n : ℕ} (c : MNAE3Clause n) (τ : Fin n → Bool) : Prop :=
   ¬ (τ c.1 = τ c.2.1 ∧ τ c.2.1 = τ c.2.2)
+
 lemma satisfies_def {n : ℕ} (c : MNAE3Clause n) (τ : Fin n → Bool) :
     c.Satisfies τ = (¬ (τ c.1 = τ c.2.1 ∧ τ c.2.1 = τ c.2.2)) := rfl
+
 @[simp, grind =] lemma satisfies_iff {n : ℕ} {c : MNAE3Clause n} {τ : Fin n → Bool} :
     c.Satisfies τ ↔ ¬ (τ c.1 = τ c.2.1 ∧ τ c.2.1 = τ c.2.2) := Iff.rfl
+
 /-- Decidability of `MNAE3Clause.Satisfies`. -/
 instance instDecidableSatisfies {n : ℕ} (c : MNAE3Clause n) (τ : Fin n → Bool) :
     Decidable (c.Satisfies τ) :=
@@ -127,14 +136,17 @@ namespace MNAE3SATInstance
 /-- Number of clauses in `Φ` in which variable `v` occurs. -/
 def varDegree (Φ : MNAE3SATInstance) (v : Fin Φ.numVars) : ℕ :=
   (Φ.clauses.filter fun c ↦ decide (c.HasVar v)).length
+
 lemma varDegree_def (Φ : MNAE3SATInstance) (v : Fin Φ.numVars) :
     Φ.varDegree v = (Φ.clauses.filter fun c ↦ decide (c.HasVar v)).length := rfl
 
 /-- Feasibility (satisfiability) of an `MNAE3SATInstance`. -/
 def IsFeasible (Φ : MNAE3SATInstance) : Prop :=
   ∃ τ : Fin Φ.numVars → Bool, ∀ c ∈ Φ.clauses, c.Satisfies τ
+
 lemma isFeasible_def (Φ : MNAE3SATInstance) :
     Φ.IsFeasible = (∃ τ : Fin Φ.numVars → Bool, ∀ c ∈ Φ.clauses, c.Satisfies τ) := rfl
+
 @[simp, grind =] lemma isFeasible_iff {Φ : MNAE3SATInstance} :
     Φ.IsFeasible ↔ ∃ τ : Fin Φ.numVars → Bool, ∀ c ∈ Φ.clauses, c.Satisfies τ := Iff.rfl
 
@@ -158,12 +170,15 @@ distinct literals in every clause, and every variable occurring in at least `2` 
 def IsSimpleMinDegTwo (Φ : MNAE3SATInstance) : Prop :=
   3 ≤ Φ.numVars ∧ Φ.clauses ≠ [] ∧ (∀ c ∈ Φ.clauses, c.IsDistinct) ∧
     ∀ v : Fin Φ.numVars, 2 ≤ Φ.varDegree v
+
 lemma isSimpleMinDegTwo_def (Φ : MNAE3SATInstance) :
     Φ.IsSimpleMinDegTwo = (3 ≤ Φ.numVars ∧ Φ.clauses ≠ [] ∧ (∀ c ∈ Φ.clauses, c.IsDistinct) ∧
       ∀ v : Fin Φ.numVars, 2 ≤ Φ.varDegree v) := rfl
+
 @[simp, grind =] lemma isSimpleMinDegTwo_iff {Φ : MNAE3SATInstance} :
     Φ.IsSimpleMinDegTwo ↔ 3 ≤ Φ.numVars ∧ Φ.clauses ≠ [] ∧ (∀ c ∈ Φ.clauses, c.IsDistinct) ∧
       ∀ v : Fin Φ.numVars, 2 ≤ Φ.varDegree v := Iff.rfl
+
 /-- Decidability of `MNAE3SATInstance.IsSimpleMinDegTwo`. -/
 instance instDecidableIsSimpleMinDegTwo (Φ : MNAE3SATInstance) :
     Decidable Φ.IsSimpleMinDegTwo :=
@@ -176,9 +191,12 @@ end MNAE3SATInstance
 
 /-- Prefix-free unary encoding of `k : ℕ` as `k` `true` bits followed by `false` (`1^k 0`). -/
 def encodeUnaryNat (k : ℕ) : List Bool := List.replicate k true ++ [false]
+
 lemma encodeUnaryNat_def (k : ℕ) : encodeUnaryNat k = List.replicate k true ++ [false] := rfl
+
 @[simp, grind =] lemma length_encodeUnaryNat (k : ℕ) : (encodeUnaryNat k).length = k + 1 := by
   simp [encodeUnaryNat]
+
 lemma encodeUnaryNat_ne_nil (k : ℕ) : encodeUnaryNat k ≠ [] := fun h ↦ by
   have := congrArg List.length h; simp at this
 
@@ -187,8 +205,10 @@ def decodeUnaryNat : List Bool → Option (ℕ × List Bool)
   | [] => none
   | false :: rest => some (0, rest)
   | true :: rest => (decodeUnaryNat rest).map fun p ↦ (p.1 + 1, p.2)
+
 @[simp, grind =] lemma decodeUnaryNat_false_cons (rest : List Bool) :
     decodeUnaryNat (false :: rest) = some (0, rest) := rfl
+
 @[simp, grind =] lemma decodeUnaryNat_true_cons (rest : List Bool) :
     decodeUnaryNat (true :: rest) = (decodeUnaryNat rest).map fun p ↦ (p.1 + 1, p.2) := rfl
 
@@ -212,6 +232,7 @@ clauses). -/
 def encodeMNAE3 (Φ : MNAE3SATInstance) : List Bool :=
   encodeUnaryNat Φ.numVars ++ Φ.clauses.flatMap fun c ↦
     encodeUnaryNat c.1.1 ++ encodeUnaryNat c.2.1.1 ++ encodeUnaryNat c.2.2.1
+
 lemma encodeMNAE3_def (Φ : MNAE3SATInstance) :
     encodeMNAE3 Φ = encodeUnaryNat Φ.numVars ++ Φ.clauses.flatMap fun c ↦
       encodeUnaryNat c.1.1 ++ encodeUnaryNat c.2.1.1 ++ encodeUnaryNat c.2.2.1 := rfl
@@ -306,14 +327,18 @@ theorem length_encodeMNAE3_le (Φ : MNAE3SATInstance) :
 
 /-- The monotone not-all-equal 3-SAT decision language. -/
 def mnae3SATLanguage : Set MNAE3SATInstance := {Φ | Φ.IsFeasible}
+
 lemma mnae3SATLanguage_def : mnae3SATLanguage = {Φ | Φ.IsFeasible} := rfl
+
 @[simp, grind =] lemma mem_mnae3SATLanguage_iff {Φ : MNAE3SATInstance} :
     Φ ∈ mnae3SATLanguage ↔ Φ.IsFeasible := Iff.rfl
 
 /-- The simple minimum-degree-2 monotone not-all-equal 3-SAT decision language. -/
 def mnae3SATMinDegTwoLanguage : Set MNAE3SATInstance := {Φ | Φ.IsSimpleMinDegTwo ∧ Φ.IsFeasible}
+
 lemma mnae3SATMinDegTwoLanguage_def :
     mnae3SATMinDegTwoLanguage = {Φ | Φ.IsSimpleMinDegTwo ∧ Φ.IsFeasible} := rfl
+
 @[simp, grind =] lemma mem_mnae3SATMinDegTwoLanguage_iff {Φ : MNAE3SATInstance} :
     Φ ∈ mnae3SATMinDegTwoLanguage ↔ Φ.IsSimpleMinDegTwo ∧ Φ.IsFeasible := Iff.rfl
 
@@ -341,9 +366,11 @@ theorem isSimpleMinDegTwo_trivSatInstance : trivSatInstance.IsSimpleMinDegTwo :=
 /-- `trivSatInstance` is feasible, witnessed by `true` on `{0, 1}` and `false` on `{2, 3}`. -/
 theorem isFeasible_trivSatInstance : trivSatInstance.IsFeasible :=
   ⟨fun i ↦ decide (i.1 < 2), by decide⟩
+
 /-- `trivSatInstance` lies in `mnae3SATLanguage`. -/
 theorem trivSatInstance_mem_mnae3SATLanguage : trivSatInstance ∈ mnae3SATLanguage :=
   isFeasible_trivSatInstance
+
 /-- `trivSatInstance` lies in `mnae3SATMinDegTwoLanguage`. -/
 theorem trivSatInstance_mem_mnae3SATMinDegTwoLanguage :
     trivSatInstance ∈ mnae3SATMinDegTwoLanguage :=
@@ -391,6 +418,7 @@ theorem not_isFeasible_k5TripleInstance : ¬ k5TripleInstance.IsFeasible := by
 /-- `k5TripleInstance` does not lie in `mnae3SATLanguage`. -/
 theorem k5TripleInstance_not_mem_mnae3SATLanguage : k5TripleInstance ∉ mnae3SATLanguage :=
   not_isFeasible_k5TripleInstance
+
 /-- `k5TripleInstance` does not lie in `mnae3SATMinDegTwoLanguage`. -/
 theorem k5TripleInstance_not_mem_mnae3SATMinDegTwoLanguage :
     k5TripleInstance ∉ mnae3SATMinDegTwoLanguage := fun h ↦ not_isFeasible_k5TripleInstance h.2
@@ -411,6 +439,7 @@ theorem isSimpleMinDegTwo_fanoPlaneInstance : fanoPlaneInstance.IsSimpleMinDegTw
 
 private lemma force_false {a b c : Bool} (h : ¬ (a = b ∧ b = c)) (ha : a = true)
     (hb : b = true) : c = false := by cases c <;> simp_all
+
 private lemma force_true {a b c : Bool} (h : ¬ (a = b ∧ b = c)) (ha : a = false)
     (hb : b = false) : c = true := by cases c <;> simp_all
 
@@ -450,6 +479,7 @@ theorem not_isFeasible_fanoPlaneInstance : ¬ fanoPlaneInstance.IsFeasible := by
 /-- `fanoPlaneInstance` does not lie in `mnae3SATLanguage`. -/
 theorem fanoPlaneInstance_not_mem_mnae3SATLanguage : fanoPlaneInstance ∉ mnae3SATLanguage :=
   not_isFeasible_fanoPlaneInstance
+
 /-- `fanoPlaneInstance` does not lie in `mnae3SATMinDegTwoLanguage`. -/
 theorem fanoPlaneInstance_not_mem_mnae3SATMinDegTwoLanguage :
     fanoPlaneInstance ∉ mnae3SATMinDegTwoLanguage := fun h ↦ not_isFeasible_fanoPlaneInstance h.2
@@ -457,17 +487,22 @@ theorem fanoPlaneInstance_not_mem_mnae3SATMinDegTwoLanguage :
 /-- Non-vacuity: `mnae3SATLanguage` is nonempty. -/
 theorem mnae3SATLanguage_nonempty : mnae3SATLanguage.Nonempty :=
   ⟨trivSatInstance, trivSatInstance_mem_mnae3SATLanguage⟩
+
 /-- Non-vacuity: `mnae3SATLanguage ≠ ∅`. -/
 theorem mnae3SATLanguage_ne_empty : mnae3SATLanguage ≠ ∅ := mnae3SATLanguage_nonempty.ne_empty
+
 /-- Non-tautology: `mnae3SATLanguage` is a proper subset of `Set.univ`. -/
 theorem mnae3SATLanguage_ne_univ : mnae3SATLanguage ≠ Set.univ := fun h ↦
   fanoPlaneInstance_not_mem_mnae3SATLanguage (h ▸ Set.mem_univ _)
+
 /-- Non-vacuity: `mnae3SATMinDegTwoLanguage` is nonempty. -/
 theorem mnae3SATMinDegTwoLanguage_nonempty : mnae3SATMinDegTwoLanguage.Nonempty :=
   ⟨trivSatInstance, trivSatInstance_mem_mnae3SATMinDegTwoLanguage⟩
+
 /-- Non-vacuity: `mnae3SATMinDegTwoLanguage ≠ ∅`. -/
 theorem mnae3SATMinDegTwoLanguage_ne_empty : mnae3SATMinDegTwoLanguage ≠ ∅ :=
   mnae3SATMinDegTwoLanguage_nonempty.ne_empty
+
 /-- Non-tautology: `mnae3SATMinDegTwoLanguage` is a proper subset of `Set.univ`. -/
 theorem mnae3SATMinDegTwoLanguage_ne_univ : mnae3SATMinDegTwoLanguage ≠ Set.univ := fun h ↦
   fanoPlaneInstance_not_mem_mnae3SATMinDegTwoLanguage (h ▸ Set.mem_univ _)
@@ -477,8 +512,10 @@ theorem mnae3SATMinDegTwoLanguage_ne_univ : mnae3SATMinDegTwoLanguage ≠ Set.un
 /-- Boolean test detecting whether `Φ` contains a degenerate all-equal clause `(a, a, a)`. -/
 def MNAE3SATInstance.hasAllEqualClause (Φ : MNAE3SATInstance) : Bool :=
   Φ.clauses.any fun c ↦ decide (c.1 = c.2.1 ∧ c.2.1 = c.2.2)
+
 lemma MNAE3SATInstance.hasAllEqualClause_def (Φ : MNAE3SATInstance) :
     Φ.hasAllEqualClause = (Φ.clauses.any fun c ↦ decide (c.1 = c.2.1 ∧ c.2.1 = c.2.2)) := rfl
+
 @[simp, grind =] lemma MNAE3SATInstance.hasAllEqualClause_eq_true_iff (Φ : MNAE3SATInstance) :
     Φ.hasAllEqualClause = true ↔ ∃ c ∈ Φ.clauses, c.1 = c.2.1 ∧ c.2.1 = c.2.2 := by
   simp [hasAllEqualClause]
@@ -525,6 +562,7 @@ def reduceGeneralMNAE3 (Φ : MNAE3SATInstance) : MNAE3SATInstance where
 
 @[simp, grind =] lemma numVars_reduceGeneralMNAE3 (Φ : MNAE3SATInstance) :
     (reduceGeneralMNAE3 Φ).numVars = 4 * Φ.numVars + 3 * Φ.clauses.length := rfl
+
 @[simp, grind =] lemma clauses_length_reduceGeneralMNAE3 (Φ : MNAE3SATInstance) :
     (reduceGeneralMNAE3 Φ).clauses.length = 4 * Φ.clauses.length + 3 * Φ.numVars := by
   dsimp only [reduceGeneralMNAE3]
@@ -548,9 +586,11 @@ lemma reduceToMinDegTwoMNAE3_def (Φ : MNAE3SATInstance) :
 private lemma reduceToMinDegTwoMNAE3_of_allEq {Φ : MNAE3SATInstance}
     (h : Φ.hasAllEqualClause = true) : reduceToMinDegTwoMNAE3 Φ = fanoPlaneInstance := by
   simp [reduceToMinDegTwoMNAE3_def, h]
+
 private lemma reduceToMinDegTwoMNAE3_of_empty {Φ : MNAE3SATInstance}
     (h1 : Φ.hasAllEqualClause = false) (h2 : Φ.clauses.isEmpty = true) :
     reduceToMinDegTwoMNAE3 Φ = trivSatInstance := by simp [reduceToMinDegTwoMNAE3_def, h1, h2]
+
 private lemma reduceToMinDegTwoMNAE3_of_general_eq {Φ : MNAE3SATInstance}
     (h1 : Φ.hasAllEqualClause = false) (h2 : Φ.clauses.isEmpty = false) :
     reduceToMinDegTwoMNAE3 Φ = reduceGeneralMNAE3 Φ := by simp [reduceToMinDegTwoMNAE3_def, h1, h2]
@@ -879,8 +919,10 @@ lemma embedFinGraphToMNAE3_def (I : SimpleGraph.FinGraph) :
       { numVars := I.1 + 2
         clauses := (SimpleGraph.encodeFinGraph I).map fun b ↦
           (⟨0, by omega⟩, ⟨0, by omega⟩, if b then ⟨1, by omega⟩ else ⟨0, by omega⟩) } := rfl
+
 @[simp, grind =] lemma numVars_embedFinGraphToMNAE3 (I : SimpleGraph.FinGraph) :
     (embedFinGraphToMNAE3 I).numVars = I.1 + 2 := rfl
+
 @[simp, grind =] lemma clauses_length_embedFinGraphToMNAE3 (I : SimpleGraph.FinGraph) :
     (embedFinGraphToMNAE3 I).clauses.length = I.1 * I.1 := by
   simp [embedFinGraphToMNAE3, SimpleGraph.length_encodeFinGraph]

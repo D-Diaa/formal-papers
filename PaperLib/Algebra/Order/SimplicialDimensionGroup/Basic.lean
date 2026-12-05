@@ -254,6 +254,7 @@ noncomputable def simplicialOrderHom (r : ℕ → ℕ)
     (k : ℕ) (x : Fin (r k) → ℤ) :
     WithCone.ofCone (simplicialLimitCone r M hM) (simplicialOrderHom r M hM k x) =
       simplicialOf r M k x := rfl
+
 /-- Every simplicial direct limit along nonnegative integer matrices is a dimension group. -/
 theorem isDimensionGroup_withCone_simplicialLimitCone (r : ℕ → ℕ)
     (M : ∀ k, Matrix (Fin (r (k + 1))) (Fin (r k)) ℤ) (hM : ∀ k a b, 0 ≤ M k a b) :
@@ -328,6 +329,7 @@ theorem isDimensionGroup_withCone_simplicialLimitCone (r : ℕ → ℕ)
     have hi : 0 ≤ (n : ℤ) * (simplicialTransMap r M k m hkm x i) := by
       simpa [nsmul_eq_mul] using hm i
     have hn' : (0 : ℤ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn); nlinarith
+
 /-- Order-unit inheritance: if for every stage `k` some multiple `m_k • M_{0, k} u₀` has strictly
 positive coordinates, then `ι_0(u₀)` is an order unit of `WithCone (simplicialLimitCone r M hM)`. -/
 theorem isOrderUnit_simplicialOf_zero {r : ℕ → ℕ}
@@ -363,6 +365,7 @@ theorem isOrderUnit_simplicialOf_zero {r : ℕ → ℕ}
     exact hbd (-x) fun i ↦ by simpa using hle_N i
   · rw [← simplicialOf_transMap r M (Nat.zero_le k) u₀, ← map_nsmul, ← map_add]
     exact hbd x hle_N
+
 /-- Step-invariant specialization: when `u_k ∈ ℤ_{>0}^{r_k}` satisfies `M_k u_k = u_{k+1}`,
 `ι_0(u_0)` is an order unit. -/
 theorem isOrderUnit_simplicialOf_zero_of_step {r : ℕ → ℕ}
@@ -377,6 +380,7 @@ theorem isOrderUnit_simplicialOf_zero_of_step {r : ℕ → ℕ}
     | succ k ih => rw [simplicialTransMap_apply, simplicialTransMatrix_succ_of_le r M
         (Nat.zero_le k), ← Matrix.mulVec_mulVec, ← simplicialTransMap_apply, ih, hu_step k]
   rw [one_smul, heq]; exact hu_pos k
+
 /-- Non-vanishing-row specialization: when `u₀ ∈ ℤ_{>0}^{r_0}` and no `M_k` has a zero row,
 `ι_0(u₀)` is an order unit. -/
 theorem isOrderUnit_simplicialOf_zero_of_no_zero_row {r : ℕ → ℕ}
@@ -395,11 +399,13 @@ theorem isOrderUnit_simplicialOf_zero_of_no_zero_row {r : ℕ → ℕ}
       1 ≤ M k i j₀ * simplicialTransMap r M 0 k (Nat.zero_le k) u₀ j₀).trans
       (Finset.single_le_sum (fun j _ ↦ mul_nonneg (hM k i j) (zero_le_one.trans (ih j)))
         (Finset.mem_univ j₀))
+
 /-- Predicate characterizing projective nonnegative weight sequences `(w_k)_{k ≥ 0}`. -/
 def IsSimplicialWeightSeq (r : ℕ → ℕ) (M : ∀ k, Matrix (Fin (r (k + 1))) (Fin (r k)) ℤ)
     (u₀ : Fin (r 0) → ℤ) (w : ∀ k, Fin (r k) → ℝ) : Prop :=
   (∀ k i, 0 ≤ w k i) ∧ (∀ k, ((M k).transpose.map (Int.cast : ℤ → ℝ)).mulVec (w (k + 1)) = w k) ∧
     ∑ i, w 0 i * (u₀ i : ℝ) = 1
+
 /-- Definitional formula for `Order.IsSimplicialWeightSeq`. -/
 theorem isSimplicialWeightSeq_def (r : ℕ → ℕ) (M : ∀ k, Matrix (Fin (r (k + 1))) (Fin (r k)) ℤ)
     (u₀ : Fin (r 0) → ℤ) (w : ∀ k, Fin (r k) → ℝ) :
@@ -483,11 +489,13 @@ lemma weightStageLinearMap_compat {r : ℕ → ℕ}
   simp only [Matrix.mulVec, dotProduct, Int.cast_sum, Int.cast_mul, Finset.sum_mul,
     Finset.mul_sum, Matrix.transpose_apply, Matrix.map_apply]
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma addHom_apply_pi_sum {m : ℕ} (φ : (Fin m → ℤ) →+ ℝ) (x : Fin m → ℤ) :
     φ x = ∑ i : Fin m, (x i : ℝ) * φ (Pi.single i 1) := by
   conv_lhs => rw [show x = ∑ i, x i • Pi.single i (1 : ℤ) from
     funext fun i ↦ by simp [Finset.sum_apply, Pi.single_apply], map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [map_zsmul, zsmul_eq_mul]
+
 private lemma lift_weightStage_simplicialOf {r : ℕ → ℕ}
     {M : ∀ k, Matrix (Fin (r (k + 1))) (Fin (r k)) ℤ} {u₀ : Fin (r 0) → ℤ}
     {w : ∀ k, Fin (r k) → ℝ} (hw : IsSimplicialWeightSeq r M u₀ w) (k : ℕ) (x : Fin (r k) → ℤ) :

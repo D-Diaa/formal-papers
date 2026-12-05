@@ -115,6 +115,7 @@ def koszulTopEquiv : KoszulSpace p m ρ m ≃L[ℂ_[p]] DworkSpace p (m + 1) ρ 
 
 @[simp] lemma koszulTopEquiv_apply (ω : KoszulSpace p m ρ m) :
     koszulTopEquiv ω = ω (topKoszulIdx m) := rfl
+
 @[simp] lemma koszulTopEquiv_symm_apply (f : DworkSpace p (m + 1) ρ) (S : KoszulIdx m m) :
     koszulTopEquiv.symm f S = f := rfl
 

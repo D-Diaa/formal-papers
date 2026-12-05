@@ -323,6 +323,7 @@ private lemma prime_of_isPrimeCand {n : ℕ} (hn : n ≤ 157) (hc : isPrimeCand 
   · rw [hq11] at hq_lt_n hmod; omega
 
 private def piBit (n : ℕ) : ℕ := if isPrimeCand n then 1 else 0
+
 private def piCnt (n : ℕ) : ℕ := ∑ m ∈ Finset.range (n + 1), piBit m
 
 private lemma primeCounting_le_piCnt (n : ℕ) : n.primeCounting ≤ piCnt n := by
@@ -683,16 +684,24 @@ private lemma sum_block30_le {k : ℕ} (hk : 6 ≤ k) :
   omega
 
 private def piPt125Ok (n acc : ℕ) : Bool := n == 113 || decide (acc * logUb100k n ≤ 125000 * n)
+
 private def piBlk125Ok (k acc : ℕ) : Bool :=
   decide (acc * logUb100k (30 * k) ≤ 125000 * (30 * k))
 
 private lemma piPt0 : chkBin piBit piPt125Ok 9 199 3 1 = some 46 := by decide
+
 private lemma piPt1 : chkBin piBit piPt125Ok 9 199 202 46 = some 78 := by decide
+
 private lemma piPt2 : chkBin piBit piPt125Ok 9 199 401 78 = some 109 := by decide
+
 private lemma chkPi113 : chkBin piBit (fun _ _ ↦ true) 8 111 3 1 = some 30 := by decide
+
 private lemma piBlk0 : chkBin blk30 piBlk125Ok 9 204 20 109 = some 867 := by decide
+
 private lemma piBlk1 : chkBin blk30 piBlk125Ok 9 204 224 867 = some 1530 := by decide
+
 private lemma piBlk2 : chkBin blk30 piBlk125Ok 9 204 428 1530 = some 2156 := by decide
+
 private lemma piBlk3 : chkBin blk30 piBlk125Ok 9 202 632 2156 = some 2763 := by decide
 
 private lemma primeCounting_113_eq : (113 : ℕ).primeCounting = 30 := by

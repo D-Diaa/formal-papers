@@ -46,20 +46,25 @@ variable {Ω : Type*} [TopologicalSpace Ω]
 /-- Positive-hinge observable `ω ↦ max (Z ω) 0` in `Ω →ᵇ ℝ`. -/
 noncomputable def bcfPosPart (Z : Ω →ᵇ ℝ) : Ω →ᵇ ℝ :=
   bcfCompContinuous (fun t : ℝ ↦ max t 0) (continuous_id.max continuous_const) Z
+
 /-- Definitional equation unfolding `bcfPosPart Z` via `bcfCompContinuous`. -/
 theorem bcfPosPart_def (Z : Ω →ᵇ ℝ) :
     bcfPosPart Z =
       bcfCompContinuous (fun t : ℝ ↦ max t 0) (continuous_id.max continuous_const) Z := by rfl
+
 /-- Pointwise evaluation of `bcfPosPart Z` at `ω : Ω` as `max (Z ω) 0`. -/
 @[simp, grind =] theorem bcfPosPart_apply (Z : Ω →ᵇ ℝ) (ω : Ω) :
     bcfPosPart Z ω = max (Z ω) 0 := by rw [bcfPosPart_def, bcfCompContinuous_apply]
+
 /-- Point-to-interval distance observable `ω ↦ sublinearDistIcc a b (Z ω)` in `Ω →ᵇ ℝ`. -/
 noncomputable def bcfDistIcc (a b : ℝ) (Z : Ω →ᵇ ℝ) : Ω →ᵇ ℝ :=
   bcfCompContinuous (sublinearDistIcc a b) (continuous_sublinearDistIcc a b) Z
+
 /-- Definitional equation unfolding `bcfDistIcc a b Z` via `bcfCompContinuous`. -/
 theorem bcfDistIcc_def (a b : ℝ) (Z : Ω →ᵇ ℝ) :
     bcfDistIcc a b Z =
       bcfCompContinuous (sublinearDistIcc a b) (continuous_sublinearDistIcc a b) Z := by rfl
+
 /-- Pointwise evaluation of `bcfDistIcc a b Z` at `ω : Ω` as `sublinearDistIcc a b (Z ω)`. -/
 @[simp, grind =] theorem bcfDistIcc_apply (a b : ℝ) (Z : Ω →ᵇ ℝ) (ω : Ω) :
     bcfDistIcc a b Z ω = sublinearDistIcc a b (Z ω) := by
@@ -85,6 +90,7 @@ private lemma indep_sum_sub_bcf {ε : (Ω →ᵇ ℝ) → ℝ} {X : ℕ → Ω �
   have hY : (ContinuousMap.mk (fun y : ℝ ↦ y - c) (continuous_id.sub continuous_const)).comp
       (X k).toContinuousMap = (X k - c • (1 : Ω →ᵇ ℝ)).toContinuousMap := by ext ω; simp
   rwa [hT, hY] at hc
+
 /-- **Pointwise quadratic hinge inequality**: `max (s + y) 0 ^ 2 ≤ max s 0 ^ 2 + 2 * max s 0 * y +
 y ^ 2` for all `s, y : ℝ`. -/
 theorem max_add_zero_sq_le (s y : ℝ) :
@@ -95,6 +101,7 @@ theorem max_add_zero_sq_le (s y : ℝ) :
     rcases le_or_gt 0 s with hs | hs
     · rw [max_eq_left hs]; ring_nf; exact le_rfl
     · rw [max_eq_right hs.le]; nlinarith
+
 private lemma map_le_sqrt_map_sq_bcf {ε : (Ω →ᵇ ℝ) → ℝ}
     (hε : IsSublinearExpectation (1 : Ω →ᵇ ℝ) ε) (Z : Ω →ᵇ ℝ) :
     ε Z ≤ Real.sqrt (ε (Z ^ 2)) := by
@@ -103,6 +110,7 @@ private lemma map_le_sqrt_map_sq_bcf {ε : (Ω →ᵇ ℝ) → ℝ}
     simpa only [hε.map_zero] using hε.monotone h0
   exact (le_abs_self (ε Z)).trans
     ((Real.le_sqrt (abs_nonneg _) hnn).mpr (by simpa [sq_abs] using hε.bcf_sq_apply_le_apply_sq Z))
+
 /-- Inductive partial-sum upper hinge bound `ε (bcfPosPart (∑_{i<n} (X_i - b • 1)) ^ 2) ≤ n * C_pos`
 on `Ω →ᵇ ℝ`. -/
 theorem IsSeqSublinearIndep.map_max_sum_sub_sq_le {ε : (Ω →ᵇ ℝ) → ℝ}
@@ -155,6 +163,7 @@ theorem IsSeqSublinearIndep.map_max_sum_sub_sq_le {ε : (Ω →ᵇ ℝ) → ℝ}
           (mul_nonpos_of_nonneg_of_nonpos hlo_nn hY_mean)
       linarith [hvar_pos k, show ((k + 1 : ℕ) : ℝ) * C_pos = (k : ℝ) * C_pos + C_pos by
         push_cast; ring]
+
 /-- Upper empirical excess bound `ε (bcfPosPart (S̄_n - b • 1) ^ 2) ≤ C_pos / n` (`n ≥ 1`). -/
 theorem IsSeqSublinearIndep.map_max_empiricalMean_sub_sq_le {ε : (Ω →ᵇ ℝ) → ℝ}
     (hε : IsSublinearExpectation (1 : Ω →ᵇ ℝ) ε) {b C_pos : ℝ} {X : ℕ → Ω →ᵇ ℝ}
@@ -179,6 +188,7 @@ theorem IsSeqSublinearIndep.map_max_empiricalMean_sub_sq_le {ε : (Ω →ᵇ ℝ
         mul_le_mul_of_nonneg_left (hind.map_max_sum_sub_sq_le hε hmean_hi hvar_pos n)
           (inv_nonneg.mpr (sq_nonneg _))
     _ = C_pos / (n : ℝ) := by field_simp [hn_pos.ne']
+
 /-- Lower empirical shortfall bound `ε (bcfPosPart (a • 1 - S̄_n) ^ 2) ≤ C_neg / n` (`n ≥ 1`). -/
 theorem IsSeqSublinearIndep.map_max_sub_empiricalMean_sq_le {ε : (Ω →ᵇ ℝ) → ℝ}
     (hε : IsSublinearExpectation (1 : Ω →ᵇ ℝ) ε) {a C_neg : ℝ} {X : ℕ → Ω →ᵇ ℝ}
@@ -194,6 +204,7 @@ theorem IsSeqSublinearIndep.map_max_sub_empiricalMean_sq_le {ε : (Ω →ᵇ ℝ
   rwa [show bcfEmpiricalMean (fun i ↦ -X i) n - (-a) • (1 : Ω →ᵇ ℝ) =
     a • (1 : Ω →ᵇ ℝ) - bcfEmpiricalMean X n by
       ext ω; simp [bcfEmpiricalMean_apply, Finset.sum_neg_distrib, neg_div]; ring] at hbound
+
 /-- **$O(1/n)$ mean-square distance decay** `ε (bcfDistIcc a b (S̄_n) ^ 2) ≤ (C_pos + C_neg) / n`
 to `[a, b]` (`a ≤ b`, `n ≥ 1`). -/
 theorem IsSeqSublinearIndep.map_sublinearDistIcc_sq_empiricalMean_le {ε : (Ω →ᵇ ℝ) → ℝ}
@@ -214,6 +225,7 @@ theorem IsSeqSublinearIndep.map_sublinearDistIcc_sq_empiricalMean_le {ε : (Ω �
   exact (hε.map_add_le _ _).trans
     (add_le_add (hind.map_max_empiricalMean_sub_sq_le hε hmean_hi hvar_pos hn)
       (hind.map_max_sub_empiricalMean_sq_le hε hmean_lo hvar_neg hn))
+
 /-- Nonasymptotic $O(n^{-1/2})$ upper bound `ε (φ ∘ S̄_n) ≤ sSup (φ '' [a, b]) +
 K * √((C_pos + C_neg) / n)` for any `K`-Lipschitz `φ : ℝ →ᵇ ℝ`. -/
 theorem IsSeqSublinearIndep.apply_empiricalMean_le_sSup_add {ε : (Ω →ᵇ ℝ) → ℝ}
@@ -250,6 +262,7 @@ theorem IsSeqSublinearIndep.apply_empiricalMean_le_sSup_add {ε : (Ω →ᵇ ℝ
         (hind.map_sublinearDistIcc_sq_empiricalMean_le hε hab hmean_lo hmean_hi
           hvar_pos hvar_neg hn))
   linarith [mul_le_mul_of_nonneg_left hD (NNReal.coe_nonneg K)]
+
 /-- Nonasymptotic $O(n^{-1/2})$ lower bound `sInf (φ '' [a, b]) - K * √((C_pos + C_neg) / n) ≤
 lowerExpectation ε (φ ∘ S̄_n)` for any `K`-Lipschitz `φ : ℝ →ᵇ ℝ`. -/
 theorem IsSeqSublinearIndep.sInf_sub_le_lowerExpectation_empiricalMean {ε : (Ω →ᵇ ℝ) → ℝ}
@@ -269,6 +282,7 @@ theorem IsSeqSublinearIndep.sInf_sub_le_lowerExpectation_empiricalMean {ε : (Ω
   have hneg : -(φ.compContinuous (bcfEmpiricalMean X n).toContinuousMap) =
       (-φ).compContinuous (bcfEmpiricalMean X n).toContinuousMap := by ext; rfl
   rw [lowerExpectation_apply, hneg]; linarith
+
 /-- **Quantitative two-sided Peng Weak Law of Large Numbers**: complete $O(n^{-1/2})$ Lipschitz
 sandwich on `[a, b]` (`a ≤ b`, `n ≥ 1`). -/
 theorem IsSeqSublinearIndep.lowerExpectation_and_apply_empiricalMean_lipschitz {ε : (Ω →ᵇ ℝ) → ℝ}
@@ -288,12 +302,14 @@ theorem IsSeqSublinearIndep.lowerExpectation_and_apply_empiricalMean_lipschitz {
     hφ hn,
    hε.lowerExpectation_le _,
    hind.apply_empiricalMean_le_sSup_add hε hab hmean_lo hmean_hi hvar_pos hvar_neg hφ hn⟩
+
 private lemma tendsto_const_mul_sqrt_div_atTop_zero (K C : ℝ) :
     Tendsto (fun n : ℕ ↦ K * Real.sqrt (C / (n : ℝ))) atTop (𝓝 0) := by
   have hsqrt : Tendsto (fun n : ℕ ↦ Real.sqrt (C / (n : ℝ))) atTop (𝓝 (Real.sqrt 0)) :=
     (Real.continuous_sqrt.tendsto 0).comp (tendsto_const_div_atTop_nhds_zero_nat C)
   rw [Real.sqrt_zero] at hsqrt
   simpa only [mul_zero] using tendsto_const_nhds.mul hsqrt
+
 /-- **Asymptotic upper Peng WLLN**: `limsup_{n → ∞} ε (φ ∘ S̄_n) ≤ sSup (φ '' Set.Icc a b)` with
 explicit boundedness/coboundedness verification on `atTop`. -/
 theorem IsSeqSublinearIndep.limsup_apply_empiricalMean_le {ε : (Ω →ᵇ ℝ) → ℝ}
@@ -326,6 +342,7 @@ theorem IsSeqSublinearIndep.limsup_apply_empiricalMean_le {ε : (Ω →ᵇ ℝ) 
   refine ⟨hbdd_u, hcobdd_u, (limsup_le_limsup (eventually_atTop.mpr ⟨1, fun n hn ↦
     hind.apply_empiricalMean_le_sSup_add hε hab hmean_lo hmean_hi hvar_pos hvar_neg hφ hn⟩)
     hcobdd_u hv.isBoundedUnder_le).trans_eq hv.limsup_eq⟩
+
 /-- **Asymptotic lower Peng WLLN**: `sInf (φ '' Set.Icc a b) ≤ liminf_{n → ∞}
 lowerExpectation ε (φ ∘ S̄_n)` with explicit boundedness/coboundedness verification on `atTop`. -/
 theorem IsSeqSublinearIndep.sInf_le_liminf_lowerExpectation_empiricalMean {ε : (Ω →ᵇ ℝ) → ℝ}
@@ -363,6 +380,7 @@ theorem IsSeqSublinearIndep.sInf_le_liminf_lowerExpectation_empiricalMean {ε : 
     (eventually_atTop.mpr ⟨1, fun n hn ↦
       hind.sInf_sub_le_lowerExpectation_empiricalMean hε hab hmean_lo hmean_hi hvar_pos
         hvar_neg hφ hn⟩) hv.isBoundedUnder_ge hcobdd_u)⟩
+
 /-- **Tightened mean-certain $O(n^{-1/2})$ rate**: when `lowerExpectation ε (X i) = ε (X i) = μ`
 and `ε ((X i - μ • 1)^2) ≤ C`, exact second-moment additivity gives
 `|ε (φ ∘ S̄_n) - φ μ| ≤ K * √(C / n)` for every `n ≥ 1`. -/
@@ -443,6 +461,7 @@ theorem IsSeqSublinearIndep.abs_apply_empiricalMean_sub_le_of_mean_certain {ε :
       ((hε.monotone hpw).trans (hε.map_add_le _ _))
     rw [hε.map_smul_of_nonneg (NNReal.coe_nonneg K)] at hm; linarith
   exact abs_le.mpr ⟨by linarith, hup⟩
+
 /-- **Mean-certain Peng Weak Law of Large Numbers** (upper expectation): when
 `lowerExpectation ε (X i) = ε (X i) = μ` and `ε ((X i - μ • 1)^2) ≤ C`,
 `ε (φ ∘ S̄_n) → φ μ` as `n → ∞` for every Lipschitz `φ : ℝ →ᵇ ℝ`. -/
@@ -460,6 +479,7 @@ theorem IsSeqSublinearIndep.tendsto_empiricalMean_of_mean_certain {ε : (Ω →�
   exact eventually_atTop.mpr ⟨1, fun n hn ↦ by
     rw [Real.norm_eq_abs]
     exact hind.abs_apply_empiricalMean_sub_le_of_mean_certain hε hlo hhi hvar hφ hn⟩
+
 /-- **Mean-certain Peng Weak Law of Large Numbers** (conjugate lower expectation): when
 `lowerExpectation ε (X i) = ε (X i) = μ` and `ε ((X i - μ • 1)^2) ≤ C`,
 `lowerExpectation ε (φ ∘ S̄_n) → φ μ` as `n → ∞` for every Lipschitz `φ : ℝ →ᵇ ℝ`. -/
@@ -495,6 +515,7 @@ theorem tendsto_iccSeqMaximalExp_empiricalMean_coordIccBCF {a b : ℝ} (hab : a 
   exact ((((isSeqSublinearIndep_coordIccBCF hab).isMaximalDistributed_empiricalMean hab
       (isMaximalDistributed_coordIccBCF hab) hn).compContinuous_eq φ).trans
       (maximalExpectation_apply a b φ)).symm
+
 /-- **Sharpness of Peng's Quantitative WLLN under strict Knightian ambiguity (`a < b`)**: for any
 `a < b`, the product realization `(iccSeqMaximalExp a b, coordIccBCF a b)` on
 `(ℕ → Set.Icc a b) →ᵇ ℝ` simultaneously satisfies `IsSublinearExpectation 1`,
@@ -541,6 +562,7 @@ theorem exists_sharp_strict_gap_seqSublinearIndep_wlln {a b : ℝ} (hab : a < b)
       let hm := hind.isMaximalDistributed_empiricalMean hab.le hmax hn
       ⟨(hm.compContinuous_eq φ).trans (maximalExpectation_apply a b φ),
        hm.lowerExpectation_comp_eq_sInf hab.le φ⟩⟩
+
 /-- Concrete `[0, 1]` specialization of `exists_sharp_strict_gap_seqSublinearIndep_wlln` providing
 an active strict-ambiguity WLLN witness with persistent gap `0 < 1` at every index `i : ℕ`. -/
 theorem exists_nontrivial_seqSublinearIndep_wlln_witness :

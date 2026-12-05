@@ -38,105 +38,144 @@ namespace Polynomial
 /-- Pöschl–Teller potential `g(g - 1) / sin² x + h(h - 1) / cos² x - (g + h)²` on `(0, π/2)`. -/
 def jacobiPotential (g h x : ℝ) : ℝ :=
   g * (g - 1) / Real.sin x ^ 2 + h * (h - 1) / Real.cos x ^ 2 - (g + h) ^ 2
+
 theorem jacobiPotential_def (g h x : ℝ) : jacobiPotential g h x =
     g * (g - 1) / Real.sin x ^ 2 + h * (h - 1) / Real.cos x ^ 2 - (g + h) ^ 2 := (rfl)
+
 /-- Ground-state Pöschl–Teller wavefunction `φ₀(x; g, h) = (sin x)^g (cos x)^h`. -/
 def jacobiGround (g h x : ℝ) : ℝ := Real.sin x ^ g * Real.cos x ^ h
+
 theorem jacobiGround_def (g h x : ℝ) : jacobiGround g h x = Real.sin x ^ g * Real.cos x ^ h := (rfl)
+
 /-- Eigenvalue `E(n; g, h) = 4 n (n + g + h)` of the Pöschl–Teller Schrödinger operator. -/
 def jacobiEnergy (g h : ℝ) (n : ℕ) : ℝ := 4 * (n : ℝ) * ((n : ℝ) + g + h)
+
 theorem jacobiEnergy_def (g h : ℝ) (n : ℕ) :
     jacobiEnergy g h n = 4 * (n : ℝ) * ((n : ℝ) + g + h) := (rfl)
+
 @[simp, grind =] theorem jacobiEnergy_zero (g h : ℝ) : jacobiEnergy g h 0 = 0 := by
   simp [jacobiEnergy_def]
+
 /-- `n`-th eigenfunction `φ_n(x; g, h) = φ₀(x; g, h) P_n^{(g - 1/2, h - 1/2)}(cos 2x)`. -/
 def jacobiWave (g h : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   jacobiGround g h x * (jacobiPoly ℝ (g - 1 / 2) (h - 1 / 2) n).eval (Real.cos (2 * x))
+
 theorem jacobiWave_def (g h : ℝ) (n : ℕ) (x : ℝ) : jacobiWave g h n x =
     jacobiGround g h x * (jacobiPoly ℝ (g - 1 / 2) (h - 1 / 2) n).eval (Real.cos (2 * x)) := (rfl)
+
 @[simp, grind =] theorem jacobiWave_zero (g h x : ℝ) : jacobiWave g h 0 x = jacobiGround g h x := by
   simp [jacobiWave_def]
+
 /-- Type-I virtual state seed polynomial `ξ^I_v(X) = P_v^{(g - 1/2, 1/2 - h)}(X)`. -/
 def jacobiSeedPolyI (g h : ℝ) (v : ℕ) : ℝ[X] := jacobiPoly ℝ (g - 1 / 2) (1 / 2 - h) v
+
 theorem jacobiSeedPolyI_def (g h : ℝ) (v : ℕ) :
     jacobiSeedPolyI g h v = jacobiPoly ℝ (g - 1 / 2) (1 / 2 - h) v := (rfl)
+
 /-- Type-I Wronskian seed factor `μ^I_v(η) = ((1 + η)/2)^{1/2 - h} ξ^I_v(η)`. -/
 def jacobiSeedMuI (g h : ℝ) (v : ℕ) (η : ℝ) : ℝ :=
   ((1 + η) / 2) ^ (1 / 2 - h) * (jacobiSeedPolyI g h v).eval η
+
 theorem jacobiSeedMuI_def (g h : ℝ) (v : ℕ) (η : ℝ) :
     jacobiSeedMuI g h v η = ((1 + η) / 2) ^ (1 / 2 - h) * (jacobiSeedPolyI g h v).eval η := (rfl)
+
 /-- Type-I virtual state wavefunction `(sin x)^g (cos x)^{1 - h} ξ^I_v(cos 2x)`. -/
 def jacobiSeedWaveI (g h : ℝ) (v : ℕ) (x : ℝ) : ℝ :=
   Real.sin x ^ g * Real.cos x ^ (1 - h) * (jacobiSeedPolyI g h v).eval (Real.cos (2 * x))
+
 theorem jacobiSeedWaveI_def (g h : ℝ) (v : ℕ) (x : ℝ) : jacobiSeedWaveI g h v x =
     Real.sin x ^ g * Real.cos x ^ (1 - h) *
       (jacobiSeedPolyI g h v).eval (Real.cos (2 * x)) := (rfl)
+
 /-- Type-I virtual state energy `E^I(v) = -4 (g + v + 1/2) (h - v - 1/2)`. -/
 def jacobiSeedEnergyI (g h : ℝ) (v : ℕ) : ℝ := -4 * (g + (v : ℝ) + 1 / 2) * (h - (v : ℝ) - 1 / 2)
+
 theorem jacobiSeedEnergyI_def (g h : ℝ) (v : ℕ) :
     jacobiSeedEnergyI g h v = -4 * (g + (v : ℝ) + 1 / 2) * (h - (v : ℝ) - 1 / 2) := (rfl)
+
 /-- Type-II virtual state seed polynomial `ξ^{II}_v(X) = P_v^{(1/2 - g, h - 1/2)}(X)`. -/
 def jacobiSeedPolyII (g h : ℝ) (v : ℕ) : ℝ[X] := jacobiPoly ℝ (1 / 2 - g) (h - 1 / 2) v
+
 theorem jacobiSeedPolyII_def (g h : ℝ) (v : ℕ) :
     jacobiSeedPolyII g h v = jacobiPoly ℝ (1 / 2 - g) (h - 1 / 2) v := (rfl)
+
 /-- Type-II Wronskian seed factor `μ^{II}_v(η) = ((1 - η)/2)^{1/2 - g} ξ^{II}_v(η)`. -/
 def jacobiSeedMuII (g h : ℝ) (v : ℕ) (η : ℝ) : ℝ :=
   ((1 - η) / 2) ^ (1 / 2 - g) * (jacobiSeedPolyII g h v).eval η
+
 theorem jacobiSeedMuII_def (g h : ℝ) (v : ℕ) (η : ℝ) :
     jacobiSeedMuII g h v η = ((1 - η) / 2) ^ (1 / 2 - g) * (jacobiSeedPolyII g h v).eval η := (rfl)
+
 /-- Type-II virtual state wavefunction `(sin x)^{1 - g} (cos x)^h ξ^{II}_v(cos 2x)`. -/
 def jacobiSeedWaveII (g h : ℝ) (v : ℕ) (x : ℝ) : ℝ :=
   Real.sin x ^ (1 - g) * Real.cos x ^ h * (jacobiSeedPolyII g h v).eval (Real.cos (2 * x))
+
 theorem jacobiSeedWaveII_def (g h : ℝ) (v : ℕ) (x : ℝ) : jacobiSeedWaveII g h v x =
     Real.sin x ^ (1 - g) * Real.cos x ^ h *
       (jacobiSeedPolyII g h v).eval (Real.cos (2 * x)) := (rfl)
+
 /-- Type-II virtual state energy `E^{II}(v) = -4 (g - v - 1/2) (h + v + 1/2)`. -/
 def jacobiSeedEnergyII (g h : ℝ) (v : ℕ) : ℝ := -4 * (g - (v : ℝ) - 1 / 2) * (h + (v : ℝ) + 1 / 2)
+
 theorem jacobiSeedEnergyII_def (g h : ℝ) (v : ℕ) :
     jacobiSeedEnergyII g h v = -4 * (g - (v : ℝ) - 1 / 2) * (h + (v : ℝ) + 1 / 2) := (rfl)
+
 private lemma sin_pos_Ioo {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) : 0 < Real.sin x :=
   Real.sin_pos_of_pos_of_lt_pi hx.1 (by linarith [hx.2, Real.pi_pos])
+
 private lemma cos_pos_Ioo {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) : 0 < Real.cos x :=
   Real.cos_pos_of_mem_Ioo ⟨by linarith [hx.1, Real.pi_pos], hx.2⟩
+
 private lemma one_add_cos2 (x : ℝ) : (1 + Real.cos (2 * x)) / 2 = Real.cos x ^ 2 := by
   rw [Real.cos_two_mul]; ring
+
 private lemma one_sub_cos2 (x : ℝ) : (1 - Real.cos (2 * x)) / 2 = Real.sin x ^ 2 := by
   have := Real.sin_sq_add_cos_sq x; rw [Real.cos_two_mul]; linarith
+
 private lemma cos2_mem_Ioo {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     Real.cos (2 * x) ∈ Ioo (-1 : ℝ) 1 :=
   ⟨by nlinarith [one_add_cos2 x, sq_pos_of_pos (cos_pos_Ioo hx)],
    by nlinarith [one_sub_cos2 x, sq_pos_of_pos (sin_pos_Ioo hx)]⟩
+
 private lemma rpow_sq_eq {y a : ℝ} (hy : 0 < y) : (y ^ 2) ^ a = y ^ (2 * a) := by
   rw [← Real.rpow_natCast y 2, ← Real.rpow_mul hy.le]; norm_num
+
 private lemma rpow_flip_eq {y a : ℝ} (hy : 0 < y) :
     y ^ a * (y ^ 2) ^ (1 / 2 - a) = y ^ (1 - a) := by
   rw [rpow_sq_eq hy, ← Real.rpow_add hy]; congr 1; ring
+
 /-- Positivity of `Polynomial.jacobiGround` on `(0, π/2)`. -/
 theorem jacobiGround_pos (g h : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     0 < jacobiGround g h x :=
   mul_pos (Real.rpow_pos_of_pos (sin_pos_Ioo hx) g) (Real.rpow_pos_of_pos (cos_pos_Ioo hx) h)
+
 /-- Factorization of `Polynomial.jacobiSeedWaveI` via `jacobiGround` and `jacobiSeedMuI`. -/
 theorem jacobiSeedWaveI_eq_ground_mul_muI (g h : ℝ) (v : ℕ) {x : ℝ}
     (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     jacobiSeedWaveI g h v x = jacobiGround g h x * jacobiSeedMuI g h v (Real.cos (2 * x)) := by
   rw [jacobiSeedWaveI_def, jacobiGround_def, jacobiSeedMuI_def, one_add_cos2,
     ← rpow_flip_eq (cos_pos_Ioo hx)]; ring
+
 /-- Factorization of `Polynomial.jacobiSeedWaveII` via `jacobiGround` and `jacobiSeedMuII`. -/
 theorem jacobiSeedWaveII_eq_ground_mul_muII (g h : ℝ) (v : ℕ) {x : ℝ}
     (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     jacobiSeedWaveII g h v x = jacobiGround g h x * jacobiSeedMuII g h v (Real.cos (2 * x)) := by
   rw [jacobiSeedWaveII_def, jacobiGround_def, jacobiSeedMuII_def, one_sub_cos2,
     ← rpow_flip_eq (sin_pos_Ioo hx)]; ring
+
 private lemma contDiffAt_jacobiGround (g h : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     ContDiffAt ℝ ⊤ (jacobiGround g h) x :=
   (Real.contDiff_sin.contDiffAt.rpow_const_of_ne (sin_pos_Ioo hx).ne').mul
     (Real.contDiff_cos.contDiffAt.rpow_const_of_ne (cos_pos_Ioo hx).ne')
+
 private lemma contDiffAt_cos2 (x : ℝ) : ContDiffAt ℝ ⊤ (fun t : ℝ ↦ Real.cos (2 * t)) x :=
   Real.contDiff_cos.contDiffAt.comp x (contDiffAt_const.mul contDiffAt_id)
+
 private lemma contDiffAt_poly_eval (P : ℝ[X]) (y : ℝ) : ContDiffAt ℝ ⊤ (fun t ↦ P.eval t) y :=
   P.induction_on' (fun _ _ hp hq ↦ by simpa only [eval_add] using hp.add hq) fun n a ↦ by
     simpa only [eval_monomial] using
       (contDiffAt_const.mul (contDiffAt_id.pow n) : ContDiffAt ℝ ⊤ (fun t : ℝ ↦ a * t ^ n) y)
+
 private lemma hasDerivAt_jacobiGround (g h : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     HasDerivAt (jacobiGround g h)
       ((g * (Real.cos x / Real.sin x) - h * (Real.sin x / Real.cos x)) * jacobiGround g h x) x := by
@@ -145,6 +184,7 @@ private lemma hasDerivAt_jacobiGround (g h : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 (R
     ((Real.hasDerivAt_cos x).rpow_const (p := h) (Or.inl hc.ne'))).congr_deriv ?_
   rw [jacobiGround_def, Real.rpow_sub hs, Real.rpow_one, Real.rpow_sub hc, Real.rpow_one]
   field_simp [hs.ne', hc.ne']; ring
+
 private lemma hasDerivAt_cot_sub_tan (a b : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     HasDerivAt (fun t ↦ a * (Real.cos t / Real.sin t) - b * (Real.sin t / Real.cos t))
       (-(a / Real.sin x ^ 2 + b / Real.cos x ^ 2)) x := by
@@ -153,11 +193,13 @@ private lemma hasDerivAt_cot_sub_tan (a b : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 (Re
     (((Real.hasDerivAt_sin x).fun_div (Real.hasDerivAt_cos x) hc.ne').const_mul b)).congr_deriv ?_
   field_simp [hs.ne', hc.ne']
   rw [show Real.sin x ^ 2 = 1 - Real.cos x ^ 2 by linarith [Real.sin_sq_add_cos_sq x]]; ring
+
 private lemma deriv_cos2 (x : ℝ) :
     deriv (fun t : ℝ ↦ Real.cos (2 * t)) x = -4 * Real.sin x * Real.cos x := by
   have hd : HasDerivAt (fun t : ℝ ↦ Real.cos (2 * t)) (-Real.sin (2 * x) * 2) x :=
     (Real.hasDerivAt_cos (2 * x)).comp x (by simpa using (hasDerivAt_id x).const_mul 2)
   rw [hd.deriv, Real.sin_two_mul]; ring
+
 private lemma deriv2_cos2 (x : ℝ) :
     deriv (deriv (fun t : ℝ ↦ Real.cos (2 * t))) x = -4 * Real.cos (2 * x) := by
   rw [show deriv (fun t : ℝ ↦ Real.cos (2 * t)) = fun t ↦ -2 * Real.sin (2 * t) from
@@ -166,8 +208,10 @@ private lemma deriv2_cos2 (x : ℝ) :
     ((Real.hasDerivAt_sin (2 * x)).comp x
       (by simpa using (hasDerivAt_id x).const_mul 2)).const_mul (-2)
   rw [hd.deriv]; ring
+
 private lemma deriv_poly_eval (P : ℝ[X]) : deriv (fun t : ℝ ↦ P.eval t) =
     fun t ↦ P.derivative.eval t := _root_.funext fun t ↦ (P.hasDerivAt t).deriv
+
 private lemma jacobi_drift_eq (a b : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     2 * (deriv (jacobiGround a b) x / jacobiGround a b x) * (-4 * Real.sin x * Real.cos x) =
       4 * (b - a) - 4 * (a + b) * Real.cos (2 * x) := by
@@ -176,6 +220,7 @@ private lemma jacobi_drift_eq (a b : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi /
       (-4 * Real.sin x * Real.cos x) = -4 * a * Real.cos x ^ 2 + 4 * b * Real.sin x ^ 2 by
       field_simp [(sin_pos_Ioo hx).ne', (cos_pos_Ioo hx).ne']; ring,
     ← one_add_cos2, ← one_sub_cos2]; ring
+
 /-- Ground-state kernel equation `H φ₀ = 0` on `(0, π/2)`. -/
 theorem schrodingerOp_jacobiGround (g h : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     ODE.schrodingerOp (jacobiPotential g h) (jacobiGround g h) x = 0 := by
@@ -190,6 +235,7 @@ theorem schrodingerOp_jacobiGround (g h : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 (Real
   rw [ODE.schrodingerOp_def, hev.deriv_eq,
     ((hasDerivAt_cot_sub_tan g h hx).fun_mul (hasDerivAt_jacobiGround g h hx)).deriv,
     jacobiPotential_def]; linear_combination -(jacobiGround g h x) * halg
+
 /-- Exact Schrödinger eigenvalue equation for `Polynomial.jacobiWave` on `(0, π/2)`. -/
 theorem schrodingerOp_jacobiWave (g h : ℝ) (n : ℕ) {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     ODE.schrodingerOp (jacobiPotential g h) (jacobiWave g h n) x =
@@ -209,6 +255,7 @@ theorem schrodingerOp_jacobiWave (g h : ℝ) (n : ℕ) {x : ℝ} (hx : x ∈ Ioo
     inv_mul_eq_iff_eq_mul₀ hφ0.ne'] at hgauge
   exact hgauge.trans (by rw [jacobiWave_def, jacobiEnergy_def]
                          linear_combination -4 * jacobiGround g h x * hode)
+
 private lemma schrodingerOp_jacobiWave_flip (g h g' h' : ℝ) (v : ℕ) {x : ℝ}
     (hx : x ∈ Ioo 0 (Real.pi / 2)) (hg : g' * (g' - 1) = g * (g - 1))
     (hh : h' * (h' - 1) = h * (h - 1)) :
@@ -217,6 +264,7 @@ private lemma schrodingerOp_jacobiWave_flip (g h g' h' : ℝ) (v : ℕ) {x : ℝ
   rw [ODE.schrodingerOp_def, show jacobiPotential g h x = jacobiPotential g' h' x +
       ((g' + h') ^ 2 - (g + h) ^ 2) by rw [jacobiPotential_def, jacobiPotential_def, hg, hh]; ring,
     add_mul, ← add_assoc, ← ODE.schrodingerOp_def, schrodingerOp_jacobiWave g' h' v hx]; ring
+
 /-- Exact Schrödinger eigenvalue equation for the type-I seed `Polynomial.jacobiSeedWaveI`. -/
 theorem schrodingerOp_jacobiSeedWaveI (g h : ℝ) (v : ℕ) {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     ODE.schrodingerOp (jacobiPotential g h) (jacobiSeedWaveI g h v) x =
@@ -226,6 +274,7 @@ theorem schrodingerOp_jacobiSeedWaveI (g h : ℝ) (v : ℕ) {x : ℝ} (hx : x �
       congr 3; ring,
     schrodingerOp_jacobiWave_flip g h g (1 - h) v hx rfl (by ring),
     jacobiEnergy_def, jacobiSeedEnergyI_def]; ring
+
 /-- Exact Schrödinger eigenvalue equation for the type-II seed `Polynomial.jacobiSeedWaveII`. -/
 theorem schrodingerOp_jacobiSeedWaveII (g h : ℝ) (v : ℕ) {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) :
     ODE.schrodingerOp (jacobiPotential g h) (jacobiSeedWaveII g h v) x =
@@ -235,29 +284,35 @@ theorem schrodingerOp_jacobiSeedWaveII (g h : ℝ) (v : ℕ) {x : ℝ} (hx : x �
       congr 3; ring,
     schrodingerOp_jacobiWave_flip g h (1 - g) h v hx (by ring) rfl,
     jacobiEnergy_def, jacobiSeedEnergyII_def]; ring
+
 /-- Parameter admissibility: `g > max(N + 2, d^{II}_j + 1/2)` and `h > max(M + 2, d^I_j + 1/2)`. -/
 def IsAdmissibleJacobiParams (g h : ℝ) (D : MultiIndex) : Prop :=
   ((D.dII.card : ℝ) + 2 < g ∧ ∀ d ∈ D.dII, (d : ℝ) + 1 / 2 < g) ∧
     ((D.dI.card : ℝ) + 2 < h ∧ ∀ d ∈ D.dI, (d : ℝ) + 1 / 2 < h)
+
 @[simp, grind =] theorem isAdmissibleJacobiParams_iff (g h : ℝ) (D : MultiIndex) :
     IsAdmissibleJacobiParams g h D ↔
       ((D.dII.card : ℝ) + 2 < g ∧ ∀ d ∈ D.dII, (d : ℝ) + 1 / 2 < g) ∧
         ((D.dI.card : ℝ) + 2 < h ∧ ∀ d ∈ D.dI, (d : ℝ) + 1 / 2 < h) := (Iff.rfl)
+
 /-- Under parameter admissibility, every type-I virtual state seed energy is strictly negative. -/
 theorem jacobiSeedEnergyI_neg_of_admissible {g h : ℝ} {D : MultiIndex}
     (hadm : IsAdmissibleJacobiParams g h D) {d : ℕ} (hd : d ∈ D.dI) :
     jacobiSeedEnergyI g h d < 0 := by
   have : (0 : ℝ) ≤ D.dII.card := Nat.cast_nonneg _; have : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   rw [jacobiSeedEnergyI_def]; nlinarith [hadm.1.1, hadm.2.2 d hd]
+
 /-- Under parameter admissibility, every type-II virtual state seed energy is strictly negative. -/
 theorem jacobiSeedEnergyII_neg_of_admissible {g h : ℝ} {D : MultiIndex}
     (hadm : IsAdmissibleJacobiParams g h D) {d : ℕ} (hd : d ∈ D.dII) :
     jacobiSeedEnergyII g h d < 0 := by
   have : (0 : ℝ) ≤ D.dI.card := Nat.cast_nonneg _; have : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   rw [jacobiSeedEnergyII_def]; nlinarith [hadm.2.1, hadm.1.2 d hd]
+
 /-- Positive witness for `Polynomial.IsAdmissibleJacobiParams` at `(3, 4)` and `D = ⟨{1}, ∅⟩`. -/
 theorem isAdmissibleJacobiParams_xOne_witness : IsAdmissibleJacobiParams 3 4 ⟨{1}, ∅⟩ := by
   rw [isAdmissibleJacobiParams_iff]; norm_num
+
 /-- Negative witness for `Polynomial.IsAdmissibleJacobiParams` showing sharpness of `h > M + 2`. -/
 theorem not_isAdmissibleJacobiParams_witness : ¬ IsAdmissibleJacobiParams 3 2 ⟨{2}, ∅⟩ := by
   rw [isAdmissibleJacobiParams_iff]; norm_num
@@ -268,35 +323,47 @@ theorem not_isAdmissibleJacobiParams_witness : ¬ IsAdmissibleJacobiParams 3 2 �
 def jacobiSeedMuTuple (g h : ℝ) (D : MultiIndex) : Fin (D.dI.card + D.dII.card) → ℝ → ℝ :=
   Fin.addCases (fun i ↦ jacobiSeedMuI g h (D.dI.orderEmbOfFin rfl i))
     (fun j ↦ jacobiSeedMuII g h (D.dII.orderEmbOfFin rfl j))
+
 theorem jacobiSeedMuTuple_def (g h : ℝ) (D : MultiIndex) : jacobiSeedMuTuple g h D =
     Fin.addCases (fun i ↦ jacobiSeedMuI g h (D.dI.orderEmbOfFin rfl i))
       (fun j ↦ jacobiSeedMuII g h (D.dII.orderEmbOfFin rfl j)) := (rfl)
+
 /-- Ordered `(M + N)`-tuple of virtual state seed wavefunctions for `D`. -/
 def jacobiSeedWaveTuple (g h : ℝ) (D : MultiIndex) : Fin (D.dI.card + D.dII.card) → ℝ → ℝ :=
   Fin.addCases (fun i ↦ jacobiSeedWaveI g h (D.dI.orderEmbOfFin rfl i))
     (fun j ↦ jacobiSeedWaveII g h (D.dII.orderEmbOfFin rfl j))
+
 theorem jacobiSeedWaveTuple_def (g h : ℝ) (D : MultiIndex) : jacobiSeedWaveTuple g h D =
     Fin.addCases (fun i ↦ jacobiSeedWaveI g h (D.dI.orderEmbOfFin rfl i))
       (fun j ↦ jacobiSeedWaveII g h (D.dII.orderEmbOfFin rfl j)) := (rfl)
+
 /-- Ordered `(M + N)`-tuple of virtual state seed energies `(E^I(d^I_i), E^{II}(d^{II}_j))`. -/
 def jacobiSeedEnergyTuple (g h : ℝ) (D : MultiIndex) : Fin (D.dI.card + D.dII.card) → ℝ :=
   Fin.addCases (fun i ↦ jacobiSeedEnergyI g h (D.dI.orderEmbOfFin rfl i))
     (fun j ↦ jacobiSeedEnergyII g h (D.dII.orderEmbOfFin rfl j))
+
 theorem jacobiSeedEnergyTuple_def (g h : ℝ) (D : MultiIndex) : jacobiSeedEnergyTuple g h D =
     Fin.addCases (fun i ↦ jacobiSeedEnergyI g h (D.dI.orderEmbOfFin rfl i))
       (fun j ↦ jacobiSeedEnergyII g h (D.dII.orderEmbOfFin rfl j)) := (rfl)
+
 private lemma muT_L (g h : ℝ) (D : MultiIndex) (i) : jacobiSeedMuTuple g h D (Fin.castAdd _ i) =
     jacobiSeedMuI g h (D.dI.orderEmbOfFin rfl i) := Fin.addCases_left i
+
 private lemma muT_R (g h : ℝ) (D : MultiIndex) (j) : jacobiSeedMuTuple g h D (Fin.natAdd _ j) =
     jacobiSeedMuII g h (D.dII.orderEmbOfFin rfl j) := Fin.addCases_right j
+
 private lemma waveT_L (g h : ℝ) (D : MultiIndex) (i) : jacobiSeedWaveTuple g h D (Fin.castAdd _ i) =
     jacobiSeedWaveI g h (D.dI.orderEmbOfFin rfl i) := Fin.addCases_left i
+
 private lemma waveT_R (g h : ℝ) (D : MultiIndex) (j) : jacobiSeedWaveTuple g h D (Fin.natAdd _ j) =
     jacobiSeedWaveII g h (D.dII.orderEmbOfFin rfl j) := Fin.addCases_right j
+
 private lemma energyT_L (g h : ℝ) (D : MultiIndex) (i) : jacobiSeedEnergyTuple g h D
     (Fin.castAdd _ i) = jacobiSeedEnergyI g h (D.dI.orderEmbOfFin rfl i) := Fin.addCases_left i
+
 private lemma energyT_R (g h : ℝ) (D : MultiIndex) (j) : jacobiSeedEnergyTuple g h D
     (Fin.natAdd _ j) = jacobiSeedEnergyII g h (D.dII.orderEmbOfFin rfl j) := Fin.addCases_right j
+
 /-- Cleared two-sector block Laplace Wronskian sum over any commutative ring `R`. -/
 def jacobiWronskianBlock {R : Type*} [CommRing R] (half g h : R) (D : MultiIndex) (sL sR : ℕ)
     (r : Fin (D.dI.card + D.dII.card) → ℕ) (qI : Fin D.dI.card → R[X])
@@ -305,6 +372,7 @@ def jacobiWronskianBlock {R : Type*} [CommRing R] (half g h : R) (D : MultiIndex
     C ((Equiv.Perm.sign (blockShufflePerm S) : ℤ) : R) *
       affinePowWronskianMinor half half (half - h) sL (fun i ↦ r (blockLeftEmb S i)) qI *
       affinePowWronskianMinor (-half) half (half - g) sR (fun j ↦ r (blockRightEmb S j)) qII
+
 theorem jacobiWronskianBlock_def {R : Type*} [CommRing R] (half g h : R) (D : MultiIndex)
     (sL sR : ℕ) (r : Fin (D.dI.card + D.dII.card) → ℕ) (qI : Fin D.dI.card → R[X])
     (qII : Fin D.dII.card → R[X]) : jacobiWronskianBlock half g h D sL sR r qI qII =
@@ -313,15 +381,18 @@ theorem jacobiWronskianBlock_def {R : Type*} [CommRing R] (half g h : R) (D : Mu
         affinePowWronskianMinor half half (half - h) sL (fun i ↦ r (blockLeftEmb S i)) qI *
         affinePowWronskianMinor (-half) half (half - g) sR (fun j ↦ r (blockRightEmb S j)) qII :=
   (rfl)
+
 /-- Multi-indexed Jacobi denominator polynomial `Ξ_D ∈ ℝ[X]` via block Laplace expansion. -/
 def multiIndexedJacobiDenomPoly (g h : ℝ) (D : MultiIndex) : ℝ[X] :=
   jacobiWronskianBlock (1 / 2 : ℝ) g h D D.dII.card D.dI.card (fun t ↦ (t : ℕ))
     (fun i ↦ jacobiSeedPolyI g h (D.dI.orderEmbOfFin rfl i))
     (fun j ↦ jacobiSeedPolyII g h (D.dII.orderEmbOfFin rfl j))
+
 theorem multiIndexedJacobiDenomPoly_def (g h : ℝ) (D : MultiIndex) : multiIndexedJacobiDenomPoly g h
     D = jacobiWronskianBlock (1 / 2 : ℝ) g h D D.dII.card D.dI.card (fun t ↦ (t : ℕ))
       (fun i ↦ jacobiSeedPolyI g h (D.dI.orderEmbOfFin rfl i))
       (fun j ↦ jacobiSeedPolyII g h (D.dII.orderEmbOfFin rfl j)) := (rfl)
+
 /-- Multi-indexed Jacobi polynomial `P_{D, n} ∈ ℝ[X]` via last-column & block Laplace expansion. -/
 def multiIndexedJacobiPoly (g h : ℝ) (D : MultiIndex) (n : ℕ) : ℝ[X] :=
   ∑ k : Fin (D.dI.card + D.dII.card + 1), C ((-1 : ℝ) ^ ((k : ℕ) + (D.dI.card + D.dII.card))) *
@@ -329,6 +400,7 @@ def multiIndexedJacobiPoly (g h : ℝ) (D : MultiIndex) (n : ℕ) : ℝ[X] :=
     jacobiWronskianBlock (1 / 2 : ℝ) g h D (D.dII.card + 1) (D.dI.card + 1)
       (fun t ↦ (k.succAbove t : ℕ)) (fun i ↦ jacobiSeedPolyI g h (D.dI.orderEmbOfFin rfl i))
       (fun j ↦ jacobiSeedPolyII g h (D.dII.orderEmbOfFin rfl j))
+
 theorem multiIndexedJacobiPoly_def (g h : ℝ) (D : MultiIndex) (n : ℕ) :
     multiIndexedJacobiPoly g h D n = ∑ k : Fin (D.dI.card + D.dII.card + 1),
       C ((-1 : ℝ) ^ ((k : ℕ) + (D.dI.card + D.dII.card))) *
@@ -336,17 +408,21 @@ theorem multiIndexedJacobiPoly_def (g h : ℝ) (D : MultiIndex) (n : ℕ) :
         jacobiWronskianBlock (1 / 2 : ℝ) g h D (D.dII.card + 1) (D.dI.card + 1)
           (fun t ↦ (k.succAbove t : ℕ)) (fun i ↦ jacobiSeedPolyI g h (D.dI.orderEmbOfFin rfl i))
           (fun j ↦ jacobiSeedPolyII g h (D.dII.orderEmbOfFin rfl j)) := (rfl)
+
 private lemma deriv_iter_poly (P : ℝ[X]) :
     ∀ k η, deriv^[k] (fun t ↦ P.eval t) η = (derivative^[k] P).eval η
   | 0, _ => rfl
   | k + 1, η => by rw [Function.iterate_succ_apply, deriv_poly_eval, deriv_iter_poly _ k,
       Function.iterate_succ_apply]
+
 private lemma muI_affine (g h : ℝ) (v : ℕ) : jacobiSeedMuI g h v = fun t ↦
     ((1 / 2 : ℝ) * t + 1 / 2) ^ (1 / 2 - h) * (jacobiSeedPolyI g h v).eval t :=
   _root_.funext fun _ ↦ by rw [jacobiSeedMuI_def]; congr 2; ring
+
 private lemma muII_affine (g h : ℝ) (v : ℕ) : jacobiSeedMuII g h v = fun t ↦
     (-(1 / 2 : ℝ) * t + 1 / 2) ^ (1 / 2 - g) * (jacobiSeedPolyII g h v).eval t :=
   _root_.funext fun _ ↦ by rw [jacobiSeedMuII_def]; congr 2; ring
+
 private lemma eval_jacobiWronskianBlock (g h : ℝ) (D : MultiIndex) (sL sR : ℕ) {η : ℝ}
     (hη : η ∈ Ioo (-1 : ℝ) 1) (A : Matrix (Fin (D.dI.card + D.dII.card)) _ ℝ)
     {r : Fin (D.dI.card + D.dII.card) → ℕ} (hr : Function.Injective r)
@@ -373,6 +449,7 @@ private lemma eval_jacobiWronskianBlock (g h : ℝ) (D : MultiIndex) (sL sR : �
   simp only [coe_evalRingHom, eval_mul, eval_C]
   rw [hL, hR, show (1 / 2 : ℝ) * η + 1 / 2 = (1 + η) / 2 by ring,
     show -(1 / 2 : ℝ) * η + 1 / 2 = (1 - η) / 2 by ring]; ring
+
 /-- Exact analytic Wronskian evaluation identity for `Polynomial.multiIndexedJacobiDenomPoly` on
 `η ∈ (-1, 1)` (with the repaired exponent `(N + h - 1/2) * M`). -/
 theorem eval_multiIndexedJacobiDenomPoly (g h : ℝ) (D : MultiIndex) {η : ℝ}
@@ -384,6 +461,7 @@ theorem eval_multiIndexedJacobiDenomPoly (g h : ℝ) (D : MultiIndex) {η : ℝ}
     D.dII.card D.dI.card hη (ODE.analyticWronskianMatrix (jacobiSeedMuTuple g h D) η)
     (fun _ _ hab ↦ Fin.ext hab) (fun _ ↦ by omega) (fun _ ↦ by omega) (fun _ _ ↦ rfl)]
   congr 2 <;> congr 1 <;> ring
+
 /-- Exact analytic Wronskian evaluation identity for `Polynomial.multiIndexedJacobiPoly` on
 `η ∈ (-1, 1)` (with the repaired exponent `(N + h + 1/2) * M`). -/
 theorem eval_multiIndexedJacobiPoly (g h : ℝ) (D : MultiIndex) (n : ℕ) {η : ℝ}
@@ -408,8 +486,10 @@ theorem eval_multiIndexedJacobiPoly (g h : ℝ) (D : MultiIndex) (n : ℕ) {η :
       ((D.dII.card : ℝ) + h + 1 / 2) * D.dI.card by push_cast; ring,
     show ((D.dI.card + 1 : ℕ) : ℝ) * D.dII.card - (1 / 2 - g) * D.dII.card =
       ((D.dI.card : ℝ) + g + 1 / 2) * D.dII.card by push_cast; ring]; ring
+
 private lemma two_mul_tri (a : ℕ) : 2 * (a * (a - 1) / 2) = a * (a - 1) :=
   Nat.mul_div_cancel' (Nat.even_mul_pred_self a).two_dvd
+
 private lemma tri_add (M N : ℕ) :
     (M + N) * (M + N - 1) / 2 = M * (M - 1) / 2 + N * (N - 1) / 2 + M * N := by
   have := two_mul_tri M; have := two_mul_tri N; have := two_mul_tri (M + N)
@@ -417,6 +497,7 @@ private lemma tri_add (M N : ℕ) :
     cases M with | zero => simp | succ m => cases N with | zero => simp | succ n =>
       simp only [show m + 1 + (n + 1) - 1 = m + n + 1 by omega, Nat.add_sub_cancel]; ring
   omega
+
 private lemma natDegree_jacobiWronskianBlock_le (g h : ℝ) (D : MultiIndex) (sL sR B : ℕ)
     {r : Fin (D.dI.card + D.dII.card) → ℕ} (hr : Function.Injective r)
     (hbL : ∀ t, r t < sL + D.dI.card) (hbR : ∀ t, r t < sR + D.dII.card)
@@ -447,6 +528,7 @@ private lemma natDegree_jacobiWronskianBlock_le (g h : ℝ) (D : MultiIndex) (sL
   have := sectorEll_add_choose_two D.dI; have := sectorEll_add_choose_two D.dII; have := hB S hS
   refine le_trans natDegree_mul_le (le_trans (Nat.add_le_add
     (le_trans (natDegree_C_mul_le _ _) hdegL) hdegR) ?_); rw [ellMultiIndex_def]; omega
+
 /-- Sharp degree bound `natDegree (multiIndexedJacobiDenomPoly g h D) ≤ ellMultiIndex D`. -/
 theorem natDegree_multiIndexedJacobiDenomPoly_le (g h : ℝ) (D : MultiIndex) :
     (multiIndexedJacobiDenomPoly g h D).natDegree ≤ ellMultiIndex D := by
@@ -456,6 +538,7 @@ theorem natDegree_multiIndexedJacobiDenomPoly_le (g h : ℝ) (D : MultiIndex) :
     fun S hS ↦ by
       have := sum_blockLeftEmb_add_blockRightEmb hS; have := tri_add D.dI.card D.dII.card
       have := Nat.mul_comm D.dII.card D.dI.card; omega
+
 /-- Sharp degree bound `natDegree (multiIndexedJacobiPoly g h D n) ≤ ellMultiIndex D + n`. -/
 theorem natDegree_multiIndexedJacobiPoly_le (g h : ℝ) (D : MultiIndex) (n : ℕ) :
     (multiIndexedJacobiPoly g h D n).natDegree ≤ ellMultiIndex D + n := by
@@ -481,25 +564,30 @@ theorem natDegree_multiIndexedJacobiPoly_le (g h : ℝ) (D : MultiIndex) (n : �
             2 * (D.dI.card * D.dII.card) + D.dI.card + D.dII.card := by ring
         omega
     exact le_trans natDegree_mul_le (by omega)
+
 private lemma poly_eq_of_eqOn_Ioo {P Q : ℝ[X]} (h : ∀ η ∈ Ioo (-1 : ℝ) 1, P.eval η = Q.eval η) :
     P = Q := sub_eq_zero.mp <| Polynomial.eq_zero_of_infinite_isRoot (P - Q) <|
   (Set.Ioo_infinite (by norm_num : (-1 : ℝ) < 1)).mono fun η hη ↦ by
     simp only [Set.mem_ofPred_eq, IsRoot, eval_sub, sub_eq_zero]; exact h η hη
+
 @[simp, grind =] theorem multiIndexedJacobiDenomPoly_empty (g h : ℝ) :
     multiIndexedJacobiDenomPoly g h ∅ = 1 := poly_eq_of_eqOn_Ioo fun η hη ↦ by
   rw [eval_multiIndexedJacobiDenomPoly g h ∅ hη,
     show ODE.analyticWronskian (jacobiSeedMuTuple g h ∅) η = 1 from
       ODE.analyticWronskian_zero _ η]; simp
+
 @[simp, grind =] theorem multiIndexedJacobiPoly_empty (g h : ℝ) (n : ℕ) :
     multiIndexedJacobiPoly g h ∅ n = jacobiPoly ℝ (g - 1 / 2) (h - 1 / 2) n :=
   poly_eq_of_eqOn_Ioo fun η hη ↦ by rw [eval_multiIndexedJacobiPoly g h ∅ n hη,
     show ODE.analyticWronskian (Fin.snoc (jacobiSeedMuTuple g h ∅) _) η =
       (jacobiPoly ℝ (g - 1 / 2) (h - 1 / 2) n).eval η from ODE.analyticWronskian_one _ η]; simp
+
 private lemma muT_xOne_zero (g h : ℝ) :
     jacobiSeedMuTuple g h ⟨{1}, ∅⟩ ⟨0, by simp⟩ = jacobiSeedMuI g h 1 := by
   have hL := muT_L g h ⟨{1}, ∅⟩ ⟨0, by simp⟩
   rw [Finset.mem_singleton.mp (Finset.orderEmbOfFin_mem ({1} : Finset ℕ) rfl ⟨0, by simp⟩)] at hL
   exact (congrArg (jacobiSeedMuTuple g h ⟨{1}, ∅⟩) (Fin.ext rfl)).trans hL
+
 /-- `X₁` denominator specialization: `Ξ_{({1}, ∅)} = P₁^{(g - 1/2, 1/2 - h)}`. -/
 theorem multiIndexedJacobiDenomPoly_xOne (g h : ℝ) :
     multiIndexedJacobiDenomPoly g h ⟨{1}, ∅⟩ = jacobiPoly ℝ (g - 1 / 2) (1 / 2 - h) 1 :=
@@ -512,10 +600,12 @@ theorem multiIndexedJacobiDenomPoly_xOne (g h : ℝ) :
       Real.rpow_zero, one_mul, zero_add, mul_one]
     rw [← mul_assoc, ← Real.rpow_add (by linarith [hη.1]), show h - 1 / 2 + (1 / 2 - h) = 0 by ring,
       Real.rpow_zero, one_mul]
+
 private lemma wronskian_fin2 {n : ℕ} (hn : n = 2) (f : Fin n → ℝ → ℝ) (η : ℝ) :
     ODE.analyticWronskian f η = f ⟨0, by omega⟩ η * deriv (f ⟨1, by omega⟩) η -
       deriv (f ⟨0, by omega⟩) η * f ⟨1, by omega⟩ η := by
   subst hn; exact ODE.analyticWronskian_two f η
+
 /-- Explicit `X₁` multi-indexed Jacobi polynomial formula for `D = ⟨{1}, ∅⟩`. -/
 theorem multiIndexedJacobiPoly_xOne (g h : ℝ) (n : ℕ) :
     multiIndexedJacobiPoly g h ⟨{1}, ∅⟩ n =
@@ -546,6 +636,7 @@ theorem multiIndexedJacobiPoly_xOne (g h : ℝ) (n : ℕ) :
       rw [← Real.rpow_add h1p, show h + 1 / 2 + (1 / 2 - h - 1) = 0 by ring, Real.rpow_zero]
     linear_combination (q.eval η * P.derivative.eval η) * hp1 -
       (((1 / 2) * (1 / 2 - h) * q.eval η + (1 + η) / 2 * q.derivative.eval η) * P.eval η) * hp2
+
 /-- Exact degree `1 + n` witness for the `X₁` multi-indexed Jacobi polynomial at `(3, 4)`. -/
 theorem natDegree_multiIndexedJacobiPoly_xOne (n : ℕ) :
     (multiIndexedJacobiPoly 3 4 ⟨{1}, ∅⟩ n).natDegree = 1 + n := by
@@ -576,15 +667,20 @@ theorem natDegree_multiIndexedJacobiPoly_xOne (n : ℕ) :
 /-- Multi-indexed Jacobi deformed Schrödinger potential `U_D(x) = U(x) - 2 (log |W(φ̃_D)|)''(x)`. -/
 def jacobiDeformedPotential (g h : ℝ) (D : MultiIndex) (x : ℝ) : ℝ :=
   ODE.crumPotential (jacobiPotential g h) (jacobiSeedWaveTuple g h D) x
+
 theorem jacobiDeformedPotential_def (g h : ℝ) (D : MultiIndex) (x : ℝ) : jacobiDeformedPotential g h
     D x = ODE.crumPotential (jacobiPotential g h) (jacobiSeedWaveTuple g h D) x := (rfl)
+
 /-- Multi-indexed Jacobi deformed wavefunction `φ_{D, n}(x) = W(φ̃_D, φ_n)(x) / W(φ̃_D)(x)`. -/
 def jacobiDeformedWave (g h : ℝ) (D : MultiIndex) (n : ℕ) (x : ℝ) : ℝ :=
   ODE.crumTransform (jacobiSeedWaveTuple g h D) (jacobiWave g h n) x
+
 theorem jacobiDeformedWave_def (g h : ℝ) (D : MultiIndex) (n : ℕ) (x : ℝ) : jacobiDeformedWave g h D
     n x = ODE.crumTransform (jacobiSeedWaveTuple g h D) (jacobiWave g h n) x := (rfl)
+
 private abbrev jExp (a : ℝ) (M N : ℕ) : ℝ :=
   ((M : ℝ) - N) * a + (((M : ℝ) - N) ^ 2 - ((M : ℝ) - N)) / 2
+
 private lemma contDiffAt_muT (g h : ℝ) (D : MultiIndex) {η : ℝ} (hη : η ∈ Ioo (-1 : ℝ) 1)
     (j : Fin (D.dI.card + D.dII.card)) : ContDiffAt ℝ ⊤ (jacobiSeedMuTuple g h D j) η := by
   have haff : ∀ {s c a : ℝ} (hs : s * η + c ≠ 0) (q : ℝ[X]),
@@ -593,16 +689,19 @@ private lemma contDiffAt_muT (g h : ℝ) (D : MultiIndex) {η : ℝ} (hη : η �
       (contDiffAt_poly_eval q η)
   exact Fin.addCases (fun _ ↦ by rw [muT_L, muI_affine]; exact haff (by linarith [hη.1]) _)
     (fun _ ↦ by rw [muT_R, muII_affine]; exact haff (by linarith [hη.2]) _) j
+
 private lemma waveT_eq_ground_mul (g h : ℝ) (D : MultiIndex) (j : Fin (D.dI.card + D.dII.card))
     {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2)) : jacobiSeedWaveTuple g h D j x =
       jacobiGround g h x * jacobiSeedMuTuple g h D j (Real.cos (2 * x)) :=
   Fin.addCases (fun _ ↦ by rw [waveT_L, muT_L]; exact jacobiSeedWaveI_eq_ground_mul_muI g h _ hx)
     (fun _ ↦ by rw [waveT_R, muT_R]; exact jacobiSeedWaveII_eq_ground_mul_muII g h _ hx) j
+
 private lemma contDiffAt_waveT (g h : ℝ) (D : MultiIndex) {x : ℝ} (hx : x ∈ Ioo 0 (Real.pi / 2))
     (j : Fin (D.dI.card + D.dII.card)) : ContDiffAt ℝ ⊤ (jacobiSeedWaveTuple g h D j) x :=
   ((contDiffAt_jacobiGround g h hx).mul ((contDiffAt_muT g h D (cos2_mem_Ioo hx) j).comp x
     (contDiffAt_cos2 x))).congr_of_eventuallyEq (eventually_of_mem (isOpen_Ioo.mem_nhds hx)
       fun _ ht ↦ waveT_eq_ground_mul g h D j ht)
+
 private lemma wronskian_ground_mul_comp {m : ℕ} (g h : ℝ) {μ : Fin m → ℝ → ℝ} {x : ℝ}
     (hx : x ∈ Ioo 0 (Real.pi / 2)) (hμ : ∀ j, ContDiffAt ℝ ⊤ (μ j) (Real.cos (2 * x))) :
     ODE.analyticWronskian (fun j t ↦ jacobiGround g h t * μ j (Real.cos (2 * t))) x =
@@ -613,27 +712,32 @@ private lemma wronskian_ground_mul_comp {m : ℕ} (g h : ℝ) {μ : Fin m → �
       (fun j ↦ ((hμ j).comp x (contDiffAt_cos2 x)).of_le le_top),
     ODE.analyticWronskian_comp (η := fun t ↦ Real.cos (2 * t)) (f := μ)
       ((contDiffAt_cos2 x).of_le le_top) (fun j ↦ (hμ j).of_le le_top), deriv_cos2]; ring
+
 private lemma cast_tri_real (K : ℕ) :
     ((K * (K - 1) / 2 : ℕ) : ℝ) = (K : ℝ) * ((K : ℝ) - 1) / 2 := by
   have h : (2 : ℝ) * ((K * (K - 1) / 2 : ℕ) : ℝ) = (K : ℝ) * ((K - 1 : ℕ) : ℝ) := by
     exact_mod_cast two_mul_tri K
   cases K with | zero => simp | succ m => push_cast at h ⊢; linarith
+
 private lemma rpow_tri_combine {y : ℝ} (hy : 0 < y) (a : ℝ) (M N : ℕ) :
     (y ^ a) ^ (M + N) * y ^ ((M + N) * (M + N - 1) / 2) *
       y ^ (-(2 * (((M : ℝ) + a - 1 / 2) * N))) = y ^ jExp a M N := by
   rw [← Real.rpow_natCast _ (M + N), ← Real.rpow_mul hy.le, ← Real.rpow_natCast _ (_ / 2),
     ← Real.rpow_add hy, ← Real.rpow_add hy]; congr 1; rw [cast_tri_real]; push_cast; ring
+
 private lemma rpow_tri_snoc {y : ℝ} (hy : 0 < y) (a : ℝ) (M N : ℕ) :
     (y ^ a) ^ (M + N + 1) * y ^ ((M + N + 1) * (M + N + 1 - 1) / 2) *
       y ^ (-(2 * (((M : ℝ) + a + 1 / 2) * N))) = y ^ jExp a M N * y ^ (a + M - N) := by
   rw [← Real.rpow_natCast _ (M + N + 1), ← Real.rpow_mul hy.le, ← Real.rpow_natCast _ (_ / 2),
     ← Real.rpow_add hy, ← Real.rpow_add hy, ← Real.rpow_add hy]; congr 1
   rw [cast_tri_real]; push_cast; ring
+
 private lemma inv_rpow_pair {y z : ℝ} (hy : 0 < y) (hz : 0 < z) {a b c d : ℝ}
     (h : d = y ^ a * z ^ b * c) : c = y ^ (-a) * z ^ (-b) * d := by
   rw [h, ← mul_assoc, ← mul_assoc, mul_right_comm (y ^ (-a)) (z ^ (-b)) (y ^ a),
     ← Real.rpow_add hy, neg_add_cancel, Real.rpow_zero, one_mul, ← Real.rpow_add hz,
     neg_add_cancel, Real.rpow_zero, one_mul]
+
 /-- Exact closed-form evaluation of the seed Wronskian `W(φ̃_D)(x)` on `(0, π/2)`. -/
 theorem analyticWronskian_jacobiSeedWaveTuple_eq (g h : ℝ) (D : MultiIndex) {x : ℝ}
     (hx : x ∈ Ioo 0 (Real.pi / 2)) :
@@ -651,6 +755,7 @@ theorem analyticWronskian_jacobiSeedWaveTuple_eq (g h : ℝ) (D : MultiIndex) {x
   have hcp := rpow_tri_combine hc h D.dII.card D.dI.card; rw [add_comm D.dII.card D.dI.card] at hcp
   rw [inv_rpow_pair hs hc hΞ, jacobiGround_def, mul_pow, mul_pow, mul_pow,
     ← rpow_tri_combine hs g D.dI.card D.dII.card, ← hcp]; ring
+
 /-- Exact factorization of `jacobiDeformedWave` on `(0, π/2)` where `Ξ_D(cos 2x) ≠ 0`. -/
 theorem jacobiDeformedWave_eq (g h : ℝ) (D : MultiIndex) (n : ℕ) {x : ℝ}
     (hx : x ∈ Ioo 0 (Real.pi / 2))
@@ -693,6 +798,7 @@ theorem jacobiDeformedWave_eq (g h : ℝ) (D : MultiIndex) (n : ℕ) {x : ℝ}
       (S ^ jExp g M N * S ^ (g + M - N)) * (C ^ jExp h N M * C ^ (h - M + N)) * Px := by
     field_simp [hΞ]
   rw [hR, ← hS, ← hC]; ring
+
 /-- Identity relating `Polynomial.jacobiDeformedPotential` to a single Darboux shift of the
 parameter-shifted Pöschl–Teller potential by `Ξ_D ∘ cos 2·` on `(0, π/2)`. -/
 theorem jacobiDeformedPotential_eq_darbouxPotential (g h : ℝ) (D : MultiIndex) {x : ℝ}
@@ -727,6 +833,7 @@ theorem jacobiDeformedPotential_eq_darbouxPotential (g h : ℝ) (D : MultiIndex)
       ring, ← show g * (g - 1) + 2 * A = (g + M - N) * (g + M - N - 1) by dsimp [A]; ring,
     ← show h * (h - 1) + 2 * B = (h - M + N) * (h - M + N - 1) by dsimp [B]; ring]
   field_simp [(sin_pos_Ioo hx).ne', (cos_pos_Ioo hx).ne']; ring
+
 /-- **Darboux–Crum isospectrality for the multi-indexed Jacobi system** on `(0, π/2)` where all
 prefix seed Wronskians are nonzero. -/
 theorem schrodingerOp_jacobiDeformedWave (g h : ℝ) (D : MultiIndex) (n : ℕ) {x : ℝ}
@@ -742,6 +849,7 @@ theorem schrodingerOp_jacobiDeformedWave (g h : ℝ) (D : MultiIndex) (n : ℕ) 
       (fun _ ↦ by rw [waveT_L, energyT_L]; exact schrodingerOp_jacobiSeedWaveI g h _ ht)
       (fun _ ↦ by rw [waveT_R, energyT_R]; exact schrodingerOp_jacobiSeedWaveII g h _ ht) i)
     (eventually_of_mem (isOpen_Ioo.mem_nhds hx) fun _ ht ↦ schrodingerOp_jacobiWave g h n ht) hW
+
 /-- Cleared Fuchsian differential operator corresponding to `-1/4 · Ξ_D · H̃_D` on `ℝ[X]`. -/
 def jacobiClearedFuchsianOp (g h : ℝ) (D : MultiIndex) (P : ℝ[X]) : ℝ[X] :=
   let Ξ := multiIndexedJacobiDenomPoly g h D; let M : ℝ := D.dI.card; let N : ℝ := D.dII.card
@@ -749,6 +857,7 @@ def jacobiClearedFuchsianOp (g h : ℝ) (D : MultiIndex) (P : ℝ[X]) : ℝ[X] :
         (C (h - g - 2 * M + 2 * N) - C (g + h + 1) * X) * P.derivative) -
     2 * (1 - X ^ 2) * Ξ.derivative * P.derivative + ((1 - X ^ 2) * Ξ.derivative.derivative -
       (C (h - g - 2 * M + 2 * N) - C (g + h - 1) * X) * Ξ.derivative) * P
+
 theorem jacobiClearedFuchsianOp_def (g h : ℝ) (D : MultiIndex) (P : ℝ[X]) :
     jacobiClearedFuchsianOp g h D P =
       let Ξ := multiIndexedJacobiDenomPoly g h D; let M : ℝ := D.dI.card; let N : ℝ := D.dII.card
@@ -756,6 +865,7 @@ theorem jacobiClearedFuchsianOp_def (g h : ℝ) (D : MultiIndex) (P : ℝ[X]) :
             (C (h - g - 2 * M + 2 * N) - C (g + h + 1) * X) * P.derivative) -
         2 * (1 - X ^ 2) * Ξ.derivative * P.derivative + ((1 - X ^ 2) * Ξ.derivative.derivative -
           (C (h - g - 2 * M + 2 * N) - C (g + h - 1) * X) * Ξ.derivative) * P := (rfl)
+
 private lemma fuchsianOp_eval_eq (g h : ℝ) (D : MultiIndex) (n : ℕ) {x : ℝ}
     (hx : x ∈ Ioo 0 (Real.pi / 2))
     (hW : ∀ (k : ℕ) (hk : k ≤ D.dI.card + D.dII.card), ODE.analyticWronskian
@@ -792,14 +902,17 @@ private lemma fuchsianOp_eval_eq (g h : ℝ) (D : MultiIndex) (n : ℕ) {x : ℝ
   simp only [deriv_poly_eval] at hgauge; rw [jacobiClearedFuchsianOp_def]
   simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_one, eval_X, eval_C, eval_ofNat]
   field_simp [hΞx] at hgauge; linarith
+
 private lemma fac_choose_eq_descPoch (r : ℝ) (k : ℕ) :
     (k ! : ℝ) * Ring.choose r k = (descPochhammer ℝ k).eval r := by
   have h := Ring.factorial_nsmul_multichoose_eq_ascPochhammer (r - k + 1) k
   rw [nsmul_eq_mul, Ring.multichoose_eq, ascPochhammer_smeval_eq_eval,
     show r - k + 1 + k - 1 = r by ring] at h; rwa [descPochhammer_eval_eq_ascPochhammer]
+
 private lemma ring_choose_pos {α : ℝ} (hα : 0 < α) (v : ℕ) : 0 < Ring.choose (α + v) v := by
   have := fac_choose_eq_descPoch (α + v) v; have : (0 : ℝ) < v ! := by positivity
   have : 0 < (descPochhammer ℝ v).eval (α + v) := descPochhammer_pos (by linarith); nlinarith
+
 private lemma cos2_image_infinite {c d : ℝ} (h0c : 0 ≤ c) (hcd : c < d) (hd : d ≤ Real.pi / 2) :
     (Real.cos '' ((fun t : ℝ ↦ 2 * t) '' Ioo c d)).Infinite := by
   have hsub := Ioo_subset_Ioo h0c hd
@@ -807,6 +920,7 @@ private lemma cos2_image_infinite {c d : ℝ} (h0c : 0 ≤ c) (hcd : c < d) (hd 
   rcases ha with ⟨t₁, ht₁, rfl⟩; rcases hb with ⟨t₂, ht₂, rfl⟩
   exact Real.injOn_cos ⟨by linarith [(hsub ht₁).1], by linarith [(hsub ht₁).2]⟩
     ⟨by linarith [(hsub ht₂).1], by linarith [(hsub ht₂).2]⟩ hab
+
 private lemma waveT_not_eqOn_zero {g h : ℝ} (hg : 1 / 2 < g) (hh : 1 / 2 < h) (D : MultiIndex)
     (j : Fin (D.dI.card + D.dII.card)) (c d : ℝ) (h0c : 0 ≤ c) (hcd : c < d)
     (hd : d ≤ Real.pi / 2) : ¬ EqOn (jacobiSeedWaveTuple g h D j) 0 (Ioo c d) := by
@@ -828,6 +942,7 @@ private lemma waveT_not_eqOn_zero {g h : ℝ} (hg : 1 / 2 < g) (hh : 1 / 2 < h) 
     simp only [jacobiSeedPolyII_def, eval_neg_one_jacobiPoly, eval_zero] at hev
     exact (mul_ne_zero (pow_ne_zero _ (by norm_num : (-1 : ℝ) ≠ 0))
       (ring_choose_pos (by linarith : 0 < h - 1 / 2) _).ne') hev
+
 private lemma energyT_injective {g h : ℝ} {D : MultiIndex}
     (hh : g + 2 * (((D.dI ∪ D.dII).sup id : ℕ) : ℝ) + 1 < h) :
     Function.Injective (jacobiSeedEnergyTuple g h D) := by
@@ -855,6 +970,7 @@ private lemma energyT_injective {g h : ℝ} {D : MultiIndex}
     exact congrArg _ (w.injective (hinj (c := h - g + w j₁ + w j₂ + 1) (by linarith) (by
       have : (0 : ℝ) ≤ B := Nat.cast_nonneg _; have : (0 : ℝ) ≤ w j₁ := Nat.cast_nonneg _
       have : (0 : ℝ) ≤ w j₂ := Nat.cast_nonneg _; linarith)))
+
 private lemma exists_subinterval_ne_zero {m : ℕ} {a b : ℝ} {W : Fin m → ℝ → ℝ} (hab : a < b)
     (hcont : ∀ k, ContinuousOn (W k) (Ioo a b))
     (hnz : ∀ k c d, a ≤ c → c < d → d ≤ b → ¬ EqOn (W k) 0 (Ioo c d)) :
@@ -872,6 +988,7 @@ private lemma exists_subinterval_ne_zero {m : ℕ} {a b : ℝ} {W : Fin m → �
     refine ⟨x₀ - δ', x₀ + δ', by linarith, by linarith, by linarith, fun k t ht ↦ Fin.lastCases
       (hball (by rw [Metric.mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith [ht.1, ht.2]))
       (fun i ↦ hall i t ⟨by linarith [ht.1], by linarith [ht.2]⟩) k⟩
+
 private lemma fuchsianOp_poly_of_generic {g h : ℝ} (D : MultiIndex) (hg : 1 / 2 < g)
     (hh : g + 2 * (((D.dI ∪ D.dII).sup id : ℕ) : ℝ) + 1 < h) (n : ℕ) :
     jacobiClearedFuchsianOp g h D (multiIndexedJacobiPoly g h D n) +
@@ -897,23 +1014,28 @@ private lemma fuchsianOp_poly_of_generic {g h : ℝ} (D : MultiIndex) (hg : 1 / 
                   have hEv := fuchsianOp_eval_eq g h D n (Ioo_subset_Ioo h0c hdpi ht) fun k hk ↦
                     hWcd ⟨k, Nat.lt_succ_of_le hk⟩ t ht
                   simp only [Set.mem_ofPred_eq, IsRoot, eval_add, eval_mul, eval_C]; linarith)
+
 private def chooseParam (a : ℝ[X]) (k : ℕ) : ℝ[X] :=
   C ((k ! : ℝ)⁻¹) * (descPochhammer ℝ[X] k).eval a
+
 private lemma eval_chooseParam (a : ℝ[X]) (k : ℕ) (t : ℝ) :
     (chooseParam a k).eval t = Ring.choose (a.eval t) k := by
   rw [chooseParam, eval_mul, eval_C, descPochhammer_eval_eq_prod_range, eval_prod]
   simp only [eval_sub, eval_natCast]
   rw [← descPochhammer_eval_eq_prod_range, ← fac_choose_eq_descPoch]
   field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)]
+
 private def jacobiPolyParam (α β : ℝ[X]) (n : ℕ) : (ℝ[X])[X] :=
   ∑ k ∈ range (n + 1), C (chooseParam (α + (n : ℝ[X])) k * chooseParam (β + (n : ℝ[X])) (n - k)) *
     (C (C (2 : ℝ)⁻¹) * (X - 1)) ^ (n - k) * (C (C (2 : ℝ)⁻¹) * (X + 1)) ^ k
+
 private lemma map_jacobiPolyParam (α β : ℝ[X]) (n : ℕ) (t : ℝ) :
     (jacobiPolyParam α β n).map (evalRingHom t) = jacobiPoly ℝ (α.eval t) (β.eval t) n := by
   rw [jacobiPolyParam, jacobiPoly_def, Polynomial.map_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by
     simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_add,
       Polynomial.map_X, Polynomial.map_one, Polynomial.map_C, coe_evalRingHom, eval_mul, eval_C,
       eval_chooseParam, eval_add, eval_natCast]
+
 private lemma map_affinePowWronskianMinor {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (s c a : R) (M : ℕ) {N : ℕ} (j : Fin N → ℕ) (r : Fin N → R[X]) :
     (affinePowWronskianMinor s c a M j r).map f =
@@ -926,6 +1048,7 @@ private lemma map_affinePowWronskianMinor {R S : Type*} [CommRing R] [CommRing S
   congr 1; change (Polynomial.mapRingHom f) (Matrix.of fun t k ↦ derivative^[u t] (r k)).det = _
   rw [(Polynomial.mapRingHom f).map_det]; congr 1; ext t k
   simp [Matrix.map, Polynomial.coe_mapRingHom, Polynomial.iterate_derivative_map]
+
 private lemma map_jacobiWronskianBlock {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (half g h : R) (D : MultiIndex) (sL sR : ℕ) (r : Fin (D.dI.card + D.dII.card) → ℕ)
     (qI : Fin D.dI.card → R[X]) (qII : Fin D.dII.card → R[X]) :
@@ -935,6 +1058,7 @@ private lemma map_jacobiWronskianBlock {R S : Type*} [CommRing R] [CommRing S] (
   exact Finset.sum_congr rfl fun _ _ ↦ by rw [Polynomial.map_mul, Polynomial.map_mul,
     Polynomial.map_C, map_intCast, map_affinePowWronskianMinor, map_affinePowWronskianMinor,
     map_sub, map_sub, map_neg]
+
 private def fuchsianResParam (g h : ℝ[X]) (D : MultiIndex) (n : ℕ) : (ℝ[X])[X] :=
   let c2 := C (1 / 2 : ℝ); let qI i := jacobiPolyParam (g - c2) (c2 - h) (D.dI.orderEmbOfFin rfl i)
   let qII j := jacobiPolyParam (c2 - g) (h - c2) (D.dII.orderEmbOfFin rfl j)
@@ -947,6 +1071,7 @@ private def fuchsianResParam (g h : ℝ[X]) (D : MultiIndex) (n : ℕ) : (ℝ[X]
   Ξ * ((1 - X ^ 2) * P.derivative.derivative + (C d - C (g + h + 1) * X) * P.derivative) -
     2 * (1 - X ^ 2) * Ξ.derivative * P.derivative + ((1 - X ^ 2) * Ξ.derivative.derivative -
       (C d - C (g + h - 1) * X) * Ξ.derivative) * P + C (C (n : ℝ) * (C (n : ℝ) + g + h)) * Ξ * P
+
 private lemma map_fuchsianResParam (g h : ℝ[X]) (D : MultiIndex) (n : ℕ) (t : ℝ) :
     (fuchsianResParam g h D n).map (evalRingHom t) = jacobiClearedFuchsianOp (g.eval t) (h.eval t)
       D (multiIndexedJacobiPoly (g.eval t) (h.eval t) D n) + C ((n : ℝ) * ((n : ℝ) + g.eval t +
@@ -959,12 +1084,14 @@ private lemma map_fuchsianResParam (g h : ℝ[X]) (D : MultiIndex) (n : ℕ) (t 
     Polynomial.map_sum, ← Polynomial.derivative_map, ← Polynomial.iterate_derivative_map,
     map_jacobiWronskianBlock, map_jacobiPolyParam, jacobiSeedPolyI_def, jacobiSeedPolyII_def,
     coe_evalRingHom, eval_add, eval_sub, eval_mul, eval_C, eval_one]
+
 private lemma map_eval_eq_zero_of_gt (Q : (ℝ[X])[X]) (B : ℝ)
     (hQ : ∀ t : ℝ, B < t → Q.map (evalRingHom t) = 0) (t : ℝ) : Q.map (evalRingHom t) = 0 := by
   rw [show Q = 0 from AddMonoidAlgebra.ext <| Finsupp.ext fun m ↦ by
     rw [coeff_zero]; exact Polynomial.eq_zero_of_infinite_isRoot (Q.coeff m)
       ((Set.Ioi_infinite B).mono fun s hs ↦ by
         simpa [coeff_map] using congrArg (·.coeff m) (hQ s hs)), Polynomial.map_zero]
+
 /-- **Polynomial Fuchsian eigenvalue equation** for `Polynomial.multiIndexedJacobiPoly`, valid
 unconditionally for all real parameters `g h : ℝ`, multi-indices `D`, and degrees `n : ℕ`. -/
 theorem jacobiClearedFuchsianOp_multiIndexedJacobiPoly (g h : ℝ) (D : MultiIndex) (n : ℕ) :

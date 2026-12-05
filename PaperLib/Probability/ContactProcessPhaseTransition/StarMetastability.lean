@@ -315,32 +315,41 @@ private lemma poissonStreamMeasure_real_firstArrival_lt {rate h : ℝ} (hr : 0 <
 /-! #### Stream and graphical sample restart helpers -/
 
 private def stCoord (k : ℕ) (w : ℕ → ℝ) : ℝ≥0 := (w k).toNNReal
+
 private def stBefore (t : ℝ≥0) (w : ℕ → ℝ) (k : ℕ) : ℝ :=
   if k < renewalCountNat stCoord t w then (stCoord k w : ℝ) else (t : ℝ) + 1
+
 private def stRestart (t : ℝ≥0) (w : ℕ → ℝ) (k : ℕ) : ℝ := (renewalRestart stCoord t k w : ℝ)
+
 private lemma measurable_stCoord (k : ℕ) : Measurable (stCoord k) :=
   (measurable_pi_apply k).real_toNNReal
+
 private lemma streamPartialSum_eq_sum (n : ℕ) (w : ℕ → ℝ) :
     streamPartialSum n w = ∑ k ∈ Finset.range n, max (w k) 0 := by
   induction n with
   | zero => simp
   | succ n ih => rw [streamPartialSum_succ, ih, Finset.sum_range_succ]
+
 private lemma coe_arrival_stCoord (n : ℕ) (w : ℕ → ℝ) :
     (arrival stCoord n w : ℝ) = streamPartialSum n w := by
   simp [arrival_def, stCoord, streamPartialSum_eq_sum, NNReal.coe_sum, Real.coe_toNNReal']
+
 private lemma iIndepFun_stCoord : iIndepFun stCoord poissonStreamMeasure := by
   let _ : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
   rw [poissonStreamMeasure_def]
   exact iIndepFun_infinitePi (X := fun _ (x : ℝ) ↦ Real.toNNReal x) fun _ ↦ measurable_real_toNNReal
+
 private lemma hasLaw_stCoord (k : ℕ) :
     HasLaw (fun w ↦ (stCoord k w : ℝ)) (expMeasure (1 : ℝ≥0)) poissonStreamMeasure :=
   (hasLaw_eval_poissonStream k).congr <|
     (ae_pos_of_hasLaw_expMeasure (hasLaw_eval_poissonStream k)).mono fun w hw ↦
       Real.coe_toNNReal (w k) hw.le
+
 private lemma measurable_stBefore (t : ℝ≥0) : Measurable (stBefore t) :=
   measurable_pi_iff.mpr fun k ↦ Measurable.ite
     (measurableSet_lt measurable_const (measurable_renewalCountNat measurable_stCoord t))
     (measurable_stCoord k).coe_nnreal_real measurable_const
+
 private lemma measurable_stRestart (t : ℝ≥0) : Measurable (stRestart t) :=
   measurable_pi_iff.mpr fun k ↦ (measurable_renewalRestart measurable_stCoord t k).coe_nnreal_real
 
@@ -422,10 +431,12 @@ private def smpBefore {V : Type*} (rate s : ℝ) (ω : ContactGraphicalSample V)
     ContactGraphicalSample V
   | .inl u => stBefore s.toNNReal (ω (.inl u))
   | .inr (u, v) => stBefore (rate * s).toNNReal (ω (.inr (u, v)))
+
 private def smpRestart {V : Type*} (rate s : ℝ) (ω : ContactGraphicalSample V) :
     ContactGraphicalSample V
   | .inl u => stRestart s.toNNReal (ω (.inl u))
   | .inr (u, v) => stRestart (rate * s).toNNReal (ω (.inr (u, v)))
+
 private lemma measurable_smpBefore {V : Type*} (rate s : ℝ) :
     Measurable (smpBefore (V := V) rate s) := measurable_pi_iff.mpr fun i ↦ by
   rcases i with _ | ⟨_, _⟩ <;> exact (measurable_stBefore _).comp (measurable_pi_apply _)

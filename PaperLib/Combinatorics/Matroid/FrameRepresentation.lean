@@ -639,12 +639,16 @@ def ofDirected (src tgt : E → V) : SerreGraph.{u, v} where
 
 @[simp, grind =] theorem ofDirected_rev (src tgt : E → V) (d : E × Bool) :
     (ofDirected src tgt).rev d = (d.1, !d.2) := rfl
+
 @[simp, grind =] theorem ofDirected_src_true (src tgt : E → V) (e : E) :
     (ofDirected src tgt).src (e, true) = src e := rfl
+
 @[simp, grind =] theorem ofDirected_src_false (src tgt : E → V) (e : E) :
     (ofDirected src tgt).src (e, false) = tgt e := rfl
+
 @[simp, grind =] theorem ofDirected_tgt_true (src tgt : E → V) (e : E) :
     (ofDirected src tgt).tgt (e, true) = tgt e := rfl
+
 @[simp, grind =] theorem ofDirected_tgt_false (src tgt : E → V) (e : E) :
     (ofDirected src tgt).tgt (e, false) = src e := rfl
 
@@ -698,6 +702,7 @@ theorem ofDirectedGain_def {G : Type w} [Group G] (g : E → G) (d : E × Bool) 
 
 @[simp, grind =] theorem ofDirectedGain_true {G : Type w} [Group G] (g : E → G) (e : E) :
     ofDirectedGain g (e, true) = g e := rfl
+
 @[simp, grind =] theorem ofDirectedGain_false {G : Type w} [Group G] (g : E → G) (e : E) :
     ofDirectedGain g (e, false) = (g e)⁻¹ := rfl
 
@@ -809,10 +814,13 @@ def dipoleGraph : SerreGraph.{0, 0} :=
 
 /-- The vertex type of `dipoleGraph` is finite (`Bool`). -/
 instance instFiniteDipoleGraphV : Finite dipoleGraph.V := inferInstanceAs (Finite Bool)
+
 /-- The dart type of `dipoleGraph` is finite (`Fin 2 × Bool`). -/
 instance instFiniteDipoleGraphE : Finite dipoleGraph.E := inferInstanceAs (Finite (Fin 2 × Bool))
+
 /-- The vertex type of `dipoleGraph` is nontrivial (`Bool`). -/
 instance instNontrivialDipoleGraphV : Nontrivial dipoleGraph.V := inferInstanceAs (Nontrivial Bool)
+
 /-- The geometric edge type of `dipoleGraph` is nontrivial (`Fin 2`). -/
 instance instNontrivialDipoleGraphEdge : Nontrivial dipoleGraph.Edge :=
   (ofDirectedEdgeEquiv (V := Bool) (E := Fin 2) (fun _ ↦ false) (fun _ ↦ true)).nontrivial
@@ -821,6 +829,7 @@ instance instNontrivialDipoleGraphEdge : Nontrivial dipoleGraph.Edge :=
 def dipoleBalancedGain : Fin 2 → ℚˣ := fun _ ↦ 1
 
 theorem dipoleBalancedGain_def : dipoleBalancedGain = fun _ : Fin 2 ↦ (1 : ℚˣ) := rfl
+
 @[simp, grind =] theorem dipoleBalancedGain_apply (i : Fin 2) : dipoleBalancedGain i = 1 := rfl
 
 /-- Unbalanced `ℚˣ`-gain on `dipoleGraph`: edge `0` has gain `1` and edge `1` has gain `-1`. -/
@@ -828,6 +837,7 @@ def dipoleUnbalancedGain : Fin 2 → ℚˣ := fun i ↦ if i = 0 then 1 else -1
 
 theorem dipoleUnbalancedGain_def :
     dipoleUnbalancedGain = fun i : Fin 2 ↦ if i = 0 then (1 : ℚˣ) else -1 := rfl
+
 @[simp, grind =] theorem dipoleUnbalancedGain_apply (i : Fin 2) :
     dipoleUnbalancedGain i = if i = 0 then 1 else -1 := rfl
 

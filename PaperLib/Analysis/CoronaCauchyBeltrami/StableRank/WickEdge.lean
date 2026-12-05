@@ -261,8 +261,11 @@ lemma norm_conjWirtingerDeriv_boxPullback_le {rMid Δr θMid Δθ r₀ θ₀ : �
 @[expose] def boolBitZ (b : Bool) : ℤ := if b then 0 else 1
 
 @[simp] lemma boolBit_true : boolBit true = 0 := rfl
+
 @[simp] lemma boolBit_false : boolBit false = 1 := rfl
+
 @[simp] lemma boolBitZ_true : boolBitZ true = 0 := rfl
+
 @[simp] lemma boolBitZ_false : boolBitZ false = 1 := rfl
 
 lemma boolBit_eq_cast (b : Bool) : boolBit b = (boolBitZ b : ℝ) := by
@@ -730,23 +733,32 @@ namespace CellFrameSpec
 
 /-- Integer phase offset on the bottom edge. -/
 @[expose] def cB (s : CellFrameSpec) : ℤ := -(boolBitZ s.lSW * s.kB)
+
 /-- Accumulated integer phase jump at the SE corner. -/
 @[expose] def mSE (s : CellFrameSpec) : ℤ := boolBitZ s.lSE * s.kB + s.cB
+
 /-- Integer phase offset on the right edge. -/
 @[expose] def cR (s : CellFrameSpec) : ℤ := s.mSE - boolBitZ s.lSE * s.kR
+
 /-- Accumulated integer phase jump at the NE corner. -/
 @[expose] def mNE (s : CellFrameSpec) : ℤ := boolBitZ s.lNE * s.kR + s.cR
+
 /-- Integer phase offset on the top-right (or unsplit top) edge. -/
 @[expose] def cTR (s : CellFrameSpec) : ℤ := s.mNE - boolBitZ s.lNE * s.kTR
+
 /-- Accumulated integer phase jump at the top midpoint. -/
 @[expose] def mTM (s : CellFrameSpec) : ℤ := boolBitZ s.lTM * s.kTR + s.cTR
+
 /-- Integer phase offset on the top-left edge. -/
 @[expose] def cTL (s : CellFrameSpec) : ℤ := s.mTM - boolBitZ s.lTM * s.kTL
+
 /-- Accumulated integer phase jump at the NW corner. -/
 @[expose] def mNW (s : CellFrameSpec) : ℤ :=
   if s.splitTop then boolBitZ s.lNW * s.kTL + s.cTL else boolBitZ s.lNW * s.kTR + s.cTR
+
 /-- Integer phase offset on the left edge. -/
 @[expose] def cL (s : CellFrameSpec) : ℤ := s.mNW - boolBitZ s.lNW * s.kL
+
 /-- Total integer boundary winding number accumulated around the cell. -/
 @[expose] def winding (s : CellFrameSpec) : ℤ := boolBitZ s.lSW * s.kL + s.cL
 
@@ -1025,7 +1037,9 @@ lemma sideAT_mem_Icc (s : CellFrameSpec) (x : ℝ) : 0 ≤ sideAT s x ∧ sideAT
   unfold sideAT; split_ifs <;> exact edgeWeight_mem_Icc _ _ _
 
 lemma contDiff_sideAB (s : CellFrameSpec) : ContDiff ℝ 2 (sideAB s) := side_half_contDiff _ _
+
 lemma contDiff_sideAR (s : CellFrameSpec) : ContDiff ℝ 2 (sideAR s) := side_half_contDiff _ _
+
 lemma contDiff_sideAL (s : CellFrameSpec) : ContDiff ℝ 2 (sideAL s) := side_half_contDiff _ _
 
 lemma contDiff_sideBB (s : CellFrameSpec) : ContDiff ℝ 2 (sideBB s) :=

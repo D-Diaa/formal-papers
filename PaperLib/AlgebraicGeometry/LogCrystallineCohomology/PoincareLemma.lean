@@ -90,45 +90,55 @@ theorem dpExteriorParityInvolution_def : dpExteriorParityInvolution R M =
     Algebra.TensorProduct.congr
       (AlgEquiv.refl : DividedPowerAlgebra R M ≃ₐ[R] DividedPowerAlgebra R M)
       (CliffordAlgebra.involuteEquiv (Q := (0 : QuadraticForm R M))) := rfl
+
 /-- Definitional formula for `dpDeRhamWedge R M`. -/
 theorem dpDeRhamWedge_def : dpDeRhamWedge R M =
     TensorProduct.map LinearMap.id
       (TensorProduct.lift (LinearMap.mul R (ExteriorAlgebra R M) ∘ₗ ExteriorAlgebra.ι R)) ∘ₗ
       (TensorProduct.assoc R (DividedPowerAlgebra R M) M (ExteriorAlgebra R M)).toLinearMap := rfl
+
 /-- Definitional composition formula for `dpDeRhamDiff R M`. -/
 theorem dpDeRhamDiff_def : dpDeRhamDiff R M =
     dpDeRhamWedge R M ∘ₗ TensorProduct.map (kaehlerDP R M).toLinearMap LinearMap.id := rfl
+
 /-- Action of `dpExteriorParityInvolution R M` on a pure tensor `f ⊗ₜ[R] η`. -/
 @[simp, grind =] theorem dpExteriorParityInvolution_tmul (f : DividedPowerAlgebra R M)
     (η : ExteriorAlgebra R M) : dpExteriorParityInvolution R M (f ⊗ₜ[R] η) =
       f ⊗ₜ[R] CliffordAlgebra.involute (Q := (0 : QuadraticForm R M)) η := rfl
+
 /-- `dpExteriorParityInvolution R M` is self-inverse as an `R`-algebra equivalence. -/
 @[simp, grind =] theorem dpExteriorParityInvolution_symm :
     (dpExteriorParityInvolution R M).symm = dpExteriorParityInvolution R M := by
   ext z; induction z using TensorProduct.inductionOn with
   | tmul _ _ => rfl
   | add _ _ hx hy => rw [map_add, map_add, hx, hy]
+
 /-- Applying `dpExteriorParityInvolution R M` twice returns the original element. -/
 @[simp, grind =] theorem dpExteriorParityInvolution_apply_apply
     (z : DividedPowerAlgebra R M ⊗[R] ExteriorAlgebra R M) :
     dpExteriorParityInvolution R M (dpExteriorParityInvolution R M z) = z := by
   conv_lhs => rw [← dpExteriorParityInvolution_symm]
   exact (dpExteriorParityInvolution R M).symm_apply_apply z
+
 /-- Action of `dpDeRhamWedge R M` on a pure tensor `(f ⊗ₜ[R] m) ⊗ₜ[R] η`. -/
 @[simp, grind =] theorem dpDeRhamWedge_tmul_tmul (f : DividedPowerAlgebra R M) (m : M)
     (η : ExteriorAlgebra R M) :
     dpDeRhamWedge R M ((f ⊗ₜ[R] m) ⊗ₜ[R] η) = f ⊗ₜ[R] (ExteriorAlgebra.ι R m * η) := rfl
+
 /-- Action of `dpDeRhamDiff R M` on a pure tensor `f ⊗ₜ[R] η` via `kaehlerDP`. -/
 theorem dpDeRhamDiff_tmul (f : DividedPowerAlgebra R M) (η : ExteriorAlgebra R M) :
     dpDeRhamDiff R M (f ⊗ₜ[R] η) = dpDeRhamWedge R M (kaehlerDP R M f ⊗ₜ[R] η) := rfl
+
 /-- `dpDeRhamDiff R M` annihilates `1 ⊗ₜ[R] η`. -/
 @[simp, grind =] theorem dpDeRhamDiff_one_tmul (η : ExteriorAlgebra R M) :
     dpDeRhamDiff R M (1 ⊗ₜ[R] η) = 0 := by
   rw [dpDeRhamDiff_tmul, Derivation.map_one_eq_zero, TensorProduct.zero_tmul, map_zero]
+
 /-- `dpDeRhamDiff R M` annihilates scalar tensors `algebraMap R _ r ⊗ₜ[R] η`. -/
 @[simp, grind =] theorem dpDeRhamDiff_algebraMap_tmul (r : R) (η : ExteriorAlgebra R M) :
     dpDeRhamDiff R M (algebraMap R (DividedPowerAlgebra R M) r ⊗ₜ[R] η) = 0 := by
   rw [dpDeRhamDiff_tmul, Derivation.map_algebraMap, TensorProduct.zero_tmul, map_zero]
+
 /-- Divided-power derivative `d_DP(γ_{k+1}(m) ⊗ₜ η) = γ_k(m) ⊗ₜ (ι(m) * η)`. -/
 @[simp, grind =] theorem dpDeRhamDiff_dp_succ_tmul (k : ℕ) (m : M) (η : ExteriorAlgebra R M) :
     dpDeRhamDiff R M (dp R (k + 1) m ⊗ₜ[R] η) = dp R k m ⊗ₜ[R] (ExteriorAlgebra.ι R m * η) := by
@@ -254,6 +264,7 @@ variable (R M) in
 noncomputable def dpDeRhamDegreeDiff (q : ℕ) :
     (DividedPowerAlgebra R M ⊗[R] ⋀[R]^q M) →ₗ[R] (DividedPowerAlgebra R M ⊗[R] ⋀[R]^(q + 1) M) :=
   liftExtDegree (dpDeRhamDiff R M) (dpDeRhamDiff_mem_baseChange_succ q)
+
 /-- Compatibility of `dpDeRhamDegreeDiff` with the exterior-power subtype inclusion. -/
 @[simp, grind =] theorem baseChange_subtype_dpDeRhamDegreeDiff (q : ℕ)
     (z : DividedPowerAlgebra R M ⊗[R] ⋀[R]^q M) :
@@ -277,8 +288,10 @@ variable (R M) in
     ∀ q : ℕ, Submodule R (DividedPowerAlgebra R M ⊗[R] ⋀[R]^q M)
   | 0 => ⊥
   | q' + 1 => LinearMap.range (dpDeRhamDegreeDiff R M q')
+
 /-- The degree-`0` coboundary submodule `dpDeRhamExactSubmodule R M 0` is `⊥`. -/
 @[simp, grind =] theorem dpDeRhamExactSubmodule_zero : dpDeRhamExactSubmodule R M 0 = ⊥ := rfl
+
 /-- The degree-`q + 1` coboundary submodule is `range (dpDeRhamDegreeDiff R M q)`. -/
 @[simp, grind =] theorem dpDeRhamExactSubmodule_succ (q : ℕ) :
     dpDeRhamExactSubmodule R M (q + 1) = LinearMap.range (dpDeRhamDegreeDiff R M q) := rfl
@@ -288,6 +301,7 @@ variable (R M) in
 @[expose] noncomputable def dpDeRhamCohomologySubmodule (q : ℕ) :
     Submodule R ((DividedPowerAlgebra R M ⊗[R] ⋀[R]^q M) ⧸ dpDeRhamExactSubmodule R M q) :=
   (LinearMap.ker (dpDeRhamDegreeDiff R M q)).map (dpDeRhamExactSubmodule R M q).mkQ
+
 /-- Definitional formula for `dpDeRhamCohomologySubmodule R M q`. -/
 theorem dpDeRhamCohomologySubmodule_def (q : ℕ) : dpDeRhamCohomologySubmodule R M q =
     (LinearMap.ker (dpDeRhamDegreeDiff R M q)).map (dpDeRhamExactSubmodule R M q).mkQ := rfl
@@ -302,12 +316,14 @@ noncomputable abbrev dpDeRhamCohomology (q : ℕ) : Type _ :=
     (z : DividedPowerAlgebra R M ⊗[R] ⋀[R]^q M) (hz : dpDeRhamDegreeDiff R M q z = 0) :
     dpDeRhamCohomology R M q :=
   ⟨(dpDeRhamExactSubmodule R M q).mkQ z, z, hz, rfl⟩
+
 /-- Underlying quotient element of `dpDeRhamCohomologyMk z hz`. -/
 @[simp, grind =] theorem coe_dpDeRhamCohomologyMk {q : ℕ}
     (z : DividedPowerAlgebra R M ⊗[R] ⋀[R]^q M) (hz : dpDeRhamDegreeDiff R M q z = 0) :
     (dpDeRhamCohomologyMk z hz :
       (DividedPowerAlgebra R M ⊗[R] ⋀[R]^q M) ⧸ dpDeRhamExactSubmodule R M q) =
       (dpDeRhamExactSubmodule R M q).mkQ z := rfl
+
 /-- Vanishing criterion for `dpDeRhamCohomologyMk z hz` as membership in
 `dpDeRhamExactSubmodule R M q`. -/
 @[simp, grind =] theorem dpDeRhamCohomologyMk_eq_zero_iff {q : ℕ}
@@ -372,6 +388,7 @@ variable (R r) in
 /-- The divided-power monomial basis `ν ↦ ∏ i, γ_{ν i}(e_i)` of `Γ_R(Fin r → R)`. -/
 noncomputable def piBasis : Basis (Fin r → ℕ) R (DividedPowerAlgebra R (Fin r → R)) :=
   (dpBasisOfBasis (Pi.basisFun R (Fin r))).reindex Finsupp.equivFunOnFinite
+
 /-- Evaluating `piBasis R r` at `ν` yields the monomial product
 `∏ i, dp R (ν i) (Pi.single i 1)`. -/
 @[grind =] theorem piBasis_apply (ν : Fin r → ℕ) :
@@ -379,6 +396,7 @@ noncomputable def piBasis : Basis (Fin r → ℕ) R (DividedPowerAlgebra R (Fin 
   classical
   simp only [piBasis, Basis.reindex_apply, dpBasisOfBasis, Basis.coe_mk, Pi.basisFun_apply]
   rw [Finsupp.prod_fintype _ _ (fun i ↦ dp_zero (R := R) (m := Pi.single i 1))]; rfl
+
 /-- The `0`-indexed basis element `piBasis R r 0` is `1`. -/
 @[simp, grind =] theorem piBasis_zero : piBasis R r 0 = 1 := by simp [piBasis_apply, dp_zero]
 
@@ -388,9 +406,11 @@ variable (R r) in
     Basis ((Fin r → ℕ) × Finset (Fin r)) R
       (DividedPowerAlgebra R (Fin r → R) ⊗[R] ExteriorAlgebra R (Fin r → R)) :=
   (piBasis R r).tensorProduct (Pi.basisFun R (Fin r)).ExteriorAlgebra
+
 /-- Definitional tensor-product formula for `dpKoszulBasis R r`. -/
 theorem dpKoszulBasis_def :
     dpKoszulBasis R r = (piBasis R r).tensorProduct (Pi.basisFun R (Fin r)).ExteriorAlgebra := rfl
+
 /-- Evaluating `dpKoszulBasis R r` on `(ν, S)`. -/
 @[grind =] theorem dpKoszulBasis_apply (p : (Fin r → ℕ) × Finset (Fin r)) :
     dpKoszulBasis R r p = (∏ i : Fin r, dp R (p.1 i) (Pi.single i 1)) ⊗ₜ[R]
@@ -403,15 +423,18 @@ variable (R r) in
     Basis ((Fin r → ℕ) × Set.powersetCard (Fin r) q) R
       (DividedPowerAlgebra R (Fin r → R) ⊗[R] ⋀[R]^q (Fin r → R)) :=
   (piBasis R r).tensorProduct ((Pi.basisFun R (Fin r)).exteriorPower q)
+
 /-- Definitional tensor-product formula for `dpKoszulDegreeBasis R r q`. -/
 theorem dpKoszulDegreeBasis_def (q : ℕ) : dpKoszulDegreeBasis R r q =
     (piBasis R r).tensorProduct ((Pi.basisFun R (Fin r)).exteriorPower q) := rfl
+
 /-- Evaluating `dpKoszulDegreeBasis R r q` on `(ν, S)`. -/
 @[grind =] theorem dpKoszulDegreeBasis_apply (q : ℕ)
     (p : (Fin r → ℕ) × Set.powersetCard (Fin r) q) : dpKoszulDegreeBasis R r q p =
       (∏ i : Fin r, dp R (p.1 i) (Pi.single i 1)) ⊗ₜ[R]
         (Pi.basisFun R (Fin r)).exteriorPower q p.2 := by
   rw [dpKoszulDegreeBasis_def, Basis.tensorProduct_apply', piBasis_apply]
+
 /-- Compatibility of `dpKoszulDegreeBasis` with the exterior-power subtype inclusion. -/
 @[simp, grind =] theorem baseChange_subtype_dpKoszulDegreeBasis (q : ℕ) (ν : Fin r → ℕ)
     (S : Set.powersetCard (Fin r) q) :
@@ -485,20 +508,24 @@ theorem dpActiveCoordFinset_nonempty {ν : Fin r → ℕ} {S : Finset (Fin r)} (
 @[expose] def dpFirstActiveIndex (ν : Fin r → ℕ) (S : Finset (Fin r))
     (h : (ν, S) ≠ (0, ∅)) : Fin r :=
   (Finset.univ.filter fun j ↦ 1 ≤ ν j ∨ j ∈ S).min' (dpActiveCoordFinset_nonempty h)
+
 /-- Definitional `Finset.min'` formula for `dpFirstActiveIndex ν S h`. -/
 theorem dpFirstActiveIndex_def (ν : Fin r → ℕ) (S : Finset (Fin r)) (h : (ν, S) ≠ (0, ∅)) :
     dpFirstActiveIndex ν S h =
       (Finset.univ.filter fun j ↦ 1 ≤ ν j ∨ j ∈ S).min' (dpActiveCoordFinset_nonempty h) := rfl
+
 /-- The minimum active coordinate `dpFirstActiveIndex ν S h` is active (`1 ≤ ν j₀ ∨ j₀ ∈ S`). -/
 theorem dpFirstActiveIndex_mem (ν : Fin r → ℕ) (S : Finset (Fin r)) (h : (ν, S) ≠ (0, ∅)) :
     1 ≤ ν (dpFirstActiveIndex ν S h) ∨ dpFirstActiveIndex ν S h ∈ S :=
   (Finset.mem_filter.mp (Finset.min'_mem _ (dpActiveCoordFinset_nonempty h))).2
+
 /-- Every coordinate strictly below `dpFirstActiveIndex ν S h` is inactive (`ν j = 0 ∧ j ∉ S`). -/
 theorem dpFirstActiveIndex_minimal (ν : Fin r → ℕ) (S : Finset (Fin r)) (h : (ν, S) ≠ (0, ∅))
     {j : Fin r} (hj : j < dpFirstActiveIndex ν S h) : ν j = 0 ∧ j ∉ S := by
   have hnot : j ∉ Finset.univ.filter (fun i : Fin r ↦ 1 ≤ ν i ∨ i ∈ S) := fun hmem ↦
     not_le_of_gt hj (Finset.min'_le _ j hmem)
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_or] at hnot; exact ⟨by omega, hnot.2⟩
+
 /-- Characterization of `dpFirstActiveIndex ν S h` as the least active coordinate. -/
 theorem dpFirstActiveIndex_eq_iff (ν : Fin r → ℕ) (S : Finset (Fin r))
     (h : (ν, S) ≠ (0, ∅)) (j₀ : Fin r) :
@@ -516,9 +543,11 @@ variable (R r) in
     (DividedPowerAlgebra R (Fin r → R) ⊗[R] ExteriorAlgebra R (Fin r → R)) →ₗ[R]
       (DividedPowerAlgebra R (Fin r → R) ⊗[R] ExteriorAlgebra R (Fin r → R)) :=
   (dpKoszulBasis R r).constr R fun p ↦ if p = (0, ∅) then dpKoszulBasis R r (0, ∅) else 0
+
 /-- Definitional basis-construction formula for `dpAugmentationProj R r`. -/
 theorem dpAugmentationProj_def : dpAugmentationProj R r =
     (dpKoszulBasis R r).constr R fun p ↦ if p = (0, ∅) then dpKoszulBasis R r (0, ∅) else 0 := rfl
+
 /-- Action of `dpAugmentationProj R r` on a basis vector `dpKoszulBasis R r p`. -/
 @[simp, grind =] theorem dpAugmentationProj_dpKoszulBasis (p : (Fin r → ℕ) × Finset (Fin r)) :
     dpAugmentationProj R r (dpKoszulBasis R r p) =
@@ -535,16 +564,19 @@ variable (R r) in
     else
       let j₀ := dpFirstActiveIndex p.1 p.2 hp
       if j₀ ∈ p.2 then dpKoszulBasis R r (p.1 + (Pi.single j₀ 1 : Fin r → ℕ), p.2.erase j₀) else 0
+
 /-- Definitional basis-construction formula for `dpPoincareHomotopy R r`. -/
 theorem dpPoincareHomotopy_def : dpPoincareHomotopy R r =
     (dpKoszulBasis R r).constr R fun p ↦ if hp : p = (0, ∅) then 0 else
       let j₀ := dpFirstActiveIndex p.1 p.2 hp
       if j₀ ∈ p.2 then dpKoszulBasis R r (p.1 + (Pi.single j₀ 1 : Fin r → ℕ), p.2.erase j₀)
       else 0 := rfl
+
 /-- `dpPoincareHomotopy R r` vanishes on `dpKoszulBasis R r (0, ∅)`. -/
 @[simp, grind =] theorem dpPoincareHomotopy_dpKoszulBasis_zero :
     dpPoincareHomotopy R r (dpKoszulBasis R r (0, ∅)) = 0 := by
   rw [dpPoincareHomotopy_def, Basis.constr_basis, dite_eq_left rfl]
+
 /-- Action of `dpPoincareHomotopy R r` on a nonzero basis vector `dpKoszulBasis R r (ν, S)`. -/
 @[simp, grind =] theorem dpPoincareHomotopy_dpKoszulBasis_of_ne (ν : Fin r → ℕ) (S : Finset (Fin r))
     (h : (ν, S) ≠ (0, ∅)) : dpPoincareHomotopy R r (dpKoszulBasis R r (ν, S)) =
@@ -562,6 +594,7 @@ private lemma dpFirstActiveIndex_sub_insert {ν : Fin r → ℕ} {S : Finset (Fi
   · simpa [Pi.sub_apply, Pi.single_eq_of_ne (ne_of_lt hlt)] using h
   · obtain ⟨hνi, hiS⟩ := hmin i hi
     exact ⟨by simp [Pi.sub_apply, hνi], by simp [ne_of_lt (lt_trans hi hlt), hiS]⟩
+
 private lemma dpPoincare_active_mem_case (ν : Fin r → ℕ) (S : Finset (Fin r))
     (h0 : (ν, S) ≠ (0, ∅)) (hj₀S : dpFirstActiveIndex ν S h0 ∈ S) :
     dpDeRhamDiff R (Fin r → R) (dpPoincareHomotopy R r (dpKoszulBasis R r (ν, S))) +
@@ -610,6 +643,7 @@ private lemma dpPoincare_active_mem_case (ν : Fin r → ℕ) (S : Finset (Fin r
   rw [hexp, Finset.erase_insert_of_ne (ne_of_gt hlt), hcard,
     Finset.card_insert_of_notMem (by simp), pow_succ, mul_neg, mul_one, ← add_smul,
     add_neg_cancel, zero_smul]
+
 private lemma dpPoincare_active_notMem_case (ν : Fin r → ℕ) (S : Finset (Fin r))
     (h0 : (ν, S) ≠ (0, ∅)) (hj₀S : dpFirstActiveIndex ν S h0 ∉ S) :
     dpDeRhamDiff R (Fin r → R) (dpPoincareHomotopy R r (dpKoszulBasis R r (ν, S))) +
@@ -693,6 +727,7 @@ private lemma dpPoincareHomotopy_eq_zero_of_mem_zero (f : DividedPowerAlgebra R 
   by_cases hν : ν = 0
   · subst hν; exact dpPoincareHomotopy_dpKoszulBasis_zero
   · rw [dpPoincareHomotopy_dpKoszulBasis_of_ne ν ∅ fun h ↦ hν (Prod.mk.inj h).1]; simp
+
 private lemma dpKoszul_tmul_sum_basis (n : ℕ) (f : DividedPowerAlgebra R (Fin r → R))
     (ω : ExteriorAlgebra R (Fin r → R)) (hω : ω ∈ ⋀[R]^n (Fin r → R)) :
     f ⊗ₜ[R] ω = ∑ ν ∈ ((piBasis R r).repr f).support, ∑ S : Set.powersetCard (Fin r) n,
@@ -712,6 +747,7 @@ private lemma dpKoszul_tmul_sum_basis (n : ℕ) (f : DividedPowerAlgebra R (Fin 
   rw [← TensorProduct.smul_tmul', TensorProduct.tmul_sum, Finset.smul_sum]
   refine Finset.sum_congr rfl fun S _ ↦ ?_
   rw [TensorProduct.tmul_smul, smul_smul, dpKoszulBasis_apply, piBasis_apply]
+
 private lemma dpPoincareHomotopy_mem_baseChange (q : ℕ) (f : DividedPowerAlgebra R (Fin r → R))
     (ω : ExteriorAlgebra R (Fin r → R)) (hω : ω ∈ ⋀[R]^(q + 1) (Fin r → R)) :
     dpPoincareHomotopy R r (f ⊗ₜ[R] ω) ∈
@@ -733,6 +769,7 @@ private lemma dpPoincareHomotopy_mem_baseChange (q : ℕ) (f : DividedPowerAlgeb
       exact ((Pi.basisFun R (Fin r)).exteriorPower q T).2
     exact Submodule.tmul_mem_baseChange_of_mem _ hext
   · exact zero_mem _
+
 private lemma dpAugmentationProj_eq_zero_of_mem_succ (q : ℕ)
     (f : DividedPowerAlgebra R (Fin r → R)) (ω : ExteriorAlgebra R (Fin r → R))
     (hω : ω ∈ ⋀[R]^(q + 1) (Fin r → R)) : dpAugmentationProj R r (f ⊗ₜ[R] ω) = 0 := by
@@ -749,6 +786,7 @@ noncomputable def dpPoincareDegreeHomotopy (q : ℕ) :
     (DividedPowerAlgebra R (Fin r → R) ⊗[R] ⋀[R]^(q + 1) (Fin r → R)) →ₗ[R]
       (DividedPowerAlgebra R (Fin r → R) ⊗[R] ⋀[R]^q (Fin r → R)) :=
   liftExtDegree (dpPoincareHomotopy R r) (dpPoincareHomotopy_mem_baseChange q)
+
 /-- Compatibility of `dpPoincareDegreeHomotopy` with the exterior-power subtype inclusion. -/
 @[simp, grind =] theorem baseChange_subtype_dpPoincareDegreeHomotopy (q : ℕ)
     (z : DividedPowerAlgebra R (Fin r → R) ⊗[R] ⋀[R]^(q + 1) (Fin r → R)) :
@@ -767,19 +805,23 @@ private lemma dpAugmentation_piBasis (ν : Fin r → ℕ) :
     have hex : ∃ i : Fin r, ν i ≠ 0 := by by_contra! hall; exact hν (funext hall)
     obtain ⟨i, hi⟩ := hex
     exact Finset.prod_eq_zero (Finset.mem_univ i) (augmentation_dp_of_ne_zero hi _)
+
 private noncomputable def dpDegreeZeroAugLinearMap :
     (DividedPowerAlgebra R (Fin r → R) ⊗[R] ⋀[R]^0 (Fin r → R)) →ₗ[R] R :=
   (TensorProduct.lid R R).toLinearMap ∘ₗ
     TensorProduct.map (augmentation R (Fin r → R)).toLinearMap
       (exteriorPower.zeroEquiv R (Fin r → R)).toLinearMap
+
 private noncomputable def dpDegreeZeroInclLinearMap :
     R →ₗ[R] (DividedPowerAlgebra R (Fin r → R) ⊗[R] ⋀[R]^0 (Fin r → R)) :=
   LinearMap.toSpanSingleton R _ (1 ⊗ₜ[R] (exteriorPower.zeroEquiv R (Fin r → R)).symm 1)
+
 private lemma dpDegreeZeroInclLinearMap_apply (c : R) :
     dpDegreeZeroInclLinearMap (R := R) (r := r) c =
       1 ⊗ₜ[R] (exteriorPower.zeroEquiv R (Fin r → R)).symm c := by
   rw [dpDegreeZeroInclLinearMap, LinearMap.toSpanSingleton_apply, ← TensorProduct.tmul_smul,
     ← LinearEquiv.map_smul, smul_eq_mul, mul_one]
+
 private lemma dpAugmentationProj_degree_zero
     (z : DividedPowerAlgebra R (Fin r → R) ⊗[R] ⋀[R]^0 (Fin r → R)) :
     dpAugmentationProj R r
@@ -866,10 +908,12 @@ private lemma dpDegreeZero_diff_incl (c : R) :
   rw [dpDegreeZeroInclLinearMap, LinearMap.toSpanSingleton_apply, map_smul,
     LinearMap.map_smul_of_tower, baseChange_subtype_dpDeRhamDegreeDiff,
     LinearMap.baseChange_tmul, dpDeRhamDiff_one_tmul, smul_zero, map_zero]
+
 private lemma dpDegreeZero_aug_incl (c : R) :
     dpDegreeZeroAugLinearMap (R := R) (r := r)
       (dpDegreeZeroInclLinearMap (R := R) (r := r) c) = c := by
   simp [dpDegreeZeroInclLinearMap, dpDegreeZeroAugLinearMap]
+
 private lemma dpDegreeZero_cocycle_eq_incl
     (z : DividedPowerAlgebra R (Fin r → R) ⊗[R] ⋀[R]^0 (Fin r → R))
     (hz : dpDeRhamDegreeDiff R (Fin r → R) 0 z = 0) :
@@ -879,19 +923,23 @@ private lemma dpDegreeZero_cocycle_eq_incl
     LinearEquiv.coe_coe]
   have h := dpPoincareDegreeHomotopy_comp_dpDeRhamDegreeDiff_zero z
   rw [hz, map_zero, eq_comm, sub_eq_zero] at h; exact h.symm
+
 private lemma dpDegreeZero_exact_le_ker :
     dpDeRhamExactSubmodule R (Fin r → R) 0 ≤
       LinearMap.ker (dpDegreeZeroAugLinearMap (R := R) (r := r)) := by
   rw [dpDeRhamExactSubmodule_zero]; exact bot_le
+
 private noncomputable def dpCohomZeroFwd : dpDeRhamCohomology R (Fin r → R) 0 →ₗ[R] R :=
   (dpDeRhamExactSubmodule R (Fin r → R) 0).liftQ (dpDegreeZeroAugLinearMap (R := R) (r := r))
       dpDegreeZero_exact_le_ker ∘ₗ
     (dpDeRhamCohomologySubmodule R (Fin r → R) 0).subtype
+
 private noncomputable def dpCohomZeroInv : R →ₗ[R] dpDeRhamCohomology R (Fin r → R) 0 :=
   ((dpDeRhamExactSubmodule R (Fin r → R) 0).mkQ ∘ₗ
     dpDegreeZeroInclLinearMap (R := R) (r := r)).codRestrict
     (dpDeRhamCohomologySubmodule R (Fin r → R) 0)
     fun c ↦ ⟨dpDegreeZeroInclLinearMap (R := R) (r := r) c, dpDegreeZero_diff_incl c, rfl⟩
+
 private lemma dpCohomZeroFwd_mk
     (z : DividedPowerAlgebra R (Fin r → R) ⊗[R] ⋀[R]^0 (Fin r → R))
     (hz : dpDeRhamDegreeDiff R (Fin r → R) 0 z = 0) :
@@ -919,6 +967,7 @@ noncomputable def dpDeRhamCohomologyZeroEquiv :
             (dpCohomZeroFwd (dpDeRhamCohomologyMk z hz0))) =
         (dpDeRhamExactSubmodule R (Fin r → R) 0).mkQ z
       rw [dpCohomZeroFwd_mk, dpDegreeZero_cocycle_eq_incl z hz0])
+
 /-- Action of `dpDeRhamCohomologyZeroEquiv R r` on a cocycle class `dpDeRhamCohomologyMk z hz`. -/
 @[simp, grind =] theorem dpDeRhamCohomologyZeroEquiv_mk
     (z : DividedPowerAlgebra R (Fin r → R) ⊗[R] ⋀[R]^0 (Fin r → R))
@@ -927,6 +976,7 @@ noncomputable def dpDeRhamCohomologyZeroEquiv :
       TensorProduct.lid R R (TensorProduct.map (augmentation R (Fin r → R)).toLinearMap
         (exteriorPower.zeroEquiv R (Fin r → R)).toLinearMap z) :=
   dpCohomZeroFwd_mk z hz
+
 /-- Action of `(dpDeRhamCohomologyZeroEquiv R r).symm` on a scalar `c : R`. -/
 @[simp, grind =] theorem dpDeRhamCohomologyZeroEquiv_symm_apply (c : R) :
     (dpDeRhamCohomologyZeroEquiv R r).symm c =

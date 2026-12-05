@@ -42,17 +42,20 @@ def HasExtremalEllipticGenus (m : ℕ) : Prop :=
     IsWeakJacobiFormZero m φ ∧ IsWeakJacobiExpansion φ c ∧
       ∀ (n : ℕ) (l : ℤ), -(m : ℤ) ≤ l → l ≤ -1 → 4 * (m : ℤ) * (n : ℤ) - l ^ 2 < 0 →
         c n l = (superVirasoroVacuumCoeff m n l : ℂ)
+
 @[simp, grind =] theorem hasExtremalEllipticGenus_iff (m : ℕ) :
     HasExtremalEllipticGenus m ↔ ∃ (φ : ℍ → ℂ → ℂ) (c : ℕ → ℤ → ℂ),
       IsWeakJacobiFormZero m φ ∧ IsWeakJacobiExpansion φ c ∧
         ∀ (n : ℕ) (l : ℤ), -(m : ℤ) ≤ l → l ≤ -1 → 4 * (m : ℤ) * (n : ℤ) - l ^ 2 < 0 →
           c n l = (superVirasoroVacuumCoeff m n l : ℂ) := Iff.rfl
+
 /-- Base case (under standard Lean axioms): $1 \in J_{0,0}^{\mathrm{wk}}$ gives
 `HasExtremalEllipticGenus 0`. -/
 theorem hasExtremalEllipticGenus_zero : HasExtremalEllipticGenus 0 :=
   ⟨fun _ _ ↦ 1, fun n l ↦ if n = 0 ∧ l = 0 then 1 else 0,
     isWeakJacobiFormZero_const_zero_index 1, isWeakJacobiExpansion_const 1,
     fun _ _ hl0 hl1 _ ↦ by omega⟩
+
 /-- Sharpness (under standard Lean axioms) at $m = 0$: `HasExtremalEllipticGenus 0` holds while
 $0 \notin \mathrm{ggkmoExtremalIndices}$, so $1 \le m$ cannot be dropped. -/
 theorem not_hasExtremalEllipticGenus_zero_iff_mem_ggkmo :
@@ -202,8 +205,11 @@ section TruncatedArithmetic
 private abbrev Q4 := ℤ × ℤ × ℤ × ℤ
 
 private def q4Zero : Q4 := (0, 0, 0, 0)
+
 private def q4One : Q4 := (1, 0, 0, 0)
+
 private def q4E4 : Q4 := (1, 240, 2160, 6720)
+
 private def q4E6 : Q4 := (1, -504, -16632, -122976)
 
 private def q4Eval (u : Q4) : ℕ → ℤ

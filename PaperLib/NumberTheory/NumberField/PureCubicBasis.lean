@@ -49,22 +49,28 @@ open scoped NumberField
 namespace Int
 /-- An integer `m : ℤ` is cube-free if `m.natAbs` is cube-free in `ℕ`. -/
 @[expose] def Cubefree (m : ℤ) : Prop := m.natAbs.Cubefree
+
 /-- Definitional unfolding of `Int.Cubefree`. -/
 theorem cubefree_def (m : ℤ) : m.Cubefree = m.natAbs.Cubefree := by rfl
+
 /-- Characterization of `Int.Cubefree`: no prime cube `p ^ 3` divides `m` in `ℤ`. -/
 @[simp, grind =] theorem cubefree_iff {m : ℤ} :
     m.Cubefree ↔ ∀ p : ℕ, p.Prime → ¬ (p : ℤ) ^ 3 ∣ m := by
   rw [cubefree_def, Nat.cubefree_iff]; refine forall₂_congr fun p _ ↦ ?_
   rw [show (p : ℤ) ^ 3 = ((p ^ 3 : ℕ) : ℤ) by push_cast; rfl, Int.natCast_dvd]
+
 /-- Every cube-free integer is nonzero. -/
 theorem Cubefree.ne_zero {m : ℤ} (hm : m.Cubefree) : m ≠ 0 :=
   Int.natAbs_ne_zero.mp (Nat.Cubefree.ne_zero hm)
+
 /-- Negating an integer preserves cube-freeness. -/
 theorem cubefree_neg {m : ℤ} : (-m).Cubefree ↔ m.Cubefree := by
   rw [cubefree_def, cubefree_def, Int.natAbs_neg]
+
 /-- Every squarefree integer is cube-free. -/
 theorem cubefree_of_squarefree {m : ℤ} (hm : Squarefree m) : m.Cubefree :=
   (Int.squarefree_natAbs.mpr hm).cubefree
+
 /-- A product `h * k ^ 2` of coprime squarefree integers `h` and `k` is cube-free. -/
 theorem cubefree_of_squarefree_mul_sq {h k : ℤ} (hh : Squarefree h) (hk : Squarefree k)
     (hcop : IsCoprime h k) : (h * k ^ 2).Cubefree := by
@@ -81,6 +87,7 @@ theorem cubefree_of_squarefree_mul_sq {h k : ℤ} (hh : Squarefree h) (hk : Squa
     have hpk' : (p : ℤ) ∣ k' ^ 2 := (Int.mul_dvd_mul_iff_left (pow_ne_zero 2 hpz.ne_zero)).mp
       (by rw [show (p : ℤ) ^ 3 = (p : ℤ) ^ 2 * p by ring, mul_pow] at hpk2; exact hpk2)
     obtain ⟨q, hq⟩ := hpz.dvd_of_dvd_pow hpk'; exact hsq hk ⟨q, by rw [hq]; ring⟩
+
 /-- Unique canonical decomposition `m = h * k ^ 2` for cube-free `m : ℤ`. -/
 theorem existsUnique_squarefree_mul_sq_of_cubefree {m : ℤ} (hm : m.Cubefree) :
     ∃! x : ℤ × ℤ, 0 < x.2 ∧ Squarefree x.1 ∧ Squarefree x.2 ∧ IsCoprime x.1 x.2 ∧
@@ -125,10 +132,12 @@ theorem not_isCube_rat_of_cubefree {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (
   rcases Int.natAbs_eq q.num with hpos | hneg
   · exact hm1 (by rw [← hmul, show q.num = 1 by omega]; decide)
   · exact hm_neg (by rw [← hmul, show q.num = -1 by omega]; decide)
+
 /-- For every cube-free integer `m ≠ ±1`, `X ^ 3 - C (m : ℚ)` is irreducible in `ℚ[X]`. -/
 theorem irreducible_X_cube_sub_C {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_neg : m ≠ -1) :
     Irreducible (X ^ 3 - C (m : ℚ)) :=
   irreducible_X_pow_sub_C_of_prime Nat.prime_three (not_isCube_rat_of_cubefree hm hm1 hm_neg)
+
 /-- Any integer `m` with `m ^ 2 % 9 ≠ 1` satisfies `m ≠ 1 ∧ m ≠ -1`. -/
 theorem ne_one_and_ne_neg_one_of_sq_mod_nine_ne {m : ℤ} (hm9 : m ^ 2 % 9 ≠ 1) :
     m ≠ 1 ∧ m ≠ -1 := ⟨fun h ↦ hm9 (by subst h; decide), fun h ↦ hm9 (by subst h; decide)⟩
@@ -137,6 +146,7 @@ section PowerBasisAndTraces
 variable {K : Type*} [Field K] [Algebra ℚ K]
 private lemma isIntegral_rat_of_cube {m : ℤ} {θ : K} (hθ : θ ^ 3 = (m : K)) : IsIntegral ℚ θ :=
   IsIntegral.of_pow (by decide : 0 < 3) (hθ.symm ▸ isIntegral_intCast m)
+
 /-- Minimal polynomial over `ℚ` of `θ` with `θ ^ 3 = m` (`m` cube-free, `m ≠ ±1`). -/
 theorem minpoly_eq_X_cube_sub_C {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_neg : m ≠ -1)
     {θ : K} (hθ : θ ^ 3 = (m : K)) : minpoly ℚ θ = X ^ 3 - C (m : ℚ) :=
@@ -144,12 +154,14 @@ theorem minpoly_eq_X_cube_sub_C {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_
   eq_of_monic_of_associated (minpoly.monic hint) (monic_X_pow_sub_C _ (by decide))
     ((minpoly.irreducible hint).associated_of_dvd (irreducible_X_cube_sub_C hm hm1 hm_neg)
       (minpoly.dvd ℚ θ (by rw [map_sub, map_pow, aeval_X, aeval_C, hθ]; simp)))
+
 /-- Degree over `ℚ` of `K = ℚ(θ)` (`θ ^ 3 = m`, `m` cube-free, `m ≠ ±1`) is `3`. -/
 theorem finrank_eq_three {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_neg : m ≠ -1)
     {θ : K} (hθ : θ ^ 3 = (m : K)) (hgen : Algebra.adjoin ℚ ({θ} : Set K) = ⊤) :
     Module.finrank ℚ K = 3 := by
   rw [(PowerBasis.ofAdjoinEqTop (isIntegral_rat_of_cube hθ) hgen).finrank,
     PowerBasis.ofAdjoinEqTop_dim, minpoly_eq_X_cube_sub_C hm hm1 hm_neg hθ, natDegree_X_pow_sub_C]
+
 /-- The canonical `ℚ`-power basis `(1, θ, θ ^ 2)` of a pure cubic field `K = ℚ(θ)`. -/
 @[expose] noncomputable def powerTupleBasis {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1)
     (hm_neg : m ≠ -1) {θ : K} (hθ : θ ^ 3 = (m : K))
@@ -158,6 +170,7 @@ theorem finrank_eq_three {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_neg : m
     (hθ.symm ▸ isIntegral_intCast m)) hgen).basis.reindex (finCongr (by
       rw [PowerBasis.ofAdjoinEqTop_dim, minpoly_eq_X_cube_sub_C hm hm1 hm_neg hθ,
         natDegree_X_pow_sub_C]))
+
 /-- Definitional unfolding of `powerTupleBasis`. -/
 theorem powerTupleBasis_def {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_neg : m ≠ -1)
     {θ : K} (hθ : θ ^ 3 = (m : K)) (hgen : Algebra.adjoin ℚ ({θ} : Set K) = ⊤) :
@@ -166,6 +179,7 @@ theorem powerTupleBasis_def {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_neg 
         (hθ.symm ▸ isIntegral_intCast m)) hgen).basis.reindex (finCongr (by
           rw [PowerBasis.ofAdjoinEqTop_dim, minpoly_eq_X_cube_sub_C hm hm1 hm_neg hθ,
             natDegree_X_pow_sub_C])) := by rfl
+
 /-- Evaluation of `powerTupleBasis` at `i : Fin 3`: `powerTupleBasis ... i = θ ^ (i : ℕ)`. -/
 @[simp] theorem powerTupleBasis_apply {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_neg : m ≠ -1)
     {θ : K} (hθ : θ ^ 3 = (m : K)) (hgen : Algebra.adjoin ℚ ({θ} : Set K) = ⊤) (i : Fin 3) :
@@ -195,33 +209,41 @@ private lemma leftMulMatrix_powerTuple_linear (a b c : ℚ) :
   ext i j; rw [Algebra.leftMulMatrix_eq_repr_mul, hmul j]
   fin_cases j <;> (simp only [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply,
     smul_eq_mul, Module.Basis.repr_self]; fin_cases i <;> simp)
+
 /-- Trace of `a + b * θ + c * θ ^ 2` in a pure cubic field: `3 * a`. -/
 theorem trace_linear (a b c : ℚ) : Algebra.trace ℚ K (algebraMap ℚ K a + algebraMap ℚ K b * θ +
     algebraMap ℚ K c * θ ^ 2) = 3 * a := by
   rw [Algebra.trace_eq_matrix_trace (powerTupleBasis hm hm1 hm_neg hθ hgen),
     leftMulMatrix_powerTuple_linear, Matrix.trace_fin_three]; simp; ring
+
 /-- Norm of `a + b * θ + c * θ ^ 2` in a pure cubic field. -/
 theorem norm_linear (a b c : ℚ) : Algebra.norm ℚ (algebraMap ℚ K a + algebraMap ℚ K b * θ +
     algebraMap ℚ K c * θ ^ 2) =
       a ^ 3 + (m : ℚ) * b ^ 3 + (m : ℚ) ^ 2 * c ^ 3 - 3 * (m : ℚ) * a * b * c := by
   rw [Algebra.norm_eq_matrix_det (powerTupleBasis hm hm1 hm_neg hθ hgen),
     leftMulMatrix_powerTuple_linear, Matrix.det_fin_three]; simp; ring
+
 /-- `Algebra.trace ℚ K (1 : K) = 3`. -/
 theorem trace_one : Algebra.trace ℚ K (1 : K) = 3 := by
   simpa using trace_linear hm hm1 hm_neg hθ hgen 1 0 0
+
 /-- `Algebra.trace ℚ K θ = 0`. -/
 theorem trace_gen : Algebra.trace ℚ K θ = 0 := by
   simpa using trace_linear hm hm1 hm_neg hθ hgen 0 1 0
+
 /-- `Algebra.trace ℚ K (θ ^ 2) = 0`. -/
 theorem trace_gen_sq : Algebra.trace ℚ K (θ ^ 2) = 0 := by
   simpa using trace_linear hm hm1 hm_neg hθ hgen 0 0 1
+
 /-- `Algebra.trace ℚ K (θ ^ 3) = 3 * m`. -/
 theorem trace_gen_cube : Algebra.trace ℚ K (θ ^ 3) = 3 * (m : ℚ) := by
   simpa [hθ] using trace_linear hm hm1 hm_neg hθ hgen (m : ℚ) 0 0
+
 /-- `Algebra.trace ℚ K (θ ^ 4) = 0`. -/
 theorem trace_gen_pow_four : Algebra.trace ℚ K (θ ^ 4) = 0 := by
   simpa [show θ ^ 4 = algebraMap ℚ K (m : ℚ) * θ by rw [show θ ^ 4 = θ ^ 3 * θ by ring, hθ]; simp]
     using trace_linear hm hm1 hm_neg hθ hgen 0 (m : ℚ) 0
+
 /-- Discriminant of `![1, θ, θ ^ 2]` in `K`: `-27 * (m : ℚ) ^ 2`. -/
 theorem discr_powerTuple : Algebra.discr ℚ ![1, θ, θ ^ 2] = -27 * (m : ℚ) ^ 2 := by
   rw [Algebra.discr_def, Matrix.det_fin_three]
@@ -242,14 +264,17 @@ private lemma coe_lin3 (x y z : 𝓞 K) (a b c : ℤ) :
     algebraMap (𝓞 K) K (a • x + b • y + c • z) = (a : K) * algebraMap (𝓞 K) K x +
       (b : K) * algebraMap (𝓞 K) K y + (c : K) * algebraMap (𝓞 K) K z := by
   rw [map_add, map_add, map_zsmul, map_zsmul, map_zsmul, zsmul_eq_mul, zsmul_eq_mul, zsmul_eq_mul]
+
 private lemma trace_mem_int (z : 𝓞 K) : ∃ t : ℤ, (t : ℚ) = Algebra.trace ℚ K (z : K) :=
   let ⟨t, ht⟩ := IsIntegrallyClosed.isIntegral_iff.mp
     (Algebra.isIntegral_trace (L := ℚ) (NumberField.RingOfIntegers.isIntegral_coe z))
   ⟨t, by simpa using ht⟩
+
 private lemma norm_mem_int (z : 𝓞 K) : ∃ n : ℤ, (n : ℚ) = Algebra.norm ℚ (z : K) :=
   let ⟨n, hn⟩ := IsIntegrallyClosed.isIntegral_iff.mp
     (Algebra.isIntegral_norm ℚ (NumberField.RingOfIntegers.isIntegral_coe z))
   ⟨n, by simpa using hn⟩
+
 omit [NumberField K] in
 private lemma exists_not_mem_and_smul_mem_of_prime_dvd_cardQuot {L : Submodule ℤ (𝓞 K)}
     (hpos : L.cardQuot ≠ 0) {p : ℕ} (hp : p.Prime) (hdvd : p ∣ L.cardQuot) :
@@ -261,13 +286,16 @@ private lemma exists_not_mem_and_smul_mem_of_prime_dvd_cardQuot {L : Submodule �
   · rw [(Submodule.Quotient.mk_eq_zero L).mpr hzL, addOrderOf_zero] at hq; exact hq.symm
   · rw [← Submodule.Quotient.mk_eq_zero L, Submodule.Quotient.mk_smul, natCast_zsmul]
     exact addOrderOf_dvd_iff_nsmul_eq_zero.mp (hq ▸ dvd_refl p)
+
 private lemma prime_dvd_of_mul_cube {p : ℕ} (hp : p.Prime) {u v x : ℤ} (hu : ¬ (p : ℤ) ∣ u)
     (hv : ¬ (p : ℤ) ∣ v) (h : (p : ℤ) ∣ u * v * x ^ 3) : (p : ℤ) ∣ x :=
   have hpz := Nat.prime_iff_prime_int.mp hp
   (hpz.dvd_or_dvd h).elim (fun huv ↦ ((hpz.dvd_or_dvd huv).elim hu hv).elim) hpz.dvd_of_dvd_pow
+
 private lemma three_dvd_sq_sub_one {k : ℤ} (hnk : ¬ (3 : ℤ) ∣ k) : (3 : ℤ) ∣ k ^ 2 - 1 := by
   obtain ⟨q, rfl | rfl⟩ : ∃ q : ℤ, k = 3 * q + 1 ∨ k = 3 * q + 2 := ⟨k / 3, by omega⟩
   exacts [⟨q * (3 * q + 2), by ring⟩, ⟨(q + 1) * (3 * q + 1), by ring⟩]
+
 private lemma discr_of_upper_tri {c₀ c₁ c₂ : ℚ} (v₀ v₁ v₂ : K) :
     Algebra.discr ℚ ![v₀, v₁, c₀ • v₀ + c₁ • v₁ + c₂ • v₂] =
       c₂ ^ 2 * Algebra.discr ℚ ![v₀, v₁, v₂] := by
@@ -278,6 +306,7 @@ private lemma discr_of_upper_tri {c₀ c₁ c₂ : ℚ} (v₀ v₁ v₂ : K) :
     ext j; fin_cases j <;> simp [M, Matrix.vecMul, dotProduct, Fin.sum_univ_three,
       Algebra.smul_def, mul_comm]
   rw [hv, Algebra.discr_of_matrix_vecMul, show M.det = c₂ by rw [Matrix.det_fin_three]; simp [M]]
+
 private lemma pureCubic_comb_li_and_index {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1)
     (hm_neg : m ≠ -1) {θ : K} (hθ : θ ^ 3 = (m : K)) (hgen : Algebra.adjoin ℚ ({θ} : Set K) = ⊤)
     {c₀ c₁ c₂ : ℚ} (hc₂ : c₂ ≠ 0) (hω_int : IsIntegral ℤ (algebraMap ℚ K c₀ +
@@ -343,6 +372,7 @@ private lemma pureCubic_comb_li_and_index {m : ℤ} (hm : m.Cubefree) (hm1 : m �
     simp only [← NumberField.RingOfIntegers.coe_eq_algebraMap] at hK
     rw [show (α 0 : K) = 1 from rfl, show (α 1 : K) = θ from rfl,
       show (α 2 : K) = ω from rfl, mul_one] at hK; exact hK
+
 private lemma discr_of_comb_basis {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_neg : m ≠ -1)
     {θ : K} (hθ : θ ^ 3 = (m : K)) (hgen : Algebra.adjoin ℚ ({θ} : Set K) = ⊤)
     (b : Module.Basis (Fin 3) ℤ (𝓞 K)) {c₀ c₁ c₂ : ℚ} (hb0 : (b 0 : K) = 1)
@@ -354,6 +384,7 @@ private lemma discr_of_comb_basis {m : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (h
     ext i; fin_cases i; exacts [by simpa using hb0, by simpa using hb1, by simpa using hb2]
   rw [hcoe, discr_of_upper_tri (1 : K) θ (θ ^ 2), discr_powerTuple hm hm1 hm_neg hθ hgen, hd]
     at hdiscr; exact_mod_cast hdiscr.symm
+
 private lemma prime_dvd_factor_of_sq_dvd_prod {p : ℕ} (hp : p.Prime) {c h k : ℤ}
     (hc : (p : ℤ) ∣ c → p = 3) (hdvd : (p : ℤ) ^ 2 ∣ c * h ^ 2 * k ^ 2) :
     p = 3 ∨ (p : ℤ) ∣ h ∨ (p : ℤ) ∣ k := by
@@ -362,6 +393,7 @@ private lemma prime_dvd_factor_of_sq_dvd_prod {p : ℕ} (hp : p.Prime) {c h k : 
   · exact (hpz.dvd_or_dvd hch).elim (fun hpc ↦ Or.inl (hc hpc))
       (fun hh2 ↦ Or.inr (Or.inl (hpz.dvd_of_dvd_pow hh2)))
   · exact Or.inr (Or.inr (hpz.dvd_of_dvd_pow hk2))
+
 private lemma dvd_bc_of_dvd_left {u v a b c : ℤ} {p : ℕ} (hp : p.Prime) (hu : Squarefree u)
     (hcop : IsCoprime u v) (hpu : (p : ℤ) ∣ u) (hp_a : (p : ℤ) ∣ a) (hdvd_sum : (p : ℤ) ^ 3 ∣
       a ^ 3 + u * v ^ 2 * b ^ 3 + u ^ 2 * v * c ^ 3 - 3 * u * v * a * b * c) :
@@ -389,6 +421,7 @@ private lemma dvd_bc_of_dvd_left {u v a b c : ℤ} {p : ℕ} (hp : p.Prime) (hu 
   exact ⟨⟨b', rfl⟩, prime_dvd_of_mul_cube hp (fun h ↦ hnu' (hpz.dvd_of_dvd_pow h)) hnv
     ((Int.mul_dvd_mul_iff_left (pow_ne_zero 2 hpz0)).mp <|
       (show (p : ℤ) ^ 2 * p = (p : ℤ) ^ 3 by ring) ▸ hp3_c)⟩
+
 private lemma dvd_b_c_of_dvd_a_of_dvd_norm {h k a b c : ℤ} {p : ℕ} (hp : p.Prime)
     (hh : Squarefree h) (hk : Squarefree k) (hcop : IsCoprime h k)
     (hpk : (p : ℤ) ∣ h ∨ (p : ℤ) ∣ k) (hp_a : (p : ℤ) ∣ a) (hdvd_sum : (p : ℤ) ^ 3 ∣
@@ -397,6 +430,7 @@ private lemma dvd_b_c_of_dvd_a_of_dvd_norm {h k a b c : ℤ} {p : ℕ} (hp : p.P
   hpk.elim (fun hph ↦ dvd_bc_of_dvd_left hp hh hcop hph hp_a hdvd_sum)
     (fun hpk' ↦ (dvd_bc_of_dvd_left (b := c) (c := b) hp hk hcop.symm hpk' hp_a
       (by convert hdvd_sum using 1; ring)).symm)
+
 private lemma omega1_rat_repr {k : ℤ} (hk0 : (k : K) ≠ 0) {p : ℕ} (hp0 : (p : K) ≠ 0)
     {θ : K} (z : 𝓞 K) (a b c : ℤ)
     (hz : (p : K) * (z : K) = (a : K) + (b : K) * θ + (c : K) * (θ ^ 2 / (k : K))) :
@@ -404,6 +438,7 @@ private lemma omega1_rat_repr {k : ℤ} (hk0 : (k : K) ≠ 0) {p : ℕ} (hp0 : (
       algebraMap ℚ K ((c : ℚ) / ((p : ℚ) * k)) * θ ^ 2 := by
   apply mul_left_cancel₀ hp0; rw [hz]; simp only [map_div₀, map_mul, map_natCast, map_intCast]
   field_simp [hk0, hp0]
+
 private lemma omega1_norm_dvd {m h k : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_neg : m ≠ -1)
     (hk : Squarefree k) (hm_eq : m = h * k ^ 2) {θ : K} (hθ : θ ^ 3 = (m : K))
     (hgen : Algebra.adjoin ℚ ({θ} : Set K) = ⊤) {p : ℕ} (hp : p.Prime) (z : 𝓞 K) (a b c : ℤ)
@@ -419,6 +454,7 @@ private lemma omega1_norm_dvd {m h k : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (h
       show (m : ℚ) = (h : ℚ) * (k : ℚ) ^ 2 by exact_mod_cast hm_eq]
     field_simp [hp0, hkq]
   exact ⟨n, (Int.cast_injective (α := ℚ) (by push_cast; rw [hn, hnm]; field_simp [hp0])).symm⟩
+
 private lemma omega1_tr2_dvd {m h k : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_neg : m ≠ -1)
     (hk : Squarefree k) (hm_eq : m = h * k ^ 2) {θ : K} (hθ : θ ^ 3 = (m : K))
     (hgen : Algebra.adjoin ℚ ({θ} : Set K) = ⊤) (z : 𝓞 K) (a b c : ℤ)
@@ -445,6 +481,7 @@ private lemma omega1_tr2_dvd {m h k : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm
     exact_mod_cast (by rw [ht2', htr2]; ring : 3 * (t2 : ℚ) = (a : ℚ) ^ 2 + 2 * b * c * h * k).symm⟩
   rw [show a ^ 2 - b * c * h * k = (a ^ 2 + 2 * b * c * h * k) - 3 * (b * c * h * k) by ring]
   exact dvd_sub h3_tr2 ⟨b * c * h * k, rfl⟩
+
 private lemma case_p_ne_three_omega₁ {m h k : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1)
     (hm_neg : m ≠ -1) (hh : Squarefree h) (hk : Squarefree k) (hcop : IsCoprime h k)
     (hm_eq : m = h * k ^ 2) {θ : K} (hθ : θ ^ 3 = (m : K))
@@ -475,15 +512,18 @@ theorem typeOneElement_cube {m h k : ℤ} (hk : Squarefree k) (hm_eq : m = h * k
   calc (θ ^ 2 / (k : K)) ^ 3 = (θ ^ 3) ^ 2 / (k : K) ^ 3 := by ring
     _ = ((h : K) * (k : K) ^ 2) ^ 2 / (k : K) ^ 3 := by rw [hθ, hmK]
     _ = ((h ^ 2 * k : ℤ) : K) := by push_cast; field_simp [hk0]
+
 /-- The Type I element `θ ^ 2 / k` is integral over `ℤ`. -/
 theorem isIntegral_typeOneElement {m h k : ℤ} (hk : Squarefree k) (hm_eq : m = h * k ^ 2)
     {θ : K} (hθ : θ ^ 3 = (m : K)) : IsIntegral ℤ (θ ^ 2 / (k : K)) :=
   ⟨X ^ 3 - C (h ^ 2 * k), monic_X_pow_sub_C _ (by decide), by
     rw [eval₂_sub, eval₂_X_pow, eval₂_C, eq_intCast, typeOneElement_cube hk hm_eq hθ, sub_self]⟩
+
 omit [NumberField K] in
 private lemma isIntegral_pureCubic_gen {m : ℤ} {θ : K} (hθ : θ ^ 3 = (m : K)) : IsIntegral ℤ θ :=
   ⟨X ^ 3 - C m, monic_X_pow_sub_C _ (by decide),
     by rw [eval₂_sub, eval₂_X_pow, eval₂_C, eq_intCast, hθ, sub_self]⟩
+
 private lemma typeOne_mod27_absurd {m h k : ℤ} (hm_eq : m = h * k ^ 2) (hm9 : m ^ 2 % 9 ≠ 1)
     (hnh : ¬ (3 : ℤ) ∣ h) (hnk : ¬ (3 : ℤ) ∣ k) {a₀ b₀ c₀ : ℤ}
     (ha2 : a₀ ^ 2 = 1) (hb2 : b₀ ^ 2 = 1) (hc2 : c₀ ^ 2 = 1)
@@ -542,6 +582,7 @@ private lemma typeOne_mod27_absurd {m h k : ℤ} (hm_eq : m = h * k ^ 2) (hm9 : 
       exact dvd_sub h9_hk6 (h9_Y2.trans ⟨m ^ 2, mul_comm _ _⟩)
   obtain ⟨q, hq⟩ := hm_mod; apply hm9
   rw [show m ^ 2 = 1 + 9 * q by linarith, Int.add_mul_emod_self_left]; decide
+
 private lemma typeOne_case_p_eq_three {m h k : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1)
     (hm_neg : m ≠ -1) (hh : Squarefree h) (hk : Squarefree k) (hcop : IsCoprime h k)
     (hm_eq : m = h * k ^ 2) (hm9 : m ^ 2 % 9 ≠ 1) {θ : K} (hθ : θ ^ 3 = (m : K))
@@ -613,6 +654,7 @@ private lemma typeOne_case_p_eq_three {m h k : ℤ} (hm : m.Cubefree) (hm1 : m �
       exact typeOne_mod27_absurd hm_eq hm9 hnh hnk ha2
         (r3_sq b fun hb ↦ h3_bc₀ (hb.trans ⟨r3 c * h * k, by ring⟩))
         (r3_sq c fun hc ↦ h3_bc₀ (hc.trans ⟨r3 b * h * k, by ring⟩)) htr₀ hnm₀
+
 private lemma typeOne_span_eq_top {m h k : ℤ} (hm : m.Cubefree) (hh : Squarefree h)
     (hk : Squarefree k) (hcop : IsCoprime h k) (hm_eq : m = h * k ^ 2) (hm9 : m ^ 2 % 9 ≠ 1)
     {θ : K} (hθ : θ ^ 3 = (m : K)) (hgen : Algebra.adjoin ℚ ({θ} : Set K) = ⊤) :
@@ -650,17 +692,21 @@ include hm hh hk hcop hm_eq hm9 hθ hgen
 noncomputable def typeOneBasis : Module.Basis (Fin 3) ℤ (𝓞 K) :=
   let hspan := typeOne_span_eq_top hm hh hk hcop hm_eq hm9 hθ hgen
   Module.Basis.mk hspan.1 hspan.2.ge
+
 /-- First Type I basis element: `typeOneBasis ... 0 = 1`. -/
 @[simp] theorem typeOneBasis_zero :
     typeOneBasis hm hh hk hcop hm_eq hm9 hθ hgen 0 = 1 := by simp [typeOneBasis]
+
 /-- Second Type I basis element coerces to `θ` in `K`. -/
 @[simp] theorem typeOneBasis_one_coe :
     ((typeOneBasis hm hh hk hcop hm_eq hm9 hθ hgen 1 : 𝓞 K) : K) = θ := by
   simp [typeOneBasis]; rfl
+
 /-- Third Type I basis element coerces to `θ ^ 2 / k` in `K`. -/
 @[simp] theorem typeOneBasis_two_coe :
     ((typeOneBasis hm hh hk hcop hm_eq hm9 hθ hgen 2 : 𝓞 K) : K) = θ ^ 2 / (k : K) := by
   simp [typeOneBasis]; rfl
+
 /-- **Type I discriminant**: `NumberField.discr K = -27 * h ^ 2 * k ^ 2` when `m ^ 2 % 9 ≠ 1`. -/
 theorem discr_typeOne : NumberField.discr K = -27 * h ^ 2 * k ^ 2 := by
   obtain ⟨hm1, hm_neg⟩ := ne_one_and_ne_neg_one_of_sq_mod_nine_ne hm9
@@ -670,6 +716,7 @@ theorem discr_typeOne : NumberField.discr K = -27 * h ^ 2 * k ^ 2 := by
     (by simp) (by simp) (by simp [Algebra.smul_def, div_eq_inv_mul]) ?_
   have hmq : (m : ℚ) = (h : ℚ) * (k : ℚ) ^ 2 := by exact_mod_cast hm_eq
   push_cast; rw [hmq]; field_simp [hkq]
+
 /-- Type I multiplication table: `b 1 * b 1 = k • b 2`. -/
 theorem typeOneBasis_one_mul_one :
     let b := typeOneBasis hm hh hk hcop hm_eq hm9 hθ hgen; b 1 * b 1 = k • b 2 := by
@@ -678,6 +725,7 @@ theorem typeOneBasis_one_mul_one :
   rw [map_mul, map_zsmul, zsmul_eq_mul, ← NumberField.RingOfIntegers.coe_eq_algebraMap,
     ← NumberField.RingOfIntegers.coe_eq_algebraMap, typeOneBasis_one_coe, typeOneBasis_two_coe]
   field_simp [hk0]
+
 /-- Type I multiplication table: `b 1 * b 2 = (h * k) • (1 : 𝓞 K)`. -/
 theorem typeOneBasis_one_mul_two :
     let b := typeOneBasis hm hh hk hcop hm_eq hm9 hθ hgen; b 1 * b 2 = (h * k) • (1 : 𝓞 K) := by
@@ -688,6 +736,7 @@ theorem typeOneBasis_one_mul_two :
     ← NumberField.RingOfIntegers.coe_eq_algebraMap,
     ← NumberField.RingOfIntegers.coe_eq_algebraMap, typeOneBasis_one_coe, typeOneBasis_two_coe]
   push_cast; rw [show θ * (θ ^ 2 / (k : K)) = θ ^ 3 / (k : K) by ring, hθ, hmK]; field_simp [hk0]
+
 /-- Type I multiplication table: `b 2 * b 2 = h • b 1`. -/
 theorem typeOneBasis_two_mul_two :
     let b := typeOneBasis hm hh hk hcop hm_eq hm9 hθ hgen; b 2 * b 2 = h • b 1 := by
@@ -698,6 +747,7 @@ theorem typeOneBasis_two_mul_two :
     ← NumberField.RingOfIntegers.coe_eq_algebraMap, typeOneBasis_one_coe, typeOneBasis_two_coe]
   rw [show (θ ^ 2 / (k : K)) * (θ ^ 2 / (k : K)) = (θ ^ 3 * θ) / (k : K) ^ 2 by ring, hθ, hmK]
   field_simp [hk0]
+
 /-- **Type I index form**: `indexForm typeOneBasis ![x₀, x₁, x₂] = k * x₁ ^ 3 - h * x₂ ^ 3`. -/
 theorem indexForm_typeOneBasis (x₀ x₁ x₂ : ℤ) :
     PaperLib.NumberField.indexForm (typeOneBasis hm hh hk hcop hm_eq hm9 hθ hgen) ![x₀, x₁, x₂] =
@@ -724,6 +774,7 @@ private lemma three_not_dvd_of_modEq_nine {m h k s : ℤ} (hs : s ∈ ({1, -1} :
     rcases hs with rfl | rfl <;> exact absurd hs3 (by decide)
   exact ⟨fun h3h ↦ hm3 (hm_eq ▸ h3h.trans ⟨k ^ 2, rfl⟩),
     fun h3k ↦ hm3 (hm_eq ▸ h3k.trans ⟨h * k, by ring⟩)⟩
+
 /-- The Type II element `((k ^ 2 : K) + (s * k ^ 2 : K) * θ + θ ^ 2) / (3 * k : K)` is integral
 over `ℤ` whenever `s ∈ {1, -1}` and `m ≡ s [ZMOD 9]`. -/
 theorem isIntegral_typeTwoElement {m h k s : ℤ} (hk : Squarefree k) (hm_eq : m = h * k ^ 2)
@@ -782,6 +833,7 @@ theorem isIntegral_typeTwoElement {m h k s : ℤ} (hk : Squarefree k) (hm_eq : m
     ring, hω, hc₁K, hc₀K]
   linear_combination hθ6 + 3 * (s : K) * (k : K) ^ 2 * hθ5 + 3 * (s : K) ^ 2 * (k : K) ^ 4 * hθ4 +
     (s : K) ^ 3 * (k : K) ^ 6 * hθ3 + (s : K) * (h : K) * (k : K) ^ 8 * hs2K
+
 private lemma typeTwo_span_eq_top {m h k s : ℤ} (hm : m.Cubefree) (hm1 : m ≠ 1) (hm_neg : m ≠ -1)
     (hh : Squarefree h) (hk : Squarefree k) (hcop : IsCoprime h k) (hm_eq : m = h * k ^ 2)
     (hs : s ∈ ({1, -1} : Set ℤ)) (hms : m ≡ s [ZMOD 9]) {θ : K} (hθ : θ ^ 3 = (m : K))
@@ -860,18 +912,22 @@ include hm hm1 hm_neg hh hk hcop hm_eq hs hms hθ hgen
 noncomputable def typeTwoBasis : Module.Basis (Fin 3) ℤ (𝓞 K) :=
   let hspan := typeTwo_span_eq_top hm hm1 hm_neg hh hk hcop hm_eq hs hms hθ hgen
   Module.Basis.mk hspan.1 hspan.2.ge
+
 /-- First Type II basis element: `typeTwoBasis ... 0 = 1`. -/
 @[simp] theorem typeTwoBasis_zero :
     typeTwoBasis hm hm1 hm_neg hh hk hcop hm_eq hs hms hθ hgen 0 = 1 := by simp [typeTwoBasis]
+
 /-- Second Type II basis element coerces to `θ` in `K`. -/
 @[simp] theorem typeTwoBasis_one_coe :
     ((typeTwoBasis hm hm1 hm_neg hh hk hcop hm_eq hs hms hθ hgen 1 : 𝓞 K) : K) = θ := by
   simp [typeTwoBasis]; rfl
+
 /-- Third Type II basis element coerces to `(k ^ 2 + s * k ^ 2 * θ + θ ^ 2) / (3 * k)` in `K`. -/
 @[simp] theorem typeTwoBasis_two_coe :
     ((typeTwoBasis hm hm1 hm_neg hh hk hcop hm_eq hs hms hθ hgen 2 : 𝓞 K) : K) =
       ((k ^ 2 : K) + (s * k ^ 2 : K) * θ + θ ^ 2) / (3 * k : K) := by
   simp [typeTwoBasis]; rfl
+
 /-- **Type II discriminant**: `NumberField.discr K = -3 * h ^ 2 * k ^ 2`. -/
 theorem discr_typeTwo : NumberField.discr K = -3 * h ^ 2 * k ^ 2 := by
   have hk0 : (k : K) ≠ 0 := Int.cast_ne_zero.mpr hk.ne_zero
@@ -896,25 +952,31 @@ section CongruenceAndHensel
   if hp : p = 0 then 0 else
     let _ : NeZero p := ⟨hp⟩
     (Finset.univ.filter fun x : ZMod p ↦ x ^ 3 = (m : ZMod p)).card
+
 /-- Definitional unfolding of `cubicCongruenceRootCount`. -/
 theorem cubicCongruenceRootCount_def (p : ℕ) (m : ℤ) :
     cubicCongruenceRootCount p m = if hp : p = 0 then 0 else
       let _ : NeZero p := ⟨hp⟩
       (Finset.univ.filter fun x : ZMod p ↦ x ^ 3 = (m : ZMod p)).card := rfl
+
 /-- Evaluation of `cubicCongruenceRootCount` as a filtered `Finset.card` when `[NeZero p]`. -/
 @[simp] theorem cubicCongruenceRootCount_eq_card_filter (p : ℕ) [NeZero p] (m : ℤ) :
     cubicCongruenceRootCount p m =
       (Finset.univ.filter fun x : ZMod p ↦ x ^ 3 = (m : ZMod p)).card := by
   simp [cubicCongruenceRootCount, NeZero.ne p]
+
 private lemma card_cube_zmod_dvd {p : ℕ} [Fact p.Prime] {m : ℤ} (hdvd : (p : ℤ) ∣ m) :
     (Finset.univ.filter fun x : ZMod p ↦ x ^ 3 = (m : ZMod p)).card = 1 := by
   have hm0 : (m : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd m p).mpr hdvd
   rw [show (Finset.univ.filter fun x : ZMod p ↦ x ^ 3 = (m : ZMod p)) = {0} by ext x; simp [hm0],
     Finset.card_singleton]
+
 private lemma card_cube_zmod2 :
     ∀ y : ZMod 2, (Finset.univ.filter fun x : ZMod 2 ↦ x ^ 3 = y).card = 1 := by decide
+
 private lemma card_cube_zmod3 :
     ∀ y : ZMod 3, (Finset.univ.filter fun x : ZMod 3 ↦ x ^ 3 = y).card = 1 := by decide
+
 /-- Exact `= 1` case of `cubicCongruenceRootCount p m`. -/
 theorem cubicCongruenceRootCount_eq_one {p : ℕ} [hp : Fact p.Prime] {m : ℤ}
     (hcase : (p : ℤ) ∣ m ∨ p = 2 ∨ p = 3 ∨ p % 3 = 2) : cubicCongruenceRootCount p m = 1 := by
@@ -937,8 +999,10 @@ theorem cubicCongruenceRootCount_eq_one {p : ℕ} [hp : Fact p.Prime] {m : ℤ}
           _ = x ^ (2 * (p - 1) + 1) := by rw [pow_add, ← pow_mul, mul_comm (p - 1) 2, pow_one]
           _ = (x ^ 3) ^ k := by rw [← hk, pow_mul]
           _ = (m : ZMod p) ^ k := by rw [hx], Finset.card_singleton]]
+
 private def unitsPowHom (p r : ℕ) : (ZMod p)ˣ →* (ZMod p)ˣ :=
   { toFun := fun x ↦ x ^ r, map_one' := one_pow r, map_mul' := fun x y ↦ mul_pow x y r }
+
 private lemma card_powHom_ker_le {p : ℕ} [Fact p.Prime] {r : ℕ} (hr : 0 < r) :
     Fintype.card (unitsPowHom p r).ker ≤ r := by
   have hne : (X ^ r - 1 : (ZMod p)[X]) ≠ 0 :=
@@ -954,6 +1018,7 @@ private lemma card_powHom_ker_le {p : ℕ} [Fact p.Prime] {r : ℕ} (hr : 0 < r)
         rw [Fintype.card_coe]; exact Multiset.toFinset_card_le _
     _ ≤ (X ^ r - 1 : (ZMod p)[X]).natDegree := Polynomial.card_roots' (X ^ r - 1 : (ZMod p)[X])
     _ = r := by rw [← C_1, natDegree_X_pow_sub_C]
+
 private lemma units_cube_ker_and_range {p : ℕ} [hp : Fact p.Prime] (hp1 : p % 3 = 1) :
     let q := (p - 1) / 3
     Fintype.card (unitsPowHom p 3).ker = 3 ∧ (unitsPowHom p 3).range = (unitsPowHom p q).ker := by
@@ -1000,6 +1065,7 @@ private lemma units_cube_ker_and_range {p : ℕ} [hp : Fact p.Prime] (hp1 : p % 
         simpa [Fintype.card_subtype] using card_powHom_ker_le (p := p) hq_pos
       omega)
   ext u; simpa using Finset.ext_iff.mp hAB u
+
 /-- Exact `= 3` case of `cubicCongruenceRootCount p m`. -/
 theorem cubicCongruenceRootCount_eq_three {p : ℕ} [hp : Fact p.Prime] {m : ℤ}
     (hp1 : p % 3 = 1) (hndvd : ¬ (p : ℤ) ∣ m) (heuler : (m : ZMod p) ^ ((p - 1) / 3) = 1) :
@@ -1021,6 +1087,7 @@ theorem cubicCongruenceRootCount_eq_three {p : ℕ} [hp : Fact p.Prime] {m : ℤ
       right_inv := fun ⟨_, _⟩ ↦ Subtype.ext (by ext; simp) }
   rw [cubicCongruenceRootCount_eq_card_filter, ← Fintype.card_subtype, Fintype.card_congr heq_type]
   exact hker
+
 /-- Exact `= 0` case of `cubicCongruenceRootCount p m`. -/
 theorem cubicCongruenceRootCount_eq_zero {p : ℕ} [hp : Fact p.Prime] {m : ℤ}
     (hp1 : p % 3 = 1) (hndvd : ¬ (p : ℤ) ∣ m) (heuler : (m : ZMod p) ^ ((p - 1) / 3) ≠ 1) :
@@ -1033,6 +1100,7 @@ theorem cubicCongruenceRootCount_eq_zero {p : ℕ} [hp : Fact p.Prime] {m : ℤ}
   rw [cubicCongruenceRootCount_eq_card_filter, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   intro x _ hx; apply ha_not; have hx0 : x ≠ 0 := fun h0 ↦ hm0 (by simpa [h0] using hx.symm)
   exact ⟨Units.mk0 x hx0, by change (Units.mk0 x hx0) ^ 3 = a₀; ext; simpa [a₀] using hx⟩
+
 /-- **Hensel lift of cubic congruence roots** (`Nat.card` form). -/
 theorem natCard_cubicRoots_prime_pow {p e : ℕ} [hp : Fact p.Prime] (hp3 : p ≠ 3) {m : ℤ}
     (hpm : ¬ (p : ℤ) ∣ m) (he : 1 ≤ e) :
@@ -1042,6 +1110,7 @@ theorem natCard_cubicRoots_prime_pow {p e : ℕ} [hp : Fact p.Prime] (hp3 : p �
   have hm0 : (m : ZMod p) ≠ 0 := fun h0 ↦ hpm ((ZMod.intCast_zmod_eq_zero_iff_dvd m p).mp h0)
   rw [ZMod.natCard_nthRoots_prime_pow_eq_natCard_nthRoots hcop (by omega : e ≠ 0) hm0,
     Nat.card_eq_fintype_card, Fintype.card_subtype, cubicCongruenceRootCount_eq_card_filter]
+
 /-- **Hensel lift of cubic congruence roots** (`Finset.card` form). -/
 theorem card_cubicRoots_prime_pow {p e : ℕ} [hp : Fact p.Prime] (hp3 : p ≠ 3) {m : ℤ}
     (hpm : ¬ (p : ℤ) ∣ m) (he : 1 ≤ e) :
@@ -1050,12 +1119,14 @@ theorem card_cubicRoots_prime_pow {p e : ℕ} [hp : Fact p.Prime] (hp3 : p ≠ 3
   have : NeZero (p ^ e) := ⟨pow_ne_zero e hp.out.ne_zero⟩
   rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
   exact natCard_cubicRoots_prime_pow hp3 hpm he
+
 private lemma zmod_cube_sub_mod_eq_zero_iff {a b : ℕ} [NeZero b] (hab : a ∣ b)
     (m : ℤ) (x : ZMod b) :
     (x ^ 3 - (m : ZMod b)).val % a = 0 ↔ (x.val : ZMod a) ^ 3 = (m : ZMod a) := by
   rw [← Nat.dvd_iff_mod_eq_zero, ← ZMod.natCast_eq_zero_iff, ZMod.natCast_val,
     ← ZMod.castHom_apply (h := hab), map_sub, map_pow, map_intCast, ZMod.castHom_apply,
     ZMod.natCast_val, sub_eq_zero]
+
 /-- **Scaled Hensel lift in `ZMod (p ^ f)`**. -/
 theorem card_cubicCongruence_lift_zmod {p e f : ℕ} [hp : Fact p.Prime] (hp3 : p ≠ 3) {m : ℤ}
     (hpm : ¬ (p : ℤ) ∣ m) (he : 1 ≤ e) (hef : e ≤ f) :
@@ -1070,6 +1141,7 @@ theorem card_cubicCongruence_lift_zmod {p e f : ℕ} [hp : Fact p.Prime] (hp3 : 
   rw [card_cubicRoots_prime_pow hp3 hpm he] at hmul
   have hpf : p ^ f = p ^ e * p ^ (f - e) := by rw [← pow_add, Nat.add_sub_of_le hef]
   exact mul_left_cancel₀ (pow_ne_zero e hp.out.ne_zero) (hmul.trans (by rw [hpf, mul_assoc]))
+
 /-- **Scaled Hensel lift over `Finset.range (p ^ f)`**. -/
 theorem card_cubicCongruence_lift_range {p e f : ℕ} [hp : Fact p.Prime] (hp3 : p ≠ 3) {m : ℤ}
     (hpm : ¬ (p : ℤ) ∣ m) (he : 1 ≤ e) (hef : e ≤ f) :
@@ -1215,11 +1287,13 @@ private lemma adjoinRoot_cube (m : ℤ) : (AdjoinRoot.root (X ^ 3 - C (m : ℚ))
     ((m : ℤ) : AdjoinRoot (X ^ 3 - C (m : ℚ))) := by
   have h0 : AdjoinRoot.mk (X ^ 3 - C (m : ℚ)) (X ^ 3 - C (m : ℚ)) = 0 := AdjoinRoot.mk_self
   rw [map_sub, map_pow, AdjoinRoot.mk_X, AdjoinRoot.mk_C, sub_eq_zero] at h0; simpa using h0
+
 /-- Concrete positive and negative cube-freeness witnesses on `ℤ`. -/
 theorem cubefree_witnesses : Int.Cubefree (18 : ℤ) ∧ Int.Cubefree (-18 : ℤ) ∧
     ¬ Int.Cubefree (8 : ℤ) ∧ ¬ Int.Cubefree (0 : ℤ) :=
   ⟨Nat.cubefree_two_mul_nine, Int.cubefree_neg.mpr Nat.cubefree_two_mul_nine,
     Nat.not_cubefree_eight, Nat.not_cubefree_zero⟩
+
 /-- Concrete irreducibility witness (`X ^ 3 - 2`) and reducibility counterexamples. -/
 theorem irreducible_witnesses : Irreducible (X ^ 3 - C (2 : ℚ)) ∧
     ¬ Irreducible (X ^ 3 - C (8 : ℚ)) ∧ ¬ Irreducible (X ^ 3 - C (1 : ℚ)) :=
@@ -1227,6 +1301,7 @@ theorem irreducible_witnesses : Irreducible (X ^ 3 - C (2 : ℚ)) ∧
       Nat.squarefree_two)) (by decide) (by decide),
     fun h ↦ pow_ne_of_irreducible_X_pow_sub_C h (dvd_refl 3) (by decide) (2 : ℚ) (by norm_num),
     fun h ↦ pow_ne_of_irreducible_X_pow_sub_C h (dvd_refl 3) (by decide) (1 : ℚ) (by norm_num)⟩
+
 /-- Type I witness on `K = AdjoinRoot (X ^ 3 - C (2 : ℚ))`: `NumberField.discr K = -108`. -/
 theorem discr_adjoinRoot_two :
     let _ : Fact (Irreducible (X ^ 3 - C (2 : ℚ))) := ⟨irreducible_witnesses.1⟩
@@ -1234,6 +1309,7 @@ theorem discr_adjoinRoot_two :
   intro _; have hh : Squarefree (2 : ℤ) := Int.squarefree_natCast.mpr Nat.squarefree_two
   exact (discr_typeOne (Int.cubefree_of_squarefree hh) hh squarefree_one isCoprime_one_right
     (by decide) (by decide) (adjoinRoot_cube 2) AdjoinRoot.adjoinRoot_eq_top).trans (by decide)
+
 /-- Type I index form witness on `K = AdjoinRoot (X ^ 3 - C (2 : ℚ))`. -/
 theorem indexForm_adjoinRoot_two (x₀ x₁ x₂ : ℤ) :
     let _ : Fact (Irreducible (X ^ 3 - C (2 : ℚ))) := ⟨irreducible_witnesses.1⟩
@@ -1248,6 +1324,7 @@ theorem indexForm_adjoinRoot_two (x₀ x₁ x₂ : ℤ) :
       x₁ ^ 3 - 2 * x₂ ^ 3 := by
   intro _ hh hm hθ; exact (indexForm_typeOneBasis hm hh squarefree_one isCoprime_one_right
     (by decide) (by decide) hθ AdjoinRoot.adjoinRoot_eq_top x₀ x₁ x₂).trans (by ring)
+
 /-- Type II witness on `K = AdjoinRoot (X ^ 3 - C (10 : ℚ))`: `NumberField.discr K = -300`. -/
 theorem discr_adjoinRoot_ten :
     let hh : Squarefree (10 : ℤ) := Int.squarefree_natCast.mpr
@@ -1260,6 +1337,7 @@ theorem discr_adjoinRoot_ten :
   intro hh hm _; exact (discr_typeTwo hm (by decide) (by decide) hh squarefree_one
     isCoprime_one_right (by decide) (Or.inl rfl) (by decide) (adjoinRoot_cube 10)
     AdjoinRoot.adjoinRoot_eq_top).trans (by decide)
+
 /-- Concrete cubic congruence root-count witnesses covering all `0/1/3` regimes. -/
 theorem cubicCongruenceRootCount_witnesses :
     cubicCongruenceRootCount 7 2 = 0 ∧ cubicCongruenceRootCount 7 1 = 3 ∧

@@ -370,22 +370,27 @@ namespace IsProximalPL
 /-- The proximal-PL parameter `μ` is strictly positive. -/
 theorem pos {μ PStar L : ℝ} {f : H → ℝ} {g : H → H} {R : H → EReal}
     (h : IsProximalPL μ PStar L f g R) : 0 < μ := (isProximalPL_iff.mp h).1
+
 /-- The smoothness parameter `L` in `IsProximalPL` is strictly positive. -/
 theorem smooth_pos {μ PStar L : ℝ} {f : H → ℝ} {g : H → H} {R : H → EReal}
     (h : IsProximalPL μ PStar L f g R) : 0 < L := (isProximalPL_iff.mp h).2.1
+
 /-- On `dom R` (`R x ≠ ⊤`), `compositeObj f R x` is bounded below by `PStar`. -/
 theorem le_apply {μ PStar L : ℝ} {f : H → ℝ} {g : H → H} {R : H → EReal}
     (h : IsProximalPL μ PStar L f g R) {x : H} (hx : R x ≠ ⊤) :
     PStar ≤ compositeObj f R x := ((isProximalPL_iff.mp h).2.2 x hx).1
+
 /-- On `dom R` (`R x ≠ ⊤`), the suboptimality `compositeObj f R x - PStar` is nonnegative. -/
 theorem sub_nonneg {μ PStar L : ℝ} {f : H → ℝ} {g : H → H} {R : H → EReal}
     (h : IsProximalPL μ PStar L f g R) {x : H} (hx : R x ≠ ⊤) :
     0 ≤ compositeObj f R x - PStar := _root_.sub_nonneg.mpr (h.le_apply hx)
+
 /-- Pointwise proximal-PL dominance inequality at `x` with `R x ≠ ⊤`. -/
 theorem le_neg_mul_proximalPLGap {μ PStar L : ℝ} {f : H → ℝ} {g : H → H} {R : H → EReal}
     (h : IsProximalPL μ PStar L f g R) {x : H} (hx : R x ≠ ⊤) :
     μ * (compositeObj f R x - PStar) ≤ -L * proximalPLGap g R L x :=
   ((isProximalPL_iff.mp h).2.2 x hx).2
+
 /-- Monotonicity of `IsProximalPL` in the PL parameter `0 < μ' ≤ μ`. -/
 theorem mono {μ μ' PStar L : ℝ} {f : H → ℝ} {g : H → H} {R : H → EReal}
     (h : IsProximalPL μ PStar L f g R) (hμ' : 0 < μ') (hle : μ' ≤ μ) :

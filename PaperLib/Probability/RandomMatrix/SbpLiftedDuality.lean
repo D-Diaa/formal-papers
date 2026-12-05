@@ -25,10 +25,8 @@ symmetric binary perceptron (SBP):
    nonpositive functionals (`ProbabilityTheory.nestedExpMoment_le_one_of_nonpos` and
    `ProbabilityTheory.nestedGaussianCumulant_nonpos_of_nonpos`), monotonicity of
    `ProbabilityTheory.sbpReducedRandomDual` in the constraint density `α`
-   (`ProbabilityTheory.sbpReducedRandomDual_monotone_alpha`), vanishing-increment reduction
-   (`ProbabilityTheory.sbpReducedRandomDual_eq_of_liftedIncrement_eq_zero`), and interior
-   coordinate plus variational-parameter stationarity
-   (`ProbabilityTheory.IsSbpReducedDualStationary`).
+   (`ProbabilityTheory.sbpReducedRandomDual_monotone_alpha`), and interior coordinate plus
+   variational-parameter stationarity (`ProbabilityTheory.IsSbpReducedDualStationary`).
 3. **SBP algorithmic threshold conjecture**:
    `ProbabilityTheory.IsSbpReducedDualZeroCrossing` and
    `ProbabilityTheory.SbpAlgorithmicThresholdConjecture`, together with the
@@ -49,7 +47,6 @@ symmetric binary perceptron (SBP):
   `ProbabilityTheory.sbpSphericalSingle_eq_zero_of_liftedIncrement_eq_zero`.
 * `ProbabilityTheory.sbpReducedRandomDual`, `ProbabilityTheory.sbpReducedRandomDual_def`,
   `ProbabilityTheory.sbpReducedRandomDual_apply`,
-  `ProbabilityTheory.sbpReducedRandomDual_eq_of_liftedIncrement_eq_zero`,
   `ProbabilityTheory.nestedExpMoment_le_one_of_nonpos`,
   `ProbabilityTheory.nestedGaussianCumulant_nonpos_of_nonpos`,
   `ProbabilityTheory.sbpReducedRandomDual_monotone_alpha`,

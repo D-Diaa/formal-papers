@@ -272,17 +272,23 @@ noncomputable def interpFormula : ∀ {n : ℕ}, CoherentFormula L n → Subobje
 
 @[simp] lemma interpFormula_top (n : ℕ) :
     M.interpFormula (.top : CoherentFormula L n) = ⊤ := by rfl
+
 @[simp] lemma interpFormula_bot (n : ℕ) :
     M.interpFormula (.bot : CoherentFormula L n) = ⊥ := by rfl
+
 @[simp] lemma interpFormula_eq {n : ℕ} (t₁ t₂ : L.Term (Fin n)) :
     M.interpFormula (.eq t₁ t₂) = equalizerSubobject (M.interpTerm t₁) (M.interpTerm t₂) := by rfl
+
 @[simp] lemma interpFormula_rel {n l : ℕ} (r : L.Relations l) (ts : Fin l → L.Term (Fin n)) :
     M.interpFormula (.rel r ts) =
       (Subobject.pullback (M.interpSubst ts)).obj (M.interpRel r) := by rfl
+
 @[simp] lemma interpFormula_and {n : ℕ} (φ ψ : CoherentFormula L n) :
     M.interpFormula (.and φ ψ) = M.interpFormula φ ⊓ M.interpFormula ψ := by rfl
+
 @[simp] lemma interpFormula_or {n : ℕ} (φ ψ : CoherentFormula L n) :
     M.interpFormula (.or φ ψ) = M.interpFormula φ ⊔ M.interpFormula ψ := by rfl
+
 @[simp] lemma interpFormula_ex {n : ℕ} (φ : CoherentFormula L (n + 1)) :
     M.interpFormula (.ex φ) =
       (Subobject.exists (dropLastProj M.carrier n)).obj (M.interpFormula φ) := by rfl

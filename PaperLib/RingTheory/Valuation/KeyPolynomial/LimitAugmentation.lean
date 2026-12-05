@@ -109,10 +109,13 @@ variable {ι R Γ₀ : Type*} [Preorder ι] [Ring R] [LinearOrderedAddCommMonoid
 /-- `f : R` is *eventually stable* along `v` if `i ↦ v i f` is constant on a tail `{i | i₀ ≤ i}`. -/
 def IsEventuallyStable (v : ι → AddValuation R Γ₀) (f : R) : Prop :=
   ∃ i₀ : ι, ∀ i : ι, i₀ ≤ i → v i f = v i₀ f
+
 theorem isEventuallyStable_def (v : ι → AddValuation R Γ₀) (f : R) :
     IsEventuallyStable v f = (∃ i₀ : ι, ∀ i : ι, i₀ ≤ i → v i f = v i₀ f) := by rfl
+
 theorem isEventuallyStable_iff (v : ι → AddValuation R Γ₀) (f : R) :
     IsEventuallyStable v f ↔ ∃ i₀ : ι, ∀ i : ι, i₀ ≤ i → v i f = v i₀ f := Iff.rfl
+
 /-- Stabilized value of `f : R` along `v`, returning the eventual value if stable and `⊤` else. -/
 noncomputable def stableVal (v : ι → AddValuation R Γ₀) (f : R) : Γ₀ := by
   classical exact if h : IsEventuallyStable v f then v h.choose f else ⊤
@@ -122,16 +125,21 @@ variable {v : ι → AddValuation R Γ₀}
 
 @[simp] theorem isEventuallyStable_zero [Nonempty ι] (v : ι → AddValuation R Γ₀) :
     IsEventuallyStable v 0 := let ⟨i₀⟩ := ‹Nonempty ι›; ⟨i₀, fun _ _ ↦ by simp⟩
+
 @[simp] theorem isEventuallyStable_one [Nonempty ι] (v : ι → AddValuation R Γ₀) :
     IsEventuallyStable v 1 := let ⟨i₀⟩ := ‹Nonempty ι›; ⟨i₀, fun _ _ ↦ by simp⟩
+
 theorem isEventuallyStable_neg {f : R} (hf : IsEventuallyStable v f) :
     IsEventuallyStable v (-f) := let ⟨i₀, h⟩ := hf; ⟨i₀, fun i hi ↦ by simp [h i hi]⟩
+
 @[simp] theorem isEventuallyStable_neg_iff (v : ι → AddValuation R Γ₀) (f : R) :
     IsEventuallyStable v (-f) ↔ IsEventuallyStable v f :=
   ⟨fun h ↦ by simpa using isEventuallyStable_neg h, isEventuallyStable_neg⟩
+
 theorem isEventuallyStable_pow {f : R} (hf : IsEventuallyStable v f) (n : ℕ) :
     IsEventuallyStable v (f ^ n) :=
   let ⟨i₀, h⟩ := hf; ⟨i₀, fun i hi ↦ by rw [(v i).map_pow, (v i₀).map_pow, h i hi]⟩
+
 /-- For monotone `v`, `f` is unstable iff its value strictly increases above every index. -/
 theorem not_isEventuallyStable_iff_forall_exists_lt (hv : Monotone v) (f : R) :
     ¬ IsEventuallyStable v f ↔ ∀ i : ι, ∃ j : ι, i ≤ j ∧ v i f < v j f :=
@@ -139,8 +147,10 @@ theorem not_isEventuallyStable_iff_forall_exists_lt (hv : Monotone v) (f : R) :
       by_contra hno; push Not at hno
       exact hu ⟨i, fun j hij ↦ le_antisymm (hno j hij) (hv hij f)⟩,
     fun h ⟨i₀, hi₀⟩ ↦ let ⟨j, hij, hlt⟩ := h i₀; hlt.ne' (hi₀ j hij)⟩
+
 theorem stableVal_of_not_isEventuallyStable {f : R} (hf : ¬ IsEventuallyStable v f) :
     stableVal v f = ⊤ := by classical exact dite_eq_right_iff.mpr fun h ↦ (hf h).elim
+
 /-- Any eventually stable element equals `stableVal v f` on some tail. -/
 theorem exists_forall_ge_eq_stableVal {f : R} (hf : IsEventuallyStable v f) :
     ∃ i₀ : ι, ∀ i : ι, i₀ ≤ i → v i f = stableVal v f := by
@@ -148,10 +158,12 @@ theorem exists_forall_ge_eq_stableVal {f : R} (hf : IsEventuallyStable v f) :
   refine ⟨hf.choose, fun i hi ↦ ?_⟩
   change v i f = if h : IsEventuallyStable v f then v h.choose f else ⊤
   rw [dite_eq_left_of_eq_true (eq_true hf)]; exact hf.choose_spec i hi
+
 @[simp] theorem stableVal_zero (v : ι → AddValuation R Γ₀) : stableVal v 0 = ⊤ := by
   classical
   change (if h : IsEventuallyStable v 0 then v h.choose 0 else ⊤) = ⊤
   split_ifs with h <;> [exact (v h.choose).map_zero; rfl]
+
 @[simp] theorem stableVal_one [Nonempty ι] (v : ι → AddValuation R Γ₀) : stableVal v 1 = 0 := by
   classical
   have h1 := isEventuallyStable_one v
@@ -167,11 +179,13 @@ theorem stableVal_eq_of_ge {f : R} {i₀ : ι} {γ : Γ₀} (h : ∀ i, i₀ ≤
   obtain ⟨i₁, h₁⟩ :=
     exists_forall_ge_eq_stableVal ⟨i₀, fun i hi ↦ (h i hi).trans (h i₀ le_rfl).symm⟩
   obtain ⟨k, h0k, h1k⟩ := exists_ge_ge i₀ i₁; exact (h₁ k h1k).symm.trans (h k h0k)
+
 theorem isEventuallyStable_mul {f g : R} (hf : IsEventuallyStable v f)
     (hg : IsEventuallyStable v g) : IsEventuallyStable v (f * g) :=
   let ⟨i₁, h₁⟩ := hf; let ⟨i₂, h₂⟩ := hg; let ⟨m, hm1, hm2⟩ := exists_ge_ge i₁ i₂
   ⟨m, fun i hi ↦ by rw [(v i).map_mul, (v m).map_mul, h₁ i (hm1.trans hi), h₁ m hm1,
     h₂ i (hm2.trans hi), h₂ m hm2]⟩
+
 @[simp] theorem stableVal_neg (v : ι → AddValuation R Γ₀) (f : R) :
     stableVal v (-f) = stableVal v f := by
   by_cases hf : IsEventuallyStable v f
@@ -179,6 +193,7 @@ theorem isEventuallyStable_mul {f g : R} (hf : IsEventuallyStable v f)
       stableVal_eq_of_ge fun i hi ↦ by rw [(v i).map_neg, h i hi]
   · rw [stableVal_of_not_isEventuallyStable (by rwa [isEventuallyStable_neg_iff]),
       stableVal_of_not_isEventuallyStable hf]
+
 theorem stableVal_mul {f g : R} (hf : IsEventuallyStable v f) (hg : IsEventuallyStable v g) :
     stableVal v (f * g) = stableVal v f + stableVal v g :=
   let ⟨i₁, h₁⟩ := exists_forall_ge_eq_stableVal hf
@@ -186,10 +201,12 @@ theorem stableVal_mul {f g : R} (hf : IsEventuallyStable v f) (hg : IsEventually
   let ⟨m, hm1, hm2⟩ := exists_ge_ge i₁ i₂
   stableVal_eq_of_ge (i₀ := m) fun i hi ↦ by
     rw [(v i).map_mul, h₁ i (hm1.trans hi), h₂ i (hm2.trans hi)]
+
 theorem stableVal_pow {f : R} (hf : IsEventuallyStable v f) (n : ℕ) :
     stableVal v (f ^ n) = n • stableVal v f :=
   let ⟨i₀, h⟩ := exists_forall_ge_eq_stableVal hf
   stableVal_eq_of_ge (i₀ := i₀) fun i hi ↦ by rw [(v i).map_pow, h i hi]
+
 theorem stableVal_add_ge_min {f g : R} (hf : IsEventuallyStable v f) (hg : IsEventuallyStable v g)
     (hfg : IsEventuallyStable v (f + g)) :
     min (stableVal v f) (stableVal v g) ≤ stableVal v (f + g) := by
@@ -198,6 +215,7 @@ theorem stableVal_add_ge_min {f g : R} (hf : IsEventuallyStable v f) (hg : IsEve
   obtain ⟨i₃, h₃⟩ := exists_forall_ge_eq_stableVal hfg
   obtain ⟨k₁, hk1, hk2⟩ := exists_ge_ge i₁ i₂; obtain ⟨k, hkk, hk3⟩ := exists_ge_ge k₁ i₃
   rw [← h₁ k (hk1.trans hkk), ← h₂ k (hk2.trans hkk), ← h₃ k hk3]; exact (v k).map_add f g
+
 private lemma exists_tail_add_of_ne {f g : R} (hf : IsEventuallyStable v f)
     (hg : IsEventuallyStable v g) (hne : stableVal v f ≠ stableVal v g) :
     ∃ m : ι, ∀ i, m ≤ i → v i (f + g) = min (stableVal v f) (stableVal v g) :=
@@ -207,20 +225,24 @@ private lemma exists_tail_add_of_ne {f g : R} (hf : IsEventuallyStable v f)
   ⟨m, fun i hi ↦ by
     have hni : v i f ≠ v i g := by rwa [h₁ i (hm1.trans hi), h₂ i (hm2.trans hi)]
     rw [(v i).map_add_of_distinct_val hni, h₁ i (hm1.trans hi), h₂ i (hm2.trans hi)]⟩
+
 theorem isEventuallyStable_add_of_ne {f g : R} (hf : IsEventuallyStable v f)
     (hg : IsEventuallyStable v g) (hne : stableVal v f ≠ stableVal v g) :
     IsEventuallyStable v (f + g) :=
   let ⟨m, hm⟩ := exists_tail_add_of_ne hf hg hne; ⟨m, fun i hi ↦ (hm i hi).trans (hm m le_rfl).symm⟩
+
 theorem stableVal_add_eq_min_of_ne {f g : R} (hf : IsEventuallyStable v f)
     (hg : IsEventuallyStable v g) (hne : stableVal v f ≠ stableVal v g) :
     stableVal v (f + g) = min (stableVal v f) (stableVal v g) :=
   let ⟨_, hm⟩ := exists_tail_add_of_ne hf hg hne; stableVal_eq_of_ge hm
+
 /-- Along any monotone directed family `v`, `v i f ≤ stableVal v f` holds for all `i, f`. -/
 theorem le_stableVal_of_monotone (hv : Monotone v) (i : ι) (f : R) : v i f ≤ stableVal v f := by
   by_cases hf : IsEventuallyStable v f
   · obtain ⟨i₀, h⟩ := exists_forall_ge_eq_stableVal hf
     obtain ⟨k, hik, h0k⟩ := exists_ge_ge i i₀; exact (hv hik f).trans_eq (h k h0k)
   · rw [stableVal_of_not_isEventuallyStable hf]; exact le_top
+
 /-- **Simultaneous finset stabilization**: any finite set of stable elements shares a tail. -/
 theorem exists_forall_ge_eq_stableVal_finset [Nonempty ι] (s : Finset R)
     (hs : ∀ f ∈ s, IsEventuallyStable v f) :
@@ -238,10 +260,12 @@ theorem isEventuallyStable_C [Nonempty ι] {v : ι → AddValuation R[X] Γ₀}
     (hC : ∀ i j, (v i).comap Polynomial.C = (v j).comap Polynomial.C) (c : R) :
     IsEventuallyStable v (Polynomial.C c) :=
   let ⟨i₀⟩ := ‹Nonempty ι›; ⟨i₀, fun i _ ↦ DFunLike.congr_fun (hC i i₀) c⟩
+
 theorem stableVal_C [IsDirectedOrder ι] {v : ι → AddValuation R[X] Γ₀}
     (hC : ∀ i j, (v i).comap Polynomial.C = (v j).comap Polynomial.C) (i : ι) (c : R) :
     stableVal v (Polynomial.C c) = v i (Polynomial.C c) :=
   stableVal_eq_of_ge (i₀ := i) fun j _ ↦ DFunLike.congr_fun (hC j i) c
+
 theorem isEventuallyStable_prod [IsDirectedOrder ι] [Nonempty ι] {α : Type*}
     {v : ι → AddValuation R Γ₀} (s : Finset α) (f : α → R)
     (hs : ∀ a ∈ s, IsEventuallyStable v (f a)) : IsEventuallyStable v (∏ a ∈ s, f a) := by
@@ -252,6 +276,7 @@ theorem isEventuallyStable_prod [IsDirectedOrder ι] [Nonempty ι] {α : Type*}
     rw [Finset.prod_insert hat]
     exact isEventuallyStable_mul (hs a (Finset.mem_insert_self a t))
       (ih fun b hb ↦ hs b (Finset.mem_insert_of_mem hb))
+
 theorem stableVal_prod [IsDirectedOrder ι] [Nonempty ι] {α : Type*}
     {v : ι → AddValuation R Γ₀} (s : Finset α) (f : α → R)
     (hs : ∀ a ∈ s, IsEventuallyStable v (f a)) :
@@ -275,24 +300,30 @@ variable {ι R Γ₀ : Type*} [Preorder ι] [CommRing R] [LinearOrderedAddCommMo
 polynomial of degree `< Q.degree` is eventually stable along `v`. -/
 def IsMinimalUnstable (v : ι → AddValuation R[X] Γ₀) (Q : R[X]) : Prop :=
   Q.Monic ∧ ¬ IsEventuallyStable v Q ∧ ∀ g : R[X], g.degree < Q.degree → IsEventuallyStable v g
+
 theorem isMinimalUnstable_def (v : ι → AddValuation R[X] Γ₀) (Q : R[X]) :
     IsMinimalUnstable v Q = (Q.Monic ∧ ¬ IsEventuallyStable v Q ∧
       ∀ g : R[X], g.degree < Q.degree → IsEventuallyStable v g) := by rfl
+
 theorem isMinimalUnstable_iff (v : ι → AddValuation R[X] Γ₀) (Q : R[X]) :
     IsMinimalUnstable v Q ↔ Q.Monic ∧ ¬ IsEventuallyStable v Q ∧
       ∀ g : R[X], g.degree < Q.degree → IsEventuallyStable v g := Iff.rfl
 variable {v : ι → AddValuation R[X] Γ₀} {Q : R[X]}
 theorem IsMinimalUnstable.monic (hQ : IsMinimalUnstable v Q) : Q.Monic := hQ.1
+
 theorem IsMinimalUnstable.not_isEventuallyStable (hQ : IsMinimalUnstable v Q) :
     ¬ IsEventuallyStable v Q := hQ.2.1
+
 theorem IsMinimalUnstable.isEventuallyStable_of_degree_lt (hQ : IsMinimalUnstable v Q)
     {g : R[X]} (hg : g.degree < Q.degree) : IsEventuallyStable v g := hQ.2.2 g hg
+
 theorem IsMinimalUnstable.natDegree_pos [Nonempty ι] (hQ : IsMinimalUnstable v Q) :
     0 < Q.natDegree := by
   by_contra h0; have hnd : Q.natDegree = 0 := Nat.eq_zero_of_not_pos h0
   have hc : Q.coeff 0 = 1 := by simpa [Polynomial.leadingCoeff, hnd] using hQ.1.leadingCoeff
   exact hQ.2.1 ((by rw [Polynomial.eq_C_of_natDegree_eq_zero hnd, hc, Polynomial.C_1] : Q = 1) ▸
     isEventuallyStable_one v)
+
 theorem IsMinimalUnstable.ne_zero [Nonempty ι] (hQ : IsMinimalUnstable v Q) : Q ≠ 0 :=
   fun h0 ↦ by have hp := hQ.natDegree_pos; simp [h0] at hp
 end MinimalUnstable
@@ -321,6 +352,7 @@ theorem exists_isMinimalUnstable (hC : ∀ c : K, IsEventuallyStable v (Polynomi
         Polynomial.natDegree_C, zero_add]
     exact not_not.mp fun hgu ↦ Nat.find_min hex
       (by rw [← hfn, ← hnd]; exact Polynomial.natDegree_lt_natDegree hg0 hg) ⟨g, rfl, hgu⟩
+
 theorem exists_isMinimalUnstable_of_comap_C_eq
     (hC : ∀ i j, (v i).comap Polynomial.C = (v j).comap Polynomial.C)
     (hunst : ∃ f : K[X], ¬ IsEventuallyStable v f) : ∃ Q : K[X], IsMinimalUnstable v Q :=
@@ -337,12 +369,15 @@ variable {ι R Γ : Type*} [Preorder ι] [CommRing R]
 def IsLimitAugmentationData (v : ι → AddValuation R[X] (WithTop Γ))
     (Q : R[X]) (γ : WithTop Γ) : Prop :=
   Monotone v ∧ IsMinimalUnstable v Q ∧ 0 < Q.natDegree ∧ ∀ i : ι, v i Q < γ
+
 theorem isLimitAugmentationData_def (v : ι → AddValuation R[X] (WithTop Γ))
     (Q : R[X]) (γ : WithTop Γ) : IsLimitAugmentationData v Q γ =
       (Monotone v ∧ IsMinimalUnstable v Q ∧ 0 < Q.natDegree ∧ ∀ i : ι, v i Q < γ) := by rfl
+
 theorem isLimitAugmentationData_iff (v : ι → AddValuation R[X] (WithTop Γ))
     (Q : R[X]) (γ : WithTop Γ) : IsLimitAugmentationData v Q γ ↔
       Monotone v ∧ IsMinimalUnstable v Q ∧ 0 < Q.natDegree ∧ ∀ i : ι, v i Q < γ := Iff.rfl
+
 theorem isLimitAugmentationData_of_isMinimalUnstable [Nonempty ι]
     {v : ι → AddValuation R[X] (WithTop Γ)} {Q : R[X]} {γ : WithTop Γ}
     (hv : Monotone v) (hQ : IsMinimalUnstable v Q) (hγ : ∀ i : ι, v i Q < γ) :
@@ -351,6 +386,7 @@ theorem isLimitAugmentationData_of_isMinimalUnstable [Nonempty ι]
 private lemma nontrivial_of_natDegree_pos {q : R[X]} (hd : 0 < q.natDegree) : Nontrivial R := by
   by_contra h; rw [not_nontrivial_iff_subsingleton] at h
   have : q = 0 := Subsingleton.elim q 0; simp [this] at hd
+
 private lemma degree_divByMonic_mul_lt {q a b : R[X]} (hq : q.Monic) (hd : 0 < q.natDegree)
     (ha : a.degree < q.degree) (hb : b.degree < q.degree) : (a * b /ₘ q).degree < q.degree := by
   classical
@@ -481,18 +517,21 @@ theorem limitAugmentation_apply (f : R[X]) :
     change stableVal v (expansionCoeff Q f j %ₘ Q) + j • γ = _
     rw [(Polynomial.modByMonic_eq_self_iff h.2.1.1).mpr
       (Polynomial.degree_expansionCoeff_lt h.2.1.1 h.2.2.1 f j)]
+
 theorem limitAugmentation_le (f : R[X]) (j : ℕ) :
     limitAugmentation v Q γ h f ≤ stableVal v (expansionCoeff Q f j) + j • γ := by
   by_cases hj : j ≤ expansionDeg Q f
   · rw [limitAugmentation_apply]; exact Finset.inf_le (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))
   · rw [Polynomial.expansionCoeff_eq_zero_of_expansionDeg_lt h.2.1.1 h.2.2.1
       (Nat.lt_of_not_ge hj), stableVal_zero, top_add]; exact le_top
+
 theorem le_limitAugmentation_iff (f : R[X]) (a : WithTop Γ) :
     a ≤ limitAugmentation v Q γ h f ↔
       ∀ j ≤ expansionDeg Q f, a ≤ stableVal v (expansionCoeff Q f j) + j • γ := by
   rw [limitAugmentation_apply, Finset.le_inf_iff]
   exact ⟨fun hle j hj ↦ hle j (Finset.mem_range.mpr (Nat.lt_succ_of_le hj)),
     fun hle j hj ↦ hle j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))⟩
+
 /-- On polynomials of degree `< Q.degree`, `limitAugmentation v Q γ h` equals `stableVal v`. -/
 theorem limitAugmentation_of_degree_lt {f : R[X]} (hf : f.degree < Q.degree) :
     limitAugmentation v Q γ h f = stableVal v f := by
@@ -500,13 +539,16 @@ theorem limitAugmentation_of_degree_lt {f : R[X]} (hf : f.degree < Q.degree) :
   rw [limitAugmentation, ofQAdicWeight_of_degree_lt _ _ _ _ hf]
   change stableVal v (f %ₘ Q) = stableVal v f
   rw [(Polynomial.modByMonic_eq_self_iff h.2.1.1).mpr hf]
+
 @[simp] theorem limitAugmentation_self : limitAugmentation v Q γ h Q = γ :=
   ofQAdicWeight_self _ _ _ _
+
 @[simp] theorem limitAugmentation_C (c : R) :
     limitAugmentation v Q γ h (Polynomial.C c) = stableVal v (Polynomial.C c) := by
   have : Nontrivial R := nontrivial_of_natDegree_pos h.2.2.1
   refine limitAugmentation_of_degree_lt h (Polynomial.degree_C_le.trans_lt ?_)
   rw [Polynomial.degree_eq_natDegree h.2.1.ne_zero]; exact_mod_cast h.2.2.1
+
 theorem limitAugmentation_comap_C
     (hC : ∀ i j, (v i).comap Polynomial.C = (v j).comap Polynomial.C) (i : ι) :
     (limitAugmentation v Q γ h).comap Polynomial.C = (v i).comap Polynomial.C := by
@@ -851,6 +893,7 @@ theorem isKrull_of_isLimitAugmentationData (h : IsLimitAugmentationData v Q γ) 
   obtain ⟨j, hij, hlt⟩ := (not_isEventuallyStable_iff_forall_exists_lt h.1 Q).mp h.2.1.2.1 i
   exact hlt.ne (congrArg (fun w : AddValuation K[X] (WithTop Γ) ↦ w Q)
     (eq_of_le_of_not_isKrull hnot (h.1 hij)))
+
 theorem stableVal_ne_top_of_degree_lt (h : IsLimitAugmentationData v Q γ) {g : K[X]}
     (hg0 : g ≠ 0) (hg : g.degree < Q.degree) : stableVal v g ≠ ⊤ :=
   let ⟨i₀, hi₀⟩ := exists_forall_ge_eq_stableVal (h.2.1.2.2 g hg)
@@ -868,6 +911,7 @@ theorem limitAugmentation_isKrull_of_lt_top (h : IsLimitAugmentationData v Q γ)
       (Polynomial.expansionCoeff_expansionDeg_ne_zero h.2.1.1 h.2.2.1 hf0)
       (Polynomial.degree_expansionCoeff_lt h.2.1.1 h.2.2.1 f r), hr_ne⟩
     (top_le_iff.mp (htop ▸ limitAugmentation_le h f r))
+
 /-- Over a field `K`, when `γ = ⊤` the support ideal of `limitAugmentation v Q γ h` is `(Q)`. -/
 theorem limitAugmentation_supp_of_eq_top (h : IsLimitAugmentationData v Q γ) (hγ : γ = ⊤) :
     (limitAugmentation v Q γ h).supp = Ideal.span {Q} :=
@@ -883,11 +927,14 @@ private noncomputable def ratTrivialValQ : AddValuation ℚ (WithTop ℚ) :=
     (fun x y ↦ by by_cases hx : x = 0; · by_cases hy : y = 0 <;> simp [hx, hy]
                   by_cases hxy : x + y = 0 <;> simp [hx, hxy])
     (fun x y ↦ by by_cases hx : x = 0 <;> by_cases hy : y = 0 <;> simp [hx, hy])
+
 private noncomputable def ratLinearChain (w : ℕ → ℚ) (n : ℕ) : AddValuation ℚ[X] (WithTop ℚ) :=
   linearExtension ratTrivialValQ 0 (w n : WithTop ℚ)
+
 private lemma ratLinearChain_X (w : ℕ → ℚ) (n : ℕ) :
     ratLinearChain w n Polynomial.X = (w n : WithTop ℚ) := by
   simpa [ratLinearChain] using linearExtension_self ratTrivialValQ 0 (w n : WithTop ℚ)
+
 private lemma ratLinearChain_strictMono {w : ℕ → ℚ} (hw : StrictMono w) :
     StrictMono (ratLinearChain w) := fun m n hmn ↦
   lt_def.mpr ⟨fun f ↦ by
@@ -895,6 +942,7 @@ private lemma ratLinearChain_strictMono {w : ℕ → ℚ} (hw : StrictMono w) :
     rw [linearExtension_apply, linearExtension_apply]
     exact Polynomial.weightedMin_mono _ _ (WithTop.coe_le_coe.mpr (hw hmn).le) f,
     Polynomial.X, by rw [ratLinearChain_X, ratLinearChain_X, WithTop.coe_lt_coe]; exact hw hmn⟩
+
 private lemma ratLinearChain_isMinimalUnstable_X {w : ℕ → ℚ} (hw : StrictMono w) :
     IsMinimalUnstable (ratLinearChain w) Polynomial.X := by
   refine ⟨Polynomial.monic_X, fun ⟨n₀, hn₀⟩ ↦ ?_, fun g hg ↦ ?_⟩

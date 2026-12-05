@@ -89,6 +89,7 @@ namespace ResNetLayer
 def paramCount {N : ℕ} (_ : ResNetLayer N) : ℕ := N * N + N
 
 lemma paramCount_def {N : ℕ} (L : ResNetLayer N) : L.paramCount = N * N + N := by rfl
+
 @[simp, grind =]
 lemma paramCount_apply {N : ℕ} (L : ResNetLayer N) : L.paramCount = N * N + N := by rfl
 
@@ -149,6 +150,7 @@ def paramCount {inDim width outDim depth : ℕ} (_ : ResNet inDim width outDim d
 
 lemma paramCount_def {inDim width outDim depth : ℕ} (Φ : ResNet inDim width outDim depth) :
     Φ.paramCount = width * inDim + depth * (width * width + width) + width * outDim := by rfl
+
 @[simp, grind =]
 lemma paramCount_apply {inDim width outDim depth : ℕ} (Φ : ResNet inDim width outDim depth) :
     Φ.paramCount = width * inDim + depth * (width * width + width) + width * outDim := by rfl
@@ -196,6 +198,7 @@ lemma evalHidden_succ {inDim width outDim depth : ℕ} (σ : ℝ → ℝ)
 def eval {inDim width outDim depth : ℕ} (σ : ℝ → ℝ)
     (Φ : ResNet inDim width outDim depth) (x : Fin inDim → ℝ) : Fin outDim → ℝ :=
   Φ.outputMatrix.transpose.mulVec (Φ.evalHidden σ x)
+
 lemma eval_def {inDim width outDim depth : ℕ} (σ : ℝ → ℝ)
     (Φ : ResNet inDim width outDim depth) (x : Fin inDim → ℝ) :
     Φ.eval σ x = Φ.outputMatrix.transpose.mulVec (Φ.evalHidden σ x) := by rfl
@@ -205,9 +208,11 @@ lemma eval_def {inDim width outDim depth : ℕ} (σ : ℝ → ℝ)
 def evalEuclid {inDim width outDim depth : ℕ} (σ : ℝ → ℝ) (Φ : ResNet inDim width outDim depth)
     (x : EuclideanSpace ℝ (Fin inDim)) : EuclideanSpace ℝ (Fin outDim) :=
   WithLp.toLp 2 (Φ.eval σ x.ofLp)
+
 lemma evalEuclid_def {inDim width outDim depth : ℕ} (σ : ℝ → ℝ)
     (Φ : ResNet inDim width outDim depth) (x : EuclideanSpace ℝ (Fin inDim)) :
     Φ.evalEuclid σ x = WithLp.toLp 2 (Φ.eval σ x.ofLp) := by rfl
+
 @[simp, grind =]
 lemma evalEuclid_apply {inDim width outDim depth : ℕ} (σ : ℝ → ℝ)
     (Φ : ResNet inDim width outDim depth) (x : EuclideanSpace ℝ (Fin inDim)) (i : Fin outDim) :
@@ -217,22 +222,27 @@ lemma evalEuclid_apply {inDim width outDim depth : ℕ} (σ : ℝ → ℝ)
 theorem continuous_evalHidden {inDim width outDim depth : ℕ} {σ : ℝ → ℝ}
     (hσ : Continuous σ) (Φ : ResNet inDim width outDim depth) : Continuous (Φ.evalHidden σ) :=
   (continuous_evalLayersAux hσ Φ.layers).comp (ResNetLayer.continuous_mulVec_const Φ.inputMatrix)
+
 /-- If `σ : ℝ → ℝ` is continuous, then `Φ.eval σ` is continuous on `Fin inDim → ℝ`. -/
 theorem continuous_eval {inDim width outDim depth : ℕ} {σ : ℝ → ℝ}
     (hσ : Continuous σ) (Φ : ResNet inDim width outDim depth) : Continuous (Φ.eval σ) :=
   (ResNetLayer.continuous_mulVec_const Φ.outputMatrix.transpose).comp (Φ.continuous_evalHidden hσ)
+
 /-- If `σ : ℝ → ℝ` is continuous, then `Φ.evalEuclid σ` is continuous between Euclidean spaces. -/
 theorem continuous_evalEuclid {inDim width outDim depth : ℕ} {σ : ℝ → ℝ}
     (hσ : Continuous σ) (Φ : ResNet inDim width outDim depth) : Continuous (Φ.evalEuclid σ) :=
   (PiLp.continuous_toLp 2 _).comp ((Φ.continuous_eval hσ).comp (PiLp.continuous_ofLp 2 _))
+
 /-- If `σ : ℝ → ℝ` is `ContDiff ℝ k`, then `Φ.evalHidden σ` is `ContDiff ℝ k`. -/
 theorem contDiff_evalHidden {inDim width outDim depth : ℕ} {k : WithTop ℕ∞} {σ : ℝ → ℝ}
     (hσ : ContDiff ℝ k σ) (Φ : ResNet inDim width outDim depth) : ContDiff ℝ k (Φ.evalHidden σ) :=
   (contDiff_evalLayersAux hσ Φ.layers).comp (ResNetLayer.contDiff_mulVec_const Φ.inputMatrix)
+
 /-- If `σ : ℝ → ℝ` is `ContDiff ℝ k`, then `Φ.eval σ` is `ContDiff ℝ k` on `Fin inDim → ℝ`. -/
 theorem contDiff_eval {inDim width outDim depth : ℕ} {k : WithTop ℕ∞} {σ : ℝ → ℝ}
     (hσ : ContDiff ℝ k σ) (Φ : ResNet inDim width outDim depth) : ContDiff ℝ k (Φ.eval σ) :=
   (ResNetLayer.contDiff_mulVec_const Φ.outputMatrix.transpose).comp (Φ.contDiff_evalHidden hσ)
+
 /-- If `σ : ℝ → ℝ` is `ContDiff ℝ k`, then `Φ.evalEuclid σ` is `ContDiff ℝ k` between Euclidean
 spaces. -/
 theorem contDiff_evalEuclid {inDim width outDim depth : ℕ} {k : WithTop ℕ∞} {σ : ℝ → ℝ}
@@ -319,6 +329,7 @@ lemma evalEuclid_def {inDim midDim inWidth inDepth parWidth parDepth outDim numB
     (σ : ℝ → ℝ) (B : BlockResNet inDim midDim inWidth inDepth parWidth parDepth outDim numBlocks)
     (x : EuclideanSpace ℝ (Fin inDim)) : B.evalEuclid σ x = WithLp.toLp 2 (B.eval σ x.ofLp) := by
   rfl
+
 @[simp, grind =]
 lemma evalEuclid_apply {inDim midDim inWidth inDepth parWidth parDepth outDim numBlocks : ℕ}
     (σ : ℝ → ℝ) (B : BlockResNet inDim midDim inWidth inDepth parWidth parDepth outDim numBlocks)
@@ -355,6 +366,7 @@ theorem continuous_evalEuclid {inDim midDim inWidth inDepth parWidth parDepth ou
     (B : BlockResNet inDim midDim inWidth inDepth parWidth parDepth outDim numBlocks) :
     Continuous (B.evalEuclid σ) :=
   (PiLp.continuous_toLp 2 _).comp ((B.continuous_eval hσ).comp (PiLp.continuous_ofLp 2 _))
+
 /-- If `σ : ℝ → ℝ` is `ContDiff ℝ k`, then `B.eval σ` is `ContDiff ℝ k` on `Fin inDim → ℝ`. -/
 theorem contDiff_eval {inDim midDim inWidth inDepth parWidth parDepth outDim numBlocks : ℕ}
     {k : WithTop ℕ∞} {σ : ℝ → ℝ} (hσ : ContDiff ℝ k σ)
@@ -364,6 +376,7 @@ theorem contDiff_eval {inDim midDim inWidth inDepth parWidth parDepth outDim num
     fun x ↦ ∑ p : Fin numBlocks, (B.parallelBlocks p).eval σ (B.inputBlock.eval σ x)
   exact ContDiff.sum fun p _ ↦
     ((B.parallelBlocks p).contDiff_eval hσ).comp (B.inputBlock.contDiff_eval hσ)
+
 /-- If `σ : ℝ → ℝ` is `ContDiff ℝ k`, then `B.evalEuclid σ` is `ContDiff ℝ k` between Euclidean
 spaces. -/
 theorem contDiff_evalEuclid {inDim midDim inWidth inDepth parWidth parDepth outDim numBlocks : ℕ}
@@ -382,32 +395,41 @@ section Activations
 def reluPow (α : ℕ) (x : ℝ) : ℝ := (relu x) ^ α
 
 lemma reluPow_def (α : ℕ) (x : ℝ) : reluPow α x = (relu x) ^ α := by rfl
+
 @[simp, grind =] lemma reluPow_zero_exp (x : ℝ) : reluPow 0 x = 1 := by rfl
+
 @[simp, grind =] lemma reluPow_one (x : ℝ) : reluPow 1 x = relu x := pow_one (relu x)
+
 @[simp, grind =] lemma reluPow_apply_zero {α : ℕ} (hα : α ≠ 0) : reluPow α 0 = 0 := by
   rw [reluPow_def, relu_zero, zero_pow hα]
 
 lemma reluPow_nonneg (α : ℕ) (x : ℝ) : 0 ≤ reluPow α x := pow_nonneg (relu_nonneg x) α
+
 lemma reluPow_eq_pow_of_nonneg (α : ℕ) {x : ℝ} (hx : 0 ≤ x) : reluPow α x = x ^ α := by
   rw [reluPow_def, relu_eq_self_of_nonneg hx]
+
 lemma reluPow_eq_zero_of_nonpos {α : ℕ} (hα : α ≠ 0) {x : ℝ} (hx : x ≤ 0) :
     reluPow α x = 0 := by rw [reluPow_def, relu_eq_zero_of_nonpos hx, zero_pow hα]
 
 /-- Every rectified power activation `reluPow α` is continuous on `ℝ`. -/
 theorem continuous_reluPow (α : ℕ) : Continuous (reluPow α) := continuous_relu.pow α
+
 /-- On `(-∞, 0)`, `relu` vanishes on a neighborhood of `x` and hence has derivative `0`. -/
 theorem hasDerivAt_relu_of_neg {x : ℝ} (hx : x < 0) : HasDerivAt relu 0 x := by
   have heq : relu =ᶠ[𝓝 x] fun _ : ℝ ↦ (0 : ℝ) := by
     filter_upwards [isOpen_Iio.mem_nhds hx] with _ hy using relu_eq_zero_of_nonpos (le_of_lt hy)
   exact (hasDerivAt_const x (0 : ℝ)).congr_of_eventuallyEq heq
+
 /-- On `(0, ∞)`, `relu` agrees with `id` on a neighborhood of `x` and hence has derivative `1`. -/
 theorem hasDerivAt_relu_of_pos {x : ℝ} (hx : 0 < x) : HasDerivAt relu 1 x := by
   have heq : relu =ᶠ[𝓝 x] fun y : ℝ ↦ y := by
     filter_upwards [isOpen_Ioi.mem_nhds hx] with _ hy using relu_eq_self_of_nonneg (le_of_lt hy)
   exact (hasDerivAt_id x).congr_of_eventuallyEq heq
+
 /-- For `x < 0`, `deriv relu x = 0`. -/
 theorem deriv_relu_of_neg {x : ℝ} (hx : x < 0) : deriv relu x = 0 :=
   (hasDerivAt_relu_of_neg hx).deriv
+
 /-- For `0 < x`, `deriv relu x = 1`. -/
 theorem deriv_relu_of_pos {x : ℝ} (hx : 0 < x) : deriv relu x = 1 :=
   (hasDerivAt_relu_of_pos hx).deriv
@@ -483,6 +505,7 @@ def hadamardProd {d : ℕ} (b ψ : EuclideanSpace ℝ (Fin d) → EuclideanSpace
 lemma hadamardProd_def {d : ℕ} (b ψ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) :
     hadamardProd b ψ x = WithLp.toLp 2 (fun i ↦ b x i * ψ x i) := by rfl
+
 @[simp, grind =]
 lemma hadamardProd_apply {d : ℕ} (b ψ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) : hadamardProd b ψ x i = b x i * ψ x i := by rfl
@@ -490,41 +513,50 @@ lemma hadamardProd_apply {d : ℕ} (b ψ : EuclideanSpace ℝ (Fin d) → Euclid
 /-- Commutativity of the pointwise Euclidean Hadamard product. -/
 theorem hadamardProd_comm {d : ℕ} (b ψ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
     hadamardProd b ψ = hadamardProd ψ b := by funext x; ext i; simp [mul_comm]
+
 /-- Associativity of the pointwise Euclidean Hadamard product. -/
 theorem hadamardProd_assoc {d : ℕ} (a b ψ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
     hadamardProd (hadamardProd a b) ψ = hadamardProd a (hadamardProd b ψ) := by
   funext x; ext i; simp [mul_assoc]
+
 @[simp, grind =]
 lemma hadamardProd_zero_left {d : ℕ} (ψ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
     hadamardProd 0 ψ = 0 := by funext x; ext i; simp
+
 @[simp, grind =]
 lemma hadamardProd_zero_right {d : ℕ} (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
     hadamardProd b 0 = 0 := by funext x; ext i; simp
+
 /-- Distributivity of `hadamardProd` over vector-field addition on the right. -/
 theorem hadamardProd_add {d : ℕ} (b ψ₁ ψ₂ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
     hadamardProd b (ψ₁ + ψ₂) = hadamardProd b ψ₁ + hadamardProd b ψ₂ := by
   funext x; ext i; simp [mul_add]
+
 /-- Compatibility of `hadamardProd` with real scalar multiplication on the right. -/
 theorem hadamardProd_smul {d : ℕ} (c : ℝ)
     (b ψ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
     hadamardProd b (c • ψ) = c • hadamardProd b ψ := by funext x; ext i; simp [mul_left_comm]
+
 /-- If `b x = 0`, then `(hadamardProd b ψ) x = 0` regardless of `ψ`. -/
 theorem hadamardProd_eq_zero_of_left_eq_zero {d : ℕ}
     {b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     (ψ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     {x : EuclideanSpace ℝ (Fin d)} (hx : b x = 0) : hadamardProd b ψ x = 0 := by ext i; simp [hx]
+
 /-- If `b x i = 0`, then the `i`-th coordinate `(hadamardProd b ψ) x i` vanishes. -/
 theorem hadamardProd_apply_eq_zero_of_left_eq_zero {d : ℕ}
     {b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     (ψ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     {x : EuclideanSpace ℝ (Fin d)} {i : Fin d} (hx : b x i = 0) : hadamardProd b ψ x i = 0 := by
   simp [hx]
+
 /-- Continuity of `hadamardProd b ψ` from continuity of `b` and `ψ`. -/
 theorem continuous_hadamardProd {d : ℕ}
     {b ψ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     (hb : Continuous b) (hψ : Continuous ψ) : Continuous (hadamardProd b ψ) :=
   (PiLp.continuous_toLp 2 _).comp <| continuous_pi fun i ↦
     ((PiLp.continuous_apply 2 _ i).comp hb).mul ((PiLp.continuous_apply 2 _ i).comp hψ)
+
 /-- `ContDiff ℝ k` regularity of `hadamardProd b ψ` from `ContDiff ℝ k` regularity of `b` and
 `ψ`. -/
 theorem contDiff_hadamardProd {d : ℕ} {k : WithTop ℕ∞}

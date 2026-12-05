@@ -47,22 +47,27 @@ attribute [local simp] pullback.lift_fst pullback.lift_snd pullback.lift_fst_ass
       (hs : IsEffectiveEqRel s₁ s₂), motive (EffEqRel.mk r₁ r₂ hr) (EffEqRel.mk s₁ s₂ hs))
     (x y : EffEqRel A) : motive x y :=
   EffEqRel.ind (fun _ r₁ r₂ hr ↦ EffEqRel.ind (fun _ s₁ s₂ hs ↦ h r₁ r₂ hr s₁ s₂ hs) y) x
+
 /-- The identity pair `(𝟙 A, 𝟙 A)` is an effective equivalence relation on `A`. -/
 lemma isEffectiveEqRel_id (A : C) : IsEffectiveEqRel (𝟙 A) (𝟙 A) :=
   (isEffectiveEqRel_iff _ _).mpr ⟨A, 𝟙 A, IsPullback.of_id_fst⟩
+
 /-- The discrete equivalence relation `(𝟙 A, 𝟙 A)` is the bottom element of `EffEqRel A`. -/
 instance EffEqRel.instOrderBot (A : C) : OrderBot (EffEqRel A) where
   bot := EffEqRel.mk (𝟙 A) (𝟙 A) (isEffectiveEqRel_id A)
   bot_le x := EffEqRel.ind (fun _ _ _ hr ↦
     let ⟨δ, h₁, h₂⟩ := hr.isInternalEqRel.refl; (EffEqRel.mk_le_mk_iff _ _).mpr ⟨δ, h₁, h₂⟩) x
+
 /-- The bottom element `⊥` of `EffEqRel A` is represented by `(𝟙 A, 𝟙 A)`. -/
 lemma EffEqRel.bot_eq_mk_id (A : C) :
     (⊥ : EffEqRel A) = EffEqRel.mk (𝟙 A) (𝟙 A) (isEffectiveEqRel_id A) := rfl
+
 /-- When `pullback (𝟙 A) (𝟙 A)` exists, `⊥` equals `EffEqRel.ofKernelPair (𝟙 A)`. -/
 lemma EffEqRel.bot_eq_ofKernelPair_id (A : C) [HasPullback (𝟙 A) (𝟙 A)] :
     (⊥ : EffEqRel A) = EffEqRel.ofKernelPair (𝟙 A) :=
   le_antisymm bot_le ((EffEqRel.mk_le_mk_iff _ _).mpr ⟨pullback.fst (𝟙 A) (𝟙 A), comp_id _,
     (comp_id _).trans (by simpa using (pullback.condition (f := 𝟙 A) (g := 𝟙 A)))⟩)
+
 /-- `(prod.fst, prod.snd)` on `A ⨯ A` is the kernel pair of `terminal.from A`. -/
 lemma isEffectiveEqRel_prod [HasBinaryProducts C] [HasTerminal C] (A : C) :
     IsEffectiveEqRel (prod.fst : A ⨯ A ⟶ A) prod.snd :=
@@ -70,6 +75,7 @@ lemma isEffectiveEqRel_prod [HasBinaryProducts C] [HasTerminal C] (A : C) :
     ⟨PullbackCone.IsLimit.mk _ (fun s ↦ prod.lift s.fst s.snd) (fun _ ↦ prod.lift_fst _ _)
       (fun _ ↦ prod.lift_snd _ _) (fun _ _ h₁ h₂ ↦ prod.hom_ext
         (h₁.trans (prod.lift_fst _ _).symm) (h₂.trans (prod.lift_snd _ _).symm))⟩⟩⟩
+
 /-- Bounded-order structure on `EffEqRel A` (`⊥ = [𝟙 A, 𝟙 A]`, `⊤ = [prod.fst, prod.snd]`). -/
 noncomputable instance EffEqRel.instBoundedOrder [HasBinaryProducts C] [HasTerminal C] (A : C) :
     BoundedOrder (EffEqRel A) where
@@ -77,9 +83,11 @@ noncomputable instance EffEqRel.instBoundedOrder [HasBinaryProducts C] [HasTermi
   top := EffEqRel.mk prod.fst prod.snd (isEffectiveEqRel_prod A)
   le_top x := EffEqRel.ind (fun _ r₁ r₂ hr ↦ (EffEqRel.mk_le_mk_iff hr _).mpr
     ⟨prod.lift r₁ r₂, prod.lift_fst _ _, prod.lift_snd _ _⟩) x
+
 /-- The top element `⊤` of `EffEqRel A` is represented by `(prod.fst, prod.snd)` on `A ⨯ A`. -/
 lemma EffEqRel.top_eq_mk_prod [HasBinaryProducts C] [HasTerminal C] (A : C) :
     (⊤ : EffEqRel A) = EffEqRel.mk prod.fst prod.snd (isEffectiveEqRel_prod A) := rfl
+
 /-- In a pointed category with binary products, `⊤` equals `EffEqRel.ofKernelPair (0 : A ⟶ 0)`. -/
 lemma EffEqRel.top_eq_ofKernelPair_zero [HasZeroMorphisms C] [HasZeroObject C]
     [HasBinaryProducts C] [HasTerminal C] (A : C) [HasPullback (0 : A ⟶ 0) (0 : A ⟶ 0)] :
@@ -100,6 +108,7 @@ noncomputable def IsKernelPair.isLimitKernelFork_comp [HasZeroMorphisms C] {R A 
         rw [kernel.lift_ι]
         exact hkp.hom_ext (by rw [assoc, kernel.condition, comp_zero, hkp.lift_fst])
           (by rw [assoc, hm, hkp.lift_snd]))
+
 /-- For any effective equivalence relation `(r₁, r₂)`, `kernel.ι r₁ ≫ r₂` is a normal mono. -/
 lemma IsEffectiveEqRel.isNormalMono_kernel_comp [HasZeroMorphisms C] {R A : C}
     {r₁ r₂ : R ⟶ A} [HasKernel r₁] (hr : IsEffectiveEqRel r₁ r₂) :
@@ -107,6 +116,7 @@ lemma IsEffectiveEqRel.isNormalMono_kernel_comp [HasZeroMorphisms C] {R A : C}
   let ⟨Y, f, hkp⟩ := hr
   ⟨{ Z := Y, g := f, w := by rw [assoc, ← hkp.w, ← assoc, kernel.condition, zero_comp],
      isLimit := IsKernelPair.isLimitKernelFork_comp hkp }⟩
+
 /-- Explicit normalization formula: `effEqRelOrderIsoNormalSubobject` sends `[r₁, r₂]` to
 `[kernel.ι r₁ ≫ r₂]`. -/
 theorem effEqRelOrderIsoNormalSubobject_mk_eq_kernel_comp [HasZeroMorphisms C]
@@ -122,6 +132,7 @@ theorem effEqRelOrderIsoNormalSubobject_mk_eq_kernel_comp [HasZeroMorphisms C]
       (KernelFork.IsLimit.lift' hk _ _).2⟩)
     ((NormalSubobject.mk_le_mk_iff _ _).mpr ⟨kernel.lift (coequalizer.π r₁ r₂) (kernel.ι r₁ ≫ r₂)
       (by rw [assoc, ← hkp.w, ← assoc, kernel.condition, zero_comp]), kernel.lift_ι _ _ _⟩)
+
 /-- Normalization of the kernel pair of a regular epimorphism `f` is `NormalSubobject.ofKernel`. -/
 @[grind =] lemma normalization_ofKernelPair [HasZeroMorphisms C] (hC : IsHomological C)
     {A B : C} (f : A ⟶ B) [IsRegularEpi f] [HasPullback f f] [HasKernel f] :
@@ -130,10 +141,12 @@ theorem effEqRelOrderIsoNormalSubobject_mk_eq_kernel_comp [HasZeroMorphisms C]
   have : Regular C := hC.regular; rw [effEqRelOrderIsoNormalSubobject_apply]
   exact (congrArg _ (OrderIso.symm_apply_apply (regQuotOrderIsoEffEqRel A) (RegQuot.mk f))).trans
     (regQuotOrderIsoNormalSubobject_mk hC f)
+
 /-- Normalization sends the indiscrete equivalence relation `⊤` to `⊤`. -/
 @[grind =] lemma normalization_top [HasZeroMorphisms C] (hC : IsHomological C)
     [HasBinaryProducts C] [HasTerminal C] (A : C) [OrderTop (NormalSubobject A)] :
     effEqRelOrderIsoNormalSubobject hC A ⊤ = ⊤ := (effEqRelOrderIsoNormalSubobject hC A).map_top
+
 /-- Normalization sends the discrete equivalence relation `⊥` to `⊥`. -/
 @[grind =] lemma normalization_bot [HasZeroMorphisms C] (hC : IsHomological C) (A : C)
     [OrderBot (NormalSubobject A)] :
@@ -161,6 +174,7 @@ private lemma bourn_isIso_of_mono_of_fac [HasPullbacks C] (hB : IsBournProtomodu
       (by rw [assoc, hu₂, hi₂, id_comp])⟩⟩
   have : IsIso ((PtCat.pullback f).map u) := PtCat.isIso_of_isIso_hom _
   exact (PtCat.isIso_iff_isIso_hom u).mp (isIso_of_reflects_iso u (PtCat.pullback f))
+
 private lemma prod_factor_of_isIso [HasBinaryProducts C] [HasPullbacks C] {Q X T : C}
     (φ : Q ⟶ X ⨯ X) (t₁ t₂ : T ⟶ X) [IsIso (pullback.fst φ (prod.lift t₁ t₂))] :
     ∃ d : Q ⟶ T, d ≫ t₁ = φ ≫ prod.fst ∧ d ≫ t₂ = φ ≫ prod.snd := by
@@ -169,6 +183,7 @@ private lemma prod_factor_of_isIso [HasBinaryProducts C] [HasPullbacks C] {Q X T
     dsimp [d]; rw [assoc, ← pullback.condition, IsIso.inv_hom_id_assoc]
   exact ⟨d, by simpa only [assoc, prod.lift_fst] using hd =≫ prod.fst,
     by simpa only [assoc, prod.lift_snd] using hd =≫ prod.snd⟩
+
 private lemma bourn_span_isIso [HasPullbacks C] (hB : IsBournProtomodular C) {R S A M : C}
     {r₂ : R ⟶ A} {s₁ : S ⟶ A} {δR : A ⟶ R} (hδR₂ : δR ≫ r₂ = 𝟙 A)
     {δS : A ⟶ S} (hδS₁ : δS ≫ s₁ = 𝟙 A) (m : M ⟶ pullback r₂ s₁) [Mono m]
@@ -190,6 +205,7 @@ private lemma bourn_span_isIso [HasPullbacks C] (hB : IsBournProtomodular C) {R 
     (IsPullback.of_hasPullback Q.p δR).isLimit.conePointUniqueUpToIso hpQ.isLimit
   exact bourn_isIso_of_mono_of_fac hB δR Q m s' hs' (eQ.hom ≫ k') (by rw [assoc, hk']; exact
     (IsPullback.of_hasPullback Q.p δR).isLimit.conePointUniqueUpToIso_hom_comp hpQ.isLimit .left)
+
 private lemma bourn_span_prod_factor [HasFiniteLimits C] (hB : IsBournProtomodular C)
     {R S A X T : C} {r₂ : R ⟶ A} {s₁ : S ⟶ A} {δR : A ⟶ R} (hδR₂ : δR ≫ r₂ = 𝟙 A)
     {δS : A ⟶ S} (hδS₁ : δS ≫ s₁ = 𝟙 A) (φ : pullback r₂ s₁ ⟶ X ⨯ X)
@@ -204,6 +220,7 @@ private lemma bourn_span_prod_factor [HasFiniteLimits C] (hB : IsBournProtomodul
     (pullback.lift _ sT hsT) (pullback.lift_fst _ _ _)
     (pullback.lift _ kT hkT) (pullback.lift_fst _ _ _)
   exact prod_factor_of_isIso φ t₁ t₂
+
 private lemma isInternalEqRel_of_reflexive [HasFiniteLimits C] (hB : IsBournProtomodular C)
     {R X : C} {r₁ r₂ : R ⟶ X} (hmono : Mono (prod.lift r₁ r₂))
     {δ : X ⟶ R} (hδ₁ : δ ≫ r₁ = 𝟙 X) (hδ₂ : δ ≫ r₂ = 𝟙 X) : IsInternalEqRel r₁ r₂ := by
@@ -231,11 +248,13 @@ private lemma isInternalEqRel_of_reflexive [HasFiniteLimits C] (hB : IsBournProt
     ⟨pullback.lift (𝟙 R) (r₁ ≫ δ) (by rw [id_comp, assoc, hδ₁, comp_id]) ≫ dsym,
       by simp [φs, hdsym₁], by simp [φs, hdsym₂, hδ₂]⟩,
     fun _ a b hab ↦ ⟨pullback.lift a b hab ≫ dtr, by simp [hdtr₁], by simp [hdtr₂]⟩⟩
+
 private lemma isInternalEqRel_swap {R A : C} {r₁ r₂ : R ⟶ A} (hr : IsInternalEqRel r₁ r₂) :
     IsInternalEqRel r₂ r₁ :=
   (isInternalEqRel_iff r₂ r₁).mpr ⟨fun _ _ _ h₁ h₂ ↦ hr.hom_ext h₂ h₁,
     let ⟨δ, h₁, h₂⟩ := hr.refl; ⟨δ, h₂, h₁⟩, let ⟨σ, h₁, h₂⟩ := hr.symm; ⟨σ, h₂, h₁⟩,
     fun _ a b hab ↦ let ⟨c, hc₁, hc₂⟩ := hr.trans b a hab.symm; ⟨c, hc₂, hc₁⟩⟩
+
 private lemma isInternalEqRel_comp_iso {R A B : C} {r₁ r₂ : R ⟶ A} (hr : IsInternalEqRel r₁ r₂)
     (e : A ≅ B) : IsInternalEqRel (r₁ ≫ e.hom) (r₂ ≫ e.hom) :=
   (isInternalEqRel_iff _ _).mpr ⟨fun _ _ _ h₁ h₂ ↦ hr.hom_ext
@@ -247,9 +266,11 @@ private lemma isInternalEqRel_comp_iso {R A B : C} {r₁ r₂ : R ⟶ A} (hr : I
       obtain ⟨c, hc₁, hc₂⟩ := hr.trans a b
         ((cancel_mono e.hom).mp (by simpa only [assoc] using hab))
       exact ⟨c, by rw [← assoc, hc₁, assoc], by rw [← assoc, hc₂, assoc]⟩⟩
+
 private lemma isInternalEqRel_symm_iso {R A : C} {r₁ r₂ : R ⟶ A} (hr : IsInternalEqRel r₁ r₂)
     {σ : R ⟶ R} (hσ₁ : σ ≫ r₁ = r₂) (hσ₂ : σ ≫ r₂ = r₁) : σ ≫ σ = 𝟙 R :=
   hr.hom_ext (by rw [assoc, hσ₁, hσ₂, id_comp]) (by rw [assoc, hσ₂, hσ₁, id_comp])
+
 private lemma isInternalEqRel_mono_lift [HasBinaryProducts C] {R A : C} {r₁ r₂ : R ⟶ A}
     (hr : IsInternalEqRel r₁ r₂) : Mono (prod.lift r₁ r₂) :=
   ⟨fun _ _ h ↦ hr.hom_ext (by simpa only [assoc, prod.lift_fst] using h =≫ prod.fst)
@@ -276,6 +297,7 @@ structure IsCentralizingDoubleRel {D R S A : C} (ρ₁ ρ₂ : D ⟶ R) (π₁ �
   w₂₂ : ρ₂ ≫ r₂ = π₂ ≫ s₂
   /-- Pullback square `(ρ₁, π₁, r₁, s₁)`. -/
   isPullback_ρ₁_π₁ : IsPullback ρ₁ π₁ r₁ s₁
+
 /-- Definitional characterization of `CategoryTheory.IsCentralizingDoubleRel`. -/
 @[grind =] lemma isCentralizingDoubleRel_iff {D R S A : C} (ρ₁ ρ₂ : D ⟶ R) (π₁ π₂ : D ⟶ S)
     (r₁ r₂ : R ⟶ A) (s₁ s₂ : S ⟶ A) :
@@ -292,6 +314,7 @@ lemma flip (h : IsCentralizingDoubleRel ρ₁ ρ₂ π₁ π₂ r₁ r₂ s₁ s
     IsCentralizingDoubleRel π₁ π₂ ρ₁ ρ₂ s₁ s₂ r₁ r₂ :=
   ⟨h.isInternalEqRel_π, h.isInternalEqRel_ρ, h.w₁₁.symm, h.w₂₁.symm, h.w₁₂.symm, h.w₂₂.symm,
     h.isPullback_ρ₁_π₁.flip⟩
+
 /-- Second pullback square `(ρ₂, π₁, r₁, s₂)`. -/
 lemma isPullback_ρ₂_π₁ (h : IsCentralizingDoubleRel ρ₁ ρ₂ π₁ π₂ r₁ r₂ s₁ s₂)
     (hs : IsInternalEqRel s₁ s₂) : IsPullback ρ₂ π₁ r₁ s₂ := by
@@ -302,18 +325,22 @@ lemma isPullback_ρ₂_π₁ (h : IsCentralizingDoubleRel ρ₁ ρ₂ π₁ π�
     (by simp [hσρ₂]) (hs.hom_ext (by dsimp only; rw [assoc, hσS₁, ← h.w₂₁, ← hσρ₁, assoc, h.w₁₁,
       assoc]) (by dsimp only; rw [assoc, hσS₂, ← h.w₁₁, ← hσρ₂, assoc, h.w₂₁, assoc]))
     (by simp) (by simp [hσS₂])
+
 /-- Third pullback square `(ρ₁, π₂, r₂, s₁)`. -/
 lemma isPullback_ρ₁_π₂ (h : IsCentralizingDoubleRel ρ₁ ρ₂ π₁ π₂ r₁ r₂ s₁ s₂)
     (hr : IsInternalEqRel r₁ r₂) : IsPullback ρ₁ π₂ r₂ s₁ := (h.flip.isPullback_ρ₂_π₁ hr).flip
+
 /-- Swapping `(r₁, r₂)` and `(π₁, π₂)` preserves `IsCentralizingDoubleRel`. -/
 lemma swap_horizontal (h : IsCentralizingDoubleRel ρ₁ ρ₂ π₁ π₂ r₁ r₂ s₁ s₂)
     (hr : IsInternalEqRel r₁ r₂) : IsCentralizingDoubleRel ρ₁ ρ₂ π₂ π₁ r₂ r₁ s₁ s₂ :=
   ⟨h.isInternalEqRel_ρ, isInternalEqRel_swap h.isInternalEqRel_π,
     h.w₁₂, h.w₁₁, h.w₂₂, h.w₂₁, h.isPullback_ρ₁_π₂ hr⟩
+
 /-- Fourth pullback square `(ρ₂, π₂, r₂, s₂)`. -/
 lemma isPullback_ρ₂_π₂ (h : IsCentralizingDoubleRel ρ₁ ρ₂ π₁ π₂ r₁ r₂ s₁ s₂)
     (hr : IsInternalEqRel r₁ r₂) (hs : IsInternalEqRel s₁ s₂) : IsPullback ρ₂ π₂ r₂ s₂ :=
   (h.swap_horizontal hr).isPullback_ρ₂_π₁ hs
+
 /-- Transporting a centralizing double relation across isomorphisms on `R` and `S`. -/
 lemma of_iso {R' S' : C} {r₁' r₂' : R' ⟶ A} {s₁' s₂' : S' ⟶ A}
     (h : IsCentralizingDoubleRel ρ₁ ρ₂ π₁ π₂ r₁ r₂ s₁ s₂)
@@ -332,10 +359,12 @@ end IsCentralizingDoubleRel
 equivalence relation. -/
 def SmithCentralize {R S A : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S ⟶ A) : Prop :=
   ∃ (D : C) (ρ₁ ρ₂ : D ⟶ R) (π₁ π₂ : D ⟶ S), IsCentralizingDoubleRel ρ₁ ρ₂ π₁ π₂ r₁ r₂ s₁ s₂
+
 /-- Definitional characterization of `CategoryTheory.SmithCentralize`. -/
 @[grind =] lemma smithCentralize_iff {R S A : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S ⟶ A) :
     SmithCentralize r₁ r₂ s₁ s₂ ↔ ∃ (D : C) (ρ₁ ρ₂ : D ⟶ R) (π₁ π₂ : D ⟶ S),
       IsCentralizingDoubleRel ρ₁ ρ₂ π₁ π₂ r₁ r₂ s₁ s₂ := Iff.rfl
+
 /-- Symmetry of `SmithCentralize`. -/
 lemma SmithCentralize.symm {R S A : C} {r₁ r₂ : R ⟶ A} {s₁ s₂ : S ⟶ A}
     (h : SmithCentralize r₁ r₂ s₁ s₂) : SmithCentralize s₁ s₂ r₁ r₂ :=
@@ -348,6 +377,7 @@ def HasRelativeSmithConnector {R S A B : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S
     ∃ (hδR₂ : δR ≫ r₂ = 𝟙 A) (hδS₁ : δS ≫ s₁ = 𝟙 A),
       pullback.lift (𝟙 R) (r₂ ≫ δS) (by rw [id_comp, assoc, hδS₁, comp_id]) ≫ p = r₁ ≫ g ∧
       pullback.lift (s₁ ≫ δR) (𝟙 S) (by rw [assoc, hδR₂, comp_id, id_comp]) ≫ p = s₂ ≫ g
+
 /-- Definitional characterization of `CategoryTheory.HasRelativeSmithConnector`. -/
 @[grind =] lemma hasRelativeSmithConnector_iff {R S A B : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S ⟶ A)
     [HasPullback r₂ s₁] (g : A ⟶ B) :
@@ -357,6 +387,7 @@ def HasRelativeSmithConnector {R S A B : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S
           pullback.lift (𝟙 R) (r₂ ≫ δS) (by rw [id_comp, assoc, hδS₁, comp_id]) ≫ p = r₁ ≫ g ∧
           pullback.lift (s₁ ≫ δR) (𝟙 S) (by rw [assoc, hδR₂, comp_id, id_comp]) ≫ p = s₂ ≫ g :=
   Iff.rfl
+
 /-- A morphism `p : pullback r₂ s₁ ⟶ A` is a Smith connector between `(r₁, r₂)` and `(s₁, s₂)`. -/
 def IsSmithConnector {R S A : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S ⟶ A) [HasPullback r₂ s₁]
     (p : pullback r₂ s₁ ⟶ A) : Prop :=
@@ -364,6 +395,7 @@ def IsSmithConnector {R S A : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S ⟶ A) [Ha
     ∃ (hδR₂ : δR ≫ r₂ = 𝟙 A) (hδS₁ : δS ≫ s₁ = 𝟙 A),
       pullback.lift (𝟙 R) (r₂ ≫ δS) (by rw [id_comp, assoc, hδS₁, comp_id]) ≫ p = r₁ ∧
       pullback.lift (s₁ ≫ δR) (𝟙 S) (by rw [assoc, hδR₂, comp_id, id_comp]) ≫ p = s₂
+
 /-- Definitional characterization of `CategoryTheory.IsSmithConnector`. -/
 @[grind =] lemma isSmithConnector_iff {R S A : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S ⟶ A)
     [HasPullback r₂ s₁] (p : pullback r₂ s₁ ⟶ A) :
@@ -373,13 +405,16 @@ def IsSmithConnector {R S A : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S ⟶ A) [Ha
           pullback.lift (𝟙 R) (r₂ ≫ δS) (by rw [id_comp, assoc, hδS₁, comp_id]) ≫ p = r₁ ∧
           pullback.lift (s₁ ≫ δR) (𝟙 S) (by rw [assoc, hδR₂, comp_id, id_comp]) ≫ p = s₂ :=
   Iff.rfl
+
 /-- Existence of a Smith connector `p : pullback r₂ s₁ ⟶ A` between `(r₁, r₂)` and `(s₁, s₂)`. -/
 def HasSmithConnector {R S A : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S ⟶ A) [HasPullback r₂ s₁] : Prop :=
   ∃ p, IsSmithConnector r₁ r₂ s₁ s₂ p
+
 /-- Definitional characterization of `CategoryTheory.HasSmithConnector`. -/
 @[grind =] lemma hasSmithConnector_iff {R S A : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S ⟶ A)
     [HasPullback r₂ s₁] :
     HasSmithConnector r₁ r₂ s₁ s₂ ↔ ∃ p, IsSmithConnector r₁ r₂ s₁ s₂ p := Iff.rfl
+
 /-- A relative Smith connector along `𝟙 A` is the same as a Smith connector. -/
 @[simp, grind =] lemma hasRelativeSmithConnector_id_iff {R S A : C} (r₁ r₂ : R ⟶ A) (s₁ s₂ : S ⟶ A)
     [HasPullback r₂ s₁] :
@@ -422,6 +457,7 @@ private lemma isSmithConnector_of_centralizing [HasPullbacks C] {D R S A : C}
       (by rw [assoc, hD.w₁₂, ← assoc, hδπ₂, id_comp, assoc, hδR₂, comp_id])
     rw [← assoc, show _ ≫ e = δπ from hp.hom_ext (by simp [e, hδπ_ρ₁]) (by simp [e, hδπ₂]),
       hD.w₂₁, ← assoc, hδπ₁, id_comp]
+
 /-- Every centralizing double equivalence relation yields a Smith connector. -/
 lemma SmithCentralize.hasSmithConnector [HasPullbacks C] {R S A : C}
     {r₁ r₂ : R ⟶ A} {s₁ s₂ : S ⟶ A} (hr : IsInternalEqRel r₁ r₂) (hs : IsInternalEqRel s₁ s₂)
@@ -483,6 +519,7 @@ lemma HasSmithConnector.smithCentralize [HasFiniteLimits C] (hB : IsBournProtomo
   exact ⟨D, ρ₁, ρ₂, π₁, π₂, isInternalEqRel_of_reflexive hB hmonoρ (pullback.lift_fst _ _ _) hδρ₂,
     isInternalEqRel_of_reflexive hB hmonoπ (pullback.lift_snd _ _ _) hδπ₂, hw₁₁, hw₁₂, hw₂₁, hw₂₂,
     IsPullback.of_hasPullback r₁ s₁⟩
+
 /-- **Bourn--Gran Connector Theorem**: in any finitely complete Bourn-protomodular category,
 two internal equivalence relations centralize each other iff they admit a Smith connector. -/
 theorem smithCentralize_iff_hasSmithConnector [HasFiniteLimits C] (hB : IsBournProtomodular C)
@@ -490,6 +527,7 @@ theorem smithCentralize_iff_hasSmithConnector [HasFiniteLimits C] (hB : IsBournP
     (hr : IsInternalEqRel r₁ r₂) (hs : IsInternalEqRel s₁ s₂) :
     SmithCentralize r₁ r₂ s₁ s₂ ↔ HasSmithConnector r₁ r₂ s₁ s₂ :=
   ⟨fun h ↦ h.hasSmithConnector hr hs, fun h ↦ h.smithCentralize hB hr hs⟩
+
 /-- In a finitely complete Bourn-protomodular category, a centralizing double equivalence relation
 on `(r₁, r₂)` and `(s₁, s₂)` is unique up to isomorphism commuting with all four projections. -/
 theorem IsCentralizingDoubleRel.uniqueUpToIso [HasFiniteLimits C] (hB : IsBournProtomodular C)
@@ -526,25 +564,30 @@ private lemma smithCentralize_wd {A : C} (r₁ r₂ s₁ s₂ : EffEqRelRep A)
     fun ⟨D, ρ₁, ρ₂, π₁, π₂, hD⟩ ↦ ⟨D, ρ₁ ≫ eR.inv, ρ₂ ≫ eR.inv, π₁ ≫ eS.inv, π₂ ≫ eS.inv,
       hD.of_iso eR.symm (by simp [← heR₁]) (by simp [← heR₂])
         eS.symm (by simp [← heS₁]) (by simp [← heS₂])⟩⟩
+
 /-- Two effective equivalence relations `R, S : EffEqRel A` centralize each other in the sense of
 Smith if their representatives satisfy `SmithCentralize`. -/
 def EffEqRel.SmithCentralize {A : C} (R S : EffEqRel A) : Prop :=
   Quotient.lift₂ (fun r s : EffEqRelRep A ↦ CategoryTheory.SmithCentralize r.1.fst r.1.snd
     s.1.fst s.1.snd) (fun r₁ s₁ r₂ s₂ hr hs ↦ by exact smithCentralize_wd r₁ r₂ s₁ s₂ hr hs) R S
+
 /-- Definitional unfolding of `CategoryTheory.EffEqRel.SmithCentralize`. -/
 lemma EffEqRel.smithCentralize_def {A : C} (R S : EffEqRel A) :
     R.SmithCentralize S = Quotient.lift₂ (fun r s : EffEqRelRep A ↦
       CategoryTheory.SmithCentralize r.1.fst r.1.snd s.1.fst s.1.snd)
       (fun r₁ s₁ r₂ s₂ hr hs ↦ by exact smithCentralize_wd r₁ r₂ s₁ s₂ hr hs) R S := rfl
+
 /-- Evaluation of `EffEqRel.SmithCentralize` on representatives. -/
 @[simp, grind =] lemma EffEqRel.smithCentralize_mk_iff {R S A : C} {r₁ r₂ : R ⟶ A}
     (hr : IsEffectiveEqRel r₁ r₂) {s₁ s₂ : S ⟶ A} (hs : IsEffectiveEqRel s₁ s₂) :
     (EffEqRel.mk r₁ r₂ hr).SmithCentralize (EffEqRel.mk s₁ s₂ hs) ↔
       CategoryTheory.SmithCentralize r₁ r₂ s₁ s₂ := Iff.rfl
+
 /-- Symmetry of `EffEqRel.SmithCentralize`. -/
 lemma EffEqRel.SmithCentralize.symm {A : C} {R S : EffEqRel A} (h : R.SmithCentralize S) :
     S.SmithCentralize R :=
   EffEqRel.ind₂ (fun _ _ _ _ _ _ _ _ h ↦ CategoryTheory.SmithCentralize.symm h) R S h
+
 /-- The discrete relation `⊥` centralizes every effective equivalence relation on the left. -/
 @[simp] lemma EffEqRel.smithCentralize_bot_left {A : C} (S : EffEqRel A) :
     (⊥ : EffEqRel A).SmithCentralize S :=
@@ -552,6 +595,7 @@ lemma EffEqRel.SmithCentralize.symm {A : C} {R S : EffEqRel A} (h : R.SmithCentr
     (isEffectiveEqRel_id _).isInternalEqRel, (comp_id _).trans (id_comp _).symm,
     (comp_id _).trans (id_comp _).symm, (comp_id _).trans (id_comp _).symm,
     (comp_id _).trans (id_comp _).symm, IsPullback.of_id_snd⟩) S
+
 /-- The discrete relation `⊥` centralizes every effective equivalence relation on the right. -/
 @[simp] lemma EffEqRel.smithCentralize_bot_right {A : C} (R : EffEqRel A) :
     R.SmithCentralize (⊥ : EffEqRel A) := (EffEqRel.smithCentralize_bot_left R).symm
@@ -579,6 +623,7 @@ private lemma hasRelativeSmithConnector_mono [HasPullbacks C] {R₁ R₂ S₁ S�
   · rw [← assoc, show _ ≫ m = v ≫ pullback.lift (s₂₁ ≫ δR₂) (𝟙 S₂)
       (by rw [assoc, hδR₂₂, comp_id, id_comp]) from pullback.hom_ext
       (by simp [m, ← hv₁, assoc, hδRu]) (by simp [m]), assoc, hp2, ← assoc, hv₂]
+
 private lemma hasRelativeSmithConnector_symm [HasPullbacks C] {R S A B : C}
     {r₁ r₂ : R ⟶ A} {s₁ s₂ : S ⟶ A} (hr : IsInternalEqRel r₁ r₂) (hs : IsInternalEqRel s₁ s₂)
     {g : A ⟶ B} (h : HasRelativeSmithConnector r₁ r₂ s₁ s₂ g) :
@@ -602,6 +647,7 @@ private lemma hasRelativeSmithConnector_symm [HasPullbacks C] {R S A B : C}
       (by dsimp [τ]; rw [assoc, pullback.lift_snd, pullback.lift_fst_assoc, assoc, hδSσ,
         assoc, pullback.lift_snd, ← assoc, hσR₂]),
       assoc, hp1, ← assoc, hσR₁]
+
 /-- Downward monotonicity of `EffEqRel.SmithCentralize` in a finitely complete Bourn-protomodular
 category. -/
 lemma EffEqRel.SmithCentralize.mono [HasFiniteLimits C] (hB : IsBournProtomodular C)
@@ -655,6 +701,7 @@ theorem IsCentralizingDoubleRel.isPullback_fst_quot [Regular C]
   have : IsIso c := isIso_of_mono_of_strongEpi c
   exact (IsPullback.of_hasPullback f₁Bar φ).of_iso (asIso c).symm (Iso.refl E) (Iso.refl A)
     (Iso.refl Q) (by simp [c]) (by simp [c]) (by simp) (by simp)
+
 /-- **Barr--Kock Pullback Theorem** (second projection) for vertical quotients of a centralizing
 double equivalence relation in any regular category. -/
 theorem IsCentralizingDoubleRel.isPullback_snd_quot [Regular C]
@@ -664,6 +711,7 @@ theorem IsCentralizingDoubleRel.isPullback_snd_quot [Regular C]
     {φ : A ⟶ Q} (hφ : IsKernelPair φ s₁ s₂)
     {f₂Bar : E ⟶ Q} (hf₂ : ψ ≫ f₂Bar = r₂ ≫ φ) : IsPullback ψ r₂ f₂Bar φ :=
   (hD.swap_horizontal hr).isPullback_fst_quot hψ hφ hf₂
+
 /-- Existence packaging of the Barr--Kock Pullback Theorem in a Barr-exact category. -/
 theorem IsCentralizingDoubleRel.exists_vertical_quotients_isPullback
     (hExact : IsBarrExact C) {D R S A : C} {ρ₁ ρ₂ : D ⟶ R} {π₁ π₂ : D ⟶ S}
@@ -755,6 +803,7 @@ private lemma hasCoequalizers_of_isSemiAbelian (hC : IsSemiAbelian C) : HasCoequ
       (fun _ ↦ coequalizer.π_desc _ _)
       (fun _ _ hm ↦ (cancel_epi π).mp (hm.trans (coequalizer.π_desc _ _).symm))⟩⟩⟩
   exact hasCoequalizers_of_hasColimit_parallelPair C
+
 private lemma hasPushouts_of_isSemiAbelian (hC : IsSemiAbelian C) : HasPushouts C :=
   have : HasBinaryCoproducts C := hC.hasBinaryCoproducts
   have : HasCoequalizers C := hasCoequalizers_of_isSemiAbelian hC
@@ -782,11 +831,13 @@ noncomputable def smithCommQuot (hC : IsSemiAbelian C) {R S A : C}
     (hr.isInternalEqRel.refl.choose_spec.1.trans hs.isInternalEqRel.refl.choose_spec.2.symm)
   ⟨coequalizer (pullback.fst j j ≫ ψ) (pullback.snd j j ≫ ψ),
     coequalizer.π (pullback.fst j j ≫ ψ) (pullback.snd j j ≫ ψ)⟩
+
 private lemma smithCommQuot_isRegularEpi (hC : IsSemiAbelian C) {R S A : C}
     (r₁ r₂ : R ⟶ A) (hr : IsEffectiveEqRel r₁ r₂) (s₁ s₂ : S ⟶ A) (hs : IsEffectiveEqRel s₁ s₂) :
     IsRegularEpi (smithCommQuot hC r₁ r₂ hr s₁ s₂ hs).2 :=
   have : Regular C := hC.regular; have : HasPushouts C := hasPushouts_of_isSemiAbelian hC
   have : HasCoequalizers C := hasCoequalizers_of_isSemiAbelian hC; ⟨⟨coequalizerRegular _ _⟩⟩
+
 private lemma smithCommQuot_le_ofKernelPair_iff (hC : IsSemiAbelian C) {R S A B : C}
     (r₁ r₂ : R ⟶ A) (hr : IsEffectiveEqRel r₁ r₂) (s₁ s₂ : S ⟶ A) (hs : IsEffectiveEqRel s₁ s₂)
     (g : A ⟶ B) [IsRegularEpi g] [HasPullback r₂ s₁] [HasPullback g g]
@@ -840,6 +891,7 @@ private lemma smithCommQuot_le_ofKernelPair_iff (hC : IsSemiAbelian C) {R S A B 
       (by rw [pushout.inl_desc_assoc, pushout.inl_desc_assoc]; exact hp1)
       (by rw [pushout.inr_desc_assoc, pushout.inr_desc_assoc]; exact hp2),
       ← assoc, ← assoc, pullback.condition]
+
 private lemma smithCommQuot_mono (hC : IsSemiAbelian C) {A : C}
     {r₁ r₂ s₁ s₂ : EffEqRelRep A} (hr : r₁ ≤ r₂) (hs : s₁ ≤ s₂) :
     have : Regular C := hC.regular
@@ -861,6 +913,7 @@ noncomputable def smithComm (hC : IsSemiAbelian C) {A : C} (R S : EffEqRel A) : 
       (smithCommQuot hC r.1.fst r.1.snd r.2 s.1.fst s.1.snd s.2).2)
     (fun r₁ s₁ r₂ s₂ hr hs ↦ by
       exact le_antisymm (smithCommQuot_mono hC hr.1 hs.1) (smithCommQuot_mono hC hr.2 hs.2)) R S
+
 /-- Definitional unfolding of `CategoryTheory.smithComm`. -/
 lemma smithComm_def (hC : IsSemiAbelian C) {A : C} (R S : EffEqRel A) :
     smithComm hC R S = (have : Regular C := hC.regular
@@ -869,6 +922,7 @@ lemma smithComm_def (hC : IsSemiAbelian C) {A : C} (R S : EffEqRel A) :
         (fun r₁ s₁ r₂ s₂ hr hs ↦ by
           exact le_antisymm (smithCommQuot_mono hC hr.1 hs.1) (smithCommQuot_mono hC hr.2 hs.2))
         R S) := rfl
+
 /-- Universal property of `smithComm`: `[R, S]_Smith ≤ Eq(g)` iff `(R, S)` admits a relative
 Smith connector along the regular epimorphism `g`. -/
 theorem smithComm_mk_le_ofKernelPair_iff (hC : IsSemiAbelian C) {R S A B : C}
@@ -877,6 +931,7 @@ theorem smithComm_mk_le_ofKernelPair_iff (hC : IsSemiAbelian C) {R S A B : C}
     smithComm hC (EffEqRel.mk r₁ r₂ hr) (EffEqRel.mk s₁ s₂ hs) ≤ EffEqRel.ofKernelPair g ↔
       HasRelativeSmithConnector r₁ r₂ s₁ s₂ g :=
   have : Regular C := hC.regular; smithCommQuot_le_ofKernelPair_iff hC r₁ r₂ hr s₁ s₂ hs g
+
 /-- Universal property of `smithComm` against any effective equivalence relation `T = [t₁, t₂]`. -/
 theorem smithComm_mk_le_mk_iff (hC : IsSemiAbelian C) {R S T A : C}
     (r₁ r₂ : R ⟶ A) (hr : IsEffectiveEqRel r₁ r₂) (s₁ s₂ : S ⟶ A) (hs : IsEffectiveEqRel s₁ s₂)
@@ -889,6 +944,7 @@ theorem smithComm_mk_le_mk_iff (hC : IsSemiAbelian C) {R S T A : C}
     simpa only [OrderIso.apply_symm_apply, regQuotOrderIsoEffEqRel_mk] using
       congrArg (regQuotOrderIsoEffEqRel A) (regQuotOrderIsoEffEqRel_symm_mk t₁ t₂ ht),
     smithComm_mk_le_ofKernelPair_iff]
+
 /-- `[R, S]_Smith = ⊥` if and only if `R` and `S` centralize each other. -/
 theorem smithComm_eq_bot_iff (hC : IsSemiAbelian C) {A : C} (R S : EffEqRel A) :
     smithComm hC R S = ⊥ ↔ R.SmithCentralize S := by
@@ -898,12 +954,14 @@ theorem smithComm_eq_bot_iff (hC : IsSemiAbelian C) {A : C} (R S : EffEqRel A) :
   rw [le_bot_iff.symm, EffEqRel.bot_eq_ofKernelPair_id A, smithComm_mk_le_ofKernelPair_iff,
     hasRelativeSmithConnector_id_iff, EffEqRel.smithCentralize_mk_iff,
     smithCentralize_iff_hasSmithConnector hB hr.isInternalEqRel hs.isInternalEqRel]
+
 /-- Monotonicity of the Smith--Pedicchio commutator in both arguments. -/
 lemma smithComm_mono (hC : IsSemiAbelian C) {A : C} {R₁ R₂ S₁ S₂ : EffEqRel A}
     (hR : R₁ ≤ R₂) (hS : S₁ ≤ S₂) : smithComm hC R₁ S₁ ≤ smithComm hC R₂ S₂ := by
   induction R₁, R₂ using EffEqRel.ind₂ with | h r₁₁ r₁₂ hr₁ r₂₁ r₂₂ hr₂ =>
   induction S₁, S₂ using EffEqRel.ind₂ with | h s₁₁ s₁₂ hs₁ s₂₁ s₂₂ hs₂ =>
   exact smithCommQuot_mono hC hR hS
+
 /-- Symmetry of the Smith--Pedicchio commutator: `[R, S]_Smith = [S, R]_Smith`. -/
 theorem smithComm_symm (hC : IsSemiAbelian C) {A : C} (R S : EffEqRel A) :
     smithComm hC R S = smithComm hC S R := by
@@ -918,6 +976,7 @@ theorem smithComm_symm (hC : IsSemiAbelian C) {A : C} (R S : EffEqRel A) :
       (hasRelativeSmithConnector_symm hv.isInternalEqRel hu.isInternalEqRel
         ((smithCommQuot_le_ofKernelPair_iff hC v₁ v₂ hv u₁ u₂ hu q).mp le_rfl))
   exact le_antisymm (hle r₁ r₂ hr s₁ s₂ hs) (hle s₁ s₂ hs r₁ r₂ hr)
+
 /-- The Smith--Pedicchio commutator satisfies `[R, S]_Smith ≤ R`. -/
 lemma smithComm_le_left (hC : IsSemiAbelian C) {A : C} (R S : EffEqRel A) :
     smithComm hC R S ≤ R := by
@@ -929,9 +988,11 @@ lemma smithComm_le_left (hC : IsSemiAbelian C) {A : C} (R S : EffEqRel A) :
   exact ⟨pullback.snd r₂ s₁ ≫ s₂ ≫ coequalizer.π r₁ r₂, δR, δS, hδR₁, hδS₂, hδR₂, hδS₁,
     by rw [pullback.lift_snd_assoc, assoc, ← assoc δS, hδS₂, id_comp, ← coequalizer.condition],
     by rw [pullback.lift_snd_assoc, id_comp]⟩
+
 /-- The Smith--Pedicchio commutator satisfies `[R, S]_Smith ≤ S`. -/
 lemma smithComm_le_right (hC : IsSemiAbelian C) {A : C} (R S : EffEqRel A) :
     smithComm hC R S ≤ S := by rw [smithComm_symm]; exact smithComm_le_left hC S R
+
 /-- The Smith--Pedicchio commutator satisfies `[R, S]_Smith ≤ R ⊓ S`. -/
 lemma smithComm_le_inf (hC : IsSemiAbelian C) {A : C} (R S : EffEqRel A) :
     smithComm hC R S ≤ (EffEqRel.semilatticeInf hC.isHomological A).inf R S :=
@@ -944,11 +1005,13 @@ noncomputable def iterSmithComm (hC : IsSemiAbelian C) (A : C) : ℕ → EffEqRe
   | 0 => have : HasFiniteLimits C := hC.regular.toHasFiniteLimits; (⊤ : EffEqRel A)
   | k + 1 => have : HasFiniteLimits C := hC.regular.toHasFiniteLimits
       smithComm hC (⊤ : EffEqRel A) (iterSmithComm hC A k)
+
 /-- Evaluation of `iterSmithComm` at `0`. -/
 @[simp, grind =] lemma iterSmithComm_zero (hC : IsSemiAbelian C) [HasBinaryProducts C]
     [HasTerminal C] (A : C) : iterSmithComm hC A 0 = ⊤ :=
   have : HasFiniteLimits C := hC.regular.toHasFiniteLimits
   le_antisymm le_top (@OrderTop.le_top _ _ (EffEqRel.instBoundedOrder A).toOrderTop _)
+
 /-- Evaluation of `iterSmithComm` at `k + 1`. -/
 @[simp, grind =] lemma iterSmithComm_succ (hC : IsSemiAbelian C) [HasBinaryProducts C]
     [HasTerminal C] (A : C) (k : ℕ) :
@@ -956,6 +1019,7 @@ noncomputable def iterSmithComm (hC : IsSemiAbelian C) (A : C) : ℕ → EffEqRe
   have : HasFiniteLimits C := hC.regular.toHasFiniteLimits
   exact congrArg (smithComm hC · (iterSmithComm hC A k))
     (le_antisymm le_top (@OrderTop.le_top _ _ (EffEqRel.instBoundedOrder A).toOrderTop _))
+
 /-- The iterated Smith--Pedicchio commutator chain $\nabla_A^{[k]}$ is antitone in `k`. -/
 lemma iterSmithComm_antitone (hC : IsSemiAbelian C) (A : C) : Antitone (iterSmithComm hC A) :=
   have : HasFiniteLimits C := hC.regular.toHasFiniteLimits
@@ -1039,6 +1103,7 @@ lemma not_smithCentralize_top_top_perm3 :
       (isEffectiveEqRel_prod G).isInternalEqRel (isEffectiveEqRel_prod G).isInternalEqRel).mp h)
   exact ⟨⟨a, 1, by decide⟩, hnot_conn, hnot_cent, hnot_cent,
     fun h ↦ hnot_cent ((smithComm_eq_bot_iff GrpCat.isSemiAbelian (⊤ : EffEqRel G) ⊤).mp h)⟩
+
 /-- Negative witness: zero morphisms on `ModuleCat.of ℤ ℤ` do not form a centralizing double
 equivalence relation. -/
 lemma not_isCentralizingDoubleRel_zero_int :

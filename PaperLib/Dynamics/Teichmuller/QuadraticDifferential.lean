@@ -638,6 +638,7 @@ section HalfTranslation
 
 /-- Planar half-translation chart transition `z ↦ ε • z + c` on `ℂ` (`ε : ℤˣ`, `c : ℂ`). -/
 def halfTranslationMap (ε : ℤˣ) (c : ℂ) (z : ℂ) : ℂ := (ε : ℤ) • z + c
+
 /-- Pointwise evaluation of `Dynamics.halfTranslationMap`. -/
 @[simp, grind =] theorem halfTranslationMap_apply (ε : ℤˣ) (c z : ℂ) :
     halfTranslationMap ε c z = (ε : ℤ) • z + c := rfl

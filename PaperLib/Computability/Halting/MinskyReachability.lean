@@ -41,20 +41,28 @@ variable {k k₁ k₂ : ℕ} {S : Type u} {T : Type v}
 /-- Map control states in `CounterInstruction k S` along `f : S → T`. -/
 def map (f : S → T) : CounterInstruction k S → CounterInstruction k T
   | .inc r n => .inc r (f n) | .dec r p z => .dec r (f p) (f z)
+
 @[simp, grind =] theorem map_inc (f : S → T) (r : Fin k) (n : S) :
     (inc r n).map f = inc r (f n) := by rfl
+
 @[simp, grind =] theorem map_dec (f : S → T) (r : Fin k) (p z : S) :
     (dec r p z).map f = dec r (f p) (f z) := by rfl
+
 @[simp] theorem map_id (i : CounterInstruction k S) : i.map id = i := by cases i <;> rfl
+
 @[simp] theorem map_comp {U : Type w} (g : T → U) (f : S → T) (i : CounterInstruction k S) :
     (i.map f).map g = i.map (g ∘ f) := by cases i <;> rfl
+
 /-- Relabel counter indices in `CounterInstruction k₁ S` along `σ : Fin k₁ → Fin k₂`. -/
 def mapRegs (σ : Fin k₁ → Fin k₂) : CounterInstruction k₁ S → CounterInstruction k₂ S
   | .inc r n => .inc (σ r) n | .dec r p z => .dec (σ r) p z
+
 @[simp, grind =] theorem mapRegs_inc (σ : Fin k₁ → Fin k₂) (r : Fin k₁) (n : S) :
     (inc r n).mapRegs σ = inc (σ r) n := by rfl
+
 @[simp, grind =] theorem mapRegs_dec (σ : Fin k₁ → Fin k₂) (r : Fin k₁) (p z : S) :
     (dec r p z).mapRegs σ = dec (σ r) p z := by rfl
+
 @[simp] theorem mapRegs_id (i : CounterInstruction k S) : i.mapRegs id = i := by cases i <;> rfl
 end CounterInstruction
 
@@ -62,12 +70,17 @@ namespace CounterConfig
 variable {k : ℕ} {S : Type u} {T : Type v}
 /-- Relabel the control state of `CounterConfig k S` along `f : S → T`. -/
 def map (f : S → T) (c : CounterConfig k S) : CounterConfig k T := ⟨f c.state, c.regs⟩
+
 theorem map_def (f : S → T) (c : CounterConfig k S) : c.map f = ⟨f c.state, c.regs⟩ := by rfl
+
 @[simp, grind =] theorem map_state (f : S → T) (c : CounterConfig k S) :
     (c.map f).state = f c.state := by rfl
+
 @[simp, grind =] theorem map_regs (f : S → T) (c : CounterConfig k S) :
     (c.map f).regs = c.regs := by rfl
+
 @[simp] theorem map_id (c : CounterConfig k S) : c.map id = c := by rfl
+
 /-- Injectivity of `CounterConfig.map f` whenever `f` is injective. -/
 theorem map_injective {f : S → T} (hf : Function.Injective f) :
     Function.Injective (CounterConfig.map (k := k) f) := fun ⟨_, _⟩ ⟨_, _⟩ h ↦ by
@@ -79,22 +92,27 @@ variable {k : ℕ} {S : Type u} {T : Type v}
 /-- Transport a `k`-counter machine along a state equivalence `e : S ≃ T`. -/
 def mapEquiv (e : S ≃ T) (M : CounterMachine k S) : CounterMachine k T :=
   ⟨fun t ↦ (M.trans (e.symm t)).map (CounterInstruction.map e)⟩
+
 theorem mapEquiv_def (e : S ≃ T) (M : CounterMachine k S) :
     M.mapEquiv e = ⟨fun t ↦ (M.trans (e.symm t)).map (CounterInstruction.map e)⟩ := by rfl
+
 @[simp, grind =] theorem mapEquiv_trans (e : S ≃ T) (M : CounterMachine k S) (s : S) :
     (M.mapEquiv e).trans (e s) = (M.trans s).map (CounterInstruction.map e) := by
   rw [mapEquiv_def]; simp
+
 @[simp] theorem step_mapEquiv (e : S ≃ T) (M : CounterMachine k S) (c : CounterConfig k S) :
     (M.mapEquiv e).step (c.map e) = (M.step c).map (CounterConfig.map e) := by
   rw [step_def, step_def, CounterConfig.map_state, mapEquiv_trans]
   cases M.trans c.state with | none => rfl | some i => cases i with
     | inc r n => rfl | dec r p z => cases h : c.regs r <;> simp [CounterConfig.map_def, h]
+
 @[simp] theorem evalSteps_mapEquiv (e : S ≃ T) (M : CounterMachine k S) (n : ℕ)
     (c : CounterConfig k S) :
     (M.mapEquiv e).evalSteps n (c.map e) = (M.evalSteps n c).map (CounterConfig.map e) := by
   induction n generalizing c with | zero => simp [evalSteps_zero] | succ n ih =>
     rw [evalSteps_succ, evalSteps_succ, step_mapEquiv]
     cases M.step c with | none => rfl | some c' => simpa using ih c'
+
 @[simp] theorem reachable_mapEquiv_iff (e : S ≃ T) (M : CounterMachine k S)
     (c₀ c : CounterConfig k S) :
     (M.mapEquiv e).Reachable (c₀.map e) (c.map e) ↔ M.Reachable c₀ c := by
@@ -102,6 +120,7 @@ theorem mapEquiv_def (e : S ≃ T) (M : CounterMachine k S) :
   refine ⟨fun ⟨n, hn⟩ ↦ ?_, fun ⟨n, hn⟩ ↦ ⟨n, by rw [hn]; rfl⟩⟩
   obtain ⟨c', hc', heq⟩ := Option.map_eq_some_iff.1 hn
   exact ⟨n, (CounterConfig.map_injective e.injective heq) ▸ hc'⟩
+
 /-- Halting equivalence under `CounterMachine.mapEquiv`. -/
 theorem halts_mapEquiv_iff (e : S ≃ T) (M : CounterMachine k S) (c : CounterConfig k S) :
     (M.mapEquiv e).Halts (c.map e) ↔ M.Halts c := by
@@ -111,6 +130,7 @@ theorem halts_mapEquiv_iff (e : S ≃ T) (M : CounterMachine k S) (c : CounterCo
       by simpa [isHalted_iff, mapEquiv_def, Option.map_eq_none_iff] using hh⟩,
     fun ⟨c', hc', hh⟩ ↦ ⟨c'.map e, (reachable_mapEquiv_iff e M c c').2 hc',
       by simpa [isHalted_iff] using hh⟩⟩
+
 /-- Determinism of `CounterMachine`: at most one halted configuration is reachable from `c₀`. -/
 theorem reachable_unique_of_isHalted {M : CounterMachine k S} {c₀ c₁ c₂ : CounterConfig k S}
     (h₁ : M.Reachable c₀ c₁) (hh₁ : M.IsHalted c₁)
@@ -144,8 +164,10 @@ end Machine
 /-- Resolve `Option Q` into `S`, mapping `none` to `exit` and `some q` to `ι q`. -/
 def resolveExit {Q : Type u} {S : Type v} (ι : Q → S) (exit : S) : Option Q → S
   | none => exit | some q => ι q
+
 @[simp, grind =] theorem resolveExit_none {Q : Type u} {S : Type v} (ι : Q → S) (exit : S) :
     resolveExit ι exit none = exit := by rfl
+
 @[simp, grind =] theorem resolveExit_some {Q : Type u} {S : Type v} (ι : Q → S) (exit : S) (q : Q) :
     resolveExit ι exit (some q) = ι q := by rfl
 
@@ -161,6 +183,7 @@ variable {k : ℕ} {Q : Type u}
 
 /-- Default no-op `CounterProgram` when `NeZero k`. -/
 instance instInhabited [NeZero k] : Inhabited (CounterProgram k Q) := ⟨⟨none, fun _ ↦ .inc 0 none⟩⟩
+
 /-- Nontriviality of `CounterProgram k Q` when `NeZero k` and `Nonempty Q`. -/
 instance instNontrivial [NeZero k] [Nonempty Q] : Nontrivial (CounterProgram k Q) :=
   let ⟨q⟩ := ‹Nonempty Q›
@@ -169,10 +192,13 @@ instance instNontrivial [NeZero k] [Nonempty Q] : Nontrivial (CounterProgram k Q
 /-- Standalone `CounterMachine k (Option Q)` halting at `none`. -/
 def toMachine (P : CounterProgram k Q) : CounterMachine k (Option Q) where
   trans | none => none | some q => some (P.next q)
+
 theorem toMachine_def (P : CounterProgram k Q) :
     P.toMachine = ⟨fun | none => none | some q => some (P.next q)⟩ := by rfl
+
 @[simp, grind =] theorem toMachine_trans_none (P : CounterProgram k Q) :
     P.toMachine.trans none = none := by rfl
+
 @[simp, grind =] theorem toMachine_trans_some (P : CounterProgram k Q) (q : Q) :
     P.toMachine.trans (some q) = some (P.next q) := by rfl
 
@@ -236,8 +262,10 @@ theorem embed_reachable {S : Type v} (P : CounterProgram k Q) {M : CounterMachin
 /-- Transport a `CounterProgram k Q` along a state equivalence `e : Q ≃ Q'`. -/
 def mapEquiv {Q' : Type v} (e : Q ≃ Q') (P : CounterProgram k Q) : CounterProgram k Q' where
   entry := P.entry.map e; next q' := (P.next (e.symm q')).map (Option.map e)
+
 theorem mapEquiv_def {Q' : Type v} (e : Q ≃ Q') (P : CounterProgram k Q) :
     P.mapEquiv e = ⟨P.entry.map e, fun q' ↦ (P.next (e.symm q')).map (Option.map e)⟩ := by rfl
+
 theorem mapEquiv_reachable_iff {Q' : Type v} (e : Q ≃ Q') (P : CounterProgram k Q)
     (r₀ r₁ : Fin k → ℕ) :
     (P.mapEquiv e).toMachine.Reachable ⟨(P.mapEquiv e).entry, r₀⟩ ⟨none, r₁⟩ ↔
@@ -251,13 +279,17 @@ theorem mapEquiv_reachable_iff {Q' : Type v} (e : Q ≃ Q') (P : CounterProgram 
 
 /-- Zero-step no-op `CounterProgram` over `Fin 0`. -/
 def noop (k : ℕ) : CounterProgram k (Fin 0) := ⟨none, Fin.elim0⟩
+
 theorem noop_def (k : ℕ) : noop k = ⟨none, Fin.elim0⟩ := by rfl
+
 theorem noop_reachable (k : ℕ) (r : Fin k → ℕ) :
     (noop k).toMachine.Reachable ⟨(noop k).entry, r⟩ ⟨none, r⟩ := CounterMachine.Reachable.refl _
 
 /-- Single-step increment program on register `r : Fin k` over `Fin 1`. -/
 def inc1 (k : ℕ) (r : Fin k) : CounterProgram k (Fin 1) := ⟨some 0, fun _ ↦ .inc r none⟩
+
 theorem inc1_def (k : ℕ) (r : Fin k) : inc1 k r = ⟨some 0, fun _ ↦ .inc r none⟩ := by rfl
+
 theorem inc1_reachable (k : ℕ) (r : Fin k) (regs : Fin k → ℕ) :
     (inc1 k r).toMachine.Reachable ⟨(inc1 k r).entry, regs⟩
       ⟨none, Function.update regs r (regs r + 1)⟩ :=
@@ -266,8 +298,10 @@ theorem inc1_reachable (k : ℕ) (r : Fin k) (regs : Fin k → ℕ) :
 /-- Single-step clamped decrement program on register `r : Fin k` over `Fin 1`. -/
 def decClamp (k : ℕ) (r : Fin k) : CounterProgram k (Fin 1) :=
   ⟨some 0, fun _ ↦ .dec r none none⟩
+
 theorem decClamp_def (k : ℕ) (r : Fin k) :
     decClamp k r = ⟨some 0, fun _ ↦ .dec r none none⟩ := by rfl
+
 theorem decClamp_reachable (k : ℕ) (r : Fin k) (regs : Fin k → ℕ) :
     (decClamp k r).toMachine.Reachable ⟨(decClamp k r).entry, regs⟩
       ⟨none, Function.update regs r (regs r - 1)⟩ := by
@@ -283,15 +317,18 @@ private def seqRaw {Q₁ : Type u} {Q₂ : Type v} (P₁ : CounterProgram k Q₁
   next := Sum.elim (fun q₁ ↦ (P₁.next q₁).map
       (resolveExit (some ∘ Sum.inl) (resolveExit (some ∘ Sum.inr) none P₂.entry)))
     (fun q₂ ↦ (P₂.next q₂).map (resolveExit (some ∘ Sum.inr) none))
+
 /-- Finite-state sequential composition `P₁ ;; P₂` over `Fin (m₁ + m₂)`. -/
 def seq {m₁ m₂ : ℕ} (P₁ : CounterProgram k (Fin m₁)) (P₂ : CounterProgram k (Fin m₂)) :
     CounterProgram k (Fin (m₁ + m₂)) := (seqRaw P₁ P₂).mapEquiv finSumFinEquiv
+
 theorem seq_def {m₁ m₂ : ℕ} (P₁ : CounterProgram k (Fin m₁)) (P₂ : CounterProgram k (Fin m₂)) :
     seq P₁ P₂ = (⟨resolveExit (some ∘ Sum.inl) (resolveExit (some ∘ Sum.inr) none P₂.entry)
       P₁.entry, Sum.elim (fun q₁ ↦ (P₁.next q₁).map (resolveExit (some ∘ Sum.inl)
         (resolveExit (some ∘ Sum.inr) none P₂.entry)))
       (fun q₂ ↦ (P₂.next q₂).map (resolveExit (some ∘ Sum.inr) none))⟩ :
         CounterProgram k (Fin m₁ ⊕ Fin m₂)).mapEquiv finSumFinEquiv := by rfl
+
 theorem seq_reachable {m₁ m₂ : ℕ} {P₁ : CounterProgram k (Fin m₁)}
     {P₂ : CounterProgram k (Fin m₂)} {r₀ r₁ r₂ : Fin k → ℕ}
     (h₁ : P₁.toMachine.Reachable ⟨P₁.entry, r₀⟩ ⟨none, r₁⟩)
@@ -302,6 +339,7 @@ theorem seq_reachable {m₁ m₂ : ℕ} {P₁ : CounterProgram k (Fin m₁)}
       (exit := resolveExit (some ∘ Sum.inr) none P₂.entry) (fun _ ↦ rfl) h₁).trans
       (P₂.embed_reachable (M := (seqRaw P₁ P₂).toMachine) (ι := some ∘ Sum.inr)
         (exit := none) (fun _ ↦ rfl) h₂)
+
 private theorem seq_eq {m₁ m₂ : ℕ} {P₁ : CounterProgram k (Fin m₁)}
     {P₂ : CounterProgram k (Fin m₂)} {r₀ r₁ : Fin k → ℕ} (r₁' : Fin k → ℕ) {r₂ : Fin k → ℕ}
     (h₁ : P₁.toMachine.Reachable ⟨P₁.entry, r₀⟩ ⟨none, r₁⟩) (heq : r₁ = r₁')
@@ -316,11 +354,13 @@ private def decBranchRaw {Q₁ : Type u} {Q₂ : Type v} (r : Fin k) (P_pos : Co
       (resolveExit (some ∘ .inr ∘ .inr) none P_zero.entry))
     (Sum.elim (fun q₁ ↦ (P_pos.next q₁).map (resolveExit (some ∘ .inr ∘ .inl) none))
       (fun q₂ ↦ (P_zero.next q₂).map (resolveExit (some ∘ .inr ∘ .inr) none)))
+
 /-- Finite-state conditional decrement branch over `Fin (1 + (m₁ + m₂))`. -/
 def decBranch {m₁ m₂ : ℕ} (r : Fin k) (P_pos : CounterProgram k (Fin m₁))
     (P_zero : CounterProgram k (Fin m₂)) : CounterProgram k (Fin (1 + (m₁ + m₂))) :=
   (decBranchRaw r P_pos P_zero).mapEquiv
     (((Equiv.refl (Fin 1)).sumCongr finSumFinEquiv).trans finSumFinEquiv)
+
 theorem decBranch_def {m₁ m₂ : ℕ} (r : Fin k) (P_pos : CounterProgram k (Fin m₁))
     (P_zero : CounterProgram k (Fin m₂)) : decBranch r P_pos P_zero =
     (⟨some (.inl 0), Sum.elim (fun _ ↦ .dec r (resolveExit (some ∘ .inr ∘ .inl) none P_pos.entry)
@@ -329,6 +369,7 @@ theorem decBranch_def {m₁ m₂ : ℕ} (r : Fin k) (P_pos : CounterProgram k (F
         (fun q₂ ↦ (P_zero.next q₂).map (resolveExit (some ∘ .inr ∘ .inr) none)))⟩ :
       CounterProgram k (Fin 1 ⊕ (Fin m₁ ⊕ Fin m₂))).mapEquiv
         (((Equiv.refl (Fin 1)).sumCongr finSumFinEquiv).trans finSumFinEquiv) := by rfl
+
 theorem decBranch_zero {m₁ m₂ : ℕ} {r : Fin k} {P_pos : CounterProgram k (Fin m₁)}
     {P_zero : CounterProgram k (Fin m₂)} {r₀ r₁ : Fin k → ℕ} (hr : r₀ r = 0)
     (hrun : P_zero.toMachine.Reachable ⟨P_zero.entry, r₀⟩ ⟨none, r₁⟩) :
@@ -338,6 +379,7 @@ theorem decBranch_zero {m₁ m₂ : ℕ} {r : Fin k} {P_pos : CounterProgram k (
     (CounterMachine.Reachable.step (CounterMachine.step_of_trans_dec_zero rfl hr)).trans
       (P_zero.embed_reachable (M := (decBranchRaw r P_pos P_zero).toMachine)
         (ι := some ∘ .inr ∘ .inr) (exit := none) (fun _ ↦ rfl) hrun)
+
 theorem decBranch_pos {m₁ m₂ : ℕ} {r : Fin k} {P_pos : CounterProgram k (Fin m₁)}
     {P_zero : CounterProgram k (Fin m₂)} {r₀ r₁ : Fin k → ℕ} {v : ℕ} (hr : r₀ r = v + 1)
     (hrun : P_pos.toMachine.Reachable ⟨P_pos.entry, Function.update r₀ r v⟩ ⟨none, r₁⟩) :
@@ -352,14 +394,17 @@ private def decLoopRaw (r : Fin k) (body : CounterProgram k Q) : CounterProgram 
   entry := some (.inl 0)
   next := Sum.elim (fun _ ↦ .dec r (resolveExit (some ∘ Sum.inr) (some (.inl 0)) body.entry) none)
     (fun q ↦ (body.next q).map (resolveExit (some ∘ Sum.inr) (some (.inl 0))))
+
 /-- Finite-state bounded countdown loop over `Fin (1 + m)`, decrementing `r` until `r = 0`. -/
 def decLoop {m : ℕ} (r : Fin k) (body : CounterProgram k (Fin m)) :
     CounterProgram k (Fin (1 + m)) := (decLoopRaw r body).mapEquiv finSumFinEquiv
+
 theorem decLoop_def {m : ℕ} (r : Fin k) (body : CounterProgram k (Fin m)) :
     decLoop r body = (⟨some (.inl 0), Sum.elim
       (fun _ ↦ .dec r (resolveExit (some ∘ Sum.inr) (some (.inl 0)) body.entry) none)
       (fun q ↦ (body.next q).map (resolveExit (some ∘ Sum.inr) (some (.inl 0))))⟩ :
         CounterProgram k (Fin 1 ⊕ Fin m)).mapEquiv finSumFinEquiv := by rfl
+
 theorem decLoop_iterate {m : ℕ} {r : Fin k} {body : CounterProgram k (Fin m)}
     (Inv : (Fin k → ℕ) → Prop) (stepFn : (Fin k → ℕ) → (Fin k → ℕ))
     (hstep : ∀ regs, Inv regs → 0 < regs r →
@@ -387,8 +432,10 @@ theorem decLoop_iterate {m : ℕ} {r : Fin k} {body : CounterProgram k (Fin m)}
 /-- Relabel the registers of `P : CounterProgram k₁ Q` along `σ : Fin k₁ → Fin k₂`. -/
 def mapRegs {k₁ k₂ : ℕ} (σ : Fin k₁ → Fin k₂) (P : CounterProgram k₁ Q) : CounterProgram k₂ Q :=
   ⟨P.entry, fun q ↦ (P.next q).mapRegs σ⟩
+
 theorem mapRegs_def {k₁ k₂ : ℕ} (σ : Fin k₁ → Fin k₂) (P : CounterProgram k₁ Q) :
     P.mapRegs σ = ⟨P.entry, fun q ↦ (P.next q).mapRegs σ⟩ := by rfl
+
 theorem mapRegs_reachable {k₁ k₂ : ℕ} {σ : Fin k₁ → Fin k₂} (hσ : Function.Injective σ)
     {P : CounterProgram k₁ Q} {R : Fin k₂ → ℕ} {out : Fin k₁ → ℕ}
     (hrun : P.toMachine.Reachable ⟨P.entry, R ∘ σ⟩ ⟨none, out⟩) :
@@ -443,11 +490,14 @@ theorem mapRegs_reachable {k₁ k₂ : ℕ} {σ : Fin k₁ → Fin k₂} (hσ : 
 /-- Standalone `CounterMachine k (Fin (m + 1))` halting at state `0`, wrapping `P`. -/
 def toFinMachine {m : ℕ} (P : CounterProgram k (Fin m)) : CounterMachine k (Fin (m + 1)) :=
   P.toMachine.mapEquiv (finSuccEquiv m).symm
+
 theorem toFinMachine_def {m : ℕ} (P : CounterProgram k (Fin m)) :
     P.toFinMachine = P.toMachine.mapEquiv (finSuccEquiv m).symm := by rfl
+
 theorem toFinMachine_trans_zero {m : ℕ} (P : CounterProgram k (Fin m)) :
     P.toFinMachine.trans 0 = none := by
   rw [toFinMachine_def, ← finSuccEquiv_symm_none (n := m), CounterMachine.mapEquiv_trans]; rfl
+
 theorem toFinMachine_reachable_iff {m : ℕ} (P : CounterProgram k (Fin m))
     (s : Option (Fin m)) (r₀ r₁ : Fin k → ℕ) :
     P.toFinMachine.Reachable ⟨(finSuccEquiv m).symm s, r₀⟩ ⟨0, r₁⟩ ↔
@@ -465,17 +515,22 @@ private theorem iter_upd {k : ℕ} (r : Fin k) (f : ℕ → ℕ) (n : ℕ) (rg :
       Function.update rg r (f^[n] (rg r)) := by
   induction n with | zero => simp | succ n ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]; simp
+
 private theorem iter_add (d n x : ℕ) : (· + d)^[n] x = x + n * d := by
   induction n with | zero => simp | succ n ih => rw [Function.iterate_succ_apply', ih]; ring
+
 private theorem iter_sub1 (n x : ℕ) : (· - 1)^[n] x = x - n := by
   induction n with | zero => simp | succ n ih => rw [Function.iterate_succ_apply', ih]; omega
+
 private theorem reach_eq {k m : ℕ} {P : CounterProgram k (Fin m)} {r₀ r₁ : Fin k → ℕ}
     (r₁' : Fin k → ℕ) (h : P.toMachine.Reachable ⟨P.entry, r₀⟩ ⟨none, r₁⟩) (heq : r₁ = r₁') :
     P.toMachine.Reachable ⟨P.entry, r₀⟩ ⟨none, r₁'⟩ := heq ▸ h
 
 /-- Clear register `r` to `0`, preserving all other registers. -/
 def clearReg (k : ℕ) (r : Fin k) := decLoop r (noop k)
+
 theorem clearReg_def (k : ℕ) (r : Fin k) : clearReg k r = decLoop r (noop k) := by rfl
+
 theorem clearReg_reachable (k : ℕ) (r : Fin k) (regs : Fin k → ℕ) :
     (clearReg k r).toMachine.Reachable ⟨(clearReg k r).entry, regs⟩
       ⟨none, Function.update regs r 0⟩ := by
@@ -486,8 +541,10 @@ theorem clearReg_reachable (k : ℕ) (r : Fin k) (regs : Fin k → ℕ) :
 
 /-- Move-add register `src` into `dst` (`dst := dst + src`, `src := 0`). -/
 def moveAdd (k : ℕ) (src dst : Fin k) := decLoop src (inc1 k dst)
+
 theorem moveAdd_def (k : ℕ) (src dst : Fin k) :
     moveAdd k src dst = decLoop src (inc1 k dst) := by rfl
+
 theorem moveAdd_reachable {k : ℕ} {src dst : Fin k} (h : src ≠ dst) (regs : Fin k → ℕ) :
     (moveAdd k src dst).toMachine.Reachable ⟨(moveAdd k src dst).entry, regs⟩
       ⟨none, Function.update (Function.update regs src 0) dst (regs dst + regs src)⟩ := by
@@ -551,8 +608,10 @@ private theorem decLoop_restore_reachable {k m : ℕ} {r d tmp : Fin k}
 /-- Copy-add `src` into `dst` using scratch `tmp` (`dst := dst + src`, preserving `src`). -/
 def copyAdd (k : ℕ) (src dst tmp : Fin k) :=
   seq (decLoop src (seq (inc1 k dst) (inc1 k tmp))) (moveAdd k tmp src)
+
 theorem copyAdd_def (k : ℕ) (src dst tmp : Fin k) : copyAdd k src dst tmp =
     seq (decLoop src (seq (inc1 k dst) (inc1 k tmp))) (moveAdd k tmp src) := by rfl
+
 theorem copyAdd_reachable {k : ℕ} {src dst tmp : Fin k}
     (hsd : src ≠ dst) (hst : src ≠ tmp) (hdt : dst ≠ tmp)
     {regs : Fin k → ℕ} (htmp : regs tmp = 0) :
@@ -564,8 +623,10 @@ theorem copyAdd_reachable {k : ℕ} {src dst tmp : Fin k}
 
 /-- Copy `src` into `dst` using scratch `tmp` (`dst := src`, leaving `tmp = 0`). -/
 def copyReg (k : ℕ) (src dst tmp : Fin k) := seq (clearReg k dst) (copyAdd k src dst tmp)
+
 theorem copyReg_def (k : ℕ) (src dst tmp : Fin k) :
     copyReg k src dst tmp = seq (clearReg k dst) (copyAdd k src dst tmp) := by rfl
+
 theorem copyReg_reachable {k : ℕ} {src dst tmp : Fin k}
     (hsd : src ≠ dst) (hst : src ≠ tmp) (hdt : dst ≠ tmp)
     {regs : Fin k → ℕ} (htmp : regs tmp = 0) :
@@ -578,14 +639,17 @@ theorem copyReg_reachable {k : ℕ} {src dst tmp : Fin k}
 /-- Non-destructive conditional branch on `regs r = 0` vs `0 < regs r`. -/
 def ifZero {m₁ m₂ : ℕ} (k : ℕ) (r : Fin k) (P_zero : CounterProgram k (Fin m₁))
     (P_pos : CounterProgram k (Fin m₂)) := decBranch r (seq (inc1 k r) P_pos) P_zero
+
 theorem ifZero_def {m₁ m₂ : ℕ} (k : ℕ) (r : Fin k) (P_zero : CounterProgram k (Fin m₁))
     (P_pos : CounterProgram k (Fin m₂)) :
     ifZero k r P_zero P_pos = decBranch r (seq (inc1 k r) P_pos) P_zero := by rfl
+
 theorem ifZero_zero {m₁ m₂ : ℕ} {k : ℕ} {r : Fin k} {P_zero : CounterProgram k (Fin m₁)}
     {P_pos : CounterProgram k (Fin m₂)} {r₀ r₁ : Fin k → ℕ} (hr : r₀ r = 0)
     (hrun : P_zero.toMachine.Reachable ⟨P_zero.entry, r₀⟩ ⟨none, r₁⟩) :
     (ifZero k r P_zero P_pos).toMachine.Reachable
       ⟨(ifZero k r P_zero P_pos).entry, r₀⟩ ⟨none, r₁⟩ := decBranch_zero hr hrun
+
 theorem ifZero_pos {m₁ m₂ : ℕ} {k : ℕ} {r : Fin k} {P_zero : CounterProgram k (Fin m₁)}
     {P_pos : CounterProgram k (Fin m₂)} {r₀ r₁ : Fin k → ℕ} (hr : 0 < r₀ r)
     (hrun : P_pos.toMachine.Reachable ⟨P_pos.entry, r₀⟩ ⟨none, r₁⟩) :
@@ -598,8 +662,10 @@ theorem ifZero_pos {m₁ m₂ : ℕ} {k : ℕ} {r : Fin k} {P_zero : CounterProg
 /-- Clamped subtraction `r₁ := r₁ - r₂`, preserving `r₂` using scratch `tmp`. -/
 def subClamp (k : ℕ) (r₁ r₂ tmp : Fin k) :=
   seq (decLoop r₂ (seq (decClamp k r₁) (inc1 k tmp))) (moveAdd k tmp r₂)
+
 theorem subClamp_def (k : ℕ) (r₁ r₂ tmp : Fin k) : subClamp k r₁ r₂ tmp =
     seq (decLoop r₂ (seq (decClamp k r₁) (inc1 k tmp))) (moveAdd k tmp r₂) := by rfl
+
 theorem subClamp_reachable {k : ℕ} {r₁ r₂ tmp : Fin k}
     (h12 : r₁ ≠ r₂) (h1t : r₁ ≠ tmp) (h2t : r₂ ≠ tmp)
     {regs : Fin k → ℕ} (htmp : regs tmp = 0) :
@@ -613,8 +679,10 @@ theorem subClamp_reachable {k : ℕ} {r₁ r₂ tmp : Fin k}
 /-- Multiply-accumulate `rOut := rOut + r₁ * r₂`, preserving `r₁, r₂` using `tmp₁, tmp₂`. -/
 def mulAdd (k : ℕ) (r₁ r₂ rOut tmp₁ tmp₂ : Fin k) :=
   seq (decLoop r₁ (seq (copyAdd k r₂ rOut tmp₂) (inc1 k tmp₁))) (moveAdd k tmp₁ r₁)
+
 theorem mulAdd_def (k : ℕ) (r₁ r₂ rOut tmp₁ tmp₂ : Fin k) : mulAdd k r₁ r₂ rOut tmp₁ tmp₂ =
     seq (decLoop r₁ (seq (copyAdd k r₂ rOut tmp₂) (inc1 k tmp₁))) (moveAdd k tmp₁ r₁) := by rfl
+
 theorem mulAdd_reachable {k : ℕ} {r₁ r₂ rOut tmp₁ tmp₂ : Fin k}
     (h12 : r₁ ≠ r₂) (h1o : r₁ ≠ rOut) (h1t1 : r₁ ≠ tmp₁) (h1t2 : r₁ ≠ tmp₂)
     (h2o : r₂ ≠ rOut) (h2t1 : r₂ ≠ tmp₁) (h2t2 : r₂ ≠ tmp₂) (hot1 : rOut ≠ tmp₁)
@@ -635,9 +703,11 @@ theorem mulAdd_reachable {k : ℕ} {r₁ r₂ rOut tmp₁ tmp₂ : Fin k}
 def cmpLt (k : ℕ) (r₁ r₂ rOut tmp₁ tmp₂ : Fin k) :=
   seq (copyReg k r₁ tmp₁ tmp₂) (seq (inc1 k tmp₁) (seq (subClamp k tmp₁ r₂ tmp₂)
     (seq (clearReg k rOut) (ifZero k tmp₁ (inc1 k rOut) (clearReg k tmp₁)))))
+
 theorem cmpLt_def (k : ℕ) (r₁ r₂ rOut tmp₁ tmp₂ : Fin k) : cmpLt k r₁ r₂ rOut tmp₁ tmp₂ =
     seq (copyReg k r₁ tmp₁ tmp₂) (seq (inc1 k tmp₁) (seq (subClamp k tmp₁ r₂ tmp₂)
       (seq (clearReg k rOut) (ifZero k tmp₁ (inc1 k rOut) (clearReg k tmp₁))))) := by rfl
+
 theorem cmpLt_reachable {k : ℕ} {r₁ r₂ rOut tmp₁ tmp₂ : Fin k}
     (h1t1 : r₁ ≠ tmp₁) (h1t2 : r₁ ≠ tmp₂) (h2t1 : r₂ ≠ tmp₁) (h2t2 : r₂ ≠ tmp₂)
     (hot1 : rOut ≠ tmp₁) (ht12 : tmp₁ ≠ tmp₂)
@@ -665,19 +735,23 @@ private theorem copyAdd_d {k : ℕ} {s d t : Fin k} (rg : Fin k → ℕ)
     (ht : rg t = 0 := by rfl) :
     (copyAdd k s d t).toMachine.Reachable ⟨(copyAdd k s d t).entry, rg⟩
       ⟨none, Function.update rg d (rg d + rg s)⟩ := copyAdd_reachable hsd hst hdt ht
+
 private theorem copyReg_d {k : ℕ} {s d t : Fin k} (rg : Fin k → ℕ)
     (hsd : s ≠ d := by decide) (hst : s ≠ t := by decide) (hdt : d ≠ t := by decide)
     (ht : rg t = 0 := by rfl) :
     (copyReg k s d t).toMachine.Reachable ⟨(copyReg k s d t).entry, rg⟩
       ⟨none, Function.update rg d (rg s)⟩ := copyReg_reachable hsd hst hdt ht
+
 private theorem moveAdd_d {k : ℕ} {s d : Fin k} (rg : Fin k → ℕ) (h : s ≠ d := by decide) :
     (moveAdd k s d).toMachine.Reachable ⟨(moveAdd k s d).entry, rg⟩
       ⟨none, Function.update (Function.update rg s 0) d (rg d + rg s)⟩ := moveAdd_reachable h rg
+
 private theorem subClamp_d {k : ℕ} {r₁ r₂ t : Fin k} (rg : Fin k → ℕ)
     (h12 : r₁ ≠ r₂ := by decide) (h1t : r₁ ≠ t := by decide) (h2t : r₂ ≠ t := by decide)
     (ht : rg t = 0 := by rfl) :
     (subClamp k r₁ r₂ t).toMachine.Reachable ⟨(subClamp k r₁ r₂ t).entry, rg⟩
       ⟨none, Function.update rg r₁ (rg r₁ - rg r₂)⟩ := subClamp_reachable h12 h1t h2t ht
+
 private theorem mulAdd_d {k : ℕ} {r₁ r₂ rO t₁ t₂ : Fin k} (rg : Fin k → ℕ)
     (h1 : r₁ ≠ r₂ := by decide) (h2 : r₁ ≠ rO := by decide) (h3 : r₁ ≠ t₁ := by decide)
     (h4 : r₁ ≠ t₂ := by decide) (h5 : r₂ ≠ rO := by decide) (h6 : r₂ ≠ t₁ := by decide)
@@ -686,6 +760,7 @@ private theorem mulAdd_d {k : ℕ} {r₁ r₂ rO t₁ t₂ : Fin k} (rg : Fin k 
     (mulAdd k r₁ r₂ rO t₁ t₂).toMachine.Reachable ⟨(mulAdd k r₁ r₂ rO t₁ t₂).entry, rg⟩
       ⟨none, Function.update rg rO (rg rO + rg r₁ * rg r₂)⟩ :=
   mulAdd_reachable h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 ht1 ht2
+
 private theorem cmpLt_d {k : ℕ} {r₁ r₂ rO t₁ t₂ : Fin k} (rg : Fin k → ℕ)
     (h1 : r₁ ≠ t₁ := by decide) (h2 : r₁ ≠ t₂ := by decide) (h3 : r₂ ≠ t₁ := by decide)
     (h4 : r₂ ≠ t₂ := by decide) (h5 : rO ≠ t₁ := by decide) (h6 : t₁ ≠ t₂ := by decide)
@@ -693,12 +768,14 @@ private theorem cmpLt_d {k : ℕ} {r₁ r₂ rO t₁ t₂ : Fin k} (rg : Fin k �
     (cmpLt k r₁ r₂ rO t₁ t₂).toMachine.Reachable ⟨(cmpLt k r₁ r₂ rO t₁ t₂).entry, rg⟩
       ⟨none, Function.update rg rO (if rg r₁ < rg r₂ then 1 else 0)⟩ :=
   cmpLt_reachable h1 h2 h3 h4 h5 h6 ht1 ht2
+
 private theorem seq_fin {k m₁ m₂ : ℕ} {P₁ : CounterProgram k (Fin m₁)}
     {P₂ : CounterProgram k (Fin m₂)} {r₀ r₁ : Fin k → ℕ} (r₁' : Fin k → ℕ) {r₂ : Fin k → ℕ}
     (h₁ : P₁.toMachine.Reachable ⟨P₁.entry, r₀⟩ ⟨none, r₁⟩)
     (h₂ : P₂.toMachine.Reachable ⟨P₂.entry, r₁'⟩ ⟨none, r₂⟩)
     (heq : r₁ = r₁' := by ext i; fin_cases i <;> simp) :
     (seq P₁ P₂).toMachine.Reachable ⟨(seq P₁ P₂).entry, r₀⟩ ⟨none, r₂⟩ := seq_eq r₁' h₁ heq h₂
+
 private theorem reach_fin {k m : ℕ} {P : CounterProgram k (Fin m)} {r₀ r₁ : Fin k → ℕ}
     (r₁' : Fin k → ℕ) (h : P.toMachine.Reachable ⟨P.entry, r₀⟩ ⟨none, r₁⟩)
     (heq : r₁ = r₁' := by ext i; fin_cases i <;> simp) :
@@ -712,11 +789,13 @@ def pairProg :=
       (seq (clearReg 8 4) (seq (copyAdd 8 0 2 6) (copyAdd 8 1 2 6)))))
     (seq (clearReg 8 3) (seq (copyReg 8 1 5 6)
       (seq (mulAdd 8 1 5 2 6 7) (seq (clearReg 8 5) (copyAdd 8 0 2 6))))))
+
 theorem pairProg_def : pairProg = seq (cmpLt 8 0 1 3 6 7) (ifZero 8 3
     (seq (copyReg 8 0 4 6) (seq (mulAdd 8 0 4 2 6 7)
       (seq (clearReg 8 4) (seq (copyAdd 8 0 2 6) (copyAdd 8 1 2 6)))))
     (seq (clearReg 8 3) (seq (copyReg 8 1 5 6)
       (seq (mulAdd 8 1 5 2 6 7) (seq (clearReg 8 5) (copyAdd 8 0 2 6)))))) := by rfl
+
 theorem pairProg_reachable {a b : ℕ} :
     pairProg.toMachine.Reachable ⟨pairProg.entry, ![a, b, 0, 0, 0, 0, 0, 0]⟩
       ⟨none, ![a, b, Nat.pair a b, 0, 0, 0, 0, 0]⟩ := by
@@ -742,10 +821,12 @@ def sqrtProg :=
     (seq (copyReg 9 3 4 7) (seq (mulAdd 9 3 4 5 7 8) (seq (clearReg 9 3)
       (seq (clearReg 9 4) (seq (cmpLt 9 0 5 6 7 8) (seq (clearReg 9 5)
         (ifZero 9 6 (inc1 9 1) (clearReg 9 6)))))))))))
+
 theorem sqrtProg_def : sqrtProg = seq (copyReg 9 0 2 7) (decLoop 2 (seq (copyReg 9 1 3 7)
     (seq (inc1 9 3) (seq (copyReg 9 3 4 7) (seq (mulAdd 9 3 4 5 7 8)
       (seq (clearReg 9 3) (seq (clearReg 9 4) (seq (cmpLt 9 0 5 6 7 8)
         (seq (clearReg 9 5) (ifZero 9 6 (inc1 9 1) (clearReg 9 6))))))))))) := by rfl
+
 theorem sqrtProg_reachable (n : ℕ) :
     sqrtProg.toMachine.Reachable ⟨sqrtProg.entry, ![n, 0, 0, 0, 0, 0, 0, 0, 0]⟩
       ⟨none, ![n, Nat.sqrt n, 0, 0, 0, 0, 0, 0, 0]⟩ := by
@@ -810,6 +891,7 @@ def unpairProg :=
         (seq (cmpLt 11 6 3 7 8 9) (ifZero 11 7
           (seq (moveAdd 11 3 1) (seq (subClamp 11 6 1 8) (moveAdd 11 6 2)))
           (seq (clearReg 11 7) (seq (moveAdd 11 6 1) (moveAdd 11 3 2)))))))))))
+
 theorem unpairProg_def : unpairProg =
     seq (mapRegs (![0, 3, 4, 5, 6, 7, 8, 9, 10] : Fin 9 → Fin 11) sqrtProg)
       (seq (copyReg 11 3 4 8) (seq (mulAdd 11 3 4 5 8 9) (seq (clearReg 11 4)
@@ -817,6 +899,7 @@ theorem unpairProg_def : unpairProg =
           (seq (cmpLt 11 6 3 7 8 9) (ifZero 11 7
             (seq (moveAdd 11 3 1) (seq (subClamp 11 6 1 8) (moveAdd 11 6 2)))
             (seq (clearReg 11 7) (seq (moveAdd 11 6 1) (moveAdd 11 3 2))))))))))) := by rfl
+
 theorem unpairProg_reachable (n : ℕ) :
     unpairProg.toMachine.Reachable ⟨unpairProg.entry, ![n, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]⟩
       ⟨none, ![n, n.unpair.1, n.unpair.2, 0, 0, 0, 0, 0, 0, 0, 0]⟩ := by
@@ -862,8 +945,10 @@ end CounterProgram
 
 /-- Program computing `Nat.succ` on `Fin 3` (`[x, 0, 0]` to `[x, x + 1, 0]`). -/
 def succProgram := CounterProgram.seq (CounterProgram.copyReg 3 0 1 2) (CounterProgram.inc1 3 1)
+
 theorem succProgram_def : succProgram =
     CounterProgram.seq (CounterProgram.copyReg 3 0 1 2) (CounterProgram.inc1 3 1) := by rfl
+
 /-- Correctness of `Minsky.succProgram`: from `[x, 0, 0]`, it reaches `[x, x + 1, 0]`. -/
 theorem succProgram_runsTo (x : ℕ) :
     succProgram.toMachine.Reachable ⟨succProgram.entry, fun i ↦ if i.1 = 0 then x else 0⟩
@@ -879,12 +964,16 @@ theorem succProgram_runsTo (x : ℕ) :
 
 private theorem castLE_inj {m n : ℕ} (h : m ≤ n) : Function.Injective (Fin.castLE h) :=
   fun _ _ hab ↦ Fin.ext (by simpa using congrArg Fin.val hab)
+
 private def padW {K W : ℕ} (v : Fin W → ℕ) (j : Fin K) : ℕ :=
   if hj : j.1 < W then v ⟨j.1, hj⟩ else 0
+
 private theorem padW_castLE {K W : ℕ} (h : W ≤ K) (v : Fin W → ℕ) (a : Fin W) :
     padW v (Fin.castLE h a) = v a := by simp only [padW, Fin.val_castLE, a.2, ↓reduceDIte]
+
 private theorem padW_hi {K W : ℕ} (v : Fin W → ℕ) {j : Fin K} (hj : W ≤ j.1) :
     padW v j = 0 := by simp only [padW, Nat.not_lt.2 hj, ↓reduceDIte]
+
 private theorem padW_update {K W : ℕ} (h : W ≤ K) (v : Fin W → ℕ) (a : Fin W) (x : ℕ) :
     Function.update (padW v) (Fin.castLE h a) x = padW (Function.update v a x) := by
   ext j; by_cases hj : j.1 < W
@@ -979,12 +1068,14 @@ private theorem clearReg_padW {K W : ℕ} (h : W ≤ K) (r : Fin W) (v : Fin W �
       ⟨(CounterProgram.clearReg K (Fin.castLE h r)).entry, padW v⟩
       ⟨none, padW (Function.update v r 0)⟩ := by
   rw [← padW_update]; exact CounterProgram.clearReg_reachable K (Fin.castLE h r) (padW v)
+
 private theorem inc1_padW {K W : ℕ} (h : W ≤ K) (r : Fin W) (v : Fin W → ℕ) :
     (CounterProgram.inc1 K (Fin.castLE h r)).toMachine.Reachable
       ⟨(CounterProgram.inc1 K (Fin.castLE h r)).entry, padW v⟩
       ⟨none, padW (Function.update v r (v r + 1))⟩ := by
   rw [← padW_update, ← padW_castLE h v r]
   exact CounterProgram.inc1_reachable K (Fin.castLE h r) (padW v)
+
 private theorem padW_seq15 {K m₁ m₂ : ℕ} {P₁ : CounterProgram K (Fin m₁)}
     {P₂ : CounterProgram K (Fin m₂)} {r₀ : Fin K → ℕ} {v₁ : Fin 15 → ℕ} (v₁' : Fin 15 → ℕ)
     {r₂ : Fin K → ℕ} (h₁ : P₁.toMachine.Reachable ⟨P₁.entry, r₀⟩ ⟨none, padW v₁⟩)
@@ -992,6 +1083,7 @@ private theorem padW_seq15 {K m₁ m₂ : ℕ} {P₁ : CounterProgram K (Fin m�
     (heq : v₁ = v₁' := by ext a; fin_cases a <;> simp) :
     (CounterProgram.seq P₁ P₂).toMachine.Reachable ⟨(CounterProgram.seq P₁ P₂).entry, r₀⟩
       ⟨none, r₂⟩ := CounterProgram.seq_eq (padW v₁') h₁ (congrArg padW heq) h₂
+
 private theorem padW_reach15 {K m : ℕ} {P : CounterProgram K (Fin m)}
     {r₀ : Fin K → ℕ} {v₁ : Fin 15 → ℕ} (v₁' : Fin 15 → ℕ)
     (h : P.toMachine.Reachable ⟨P.entry, r₀⟩ ⟨none, padW v₁⟩)
@@ -1054,6 +1146,7 @@ private theorem padW_basis_eq {K W : ℕ} [NeZero W] (x : ℕ) :
   ext j; by_cases hj : j.1 < W
   · simp [padW, hj]
   · simp [padW, hj, show j.1 ≠ 0 by omega]
+
 private theorem padW_out_eq {K W : ℕ} (h : 2 ≤ W) (x y : ℕ) :
     (fun i : Fin K ↦ if i.1 = 0 then x else if i.1 = 1 then y else 0) =
       padW (fun i : Fin W ↦ if i.1 = 0 then x else if i.1 = 1 then y else 0) := by

@@ -78,29 +78,41 @@ variable {K : Type u} [Field K] {r : ℕ} {c : K} {o : Fin r → K}
   {μ : Fin r → Fin r → Fin r → K}
 
 noncomputable instance : Zero (CoordAlg K r c o μ) := ⟨⟨0⟩⟩
+
 noncomputable instance : One (CoordAlg K r c o μ) := ⟨⟨fun l ↦ o l / c⟩⟩
+
 noncomputable instance : Add (CoordAlg K r c o μ) :=
   ⟨fun a b ↦ ⟨fun l ↦ a.toFun l + b.toFun l⟩⟩
+
 noncomputable instance : Neg (CoordAlg K r c o μ) :=
   ⟨fun a ↦ ⟨fun l ↦ -a.toFun l⟩⟩
+
 noncomputable instance : Sub (CoordAlg K r c o μ) :=
   ⟨fun a b ↦ ⟨fun l ↦ a.toFun l - b.toFun l⟩⟩
+
 noncomputable instance : Mul (CoordAlg K r c o μ) :=
   ⟨fun a b ↦ ⟨fun l ↦ c⁻¹ * mulStar μ a.toFun b.toFun l⟩⟩
+
 noncomputable instance : SMul K (CoordAlg K r c o μ) :=
   ⟨fun k a ↦ ⟨fun l ↦ k * a.toFun l⟩⟩
 
 lemma coordAlg_zero_toFun (l : Fin r) : (0 : CoordAlg K r c o μ).toFun l = 0 := rfl
+
 lemma coordAlg_one_toFun (l : Fin r) :
     (1 : CoordAlg K r c o μ).toFun l = o l / c := rfl
+
 lemma coordAlg_add_toFun (a b : CoordAlg K r c o μ) (l : Fin r) :
     (a + b).toFun l = a.toFun l + b.toFun l := rfl
+
 lemma coordAlg_neg_toFun (a : CoordAlg K r c o μ) (l : Fin r) :
     (-a).toFun l = -a.toFun l := rfl
+
 lemma coordAlg_sub_toFun (a b : CoordAlg K r c o μ) (l : Fin r) :
     (a - b).toFun l = a.toFun l - b.toFun l := rfl
+
 lemma coordAlg_mul_toFun (a b : CoordAlg K r c o μ) (l : Fin r) :
     (a * b).toFun l = c⁻¹ * ∑ i : Fin r, ∑ j : Fin r, a.toFun i * b.toFun j * μ i j l := rfl
+
 lemma coordAlg_smul_toFun (k : K) (a : CoordAlg K r c o μ) (l : Fin r) :
     (k • a).toFun l = k * a.toFun l := rfl
 

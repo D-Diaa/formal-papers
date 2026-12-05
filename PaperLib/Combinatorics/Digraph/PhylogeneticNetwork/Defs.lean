@@ -136,81 +136,107 @@ theorem nonempty_taxa (N : PhylogeneticNetwork V X) : Nonempty X := by
 
 /-- A vertex `v` of `N` is a leaf if it has outdegree `0`. -/
 def IsLeaf (N : PhylogeneticNetwork V X) (v : V) : Prop := N.digraph.outDegree v = 0
+
 lemma isLeaf_def (N : PhylogeneticNetwork V X) (v : V) :
     N.IsLeaf v = (N.digraph.outDegree v = 0) := by rfl
+
 @[grind =] theorem isLeaf_iff {N : PhylogeneticNetwork V X} {v : V} :
     N.IsLeaf v ↔ N.digraph.outDegree v = 0 := by rfl
+
 /-- A vertex is a leaf if and only if it is a sink of `N.digraph`. -/
 theorem isLeaf_iff_isSink {N : PhylogeneticNetwork V X} {v : V} :
     N.IsLeaf v ↔ N.digraph.IsSink v := Digraph.isSink_iff_outDegree_eq_zero.symm
+
 @[simp] theorem isLeaf_taxonVertex (N : PhylogeneticNetwork V X) (x : X) :
     N.IsLeaf (N.taxonVertex x) := (N.leafEquiv.symm x).2
+
 /-- Every leaf has indegree `1`. -/
 theorem IsLeaf.inDegree_eq_one {N : PhylogeneticNetwork V X} {v : V} (hv : N.IsLeaf v) :
     N.digraph.inDegree v = 1 := N.inDegree_leaf v hv
+
 @[simp] theorem not_isLeaf_root (N : PhylogeneticNetwork V X) : ¬ N.IsLeaf N.root := by
   rw [isLeaf_iff, N.outDegree_root]; decide
+
 /-- Every leaf is distinct from the root. -/
 theorem IsLeaf.ne_root {N : PhylogeneticNetwork V X} {v : V} (hv : N.IsLeaf v) :
     v ≠ N.root := by rintro rfl; exact N.not_isLeaf_root hv
+
 /-- Every leaf corresponds to a unique taxon. -/
 theorem IsLeaf.existsUnique_taxon {N : PhylogeneticNetwork V X} {v : V} (hv : N.IsLeaf v) :
     ∃! x : X, N.taxonVertex x = v :=
   ⟨N.leafEquiv ⟨v, hv⟩, N.taxonVertex_leafEquiv ⟨v, hv⟩, fun _ hy ↦ by
     subst hy; exact (N.leafEquiv_taxonVertex _ hv).symm⟩
+
 /-- A vertex `v` of `N` is a tree node if it has indegree `1` and outdegree `2`. -/
 def IsTreeNode (N : PhylogeneticNetwork V X) (v : V) : Prop :=
   N.digraph.inDegree v = 1 ∧ N.digraph.outDegree v = 2
+
 lemma isTreeNode_def (N : PhylogeneticNetwork V X) (v : V) :
     N.IsTreeNode v = (N.digraph.inDegree v = 1 ∧ N.digraph.outDegree v = 2) := by rfl
+
 @[grind =] theorem isTreeNode_iff {N : PhylogeneticNetwork V X} {v : V} :
     N.IsTreeNode v ↔ N.digraph.inDegree v = 1 ∧ N.digraph.outDegree v = 2 := by rfl
+
 /-- A tree node has indegree `1`. -/
 theorem IsTreeNode.inDegree_eq_one {N : PhylogeneticNetwork V X} {v : V} (hv : N.IsTreeNode v) :
     N.digraph.inDegree v = 1 := hv.1
+
 /-- A tree node has outdegree `2`. -/
 theorem IsTreeNode.outDegree_eq_two {N : PhylogeneticNetwork V X} {v : V} (hv : N.IsTreeNode v) :
     N.digraph.outDegree v = 2 := hv.2
+
 /-- A tree node is distinct from the root. -/
 theorem IsTreeNode.ne_root {N : PhylogeneticNetwork V X} {v : V} (hv : N.IsTreeNode v) :
     v ≠ N.root := by
   rintro rfl; have h01 := hv.1; rw [N.inDegree_root] at h01; exact Nat.zero_ne_one h01
+
 /-- A tree node is not a leaf. -/
 theorem IsTreeNode.not_isLeaf {N : PhylogeneticNetwork V X} {v : V} (hv : N.IsTreeNode v) :
     ¬ N.IsLeaf v := by rw [isLeaf_iff, hv.2]; decide
+
 /-- A vertex `v` of `N` is a reticulate node if its indegree is strictly greater than `1`. -/
 def IsReticulate (N : PhylogeneticNetwork V X) (v : V) : Prop :=
   1 < N.digraph.inDegree v
+
 lemma isReticulate_def (N : PhylogeneticNetwork V X) (v : V) :
     N.IsReticulate v = (1 < N.digraph.inDegree v) := by rfl
+
 @[grind =] theorem isReticulate_iff {N : PhylogeneticNetwork V X} {v : V} :
     N.IsReticulate v ↔ 1 < N.digraph.inDegree v := by rfl
+
 /-- A reticulate node has indegree strictly greater than `1`. -/
 theorem IsReticulate.one_lt_inDegree {N : PhylogeneticNetwork V X} {v : V}
     (hv : N.IsReticulate v) : 1 < N.digraph.inDegree v := hv
+
 /-- A reticulate node is distinct from the root. -/
 theorem IsReticulate.ne_root {N : PhylogeneticNetwork V X} {v : V} (hv : N.IsReticulate v) :
     v ≠ N.root := by
   rintro rfl; have h1 := hv.one_lt_inDegree; rw [N.inDegree_root] at h1; omega
+
 /-- A reticulate node is not a leaf. -/
 theorem IsReticulate.not_isLeaf {N : PhylogeneticNetwork V X} {v : V} (hv : N.IsReticulate v) :
     ¬ N.IsLeaf v := fun hl ↦ by have h1 := hv.one_lt_inDegree; rw [hl.inDegree_eq_one] at h1; omega
+
 /-- A reticulate node is not a tree node. -/
 theorem IsReticulate.not_isTreeNode {N : PhylogeneticNetwork V X} {v : V}
     (hv : N.IsReticulate v) : ¬ N.IsTreeNode v := fun ht ↦ by
   have h1 := hv.one_lt_inDegree; rw [ht.inDegree_eq_one] at h1; omega
+
 /-- Every leaf is not a reticulate node. -/
 theorem IsLeaf.not_isReticulate {N : PhylogeneticNetwork V X} {v : V} (hv : N.IsLeaf v) :
     ¬ N.IsReticulate v := fun hr ↦ hr.not_isLeaf hv
+
 /-- Every tree node is not a reticulate node. -/
 theorem IsTreeNode.not_isReticulate {N : PhylogeneticNetwork V X} {v : V} (hv : N.IsTreeNode v) :
     ¬ N.IsReticulate v := fun hr ↦ hr.not_isTreeNode hv
+
 /-- Every reticulate node has outdegree `1`. -/
 theorem IsReticulate.outDegree_eq_one {N : PhylogeneticNetwork V X} {v : V}
     (hv : N.IsReticulate v) : N.digraph.outDegree v = 1 := by
   rcases N.node_dichotomy v hv.ne_root hv.not_isLeaf with ⟨hin, _⟩ | ⟨_, hout⟩
   · have h1 := hv.one_lt_inDegree; omega
   · exact hout
+
 /-- Four-way vertex classification: every vertex of `N` is either the root, a leaf, a tree node,
 or a reticulate node. -/
 theorem vertex_cases (N : PhylogeneticNetwork V X) (v : V) :
@@ -222,6 +248,7 @@ theorem vertex_cases (N : PhylogeneticNetwork V X) (v : V) :
     · rcases N.node_dichotomy v hr hl with ht | hret
       · exact .inr (.inr (.inl ht))
       · exact .inr (.inr (.inr hret.1))
+
 /-- A vertex has indegree `1` if and only if it is a tree node or a leaf. -/
 theorem inDegree_eq_one_iff {N : PhylogeneticNetwork V X} {v : V} :
     N.digraph.inDegree v = 1 ↔ N.IsTreeNode v ∨ N.IsLeaf v := by
@@ -234,6 +261,7 @@ theorem inDegree_eq_one_iff {N : PhylogeneticNetwork V X} {v : V} :
     · have h1 := hret.one_lt_inDegree; omega
   · rintro (ht | hl)
     exacts [ht.inDegree_eq_one, hl.inDegree_eq_one]
+
 /-- Every non-root vertex has positive indegree. -/
 theorem inDegree_pos_of_ne_root {N : PhylogeneticNetwork V X} {v : V} (hv : v ≠ N.root) :
     0 < N.digraph.inDegree v := by
@@ -246,24 +274,32 @@ theorem inDegree_pos_of_ne_root {N : PhylogeneticNetwork V X} {v : V} (hv : v �
 /-- A vertex `u` is below `v` in `N` if `v` reaches `u` by a directed path in `N.digraph`. -/
 def IsBelow (N : PhylogeneticNetwork V X) (u v : V) : Prop :=
   ReflTransGen N.digraph.Adj v u
+
 lemma isBelow_def (N : PhylogeneticNetwork V X) (u v : V) :
     N.IsBelow u v = ReflTransGen N.digraph.Adj v u := by rfl
+
 @[grind =] theorem isBelow_iff {N : PhylogeneticNetwork V X} {u v : V} :
     N.IsBelow u v ↔ ReflTransGen N.digraph.Adj v u := by rfl
+
 @[simp] theorem isBelow_refl (N : PhylogeneticNetwork V X) (v : V) : N.IsBelow v v := .refl
+
 /-- Transitivity of `PhylogeneticNetwork.IsBelow`. -/
 theorem IsBelow.trans {N : PhylogeneticNetwork V X} {u v w : V}
     (huv : N.IsBelow u v) (hvw : N.IsBelow v w) : N.IsBelow u w :=
   ReflTransGen.trans hvw huv
+
 /-- Antisymmetry of `PhylogeneticNetwork.IsBelow` (by acyclicity). -/
 theorem IsBelow.antisymm {N : PhylogeneticNetwork V X} {u v : V}
     (huv : N.IsBelow u v) (hvu : N.IsBelow v u) : u = v :=
   N.isAcyclic.eq_of_reflTransGen hvu huv
+
 @[simp] theorem isBelow_root (N : PhylogeneticNetwork V X) (v : V) :
     N.IsBelow v N.root := N.reachable_from_root v
+
 /-- If `u` is adjacent from `v`, then `u` is below `v`. -/
 theorem isBelow_of_adj {N : PhylogeneticNetwork V X} {v u : V} (hvu : N.digraph.Adj v u) :
     N.IsBelow u v := .single hvu
+
 /-- Only `v` itself is below a leaf `v`. -/
 theorem IsLeaf.eq_of_isBelow {N : PhylogeneticNetwork V X} {v u : V}
     (hv : N.IsLeaf v) (huv : N.IsBelow u v) : u = v :=
@@ -279,9 +315,11 @@ variable {V X : Type*} [Fintype V] [DecidableEq V]
 /-- The finite set of all reticulate nodes of `N`. -/
 noncomputable def reticulateNodes (N : PhylogeneticNetwork V X) : Finset V :=
   @Finset.filter V N.IsReticulate (Classical.decPred _) Finset.univ
+
 lemma reticulateNodes_def (N : PhylogeneticNetwork V X) :
     N.reticulateNodes =
       @Finset.filter V N.IsReticulate (Classical.decPred _) Finset.univ := by rfl
+
 @[simp, grind =] theorem mem_reticulateNodes_iff {N : PhylogeneticNetwork V X} {v : V} :
     v ∈ N.reticulateNodes ↔ N.IsReticulate v := by simp [reticulateNodes_def]
 
@@ -289,6 +327,7 @@ lemma reticulateNodes_def (N : PhylogeneticNetwork V X) :
 `∑ v ∈ N.reticulateNodes, (N.digraph.inDegree v - 1)`. -/
 noncomputable def hybridizationNumber (N : PhylogeneticNetwork V X) : ℕ :=
   ∑ v ∈ N.reticulateNodes, (N.digraph.inDegree v - 1)
+
 lemma hybridizationNumber_def (N : PhylogeneticNetwork V X) :
     N.hybridizationNumber = ∑ v ∈ N.reticulateNodes, (N.digraph.inDegree v - 1) := by rfl
 
@@ -312,8 +351,10 @@ theorem hybridizationNumber_eq_sum_inDegree_sub_card (N : PhylogeneticNetwork V 
 /-- A phylogenetic network is binary if every reticulate node has indegree `2`. -/
 def IsBinary (N : PhylogeneticNetwork V X) : Prop :=
   ∀ v : V, N.IsReticulate v → N.digraph.inDegree v = 2
+
 lemma isBinary_def (N : PhylogeneticNetwork V X) :
     N.IsBinary = ∀ v : V, N.IsReticulate v → N.digraph.inDegree v = 2 := by rfl
+
 @[grind =] theorem isBinary_iff {N : PhylogeneticNetwork V X} :
     N.IsBinary ↔ ∀ v : V, N.IsReticulate v → N.digraph.inDegree v = 2 := by rfl
 
@@ -326,20 +367,26 @@ theorem IsBinary.hybridizationNumber_eq_card {N : PhylogeneticNetwork V X} (hB :
 
 /-- A phylogenetic network is a (binary phylogenetic) tree if it has no reticulate nodes. -/
 def IsTree (N : PhylogeneticNetwork V X) : Prop := ∀ v : V, ¬ N.IsReticulate v
+
 lemma isTree_def (N : PhylogeneticNetwork V X) :
     N.IsTree = ∀ v : V, ¬ N.IsReticulate v := by rfl
+
 @[grind =] theorem isTree_iff {N : PhylogeneticNetwork V X} :
     N.IsTree ↔ ∀ v : V, ¬ N.IsReticulate v := by rfl
+
 /-- Every phylogenetic tree is binary. -/
 theorem IsTree.isBinary {N : PhylogeneticNetwork V X} (hT : N.IsTree) : N.IsBinary :=
   fun v hv ↦ absurd hv (hT v)
+
 @[simp] theorem IsTree.reticulateNodes_eq_empty {N : PhylogeneticNetwork V X} (hT : N.IsTree) :
     N.reticulateNodes = ∅ := by
   ext v; simp only [mem_reticulateNodes_iff, Finset.notMem_empty, iff_false]; exact hT v
+
 /-- Every phylogenetic tree has hybridization number `0`. -/
 theorem IsTree.hybridizationNumber_eq_zero {N : PhylogeneticNetwork V X} (hT : N.IsTree) :
     N.hybridizationNumber = 0 := by
   rw [hybridizationNumber_def, hT.reticulateNodes_eq_empty, Finset.sum_empty]
+
 /-- A phylogenetic network has hybridization number `0` if and only if it is a tree. -/
 theorem hybridizationNumber_eq_zero_iff_isTree {N : PhylogeneticNetwork V X} :
     N.hybridizationNumber = 0 ↔ N.IsTree := by
@@ -412,9 +459,11 @@ theorem IsTree.existsUnique_isDirectedPathFromTo_of_isBelow {N : PhylogeneticNet
 that is either a tree node or a leaf. -/
 def IsTreeChild (N : PhylogeneticNetwork V X) : Prop :=
   ∀ v : V, ¬ N.IsLeaf v → ∃ c : V, N.digraph.Adj v c ∧ (N.IsTreeNode c ∨ N.IsLeaf c)
+
 lemma isTreeChild_def (N : PhylogeneticNetwork V X) :
     N.IsTreeChild =
       ∀ v : V, ¬ N.IsLeaf v → ∃ c : V, N.digraph.Adj v c ∧ (N.IsTreeNode c ∨ N.IsLeaf c) := by rfl
+
 @[grind =] theorem isTreeChild_iff {N : PhylogeneticNetwork V X} :
     N.IsTreeChild ↔
       ∀ v : V, ¬ N.IsLeaf v → ∃ c : V, N.digraph.Adj v c ∧ (N.IsTreeNode c ∨ N.IsLeaf c) := by rfl
@@ -481,12 +530,15 @@ theorem IsTree.isTreeChild {N : PhylogeneticNetwork V X} (hT : N.IsTree) : N.IsT
 (every non-root internal node) has at least one leaf child. -/
 def IsLineTree (N : PhylogeneticNetwork V X) : Prop :=
   N.IsTree ∧ ∀ v : V, N.IsTreeNode v → ∃ c : V, N.digraph.Adj v c ∧ N.IsLeaf c
+
 lemma isLineTree_def (N : PhylogeneticNetwork V X) :
     N.IsLineTree =
       (N.IsTree ∧ ∀ v : V, N.IsTreeNode v → ∃ c : V, N.digraph.Adj v c ∧ N.IsLeaf c) := by rfl
+
 @[grind =] theorem isLineTree_iff {N : PhylogeneticNetwork V X} :
     N.IsLineTree ↔
       N.IsTree ∧ ∀ v : V, N.IsTreeNode v → ∃ c : V, N.digraph.Adj v c ∧ N.IsLeaf c := by rfl
+
 /-- Every line tree is a phylogenetic tree. -/
 theorem IsLineTree.isTree {N : PhylogeneticNetwork V X} (hL : N.IsLineTree) : N.IsTree := hL.1
 
@@ -519,17 +571,22 @@ def refl (N : PhylogeneticNetwork V X) : N.Iso N where
   toIso := RelIso.refl N.digraph.Adj
   map_root := rfl
   map_taxonVertex _ := rfl
+
 @[simp] theorem refl_apply (N : PhylogeneticNetwork V X) (v : V) : Iso.refl N v = v := by rfl
+
 /-- The inverse of a phylogenetic network isomorphism. -/
 def symm {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X} (φ : N₁.Iso N₂) :
     N₂.Iso N₁ where
   toIso := φ.toIso.symm
   map_root := φ.toIso.symm_apply_eq.mpr φ.map_root.symm
   map_taxonVertex x := φ.toIso.symm_apply_eq.mpr (φ.map_taxonVertex x).symm
+
 @[simp] theorem symm_apply_apply {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
     (φ : N₁.Iso N₂) (v : V) : φ.symm (φ v) = v := φ.toIso.symm_apply_apply v
+
 @[simp] theorem apply_symm_apply {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
     (φ : N₁.Iso N₂) (w : W) : φ (φ.symm w) = w := φ.toIso.apply_symm_apply w
+
 /-- Composition of two phylogenetic network isomorphisms. -/
 def trans {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
     {N₃ : PhylogeneticNetwork U X} (φ : N₁.Iso N₂) (ψ : N₂.Iso N₃) : N₁.Iso N₃ where
@@ -538,6 +595,7 @@ def trans {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
   map_taxonVertex x := by
     change ψ (φ (N₁.taxonVertex x)) = N₃.taxonVertex x
     rw [φ.map_taxonVertex, ψ.map_taxonVertex]
+
 @[simp] theorem trans_apply {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
     {N₃ : PhylogeneticNetwork U X} (φ : N₁.Iso N₂) (ψ : N₂.Iso N₃) (v : V) :
     (φ.trans ψ) v = ψ (φ v) := by rfl
@@ -546,10 +604,12 @@ def trans {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
 theorem adj_iff {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
     (φ : N₁.Iso N₂) {u v : V} : N₂.digraph.Adj (φ u) (φ v) ↔ N₁.digraph.Adj u v :=
   φ.toIso.map_rel_iff
+
 /-- Isomorphisms preserve vertex outdegrees. -/
 theorem outDegree_eq {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
     (φ : N₁.Iso N₂) (v : V) : N₂.digraph.outDegree (φ v) = N₁.digraph.outDegree v :=
   Digraph.Iso.outDegree_eq φ.toIso v
+
 /-- Isomorphisms preserve vertex indegrees. -/
 theorem inDegree_eq {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
     (φ : N₁.Iso N₂) (v : V) : N₂.digraph.inDegree (φ v) = N₁.digraph.inDegree v :=
@@ -570,12 +630,15 @@ theorem leafEquiv_apply {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNet
 @[simp] theorem isLeaf_iff {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
     (φ : N₁.Iso N₂) (v : V) : N₂.IsLeaf (φ v) ↔ N₁.IsLeaf v := by
   simp [PhylogeneticNetwork.isLeaf_iff, φ.outDegree_eq v]
+
 @[simp] theorem isTreeNode_iff {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
     (φ : N₁.Iso N₂) (v : V) : N₂.IsTreeNode (φ v) ↔ N₁.IsTreeNode v := by
   simp [PhylogeneticNetwork.isTreeNode_iff, φ.inDegree_eq v, φ.outDegree_eq v]
+
 @[simp] theorem isReticulate_iff {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
     (φ : N₁.Iso N₂) (v : V) : N₂.IsReticulate (φ v) ↔ N₁.IsReticulate v := by
   simp [PhylogeneticNetwork.isReticulate_iff, φ.inDegree_eq v]
+
 @[simp] theorem isBelow_iff {N₁ : PhylogeneticNetwork V X} {N₂ : PhylogeneticNetwork W X}
     (φ : N₁.Iso N₂) (u v : V) : N₂.IsBelow (φ u) (φ v) ↔ N₁.IsBelow u v := by
   simp only [PhylogeneticNetwork.isBelow_iff]
@@ -689,8 +752,10 @@ def isoMapEquiv (N : PhylogeneticNetwork V X) (e : V ≃ W) : N.Iso (N.mapEquiv 
 
 @[simp] theorem mapEquiv_root (N : PhylogeneticNetwork V X) (e : V ≃ W) :
     (N.mapEquiv e).root = e N.root := by rfl
+
 @[simp] theorem mapEquiv_taxonVertex (N : PhylogeneticNetwork V X) (e : V ≃ W) (x : X) :
     (N.mapEquiv e).taxonVertex x = e (N.taxonVertex x) := by rfl
+
 @[simp] theorem mapEquiv_digraph_adj (N : PhylogeneticNetwork V X) (e : V ≃ W) (x y : W) :
     (N.mapEquiv e).digraph.Adj x y ↔ N.digraph.Adj (e.symm x) (e.symm y) := by rfl
 
@@ -705,9 +770,11 @@ adjacent in `suppressVertices D S` whenever there is a directed path in `D` from
 `w.1` whose first step leaves `u.1` and whose intermediate vertices all lie outside `S`. -/
 def suppressVertices {V : Type*} (D : Digraph V) (S : Set V) : Digraph S where
   Adj u w := ∃ m : V, D.Adj u.1 m ∧ ReflTransGen (fun x y ↦ x ∉ S ∧ D.Adj x y) m w.1
+
 lemma suppressVertices_def {V : Type*} (D : Digraph V) (S : Set V) :
     suppressVertices D S = ⟨fun u w ↦
       ∃ m : V, D.Adj u.1 m ∧ ReflTransGen (fun x y ↦ x ∉ S ∧ D.Adj x y) m w.1⟩ := by rfl
+
 @[grind =] theorem suppressVertices_adj {V : Type*} (D : Digraph V) (S : Set V)
     (u w : S) : (suppressVertices D S).Adj u w ↔
       ∃ m : V, D.Adj u.1 m ∧ ReflTransGen (fun x y ↦ x ∉ S ∧ D.Adj x y) m w.1 := by rfl
@@ -1042,14 +1109,17 @@ leaf bijection, and node dichotomy for a `Bool`-valued digraph on `Fin n`. -/
       rw [Digraph.outDegree_eq_card_filter] at hout
       rw [Digraph.inDegree_eq_card_filter, Digraph.outDegree_eq_card_filter]
       exact h.2.2.2.2.2 v hr hout }
+
 /-- Adjacency predicate for `treeCherry12`. -/
 @[expose] def tree12Adj (u v : Fin 6) : Bool :=
   (u == 0 && v == 1) || (u == 1 && (v == 2 || v == 3)) || (u == 2 && (v == 4 || v == 5))
+
 /-- A concrete 3-leaf binary line tree on `Fin 3` with cherry `{1, 2}`:
 `0 → 1`, `1 → 3 (0)`, `1 → 2`, `2 → 4 (1)`, `2 → 5 (2)`. -/
 @[expose] def treeCherry12 : PhylogeneticNetwork (Fin 6) (Fin 3) :=
   mkFinNetwork tree12Adj 0 (fun v ↦ if v = 3 then 0 else if v = 4 then 1 else 2)
     (fun x ↦ if x = 0 then 3 else if x = 1 then 4 else 5) (by decide)
+
 /-- `treeCherry12` is a phylogenetic tree, tree-child network, and line tree with hybridization
 number `0`. -/
 theorem treeCherry12_properties :
@@ -1073,18 +1143,22 @@ theorem treeCherry12_properties :
   · exact absurd h2 (by decide)
   · exact absurd h2 (by decide)
   · exact absurd h2 (by decide)
+
 /-- Adjacency predicate for `treeCherry01`. -/
 @[expose] def tree01Adj (u v : Fin 6) : Bool :=
   (u == 0 && v == 1) || (u == 1 && (v == 2 || v == 5)) || (u == 2 && (v == 3 || v == 4))
+
 /-- A second 3-leaf binary line tree on `Fin 3` with cherry `{0, 1}`:
 `0 → 1`, `1 → 5 (2)`, `1 → 2`, `2 → 3 (0)`, `2 → 4 (1)`. -/
 @[expose] def treeCherry01 : PhylogeneticNetwork (Fin 6) (Fin 3) :=
   mkFinNetwork tree01Adj 0 (fun v ↦ if v = 3 then 0 else if v = 4 then 1 else 2)
     (fun x ↦ if x = 0 then 3 else if x = 1 then 4 else 5) (by decide)
+
 /-- Adjacency predicate for `tcNet3`. -/
 @[expose] def tcNet3Adj (u v : Fin 8) : Bool :=
   (u == 0 && v == 1) || (u == 1 && (v == 2 || v == 3)) ||
   (u == 2 && (v == 4 || v == 5)) || (u == 3 && (v == 4 || v == 6)) || (u == 4 && v == 7)
+
 /-- A concrete 3-leaf, 1-reticulation binary tree-child network on `Fin 3` (`0 → 1`,
 `1 → 2, 3`, `2 → 4, 5`, `3 → 4, 6`, `4 → 7`, with leaves `6 ↦ 0, 5 ↦ 1, 7 ↦ 2`). -/
 @[expose] def tcNet3 : PhylogeneticNetwork (Fin 8) (Fin 3) :=

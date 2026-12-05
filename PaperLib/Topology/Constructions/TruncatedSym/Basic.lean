@@ -57,36 +57,46 @@ variable {α β : Type*} {m : ℕ}
 /-- The mod-2 tuple cycle `νₘ(f) : α →₀ ZMod 2` of an ordered `m`-tuple `f : Fin m → α`. -/
 noncomputable def modTwoTupleCycle (f : Fin m → α) : α →₀ ZMod 2 := by
   classical exact ∑ i : Fin m, Finsupp.single (f i) 1
+
 /-- Definitional unfolding of `modTwoTupleCycle`. -/
 theorem modTwoTupleCycle_def (f : Fin m → α) :
     modTwoTupleCycle f = by classical exact ∑ i : Fin m, Finsupp.single (f i) 1 := by rfl
+
 /-- The pointed mod-2 tuple cycle `νₘ,ₐ₀(f) : α →₀ ZMod 2` relative to `a₀ : α`. -/
 noncomputable def pointedModTwoTupleCycle (a₀ : α) (f : Fin m → α) : α →₀ ZMod 2 := by
   classical exact (modTwoTupleCycle f).filter (· ≠ a₀)
+
 /-- Definitional unfolding of `pointedModTwoTupleCycle`. -/
 theorem pointedModTwoTupleCycle_def (a₀ : α) (f : Fin m → α) :
     pointedModTwoTupleCycle a₀ f = by classical exact (modTwoTupleCycle f).filter (· ≠ a₀) := by
   rfl
+
 theorem modTwoTupleCycle_apply (f : Fin m → α) (x : α) :
     modTwoTupleCycle f x =
       by classical exact ∑ i : Fin m, if f i = x then (1 : ZMod 2) else 0 := by
   classical simp only [modTwoTupleCycle_def, Finsupp.finsetSum_apply, Finsupp.single_apply]
+
 @[simp] theorem pointedModTwoTupleCycle_apply_base (a₀ : α) (f : Fin m → α) :
     pointedModTwoTupleCycle a₀ f a₀ = 0 := by classical simp [pointedModTwoTupleCycle_def]
+
 theorem pointedModTwoTupleCycle_apply_of_ne {a₀ x : α} (hx : x ≠ a₀) (f : Fin m → α) :
     pointedModTwoTupleCycle a₀ f x = modTwoTupleCycle f x := by
   classical simp [pointedModTwoTupleCycle_def, hx]
+
 theorem pointedModTwoTupleCycle_apply (a₀ : α) (f : Fin m → α) (x : α) :
     pointedModTwoTupleCycle a₀ f x =
       by classical exact if x = a₀ then 0 else modTwoTupleCycle f x := by
   classical by_cases hx : x = a₀ <;> simp [pointedModTwoTupleCycle_def, hx]
+
 private lemma zmod_two_eq_zero_or_one : ∀ c : ZMod 2, c = 0 ∨ c = 1
   | ⟨0, _⟩ => Or.inl rfl
   | ⟨1, _⟩ => Or.inr rfl
+
 theorem mem_support_modTwoTupleCycle_iff (f : Fin m → α) (x : α) :
     x ∈ (modTwoTupleCycle f).support ↔ modTwoTupleCycle f x = 1 := by
   rw [Finsupp.mem_support_iff]
   rcases zmod_two_eq_zero_or_one (modTwoTupleCycle f x) with h | h <;> simp [h]
+
 /-- The support of `modTwoTupleCycle f` has cardinality at most `m`. -/
 theorem card_support_modTwoTupleCycle_le (f : Fin m → α) :
     (modTwoTupleCycle f).support.card ≤ m := by
@@ -96,14 +106,17 @@ theorem card_support_modTwoTupleCycle_le (f : Fin m → α) :
     exact Finset.sum_eq_zero fun i _ ↦ ite_eq_right_iff.mpr fun hfi ↦
       False.elim (h (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, hfi⟩))
   exact (Finset.card_le_card hsub).trans (Finset.card_image_le.trans (Finset.card_fin m).le)
+
 theorem notMem_support_pointedModTwoTupleCycle_base (a₀ : α) (f : Fin m → α) :
     a₀ ∉ (pointedModTwoTupleCycle a₀ f).support := by simp [Finsupp.mem_support_iff]
+
 /-- The support of `pointedModTwoTupleCycle a₀ f` has cardinality at most `m`. -/
 theorem card_support_pointedModTwoTupleCycle_le (a₀ : α) (f : Fin m → α) :
     (pointedModTwoTupleCycle a₀ f).support.card ≤ m := by
   classical
   refine (Finset.card_le_card ?_).trans (card_support_modTwoTupleCycle_le f)
   rw [pointedModTwoTupleCycle_def, Finsupp.support_filter]; exact Finset.filter_subset _ _
+
 private lemma finsupp_zmod_two_ext_support {c₁ c₂ : α →₀ ZMod 2}
     (h : c₁.support = c₂.support) : c₁ = c₂ := by
   ext a; by_cases ha : a ∈ c₁.support
@@ -111,6 +124,7 @@ private lemma finsupp_zmod_two_ext_support {c₁ c₂ : α →₀ ZMod 2}
     rcases zmod_two_eq_zero_or_one (c₁ a) with h₁ | h₁ <;>
       rcases zmod_two_eq_zero_or_one (c₂ a) with h₂ | h₂ <;> simp_all
   · have hb : a ∉ c₂.support := h ▸ ha; rw [Finsupp.notMem_support_iff] at ha hb; rw [ha, hb]
+
 private lemma support_sum_single_zmod_two (s : Finset α) :
     (∑ x ∈ s, Finsupp.single x (1 : ZMod 2)).support = s := by
   classical ext a; rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
@@ -118,6 +132,7 @@ private lemma support_sum_single_zmod_two (s : Finset α) :
   · rw [Finset.sum_eq_single a (fun z _ hza ↦ by simp [hza]) (fun hna ↦ False.elim (hna ha))]
     simp [ha]
   · rw [Finset.sum_eq_zero fun z hz ↦ by simp [show z ≠ a from fun h ↦ ha (h ▸ hz)]]; simp [ha]
+
 private lemma modTwoTupleCycle_finsetPad (s : Finset α) (p : α) {m : ℕ} (hm : s.card ≤ m) :
     modTwoTupleCycle (fun i : Fin m ↦ (Fin.addCases (motive := fun _ ↦ α)
       (fun j : Fin s.card ↦ ((Fintype.equivFinOfCardEq (Fintype.card_coe s)).symm j : α))
@@ -132,12 +147,14 @@ private lemma modTwoTupleCycle_finsetPad (s : Finset α) (p : α) {m : ℕ} (hm 
     ← Nat.cast_smul_eq_nsmul (ZMod 2)]
   congr 1; rw [Equiv.sum_comp e.symm (fun a : s ↦ Finsupp.single (a : α) (1 : ZMod 2))]
   exact Finset.sum_attach s (fun x ↦ Finsupp.single x (1 : ZMod 2))
+
 /-- The total mod-2 coefficient sum of `modTwoTupleCycle f` equals `(m : ZMod 2)`. -/
 theorem sum_modTwoTupleCycle (f : Fin m → α) :
     (modTwoTupleCycle f).sum (fun _ c ↦ c) = (m : ZMod 2) := by
   classical
   rw [modTwoTupleCycle_def, Finsupp.sum_finsetSum _ _ _ (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)]
   simp only [Finsupp.sum_single_index, Finset.sum_const, Finset.card_fin, nsmul_eq_mul, mul_one]
+
 /-- The support cardinality of `modTwoTupleCycle f` is congruent to `m` modulo `2`. -/
 theorem card_support_modTwoTupleCycle_modTwo (f : Fin m → α) :
     ((modTwoTupleCycle f).support.card : ZMod 2) = (m : ZMod 2) := by
@@ -145,15 +162,18 @@ theorem card_support_modTwoTupleCycle_modTwo (f : Fin m → α) :
       ∑ _x ∈ (modTwoTupleCycle f).support, (1 : ZMod 2) from
     Finset.sum_congr rfl fun x hx ↦ (mem_support_modTwoTupleCycle_iff f x).mp hx,
     Finset.sum_const, nsmul_eq_mul, mul_one]
+
 /-- Permutation invariance of `modTwoTupleCycle`. -/
 theorem modTwoTupleCycle_comp_perm (σ : Equiv.Perm (Fin m)) (f : Fin m → α) :
     modTwoTupleCycle (f ∘ σ) = modTwoTupleCycle f := by
   classical simp only [modTwoTupleCycle_def, Function.comp_apply]
   exact Equiv.sum_comp σ fun i ↦ Finsupp.single (f i) (1 : ZMod 2)
+
 /-- Permutation invariance of `pointedModTwoTupleCycle`. -/
 theorem pointedModTwoTupleCycle_comp_perm (σ : Equiv.Perm (Fin m)) (a₀ : α) (f : Fin m → α) :
     pointedModTwoTupleCycle a₀ (f ∘ σ) = pointedModTwoTupleCycle a₀ f := by
   classical simp only [pointedModTwoTupleCycle_def, modTwoTupleCycle_comp_perm]
+
 /-- Pair cancellation `(x, x) ~ (y, y)` for `modTwoTupleCycle`. -/
 theorem modTwoTupleCycle_eq_of_pair_cancel {f g : Fin m → α} {i j : Fin m} (hij : i ≠ j)
     (hf : f i = f j) (hg : g i = g j) (hrest : ∀ k, k ≠ i → k ≠ j → f k = g k) :
@@ -167,12 +187,14 @@ theorem modTwoTupleCycle_eq_of_pair_cancel {f g : Fin m → α} {i j : Fin m} (h
       Finsupp.single_zero, zero_add]
   rw [hsplit f hf, hsplit g hg]; exact Finset.sum_congr rfl fun k hk ↦ by
     rw [Finset.mem_erase, Finset.mem_erase] at hk; rw [hrest k hk.2.1 hk.1]
+
 /-- Pair cancellation `(x, x) ~ (y, y)` for `pointedModTwoTupleCycle`. -/
 theorem pointedModTwoTupleCycle_eq_of_pair_cancel {a₀ : α} {f g : Fin m → α} {i j : Fin m}
     (hij : i ≠ j) (hf : f i = f j) (hg : g i = g j) (hrest : ∀ k, k ≠ i → k ≠ j → f k = g k) :
     pointedModTwoTupleCycle a₀ f = pointedModTwoTupleCycle a₀ g := by
   classical
   simp only [pointedModTwoTupleCycle_def, modTwoTupleCycle_eq_of_pair_cancel hij hf hg hrest]
+
 /-- Functorial pushforward for `modTwoTupleCycle` under `h : α → β`. -/
 theorem modTwoTupleCycle_comp (h : α → β) (f : Fin m → α) :
     modTwoTupleCycle (h ∘ f) = (modTwoTupleCycle f).mapDomain h := by
@@ -180,6 +202,7 @@ theorem modTwoTupleCycle_comp (h : α → β) (f : Fin m → α) :
   change ∑ i : Fin m, Finsupp.single (h (f i)) (1 : ZMod 2) =
     Finsupp.mapDomain.addMonoidHom h (∑ i : Fin m, Finsupp.single (f i) (1 : ZMod 2))
   rw [map_sum]; exact Finset.sum_congr rfl fun i _ ↦ by simp [Finsupp.mapDomain.addMonoidHom]
+
 /-- Functorial pushforward for `pointedModTwoTupleCycle` under a pointed map `h a₀ = b₀`. -/
 theorem pointedModTwoTupleCycle_comp {h : α → β} {a₀ : α} {b₀ : β} (hab : h a₀ = b₀)
     (f : Fin m → α) :
@@ -193,6 +216,7 @@ theorem pointedModTwoTupleCycle_comp {h : α → β} {a₀ : α} {b₀ : β} (ha
     Finsupp.mapDomain_single, hab, Finsupp.filter_add,
     show (Finsupp.single b₀ (modTwoTupleCycle f a₀)).filter (· ≠ b₀) = 0 from
       Finsupp.ext fun y ↦ by by_cases hy : y = b₀ <;> simp [hy], add_zero]
+
 /-- In even degree `m`, two tuples have equal unpointed mod-2 cycles iff their pointed mod-2
 cycles coincide relative to any basepoint `a₀ : α`. -/
 theorem modTwoTupleCycle_eq_iff_pointedModTwoTupleCycle_eq_of_even {m : ℕ} (hm : Even m)
@@ -223,6 +247,7 @@ end CycleMaps
 /-- The `m`-th mod-2 truncated symmetric power of `α`. -/
 def TruncatedSym (α : Type*) (m : ℕ) : Type _ :=
   Quotient (Setoid.ker (modTwoTupleCycle (α := α) (m := m)))
+
 /-- The `m`-th pointed mod-2 truncated symmetric power of `(α, a₀)`. -/
 def PointedTruncatedSym (α : Type*) (a₀ : α) (m : ℕ) : Type _ :=
   Quotient (Setoid.ker (pointedModTwoTupleCycle (α := α) (m := m) a₀))
@@ -233,34 +258,47 @@ variable {α β γ : Type*} {m : ℕ}
 /-- Quotient projection `(Fin m → α) → TruncatedSym α m`. -/
 noncomputable def mk (f : Fin m → α) : TruncatedSym α m :=
   Quotient.mk (Setoid.ker (modTwoTupleCycle (α := α) (m := m))) f
+
 /-- `TruncatedSym.mk` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk (α := α) (m := m)) := Quotient.mk_surjective
+
 @[elab_as_elim] protected theorem ind {P : TruncatedSym α m → Prop} (h : ∀ f, P (mk f))
     (x : TruncatedSym α m) : P x := Quotient.ind h x
+
 /-- The underlying `α →₀ ZMod 2` parity cycle of an element of `TruncatedSym α m`. -/
 noncomputable def toFinsupp (x : TruncatedSym α m) : α →₀ ZMod 2 :=
   Quotient.lift modTwoTupleCycle (fun _ _ h ↦ h) x
+
 @[simp] theorem toFinsupp_mk (f : Fin m → α) : (mk f).toFinsupp = modTwoTupleCycle f := by rfl
+
 @[simp] theorem mk_eq_mk_iff {f g : Fin m → α} :
     mk f = mk g ↔ modTwoTupleCycle f = modTwoTupleCycle g := Quotient.eq'
+
 /-- `TruncatedSym.toFinsupp` is injective. -/
 theorem toFinsupp_injective : Function.Injective (toFinsupp (α := α) (m := m)) := by
   rintro ⟨f⟩ ⟨g⟩ h; exact Quotient.sound h
+
 /-- The finite support `Finset α` of an element of `TruncatedSym α m`. -/
 noncomputable def support (x : TruncatedSym α m) : Finset α := x.toFinsupp.support
+
 @[simp] theorem support_mk (f : Fin m → α) :
     (mk f).support = (modTwoTupleCycle f).support := by rfl
+
 @[ext] theorem ext {x y : TruncatedSym α m} (h : x.support = y.support) : x = y :=
   toFinsupp_injective (finsupp_zmod_two_ext_support h)
+
 /-- Support cardinality of an element of `TruncatedSym α m` is at most `m`. -/
 theorem card_support_le (x : TruncatedSym α m) : x.support.card ≤ m := by
   induction x using TruncatedSym.ind with | h f => exact card_support_modTwoTupleCycle_le f
+
 /-- Support cardinality of an element of `TruncatedSym α m` is congruent to `m` modulo `2`. -/
 theorem card_support_modTwo (x : TruncatedSym α m) : (x.support.card : ZMod 2) = (m : ZMod 2) := by
   induction x using TruncatedSym.ind with | h f => exact card_support_modTwoTupleCycle_modTwo f
+
 /-- Total mod-2 sum of `x.toFinsupp` equals `(m : ZMod 2)`. -/
 theorem sum_toFinsupp (x : TruncatedSym α m) : x.toFinsupp.sum (fun _ c ↦ c) = (m : ZMod 2) := by
   induction x using TruncatedSym.ind with | h f => exact sum_modTwoTupleCycle f
+
 /-- Canonical bijection between `TruncatedSym α m` (for nonempty `α`) and finite subsets of `α`
 of cardinality at most `m` and congruent to `m` modulo `2`. -/
 noncomputable def equivFinset [Nonempty α] :
@@ -278,14 +316,18 @@ noncomputable def equivFinset [Nonempty α] :
     rcases s with ⟨s, hcard, hmod⟩; ext1; dsimp only; rw [support_mk,
       modTwoTupleCycle_finsetPad s _ hcard, Nat.cast_sub hcard, hmod, sub_self, zero_smul,
       add_zero, support_sum_single_zmod_two]
+
 /-- Functorial map on `TruncatedSym` induced by `h : α → β`. -/
 noncomputable def map (h : α → β) : TruncatedSym α m → TruncatedSym β m :=
   Quotient.map (fun f ↦ h ∘ f) fun f g hfg ↦ by
     change modTwoTupleCycle (h ∘ f) = modTwoTupleCycle (h ∘ g)
     rw [modTwoTupleCycle_comp, modTwoTupleCycle_comp, show modTwoTupleCycle f = _ from hfg]
+
 @[simp] theorem map_mk (h : α → β) (f : Fin m → α) : map h (mk f) = mk (h ∘ f) := by rfl
+
 @[simp] theorem map_id : map (id : α → α) = (id : TruncatedSym α m → TruncatedSym α m) := by
   ext1 ⟨f⟩; rfl
+
 theorem map_comp (h₁ : α → β) (h₂ : β → γ) :
     map (h₂ ∘ h₁) = (map h₂ ∘ map h₁ : TruncatedSym α m → TruncatedSym γ m) := by ext1 ⟨f⟩; rfl
 end Basic
@@ -295,15 +337,19 @@ variable {α β γ : Type*} {m : ℕ} [TopologicalSpace α] [TopologicalSpace β
 /-- Quotient topology on `TruncatedSym α m` coinduced along `TruncatedSym.mk`. -/
 noncomputable instance instTopologicalSpace : TopologicalSpace (TruncatedSym α m) :=
   TopologicalSpace.coinduced mk inferInstance
+
 /-- `TruncatedSym.mk` is a topological quotient map. -/
 theorem isQuotientMap_mk : IsQuotientMap (mk (α := α) (m := m)) := by
   exact isQuotientMap_quotient_mk'
+
 @[continuity, fun_prop] theorem continuous_mk : Continuous (mk (α := α) (m := m)) := by
   exact continuous_quotient_mk'
+
 @[continuity, fun_prop] theorem continuous_map {h : α → β} (hh : Continuous h) :
     Continuous (map h : TruncatedSym α m → TruncatedSym β m) :=
   isQuotientMap_mk.continuous_iff.mpr
     (continuous_mk.comp (continuous_pi fun i ↦ hh.comp (continuous_apply i)))
+
 /-- Homeomorphism of `TruncatedSym` induced by `e : α ≃ₜ β`. -/
 noncomputable def homeomorphCongr (e : α ≃ₜ β) : TruncatedSym α m ≃ₜ TruncatedSym β m where
   toFun := map e; invFun := map e.symm
@@ -311,15 +357,20 @@ noncomputable def homeomorphCongr (e : α ≃ₜ β) : TruncatedSym α m ≃ₜ 
   right_inv y := by induction y using TruncatedSym.ind with | h f => simp [Function.comp_def]
   continuous_toFun := continuous_map e.continuous
   continuous_invFun := continuous_map e.symm.continuous
+
 @[simp] theorem homeomorphCongr_apply (e : α ≃ₜ β) (x : TruncatedSym α m) :
     homeomorphCongr e x = map e x := by rfl
+
 @[simp] theorem homeomorphCongr_symm (e : α ≃ₜ β) :
     (homeomorphCongr (m := m) e).symm = homeomorphCongr e.symm := by rfl
+
 @[simp] theorem homeomorphCongr_refl :
     homeomorphCongr (Homeomorph.refl α) = Homeomorph.refl (TruncatedSym α m) := by ext1 x; simp
+
 @[simp] theorem homeomorphCongr_trans (e₁ : α ≃ₜ β) (e₂ : β ≃ₜ γ) :
     homeomorphCongr (e₁.trans e₂) = (homeomorphCongr (m := m) e₁).trans (homeomorphCongr e₂) := by
   ext1 x; induction x using TruncatedSym.ind with | h f => simp [Function.comp_def]
+
 instance instCompactSpace [CompactSpace α] : CompactSpace (TruncatedSym α m) := by
   exact Quotient.compactSpace
 end Topology
@@ -331,42 +382,58 @@ variable {α β γ : Type*} {a₀ : α} {b₀ : β} {c₀ : γ} {m : ℕ}
 /-- Quotient projection `(Fin m → α) → PointedTruncatedSym α a₀ m`. -/
 noncomputable def mk (a₀ : α) (f : Fin m → α) : PointedTruncatedSym α a₀ m :=
   Quotient.mk (Setoid.ker (pointedModTwoTupleCycle (α := α) (m := m) a₀)) f
+
 /-- `PointedTruncatedSym.mk a₀` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk (α := α) (m := m) a₀) := Quotient.mk_surjective
+
 @[elab_as_elim] protected theorem ind {P : PointedTruncatedSym α a₀ m → Prop}
     (h : ∀ f, P (mk a₀ f)) (x : PointedTruncatedSym α a₀ m) : P x := Quotient.ind h x
+
 /-- Distinguished basepoint of `PointedTruncatedSym α a₀ m`. -/
 noncomputable def base (a₀ : α) (m : ℕ) : PointedTruncatedSym α a₀ m := mk a₀ (fun _ ↦ a₀)
+
 noncomputable instance : Inhabited (PointedTruncatedSym α a₀ m) := ⟨base a₀ m⟩
+
 /-- The underlying `α →₀ ZMod 2` cycle of an element of `PointedTruncatedSym α a₀ m`. -/
 noncomputable def toFinsupp (x : PointedTruncatedSym α a₀ m) : α →₀ ZMod 2 :=
   Quotient.lift (pointedModTwoTupleCycle a₀) (fun _ _ h ↦ h) x
+
 @[simp] theorem toFinsupp_mk (f : Fin m → α) :
     (mk a₀ f).toFinsupp = pointedModTwoTupleCycle a₀ f := by rfl
+
 @[simp] theorem toFinsupp_base : (base a₀ m).toFinsupp = 0 := by
   ext x; by_cases hx : x = a₀
   · subst hx; simp [base]
   · simp [base, pointedModTwoTupleCycle_apply_of_ne hx, modTwoTupleCycle_apply, Ne.symm hx]
+
 @[simp] theorem mk_eq_mk_iff {f g : Fin m → α} :
     mk a₀ f = mk a₀ g ↔ pointedModTwoTupleCycle a₀ f = pointedModTwoTupleCycle a₀ g :=
   Quotient.eq'
+
 /-- `PointedTruncatedSym.toFinsupp` is injective. -/
 theorem toFinsupp_injective :
     Function.Injective (toFinsupp (α := α) (a₀ := a₀) (m := m)) := by
   rintro ⟨f⟩ ⟨g⟩ h; exact Quotient.sound h
+
 /-- The finite support `Finset α` of an element of `PointedTruncatedSym α a₀ m`. -/
 noncomputable def support (x : PointedTruncatedSym α a₀ m) : Finset α := x.toFinsupp.support
+
 @[simp] theorem support_mk (f : Fin m → α) :
     (mk a₀ f).support = (pointedModTwoTupleCycle a₀ f).support := by rfl
+
 @[simp] theorem support_base : (base a₀ m).support = ∅ := by simp [support]
+
 @[ext] theorem ext {x y : PointedTruncatedSym α a₀ m} (h : x.support = y.support) : x = y :=
   toFinsupp_injective (finsupp_zmod_two_ext_support h)
+
 @[simp] theorem notMem_support_base (x : PointedTruncatedSym α a₀ m) : a₀ ∉ x.support := by
   induction x using PointedTruncatedSym.ind with | h f => simp
+
 /-- Support cardinality of an element of `PointedTruncatedSym α a₀ m` is at most `m`. -/
 theorem card_support_le (x : PointedTruncatedSym α a₀ m) : x.support.card ≤ m := by
   induction x using PointedTruncatedSym.ind with
   | h f => exact card_support_pointedModTwoTupleCycle_le a₀ f
+
 private lemma pointedModTwoTupleCycle_finsetPad {s : Finset α} (ha₀ : a₀ ∉ s) (hm : s.card ≤ m) :
     pointedModTwoTupleCycle a₀ (fun i : Fin m ↦ (Fin.addCases (motive := fun _ ↦ α)
       (fun j : Fin s.card ↦ ((Fintype.equivFinOfCardEq (Fintype.card_coe s)).symm j : α))
@@ -379,6 +446,7 @@ private lemma pointedModTwoTupleCycle_finsetPad {s : Finset α} (ha₀ : a₀ �
       ↓reduceIte, add_zero, Finsupp.finsetSum_apply]
     exact (Finset.sum_eq_zero fun z hz ↦ by simp [show z ≠ y from fun h ↦ ha₀ (h ▸ hz)]).symm
   · simp [hy]
+
 /-- Canonical bijection between `PointedTruncatedSym α a₀ m` and finite subsets of `α \ {a₀}`
 of cardinality at most `m`. -/
 noncomputable def equivFinset :
@@ -393,6 +461,7 @@ noncomputable def equivFinset :
   right_inv s := by
     rcases s with ⟨s, ha₀, hcard⟩; ext1; dsimp only; rw [support_mk,
       pointedModTwoTupleCycle_finsetPad ha₀ hcard, support_sum_single_zmod_two]
+
 /-- Functorial map on `PointedTruncatedSym` induced by a pointed function `h a₀ = b₀`. -/
 noncomputable def map {h : α → β} (hab : h a₀ = b₀) :
     PointedTruncatedSym α a₀ m → PointedTruncatedSym β b₀ m :=
@@ -400,13 +469,17 @@ noncomputable def map {h : α → β} (hab : h a₀ = b₀) :
     change pointedModTwoTupleCycle b₀ (h ∘ f) = pointedModTwoTupleCycle b₀ (h ∘ g)
     rw [pointedModTwoTupleCycle_comp hab, pointedModTwoTupleCycle_comp hab,
       show pointedModTwoTupleCycle a₀ f = pointedModTwoTupleCycle a₀ g from hfg]
+
 @[simp] theorem map_mk {h : α → β} (hab : h a₀ = b₀) (f : Fin m → α) :
     map hab (mk a₀ f) = mk b₀ (h ∘ f) := by rfl
+
 @[simp] theorem map_base {h : α → β} (hab : h a₀ = b₀) :
     map (m := m) hab (base a₀ m) = base b₀ m := by simp [base, Function.comp_def, hab]
+
 @[simp] theorem map_id :
     map (m := m) (rfl : (id : α → α) a₀ = a₀) =
       (id : PointedTruncatedSym α a₀ m → PointedTruncatedSym α a₀ m) := by ext1 ⟨f⟩; rfl
+
 theorem map_comp {h₁ : α → β} {h₂ : β → γ} (h₁₂ : h₁ a₀ = b₀) (h₂₃ : h₂ b₀ = c₀) :
     map (m := m) (show (h₂ ∘ h₁) a₀ = c₀ by simp [h₁₂, h₂₃]) = map h₂₃ ∘ map h₁₂ := by
   ext1 ⟨f⟩; rfl
@@ -418,15 +491,19 @@ variable [TopologicalSpace α] [TopologicalSpace β] [TopologicalSpace γ]
 /-- Quotient topology on `PointedTruncatedSym α a₀ m` coinduced along `PointedTruncatedSym.mk`. -/
 noncomputable instance instTopologicalSpace : TopologicalSpace (PointedTruncatedSym α a₀ m) :=
   TopologicalSpace.coinduced (mk a₀) inferInstance
+
 /-- `PointedTruncatedSym.mk a₀` is a topological quotient map. -/
 theorem isQuotientMap_mk : IsQuotientMap (mk (α := α) (m := m) a₀) := by
   exact isQuotientMap_quotient_mk'
+
 @[continuity, fun_prop] theorem continuous_mk : Continuous (mk (α := α) (m := m) a₀) := by
   exact continuous_quotient_mk'
+
 @[continuity, fun_prop] theorem continuous_map {h : α → β} (hab : h a₀ = b₀) (hh : Continuous h) :
     Continuous (map (m := m) hab) :=
   isQuotientMap_mk.continuous_iff.mpr
     (continuous_mk.comp (continuous_pi fun i ↦ hh.comp (continuous_apply i)))
+
 /-- Homeomorphism of `PointedTruncatedSym` induced by a pointed homeomorphism `e a₀ = b₀`. -/
 noncomputable def homeomorphCongr {e : α ≃ₜ β} (hab : e a₀ = b₀) :
     PointedTruncatedSym α a₀ m ≃ₜ PointedTruncatedSym β b₀ m where
@@ -435,18 +512,23 @@ noncomputable def homeomorphCongr {e : α ≃ₜ β} (hab : e a₀ = b₀) :
   right_inv y := by induction y using PointedTruncatedSym.ind with | h f => simp [Function.comp_def]
   continuous_toFun := continuous_map hab e.continuous
   continuous_invFun := continuous_map _ e.symm.continuous
+
 @[simp] theorem homeomorphCongr_apply {e : α ≃ₜ β} (hab : e a₀ = b₀)
     (x : PointedTruncatedSym α a₀ m) : homeomorphCongr hab x = map hab x := by rfl
+
 @[simp] theorem homeomorphCongr_symm {e : α ≃ₜ β} (hab : e a₀ = b₀) :
     (homeomorphCongr (m := m) hab).symm = homeomorphCongr (e.symm_apply_eq.mpr hab.symm) := by rfl
+
 @[simp] theorem homeomorphCongr_refl :
     homeomorphCongr (m := m) (rfl : Homeomorph.refl α a₀ = a₀) =
       Homeomorph.refl (PointedTruncatedSym α a₀ m) := by ext1 ⟨f⟩; rfl
+
 @[simp] theorem homeomorphCongr_trans {e₁ : α ≃ₜ β} {e₂ : β ≃ₜ γ}
     (h₁₂ : e₁ a₀ = b₀) (h₂₃ : e₂ b₀ = c₀) :
     homeomorphCongr (m := m) (show (e₁.trans e₂) a₀ = c₀ by simp [h₁₂, h₂₃]) =
       (homeomorphCongr (m := m) h₁₂).trans (homeomorphCongr h₂₃) := by
   ext1 x; induction x using PointedTruncatedSym.ind with | h f => simp [Function.comp_def]
+
 instance instCompactSpace [CompactSpace α] : CompactSpace (PointedTruncatedSym α a₀ m) := by
   exact Quotient.compactSpace
 end Topology
@@ -468,6 +550,7 @@ private lemma sum_filter_modTwoTupleCycle {α : Type*} {m : ℕ} (P : α → Pro
   by_cases hi : P (f i) <;> simp [show (Finsupp.single (f i) (1 : ZMod 2)).filter P =
     if P (f i) then Finsupp.single (f i) 1 else 0 from
       Finsupp.ext fun x ↦ by by_cases hx : x = f i <;> simp [hx, hi], hi]
+
 private lemma isClosed_ker_filter_finset {α : Type*} [TopologicalSpace α] [T2Space α]
     [DecidableEq α] {m : ℕ} (A : Finset α) :
     IsClosed {p : (Fin m → α) × (Fin m → α) |
@@ -512,12 +595,14 @@ private lemma isClosed_ker_filter_finset {α : Type*} [TopologicalSpace α] [T2S
     · exact hxU rfl
     · exact hSV <| Finset.mem_coe.mpr <| Finset.mem_erase.mpr ⟨hgj, Finset.mem_union_right _ <|
         Finset.mem_image_of_mem g (Finset.mem_univ j)⟩
+
 /-- Over a Hausdorff space `α`, the kernel equivalence relation of `modTwoTupleCycle` is closed
 in `(Fin m → α) × (Fin m → α)`. -/
 theorem isClosed_ker_modTwoTupleCycle {α : Type*} [TopologicalSpace α] [T2Space α] {m : ℕ} :
     IsClosed {p : (Fin m → α) × (Fin m → α) | modTwoTupleCycle p.1 = modTwoTupleCycle p.2} := by
   classical
   convert isClosed_ker_filter_finset (α := α) (m := m) ∅ using 2; simp [Finsupp.ext_iff]
+
 /-- Over a Hausdorff space `α`, the kernel equivalence relation of `pointedModTwoTupleCycle a₀`
 is closed in `(Fin m → α) × (Fin m → α)`. -/
 theorem isClosed_ker_pointedModTwoTupleCycle {α : Type*} [TopologicalSpace α] [T2Space α]
@@ -527,6 +612,7 @@ theorem isClosed_ker_pointedModTwoTupleCycle {α : Type*} [TopologicalSpace α] 
   classical
   convert isClosed_ker_filter_finset (α := α) (m := m) {a₀} using 2
   simp [pointedModTwoTupleCycle_def]
+
 private lemma isClosedMap_quotientMk_of_isClosed_rel {X : Type*} [TopologicalSpace X]
     [CompactSpace X] [T2Space X] (s : Setoid X) (hs : IsClosed {p : X × X | s p.1 p.2}) :
     IsClosedMap (Quotient.mk s) := by
@@ -538,6 +624,7 @@ private lemma isClosedMap_quotientMk_of_isClosed_rel {X : Type*} [TopologicalSpa
     exact ⟨fun ⟨x, hx, hxy⟩ ↦ ⟨x, y, ⟨Quotient.exact hxy, hx⟩, rfl⟩,
       fun ⟨x, _, ⟨hxy', hx⟩, h⟩ ↦ ⟨x, hx, h ▸ Quotient.sound hxy'⟩⟩]
   exact ((hs.inter (hC.prod isClosed_univ)).isCompact.image continuous_snd).isClosed
+
 private lemma t2Space_quotient_of_isClosed_rel {X : Type*} [TopologicalSpace X]
     [CompactSpace X] [T2Space X] (s : Setoid X) (hs : IsClosed {p : X × X | s p.1 p.2}) :
     T2Space (Quotient s) := by
@@ -557,14 +644,17 @@ private lemma t2Space_quotient_of_isClosed_rel {X : Type*} [TopologicalSpace X]
 theorem TruncatedSym.isClosedMap_mk {α : Type*} [TopologicalSpace α] [CompactSpace α] [T2Space α]
     {m : ℕ} : IsClosedMap (TruncatedSym.mk (α := α) (m := m)) := by
   exact isClosedMap_quotientMk_of_isClosed_rel _ isClosed_ker_modTwoTupleCycle
+
 /-- Over a compact Hausdorff space `α`, `PointedTruncatedSym.mk a₀` is a closed quotient map. -/
 theorem PointedTruncatedSym.isClosedMap_mk {α : Type*} [TopologicalSpace α] [CompactSpace α]
     [T2Space α] {a₀ : α} {m : ℕ} : IsClosedMap (PointedTruncatedSym.mk (α := α) (m := m) a₀) := by
   exact isClosedMap_quotientMk_of_isClosed_rel _ isClosed_ker_pointedModTwoTupleCycle
+
 /-- Over a compact Hausdorff space `α`, `TruncatedSym α m` is Hausdorff. -/
 noncomputable instance TruncatedSym.instT2Space {α : Type*} [TopologicalSpace α] [CompactSpace α]
     [T2Space α] {m : ℕ} : T2Space (TruncatedSym α m) := by
   exact t2Space_quotient_of_isClosed_rel _ isClosed_ker_modTwoTupleCycle
+
 /-- Over a compact Hausdorff space `α`, `PointedTruncatedSym α a₀ m` is Hausdorff. -/
 noncomputable instance PointedTruncatedSym.instT2Space {α : Type*} [TopologicalSpace α]
     [CompactSpace α] [T2Space α] {a₀ : α} {m : ℕ} : T2Space (PointedTruncatedSym α a₀ m) := by
@@ -588,14 +678,17 @@ noncomputable def TruncatedSym.evenHomeomorphPointed (α : Type*) [TopologicalSp
     PointedTruncatedSym.continuous_mk
   continuous_invFun := (PointedTruncatedSym.isQuotientMap_mk (α := α) (a₀ := a₀)
     (m := 2 * k)).continuous_iff.mpr TruncatedSym.continuous_mk
+
 @[simp] theorem TruncatedSym.evenHomeomorphPointed_mk {α : Type*} [TopologicalSpace α] (a₀ : α)
     (k : ℕ) (f : Fin (2 * k) → α) :
     TruncatedSym.evenHomeomorphPointed α a₀ k (TruncatedSym.mk f) =
       PointedTruncatedSym.mk a₀ f := by rfl
+
 @[simp] theorem TruncatedSym.evenHomeomorphPointed_symm_mk {α : Type*} [TopologicalSpace α]
     (a₀ : α) (k : ℕ) (f : Fin (2 * k) → α) :
     (TruncatedSym.evenHomeomorphPointed α a₀ k).symm (PointedTruncatedSym.mk a₀ f) =
       TruncatedSym.mk f := by rfl
+
 /-- Canonical homeomorphism `TruncatedSym α 0 ≃ₜ PUnit`. -/
 noncomputable def TruncatedSym.zeroHomeomorph (α : Type*) [TopologicalSpace α] :
     TruncatedSym α 0 ≃ₜ PUnit where
@@ -603,8 +696,10 @@ noncomputable def TruncatedSym.zeroHomeomorph (α : Type*) [TopologicalSpace α]
   left_inv x := by induction x using TruncatedSym.ind with
     | h f => dsimp only; congr 1; funext i; exact Fin.elim0 i
   right_inv _ := rfl; continuous_toFun := continuous_const; continuous_invFun := continuous_const
+
 @[simp] theorem TruncatedSym.zeroHomeomorph_apply {α : Type*} [TopologicalSpace α]
     (x : TruncatedSym α 0) : TruncatedSym.zeroHomeomorph α x = PUnit.unit := by rfl
+
 @[simp] theorem TruncatedSym.zeroHomeomorph_symm_apply {α : Type*} [TopologicalSpace α]
     (u : PUnit) : (TruncatedSym.zeroHomeomorph α).symm u = TruncatedSym.mk Fin.elim0 := by rfl
 
@@ -623,22 +718,28 @@ noncomputable def TruncatedSym.oneHomeomorph (α : Type*) [TopologicalSpace α] 
   continuous_toFun := TruncatedSym.continuous_mk.comp (continuous_pi fun _ ↦ continuous_id)
   continuous_invFun :=
     (TruncatedSym.isQuotientMap_mk (α := α) (m := 1)).continuous_iff.mpr (continuous_apply 0)
+
 @[simp] theorem TruncatedSym.oneHomeomorph_apply {α : Type*} [TopologicalSpace α] (a : α) :
     TruncatedSym.oneHomeomorph α a = TruncatedSym.mk (fun _ ↦ a) := by rfl
+
 @[simp] theorem TruncatedSym.oneHomeomorph_symm_mk {α : Type*} [TopologicalSpace α]
     (f : Fin 1 → α) : (TruncatedSym.oneHomeomorph α).symm (TruncatedSym.mk f) = f 0 := by rfl
+
 /-- Canonical homeomorphism `PointedTruncatedSym α a₀ 0 ≃ₜ PUnit`. -/
 noncomputable def PointedTruncatedSym.zeroHomeomorph (α : Type*) [TopologicalSpace α] (a₀ : α) :
     PointedTruncatedSym α a₀ 0 ≃ₜ PUnit :=
   (TruncatedSym.evenHomeomorphPointed α a₀ 0).symm.trans (TruncatedSym.zeroHomeomorph α)
+
 @[simp] theorem PointedTruncatedSym.zeroHomeomorph_apply {α : Type*} [TopologicalSpace α]
     (a₀ : α) (x : PointedTruncatedSym α a₀ 0) :
     PointedTruncatedSym.zeroHomeomorph α a₀ x = PUnit.unit := by rfl
+
 @[simp] theorem PointedTruncatedSym.zeroHomeomorph_symm_apply {α : Type*} [TopologicalSpace α]
     (a₀ : α) (u : PUnit) :
     (PointedTruncatedSym.zeroHomeomorph α a₀).symm u = PointedTruncatedSym.base a₀ 0 := by
   change PointedTruncatedSym.mk a₀ Fin.elim0 = PointedTruncatedSym.mk a₀ (fun _ ↦ a₀)
   congr 1; funext i; exact Fin.elim0 i
+
 /-- Canonical homeomorphism `α ≃ₜ PointedTruncatedSym α a₀ 1`. -/
 noncomputable def PointedTruncatedSym.oneHomeomorph (α : Type*) [TopologicalSpace α] (a₀ : α) :
     α ≃ₜ PointedTruncatedSym α a₀ 1 where
@@ -661,10 +762,12 @@ noncomputable def PointedTruncatedSym.oneHomeomorph (α : Type*) [TopologicalSpa
   continuous_toFun := PointedTruncatedSym.continuous_mk.comp (continuous_pi fun _ ↦ continuous_id)
   continuous_invFun := (PointedTruncatedSym.isQuotientMap_mk (α := α) (a₀ := a₀)
     (m := 1)).continuous_iff.mpr (continuous_apply 0)
+
 @[simp] theorem PointedTruncatedSym.oneHomeomorph_apply {α : Type*} [TopologicalSpace α]
     (a₀ a : α) : PointedTruncatedSym.oneHomeomorph α a₀ a =
       PointedTruncatedSym.mk a₀ (fun _ ↦ a) := by
   rfl
+
 @[simp] theorem PointedTruncatedSym.oneHomeomorph_symm_mk {α : Type*} [TopologicalSpace α]
     (a₀ : α) (f : Fin 1 → α) :
     (PointedTruncatedSym.oneHomeomorph α a₀).symm (PointedTruncatedSym.mk a₀ f) = f 0 := by rfl
@@ -683,10 +786,12 @@ noncomputable def TruncatedSym.homotopyMap (H : C(unitInterval × α, β)) :
   continuous_toFun := TruncatedSym.isQuotientMap_mk.continuous_lift_prod_right
     (TruncatedSym.continuous_mk.comp (continuous_pi fun i ↦ H.continuous.comp
       (continuous_fst.prodMk ((continuous_apply i).comp continuous_snd))))
+
 @[simp] theorem TruncatedSym.homotopyMap_apply (H : C(unitInterval × α, β)) (t : unitInterval)
     (f : Fin m → α) :
     TruncatedSym.homotopyMap H (t, TruncatedSym.mk f) =
       TruncatedSym.mk (fun i ↦ H (t, f i)) := by rfl
+
 /-- Lift a pointed homotopy `H : C(unitInterval × α, β)` (`∀ t, H (t, a₀) = b₀`) to
 `C(unitInterval × PointedTruncatedSym α a₀ m, PointedTruncatedSym β b₀ m)`. -/
 noncomputable def PointedTruncatedSym.homotopyMap {a₀ : α} {b₀ : β} (H : C(unitInterval × α, β))
@@ -696,10 +801,12 @@ noncomputable def PointedTruncatedSym.homotopyMap {a₀ : α} {b₀ : β} (H : C
   continuous_toFun := PointedTruncatedSym.isQuotientMap_mk.continuous_lift_prod_right
     (PointedTruncatedSym.continuous_mk.comp (continuous_pi fun i ↦ H.continuous.comp
       (continuous_fst.prodMk ((continuous_apply i).comp continuous_snd))))
+
 @[simp] theorem PointedTruncatedSym.homotopyMap_apply {a₀ : α} {b₀ : β}
     (H : C(unitInterval × α, β)) (hH : ∀ t : unitInterval, H (t, a₀) = b₀) (t : unitInterval)
     (f : Fin m → α) : PointedTruncatedSym.homotopyMap H hH (t, PointedTruncatedSym.mk a₀ f) =
       PointedTruncatedSym.mk b₀ (fun i ↦ H (t, f i)) := by rfl
+
 /-- If `α` is contractible, then `TruncatedSym α m` is contractible for every `m : ℕ`. -/
 instance TruncatedSym.instContractibleSpace [ContractibleSpace α] :
     ContractibleSpace (TruncatedSym α m) := by
@@ -708,6 +815,7 @@ instance TruncatedSym.instContractibleSpace [ContractibleSpace α] :
     toContinuousMap := TruncatedSym.homotopyMap H.toContinuousMap
     map_zero_left x := by induction x using TruncatedSym.ind with | h f => simp [H.apply_zero]
     map_one_left x := by induction x using TruncatedSym.ind with | h f => simp [H.apply_one] }⟩⟩
+
 /-- If `α` admits a strong deformation retraction onto `{a₀}`, then `TruncatedSym α m` strongly
 deformation retracts onto `{TruncatedSym.mk (fun _ ↦ a₀)}`. -/
 theorem TruncatedSym.strongDeformationRetract_singleton {a₀ : α}
@@ -727,6 +835,7 @@ theorem TruncatedSym.strongDeformationRetract_singleton {a₀ : α}
       exact congrArg TruncatedSym.mk (funext fun _ ↦ H.eq_fst t (Set.mem_singleton a₀)) }
   _root_.TauCeti.exists_strong_deformation_retraction_of_homotopy G.continuous
     G.map_zero_left (fun x ↦ by simpa using G.apply_one x) (fun t x hx ↦ G.eq_fst t hx)
+
 /-- Lift `(ContinuousMap.id α).HomotopyRel (.const α a₀) {a₀}` to `PointedTruncatedSym α a₀ m`.
 -/
 noncomputable def PointedTruncatedSym.homotopyRelBase {a₀ : α}
@@ -743,6 +852,7 @@ noncomputable def PointedTruncatedSym.homotopyRelBase {a₀ : α}
   prop' t x hx := by
     rw [Set.mem_singleton_iff] at hx; subst hx
     exact congrArg (PointedTruncatedSym.mk a₀) (funext fun _ ↦ H.eq_fst t (Set.mem_singleton a₀))
+
 /-- If `α` admits a strong deformation retraction onto `{a₀}`, then `PointedTruncatedSym α a₀ m`
 strongly deformation retracts onto `{PointedTruncatedSym.base a₀ m}`. -/
 theorem PointedTruncatedSym.strongDeformationRetract_base {a₀ : α}
@@ -755,6 +865,7 @@ theorem PointedTruncatedSym.strongDeformationRetract_base {a₀ : α}
   let G := PointedTruncatedSym.homotopyRelBase (m := m) H
   _root_.TauCeti.exists_strong_deformation_retraction_of_homotopy G.continuous
     G.map_zero_left (fun x ↦ by simpa using G.apply_one x) (fun t x hx ↦ G.eq_fst t hx)
+
 /-- If `α` admits a strong deformation retraction onto `{a₀}`, then `PointedTruncatedSym α a₀ m`
 is contractible for every `m : ℕ`. -/
 theorem PointedTruncatedSym.contractibleSpace_of_homotopyRel {a₀ : α}
@@ -763,6 +874,7 @@ theorem PointedTruncatedSym.contractibleSpace_of_homotopyRel {a₀ : α}
   obtain ⟨h⟩ := H; rw [contractible_iff_id_nullhomotopic]
   exact ⟨PointedTruncatedSym.base a₀ m,
     ⟨(PointedTruncatedSym.homotopyRelBase (m := m) h).toHomotopy⟩⟩
+
 /-- Straight-line strong deformation retraction `H(t, s) = (1 - t) * s` of `unitInterval`
 onto `{0}`. -/
 def unitInterval.homotopyRelZero :
@@ -774,6 +886,7 @@ def unitInterval.homotopyRelZero :
   map_zero_left _ := by ext; simp
   map_one_left _ := by ext; simp
   prop' t s hs := by rw [Set.mem_singleton_iff] at hs; subst hs; ext; simp
+
 /-- `TruncatedSym unitInterval m` strongly deformation retracts onto `{mk (fun _ ↦ 0)}`. -/
 theorem TruncatedSym.unitInterval_strongDeformationRetract (m : ℕ) :
     ∃ r : C(TruncatedSym unitInterval m, ({TruncatedSym.mk (fun _ ↦ (0 : unitInterval))} :
@@ -783,6 +896,7 @@ theorem TruncatedSym.unitInterval_strongDeformationRetract (m : ℕ) :
         Nonempty ((ContinuousMap.id (TruncatedSym unitInterval m)).HomotopyRel
           ((ContinuousMap.subtypeVal _).comp r) {TruncatedSym.mk (fun _ ↦ (0 : unitInterval))}) :=
   TruncatedSym.strongDeformationRetract_singleton unitInterval.homotopyRelZero
+
 /-- `PointedTruncatedSym unitInterval 0 m` strongly deformation retracts onto `{base 0 m}`. -/
 theorem PointedTruncatedSym.unitInterval_strongDeformationRetract (m : ℕ) :
     ∃ r : C(PointedTruncatedSym unitInterval 0 m, ({PointedTruncatedSym.base (0 : unitInterval) m} :
@@ -792,6 +906,7 @@ theorem PointedTruncatedSym.unitInterval_strongDeformationRetract (m : ℕ) :
         Nonempty ((ContinuousMap.id (PointedTruncatedSym unitInterval 0 m)).HomotopyRel
           ((ContinuousMap.subtypeVal _).comp r) {PointedTruncatedSym.base (0 : unitInterval) m}) :=
   PointedTruncatedSym.strongDeformationRetract_base unitInterval.homotopyRelZero
+
 /-- `PointedTruncatedSym unitInterval 0 m` is contractible for every `m : ℕ`. -/
 noncomputable instance PointedTruncatedSym.instContractibleSpaceUnitInterval (m : ℕ) :
     ContractibleSpace (PointedTruncatedSym unitInterval 0 m) :=
@@ -808,6 +923,7 @@ instance instNontrivialTruncatedSymOne {α : Type*} [Nontrivial α] :
   refine ⟨⟨TruncatedSym.mk (fun _ ↦ a), TruncatedSym.mk (fun _ ↦ b), fun h ↦ ?_⟩⟩
   have h0 := congrArg (fun c : α →₀ ZMod 2 ↦ c a) (TruncatedSym.mk_eq_mk_iff.mp h)
   classical simp [modTwoTupleCycle_apply, hab.symm] at h0
+
 /-- Whenever `α` is nontrivial, `TruncatedSym α 2` is nontrivial. -/
 instance instNontrivialTruncatedSymTwo {α : Type*} [Nontrivial α] :
     Nontrivial (TruncatedSym α 2) := by
@@ -816,6 +932,7 @@ instance instNontrivialTruncatedSymTwo {α : Type*} [Nontrivial α] :
   have h0 := congrArg (fun c : α →₀ ZMod 2 ↦ c b) (TruncatedSym.mk_eq_mk_iff.mp h)
   classical rw [modTwoTupleCycle_apply, modTwoTupleCycle_apply, Fin.sum_univ_two,
     Fin.sum_univ_two] at h0; simp [hab] at h0
+
 /-- Whenever `α` is nontrivial and `m ≠ 0`, `PointedTruncatedSym α a₀ m` is nontrivial. -/
 instance instNontrivialPointedTruncatedSymPos {α : Type*} [Nontrivial α] (a₀ : α) (m : ℕ)
     [NeZero m] : Nontrivial (PointedTruncatedSym α a₀ m) := by
@@ -828,6 +945,7 @@ instance instNontrivialPointedTruncatedSymPos {α : Type*} [Nontrivial α] (a₀
     Finset.sum_eq_single (0 : Fin m) (fun i _ hi ↦ by simp [f, hi, hb.symm])
       (fun hm' ↦ False.elim (hm' (Finset.mem_univ _)))] at h0
   simp [f, hb.symm] at h0
+
 /-- Explicit parity-support witness on `Bool`. -/
 private theorem truncatedSym_bool_triple_witness :
     (TruncatedSym.mk (![true, true, false] : Fin 3 → Bool)).support = {false} ∧
@@ -841,6 +959,7 @@ private theorem truncatedSym_bool_triple_witness :
     rw [pointedModTwoTupleCycle_apply, pointedModTwoTupleCycle_apply, modTwoTupleCycle_apply,
       modTwoTupleCycle_apply, Fin.sum_univ_three, Fin.sum_univ_three]
     cases b <;> simp [show (1 : ZMod 2) + 1 = 0 by decide]
+
 /-- Sharpness witness for `[Nonempty α]` in `TruncatedSym.equivFinset`. -/
 theorem TruncatedSym.not_equivFinset_empty_two :
     IsEmpty (TruncatedSym Empty 2 ≃

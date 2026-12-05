@@ -63,12 +63,14 @@ private lemma localizationAtPrime_quotient_equiv {B : Type u} [CommRing B] {K P 
   have : IsLocalization Q.primeCompl
       (Localization.AtPrime P ⧸ K.map (algebraMap B (Localization.AtPrime P))) := hs ▸ inferInstance
   exact ⟨(IsLocalization.algEquiv Q.primeCompl _ (Localization.AtPrime Q)).toRingEquiv⟩
+
 private lemma isRegularLocalRing_atPrime_of_isLocalization {B : Type u} (S : Type u) [CommRing B]
     [CommRing S] [IsRegularRing S] [Algebra B S] (M : Submonoid B) [IsLocalization M S]
     (P : Ideal B) [P.IsPrime] (hdisj : Disjoint (M : Set B) (P : Set B)) :
     IsRegularLocalRing (Localization.AtPrime P) :=
   let ⟨_, _, _, ⟨e⟩⟩ := IsLocalization.exists_ringEquiv_localization_atPrime M S P hdisj
   .of_ringEquiv e.symm
+
 private lemma isLocalization_powers_algebraMap_affineBlowup {R₀ : Type u} [CommRing R₀]
     (I₀ : Ideal R₀) (a : R₀) : IsLocalization
       (Submonoid.powers (algebraMap R₀ (I₀.affineBlowup a (Localization.Away a)) a))
@@ -110,6 +112,7 @@ private lemma exists_homogenized {r : ℕ} (i₀ : Fin r) (I : Ideal R) (g : Fin
     · simp only [map_mul, aeval_X, Subalgebra.coe_mul, hr, Polynomial.monomial_mul_monomial]
     · rw [map_mul, aeval_X, map_mul, ha, map_mul, aeval_X, pow_succ,
         ← algebraMap_mul_divBy (S := S) (g j.1) (g i₀)]; ring
+
 /-- *Generator reduction for affine blowup charts* $R[I / x_{i_0}]$. -/
 theorem affineBlowup_eq_adjoin_ne {d r : ℕ} (hr : r ≤ d) (x : Fin d → R) {I : Ideal R}
     (hI : I = Ideal.span (x '' {j : Fin d | (j : ℕ) < r})) (i₀ : Fin r)
@@ -126,6 +129,7 @@ theorem affineBlowup_eq_adjoin_ne {d r : ℕ} (hr : r ≤ d) (x : Fin d → R) {
     · exact Algebra.subset_adjoin ⟨⟨j, hj⟩, rfl⟩
   · rintro _ ⟨j, rfl⟩
     exact Algebra.subset_adjoin ⟨x (Fin.castLE hr j.1), ⟨Fin.castLE hr j.1, j.1.2, rfl⟩, rfl⟩
+
 /-- Canonical $(R / I)$-algebra structure on $B / (x_{i_0} B)$ for $B = R[I / x_{i_0}]$. -/
 noncomputable abbrev affineBlowupQuotientAlgebra {I : Ideal R} {a : R} (ha : a ∈ I) :
     Algebra (R ⧸ I) (I.affineBlowup a (Localization.Away a) ⧸
@@ -142,6 +146,7 @@ private lemma param_ne_zero {d : ℕ} {x : Fin d → R}
   have h1 := TauCeti.IsLocalRing.mem_maximalIdeal_of_sum_mul_mem_sq hx_span hx_rank hsum k
   simp only [↓reduceIte] at h1
   exact (maximalIdeal.isMaximal R).ne_top (Ideal.eq_top_of_isUnit_mem _ h1 isUnit_one)
+
 private lemma mvPolynomial_aeval_affineBlowup_bijective {d r : ℕ} (hr : r ≤ d)
     {x : Fin d → R} (hx_span : Ideal.span (Set.range x) = maximalIdeal R)
     (hx_rank : (maximalIdeal R).spanFinrank = d) {I : Ideal R}
@@ -251,6 +256,7 @@ private lemma mvPolynomial_aeval_affineBlowup_bijective {d r : ℕ} (hr : r ≤ 
     (mul_eq_zero.mp (eGr.injective (hprod_gr.trans (map_zero eGr).symm))).resolve_left
       (pow_ne_zero M (X_ne_zero i₀))
   rw [← hQ_dehom, hQbar, map_zero]
+
 /-- *Polynomial exceptional-divisor quotient* $(R / I)[U_j : j \ne i_0] \xrightarrow{\sim}
 B / (x_{i_0} B)$ for $B = R[I / x_{i_0}]$. -/
 noncomputable def mvPolynomialAlgEquivAffineBlowupQuotient {d r : ℕ} (hr : r ≤ d)
@@ -270,6 +276,7 @@ noncomputable def mvPolynomialAlgEquivAffineBlowupQuotient {d r : ℕ} (hr : r �
     Ideal.Quotient.mk J_B ⟨divBy (x (Fin.castLE hr j.1)) a, Ideal.divBy_mem_affineBlowup
       (by rw [hI]; exact Ideal.subset_span ⟨Fin.castLE hr j.1, j.1.2, rfl⟩)⟩)
     (mvPolynomial_aeval_affineBlowup_bijective hr hx_span hx_rank hI i₀)
+
 /-- `mvPolynomialAlgEquivAffineBlowupQuotient` sends `X j` to the quotient class of
 `x (Fin.castLE hr j.1) / x (Fin.castLE hr i₀)` in `B / (x_{i₀} B)`. -/
 theorem mvPolynomialAlgEquivAffineBlowupQuotient_X {d r : ℕ} (hr : r ≤ d)
@@ -286,6 +293,7 @@ theorem mvPolynomialAlgEquivAffineBlowupQuotient_X {d r : ℕ} (hr : r ≤ d)
         (by rw [hI]; exact Ideal.subset_span ⟨Fin.castLE hr j.1, j.1.2, rfl⟩)⟩ := by
   intro a B J_B _
   rw [mvPolynomialAlgEquivAffineBlowupQuotient, AlgEquiv.ofBijective_apply, aeval_X]
+
 /-- The inverse of `mvPolynomialAlgEquivAffineBlowupQuotient` sends the quotient class of
 `x (Fin.castLE hr j.1) / x (Fin.castLE hr i₀)` in `B / (x_{i₀} B)` back to `X j`. -/
 theorem mvPolynomialAlgEquivAffineBlowupQuotient_symm_mk {d r : ℕ} (hr : r ≤ d)
@@ -303,6 +311,7 @@ theorem mvPolynomialAlgEquivAffineBlowupQuotient_symm_mk {d r : ℕ} (hr : r ≤
   intro a B J_B _
   exact (mvPolynomialAlgEquivAffineBlowupQuotient hr hx_span hx_rank hI i₀).injective <| by
     rw [AlgEquiv.apply_symm_apply, mvPolynomialAlgEquivAffineBlowupQuotient_X]
+
 /-- *Regularity of affine blowup charts of regular parameter ideals* $R[I / x_{i_0}]$. -/
 theorem isRegularRing_affineBlowup_of_regularSystem {d r : ℕ} (hr : r ≤ d) {x : Fin d → R}
     (hx_span : Ideal.span (Set.range x) = maximalIdeal R)
@@ -420,6 +429,7 @@ private lemma exists_isLocalization_affineBlowup_atPrime {R₀ : Type u} [CommRi
         show algebraMap R₀ B₀ a ^ (m + k) * (algebraMap R₀ B₀ s.1 * b₂) =
           algebraMap R₀ B₀ (s.1 * (a ^ m * (a ^ k₁ * r₂))) by
           rw [pow_add, map_mul, map_mul, map_pow, ← hb₂']; ring, hs]
+
 private lemma isRegularRing_affineBlowup_atPrime {A : Type u} [CommRing A] [IsRegularLocalRing A]
     (J : Ideal A) [IsRegularLocalRing (A ⧸ J)] {a' : A} (ha' : a' ∈ J) :
     IsRegularRing (J.affineBlowup a' (Localization.Away a')) := by
@@ -457,6 +467,7 @@ private lemma isRegularRing_affineBlowup_atPrime {A : Type u} [CommRing A] [IsRe
       hpt_k ▸ (isRegularLocalRing_stalk_iff_of_isOpenImmersion ι_k pt_k).mpr inferInstance
     exact (isRegularLocalRing_stalk_Spec_iff (.of B_A) pt).mp
       ((isRegularLocalRing_stalk_iff_of_isOpenImmersion ι' pt).mp hstalk_proj)
+
 private lemma isRegularLocalRing_stalk_affine_blowup {X : Scheme.{u}} [IsRegular X]
     (I : X.IdealSheafData) [IsRegular I.subscheme] {U_open : X.Opens} (hU : IsAffineOpen U_open)
     (y : Proj (reesAlgebra.grade (I.ideal ⟨U_open, hU⟩))) :
@@ -524,6 +535,7 @@ private lemma isRegularLocalRing_stalk_affine_blowup {X : Scheme.{u}} [IsRegular
       ((isRegularLocalRing_stalk_Spec_iff (.of B₀) q).mpr
         (isRegularLocalRing_atPrime_of_isLocalization (Localization.Away a)
           (Submonoid.powers b₀) (PrimeSpectrum.asIdeal q) hdisj))
+
 /-- *Global blowup of a regular scheme along a regular closed subscheme.* If $X$ and
 $V(\mathcal{I})$ are regular schemes, then $\mathrm{Bl}_{\mathcal{I}}(X)$ is a regular scheme. -/
 theorem isRegular_blowup_of_isRegular_subscheme {X : Scheme.{u}} [IsRegular X]
@@ -535,12 +547,14 @@ theorem isRegular_blowup_of_isRegular_subscheme {X : Scheme.{u}} [IsRegular X]
   obtain ⟨y₀, rfl⟩ : y ∈ (I.blowupChart hU).opensRange := I.opensRange_blowupChart hU ▸ hyU
   exact (isRegularLocalRing_stalk_iff_of_isOpenImmersion (I.blowupChart hU) y₀).mpr
     (isRegularLocalRing_stalk_affine_blowup I hU y₀)
+
 /-- If $X$ is regular and $X \setminus V(\mathcal{I})$ is dense, $\pi_{\mathcal{I}}$ is a
 modification. -/
 theorem isModification_blowupToBase_of_isRegular_subscheme {X : Scheme.{u}} [IsRegular X]
     (I : X.IdealSheafData) (hI : Dense (I.support.compl : Set X)) :
     TauCeti.AlgebraicGeometry.IsModification I.blowupToBase :=
   I.isModification_blowupToBase_of_isLocallyNoetherian hI
+
 /-- *Principalization by blowing up a regular closed subscheme* with dense complement. -/
 theorem isPrincipalization_blowupToBase_of_isRegular_subscheme {X : Scheme.{u}} [IsRegular X]
     (I : X.IdealSheafData) [IsRegular I.subscheme] (hI : Dense (I.support.compl : Set X)) :
@@ -554,15 +568,20 @@ end AlgebraicGeometry.Scheme.IdealSheafData
 namespace AlgebraicGeometry
 /-- The prime ideal $(X) \subset \mathbb{Q}[X]$ of the origin on $\mathbb{A}^1_{\mathbb{Q}}$. -/
 @[expose] noncomputable def ratPolyOriginPrime : Ideal ℚ[X] := Ideal.span {Polynomial.X}
+
 /-- Definitional unfolding of `ratPolyOriginPrime` as `Ideal.span {Polynomial.X}`. -/
 theorem ratPolyOriginPrime_def : ratPolyOriginPrime = Ideal.span {Polynomial.X} := rfl
+
 /-- $(X) \subset \mathbb{Q}[X]$ is a prime ideal. -/
 instance instIsPrimeRatPolyOriginPrime : ratPolyOriginPrime.IsPrime :=
   (Ideal.span_singleton_prime (Polynomial.X_ne_zero (R := ℚ))).mpr Polynomial.prime_X
+
 /-- The one-dimensional regular local ring $\mathbb{Q}[X]_{(X)}$. -/
 abbrev ratPolyLocX : Type := Localization.AtPrime ratPolyOriginPrime
+
 /-- $\mathbb{Q}[X]_{(X)}$ is a regular local ring. -/
 scoped instance instIsRegularLocalRingRatPolyLocX : IsRegularLocalRing ratPolyLocX := inferInstance
+
 /-- $\mathbb{Q}[X]_{(X)}$ has embedding dimension $1$. -/
 @[simp, grind =] theorem spanFinrank_maximalIdeal_ratPolyLocX :
     (maximalIdeal ratPolyLocX).spanFinrank = 1 := by
@@ -586,6 +605,7 @@ scoped instance instIsRegularLocalRingRatPolyLocX : IsRegularLocalRing ratPolyLo
         (maximalIdeal ratPolyLocX).fg_of_isNoetherianRing 0).mp h0.le
       simpa using hx.symm
   omega
+
 /-- The tangent cone algebra of $\mathbb{Q}[X]_{(X)}$ is a one-variable polynomial algebra over its
 residue field. -/
 theorem exists_tangentConeAlgEquiv_ratPolyLocX : Nontrivial ratPolyLocX ∧
@@ -595,15 +615,19 @@ theorem exists_tangentConeAlgEquiv_ratPolyLocX : Nontrivial ratPolyLocX ∧
     (maximalIdeal ratPolyLocX).fg_of_isNoetherianRing 1).mp spanFinrank_maximalIdeal_ratPolyLocX.le
   exact ⟨inferInstance, ⟨IsRegularLocalRing.tangentConeAlgEquivMvPolynomial hx_span
     spanFinrank_maximalIdeal_ratPolyLocX⟩⟩
+
 /-- Multiplicativity of `Ideal.localOrder` on $\mathbb{Q}[X]_{(X)}$. -/
 theorem localOrder_mul_ratPolyLocX (J₁ J₂ : Ideal ratPolyLocX) :
     (J₁ * J₂).localOrder = J₁.localOrder + J₂.localOrder :=
   IsRegularLocalRing.localOrder_mul J₁ J₂
+
 /-- The square-zero element $\varepsilon := \mathrm{inr}(1) \in
 \mathbb{Q}[\varepsilon]/(\varepsilon^2)$. -/
 @[expose] def dualNumberEpsRat : TrivSqZeroExt ℚ ℚ := TrivSqZeroExt.inr 1
+
 /-- Definitional unfolding of `dualNumberEpsRat` as `TrivSqZeroExt.inr 1`. -/
 theorem dualNumberEpsRat_def : dualNumberEpsRat = TrivSqZeroExt.inr 1 := rfl
+
 /-- On $\mathbb{Q}[\varepsilon]/(\varepsilon^2)$, $(\varepsilon)$ has local order $1$. -/
 @[simp, grind =] theorem localOrder_dualNumberEpsRat :
     (Ideal.span {dualNumberEpsRat}).localOrder = 1 := by
@@ -621,11 +645,13 @@ theorem dualNumberEpsRat_def : dualNumberEpsRat = TrivSqZeroExt.inr 1 := rfl
   rw [Ideal.natCast_le_localOrder_iff, hsq, le_bot_iff, Ideal.span_singleton_eq_bot,
     dualNumberEpsRat_def] at h2
   exact one_ne_zero (by simpa using congrArg TrivSqZeroExt.snd h2 : (1 : ℚ) = 0)
+
 /-- On $\mathbb{Q}[\varepsilon]/(\varepsilon^2)$, $(\varepsilon^2) = 0$ has local order $\top$. -/
 @[simp, grind =] theorem localOrder_sq_dualNumberEpsRat :
     (Ideal.span {dualNumberEpsRat * dualNumberEpsRat}).localOrder = ⊤ := by
   rw [dualNumberEpsRat_def, TrivSqZeroExt.inr_mul_inr, Ideal.span_singleton_zero,
     Ideal.localOrder_bot]
+
 /-- Witness that `[IsRegularLocalRing R]` is necessary in `localOrder_span_singleton_mul`. -/
 theorem dualNumberLocalOrder_not_mul : Nontrivial (TrivSqZeroExt ℚ ℚ) ∧
       (Ideal.span {dualNumberEpsRat * dualNumberEpsRat}).localOrder ≠
@@ -633,6 +659,7 @@ theorem dualNumberLocalOrder_not_mul : Nontrivial (TrivSqZeroExt ℚ ℚ) ∧
           (Ideal.span {dualNumberEpsRat}).localOrder := by
   refine ⟨inferInstance, ?_⟩
   rw [localOrder_sq_dualNumberEpsRat, localOrder_dualNumberEpsRat]; decide
+
 /-- The ideal sheaf of $V(X_0, X_1)$ in $\mathbb{A}^2_{\mathbb{Q}} =
 \mathrm{Spec}\,\mathbb{Q}[X_0, X_1]$. -/
 @[expose] noncomputable def affinePlaneOriginIdealSheaf :
@@ -640,17 +667,20 @@ theorem dualNumberLocalOrder_not_mul : Nontrivial (TrivSqZeroExt ℚ ℚ) ∧
   Scheme.IdealSheafData.ofIdealTop
     ((Ideal.span {X 0, X 1} : Ideal (MvPolynomial (Fin 2) ℚ)).map
       (Scheme.ΓSpecIso (.of (MvPolynomial (Fin 2) ℚ))).inv.hom)
+
 /-- Definitional unfolding of `affinePlaneOriginIdealSheaf`. -/
 theorem affinePlaneOriginIdealSheaf_def :
     affinePlaneOriginIdealSheaf = Scheme.IdealSheafData.ofIdealTop
       ((Ideal.span {X 0, X 1} : Ideal (MvPolynomial (Fin 2) ℚ)).map
         (Scheme.ΓSpecIso (.of (MvPolynomial (Fin 2) ℚ))).inv.hom) := rfl
+
 private lemma ker_constantCoeff_fin2_rat :
     RingHom.ker (constantCoeff : MvPolynomial (Fin 2) ℚ →+* ℚ) = Ideal.span {X 0, X 1} := by
   rw [ker_constantCoeff, idealOfVars]
   congr 1; ext f; simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
   exact ⟨fun ⟨i, hi⟩ ↦ by fin_cases i <;> [exact Or.inl hi.symm; exact Or.inr hi.symm],
     by rintro (rfl | rfl) <;> [exact ⟨0, rfl⟩; exact ⟨1, rfl⟩]⟩
+
 /-- The closed subscheme $V(X_0, X_1) \subseteq \mathbb{A}^2_{\mathbb{Q}}$ is a regular scheme. -/
 scoped instance isRegular_subscheme_affinePlaneOriginIdealSheaf :
     IsRegular affinePlaneOriginIdealSheaf.subscheme := by
@@ -661,10 +691,12 @@ scoped instance isRegular_subscheme_affinePlaneOriginIdealSheaf :
   have hker : f.ker = affinePlaneOriginIdealSheaf := by
     rw [Scheme.Hom.ker_Spec_map, CommRingCat.hom_ofHom, ker_constantCoeff_fin2_rat]; rfl
   exact hker ▸ .of_isOpenImmersion (inv f.toImage)
+
 /-- Blowing up $\mathbb{A}^2_{\mathbb{Q}}$ along $V(X_0, X_1)$ produces a regular scheme. -/
 scoped instance isRegular_blowup_affinePlaneOriginIdealSheaf :
     IsRegular affinePlaneOriginIdealSheaf.blowup :=
   affinePlaneOriginIdealSheaf.isRegular_blowup_of_isRegular_subscheme
+
 private lemma dense_compl_support_affinePlaneOriginIdealSheaf :
     Dense (affinePlaneOriginIdealSheaf.support.compl :
       Set (Spec (.of (MvPolynomial (Fin 2) ℚ)))) := by
@@ -679,18 +711,21 @@ private lemma dense_compl_support_affinePlaneOriginIdealSheaf :
     exact Ideal.mem_map_of_mem _ (Ideal.subset_span (Set.mem_insert _ _))
   have hnb := (X2.mem_zeroLocus_iff _ (⊥ : PrimeSpectrum R2)).mp hzero _ hX0
   rw [basicOpen_eq_of_affine] at hnb; exact hnb (X_ne_zero 0)
+
 /-- $\mathrm{Bl}_{(X_0, X_1)}(\mathbb{A}^2_{\mathbb{Q}}) \to \mathbb{A}^2_{\mathbb{Q}}$ is a
 modification. -/
 theorem isModification_blowupToBase_affinePlaneOriginIdealSheaf :
     TauCeti.AlgebraicGeometry.IsModification affinePlaneOriginIdealSheaf.blowupToBase :=
   affinePlaneOriginIdealSheaf.isModification_blowupToBase_of_isRegular_subscheme
     dense_compl_support_affinePlaneOriginIdealSheaf
+
 /-- $\mathrm{Bl}_{(X_0, X_1)}(\mathbb{A}^2_{\mathbb{Q}}) \to \mathbb{A}^2_{\mathbb{Q}}$ is a
 principalization of $(X_0, X_1)$. -/
 theorem isPrincipalization_blowupToBase_affinePlaneOriginIdealSheaf :
     IsPrincipalization affinePlaneOriginIdealSheaf affinePlaneOriginIdealSheaf.blowupToBase :=
   affinePlaneOriginIdealSheaf.isPrincipalization_blowupToBase_of_isRegular_subscheme
     dense_compl_support_affinePlaneOriginIdealSheaf
+
 /-- $\mathrm{Bl}_{(X_0, X_1)}(\mathbb{A}^2_{\mathbb{Q}}) \to \mathbb{A}^2_{\mathbb{Q}}$ is not an
 isomorphism of schemes. -/
 theorem not_isIso_blowupToBase_affinePlaneOriginIdealSheaf :

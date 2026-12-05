@@ -334,6 +334,7 @@ theorem localSchurForm_self_eq_zero_iff {G : NestedGrid2D} {I : Fin G.coarseN1}
 /-! ### 2. Local Generalized Mixed Eigenproblem on Coarse Block $K_{I,J}$ -/
 
 private abbrev LocalIdx (G : NestedGrid2D) : Type := Fin G.subN1 × Fin G.subN2
+
 private abbrev LocalEucl (G : NestedGrid2D) : Type := EuclideanSpace ℝ (LocalIdx G)
 
 private lemma fineColIdx_coarseColOfFine (G : NestedGrid2D) (i : Fin G.fineN1) :

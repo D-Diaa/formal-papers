@@ -366,15 +366,18 @@ end TwoThreeCordial
 section Witnesses
 
 private def dirArcFinTwo : Digraph (Fin 2) where Adj u v := u = 0 ∧ v = 1
+
 private instance : DecidableRel dirArcFinTwo.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u = 0 ∧ v = 1))
 
 private def transTourFinFour : Digraph (Fin 4) where Adj u v := u < v
+
 private instance : DecidableRel transTourFinFour.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u < v))
 
 private def nonCordialTourFinFour : Digraph (Fin 4) where
   Adj u v := (u = 0 ∧ v ≠ 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 1)
+
 private instance : DecidableRel nonCordialTourFinFour.Adj :=
   fun u v ↦ inferInstanceAs (Decidable
     ((u = 0 ∧ v ≠ 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 1)))

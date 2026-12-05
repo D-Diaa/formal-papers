@@ -91,6 +91,7 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 /-- The `i`-th weak partial derivative `∂_i : W^{2,2}(Ω) →L[ℝ] W^{1,2}(Ω)` on `Ω`. -/
 def w22PartialDerivL (i : Fin d) : Wkp volume Ω 2 2 →L[ℝ] W1p volume Ω 2 :=
   wkpLineDerivL (Ω := Ω) 1 (EuclideanSpace.single i (1 : ℝ))
+
 theorem w22PartialDerivL_def (i : Fin d) :
     w22PartialDerivL (Ω := Ω) i = wkpLineDerivL (Ω := Ω) 1 (EuclideanSpace.single i (1 : ℝ)) := by
   rfl
@@ -148,10 +149,12 @@ def constW22 (hfin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤) (c : 
     rw [Wkp.iteratedGradient_zero (constW1p hfin c : Wkp volume Ω 2 1), gradient_constW1p]
     exact (hasWeakFDerivOn_zero.congr_ae (Lp.coeFn_zero _ 2 _).symm).congr_ae_deriv
       (Lp.coeFn_zero _ 2 _).symm
+
 @[simp, grind =]
 theorem lowerOrder_constW22 (hfin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤) (c : ℝ) :
     Wkp.lowerOrder 1 (constW22 hfin c) = constW1p hfin c :=
   Wkp.lowerOrder_mk 0 (constW1p hfin c : Wkp volume Ω 2 1) 0 _
+
 @[simp, grind =]
 theorem iteratedGradient_constW22 (hfin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤)
     (c : ℝ) : Wkp.iteratedGradient 1 (constW22 hfin c) = 0 :=
@@ -191,9 +194,11 @@ variable {Ω₂ : Opens (EuclideanSpace ℝ (Fin 2))}
 theorem sobolevCurl2DL_def (ψ : Wkp volume Ω₂ 2 2) :
     sobolevCurl2DL ψ = WithLp.toLp 2 ![w22PartialDerivL 1 ψ, -w22PartialDerivL 0 ψ] :=
   piLp2_ext (by rfl) (by rfl)
+
 @[simp, grind =]
 theorem sobolevCurl2DL_apply_zero (ψ : Wkp volume Ω₂ 2 2) :
     sobolevCurl2DL ψ 0 = w22PartialDerivL 1 ψ := by rfl
+
 @[simp, grind =]
 theorem sobolevCurl2DL_apply_one (ψ : Wkp volume Ω₂ 2 2) :
     sobolevCurl2DL ψ 1 = -w22PartialDerivL 0 ψ := by rfl
@@ -204,10 +209,12 @@ theorem sobolevDivL_sobolevCurl2DL (ψ : Wkp volume Ω₂ 2 2) :
     sobolevDivL (sobolevCurl2DL ψ) = 0 := by
   rw [sobolevDivL_apply, Fin.sum_univ_two, sobolevCurl2DL_apply_zero, sobolevCurl2DL_apply_one,
     map_neg, w1pPartialDerivL_w22PartialDerivL_comm 0 1 ψ, add_neg_cancel]
+
 /-- Operator-level 2D continuous Stokes cochain identity: `div ∘ curl₂D = 0`. -/
 theorem sobolevDivL_comp_sobolevCurl2DL :
     (sobolevDivL (Ω := Ω₂)).comp (sobolevCurl2DL (Ω := Ω₂)) = 0 :=
   ContinuousLinearMap.ext sobolevDivL_sobolevCurl2DL
+
 /-- The range of `sobolevCurl2DL` is contained in the kernel of `sobolevDivL`. -/
 theorem range_sobolevCurl2DL_le_ker_sobolevDivL :
     (sobolevCurl2DL (Ω := Ω₂)).range ≤ (sobolevDivL (Ω := Ω₂)).ker := by
@@ -222,10 +229,12 @@ theorem mem_ker_sobolevCurl2DL_of_value_ae_eq_const {ψ : Wkp volume Ω₂ 2 2} 
   · rw [sobolevCurl2DL_apply_zero]; exact w22PartialDerivL_eq_zero_of_value_ae_eq_const 1 hψ
   · rw [sobolevCurl2DL_apply_one]; change -w22PartialDerivL 0 ψ = 0
     rw [w22PartialDerivL_eq_zero_of_value_ae_eq_const 0 hψ, neg_zero]
+
 /-- The 2D weak curl vanishes on constant `W^{2,2}(Ω₂)` functions. -/
 theorem sobolevCurl2DL_constW22 (hfin : volume (Ω₂ : Set (EuclideanSpace ℝ (Fin 2))) < ⊤)
     (c : ℝ) : sobolevCurl2DL (constW22 hfin c) = 0 :=
   mem_ker_sobolevCurl2DL_of_value_ae_eq_const (value_constW22_ae hfin c)
+
 /-- Constant `W^{2,2}(Ω₂)` functions on finite-measure `Ω₂` lie in `(sobolevCurl2DL).ker`. -/
 theorem constW22_mem_ker_sobolevCurl2DL
     (hfin : volume (Ω₂ : Set (EuclideanSpace ℝ (Fin 2))) < ⊤) (c : ℝ) :
@@ -247,17 +256,21 @@ def sobolevCurlL : SobolevH1Vec Ω →L[ℝ]
   piLpMkL ![(w1pPartialDerivL 1).comp (pr 2) - (w1pPartialDerivL 2).comp (pr 1),
     (w1pPartialDerivL 2).comp (pr 0) - (w1pPartialDerivL 0).comp (pr 2),
     (w1pPartialDerivL 0).comp (pr 1) - (w1pPartialDerivL 1).comp (pr 0)]
+
 theorem sobolevCurlL_def (v : SobolevH1Vec Ω) :
     sobolevCurlL v = WithLp.toLp 2 ![w1pPartialDerivL 1 (v 2) - w1pPartialDerivL 2 (v 1),
       w1pPartialDerivL 2 (v 0) - w1pPartialDerivL 0 (v 2),
       w1pPartialDerivL 0 (v 1) - w1pPartialDerivL 1 (v 0)] :=
   piLp3_ext (by rfl) (by rfl) (by rfl)
+
 @[simp, grind =]
 theorem sobolevCurlL_apply_zero (v : SobolevH1Vec Ω) :
     sobolevCurlL v 0 = w1pPartialDerivL 1 (v 2) - w1pPartialDerivL 2 (v 1) := by rfl
+
 @[simp, grind =]
 theorem sobolevCurlL_apply_one (v : SobolevH1Vec Ω) :
     sobolevCurlL v 1 = w1pPartialDerivL 2 (v 0) - w1pPartialDerivL 0 (v 2) := by rfl
+
 @[simp, grind =]
 theorem sobolevCurlL_apply_two (v : SobolevH1Vec Ω) :
     sobolevCurlL v 2 = w1pPartialDerivL 0 (v 1) - w1pPartialDerivL 1 (v 0) := by rfl
@@ -276,11 +289,13 @@ def sobolevH1CurlSubmodule (Ω : Opens (EuclideanSpace ℝ (Fin 3))) :
     Submodule ℝ (WithLp 2 (SobolevH1Vec Ω × SobolevH1Vec Ω)) :=
   ((sobolevCurlL (Ω := Ω)).comp (WithLp.fstL 2 ℝ (SobolevH1Vec Ω) (SobolevH1Vec Ω)) -
     (sobolevH1VecValueL (Ω := Ω)).comp (WithLp.sndL 2 ℝ (SobolevH1Vec Ω) (SobolevH1Vec Ω))).ker
+
 theorem sobolevH1CurlSubmodule_def (Ω : Opens (EuclideanSpace ℝ (Fin 3))) :
     sobolevH1CurlSubmodule Ω =
       ((sobolevCurlL (Ω := Ω)).comp (WithLp.fstL 2 ℝ (SobolevH1Vec Ω) (SobolevH1Vec Ω)) -
         (sobolevH1VecValueL (Ω := Ω)).comp
           (WithLp.sndL 2 ℝ (SobolevH1Vec Ω) (SobolevH1Vec Ω))).ker := by rfl
+
 @[simp, grind =]
 theorem mem_sobolevH1CurlSubmodule_iff (p : WithLp 2 (SobolevH1Vec Ω × SobolevH1Vec Ω)) :
     p ∈ sobolevH1CurlSubmodule Ω ↔ sobolevCurlL p.fst = sobolevH1VecValueL p.snd := by
@@ -304,10 +319,13 @@ abbrev SobolevH1Curl (Ω : Opens (EuclideanSpace ℝ (Fin 3))) : Type :=
 /-- Continuous linear field projection `H¹(curl, Ω) →L[ℝ] H¹(Ω; ℝ³)` sending `u` to `u.1.fst`. -/
 def sobolevH1CurlValL : SobolevH1Curl Ω →L[ℝ] SobolevH1Vec Ω :=
   (WithLp.fstL 2 ℝ (SobolevH1Vec Ω) (SobolevH1Vec Ω)).comp (sobolevH1CurlSubmodule Ω).subtypeL
+
 theorem sobolevH1CurlValL_def :
     sobolevH1CurlValL (Ω := Ω) = (WithLp.fstL 2 ℝ (SobolevH1Vec Ω) (SobolevH1Vec Ω)).comp
       (sobolevH1CurlSubmodule Ω).subtypeL := by rfl
+
 theorem sobolevH1CurlValL_apply (u : SobolevH1Curl Ω) : sobolevH1CurlValL u = u.1.fst := by rfl
+
 @[simp, grind =]
 theorem sobolevH1CurlValL_mk (v w : SobolevH1Vec Ω)
     (h : WithLp.toLp 2 (v, w) ∈ sobolevH1CurlSubmodule Ω) :
@@ -316,10 +334,13 @@ theorem sobolevH1CurlValL_mk (v w : SobolevH1Vec Ω)
 /-- Continuous linear `H¹`-valued curl `H¹(curl, Ω) →L[ℝ] H¹(Ω; ℝ³)` sending `u` to `u.1.snd`. -/
 def sobolevH1CurlOpL : SobolevH1Curl Ω →L[ℝ] SobolevH1Vec Ω :=
   (WithLp.sndL 2 ℝ (SobolevH1Vec Ω) (SobolevH1Vec Ω)).comp (sobolevH1CurlSubmodule Ω).subtypeL
+
 theorem sobolevH1CurlOpL_def :
     sobolevH1CurlOpL (Ω := Ω) = (WithLp.sndL 2 ℝ (SobolevH1Vec Ω) (SobolevH1Vec Ω)).comp
       (sobolevH1CurlSubmodule Ω).subtypeL := by rfl
+
 theorem sobolevH1CurlOpL_apply (u : SobolevH1Curl Ω) : sobolevH1CurlOpL u = u.1.snd := by rfl
+
 @[simp, grind =]
 theorem sobolevH1CurlOpL_mk (v w : SobolevH1Vec Ω)
     (h : WithLp.toLp 2 (v, w) ∈ sobolevH1CurlSubmodule Ω) :
@@ -384,6 +405,7 @@ def sobolevGradH2L : Wkp volume Ω 2 2 →L[ℝ] SobolevH1Curl Ω :=
   ((withLpProdInlL (SobolevH1Vec Ω) (SobolevH1Vec Ω)).comp
     (piLpMkL fun i : Fin 3 ↦ w22PartialDerivL (Ω := Ω) i)).codRestrict
     (sobolevH1CurlSubmodule Ω) gradH2_mem_sobolevH1CurlSubmodule
+
 theorem sobolevGradH2L_def (φ : Wkp volume Ω 2 2) :
     (sobolevGradH2L φ : WithLp 2 (SobolevH1Vec Ω × SobolevH1Vec Ω)) =
       WithLp.toLp 2
@@ -396,6 +418,7 @@ theorem sobolevH1CurlValL_sobolevGradH2L (φ : Wkp volume Ω 2 2) :
     sobolevH1CurlValL (sobolevGradH2L φ) =
       WithLp.toLp 2 ![w22PartialDerivL 0 φ, w22PartialDerivL 1 φ, w22PartialDerivL 2 φ] := by
   rw [sobolevH1CurlValL_apply, sobolevGradH2L_def]; rfl
+
 @[simp, grind =]
 theorem sobolevH1CurlValL_sobolevGradH2L_apply (φ : Wkp volume Ω 2 2) (i : Fin 3) :
     sobolevH1CurlValL (sobolevGradH2L φ) i = w22PartialDerivL i φ := by
@@ -428,12 +451,14 @@ private theorem integral_testFunction_w1pPartialDerivL {d : ℕ}
       -∫ x, ((∂_{EuclideanSpace.single i (1 : ℝ)} φ : 𝓓(U, ℝ)) : _ → ℝ) x • W1p.value z x := by
   have h := (hasWeakLineDerivOn_w1pPartialDerivL i z).integral_lineDeriv_smul_eq_neg_integral_smul φ
   simp only [TestFunction.lineDerivOp_apply] at h ⊢; linarith
+
 private theorem setIntegral_testFunction_eq_integral {d : ℕ}
     {U : Opens (EuclideanSpace ℝ (Fin d))} (ψ : 𝓓(U, ℝ)) (h : EuclideanSpace ℝ (Fin d) → ℝ) :
     ∫ x in (U : Set (EuclideanSpace ℝ (Fin d))), (ψ : _ → ℝ) x • h x =
       ∫ x, (ψ : _ → ℝ) x • h x :=
   setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
     rw [image_eq_zero_of_notMem_tsupport fun hm ↦ hx (ψ.tsupport_subset hm), zero_smul]
+
 private theorem integral_testFunction_lp_sub {d : ℕ} {U : Opens (EuclideanSpace ℝ (Fin d))}
     (ψ : 𝓓(U, ℝ)) (f g : Lp ℝ 2 (volume.restrict (U : Set (EuclideanSpace ℝ (Fin d))))) :
     ∫ x, (ψ : _ → ℝ) x • ((f - g : Lp ℝ 2 _) : _ → ℝ) x =
@@ -444,6 +469,7 @@ private theorem integral_testFunction_lp_sub {d : ℕ} {U : Opens (EuclideanSpac
       ((ψ.integrable_smul (Lp.locallyIntegrableOn g Fact.out)).integrableOn)]
   exact integral_congr_ae ((Lp.coeFn_sub f g).mono fun _ hx ↦ by
     dsimp only; rw [hx, Pi.sub_apply, smul_sub])
+
 private theorem integral_testFunction_lp_sum3 {U : Opens (EuclideanSpace ℝ (Fin 3))}
     (ψ : 𝓓(U, ℝ)) (f : Fin 3 → Lp ℝ 2 (volume.restrict (U : Set (EuclideanSpace ℝ (Fin 3))))) :
     ∫ x, (ψ : _ → ℝ) x • ((∑ i : Fin 3, f i : Lp ℝ 2 _) : _ → ℝ) x =
@@ -454,6 +480,7 @@ private theorem integral_testFunction_lp_sum3 {U : Opens (EuclideanSpace ℝ (Fi
     fun i _ ↦ (ψ.integrable_smul (Lp.locallyIntegrableOn (f i) Fact.out)).integrableOn]
   exact integral_congr_ae ((Lp.coeFn_fun_finsetSum Finset.univ f).mono fun _ hx ↦ by
     dsimp only; rw [hx, Finset.smul_sum])
+
 private theorem integral_testFunction_w1pPartialDerivL_diff {U : Opens (EuclideanSpace ℝ (Fin 3))}
     (a b c : Fin 3) (w_a v_c v_b : W1p volume U 2)
     (hw : W1p.value w_a = w1pPartialDerivL b v_c - w1pPartialDerivL c v_b) (φ : 𝓓(U, ℝ)) :
@@ -518,8 +545,10 @@ section UnitBallWitnesses
 /-- The open Euclidean unit ball `Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1` as an `Opens`. -/
 def unitBallOpens3 : Opens (EuclideanSpace ℝ (Fin 3)) :=
   ⟨Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1, Metric.isOpen_ball⟩
+
 theorem unitBallOpens3_def :
     unitBallOpens3 = ⟨Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1, Metric.isOpen_ball⟩ := by rfl
+
 @[simp, grind =]
 theorem coe_unitBallOpens3 :
     (unitBallOpens3 : Set (EuclideanSpace ℝ (Fin 3))) =
@@ -539,6 +568,7 @@ def coordW1p {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) (j : Fin d) : W1p volume Ω 2 :=
   (W1p.exists_value_gradient_ae_eq_continuousLinearMap (mu := volume) (p := 2) hΩ
     (innerSL ℝ (EuclideanSpace.single j (1 : ℝ)))).choose
+
 theorem coordW1p_def {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) (j : Fin d) :
     coordW1p hΩ j = (W1p.exists_value_gradient_ae_eq_continuousLinearMap (mu := volume) (p := 2) hΩ
@@ -580,6 +610,7 @@ private theorem value_constW1p_zero {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (F
     W1p.value (constW1p hfin 0) = 0 := by
   apply Lp.ext
   filter_upwards [value_constW1p_ae hfin 0, Lp.coeFn_zero ℝ 2 _] with x h1 h2; rw [h1, h2]; rfl
+
 private theorem value_constW1p_add {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hfin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤) (a b : ℝ) :
     W1p.value (constW1p hfin a) + W1p.value (constW1p hfin b) =
@@ -593,6 +624,7 @@ private theorem value_constW1p_add {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fi
 /-- Linear rigid-rotation vector field `x ↦ (-x₁, x₀, 0)` in `SobolevH1Vec unitBallOpens3`. -/
 def rotationSobolevH1Vec : SobolevH1Vec unitBallOpens3 :=
   WithLp.toLp 2 ![-coordW1p isBounded_unitBallOpens3 1, coordW1p isBounded_unitBallOpens3 0, 0]
+
 theorem rotationSobolevH1Vec_def :
     rotationSobolevH1Vec = WithLp.toLp 2 ![
       -coordW1p isBounded_unitBallOpens3 1, coordW1p isBounded_unitBallOpens3 0, 0] := by rfl
@@ -600,9 +632,11 @@ theorem rotationSobolevH1Vec_def :
 private theorem rotation_apply_zero :
     rotationSobolevH1Vec 0 = -coordW1p isBounded_unitBallOpens3 1 := by
   rw [rotationSobolevH1Vec_def]; rfl
+
 private theorem rotation_apply_one :
     rotationSobolevH1Vec 1 = coordW1p isBounded_unitBallOpens3 0 := by
   rw [rotationSobolevH1Vec_def]; rfl
+
 private theorem rotation_apply_two : rotationSobolevH1Vec 2 = 0 := by
   rw [rotationSobolevH1Vec_def]; rfl
 
@@ -630,6 +664,7 @@ private theorem sobolevCurlL_rotation_zero :
   rw [sobolevCurlL_apply_zero, sobolevH1VecValueL_apply, constW1pVec_apply, rotation_apply_two,
     rotation_apply_one, hs0, ContinuousLinearMap.map_zero, w1pPartialDerivL_coordW1p]
   simp [value_constW1p_zero]
+
 private theorem sobolevCurlL_rotation_one :
     sobolevCurlL rotationSobolevH1Vec 1 = sobolevH1VecValueL
       (constW1pVec volume_unitBallOpens3_lt_top (EuclideanSpace.single (2 : Fin 3) (2 : ℝ))) 1 := by
@@ -637,6 +672,7 @@ private theorem sobolevCurlL_rotation_one :
   rw [sobolevCurlL_apply_one, sobolevH1VecValueL_apply, constW1pVec_apply, rotation_apply_zero,
     rotation_apply_two, hs1, ContinuousLinearMap.map_neg, ContinuousLinearMap.map_zero,
     w1pPartialDerivL_coordW1p]; simp [value_constW1p_zero]
+
 private theorem sobolevCurlL_rotation_two :
     sobolevCurlL rotationSobolevH1Vec 2 = sobolevH1VecValueL
       (constW1pVec volume_unitBallOpens3_lt_top (EuclideanSpace.single (2 : Fin 3) (2 : ℝ))) 2 := by
@@ -660,16 +696,19 @@ def rotationSobolevH1Curl : SobolevH1Curl unitBallOpens3 :=
   ⟨WithLp.toLp 2 (rotationSobolevH1Vec,
     constW1pVec volume_unitBallOpens3_lt_top (EuclideanSpace.single (2 : Fin 3) (2 : ℝ))),
     (mem_sobolevH1CurlSubmodule_iff _).mpr sobolevCurlL_rotationSobolevH1Vec⟩
+
 theorem rotationSobolevH1Curl_def :
     (rotationSobolevH1Curl : WithLp 2
       (SobolevH1Vec unitBallOpens3 × SobolevH1Vec unitBallOpens3)) =
       WithLp.toLp 2 (rotationSobolevH1Vec,
         constW1pVec volume_unitBallOpens3_lt_top (EuclideanSpace.single (2 : Fin 3) (2 : ℝ))) := by
   rfl
+
 @[simp]
 theorem sobolevH1CurlValL_rotationSobolevH1Curl :
     sobolevH1CurlValL rotationSobolevH1Curl = rotationSobolevH1Vec := by
   rw [sobolevH1CurlValL_apply, rotationSobolevH1Curl_def]; rfl
+
 @[simp]
 theorem sobolevH1CurlOpL_rotationSobolevH1Curl :
     sobolevH1CurlOpL rotationSobolevH1Curl =
@@ -713,6 +752,7 @@ instance instNontrivialSobolevH1CurlUnitBall : Nontrivial (SobolevH1Curl unitBal
 def dilationSobolevH1Vec : SobolevH1Vec unitBallOpens3 :=
   WithLp.toLp 2 ![coordW1p isBounded_unitBallOpens3 0, coordW1p isBounded_unitBallOpens3 1,
     coordW1p isBounded_unitBallOpens3 2]
+
 theorem dilationSobolevH1Vec_def :
     dilationSobolevH1Vec = WithLp.toLp 2 ![coordW1p isBounded_unitBallOpens3 0,
       coordW1p isBounded_unitBallOpens3 1, coordW1p isBounded_unitBallOpens3 2] := by rfl
@@ -745,6 +785,7 @@ theorem sobolevDivL_dilationSobolevH1Vec :
     simp only [↓reduceIte]; rw [value_constW1p_add, value_constW1p_add]; norm_num
   refine ⟨heq, fun h0 ↦ constW1p_unitBallOpens3_ne_zero (by norm_num : (3 : ℝ) ≠ 0) ?_⟩
   exact W1p.ext_value (by rw [← heq, h0, ← W1p.valueL_apply, map_zero])
+
 /-- **Negative witness on `Metric.ball 0 1`**: the linear dilation field `(x₀, x₁, x₂)` in
 `SobolevH1Vec unitBallOpens3` has divergence `3 ≠ 0`, hence lies outside
 `Set.range sobolevH1CurlOpL`. -/

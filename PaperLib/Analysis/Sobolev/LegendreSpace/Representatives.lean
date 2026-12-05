@@ -199,7 +199,9 @@ private lemma repOn_agree {k : ℕ} (j : Fin (k + 1)) {a₁ b₁ a₂ b₂ : ℝ
       (Ioo_subset_Ioo (min_le_right _ _) (le_max_right _ _))]; rfl
 
 private def legLeft (n : ℕ) : ℝ := -(1 - 1 / ((n : ℝ) + 2))
+
 private def legRight (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
+
 private def legIndex (ζ : ℝ) : ℕ := Nat.floor (1 / (1 - |ζ|))
 
 private lemma legLeft_lt_legRight (n : ℕ) : legLeft n < legRight n := by

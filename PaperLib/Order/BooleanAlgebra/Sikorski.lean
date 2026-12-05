@@ -64,14 +64,18 @@ namespace Regular
 /-- Arbitrary infimum on `Heyting.Regular α` in a frame, given directly by `sInf` in `α`. -/
 instance instInfSet : InfSet (Regular α) where
   sInf S := ⟨sInf ((↑) '' S), isRegular_sInf (by rintro _ ⟨x, -, rfl⟩; exact x.prop)⟩
+
 /-- Arbitrary supremum on `Heyting.Regular α` in a frame via `toRegular (sSup ((↑) '' S))`. -/
 instance instSupSet : SupSet (Regular α) where sSup S := toRegular (sSup ((↑) '' S))
+
 /-- Coercion of `sInf S` in `Heyting.Regular α` agrees with `sInf` in the ambient frame `α`. -/
 @[simp, norm_cast, grind =] theorem coe_sInf (S : Set (Regular α)) :
     ((sInf S : Regular α) : α) = sInf ((↑) '' S) := rfl
+
 /-- Coercion of `sSup S` in `Heyting.Regular α` is the double complement `(sSup ((↑) '' S))ᶜᶜ`. -/
 @[simp, norm_cast, grind =] theorem coe_sSup (S : Set (Regular α)) :
     ((sSup S : Regular α) : α) = (sSup ((↑) '' S))ᶜᶜ := rfl
+
 /-- Complete lattice structure on `Heyting.Regular α` for any frame `α`, extending
 `Heyting.Regular.lattice` and `Heyting.Regular.boundedOrder` definitionally. -/
 instance instCompleteLattice : CompleteLattice (Regular α) :=
@@ -80,15 +84,18 @@ instance instCompleteLattice : CompleteLattice (Regular α) :=
     isLUB_sSup := fun _ ↦ (gi (α := α)).isLUB_of_u_image (isLUB_sSup _)
     sInf := sInf
     isGLB_sInf := fun _ ↦ IsGLB.of_image coe_le_coe (isGLB_sInf _) }
+
 /-- Glivenko–Tarski theorem: for any frame `α`, the Heyting-regular elements `Heyting.Regular α`
 form a complete Boolean algebra whose `BooleanAlgebra` projection coincides definitionally with
 the standard `BooleanAlgebra (Heyting.Regular α)` instance. -/
 instance instCompleteBooleanAlgebra : CompleteBooleanAlgebra (Regular α) :=
   { Regular.instCompleteLattice, (inferInstance : BooleanAlgebra (Regular α)) with }
+
 /-- Coercion of `⨅ i, f i` in `Heyting.Regular α` agrees with `⨅ i, (f i : α)`. -/
 @[simp, norm_cast, grind =] theorem coe_iInf {ι : Sort*} (f : ι → Regular α) :
     ((⨅ i, f i : Regular α) : α) = ⨅ i, (f i : α) := by
   rw [iInf, coe_sInf, ← Set.range_comp, iInf]; rfl
+
 /-- Coercion of `⨆ i, f i` in `Heyting.Regular α` equals `(⨆ i, (f i : α))ᶜᶜ`. -/
 @[simp, norm_cast, grind =] theorem coe_iSup {ι : Sort*} (f : ι → Regular α) :
     ((⨆ i, f i : Regular α) : α) = (⨆ i, (f i : α))ᶜᶜ := by
@@ -114,6 +121,7 @@ variable {A B : Type*} [Lattice A] [BoundedOrder A] [Lattice B] [BoundedOrder B]
 of `B` bounds the image `f a` of some non-bottom element `a ≠ ⊥` of `A`. -/
 def IsJoinDense (f : BoundedLatticeHom A B) : Prop :=
   ∀ b : B, b ≠ ⊥ → ∃ a : A, a ≠ ⊥ ∧ f a ≤ b
+
 @[simp, grind =] theorem isJoinDense_iff {f : BoundedLatticeHom A B} :
     f.IsJoinDense ↔ ∀ b : B, b ≠ ⊥ → ∃ a : A, a ≠ ⊥ ∧ f a ≤ b := Iff.rfl
 
@@ -121,11 +129,13 @@ def IsJoinDense (f : BoundedLatticeHom A B) : Prop :=
 join-dense. -/
 def IsDenseEmbedding (f : BoundedLatticeHom A B) : Prop :=
   Function.Injective f ∧ f.IsJoinDense
+
 @[simp, grind =] theorem isDenseEmbedding_iff {f : BoundedLatticeHom A B} :
     f.IsDenseEmbedding ↔ Function.Injective f ∧ f.IsJoinDense := Iff.rfl
 
 /-- The identity bounded lattice homomorphism is join-dense. -/
 theorem isJoinDense_id : (BoundedLatticeHom.id A).IsJoinDense := fun b hb ↦ ⟨b, hb, le_rfl⟩
+
 /-- The identity bounded lattice homomorphism is a dense embedding. -/
 theorem isDenseEmbedding_id : (BoundedLatticeHom.id A).IsDenseEmbedding :=
   ⟨Function.injective_id, isJoinDense_id⟩
@@ -203,6 +213,7 @@ section DenseWitnesses
 def diagBool : BoundedLatticeHom Bool (Bool × Bool) where
   toFun b := (b, b)
   map_sup' _ _ := rfl; map_inf' _ _ := rfl; map_top' := rfl; map_bot' := rfl
+
 @[simp, grind =] theorem diagBool_apply (b : Bool) : diagBool b = (b, b) := rfl
 
 /-- Positive non-vacuity witness on nontrivial `Bool`: `BoundedLatticeHom.id Bool` is a dense
@@ -251,6 +262,7 @@ def disjointPolar (S : Set B) : Set B :=
 
 /-- Unfolding equation for `BooleanAlgebra.disjointPolar`. -/
 theorem disjointPolar_def (S : Set B) : disjointPolar S = {y : B | ∀ x ∈ S, Disjoint x y} := rfl
+
 @[simp, grind =] theorem mem_disjointPolar {S : Set B} {y : B} :
     y ∈ disjointPolar S ↔ ∀ x ∈ S, Disjoint x y := Iff.rfl
 
@@ -270,11 +282,14 @@ theorem disjointPolar_disjointPolar_disjointPolar (S : Set B) :
   Set.Subset.antisymm
     (disjointPolar_antitone (subset_disjointPolar_disjointPolar S))
     (subset_disjointPolar_disjointPolar (disjointPolar S))
+
 @[simp, grind =] theorem disjointPolar_empty : disjointPolar (∅ : Set B) = Set.univ :=
   Set.eq_univ_of_forall fun _ _ hx ↦ hx.elim
+
 @[simp, grind =] theorem disjointPolar_univ : disjointPolar (Set.univ : Set B) = {⊥} :=
   Set.ext fun y ↦ ⟨fun hy ↦ Disjoint.eq_bot_of_self (hy y trivial),
     fun hy _ _ ↦ Set.mem_singleton_iff.mp hy ▸ disjoint_bot_right⟩
+
 @[simp, grind =] theorem disjointPolar_singleton_bot : disjointPolar ({⊥} : Set B) = Set.univ :=
   Set.eq_univ_of_forall fun _ _ hx ↦ Set.mem_singleton_iff.mp hx ▸ disjoint_bot_left
 
@@ -296,6 +311,7 @@ theorem disjointPolar_singleton_compl (a : B) :
   Set.ext fun _ ↦ by
     simp only [mem_disjointPolar, Set.mem_singleton_iff, forall_eq, Set.mem_Iic,
       disjoint_compl_left_iff]
+
 @[simp, grind =] theorem disjointPolar_Iic (a : B) : disjointPolar (Set.Iic a) = Set.Iic aᶜ :=
   Set.ext fun _ ↦ ⟨fun h ↦ le_compl_iff_disjoint_left.mpr (h a le_rfl),
     fun hy _ hx ↦ (le_compl_iff_disjoint_left.mp hy).mono_left hx⟩
@@ -303,6 +319,7 @@ theorem disjointPolar_singleton_compl (a : B) :
 /-- Every disjoint polar `disjointPolar S` is downward closed. -/
 theorem isLowerSet_disjointPolar (S : Set B) : IsLowerSet (disjointPolar S) :=
   fun _ _ hba ha x hx ↦ (ha x hx).mono_right hba
+
 /-- Every disjoint polar contains `⊥`. -/
 theorem bot_mem_disjointPolar (S : Set B) : (⊥ : B) ∈ disjointPolar S :=
   fun _ _ ↦ disjoint_bot_right
@@ -329,17 +346,23 @@ variable {B : Type*} [BooleanAlgebra B]
 instance instSetLike : SetLike (NormalIdeal B) B where
   coe I := I.carrier
   coe_injective I J h := by cases I; cases J; congr
+
 @[simp] theorem coe_mk (s : Set B) (hs : disjointPolar (disjointPolar s) = s) :
     ((⟨s, hs⟩ : NormalIdeal B) : Set B) = s := rfl
+
 @[simp] theorem mem_mk {s : Set B} {hs : disjointPolar (disjointPolar s) = s} {x : B} :
     x ∈ (⟨s, hs⟩ : NormalIdeal B) ↔ x ∈ s := Iff.rfl
+
 @[simp, grind =] theorem disjointPolar_disjointPolar_coe (I : NormalIdeal B) :
     disjointPolar (disjointPolar (I : Set B)) = I := I.polar_closed'
+
 @[simp] theorem bot_mem (I : NormalIdeal B) : (⊥ : B) ∈ I := by
   change (⊥ : B) ∈ (I : Set B); exact I.disjointPolar_disjointPolar_coe ▸ bot_mem_disjointPolar _
+
 /-- Every normal ideal is downward closed as a subset of `B`. -/
 theorem isLowerSet (I : NormalIdeal B) : IsLowerSet (I : Set B) :=
   I.disjointPolar_disjointPolar_coe ▸ isLowerSet_disjointPolar _
+
 /-- Downward closure of membership in a normal ideal. -/
 theorem le_mem {I : NormalIdeal B} {x y : B} (hxy : x ≤ y) (hy : y ∈ I) : x ∈ I :=
   I.isLowerSet hxy hy
@@ -357,6 +380,7 @@ def closure (S : Set B) : NormalIdeal B where
 theorem closure_def (S : Set B) :
     closure S = ⟨disjointPolar (disjointPolar S),
       disjointPolar_disjointPolar_disjointPolar (disjointPolar S)⟩ := rfl
+
 @[simp, norm_cast, grind =] theorem coe_closure (S : Set B) :
     (closure S : Set B) = disjointPolar (disjointPolar S) := rfl
 
@@ -374,6 +398,7 @@ def gi : GaloisInsertion (closure (B := B)) (↑) where
 /-- Bottom normal ideal `{⊥}`. -/
 instance instBot : Bot (NormalIdeal B) where
   bot := ⟨{⊥}, by rw [disjointPolar_singleton_bot, disjointPolar_univ]⟩
+
 /-- Top normal ideal `Set.univ`. -/
 instance instTop : Top (NormalIdeal B) where
   top := ⟨Set.univ, by rw [disjointPolar_univ, disjointPolar_singleton_bot]⟩
@@ -390,6 +415,7 @@ instance instInf : Min (NormalIdeal B) where
 
 /-- Binary join of normal ideals as double polar `(I ∪ J)^⊥⊥`. -/
 instance instSup : Max (NormalIdeal B) where max I J := closure ((I : Set B) ∪ J)
+
 /-- Complement of a normal ideal as its disjoint polar `I^⊥`. -/
 instance instCompl : Compl (NormalIdeal B) where
   compl I := ⟨disjointPolar I, disjointPolar_disjointPolar_disjointPolar _⟩
@@ -404,20 +430,30 @@ instance instInfSet : InfSet (NormalIdeal B) where
 
 /-- Arbitrary supremum of normal ideals as double polar `(⋃ I ∈ 𝒮, I)^⊥⊥`. -/
 instance instSupSet : SupSet (NormalIdeal B) where sSup 𝒮 := closure (⋃ I ∈ 𝒮, (I : Set B))
+
 /-- Inhabited instance on `NormalIdeal B` via `⊥`. -/
 instance instInhabited : Inhabited (NormalIdeal B) := ⟨⊥⟩
+
 @[simp, norm_cast, grind =] theorem coe_bot : ((⊥ : NormalIdeal B) : Set B) = {⊥} := rfl
+
 @[simp, norm_cast, grind =] theorem coe_top : ((⊤ : NormalIdeal B) : Set B) = Set.univ := rfl
+
 @[simp, grind =] theorem mem_bot {x : B} : x ∈ (⊥ : NormalIdeal B) ↔ x = ⊥ := Set.mem_singleton_iff
+
 @[simp] theorem mem_top (x : B) : x ∈ (⊤ : NormalIdeal B) := trivial
+
 @[simp, norm_cast, grind =] theorem coe_inf (I J : NormalIdeal B) :
     ((I ⊓ J : NormalIdeal B) : Set B) = (I : Set B) ∩ J := rfl
+
 @[simp, norm_cast, grind =] theorem coe_sup (I J : NormalIdeal B) :
     ((I ⊔ J : NormalIdeal B) : Set B) = disjointPolar (disjointPolar ((I : Set B) ∪ J)) := rfl
+
 @[simp, norm_cast, grind =] theorem coe_compl (I : NormalIdeal B) :
     ((Iᶜ : NormalIdeal B) : Set B) = disjointPolar (I : Set B) := rfl
+
 @[simp, norm_cast, grind =] theorem coe_sInf (𝒮 : Set (NormalIdeal B)) :
     ((sInf 𝒮 : NormalIdeal B) : Set B) = ⋂ I ∈ 𝒮, (I : Set B) := rfl
+
 @[simp, norm_cast, grind =] theorem coe_sSup (𝒮 : Set (NormalIdeal B)) :
     ((sSup 𝒮 : NormalIdeal B) : Set B) = disjointPolar (disjointPolar (⋃ I ∈ 𝒮, (I : Set B))) :=
   rfl
@@ -504,8 +540,10 @@ def ofElem : BoundedLatticeHom B (NormalIdeal B) where
 
 /-- Unfolding equation for `BooleanAlgebra.NormalIdeal.ofElem`. -/
 theorem ofElem_def (a : B) : ofElem B a = ⟨Set.Iic a, disjointPolar_disjointPolar_Iic a⟩ := rfl
+
 @[simp, norm_cast, grind =] theorem coe_ofElem (a : B) :
     ((ofElem B a : NormalIdeal B) : Set B) = Set.Iic a := rfl
+
 @[simp, grind =] theorem mem_ofElem {a x : B} : x ∈ ofElem B a ↔ x ≤ a := Iff.rfl
 
 /-- Principal normal ideals commute with complementation: `(ofElem B a)ᶜ = ofElem B aᶜ`. -/
@@ -515,6 +553,7 @@ theorem ofElem_compl (a : B) : (ofElem B a)ᶜ = ofElem B aᶜ :=
 /-- A principal normal ideal `ofElem B a` is contained in `I` if and only if `a ∈ I`. -/
 theorem ofElem_le_iff {a : B} {I : NormalIdeal B} : ofElem B a ≤ I ↔ a ∈ I :=
   ⟨fun h ↦ h le_rfl, fun ha _ hx ↦ I.le_mem hx ha⟩
+
 @[simp] theorem ofElem_le_ofElem {a b : B} : ofElem B a ≤ ofElem B b ↔ a ≤ b :=
   ofElem_le_iff (I := ofElem B b)
 
@@ -586,8 +625,10 @@ theorem adjoin_def (M : BooleanSubalgebra A) (x : A) :
 /-- `M` is a subalgebra of `M.adjoin x`. -/
 theorem le_adjoin (M : BooleanSubalgebra A) (x : A) : M ≤ M.adjoin x :=
   (Set.subset_insert x (M : Set A)).trans BooleanSubalgebra.subset_closure
+
 @[simp] theorem mem_adjoin_self (M : BooleanSubalgebra A) (x : A) : x ∈ M.adjoin x :=
   BooleanSubalgebra.subset_closure (Set.mem_insert x (M : Set A))
+
 /-- Every element of `M` belongs to `M.adjoin x`. -/
 theorem mem_adjoin_of_mem {M : BooleanSubalgebra A} {x a : A} (ha : a ∈ M) :
     a ∈ M.adjoin x := M.le_adjoin x ha
@@ -660,6 +701,7 @@ theorem mem_adjoin_iff {M : BooleanSubalgebra A} {x z : A} :
 /-- Lower Sikorski bound `c_-(g, x) = ⨆ {g m | m ∈ M, m ≤ x}` in a complete Boolean algebra `C`. -/
 def sikorskiLower {M : BooleanSubalgebra A} (g : BoundedLatticeHom M C) (x : A) : C :=
   ⨆ (m : {m : M // (m : A) ≤ x}), g m.1
+
 /-- Upper Sikorski bound `c_+(g, x) = ⨅ {g u | u ∈ M, x ≤ u}` in a complete Boolean algebra `C`. -/
 def sikorskiUpper {M : BooleanSubalgebra A} (g : BoundedLatticeHom M C) (x : A) : C :=
   ⨅ (u : {u : M // x ≤ (u : A)}), g u.1
@@ -667,6 +709,7 @@ def sikorskiUpper {M : BooleanSubalgebra A} (g : BoundedLatticeHom M C) (x : A) 
 /-- Unfolding equation for `BooleanSubalgebra.sikorskiLower`. -/
 theorem sikorskiLower_def {M : BooleanSubalgebra A} (g : BoundedLatticeHom M C) (x : A) :
     sikorskiLower g x = ⨆ (m : {m : M // (m : A) ≤ x}), g m.1 := rfl
+
 /-- Unfolding equation for `BooleanSubalgebra.sikorskiUpper`. -/
 theorem sikorskiUpper_def {M : BooleanSubalgebra A} (g : BoundedLatticeHom M C) (x : A) :
     sikorskiUpper g x = ⨅ (u : {u : M // x ≤ (u : A)}), g u.1 := rfl

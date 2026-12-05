@@ -77,9 +77,11 @@ lemma coe_mk (f : X → unitInterval) (husc : UpperSemicontinuous f)
 
 /-- Every normal fuzzy set is upper semicontinuous. -/
 lemma upperSemicontinuous (u : NormalFuzzySet X) : UpperSemicontinuous u := u.upperSemicontinuous'
+
 /-- The closure of `{x : X | 0 < u x}` is compact for any normal fuzzy set `u`. -/
 lemma isCompact_zeroCut (u : NormalFuzzySet X) : IsCompact (closure {x : X | 0 < u x}) :=
   u.isCompact_zeroCut'
+
 /-- Every normal fuzzy set attains the value `1` at some point. -/
 lemma nonempty_oneCut (u : NormalFuzzySet X) : {x : X | u x = 1}.Nonempty := u.nonempty_oneCut'
 
@@ -87,12 +89,16 @@ lemma nonempty_oneCut (u : NormalFuzzySet X) : {x : X | u x = 1}.Nonempty := u.n
 
 /-- The zero-level cut $u_0 = \mathrm{cl}(\{x \in X \mid 0 < u(x)\})$ of a normal fuzzy set `u`. -/
 def zeroCut (u : NormalFuzzySet X) : Set X := closure {x : X | 0 < u x}
+
 /-- Definitional unfolding of `NormalFuzzySet.zeroCut`. -/
 lemma zeroCut_def (u : NormalFuzzySet X) : u.zeroCut = closure {x : X | 0 < u x} := rfl
+
 /-- The zero-level cut `u.zeroCut` is compact. -/
 lemma isCompact_zeroCut_set (u : NormalFuzzySet X) : IsCompact u.zeroCut := u.isCompact_zeroCut
+
 /-- The zero-level cut `u.zeroCut` is closed. -/
 lemma isClosed_zeroCut (u : NormalFuzzySet X) : IsClosed u.zeroCut := isClosed_closure
+
 /-- Any point with strictly positive membership grade `0 < u x` lies in `u.zeroCut`. -/
 lemma mem_zeroCut_of_pos {u : NormalFuzzySet X} {x : X} (hx : 0 < u x) : x ∈ u.zeroCut :=
   subset_closure hx
@@ -101,18 +107,23 @@ lemma mem_zeroCut_of_pos {u : NormalFuzzySet X} {x : X} (hx : 0 < u x) : x ∈ u
 and $\{x \in X \mid \alpha \le u(x)\}$ when $0 < \alpha$. -/
 noncomputable def levelCut (u : NormalFuzzySet X) (α : unitInterval) : Set X :=
   if α = 0 then u.zeroCut else {x : X | α ≤ u x}
+
 /-- Definitional unfolding of `NormalFuzzySet.levelCut`. -/
 lemma levelCut_def (u : NormalFuzzySet X) (α : unitInterval) :
     u.levelCut α = if α = 0 then u.zeroCut else {x : X | α ≤ u x} := rfl
+
 /-- At `α = 0`, `u.levelCut 0` equals `u.zeroCut`. -/
 @[simp, grind =] lemma levelCut_zero (u : NormalFuzzySet X) : u.levelCut 0 = u.zeroCut := by
   simp [levelCut]
+
 /-- At `0 < α`, `u.levelCut α` equals `{x : X | α ≤ u x}`. -/
 @[simp, grind =] lemma levelCut_of_pos (u : NormalFuzzySet X) {α : unitInterval} (hα : 0 < α) :
     u.levelCut α = {x : X | α ≤ u x} := by simp [levelCut, hα.ne']
+
 /-- Membership characterization for `u.levelCut α` when `0 < α`. -/
 lemma mem_levelCut_of_pos {u : NormalFuzzySet X} {α : unitInterval} (hα : 0 < α) {x : X} :
     x ∈ u.levelCut α ↔ α ≤ u x := by simp [hα]
+
 /-- At `α = 1`, `u.levelCut 1` equals `{x : X | u x = 1}`. -/
 lemma levelCut_one (u : NormalFuzzySet X) : u.levelCut 1 = {x : X | u x = 1} := by
   rw [levelCut_of_pos u zero_lt_one]
@@ -181,9 +192,11 @@ theorem ext_levelCut_forall_iff {u v : NormalFuzzySet X} :
 noncomputable def levelCompact (u : NormalFuzzySet X) (α : unitInterval) :
     TopologicalSpace.NonemptyCompacts X :=
   ⟨⟨u.levelCut α, u.isCompact_levelCut α⟩, u.levelCut_nonempty α⟩
+
 /-- Underlying set coercion of `u.levelCompact α` equals `u.levelCut α`. -/
 @[simp, grind =] lemma coe_levelCompact (u : NormalFuzzySet X) (α : unitInterval) :
     (u.levelCompact α : Set X) = u.levelCut α := rfl
+
 /-- `u.levelCompact` is antitone in `α : unitInterval`. -/
 lemma levelCompact_antitone (u : NormalFuzzySet X) : Antitone u.levelCompact :=
   fun _ _ h ↦ u.levelCut_antitone h

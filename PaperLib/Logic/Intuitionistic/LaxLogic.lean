@@ -96,8 +96,10 @@ theorem size_def : (@size P) = fun φ ↦ match φ with
   ext (_ | _ | _) <;> rfl
 
 @[simp, grind =] theorem size_atom (p : P) : (atom p).size = 1 := by rfl
+
 @[simp, grind =] theorem size_imp (φ ψ : LaxFormula P) :
     (imp φ ψ).size = φ.size + ψ.size + 1 := by rfl
+
 @[simp, grind =] theorem size_lax (φ : LaxFormula P) : (lax φ).size = φ.size + 1 := by rfl
 
 /-- Every lax formula has strictly positive syntactic size. -/
@@ -117,8 +119,10 @@ theorem map_def (f : P → Q) : map f = fun φ ↦ match φ with
   ext (_ | _ | _) <;> rfl
 
 @[simp, grind =] theorem map_atom (f : P → Q) (p : P) : (atom p).map f = .atom (f p) := by rfl
+
 @[simp, grind =] theorem map_imp (f : P → Q) (φ ψ : LaxFormula P) :
     (imp φ ψ).map f = .imp (φ.map f) (ψ.map f) := by rfl
+
 @[simp, grind =] theorem map_lax (f : P → Q) (φ : LaxFormula P) :
     (lax φ).map f = .lax (φ.map f) := by rfl
 
@@ -158,8 +162,10 @@ theorem bind_def (σ : P → LaxFormula Q) : bind σ = fun φ ↦ match φ with
 
 @[simp, grind =] theorem bind_atom (σ : P → LaxFormula Q) (p : P) : (atom p).bind σ = σ p := by
   rfl
+
 @[simp, grind =] theorem bind_imp (σ : P → LaxFormula Q) (φ ψ : LaxFormula P) :
     (imp φ ψ).bind σ = .imp (φ.bind σ) (ψ.bind σ) := by rfl
+
 @[simp, grind =] theorem bind_lax (σ : P → LaxFormula Q) (φ : LaxFormula P) :
     (lax φ).bind σ = .lax (φ.bind σ) := by rfl
 
@@ -440,8 +446,10 @@ theorem eval_def (j : Nucleus H) (v : P → H) : eval j v = fun φ ↦ match φ 
 
 @[simp, grind =] theorem eval_atom (j : Nucleus H) (v : P → H) (p : P) :
     (atom p).eval j v = v p := by rfl
+
 @[simp, grind =] theorem eval_imp (j : Nucleus H) (v : P → H) (φ ψ : LaxFormula P) :
     (imp φ ψ).eval j v = φ.eval j v ⇨ ψ.eval j v := by rfl
+
 @[simp, grind =] theorem eval_lax (j : Nucleus H) (v : P → H) (φ : LaxFormula P) :
     (lax φ).eval j v = j (φ.eval j v) := by rfl
 
@@ -480,6 +488,7 @@ theorem evalInf_def (j : Nucleus H) (v : P → H) (Γ : LaxCtx P) :
 
 @[simp, grind =] theorem evalInf_nil (j : Nucleus H) (v : P → H) :
     evalInf j v ([] : LaxCtx P) = ⊤ := by rfl
+
 @[simp, grind =] theorem evalInf_cons (j : Nucleus H) (v : P → H) (φ : LaxFormula P)
     (Γ : LaxCtx P) : evalInf j v (φ :: Γ) = φ.eval j v ⊓ evalInf j v Γ := by rfl
 
@@ -520,6 +529,7 @@ theorem eval_def {H : Type v} [SemilatticeInf H] (j : Nucleus H) (a : H) :
 
 @[simp, grind =] theorem eval_true {H : Type v} [SemilatticeInf H] (j : Nucleus H) (a : H) :
     eval j a .trueJ = a := by rfl
+
 @[simp, grind =] theorem eval_lax {H : Type v} [SemilatticeInf H] (j : Nucleus H) (a : H) :
     eval j a .laxJ = j a := by rfl
 

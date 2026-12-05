@@ -95,7 +95,9 @@ def galileanOne : ℝ × E × E := (0, 0, 0)
 theorem galileanOne_def : (galileanOne : ℝ × E × E) = (0, 0, 0) := (rfl)
 
 @[simp] theorem galileanOne_fst : (galileanOne : ℝ × E × E).1 = 0 := (rfl)
+
 @[simp] theorem galileanOne_snd_fst : (galileanOne : ℝ × E × E).2.1 = 0 := (rfl)
+
 @[simp] theorem galileanOne_snd_snd : (galileanOne : ℝ × E × E).2.2 = 0 := (rfl)
 
 end GalileanZero
@@ -156,8 +158,10 @@ theorem galileanInv_def (z : ℝ × E × E) :
     galileanInv z = (-z.1, -z.2.1 + z.1 • z.2.2, -z.2.2) := (rfl)
 
 @[simp] theorem galileanInv_fst (z : ℝ × E × E) : (galileanInv z).1 = -z.1 := (rfl)
+
 @[simp] theorem galileanInv_pos (z : ℝ × E × E) :
     (galileanInv z).2.1 = -z.2.1 + z.1 • z.2.2 := (rfl)
+
 @[simp] theorem galileanInv_vel (z : ℝ × E × E) : (galileanInv z).2.2 = -z.2.2 := (rfl)
 
 /-- Associativity of the Galilean multiplication on $\mathbb{R} \times E \times E$. -/

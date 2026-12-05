@@ -346,12 +346,15 @@ private def asTwoSidedIdeal : TwoSidedIdeal A :=
   mk' (I : Set A) (ZeroMemClass.zero_mem I) (fun hx hy ↦ AddMemClass.add_mem hx hy)
     (fun hx ↦ NegMemClass.neg_mem hx)
     (fun {a _} hy ↦ hI.mul_mem_left a hy) (fun {_ b} hx ↦ hI.mul_mem_right b hx)
+
 private lemma coe_asTwoSidedIdeal :
     (asTwoSidedIdeal (I := I) : Set A) = (I : Set A) :=
   coe_mk' _ _ _ _ _ _
+
 private lemma isClosed_asTwoSidedIdeal :
     IsClosed (asTwoSidedIdeal (I := I) : Set A) :=
   coe_asTwoSidedIdeal (I := I) ▸ hI.isClosed
+
 private def equivAsTwoSidedIdeal :
     I ≃+* asTwoSidedIdeal (I := I) where
   toFun x := ⟨x.1, by rw [← SetLike.mem_coe, coe_asTwoSidedIdeal]; exact x.2⟩
@@ -360,9 +363,11 @@ private def equivAsTwoSidedIdeal :
   right_inv _ := Subtype.ext rfl
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
+
 private lemma isClosed_image_coe_of_isClosed (K : TwoSidedIdeal I) [hK : IsClosed (K : Set I)] :
     IsClosed (((↑) : I → A) '' (K : Set I)) :=
   hI.isClosed.isClosedEmbedding_subtypeVal.isClosedMap (K : Set I) hK
+
 private lemma toAmbient_left_right (K : TwoSidedIdeal I) [hK : IsClosed (K : Set I)] :
     (∀ (a : A) {y : A}, y ∈ ((↑) : I → A) '' (K : Set I) →
       a * y ∈ ((↑) : I → A) '' (K : Set I)) ∧
@@ -415,6 +420,7 @@ private lemma toAmbient_left_right (K : TwoSidedIdeal I) [hK : IsClosed (K : Set
       (Eventually.of_forall fun u ↦ ?_)
     exact ⟨(u : J) * kb, K'.mul_mem_right (u : J) kb (K'.mem_toNonUnitalStarSubalgebra.mp u.2),
       (mul_assoc ((u : J) : A) (k : A) b).symm⟩
+
 /-- Transitivity of closed two-sided ideals in $C^*$-algebras: if $I \triangleleft A$ is a closed
 two-sided ideal and $K \triangleleft I$ is a closed two-sided ideal of the non-unital $C^*$-algebra
 $I$, then `K.toAmbient` is the closed two-sided ideal of $A$ with carrier `(↑) '' K`. -/

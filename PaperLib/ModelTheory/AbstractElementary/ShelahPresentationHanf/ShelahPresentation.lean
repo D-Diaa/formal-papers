@@ -100,6 +100,7 @@ private lemma finite_directed_iSup_eq {N : Type w} [L.Structure N] {D : Type w} 
     fun d ↦ hd₀ d (Finset.mem_univ d)⟩
 
 private inductive BinOpFn : ℕ → Type | op : BinOpFn 2
+
 private abbrev binOpLang : Language.{0, 0} := ⟨BinOpFn, fun _ ↦ PEmpty⟩
 
 private lemma cofinal_chain_of_countable {D : Type w} [Preorder D] [IsDirectedOrder D]

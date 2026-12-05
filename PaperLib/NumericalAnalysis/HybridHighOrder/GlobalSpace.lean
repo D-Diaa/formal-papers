@@ -28,16 +28,19 @@ def globalBilinForm (restrict : ∀ K, (V_T × V_F0) →ₗ[ℝ] V_K K × V_F K)
     (S_F : ∀ K, (V_K K × V_F K) →ₗ[ℝ] V_F K) (scaleF : ∀ K, V_F K →ₗ[ℝ] V_F K) (η : ℝ) :
     (V_T × V_F0) →ₗ[ℝ] (V_T × V_F0) →ₗ[ℝ] ℝ :=
   ∑ K, (localBilinForm (gradForm K) (p_K K) (S_F K) (scaleF K) η).compl₁₂ (restrict K) (restrict K)
+
 /-- Squared global discrete HHO energy seminorm `∑ K, localEnergyNormSq_K (restrict K v̂)`. -/
 def globalEnergyNormSq (restrict : ∀ K, (V_T × V_F0) →ₗ[ℝ] V_K K × V_F K)
     (cellGradForm : ∀ K, V_K K →ₗ[ℝ] V_K K →ₗ[ℝ] ℝ) (traceK : ∀ K, V_K K →ₗ[ℝ] V_F K)
     (scaleF : ∀ K, V_F K →ₗ[ℝ] V_F K) (v : V_T × V_F0) : ℝ :=
   ∑ K, localEnergyNormSq (cellGradForm K) (traceK K) (scaleF K) (restrict K v)
+
 /-- Global discrete HHO energy seminorm `‖v̂‖_{V̂_h} = √(globalEnergyNormSq ... v̂)`. -/
 def globalEnergyNorm (restrict : ∀ K, (V_T × V_F0) →ₗ[ℝ] V_K K × V_F K)
     (cellGradForm : ∀ K, V_K K →ₗ[ℝ] V_K K →ₗ[ℝ] ℝ) (traceK : ∀ K, V_K K →ₗ[ℝ] V_F K)
     (scaleF : ∀ K, V_F K →ₗ[ℝ] V_F K) (v : V_T × V_F0) : ℝ :=
   Real.sqrt (globalEnergyNormSq restrict cellGradForm traceK scaleF v)
+
 /-- Global HHO norm equivalence `α * ‖v̂‖^2 ≤ â_h(η; v̂, v̂) ≤ β * ‖v̂‖^2` with `α, β > 0`. -/
 def HasGlobalNormEquiv (restrict : ∀ K, (V_T × V_F0) →ₗ[ℝ] V_K K × V_F K)
     (cellGradForm : ∀ K, V_K K →ₗ[ℝ] V_K K →ₗ[ℝ] ℝ) (traceK : ∀ K, V_K K →ₗ[ℝ] V_F K)
@@ -57,23 +60,27 @@ theorem globalBilinForm_def (η : ℝ) (v w : V_T × V_F0) :
     globalBilinForm restrict gradForm p_K S_F scaleF η v w = ∑ K,
       localBilinForm (gradForm K) (p_K K) (S_F K) (scaleF K) η (restrict K v) (restrict K w) := by
   simp [globalBilinForm]
+
 @[simp, grind =] theorem globalBilinForm_apply (η : ℝ) (v w : V_T × V_F0) :
     globalBilinForm restrict gradForm p_K S_F scaleF η v w = ∑ K,
       (gradForm K (p_K K (restrict K v)) (p_K K (restrict K w)) +
         η * ⟪scaleF K (S_F K (restrict K v)), scaleF K (S_F K (restrict K w))⟫_ℝ) := by
   simp [globalBilinForm_def]
+
 /-- Symmetry of `globalBilinForm` when each local gradient form is symmetric. -/
 theorem globalBilinForm_symm (hSymm : ∀ K (u w : P K), gradForm K u w = gradForm K w u)
     (η : ℝ) (v w : V_T × V_F0) : globalBilinForm restrict gradForm p_K S_F scaleF η v w =
       globalBilinForm restrict gradForm p_K S_F scaleF η w v := by
   rw [globalBilinForm_def, globalBilinForm_def]; exact Finset.sum_congr rfl fun K _ ↦
     localBilinForm_symm (p_K K) (S_F K) (scaleF K) (hSymm K) η (restrict K v) (restrict K w)
+
 /-- Positive semidefiniteness of `globalBilinForm` for `0 ≤ η`. -/
 theorem globalBilinForm_self_nonneg (hNonneg : ∀ K (u : P K), 0 ≤ gradForm K u u)
     {η : ℝ} (hη : 0 ≤ η) (v : V_T × V_F0) :
     0 ≤ globalBilinForm restrict gradForm p_K S_F scaleF η v v := by
   rw [globalBilinForm_def]; exact Finset.sum_nonneg fun K _ ↦
     localBilinForm_self_nonneg (p_K K) (S_F K) (scaleF K) (hNonneg K) hη (restrict K v)
+
 /-- Cauchy–Schwarz for `globalBilinForm`: `|â_h(v̂, ŵ)| ≤ √(â_h(v̂, v̂)) * √(â_h(ŵ, ŵ))`. -/
 theorem abs_globalBilinForm_le_sqrt (hSymm : ∀ K (u w : P K), gradForm K u w = gradForm K w u)
     (hNonneg : ∀ K (u : P K), 0 ≤ gradForm K u u) {η : ℝ} (hη : 0 ≤ η) (v w : V_T × V_F0) :
@@ -104,34 +111,43 @@ variable {restrict : ∀ K, (V_T × V_F0) →ₗ[ℝ] V_K K × V_F K}
 theorem globalEnergyNormSq_def (v : V_T × V_F0) :
     globalEnergyNormSq restrict cellGradForm traceK scaleF v =
       ∑ K, localEnergyNormSq (cellGradForm K) (traceK K) (scaleF K) (restrict K v) := by rfl
+
 @[simp, grind =] theorem globalEnergyNormSq_apply (v : V_T × V_F0) :
     globalEnergyNormSq restrict cellGradForm traceK scaleF v = ∑ K,
       (cellGradForm K (restrict K v).1 (restrict K v).1 +
         ‖scaleF K (traceK K (restrict K v).1 - (restrict K v).2)‖ ^ 2) := by
   simp [globalEnergyNormSq_def]
+
 theorem globalEnergyNormSq_nonneg (hNonneg : ∀ K (u : V_K K), 0 ≤ cellGradForm K u u)
     (v : V_T × V_F0) : 0 ≤ globalEnergyNormSq restrict cellGradForm traceK scaleF v :=
   Finset.sum_nonneg fun K _ ↦ localEnergyNormSq_nonneg (traceK K) (scaleF K) (hNonneg K) _
+
 theorem globalEnergyNormSq_zero :
     globalEnergyNormSq restrict cellGradForm traceK scaleF 0 = 0 := by
   simp [globalEnergyNormSq_apply]
+
 theorem globalEnergyNorm_def (v : V_T × V_F0) :
     globalEnergyNorm restrict cellGradForm traceK scaleF v =
       Real.sqrt (globalEnergyNormSq restrict cellGradForm traceK scaleF v) := by rfl
+
 theorem globalEnergyNorm_nonneg (v : V_T × V_F0) :
     0 ≤ globalEnergyNorm restrict cellGradForm traceK scaleF v := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem globalEnergyNorm_sq (hNonneg : ∀ K (u : V_K K), 0 ≤ cellGradForm K u u)
     (v : V_T × V_F0) : (globalEnergyNorm restrict cellGradForm traceK scaleF v) ^ 2 =
       globalEnergyNormSq restrict cellGradForm traceK scaleF v :=
   Real.sq_sqrt (globalEnergyNormSq_nonneg hNonneg v)
+
 @[simp] theorem globalEnergyNorm_zero :
     globalEnergyNorm restrict cellGradForm traceK scaleF 0 = 0 := by simp [globalEnergyNorm_def]
+
 /-- `globalEnergyNorm` coincides with `brokenNorm` of the cellwise local energy norms. -/
 theorem globalEnergyNorm_eq_brokenNorm (hNonneg : ∀ K (u : V_K K), 0 ≤ cellGradForm K u u)
     (v : V_T × V_F0) : globalEnergyNorm restrict cellGradForm traceK scaleF v = brokenNorm (fun K ↦
       localEnergyNorm (cellGradForm K) (traceK K) (scaleF K) (restrict K v)) := by
   rw [globalEnergyNorm_def, brokenNorm_def, brokenNormSq_def, globalEnergyNormSq_def]; congr 1
   exact Finset.sum_congr rfl fun K _ ↦ (localEnergyNorm_sq (traceK K) (scaleF K) (hNonneg K) _).symm
+
 @[simp] theorem globalEnergyNorm_smul (c : ℝ) (v : V_T × V_F0) :
     globalEnergyNorm restrict cellGradForm traceK scaleF (c • v) =
       |c| * globalEnergyNorm restrict cellGradForm traceK scaleF v := by
@@ -143,6 +159,7 @@ theorem globalEnergyNorm_eq_brokenNorm (hNonneg : ∀ K (u : V_K K), 0 ≤ cellG
         ← smul_sub, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]; ring
   rw [globalEnergyNorm_def, globalEnergyNorm_def, hsq, Real.sqrt_mul (sq_nonneg c),
     Real.sqrt_sq_eq_abs]
+
 @[simp, grind =] theorem hasGlobalNormEquiv_iff {gradForm : ∀ K, P K →ₗ[ℝ] P K →ₗ[ℝ] ℝ}
     {p_K : ∀ K, (V_K K × V_F K) →ₗ[ℝ] P K} {S_F : ∀ K, (V_K K × V_F K) →ₗ[ℝ] V_F K} {η α β : ℝ} :
     HasGlobalNormEquiv restrict cellGradForm traceK scaleF gradForm p_K S_F η α β ↔
@@ -151,6 +168,7 @@ theorem globalEnergyNorm_eq_brokenNorm (hNonneg : ∀ K (u : V_K K), 0 ≤ cellG
           globalBilinForm restrict gradForm p_K S_F scaleF η v v ∧
         globalBilinForm restrict gradForm p_K S_F scaleF η v v ≤
           β * globalEnergyNormSq restrict cellGradForm traceK scaleF v := by rfl
+
 /-- Assembly of global norm equivalence from cellwise `HasLocalNormEquiv`. -/
 theorem hasGlobalNormEquiv_of_local {gradForm : ∀ K, P K →ₗ[ℝ] P K →ₗ[ℝ] ℝ}
     {p_K : ∀ K, (V_K K × V_F K) →ₗ[ℝ] P K} {S_F : ∀ K, (V_K K × V_F K) →ₗ[ℝ] V_F K}
@@ -161,6 +179,7 @@ theorem hasGlobalNormEquiv_of_local {gradForm : ∀ K, P K →ₗ[ℝ] P K →�
     Finset.mul_sum]
   · exact Finset.sum_le_sum fun K _ ↦ ((hasLocalNormEquiv_iff.mp (hLocal K)).2.2 (restrict K v)).1
   · exact Finset.sum_le_sum fun K _ ↦ ((hasLocalNormEquiv_iff.mp (hLocal K)).2.2 (restrict K v)).2
+
 /-- Off-diagonal continuity `|â_h(η; v̂, ŵ)| ≤ β * ‖v̂‖_{V̂_h} * ‖ŵ‖_{V̂_h}`. -/
 theorem abs_globalBilinForm_le {gradForm : ∀ K, P K →ₗ[ℝ] P K →ₗ[ℝ] ℝ}
     {p_K : ∀ K, (V_K K × V_F K) →ₗ[ℝ] P K} {S_F : ∀ K, (V_K K × V_F K) →ₗ[ℝ] V_F K}
@@ -194,6 +213,7 @@ def brokenDGGradNormSq (cellComp : ∀ K, V_T →ₗ[ℝ] V_K K)
     (cellGradForm : ∀ K, V_K K →ₗ[ℝ] V_K K →ₗ[ℝ] ℝ) (faceJump : ∀ F, V_T → J_F F)
     (v_T : V_T) : ℝ :=
   (∑ K, cellGradForm K (cellComp K v_T) (cellComp K v_T)) + ∑ F, ‖faceJump F v_T‖ ^ 2
+
 /-- Broken DG gradient seminorm `|v_T|_{DG} = √(brokenDGGradNormSq ... v_T)`. -/
 def brokenDGGradNorm (cellComp : ∀ K, V_T →ₗ[ℝ] V_K K)
     (cellGradForm : ∀ K, V_K K →ₗ[ℝ] V_K K →ₗ[ℝ] ℝ) (faceJump : ∀ F, V_T → J_F F)
@@ -204,13 +224,17 @@ variable {cellComp : ∀ K, V_T →ₗ[ℝ] V_K K} {cellGradForm : ∀ K, V_K K 
   {faceJump : ∀ F, V_T → J_F F}
 theorem brokenDGGradNormSq_def (v_T : V_T) : brokenDGGradNormSq cellComp cellGradForm faceJump v_T =
     (∑ K, cellGradForm K (cellComp K v_T) (cellComp K v_T)) + ∑ F, ‖faceJump F v_T‖ ^ 2 := by rfl
+
 theorem brokenDGGradNormSq_nonneg (hNonneg : ∀ K (u : V_K K), 0 ≤ cellGradForm K u u) (v_T : V_T) :
     0 ≤ brokenDGGradNormSq cellComp cellGradForm faceJump v_T :=
   add_nonneg (Finset.sum_nonneg fun K _ ↦ hNonneg K _) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 theorem brokenDGGradNorm_def (v_T : V_T) : brokenDGGradNorm cellComp cellGradForm faceJump v_T =
     Real.sqrt (brokenDGGradNormSq cellComp cellGradForm faceJump v_T) := by rfl
+
 theorem brokenDGGradNorm_nonneg (v_T : V_T) :
     0 ≤ brokenDGGradNorm cellComp cellGradForm faceJump v_T := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem brokenDGGradNorm_sq (hNonneg : ∀ K (u : V_K K), 0 ≤ cellGradForm K u u)
     (v_T : V_T) : (brokenDGGradNorm cellComp cellGradForm faceJump v_T) ^ 2 =
       brokenDGGradNormSq cellComp cellGradForm faceJump v_T :=
@@ -266,6 +290,7 @@ theorem brokenDGGradNorm_le_of_jump_decomp (M : PolytopalMesh Cell Face)
     rw [Finset.sum_congr rfl fun K _ ↦ show cellGradForm K (cellComp K v.1) (cellComp K v.1) =
       cellGradForm K (restrict K v).1 (restrict K v).1 by rw [hCell K v]]
     linarith [Finset.sum_nonneg (s := Finset.univ) fun K _ ↦ hGradNonneg K (restrict K v).1]
+
 /-- HHO discrete Poincaré from DG Poincaré and jump control:
 `‖embedT v̂.1‖ ≤ (C_P * C_J) * globalEnergyNorm v̂`. -/
 theorem discretePoincare_of_dgPoincare {H : Type*} [SeminormedAddCommGroup H]
@@ -278,6 +303,7 @@ theorem discretePoincare_of_dgPoincare {H : Type*} [SeminormedAddCommGroup H]
       C_J * globalEnergyNorm restrict cellGradForm traceK scaleF v) (v : V_T × V_F0) :
     ‖embedT v.1‖ ≤ (C_P * C_J) * globalEnergyNorm restrict cellGradForm traceK scaleF v :=
   (hDG v.1).trans <| (mul_le_mul_of_nonneg_left (hJump v) hCP).trans_eq (by ring)
+
 /-- Positive definiteness of `globalBilinForm` from `HasGlobalNormEquiv` and a trivial kernel. -/
 theorem globalBilinForm_self_pos {P : Cell → Type*} [∀ K, AddCommGroup (P K)]
     [∀ K, Module ℝ (P K)] {restrict : ∀ K, (V_T × V_F0) →ₗ[ℝ] V_K K × V_F K}
@@ -350,6 +376,7 @@ variable {hSymm : ∀ K (u w : P K), gradForm K u w = gradForm K w u}
 @[simp, grind =] theorem globalBilinCLM_apply (v w : WithLp 2 (V_T × V_F0)) :
     globalBilinCLM hSymm hNonneg hη hEq hEnergyUpper v w =
       globalBilinForm restrict gradForm p_K S_F scaleF η (WithLp.ofLp v) (WithLp.ofLp w) := by rfl
+
 /-- Coercivity of `globalBilinCLM` on `WithLp 2 (V_T × V_F0)` with constant `α * c_E^2`. -/
 theorem isCoercive_globalBilinCLM (hGradNonneg : ∀ K (u : V_K K), 0 ≤ cellGradForm K u u)
     {c_E : ℝ} (hcE : 0 < c_E) (hEnergyLower : ∀ v : WithLp 2 (V_T × V_F0),
@@ -369,6 +396,7 @@ variable [CompleteSpace V_T] [CompleteSpace V_F0]
 Lax–Milgram (`IsCoercive.solutionOfFunctional`) and `ContinuousLinearMap.gelfandDual`. -/
 def hatTh : H →L[ℝ] WithLp 2 (V_T × V_F0) :=
   hCoer.solutionOfFunctional.comp (embedT.comp (WithLp.fstL 2 ℝ V_T V_F0)).gelfandDual
+
 /-- Defining variational identity `â_h(η; hatTh f, ŵ) = ⟪f, embedT ŵ.1⟫_ℝ` for `hatTh`. -/
 theorem globalBilinForm_hatTh (f : H) (w : V_T × V_F0) :
     globalBilinForm restrict gradForm p_K S_F scaleF η (WithLp.ofLp (hatTh hCoer embedT f)) w =
@@ -377,17 +405,20 @@ theorem globalBilinForm_hatTh (f : H) (w : V_T × V_F0) :
     ((embedT.comp (WithLp.fstL 2 ℝ V_T V_F0)).gelfandDual f) (WithLp.toLp 2 w)
   rw [globalBilinCLM_apply, ContinuousLinearMap.gelfandDual_apply, ContinuousLinearMap.comp_apply,
     WithLp.fstL_apply] at h; exact h
+
 /-- Uniqueness characterization of `HybridHighOrder.hatTh`. -/
 theorem eq_hatTh {f : H} {u : WithLp 2 (V_T × V_F0)} (hu : ∀ w,
     globalBilinForm restrict gradForm p_K S_F scaleF η (WithLp.ofLp u) w = ⟪f, embedT w.1⟫_ℝ) :
     u = hatTh hCoer embedT f := by
   refine hCoer.eq_solutionOfFunctional fun w ↦ ?_
   rw [globalBilinCLM_apply]; simpa [ContinuousLinearMap.gelfandDual_apply] using hu (WithLp.ofLp w)
+
 include hCoer in
 /-- Existence and uniqueness of the discrete HHO source solution. -/
 theorem existsUnique_hatTh (f : H) : ∃! u : WithLp 2 (V_T × V_F0), ∀ w,
     globalBilinForm restrict gradForm p_K S_F scaleF η (WithLp.ofLp u) w = ⟪f, embedT w.1⟫_ℝ :=
   ⟨hatTh hCoer embedT f, globalBilinForm_hatTh hCoer embedT f, fun _ hu ↦ eq_hatTh hCoer embedT hu⟩
+
 /-- Uniform energy-norm stability of `hatTh`: `‖hatTh f‖_{V̂_h} ≤ (C_P' / α) * ‖f‖`. -/
 theorem globalEnergyNorm_hatTh_le (hGradNonneg : ∀ K (u : V_K K), 0 ≤ cellGradForm K u u)
     {C_P' : ℝ} (hCP' : 0 ≤ C_P') (hPoinc : ∀ v : V_T × V_F0,
@@ -396,6 +427,7 @@ theorem globalEnergyNorm_hatTh_le (hGradNonneg : ∀ K (u : V_K K), 0 ≤ cellGr
       (C_P' / α) * ‖f‖ :=
   globalEnergyNorm_le_of_source_eq hGradNonneg hEq hCP' hPoinc
     (globalBilinForm_hatTh hCoer embedT f)
+
 /-- Uniform `L²` stability of `hatTh`: `‖embedT (hatTh f).1‖ ≤ (C_P'^2 / α) * ‖f‖`. -/
 theorem norm_fst_hatTh_le (hGradNonneg : ∀ K (u : V_K K), 0 ≤ cellGradForm K u u)
     {C_P' : ℝ} (hCP' : 0 ≤ C_P') (hPoinc : ∀ v : V_T × V_F0,
@@ -430,6 +462,7 @@ variable {restrict : ∀ K, (V_T × V_F0) →ₗ[ℝ] V_K K × V_F K}
 @[simp, grind =] theorem consistencyResidual_apply (η : ℝ) (embedT : V_T →ₗ[ℝ] H) (f : H)
     (Iu w : V_T × V_F0) : consistencyResidual restrict gradForm p_K S_F scaleF η embedT f Iu w =
       globalBilinForm restrict gradForm p_K S_F scaleF η Iu w - ⟪f, embedT w.1⟫_ℝ := by rfl
+
 /-- HHO energy error estimate via `LinearMap.norm_sub_le_strang_second` on any seminormed space
 `X` linearly equivalent to `V_T × V_F0` carrying `‖e v‖ = globalEnergyNorm v`. -/
 theorem globalEnergyNorm_sub_hatTh_le_of_strang {X : Type*}
@@ -459,6 +492,7 @@ theorem globalEnergyNorm_sub_hatTh_le_of_strang {X : Type*}
       (u_h := ⟨e u_h, trivial⟩) (fun z ↦ by simpa using hu_h (e.symm z.1)) hδ
       (fun z ↦ by rw [hNS z.1]; simpa [consistencyResidual_apply] using hRes (e.symm z.1))
       ⟨e Iu, trivial⟩
+
 /-- HHO discrete energy error estimate: `|δ_h(ŵ)| ≤ δ * ‖ŵ‖_{V̂_h}` (`0 ≤ δ`) implies
 `‖Î_h u - û_h‖_{V̂_h} ≤ δ / α`. -/
 theorem globalEnergyNorm_sub_hatTh_le (hGradNonneg : ∀ K (u : V_K K), 0 ≤ cellGradForm K u u)
@@ -480,6 +514,7 @@ theorem globalEnergyNorm_sub_hatTh_le (hGradNonneg : ∀ K (u : V_K K), 0 ≤ ce
         rw [consistencyResidual_apply, show d = Iu - u_h from rfl, hsub, LinearMap.sub_apply,
           hu_h]).le.trans <| (le_abs_self _).trans (hRes d)
     rw [le_div_iff₀ hEq.1, mul_comm]; exact le_of_mul_le_mul_right (by linarith) hp
+
 /-- Cellwise-to-global broken $H^1$ HHO error estimate from cellwise residual bounds
 `|e_K| ≤ C * h_K^t * |g_K|`. -/
 theorem globalEnergyNorm_sub_hatTh_le_mul_meshSize_rpow {Face : Type*} [Nonempty Cell]
@@ -508,6 +543,7 @@ theorem globalEnergyNorm_sub_hatTh_le_mul_meshSize_rpow {Face : Type*} [Nonempty
       hEq.1.le)
   linarith [show C * M.meshSize ^ t * brokenNorm g / α = (C / α) * M.meshSize ^ t * brokenNorm g
     by ring]
+
 /-- Aubin–Nitsche $L^2$ duality error estimate for HHO (abstract form):
 `‖u - embedT u_h.1‖ ≤ ε_proj + β * C_adj * ‖Iu - u_h‖_{V̂_h} + ε_adj`. -/
 theorem norm_sub_hatTh_le_aubinNitsche
@@ -542,6 +578,7 @@ theorem norm_sub_hatTh_le_aubinNitsche
           (mul_nonneg hEq.2.1.le (globalEnergyNorm_nonneg _))
     have h4 : adjDefect g ≤ ε_adj * ‖g‖ := (le_abs_self _).trans (hAdjDefect g)
     exact le_of_mul_le_mul_right (by rw [h1, hDualId g]; nlinarith) hgpos
+
 /-- Aubin–Nitsche $O(h^{r + s})$ $L^2$ error estimate for HHO from energy rate `O(h^r)` and
 adjoint regularity `O(h^s)`. -/
 theorem norm_sub_hatTh_le_mul_meshSize_rpow_add {Face : Type*} [Nonempty Cell]
@@ -591,7 +628,9 @@ end SourceErrorEstimates
 
 section TwoCellP0Witness
 private abbrev V2 := EuclideanSpace ℝ (Fin 2) × ℝ
+
 private lemma hHalfPos : (0 : ℝ) < 1 / 2 := by norm_num
+
 /-- Cell restriction `(v_T, v_m) ↦ (v_T K, boundary trace)` for the 1D 2-cell `k = 0` HHO space
 `EuclideanSpace ℝ (Fin 2) × ℝ` with homogeneous boundary conditions on `uniformIntervalMesh 2`. -/
 def twoCellP0Restrict (K : Fin 2) :
@@ -600,26 +639,32 @@ def twoCellP0Restrict (K : Fin 2) :
     else (v.1 1, v.2 • EuclideanSpace.single (0 : Fin 2) (1 : ℝ))
   map_add' u v := by fin_cases K <;> ext <;> simp [add_smul]
   map_smul' c v := by fin_cases K <;> ext <;> simp [mul_smul]
+
 @[simp, grind =] theorem twoCellP0Restrict_zero (v : EuclideanSpace ℝ (Fin 2) × ℝ) :
     twoCellP0Restrict 0 v = (v.1 0, v.2 • EuclideanSpace.single (1 : Fin 2) (1 : ℝ)) := by
   simp [twoCellP0Restrict]
+
 @[simp, grind =] theorem twoCellP0Restrict_one (v : EuclideanSpace ℝ (Fin 2) × ℝ) :
     twoCellP0Restrict 1 v = (v.1 1, v.2 • EuclideanSpace.single (0 : Fin 2) (1 : ℝ)) := by
   simp [twoCellP0Restrict]
+
 /-- Global assembled 1D 2-cell `k = 0` HHO bilinear form over `uniformIntervalMesh 2` (`h=1/2`). -/
 def twoCellP0BilinForm (η : ℝ) :
     (EuclideanSpace ℝ (Fin 2) × ℝ) →ₗ[ℝ] (EuclideanSpace ℝ (Fin 2) × ℝ) →ₗ[ℝ] ℝ :=
   globalBilinForm twoCellP0Restrict (fun _ ↦ oneDimP0GradForm (1 / 2))
     (fun _ ↦ oneDimP0Recon hHalfPos) (fun _ ↦ oneDimP0Stab hHalfPos)
     (fun _ ↦ oneDimP0ScaleF (1 / 2)) η
+
 /-- Squared global discrete energy norm for the 1D 2-cell `k = 0` HHO witness. -/
 def twoCellP0EnergyNormSq (v : EuclideanSpace ℝ (Fin 2) × ℝ) : ℝ :=
   globalEnergyNormSq twoCellP0Restrict (fun _ ↦ (0 : ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ))
     (fun _ ↦ oneDimP0TraceK) (fun _ ↦ oneDimP0ScaleF (1 / 2)) v
+
 /-- Global discrete energy norm for the 1D 2-cell `k = 0` HHO witness. -/
 def twoCellP0EnergyNorm (v : EuclideanSpace ℝ (Fin 2) × ℝ) : ℝ :=
   globalEnergyNorm twoCellP0Restrict (fun _ ↦ (0 : ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ))
     (fun _ ↦ oneDimP0TraceK) (fun _ ↦ oneDimP0ScaleF (1 / 2)) v
+
 /-- Closed diagonal formula `4 m^2 + 4 η ((m/2 - u 0)^2 + (m/2 - u 1)^2)`. -/
 theorem twoCellP0BilinForm_self (η : ℝ) (v : EuclideanSpace ℝ (Fin 2) × ℝ) :
     twoCellP0BilinForm η v v =
@@ -629,6 +674,7 @@ theorem twoCellP0BilinForm_self (η : ℝ) (v : EuclideanSpace ℝ (Fin 2) × �
   simp only [twoCellP0Restrict_zero, twoCellP0Restrict_one, PiLp.smul_apply, EuclideanSpace.single,
     PiLp.single_apply, Fin.one_eq_zero_iff, Fin.zero_eq_one_iff, OfNat.ofNat_ne_one, ↓reduceIte,
     smul_eq_mul, mul_zero, mul_one]; ring
+
 /-- Closed bilinear formula for `HybridHighOrder.twoCellP0BilinForm`. -/
 theorem twoCellP0BilinForm_apply (η : ℝ) (v w : EuclideanSpace ℝ (Fin 2) × ℝ) :
     twoCellP0BilinForm η v w = 4 * v.2 * w.2 +
@@ -642,6 +688,7 @@ theorem twoCellP0BilinForm_apply (η : ℝ) (v w : EuclideanSpace ℝ (Fin 2) ×
       twoCellP0BilinForm η v v - twoCellP0BilinForm η w w) / 2 by linarith,
     twoCellP0BilinForm_self, twoCellP0BilinForm_self, twoCellP0BilinForm_self]
   simp only [Prod.fst_add, Prod.snd_add, PiLp.add_apply]; ring
+
 /-- Closed squared energy formula `2 ((u 0)^2 + (u 0 - m)^2 + (u 1 - m)^2 + (u 1)^2)`. -/
 theorem twoCellP0EnergyNormSq_eq (v : EuclideanSpace ℝ (Fin 2) × ℝ) :
     twoCellP0EnergyNormSq v =
@@ -651,6 +698,7 @@ theorem twoCellP0EnergyNormSq_eq (v : EuclideanSpace ℝ (Fin 2) × ℝ) :
   simp only [twoCellP0Restrict_zero, twoCellP0Restrict_one, PiLp.smul_apply, EuclideanSpace.single,
     PiLp.single_apply, Fin.one_eq_zero_iff, Fin.zero_eq_one_iff, OfNat.ofNat_ne_one, ↓reduceIte,
     smul_eq_mul, mul_zero, mul_one]; ring
+
 /-- Global norm equivalence for the 1D 2-cell `k = 0` HHO witness with `(min 2 η, max 2 η)`. -/
 theorem hasGlobalNormEquiv_twoCellP0 {η : ℝ} (hη : 0 < η) :
     HasGlobalNormEquiv twoCellP0Restrict (fun _ ↦ (0 : ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ))
@@ -659,6 +707,7 @@ theorem hasGlobalNormEquiv_twoCellP0 {η : ℝ} (hη : 0 < η) :
       (fun _ ↦ oneDimP0Stab (by norm_num : (0 : ℝ) < 1 / 2)) η (min 2 η) (max 2 η) :=
   hasGlobalNormEquiv_of_local (lt_min two_pos hη) (lt_max_of_lt_left two_pos)
     (fun _ ↦ hasLocalNormEquiv_oneDimP0 hHalfPos hη)
+
 /-- Negative witness (`η = 0`) for `HasGlobalNormEquiv`, witnessed by `v̂ = ((1, 0), 0)`. -/
 theorem not_hasGlobalNormEquiv_twoCellP0_zero (α β : ℝ) :
     ¬ HasGlobalNormEquiv twoCellP0Restrict (fun _ ↦ (0 : ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ))
@@ -670,6 +719,7 @@ theorem not_hasGlobalNormEquiv_twoCellP0_zero (α β : ℝ) :
   rw [twoCellP0EnergyNormSq_eq, twoCellP0BilinForm_self] at hlow
   simp only [v, EuclideanSpace.single, PiLp.single_apply, Fin.one_eq_zero_iff,
     OfNat.ofNat_ne_one, ↓reduceIte] at hlow; linarith [hEq.1]
+
 /-- Discrete Poincaré for the 1D 2-cell `k = 0` HHO witness over `uniformIntervalMesh 2`,
 derived from broken DG Poincaré and `brokenDGGradNorm_le_of_jump_decomp`. -/
 theorem discretePoincare_twoCellP0 (v : EuclideanSpace ℝ (Fin 2) × ℝ) :
@@ -713,6 +763,7 @@ theorem discretePoincare_twoCellP0 (v : EuclideanSpace ℝ (Fin 2) × ℝ) :
   have hP := discretePoincare_of_dgPoincare (embedT := id)
     (div_nonneg zero_le_one (Real.sqrt_nonneg 2)) hDG hJump v
   rw [div_mul_cancel₀ 1 (Real.sqrt_pos.mpr zero_lt_two).ne', one_mul] at hP; exact hP
+
 /-- Positive definiteness of `twoCellP0BilinForm η` for every `η > 0`. -/
 theorem twoCellP0BilinForm_self_pos {η : ℝ} (hη : 0 < η)
     {v : EuclideanSpace ℝ (Fin 2) × ℝ} (hv : v ≠ 0) : 0 < twoCellP0BilinForm η v v := by
@@ -724,6 +775,7 @@ theorem twoCellP0BilinForm_self_pos {η : ℝ} (hη : 0 < η)
   have h1 : w.1 1 = 0 := by nlinarith [sq_nonneg (w.1 0 - w.2), sq_nonneg (w.1 1 - w.2)]
   have hm : w.2 = 0 := by nlinarith [sq_nonneg (w.1 1 - w.2)]
   exact Prod.ext (by ext i; fin_cases i <;> simp [h0, h1]) hm
+
 private lemma twoCellP0EnergyNormSq_bounds (v : WithLp 2 V2) :
     (1 / 2 : ℝ) * ‖v‖ ^ 2 ≤ twoCellP0EnergyNormSq (WithLp.ofLp v) ∧
       twoCellP0EnergyNormSq (WithLp.ofLp v) ≤ 8 * ‖v‖ ^ 2 := by
@@ -734,6 +786,7 @@ private lemma twoCellP0EnergyNormSq_bounds (v : WithLp 2 V2) :
       sq_nonneg (v.fst 0), sq_nonneg (v.fst 1)],
     by nlinarith [sq_nonneg (v.fst 0 + v.snd), sq_nonneg (v.fst 1 + v.snd),
       sq_nonneg (v.fst 0), sq_nonneg (v.fst 1)]⟩
+
 /-- Continuous bilinear form for the 1D 2-cell `k = 0` HHO witness on `WithLp 2`. -/
 def twoCellP0BilinCLM {η : ℝ} (hη : 0 < η) : WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ) →L[ℝ]
       WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ) →L[ℝ] ℝ :=
@@ -743,6 +796,7 @@ def twoCellP0BilinCLM {η : ℝ} (hη : 0 < η) : WithLp 2 (EuclideanSpace ℝ (
       rw [globalEnergyNorm_def, ← Real.sqrt_sq (norm_nonneg v),
         ← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 8)]
       exact Real.sqrt_le_sqrt (twoCellP0EnergyNormSq_bounds v).2
+
 /-- Explicit coercivity of the 1D 2-cell `k = 0` global HHO bilinear form for every `η > 0`. -/
 theorem isCoercive_twoCellP0 {η : ℝ} (hη : 0 < η) : IsCoercive (twoCellP0BilinCLM hη) :=
   isCoercive_globalBilinCLM (fun _ _ ↦ le_rfl)
@@ -752,10 +806,12 @@ theorem isCoercive_twoCellP0 {η : ℝ} (hη : 0 < η) : IsCoercive (twoCellP0Bi
         globalEnergyNorm_sq (fun _ _ ↦ le_rfl)]
       change 2⁻¹ * ‖v‖ ^ 2 ≤ twoCellP0EnergyNormSq (WithLp.ofLp v)
       linarith [(twoCellP0EnergyNormSq_bounds v).1]
+
 /-- Discrete source solution operator `hatTh` specialized to the 1D 2-cell `k = 0` HHO witness. -/
 def twoCellP0HatTh {η : ℝ} (hη : 0 < η) :
     EuclideanSpace ℝ (Fin 2) →L[ℝ] WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ) :=
   hatTh (isCoercive_twoCellP0 hη) (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2)))
+
 /-- Exact closed-form evaluation of `twoCellP0HatTh`: interior node `m = (f 0 + f 1) / 8`,
 cell values `u i = (f 0 + f 1) / 16 + f i / (4 * η)`. -/
 theorem twoCellP0HatTh_apply {η : ℝ} (hη : 0 < η) (f : EuclideanSpace ℝ (Fin 2)) :

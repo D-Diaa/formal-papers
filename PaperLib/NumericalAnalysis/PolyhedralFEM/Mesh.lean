@@ -155,36 +155,47 @@ variable {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (M : PolyhedralMesh d
 
 /-- Canonical `Fintype` instance on `M.Cell`. -/
 instance instFintypeCell : Fintype M.Cell := M.cellFintype
+
 /-- Canonical `Fintype` instance on `M.Face`. -/
 instance instFintypeFace : Fintype M.Face := M.faceFintype
+
 /-- Canonical `Nonempty` instance on `M.Cell`. -/
 instance instNonemptyCell : Nonempty M.Cell := M.cellNonempty
+
 /-- Every cell `M.cell K` is open. -/
 theorem isOpen_cell (K : M.Cell) : IsOpen (M.cell K) := by
   obtain ⟨_, _, ν, c, _, _, hK⟩ := M.cell_polyhedral K; exact hK ▸ isOpen_openPolyhedron ν c
+
 /-- Every cell `M.cell K` is convex. -/
 theorem convex_cell (K : M.Cell) : Convex ℝ (M.cell K) := by
   obtain ⟨_, _, ν, c, _, _, hK⟩ := M.cell_polyhedral K; exact hK ▸ convex_openPolyhedron ν c
+
 /-- Every cell `M.cell K` is Borel measurable. -/
 theorem measurableSet_cell (K : M.Cell) : MeasurableSet (M.cell K) :=
   (M.isOpen_cell K).measurableSet
+
 /-- Every closed cell `closure (M.cell K)` is compact. -/
 theorem isCompact_closure_cell (K : M.Cell) : IsCompact (closure (M.cell K)) :=
   (M.cell_isBounded K).isCompact_closure
+
 /-- Every face `M.face σ` is compact. -/
 theorem isCompact_face (σ : M.Face) : IsCompact (M.face σ) :=
   Metric.isCompact_of_isClosed_isBounded (M.face_isClosed σ) (M.face_isBounded σ)
+
 /-- Every face `M.face σ` is Borel measurable. -/
 theorem measurableSet_face (σ : M.Face) : MeasurableSet (M.face σ) :=
   (M.face_isClosed σ).measurableSet
+
 /-- Every face `M.face σ` is nonempty. -/
 theorem face_nonempty (σ : M.Face) : (M.face σ).Nonempty := by
   by_contra h; rw [Set.not_nonempty_iff_eq_empty] at h
   have hpos := M.face_hausdorff_pos σ; simp [h] at hpos
+
 /-- Every face `σ ∈ M.cellFaces K` lies in `closure (M.cell K)`. -/
 theorem face_subset_closure_cell {K : M.Cell} {σ : M.Face} (hK : σ ∈ M.cellFaces K) :
     M.face σ ⊆ closure (M.cell K) :=
   (M.frontier_cell_eq K ▸ subset_biUnion_of_mem hK).trans frontier_subset_closure
+
 /-- Every cell `K` has a nonempty set of faces `M.cellFaces K`. -/
 theorem cellFaces_nonempty (K : M.Cell) : (M.cellFaces K).Nonempty := by
   by_contra h; rw [Finset.not_nonempty_iff_eq_empty] at h
@@ -197,16 +208,21 @@ theorem cellFaces_nonempty (K : M.Cell) : (M.cellFaces K).Nonempty := by
       (by simp [huniv])
     rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (by linarith),
       PiLp.norm_single, norm_one, mul_one] at hmem; linarith
+
 /-- Canonical `Nonempty` instance on `M.Face`. -/
 instance instNonemptyFace : Nonempty M.Face :=
   let ⟨K⟩ := M.cellNonempty; let ⟨σ, _⟩ := M.cellFaces_nonempty K; ⟨σ⟩
+
 /-- Lebesgue measure $\mathrm{vol}(K)$ of cell `K`. -/
 def cellMeasure (K : M.Cell) : ℝ := volume.real (M.cell K)
+
 theorem cellMeasure_def (K : M.Cell) : M.cellMeasure K = volume.real (M.cell K) := rfl
+
 /-- Every cell has strictly positive finite Lebesgue measure `0 < M.cellMeasure K`. -/
 theorem cellMeasure_pos (K : M.Cell) : 0 < M.cellMeasure K :=
   ENNReal.toReal_pos ((M.isOpen_cell K).measure_pos volume (M.cell_nonempty K)).ne'
     ((M.isCompact_closure_cell K).measure_lt_top.trans_le' (measure_mono subset_closure)).ne
+
 /-- Every face has finite `(d - 1)`-dimensional Euclidean Hausdorff measure. -/
 theorem euclideanHausdorffMeasure_face_lt_top (σ : M.Face) : μHE[d - 1] (M.face σ) < ⊤ := by
   obtain ⟨R, hR⟩ := (M.face_isBounded σ).subset_closedBall 0
@@ -221,35 +237,47 @@ theorem euclideanHausdorffMeasure_face_lt_top (σ : M.Face) : μHE[d - 1] (M.fac
       measurableSet_closedBall]
   exact ((isometry_smul_add_coe (ν := M.faceNormal σ) (M.faceOffset σ)).isClosedEmbedding
     |>.isCompact_preimage (isCompact_closedBall 0 R)).measure_lt_top
+
 /-- $(d - 1)$-dimensional Euclidean Hausdorff measure $\mathcal{H}^{d-1}(\sigma)$ of face `σ`. -/
 def faceMeasure (σ : M.Face) : ℝ := (μHE[d - 1]).real (M.face σ)
+
 theorem faceMeasure_def (σ : M.Face) : M.faceMeasure σ = (μHE[d - 1]).real (M.face σ) := rfl
+
 /-- Every face has strictly positive finite Hausdorff measure `0 < M.faceMeasure σ`. -/
 theorem faceMeasure_pos (σ : M.Face) : 0 < M.faceMeasure σ :=
   ENNReal.toReal_pos (M.face_hausdorff_pos σ).ne' (M.euclideanHausdorffMeasure_face_lt_top σ).ne
+
 /-- Every face belongs to either `intFaces` or `bdryFaces`. -/
 theorem mem_intFaces_or_bdryFaces (σ : M.Face) : σ ∈ M.intFaces ∨ σ ∈ M.bdryFaces := by
   have hmem : σ ∈ (M.intFaces : Set M.Face) ∪ M.bdryFaces := by rw [M.faces_partition]; trivial
   exact hmem
+
 /-- No boundary face belongs to `intFaces`. -/
 theorem not_mem_intFaces_of_mem_bdryFaces {σ : M.Face} (hσ : σ ∈ M.bdryFaces) : σ ∉ M.intFaces :=
   Finset.disjoint_right.1 M.disjoint_int_bdry hσ
+
 private lemma intFaces_union_bdryFaces [DecidableEq M.Face] :
     M.intFaces ∪ M.bdryFaces = Finset.univ := by ext σ; simp [M.mem_intFaces_or_bdryFaces σ]
+
 /-- The finite set of cells incident to face `σ`. -/
 def incidentCells (σ : M.Face) : Finset M.Cell :=
   @Finset.filter M.Cell (fun K ↦ σ ∈ M.cellFaces K) (Classical.decPred _) Finset.univ
+
 @[simp, grind =]
 theorem mem_incidentCells_iff {σ : M.Face} {K : M.Cell} :
     K ∈ M.incidentCells σ ↔ σ ∈ M.cellFaces K := by classical simp [incidentCells]
+
 /-- Every face is incident to at least one cell. -/
 theorem incidentCells_nonempty (σ : M.Face) : (M.incidentCells σ).Nonempty := by
   obtain ⟨K, hK⟩ := mem_iUnion.1 (M.iUnion_cellFaces.symm ▸ mem_univ σ)
   exact ⟨K, M.mem_incidentCells_iff.2 hK⟩
+
 /-- A canonical cell incident to face `σ`. -/
 def faceCell (σ : M.Face) : M.Cell := (M.incidentCells_nonempty σ).choose
+
 theorem mem_cellFaces_faceCell (σ : M.Face) : σ ∈ M.cellFaces (M.faceCell σ) :=
   M.mem_incidentCells_iff.1 (M.incidentCells_nonempty σ).choose_spec
+
 /-- Every interior face incident to `K` is also incident to a distinct cell `L ≠ K`. -/
 theorem otherCell_of_mem_intFaces {σ : M.Face} (hσ : σ ∈ M.intFaces) {K : M.Cell}
     (hK : σ ∈ M.cellFaces K) : ∃ L : M.Cell, L ≠ K ∧ σ ∈ M.cellFaces L := by
@@ -257,6 +285,7 @@ theorem otherCell_of_mem_intFaces {σ : M.Face} (hσ : σ ∈ M.intFaces) {K : M
   rcases (hiff K).1 hK with rfl | rfl
   · exact ⟨L', hne'.symm, (hiff L').2 (Or.inr rfl)⟩
   · exact ⟨K', hne', (hiff K').2 (Or.inl rfl)⟩
+
 /-- An interior face `σ` with distinct incident cells `K ≠ L` has `incidentCells σ = {K, L}`. -/
 theorem incidentCells_int {σ : M.Face} {K L : M.Cell} (hKL : K ≠ L)
     (hK : σ ∈ M.cellFaces K) (hL : σ ∈ M.cellFaces L) (hσ : σ ∈ M.intFaces) :
@@ -266,6 +295,7 @@ theorem incidentCells_int {σ : M.Face} {K L : M.Cell} (hKL : K ≠ L)
   ext K'; simp only [mem_incidentCells_iff, Finset.mem_insert, Finset.mem_singleton, hiff K']
   rcases (hiff K).1 hK with rfl | rfl <;> rcases (hiff L).1 hL with rfl | rfl <;>
     first | exact absurd rfl hKL | rfl | exact or_comm
+
 /-- A boundary face `σ ∈ M.bdryFaces` incident to `K` has `incidentCells σ = {K}`. -/
 theorem incidentCells_bdry {σ : M.Face} {K : M.Cell} (hσ : σ ∈ M.bdryFaces)
     (hK : σ ∈ M.cellFaces K) : M.incidentCells σ = {K} := by
@@ -284,7 +314,9 @@ variable {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (M : PolyhedralMesh d
 
 /-- Euclidean diameter $h_K = \mathrm{diam}(K)$ of cell `K`. -/
 def cellDiam (K : M.Cell) : ℝ := Metric.diam (M.cell K)
+
 theorem cellDiam_def (K : M.Cell) : M.cellDiam K = Metric.diam (M.cell K) := rfl
+
 /-- Every cell diameter is strictly positive: `0 < M.cellDiam K`. -/
 theorem cellDiam_pos (K : M.Cell) : 0 < M.cellDiam K := by
   obtain ⟨x, hx⟩ := M.cell_nonempty K
@@ -301,17 +333,22 @@ theorem cellDiam_pos (K : M.Cell) : 0 < M.cellDiam K := by
     rw [dist_eq_norm, show (x + (r / 2) • u) - (x - (r / 2) • u) = r • u by module,
       norm_smul, hu, mul_one, Real.norm_of_nonneg hr.le]
   exact hr.trans_le (hdist ▸ Metric.dist_le_diam_of_mem (M.cell_isBounded K) hxp hxm)
+
 /-- Any two points in `closure (M.cell K)` lie at distance at most `M.cellDiam K`. -/
 theorem dist_le_cellDiam_of_mem_closure {K : M.Cell} {x y : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ closure (M.cell K)) (hy : y ∈ closure (M.cell K)) : dist x y ≤ M.cellDiam K := by
   rw [cellDiam_def, ← Metric.diam_closure]
   exact Metric.dist_le_diam_of_mem (M.cell_isBounded K).closure hx hy
+
 /-- Global mesh size $h = \max_{K \in \mathcal{M}} h_K$. -/
 def meshSize : ℝ := Finset.univ.sup' Finset.univ_nonempty M.cellDiam
+
 theorem meshSize_def : M.meshSize = Finset.univ.sup' Finset.univ_nonempty M.cellDiam := rfl
+
 /-- Every cell diameter is bounded above by the global mesh size: `M.cellDiam K ≤ M.meshSize`. -/
 theorem cellDiam_le_meshSize (K : M.Cell) : M.cellDiam K ≤ M.meshSize :=
   Finset.le_sup' M.cellDiam (Finset.mem_univ K)
+
 /-- The global mesh size is strictly positive: `0 < M.meshSize`. -/
 theorem meshSize_pos : 0 < M.meshSize :=
   let ⟨K⟩ := M.cellNonempty; (M.cellDiam_pos K).trans_le (M.cellDiam_le_meshSize K)
@@ -435,10 +472,12 @@ cardinality bound `N_face`. -/
 def IsShapeRegular (ρ : ℝ) (N_face : ℕ) : Prop :=
   0 < ρ ∧ (∀ K : M.Cell, (M.cellFaces K).card ≤ N_face) ∧
     ∀ K : M.Cell, ∃ xK ∈ M.cell K, Metric.ball xK (ρ * M.cellDiam K) ⊆ M.cell K
+
 theorem isShapeRegular_def (ρ : ℝ) (N_face : ℕ) :
     M.IsShapeRegular ρ N_face =
       (0 < ρ ∧ (∀ K : M.Cell, (M.cellFaces K).card ≤ N_face) ∧
         ∀ K : M.Cell, ∃ xK ∈ M.cell K, Metric.ball xK (ρ * M.cellDiam K) ⊆ M.cell K) := rfl
+
 @[simp, grind =]
 theorem isShapeRegular_iff {ρ : ℝ} {N_face : ℕ} :
     M.IsShapeRegular ρ N_face ↔
@@ -536,10 +575,12 @@ variable {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} {M : PolyhedralMesh d
 /-- Shape-regularity parameter positivity `0 < ρ`. -/
 theorem IsShapeRegular.pos {ρ : ℝ} {N_face : ℕ} (hreg : M.IsShapeRegular ρ N_face) : 0 < ρ :=
   hreg.1
+
 /-- Uniform cell-face cardinality bound `(M.cellFaces K).card ≤ N_face`. -/
 theorem IsShapeRegular.card_cellFaces_le {ρ : ℝ} {N_face : ℕ}
     (hreg : M.IsShapeRegular ρ N_face) (K : M.Cell) : (M.cellFaces K).card ≤ N_face :=
   hreg.2.1 K
+
 /-- Any inscribed-ball shape-regularity parameter satisfies `ρ ≤ 1 / 2`. -/
 theorem IsShapeRegular.le_half {ρ : ℝ} {N_face : ℕ} (hreg : M.IsShapeRegular ρ N_face) :
     ρ ≤ 1 / 2 := by
@@ -561,6 +602,7 @@ theorem IsShapeRegular.le_half {ρ : ℝ} {N_face : ℕ} (hreg : M.IsShapeRegula
     norm_smul, hu, mul_one, Real.norm_of_nonneg (by positivity)] at hdist
   have h2t : 2 * t = (1 / 2 + ρ) * M.cellDiam K := by dsimp [t]; ring
   nlinarith [M.cellDiam_def K]
+
 /-- Facet cone-height bound `ρ * M.cellDiam K ≤ ⟪y - xK, M.outNormal K σ⟫` under
 `ball xK (ρ * M.cellDiam K) ⊆ M.cell K`. -/
 theorem IsShapeRegular.cone_height_ge {ρ : ℝ} {N_face : ℕ} (hreg : M.IsShapeRegular ρ N_face)
@@ -580,6 +622,7 @@ theorem IsShapeRegular.cone_height_ge {ρ : ℝ} {N_face : ℕ} (hreg : M.IsShap
     inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq,
     M.outNormal_norm K σ hσ] at hout
   change 0 < s - s * 1 ^ 2 at hout; linarith
+
 /-- Under `(ρ, N_face)`-shape regularity, every cell `K` admits `xK ∈ M.cell K` satisfying the
 inscribed-ball, diameter, and facet cone-height bounds simultaneously. -/
 theorem IsShapeRegular.exists_ball_and_cone_height {ρ : ℝ} {N_face : ℕ}
@@ -606,19 +649,23 @@ def neighborCell (K : M.Cell) (σ : M.Face) : M.Cell := by
   classical
   exact if h : σ ∈ M.intFaces ∧ σ ∈ M.cellFaces K then
     (M.otherCell_of_mem_intFaces h.1 h.2).choose else K
+
 private lemma neighborCell_of_not_int_or_not_mem {K : M.Cell} {σ : M.Face}
     (h : ¬(σ ∈ M.intFaces ∧ σ ∈ M.cellFaces K)) : M.neighborCell K σ = K := by
   classical simp [neighborCell, h]
+
 /-- For an interior face `σ ∈ M.intFaces` of `K`, `M.neighborCell K σ ≠ K`. -/
 theorem neighborCell_ne {K : M.Cell} {σ : M.Face} (hσ : σ ∈ M.intFaces)
     (hK : σ ∈ M.cellFaces K) : M.neighborCell K σ ≠ K := by
   classical
   rw [neighborCell, dite_eq_left ⟨hσ, hK⟩]; exact (M.otherCell_of_mem_intFaces hσ hK).choose_spec.1
+
 /-- For an interior face `σ ∈ M.intFaces` of `K`, `σ ∈ M.cellFaces (M.neighborCell K σ)`. -/
 theorem mem_cellFaces_neighborCell {K : M.Cell} {σ : M.Face} (hσ : σ ∈ M.intFaces)
     (hK : σ ∈ M.cellFaces K) : σ ∈ M.cellFaces (M.neighborCell K σ) := by
   classical
   rw [neighborCell, dite_eq_left ⟨hσ, hK⟩]; exact (M.otherCell_of_mem_intFaces hσ hK).choose_spec.2
+
 /-- If `K` and `L` (`L ≠ K`) share `σ ∈ M.intFaces`, then `M.neighborCell K σ = L`. -/
 theorem neighborCell_eq_of_two {K L : M.Cell} {σ : M.Face} (hLK : L ≠ K)
     (hK : σ ∈ M.cellFaces K) (hL : σ ∈ M.cellFaces L) (hσ : σ ∈ M.intFaces) :
@@ -628,6 +675,7 @@ theorem neighborCell_eq_of_two {K L : M.Cell} {σ : M.Face} (hLK : L ≠ K)
   rcases (hiff K).1 hK with rfl | rfl <;> rcases (hiff L).1 hL with rfl | rfl <;>
     rcases (hiff (M.neighborCell _ σ)).1 hmem with hN | hN <;>
     first | exact absurd rfl hLK | exact absurd hN hne | exact hN
+
 /-- `neighborCell` is an involution on `M.Cell` for every face `σ`. -/
 @[simp]
 theorem neighborCell_involutive (K : M.Cell) (σ : M.Face) :
@@ -636,6 +684,7 @@ theorem neighborCell_involutive (K : M.Cell) (σ : M.Face) :
   · exact M.neighborCell_eq_of_two (M.neighborCell_ne h.1 h.2).symm
       (M.mem_cellFaces_neighborCell h.1 h.2) h.2 h.1
   · rw [M.neighborCell_of_not_int_or_not_mem h, M.neighborCell_of_not_int_or_not_mem h]
+
 /-- Across `σ ∈ M.intFaces` of `K`, `M.outNormal (M.neighborCell K σ) σ = -M.outNormal K σ`. -/
 theorem outNormal_neighborCell {K : M.Cell} {σ : M.Face} (hσ : σ ∈ M.intFaces)
     (hK : σ ∈ M.cellFaces K) : M.outNormal (M.neighborCell K σ) σ = -M.outNormal K σ :=
@@ -650,47 +699,57 @@ $\frac{1}{2}(\tau_K(x) - \tau_{K'}(x))$ on interior faces and $\tau_K(x)$ on bou
 def faceJump (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
     (K : M.Cell) (σ : M.Face) (x : EuclideanSpace ℝ (Fin d)) : V := by
   classical exact if σ ∈ M.intFaces then (2 : ℝ)⁻¹ • (τ K x - τ (M.neighborCell K σ) x) else τ K x
+
 theorem faceJump_def (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
     (K : M.Cell) (σ : M.Face) (x : EuclideanSpace ℝ (Fin d)) :
     M.faceJump τ K σ x = by
       classical
       exact if σ ∈ M.intFaces then (2 : ℝ)⁻¹ • (τ K x - τ (M.neighborCell K σ) x) else τ K x := rfl
+
 /-- Oriented cell-face average $\{\tau\}_{K,\sigma}(x)$: equals
 $\frac{1}{2}(\tau_K(x) + \tau_{K'}(x))$ on interior faces and $0$ on boundary faces. -/
 def faceAvg (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
     (K : M.Cell) (σ : M.Face) (x : EuclideanSpace ℝ (Fin d)) : V := by
   classical exact if σ ∈ M.intFaces then (2 : ℝ)⁻¹ • (τ K x + τ (M.neighborCell K σ) x) else 0
+
 theorem faceAvg_def (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
     (K : M.Cell) (σ : M.Face) (x : EuclideanSpace ℝ (Fin d)) :
     M.faceAvg τ K σ x = by
       classical
       exact if σ ∈ M.intFaces then (2 : ℝ)⁻¹ • (τ K x + τ (M.neighborCell K σ) x) else 0 := rfl
+
 /-- On `σ ∈ M.intFaces`, `M.faceJump τ K σ x = (2 : ℝ)⁻¹ • (τ K x - τ (M.neighborCell K σ) x)`. -/
 theorem faceJump_int (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V) {K : M.Cell} {σ : M.Face}
     (hσ : σ ∈ M.intFaces) (x : EuclideanSpace ℝ (Fin d)) :
     M.faceJump τ K σ x = (2 : ℝ)⁻¹ • (τ K x - τ (M.neighborCell K σ) x) := by
   classical rw [faceJump_def, ite_eq_left hσ]
+
 /-- Outside `M.intFaces`, `M.faceJump τ K σ x = τ K x`. -/
 theorem faceJump_not_int (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V) {K : M.Cell} {σ : M.Face}
     (hσ : σ ∉ M.intFaces) (x : EuclideanSpace ℝ (Fin d)) : M.faceJump τ K σ x = τ K x := by
   classical rw [faceJump_def, ite_eq_right hσ]
+
 /-- On `σ ∈ M.bdryFaces`, `M.faceJump τ K σ x = τ K x`. -/
 theorem faceJump_bdry (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V) {K : M.Cell} {σ : M.Face}
     (hσ : σ ∈ M.bdryFaces) (x : EuclideanSpace ℝ (Fin d)) : M.faceJump τ K σ x = τ K x :=
   M.faceJump_not_int τ (M.not_mem_intFaces_of_mem_bdryFaces hσ) x
+
 /-- On `σ ∈ M.intFaces`, `M.faceAvg τ K σ x = (2 : ℝ)⁻¹ • (τ K x + τ (M.neighborCell K σ) x)`. -/
 theorem faceAvg_int (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V) {K : M.Cell} {σ : M.Face}
     (hσ : σ ∈ M.intFaces) (x : EuclideanSpace ℝ (Fin d)) :
     M.faceAvg τ K σ x = (2 : ℝ)⁻¹ • (τ K x + τ (M.neighborCell K σ) x) := by
   classical rw [faceAvg_def, ite_eq_left hσ]
+
 /-- Outside `M.intFaces`, `M.faceAvg τ K σ x = 0`. -/
 theorem faceAvg_not_int (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V) {K : M.Cell} {σ : M.Face}
     (hσ : σ ∉ M.intFaces) (x : EuclideanSpace ℝ (Fin d)) : M.faceAvg τ K σ x = 0 := by
   classical rw [faceAvg_def, ite_eq_right hσ]
+
 /-- On `σ ∈ M.bdryFaces`, `M.faceAvg τ K σ x = 0`. -/
 theorem faceAvg_bdry (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V) {K : M.Cell} {σ : M.Face}
     (hσ : σ ∈ M.bdryFaces) (x : EuclideanSpace ℝ (Fin d)) : M.faceAvg τ K σ x = 0 :=
   M.faceAvg_not_int τ (M.not_mem_intFaces_of_mem_bdryFaces hσ) x
+
 /-- Exact pointwise decomposition `[\tau]_{K,\sigma} + \{\tau\}_{K,\sigma} = \tau_K`. -/
 @[simp]
 theorem faceJump_add_faceAvg (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
@@ -702,11 +761,13 @@ theorem faceJump_add_faceAvg (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
         (2 : ℝ) • τ K x by rw [two_smul]; abel,
       smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul]
   · rw [M.faceJump_not_int τ hσ x, M.faceAvg_not_int τ hσ x, add_zero]
+
 /-- Antisymmetry of `faceJump` across an interior face. -/
 theorem faceJump_neighborCell (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V) {K : M.Cell}
     {σ : M.Face} (hσ : σ ∈ M.intFaces) (x : EuclideanSpace ℝ (Fin d)) :
     M.faceJump τ (M.neighborCell K σ) σ x = -M.faceJump τ K σ x := by
   rw [M.faceJump_int τ hσ x, M.faceJump_int τ hσ x, M.neighborCell_involutive, ← smul_neg, neg_sub]
+
 /-- Symmetry of `faceAvg` under `neighborCell` on every face. -/
 @[simp]
 theorem faceAvg_neighborCell (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
@@ -715,18 +776,21 @@ theorem faceAvg_neighborCell (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
   by_cases hσ : σ ∈ M.intFaces
   · rw [M.faceAvg_int τ hσ x, M.faceAvg_int τ hσ x, M.neighborCell_involutive, add_comm]
   · rw [M.faceAvg_not_int τ hσ x, M.faceAvg_not_int τ hσ x]
+
 theorem faceJump_add (τ₁ τ₂ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
     (K : M.Cell) (σ : M.Face) (x : EuclideanSpace ℝ (Fin d)) :
     M.faceJump (τ₁ + τ₂) K σ x = M.faceJump τ₁ K σ x + M.faceJump τ₂ K σ x := by
   by_cases hσ : σ ∈ M.intFaces
   · simp only [M.faceJump_int _ hσ x, Pi.add_apply, ← smul_add]; congr 1; abel
   · simp [M.faceJump_not_int _ hσ x]
+
 theorem faceJump_sub (τ₁ τ₂ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
     (K : M.Cell) (σ : M.Face) (x : EuclideanSpace ℝ (Fin d)) :
     M.faceJump (τ₁ - τ₂) K σ x = M.faceJump τ₁ K σ x - M.faceJump τ₂ K σ x := by
   by_cases hσ : σ ∈ M.intFaces
   · simp only [M.faceJump_int _ hσ x, Pi.sub_apply, ← smul_sub]; congr 1; abel
   · simp [M.faceJump_not_int _ hσ x]
+
 theorem faceJump_smul (c : ℝ) (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
     (K : M.Cell) (σ : M.Face) (x : EuclideanSpace ℝ (Fin d)) :
     M.faceJump (c • τ) K σ x = c • M.faceJump τ K σ x := by
@@ -734,18 +798,21 @@ theorem faceJump_smul (c : ℝ) (τ : M.Cell → EuclideanSpace ℝ (Fin d) → 
   · rw [M.faceJump_int _ hσ x, M.faceJump_int _ hσ x]; dsimp only [Pi.smul_apply]
     rw [← smul_sub, smul_comm]
   · simp [M.faceJump_not_int _ hσ x]
+
 theorem faceAvg_add (τ₁ τ₂ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
     (K : M.Cell) (σ : M.Face) (x : EuclideanSpace ℝ (Fin d)) :
     M.faceAvg (τ₁ + τ₂) K σ x = M.faceAvg τ₁ K σ x + M.faceAvg τ₂ K σ x := by
   by_cases hσ : σ ∈ M.intFaces
   · simp only [M.faceAvg_int _ hσ x, Pi.add_apply, ← smul_add]; congr 1; abel
   · simp [M.faceAvg_not_int _ hσ x]
+
 theorem faceAvg_sub (τ₁ τ₂ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
     (K : M.Cell) (σ : M.Face) (x : EuclideanSpace ℝ (Fin d)) :
     M.faceAvg (τ₁ - τ₂) K σ x = M.faceAvg τ₁ K σ x - M.faceAvg τ₂ K σ x := by
   by_cases hσ : σ ∈ M.intFaces
   · simp only [M.faceAvg_int _ hσ x, Pi.sub_apply, ← smul_sub]; congr 1; abel
   · simp [M.faceAvg_not_int _ hσ x]
+
 theorem faceAvg_smul (c : ℝ) (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V)
     (K : M.Cell) (σ : M.Face) (x : EuclideanSpace ℝ (Fin d)) :
     M.faceAvg (c • τ) K σ x = c • M.faceAvg τ K σ x := by
@@ -753,17 +820,20 @@ theorem faceAvg_smul (c : ℝ) (τ : M.Cell → EuclideanSpace ℝ (Fin d) → V
   · rw [M.faceAvg_int _ hσ x, M.faceAvg_int _ hσ x]; dsimp only [Pi.smul_apply]
     rw [← smul_add, smul_comm]
   · simp [M.faceAvg_not_int _ hσ x]
+
 /-- Single-valued interior trace jump vanishing. -/
 theorem faceJump_eq_zero_of_eq {τ : M.Cell → EuclideanSpace ℝ (Fin d) → V} {K : M.Cell}
     {σ : M.Face} {x : EuclideanSpace ℝ (Fin d)} (hσ : σ ∈ M.intFaces)
     (heq : τ K x = τ (M.neighborCell K σ) x) : M.faceJump τ K σ x = 0 := by
   rw [M.faceJump_int τ hσ x, heq, sub_self, smul_zero]
+
 /-- Single-valued interior trace average identity. -/
 theorem faceAvg_eq_self_of_eq {τ : M.Cell → EuclideanSpace ℝ (Fin d) → V} {K : M.Cell}
     {σ : M.Face} {x : EuclideanSpace ℝ (Fin d)} (hσ : σ ∈ M.intFaces)
     (heq : τ K x = τ (M.neighborCell K σ) x) : M.faceAvg τ K σ x = τ K x := by
   rw [M.faceAvg_int τ hσ x, ← heq, ← two_smul ℝ (τ K x), smul_smul,
     inv_mul_cancel₀ two_ne_zero, one_smul]
+
 /-- Global jump vanishing when interior traces match and boundary traces vanish. -/
 theorem faceJump_eq_zero_of_int_eq_and_bdry_zero {τ : M.Cell → EuclideanSpace ℝ (Fin d) → V}
     {K : M.Cell} {σ : M.Face} {x : EuclideanSpace ℝ (Fin d)}
@@ -785,6 +855,7 @@ theorem memLp_faceJump {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   · rw [funext (M.faceJump_int τ hσ)]
     exact ((hτ K σ hK).sub (hτ _ σ (M.mem_cellFaces_neighborCell hσ hK))).const_smul (2 : ℝ)⁻¹
   · exact funext (M.faceJump_not_int τ hσ) ▸ hτ K σ hK
+
 /-- `MemLp` regularity on faces is preserved by `faceAvg`. -/
 theorem memLp_faceAvg {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {τ : M.Cell → EuclideanSpace ℝ (Fin d) → E} {p : ℝ≥0∞}

@@ -50,8 +50,10 @@ namespace Graphon
 
 /-- The **degree profile** `d_W(x) = ∫ y, W(x, y) dμ(y)` of a graphon `W` on `(Ω, μ)`. -/
 def degree (W : Graphon Ω μ) (x : Ω) : ℝ := ∫ y, W x y ∂μ
+
 /-- Defining integral of `Graphon.degree`. -/
 theorem degree_def (W : Graphon Ω μ) (x : Ω) : W.degree x = ∫ y, W x y ∂μ := by rfl
+
 /-- Every one-variable slice `y ↦ W x y` of a graphon is integrable on `(Ω, μ)`. -/
 theorem integrable_slice (W : Graphon Ω μ) (x : Ω) : Integrable (fun y ↦ W x y) μ :=
   (integrable_const (1 : ℝ)).mono' (W.measurable.comp measurable_prodMk_left).aestronglyMeasurable
@@ -60,59 +62,76 @@ theorem integrable_slice (W : Graphon Ω μ) (x : Ω) : Integrable (fun y ↦ W 
 /-- The degree profile of a graphon is nonnegative at every point. -/
 theorem degree_nonneg (W : Graphon Ω μ) (x : Ω) : 0 ≤ W.degree x :=
   integral_nonneg fun y ↦ W.nonneg x y
+
 /-- The degree profile of a graphon is at most `1` at every point. -/
 theorem degree_le_one (W : Graphon Ω μ) (x : Ω) : W.degree x ≤ 1 := by
   simpa [degree_def] using
     integral_mono (W.integrable_slice x) (integrable_const (1 : ℝ)) fun y ↦ W.le_one x y
+
 /-- The degree profile of a graphon takes values in `[0, 1]`. -/
 theorem degree_mem_Icc (W : Graphon Ω μ) (x : Ω) : W.degree x ∈ Icc (0 : ℝ) 1 :=
   ⟨W.degree_nonneg x, W.degree_le_one x⟩
+
 /-- The degree profile `Graphon.degree` is measurable on `Ω`. -/
 theorem measurable_degree (W : Graphon Ω μ) : Measurable W.degree :=
   W.measurable.stronglyMeasurable.integral_prod_right'.measurable
+
 /-- The degree profile of a graphon is integrable on `(Ω, μ)`. -/
 theorem integrable_degree (W : Graphon Ω μ) : Integrable W.degree μ :=
   (integrable_edge_integrand W).integral_prod_left
+
 /-- Every natural-number power of `W.degree` is integrable on `(Ω, μ)`. -/
 theorem integrable_degree_pow (W : Graphon Ω μ) (k : ℕ) : Integrable (fun x ↦ W.degree x ^ k) μ :=
   (integrable_const (1 : ℝ)).mono' (W.measurable_degree.pow_const k).aestronglyMeasurable
     (ae_of_all _ fun x ↦ by
       rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (W.degree_nonneg x) k)]
       exact pow_le_one₀ (W.degree_nonneg x) (W.degree_le_one x))
+
 /-- The squared degree profile `x ↦ W.degree x ^ 2` is integrable on `(Ω, μ)`. -/
 theorem integrable_degree_sq (W : Graphon Ω μ) : Integrable (fun x ↦ W.degree x ^ 2) μ :=
   W.integrable_degree_pow 2
+
 /-- If `U` is pointwise `1 - W`, then `U.degree x = 1 - W.degree x` at every point `x`. -/
 theorem degree_of_eq_one_sub {U W : Graphon Ω μ} (h : ∀ x y, U x y = 1 - W x y) (x : Ω) :
     U.degree x = 1 - W.degree x := by
   rw [degree_def, degree_def, (funext (h x) : (fun y ↦ U x y) = fun y ↦ (1 : ℝ) - W x y),
     integral_sub (integrable_const 1) (W.integrable_slice x)]; simp
+
 /-- Integrating the degree profile of `W` recovers its edge homomorphism density `t(K₂, W)`. -/
 @[simp] theorem integral_degree (W : Graphon Ω μ) :
     ∫ x, W.degree x ∂μ = homDensity (⊤ : SimpleGraph (Fin 2)) W := by
   rw [homDensity_top_fin_two_eq_integral_integral]; rfl
+
 /-- A graphon `W` on `(Ω, μ)` is **`p`-regular** if `W.degree x = p` for `μ`-almost every `x`. -/
 def IsRegularOf (W : Graphon Ω μ) (p : ℝ) : Prop := ∀ᵐ x ∂μ, W.degree x = p
+
 /-- Defining equation of `Graphon.IsRegularOf`. -/
 theorem isRegularOf_def (W : Graphon Ω μ) (p : ℝ) :
     W.IsRegularOf p = (∀ᵐ x ∂μ, W.degree x = p) := by rfl
+
 /-- A graphon `W` is `p`-regular iff `W.degree x = p` for `μ`-almost every `x`. -/
 @[simp, grind =] theorem isRegularOf_iff (W : Graphon Ω μ) (p : ℝ) :
     W.IsRegularOf p ↔ ∀ᵐ x ∂μ, W.degree x = p := by rfl
+
 /-- A graphon `W` on `(Ω, μ)` is **regular** if it is `p`-regular for some real constant `p`. -/
 def IsRegular (W : Graphon Ω μ) : Prop := ∃ p : ℝ, W.IsRegularOf p
+
 /-- Defining equation of `Graphon.IsRegular`. -/
 theorem isRegular_def (W : Graphon Ω μ) : W.IsRegular = ∃ p : ℝ, W.IsRegularOf p := by rfl
+
 /-- A graphon `W` is regular iff `∃ p, ∀ᵐ x ∂μ, W.degree x = p`. -/
 @[simp, grind =] theorem isRegular_iff (W : Graphon Ω μ) :
     W.IsRegular ↔ ∃ p : ℝ, ∀ᵐ x ∂μ, W.degree x = p := by rfl
+
 /-- Every `p`-regular graphon is regular. -/
 theorem IsRegularOf.isRegular {W : Graphon Ω μ} {p : ℝ} (h : W.IsRegularOf p) : W.IsRegular :=
   ⟨p, h⟩
+
 /-- Every `p`-regular graphon has edge density `t(K₂, W) = p`. -/
 theorem IsRegularOf.homDensity_top_fin_two_eq {W : Graphon Ω μ} {p : ℝ} (h : W.IsRegularOf p) :
     homDensity (⊤ : SimpleGraph (Fin 2)) W = p := by
   rw [← W.integral_degree, integral_congr_ae h]; simp
+
 /-- A graphon `W` is regular if and only if it is `t(K₂, W)`-regular. -/
 theorem isRegular_iff_isRegularOf_homDensity_top_fin_two (W : Graphon Ω μ) :
     W.IsRegular ↔ W.IsRegularOf (homDensity (⊤ : SimpleGraph (Fin 2)) W) :=
@@ -128,9 +147,11 @@ namespace Graphon
 /-- The constant graphon `Graphon.const μ p` has constant degree `p` at every point. -/
 @[simp] theorem degree_const (μ : Measure Ω) [IsProbabilityMeasure μ] (p : I) (x : Ω) :
     (Graphon.const μ p).degree x = (p : ℝ) := by simp [degree_def]
+
 /-- The constant graphon `Graphon.const μ p` is `p`-regular. -/
 theorem isRegularOf_const (μ : Measure Ω) [IsProbabilityMeasure μ] (p : I) :
     (Graphon.const μ p).IsRegularOf (p : ℝ) := ae_of_all _ (degree_const μ p)
+
 /-- The constant graphon `Graphon.const μ p` is regular. -/
 theorem isRegular_const (μ : Measure Ω) [IsProbabilityMeasure μ] (p : I) :
     (Graphon.const μ p).IsRegular := ⟨p, isRegularOf_const μ p⟩
@@ -184,23 +205,28 @@ theorem homDensity_starGraph (W : Graphon Ω μ) (k : ℕ) :
   simp only [MeasurableEquiv.piFinSuccAbove_zero_symm_apply_eq_cons, hF_eq, Fin.cons_zero,
     Fin.cons_succ]
   rw [integral_fintype_prod_eq_pow (fun t : Ω ↦ W x₀ t), Fintype.card_fin, Graphon.degree_def]
+
 /-- The `0`-star on one vertex has homomorphism density `1` in every graphon. -/
 @[simp] theorem homDensity_starGraph_zero (W : Graphon Ω μ) :
     homDensity (SimpleGraph.starGraph (0 : Fin 1)) W = 1 := by simpa using homDensity_starGraph W 0
+
 /-- The `1`-star on two vertices has the same homomorphism density as `K₂`. -/
 theorem homDensity_starGraph_one (W : Graphon Ω μ) :
     homDensity (SimpleGraph.starGraph (0 : Fin 2)) W = homDensity (⊤ : SimpleGraph (Fin 2)) W := by
   simpa using homDensity_starGraph W 1
+
 /-- The `2`-star (cherry `K_{1, 2}`) homomorphism density equals the second degree moment. -/
 theorem homDensity_starGraph_two (W : Graphon Ω μ) :
     homDensity (SimpleGraph.starGraph (0 : Fin 3)) W = ∫ x, W.degree x ^ 2 ∂μ :=
   homDensity_starGraph W 2
+
 private theorem integrable_degree_sub_sq (W : Graphon Ω μ) (c : ℝ) :
     Integrable (fun x ↦ (W.degree x - c) ^ 2) μ := by
   have hsub : (fun x ↦ (W.degree x - c) ^ 2) =
       fun x ↦ W.degree x ^ 2 - 2 * c * W.degree x + c ^ 2 := by funext x; ring
   exact hsub ▸ (W.integrable_degree_sq.sub (W.integrable_degree.const_mul (2 * c))).add
     (integrable_const (c ^ 2))
+
 /-- Quadratic expansion of `∫ (d_W(x) - c)^2 dμ(x)` for any `c : ℝ`. -/
 theorem integral_degree_sub_sq (W : Graphon Ω μ) (c : ℝ) :
     ∫ x, (W.degree x - c) ^ 2 ∂μ =
@@ -212,12 +238,14 @@ theorem integral_degree_sub_sq (W : Graphon Ω μ) (c : ℝ) :
   rw [hsub, integral_add h1 (integrable_const (c ^ 2)),
     integral_sub W.integrable_degree_sq (W.integrable_degree.const_mul (2 * c)),
     integral_const_mul, W.integral_degree]; simp
+
 /-- **Degree-variance identity:** `∫ (d_W - t(K₂, W))^2 = t(K_{1, 2}, W) - t(K₂, W) ^ 2`. -/
 theorem integral_degree_sub_homDensity_sq (W : Graphon Ω μ) :
     ∫ x, (W.degree x - homDensity (⊤ : SimpleGraph (Fin 2)) W) ^ 2 ∂μ =
       homDensity (SimpleGraph.starGraph (0 : Fin 3)) W -
         homDensity (⊤ : SimpleGraph (Fin 2)) W ^ 2 := by
   rw [integral_degree_sub_sq, ← homDensity_starGraph_two]; ring
+
 /-- Cauchy–Schwarz lower bound for the cherry density: `t(K₂, W) ^ 2 ≤ t(K_{1, 2}, W)`. -/
 theorem sq_homDensity_top_fin_two_le_homDensity_starGraph_two (W : Graphon Ω μ) :
     homDensity (⊤ : SimpleGraph (Fin 2)) W ^ 2 ≤
@@ -225,6 +253,7 @@ theorem sq_homDensity_top_fin_two_le_homDensity_starGraph_two (W : Graphon Ω μ
   have h0 : 0 ≤ ∫ x, (W.degree x - homDensity (⊤ : SimpleGraph (Fin 2)) W) ^ 2 ∂μ :=
     integral_nonneg fun _ ↦ sq_nonneg _
   linarith [integral_degree_sub_homDensity_sq W]
+
 /-- A graphon `W` is `p`-regular if and only if `∫ x, (W.degree x - p) ^ 2 ∂μ = 0`. -/
 theorem Graphon.isRegularOf_iff_integral_degree_sub_sq_eq_zero (W : Graphon Ω μ) (p : ℝ) :
     W.IsRegularOf p ↔ ∫ x, (W.degree x - p) ^ 2 ∂μ = 0 := by
@@ -232,6 +261,7 @@ theorem Graphon.isRegularOf_iff_integral_degree_sub_sq_eq_zero (W : Graphon Ω �
     Graphon.isRegularOf_iff]
   exact ⟨fun h ↦ h.mono fun x hx ↦ by simp [hx],
     fun h ↦ h.mono fun _ hx ↦ sub_eq_zero.mp (sq_eq_zero_iff.mp hx)⟩
+
 /-- A graphon `W` is `p`-regular if and only if `t(K₂, W) = p` and `t(K_{1, 2}, W) = p ^ 2`. -/
 theorem Graphon.isRegularOf_iff_homDensity_eq (W : Graphon Ω μ) (p : ℝ) :
     W.IsRegularOf p ↔ homDensity (⊤ : SimpleGraph (Fin 2)) W = p ∧
@@ -241,6 +271,7 @@ theorem Graphon.isRegularOf_iff_homDensity_eq (W : Graphon Ω μ) (p : ℝ) :
     rw [homDensity_starGraph_two, integral_congr_ae h2]; simp
   · rw [W.isRegularOf_iff_integral_degree_sub_sq_eq_zero, integral_degree_sub_sq,
       ← homDensity_starGraph_two, he, hs]; ring
+
 /-- **Three-way `$L^2$` characterization of `p`-regularity.** -/
 theorem Graphon.isRegularOf_tfae (W : Graphon Ω μ) (p : ℝ) :
     List.TFAE [W.IsRegularOf p, ∫ x, (W.degree x - p) ^ 2 ∂μ = 0,
@@ -260,24 +291,30 @@ namespace SymmKernel
 
 /-- **Hilbert–Schmidt composition** `(K ∘ K)(x, z) = ∫ y, K x y * K y z ∂μ`. -/
 def compSq (K : SymmKernel Ω μ) (x z : Ω) : ℝ := ∫ y, K x y * K y z ∂μ
+
 /-- Defining integral of `SymmKernel.compSq`. -/
 theorem compSq_def (K : SymmKernel Ω μ) (x z : Ω) : K.compSq μ x z = ∫ y, K x y * K y z ∂μ := by rfl
+
 /-- The Hilbert–Schmidt square `K ∘ K` of a symmetric kernel is symmetric. -/
 theorem compSq_comm (K : SymmKernel Ω μ) (x z : Ω) : K.compSq μ x z = K.compSq μ z x := by
   rw [compSq_def, compSq_def]
   exact integral_congr_ae (ae_of_all _ fun y ↦ by dsimp only; rw [K.symm x y, K.symm y z, mul_comm])
+
 /-- The Hilbert–Schmidt square of the zero kernel vanishes. -/
 @[simp] theorem compSq_zero (x z : Ω) :
     (0 : SymmKernel Ω μ).compSq μ x z = 0 := by simp [compSq_def]
+
 /-- The Hilbert–Schmidt square is invariant under negation. -/
 @[simp] theorem compSq_neg (K : SymmKernel Ω μ) (x z : Ω) :
     (-K).compSq μ x z = K.compSq μ x z := by simp [compSq_def]
+
 /-- Scaling a symmetric kernel by `c` scales its Hilbert–Schmidt square by `c ^ 2`. -/
 @[simp] theorem compSq_smul (c : ℝ) (K : SymmKernel Ω μ) (x z : Ω) :
     (c • K).compSq μ x z = c ^ 2 * K.compSq μ x z := by
   rw [compSq_def, compSq_def, ← integral_const_mul]
   exact integral_congr_ae (ae_of_all _ fun y ↦ by
     simp only [coe_smul, Pi.smul_apply, smul_eq_mul]; ring)
+
 /-- Joint measurability of `K.compSq μ` on `Ω × Ω` for any `SFinite` measure `μ`. -/
 theorem measurable_compSq [SFinite μ] (K : SymmKernel Ω μ) :
     Measurable (Function.uncurry (K.compSq μ)) :=
@@ -336,6 +373,7 @@ end SymmKernel
 
 /-- The **box-`4` functional** `‖K‖_{□₄}^4 = ∫ (K ∘ K)(x, z)^2 d(μ ⊗ μ)(x, z)`. -/
 def boxNormFourPow (K : SymmKernel Ω μ) : ℝ := ∫ p : Ω × Ω, K.compSq μ p.1 p.2 ^ 2 ∂(μ.prod μ)
+
 /-- Defining integral of `boxNormFourPow`. -/
 theorem boxNormFourPow_def (K : SymmKernel Ω μ) :
     boxNormFourPow μ K = ∫ p : Ω × Ω, K.compSq μ p.1 p.2 ^ 2 ∂(μ.prod μ) := by rfl
@@ -343,12 +381,15 @@ theorem boxNormFourPow_def (K : SymmKernel Ω μ) :
 /-- The box-`4` functional is nonnegative. -/
 theorem boxNormFourPow_nonneg (K : SymmKernel Ω μ) : 0 ≤ boxNormFourPow μ K :=
   integral_nonneg fun _ ↦ sq_nonneg _
+
 /-- The box-`4` functional of the zero kernel vanishes. -/
 @[simp] theorem boxNormFourPow_zero : boxNormFourPow μ (0 : SymmKernel Ω μ) = 0 := by
   simp [boxNormFourPow_def]
+
 /-- The box-`4` functional is invariant under negation. -/
 @[simp] theorem boxNormFourPow_neg (K : SymmKernel Ω μ) :
     boxNormFourPow μ (-K) = boxNormFourPow μ K := by simp [boxNormFourPow_def]
+
 /-- Scaling a symmetric kernel by `c` scales `boxNormFourPow` by `c ^ 4`. -/
 @[simp] theorem boxNormFourPow_smul (c : ℝ) (K : SymmKernel Ω μ) :
     boxNormFourPow μ (c • K) = c ^ 4 * boxNormFourPow μ K := by
@@ -364,6 +405,7 @@ namespace Graphon
 /-- The **co-degree kernel** `S_W(x, z) = ∫ y, W x y * W y z ∂μ` of a graphon `W` on `(Ω, μ)`. -/
 def codegree {μ : Measure Ω} [IsProbabilityMeasure μ] (W : Graphon Ω μ) (x z : Ω) : ℝ :=
   W.toSymmKernel.compSq μ x z
+
 /-- The co-degree kernel of `Graphon.const μ p` is constantly `p ^ 2`. -/
 @[simp] theorem codegree_const (μ : Measure Ω) [IsProbabilityMeasure μ] (p : I) (x z : Ω) :
     (Graphon.const μ p).codegree x z = (p : ℝ) ^ 2 := by simp [codegree, SymmKernel.compSq_def, sq]
@@ -378,28 +420,35 @@ namespace Graphon
 /-- Defining equation of `Graphon.codegree` in terms of `SymmKernel.compSq`. -/
 theorem codegree_def (W : Graphon Ω μ) (x z : Ω) :
     W.codegree x z = W.toSymmKernel.compSq μ x z := by rfl
+
 /-- Explicit integral formula for `Graphon.codegree`. -/
 theorem codegree_eq_integral (W : Graphon Ω μ) (x z : Ω) :
     W.codegree x z = ∫ y, W x y * W y z ∂μ := by rfl
+
 /-- Symmetry of the co-degree kernel `W.codegree`. -/
 theorem codegree_comm (W : Graphon Ω μ) (x z : Ω) : W.codegree x z = W.codegree z x :=
   W.toSymmKernel.compSq_comm μ x z
+
 /-- Nonnegativity of `W.codegree`. -/
 theorem codegree_nonneg (W : Graphon Ω μ) (x z : Ω) : 0 ≤ W.codegree x z :=
   integral_nonneg fun y ↦ mul_nonneg (W.nonneg x y) (W.nonneg y z)
+
 /-- Pointwise upper bound `W.codegree x z ≤ 1`. -/
 theorem codegree_le_one (W : Graphon Ω μ) (x z : Ω) : W.codegree x z ≤ 1 := by
   have hle : ∀ y, W x y * W y z ≤ 1 := fun y ↦ by
     simpa only [one_mul] using mul_le_mul (W.le_one x y) (W.le_one y z) (W.nonneg y z) zero_le_one
   simpa [codegree_eq_integral] using
     integral_mono (W.toSymmKernel.integrable_compSq_slice μ x z) (integrable_const (1 : ℝ)) hle
+
 /-- Joint measurability of `W.codegree` on `Ω × Ω`. -/
 theorem measurable_codegree (W : Graphon Ω μ) : Measurable (Function.uncurry W.codegree) :=
   W.toSymmKernel.measurable_compSq μ
+
 /-- Integrability of `W.codegree` on `μ.prod μ`. -/
 theorem integrable_codegree (W : Graphon Ω μ) :
     Integrable (fun p : Ω × Ω ↦ W.codegree p.1 p.2) (μ.prod μ) :=
   W.toSymmKernel.integrable_compSq μ
+
 /-- Square-integrability of `W.codegree` on `μ.prod μ`. -/
 theorem integrable_codegree_sq (W : Graphon Ω μ) :
     Integrable (fun p : Ω × Ω ↦ W.codegree p.1 p.2 ^ 2) (μ.prod μ) :=
@@ -855,6 +904,7 @@ private theorem uniformOn_fin_two_real_singleton (x : Fin 2) :
 theorem isRegularOf_finiteGraphGraphonOnFin_top_two :
     (finiteGraphGraphonOnFin (⊤ : SimpleGraph (Fin 2))).IsRegularOf (1 / 2) :=
   ae_of_all _ degree_finiteGraphGraphonOnFin_top_two
+
 /-- `finiteGraphGraphonOnFin K₂` on `(Fin 2, uniformOn Set.univ)` is regular. -/
 theorem isRegular_finiteGraphGraphonOnFin_top_two :
     (finiteGraphGraphonOnFin (⊤ : SimpleGraph (Fin 2))).IsRegular :=
@@ -864,6 +914,7 @@ theorem isRegular_finiteGraphGraphonOnFin_top_two :
 @[simp] theorem homDensity_top_two_finiteGraphGraphonOnFin_top_two :
     homDensity (⊤ : SimpleGraph (Fin 2)) (finiteGraphGraphonOnFin (⊤ : SimpleGraph (Fin 2))) =
       1 / 2 := isRegularOf_finiteGraphGraphonOnFin_top_two.homDensity_top_fin_two_eq
+
 /-- The cherry density of `finiteGraphGraphonOnFin K₂` on `(Fin 2, uniformOn Set.univ)` is `1/4`. -/
 @[simp] theorem homDensity_starGraph_two_finiteGraphGraphonOnFin_top_two :
     homDensity (SimpleGraph.starGraph (0 : Fin 3))
@@ -896,6 +947,7 @@ theorem homDensity_cycleGraph_four_finiteGraphGraphonOnFin_top_two_ne :
     homDensity (SimpleGraph.cycleGraph 4) (finiteGraphGraphonOnFin (⊤ : SimpleGraph (Fin 2))) ≠
       (1 / 2 : ℝ) ^ 4 := by
   rw [homDensity_cycleGraph_four_finiteGraphGraphonOnFin_top_two]; norm_num
+
 /-- `finiteGraphGraphonOnFin K₂` has cut distance `1 / 8 ≠ 0` from `Graphon.const ν (1 / 2)`. -/
 theorem cutDist_finiteGraphGraphonOnFin_top_two_const_half_ne_zero
     {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν] :

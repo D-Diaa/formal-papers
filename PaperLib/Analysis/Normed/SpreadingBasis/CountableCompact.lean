@@ -110,12 +110,14 @@ private theorem map_subtype_isClosed_and_equiv {E : Type*} [NormedAddCommGroup E
   let eIso : W ≃ₗᵢ[ℝ] Z := { Submodule.equivMapOfInjective Y₀.subtype Subtype.val_injective W with
     norm_map' := fun _ ↦ rfl }
   exact ⟨Z, Submodule.map_subtype_le Y₀ W, hZ_closed, ⟨eIso.toContinuousLinearEquiv⟩⟩
+
 private theorem comap_subtype_isClosed_and_equiv {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {Y Z : Submodule ℝ E} (hZY : Z ≤ Y) (hZ : IsClosed (Z : Set E)) :
     ∃ W : Submodule ℝ Y, IsClosed (W : Set Y) ∧ Nonempty (W ≃L[ℝ] Z) :=
   ⟨Z.comap Y.subtype, hZ.preimage continuous_subtype_val,
     ⟨({ Submodule.comapSubtypeEquivOfLe hZY with norm_map' := fun _ ↦ rfl } :
       (Z.comap Y.subtype) ≃ₗᵢ[ℝ] Z).toContinuousLinearEquiv⟩⟩
+
 private theorem comap_cle_isClosed_and_equiv {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup G] [NormedSpace ℝ G] (e : E ≃L[ℝ] G) {S : Submodule ℝ G}
     (hS : IsClosed (S : Set G)) :
@@ -133,6 +135,7 @@ private theorem comap_cle_isClosed_and_equiv {E G : Type*} [NormedAddCommGroup E
       cont := (e.symm.continuous.comp continuous_subtype_val).subtype_mk hmem }
   exact ⟨W, hS.preimage e.continuous, ⟨ContinuousLinearEquiv.equivOfInverse fwd inv
     (fun x ↦ Subtype.ext (e.symm_apply_apply x.1)) (fun y ↦ Subtype.ext (e.apply_symm_apply y.1))⟩⟩
+
 private theorem image_subtype_iteratedDerivedSet_subset {F : Type u} [TopologicalSpace F]
     (H : Set F) (b : Ordinal.{u}) :
     Subtype.val '' ((Set.univ : Set H)ᵈ[b]) ⊆ (Set.univ : Set F)ᵈ[b] := by
@@ -148,6 +151,7 @@ private theorem image_subtype_iteratedDerivedSet_subset {F : Type u} [Topologica
     rintro _ ⟨p, hp, rfl⟩
     rw [iteratedDerivedSet_limit hb, Set.mem_iInter₂] at hp ⊢
     exact fun i hi ↦ ih i hi ⟨p, hp i hi, rfl⟩
+
 private theorem finite_of_isClosed_of_derivedSet_eq_empty {F : Type u} [TopologicalSpace F]
     [CompactSpace F] {D : Set F} (hD_closed : IsClosed D) (hD_deriv : derivedSet D = ∅) :
     D.Finite := by
@@ -162,6 +166,7 @@ private theorem finite_of_isClosed_of_derivedSet_eq_empty {F : Type u} [Topologi
   refine (t.finite_toSet.image Subtype.val).subset fun y hy ↦ ?_
   obtain ⟨x, hxt, hyU⟩ := Set.mem_iUnion₂.mp (hcov hy)
   exact ⟨x, hxt, (hU_uniq x y ⟨hyU, hy⟩).symm⟩
+
 private theorem sum_half_pow_add_le (k : ℕ) (s : Finset ℕ) :
     ∑ n ∈ s, ((1 : ℝ) / 2) ^ (n + k) ≤ 2 * ((1 : ℝ) / 2) ^ k := by
   have h : HasSum (fun n : ℕ ↦ ((1 : ℝ) / 2) ^ (n + k)) (2 * ((1 : ℝ) / 2) ^ k) := by

@@ -134,21 +134,28 @@ private structure RingSignCond (B : Type*) where
 
 private def RingSignCond.Holds {B R : Type*} [LinearOrder R] [Zero R]
     (C : RingSignCond B) (φ : B → R) : Prop := C.pred fun i ↦ sign (φ (C.elem i))
+
 private def RingSignCond.const (B : Type*) (P : Prop) : RingSignCond B :=
   ⟨0, finZeroElim, fun _ ↦ P⟩
+
 private def RingSignCond.signEq {B : Type*} (b : B) (s : SignType) : RingSignCond B :=
   ⟨1, ![b], fun v ↦ v 0 = s⟩
+
 private def RingSignCond.not {B : Type*} (C : RingSignCond B) : RingSignCond B :=
   ⟨C.len, C.elem, fun v ↦ ¬ C.pred v⟩
+
 private def RingSignCond.and {B : Type*} (C₁ C₂ : RingSignCond B) : RingSignCond B :=
   ⟨C₁.len + C₂.len, Fin.append C₁.elem C₂.elem, fun v ↦
     C₁.pred (fun i ↦ v (Fin.castAdd C₂.len i)) ∧ C₂.pred (fun j ↦ v (Fin.natAdd C₁.len j))⟩
+
 private def RingSignCond.or {B : Type*} (C₁ C₂ : RingSignCond B) : RingSignCond B :=
   ⟨C₁.len + C₂.len, Fin.append C₁.elem C₂.elem, fun v ↦
     C₁.pred (fun i ↦ v (Fin.castAdd C₂.len i)) ∨ C₂.pred (fun j ↦ v (Fin.natAdd C₁.len j))⟩
+
 private noncomputable def RingSignCond.ofFinsetAll {B ι : Type*} (s : Finset ι)
     (f : ι → RingSignCond B) : RingSignCond B :=
   (s.toList.map f).foldr RingSignCond.and (.const B True)
+
 private noncomputable def RingSignCond.ofFinsetAny {B ι : Type*} (s : Finset ι)
     (f : ι → RingSignCond B) : RingSignCond B :=
   (s.toList.map f).foldr RingSignCond.or (.const B False)
@@ -157,19 +164,25 @@ section RingSignCondLemmas
 variable {B R : Type*} [LinearOrder R] [Zero R] {φ : B → R}
 
 private lemma RingSignCond.holds_const (P : Prop) : (RingSignCond.const B P).Holds φ ↔ P := Iff.rfl
+
 private lemma RingSignCond.holds_signEq (b : B) (s : SignType) :
     (RingSignCond.signEq b s).Holds φ ↔ sign (φ b) = s := by simp [Holds, signEq]
+
 private lemma RingSignCond.holds_not (C : RingSignCond B) : C.not.Holds φ ↔ ¬ C.Holds φ := Iff.rfl
+
 private lemma RingSignCond.holds_and (C₁ C₂ : RingSignCond B) :
     (C₁.and C₂).Holds φ ↔ C₁.Holds φ ∧ C₂.Holds φ := by
   simp [Holds, RingSignCond.and, Fin.append_left, Fin.append_right]
+
 private lemma RingSignCond.holds_or (C₁ C₂ : RingSignCond B) :
     (C₁.or C₂).Holds φ ↔ C₁.Holds φ ∨ C₂.Holds φ := by
   simp [Holds, RingSignCond.or, Fin.append_left, Fin.append_right]
+
 private lemma RingSignCond.holds_ofFinsetAll {ι : Type*} (s : Finset ι) (f : ι → RingSignCond B) :
     (RingSignCond.ofFinsetAll s f).Holds φ ↔ ∀ i ∈ s, (f i).Holds φ := by
   rw [ofFinsetAll]; simp_rw [← Finset.mem_toList]
   induction s.toList <;> simp [holds_const, holds_and, *]
+
 private lemma RingSignCond.holds_ofFinsetAny {ι : Type*} (s : Finset ι) (f : ι → RingSignCond B) :
     (RingSignCond.ofFinsetAny s f).Holds φ ↔ ∃ i ∈ s, (f i).Holds φ := by
   rw [ofFinsetAny]; simp_rw [← Finset.mem_toList]
@@ -181,13 +194,17 @@ variable {B : Type*} [CommRing B]
 
 private noncomputable def RingSignCond.coeffZeroIf (P : B[X]) (q : ℕ → Bool) : RingSignCond B :=
   .ofFinsetAll (P.support.filter (q ·)) fun n ↦ .signEq (P.coeff n) 0
+
 private noncomputable def RingSignCond.polyEqZero (P : B[X]) : RingSignCond B :=
   .coeffZeroIf P fun _ ↦ true
+
 private noncomputable def RingSignCond.natDegreeLe (P : B[X]) (d : ℕ) : RingSignCond B :=
   .coeffZeroIf P (decide <| d < ·)
+
 private noncomputable def RingSignCond.natDegreeEq (P : B[X]) : ℕ → RingSignCond B
   | 0 => .natDegreeLe P 0
   | d + 1 => (RingSignCond.natDegreeLe P (d + 1)).and (RingSignCond.natDegreeLe P d).not
+
 private def RingSignCond.pmvEq (l : List B) (c : ℤ) : RingSignCond B :=
   ⟨l.length, fun i ↦ l[i], fun v ↦ (List.ofFn v).permanencesMinusVariations = c⟩
 
@@ -198,9 +215,11 @@ private lemma RingSignCond.holds_coeffZeroIf {R : Type*} [CommRing R] [LinearOrd
     Polynomial.coeff_map]
   exact ⟨fun h n hn ↦ if hs : n ∈ P.support then h n ⟨hs, hn⟩
     else by rw [Polynomial.notMem_support_iff.mp hs, map_zero], fun h n ⟨_, hn⟩ ↦ h n hn⟩
+
 private lemma RingSignCond.holds_polyEqZero {R : Type*} [CommRing R] [LinearOrder R]
     (P : B[X]) (φ : B →+* R) : (RingSignCond.polyEqZero P).Holds φ ↔ P.map φ = 0 := by
   simp [polyEqZero, holds_coeffZeroIf, AddMonoidAlgebra.ext_iff, DFunLike.ext_iff]
+
 private lemma RingSignCond.holds_natDegreeLe {R : Type*} [CommRing R] [LinearOrder R]
     (P : B[X]) (d : ℕ) (φ : B →+* R) :
     (RingSignCond.natDegreeLe P d).Holds φ ↔ (P.map φ).natDegree ≤ d := by

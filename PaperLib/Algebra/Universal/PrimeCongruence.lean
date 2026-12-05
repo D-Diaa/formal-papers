@@ -88,16 +88,21 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 
 /-- The set-level prime zero locus `V_M(θ) = {ϕ ∈ Spec(M) | θ ≤ ϕ} ⊆ Con_L(M)`. -/
 def primeZeroLocusSet (θ : L.Congruence M) : Set (L.Congruence M) := {ϕ | ϕ.IsPrime ∧ θ ≤ ϕ}
+
 /-- Definitional unfolding of `primeZeroLocusSet θ`. -/
 theorem primeZeroLocusSet_def (θ : L.Congruence M) :
     primeZeroLocusSet θ = {ϕ | ϕ.IsPrime ∧ θ ≤ ϕ} := rfl
+
 @[simp, grind =] theorem mem_primeZeroLocusSet_iff {θ ϕ : L.Congruence M} :
     ϕ ∈ primeZeroLocusSet θ ↔ ϕ.IsPrime ∧ θ ≤ ϕ := Iff.rfl
+
 /-- Every zero locus is contained in `primeSpectrumSet L M`. -/
 theorem primeZeroLocusSet_subset_primeSpectrumSet (θ : L.Congruence M) :
     primeZeroLocusSet θ ⊆ primeSpectrumSet L M := fun _ h ↦ h.1
+
 @[simp] theorem primeZeroLocusSet_bot :
     primeZeroLocusSet (⊥ : L.Congruence M) = primeSpectrumSet L M := by ext ϕ; simp
+
 @[simp] theorem primeZeroLocusSet_top :
     primeZeroLocusSet (⊤ : L.Congruence M) = ∅ := by
   ext ϕ
@@ -106,11 +111,14 @@ theorem primeZeroLocusSet_subset_primeSpectrumSet (θ : L.Congruence M) :
 
 /-- The set-level basic open `D_M(θ) = {ϕ ∈ Spec(M) | ¬ θ ≤ ϕ} = Spec(M) \ V_M(θ)`. -/
 def primeBasicOpenSet (θ : L.Congruence M) : Set (L.Congruence M) := {ϕ | ϕ.IsPrime ∧ ¬ θ ≤ ϕ}
+
 /-- Definitional unfolding of `primeBasicOpenSet θ`. -/
 theorem primeBasicOpenSet_def (θ : L.Congruence M) :
     primeBasicOpenSet θ = {ϕ | ϕ.IsPrime ∧ ¬ θ ≤ ϕ} := rfl
+
 @[simp, grind =] theorem mem_primeBasicOpenSet_iff {θ ϕ : L.Congruence M} :
     ϕ ∈ primeBasicOpenSet θ ↔ ϕ.IsPrime ∧ ¬ θ ≤ ϕ := Iff.rfl
+
 /-- `primeBasicOpenSet θ` is the set difference `primeSpectrumSet L M \ primeZeroLocusSet θ`. -/
 theorem primeBasicOpenSet_eq_sdiff (θ : L.Congruence M) :
     primeBasicOpenSet θ = primeSpectrumSet L M \ primeZeroLocusSet θ := by
@@ -131,28 +139,37 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 
 /-- The zero locus `V_M(θ) = {p ∈ Spec(M) | θ ≤ p}` inside `L.PrimeSpectrum M`. -/
 def zeroLocus (θ : L.Congruence M) : Set (L.PrimeSpectrum M) := {p | θ ≤ (p : L.Congruence M)}
+
 /-- Definitional unfolding of `PrimeSpectrum.zeroLocus`. -/
 theorem zeroLocus_def (θ : L.Congruence M) :
     zeroLocus θ = {p : L.PrimeSpectrum M | θ ≤ (p : L.Congruence M)} := rfl
+
 @[simp, grind =] theorem mem_zeroLocus_iff {θ : L.Congruence M} {p : L.PrimeSpectrum M} :
     p ∈ zeroLocus θ ↔ θ ≤ (p : L.Congruence M) := Iff.rfl
+
 /-- `PrimeSpectrum.zeroLocus` is antitone in the congruence argument. -/
 theorem zeroLocus_anti : Antitone (zeroLocus (L := L) (M := M)) :=
   fun _ _ h _ hp ↦ h.trans hp
+
 @[simp] theorem zeroLocus_bot : zeroLocus (⊥ : L.Congruence M) = Set.univ := by ext p; simp
+
 @[simp] theorem zeroLocus_top : zeroLocus (⊤ : L.Congruence M) = ∅ := by
   ext p
   simp only [mem_zeroLocus_iff, top_le_iff, Set.mem_empty_iff_false, iff_false]
   exact p.2.ne_top
+
 /-- `zeroLocus` turns arbitrary joins into intersections. -/
 theorem zeroLocus_iSup {ι : Sort*} (θ : ι → L.Congruence M) :
     zeroLocus (⨆ i, θ i) = ⋂ i, zeroLocus (θ i) := by ext p; simp
+
 /-- `zeroLocus` turns `sSup` into `biInter`. -/
 theorem zeroLocus_sSup (S : Set (L.Congruence M)) :
     zeroLocus (sSup S) = ⋂ θ ∈ S, zeroLocus θ := by ext p; simp
+
 /-- `zeroLocus` turns binary joins into binary intersections. -/
 theorem zeroLocus_sup (α β : L.Congruence M) :
     zeroLocus (α ⊔ β) = zeroLocus α ∩ zeroLocus β := by ext p; simp
+
 /-- `zeroLocus` turns commutators into binary unions. -/
 theorem zeroLocus_commutator (α β : L.Congruence M) :
     zeroLocus (α.commutator β) = zeroLocus α ∪ zeroLocus β := by
@@ -161,6 +178,7 @@ theorem zeroLocus_commutator (α β : L.Congruence M) :
   exact ⟨fun h ↦ p.2.le_or_le h,
     fun h ↦ h.elim (Congruence.commutator_le_left α β).trans
       (Congruence.commutator_le_right α β).trans⟩
+
 /-- `zeroLocus` turns binary meets into binary unions. -/
 theorem zeroLocus_inf (α β : L.Congruence M) :
     zeroLocus (α ⊓ β) = zeroLocus α ∪ zeroLocus β := by
@@ -168,6 +186,7 @@ theorem zeroLocus_inf (α β : L.Congruence M) :
     (zeroLocus_anti inf_le_right))
   rw [← zeroLocus_commutator α β]
   exact zeroLocus_anti (Congruence.commutator_le_inf α β)
+
 @[simp] theorem zeroLocus_radical (θ : L.Congruence M) :
     zeroLocus θ.radical = zeroLocus θ := by
   ext p
@@ -176,26 +195,34 @@ theorem zeroLocus_inf (α β : L.Congruence M) :
 
 /-- The open complement `D_M(θ) = (V_M(θ))ᶜ` inside `L.PrimeSpectrum M`. -/
 def openCompl (θ : L.Congruence M) : Set (L.PrimeSpectrum M) := (zeroLocus θ)ᶜ
+
 /-- Definitional unfolding of `PrimeSpectrum.openCompl`. -/
 theorem openCompl_def (θ : L.Congruence M) : openCompl θ = (zeroLocus θ)ᶜ := rfl
+
 @[simp, grind =] theorem mem_openCompl_iff {θ : L.Congruence M} {p : L.PrimeSpectrum M} :
     p ∈ openCompl θ ↔ ¬ θ ≤ (p : L.Congruence M) := Iff.rfl
+
 @[simp] theorem openCompl_bot : openCompl (⊥ : L.Congruence M) = ∅ := by
   rw [openCompl_def, zeroLocus_bot, Set.compl_univ]
+
 @[simp] theorem openCompl_top : openCompl (⊤ : L.Congruence M) = Set.univ := by
   rw [openCompl_def, zeroLocus_top, Set.compl_empty]
+
 /-- `openCompl` turns arbitrary joins into unions. -/
 theorem openCompl_iSup {ι : Sort*} (θ : ι → L.Congruence M) :
     openCompl (⨆ i, θ i) = ⋃ i, openCompl (θ i) := by
   rw [openCompl_def, zeroLocus_iSup, Set.compl_iInter]; rfl
+
 /-- `openCompl` turns binary joins into binary unions. -/
 theorem openCompl_sup (α β : L.Congruence M) :
     openCompl (α ⊔ β) = openCompl α ∪ openCompl β := by
   rw [openCompl_def, zeroLocus_sup, Set.compl_inter]; rfl
+
 /-- `openCompl` turns commutators into binary intersections. -/
 theorem openCompl_commutator (α β : L.Congruence M) :
     openCompl (α.commutator β) = openCompl α ∩ openCompl β := by
   rw [openCompl_def, zeroLocus_commutator, Set.compl_union]; rfl
+
 /-- `openCompl` turns binary meets into binary intersections. -/
 theorem openCompl_inf (α β : L.Congruence M) :
     openCompl (α ⊓ β) = openCompl α ∩ openCompl β := by
@@ -204,12 +231,15 @@ theorem openCompl_inf (α β : L.Congruence M) :
 /-- The basic open set `D_M(a, b) = D_M(Cg_M(a, b))` for `a, b : M`. -/
 def basicOpen (a b : M) : Set (L.PrimeSpectrum M) :=
   openCompl (Congruence.principal (L := L) a b)
+
 /-- Definitional unfolding of `PrimeSpectrum.basicOpen`. -/
 theorem basicOpen_def (a b : M) :
     basicOpen (L := L) a b = openCompl (Congruence.principal (L := L) a b) := rfl
+
 @[simp, grind =] theorem mem_basicOpen_iff {a b : M} {p : L.PrimeSpectrum M} :
     p ∈ basicOpen (L := L) a b ↔ ¬ (p : L.Congruence M) a b := by
   rw [basicOpen_def, mem_openCompl_iff, Congruence.principal_le_iff]
+
 /-- Decomposition of `openCompl θ` as the union of basic opens `D_M(a, b)` for `(a, b) ∈ θ`. -/
 theorem openCompl_eq_biUnion_basicOpen (θ : L.Congruence M) :
     openCompl θ = ⋃ p ∈ {q : M × M | θ q.1 q.2}, basicOpen (L := L) p.1 p.2 := by
@@ -222,29 +252,37 @@ theorem openCompl_eq_biUnion_basicOpen (θ : L.Congruence M) :
 /-- The vanishing congruence `I_M(T) = ⨅ p ∈ T, p` of a subset `T ⊆ L.PrimeSpectrum M`. -/
 def vanishingCon (T : Set (L.PrimeSpectrum M)) : L.Congruence M :=
   ⨅ p ∈ T, (p : L.Congruence M)
+
 /-- Definitional unfolding of `PrimeSpectrum.vanishingCon`. -/
 theorem vanishingCon_def (T : Set (L.PrimeSpectrum M)) :
     vanishingCon T = ⨅ p ∈ T, (p : L.Congruence M) := rfl
+
 @[simp, grind =] theorem vanishingCon_rel (T : Set (L.PrimeSpectrum M)) {x y : M} :
     vanishingCon T x y ↔ ∀ p ∈ T, (p : L.Congruence M) x y := by
   simp only [vanishingCon_def, Congruence.iInf_rel]
+
 /-- `PrimeSpectrum.vanishingCon` is antitone. -/
 theorem vanishingCon_anti : Antitone (vanishingCon (L := L) (M := M)) := fun _ _ h ↦ biInf_mono h
+
 /-- Adjunction between `zeroLocus` and `vanishingCon`: `θ ≤ vanishingCon T ↔ T ⊆ zeroLocus θ`. -/
 theorem le_vanishingCon_iff {θ : L.Congruence M} {T : Set (L.PrimeSpectrum M)} :
     θ ≤ vanishingCon T ↔ T ⊆ zeroLocus θ := by
   simp only [vanishingCon_def, le_iInf_iff, Set.subset_def, mem_zeroLocus_iff]
+
 /-- Antitone Galois connection between `zeroLocus` and `vanishingCon`. -/
 theorem gc_zeroLocus_vanishingCon :
     GaloisConnection
       (fun θ : L.Congruence M ↦ OrderDual.toDual (zeroLocus θ))
       (fun T : (Set (L.PrimeSpectrum M))ᵒᵈ ↦ vanishingCon (OrderDual.ofDual T)) :=
   fun _ _ ↦ le_vanishingCon_iff.symm
+
 @[simp] theorem vanishingCon_empty : vanishingCon (∅ : Set (L.PrimeSpectrum M)) = ⊤ := by
   simp [vanishingCon_def]
+
 @[simp] theorem vanishingCon_singleton (p : L.PrimeSpectrum M) :
     vanishingCon ({p} : Set (L.PrimeSpectrum M)) = (p : L.Congruence M) := by
   simp [vanishingCon_def]
+
 @[simp] theorem vanishingCon_zeroLocus (θ : L.Congruence M) :
     vanishingCon (zeroLocus θ) = θ.radical := by
   ext x y
@@ -283,9 +321,11 @@ theorem isOpen_iff_exists_openCompl {U : Set (L.PrimeSpectrum M)} :
 /-- Every zero locus `zeroLocus θ` is closed in the Stone topology. -/
 theorem isClosed_zeroLocus (θ : L.Congruence M) : IsClosed (zeroLocus θ) :=
   isClosed_iff_exists_zeroLocus.mpr ⟨θ, rfl⟩
+
 /-- Every open complement `openCompl θ` is open in the Stone topology. -/
 theorem isOpen_openCompl (θ : L.Congruence M) : IsOpen (openCompl θ) :=
   isOpen_iff_exists_openCompl.mpr ⟨θ, rfl⟩
+
 /-- Every basic open `basicOpen a b` is open in the Stone topology. -/
 theorem isOpen_basicOpen (a b : M) : IsOpen (basicOpen (L := L) a b) := isOpen_openCompl _
 
@@ -444,9 +484,11 @@ theorem surjectiveOrderIso_def (hm : IsDayTermSeqOn L M m) {f : M →[L] N}
     surjectiveOrderIso hm hf q =
       ⟨⟨(q : L.Congruence N).comap f, (hm.isPrime_comap_iff_of_surjective hf).mp q.2⟩,
        Congruence.ker_le_comap f q⟩ := rfl
+
 @[simp, grind =] theorem surjectiveOrderIso_apply_coe (hm : IsDayTermSeqOn L M m) {f : M →[L] N}
     (hf : Function.Surjective f) (q : L.PrimeSpectrum N) :
     ((surjectiveOrderIso hm hf q).1 : L.Congruence M) = (q : L.Congruence N).comap f := rfl
+
 @[simp, grind =] theorem surjectiveOrderIso_symm_apply_coe (hm : IsDayTermSeqOn L M m)
     {f : M →[L] N} (hf : Function.Surjective f) (p : zeroLocus (Congruence.ker f)) :
     ((surjectiveOrderIso hm hf).symm p : L.Congruence N) = (p.1 : L.Congruence M).map f := rfl
@@ -484,9 +526,11 @@ def surjectiveHomeomorph (hm : IsDayTermSeqOn L M m) {f : M →[L] N}
 theorem surjectiveHomeomorph_def (hm : IsDayTermSeqOn L M m) {f : M →[L] N}
     (hf : Function.Surjective f) (q : L.PrimeSpectrum N) :
     surjectiveHomeomorph hm hf q = surjectiveOrderIso hm hf q := rfl
+
 @[simp, grind =] theorem surjectiveHomeomorph_apply_coe (hm : IsDayTermSeqOn L M m)
     {f : M →[L] N} (hf : Function.Surjective f) (q : L.PrimeSpectrum N) :
     ((surjectiveHomeomorph hm hf q).1 : L.Congruence M) = (q : L.Congruence N).comap f := rfl
+
 @[simp, grind =] theorem surjectiveHomeomorph_symm_apply_coe (hm : IsDayTermSeqOn L M m)
     {f : M →[L] N} (hf : Function.Surjective f) (p : zeroLocus (Congruence.ker f)) :
     ((surjectiveHomeomorph hm hf).symm p : L.Congruence N) = (p.1 : L.Congruence M).map f := rfl
@@ -528,10 +572,12 @@ theorem quotientOrderIso_def (hm : IsDayTermSeqOn L M m) (θ : L.Congruence M)
       ⟨⟨(q : L.Congruence θ.Quotient).comap θ.quotMk,
         (hm.isPrime_comap_iff_of_surjective θ.quotMk_surjective).mp q.coe_isPrime⟩,
        θ.ker_quotMk.ge.trans (Congruence.ker_le_comap θ.quotMk q)⟩ := rfl
+
 @[simp, grind =] theorem quotientOrderIso_apply_coe (hm : IsDayTermSeqOn L M m)
     (θ : L.Congruence M) (q : L.PrimeSpectrum θ.Quotient) :
     ((quotientOrderIso hm θ q).1 : L.Congruence M) =
       (q : L.Congruence θ.Quotient).comap θ.quotMk := rfl
+
 @[simp, grind =] theorem quotientOrderIso_symm_apply_coe (hm : IsDayTermSeqOn L M m)
     (θ : L.Congruence M) (p : zeroLocus θ) :
     ((quotientOrderIso hm θ).symm p : L.Congruence θ.Quotient) =
@@ -570,10 +616,12 @@ def quotientHomeomorph (hm : IsDayTermSeqOn L M m) (θ : L.Congruence M) :
 theorem quotientHomeomorph_def (hm : IsDayTermSeqOn L M m) (θ : L.Congruence M)
     (q : L.PrimeSpectrum θ.Quotient) :
     quotientHomeomorph hm θ q = quotientOrderIso hm θ q := rfl
+
 @[simp, grind =] theorem quotientHomeomorph_apply_coe (hm : IsDayTermSeqOn L M m)
     (θ : L.Congruence M) (q : L.PrimeSpectrum θ.Quotient) :
     ((quotientHomeomorph hm θ q).1 : L.Congruence M) =
       (q : L.Congruence θ.Quotient).comap θ.quotMk := rfl
+
 @[simp, grind =] theorem quotientHomeomorph_symm_apply_coe (hm : IsDayTermSeqOn L M m)
     (θ : L.Congruence M) (p : zeroLocus θ) :
     ((quotientHomeomorph hm θ).symm p : L.Congruence θ.Quotient) =
@@ -778,6 +826,7 @@ theorem piHomeomorph_def [Finite ι] [∀ i, Nonempty (A i)] {n : ℕ}
     {m : Fin (n + 1) → L.Term (Fin 4)} (hm : ∀ i, IsDayTermSeqOn L (A i) m)
     (hfac : HasFactorablePiCongruences L A) (p : Σ i, L.PrimeSpectrum (A i)) :
     piHomeomorph hm hfac p = piOrderIso hm hfac p := rfl
+
 @[simp, grind =] theorem piHomeomorph_apply_coe [Finite ι] [∀ i, Nonempty (A i)] {n : ℕ}
     {m : Fin (n + 1) → L.Term (Fin 4)} (hm : ∀ i, IsDayTermSeqOn L (A i) m)
     (hfac : HasFactorablePiCongruences L A) (p : Σ i, L.PrimeSpectrum (A i)) :

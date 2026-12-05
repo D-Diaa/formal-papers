@@ -72,21 +72,28 @@ taking values in `U` when `IsOpen J`, `J ⊆ I`, and `x t ∈ U` with `HasDerivA
 for every `t ∈ J`. -/
 def IsLocalODESolOn (f : ℝ → E → E) (I : Set ℝ) (U : Set E) (J : Set ℝ) (x : ℝ → E) : Prop :=
   IsOpen J ∧ J ⊆ I ∧ ∀ t ∈ J, x t ∈ U ∧ HasDerivAt x (f t (x t)) t
+
 lemma isLocalODESolOn_def (f : ℝ → E → E) (I : Set ℝ) (U : Set E) (J : Set ℝ) (x : ℝ → E) :
     IsLocalODESolOn f I U J x =
       (IsOpen J ∧ J ⊆ I ∧ ∀ t ∈ J, x t ∈ U ∧ HasDerivAt x (f t (x t)) t) := rfl
+
 @[simp, grind =] lemma isLocalODESolOn_iff {f : ℝ → E → E} {I : Set ℝ} {U : Set E} {J : Set ℝ}
     {x : ℝ → E} : IsLocalODESolOn f I U J x ↔
       IsOpen J ∧ J ⊆ I ∧ ∀ t ∈ J, x t ∈ U ∧ HasDerivAt x (f t (x t)) t := Iff.rfl
+
 theorem IsLocalODESolOn.isOpen {f : ℝ → E → E} {I : Set ℝ} {U : Set E} {J : Set ℝ} {x : ℝ → E}
     (hx : IsLocalODESolOn f I U J x) : IsOpen J := hx.1
+
 theorem IsLocalODESolOn.subset {f : ℝ → E → E} {I : Set ℝ} {U : Set E} {J : Set ℝ} {x : ℝ → E}
     (hx : IsLocalODESolOn f I U J x) : J ⊆ I := hx.2.1
+
 theorem IsLocalODESolOn.mem {f : ℝ → E → E} {I : Set ℝ} {U : Set E} {J : Set ℝ} {x : ℝ → E}
     (hx : IsLocalODESolOn f I U J x) {t : ℝ} (ht : t ∈ J) : x t ∈ U := (hx.2.2 t ht).1
+
 theorem IsLocalODESolOn.hasDerivAt {f : ℝ → E → E} {I : Set ℝ} {U : Set E} {J : Set ℝ}
     {x : ℝ → E} (hx : IsLocalODESolOn f I U J x) {t : ℝ} (ht : t ∈ J) :
     HasDerivAt x (f t (x t)) t := (hx.2.2 t ht).2
+
 theorem IsLocalODESolOn.mono {f : ℝ → E → E} {I : Set ℝ} {U : Set E} {J J' : Set ℝ} {x : ℝ → E}
     (hx : IsLocalODESolOn f I U J x) (hJ' : IsOpen J') (hsub : J' ⊆ J) :
     IsLocalODESolOn f I U J' x := ⟨hJ', hsub.trans hx.subset, fun t ht ↦ hx.2.2 t (hsub ht)⟩
@@ -101,20 +108,25 @@ every local ODE solution `IsLocalODESolOn f I U J x`. -/
 def IsConservedQuantityOn (f : ℝ → E → E) (I : Set ℝ) (U : Set E) (ψ : ℝ → E → W) : Prop :=
   ContDiffOn ℝ 1 (Function.uncurry ψ) (I ×ˢ U) ∧
     ∀ J x, IsLocalODESolOn f I U J x → ∀ t ∈ J, HasDerivAt (fun s ↦ ψ s (x s)) 0 t
+
 lemma isConservedQuantityOn_def (f : ℝ → E → E) (I : Set ℝ) (U : Set E) (ψ : ℝ → E → W) :
     IsConservedQuantityOn f I U ψ = (ContDiffOn ℝ 1 (Function.uncurry ψ) (I ×ˢ U) ∧
       ∀ J x, IsLocalODESolOn f I U J x → ∀ t ∈ J, HasDerivAt (fun s ↦ ψ s (x s)) 0 t) := rfl
+
 @[simp, grind =] lemma isConservedQuantityOn_iff {f : ℝ → E → E} {I : Set ℝ} {U : Set E}
     {ψ : ℝ → E → W} : IsConservedQuantityOn f I U ψ ↔
       ContDiffOn ℝ 1 (Function.uncurry ψ) (I ×ˢ U) ∧
         ∀ J x, IsLocalODESolOn f I U J x → ∀ t ∈ J, HasDerivAt (fun s ↦ ψ s (x s)) 0 t := Iff.rfl
+
 theorem IsConservedQuantityOn.contDiffOn {f : ℝ → E → E} {I : Set ℝ} {U : Set E}
     {ψ : ℝ → E → W} (hψ : IsConservedQuantityOn f I U ψ) :
     ContDiffOn ℝ 1 (Function.uncurry ψ) (I ×ˢ U) := hψ.1
+
 theorem IsConservedQuantityOn.hasDerivAt {f : ℝ → E → E} {I : Set ℝ} {U : Set E}
     {ψ : ℝ → E → W} (hψ : IsConservedQuantityOn f I U ψ) {J : Set ℝ} {x : ℝ → E}
     (hx : IsLocalODESolOn f I U J x) {t : ℝ} (ht : t ∈ J) :
     HasDerivAt (fun s ↦ ψ s (x s)) 0 t := hψ.2 J x hx t ht
+
 /-- A conserved quantity `ψ` is constant along every local ODE solution on any preconnected open
 time set `J`. -/
 theorem IsConservedQuantityOn.eq_const {f : ℝ → E → E} {I : Set ℝ} {U : Set E} {ψ : ℝ → E → W}
@@ -242,6 +254,7 @@ def IsGenConservationLawMultiplier (f : ℝ → E → E) (I : Set ℝ) (U U1 : S
     ∀ J x, IsOpen J → J ⊆ I → ContDiffOn ℝ 1 x J → (∀ t ∈ J, x t ∈ U ∧ deriv x t ∈ U1) →
       ∀ t₀ ∈ J, HasDerivAt (fun s ↦ ψ s (x s))
         (Λ t₀ (x t₀) (deriv x t₀) (deriv x t₀ - f t₀ (x t₀))) t₀
+
 lemma isGenConservationLawMultiplier_def (f : ℝ → E → E) (I : Set ℝ) (U U1 : Set E)
     (ψ : ℝ → E → W) (Λ : ℝ → E → E → (E →L[ℝ] W)) :
     IsGenConservationLawMultiplier f I U U1 ψ Λ =
@@ -249,6 +262,7 @@ lemma isGenConservationLawMultiplier_def (f : ℝ → E → E) (I : Set ℝ) (U 
         ∀ J x, IsOpen J → J ⊆ I → ContDiffOn ℝ 1 x J → (∀ t ∈ J, x t ∈ U ∧ deriv x t ∈ U1) →
           ∀ t₀ ∈ J, HasDerivAt (fun s ↦ ψ s (x s))
             (Λ t₀ (x t₀) (deriv x t₀) (deriv x t₀ - f t₀ (x t₀))) t₀) := rfl
+
 @[simp, grind =] lemma isGenConservationLawMultiplier_iff {f : ℝ → E → E} {I : Set ℝ}
     {U U1 : Set E} {ψ : ℝ → E → W} {Λ : ℝ → E → E → (E →L[ℝ] W)} :
     IsGenConservationLawMultiplier f I U U1 ψ Λ ↔
@@ -265,6 +279,7 @@ def IsConservationLawMultiplier (f : ℝ → E → E) (I : Set ℝ) (U : Set E)
     ∀ J x, IsOpen J → J ⊆ I → ContDiffOn ℝ 1 x J → (∀ t ∈ J, x t ∈ U) →
       ∀ t₀ ∈ J, HasDerivAt (fun s ↦ ψ s (x s))
         (Λ t₀ (x t₀) (deriv x t₀ - f t₀ (x t₀))) t₀
+
 lemma isConservationLawMultiplier_def (f : ℝ → E → E) (I : Set ℝ) (U : Set E)
     (ψ : ℝ → E → W) (Λ : ℝ → E → (E →L[ℝ] W)) :
     IsConservationLawMultiplier f I U ψ Λ =
@@ -272,6 +287,7 @@ lemma isConservationLawMultiplier_def (f : ℝ → E → E) (I : Set ℝ) (U : S
         ∀ J x, IsOpen J → J ⊆ I → ContDiffOn ℝ 1 x J → (∀ t ∈ J, x t ∈ U) →
           ∀ t₀ ∈ J, HasDerivAt (fun s ↦ ψ s (x s))
             (Λ t₀ (x t₀) (deriv x t₀ - f t₀ (x t₀))) t₀) := rfl
+
 @[simp, grind =] lemma isConservationLawMultiplier_iff {f : ℝ → E → E} {I : Set ℝ} {U : Set E}
     {ψ : ℝ → E → W} {Λ : ℝ → E → (E →L[ℝ] W)} :
     IsConservationLawMultiplier f I U ψ Λ ↔
@@ -288,6 +304,7 @@ def IsConservationLawMultiplierOn (f : ℝ → E → E) (I : Set ℝ) (U : Set E
     ∀ x, ContDiffOn ℝ 1 x I → (∀ t ∈ I, x t ∈ U) →
       ∀ t₀ ∈ I, HasDerivAt (fun s ↦ ψ s (x s))
         (Λ t₀ (x t₀) (deriv x t₀ - f t₀ (x t₀))) t₀
+
 lemma isConservationLawMultiplierOn_def (f : ℝ → E → E) (I : Set ℝ) (U : Set E)
     (ψ : ℝ → E → W) (Λ : ℝ → E → (E →L[ℝ] W)) :
     IsConservationLawMultiplierOn f I U ψ Λ =
@@ -295,6 +312,7 @@ lemma isConservationLawMultiplierOn_def (f : ℝ → E → E) (I : Set ℝ) (U :
         ∀ x, ContDiffOn ℝ 1 x I → (∀ t ∈ I, x t ∈ U) →
           ∀ t₀ ∈ I, HasDerivAt (fun s ↦ ψ s (x s))
             (Λ t₀ (x t₀) (deriv x t₀ - f t₀ (x t₀))) t₀) := rfl
+
 @[simp, grind =] lemma isConservationLawMultiplierOn_iff {f : ℝ → E → E} {I : Set ℝ} {U : Set E}
     {ψ : ℝ → E → W} {Λ : ℝ → E → (E →L[ℝ] W)} :
     IsConservationLawMultiplierOn f I U ψ Λ ↔
@@ -637,15 +655,20 @@ section DiscreteStateOperators
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- Discrete forward state difference quotient `D_t^τ x = τ⁻¹ • (x₁ - x₀)`. -/
 noncomputable def discreteStateDiff (τ : ℝ) (x₁ x₀ : E) : E := τ⁻¹ • (x₁ - x₀)
+
 lemma discreteStateDiff_def (τ : ℝ) (x₁ x₀ : E) :
     discreteStateDiff τ x₁ x₀ = τ⁻¹ • (x₁ - x₀) := rfl
+
 @[simp, grind =] lemma discreteStateDiff_apply (τ : ℝ) (x₁ x₀ : E) :
     discreteStateDiff τ x₁ x₀ = τ⁻¹ • (x₁ - x₀) := rfl
+
 lemma discreteStateDiff_self (τ : ℝ) (x₀ : E) :
     discreteStateDiff τ x₀ x₀ = 0 := by simp [discreteStateDiff]
+
 lemma smul_discreteStateDiff {τ : ℝ} (hτ : τ ≠ 0) (x₁ x₀ : E) :
     τ • discreteStateDiff τ x₁ x₀ = x₁ - x₀ := by
   rw [discreteStateDiff_apply, smul_smul, mul_inv_cancel₀ hτ, one_smul]
+
 lemma discreteStateDiff_eq_zero_iff {τ : ℝ} (hτ : τ ≠ 0) (x₁ x₀ : E) :
     discreteStateDiff τ x₁ x₀ = 0 ↔ x₁ = x₀ := by
   rw [discreteStateDiff_apply, smul_eq_zero, inv_eq_zero, sub_eq_zero, or_iff_right hτ]
@@ -657,22 +680,30 @@ variable {E W : Type*} [AddCommGroup W] [Module ℝ W]
 `D_t^τ ψ(t, x₁, x₀) = τ⁻¹ • (ψ (t + τ) x₁ - ψ t x₀)`. -/
 noncomputable def discreteTimeDiff (τ : ℝ) (ψ : ℝ → E → W) (t : ℝ) (x₁ x₀ : E) : W :=
   τ⁻¹ • (ψ (t + τ) x₁ - ψ t x₀)
+
 lemma discreteTimeDiff_def (τ : ℝ) (ψ : ℝ → E → W) (t : ℝ) (x₁ x₀ : E) :
     discreteTimeDiff τ ψ t x₁ x₀ = τ⁻¹ • (ψ (t + τ) x₁ - ψ t x₀) := rfl
+
 @[simp, grind =] lemma discreteTimeDiff_apply (τ : ℝ) (ψ : ℝ → E → W) (t : ℝ) (x₁ x₀ : E) :
     discreteTimeDiff τ ψ t x₁ x₀ = τ⁻¹ • (ψ (t + τ) x₁ - ψ t x₀) := rfl
+
 /-- Discrete partial time difference quotient
 `∂_t^τ ψ(t, x₀) = τ⁻¹ • (ψ (t + τ) x₀ - ψ t x₀)`. -/
 noncomputable def discretePartialTimeDiff (τ : ℝ) (ψ : ℝ → E → W) (t : ℝ) (x₀ : E) : W :=
   τ⁻¹ • (ψ (t + τ) x₀ - ψ t x₀)
+
 lemma discretePartialTimeDiff_def (τ : ℝ) (ψ : ℝ → E → W) (t : ℝ) (x₀ : E) :
     discretePartialTimeDiff τ ψ t x₀ = τ⁻¹ • (ψ (t + τ) x₀ - ψ t x₀) := rfl
+
 @[simp, grind =] lemma discretePartialTimeDiff_apply (τ : ℝ) (ψ : ℝ → E → W) (t : ℝ) (x₀ : E) :
     discretePartialTimeDiff τ ψ t x₀ = τ⁻¹ • (ψ (t + τ) x₀ - ψ t x₀) := rfl
+
 lemma discretePartialTimeDiff_autonomous (τ : ℝ) (ψ : E → W) (t : ℝ) (x₀ : E) :
     discretePartialTimeDiff τ (fun _ ↦ ψ) t x₀ = 0 := by simp [discretePartialTimeDiff]
+
 @[simp, grind =] lemma discreteTimeDiff_self (τ : ℝ) (ψ : ℝ → E → W) (t : ℝ) (x₀ : E) :
     discreteTimeDiff τ ψ t x₀ x₀ = discretePartialTimeDiff τ ψ t x₀ := rfl
+
 lemma discreteTimeDiff_sub_discretePartialTimeDiff (τ : ℝ) (ψ : ℝ → E → W) (t : ℝ) (x₁ x₀ : E) :
     discreteTimeDiff τ ψ t x₁ x₀ - discretePartialTimeDiff τ ψ t x₀ =
       τ⁻¹ • (ψ (t + τ) x₁ - ψ (t + τ) x₀) := by
@@ -689,16 +720,19 @@ def IsConservativeOneStepMethodOn (I : Set ℝ) (U : Set E)
     (fTau : ℝ → ℝ → E → E → E) (ψ : ℝ → E → W) : Prop :=
   ∀ τ t x₁ x₀, τ ≠ 0 → t ∈ I → t + τ ∈ I → x₀ ∈ U → x₁ ∈ U →
     discreteStateDiff τ x₁ x₀ = fTau τ t x₁ x₀ → ψ (t + τ) x₁ = ψ t x₀
+
 lemma isConservativeOneStepMethodOn_def (I : Set ℝ) (U : Set E)
     (fTau : ℝ → ℝ → E → E → E) (ψ : ℝ → E → W) :
     IsConservativeOneStepMethodOn I U fTau ψ =
       (∀ τ t x₁ x₀, τ ≠ 0 → t ∈ I → t + τ ∈ I → x₀ ∈ U → x₁ ∈ U →
         discreteStateDiff τ x₁ x₀ = fTau τ t x₁ x₀ → ψ (t + τ) x₁ = ψ t x₀) := rfl
+
 @[simp, grind =] lemma isConservativeOneStepMethodOn_iff {I : Set ℝ} {U : Set E}
     {fTau : ℝ → ℝ → E → E → E} {ψ : ℝ → E → W} :
     IsConservativeOneStepMethodOn I U fTau ψ ↔
       ∀ τ t x₁ x₀, τ ≠ 0 → t ∈ I → t + τ ∈ I → x₀ ∈ U → x₁ ∈ U →
         discreteStateDiff τ x₁ x₀ = fTau τ t x₁ x₀ → ψ (t + τ) x₁ = ψ t x₀ := Iff.rfl
+
 /-- Monotonicity of `IsConservativeOneStepMethodOn` under shrinking time and state domains. -/
 theorem IsConservativeOneStepMethodOn.mono {I I' : Set ℝ} {U U' : Set E}
     {fTau : ℝ → ℝ → E → E → E} {ψ : ℝ → E → W}
@@ -706,21 +740,26 @@ theorem IsConservativeOneStepMethodOn.mono {I I' : Set ℝ} {U U' : Set E}
     IsConservativeOneStepMethodOn I' U' fTau ψ :=
   fun τ t x₁ x₀ hτ ht htτ hx₀ hx₁ hstep ↦
     h τ t x₁ x₀ hτ (hI ht) (hI htτ) (hU hx₀) (hU hx₁) hstep
+
 /-- Global variant of `IsConservativeOneStepMethodOn` over `ℝ × E`. -/
 def IsConservativeOneStepMethod (fTau : ℝ → ℝ → E → E → E) (ψ : ℝ → E → W) : Prop :=
   ∀ τ t x₁ x₀, τ ≠ 0 → discreteStateDiff τ x₁ x₀ = fTau τ t x₁ x₀ → ψ (t + τ) x₁ = ψ t x₀
+
 lemma isConservativeOneStepMethod_def (fTau : ℝ → ℝ → E → E → E) (ψ : ℝ → E → W) :
     IsConservativeOneStepMethod fTau ψ =
       (∀ τ t x₁ x₀, τ ≠ 0 → discreteStateDiff τ x₁ x₀ = fTau τ t x₁ x₀ →
         ψ (t + τ) x₁ = ψ t x₀) := rfl
+
 @[simp, grind =] lemma isConservativeOneStepMethod_iff {fTau : ℝ → ℝ → E → E → E}
     {ψ : ℝ → E → W} : IsConservativeOneStepMethod fTau ψ ↔
       ∀ τ t x₁ x₀, τ ≠ 0 → discreteStateDiff τ x₁ x₀ = fTau τ t x₁ x₀ →
         ψ (t + τ) x₁ = ψ t x₀ := Iff.rfl
+
 theorem isConservativeOneStepMethodOn_univ_iff
     {fTau : ℝ → ℝ → E → E → E} {ψ : ℝ → E → W} :
     IsConservativeOneStepMethodOn univ univ fTau ψ ↔ IsConservativeOneStepMethod fTau ψ := by
   simp
+
 /-- A globally conservative one-step method is conservative on every subdomain `I ×ˢ U`. -/
 theorem IsConservativeOneStepMethod.isConservativeOneStepMethodOn {I : Set ℝ} {U : Set E}
     {fTau : ℝ → ℝ → E → E → E} {ψ : ℝ → E → W} (h : IsConservativeOneStepMethod fTau ψ) :
@@ -810,21 +849,26 @@ noncomputable def c2Norm (x : ℝ → E) (a b : ℝ) : ℝ :=
   max (sSup ((fun t ↦ ‖x t‖) '' Icc a b))
     (max (sSup ((fun t ↦ ‖deriv x t‖) '' Icc a b))
       (sSup ((fun t ↦ ‖iteratedDeriv 2 x t‖) '' Icc a b)))
+
 lemma c2Norm_def (x : ℝ → E) (a b : ℝ) :
     c2Norm x a b = max (sSup ((fun t ↦ ‖x t‖) '' Icc a b))
       (max (sSup ((fun t ↦ ‖deriv x t‖) '' Icc a b))
         (sSup ((fun t ↦ ‖iteratedDeriv 2 x t‖) '' Icc a b))) := rfl
+
 /-- Non-negativity of `c2Norm x a b`. -/
 theorem c2Norm_nonneg (x : ℝ → E) (a b : ℝ) : 0 ≤ c2Norm x a b :=
   le_max_of_le_left (Real.sSup_nonneg (by rintro _ ⟨t, _, rfl⟩; exact norm_nonneg _))
+
 /-- Pointwise bound `‖x t‖ ≤ c2Norm x a b` for continuous `x` on `[a, b]`. -/
 theorem norm_le_c2Norm {x : ℝ → E} {a b t : ℝ} (ht : t ∈ Icc a b)
     (hx : ContinuousOn x (Icc a b)) : ‖x t‖ ≤ c2Norm x a b :=
   le_max_of_le_left (norm_le_sSup_Icc ht hx)
+
 /-- Pointwise derivative bound `‖deriv x t‖ ≤ c2Norm x a b` on `[a, b]`. -/
 theorem norm_deriv_le_c2Norm {x : ℝ → E} {a b t : ℝ} (ht : t ∈ Icc a b)
     (hx' : ContinuousOn (deriv x) (Icc a b)) : ‖deriv x t‖ ≤ c2Norm x a b :=
   le_max_of_le_right (le_max_of_le_left (norm_le_sSup_Icc ht hx'))
+
 /-- Pointwise second-derivative bound `‖iteratedDeriv 2 x t‖ ≤ c2Norm x a b` on `[a, b]`. -/
 theorem norm_iteratedDeriv_two_le_c2Norm {x : ℝ → E} {a b t : ℝ} (ht : t ∈ Icc a b)
     (hx'' : ContinuousOn (iteratedDeriv 2 x) (Icc a b)) :
@@ -843,11 +887,13 @@ def IsConsistentOneStepMap (I : Set ℝ) (U U1 : Set E) (g : ℝ → E → E →
   ∀ x : ℝ → E, ContDiffOn ℝ 2 x I → (∀ t ∈ I, x t ∈ U ∧ deriv x t ∈ U1) →
     ∃ C > 0, ∀ t τ : ℝ, 0 < τ → Icc t (t + τ) ⊆ I →
       ‖g t (x t) (deriv x t) - gTau τ t (x (t + τ)) (x t)‖ ≤ C * c2Norm x t (t + τ) * τ
+
 lemma isConsistentOneStepMap_def (I : Set ℝ) (U U1 : Set E) (g : ℝ → E → E → W)
     (gTau : ℝ → ℝ → E → E → W) : IsConsistentOneStepMap I U U1 g gTau =
       (∀ x : ℝ → E, ContDiffOn ℝ 2 x I → (∀ t ∈ I, x t ∈ U ∧ deriv x t ∈ U1) →
         ∃ C > 0, ∀ t τ : ℝ, 0 < τ → Icc t (t + τ) ⊆ I →
           ‖g t (x t) (deriv x t) - gTau τ t (x (t + τ)) (x t)‖ ≤ C * c2Norm x t (t + τ) * τ) := rfl
+
 @[simp, grind =] lemma isConsistentOneStepMap_iff {I : Set ℝ} {U U1 : Set E}
     {g : ℝ → E → E → W} {gTau : ℝ → ℝ → E → E → W} : IsConsistentOneStepMap I U U1 g gTau ↔
       ∀ x : ℝ → E, ContDiffOn ℝ 2 x I → (∀ t ∈ I, x t ∈ U ∧ deriv x t ∈ U1) →
@@ -964,20 +1010,27 @@ variable {m n : Type*} [Fintype n]
 `A : Matrix m n ℝ` via `A *ᵥ v`. -/
 noncomputable def matrixToCLM (A : Matrix m n ℝ) : (n → ℝ) →L[ℝ] (m → ℝ) :=
   LinearMap.toContinuousLinearMap (Matrix.mulVecLin A)
+
 lemma matrixToCLM_def (A : Matrix m n ℝ) :
     matrixToCLM A = LinearMap.toContinuousLinearMap (Matrix.mulVecLin A) := rfl
+
 @[simp, grind =] lemma matrixToCLM_apply (A : Matrix m n ℝ) (v : n → ℝ) :
     matrixToCLM A v = A *ᵥ v := rfl
+
 @[simp, grind =] theorem matrixToCLM_add (A B : Matrix m n ℝ) :
     matrixToCLM (A + B) = matrixToCLM A + matrixToCLM B := by ext v i; simp [Matrix.add_mulVec]
+
 @[simp, grind =] theorem matrixToCLM_smul (c : ℝ) (A : Matrix m n ℝ) :
     matrixToCLM (c • A) = c • matrixToCLM A := by ext v i; simp [Matrix.smul_mulVec]
+
 @[simp, grind =] theorem matrixToCLM_one [DecidableEq n] :
     matrixToCLM (1 : Matrix n n ℝ) = ContinuousLinearMap.id ℝ (n → ℝ) := by ext v i; simp
+
 @[simp, grind =] theorem matrixToCLM_mul {l : Type*} [Fintype l]
     (A : Matrix m l ℝ) (B : Matrix l n ℝ) :
     matrixToCLM (A * B) = (matrixToCLM A).comp (matrixToCLM B) := by
   ext v i; simp [Matrix.mulVec_mulVec]
+
 /-- Continuity of `a ↦ matrixToCLM (A a)` on `s` is equivalent to entrywise continuity of `A`. -/
 theorem continuousOn_matrixToCLM_iff [Finite m] {α : Type*} [TopologicalSpace α]
     (A : α → Matrix m n ℝ) (s : Set α) :
@@ -1001,16 +1054,21 @@ variable [DecidableEq n]
 `φ : (n → ℝ) → (m → ℝ)`. -/
 noncomputable def rectJacobianMatrix (φ : (n → ℝ) → (m → ℝ)) (x : n → ℝ) : Matrix m n ℝ :=
   LinearMap.toMatrix' (fderiv ℝ φ x).toLinearMap
+
 lemma rectJacobianMatrix_def (φ : (n → ℝ) → (m → ℝ)) (x : n → ℝ) :
     rectJacobianMatrix φ x = LinearMap.toMatrix' (fderiv ℝ φ x).toLinearMap := rfl
+
 @[simp, grind =] lemma rectJacobianMatrix_apply (φ : (n → ℝ) → (m → ℝ)) (x : n → ℝ)
     (i : m) (j : n) : rectJacobianMatrix φ x i j = fderiv ℝ φ x (Pi.single j 1) i := rfl
+
 @[simp, grind =] theorem matrixToCLM_rectJacobianMatrix (φ : (n → ℝ) → (m → ℝ)) (x : n → ℝ) :
     matrixToCLM (rectJacobianMatrix φ x) = fderiv ℝ φ x := by
   ext v i; rw [matrixToCLM_apply, rectJacobianMatrix_def, LinearMap.toMatrix'_mulVec]; rfl
+
 @[simp, grind =] theorem rectJacobianMatrix_mulVec (φ : (n → ℝ) → (m → ℝ)) (x v : n → ℝ) :
     rectJacobianMatrix φ x *ᵥ v = fderiv ℝ φ x v := by
   rw [← matrixToCLM_apply, matrixToCLM_rectJacobianMatrix]
+
 /-- Identification of `rectJacobianMatrix φ x` from an explicit `HasFDerivAt φ (matrixToCLM A) x`.
 -/
 theorem rectJacobianMatrix_eq_of_hasFDerivAt {φ : (n → ℝ) → (m → ℝ)} {A : Matrix m n ℝ}
@@ -1048,10 +1106,12 @@ section EuclideanMatrices
 noncomputable def euclideanJacobianMatrix {m n : Type*} [DecidableEq n]
     (φ : EuclideanSpace ℝ n → EuclideanSpace ℝ m) (x : EuclideanSpace ℝ n) : Matrix m n ℝ :=
   Matrix.of fun i j ↦ (fderiv ℝ φ x (WithLp.toLp 2 (Pi.single j 1))).ofLp i
+
 lemma euclideanJacobianMatrix_def {m n : Type*} [DecidableEq n]
     (φ : EuclideanSpace ℝ n → EuclideanSpace ℝ m) (x : EuclideanSpace ℝ n) :
     euclideanJacobianMatrix φ x =
       Matrix.of fun i j ↦ (fderiv ℝ φ x (WithLp.toLp 2 (Pi.single j 1))).ofLp i := rfl
+
 @[simp, grind =] lemma euclideanJacobianMatrix_apply {m n : Type*} [DecidableEq n]
     (φ : EuclideanSpace ℝ n → EuclideanSpace ℝ m) (x : EuclideanSpace ℝ n) (i : m) (j : n) :
     euclideanJacobianMatrix φ x i j =
@@ -1063,13 +1123,17 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
 noncomputable def euclideanMatrixToCLM (A : Matrix m n ℝ) :
     EuclideanSpace ℝ n →L[ℝ] EuclideanSpace ℝ m :=
   LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin A)
+
 lemma euclideanMatrixToCLM_def (A : Matrix m n ℝ) :
     euclideanMatrixToCLM A = LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin A) := rfl
+
 @[simp, grind =] lemma ofLp_euclideanMatrixToCLM (A : Matrix m n ℝ) (v : EuclideanSpace ℝ n) :
     (euclideanMatrixToCLM A v).ofLp = A *ᵥ v.ofLp := rfl
+
 @[simp, grind =] theorem euclideanMatrixToCLM_add (A B : Matrix m n ℝ) :
     euclideanMatrixToCLM (A + B) = euclideanMatrixToCLM A + euclideanMatrixToCLM B := by
   ext v i; simp [Matrix.add_mulVec]
+
 @[simp, grind =] theorem euclideanMatrixToCLM_smul (c : ℝ) (A : Matrix m n ℝ) :
     euclideanMatrixToCLM (c • A) = c • euclideanMatrixToCLM A := by
   ext v i; simp [Matrix.smul_mulVec]

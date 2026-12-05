@@ -85,8 +85,10 @@ variable {d : ℕ} (T : ℝ) (b : Euc(d) → Euc(d)) (Q : Euc(d) → Mat(d)) (φ
 for all `t ∈ [0, T]`. -/
 def IsACPathOn : Prop :=
   0 < T ∧ MemLp u 2 (volume.restrict (Icc 0 T)) ∧ ∀ t ∈ Icc 0 T, φ t = φ 0 + ∫ s in (0 : ℝ)..t, u s
+
 theorem isACPathOn_def : IsACPathOn T φ u = (0 < T ∧ MemLp u 2 (volume.restrict (Icc 0 T)) ∧
     ∀ t ∈ Icc 0 T, φ t = φ 0 + ∫ s in (0 : ℝ)..t, u s) := by rfl
+
 @[grind =] theorem isACPathOn_iff : IsACPathOn T φ u ↔ 0 < T ∧
     MemLp u 2 (volume.restrict (Icc 0 T)) ∧ ∀ t ∈ Icc 0 T, φ t = φ 0 + ∫ s in (0 : ℝ)..t, u s :=
   by rfl
@@ -95,10 +97,13 @@ theorem isACPathOn_def : IsACPathOn T φ u = (0 < T ∧ MemLp u 2 (volume.restri
 explicit velocity witness `u`. -/
 noncomputable def fwActionWithDeriv : ℝ :=
   (1 / 2 : ℝ) * ∫ t in (0 : ℝ)..T, covNormSq Q (φ t) (u t - b (φ t))
+
 theorem fwActionWithDeriv_def : fwActionWithDeriv T b Q = fun ψ v ↦
     (1 / 2 : ℝ) * ∫ t in (0 : ℝ)..T, covNormSq Q (ψ t) (v t - b (ψ t)) := by rfl
+
 @[grind =] theorem fwActionWithDeriv_apply : fwActionWithDeriv T b Q φ u =
     (1 / 2 : ℝ) * ∫ t in (0 : ℝ)..T, covNormSq Q (φ t) (u t - b (φ t)) := by rfl
+
 @[simp, grind =] theorem fwActionWithDeriv_const_one :
     fwActionWithDeriv T b (fun _ ↦ (1 : Mat(d))) φ u =
       (1 / 2 : ℝ) * ∫ t in (0 : ℝ)..T, ‖u t - b (φ t)‖ ^ 2 := by simp [fwActionWithDeriv_apply]
@@ -111,12 +116,14 @@ noncomputable def fwAction : ℝ≥0∞ :=
     (_ : IsACPathOn T φ v ∧
       IntervalIntegrable (fun t ↦ covNormSq Q (φ t) (v t - b (φ t))) volume 0 T),
     ENNReal.ofReal (fwActionWithDeriv T b Q φ v)
+
 theorem fwAction_def : fwAction T b Q = fun ψ ↦
     ⨅ (v : ℝ → Euc(d))
       (_ : IsACPathOn T ψ v ∧
         IntervalIntegrable (fun t ↦ covNormSq Q (ψ t) (v t - b (ψ t))) volume 0 T),
       ENNReal.ofReal (fwActionWithDeriv T b Q ψ v) := by
   rfl
+
 @[grind =] theorem fwAction_apply : fwAction T b Q φ =
     ⨅ (v : ℝ → Euc(d))
       (_ : IsACPathOn T φ v ∧
@@ -128,12 +135,15 @@ theorem fwAction_def : fwAction T b Q = fun ψ ↦
 `derivWithin φ (Set.Icc 0 T)`. -/
 noncomputable def fwActionC1 : ℝ :=
   (1 / 2 : ℝ) * ∫ t in (0 : ℝ)..T, covNormSq Q (φ t) (derivWithin φ (Icc 0 T) t - b (φ t))
+
 theorem fwActionC1_def : fwActionC1 T b Q = fun ψ ↦
     (1 / 2 : ℝ) * ∫ t in (0 : ℝ)..T, covNormSq Q (ψ t) (derivWithin ψ (Icc 0 T) t - b (ψ t)) := by
   rfl
+
 @[grind =] theorem fwActionC1_apply : fwActionC1 T b Q φ =
     (1 / 2 : ℝ) * ∫ t in (0 : ℝ)..T, covNormSq Q (φ t) (derivWithin φ (Icc 0 T) t - b (φ t)) := by
   rfl
+
 @[simp, grind =] theorem fwActionC1_const_one : fwActionC1 T b (fun _ ↦ (1 : Mat(d))) φ =
     (1 / 2 : ℝ) * ∫ t in (0 : ℝ)..T, ‖derivWithin φ (Icc 0 T) t - b (φ t)‖ ^ 2 := by
   simp [fwActionC1_apply]
@@ -336,12 +346,16 @@ variable {d : ℕ} {b : Euc(d) → Euc(d)} {Q : Euc(d) → Mat(d)}
 /-- Concatenation `(φ₁ ⋆ φ₂)(t)` equal to `φ₁ t` for `t ≤ T₁` and `φ₂ (t - T₁)` for `T₁ < t`. -/
 noncomputable def concatPath (T₁ : ℝ) (φ₁ φ₂ : ℝ → Euc(d)) (t : ℝ) : Euc(d) :=
   if t ≤ T₁ then φ₁ t else φ₂ (t - T₁)
+
 theorem concatPath_def (T₁ : ℝ) (φ₁ φ₂ : ℝ → Euc(d)) :
     concatPath T₁ φ₁ φ₂ = fun t ↦ if t ≤ T₁ then φ₁ t else φ₂ (t - T₁) := by rfl
+
 @[grind =] theorem concatPath_apply (T₁ : ℝ) (φ₁ φ₂ : ℝ → Euc(d)) (t : ℝ) :
     concatPath T₁ φ₁ φ₂ t = if t ≤ T₁ then φ₁ t else φ₂ (t - T₁) := by rfl
+
 @[simp, grind =] theorem concatPath_of_le {T₁ t : ℝ} (φ₁ φ₂ : ℝ → Euc(d)) (ht : t ≤ T₁) :
     concatPath T₁ φ₁ φ₂ t = φ₁ t := by simp [concatPath, ht]
+
 @[simp, grind =] theorem concatPath_of_gt {T₁ t : ℝ} (φ₁ φ₂ : ℝ → Euc(d)) (ht : T₁ < t) :
     concatPath T₁ φ₁ φ₂ t = φ₂ (t - T₁) := by simp [concatPath, ht.not_ge]
 
@@ -681,15 +695,19 @@ variable {d : ℕ} (b : Euc(d) → Euc(d)) (Q : Euc(d) → Mat(d)) (xR xF : Euc(
 `fwAction T b Q φ` over all horizons `T > 0` and paths `φ` from `xR` to `xF`. -/
 noncomputable def fwQuasipotentialENNReal : ℝ≥0∞ :=
   ⨅ (T : ℝ) (_ : 0 < T) (φ : ℝ → Euc(d)) (_ : φ 0 = xR ∧ φ T = xF), fwAction T b Q φ
+
 theorem fwQuasipotentialENNReal_def : fwQuasipotentialENNReal b Q = fun x y ↦
     ⨅ (T : ℝ) (_ : 0 < T) (φ : ℝ → Euc(d)) (_ : φ 0 = x ∧ φ T = y), fwAction T b Q φ := by rfl
+
 @[grind =] theorem fwQuasipotentialENNReal_apply : fwQuasipotentialENNReal b Q xR xF =
     ⨅ (T : ℝ) (_ : 0 < T) (φ : ℝ → Euc(d)) (_ : φ 0 = xR ∧ φ T = xF), fwAction T b Q φ := by rfl
 
 /-- The real-valued Freidlin–Wentzell quasipotential `V_{xR}(xF) = (V_{xR}(xF)).toReal`. -/
 noncomputable def fwQuasipotential : ℝ := (fwQuasipotentialENNReal b Q xR xF).toReal
+
 theorem fwQuasipotential_def : fwQuasipotential b Q = fun x y ↦
     (fwQuasipotentialENNReal b Q x y).toReal := by rfl
+
 @[grind =] theorem fwQuasipotential_apply :
     fwQuasipotential b Q xR xF = (fwQuasipotentialENNReal b Q xR xF).toReal := by rfl
 end QuasipotentialDefs

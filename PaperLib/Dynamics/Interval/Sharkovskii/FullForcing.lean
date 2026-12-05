@@ -63,14 +63,19 @@ private def nextD (σ : ℕ → ℕ) (c d : ℕ) : ℕ :=
   if h : c ≤ d then (Finset.Icc c d).sup' (Finset.nonempty_Icc.mpr h) σ else d
 
 private def hullStep (σ : ℕ → ℕ) (p : ℕ × ℕ) : ℕ × ℕ := (nextC σ p.1 p.2, nextD σ p.1 p.2)
+
 private def cHull (σ : ℕ → ℕ) (j₀ k : ℕ) : ℕ := ((hullStep σ)^[k] (j₀, j₀ + 1)).1
+
 private def dHull (σ : ℕ → ℕ) (j₀ k : ℕ) : ℕ := ((hullStep σ)^[k] (j₀, j₀ + 1)).2
 
 private lemma cHull_zero (σ : ℕ → ℕ) (j₀ : ℕ) : cHull σ j₀ 0 = j₀ := rfl
+
 private lemma dHull_zero (σ : ℕ → ℕ) (j₀ : ℕ) : dHull σ j₀ 0 = j₀ + 1 := rfl
+
 private lemma cHull_succ (σ : ℕ → ℕ) (j₀ k : ℕ) :
     cHull σ j₀ (k + 1) = nextC σ (cHull σ j₀ k) (dHull σ j₀ k) := by
   simp [cHull, dHull, hullStep, iterate_succ_apply']
+
 private lemma dHull_succ (σ : ℕ → ℕ) (j₀ k : ℕ) :
     dHull σ j₀ (k + 1) = nextD σ (cHull σ j₀ k) (dHull σ j₀ k) := by
   simp [cHull, dHull, hullStep, iterate_succ_apply']
@@ -78,22 +83,27 @@ private lemma dHull_succ (σ : ℕ → ℕ) (j₀ k : ℕ) :
 private lemma le_nextC_iff {σ : ℕ → ℕ} {c d m : ℕ} (hcd : c ≤ d) :
     m ≤ nextC σ c d ↔ ∀ i ∈ Finset.Icc c d, m ≤ σ i := by
   dsimp only [nextC]; split_ifs; exact Finset.le_inf'_iff _ _
+
 private lemma nextC_le_of_mem {σ : ℕ → ℕ} {c d i : ℕ} (hic : c ≤ i) (hid : i ≤ d) :
     nextC σ c d ≤ σ i := by
   have hcd : c ≤ d := hic.trans hid; dsimp only [nextC]; split_ifs
   exact Finset.inf'_le σ (Finset.mem_Icc.mpr ⟨hic, hid⟩)
+
 private lemma nextD_le_iff {σ : ℕ → ℕ} {c d m : ℕ} (hcd : c ≤ d) :
     nextD σ c d ≤ m ↔ ∀ i ∈ Finset.Icc c d, σ i ≤ m := by
   dsimp only [nextD]; split_ifs; exact Finset.sup'_le_iff _ _
+
 private lemma le_nextD_of_mem {σ : ℕ → ℕ} {c d i : ℕ} (hic : c ≤ i) (hid : i ≤ d) :
     σ i ≤ nextD σ c d := by
   have hcd : c ≤ d := hic.trans hid; dsimp only [nextD]; split_ifs
   exact Finset.le_sup' σ (Finset.mem_Icc.mpr ⟨hic, hid⟩)
+
 private lemma exists_eq_nextC {σ : ℕ → ℕ} {c d : ℕ} (hcd : c ≤ d) :
     ∃ i ∈ Finset.Icc c d, σ i = nextC σ c d := by
   dsimp only [nextC]; split_ifs
   obtain ⟨i, hi, heq⟩ := Finset.exists_mem_eq_inf' (Finset.nonempty_Icc.mpr hcd) σ
   exact ⟨i, hi, heq.symm⟩
+
 private lemma exists_eq_nextD {σ : ℕ → ℕ} {c d : ℕ} (hcd : c ≤ d) :
     ∃ i ∈ Finset.Icc c d, σ i = nextD σ c d := by
   dsimp only [nextD]; split_ifs

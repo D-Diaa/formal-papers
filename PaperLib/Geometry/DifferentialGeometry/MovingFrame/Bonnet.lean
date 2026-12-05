@@ -1281,12 +1281,16 @@ theorem nonempty_beltramiHorocycleSet : beltramiHorocycleSet.Nonempty :=
 
 /-- First Beltrami horocycle coframe one-form `ω₁ = t⁻¹ dx`. -/
 def beltramiOmega1 : Ω¹ := planeOneForm (fun p ↦ p.2⁻¹) (fun _ ↦ 0)
+
 /-- Second Beltrami horocycle coframe one-form `ω₂ = t⁻¹ dt`. -/
 def beltramiOmega2 : Ω¹ := planeOneForm (fun _ ↦ 0) (fun p ↦ p.2⁻¹)
+
 /-- Beltrami Levi-Civita connection one-form `ω₁₂ = t⁻¹ dx`. -/
 def beltramiOmega12 : Ω¹ := planeOneForm (fun p ↦ p.2⁻¹) (fun _ ↦ 0)
+
 /-- First Beltrami extrinsic normal connection one-form `ω₁₃ = (√(t² - 1) / t) dx`. -/
 def beltramiOmega13 : Ω¹ := planeOneForm (fun p ↦ Real.sqrt (p.2 ^ 2 - 1) / p.2) (fun _ ↦ 0)
+
 /-- Second Beltrami extrinsic normal connection one-form `ω₂₃ = -(1 / (t √(t² - 1))) dt`. -/
 def beltramiOmega23 : Ω¹ :=
   planeOneForm (fun _ ↦ 0) (fun p ↦ -(1 / (p.2 * Real.sqrt (p.2 ^ 2 - 1))))

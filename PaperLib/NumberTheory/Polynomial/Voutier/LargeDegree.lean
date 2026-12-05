@@ -680,8 +680,11 @@ private lemma prime_prod_7_r10 :
   decide
 
 private lemma prime_prod_7_r1 : 2 ^ 25 ≤ (primeList100.take 7).prod ^ 1 := by decide
+
 private lemma prime_prod_10_r1 : 2 ^ 40 ≤ (primeList100.take 10).prod ^ 1 := by decide
+
 private lemma prime_prod_14_r1 : 2 ^ 62 ≤ (primeList100.take 14).prod ^ 1 := by decide
+
 private lemma prime_prod_20_r1 : 2 ^ 98 ≤ (primeList100.take 20).prod ^ 1 := by decide
 
 private lemma prime_prod_45_r1 : 2 ^ 277 ≤ (primeList100.take 45).prod ^ 1 := by

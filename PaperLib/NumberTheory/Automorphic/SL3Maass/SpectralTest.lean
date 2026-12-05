@@ -121,12 +121,15 @@ $N \mid g_{2,0}$ and $N \mid g_{2,1}$. -/
 
 /-- Subgroup index $P_N = [\mathrm{SL}_3(\mathbb{Z}) : \Gamma_0^{(3)}(N)]$. -/
 @[expose] noncomputable def indexPN (N : ℕ) : ℕ := (Gamma0Three N).index
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.indexPN`. -/
 theorem indexPN_def (N : ℕ) : indexPN N = (Gamma0Three N).index := rfl
 
 private abbrev NormProjRow (N : ℕ) : Type := Unit ⊕ ZMod N ⊕ (ZMod N × ZMod N)
+
 private def invBottomRow (N : ℕ) (g : Matrix.SpecialLinearGroup (Fin 3) ℤ) : Fin 3 → ZMod N :=
   fun j ↦ ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) ℤ) : Matrix (Fin 3) (Fin 3) ℤ) 2 j
+
 private noncomputable def projRowOf (N : ℕ) [Fact N.Prime]
     (g : Matrix.SpecialLinearGroup (Fin 3) ℤ) : NormProjRow N :=
   let v := invBottomRow N g
@@ -250,12 +253,15 @@ theorem indexPN_prime {N : ℕ} (hN : N.Prime) : indexPN N = N ^ 2 + N + 1 := by
 
 /-- For every prime $N$, $P_N > 0$. -/
 theorem pos_indexPN_prime {N : ℕ} (hN : N.Prime) : 0 < indexPN N := by rw [indexPN_prime hN]; omega
+
 /-- For every prime $N$, $P_N - N^2 = N + 1$ in $\mathbb{R}$. -/
 theorem indexPN_sub_sq_prime {N : ℕ} (hN : N.Prime) :
     (indexPN N : ℝ) - (N : ℝ) ^ 2 = (N : ℝ) + 1 := by rw [indexPN_prime hN]; push_cast; ring
+
 /-- For every prime $N$, $N^2 \le P_N$. -/
 theorem sq_le_indexPN_prime {N : ℕ} (hN : N.Prime) : (N : ℝ) ^ 2 ≤ (indexPN N : ℝ) := by
   rw [indexPN_prime hN]; push_cast; nlinarith
+
 /-- For every prime $N$, $P_N \le 2 N^2$. -/
 theorem indexPN_le_two_mul_sq_prime {N : ℕ} (hN : N.Prime) :
     (indexPN N : ℝ) ≤ 2 * (N : ℝ) ^ 2 := by
@@ -268,56 +274,75 @@ section SpectralPlane
 
 /-- Kim--Sarnak exponent $\theta_2 = 7/64$ on $\mathrm{GL}_2$. -/
 @[expose] noncomputable def theta2 : ℝ := 7 / 64
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.theta2`. -/
 theorem theta2_def : theta2 = 7 / 64 := rfl
+
 /-- Kim--Sarnak exponent $\theta_3 = 5/14$ on $\mathrm{GL}_3$. -/
 @[expose] noncomputable def theta3 : ℝ := 5 / 14
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.theta3`. -/
 theorem theta3_def : theta3 = 5 / 14 := rfl
+
 /-- Positivity of `PaperLib.AutomorphicForm.theta2`. -/
 theorem theta2_pos : 0 < theta2 := by rw [theta2_def]; norm_num
+
 /-- Positivity of `PaperLib.AutomorphicForm.theta3`. -/
 theorem theta3_pos : 0 < theta3 := by rw [theta3_def]; norm_num
+
 /-- Bound $2\theta_2 < 1$ on `PaperLib.AutomorphicForm.theta2`. -/
 theorem two_mul_theta2_lt_one : 2 * theta2 < 1 := by rw [theta2_def]; norm_num
+
 /-- Bound $\theta_3 < 1/2$ on `PaperLib.AutomorphicForm.theta3`. -/
 theorem theta3_lt_half : theta3 < 1 / 2 := by rw [theta3_def]; norm_num
+
 /-- Bound $2\theta_3 < 1$ on `PaperLib.AutomorphicForm.theta3`. -/
 theorem two_mul_theta3_lt_one : 2 * theta3 < 1 := by rw [theta3_def]; norm_num
+
 /-- Comparison $\theta_2 < 2\theta_3$ between the Kim--Sarnak exponents. -/
 theorem theta2_lt_two_mul_theta3 : theta2 < 2 * theta3 := by rw [theta2_def, theta3_def]; norm_num
 
 /-- The $\mathrm{SL}_3$ spectral hyperplane
 $\mathfrak{a}_{\mathbb{C}}^* = \{\mu \in \mathbb{C}^3 : \mu_0 + \mu_1 + \mu_2 = 0\}$. -/
 @[expose] def InSpectralPlane (μ : Fin 3 → ℂ) : Prop := μ 0 + μ 1 + μ 2 = 0
+
 /-- Characterization of `PaperLib.AutomorphicForm.InSpectralPlane`. -/
 @[simp, grind =] theorem inSpectralPlane_iff (μ : Fin 3 → ℂ) :
     InSpectralPlane μ ↔ μ 0 + μ 1 + μ 2 = 0 := Iff.rfl
+
 /-- The spectral plane is invariant under permutations in $S_3$. -/
 theorem inSpectralPlane_perm {μ : Fin 3 → ℂ} (hμ : InSpectralPlane μ) (σ : Equiv.Perm (Fin 3)) :
     InSpectralPlane (μ ∘ σ) := by
   rw [inSpectralPlane_iff, ← Fin.sum_univ_three] at hμ ⊢; exact (Equiv.sum_comp σ μ).trans hμ
+
 /-- Negation preserves `PaperLib.AutomorphicForm.InSpectralPlane`. -/
 theorem inSpectralPlane_neg {μ : Fin 3 → ℂ} (hμ : InSpectralPlane μ) : InSpectralPlane (-μ) := by
   rw [inSpectralPlane_iff] at hμ ⊢; simp only [Pi.neg_apply]; linear_combination -hμ
 
 /-- Squared Euclidean spectral norm $\|\mu\|^2 = \sum_{j=0}^2 |\mu_j|^2$. -/
 @[expose] noncomputable def spectralNormSq (μ : Fin 3 → ℂ) : ℝ := ∑ j : Fin 3, ‖μ j‖ ^ 2
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.spectralNormSq`. -/
 theorem spectralNormSq_def (μ : Fin 3 → ℂ) : spectralNormSq μ = ∑ j : Fin 3, ‖μ j‖ ^ 2 := rfl
+
 /-- Nonnegativity of `PaperLib.AutomorphicForm.spectralNormSq`. -/
 theorem spectralNormSq_nonneg (μ : Fin 3 → ℂ) : 0 ≤ spectralNormSq μ :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- Euclidean spectral norm $\|\mu\| = \sqrt{\sum_{j=0}^2 |\mu_j|^2}$. -/
 @[expose] noncomputable def spectralNorm (μ : Fin 3 → ℂ) : ℝ := Real.sqrt (spectralNormSq μ)
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.spectralNorm`. -/
 theorem spectralNorm_def (μ : Fin 3 → ℂ) : spectralNorm μ = Real.sqrt (spectralNormSq μ) := rfl
+
 /-- Nonnegativity of `PaperLib.AutomorphicForm.spectralNorm`. -/
 theorem spectralNorm_nonneg (μ : Fin 3 → ℂ) : 0 ≤ spectralNorm μ := Real.sqrt_nonneg _
+
 /-- Squaring `PaperLib.AutomorphicForm.spectralNorm` recovers
 `PaperLib.AutomorphicForm.spectralNormSq`. -/
 @[simp, grind =] theorem spectralNorm_sq (μ : Fin 3 → ℂ) : spectralNorm μ ^ 2 = spectralNormSq μ :=
   Real.sq_sqrt (spectralNormSq_nonneg μ)
+
 /-- Each coordinate norm $\|\mu_j\|$ is bounded by `PaperLib.AutomorphicForm.spectralNorm μ`. -/
 theorem norm_apply_le_spectralNorm (μ : Fin 3 → ℂ) (j : Fin 3) : ‖μ j‖ ≤ spectralNorm μ :=
   Real.le_sqrt_of_sq_le (Finset.single_le_sum (f := fun i : Fin 3 ↦ ‖μ i‖ ^ 2)
@@ -326,15 +351,18 @@ theorem norm_apply_le_spectralNorm (μ : Fin 3 → ℂ) (j : Fin 3) : ‖μ j‖
 /-- Coordinate parameterization $(i t_1, i t_2, -i(t_1 + t_2))$ of $\Re(\mu) = 0$. -/
 @[expose] def temperedParam (t₁ t₂ : ℝ) : Fin 3 → ℂ :=
   ![(t₁ : ℂ) * Complex.I, (t₂ : ℂ) * Complex.I, (-(t₁ + t₂) : ℂ) * Complex.I]
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.temperedParam`. -/
 theorem temperedParam_def (t₁ t₂ : ℝ) : temperedParam t₁ t₂ =
     ![(t₁ : ℂ) * Complex.I, (t₂ : ℂ) * Complex.I, (-(t₁ + t₂) : ℂ) * Complex.I] := rfl
+
 /-- Every point `PaperLib.AutomorphicForm.temperedParam t₁ t₂` lies in
 `PaperLib.AutomorphicForm.InSpectralPlane`. -/
 theorem inSpectralPlane_temperedParam (t₁ t₂ : ℝ) : InSpectralPlane (temperedParam t₁ t₂) := by
   rw [inSpectralPlane_iff, temperedParam_def]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons]; ring
+
 /-- Every coordinate of `PaperLib.AutomorphicForm.temperedParam t₁ t₂` has real part zero. -/
 @[simp, grind =] theorem re_temperedParam_eq_zero (t₁ t₂ : ℝ) (j : Fin 3) :
     (temperedParam t₁ t₂ j).re = 0 := by fin_cases j <;> simp [temperedParam_def]
@@ -344,6 +372,7 @@ theorem inSpectralPlane_temperedParam (t₁ t₂ : ℝ) : InSpectralPlane (tempe
   ((μ 0 - μ 1) * Complex.tan ((Real.pi : ℂ) / 2 * (μ 0 - μ 1))) *
     ((μ 0 - μ 2) * Complex.tan ((Real.pi : ℂ) / 2 * (μ 0 - μ 2))) *
     ((μ 1 - μ 2) * Complex.tan ((Real.pi : ℂ) / 2 * (μ 1 - μ 2)))
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.spectralDensity`. -/
 theorem spectralDensity_def (μ : Fin 3 → ℂ) : spectralDensity μ =
     ((μ 0 - μ 1) * Complex.tan ((Real.pi : ℂ) / 2 * (μ 0 - μ 1))) *
@@ -355,6 +384,7 @@ theorem spectralDensity_def (μ : Fin 3 → ℂ) : spectralDensity μ =
   ((t₁ - t₂) * Real.tanh (Real.pi / 2 * (t₁ - t₂))) *
     ((2 * t₁ + t₂) * Real.tanh (Real.pi / 2 * (2 * t₁ + t₂))) *
     ((t₁ + 2 * t₂) * Real.tanh (Real.pi / 2 * (t₁ + 2 * t₂)))
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.temperedSpectralMeasureDensity`. -/
 theorem temperedSpectralMeasureDensity_def (t₁ t₂ : ℝ) : temperedSpectralMeasureDensity t₁ t₂ =
     ((t₁ - t₂) * Real.tanh (Real.pi / 2 * (t₁ - t₂))) *
@@ -416,6 +446,7 @@ theorem spectralDensity_temperedParam (t₁ t₂ : ℝ) :
 @[expose] noncomputable def spectralIntegral (h : (Fin 3 → ℂ) → ℂ) : ℂ :=
   (1 / (192 * (Real.pi : ℂ) ^ 5)) *
     ∫ p : ℝ × ℝ, h (temperedParam p.1 p.2) * (temperedSpectralMeasureDensity p.1 p.2 : ℂ)
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.spectralIntegral`. -/
 theorem spectralIntegral_def (h : (Fin 3 → ℂ) → ℂ) : spectralIntegral h =
     (1 / (192 * (Real.pi : ℂ) ^ 5)) *
@@ -435,6 +466,7 @@ section AdmissibleTestFunctions
       (∀ j : Fin 3, |(μ j).re| ≤ A₀) → ‖h μ‖ ≤ C * (1 + spectralNorm μ) ^ (-A)) ∧
     (∀ μ : Fin 3 → ℂ, InSpectralPlane μ → ∀ i j : Fin 3, i < j →
       ∀ n : ℤ, Odd n → |(n : ℝ)| ≤ A₀ → μ i - μ j = (n : ℂ) → h μ = 0)
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.IsAdmissibleTestFunction`. -/
 theorem isAdmissibleTestFunction_def (A₀ : ℝ) (h : (Fin 3 → ℂ) → ℂ) :
     IsAdmissibleTestFunction A₀ h ↔ 0 < A₀ ∧
@@ -445,6 +477,7 @@ theorem isAdmissibleTestFunction_def (A₀ : ℝ) (h : (Fin 3 → ℂ) → ℂ) 
         (∀ j : Fin 3, |(μ j).re| ≤ A₀) → ‖h μ‖ ≤ C * (1 + spectralNorm μ) ^ (-A)) ∧
       (∀ μ : Fin 3 → ℂ, InSpectralPlane μ → ∀ i j : Fin 3, i < j →
         ∀ n : ℤ, Odd n → |(n : ℝ)| ≤ A₀ → μ i - μ j = (n : ℂ) → h μ = 0) := Iff.rfl
+
 /-- Characterization of `PaperLib.AutomorphicForm.IsAdmissibleTestFunction`. -/
 @[grind =] theorem isAdmissibleTestFunction_iff (A₀ : ℝ) (h : (Fin 3 → ℂ) → ℂ) :
     IsAdmissibleTestFunction A₀ h ↔ 0 < A₀ ∧
@@ -471,11 +504,13 @@ theorem IsAdmissibleTestFunction.mono_strip {A₀ A₁ : ℝ} {h : (Fin 3 → �
   InSpectralPlane μ ∧
     ({μ 0, μ 1, μ 2} : Multiset ℂ) = {-star (μ 0), -star (μ 1), -star (μ 2)} ∧
     ∀ j : Fin 3, |(μ j).re| ≤ theta3
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.IsAutomorphicSpectrumParam`. -/
 theorem isAutomorphicSpectrumParam_def (μ : Fin 3 → ℂ) :
     IsAutomorphicSpectrumParam μ ↔ InSpectralPlane μ ∧
       ({μ 0, μ 1, μ 2} : Multiset ℂ) = {-star (μ 0), -star (μ 1), -star (μ 2)} ∧
       ∀ j : Fin 3, |(μ j).re| ≤ theta3 := Iff.rfl
+
 /-- Characterization of `PaperLib.AutomorphicForm.IsAutomorphicSpectrumParam`. -/
 @[grind =] theorem isAutomorphicSpectrumParam_iff (μ : Fin 3 → ℂ) :
     IsAutomorphicSpectrumParam μ ↔ InSpectralPlane μ ∧
@@ -491,9 +526,11 @@ theorem isAutomorphicSpectrumParam_temperedParam (t₁ t₂ : ℝ) :
 /-- Nonnegativity (and real-valuedness) of $h$ on the unitary automorphic spectrum. -/
 @[expose] def IsNonnegOnSpectrum (h : (Fin 3 → ℂ) → ℂ) : Prop :=
   ∀ μ : Fin 3 → ℂ, IsAutomorphicSpectrumParam μ → (h μ).im = 0 ∧ 0 ≤ (h μ).re
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.IsNonnegOnSpectrum`. -/
 theorem isNonnegOnSpectrum_def (h : (Fin 3 → ℂ) → ℂ) : IsNonnegOnSpectrum h ↔
     ∀ μ : Fin 3 → ℂ, IsAutomorphicSpectrumParam μ → (h μ).im = 0 ∧ 0 ≤ (h μ).re := Iff.rfl
+
 /-- Characterization of `PaperLib.AutomorphicForm.IsNonnegOnSpectrum`. -/
 @[grind =] theorem isNonnegOnSpectrum_iff (h : (Fin 3 → ℂ) → ℂ) : IsNonnegOnSpectrum h ↔
     ∀ μ : Fin 3 → ℂ, IsAutomorphicSpectrumParam μ → (h μ).im = 0 ∧ 0 ≤ (h μ).re := Iff.rfl
@@ -518,6 +555,7 @@ theorem spectralIntegral_im_eq_zero_of_isNonnegOnSpectrum {h : (Fin 3 → ℂ) �
 
 /-- Spectral Laplace weight $2 - \sum_{j=0}^2 \mu_j^2$. -/
 @[expose] def laplaceWeight (μ : Fin 3 → ℂ) : ℂ := 2 - ∑ j : Fin 3, μ j ^ 2
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.laplaceWeight`. -/
 theorem laplaceWeight_def (μ : Fin 3 → ℂ) : laplaceWeight μ = 2 - ∑ j : Fin 3, μ j ^ 2 := rfl
 
@@ -606,6 +644,7 @@ $\mathfrak{a}_{\mathbb{C}}^*$. -/
   Complex.exp (∑ j : Fin 3, μ j ^ 2) * (∏ k ∈ (Finset.Icc 1 (⌊max A₀ 0⌋₊ + 1)).filter Odd,
     ((μ 0 - μ 1) ^ 2 - (k : ℂ) ^ 2) * ((μ 0 - μ 2) ^ 2 - (k : ℂ) ^ 2) *
       ((μ 1 - μ 2) ^ 2 - (k : ℂ) ^ 2)) ^ 2
+
 /-- Definitional unfolding of `PaperLib.AutomorphicForm.canonicalTestFunction`. -/
 theorem canonicalTestFunction_def (A₀ : ℝ) (μ : Fin 3 → ℂ) : canonicalTestFunction A₀ μ =
     Complex.exp (∑ j : Fin 3, μ j ^ 2) * (∏ k ∈ (Finset.Icc 1 (⌊max A₀ 0⌋₊ + 1)).filter Odd,
@@ -921,9 +960,11 @@ theorem exists_admissible_nonneg_testFunction_pos_integral {A₀ : ℝ} (hA₀ :
 /-- Concrete prime-index witness: $P_3 = [\mathrm{SL}_3(\mathbb{Z}) : \Gamma_0^{(3)}(3)] = 13$. -/
 theorem indexPN_three : indexPN 3 = 13 := by
   rw [indexPN_prime (by decide : Nat.Prime 3)]; norm_num
+
 /-- Non-vacuity witness: the identity matrix lies in $\Gamma_0^{(3)}(N)$ for every $N$. -/
 theorem one_mem_Gamma0Three (N : ℕ) :
     (1 : Matrix.SpecialLinearGroup (Fin 3) ℤ) ∈ Gamma0Three N := (Gamma0Three N).one_mem
+
 /-- Separation witness: for every $N \ge 2$, $\Gamma_0^{(3)}(N)$ is a proper subgroup of
 $\mathrm{SL}_3(\mathbb{Z})$. -/
 theorem exists_not_mem_Gamma0Three {N : ℕ} (hN : 2 ≤ N) :
@@ -933,9 +974,11 @@ theorem exists_not_mem_Gamma0Three {N : ℕ} (hN : 2 ≤ N) :
   let g : Matrix.SpecialLinearGroup (Fin 3) ℤ := ⟨M, by simp [M, Matrix.det_fin_three]⟩
   refine ⟨g, fun hmem ↦ ?_⟩; rw [mem_Gamma0Three_iff] at hmem
   have hle : (N : ℤ) ≤ 1 := Int.le_of_dvd zero_lt_one (by simpa [g, M] using hmem.1); omega
+
 /-- Tempered witness in `PaperLib.AutomorphicForm.IsAutomorphicSpectrumParam`: $\mu = (0, 0, 0)$. -/
 theorem isAutomorphicSpectrumParam_zero : IsAutomorphicSpectrumParam (0 : Fin 3 → ℂ) := by
   refine ⟨by simp [inSpectralPlane_iff], by simp, fun j ↦ ?_⟩; simp [theta3_def]; norm_num
+
 /-- Non-tempered witness in `PaperLib.AutomorphicForm.IsAutomorphicSpectrumParam`:
 $\mu = (1/4, -1/4, 0)$. -/
 private theorem isAutomorphicSpectrumParam_nonTempered_witness :
@@ -946,6 +989,7 @@ private theorem isAutomorphicSpectrumParam_nonTempered_witness :
       neg_zero]
     exact Multiset.cons_swap _ _ _
   · fin_cases j <;> simp [theta3_def] <;> norm_num
+
 /-- Separation witness outside `PaperLib.AutomorphicForm.IsAutomorphicSpectrumParam`:
 $\mu = (1, -1, 0)$. -/
 private theorem not_isAutomorphicSpectrumParam_witness :

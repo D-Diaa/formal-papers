@@ -147,16 +147,20 @@ variable {V E : Type*}
 def edgeIncidence [DecidableEq V] (x : V) (e : Sym2 V) : ℕ :=
   Sym2.lift ⟨fun u v ↦ (if u = x then 1 else 0) + (if v = x then 1 else 0),
     fun _ _ ↦ add_comm _ _⟩ e
+
 /-- Definitional unfolding of `edgeIncidence`. -/
 theorem edgeIncidence_def [DecidableEq V] (x : V) (e : Sym2 V) :
     edgeIncidence x e = Sym2.lift ⟨fun u v ↦ (if u = x then 1 else 0) + (if v = x then 1 else 0),
       fun _ _ ↦ add_comm _ _⟩ e := rfl
+
 /-- Incidence multiplicity on an unordered pair `s(u, v)`. -/
 @[simp, grind =] theorem edgeIncidence_mk [DecidableEq V] (x u v : V) :
     edgeIncidence x s(u, v) = (if u = x then 1 else 0) + (if v = x then 1 else 0) := rfl
+
 /-- On a self-loop `s(u, u)`, incidence at $x$ is $2$ if $u = x$ and $0$ otherwise. -/
 theorem edgeIncidence_diag [DecidableEq V] (x u : V) :
     edgeIncidence x s(u, u) = if u = x then 2 else 0 := by by_cases h : u = x <;> simp [h]
+
 /-- Every edge has total incidence $2$ summed over all vertices of a finite vertex set `V`. -/
 theorem sum_edgeIncidence_eq_two [Fintype V] [DecidableEq V] (e : Sym2 V) :
     ∑ x : V, edgeIncidence x e = 2 :=
@@ -165,12 +169,15 @@ theorem sum_edgeIncidence_eq_two [Fintype V] [DecidableEq V] (e : Sym2 V) :
 /-- Current degree $\deg_n(x) = \sum_{e \in E} n(e)\,\mathrm{inc}(x, \mathrm{ends}(e))$. -/
 def currentDegree [Fintype E] [DecidableEq V] (ends : E → Sym2 V) (n : E → ℕ) (x : V) : ℕ :=
   ∑ e : E, n e * edgeIncidence x (ends e)
+
 /-- Definitional unfolding of `currentDegree`. -/
 theorem currentDegree_def [Fintype E] [DecidableEq V] (ends : E → Sym2 V) (n : E → ℕ) (x : V) :
     currentDegree ends n x = ∑ e : E, n e * edgeIncidence x (ends e) := rfl
+
 /-- The zero current has degree $0$ at every vertex. -/
 @[simp, grind =] theorem currentDegree_zero [Fintype E] [DecidableEq V] (ends : E → Sym2 V)
     (x : V) : currentDegree ends 0 x = 0 := by simp [currentDegree_def]
+
 /-- Current degree is additive in the current configuration. -/
 @[simp, grind =] theorem currentDegree_add [Fintype E] [DecidableEq V] (ends : E → Sym2 V)
     (n m : E → ℕ) (x : V) :
@@ -180,17 +187,21 @@ theorem currentDegree_def [Fintype E] [DecidableEq V] (ends : E → Sym2 V) (n :
 /-- Source set $\partial n = \{x \in V \mid \deg_n(x) \text{ is odd}\}$ of a current $n$. -/
 def currentSources [Fintype V] [Fintype E] [DecidableEq V] (ends : E → Sym2 V) (n : E → ℕ) :
     Finset V := Finset.univ.filter fun x ↦ Odd (currentDegree ends n x)
+
 /-- Definitional unfolding of `currentSources`. -/
 theorem currentSources_def [Fintype V] [Fintype E] [DecidableEq V] (ends : E → Sym2 V)
     (n : E → ℕ) :
     currentSources ends n = Finset.univ.filter fun x ↦ Odd (currentDegree ends n x) := rfl
+
 /-- Membership in `currentSources ends n` is equivalent to oddness of `currentDegree ends n`. -/
 @[simp, grind =] theorem mem_currentSources_iff [Fintype V] [Fintype E] [DecidableEq V]
     (ends : E → Sym2 V) (n : E → ℕ) (x : V) :
     x ∈ currentSources ends n ↔ Odd (currentDegree ends n x) := by simp [currentSources_def]
+
 /-- The zero current has empty source set. -/
 @[simp, grind =] theorem currentSources_zero [Fintype V] [Fintype E] [DecidableEq V]
     (ends : E → Sym2 V) : currentSources ends 0 = ∅ := by ext x; simp
+
 /-- Additivity of source sets modulo $2$: $\partial(n + m) = \partial n \mathbin{\Delta}
 \partial m$. -/
 theorem currentSources_add [Fintype V] [Fintype E] [DecidableEq V] (ends : E → Sym2 V)
@@ -227,21 +238,26 @@ variable {V E : Type*}
 /-- Random-current weight $w_J(n) = \prod_{e \in E} \frac{J(e)^{n(e)}}{n(e)!}$. -/
 noncomputable def currentWeight [Fintype E] (J : E → ℝ) (n : E → ℕ) : ℝ :=
   ∏ e : E, (J e) ^ (n e) / ((n e)! : ℝ)
+
 /-- Definitional unfolding of `currentWeight`. -/
 theorem currentWeight_def [Fintype E] (J : E → ℝ) (n : E → ℕ) :
     currentWeight J n = ∏ e : E, (J e) ^ (n e) / ((n e)! : ℝ) := rfl
+
 /-- When all edge couplings are nonnegative, `currentWeight J n ≥ 0`. -/
 theorem currentWeight_nonneg [Fintype E] {J : E → ℝ} (hJ : ∀ e, 0 ≤ J e) (n : E → ℕ) :
     0 ≤ currentWeight J n :=
   Finset.prod_nonneg fun e _ ↦ div_nonneg (pow_nonneg (hJ e) _) (Nat.cast_nonneg _)
+
 /-- The zero current has weight $1$. -/
 @[simp, grind =] theorem currentWeight_zero [Fintype E] (J : E → ℝ) : currentWeight J 0 = 1 := by
   simp [currentWeight_def]
+
 /-- `currentWeight J` is absolutely summable over `E → ℕ` for arbitrary real couplings `J`. -/
 theorem summable_currentWeight_norm [Fintype E] (J : E → ℝ) :
     Summable fun n : E → ℕ ↦ ‖currentWeight J n‖ :=
   summable_pi_prod_norm (fun e k ↦ (J e) ^ k / (k ! : ℝ))
     (fun e ↦ summable_pow_div_factorial_norm (J e))
+
 /-- `currentWeight J` is summable over `E → ℕ` for arbitrary real couplings `J`. -/
 theorem summable_currentWeight [Fintype E] (J : E → ℝ) : Summable (currentWeight J) :=
   (summable_currentWeight_norm J).of_norm
@@ -270,6 +286,7 @@ $A \subseteq V$. -/
 noncomputable def currentPartition [Fintype V] [Fintype E] [DecidableEq V]
     (ends : E → Sym2 V) (J : E → ℝ) (A : Finset V) : ℝ :=
   ∑' n : E → ℕ, if currentSources ends n = A then currentWeight J n else 0
+
 /-- Definitional unfolding of `currentPartition`. -/
 theorem currentPartition_def [Fintype V] [Fintype E] [DecidableEq V]
     (ends : E → Sym2 V) (J : E → ℝ) (A : Finset V) :
@@ -306,6 +323,7 @@ noncomputable def currentMeasure [Fintype V] [Fintype E] [DecidableEq V]
   Measure.sum fun n : E → ℕ ↦
     ENNReal.ofReal ((if currentSources ends n = A then currentWeight J n else 0) /
       currentPartition ends J A) • Measure.dirac n
+
 /-- Definitional unfolding of `currentMeasure`. -/
 theorem currentMeasure_def [Fintype V] [Fintype E] [DecidableEq V]
     (ends : E → Sym2 V) (J : E → ℝ) (A : Finset V) :
@@ -392,15 +410,18 @@ def currentOpenGraph (ends : E → Sym2 V) (n : E → ℕ) : SimpleGraph V where
   Adj u v := u ≠ v ∧ ∃ e : E, ends e = s(u, v) ∧ 0 < n e
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.imp fun _ he ↦ ⟨he.1.trans Sym2.eq_swap, he.2⟩⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 /-- Definitional unfolding of `currentOpenGraph`. -/
 theorem currentOpenGraph_def (ends : E → Sym2 V) (n : E → ℕ) :
     currentOpenGraph ends n =
       { Adj := fun u v ↦ u ≠ v ∧ ∃ e : E, ends e = s(u, v) ∧ 0 < n e
         symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.imp fun _ he ↦ ⟨he.1.trans Sym2.eq_swap, he.2⟩⟩⟩
         loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := rfl
+
 /-- Adjacency characterization for `currentOpenGraph`. -/
 @[simp, grind =] theorem currentOpenGraph_adj (ends : E → Sym2 V) (n : E → ℕ) (u v : V) :
     (currentOpenGraph ends n).Adj u v ↔ u ≠ v ∧ ∃ e : E, ends e = s(u, v) ∧ 0 < n e := Iff.rfl
+
 /-- `currentOpenGraph ends` is monotone with respect to the pointwise order on currents. -/
 theorem currentOpenGraph_mono (ends : E → Sym2 V) : Monotone (currentOpenGraph ends) :=
   fun _ _ hle _ _ ⟨hne, e, he, hpos⟩ ↦ ⟨hne, e, he, lt_of_lt_of_le hpos (hle e)⟩
@@ -408,9 +429,11 @@ theorem currentOpenGraph_mono (ends : E → Sym2 V) : Monotone (currentOpenGraph
 /-- Open simple graph of a double current $n + m$. -/
 def doubleCurrentOpenGraph (ends : E → Sym2 V) (n m : E → ℕ) : SimpleGraph V :=
   currentOpenGraph ends (n + m)
+
 /-- Definitional unfolding of `doubleCurrentOpenGraph`. -/
 theorem doubleCurrentOpenGraph_def (ends : E → Sym2 V) (n m : E → ℕ) :
     doubleCurrentOpenGraph ends n m = currentOpenGraph ends (n + m) := rfl
+
 /-- Adjacency characterization for `doubleCurrentOpenGraph`. -/
 @[simp, grind =] theorem doubleCurrentOpenGraph_adj (ends : E → Sym2 V) (n m : E → ℕ) (u v : V) :
     (doubleCurrentOpenGraph ends n m).Adj u v ↔
@@ -422,16 +445,19 @@ def IsEvenComponentIntersect [Fintype V] (H : SimpleGraph V) (A : Finset V) : Pr
   ∀ c : H.ConnectedComponent,
     Even (@Finset.filter V (fun x : V ↦ H.connectedComponentMk x = c ∧ x ∈ A)
       (Classical.decPred _) Finset.univ).card
+
 /-- Definitional unfolding of `IsEvenComponentIntersect`. -/
 theorem isEvenComponentIntersect_def [Fintype V] (H : SimpleGraph V) (A : Finset V) :
     IsEvenComponentIntersect H A = ∀ c : H.ConnectedComponent,
       Even (@Finset.filter V (fun x : V ↦ H.connectedComponentMk x = c ∧ x ∈ A)
         (Classical.decPred _) Finset.univ).card := rfl
+
 /-- Component-wise evenness characterization of `IsEvenComponentIntersect`. -/
 @[simp, grind =] theorem isEvenComponentIntersect_iff [Fintype V] (H : SimpleGraph V)
     (A : Finset V) : IsEvenComponentIntersect H A ↔ ∀ c : H.ConnectedComponent,
       Even (@Finset.filter V (fun x : V ↦ H.connectedComponentMk x = c ∧ x ∈ A)
         (Classical.decPred _) Finset.univ).card := Iff.rfl
+
 /-- Every graph satisfies `IsEvenComponentIntersect H ∅`. -/
 theorem isEvenComponentIntersect_empty [Fintype V] (H : SimpleGraph V) :
     IsEvenComponentIntersect H ∅ := fun _ ↦ by simp
@@ -505,11 +531,13 @@ noncomputable def multigraphBoltzmannWeight [Fintype E] (ends : E → Sym2 V) (J
     (σ : V → Bool) : ℝ :=
   Real.exp (∑ e : E, J e *
     Sym2.lift ⟨fun x y ↦ isingSpin (σ x) * isingSpin (σ y), fun _ _ ↦ mul_comm _ _⟩ (ends e))
+
 /-- Definitional unfolding of `multigraphBoltzmannWeight`. -/
 theorem multigraphBoltzmannWeight_def [Fintype E] (ends : E → Sym2 V) (J : E → ℝ) (σ : V → Bool) :
     multigraphBoltzmannWeight ends J σ = Real.exp (∑ e : E, J e *
       Sym2.lift ⟨fun x y ↦ isingSpin (σ x) * isingSpin (σ y), fun _ _ ↦ mul_comm _ _⟩ (ends e)) :=
   rfl
+
 /-- Every multigraph Boltzmann weight is strictly positive. -/
 theorem multigraphBoltzmannWeight_pos [Fintype E] (ends : E → Sym2 V) (J : E → ℝ) (σ : V → Bool) :
     0 < multigraphBoltzmannWeight ends J σ := Real.exp_pos _
@@ -523,6 +551,7 @@ noncomputable def multigraphIsingExpect [Fintype V] [Fintype E] (ends : E → Sy
     fun σ ↦ f σ * multigraphBoltzmannWeight ends J σ) /
   (@Finset.sum (V → Bool) ℝ _ (@Finset.univ (V → Bool) (Fintype.ofFinite (V → Bool)))
     fun σ ↦ multigraphBoltzmannWeight ends J σ)
+
 /-- Definitional unfolding of `multigraphIsingExpect`. -/
 theorem multigraphIsingExpect_def [Fintype V] [Fintype E] (ends : E → Sym2 V) (J : E → ℝ)
     (f : (V → Bool) → ℝ) :

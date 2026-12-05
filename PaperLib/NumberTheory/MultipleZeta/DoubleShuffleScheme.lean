@@ -784,11 +784,13 @@ noncomputable def kappaLetter (G : DoubleShuffleSeries R) :
 
 @[simp] lemma kappaLetter_x (G : DoubleShuffleSeries R) :
     kappaLetter G .x = WordPowerSeries.ofWord [.x] := by rfl
+
 @[simp] lemma kappaLetter_y (G : DoubleShuffleSeries R) :
     kappaLetter G .y = WordPowerSeries.invSeries G * WordPowerSeries.ofWord [.y] * G := by rfl
 
 @[simp] lemma kappaLetter_coeff_nil (G : DoubleShuffleSeries R) (a : HoffmanLetter) :
     (kappaLetter G a).coeff [] = 0 := by cases a <;> simp [kappaLetter]
+
 @[simp] lemma kappaLetter_one (a : HoffmanLetter) :
     kappaLetter (1 : DoubleShuffleSeries R) a = WordPowerSeries.ofWord [a] := by
   cases a <;> simp [kappaLetter]
@@ -798,13 +800,17 @@ noncomputable def kappaWord (G : DoubleShuffleSeries R) (u : List HoffmanLetter)
     DoubleShuffleSeries R := (u.map (kappaLetter G)).prod
 
 @[simp] lemma kappaWord_nil (G : DoubleShuffleSeries R) : kappaWord G [] = 1 := by rfl
+
 @[simp] lemma kappaWord_cons (G : DoubleShuffleSeries R) (a : HoffmanLetter)
     (u : List HoffmanLetter) :
     kappaWord G (a :: u) = kappaLetter G a * kappaWord G u := List.prod_cons
+
 lemma kappaWord_singleton (G : DoubleShuffleSeries R) (a : HoffmanLetter) :
     kappaWord G [a] = kappaLetter G a := by simp [kappaWord]
+
 @[simp] lemma kappaWord_append (G : DoubleShuffleSeries R) (u v : List HoffmanLetter) :
     kappaWord G (u ++ v) = kappaWord G u * kappaWord G v := by simp [kappaWord, List.prod_append]
+
 @[simp] lemma kappaWord_one (u : List HoffmanLetter) :
     kappaWord (1 : DoubleShuffleSeries R) u = WordPowerSeries.ofWord u := by
   induction u with
@@ -892,14 +898,17 @@ private lemma coeff_kappaSeries_eq_sum_of_le (G H : DoubleShuffleSeries R) (w : 
 @[simp] lemma kappaSeries_coeff_nil (G H : DoubleShuffleSeries R) :
     (kappaSeries G H).coeff [] = H.coeff [] := by
   simp [coeff_kappaSeries, wordsOfLengthLT, wordsOfLength]
+
 @[simp] lemma kappaSeries_one (G : DoubleShuffleSeries R) :
     kappaSeries G (1 : DoubleShuffleSeries R) = 1 := by
   ext w; rw [coeff_kappaSeries, Finset.sum_eq_single []]
   · simp
   · intro u _ hu; simp [hu]
   · exact fun h ↦ absurd (mem_wordsOfLengthLT_succ.mpr (Nat.zero_le _)) h
+
 @[simp] lemma kappaSeries_zero (G : DoubleShuffleSeries R) :
     kappaSeries G (0 : DoubleShuffleSeries R) = 0 := by ext w; simp [coeff_kappaSeries]
+
 @[simp] lemma kappaSeries_add (G H₁ H₂ : DoubleShuffleSeries R) :
     kappaSeries G (H₁ + H₂) = kappaSeries G H₁ + kappaSeries G H₂ := by
   ext w; simp [coeff_kappaSeries, add_mul, Finset.sum_add_distrib]
@@ -986,8 +995,10 @@ lemma iharaMul_def (G H : DoubleShuffleSeries R) :
 
 @[simp] lemma one_iharaMul (H : DoubleShuffleSeries R) :
     iharaMul (1 : DoubleShuffleSeries R) H = H := by simp [iharaMul]
+
 @[simp] lemma iharaMul_one (G : DoubleShuffleSeries R) :
     iharaMul G (1 : DoubleShuffleSeries R) = G := by simp [iharaMul]
+
 @[simp] lemma iharaMul_coeff_nil (G H : DoubleShuffleSeries R) :
     (iharaMul G H).coeff [] = G.coeff [] * H.coeff [] := by simp [iharaMul]
 

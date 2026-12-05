@@ -116,7 +116,9 @@ for `u ≤ 0`. On `ℝ` it is smooth (`C^∞`) and flat to all orders at `0`. -/
   if 0 < u then u⁻¹ ^ 2 * Real.exp (1 - u⁻¹) else 0
 
 lemma acampoEta_def (s : ℝ) : acampoEta s = if 0 < s then (1 - Real.log s)⁻¹ else 0 := rfl
+
 lemma acampoEtaInv_def (u : ℝ) : acampoEtaInv u = if 0 < u then Real.exp (1 - u⁻¹) else 0 := rfl
+
 lemma acampoZeta_def (u : ℝ) :
     acampoZeta u = if 0 < u then u⁻¹ ^ 2 * Real.exp (1 - u⁻¹) else 0 := rfl
 
@@ -127,6 +129,7 @@ lemma acampoEta_of_pos {s : ℝ} (hs : 0 < s) : acampoEta s = (1 - Real.log s)�
   simp [acampoEta, hs]
 
 @[simp] lemma acampoEta_zero : acampoEta 0 = 0 := acampoEta_of_nonpos le_rfl
+
 @[simp] lemma acampoEta_one : acampoEta 1 = 1 := by simp [acampoEta]
 
 lemma acampoEtaInv_of_nonpos {u : ℝ} (hu : u ≤ 0) : acampoEtaInv u = 0 := by
@@ -136,6 +139,7 @@ lemma acampoEtaInv_of_pos {u : ℝ} (hu : 0 < u) : acampoEtaInv u = Real.exp (1 
   simp [acampoEtaInv, hu]
 
 @[simp] lemma acampoEtaInv_zero : acampoEtaInv 0 = 0 := acampoEtaInv_of_nonpos le_rfl
+
 @[simp] lemma acampoEtaInv_one : acampoEtaInv 1 = 1 := by simp [acampoEtaInv]
 
 lemma acampoZeta_of_nonpos {u : ℝ} (hu : u ≤ 0) : acampoZeta u = 0 := by
@@ -146,6 +150,7 @@ lemma acampoZeta_of_pos {u : ℝ} (hu : 0 < u) :
   simp [acampoZeta, hu]
 
 @[simp] lemma acampoZeta_zero : acampoZeta 0 = 0 := acampoZeta_of_nonpos le_rfl
+
 @[simp] lemma acampoZeta_one : acampoZeta 1 = 1 := by simp [acampoZeta]
 
 /-- Global identification of `acampoEtaInv` as a constant multiple of Mathlib's `expNegInvGlue`. -/
@@ -733,6 +738,7 @@ theorem image_hybridCoord_Ici {t : ℝ} (ht : 0 < t) :
 @[expose] def acampoSigma (t u : ℝ) : ℝ := t ^ 2 + t * u ^ 2
 
 lemma acampoRho_def (t u : ℝ) : acampoRho t u = (t + u ^ 2)⁻¹ := rfl
+
 lemma acampoSigma_def (t u : ℝ) : acampoSigma t u = t ^ 2 + t * u ^ 2 := rfl
 
 /-- Positivity of `acampoRho t u` when `t > 0`. -/

@@ -131,28 +131,35 @@ theorem not_isIsolatedVertex_induce_nonIsolatedSet {D : Digraph V} (x : D.nonIso
 /-- A vertex `v` is a looped sink of `D` if no directed arc leaves `v` to any vertex distinct from
 `v` (permitting a self-loop at `v`). -/
 def IsLoopedSink (D : Digraph V) (v : V) : Prop := ∀ ⦃w : V⦄, w ≠ v → ¬ D.Adj v w
+
 lemma isLoopedSink_def (D : Digraph V) (v : V) :
     D.IsLoopedSink v = ∀ ⦃w : V⦄, w ≠ v → ¬ D.Adj v w := rfl
+
 @[simp, grind =] theorem isLoopedSink_iff {D : Digraph V} {v : V} :
     D.IsLoopedSink v ↔ ∀ ⦃w : V⦄, w ≠ v → ¬ D.Adj v w := .rfl
+
 /-- A vertex `v` is a looped sink of `D` if and only if `v` is a sink of `D.loopless`. -/
 theorem isLoopedSink_iff_loopless {D : Digraph V} {v : V} :
     D.IsLoopedSink v ↔ D.loopless.IsSink v := by
   rw [isLoopedSink_iff, isSink_iff]; refine forall_congr' fun w ↦ ?_; rw [loopless_adj]
   exact ⟨fun h ⟨hvw, hne⟩ ↦ h hne.symm hvw, fun h hne hvw ↦ h ⟨hvw, hne.symm⟩⟩
+
 /-- In a loopless digraph, looped sinks coincide with sinks. -/
 theorem IsLoopless.isLoopedSink_iff_isSink {D : Digraph V} (hD : D.IsLoopless) {v : V} :
     D.IsLoopedSink v ↔ D.IsSink v := by
   rw [isLoopedSink_iff_loopless, isLoopless_iff_loopless_eq.mp hD]
+
 /-- Every sink of `D` is a looped sink of `D`. -/
 theorem IsSink.isLoopedSink {D : Digraph V} {v : V} (h : D.IsSink v) : D.IsLoopedSink v :=
   fun _ _ hvw ↦ isSink_iff.mp h _ hvw
+
 /-- A looped sink reaches only itself under directed reachability. -/
 theorem IsLoopedSink.eq_of_reflTransGen {D : Digraph V} {v : V} (h : D.IsLoopedSink v) {w : V}
     (hvw : ReflTransGen D.Adj v w) : w = v := by
   induction hvw with
   | refl => rfl
   | tail _ hadj ih => by_contra hne; exact Digraph.isLoopedSink_iff.mp h hne (ih ▸ hadj)
+
 /-- Digraph isomorphisms preserve and reflect looped sinks. -/
 theorem Iso.isLoopedSink_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {v : V} :
     E.IsLoopedSink (φ v) ↔ D.IsLoopedSink v := by
@@ -163,28 +170,35 @@ theorem Iso.isLoopedSink_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {v :
 
 /-- `D` is looped-sink-free if every vertex has an outgoing arc to some distinct vertex. -/
 def IsLoopedSinkFree (D : Digraph V) : Prop := ∀ v : V, ¬ D.IsLoopedSink v
+
 lemma isLoopedSinkFree_def (D : Digraph V) :
     D.IsLoopedSinkFree = ∀ v : V, ¬ D.IsLoopedSink v := rfl
+
 /-- Pointwise existential characterization of `Digraph.IsLoopedSinkFree`. -/
 @[grind =] theorem isLoopedSinkFree_iff {D : Digraph V} :
     D.IsLoopedSinkFree ↔ ∀ v : V, ∃ w : V, w ≠ v ∧ D.Adj v w := by
   simp only [isLoopedSinkFree_def, isLoopedSink_iff, not_forall, not_not, exists_prop]
+
 /-- A digraph `D` is looped-sink-free if and only if `D.loopless` is sink-free. -/
 theorem isLoopedSinkFree_iff_loopless {D : Digraph V} :
     D.IsLoopedSinkFree ↔ D.loopless.IsSinkFree := by
   simp only [isLoopedSinkFree_def, isSinkFree_def, isLoopedSink_iff_loopless]
+
 /-- In a loopless digraph, being looped-sink-free coincides with being sink-free. -/
 theorem IsLoopless.isLoopedSinkFree_iff_isSinkFree {D : Digraph V} (hD : D.IsLoopless) :
     D.IsLoopedSinkFree ↔ D.IsSinkFree := by
   rw [isLoopedSinkFree_iff_loopless, isLoopless_iff_loopless_eq.mp hD]
+
 /-- Every looped-sink-free digraph is sink-free. -/
 theorem IsLoopedSinkFree.isSinkFree {D : Digraph V} (h : D.IsLoopedSinkFree) : D.IsSinkFree :=
   isSinkFree_iff.mpr fun v ↦ let ⟨w, _, hvw⟩ := isLoopedSinkFree_iff.mp h v; ⟨w, hvw⟩
+
 /-- Being looped-sink-free is upward closed under spanning subdigraph inclusion. -/
 theorem IsLoopedSinkFree.mono {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) (h : D₁.IsLoopedSinkFree) :
     D₂.IsLoopedSinkFree :=
   isLoopedSinkFree_iff.mpr fun v ↦
     let ⟨w, hne, hvw⟩ := isLoopedSinkFree_iff.mp h v; ⟨w, hne, hle hvw⟩
+
 /-- Digraph isomorphisms preserve and reflect `Digraph.IsLoopedSinkFree`. -/
 theorem Iso.isLoopedSinkFree_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.IsLoopedSinkFree ↔ E.IsLoopedSinkFree := by
@@ -195,17 +209,23 @@ theorem Iso.isLoopedSinkFree_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) 
 /-- The set of vertices of `D` incident to at least one arc of `D` lying in `F : Set (V × V)`. -/
 def arcSpanVerts (D : Digraph V) (F : Set (V × V)) : Set V :=
   {v | ∃ w, (D.Adj v w ∧ (v, w) ∈ F) ∨ (D.Adj w v ∧ (w, v) ∈ F)}
+
 lemma arcSpanVerts_def (D : Digraph V) (F : Set (V × V)) :
     D.arcSpanVerts F = {v | ∃ w, (D.Adj v w ∧ (v, w) ∈ F) ∨ (D.Adj w v ∧ (w, v) ∈ F)} := rfl
+
 @[simp, grind =] theorem mem_arcSpanVerts_iff {D : Digraph V} {F : Set (V × V)} {v : V} :
     v ∈ D.arcSpanVerts F ↔ ∃ w, (D.Adj v w ∧ (v, w) ∈ F) ∨ (D.Adj w v ∧ (w, v) ∈ F) := .rfl
+
 /-- The tail of any arc of `D` belonging to `F` lies in `D.arcSpanVerts F`. -/
 theorem mem_arcSpanVerts_left {D : Digraph V} {F : Set (V × V)} {u v : V} (hadj : D.Adj u v)
     (hF : (u, v) ∈ F) : u ∈ D.arcSpanVerts F := ⟨v, .inl ⟨hadj, hF⟩⟩
+
 /-- The head of any arc of `D` belonging to `F` lies in `D.arcSpanVerts F`. -/
 theorem mem_arcSpanVerts_right {D : Digraph V} {F : Set (V × V)} {u v : V} (hadj : D.Adj u v)
     (hF : (u, v) ∈ F) : v ∈ D.arcSpanVerts F := ⟨u, .inr ⟨hadj, hF⟩⟩
+
 @[simp] theorem arcSpanVerts_empty (D : Digraph V) : D.arcSpanVerts ∅ = ∅ := by ext v; simp
+
 @[simp] theorem arcSpanVerts_univ (D : Digraph V) :
     D.arcSpanVerts Set.univ = D.nonIsolatedSet := by
   ext v
@@ -214,14 +234,17 @@ theorem mem_arcSpanVerts_right {D : Digraph V} {F : Set (V × V)} {u v : V} (had
   exact ⟨fun ⟨w, h⟩ hall ↦ h.elim (hall w).1 (hall w).2, fun h ↦ by
     by_contra hno
     exact h fun w ↦ ⟨fun h1 ↦ hno ⟨w, .inl h1⟩, fun h2 ↦ hno ⟨w, .inr h2⟩⟩⟩
+
 /-- `Digraph.arcSpanVerts` is monotone in the arc subset `F`. -/
 theorem arcSpanVerts_mono {D : Digraph V} {F₁ F₂ : Set (V × V)} (h : F₁ ⊆ F₂) :
     D.arcSpanVerts F₁ ⊆ D.arcSpanVerts F₂ :=
   fun _ ⟨w, hw⟩ ↦ ⟨w, hw.imp (fun ⟨ha, hf⟩ ↦ ⟨ha, h hf⟩) (fun ⟨ha, hf⟩ ↦ ⟨ha, h hf⟩)⟩
+
 /-- Every vertex in `D.arcSpanVerts F` is non-isolated in `D`. -/
 theorem arcSpanVerts_subset_nonIsolatedSet (D : Digraph V) (F : Set (V × V)) :
     D.arcSpanVerts F ⊆ D.nonIsolatedSet := by
   rw [← arcSpanVerts_univ]; exact arcSpanVerts_mono (Set.subset_univ F)
+
 /-- Whenever `F` contains at least one arc of `D`, `D.arcSpanVerts F` is nonempty. -/
 theorem nonempty_arcSpanVerts_of_nonempty {D : Digraph V} {F : Set (V × V)}
     (h : ∃ e ∈ F, D.Adj e.1 e.2) : (D.arcSpanVerts F).Nonempty := by
@@ -231,17 +254,22 @@ theorem nonempty_arcSpanVerts_of_nonempty {D : Digraph V} {F : Set (V × V)}
 `D.arcSpanVerts F`. -/
 def arcInduce (D : Digraph V) (F : Set (V × V)) : Digraph (D.arcSpanVerts F) where
   Adj x y := D.Adj x.1 y.1 ∧ (x.1, y.1) ∈ F
+
 lemma arcInduce_def (D : Digraph V) (F : Set (V × V)) :
     D.arcInduce F = ⟨fun x y ↦ D.Adj x.1 y.1 ∧ (x.1, y.1) ∈ F⟩ := rfl
+
 @[simp, grind =] theorem arcInduce_adj {D : Digraph V} {F : Set (V × V)}
     {x y : D.arcSpanVerts F} :
     (D.arcInduce F).Adj x y ↔ D.Adj x.1 y.1 ∧ (x.1, y.1) ∈ F := .rfl
+
 /-- Arc-induced subdigraphs of a loopless digraph are loopless. -/
 theorem IsLoopless.arcInduce {D : Digraph V} (hD : D.IsLoopless) (F : Set (V × V)) :
     (D.arcInduce F).IsLoopless := fun x hx ↦ isLoopless_iff.mp hD x.1 hx.1
+
 /-- Arc-induced subdigraphs of an oriented digraph are oriented. -/
 theorem IsOriented.arcInduce {D : Digraph V} (hD : D.IsOriented) (F : Set (V × V)) :
     (D.arcInduce F).IsOriented := fun _ _ hxy hyx ↦ isOriented_iff.mp hD hxy.1 hyx.1
+
 /-- An arc-induced subdigraph `D.arcInduce F` has no isolated vertices. -/
 theorem not_isIsolatedVertex_arcInduce {D : Digraph V} {F : Set (V × V)}
     (x : D.arcSpanVerts F) : ¬ (D.arcInduce F).IsIsolatedVertex x := by
@@ -255,11 +283,14 @@ def arcInduceMonoInclusion {D : Digraph V} {F₁ F₂ : Set (V × V)} (h : F₁ 
     (D.arcInduce F₁).Hom (D.arcInduce F₂) where
   toFun x := ⟨x.1, arcSpanVerts_mono h x.2⟩
   map_rel' hadj := ⟨hadj.1, h hadj.2⟩
+
 lemma arcInduceMonoInclusion_def {D : Digraph V} {F₁ F₂ : Set (V × V)} (h : F₁ ⊆ F₂) :
     arcInduceMonoInclusion (D := D) h =
       ⟨fun x ↦ ⟨x.1, arcSpanVerts_mono h x.2⟩, fun hadj ↦ ⟨hadj.1, h hadj.2⟩⟩ := rfl
+
 @[simp, grind =] theorem arcInduceMonoInclusion_coe {D : Digraph V} {F₁ F₂ : Set (V × V)}
     (h : F₁ ⊆ F₂) (x : D.arcSpanVerts F₁) : (arcInduceMonoInclusion h x : V) = x.1 := rfl
+
 /-- The inclusion map `arcInduceMonoInclusion h` is injective on vertices. -/
 theorem arcInduceMonoInclusion_injective {D : Digraph V} {F₁ F₂ : Set (V × V)} (h : F₁ ⊆ F₂) :
     Injective (arcInduceMonoInclusion (D := D) h) :=
@@ -269,10 +300,13 @@ theorem arcInduceMonoInclusion_injective {D : Digraph V} {F₁ F₂ : Set (V × 
 def arcInduceHom (D : Digraph V) (F : Set (V × V)) : (D.arcInduce F).Hom D where
   toFun := Subtype.val
   map_rel' hadj := hadj.1
+
 lemma arcInduceHom_def (D : Digraph V) (F : Set (V × V)) :
     D.arcInduceHom F = ⟨Subtype.val, fun hadj ↦ hadj.1⟩ := rfl
+
 @[simp, grind =] theorem arcInduceHom_apply (D : Digraph V) (F : Set (V × V))
     (x : D.arcSpanVerts F) : D.arcInduceHom F x = x.1 := rfl
+
 /-- The inclusion homomorphism `D.arcInduceHom F` is injective on vertices. -/
 theorem arcInduceHom_injective (D : Digraph V) (F : Set (V × V)) :
     Injective (D.arcInduceHom F) := Subtype.val_injective
@@ -281,8 +315,10 @@ theorem arcInduceHom_injective (D : Digraph V) (F : Set (V × V)) :
 def Copy.arcInduce (D : Digraph V) (F : Set (V × V)) : (D.arcInduce F).Copy D where
   toHom := D.arcInduceHom F
   injective' := D.arcInduceHom_injective F
+
 lemma Copy.arcInduce_def (D : Digraph V) (F : Set (V × V)) :
     Copy.arcInduce D F = ⟨D.arcInduceHom F, D.arcInduceHom_injective F⟩ := rfl
+
 @[simp, grind =] theorem Copy.arcInduce_apply (D : Digraph V) (F : Set (V × V))
     (x : D.arcSpanVerts F) : Copy.arcInduce D F x = x.1 := rfl
 
@@ -294,17 +330,20 @@ theorem reflTransGen_arcInduce_mono {D : Digraph V} {F₁ F₂ : Set (V × V)} (
   induction hxy with
   | refl => exact .refl
   | tail _ hadj ih => exact ih.tail ((arcInduceMonoInclusion h).map_rel hadj)
+
 /-- Directed reachability in `D.arcInduce F` lifts to directed reachability in `D`. -/
 theorem reflTransGen_of_arcInduce {D : Digraph V} {F : Set (V × V)} {x y : D.arcSpanVerts F}
     (hxy : ReflTransGen (D.arcInduce F).Adj x y) : ReflTransGen D.Adj x.1 y.1 := by
   induction hxy with
   | refl => exact .refl
   | tail _ hadj ih => exact ih.tail hadj.1
+
 /-- Extended directed distance decreases monotonically along `arcInduceMonoInclusion`. -/
 theorem edist_arcInduce_mono {D : Digraph V} {F₁ F₂ : Set (V × V)} (h : F₁ ⊆ F₂)
     (x y : D.arcSpanVerts F₁) :
     (D.arcInduce F₂).edist (arcInduceMonoInclusion h x) (arcInduceMonoInclusion h y) ≤
       (D.arcInduce F₁).edist x y := (arcInduceMonoInclusion h).edist_le x y
+
 /-- Extended directed distance in `D` is bounded above by extended directed distance in
 `D.arcInduce F`. -/
 theorem edist_le_edist_arcInduce (D : Digraph V) (F : Set (V × V)) (x y : D.arcSpanVerts F) :
@@ -340,8 +379,10 @@ def Iso.arcInduce {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (F : Set (V × 
       Prod.mk.injEq, φ.injective.eq_iff, φ.map_rel_iff]
     exact ⟨fun ⟨hadj, a, b, hab, ha, hb⟩ ↦ ⟨hadj, ha ▸ hb ▸ hab⟩,
       fun ⟨hadj, hF⟩ ↦ ⟨hadj, x.1, y.1, hF, rfl, rfl⟩⟩
+
 @[simp, grind =] theorem Iso.arcInduce_apply_coe {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
     (F : Set (V × V)) (x : D.arcSpanVerts F) : (φ.arcInduce F x : W) = φ x.1 := rfl
+
 @[simp, grind =] theorem Iso.arcInduce_symm_apply_coe {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
     (F : Set (V × V)) (y : E.arcSpanVerts (Prod.map φ φ '' F)) :
     ((φ.arcInduce F).symm y : V) = φ.symm y.1 := rfl
@@ -356,10 +397,13 @@ variable {V W : Type*}
 distinct vertices of `S` (ignoring any self-loops inside `S`). -/
 def IsPairwiseIndep (D : Digraph V) (S : Set V) : Prop :=
   ∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → u ≠ v → ¬ D.Adj u v
+
 lemma isPairwiseIndep_def (D : Digraph V) (S : Set V) :
     D.IsPairwiseIndep S = ∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → u ≠ v → ¬ D.Adj u v := rfl
+
 @[grind =] theorem isPairwiseIndep_iff {D : Digraph V} {S : Set V} :
     D.IsPairwiseIndep S ↔ ∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → u ≠ v → ¬ D.Adj u v := .rfl
+
 /-- Pairwise independence in `D` coincides with independence (`Digraph.IsIndepSet`) in
 `D.loopless`. -/
 theorem isPairwiseIndep_iff_loopless {D : Digraph V} {S : Set V} :
@@ -367,35 +411,45 @@ theorem isPairwiseIndep_iff_loopless {D : Digraph V} {S : Set V} :
   rw [isPairwiseIndep_iff, isIndepSet_iff]
   refine forall₂_congr fun u _ ↦ forall₂_congr fun v _ ↦ ?_; rw [loopless_adj]
   exact ⟨fun h ⟨hadj, hne⟩ ↦ h hne hadj, fun h hne hadj ↦ h ⟨hadj, hne⟩⟩
+
 /-- In a loopless digraph, `Digraph.IsPairwiseIndep` coincides with `Digraph.IsIndepSet`. -/
 theorem IsLoopless.isPairwiseIndep_iff_isIndepSet {D : Digraph V} (hD : D.IsLoopless)
     {S : Set V} : D.IsPairwiseIndep S ↔ D.IsIndepSet S := by
   rw [isPairwiseIndep_iff_loopless, isLoopless_iff_loopless_eq.mp hD]
+
 /-- Every independent set of `D` is pairwise independent in `D`. -/
 theorem IsIndepSet.isPairwiseIndep {D : Digraph V} {S : Set V} (h : D.IsIndepSet S) :
     D.IsPairwiseIndep S := fun _ hu _ hv _ ↦ isIndepSet_iff.mp h hu hv
+
 @[simp] theorem isPairwiseIndep_empty (D : Digraph V) : D.IsPairwiseIndep ∅ := fun _ hu ↦ hu.elim
+
 /-- Every singleton `{v}` is pairwise independent in any digraph (even if `v` has a self-loop). -/
 @[simp] theorem isPairwiseIndep_singleton (D : Digraph V) (v : V) : D.IsPairwiseIndep {v} :=
   fun _ hu _ hw hne ↦ (hne (hu.trans hw.symm)).elim
+
 /-- Every subsingleton vertex set is pairwise independent. -/
 theorem isPairwiseIndep_subsingleton (D : Digraph V) {S : Set V} (hS : S.Subsingleton) :
     D.IsPairwiseIndep S := fun _ hu _ hv hne ↦ (hne (hS hu hv)).elim
+
 /-- Pairwise independence is hereditary under subset inclusion. -/
 theorem IsPairwiseIndep.mono {D : Digraph V} {S₁ S₂ : Set V} (hsub : S₁ ⊆ S₂)
     (h : D.IsPairwiseIndep S₂) : D.IsPairwiseIndep S₁ :=
   fun _ hu _ hv hne ↦ h (hsub hu) (hsub hv) hne
+
 /-- Pairwise independence is downward closed under spanning subdigraph inclusion. -/
 theorem IsPairwiseIndep.anti_digraph {D₁ D₂ : Digraph V} {S : Set V} (hle : D₁ ≤ D₂)
     (h : D₂.IsPairwiseIndep S) : D₁.IsPairwiseIndep S :=
   fun _ hu _ hv hne hadj ↦ h hu hv hne (hle hadj)
+
 @[simp] theorem isPairwiseIndep_loopless_iff {D : Digraph V} {S : Set V} :
     D.loopless.IsPairwiseIndep S ↔ D.IsPairwiseIndep S := by
   rw [isPairwiseIndep_iff_loopless, loopless_idem, ← isPairwiseIndep_iff_loopless]
+
 @[simp] theorem isPairwiseIndep_reverse_iff {D : Digraph V} {S : Set V} :
     D.reverse.IsPairwiseIndep S ↔ D.IsPairwiseIndep S :=
   ⟨fun h _ hu _ hv hne huv ↦ h hv hu hne.symm huv,
    fun h _ hu _ hv hne huv ↦ h hv hu hne.symm huv⟩
+
 /-- Pairwise independence in an induced subdigraph coincides with pairwise independence of its
 ambient image. -/
 theorem isPairwiseIndep_induce_iff {D : Digraph V} {U : Set V} {S : Set U} :
@@ -404,6 +458,7 @@ theorem isPairwiseIndep_induce_iff {D : Digraph V} {U : Set V} {S : Set U} :
     h ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩ (Subtype.val_injective.ne hne) (induce_adj.mp hxy)⟩
   rintro h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hne hxy
   exact h hx hy (fun heq ↦ hne (congrArg Subtype.val heq)) (induce_adj.mpr hxy)
+
 /-- Digraph isomorphisms preserve and reflect pairwise independent sets. -/
 theorem Iso.isPairwiseIndep_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
     {S : Set V} : E.IsPairwiseIndep (φ '' S) ↔ D.IsPairwiseIndep S := by
@@ -415,45 +470,57 @@ theorem Iso.isPairwiseIndep_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Is
 /-- A vertex subset `S : Set V` is incoming absorbent in `D` if every vertex outside `S` has an
 outgoing arc into `S`. -/
 def IsAbsorbent (D : Digraph V) (S : Set V) : Prop := ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, D.Adj u v
+
 lemma isAbsorbent_def (D : Digraph V) (S : Set V) :
     D.IsAbsorbent S = ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, D.Adj u v := rfl
+
 @[grind =] theorem isAbsorbent_iff {D : Digraph V} {S : Set V} :
     D.IsAbsorbent S ↔ ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, D.Adj u v := .rfl
+
 /-- Incoming absorbency in `D` is equivalent to incoming absorbency via `D.loopless.Adj`. -/
 theorem isAbsorbent_iff_loopless {D : Digraph V} {S : Set V} :
     D.IsAbsorbent S ↔ ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, D.loopless.Adj u v := by
   rw [isAbsorbent_iff]
   refine forall₂_congr fun u hu ↦ exists_congr fun v ↦ and_congr_right fun hv ↦ ?_
   rw [loopless_adj]; exact ⟨fun hadj ↦ ⟨hadj, fun heq ↦ hu (heq ▸ hv)⟩, And.left⟩
+
 @[simp] theorem isAbsorbent_loopless_iff {D : Digraph V} {S : Set V} :
     D.loopless.IsAbsorbent S ↔ D.IsAbsorbent S := isAbsorbent_iff_loopless.symm
+
 /-- `S` is incoming absorbent in `D` if and only if `D.closedInNeighborSet S = Set.univ`. -/
 theorem isAbsorbent_iff_closedInNeighborSet_eq_univ {D : Digraph V} {S : Set V} :
     D.IsAbsorbent S ↔ D.closedInNeighborSet S = Set.univ := by
   rw [isAbsorbent_iff, Set.eq_univ_iff_forall]
   refine forall_congr' fun u ↦ ?_; rw [mem_closedInNeighborSet_iff, or_iff_not_imp_left]
+
 @[simp] theorem isAbsorbent_univ (D : Digraph V) : D.IsAbsorbent Set.univ :=
   fun _ hu ↦ (hu (Set.mem_univ _)).elim
+
 @[simp] theorem isAbsorbent_empty_iff {D : Digraph V} : D.IsAbsorbent ∅ ↔ IsEmpty V := by
   simp [isAbsorbent_iff, isEmpty_iff]
+
 /-- Every incoming absorbent set of a digraph on a nonempty vertex type is nonempty. -/
 theorem IsAbsorbent.nonempty [Nonempty V] {D : Digraph V} {S : Set V} (h : D.IsAbsorbent S) :
     S.Nonempty := by
   rw [Set.nonempty_iff_ne_empty]; rintro rfl
   exact not_isEmpty_of_nonempty V (isAbsorbent_empty_iff.mp h)
+
 /-- Incoming absorbency is upward closed under superset inclusion. -/
 theorem IsAbsorbent.mono {D : Digraph V} {S₁ S₂ : Set V} (hsub : S₁ ⊆ S₂)
     (h : D.IsAbsorbent S₁) : D.IsAbsorbent S₂ := by
   intro u hu; obtain ⟨v, hv, huv⟩ := h fun hu₁ ↦ hu (hsub hu₁); exact ⟨v, hsub hv, huv⟩
+
 /-- Incoming absorbency is upward closed under spanning subdigraph inclusion. -/
 theorem IsAbsorbent.mono_digraph {D₁ D₂ : Digraph V} {S : Set V} (hle : D₁ ≤ D₂)
     (h : D₁.IsAbsorbent S) : D₂.IsAbsorbent S := by
   intro u hu; obtain ⟨v, hv, huv⟩ := h hu; exact ⟨v, hv, hle huv⟩
+
 /-- Every looped sink of `D` belongs to every incoming absorbent set of `D`. -/
 theorem IsAbsorbent.isLoopedSink_mem {D : Digraph V} {S : Set V} (hS : D.IsAbsorbent S) {v : V}
     (hv : D.IsLoopedSink v) : v ∈ S := by
   by_contra hvS; obtain ⟨w, hwS, hvw⟩ := hS hvS
   exact isLoopedSink_iff.mp hv (fun heq ↦ hvS (heq ▸ hwS)) hvw
+
 /-- Digraph isomorphisms preserve and reflect incoming absorbent sets. -/
 theorem Iso.isAbsorbent_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {S : Set V} :
     E.IsAbsorbent (φ '' S) ↔ D.IsAbsorbent S := by
@@ -464,39 +531,51 @@ theorem Iso.isAbsorbent_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
 /-- A subset `K : Set V` is a pairwise kernel of `D` if `K` is pairwise independent and incoming
 absorbent in `D` (ignoring self-loops at vertices of `K`). -/
 def IsPairwiseKernel (D : Digraph V) (K : Set V) : Prop := D.IsPairwiseIndep K ∧ D.IsAbsorbent K
+
 lemma isPairwiseKernel_def (D : Digraph V) (K : Set V) :
     D.IsPairwiseKernel K = (D.IsPairwiseIndep K ∧ D.IsAbsorbent K) := rfl
+
 @[grind =] theorem isPairwiseKernel_iff {D : Digraph V} {K : Set V} :
     D.IsPairwiseKernel K ↔ D.IsPairwiseIndep K ∧ D.IsAbsorbent K := .rfl
+
 theorem IsPairwiseKernel.isPairwiseIndep {D : Digraph V} {K : Set V} (h : D.IsPairwiseKernel K) :
     D.IsPairwiseIndep K := h.1
+
 theorem IsPairwiseKernel.isAbsorbent {D : Digraph V} {K : Set V} (h : D.IsPairwiseKernel K) :
     D.IsAbsorbent K := h.2
+
 /-- A subset `K` is a pairwise kernel of `D` if and only if `K` is a kernel (`Digraph.IsKernelSet`)
 of `D.loopless`. -/
 theorem isPairwiseKernel_iff_loopless {D : Digraph V} {K : Set V} :
     D.IsPairwiseKernel K ↔ D.loopless.IsKernelSet K := by
   rw [isPairwiseKernel_iff, isPairwiseIndep_iff_loopless, isAbsorbent_iff_loopless,
     isKernelSet_iff_sdiff]
+
 /-- In a loopless digraph, pairwise kernels coincide with kernels (`Digraph.IsKernelSet`). -/
 theorem IsLoopless.isPairwiseKernel_iff_isKernelSet {D : Digraph V} (hD : D.IsLoopless)
     {K : Set V} : D.IsPairwiseKernel K ↔ D.IsKernelSet K := by
   rw [isPairwiseKernel_iff_loopless, isLoopless_iff_loopless_eq.mp hD]
+
 @[simp] theorem isPairwiseKernel_loopless_iff {D : Digraph V} {K : Set V} :
     D.loopless.IsPairwiseKernel K ↔ D.IsPairwiseKernel K := by
   rw [isPairwiseKernel_iff, isPairwiseKernel_iff, isPairwiseIndep_loopless_iff,
     isAbsorbent_loopless_iff]
+
 /-- Every kernel (`Digraph.IsKernelSet`) of `D` is a pairwise kernel of `D`. -/
 theorem IsKernelSet.isPairwiseKernel {D : Digraph V} {K : Set V} (h : D.IsKernelSet K) :
     D.IsPairwiseKernel K := ⟨h.isIndepSet.isPairwiseIndep, (isKernelSet_iff_sdiff.mp h).2⟩
+
 @[simp] theorem isPairwiseKernel_empty_iff {D : Digraph V} :
     D.IsPairwiseKernel ∅ ↔ IsEmpty V := by simp [isPairwiseKernel_iff]
+
 /-- Every pairwise kernel on a nonempty vertex type is nonempty. -/
 theorem IsPairwiseKernel.nonempty [Nonempty V] {D : Digraph V} {K : Set V}
     (h : D.IsPairwiseKernel K) : K.Nonempty := h.2.nonempty
+
 /-- Every looped sink of `D` belongs to every pairwise kernel of `D`. -/
 theorem IsPairwiseKernel.isLoopedSink_mem {D : Digraph V} {K : Set V} (hK : D.IsPairwiseKernel K)
     {v : V} (hv : D.IsLoopedSink v) : v ∈ K := hK.2.isLoopedSink_mem hv
+
 /-- Digraph isomorphisms preserve and reflect pairwise kernels. -/
 theorem Iso.isPairwiseKernel_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
     {K : Set V} : E.IsPairwiseKernel (φ '' K) ↔ D.IsPairwiseKernel K := by
@@ -510,6 +589,7 @@ theorem adj_of_transGen_of_isTrans {D : Digraph V} (hD : IsTrans V D.Adj) {u v :
   induction h with
   | single hadj => exact hadj
   | tail _ hadj ih => exact hD.trans _ _ _ ih hadj
+
 /-- In a digraph with transitive adjacency, reachability between distinct vertices `u ≠ v` implies
 `D.Adj u v`. -/
 theorem adj_of_reflTransGen_of_ne_of_isTrans {D : Digraph V} {u v : V} (hD : IsTrans V D.Adj)
@@ -517,6 +597,7 @@ theorem adj_of_reflTransGen_of_ne_of_isTrans {D : Digraph V} {u v : V} (hD : IsT
   induction h with
   | refl => exact (hne rfl).elim
   | @tail b _ _ hbc ih => by_cases hub : u = b; exacts [hub ▸ hbc, hD.trans _ _ _ (ih hub) hbc]
+
 /-- Digraph isomorphisms preserve and reflect transitivity of adjacency. -/
 theorem Iso.isTrans_adj_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     IsTrans V D.Adj ↔ IsTrans W E.Adj := by
@@ -536,12 +617,15 @@ variable {V W : Type*}
 joins any two distinct vertices of `S`. -/
 def IsIndepByPaths (D : Digraph V) (S : Set V) : Prop :=
   ∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → u ≠ v → ¬ ReflTransGen D.Adj u v
+
 lemma isIndepByPaths_def (D : Digraph V) (S : Set V) :
     D.IsIndepByPaths S =
       ∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → u ≠ v → ¬ ReflTransGen D.Adj u v := rfl
+
 @[grind =] theorem isIndepByPaths_iff {D : Digraph V} {S : Set V} :
     D.IsIndepByPaths S ↔
       ∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → u ≠ v → ¬ ReflTransGen D.Adj u v := .rfl
+
 /-- Characterization of `Digraph.IsIndepByPaths` via emptiness of `TauCeti.ArrowWalk D.AdjHom u v`
 between distinct vertices of `S`. -/
 theorem isIndepByPaths_iff_isEmpty_arrowWalk {D : Digraph V} {S : Set V} :
@@ -550,6 +634,7 @@ theorem isIndepByPaths_iff_isEmpty_arrowWalk {D : Digraph V} {S : Set V} :
   rw [isIndepByPaths_iff]
   refine forall₂_congr fun u _ ↦ forall₂_congr fun v _ ↦ forall_congr' fun _ ↦ ?_
   rw [← nonempty_arrowWalk_iff_reflTransGen, not_nonempty_iff]
+
 /-- Characterization of `Digraph.IsIndepByPaths` via absence of simple directed paths
 (`TauCeti.ArrowWalk.IsPath`) between distinct vertices of `S`. -/
 theorem isIndepByPaths_iff_isPath {D : Digraph V} {S : Set V} :
@@ -560,6 +645,7 @@ theorem isIndepByPaths_iff_isPath {D : Digraph V} {S : Set V} :
   refine forall₂_congr fun u _ ↦ forall₂_congr fun v _ ↦ forall_congr' fun _ ↦ ?_
   refine ⟨fun h p _ ↦ h.false p, fun h ↦ ⟨fun W ↦ ?_⟩⟩
   obtain ⟨p, hp, -⟩ := W.exists_isPath_arrows_subset; exact h p hp
+
 /-- Characterization of `Digraph.IsIndepByPaths` via `D.edist u v = ⊤` between distinct vertices
 of `S`. -/
 theorem isIndepByPaths_iff_edist_eq_top {D : Digraph V} {S : Set V} :
@@ -568,34 +654,43 @@ theorem isIndepByPaths_iff_edist_eq_top {D : Digraph V} {S : Set V} :
   rw [isIndepByPaths_iff]
   refine forall₂_congr fun _ _ ↦ forall₂_congr fun _ _ ↦ forall_congr' fun _ ↦ ?_
   exact edist_eq_top_iff_not_reflTransGen.symm
+
 @[simp] theorem isIndepByPaths_empty (D : Digraph V) : D.IsIndepByPaths ∅ := fun _ hu ↦ hu.elim
+
 @[simp] theorem isIndepByPaths_singleton (D : Digraph V) (v : V) : D.IsIndepByPaths {v} :=
   fun _ hu _ hv hne ↦ (hne (hu.trans hv.symm)).elim
+
 /-- Independence by directed paths is hereditary under subset inclusion. -/
 theorem IsIndepByPaths.mono {D : Digraph V} {S₁ S₂ : Set V} (hsub : S₁ ⊆ S₂)
     (h : D.IsIndepByPaths S₂) : D.IsIndepByPaths S₁ :=
   fun _ hu _ hv hne ↦ h (hsub hu) (hsub hv) hne
+
 /-- Independence by directed paths is downward closed under spanning subdigraph inclusion. -/
 theorem IsIndepByPaths.anti_digraph {D₁ D₂ : Digraph V} {S : Set V} (hle : D₁ ≤ D₂)
     (h : D₂.IsIndepByPaths S) : D₁.IsIndepByPaths S :=
   fun _ hu _ hv hne hrt ↦ h hu hv hne (ReflTransGen.mono hle _ _ hrt)
+
 /-- Every set independent by directed paths is pairwise independent. -/
 theorem IsIndepByPaths.isPairwiseIndep {D : Digraph V} {S : Set V} (h : D.IsIndepByPaths S) :
     D.IsPairwiseIndep S := fun _ hu _ hv hne hadj ↦ h hu hv hne (.single hadj)
+
 @[simp] theorem isIndepByPaths_loopless_iff {D : Digraph V} {S : Set V} :
     D.loopless.IsIndepByPaths S ↔ D.IsIndepByPaths S := by
   simp only [isIndepByPaths_iff, reflTransGen_loopless_iff]
+
 @[simp] theorem isIndepByPaths_reverse_iff {D : Digraph V} {S : Set V} :
     D.reverse.IsIndepByPaths S ↔ D.IsIndepByPaths S := by
   simp only [isIndepByPaths_iff, reflTransGen_reverse_iff]
   exact ⟨fun h _ hu _ hv hne hrt ↦ h hv hu hne.symm hrt,
     fun h _ hu _ hv hne hrt ↦ h hv hu hne.symm hrt⟩
+
 /-- In a digraph with transitive adjacency, independence by directed paths coincides with pairwise
 independence. -/
 theorem isIndepByPaths_iff_isPairwiseIndep_of_isTrans {D : Digraph V} (hD : IsTrans V D.Adj)
     {S : Set V} : D.IsIndepByPaths S ↔ D.IsPairwiseIndep S :=
   ⟨IsIndepByPaths.isPairwiseIndep,
     fun h _ hu _ hv hne hrt ↦ h hu hv hne (adj_of_reflTransGen_of_ne_of_isTrans hD hne hrt)⟩
+
 /-- Digraph isomorphisms preserve and reflect independence by directed paths. -/
 theorem Iso.isIndepByPaths_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
     {S : Set V} : E.IsIndepByPaths (φ '' S) ↔ D.IsIndepByPaths S := by
@@ -609,16 +704,20 @@ theorem Iso.isIndepByPaths_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso
 reaches some vertex of `S` along a directed walk in `D`. -/
 def IsAbsorbentByPaths (D : Digraph V) (S : Set V) : Prop :=
   ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, ReflTransGen D.Adj u v
+
 lemma isAbsorbentByPaths_def (D : Digraph V) (S : Set V) :
     D.IsAbsorbentByPaths S = ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, ReflTransGen D.Adj u v := rfl
+
 @[grind =] theorem isAbsorbentByPaths_iff {D : Digraph V} {S : Set V} :
     D.IsAbsorbentByPaths S ↔ ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, ReflTransGen D.Adj u v := .rfl
+
 /-- Characterization of `Digraph.IsAbsorbentByPaths` via `Nonempty (TauCeti.ArrowWalk D.AdjHom u v)`
 to some vertex `v ∈ S`. -/
 theorem isAbsorbentByPaths_iff_nonempty_arrowWalk {D : Digraph V} {S : Set V} :
     D.IsAbsorbentByPaths S ↔
       ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, Nonempty (TauCeti.ArrowWalk D.AdjHom u v) := by
   simp only [isAbsorbentByPaths_iff, nonempty_arrowWalk_iff_reflTransGen]
+
 /-- Characterization of `Digraph.IsAbsorbentByPaths` via existence of a simple directed path
 (`TauCeti.ArrowWalk.IsPath`) into `S`. -/
 theorem isAbsorbentByPaths_iff_exists_isPath {D : Digraph V} {S : Set V} :
@@ -628,45 +727,56 @@ theorem isAbsorbentByPaths_iff_exists_isPath {D : Digraph V} {S : Set V} :
   refine forall₂_congr fun u _ ↦ exists_congr fun v ↦ and_congr_right fun _ ↦ ?_
   refine ⟨fun ⟨W⟩ ↦ ?_, fun ⟨p, _⟩ ↦ ⟨p⟩⟩
   obtain ⟨p, hp, -⟩ := W.exists_isPath_arrows_subset; exact ⟨p, hp⟩
+
 /-- Characterization of `Digraph.IsAbsorbentByPaths` via finite extended directed distance into
 `S`. -/
 theorem isAbsorbentByPaths_iff_edist_ne_top {D : Digraph V} {S : Set V} :
     D.IsAbsorbentByPaths S ↔ ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, D.edist u v ≠ ⊤ := by
   simp only [isAbsorbentByPaths_iff, edist_ne_top_iff_reflTransGen]
+
 /-- Global reachability characterization of `Digraph.IsAbsorbentByPaths`: every vertex of `V`
 reaches some vertex of `S`. -/
 theorem isAbsorbentByPaths_iff_forall {D : Digraph V} {S : Set V} :
     D.IsAbsorbentByPaths S ↔ ∀ u : V, ∃ v ∈ S, ReflTransGen D.Adj u v := by
   refine ⟨fun h u ↦ ?_, fun h _ _ ↦ h _⟩
   by_cases hu : u ∈ S; exacts [⟨u, hu, .refl⟩, h hu]
+
 @[simp] theorem isAbsorbentByPaths_loopless_iff {D : Digraph V} {S : Set V} :
     D.loopless.IsAbsorbentByPaths S ↔ D.IsAbsorbentByPaths S := by
   simp only [isAbsorbentByPaths_iff, reflTransGen_loopless_iff]
+
 /-- Every incoming absorbent set is absorbent by directed paths. -/
 theorem IsAbsorbent.isAbsorbentByPaths {D : Digraph V} {S : Set V} (h : D.IsAbsorbent S) :
     D.IsAbsorbentByPaths S := by
   intro u hu; obtain ⟨v, hv, huv⟩ := h hu; exact ⟨v, hv, .single huv⟩
+
 /-- Absorbency by directed paths is upward closed under superset inclusion. -/
 theorem IsAbsorbentByPaths.mono {D : Digraph V} {S₁ S₂ : Set V} (hsub : S₁ ⊆ S₂)
     (h : D.IsAbsorbentByPaths S₁) : D.IsAbsorbentByPaths S₂ := by
   intro u hu; obtain ⟨v, hv, huv⟩ := h fun hu₁ ↦ hu (hsub hu₁); exact ⟨v, hsub hv, huv⟩
+
 /-- Absorbency by directed paths is upward closed under spanning subdigraph inclusion. -/
 theorem IsAbsorbentByPaths.mono_digraph {D₁ D₂ : Digraph V} {S : Set V} (hle : D₁ ≤ D₂)
     (h : D₁.IsAbsorbentByPaths S) : D₂.IsAbsorbentByPaths S := by
   intro u hu; obtain ⟨v, hv, huv⟩ := h hu; exact ⟨v, hv, ReflTransGen.mono hle _ _ huv⟩
+
 @[simp] theorem isAbsorbentByPaths_univ (D : Digraph V) : D.IsAbsorbentByPaths Set.univ :=
   fun _ hu ↦ (hu (Set.mem_univ _)).elim
+
 @[simp] theorem isAbsorbentByPaths_empty_iff {D : Digraph V} :
     D.IsAbsorbentByPaths ∅ ↔ IsEmpty V := by simp [isAbsorbentByPaths_iff, isEmpty_iff]
+
 /-- Every set absorbent by directed paths on a nonempty vertex type is nonempty. -/
 theorem IsAbsorbentByPaths.nonempty [Nonempty V] {D : Digraph V} {S : Set V}
     (h : D.IsAbsorbentByPaths S) : S.Nonempty := by
   rw [Set.nonempty_iff_ne_empty]; rintro rfl
   exact not_isEmpty_of_nonempty V (isAbsorbentByPaths_empty_iff.mp h)
+
 /-- Every looped sink of `D` belongs to every set absorbent by directed paths in `D`. -/
 theorem IsAbsorbentByPaths.isLoopedSink_mem {D : Digraph V} {S : Set V}
     (hS : D.IsAbsorbentByPaths S) {v : V} (hv : D.IsLoopedSink v) : v ∈ S := by
   by_contra hvS; obtain ⟨w, hwS, hvw⟩ := hS hvS; exact hvS (hv.eq_of_reflTransGen hvw ▸ hwS)
+
 /-- In a digraph with transitive adjacency, absorbency by directed paths coincides with incoming
 absorbency. -/
 theorem isAbsorbentByPaths_iff_isAbsorbent_of_isTrans {D : Digraph V} (hD : IsTrans V D.Adj)
@@ -674,6 +784,7 @@ theorem isAbsorbentByPaths_iff_isAbsorbent_of_isTrans {D : Digraph V} (hD : IsTr
   refine ⟨fun h u hu ↦ ?_, IsAbsorbent.isAbsorbentByPaths⟩
   obtain ⟨v, hv, hrt⟩ := h hu
   exact ⟨v, hv, adj_of_reflTransGen_of_ne_of_isTrans hD (fun heq ↦ hu (heq ▸ hv)) hrt⟩
+
 /-- Digraph isomorphisms preserve and reflect absorbency by directed paths. -/
 theorem Iso.isAbsorbentByPaths_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
     {S : Set V} : E.IsAbsorbentByPaths (φ '' S) ↔ D.IsAbsorbentByPaths S := by
@@ -690,32 +801,42 @@ theorem Iso.isAbsorbentByPaths_image_iff {D : Digraph V} {E : Digraph W} (φ : D
 independent by directed paths and absorbent by directed paths in `D`. -/
 def IsPathKernel (D : Digraph V) (K : Set V) : Prop :=
   D.IsIndepByPaths K ∧ D.IsAbsorbentByPaths K
+
 lemma isPathKernel_def (D : Digraph V) (K : Set V) :
     D.IsPathKernel K = (D.IsIndepByPaths K ∧ D.IsAbsorbentByPaths K) := rfl
+
 @[grind =] theorem isPathKernel_iff {D : Digraph V} {K : Set V} :
     D.IsPathKernel K ↔ D.IsIndepByPaths K ∧ D.IsAbsorbentByPaths K := .rfl
+
 theorem IsPathKernel.isIndepByPaths {D : Digraph V} {K : Set V} (h : D.IsPathKernel K) :
     D.IsIndepByPaths K := h.1
+
 theorem IsPathKernel.isAbsorbentByPaths {D : Digraph V} {K : Set V} (h : D.IsPathKernel K) :
     D.IsAbsorbentByPaths K := h.2
+
 @[simp] theorem isPathKernel_loopless_iff {D : Digraph V} {K : Set V} :
     D.loopless.IsPathKernel K ↔ D.IsPathKernel K := by
   rw [isPathKernel_iff, isPathKernel_iff, isIndepByPaths_loopless_iff,
     isAbsorbentByPaths_loopless_iff]
+
 /-- In a digraph with transitive adjacency, kernels by directed paths coincide with pairwise
 kernels. -/
 theorem isPathKernel_iff_isPairwiseKernel_of_isTrans {D : Digraph V} (hD : IsTrans V D.Adj)
     {K : Set V} : D.IsPathKernel K ↔ D.IsPairwiseKernel K := by
   rw [isPathKernel_iff, isPairwiseKernel_iff, isIndepByPaths_iff_isPairwiseIndep_of_isTrans hD,
     isAbsorbentByPaths_iff_isAbsorbent_of_isTrans hD]
+
 @[simp] theorem isPathKernel_empty_iff {D : Digraph V} :
     D.IsPathKernel ∅ ↔ IsEmpty V := by simp [isPathKernel_iff]
+
 /-- Every path-kernel on a nonempty vertex type is nonempty. -/
 theorem IsPathKernel.nonempty [Nonempty V] {D : Digraph V} {K : Set V} (h : D.IsPathKernel K) :
     K.Nonempty := h.2.nonempty
+
 /-- Every looped sink of `D` belongs to every path-kernel of `D`. -/
 theorem IsPathKernel.isLoopedSink_mem {D : Digraph V} {K : Set V} (hK : D.IsPathKernel K) {v : V}
     (hv : D.IsLoopedSink v) : v ∈ K := hK.2.isLoopedSink_mem hv
+
 /-- Digraph isomorphisms preserve and reflect path-kernels. -/
 theorem Iso.isPathKernel_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {K : Set V} :
     E.IsPathKernel (φ '' K) ↔ D.IsPathKernel K := by
@@ -785,13 +906,17 @@ between two distinct vertices of `S` has length at least `k`. -/
 def IsKIndep (D : Digraph V) (k : ℕ) (S : Set V) : Prop :=
   2 ≤ k ∧ ∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → u ≠ v →
     ∀ W : TauCeti.ArrowWalk D.AdjHom u v, k ≤ W.length
+
 lemma isKIndep_def (D : Digraph V) (k : ℕ) (S : Set V) :
     D.IsKIndep k S = (2 ≤ k ∧ ∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → u ≠ v →
       ∀ W : TauCeti.ArrowWalk D.AdjHom u v, k ≤ W.length) := rfl
+
 @[grind =] theorem isKIndep_iff {D : Digraph V} {k : ℕ} {S : Set V} :
     D.IsKIndep k S ↔ 2 ≤ k ∧ ∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → u ≠ v →
       ∀ W : TauCeti.ArrowWalk D.AdjHom u v, k ≤ W.length := .rfl
+
 theorem IsKIndep.two_le {D : Digraph V} {k : ℕ} {S : Set V} (h : D.IsKIndep k S) : 2 ≤ k := h.1
+
 /-- Extended directed distance characterization of `Digraph.IsKIndep`. -/
 theorem isKIndep_iff_edist {D : Digraph V} {k : ℕ} {S : Set V} :
     D.IsKIndep k S ↔
@@ -800,6 +925,7 @@ theorem isKIndep_iff_edist {D : Digraph V} {k : ℕ} {S : Set V} :
   refine and_congr_right fun _ ↦
     forall₂_congr fun u _ ↦ forall₂_congr fun v _ ↦ forall_congr' fun _ ↦ ?_
   rw [edist_def, le_iInf_iff]; exact forall_congr' fun _ ↦ Nat.cast_le.symm
+
 /-- Simple-path (`TauCeti.ArrowWalk.IsPath`) characterization of `Digraph.IsKIndep`. -/
 theorem isKIndep_iff_isPath {D : Digraph V} {k : ℕ} {S : Set V} :
     D.IsKIndep k S ↔ 2 ≤ k ∧ ∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → u ≠ v →
@@ -815,6 +941,7 @@ theorem isKIndep_iff_isPath {D : Digraph V} {k : ℕ} {S : Set V} :
     | coe m => rw [hed] at hlt; exact_mod_cast Nat.le_sub_one_of_lt (Nat.cast_lt.mp hlt)
   obtain ⟨p, hp, _⟩ := edist_le_iff_exists_isPath.mp hle
   have hkp := h p hp; omega
+
 /-- At parameter `k = 2`, `Digraph.IsKIndep 2 S` coincides with `Digraph.IsPairwiseIndep S`. -/
 theorem isKIndep_two_iff {D : Digraph V} {S : Set V} :
     D.IsKIndep 2 S ↔ D.IsPairwiseIndep S := by
@@ -825,38 +952,48 @@ theorem isKIndep_two_iff {D : Digraph V} {S : Set V} :
   have heq1 : D.edist u v = 1 :=
     le_antisymm (Order.le_of_lt_add_one hlt) (Order.one_le_iff_pos.mpr (edist_pos_of_ne hne))
   exact h (edist_eq_one_iff.mp heq1).1
+
 /-- Deleting self-loops preserves and reflects `k`-independence. -/
 @[simp] theorem isKIndep_loopless_iff {D : Digraph V} {k : ℕ} {S : Set V} :
     D.loopless.IsKIndep k S ↔ D.IsKIndep k S := by simp only [isKIndep_iff_edist, edist_loopless]
+
 /-- `k`-independence is antitone in `k` down to `2 ≤ k₁`. -/
 theorem IsKIndep.anti_k {D : Digraph V} {k₁ k₂ : ℕ} {S : Set V} (hk₁ : 2 ≤ k₁) (hle : k₁ ≤ k₂)
     (h : D.IsKIndep k₂ S) : D.IsKIndep k₁ S :=
   ⟨hk₁, fun _ hu _ hv hne W ↦ hle.trans (h.2 hu hv hne W)⟩
+
 /-- Every `k`-independent set is pairwise independent. -/
 theorem IsKIndep.isPairwiseIndep {D : Digraph V} {k : ℕ} {S : Set V} (h : D.IsKIndep k S) :
     D.IsPairwiseIndep S := isKIndep_two_iff.mp (h.anti_k le_rfl h.two_le)
+
 /-- Every set independent by directed paths is `k`-independent for every `k ≥ 2`. -/
 theorem IsIndepByPaths.isKIndep {D : Digraph V} {S : Set V} (h : D.IsIndepByPaths S) {k : ℕ}
     (hk : 2 ≤ k) : D.IsKIndep k S :=
   ⟨hk, fun _ hu _ hv hne W ↦ (h hu hv hne (nonempty_arrowWalk_iff_reflTransGen.mp ⟨W⟩)).elim⟩
+
 @[simp] theorem isKIndep_empty {D : Digraph V} {k : ℕ} : D.IsKIndep k ∅ ↔ 2 ≤ k := by
   simp [isKIndep_iff]
+
 @[simp] theorem isKIndep_singleton {D : Digraph V} {k : ℕ} {v : V} :
     D.IsKIndep k {v} ↔ 2 ≤ k := by simp [isKIndep_iff]
+
 /-- `k`-independence is hereditary under subset inclusion. -/
 theorem IsKIndep.mono {D : Digraph V} {k : ℕ} {S₁ S₂ : Set V} (hsub : S₁ ⊆ S₂)
     (h : D.IsKIndep k S₂) : D.IsKIndep k S₁ :=
   ⟨h.1, fun _ hu _ hv hne ↦ h.2 (hsub hu) (hsub hv) hne⟩
+
 /-- `k`-independence is downward closed under spanning subdigraph inclusion. -/
 theorem IsKIndep.anti_digraph {D₁ D₂ : Digraph V} {k : ℕ} {S : Set V} (hle : D₁ ≤ D₂)
     (h : D₂.IsKIndep k S) : D₁.IsKIndep k S := by
   rw [isKIndep_iff_edist] at h ⊢
   exact ⟨h.1, fun u hu v hv hne ↦ (h.2 hu hv hne).trans (edist_anti hle u v)⟩
+
 @[simp] theorem isKIndep_reverse_iff {D : Digraph V} {k : ℕ} {S : Set V} :
     D.reverse.IsKIndep k S ↔ D.IsKIndep k S := by
   simp only [isKIndep_iff_edist, edist_reverse]
   exact and_congr_right fun _ ↦
     ⟨fun h _ hu _ hv hne ↦ h hv hu hne.symm, fun h _ hu _ hv hne ↦ h hv hu hne.symm⟩
+
 /-- Digraph isomorphisms preserve and reflect `k`-independent sets. -/
 theorem Iso.isKIndep_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {k : ℕ}
     {S : Set V} : E.IsKIndep k (φ '' S) ↔ D.IsKIndep k S := by
@@ -870,31 +1007,38 @@ theorem Iso.isKIndep_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {k
 admits a directed walk into `S` of length at most `l`. -/
 def IsLAbsorbent (D : Digraph V) (l : ℕ) (S : Set V) : Prop :=
   1 ≤ l ∧ ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, ∃ W : TauCeti.ArrowWalk D.AdjHom u v, W.length ≤ l
+
 lemma isLAbsorbent_def (D : Digraph V) (l : ℕ) (S : Set V) :
     D.IsLAbsorbent l S =
       (1 ≤ l ∧ ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, ∃ W : TauCeti.ArrowWalk D.AdjHom u v, W.length ≤ l) :=
   rfl
+
 @[grind =] theorem isLAbsorbent_iff {D : Digraph V} {l : ℕ} {S : Set V} :
     D.IsLAbsorbent l S ↔
       1 ≤ l ∧ ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, ∃ W : TauCeti.ArrowWalk D.AdjHom u v, W.length ≤ l :=
   .rfl
+
 theorem IsLAbsorbent.one_le {D : Digraph V} {l : ℕ} {S : Set V} (h : D.IsLAbsorbent l S) :
     1 ≤ l := h.1
+
 /-- Extended directed distance characterization of `Digraph.IsLAbsorbent`. -/
 theorem isLAbsorbent_iff_edist {D : Digraph V} {l : ℕ} {S : Set V} :
     D.IsLAbsorbent l S ↔ 1 ≤ l ∧ ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S, D.edist u v ≤ l := by
   simp only [isLAbsorbent_iff, edist_le_iff_exists_arrowWalk]
+
 /-- Simple-path (`TauCeti.ArrowWalk.IsPath`) characterization of `Digraph.IsLAbsorbent`. -/
 theorem isLAbsorbent_iff_isPath {D : Digraph V} {l : ℕ} {S : Set V} :
     D.IsLAbsorbent l S ↔ 1 ≤ l ∧ ∀ ⦃u : V⦄, u ∉ S → ∃ v ∈ S,
       ∃ p : TauCeti.ArrowWalk D.AdjHom u v, p.IsPath ∧ p.length ≤ l := by
   simp only [isLAbsorbent_iff_edist, edist_le_iff_exists_isPath]
+
 /-- Global extended-distance characterization of `Digraph.IsLAbsorbent`. -/
 theorem isLAbsorbent_iff_forall_edist {D : Digraph V} {l : ℕ} {S : Set V} :
     D.IsLAbsorbent l S ↔ 1 ≤ l ∧ ∀ u : V, ∃ v ∈ S, D.edist u v ≤ l := by
   rw [isLAbsorbent_iff_edist]
   refine and_congr_right fun _ ↦ ⟨fun h u ↦ ?_, fun h u _ ↦ h u⟩
   by_cases hu : u ∈ S; exacts [⟨u, hu, by simp⟩, h hu]
+
 /-- At parameter `l = 1`, `Digraph.IsLAbsorbent 1 S` coincides with `Digraph.IsAbsorbent S`. -/
 theorem isLAbsorbent_one_iff {D : Digraph V} {S : Set V} :
     D.IsLAbsorbent 1 S ↔ D.IsAbsorbent S := by
@@ -905,29 +1049,35 @@ theorem isLAbsorbent_one_iff {D : Digraph V} {S : Set V} :
   have heq : D.edist u v = 1 :=
     le_antisymm hle (Order.one_le_iff_pos.mpr (edist_pos_of_ne hne))
   exact (edist_eq_one_iff.mp heq).1
+
 /-- Deleting self-loops preserves and reflects `l`-absorbency. -/
 @[simp] theorem isLAbsorbent_loopless_iff {D : Digraph V} {l : ℕ} {S : Set V} :
     D.loopless.IsLAbsorbent l S ↔ D.IsLAbsorbent l S := by
   simp only [isLAbsorbent_iff_edist, edist_loopless]
+
 /-- `l`-absorbency is monotone in the step bound `l`. -/
 theorem IsLAbsorbent.mono {D : Digraph V} {l₁ l₂ : ℕ} {S : Set V} (hle : l₁ ≤ l₂)
     (h : D.IsLAbsorbent l₁ S) : D.IsLAbsorbent l₂ S :=
   ⟨h.1.trans hle, fun _ hu ↦ let ⟨v, hv, W, hW⟩ := h.2 hu; ⟨v, hv, W, hW.trans hle⟩⟩
+
 /-- `l`-absorbency is upward closed under superset inclusion. -/
 theorem IsLAbsorbent.mono_set {D : Digraph V} {l : ℕ} {S₁ S₂ : Set V} (hsub : S₁ ⊆ S₂)
     (h : D.IsLAbsorbent l S₁) : D.IsLAbsorbent l S₂ :=
   ⟨h.1, fun _ hu ↦ let ⟨v, hv, W, hW⟩ := h.2 (fun hu₁ ↦ hu (hsub hu₁)); ⟨v, hsub hv, W, hW⟩⟩
+
 /-- `l`-absorbency is upward closed under spanning subdigraph inclusion. -/
 theorem IsLAbsorbent.mono_digraph {D₁ D₂ : Digraph V} {l : ℕ} {S : Set V} (hle : D₁ ≤ D₂)
     (h : D₁.IsLAbsorbent l S) : D₂.IsLAbsorbent l S := by
   rw [isLAbsorbent_iff_edist] at h ⊢
   refine ⟨h.1, fun u hu ↦ ?_⟩
   obtain ⟨v, hv, huv⟩ := h.2 hu; exact ⟨v, hv, (edist_anti hle u v).trans huv⟩
+
 /-- Every `l`-absorbent set is absorbent by directed paths. -/
 theorem IsLAbsorbent.isAbsorbentByPaths {D : Digraph V} {l : ℕ} {S : Set V}
     (h : D.IsLAbsorbent l S) : D.IsAbsorbentByPaths S := by
   intro u hu; obtain ⟨v, hv, W, -⟩ := h.2 hu
   exact ⟨v, hv, nonempty_arrowWalk_iff_reflTransGen.mp ⟨W⟩⟩
+
 /-- Digraph isomorphisms preserve and reflect `l`-absorbent sets. -/
 theorem Iso.isLAbsorbent_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {l : ℕ}
     {S : Set V} : E.IsLAbsorbent l (φ '' S) ↔ D.IsLAbsorbent l S := by
@@ -942,28 +1092,37 @@ theorem Iso.isLAbsorbent_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E
 /-- A subset `K : Set V` is a `(k, l)`-kernel of `D` if `K` is `k`-independent and `l`-absorbent
 in `D`. -/
 def IsKLKernel (D : Digraph V) (k l : ℕ) (K : Set V) : Prop := D.IsKIndep k K ∧ D.IsLAbsorbent l K
+
 lemma isKLKernel_def (D : Digraph V) (k l : ℕ) (K : Set V) :
     D.IsKLKernel k l K = (D.IsKIndep k K ∧ D.IsLAbsorbent l K) := rfl
+
 @[grind =] theorem isKLKernel_iff {D : Digraph V} {k l : ℕ} {K : Set V} :
     D.IsKLKernel k l K ↔ D.IsKIndep k K ∧ D.IsLAbsorbent l K := .rfl
+
 theorem IsKLKernel.isKIndep {D : Digraph V} {k l : ℕ} {K : Set V} (h : D.IsKLKernel k l K) :
     D.IsKIndep k K := h.1
+
 theorem IsKLKernel.isLAbsorbent {D : Digraph V} {k l : ℕ} {K : Set V} (h : D.IsKLKernel k l K) :
     D.IsLAbsorbent l K := h.2
+
 /-- A `(2, 1)`-kernel coincides with a pairwise kernel (`Digraph.IsPairwiseKernel`). -/
 theorem isKLKernel_two_one_iff {D : Digraph V} {K : Set V} :
     D.IsKLKernel 2 1 K ↔ D.IsPairwiseKernel K := by
   rw [isKLKernel_iff, isKIndep_two_iff, isLAbsorbent_one_iff, isPairwiseKernel_iff]
+
 @[simp] theorem isKLKernel_loopless_iff {D : Digraph V} {k l : ℕ} {K : Set V} :
     D.loopless.IsKLKernel k l K ↔ D.IsKLKernel k l K := by
   rw [isKLKernel_iff, isKLKernel_iff, isKIndep_loopless_iff, isLAbsorbent_loopless_iff]
+
 /-- Every `(k, l₁)`-kernel is a `(k, l₂)`-kernel whenever `l₁ ≤ l₂`. -/
 theorem IsKLKernel.mono_right {D : Digraph V} {k l₁ l₂ : ℕ} {K : Set V} (hle : l₁ ≤ l₂)
     (h : D.IsKLKernel k l₁ K) : D.IsKLKernel k l₂ K := ⟨h.1, h.2.mono hle⟩
+
 /-- Every `(k₂, l)`-kernel is a `(k₁, l)`-kernel whenever `2 ≤ k₁ ≤ k₂`. -/
 theorem IsKLKernel.anti_left {D : Digraph V} {k₁ k₂ l : ℕ} {K : Set V} (hk₁ : 2 ≤ k₁)
     (hle : k₁ ≤ k₂) (h : D.IsKLKernel k₂ l K) : D.IsKLKernel k₁ l K :=
   ⟨h.1.anti_k hk₁ hle, h.2⟩
+
 /-- Digraph isomorphisms preserve and reflect `(k, l)`-kernels. -/
 theorem Iso.isKLKernel_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {k l : ℕ}
     {K : Set V} : E.IsKLKernel k l (φ '' K) ↔ D.IsKLKernel k l K := by
@@ -972,28 +1131,38 @@ theorem Iso.isKLKernel_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) 
 /-- A subset `K : Set V` is a `k`-kernel of `D` if `2 ≤ k` and `K` is a `(k, k - 1)`-kernel of
 `D`. -/
 def IsKKernel (D : Digraph V) (k : ℕ) (K : Set V) : Prop := 2 ≤ k ∧ D.IsKLKernel k (k - 1) K
+
 lemma isKKernel_def (D : Digraph V) (k : ℕ) (K : Set V) :
     D.IsKKernel k K = (2 ≤ k ∧ D.IsKLKernel k (k - 1) K) := rfl
+
 @[grind =] theorem isKKernel_iff {D : Digraph V} {k : ℕ} {K : Set V} :
     D.IsKKernel k K ↔ 2 ≤ k ∧ D.IsKLKernel k (k - 1) K := .rfl
+
 theorem IsKKernel.two_le {D : Digraph V} {k : ℕ} {K : Set V} (h : D.IsKKernel k K) : 2 ≤ k := h.1
+
 theorem IsKKernel.isKLKernel {D : Digraph V} {k : ℕ} {K : Set V} (h : D.IsKKernel k K) :
     D.IsKLKernel k (k - 1) K := h.2
+
 theorem IsKKernel.isKIndep {D : Digraph V} {k : ℕ} {K : Set V} (h : D.IsKKernel k K) :
     D.IsKIndep k K := h.2.1
+
 theorem IsKKernel.isLAbsorbent {D : Digraph V} {k : ℕ} {K : Set V} (h : D.IsKKernel k K) :
     D.IsLAbsorbent (k - 1) K := h.2.2
+
 /-- Since `Digraph.IsKIndep k K` already enforces `2 ≤ k`, `D.IsKKernel k K` is equivalent to
 `D.IsKLKernel k (k - 1) K`. -/
 theorem isKKernel_iff_isKLKernel {D : Digraph V} {k : ℕ} {K : Set V} :
     D.IsKKernel k K ↔ D.IsKLKernel k (k - 1) K := ⟨And.right, fun h ↦ ⟨h.1.two_le, h⟩⟩
+
 /-- A `2`-kernel coincides with a pairwise kernel (`Digraph.IsPairwiseKernel`). -/
 theorem isKKernel_two_iff {D : Digraph V} {K : Set V} :
     D.IsKKernel 2 K ↔ D.IsPairwiseKernel K :=
   isKKernel_iff_isKLKernel.trans isKLKernel_two_one_iff
+
 @[simp] theorem isKKernel_loopless_iff {D : Digraph V} {k : ℕ} {K : Set V} :
     D.loopless.IsKKernel k K ↔ D.IsKKernel k K := by
   rw [isKKernel_iff, isKKernel_iff, isKLKernel_loopless_iff]
+
 /-- Digraph isomorphisms preserve and reflect `k`-kernels. -/
 theorem Iso.isKKernel_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {k : ℕ}
     {K : Set V} : E.IsKKernel k (φ '' K) ↔ D.IsKKernel k K := by
@@ -1002,13 +1171,16 @@ theorem Iso.isKKernel_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {
 /-- A subset `S : Set V` is a maximal `k`-independent set of `D` if it is maximal under subset
 inclusion among `k`-independent sets of `D`. -/
 def IsMaximalKIndep (D : Digraph V) (k : ℕ) (S : Set V) : Prop := Maximal (D.IsKIndep k) S
+
 lemma isMaximalKIndep_def (D : Digraph V) (k : ℕ) (S : Set V) :
     D.IsMaximalKIndep k S = Maximal (D.IsKIndep k) S := rfl
+
 @[grind =] theorem isMaximalKIndep_iff {D : Digraph V} {k : ℕ} {S : Set V} :
     D.IsMaximalKIndep k S ↔
       D.IsKIndep k S ∧ ∀ ⦃T : Set V⦄, D.IsKIndep k T → S ⊆ T → T = S :=
   ⟨fun h ↦ ⟨h.prop, fun _ hT hST ↦ le_antisymm (h.le_of_ge hT hST) hST⟩,
     fun ⟨hS, hmax⟩ ↦ ⟨hS, fun _ hT hST ↦ (hmax hT hST).le⟩⟩
+
 /-- Single-vertex insertion characterization of `Digraph.IsMaximalKIndep`. -/
 theorem isMaximalKIndep_iff_insert {D : Digraph V} {k : ℕ} {S : Set V} :
     D.IsMaximalKIndep k S ↔
@@ -1016,9 +1188,11 @@ theorem isMaximalKIndep_iff_insert {D : Digraph V} {k : ℕ} {S : Set V} :
   refine ⟨fun h ↦ ⟨h.prop, fun v hv hins ↦ ?_⟩, fun ⟨hS, hno⟩ ↦ ⟨hS, fun T hT hST v hvT ↦ ?_⟩⟩
   · exact hv (h.le_of_ge hins (Set.subset_insert v S) (Set.mem_insert v S))
   · by_contra hvS; exact hno v hvS (hT.mono (Set.insert_subset_iff.mpr ⟨hvT, hST⟩))
+
 /-- Every maximal `k`-independent set is `k`-independent. -/
 theorem IsMaximalKIndep.isKIndep {D : Digraph V} {k : ℕ} {S : Set V}
     (h : D.IsMaximalKIndep k S) : D.IsKIndep k S := h.prop
+
 /-- Every `k`-independent set `S₀` of any digraph `D` (on an arbitrary vertex type) extends to a
 maximal `k`-independent set `S ⊇ S₀` via Zorn's lemma. -/
 theorem IsKIndep.exists_isMaximalKIndep_superset {D : Digraph V} {k : ℕ} {S₀ : Set V}
@@ -1032,12 +1206,14 @@ theorem IsKIndep.exists_isMaximalKIndep_superset {D : Digraph V} {k : ℕ} {S₀
     exacts [(hc hJc).2 (hIJ hu) hv hne W, (hc hIc).2 hu (hJI hv) hne W]
   obtain ⟨S, hsub, hmax⟩ := zorn_subset_nonempty (Set.ofPred (D.IsKIndep k)) hchain S₀ hS₀
   exact ⟨S, hsub, hmax⟩
+
 /-- For every `2 ≤ k`, every digraph `D` on an arbitrary vertex type possesses at least one maximal
 `k`-independent set. -/
 theorem exists_isMaximalKIndep (D : Digraph V) {k : ℕ} (hk : 2 ≤ k) :
     ∃ S : Set V, D.IsMaximalKIndep k S := by
   obtain ⟨S, -, hS⟩ := (isKIndep_empty.mpr hk).exists_isMaximalKIndep_superset
   exact ⟨S, hS⟩
+
 /-- Digraph isomorphisms preserve and reflect maximal `k`-independent sets. -/
 theorem Iso.isMaximalKIndep_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {k : ℕ}
     {S : Set V} : E.IsMaximalKIndep k (φ '' S) ↔ D.IsMaximalKIndep k S := by
@@ -1099,10 +1275,14 @@ section Witnesses
 
 /-- The infinite strict-order digraph `(ℕ, <)`. -/
 def ltNatDigraph : Digraph ℕ where Adj u v := u < v
+
 lemma ltNatDigraph_def : ltNatDigraph = ⟨(· < ·)⟩ := rfl
+
 @[simp, grind =] theorem ltNatDigraph_adj {u v : ℕ} : ltNatDigraph.Adj u v ↔ u < v := .rfl
+
 /-- `Digraph.ltNatDigraph` is loopless. -/
 theorem isLoopless_ltNatDigraph : ltNatDigraph.IsLoopless := fun n ↦ Nat.lt_irrefl n
+
 /-- `Digraph.ltNatDigraph` has transitive adjacency. -/
 theorem isTrans_ltNatDigraph_adj : IsTrans ℕ ltNatDigraph.Adj := ⟨fun _ _ _ ↦ Nat.lt_trans⟩
 
@@ -1135,13 +1315,17 @@ theorem not_exists_isPairwiseKernel_ltNatDigraph :
 
 /-- The symmetric `4`-cycle on `Fin 4`, with arcs between consecutive residues modulo `4`. -/
 def symCycleFinFour : Digraph (Fin 4) where Adj u v := u + 1 = v ∨ v + 1 = u
+
 lemma symCycleFinFour_def :
     symCycleFinFour = ⟨fun u v : Fin 4 ↦ u + 1 = v ∨ v + 1 = u⟩ := rfl
+
 @[simp, grind =] theorem symCycleFinFour_adj {u v : Fin 4} :
     symCycleFinFour.Adj u v ↔ u + 1 = v ∨ v + 1 = u := .rfl
+
 /-- `Digraph.symCycleFinFour` is loopless. -/
 theorem isLoopless_symCycleFinFour : symCycleFinFour.IsLoopless := by
   intro v hv; fin_cases v <;> simp at hv
+
 /-- `Digraph.symCycleFinFour` is symmetric. -/
 theorem isSymmetric_symCycleFinFour : symCycleFinFour.IsSymmetric := fun _ _ h ↦ h.symm
 

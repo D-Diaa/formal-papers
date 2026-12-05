@@ -90,28 +90,46 @@ variable {𝕜 ι : Type*} {H : ι → Type*} [RCLike 𝕜]
   [∀ i, NormedAddCommGroup (H i)] [∀ i, InnerProductSpace 𝕜 (H i)]
 
 instance : Zero (PiTensorHilbert 𝕜 H) := ⟨ofPi 0⟩
+
 instance : Inhabited (PiTensorHilbert 𝕜 H) := ⟨0⟩
+
 instance : Add (PiTensorHilbert 𝕜 H) := ⟨fun x y ↦ ofPi (x.toPi + y.toPi)⟩
+
 instance : Neg (PiTensorHilbert 𝕜 H) := ⟨fun x ↦ ofPi (-x.toPi)⟩
+
 instance : Sub (PiTensorHilbert 𝕜 H) := ⟨fun x y ↦ ofPi (x.toPi - y.toPi)⟩
+
 instance : SMul ℕ (PiTensorHilbert 𝕜 H) := ⟨fun n x ↦ ofPi (n • x.toPi)⟩
+
 instance : SMul ℤ (PiTensorHilbert 𝕜 H) := ⟨fun n x ↦ ofPi (n • x.toPi)⟩
+
 instance : SMul 𝕜 (PiTensorHilbert 𝕜 H) := ⟨fun r x ↦ ofPi (r • x.toPi)⟩
 
 @[simp] theorem toPi_ofPi (x : ⨂[𝕜] i, H i) : (ofPi x : PiTensorHilbert 𝕜 H).toPi = x := rfl
+
 @[simp] theorem ofPi_toPi (x : PiTensorHilbert 𝕜 H) : ofPi x.toPi = x := rfl
+
 @[simp] theorem toPi_zero : (0 : PiTensorHilbert 𝕜 H).toPi = 0 := rfl
+
 @[simp] theorem toPi_add (x y : PiTensorHilbert 𝕜 H) : (x + y).toPi = x.toPi + y.toPi := rfl
+
 @[simp] theorem toPi_neg (x : PiTensorHilbert 𝕜 H) : (-x).toPi = -x.toPi := rfl
+
 @[simp] theorem toPi_sub (x y : PiTensorHilbert 𝕜 H) : (x - y).toPi = x.toPi - y.toPi := rfl
+
 @[simp] theorem toPi_smul (r : 𝕜) (x : PiTensorHilbert 𝕜 H) : (r • x).toPi = r • x.toPi := rfl
+
 @[simp] theorem ofPi_zero : (ofPi 0 : PiTensorHilbert 𝕜 H) = 0 := rfl
+
 @[simp] theorem ofPi_add (x y : ⨂[𝕜] i, H i) :
     (ofPi (x + y) : PiTensorHilbert 𝕜 H) = ofPi x + ofPi y := rfl
+
 @[simp] theorem ofPi_neg (x : ⨂[𝕜] i, H i) :
     (ofPi (-x) : PiTensorHilbert 𝕜 H) = -ofPi x := rfl
+
 @[simp] theorem ofPi_sub (x y : ⨂[𝕜] i, H i) :
     (ofPi (x - y) : PiTensorHilbert 𝕜 H) = ofPi x - ofPi y := rfl
+
 @[simp] theorem ofPi_smul (r : 𝕜) (x : ⨂[𝕜] i, H i) :
     (ofPi (r • x) : PiTensorHilbert 𝕜 H) = r • ofPi x := rfl
 
@@ -141,6 +159,7 @@ theorem equiv_def : (equiv 𝕜 H).toLinearMap =
     { toFun := toPi, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } := rfl
 
 @[simp] theorem equiv_apply (x : PiTensorHilbert 𝕜 H) : equiv 𝕜 H x = x.toPi := rfl
+
 @[simp] theorem equiv_symm_apply (x : ⨂[𝕜] i, H i) : (equiv 𝕜 H).symm x = ofPi x := rfl
 
 @[simp]
@@ -157,6 +176,7 @@ def tprod (x : ∀ i, H i) : PiTensorHilbert 𝕜 H :=
 theorem tprod_def (x : ∀ i, H i) : tprod 𝕜 x = ofPi (⨂ₜ[𝕜] i, x i) := rfl
 
 @[simp] theorem toPi_tprod (x : ∀ i, H i) : (tprod 𝕜 x).toPi = ⨂ₜ[𝕜] i, x i := rfl
+
 @[simp] theorem ofPi_tprod (x : ∀ i, H i) : ofPi (⨂ₜ[𝕜] i, x i) = tprod 𝕜 x := rfl
 
 /-- A pure tensor vanishes if any coordinate vanishes. -/

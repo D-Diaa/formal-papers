@@ -422,7 +422,9 @@ end MarkovIntervalFamily
 section Witnesses
 
 private def markovWitnessLeft : Fin 2 → ℝ := fun s ↦ if s = 0 then 0 else 2
+
 private def markovWitnessRight : Fin 2 → ℝ := fun s ↦ if s = 0 then 1 else 3
+
 private noncomputable def markovWitnessMap (x : ℝ) : ℝ := 9 / 2 - 3 * |x - 3 / 2|
 
 private lemma continuous_markovWitnessMap : Continuous markovWitnessMap := by

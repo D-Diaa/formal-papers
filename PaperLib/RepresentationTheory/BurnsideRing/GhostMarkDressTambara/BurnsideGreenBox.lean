@@ -46,7 +46,7 @@ universe v u w w₁ w₂ w₃
 
 namespace PaperLib.AlgebraicTopology.GenuineBurnsideTomDieck
 
-/-! ### 1. Mackey Pairings and Day-Convolution Box Product -/
+/-! ### 1. Day-Convolution Box Product and Mackey Pairings -/
 
 section BoxProductSection
 open LinearMap (comp_apply comp_assoc id_apply id_comp comp_id mk₂_apply compl₁₂_apply flip_apply)
@@ -55,19 +55,27 @@ open _root_.AlgebraicTopology.MackeyFunctor (mackeySummand mackeySummand_apply)
 section SubgroupAndMackeyAux
 variable {G : Type u} [Group G]
 private abbrev cSub (g : G) (H : Subgroup G) : Subgroup G := H.map (MulAut.conj g).toMonoidHom
+
 private lemma cSub_one (H : Subgroup G) : cSub (1 : G) H = H := by ext; simp [cSub]
+
 private lemma cSub_self {H : Subgroup G} {h : G} (hh : h ∈ H) : cSub h H = H :=
   Subgroup.conj_smul_eq_self_of_mem hh
+
 private lemma cSub_inf (A B : Subgroup G) (g : G) : cSub g (A ⊓ B) = cSub g A ⊓ cSub g B :=
   Subgroup.map_inf A B _ (MulAut.conj g).injective
+
 private lemma cSub_comp (A : Subgroup G) (g₁ g₂ : G) : cSub g₂ (cSub g₁ A) = cSub (g₂ * g₁) A := by
   rw [cSub, cSub, Subgroup.map_map]; congr 1; ext; simp
+
 private lemma cSub_mul_eq {H K L : Subgroup G} {g₁ g₂ : G} (h₁ : cSub g₁ H = K)
     (h₂ : cSub g₂ K = L) : cSub (g₂ * g₁) H = L := by rw [← h₂, ← h₁, cSub_comp]
+
 private lemma cSub_inv_eq {H K : Subgroup G} {g : G} (h : cSub g H = K) : cSub g⁻¹ K = H := by
   rw [← h, cSub_comp, inv_mul_cancel, cSub_one]
+
 private abbrev mc (H K : Subgroup G) (s : G) :=
   _root_.AlgebraicTopology.map_conj_inf_map_conj_inv_eq H K s
+
 private lemma cSub_mackey_cod {H K : Subgroup G} {s₁ k h : G} (hk : k ∈ K) (hh : h ∈ H) :
     cSub k (K ⊓ cSub s₁ H) = K ⊓ cSub (k * s₁ * h) H := by
   rw [cSub_inf, cSub_self hk, cSub_comp]; congr 1; conv_rhs => rw [← cSub_comp, cSub_self hh]
@@ -101,23 +109,31 @@ section DoubleCosetAux
 variable {G : Type u} [Group G]
 private abbrev dcSub (K H L : Subgroup G) :=
   DoubleCoset.Quotient (K.subgroupOf L : Set L) (H.subgroupOf L : Set L)
+
 private abbrev dcMk (K H L : Subgroup G) (x : L) : dcSub K H L :=
   DoubleCoset.mk (K.subgroupOf L) (H.subgroupOf L) x
+
 private def incl {H K : Subgroup G} (h : H ≤ K) (x : H) : K := ⟨x.1, h x.2⟩
+
 private noncomputable abbrev dcRep {K H L : Subgroup G} (D : dcSub K H L) : L :=
   @Quotient.out _ (DoubleCoset.setoid (K.subgroupOf L : Set L) (H.subgroupOf L : Set L)) D
+
 private lemma dcRep_eq {K H L : Subgroup G} (D : dcSub K H L) : dcMk K H L (dcRep D) = D :=
   @Quotient.out_eq _ (DoubleCoset.setoid (K.subgroupOf L : Set L) (H.subgroupOf L : Set L)) D
+
 private lemma dc_coe_rel {K H L : Subgroup G} {x y : L} (h : dcMk K H L x = dcMk K H L y) :
     ∃ k : L, (k : G) ∈ K ∧ ∃ a : L, (a : G) ∈ H ∧ (y : G) = k * (x : G) * a := by
   obtain ⟨k, hk, a, ha, hr⟩ := DoubleCoset.eq.mp h
   exact ⟨k, hk, a, ha, by simpa [Subgroup.coe_mul, mul_assoc] using congrArg Subtype.val hr⟩
+
 private lemma dc_mk_eq {K H L : Subgroup G} {x y : L} (k a : L) (hk : (k : G) ∈ K)
     (ha : (a : G) ∈ H) (h : (y : G) = k * (x : G) * a) : dcMk K H L x = dcMk K H L y :=
   DoubleCoset.eq.mpr ⟨k, hk, a, ha, Subtype.ext (by simpa [Subgroup.coe_mul, mul_assoc] using h)⟩
+
 private lemma dcRep_eq_rel {K A H : Subgroup G} (D : dcSub K A H) {x : H}
     (hx : dcMk K A H x = D) : ∃ k ∈ K, ∃ a ∈ A, (x : G) = k * (dcRep D : G) * a := by
   obtain ⟨k, hk, a, ha, h⟩ := dc_coe_rel ((dcRep_eq D).trans hx.symm); exact ⟨k.1, hk, a.1, ha, h⟩
+
 private def dcConj {H K L H' K' L' : Subgroup G} (g : G) (hH : cSub g H = H')
     (hK : cSub g K = K') (hL : cSub g L = L') : dcSub K H L ≃ dcSub K' H' L' :=
   let m {A B C A' B' C' : Subgroup G} (e : G) (hA : cSub e A = A') (hB : cSub e B = B')
@@ -132,6 +148,7 @@ private def dcConj {H K L H' K' L' : Subgroup G} (g : G) (hH : cSub g H = H')
   ⟨m g hH hK hL, m g⁻¹ (cSub_inv_eq hH) (cSub_inv_eq hK) (cSub_inv_eq hL),
     fun D ↦ Quotient.inductionOn D fun _ ↦ congrArg (dcMk _ _ _) (Subtype.ext (by group)),
     fun D ↦ Quotient.inductionOn D fun _ ↦ congrArg (dcMk _ _ _) (Subtype.ext (by group))⟩
+
 private def dcMulR {K A A' L : Subgroup G} {g : G} (hg : g ∈ L) (hA : cSub g A = A') :
     dcSub K A L ≃ dcSub K A' L :=
   let m {B B' : Subgroup G} {e : G} (he : e ∈ L) (hB : cSub e B = B') (D : dcSub K B L) :=
@@ -143,6 +160,7 @@ private def dcMulR {K A A' L : Subgroup G} {g : G} (hg : g ∈ L) (hA : cSub g A
   ⟨m hg hA, m (L.inv_mem hg) (cSub_inv_eq hA),
     fun D ↦ Quotient.inductionOn D fun _ ↦ congrArg (dcMk _ _ _) (Subtype.ext (by simp)),
     fun D ↦ Quotient.inductionOn D fun _ ↦ congrArg (dcMk _ _ _) (Subtype.ext (by simp))⟩
+
 private noncomputable def dcFibR {K M N L : Subgroup G} (hML : M ≤ L) (hNM : N ≤ M) :
     (Σ D : dcSub K M L, dcSub (M ⊓ cSub (dcRep D : G)⁻¹ K) N M) ≃ dcSub K N L := by
   refine Equiv.ofBijective (fun ⟨D, E⟩ ↦ dcMk K N L (dcRep D * incl hML (dcRep E)))
@@ -174,6 +192,7 @@ private noncomputable def dcFibR {K M N L : Subgroup G} (hML : M ≤ L) (hNM : N
       (hML haM)) (L.inv_mem (dcRep D).2))
     refine ⟨⟨D, E⟩, dc_mk_eq ⟨_, hkk₁⟩ ⟨n, hML (hNM hn)⟩ (K.mul_mem hk hk₁) hn ?_⟩
     simp only [Subgroup.coe_mul, incl]; rw [hvD, show (m : G) = _ from hvE, ← hk₁_eq]; group
+
 private noncomputable def dcFibL {J K A H : Subgroup G} (hJK : J ≤ K) (hKH : K ≤ H) :
     (Σ E : dcSub K A H, dcSub J (K ⊓ cSub (dcRep E : G) A) K) ≃ dcSub J A H := by
   refine Equiv.ofBijective (fun ⟨E, F⟩ ↦ dcMk J A H (incl hKH (dcRep F) * dcRep E))
@@ -210,21 +229,26 @@ variable [Finite G]
 private noncomputable def dcSum {α : Type*} [AddCommMonoid α] (K H L : Subgroup G)
     (f : dcSub K H L → α) : α :=
   let _ := Fintype.ofFinite (dcSub K H L); ∑ D : dcSub K H L, f D
+
 private lemma dcSum_eq_sum {α : Type*} [AddCommMonoid α] (K H L : Subgroup G)
     [inst : Fintype (dcSub K H L)] (f : dcSub K H L → α) : (∑ D : dcSub K H L, f D) =
       dcSum K H L f := congrArg (fun h ↦ @Finset.sum _ _ _ (@Finset.univ _ h) f)
   (Subsingleton.elim inst _)
+
 private lemma dcSum_congr {α : Type*} [AddCommMonoid α] {K H L : Subgroup G} {f g : dcSub K H L → α}
     (h : ∀ D, f D = g D) : dcSum K H L f = dcSum K H L g := by
   simp only [dcSum]; exact Finset.sum_congr rfl fun D _ ↦ h D
+
 private lemma map_dcSum {α β F : Type*} [AddCommMonoid α] [AddCommMonoid β] [FunLike F α β]
     [AddMonoidHomClass F α β] (φ : F) (K H L : Subgroup G) (f : dcSub K H L → α) :
     φ (dcSum K H L f) = dcSum K H L (fun D ↦ φ (f D)) := by simp only [dcSum, map_sum]
+
 private lemma dcSum_equiv {α : Type*} [AddCommMonoid α] {K H L K' H' L' : Subgroup G}
     (e : dcSub K H L ≃ dcSub K' H' L') (f : dcSub K H L → α) (g : dcSub K' H' L' → α)
     (h : ∀ D, f D = g (e D)) : dcSum K H L f = dcSum K' H' L' g := by
   unfold dcSum; let _ := Fintype.ofFinite (dcSub K H L); let _ := Fintype.ofFinite (dcSub K' H' L')
   exact Fintype.sum_equiv e _ _ h
+
 private lemma dcSum_sigma_equiv {α : Type*} [AddCommMonoid α] {K H L A B C : Subgroup G}
     {K' H' : dcSub K H L → Subgroup G} {L' : Subgroup G}
     (e : (Σ D : dcSub K H L, dcSub (K' D) (H' D) L') ≃ dcSub A B C)
@@ -261,6 +285,7 @@ variable {R : Type v} [CommRing R] {G : Type u} [Group G] [Finite G]
 private abbrev BoxPre (M : MackeyFunctor.{v, u, w₁} R G) (N : MackeyFunctor.{v, u, w₂} R G)
     (H : Subgroup G) :=
   DirectSum {K : Subgroup G // K ≤ H} fun K ↦ M.obj K.1 ⊗[R] N.obj K.1
+
 private scoped instance instAddCommGroupBoxPre (M : MackeyFunctor.{v, u, w₁} R G)
     (N : MackeyFunctor.{v, u, w₂} R G) (H : Subgroup G) : AddCommGroup (BoxPre M N H) :=
   Module.addCommMonoidToAddCommGroup R
@@ -275,6 +300,7 @@ private noncomputable def boxTmulPre {M : MackeyFunctor.{v, u, w₁} R G}
     (fun _ _ _ ↦ by rw [TensorProduct.smul_tmul, TensorProduct.tmul_smul, map_smul])
     (fun _ _ _ ↦ by rw [TensorProduct.tmul_add, map_add])
     (fun _ _ _ ↦ by rw [TensorProduct.tmul_smul, map_smul])
+
 private inductive BoxGen (M : MackeyFunctor.{v, u, w₁} R G) (N : MackeyFunctor.{v, u, w₂} R G)
     (H : Subgroup G) : BoxPre M N H → Prop
   | conj {K K' : Subgroup G} (hKH : K ≤ H) (hK'H : K' ≤ H) {g : G} (hg : g ∈ H)
@@ -284,25 +310,31 @@ private inductive BoxGen (M : MackeyFunctor.{v, u, w₁} R G) (N : MackeyFunctor
       BoxGen M N H (boxTmulPre H hKH (M.tr hJK m) n - boxTmulPre H (hJK.trans hKH) m (N.res hJK n))
   | trR {J K : Subgroup G} (hJK : J ≤ K) (hKH : K ≤ H) (m : M.obj K) (n : N.obj J) :
       BoxGen M N H (boxTmulPre H hKH m (N.tr hJK n) - boxTmulPre H (hJK.trans hKH) (M.res hJK m) n)
+
 private noncomputable def boxRel (M : MackeyFunctor.{v, u, w₁} R G)
     (N : MackeyFunctor.{v, u, w₂} R G) (H : Subgroup G) : Submodule R (BoxPre M N H) :=
   Submodule.span R {x | BoxGen M N H x}
+
 private noncomputable abbrev BoxObj (M : MackeyFunctor.{v, u, w₁} R G)
     (N : MackeyFunctor.{v, u, w₂} R G) (H : Subgroup G) : Type (max u w₁ w₂) :=
   BoxPre M N H ⧸ boxRel M N H
 variable {M : MackeyFunctor.{v, u, w₁} R G} {N : MackeyFunctor.{v, u, w₂} R G}
 private noncomputable def bt (H : Subgroup G) {K : Subgroup G} (hKH : K ≤ H) :
     M.obj K →ₗ[R] N.obj K →ₗ[R] BoxObj M N H := (boxTmulPre H hKH).compr₂ (boxRel M N H).mkQ
+
 private lemma bt_conj {H K K' : Subgroup G} (h₁ : K ≤ H) (h₂ : K' ≤ H) {g : G} (hg : g ∈ H)
     (hK : K.map (MulAut.conj g).toMonoidHom = K') (m : M.obj K) (n : N.obj K) :
     bt H h₂ (M.conj g hK m) (N.conj g hK n) = bt H h₁ m n :=
   (Submodule.Quotient.eq (boxRel M N H)).mpr (Submodule.subset_span (BoxGen.conj h₁ h₂ hg hK m n))
+
 private lemma bt_trL {J K H : Subgroup G} (h₁ : J ≤ K) (h₂ : K ≤ H) (m : M.obj J) (n : N.obj K) :
     bt H h₂ (M.tr h₁ m) n = bt H (h₁.trans h₂) m (N.res h₁ n) :=
   (Submodule.Quotient.eq (boxRel M N H)).mpr (Submodule.subset_span (BoxGen.trL h₁ h₂ m n))
+
 private lemma bt_trR {J K H : Subgroup G} (h₁ : J ≤ K) (h₂ : K ≤ H) (m : M.obj K) (n : N.obj J) :
     bt H h₂ m (N.tr h₁ n) = bt H (h₁.trans h₂) (M.res h₁ m) n :=
   (Submodule.Quotient.eq (boxRel M N H)).mpr (Submodule.subset_span (BoxGen.trR h₁ h₂ m n))
+
 private structure BoxLiftData (M : MackeyFunctor.{v, u, w₁} R G)
     (N : MackeyFunctor.{v, u, w₂} R G) (H : Subgroup G) (Q : Type*) [AddCommMonoid Q]
     [Module R Q] where
@@ -314,6 +346,7 @@ private structure BoxLiftData (M : MackeyFunctor.{v, u, w₁} R G)
     f h₂ (M.tr h₁ m) n = f (h₁.trans h₂) m (N.res h₁ n)
   hR : ∀ {J K : Subgroup G} (h₁ : J ≤ K) (h₂ : K ≤ H) (m : M.obj K) (n : N.obj J),
     f h₂ m (N.tr h₁ n) = f (h₁.trans h₂) (M.res h₁ m) n
+
 private lemma bl_ker {H : Subgroup G} {Q : Type*} [AddCommMonoid Q] [Module R Q]
     (d : BoxLiftData M N H Q) :
     let _ := Module.addCommMonoidToAddCommGroup R (M := Q)
@@ -327,11 +360,13 @@ private lemma bl_ker {H : Subgroup G} {Q : Type*} [AddCommMonoid Q] [Module R Q]
     rw [DirectSum.toModule_lof, DirectSum.toModule_lof, TensorProduct.lift.tmul,
       TensorProduct.lift.tmul, sub_eq_zero]
     first | exact d.hc h₁ h₂ hg hK m n | exact d.hL h₁ h₂ m n | exact d.hR h₁ h₂ m n
+
 private noncomputable def bl {H : Subgroup G} {Q : Type*} [AddCommMonoid Q] [Module R Q]
     (d : BoxLiftData M N H Q) : BoxObj M N H →ₗ[R] Q :=
   let _ := Module.addCommMonoidToAddCommGroup R (M := Q)
   let _ := Classical.decEq {K : Subgroup G // K ≤ H}
   (boxRel M N H).liftQ (DirectSum.toModule R _ Q fun K ↦ TensorProduct.lift (d.f K.2)) (bl_ker d)
+
 private lemma bl_raw {H : Subgroup G} {Q : Type*} [AddCommMonoid Q] [Module R Q]
     (d : BoxLiftData M N H Q) {K : Subgroup G} (hKH : K ≤ H) (m : M.obj K) (n : N.obj K) :
     bl d (bt H hKH m n) = d.f hKH m n := by
@@ -340,6 +375,7 @@ private lemma bl_raw {H : Subgroup G} {Q : Type*} [AddCommMonoid Q] [Module R Q]
   unfold bl; change (boxRel M N H).liftQ _ _ ((boxRel M N H).mkQ _) = _
   rw [Submodule.mkQ_apply, Submodule.liftQ_apply]; dsimp only [boxTmulPre, mk₂_apply]
   rw [DirectSum.toModule_lof, TensorProduct.lift.tmul]
+
 private lemma bext {H : Subgroup G} {Q : Type*} [AddCommMonoid Q] [Module R Q]
     {f g : BoxObj M N H →ₗ[R] Q} (h : ∀ {K : Subgroup G} (hKH : K ≤ H) (m : M.obj K) (n : N.obj K),
       f (bt H hKH m n) = g (bt H hKH m n)) : f = g := by
@@ -351,6 +387,7 @@ private lemma bext {H : Subgroup G} {Q : Type*} [AddCommMonoid Q] [Module R Q]
     | tmul m n => exact h K.2 m n
     | add _ _ h₁ h₂ => simp only [map_add, Submodule.Quotient.mk_add] at h₁ h₂ ⊢; rw [h₁, h₂]
   | add _ _ h₁ h₂ => simp only [Submodule.Quotient.mk_add, map_add, h₁, h₂]
+
 private lemma bt_eq {H K K' : Subgroup G} (hEq : K = K') (h₁ : K ≤ H) (h₂ : K' ≤ H)
     {m : M.obj K} {n : N.obj K} {m' : M.obj K'} {n' : N.obj K'}
     (hm : M.conj 1 ((cSub_one K).trans hEq) m = m')
@@ -363,12 +400,15 @@ section BoxOps
 private lemma lm₂ {A B C : Type*} [AddCommMonoid A] [AddCommMonoid B] [AddCommMonoid C]
     [Module R A] [Module R B] [Module R C] {f g : A →ₗ[R] B →ₗ[R] C} (h : f = g) (a : A) (b : B) :
     f a b = g a b := DFunLike.congr_fun (DFunLike.congr_fun h a) b
+
 private lemma conj_eq (P : MackeyFunctor.{v, u, w} R G) {H K J : Subgroup G}
     {g₁ g₂ g₃ : G} (hg : g₂ * g₁ = g₃) (h₁ : cSub g₁ H = K) (h₂ : cSub g₂ K = J)
     (h₃ : cSub g₃ H = J) (p : P.obj H) : P.conj g₂ h₂ (P.conj g₁ h₁ p) = P.conj g₃ h₃ p := by
   rw [← comp_apply (P.conj g₂ h₂), P.conj_mul g₁ g₂ h₁ h₂ (hg ▸ cSub_mul_eq h₁ h₂)]; subst hg; rfl
+
 private def mkMack (P : MackeyFunctor.{v, u, w} R G) (A K : Subgroup G) (s : G) :
     P.obj A →ₗ[R] P.obj (K ⊓ cSub s A) := (P.conj s (mc A K s)).comp (P.res inf_le_left)
+
 private lemma c1_cr_cr (P : MackeyFunctor.{v, u, w} R G)
     {A D D' E B B' C C' : Subgroup G} {s t g₃ a : G} (ha : a ∈ A) (hg : t * s = g₃ * a)
     (hDA : D ≤ A) (hD'D : D' ≤ D) (hEA : E ≤ A) (h₁ : cSub s D = B) (hD' : cSub s D' = B')
@@ -380,6 +420,7 @@ private lemma c1_cr_cr (P : MackeyFunctor.{v, u, w} R G)
     ← comp_apply (P.res hD'D), P.res_comp,
     conj_conj_res_eq P ha hg (hD'D.trans hDA) hEA hD' h₂ h₃' p]
   exact conj_conj_res_eq P A.one_mem (by group) hEA hEA h₃' hC h₃ p
+
 omit [Finite G] in
 private lemma trL_aux {K J A : Subgroup G} {s t : G} (ht : t ∈ A) (hJA : J ≤ A) :
     cSub s (A ⊓ cSub s⁻¹ K ⊓ cSub t J) = K ⊓ cSub (s * t) J ∧
@@ -388,6 +429,7 @@ private lemma trL_aux {K J A : Subgroup G} {s t : G} (ht : t ∈ A) (hJA : J ≤
   ext; exact ⟨fun ⟨⟨_, hk⟩, hj⟩ ↦ ⟨hk, hj⟩, fun ⟨hk, j, hjJ, hjx⟩ ↦
     ⟨⟨⟨t * j * t⁻¹, A.mul_mem (A.mul_mem ht (hJA hjJ)) (A.inv_mem ht),
       by simpa [MulAut.conj_apply, mul_assoc] using hjx⟩, hk⟩, j, hjJ, hjx⟩⟩
+
 omit [Finite G] in
 private lemma rc_aux {J K A : Subgroup G} {s t : G} (ht : t ∈ K) (hJK : J ≤ K) :
     cSub s (A ⊓ cSub (t * s)⁻¹ J) = K ⊓ cSub s A ⊓ cSub t⁻¹ J ∧
@@ -398,6 +440,7 @@ private lemma rc_aux {J K A : Subgroup G} {s t : G} (ht : t ∈ K) (hJK : J ≤ 
     rw [← hjx]; simpa [MulAut.conj_apply] using K.mul_mem (K.mul_mem (K.inv_mem ht) (hJK hjJ)) ht
   · rw [cSub_inf, cSub_self ht, cSub_comp]; ext; exact ⟨fun ⟨hj, _, ha⟩ ↦ ⟨hj, ha⟩,
       fun ⟨hj, ha⟩ ↦ ⟨hj, hJK hj, ha⟩⟩
+
 private lemma mackey_cr (P : MackeyFunctor.{v, u, w} R G) {K J A : Subgroup G} {s t : G}
     (hI : cSub s (A ⊓ cSub s⁻¹ K ⊓ cSub t J) = K ⊓ cSub (s * t) J)
     (hDE : cSub t (J ⊓ cSub t⁻¹ (A ⊓ cSub s⁻¹ K)) = A ⊓ cSub s⁻¹ K ⊓ cSub t J) (p : P.obj J) :
@@ -405,15 +448,18 @@ private lemma mackey_cr (P : MackeyFunctor.{v, u, w} R G) {K J A : Subgroup G} {
       mkMack P J K (s * t) p := by
   rw [conj_eq P rfl hDE rfl (cSub_mul_eq hDE rfl)]
   exact conj_conj_res_eq P J.one_mem (by group) inf_le_left inf_le_left (cSub_mul_eq hDE rfl) _ _ p
+
 private lemma mkMack_one (P : MackeyFunctor.{v, u, w} R G) {K A : Subgroup G} (p : P.obj A) :
     P.conj 1 ((cSub_one _).trans (congrArg (K ⊓ ·) (cSub_one A))) (mkMack P A K 1 p) =
       P.res inf_le_right p := by
   rw [mkMack, comp_apply, conj_conj_res_eq P A.one_mem (by group) _ inf_le_right _ _ (cSub_one _) p,
     P.conj_one_apply]
+
 private lemma mkMack_dc (P : MackeyFunctor.{v, u, w} R G) {K A : Subgroup G} {s₁ k a : G}
     (hk : k ∈ K) (ha : a ∈ A) (p : P.obj A) :
     P.conj k (cSub_mackey_cod hk ha (s₁ := s₁)) (mkMack P A K s₁ p) = mkMack P A K (k * s₁ * a) p :=
   conj_conj_res_eq P (A.inv_mem ha) (by group) inf_le_left inf_le_left (mc A K s₁) _ _ p
+
 private lemma mkMack_cs (P : MackeyFunctor.{v, u, w} R G) {K A A' : Subgroup G} {g s : G}
     (hA : cSub g A = A') (hcod : K ⊓ cSub (s * g⁻¹) A' = K ⊓ cSub s A)
     (hdom : cSub g (A ⊓ cSub s⁻¹ K) = A' ⊓ cSub (s * g⁻¹)⁻¹ K) (p : P.obj A) :
@@ -424,6 +470,7 @@ private lemma mkMack_cs (P : MackeyFunctor.{v, u, w} R G) {K A A' : Subgroup G} 
     P.res inf_le_left (P.conj g hA (P.res le_rfl p)) by rw [P.res_refl_apply]]
   exact c1_cr_cr P A.one_mem (by group) le_rfl inf_le_left inf_le_left hA hdom inf_le_left
     (mc A' K _) ((cSub_one _).trans hcod) _ p
+
 private lemma mkMack_bcr (P : MackeyFunctor.{v, u, w} R G) {K K' A : Subgroup G} {g s : G}
     (hcod : cSub g (K ⊓ cSub s A) = K' ⊓ cSub (g * s * g⁻¹) (cSub g A))
     (hdom : cSub g (A ⊓ cSub s⁻¹ K) = cSub g A ⊓ cSub (g * s * g⁻¹)⁻¹ K') (p : P.obj A) :
@@ -443,6 +490,7 @@ private lemma mkMack_bcr (P : MackeyFunctor.{v, u, w} R G) {K K' A : Subgroup G}
     ← comp_apply (P.res inf_le_left), P.res_comp,
     conj_congr P (by group : g * s = (g * s * g⁻¹) * g) hgs hgs'']
   exact (conj_conj_res_eq P A.one_mem (by group) inf_le_left inf_le_left hdom _ hgs'' p).symm
+
 private lemma mkMack_rc (P : MackeyFunctor.{v, u, w} R G) {J K A : Subgroup G} {s : G} {t : K}
     (hJK : J ≤ K) (p : P.obj A) :
     P.conj 1 ((cSub_one _).trans (rc_aux (A := A) t.2 hJK (s := s)).2)
@@ -459,19 +507,25 @@ private noncomputable def bSwap (H : Subgroup G) : BoxObj M N H →ₗ[R] BoxObj
   bl ⟨fun {_} hKH ↦ (bt H hKH).flip, fun {_ _} h₁ h₂ {_} hg hK m n ↦ bt_conj (M := N) (N := M)
     h₁ h₂ hg hK n m, fun h₁ h₂ m n ↦ bt_trR (M := N) (N := M) h₁ h₂ n m,
     fun h₁ h₂ m n ↦ bt_trL (M := N) (N := M) h₁ h₂ n m⟩
+
 @[simp] private lemma bSwap_raw {H K : Subgroup G} (hKH : K ≤ H) (m : M.obj K) (n : N.obj K) :
     bSwap M N H (bt H hKH m n) = bt H hKH n m := bl_raw _ hKH m n
+
 private lemma bSwap_inj (H : Subgroup G) : Function.Injective (bSwap M N H) :=
   Function.LeftInverse.injective (DFunLike.congr_fun
     (bext (f := (bSwap N M H).comp (bSwap M N H)) (g := LinearMap.id) fun _ _ _ ↦ by simp))
+
 private noncomputable def bTr {K H : Subgroup G} (hKH : K ≤ H) : BoxObj M N K →ₗ[R] BoxObj M N H :=
   bl ⟨fun {_} hJK ↦ bt H (hJK.trans hKH), fun {_ _} h₁ h₂ {_} hg hJ m n ↦ bt_conj (h₁.trans hKH)
     (h₂.trans hKH) (hKH hg) hJ m n, fun h₁ _ m n ↦ bt_trL h₁ _ m n, fun h₁ _ m n ↦ bt_trR h₁ _ m n⟩
+
 @[simp] private lemma bTr_raw {J K H : Subgroup G} (hJK : J ≤ K) (hKH : K ≤ H) (m : M.obj J)
     (n : N.obj J) : bTr M N hKH (bt K hJK m n) = bt H (hJK.trans hKH) m n := bl_raw _ hJK m n
+
 omit [Finite G] in
 private lemma bcLe {H H' A : Subgroup G} {g : G} (hAH : A ≤ H) (hHH' : cSub g H = H') :
     cSub g A ≤ H' := hHH' ▸ Subgroup.map_mono hAH
+
 private noncomputable def bConj {H H' : Subgroup G} (g : G) (hHH' : cSub g H = H') :
     BoxObj M N H →ₗ[R] BoxObj M N H' :=
   bl ⟨fun {A} hAH ↦ (bt H' (bcLe hAH hHH')).compl₁₂ (M.conj g rfl) (N.conj g rfl),
@@ -494,22 +548,27 @@ private noncomputable def bConj {H H' : Subgroup G} (g : G) (hHH' : cSub g H = H
         M.conj_res g hJA rfl rfl (Subgroup.map_mono hJA), ← comp_apply (N.conj g rfl),
         N.conj_tr g hJA rfl rfl (Subgroup.map_mono hJA)]
       exact bt_trR (Subgroup.map_mono hJA) (bcLe hAH hHH') _ _⟩
+
 @[simp] private lemma bConj_raw {H H' A : Subgroup G} (hAH : A ≤ H) (g : G) (hHH' : cSub g H = H')
     (m : M.obj A) (n : N.obj A) :
     bConj M N g hHH' (bt H hAH m n) = bt H' (bcLe hAH hHH') (M.conj g rfl m) (N.conj g rfl n) :=
   bl_raw _ hAH m n
+
 private noncomputable def brt (K A : Subgroup G) (s : G) :
     M.obj A →ₗ[R] N.obj A →ₗ[R] BoxObj M N K :=
   (bt K (inf_le_left : K ⊓ cSub s A ≤ K)).compl₁₂ (mkMack M A K s) (mkMack N A K s)
+
 private lemma brt_one (K A : Subgroup G) (m : M.obj A) (n : N.obj A) :
     brt M N K A 1 m n = bt K inf_le_left (M.res inf_le_right m) (N.res inf_le_right n) := by
   simp only [brt, compl₁₂_apply]
   exact bt_eq (by rw [cSub_one]) inf_le_left inf_le_left (mkMack_one M m) (mkMack_one N n)
+
 private lemma brt_dc {K A : Subgroup G} {s₁ s₂ k a : G} (hk : k ∈ K) (ha : a ∈ A)
     (hs : s₂ = k * s₁ * a) : brt M N K A s₂ = brt M N K A s₁ := by
   subst hs; refine LinearMap.ext₂ fun m n ↦ ?_; simp only [brt, compl₁₂_apply]
   rw [← bt_conj inf_le_left inf_le_left hk (cSub_mackey_cod hk ha (s₁ := s₁)) _ _,
     mkMack_dc M hk ha m, mkMack_dc N hk ha n]
+
 private noncomputable def brs {K H A : Subgroup G} (_ : K ≤ H) (_ : A ≤ H) :
     M.obj A →ₗ[R] N.obj A →ₗ[R] BoxObj M N K :=
   LinearMap.mk₂ R (fun m n ↦ dcSum K A H fun D ↦ brt M N K A (dcRep D : G) m n)
@@ -517,6 +576,7 @@ private noncomputable def brs {K H A : Subgroup G} (_ : K ≤ H) (_ : A ≤ H) :
     (fun _ _ _ ↦ by simp only [dcSum, map_smul, LinearMap.smul_apply, Finset.smul_sum])
     (fun _ _ _ ↦ by simp only [dcSum, map_add, Finset.sum_add_distrib])
     (fun _ _ _ ↦ by simp only [dcSum, map_smul, Finset.smul_sum])
+
 private lemma brs_one {K H A : Subgroup G} (hKH : K ≤ H) (hAH : A ≤ H)
     (huniq : ∀ D : dcSub K A H, D = dcMk K A H 1) (m : M.obj A) (n : N.obj A) :
     brs M N hKH hAH m n = bt K inf_le_left (M.res inf_le_right m) (N.res inf_le_right n) := by
@@ -529,10 +589,12 @@ private lemma brs_one {K H A : Subgroup G} (hKH : K ≤ H) (hAH : A ≤ H)
   have h1 : (dcRep (dcMk K A H 1) : G) = (k : G)⁻¹ * 1 * (a : G)⁻¹ := by
     simp only [Subgroup.coe_one] at hrel; rw [hrel]; group
   rw [lm₂ (brt_dc M N (K.inv_mem hk) (A.inv_mem ha) h1) m n, brt_one]
+
 private lemma bSwap_brs {K H A : Subgroup G} (hKH : K ≤ H) (hAH : A ≤ H)
     (m : M.obj A) (n : N.obj A) : bSwap M N K (brs M N hKH hAH m n) = brs N M hKH hAH n m := by
   change bSwap M N K (dcSum K A H _) = _; rw [map_dcSum]
   exact dcSum_congr fun D ↦ bSwap_raw M N inf_le_left _ _
+
 private lemma brs_trL_step {K J A : Subgroup G} (hJA : J ≤ A) {s t : G} (ht : t ∈ A)
     (m : M.obj J) (n : N.obj A) :
     bt K inf_le_left (M.conj s (mc A K s) (M.mackeySummand J _ t m))
@@ -549,6 +611,7 @@ private lemma brs_trL_step {K J A : Subgroup G} (hJA : J ≤ A) {s t : G} (ht : 
     N.conj_mul s 1 _ _ (cSub_mul_eq hI_eq (cSub_one _)), mkMack, comp_apply,
     ← comp_apply (N.res _), N.res_comp, ← comp_apply (N.res _), N.res_comp]
   exact conj_res_eq_of_mul_right N (A.inv_mem ht) (by group) _ _ _ _ n
+
 private lemma brs_trL {K H J A : Subgroup G} (hKH : K ≤ H) (hJA : J ≤ A) (hAH : A ≤ H)
     (m : M.obj J) (n : N.obj A) :
     brs M N hKH hAH (M.tr hJA m) n = brs M N hKH (hJA.trans hAH) m (N.res hJA n) := by
@@ -567,10 +630,12 @@ private lemma brs_trL {K H J A : Subgroup G} (hKH : K ≤ H) (hJA : J ≤ A) (hA
     exact dcSum_congr fun E ↦ brs_trL_step M N hJA (dcRep E).2 m n
   · obtain ⟨k, hk, j, hj, hrel⟩ := dcRep_eq_rel (dcFibR hAH hJA ⟨D, E⟩) rfl
     exact lm₂ (brt_dc M N hk hj hrel) m (N.res hJA n)
+
 private lemma brs_trR {K H J A : Subgroup G} (hKH : K ≤ H) (hJA : J ≤ A) (hAH : A ≤ H)
     (m : M.obj A) (n : N.obj J) :
     brs M N hKH hAH m (N.tr hJA n) = brs M N hKH (hJA.trans hAH) (M.res hJA m) n := by
   apply bSwap_inj M N K; rw [bSwap_brs, bSwap_brs, brs_trL N M hKH hJA hAH n m]
+
 private lemma brs_conj {K H A A' : Subgroup G} (hKH : K ≤ H) (hAH : A ≤ H) (hA'H : A' ≤ H) {g : G}
     (hg : g ∈ H) (hA : cSub g A = A') (m : M.obj A) (n : N.obj A) :
     brs M N hKH hA'H (M.conj g hA m) (N.conj g hA n) = brs M N hKH hAH m n := by
@@ -585,11 +650,14 @@ private lemma brs_conj {K H A A' : Subgroup G} (hKH : K ≤ H) (hAH : A ≤ H) (
   simp only [brt, compl₁₂_apply]
   exact (bt_eq hcod inf_le_left inf_le_left (mkMack_cs M hA hcod hdom m)
     (mkMack_cs N hA hcod hdom n)).symm
+
 private noncomputable def bRes {K H : Subgroup G} (hKH : K ≤ H) : BoxObj M N H →ₗ[R] BoxObj M N K :=
   bl ⟨brs M N hKH, fun {_ _} h₁ h₂ {_} hg h m n ↦ brs_conj M N hKH h₁ h₂ hg h m n,
     fun h₁ h₂ m n ↦ brs_trL M N hKH h₁ h₂ m n, fun h₁ h₂ m n ↦ brs_trR M N hKH h₁ h₂ m n⟩
+
 @[simp] private lemma bRes_raw {K H A : Subgroup G} (hKH : K ≤ H) (hAH : A ≤ H) (m : M.obj A)
     (n : N.obj A) : bRes M N hKH (bt H hAH m n) = brs M N hKH hAH m n := bl_raw _ hAH m n
+
 private lemma box_res_refl (H : Subgroup G) : bRes M N (le_rfl : H ≤ H) = LinearMap.id := by
   refine bext fun {A} hAH m n ↦ ?_
   rw [bRes_raw, id_apply, brs_one M N le_rfl hAH
@@ -600,6 +668,7 @@ private lemma box_res_refl (H : Subgroup G) : bRes M N (le_rfl : H ≤ H) = Line
       M.conj_one_apply, M.res_refl_apply])
     (by rw [conj_res_eq_of_mul_right N A.one_mem (by group) inf_le_right le_rfl _ (cSub_one _) n,
       N.conj_one_apply, N.res_refl_apply])
+
 private lemma box_res_comp {J K H : Subgroup G} (hJK : J ≤ K) (hKH : K ≤ H) :
     (bRes M N hJK).comp (bRes M N hKH) = bRes M N (hJK.trans hKH) := by
   refine bext fun {A} hAH m n ↦ ?_; rw [comp_apply, bRes_raw, bRes_raw]
@@ -612,6 +681,7 @@ private lemma box_res_comp {J K H : Subgroup G} (hJK : J ≤ K) (hKH : K ≤ H) 
       (mkMack_rc M hJK m) (mkMack_rc N hJK n)
   · obtain ⟨j, hj, a, ha, hs⟩ := dcRep_eq_rel (dcFibL hJK hKH ⟨E, F⟩) rfl
     exact lm₂ (brt_dc M N hj ha hs) m n
+
 private lemma box_conj_res {K H K' H' : Subgroup G} (g : G) (hKH : K ≤ H) (hK : cSub g K = K')
     (hH : cSub g H = H') (hK'H' : K' ≤ H') :
     (bConj M N g hK).comp (bRes M N hKH) = (bRes M N hK'H').comp (bConj M N g hH) := by
@@ -627,6 +697,7 @@ private lemma box_conj_res {K H K' H' : Subgroup G} (g : G) (hKH : K ≤ H) (hK 
     rw [cSub_inf, cSub_comp, ← hK, cSub_comp]; exact congrArg (cSub g A ⊓ cSub · K) (by group)
   simp only [brt, compl₁₂_apply, bConj_raw]
   exact bt_eq hcod _ inf_le_left (mkMack_bcr M hcod hdom m) (mkMack_bcr N hcod hdom n)
+
 private lemma box_mackey {H K L : Subgroup G} (hHL : H ≤ L) (hKL : K ≤ L) [Fintype (dcSub K H L)] :
     (bRes M N hKL).comp (bTr M N hHL) = ∑ D : dcSub K H L,
       (bTr M N (inf_le_left : K ⊓ cSub ((Quotient.out D : L) : G) H ≤ K)).comp
@@ -651,7 +722,8 @@ private lemma box_mackey {H K L : Subgroup G} (hHL : H ≤ L) (hKL : K ≤ L) [F
       (mackey_cr M hI_eq hDE m) (mackey_cr N hI_eq hDE n)).symm
 end BoxOps
 
-/-- Day-convolution box product `M □ N` of two Dress–Green Mackey functors. -/
+/-- Day-convolution box product `M □ N` of two Dress–Green Mackey functors over a commutative
+ring `R`. -/
 noncomputable def boxProduct (M : MackeyFunctor.{v, u, w₁} R G)
     (N : MackeyFunctor.{v, u, w₂} R G) : MackeyFunctor.{v, u, max u w₁ w₂} R G where
   obj := BoxObj M N; addCommMonoid _ := inferInstance; module _ := inferInstance

@@ -1182,7 +1182,9 @@ end LatticeTheory
 section Witness
 
 private abbrev stdFT := sympFourierSeries stdLattice2 sympRot2 sympRot2_skew
+
 private abbrev stdChar := latticeDualChar stdLattice2 sympRot2 sympRot2_skew
+
 private abbrev stdMeas := dualTorusMeasure stdLattice2 sympRot2
 
 private theorem coeFn_stdFT_smul_single (a : ℂ) (v : stdLattice2) :

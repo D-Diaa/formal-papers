@@ -40,6 +40,7 @@ private lemma directSum_separatingLeft_iff (B₁ : LinearMap.BilinForm R V)
       fun w hw ↦ congrArg Prod.snd (h (0, w) fun q ↦ by simp [hw q.2])⟩,
     fun ⟨h₁, h₂⟩ ⟨v, w⟩ hp ↦ Prod.ext (h₁ v fun v' ↦ by simpa using hp (v', 0))
       (h₂ w fun w' ↦ by simpa using hp (0, w'))⟩
+
 private lemma directSum_nondegenerate_iff (B₁ : LinearMap.BilinForm R V)
     (B₂ : LinearMap.BilinForm R H) :
     (B₁.comp (LinearMap.fst R V H) (LinearMap.fst R V H) +
@@ -50,6 +51,7 @@ private lemma directSum_nondegenerate_iff (B₁ : LinearMap.BilinForm R V)
       ⟨hL.2, fun w hw ↦ congrArg Prod.snd (h.2 (0, w) fun p ↦ by simp [hw p.2])⟩⟩,
     fun ⟨h₁, h₂⟩ ↦ ⟨(directSum_separatingLeft_iff B₁ B₂).mpr ⟨h₁.1, h₂.1⟩, fun q hq ↦ Prod.ext
       (h₁.2 q.1 fun v ↦ by simpa using hq (v, 0)) (h₂.2 q.2 fun w ↦ by simpa using hq (0, w))⟩⟩
+
 private lemma separatingLeft_congr_iff {V' : Type*} [AddCommGroup V'] [Module R V']
     (e : V ≃ₗ[R] V') (B : LinearMap.BilinForm R V) :
     (LinearMap.BilinForm.congr e B).SeparatingLeft ↔ B.SeparatingLeft :=
@@ -57,6 +59,7 @@ private lemma separatingLeft_congr_iff {V' : Type*} [AddCommGroup V'] [Module R 
       simpa [LinearMap.BilinForm.congr_apply] using hx (e.symm y)).trans (map_zero e).symm,
     fun h x hx ↦ e.symm.injective <| (h (e.symm x) fun y ↦ by
       simpa [LinearMap.BilinForm.congr_apply] using hx (e y)).trans (map_zero e.symm).symm⟩
+
 private lemma nondegenerate_congr_iff {V' : Type*} [AddCommGroup V'] [Module R V']
     (e : V ≃ₗ[R] V') (B : LinearMap.BilinForm R V) :
     (LinearMap.BilinForm.congr e B).Nondegenerate ↔ B.Nondegenerate :=
@@ -69,50 +72,68 @@ variable {R H L : Type*} [CommRing R] [AddCommGroup H] [Module R H] [AddCommGrou
   (Θ : H →ₗ[R] H →ₗ[R] L)
 /-- The scalar bilinear pairing $\langle u, \Theta \rangle(x, y) = u(\Theta(x, y))$. -/
 def curvaturePairing (u : Module.Dual R L) : LinearMap.BilinForm R H := Θ.compr₂ u
+
 theorem curvaturePairing_def (u : Module.Dual R L) : curvaturePairing Θ u = Θ.compr₂ u := rfl
+
 @[simp, grind =] theorem curvaturePairing_apply (u : Module.Dual R L) (x y : H) :
     curvaturePairing Θ u x y = u (Θ x y) := rfl
+
 @[simp] theorem curvaturePairing_zero : curvaturePairing Θ (0 : Module.Dual R L) = 0 :=
   LinearMap.ext₂ fun _ _ ↦ by simp
+
 @[simp] theorem curvaturePairing_add (u v : Module.Dual R L) :
     curvaturePairing Θ (u + v) = curvaturePairing Θ u + curvaturePairing Θ v :=
   LinearMap.ext₂ fun _ _ ↦ by simp
+
 @[simp] theorem curvaturePairing_neg (u : Module.Dual R L) :
     curvaturePairing Θ (-u) = -curvaturePairing Θ u := LinearMap.ext₂ fun _ _ ↦ by simp
+
 @[simp] theorem curvaturePairing_sub (u v : Module.Dual R L) :
     curvaturePairing Θ (u - v) = curvaturePairing Θ u - curvaturePairing Θ v :=
   LinearMap.ext₂ fun _ _ ↦ by simp
+
 @[simp] theorem curvaturePairing_smul (c : R) (u : Module.Dual R L) :
     curvaturePairing Θ (c • u) = c • curvaturePairing Θ u := LinearMap.ext₂ fun _ _ ↦ by simp
+
 /-- The `R`-linear map $u \mapsto \langle u, \Theta \rangle$. -/
 def curvaturePairingHom : Module.Dual R L →ₗ[R] LinearMap.BilinForm R H :=
   ⟨⟨curvaturePairing Θ, curvaturePairing_add Θ⟩, curvaturePairing_smul Θ⟩
+
 @[simp, grind =] theorem curvaturePairingHom_apply (u : Module.Dual R L) :
     curvaturePairingHom Θ u = curvaturePairing Θ u := rfl
+
 /-- When $\Theta$ vanishes on the diagonal, every curvature pairing is alternating. -/
 theorem isAlt_curvaturePairing {Θ : H →ₗ[R] H →ₗ[R] L} (hΘ : ∀ x, Θ x x = 0)
     (u : Module.Dual R L) : (curvaturePairing Θ u).IsAlt :=
   fun x ↦ by rw [curvaturePairing_apply, hΘ x, map_zero]
+
 /-- When $\Theta$ is skew-symmetric, every curvature pairing is skew-symmetric. -/
 theorem curvaturePairing_skew {Θ : H →ₗ[R] H →ₗ[R] L} (hΘ : ∀ x y, Θ x y = -Θ y x)
     (u : Module.Dual R L) (x y : H) : curvaturePairing Θ u x y = -curvaturePairing Θ u y x := by
   rw [curvaturePairing_apply, hΘ x y, map_neg, curvaturePairing_apply]
+
 /-- A covector $u \in L^*$ is *fat* for $\Theta$ if $\langle u, \Theta \rangle$ is nondegenerate. -/
 def IsFatCovector (u : Module.Dual R L) : Prop := (curvaturePairing Θ u).Nondegenerate
+
 theorem isFatCovector_iff (u : Module.Dual R L) :
     IsFatCovector Θ u ↔ (curvaturePairing Θ u).Nondegenerate := Iff.rfl
+
 theorem IsFatCovector.separatingLeft {Θ : H →ₗ[R] H →ₗ[R] L} {u : Module.Dual R L}
     (h : IsFatCovector Θ u) : (curvaturePairing Θ u).SeparatingLeft := h.1
+
 /-- For alternating $\Theta$, fatness is equivalent to left-separation. -/
 theorem isFatCovector_iff_separatingLeft {Θ : H →ₗ[R] H →ₗ[R] L} (hΘ : ∀ x, Θ x x = 0)
     (u : Module.Dual R L) : IsFatCovector Θ u ↔ (curvaturePairing Θ u).SeparatingLeft :=
   (isAlt_curvaturePairing hΘ u).isRefl.nondegenerate_iff_separatingLeft
+
 /-- The zero covector is never fat on a nontrivial horizontal space. -/
 @[simp] theorem not_isFatCovector_zero [Nontrivial H] : ¬ IsFatCovector Θ (0 : Module.Dual R L) :=
   fun h ↦ let ⟨x, hx⟩ := exists_ne (0 : H); hx (h.separatingLeft x fun y ↦ by simp)
+
 /-- Every fat covector on a nontrivial horizontal space is nonzero. -/
 theorem IsFatCovector.ne_zero [Nontrivial H] {Θ : H →ₗ[R] H →ₗ[R] L} {u : Module.Dual R L}
     (h : IsFatCovector Θ u) : u ≠ 0 := fun hu ↦ not_isFatCovector_zero Θ (hu ▸ h)
+
 /-- Scaling a covector by a unit of $R$ preserves and reflects fatness. -/
 theorem isFatCovector_smul_of_isUnit {c : R} (hc : IsUnit c) (u : Module.Dual R L) :
     IsFatCovector Θ (c • u) ↔ IsFatCovector Θ u := by
@@ -122,14 +143,18 @@ theorem isFatCovector_smul_of_isUnit {c : R} (hc : IsUnit c) (u : Module.Dual R 
   exact ⟨fun h ↦ ⟨fun x hx ↦ h.1 x fun y ↦ by simp [hx y], fun y hy ↦ h.2 y fun x ↦ by simp [hy x]⟩,
     fun h ↦ ⟨fun x hx ↦ h.1 x fun y ↦ hm _ (by simpa using hx y),
       fun y hy ↦ h.2 y fun x ↦ hm _ (by simpa using hy x)⟩⟩
+
 /-- Negating a covector preserves and reflects fatness. -/
 @[simp] theorem isFatCovector_neg (u : Module.Dual R L) :
     IsFatCovector Θ (-u) ↔ IsFatCovector Θ u := by
   simpa using isFatCovector_smul_of_isUnit Θ isUnit_one.neg u
+
 /-- A subset $S \subseteq L^*$ is a *fat covector set* if every $u \in S$ is fat for $\Theta$. -/
 def IsFatCovectorSet (S : Set (Module.Dual R L)) : Prop := ∀ u ∈ S, IsFatCovector Θ u
+
 theorem isFatCovectorSet_iff (S : Set (Module.Dual R L)) :
     IsFatCovectorSet Θ S ↔ ∀ u ∈ S, IsFatCovector Θ u := Iff.rfl
+
 /-- Fatness is transported across linear equivalences intertwining two curvature maps. -/
 theorem isFatCovector_transport_iff {H' L' : Type*} [AddCommGroup H'] [Module R H']
     [AddCommGroup L'] [Module R L'] {Θ : H →ₗ[R] H →ₗ[R] L} {Θ' : H' →ₗ[R] H' →ₗ[R] L'}
@@ -143,23 +168,31 @@ section CoadjointAction
 variable {G : Type*} [Group G] (rep : G →* (L ≃ₗ[R] L))
 /-- The left dual (coadjoint) action $(g \cdot u)(v) = u(\mathrm{rep}(g)^{-1} v)$. -/
 def coadjointAct (g : G) (u : Module.Dual R L) : Module.Dual R L := u.comp (rep g).symm.toLinearMap
+
 theorem coadjointAct_def (g : G) (u : Module.Dual R L) :
     coadjointAct rep g u = u.comp (rep g).symm.toLinearMap := rfl
+
 @[simp, grind =] theorem coadjointAct_apply (g : G) (u : Module.Dual R L) (v : L) :
     coadjointAct rep g u v = u ((rep g).symm v) := rfl
+
 @[simp] theorem coadjointAct_one (u : Module.Dual R L) : coadjointAct rep 1 u = u := by
   ext v; simp [LinearEquiv.one_eq_refl]
+
 @[simp] theorem coadjointAct_mul (g₁ g₂ : G) (u : Module.Dual R L) :
     coadjointAct rep (g₁ * g₂) u = coadjointAct rep g₁ (coadjointAct rep g₂ u) := by
   ext v; simp [LinearEquiv.mul_eq_trans]
+
 @[simp] theorem coadjointAct_inv_coadjointAct (g : G) (u : Module.Dual R L) :
     coadjointAct rep g⁻¹ (coadjointAct rep g u) = u := by
   rw [← coadjointAct_mul, inv_mul_cancel, coadjointAct_one]
+
 /-- The coadjoint orbit of $u \in L^*$ under `coadjointAct rep`. -/
 def coadjointOrbit (u : Module.Dual R L) : Set (Module.Dual R L) :=
   Set.range fun g ↦ coadjointAct rep g u
+
 theorem mem_coadjointOrbit_iff {rep : G →* (L ≃ₗ[R] L)} {u v : Module.Dual R L} :
     v ∈ coadjointOrbit rep u ↔ ∃ g : G, coadjointAct rep g u = v := Iff.rfl
+
 /-- Principal-bundle fiber equivariance across a fiber isomorphism $\alpha \colon H \simeq H'$. -/
 theorem isFatCovector_fiber_equivariant_iff {H' : Type*} [AddCommGroup H'] [Module R H']
     {Θ₁ : H →ₗ[R] H →ₗ[R] L} {Θ₂ : H' →ₗ[R] H' →ₗ[R] L} {g : G} (α : H ≃ₗ[R] H')
@@ -167,11 +200,13 @@ theorem isFatCovector_fiber_equivariant_iff {H' : Type*} [AddCommGroup H'] [Modu
     IsFatCovector Θ₂ (coadjointAct rep g u) ↔ IsFatCovector Θ₁ u := by
   have ht := isFatCovector_transport_iff α (rep g) hα (coadjointAct rep g u)
   rwa [show (coadjointAct rep g u).comp (rep g).toLinearMap = u by ext v; simp] at ht
+
 /-- Fatness is invariant under coadjoint action when intertwined by an automorphism of $H$. -/
 theorem isFatCovector_coadjointAct_iff {Θ : H →ₗ[R] H →ₗ[R] L} {g : G} (α : H ≃ₗ[R] H)
     (hα : ∀ x y, Θ (α x) (α y) = rep g (Θ x y)) (u : Module.Dual R L) :
     IsFatCovector Θ (coadjointAct rep g u) ↔ IsFatCovector Θ u :=
   isFatCovector_fiber_equivariant_iff rep α hα u
+
 /-- **Orbit invariance of fatness**: the coadjoint orbit through $u$ is fat iff $u$ is fat. -/
 theorem isFatCovectorSet_coadjointOrbit_iff {Θ : H →ₗ[R] H →ₗ[R] L}
     (heq : ∀ g : G, ∃ α : H ≃ₗ[R] H, ∀ x y, Θ (α x) (α y) = rep g (Θ x y))
@@ -185,6 +220,7 @@ variable {K H L : Type*} [Field K] [AddCommGroup H] [Module K H] [AddCommGroup L
 /-- Over a field, nonzero scalar multiplication preserves and reflects fatness. -/
 theorem isFatCovector_smul (Θ : H →ₗ[K] H →ₗ[K] L) {c : K} (hc : c ≠ 0) (u : Module.Dual K L) :
     IsFatCovector Θ (c • u) ↔ IsFatCovector Θ u := isFatCovector_smul_of_isUnit Θ hc.isUnit u
+
 /-- On finite-dimensional $H$ over a field, fatness coincides with left-separation. -/
 theorem isFatCovector_iff_separatingLeft_of_finiteDimensional [FiniteDimensional K H]
     (Θ : H →ₗ[K] H →ₗ[K] L) (u : Module.Dual K L) :
@@ -197,16 +233,20 @@ variable {H L : Type*} [AddCommGroup H] [Module ℝ H] [AddCommGroup L] [Module 
 /-- The symplectic form on $H$ determined by an alternating curvature $\Theta$ and fat $u$. -/
 def curvatureSymplecticForm (hΘ : ∀ x, Θ x x = 0) (u : Module.Dual ℝ L) (hu : IsFatCovector Θ u) :
     SymplecticForm H := ⟨curvaturePairing Θ u, isAlt_curvaturePairing hΘ u, hu⟩
+
 @[simp] theorem curvatureSymplecticForm_toBilinForm (hΘ : ∀ x, Θ x x = 0) (u : Module.Dual ℝ L)
     (hu : IsFatCovector Θ u) :
     (curvatureSymplecticForm Θ hΘ u hu).toBilinForm = curvaturePairing Θ u := rfl
+
 @[simp, grind =] theorem curvatureSymplecticForm_apply (hΘ : ∀ x, Θ x x = 0) (u : Module.Dual ℝ L)
     (hu : IsFatCovector Θ u) (x y : H) : curvatureSymplecticForm Θ hΘ u hu x y = u (Θ x y) := rfl
+
 /-- **Openness of the fat locus for continuous families** on finite-dimensional $H$. -/
 theorem isOpen_setOf_isFatCovector_of_continuous [FiniteDimensional ℝ H]
     {X : Type*} [TopologicalSpace X] (u : X → Module.Dual ℝ L)
     (hu : ∀ v w : H, Continuous fun x ↦ u x (Θ v w)) : IsOpen {x : X | IsFatCovector Θ (u x)} :=
   TauCeti.isOpen_setOf_nondegenerate (B := fun x ↦ curvaturePairing Θ (u x)) hu
+
 /-- **Openness of the fat cone in `StrongDual ℝ L'`**. -/
 theorem isOpen_setOf_isFatCovector_strongDual [FiniteDimensional ℝ H]
     {L' : Type*} [NormedAddCommGroup L'] [NormedSpace ℝ L'] (Θ' : H →ₗ[ℝ] H →ₗ[ℝ] L') :
@@ -224,29 +264,36 @@ variable {R V H L : Type*} [CommRing R] [AddCommGroup V] [Module R V] [AddCommGr
 def sternbergCouplingForm : LinearMap.BilinForm R (V × H) :=
   ωV.comp (LinearMap.fst R V H) (LinearMap.fst R V H) +
     (curvaturePairing Θ u).comp (LinearMap.snd R V H) (LinearMap.snd R V H)
+
 theorem sternbergCouplingForm_def : sternbergCouplingForm ωV Θ u =
     ωV.comp (LinearMap.fst R V H) (LinearMap.fst R V H) +
       (curvaturePairing Θ u).comp (LinearMap.snd R V H) (LinearMap.snd R V H) := rfl
+
 @[simp, grind =] theorem sternbergCouplingForm_apply (p q : V × H) :
     sternbergCouplingForm ωV Θ u p q = ωV p.1 q.1 + u (Θ p.2 q.2) := rfl
+
 /-- `sternbergCouplingForm` is alternating iff both summands are alternating. -/
 theorem isAlt_sternbergCouplingForm_iff :
     (sternbergCouplingForm ωV Θ u).IsAlt ↔ ωV.IsAlt ∧ (curvaturePairing Θ u).IsAlt :=
   ⟨fun h ↦ ⟨fun v ↦ by simpa using h (v, 0), fun w ↦ by simpa using h (0, w)⟩,
     fun ⟨hV, hH⟩ ⟨v, w⟩ ↦ by rw [sternbergCouplingForm_apply, hV v]; simpa using hH w⟩
+
 /-- `sternbergCouplingForm` is left-separating iff both summands are left-separating. -/
 theorem separatingLeft_sternbergCouplingForm_iff :
     (sternbergCouplingForm ωV Θ u).SeparatingLeft ↔
       ωV.SeparatingLeft ∧ (curvaturePairing Θ u).SeparatingLeft :=
   directSum_separatingLeft_iff ωV (curvaturePairing Θ u)
+
 /-- `sternbergCouplingForm` is nondegenerate iff $\omega_V$ is nondegenerate and $u$ is fat. -/
 theorem nondegenerate_sternbergCouplingForm_iff :
     (sternbergCouplingForm ωV Θ u).Nondegenerate ↔ ωV.Nondegenerate ∧ IsFatCovector Θ u :=
   directSum_nondegenerate_iff ωV (curvaturePairing Θ u)
+
 /-- When $\omega_V$ is nondegenerate, `sternbergCouplingForm` is nondegenerate iff $u$ is fat. -/
 theorem nondegenerate_sternbergCouplingForm_iff_isFatCovector {ωV : LinearMap.BilinForm R V}
     (hV : ωV.Nondegenerate) : (sternbergCouplingForm ωV Θ u).Nondegenerate ↔ IsFatCovector Θ u := by
   rw [nondegenerate_sternbergCouplingForm_iff, and_iff_right hV]
+
 /-- Negating the covector preserves nondegeneracy of `sternbergCouplingForm`. -/
 @[simp] theorem nondegenerate_sternbergCouplingForm_neg_iff :
     (sternbergCouplingForm ωV Θ (-u)).Nondegenerate ↔
@@ -259,14 +306,18 @@ variable {V H L : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup H] [Modul
   (hΘ : ∀ x, Θ x x = 0) (u : Module.Dual ℝ L) (hu : IsFatCovector Θ u)
 /-- The Sternberg--Weinstein symplectic form $\omega_V \oplus \langle u, \Theta \rangle$. -/
 def sternbergSymplecticForm : SymplecticForm (V × H) := ωV.prod (curvatureSymplecticForm Θ hΘ u hu)
+
 @[simp, grind =] theorem sternbergSymplecticForm_apply (p q : V × H) :
     sternbergSymplecticForm ωV Θ hΘ u hu p q = ωV p.1 q.1 + u (Θ p.2 q.2) := rfl
+
 theorem sternbergSymplecticForm_toBilinForm :
     (sternbergSymplecticForm ωV Θ hΘ u hu).toBilinForm =
       sternbergCouplingForm ωV.toBilinForm Θ u := rfl
+
 /-- The negative-sign Sternberg--Weinstein symplectic form via `SymplecticForm.twistedProd`. -/
 def sternbergSymplecticFormNeg : SymplecticForm (V × H) :=
   ωV.twistedProd (curvatureSymplecticForm Θ hΘ u hu)
+
 @[simp, grind =] theorem sternbergSymplecticFormNeg_apply (p q : V × H) :
     sternbergSymplecticFormNeg ωV Θ hΘ u hu p q = ωV p.1 q.1 - u (Θ p.2 q.2) :=
   SymplecticForm.twistedProd_apply ωV (curvatureSymplecticForm Θ hΘ u hu) p q
@@ -281,17 +332,20 @@ theorem integral_momentShift_curvaturePairing (h₁ h₂ : H)
     (∫ m, (μ m + ξ) (Θ h₁ h₂) ∂ν) = (∫ m, μ m (Θ h₁ h₂) ∂ν) + ν.real Set.univ * ξ (Θ h₁ h₂) := by
   simp_rw [LinearMap.add_apply]
   rw [integral_add hμ (integrable_const _), integral_const, smul_eq_mul]
+
 /-- **Top-power binomial coefficient shift formula** corresponding to $\pi_!(\Omega^{n+1})$. -/
 theorem mul_integral_momentShift_curvaturePairing (n : ℕ) (h₁ h₂ : H)
     (hμ : Integrable (fun m ↦ μ m (Θ h₁ h₂)) ν) :
     (n + 1 : ℝ) * (∫ m, (μ m + ξ) (Θ h₁ h₂) ∂ν) =
       (n + 1 : ℝ) * (∫ m, μ m (Θ h₁ h₂) ∂ν) + (n + 1 : ℝ) * ν.real Set.univ * ξ (Θ h₁ h₂) := by
   rw [integral_momentShift_curvaturePairing ν Θ μ ξ h₁ h₂ hμ]; ring
+
 /-- Mean-zero normalization is preserved under shift $\xi$ iff $\nu(M)=0$ or $\xi(\Theta)=0$. -/
 theorem integral_momentShift_eq_zero_iff (h₁ h₂ : H) (hμ : Integrable (fun m ↦ μ m (Θ h₁ h₂)) ν)
     (h0 : (∫ m, μ m (Θ h₁ h₂) ∂ν) = 0) :
     (∫ m, (μ m + ξ) (Θ h₁ h₂) ∂ν) = 0 ↔ ν.real Set.univ = 0 ∨ ξ (Θ h₁ h₂) = 0 := by
   rw [integral_momentShift_curvaturePairing ν Θ μ ξ h₁ h₂ hμ, h0, zero_add, mul_eq_zero]
+
 /-- Shifting a mean-zero moment map by a fat covector over a positive finite measure gives a
 strictly nonzero fiber average and top-power coefficient. -/
 theorem exists_integral_momentShift_ne_zero_of_isFatCovector [Nontrivial H]
@@ -321,15 +375,18 @@ def thurstonForm : LinearMap.BilinForm ℝ (V × H) :=
     τHV.compl₁₂ (LinearMap.fst ℝ V H) (LinearMap.snd ℝ V H) -
     τHV.flip.compl₁₂ (LinearMap.snd ℝ V H) (LinearMap.fst ℝ V H) +
     (τH + K • ωB).comp (LinearMap.snd ℝ V H) (LinearMap.snd ℝ V H)
+
 theorem thurstonForm_def : thurstonForm τV τHV τH ωB K =
     τV.comp (LinearMap.fst ℝ V H) (LinearMap.fst ℝ V H) +
       τHV.compl₁₂ (LinearMap.fst ℝ V H) (LinearMap.snd ℝ V H) -
       τHV.flip.compl₁₂ (LinearMap.snd ℝ V H) (LinearMap.fst ℝ V H) +
       (τH + K • ωB).comp (LinearMap.snd ℝ V H) (LinearMap.snd ℝ V H) := rfl
+
 @[simp, grind =] theorem thurstonForm_apply (p q : V × H) :
     thurstonForm τV τHV τH ωB K p q =
       τV p.1 q.1 + τHV p.1 q.2 - τHV q.1 p.2 + (τH p.2 q.2 + K * ωB p.2 q.2) := by
   simp [thurstonForm]
+
 /-- `thurstonForm` is alternating iff both $\tau_V$ and $\tau_H + K \cdot \omega_B$ are. -/
 theorem isAlt_thurstonForm_iff :
     (thurstonForm τV τHV τH ωB K).IsAlt ↔ τV.IsAlt ∧ (τH + K • ωB).IsAlt :=
@@ -343,6 +400,7 @@ theorem isAlt_thurstonForm {τV : LinearMap.BilinForm ℝ V} {τH ωB : LinearMa
     (hV : τV.IsAlt) (hH : τH.IsAlt) (hB : ωB.IsAlt) (τHV : V →ₗ[ℝ] H →ₗ[ℝ] ℝ) (K : ℝ) :
     (thurstonForm τV τHV τH ωB K).IsAlt :=
   (isAlt_thurstonForm_iff τV τHV τH ωB K).mpr ⟨hV, fun w ↦ by simp [hH w, hB w]⟩
+
 /-- The shear linear automorphism $(v, h) \mapsto (v + S h, h)$ of $V \times H$. -/
 def thurstonShearEquiv (S : H →ₗ[ℝ] V) : (V × H) ≃ₗ[ℝ] (V × H) where
   toFun p := (p.1 + S p.2, p.2)
@@ -351,8 +409,10 @@ def thurstonShearEquiv (S : H →ₗ[ℝ] V) : (V × H) ≃ₗ[ℝ] (V × H) whe
   right_inv p := by simp
   map_add' p q := Prod.ext (by simp [map_add]; abel) rfl
   map_smul' c p := Prod.ext (by simp [map_smul, smul_add]) rfl
+
 @[simp, grind =] theorem thurstonShearEquiv_apply (S : H →ₗ[ℝ] V) (p : V × H) :
     thurstonShearEquiv S p = (p.1 + S p.2, p.2) := rfl
+
 @[simp, grind =] theorem thurstonShearEquiv_symm_apply (S : H →ₗ[ℝ] V) (p : V × H) :
     (thurstonShearEquiv S).symm p = (p.1 - S p.2, p.2) := rfl
 section FiniteDimV
@@ -360,30 +420,39 @@ variable [FiniteDimensional ℝ V] (ωV : SymplecticForm V) (τHV : V →ₗ[ℝ
 /-- The unique horizontal lift $S \colon H \to V$ solving $\omega_V(S h, v) = \tau_{HV}(v, h)$. -/
 def thurstonHorizontalLift : H →ₗ[ℝ] V :=
   (ωV.toBilinForm.toDual ωV.nondegenerate).symm.toLinearMap.comp τHV.flip
+
 theorem thurstonHorizontalLift_def : thurstonHorizontalLift ωV τHV =
     (ωV.toBilinForm.toDual ωV.nondegenerate).symm.toLinearMap.comp τHV.flip := rfl
+
 @[simp] theorem apply_thurstonHorizontalLift_left (h : H) (v : V) :
     ωV (thurstonHorizontalLift ωV τHV h) v = τHV v h :=
   LinearMap.BilinForm.apply_toDual_symm_apply (hB := ωV.nondegenerate) (τHV.flip h) v
+
 @[simp] theorem apply_thurstonHorizontalLift_right (v : V) (h : H) :
     ωV v (thurstonHorizontalLift ωV τHV h) = -τHV v h := by
   rw [← ωV.neg_eq (thurstonHorizontalLift ωV τHV h) v, apply_thurstonHorizontalLift_left]
+
 /-- The Schur-complement form $\tau_H(h_1, h_2) - \omega_V(S h_1, S h_2)$. -/
 def thurstonSchurForm (τH : LinearMap.BilinForm ℝ H) : LinearMap.BilinForm ℝ H :=
   τH - ωV.toBilinForm.comp (thurstonHorizontalLift ωV τHV) (thurstonHorizontalLift ωV τHV)
+
 theorem thurstonSchurForm_def (τH : LinearMap.BilinForm ℝ H) : thurstonSchurForm ωV τHV τH =
     τH - ωV.toBilinForm.comp (thurstonHorizontalLift ωV τHV) (thurstonHorizontalLift ωV τHV) := rfl
+
 @[simp, grind =] theorem thurstonSchurForm_apply (τH : LinearMap.BilinForm ℝ H) (h₁ h₂ : H) :
     thurstonSchurForm ωV τHV τH h₁ h₂ =
       τH h₁ h₂ - ωV (thurstonHorizontalLift ωV τHV h₁) (thurstonHorizontalLift ωV τHV h₂) := rfl
+
 /-- Equivalent evaluation $\tau_{\mathrm{Schur}}(h_1, h_2) = \tau_H + \tau_{HV}(S h_1, h_2)$. -/
 theorem thurstonSchurForm_apply_eq_add_mixed (τH : LinearMap.BilinForm ℝ H) (h₁ h₂ : H) :
     thurstonSchurForm ωV τHV τH h₁ h₂ = τH h₁ h₂ + τHV (thurstonHorizontalLift ωV τHV h₁) h₂ := by
   rw [thurstonSchurForm_apply, sub_eq_add_neg,
     ← apply_thurstonHorizontalLift_left ωV τHV h₂ (thurstonHorizontalLift ωV τHV h₁), ωV.neg_eq]
+
 /-- When $\tau_H$ is alternating, `thurstonSchurForm` is alternating. -/
 theorem isAlt_thurstonSchurForm {τH : LinearMap.BilinForm ℝ H} (hH : τH.IsAlt) :
     (thurstonSchurForm ωV τHV τH).IsAlt := fun h ↦ by simp [hH h]
+
 /-- **Exact block-diagonal decoupling identity** for `thurstonForm` under `thurstonShearEquiv`. -/
 theorem thurstonForm_shear (τH ωB : LinearMap.BilinForm ℝ H) (K : ℝ) (v₁ v₂ : V) (h₁ h₂ : H) :
     thurstonForm ωV.toBilinForm τHV τH ωB K
@@ -400,6 +469,7 @@ theorem thurstonForm_shear (τH ωB : LinearMap.BilinForm ℝ H) (K : ℝ) (v₁
     show ωV.toBilinForm (S h₁) v₂ = τHV v₂ h₁ from apply_thurstonHorizontalLift_left ωV τHV h₁ v₂,
     show ωV.toBilinForm (S h₁) (S h₂) = τHV (S h₂) h₁ from
       apply_thurstonHorizontalLift_left ωV τHV h₁ (S h₂)]
+
 private lemma thurstonForm_congr_shear (τH ωB : LinearMap.BilinForm ℝ H) (K : ℝ) :
     LinearMap.BilinForm.congr (thurstonShearEquiv (thurstonHorizontalLift ωV τHV)).symm
         (thurstonForm ωV.toBilinForm τHV τH ωB K) =
@@ -407,12 +477,14 @@ private lemma thurstonForm_congr_shear (τH ωB : LinearMap.BilinForm ℝ H) (K 
         (thurstonSchurForm ωV τHV τH + K • ωB).comp (LinearMap.snd ℝ V H) (LinearMap.snd ℝ V H) :=
   LinearMap.ext₂ fun ⟨v₁, h₁⟩ ⟨v₂, h₂⟩ ↦ by
     simpa [LinearMap.BilinForm.congr_apply] using thurstonForm_shear ωV τHV τH ωB K v₁ v₂ h₁ h₂
+
 /-- Left-separation of `thurstonForm` iff left-separation of $\tau_{\mathrm{Schur}} + K\omega_B$. -/
 theorem thurstonForm_separatingLeft_iff (τH ωB : LinearMap.BilinForm ℝ H) (K : ℝ) :
     (thurstonForm ωV.toBilinForm τHV τH ωB K).SeparatingLeft ↔
       (thurstonSchurForm ωV τHV τH + K • ωB).SeparatingLeft := by
   rw [← separatingLeft_congr_iff (thurstonShearEquiv (thurstonHorizontalLift ωV τHV)).symm,
     thurstonForm_congr_shear, directSum_separatingLeft_iff, and_iff_right ωV.separatingLeft]
+
 /-- **Schur-complement equivalence**: `thurstonForm` is nondegenerate iff
 $\tau_{\mathrm{Schur}} + K \omega_B$ is. -/
 theorem thurstonForm_nondegenerate_iff (τH ωB : LinearMap.BilinForm ℝ H) (K : ℝ) :
@@ -430,6 +502,7 @@ theorem norm_smul_add_ge_of_operator (A : H →L[ℝ] H) (K : ℝ) (h : H) :
   have h1 : ‖K • h‖ - ‖A h‖ ≤ ‖K • h + A h‖ := by
     simpa [sub_neg_eq_add, norm_neg] using norm_sub_norm_le (K • h) (-A h)
   linarith [A.le_opNorm h, show ‖K • h‖ = |K| * ‖h‖ by simp [norm_smul]]
+
 /-- Whenever `‖A‖ < |K|`, the operator `K • id + A` is injective. -/
 theorem injective_smul_id_add_of_norm_lt_abs (A : H →L[ℝ] H) {K : ℝ} (hK : ‖A‖ < |K|) :
     Function.Injective fun h : H ↦ K • h + A h := by
@@ -449,10 +522,12 @@ variable {V H : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
 def thurstonSchurOperator : H →L[ℝ] H :=
   ((thurstonSchurForm ωV τHV τH).symmCompOfNondegenerate ωB.toBilinForm
     ωB.nondegenerate).toContinuousLinearMap
+
 theorem thurstonSchurOperator_apply_symplectic (h₁ h₂ : H) :
     ωB (thurstonSchurOperator ωV τHV τH ωB h₁) h₂ = thurstonSchurForm ωV τHV τH h₁ h₂ :=
   LinearMap.BilinForm.symmCompOfNondegenerate_left_apply (thurstonSchurForm ωV τHV τH)
     ωB.nondegenerate h₂ h₁
+
 /-- **Quantitative Thurston nondegeneracy theorem**: whenever `‖thurstonSchurOperator‖ < |K|`,
 `thurstonForm` with full mixed cross-term $\tau_{HV}$ is nondegenerate on $V \times H$. -/
 theorem thurstonForm_nondegenerate_of_norm_lt_abs {K : ℝ}
@@ -468,12 +543,14 @@ theorem thurstonForm_nondegenerate_of_norm_lt_abs {K : ℝ}
       rw [thurstonSchurOperator_apply_symplectic, add_comm]; exact h0
   exact injective_smul_id_add_of_norm_lt_abs (thurstonSchurOperator ωV τHV τH ωB) hK
     (by simp [hzero])
+
 /-- The bundled `SymplecticForm (V × H)` once `‖thurstonSchurOperator‖ < |K|`. -/
 def thurstonSymplecticForm (hH : τH.IsAlt) {K : ℝ}
     (hK : ‖thurstonSchurOperator ωV τHV τH ωB‖ < |K|) : SymplecticForm (V × H) :=
   ⟨thurstonForm ωV.toBilinForm τHV τH ωB.toBilinForm K,
     isAlt_thurstonForm ωV.isAlt hH ωB.isAlt τHV K,
     thurstonForm_nondegenerate_of_norm_lt_abs ωV τHV τH ωB hK⟩
+
 @[simp, grind =] theorem thurstonSymplecticForm_apply (hH : τH.IsAlt) {K : ℝ}
     (hK : ‖thurstonSchurOperator ωV τHV τH ωB‖ < |K|) (p q : V × H) :
     thurstonSymplecticForm ωV τHV τH ωB hH hK p q =
@@ -489,15 +566,18 @@ private def thurstonRescaledBilin (s : ℝ) : LinearMap.BilinForm ℝ (V × H) :
     s • (τHV.compl₁₂ (LinearMap.fst ℝ V H) (LinearMap.snd ℝ V H) -
       τHV.flip.compl₁₂ (LinearMap.snd ℝ V H) (LinearMap.fst ℝ V H)) +
     (s ^ 2 • τH + ωB).comp (LinearMap.snd ℝ V H) (LinearMap.snd ℝ V H)
+
 private lemma thurstonRescaledBilin_apply (s : ℝ) (p q : V × H) :
     thurstonRescaledBilin ωV τHV τH ωB s p q =
       ωV p.1 q.1 + s * (τHV p.1 q.2 - τHV q.1 p.2) + (s ^ 2 * τH p.2 q.2 + ωB p.2 q.2) := by
   simp [thurstonRescaledBilin]
+
 private lemma thurstonRescaledBilin_zero :
     thurstonRescaledBilin ωV τHV τH ωB 0 =
       ωV.comp (LinearMap.fst ℝ V H) (LinearMap.fst ℝ V H) +
         ωB.comp (LinearMap.snd ℝ V H) (LinearMap.snd ℝ V H) :=
   LinearMap.ext₂ fun p q ↦ by simp [thurstonRescaledBilin_apply]
+
 private lemma thurstonForm_nondegenerate_of_rescaled {K : ℝ} (hK : 0 < K)
     (h : (thurstonRescaledBilin ωV τHV τH ωB (Real.sqrt K)⁻¹).Nondegenerate) :
     (thurstonForm ωV τHV τH ωB K).Nondegenerate := by
@@ -525,6 +605,7 @@ private lemma inv_sqrt_lt_of_sq_le {ε K : ℝ} (hε : 0 < ε) (hK : (ε / 2)⁻
   have hs_le : (Real.sqrt K)⁻¹ ≤ ε / 2 :=
     (inv_le_comm₀ (Real.sqrt_pos.mpr hKpos) (half_pos hε)).mpr (by simpa using hsqrt)
   exact ⟨hKpos, by rw [abs_of_pos (inv_pos.mpr (Real.sqrt_pos.mpr hKpos))]; linarith⟩
+
 private lemma exists_pos_ball_of_isOpen_univ_prod_zero {X : Type*} [TopologicalSpace X]
     [CompactSpace X] {S : Set (X × ℝ)} (hS : IsOpen S) (h0 : ∀ x : X, (x, (0 : ℝ)) ∈ S) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ x : X, ∀ s : ℝ, |s| < ε → (x, s) ∈ S := by
@@ -559,6 +640,7 @@ private lemma isOpen_thurstonRescaled :
         ((continuous_snd.pow 2).mul ((hτH p.2 q.2).comp continuous_fst)).add
           ((hωB p.2 q.2).comp continuous_fst)
       exact ((h1.add h2).add h3).congr fun z ↦ (thurstonRescaledBilin_apply _ _ _ _ z.2 p q).symm
+
 /-- **Uniform Thurston threshold on compact spaces**: for any pointwise-continuous family over
 compact $X$ with alternating $\tau_H(x)$, there exists $K_0 > 0$ such that for all $K \ge K_0$ and
 $x \in X$, `thurstonForm` is nondegenerate and yields an actual `SymplecticForm (V × H)`. -/
@@ -603,11 +685,13 @@ variable {V : Submodule ℝ E} [V.HasOrthogonalProjection]
 theorem norm_sub_starProjection_pos_of_notMem {x : E} (hx : x ∉ V) :
     0 < ‖x - V.starProjection x‖ :=
   norm_pos_iff.mpr fun h0 ↦ hx ((sub_eq_zero.mp h0) ▸ V.starProjection_apply_mem x)
+
 private lemma norm_sub_starProjection_le (y : E) : ‖y - V.starProjection y‖ ≤ ‖y‖ := by
   set p := V.starProjection y
   have hp := norm_add_sq_eq_norm_sq_add_norm_sq_real
     (V.starProjection_inner_eq_zero y p (V.starProjection_apply_mem y))
   rw [sub_add_cancel] at hp; nlinarith [mul_self_nonneg ‖p‖, norm_nonneg (y - p), norm_nonneg y]
+
 /-- Quantitative projection estimate: $c x + y \in V \implies |c|\,\|x - P_V x\| \le \|y\|$. -/
 theorem abs_mul_norm_sub_starProjection_le_of_add_mem {x y : E} {c : ℝ} (hmem : c • x + y ∈ V) :
     |c| * ‖x - V.starProjection x‖ ≤ ‖y‖ := by
@@ -617,10 +701,12 @@ theorem abs_mul_norm_sub_starProjection_le_of_add_mem {x y : E} {c : ℝ} (hmem 
     rw [← zero_sub (y - V.starProjection y), ← sub_eq_zero.mpr hp.symm]; module
   exact (show |c| * ‖x - V.starProjection x‖ = ‖y - V.starProjection y‖ by
     rw [← Real.norm_eq_abs, ← norm_smul, hd, norm_neg]).le.trans (norm_sub_starProjection_le y)
+
 /-- Single-subspace avoidance: $\|y\| < |c|\,\|x - P_V x\| \implies c x + y \notin V$. -/
 theorem smul_add_notMem_of_lt_abs_mul {x y : E} {c : ℝ}
     (hlt : ‖y‖ < |c| * ‖x - V.starProjection x‖) : c • x + y ∉ V :=
   fun hmem ↦ not_le_of_gt hlt (abs_mul_norm_sub_starProjection_le_of_add_mem hmem)
+
 /-- Single-subspace avoidance with explicit quotient threshold $|c| > R / \|x - P_V x\|$. -/
 theorem add_smul_notMem_of_div_lt_abs {x y : E} {R c : ℝ} (hx : x ∉ V) (hy : ‖y‖ ≤ R)
     (hc : R / ‖x - V.starProjection x‖ < |c|) : y + c • x ∉ V := by
@@ -651,17 +737,20 @@ theorem exists_forall_mem_add_notMem_iUnion_of_isBounded {K : Set E} (hK : Borno
     · exact add_smul_notMem_of_div_lt_abs hva (hbound y hy)
         (lt_of_lt_of_le (div_lt_div_of_pos_right (by linarith) hda) (le_trans (le_max_left _ _) hc))
     · exact hCs c (le_trans (le_max_right _ _) hc) y hy i his
+
 /-- **Finite-family subspace avoidance for compact sets**. -/
 theorem exists_forall_mem_add_notMem_iUnion_of_isCompact {K : Set E} (hK : IsCompact K) {v : E}
     (hv : ∀ i ∈ s, v ∉ W i) :
     ∃ C : ℝ, 0 < C ∧ ∀ c : ℝ, C ≤ |c| → ∀ y ∈ K, ∀ i ∈ s, y + c • v ∉ W i :=
   exists_forall_mem_add_notMem_iUnion_of_isBounded s W hK.isBounded hv
+
 /-- Positive-scalar corollary on compact sets: $\exists c > 0$ avoiding $\bigcup_{i \in s} W_i$. -/
 theorem exists_pos_forall_mem_add_notMem_iUnion_of_isCompact {K : Set E} (hK : IsCompact K)
     {v : E} (hv : ∀ i ∈ s, v ∉ W i) :
     ∃ c : ℝ, 0 < c ∧ ∀ y ∈ K, ∀ i ∈ s, y + c • v ∉ W i :=
   let ⟨C, hC_pos, hC⟩ := exists_forall_mem_add_notMem_iUnion_of_isCompact s W hK hv
   ⟨C, hC_pos, hC C (by rw [abs_of_pos hC_pos])⟩
+
 /-- **Filter / sequential subspace avoidance** as $c \to +\infty$ along $l$. -/
 theorem eventually_forall_add_notMem_of_tendsto_atTop {α : Type*} {l : Filter α} {K : Set E}
     (hK : Bornology.IsBounded K) {v : E} (hv : ∀ i ∈ s, v ∉ W i) {c : α → ℝ}
@@ -676,17 +765,21 @@ end SubspaceAvoidance
 section Witnesses
 /-- Standard curvature map on `ℝ × ℝ` valued in `ℝ`: `ω((a, b), (c, d)) = a * d - b * c`. -/
 def stdCurvature : LinearMap.BilinForm ℝ (ℝ × ℝ) := (stdSymplecticForm (V := ℝ)).toBilinForm
+
 @[simp] theorem stdCurvature_apply (p q : ℝ × ℝ) : stdCurvature p q = p.1 * q.2 - p.2 * q.1 := by
   simp [stdCurvature, stdSymplecticForm_apply, mul_comm]
+
 /-- Positive witness: `LinearMap.id : Module.Dual ℝ ℝ` is fat for `stdCurvature`. -/
 theorem isFatCovector_stdCurvature_id :
     IsFatCovector stdCurvature (LinearMap.id : Module.Dual ℝ ℝ) := by
   rw [isFatCovector_iff, show curvaturePairing stdCurvature (LinearMap.id : Module.Dual ℝ ℝ) =
     (stdSymplecticForm (V := ℝ)).toBilinForm from LinearMap.ext₂ fun _ _ ↦ rfl]
   exact (stdSymplecticForm (V := ℝ)).nondegenerate
+
 /-- Negative witness: `0` is not fat for `stdCurvature`. -/
 theorem not_isFatCovector_stdCurvature_zero :
     ¬ IsFatCovector stdCurvature (0 : Module.Dual ℝ ℝ) := not_isFatCovector_zero stdCurvature
+
 /-- Witness showing the fat cone is a proper open subset of $L^* \setminus \{0\}$. -/
 theorem exists_nonzero_not_isFatCovector_prod :
     ∃ (Θ : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ) (u₁ u₂ : Module.Dual ℝ (ℝ × ℝ)),
@@ -698,6 +791,7 @@ theorem exists_nonzero_not_isFatCovector_prod :
       (stdSymplecticForm (V := ℝ)).toBilinForm from LinearMap.ext₂ fun _ _ ↦ rfl]
     exact (stdSymplecticForm (V := ℝ)).nondegenerate
   · exact absurd (h.separatingLeft (1, 0) fun q ↦ by simp [Θ]) (by simp)
+
 /-- **Mixed-coupling Thurston witness**: with $\omega_V = \omega_B = \tau_{HV} = \omega_0$ and
 $\tau_H = 0$, `thurstonForm` is nondegenerate iff $K \neq 1$. -/
 theorem thurstonForm_mixed_nondegenerate_iff (K : ℝ) :
@@ -719,6 +813,7 @@ theorem thurstonForm_mixed_nondegenerate_iff (K : ℝ) :
   rw [hschur]
   refine ⟨fun h hK ↦ ?_, fun hK ↦ (ω0.rescale (K - 1) (sub_ne_zero.mpr hK)).nondegenerate⟩
   subst hK; exact absurd (h.1 (1, 0) fun _ ↦ by simp) (by simp)
+
 /-- Witness confirming $\tau_{HV} \neq 0$, degeneracy at $K = 1$, and nondegeneracy at $K = 2$. -/
 theorem thurstonForm_mixed_witness :
     stdCurvature ≠ 0 ∧ ¬ (thurstonForm stdCurvature stdCurvature 0 stdCurvature 1).Nondegenerate ∧
@@ -726,6 +821,7 @@ theorem thurstonForm_mixed_witness :
   ⟨fun h ↦ by simpa using LinearMap.congr_fun (LinearMap.congr_fun h (1, 0)) (0, 1),
     by rw [thurstonForm_mixed_nondegenerate_iff]; norm_num,
     by rw [thurstonForm_mixed_nondegenerate_iff]; norm_num⟩
+
 /-- **Sharpness of compactness**: over $\mathbb{R}$, $\tau_H(x) = -x \cdot \omega_0$ admits no
 uniform threshold $K_0$. -/
 theorem not_exists_uniform_thurston_threshold_real :
@@ -734,6 +830,7 @@ theorem not_exists_uniform_thurston_threshold_real :
   rintro ⟨K₀, hK₀⟩
   have h0 := (hK₀ K₀ le_rfl K₀).1 ((0 : ℝ × ℝ), (1, 0)) fun _ ↦ by simp [thurstonForm_apply]
   exact absurd (congrArg Prod.snd h0) (by simp)
+
 /-- **Fiber-average shift witness on `Bool`**: with $\nu = \delta_{\mathrm{true}} +
 \delta_{\mathrm{false}}$, $\mu$ has mean zero while $\mu + \mathrm{id}$ integrates to $2$. -/
 theorem bool_fiber_average_shift_witness :
@@ -752,6 +849,7 @@ theorem bool_fiber_average_shift_witness :
   rw [integral_momentShift_curvaturePairing ν stdCurvature μ ξ (1, 0) (0, 1)
     (Integrable.add_measure (integrable_dirac (by simp)) (integrable_dirac (by simp))),
     hμ0 (1, 0) (0, 1), zero_add, hν]; simp [ξ]
+
 /-- **Euclidean avoidance witness in `EuclideanSpace ℝ (Fin 2)`**. -/
 theorem euclidean_avoidance_fin2_witness :
     let E := EuclideanSpace ℝ (Fin 2)

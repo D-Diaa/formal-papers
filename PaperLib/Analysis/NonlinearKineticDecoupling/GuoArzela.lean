@@ -10,13 +10,15 @@ public import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
 public import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 
 /-!
-# Arzelà–Ascoli Compactness & Smooth Limit Extraction for Approximate Boltzmann Solutions
+# Arzelà–Ascoli Compactness & Diagonalization for Approximate Boltzmann Solutions
 
-Establishes uniform-in-$R$ $L^\infty$ bounds on phase-space derivatives and compact-in-$v$
-time-derivative bounds for `IsGuoApproxPdeSolOn` solutions, extracts a Cantor diagonal
-subsequence converging uniformly on compact sets $[0, K] \times \mathbb{T}^d \times \overline{B}_K$
-for all derivatives up to order $N + 2$, and passes $C^{N+2}$ smoothness and joint continuity
-to the limit.
+Establishes uniform $L^\infty$ bounds on phase-space derivatives
+(`exists_unif_phasePartialDeriv_bound`) and compact-in-$v$ bounds on `guoPdeRhs`
+(`exists_unif_guoPdeRhs_bound_on_ball`) for `IsGuoApproxPdeSolOn` solutions, deduces Lipschitz
+equicontinuity on compact boxes `PhaseBox d K`, and extracts via Arzelà–Ascoli and Cantor
+diagonalization a subsequence that is uniformly Cauchy on
+$[0, K] \times \mathbb{T}^d \times \overline{B}_K$ for every $K \in \mathbb{N}$ and all
+phase-space derivatives up to order $m$ (`exists_unif_cauchy_subseq_phaseDerivs`).
 -/
 
 @[expose] public section

@@ -47,19 +47,25 @@ variable {𝕜 E F G : Type*} {n : ℕ} [NontriviallyNormedField 𝕜]
 def compCLM (L : F →L[𝕜] G) (P : ContinuousHomogeneousPoly 𝕜 n E F) :
     ContinuousHomogeneousPoly 𝕜 n E G := ⟨L ∘ P,
   let ⟨A, h⟩ := P.exists_multilinear; ⟨L.compContinuousMultilinearMap A, fun x ↦ congrArg L (h x)⟩⟩
+
 @[simp, grind =] theorem compCLM_apply (L : F →L[𝕜] G) (P : ContinuousHomogeneousPoly 𝕜 n E F)
     (x : E) : compCLM L P x = L (P x) := (rfl)
+
 /-- Operator norm bound `‖compCLM L P‖ ≤ ‖L‖ * ‖P‖`. -/
 theorem norm_compCLM_le (L : F →L[𝕜] G) (P : ContinuousHomogeneousPoly 𝕜 n E F) :
     ‖compCLM L P‖ ≤ ‖L‖ * ‖P‖ :=
   (norm_le_iff (mul_nonneg (norm_nonneg L) (norm_nonneg P))).2 fun x ↦ (L.le_opNorm (P x)).trans <|
     (mul_le_mul_of_nonneg_left (P.le_norm_mul_pow x) (norm_nonneg L)).trans_eq (by ring)
+
 @[simp] theorem compCLM_zero (L : F →L[𝕜] G) :
     compCLM L (0 : ContinuousHomogeneousPoly 𝕜 n E F) = 0 := ext fun _ ↦ by simp
+
 @[simp] theorem compCLM_add (L : F →L[𝕜] G) (P Q : ContinuousHomogeneousPoly 𝕜 n E F) :
     compCLM L (P + Q) = compCLM L P + compCLM L Q := ext fun _ ↦ by simp
+
 @[simp] theorem compCLM_sub (L : F →L[𝕜] G) (P Q : ContinuousHomogeneousPoly 𝕜 n E F) :
     compCLM L (P - Q) = compCLM L P - compCLM L Q := ext fun _ ↦ by simp
+
 @[simp] theorem compCLM_smul (L : F →L[𝕜] G) (c : 𝕜) (P : ContinuousHomogeneousPoly 𝕜 n E F) :
     compCLM L (c • P) = c • compCLM L P := ext fun _ ↦ by simp
 end CompCLM
@@ -70,21 +76,28 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
 /-- View a continuous linear map `T : E →L[𝕜] F` as a continuous `1`-homogeneous polynomial. -/
 def ofCLM (T : E →L[𝕜] F) : ContinuousHomogeneousPoly 𝕜 1 E F :=
   ofMultilinear (_root_.ContinuousMultilinearMap.ofSubsingleton 𝕜 E F (0 : Fin 1) T)
+
 @[simp, grind =] theorem ofCLM_apply (T : E →L[𝕜] F) (x : E) : ofCLM T x = T x := by simp [ofCLM]
+
 /-- Extract the underlying continuous linear map from a continuous `1`-homogeneous polynomial. -/
 def toCLM (P : ContinuousHomogeneousPoly 𝕜 1 E F) : E →L[𝕜] F :=
   (_root_.ContinuousMultilinearMap.ofSubsingleton 𝕜 E F (0 : Fin 1)).symm
     (Classical.choose P.exists_multilinear)
+
 @[simp, grind =] theorem toCLM_apply (P : ContinuousHomogeneousPoly 𝕜 1 E F) (x : E) :
     toCLM P x = P x := (Classical.choose_spec P.exists_multilinear x).symm
+
 @[simp] theorem ofCLM_toCLM (P : ContinuousHomogeneousPoly 𝕜 1 E F) :
     ofCLM (toCLM P) = P := ext fun _ ↦ by simp
+
 @[simp] theorem toCLM_ofCLM (T : E →L[𝕜] F) :
     toCLM (ofCLM T) = T := ContinuousLinearMap.ext fun _ ↦ by simp
+
 /-- `ofCLM` preserves the operator norm. -/
 theorem norm_ofCLM (T : E →L[𝕜] F) : ‖ofCLM T‖ = ‖T‖ :=
   le_antisymm ((norm_le_iff (norm_nonneg T)).2 fun x ↦ by simpa using T.le_opNorm x)
     (T.opNorm_le_bound (norm_nonneg (ofCLM T)) fun x ↦ by simpa using le_norm_mul_pow (ofCLM T) x)
+
 /-- `toCLM` preserves the operator norm. -/
 theorem norm_toCLM (P : ContinuousHomogeneousPoly 𝕜 1 E F) : ‖toCLM P‖ = ‖P‖ := by
   rw [← norm_ofCLM (toCLM P), ofCLM_toCLM]
@@ -110,25 +123,31 @@ theorem polarize_domDomCongr (P : ContinuousHomogeneousPoly 𝕜 n E F) (σ : Eq
     simpa [Equiv.arrowCongr_apply] using
       (Equiv.sum_comp σ (fun j : Fin n ↦ ((ε (σ.symm j) : ℤ) : 𝕜) • x j)).symm
   rw [h1, h2]
+
 @[simp] theorem polarize_zero : polarize (0 : ContinuousHomogeneousPoly 𝕜 n E F) = 0 := by
   ext x; simp [polarize_apply]
+
 theorem polarize_add (P Q : ContinuousHomogeneousPoly 𝕜 n E F) :
     polarize (P + Q) = polarize P + polarize Q := by
   ext x; simp only [polarize_apply, _root_.add_apply, ContinuousHomogeneousPoly.add_apply,
     smul_add, Finset.sum_add_distrib]
+
 theorem polarize_smul (c : 𝕜) (P : ContinuousHomogeneousPoly 𝕜 n E F) :
     polarize (c • P) = c • polarize P := by
   ext x; simp only [polarize_apply, _root_.smul_apply, ContinuousHomogeneousPoly.smul_apply,
     Finset.smul_sum, smul_comm _ c]
+
 theorem polarize_neg (P : ContinuousHomogeneousPoly 𝕜 n E F) : polarize (-P) = -polarize P := by
   ext x; simp only [polarize_apply, _root_.neg_apply, ContinuousHomogeneousPoly.neg_apply,
     smul_neg, Finset.sum_neg_distrib]
+
 /-- Polarization commutes with post-composition by a continuous linear map. -/
 theorem polarize_compCLM (L : F →L[𝕜] G) (P : ContinuousHomogeneousPoly 𝕜 n E F) :
     polarize (compCLM L P) = L.compContinuousMultilinearMap (polarize P) := by
   ext x; simp only [polarize_apply, compCLM_apply,
     ContinuousLinearMap.compContinuousMultilinearMap_coe, Function.comp_apply]
   rw [L.map_smul, _root_.map_sum]; simp only [L.map_smul]
+
 private lemma sum_perm_symm {A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) F}
     (hsym : ∀ σ : Equiv.Perm (Fin n), A.domDomCongr σ = A) (x : Fin n → E) :
     (∑ σ : Equiv.Perm (Fin n), A.toMultilinearMap (fun i ↦ x (σ i))) = (n.factorial : 𝕜) • A x := by
@@ -136,6 +155,7 @@ private lemma sum_perm_symm {A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n �
     simpa [_root_.ContinuousMultilinearMap.domDomCongr_apply] using DFunLike.congr_fun (hsym σ) x
   rw [Finset.sum_congr rfl fun σ _ ↦ hterm σ, Finset.sum_const, Finset.card_univ,
     Fintype.card_perm, Fintype.card_fin, Nat.cast_smul_eq_nsmul]
+
 /-- **Uniqueness of symmetric polarization**: any symmetric continuous `n`-multilinear map whose
 diagonal equals `P` coincides with `polarize P`. -/
 theorem polarize_unique {P : ContinuousHomogeneousPoly 𝕜 n E F}
@@ -151,11 +171,13 @@ theorem polarize_unique {P : ContinuousHomogeneousPoly 𝕜 n E F}
     exact Finset.sum_congr rfl fun S _ ↦ by
       simp only [_root_.ContinuousMultilinearMap.coe_coe, hdiag, polarize_diag]
   exact smul_right_injective F (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero n)) heq
+
 /-- The polynomial norm is bounded above by the operator norm of its symmetric polarization. -/
 theorem norm_le_norm_polarize (P : ContinuousHomogeneousPoly 𝕜 n E F) : ‖P‖ ≤ ‖polarize P‖ := by
   conv_lhs => rw [show P = ofMultilinear (polarize P) from
     ext fun x ↦ by rw [ofMultilinear_apply, polarize_diag]]
   exact norm_ofMultilinear_le (polarize P)
+
 /-- **Finite-difference polarization identity**:
 `n! • polarize P v = ∑ F : Finset (Fin n), (-1)^(n - #F) • P (∑ j ∈ F, v j)`. -/
 theorem factorial_smul_polarize (P : ContinuousHomogeneousPoly 𝕜 n E F) (v : Fin n → E) :
@@ -169,6 +191,7 @@ theorem factorial_smul_polarize (P : ContinuousHomogeneousPoly 𝕜 n E F) (v : 
     (Finset.sum_congr rfl fun F _ ↦ ?_)
   simp only [e, Equiv.coe_fn_mk, compl_compl, Finset.card_compl, Fintype.card_fin,
     _root_.ContinuousMultilinearMap.coe_coe, polarize_diag]
+
 /-- **Unit-ball Lipschitz estimate (in terms of `‖polarize P‖`)**: for `x, y ∈ closedBall 0 1`,
 `‖P x - P y‖ ≤ n * ‖polarize P‖ * ‖x - y‖`. -/
 theorem norm_sub_le_of_mem_closedBall (P : ContinuousHomogeneousPoly 𝕜 n E F) {x y : E}
@@ -192,6 +215,7 @@ theorem norm_sub_le_of_mem_closedBall (P : ContinuousHomogeneousPoly 𝕜 n E F)
   rw [hdiff]
   exact (norm_sum_le _ _).trans
     ((Finset.sum_le_sum fun i _ ↦ hterm i).trans_eq (by simp [mul_assoc]))
+
 /-- **Unit-ball Lipschitz estimate (in terms of `‖P‖`)**: for `x, y ∈ closedBall 0 1`,
 `‖P x - P y‖ ≤ n * (n ^ n / n!) * ‖P‖ * ‖x - y‖`. -/
 theorem norm_sub_le_polarConst_of_mem_closedBall (P : ContinuousHomogeneousPoly 𝕜 n E F) {x y : E}
@@ -219,9 +243,11 @@ private lemma snoc_update_castSucc {α : Type*} {r : ℕ} [DecidableEq (Fin r)]
   by_cases hmi : m = i
   · subst hmi; simp
   · simp [Function.update_of_ne hmi, Function.update_of_ne (Fin.castSucc_injective r |>.ne hmi)]
+
 private lemma init_update_last {α : Type*} {r : ℕ} [DecidableEq (Fin (r + 1))]
     (z : Fin (r + 1) → α) (w : α) :
     Fin.init (Function.update z (Fin.last r) w) = Fin.init z := by ext k; simp [Fin.init]
+
 private lemma init_update_castSucc {α : Type*} {r : ℕ} [DecidableEq (Fin (r + 1))]
     [DecidableEq (Fin r)] (z : Fin (r + 1) → α) (j : Fin r) (w : α) :
     Fin.init (Function.update z j.castSucc w) = Function.update (Fin.init z) j w := by
@@ -236,11 +262,13 @@ private lemma snoc_eq_update_last {r : ℕ} (v : Fin r → E) (x : E) :
     Fin.snoc (α := fun _ : Fin (r + 1) ↦ E) v x =
       Function.update (Fin.snoc (α := fun _ : Fin (r + 1) ↦ E) v 0) (Fin.last r) x := by
   ext k; exact Fin.lastCases (by simp) (fun _ ↦ by simp) k
+
 private lemma norm_snoc_le {F : Type*} [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] {r : ℕ}
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) F) (v : Fin r → E) (x : E) :
     ‖A (Fin.snoc (α := fun _ : Fin (r + 1) ↦ E) v x)‖ ≤ (‖A‖ * ∏ i : Fin r, ‖v i‖) * ‖x‖ := by
   refine (A.le_opNorm _).trans_eq ?_
   rw [Fin.prod_univ_castSucc]; simp only [Fin.snoc_castSucc, Fin.snoc_last]; ring
+
 private def curryRightCLMAux {F : Type*} [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] {r : ℕ}
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) F) (v : Fin r → E) : E →L[𝕜] F :=
   LinearMap.mkContinuous
@@ -251,11 +279,13 @@ private def curryRightCLMAux {F : Type*} [SeminormedAddCommGroup F] [NormedSpace
       map_smul' := fun c x ↦ by
         rw [snoc_eq_update_last v (c • x), snoc_eq_update_last v x, RingHom.id_apply]
         exact A.map_update_smul _ (Fin.last r) c x } (‖A‖ * ∏ i : Fin r, ‖v i‖) (norm_snoc_le A v)
+
 private lemma norm_curryRightCLMAux_le {F : Type*} [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
     {r : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) F) (v : Fin r → E) :
     ‖curryRightCLMAux A v‖ ≤ ‖A‖ * ∏ i : Fin r, ‖v i‖ :=
   ContinuousLinearMap.opNorm_le_bound _
     (mul_nonneg (norm_nonneg A) (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _)) (norm_snoc_le A v)
+
 /-- Currying the last variable of a continuous `(r + 1)`-multilinear map on seminormed spaces. -/
 def curryRightCLM {F : Type*} [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] {r : ℕ}
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) F) :
@@ -274,21 +304,26 @@ def curryRightCLM {F : Type*} [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] {r
           c • A (Fin.snoc (α := fun _ : Fin (r + 1) ↦ E) (Function.update v i x) w)
         rw [snoc_update_castSucc v i (c • x) w, snoc_update_castSucc v i x w]
         exact A.map_update_smul _ i.castSucc c x } ‖A‖ (norm_curryRightCLMAux_le A)
+
 @[simp, grind =] theorem curryRightCLM_apply {F : Type*} [SeminormedAddCommGroup F]
     [NormedSpace 𝕜 F] {r : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) F)
     (v : Fin r → E) (x : E) :
     curryRightCLM A v x = A (Fin.snoc (α := fun _ : Fin (r + 1) ↦ E) v x) := (rfl)
+
 theorem norm_curryRightCLM_le {F : Type*} [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] {r : ℕ}
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) F) : ‖curryRightCLM A‖ ≤ ‖A‖ :=
   MultilinearMap.mkContinuous_norm_le _ (norm_nonneg A) (norm_curryRightCLMAux_le A)
+
 /-- Single bidual extension step (`r + 1 → r`): `bidualStep A z v = z (curryRightCLM A v)`. -/
 def bidualStep {r : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) 𝕜)
     (z : StrongDual 𝕜 (StrongDual 𝕜 E)) : ContinuousMultilinearMap 𝕜 (fun _ : Fin r ↦ E) 𝕜 :=
   z.compContinuousMultilinearMap (curryRightCLM A)
+
 @[simp, grind =] theorem bidualStep_apply {r : ℕ}
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) 𝕜)
     (z : StrongDual 𝕜 (StrongDual 𝕜 E)) (v : Fin r → E) :
     bidualStep A z v = z (curryRightCLM A v) := (rfl)
+
 /-- Norm bound `‖bidualStep A z‖ ≤ ‖A‖ * ‖z‖`. -/
 theorem norm_bidualStep_le {r : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) 𝕜)
     (z : StrongDual 𝕜 (StrongDual 𝕜 E)) : ‖bidualStep A z‖ ≤ ‖A‖ * ‖z‖ :=
@@ -297,34 +332,42 @@ theorem norm_bidualStep_le {r : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ :
       (mul_le_mul_of_nonneg_left (((curryRightCLM A).le_opNorm v).trans
         (mul_le_mul_of_nonneg_right (norm_curryRightCLM_le A)
           (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _))) (norm_nonneg z)).trans_eq (by ring)
+
 @[simp] theorem bidualStep_zero_left {r : ℕ} (z : StrongDual 𝕜 (StrongDual 𝕜 E)) :
     bidualStep (0 : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) 𝕜) z = 0 := by
   ext v; simp [bidualStep_apply, show curryRightCLM (0 : E [×r + 1]→L[𝕜] 𝕜) v = 0 by ext; simp]
+
 @[simp] theorem bidualStep_zero_right {r : ℕ}
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) 𝕜) :
     bidualStep A (0 : StrongDual 𝕜 (StrongDual 𝕜 E)) = 0 := by ext v; simp [bidualStep_apply]
+
 theorem bidualStep_add_left {r : ℕ} (A B : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) 𝕜)
     (z : StrongDual 𝕜 (StrongDual 𝕜 E)) :
     bidualStep (A + B) z = bidualStep A z + bidualStep B z := by
   ext v; simp [bidualStep_apply,
     show curryRightCLM (A + B) v = curryRightCLM A v + curryRightCLM B v by ext; simp]
+
 theorem bidualStep_smul_left {r : ℕ} (c : 𝕜)
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) 𝕜)
     (z : StrongDual 𝕜 (StrongDual 𝕜 E)) : bidualStep (c • A) z = c • bidualStep A z := by
   ext v; simp [bidualStep_apply,
     show curryRightCLM (c • A) v = c • curryRightCLM A v by ext; simp]
+
 theorem bidualStep_add_right {r : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) 𝕜)
     (z₁ z₂ : StrongDual 𝕜 (StrongDual 𝕜 E)) :
     bidualStep A (z₁ + z₂) = bidualStep A z₁ + bidualStep A z₂ := by ext v; simp [bidualStep_apply]
+
 theorem bidualStep_smul_right {r : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) 𝕜)
     (c : 𝕜) (z : StrongDual 𝕜 (StrongDual 𝕜 E)) : bidualStep A (c • z) = c • bidualStep A z := by
   ext v; simp [bidualStep_apply]
+
 /-- On `J x`, `bidualStep A (J x) v = A (Fin.snoc v x)`. -/
 theorem bidualStep_inclusionInDoubleDual {r : ℕ}
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (r + 1) ↦ E) 𝕜) (x : E) (v : Fin r → E) :
     bidualStep A (NormedSpace.inclusionInDoubleDual 𝕜 E x) v =
       A (Fin.snoc (α := fun _ : Fin (r + 1) ↦ E) v x) := by
   rw [bidualStep_apply, NormedSpace.dual_def, curryRightCLM_apply]
+
 private def arensExtendPack : ∀ n : ℕ,
     { F : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜 →
         ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ StrongDual 𝕜 (StrongDual 𝕜 E)) 𝕜 //
@@ -364,39 +407,50 @@ private def arensExtendPack : ∀ n : ℕ,
           c • Fn (bidualStep A (z (Fin.last n))) (Fin.init z)
         rw [bidualStep_smul_left, hsmul]; rfl,
       fun A ↦ MultilinearMap.mkContinuous_norm_le _ (norm_nonneg A) _⟩
+
 /-- Canonical Arens extension of a continuous scalar `n`-linear form `A` on `E` to `E**`,
 defined recursively by extending the last variable first. -/
 def arensExtend {n : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜) :
     ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ StrongDual 𝕜 (StrongDual 𝕜 E)) 𝕜 :=
   (arensExtendPack n).1 A
+
 @[simp, grind =] theorem arensExtend_zero_apply
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin 0 ↦ E) 𝕜)
     (z : Fin 0 → StrongDual 𝕜 (StrongDual 𝕜 E)) : arensExtend A z = A ![] := (rfl)
+
 /-- Recursive evaluation law for `arensExtend` on `Fin (n + 1)`. -/
 theorem arensExtend_succ_apply {n : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (n + 1) ↦ E) 𝕜)
     (z : Fin (n + 1) → StrongDual 𝕜 (StrongDual 𝕜 E)) :
     arensExtend A z = arensExtend (bidualStep A (z (Fin.last n))) (Fin.init z) := (rfl)
+
 @[simp, grind =] theorem arensExtend_apply_snoc {n : ℕ}
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (n + 1) ↦ E) 𝕜)
     (z : Fin n → StrongDual 𝕜 (StrongDual 𝕜 E)) (w : StrongDual 𝕜 (StrongDual 𝕜 E)) :
     arensExtend A (Fin.snoc (α := fun _ : Fin (n + 1) ↦ _) z w) =
       arensExtend (bidualStep A w) z := by rw [arensExtend_succ_apply, Fin.snoc_last, Fin.init_snoc]
+
 /-- Norm contraction `‖arensExtend A‖ ≤ ‖A‖`. -/
 theorem norm_arensExtend_le {n : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜) :
     ‖arensExtend A‖ ≤ ‖A‖ := (arensExtendPack n).2.2.2 A
+
 theorem arensExtend_add {n : ℕ} (A B : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜) :
     arensExtend (A + B) = arensExtend A + arensExtend B := (arensExtendPack n).2.1 A B
+
 theorem arensExtend_smul {n : ℕ} (c : 𝕜) (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜) :
     arensExtend (c • A) = c • arensExtend A := (arensExtendPack n).2.2.1 c A
+
 @[simp] theorem arensExtend_zero {n : ℕ} :
     arensExtend (0 : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜) = 0 := by
   simpa using arensExtend_smul (0 : 𝕜) (0 : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜)
+
 theorem arensExtend_neg {n : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜) :
     arensExtend (-A) = -arensExtend A := by
   ext z; simpa using DFunLike.congr_fun (arensExtend_smul (-1 : 𝕜) A) z
+
 theorem arensExtend_sub {n : ℕ} (A B : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜) :
     arensExtend (A - B) = arensExtend A - arensExtend B := by
   rw [sub_eq_add_neg, arensExtend_add, arensExtend_neg, ← sub_eq_add_neg]
+
 /-- `arensExtend A` extends `A` along the canonical embedding `J : E → E**`. -/
 theorem arensExtend_inclusionInDoubleDual : ∀ {n : ℕ}
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜) (x : Fin n → E),
@@ -408,6 +462,7 @@ theorem arensExtend_inclusionInDoubleDual : ∀ {n : ℕ}
       (fun i ↦ NormedSpace.inclusionInDoubleDual 𝕜 E (Fin.init x i)) = A x
     rw [arensExtend_inclusionInDoubleDual (bidualStep A _) (Fin.init x),
       bidualStep_inclusionInDoubleDual, Fin.snoc_init_self]
+
 /-- **Norm preservation for the Arens extension**: `‖arensExtend A‖ = ‖A‖`. -/
 theorem norm_arensExtend_eq {n : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜) :
     ‖arensExtend A‖ = ‖A‖ :=
@@ -416,6 +471,7 @@ theorem norm_arensExtend_eq {n : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ 
     exact ((arensExtend A).le_opNorm _).trans (mul_le_mul_of_nonneg_left
       (Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun i _ ↦
         NormedSpace.double_dual_bound 𝕜 E (x i)) (norm_nonneg _))
+
 /-- Recursive partial bidual evaluation `A_r` (`0 ≤ r ≤ n`) along a fixed `z ∈ E**`, starting from
 `A_n = A` and applying `bidualStep · z` repeatedly `n - r` times. -/
 def partialBidualEval : ∀ {n : ℕ} (_A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜)
@@ -425,6 +481,7 @@ def partialBidualEval : ∀ {n : ℕ} (_A : ContinuousMultilinearMap 𝕜 (fun _
   | n + 1, A, z, r, hr =>
     if h : r = n + 1 then h ▸ A
     else partialBidualEval (bidualStep A z) z r (Nat.le_of_lt_succ (lt_of_le_of_ne hr h))
+
 /-- Defining recursion equation for `partialBidualEval` at degree `n + 1`. -/
 theorem partialBidualEval_eq {n : ℕ}
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin (n + 1) ↦ E) 𝕜)
@@ -433,10 +490,12 @@ theorem partialBidualEval_eq {n : ℕ}
       if h : r = n + 1 then h ▸ A
       else partialBidualEval (bidualStep A z) z r (Nat.le_of_lt_succ (lt_of_le_of_ne hr h)) := by
   rw [partialBidualEval]
+
 /-- At `r = n`, `partialBidualEval A z n le_rfl = A`. -/
 @[simp] theorem partialBidualEval_top {n : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜)
     (z : StrongDual 𝕜 (StrongDual 𝕜 E)) :
     partialBidualEval A z n le_rfl = A := by cases n <;> simp [partialBidualEval]
+
 /-- One-step recursion `partialBidualEval A z r _ = bidualStep (partialBidualEval A z (r + 1) _) z`.
 -/
 theorem partialBidualEval_step : ∀ {n : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜)
@@ -451,6 +510,7 @@ theorem partialBidualEval_step : ∀ {n : ℕ} (A : ContinuousMultilinearMap �
       rw [partialBidualEval_top, partialBidualEval_top]
     · rw [partialBidualEval, dite_eq_right hrn]
       exact partialBidualEval_step (bidualStep A z) z (Nat.le_of_lt_succ (lt_of_le_of_ne hr hrn))
+
 /-- At `r = 0`, `partialBidualEval A z 0 _ ![] = arensExtend A (fun _ ↦ z)`. -/
 theorem partialBidualEval_zero : ∀ {n : ℕ} (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜)
     (z : StrongDual 𝕜 (StrongDual 𝕜 E)),
@@ -459,6 +519,7 @@ theorem partialBidualEval_zero : ∀ {n : ℕ} (A : ContinuousMultilinearMap �
   | n + 1, A, z => by
     rw [partialBidualEval, dite_eq_right (Nat.succ_ne_zero n).symm,
       partialBidualEval_zero (bidualStep A z) z, arensExtend_succ_apply]; rfl
+
 /-- Norm bound `‖partialBidualEval A z r hr‖ ≤ ‖A‖ * ‖z‖ ^ (n - r)`. -/
 theorem norm_partialBidualEval_le : ∀ {n : ℕ}
     (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜)
@@ -503,6 +564,7 @@ private lemma exists_mem_closedBall_forall_norm_sub_lt
   have hmem := Set.mem_iInter.1 hwU i
   simpa only [Set.mem_ofPred_eq, NormedSpace.inclusionInDoubleDualWeak_apply,
     LinearEquiv.symm_apply_apply, StrongDual.toWeakDual_apply, NormedSpace.dual_def] using hmem
+
 private lemma exists_davieGamelin_seq (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜)
     (z : StrongDual 𝕜 (StrongDual 𝕜 E)) (hz : ‖z‖ ≤ 1) {δ : ℝ} (hδ : 0 < δ) :
     ∀ N : ℕ, ∃ x : Fin N → E, (∀ k : Fin N, x k ∈ closedBall (0 : E) 1) ∧
@@ -536,6 +598,7 @@ private lemma exists_davieGamelin_seq (A : ContinuousMultilinearMap 𝕜 (fun _ 
         rw [show j i = (j' i).castSucc from Fin.ext rfl, Fin.snoc_castSucc]
       rw [hcomp, Fin.snoc_castSucc]
       exact hx_approx m r hr j' fun i ↦ Fin.lt_def.2 (Fin.lt_def.1 (hjk i))
+
 private lemma davieGamelin_telescope (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) 𝕜)
     (z : StrongDual 𝕜 (StrongDual 𝕜 E)) {N : ℕ} {x : Fin N → E} {δ : ℝ} (hδ : 0 ≤ δ)
     (happrox : ∀ (k : Fin N) (r : ℕ) (hr : r + 1 ≤ n) (j : Fin r → Fin N),
@@ -573,6 +636,7 @@ private lemma davieGamelin_telescope (A : ContinuousMultilinearMap 𝕜 (fun _ :
             (Nat.le_of_succ_le hr) (x ∘ Fin.init j) -
           ContinuousMultilinearMap.arensExtend A (fun _ ↦ z))
     push_cast; linarith
+
 private lemma tendsto_descFactorial_div_pow (n : ℕ) :
     Tendsto (fun N : ℕ ↦ (N.descFactorial n : ℝ) / (N : ℝ) ^ n) atTop (𝓝 1) := by
   induction n with
@@ -587,6 +651,7 @@ private lemma tendsto_descFactorial_div_pow (n : ℕ) :
     exact Filter.Tendsto.congr' (hfac.mono fun _ h ↦ h.symm)
       (by simpa using (tendsto_const_nhds.sub
         (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop)).mul ih)
+
 private lemma card_injective_fin (n N : ℕ)
     [DecidablePred (Function.Injective (α := Fin n) (β := Fin N))] :
     #(Finset.univ.filter fun j : Fin n → Fin N ↦ Function.Injective j) = N.descFactorial n := by
@@ -596,6 +661,7 @@ private lemma card_injective_fin (n N : ℕ)
       (fun _ _ _ _ h ↦ congrArg DFunLike.coe h)
       (fun e _ ↦ ⟨e, Finset.mem_filter.2 ⟨Finset.mem_univ _, e.injective⟩, rfl⟩),
     Fintype.card_embedding_eq, Fintype.card_fin, Fintype.card_fin]
+
 /-- **Davie--Gamelin Norm Preservation Theorem** (Davie--Gamelin 1989, Theorems 1 & 3):
 for every continuous `n`-homogeneous polynomial `P : E → 𝕜` over `ℝ` or `ℂ` and every
 `z ∈ closedBall (0 : E**) 1`,
@@ -704,10 +770,12 @@ variable {𝕜 E : Type*} {n : ℕ} [RCLike 𝕜] [SeminormedAddCommGroup E] [No
 def aronBernerScalar (P : ContinuousHomogeneousPoly 𝕜 n E 𝕜) :
     ContinuousHomogeneousPoly 𝕜 n (StrongDual 𝕜 (StrongDual 𝕜 E)) 𝕜 :=
   ofMultilinear (ContinuousMultilinearMap.arensExtend (polarize P))
+
 @[simp, grind =] theorem aronBernerScalar_apply (P : ContinuousHomogeneousPoly 𝕜 n E 𝕜)
     (z : StrongDual 𝕜 (StrongDual 𝕜 E)) :
     aronBernerScalar P z = ContinuousMultilinearMap.arensExtend (polarize P) (fun _ ↦ z) := by
   rw [aronBernerScalar, ofMultilinear_apply]
+
 /-- `aronBernerScalar P` extends `P` along `J : E → E**`. -/
 theorem aronBernerScalar_inclusionInDoubleDual
     (P : ContinuousHomogeneousPoly 𝕜 n E 𝕜) (x : E) :
@@ -715,28 +783,34 @@ theorem aronBernerScalar_inclusionInDoubleDual
   rw [aronBernerScalar_apply,
     ContinuousMultilinearMap.arensExtend_inclusionInDoubleDual (polarize P) (fun _ ↦ x),
     polarize_diag]
+
 @[simp] theorem aronBernerScalar_zero :
     aronBernerScalar (0 : ContinuousHomogeneousPoly 𝕜 n E 𝕜) = 0 := ext fun _ ↦ by simp
+
 theorem aronBernerScalar_add (P Q : ContinuousHomogeneousPoly 𝕜 n E 𝕜) :
     aronBernerScalar (P + Q) = aronBernerScalar P + aronBernerScalar Q := ext fun z ↦ by
   rw [aronBernerScalar_apply, ContinuousHomogeneousPoly.add_apply,
     aronBernerScalar_apply, aronBernerScalar_apply, polarize_add,
     ContinuousMultilinearMap.arensExtend_add, _root_.add_apply]
+
 theorem aronBernerScalar_smul (c : 𝕜) (P : ContinuousHomogeneousPoly 𝕜 n E 𝕜) :
     aronBernerScalar (c • P) = c • aronBernerScalar P := ext fun z ↦ by
   rw [aronBernerScalar_apply, ContinuousHomogeneousPoly.smul_apply,
     aronBernerScalar_apply, polarize_smul, ContinuousMultilinearMap.arensExtend_smul,
     _root_.smul_apply]
+
 theorem aronBernerScalar_neg (P : ContinuousHomogeneousPoly 𝕜 n E 𝕜) :
     aronBernerScalar (-P) = -aronBernerScalar P := ext fun z ↦ by
   rw [aronBernerScalar_apply, ContinuousHomogeneousPoly.neg_apply,
     aronBernerScalar_apply, polarize_neg, ContinuousMultilinearMap.arensExtend_neg,
     _root_.neg_apply]
+
 theorem aronBernerScalar_sub (P Q : ContinuousHomogeneousPoly 𝕜 n E 𝕜) :
     aronBernerScalar (P - Q) = aronBernerScalar P - aronBernerScalar Q := ext fun z ↦ by
   rw [aronBernerScalar_apply, ContinuousHomogeneousPoly.sub_apply,
     aronBernerScalar_apply, aronBernerScalar_apply, polarize_sub,
     ContinuousMultilinearMap.arensExtend_sub, _root_.sub_apply]
+
 /-- **Davie--Gamelin isometry for scalar Aron--Berner extensions**: `‖aronBernerScalar P‖ = ‖P‖`. -/
 theorem norm_aronBernerScalar (P : ContinuousHomogeneousPoly 𝕜 n E 𝕜) :
     ‖aronBernerScalar P‖ = ‖P‖ := by
@@ -767,6 +841,7 @@ private lemma norm_arensComp_le (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin 
     (mul_le_mul_of_nonneg_right
       ((norm_arensExtend_le _).trans (φ.norm_compContinuousMultilinearMap_le A))
       (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _)).trans_eq (by ring)
+
 private def arensExtendVecAux (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) F)
     (z : Fin n → StrongDual 𝕜 (StrongDual 𝕜 E)) : StrongDual 𝕜 (StrongDual 𝕜 F) :=
   LinearMap.mkContinuous
@@ -779,11 +854,13 @@ private def arensExtendVecAux (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n 
         rw [show (c • φ).compContinuousMultilinearMap A =
           c • φ.compContinuousMultilinearMap A by ext; simp, arensExtend_smul]; rfl }
     (‖A‖ * ∏ i : Fin n, ‖z i‖) (norm_arensComp_le A z)
+
 private lemma norm_arensExtendVecAux_le (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) F)
     (z : Fin n → StrongDual 𝕜 (StrongDual 𝕜 E)) :
     ‖arensExtendVecAux A z‖ ≤ ‖A‖ * ∏ i : Fin n, ‖z i‖ :=
   ContinuousLinearMap.opNorm_le_bound _
     (mul_nonneg (norm_nonneg A) (prod_nonneg fun _ _ ↦ norm_nonneg _)) (norm_arensComp_le A z)
+
 /-- Canonical Arens extension of a vector-valued continuous `n`-linear map `A : E^n → F` to
 `(E**)^n → F**`, defined by `arensExtendVec A z y* = arensExtend (y* ∘ A) z`. -/
 def arensExtendVec (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) F) :
@@ -796,9 +873,11 @@ def arensExtendVec (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) F) :
       map_update_smul' := fun z i c w ↦ ContinuousLinearMap.ext fun φ ↦
         (arensExtend (φ.compContinuousMultilinearMap A)).map_update_smul z i c w }
     ‖A‖ (norm_arensExtendVecAux_le A)
+
 @[simp, grind =] theorem arensExtendVec_apply_apply (A : E [×n]→L[𝕜] F)
     (z : Fin n → StrongDual 𝕜 (StrongDual 𝕜 E)) (φ : StrongDual 𝕜 F) :
     arensExtendVec A z φ = arensExtend (φ.compContinuousMultilinearMap A) z := (rfl)
+
 /-- Norm bound `‖arensExtendVec A‖ ≤ ‖A‖`. -/
 theorem norm_arensExtendVec_le (A : ContinuousMultilinearMap 𝕜 (fun _ : Fin n ↦ E) F) :
     ‖arensExtendVec A‖ ≤ ‖A‖ :=
@@ -817,33 +896,41 @@ def aronBerner (P : ContinuousHomogeneousPoly 𝕜 n E F) :
     ContinuousHomogeneousPoly 𝕜 n (StrongDual 𝕜 (StrongDual 𝕜 E))
       (StrongDual 𝕜 (StrongDual 𝕜 F)) :=
   ofMultilinear (ContinuousMultilinearMap.arensExtendVec (polarize P))
+
 @[simp, grind =] theorem aronBerner_apply_apply (P : ContinuousHomogeneousPoly 𝕜 n E F)
     (z : StrongDual 𝕜 (StrongDual 𝕜 E)) (φ : StrongDual 𝕜 F) :
     aronBerner P z φ = aronBernerScalar (compCLM φ P) z := by
   rw [aronBerner, ofMultilinear_apply, ContinuousMultilinearMap.arensExtendVec_apply_apply,
     aronBernerScalar_apply, polarize_compCLM]
+
 /-- `aronBerner P` extends `P` along the canonical bidual embeddings `J_E` and `J_F`. -/
 theorem aronBerner_inclusionInDoubleDual (P : ContinuousHomogeneousPoly 𝕜 n E F) (x : E) :
     aronBerner P (NormedSpace.inclusionInDoubleDual 𝕜 E x) =
       NormedSpace.inclusionInDoubleDual 𝕜 F (P x) := by
   ext φ; rw [aronBerner_apply_apply, aronBernerScalar_inclusionInDoubleDual, compCLM_apply,
     NormedSpace.dual_def]
+
 @[simp] theorem aronBerner_zero : aronBerner (0 : ContinuousHomogeneousPoly 𝕜 n E F) = 0 :=
   ext fun _ ↦ ContinuousLinearMap.ext fun _ ↦ by simp
+
 theorem aronBerner_add (P Q : ContinuousHomogeneousPoly 𝕜 n E F) :
     aronBerner (P + Q) = aronBerner P + aronBerner Q :=
   ext fun _ ↦ ContinuousLinearMap.ext fun _ ↦ by simp [aronBerner_apply_apply, aronBernerScalar_add]
+
 theorem aronBerner_smul (c : 𝕜) (P : ContinuousHomogeneousPoly 𝕜 n E F) :
     aronBerner (c • P) = c • aronBerner P :=
   ext fun _ ↦ ContinuousLinearMap.ext fun _ ↦ by simp [aronBernerScalar_smul]
+
 theorem aronBerner_neg (P : ContinuousHomogeneousPoly 𝕜 n E F) :
     aronBerner (-P) = -aronBerner P := ext fun z ↦ ContinuousLinearMap.ext fun φ ↦ by
   rw [ContinuousHomogeneousPoly.neg_apply, _root_.neg_apply, aronBerner_apply_apply,
     show compCLM φ (-P) = -(compCLM φ P) from ext fun _ ↦ by simp,
     aronBernerScalar_neg, ContinuousHomogeneousPoly.neg_apply, aronBerner_apply_apply]
+
 theorem aronBerner_sub (P Q : ContinuousHomogeneousPoly 𝕜 n E F) :
     aronBerner (P - Q) = aronBerner P - aronBerner Q :=
   ext fun _ ↦ ContinuousLinearMap.ext fun _ ↦ by simp [aronBernerScalar_sub]
+
 /-- **Vector-valued Aron--Berner norm preservation**: `‖aronBerner P‖ = ‖P‖`. -/
 theorem norm_aronBerner (P : ContinuousHomogeneousPoly 𝕜 n E F) : ‖aronBerner P‖ = ‖P‖ := by
   refine le_antisymm ((norm_le_iff (norm_nonneg P)).2 fun z ↦ ?_)
@@ -860,13 +947,16 @@ theorem norm_aronBerner (P : ContinuousHomogeneousPoly 𝕜 n E F) : ‖aronBern
     rw [← aronBerner_inclusionInDoubleDual P x]
     exact ((aronBerner P).le_norm_mul_pow _).trans (mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (norm_nonneg _) (NormedSpace.double_dual_bound 𝕜 E x) n) (norm_nonneg _))
+
 /-- The vector-valued Aron--Berner extension as a linear isometry. -/
 def aronBernerLinearIsometry : ContinuousHomogeneousPoly 𝕜 n E F →ₗᵢ[𝕜]
     ContinuousHomogeneousPoly 𝕜 n (StrongDual 𝕜 (StrongDual 𝕜 E))
       (StrongDual 𝕜 (StrongDual 𝕜 F)) :=
   ⟨⟨⟨aronBerner, aronBerner_add⟩, aronBerner_smul⟩, norm_aronBerner⟩
+
 @[simp, grind =] theorem aronBernerLinearIsometry_apply (P : ContinuousHomogeneousPoly 𝕜 n E F) :
     aronBernerLinearIsometry P = aronBerner P := (rfl)
+
 /-- In degree `1`, `aronBerner (ofCLM T)` coincides with `T** = precomp 𝕜 (precomp 𝕜 T)`. -/
 theorem aronBerner_ofCLM_apply (T : E →L[𝕜] F) (z : StrongDual 𝕜 (StrongDual 𝕜 E)) :
     aronBerner (ofCLM T) z =
@@ -895,23 +985,29 @@ variable {𝕜 E F : Type*} {n : ℕ} [NontriviallyNormedField 𝕜]
 /-- A continuous `n`-homogeneous polynomial `P : E → F` is *norm-attaining* on `closedBall 0 1`. -/
 def IsNormAttaining (P : ContinuousHomogeneousPoly 𝕜 n E F) : Prop :=
   ∃ x ∈ closedBall (0 : E) 1, ‖P x‖ = ‖P‖
+
 /-- Definitional characterization of `IsNormAttaining`. -/
 theorem isNormAttaining_def (P : ContinuousHomogeneousPoly 𝕜 n E F) :
     IsNormAttaining P ↔ ∃ x ∈ closedBall (0 : E) 1, ‖P x‖ = ‖P‖ := Iff.rfl
+
 @[grind =] theorem isNormAttaining_iff (P : ContinuousHomogeneousPoly 𝕜 n E F) :
     IsNormAttaining P ↔ ∃ x : E, ‖x‖ ≤ 1 ∧ ‖P x‖ = ‖P‖ := by simp [isNormAttaining_def]
+
 /-- The zero polynomial attains its norm (at `0`). -/
 @[simp] theorem isNormAttaining_zero : IsNormAttaining (0 : ContinuousHomogeneousPoly 𝕜 n E F) :=
   ⟨0, Metric.mem_closedBall_self zero_le_one, by simp⟩
+
 /-- Scalar multiples of norm-attaining polynomials are norm-attaining. -/
 theorem IsNormAttaining.smul (c : 𝕜) {P : ContinuousHomogeneousPoly 𝕜 n E F}
     (hP : IsNormAttaining P) : IsNormAttaining (c • P) :=
   let ⟨x, hx, hnorm⟩ := hP; ⟨x, hx, by simp [norm_smul, hnorm]⟩
+
 /-- Positive `[Nontrivial]` witness: on `ℝ`, `P(x) = x ^ 2` attains its norm `1` at `x = 1`. -/
 theorem exists_isNormAttaining_quadraticReal :
     ∃ P : ContinuousHomogeneousPoly ℝ 2 ℝ ℝ, ‖P‖ = 1 ∧ IsNormAttaining P :=
   ⟨ofFunctional 2 (ContinuousLinearMap.id ℝ ℝ) (1 : ℝ), by simp [norm_ofFunctional],
     (1 : ℝ), by rw [mem_closedBall_zero_iff, norm_one], by simp [norm_ofFunctional]⟩
+
 /-- Negative `[Nontrivial]` witness: on `ℓ¹(ℕ, ℝ)`, `x ↦ ∑' k, ((k + 1) / (k + 2)) * x k` as a
 degree-`1` polynomial has norm `1` and does not attain its norm on `closedBall 0 1`. -/
 theorem exists_not_isNormAttaining_lpOne :

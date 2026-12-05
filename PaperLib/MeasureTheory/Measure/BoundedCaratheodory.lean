@@ -84,6 +84,7 @@ instance instFunLike : FunLike (BoundedCaratheodory X A) X (A → ℝ) where
 
 /-- Definitional function coercion on `BoundedCaratheodory`. -/
 lemma coeFn_def (f : BoundedCaratheodory X A) : ⇑f = f.toFun := rfl
+
 @[simp, grind =] lemma toFun_eq_coe (f : BoundedCaratheodory X A) (x : X) (a : A) :
     f.toFun x a = f x a := rfl
 
@@ -94,11 +95,14 @@ def const (c : ℝ) : BoundedCaratheodory X A where
 
 /-- Definitional formula for `BoundedCaratheodory.const`. -/
 lemma const_def (c : ℝ) : (const c : BoundedCaratheodory X A).toFun = fun _ _ ↦ c := rfl
+
 @[simp, grind =] lemma const_apply (c : ℝ) (x : X) (a : A) :
     (const c : BoundedCaratheodory X A) x a = c := rfl
 
 instance instZero : Zero (BoundedCaratheodory X A) := ⟨const 0⟩
+
 instance instInhabited : Inhabited (BoundedCaratheodory X A) := ⟨0⟩
+
 @[simp, grind =] lemma zero_apply (x : X) (a : A) : (0 : BoundedCaratheodory X A) x a = 0 := rfl
 
 instance instAdd : Add (BoundedCaratheodory X A) where
@@ -108,6 +112,7 @@ instance instAdd : Add (BoundedCaratheodory X A) where
       continuous_right := fun x ↦ (f.continuous_right x).add (g.continuous_right x)
       bdd := let ⟨C₁, h₁⟩ := f.bdd; let ⟨C₂, h₂⟩ := g.bdd
         ⟨C₁ + C₂, fun x a ↦ (abs_add_le _ _).trans (add_le_add (h₁ x a) (h₂ x a))⟩ }
+
 @[simp, grind =] lemma add_apply (f g : BoundedCaratheodory X A) (x : X) (a : A) :
     (f + g) x a = f x a + g x a := rfl
 
@@ -116,6 +121,7 @@ instance instNeg : Neg (BoundedCaratheodory X A) where
     { toFun := fun x a ↦ -f x a, measurable_left := fun a ↦ (f.measurable_left a).neg
       continuous_right := fun x ↦ (f.continuous_right x).neg
       bdd := let ⟨C, h⟩ := f.bdd; ⟨C, fun x a ↦ (abs_neg (f x a)).symm ▸ h x a⟩ }
+
 @[simp, grind =] lemma neg_apply (f : BoundedCaratheodory X A) (x : X) (a : A) :
     (-f) x a = -f x a := rfl
 
@@ -127,6 +133,7 @@ instance instSub : Sub (BoundedCaratheodory X A) where
       bdd := let ⟨C₁, h₁⟩ := f.bdd; let ⟨C₂, h₂⟩ := g.bdd
         ⟨C₁ + C₂, fun x a ↦ (sub_eq_add_neg (f x a) (g x a)) ▸
           (abs_add_le _ _).trans ((abs_neg (g x a)) ▸ add_le_add (h₁ x a) (h₂ x a))⟩ }
+
 @[simp, grind =] lemma sub_apply (f g : BoundedCaratheodory X A) (x : X) (a : A) :
     (f - g) x a = f x a - g x a := rfl
 
@@ -136,6 +143,7 @@ instance instSMulReal : SMul ℝ (BoundedCaratheodory X A) where
       continuous_right := fun x ↦ continuous_const.mul (f.continuous_right x)
       bdd := let ⟨C, h⟩ := f.bdd; ⟨|c| * max C 0, fun x a ↦ (abs_mul c (f x a)).trans_le
         (mul_le_mul_of_nonneg_left ((h x a).trans (le_max_left C 0)) (abs_nonneg c))⟩ }
+
 @[simp, grind =] lemma smul_apply (c : ℝ) (f : BoundedCaratheodory X A) (x : X) (a : A) :
     (c • f) x a = c * f x a := rfl
 
@@ -148,6 +156,7 @@ instance instMul : Mul (BoundedCaratheodory X A) where
         ⟨max C₁ 0 * max C₂ 0, fun x a ↦ (abs_mul (f x a) (g x a)).trans_le
           (mul_le_mul ((h₁ x a).trans (le_max_left C₁ 0))
             ((h₂ x a).trans (le_max_left C₂ 0)) (abs_nonneg _) (le_max_right C₁ 0))⟩ }
+
 @[simp, grind =] lemma mul_apply (f g : BoundedCaratheodory X A) (x : X) (a : A) :
     (f * g) x a = f x a * g x a := rfl
 
@@ -177,8 +186,10 @@ def ofFstMeasurable (g : X → ℝ) (hg : Measurable g) (hb : ∃ C : ℝ, ∀ x
     BoundedCaratheodory X A where
   toFun x _ := g x; measurable_left _ := hg
   continuous_right _ := continuous_const; bdd := let ⟨C, hC⟩ := hb; ⟨C, fun x _ ↦ hC x⟩
+
 lemma ofFstMeasurable_def (g : X → ℝ) (hg : Measurable g) (hb : ∃ C : ℝ, ∀ x : X, |g x| ≤ C) :
     (ofFstMeasurable g hg hb : BoundedCaratheodory X A).toFun = fun x _ ↦ g x := rfl
+
 @[simp, grind =] lemma ofFstMeasurable_apply (g : X → ℝ) (hg : Measurable g)
     (hb : ∃ C : ℝ, ∀ x : X, |g x| ≤ C) (x : X) (a : A) :
     (ofFstMeasurable g hg hb : BoundedCaratheodory X A) x a = g x := rfl
@@ -188,8 +199,10 @@ lemma ofFstMeasurable_def (g : X → ℝ) (hg : Measurable g) (hb : ∃ C : ℝ,
 def ofBoundedContinuous (g : A →ᵇ ℝ) : BoundedCaratheodory X A where
   toFun _ a := g a; measurable_left _ := measurable_const; continuous_right _ := g.continuous
   bdd := ⟨‖g‖, fun _ a ↦ by simpa only [Real.norm_eq_abs] using g.norm_coe_le_norm a⟩
+
 lemma ofBoundedContinuous_def (g : A →ᵇ ℝ) :
     (ofBoundedContinuous g : BoundedCaratheodory X A).toFun = fun _ a ↦ g a := rfl
+
 @[simp, grind =] lemma ofBoundedContinuous_apply (g : A →ᵇ ℝ) (x : X) (a : A) :
     (ofBoundedContinuous g : BoundedCaratheodory X A) x a = g a := rfl
 
@@ -198,8 +211,10 @@ function `(x, a) ↦ g a`. -/
 def ofContinuousMap [CompactSpace A] (g : C(A, ℝ)) : BoundedCaratheodory X A where
   toFun _ a := g a; measurable_left _ := measurable_const; continuous_right _ := g.continuous
   bdd := ⟨‖g‖, fun _ a ↦ by simpa only [Real.norm_eq_abs] using g.norm_coe_le_norm a⟩
+
 lemma ofContinuousMap_def [CompactSpace A] (g : C(A, ℝ)) :
     (ofContinuousMap g : BoundedCaratheodory X A).toFun = fun _ a ↦ g a := rfl
+
 @[simp, grind =] lemma ofContinuousMap_apply [CompactSpace A] (g : C(A, ℝ)) (x : X) (a : A) :
     (ofContinuousMap g : BoundedCaratheodory X A) x a = g a := rfl
 
@@ -216,11 +231,13 @@ def ofKernelApply {Y : Type*} [MeasurableSpace A] [MeasurableSpace Y]
   continuous_right := hcont
   bdd := ⟨κ.bound.toReal, fun x a ↦ (abs_of_nonneg ENNReal.toReal_nonneg).trans_le
     (ENNReal.toReal_mono κ.bound_ne_top (κ.measure_le_bound (x, a) B))⟩
+
 lemma ofKernelApply_def {Y : Type*} [MeasurableSpace A] [MeasurableSpace Y]
     (κ : ProbabilityTheory.Kernel (X × A) Y) [ProbabilityTheory.IsFiniteKernel κ]
     {B : Set Y} (hB : MeasurableSet B)
     (hcont : ∀ x : X, Continuous (fun a : A ↦ (κ (x, a) B).toReal)) :
     (ofKernelApply κ hB hcont).toFun = fun x a ↦ (κ (x, a) B).toReal := rfl
+
 @[simp, grind =] lemma ofKernelApply_apply {Y : Type*} [MeasurableSpace A] [MeasurableSpace Y]
     (κ : ProbabilityTheory.Kernel (X × A) Y) [ProbabilityTheory.IsFiniteKernel κ]
     {B : Set Y} (hB : MeasurableSet B)
@@ -236,10 +253,13 @@ variable {X A : Type*} [PseudoMetricSpace A]
 /-- Infimal distance `⨅ k : ℕ, dist a (ξ k x)` from `a ∈ A` to a countable family of maps
 `ξ : ℕ → X → A`. -/
 def distInfSeq (ξ : ℕ → X → A) (x : X) (a : A) : ℝ := ⨅ k : ℕ, dist a (ξ k x)
+
 lemma distInfSeq_def (ξ : ℕ → X → A) (x : X) (a : A) :
     distInfSeq ξ x a = ⨅ k : ℕ, dist a (ξ k x) := rfl
+
 lemma distInfSeq_nonneg (ξ : ℕ → X → A) (x : X) (a : A) : 0 ≤ distInfSeq ξ x a :=
   Real.iInf_nonneg fun _ ↦ dist_nonneg
+
 lemma distInfSeq_le (ξ : ℕ → X → A) (x : X) (a : A) (k : ℕ) :
     distInfSeq ξ x a ≤ dist a (ξ k x) :=
   ciInf_le (f := fun k : ℕ ↦ dist a (ξ k x)) ⟨0, Set.forall_mem_range.mpr fun _ ↦ dist_nonneg⟩ k
@@ -280,8 +300,10 @@ def distCastaingTrunc (ξ : ℕ → X → A) (hξ : ∀ k : ℕ, Measurable (ξ 
     continuous_const.min (continuous_const.mul (lipschitzWith_distInfSeq ξ x).continuous)
   bdd := ⟨1, fun x a ↦ (abs_of_nonneg (le_min zero_le_one
     (mul_nonneg (by positivity) (distInfSeq_nonneg ξ x a)))).trans_le (min_le_left _ _)⟩
+
 lemma distCastaingTrunc_def (ξ : ℕ → X → A) (hξ : ∀ k : ℕ, Measurable (ξ k)) (n : ℕ) :
     (distCastaingTrunc ξ hξ n).toFun = fun x a ↦ min 1 (((n : ℝ) + 1) * distInfSeq ξ x a) := rfl
+
 @[simp, grind =] lemma distCastaingTrunc_apply (ξ : ℕ → X → A) (hξ : ∀ k : ℕ, Measurable (ξ k))
     (n : ℕ) (x : X) (a : A) :
     distCastaingTrunc ξ hξ n x a = min 1 (((n : ℝ) + 1) * distInfSeq ξ x a) := rfl
@@ -334,10 +356,13 @@ section WeakStrongMeasureSection
 /-- First marginal of a `FiniteMeasure (X × A)` as a `FiniteMeasure X`. -/
 def FiniteMeasure.fst {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     (μ : FiniteMeasure (X × A)) : FiniteMeasure X := μ.map Prod.fst
+
 lemma FiniteMeasure.fst_def {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     (μ : FiniteMeasure (X × A)) : μ.fst = μ.map Prod.fst := rfl
+
 @[simp] lemma FiniteMeasure.coe_fst {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     (μ : FiniteMeasure (X × A)) : (μ.fst : Measure X) = (μ : Measure (X × A)).fst := rfl
+
 @[simp] lemma FiniteMeasure.fst_apply {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     (μ : FiniteMeasure (X × A)) {s : Set X} (hs : MeasurableSet s) :
     μ.fst s = μ (s ×ˢ Set.univ) := by
@@ -354,11 +379,15 @@ variable {X A : Type*} [MeasurableSpace X] [TopologicalSpace A] [MeasurableSpace
 
 /-- Embed a `FiniteMeasure (X × A)` into `WeakStrongMeasure X A`. -/
 def toWeakStrongMeasure (μ : FiniteMeasure (X × A)) : WeakStrongMeasure X A := ⟨μ⟩
+
 lemma toWeakStrongMeasure_def (μ : FiniteMeasure (X × A)) : toWeakStrongMeasure μ = ⟨μ⟩ := rfl
+
 @[simp, grind =] lemma toFiniteMeasure_toWeakStrongMeasure (μ : FiniteMeasure (X × A)) :
     (toWeakStrongMeasure μ).toFiniteMeasure = μ := rfl
+
 @[simp, grind =] lemma toWeakStrongMeasure_toFiniteMeasure (μ : WeakStrongMeasure X A) :
     toWeakStrongMeasure μ.toFiniteMeasure = μ := rfl
+
 lemma toWeakStrongMeasure_injective :
     Function.Injective (toWeakStrongMeasure (X := X) (A := A)) :=
   fun _ _ h ↦ congrArg WeakStrongMeasure.toFiniteMeasure h
@@ -367,11 +396,14 @@ lemma toWeakStrongMeasure_injective :
 def weakStrongMeasureEquiv : FiniteMeasure (X × A) ≃ WeakStrongMeasure X A where
   toFun := toWeakStrongMeasure; invFun := WeakStrongMeasure.toFiniteMeasure
   left_inv _ := rfl; right_inv _ := rfl
+
 lemma weakStrongMeasureEquiv_def :
     (weakStrongMeasureEquiv : FiniteMeasure (X × A) ≃ WeakStrongMeasure X A) =
       ⟨toWeakStrongMeasure, WeakStrongMeasure.toFiniteMeasure, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma weakStrongMeasureEquiv_apply (μ : FiniteMeasure (X × A)) :
     weakStrongMeasureEquiv μ = toWeakStrongMeasure μ := rfl
+
 @[simp, grind =] lemma weakStrongMeasureEquiv_symm_apply (μ : WeakStrongMeasure X A) :
     weakStrongMeasureEquiv.symm μ = μ.toFiniteMeasure := rfl
 
@@ -380,14 +412,19 @@ namespace WeakStrongMeasure
 /-- Coercion from `WeakStrongMeasure X A` to `Measure (X × A)`. -/
 @[coe]
 def toMeasure (μ : WeakStrongMeasure X A) : Measure (X × A) := (μ.toFiniteMeasure : Measure (X × A))
+
 instance instCoe : Coe (WeakStrongMeasure X A) (Measure (X × A)) := ⟨toMeasure⟩
+
 instance isFiniteMeasure (μ : WeakStrongMeasure X A) : IsFiniteMeasure (μ : Measure (X × A)) :=
   μ.toFiniteMeasure.isFiniteMeasure
+
 lemma toMeasure_def (μ : WeakStrongMeasure X A) :
     (μ : Measure (X × A)) = (μ.toFiniteMeasure : Measure (X × A)) := rfl
+
 @[simp] lemma toMeasure_toWeakStrongMeasure (μ : FiniteMeasure (X × A)) :
     ((toWeakStrongMeasure μ : WeakStrongMeasure X A) : Measure (X × A)) =
       (μ : Measure (X × A)) := rfl
+
 lemma toMeasure_injective : Function.Injective ((↑) : WeakStrongMeasure X A → Measure (X × A)) :=
   fun _ _ h ↦ WeakStrongMeasure.ext (FiniteMeasure.toMeasure_injective h)
 
@@ -395,53 +432,76 @@ lemma toMeasure_injective : Function.Injective ((↑) : WeakStrongMeasure X A �
 instance instFunLike : FunLike (WeakStrongMeasure X A) (Set (X × A)) ℝ≥0 where
   coe μ s := μ.toFiniteMeasure s
   coe_injective _ _ h := WeakStrongMeasure.ext (DFunLike.coe_injective h)
+
 lemma coeFn_def (μ : WeakStrongMeasure X A) : ⇑μ = ⇑μ.toFiniteMeasure := rfl
+
 @[simp, grind =] lemma toWeakStrongMeasure_apply (μ : FiniteMeasure (X × A)) (s : Set (X × A)) :
     (toWeakStrongMeasure μ) s = μ s := rfl
+
 @[simp, grind =] lemma toFiniteMeasure_apply (μ : WeakStrongMeasure X A) (s : Set (X × A)) :
     μ.toFiniteMeasure s = μ s := rfl
+
 @[simp] lemma measureReal_eq_coe_coeFn (μ : WeakStrongMeasure X A) (s : Set (X × A)) :
     (μ : Measure (X × A)).real s = μ s := rfl
+
 @[simp] lemma ennreal_coeFn_eq_coeFn_toMeasure (μ : WeakStrongMeasure X A) (s : Set (X × A)) :
     (μ s : ℝ≥0∞) = (μ : Measure (X × A)) s := μ.toFiniteMeasure.ennreal_coeFn_eq_coeFn_toMeasure s
+
 @[mono, gcongr] lemma apply_mono (μ : WeakStrongMeasure X A) {s₁ s₂ : Set (X × A)} (h : s₁ ⊆ s₂) :
     μ s₁ ≤ μ s₂ := μ.toFiniteMeasure.apply_mono h
 
 /-- The total mass `μ Set.univ` of a `WeakStrongMeasure X A`. -/
 def mass (μ : WeakStrongMeasure X A) : ℝ≥0 := μ Set.univ
+
 lemma mass_def (μ : WeakStrongMeasure X A) : μ.mass = μ Set.univ := rfl
+
 @[simp] lemma apply_le_mass (μ : WeakStrongMeasure X A) (s : Set (X × A)) : μ s ≤ μ.mass :=
   μ.apply_mono (subset_univ s)
+
 @[simp] lemma mass_toWeakStrongMeasure (μ : FiniteMeasure (X × A)) :
     (toWeakStrongMeasure μ).mass = μ.mass := rfl
+
 @[simp] lemma mass_toFiniteMeasure (μ : WeakStrongMeasure X A) :
     μ.toFiniteMeasure.mass = μ.mass := rfl
+
 @[simp] lemma ennreal_mass (μ : WeakStrongMeasure X A) :
     (μ.mass : ℝ≥0∞) = (μ : Measure (X × A)) Set.univ :=
   μ.ennreal_coeFn_eq_coeFn_toMeasure Set.univ
 
 instance instZero : Zero (WeakStrongMeasure X A) := ⟨⟨0⟩⟩
+
 instance instInhabited : Inhabited (WeakStrongMeasure X A) := ⟨0⟩
+
 instance : IsZeroApply (WeakStrongMeasure X A) where
+
 @[simp] lemma zero_mass : (0 : WeakStrongMeasure X A).mass = 0 := rfl
+
 instance instAdd : Add (WeakStrongMeasure X A) :=
   ⟨fun μ ν ↦ ⟨μ.toFiniteMeasure + ν.toFiniteMeasure⟩⟩
+
 instance instSMul {R : Type*} [SMul R ℝ≥0] [SMul R ℝ≥0∞] [IsScalarTower R ℝ≥0 ℝ≥0∞]
     [IsScalarTower R ℝ≥0∞ ℝ≥0∞] : SMul R (WeakStrongMeasure X A) :=
   ⟨fun c μ ↦ ⟨c • μ.toFiniteMeasure⟩⟩
+
 instance : IsAddApply (WeakStrongMeasure X A) where
   add_apply μ ν s := add_apply μ.toFiniteMeasure ν.toFiniteMeasure s
+
 instance {R : Type*} [SMul R ℝ≥0] [SMul R ℝ≥0∞] [IsScalarTower R ℝ≥0 ℝ≥0∞]
     [IsScalarTower R ℝ≥0∞ ℝ≥0∞] [IsScalarTower R ℝ≥0 ℝ≥0] :
     IsSMulApply R (WeakStrongMeasure X A) where
   smul_apply μ c s := smul_apply μ.toFiniteMeasure c s
+
 instance instAddCommMonoid : AddCommMonoid (WeakStrongMeasure X A) :=
   fast_instance% FunLike.addCommMonoid
+
 instance instModule : Module ℝ≥0 (WeakStrongMeasure X A) := FunLike.module
+
 @[simp] lemma toMeasure_zero : ((0 : WeakStrongMeasure X A) : Measure (X × A)) = 0 := rfl
+
 @[simp] lemma toMeasure_add (μ ν : WeakStrongMeasure X A) :
     ((μ + ν : WeakStrongMeasure X A) : Measure (X × A)) =
       (μ : Measure (X × A)) + (ν : Measure (X × A)) := rfl
+
 @[simp] lemma toMeasure_smul {R : Type*} [SMul R ℝ≥0] [SMul R ℝ≥0∞]
     [IsScalarTower R ℝ≥0 ℝ≥0∞] [IsScalarTower R ℝ≥0∞ ℝ≥0∞]
     (c : R) (μ : WeakStrongMeasure X A) :
@@ -450,9 +510,11 @@ instance instModule : Module ℝ≥0 (WeakStrongMeasure X A) := FunLike.module
 /-- Evaluation of a `WeakStrongMeasure` against a `BoundedCaratheodory` integrand. -/
 def evalBoundedCaratheodory (μ : WeakStrongMeasure X A) (f : BoundedCaratheodory X A) : ℝ :=
   ∫ p, f p.1 p.2 ∂(μ : Measure (X × A))
+
 lemma evalBoundedCaratheodory_def (μ : WeakStrongMeasure X A) :
     μ.evalBoundedCaratheodory =
       fun f : BoundedCaratheodory X A ↦ ∫ p, f p.1 p.2 ∂(μ : Measure (X × A)) := rfl
+
 @[simp] lemma evalBoundedCaratheodory_apply (μ : WeakStrongMeasure X A)
     (f : BoundedCaratheodory X A) :
     μ.evalBoundedCaratheodory f = ∫ p, f p.1 p.2 ∂(μ : Measure (X × A)) := rfl
@@ -461,6 +523,7 @@ lemma evalBoundedCaratheodory_def (μ : WeakStrongMeasure X A) :
 against bounded Carathéodory functions. -/
 instance instTopologicalSpace : TopologicalSpace (WeakStrongMeasure X A) :=
   TopologicalSpace.induced WeakStrongMeasure.evalBoundedCaratheodory inferInstance
+
 lemma isInducing_evalBoundedCaratheodory :
     IsInducing (WeakStrongMeasure.evalBoundedCaratheodory (X := X) (A := A)) := ⟨rfl⟩
 
@@ -522,7 +585,9 @@ instance instContinuousSMul : ContinuousSMul ℝ≥0 (WeakStrongMeasure X A) whe
 
 /-- First marginal projection from `WeakStrongMeasure X A` to `SetwiseMeasure X`. -/
 def fst (μ : WeakStrongMeasure X A) : SetwiseMeasure X := toSetwiseMeasure μ.toFiniteMeasure.fst
+
 lemma fst_def (μ : WeakStrongMeasure X A) : μ.fst = toSetwiseMeasure μ.toFiniteMeasure.fst := rfl
+
 @[simp] lemma fst_toWeakStrongMeasure (μ : FiniteMeasure (X × A)) :
     (toWeakStrongMeasure μ).fst = toSetwiseMeasure μ.fst := rfl
 

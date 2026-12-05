@@ -74,11 +74,14 @@ universe u₁ u₂ v₁ v₂
 coordinate subsets `A : Set K` such that `f α` is determined by the restriction of `α` to `A`. -/
 @[expose] def opSupport {K : Type u₁} {F : Type u₂} (f : (K → F) → F) : Set (Set K) :=
   { A : Set K | ∀ α β : K → F, (∀ k ∈ A, α k = β k) → f α = f β }
+
 /-- Definitional unfolding of `opSupport`. -/
 theorem opSupport_def {K : Type u₁} {F : Type u₂} (f : (K → F) → F) :
     opSupport f = { A : Set K | ∀ α β : K → F, (∀ k ∈ A, α k = β k) → f α = f β } := rfl
+
 @[grind =] theorem mem_opSupport_iff {K : Type u₁} {F : Type u₂} {f : (K → F) → F}
     {A : Set K} : A ∈ opSupport f ↔ ∀ α β : K → F, (∀ k ∈ A, α k = β k) → f α = f β := Iff.rfl
+
 /-- Characterization of `opSupport` in terms of `Set.EqOn`. -/
 theorem mem_opSupport_iff_eqOn {K : Type u₁} {F : Type u₂} {f : (K → F) → F} {A : Set K} :
     A ∈ opSupport f ↔ ∀ α β : K → F, Set.EqOn α β A → f α = f β := Iff.rfl
@@ -146,6 +149,7 @@ among all supporting sets `A ∈ opSupport f`. -/
 @[expose] noncomputable def essentialRank {K : Type u₁} {F : Type u₂} (f : (K → F) → F) :
     Cardinal.{u₁} :=
   sInf ((fun A : Set K ↦ #↥A) '' opSupport f)
+
 /-- Definitional unfolding of `essentialRank`. -/
 theorem essentialRank_def {K : Type u₁} {F : Type u₂} (f : (K → F) → F) :
     essentialRank f = sInf ((fun A : Set K ↦ #↥A) '' opSupport f) := rfl
@@ -302,14 +306,18 @@ namespace Term
 evaluating `t` along variable assignments `α : X → A`. -/
 @[expose] def evalOp {Δ : OpSignature.{u, v}} {X : Type w₁} (A : Type w₂) [InfinitaryAlgebra Δ A]
     (t : Term Δ X) : (X → A) → A := fun α ↦ evalHom (Δ := Δ) α t
+
 /-- Definitional unfolding of `Term.evalOp`. -/
 theorem evalOp_def {Δ : OpSignature.{u, v}} {X : Type w₁} (A : Type w₂) [InfinitaryAlgebra Δ A]
     (t : Term Δ X) : evalOp A t = fun α ↦ evalHom (Δ := Δ) α t := rfl
+
 @[simp, grind =] theorem evalOp_apply {Δ : OpSignature.{u, v}} {X : Type w₁} (A : Type w₂)
     [InfinitaryAlgebra Δ A] (t : Term Δ X) (α : X → A) :
     evalOp A t α = evalHom (Δ := Δ) α t := rfl
+
 @[simp, grind =] theorem evalOp_var {Δ : OpSignature.{u, v}} {X : Type w₁} (A : Type w₂)
     [InfinitaryAlgebra Δ A] (x : X) : evalOp (Δ := Δ) A (Term.var x) = fun α ↦ α x := rfl
+
 @[simp, grind =] theorem evalOp_app {Δ : OpSignature.{u, v}} {X : Type w₁} (A : Type w₂)
     [InfinitaryAlgebra Δ A] (i : Δ.Idx) (γ : Δ.Arity i → Term Δ X) :
     evalOp A (Term.app i γ) = InfinitaryAlgebra.op i (evalOp A ∘ γ) := rfl
@@ -319,9 +327,11 @@ theorem evalOp_def {Δ : OpSignature.{u, v}} {X : Type w₁} (A : Type w₂) [In
 @[expose] def evalOpHom (Δ : OpSignature.{u, v}) (X : Type w₁) (A : Type w₂)
     [InfinitaryAlgebra Δ A] :
     AlgHom Δ (Term Δ X) ((X → A) → A) := evalHom (fun x α ↦ α x)
+
 /-- Definitional unfolding of `Term.evalOpHom`. -/
 theorem evalOpHom_def (Δ : OpSignature.{u, v}) (X : Type w₁) (A : Type w₂)
     [InfinitaryAlgebra Δ A] : evalOpHom Δ X A = evalHom (fun x α ↦ α x) := rfl
+
 @[simp, grind =] theorem evalOpHom_apply (Δ : OpSignature.{u, v}) (X : Type w₁) (A : Type w₂)
     [InfinitaryAlgebra Δ A] (t : Term Δ X) : evalOpHom Δ X A t = evalOp A t := by
   induction t with
@@ -361,6 +371,7 @@ coordinate projections `x ↦ (fun α ↦ α x)`, whose elements are the `X`-ary
     [InfinitaryAlgebra Δ A] :
     Subalgebra Δ ((X → A) → A) :=
   Subalgebra.closure (Set.range (fun (x : X) (α : X → A) ↦ α x))
+
 /-- Definitional unfolding of `algebraicOps`. -/
 theorem algebraicOps_def (Δ : OpSignature.{u, v}) (X : Type w₁) (A : Type w₂)
     [InfinitaryAlgebra Δ A] :
@@ -400,13 +411,16 @@ namespace Term
     [InfinitaryAlgebra Δ A] : AlgHom Δ (Term Δ X) (algebraicOps Δ X A) where
   toFun t := ⟨evalOp A t, evalOp_mem_algebraicOps A t⟩
   map_op' _ _ := rfl
+
 /-- Definitional unfolding of `Term.toAlgebraicOpsHom`. -/
 theorem toAlgebraicOpsHom_def (Δ : OpSignature.{u, v}) (X : Type w₁) (A : Type w₂)
     [InfinitaryAlgebra Δ A] : toAlgebraicOpsHom Δ X A =
       ⟨fun t ↦ ⟨evalOp A t, evalOp_mem_algebraicOps A t⟩, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem coe_toAlgebraicOpsHom_apply (Δ : OpSignature.{u, v}) (X : Type w₁)
     (A : Type w₂) [InfinitaryAlgebra Δ A] (t : Term Δ X) :
     (toAlgebraicOpsHom Δ X A t : (X → A) → A) = evalOp A t := rfl
+
 @[simp] theorem subtypeHom_comp_toAlgebraicOpsHom (Δ : OpSignature.{u, v}) (X : Type w₁)
     (A : Type w₂) [InfinitaryAlgebra Δ A] :
     (algebraicOps Δ X A).subtypeHom.comp (toAlgebraicOpsHom Δ X A) = evalOpHom Δ X A := by
@@ -497,10 +511,13 @@ namespace Term
 @[expose] def vars {Δ : OpSignature.{u, v}} {X : Type w} : Term Δ X → Set X
   | .var x => {x}
   | .app _ α => ⋃ k, vars (α k)
+
 @[simp, grind =] theorem vars_var {Δ : OpSignature.{u, v}} {X : Type w} (x : X) :
     (Term.var (Δ := Δ) x).vars = {x} := rfl
+
 @[simp, grind =] theorem vars_app {Δ : OpSignature.{u, v}} {X : Type w} (i : Δ.Idx)
     (α : Δ.Arity i → Term Δ X) : (Term.app i α).vars = ⋃ k, (α k).vars := rfl
+
 @[simp, grind =] theorem vars_map {Δ : OpSignature.{u, v}} {X : Type w₁} {Y : Type w₂} (f : X → Y)
     (t : Term Δ X) : (t.map f).vars = f '' t.vars := by
   induction t with
@@ -544,9 +561,11 @@ theorem bddAbove_range_card_arity (Δ : OpSignature.{u, u}) :
 /-- Słomiński's cardinal bound `κ(Δ) = max(ℵ₀, ⨆ i, #(Δ.Arity i))` for `Δ : OpSignature.{u, u}`. -/
 @[expose] noncomputable def slominskiBound (Δ : OpSignature.{u, u}) : Cardinal.{u} :=
   max ℵ₀ (⨆ i : Δ.Idx, #(Δ.Arity i))
+
 /-- Definitional unfolding of `slominskiBound`. -/
 theorem slominskiBound_def (Δ : OpSignature.{u, u}) :
     slominskiBound Δ = max ℵ₀ (⨆ i : Δ.Idx, #(Δ.Arity i)) := rfl
+
 /-- `slominskiBound Δ` is always infinite (`ℵ₀ ≤ slominskiBound Δ`). -/
 theorem aleph0_le_slominskiBound (Δ : OpSignature.{u, u}) : ℵ₀ ≤ slominskiBound Δ := le_max_left _ _
 
@@ -603,11 +622,13 @@ theorem essentialRank_le_slominskiBound_of_mem_algebraicOps {Δ : OpSignature.{u
 @[expose] def algebraicOpEssentialRanks (Δ : OpSignature.{u, u}) : Set Cardinal.{u} :=
   { κ : Cardinal.{u} | ∃ (X : Type u) (A : AlgCat.{u} Δ) (t : Term Δ X),
       κ = essentialRank (Term.evalOp A t) }
+
 /-- Definitional unfolding of `algebraicOpEssentialRanks`. -/
 theorem algebraicOpEssentialRanks_def (Δ : OpSignature.{u, u}) :
     algebraicOpEssentialRanks Δ =
       { κ : Cardinal.{u} | ∃ (X : Type u) (A : AlgCat.{u} Δ) (t : Term Δ X),
           κ = essentialRank (Term.evalOp A t) } := rfl
+
 @[grind =] theorem mem_algebraicOpEssentialRanks_iff {Δ : OpSignature.{u, u}}
     {κ : Cardinal.{u}} : κ ∈ algebraicOpEssentialRanks Δ ↔
       ∃ (X : Type u) (A : AlgCat.{u} Δ) (t : Term Δ X), κ = essentialRank (Term.evalOp A t) :=
@@ -637,6 +658,7 @@ theorem bddAbove_algebraicOpEssentialRanks (Δ : OpSignature.{u, u}) :
 supremum of essential ranks of all algebraic operations across `AlgCat.{u} Δ`. -/
 @[expose] noncomputable def varietyRank (Δ : OpSignature.{u, u}) : Cardinal.{u} :=
   sSup (algebraicOpEssentialRanks Δ)
+
 /-- Definitional unfolding of `varietyRank`. -/
 theorem varietyRank_def (Δ : OpSignature.{u, u}) :
     varietyRank Δ = sSup (algebraicOpEssentialRanks Δ) := rfl

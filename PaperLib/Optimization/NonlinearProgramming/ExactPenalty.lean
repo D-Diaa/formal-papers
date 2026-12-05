@@ -81,18 +81,26 @@ def neg (P : NonlinearProgram E ιEq ιIneq) : NonlinearProgram E ιEq ιIneq wh
   obj := -P.obj; eqCon := P.eqCon; ineqCon := P.ineqCon
 
 theorem neg_def (P : NonlinearProgram E ιEq ιIneq) : P.neg = ⟨-P.obj, P.eqCon, P.ineqCon⟩ := rfl
+
 @[simp, grind =] theorem neg_obj (P : NonlinearProgram E ιEq ιIneq) : P.neg.obj = -P.obj := rfl
+
 @[simp, grind =] theorem neg_eqCon (P : NonlinearProgram E ιEq ιIneq) : P.neg.eqCon = P.eqCon := rfl
+
 @[simp, grind =] theorem neg_ineqCon (P : NonlinearProgram E ιEq ιIneq) :
     P.neg.ineqCon = P.ineqCon := rfl
+
 @[simp, grind =] theorem neg_neg (P : NonlinearProgram E ιEq ιIneq) : P.neg.neg = P := by
   ext <;> simp
+
 @[grind =] theorem isFeasible_neg_iff (P : NonlinearProgram E ιEq ιIneq) (x : E) :
     P.neg.IsFeasible x ↔ P.IsFeasible x := Iff.rfl
+
 @[simp, grind =] theorem feasibleSet_neg (P : NonlinearProgram E ιEq ιIneq) :
     P.neg.feasibleSet = P.feasibleSet := rfl
+
 @[simp, grind =] theorem activeSet_neg (P : NonlinearProgram E ιEq ιIneq) (x : E) :
     P.neg.activeSet x = P.activeSet x := rfl
+
 @[grind =] theorem hasLICQ_neg_iff [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (P : NonlinearProgram E ιEq ιIneq) (x : E) : P.neg.HasLICQ x ↔ P.HasLICQ x := Iff.rfl
 
@@ -112,18 +120,23 @@ def combine {ιEqH ιIneqH ιEqP ιIneqP : Type*} (P : NonlinearProgram E ιEqH 
 theorem combine_def {ιEqH ιIneqH ιEqP ιIneqP : Type*} (P : NonlinearProgram E ιEqH ιIneqH)
     (hPen : ιEqP → E → ℝ) (gPen : ιIneqP → E → ℝ) :
     P.combine hPen gPen = ⟨P.obj, Sum.elim P.eqCon hPen, Sum.elim P.ineqCon gPen⟩ := rfl
+
 @[simp, grind =] theorem combine_obj {ιEqH ιIneqH ιEqP ιIneqP : Type*}
     (P : NonlinearProgram E ιEqH ιIneqH) (hPen : ιEqP → E → ℝ) (gPen : ιIneqP → E → ℝ) :
     (P.combine hPen gPen).obj = P.obj := rfl
+
 @[simp, grind =] theorem combine_eqCon {ιEqH ιIneqH ιEqP ιIneqP : Type*}
     (P : NonlinearProgram E ιEqH ιIneqH) (hPen : ιEqP → E → ℝ) (gPen : ιIneqP → E → ℝ) :
     (P.combine hPen gPen).eqCon = Sum.elim P.eqCon hPen := rfl
+
 @[simp, grind =] theorem combine_ineqCon {ιEqH ιIneqH ιEqP ιIneqP : Type*}
     (P : NonlinearProgram E ιEqH ιIneqH) (hPen : ιEqP → E → ℝ) (gPen : ιIneqP → E → ℝ) :
     (P.combine hPen gPen).ineqCon = Sum.elim P.ineqCon gPen := rfl
+
 @[simp, grind =] theorem combine_neg {ιEqH ιIneqH ιEqP ιIneqP : Type*}
     (P : NonlinearProgram E ιEqH ιIneqH) (hPen : ιEqP → E → ℝ) (gPen : ιIneqP → E → ℝ) :
     (P.combine hPen gPen).neg = P.neg.combine hPen gPen := rfl
+
 @[grind =] theorem isFeasible_combine_iff {ιEqH ιIneqH ιEqP ιIneqP : Type*}
     (P : NonlinearProgram E ιEqH ιIneqH) (hPen : ιEqP → E → ℝ) (gPen : ιIneqP → E → ℝ) (x : E) :
     (P.combine hPen gPen).IsFeasible x ↔
@@ -152,6 +165,7 @@ def weightedL1Penalty (h : ιEq → E → ℝ) (g : ιIneq → E → ℝ)
 theorem weightedL1Penalty_def (h : ιEq → E → ℝ) (g : ιIneq → E → ℝ) (μ : ιEq → ℝ)
     (ν : ιIneq → ℝ) :
     weightedL1Penalty h g μ ν = fun x ↦ (∑ i, μ i * |h i x|) + ∑ j, ν j * max (-g j x) 0 := rfl
+
 @[simp, grind =] theorem weightedL1Penalty_apply (h : ιEq → E → ℝ) (g : ιIneq → E → ℝ)
     (μ : ιEq → ℝ) (ν : ιIneq → ℝ) (x : E) :
     weightedL1Penalty h g μ ν x = (∑ i, μ i * |h i x|) + ∑ j, ν j * max (-g j x) 0 := rfl
@@ -215,6 +229,7 @@ def exactPenaltyMinObj (f : E → ℝ) (h : ιEq → E → ℝ) (g : ιIneq → 
 theorem exactPenaltyMinObj_def (f : E → ℝ) (h : ιEq → E → ℝ) (g : ιIneq → E → ℝ)
     (μ : ιEq → ℝ) (ν : ιIneq → ℝ) :
     exactPenaltyMinObj f h g μ ν = fun x ↦ f x + weightedL1Penalty h g μ ν x := rfl
+
 @[simp, grind =] theorem exactPenaltyMinObj_apply (f : E → ℝ) (h : ιEq → E → ℝ)
     (g : ιIneq → E → ℝ) (μ : ιEq → ℝ) (ν : ιIneq → ℝ) (x : E) :
     exactPenaltyMinObj f h g μ ν x = f x + weightedL1Penalty h g μ ν x := rfl
@@ -262,6 +277,7 @@ def exactPenaltyMaxObj (f : E → ℝ) (h : ιEq → E → ℝ) (g : ιIneq → 
 theorem exactPenaltyMaxObj_def (f : E → ℝ) (h : ιEq → E → ℝ) (g : ιIneq → E → ℝ)
     (μ : ιEq → ℝ) (ν : ιIneq → ℝ) :
     exactPenaltyMaxObj f h g μ ν = fun x ↦ f x - weightedL1Penalty h g μ ν x := rfl
+
 @[simp, grind =] theorem exactPenaltyMaxObj_apply (f : E → ℝ) (h : ιEq → E → ℝ)
     (g : ιIneq → E → ℝ) (μ : ιEq → ℝ) (ν : ιIneq → ℝ) (x : E) :
     exactPenaltyMaxObj f h g μ ν x = f x - weightedL1Penalty h g μ ν x := rfl
@@ -754,12 +770,15 @@ theorem ineqSlackPenaltyMaxProgram_def (P : NonlinearProgram E ιEqH ιIneqH)
       ⟨fun z ↦ P.obj z.1 - ∑ j, νPen j * z.2 j, fun i z ↦ P.eqCon i z.1,
        Sum.elim (fun j z ↦ P.ineqCon j z.1)
          (Sum.elim (fun j z ↦ z.2 j) (fun j z ↦ gPen j z.1 + z.2 j))⟩ := rfl
+
 @[simp, grind =] theorem ineqSlackPenaltyMaxProgram_obj (P : NonlinearProgram E ιEqH ιIneqH)
     (gPen : ιIneqP → E → ℝ) (νPen : ιIneqP → ℝ) (z : E × (ιIneqP → ℝ)) :
     (ineqSlackPenaltyMaxProgram P gPen νPen).obj z = P.obj z.1 - ∑ j, νPen j * z.2 j := rfl
+
 @[simp, grind =] theorem ineqSlackPenaltyMaxProgram_eqCon (P : NonlinearProgram E ιEqH ιIneqH)
     (gPen : ιIneqP → E → ℝ) (νPen : ιIneqP → ℝ) (i : ιEqH) (z : E × (ιIneqP → ℝ)) :
     (ineqSlackPenaltyMaxProgram P gPen νPen).eqCon i z = P.eqCon i z.1 := rfl
+
 @[simp, grind =] theorem ineqSlackPenaltyMaxProgram_ineqCon (P : NonlinearProgram E ιEqH ιIneqH)
     (gPen : ιIneqP → E → ℝ) (νPen : ιIneqP → ℝ) :
     (ineqSlackPenaltyMaxProgram P gPen νPen).ineqCon =
@@ -1044,10 +1063,15 @@ end SlackNoMin
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : R2 := WithLp.toLp 2 ![1, 0]
+
 private abbrev e1 : R2 := WithLp.toLp 2 ![0, 1]
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
+
 private lemma proj2_apply (i : Fin 2) (x : R2) : proj2 i x = x i := rfl
+
 private lemma fderiv_coord (i : Fin 2) (x : R2) : fderiv ℝ (fun y : R2 ↦ y i) x = proj2 i :=
   (proj2 i).hasFDerivAt.fderiv
 

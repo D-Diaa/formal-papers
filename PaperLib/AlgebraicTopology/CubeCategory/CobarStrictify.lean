@@ -281,6 +281,7 @@ private lemma precomp_mk {S : Type u} [SmallCategory S] {C : Type v} [Category.{
     {ι : S ⥤ C} {L M : C} {n : Nat} {ξ₀ ξₙ : S} (g : L ⟶ M) (f₀ : M ⟶ ι.obj ξ₀)
     (ch : CobarChain S n ξ₀ ξₙ) :
     (⟨ξ₀, f₀, ch⟩ : CobarIndex ι M n ξₙ).precomp g = ⟨ξ₀, g ≫ f₀, ch⟩ := rfl
+
 private lemma precomp_composeAt {S : Type u} [SmallCategory S] {C : Type v} [Category.{u} C]
     {ι : S ⥤ C} {L M : C} {r : Nat} {ξₙ : S} (g : L ⟶ M)
     (idx : CobarIndex ι M (r + 1) ξₙ) (i : Fin (r + 1)) :
@@ -293,8 +294,10 @@ private lemma precomp_composeAt {S : Type u} [SmallCategory S] {C : Type v} [Cat
 
 private lemma cobarDropLast_toFun {a b : Nat} (h : a ≤ b) :
     (cobarDropLast h).toFun = fun j => Sum.inl ⟨j.val, Nat.lt_of_lt_of_le j.isLt h⟩ := rfl
+
 private lemma cobarDropLast_rfl (a : Nat) : cobarDropLast (le_refl a) = 𝟙 (Cube.mk a) := by
   ext j; rfl
+
 private lemma cobarDropLast_comp {a b c : Nat} (h₁ : a ≤ b) (h₂ : b ≤ c) :
     cobarDropLast h₂ ≫ cobarDropLast h₁ = cobarDropLast (le_trans h₁ h₂) := by ext j; rfl
 

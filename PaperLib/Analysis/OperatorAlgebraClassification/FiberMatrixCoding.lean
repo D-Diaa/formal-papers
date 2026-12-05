@@ -459,12 +459,17 @@ def matEntry (c : ℕ → ℕ → ℂ) (n r i j m l : ℕ) : ℂ :=
 def triCode (r i j : ℕ) : ℕ := Nat.pair r (Nat.pair i j)
 
 theorem codeR_def (n : ℕ) : codeR n = 4 * n := rfl
+
 @[simp] theorem codeR_zero : codeR 0 = 0 := rfl
+
 theorem codeD_def (n r : ℕ) : codeD n r = 4 * Nat.pair n r + 1 := rfl
+
 theorem codeIncl_def (n r i j s a b : ℕ) : codeIncl n r i j s a b =
     4 * Nat.pair n (Nat.pair (Nat.pair r (Nat.pair i j)) (Nat.pair s (Nat.pair a b))) + 2 := rfl
+
 theorem matEntry_def (c : ℕ → ℕ → ℂ) (n r i j m l : ℕ) :
     matEntry c n r i j m l = c (rowMat n r i j m) l := rfl
+
 theorem triCode_def (r i j : ℕ) : triCode r i j = Nat.pair r (Nat.pair i j) := rfl
 
 private lemma codeR_ne_codeD (n n' r : ℕ) : codeR n ≠ codeD n' r := by

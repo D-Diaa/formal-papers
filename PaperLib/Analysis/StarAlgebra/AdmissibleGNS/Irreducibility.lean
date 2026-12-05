@@ -149,6 +149,7 @@ theorem hilbertCyclicVector_ne_zero_of_ne_zero {φ : StarPositiveFunctional A} (
     φ.hilbertCyclicVector ≠ 0 := fun hcyc ↦
   h0 <| φ.apply_one_eq_zero_iff.mp <| by
     rw [← φ.inner_hilbertCyclicVector_self, hcyc, inner_zero_left]
+
 /-- For a nonzero positive functional `φ`, `φ.HilbertGNS` is nontrivial. -/
 theorem nontrivial_hilbertGNS_of_ne_zero {φ : StarPositiveFunctional A} (h0 : φ ≠ 0) :
     Nontrivial φ.HilbertGNS :=
@@ -282,12 +283,14 @@ theorem IsAdmissible.isPure_iff_gnsCommutant_eq_range_algebraMap {φ : StarPosit
     (hφ : φ.IsAdmissible) (h0 : φ ≠ 0) :
     φ.IsPure ↔ φ.gnsCommutant hφ = Set.range (algebraMap ℂ (φ.HilbertGNS →L[ℂ] φ.HilbertGNS)) :=
   (hφ.tfae_isPure h0).out 1 2
+
 /-- Pairwise equivalence (1) ↔ (3) in Segal's theorem. -/
 theorem IsAdmissible.isPure_iff_forall_isClosed_invariant {φ : StarPositiveFunctional A}
     (hφ : φ.IsAdmissible) (h0 : φ ≠ 0) :
     φ.IsPure ↔ ∀ K : Submodule ℂ φ.HilbertGNS, IsClosed (K : Set φ.HilbertGNS) →
       (∀ a : A, ∀ ξ ∈ K, φ.boundedRepresentation hφ a ξ ∈ K) → K = ⊥ ∨ K = ⊤ :=
   (hφ.tfae_isPure h0).out 1 3
+
 /-- Pairwise equivalence (2) ↔ (3) in Segal's theorem. -/
 theorem IsAdmissible.gnsCommutant_eq_range_algebraMap_iff_forall_isClosed_invariant
     {φ : StarPositiveFunctional A} (hφ : φ.IsAdmissible) (h0 : φ ≠ 0) :
@@ -295,6 +298,7 @@ theorem IsAdmissible.gnsCommutant_eq_range_algebraMap_iff_forall_isClosed_invari
       ∀ K : Submodule ℂ φ.HilbertGNS, IsClosed (K : Set φ.HilbertGNS) →
         (∀ a : A, ∀ ξ ∈ K, φ.boundedRepresentation hφ a ξ ∈ K) → K = ⊥ ∨ K = ⊤ :=
   (hφ.tfae_isPure h0).out 2 3
+
 /-- Every positive functional on a finite-dimensional complex $*$-algebra is Hilbert-admissible. -/
 theorem isAdmissible_of_finiteDimensional [FiniteDimensional ℂ A]
     (φ : StarPositiveFunctional A) : φ.IsAdmissible := by
@@ -310,13 +314,16 @@ def matrixVecZeroFunctional : StarPositiveFunctional (Matrix (Fin 2) (Fin 2) ℂ
     change 0 ≤ (star M * M) 0 0
     rw [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply, Matrix.star_apply]
     exact add_nonneg (star_mul_self_nonneg (M 0 0)) (star_mul_self_nonneg (M 1 0))
+
 /-- Pointwise evaluation `matrixVecZeroFunctional M = M 0 0`. -/
 @[simp, grind =] theorem matrixVecZeroFunctional_apply (M : Matrix (Fin 2) (Fin 2) ℂ) :
     matrixVecZeroFunctional M = M 0 0 := rfl
+
 /-- `matrixVecZeroFunctional` is an admissible state on $M_2(\mathbb{C})$. -/
 theorem isAdmissibleState_matrixVecZeroFunctional :
     matrixVecZeroFunctional.IsAdmissibleState :=
   ⟨isAdmissible_of_finiteDimensional matrixVecZeroFunctional, by simp⟩
+
 /-- `matrixVecZeroFunctional` is a pure positive functional on $M_2(\mathbb{C})$. -/
 theorem isPure_matrixVecZeroFunctional : matrixVecZeroFunctional.IsPure := by
   refine ⟨by rw [ne_eq, ← apply_one_eq_zero_iff]; simp, fun ψ hψ ↦ ?_⟩
@@ -363,13 +370,16 @@ def matrixNormTraceFunctional : StarPositiveFunctional (Matrix (Fin 2) (Fin 2) �
     exact mul_nonneg hhalf (add_nonneg
       (add_nonneg (star_mul_self_nonneg _) (star_mul_self_nonneg _))
       (add_nonneg (star_mul_self_nonneg _) (star_mul_self_nonneg _)))
+
 /-- Pointwise evaluation `matrixNormTraceFunctional M = (2 : ℂ)⁻¹ * (M 0 0 + M 1 1)`. -/
 @[simp, grind =] theorem matrixNormTraceFunctional_apply (M : Matrix (Fin 2) (Fin 2) ℂ) :
     matrixNormTraceFunctional M = (2 : ℂ)⁻¹ * (M 0 0 + M 1 1) := rfl
+
 /-- `matrixNormTraceFunctional` is an admissible state on $M_2(\mathbb{C})$. -/
 theorem isAdmissibleState_matrixNormTraceFunctional :
     matrixNormTraceFunctional.IsAdmissibleState :=
   ⟨isAdmissible_of_finiteDimensional matrixNormTraceFunctional, by norm_num⟩
+
 /-- `matrixNormTraceFunctional` is faithful: its GNS null submodule is `⊥`. -/
 @[simp] theorem matrixNormTraceFunctional_nullSubmodule_eq_bot :
     matrixNormTraceFunctional.nullSubmodule = ⊥ := by

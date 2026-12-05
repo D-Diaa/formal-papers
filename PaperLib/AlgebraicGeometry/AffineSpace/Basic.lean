@@ -56,17 +56,21 @@ private noncomputable def appTopRingEquiv {X Y : Scheme.{u}} (e : X ≅ Y) : Γ(
       rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, e.hom_inv_id, Scheme.Hom.id_appTop,
         CommRingCat.id_apply]
     map_mul' := map_mul e.hom.appTop.hom, map_add' := map_add e.hom.appTop.hom }
+
 private lemma mvPoly_ringHom_ext {n R A : Type*} [CommSemiring R] [CommSemiring A]
     {f g : MvPolynomial n R →+* A} (hC : ∀ r : R, f (MvPolynomial.C r) = g (MvPolynomial.C r))
     (hX : ∀ i : n, f (MvPolynomial.X i) = g (MvPolynomial.X i)) : f = g :=
   MvPolynomial.ringHom_ext' (RingHom.ext hC) hX
+
 private lemma ι_appLE_self_top {X : Scheme.{u}} (U : X.Opens) :
     U.ι.appLE U ⊤ (by simp) = U.topIso.inv := by
   rw [Scheme.Opens.ι_appLE, Scheme.Opens.topIso_inv]; rfl
+
 private lemma ι_appTop_comp_topIso_hom {X : Scheme.{u}} (U : X.Opens) :
     U.ι.appTop ≫ U.topIso.hom = X.presheaf.map (homOfLE le_top).op := by
   rw [← Iso.eq_comp_inv, ← ι_appLE_self_top, Scheme.Hom.map_appLE, Scheme.Hom.appTop,
     Scheme.Hom.app_eq_appLE]; rfl
+
 private lemma morphismRestrict_appTop_comp_topIso_hom {X Y : Scheme.{u}} (f : X ⟶ Y)
     (V : Y.Opens) : (f ∣_ V).appTop ≫ (f ⁻¹ᵁ V).topIso.hom = V.topIso.hom ≫ f.app V := by
   rw [← Iso.inv_comp_eq, ← cancel_mono (f ⁻¹ᵁ V).topIso.inv, Category.assoc, Category.assoc,
@@ -79,6 +83,7 @@ private lemma morphismRestrict_appTop_comp_topIso_hom {X Y : Scheme.{u}} (f : X 
     (Scheme.Hom.appLE_eq_app (f ∣_ V) (U := ⊤)).symm).trans
       (Scheme.Hom.appLE_comp_appLE (f ∣_ V) V.ι V ⊤ ⊤ (by simp) le_top)).trans
         (hcongr (morphismRestrict_ι f V) _ _)
+
 /-- Canonical scheme isomorphism identifying the open preimage `(𝔸(n; S) ↘ S) ⁻¹ᵁ V` over an open
 subset `V : S.Opens` with `𝔸(n; (V : Scheme.{u}))`. -/
 noncomputable def preimageIso (n : Type u) {S : Scheme.{u}} (V : S.Opens) :
@@ -118,15 +123,19 @@ section GlobalPoly
 noncomputable def globalPolyRingHom (n : Type u) (S : Scheme.{u}) :
     MvPolynomial n Γ(S, ⊤) →+* Γ(𝔸(n; S), ⊤) :=
   MvPolynomial.eval₂Hom ((𝔸(n; S) ↘ S).appTop).hom (coord S)
+
 lemma globalPolyRingHom_def (n : Type u) (S : Scheme.{u}) :
     globalPolyRingHom n S = MvPolynomial.eval₂Hom ((𝔸(n; S) ↘ S).appTop).hom (coord S) := by rfl
+
 /-- `globalPolyRingHom n S` sends constant polynomials `C r` to `(𝔸(n; S) ↘ S).appTop r`. -/
 @[simp, grind =] theorem globalPolyRingHom_C (n : Type u) (S : Scheme.{u}) (r : Γ(S, ⊤)) :
     globalPolyRingHom n S (MvPolynomial.C r) = (𝔸(n; S) ↘ S).appTop r := by
   rw [globalPolyRingHom_def, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_C]
+
 @[simp] theorem globalPolyRingHom_comp_C (n : Type u) (S : Scheme.{u}) :
     (globalPolyRingHom n S).comp MvPolynomial.C = (𝔸(n; S) ↘ S).appTop.hom :=
   RingHom.ext (globalPolyRingHom_C n S)
+
 /-- `globalPolyRingHom n S` sends the `i`-th indeterminate `X i` to `coord S i`. -/
 @[simp, grind =] theorem globalPolyRingHom_X (n : Type u) (S : Scheme.{u}) (i : n) :
     globalPolyRingHom n S (MvPolynomial.X i) = coord S i := by
@@ -150,6 +159,7 @@ theorem map_appTop_comp_globalPolyRingHom (n : Type u) {S T : Scheme.{u}} (f : S
       rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, map_over, Scheme.Hom.comp_appTop,
         CommRingCat.comp_apply])
     (fun i ↦ by simp)
+
 @[simp] theorem map_appTop_globalPolyRingHom (n : Type u) {S T : Scheme.{u}} (f : S ⟶ T)
     (P : MvPolynomial n Γ(T, ⊤)) : (map n f).appTop (globalPolyRingHom n T P) =
       globalPolyRingHom n S (MvPolynomial.map f.appTop.hom P) :=
@@ -165,6 +175,7 @@ theorem reindex_appTop_comp_globalPolyRingHom {m n : Type u} (α : m → n) (S :
         RingHom.coe_coe, MvPolynomial.rename_C]
       rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, reindex_over])
     (fun j ↦ by simp)
+
 @[simp] theorem reindex_appTop_globalPolyRingHom {m n : Type u} (α : m → n) (S : Scheme.{u})
     (P : MvPolynomial m Γ(S, ⊤)) : (reindex α S).appTop (globalPolyRingHom m S P) =
       globalPolyRingHom n S (MvPolynomial.rename α P) :=
@@ -174,6 +185,7 @@ theorem reindex_appTop_comp_globalPolyRingHom {m n : Type u} (α : m → n) (S :
     (r : Γ(S, ⊤)) : (coordSection v).appTop ((𝔸(n; S) ↘ S).appTop r) = r := by
   rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, coordSection_over, Scheme.Hom.id_appTop,
     CommRingCat.id_apply]
+
 @[simp] theorem zeroSection_appTop_over_appTop (n : Type u) (S : Scheme.{u}) (r : Γ(S, ⊤)) :
     (zeroSection n S).appTop ((𝔸(n; S) ↘ S).appTop r) = r := by
   rw [zeroSection_def, coordSection_appTop_over_appTop]
@@ -182,6 +194,7 @@ theorem reindex_appTop_comp_globalPolyRingHom {m n : Type u} (α : m → n) (S :
 theorem coordSection_appTop_comp_globalPolyRingHom {n : Type u} {S : Scheme.{u}}
     (v : n → Γ(S, ⊤)) : (coordSection v).appTop.hom.comp (globalPolyRingHom n S) =
       MvPolynomial.eval v := mvPoly_ringHom_ext (fun r ↦ by simp) (fun i ↦ by simp)
+
 @[simp] theorem coordSection_appTop_globalPolyRingHom {n : Type u} {S : Scheme.{u}}
     (v : n → Γ(S, ⊤)) (P : MvPolynomial n Γ(S, ⊤)) :
     (coordSection v).appTop (globalPolyRingHom n S P) = MvPolynomial.eval v P :=
@@ -191,6 +204,7 @@ theorem coordSection_appTop_comp_globalPolyRingHom {n : Type u} {S : Scheme.{u}}
 theorem zeroSection_appTop_comp_globalPolyRingHom (n : Type u) (S : Scheme.{u}) :
     (zeroSection n S).appTop.hom.comp (globalPolyRingHom n S) = MvPolynomial.constantCoeff := by
   rw [zeroSection_def, coordSection_appTop_comp_globalPolyRingHom]; ext r <;> simp
+
 @[simp] theorem zeroSection_appTop_globalPolyRingHom (n : Type u) (S : Scheme.{u})
     (P : MvPolynomial n Γ(S, ⊤)) :
     (zeroSection n S).appTop (globalPolyRingHom n S P) = MvPolynomial.constantCoeff P :=
@@ -225,19 +239,25 @@ variable (n : Type u) (S : Scheme.{u}) [IsAffine S]
 /-- Ring isomorphism `MvPolynomial n Γ(S, ⊤) ≃+* Γ(𝔸(n; S), ⊤)` over an affine base `S`. -/
 noncomputable def globalPolyRingEquivOfIsAffine : MvPolynomial n Γ(S, ⊤) ≃+* Γ(𝔸(n; S), ⊤) :=
   RingEquiv.ofBijective (globalPolyRingHom n S) (bijective_globalPolyRingHom_of_isAffine n S)
+
 lemma globalPolyRingEquivOfIsAffine_def :
     (globalPolyRingEquivOfIsAffine n S).toRingHom = globalPolyRingHom n S := by rfl
+
 @[simp, grind =] theorem globalPolyRingEquivOfIsAffine_apply (P : MvPolynomial n Γ(S, ⊤)) :
     globalPolyRingEquivOfIsAffine n S P = globalPolyRingHom n S P := by rfl
+
 @[simp] theorem globalPolyRingEquivOfIsAffine_symm_globalPolyRingHom (P : MvPolynomial n Γ(S, ⊤)) :
     (globalPolyRingEquivOfIsAffine n S).symm (globalPolyRingHom n S P) = P :=
   (globalPolyRingEquivOfIsAffine n S).symm_apply_apply P
+
 @[simp] theorem globalPolyRingHom_globalPolyRingEquivOfIsAffine_symm (g : Γ(𝔸(n; S), ⊤)) :
     globalPolyRingHom n S ((globalPolyRingEquivOfIsAffine n S).symm g) = g :=
   (globalPolyRingEquivOfIsAffine n S).apply_symm_apply g
+
 @[simp] theorem globalPolyRingEquivOfIsAffine_symm_coord (i : n) :
     (globalPolyRingEquivOfIsAffine n S).symm (coord S i) = MvPolynomial.X i := by
   rw [← globalPolyRingHom_X n S i, globalPolyRingEquivOfIsAffine_symm_globalPolyRingHom]
+
 @[simp] theorem globalPolyRingEquivOfIsAffine_symm_over_appTop (r : Γ(S, ⊤)) :
     (globalPolyRingEquivOfIsAffine n S).symm ((𝔸(n; S) ↘ S).appTop r) = MvPolynomial.C r := by
   rw [← globalPolyRingHom_C n S r, globalPolyRingEquivOfIsAffine_symm_globalPolyRingHom]
@@ -248,6 +268,7 @@ private noncomputable def preimagePolyRingHom (n : Type u) {S : Scheme.{u}} (V :
     MvPolynomial n Γ(S, V) →+* Γ(𝔸(n; S), (𝔸(n; S) ↘ S) ⁻¹ᵁ V) :=
   MvPolynomial.eval₂Hom ((𝔸(n; S) ↘ S).app V).hom
     (fun i ↦ 𝔸(n; S).presheaf.map (homOfLE le_top).op (coord S i))
+
 private lemma preimageIso_comp_globalPolyRingHom (n : Type u) {S : Scheme.{u}} (V : S.Opens) :
     ((𝔸(n; S) ↘ S) ⁻¹ᵁ V).topIso.hom.hom.comp
         ((preimageIso n V).hom.appTop.hom.comp (globalPolyRingHom n (V : Scheme.{u}))) =
@@ -290,21 +311,26 @@ noncomputable def preimageSectionsRingEquiv :
         (RingHom.congr_fun (preimageIso_comp_globalPolyRingHom n U) _).symm
     exact hcomp ▸ e₃.bijective.comp ((bijective_globalPolyRingHom_of_isAffine n _).comp
       e₁.bijective))
+
 lemma preimageSectionsRingEquiv_def :
     (preimageSectionsRingEquiv n hU).toRingHom = MvPolynomial.eval₂Hom ((𝔸(n; S) ↘ S).app U).hom
       (fun i ↦ 𝔸(n; S).presheaf.map (homOfLE le_top).op (coord S i)) := by rfl
+
 @[simp, grind =] theorem preimageSectionsRingEquiv_C (r : Γ(S, U)) :
     preimageSectionsRingEquiv n hU (MvPolynomial.C r) = ((𝔸(n; S) ↘ S).app U) r := by
   change preimagePolyRingHom n U (MvPolynomial.C r) = _
   simp only [preimagePolyRingHom, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_C]
+
 @[simp] theorem preimageSectionsRingEquiv_comp_C :
     (↑(preimageSectionsRingEquiv n hU) : MvPolynomial n Γ(S, U) →+* _).comp MvPolynomial.C =
       ((𝔸(n; S) ↘ S).app U).hom := RingHom.ext (preimageSectionsRingEquiv_C n hU)
+
 @[simp, grind =] theorem preimageSectionsRingEquiv_X (i : n) :
     preimageSectionsRingEquiv n hU (MvPolynomial.X i) =
       𝔸(n; S).presheaf.map (homOfLE le_top).op (coord S i) := by
   change preimagePolyRingHom n U (MvPolynomial.X i) = _
   simp only [preimagePolyRingHom, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_X]
+
 @[simp] theorem preimageSectionsRingEquiv_symm_app (r : Γ(S, U)) :
     (preimageSectionsRingEquiv n hU).symm (((𝔸(n; S) ↘ S).app U) r) = MvPolynomial.C r := by
   rw [← preimageSectionsRingEquiv_C n hU r, RingEquiv.symm_apply_apply]
@@ -428,19 +454,25 @@ variable (n : Type u) (S : Scheme.{u}) [CompactSpace S] [QuasiSeparatedSpace S]
 /-- Ring isomorphism `MvPolynomial n Γ(S, ⊤) ≃+* Γ(𝔸(n; S), ⊤)` over a QCQS base scheme `S`. -/
 noncomputable def globalPolyRingEquiv : MvPolynomial n Γ(S, ⊤) ≃+* Γ(𝔸(n; S), ⊤) :=
   RingEquiv.ofBijective (globalPolyRingHom n S) (bijective_globalPolyRingHom n S)
+
 lemma globalPolyRingEquiv_def :
     (globalPolyRingEquiv n S).toRingHom = globalPolyRingHom n S := by rfl
+
 @[simp, grind =] theorem globalPolyRingEquiv_apply (P : MvPolynomial n Γ(S, ⊤)) :
     globalPolyRingEquiv n S P = globalPolyRingHom n S P := by rfl
+
 @[simp] theorem globalPolyRingEquiv_symm_globalPolyRingHom (P : MvPolynomial n Γ(S, ⊤)) :
     (globalPolyRingEquiv n S).symm (globalPolyRingHom n S P) = P :=
   (globalPolyRingEquiv n S).symm_apply_apply P
+
 @[simp] theorem globalPolyRingHom_globalPolyRingEquiv_symm (g : Γ(𝔸(n; S), ⊤)) :
     globalPolyRingHom n S ((globalPolyRingEquiv n S).symm g) = g :=
   (globalPolyRingEquiv n S).apply_symm_apply g
+
 @[simp] theorem globalPolyRingEquiv_symm_coord (i : n) :
     (globalPolyRingEquiv n S).symm (coord S i) = MvPolynomial.X i := by
   rw [← globalPolyRingHom_X n S i, globalPolyRingEquiv_symm_globalPolyRingHom]
+
 @[simp] theorem globalPolyRingEquiv_symm_over_appTop (r : Γ(S, ⊤)) :
     (globalPolyRingEquiv n S).symm ((𝔸(n; S) ↘ S).appTop r) = MvPolynomial.C r := by
   rw [← globalPolyRingHom_C n S r, globalPolyRingEquiv_symm_globalPolyRingHom]
@@ -509,8 +541,10 @@ theorem bijective_unitsMap_over_appTop :
 
 lemma globalUnitsMulEquiv_def :
     (globalUnitsMulEquiv n S).toMonoidHom = Units.map (↑(𝔸(n; S) ↘ S).appTop.hom) := by rfl
+
 @[simp, grind =] theorem globalUnitsMulEquiv_apply (u : Γ(S, ⊤)ˣ) :
     globalUnitsMulEquiv n S u = Units.map (𝔸(n; S) ↘ S).appTop.hom.toMonoidHom u := by rfl
+
 @[simp, grind =] theorem globalUnitsMulEquiv_symm_apply (u : Γ(𝔸(n; S), ⊤)ˣ) :
     (globalUnitsMulEquiv n S).symm u = Units.map (↑(zeroSection n S).appTop.hom) u := by rfl
 
@@ -525,6 +559,7 @@ theorem unitsMap_coordSection_appTop_eq_symm (v : n → Γ(S, ⊤)) :
     (𝔸(n; S) ↘ S).appTop ((zeroSection n S).appTop (u : Γ(𝔸(n; S), ⊤)))
   rw [zeroSection_def, over_appTop_coordSection_appTop_unit v u,
     over_appTop_coordSection_appTop_unit 0 u]
+
 variable {n S} in
 @[simp] theorem unitsMap_coordSection_appTop_apply (v : n → Γ(S, ⊤)) (u : Γ(𝔸(n; S), ⊤)ˣ) :
     Units.map (↑(coordSection v).appTop.hom) u = (globalUnitsMulEquiv n S).symm u :=
@@ -548,13 +583,16 @@ noncomputable def preimageUnitsMulEquiv (V : S.Opens) :
         ← Scheme.Hom.comp_appTop, preimageIso_hom_over, morphismRestrict_appTop_comp_topIso_hom,
         CommRingCat.comp_apply, Iso.inv_hom_id_apply])
     exact hcomp ▸ e₃.bijective.comp ((bijective_unitsMap_over_appTop n _).comp e₁.bijective))
+
 variable {S} in
 lemma preimageUnitsMulEquiv_def (V : S.Opens) :
     (preimageUnitsMulEquiv n V).toMonoidHom =
       Units.map ((𝔸(n; S) ↘ S).app V).hom.toMonoidHom := by rfl
+
 variable {S} in
 @[simp, grind =] theorem preimageUnitsMulEquiv_apply (V : S.Opens) (u : Γ(S, V)ˣ) :
     preimageUnitsMulEquiv n V u = Units.map ((𝔸(n; S) ↘ S).app V).hom.toMonoidHom u := by rfl
+
 variable {S} in
 @[simp] theorem preimageUnitsMulEquiv_symm_unitsMap (V : S.Opens) (u : Γ(S, V)ˣ) :
     (preimageUnitsMulEquiv n V).symm (Units.map (↑((𝔸(n; S) ↘ S).app V).hom) u) = u :=
@@ -635,15 +673,18 @@ private lemma nontrivial_sections_of_nonempty_isAffine (X : Scheme.{u}) [IsAffin
   obtain ⟨x⟩ := ‹Nonempty X›; have : Nonempty (Spec Γ(X, ⊤)) := ⟨X.isoSpec.hom x⟩
   exact (subsingleton_or_nontrivial Γ(X, ⊤)).resolve_left fun _ ↦
     not_isEmpty_of_nonempty (Spec Γ(X, ⊤)) (inferInstanceAs (IsEmpty (PrimeSpectrum Γ(X, ⊤))))
+
 private noncomputable def specMvPolyOpenImmersion (n : Type u) {S : Scheme.{u}} {U : S.Opens}
     (hU : IsAffineOpen U) : Spec (.of (MvPolynomial n Γ((U : Scheme.{u}), ⊤))) ⟶ 𝔸(n; S) :=
   let _ : IsAffine (U : Scheme.{u}) := hU
   (isoOfIsAffine n (U : Scheme.{u})).inv ≫ (preimageIso n U).inv ≫ ((𝔸(n; S) ↘ S) ⁻¹ᵁ U).ι
+
 private instance isOpenImmersion_specMvPolyOpenImmersion (n : Type u) {S : Scheme.{u}}
     {U : S.Opens} (hU : IsAffineOpen U) : IsOpenImmersion (specMvPolyOpenImmersion n hU) :=
   let _ : IsAffine (U : Scheme.{u}) := hU
   inferInstanceAs (IsOpenImmersion
     ((isoOfIsAffine n (U : Scheme.{u})).inv ≫ (preimageIso n U).inv ≫ ((𝔸(n; S) ↘ S) ⁻¹ᵁ U).ι))
+
 private lemma exists_specMvPolyOpenImmersion_eq (n : Type u) {S : Scheme.{u}} {U : S.Opens}
     (hU : IsAffineOpen U) {y : 𝔸(n; S)} (hy : (𝔸(n; S) ↘ S) y ∈ U) :
     ∃ p, specMvPolyOpenImmersion n hU p = y := by
@@ -677,6 +718,7 @@ private lemma eq_zero_of_eval₂_eq_zero_of_retract {A B : Type u} [CommRing A] 
         rw [Polynomial.Monic.def, ← Polynomial.coeff_natDegree, hdeg, Polynomial.coeff_divX, ← hd]
         exact hPm.leadingCoeff
       exact eq_zero_of_eval₂_eq_zero_of_retract φ ψ hret d P.divX hmon hdeg hc hdiv0
+
 private lemma isDomain_and_isIntegrallyClosed_of_retract {A B : Type u} [CommRing A] [CommRing B]
     [IsDomain B] [IsIntegrallyClosed B] (φ : A →+* B) (ψ : B →+* A)
     (hret : ∀ a : A, ψ (φ a) = a) : IsDomain A ∧ IsIntegrallyClosed A := by
@@ -744,6 +786,7 @@ theorem isLocallyNoetherian_iff [Nonempty S] :
 theorem isLocallyNoetherian_iff_of_finite [Finite n] :
     IsLocallyNoetherian 𝔸(n; S) ↔ IsLocallyNoetherian S :=
   ⟨isLocallyNoetherian_base_of_affineSpace, fun _ ↦ inferInstance⟩
+
 /-- When `n` is finite, `𝔸(n; S)` is Noetherian iff `S` is Noetherian. -/
 theorem isNoetherian_iff_of_finite [Finite n] : IsNoetherian 𝔸(n; S) ↔ IsNoetherian S :=
   ⟨isNoetherian_base_of_affineSpace, fun _ ↦ inferInstance⟩
@@ -925,6 +968,7 @@ private lemma nontrivial_affineSpace_Spec_int (n : Type) [Nonempty n] :
 /-- The arithmetic affine plane `𝔸(ULift (Fin 2); Spec (.of ℤ))` is nontrivial. -/
 instance instNontrivialAffinePlaneSpecInt : Nontrivial 𝔸(ULift.{0} (Fin 2); Spec (.of ℤ)) :=
   nontrivial_affineSpace_Spec_int (ULift.{0} (Fin 2))
+
 /-- Infinite-dimensional arithmetic affine space `𝔸(ℕ; Spec (.of ℤ))` is nontrivial. -/
 instance instNontrivialAffineSpaceNatSpecInt : Nontrivial 𝔸(ℕ; Spec (.of ℤ)) :=
   nontrivial_affineSpace_Spec_int ℕ

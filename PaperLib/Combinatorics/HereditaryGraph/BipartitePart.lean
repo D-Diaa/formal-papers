@@ -87,6 +87,7 @@ def emptyGraph (A B : Type*) : BipartiteGraph A B := ofAdj (fun _ _ ↦ False)
 def completeGraph (A B : Type*) : BipartiteGraph A B := ofAdj (fun _ _ ↦ True)
 
 @[simp] lemma not_emptyGraph_adj (a : A) (b : B) : ¬ (emptyGraph A B).Adj a b := id
+
 @[simp] lemma completeGraph_adj (a : A) (b : B) : (completeGraph A B).Adj a b := trivial
 
 /-- The bipartite complement $\overline{G}^{\mathrm{bip}} = (A, B, (A \times B) \setminus
@@ -99,10 +100,13 @@ instance instDecidableRelCompl (G : BipartiteGraph A B) [DecidableRel G.Adj] :
 
 @[simp, grind =] lemma compl_adj (G : BipartiteGraph A B) (a : A) (b : B) :
     G.compl.Adj a b ↔ ¬ G.Adj a b := Iff.rfl
+
 @[simp] lemma compl_compl (G : BipartiteGraph A B) : G.compl.compl = G :=
   ext_adj (fun _ _ ↦ by simp)
+
 @[simp] lemma compl_emptyGraph : (emptyGraph A B).compl = completeGraph A B :=
   ext_adj (fun _ _ ↦ by simp)
+
 @[simp] lemma compl_completeGraph : (completeGraph A B).compl = emptyGraph A B :=
   ext_adj (fun _ _ ↦ by simp)
 
@@ -116,9 +120,13 @@ instance instDecidableRelSwap (G : BipartiteGraph A B) [DecidableRel G.Adj] :
 
 @[simp, grind =] lemma swap_adj (G : BipartiteGraph A B) (b : B) (a : A) :
     G.swap.Adj b a ↔ G.Adj a b := Iff.rfl
+
 @[simp] lemma swap_swap (G : BipartiteGraph A B) : G.swap.swap = G := rfl
+
 @[simp] lemma swap_compl (G : BipartiteGraph A B) : G.compl.swap = G.swap.compl := rfl
+
 @[simp] lemma swap_emptyGraph : (emptyGraph A B).swap = emptyGraph B A := rfl
+
 @[simp] lemma swap_completeGraph : (completeGraph A B).swap = completeGraph B A := rfl
 
 /-- The induced bipartite subgraph $G[A', B'] = (A', B', \mathcal{E} \cap (A' \times B'))$ on vertex
@@ -128,8 +136,10 @@ def induce (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) : BipartiteGraph A
 
 @[simp, grind =] lemma induce_adj (G : BipartiteGraph A B) (A' : Set A) (B' : Set B)
     (a : A') (b : B') : (G.induce A' B').Adj a b ↔ G.Adj a.1 b.1 := Iff.rfl
+
 @[simp] lemma induce_compl (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) :
     G.compl.induce A' B' = (G.induce A' B').compl := rfl
+
 @[simp] lemma induce_swap (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) :
     G.swap.induce B' A' = (G.induce A' B').swap := rfl
 
@@ -140,8 +150,10 @@ def comap (G : BipartiteGraph A₂ B₂) (f : A₁ → A₂) (g : B₁ → B₂)
 
 @[simp, grind =] lemma comap_adj (G : BipartiteGraph A₂ B₂) (f : A₁ → A₂) (g : B₁ → B₂)
     (a : A₁) (b : B₁) : (G.comap f g).Adj a b ↔ G.Adj (f a) (g b) := Iff.rfl
+
 @[simp] lemma comap_compl (G : BipartiteGraph A₂ B₂) (f : A₁ → A₂) (g : B₁ → B₂) :
     G.compl.comap f g = (G.comap f g).compl := rfl
+
 @[simp] lemma comap_swap (G : BipartiteGraph A₂ B₂) (f : A₁ → A₂) (g : B₁ → B₂) :
     G.swap.comap g f = (G.comap f g).swap := rfl
 
@@ -153,6 +165,7 @@ def betweenParts {V : Type*} (G : SimpleGraph V) (A B : Set V) : BipartiteGraph 
 
 @[simp, grind =] lemma betweenParts_adj {V : Type*} (G : SimpleGraph V) (A B : Set V)
     (a : A) (b : B) : (betweenParts G A B).Adj a b ↔ G.Adj a.1 b.1 := Iff.rfl
+
 @[simp] lemma betweenParts_swap {V : Type*} (G : SimpleGraph V) (A B : Set V) :
     (betweenParts G A B).swap = betweenParts G B A := ext_adj (fun _ _ ↦ G.adj_comm _ _)
 
@@ -180,10 +193,13 @@ def toSimpleGraph (G : BipartiteGraph A B) : SimpleGraph (A ⊕ B) where
 
 @[simp, grind =] lemma toSimpleGraph_adj_inl_inr (G : BipartiteGraph A B) (a : A) (b : B) :
     G.toSimpleGraph.Adj (Sum.inl a) (Sum.inr b) ↔ G.Adj a b := Iff.rfl
+
 @[simp, grind =] lemma toSimpleGraph_adj_inr_inl (G : BipartiteGraph A B) (b : B) (a : A) :
     G.toSimpleGraph.Adj (Sum.inr b) (Sum.inl a) ↔ G.Adj a b := Iff.rfl
+
 @[simp] lemma toSimpleGraph_adj_inl_inl (G : BipartiteGraph A B) (a₁ a₂ : A) :
     ¬ G.toSimpleGraph.Adj (Sum.inl a₁) (Sum.inl a₂) := id
+
 @[simp] lemma toSimpleGraph_adj_inr_inr (G : BipartiteGraph A B) (b₁ b₂ : B) :
     ¬ G.toSimpleGraph.Adj (Sum.inr b₁) (Sum.inr b₂) := id
 
@@ -201,11 +217,14 @@ def disjUnion (G₁ : BipartiteGraph A₁ B₁) (G₂ : BipartiteGraph A₂ B₂
 @[simp, grind =] lemma disjUnion_adj_inl_inl (G₁ : BipartiteGraph A₁ B₁)
     (G₂ : BipartiteGraph A₂ B₂) (a₁ : A₁) (b₁ : B₁) :
     (G₁.disjUnion G₂).Adj (Sum.inl a₁) (Sum.inl b₁) ↔ G₁.Adj a₁ b₁ := Iff.rfl
+
 @[simp, grind =] lemma disjUnion_adj_inr_inr (G₁ : BipartiteGraph A₁ B₁)
     (G₂ : BipartiteGraph A₂ B₂) (a₂ : A₂) (b₂ : B₂) :
     (G₁.disjUnion G₂).Adj (Sum.inr a₂) (Sum.inr b₂) ↔ G₂.Adj a₂ b₂ := Iff.rfl
+
 @[simp] lemma not_disjUnion_adj_inl_inr (G₁ : BipartiteGraph A₁ B₁) (G₂ : BipartiteGraph A₂ B₂)
     (a₁ : A₁) (b₂ : B₂) : ¬ (G₁.disjUnion G₂).Adj (Sum.inl a₁) (Sum.inr b₂) := id
+
 @[simp] lemma not_disjUnion_adj_inr_inl (G₁ : BipartiteGraph A₁ B₁) (G₂ : BipartiteGraph A₂ B₂)
     (a₂ : A₂) (b₁ : B₁) : ¬ (G₁.disjUnion G₂).Adj (Sum.inr a₂) (Sum.inl b₁) := id
 
@@ -216,6 +235,7 @@ def multiple (n : ℕ) (H : BipartiteGraph A B) : BipartiteGraph (Fin n × A) (F
 
 @[simp, grind =] lemma multiple_adj (n : ℕ) (H : BipartiteGraph A B) (p : Fin n × A)
     (q : Fin n × B) : (multiple n H).Adj p q ↔ p.1 = q.1 ∧ H.Adj p.2 q.2 := Iff.rfl
+
 @[simp] lemma multiple_swap (n : ℕ) (H : BipartiteGraph A B) :
     (multiple n H).swap = multiple n H.swap := ext_adj (fun _ _ ↦ by simp [eq_comm])
 
@@ -229,14 +249,19 @@ def botNeighborSet (G : BipartiteGraph A B) (b : B) : Set A := {a : A | G.Adj a 
 
 @[simp, grind =] lemma mem_topNeighborSet (G : BipartiteGraph A B) (a : A) (b : B) :
     b ∈ G.topNeighborSet a ↔ G.Adj a b := Iff.rfl
+
 @[simp, grind =] lemma mem_botNeighborSet (G : BipartiteGraph A B) (b : B) (a : A) :
     a ∈ G.botNeighborSet b ↔ G.Adj a b := Iff.rfl
+
 @[simp] lemma topNeighborSet_compl (G : BipartiteGraph A B) (a : A) :
     G.compl.topNeighborSet a = (G.topNeighborSet a)ᶜ := rfl
+
 @[simp] lemma botNeighborSet_compl (G : BipartiteGraph A B) (b : B) :
     G.compl.botNeighborSet b = (G.botNeighborSet b)ᶜ := rfl
+
 @[simp] lemma topNeighborSet_swap (G : BipartiteGraph A B) (b : B) :
     G.swap.topNeighborSet b = G.botNeighborSet b := rfl
+
 @[simp] lemma botNeighborSet_swap (G : BipartiteGraph A B) (a : A) :
     G.swap.botNeighborSet a = G.topNeighborSet a := rfl
 
@@ -274,6 +299,7 @@ def refl (G : BipartiteGraph A B) : G.Embedding G where
 
 @[simp] lemma refl_topEmbedding (G : BipartiteGraph A B) :
     (refl G).topEmbedding = Function.Embedding.refl A := rfl
+
 @[simp] lemma refl_botEmbedding (G : BipartiteGraph A B) :
     (refl G).botEmbedding = Function.Embedding.refl B := rfl
 
@@ -285,6 +311,7 @@ def trans (f : H.Embedding G) (g : G.Embedding K) : H.Embedding K where
 
 @[simp] lemma trans_topEmbedding (f : H.Embedding G) (g : G.Embedding K) :
     (f.trans g).topEmbedding = f.topEmbedding.trans g.topEmbedding := rfl
+
 @[simp] lemma trans_botEmbedding (f : H.Embedding G) (g : G.Embedding K) :
     (f.trans g).botEmbedding = f.botEmbedding.trans g.botEmbedding := rfl
 
@@ -296,6 +323,7 @@ def compl (f : H.Embedding G) : H.compl.Embedding G.compl where
   map_rel_iff' := not_congr f.map_rel_iff
 
 @[simp] lemma compl_topEmbedding (f : H.Embedding G) : f.compl.topEmbedding = f.topEmbedding := rfl
+
 @[simp] lemma compl_botEmbedding (f : H.Embedding G) : f.compl.botEmbedding = f.botEmbedding := rfl
 
 /-- Bipartite complementation of an embedding between bipartite complements `H.compl` and `G.compl`
@@ -307,6 +335,7 @@ def ofCompl (f : H.compl.Embedding G.compl) : H.Embedding G where
 
 @[simp] lemma ofCompl_topEmbedding (f : H.compl.Embedding G.compl) :
     f.ofCompl.topEmbedding = f.topEmbedding := rfl
+
 @[simp] lemma ofCompl_botEmbedding (f : H.compl.Embedding G.compl) :
     f.ofCompl.botEmbedding = f.botEmbedding := rfl
 
@@ -318,6 +347,7 @@ def swap (f : H.Embedding G) : H.swap.Embedding G.swap where
   map_rel_iff' := f.map_rel_iff
 
 @[simp] lemma swap_topEmbedding (f : H.Embedding G) : f.swap.topEmbedding = f.botEmbedding := rfl
+
 @[simp] lemma swap_botEmbedding (f : H.Embedding G) : f.swap.botEmbedding = f.topEmbedding := rfl
 
 /-- The canonical part-preserving embedding of an induced bipartite subgraph `G.induce A' B'` into
@@ -329,6 +359,7 @@ def induce (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) : (G.induce A' B')
 
 @[simp] lemma induce_topEmbedding_apply (G : BipartiteGraph A B) (A' : Set A) (B' : Set B)
     (a : A') : (induce G A' B').topEmbedding a = a.1 := rfl
+
 @[simp] lemma induce_botEmbedding_apply (G : BipartiteGraph A B) (A' : Set A) (B' : Set B)
     (b : B') : (induce G A' B').botEmbedding b = b.1 := rfl
 
@@ -348,6 +379,7 @@ def toSimpleGraph (f : H.Embedding G) : H.toSimpleGraph ↪g G.toSimpleGraph whe
 
 @[simp] lemma toSimpleGraph_apply_inl (f : H.Embedding G) (a : A₁) :
     f.toSimpleGraph (Sum.inl a) = Sum.inl (f.topEmbedding a) := rfl
+
 @[simp] lemma toSimpleGraph_apply_inr (f : H.Embedding G) (b : B₁) :
     f.toSimpleGraph (Sum.inr b) = Sum.inr (f.botEmbedding b) := rfl
 
@@ -382,6 +414,7 @@ def toEmbedding (e : H.Iso G) : H.Embedding G where
 
 @[simp] lemma toEmbedding_topEmbedding (e : H.Iso G) :
     e.toEmbedding.topEmbedding = e.topEquiv.toEmbedding := rfl
+
 @[simp] lemma toEmbedding_botEmbedding (e : H.Iso G) :
     e.toEmbedding.botEmbedding = e.botEquiv.toEmbedding := rfl
 
@@ -392,6 +425,7 @@ def refl (G : BipartiteGraph A B) : G.Iso G where
   map_rel_iff' := Iff.rfl
 
 @[simp] lemma refl_topEquiv (G : BipartiteGraph A B) : (refl G).topEquiv = Equiv.refl A := rfl
+
 @[simp] lemma refl_botEquiv (G : BipartiteGraph A B) : (refl G).botEquiv = Equiv.refl B := rfl
 
 /-- The inverse of a bipartite graph isomorphism. -/
@@ -402,6 +436,7 @@ def symm (e : H.Iso G) : G.Iso H where
     simpa using (e.map_rel_iff (a := e.topEquiv.symm a) (b := e.botEquiv.symm b)).symm
 
 @[simp] lemma symm_topEquiv (e : H.Iso G) : e.symm.topEquiv = e.topEquiv.symm := rfl
+
 @[simp] lemma symm_botEquiv (e : H.Iso G) : e.symm.botEquiv = e.botEquiv.symm := rfl
 
 /-- Composition of bipartite graph isomorphisms. -/
@@ -412,6 +447,7 @@ def trans (e₁ : H.Iso G) (e₂ : G.Iso K) : H.Iso K where
 
 @[simp] lemma trans_topEquiv (e₁ : H.Iso G) (e₂ : G.Iso K) :
     (e₁.trans e₂).topEquiv = e₁.topEquiv.trans e₂.topEquiv := rfl
+
 @[simp] lemma trans_botEquiv (e₁ : H.Iso G) (e₂ : G.Iso K) :
     (e₁.trans e₂).botEquiv = e₁.botEquiv.trans e₂.botEquiv := rfl
 
@@ -423,6 +459,7 @@ def compl (e : H.Iso G) : H.compl.Iso G.compl where
   map_rel_iff' := not_congr e.map_rel_iff
 
 @[simp] lemma compl_topEquiv (e : H.Iso G) : e.compl.topEquiv = e.topEquiv := rfl
+
 @[simp] lemma compl_botEquiv (e : H.Iso G) : e.compl.botEquiv = e.botEquiv := rfl
 
 /-- Part-transposition of a bipartite graph isomorphism `H.Iso G` to `H.swap.Iso G.swap`. -/
@@ -432,6 +469,7 @@ def swap (e : H.Iso G) : H.swap.Iso G.swap where
   map_rel_iff' := e.map_rel_iff
 
 @[simp] lemma swap_topEquiv (e : H.Iso G) : e.swap.topEquiv = e.botEquiv := rfl
+
 @[simp] lemma swap_botEquiv (e : H.Iso G) : e.swap.botEquiv = e.topEquiv := rfl
 
 /-- A part-preserving bipartite graph isomorphism `H.Iso G` induces a simple graph isomorphism
@@ -442,6 +480,7 @@ def toSimpleGraph (e : H.Iso G) : H.toSimpleGraph ≃g G.toSimpleGraph where
 
 @[simp] lemma toSimpleGraph_apply_inl (e : H.Iso G) (a : A₁) :
     e.toSimpleGraph (Sum.inl a) = Sum.inl (e.topEquiv a) := rfl
+
 @[simp] lemma toSimpleGraph_apply_inr (e : H.Iso G) (b : B₁) :
     e.toSimpleGraph (Sum.inr b) = Sum.inr (e.botEquiv b) := rfl
 
@@ -469,6 +508,7 @@ lemma IsInducedSubgraph.trans {H : BipartiteGraph A₁ B₁} {G : BipartiteGraph
 @[simp] lemma isInducedSubgraph_swap_iff {H : BipartiteGraph A₁ B₁} {G : BipartiteGraph A₂ B₂} :
     H.swap.IsInducedSubgraph G.swap ↔ H.IsInducedSubgraph G :=
   ⟨fun ⟨f⟩ ↦ ⟨f.swap⟩, fun ⟨f⟩ ↦ ⟨f.swap⟩⟩
+
 @[simp] lemma isInducedSubgraph_compl_iff {H : BipartiteGraph A₁ B₁} {G : BipartiteGraph A₂ B₂} :
     H.compl.IsInducedSubgraph G.compl ↔ H.IsInducedSubgraph G :=
   ⟨fun ⟨f⟩ ↦ ⟨f.ofCompl⟩, fun ⟨f⟩ ↦ ⟨f.compl⟩⟩
@@ -540,6 +580,7 @@ in which vertex $i$ is adjacent to vertex $j$ if and only if $i = j$. -/
 def matching (n : ℕ) : BipartiteGraph (Fin n) (Fin n) := ofAdj (fun i j ↦ i = j)
 
 @[simp, grind =] lemma matching_adj (n : ℕ) (i j : Fin n) : (matching n).Adj i j ↔ i = j := Iff.rfl
+
 @[simp] lemma matching_swap (n : ℕ) : (matching n).swap = matching n :=
   ext_adj (fun _ _ ↦ by simp [eq_comm])
 
@@ -551,6 +592,7 @@ def matchingSwapIso (n : ℕ) : (matching n).swap.Iso (matching n) where
 
 @[simp] lemma matchingSwapIso_topEquiv (n : ℕ) :
     (matchingSwapIso n).topEquiv = Equiv.refl (Fin n) := rfl
+
 @[simp] lemma matchingSwapIso_botEquiv (n : ℕ) :
     (matchingSwapIso n).botEquiv = Equiv.refl (Fin n) := rfl
 
@@ -562,9 +604,12 @@ lemma coMatching_eq_compl_matching (n : ℕ) : coMatching n = (matching n).compl
 
 @[simp, grind =] lemma coMatching_adj (n : ℕ) (i j : Fin n) :
     (coMatching n).Adj i j ↔ i ≠ j := Iff.rfl
+
 @[simp] lemma coMatching_compl (n : ℕ) : (coMatching n).compl = matching n :=
   compl_compl (matching n)
+
 @[simp] lemma matching_compl (n : ℕ) : (matching n).compl = coMatching n := rfl
+
 @[simp] lemma coMatching_swap (n : ℕ) : (coMatching n).swap = coMatching n :=
   ext_adj (fun _ _ ↦ by simp [ne_comm])
 
@@ -577,8 +622,11 @@ def lambdaStar (k : ℕ) : BipartiteGraph Unit (Fin k) := ofAdj (fun _ _ ↦ Tru
 def upsilonStar (k : ℕ) : BipartiteGraph (Fin k) Unit := ofAdj (fun _ _ ↦ True)
 
 @[simp] lemma lambdaStar_adj (k : ℕ) (u : Unit) (j : Fin k) : (lambdaStar k).Adj u j := trivial
+
 @[simp] lemma upsilonStar_adj (k : ℕ) (i : Fin k) (u : Unit) : (upsilonStar k).Adj i u := trivial
+
 @[simp] lemma lambdaStar_swap (k : ℕ) : (lambdaStar k).swap = upsilonStar k := rfl
+
 @[simp] lemma upsilonStar_swap (k : ℕ) : (upsilonStar k).swap = lambdaStar k := rfl
 
 /-- Canonical part-preserving isomorphism `(lambdaStar k).swap.Iso (upsilonStar k)`. -/
@@ -589,6 +637,7 @@ def lambdaStarSwapIsoUpsilonStar (k : ℕ) : (lambdaStar k).swap.Iso (upsilonSta
 
 @[simp] lemma lambdaStarSwapIsoUpsilonStar_topEquiv (k : ℕ) :
     (lambdaStarSwapIsoUpsilonStar k).topEquiv = Equiv.refl (Fin k) := rfl
+
 @[simp] lemma lambdaStarSwapIsoUpsilonStar_botEquiv (k : ℕ) :
     (lambdaStarSwapIsoUpsilonStar k).botEquiv = Equiv.refl Unit := rfl
 
@@ -603,10 +652,13 @@ def nUpsilon (n k : ℕ) : BipartiteGraph (Fin n × Fin k) (Fin n × Unit) := mu
 
 @[simp, grind =] lemma nLambda_adj (n k : ℕ) (p : Fin n × Unit) (q : Fin n × Fin k) :
     (nLambda n k).Adj p q ↔ p.1 = q.1 := by simp [nLambda, lambdaStar]
+
 @[simp, grind =] lemma nUpsilon_adj (n k : ℕ) (p : Fin n × Fin k) (q : Fin n × Unit) :
     (nUpsilon n k).Adj p q ↔ p.1 = q.1 := by simp [nUpsilon, upsilonStar]
+
 @[simp] lemma nLambda_swap (n k : ℕ) : (nLambda n k).swap = nUpsilon n k :=
   ext_adj (fun _ _ ↦ by simp [eq_comm])
+
 @[simp] lemma nUpsilon_swap (n k : ℕ) : (nUpsilon n k).swap = nLambda n k :=
   ext_adj (fun _ _ ↦ by simp [eq_comm])
 
@@ -618,6 +670,7 @@ def nLambdaSwapIsoNUpsilon (n k : ℕ) : (nLambda n k).swap.Iso (nUpsilon n k) w
 
 @[simp] lemma nLambdaSwapIsoNUpsilon_topEquiv (n k : ℕ) :
     (nLambdaSwapIsoNUpsilon n k).topEquiv = Equiv.refl (Fin n × Fin k) := rfl
+
 @[simp] lemma nLambdaSwapIsoNUpsilon_botEquiv (n k : ℕ) :
     (nLambdaSwapIsoNUpsilon n k).botEquiv = Equiv.refl (Fin n × Unit) := rfl
 
@@ -633,6 +686,7 @@ def nLambdaOneIsoMatching (n : ℕ) : (nLambda n 1).Iso (matching n) where
 
 @[simp] lemma nLambdaOneIsoMatching_topEquiv_apply (n : ℕ) (p : Fin n × Unit) :
     (nLambdaOneIsoMatching n).topEquiv p = p.1 := rfl
+
 @[simp] lemma nLambdaOneIsoMatching_botEquiv_apply (n : ℕ) (q : Fin n × Fin 1) :
     (nLambdaOneIsoMatching n).botEquiv q = q.1 := rfl
 
@@ -648,6 +702,7 @@ def nUpsilonOneIsoMatching (n : ℕ) : (nUpsilon n 1).Iso (matching n) where
 
 @[simp] lemma nUpsilonOneIsoMatching_topEquiv_apply (n : ℕ) (p : Fin n × Fin 1) :
     (nUpsilonOneIsoMatching n).topEquiv p = p.1 := rfl
+
 @[simp] lemma nUpsilonOneIsoMatching_botEquiv_apply (n : ℕ) (q : Fin n × Unit) :
     (nUpsilonOneIsoMatching n).botEquiv q = q.1 := rfl
 
@@ -675,6 +730,7 @@ def matchingEmbeddingOfLe {m n : ℕ} (h : m ≤ n) : (matching m).Embedding (ma
 
 @[simp] lemma matchingEmbeddingOfLe_topEmbedding_apply {m n : ℕ} (h : m ≤ n) (i : Fin m) :
     (matchingEmbeddingOfLe h).topEmbedding i = Fin.castLE h i := rfl
+
 @[simp] lemma matchingEmbeddingOfLe_botEmbedding_apply {m n : ℕ} (h : m ≤ n) (j : Fin m) :
     (matchingEmbeddingOfLe h).botEmbedding j = Fin.castLE h j := rfl
 
@@ -688,6 +744,7 @@ def nLambdaEmbeddingOfLe {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ l) :
 @[simp] lemma nLambdaEmbeddingOfLe_topEmbedding_apply {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ l)
     (p : Fin m × Unit) :
     (nLambdaEmbeddingOfLe hmn hkl).topEmbedding p = (Fin.castLE hmn p.1, p.2) := rfl
+
 @[simp] lemma nLambdaEmbeddingOfLe_botEmbedding_apply {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ l)
     (q : Fin m × Fin k) :
     (nLambdaEmbeddingOfLe hmn hkl).botEmbedding q = (Fin.castLE hmn q.1, Fin.castLE hkl q.2) := rfl
@@ -702,6 +759,7 @@ def nUpsilonEmbeddingOfLe {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ l) :
 @[simp] lemma nUpsilonEmbeddingOfLe_topEmbedding_apply {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ l)
     (p : Fin m × Fin k) :
     (nUpsilonEmbeddingOfLe hmn hkl).topEmbedding p = (Fin.castLE hmn p.1, Fin.castLE hkl p.2) := rfl
+
 @[simp] lemma nUpsilonEmbeddingOfLe_botEmbedding_apply {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ l)
     (q : Fin m × Unit) :
     (nUpsilonEmbeddingOfLe hmn hkl).botEmbedding q = (Fin.castLE hmn q.1, q.2) := rfl
@@ -878,16 +936,20 @@ def IsCojoined (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) : Prop :=
 
 lemma isJoined_def (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) :
     G.IsJoined A' B' ↔ ∀ a ∈ A', ∀ b ∈ B', G.Adj a b := Iff.rfl
+
 lemma isCojoined_def (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) :
     G.IsCojoined A' B' ↔ ∀ a ∈ A', ∀ b ∈ B', ¬ G.Adj a b := Iff.rfl
 
 @[simp, grind =] lemma isJoined_compl_iff (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) :
     G.compl.IsJoined A' B' ↔ G.IsCojoined A' B' := Iff.rfl
+
 @[simp, grind =] lemma isCojoined_compl_iff (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) :
     G.compl.IsCojoined A' B' ↔ G.IsJoined A' B' := by simp [isCojoined_def, isJoined_def]
+
 @[simp, grind =] lemma isJoined_swap_iff (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) :
     G.swap.IsJoined B' A' ↔ G.IsJoined A' B' :=
   ⟨fun h a ha b hb ↦ h b hb a ha, fun h b hb a ha ↦ h a ha b hb⟩
+
 @[simp, grind =] lemma isCojoined_swap_iff (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) :
     G.swap.IsCojoined B' A' ↔ G.IsCojoined A' B' :=
   ⟨fun h a ha b hb ↦ h b hb a ha, fun h b hb a ha ↦ h a ha b hb⟩
@@ -895,16 +957,20 @@ lemma isCojoined_def (G : BipartiteGraph A B) (A' : Set A) (B' : Set B) :
 lemma IsJoined.mono {G : BipartiteGraph A B} {A₁ A₂ : Set A} {B₁ B₂ : Set B}
     (h : G.IsJoined A₂ B₂) (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) : G.IsJoined A₁ B₁ :=
   fun a ha b hb ↦ h a (hA ha) b (hB hb)
+
 lemma IsCojoined.mono {G : BipartiteGraph A B} {A₁ A₂ : Set A} {B₁ B₂ : Set B}
     (h : G.IsCojoined A₂ B₂) (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) : G.IsCojoined A₁ B₁ :=
   fun a ha b hb ↦ h a (hA ha) b (hB hb)
 
 @[simp] lemma isJoined_empty_left (G : BipartiteGraph A B) (B' : Set B) : G.IsJoined ∅ B' :=
   fun _ ha ↦ False.elim ha
+
 @[simp] lemma isJoined_empty_right (G : BipartiteGraph A B) (A' : Set A) : G.IsJoined A' ∅ :=
   fun _ _ _ hb ↦ False.elim hb
+
 @[simp] lemma isCojoined_empty_left (G : BipartiteGraph A B) (B' : Set B) : G.IsCojoined ∅ B' :=
   fun _ ha ↦ False.elim ha
+
 @[simp] lemma isCojoined_empty_right (G : BipartiteGraph A B) (A' : Set A) : G.IsCojoined A' ∅ :=
   fun _ _ _ hb ↦ False.elim hb
 

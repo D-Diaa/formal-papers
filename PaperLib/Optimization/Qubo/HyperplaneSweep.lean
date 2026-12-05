@@ -332,7 +332,9 @@ def classifyAll1D (n : ℕ) :
   classifyPrefix1D n n le_rfl
 
 private abbrev SignPair (n : ℕ) := (Fin n → Bool) × (Fin n → Bool)
+
 private abbrev Event1D (n : ℕ) := SweepEvent (AffineArrangementInput n 1) ℝ n
+
 private abbrev arrEnv {n r : ℕ} (a : Fin r → Fin n → ℝ) (b : Fin n → ℝ) :
     AffineArrangementInput n r → ℝ := Sum.elim (fun p ↦ a p.1 p.2) b
 

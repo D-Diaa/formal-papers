@@ -82,7 +82,8 @@ theorem zetaFactor_def (α : ℂ) (r : ℕ) (s : ℂ) :
       Complex.exp (α * logZetaOne s) / ∏ j ∈ Finset.range (r + 1), (s + (j : ℂ)) := by
   rfl
 
-/-- Holomorphic integrand factor for the $r$-fold Riesz--Perron keyhole shift of `fTrunc`. -/
+/-- Product `eulerProdSmall α f ⌊X⌋₊ s * zetaFactor α r s` of the partial Euler product and
+`zetaFactor α r`. -/
 noncomputable def hTrunc (α : ℂ) (f : ArithmeticFunction ℂ) (r : ℕ) (X : ℝ) (s : ℂ) : ℂ :=
   eulerProdSmall α f ⌊X⌋₊ s * zetaFactor α r s
 

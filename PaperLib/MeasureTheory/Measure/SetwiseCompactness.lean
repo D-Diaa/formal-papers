@@ -84,6 +84,7 @@ lemma toSetwiseMeasure_def (μ : FiniteMeasure α) : toSetwiseMeasure μ = ⟨μ
 
 @[simp, grind =] lemma toFiniteMeasure_toSetwiseMeasure (μ : FiniteMeasure α) :
     (toSetwiseMeasure μ).toFiniteMeasure = μ := rfl
+
 @[simp, grind =] lemma toSetwiseMeasure_toFiniteMeasure (μ : SetwiseMeasure α) :
     toSetwiseMeasure μ.toFiniteMeasure = μ := rfl
 
@@ -105,6 +106,7 @@ lemma setwiseMeasureEquiv_def :
 
 @[simp, grind =] lemma setwiseMeasureEquiv_apply (μ : FiniteMeasure α) :
     setwiseMeasureEquiv μ = toSetwiseMeasure μ := rfl
+
 @[simp, grind =] lemma setwiseMeasureEquiv_symm_apply (μ : SetwiseMeasure α) :
     setwiseMeasureEquiv.symm μ = μ.toFiniteMeasure := rfl
 
@@ -114,6 +116,7 @@ namespace SetwiseMeasure
 @[coe] def toMeasure (μ : SetwiseMeasure α) : Measure α := (μ.toFiniteMeasure : Measure α)
 
 instance instCoe : Coe (SetwiseMeasure α) (Measure α) := ⟨toMeasure⟩
+
 instance isFiniteMeasure (μ : SetwiseMeasure α) : IsFiniteMeasure (μ : Measure α) :=
   μ.toFiniteMeasure.isFiniteMeasure
 
@@ -138,13 +141,17 @@ lemma coeFn_def (μ : SetwiseMeasure α) : ⇑μ = ⇑μ.toFiniteMeasure := rfl
 
 @[simp, grind =] lemma toSetwiseMeasure_apply (μ : FiniteMeasure α) (s : Set α) :
     (toSetwiseMeasure μ) s = μ s := rfl
+
 @[simp, grind =] lemma toFiniteMeasure_apply (μ : SetwiseMeasure α) (s : Set α) :
     μ.toFiniteMeasure s = μ s := rfl
+
 @[simp] lemma measureReal_eq_coe_coeFn (μ : SetwiseMeasure α) (s : Set α) :
     (μ : Measure α).real s = μ s := rfl
+
 @[simp] lemma ennreal_coeFn_eq_coeFn_toMeasure (μ : SetwiseMeasure α) (s : Set α) :
     (μ s : ℝ≥0∞) = (μ : Measure α) s :=
   μ.toFiniteMeasure.ennreal_coeFn_eq_coeFn_toMeasure s
+
 @[mono, gcongr] lemma apply_mono (μ : SetwiseMeasure α) {s₁ s₂ : Set α} (h : s₁ ⊆ s₂) :
     μ s₁ ≤ μ s₂ :=
   μ.toFiniteMeasure.apply_mono h
@@ -168,51 +175,70 @@ lemma mass_def (μ : SetwiseMeasure α) : μ.mass = μ Set.univ := rfl
 
 @[simp] lemma apply_le_mass (μ : SetwiseMeasure α) (s : Set α) : μ s ≤ μ.mass :=
   μ.apply_mono (subset_univ s)
+
 @[simp] lemma mass_toSetwiseMeasure (μ : FiniteMeasure α) :
     (toSetwiseMeasure μ).mass = μ.mass := rfl
+
 @[simp] lemma mass_toFiniteMeasure (μ : SetwiseMeasure α) : μ.toFiniteMeasure.mass = μ.mass := rfl
+
 @[simp] lemma ennreal_mass (μ : SetwiseMeasure α) : (μ.mass : ℝ≥0∞) = (μ : Measure α) Set.univ :=
   μ.ennreal_coeFn_eq_coeFn_toMeasure Set.univ
 
 instance instZero : Zero (SetwiseMeasure α) where zero := ⟨0⟩
+
 instance instInhabited : Inhabited (SetwiseMeasure α) := ⟨0⟩
+
 instance : IsZeroApply (SetwiseMeasure α) where
 
 @[simp] lemma zero_mass : (0 : SetwiseMeasure α).mass = 0 := rfl
+
 @[simp] lemma mass_zero_iff (μ : SetwiseMeasure α) : μ.mass = 0 ↔ μ = 0 := by
   rw [← mass_toFiniteMeasure, FiniteMeasure.mass_zero_iff]
   exact ⟨fun h ↦ SetwiseMeasure.ext h, fun h ↦ congrArg toFiniteMeasure h⟩
 
 instance instAdd : Add (SetwiseMeasure α) where
   add μ ν := ⟨μ.toFiniteMeasure + ν.toFiniteMeasure⟩
+
 instance instSMul {R : Type*} [SMul R ℝ≥0] [SMul R ℝ≥0∞] [IsScalarTower R ℝ≥0 ℝ≥0∞]
     [IsScalarTower R ℝ≥0∞ ℝ≥0∞] : SMul R (SetwiseMeasure α) where
   smul c μ := ⟨c • μ.toFiniteMeasure⟩
+
 instance : IsAddApply (SetwiseMeasure α) where
   add_apply μ ν s := add_apply μ.toFiniteMeasure ν.toFiniteMeasure s
+
 instance {R : Type*} [SMul R ℝ≥0] [SMul R ℝ≥0∞] [IsScalarTower R ℝ≥0 ℝ≥0∞]
     [IsScalarTower R ℝ≥0∞ ℝ≥0∞] [IsScalarTower R ℝ≥0 ℝ≥0] :
     IsSMulApply R (SetwiseMeasure α) where
   smul_apply μ c s := smul_apply μ.toFiniteMeasure c s
+
 instance instAddCommMonoid : AddCommMonoid (SetwiseMeasure α) :=
   fast_instance% FunLike.addCommMonoid
+
 instance instModule : Module ℝ≥0 (SetwiseMeasure α) := FunLike.module
 
 @[simp] lemma toMeasure_zero : ((0 : SetwiseMeasure α) : Measure α) = 0 := rfl
+
 @[simp] lemma toMeasure_add (μ ν : SetwiseMeasure α) :
     ((μ + ν : SetwiseMeasure α) : Measure α) = (μ : Measure α) + (ν : Measure α) := rfl
+
 @[simp] lemma toMeasure_smul {R : Type*} [SMul R ℝ≥0] [SMul R ℝ≥0∞]
     [IsScalarTower R ℝ≥0 ℝ≥0∞] [IsScalarTower R ℝ≥0∞ ℝ≥0∞] (c : R) (μ : SetwiseMeasure α) :
     ((c • μ : SetwiseMeasure α) : Measure α) = c • (μ : Measure α) := rfl
+
 @[simp] lemma toSetwiseMeasure_zero : toSetwiseMeasure (0 : FiniteMeasure α) = 0 := rfl
+
 @[simp] lemma toSetwiseMeasure_add (μ ν : FiniteMeasure α) :
     toSetwiseMeasure (μ + ν) = toSetwiseMeasure μ + toSetwiseMeasure ν := rfl
+
 @[simp] lemma toSetwiseMeasure_smul {R : Type*} [SMul R ℝ≥0] [SMul R ℝ≥0∞]
     [IsScalarTower R ℝ≥0 ℝ≥0∞] [IsScalarTower R ℝ≥0∞ ℝ≥0∞] (c : R) (μ : FiniteMeasure α) :
     toSetwiseMeasure (c • μ) = c • toSetwiseMeasure μ := rfl
+
 @[simp] lemma toFiniteMeasure_zero : (0 : SetwiseMeasure α).toFiniteMeasure = 0 := rfl
+
 @[simp] lemma toFiniteMeasure_add (μ ν : SetwiseMeasure α) :
     (μ + ν).toFiniteMeasure = μ.toFiniteMeasure + ν.toFiniteMeasure := rfl
+
 @[simp] lemma toFiniteMeasure_smul {R : Type*} [SMul R ℝ≥0] [SMul R ℝ≥0∞]
     [IsScalarTower R ℝ≥0 ℝ≥0∞] [IsScalarTower R ℝ≥0∞ ℝ≥0∞] (c : R) (μ : SetwiseMeasure α) :
     (c • μ).toFiniteMeasure = c • μ.toFiniteMeasure := rfl

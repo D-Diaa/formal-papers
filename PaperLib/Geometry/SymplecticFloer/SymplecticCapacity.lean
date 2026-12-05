@@ -294,10 +294,12 @@ variable {n : ℕ} [NeZero n]
 def IsNormalized (c : SymplecticCapacity n) : Prop :=
   c (symplecticBall n 1) = ENNReal.ofReal Real.pi ∧
     c (symplecticCylinder n 1) = ENNReal.ofReal Real.pi
+
 /-- Definitional unfolding of `SymplecticCapacity.IsNormalized`. -/
 theorem isNormalized_def (c : SymplecticCapacity n) :
     c.IsNormalized = (c (symplecticBall n 1) = ENNReal.ofReal Real.pi ∧
       c (symplecticCylinder n 1) = ENNReal.ofReal Real.pi) := by rfl
+
 @[simp] theorem isNormalized_iff {c : SymplecticCapacity n} :
     c.IsNormalized ↔ c (symplecticBall n 1) = ENNReal.ofReal Real.pi ∧
       c (symplecticCylinder n 1) = ENNReal.ofReal Real.pi := Iff.rfl
@@ -345,9 +347,11 @@ noncomputable def gromovWidthCapacity (n : ℕ) [NeZero n] : SymplecticCapacity 
     exact ENNReal.ofReal_pos.mpr Real.pi_pos
   ball_le_cylinder := gromovWidth_mono (symplecticBall_subset_symplecticCylinder_of_le le_rfl)
   cylinder_lt_top := by rw [gromovWidth_symplecticCylinder zero_lt_one]; exact ENNReal.ofReal_lt_top
+
 @[simp] theorem gromovWidthCapacity_apply {n : ℕ} [NeZero n]
     (U : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))) :
     gromovWidthCapacity n U = gromovWidth n U := by rfl
+
 /-- The Gromov width capacity is normalized. -/
 theorem isNormalized_gromovWidthCapacity (n : ℕ) [NeZero n] :
     (gromovWidthCapacity n).IsNormalized := by
@@ -365,9 +369,11 @@ noncomputable def cylindricalSymplecticCapacity (n : ℕ) [NeZero n] : Symplecti
     cylindricalCapacity_mono (symplecticBall_subset_symplecticCylinder_of_le le_rfl)
   cylinder_lt_top := by
     rw [cylindricalCapacity_symplecticCylinder zero_lt_one]; exact ENNReal.ofReal_lt_top
+
 @[simp] theorem cylindricalSymplecticCapacity_apply {n : ℕ} [NeZero n]
     (U : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))) :
     cylindricalSymplecticCapacity n U = cylindricalCapacity n U := by rfl
+
 /-- The cylindrical symplectic capacity is normalized. -/
 theorem isNormalized_cylindricalSymplecticCapacity (n : ℕ) [NeZero n] :
     (cylindricalSymplecticCapacity n).IsNormalized := by
@@ -410,6 +416,7 @@ $U \subseteq \mathbb{R}^n \times \mathbb{R}^n$. -/
 noncomputable def hoferZehnderCapacity (n : ℕ)
     (U : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))) : ℝ≥0∞ :=
   ⨆ (F) (m) (_ : IsHZAdmissible n U F m), ENNReal.ofReal m
+
 /-- Definitional characterization of `hoferZehnderCapacity`. -/
 theorem hoferZehnderCapacity_def (n : ℕ)
     (U : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))) :
@@ -1005,9 +1012,11 @@ noncomputable def hoferZehnderSymplecticCapacity (n : ℕ) [NeZero n] : Symplect
     hoferZehnderCapacity_mono (symplecticBall_subset_symplecticCylinder_of_le le_rfl)
   cylinder_lt_top := by
     rw [hoferZehnderCapacity_symplecticCylinder zero_lt_one]; exact ENNReal.ofReal_lt_top
+
 @[simp] theorem hoferZehnderSymplecticCapacity_apply {n : ℕ} [NeZero n]
     (U : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))) :
     hoferZehnderSymplecticCapacity n U = hoferZehnderCapacity n U := by rfl
+
 /-- The Hofer–Zehnder symplectic capacity is normalized. -/
 theorem isNormalized_hoferZehnderSymplecticCapacity (n : ℕ) [NeZero n] :
     (hoferZehnderSymplecticCapacity n).IsNormalized := by
@@ -1025,11 +1034,13 @@ $c(X)^n / n! \le \mathrm{vol}(X)$ for every normalized Euclidean symplectic capa
 def ViterboVolumeConjectureFor (n : ℕ) [NeZero n]
     (X : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))) : Prop :=
   ∀ c : SymplecticCapacity n, c.IsNormalized → c X ^ n / (n : ℕ)! ≤ volume X
+
 /-- Definitional unfolding of `ViterboVolumeConjectureFor`. -/
 theorem viterboVolumeConjectureFor_def (n : ℕ) [NeZero n]
     (X : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))) :
     ViterboVolumeConjectureFor n X =
       (∀ c : SymplecticCapacity n, c.IsNormalized → c X ^ n / (n : ℕ)! ≤ volume X) := by rfl
+
 @[simp] theorem viterboVolumeConjectureFor_iff {n : ℕ} [NeZero n]
     {X : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))} :
     ViterboVolumeConjectureFor n X ↔
@@ -1038,10 +1049,12 @@ theorem viterboVolumeConjectureFor_def (n : ℕ) [NeZero n]
 /-- **Viterbo's volume conjecture in dimension $2n$** ($n \ge 1$). -/
 def ViterboVolumeConjecture (n : ℕ) [NeZero n] : Prop :=
   ∀ X, IsOpen X → Convex ℝ X → ViterboVolumeConjectureFor n X
+
 /-- Definitional unfolding of `ViterboVolumeConjecture`. -/
 theorem viterboVolumeConjecture_def (n : ℕ) [NeZero n] :
     ViterboVolumeConjecture n =
       (∀ X, IsOpen X → Convex ℝ X → ViterboVolumeConjectureFor n X) := by rfl
+
 @[simp] theorem viterboVolumeConjecture_iff {n : ℕ} [NeZero n] :
     ViterboVolumeConjecture n ↔
       ∀ X, IsOpen X → Convex ℝ X → ViterboVolumeConjectureFor n X := Iff.rfl
@@ -1051,11 +1064,13 @@ normalized Euclidean symplectic capacities coincide on $X$. -/
 def StrongViterboConjectureFor (n : ℕ) [NeZero n]
     (X : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))) : Prop :=
   ∀ c₁ c₂ : SymplecticCapacity n, c₁.IsNormalized → c₂.IsNormalized → c₁ X = c₂ X
+
 /-- Definitional unfolding of `StrongViterboConjectureFor`. -/
 theorem strongViterboConjectureFor_def (n : ℕ) [NeZero n]
     (X : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))) :
     StrongViterboConjectureFor n X =
       (∀ c₁ c₂ : SymplecticCapacity n, c₁.IsNormalized → c₂.IsNormalized → c₁ X = c₂ X) := by rfl
+
 @[simp] theorem strongViterboConjectureFor_iff {n : ℕ} [NeZero n]
     {X : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))} :
     StrongViterboConjectureFor n X ↔
@@ -1064,10 +1079,12 @@ theorem strongViterboConjectureFor_def (n : ℕ) [NeZero n]
 /-- **Strong Viterbo conjecture in dimension $2n$** ($n \ge 1$). -/
 def StrongViterboConjecture (n : ℕ) [NeZero n] : Prop :=
   ∀ X, IsOpen X → Convex ℝ X → StrongViterboConjectureFor n X
+
 /-- Definitional unfolding of `StrongViterboConjecture`. -/
 theorem strongViterboConjecture_def (n : ℕ) [NeZero n] :
     StrongViterboConjecture n =
       (∀ X, IsOpen X → Convex ℝ X → StrongViterboConjectureFor n X) := by rfl
+
 @[simp] theorem strongViterboConjecture_iff {n : ℕ} [NeZero n] :
     StrongViterboConjecture n ↔
       ∀ X, IsOpen X → Convex ℝ X → StrongViterboConjectureFor n X := Iff.rfl
@@ -1077,12 +1094,14 @@ def SymmetricMahlerConjecture (n : ℕ) : Prop :=
   ∀ K : Set (EuclideanSpace ℝ (Fin n)),
     IsOpen K → K.Nonempty → Bornology.IsBounded K → Convex ℝ K → (∀ x ∈ K, -x ∈ K) →
       (4 : ℝ≥0∞) ^ n / (n : ℕ)! ≤ volume (K ×ˢ {y | ∀ x ∈ K, ⟪x, y⟫_ℝ ≤ 1})
+
 /-- Definitional unfolding of `SymmetricMahlerConjecture`. -/
 theorem symmetricMahlerConjecture_def (n : ℕ) :
     SymmetricMahlerConjecture n =
       (∀ K : Set (EuclideanSpace ℝ (Fin n)),
         IsOpen K → K.Nonempty → Bornology.IsBounded K → Convex ℝ K → (∀ x ∈ K, -x ∈ K) →
           (4 : ℝ≥0∞) ^ n / (n : ℕ)! ≤ volume (K ×ˢ {y | ∀ x ∈ K, ⟪x, y⟫_ℝ ≤ 1})) := by rfl
+
 @[simp] theorem symmetricMahlerConjecture_iff {n : ℕ} :
     SymmetricMahlerConjecture n ↔
       ∀ K : Set (EuclideanSpace ℝ (Fin n)),
@@ -1139,6 +1158,7 @@ theorem viterboVolumeConjectureFor_symplecticBall {n : ℕ} [NeZero n] {R : ℝ}
 
 private noncomputable def pLeft : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) :=
   (-EuclideanSpace.single (0 : Fin 1) (5 : ℝ), 0)
+
 private noncomputable def pRight : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) :=
   (EuclideanSpace.single (0 : Fin 1) (5 : ℝ), 0)
 
@@ -1150,6 +1170,7 @@ noncomputable def twoDisjointBallsOne :
     symplecticBall 1 1) ∪
     ((EuclideanSpace.single (0 : Fin 1) (5 : ℝ), (0 : EuclideanSpace ℝ (Fin 1))) +ᵥ
       symplecticBall 1 1)
+
 /-- Definitional unfolding of `twoDisjointBallsOne`. -/
 theorem twoDisjointBallsOne_def :
     twoDisjointBallsOne =

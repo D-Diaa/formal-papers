@@ -659,20 +659,28 @@ private lemma isGoldbachSum_of_hasSmallGoldbachWitness {n : ℕ} (hle : n ≤ 42
 
 private lemma goldbach_block_1 :
     allRangeBool (fun k ↦ hasSmallGoldbachWitness (2 * k)) 8 2 251 = true := by decide
+
 private lemma goldbach_block_2 :
     allRangeBool (fun k ↦ hasSmallGoldbachWitness (2 * k)) 8 251 501 = true := by decide
+
 private lemma goldbach_block_3 :
     allRangeBool (fun k ↦ hasSmallGoldbachWitness (2 * k)) 8 501 751 = true := by decide
+
 private lemma goldbach_block_4 :
     allRangeBool (fun k ↦ hasSmallGoldbachWitness (2 * k)) 8 751 1001 = true := by decide
+
 private lemma goldbach_block_5 :
     allRangeBool (fun k ↦ hasSmallGoldbachWitness (2 * k)) 8 1001 1251 = true := by decide
+
 private lemma goldbach_block_6 :
     allRangeBool (fun k ↦ hasSmallGoldbachWitness (2 * k)) 8 1251 1501 = true := by decide
+
 private lemma goldbach_block_7 :
     allRangeBool (fun k ↦ hasSmallGoldbachWitness (2 * k)) 8 1501 1751 = true := by decide
+
 private lemma goldbach_block_8 :
     allRangeBool (fun k ↦ hasSmallGoldbachWitness (2 * k)) 8 1751 2001 = true := by decide
+
 private lemma goldbach_block_9 :
     allRangeBool (fun k ↦ hasSmallGoldbachWitness (2 * k)) 8 2001 2105 = true := by decide
 

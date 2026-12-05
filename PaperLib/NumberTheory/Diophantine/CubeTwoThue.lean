@@ -77,14 +77,19 @@ theorem cube2Field_def :
   rfl
 
 private noncomputable def θ₂R : ℝ := (2 : ℝ) ^ (1 / 3 : ℝ)
+
 private noncomputable def ω₃C : ℂ := (-1 + Complex.I * (Real.sqrt 3 : ℂ)) / 2
+
 private noncomputable def η₂R : ℝ := 1 + θ₂R + θ₂R ^ 2
 
 private lemma θ₂R_pos : 0 < θ₂R := Real.rpow_pos_of_pos (by norm_num) _
+
 private lemma θ₂R_cube : θ₂R ^ 3 = 2 := by
   simp only [θ₂R]; rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+
 private lemma θ₂R_gt : (5 / 4 : ℝ) < θ₂R :=
   lt_of_pow_lt_pow_left₀ 3 θ₂R_pos.le (by rw [θ₂R_cube]; norm_num)
+
 private lemma θ₂R_lt : θ₂R < 126 / 100 :=
   lt_of_pow_lt_pow_left₀ 3 (by norm_num) (by rw [θ₂R_cube]; norm_num)
 
@@ -192,9 +197,13 @@ theorem cube2Eps_mul_cube2Eta : cube2Eps * cube2Eta = 1 := by
   rw [cube2Eps_def, cube2Eta_def]; linear_combination cube2Root_cube
 
 private lemma η₂R_gt_one : 1 < η₂R := by simp only [η₂R]; nlinarith [θ₂R_pos]
+
 private lemma η₂R_lt : η₂R < 385 / 100 := by simp only [η₂R]; nlinarith [θ₂R_pos, θ₂R_lt]
+
 private lemma val_cube2Root : cube2Field.val cube2Root = (θ₂R : ℂ) := rfl
+
 private lemma val_cube2Omega : cube2Field.val cube2Omega = ω₃C := rfl
+
 private lemma val_cube2Eta : cube2Field.val cube2Eta = (η₂R : ℂ) := by
   rw [cube2Eta_def, map_add, map_add, map_one, map_pow, val_cube2Root]
   simp only [η₂R]; push_cast; ring
@@ -375,6 +384,7 @@ theorem cube2_order_unit_eq_pow_eta (a b c : ℤ)
   · exact absurd (show u'R = η₂R by simp only [u'R, η₂R]; push_cast; ring) (ne_of_lt hu'R_lt)
 
 private noncomputable def K_ω₃ : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ ({ω₃C} : Set ℂ)
+
 private noncomputable def L_tower : IntermediateField K_ω₃ ℂ :=
   IntermediateField.adjoin K_ω₃ ({(θ₂R : ℂ)} : Set ℂ)
 

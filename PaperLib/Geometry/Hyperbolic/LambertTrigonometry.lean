@@ -150,11 +150,16 @@ theorem swap {P Q R S : ℍ} (h : IsLambertQuad P Q R S) : IsLambertQuad P S R Q
 
 theorem ne_pq {P Q R S : ℍ} (h : IsLambertQuad P Q R S) : P ≠ Q :=
   fun heq ↦ h.2.2.1.left_notMem_range (heq ▸ mem_range_geodesicLine_geodesicBetween_left Q R)
+
 theorem ne_qr {P Q R S : ℍ} (h : IsLambertQuad P Q R S) : Q ≠ R := h.1
+
 theorem ne_rs {P Q R S : ℍ} (h : IsLambertQuad P Q R S) : R ≠ S := h.2.1
+
 theorem ne_sp {P Q R S : ℍ} (h : IsLambertQuad P Q R S) : S ≠ P := h.swap.ne_pq.symm
+
 theorem ne_pr {P Q R S : ℍ} (h : IsLambertQuad P Q R S) : P ≠ R :=
   fun heq ↦ h.2.2.1.left_notMem_range (heq ▸ mem_range_geodesicLine_geodesicBetween_right Q R)
+
 theorem ne_qs {P Q R S : ℍ} (h : IsLambertQuad P Q R S) : Q ≠ S :=
   fun heq ↦ h.2.2.1.right_notMem_range (heq ▸ mem_range_geodesicLine_geodesicBetween_left Q R)
 

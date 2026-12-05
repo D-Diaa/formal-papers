@@ -754,12 +754,15 @@ theorem orthogonalSumPow_def (X : IntegralSquareMatrix) (r : ℕ) :
   induction r with
   | zero => rfl
   | succ _ ih => exact congrArg (orthogonalSum X) ih
+
 /-- The `0`-fold orthogonal sum `orthogonalSumPow X 0` is the empty `0 × 0` matrix. -/
 @[simp, grind =] theorem orthogonalSumPow_zero (X : IntegralSquareMatrix) :
     orthogonalSumPow X 0 = ⟨0, 0⟩ := rfl
+
 /-- Recursive step `orthogonalSumPow X (r + 1) = orthogonalSum X (orthogonalSumPow X r)`. -/
 @[simp, grind =] theorem orthogonalSumPow_succ (X : IntegralSquareMatrix) (r : ℕ) :
     orthogonalSumPow X (r + 1) = orthogonalSum X (orthogonalSumPow X r) := rfl
+
 /-- The size of `orthogonalSumPow X r` is `r * X.1`. -/
 @[simp, grind =] theorem orthogonalSumPow_fst (X : IntegralSquareMatrix) (r : ℕ) :
     (orthogonalSumPow X r).1 = r * X.1 := by
@@ -819,21 +822,26 @@ def threeDivisibleSeifertMatrix : Matrix (Fin 2) (Fin 2) ℤ :=
 /-- Defining formula for `threeDivisibleSeifertMatrix`. -/
 theorem threeDivisibleSeifertMatrix_def :
     threeDivisibleSeifertMatrix = Matrix.of ![![1, 2], ![-1, 1]] := rfl
+
 /-- Entrywise evaluation formula for `threeDivisibleSeifertMatrix`. -/
 @[simp, grind =] theorem threeDivisibleSeifertMatrix_apply (i j : Fin 2) :
     threeDivisibleSeifertMatrix i j = Matrix.of ![![(1 : ℤ), 2], ![-1, 1]] i j := rfl
+
 /-- `threeDivisibleSeifertMatrix` mapped into an arbitrary additive group with one. -/
 @[simp] theorem map_threeDivisibleSeifertMatrix {S : Type*} [AddGroupWithOne S] :
     threeDivisibleSeifertMatrix.map ((↑) : ℤ → S) = Matrix.of ![![1, 2], ![-1, 1]] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- `(threeDivisibleSeifertMatrix - threeDivisibleSeifertMatrixᵀ).det = 9`. -/
 theorem det_sub_transpose_threeDivisibleSeifertMatrix :
     (threeDivisibleSeifertMatrix - threeDivisibleSeifertMatrixᵀ).det = 9 := by
   rw [Matrix.det_fin_two]; simp
+
 /-- `3` divides `(threeDivisibleSeifertMatrix - threeDivisibleSeifertMatrixᵀ).det`. -/
 theorem three_dvd_det_sub_transpose_threeDivisibleSeifertMatrix :
     (3 : ℤ) ∣ (threeDivisibleSeifertMatrix - threeDivisibleSeifertMatrixᵀ).det := by
   rw [det_sub_transpose_threeDivisibleSeifertMatrix]; decide
+
 /-- `alexander threeDivisibleSeifertMatrix = 3 * (T 1 + 1 + T (-1))`. -/
 theorem alexander_threeDivisibleSeifertMatrix :
     alexander threeDivisibleSeifertMatrix = 3 * (T 1 + 1 + T (-1)) := by
@@ -842,6 +850,7 @@ theorem alexander_threeDivisibleSeifertMatrix :
 /-- `Circle.exp (Real.pi / 3)` is a `6`-th root of unity (`6 = 2 * 3` composite). -/
 theorem pow_six_exp_pi_div_three : (Circle.exp (Real.pi / 3)) ^ 6 = 1 := by
   rw [← Circle.exp_natCast_mul]; convert Circle.exp_two_pi using 2; ring
+
 /-- `Circle.exp (Real.pi / 3) ≠ 1`. -/
 theorem exp_pi_div_three_ne_one : Circle.exp (Real.pi / 3) ≠ 1 :=
   Circle.exp_ne_one_of_pos_of_lt_two_pi (by positivity) (by linarith [Real.pi_pos])
@@ -870,6 +879,7 @@ theorem det_tristramLevineForm_trefoilSeifertMatrix_exp_pi_div_three :
 /-- `Circle.exp (2 * Real.pi / 3)` is a cube root of unity (`3 = 3 ^ 1` prime power). -/
 theorem pow_three_exp_two_pi_div_three : (Circle.exp (2 * Real.pi / 3)) ^ 3 = 1 := by
   rw [← Circle.exp_natCast_mul]; convert Circle.exp_two_pi using 2; ring
+
 /-- `Circle.exp (2 * Real.pi / 3) ≠ 1`. -/
 theorem exp_two_pi_div_three_ne_one : Circle.exp (2 * Real.pi / 3) ≠ 1 :=
   Circle.exp_ne_one_of_pos_of_lt_two_pi (by positivity) (by linarith [Real.pi_pos])

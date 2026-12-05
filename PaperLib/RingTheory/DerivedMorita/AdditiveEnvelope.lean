@@ -107,8 +107,10 @@ theorem finiteProjectiveModules_regular (A : Type u) [Ring A] :
 def finiteProjectiveRegularObj (A : Type u) [Ring A] :
     (finiteProjectiveModules A).FullSubcategory :=
   ⟨ModuleCat.of A A, finiteProjectiveModules_regular A⟩
+
 theorem finiteProjectiveRegularObj_def (A : Type u) [Ring A] :
     finiteProjectiveRegularObj A = ⟨ModuleCat.of A A, finiteProjectiveModules_regular A⟩ := rfl
+
 @[simp, grind =] theorem finiteProjectiveRegularObj_obj (A : Type u) [Ring A] :
     (finiteProjectiveRegularObj A).obj = ModuleCat.of A A := rfl
 end TauCeti
@@ -136,8 +138,10 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasFiniteBiproducts C]
 /-- The generator `M` as a canonical object of `(TauCeti.additiveClosure M).FullSubcategory`. -/
 def additiveClosureSelfObj (M : C) : (additiveClosure M).FullSubcategory :=
   ⟨M, additiveClosure_self M⟩
+
 theorem additiveClosureSelfObj_def (M : C) :
     additiveClosureSelfObj M = ⟨M, additiveClosure_self M⟩ := rfl
+
 @[simp, grind =] theorem additiveClosureSelfObj_obj (M : C) :
     (additiveClosureSelfObj M).obj = M := rfl
 
@@ -145,11 +149,14 @@ theorem additiveClosureSelfObj_def (M : C) :
 def additiveClosureSelfEndRingEquiv (M : C) : End (additiveClosureSelfObj M) ≃+* End M where
   toFun f := .of f.asHom.hom; invFun g := .of (ObjectProperty.homMk g.asHom)
   left_inv _ := rfl; right_inv _ := rfl; map_mul' _ _ := rfl; map_add' _ _ := rfl
+
 theorem additiveClosureSelfEndRingEquiv_def (M : C) (f : End (additiveClosureSelfObj M)) :
     additiveClosureSelfEndRingEquiv M f = .of f.asHom.hom := rfl
+
 @[simp, grind =] theorem additiveClosureSelfEndRingEquiv_apply_asHom (M : C)
     (f : End (additiveClosureSelfObj M)) :
     (additiveClosureSelfEndRingEquiv M f).asHom = f.asHom.hom := rfl
+
 @[simp, grind =] theorem additiveClosureSelfEndRingEquiv_symm_apply_asHom_hom (M : C) (g : End M) :
     ((additiveClosureSelfEndRingEquiv M).symm g).asHom.hom = g.asHom := rfl
 
@@ -168,11 +175,14 @@ noncomputable def projectivizationFunctorSelfIso (M : C) :
     (projectivizationFunctor M).obj (additiveClosureSelfObj M) ≅
       finiteProjectiveRegularObj (End M)ᵐᵒᵖ :=
   ObjectProperty.isoMk _ (Preadditive.homSelfLinearEquivEndMulOpposite M).toModuleIso
+
 theorem projectivizationFunctorSelfIso_def (M : C) :
     projectivizationFunctorSelfIso M =
       ObjectProperty.isoMk _ (Preadditive.homSelfLinearEquivEndMulOpposite M).toModuleIso := rfl
+
 @[grind =] theorem projectivizationFunctorSelfIso_hom_hom_apply (M : C) (f : M ⟶ M) :
     (projectivizationFunctorSelfIso M).hom.hom.hom f = MulOpposite.op (End.of f) := rfl
+
 @[grind =] theorem projectivizationFunctorSelfIso_inv_hom_apply (M : C) (γ : (End M)ᵐᵒᵖ) :
     (projectivizationFunctorSelfIso M).inv.hom.hom γ = γ.unop.asHom := rfl
 
@@ -184,8 +194,10 @@ equivalence `(TauCeti.additiveClosure M).FullSubcategory ≌ proj-(End M)ᵐᵒ�
 noncomputable def projectivizationEquivalence (M : C) :
     (additiveClosure M).FullSubcategory ≌ (finiteProjectiveModules (End M)ᵐᵒᵖ).FullSubcategory :=
   (projectivizationFunctor M).asEquivalence
+
 theorem projectivizationEquivalence_def (M : C) :
     projectivizationEquivalence M = (projectivizationFunctor M).asEquivalence := rfl
+
 @[simp, grind =] theorem projectivizationEquivalence_functor (M : C) :
     (projectivizationEquivalence M).functor = projectivizationFunctor M := rfl
 
@@ -260,13 +272,16 @@ noncomputable def boundedHomotopyProjectivization (M : C) :
     HomotopyCategory.Bounded (additiveClosure M).FullSubcategory ≌
       HomotopyCategory.Bounded (finiteProjectiveModules (End M)ᵐᵒᵖ).FullSubcategory :=
   (projectivizationEquivalence M).mapHomotopyCategoryBounded
+
 theorem boundedHomotopyProjectivization_def (M : C) :
     boundedHomotopyProjectivization M =
       (projectivizationEquivalence M).mapHomotopyCategoryBounded := rfl
+
 @[simp, grind =] theorem boundedHomotopyProjectivization_functor (M : C) :
     (boundedHomotopyProjectivization M).functor =
       (projectivizationFunctor M).mapHomotopyCategoryBounded :=
   (projectivizationEquivalence M).mapHomotopyCategoryBounded_functor
+
 @[simp, grind =] theorem boundedHomotopyProjectivization_inverse (M : C) :
     (boundedHomotopyProjectivization M).inverse =
       (projectivizationEquivalence M).inverse.mapHomotopyCategoryBounded :=
@@ -309,6 +324,7 @@ noncomputable def boundedHomotopyProjectivizationSingleSelfIso [HasZeroObject C]
     ((projectivizationFunctor M).mapHomotopyCategoryBoundedSingleFunctorIso n).app
       (additiveClosureSelfObj M) ≪≫
     (HomotopyCategory.Bounded.singleFunctor _ n).mapIso (projectivizationFunctorSelfIso M)
+
 theorem boundedHomotopyProjectivizationSingleSelfIso_def [HasZeroObject C] (M : C) (n : ℤ) :
     boundedHomotopyProjectivizationSingleSelfIso M n =
       eqToIso (congrArg (fun F ↦ F.obj ((HomotopyCategory.Bounded.singleFunctor
@@ -347,9 +363,11 @@ noncomputable def pullbackCatCenterRingHom (F : A ⥤ B) [F.Additive] [F.Full] [
     change F.map (F.preimage ((ζ₁ + ζ₂).app (F.obj X))) =
       F.map (F.preimage (ζ₁.app (F.obj X)) + F.preimage (ζ₂.app (F.obj X)))
     rw [F.map_preimage, F.map_add, F.map_preimage, F.map_preimage]; rfl)
+
 theorem pullbackCatCenterRingHom_def (F : A ⥤ B) [F.Additive] [F.Full] [F.Faithful]
     (ζ : CatCenter B) (X : A) :
     (F.pullbackCatCenterRingHom ζ).app X = F.preimage (ζ.app (F.obj X)) := rfl
+
 @[simp, grind =] theorem map_pullbackCatCenterRingHom_app (F : A ⥤ B) [F.Additive] [F.Full]
     [F.Faithful] (ζ : CatCenter B) (X : A) :
     F.map ((F.pullbackCatCenterRingHom ζ).app X) = ζ.app (F.obj X) := F.map_preimage _
@@ -360,10 +378,12 @@ theorem eq_pullbackCatCenterRingHom_iff (F : A ⥤ B) [F.Additive] [F.Full] [F.F
     η = F.pullbackCatCenterRingHom ζ ↔ ∀ X : A, F.map (η.app X) = ζ.app (F.obj X) :=
   ⟨fun h X ↦ by rw [h, map_pullbackCatCenterRingHom_app], fun h ↦ CatCenter.ext _ _ fun X ↦
     F.map_injective (by rw [h X, map_pullbackCatCenterRingHom_app])⟩
+
 @[simp, grind =] theorem pullbackCatCenterRingHom_id :
     (𝟭 A).pullbackCatCenterRingHom = RingHom.id (CatCenter A) :=
   RingHom.ext fun ζ ↦ CatCenter.ext _ _ fun X ↦
     (𝟭 A).map_injective ((𝟭 A).map_pullbackCatCenterRingHom_app ζ X)
+
 @[simp, grind =] theorem pullbackCatCenterRingHom_comp (F : A ⥤ B) (G : B ⥤ E)
     [F.Additive] [F.Full] [F.Faithful] [G.Additive] [G.Full] [G.Faithful] :
     (F ⋙ G).pullbackCatCenterRingHom =
@@ -425,16 +445,20 @@ def finiteProjectiveCatCenterRingEquiv (A : Type u) [Ring A] :
       (ModuleCat.hom_ext_iff.mp (congrArg InducedCategory.Hom.hom (η₁.naturality ρ))) (1 : A)
     simpa [smul_eq_mul] using hnat
   map_add' _ _ := rfl
+
 @[simp, grind =] theorem finiteProjectiveCatCenterRingEquiv_apply_coe {A : Type u} [Ring A]
     (η : CatCenter (finiteProjectiveModules A).FullSubcategory) :
     (finiteProjectiveCatCenterRingEquiv A η : A) =
       (η.app (finiteProjectiveRegularObj A)).hom.hom (1 : A) := rfl
+
 @[simp, grind =] theorem finiteProjectiveCatCenterRingEquiv_symm_apply_app {A : Type u} [Ring A]
     (z : Subring.center A) (P : (finiteProjectiveModules A).FullSubcategory) :
     (((finiteProjectiveCatCenterRingEquiv A).symm z).app P) = z • 𝟙 P := rfl
+
 @[grind =] theorem finiteProjectiveCatCenterRingEquiv_symm_apply_app_hom_apply {A : Type u}
     [Ring A] (z : Subring.center A) (P : (finiteProjectiveModules A).FullSubcategory) (x : P.obj) :
     (((finiteProjectiveCatCenterRingEquiv A).symm z).app P).hom.hom x = z.1 • x := rfl
+
 @[simp] theorem pullbackCatCenterRingHom_finiteProjectiveModules_ι {A : Type u} [Ring A]
     (ζ : CatCenter (ModuleCat.{u} A)) :
     finiteProjectiveCatCenterRingEquiv A
@@ -454,11 +478,13 @@ noncomputable def additiveClosureCatCenterRingEquiv (M : C) :
     CatCenter (additiveClosure M).FullSubcategory ≃+* Subring.center (End M) :=
   ((projectivizationEquivalence M).catCenterRingEquiv.trans
     (finiteProjectiveCatCenterRingEquiv (End M)ᵐᵒᵖ)).trans Subring.centerToMulOpposite.symm
+
 theorem additiveClosureCatCenterRingEquiv_def (M : C) :
     additiveClosureCatCenterRingEquiv M =
       ((projectivizationEquivalence M).catCenterRingEquiv.trans
         (finiteProjectiveCatCenterRingEquiv (End M)ᵐᵒᵖ)).trans
         Subring.centerToMulOpposite.symm := rfl
+
 @[simp, grind =] theorem additiveClosureCatCenterRingEquiv_apply_coe_asHom (M : C)
     (η : CatCenter (additiveClosure M).FullSubcategory) :
     ((additiveClosureCatCenterRingEquiv M η : End M)).asHom =
@@ -521,6 +547,7 @@ instance instFaithfulSingleFunctor (n : ℤ) : (singleFunctor C n).Faithful :=
 /-- Bundled full faithfulness of `TauCeti.HomotopyCategory.Bounded.singleFunctor C n`. -/
 noncomputable def singleFunctorFullyFaithful (n : ℤ) : (singleFunctor C n).FullyFaithful :=
   .ofFullyFaithful _
+
 theorem singleFunctorFullyFaithful_def (n : ℤ) :
     singleFunctorFullyFaithful C n = .ofFullyFaithful (singleFunctor C n) := rfl
 end SingleFunctor
@@ -552,10 +579,12 @@ noncomputable def centerToBoundedProjectiveCatCenterRingHom (A : Type u) [Ring A
       CatCenter (HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory) :=
   Linear.toCatCenter (Subring.center A)
     (HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory)
+
 theorem centerToBoundedProjectiveCatCenterRingHom_def (A : Type u) [Ring A] :
     centerToBoundedProjectiveCatCenterRingHom A =
       Linear.toCatCenter (Subring.center A)
         (HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory) := rfl
+
 @[simp, grind =] theorem centerToBoundedProjectiveCatCenterRingHom_apply_app {A : Type u} [Ring A]
     (z : Subring.center A)
     (K : HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory) :
@@ -575,6 +604,7 @@ noncomputable def boundedProjectiveCatCenterToCenterRingHom (A : Type u) [Ring A
   (finiteProjectiveCatCenterRingEquiv A).toRingHom.comp
     (HomotopyCategory.Bounded.singleFunctor (finiteProjectiveModules A).FullSubcategory 0
       |>.pullbackCatCenterRingHom)
+
 theorem boundedProjectiveCatCenterToCenterRingHom_def (A : Type u) [Ring A]
     (ζ : CatCenter (HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory)) :
     boundedProjectiveCatCenterToCenterRingHom A ζ =
@@ -620,7 +650,9 @@ variable {T : Type u} [Category.{v} T] [Preadditive T]
 
 /-- The vanishing locus `Z(ε) := {X ∈ T | ε.app X = 0}` of `ε : CatCenter T`. -/
 def zeroLocus (ε : CatCenter T) : ObjectProperty T := fun X ↦ ε.app X = 0
+
 theorem zeroLocus_def (ε : CatCenter T) : zeroLocus ε = fun X ↦ ε.app X = 0 := rfl
+
 @[simp, grind =] theorem zeroLocus_iff (ε : CatCenter T) (X : T) :
     zeroLocus ε X ↔ ε.app X = 0 := Iff.rfl
 
@@ -752,6 +784,7 @@ namespace TauCeti
 /-- In any product ring `A₁ × A₂`, `e₁ = (1, 0)` belongs to `Subring.center (A₁ × A₂)`. -/
 def prodFstCenterElem (A₁ A₂ : Type u) [Ring A₁] [Ring A₂] : Subring.center (A₁ × A₂) :=
   ⟨(1, 0), Subring.mem_center_iff.mpr fun _ ↦ Prod.ext (by simp) (by simp)⟩
+
 @[simp, grind =] theorem prodFstCenterElem_coe (A₁ A₂ : Type u) [Ring A₁] [Ring A₂] :
     (prodFstCenterElem A₁ A₂ : A₁ × A₂) = (1, 0) := rfl
 
@@ -797,9 +830,11 @@ instance instNontrivialCatCenterFiniteProjectiveInt :
 /-- Object property on `ModuleCat.{0} (ℤ × ℤ)` cutting out finite free `(ℤ × ℤ)`-modules. -/
 def finiteFreeModulesProdInt : ObjectProperty (ModuleCat.{0} (ℤ × ℤ)) :=
   fun X ↦ ∃ n : ℕ, Nonempty (X ≅ ⨁ fun _ : Fin n ↦ ModuleCat.of (ℤ × ℤ) (ℤ × ℤ))
+
 theorem finiteFreeModulesProdInt_def :
     finiteFreeModulesProdInt =
       fun X ↦ ∃ n : ℕ, Nonempty (X ≅ ⨁ fun _ : Fin n ↦ ModuleCat.of (ℤ × ℤ) (ℤ × ℤ)) := rfl
+
 @[simp, grind =] theorem finiteFreeModulesProdInt_iff (X : ModuleCat.{0} (ℤ × ℤ)) :
     finiteFreeModulesProdInt X ↔
       ∃ n : ℕ, Nonempty (X ≅ ⨁ fun _ : Fin n ↦ ModuleCat.of (ℤ × ℤ) (ℤ × ℤ)) := Iff.rfl
@@ -841,9 +876,11 @@ theorem finiteFreeModulesProdInt_regular :
 /-- The regular `(ℤ × ℤ)`-module viewed inside `finiteFreeModulesProdInt.FullSubcategory`. -/
 def finiteFreeProdIntSelfObj : finiteFreeModulesProdInt.FullSubcategory :=
   ⟨ModuleCat.of (ℤ × ℤ) (ℤ × ℤ), finiteFreeModulesProdInt_regular⟩
+
 theorem finiteFreeProdIntSelfObj_def :
     finiteFreeProdIntSelfObj =
       ⟨ModuleCat.of (ℤ × ℤ) (ℤ × ℤ), finiteFreeModulesProdInt_regular⟩ := rfl
+
 @[simp, grind =] theorem finiteFreeProdIntSelfObj_obj :
     finiteFreeProdIntSelfObj.obj = ModuleCat.of (ℤ × ℤ) (ℤ × ℤ) := rfl
 
@@ -858,6 +895,7 @@ theorem additiveClosure_finiteFreeProdIntSelfObj_eq_top :
 private noncomputable abbrev coordZModTwo (sel : ℤ × ℤ →+* ℤ) : ModuleCat.{0} (ℤ × ℤ) :=
   (ModuleCat.restrictScalars ((Int.castRingHom (ZMod 2)).comp sel)).obj
     (ModuleCat.of (ZMod 2) (ZMod 2))
+
 private noncomputable def homCoordZModTwoEquiv (sel : ℤ × ℤ →+* ℤ) :
     (ModuleCat.of (ℤ × ℤ) (ℤ × ℤ) ⟶ coordZModTwo sel) ≃ ZMod 2 :=
   (ModuleCat.semilinearMapAddEquiv ((Int.castRingHom (ZMod 2)).comp sel)
@@ -869,6 +907,7 @@ private noncomputable def homCoordZModTwoEquiv (sel : ℤ × ℤ →+* ℤ) :
         conv_rhs => rw [show p = p • (1 : ℤ × ℤ) by ext <;> simp]
         exact (f.map_smulₛₗ p (1 : ℤ × ℤ)).symm
       right_inv _ := by simp }
+
 private lemma natCard_hom_fst_eq_snd_of_finiteFree {X : ModuleCat.{0} (ℤ × ℤ)}
     (hX : finiteFreeModulesProdInt X) :
     Nat.card (X ⟶ coordZModTwo (RingHom.fst ℤ ℤ)) =

@@ -49,10 +49,13 @@ section SignalSpaces
 
 /-- Finite-horizon squared $\mathcal{L}_2$ energy $\int_0^T y(t)^2\,dt$ over `[0, T]`. -/
 noncomputable def truncatedL2EnergySq (y : ℝ → ℝ) (T : ℝ) : ℝ := ∫ t in (0 : ℝ)..T, (y t) ^ 2
+
 theorem truncatedL2EnergySq_def (y : ℝ → ℝ) (T : ℝ) :
     truncatedL2EnergySq y T = ∫ t in (0 : ℝ)..T, (y t) ^ 2 := rfl
+
 @[simp, grind =] theorem truncatedL2EnergySq_zero (T : ℝ) : truncatedL2EnergySq 0 T = 0 := by
   simp [truncatedL2EnergySq]
+
 @[simp, grind =] theorem truncatedL2EnergySq_zero_right (y : ℝ → ℝ) :
     truncatedL2EnergySq y 0 = 0 := by simp [truncatedL2EnergySq]
 
@@ -73,8 +76,10 @@ theorem truncatedL2EnergySq_nonneg (y : ℝ → ℝ) {T : ℝ} (hT : 0 ≤ T) :
 /-- Infinite-horizon squared $\mathcal{L}_2[0, \infty)$ energy $\int_{[0, \infty)} y(t)^2\,dt$. -/
 noncomputable def l2EnergySq (y : ℝ → ℝ) : ℝ≥0∞ :=
   ∫⁻ t in Set.Ici (0 : ℝ), ENNReal.ofReal ((y t) ^ 2)
+
 theorem l2EnergySq_def (y : ℝ → ℝ) :
     l2EnergySq y = ∫⁻ t in Set.Ici (0 : ℝ), ENNReal.ofReal ((y t) ^ 2) := rfl
+
 @[simp, grind =] theorem l2EnergySq_zero : l2EnergySq 0 = 0 := by simp [l2EnergySq]
 
 /-- Quadratic homogeneity of `Dynamics.l2EnergySq` under pointwise scaling. -/
@@ -105,6 +110,7 @@ infinite-horizon squared energy. -/
 def IsL2Signal (y : ℝ → ℝ) : Prop :=
   MeasureTheory.AEStronglyMeasurable y (MeasureTheory.volume.restrict (Set.Ici 0)) ∧
     l2EnergySq y < ⊤
+
 @[simp, grind =] theorem isL2Signal_iff (y : ℝ → ℝ) : IsL2Signal y ↔
     MeasureTheory.AEStronglyMeasurable y (MeasureTheory.volume.restrict (Set.Ici 0)) ∧
       l2EnergySq y < ⊤ := Iff.rfl
@@ -146,6 +152,7 @@ square-integrable on every `[0, T]` (`0 ≤ T`). -/
 def IsExtendedL2Signal (y : ℝ → ℝ) : Prop :=
   MeasureTheory.AEStronglyMeasurable y (MeasureTheory.volume.restrict (Set.Ici 0)) ∧
     ∀ T : ℝ, 0 ≤ T → IntervalIntegrable (fun t ↦ (y t) ^ 2) MeasureTheory.volume 0 T
+
 @[simp, grind =] theorem isExtendedL2Signal_iff (y : ℝ → ℝ) : IsExtendedL2Signal y ↔
     MeasureTheory.AEStronglyMeasurable y (MeasureTheory.volume.restrict (Set.Ici 0)) ∧
       ∀ T : ℝ, 0 ≤ T → IntervalIntegrable (fun t ↦ (y t) ^ 2) MeasureTheory.volume 0 T := Iff.rfl
@@ -245,19 +252,23 @@ variable {U : Type*}
 `E₂ u ≤ ENNReal.ofReal δ`. -/
 noncomputable def primalOutputGain (E₁ E₂ : U → ℝ≥0∞) (δ : ℝ) : ℝ≥0∞ :=
   ⨆ (u : U) (_ : E₂ u ≤ ENNReal.ofReal δ), E₁ u
+
 theorem primalOutputGain_def (E₁ E₂ : U → ℝ≥0∞) (δ : ℝ) :
     primalOutputGain E₁ E₂ δ = ⨆ (u : U) (_ : E₂ u ≤ ENNReal.ofReal δ), E₁ u := rfl
 
 /-- Unit-threshold primal output-to-output gain `primalOutputGain E₁ E₂ 1`. -/
 noncomputable def unitPrimalOutputGain (E₁ E₂ : U → ℝ≥0∞) : ℝ≥0∞ := primalOutputGain E₁ E₂ 1
+
 theorem unitPrimalOutputGain_def (E₁ E₂ : U → ℝ≥0∞) :
     unitPrimalOutputGain E₁ E₂ = primalOutputGain E₁ E₂ 1 := rfl
 
 /-- Dual feasible set: all `γ ≥ 0` with `E₁ u ≤ ENNReal.ofReal γ * E₂ u` whenever `E₂ u < ⊤`. -/
 def outputGainDualFeasible (E₁ E₂ : U → ℝ≥0∞) : Set ℝ :=
   {γ : ℝ | 0 ≤ γ ∧ ∀ u : U, E₂ u < ⊤ → E₁ u ≤ ENNReal.ofReal γ * E₂ u}
+
 theorem outputGainDualFeasible_def (E₁ E₂ : U → ℝ≥0∞) : outputGainDualFeasible E₁ E₂ =
     {γ : ℝ | 0 ≤ γ ∧ ∀ u : U, E₂ u < ⊤ → E₁ u ≤ ENNReal.ofReal γ * E₂ u} := rfl
+
 @[simp, grind =] theorem mem_outputGainDualFeasible_iff {E₁ E₂ : U → ℝ≥0∞} {γ : ℝ} :
     γ ∈ outputGainDualFeasible E₁ E₂ ↔
       0 ≤ γ ∧ ∀ u : U, E₂ u < ⊤ → E₁ u ≤ ENNReal.ofReal γ * E₂ u := Iff.rfl
@@ -265,6 +276,7 @@ theorem outputGainDualFeasible_def (E₁ E₂ : U → ℝ≥0∞) : outputGainDu
 /-- Dual output-to-output gain value: infimum of `ENNReal.ofReal γ` over dual-feasible `γ`. -/
 noncomputable def dualOutputGain (E₁ E₂ : U → ℝ≥0∞) : ℝ≥0∞ :=
   ⨅ (γ : ℝ) (_ : γ ∈ outputGainDualFeasible E₁ E₂), ENNReal.ofReal γ
+
 theorem dualOutputGain_def (E₁ E₂ : U → ℝ≥0∞) :
     dualOutputGain E₁ E₂ = ⨅ (γ : ℝ) (_ : γ ∈ outputGainDualFeasible E₁ E₂), ENNReal.ofReal γ := rfl
 
@@ -294,6 +306,7 @@ variable {U : Type*} [SMul ℝ U] [Zero U]
 `E (c • u) = ENNReal.ofReal (c ^ 2) * E u` for all `c : ℝ` and `u : U`. -/
 def IsQuadraticEnergy (E : U → ℝ≥0∞) : Prop :=
   E 0 = 0 ∧ ∀ (c : ℝ) (u : U), E (c • u) = ENNReal.ofReal (c ^ 2) * E u
+
 @[simp, grind =] theorem isQuadraticEnergy_iff (E : U → ℝ≥0∞) : IsQuadraticEnergy E ↔
     E 0 = 0 ∧ ∀ (c : ℝ) (u : U), E (c • u) = ENNReal.ofReal (c ^ 2) * E u := Iff.rfl
 
@@ -516,6 +529,7 @@ variable {V : Type*} [Fintype V]
 `(A, b, u)` if `x 0 = 0` and $\dot x_i(t) = (A x(t) + u(t) b)_i$ for all `t, i`. -/
 def IsForcedLinearTrajectory (A : Matrix V V ℝ) (b : V → ℝ) (u : ℝ → ℝ) (x : ℝ → V → ℝ) : Prop :=
   x 0 = 0 ∧ ∀ t i, HasDerivAt (fun s ↦ x s i) ((A.mulVec (x t) + u t • b) i) t
+
 @[simp, grind =] theorem isForcedLinearTrajectory_iff (A : Matrix V V ℝ) (b : V → ℝ) (u : ℝ → ℝ)
     (x : ℝ → V → ℝ) : IsForcedLinearTrajectory A b u x ↔
       x 0 = 0 ∧ ∀ t i, HasDerivAt (fun s ↦ x s i) ((A.mulVec (x t) + u t • b) i) t := Iff.rfl
@@ -656,7 +670,9 @@ variable [DecidableEq V]
 
 /-- Real exponential forcing input $u(t) = \mathrm{Re}(e^{z t})$ at complex frequency `z`. -/
 noncomputable def forcedExpInput (z : ℂ) (t : ℝ) : ℝ := (Complex.exp (z * t)).re
+
 theorem forcedExpInput_def (z : ℂ) (t : ℝ) : forcedExpInput z t = (Complex.exp (z * t)).re := rfl
+
 @[simp, grind =]
 theorem forcedExpInput_I_mul (ω t : ℝ) : forcedExpInput (Complex.I * ω) t = Real.cos (ω * t) := by
   rw [forcedExpInput, show Complex.I * (ω : ℂ) * (t : ℂ) = ((ω * t : ℝ) : ℂ) * Complex.I by
@@ -666,9 +682,11 @@ theorem forcedExpInput_I_mul (ω t : ℝ) : forcedExpInput (Complex.I * ω) t = 
 $x(t) = \mathrm{Re}(e^{z t} v - e^{t A} v)$ for frequency `z` and resolvent vector `v`. -/
 noncomputable def forcedExpState (A : Matrix V V ℝ) (z : ℂ) (v : V → ℂ) (t : ℝ) (i : V) : ℝ :=
   (Complex.exp (z * t) * v i - (NormedSpace.exp (t • A.map Complex.ofReal)).mulVec v i).re
+
 theorem forcedExpState_def (A : Matrix V V ℝ) (z : ℂ) (v : V → ℂ) (t : ℝ) (i : V) :
     forcedExpState A z v t i = (Complex.exp (z * t) * v i -
       (NormedSpace.exp (t • A.map Complex.ofReal)).mulVec v i).re := rfl
+
 @[simp, grind =] theorem forcedExpState_zero (A : Matrix V V ℝ) (z : ℂ) (v : V → ℂ) :
     forcedExpState A z v 0 = 0 := by funext i; simp [forcedExpState]
 

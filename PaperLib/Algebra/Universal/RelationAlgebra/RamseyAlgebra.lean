@@ -155,9 +155,11 @@ theorem isRamseyColoring_def (c : TopEdgeLabeling V C) :
 /-- Surjectivity component of `IsRamseyColoring`. -/
 theorem IsRamseyColoring.surjective {c : TopEdgeLabeling V C}
     (hc : IsRamseyColoring c) : Function.Surjective c := hc.1
+
 /-- Triangle-freeness component of `IsRamseyColoring`. -/
 theorem IsRamseyColoring.hasNoMonochromaticTriangles {c : TopEdgeLabeling V C}
     (hc : IsRamseyColoring c) : HasNoMonochromaticTriangles c := hc.2.1
+
 /-- Mandatory-triangle component of `IsRamseyColoring`. -/
 theorem IsRamseyColoring.hasMandatoryTriangles {c : TopEdgeLabeling V C}
     (hc : IsRamseyColoring c) : HasMandatoryTriangles c := hc.2.2
@@ -324,10 +326,13 @@ instance instBooleanAlgebra (n : ℕ) : BooleanAlgebra (RamseyAlgebra n) where
 
 /-- Embed a single atom `a : RamseyAtom n` into `RamseyAlgebra n`. -/
 @[expose] def atom {n : ℕ} (a : RamseyAtom n) : RamseyAlgebra n := ⟨{a}⟩
+
 /-- The identity atom `1' = {.id}` in `RamseyAlgebra n`. -/
 @[expose] def idAtom {n : ℕ} : RamseyAlgebra n := atom .id
+
 /-- The diversity atom corresponding to colour `i : Fin n`. -/
 @[expose] def divAtom {n : ℕ} (i : Fin n) : RamseyAlgebra n := atom (.div i)
+
 /-- Atomic relative product table in `RamseyAlgebra n`. -/
 @[expose] def atomMul {n : ℕ} : RamseyAtom n → RamseyAtom n → Finset (RamseyAtom n)
   | .id, b => {b}
@@ -337,8 +342,10 @@ instance instBooleanAlgebra (n : ℕ) : BooleanAlgebra (RamseyAlgebra n) where
 
 /-- Relative identity `1 = idAtom` in `RamseyAlgebra n`. -/
 instance instOne (n : ℕ) : One (RamseyAlgebra n) where one := idAtom
+
 /-- Converse on `RamseyAlgebra n` (identity map, as every atom is symmetric). -/
 instance instStar (n : ℕ) : Star (RamseyAlgebra n) where star x := x
+
 /-- Relative multiplication on `RamseyAlgebra n` lifted from `atomMul`. -/
 instance instMul (n : ℕ) : Mul (RamseyAlgebra n) where
   mul x y := ⟨x.atoms.biUnion fun a ↦ y.atoms.biUnion fun b ↦ atomMul a b⟩
@@ -346,37 +353,64 @@ instance instMul (n : ℕ) : Mul (RamseyAlgebra n) where
 section
 variable {n : ℕ}
 @[simp] theorem equivFinset_apply (x : RamseyAlgebra n) : equivFinset n x = x.atoms := rfl
+
 @[simp] theorem equivFinset_symm_apply (s : Finset (RamseyAtom n)) :
     (equivFinset n).symm s = ⟨s⟩ := rfl
+
 @[simp] theorem atoms_bot : (⊥ : RamseyAlgebra n).atoms = ⊥ := rfl
+
 @[simp] theorem atoms_top : (⊤ : RamseyAlgebra n).atoms = ⊤ := rfl
+
 @[simp] theorem atoms_sup (x y : RamseyAlgebra n) : (x ⊔ y).atoms = x.atoms ⊔ y.atoms := rfl
+
 @[simp] theorem atoms_inf (x y : RamseyAlgebra n) : (x ⊓ y).atoms = x.atoms ⊓ y.atoms := rfl
+
 @[simp] theorem atoms_compl (x : RamseyAlgebra n) : xᶜ.atoms = x.atomsᶜ := rfl
+
 @[simp] theorem atoms_sdiff (x y : RamseyAlgebra n) : (x \ y).atoms = x.atoms \ y.atoms := rfl
+
 @[simp] theorem atoms_himp (x y : RamseyAlgebra n) : (x ⇨ y).atoms = x.atoms ⇨ y.atoms := rfl
+
 theorem le_iff_atoms_le {x y : RamseyAlgebra n} : x ≤ y ↔ x.atoms ≤ y.atoms := Iff.rfl
+
 theorem lt_iff_atoms_lt {x y : RamseyAlgebra n} : x < y ↔ x.atoms < y.atoms := Iff.rfl
+
 theorem atom_def (a : RamseyAtom n) : atom a = ⟨{a}⟩ := rfl
+
 @[simp] theorem atoms_atom (a : RamseyAtom n) : (atom a).atoms = {a} := rfl
+
 @[simp] theorem atom_inj {a b : RamseyAtom n} : atom a = atom b ↔ a = b := by
   simp [RamseyAlgebra.ext_iff]
+
 @[simp] theorem atom_le_iff {a : RamseyAtom n} {x : RamseyAlgebra n} :
     atom a ≤ x ↔ a ∈ x.atoms := by change ({a} : Finset (RamseyAtom n)) ⊆ x.atoms ↔ _; simp
+
 theorem idAtom_def : (idAtom : RamseyAlgebra n) = atom .id := rfl
+
 @[simp] theorem atoms_idAtom : (idAtom : RamseyAlgebra n).atoms = {.id} := rfl
+
 theorem divAtom_def (i : Fin n) : divAtom i = atom (.div i) := rfl
+
 @[simp] theorem atoms_divAtom (i : Fin n) : (divAtom i).atoms = {.div i} := rfl
+
 @[simp] theorem divAtom_inj {i j : Fin n} : divAtom i = divAtom j ↔ i = j := by simp [divAtom]
+
 theorem atomMul_id_left (b : RamseyAtom n) : atomMul .id b = {b} := rfl
+
 theorem atomMul_id_right (a : RamseyAtom n) : atomMul a .id = {a} := by cases a <;> rfl
+
 theorem atomMul_div_div (i j : Fin n) : atomMul (.div i) (.div j) =
     if i = j then ({RamseyAtom.div i}ᶜ : Finset _) else ({RamseyAtom.id}ᶜ : Finset _) := rfl
+
 theorem one_def : (1 : RamseyAlgebra n) = idAtom := rfl
+
 @[simp] theorem atoms_one : (1 : RamseyAlgebra n).atoms = {.id} := rfl
+
 @[simp] theorem star_eq (x : RamseyAlgebra n) : star x = x := rfl
+
 @[simp] theorem atoms_mul (x y : RamseyAlgebra n) :
     (x * y).atoms = x.atoms.biUnion fun a ↦ y.atoms.biUnion fun b ↦ atomMul a b := rfl
+
 theorem mem_atoms_mul {x y : RamseyAlgebra n} {c : RamseyAtom n} :
     c ∈ (x * y).atoms ↔ ∃ a ∈ x.atoms, ∃ b ∈ y.atoms, c ∈ atomMul a b := by
   simp only [atoms_mul, Finset.mem_biUnion]
@@ -572,20 +606,26 @@ theorem coloringRelMap_def (x : RamseyAlgebra n) :
   rw [coloringRelMap_def]; exact FullRelAlgebra.mem_ofSetRel
 
 theorem coloringRelMap_bot : coloringRelMap c ⊥ = ⊥ := FullRelAlgebra.ext_mem fun _ ↦ by simp
+
 theorem coloringRelMap_top : coloringRelMap c ⊤ = ⊤ :=
   FullRelAlgebra.ext_mem fun p ↦ by by_cases hp : p.1 = p.2 <;> simp [hp]
+
 theorem coloringRelMap_compl (x : RamseyAlgebra n) :
     coloringRelMap c xᶜ = (coloringRelMap c x)ᶜ :=
   FullRelAlgebra.ext_mem fun p ↦ by by_cases hp : p.1 = p.2 <;> simp [hp]
+
 theorem coloringRelMap_sup (x y : RamseyAlgebra n) :
     coloringRelMap c (x ⊔ y) = coloringRelMap c x ⊔ coloringRelMap c y :=
   FullRelAlgebra.ext_mem fun p ↦ by by_cases hp : p.1 = p.2 <;> simp [hp]
+
 theorem coloringRelMap_inf (x y : RamseyAlgebra n) :
     coloringRelMap c (x ⊓ y) = coloringRelMap c x ⊓ coloringRelMap c y :=
   FullRelAlgebra.ext_mem fun p ↦ by
     by_cases hp : p.1 = p.2 <;> simp only [FullRelAlgebra.mem_inf, mem_coloringRelMap, hp,
       true_and, false_and, false_or, RamseyAlgebra.atoms_inf, Finset.mem_inter] <;> tauto
+
 theorem coloringRelMap_one : coloringRelMap c 1 = 1 := FullRelAlgebra.ext_mem fun _ ↦ by simp
+
 theorem coloringRelMap_star (x : RamseyAlgebra n) :
     coloringRelMap c (star x) = star (coloringRelMap c x) := by
   have hsym {a b : V} : (a, b) ∈ coloringRelMap c x → (b, a) ∈ coloringRelMap c x := by

@@ -58,29 +58,39 @@ variable {α : Type*} [DecidableEq α]
 
 /-- The *star* of a set family `𝒜` at `X`, consisting of all members of `𝒜` containing `X`. -/
 def starAt (𝒜 : Finset (Finset α)) (X : Finset α) : Finset (Finset α) := 𝒜.filter (X ⊆ ·)
+
 /-- Definitional unfolding of `Finset.starAt`. -/
 theorem starAt_def (𝒜 : Finset (Finset α)) (X : Finset α) : 𝒜.starAt X = 𝒜.filter (X ⊆ ·) := rfl
+
 @[simp, grind =] theorem mem_starAt {𝒜 : Finset (Finset α)} {X A : Finset α} :
     A ∈ 𝒜.starAt X ↔ A ∈ 𝒜 ∧ X ⊆ A := by simp [starAt_def]
+
 @[simp] theorem starAt_empty (𝒜 : Finset (Finset α)) : 𝒜.starAt ∅ = 𝒜 := by ext A; simp
+
 theorem starAt_subset (𝒜 : Finset (Finset α)) (X : Finset α) : 𝒜.starAt X ⊆ 𝒜 := filter_subset _ 𝒜
+
 theorem starAt_mono {𝒜 ℬ : Finset (Finset α)} (h : 𝒜 ⊆ ℬ) (X : Finset α) :
     𝒜.starAt X ⊆ ℬ.starAt X :=
   fun _A hA ↦ mem_starAt.mpr ⟨h (mem_starAt.mp hA).1, (mem_starAt.mp hA).2⟩
+
 theorem starAt_anti (𝒜 : Finset (Finset α)) {X Y : Finset α} (h : X ⊆ Y) :
     𝒜.starAt Y ⊆ 𝒜.starAt X :=
   fun _A hA ↦ mem_starAt.mpr ⟨(mem_starAt.mp hA).1, h.trans (mem_starAt.mp hA).2⟩
+
 theorem starAt_union_eq_starAt_starAt (𝒜 : Finset (Finset α)) (X Y : Finset α) :
     𝒜.starAt (X ∪ Y) = (𝒜.starAt X).starAt Y := by ext A; simp [union_subset_iff, and_assoc]
+
 theorem card_starAt_le_card (𝒜 : Finset (Finset α)) (X : Finset α) : #(𝒜.starAt X) ≤ #𝒜 :=
   card_le_card (starAt_subset 𝒜 X)
 
 /-- The *link* of `𝒜` at `X`, obtained by deleting `X` from every member of `𝒜.starAt X`. -/
 def linkAt (𝒜 : Finset (Finset α)) (X : Finset α) : Finset (Finset α) :=
   (𝒜.starAt X).image (· \ X)
+
 /-- Definitional unfolding of `Finset.linkAt`. -/
 theorem linkAt_def (𝒜 : Finset (Finset α)) (X : Finset α) :
     𝒜.linkAt X = (𝒜.starAt X).image (· \ X) := rfl
+
 @[simp, grind =] theorem mem_linkAt {𝒜 : Finset (Finset α)} {X P : Finset α} :
     P ∈ 𝒜.linkAt X ↔ Disjoint P X ∧ P ∪ X ∈ 𝒜 := by
   rw [linkAt_def, mem_image]
@@ -88,10 +98,12 @@ theorem linkAt_def (𝒜 : Finset (Finset α)) (X : Finset α) :
     union_sdiff_cancel_right hd⟩⟩
   rintro ⟨A, hA, rfl⟩; obtain ⟨hA𝒜, hXA⟩ := mem_starAt.mp hA
   exact ⟨sdiff_disjoint, by rwa [sdiff_union_of_subset hXA]⟩
+
 theorem card_linkAt (𝒜 : Finset (Finset α)) (X : Finset α) : #(𝒜.linkAt X) = #(𝒜.starAt X) := by
   rw [linkAt_def]; refine card_image_of_injOn fun A hA B hB hEq ↦ ?_
   rw [← sdiff_union_of_subset (mem_starAt.mp (mem_coe.mp hA)).2,
     ← sdiff_union_of_subset (mem_starAt.mp (mem_coe.mp hB)).2, hEq]
+
 theorem disjoint_of_mem_linkAt {𝒜 : Finset (Finset α)} {X P : Finset α}
     (hP : P ∈ 𝒜.linkAt X) : Disjoint P X := (mem_linkAt.mp hP).1
 
@@ -113,18 +125,24 @@ theorem card_starAt_linkAt_of_disjoint (𝒜 : Finset (Finset α)) {X Y : Finset
 
 /-- The *star-union* `𝒜[𝒮]` of `𝒜` along a core family `𝒮`: `⋃_{S ∈ 𝒮} 𝒜.starAt S`. -/
 def starUnion (𝒜 𝒮 : Finset (Finset α)) : Finset (Finset α) := 𝒮.biUnion (𝒜.starAt ·)
+
 /-- Definitional unfolding of `Finset.starUnion`. -/
 theorem starUnion_def (𝒜 𝒮 : Finset (Finset α)) : 𝒜.starUnion 𝒮 = 𝒮.biUnion (𝒜.starAt ·) := rfl
+
 @[simp, grind =] theorem mem_starUnion {𝒜 𝒮 : Finset (Finset α)} {A : Finset α} :
     A ∈ 𝒜.starUnion 𝒮 ↔ A ∈ 𝒜 ∧ ∃ S ∈ 𝒮, S ⊆ A := by
   simp only [starUnion_def, mem_biUnion, mem_starAt]
   exact ⟨fun ⟨S, hS, hA, hSA⟩ ↦ ⟨hA, S, hS, hSA⟩, fun ⟨hA, S, hS, hSA⟩ ↦ ⟨S, hS, hA, hSA⟩⟩
+
 theorem starUnion_subset (𝒜 𝒮 : Finset (Finset α)) : 𝒜.starUnion 𝒮 ⊆ 𝒜 :=
   fun _A hA ↦ (mem_starUnion.mp hA).1
+
 @[simp] theorem starUnion_empty (𝒜 : Finset (Finset α)) : 𝒜.starUnion ∅ = ∅ := by ext A; simp
+
 theorem starUnion_mono_left {𝒜₁ 𝒜₂ : Finset (Finset α)} (h : 𝒜₁ ⊆ 𝒜₂) (𝒮 : Finset (Finset α)) :
     𝒜₁.starUnion 𝒮 ⊆ 𝒜₂.starUnion 𝒮 :=
   fun _A hA ↦ mem_starUnion.mpr ⟨h (mem_starUnion.mp hA).1, (mem_starUnion.mp hA).2⟩
+
 theorem starUnion_mono_right (𝒜 : Finset (Finset α)) {𝒮₁ 𝒮₂ : Finset (Finset α)}
     (h : 𝒮₁ ⊆ 𝒮₂) : 𝒜.starUnion 𝒮₁ ⊆ 𝒜.starUnion 𝒮₂ := fun _A hA ↦
   let ⟨hA𝒜, S, hS, hSA⟩ := mem_starUnion.mp hA; mem_starUnion.mpr ⟨hA𝒜, S, h hS, hSA⟩
@@ -135,6 +153,7 @@ theorem starUnion_self_of_sized {k : ℕ} {𝒜 ℱ : Finset (Finset α)}
   ext A; simp only [mem_starUnion]
   exact ⟨fun ⟨hA, S, hS, hSA⟩ ↦ (eq_of_subset_of_card_le hSA (by rw [hsz hA, hsz (hℱ hS)])) ▸ hS,
     fun hA ↦ ⟨hℱ hA, A, hA, Subset.rfl⟩⟩
+
 theorem card_starUnion_le_sum (𝒜 𝒮 : Finset (Finset α)) :
     #(𝒜.starUnion 𝒮) ≤ ∑ S ∈ 𝒮, #(𝒜.starAt S) := by rw [starUnion_def]; exact card_biUnion_le
 
@@ -146,17 +165,21 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 /-- The maximum `t`-degree `Δ_t(𝒜) = max_{|X| = t} |𝒜[X]|` of `𝒜` on a finite ground type. -/
 def maxDegreeAt (𝒜 : Finset (Finset α)) (t : ℕ) : ℕ :=
   ((Finset.univ : Finset α).powersetCard t).sup (fun X ↦ #(𝒜.starAt X))
+
 /-- Definitional unfolding of `Finset.maxDegreeAt`. -/
 theorem maxDegreeAt_def (𝒜 : Finset (Finset α)) (t : ℕ) :
     𝒜.maxDegreeAt t = ((Finset.univ : Finset α).powersetCard t).sup (fun X ↦ #(𝒜.starAt X)) := rfl
+
 theorem card_starAt_le_maxDegreeAt (𝒜 : Finset (Finset α)) {X : Finset α} {t : ℕ}
     (hX : #X = t) : #(𝒜.starAt X) ≤ 𝒜.maxDegreeAt t :=
   le_sup (f := fun S ↦ #(𝒜.starAt S)) (mem_powersetCard.mpr ⟨subset_univ X, hX⟩)
+
 theorem maxDegreeAt_le_iff {𝒜 : Finset (Finset α)} {t m : ℕ} :
     𝒜.maxDegreeAt t ≤ m ↔ ∀ X : Finset α, #X = t → #(𝒜.starAt X) ≤ m := by
   rw [maxDegreeAt_def, Finset.sup_le_iff]
   exact ⟨fun h X hX ↦ h X (mem_powersetCard.mpr ⟨subset_univ X, hX⟩),
     fun h X hX ↦ h X (mem_powersetCard.mp hX).2⟩
+
 @[simp] theorem maxDegreeAt_zero (𝒜 : Finset (Finset α)) : 𝒜.maxDegreeAt 0 = #𝒜 := by
   rw [maxDegreeAt_def, powersetCard_zero, sup_singleton, starAt_empty]
 
@@ -180,10 +203,12 @@ variable {α : Type*} [DecidableEq α]
 `|𝒜[X]| ≤ R⁻¹ ^ |X| * |𝒜|` for every finite subset `X`. -/
 def IsRSpread (R : ℝ) (𝒜 : Finset (Finset α)) : Prop :=
   0 < R ∧ 𝒜.Nonempty ∧ ∀ X : Finset α, (#(𝒜.starAt X) : ℝ) ≤ R⁻¹ ^ #X * (#𝒜 : ℝ)
+
 /-- Definitional unfolding of `Finset.IsRSpread`. -/
 theorem isRSpread_def (R : ℝ) (𝒜 : Finset (Finset α)) :
     𝒜.IsRSpread R =
       (0 < R ∧ 𝒜.Nonempty ∧ ∀ X : Finset α, (#(𝒜.starAt X) : ℝ) ≤ R⁻¹ ^ #X * (#𝒜 : ℝ)) := rfl
+
 @[simp, grind =] theorem isRSpread_iff {R : ℝ} {𝒜 : Finset (Finset α)} :
     𝒜.IsRSpread R ↔
       0 < R ∧ 𝒜.Nonempty ∧ ∀ X : Finset α, (#(𝒜.starAt X) : ℝ) ≤ R⁻¹ ^ #X * (#𝒜 : ℝ) := Iff.rfl
@@ -227,11 +252,13 @@ theorem IsRSpread.half_subfamily {R : ℝ} {𝒜 ℬ : Finset (Finset α)}
 `|𝒜[U]| ≤ R⁻¹ ^ (|U| - t) * Δ_t(𝒜)` for every subset `U` with `|U| ≥ t`. -/
 def IsWeaklySpread [Fintype α] (R : ℝ) (t : ℕ) (𝒜 : Finset (Finset α)) : Prop :=
   0 < R ∧ ∀ U : Finset α, t ≤ #U → (#(𝒜.starAt U) : ℝ) ≤ R⁻¹ ^ (#U - t) * (𝒜.maxDegreeAt t : ℝ)
+
 /-- Definitional unfolding of `Finset.IsWeaklySpread`. -/
 theorem isWeaklySpread_def [Fintype α] (R : ℝ) (t : ℕ) (𝒜 : Finset (Finset α)) :
     𝒜.IsWeaklySpread R t =
       (0 < R ∧ ∀ U : Finset α, t ≤ #U →
         (#(𝒜.starAt U) : ℝ) ≤ R⁻¹ ^ (#U - t) * (𝒜.maxDegreeAt t : ℝ)) := rfl
+
 @[simp, grind =] theorem isWeaklySpread_iff [Fintype α] {R : ℝ} {t : ℕ} {𝒜 : Finset (Finset α)} :
     𝒜.IsWeaklySpread R t ↔
       0 < R ∧ ∀ U : Finset α, t ≤ #U →

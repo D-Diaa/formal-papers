@@ -134,6 +134,7 @@ theorem subsetChar_nortonElem_eq_zero_of_mem_of_ne {I J : Set B} {w : W}
       rw [CoxeterSystem.support_parabolicLongestElement, Set.disjoint_compl_left_iff_subset]
       exact hJI
     rw [subsetChar_hatPiW_of_not_disjoint cs hnd, mul_zero]
+
 /-- On `w ∈ cs.rightDescentClass I`, `subsetChar M R I (nortonElem cs w)` equals `1` at
 `w = cs.descentMin I` and `0` otherwise. -/
 theorem subsetChar_nortonElem_of_mem_rightDescentClass {I : Set B} {w : W}
@@ -149,6 +150,7 @@ theorem subsetChar_nortonElem_of_mem_rightDescentClass {I : Set B} {w : W}
       subsetChar_piW_of_support_subset cs (CoxeterSystem.support_parabolicLongestElement cs I).le]
   · exact subsetChar_piW_of_not_support_subset cs fun hsupp ↦
       hw_eq (eq_descentMin_of_mem_rightDescentClass_of_support_subset cs hw hsupp)
+
 /-- Character evaluation on arbitrary Norton elements: `subsetChar M R J (nortonElem cs w)` equals
 `1` when `w = cs.descentMin J` and `0` otherwise. -/
 theorem subsetChar_nortonElem (J : Set B) (w : W) [Decidable (w = CoxeterSystem.descentMin cs J)] :
@@ -161,6 +163,7 @@ theorem subsetChar_nortonElem (J : Set B) (w : W) [Decidable (w = CoxeterSystem.
     rw [subsetChar_nortonElem_eq_zero_of_mem_of_ne cs
       ((CoxeterSystem.mem_rightDescentClass cs).mpr rfl) hwJ]
     simp [hne]
+
 /-- Every `w ≠ cs.descentMin (cs.rightDescentSet w)` has `nortonElem cs w ∈ commutatorIdeal M R`. -/
 theorem nortonElem_mem_commutatorIdeal_of_ne_descentMin {w : W}
     (hw : w ≠ CoxeterSystem.descentMin cs (CoxeterSystem.rightDescentSet cs w)) :
@@ -171,20 +174,24 @@ theorem nortonElem_mem_commutatorIdeal_of_ne_descentMin {w : W}
   · exact absurd (heq.trans (congrArg (CoxeterSystem.descentMin cs)
       (heq ▸ (CoxeterSystem.rightDescentSet_descentMin cs J).symm))) hw
   · rfl
+
 /-- For `I ≠ J`, `subsetChar M R J` vanishes identically on `nortonIdeal cs R I`. -/
 theorem subsetChar_eq_zero_of_mem_nortonIdeal_of_ne {I J : Set B} {x : ZeroHeckeAlgebra M R}
     (hx : x ∈ nortonIdeal cs R I) (hIJ : I ≠ J) : subsetChar M R J x = 0 := by
   rw [nortonIdeal_def, Ideal.mem_span_singleton'] at hx; obtain ⟨a, rfl⟩ := hx
   rw [map_mul, subsetChar_nortonElem_eq_zero_of_mem_of_ne cs
     (CoxeterSystem.descentMin_mem_rightDescentClass cs I) hIJ, mul_zero]
+
 /-- Evaluating `subsetChar M R I` on `nortonElem cs (cs.descentMin I)` yields `1`. -/
 @[simp, grind =] theorem subsetChar_nortonElem_descentMin_self (I : Set B) :
     subsetChar M R I (nortonElem cs (CoxeterSystem.descentMin cs I)) = 1 := by
   classical rw [subsetChar_nortonElem]; simp
+
 /-- For `I ≠ J`, `subsetChar M R J (nortonElem cs (cs.descentMin I)) = 0`. -/
 theorem subsetChar_nortonElem_descentMin_of_ne {I J : Set B} (hIJ : I ≠ J) :
     subsetChar M R J (nortonElem cs (CoxeterSystem.descentMin cs I)) = 0 :=
   subsetChar_eq_zero_of_mem_nortonIdeal_of_ne cs (nortonElem_descentMin_mem_nortonIdeal cs I) hIJ
+
 /-- Kronecker-delta formula `χ_J(η_{α_I}) = δ_{I, J}` for extremal Norton elements. -/
 theorem subsetChar_nortonElem_descentMin (I J : Set B) [Decidable (I = J)] :
     subsetChar M R J (nortonElem cs (CoxeterSystem.descentMin cs I)) =
@@ -192,10 +199,12 @@ theorem subsetChar_nortonElem_descentMin (I J : Set B) [Decidable (I = J)] :
   split_ifs with hIJ
   · subst hIJ; exact subsetChar_nortonElem_descentMin_self cs I
   · exact subsetChar_nortonElem_descentMin_of_ne cs hIJ
+
 /-- For `I ≠ J`, `subsetChar M R J (nortonIdempotent cs R I) = 0`. -/
 theorem subsetChar_nortonIdempotent_of_ne {I J : Set B} (hIJ : I ≠ J) :
     subsetChar M R J (nortonIdempotent cs R I) = 0 :=
   subsetChar_eq_zero_of_mem_nortonIdeal_of_ne cs (nortonIdempotent_mem_nortonIdeal cs R I) hIJ
+
 /-- Evaluating `subsetChar M R I` on `nortonIdempotent cs R I` yields `1`. -/
 @[simp, grind =] theorem subsetChar_nortonIdempotent_self (I : Set B) :
     subsetChar M R I (nortonIdempotent cs R I) = 1 := by
@@ -207,24 +216,28 @@ theorem subsetChar_nortonIdempotent_of_ne {I J : Set B} (hIJ : I ≠ J) :
   · exact h1
   · intro J _ hJI; exact subsetChar_nortonIdempotent_of_ne cs hJI
   · intro h; exact absurd (Finset.mem_univ I) h
+
 /-- Kronecker-delta formula `χ_J(e_I) = δ_{I, J}` for Norton idempotents. -/
 theorem subsetChar_nortonIdempotent (I J : Set B) [Decidable (I = J)] :
     subsetChar M R J (nortonIdempotent cs R I) = if I = J then 1 else 0 := by
   split_ifs with hIJ
   · subst hIJ; exact subsetChar_nortonIdempotent_self cs I
   · exact subsetChar_nortonIdempotent_of_ne cs hIJ
+
 /-- Joint character evaluation sends `nortonIdempotent cs R I` to `{I}.indicator 1 : Set B → R`. -/
 theorem jointCharEval_nortonIdempotent (I : Set B) :
     jointCharEval M R (nortonIdempotent cs R I) = ({I} : Set (Set B)).indicator 1 := by
   classical ext J; rw [jointCharEval_apply, subsetChar_nortonIdempotent, Set.indicator_apply]
   rcases eq_or_ne J I with rfl | hJI; · simp
   simp [hJI, hJI.symm]
+
 /-- `quotientCommutatorIdealAlgEquiv` sends `mk (nortonIdempotent cs R I)` to `{I}.indicator 1`. -/
 theorem quotientCommutatorIdealAlgEquiv_mk_nortonIdempotent [Finite B] (I : Set B) :
     quotientCommutatorIdealAlgEquiv M R
       (Ideal.Quotient.mk (commutatorIdeal M R) (nortonIdempotent cs R I)) =
         ({I} : Set (Set B)).indicator 1 := by
   rw [quotientCommutatorIdealAlgEquiv_mk, jointCharEval_nortonIdempotent]
+
 /-- Left multiplication on `nortonElem cs (cs.descentMax I)` acts by `subsetChar` of `Des_L`. -/
 theorem mul_nortonElem_descentMax (I : Set B) (a : ZeroHeckeAlgebra M R) :
     a * nortonElem cs (CoxeterSystem.descentMax cs I) =
@@ -252,6 +265,7 @@ theorem mul_nortonElem_descentMax (I : Set B) (a : ZeroHeckeAlgebra M R) :
     rw [AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply, Algebra.smul_def]
   | add _ _ _ _ hx hy => rw [add_mul, map_add, add_smul, hx, hy]
   | mul _ _ _ _ hx hy => rw [mul_assoc, hy, mul_smul_comm, hx, map_mul, mul_smul, smul_comm]
+
 /-- Elements of `commutatorIdeal M R` annihilate `nortonElem cs (cs.descentMax I)` on the left. -/
 theorem mul_nortonElem_descentMax_eq_zero_of_mem_commutatorIdeal {a : ZeroHeckeAlgebra M R}
     (ha : a ∈ commutatorIdeal M R) (I : Set B) :
@@ -268,22 +282,27 @@ noncomputable def nortonToSubsetModule (I : Set B) :
   ⟨⟨fun x ↦ SubsetModule.ofScalar (subsetChar M R I x.1),
     fun x y ↦ SubsetModule.ext (map_add (subsetChar M R I) x.1 y.1)⟩,
    fun a x ↦ SubsetModule.ext (map_mul (subsetChar M R I) a x.1)⟩
+
 /-- Unfolding formula for `nortonToSubsetModule cs R I` on `x : nortonIdeal cs R I`. -/
 theorem nortonToSubsetModule_def (I : Set B) (x : nortonIdeal cs R I) :
     nortonToSubsetModule cs R I x = SubsetModule.ofScalar (subsetChar M R I x.1) := (rfl)
+
 /-- The underlying scalar of `nortonToSubsetModule cs R I x` is `subsetChar M R I x.1`. -/
 @[simp, grind =] theorem nortonToSubsetModule_toScalar (I : Set B) (x : nortonIdeal cs R I) :
     (nortonToSubsetModule cs R I x).toScalar = subsetChar M R I x.1 := (rfl)
+
 /-- `nortonToSubsetModule cs R I` sends `nortonIdempotent cs R I` to `SubsetModule.ofScalar 1`. -/
 @[simp, grind =] theorem nortonToSubsetModule_nortonIdempotent (I : Set B) :
     nortonToSubsetModule cs R I ⟨nortonIdempotent cs R I, nortonIdempotent_mem_nortonIdeal cs R I⟩ =
       SubsetModule.ofScalar 1 := SubsetModule.ext (subsetChar_nortonIdempotent_self cs I)
+
 /-- `nortonToSubsetModule cs R I` sends `nortonElem cs (cs.descentMin I)` to
 `SubsetModule.ofScalar 1`. -/
 @[simp, grind =] theorem nortonToSubsetModule_descentMin (I : Set B) :
     nortonToSubsetModule cs R I
       ⟨nortonElem cs (CoxeterSystem.descentMin cs I), nortonElem_descentMin_mem_nortonIdeal cs I⟩ =
         SubsetModule.ofScalar 1 := SubsetModule.ext (subsetChar_nortonElem_descentMin_self cs I)
+
 /-- `nortonToSubsetModule cs R I` is surjective over every commutative ring `R`. -/
 theorem nortonToSubsetModule_surjective (I : Set B) :
     Function.Surjective (nortonToSubsetModule cs R I) := fun y ↦
@@ -291,6 +310,7 @@ theorem nortonToSubsetModule_surjective (I : Set B) :
     SubsetModule.ext <| by
       change subsetChar M R I (y.toScalar • nortonIdempotent cs R I) = y.toScalar
       rw [map_smul, subsetChar_nortonIdempotent_self cs I, smul_eq_mul, mul_one]⟩
+
 /-- `x ∈ ker (nortonToSubsetModule cs R I)` iff `x.1 ∈ commutatorIdeal M R`. -/
 theorem mem_ker_nortonToSubsetModule_iff {I : Set B} {x : nortonIdeal cs R I} :
     x ∈ LinearMap.ker (nortonToSubsetModule cs R I) ↔ x.1 ∈ commutatorIdeal M R := by
@@ -298,6 +318,7 @@ theorem mem_ker_nortonToSubsetModule_iff {I : Set B} {x : nortonIdeal cs R I} :
     SubsetModule.zero_toScalar, mem_commutatorIdeal_iff_forall_subsetChar_eq_zero]
   exact ⟨fun hI J ↦ (eq_or_ne I J).elim (fun h ↦ h ▸ hI)
     (subsetChar_eq_zero_of_mem_nortonIdeal_of_ne cs x.2), fun h ↦ h I⟩
+
 /-- The kernel of `nortonToSubsetModule cs R I` equals `commutatorIdeal M R • ⊤`. -/
 theorem ker_nortonToSubsetModule (I : Set B) : LinearMap.ker (nortonToSubsetModule cs R I) =
       commutatorIdeal M R • (⊤ : Submodule (ZeroHeckeAlgebra M R) (nortonIdeal cs R I)) :=
@@ -308,6 +329,7 @@ theorem ker_nortonToSubsetModule (I : Set B) : LinearMap.ker (nortonToSubsetModu
         x) ▸ Submodule.smul_mem_smul ((mem_ker_nortonToSubsetModule_iff cs R).mp hx) trivial)
     (Submodule.smul_le.mpr fun _ ha y _ ↦
       (mem_ker_nortonToSubsetModule_iff cs R).mpr ((commutatorIdeal M R).mul_mem_right y.1 ha))
+
 /-- Canonical `R`-algebra isomorphism identifying the endomorphism algebra
 `Module.End (ZeroHeckeAlgebra M R) (nortonIdeal cs R I)` with the opposite corner algebra
 `((isIdempotentElem_nortonIdempotent cs R I).Corner)ᵐᵒᵖ` via evaluation at `e_I`. -/
@@ -321,6 +343,7 @@ noncomputable def endNortonIdealAlgEquivCornerOp (I : Set B) :
       (isIdempotentElem_nortonIdempotent cs R I).endSpanSingletonRingEquiv.op
   AlgEquiv.ofRingEquiv (f := re) fun r ↦ unop_injective <| Subtype.ext <| by
     simp [re, e]
+
 /-- The underlying element of `unop (endNortonIdealAlgEquivCornerOp cs R I φ)` is `φ` evaluated
 at `nortonIdempotent cs R I`. -/
 @[simp, grind =] theorem val_unop_endNortonIdealAlgEquivCornerOp_apply (I : Set B)
@@ -333,6 +356,7 @@ at `nortonIdempotent cs R I`. -/
       ⟨nortonIdempotent cs R I, nortonIdempotent_mem_nortonIdeal cs R I⟩ :=
     Subtype.ext (TauCeti.coe_spanSingletonGenerator _)
   simp [endNortonIdealAlgEquivCornerOp, hgen]
+
 /-- The inverse of `endNortonIdealAlgEquivCornerOp cs R I` acts on `x : nortonIdeal cs R I` by
 right multiplication by `(unop c).1`. -/
 @[simp, grind =] theorem coe_endNortonIdealAlgEquivCornerOp_symm_apply (I : Set B)
@@ -340,6 +364,7 @@ right multiplication by `(unop c).1`. -/
     ((endNortonIdealAlgEquivCornerOp cs R I).symm c x : ZeroHeckeAlgebra M R) =
       (x : ZeroHeckeAlgebra M R) * (unop c).1 := by
   simp [endNortonIdealAlgEquivCornerOp]
+
 /-- Evaluation at `nortonIdempotent cs R I` identifies `Hom_{ℋ₀(M, R)}(P_I(R), V)` `R`-linearly
 with the Peirce submodule `nortonIdempotent cs R I • (⊤ : Submodule R V)`. -/
 noncomputable def nortonIdealHomEquiv (I : Set B) (V : Type*) [AddCommMonoid V] [Module R V]
@@ -348,6 +373,7 @@ noncomputable def nortonIdealHomEquiv (I : Set B) (V : Type*) [AddCommMonoid V] 
       ↥(nortonIdempotent cs R I • (⊤ : Submodule R V)) :=
   ((LinearEquiv.ofEq _ _ (span_singleton_nortonIdempotent cs R I)).symm.congrLeft V R).trans
     ((isIdempotentElem_nortonIdempotent cs R I).spanSingletonHomEquivSMulTop (k := R))
+
 /-- `nortonIdealHomEquiv cs R I V` evaluates a linear map `f` at `nortonIdempotent cs R I`. -/
 @[simp, grind =] theorem coe_nortonIdealHomEquiv_apply (I : Set B) {V : Type*} [AddCommMonoid V]
     [Module R V] [Module (ZeroHeckeAlgebra M R) V] [IsScalarTower R (ZeroHeckeAlgebra M R) V]
@@ -359,6 +385,7 @@ noncomputable def nortonIdealHomEquiv (I : Set B) (V : Type*) [AddCommMonoid V] 
       ⟨nortonIdempotent cs R I, nortonIdempotent_mem_nortonIdeal cs R I⟩ :=
     Subtype.ext (TauCeti.coe_spanSingletonGenerator _)
   simp [nortonIdealHomEquiv, hgen]
+
 /-- The inverse of `nortonIdealHomEquiv cs R I V` sends `v` to the linear map `x ↦ x • v`. -/
 @[simp, grind =] theorem nortonIdealHomEquiv_symm_apply (I : Set B) {V : Type*} [AddCommMonoid V]
     [Module R V] [Module (ZeroHeckeAlgebra M R) V] [IsScalarTower R (ZeroHeckeAlgebra M R) V]
@@ -376,11 +403,13 @@ include cs in
 theorem isArtinianRing_of_finite : IsArtinianRing (ZeroHeckeAlgebra M K) :=
   let _ : Module.Finite K (ZeroHeckeAlgebra M K) := moduleFinite_of_finite cs
   IsArtinianRing.of_finite K (ZeroHeckeAlgebra M K)
+
 include cs in
 /-- Over a field `K`, `ZeroHeckeAlgebra M K` of a finite Coxeter system is left Noetherian. -/
 theorem isNoetherianRing_of_finite : IsNoetherianRing (ZeroHeckeAlgebra M K) :=
   let _ : Module.Finite K (ZeroHeckeAlgebra M K) := moduleFinite_of_finite cs
   isNoetherian_of_tower K (isNoetherian_iff.mpr inferInstance)
+
 /-- Each corner `(isIdempotentElem_nortonIdempotent cs K I).Corner` is `K`-finite. -/
 instance instModuleFiniteCornerNortonIdempotent (I : Set B) :
     Module.Finite K (isIdempotentElem_nortonIdempotent cs K I).Corner := by
@@ -390,11 +419,13 @@ instance instModuleFiniteCornerNortonIdempotent (I : Set B) :
     Module.Finite.of_injective (Submodule.subtype _) Subtype.val_injective
   exact Module.Finite.equiv
     ((isIdempotentElem_nortonIdempotent cs K I).cornerLinearEquivCornerSubmodule (R := K)).symm
+
 /-- Each `Module.End (ZeroHeckeAlgebra M K) (nortonIdeal cs K I)` is `K`-finite. -/
 instance instModuleFiniteEndNortonIdeal (I : Set B) :
     Module.Finite K (Module.End (ZeroHeckeAlgebra M K) (nortonIdeal cs K I)) :=
   Module.Finite.equiv ((endNortonIdealAlgEquivCornerOp cs K I).toLinearEquiv.trans
     (opLinearEquiv K).symm).symm
+
 private noncomputable def cornerToFieldAlgHom (I : Set B) :
     (isIdempotentElem_nortonIdempotent cs K I).Corner →ₐ[K] K :=
   { toFun := fun x ↦ subsetChar M K I x.1
@@ -406,6 +437,7 @@ private noncomputable def cornerToFieldAlgHom (I : Set B) :
       change subsetChar M K I (c • nortonIdempotent cs K I) = algebraMap K K c
       rw [map_smul, subsetChar_nortonIdempotent_self cs I, smul_eq_mul, mul_one,
         Algebra.algebraMap_self, RingHom.id_apply] }
+
 private lemma ker_cornerToFieldAlgHom (I : Set B) :
     RingHom.ker (cornerToFieldAlgHom cs K I).toRingHom =
       Ring.jacobson (isIdempotentElem_nortonIdempotent cs K I).Corner := by
@@ -419,6 +451,7 @@ private lemma ker_cornerToFieldAlgHom (I : Set B) :
       (isIdempotentElem_nortonIdempotent cs K I).corner_val_mul x ▸
         Ideal.mul_mem_left _ _ (nortonIdempotent_mem_nortonIdeal cs K I)
     exact subsetChar_eq_zero_of_mem_nortonIdeal_of_ne cs hx_mem hIJ
+
 /-- Canonical `K`-algebra isomorphism identifying the residue ring of the corner algebra
 `e_I ℋ₀(M, K) e_I` modulo its Jacobson radical with `K` via `subsetChar M K I`. -/
 noncomputable def cornerQuotientJacobsonAlgEquiv (I : Set B) :
@@ -427,6 +460,7 @@ noncomputable def cornerQuotientJacobsonAlgEquiv (I : Set B) :
   (Ideal.quotientEquivAlgOfEq K (ker_cornerToFieldAlgHom cs K I).symm).trans
     (Ideal.quotientKerAlgEquivOfRightInverse (f := cornerToFieldAlgHom cs K I)
       (g := Algebra.ofId K _) (fun c ↦ by simp))
+
 /-- On a quotient class `mk x`, `cornerQuotientJacobsonAlgEquiv cs K I` evaluates
 `subsetChar M K I x.1`. -/
 @[simp, grind =] theorem cornerQuotientJacobsonAlgEquiv_mk (I : Set B)
@@ -434,9 +468,11 @@ noncomputable def cornerQuotientJacobsonAlgEquiv (I : Set B) :
     cornerQuotientJacobsonAlgEquiv cs K I
       (Ideal.Quotient.mk (Ring.jacobson (isIdempotentElem_nortonIdempotent cs K I).Corner) x) =
         subsetChar M K I x.1 := (rfl)
+
 /-- The inverse of `cornerQuotientJacobsonAlgEquiv cs K I` is `algebraMap K _`. -/
 @[simp, grind =] theorem cornerQuotientJacobsonAlgEquiv_symm_apply (I : Set B) (c : K) :
     (cornerQuotientJacobsonAlgEquiv cs K I).symm c = algebraMap K _ c := (rfl)
+
 /-- Over a field `K`, `(isIdempotentElem_nortonIdempotent cs K I).Corner` is a local ring. -/
 instance instIsLocalRingCornerNortonIdempotent (I : Set B) :
     IsLocalRing (isIdempotentElem_nortonIdempotent cs K I).Corner :=
@@ -444,20 +480,24 @@ instance instIsLocalRingCornerNortonIdempotent (I : Set B) :
       Ring.jacobson (isIdempotentElem_nortonIdempotent cs K I).Corner) :=
     (cornerQuotientJacobsonAlgEquiv cs K I).symm.toRingEquiv.isLocalRing
   (Ideal.Quotient.mk (Ring.jacobson _)).domain_isLocalRing
+
 /-- Over a field `K`, `Module.End (ZeroHeckeAlgebra M K) (nortonIdeal cs K I)` is local. -/
 instance instIsLocalRingEndNortonIdeal (I : Set B) :
     IsLocalRing (Module.End (ZeroHeckeAlgebra M K) (nortonIdeal cs K I)) :=
   (endNortonIdealAlgEquivCornerOp cs K I).symm.toRingEquiv.isLocalRing
+
 /-- Over a field `K`, `nortonIdeal cs K I` (`P_I(K)`) is an indecomposable module. -/
 theorem isIndecomposableModule_nortonIdeal (I : Set B) :
     TauCeti.IsIndecomposableModule (ZeroHeckeAlgebra M K) (nortonIdeal cs K I) :=
   TauCeti.isIndecomposableModule_of_isLocalRing_end
+
 /-- Over any field `K`, each Norton idempotent `nortonIdempotent cs K I` is primitive. -/
 theorem isPrimitiveIdempotent_nortonIdempotent (I : Set B) :
     TauCeti.IsPrimitiveIdempotent (nortonIdempotent cs K I) := by
   rw [TauCeti.isPrimitiveIdempotent_iff_isIndecomposableModule
     (isIdempotentElem_nortonIdempotent cs K I), span_singleton_nortonIdempotent cs K I]
   exact isIndecomposableModule_nortonIdeal cs K I
+
 /-- For every `I : Set B`, `dim_K Hom_{ℋ₀(M, K)}(P_I(K), C_I(K)) = 1`. -/
 @[simp] theorem finrank_hom_nortonIdeal_subsetModule_self (I : Set B) :
     Module.finrank K (nortonIdeal cs K I →ₗ[ZeroHeckeAlgebra M K] SubsetModule M K I) = 1 := by
@@ -467,6 +507,7 @@ theorem isPrimitiveIdempotent_nortonIdempotent (I : Set B) :
     exact SubsetModule.ext <| by simp [subsetChar_nortonIdempotent_self cs I]
   rw [(nortonIdealHomEquiv cs K I (SubsetModule M K I)).finrank_eq, htop, finrank_top,
     finrank_subsetModule]
+
 /-- For `I ≠ J`, `Hom_{ℋ₀(M, K)}(P_I(K), C_J(K))` is a subsingleton (`0`). -/
 theorem subsingleton_hom_nortonIdeal_subsetModule_of_ne {I J : Set B} (hIJ : I ≠ J) :
     Subsingleton (nortonIdeal cs K I →ₗ[ZeroHeckeAlgebra M K] SubsetModule M K J) := by
@@ -477,11 +518,13 @@ theorem subsingleton_hom_nortonIdeal_subsetModule_of_ne {I J : Set B} (hIJ : I �
     exact SubsetModule.ext <| by simp [subsetChar_nortonIdempotent_of_ne cs hIJ]
   refine (nortonIdealHomEquiv cs K I (SubsetModule M K J)).toEquiv.subsingleton_congr.mpr ?_
   rw [hbot]; infer_instance
+
 /-- For `I ≠ J`, `dim_K Hom_{ℋ₀(M, K)}(P_I(K), C_J(K)) = 0`. -/
 theorem finrank_hom_nortonIdeal_subsetModule_of_ne {I J : Set B} (hIJ : I ≠ J) :
     Module.finrank K (nortonIdeal cs K I →ₗ[ZeroHeckeAlgebra M K] SubsetModule M K J) = 0 := by
   have := subsingleton_hom_nortonIdeal_subsetModule_of_ne cs K hIJ
   exact Module.finrank_zero_of_subsingleton
+
 /-- Cartan--Hom Kronecker-delta formula `dim_K Hom_{ℋ₀(M, K)}(P_I(K), C_J(K)) = δ_{I, J}`. -/
 theorem finrank_hom_nortonIdeal_subsetModule (I J : Set B) [Decidable (I = J)] :
     Module.finrank K (nortonIdeal cs K I →ₗ[ZeroHeckeAlgebra M K] SubsetModule M K J) =
@@ -489,15 +532,18 @@ theorem finrank_hom_nortonIdeal_subsetModule (I J : Set B) [Decidable (I = J)] :
   split_ifs with hIJ
   · subst hIJ; exact finrank_hom_nortonIdeal_subsetModule_self cs K I
   · exact finrank_hom_nortonIdeal_subsetModule_of_ne cs K hIJ
+
 /-- Every proper submodule of `nortonIdeal cs K I` lies in its Jacobson radical. -/
 theorem le_jacobson_nortonIdeal_of_ne_top {I : Set B}
     {N : Submodule (ZeroHeckeAlgebra M K) (nortonIdeal cs K I)} (hN : N ≠ ⊤) :
     N ≤ Module.jacobson (ZeroHeckeAlgebra M K) (nortonIdeal cs K I) :=
   TauCeti.le_jacobson_of_ne_top_of_isLocalRing_end hN
+
 private lemma ker_nortonToSubsetModule_eq_jacobson_smul_top (I : Set B) :
     LinearMap.ker (nortonToSubsetModule cs K I) = Ring.jacobson (ZeroHeckeAlgebra M K) •
       (⊤ : Submodule (ZeroHeckeAlgebra M K) (nortonIdeal cs K I)) := by
   rw [ker_nortonToSubsetModule cs K I, jacobson_eq_commutatorIdeal cs K]
+
 /-- `Module.jacobson (ZeroHeckeAlgebra M K) (nortonIdeal cs K I)` equals `Ring.jacobson • ⊤`. -/
 theorem jacobson_nortonIdeal_eq_jacobson_smul_top (I : Set B) :
     Module.jacobson (ZeroHeckeAlgebra M K) (nortonIdeal cs K I) =
@@ -506,12 +552,14 @@ theorem jacobson_nortonIdeal_eq_jacobson_smul_top (I : Set B) :
   le_antisymm (ker_nortonToSubsetModule_eq_jacobson_smul_top cs K I ▸
     IsSemisimpleModule.jacobson_le_ker _ _ _ _ (nortonToSubsetModule cs K I))
     (Ring.jacobson_smul_top_le _ _)
+
 /-- `Module.jacobson (ZeroHeckeAlgebra M K) (nortonIdeal cs K I)` is maximal in `P_I(K)`. -/
 theorem isCoatom_jacobson_nortonIdeal (I : Set B) :
     IsCoatom (Module.jacobson (ZeroHeckeAlgebra M K) (nortonIdeal cs K I)) := by
   have := isArtinianRing_of_finite cs K
   rw [jacobson_nortonIdeal_eq_jacobson_smul_top cs K I]
   exact (isIndecomposableModule_nortonIdeal cs K I).isCoatom_jacobson_smul_top
+
 /-- `Module.jacobson` is the unique maximal proper submodule of `nortonIdeal cs K I`. -/
 theorem isCoatom_iff_eq_jacobson_nortonIdeal {I : Set B}
     {N : Submodule (ZeroHeckeAlgebra M K) (nortonIdeal cs K I)} :
@@ -519,6 +567,7 @@ theorem isCoatom_iff_eq_jacobson_nortonIdeal {I : Set B}
   ⟨fun h ↦ ((h.le_iff_eq (isCoatom_jacobson_nortonIdeal cs K I).1).mp
     (le_jacobson_nortonIdeal_of_ne_top cs K h.1)).symm,
    fun h ↦ h ▸ isCoatom_jacobson_nortonIdeal cs K I⟩
+
 /-- Canonical linear isomorphism `(P_I(K) ⧸ rad(P_I(K))) ≃ₗ SubsetModule M K I`. -/
 noncomputable def nortonHeadLinearEquiv (I : Set B) :
     (nortonIdeal cs K I ⧸
@@ -528,16 +577,19 @@ noncomputable def nortonHeadLinearEquiv (I : Set B) :
     (ker_nortonToSubsetModule_eq_jacobson_smul_top cs K I).symm)).trans
     ((nortonToSubsetModule cs K I).quotKerEquivOfSurjective
       (nortonToSubsetModule_surjective cs K I))
+
 /-- On a quotient class `mk x`, `nortonHeadLinearEquiv cs K I` agrees with
 `nortonToSubsetModule cs K I x`. -/
 @[simp, grind =] theorem nortonHeadLinearEquiv_mk (I : Set B) (x : nortonIdeal cs K I) :
     nortonHeadLinearEquiv cs K I (Submodule.Quotient.mk x) = nortonToSubsetModule cs K I x := (rfl)
+
 /-- `nortonToSubsetModule cs K I : P_I(K) →ₗ C_I(K)` is a projective cover of `C_I(K)`. -/
 theorem isProjectiveCover_nortonToSubsetModule (I : Set B) :
     TauCeti.IsProjectiveCover (nortonToSubsetModule cs K I) := by
   have := isArtinianRing_of_finite cs K
   exact (isIndecomposableModule_nortonIdeal cs K I).isProjectiveCover_of_surjective
     (SubsetModule M K I) (nortonToSubsetModule cs K I) (nortonToSubsetModule_surjective cs K I)
+
 /-- `nortonIdeal cs K I ≃ₗ nortonIdeal cs K J` as left modules if and only if `I = J`. -/
 theorem nonempty_nortonIdeal_linearEquiv_iff {I J : Set B} :
     Nonempty (nortonIdeal cs K I ≃ₗ[ZeroHeckeAlgebra M K] nortonIdeal cs K J) ↔ I = J := by
@@ -548,6 +600,7 @@ theorem nonempty_nortonIdeal_linearEquiv_iff {I J : Set B} :
     (Module.map_jacobson_of_bijective (f := e.toLinearMap) e.bijective)
   exact (nonempty_subsetModule_linearEquiv_iff K).mp
     ⟨((nortonHeadLinearEquiv cs K I).symm.trans eqHead).trans (nortonHeadLinearEquiv cs K J)⟩
+
 /-- **Classification of projective indecomposable modules**: over any field `K`, every finitely
 generated projective indecomposable left `ZeroHeckeAlgebra M K`-module is isomorphic to
 `nortonIdeal cs K I` (`P_I(K)`) for a unique subset `I : Set B`. -/
@@ -566,12 +619,14 @@ theorem existsUnique_nortonIdeal_linearEquiv (P : Type*) [AddCommGroup P]
   let eI := e.trans (LinearEquiv.ofEq _ _ (span_singleton_nortonIdempotent cs K I))
   exact ⟨I, ⟨eI⟩, fun J ⟨eJ⟩ ↦ ((nonempty_nortonIdeal_linearEquiv_iff cs K).mp
     ⟨eI.symm.trans eJ⟩).symm⟩
+
 /-- `finrank K (nortonIdeal cs K I →ₗ V)` equals `finrank K ↥(nortonIdempotent cs K I • ⊤)`. -/
 theorem finrank_hom_nortonIdeal_eq_finrank_range_smul (I : Set B) (V : Type*) [AddCommMonoid V]
     [Module K V] [Module (ZeroHeckeAlgebra M K) V] [IsScalarTower K (ZeroHeckeAlgebra M K) V] :
     Module.finrank K (nortonIdeal cs K I →ₗ[ZeroHeckeAlgebra M K] V) =
       Module.finrank K ↥(nortonIdempotent cs K I • (⊤ : Submodule K V)) :=
   (nortonIdealHomEquiv cs K I V).finrank_eq
+
 /-- For any finite-dimensional left `ZeroHeckeAlgebra M K`-module `V`, the `K`-dimensions of
 `Hom_{ℋ₀(M, K)}(P_I(K), V)` over all subsets `I ⊆ B` sum to `Module.finrank K V`. -/
 theorem sum_finrank_hom_nortonIdeal [Fintype (Set B)] (V : Type*) [AddCommGroup V] [Module K V]
@@ -597,6 +652,7 @@ theorem existsUnique_composition_subsetModule_linearEquiv (V : Type*) [AddCommGr
   refine ⟨(CoxeterSystem.compositionSubsetEquiv n hn).symm I, ?_, fun c hc ↦ ?_⟩
   · dsimp only; rwa [Equiv.apply_symm_apply]
   · exact (CoxeterSystem.compositionSubsetEquiv n hn).injective (by simp [huniq _ hc])
+
 /-- In type `A_{n - 1}` (`1 ≤ n`), compositions of `n` index the finitely generated projective
 indecomposable left modules of `ZeroHeckeAlgebra (CoxeterMatrix.A (n - 1)) K` up to isomorphism via
 `compositionSubsetEquiv`. -/
@@ -623,11 +679,13 @@ variable (K : Type*) [Field K]
   have hcard : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; decide
   rw [finrank_jacobson cs₃ K, hcard, Nat.card_eq_fintype_card, Fintype.card_fin]; decide
+
 private lemma permThree_s1s0_ne_s0s1 :
     let cs₃ := TauCeti.permCoxeterSystem 3
     cs₃.simple 1 * cs₃.simple 0 ≠ cs₃.simple 0 * cs₃.simple 1 := by
   simp only [TauCeti.permCoxeterSystem_simple,
     TauCeti.BraidGroup.transposition_eq_swap_castSucc_succ]; decide
+
 private lemma permThree_mem_jacobson {i j : Fin 2}
     (hclass : CoxeterSystem.rightDescentClass (TauCeti.permCoxeterSystem 3) {i} =
       {(TauCeti.permCoxeterSystem 3).simple i,
@@ -641,6 +699,7 @@ private lemma permThree_mem_jacobson {i j : Fin 2}
   refine nortonElem_mem_commutatorIdeal_of_ne_descentMin cs₃ ?_
   rw [hdes, CoxeterSystem.descentMin_def, CoxeterSystem.parabolicLongestElement_singleton]
   exact fun h ↦ cs₃.simple_ne_one j (mul_right_cancel (h.trans (one_mul _).symm))
+
 private noncomputable def permThreeJacobsonVec :
     Fin 2 → Ring.jacobson (ZeroHeckeAlgebra (CoxeterMatrix.A 2) K) :=
   let cs₃ := TauCeti.permCoxeterSystem 3
@@ -648,6 +707,7 @@ private noncomputable def permThreeJacobsonVec :
       permThree_mem_jacobson K permThree_rightDescentClass_zero⟩,
     ⟨nortonElem cs₃ (cs₃.simple 0 * cs₃.simple 1),
       permThree_mem_jacobson K permThree_rightDescentClass_one⟩]
+
 private lemma linearIndependent_coe_permThreeJacobsonVec : LinearIndependent K
     (fun i : Fin 2 ↦ (permThreeJacobsonVec K i : ZeroHeckeAlgebra (CoxeterMatrix.A 2) K)) := by
   let cs₃ := TauCeti.permCoxeterSystem 3
@@ -659,6 +719,7 @@ private lemma linearIndependent_coe_permThreeJacobsonVec : LinearIndependent K
   have hfun : (fun i ↦ (permThreeJacobsonVec K i : ZeroHeckeAlgebra (CoxeterMatrix.A 2) K)) =
       fun i ↦ nortonElem cs₃ (w i) := by ext i; fin_cases i <;> rfl
   exact hfun ▸ (linearIndependent_nortonElem cs₃).comp w hw
+
 private lemma range_coe_permThreeJacobsonVec :
     let cs₃ := TauCeti.permCoxeterSystem 3
     Set.range (fun i ↦ (permThreeJacobsonVec K i : ZeroHeckeAlgebra (CoxeterMatrix.A 2) K)) =
@@ -667,6 +728,7 @@ private lemma range_coe_permThreeJacobsonVec :
   intro cs₃; ext y; simp only [Set.mem_range, Fin.exists_fin_two, permThreeJacobsonVec,
     Matrix.cons_val_zero, Matrix.cons_val_one, Set.mem_insert_iff, Set.mem_singleton_iff]
   exact ⟨fun h ↦ h.imp Eq.symm Eq.symm, fun h ↦ h.imp Eq.symm Eq.symm⟩
+
 /-- Over any field `K`, `Ring.jacobson (ZeroHeckeAlgebra (CoxeterMatrix.A 2) K)` is the `K`-span of
 `η_{s₁ s₀}` and `η_{s₀ s₁}`. -/
 theorem permThree_jacobson_eq_span :
@@ -686,6 +748,7 @@ theorem permThree_jacobson_eq_span :
     rw [finrank_span_eq_card (linearIndependent_coe_permThreeJacobsonVec K), Fintype.card_fin]
     exact (permThree_finrank_jacobson K).symm
   rw [← range_coe_permThreeJacobsonVec K]; exact (Submodule.eq_of_le_of_finrank_eq hle hdim).symm
+
 /-- Explicit `K`-basis `![η_{s₁ s₀}, η_{s₀ s₁}]` of `Ring.jacobson` in type `A₂`. -/
 noncomputable def permThreeJacobsonBasis :
     Module.Basis (Fin 2) K (Ring.jacobson (ZeroHeckeAlgebra (CoxeterMatrix.A 2) K)) := by
@@ -700,18 +763,21 @@ noncomputable def permThreeJacobsonBasis :
     Set.ext fun y ↦ ⟨by rintro ⟨_, ⟨i, rfl⟩, rfl⟩; exact ⟨i, rfl⟩,
       by rintro ⟨i, rfl⟩; exact ⟨permThreeJacobsonVec K i, ⟨i, rfl⟩, rfl⟩⟩
   rw [← himg, ← Submodule.map_span] at hx; obtain ⟨z, hz, hzx⟩ := hx; exact Subtype.ext hzx ▸ hz
+
 /-- The `0`-th vector of `permThreeJacobsonBasis K` coerces to `η_{s₁ s₀}`. -/
 @[simp, grind =] theorem coe_permThreeJacobsonBasis_zero :
     (permThreeJacobsonBasis K 0 : ZeroHeckeAlgebra (CoxeterMatrix.A 2) K) =
       nortonElem (TauCeti.permCoxeterSystem 3)
         ((TauCeti.permCoxeterSystem 3).simple 1 * (TauCeti.permCoxeterSystem 3).simple 0) := by
   simp [permThreeJacobsonBasis, permThreeJacobsonVec]
+
 /-- The `1`-st vector of `permThreeJacobsonBasis K` coerces to `η_{s₀ s₁}`. -/
 @[simp, grind =] theorem coe_permThreeJacobsonBasis_one :
     (permThreeJacobsonBasis K 1 : ZeroHeckeAlgebra (CoxeterMatrix.A 2) K) =
       nortonElem (TauCeti.permCoxeterSystem 3)
         ((TauCeti.permCoxeterSystem 3).simple 0 * (TauCeti.permCoxeterSystem 3).simple 1) := by
   simp [permThreeJacobsonBasis, permThreeJacobsonVec]
+
 private lemma permThree_descentMax_singleton {i j : Fin 2}
     (hclass : CoxeterSystem.rightDescentClass (TauCeti.permCoxeterSystem 3) {i} =
       {(TauCeti.permCoxeterSystem 3).simple i,
@@ -729,6 +795,7 @@ private lemma permThree_descentMax_singleton {i j : Fin 2}
       mul_inv_cancel_right, cs₃.length_simple, cs₃.length_simple] at h1
     rw [cs₃.length_simple] at h2; omega
   · exact heq
+
 /-- Over any field `K`, `Ring.jacobson (ZeroHeckeAlgebra (CoxeterMatrix.A 2) K) ^ 2 = ⊥`. -/
 theorem permThree_jacobson_sq_eq_bot :
     Ring.jacobson (ZeroHeckeAlgebra (CoxeterMatrix.A 2) K) ^ 2 = ⊥ := by

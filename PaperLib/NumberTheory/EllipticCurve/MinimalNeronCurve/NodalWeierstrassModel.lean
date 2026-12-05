@@ -101,32 +101,42 @@ variable {R : Type*} [CommRing R] (W : WeierstrassCurve R)
 `x = 0` modulo `W.Δ`, valid in all characteristics including `2` and `3`. -/
 @[expose] def nodalShiftR (hc₄ : IsUnit W.c₄) : R :=
   ↑hc₄.unit⁻¹ * (18 * W.b₆ - W.b₂ * W.b₄)
+
 theorem nodalShiftR_def (hc₄ : IsUnit W.c₄) :
     nodalShiftR W hc₄ = ↑hc₄.unit⁻¹ * (18 * W.b₆ - W.b₂ * W.b₄) := rfl
+
 /-- Canonical `t`-translation centering the nodal singularity at `y = 0` modulo `W.Δ`, valid in
 all characteristics including `2` and `3`. -/
 @[expose] def nodalShiftT (hc₄ : IsUnit W.c₄) : R :=
   ↑hc₄.unit⁻¹ *
     (W.a₁ ^ 3 * W.a₄ - 2 * W.a₁ ^ 2 * W.a₂ * W.a₃ + 4 * W.a₁ * W.a₂ * W.a₄ -
       8 * W.a₂ ^ 2 * W.a₃ + 3 * W.a₁ * W.a₃ ^ 2 + 24 * W.a₃ * W.a₄ - 36 * W.a₁ * W.a₆)
+
 theorem nodalShiftT_def (hc₄ : IsUnit W.c₄) :
     nodalShiftT W hc₄ = ↑hc₄.unit⁻¹ *
       (W.a₁ ^ 3 * W.a₄ - 2 * W.a₁ ^ 2 * W.a₂ * W.a₃ + 4 * W.a₁ * W.a₂ * W.a₄ -
         8 * W.a₂ ^ 2 * W.a₃ + 3 * W.a₁ * W.a₃ ^ 2 + 24 * W.a₃ * W.a₄ - 36 * W.a₁ * W.a₆) := rfl
+
 /-- The canonical nodal-shift variable change `(1, nodalShiftR, 0, nodalShiftT)`. -/
 @[expose] def nodalShiftVarChange (hc₄ : IsUnit W.c₄) : VariableChange R :=
   ⟨1, nodalShiftR W hc₄, 0, nodalShiftT W hc₄⟩
+
 @[simp] theorem nodalShiftVarChange_u (hc₄ : IsUnit W.c₄) :
     (nodalShiftVarChange W hc₄).u = 1 := rfl
+
 @[simp] theorem nodalShiftVarChange_r (hc₄ : IsUnit W.c₄) :
     (nodalShiftVarChange W hc₄).r = nodalShiftR W hc₄ := rfl
+
 @[simp] theorem nodalShiftVarChange_s (hc₄ : IsUnit W.c₄) :
     (nodalShiftVarChange W hc₄).s = 0 := rfl
+
 @[simp] theorem nodalShiftVarChange_t (hc₄ : IsUnit W.c₄) :
     (nodalShiftVarChange W hc₄).t = nodalShiftT W hc₄ := rfl
+
 /-- The Weierstrass curve obtained by translating the nodal locus to `(0, 0)`. -/
 @[expose] def nodalShiftCurve (hc₄ : IsUnit W.c₄) : WeierstrassCurve R :=
   nodalShiftVarChange W hc₄ • W
+
 theorem nodalShiftCurve_eq_smul (hc₄ : IsUnit W.c₄) :
     nodalShiftCurve W hc₄ = nodalShiftVarChange W hc₄ • W := rfl
 
@@ -244,17 +254,22 @@ private def chartTwoPoly : R[X][X] :=
       Polynomial.C W.a₄ * Polynomial.X + Polynomial.C W.a₆)
 
 private theorem monic_chartTwoPoly : (chartTwoPoly W).Monic := by unfold chartTwoPoly; monicity!
+
 private theorem natDegree_chartTwoPoly [Nontrivial R] : (chartTwoPoly W).natDegree = 2 := by
   unfold chartTwoPoly; compute_degree!
+
 private def chartOnePoly : R[X][X] :=
   Polynomial.X ^ 3 + Polynomial.C (Polynomial.C W.a₂ * Polynomial.X) * Polynomial.X ^ 2 +
     Polynomial.C (Polynomial.C W.a₄ * Polynomial.X ^ 2 - Polynomial.C W.a₁ * Polynomial.X) *
       Polynomial.X +
     Polynomial.C (Polynomial.C W.a₆ * Polynomial.X ^ 3 - Polynomial.C W.a₃ * Polynomial.X ^ 2 -
       Polynomial.X)
+
 private theorem monic_chartOnePoly : (chartOnePoly W).Monic := by unfold chartOnePoly; monicity!
+
 private theorem natDegree_chartOnePoly [Nontrivial R] : (chartOnePoly W).natDegree = 3 := by
   unfold chartOnePoly; compute_degree!
+
 private def chartTwoFwd : W.toProjective.ChartRing 2 →ₐ[R] AdjoinRoot (chartTwoPoly W) :=
   let S := AdjoinRoot (chartTwoPoly W)
   let xS : S := AdjoinRoot.of (chartTwoPoly W) Polynomial.X
@@ -277,10 +292,12 @@ private def chartTwoFwd : W.toProjective.ChartRing 2 →ₐ[R] AdjoinRoot (chart
         Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, one_pow, mul_one]; exact hrelS
     · change MvPolynomial.aeval ![xS, yS, 1] (W.toProjective.chartRelation 2 1) = 0
       rw [WeierstrassCurve.Projective.chartRelation_one]; simp
+
 private theorem chartTwoFwd_mk (p : MvPolynomial (Fin 3) R) :
     chartTwoFwd W (Ideal.Quotient.mk _ p) = MvPolynomial.aeval
       ![AdjoinRoot.of (chartTwoPoly W) Polynomial.X, AdjoinRoot.root (chartTwoPoly W), 1] p :=
   Ideal.Quotient.liftₐ_apply _ _ _ _
+
 private def chartTwoBwd : AdjoinRoot (chartTwoPoly W) →ₐ[R] W.toProjective.ChartRing 2 :=
   let mkC : MvPolynomial (Fin 3) R →ₐ[R] W.toProjective.ChartRing 2 := Ideal.Quotient.mkₐ R _
   AdjoinRoot.liftAlgHom (chartTwoPoly W) (Polynomial.aeval (mkC (MvPolynomial.X 0)))
@@ -296,6 +313,7 @@ private def chartTwoBwd : AdjoinRoot (chartTwoPoly W) →ₐ[R] W.toProjective.C
       simp only [Polynomial.eval₂_sub, Polynomial.eval₂_add, Polynomial.eval₂_mul,
         Polynomial.eval₂_pow, Polynomial.eval₂_X, Polynomial.eval₂_C, RingHom.coe_coe,
         map_add, map_mul, map_pow, Polynomial.aeval_X, Polynomial.aeval_C]; linear_combination hW0)
+
 private def chartRingTwoEquivAdjoinRoot :
     W.toProjective.ChartRing 2 ≃ₐ[R] AdjoinRoot (chartTwoPoly W) := by
   have hbX : chartTwoBwd W (AdjoinRoot.of _ Polynomial.X) =
@@ -320,6 +338,7 @@ private def chartRingTwoEquivAdjoinRoot :
         using hbR
     · simp only [Fin.reduceFinMk, MvPolynomial.aeval_X, Matrix.cons_val_two, Matrix.tail_cons,
         Matrix.head_cons, map_one]; exact (W.toProjective.chartRing_mk_X_self 2).symm
+
 private def chartOneFwd : W.toProjective.ChartRing 1 →ₐ[R] AdjoinRoot (chartOnePoly W) :=
   let S := AdjoinRoot (chartOnePoly W)
   let zS : S := AdjoinRoot.of (chartOnePoly W) Polynomial.X
@@ -343,10 +362,12 @@ private def chartOneFwd : W.toProjective.ChartRing 1 →ₐ[R] AdjoinRoot (chart
       exact hrelS
     · change MvPolynomial.aeval ![xS, 1, zS] (W.toProjective.chartRelation 1 1) = 0
       rw [WeierstrassCurve.Projective.chartRelation_one]; simp
+
 private theorem chartOneFwd_mk (p : MvPolynomial (Fin 3) R) :
     chartOneFwd W (Ideal.Quotient.mk _ p) = MvPolynomial.aeval
       ![AdjoinRoot.root (chartOnePoly W), 1, AdjoinRoot.of (chartOnePoly W) Polynomial.X] p :=
   Ideal.Quotient.liftₐ_apply _ _ _ _
+
 private def chartOneBwd : AdjoinRoot (chartOnePoly W) →ₐ[R] W.toProjective.ChartRing 1 :=
   let mkC : MvPolynomial (Fin 3) R →ₐ[R] W.toProjective.ChartRing 1 := Ideal.Quotient.mkₐ R _
   AdjoinRoot.liftAlgHom (chartOnePoly W) (Polynomial.aeval (mkC (MvPolynomial.X 2)))
@@ -363,6 +384,7 @@ private def chartOneBwd : AdjoinRoot (chartOnePoly W) →ₐ[R] W.toProjective.C
         Polynomial.eval₂_pow, Polynomial.eval₂_X, Polynomial.eval₂_C, RingHom.coe_coe,
         map_sub, map_mul, map_pow, Polynomial.aeval_X, Polynomial.aeval_C]
       linear_combination -hW0)
+
 private def chartRingOneEquivAdjoinRoot :
     W.toProjective.ChartRing 1 ≃ₐ[R] AdjoinRoot (chartOnePoly W) := by
   have hbZ : chartOneBwd W (AdjoinRoot.of _ Polynomial.X) =
@@ -591,25 +613,31 @@ instance syntomicOfRelativeDimension_one_projModelOver :
 /-- Every projective Weierstrass model `W.projModel ⟶ Spec R` is flat. -/
 instance flat_projModelOver : Flat W.projModelOver :=
   SyntomicOfRelativeDimension.flat 1 W.projModelOver
+
 /-- Every projective Weierstrass model `W.projModel ⟶ Spec R` is locally of finite presentation. -/
 instance locallyOfFinitePresentation_projModelOver :
     LocallyOfFinitePresentation W.projModelOver :=
   SyntomicOfRelativeDimension.locallyOfFinitePresentation 1 W.projModelOver
+
 /-- Every projective Weierstrass model `W.projModel ⟶ Spec R` has pure relative dimension `1`. -/
 instance pureRelativeDimension_one_projModelOver :
     PureRelativeDimension 1 W.projModelOver :=
   PureRelativeDimension.of_syntomicOfRelativeDimension W.projModelOver
+
 /-- `Over`-form syntomicity instance for `W.projModel ↘ Spec (.of R)`. -/
 instance syntomicOfRelativeDimension_one_over_projModel :
     SyntomicOfRelativeDimension 1 (W.projModel ↘ Spec (.of R)) :=
   W.over_projModel.symm ▸ syntomicOfRelativeDimension_one_projModelOver W
+
 /-- `Over`-form flatness instance for `W.projModel ↘ Spec (.of R)`. -/
 instance flat_over_projModel : Flat (W.projModel ↘ Spec (.of R)) :=
   W.over_projModel.symm ▸ flat_projModelOver W
+
 /-- `Over`-form finite-presentation instance for `W.projModel ↘ Spec (.of R)`. -/
 instance locallyOfFinitePresentation_over_projModel :
     LocallyOfFinitePresentation (W.projModel ↘ Spec (.of R)) :=
   W.over_projModel.symm ▸ locallyOfFinitePresentation_projModelOver W
+
 /-- `Over`-form pure relative dimension `1` instance for `W.projModel ↘ Spec (.of R)`. -/
 instance pureRelativeDimension_one_over_projModel :
     PureRelativeDimension 1 (W.projModel ↘ Spec (.of R)) :=
@@ -647,12 +675,14 @@ in `MvPolynomial (Fin 2) R`. -/
     MvPolynomial.C W.a₃ * MvPolynomial.X 1 - (MvPolynomial.X 0 ^ 3 +
       MvPolynomial.C W.a₂ * MvPolynomial.X 0 ^ 2 + MvPolynomial.C W.a₄ * MvPolynomial.X 0 +
       MvPolynomial.C W.a₆)
+
 theorem weierstrassAffinePoly_def (W : WeierstrassCurve R) :
     weierstrassAffinePoly W =
       MvPolynomial.X 1 ^ 2 + MvPolynomial.C W.a₁ * MvPolynomial.X 0 * MvPolynomial.X 1 +
         MvPolynomial.C W.a₃ * MvPolynomial.X 1 - (MvPolynomial.X 0 ^ 3 +
           MvPolynomial.C W.a₂ * MvPolynomial.X 0 ^ 2 + MvPolynomial.C W.a₄ * MvPolynomial.X 0 +
           MvPolynomial.C W.a₆) := rfl
+
 theorem pderiv_zero_weierstrassAffinePoly (W : WeierstrassCurve R) :
     pderiv 0 (weierstrassAffinePoly W) = MvPolynomial.C W.a₁ * MvPolynomial.X 1 -
       (3 * MvPolynomial.X 0 ^ 2 + 2 * MvPolynomial.C W.a₂ * MvPolynomial.X 0 +
@@ -660,6 +690,7 @@ theorem pderiv_zero_weierstrassAffinePoly (W : WeierstrassCurve R) :
   unfold weierstrassAffinePoly
   simp only [map_sub, map_add, pderiv_mul, pderiv_pow, pderiv_C, pderiv_X, Pi.single_eq_same,
     Pi.single_eq_of_ne (by decide : (1 : Fin 2) ≠ 0)]; ring
+
 theorem pderiv_one_weierstrassAffinePoly (W : WeierstrassCurve R) :
     pderiv 1 (weierstrassAffinePoly W) =
       2 * MvPolynomial.X 1 + MvPolynomial.C W.a₁ * MvPolynomial.X 0 + MvPolynomial.C W.a₃ := by
@@ -1315,6 +1346,7 @@ private def nodalShiftVarChangeSubschemeMap (W : WeierstrassCurve R) (hc₄ : Is
   ((nodalShiftCurve W hc₄).projModel.singularLocus R).subschemeMap (W.projModel.singularLocus R)
     eW.hom (Scheme.IdealSheafData.le_map_iff_comap_le.mpr
       (W.projModel.singularLocus_eq_comap_of_etale (R := R) eW.hom).ge)
+
 private lemma isIso_nodalShiftVarChangeSubschemeMap (W : WeierstrassCurve R) (hc₄ : IsUnit W.c₄) :
     IsIso (nodalShiftVarChangeSubschemeMap W hc₄) := by
   let eW : (nodalShiftCurve W hc₄).projModel ≅ W.projModel :=
@@ -1325,6 +1357,7 @@ private lemma isIso_nodalShiftVarChangeSubschemeMap (W : WeierstrassCurve R) (hc
   exact MorphismProperty.of_isPullback (P := MorphismProperty.isomorphisms Scheme.{u})
     (W.projModel.isPullback_singularLocus_subschemeι_of_etale (R := R) eW.hom)
     (inferInstance : IsIso eW.hom)
+
 /-- **Exact singular subscheme of a projective Weierstrass model with unit `c₄`**:
 `(W.projModel.singularLocus R).subscheme ≅ Spec (R ⧸ (W.Δ))` canonically over `Spec R`. -/
 def singularLocusIsoSpecQuotΔ (W : WeierstrassCurve R) (hc₄ : IsUnit W.c₄) :
@@ -1334,6 +1367,7 @@ def singularLocusIsoSpecQuotΔ (W : WeierstrassCurve R) (hc₄ : IsUnit W.c₄) 
   (asIso (nodalShiftVarChangeSubschemeMap W hc₄)).symm ≪≫
     (asIso (nodalShiftChartTwoSubschemeMap W hc₄)).symm ≪≫
     nodalShiftChartTwoSingularLocusIso W hc₄
+
 /-- The inverse of `singularLocusIsoSpecQuotΔ` commutes with the structure morphisms to `Spec R`. -/
 theorem singularLocusIsoSpecQuotΔ_inv_comp (W : WeierstrassCurve R) (hc₄ : IsUnit W.c₄) :
     (singularLocusIsoSpecQuotΔ W hc₄).inv ≫
@@ -1358,6 +1392,7 @@ theorem singularLocusIsoSpecQuotΔ_inv_comp (W : WeierstrassCurve R) (hc₄ : Is
     rw [← Category.assoc, nodalShiftChartTwoSubschemeMap,
       Scheme.IdealSheafData.subschemeMap_subschemeι, Category.assoc]
   rw [h1, h2]; exact nodalShiftChartTwoSingularLocusIso_inv_comp W hc₄
+
 /-- The relative singular subscheme of `W.projModel ⟶ Spec R` (when `IsUnit W.c₄`) maps to
 `Spec R` by a closed immersion. -/
 theorem isClosedImmersion_singularLocus_projModelOver (W : WeierstrassCurve R)
@@ -1366,6 +1401,7 @@ theorem isClosedImmersion_singularLocus_projModelOver (W : WeierstrassCurve R)
   rw [← MorphismProperty.cancel_left_of_respectsIso (P := @IsClosedImmersion)
     (singularLocusIsoSpecQuotΔ W hc₄).inv, singularLocusIsoSpecQuotΔ_inv_comp W hc₄]
   exact IsClosedImmersion.spec_of_surjective _ Ideal.Quotient.mk_surjective
+
 /-- **Nodality of projective Weierstrass models with unit `c₄`**:
 for any commutative ring `R` and any Weierstrass curve `W` over `R` with `IsUnit W.c₄`,
 `W.projModelOver : W.projModel ⟶ Spec R` is at worst nodal of relative dimension `1`. -/
@@ -1399,19 +1435,23 @@ def chartTwoNegHom (W : WeierstrassCurve R) :
     · change MvPolynomial.aeval P (W.toProjective.chartRelation 2 1) = 0
       rw [WeierstrassCurve.Projective.chartRelation_one, map_sub, MvPolynomial.aeval_X, map_one]
       simp [P, WeierstrassCurve.Projective.neg_Z]
+
 theorem chartTwoNegHom_chartPoint (W : WeierstrassCurve R) (k : Fin 3) :
     chartTwoNegHom W (W.toProjective.chartPoint 2 k) =
       (W.toProjective.map (algebraMap R _)).neg (W.toProjective.chartPoint 2) k := by
   rw [WeierstrassCurve.Projective.chartPoint_apply]; exact MvPolynomial.aeval_X _ k
+
 theorem chartTwoNegHom_chartPoint_zero (W : WeierstrassCurve R) :
     chartTwoNegHom W (W.toProjective.chartPoint 2 0) = W.toProjective.chartPoint 2 0 := by
   rw [chartTwoNegHom_chartPoint, WeierstrassCurve.Projective.neg_X]
+
 theorem chartTwoNegHom_chartPoint_one (W : WeierstrassCurve R) :
     chartTwoNegHom W (W.toProjective.chartPoint 2 1) =
       -W.toProjective.chartPoint 2 1 - algebraMap R _ W.a₁ * W.toProjective.chartPoint 2 0 -
         algebraMap R _ W.a₃ := by
   rw [chartTwoNegHom_chartPoint, WeierstrassCurve.Projective.neg_Y, Projective.negY,
     W.toProjective.chartPoint_self 2, WeierstrassCurve.map_a₁, WeierstrassCurve.map_a₃, mul_one]
+
 /-- `chartTwoNegHom W` realizes `W.projModelNeg` on the affine chart `W.chartι 2`. -/
 @[reassoc] theorem SpecMap_chartTwoNegHom_chartι (W : WeierstrassCurve R) :
     Spec.map (CommRingCat.ofHom (chartTwoNegHom W).toRingHom) ≫ W.chartι 2 =
@@ -1421,6 +1461,7 @@ theorem chartTwoNegHom_chartPoint_one (W : WeierstrassCurve R) :
     · exact (chartTwoNegHom W).comp_algebraMap
     · funext k; exact chartTwoNegHom_chartPoint W k
   · simp [WeierstrassCurve.Projective.neg_Z]
+
 /-- **Chart-level nodal branch exchange for `W.projModelNeg`**: whenever `W.a₃ = 0` (e.g., for
 `nodalShiftCurve W₀ hc₄` or any base change of it) and `α + β = -W.a₁`, the pullback ring
 endomorphism `chartTwoNegHom W` of `W.projModelNeg` on `W.toProjective.ChartRing 2` exchanges the

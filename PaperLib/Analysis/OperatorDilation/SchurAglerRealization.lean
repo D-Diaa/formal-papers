@@ -175,8 +175,10 @@ private lemma opMonomial_mul_comm {m : ℕ} {R : Type*} [Monoid R] (Y : Fin m �
 
 private def wordDeg {d l : ℕ} (f : Fin l → Fin d) (j : Fin d) : ℕ :=
   (Finset.univ.filter fun i : Fin l ↦ f i = j).card
+
 private lemma sum_wordDeg {d l : ℕ} (f : Fin l → Fin d) : ∑ j : Fin d, wordDeg f j = l := by
   simp only [wordDeg, Finset.card_filter]; rw [Finset.sum_comm]; simp
+
 private lemma listProd_comm_eq_opMonomial {d l : ℕ} {R : Type*} [Monoid R] (Y : Fin d → R)
     (hY : ∀ i j, Commute (Y i) (Y j)) (f : Fin l → Fin d) :
     (List.ofFn fun i : Fin l ↦ Y (f i)).prod = opMonomial Y (wordDeg f) := by
@@ -189,23 +191,29 @@ private lemma listProd_comm_eq_opMonomial {d l : ℕ} {R : Type*} [Monoid R] (Y 
     change Y (f 0) * (List.ofFn fun i : Fin l ↦ Y ((f ∘ Fin.succ) i)).prod = _
     rw [ih (f ∘ Fin.succ), opMonomial_mul_comm Y hY (f 0)]; congr 1; ext j
     simp only [wordDeg, Finset.card_filter, Fin.sum_univ_succ, Function.comp_apply, eq_comm]
+
 private def finConsEquiv (α : Type*) (k : ℕ) : α × (Fin k → α) ≃ (Fin (k + 1) → α) :=
   ⟨fun p ↦ Fin.cons p.1 p.2, fun s ↦ (s 0, Fin.tail s), fun _ ↦ Prod.ext rfl (by ext i; rfl),
    fun _ ↦ by ext i; cases i using Fin.cases <;> rfl⟩
+
 private def degFinset (d m : ℕ) : Finset (Fin d → ℕ) :=
   (Fintype.piFinset fun _ : Fin d ↦ Finset.range (m + 1)).filter fun α ↦ ∑ j, α j = m
+
 private lemma mem_degFinset {d m : ℕ} {α : Fin d → ℕ} : α ∈ degFinset d m ↔ ∑ j, α j = m := by
   simp only [degFinset, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range,
     and_iff_right_iff_imp]
   intro h j; have := Finset.single_le_sum (f := α) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)
   omega
+
 private lemma degFinset_zero (d : ℕ) : degFinset d 0 = {0} := by
   ext α; simp only [mem_degFinset, Finset.mem_singleton, Finset.sum_eq_zero_iff, Finset.mem_univ,
     true_implies]; exact ⟨fun h ↦ funext h, fun h j ↦ by simp [h]⟩
+
 private def degFiberEquiv (d n : ℕ) :
     {α : Fin d → ℕ // ∑ j, α j = n} ≃ {α // α ∈ degFinset d n} :=
   ⟨fun p ↦ ⟨p.1, mem_degFinset.mpr p.2⟩, fun p ↦ ⟨p.1, mem_degFinset.mp p.2⟩,
    fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private lemma hasSum_degFiber {d n : ℕ} {E : Type*} [AddCommMonoid E] [TopologicalSpace E]
     (f : (Fin d → ℕ) → E) :
     HasSum (fun c : {α : Fin d → ℕ // ∑ j, α j = n} ↦ f c.1) (∑ α ∈ degFinset d n, f α) := by
@@ -213,19 +221,23 @@ private lemma hasSum_degFiber {d n : ℕ} {E : Type*} [AddCommMonoid E] [Topolog
   convert hasSum_fintype fun c : {α : Fin d → ℕ // ∑ j, α j = n} ↦ f c.1
   rw [← Finset.sum_attach (degFinset d n)]
   exact ((degFiberEquiv d n).sum_comp fun c : {α // α ∈ degFinset d n} ↦ f c.1).symm
+
 private lemma hasSum_by_deg {d : ℕ} {E : Type*} [AddCommMonoid E] [TopologicalSpace E]
     [RegularSpace E] [ContinuousAdd E] {f : (Fin d → ℕ) → E} {s : E} (hf : HasSum f s) :
     HasSum (fun n : ℕ ↦ ∑ α ∈ degFinset d n, f α) s :=
   ((Equiv.sigmaFiberEquiv fun α : Fin d → ℕ ↦ ∑ j, α j).hasSum_iff.mpr hf).sigma
     fun _ ↦ hasSum_degFiber f
+
 private lemma closedBall_pi_subset_polydisc {d : ℕ} {r : ℝ} (hr : r < 1) :
     (Set.univ.pi fun _ : Fin d ↦ closedBall (0 : ℂ) r) ⊆ polydisc d := fun _ hz ↦
   mem_polydisc.mpr fun j ↦
     (by simpa [mem_closedBall, dist_zero_right] using hz j trivial : ‖_‖ ≤ r).trans_lt hr
+
 private def realWordCoeff {d : ℕ} {φ : (Fin d → ℂ) → ℂ} {L : Type v} [NormedAddCommGroup L]
     [InnerProductSpace ℂ L] [CompleteSpace L] {m : PolydiscAglerDecomp φ L}
     (r : PolydiscRealization m) {k : ℕ} (f : Fin (k + 1) → Fin d) : ℂ :=
   ⟪r.β, m.decomp.P (f 0) ((List.ofFn fun i : Fin k ↦ r.D ∘L m.decomp.P (f i.succ)).prod r.γ)⟫_ℂ
+
 private def realDegCoeff {d : ℕ} {φ : (Fin d → ℂ) → ℂ} {L : Type v} [NormedAddCommGroup L]
     [InnerProductSpace ℂ L] [CompleteSpace L] {m : PolydiscAglerDecomp φ L}
     (r : PolydiscRealization m) (α : Fin d → ℕ) : ℂ :=
@@ -233,6 +245,7 @@ private def realDegCoeff {d : ℕ} {φ : (Fin d → ℂ) → ℂ} {L : Type v} [
   | 0 => r.a
   | k + 1 =>
     ∑ f ∈ Finset.univ.filter (fun f : Fin (k + 1) → Fin d ↦ wordDeg f = α), realWordCoeff r f
+
 private lemma isCompleteReinhardt_polydisc' (d : ℕ) :
     Complex.IsCompleteReinhardt (polydisc d) :=
   Complex.isCompleteReinhardt_iff.mpr fun _ _ hz hw j ↦ (hw j).trans_lt (mem_polydisc.mp hz j)

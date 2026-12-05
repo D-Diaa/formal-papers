@@ -49,10 +49,12 @@ variable {M N P : Type*} [Mul M] [Mul N] [Mul P]
 `f (x * y) = f x * f y ∨ f (x * y) = f y * f x` for all `x, y : M`. -/
 def IsHalfHom (f : M → N) : Prop :=
   ∀ x y : M, f (x * y) = f x * f y ∨ f (x * y) = f y * f x
+
 /-- A map `f : M → N` between multiplicative magmas is an *anti-homomorphism* if
 `f (x * y) = f y * f x` for all `x, y : M`. -/
 def IsAntiHom (f : M → N) : Prop :=
   ∀ x y : M, f (x * y) = f y * f x
+
 /-- A map `f : M → N` between multiplicative magmas is a *half-isomorphism* if it is bijective and
 a half-homomorphism. -/
 def IsHalfIso (f : M → N) : Prop :=
@@ -61,27 +63,35 @@ def IsHalfIso (f : M → N) : Prop :=
 /-- Definitional expansion of `IsHalfHom`. -/
 theorem isHalfHom_def (f : M → N) :
     IsHalfHom f = (∀ x y : M, f (x * y) = f x * f y ∨ f (x * y) = f y * f x) := rfl
+
 @[simp, grind =] theorem isHalfHom_iff {f : M → N} :
     IsHalfHom f ↔ ∀ x y : M, f (x * y) = f x * f y ∨ f (x * y) = f y * f x := Iff.rfl
+
 /-- Definitional expansion of `IsAntiHom`. -/
 theorem isAntiHom_def (f : M → N) :
     IsAntiHom f = (∀ x y : M, f (x * y) = f y * f x) := rfl
+
 @[simp, grind =] theorem isAntiHom_iff {f : M → N} :
     IsAntiHom f ↔ ∀ x y : M, f (x * y) = f y * f x := Iff.rfl
+
 /-- Definitional expansion of `IsHalfIso`. -/
 theorem isHalfIso_def (f : M → N) :
     IsHalfIso f = (Function.Bijective f ∧ IsHalfHom f) := rfl
+
 @[simp, grind =] theorem isHalfIso_iff {f : M → N} :
     IsHalfIso f ↔ Function.Bijective f ∧ IsHalfHom f := Iff.rfl
 
 /-- The identity map on a magma is a half-homomorphism. -/
 theorem isHalfHom_id : IsHalfHom (id : M → M) := fun _ _ ↦ Or.inl rfl
+
 /-- Every multiplicative homomorphism condition implies `IsHalfHom`. -/
 theorem isHalfHom_of_map_mul {f : M → N} (hf : ∀ x y : M, f (x * y) = f x * f y) : IsHalfHom f :=
   fun x y ↦ Or.inl (hf x y)
+
 /-- Every anti-homomorphism is a half-homomorphism. -/
 theorem IsAntiHom.isHalfHom {f : M → N} (hf : IsAntiHom f) : IsHalfHom f :=
   fun x y ↦ Or.inr (hf x y)
+
 /-- Half-homomorphisms are closed under composition. -/
 theorem IsHalfHom.comp {g : N → P} {f : M → N} (hg : IsHalfHom g) (hf : IsHalfHom f) :
     IsHalfHom (g ∘ f) := fun x y ↦ by
@@ -92,9 +102,11 @@ theorem IsHalfHom.comp {g : N → P} {f : M → N} (hg : IsHalfHom g) (hf : IsHa
 
 /-- Every `MulHom` `f : M →ₙ* N` is a half-homomorphism. -/
 theorem MulHom.isHalfHom (f : M →ₙ* N) : IsHalfHom f := isHalfHom_of_map_mul (map_mul f)
+
 /-- Every `MulHom` `f : M →ₙ* Nᵐᵒᵖ`, unwrapped via `MulOpposite.unop`, is an anti-homomorphism. -/
 theorem MulHom.isAntiHom_unop (f : M →ₙ* Nᵐᵒᵖ) : IsAntiHom (fun x ↦ (f x).unop) :=
   fun x y ↦ by simp only [map_mul, MulOpposite.unop_mul]
+
 /-- Every `MulHom` `f : M →ₙ* Nᵐᵒᵖ`, unwrapped via `MulOpposite.unop`, is a half-homomorphism. -/
 theorem MulHom.isHalfHom_unop (f : M →ₙ* Nᵐᵒᵖ) : IsHalfHom (fun x ↦ (f x).unop) :=
   f.isAntiHom_unop.isHalfHom
@@ -102,6 +114,7 @@ theorem MulHom.isHalfHom_unop (f : M →ₙ* Nᵐᵒᵖ) : IsHalfHom (fun x ↦ 
 /-- Every half-homomorphism preserves squares: `f (x * x) = f x * f x`. -/
 theorem IsHalfHom.map_sq {f : M → N} (hf : IsHalfHom f) (x : M) : f (x * x) = f x * f x := by
   rcases hf x x with h | h <;> exact h
+
 /-- Whenever `f x` and `f y` commute in `N`, a half-homomorphism satisfies
 `f (x * y) = f x * f y`. -/
 theorem IsHalfHom.map_mul_of_comm {f : M → N} (hf : IsHalfHom f) {x y : M}
@@ -109,6 +122,7 @@ theorem IsHalfHom.map_mul_of_comm {f : M → N} (hf : IsHalfHom f) {x y : M}
   rcases hf x y with h | h
   · exact h
   · exact h.trans hcomm.symm
+
 /-- An injective half-homomorphism reflects commuting pairs: if `f x * f y = f y * f x`, then
 `x * y = y * x`. -/
 theorem IsHalfHom.comm_of_injective {f : M → N} (hf : IsHalfHom f) (hinj : Function.Injective f)
@@ -117,10 +131,13 @@ theorem IsHalfHom.comm_of_injective {f : M → N} (hf : IsHalfHom f) (hinj : Fun
 
 /-- Every `IsHalfIso` is bijective. -/
 theorem IsHalfIso.bijective {f : M → N} (hf : IsHalfIso f) : Function.Bijective f := hf.1
+
 /-- Every `IsHalfIso` is a half-homomorphism. -/
 theorem IsHalfIso.isHalfHom {f : M → N} (hf : IsHalfIso f) : IsHalfHom f := hf.2
+
 /-- The identity map on a magma is a half-isomorphism. -/
 theorem isHalfIso_id : IsHalfIso (id : M → M) := ⟨Function.bijective_id, isHalfHom_id⟩
+
 /-- Half-isomorphisms are closed under composition. -/
 theorem IsHalfIso.comp {g : N → P} {f : M → N} (hg : IsHalfIso g) (hf : IsHalfIso f) :
     IsHalfIso (g ∘ f) := ⟨hg.1.comp hf.1, hg.2.comp hf.2⟩
@@ -169,7 +186,9 @@ instance instEquivLike : EquivLike (HalfMulEquiv M N) M N where
   coe_injective' e₁ e₂ h _ := by cases e₁; cases e₂; congr; exact Equiv.coe_fn_injective h
 
 @[simp] theorem toEquiv_eq_coe (e : HalfMulEquiv M N) : (e.toEquiv : M → N) = e := rfl
+
 @[simp, grind =] theorem coe_toEquiv (e : HalfMulEquiv M N) : ⇑e.toEquiv = e := rfl
+
 @[simp, grind =] theorem mk_apply (e : M ≃ N)
     (h : ∀ x y : M, e (x * y) = e x * e y ∨ e (x * y) = e y * e x) (x : M) :
     (⟨e, h⟩ : HalfMulEquiv M N) x = e x := rfl
@@ -180,6 +199,7 @@ instance instEquivLike : EquivLike (HalfMulEquiv M N) M N where
 
 /-- Every bundled `HalfMulEquiv` satisfies `IsHalfHom`. -/
 theorem isHalfHom (e : HalfMulEquiv M N) : IsHalfHom e := e.map_mul_or
+
 /-- Every bundled `HalfMulEquiv` satisfies `IsHalfIso`. -/
 theorem isHalfIso (e : HalfMulEquiv M N) : IsHalfIso e := ⟨EquivLike.bijective e, e.isHalfHom⟩
 
@@ -187,6 +207,7 @@ theorem isHalfIso (e : HalfMulEquiv M N) : IsHalfIso e := ⟨EquivLike.bijective
 noncomputable def ofIsHalfIso {f : M → N} (hf : IsHalfIso f) : HalfMulEquiv M N where
   toEquiv := Equiv.ofBijective f hf.bijective
   map_mul_or := hf.isHalfHom
+
 @[simp, grind =] theorem ofIsHalfIso_apply {f : M → N} (hf : IsHalfIso f) (x : M) :
     ofIsHalfIso hf x = f x := rfl
 
@@ -198,6 +219,7 @@ def refl : HalfMulEquiv M M where
 
 variable (M) in
 theorem refl_def : refl M = ⟨Equiv.refl M, fun _ _ ↦ Or.inl rfl⟩ := rfl
+
 @[simp, grind =] theorem refl_apply (x : M) : refl M x = x := rfl
 
 /-- Composition of bundled half-isomorphisms. -/
@@ -208,11 +230,13 @@ def trans {P : Type*} [Mul P] (e₁ : HalfMulEquiv M N) (e₂ : HalfMulEquiv N P
 
 theorem trans_def {P : Type*} [Mul P] (e₁ : HalfMulEquiv M N) (e₂ : HalfMulEquiv N P) :
     e₁.trans e₂ = ⟨e₁.toEquiv.trans e₂.toEquiv, e₂.isHalfHom.comp e₁.isHalfHom⟩ := rfl
+
 @[simp, grind =] theorem trans_apply {P : Type*} [Mul P] (e₁ : HalfMulEquiv M N)
     (e₂ : HalfMulEquiv N P) (x : M) : e₁.trans e₂ x = e₂ (e₁ x) := rfl
 
 @[simp, grind =] theorem toEquiv_symm_apply_apply (e : HalfMulEquiv M N) (x : M) :
     e.toEquiv.symm (e x) = x := e.left_inv x
+
 @[simp, grind =] theorem apply_toEquiv_symm_apply (e : HalfMulEquiv M N) (y : N) :
     e (e.toEquiv.symm y) = y := e.right_inv y
 
@@ -224,8 +248,10 @@ theorem trans_def {P : Type*} [Mul P] (e₁ : HalfMulEquiv M N) (e₂ : HalfMulE
 def ofMulEquiv (e : M ≃* N) : HalfMulEquiv M N where
   toEquiv := e.toEquiv
   map_mul_or x y := Or.inl (map_mul e x y)
+
 theorem ofMulEquiv_def (e : M ≃* N) :
     ofMulEquiv e = ⟨e.toEquiv, fun x y ↦ Or.inl (map_mul e x y)⟩ := rfl
+
 @[simp, grind =] theorem ofMulEquiv_apply (e : M ≃* N) (x : M) : ofMulEquiv e x = e x := rfl
 
 /-- Every multiplicative anti-equivalence `M ≃* Nᵐᵒᵖ` induces a `HalfMulEquiv M N` via
@@ -235,8 +261,10 @@ def ofMulEquivOp (e : M ≃* Nᵐᵒᵖ) : HalfMulEquiv M N where
   map_mul_or x y := Or.inr <| by
     change (e (x * y)).unop = (e y).unop * (e x).unop
     rw [map_mul, MulOpposite.unop_mul]
+
 theorem ofMulEquivOp_def (e : M ≃* Nᵐᵒᵖ) :
     ofMulEquivOp e = ⟨e.toEquiv.trans MulOpposite.opEquiv.symm, (ofMulEquivOp e).map_mul_or⟩ := rfl
+
 @[simp, grind =] theorem ofMulEquivOp_apply (e : M ≃* Nᵐᵒᵖ) (x : M) :
     ofMulEquivOp e x = (e x).unop := rfl
 
@@ -572,6 +600,7 @@ noncomputable def IsHalfHom.toMonoidHomSum {f : G → H} (hf : IsHalfHom f) :
 theorem IsHalfHom.coe_inl_of_toMonoidHomSum {f : G → H} (hf : IsHalfHom f) {φ : G →* H}
     (h : hf.toMonoidHomSum = Sum.inl φ) (x : G) : φ x = f x := by
   unfold IsHalfHom.toMonoidHomSum at h; split_ifs at h with hmul; cases h; rfl
+
 /-- Evaluation of `IsHalfHom.toMonoidHomSum` in the right (`G →* Hᵐᵒᵖ`) branch. -/
 theorem IsHalfHom.unop_inr_of_toMonoidHomSum {f : G → H} (hf : IsHalfHom f) {ψ : G →* Hᵐᵒᵖ}
     (h : hf.toMonoidHomSum = Sum.inr ψ) (x : G) : (ψ x).unop = f x := by
@@ -585,13 +614,18 @@ def symm (e : HalfMulEquiv G H) : HalfMulEquiv H G where
 
 theorem symm_def (e : HalfMulEquiv G H) :
     e.symm = ⟨e.toEquiv.symm, e.symm.map_mul_or⟩ := rfl
+
 @[simp, grind =] theorem symm_apply (e : HalfMulEquiv G H) (y : H) :
     e.symm y = e.toEquiv.symm y := rfl
+
 theorem symm_apply_apply (e : HalfMulEquiv G H) (x : G) : e.symm (e x) = x :=
   e.left_inv x
+
 theorem apply_symm_apply (e : HalfMulEquiv G H) (y : H) : e (e.symm y) = y :=
   e.right_inv y
+
 @[simp] theorem symm_symm (e : HalfMulEquiv G H) : e.symm.symm = e := rfl
+
 @[simp] theorem symm_refl : (refl G).symm = refl G := rfl
 
 /-- Bundled Scott corollary for bijective half-isomorphisms between groups: every
@@ -611,6 +645,7 @@ noncomputable def toMulEquivSum (e : HalfMulEquiv G H) : (G ≃* H) ⊕ (G ≃* 
 theorem coe_inl_of_toMulEquivSum (e : HalfMulEquiv G H) {φ : G ≃* H}
     (h : e.toMulEquivSum = Sum.inl φ) (x : G) : φ x = e x := by
   unfold toMulEquivSum at h; split_ifs at h with hmul; cases h; rfl
+
 /-- Evaluation of `HalfMulEquiv.toMulEquivSum` in the right (`G ≃* Hᵐᵒᵖ`) branch. -/
 theorem unop_inr_of_toMulEquivSum (e : HalfMulEquiv G H) {ψ : G ≃* Hᵐᵒᵖ}
     (h : e.toMulEquivSum = Sum.inr ψ) (x : G) : (ψ x).unop = e x := by
@@ -636,13 +671,16 @@ section GroupInvWitness
 variable {G : Type*} [Group G]
 /-- Group inversion `x ↦ x⁻¹` is an anti-homomorphism on any group `G`. -/
 theorem isAntiHom_inv : IsAntiHom (Inv.inv : G → G) := fun x y ↦ mul_inv_rev x y
+
 /-- Group inversion `x ↦ x⁻¹` is a half-homomorphism on any group `G`. -/
 theorem isHalfHom_inv : IsHalfHom (Inv.inv : G → G) := isAntiHom_inv.isHalfHom
+
 variable (G) in
 /-- Group inversion packaged as a bundled half-automorphism `HalfMulEquiv G G`. -/
 def HalfMulEquiv.inv : HalfMulEquiv G G where
   toEquiv := Equiv.inv G
   map_mul_or x y := Or.inr (mul_inv_rev x y)
+
 @[simp, grind =] theorem HalfMulEquiv.inv_apply (x : G) : HalfMulEquiv.inv G x = x⁻¹ := rfl
 end GroupInvWitness
 
@@ -673,9 +711,11 @@ theorem IsRightBol.hasRightInverseProperty (h : IsRightBol L) : HasRightInverseP
   hasRightInverseProperty_iff.mpr fun x y ↦ by
     have h1 := isRightBol_iff.mp h x (rightInv x) y
     rw [mul_rightInv, one_mul] at h1; exact Quasigroup.mul_right_cancel h1
+
 /-- Every right Bol loop has two-sided inverses. -/
 theorem IsRightBol.hasTwoSidedInverses (h : IsRightBol L) : HasTwoSidedInverses L :=
   h.hasRightInverseProperty.hasTwoSidedInverses
+
 /-- In any right Bol loop, the right and middle nuclei coincide: `N_ρ(L) = N_μ(L)`. -/
 theorem IsRightBol.rightNucleus_eq_midNucleus (h : IsRightBol L) :
     rightNucleus L = midNucleus L := by
@@ -707,10 +747,12 @@ theorem isMoufang_iff_leftBol_and_rightBol :
 /-- First (left outer) Moufang identity: `x * (y * (x * z)) = ((x * y) * x) * z`. -/
 theorem IsMoufang.moufang_left_outer (h : IsMoufang L) (x y z : L) :
     x * (y * (x * z)) = ((x * y) * x) * z := isMoufang_iff.mp h x y z
+
 /-- Second (right outer) Moufang identity: `((z * x) * y) * x = z * (x * (y * x))`. -/
 theorem IsMoufang.moufang_right_outer (h : IsMoufang L) (x y z : L) :
     ((z * x) * y) * x = z * (x * (y * x)) :=
   (isRightBol_iff.mp h.isRightBol x y z).trans (congrArg (z * ·) (h.flexible x y))
+
 /-- Third (right-associated middle) Moufang identity: `(x * y) * (z * x) = x * ((y * z) * x)`. -/
 theorem IsMoufang.moufang_middle_right (h : IsMoufang L) (x y z : L) :
     (x * y) * (z * x) = x * ((y * z) * x) := by
@@ -727,6 +769,7 @@ theorem IsMoufang.moufang_middle_right (h : IsMoufang L) (x y z : L) :
   have h3 := hrip (leftInv x) ((y * leftInv x) * (x * (z * x)))
   rw [rightInv_leftInv, h2] at h3
   exact h1.symm.trans (congrArg (x * ·) h3.symm)
+
 /-- Fourth (left-associated middle) Moufang identity: `(x * y) * (z * x) = (x * (y * z)) * x`. -/
 theorem IsMoufang.moufang_middle_left (h : IsMoufang L) (x y z : L) :
     (x * y) * (z * x) = (x * (y * z)) * x :=
@@ -735,11 +778,14 @@ theorem IsMoufang.moufang_middle_left (h : IsMoufang L) (x y z : L) :
 /-- Every Moufang loop is left alternative: `(x * x) * y = x * (x * y)`. -/
 theorem IsMoufang.isLeftAlternative (h : IsMoufang L) : IsLeftAlternative L where
   left_alt x y := by simpa only [one_mul, mul_one] using (h.moufang_left_outer x 1 y).symm
+
 /-- Every Moufang loop is right alternative: `(x * y) * y = x * (y * y)`. -/
 theorem IsMoufang.isRightAlternative (h : IsMoufang L) : IsRightAlternative L where
   right_alt x y := by simpa only [one_mul, mul_one] using h.moufang_right_outer y 1 x
+
 /-- Every Moufang loop is flexible (`IsFlexible L`). -/
 theorem IsMoufang.toIsFlexible (h : IsMoufang L) : IsFlexible L := ⟨h.flexible⟩
+
 /-- Every Moufang loop is alternative (`IsAlternative L`). -/
 theorem IsMoufang.toIsAlternative (h : IsMoufang L) : IsAlternative L :=
   { h.isLeftAlternative, h.isRightAlternative with }
@@ -749,10 +795,12 @@ theorem IsMoufang.toIsAlternative (h : IsMoufang L) : IsAlternative L :=
 theorem IsMoufang.midNucleus_eq_nucleus (h : IsMoufang L) : midNucleus L = nucleus L := by
   rw [← h.isLeftBol.midNucleus_inter_rightNucleus_eq_nucleus,
     h.isRightBol.rightNucleus_eq_midNucleus, Set.inter_self]
+
 /-- In any Moufang loop, the left nucleus coincides with the full nucleus:
 `leftNucleus L = nucleus L`. -/
 theorem IsMoufang.leftNucleus_eq_nucleus (h : IsMoufang L) : leftNucleus L = nucleus L :=
   h.isLeftBol.leftNucleus_eq_midNucleus.trans h.midNucleus_eq_nucleus
+
 /-- In any Moufang loop, the right nucleus coincides with the full nucleus:
 `rightNucleus L = nucleus L`. -/
 theorem IsMoufang.rightNucleus_eq_nucleus (h : IsMoufang L) : rightNucleus L = nucleus L :=

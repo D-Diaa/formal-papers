@@ -64,7 +64,9 @@ open TauCeti
 section UpperHalfSpaceDiffeomorph
 
 private abbrev Hyp3 := UpperHalfSpace (EuclideanSpace ℝ (Fin 2))
+
 private abbrev Hyp3Prod := WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ)
+
 private abbrev Hyp3Isom := Isom ModelGeometry.hyperbolic.model ModelGeometry.hyperbolic.Space
 
 /-- Logarithmic height coordinate map `(x, t) ↦ (x 0, x 1, log t)` from `ℍ³` to `ℝ³`. -/

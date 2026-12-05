@@ -51,46 +51,59 @@ variable {M : Type*} [AddCommMonoid M]
 
 /-- The degree-`m` graded level set `{x : M | (x, m) ∈ S}` of `S : AddSubmonoid (M × ℕ)`. -/
 def gradedLevel (S : AddSubmonoid (M × ℕ)) (m : ℕ) : Set M := {x : M | (x, m) ∈ S}
+
 /-- Definitional unfolding of `S.gradedLevel m` as `{x : M | (x, m) ∈ S}`. -/
 theorem gradedLevel_def (S : AddSubmonoid (M × ℕ)) (m : ℕ) :
     S.gradedLevel m = {x : M | (x, m) ∈ S} := rfl
+
 /-- Membership in `S.gradedLevel m` holds iff `(x, m) ∈ S`. -/
 @[simp, grind =] theorem mem_gradedLevel_iff {S : AddSubmonoid (M × ℕ)} {m : ℕ} {x : M} :
     x ∈ S.gradedLevel m ↔ (x, m) ∈ S := Iff.rfl
+
 /-- Zero always belongs to the degree-zero graded level set `S.gradedLevel 0`. -/
 theorem zero_mem_gradedLevel_zero (S : AddSubmonoid (M × ℕ)) : (0 : M) ∈ S.gradedLevel 0 :=
   S.zero_mem
+
 /-- Taking degree-`m` graded level sets is monotone in the submonoid `S`. -/
 @[gcongr] theorem gradedLevel_mono {S₁ S₂ : AddSubmonoid (M × ℕ)} (h : S₁ ≤ S₂) (m : ℕ) :
     S₁.gradedLevel m ⊆ S₂.gradedLevel m := fun _ hx ↦ h hx
+
 /-- Pointwise addition of `S.gradedLevel m` and `S.gradedLevel n` lands in degree `m + n`. -/
 theorem gradedLevel_add_subset (S : AddSubmonoid (M × ℕ)) (m n : ℕ) :
     S.gradedLevel m + S.gradedLevel n ⊆ S.gradedLevel (m + n) :=
   fun _ ⟨_, hx, _, hy, hxy⟩ ↦ hxy ▸ S.add_mem hx hy
+
 /-- Multiplying `x ∈ S.gradedLevel m` by `k : ℕ` yields `k • x ∈ S.gradedLevel (k * m)`. -/
 theorem nsmul_mem_gradedLevel_mul (S : AddSubmonoid (M × ℕ)) {m : ℕ} {x : M}
     (hx : x ∈ S.gradedLevel m) (k : ℕ) : k • x ∈ S.gradedLevel (k * m) := by
   simpa only [mem_gradedLevel_iff, Prod.smul_mk, smul_eq_mul] using S.nsmul_mem hx k
+
 /-- `S` has a **trivial zero-degree base** if `(x, 0) ∈ S` forces `x = 0`. -/
 def HasZeroDegreeBase (S : AddSubmonoid (M × ℕ)) : Prop := ∀ x : M, (x, 0) ∈ S → x = 0
+
 /-- Definitional unfolding of `S.HasZeroDegreeBase`. -/
 theorem hasZeroDegreeBase_def (S : AddSubmonoid (M × ℕ)) :
     S.HasZeroDegreeBase = (∀ x : M, (x, 0) ∈ S → x = 0) := rfl
+
 /-- `S.HasZeroDegreeBase` holds iff every `(x, 0) ∈ S` satisfies `x = 0`. -/
 @[grind =] theorem hasZeroDegreeBase_iff {S : AddSubmonoid (M × ℕ)} :
     S.HasZeroDegreeBase ↔ ∀ x : M, (x, 0) ∈ S → x = 0 := Iff.rfl
+
 /-- `S.HasZeroDegreeBase` holds iff the degree-zero level set `S.gradedLevel 0` equals `{0}`. -/
 theorem hasZeroDegreeBase_iff_gradedLevel_zero_eq_singleton {S : AddSubmonoid (M × ℕ)} :
     S.HasZeroDegreeBase ↔ S.gradedLevel 0 = {0} :=
   ⟨fun h ↦ Subset.antisymm (fun x hx ↦ mem_singleton_iff.mpr (h x hx))
       (singleton_subset_iff.mpr S.zero_mem_gradedLevel_zero),
     fun h _ hx ↦ mem_singleton_iff.mp (h ▸ hx)⟩
+
 /-- The bottom submonoid `⊥` has a trivial zero-degree base. -/
 theorem HasZeroDegreeBase.bot : (⊥ : AddSubmonoid (M × ℕ)).HasZeroDegreeBase :=
   fun _ hx ↦ congrArg Prod.fst (AddSubmonoid.mem_bot.mp hx)
+
 /-- `HasZeroDegreeBase` descends to submonoids. -/
 theorem HasZeroDegreeBase.mono {S₁ S₂ : AddSubmonoid (M × ℕ)} (h : S₁ ≤ S₂)
     (h₂ : S₂.HasZeroDegreeBase) : S₁.HasZeroDegreeBase := fun x hx ↦ h₂ x (h hx)
+
 /-- The `p`-th **Veronese submonoid** `{(x, m) | (x, p * m) ∈ S}` of `S : AddSubmonoid (M × ℕ)`. -/
 def veronese (S : AddSubmonoid (M × ℕ)) (p : ℕ) : AddSubmonoid (M × ℕ) where
   carrier := {q : M × ℕ | (q.1, p * q.2) ∈ S}
@@ -100,22 +113,28 @@ def veronese (S : AddSubmonoid (M × ℕ)) (p : ℕ) : AddSubmonoid (M × ℕ) w
   add_mem' ha hb := by
     simp only [mem_ofPred_eq, Prod.fst_add, Prod.snd_add, mul_add]
     exact S.add_mem ha hb
+
 /-- The underlying set of `S.veronese p` is `{q : M × ℕ | (q.1, p * q.2) ∈ S}`. -/
 theorem coe_veronese (S : AddSubmonoid (M × ℕ)) (p : ℕ) :
     (S.veronese p : Set (M × ℕ)) = {q : M × ℕ | (q.1, p * q.2) ∈ S} := rfl
+
 /-- Membership in `S.veronese p` holds iff `(q.1, p * q.2) ∈ S`. -/
 @[simp, grind =] theorem mem_veronese_iff {S : AddSubmonoid (M × ℕ)} {p : ℕ} {q : M × ℕ} :
     q ∈ S.veronese p ↔ (q.1, p * q.2) ∈ S := Iff.rfl
+
 /-- The degree-`m` level of `S.veronese p` equals `S.gradedLevel (p * m)`. -/
 @[simp] theorem gradedLevel_veronese (S : AddSubmonoid (M × ℕ)) (p m : ℕ) :
     (S.veronese p).gradedLevel m = S.gradedLevel (p * m) := rfl
+
 /-- The `1`-st Veronese submonoid `S.veronese 1` equals `S`. -/
 @[simp] theorem veronese_one (S : AddSubmonoid (M × ℕ)) : S.veronese 1 = S :=
   AddSubmonoid.ext fun q ↦ by simp
+
 /-- Iterated Veronese submonoids compose by multiplying the exponents. -/
 theorem veronese_veronese (S : AddSubmonoid (M × ℕ)) (p q : ℕ) :
     (S.veronese p).veronese q = S.veronese (p * q) :=
   AddSubmonoid.ext fun r ↦ by simp [mul_assoc]
+
 /-- `HasZeroDegreeBase` is preserved by every Veronese submonoid `S.veronese p`. -/
 theorem HasZeroDegreeBase.veronese {S : AddSubmonoid (M × ℕ)} (h : S.HasZeroDegreeBase) (p : ℕ) :
     (S.veronese p).HasZeroDegreeBase := fun x hx ↦ h x (by simpa using hx)
@@ -128,14 +147,18 @@ def okounkovEmbed (ι : M →+ E) : M × ℕ →+ E × ℝ where
   toFun q := (ι q.1, (q.2 : ℝ))
   map_zero' := by simp
   map_add' a b := by ext <;> simp
+
 /-- Definitional unfolding of `okounkovEmbed ι q` as `(ι q.1, (q.2 : ℝ))`. -/
 theorem okounkovEmbed_def (ι : M →+ E) (q : M × ℕ) :
     okounkovEmbed ι q = (ι q.1, (q.2 : ℝ)) := rfl
+
 /-- Evaluating `okounkovEmbed ι` at `(x, m)` yields `(ι x, (m : ℝ))`. -/
 @[simp, grind =] theorem okounkovEmbed_apply (ι : M →+ E) (x : M) (m : ℕ) :
     okounkovEmbed ι (x, m) = (ι x, (m : ℝ)) := rfl
+
 /-- The first coordinate of `okounkovEmbed ι q` is `ι q.1`. -/
 @[simp] theorem fst_okounkovEmbed (ι : M →+ E) (q : M × ℕ) : (okounkovEmbed ι q).1 = ι q.1 := rfl
+
 /-- The second coordinate of `okounkovEmbed ι q` is `(q.2 : ℝ)`. -/
 @[simp] theorem snd_okounkovEmbed (ι : M →+ E) (q : M × ℕ) :
     (okounkovEmbed ι q).2 = (q.2 : ℝ) := rfl
@@ -146,55 +169,69 @@ variable {M E : Type*} [AddCommMonoid M] [AddCommMonoid E] [Module ℝ E]
 /-- The rescaled degree-`m` level set `(m : ℝ)⁻¹ • (ι '' S.gradedLevel m)` in `E`. -/
 noncomputable def scaledLevel (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) (m : ℕ) : Set E :=
   ((m : ℝ)⁻¹) • (ι '' S.gradedLevel m)
+
 /-- Definitional unfolding of `S.scaledLevel ι m` as `(m : ℝ)⁻¹ • (ι '' S.gradedLevel m)`. -/
 theorem scaledLevel_def (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) (m : ℕ) :
     S.scaledLevel ι m = ((m : ℝ)⁻¹) • (ι '' S.gradedLevel m) := rfl
+
 /-- `v ∈ S.scaledLevel ι m` holds iff `v = (m : ℝ)⁻¹ • ι x` for some `x ∈ S.gradedLevel m`. -/
 @[simp, grind =] theorem mem_scaledLevel_iff {S : AddSubmonoid (M × ℕ)} {ι : M →+ E} {m : ℕ}
     {v : E} : v ∈ S.scaledLevel ι m ↔ ∃ x ∈ S.gradedLevel m, ((m : ℝ)⁻¹) • ι x = v := by
   simp only [scaledLevel, mem_smul_set, mem_image, exists_exists_and_eq_and]
+
 /-- Rescaled degree-`m` level sets are monotone in the submonoid `S`. -/
 @[gcongr] theorem scaledLevel_mono {S₁ S₂ : AddSubmonoid (M × ℕ)} (h : S₁ ≤ S₂) (ι : M →+ E)
     (m : ℕ) : S₁.scaledLevel ι m ⊆ S₂.scaledLevel ι m :=
   smul_set_mono (image_mono (gradedLevel_mono h m))
+
 /-- Positive-degree rescaled points `⋃ (m : ℕ) (_ : 1 ≤ m), S.scaledLevel ι m` (`1 ≤ m`). -/
 noncomputable def rescaledPoints (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) : Set E :=
   ⋃ (m : ℕ) (_ : 1 ≤ m), S.scaledLevel ι m
+
 /-- Definitional unfolding of `S.rescaledPoints ι` as the union of `S.scaledLevel ι m`
 (`1 ≤ m`). -/
 theorem rescaledPoints_def (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     S.rescaledPoints ι = ⋃ (m : ℕ) (_ : 1 ≤ m), S.scaledLevel ι m := rfl
+
 /-- Membership in `S.rescaledPoints ι` holds iff `v = (m : ℝ)⁻¹ • ι x` for some `1 ≤ m` and
 `x ∈ S.gradedLevel m`. -/
 @[simp, grind =] theorem mem_rescaledPoints_iff {S : AddSubmonoid (M × ℕ)} {ι : M →+ E} {v : E} :
     v ∈ S.rescaledPoints ι ↔
       ∃ m : ℕ, 1 ≤ m ∧ ∃ x ∈ S.gradedLevel m, ((m : ℝ)⁻¹) • ι x = v := by
   simp only [rescaledPoints, mem_iUnion, mem_scaledLevel_iff, exists_prop]
+
 /-- Every rescaled level `S.scaledLevel ι m` (`1 ≤ m`) is a subset of `S.rescaledPoints ι`. -/
 theorem scaledLevel_subset_rescaledPoints (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) {m : ℕ}
     (hm : 1 ≤ m) : S.scaledLevel ι m ⊆ S.rescaledPoints ι :=
   fun _ hv ↦ mem_iUnion₂.mpr ⟨m, hm, hv⟩
+
 /-- Positive-degree rescaled points are monotone in the submonoid `S`. -/
 @[gcongr] theorem rescaledPoints_mono {S₁ S₂ : AddSubmonoid (M × ℕ)} (h : S₁ ≤ S₂) (ι : M →+ E) :
     S₁.rescaledPoints ι ⊆ S₂.rescaledPoints ι :=
   iUnion₂_mono fun m _ ↦ scaledLevel_mono h ι m
+
 /-- The **Okounkov cone** `PointedCone.hull ℝ (okounkovEmbed ι '' S)` in `E × ℝ`. -/
 def okounkovCone (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) : PointedCone ℝ (E × ℝ) :=
   PointedCone.hull ℝ (okounkovEmbed ι '' (S : Set (M × ℕ)))
+
 /-- Definitional unfolding of `S.okounkovCone ι` as `PointedCone.hull ℝ (okounkovEmbed ι '' S)`. -/
 theorem okounkovCone_def (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     S.okounkovCone ι = PointedCone.hull ℝ (okounkovEmbed ι '' (S : Set (M × ℕ))) := rfl
+
 /-- The embedded image `okounkovEmbed ι q` of any `q ∈ S` lies in `S.okounkovCone ι`. -/
 theorem okounkovEmbed_mem_okounkovCone {S : AddSubmonoid (M × ℕ)} (ι : M →+ E) {q : M × ℕ}
     (hq : q ∈ S) : okounkovEmbed ι q ∈ S.okounkovCone ι := PointedCone.subset_hull ⟨q, hq, rfl⟩
+
 /-- The Okounkov cone `S.okounkovCone ι` is monotone in the submonoid `S`. -/
 @[gcongr] theorem okounkovCone_mono {S₁ S₂ : AddSubmonoid (M × ℕ)} (h : S₁ ≤ S₂) (ι : M →+ E) :
     S₁.okounkovCone ι ≤ S₂.okounkovCone ι := Submodule.span_mono (image_mono h)
+
 /-- Every point of `S.okounkovCone ι` has nonnegative height in its second coordinate. -/
 theorem snd_nonneg_of_mem_okounkovCone {S : AddSubmonoid (M × ℕ)} {ι : M →+ E} {p : E × ℝ}
     (hp : p ∈ S.okounkovCone ι) : 0 ≤ p.2 :=
   Submodule.span_induction (fun _ ⟨q, _, hq⟩ ↦ hq ▸ Nat.cast_nonneg q.2) (by simp)
     (fun _ _ _ _ ha hb ↦ add_nonneg ha hb) (fun c _ _ ha ↦ mul_nonneg c.2 ha) hp
+
 /-- Every `u ∈ S.rescaledPoints ι` embeds at height `1` into `S.okounkovCone ι`. -/
 theorem mem_okounkovCone_one_of_mem_rescaledPoints {S : AddSubmonoid (M × ℕ)} {ι : M →+ E}
     {u : E} (hu : u ∈ S.rescaledPoints ι) : (u, (1 : ℝ)) ∈ S.okounkovCone ι := by
@@ -203,6 +240,7 @@ theorem mem_okounkovCone_one_of_mem_rescaledPoints {S : AddSubmonoid (M × ℕ)}
   convert PointedCone.smul_mem (S.okounkovCone ι)
     (inv_nonneg.mpr (Nat.cast_nonneg m)) (okounkovEmbed_mem_okounkovCone ι hx) using 1
   exact Prod.ext rfl (by simp [hm0])
+
 /-- The Okounkov cone of `AddSubmonoid.closure s` is generated by `okounkovEmbed ι '' s`. -/
 theorem okounkovCone_closure_eq_hull (s : Set (M × ℕ)) (ι : M →+ E) :
     (AddSubmonoid.closure s).okounkovCone ι = PointedCone.hull ℝ (okounkovEmbed ι '' s) := by
@@ -213,22 +251,28 @@ theorem okounkovCone_closure_eq_hull (s : Set (M × ℕ)) (ι : M →+ E) :
     ((map_zero (okounkovEmbed ι)).symm ▸ (PointedCone.hull ℝ _).zero_mem)
     (fun x y _ _ hx hy ↦ (map_add (okounkovEmbed ι) x y).symm ▸
       (PointedCone.hull ℝ _).add_mem hx hy) hq
+
 /-- The algebraic **Newton–Okounkov core** `convexHull ℝ (S.rescaledPoints ι)`. -/
 noncomputable def newtonOkounkovCore (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) : Set E :=
   convexHull ℝ (S.rescaledPoints ι)
+
 /-- Definitional unfolding of `S.newtonOkounkovCore ι` as `convexHull ℝ (S.rescaledPoints ι)`. -/
 theorem newtonOkounkovCore_def (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     S.newtonOkounkovCore ι = convexHull ℝ (S.rescaledPoints ι) := rfl
+
 /-- The rescaled points `S.rescaledPoints ι` are contained in `S.newtonOkounkovCore ι`. -/
 theorem rescaledPoints_subset_newtonOkounkovCore (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     S.rescaledPoints ι ⊆ S.newtonOkounkovCore ι := subset_convexHull ℝ _
+
 /-- `S.newtonOkounkovCore ι` is convex over `ℝ`. -/
 theorem convex_newtonOkounkovCore (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     Convex ℝ (S.newtonOkounkovCore ι) := convex_convexHull ℝ _
+
 /-- The algebraic Newton–Okounkov core `S.newtonOkounkovCore ι` is monotone in `S`. -/
 @[gcongr] theorem newtonOkounkovCore_mono {S₁ S₂ : AddSubmonoid (M × ℕ)} (h : S₁ ≤ S₂)
     (ι : M →+ E) : S₁.newtonOkounkovCore ι ⊆ S₂.newtonOkounkovCore ι :=
   convexHull_mono (rescaledPoints_mono h ι)
+
 /-- Every point of `S.newtonOkounkovCore ι` lies in the height-one slice of `S.okounkovCone ι`. -/
 theorem mem_okounkovCone_one_of_mem_newtonOkounkovCore {S : AddSubmonoid (M × ℕ)} {ι : M →+ E}
     {v : E} (hv : v ∈ S.newtonOkounkovCore ι) : (v, (1 : ℝ)) ∈ S.okounkovCone ι :=
@@ -241,23 +285,29 @@ variable [TopologicalSpace E]
 /-- The **Newton–Okounkov body** `closure (S.newtonOkounkovCore ι)` of `(S, ι)`. -/
 noncomputable def newtonOkounkovBody (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) : Set E :=
   _root_.closure (S.newtonOkounkovCore ι)
+
 /-- Definitional unfolding of `S.newtonOkounkovBody ι` as `closure (S.newtonOkounkovCore ι)`. -/
 theorem newtonOkounkovBody_def (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     S.newtonOkounkovBody ι = _root_.closure (S.newtonOkounkovCore ι) := rfl
+
 /-- The algebraic core `S.newtonOkounkovCore ι` is contained in `S.newtonOkounkovBody ι`. -/
 theorem newtonOkounkovCore_subset_newtonOkounkovBody (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     S.newtonOkounkovCore ι ⊆ S.newtonOkounkovBody ι := _root_.subset_closure
+
 /-- The rescaled points `S.rescaledPoints ι` are contained in `S.newtonOkounkovBody ι`. -/
 theorem rescaledPoints_subset_newtonOkounkovBody (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     S.rescaledPoints ι ⊆ S.newtonOkounkovBody ι :=
   (S.rescaledPoints_subset_newtonOkounkovCore ι).trans _root_.subset_closure
+
 /-- The Newton–Okounkov body `S.newtonOkounkovBody ι` is closed. -/
 theorem isClosed_newtonOkounkovBody (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     IsClosed (S.newtonOkounkovBody ι) := isClosed_closure
+
 /-- The Newton–Okounkov body `S.newtonOkounkovBody ι` is monotone in the submonoid `S`. -/
 @[gcongr] theorem newtonOkounkovBody_mono {S₁ S₂ : AddSubmonoid (M × ℕ)} (h : S₁ ≤ S₂)
     (ι : M →+ E) : S₁.newtonOkounkovBody ι ⊆ S₂.newtonOkounkovBody ι :=
   _root_.closure_mono (newtonOkounkovCore_mono h ι)
+
 /-- `S.newtonOkounkovBody ι` is convex under continuous addition and constant `ℝ`-scaling. -/
 theorem convex_newtonOkounkovBody [ContinuousAdd E] [ContinuousConstSMul ℝ E]
     (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) : Convex ℝ (S.newtonOkounkovBody ι) := by
@@ -285,6 +335,7 @@ theorem scaledLevel_subset_mul (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) {m 
   rw [map_nsmul, ← Nat.cast_smul_eq_nsmul ℝ, Nat.cast_mul, mul_inv, smul_smul]
   congr 1
   field_simp
+
 /-- `S.newtonOkounkovCore ι` equals the directed union of `convexHull ℝ (S.scaledLevel ι m)`. -/
 theorem newtonOkounkovCore_eq_iUnion_convexHull (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     S.newtonOkounkovCore ι = ⋃ (m : ℕ) (_ : 1 ≤ m), convexHull ℝ (S.scaledLevel ι m) := by
@@ -296,6 +347,7 @@ theorem newtonOkounkovCore_eq_iUnion_convexHull (S : AddSubmonoid (M × ℕ)) (�
       convexHull_mono (by simpa only [mul_comm] using S.scaledLevel_subset_mul ι p₁.2 p₂.2),
       convexHull_mono (S.scaledLevel_subset_mul ι p₂.2 p₁.2)⟩
   simpa only [iUnion_subtype] using hconv
+
 /-- Rescaled levels of `S.veronese p` scale by `(p : ℝ)` (`1 ≤ p`). -/
 theorem scaledLevel_veronese (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) {p : ℕ} (hp : 1 ≤ p)
     (m : ℕ) : (S.veronese p).scaledLevel ι m = (p : ℝ) • S.scaledLevel ι (p * m) := by
@@ -303,6 +355,7 @@ theorem scaledLevel_veronese (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) {p : 
   rw [scaledLevel_def, gradedLevel_veronese, scaledLevel_def, smul_smul, Nat.cast_mul, mul_inv]
   congr 1
   field_simp
+
 /-- Rescaled points of `S.veronese p` (`1 ≤ p`) equal `(p : ℝ) • S.rescaledPoints ι`. -/
 theorem rescaledPoints_veronese (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) {p : ℕ} (hp : 1 ≤ p) :
     (S.veronese p).rescaledPoints ι = (p : ℝ) • S.rescaledPoints ι := by
@@ -315,10 +368,12 @@ theorem rescaledPoints_veronese (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) {p
       smul_mem_smul_set (S.scaledLevel_subset_mul ι hm hp hv_m)
     rw [← S.scaledLevel_veronese ι hp m] at hmem
     exact (S.veronese p).scaledLevel_subset_rescaledPoints ι hm hmem
+
 /-- Veronese homogeneity of `newtonOkounkovCore` (`1 ≤ p`). -/
 theorem newtonOkounkovCore_veronese (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) {p : ℕ}
     (hp : 1 ≤ p) : (S.veronese p).newtonOkounkovCore ι = (p : ℝ) • S.newtonOkounkovCore ι := by
   rw [newtonOkounkovCore, S.rescaledPoints_veronese ι hp, convexHull_smul, newtonOkounkovCore]
+
 /-- Veronese homogeneity of `newtonOkounkovBody` (`1 ≤ p`). -/
 theorem newtonOkounkovBody_veronese [TopologicalSpace E] [ContinuousConstSMul ℝ E]
     (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) {p : ℕ} (hp : 1 ≤ p) :
@@ -345,6 +400,7 @@ theorem weighted_add_scaledLevel_subset (S : AddSubmonoid (M × ℕ)) (ι : M �
   have hmn0 : (m : ℝ) + (n : ℝ) ≠ 0 := by positivity
   simp only [map_add, Nat.cast_add, smul_add, smul_smul]
   congr 1 <;> congr 1 <;> field_simp
+
 /-- Minkowski superadditivity of the convex hulls of rescaled level sets (`1 ≤ m, n`). -/
 theorem weighted_add_convexHull_scaledLevel_subset (S : AddSubmonoid (M × ℕ)) (ι : M →+ E)
     {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
@@ -353,6 +409,7 @@ theorem weighted_add_convexHull_scaledLevel_subset (S : AddSubmonoid (M × ℕ))
       convexHull ℝ (S.scaledLevel ι (m + n)) := by
   rw [← convexHull_smul, ← convexHull_smul, ← convexHull_add]
   exact convexHull_mono (S.weighted_add_scaledLevel_subset ι hm hn)
+
 /-- Pointwise superadditivity of rescaled points from levelwise graded-sum inclusions. -/
 theorem rescaledPoints_add_subset {S₁ S₂ S₃ : AddSubmonoid (M × ℕ)} (ι : M →+ E)
     (h : ∀ m : ℕ, 1 ≤ m → S₁.gradedLevel m + S₂.gradedLevel m ⊆ S₃.gradedLevel m) :
@@ -368,12 +425,14 @@ theorem rescaledPoints_add_subset {S₁ S₂ S₃ : AddSubmonoid (M × ℕ)} (ι
   refine S₃.scaledLevel_subset_rescaledPoints ι hmn (mem_scaledLevel_iff.mpr
     ⟨x + y, h (m * n) hmn ⟨x, hx, y, hy, rfl⟩, ?_⟩)
   rw [map_add, smul_add]
+
 /-- Semigroup-sum superadditivity of algebraic Newton–Okounkov cores. -/
 theorem newtonOkounkovCore_add_subset {S₁ S₂ S₃ : AddSubmonoid (M × ℕ)} (ι : M →+ E)
     (h : ∀ m : ℕ, 1 ≤ m → S₁.gradedLevel m + S₂.gradedLevel m ⊆ S₃.gradedLevel m) :
     S₁.newtonOkounkovCore ι + S₂.newtonOkounkovCore ι ⊆ S₃.newtonOkounkovCore ι := by
   rw [newtonOkounkovCore, newtonOkounkovCore, ← convexHull_add]
   exact convexHull_mono (rescaledPoints_add_subset ι h)
+
 /-- Semigroup-sum superadditivity of closed Newton–Okounkov bodies. -/
 theorem newtonOkounkovBody_add_subset [TopologicalSpace E] [ContinuousAdd E]
     {S₁ S₂ S₃ : AddSubmonoid (M × ℕ)} (ι : M →+ E)
@@ -425,6 +484,7 @@ private theorem rat_smul_sum_mem_rescaledPoints [AddCommMonoid E] [Module ℝ E]
   rw [hN_real, hX_real, mul_inv, smul_smul]
   congr 1
   field_simp
+
 /-- `S.rescaledPoints ι` is closed under rational convex combinations (`q ∈ [0, 1] ∩ ℚ`). -/
 theorem rat_combo_mem_rescaledPoints [AddCommGroup E] [Module ℝ E]
     (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) {x y : E}
@@ -505,6 +565,7 @@ theorem inv_smul_mem_closure_rescaledPoints_of_mem_okounkovCone
   have hnum : Tendsto (fun k ↦ ∑ p ∈ s, (q k p : ℝ) • ι (g p).1) atTop (nhds w) :=
     hw_eq ▸ tendsto_finsetSum s fun p _ ↦ (hq_tendsto p).smul_const _
   exact mem_closure_of_tendsto ((hden.inv₀ ht.ne').smul hnum) (Eventually.of_forall hu_mem)
+
 /-- The topological closure `closure (S.rescaledPoints ι)` is convex over `ℝ`. -/
 theorem convex_closure_rescaledPoints (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     Convex ℝ (_root_.closure (S.rescaledPoints ι)) := by
@@ -520,6 +581,7 @@ theorem convex_closure_rescaledPoints (S : AddSubmonoid (M × ℕ)) (ι : M →+
       S.inv_smul_mem_closure_rescaledPoints_of_mem_okounkovCone ι hcomb one_pos
   have hcl := map_mem_closure₂ (f := fun x' y' : E ↦ a • x' + b • y') hf hx hy hmaps
   rwa [closure_closure] at hcl
+
 /-- **Rational Density**: `S.newtonOkounkovBody ι = closure (S.rescaledPoints ι)`. -/
 theorem newtonOkounkovBody_eq_closure_rescaledPoints (S : AddSubmonoid (M × ℕ)) (ι : M →+ E) :
     S.newtonOkounkovBody ι = _root_.closure (S.rescaledPoints ι) :=
@@ -527,6 +589,7 @@ theorem newtonOkounkovBody_eq_closure_rescaledPoints (S : AddSubmonoid (M × ℕ
     (closure_minimal (convexHull_min _root_.subset_closure (S.convex_closure_rescaledPoints ι))
       isClosed_closure)
     (_root_.closure_mono (S.rescaledPoints_subset_newtonOkounkovCore ι))
+
 /-- **Height-One Closed-Cone Slice**: `S.newtonOkounkovBody ι` is the height-`1` closed slice. -/
 theorem newtonOkounkovBody_eq_slice_closure_okounkovCone (S : AddSubmonoid (M × ℕ))
     (ι : M →+ E) :
@@ -549,6 +612,7 @@ theorem newtonOkounkovBody_eq_slice_closure_okounkovCone (S : AddSubmonoid (M ×
     mem_closure_iff_nhds.mp hv (φ ⁻¹' U ∩ {p : E × ℝ | 0 < p.2}) hpre
   exact mem_closure_iff.mp
     (S.inv_smul_mem_closure_rescaledPoints_of_mem_okounkovCone ι hwt_cone ht_pos) U hU hwU
+
 /-- Every face of `(S.okounkovCone ι).closure` cuts out an extreme subset at height `1`. -/
 theorem isExtreme_slice_closure_okounkovCone (S : AddSubmonoid (M × ℕ)) (ι : M →+ E)
     {G : PointedCone ℝ (E × ℝ)} (hG : G.IsFaceOf (S.okounkovCone ι).closure) :
@@ -580,6 +644,7 @@ theorem norm_le_mul_of_mem_okounkovCone {S : AddSubmonoid (M × ℕ)} {ι : M �
     calc ‖(c : ℝ) • w‖ = (c : ℝ) * ‖w‖ := by rw [norm_smul, Real.norm_of_nonneg hc]
       _ ≤ (c : ℝ) * (B * t) := mul_le_mul_of_nonneg_left hw hc
       _ = B * ((c : ℝ) * t) := by ring
+
 /-- **Zero-Height Slice**: under `HasZeroDegreeBase` and boundedness, slice `0` equals `{0}`. -/
 theorem zero_slice_closure_okounkovCone_eq_singleton {S : AddSubmonoid (M × ℕ)} {ι : M →+ E}
     (h0 : S.HasZeroDegreeBase) (hbdd : Bornology.IsBounded (S.rescaledPoints ι)) :
@@ -597,10 +662,12 @@ theorem zero_slice_closure_okounkovCone_eq_singleton {S : AddSubmonoid (M × ℕ
     exact mem_singleton_iff.mpr (norm_le_zero_iff.mp (by simpa using hv_le))
   · rw [singleton_subset_iff, mem_ofPred_eq]
     exact _root_.subset_closure (S.okounkovCone ι).zero_mem
+
 /-- Boundedness of `S.rescaledPoints ι` transfers to `S.newtonOkounkovBody ι`. -/
 theorem isBounded_newtonOkounkovBody {S : AddSubmonoid (M × ℕ)} {ι : M →+ E}
     (hbdd : Bornology.IsBounded (S.rescaledPoints ι)) :
     Bornology.IsBounded (S.newtonOkounkovBody ι) := (isBounded_convexHull.mpr hbdd).closure
+
 /-- A nonempty positive-degree level `S.gradedLevel m` (`m ≥ 1`) makes the body nonempty. -/
 theorem nonempty_newtonOkounkovBody {S : AddSubmonoid (M × ℕ)} (ι : M →+ E)
     (hne : ∃ m : ℕ, 1 ≤ m ∧ (S.gradedLevel m).Nonempty) :
@@ -608,10 +675,12 @@ theorem nonempty_newtonOkounkovBody {S : AddSubmonoid (M × ℕ)} (ι : M →+ E
   obtain ⟨m, hm, x, hx⟩ := hne
   exact ⟨((m : ℝ)⁻¹) • ι x,
     S.rescaledPoints_subset_newtonOkounkovBody ι (mem_rescaledPoints_iff.mpr ⟨m, hm, x, hx, rfl⟩)⟩
+
 /-- `S.newtonOkounkovBody ι` is compact in proper normed spaces when `rescaledPoints` is bounded. -/
 theorem isCompact_newtonOkounkovBody [ProperSpace E] {S : AddSubmonoid (M × ℕ)} {ι : M →+ E}
     (hbdd : Bornology.IsBounded (S.rescaledPoints ι)) : IsCompact (S.newtonOkounkovBody ι) :=
   S.newtonOkounkovBody_eq_closure_rescaledPoints ι ▸ hbdd.isCompact_closure
+
 /-- Bundle `S.newtonOkounkovBody ι` as a `ConvexBody E` in a proper real normed space. -/
 noncomputable def toConvexBody [ProperSpace E] (S : AddSubmonoid (M × ℕ)) (ι : M →+ E)
     (hbdd : Bornology.IsBounded (S.rescaledPoints ι))
@@ -620,11 +689,13 @@ noncomputable def toConvexBody [ProperSpace E] (S : AddSubmonoid (M × ℕ)) (ι
   convex' := S.convex_newtonOkounkovBody ι
   isCompact' := isCompact_newtonOkounkovBody hbdd
   nonempty' := S.nonempty_newtonOkounkovBody ι hne
+
 /-- Coercing `S.toConvexBody ι hbdd hne` to `Set E` recovers `S.newtonOkounkovBody ι`. -/
 @[simp, norm_cast] theorem coe_toConvexBody [ProperSpace E] (S : AddSubmonoid (M × ℕ)) (ι : M →+ E)
     (hbdd : Bornology.IsBounded (S.rescaledPoints ι))
     (hne : ∃ m : ℕ, 1 ≤ m ∧ (S.gradedLevel m).Nonempty) :
     (S.toConvexBody ι hbdd hne : Set E) = S.newtonOkounkovBody ι := rfl
+
 /-- Membership in `S.toConvexBody ι hbdd hne` coincides with membership in
 `S.newtonOkounkovBody ι`. -/
 @[simp] theorem mem_toConvexBody_iff [ProperSpace E] {S : AddSubmonoid (M × ℕ)} {ι : M →+ E}

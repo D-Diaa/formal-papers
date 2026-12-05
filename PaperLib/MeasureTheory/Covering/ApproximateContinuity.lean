@@ -47,36 +47,46 @@ variable {X Y : Type*} [PseudoMetricSpace X] [MeasurableSpace X] [TopologicalSpa
 every `V ∈ 𝓝 y` has `x ∈ TauCeti.essentialExterior μ {z : X | f z ∉ V}`. -/
 def HasApproxLimitAt (μ : Measure X) (f : X → Y) (x : X) (y : Y) : Prop :=
   ∀ V ∈ 𝓝 y, x ∈ TauCeti.essentialExterior μ {z : X | f z ∉ V}
+
 /-- Definitional unfolding of `MeasureTheory.HasApproxLimitAt`. -/
 theorem hasApproxLimitAt_def (μ : Measure X) (f : X → Y) (x : X) (y : Y) :
     HasApproxLimitAt μ f x y = (∀ V ∈ 𝓝 y, x ∈ TauCeti.essentialExterior μ {z : X | f z ∉ V}) := rfl
+
 /-- Equivalence unfolding of `MeasureTheory.HasApproxLimitAt`. -/
 @[simp, grind =] theorem hasApproxLimitAt_iff {μ : Measure X} {f : X → Y} {x : X} {y : Y} :
     HasApproxLimitAt μ f x y ↔ ∀ V ∈ 𝓝 y, x ∈ TauCeti.essentialExterior μ {z : X | f z ∉ V} :=
   Iff.rfl
+
 /-- Characterization of `HasApproxLimitAt` via closed-ball density ratios tending to `0`. -/
 theorem hasApproxLimitAt_iff_tendsto {μ : Measure X} {f : X → Y} {x : X} {y : Y} :
     HasApproxLimitAt μ f x y ↔ ∀ V ∈ 𝓝 y, Tendsto
       (fun r : ℝ ↦ μ ({z : X | f z ∉ V} ∩ closedBall x r) / μ (closedBall x r)) (𝓝[>] 0) (𝓝 0) := by
   simp only [hasApproxLimitAt_iff, TauCeti.mem_essentialExterior, TauCeti.hasDensityAt_iff]
+
 /-- `f : X → Y` is **`μ`-approximately continuous** at `x` if it has approximate limit `f x`. -/
 def IsApproxContinuousAt (μ : Measure X) (f : X → Y) (x : X) : Prop := HasApproxLimitAt μ f x (f x)
+
 /-- Definitional unfolding of `MeasureTheory.IsApproxContinuousAt`. -/
 theorem isApproxContinuousAt_def (μ : Measure X) (f : X → Y) (x : X) :
     IsApproxContinuousAt μ f x = HasApproxLimitAt μ f x (f x) := rfl
+
 /-- Equivalence unfolding of `MeasureTheory.IsApproxContinuousAt`. -/
 @[simp, grind =] theorem isApproxContinuousAt_iff {μ : Measure X} {f : X → Y} {x : X} :
     IsApproxContinuousAt μ f x ↔ HasApproxLimitAt μ f x (f x) := Iff.rfl
+
 /-- Characterization of `IsApproxContinuousAt` via closed-ball density ratios tending to `0`. -/
 theorem isApproxContinuousAt_iff_tendsto {μ : Measure X} {f : X → Y} {x : X} :
     IsApproxContinuousAt μ f x ↔ ∀ V ∈ 𝓝 (f x), Tendsto
       (fun r : ℝ ↦ μ ({z : X | f z ∉ V} ∩ closedBall x r) / μ (closedBall x r)) (𝓝[>] 0) (𝓝 0) :=
   hasApproxLimitAt_iff_tendsto
+
 /-- The **approximate-continuity locus** `{x : X | IsApproxContinuousAt μ f x}` of `f : X → Y`. -/
 def approxContLocus (μ : Measure X) (f : X → Y) : Set X := {x : X | IsApproxContinuousAt μ f x}
+
 /-- Definitional unfolding of `MeasureTheory.approxContLocus`. -/
 theorem approxContLocus_def (μ : Measure X) (f : X → Y) :
     approxContLocus μ f = {x : X | IsApproxContinuousAt μ f x} := rfl
+
 /-- Membership characterization of `MeasureTheory.approxContLocus`. -/
 @[simp, grind =] theorem mem_approxContLocus {μ : Measure X} {f : X → Y} {x : X} :
     x ∈ approxContLocus μ f ↔ IsApproxContinuousAt μ f x := Iff.rfl
@@ -86,14 +96,17 @@ variable {X E : Type*} [PseudoMetricSpace X] [MeasurableSpace X] [SeminormedAddC
 /-- `x : X` is a **closed-ball `μ`-Lebesgue point** of `f` if `⨍⁻_{B̄(x,r)} ‖f - f x‖ₑ ∂μ → 0`. -/
 def IsClosedBallLebesguePoint (μ : Measure X) (f : X → E) (x : X) : Prop :=
   Tendsto (fun r : ℝ ↦ ⨍⁻ z in closedBall x r, ‖f z - f x‖ₑ ∂μ) (𝓝[>] 0) (𝓝 0)
+
 /-- Definitional unfolding of `MeasureTheory.IsClosedBallLebesguePoint`. -/
 theorem isClosedBallLebesguePoint_def (μ : Measure X) (f : X → E) (x : X) :
     IsClosedBallLebesguePoint μ f x =
       Tendsto (fun r : ℝ ↦ ⨍⁻ z in closedBall x r, ‖f z - f x‖ₑ ∂μ) (𝓝[>] 0) (𝓝 0) := rfl
+
 /-- Equivalence unfolding of `MeasureTheory.IsClosedBallLebesguePoint`. -/
 @[simp, grind =] theorem isClosedBallLebesguePoint_iff {μ : Measure X} {f : X → E} {x : X} :
     IsClosedBallLebesguePoint μ f x ↔
       Tendsto (fun r : ℝ ↦ ⨍⁻ z in closedBall x r, ‖f z - f x‖ₑ ∂μ) (𝓝[>] 0) (𝓝 0) := Iff.rfl
+
 /-- When closed balls around `x` eventually have positive finite `μ`-measure and `f` is locally
 integrable at `𝓝 x`, `x` is a closed-ball `μ`-Lebesgue point of `f` iff the Bochner mean
 oscillation `⨍ z in closedBall x r, ‖f z - f x‖ ∂μ` tends to `0` as `r → 0⁺`. -/
@@ -157,11 +170,13 @@ theorem HasApproxLimitAt.unique [T2Space Y]
   have hge1 : ∀ᶠ r in 𝓝[>] (0 : ℝ), (1 : ℝ≥0∞) ≤ μ (univ ∩ closedBall x r) / μ (closedBall x r) :=
     hx.mono fun r ⟨hr0, hrtop⟩ ↦ by rw [univ_inter, ENNReal.div_self hr0 hrtop]
   exact one_ne_zero (le_bot_iff.1 (ge_of_tendsto hd0 hge1))
+
 /-- **Hausdorff uniqueness** for locally finite open-positive measures. -/
 theorem HasApproxLimitAt.unique_of_isOpenPosMeasure [T2Space Y]
     [IsLocallyFiniteMeasure μ] [μ.IsOpenPosMeasure]
     (h₁ : HasApproxLimitAt μ f x y₁) (h₂ : HasApproxLimitAt μ f x y₂) : y₁ = y₂ :=
   h₁.unique (Metric.eventually_measure_closedBall_ne_zero_ne_top μ x) h₂
+
 /-- **Local almost-everywhere congruence.** If `f₁ =ᵐ[μ.restrict U] f₂` on `U ∈ 𝓝 x`, then any
 `μ`-approximate limit of `f₁` at `x` is also a `μ`-approximate limit of `f₂` at `x`. -/
 theorem HasApproxLimitAt.congr_ae_nhds {U : Set X} (hU : U ∈ 𝓝 x) (hfg : f₁ =ᵐ[μ.restrict U] f₂)
@@ -183,26 +198,32 @@ theorem HasApproxLimitAt.congr_ae_nhds {U : Set X} (hU : U ∈ 𝓝 x) (hfg : f�
       Z ∩ U := fun z ⟨⟨hz2, hzB⟩, hz1⟩ ↦
     ⟨subset_toMeasurable _ _ fun heq ↦ hz1 ⟨fun hfz1 ↦ hz2 (heq ▸ hfz1), hzB⟩, hsubU hzB⟩
   rw [measure_congr (ae_eq_set.2 ⟨measure_mono_null hs₁ hZ_zero, measure_mono_null hs₂ hZ_zero⟩)]
+
 /-- Maps agreeing `μ`-a.e. on `U ∈ 𝓝 x` have the same `μ`-approximate limits at `x`. -/
 theorem hasApproxLimitAt_congr_ae_nhds {U : Set X} (hU : U ∈ 𝓝 x) (hfg : f₁ =ᵐ[μ.restrict U] f₂) :
     HasApproxLimitAt μ f₁ x y ↔ HasApproxLimitAt μ f₂ x y :=
   ⟨fun h ↦ h.congr_ae_nhds hU hfg, fun h ↦ h.congr_ae_nhds hU hfg.symm⟩
+
 /-- Global `μ`-almost-everywhere congruence for `HasApproxLimitAt`. -/
 theorem HasApproxLimitAt.congr_ae (hfg : f₁ =ᵐ[μ] f₂) (h : HasApproxLimitAt μ f₁ x y) :
     HasApproxLimitAt μ f₂ x y := h.congr_ae_nhds univ_mem (ae_restrict_of_ae hfg)
+
 /-- Two `μ`-almost-everywhere equal maps have the same `μ`-approximate limits everywhere. -/
 theorem hasApproxLimitAt_congr_ae (hfg : f₁ =ᵐ[μ] f₂) :
     HasApproxLimitAt μ f₁ x y ↔ HasApproxLimitAt μ f₂ x y :=
   ⟨fun h ↦ h.congr_ae hfg, fun h ↦ h.congr_ae hfg.symm⟩
+
 /-- Local congruence for `IsApproxContinuousAt` when `f₁ =ᵐ[μ.restrict U] f₂` and `f₁ x = f₂ x`. -/
 theorem IsApproxContinuousAt.congr_ae_nhds_of_eq {U : Set X} (hU : U ∈ 𝓝 x)
     (hfg : f₁ =ᵐ[μ.restrict U] f₂) (hx : f₁ x = f₂ x) (h : IsApproxContinuousAt μ f₁ x) :
     IsApproxContinuousAt μ f₂ x := by rw [IsApproxContinuousAt, ← hx]; exact h.congr_ae_nhds hU hfg
+
 /-- Local congruence equivalence for `IsApproxContinuousAt` when `f₁ x = f₂ x`. -/
 theorem isApproxContinuousAt_congr_ae_nhds_of_eq {U : Set X} (hU : U ∈ 𝓝 x)
     (hfg : f₁ =ᵐ[μ.restrict U] f₂) (hx : f₁ x = f₂ x) :
     IsApproxContinuousAt μ f₁ x ↔ IsApproxContinuousAt μ f₂ x :=
   ⟨fun h ↦ h.congr_ae_nhds_of_eq hU hfg hx, fun h ↦ h.congr_ae_nhds_of_eq hU hfg.symm hx.symm⟩
+
 /-- Every map `f : X → Y` continuous at `x` is `μ`-approximately continuous at `x`. -/
 theorem _root_.ContinuousAt.isApproxContinuousAt {f : X → Y} {x : X} (hf : ContinuousAt f x)
     (μ : Measure X) : IsApproxContinuousAt μ f x := by
@@ -214,20 +235,25 @@ theorem _root_.ContinuousAt.isApproxContinuousAt {f : X → Y} {x : X} (hf : Con
   have hempty : {z : X | f z ∉ V} ∩ closedBall x r = ∅ :=
     eq_empty_iff_forall_notMem.2 fun z ⟨hzV, hzB⟩ ↦ hzV (hδV (closedBall_subset_ball hrδ.2 hzB))
   rw [hempty, measure_empty, ENNReal.zero_div]
+
 /-- Constant maps are `μ`-approximately continuous at every point. -/
 theorem isApproxContinuousAt_const (μ : Measure X) (c : Y) (x : X) :
     IsApproxContinuousAt μ (fun _ : X ↦ c) x := continuousAt_const.isApproxContinuousAt μ
+
 /-- The approximate-continuity locus of a constant map is the entire space `Set.univ`. -/
 @[simp] theorem approxContLocus_const (μ : Measure X) (c : Y) :
     approxContLocus μ (fun _ : X ↦ c) = univ := eq_univ_of_forall (isApproxContinuousAt_const μ c)
+
 /-- Continuous postcomposition preserves `μ`-approximate limits. -/
 theorem _root_.ContinuousAt.comp_hasApproxLimitAt {g : Y → Z} {f : X → Y} {x : X} {y : Y}
     {μ : Measure X} (hg : ContinuousAt g y) (hf : HasApproxLimitAt μ f x y) :
     HasApproxLimitAt μ (g ∘ f) x (g y) := fun W hW ↦ hf (g ⁻¹' W) (hg hW)
+
 /-- Postcomposing with `g : Y → Z` continuous at `f x` preserves `μ`-approximate continuity. -/
 theorem _root_.ContinuousAt.comp_isApproxContinuousAt {g : Y → Z} {f : X → Y} {x : X}
     {μ : Measure X} (hg : ContinuousAt g (f x)) (hf : IsApproxContinuousAt μ f x) :
     IsApproxContinuousAt μ (g ∘ f) x := hg.comp_hasApproxLimitAt hf
+
 /-- Postcomposing with continuous `g : Y → Z` preserves `μ`-approximate continuity. -/
 theorem _root_.Continuous.comp_isApproxContinuousAt {g : Y → Z} {f : X → Y} {x : X}
     {μ : Measure X} (hg : Continuous g) (hf : IsApproxContinuousAt μ f x) :
@@ -249,6 +275,7 @@ theorem hasApproxLimitAt_prodMk_iff {Y₁ Y₂ : Type*} [TopologicalSpace Y₁]
     fun z hz ↦ (em (f₁ z ∈ V₁)).elim (fun hz₁ ↦ Or.inr fun hz₂ ↦ hz (hsubW ⟨hz₁, hz₂⟩)) Or.inl
   refine TauCeti.essentialExterior_anti hsub ?_
   rw [TauCeti.essentialExterior_union]; exact ⟨h₁ V₁ hV₁, h₂ V₂ hV₂⟩
+
 /-- **Product characterization of approximate continuity.** -/
 theorem isApproxContinuousAt_prodMk_iff {Y₁ Y₂ : Type*} [TopologicalSpace Y₁]
     [TopologicalSpace Y₂] {μ : Measure X} {f₁ : X → Y₁} {f₂ : X → Y₂} {x : X} :
@@ -262,42 +289,51 @@ theorem HasApproxLimitAt.add [Add Y] [ContinuousAdd Y]
     HasApproxLimitAt μ (fun z ↦ f₁ z + f₂ z) x (y₁ + y₂) :=
   (continuous_add.continuousAt (x := (y₁, y₂))).comp_hasApproxLimitAt
     (hasApproxLimitAt_prodMk_iff.2 ⟨h₁, h₂⟩)
+
 /-- Addition preserves `μ`-approximate continuity at `x`. -/
 theorem IsApproxContinuousAt.add [Add Y] [ContinuousAdd Y]
     (h₁ : IsApproxContinuousAt μ f₁ x) (h₂ : IsApproxContinuousAt μ f₂ x) :
     IsApproxContinuousAt μ (fun z ↦ f₁ z + f₂ z) x := HasApproxLimitAt.add h₁ h₂
+
 /-- Negation of `μ`-approximate limits under continuous negation. -/
 theorem HasApproxLimitAt.neg [Neg Y] [ContinuousNeg Y] (h : HasApproxLimitAt μ f x y) :
     HasApproxLimitAt μ (fun z ↦ -f z) x (-y) := continuous_neg.continuousAt.comp_hasApproxLimitAt h
+
 /-- Negation preserves `μ`-approximate continuity at `x`. -/
 theorem IsApproxContinuousAt.neg [Neg Y] [ContinuousNeg Y] (h : IsApproxContinuousAt μ f x) :
     IsApproxContinuousAt μ (fun z ↦ -f z) x := HasApproxLimitAt.neg h
+
 /-- Subtraction of `μ`-approximate limits under continuous subtraction. -/
 theorem HasApproxLimitAt.sub [Sub Y] [ContinuousSub Y]
     (h₁ : HasApproxLimitAt μ f₁ x y₁) (h₂ : HasApproxLimitAt μ f₂ x y₂) :
     HasApproxLimitAt μ (fun z ↦ f₁ z - f₂ z) x (y₁ - y₂) :=
   (continuous_sub.continuousAt (x := (y₁, y₂))).comp_hasApproxLimitAt
     (hasApproxLimitAt_prodMk_iff.2 ⟨h₁, h₂⟩)
+
 /-- Subtraction preserves `μ`-approximate continuity at `x`. -/
 theorem IsApproxContinuousAt.sub [Sub Y] [ContinuousSub Y]
     (h₁ : IsApproxContinuousAt μ f₁ x) (h₂ : IsApproxContinuousAt μ f₂ x) :
     IsApproxContinuousAt μ (fun z ↦ f₁ z - f₂ z) x := HasApproxLimitAt.sub h₁ h₂
+
 /-- Multiplication of `μ`-approximate limits under continuous multiplication. -/
 theorem HasApproxLimitAt.mul [Mul Y] [ContinuousMul Y]
     (h₁ : HasApproxLimitAt μ f₁ x y₁) (h₂ : HasApproxLimitAt μ f₂ x y₂) :
     HasApproxLimitAt μ (fun z ↦ f₁ z * f₂ z) x (y₁ * y₂) :=
   (continuous_mul.continuousAt (x := (y₁, y₂))).comp_hasApproxLimitAt
     (hasApproxLimitAt_prodMk_iff.2 ⟨h₁, h₂⟩)
+
 /-- Multiplication preserves `μ`-approximate continuity at `x`. -/
 theorem IsApproxContinuousAt.mul [Mul Y] [ContinuousMul Y]
     (h₁ : IsApproxContinuousAt μ f₁ x) (h₂ : IsApproxContinuousAt μ f₂ x) :
     IsApproxContinuousAt μ (fun z ↦ f₁ z * f₂ z) x := HasApproxLimitAt.mul h₁ h₂
+
 /-- Scalar multiplication of `μ`-approximate limits under continuous scalar action. -/
 theorem HasApproxLimitAt.smul {R : Type*} [TopologicalSpace R] [SMul R Y] [ContinuousSMul R Y]
     {c : X → R} {r : R} (hc : HasApproxLimitAt μ c x r) (hf : HasApproxLimitAt μ f x y) :
     HasApproxLimitAt μ (fun z ↦ c z • f z) x (r • y) :=
   (continuous_smul.continuousAt (x := (r, y))).comp_hasApproxLimitAt
     (hasApproxLimitAt_prodMk_iff.2 ⟨hc, hf⟩)
+
 /-- Scalar multiplication preserves `μ`-approximate continuity at `x`. -/
 theorem IsApproxContinuousAt.smul {R : Type*} [TopologicalSpace R] [SMul R Y] [ContinuousSMul R Y]
     {c : X → R} (hc : IsApproxContinuousAt μ c x) (hf : IsApproxContinuousAt μ f x) :
@@ -322,6 +358,7 @@ theorem isApproxContinuousAt_of_exists_essentialInterior_nhds {f : X → Y} {x :
     (TauCeti.essentialExterior_compl hU_meas).symm ▸ hU_int hxU
   have hsub : {z : X | f z ∉ W} ⊆ Uᶜ := fun z hz hzU ↦ hz (hVW (hUfV hzU))
   exact TauCeti.essentialExterior_anti hsub hx_ext
+
 /-- **Pointwise Lusin–Menchoff / density-open neighborhood characterization.** Under Lebesgue's
 closed-ball density property and `μ`-null-measurability of open preimages under `f`, `f` is
 `μ`-approximately continuous at `x` iff every open `V ⊆ Y` containing `f x` has a `μ`-density-open
@@ -342,6 +379,7 @@ theorem isApproxContinuousAt_iff_exists_essentialInterior_nhds
   refine ⟨U, hS_meas.congr hU_ae.symm, ?_, ⟨hfxV, ?_⟩, inter_subset_left⟩
   · rw [TauCeti.essentialInterior_congr_ae hU_ae]; exact inter_subset_right
   · rw [← TauCeti.essentialExterior_compl hS_meas]; exact happ V (hV_open.mem_nhds hfxV)
+
 /-- **Global density-open continuity characterization.** Under Lebesgue's closed-ball density
 property, every open `V ⊆ Y` has `μ`-density-open preimage `f ⁻¹' V` iff `f` is `μ`-approximately
 continuous everywhere on `X` and `f ⁻¹' V` is `μ`-null-measurable for every open `V ⊆ Y`. -/
@@ -387,6 +425,7 @@ theorem ae_isApproxContinuousAt_of_essentialInterior_ae_eq {μ : Measure X}
     simpa using (TauCeti.mem_essentialInterior.1 (hx b hbB hfx_b)).compl hb_meas hxpos
   have hsub : {z : X | f z ∉ V} ⊆ (f ⁻¹' b)ᶜ := fun z hz hzb ↦ hz (hbV hzb)
   exact TauCeti.essentialExterior_anti hsub hx_ext_compl
+
 /-- Complement-null form of the abstract Denjoy–Stepanov theorem: `μ (approxContLocus μ f)ᶜ = 0`. -/
 theorem measure_compl_approxContLocus_eq_zero {μ : Measure X}
     (heq : ∀ {s : Set X}, NullMeasurableSet s μ → TauCeti.essentialInterior μ s =ᵐ[μ] s)
@@ -416,6 +455,7 @@ theorem ae_isApproxContinuousAt (μ : Measure X) [IsLocallyFiniteMeasure μ] {f 
         ((Besicovitch.vitaliFamily μ).eventually_measure_lt_top x)] with r hr1 hr2
       using ⟨hr1.ne', hr2.ne⟩
   exact ae_isApproxContinuousAt_of_essentialInterior_ae_eq TauCeti.essentialInterior_ae_eq hpos hf
+
 /-- Complement-null form of `Besicovitch.ae_isApproxContinuousAt`. -/
 theorem measure_compl_approxContLocus_eq_zero (μ : Measure X) [IsLocallyFiniteMeasure μ]
     {f : X → Y} (hf : AEMeasurable f μ) : μ (approxContLocus μ f)ᶜ = 0 :=
@@ -438,6 +478,7 @@ private lemma ae_eventually_measure_closedBall_ne_zero_ne_top (μ : Measure X)
   filter_upwards [htend.eventually hx,
     htend.eventually ((vitaliFamily μ 1).eventually_measure_lt_top x)] with r hr1 hr2
     using ⟨hr1.ne', hr2.ne⟩
+
 /-- **Lebesgue's closed-ball density theorem for uniformly locally doubling measures.** Every
 `μ`-null-measurable set `s` agrees `μ`-almost everywhere with `TauCeti.essentialInterior μ s`. -/
 theorem essentialInterior_ae_eq (μ : Measure X) [IsUnifLocDoublingMeasure μ]
@@ -459,6 +500,7 @@ theorem essentialInterior_ae_eq (μ : Measure X) [IsUnifLocDoublingMeasure μ]
     have hx0 : TauCeti.HasDensityAt μ s x 0 := by
       simpa using (TauCeti.mem_essentialInterior.1 (hxout hxs)).compl hs.compl hxp
     exact one_ne_zero ((TauCeti.mem_essentialInterior.1 hx1).unique hx0)
+
 /-- **Denjoy–Stepanov theorem for uniformly locally doubling measures.** On a second-countable Borel
 pseudometric space with a locally finite uniformly locally doubling measure `μ`, every `μ`-a.e.
 measurable map `f : X → Y` into a second-countable space `Y` with measurable open sets is
@@ -468,6 +510,7 @@ theorem ae_isApproxContinuousAt (μ : Measure X) [IsUnifLocDoublingMeasure μ]
     ∀ᵐ x ∂μ, IsApproxContinuousAt μ f x :=
   ae_isApproxContinuousAt_of_essentialInterior_ae_eq (essentialInterior_ae_eq μ)
     (ae_eventually_measure_closedBall_ne_zero_ne_top μ) hf
+
 /-- Complement-null form of `IsUnifLocDoublingMeasure.ae_isApproxContinuousAt`. -/
 theorem measure_compl_approxContLocus_eq_zero (μ : Measure X) [IsUnifLocDoublingMeasure μ]
     [IsLocallyFiniteMeasure μ] {f : X → Y} (hf : AEMeasurable f μ) :
@@ -506,6 +549,7 @@ private lemma lintegral_closedBall_le_const_add_indicator {μ : Measure X} {x : 
     _ = c * μ (closedBall x r) + d * (μ.restrict (closedBall x r)) H := by
         rw [lintegral_add_left measurable_const, setLIntegral_const, lintegral_indicator hH,
           setLIntegral_const]
+
 /-- **Closed-ball Lebesgue points are points of approximate continuity.** If closed balls around `x`
 eventually have positive finite `μ`-measure and `‖f · - f x‖ₑ` is `μ`-a.e. measurable near `x`,
 then `IsClosedBallLebesguePoint μ f x` implies `IsApproxContinuousAt μ f x`. -/
@@ -557,6 +601,7 @@ theorem IsClosedBallLebesguePoint.isApproxContinuousAt {μ : Measure X} {f : X �
   rw [← one_mul (μ ({z : X | f z ∉ V} ∩ closedBall x r)),
     ← ENNReal.inv_mul_cancel hε_enn ENNReal.ofReal_ne_top, mul_assoc]
   gcongr
+
 /-- `IsClosedBallLebesguePoint.isApproxContinuousAt` for `μ`-a.e. strongly measurable maps. -/
 theorem IsClosedBallLebesguePoint.isApproxContinuousAt_of_aestronglyMeasurable {μ : Measure X}
     {f : X → E} {x : X}
@@ -565,6 +610,7 @@ theorem IsClosedBallLebesguePoint.isApproxContinuousAt_of_aestronglyMeasurable {
     IsApproxContinuousAt μ f x :=
   hleb.isApproxContinuousAt hx
     ⟨univ, univ_mem, by simpa using (hf.sub aestronglyMeasurable_const).eNorm⟩
+
 /-- **Locally bounded approximate continuity implies closed-ball Lebesgue point.** If `f : X → E`
 is `μ`-approximately continuous at `x` and locally `μ`-almost-everywhere bounded on a metric
 neighborhood `U ∈ 𝓝 x` (with zero measurability assumptions on `X` or `f`), then `x` is a
@@ -622,6 +668,7 @@ theorem IsApproxContinuousAt.isClosedBallLebesguePoint_of_ae_norm_le {μ : Measu
         rw [ENNReal.add_div, mul_div_assoc, mul_div_assoc, ENNReal.div_self hμ0 hμtop]; gcongr
     _ ≤ ε := by
         rw [mul_one, ← ENNReal.ofReal_add hη_pos.le hη_pos.le, ← two_mul]; exact hη_lt.le
+
 /-- Every map `f : X → E` continuous at `x` has `x` as a closed-ball `μ`-Lebesgue point. -/
 theorem _root_.ContinuousAt.isClosedBallLebesguePoint {f : X → E} {x : X} (hf : ContinuousAt f x)
     (μ : Measure X) : IsClosedBallLebesguePoint μ f x := by
@@ -653,22 +700,28 @@ section DyadicSpikeWitness
 /-- The `n`-th dyadic spike interval `(2^{-(n + 1)} - 8^{-(n + 1)}, 2^{-(n + 1)}] ⊆ (0, 1 / 2]`. -/
 noncomputable def dyadicSpikeInterval (n : ℕ) : Set ℝ :=
   Ioc ((2 : ℝ) ^ (-(n + 1 : ℤ)) - (8 : ℝ) ^ (-(n + 1 : ℤ))) ((2 : ℝ) ^ (-(n + 1 : ℤ)))
+
 /-- Definitional unfolding of `MeasureTheory.dyadicSpikeInterval`. -/
 theorem dyadicSpikeInterval_def (n : ℕ) : dyadicSpikeInterval n =
     Ioc ((2 : ℝ) ^ (-(n + 1 : ℤ)) - (8 : ℝ) ^ (-(n + 1 : ℤ))) ((2 : ℝ) ^ (-(n + 1 : ℤ))) := rfl
+
 /-- Membership characterization of `MeasureTheory.dyadicSpikeInterval`. -/
 @[simp, grind =] theorem mem_dyadicSpikeInterval {n : ℕ} {y : ℝ} :
     y ∈ dyadicSpikeInterval n ↔
       (2 : ℝ) ^ (-(n + 1 : ℤ)) - (8 : ℝ) ^ (-(n + 1 : ℤ)) < y ∧
         y ≤ (2 : ℝ) ^ (-(n + 1 : ℤ)) := Iff.rfl
+
 /-- The `L¹(ℝ)` dyadic spike function `∑' n, 4^{n + 1} · 1_{dyadicSpikeInterval n}`. -/
 noncomputable def dyadicSpikeFun (y : ℝ) : ℝ :=
   ∑' n : ℕ, (dyadicSpikeInterval n).indicator (fun _ ↦ (4 : ℝ) ^ (n + 1)) y
+
 /-- Definitional unfolding of `MeasureTheory.dyadicSpikeFun`. -/
 theorem dyadicSpikeFun_def (y : ℝ) : dyadicSpikeFun y =
     ∑' n : ℕ, (dyadicSpikeInterval n).indicator (fun _ ↦ (4 : ℝ) ^ (n + 1)) y := rfl
+
 private lemma zpow_neg_succ_eq_inv_pow {b : ℝ} (n : ℕ) : b ^ (-(n + 1 : ℤ)) = (b⁻¹) ^ (n + 1) := by
   rw [show (-(n + 1 : ℤ)) = -((n + 1 : ℕ) : ℤ) by push_cast; ring, zpow_neg, zpow_natCast, inv_pow]
+
 private lemma dyadicSpikeInterval_bounds (n : ℕ) :
     (2 : ℝ) ^ (-(n + 2 : ℤ)) < (2 : ℝ) ^ (-(n + 1 : ℤ)) - (8 : ℝ) ^ (-(n + 1 : ℤ)) ∧
       (2 : ℝ) ^ (-(n + 1 : ℤ)) - (8 : ℝ) ^ (-(n + 1 : ℤ)) < (2 : ℝ) ^ (-(n + 1 : ℤ)) := by
@@ -680,29 +733,36 @@ private lemma dyadicSpikeInterval_bounds (n : ℕ) :
   rw [zpow_neg_succ_eq_inv_pow, h2_next, zpow_neg_succ_eq_inv_pow]
   exact ⟨by linarith [pow_succ' ((2 : ℝ)⁻¹) n, show 0 < ((2 : ℝ)⁻¹) ^ n by positivity],
     by linarith [show 0 < ((8 : ℝ)⁻¹) ^ (n + 1) by positivity]⟩
+
 private lemma pairwise_disjoint_dyadicSpikeInterval :
     Pairwise (Disjoint on dyadicSpikeInterval) :=
   Pairwise.of_lt fun m n _ ↦ disjoint_left.2 fun _ hym hyn ↦ by
     linarith [hym.1, hyn.2, (dyadicSpikeInterval_bounds m).1,
       show (2 : ℝ) ^ (-(n + 1 : ℤ)) ≤ (2 : ℝ) ^ (-(m + 2 : ℤ)) from
         zpow_le_zpow_right₀ (by norm_num) (by omega)]
+
 private lemma measurableSet_dyadicSpikeInterval (n : ℕ) :
     MeasurableSet (dyadicSpikeInterval n) := measurableSet_Ioc
+
 private lemma volume_dyadicSpikeInterval (n : ℕ) :
     volume (dyadicSpikeInterval n) = ENNReal.ofReal (((8 : ℝ)⁻¹) ^ (n + 1)) := by
   rw [dyadicSpikeInterval_def, Real.volume_Ioc, sub_sub_cancel, zpow_neg_succ_eq_inv_pow]
+
 private lemma dyadicSpikeFun_of_mem {n : ℕ} {y : ℝ} (hy : y ∈ dyadicSpikeInterval n) :
     dyadicSpikeFun y = (4 : ℝ) ^ (n + 1) := by
   rw [dyadicSpikeFun_def, tsum_eq_single n (fun m hmn ↦ indicator_of_notMem
     (disjoint_left.1 (pairwise_disjoint_dyadicSpikeInterval hmn.symm) hy) _), indicator_of_mem hy]
+
 private lemma dyadicSpikeFun_of_forall_notMem {y : ℝ}
     (hy : ∀ n : ℕ, y ∉ dyadicSpikeInterval n) : dyadicSpikeFun y = 0 := by
   rw [dyadicSpikeFun_def]; simp [indicator_of_notMem (hy _)]
+
 /-- The dyadic spike function vanishes at `0`. -/
 @[simp, grind =] theorem dyadicSpikeFun_zero : dyadicSpikeFun 0 = 0 :=
   dyadicSpikeFun_of_forall_notMem fun n h0 ↦ by
     linarith [h0.1, (dyadicSpikeInterval_bounds n).1,
       show 0 < (2 : ℝ) ^ (-(n + 2 : ℤ)) by positivity]
+
 private lemma lintegral_enorm_dyadicSpikeFun : (∫⁻ y, ‖dyadicSpikeFun y‖ₑ ∂volume) = 1 := by
   have heq : ∀ y : ℝ, ‖dyadicSpikeFun y‖ₑ = ∑' n : ℕ, (dyadicSpikeInterval n).indicator
       (fun _ ↦ ENNReal.ofReal ((4 : ℝ) ^ (n + 1))) y := fun y ↦ by
@@ -731,6 +791,7 @@ private lemma lintegral_enorm_dyadicSpikeFun : (∫⁻ y, ‖dyadicSpikeFun y‖
     simpa [pow_succ', div_eq_mul_inv, mul_comm] using hasSum_geometric_two' (1 : ℝ)
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ by positivity) hsum.summable, hsum.tsum_eq,
     ENNReal.ofReal_one]
+
 /-- The dyadic spike function `dyadicSpikeFun` belongs to `L¹(ℝ, volume)`. -/
 theorem integrable_dyadicSpikeFun : Integrable dyadicSpikeFun volume := by
   have hmeas : Measurable dyadicSpikeFun := by
@@ -750,6 +811,7 @@ theorem integrable_dyadicSpikeFun : Integrable dyadicSpikeFun volume := by
         indicator_of_notMem (hmem m) _).hasSum.tendsto_sum_nat
   refine ⟨hmeas.aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_eNorm, lintegral_enorm_dyadicSpikeFun]; exact ENNReal.one_lt_top
+
 /-- The `L¹(ℝ)` norm `∫ y, |dyadicSpikeFun y| ∂volume` equals `1`. -/
 theorem integral_abs_dyadicSpikeFun : (∫ y, |dyadicSpikeFun y| ∂volume) = 1 := by
   have h := ofReal_integral_eq_lintegral_ofReal integrable_dyadicSpikeFun.abs
@@ -758,6 +820,7 @@ theorem integral_abs_dyadicSpikeFun : (∫ y, |dyadicSpikeFun y| ∂volume) = 1 
     simpa only [Real.eNorm_eq_ofReal_abs] using lintegral_enorm_dyadicSpikeFun
   have hto := congrArg ENNReal.toReal (h.trans hlint)
   rwa [ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ abs_nonneg _), ENNReal.toReal_one] at hto
+
 private lemma exists_dyadic_scale {r : ℝ} (hr0 : 0 < r) (hr : r ≤ 2⁻¹) :
     ∃ N : ℕ, ((2 : ℝ)⁻¹) ^ (N + 2) < r ∧ r ≤ ((2 : ℝ)⁻¹) ^ (N + 1) := by
   obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one hr0 (by norm_num : (2 : ℝ)⁻¹ < 1)
@@ -771,6 +834,7 @@ private lemma exists_dyadic_scale {r : ℝ} (hr0 : 0 < r) (hr : r ≤ 2⁻¹) :
   refine ⟨M - 1, by rwa [show M - 1 + 2 = M + 1 by omega], ?_⟩
   by_contra hgt; push Not at hgt
   exact Nat.find_min hex (Nat.sub_one_lt_of_lt hM_pos) hgt
+
 /-- The unbounded `L¹(ℝ)` dyadic spike function `dyadicSpikeFun` is Lebesgue-approximately
 continuous at `0` (the relative measure of its support inside `[-r, r]` is `O(r²)`). -/
 theorem isApproxContinuousAt_dyadicSpikeFun_zero :
@@ -839,11 +903,13 @@ theorem isApproxContinuousAt_dyadicSpikeFun_zero :
       rw [← pow_mul, mul_comm, pow_mul], show ((2 : ℝ)⁻¹) ^ 2 = (4 : ℝ)⁻¹ by norm_num, pow_succ]
     ring
   rw [hdiv]; linarith
+
 private lemma ofReal_div_two_mul {r : ℝ} (hr : 0 < r) :
     ENNReal.ofReal r / ENNReal.ofReal (2 * r) = (2⁻¹ : ℝ≥0∞) := by
   rw [← ENNReal.ofReal_div_of_pos (by positivity),
     show r / (2 * r) = (2 : ℝ)⁻¹ by field_simp [hr.ne'],
     ENNReal.ofReal_inv_of_pos (by norm_num), ENNReal.ofReal_ofNat]
+
 /-- Despite `dyadicSpikeFun ∈ L¹(ℝ)` being Lebesgue-approximately continuous at `0`, `0` is **not**
 a closed-ball Lebesgue point of `dyadicSpikeFun`. -/
 theorem not_isClosedBallLebesguePoint_dyadicSpikeFun_zero :
@@ -884,12 +950,15 @@ theorem not_isClosedBallLebesguePoint_dyadicSpikeFun_zero :
     exact ofReal_div_two_mul hr_pos ▸ ENNReal.div_le_div_right hlint _
   have hle0 : (2⁻¹ : ℝ≥0∞) ≤ 0 := ge_of_tendsto' (htend.comp hr_tend) hge
   norm_num at hle0
+
 /-- Positive witness for `IsClosedBallLebesguePoint` on `(ℝ, volume)`: `id : ℝ → ℝ`. -/
 theorem isClosedBallLebesguePoint_id (x : ℝ) : IsClosedBallLebesguePoint volume (id : ℝ → ℝ) x :=
   continuous_id.continuousAt.isClosedBallLebesguePoint volume
+
 /-- Positive witness for `IsApproxContinuousAt` on `(ℝ, volume)`: `id : ℝ → ℝ`. -/
 theorem isApproxContinuousAt_id (x : ℝ) : IsApproxContinuousAt volume (id : ℝ → ℝ) x :=
   continuous_id.continuousAt.isApproxContinuousAt volume
+
 /-- Negative witness on `(ℝ, volume)`: `(Ici 0).indicator 1` has no approximate limit at `0`. -/
 theorem not_hasApproxLimitAt_indicator_Ici_zero (y : ℝ) :
     ¬ HasApproxLimitAt volume ((Ici (0 : ℝ)).indicator (1 : ℝ → ℝ)) 0 y := by
@@ -918,10 +987,12 @@ theorem not_hasApproxLimitAt_indicator_Ici_zero (y : ℝ) :
     · simp only [Set.mem_ofPred_eq, mem_Ioi, not_lt]
       rw [indicator_of_notMem (fun h0 ↦ not_le.2 hz.2 (mem_Ici.1 h0))]; norm_num
     · rw [Real.closedBall_eq_Icc, zero_sub, zero_add]; exact ⟨hz.1, hz.2.le.trans hr.le⟩
+
 /-- Negative witness for `IsApproxContinuousAt` on `(ℝ, volume)`: Heaviside indicator at `0`. -/
 theorem not_isApproxContinuousAt_indicator_Ici_zero :
     ¬ IsApproxContinuousAt volume ((Ici (0 : ℝ)).indicator (1 : ℝ → ℝ)) 0 :=
   not_hasApproxLimitAt_indicator_Ici_zero _
+
 /-- Negative witness for `IsClosedBallLebesguePoint` on `(ℝ, volume)` at `0`. -/
 theorem not_isClosedBallLebesguePoint_indicator_Ici_zero :
     ¬ IsClosedBallLebesguePoint volume ((Ici (0 : ℝ)).indicator (1 : ℝ → ℝ)) 0 := fun hleb ↦

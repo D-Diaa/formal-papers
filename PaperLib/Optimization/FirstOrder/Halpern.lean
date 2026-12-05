@@ -55,7 +55,9 @@ variable {H : Type*} [AddCommGroup H] [Module ℝ H]
 
 /-- The reflection operator $R_T(x) := 2 T(x) - x$ associated with $T : H \to H$. -/
 def reflectOp (T : H → H) (x : H) : H := (2 : ℝ) • T x - x
+
 theorem reflectOp_def (T : H → H) (x : H) : reflectOp T x = (2 : ℝ) • T x - x := rfl
+
 @[simp, grind =] theorem reflectOp_apply (T : H → H) (x : H) :
     reflectOp T x = (2 : ℝ) • T x - x := rfl
 
@@ -92,8 +94,10 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 $\|S(x) - S(y)\|_M \le \|x - y\|_M$ for all $x, y \in H$. -/
 def IsMetricNonexpansive (M : H →L[ℝ] H) (S : H → H) : Prop :=
   ∀ x y : H, metricNorm M (S x - S y) ≤ metricNorm M (x - y)
+
 theorem isMetricNonexpansive_def (M : H →L[ℝ] H) (S : H → H) :
     IsMetricNonexpansive M S = (∀ x y : H, metricNorm M (S x - S y) ≤ metricNorm M (x - y)) := rfl
+
 @[simp, grind =] theorem isMetricNonexpansive_iff {M : H →L[ℝ] H} {S : H → H} :
     IsMetricNonexpansive M S ↔ ∀ x y : H, metricNorm M (S x - S y) ≤ metricNorm M (x - y) :=
   Iff.rfl
@@ -102,9 +106,11 @@ theorem isMetricNonexpansive_def (M : H →L[ℝ] H) (S : H → H) :
 $\|T(x) - T(y)\|_M^2 \le \langle T(x) - T(y), M(x - y) \rangle$ for all $x, y \in H$. -/
 def IsMetricFirmlyNonexpansive (M : H →L[ℝ] H) (T : H → H) : Prop :=
   ∀ x y : H, metricNorm M (T x - T y) ^ 2 ≤ ⟪T x - T y, M (x - y)⟫_ℝ
+
 theorem isMetricFirmlyNonexpansive_def (M : H →L[ℝ] H) (T : H → H) :
     IsMetricFirmlyNonexpansive M T =
       (∀ x y : H, metricNorm M (T x - T y) ^ 2 ≤ ⟪T x - T y, M (x - y)⟫_ℝ) := rfl
+
 @[simp, grind =] theorem isMetricFirmlyNonexpansive_iff {M : H →L[ℝ] H} {T : H → H} :
     IsMetricFirmlyNonexpansive M T ↔
       ∀ x y : H, metricNorm M (T x - T y) ^ 2 ≤ ⟪T x - T y, M (x - y)⟫_ℝ := Iff.rfl
@@ -264,8 +270,10 @@ variable [AddCommMonoid H] [Module ℝ H]
 /-- Single step $\frac{k + 1}{k + 2} S(z) + \frac{1}{k + 2} z_0$ of Halpern's iteration. -/
 noncomputable def halpernStep (S : H → H) (z₀ : H) (k : ℕ) (z : H) : H :=
   (((k : ℝ) + 1) / ((k : ℝ) + 2)) • S z + (1 / ((k : ℝ) + 2)) • z₀
+
 theorem halpernStep_def (S : H → H) (z₀ : H) (k : ℕ) (z : H) :
     halpernStep S z₀ k z = (((k : ℝ) + 1) / ((k : ℝ) + 2)) • S z + (1 / ((k : ℝ) + 2)) • z₀ := rfl
+
 @[simp, grind =] theorem halpernStep_apply (S : H → H) (z₀ : H) (k : ℕ) (z : H) :
     halpernStep S z₀ k z = (((k : ℝ) + 1) / ((k : ℝ) + 2)) • S z + (1 / ((k : ℝ) + 2)) • z₀ := rfl
 
@@ -274,11 +282,14 @@ $z_{k + 1} = \frac{k + 1}{k + 2} S(z_k) + \frac{1}{k + 2} z_0$. -/
 noncomputable def halpernIter (S : H → H) (z₀ : H) : ℕ → H
   | 0 => z₀
   | k + 1 => halpernStep S z₀ k (halpernIter S z₀ k)
+
 theorem halpernIter_def (S : H → H) (z₀ : H) :
     ∀ k : ℕ, halpernIter S z₀ k =
       match k with | 0 => z₀ | m + 1 => halpernStep S z₀ m (halpernIter S z₀ m)
   | 0 => rfl | _ + 1 => rfl
+
 @[simp, grind =] theorem halpernIter_zero (S : H → H) (z₀ : H) : halpernIter S z₀ 0 = z₀ := rfl
+
 @[simp, grind =] theorem halpernIter_succ (S : H → H) (z₀ : H) (k : ℕ) :
     halpernIter S z₀ (k + 1) = halpernStep S z₀ k (halpernIter S z₀ k) := rfl
 
@@ -306,10 +317,13 @@ variable [AddCommGroup H] [Module ℝ H]
 applied to $R_T(x) = 2 T(x) - x$. -/
 noncomputable def reflectedHalpernIter (T : H → H) (z₀ : H) (k : ℕ) : H :=
   halpernIter (reflectOp T) z₀ k
+
 theorem reflectedHalpernIter_def (T : H → H) (z₀ : H) (k : ℕ) :
     reflectedHalpernIter T z₀ k = halpernIter (reflectOp T) z₀ k := rfl
+
 @[simp, grind =] theorem reflectedHalpernIter_zero (T : H → H) (z₀ : H) :
     reflectedHalpernIter T z₀ 0 = z₀ := rfl
+
 @[simp, grind =] theorem reflectedHalpernIter_succ (T : H → H) (z₀ : H) (k : ℕ) :
     reflectedHalpernIter T z₀ (k + 1) =
       (((k : ℝ) + 1) / ((k : ℝ) + 2)) •
@@ -369,11 +383,13 @@ noncomputable def halpernLyapunov (M : H →L[ℝ] H) (S : H → H) (z₀ : H) (
   (k : ℝ) * ((k : ℝ) + 1) * metricNorm M (halpernIter S z₀ k - S (halpernIter S z₀ k)) ^ 2 +
     2 * ((k : ℝ) + 1) *
       ⟪halpernIter S z₀ k - z₀, M (halpernIter S z₀ k - S (halpernIter S z₀ k))⟫_ℝ
+
 theorem halpernLyapunov_def (M : H →L[ℝ] H) (S : H → H) (z₀ : H) (k : ℕ) :
     halpernLyapunov M S z₀ k =
       (k : ℝ) * ((k : ℝ) + 1) * metricNorm M (halpernIter S z₀ k - S (halpernIter S z₀ k)) ^ 2 +
         2 * ((k : ℝ) + 1) *
           ⟪halpernIter S z₀ k - z₀, M (halpernIter S z₀ k - S (halpernIter S z₀ k))⟫_ℝ := rfl
+
 @[simp, grind =] theorem halpernLyapunov_zero (M : H →L[ℝ] H) (S : H → H) (z₀ : H) :
     halpernLyapunov M S z₀ 0 = 0 := by simp [halpernLyapunov_def]
 
@@ -588,14 +604,17 @@ $z_{n + 1, 0} = T(z_{n, t_n})$. -/
 noncomputable def restartedReflectedHalpernAnchor (T : H → H) (t : ℕ → ℕ) (z₀ : H) : ℕ → H
   | 0 => z₀
   | n + 1 => T (reflectedHalpernIter T (restartedReflectedHalpernAnchor T t z₀ n) (t n))
+
 theorem restartedReflectedHalpernAnchor_def (T : H → H) (t : ℕ → ℕ) (z₀ : H) :
     ∀ n : ℕ, restartedReflectedHalpernAnchor T t z₀ n =
       match n with
       | 0 => z₀
       | m + 1 => T (reflectedHalpernIter T (restartedReflectedHalpernAnchor T t z₀ m) (t m))
   | 0 => rfl | _ + 1 => rfl
+
 @[simp, grind =] theorem restartedReflectedHalpernAnchor_zero (T : H → H) (t : ℕ → ℕ) (z₀ : H) :
     restartedReflectedHalpernAnchor T t z₀ 0 = z₀ := rfl
+
 @[simp, grind =] theorem restartedReflectedHalpernAnchor_succ
     (T : H → H) (t : ℕ → ℕ) (z₀ : H) (n : ℕ) :
     restartedReflectedHalpernAnchor T t z₀ (n + 1) =
@@ -605,12 +624,15 @@ theorem restartedReflectedHalpernAnchor_def (T : H → H) (t : ℕ → ℕ) (z�
 reflected Halpern iteration. -/
 noncomputable def restartedReflectedHalpernIter (T : H → H) (t : ℕ → ℕ) (z₀ : H) (n s : ℕ) : H :=
   reflectedHalpernIter T (restartedReflectedHalpernAnchor T t z₀ n) s
+
 theorem restartedReflectedHalpernIter_def (T : H → H) (t : ℕ → ℕ) (z₀ : H) (n s : ℕ) :
     restartedReflectedHalpernIter T t z₀ n s =
       reflectedHalpernIter T (restartedReflectedHalpernAnchor T t z₀ n) s := rfl
+
 @[simp, grind =] theorem restartedReflectedHalpernIter_zero_right
     (T : H → H) (t : ℕ → ℕ) (z₀ : H) (n : ℕ) :
     restartedReflectedHalpernIter T t z₀ n 0 = restartedReflectedHalpernAnchor T t z₀ n := rfl
+
 @[simp, grind =] theorem restartedReflectedHalpernIter_zero_left
     (T : H → H) (t : ℕ → ℕ) (z₀ : H) (s : ℕ) :
     restartedReflectedHalpernIter T t z₀ 0 s = reflectedHalpernIter T z₀ s := rfl

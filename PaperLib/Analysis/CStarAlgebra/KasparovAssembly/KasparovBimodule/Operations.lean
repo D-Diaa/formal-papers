@@ -74,33 +74,43 @@ def comap (M : KasparovBimodule A B E) (ψ : A' →⋆ₙₐ[ℂ] A) : KasparovB
   skew_mem_compactIdeal a' := M.skew_mem_compactIdeal (ψ a')
   mul_self_sub_one_mem_compactIdeal a' := M.mul_self_sub_one_mem_compactIdeal (ψ a')
   commutator_mem_compactIdeal a' := M.commutator_mem_compactIdeal (ψ a')
+
 /-- The representation of the pullback `M.comap ψ` is the composition `M.rep.comp ψ`. -/
 lemma comap_rep (M : KasparovBimodule A B E) (ψ : A' →⋆ₙₐ[ℂ] A) :
     (M.comap ψ).rep = M.rep.comp ψ := rfl
+
 @[simp, grind =] lemma comap_rep_apply (M : KasparovBimodule A B E) (ψ : A' →⋆ₙₐ[ℂ] A)
     (a' : A') : (M.comap ψ).rep a' = M.rep (ψ a') := rfl
+
 @[simp, grind =] lemma comap_operator (M : KasparovBimodule A B E) (ψ : A' →⋆ₙₐ[ℂ] A) :
     (M.comap ψ).operator = M.operator := rfl
+
 /-- Pulling back along the identity `⋆`-homomorphism is the identity. -/
 @[simp, grind =] theorem comap_id (M : KasparovBimodule A B E) :
     M.comap (NonUnitalStarAlgHom.id ℂ A) = M := by ext <;> rfl
+
 /-- Contravariant functoriality of `KasparovBimodule.comap`. -/
 theorem comap_comp (M : KasparovBimodule A B E) (ψ : A' →⋆ₙₐ[ℂ] A)
     (χ : A'' →⋆ₙₐ[ℂ] A') : M.comap (ψ.comp χ) = (M.comap ψ).comap χ := by ext <;> rfl
+
 /-- Pullback preserves self-adjointness of odd Kasparov cycles. -/
 @[simp, grind =] theorem isSelfAdjointCycle_comap_iff (M : KasparovBimodule A B E)
     (ψ : A' →⋆ₙₐ[ℂ] A) : (M.comap ψ).IsSelfAdjointCycle ↔ M.IsSelfAdjointCycle := Iff.rfl
+
 /-- Pullback along any `⋆`-homomorphism preserves degeneracy. -/
 theorem IsDegenerate.comap {M : KasparovBimodule A B E} (hM : M.IsDegenerate)
     (ψ : A' →⋆ₙₐ[ℂ] A) : (M.comap ψ).IsDegenerate := fun a' ↦ hM (ψ a')
+
 /-- Pullback commutes with unitary conjugation. -/
 theorem comap_conj (M : KasparovBimodule A B E₁) (ψ : A' →⋆ₙₐ[ℂ] A)
     (U : UnitaryEquiv B E₁ E₂) : (M.conj U).comap ψ = (M.comap ψ).conj U := by ext <;> rfl
+
 /-- Pullback preserves unitary equivalence. -/
 theorem UnitarilyEquiv.comap {M₁ : KasparovBimodule A B E₁} {M₂ : KasparovBimodule A B E₂}
     (h : UnitarilyEquiv M₁ M₂) (ψ : A' →⋆ₙₐ[ℂ] A) :
     UnitarilyEquiv (M₁.comap ψ) (M₂.comap ψ) := by
   obtain ⟨U, rfl⟩ := h; exact ⟨U, (M₁.comap_conj ψ U).symm⟩
+
 /-- Pullback preserves operator homotopy. -/
 theorem OperatorHomotopic.comap {M₀ M₁ : KasparovBimodule A B E}
     (h : OperatorHomotopic M₀ M₁) (ψ : A' →⋆ₙₐ[ℂ] A) :
@@ -129,18 +139,22 @@ noncomputable def directSum (M₁ : KasparovBimodule A B E₁) (M₂ : KasparovB
       (M₁.mul_self_sub_one_mem_compactIdeal a) (M₁.commutator_mem_compactIdeal a)
       (M₂.skew_mem_compactIdeal a) (M₂.mul_self_sub_one_mem_compactIdeal a)
       (M₂.commutator_mem_compactIdeal a)).2.2
+
 /-- The representation of `M₁.directSum M₂` is the block-diagonal product of `M₁.rep` and
 `M₂.rep`. -/
 lemma directSum_rep (M₁ : KasparovBimodule A B E₁) (M₂ : KasparovBimodule A B E₂) :
     (M₁.directSum M₂).rep =
       (NonUnitalStarAlgHom.ofClass AdjointableMap.prodMapStarAlgHom).comp
         (NonUnitalStarAlgHom.prod M₁.rep M₂.rep) := rfl
+
 @[simp, grind =] lemma directSum_rep_apply (M₁ : KasparovBimodule A B E₁)
     (M₂ : KasparovBimodule A B E₂) (a : A) :
     (M₁.directSum M₂).rep a = AdjointableMap.prodMap (M₁.rep a) (M₂.rep a) := rfl
+
 @[simp, grind =] lemma directSum_operator (M₁ : KasparovBimodule A B E₁)
     (M₂ : KasparovBimodule A B E₂) :
     (M₁.directSum M₂).operator = AdjointableMap.prodMap M₁.operator M₂.operator := rfl
+
 /-- A direct sum of odd Kasparov bimodules is self-adjoint iff both summands are self-adjoint. -/
 @[simp, grind =] theorem isSelfAdjointCycle_directSum_iff (M₁ : KasparovBimodule A B E₁)
     (M₂ : KasparovBimodule A B E₂) :
@@ -223,17 +237,21 @@ noncomputable def toFredholmModule (M : KasparovBimodule A ℂ H) (hM : M.IsSelf
     have hm := (AdjointableEnd.mem_compactIdeal_complex_iff
       ((M.operator * M.operator - 1) * M.rep a)).mp (M.mul_self_sub_one_mem_compactIdeal a)
     rwa [← AdjointableEnd.complexToCLMStarAlgEquiv_apply, map_mul, map_sub, map_mul, map_one] at hm
+
 /-- The representation of `M.toFredholmModule hM` is `M.rep` transferred along
 `AdjointableEnd.complexToCLMStarAlgEquiv`. -/
 lemma toFredholmModule_rep (M : KasparovBimodule A ℂ H) (hM : M.IsSelfAdjointCycle) :
     (M.toFredholmModule hM).rep = (NonUnitalStarAlgHom.ofClass
       (AdjointableEnd.complexToCLMStarAlgEquiv (H := H))).comp M.rep := rfl
+
 @[simp, grind =] lemma toFredholmModule_rep_apply (M : KasparovBimodule A ℂ H)
     (hM : M.IsSelfAdjointCycle) (a : A) : (M.toFredholmModule hM).rep a =
       AdjointableEnd.complexToCLMStarAlgEquiv (H := H) (M.rep a) := rfl
+
 @[simp, grind =] lemma toFredholmModule_operator (M : KasparovBimodule A ℂ H)
     (hM : M.IsSelfAdjointCycle) : (M.toFredholmModule hM).operator =
       AdjointableEnd.complexToCLMStarAlgEquiv (H := H) M.operator := rfl
+
 /-- Convert any `TauCeti.FredholmModule A H` to a self-adjoint odd Kasparov `(A, ℂ)`-bimodule. -/
 noncomputable def ofFredholmModule (F : TauCeti.FredholmModule A H) : KasparovBimodule A ℂ H where
   rep := (NonUnitalStarAlgHom.ofClass
@@ -255,17 +273,21 @@ noncomputable def ofFredholmModule (F : TauCeti.FredholmModule A H) : KasparovBi
       ← AdjointableEnd.complexToCLMStarAlgEquiv_apply]
     simpa only [NonUnitalStarAlgHom.comp_apply, NonUnitalStarAlgHom.coe_ofClass,
       map_mul, map_sub, StarAlgEquiv.apply_symm_apply] using F.isCompactOperator_commutator a
+
 /-- The representation of `ofFredholmModule F` is `F.rep` transferred along the inverse of
 `AdjointableEnd.complexToCLMStarAlgEquiv`. -/
 lemma ofFredholmModule_rep (F : TauCeti.FredholmModule A H) :
     (ofFredholmModule F).rep = (NonUnitalStarAlgHom.ofClass
       (AdjointableEnd.complexToCLMStarAlgEquiv (H := H)).symm).comp F.rep := rfl
+
 @[simp, grind =] lemma ofFredholmModule_rep_apply (F : TauCeti.FredholmModule A H) (a : A) :
     (ofFredholmModule F).rep a =
       (AdjointableEnd.complexToCLMStarAlgEquiv (H := H)).symm (F.rep a) := rfl
+
 @[simp, grind =] lemma ofFredholmModule_operator (F : TauCeti.FredholmModule A H) :
     (ofFredholmModule F).operator =
       (AdjointableEnd.complexToCLMStarAlgEquiv (H := H)).symm F.operator := rfl
+
 /-- Every Kasparov `(A, ℂ)`-bimodule converted from `TauCeti.FredholmModule A H` is self-adjoint. -/
 @[simp] theorem isSelfAdjointCycle_ofFredholmModule (F : TauCeti.FredholmModule A H) :
     (ofFredholmModule F).IsSelfAdjointCycle :=
@@ -285,18 +307,23 @@ noncomputable def selfAdjointEquivFredholmModule :
     (NonUnitalStarAlgHom.ext fun a ↦
       (AdjointableEnd.complexToCLMStarAlgEquiv (H := H)).right_inv (F.rep a))
     ((AdjointableEnd.complexToCLMStarAlgEquiv (H := H)).right_inv F.operator)
+
 lemma selfAdjointEquivFredholmModule_def :
     ⇑(selfAdjointEquivFredholmModule (A := A) (H := H)) = fun M ↦ M.1.toFredholmModule M.2 := rfl
+
 @[simp, grind =] lemma selfAdjointEquivFredholmModule_apply
     (M : {M : KasparovBimodule A ℂ H // M.IsSelfAdjointCycle}) :
     selfAdjointEquivFredholmModule M = M.1.toFredholmModule M.2 := rfl
+
 @[simp, grind =] lemma selfAdjointEquivFredholmModule_symm_apply
     (F : TauCeti.FredholmModule A H) : selfAdjointEquivFredholmModule.symm F =
       ⟨ofFredholmModule F, isSelfAdjointCycle_ofFredholmModule F⟩ := rfl
+
 /-- The underlying bimodule of `selfAdjointEquivFredholmModule.symm F` is
 `ofFredholmModule F`. -/
 lemma selfAdjointEquivFredholmModule_symm_coe (F : TauCeti.FredholmModule A H) :
     (selfAdjointEquivFredholmModule.symm F).1 = ofFredholmModule F := rfl
+
 /-- Any odd Kasparov `(A, ℂ)`-bimodule on `H` induces a `TauCeti.FredholmModule A H` via
 `TauCeti.FredholmModule.ofRealPart`. -/
 noncomputable def toFredholmModuleOfRealPart (M : KasparovBimodule A ℂ H) :
@@ -318,16 +345,19 @@ noncomputable def toFredholmModuleOfRealPart (M : KasparovBimodule A ℂ H) :
         ((M.operator - star M.operator) * M.rep a)).mp (M.skew_mem_compactIdeal a)
       rwa [← AdjointableEnd.complexToCLMStarAlgEquiv_apply, map_mul, map_sub,
         map_star (AdjointableEnd.complexToCLMStarAlgEquiv (H := H))] at hm)
+
 /-- The representation of `M.toFredholmModuleOfRealPart` is `M.rep` transferred along
 `AdjointableEnd.complexToCLMStarAlgEquiv`. -/
 lemma toFredholmModuleOfRealPart_rep (M : KasparovBimodule A ℂ H) :
     M.toFredholmModuleOfRealPart.rep =
       (NonUnitalStarAlgHom.ofClass (AdjointableEnd.complexToCLMStarAlgEquiv (H := H))).comp M.rep :=
   TauCeti.FredholmModule.ofRealPart_rep _ _ _ _ _
+
 @[simp, grind =] lemma toFredholmModuleOfRealPart_rep_apply (M : KasparovBimodule A ℂ H) (a : A) :
     M.toFredholmModuleOfRealPart.rep a =
       AdjointableEnd.complexToCLMStarAlgEquiv (H := H) (M.rep a) := by
   rw [toFredholmModuleOfRealPart_rep]; rfl
+
 @[simp, grind =] lemma toFredholmModuleOfRealPart_operator (M : KasparovBimodule A ℂ H) :
     M.toFredholmModuleOfRealPart.operator =
       ℜ (AdjointableEnd.complexToCLMStarAlgEquiv (H := H) M.operator) :=
@@ -358,22 +388,27 @@ noncomputable def scalarStarRep (B E : Type*) [NonUnitalCStarAlgebra B] [Partial
     [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul B E] [CStarModule B E] :
     ℂ →⋆ₙₐ[ℂ] AdjointableEnd B E :=
   (StarAlgHom.ofId ℂ (AdjointableEnd B E)).toNonUnitalStarAlgHom
+
 lemma scalarStarRep_def (B E : Type*) [NonUnitalCStarAlgebra B] [PartialOrder B]
     [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul B E] [CStarModule B E] :
     ⇑(scalarStarRep B E) = fun z : ℂ ↦ z • (1 : AdjointableEnd B E) := rfl
+
 @[simp, grind =] lemma scalarStarRep_apply {B E : Type*} [NonUnitalCStarAlgebra B] [PartialOrder B]
     [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul B E] [CStarModule B E] (z : ℂ) :
     scalarStarRep B E z = z • (1 : AdjointableEnd B E) := rfl
 
 private noncomputable abbrev projZero : AdjointableEnd ℂ (lp (fun _ : ℕ ↦ ℂ) 2) :=
   AdjointableMap.rankOne ℂ AdjointableEnd.lpNatBasisZero AdjointableEnd.lpNatBasisZero
+
 private lemma one_sub_projZero_sq_sub_one : (1 - projZero) * (1 - projZero) - 1 = -projZero := by
   have hr : projZero * projZero = projZero := by
     change projZero.comp projZero = projZero
     rw [AdjointableMap.rankOne_comp_rankOne, AdjointableEnd.inner_lpNatBasisZero_self, one_smul]
   rw [mul_sub, sub_mul, sub_mul, mul_one, one_mul, hr]; abel
+
 private lemma star_one_sub_projZero : star (1 - projZero) = 1 - projZero := by
   rw [star_sub, star_one, AdjointableMap.star_rankOne]
+
 /-- Nontrivial non-degenerate Kasparov `(ℂ, ℂ)`-bimodule on `ℓ²(ℕ, ℂ)` with `z ↦ z • 1` and
 Fredholm operator `1 - θ_{e₀, e₀}` (whose square defect at `1` is `-θ_{e₀, e₀} ≠ 0`). -/
 noncomputable def rankOneDefectKasparovLpNat :
@@ -394,12 +429,15 @@ noncomputable def rankOneDefectKasparovLpNat :
     change (1 - projZero) * scalarStarRep ℂ _ z - scalarStarRep ℂ _ z * (1 - projZero) ∈ _
     rw [scalarStarRep_apply, mul_smul_comm, smul_mul_assoc, mul_one, one_mul, sub_self]
     exact (AdjointableEnd.compactIdeal ℂ _).zero_mem
+
 @[simp, grind =] lemma rankOneDefectKasparovLpNat_rep :
     rankOneDefectKasparovLpNat.rep = scalarStarRep ℂ (lp (fun _ : ℕ ↦ ℂ) 2) := rfl
+
 @[simp, grind =] lemma rankOneDefectKasparovLpNat_operator :
     rankOneDefectKasparovLpNat.operator =
       (1 : AdjointableEnd ℂ (lp (fun _ : ℕ ↦ ℂ) 2)) -
         AdjointableMap.rankOne ℂ (lp.single 2 0 (1 : ℂ)) (lp.single 2 0 (1 : ℂ)) := rfl
+
 /-- `rankOneDefectKasparovLpNat` is a self-adjoint Kasparov cycle on `ℓ²(ℕ, ℂ)`. -/
 @[simp] theorem isSelfAdjointCycle_rankOneDefectKasparovLpNat :
     rankOneDefectKasparovLpNat.IsSelfAdjointCycle := star_one_sub_projZero

@@ -65,25 +65,33 @@ variable {α ι₁ ι₂ R : Type*}
 
 /-- The set of all entries of a matrix `M : Matrix α ι₁ R`. -/
 def entrySet (M : Matrix α ι₁ R) : Set R := Set.range (Function.uncurry M)
+
 theorem entrySet_def (M : Matrix α ι₁ R) : M.entrySet = Set.range (Function.uncurry M) := rfl
+
 @[simp, grind =] theorem mem_entrySet_iff (M : Matrix α ι₁ R) {r : R} :
     r ∈ M.entrySet ↔ ∃ i j, M i j = r := by simp [entrySet, Function.uncurry, Prod.exists]
+
 @[simp] theorem entrySet_transpose (M : Matrix α ι₁ R) : Mᵀ.entrySet = M.entrySet := by
   ext r; simp only [mem_entrySet_iff, transpose_apply]; exact exists_comm
 
 /-- Horizontally concatenated scaled matrix `(M₁ | diag(x) M₂)`. -/
 def unionRepMatrix [Mul R] (M₁ : Matrix α ι₁ R) (M₂ : Matrix α ι₂ R) (x : α → R) :
     Matrix α (ι₁ ⊕ ι₂) R := Matrix.fromCols M₁ (Matrix.of fun e j ↦ x e * M₂ e j)
+
 theorem unionRepMatrix_def [Mul R] (M₁ : Matrix α ι₁ R) (M₂ : Matrix α ι₂ R) (x : α → R) :
     unionRepMatrix M₁ M₂ x = Matrix.fromCols M₁ (Matrix.of fun e j ↦ x e * M₂ e j) := rfl
+
 @[simp, grind =] theorem unionRepMatrix_apply_inl [Mul R] (M₁ : Matrix α ι₁ R) (M₂ : Matrix α ι₂ R)
     (x : α → R) (e : α) (j : ι₁) : unionRepMatrix M₁ M₂ x e (Sum.inl j) = M₁ e j := rfl
+
 @[simp, grind =] theorem unionRepMatrix_apply_inr [Mul R] (M₁ : Matrix α ι₁ R) (M₂ : Matrix α ι₂ R)
     (x : α → R) (e : α) (j : ι₂) : unionRepMatrix M₁ M₂ x e (Sum.inr j) = x e * M₂ e j := rfl
+
 theorem unionRepMatrix_eq_fromCols_diagonal_mul [Fintype α] [DecidableEq α] [Semiring R]
     (M₁ : Matrix α ι₁ R) (M₂ : Matrix α ι₂ R) (x : α → R) :
     unionRepMatrix M₁ M₂ x = Matrix.fromCols M₁ (Matrix.diagonal x * M₂) := by
   ext e j; cases j <;> simp [unionRepMatrix, Matrix.diagonal_mul]
+
 theorem unionRepMatrix_row [Mul R] (M₁ : Matrix α ι₁ R) (M₂ : Matrix α ι₂ R) (x : α → R) (e : α) :
     (unionRepMatrix M₁ M₂ x).row e = Sum.elim (M₁.row e) (x e • M₂.row e) := by
   ext j; cases j <;> rfl
@@ -103,8 +111,10 @@ instance instFiniteVectorMatroid [DivisionRing K] [AddCommGroup V₁] [Module K 
 /-- The scaled direct-product vector family `fun e ↦ (v₁ e, x e • v₂ e)`. -/
 def unionRepVec [SMul K V₂] (v₁ : α → V₁) (v₂ : α → V₂) (x : α → K) : α → V₁ × V₂ :=
   fun e ↦ (v₁ e, x e • v₂ e)
+
 theorem unionRepVec_def [SMul K V₂] (v₁ : α → V₁) (v₂ : α → V₂) (x : α → K) :
     unionRepVec v₁ v₂ x = fun e ↦ (v₁ e, x e • v₂ e) := rfl
+
 @[simp, grind =] theorem unionRepVec_apply [SMul K V₂] (v₁ : α → V₁) (v₂ : α → V₂) (x : α → K)
     (e : α) : unionRepVec v₁ v₂ x e = (v₁ e, x e • v₂ e) := rfl
 
@@ -591,24 +601,34 @@ variable {α : Type*}
 
 /-- Branch selector for a pair of matroids (`false ↦ M₁`, `true ↦ M₂`). -/
 def unionBranchMatroid (M₁ M₂ : Matroid α) (b : Bool) : Matroid α := if b then M₂ else M₁
+
 /-- Branch selector for a pair of independent sets (`false ↦ I₁`, `true ↦ I₂`). -/
 def unionBranchIndep (I₁ I₂ : Set α) (b : Bool) : Set α := if b then I₂ else I₁
+
 /-- Alternating parity at step `i : ℕ` starting from `q : Bool`. -/
 def unionParity (q : Bool) (i : ℕ) : Bool := if i % 2 = 0 then q else !q
 
 @[simp] theorem unionBranchMatroid_false (M₁ M₂ : Matroid α) :
     unionBranchMatroid M₁ M₂ false = M₁ := rfl
+
 @[simp] theorem unionBranchMatroid_true (M₁ M₂ : Matroid α) :
     unionBranchMatroid M₁ M₂ true = M₂ := rfl
+
 @[simp] theorem unionBranchIndep_false (I₁ I₂ : Set α) : unionBranchIndep I₁ I₂ false = I₁ := rfl
+
 @[simp] theorem unionBranchIndep_true (I₁ I₂ : Set α) : unionBranchIndep I₁ I₂ true = I₂ := rfl
+
 @[simp] theorem unionParity_zero (q : Bool) : unionParity q 0 = q := rfl
+
 theorem unionParity_succ (q : Bool) (i : ℕ) : unionParity q (i + 1) = !(unionParity q i) := by
   unfold unionParity; by_cases h : i % 2 = 0 <;> simp [h, show (i + 1) % 2 = 0 ↔ i % 2 ≠ 0 by omega]
+
 theorem unionParity_not (q : Bool) (i : ℕ) : unionParity (!q) i = !(unionParity q i) := by
   unfold unionParity; split_ifs <;> simp
+
 theorem unionBranchMatroid_swap (M₁ M₂ : Matroid α) (b : Bool) :
     unionBranchMatroid M₂ M₁ (!b) = unionBranchMatroid M₁ M₂ b := by cases b <;> rfl
+
 theorem unionBranchIndep_swap (I₁ I₂ : Set α) (b : Bool) :
     unionBranchIndep I₂ I₁ (!b) = unionBranchIndep I₁ I₂ b := by cases b <;> rfl
 
@@ -616,6 +636,7 @@ theorem unionBranchIndep_swap (I₁ I₂ : Set α) (b : Bool) :
 def UnionExchangeStep (M₁ M₂ : Matroid α) (I₁ I₂ : Set α) (x y : α) : Prop :=
   (x ∉ I₁ ∧ x ∈ M₁.closure I₁ ∧ y ∈ M₁.fundCircuit x I₁ \ {x}) ∨
     (x ∉ I₂ ∧ x ∈ M₂.closure I₂ ∧ y ∈ M₂.fundCircuit x I₂ \ {x})
+
 theorem unionExchangeStep_def (M₁ M₂ : Matroid α) (I₁ I₂ : Set α) (x y : α) :
     UnionExchangeStep M₁ M₂ I₁ I₂ x y =
       ((x ∉ I₁ ∧ x ∈ M₁.closure I₁ ∧ y ∈ M₁.fundCircuit x I₁ \ {x}) ∨
@@ -624,9 +645,11 @@ theorem unionExchangeStep_def (M₁ M₂ : Matroid α) (I₁ I₂ : Set α) (x y
 /-- Elements reachable from `e` via zero or more alternating exchange steps. -/
 def unionReachable (M₁ M₂ : Matroid α) (I₁ I₂ : Set α) (e : α) : Set α :=
   {x | Relation.ReflTransGen (UnionExchangeStep M₁ M₂ I₁ I₂) e x}
+
 theorem unionReachable_def (M₁ M₂ : Matroid α) (I₁ I₂ : Set α) (e : α) :
     unionReachable M₁ M₂ I₁ I₂ e =
       {x | Relation.ReflTransGen (UnionExchangeStep M₁ M₂ I₁ I₂) e x} := rfl
+
 @[simp] theorem mem_unionReachable_self (M₁ M₂ : Matroid α) (I₁ I₂ : Set α) (e : α) :
     e ∈ unionReachable M₁ M₂ I₁ I₂ e := Relation.ReflTransGen.refl
 
@@ -662,6 +685,7 @@ def IsUnionAugPath (M₁ M₂ : Matroid α) (I₁ I₂ : Set α) (e : α) (q : B
 -/
 def unionAugUpdateLeft (I₁ : Set α) (q : Bool) (L : List α) : Set α :=
   symmDiff I₁ {x | x ∈ if q then L.tail else L}
+
 theorem unionAugUpdateLeft_def (I₁ : Set α) (q : Bool) (L : List α) :
     unionAugUpdateLeft I₁ q L = symmDiff I₁ {x | x ∈ if q then L.tail else L} := rfl
 
@@ -669,6 +693,7 @@ theorem unionAugUpdateLeft_def (I₁ : Set α) (q : Bool) (L : List α) :
 -/
 def unionAugUpdateRight (I₂ : Set α) (q : Bool) (L : List α) : Set α :=
   symmDiff I₂ {x | x ∈ if q then L else L.tail}
+
 theorem unionAugUpdateRight_def (I₂ : Set α) (q : Bool) (L : List α) :
     unionAugUpdateRight I₂ q L = symmDiff I₂ {x | x ∈ if q then L else L.tail} := rfl
 

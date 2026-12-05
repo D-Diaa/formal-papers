@@ -107,26 +107,31 @@ protected theorem differentiable (w : SmoothTrajectory E) : Differentiable ℝ w
 
 /-- Pointwise zero trajectory. -/
 instance : Zero (SmoothTrajectory E) where zero := ⟨0, contDiff_zero_fun⟩
+
 instance : IsZeroApply (SmoothTrajectory E) where zero_apply _ := rfl
 
 /-- Pointwise sum of smooth trajectories. -/
 instance : Add (SmoothTrajectory E) where
   add w₁ w₂ := ⟨w₁ + w₂, w₁.contDiff.add w₂.contDiff⟩
+
 instance : IsAddApply (SmoothTrajectory E) where add_apply _ _ _ := rfl
 
 /-- Pointwise negation of a smooth trajectory. -/
 instance : Neg (SmoothTrajectory E) where neg w := ⟨-w, w.contDiff.neg⟩
+
 instance : IsNegApply (SmoothTrajectory E) where neg_apply _ _ := rfl
 
 /-- Pointwise difference of smooth trajectories. -/
 instance : Sub (SmoothTrajectory E) where
   sub w₁ w₂ := ⟨w₁ - w₂, w₁.contDiff.sub w₂.contDiff⟩
+
 instance : IsSubApply (SmoothTrajectory E) where sub_apply _ _ _ := rfl
 
 /-- Pointwise scalar action on smooth trajectories. -/
 instance {R : Type*} [DistribSMul R E] [SMulCommClass ℝ R E] [ContinuousConstSMul R E] :
     SMul R (SmoothTrajectory E) where
   smul c w := ⟨c • (w : ℝ → E), w.contDiff.const_smul c⟩
+
 instance {R : Type*} [DistribSMul R E] [SMulCommClass ℝ R E] [ContinuousConstSMul R E] :
     IsSMulApply R (SmoothTrajectory E) where smul_apply _ _ _ := rfl
 
@@ -168,11 +173,14 @@ theorem evalPoly_def (p : ℝ[X]) :
 
 @[simp] theorem evalPoly_zero (w : SmoothTrajectory E) : evalPoly (0 : ℝ[X]) w = 0 := by
   rw [evalPoly_def, map_zero, LinearMap.zero_apply]
+
 @[simp] theorem evalPoly_one (w : SmoothTrajectory E) : evalPoly (1 : ℝ[X]) w = w := by
   rw [evalPoly_def, map_one, one_apply_eq_self]
+
 @[simp] theorem evalPoly_C (c : ℝ) (w : SmoothTrajectory E) :
     evalPoly (Polynomial.C c) w = c • w := by
   rw [evalPoly_def, Polynomial.aeval_C, Module.algebraMap_end_apply]
+
 @[simp] theorem evalPoly_X (w : SmoothTrajectory E) : evalPoly Polynomial.X w = derivLM w := by
   rw [evalPoly_def, Polynomial.aeval_X]
 
@@ -228,12 +236,16 @@ theorem coord_apply {k : ℕ} (w : SmoothTrajectory (Fin k → ℝ)) (j : Fin k)
 
 @[simp] theorem coord_zero {k : ℕ} (j : Fin k) :
     (0 : SmoothTrajectory (Fin k → ℝ)).coord j = 0 := by ext t; rfl
+
 @[simp] theorem coord_add {k : ℕ} (w₁ w₂ : SmoothTrajectory (Fin k → ℝ)) (j : Fin k) :
     (w₁ + w₂).coord j = w₁.coord j + w₂.coord j := by ext t; rfl
+
 @[simp] theorem coord_sub {k : ℕ} (w₁ w₂ : SmoothTrajectory (Fin k → ℝ)) (j : Fin k) :
     (w₁ - w₂).coord j = w₁.coord j - w₂.coord j := by ext t; rfl
+
 @[simp] theorem coord_neg {k : ℕ} (w : SmoothTrajectory (Fin k → ℝ)) (j : Fin k) :
     (-w).coord j = -(w.coord j) := by ext t; rfl
+
 @[simp] theorem coord_smul {k : ℕ} (c : ℝ) (w : SmoothTrajectory (Fin k → ℝ)) (j : Fin k) :
     (c • w).coord j = c • w.coord j := by ext t; rfl
 
@@ -272,17 +284,24 @@ theorem coord_evalPoly {k : ℕ} (p : ℝ[X]) (w : SmoothTrajectory (Fin k → �
 
 @[simp, grind =] theorem ofFn_apply {k : ℕ} (f : Fin k → SmoothTrajectory ℝ) (t : ℝ) (i : Fin k) :
     ofFn f t i = f i t := rfl
+
 @[simp] theorem coord_ofFn {k : ℕ} (f : Fin k → SmoothTrajectory ℝ) (i : Fin k) :
     (ofFn f).coord i = f i := by ext t; rfl
+
 @[simp] theorem ofFn_coord {k : ℕ} (w : SmoothTrajectory (Fin k → ℝ)) : ofFn w.coord = w := by
   ext t i; rfl
+
 @[simp] theorem ofFn_zero {k : ℕ} : ofFn (0 : Fin k → SmoothTrajectory ℝ) = 0 := by ext t i; rfl
+
 @[simp] theorem ofFn_add {k : ℕ} (f g : Fin k → SmoothTrajectory ℝ) :
     ofFn (f + g) = ofFn f + ofFn g := by ext t i; rfl
+
 @[simp] theorem ofFn_sub {k : ℕ} (f g : Fin k → SmoothTrajectory ℝ) :
     ofFn (f - g) = ofFn f - ofFn g := by ext t i; rfl
+
 @[simp] theorem ofFn_neg {k : ℕ} (f : Fin k → SmoothTrajectory ℝ) :
     ofFn (-f) = -ofFn f := by ext t i; rfl
+
 @[simp] theorem ofFn_smul {k : ℕ} (c : ℝ) (f : Fin k → SmoothTrajectory ℝ) :
     ofFn (c • f) = c • ofFn f := by ext t i; rfl
 
@@ -298,6 +317,7 @@ theorem coord_evalPoly {k : ℕ} (p : ℝ[X]) (w : SmoothTrajectory (Fin k → �
 
 @[simp] theorem piEquiv_apply {k : ℕ} (w : SmoothTrajectory (Fin k → ℝ)) (j : Fin k) :
     piEquiv k w j = w.coord j := rfl
+
 @[simp] theorem piEquiv_symm_apply {k : ℕ} (f : Fin k → SmoothTrajectory ℝ) :
     (piEquiv k).symm f = ofFn f := rfl
 
@@ -325,22 +345,28 @@ theorem coord_evalPoly {k : ℕ} (p : ℝ[X]) (w : SmoothTrajectory (Fin k → �
 
 @[simp] theorem splitLeft_apply {m p : ℕ} (w : SmoothTrajectory (Fin (m + p) → ℝ))
     (t : ℝ) (i : Fin m) : w.splitLeft t i = w t (Fin.castAdd p i) := rfl
+
 @[simp] theorem splitRight_apply {m p : ℕ} (w : SmoothTrajectory (Fin (m + p) → ℝ))
     (t : ℝ) (i : Fin p) : w.splitRight t i = w t (Fin.natAdd m i) := rfl
+
 @[simp] theorem splitLeft_append {m p : ℕ} (u : SmoothTrajectory (Fin m → ℝ))
     (y : SmoothTrajectory (Fin p → ℝ)) : (u.append y).splitLeft = u := by
   ext t i; simp [Fin.append_left]
+
 @[simp] theorem splitRight_append {m p : ℕ} (u : SmoothTrajectory (Fin m → ℝ))
     (y : SmoothTrajectory (Fin p → ℝ)) : (u.append y).splitRight = y := by
   ext t i; simp [Fin.append_right]
+
 @[simp] theorem append_splitLeft_splitRight {m p : ℕ} (w : SmoothTrajectory (Fin (m + p) → ℝ)) :
     w.splitLeft.append w.splitRight = w := by
   ext t i
   refine Fin.addCases (motive := fun j ↦ (w.splitLeft.append w.splitRight) t j = w t j)
     (fun i₁ ↦ by simp [Fin.append_left]) (fun i₂ ↦ by simp [Fin.append_right]) i
+
 @[simp] theorem coord_append_castAdd {m p : ℕ} (u : SmoothTrajectory (Fin m → ℝ))
     (y : SmoothTrajectory (Fin p → ℝ)) (i : Fin m) :
     (u.append y).coord (Fin.castAdd p i) = u.coord i := by ext t; simp [Fin.append_left]
+
 @[simp] theorem coord_append_natAdd {m p : ℕ} (u : SmoothTrajectory (Fin m → ℝ))
     (y : SmoothTrajectory (Fin p → ℝ)) (i : Fin p) :
     (u.append y).coord (Fin.natAdd m i) = y.coord i := by ext t; simp [Fin.append_right]
@@ -367,6 +393,7 @@ theorem coord_evalPoly {k : ℕ} (p : ℝ[X]) (w : SmoothTrajectory (Fin k → �
 
 @[simp] theorem appendEquiv_apply {m p : ℕ} (u : SmoothTrajectory (Fin m → ℝ))
     (y : SmoothTrajectory (Fin p → ℝ)) : appendEquiv m p (u, y) = u.append y := rfl
+
 @[simp] theorem appendEquiv_symm_apply {m p : ℕ} (w : SmoothTrajectory (Fin (m + p) → ℝ)) :
     (appendEquiv m p).symm w = (w.splitLeft, w.splitRight) := rfl
 
@@ -543,6 +570,7 @@ matrix `U : GL (Fin r) ℝ[X]`. -/
 @[simp] theorem polyDiffOpEquiv_apply {r : ℕ} (U : GL (Fin r) ℝ[X])
     (w : SmoothTrajectory (Fin r → ℝ)) :
     polyDiffOpEquiv U w = polyDiffOp (U : Matrix (Fin r) (Fin r) ℝ[X]) w := rfl
+
 @[simp] theorem polyDiffOpEquiv_symm_apply {r : ℕ} (U : GL (Fin r) ℝ[X])
     (w : SmoothTrajectory (Fin r → ℝ)) :
     (polyDiffOpEquiv U).symm w = polyDiffOp (↑U⁻¹ : Matrix (Fin r) (Fin r) ℝ[X]) w := rfl

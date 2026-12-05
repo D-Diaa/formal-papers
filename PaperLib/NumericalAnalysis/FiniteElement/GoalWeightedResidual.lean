@@ -60,23 +60,30 @@ section DwrLagrangian
 variable {V W : Type*}
 /-- Generic primal–dual **DWR Lagrangian** `L(u, w) = J(u) + res(u, w)`. -/
 def dwrLagrangian (J : V → ℝ) (res : V → W → ℝ) (u : V) (w : W) : ℝ := J u + res u w
+
 /-- Definitional unfolding of `ContinuousLinearMap.dwrLagrangian`. -/
 theorem dwrLagrangian_def (J : V → ℝ) (res : V → W → ℝ) (u : V) (w : W) :
     dwrLagrangian J res u w = J u + res u w := by rfl
+
 /-- Evaluating `dwrLagrangian` with zero goal functional reduces to `res u w`. -/
 @[simp, grind =] theorem dwrLagrangian_zero_goal (res : V → W → ℝ) (u : V) (w : W) :
     dwrLagrangian 0 res u w = res u w := by simp [dwrLagrangian_def]
+
 /-- Evaluating `dwrLagrangian` with zero residual reduces to `J u`. -/
 @[simp, grind =] theorem dwrLagrangian_zero_res (J : V → ℝ) (u : V) (w : W) :
     dwrLagrangian J 0 u w = J u := by simp [dwrLagrangian_def]
+
 /-- Subtracting `J u` from `dwrLagrangian J res u w` recovers `res u w`. -/
 @[simp, grind =] theorem dwrLagrangian_sub_goal (J : V → ℝ) (res : V → W → ℝ) (u : V) (w : W) :
     dwrLagrangian J res u w - J u = res u w := by simp [dwrLagrangian_def]
+
 /-- When `res u w = 0`, the DWR Lagrangian coincides with the goal value `J u`. -/
 theorem dwrLagrangian_eq_goal_of_res_eq_zero {J : V → ℝ} {res : V → W → ℝ} {u : V} {w : W}
     (hres : res u w = 0) : dwrLagrangian J res u w = J u := by simp [dwrLagrangian_def, hres]
+
 private lemma hasDerivAt_affine_real (a b : ℝ) : HasDerivAt (fun t : ℝ ↦ a + t * b) b 0 := by
   simpa using ((hasDerivAt_id (0 : ℝ)).mul_const b).const_add a
+
 /-- Dual first-variation stationarity w.r.t. `w + t • z` recovers `res u z = 0`. -/
 theorem forall_deriv_dwrLagrangian_dual_eq_zero_iff [AddCommGroup W] [Module ℝ W]
     (J : V → ℝ) (res : V → W →ₗ[ℝ] ℝ) (u : V) (w : W) :
@@ -96,6 +103,7 @@ theorem hasDerivAt_dwrLagrangian_primal {J : V → ℝ} {res : V → W → ℝ} 
     {dJ dRes : ℝ} (hJ : HasDerivAt (fun t : ℝ ↦ J (u + t • v)) dJ 0)
     (hRes : HasDerivAt (fun t : ℝ ↦ res (u + t • v) w) dRes 0) :
     HasDerivAt (fun t : ℝ ↦ dwrLagrangian J res (u + t • v) w) (dJ + dRes) 0 := hJ.fun_add hRes
+
 /-- Primal first-variation stationarity: `d/dt L(u + t • v, w)|_{t=0} = 0 ↔ dRes = -dJ`. -/
 theorem deriv_dwrLagrangian_primal_eq_zero_iff {J : V → ℝ} {res : V → W → ℝ} {u v : V} {w : W}
     {dJ dRes : ℝ} (hJ : HasDerivAt (fun t : ℝ ↦ J (u + t • v)) dJ 0)
@@ -103,6 +111,7 @@ theorem deriv_dwrLagrangian_primal_eq_zero_iff {J : V → ℝ} {res : V → W �
     deriv (fun t : ℝ ↦ dwrLagrangian J res (u + t • v) w) 0 = 0 ↔ dRes = -dJ := by
   rw [(hasDerivAt_dwrLagrangian_primal hJ hRes).deriv]
   exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 /-- Universal primal stationarity characterizes the dual problem `D_u res(u; v, w) = -DJ(u)(v)`. -/
 theorem forall_deriv_dwrLagrangian_primal_eq_zero_iff {J : V → ℝ} {res : V → W → ℝ} {u : V} {w : W}
     {dJ dRes : V → ℝ} (hJ : ∀ v : V, HasDerivAt (fun t : ℝ ↦ J (u + t • v)) (dJ v) 0)
@@ -138,19 +147,24 @@ variable {U V : Type*} [AddCommGroup U] [Module ℝ U] [TopologicalSpace U]
   [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
 /-- The **weak residual functional** `R(u) = ℓ - B u` in `StrongDual ℝ V`. -/
 def weakResidual (B : U →L[ℝ] V →L[ℝ] ℝ) (ℓ : StrongDual ℝ V) (u : U) : StrongDual ℝ V := ℓ - B u
+
 /-- Definitional unfolding of `ContinuousLinearMap.weakResidual`. -/
 theorem weakResidual_def (B : U →L[ℝ] V →L[ℝ] ℝ) (ℓ : StrongDual ℝ V) (u : U) :
     weakResidual B ℓ u = ℓ - B u := by rfl
+
 /-- Evaluation formula `weakResidual B ℓ u v = ℓ v - B u v`. -/
 @[simp, grind =] theorem weakResidual_apply (B : U →L[ℝ] V →L[ℝ] ℝ) (ℓ : StrongDual ℝ V)
     (u : U) (v : V) : weakResidual B ℓ u v = ℓ v - B u v := by rfl
+
 /-- Evaluating `weakResidual` at `u = 0` yields the forcing functional `ℓ`. -/
 @[simp, grind =] theorem weakResidual_zero_trial (B : U →L[ℝ] V →L[ℝ] ℝ) (ℓ : StrongDual ℝ V) :
     weakResidual B ℓ 0 = ℓ := by ext v; simp [weakResidual_apply]
+
 /-- When `B u v = ℓ v`, the weak residual at `u_h` equals `B (u - u_h) v`. -/
 theorem weakResidual_eq_sub_of_exact (B : U →L[ℝ] V →L[ℝ] ℝ) (ℓ : StrongDual ℝ V)
     {u u_h : U} {v : V} (hexact : B u v = ℓ v) : weakResidual B ℓ u_h v = B (u - u_h) v := by
   rw [weakResidual_apply, ← hexact, map_sub, sub_apply]
+
 /-- Primal stationarity of `J u + (ℓ w - B u w)` recovers the adjoint equation `B v w = J v`. -/
 theorem deriv_dwrLagrangian_weakResidual_eq_zero_iff (B : U →L[ℝ] V →L[ℝ] ℝ)
     (ℓ : StrongDual ℝ V) (J : StrongDual ℝ U) (u : U) (w : V) :
@@ -169,26 +183,31 @@ theorem deriv_dwrLagrangian_weakResidual_eq_zero_iff (B : U →L[ℝ] V →L[ℝ
     rw [hf]; exact hasDerivAt_affine_real (ℓ w - B u w) (-(B v w))
   rw [forall_deriv_dwrLagrangian_primal_eq_zero_iff hJ hR]
   exact forall_congr' fun v ↦ ⟨fun h ↦ neg_inj.mp h, fun h ↦ by rw [h]⟩
+
 /-- **Exact linear DWR error identity (bilinear form)**: `J (u - u_h) = B (u - u_h) w`. -/
 theorem dwr_linear_error_eq_bilinear (B : U →L[ℝ] V →L[ℝ] ℝ) (J : StrongDual ℝ U)
     {w : V} (hdual : ∀ v : U, B v w = J v) (u u_h : U) :
     J (u - u_h) = B (u - u_h) w := (hdual (u - u_h)).symm
+
 /-- **Exact linear DWR error identity (residual form)**: `J (u - u_h) = weakResidual B ℓ u_h w`. -/
 theorem dwr_linear_error_eq_weakResidual (B : U →L[ℝ] V →L[ℝ] ℝ) (ℓ : StrongDual ℝ V)
     (J : StrongDual ℝ U) {u : U} {w : V} (hprimal : B u w = ℓ w)
     (hdual : ∀ v : U, B v w = J v) (u_h : U) : J (u - u_h) = weakResidual B ℓ u_h w := by
   rw [dwr_linear_error_eq_bilinear B J hdual u u_h, weakResidual_eq_sub_of_exact B ℓ hprimal]
+
 /-- **Galerkin orthogonality shift**: `B (u - u_h) w = B (u - u_h) (w - w_h)` for `w_h ∈ V_h`. -/
 theorem galerkin_orthogonality_sub_right (B : U →L[ℝ] V →L[ℝ] ℝ) (V_h : Submodule ℝ V)
     {u u_h : U} (horth : ∀ v_h ∈ V_h, B (u - u_h) v_h = 0)
     (w : V) {w_h : V} (hw_h : w_h ∈ V_h) : B (u - u_h) w = B (u - u_h) (w - w_h) := by
   rw [(B (u - u_h)).map_sub, horth w_h hw_h, sub_zero]
+
 /-- **Weak residual orthogonality shift** subtracting any `w_h ∈ V_h` from `w`. -/
 theorem weakResidual_sub_of_galerkin_orth (B : U →L[ℝ] V →L[ℝ] ℝ) (ℓ : StrongDual ℝ V)
     (V_h : Submodule ℝ V) {u_h : U} (horth : ∀ v_h ∈ V_h, weakResidual B ℓ u_h v_h = 0)
     (w : V) {w_h : V} (hw_h : w_h ∈ V_h) :
     weakResidual B ℓ u_h w = weakResidual B ℓ u_h (w - w_h) := by
   rw [(weakResidual B ℓ u_h).map_sub, horth w_h hw_h, sub_zero]
+
 /-- **DWR error identity with dual test-space subtraction** for every `w_h ∈ V_h`. -/
 theorem dwr_linear_error_eq_weakResidual_sub (B : U →L[ℝ] V →L[ℝ] ℝ) (ℓ : StrongDual ℝ V)
     (J : StrongDual ℝ U) (V_h : Submodule ℝ V) {u u_h : U} {w : V}
@@ -198,18 +217,21 @@ theorem dwr_linear_error_eq_weakResidual_sub (B : U →L[ℝ] V →L[ℝ] ℝ) (
   rw [dwr_linear_error_eq_bilinear B J hdual u u_h,
     galerkin_orthogonality_sub_right B V_h horth w hw_h,
     ← weakResidual_eq_sub_of_exact B ℓ (hprimal (w - w_h))]
+
 /-- **Equal-space DWR collapse**: evaluating residual and error pairing at `w_h ∈ V_h` gives `0`. -/
 theorem dwr_equal_space_collapse (B : U →L[ℝ] V →L[ℝ] ℝ) (ℓ : StrongDual ℝ V)
     (V_h : Submodule ℝ V) {u u_h : U} (hprimal : ∀ v_h ∈ V_h, B u v_h = ℓ v_h)
     (horth : ∀ v_h ∈ V_h, B (u - u_h) v_h = 0) {w_h : V} (hw_h : w_h ∈ V_h) :
     weakResidual B ℓ u_h w_h = 0 ∧ B (u - u_h) w_h = 0 :=
   ⟨by rw [weakResidual_eq_sub_of_exact B ℓ (hprimal w_h hw_h), horth w_h hw_h], horth w_h hw_h⟩
+
 /-- **Enriched-space projection residual** isolating `w_fine - P w_fine` for `P w_fine ∈ V_h`. -/
 theorem weakResidual_enriched_projection (B : U →L[ℝ] V →L[ℝ] ℝ) (ℓ : StrongDual ℝ V)
     (V_h : Submodule ℝ V) {u_h : U} (horth : ∀ v_h ∈ V_h, weakResidual B ℓ u_h v_h = 0)
     (P : V → V) (w_fine : V) (hP : P w_fine ∈ V_h) :
     weakResidual B ℓ u_h w_fine = ℓ (w_fine - P w_fine) - B u_h (w_fine - P w_fine) := by
   rw [weakResidual_sub_of_galerkin_orth B ℓ V_h horth w_fine hP, weakResidual_apply]
+
 /-- **Elementwise additive DWR upper bound** over `s : Finset ι`. -/
 theorem abs_weakResidual_le_sum {ι : Type*} (s : Finset ι)
     (B : U →L[ℝ] V →L[ℝ] ℝ) (ℓ : StrongDual ℝ V) (V_h : Submodule ℝ V) (r : ι → V → ℝ) {u_h : U}
@@ -231,6 +253,7 @@ theorem dwr_equal_space_collapse_galerkinSolution (hB : IsCoercive B) (W : Submo
       (hB.flip.galerkinSolution W J) = 0 := by
   rw [ContinuousLinearMap.weakResidual_apply,
     hB.apply_galerkinSolution_eq W ℓ (hB.flip.galerkinSolution W J).2, sub_self]
+
 /-- Enriched-space Galerkin projector DWR residual on `W`. -/
 theorem weakResidual_galerkinSolution_sub_galerkinProjector (hB : IsCoercive B)
     (W : Submodule ℝ V) [CompleteSpace W] (ℓ : StrongDual ℝ V) (w_fine : V) :
@@ -263,20 +286,25 @@ section NonlinearDwr
 variable {V W : Type*}
 /-- The **nonlinear DWR remainder** `(J u - J u_h) - res u_h w`. -/
 def dwrRemainder (J : V → ℝ) (res : V → W → ℝ) (u u_h : V) (w : W) : ℝ := (J u - J u_h) - res u_h w
+
 /-- Definitional unfolding of `ContinuousLinearMap.dwrRemainder`. -/
 theorem dwrRemainder_def (J : V → ℝ) (res : V → W → ℝ) (u u_h : V) (w : W) :
     dwrRemainder J res u u_h w = (J u - J u_h) - res u_h w := by rfl
+
 /-- Evaluating `dwrRemainder` on equal arguments `u = u_h` yields `-res u w`. -/
 @[simp, grind =] theorem dwrRemainder_self (J : V → ℝ) (res : V → W → ℝ) (u : V) (w : W) :
     dwrRemainder J res u u w = -res u w := by simp [dwrRemainder_def]
+
 /-- Exact algebraic splitting `J u - J u_h = res u_h w + dwrRemainder J res u u_h w`. -/
 theorem dwr_nonlinear_error_split (J : V → ℝ) (res : V → W → ℝ) (u u_h : V) (w : W) :
     J u - J u_h = res u_h w + dwrRemainder J res u u_h w := by rw [dwrRemainder_def]; ring
+
 /-- When `res u w = 0`, `dwrRemainder J res u u_h w = L(u, w) - L(u_h, w)`. -/
 theorem dwrRemainder_eq_sub_dwrLagrangian {J : V → ℝ} {res : V → W → ℝ} {u u_h : V} {w : W}
     (hres : res u w = 0) :
     dwrRemainder J res u u_h w = dwrLagrangian J res u w - dwrLagrangian J res u_h w := by
   rw [dwrRemainder_def, dwrLagrangian_def, dwrLagrangian_def, hres]; ring
+
 /-- Exact nonlinear DWR error identity when `res u w = 0`. -/
 theorem dwr_nonlinear_error_eq {J : V → ℝ} {res : V → W → ℝ} {u : V} {w : W}
     (hres : res u w = 0) (u_h : V) :
@@ -319,6 +347,7 @@ theorem abs_sub_dwrLagrangian_le_half_mul_sq {J : V → ℝ} {res : V → W → 
       dwrLagrangian J res (u + (0 : ℝ) • (u_h - u)) w| ≤ K / 2 := abs_le.mpr ⟨by linarith, hup⟩
   rw [zero_smul, add_zero, one_smul, add_sub_cancel, abs_sub_comm] at h1
   simpa [K, div_mul_eq_mul_div, mul_div_assoc] using h1
+
 /-- **Quadratic nonlinear DWR remainder bound (Fréchet form)**: if `res u w = 0`, `dRes u = -dJ u`,
 and `dJ`, `dRes` are `M_J`- and `M_R`-Lipschitz from `u` along `u + t • (u_h - u)`, then
 `|dwrRemainder J res u u_h w| ≤ ((M_J + M_R) / 2) * ‖u - u_h‖ ^ 2`. -/
@@ -353,6 +382,7 @@ theorem abs_dwr_nonlinear_remainder_le {J : V → ℝ} {res : V → W → ℝ} {
     _ ≤ (M_J + M_R) * t * ‖u - u_h‖ ^ 2 := by
         rw [norm_sub_rev u_h u]
         exact (mul_le_mul_of_nonneg_right hop (norm_nonneg _)).trans_eq (by ring)
+
 /-- **Linear-goal, nonlinear-residual quadratic remainder bound** (`M_J = 0`). -/
 theorem abs_dwr_linear_goal_nonlinear_res_remainder_le (J : StrongDual ℝ V)
     {res : V → W → ℝ} {u u_h : V} {w : W} {dRes : V → StrongDual ℝ V} {M_R : ℝ}
@@ -375,17 +405,20 @@ variable {V₁ V₂ : Type*}
 def coupledDwrLagrangian (J₁ : V₁ → ℝ) (J₂ : V₂ → ℝ) (r₁ : V₁ → V₁ → ℝ) (r₂ : V₂ → V₂ → ℝ)
     (g : V₂ → V₁ → ℝ) (u₁ : V₁) (u₂ : V₂) (w₁ : V₁) (w₂ : V₂) : ℝ :=
   J₁ u₁ + J₂ u₂ + g u₂ w₁ - r₁ u₁ w₁ - r₂ u₂ w₂
+
 /-- Definitional unfolding of `ContinuousLinearMap.coupledDwrLagrangian`. -/
 theorem coupledDwrLagrangian_def (J₁ : V₁ → ℝ) (J₂ : V₂ → ℝ) (r₁ : V₁ → V₁ → ℝ) (r₂ : V₂ → V₂ → ℝ)
     (g : V₂ → V₁ → ℝ) (u₁ : V₁) (u₂ : V₂) (w₁ : V₁) (w₂ : V₂) :
     coupledDwrLagrangian J₁ J₂ r₁ r₂ g u₁ u₂ w₁ w₂ =
       J₁ u₁ + J₂ u₂ + g u₂ w₁ - r₁ u₁ w₁ - r₂ u₂ w₂ := by rfl
+
 /-- With zero coupling `g = 0`, `coupledDwrLagrangian` splits into two uncoupled terms. -/
 @[simp, grind =] theorem coupledDwrLagrangian_zero_coupling (J₁ : V₁ → ℝ) (J₂ : V₂ → ℝ)
     (r₁ : V₁ → V₁ → ℝ) (r₂ : V₂ → V₂ → ℝ) (u₁ : V₁) (u₂ : V₂) (w₁ : V₁) (w₂ : V₂) :
     coupledDwrLagrangian J₁ J₂ r₁ r₂ 0 u₁ u₂ w₁ w₂ =
       (J₁ u₁ - r₁ u₁ w₁) + (J₂ u₂ - r₂ u₂ w₂) := by
   simp only [coupledDwrLagrangian_def, Pi.zero_apply]; ring
+
 /-- `coupledDwrLagrangian` coincides with `dwrLagrangian` on `V₁ × V₂`. -/
 theorem coupledDwrLagrangian_eq_dwrLagrangian (J₁ : V₁ → ℝ) (J₂ : V₂ → ℝ)
     (r₁ : V₁ → V₁ → ℝ) (r₂ : V₂ → V₂ → ℝ) (g : V₂ → V₁ → ℝ)
@@ -394,6 +427,7 @@ theorem coupledDwrLagrangian_eq_dwrLagrangian (J₁ : V₁ → ℝ) (J₂ : V₂
       dwrLagrangian (fun p : V₁ × V₂ ↦ J₁ p.1 + J₂ p.2)
         (fun p q : V₁ × V₂ ↦ g p.2 q.1 - r₁ p.1 q.1 - r₂ p.2 q.2) (u₁, u₂) (w₁, w₂) := by
   simp only [coupledDwrLagrangian_def, dwrLagrangian_def]; ring
+
 /-- Directional derivative of `coupledDwrLagrangian` w.r.t. the first primal variable `u₁`. -/
 theorem hasDerivAt_coupledDwrLagrangian_fst [AddCommGroup V₁] [Module ℝ V₁]
     {J₁ : V₁ → ℝ} {J₂ : V₂ → ℝ} {r₁ : V₁ → V₁ → ℝ} {r₂ : V₂ → V₂ → ℝ} {g : V₂ → V₁ → ℝ}
@@ -406,6 +440,7 @@ theorem hasDerivAt_coupledDwrLagrangian_fst [AddCommGroup V₁] [Module ℝ V₁
       fun t : ℝ ↦ (J₁ (u₁ + t • v₁) - r₁ (u₁ + t • v₁) w₁) + (J₂ u₂ + g u₂ w₁ - r₂ u₂ w₂) := by
     ext t; simp only [coupledDwrLagrangian_def]; ring
   rw [hf]; exact (hJ₁.fun_sub hr₁).add_const (J₂ u₂ + g u₂ w₁ - r₂ u₂ w₂)
+
 /-- Directional derivative of `coupledDwrLagrangian` w.r.t. the second primal variable `u₂`. -/
 theorem hasDerivAt_coupledDwrLagrangian_snd [AddCommGroup V₂] [Module ℝ V₂]
     {J₁ : V₁ → ℝ} {J₂ : V₂ → ℝ} {r₁ : V₁ → V₁ → ℝ} {r₂ : V₂ → V₂ → ℝ} {g : V₂ → V₁ → ℝ}
@@ -419,6 +454,7 @@ theorem hasDerivAt_coupledDwrLagrangian_snd [AddCommGroup V₂] [Module ℝ V₂
       fun t : ℝ ↦ ((J₂ (u₂ + t • v₂) + g (u₂ + t • v₂) w₁) - r₂ (u₂ + t • v₂) w₂) +
         (J₁ u₁ - r₁ u₁ w₁) := by ext t; simp only [coupledDwrLagrangian_def]; ring
   rw [hf]; exact ((hJ₂.fun_add hg).fun_sub hr₂).add_const (J₁ u₁ - r₁ u₁ w₁)
+
 /-- **First-variation dual system characterization** for `coupledDwrLagrangian`. -/
 theorem forall_deriv_coupledDwrLagrangian_eq_zero_iff
     [AddCommGroup V₁] [Module ℝ V₁] [AddCommGroup V₂] [Module ℝ V₂]
@@ -437,6 +473,7 @@ theorem forall_deriv_coupledDwrLagrangian_eq_zero_iff
     exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
   · rw [(hasDerivAt_coupledDwrLagrangian_snd (hJ₂ v₂) (hg v₂) (hr₂ v₂)).deriv]
     exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 /-- **Exact coupled linear DWR error identity** for continuous bilinear forms `r₁, r₂, g`. -/
 theorem dwr_coupled_linear_error_eq [AddCommGroup V₁] [Module ℝ V₁] [TopologicalSpace V₁]
     [AddCommGroup V₂] [Module ℝ V₂] [TopologicalSpace V₂]
@@ -457,40 +494,50 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
 `(1 / 4) * E (e_u + e_w) (e_u + e_w) - (1 / 4) * E (e_u - e_w) (e_u - e_w)`. -/
 def ermGoalIndicator (E : V →L[ℝ] V →L[ℝ] ℝ) (e_u e_w : V) : ℝ :=
   (1 / 4 : ℝ) * E (e_u + e_w) (e_u + e_w) - (1 / 4 : ℝ) * E (e_u - e_w) (e_u - e_w)
+
 /-- Definitional unfolding of `ContinuousLinearMap.ermGoalIndicator`. -/
 theorem ermGoalIndicator_def (E : V →L[ℝ] V →L[ℝ] ℝ) (e_u e_w : V) : ermGoalIndicator E e_u e_w =
     (1 / 4 : ℝ) * E (e_u + e_w) (e_u + e_w) - (1 / 4 : ℝ) * E (e_u - e_w) (e_u - e_w) := by rfl
+
 /-- `ermGoalIndicator E 0 e_w = 0`. -/
 @[simp, grind =] theorem ermGoalIndicator_zero_left (E : V →L[ℝ] V →L[ℝ] ℝ) (e_w : V) :
     ermGoalIndicator E 0 e_w = 0 := by simp [ermGoalIndicator_def]
+
 /-- `ermGoalIndicator E e_u 0 = 0`. -/
 @[simp, grind =] theorem ermGoalIndicator_zero_right (E : V →L[ℝ] V →L[ℝ] ℝ) (e_u : V) :
     ermGoalIndicator E e_u 0 = 0 := by simp [ermGoalIndicator_def]
+
 /-- Sign negation `ermGoalIndicator E e_u (-e_w) = -ermGoalIndicator E e_u e_w`. -/
 @[simp, grind =] theorem ermGoalIndicator_neg_right (E : V →L[ℝ] V →L[ℝ] ℝ) (e_u e_w : V) :
     ermGoalIndicator E e_u (-e_w) = -ermGoalIndicator E e_u e_w := by
   simp only [ermGoalIndicator_def, sub_neg_eq_add, ← sub_eq_add_neg]; ring
+
 /-- Symmetry `ermGoalIndicator E e_w e_u = ermGoalIndicator E e_u e_w`. -/
 theorem ermGoalIndicator_comm (E : V →L[ℝ] V →L[ℝ] ℝ) (e_u e_w : V) :
     ermGoalIndicator E e_w e_u = ermGoalIndicator E e_u e_w := by
   have hsub : e_w - e_u = -(e_u - e_w) := by abel
   simp only [ermGoalIndicator_def, add_comm e_w e_u, hsub, map_neg, neg_apply, neg_neg]
+
 /-- Without symmetry, `ermGoalIndicator E e_u e_w = (1 / 2) * (E e_u e_w + E e_w e_u)`. -/
 theorem ermGoalIndicator_eq_half_symm (E : V →L[ℝ] V →L[ℝ] ℝ) (e_u e_w : V) :
     ermGoalIndicator E e_u e_w = (1 / 2 : ℝ) * (E e_u e_w + E e_w e_u) := by
   simp only [ermGoalIndicator_def, map_add, add_apply, map_sub, sub_apply]; ring
+
 /-- For symmetric `E`, `ermGoalIndicator E e_u e_w = E e_u e_w`. -/
 theorem ermGoalIndicator_eq_apply {E : V →L[ℝ] V →L[ℝ] ℝ} (hSymm : ∀ x y : V, E x y = E y x)
     (e_u e_w : V) : ermGoalIndicator E e_u e_w = E e_u e_w := by
   rw [ermGoalIndicator_eq_half_symm, hSymm e_w e_u]; ring
+
 /-- **Goal-error parallelogram identity** for a real symmetric bilinear form `E`. -/
 theorem parallelogram_eq {E : V →L[ℝ] V →L[ℝ] ℝ} (hSymm : ∀ x y : V, E x y = E y x) (e_u e_w : V) :
     E e_u e_w = (1 / 4 : ℝ) * E (e_u + e_w) (e_u + e_w) -
       (1 / 4 : ℝ) * E (e_u - e_w) (e_u - e_w) := (ermGoalIndicator_eq_apply hSymm e_u e_w).symm
+
 /-- **Scaled parallelogram identity** balancing primal and dual error norms by `α ≠ 0`. -/
 theorem parallelogram_scaled_eq {E : V →L[ℝ] V →L[ℝ] ℝ} (hSymm : ∀ x y : V, E x y = E y x)
     {α : ℝ} (hα : α ≠ 0) (e_u e_w : V) : E e_u e_w = ermGoalIndicator E (α • e_u) (α⁻¹ • e_w) := by
   rw [ermGoalIndicator_eq_apply hSymm]; simp only [map_smul, smul_apply, smul_eq_mul]; field_simp
+
 /-- **Cauchy–Schwarz inequality** `|E x y| ≤ √(E x x) * √(E y y)` for symmetric PSD `E`. -/
 theorem abs_apply_le_sqrt_mul_sqrt {E : V →L[ℝ] V →L[ℝ] ℝ}
     (hSymm : ∀ x y : V, E x y = E y x) (hPos : ∀ v : V, 0 ≤ E v v) (x y : V) :
@@ -512,6 +559,7 @@ theorem abs_apply_le_sqrt_mul_sqrt {E : V →L[ℝ] V →L[ℝ] ℝ}
       linarith [mul_nonneg hv (hPos y)]
   exact (sq_le_sq₀ (abs_nonneg _) (by positivity)).mp <| by
     rw [sq_abs, mul_pow, Real.sq_sqrt (hPos x), Real.sq_sqrt (hPos y)]; exact hdisc
+
 /-- **Elementwise additive parallelogram decomposition** over `s : Finset ι`. -/
 theorem parallelogram_sum_eq {ι : Type*} (s : Finset ι)
     (E : V →L[ℝ] V →L[ℝ] ℝ) (E_K : ι → V →L[ℝ] V →L[ℝ] ℝ)
@@ -520,6 +568,7 @@ theorem parallelogram_sum_eq {ι : Type*} (s : Finset ι)
     E e_u e_w = ∑ K ∈ s, ((1 / 4 : ℝ) * E_K K (e_u + e_w) (e_u + e_w) -
       (1 / 4 : ℝ) * E_K K (e_u - e_w) (e_u - e_w)) := by
   rw [hdecomp e_u e_w]; exact Finset.sum_congr rfl fun K hK ↦ parallelogram_eq (hSymm K hK) e_u e_w
+
 /-- **Goal-error ERM decomposition**: `J (u - u_h) = ∑ K ∈ s, ermGoalIndicator (E_K K) e_u e_w`. -/
 theorem dwr_goal_error_eq_sum_ermGoalIndicator {ι : Type*} (s : Finset ι)
     (E : V →L[ℝ] V →L[ℝ] ℝ) (E_K : ι → V →L[ℝ] V →L[ℝ] ℝ) (J : StrongDual ℝ V)
@@ -531,18 +580,21 @@ theorem dwr_goal_error_eq_sum_ermGoalIndicator {ι : Type*} (s : Finset ι)
   rw [dwr_linear_error_eq_bilinear E J hdual u u_h,
     galerkin_orthogonality_sub_right E V_h horth w hw_h,
     parallelogram_sum_eq s E E_K hdecomp hSymm (u - u_h) (w - w_h)]; rfl
+
 /-- Local primal ERM indicator evaluation in terms of residual `r_u` and boundary flux `f_u`. -/
 theorem ermGoalIndicator_eq_residual_add_flux {E_K : V →L[ℝ] V →L[ℝ] ℝ}
     (hSymm : ∀ x y : V, E_K x y = E_K y x) (r_u f_u : V → ℝ) {φ_K : V}
     (hlocal : ∀ v : V, E_K φ_K v = r_u v + f_u v) (ψ_K : V) :
     ermGoalIndicator E_K φ_K ψ_K = r_u ψ_K + f_u ψ_K := by
   rw [ermGoalIndicator_eq_apply hSymm, hlocal ψ_K]
+
 /-- Local dual ERM indicator evaluation in terms of residual `r_w` and boundary flux `f_w`. -/
 theorem ermGoalIndicator_eq_dual_residual_add_flux {E_K : V →L[ℝ] V →L[ℝ] ℝ}
     (hSymm : ∀ x y : V, E_K x y = E_K y x) (r_w f_w : V → ℝ) {ψ_K : V}
     (hlocal : ∀ v : V, E_K v ψ_K = r_w v + f_w v) (φ_K : V) :
     ermGoalIndicator E_K φ_K ψ_K = r_w φ_K + f_w φ_K := by
   rw [ermGoalIndicator_eq_apply hSymm, hlocal φ_K]
+
 /-- **Global ERM flux-cancellation identity** when `∑ K ∈ s, f_u K (ψ K) = 0`. -/
 theorem sum_ermGoalIndicator_eq_sum_residual_of_flux_cancel {ι : Type*} (s : Finset ι)
     {V_K : ι → Type*} [∀ K, AddCommGroup (V_K K)] [∀ K, Module ℝ (V_K K)]
@@ -556,6 +608,7 @@ theorem sum_ermGoalIndicator_eq_sum_residual_of_flux_cancel {ι : Type*} (s : Fi
       = ∑ K ∈ s, (r_u K (ψ K) + f_u K (ψ K)) := Finset.sum_congr rfl fun K hK ↦
         ermGoalIndicator_eq_residual_add_flux (hSymm K hK) (r_u K) (f_u K) (hlocal K hK) (ψ K)
     _ = ∑ K ∈ s, r_u K (ψ K) := by rw [Finset.sum_add_distrib, hflux, add_zero]
+
 /-- **Global Cauchy–Schwarz bound on summed ERM indicators** for local symmetric PSD forms. -/
 theorem abs_sum_ermGoalIndicator_le {ι : Type*} (s : Finset ι)
     {V_K : ι → Type*} [∀ K, AddCommGroup (V_K K)] [∀ K, Module ℝ (V_K K)]
@@ -580,45 +633,55 @@ variable {E : Type*} [PseudoMetricSpace E] [MeasureSpace E]
 and `0` outside. -/
 def ballStepMollifier (x₀ : E) (σ : ℝ) (y : E) : ℝ :=
   Set.indicator (Metric.closedBall x₀ σ) (fun _ ↦ (volume.real (Metric.closedBall x₀ σ))⁻¹) y
+
 /-- Definitional unfolding of `MeasureTheory.ballStepMollifier`. -/
 theorem ballStepMollifier_def (x₀ : E) (σ : ℝ) (y : E) :
     ballStepMollifier x₀ σ y = Set.indicator (Metric.closedBall x₀ σ)
       (fun _ ↦ (volume.real (Metric.closedBall x₀ σ))⁻¹) y := by rfl
+
 /-- Inside `closedBall x₀ σ`, `ballStepMollifier` equals `(volume.real (closedBall x₀ σ))⁻¹`. -/
 @[simp, grind =] theorem ballStepMollifier_of_mem {x₀ y : E} {σ : ℝ}
     (hy : y ∈ Metric.closedBall x₀ σ) :
     ballStepMollifier x₀ σ y = (volume.real (Metric.closedBall x₀ σ))⁻¹ := by
   simp [ballStepMollifier_def, hy]
+
 /-- Outside `closedBall x₀ σ`, `ballStepMollifier` vanishes. -/
 @[simp, grind =] theorem ballStepMollifier_of_notMem {x₀ y : E} {σ : ℝ}
     (hy : y ∉ Metric.closedBall x₀ σ) : ballStepMollifier x₀ σ y = 0 := by
   simp [ballStepMollifier_def, hy]
+
 /-- For negative radius `σ < 0`, `ballStepMollifier` vanishes identically. -/
 @[grind =] theorem ballStepMollifier_of_neg {x₀ y : E} {σ : ℝ} (hσ : σ < 0) :
     ballStepMollifier x₀ σ y = 0 := by
   rw [ballStepMollifier_def, Metric.closedBall_eq_empty.mpr hσ, Set.indicator_empty]
+
 /-- Pointwise nonnegativity of `MeasureTheory.ballStepMollifier`. -/
 theorem ballStepMollifier_nonneg (x₀ : E) (σ : ℝ) (y : E) : 0 ≤ ballStepMollifier x₀ σ y := by
   by_cases hy : y ∈ Metric.closedBall x₀ σ
   · rw [ballStepMollifier_of_mem hy]; exact inv_nonneg.mpr ENNReal.toReal_nonneg
   · rw [ballStepMollifier_of_notMem hy]
+
 /-- Support containment `Function.support (ballStepMollifier x₀ σ) ⊆ Metric.closedBall x₀ σ`. -/
 theorem support_ballStepMollifier_subset (x₀ : E) (σ : ℝ) :
     Function.support (ballStepMollifier x₀ σ) ⊆ Metric.closedBall x₀ σ := fun _ hy ↦ by
   by_contra hnot; exact hy (ballStepMollifier_of_notMem hnot)
+
 /-- Topological support containment `tsupport (ballStepMollifier x₀ σ) ⊆ Metric.closedBall x₀ σ`. -/
 theorem tsupport_ballStepMollifier_subset (x₀ : E) (σ : ℝ) :
     tsupport (ballStepMollifier x₀ σ) ⊆ Metric.closedBall x₀ σ :=
   closure_minimal (support_ballStepMollifier_subset x₀ σ) Metric.isClosed_closedBall
+
 /-- In a proper space, `ballStepMollifier x₀ σ` has compact support. -/
 theorem hasCompactSupport_ballStepMollifier [ProperSpace E] (x₀ : E) (σ : ℝ) :
     HasCompactSupport (ballStepMollifier x₀ σ) :=
   (isCompact_closedBall x₀ σ).of_isClosed_subset isClosed_closure
     (tsupport_ballStepMollifier_subset x₀ σ)
+
 private lemma ballStepMollifier_mul_eq_indicator (x₀ : E) (σ : ℝ) (f : E → ℝ) :
     (fun y ↦ ballStepMollifier x₀ σ y * f y) = Set.indicator (Metric.closedBall x₀ σ)
       (fun y ↦ (volume.real (Metric.closedBall x₀ σ))⁻¹ * f y) := by
   ext y; by_cases hy : y ∈ Metric.closedBall x₀ σ <;> simp [hy]
+
 /-- Measurability of `ballStepMollifier x₀ σ` under `[BorelSpace E]`. -/
 theorem measurable_ballStepMollifier [BorelSpace E] (x₀ : E) (σ : ℝ) :
     Measurable (ballStepMollifier x₀ σ) := measurable_const.indicator measurableSet_closedBall
@@ -631,12 +694,14 @@ theorem integral_ballStepMollifier_mul (x₀ : E) (σ : ℝ) (f : E → ℝ) :
     ∫ y, ballStepMollifier x₀ σ y * f y = ⨍ y in Metric.closedBall x₀ σ, f y := by
   rw [ballStepMollifier_mul_eq_indicator, integral_indicator measurableSet_closedBall,
     integral_const_mul, setAverage_eq, smul_eq_mul]
+
 /-- Integrability of `y ↦ ballStepMollifier x₀ σ y * f y` from `IntegrableOn` on the ball. -/
 theorem integrable_ballStepMollifier_mul {x₀ : E} {σ : ℝ} {f : E → ℝ}
     (hf : IntegrableOn f (Metric.closedBall x₀ σ) volume) :
     Integrable (fun y ↦ ballStepMollifier x₀ σ y * f y) volume := by
   rw [ballStepMollifier_mul_eq_indicator]
   exact IntegrableOn.integrable_indicator (hf.const_mul _) measurableSet_closedBall
+
 /-- **`L^1` bounded-functional estimate** for `ballStepMollifier` on `closedBall x₀ σ`. -/
 theorem abs_integral_ballStepMollifier_mul_le_l1 (x₀ : E) (σ : ℝ) (f : E → ℝ) :
     |∫ y, ballStepMollifier x₀ σ y * f y| ≤
@@ -655,6 +720,7 @@ variable [Measure.IsOpenPosMeasure (@volume E _)]
 theorem measureReal_closedBall_pos (x₀ : E) {σ : ℝ} (hσ : 0 < σ) :
     0 < volume.real (Metric.closedBall x₀ σ) :=
   ENNReal.toReal_pos (Metric.measure_closedBall_pos volume x₀ hσ).ne' measure_closedBall_lt_top.ne
+
 /-- Unit-mass normalization: `∫ y, ballStepMollifier x₀ σ y = 1` for `σ > 0`. -/
 theorem integral_ballStepMollifier (x₀ : E) {σ : ℝ} (hσ : 0 < σ) :
     ∫ y, ballStepMollifier x₀ σ y = 1 := by
@@ -663,6 +729,7 @@ theorem integral_ballStepMollifier (x₀ : E) {σ : ℝ} (hσ : 0 < σ) :
       (fun _ ↦ (volume.real (Metric.closedBall x₀ σ))⁻¹) := rfl
   rw [heq, integral_indicator measurableSet_closedBall, setIntegral_const, smul_eq_mul,
     mul_inv_cancel₀ hpos.ne']
+
 /-- **`L^∞` continuity bound**: `|f y| ≤ C` on `closedBall x₀ σ` gives
 `|∫ y, ballStepMollifier x₀ σ y * f y| ≤ C`. -/
 theorem abs_integral_ballStepMollifier_mul_le_of_bound {x₀ : E} {σ C : ℝ} (hσ : 0 < σ)
@@ -679,6 +746,7 @@ theorem abs_integral_ballStepMollifier_mul_le_of_bound {x₀ : E} {σ C : ℝ} (
               exact mul_le_mul_of_nonneg_left (hbd y hy) (ballStepMollifier_nonneg x₀ σ y)
             · simp [ballStepMollifier_of_notMem hy]
     _ = C := by rw [integral_mul_const, integral_ballStepMollifier x₀ hσ, one_mul]
+
 /-- **`L^2` Cauchy–Schwarz continuity bound** for `ballStepMollifier` on `closedBall x₀ σ`. -/
 theorem abs_integral_ballStepMollifier_mul_le_l2 {x₀ : E} {σ : ℝ} (hσ : 0 < σ) {f : E → ℝ}
     (hf : IntegrableOn f (Metric.closedBall x₀ σ) volume)
@@ -710,6 +778,7 @@ theorem abs_integral_ballStepMollifier_mul_le_l2 {x₀ : E} {σ : ℝ} (hσ : 0 
   refine (mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr hV_pos.le)).trans_eq ?_
   have hne : Real.sqrt V_B ≠ 0 := (Real.sqrt_pos.mpr hV_pos).ne'
   field_simp [hne, hV_pos.ne']; rw [Real.sq_sqrt hV_pos.le]
+
 /-- **Convergence of the ball step-function mollifier (`σ → 0+`)**: if `f` is continuous at `x₀`
 and locally integrable, then `∫ y, ballStepMollifier x₀ σ y * f y → f x₀`. -/
 theorem tendsto_integral_ballStepMollifier_nhdsWithin_zero {f : E → ℝ} {x₀ : E}
@@ -736,6 +805,7 @@ theorem tendsto_integral_ballStepMollifier_nhdsWithin_zero {f : E → ℝ} {x₀
       have hlt := hclose (lt_of_le_of_lt (Metric.mem_closedBall.mp hy) hσ_delta)
       rw [Real.dist_eq] at hlt; exact hlt.le
   linarith
+
 /-- **Finite weighted-sum mollifier convergence** as `σ → 0+`. -/
 theorem tendsto_sum_integral_ballStepMollifier_nhdsWithin_zero {ι : Type*} (s : Finset ι)
     (q : ι → ℝ) (x : ι → E) {f : E → ℝ} (hf_cont : ∀ i ∈ s, ContinuousAt f (x i))
@@ -811,6 +881,7 @@ theorem exists_dwr_collapse_vs_enriched_witness :
     hB.dwr_equal_space_collapse_galerkinSolution W ℓ ℓ, henr,
     (hB.weakResidual_galerkinSolution_sub_galerkinProjector W ℓ _).symm.trans henr, by
       rw [ermGoalIndicator_eq_apply hsymm, hsu, hgu, hsw, hgw, add_sub_cancel_left]; exact he₁⟩
+
 /-- **Sharpness witness for the nonlinear DWR quadratic remainder bound** on `ℝ`: satisfies all
 hypotheses of `abs_dwr_linear_goal_nonlinear_res_remainder_le` with `M_R = 2` and attains exact
 equality for every `u_h : ℝ`. -/
@@ -861,6 +932,7 @@ theorem ballStepMollifier_real_witness :
   · have hc : Continuous (fun y : ℝ ↦ y ^ 2 + 1) := by fun_prop
     simpa using tendsto_integral_ballStepMollifier_nhdsWithin_zero (x₀ := (0 : ℝ))
       hc.continuousAt hc.locallyIntegrable
+
 /-- Concrete 3D witness for `ballStepMollifier` on `EuclideanSpace ℝ (Fin 3)`. -/
 theorem ballStepMollifier_fin_three_witness (x₀ : EuclideanSpace ℝ (Fin 3)) :
     (∀ {σ : ℝ}, 0 < σ → volume.real (Metric.closedBall x₀ σ) = σ ^ 3 * (Real.pi * 4 / 3) ∧

@@ -15,10 +15,9 @@ import TauCeti.Geometry.Manifold.SmoothTriangulation.Subdivision
 import TauCeti.Order.Chain
 
 /-!
-# Equivariant Simplicial Lifting and Secant Perturbation on Orbifold Charts
+# Equivariant Simplicial Lifting on Orbifold Charts
 
-This module develops equivariant lifting and smooth secant approximation on linear orthogonal
-orbifold charts:
+This module develops equivariant simplicial lifting on linear orthogonal orbifold charts:
 
 1. Construction of `G`-invariant `C^∞` cutoff functions on `ℝ^dim` for finite orthogonal group
    actions.
@@ -29,9 +28,6 @@ orbifold charts:
    orbifold chart to a finite `G`-simplicial complex `liftedComplex` with an injective
    `G`-equivariant global lift `liftedMap`, plus preservation of `IsStarImmersion` under injective
    linear subdivisions.
-4. `G`-equivariant edgewise subdivision for face-order-preserving `G`-actions and equivariant
-   smooth `lineMap`-secant perturbation preserving injectivity, `IsStarImmersion ∞`, and exact
-   pointwise stabilizers.
 
 ## Main definitions
 
@@ -57,8 +53,8 @@ orbifold charts:
 * `PaperLib.Geometry.Orbifold.isStarImmersion_comp_linear_subdivision`: preservation of
   `IsStarImmersion` under injective linear subdivisions.
 * `PaperLib.Geometry.Orbifold.liftedMap_injective`, `PaperLib.Geometry.Orbifold.liftedMap_smul`,
-  `PaperLib.Geometry.Orbifold.liftedMap_proj`, `PaperLib.Geometry.Orbifold.liftedMap_continuous`:
-  properties of the global lift.
+  `PaperLib.Geometry.Orbifold.liftedMapChart_proj`,
+  `PaperLib.Geometry.Orbifold.liftedMap_continuous`: properties of the global lift.
 
 ## References
 

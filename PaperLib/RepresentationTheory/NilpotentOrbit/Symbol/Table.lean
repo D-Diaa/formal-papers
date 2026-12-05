@@ -975,15 +975,24 @@ private lemma colBotContrib_shift (L i : ℕ) (t t' : ℤ)
   simp only [colBotContrib, hmod]
 
 private def peelCol (l : List ℕ) : List ℕ := (l.map (· - 1)).filter fun x ↦ decide (0 < x)
+
 private def listTailCount (l : List ℕ) (j : ℕ) : ℕ := (l.filter fun x ↦ decide (j ≤ x)).length
+
 private def symP1 (l : List ℕ) : ClassicalSymbol :=
   symbolOfList (if l.length % 2 = 1 then l else l ++ [0])
+
 private def symPm1 (l : List ℕ) : ClassicalSymbol := symbolOfList (padEvenLength l)
+
 private def ListIsEvenPartEvenMult (l : List ℕ) : Prop := ∀ k : ℕ, Even k → Even (l.count k)
+
 private def ListIsOddPartEvenMult (l : List ℕ) : Prop := ∀ k : ℕ, Odd k → Even (l.count k)
+
 private def tP1 (len : ℕ) : ℤ := if len % 2 = 1 then -1 else 1
+
 private def tlP1 (len : ℕ) : ℕ := (len + 1) / 2
+
 private def blP1 (len : ℕ) : ℕ := if len % 2 = 1 then (len - 1) / 2 else len / 2 + 1
+
 private def tlPm1 (len : ℕ) : ℕ := (len + len % 2) / 2
 
 private lemma listTailCount_le_length (l : List ℕ) (j : ℕ) : listTailCount l j ≤ l.length :=

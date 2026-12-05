@@ -821,8 +821,10 @@ instance instGroup : Group (DiscreteSemidirect H G α) :=
   Equiv.group ⟨toSemidirect, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp] theorem toSemidirect_one : (1 : DiscreteSemidirect H G α).toSemidirect = 1 := by rfl
+
 @[simp] theorem toSemidirect_mul (x y : DiscreteSemidirect H G α) :
     (x * y).toSemidirect = x.toSemidirect * y.toSemidirect := by rfl
+
 @[simp] theorem toSemidirect_inv (x : DiscreteSemidirect H G α) :
     x⁻¹.toSemidirect = x.toSemidirect⁻¹ := by rfl
 

@@ -124,22 +124,28 @@ open PaperLib.FirstOrder
 
 /-- The constant symbol `0` in `(Language.module R).Functions 0`. -/
 abbrev zeroFunc (R : Type u) : (Language.module R).Functions 0 := ModuleFunc.zero
+
 /-- The unary negation symbol `-` in `(Language.module R).Functions 1`. -/
 abbrev negFunc (R : Type u) : (Language.module R).Functions 1 := ModuleFunc.neg
+
 /-- The unary scalar-multiplication symbol `r • ·` in `(Language.module R).Functions 1`. -/
 abbrev smulFunc {R : Type u} (r : R) : (Language.module R).Functions 1 := ModuleFunc.smul r
+
 /-- The binary addition symbol `+` in `(Language.module R).Functions 2`. -/
 abbrev addFunc (R : Type u) : (Language.module R).Functions 2 := ModuleFunc.add
 
 /-- Term-level zero constant `0` on `(Language.module R).Term α`. -/
 instance instZeroTerm (R : Type u) (α : Type*) : Zero ((Language.module R).Term α) :=
   ⟨Constants.term (zeroFunc R)⟩
+
 /-- Term-level unary negation `-t` on `(Language.module R).Term α`. -/
 instance instNegTerm (R : Type u) (α : Type*) : Neg ((Language.module R).Term α) :=
   ⟨(negFunc R).apply₁⟩
+
 /-- Term-level scalar multiplication `r • t` on `(Language.module R).Term α`. -/
 instance instSMulTerm (R : Type u) (α : Type*) : SMul R ((Language.module R).Term α) :=
   ⟨fun r t ↦ (smulFunc r).apply₁ t⟩
+
 /-- Term-level binary addition `t₁ + t₂` on `(Language.module R).Term α`. -/
 instance instAddTerm (R : Type u) (α : Type*) : Add ((Language.module R).Term α) :=
   ⟨(addFunc R).apply₂⟩
@@ -147,12 +153,15 @@ instance instAddTerm (R : Type u) (α : Type*) : Add ((Language.module R).Term �
 /-- Definitional equation for term-level `0` in `Language.module R`. -/
 theorem zero_def (R : Type u) (α : Type*) :
     (0 : (Language.module R).Term α) = Constants.term (zeroFunc R) := rfl
+
 /-- Definitional equation for term-level `-t` in `Language.module R`. -/
 theorem neg_def {R : Type u} {α : Type*} (t : (Language.module R).Term α) :
     -t = (negFunc R).apply₁ t := rfl
+
 /-- Definitional equation for term-level `r • t` in `Language.module R`. -/
 theorem smul_def {R : Type u} {α : Type*} (r : R) (t : (Language.module R).Term α) :
     r • t = (smulFunc r).apply₁ t := rfl
+
 /-- Definitional equation for term-level `t₁ + t₂` in `Language.module R`. -/
 theorem add_def {R : Type u} {α : Type*} (t₁ t₂ : (Language.module R).Term α) :
     t₁ + t₂ = (addFunc R).apply₂ t₁ t₂ := rfl
@@ -181,33 +190,42 @@ variable {R : Type u} {M : Type w} [Semiring R] [AddCommGroup M] [Module R M]
 
 /-- Definitional evaluation of `funMap` at `zeroFunc R`. -/
 theorem funMap_zero_def (x : Fin 0 → M) : funMap (zeroFunc R) x = (0 : M) := rfl
+
 /-- Definitional evaluation of `funMap` at `negFunc R`. -/
 theorem funMap_neg_def (x : Fin 1 → M) : funMap (negFunc R) x = -x 0 := rfl
+
 /-- Definitional evaluation of `funMap` at `smulFunc r`. -/
 theorem funMap_smul_def (r : R) (x : Fin 1 → M) : funMap (smulFunc r) x = r • x 0 := rfl
+
 /-- Definitional evaluation of `funMap` at `addFunc R`. -/
 theorem funMap_add_def (x : Fin 2 → M) : funMap (addFunc R) x = x 0 + x 1 := rfl
 
 /-- Evaluating `funMap` on the `0` symbol yields `(0 : M)`. -/
 @[simp, grind =] theorem funMap_zero (x : Fin 0 → M) : funMap (zeroFunc R) x = (0 : M) := rfl
+
 /-- Evaluating `funMap` on the `-` symbol yields `-x 0`. -/
 @[simp, grind =] theorem funMap_neg (x : Fin 1 → M) : funMap (negFunc R) x = -x 0 := rfl
+
 /-- Evaluating `funMap` on the `r • ·` symbol yields `r • x 0`. -/
 @[simp, grind =] theorem funMap_smul (r : R) (x : Fin 1 → M) :
     funMap (smulFunc r) x = r • x 0 := rfl
+
 /-- Evaluating `funMap` on the `+` symbol yields `x 0 + x 1`. -/
 @[simp, grind =] theorem funMap_add (x : Fin 2 → M) : funMap (addFunc R) x = x 0 + x 1 := rfl
 
 /-- Realization of the term `0` in a left `R`-module `M` is `0`. -/
 @[simp, grind =] theorem realize_zero {α : Type*} (v : α → M) :
     Term.realize v (0 : (Language.module R).Term α) = 0 := rfl
+
 /-- Realization of `-t` in a left `R`-module `M` is `-Term.realize v t`. -/
 @[simp, grind =] theorem realize_neg {α : Type*} (v : α → M) (t : (Language.module R).Term α) :
     Term.realize v (-t) = -Term.realize v t := rfl
+
 /-- Realization of `r • t` in a left `R`-module `M` is `r • Term.realize v t`. -/
 @[simp, grind =] theorem realize_smul {α : Type*} (v : α → M) (r : R)
     (t : (Language.module R).Term α) :
     Term.realize v (r • t) = r • Term.realize v t := rfl
+
 /-- Realization of `t₁ + t₂` in a left `R`-module `M` is `t₁.realize v + t₂.realize v`. -/
 @[simp, grind =] theorem realize_add {α : Type*} (v : α → M)
     (t₁ t₂ : (Language.module R).Term α) :
@@ -246,6 +264,7 @@ def moduleHomEquiv : (M →[Language.module R] N) ≃ (M →ₗ[R] N) where
 /-- Evaluation of `moduleHomEquiv f` at `x` equals `f x`. -/
 @[simp, grind =] theorem moduleHomEquiv_apply (f : M →[Language.module R] N) (x : M) :
     moduleHomEquiv f x = f x := by rfl
+
 /-- Evaluation of `moduleHomEquiv.symm f` at `x` equals `f x`. -/
 @[simp, grind =] theorem moduleHomEquiv_symm_apply (f : M →ₗ[R] N) (x : M) :
     (moduleHomEquiv.symm f) x = f x := by rfl
@@ -262,6 +281,7 @@ def moduleEmbeddingEquiv :
 /-- Evaluation of `(moduleEmbeddingEquiv f).1` at `x` equals `f x`. -/
 @[simp, grind =] theorem moduleEmbeddingEquiv_apply (f : M ↪[Language.module R] N) (x : M) :
     (moduleEmbeddingEquiv f).1 x = f x := by rfl
+
 /-- Evaluation of `moduleEmbeddingEquiv.symm f` at `x` equals `f.1 x`. -/
 @[simp, grind =] theorem moduleEmbeddingEquiv_symm_apply
     (f : {f : M →ₗ[R] N // Function.Injective f}) (x : M) :
@@ -290,6 +310,7 @@ def moduleEquivEquiv : (M ≃[Language.module R] N) ≃ (M ≃ₗ[R] N) where
 /-- Evaluation of `moduleEquivEquiv e` at `x` equals `e x`. -/
 @[simp, grind =] theorem moduleEquivEquiv_apply (e : M ≃[Language.module R] N) (x : M) :
     moduleEquivEquiv e x = e x := by rfl
+
 /-- Evaluation of `moduleEquivEquiv.symm e` at `x` equals `e x`. -/
 @[simp, grind =] theorem moduleEquivEquiv_symm_apply (e : M ≃ₗ[R] N) (x : M) :
     (moduleEquivEquiv.symm e) x = e x := by rfl
@@ -303,6 +324,7 @@ def moduleAutMulEquiv : (M ≃[Language.module R] M) ≃* (M ≃ₗ[R] M) where
 /-- Evaluation of `moduleAutMulEquiv e` at `x` equals `e x`. -/
 @[simp, grind =] theorem moduleAutMulEquiv_apply (e : M ≃[Language.module R] M) (x : M) :
     moduleAutMulEquiv e x = e x := by rfl
+
 /-- Evaluation of `moduleAutMulEquiv.symm e` at `x` equals `e x`. -/
 @[simp, grind =] theorem moduleAutMulEquiv_symm_apply (e : M ≃ₗ[R] M) (x : M) :
     (moduleAutMulEquiv.symm e) x = e x := by rfl
@@ -357,13 +379,16 @@ def moduleSubstructureEquiv : (Language.module R).Substructure M ≃o Submodule 
 @[simp, grind =] theorem coe_moduleSubstructureEquiv_apply
     (S : (Language.module R).Substructure M) :
     (moduleSubstructureEquiv S : Set M) = S := by rfl
+
 /-- Membership in `moduleSubstructureEquiv S` agrees with membership in `S`. -/
 @[simp, grind =] theorem mem_moduleSubstructureEquiv_apply
     (S : (Language.module R).Substructure M) (x : M) :
     x ∈ moduleSubstructureEquiv S ↔ x ∈ S := Iff.rfl
+
 /-- Underlying carrier set of `moduleSubstructureEquiv.symm S` equals `S`. -/
 @[simp, grind =] theorem coe_moduleSubstructureEquiv_symm_apply (S : Submodule R M) :
     (moduleSubstructureEquiv.symm S : Set M) = S := by rfl
+
 /-- Membership in `moduleSubstructureEquiv.symm S` agrees with membership in `S`. -/
 @[simp, grind =] theorem mem_moduleSubstructureEquiv_symm_apply (S : Submodule R M) (x : M) :
     x ∈ moduleSubstructureEquiv.symm S ↔ x ∈ S := Iff.rfl
@@ -450,11 +475,14 @@ attribute [local instance] structureOfOps
 
 private lemma realize_zero_ofOps {α : Type*} (v : α → M) :
     Term.realize v (0 : (Language.module R).Term α) = 0 := rfl
+
 private lemma realize_neg_ofOps {α : Type*} (v : α → M) (t : (Language.module R).Term α) :
     Term.realize v (-t) = -Term.realize v t := rfl
+
 private lemma realize_smul_ofOps {α : Type*} (v : α → M) (r : R)
     (t : (Language.module R).Term α) :
     Term.realize v (r • t) = r • Term.realize v t := rfl
+
 private lemma realize_add_ofOps {α : Type*} (v : α → M) (t₁ t₂ : (Language.module R).Term α) :
     Term.realize v (t₁ + t₂) = Term.realize v t₁ + Term.realize v t₂ := rfl
 
@@ -533,14 +561,17 @@ instance instModelModule {R : Type u} {M : Type w} [Ring R] [AddCommGroup M] [Mo
 @[expose, instance_reducible]
 def addOfModuleStructure (R : Type u) (M : Type w) [(Language.module R).Structure M] : Add M :=
   ⟨fun x y ↦ funMap (addFunc R) ![x, y]⟩
+
 /-- Zero element extracted from a `(Language.module R).Structure M`. -/
 @[expose, instance_reducible]
 def zeroOfModuleStructure (R : Type u) (M : Type w) [(Language.module R).Structure M] : Zero M :=
   ⟨funMap (zeroFunc R) ![]⟩
+
 /-- Negation operation extracted from a `(Language.module R).Structure M`. -/
 @[expose, instance_reducible]
 def negOfModuleStructure (R : Type u) (M : Type w) [(Language.module R).Structure M] : Neg M :=
   ⟨fun x ↦ funMap (negFunc R) ![x]⟩
+
 /-- Scalar multiplication extracted from a `(Language.module R).Structure M`. -/
 @[expose, instance_reducible]
 def smulOfModuleStructure (R : Type u) (M : Type w) [(Language.module R).Structure M] :

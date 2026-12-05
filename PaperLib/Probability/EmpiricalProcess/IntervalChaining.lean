@@ -43,19 +43,23 @@ section NormalizedMeasure
 /-- Normalized interval Lebesgue measure $m_{[a, b]}$ on $\mathbb{R}$ (zero when $b \le a$). -/
 noncomputable def normalizedIntervalMeasure (a b : ℝ) : Measure ℝ :=
   (ENNReal.ofReal (b - a))⁻¹ • volume.restrict (Set.Icc a b)
+
 /-- Definitional expansion of `normalizedIntervalMeasure`. -/
 lemma normalizedIntervalMeasure_def (a b : ℝ) : normalizedIntervalMeasure a b =
     (ENNReal.ofReal (b - a))⁻¹ • volume.restrict (Set.Icc a b) := rfl
+
 /-- On $b \le a$, `normalizedIntervalMeasure a b` is the zero measure. -/
 @[simp, grind =] theorem normalizedIntervalMeasure_of_le {a b : ℝ} (hba : b ≤ a) :
     normalizedIntervalMeasure a b = 0 := by
   rw [normalizedIntervalMeasure_def, Measure.restrict_congr_set Ioc_ae_eq_Icc.symm,
     Set.Ioc_eq_empty (not_lt.mpr hba), Measure.restrict_empty, smul_zero]
+
 /-- On $a < b$, `normalizedIntervalMeasure a b` is a probability measure. -/
 theorem isProbabilityMeasure_normalizedIntervalMeasure {a b : ℝ} (hab : a < b) :
     IsProbabilityMeasure (normalizedIntervalMeasure a b) :=
   ⟨by rw [normalizedIntervalMeasure_def, smul_apply, Measure.restrict_apply_univ, Real.volume_Icc,
     smul_eq_mul, ENNReal.inv_mul_cancel (by simpa [sub_pos] using hab) ENNReal.ofReal_ne_top]⟩
+
 /-- For all $a, b \in \mathbb{R}$, `normalizedIntervalMeasure a b` is a finite measure. -/
 instance instIsFiniteMeasureNormalizedIntervalMeasure (a b : ℝ) :
     IsFiniteMeasure (normalizedIntervalMeasure a b) := by
@@ -64,12 +68,14 @@ instance instIsFiniteMeasureNormalizedIntervalMeasure (a b : ℝ) :
     rw [(isProbabilityMeasure_normalizedIntervalMeasure hab).measure_univ]
     exact ENNReal.one_lt_top
   · rw [normalizedIntervalMeasure_of_le hba]; infer_instance
+
 /-- Evaluation of `normalizedIntervalMeasure a b` on a set $s$. -/
 theorem normalizedIntervalMeasure_apply (a b : ℝ) (s : Set ℝ) :
     normalizedIntervalMeasure a b s =
       (ENNReal.ofReal (b - a))⁻¹ * volume (s ∩ Set.Icc a b) := by
   rw [normalizedIntervalMeasure_def, smul_apply, smul_eq_mul,
     Measure.restrict_apply' measurableSet_Icc]
+
 /-- Real-valued evaluation of `normalizedIntervalMeasure a b` on an arbitrary set $s$. -/
 theorem normalizedIntervalMeasure_real_apply (a b : ℝ) (s : Set ℝ) :
     (normalizedIntervalMeasure a b).real s = volume.real (s ∩ Set.Icc a b) / (b - a) := by
@@ -79,11 +85,13 @@ theorem normalizedIntervalMeasure_real_apply (a b : ℝ) (s : Set ℝ) :
   · have hvol : volume (s ∩ Set.Icc a b) = 0 := measure_mono_null Set.inter_subset_right
       (by rw [Real.volume_Icc, ENNReal.ofReal_eq_zero.mpr (sub_nonpos.mpr hba)])
     simp [measureReal_def, hvol]
+
 /-- Almost every point under `normalizedIntervalMeasure a b` lies in $[a, b]$. -/
 theorem ae_mem_Icc_normalizedIntervalMeasure (a b : ℝ) :
     ∀ᵐ θ ∂normalizedIntervalMeasure a b, θ ∈ Set.Icc a b := by
   have h : {x | x ∉ Set.Icc a b} ∩ Set.Icc a b = ∅ := by ext; simp
   rw [ae_iff, normalizedIntervalMeasure_apply, h, measure_empty, mul_zero]
+
 /-- Bochner integral formula against `normalizedIntervalMeasure a b` for $a \le b$. -/
 theorem integral_normalizedIntervalMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {a b : ℝ} (hab : a ≤ b) (f : ℝ → E) :
@@ -93,6 +101,7 @@ theorem integral_normalizedIntervalMeasure {E : Type*} [NormedAddCommGroup E] [N
   · rw [normalizedIntervalMeasure_def, integral_smul_measure, ENNReal.toReal_inv,
       ENNReal.toReal_ofReal (sub_pos.mpr hlt).le, integral_Icc_eq_integral_Ioc,
       intervalIntegral.integral_of_le hab]
+
 /-- Every `[a, b]`-continuous function lies in $L^q(m_{[a, b]})$ for all $q \in [0, \infty]$. -/
 theorem memLp_normalizedIntervalMeasure {E : Type*} [NormedAddCommGroup E] {a b : ℝ}
     (q : ℝ≥0∞) {f : ℝ → E} (hf : ContinuousOn f (Set.Icc a b)) :
@@ -110,34 +119,42 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
 /-- Normalized $L^p(m_{[a, b]})$ norm $(\int \|f(\theta)\|^p\,dm_{[a, b]}(\theta))^{1/p}$. -/
 noncomputable def intervalLpNorm (a b p : ℝ) (f : ℝ → E) : ℝ :=
   (∫ θ, ‖f θ‖ ^ p ∂normalizedIntervalMeasure a b) ^ p⁻¹
+
 /-- Definitional expansion of `intervalLpNorm`. -/
 lemma intervalLpNorm_def (a b p : ℝ) (f : ℝ → E) : intervalLpNorm a b p f =
     (∫ θ, ‖f θ‖ ^ p ∂normalizedIntervalMeasure a b) ^ p⁻¹ := rfl
+
 /-- For $a \le b$, `intervalLpNorm` agrees with the normalized interval integral formula. -/
 theorem intervalLpNorm_eq_intervalIntegral {a b : ℝ} (hab : a ≤ b) (p : ℝ) (f : ℝ → E) :
     intervalLpNorm a b p f = ((b - a)⁻¹ * ∫ θ in a..b, ‖f θ‖ ^ p) ^ p⁻¹ := by
   rw [intervalLpNorm_def, integral_normalizedIntervalMeasure hab, smul_eq_mul]
+
 /-- Unconditional nonnegativity of `intervalLpNorm`. -/
 theorem intervalLpNorm_nonneg (a b p : ℝ) (f : ℝ → E) : 0 ≤ intervalLpNorm a b p f :=
   Real.rpow_nonneg (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _) _
+
 /-- Raising `intervalLpNorm a b p f` to the $p$-th power recovers the $L^p$ moment ($p > 0$). -/
 theorem intervalLpNorm_rpow_eq_integral {a b p : ℝ} (hp : 0 < p) (f : ℝ → E) :
     intervalLpNorm a b p f ^ p = ∫ θ, ‖f θ‖ ^ p ∂normalizedIntervalMeasure a b :=
   Real.rpow_inv_rpow (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _) hp.ne'
+
 /-- On a degenerate interval $b \le a$, `intervalLpNorm` vanishes for $p > 0$. -/
 @[simp, grind =] theorem intervalLpNorm_of_le {a b p : ℝ} (hba : b ≤ a) (hp : 0 < p)
     (f : ℝ → E) : intervalLpNorm a b p f = 0 := by
   rw [intervalLpNorm_def, normalizedIntervalMeasure_of_le hba, integral_zero_measure,
     Real.zero_rpow (inv_ne_zero hp.ne')]
+
 /-- The normalized $L^p$ norm of a constant function on $a < b$ equals `‖c‖` for $p > 0$. -/
 @[simp] theorem intervalLpNorm_const {a b p : ℝ} (hab : a < b) (hp : 0 < p) (c : E) :
     intervalLpNorm a b p (fun _ ↦ c) = ‖c‖ := by
   have hprob := isProbabilityMeasure_normalizedIntervalMeasure hab
   rw [intervalLpNorm_def, integral_const, @probReal_univ _ _ _ hprob, one_smul,
     Real.rpow_rpow_inv (norm_nonneg c) hp.ne']
+
 /-- Negation invariance of `intervalLpNorm`. -/
 theorem intervalLpNorm_neg (a b p : ℝ) (f : ℝ → E) :
     intervalLpNorm a b p (-f) = intervalLpNorm a b p f := by simp [intervalLpNorm_def]
+
 /-- Positive homogeneity of `intervalLpNorm` under scalar multiplication for $p > 0$. -/
 theorem intervalLpNorm_const_smul {𝕜 : Type*} [NormedDivisionRing 𝕜] [Module 𝕜 E]
     [NormSMulClass 𝕜 E] {a b p : ℝ} (hp : 0 < p) (c : 𝕜) (f : ℝ → E) :
@@ -146,18 +163,21 @@ theorem intervalLpNorm_const_smul {𝕜 : Type*} [NormedDivisionRing 𝕜] [Modu
     Real.mul_rpow (norm_nonneg c) (norm_nonneg _), integral_const_mul]
   rw [Real.mul_rpow (by positivity) (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _),
     Real.rpow_rpow_inv (norm_nonneg c) hp.ne']
+
 private lemma intervalLpNorm_eq_toReal_eLpNorm_of_ae {a b p : ℝ} (hp : 0 < p) {f : ℝ → E}
     (hf : AEStronglyMeasurable f (normalizedIntervalMeasure a b)) : intervalLpNorm a b p f =
       (MeasureTheory.eLpNorm f (ENNReal.ofReal p) (normalizedIntervalMeasure a b)).toReal := by
   rw [intervalLpNorm_def, MeasureTheory.toReal_eLpNorm,
     MeasureTheory.lpNorm_eq_integral_norm_rpow_toReal (ENNReal.ofReal_pos.mpr hp).ne'
       ENNReal.ofReal_ne_top hf, ENNReal.toReal_ofReal hp.le]
+
 /-- Bridge between `intervalLpNorm` and `eLpNorm` for `[a, b]`-continuous functions ($p > 0$). -/
 theorem intervalLpNorm_eq_toReal_eLpNorm {a b p : ℝ} (hp : 0 < p) {f : ℝ → E}
     (hf : ContinuousOn f (Set.Icc a b)) : intervalLpNorm a b p f =
       (MeasureTheory.eLpNorm f (ENNReal.ofReal p) (normalizedIntervalMeasure a b)).toReal :=
   intervalLpNorm_eq_toReal_eLpNorm_of_ae hp
     (memLp_normalizedIntervalMeasure (ENNReal.ofReal p) hf).aestronglyMeasurable
+
 private lemma intervalLpNorm_mono_norm_of_memLp {a b p : ℝ} (hp : 0 < p) {f : ℝ → E}
     {g : ℝ → F} (hf : AEStronglyMeasurable f (normalizedIntervalMeasure a b))
     (hg : MemLp g (ENNReal.ofReal p) (normalizedIntervalMeasure a b))
@@ -166,6 +186,7 @@ private lemma intervalLpNorm_mono_norm_of_memLp {a b p : ℝ} (hp : 0 < p) {f : 
   rw [intervalLpNorm_eq_toReal_eLpNorm_of_ae hp hf,
     intervalLpNorm_eq_toReal_eLpNorm_of_ae hp hg.aestronglyMeasurable]
   exact ENNReal.toReal_mono hg.eLpNorm_ne_top (eLpNorm_mono_ae hf hle)
+
 /-- Monotonicity of `intervalLpNorm` under pointwise norm domination on `[a, b]` ($p > 0$). -/
 theorem intervalLpNorm_mono_norm {a b p : ℝ} (hp : 0 < p) {f : ℝ → E} {g : ℝ → F}
     (hf : ContinuousOn f (Set.Icc a b)) (hg : ContinuousOn g (Set.Icc a b))
@@ -192,6 +213,7 @@ private lemma intervalLpNorm_add_le_of_memLp {a b p : ℝ} (hp : 1 ≤ p) {f g :
     intervalLpNorm_eq_toReal_eLpNorm_of_ae hp0 hf.aestronglyMeasurable,
     intervalLpNorm_eq_toReal_eLpNorm_of_ae hp0 hg.aestronglyMeasurable]
   exact MeasureTheory.lpNorm_add_le hf (ENNReal.one_le_ofReal.mpr hp)
+
 /-- Minkowski triangle inequality for `intervalLpNorm` on `[a, b]`-continuous functions ($p \ge 1$).
 -/
 theorem intervalLpNorm_add_le {a b p : ℝ} (hp : 1 ≤ p) {f g : ℝ → E}
@@ -199,6 +221,7 @@ theorem intervalLpNorm_add_le {a b p : ℝ} (hp : 1 ≤ p) {f g : ℝ → E}
     intervalLpNorm a b p (f + g) ≤ intervalLpNorm a b p f + intervalLpNorm a b p g :=
   intervalLpNorm_add_le_of_memLp hp (memLp_normalizedIntervalMeasure (ENNReal.ofReal p) hf)
     (memLp_normalizedIntervalMeasure (ENNReal.ofReal p) hg)
+
 /-- Finite-sum Minkowski inequality for `intervalLpNorm` on `[a, b]`-continuous families
 ($p \ge 1$). -/
 theorem intervalLpNorm_sum_le {ι : Type*} {a b p : ℝ} (hp : 1 ≤ p) {s : Finset ι}
@@ -211,6 +234,7 @@ theorem intervalLpNorm_sum_le {ι : Type*} {a b p : ℝ} (hp : 1 ≤ p) {s : Fin
   exact (MeasureTheory.lpNorm_sum_le hm (ENNReal.one_le_ofReal.mpr hp)).trans_eq
     (Finset.sum_congr rfl fun i hi ↦
       (intervalLpNorm_eq_toReal_eLpNorm_of_ae hp0 (hm i hi).aestronglyMeasurable).symm)
+
 /-- Finite-supremum $L^p$ bound via the $p$-th power sum for $p > 0$. -/
 theorem intervalLpNorm_sup'_le {ι : Type*} {a b p : ℝ} (hp : 0 < p) {s : Finset ι}
     (hs : s.Nonempty) {f : ι → ℝ → E} (hf : ∀ i ∈ s, ContinuousOn (f i) (Set.Icc a b)) :
@@ -233,6 +257,7 @@ theorem intervalLpNorm_sup'_le {ι : Type*} {a b p : ℝ} (hp : 0 < p) {s : Fins
       exact Finset.sum_congr rfl fun i _ ↦ (intervalLpNorm_rpow_eq_integral hp (f i)).symm
   exact Real.rpow_le_rpow (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _) hle
     (inv_nonneg.mpr hp.le)
+
 /-- Finite-supremum $L^p$ bound via `#s ^ p⁻¹` times the maximal $L^p$ norm for $p > 0$. -/
 theorem intervalLpNorm_sup'_le_card_mul_sup' {ι : Type*} {a b p : ℝ} (hp : 0 < p) {s : Finset ι}
     (hs : s.Nonempty) {f : ι → ℝ → E} (hf : ∀ i ∈ s, ContinuousOn (f i) (Set.Icc a b)) :
@@ -250,6 +275,7 @@ theorem intervalLpNorm_sup'_le_card_mul_sup' {ι : Type*} {a b p : ℝ} (hp : 0 
     hsum_le (inv_nonneg.mpr hp.le)).trans_eq ?_)
   rw [Real.mul_rpow (Nat.cast_nonneg _) (Real.rpow_nonneg hM_nn _),
     Real.rpow_rpow_inv hM_nn hp.ne']
+
 /-- Markov level-set upper bound on $[a, b]$ for functions continuous on `[a, b]`. -/
 theorem volume_real_Icc_gt_le_of_intervalLpNorm_le {a b p M μ : ℝ} (hab : a ≤ b) (hp : 0 < p)
     (hM : 0 < M) (hμ : 0 < μ) {f : ℝ → E} (hf : ContinuousOn f (Set.Icc a b))
@@ -285,6 +311,7 @@ theorem volume_real_Icc_gt_le_of_intervalLpNorm_le {a b p M μ : ℝ} (hab : a �
           (by rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top))
     _ ≤ μ ^ (-p) * (b - a) := (mul_le_mul_of_nonneg_left hm_real (sub_pos.mpr hlt).le).trans_eq
         (mul_comm _ _)
+
 /-- Complementary Markov level-set lower bound on $[a, b]$ for continuous functions. -/
 theorem volume_real_Icc_le_ge_of_intervalLpNorm_le {a b p M μ : ℝ} (hab : a ≤ b) (hp : 0 < p)
     (hM : 0 < M) (hμ : 0 < μ) {f : ℝ → E} (hf : ContinuousOn f (Set.Icc a b))
@@ -317,6 +344,7 @@ def HasLpIncrementBound {E : Type*} [NormedAddCommGroup E] (a b p K u v : ℝ)
     (∀ t ∈ Set.Icc u v, ContinuousOn (X t) (Set.Icc a b)) ∧
     ∀ s ∈ Set.Icc u v, ∀ t ∈ Set.Icc u v,
       intervalLpNorm a b p (fun θ ↦ X t θ - X s θ) ≤ K * |t - s|
+
 /-- Definitional expansion of `HasLpIncrementBound`. -/
 lemma hasLpIncrementBound_def {E : Type*} [NormedAddCommGroup E] (a b p K u v : ℝ)
     (X : ℝ → ℝ → E) : HasLpIncrementBound a b p K u v X =
@@ -324,6 +352,7 @@ lemma hasLpIncrementBound_def {E : Type*} [NormedAddCommGroup E] (a b p K u v : 
         (∀ t ∈ Set.Icc u v, ContinuousOn (X t) (Set.Icc a b)) ∧
         ∀ s ∈ Set.Icc u v, ∀ t ∈ Set.Icc u v,
           intervalLpNorm a b p (fun θ ↦ X t θ - X s θ) ≤ K * |t - s|) := rfl
+
 /-- Characterization of `HasLpIncrementBound`. -/
 theorem hasLpIncrementBound_iff {E : Type*} [NormedAddCommGroup E]
     {a b p K u v : ℝ} {X : ℝ → ℝ → E} : HasLpIncrementBound a b p K u v X ↔
@@ -341,16 +370,20 @@ on $[u, v]$. -/
 noncomputable def majorizingMeasureIntegral (u v p x : ℝ) : ℝ :=
   ∫ ε in (0 : ℝ)..(v - u),
     ((normalizedIntervalMeasure u v).real (Metric.ball x ε)) ^ (-p⁻¹)
+
 /-- Definitional expansion of `majorizingMeasureIntegral`. -/
 lemma majorizingMeasureIntegral_def (u v p x : ℝ) : majorizingMeasureIntegral u v p x =
     ∫ ε in (0 : ℝ)..(v - u),
       ((normalizedIntervalMeasure u v).real (Metric.ball x ε)) ^ (-p⁻¹) := rfl
+
 /-- Supremum of `majorizingMeasureIntegral u v p x` over $x \in [u, v]$. -/
 noncomputable def majorizingMeasureSup (u v p : ℝ) : ℝ :=
   sSup (majorizingMeasureIntegral u v p '' Set.Icc u v)
+
 /-- Definitional expansion of `majorizingMeasureSup`. -/
 lemma majorizingMeasureSup_def (u v p : ℝ) :
     majorizingMeasureSup u v p = sSup (majorizingMeasureIntegral u v p '' Set.Icc u v) := rfl
+
 private lemma volume_ball_inter_Icc_ge {u v x ε : ℝ} (hx : x ∈ Set.Icc u v) (hε0 : 0 ≤ ε)
     (hε : ε ≤ v - u) : ε ≤ volume.real (Metric.ball x ε ∩ Set.Icc u v) := by
   let a' := max u (x - ε); let b' := min v (x + ε)
@@ -362,6 +395,7 @@ private lemma volume_ball_inter_Icc_ge {u v x ε : ℝ} (hx : x ∈ Set.Icc u v)
   exact hle.trans ((Real.volume_real_Ioo_of_le (by linarith)).symm.trans_le
     (measureReal_mono hsub (measure_ne_top_of_subset Set.inter_subset_right
       (by rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top))))
+
 /-- Pointwise bound for `majorizingMeasureIntegral u v p x` on $x \in [u, v]$ ($u < v$, $p > 1$). -/
 theorem majorizingMeasureIntegral_le {u v p x : ℝ} (huv : u < v) (hp : 1 < p)
     (hx : x ∈ Set.Icc u v) : majorizingMeasureIntegral u v p x ≤ (p / (p - 1)) * (v - u) := by
@@ -395,6 +429,7 @@ theorem majorizingMeasureIntegral_le {u v p x : ℝ} (huv : u < v) (hp : 1 < p)
     ← Real.rpow_add hvu, show p⁻¹ + (p - 1) / p = 1 by field_simp [hp0.ne']; ring,
     Real.rpow_one]
   field_simp [hp0.ne', sub_ne_zero.mpr hp.ne']
+
 /-- Majorizing measure supremum bound on $[u, v]$ for $u \le v$ and $p > 1$. -/
 theorem majorizingMeasureSup_le {u v p : ℝ} (huv : u ≤ v) (hp : 1 < p) :
     majorizingMeasureSup u v p ≤ (p / (p - 1)) * (v - u) := by
@@ -411,14 +446,17 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Talagrand interval dyadic chaining constant $(2 (1 - 2^{-(1 - p^{-1})}))^{-1}$. -/
 noncomputable def talagrandIntervalConst (p : ℝ) : ℝ :=
   (2 * (1 - (2 : ℝ) ^ (-(1 - p⁻¹))))⁻¹
+
 /-- Definitional expansion of `talagrandIntervalConst`. -/
 lemma talagrandIntervalConst_def (p : ℝ) :
     talagrandIntervalConst p = (2 * (1 - (2 : ℝ) ^ (-(1 - p⁻¹))))⁻¹ := rfl
+
 /-- Positivity of `talagrandIntervalConst p` for $p > 1$. -/
 theorem talagrandIntervalConst_pos {p : ℝ} (hp : 1 < p) : 0 < talagrandIntervalConst p := by
   have hlt : (2 : ℝ) ^ (-(1 - p⁻¹)) < 1 :=
     Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith [inv_lt_one_of_one_lt₀ hp])
   rw [talagrandIntervalConst_def]; positivity
+
 /-- Identification between `⨆ t ∈ Set.Icc u v, g t` and `sSup (g '' Set.Icc u v)` for
 nonnegative continuous functions on $[u, v]$. -/
 theorem biSup_Icc_eq_sSup_image_of_continuousOn {u v : ℝ} (huv : u ≤ v) {g : ℝ → ℝ}
@@ -435,6 +473,7 @@ theorem biSup_Icc_eq_sSup_image_of_continuousOn {u v : ℝ} (huv : u ≤ v) {g :
     (csSup_le (Set.Nonempty.image g ⟨u, Set.left_mem_Icc.mpr huv⟩) ?_)
   rintro _ ⟨t, ht, rfl⟩
   simpa [ht] using le_ciSup ⟨sSup (g '' Set.Icc u v), Set.forall_mem_range.mpr hbd⟩ t
+
 /-- Countable dyadic skeleton representation of `sSup (g '' Set.Icc u v)` via `TauCeti.dyadicPoint`
 for functions continuous on $[u, v]$. -/
 theorem sSup_image_Icc_eq_iSup_dyadicPoint {u v : ℝ} (huv : u ≤ v) {g : ℝ → ℝ}
@@ -464,37 +503,45 @@ theorem sSup_image_Icc_eq_iSup_dyadicPoint {u v : ℝ} (huv : u ≤ v) {g : ℝ 
 private noncomputable def dyadicMid {u v : ℝ} (huv : u ≤ v) (n : ℕ) (j : Fin (2 ^ n)) :
     Set.Icc u v :=
   TauCeti.dyadicPoint huv (n + 1) ⟨2 * j.1 + 1, by have := j.isLt; rw [pow_succ']; omega⟩
+
 private noncomputable def dyadicPar {m : ℕ} (j : Fin (2 ^ (m + 1))) : Fin (2 ^ m) :=
   ⟨j.1 / 2, Nat.div_lt_of_lt_mul (by simpa [pow_succ'] using j.isLt)⟩
+
 private noncomputable def dyadicGridMax {u v : ℝ} (huv : u ≤ v) (f : ℝ → ℝ → E)
     (n : ℕ) (θ : ℝ) : ℝ :=
   (Finset.univ : Finset (Fin (2 ^ n + 1))).sup' Finset.univ_nonempty fun k ↦
     ‖f (TauCeti.dyadicPoint huv n k : ℝ) θ‖
+
 private noncomputable def dyadicStep {u v : ℝ} (huv : u ≤ v) (X : ℝ → ℝ → E)
     (m : ℕ) (θ : ℝ) : ℝ :=
   (Finset.univ : Finset (Fin (2 ^ (m + 1)))).sup' Finset.univ_nonempty fun j ↦
     ‖X (dyadicMid huv (m + 1) j : ℝ) θ - X (dyadicMid huv m (dyadicPar j) : ℝ) θ‖
+
 private noncomputable def dyadicEnd {u v : ℝ} (huv : u ≤ v) (X : ℝ → ℝ → E)
     (n : ℕ) (θ : ℝ) : ℝ :=
   (Finset.univ : Finset (Fin (2 ^ n + 1))).sup' Finset.univ_nonempty fun k ↦
     ‖X (TauCeti.dyadicPoint huv n k : ℝ) θ -
       X (dyadicMid huv n ⟨min (2 ^ n - 1) k.1,
         min_lt_of_left_lt (Nat.sub_lt (pow_pos zero_lt_two n) zero_lt_one)⟩ : ℝ) θ‖
+
 private lemma dyadicGridMax_nonneg {u v : ℝ} (huv : u ≤ v) (f : ℝ → ℝ → E) (n : ℕ) (θ : ℝ) :
     0 ≤ dyadicGridMax huv f n θ :=
   (norm_nonneg _).trans (Finset.le_sup' (fun k : Fin (2 ^ n + 1) ↦
     ‖f (TauCeti.dyadicPoint huv n k : ℝ) θ‖) (Finset.mem_univ ⟨0, by simp⟩))
+
 private lemma dyadicGridMax_mono {u v : ℝ} (huv : u ≤ v) (f : ℝ → ℝ → E) (θ : ℝ) :
     Monotone (fun n ↦ dyadicGridMax huv f n θ) :=
   monotone_nat_of_le_succ fun n ↦ Finset.sup'_le _ _ fun k _ ↦ by
     obtain ⟨j, hj⟩ := TauCeti.exists_dyadicPoint_eq_of_le huv k (Nat.le_succ n)
     exact hj ▸ Finset.le_sup' (fun i : Fin (2 ^ (n + 1) + 1) ↦
       ‖f (TauCeti.dyadicPoint huv (n + 1) i : ℝ) θ‖) (Finset.mem_univ j)
+
 private lemma dyadicGridMax_continuousOn {a b u v : ℝ} (huv : u ≤ v) {f : ℝ → ℝ → E}
     (hf : ∀ t ∈ Set.Icc u v, ContinuousOn (f t) (Set.Icc a b)) (n : ℕ) :
     ContinuousOn (dyadicGridMax huv f n) (Set.Icc a b) :=
   ContinuousOn.finset_sup'_apply Finset.univ_nonempty fun k _ ↦
     (hf _ (TauCeti.dyadicPoint huv n k).2).norm
+
 private lemma dyadicGridMax_bddAbove {u v : ℝ} (huv : u ≤ v) {f : ℝ → ℝ → E} {θ : ℝ}
     (hc : ContinuousOn (fun t ↦ f t θ) (Set.Icc u v)) :
     BddAbove (Set.range fun n ↦ dyadicGridMax huv f n θ) :=
@@ -502,6 +549,7 @@ private lemma dyadicGridMax_bddAbove {u v : ℝ} (huv : u ≤ v) {f : ℝ → �
     rintro - ⟨n, rfl⟩; exact Finset.sup'_le _ _ fun k _ ↦
       le_csSup (isCompact_Icc.bddAbove_image hc.norm)
         ⟨_, (TauCeti.dyadicPoint huv n k).2, rfl⟩)⟩
+
 private lemma iSup_dyadicGridMax_eq_biSup {u v : ℝ} (huv : u ≤ v) {f : ℝ → ℝ → E} {θ : ℝ}
     (hc : ContinuousOn (fun t ↦ f t θ) (Set.Icc u v)) :
     (⨆ n : ℕ, dyadicGridMax huv f n θ) = ⨆ t ∈ Set.Icc u v, ‖f t θ‖ := by
@@ -513,6 +561,7 @@ private lemma iSup_dyadicGridMax_eq_biSup {u v : ℝ} (huv : u ≤ v) {f : ℝ �
       (Set.Finite.bddAbove (Set.finite_range _)) k)
     (ciSup_le fun k ↦ Finset.le_sup' (fun i : Fin (2 ^ n + 1) ↦
       ‖f (TauCeti.dyadicPoint huv n i : ℝ) θ‖) (Finset.mem_univ k))
+
 /-- Measurability (`AEStronglyMeasurable`) of `θ ↦ ⨆ t ∈ Set.Icc u v, ‖X t θ‖` with
 respect to `normalizedIntervalMeasure a b`. -/
 theorem aestronglyMeasurable_biSup_Icc_norm {a b u v : ℝ} (huv : u ≤ v) {X : ℝ → ℝ → E}
@@ -524,6 +573,7 @@ theorem aestronglyMeasurable_biSup_Icc_norm {a b u v : ℝ} (huv : u ≤ v) {X :
     measurableSet_Icc |>.smul_measure _).aemeasurable).aestronglyMeasurable.congr
     ((ae_mem_Icc_normalizedIntervalMeasure a b).mono fun θ hmem ↦
       iSup_dyadicGridMax_eq_biSup huv (ht θ hmem))
+
 private lemma dist_dyadicMid_par {u v : ℝ} (huv : u ≤ v) (m : ℕ) (j : Fin (2 ^ (m + 1))) :
     |(dyadicMid huv (m + 1) j : ℝ) - (dyadicMid huv m (dyadicPar j) : ℝ)| =
       (v - u) / (2 : ℝ) ^ (m + 2) := by
@@ -542,6 +592,7 @@ private lemma dist_dyadicMid_par {u v : ℝ} (huv : u ≤ v) (m : ℕ) (j : Fin 
     field_simp [h2]; ring
   rw [hdiff, abs_mul, hmod, one_mul,
     abs_of_nonneg (div_nonneg (sub_nonneg.mpr huv) (by positivity))]
+
 private lemma dist_dyadicPoint_mid {u v : ℝ} (huv : u ≤ v) (n : ℕ) (k : Fin (2 ^ n + 1)) :
     |(TauCeti.dyadicPoint huv n k : ℝ) -
       (dyadicMid huv n ⟨min (2 ^ n - 1) k.1,
@@ -564,6 +615,7 @@ private lemma dist_dyadicPoint_mid {u v : ℝ} (huv : u ≤ v) (n : ℕ) (k : Fi
     field_simp [h2]; ring
   rw [hdiff, abs_mul, hmod, one_mul,
     abs_of_nonneg (div_nonneg (sub_nonneg.mpr huv) (by positivity))]
+
 private lemma dyadicGridMax_le_sum {u v : ℝ} (huv : u ≤ v) (X : ℝ → ℝ → E) (N : ℕ) (θ : ℝ) :
     dyadicGridMax huv (fun t θ ↦ X t θ - X u θ) N θ ≤
       ‖X (dyadicMid huv 0 ⟨0, by simp⟩ : ℝ) θ - X u θ‖ +
@@ -605,6 +657,7 @@ private lemma dyadicGridMax_le_sum {u v : ℝ} (huv : u ≤ v) (X : ℝ → ℝ 
         min_lt_of_left_lt (Nat.sub_lt (pow_pos zero_lt_two N) zero_lt_one)⟩ : ℝ) θ‖)
       (Finset.mem_univ k)
   exact (htri1.trans (add_le_add le_rfl hle_end)).trans (add_le_add (hmid N j) le_rfl)
+
 private lemma dyadicGridMax_intervalLpNorm_le {a b p K u v : ℝ} (hp : 1 < p) (huv : u ≤ v)
     {X : ℝ → ℝ → E} (hX : HasLpIncrementBound a b p K u v X) (N : ℕ) :
     intervalLpNorm a b p (dyadicGridMax huv (fun t θ ↦ X t θ - X u θ) N) ≤
@@ -703,6 +756,7 @@ private lemma dyadicGridMax_intervalLpNorm_le {a b p K u v : ℝ} (hp : 1 < p) (
     (add_le_add ((intervalLpNorm_add_le hp.le hY0_c hS_c).trans ?_) hE_lp))
   exact (add_le_add le_rfl
     (hsum_fn ▸ intervalLpNorm_sum_le hp.le fun m _ ↦ hΔ_c m)).trans hmain
+
 private lemma lintegral_enorm_rpow_biSup_sub_le {a b p K u v : ℝ} (hp : 1 < p) (huv : u ≤ v)
     {X : ℝ → ℝ → E} (hX : HasLpIncrementBound a b p K u v X) :
     ∫⁻ θ, ‖⨆ t ∈ Set.Icc u v, ‖X t θ - X u θ‖‖ₑ ^ p
@@ -797,6 +851,7 @@ private lemma lintegral_enorm_rpow_biSup_sub_le {a b p K u v : ℝ} (hp : 1 < p)
       dsimp; rw [abs_of_nonneg (dyadicGridMax_nonneg huv Y N θ)])
   exact hnorm_eq ▸ Real.rpow_le_rpow (intervalLpNorm_nonneg _ _ _ _)
     (dyadicGridMax_intervalLpNorm_le hp huv hX N) hp0.le
+
 /-- `MemLp` membership for the centered process supremum over $[u, v]$. -/
 theorem memLp_biSup_Icc_norm_sub {a b p K u v : ℝ} (hp : 1 < p) (huv : u ≤ v)
     {X : ℝ → ℝ → E} (hX : HasLpIncrementBound a b p K u v X) :
@@ -810,6 +865,7 @@ theorem memLp_biSup_Icc_norm_sub {a b p K u v : ℝ} (hp : 1 < p) (huv : u ≤ v
   rw [MemLp, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (ENNReal.ofReal_pos.mpr hp0).ne'
     ENNReal.ofReal_ne_top hS_ae, ENNReal.toReal_ofReal hp0.le]
   exact (lintegral_enorm_rpow_biSup_sub_le hp huv hX).trans_lt ENNReal.ofReal_lt_top
+
 /-- Talagrand interval dyadic chaining bound for the centered supremum over $[u, v]$. -/
 theorem intervalLpNorm_sup_sub_le {a b p K u v : ℝ} (hp : 1 < p) (huv : u ≤ v)
     {X : ℝ → ℝ → E} (hX : HasLpIncrementBound a b p K u v X) :
@@ -827,6 +883,7 @@ theorem intervalLpNorm_sup_sub_le {a b p K u v : ℝ} (hp : 1 < p) (huv : u ≤ 
     (inv_nonneg.mpr hp0.le)).trans_eq ?_
   rw [ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hC_nn p) (inv_nonneg.mpr hp0.le),
     Real.rpow_rpow_inv hC_nn hp0.ne']
+
 private lemma norm_biSup_Icc_le_norm_add_sub {a b u v : ℝ} (huv : u ≤ v) {X : ℝ → ℝ → E}
     (ht : ∀ θ ∈ Set.Icc a b, ContinuousOn (fun t ↦ X t θ) (Set.Icc u v)) :
     ∀ᵐ θ ∂normalizedIntervalMeasure a b, ‖⨆ t ∈ Set.Icc u v, ‖X t θ‖‖ ≤
@@ -850,6 +907,7 @@ private lemma norm_biSup_Icc_le_norm_add_sub {a b u v : ℝ} (huv : u ≤ v) {X 
     simpa [add_sub_cancel] using norm_add_le (X u θ) (X t θ - X u θ)
   exact htri.trans
     (add_le_add le_rfl (le_csSup (isCompact_Icc.bddAbove_image hY_t) ⟨t, ht, rfl⟩))
+
 /-- `MemLp` membership for the uncentered process supremum over $[u, v]$. -/
 theorem memLp_biSup_Icc_norm {a b p K u v : ℝ} (hp : 1 < p) (huv : u ≤ v)
     {X : ℝ → ℝ → E} (hX : HasLpIncrementBound a b p K u v X) :
@@ -860,6 +918,7 @@ theorem memLp_biSup_Icc_norm {a b p K u v : ℝ} (hp : 1 < p) (huv : u ≤ v)
     (memLp_biSup_Icc_norm_sub hp huv hX)).mono
     (aestronglyMeasurable_biSup_Icc_norm huv hX.2.1 hX.2.2.1)
     (norm_biSup_Icc_le_norm_add_sub huv hX.2.1)
+
 /-- Talagrand interval dyadic chaining bound for the uncentered supremum over $[u, v]$. -/
 theorem intervalLpNorm_sup_le {a b p K u v M : ℝ} (hp : 1 < p) (huv : u ≤ v)
     {X : ℝ → ℝ → E} (hX : HasLpIncrementBound a b p K u v X)

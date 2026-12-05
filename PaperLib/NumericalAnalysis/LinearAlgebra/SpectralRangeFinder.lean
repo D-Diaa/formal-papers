@@ -336,6 +336,7 @@ private lemma continuous_l2OpNorm_matrix (m n : ℕ) :
       (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)) :=
     (Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap).toLinearMap
   exact continuous_norm.comp (LinearMap.continuous_of_finiteDimensional φ)
+
 private lemma measurable_opNorm_complRangeProjector_mul {m n l : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     Measurable fun Ω : Matrix (Fin n) (Fin l) ℝ ↦
       ‖((A * Ω).complRangeProjector * A).toEuclideanLin.toContinuousLinearMap‖ :=
@@ -385,6 +386,7 @@ private lemma complRangeProjector_orthogonal_mul_left {m n : Type*} [Fintype m] 
       exact (isHermitian_pinv_mul B).eq
   rw [complRangeProjector_def, complRangeProjector_def, hpinv, Matrix.mul_sub, Matrix.sub_mul,
     Matrix.mul_one, hUU]; simp only [Matrix.mul_assoc]
+
 private lemma l2_opNorm_orthogonal_mul_left_right {m n : ℕ}
     {U : Matrix (Fin m) (Fin m) ℝ} (hU : U ∈ Matrix.orthogonalGroup (Fin m) ℝ)
     {V : Matrix (Fin n) (Fin n) ℝ} (hV : V ∈ Matrix.orthogonalGroup (Fin n) ℝ)
@@ -411,12 +413,15 @@ private lemma l2_opNorm_orthogonal_mul_left_right {m n : ℕ}
       _ = ‖B‖ := horth_left hUtU B
   rwa [Matrix.l2_opNorm_def, Matrix.l2_opNorm_def, LinearEquiv.trans_apply,
     LinearEquiv.trans_apply] at h
+
 private lemma finSumFinEquiv_symm_lt {k s : ℕ} {x : Fin (k + s)} (hx : (x : ℕ) < k) :
     finSumFinEquiv.symm x = Sum.inl ⟨x, hx⟩ :=
   finSumFinEquiv.symm_apply_eq.mpr (by ext; simp [finSumFinEquiv])
+
 private lemma finSumFinEquiv_symm_ge {k s : ℕ} {x : Fin (k + s)} (hx : ¬ (x : ℕ) < k) :
     finSumFinEquiv.symm x = Sum.inr ⟨(x : ℕ) - k, by omega⟩ :=
   finSumFinEquiv.symm_apply_eq.mpr (by ext; simp [finSumFinEquiv]; omega)
+
 private lemma measurePreserving_topBlock_stdGaussianMatrix (k r l : ℕ) :
     MeasurePreserving (fun Ω : Matrix (Fin (k + r)) (Fin l) ℝ ↦ Ω.submatrix (Fin.castAdd r) id)
       (stdGaussianMatrix (k + r) l) (stdGaussianMatrix k l) := by

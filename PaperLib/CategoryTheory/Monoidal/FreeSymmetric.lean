@@ -238,6 +238,7 @@ variable {C : Type u}
 
 /-- Definitional unfolding of `FreeSymMonCat.of`. -/
 theorem of_def (c : C) : of c = mk [c] := rfl
+
 @[simp] theorem of_toList (c : C) : (of c).toList = [c] := rfl
 
 /-- The unit object `[]` in `FreeSymMonCat C`. -/
@@ -245,6 +246,7 @@ theorem of_def (c : C) : of c = mk [c] := rfl
 
 /-- Definitional unfolding of `FreeSymMonCat.unit`. -/
 theorem unit_def : (unit : FreeSymMonCat C) = mk [] := rfl
+
 @[simp] theorem unit_toList : (unit : FreeSymMonCat C).toList = [] := rfl
 
 instance : Inhabited (FreeSymMonCat C) := ⟨unit⟩
@@ -272,8 +274,10 @@ instance : Groupoid (FreeSymMonCat C) where
     (h : ∀ i : Fin xs.toList.length, f.toEquiv i = g.toEquiv i) : f = g := Hom.ext (Equiv.ext h)
 
 @[simp] theorem toEquiv_id (xs : FreeSymMonCat C) : (𝟙 xs : xs ⟶ xs).toEquiv = Equiv.refl _ := rfl
+
 @[simp] theorem toEquiv_comp {xs ys zs : FreeSymMonCat C} (f : xs ⟶ ys) (g : ys ⟶ zs) :
     (f ≫ g).toEquiv = f.toEquiv.trans g.toEquiv := rfl
+
 @[simp] theorem toEquiv_inv {xs ys : FreeSymMonCat C} (f : xs ⟶ ys) :
     (inv f).toEquiv = f.toEquiv.symm := by rw [← Groupoid.inv_eq_inv]; rfl
 
@@ -290,6 +294,7 @@ def isoMk {xs ys : FreeSymMonCat C} (e : Fin xs.toList.length ≃ Fin ys.toList.
     (e : Fin xs.toList.length ≃ Fin ys.toList.length)
     (he : ∀ i : Fin xs.toList.length, ys.toList[e i] = xs.toList[i]) :
     (isoMk e he).hom.toEquiv = e := rfl
+
 @[simp] theorem isoMk_inv_toEquiv {xs ys : FreeSymMonCat C}
     (e : Fin xs.toList.length ≃ Fin ys.toList.length)
     (he : ∀ i : Fin xs.toList.length, ys.toList[e i] = xs.toList[i]) :
@@ -304,6 +309,7 @@ theorem length_eq_of_hom {xs ys : FreeSymMonCat C} (f : xs ⟶ ys) :
 
 instance (xs : FreeSymMonCat C) : Subsingleton (unit ⟶ xs) :=
   ⟨fun _ _ ↦ hom_ext fun i ↦ Fin.elim0 (Fin.cast (congrArg List.length unit_toList) i)⟩
+
 instance (c : C) (cs : List C) : IsEmpty (unit ⟶ mk (c :: cs)) :=
   ⟨fun f ↦ Nat.zero_ne_add_one cs.length (by simpa [unit_toList] using length_eq_of_hom f)⟩
 
@@ -364,14 +370,20 @@ instance instMonoidalCategoryStruct : MonoidalCategoryStruct (FreeSymMonCat C) w
   rightUnitor xs := eqToIso (FreeSymMonCat.ext (List.append_nil _))
 
 theorem tensorObj_def (xs ys : FreeSymMonCat C) : xs ⊗ ys = mk (xs.toList ++ ys.toList) := rfl
+
 theorem tensorUnit_def : (𝟙_ (FreeSymMonCat C) : FreeSymMonCat C) = mk [] := rfl
+
 theorem unit_eq_tensorUnit : (unit : FreeSymMonCat C) = 𝟙_ (FreeSymMonCat C) := rfl
+
 theorem tensorObj_toList (xs ys : FreeSymMonCat C) : (xs ⊗ ys).toList = xs.toList ++ ys.toList :=
   rfl
+
 theorem tensorUnit_toList : (𝟙_ (FreeSymMonCat C) : FreeSymMonCat C).toList = [] := rfl
+
 /- Not `@[simp]`: rewriting `(xs ⊗ ys).toList.length` changes the index type of `toEquiv`. -/
 theorem tensorObj_length (xs ys : FreeSymMonCat C) :
     (xs ⊗ ys).toList.length = xs.toList.length + ys.toList.length := List.length_append
+
 theorem tensorUnit_length : (𝟙_ (FreeSymMonCat C) : FreeSymMonCat C).toList.length = 0 := rfl
 
 private lemma toEquiv_eqToHom_val {xs ys : FreeSymMonCat C} (h : xs = ys)
@@ -443,18 +455,23 @@ private lemma tensorAddCases {xs ys : FreeSymMonCat C}
 private lemma toEquiv_assoc_hom_val (xs ys zs : FreeSymMonCat C)
     (i : Fin ((xs ⊗ ys) ⊗ zs).toList.length) : ((α_ xs ys zs).hom.toEquiv i : ℕ) = i :=
   toEquiv_eqToHom_val (FreeSymMonCat.ext (List.append_assoc _ _ _)) i
+
 private lemma toEquiv_assoc_inv_val (xs ys zs : FreeSymMonCat C)
     (i : Fin (xs ⊗ (ys ⊗ zs)).toList.length) : ((α_ xs ys zs).inv.toEquiv i : ℕ) = i :=
   toEquiv_eqToHom_val (FreeSymMonCat.ext (List.append_assoc _ _ _)).symm i
+
 private lemma toEquiv_lUnit_hom_val (xs : FreeSymMonCat C)
     (i : Fin (𝟙_ (FreeSymMonCat C) ⊗ xs).toList.length) : ((λ_ xs).hom.toEquiv i : ℕ) = i :=
   toEquiv_eqToHom_val (FreeSymMonCat.ext (List.nil_append _)) i
+
 private lemma toEquiv_lUnit_inv_val (xs : FreeSymMonCat C)
     (i : Fin xs.toList.length) : ((λ_ xs).inv.toEquiv i : ℕ) = i :=
   toEquiv_eqToHom_val (FreeSymMonCat.ext (List.nil_append _)).symm i
+
 private lemma toEquiv_rUnit_hom_val (xs : FreeSymMonCat C)
     (i : Fin (xs ⊗ 𝟙_ (FreeSymMonCat C)).toList.length) : ((ρ_ xs).hom.toEquiv i : ℕ) = i :=
   toEquiv_eqToHom_val (FreeSymMonCat.ext (List.append_nil _)) i
+
 private lemma toEquiv_rUnit_inv_val (xs : FreeSymMonCat C)
     (i : Fin xs.toList.length) : ((ρ_ xs).inv.toEquiv i : ℕ) = i :=
   toEquiv_eqToHom_val (FreeSymMonCat.ext (List.append_nil _)).symm i
@@ -665,20 +682,25 @@ section FiniteBijectionEquiv
 private lemma fs_hom_ext_val {α : Type u} {xs ys : FreeSymMonCat α} {f g : xs ⟶ ys}
     (h : ∀ i : Fin xs.toList.length, (f.toEquiv i : ℕ) = (g.toEquiv i : ℕ)) : f = g :=
   hom_ext fun i ↦ Fin.ext (h i)
+
 private lemma fb_hom_ext_val {n m : TauCeti.FiniteBijection} {f g : n ⟶ m}
     (h : ∀ i : Fin n.len, (f.toEquiv i : ℕ) = (g.toEquiv i : ℕ)) : f = g :=
   TauCeti.FiniteBijection.hom_ext fun i ↦ Fin.ext (h i)
+
 private lemma fs_comp_eqToHom_val {α : Type u} {xs ys zs : FreeSymMonCat α}
     (f : xs ⟶ ys) (h : ys = zs) (i : Fin xs.toList.length) :
     ((f ≫ eqToHom h).toEquiv i : ℕ) = (f.toEquiv i : ℕ) := by subst h; simp
+
 private lemma fb_comp_eqToHom_val {n m k : TauCeti.FiniteBijection}
     (f : n ⟶ m) (h : m = k) (i : Fin n.len) :
     ((f ≫ eqToHom h).toEquiv i : ℕ) = (f.toEquiv i : ℕ) := by subst h; simp
+
 private lemma fs_eqToHom_comp_val {α : Type u} {a b c : FreeSymMonCat α}
     (h : a = b) (f : b ⟶ c) (i : Fin a.toList.length) :
     ((eqToHom h ≫ f).toEquiv i : ℕ) =
       (f.toEquiv ⟨i, Nat.lt_of_lt_of_eq i.isLt (congrArg (fun z ↦ z.toList.length) h)⟩ : ℕ) := by
   subst h; simp
+
 private lemma fb_eqToHom_comp_val {a b c : TauCeti.FiniteBijection}
     (h : a = b) (f : b ⟶ c) (i : Fin a.len) :
     ((eqToHom h ≫ f).toEquiv i : ℕ) =
@@ -691,16 +713,19 @@ private lemma fb_whiskerRight_val {n m : TauCeti.FiniteBijection} (f : n ⟶ m)
   induction i using Fin.addCases with
   | left _ => simp
   | right _ => simp [congrArg TauCeti.FiniteBijection.len (TauCeti.FiniteBijection.eq_of_hom f)]
+
 private lemma fb_whiskerLeft_val (k : TauCeti.FiniteBijection) {n m : TauCeti.FiniteBijection}
     (f : n ⟶ m) (i : Fin (k ⊗ n).len) :
     ((k ◁ f).toEquiv i : ℕ) = if h : (i : ℕ) < k.len then (i : ℕ) else
       k.len + (f.toEquiv ⟨i - k.len, by
         have hlt := Nat.lt_of_lt_of_eq i.isLt (TauCeti.FiniteBijection.tensorObj_len k n)
         omega⟩ : ℕ) := by induction i using Fin.addCases <;> simp
+
 private lemma fb_braiding_val (n m : TauCeti.FiniteBijection) (i : Fin (n ⊗ m).len) :
     ((β_ n m).hom.toEquiv i : ℕ) =
       if (i : ℕ) < n.len then (i : ℕ) + m.len else (i : ℕ) - n.len := by
   induction i using Fin.addCases <;> simp [Nat.add_comm]
+
 private lemma fs_whiskerRight_val {α : Type u} {xs ys : FreeSymMonCat α} (f : xs ⟶ ys)
     (zs : FreeSymMonCat α) (i : Fin (xs ⊗ zs).toList.length) :
     ((f ▷ zs).toEquiv i : ℕ) =
@@ -708,6 +733,7 @@ private lemma fs_whiskerRight_val {α : Type u} {xs ys : FreeSymMonCat α} (f : 
   induction i using tensorAddCases with
   | left a => simp [a.isLt]
   | right _ => simp [length_eq_of_hom f, Nat.not_lt.mpr (Nat.le_add_right _ _)]
+
 private lemma fs_whiskerLeft_val {α : Type u} (zs : FreeSymMonCat α) {xs ys : FreeSymMonCat α}
     (f : xs ⟶ ys) (i : Fin (zs ⊗ xs).toList.length) :
     ((zs ◁ f).toEquiv i : ℕ) = if h : (i : ℕ) < zs.toList.length then (i : ℕ) else
@@ -716,6 +742,7 @@ private lemma fs_whiskerLeft_val {α : Type u} (zs : FreeSymMonCat α) {xs ys : 
   induction i using tensorAddCases with
   | left _ => simp
   | right _ => simp [Nat.not_lt.mpr (Nat.le_add_right _ _)]
+
 private lemma fs_braiding_val {α : Type u} (xs ys : FreeSymMonCat α)
     (i : Fin (xs ⊗ ys).toList.length) :
     ((β_ xs ys).hom.toEquiv i : ℕ) = if (i : ℕ) < xs.toList.length
@@ -733,14 +760,18 @@ its length and a label-preserving bijection to the underlying finite bijection. 
 
 @[simp] theorem toFiniteBijectionFunctor_obj (α : Type u) (xs : FreeSymMonCat α) :
     (toFiniteBijectionFunctor α).obj xs = TauCeti.FiniteBijection.mk xs.toList.length := rfl
+
 theorem toFiniteBijectionFunctor_tensorUnit (α : Type u) :
     (toFiniteBijectionFunctor α).obj (𝟙_ (FreeSymMonCat α)) = 𝟙_ TauCeti.FiniteBijection := rfl
+
 theorem toFiniteBijectionFunctor_tensorObj (α : Type u) (xs ys : FreeSymMonCat α) :
     (toFiniteBijectionFunctor α).obj (xs ⊗ ys) =
       (toFiniteBijectionFunctor α).obj xs ⊗ (toFiniteBijectionFunctor α).obj ys :=
   TauCeti.FiniteBijection.ext (tensorObj_length xs ys)
+
 private lemma toFiniteBijectionFunctor_obj_len (α : Type u) (xs : FreeSymMonCat α) :
     ((toFiniteBijectionFunctor α).obj xs).len = xs.toList.length := rfl
+
 private lemma toFiniteBijectionFunctor_map_val {α : Type u} {xs ys : FreeSymMonCat α}
     (f : xs ⟶ ys) (i : Fin ((toFiniteBijectionFunctor α).obj xs).len) :
     (((toFiniteBijectionFunctor α).map f).toEquiv i : ℕ) =
@@ -795,13 +826,16 @@ instance (α : Type u) : (toFiniteBijectionFunctor α).Braided where
 @[simp] theorem ofFiniteBijectionFunctor_obj (α : Type u) [Unique α]
     (n : TauCeti.FiniteBijection) :
     (ofFiniteBijectionFunctor α).obj n = mk (List.replicate n.len default) := rfl
+
 theorem ofFiniteBijectionFunctor_tensorUnit (α : Type u) [Unique α] :
     (ofFiniteBijectionFunctor α).obj (𝟙_ TauCeti.FiniteBijection) = 𝟙_ (FreeSymMonCat α) := rfl
+
 theorem ofFiniteBijectionFunctor_tensorObj (α : Type u) [Unique α]
     (n m : TauCeti.FiniteBijection) :
     (ofFiniteBijectionFunctor α).obj (n ⊗ m) =
       (ofFiniteBijectionFunctor α).obj n ⊗ (ofFiniteBijectionFunctor α).obj m :=
   FreeSymMonCat.ext (List.replicate_add _ _ _)
+
 private lemma ofFiniteBijectionFunctor_map_val {α : Type u} [Unique α]
     {n m : TauCeti.FiniteBijection} (f : n ⟶ m)
     (i : Fin ((ofFiniteBijectionFunctor α).obj n).toList.length) :
@@ -866,16 +900,20 @@ and `TauCeti.FiniteBijection`. -/
     (xs : FreeSymMonCat α) :
     (equivFiniteBijectionOfUnique α).functor.obj xs =
       TauCeti.FiniteBijection.mk xs.toList.length := rfl
+
 @[simp] theorem equivFiniteBijectionOfUnique_inverse_obj (α : Type u) [Unique α]
     (n : TauCeti.FiniteBijection) :
     (equivFiniteBijectionOfUnique α).inverse.obj n = mk (List.replicate n.len default) := rfl
 
 instance (α : Type u) [Unique α] : (equivFiniteBijectionOfUnique α).functor.Braided :=
   inferInstanceAs (toFiniteBijectionFunctor α).Braided
+
 instance (α : Type u) [Unique α] : (equivFiniteBijectionOfUnique α).functor.StrictMonoidal :=
   inferInstanceAs (toFiniteBijectionFunctor α).StrictMonoidal
+
 instance (α : Type u) [Unique α] : (equivFiniteBijectionOfUnique α).inverse.Braided :=
   inferInstanceAs (ofFiniteBijectionFunctor α).Braided
+
 instance (α : Type u) [Unique α] : (equivFiniteBijectionOfUnique α).inverse.StrictMonoidal :=
   inferInstanceAs (ofFiniteBijectionFunctor α).StrictMonoidal
 
@@ -883,9 +921,11 @@ private lemma equivInv_map_val (α : Type u) [Unique α] {n m : TauCeti.FiniteBi
     (f : n ⟶ m) (i : Fin ((equivFiniteBijectionOfUnique α).inverse.obj n).toList.length) :
     (((equivFiniteBijectionOfUnique α).inverse.map f).toEquiv i : ℕ) =
       (f.toEquiv ⟨i, Nat.lt_of_lt_of_eq i.isLt List.length_replicate⟩ : ℕ) := rfl
+
 private lemma equivUnit_val (α : Type u) [Unique α] (xs : FreeSymMonCat α)
     (i : Fin xs.toList.length) :
     (((equivFiniteBijectionOfUnique α).toAdjunction.unit.app xs).toEquiv i : ℕ) = i := rfl
+
 private lemma equivCounit_tensor_val (α : Type u) [Unique α] (n m : TauCeti.FiniteBijection)
     (j : Fin (((equivFiniteBijectionOfUnique α).inverse ⋙
         (equivFiniteBijectionOfUnique α).functor).obj n ⊗
@@ -926,17 +966,22 @@ instance (α : Type u) [Unique α] : (equivFiniteBijectionOfUnique α).IsMonoida
 
 @[simp] theorem equivFiniteBijection_functor_obj (xs : FreeSymMonCat PUnit.{1}) :
     equivFiniteBijection.functor.obj xs = TauCeti.FiniteBijection.mk xs.toList.length := rfl
+
 @[simp] theorem equivFiniteBijection_inverse_obj (n : TauCeti.FiniteBijection) :
     equivFiniteBijection.inverse.obj n = mk (List.replicate n.len .unit) := rfl
 
 instance : equivFiniteBijection.functor.Braided :=
   inferInstanceAs (equivFiniteBijectionOfUnique PUnit.{1}).functor.Braided
+
 instance : equivFiniteBijection.functor.StrictMonoidal :=
   inferInstanceAs (equivFiniteBijectionOfUnique PUnit.{1}).functor.StrictMonoidal
+
 instance : equivFiniteBijection.inverse.Braided :=
   inferInstanceAs (equivFiniteBijectionOfUnique PUnit.{1}).inverse.Braided
+
 instance : equivFiniteBijection.inverse.StrictMonoidal :=
   inferInstanceAs (equivFiniteBijectionOfUnique PUnit.{1}).inverse.StrictMonoidal
+
 instance : equivFiniteBijection.IsMonoidal :=
   inferInstanceAs (equivFiniteBijectionOfUnique PUnit.{1}).IsMonoidal
 
@@ -961,12 +1006,16 @@ section Functoriality
 
 @[simp] theorem map_obj {C : Type u₁} {D : Type u₂} (f : C → D) (xs : FreeSymMonCat C) :
     (map f).obj xs = mk (xs.toList.map f) := rfl
+
 theorem map_of {C : Type u₁} {D : Type u₂} (f : C → D) (c : C) :
     (map f).obj (of c) = of (f c) := rfl
+
 theorem map_tensorUnit {C : Type u₁} {D : Type u₂} (f : C → D) :
     (map f).obj (𝟙_ (FreeSymMonCat C)) = 𝟙_ (FreeSymMonCat D) := rfl
+
 theorem map_tensorObj {C : Type u₁} {D : Type u₂} (f : C → D) (xs ys : FreeSymMonCat C) :
     (map f).obj (xs ⊗ ys) = (map f).obj xs ⊗ (map f).obj ys := FreeSymMonCat.ext List.map_append
+
 private lemma map_map_val {C : Type u₁} {D : Type u₂} (f : C → D) {xs ys : FreeSymMonCat C}
     (φ : xs ⟶ ys) (i : Fin ((map f).obj xs).toList.length) :
     (((map f).map φ).toEquiv i : ℕ) =

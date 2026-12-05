@@ -83,7 +83,9 @@ local instance instFactOnePosHomog : Fact ((0 : ℝ) < 1) := ⟨zero_lt_one⟩
 
 private abbrev boxMeas (d : ℕ) : Measure (UnitAddTorus (Fin d)) :=
   UnitAddTorus.periodicBoxMeasure d (1 : ℝ)
+
 private abbrev ZMSub (d : ℕ) := UnitAddTorus.periodicZeroMeanSubspace d (1 : ℝ) 1
+
 private abbrev pGrad (d : ℕ) := UnitAddTorus.periodicGradL2 d (1 : ℝ)
 
 /-! ### 1. Periodic Elliptic Matrices, Lax–Milgram Cell Correctors, and `A_hom` -/

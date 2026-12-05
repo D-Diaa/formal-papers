@@ -175,7 +175,9 @@ example (x : EuclideanSpace ℝ (Fin 3)) :
     (Eventually.of_forall minkowskiMetric3_flat)
 
 private def expFactor3 (x : EuclideanSpace ℝ (Fin 3)) : ℝ := Real.exp (x 0)
+
 private lemma expFactor3_pos (x : EuclideanSpace ℝ (Fin 3)) : 0 < expFactor3 x := Real.exp_pos _
+
 private lemma contMDiff_expFactor3 : ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) 𝓘(ℝ) ∞ expFactor3 :=
   contMDiff_iff_contDiff.2
     (Real.contDiff_exp.comp (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 3) (0 : Fin 3)).contDiff)

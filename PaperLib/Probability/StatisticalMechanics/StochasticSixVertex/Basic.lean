@@ -229,6 +229,7 @@ theorem cs6vEmptyHoriz_def (ω : S6VCoinEnv) :
     cs6vEmptyHoriz ω = cs6vHorizEdge (fun _ ↦ false) (fun _ ↦ false) ω := by rfl
 
 theorem cs6vEmptyVert_zero (ω : S6VCoinEnv) (x : ℕ) : cs6vEmptyVert ω x 0 = false := by rfl
+
 theorem cs6vEmptyHoriz_zero (ω : S6VCoinEnv) (y : ℕ) : cs6vEmptyHoriz ω 0 y = false := by rfl
 
 theorem cs6vEmptyVert_succ (ω : S6VCoinEnv) (x y : ℕ) : cs6vEmptyVert ω x (y + 1) =
@@ -437,8 +438,11 @@ def s6vSeqOrder : ℕ ≃ ℕ × ℕ where
   right_inv := s6vSeqFun_s6vSeqIdx
 
 @[simp, grind =] theorem s6vSeqOrder_zero : s6vSeqOrder 0 = (0, 0) := by rfl
+
 @[simp, grind =] theorem s6vSeqOrder_one : s6vSeqOrder 1 = (1, 0) := by rfl
+
 @[simp, grind =] theorem s6vSeqOrder_two : s6vSeqOrder 2 = (0, 1) := by rfl
+
 theorem s6vSeqOrder_succ (t : ℕ) : s6vSeqOrder (t + 1) = s6vSeqNext (s6vSeqOrder t) := by rfl
 
 theorem s6vSeqOrder_symm_apply (p : ℕ × ℕ) :

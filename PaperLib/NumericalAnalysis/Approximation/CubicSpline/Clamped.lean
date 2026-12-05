@@ -71,12 +71,15 @@ section SystemDef
 /-- Panel spacing `h_k = x (k + 1) - x k` on panel `k : Fin (m + 1)`. -/
 noncomputable def splineStep {m : ℕ} (x : Fin (m + 2) → ℝ) (k : Fin (m + 1)) : ℝ :=
   x k.succ - x k.castSucc
+
 /-- Definitional expansion of `CubicSpline.splineStep`. -/
 theorem splineStep_def {m : ℕ} (x : Fin (m + 2) → ℝ) (k : Fin (m + 1)) :
     splineStep x k = x k.succ - x k.castSucc := by rfl
+
 /-- Every panel step of a strictly increasing knot vector is strictly positive. -/
 theorem splineStep_pos {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) (k : Fin (m + 1)) :
     0 < splineStep x k := by exact sub_pos.mpr (hx k.castSucc_lt_succ)
+
 /-- Every panel step of a strictly increasing knot vector is nonnegative. -/
 theorem splineStep_nonneg {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) (k : Fin (m + 1)) :
     0 ≤ splineStep x k := (splineStep_pos hx k).le
@@ -84,19 +87,24 @@ theorem splineStep_nonneg {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x
 /-- Maximum panel step `max_{0 ≤ k ≤ m} (x (k + 1) - x k)` of a knot vector `x`. -/
 noncomputable def maxSplineStep {m : ℕ} (x : Fin (m + 2) → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun k : Fin (m + 1) ↦ splineStep x k)
+
 /-- Definitional expansion of `CubicSpline.maxSplineStep`. -/
 theorem maxSplineStep_def {m : ℕ} (x : Fin (m + 2) → ℝ) : maxSplineStep x =
     Finset.univ.sup' Finset.univ_nonempty (fun k : Fin (m + 1) ↦ splineStep x k) := by rfl
+
 /-- Every panel step is bounded above by `CubicSpline.maxSplineStep`. -/
 theorem splineStep_le_maxSplineStep {m : ℕ} (x : Fin (m + 2) → ℝ) (k : Fin (m + 1)) :
     splineStep x k ≤ maxSplineStep x := by
   exact Finset.le_sup' (fun j : Fin (m + 1) ↦ splineStep x j) (Finset.mem_univ k)
+
 /-- Upper-bound characterization of `CubicSpline.maxSplineStep`. -/
 @[simp, grind =] theorem maxSplineStep_le_iff {m : ℕ} {x : Fin (m + 2) → ℝ} {c : ℝ} :
     maxSplineStep x ≤ c ↔ ∀ k : Fin (m + 1), splineStep x k ≤ c := by simp [maxSplineStep_def]
+
 /-- Strict positivity of `CubicSpline.maxSplineStep` for strictly increasing knots. -/
 theorem maxSplineStep_pos {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) :
     0 < maxSplineStep x := (splineStep_pos hx 0).trans_le (splineStep_le_maxSplineStep x 0)
+
 /-- Nonnegativity of `CubicSpline.maxSplineStep` for strictly increasing knots. -/
 theorem maxSplineStep_nonneg {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) :
     0 ≤ maxSplineStep x := (maxSplineStep_pos hx).le
@@ -104,6 +112,7 @@ theorem maxSplineStep_nonneg {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMon
 /-- Panel secant slope `(f (k + 1) - f k) / (x (k + 1) - x k)` on panel `k : Fin (m + 1)`. -/
 noncomputable def splineSecant {m : ℕ} (x f : Fin (m + 2) → ℝ) (k : Fin (m + 1)) : ℝ :=
   (f k.succ - f k.castSucc) / splineStep x k
+
 /-- Definitional expansion of `CubicSpline.splineSecant`. -/
 theorem splineSecant_def {m : ℕ} (x f : Fin (m + 2) → ℝ) (k : Fin (m + 1)) :
     splineSecant x f k = (f k.succ - f k.castSucc) / splineStep x k := by rfl
@@ -111,6 +120,7 @@ theorem splineSecant_def {m : ℕ} (x f : Fin (m + 2) → ℝ) (k : Fin (m + 1))
 /-- Subdiagonal spline weight `λ_r = h_{r + 1} / (h_r + h_{r + 1})` at interior knot `r`. -/
 noncomputable def splineLambda {m : ℕ} (x : Fin (m + 2) → ℝ) (r : Fin m) : ℝ :=
   splineStep x r.succ / (splineStep x r.castSucc + splineStep x r.succ)
+
 /-- Definitional expansion of `CubicSpline.splineLambda`. -/
 theorem splineLambda_def {m : ℕ} (x : Fin (m + 2) → ℝ) (r : Fin m) : splineLambda x r =
     splineStep x r.succ / (splineStep x r.castSucc + splineStep x r.succ) := by rfl
@@ -118,36 +128,45 @@ theorem splineLambda_def {m : ℕ} (x : Fin (m + 2) → ℝ) (r : Fin m) : splin
 /-- Superdiagonal spline weight `μ_r = h_r / (h_r + h_{r + 1})` at interior knot `r`. -/
 noncomputable def splineMu {m : ℕ} (x : Fin (m + 2) → ℝ) (r : Fin m) : ℝ :=
   splineStep x r.castSucc / (splineStep x r.castSucc + splineStep x r.succ)
+
 /-- Definitional expansion of `CubicSpline.splineMu`. -/
 theorem splineMu_def {m : ℕ} (x : Fin (m + 2) → ℝ) (r : Fin m) : splineMu x r =
     splineStep x r.castSucc / (splineStep x r.castSucc + splineStep x r.succ) := by rfl
+
 /-- Strict positivity of `CubicSpline.splineLambda` for strictly increasing knots. -/
 theorem splineLambda_pos {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) (r : Fin m) :
     0 < splineLambda x r := by
   exact div_pos (splineStep_pos hx r.succ) (add_pos (splineStep_pos hx r.castSucc)
     (splineStep_pos hx r.succ))
+
 /-- Nonnegativity of `CubicSpline.splineLambda` for strictly increasing knots. -/
 theorem splineLambda_nonneg {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) (r : Fin m) :
     0 ≤ splineLambda x r := (splineLambda_pos hx r).le
+
 /-- Strict positivity of `CubicSpline.splineMu` for strictly increasing knots. -/
 theorem splineMu_pos {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) (r : Fin m) :
     0 < splineMu x r := by
   exact div_pos (splineStep_pos hx r.castSucc) (add_pos (splineStep_pos hx r.castSucc)
     (splineStep_pos hx r.succ))
+
 /-- Nonnegativity of `CubicSpline.splineMu` for strictly increasing knots. -/
 theorem splineMu_nonneg {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) (r : Fin m) :
     0 ≤ splineMu x r := (splineMu_pos hx r).le
+
 /-- Unit-split identity `splineLambda x r + splineMu x r = 1` for strictly increasing knots. -/
 theorem splineLambda_add_splineMu {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) (r : Fin m) :
     splineLambda x r + splineMu x r = 1 := by
   rw [splineLambda_def, splineMu_def, ← add_div, add_comm]
   exact div_self (add_pos (splineStep_pos hx r.castSucc) (splineStep_pos hx r.succ)).ne'
+
 /-- Upper bound `splineLambda x r < 1` for strictly increasing knots. -/
 theorem splineLambda_lt_one {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) (r : Fin m) :
     splineLambda x r < 1 := by linarith [splineLambda_add_splineMu hx r, splineMu_pos hx r]
+
 /-- Upper bound `splineMu x r < 1` for strictly increasing knots. -/
 theorem splineMu_lt_one {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) (r : Fin m) :
     splineMu x r < 1 := by linarith [splineLambda_add_splineMu hx r, splineLambda_pos hx r]
+
 /-- Step-balancing identity `λ_r * h_r = μ_r * h_{r + 1}` at every interior knot `r`. -/
 theorem splineLambda_mul_splineStep_eq {m : ℕ} (x : Fin (m + 2) → ℝ) (r : Fin m) :
     splineLambda x r * splineStep x r.castSucc = splineMu x r * splineStep x r.succ := by
@@ -156,33 +175,40 @@ theorem splineLambda_mul_splineStep_eq {m : ℕ} (x : Fin (m + 2) → ℝ) (r : 
 /-- The `m × m` cubic spline tridiagonal system matrix `A(x) = A(λ, μ)` on interior knots. -/
 noncomputable def splineMatrix {m : ℕ} (x : Fin (m + 2) → ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   kershawMatrix (splineLambda x) (splineMu x)
+
 /-- Definitional expansion of `CubicSpline.splineMatrix`. -/
 theorem splineMatrix_def {m : ℕ} (x : Fin (m + 2) → ℝ) :
     splineMatrix x = kershawMatrix (splineLambda x) (splineMu x) := by rfl
+
 /-- Strict row diagonal dominance of `CubicSpline.splineMatrix` for strictly increasing knots. -/
 theorem isStrictlyRowDiagDominant_splineMatrix {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) :
     (splineMatrix x).IsStrictlyRowDiagDominant := by
   rw [splineMatrix_def]
   exact isStrictlyRowDiagDominant_kershawMatrix (splineLambda_nonneg hx) (splineMu_nonneg hx)
     (splineLambda_add_splineMu hx)
+
 /-- Invertibility (`IsUnit`) of `CubicSpline.splineMatrix` for strictly increasing knots. -/
 theorem isUnit_splineMatrix {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) :
     IsUnit (splineMatrix x) := (isStrictlyRowDiagDominant_splineMatrix hx).isUnit
+
 /-- Nonvanishing determinant of `CubicSpline.splineMatrix` for strictly increasing knots. -/
 theorem det_splineMatrix_ne_zero {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) :
     (splineMatrix x).det ≠ 0 := (isStrictlyRowDiagDominant_splineMatrix hx).det_ne_zero
+
 /-- Varah's `ℓ_∞` inverse bound `‖(splineMatrix x)⁻¹ *ᵥ y‖ ≤ ‖y‖` for strictly increasing knots. -/
 theorem norm_inv_splineMatrix_mulVec_le {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x)
     (y : Fin m → ℝ) : ‖(splineMatrix x)⁻¹ *ᵥ y‖ ≤ ‖y‖ := by
   rw [splineMatrix_def]
   exact norm_inv_kershawMatrix_mulVec_le (splineLambda_nonneg hx) (splineMu_nonneg hx)
     (splineLambda_add_splineMu hx) y
+
 /-- Kershaw's exponential off-diagonal decay bound for `(splineMatrix x)⁻¹`. -/
 theorem abs_inv_splineMatrix_le {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) (i j : Fin m) :
     |(splineMatrix x)⁻¹ i j| ≤ (2 / 3) * (2 : ℝ) ^ (-(((i : ℤ) - (j : ℤ)).natAbs : ℤ)) := by
   rw [splineMatrix_def]
   exact abs_inv_kershawMatrix_le (splineLambda_nonneg hx) (splineMu_nonneg hx)
     (splineLambda_add_splineMu hx) i j
+
 /-- Strict sign alternation of `(splineMatrix x)⁻¹` for strictly increasing knots. -/
 theorem inv_splineMatrix_sign_pos {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x) (i j : Fin m) :
     0 < (-1 : ℝ) ^ ((i : ℤ) - (j : ℤ)) * (splineMatrix x)⁻¹ i j := by
@@ -195,6 +221,7 @@ noncomputable def splineRhs {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : �
   3 * (splineLambda x r * splineSecant x f r.castSucc + splineMu x r * splineSecant x f r.succ) -
     (if r.val = 0 then splineLambda x r * d0 else 0) -
     (if r.val + 1 = m then splineMu x r * dLast else 0)
+
 /-- Definitional expansion of `CubicSpline.splineRhs`. -/
 theorem splineRhs_def {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) (r : Fin m) :
     splineRhs x f d0 dLast r =
@@ -206,9 +233,11 @@ theorem splineRhs_def {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) (r 
 /-- Interior nodal first-derivative vector `A(x)⁻¹ *ᵥ b(x, f, d0, dLast) : Fin m → ℝ`. -/
 noncomputable def splineInteriorDerivs {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) :
     Fin m → ℝ := (splineMatrix x)⁻¹ *ᵥ splineRhs x f d0 dLast
+
 /-- Definitional expansion of `CubicSpline.splineInteriorDerivs`. -/
 theorem splineInteriorDerivs_def {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) :
     splineInteriorDerivs x f d0 dLast = (splineMatrix x)⁻¹ *ᵥ splineRhs x f d0 dLast := by rfl
+
 /-- `splineInteriorDerivs` solves `A(x) *ᵥ u = b(x, f, d0, dLast)` for strictly increasing `x`. -/
 theorem splineMatrix_mulVec_splineInteriorDerivs {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x)
     (f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) :
@@ -221,18 +250,23 @@ theorem splineMatrix_mulVec_splineInteriorDerivs {m : ℕ} {x : Fin (m + 2) → 
 `dLast` and interior entries `splineInteriorDerivs`. -/
 noncomputable def splineDerivs {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) : Fin (m + 2) → ℝ :=
   Fin.cases d0 (Fin.lastCases dLast (splineInteriorDerivs x f d0 dLast))
+
 /-- Definitional expansion of `CubicSpline.splineDerivs`. -/
 theorem splineDerivs_def {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) :
     splineDerivs x f d0 dLast =
       Fin.cases d0 (Fin.lastCases dLast (splineInteriorDerivs x f d0 dLast)) := by rfl
+
 @[simp, grind =] theorem splineDerivs_zero {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) :
     splineDerivs x f d0 dLast 0 = d0 := by simp [splineDerivs]
+
 @[simp, grind =] theorem splineDerivs_last {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) :
     splineDerivs x f d0 dLast (Fin.last (m + 1)) = dLast := by simp [splineDerivs, ← Fin.succ_last]
+
 /-- Interior entry evaluation of `CubicSpline.splineDerivs` at `r.succ.castSucc`. -/
 @[grind =] theorem splineDerivs_interior {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ)
     (r : Fin m) : splineDerivs x f d0 dLast r.succ.castSucc = splineInteriorDerivs x f d0 dLast r :=
   by simp [splineDerivs, Fin.castSucc_succ]
+
 @[simp, grind =] theorem splineDerivs_castSucc_succ {m : ℕ} (x f : Fin (m + 2) → ℝ)
     (d0 dLast : ℝ) (r : Fin m) :
     splineDerivs x f d0 dLast r.castSucc.succ = splineInteriorDerivs x f d0 dLast r := by
@@ -242,9 +276,11 @@ theorem splineDerivs_def {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) 
 values `f`, and boundary first derivatives `d0` and `dLast`. -/
 noncomputable def clampedSpline {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) (t : ℝ) : ℝ :=
   piecewiseHermite x f (splineDerivs x f d0 dLast) t
+
 /-- Definitional expansion of `CubicSpline.clampedSpline`. -/
 theorem clampedSpline_def {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) :
     clampedSpline x f d0 dLast = piecewiseHermite x f (splineDerivs x f d0 dLast) := by rfl
+
 /-- Pointwise definitional expansion of `CubicSpline.clampedSpline`. -/
 theorem clampedSpline_apply {m : ℕ} (x f : Fin (m + 2) → ℝ) (d0 dLast t : ℝ) :
     clampedSpline x f d0 dLast t = piecewiseHermite x f (splineDerivs x f d0 dLast) t := by rfl
@@ -299,6 +335,7 @@ theorem clampedSpline_eq_eval_panelHermitePoly {m : ℕ} {x : Fin (m + 2) → �
     (ht : t ∈ Set.Icc (x k.castSucc) (x k.succ)) :
     clampedSpline x f d0 dLast t = (panelHermitePoly x f (splineDerivs x f d0 dLast) k).eval t := by
   exact piecewiseHermite_eq_eval_panelHermitePoly hx k ht
+
 /-- Global `C^2(ℝ)` regularity of `CubicSpline.clampedSpline` for strictly increasing knots `x`. -/
 theorem contDiff_two_clampedSpline {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x)
     (f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) : ContDiff ℝ 2 (clampedSpline x f d0 dLast) := by
@@ -312,24 +349,29 @@ theorem contDiff_two_clampedSpline {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : Str
       splineMu x r * splineDerivs x f d0 dLast r.succ.succ =
     3 * (splineLambda x r * splineSecant x f r.castSucc + splineMu x r * splineSecant x f r.succ)
   rw [splineDerivs_interior]; linarith
+
 /-- Knot value interpolation: `clampedSpline x f d0 dLast (x i) = f i` at every knot `x i`. -/
 theorem clampedSpline_apply_knot {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x)
     (f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) (i : Fin (m + 2)) :
     clampedSpline x f d0 dLast (x i) = f i := by exact piecewiseHermite_apply_knot hx i
+
 /-- Knot derivative evaluation at every knot `x i`. -/
 theorem deriv_clampedSpline_apply_knot {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x)
     (f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) (i : Fin (m + 2)) :
     deriv (clampedSpline x f d0 dLast) (x i) = splineDerivs x f d0 dLast i := by
   exact deriv_piecewiseHermite_apply_knot hx i
+
 /-- Left boundary derivative condition `deriv (clampedSpline x f d0 dLast) (x 0) = d0`. -/
 @[simp, grind =] theorem deriv_clampedSpline_zero {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x)
     (f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) : deriv (clampedSpline x f d0 dLast) (x 0) = d0 := by
   rw [deriv_clampedSpline_apply_knot hx, splineDerivs_zero]
+
 /-- Right boundary derivative condition at `Fin.last (m + 1)`. -/
 @[simp, grind =] theorem deriv_clampedSpline_last {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x)
     (f : Fin (m + 2) → ℝ) (d0 dLast : ℝ) :
     deriv (clampedSpline x f d0 dLast) (x (Fin.last (m + 1))) = dLast := by
   rw [deriv_clampedSpline_apply_knot hx, splineDerivs_last]
+
 /-- Combined existence and interpolation package for `CubicSpline.clampedSpline`: global `C^2(ℝ)`
 regularity, nodal value interpolation, and left/right endpoint derivative matching. -/
 theorem clampedSpline_interpolates {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x)
@@ -366,6 +408,7 @@ theorem eq_splineDerivs_of_contDiffOn_two {m : ℕ} {x f dtilde : Fin (m + 2) �
   refine ext_fin_two_endpoints (hd0.trans (splineDerivs_zero x f d0 dLast).symm)
     (hdLast.trans (splineDerivs_last x f d0 dLast).symm) fun r ↦ ?_
   rw [splineDerivs_interior]; exact congr_fun hint r
+
 /-- Uniqueness of the `C^2` cubic spline curve on `[x 0, x (Fin.last (m + 1))]`. -/
 theorem piecewiseHermite_eq_clampedSpline_of_contDiffOn_two {m : ℕ} {x f dtilde : Fin (m + 2) → ℝ}
     {d0 dLast : ℝ} (hx : StrictMono x) (hd0 : dtilde 0 = d0)
@@ -373,6 +416,7 @@ theorem piecewiseHermite_eq_clampedSpline_of_contDiffOn_two {m : ℕ} {x f dtild
     (hS : ContDiffOn ℝ 2 (piecewiseHermite x f dtilde) (Set.Icc (x 0) (x (Fin.last (m + 1))))) :
     piecewiseHermite x f dtilde = clampedSpline x f d0 dLast := by
   rw [eq_splineDerivs_of_contDiffOn_two hx hd0 hdLast hS, clampedSpline_def]
+
 /-- Unique existence of the nodal derivative vector producing a `C^2` piecewise cubic Hermite
 interpolant on `[x 0, x (Fin.last (m + 1))]` with prescribed endpoint derivatives `d0, dLast`. -/
 theorem existsUnique_splineDerivs_contDiffOn_two {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x)
@@ -391,6 +435,7 @@ section BoundaryPerturbation
 
 private lemma two_zpow_add_one (z : ℤ) : (2 : ℝ) ^ (1 + z) = 2 * (2 : ℝ) ^ z := by
   rw [zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_one]
+
 private lemma two_zpow_add_two (z : ℤ) : (2 : ℝ) ^ (2 + z) = 4 * (2 : ℝ) ^ z := by
   rw [zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0)]; norm_num
 
@@ -535,6 +580,7 @@ theorem abs_clampedSpline_sub_le {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : Stric
   rw [clampedSpline_eq_eval_panelHermitePoly hx f d0' dLast' k ht, panelHermitePoly_def]
   exact (abs_clampedSpline_sub_hermitePoly_le hx f d0 dLast _ _ ((8 / 3) * B) k hL hR ht).trans_eq
     (by ring)
+
 /-- Sharp weighted interior-panel exponential distance bound (constant `2 / 3`) on any interior
 panel `1 ≤ k ≤ m - 1` (for `2 ≤ m`). -/
 theorem abs_clampedSpline_sub_le_interior {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x)
@@ -573,6 +619,7 @@ theorem abs_clampedSpline_sub_le_interior {m : ℕ} {x : Fin (m + 2) → ℝ} (h
   rw [clampedSpline_eq_eval_panelHermitePoly hx f d0' dLast' k ht, panelHermitePoly_def]
   exact (abs_clampedSpline_sub_hermitePoly_le hx f d0 dLast _ _ ((8 / 3) * W) k hL hR ht).trans_eq
     (by ring)
+
 /-- Relaxed weighted interior-panel exponential distance bound (constant `8`) on any interior panel
 `1 ≤ k ≤ m - 1` (for `2 ≤ m`). -/
 theorem abs_clampedSpline_sub_le_eight_interior {m : ℕ} {x : Fin (m + 2) → ℝ} (hx : StrictMono x)
@@ -684,6 +731,7 @@ private lemma abs_peano_cubic_sub_le {a b u v L : ℝ} (hua : a ≤ u) (huv : u 
     have hle := hmono (left_mem_Icc.mpr huv.le) (right_mem_Icc.mpr huv.le) huv.le
     dsimp only at hle; linarith
   rw [abs_le]; exact ⟨by linarith [hstep (-1) (by norm_num)], by linarith [hstep 1 (by norm_num)]⟩
+
 private lemma abs_panel_peano_left_le {a b u v L : ℝ} (hua : a ≤ u) (huv : u < v) (hvb : v ≤ b)
     {f : ℝ → ℝ} (hf : ContDiffOn ℝ 4 f (Set.Icc a b))
     (hL : ∀ t ∈ Set.Icc a b, |iteratedDerivWithin 4 f (Set.Icc a b) t| ≤ L) :
@@ -703,6 +751,7 @@ private lemma abs_panel_peano_left_le {a b u v L : ℝ} (hua : a ≤ u) (huv : u
   rw [abs_mul, abs_of_pos (by linarith : 0 < 2 * h)] at hpeano
   linarith [(le_div_iff₀' (by linarith : 0 < 2 * h)).mpr hpeano,
     show L * (h ^ 4 / 12) / (2 * h) = L / 24 * h ^ 3 by field_simp [hh.ne']; ring]
+
 private lemma abs_panel_peano_right_le {a b u v L : ℝ} (hua : a ≤ u) (huv : u < v) (hvb : v ≤ b)
     {f : ℝ → ℝ} (hf : ContDiffOn ℝ 4 f (Set.Icc a b))
     (hL : ∀ t ∈ Set.Icc a b, |iteratedDerivWithin 4 f (Set.Icc a b) t| ≤ L) :
@@ -722,6 +771,7 @@ private lemma abs_panel_peano_right_le {a b u v L : ℝ} (hua : a ≤ u) (huv : 
   rw [abs_neg, abs_mul, abs_of_pos (by linarith : 0 < 2 * h)] at hpeano
   linarith [(le_div_iff₀' (by linarith : 0 < 2 * h)).mpr hpeano,
     show L * (h ^ 4 / 12) / (2 * h) = L / 24 * h ^ 3 by field_simp [hh.ne']; ring]
+
 private lemma iteratedDerivWithin_subinterval_eq {a b u v : ℝ} (hua : a ≤ u) (huv : u < v)
     (hvb : v ≤ b) {f : ℝ → ℝ} (hf : ContDiffOn ℝ 4 f (Set.Icc a b)) :
     ∀ (n : ℕ), n ≤ 4 → ∀ s ∈ Set.Icc u v,
@@ -883,6 +933,7 @@ theorem splineDerivs_eq_of_natDegree_le_three {m : ℕ} {x : Fin (m + 2) → ℝ
       (hermitePoly_of_natDegree_le_three (hx k.castSucc_lt_succ).ne hQ)
   exact (contDiffOn_two_piecewiseHermite_iff_second_deriv_eq hx).mpr fun r ↦ by
     rw [hpanel r.castSucc, hpanel r.succ]
+
 /-- Exact global cubic reproduction: for any polynomial `Q : ℝ[X]` of degree at most `3`, the
 clamped cubic spline interpolating `Q` and its endpoint derivatives equals `Q.eval` everywhere on
 `ℝ`. -/
@@ -893,6 +944,7 @@ theorem clampedSpline_eq_eval_of_natDegree_le_three {m : ℕ} {x : Fin (m + 2) �
   rw [clampedSpline_apply, splineDerivs_eq_of_natDegree_le_three hx hQ]
   exact piecewiseHermite_eq_of_panelHermitePoly_eq (fun k ↦ (panelHermitePoly_def ..).trans
     (hermitePoly_of_natDegree_le_three (hx k.castSucc_lt_succ).ne hQ)) t
+
 /-- Exact global cubic reproduction for any function `f` coinciding on
 `[x 0, x (Fin.last (m + 1))]` with a polynomial `Q : ℝ[X]` of degree at most `3`. -/
 theorem clampedSpline_eq_eval_of_eqOn_natDegree_le_three {m : ℕ} {x : Fin (m + 2) → ℝ}

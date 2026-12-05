@@ -316,44 +316,64 @@ theorem btReg_ge (s : ℕ) (k : Fin 21) : s ≤ (btReg s k).1 :=
 
 /-- Constant register `0` (`btReg s 0`). -/
 abbrev btZ (s : ℕ) := btReg s 0
+
 /-- Constant register `1` (`btReg s 1`). -/
 abbrev btOne (s : ℕ) := btReg s 1
+
 /-- Constant register `2` (`btReg s 2`). -/
 abbrev btTwo (s : ℕ) := btReg s 2
+
 /-- Saved original input length `L₀` (`btReg s 3`). -/
 abbrev btL0 (s : ℕ) := btReg s 3
+
 /-- Vector length `n` (`btReg s 4`). -/
 abbrev btN (s : ℕ) := btReg s 4
+
 /-- Domain bound `d` (`btReg s 5`). -/
 abbrev btD (s : ℕ) := btReg s 5
+
 /-- Clear bound / inner loop flag (`btReg s 6`). -/
 abbrev btFlag1 (s : ℕ) := btReg s 6
+
 /-- Clear bound / outer loop flag (`btReg s 7`). -/
 abbrev btFlag2 (s : ℕ) := btReg s 7
+
 /-- Prefix query length (`btReg s 8`). -/
 abbrev btQueryLen (s : ℕ) := btReg s 8
+
 /-- Extension subroutine clear bound (`btReg s 9`). -/
 abbrev btClearExt (s : ℕ) := btReg s 9
+
 /-- Extension subroutine Boolean answer (`btReg s 10`). -/
 abbrev btAns (s : ℕ) := btReg s 10
+
 /-- Current prefix depth `ℓ` (`btReg s 11`). -/
 abbrev btLvl (s : ℕ) := btReg s 11
+
 /-- Current candidate value `c` (`btReg s 12`). -/
 abbrev btCand (s : ℕ) := btReg s 12
+
 /-- Stepper continuation flag (`btReg s 13`). -/
 abbrev btCont (s : ℕ) := btReg s 13
+
 /-- Contiguous output slice base address (`btReg s 14`). -/
 abbrev btOutPtr (s : ℕ) := btReg s 14
+
 /-- Contiguous output slice word length (`btReg s 15`). -/
 abbrev btOutLen (s : ℕ) := btReg s 15
+
 /-- Loop counter scratch (`btReg s 16`). -/
 abbrev btIdx (s : ℕ) := btReg s 16
+
 /-- Write-pointer scratch (`btReg s 17`). -/
 abbrev btPtr (s : ℕ) := btReg s 17
+
 /-- Value scratch (`btReg s 18`). -/
 abbrev btVal (s : ℕ) := btReg s 18
+
 /-- Remainder/address scratch (`btReg s 19`). -/
 abbrev btRem (s : ℕ) := btReg s 19
+
 /-- Address scratch (`btReg s 20`). -/
 abbrev btScr (s : ℕ) := btReg s 20
 

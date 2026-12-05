@@ -66,9 +66,12 @@ def princeAdj (k : ℕ) (u v : ℤ × ℤ) : Prop :=
 lemma leaperAdj_def (a b : ℕ) (u v : ℤ × ℤ) :
     leaperAdj a b u v ↔ u ≠ v ∧ ((|u.1 - v.1| = (a : ℤ) ∧ |u.2 - v.2| = (b : ℤ)) ∨
       (|u.1 - v.1| = (b : ℤ) ∧ |u.2 - v.2| = (a : ℤ))) := by rfl
+
 lemma knightAdj_def (u v : ℤ × ℤ) : knightAdj u v ↔ leaperAdj 1 2 u v := by rfl
+
 lemma genKnightAdj_def (k : ℕ) (u v : ℤ × ℤ) :
     genKnightAdj k u v ↔ 1 ≤ k ∧ leaperAdj 1 (k - 1) u v := by rfl
+
 lemma princeAdj_def (k : ℕ) (u v : ℤ × ℤ) :
     princeAdj k u v ↔ u ≠ v ∧ |u.1 - v.1| + |u.2 - v.2| = (k : ℤ) := by rfl
 
@@ -87,13 +90,16 @@ lemma knightAdj_iff {u v : ℤ × ℤ} :
 
 @[simp] lemma genKnightAdj_zero (u v : ℤ × ℤ) : ¬ genKnightAdj 0 u v := by
   rw [genKnightAdj_def]; omega
+
 @[simp] lemma princeAdj_zero (u v : ℤ × ℤ) : ¬ princeAdj 0 u v := by
   rw [princeAdj_def]; rintro ⟨hne, h⟩
   have ha := abs_nonneg (u.1 - v.1); have hb := abs_nonneg (u.2 - v.2)
   exact hne (Prod.ext (sub_eq_zero.mp (abs_eq_zero.mp (by omega)))
     (sub_eq_zero.mp (abs_eq_zero.mp (by omega))))
+
 lemma leaperAdj_swap_step {a b : ℕ} {u v : ℤ × ℤ} : leaperAdj a b u v ↔ leaperAdj b a u v := by
   rw [leaperAdj_def, leaperAdj_def, or_comm]
+
 lemma genKnightAdj_three_iff {u v : ℤ × ℤ} : genKnightAdj 3 u v ↔ knightAdj u v := by
   rw [genKnightAdj_def, knightAdj_def]; simp
 
@@ -120,22 +126,28 @@ lemma princeAdj_one_iff_genKnightAdj_one {u v : ℤ × ℤ} :
 /-- Decidability of `Combinatorics.Chessboard.leaperAdj`. -/
 instance instDecidableRelLeaperAdj (a b : ℕ) : DecidableRel (leaperAdj a b) :=
   fun u v ↦ decidable_of_iff _ (leaperAdj_def a b u v).symm
+
 /-- Decidability of `Combinatorics.Chessboard.knightAdj`. -/
 instance instDecidableRelKnightAdj : DecidableRel knightAdj :=
   fun u v ↦ decidable_of_iff _ (knightAdj_def u v).symm
+
 /-- Decidability of `Combinatorics.Chessboard.genKnightAdj`. -/
 instance instDecidableRelGenKnightAdj (k : ℕ) : DecidableRel (genKnightAdj k) :=
   fun u v ↦ decidable_of_iff _ (genKnightAdj_def k u v).symm
+
 /-- Decidability of `Combinatorics.Chessboard.princeAdj`. -/
 instance instDecidableRelPrinceAdj (k : ℕ) : DecidableRel (princeAdj k) :=
   fun u v ↦ decidable_of_iff _ (princeAdj_def k u v).symm
 
 @[simp] lemma leaperAdj_irrefl (a b : ℕ) (u : ℤ × ℤ) : ¬ leaperAdj a b u u := by
   rw [leaperAdj_def]; exact fun h ↦ h.1 rfl
+
 @[simp] lemma knightAdj_irrefl (u : ℤ × ℤ) : ¬ knightAdj u u := by
   rw [knightAdj_def]; exact leaperAdj_irrefl 1 2 u
+
 @[simp] lemma genKnightAdj_irrefl (k : ℕ) (u : ℤ × ℤ) : ¬ genKnightAdj k u u := by
   rw [genKnightAdj_def]; exact fun h ↦ leaperAdj_irrefl 1 (k - 1) u h.2
+
 @[simp] lemma princeAdj_irrefl (k : ℕ) (u : ℤ × ℤ) : ¬ princeAdj k u u := by
   rw [princeAdj_def]; exact fun h ↦ h.1 rfl
 
@@ -143,20 +155,26 @@ lemma leaperAdj_symm {a b : ℕ} {u v : ℤ × ℤ} : leaperAdj a b u v → leap
   rw [leaperAdj_def, leaperAdj_def]; rintro ⟨hne, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩
   · exact ⟨hne.symm, Or.inl ⟨by rwa [abs_sub_comm], by rwa [abs_sub_comm]⟩⟩
   · exact ⟨hne.symm, Or.inr ⟨by rwa [abs_sub_comm], by rwa [abs_sub_comm]⟩⟩
+
 lemma knightAdj_symm {u v : ℤ × ℤ} : knightAdj u v → knightAdj v u := by
   rw [knightAdj_def, knightAdj_def]; exact leaperAdj_symm
+
 lemma genKnightAdj_symm {k : ℕ} {u v : ℤ × ℤ} : genKnightAdj k u v → genKnightAdj k v u := by
   rw [genKnightAdj_def, genKnightAdj_def]; exact And.imp_right leaperAdj_symm
+
 lemma princeAdj_symm {k : ℕ} {u v : ℤ × ℤ} : princeAdj k u v → princeAdj k v u := by
   rw [princeAdj_def, princeAdj_def]; rintro ⟨hne, h⟩
   exact ⟨hne.symm, by rwa [abs_sub_comm u.1, abs_sub_comm u.2] at h⟩
 
 lemma leaperAdj_comm {a b : ℕ} {u v : ℤ × ℤ} : leaperAdj a b u v ↔ leaperAdj a b v u :=
   ⟨leaperAdj_symm, leaperAdj_symm⟩
+
 lemma knightAdj_comm {u v : ℤ × ℤ} : knightAdj u v ↔ knightAdj v u :=
   ⟨knightAdj_symm, knightAdj_symm⟩
+
 lemma genKnightAdj_comm {k : ℕ} {u v : ℤ × ℤ} : genKnightAdj k u v ↔ genKnightAdj k v u :=
   ⟨genKnightAdj_symm, genKnightAdj_symm⟩
+
 lemma princeAdj_comm {k : ℕ} {u v : ℤ × ℤ} : princeAdj k u v ↔ princeAdj k v u :=
   ⟨princeAdj_symm, princeAdj_symm⟩
 
@@ -184,32 +202,41 @@ def princeGraph (k : ℕ) (B : Set (ℤ × ℤ)) : SimpleGraph B where
 lemma leaperGraph_def (a b : ℕ) (B : Set (ℤ × ℤ)) : leaperGraph a b B =
     { Adj := fun u v ↦ leaperAdj a b u.1 v.1, symm := ⟨fun _ _ h ↦ leaperAdj_symm h⟩,
       loopless := ⟨fun _ h ↦ leaperAdj_irrefl a b _ h⟩ } := by rfl
+
 lemma knightGraph_def (B : Set (ℤ × ℤ)) : knightGraph B = leaperGraph 1 2 B := by rfl
+
 lemma genKnightGraph_def (k : ℕ) (B : Set (ℤ × ℤ)) : genKnightGraph k B =
     { Adj := fun u v ↦ genKnightAdj k u.1 v.1, symm := ⟨fun _ _ h ↦ genKnightAdj_symm h⟩,
       loopless := ⟨fun _ h ↦ genKnightAdj_irrefl k _ h⟩ } := by rfl
+
 lemma princeGraph_def (k : ℕ) (B : Set (ℤ × ℤ)) : princeGraph k B =
     { Adj := fun u v ↦ princeAdj k u.1 v.1, symm := ⟨fun _ _ h ↦ princeAdj_symm h⟩,
       loopless := ⟨fun _ h ↦ princeAdj_irrefl k _ h⟩ } := by rfl
 
 @[simp, grind =] lemma leaperGraph_adj {a b : ℕ} {B : Set (ℤ × ℤ)} {u v : B} :
     (leaperGraph a b B).Adj u v ↔ leaperAdj a b u.1 v.1 := by rfl
+
 @[simp, grind =] lemma knightGraph_adj {B : Set (ℤ × ℤ)} {u v : B} :
     (knightGraph B).Adj u v ↔ knightAdj u.1 v.1 := by rfl
+
 @[simp, grind =] lemma genKnightGraph_adj {k : ℕ} {B : Set (ℤ × ℤ)} {u v : B} :
     (genKnightGraph k B).Adj u v ↔ genKnightAdj k u.1 v.1 := by rfl
+
 @[simp, grind =] lemma princeGraph_adj {k : ℕ} {B : Set (ℤ × ℤ)} {u v : B} :
     (princeGraph k B).Adj u v ↔ princeAdj k u.1 v.1 := by rfl
 
 /-- Decidability of adjacency in `Combinatorics.Chessboard.leaperGraph`. -/
 instance instDecidableRelLeaperGraphAdj (a b : ℕ) (B : Set (ℤ × ℤ)) :
     DecidableRel (leaperGraph a b B).Adj := fun _ _ ↦ decidable_of_iff _ leaperGraph_adj.symm
+
 /-- Decidability of adjacency in `Combinatorics.Chessboard.knightGraph`. -/
 instance instDecidableRelKnightGraphAdj (B : Set (ℤ × ℤ)) : DecidableRel (knightGraph B).Adj :=
   fun _ _ ↦ decidable_of_iff _ knightGraph_adj.symm
+
 /-- Decidability of adjacency in `Combinatorics.Chessboard.genKnightGraph`. -/
 instance instDecidableRelGenKnightGraphAdj (k : ℕ) (B : Set (ℤ × ℤ)) :
     DecidableRel (genKnightGraph k B).Adj := fun _ _ ↦ decidable_of_iff _ genKnightGraph_adj.symm
+
 /-- Decidability of adjacency in `Combinatorics.Chessboard.princeGraph`. -/
 instance instDecidableRelPrinceGraphAdj (k : ℕ) (B : Set (ℤ × ℤ)) :
     DecidableRel (princeGraph k B).Adj := fun _ _ ↦ decidable_of_iff _ princeGraph_adj.symm
@@ -217,7 +244,9 @@ instance instDecidableRelPrinceGraphAdj (k : ℕ) (B : Set (ℤ × ℤ)) :
 lemma leaperGraph_swap_step (a b : ℕ) (B : Set (ℤ × ℤ)) :
     leaperGraph a b B = leaperGraph b a B := by
   ext; simp only [leaperGraph_adj]; exact leaperAdj_swap_step
+
 @[simp] lemma genKnightGraph_zero (B : Set (ℤ × ℤ)) : genKnightGraph 0 B = ⊥ := by ext; simp
+
 @[simp] lemma princeGraph_zero (B : Set (ℤ × ℤ)) : princeGraph 0 B = ⊥ := by ext; simp
 
 end AdjacenciesAndGraphs
@@ -298,8 +327,10 @@ def princeGraphOneIsoRectGrid (m n : ℕ) :
 
 lemma princeGraphOneIsoRectGrid_def (m n : ℕ) :
     (princeGraphOneIsoRectGrid m n).toEquiv = rectBoardEquivFin m n := by rfl
+
 @[simp, grind =] lemma princeGraphOneIsoRectGrid_apply {m n : ℕ} (u : rectBoard m n) :
     princeGraphOneIsoRectGrid m n u = rectBoardEquivFin m n u := by rfl
+
 @[simp, grind =] lemma princeGraphOneIsoRectGrid_symm_apply {m n : ℕ} (w : Fin m × Fin n) :
     ((princeGraphOneIsoRectGrid m n).symm w : ℤ × ℤ) = ((w.1 : ℤ) + 1, (w.2 : ℤ) + 1) := by rfl
 
@@ -337,6 +368,7 @@ def princeGraphTranslateIso (k : ℕ) (B : Set (ℤ × ℤ)) (u v : ℤ) :
 
 @[simp, grind =] lemma princeGraphTranslateIso_apply (k : ℕ) (B : Set (ℤ × ℤ)) (u v : ℤ)
     (w : B) : (princeGraphTranslateIso k B u v w : ℤ × ℤ) = (u + w.1.1, v + w.1.2) := by rfl
+
 @[simp, grind =] lemma princeGraphTranslateIso_symm_apply (k : ℕ) (B : Set (ℤ × ℤ)) (u v : ℤ)
     (z : ↑((u, v) +ᵥ B)) :
     ((princeGraphTranslateIso k B u v).symm z : ℤ × ℤ) = (z.1.1 - u, z.1.2 - v) := by rfl
@@ -352,6 +384,7 @@ def princeGraphSwapIso (k : ℕ) (B : Set (ℤ × ℤ)) :
 
 @[simp, grind =] lemma princeGraphSwapIso_apply (k : ℕ) (B : Set (ℤ × ℤ)) (w : B) :
     (princeGraphSwapIso k B w : ℤ × ℤ) = Prod.swap w.1 := by rfl
+
 @[simp, grind =] lemma princeGraphSwapIso_symm_apply (k : ℕ) (B : Set (ℤ × ℤ))
     (z : ↑(Prod.swap '' B)) : ((princeGraphSwapIso k B).symm z : ℤ × ℤ) = Prod.swap z.1 := by rfl
 
@@ -365,6 +398,7 @@ def princeGraphNegIso (k : ℕ) (B : Set (ℤ × ℤ)) : princeGraph k B ≃g pr
 
 @[simp, grind =] lemma princeGraphNegIso_apply (k : ℕ) (B : Set (ℤ × ℤ)) (w : B) :
     (princeGraphNegIso k B w : ℤ × ℤ) = -w.1 := by rfl
+
 @[simp, grind =] lemma princeGraphNegIso_symm_apply (k : ℕ) (B : Set (ℤ × ℤ)) (z : ↑(-B)) :
     ((princeGraphNegIso k B).symm z : ℤ × ℤ) = -z.1 := by rfl
 
@@ -381,6 +415,7 @@ def leaperGraphTranslateIso (a b : ℕ) (B : Set (ℤ × ℤ)) (u v : ℤ) :
 
 @[simp, grind =] lemma leaperGraphTranslateIso_apply (a b : ℕ) (B : Set (ℤ × ℤ)) (u v : ℤ)
     (w : B) : (leaperGraphTranslateIso a b B u v w : ℤ × ℤ) = (u + w.1.1, v + w.1.2) := by rfl
+
 @[simp, grind =] lemma leaperGraphTranslateIso_symm_apply (a b : ℕ) (B : Set (ℤ × ℤ)) (u v : ℤ)
     (z : ↑((u, v) +ᵥ B)) :
     ((leaperGraphTranslateIso a b B u v).symm z : ℤ × ℤ) = (z.1.1 - u, z.1.2 - v) := by rfl
@@ -396,6 +431,7 @@ def leaperGraphSwapIso (a b : ℕ) (B : Set (ℤ × ℤ)) :
 
 @[simp, grind =] lemma leaperGraphSwapIso_apply (a b : ℕ) (B : Set (ℤ × ℤ)) (w : B) :
     (leaperGraphSwapIso a b B w : ℤ × ℤ) = Prod.swap w.1 := by rfl
+
 @[simp, grind =] lemma leaperGraphSwapIso_symm_apply (a b : ℕ) (B : Set (ℤ × ℤ))
     (z : ↑(Prod.swap '' B)) :
     ((leaperGraphSwapIso a b B).symm z : ℤ × ℤ) = Prod.swap z.1 := by rfl
@@ -411,6 +447,7 @@ def leaperGraphNegIso (a b : ℕ) (B : Set (ℤ × ℤ)) :
 
 @[simp, grind =] lemma leaperGraphNegIso_apply (a b : ℕ) (B : Set (ℤ × ℤ)) (w : B) :
     (leaperGraphNegIso a b B w : ℤ × ℤ) = -w.1 := by rfl
+
 @[simp, grind =] lemma leaperGraphNegIso_symm_apply (a b : ℕ) (B : Set (ℤ × ℤ)) (z : ↑(-B)) :
     ((leaperGraphNegIso a b B).symm z : ℤ × ℤ) = -z.1 := by rfl
 
@@ -425,16 +462,21 @@ def boardParity (u : ℤ × ℤ) : Fin 2 := ⟨((u.1 + u.2) % 2).toNat, by omega
 
 lemma boardParity_def (u : ℤ × ℤ) :
     boardParity u = ⟨((u.1 + u.2) % 2).toNat, by omega⟩ := by rfl
+
 @[simp, grind =] lemma val_boardParity (u : ℤ × ℤ) :
     (boardParity u : ℕ) = ((u.1 + u.2) % 2).toNat := by rfl
+
 lemma boardParity_eq_iff (u v : ℤ × ℤ) :
     boardParity u = boardParity v ↔ (u.1 + u.2) % 2 = (v.1 + v.2) % 2 := by
   rw [Fin.ext_iff, val_boardParity, val_boardParity]; omega
+
 lemma boardParity_ne_iff (u v : ℤ × ℤ) :
     boardParity u ≠ boardParity v ↔ (u.1 + u.2) % 2 ≠ (v.1 + v.2) % 2 :=
   not_congr (boardParity_eq_iff u v)
+
 @[simp, grind =] lemma boardParity_swap (u : ℤ × ℤ) : boardParity u.swap = boardParity u := by
   rw [boardParity_eq_iff, Prod.fst_swap, Prod.snd_swap, add_comm]
+
 @[simp, grind =] lemma boardParity_neg (u : ℤ × ℤ) : boardParity (-u) = boardParity u := by
   rw [boardParity_eq_iff, Prod.fst_neg, Prod.snd_neg]; omega
 
@@ -458,6 +500,7 @@ def princeGraphColoring {k : ℕ} (hk : Odd k) (B : Set (ℤ × ℤ)) :
 lemma princeGraphColoring_def {k : ℕ} (hk : Odd k) (B : Set (ℤ × ℤ)) :
     princeGraphColoring hk B = SimpleGraph.Coloring.mk (fun u ↦ boardParity u.1)
       (fun h ↦ boardParity_ne_of_princeAdj_odd hk (princeGraph_adj.mp h)) := by rfl
+
 @[simp, grind =] lemma princeGraphColoring_apply {k : ℕ} (hk : Odd k) {B : Set (ℤ × ℤ)} (u : B) :
     princeGraphColoring hk B u = boardParity u.1 := by rfl
 

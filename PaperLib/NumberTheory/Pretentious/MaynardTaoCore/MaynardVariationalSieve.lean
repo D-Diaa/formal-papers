@@ -102,46 +102,60 @@ theorem volume_real_coordinateSimplex_fin (k : ℕ) :
 /-- The $k$-dimensional Maynard denominator integral $I_k(F) = \int_{\Delta_k} F(u)^2\,du$. -/
 noncomputable def maynardIntegralI (k : ℕ) (F : (Fin k → ℝ) → ℝ) : ℝ :=
   ∫ u in TauCeti.coordinateSimplex (Fin k), (F u) ^ 2
+
 theorem maynardIntegralI_def (k : ℕ) (F : (Fin k → ℝ) → ℝ) :
     maynardIntegralI k F = ∫ u in TauCeti.coordinateSimplex (Fin k), (F u) ^ 2 := by rfl
+
 /-- The $j$-th Maynard numerator integral $J_j(F)$. -/
 noncomputable def maynardIntegralJ {d : ℕ} (j : Fin (d + 1)) (F : (Fin (d + 1) → ℝ) → ℝ) : ℝ :=
   ∫ v in TauCeti.coordinateSimplex (Fin d),
     (∫ t in (0 : ℝ)..(1 - ∑ i, v i), F (j.insertNth t v)) ^ 2
+
 theorem maynardIntegralJ_def {d : ℕ} (j : Fin (d + 1)) (F : (Fin (d + 1) → ℝ) → ℝ) :
     maynardIntegralJ j F =
       ∫ v in TauCeti.coordinateSimplex (Fin d),
         (∫ t in (0 : ℝ)..(1 - ∑ i, v i), F (j.insertNth t v)) ^ 2 := by rfl
+
 /-- The Maynard variational ratio $M_{d+1}(F) = (\sum_j J_j(F)) / I_{d+1}(F)$. -/
 noncomputable def maynardRatio {d : ℕ} (F : (Fin (d + 1) → ℝ) → ℝ) : ℝ :=
   (∑ j : Fin (d + 1), maynardIntegralJ j F) / maynardIntegralI (d + 1) F
+
 theorem maynardRatio_def {d : ℕ} (F : (Fin (d + 1) → ℝ) → ℝ) :
     maynardRatio F = (∑ j : Fin (d + 1), maynardIntegralJ j F) / maynardIntegralI (d + 1) F := by
   rfl
+
 theorem maynardIntegralI_nonneg (k : ℕ) (F : (Fin k → ℝ) → ℝ) : 0 ≤ maynardIntegralI k F :=
   setIntegral_nonneg (TauCeti.isClosed_coordinateSimplex (Fin k)).measurableSet
     fun _ _ ↦ sq_nonneg _
+
 theorem maynardIntegralJ_nonneg {d : ℕ} (j : Fin (d + 1)) (F : (Fin (d + 1) → ℝ) → ℝ) :
     0 ≤ maynardIntegralJ j F :=
   setIntegral_nonneg (TauCeti.isClosed_coordinateSimplex (Fin d)).measurableSet
     fun _ _ ↦ sq_nonneg _
+
 theorem maynardRatio_nonneg {d : ℕ} (F : (Fin (d + 1) → ℝ) → ℝ) : 0 ≤ maynardRatio F :=
   div_nonneg (Finset.sum_nonneg fun j _ ↦ maynardIntegralJ_nonneg j F)
     (maynardIntegralI_nonneg (d + 1) F)
+
 @[simp] theorem maynardIntegralI_zero (k : ℕ) : maynardIntegralI k (fun _ ↦ 0) = 0 := by
   simp [maynardIntegralI_def]
+
 @[simp] theorem maynardIntegralJ_zero {d : ℕ} (j : Fin (d + 1)) :
     maynardIntegralJ j (fun _ ↦ 0) = 0 := by simp [maynardIntegralJ_def]
+
 @[simp] theorem maynardRatio_zero (d : ℕ) :
     maynardRatio (fun _ : Fin (d + 1) → ℝ ↦ 0) = 0 := by simp [maynardRatio_def]
+
 theorem maynardIntegralI_const_mul (k : ℕ) (c : ℝ) (F : (Fin k → ℝ) → ℝ) :
     maynardIntegralI k (fun u ↦ c * F u) = c ^ 2 * maynardIntegralI k F := by
   simp only [maynardIntegralI_def, mul_pow]; exact integral_const_mul _ _
+
 theorem maynardIntegralJ_const_mul {d : ℕ} (j : Fin (d + 1)) (c : ℝ)
     (F : (Fin (d + 1) → ℝ) → ℝ) :
     maynardIntegralJ j (fun u ↦ c * F u) = c ^ 2 * maynardIntegralJ j F := by
   simp only [maynardIntegralJ_def, intervalIntegral.integral_const_mul, mul_pow]
   exact integral_const_mul _ _
+
 /-- Nonzero scaling invariance of `maynardRatio`. -/
 theorem maynardRatio_const_mul {d : ℕ} {c : ℝ} (hc : c ≠ 0) (F : (Fin (d + 1) → ℝ) → ℝ) :
     maynardRatio (fun u ↦ c * F u) = maynardRatio F := by
@@ -155,6 +169,7 @@ theorem maynardRatio_const_mul {d : ℕ} {c : ℝ} (hc : c ≠ 0) (F : (Fin (d +
 theorem maynardIntegralI_const_one (k : ℕ) :
     maynardIntegralI k (fun _ ↦ 1) = (k.factorial : ℝ)⁻¹ := by
   simp [maynardIntegralI_def, volume_real_coordinateSimplex_fin]
+
 /-- Exact evaluation of $J_j(1) = 2 / (d + 2)!$. -/
 theorem maynardIntegralJ_const_one {d : ℕ} (j : Fin (d + 1)) :
     maynardIntegralJ j (fun _ ↦ 1) = 2 / ((d + 2).factorial : ℝ) := by
@@ -162,6 +177,7 @@ theorem maynardIntegralJ_const_one {d : ℕ} (j : Fin (d + 1)) :
   simp only [intervalIntegral.integral_const, smul_eq_mul, mul_one, sub_zero]
   rw [setIntegral_coordinateSimplex_eq_fullSimplex]
   simpa using integral_sub_sum_pow_fullSimplex d 2
+
 /-- Exact evaluation of the constant-weight Maynard ratio $M_{d+1}(1) = 2(d+1)/(d+2) < 2$. -/
 theorem maynardRatio_const_one (d : ℕ) :
     maynardRatio (fun _ : Fin (d + 1) → ℝ ↦ 1) = 2 * ((d : ℝ) + 1) / ((d : ℝ) + 2) := by
@@ -173,6 +189,7 @@ theorem maynardRatio_const_one (d : ℕ) :
   have hd1 : ((d + 1).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   have hd2 : (d : ℝ) + 2 ≠ 0 := by positivity
   push_cast; field_simp [hd1, hd2]
+
 /-- Concrete non-vacuity check: for $d = 1$ ($k = 2$), the constant weight gives ratio $4/3$. -/
 theorem maynardRatio_const_one_one : maynardRatio (fun _ : Fin 2 → ℝ ↦ 1) = 4 / 3 := by
   rw [maynardRatio_const_one 1]; norm_num
@@ -182,43 +199,54 @@ theorem maynardRatio_const_one_one : maynardRatio (fun _ : Fin 2 → ℝ ↦ 1) 
 /-- One-dimensional factor $g_{A,T}(u) = (1 + A u)^{-1} \mathbf{1}_{[0, T]}(u)$. -/
 noncomputable def maynardTrialFactor (A T u : ℝ) : ℝ :=
   if 0 ≤ u ∧ u ≤ T then 1 / (1 + A * u) else 0
+
 theorem maynardTrialFactor_def (A T u : ℝ) :
     maynardTrialFactor A T u = if 0 ≤ u ∧ u ≤ T then 1 / (1 + A * u) else 0 := by rfl
+
 theorem maynardTrialFactor_nonneg {A : ℝ} (hA : 0 ≤ A) (T u : ℝ) :
     0 ≤ maynardTrialFactor A T u := by
   rw [maynardTrialFactor_def]; split_ifs with h
   · exact div_nonneg zero_le_one (by nlinarith [h.1])
   · exact le_rfl
+
 theorem maynardTrialFactor_le_one {A : ℝ} (hA : 0 ≤ A) (T u : ℝ) :
     maynardTrialFactor A T u ≤ 1 := by
   rw [maynardTrialFactor_def]; split_ifs with h
   · exact div_le_one_of_le₀ (by nlinarith [h.1]) (by nlinarith [h.1])
   · exact zero_le_one
+
 theorem measurable_maynardTrialFactor (A T : ℝ) : Measurable (maynardTrialFactor A T) := by
   rw [show maynardTrialFactor A T = (Set.Icc 0 T).indicator (fun u ↦ 1 / (1 + A * u)) by
     ext u; simp [maynardTrialFactor_def, Set.indicator, Set.mem_Icc]]
   exact Measurable.indicator (by fun_prop) measurableSet_Icc
+
 /-- Maynard's $k$-dimensional product trial function $F_{k,A,T}(t) = \prod_i g_{A,T}(k t_i)$. -/
 noncomputable def maynardTrialFn (k : ℕ) (A T : ℝ) (t : Fin k → ℝ) : ℝ :=
   ∏ i : Fin k, maynardTrialFactor A T ((k : ℝ) * t i)
+
 theorem maynardTrialFn_def (k : ℕ) (A T : ℝ) (t : Fin k → ℝ) :
     maynardTrialFn k A T t = ∏ i : Fin k, maynardTrialFactor A T ((k : ℝ) * t i) := by rfl
+
 theorem maynardTrialFn_nonneg (k : ℕ) {A : ℝ} (hA : 0 ≤ A) (T : ℝ) (t : Fin k → ℝ) :
     0 ≤ maynardTrialFn k A T t := Finset.prod_nonneg fun _ _ ↦ maynardTrialFactor_nonneg hA T _
+
 theorem maynardTrialFn_le_one (k : ℕ) {A : ℝ} (hA : 0 ≤ A) (T : ℝ) (t : Fin k → ℝ) :
     maynardTrialFn k A T t ≤ 1 :=
   Finset.prod_le_one₀ (fun _ _ ↦ maynardTrialFactor_nonneg hA T _)
     (fun _ _ ↦ maynardTrialFactor_le_one hA T _)
+
 theorem measurable_maynardTrialFn (k : ℕ) (A T : ℝ) : Measurable (maynardTrialFn k A T) := by
   unfold maynardTrialFn; exact Finset.measurable_prod _ fun i _ ↦
     (measurable_maynardTrialFactor A T).comp (measurable_const.mul (measurable_pi_apply i))
 
 private lemma one_add_mul_pos_of_mem_uIcc {A T u : ℝ} (hA : 0 < A) (hT : 0 ≤ T)
     (hu : u ∈ Set.uIcc 0 T) : 0 < 1 + A * u := by rw [Set.uIcc_of_le hT] at hu; nlinarith [hu.1]
+
 private lemma continuousOn_inv_one_add_mul {A T : ℝ} (hA : 0 < A) (hT : 0 ≤ T) :
     ContinuousOn (fun u ↦ 1 / (1 + A * u)) (Set.uIcc 0 T) := fun _u hu ↦
   (continuousAt_const.div (continuousAt_const.add (continuousAt_const.mul continuousAt_id))
     (one_add_mul_pos_of_mem_uIcc hA hT hu).ne').continuousWithinAt
+
 private lemma continuousOn_sq_inv_one_add_mul {A T : ℝ} (hA : 0 < A) (hT : 0 ≤ T) :
     ContinuousOn (fun u ↦ (1 / (1 + A * u)) ^ 2) (Set.uIcc 0 T) :=
   (continuousOn_inv_one_add_mul hA hT).pow 2

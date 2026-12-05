@@ -162,6 +162,7 @@ private lemma integrableOn_sub_of_bdd {K : ℝ → ℝ} {T C : ℝ}
     · simp [le_max_right C 0]
   refine hg_int.congr_fun (fun s hs ↦ ?_) measurableSet_Ioc
   exact dite_eq_left hs
+
 /-- Representation of `signedConvFun` as a vector-measure set integral against `μ`. -/
 theorem signedConvFun_eq_vectorMeasure_setIntegral {K : ℝ → ℝ} {T C : ℝ}
     (hK_meas : Measurable ((Icc 0 T).domRestrict K))

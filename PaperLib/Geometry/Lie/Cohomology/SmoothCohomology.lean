@@ -171,6 +171,7 @@ instance (ρ : SmoothRep I G V) [Nontrivial V] : Nontrivial ρ.LieModuleCarrier 
 @[expose] def equiv (ρ : SmoothRep I G V) : ρ.LieModuleCarrier ≃ₗ[ℝ] V := LinearEquiv.refl ℝ V
 
 theorem equiv_apply (ρ : SmoothRep I G V) (v : ρ.LieModuleCarrier) : ρ.equiv v = v := rfl
+
 theorem equiv_symm_apply (ρ : SmoothRep I G V) (v : V) : ρ.equiv.symm v = v := rfl
 
 end Basic

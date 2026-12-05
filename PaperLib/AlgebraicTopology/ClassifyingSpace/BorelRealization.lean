@@ -58,6 +58,7 @@ variable {U W V G X : Type*} [Group U] [Group W] [Group V] [Group G] [MulAction 
 theorem mem_fixedPoints_range_iff {α : V →* G} {x : X} :
     x ∈ MulAction.fixedPoints α.range X ↔ ∀ v : V, α v • x = x :=
   ⟨fun hx v ↦ hx ⟨α v, ⟨v, rfl⟩⟩, fun hx ⟨_, ⟨v, rfl⟩⟩ ↦ hx v⟩
+
 /-- Conjugating `α : V →* G` by `g : G` carries any `α.range`-fixed point `x` to a
 `((MulAut.conj g).toMonoidHom.comp α).range`-fixed point `g • x`. -/
 theorem smul_mem_fixedPoints_range_conj (g : G) {α : V →* G} {x : X}
@@ -66,6 +67,7 @@ theorem smul_mem_fixedPoints_range_conj (g : G) {α : V →* G} {x : X}
   rw [mem_fixedPoints_range_iff] at hx ⊢
   intro v; simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   rw [mul_smul, mul_smul, inv_smul_smul, hx v]
+
 /-- Translating back by `g⁻¹` maps `((MulAut.conj g).toMonoidHom.comp α).range`-fixed points into
 `α.range`-fixed points. -/
 theorem inv_smul_mem_fixedPoints_range_of_conj (g : G) {α : V →* G} {y : X}
@@ -76,15 +78,18 @@ theorem inv_smul_mem_fixedPoints_range_of_conj (g : G) {α : V →* G} {y : X}
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hv
   calc α v • (g⁻¹ • y) = g⁻¹ • ((g * α v * g⁻¹) • y) := by simp [mul_smul]
     _ = g⁻¹ • y := congrArg (g⁻¹ • ·) hv
+
 /-- Precomposing `α : V →* G` with `φ : W →* V` preserves fixed points:
 `X^{\mathrm{im}(\alpha)} ⊆ X^{\mathrm{im}(\alpha \circ \varphi)}`. -/
 theorem mem_fixedPoints_range_comp {α : V →* G} (φ : W →* V) {x : X}
     (hx : x ∈ MulAction.fixedPoints α.range X) :
     x ∈ MulAction.fixedPoints (α.comp φ).range X :=
   mem_fixedPoints_range_iff.mpr fun w ↦ mem_fixedPoints_range_iff.mp hx (φ w)
+
 private theorem fixedPoints_heq {α β : V →* G} (hαβ : α = β)
     {x : MulAction.fixedPoints α.range X} {y : MulAction.fixedPoints β.range X}
     (hxy : (x : X) = y) : HEq x y := by subst hαβ; exact heq_of_eq (Subtype.ext hxy)
+
 private theorem coe_eqRec_fixedPoints {α β : V →* G} (h : α = β)
     (x : MulAction.fixedPoints α.range X) :
     ((h ▸ x : MulAction.fixedPoints β.range X) : X) = x.1 := by subst h; rfl
@@ -100,22 +105,28 @@ def fixedPointsRangeConjHomeomorph [ContinuousConstSMul G X] (g : G) (α : V →
   right_inv y := Subtype.ext (smul_inv_smul g y.1)
   continuous_toFun := ((continuous_const_smul g).comp continuous_subtype_val).subtype_mk _
   continuous_invFun := ((continuous_const_smul g⁻¹).comp continuous_subtype_val).subtype_mk _
+
 theorem fixedPointsRangeConjHomeomorph_def [ContinuousConstSMul G X] (g : G) (α : V →* G)
     (x : MulAction.fixedPoints α.range X) :
     (fixedPointsRangeConjHomeomorph g α x : X) = g • x.1 := rfl
+
 @[grind =] theorem fixedPointsRangeConjHomeomorph_apply_coe [ContinuousConstSMul G X]
     (g : G) (α : V →* G) (x : MulAction.fixedPoints α.range X) :
     (fixedPointsRangeConjHomeomorph g α x : X) = g • x.1 := rfl
+
 @[grind =] theorem fixedPointsRangeConjHomeomorph_symm_apply_coe [ContinuousConstSMul G X]
     (g : G) (α : V →* G) (y : MulAction.fixedPoints ((MulAut.conj g).toMonoidHom.comp α).range X) :
     ((fixedPointsRangeConjHomeomorph g α).symm y : X) = g⁻¹ • y.1 := rfl
+
 /-- Continuous inclusion `X^{\mathrm{im}(\alpha)} → X^{\mathrm{im}(\alpha \circ \varphi)}`
 induced by precomposition with `φ : W →* V`. -/
 def fixedPointsRangePrecompMap (α : V →* G) (φ : W →* V) :
     C(MulAction.fixedPoints α.range X, MulAction.fixedPoints (α.comp φ).range X) :=
   ⟨fun x ↦ ⟨x.1, mem_fixedPoints_range_comp φ x.2⟩, continuous_subtype_val.subtype_mk _⟩
+
 theorem fixedPointsRangePrecompMap_def (α : V →* G) (φ : W →* V)
     (x : MulAction.fixedPoints α.range X) : (fixedPointsRangePrecompMap α φ x : X) = x.1 := rfl
+
 @[simp, grind =] theorem fixedPointsRangePrecompMap_apply_coe (α : V →* G) (φ : W →* V)
     (x : MulAction.fixedPoints α.range X) : (fixedPointsRangePrecompMap α φ x : X) = x.1 := rfl
 end FixedPointsHelpers
@@ -137,16 +148,21 @@ variable {U W V G X : Type*} [Group U] [Group W] [Group V] [Group G] [Topologica
 equality of path components. -/
 @[ext] theorem ext {p q : BorelFixedPair V G X} (hhom : p.hom = q.hom) (hcomp : HEq p.comp q.comp) :
     p = q := by cases p; cases q; cases hhom; cases hcomp; rfl
+
 /-- Constructor building a `BorelFixedPair V G X` from `α : V →* G` and
 `x : MulAction.fixedPoints α.range X`. -/
 def ofPoint (α : V →* G) (x : MulAction.fixedPoints α.range X) : BorelFixedPair V G X :=
   ⟨α, ZerothHomotopy.mk x⟩
+
 theorem ofPoint_def (α : V →* G) (x : MulAction.fixedPoints α.range X) :
     ofPoint α x = ⟨α, ZerothHomotopy.mk x⟩ := rfl
+
 @[simp, grind =] theorem ofPoint_hom (α : V →* G) (x : MulAction.fixedPoints α.range X) :
     (ofPoint α x).hom = α := rfl
+
 @[simp, grind =] theorem ofPoint_comp (α : V →* G) (x : MulAction.fixedPoints α.range X) :
     (ofPoint α x).comp = ZerothHomotopy.mk x := rfl
+
 /-- Two pairs `ofPoint α x` and `ofPoint α y` agree iff `x` and `y` are joined by a path in
 `MulAction.fixedPoints α.range X`. -/
 @[simp, grind =] theorem ofPoint_eq_iff {α : V →* G} {x y : MulAction.fixedPoints α.range X} :
@@ -154,12 +170,14 @@ theorem ofPoint_def (α : V →* G) (x : MulAction.fixedPoints α.range X) :
   refine ⟨fun h ↦ ?_, fun h ↦ congrArg (BorelFixedPair.mk α) (ZerothHomotopy.sound h.somePath)⟩
   have hcomp : HEq (ofPoint α x).comp (ofPoint α y).comp := by rw [h]
   exact Quotient.exact (eq_of_heq hcomp)
+
 /-- Induction principle reducing any `p : BorelFixedPair V G X` to `ofPoint α x`. -/
 @[elab_as_elim, induction_eliminator]
 protected theorem ind {motive : BorelFixedPair V G X → Prop}
     (h : ∀ (α : V →* G) (x : MulAction.fixedPoints α.range X), motive (ofPoint α x))
     (p : BorelFixedPair V G X) : motive p := by
   rcases p with ⟨α, c⟩; induction c with | mk x => exact h α x
+
 variable (V G X) in
 /-- Equivalence identifying `BorelFixedPair V G X` with
 `Σ α : V →* G, ZerothHomotopy (MulAction.fixedPoints α.range X)`. -/
@@ -169,13 +187,16 @@ def toSigmaEquiv :
   invFun s := ⟨s.1, s.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Coproduct topology on `TauCeti.BorelFixedPair V G X` induced from `ZerothHomotopy`. -/
 instance instTopologicalSpace : TopologicalSpace (BorelFixedPair V G X) :=
   TopologicalSpace.induced (toSigmaEquiv V G X) inferInstance
+
 private theorem zerothHomotopy_mk_heq {α β : V →* G} (hαβ : α = β)
     {x : MulAction.fixedPoints α.range X} {y : MulAction.fixedPoints β.range X}
     (hxy : (x : X) = y) : HEq (ZerothHomotopy.mk x) (ZerothHomotopy.mk y) := by
   subst hαβ; have : x = y := Subtype.ext hxy; subst this; exact HEq.rfl
+
 /-- Left `G`-conjugation action on `TauCeti.BorelFixedPair V G X` sending `⟨α, [x]⟩` to
 `⟨conj g ∘ α, [g • x]⟩`. -/
 instance instMulAction [ContinuousConstSMul G X] : MulAction G (BorelFixedPair V G X) where
@@ -196,12 +217,15 @@ instance instMulAction [ContinuousConstSMul G X] : MulAction G (BorelFixedPair V
           (MulAut.conj g₁).toMonoidHom.comp ((MulAut.conj g₂).toMonoidHom.comp α) := by
         ext v; simp [MulAut.conj_apply, mul_assoc]
       exact BorelFixedPair.ext hhom (zerothHomotopy_mk_heq hhom (mul_smul g₁ g₂ x.1))
+
 @[simp, grind =] theorem smul_hom [ContinuousConstSMul G X] (g : G) (p : BorelFixedPair V G X) :
     (g • p).hom = (MulAut.conj g).toMonoidHom.comp p.hom := rfl
+
 @[simp, grind =] theorem smul_ofPoint [ContinuousConstSMul G X] (g : G) (α : V →* G)
     (x : MulAction.fixedPoints α.range X) :
     g • ofPoint α x =
       ofPoint ((MulAut.conj g).toMonoidHom.comp α) (fixedPointsRangeConjHomeomorph g α x) := rfl
+
 /-- Contravariant precomposition `BorelFixedPair V G X → BorelFixedPair W G X` along `φ : W →* V`,
 sending `⟨α, [x]⟩` to `⟨α ∘ φ, [x]⟩`. -/
 def precomp (φ : W →* V) (p : BorelFixedPair V G X) : BorelFixedPair W G X :=
@@ -210,23 +234,29 @@ def precomp (φ : W →* V) (p : BorelFixedPair V G X) : BorelFixedPair W G X :=
       (fun x ↦ ZerothHomotopy.mk (fixedPointsRangePrecompMap p.hom φ x))
       (fun _ _ γ ↦ ZerothHomotopy.sound (γ.map (fixedPointsRangePrecompMap p.hom φ).continuous))
       p.comp⟩
+
 theorem precomp_def (φ : W →* V) (α : V →* G) (x : MulAction.fixedPoints α.range X) :
     (ofPoint α x).precomp φ = ofPoint (α.comp φ) (fixedPointsRangePrecompMap α φ x) := rfl
+
 @[simp, grind =] theorem precomp_hom (φ : W →* V) (p : BorelFixedPair V G X) :
     (p.precomp φ).hom = p.hom.comp φ := rfl
+
 @[simp, grind =] theorem precomp_ofPoint (φ : W →* V) (α : V →* G)
     (x : MulAction.fixedPoints α.range X) :
     (ofPoint α x).precomp φ = ofPoint (α.comp φ) (fixedPointsRangePrecompMap α φ x) := rfl
+
 @[simp, grind =] theorem precomp_id (p : BorelFixedPair V G X) :
     p.precomp (MonoidHom.id V) = p := by
   induction p with | h α x =>
     have hhom : α.comp (MonoidHom.id V) = α := MonoidHom.comp_id α
     exact BorelFixedPair.ext hhom (zerothHomotopy_mk_heq hhom rfl)
+
 @[simp, grind =] theorem precomp_comp (φ : W →* V) (ψ : U →* W) (p : BorelFixedPair V G X) :
     p.precomp (φ.comp ψ) = (p.precomp φ).precomp ψ := by
   induction p with | h α x =>
     have hhom : α.comp (φ.comp ψ) = (α.comp φ).comp ψ := by ext u; rfl
     exact BorelFixedPair.ext hhom (zerothHomotopy_mk_heq hhom rfl)
+
 /-- Contravariant precomposition along `φ : W →* V` commutes with the left `G`-action. -/
 @[simp, grind =] theorem precomp_smul [ContinuousConstSMul G X] (φ : W →* V) (g : G)
     (p : BorelFixedPair V G X) : (g • p).precomp φ = g • (p.precomp φ) := by
@@ -234,15 +264,19 @@ theorem precomp_def (φ : W →* V) (α : V →* G) (x : MulAction.fixedPoints �
     have hhom : ((MulAut.conj g).toMonoidHom.comp α).comp φ =
         (MulAut.conj g).toMonoidHom.comp (α.comp φ) := by ext w; rfl
     exact BorelFixedPair.ext hhom (zerothHomotopy_mk_heq hhom rfl)
+
 /-- `G`-equivariant map `BorelFixedPair V G X →[G] BorelFixedPair W G X` induced by `φ : W →* V`. -/
 def precompHom [ContinuousConstSMul G X] (φ : W →* V) :
     BorelFixedPair V G X →[G] BorelFixedPair W G X where
   toFun p := p.precomp φ
   map_smul' g p := precomp_smul φ g p
+
 theorem precompHom_def [ContinuousConstSMul G X] (φ : W →* V) (p : BorelFixedPair V G X) :
     precompHom φ p = p.precomp φ := rfl
+
 @[simp, grind =] theorem precompHom_apply [ContinuousConstSMul G X] (φ : W →* V)
     (p : BorelFixedPair V G X) : precompHom φ p = p.precomp φ := rfl
+
 /-- A group isomorphism `e : W ≃* V` induces a bijection
 `BorelFixedPair V G X ≃ BorelFixedPair W G X`. -/
 def precompEquiv (e : W ≃* V) : BorelFixedPair V G X ≃ BorelFixedPair W G X where
@@ -256,8 +290,10 @@ def precompEquiv (e : W ≃* V) : BorelFixedPair V G X ≃ BorelFixedPair W G X 
     dsimp only; rw [← precomp_comp]
     have h : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id W := by ext w; simp
     rw [h, precomp_id]
+
 @[simp, grind =] theorem precompEquiv_apply (e : W ≃* V) (p : BorelFixedPair V G X) :
     precompEquiv e p = p.precomp e.toMonoidHom := rfl
+
 @[simp, grind =] theorem precompEquiv_symm_apply (e : W ≃* V) (q : BorelFixedPair W G X) :
     (precompEquiv e).symm q = q.precomp e.symm.toMonoidHom := rfl
 end Basic
@@ -278,13 +314,17 @@ def precomp (φ : W →* V) (q : BorelFixedPairOrbit V G X) : BorelFixedPairOrbi
   Quotient.liftOn' q (fun p ↦ (Quotient.mk'' (p.precomp φ) : BorelFixedPairOrbit W G X))
     fun _ _ ⟨g, hg⟩ ↦ Quotient.sound' (s₁ := MulAction.orbitRel G _)
       ⟨g, by change g • _ = _; rw [← BorelFixedPair.precomp_smul]; exact congrArg _ hg⟩
+
 theorem precomp_def (φ : W →* V) (p : BorelFixedPair V G X) :
     precomp φ (Quotient.mk'' p) = Quotient.mk'' (p.precomp φ) := rfl
+
 @[simp, grind =] theorem precomp_mk (φ : W →* V) (p : BorelFixedPair V G X) :
     precomp φ (Quotient.mk'' p) = Quotient.mk'' (p.precomp φ) := rfl
+
 @[simp, grind =] theorem precomp_id (q : BorelFixedPairOrbit V G X) :
     precomp (MonoidHom.id V) q = q :=
   Quotient.inductionOn' q fun p ↦ congrArg Quotient.mk'' (BorelFixedPair.precomp_id p)
+
 @[simp, grind =] theorem precomp_comp (φ : W →* V) (ψ : U →* W) (q : BorelFixedPairOrbit V G X) :
     precomp (φ.comp ψ) q = precomp ψ (precomp φ q) :=
   Quotient.inductionOn' q fun p ↦ congrArg Quotient.mk'' (BorelFixedPair.precomp_comp φ ψ p)
@@ -306,28 +346,34 @@ def borelFixedPointMap (α : V →* G) (x : MulAction.fixedPoints α.range X) :
         homotopyQuotientMk G (α.universalGSpaceMap e) x.1
       rw [α.universalGSpaceMap_smul, homotopyQuotientMk_smul_left, ← map_inv,
         mem_fixedPoints_range_iff.mp x.2 v⁻¹]
+
 theorem borelFixedPointMap_def (α : V →* G) (x : MulAction.fixedPoints α.range X)
     (e : universalGSpace V) :
     borelFixedPointMap α x (classifyingSpaceProj V e) =
       homotopyQuotientMk G (α.universalGSpaceMap e) x.1 := classifyingSpaceLift_apply _ _ e
+
 @[simp, grind =] theorem borelFixedPointMap_proj (α : V →* G)
     (x : MulAction.fixedPoints α.range X) (e : universalGSpace V) :
     borelFixedPointMap α x (classifyingSpaceProj V e) =
       homotopyQuotientMk G (α.universalGSpaceMap e) x.1 := classifyingSpaceLift_apply _ _ e
+
 @[simp, grind =] theorem borelFixedPointMap_basepoint (α : V →* G)
     (x : MulAction.fixedPoints α.range X) :
     borelFixedPointMap α x (classifyingSpaceBasepoint V) = homotopyQuotientFiberIncl G X x.1 := by
   rw [← classifyingSpaceProj_universalGSpaceBasepoint, borelFixedPointMap_proj,
     MonoidHom.universalGSpaceMap_basepoint, homotopyQuotientFiberIncl_def]
+
 @[simp, grind =] theorem homotopyQuotientProj_borelFixedPointMap (α : V →* G)
     (x : MulAction.fixedPoints α.range X) (b : classifyingSpace V) :
     homotopyQuotientProj G X (borelFixedPointMap α x b) = α.classifyingSpaceMap b := by
   obtain ⟨e, rfl⟩ := classifyingSpaceProj_surjective V b
   rw [borelFixedPointMap_proj, homotopyQuotientProj_mk, MonoidHom.classifyingSpaceMap_proj]
+
 @[simp] theorem homotopyQuotientProj_comp_borelFixedPointMap (α : V →* G)
     (x : MulAction.fixedPoints α.range X) :
     (homotopyQuotientProj G X).comp (borelFixedPointMap α x) = α.classifyingSpaceMap :=
   ContinuousMap.ext (homotopyQuotientProj_borelFixedPointMap α x)
+
 @[simp] theorem borelFixedPointMap_comp_classifyingSpaceMap (α : V →* G) (φ : W →* V)
     (x : MulAction.fixedPoints α.range X) :
     (borelFixedPointMap α x).comp φ.classifyingSpaceMap =
@@ -336,6 +382,7 @@ theorem borelFixedPointMap_def (α : V →* G) (x : MulAction.fixedPoints α.ran
     rw [ContinuousMap.comp_apply, MonoidHom.classifyingSpaceMap_proj, borelFixedPointMap_proj,
       borelFixedPointMap_proj, MonoidHom.universalGSpaceMap_comp, ContinuousMap.comp_apply,
       fixedPointsRangePrecompMap_apply_coe]
+
 /-- A path `γ` between fixed points `x, y : MulAction.fixedPoints α.range X` induces a homotopy
 from `borelFixedPointMap α x` to `borelFixedPointMap α y`. -/
 def borelFixedPointMapPathHomotopy (α : V →* G) {x y : MulAction.fixedPoints α.range X}
@@ -358,17 +405,20 @@ def borelFixedPointMapPathHomotopy (α : V →* G) {x y : MulAction.fixedPoints 
       rw [α.universalGSpaceMap_smul, homotopyQuotientMk_smul_left, ← map_inv,
         mem_fixedPoints_range_iff.mp (γ t).2 v⁻¹])
     (fun e ↦ borelFixedPointMap_proj α x e) (fun e ↦ borelFixedPointMap_proj α y e)
+
 @[simp, grind =] theorem borelFixedPointMapPathHomotopy_proj (α : V →* G)
     {x y : MulAction.fixedPoints α.range X} (γ : Path x y) (t : I) (e : universalGSpace V) :
     borelFixedPointMapPathHomotopy α γ (t, classifyingSpaceProj V e) =
       homotopyQuotientMk G (α.universalGSpaceMap e) (γ t).1 :=
   (isQuotientMap_classifyingSpaceProj V).liftHomotopy_apply _ _ _ _ t e
+
 /-- Points in the same path component of `MulAction.fixedPoints α.range X` induce freely homotopic
 Borel fixed-point maps `BV → EG ×_G X`. -/
 theorem borelFixedPointMap_homotopic_of_joined (α : V →* G)
     {x y : MulAction.fixedPoints α.range X} (h : Joined x y) :
     (borelFixedPointMap α x).Homotopic (borelFixedPointMap α y) :=
   ⟨borelFixedPointMapPathHomotopy α h.somePath⟩
+
 /-- The **Borel geometric realization map** sending `⟨α, [x]⟩` to the free homotopy class
 `[borelFixedPointMap α x] ∈ [BV, EG ×_G X]`. -/
 def borelRealization (p : BorelFixedPair V G X) :
@@ -377,13 +427,16 @@ def borelRealization (p : BorelFixedPair V G X) :
     (fun x ↦ ContinuousMap.Homotopic.Quotient.mk (borelFixedPointMap p.hom x))
     (fun _ _ γ ↦ ContinuousMap.Homotopic.Quotient.sound
       (borelFixedPointMap_homotopic_of_joined p.hom ⟨γ⟩)) p.comp
+
 theorem borelRealization_def (α : V →* G) (x : MulAction.fixedPoints α.range X) :
     borelRealization (BorelFixedPair.ofPoint α x) =
       ContinuousMap.Homotopic.Quotient.mk (borelFixedPointMap α x) := rfl
+
 @[simp, grind =] theorem borelRealization_ofPoint (α : V →* G)
     (x : MulAction.fixedPoints α.range X) :
     borelRealization (BorelFixedPair.ofPoint α x) =
       ContinuousMap.Homotopic.Quotient.mk (borelFixedPointMap α x) := rfl
+
 /-- **Projection compatibility**: composing `borelRealization p` with `homotopyQuotientProj G X`
 recovers `[B(p.hom)] ∈ [BV, BG]`. -/
 @[simp, grind =] theorem compRight_homotopyQuotientProj_borelRealization
@@ -393,6 +446,7 @@ recovers `[B(p.hom)] ∈ [BV, BG]`. -/
   induction p with | h α x =>
     rw [borelRealization_ofPoint, ContinuousMap.Homotopic.Quotient.compRight_mk,
       homotopyQuotientProj_comp_borelFixedPointMap, BorelFixedPair.ofPoint_hom]
+
 /-- **Contravariant naturality in `V`**: `borelRealization (p.precomp φ)` equals the pullback of
 `borelRealization p` along `φ.classifyingSpaceMap`. -/
 @[simp, grind =] theorem borelRealization_precomp (φ : W →* V) (p : BorelFixedPair V G X) :
@@ -409,18 +463,21 @@ private theorem universalGSpaceEvenShift_universalGSpaceMap (α : V →* G) (e :
   rw [universalGSpaceEvenShift_val, MonoidHom.universalGSpaceMap_val,
     MonoidHom.universalGSpaceMap_val, universalGSpaceEvenShift_val,
     ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]; rfl
+
 private theorem universalGSpaceOddShift_universalGSpaceMap (α : V →* G) (e : universalGSpace V) :
     universalGSpaceOddShift G (α.universalGSpaceMap e) =
       α.universalGSpaceMap (universalGSpaceOddShift V e) := Subtype.ext <| by
   rw [universalGSpaceOddShift_val, MonoidHom.universalGSpaceMap_val,
     MonoidHom.universalGSpaceMap_val, universalGSpaceOddShift_val,
     ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]; rfl
+
 private theorem universalGSpaceEvenShift_universalGSpaceRightMul (g : G) (e : universalGSpace G) :
     universalGSpaceEvenShift G (universalGSpaceRightMul g e) =
       universalGSpaceRightMul g (universalGSpaceEvenShift G e) := Subtype.ext <| by
   rw [universalGSpaceEvenShift_val, universalGSpaceRightMul_val,
     universalGSpaceRightMul_val, universalGSpaceEvenShift_val,
     ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]; rfl
+
 /-- Evaluating the conjugated fixed-point map on `[e]_V` replaces `Eα(e)` by
 `universalGSpaceRightMul g (Eα(e))` paired with `x`. -/
 theorem borelFixedPointMap_conj_proj (g : G) (α : V →* G) (x : MulAction.fixedPoints α.range X)
@@ -430,6 +487,7 @@ theorem borelFixedPointMap_conj_proj (g : G) (α : V →* G) (x : MulAction.fixe
       homotopyQuotientMk G (universalGSpaceRightMul g (α.universalGSpaceMap e)) x.1 := by
   rw [borelFixedPointMap_proj, MonoidHom.universalGSpaceMap_comp, ContinuousMap.comp_apply,
     conj_universalGSpaceMap_apply, homotopyQuotientMk_smul_left, inv_smul_smul]
+
 /-- Explicit homotopy from `(borelFixedPointMap (conj g ∘ α) (g • x)) ∘ bar_σ_even` to
 `(borelFixedPointMap α x) ∘ bar_σ_odd` descending `universalGSpaceEvenShiftRightMulHomotopy g`. -/
 def borelFixedPointMapConjEvenShiftHomotopy (g : G) (α : V →* G)
@@ -480,6 +538,7 @@ def borelFixedPointMapConjEvenShiftHomotopy (g : G) (α : V →* G)
           (classifyingSpaceProj V e) = _
       rw [ContinuousMap.comp_apply, classifyingSpaceOddShift_proj, borelFixedPointMap_proj,
         ← universalGSpaceOddShift_universalGSpaceMap]; rfl)
+
 /-- **`G`-conjugation homotopy invariance**: for every `g : G`, `α : V →* G`, and
 `x ∈ X^{\mathrm{im}(\alpha)}`, `borelFixedPointMap (conj g ∘ α) (g • x)` is freely homotopic to
 `borelFixedPointMap α x`. -/
@@ -509,21 +568,26 @@ theorem borelFixedPointMap_conj_homotopic (g : G) (α : V →* G)
     simpa only [ContinuousMap.comp_id, ContinuousMap.comp_assoc] using
       (ContinuousMap.Homotopic.refl f₁).comp hright
   exact h₀.trans ((hshift.comp (ContinuousMap.Homotopic.refl e.invFun)).trans h₁)
+
 /-- `TauCeti.borelRealization` is invariant under the left `G`-conjugation action. -/
 @[simp, grind =] theorem borelRealization_smul [ContinuousConstSMul G X] (g : G)
     (p : BorelFixedPair V G X) : borelRealization (g • p) = borelRealization p := by
   induction p with | h α x =>
     rw [BorelFixedPair.smul_ofPoint, borelRealization_ofPoint, borelRealization_ofPoint]
     exact ContinuousMap.Homotopic.Quotient.sound (borelFixedPointMap_conj_homotopic g α x)
+
 /-- Descent of `TauCeti.borelRealization` to `BorelFixedPairOrbit V G X → [BV, EG ×_G X]`. -/
 def borelRealizationOrbit [ContinuousConstSMul G X] (q : BorelFixedPairOrbit V G X) :
     ContinuousMap.Homotopic.Quotient (classifyingSpace V) (homotopyQuotient G X) :=
   Quotient.liftOn' q borelRealization fun _ _ ⟨g, hg⟩ ↦ by
     change g • _ = _ at hg; rw [← hg, borelRealization_smul]
+
 theorem borelRealizationOrbit_def [ContinuousConstSMul G X] (p : BorelFixedPair V G X) :
     borelRealizationOrbit (Quotient.mk'' p) = borelRealization p := rfl
+
 @[simp, grind =] theorem borelRealizationOrbit_mk [ContinuousConstSMul G X]
     (p : BorelFixedPair V G X) : borelRealizationOrbit (Quotient.mk'' p) = borelRealization p := rfl
+
 /-- Projection compatibility of `TauCeti.borelRealizationOrbit` over `[BV, BG]`. -/
 @[grind =] theorem compRight_homotopyQuotientProj_borelRealizationOrbit
     [ContinuousConstSMul G X] (p : BorelFixedPair V G X) :
@@ -531,6 +595,7 @@ theorem borelRealizationOrbit_def [ContinuousConstSMul G X] (p : BorelFixedPair 
         (borelRealizationOrbit (Quotient.mk'' p)) =
       ContinuousMap.Homotopic.Quotient.mk p.hom.classifyingSpaceMap :=
   compRight_homotopyQuotientProj_borelRealization p
+
 /-- Contravariant naturality of `TauCeti.borelRealizationOrbit` in `V`. -/
 @[simp, grind =] theorem borelRealizationOrbit_precomp [ContinuousConstSMul G X] (φ : W →* V)
     (q : BorelFixedPairOrbit V G X) :
@@ -548,13 +613,16 @@ variable (V G X) in
 `\mathrm{Fix}(V, G, X) := \coprod_{\alpha : V \to^* G} X^{\mathrm{im}(\alpha)}`. -/
 def hkrFixSpace : Type _ :=
   Σ α : V →* G, MulAction.fixedPoints α.range X
+
 variable (V G X) in
 theorem hkrFixSpace_def :
     hkrFixSpace V G X = Σ α : V →* G, MulAction.fixedPoints α.range X := rfl
+
 /-- Disjoint-union (sigma) topology on `TauCeti.hkrFixSpace V G X`. -/
 instance instTopologicalSpaceHkrFixSpace [TopologicalSpace X] :
     TopologicalSpace (hkrFixSpace V G X) :=
   inferInstanceAs (TopologicalSpace (Σ α : V →* G, MulAction.fixedPoints α.range X))
+
 /-- Left `G`-conjugation action on `TauCeti.hkrFixSpace V G X`. -/
 instance instMulActionHkrFixSpace : MulAction G (hkrFixSpace V G X) where
   smul g p :=
@@ -567,10 +635,13 @@ instance instMulActionHkrFixSpace : MulAction G (hkrFixSpace V G X) where
         (MulAut.conj g₁).toMonoidHom.comp ((MulAut.conj g₂).toMonoidHom.comp α) := by
       ext v; simp [MulAut.conj_apply, mul_assoc]
     exact Sigma.ext hhom (fixedPoints_heq hhom (mul_smul g₁ g₂ x.1))
+
 @[simp, grind =] theorem hkrFixSpace_smul_fst (g : G) (p : hkrFixSpace V G X) :
     (g • p).1 = (MulAut.conj g).toMonoidHom.comp p.1 := rfl
+
 @[simp, grind =] theorem hkrFixSpace_smul_snd_val (g : G) (p : hkrFixSpace V G X) :
     ((g • p).2 : X) = g • p.2.1 := rfl
+
 /-- When `[ContinuousConstSMul G X]`, left translation by `g : G` on `hkrFixSpace V G X` is
 continuous. -/
 instance instContinuousConstSMulHkrFixSpace [TopologicalSpace X] [ContinuousConstSMul G X] :
@@ -589,14 +660,18 @@ def hkrFixSpaceProj : C(hkrFixSpace V G X, BorelFixedPair V G X) where
   continuous_toFun :=
     continuous_induced_rng.mpr <|
       continuous_sigma fun _ ↦ continuous_sigmaMk.comp ZerothHomotopy.isQuotientMap_mk.continuous
+
 theorem hkrFixSpaceProj_def (p : hkrFixSpace V G X) :
     hkrFixSpaceProj p = BorelFixedPair.ofPoint p.1 p.2 := rfl
+
 @[simp, grind =] theorem hkrFixSpaceProj_apply (α : V →* G) (x : MulAction.fixedPoints α.range X) :
     hkrFixSpaceProj (⟨α, x⟩ : hkrFixSpace V G X) = BorelFixedPair.ofPoint α x := rfl
+
 /-- `TauCeti.hkrFixSpaceProj` is surjective. -/
 theorem hkrFixSpaceProj_surjective :
     Function.Surjective (hkrFixSpaceProj (V := V) (G := G) (X := X)) := fun p ↦ by
   induction p with | h α x => exact ⟨⟨α, x⟩, rfl⟩
+
 /-- `TauCeti.hkrFixSpaceProj` is a topological quotient map. -/
 theorem isQuotientMap_hkrFixSpaceProj :
     IsQuotientMap (hkrFixSpaceProj (V := V) (G := G) (X := X)) := by
@@ -612,9 +687,11 @@ theorem isQuotientMap_hkrFixSpaceProj :
   refine ⟨fun ⟨p, hp, hhom, hcomp⟩ ↦ ?_, fun hx ↦ ⟨BorelFixedPair.ofPoint α x, hx, rfl, HEq.rfl⟩⟩
   rcases p with ⟨β, c⟩; dsimp only at hhom hcomp; subst hhom
   cases eq_of_heq hcomp; exact hp
+
 /-- `TauCeti.hkrFixSpaceProj` is `G`-equivariant. -/
 @[simp, grind =] theorem hkrFixSpaceProj_smul [ContinuousConstSMul G X] (g : G)
     (p : hkrFixSpace V G X) : hkrFixSpaceProj (g • p) = g • hkrFixSpaceProj p := rfl
+
 private theorem hkrFixSpace_path_fst_eq {p q : hkrFixSpace V G X} (γ : Path p q) (t : I) :
     (γ t).1 = p.1 := by
   let U : Set (hkrFixSpace V G X) := {z | z.1 = p.1}
@@ -631,6 +708,7 @@ private theorem hkrFixSpace_path_fst_eq {p q : hkrFixSpace V G X} (γ : Path p q
   have huniv : γ ⁻¹' U = Set.univ := hclopen.eq_univ ⟨0, by simp [U]⟩
   have ht : t ∈ γ ⁻¹' U := by rw [huniv]; trivial
   exact ht
+
 /-- Canonical bijection `ZerothHomotopy (hkrFixSpace V G X) ≃ BorelFixedPair V G X`. -/
 def hkrFixSpaceZerothHomotopyEquiv :
     ZerothHomotopy (hkrFixSpace V G X) ≃ BorelFixedPair V G X where
@@ -658,8 +736,10 @@ def hkrFixSpaceZerothHomotopyEquiv :
       (fun _ _ γ ↦ ZerothHomotopy.sound (γ.map continuous_sigmaMk)) p.comp
   left_inv c := by induction c with | mk p => rfl
   right_inv p := by induction p with | h α x => rfl
+
 @[simp, grind =] theorem hkrFixSpaceZerothHomotopyEquiv_mk (p : hkrFixSpace V G X) :
     hkrFixSpaceZerothHomotopyEquiv (ZerothHomotopy.mk p) = hkrFixSpaceProj p := rfl
+
 @[simp, grind =] theorem hkrFixSpaceZerothHomotopyEquiv_symm_ofPoint (α : V →* G)
     (x : MulAction.fixedPoints α.range X) :
     hkrFixSpaceZerothHomotopyEquiv.symm (BorelFixedPair.ofPoint α x) =
@@ -678,6 +758,7 @@ def invariantFunSubalgebra : Subalgebra L (Y → L) where
   mul_mem' hf₁ hf₂ g y := by simp [hf₁ g y, hf₂ g y]
   one_mem' _ _ := rfl; zero_mem' _ _ := rfl; algebraMap_mem' _ _ _ := rfl
   add_mem' hf₁ hf₂ g y := by simp [hf₁ g y, hf₂ g y]
+
 variable {G Y L} in
 @[simp, grind =] theorem mem_invariantFunSubalgebra_iff {f : Y → L} :
     f ∈ invariantFunSubalgebra G Y L ↔ ∀ (g : G) (y : Y), f (g • y) = f y := Iff.rfl
@@ -690,6 +771,7 @@ variable {G Y L} in
 theorem mem_invariantFunSubalgebra_iff_forall_inv_smul {f : Y → L} :
     f ∈ invariantFunSubalgebra G Y L ↔ ∀ (g : G) (y : Y), f (g⁻¹ • y) = f y :=
   ⟨fun hf g y ↦ hf g⁻¹ y, fun hf g y ↦ by simpa using hf g⁻¹ y⟩
+
 /-- **Permutation-module invariants isomorphism**: for any group `G`, `G`-set `Y`, and commutative
 semiring `L`, pullback along `Y → MulAction.orbitRel.Quotient G Y` is an `L`-algebra isomorphism
 (hence both an `L`-linear and a ring isomorphism). -/
@@ -700,11 +782,14 @@ def orbitFunAlgEquivInvariantFun :
   left_inv φ := funext fun q ↦ Quotient.inductionOn' q fun _ ↦ rfl
   right_inv _ := Subtype.ext (funext fun _ ↦ rfl)
   map_mul' _ _ := rfl; map_add' _ _ := rfl; commutes' _ := rfl
+
 theorem orbitFunAlgEquivInvariantFun_def (φ : MulAction.orbitRel.Quotient G Y → L) (y : Y) :
     (orbitFunAlgEquivInvariantFun G Y L φ : Y → L) y = φ (Quotient.mk'' y) := rfl
+
 @[simp, grind =] theorem orbitFunAlgEquivInvariantFun_apply_coe
     (φ : MulAction.orbitRel.Quotient G Y → L) (y : Y) :
     (orbitFunAlgEquivInvariantFun G Y L φ : Y → L) y = φ (Quotient.mk'' y) := rfl
+
 @[simp, grind =] theorem orbitFunAlgEquivInvariantFun_symm_apply_mk
     (f : invariantFunSubalgebra G Y L) (y : Y) :
     (orbitFunAlgEquivInvariantFun G Y L).symm f (Quotient.mk'' y) = f.1 y := rfl
@@ -716,12 +801,15 @@ variable (G Y ι L : Type*) [Group G] [MulAction G Y]
 def orbitEvalLinearMap [Semiring L] (q : MulAction.orbitRel.Quotient G Y) :
     (MulAction.orbitRel.Quotient G Y → L) →ₗ[L] (ι → L) where
   toFun φ _ := φ q; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 theorem orbitEvalLinearMap_def [Semiring L] (q : MulAction.orbitRel.Quotient G Y)
     (φ : MulAction.orbitRel.Quotient G Y → L) (i : ι) :
     orbitEvalLinearMap G Y ι L q φ i = φ q := rfl
+
 @[simp, grind =] theorem orbitEvalLinearMap_apply [Semiring L]
     (q : MulAction.orbitRel.Quotient G Y) (φ : MulAction.orbitRel.Quotient G Y → L) (i : ι) :
     orbitEvalLinearMap G Y ι L q φ i = φ q := rfl
+
 /-- **Orbit indicator separation**: whenever `[Nontrivial L]` and `[Nonempty ι]`, the orbit
 evaluation map from `MulAction.orbitRel.Quotient G Y` into
 `((MulAction.orbitRel.Quotient G Y → L) →ₗ[L] (ι → L))` is injective. -/
@@ -732,16 +820,20 @@ theorem orbitEvalLinearMap_injective [Semiring L] [Nontrivial L] [Nonempty ι] :
   let δ : MulAction.orbitRel.Quotient G Y → L := fun q ↦ if q = q₁ then 1 else 0
   have heval : δ q₁ = δ q₂ := congrFun (LinearMap.congr_fun h δ) i₀
   by_contra hne; simp [δ, Ne.symm hne] at heval
+
 /-- The induced orbit evaluation linear map on `invariantFunSubalgebra G Y L →ₗ[L] (ι → L)`. -/
 def invariantFunEvalLinearMap [CommSemiring L] (q : MulAction.orbitRel.Quotient G Y) :
     invariantFunSubalgebra G Y L →ₗ[L] (ι → L) :=
   (orbitEvalLinearMap G Y ι L q).comp (orbitFunAlgEquivInvariantFun G Y L).symm.toLinearMap
+
 theorem invariantFunEvalLinearMap_def [CommSemiring L] (q : MulAction.orbitRel.Quotient G Y)
     (f : invariantFunSubalgebra G Y L) (i : ι) :
     invariantFunEvalLinearMap G Y ι L q f i = (orbitFunAlgEquivInvariantFun G Y L).symm f q := rfl
+
 @[simp, grind =] theorem invariantFunEvalLinearMap_apply_mk [CommSemiring L] (y : Y)
     (f : invariantFunSubalgebra G Y L) (i : ι) :
     invariantFunEvalLinearMap G Y ι L (Quotient.mk'' y) f i = f.1 y := rfl
+
 /-- Whenever `[Nontrivial L]` and `[Nonempty ι]`, `invariantFunEvalLinearMap` is injective. -/
 theorem invariantFunEvalLinearMap_injective [CommSemiring L] [Nontrivial L] [Nonempty ι] :
     Function.Injective (invariantFunEvalLinearMap G Y ι L) := fun _ _ h ↦
@@ -824,6 +916,7 @@ private theorem zmod2_eq_one_or_gen (g : Multiplicative (ZMod 2)) :
   · left; exact Multiplicative.toAdd.injective (ZMod.val_injective 2 (by simpa using h0))
   · right; exact Multiplicative.toAdd.injective
       (ZMod.val_injective 2 (by simpa [ZMod.val_one] using h1))
+
 /-- The swap action of `Multiplicative (ZMod 2)` on `Bool`. -/
 @[instance_reducible] def zmod2SwapAction : MulAction (Multiplicative (ZMod 2)) Bool where
   smul g b := if g = 1 then b else !b
@@ -831,13 +924,17 @@ private theorem zmod2_eq_one_or_gen (g : Multiplicative (ZMod 2)) :
   mul_smul g₁ g₂ b := by
     rcases zmod2_eq_one_or_gen g₁ with rfl | rfl <;>
       rcases zmod2_eq_one_or_gen g₂ with rfl | rfl <;> cases b <;> decide
+
 /-- The trivial action of `Multiplicative (ZMod 2)` on `Bool`. -/
 @[instance_reducible] def zmod2TrivialAction : MulAction (Multiplicative (ZMod 2)) Bool where
   smul _ b := b; one_smul _ := rfl; mul_smul _ _ _ := rfl
+
 @[simp, grind =] theorem zmod2SwapAction_smul (g : Multiplicative (ZMod 2)) (b : Bool) :
     zmod2SwapAction.smul g b = if g = 1 then b else !b := rfl
+
 @[simp, grind =] theorem zmod2TrivialAction_smul (g : Multiplicative (ZMod 2)) (b : Bool) :
     zmod2TrivialAction.smul g b = b := rfl
+
 private theorem zmod2_hom_eq_one_or_id (α : Multiplicative (ZMod 2) →* Multiplicative (ZMod 2)) :
     α = 1 ∨ α = MonoidHom.id (Multiplicative (ZMod 2)) := by
   rcases zmod2_eq_one_or_gen (α (Multiplicative.ofAdd (1 : ZMod 2))) with h0 | h1
@@ -847,6 +944,7 @@ private theorem zmod2_hom_eq_one_or_id (α : Multiplicative (ZMod 2) →* Multip
   · right; ext g; rcases zmod2_eq_one_or_gen g with rfl | rfl
     · exact congrArg Multiplicative.toAdd (map_one α)
     · exact congrArg Multiplicative.toAdd h1
+
 /-- **Swap-action witness on `Multiplicative (ZMod 2) ↷ Bool`**: `BorelFixedPair` is nontrivial,
 the identity homomorphism has empty fixed-point set, conjugation identifies the two pairs over
 `α = 1`, `borelRealization` equates them, and `BorelFixedPairOrbit` is a nonempty singleton. -/
@@ -892,6 +990,7 @@ theorem borelFixedPair_zmod2Swap_witness :
       · rfl
       · exact horb.symm
     · have hmem : x.1 ∈ (∅ : Set Bool) := hempty ▸ x.2; exact False.elim hmem
+
 /-- **Trivial-action witness on `Multiplicative (ZMod 2) ↷ Bool`**: `BorelFixedPairOrbit` has four
 pairwise distinct orbits whose images under `borelRealizationOrbit` are four pairwise distinct free
 homotopy classes in `[B(Multiplicative (ZMod 2)), (Multiplicative (ZMod 2))_h Bool]`. -/

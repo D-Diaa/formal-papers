@@ -814,8 +814,10 @@ theorem blockSchurWitnessN_ne_zero : blockSchurWitnessN ≠ 0 := by
 
 private lemma finSumFinEquiv12_symm_0 :
     (finSumFinEquiv (m := 1) (n := 2)).symm 0 = Sum.inl 0 := by rfl
+
 private lemma finSumFinEquiv12_symm_1 :
     (finSumFinEquiv (m := 1) (n := 2)).symm 1 = Sum.inr 0 := by rfl
+
 private lemma finSumFinEquiv12_symm_2 :
     (finSumFinEquiv (m := 1) (n := 2)).symm 2 = Sum.inr 1 := by rfl
 

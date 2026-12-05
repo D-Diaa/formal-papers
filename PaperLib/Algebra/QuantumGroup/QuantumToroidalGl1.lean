@@ -203,10 +203,13 @@ def polyCoeffPos (q₁ q₂ q₃ : Rˣ) : Fin 4 → R
   | 3 => 1
 
 @[simp] lemma polyCoeffPos_zero (q₁ q₂ q₃ : Rˣ) : polyCoeffPos q₁ q₂ q₃ 0 = -1 := by rfl
+
 @[simp] lemma polyCoeffPos_one (q₁ q₂ q₃ : Rˣ) :
     polyCoeffPos q₁ q₂ q₃ 1 = elemSymTwo q₁ q₂ q₃ := by rfl
+
 @[simp] lemma polyCoeffPos_two (q₁ q₂ q₃ : Rˣ) :
     polyCoeffPos q₁ q₂ q₃ 2 = -elemSymOne q₁ q₂ q₃ := by rfl
+
 @[simp] lemma polyCoeffPos_three (q₁ q₂ q₃ : Rˣ) : polyCoeffPos q₁ q₂ q₃ 3 = 1 := by rfl
 
 /-- Monomial coefficients $c_-(a)$ of
@@ -218,10 +221,13 @@ def polyCoeffNeg (q₁ q₂ q₃ : Rˣ) : Fin 4 → R
   | 3 => 1
 
 @[simp] lemma polyCoeffNeg_zero (q₁ q₂ q₃ : Rˣ) : polyCoeffNeg q₁ q₂ q₃ 0 = -1 := by rfl
+
 @[simp] lemma polyCoeffNeg_one (q₁ q₂ q₃ : Rˣ) :
     polyCoeffNeg q₁ q₂ q₃ 1 = elemSymOne q₁ q₂ q₃ := by rfl
+
 @[simp] lemma polyCoeffNeg_two (q₁ q₂ q₃ : Rˣ) :
     polyCoeffNeg q₁ q₂ q₃ 2 = -elemSymTwo q₁ q₂ q₃ := by rfl
+
 @[simp] lemma polyCoeffNeg_three (q₁ q₂ q₃ : Rˣ) : polyCoeffNeg q₁ q₂ q₃ 3 = 1 := by rfl
 
 /-- Expanding $\sum_{a=0}^3 c_+(a) z^a w^{3-a}$ recovers `structFactorPos q₁ q₂ q₃ z w`. -/
@@ -463,14 +469,19 @@ def zPowPair {A : Type*} [Monoid A] (c cInv : A) (m : ℤ) : A :=
 /-- Definitional equality for `QuantumToroidalGl1.zPowPair`. -/
 lemma zPowPair_def {A : Type*} [Monoid A] (c cInv : A) (m : ℤ) :
     zPowPair c cInv m = if 0 ≤ m then c ^ m.natAbs else cInv ^ (-m).natAbs := by rfl
+
 @[simp] lemma zPowPair_zero {A : Type*} [Monoid A] (c cInv : A) : zPowPair c cInv 0 = 1 := by
   simp [zPowPair_def]
+
 @[simp] lemma zPowPair_one {A : Type*} [Monoid A] (c cInv : A) : zPowPair c cInv 1 = c := by
   simp [zPowPair_def]
+
 @[simp] lemma zPowPair_neg_one {A : Type*} [Monoid A] (c cInv : A) :
     zPowPair c cInv (-1) = cInv := by simp [zPowPair_def]
+
 @[simp] lemma zPowPair_natCast {A : Type*} [Monoid A] (c cInv : A) (n : ℕ) :
     zPowPair c cInv (n : ℤ) = c ^ n := by simp [zPowPair_def]
+
 lemma zPowPair_neg_succ {A : Type*} [Monoid A] (c cInv : A) (n : ℕ) :
     zPowPair c cInv (-((n + 1 : ℕ) : ℤ)) = cInv ^ (n + 1) := by
   rw [zPowPair_def]; split_ifs with h
@@ -509,12 +520,16 @@ def modeExt {A : Type*} [Zero A] (k : ℕ → A) (m : ℤ) : A :=
 
 lemma modeExt_def {A : Type*} [Zero A] (k : ℕ → A) (m : ℤ) :
     modeExt k m = if 0 ≤ m then k m.natAbs else 0 := by rfl
+
 @[simp] lemma modeExt_natCast {A : Type*} [Zero A] (k : ℕ → A) (r : ℕ) :
     modeExt k (r : ℤ) = k r := by simp [modeExt_def]
+
 @[simp] lemma modeExt_zero {A : Type*} [Zero A] (k : ℕ → A) : modeExt k 0 = k 0 := by
   simp [modeExt_def]
+
 @[simp] lemma modeExt_one {A : Type*} [Zero A] (k : ℕ → A) : modeExt k 1 = k 1 :=
   modeExt_natCast k 1
+
 @[simp] lemma modeExt_of_neg {A : Type*} [Zero A] (k : ℕ → A) {m : ℤ} (hm : m < 0) :
     modeExt k m = 0 := by simp [modeExt_def, show ¬ (0 : ℤ) ≤ m by omega]
 
@@ -636,10 +651,13 @@ private lemma inv_comm {u uInv x : A} (h1 : u * uInv = 1) (h2 : uInv * u = 1)
 
 lemma cInv_comm_e (h : IsRealization q₁ q₂ q₃ gTilde e f kPos kNeg c cInv) (m : ℤ) :
     cInv * e m = e m * cInv := inv_comm h.c_mul_cInv h.cInv_mul_c (h.c_comm_e m)
+
 lemma cInv_comm_f (h : IsRealization q₁ q₂ q₃ gTilde e f kPos kNeg c cInv) (m : ℤ) :
     cInv * f m = f m * cInv := inv_comm h.c_mul_cInv h.cInv_mul_c (h.c_comm_f m)
+
 lemma cInv_comm_kPos (h : IsRealization q₁ q₂ q₃ gTilde e f kPos kNeg c cInv) (r : ℕ) :
     cInv * kPos r = kPos r * cInv := inv_comm h.c_mul_cInv h.cInv_mul_c (h.c_comm_kPos r)
+
 lemma cInv_comm_kNeg (h : IsRealization q₁ q₂ q₃ gTilde e f kPos kNeg c cInv) (r : ℕ) :
     cInv * kNeg r = kNeg r * cInv := inv_comm h.c_mul_cInv h.cInv_mul_c (h.c_comm_kNeg r)
 
@@ -669,11 +687,14 @@ lemma zPowPair_comm_kNeg (h : IsRealization q₁ q₂ q₃ gTilde e f kPos kNeg 
 
 lemma kMinus_comm_e (h : IsRealization q₁ q₂ q₃ gTilde e f kPos kNeg c cInv) (m : ℤ) :
     kNeg 0 * e m = e m * kNeg 0 := inv_comm h.kPlus_mul_kMinus h.kMinus_mul_kPlus (h.kPlus_comm_e m)
+
 lemma kMinus_comm_f (h : IsRealization q₁ q₂ q₃ gTilde e f kPos kNeg c cInv) (m : ℤ) :
     kNeg 0 * f m = f m * kNeg 0 := inv_comm h.kPlus_mul_kMinus h.kMinus_mul_kPlus (h.kPlus_comm_f m)
+
 lemma kMinus_comm_kPos (h : IsRealization q₁ q₂ q₃ gTilde e f kPos kNeg c cInv) (r : ℕ) :
     kNeg 0 * kPos r = kPos r * kNeg 0 :=
   inv_comm h.kPlus_mul_kMinus h.kMinus_mul_kPlus (h.kPlus_comm_kPos r)
+
 lemma kMinus_comm_kNeg (h : IsRealization q₁ q₂ q₃ gTilde e f kPos kNeg c cInv) (r : ℕ) :
     kNeg 0 * kNeg r = kNeg r * kNeg 0 :=
   inv_comm h.kPlus_mul_kMinus h.kMinus_mul_kPlus (h.kPlus_comm_kNeg r)
@@ -964,14 +985,19 @@ theorem mkAlgHom_surjective :
 
 @[simp] theorem mkAlgHom_e (m : ℤ) :
     mkAlgHom R q₁ q₂ q₃ gTilde (FreeAlgebra.ι R (Gen.E m)) = eGen m := by rfl
+
 @[simp] theorem mkAlgHom_f (n : ℤ) :
     mkAlgHom R q₁ q₂ q₃ gTilde (FreeAlgebra.ι R (Gen.F n)) = fGen n := by rfl
+
 @[simp] theorem mkAlgHom_kPos (r : ℕ) :
     mkAlgHom R q₁ q₂ q₃ gTilde (FreeAlgebra.ι R (Gen.KPos r)) = kPosGen r := by rfl
+
 @[simp] theorem mkAlgHom_kNeg (r : ℕ) :
     mkAlgHom R q₁ q₂ q₃ gTilde (FreeAlgebra.ι R (Gen.KNeg r)) = kNegGen r := by rfl
+
 @[simp] theorem mkAlgHom_c :
     mkAlgHom R q₁ q₂ q₃ gTilde (FreeAlgebra.ι R Gen.C) = cGen := by rfl
+
 @[simp] theorem mkAlgHom_cInv :
     mkAlgHom R q₁ q₂ q₃ gTilde (FreeAlgebra.ι R Gen.CInv) = cInvGen := by rfl
 
@@ -1092,10 +1118,15 @@ private lemma lift_genElem (g : Gen) :
   (RingQuot.liftAlgHom_mkAlgHom_apply R _ _ _).trans (FreeAlgebra.lift_ι_apply _ g)
 
 @[simp] lemma lift_eGen (m : ℤ) : lift h (eGen m) = e m := lift_genElem h (Gen.E m)
+
 @[simp] lemma lift_fGen (n : ℤ) : lift h (fGen n) = f n := lift_genElem h (Gen.F n)
+
 @[simp] lemma lift_kPosGen (r : ℕ) : lift h (kPosGen r) = kPos r := lift_genElem h (Gen.KPos r)
+
 @[simp] lemma lift_kNegGen (r : ℕ) : lift h (kNegGen r) = kNeg r := lift_genElem h (Gen.KNeg r)
+
 @[simp] lemma lift_cGen : lift h cGen = c := lift_genElem h Gen.C
+
 @[simp] lemma lift_cInvGen : lift h cInvGen = cInv := lift_genElem h Gen.CInv
 
 @[simp] lemma lift_cZPow (k : ℤ) : lift h (cZPow k) = zPowPair c cInv k := by

@@ -66,11 +66,13 @@ def mkTypePredBase (B₀ : BaseInterp L M W G)
     (tRel : (σ : FiniteType L.Ground) → M.carrier σ →
       TupleVal G (tPos σ) → TupleVal G (tNeg σ) → Prop) (r : L.Rel) :
     (mkTypePredBase B₀ tPos tNeg tRel).posTypes (.inl r) = B₀.posTypes r := rfl
+
 @[simp] lemma mkTypePredBase_negTypes_inl (B₀ : BaseInterp L M W G)
     (tPos tNeg : FiniteType L.Ground → List (StarType W))
     (tRel : (σ : FiniteType L.Ground) → M.carrier σ →
       TupleVal G (tPos σ) → TupleVal G (tNeg σ) → Prop) (r : L.Rel) :
     (mkTypePredBase B₀ tPos tNeg tRel).negTypes (.inl r) = B₀.negTypes r := rfl
+
 @[simp] lemma mkTypePredBase_relInterp_inl (B₀ : BaseInterp L M W G)
     (tPos tNeg : FiniteType L.Ground → List (StarType W))
     (tRel : (σ : FiniteType L.Ground) → M.carrier σ →
@@ -78,16 +80,19 @@ def mkTypePredBase (B₀ : BaseInterp L M W G)
     (args : SrcTupleVal M.carrier (L.relArity r))
     (p : TupleVal G (B₀.posTypes r)) (q : TupleVal G (B₀.negTypes r)) :
     (mkTypePredBase B₀ tPos tNeg tRel).relInterp (.inl r) args p q = B₀.relInterp r args p q := rfl
+
 lemma mkTypePredBase_typePosTypes (B₀ : BaseInterp L M W G)
     (tPos tNeg : FiniteType L.Ground → List (StarType W))
     (tRel : (σ : FiniteType L.Ground) → M.carrier σ →
       TupleVal G (tPos σ) → TupleVal G (tNeg σ) → Prop) (σ : FiniteType L.Ground) :
     (mkTypePredBase B₀ tPos tNeg tRel).typePosTypes σ = tPos σ := rfl
+
 lemma mkTypePredBase_typeNegTypes (B₀ : BaseInterp L M W G)
     (tPos tNeg : FiniteType L.Ground → List (StarType W))
     (tRel : (σ : FiniteType L.Ground) → M.carrier σ →
       TupleVal G (tPos σ) → TupleVal G (tNeg σ) → Prop) (σ : FiniteType L.Ground) :
     (mkTypePredBase B₀ tPos tNeg tRel).typeNegTypes σ = tNeg σ := rfl
+
 @[simp] lemma mkTypePredBase_typeRel (B₀ : BaseInterp L M W G)
     (tPos tNeg : FiniteType L.Ground → List (StarType W))
     (tRel : (σ : FiniteType L.Ground) → M.carrier σ →
@@ -105,20 +110,24 @@ def preciseTypeBase (L : FiniteTypeLang.{u, v, w}) (G : L.Ground → Type z)
     BaseInterp L.withTypePreds (TypeStructure.full L G e c).toWithTypePreds L.Ground G :=
   mkTypePredBase B₀ (fun σ ↦ [StarType.ofFiniteType σ]) (fun _ ↦ [])
     (fun σ x p _ ↦ x = cast (StarType.eval_ofFiniteType G σ) p.1)
+
 lemma preciseTypeBase_typePosTypes (L : FiniteTypeLang.{u, v, w}) (G : L.Ground → Type z)
     (e : ∀ X, G X) (c : ∀ {σ}, L.Const σ → σ.eval G)
     (B₀ : BaseInterp L (TypeStructure.full L G e c) L.Ground G) (σ : FiniteType L.Ground) :
     (preciseTypeBase L G e c B₀).typePosTypes σ = [StarType.ofFiniteType σ] := rfl
+
 lemma preciseTypeBase_typeNegTypes (L : FiniteTypeLang.{u, v, w}) (G : L.Ground → Type z)
     (e : ∀ X, G X) (c : ∀ {σ}, L.Const σ → σ.eval G)
     (B₀ : BaseInterp L (TypeStructure.full L G e c) L.Ground G) (σ : FiniteType L.Ground) :
     (preciseTypeBase L G e c B₀).typeNegTypes σ = [] := rfl
+
 @[simp] lemma preciseTypeBase_typeRel (L : FiniteTypeLang.{u, v, w}) (G : L.Ground → Type z)
     (e : ∀ X, G X) (c : ∀ {σ}, L.Const σ → σ.eval G)
     (B₀ : BaseInterp L (TypeStructure.full L G e c) L.Ground G) (σ : FiniteType L.Ground)
     (x : σ.eval G) (p : TupleVal G [StarType.ofFiniteType σ]) (q : TupleVal G []) :
     (preciseTypeBase L G e c B₀).typeRel σ x p q =
       (x = cast (StarType.eval_ofFiniteType G σ) p.1) := rfl
+
 theorem preciseTypeBase_typeHasNoNegWit (L : FiniteTypeLang.{u, v, w}) (G : L.Ground → Type z)
     (e : ∀ X, G X) (c : ∀ {σ}, L.Const σ → σ.eval G)
     (B₀ : BaseInterp L (TypeStructure.full L G e c) L.Ground G) (σ : FiniteType L.Ground) :
@@ -137,14 +146,17 @@ def finiteSetTypeBase (L : FiniteTypeLang.{u, v, w}) (G : L.Ground → Type z)
       @Membership.mem ((StarType.ofFiniteType σ).eval G)
         (NonemptyFinSet ((StarType.ofFiniteType σ).eval G)) NonemptyFinSet.instMembership
         p.1 (cast (StarType.eval_ofFiniteType G σ).symm x))
+
 lemma finiteSetTypeBase_typePosTypes (L : FiniteTypeLang.{u, v, w}) (G : L.Ground → Type z)
     (e : ∀ X, G X) (c : ∀ {σ}, L.Const σ → σ.eval G)
     (B₀ : BaseInterp L (TypeStructure.full L G e c) L.Ground G) (σ : FiniteType L.Ground) :
     (finiteSetTypeBase L G e c B₀).typePosTypes σ = [.star (StarType.ofFiniteType σ)] := rfl
+
 lemma finiteSetTypeBase_typeNegTypes (L : FiniteTypeLang.{u, v, w}) (G : L.Ground → Type z)
     (e : ∀ X, G X) (c : ∀ {σ}, L.Const σ → σ.eval G)
     (B₀ : BaseInterp L (TypeStructure.full L G e c) L.Ground G) (σ : FiniteType L.Ground) :
     (finiteSetTypeBase L G e c B₀).typeNegTypes σ = [] := rfl
+
 @[simp] lemma finiteSetTypeBase_typeRel (L : FiniteTypeLang.{u, v, w}) (G : L.Ground → Type z)
     (e : ∀ X, G X) (c : ∀ {σ}, L.Const σ → σ.eval G)
     (B₀ : BaseInterp L (TypeStructure.full L G e c) L.Ground G) (σ : FiniteType L.Ground)
@@ -153,6 +165,7 @@ lemma finiteSetTypeBase_typeNegTypes (L : FiniteTypeLang.{u, v, w}) (G : L.Groun
       @Membership.mem ((StarType.ofFiniteType σ).eval G)
         (NonemptyFinSet ((StarType.ofFiniteType σ).eval G)) NonemptyFinSet.instMembership
         p.1 (cast (StarType.eval_ofFiniteType G σ).symm x) := rfl
+
 theorem finiteSetTypeBase_typeHasNoNegWit (L : FiniteTypeLang.{u, v, w}) (G : L.Ground → Type z)
     (e : ∀ X, G X) (c : ∀ {σ}, L.Const σ → σ.eval G)
     (B₀ : BaseInterp L (TypeStructure.full L G e c) L.Ground G) (σ : FiniteType L.Ground) :
@@ -164,13 +177,17 @@ theorem finiteSetTypeBase_typeHasNoNegWit (L : FiniteTypeLang.{u, v, w}) (G : L.
 def uniformTypeBase (B₀ : BaseInterp L M W G) :
     BaseInterp L.withTypePreds M.toWithTypePreds W G :=
   mkTypePredBase B₀ (fun _ ↦ []) (fun _ ↦ []) (fun _ _ _ _ ↦ True)
+
 lemma uniformTypeBase_typePosTypes (B₀ : BaseInterp L M W G) (σ : FiniteType L.Ground) :
     (uniformTypeBase B₀).typePosTypes σ = [] := rfl
+
 lemma uniformTypeBase_typeNegTypes (B₀ : BaseInterp L M W G) (σ : FiniteType L.Ground) :
     (uniformTypeBase B₀).typeNegTypes σ = [] := rfl
+
 @[simp] lemma uniformTypeBase_typeRel (B₀ : BaseInterp L M W G) (σ : FiniteType L.Ground)
     (x : M.carrier σ) (p : TupleVal G []) (q : TupleVal G []) :
     (uniformTypeBase B₀).typeRel σ x p q = True := rfl
+
 theorem uniformTypeBase_typeIsWitFree (B₀ : BaseInterp L M W G) (σ : FiniteType L.Ground) :
     (uniformTypeBase B₀).TypeIsWitFree σ := ⟨rfl, rfl⟩
 
@@ -910,19 +927,24 @@ variable (B : BaseInterp L.withTypePreds M.toWithTypePreds W G)
 /-- Positive witness types for the context of type-informative predicates on `Δ`. -/
 abbrev typeCtxPosTypes (Δ : List (FiniteType L.Ground)) : List (StarType W) :=
   B.uCtxPosTypes (SrcFormula.typePredCtx Δ)
+
 /-- Negative witness types for the context of type-informative predicates on `Δ`. -/
 abbrev typeCtxNegTypes (Δ : List (FiniteType L.Ground)) : List (StarType W) :=
   B.uCtxNegTypes (SrcFormula.typePredCtx Δ)
+
 /-- Uniform interpretation of the context of type-informative predicates on `Δ`. -/
 abbrev typeCtxInterp (Δ : List (FiniteType L.Ground)) (env : SrcEnv M Δ)
     (c : TupleVal G (B.typeCtxPosTypes Δ)) (e : TupleVal G (starTuple (B.typeCtxNegTypes Δ))) :
     Prop := B.uCtxInterp (SrcFormula.typePredCtx Δ) env c e
+
 /-- Positive $\mathcal{I}$-witness types for a context `Γ` of source formulas. -/
 abbrev iCtxPosTypes {Δ : List (FiniteType L.Ground)} (Γ : List (SrcFormula L Δ)) :
     List (StarType W) := B.uCtxPosTypes (Γ.map SrcFormula.relativize)
+
 /-- Negative $\mathcal{I}$-witness types for a context `Γ` of source formulas. -/
 abbrev iCtxNegTypes {Δ : List (FiniteType L.Ground)} (Γ : List (SrcFormula L Δ)) :
     List (StarType W) := B.uCtxNegTypes (Γ.map SrcFormula.relativize)
+
 /-- Type-informative interpretation of a context `Γ` of source formulas. -/
 abbrev iCtxInterp {Δ : List (FiniteType L.Ground)} (Γ : List (SrcFormula L Δ))
     (env : SrcEnv M Δ) (a : TupleVal G (B.iCtxPosTypes Γ))

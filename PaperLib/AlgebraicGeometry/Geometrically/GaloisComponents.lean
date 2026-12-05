@@ -84,12 +84,14 @@ private noncomputable def affineChartPullbackHom :
   ((pullbackSpecIso k Γ(X, U) L).symm ≪≫ pullback.congrHom hφ.symm rfl ≪≫
     (pullbackRightPullbackFstIso f (specAlgMap k L) hU.fromSpec).symm).hom ≫
     pullback.snd hU.fromSpec (pullback.fst f (specAlgMap k L))
+
 private instance instIsOpenImmersionAffineChartPullbackHom :
     let _ : Algebra k Γ(X, U) := affineSectionsAlg f U
     IsOpenImmersion (affineChartPullbackHom (L := L) f hU) := by
   let _ : Algebra k Γ(X, U) := affineSectionsAlg f U
   have : IsOpenImmersion hU.fromSpec := hU.isOpenImmersion_fromSpec
   dsimp only [affineChartPullbackHom]; infer_instance
+
 private theorem affineChartPullbackHom_fst :
     let _ : Algebra k Γ(X, U) := affineSectionsAlg f U
     affineChartPullbackHom (L := L) f hU ≫ pullback.fst f (specAlgMap k L) =
@@ -102,6 +104,7 @@ private theorem affineChartPullbackHom_fst :
   simp only [affineChartPullbackHom, Iso.trans_hom, Iso.symm_hom, Category.assoc]
   rw [h1, pullback.congrHom_hom, pullback.lift_fst_assoc, Category.comp_id,
     pullbackSpecIso_inv_fst'_assoc]
+
 private theorem affineChartPullbackHom_snd :
     let _ : Algebra k Γ(X, U) := affineSectionsAlg f U
     affineChartPullbackHom (L := L) f hU ≫ pullback.snd f (specAlgMap k L) =
@@ -113,6 +116,7 @@ private theorem affineChartPullbackHom_snd :
   simp only [affineChartPullbackHom, Iso.trans_hom, Iso.symm_hom, Category.assoc]
   rw [h1, pullback.congrHom_hom, pullback.lift_snd, Category.comp_id]
   exact pullbackSpecIso_inv_snd k Γ(X, U) L
+
 private theorem range_affineChartPullbackHom :
     let _ : Algebra k Γ(X, U) := affineSectionsAlg f U
     Set.range (affineChartPullbackHom (L := L) f hU) =
@@ -144,6 +148,7 @@ private theorem affineChartPullbackHom_equivariant {k L : Type u} [Field k] [Fie
       ← Category.assoc (affineChartPullbackHom (L := L) f hU),
       affineChartPullbackHom_snd (L := L) f hU, ← Spec.map_comp, ← Spec.map_comp,
       ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]; rfl
+
 private theorem closure_image_mem_irreducibleComponents_of_isOpenEmbedding {α β : Type*}
     [TopologicalSpace α] [TopologicalSpace β] {g : α → β} (hg : Topology.IsOpenEmbedding g)
     {c : Set α} (hc : c ∈ irreducibleComponents α) :
@@ -159,6 +164,7 @@ private theorem closure_image_mem_irreducibleComponents_of_isOpenEmbedding {α �
     exact (closure_image_preimage_of_isPreirreducible g hg.isOpenMap C ⟨x, hgxC⟩
       hC.1.2 (isClosed_of_mem_irreducibleComponents C hC)).symm
   rwa [← hC_eq]
+
 private theorem minimalPrimes_finite_and_card_le_finrank_of_isDomain
     {k E D : Type*} [Field k] [Field E] [Algebra k E] [Module.Finite k E]
     [CommRing D] [IsDomain D] [Algebra k D] : (minimalPrimes (E ⊗[k] D)).Finite ∧
@@ -217,6 +223,7 @@ private theorem minimalPrimes_finite_and_card_le_finrank_of_isDomain
       exact Nat.succ_le_of_lt (Module.finrank_pos (R := K) (M := Localization.AtPrime q.asIdeal))
     simpa [Nat.card_eq_fintype_card] using hle.trans_eq hsum.symm
   exact ⟨Set.toFinite _, (Nat.card_le_card_of_injective injToSpec hinj).trans hSpecCard⟩
+
 private theorem irreducibleComponents_tensorProduct_finite_and_card_le
     {k E A : Type*} [Field k] [Field E] [Algebra k E] [Module.Finite k E]
     [CommRing A] [Algebra k A] [IrreducibleSpace (PrimeSpectrum A)] :
@@ -236,6 +243,7 @@ private theorem irreducibleComponents_tensorProduct_finite_and_card_le
     (k := k) (E := E) (D := A ⧸ nilradical A)
   have : Finite (minimalPrimes (E ⊗[k] (A ⧸ nilradical A))) := hfin.to_subtype
   exact ⟨Finite.of_equiv _ eComp.symm, (Nat.card_congr eComp).trans_le hle⟩
+
 private theorem comap_ringEquiv_mem_minimalPrimes {S T : Type*} [CommRing S] [CommRing T]
     (e : S ≃+* T) {P : Ideal T} (hP : P ∈ minimalPrimes T) :
     P.comap e.toRingHom ∈ minimalPrimes S := by
@@ -244,20 +252,24 @@ private theorem comap_ringEquiv_mem_minimalPrimes {S T : Type*} [CommRing S] [Co
   have hPle := hP.2 ⟨Ideal.IsPrime.comap (hK := hR.1) e.symm.toRingHom, bot_le⟩ fun x hx ↦ by
     have hx' : e (e.symm x) ∈ P := hle hx; rwa [e.apply_symm_apply] at hx'
   intro x hx; have hx' : e.symm (e x) ∈ R := hPle hx; rwa [e.symm_apply_apply] at hx'
+
 private noncomputable abbrev tensorLeftAut {k E A : Type*} [CommRing k] [CommRing E] [CommRing A]
     [Algebra k E] [Algebra k A] (σ : E ≃ₐ[k] E) : E ⊗[k] A ≃ₐ[k] E ⊗[k] A :=
   Algebra.TensorProduct.congr σ AlgEquiv.refl
+
 private theorem tensorLeftAut_one_apply {k E A : Type*} [CommRing k] [CommRing E] [CommRing A]
     [Algebra k E] [Algebra k A] (x : E ⊗[k] A) : tensorLeftAut (1 : E ≃ₐ[k] E) x = x := by
   induction x using TensorProduct.inductionOn with
   | tmul e a => simp [tensorLeftAut]
   | add x y hx hy => simp [map_add, hx, hy]
+
 private theorem tensorLeftAut_mul_apply {k E A : Type*} [CommRing k] [CommRing E] [CommRing A]
     [Algebra k E] [Algebra k A] (σ τ : E ≃ₐ[k] E) (x : E ⊗[k] A) :
     tensorLeftAut σ (tensorLeftAut τ x) = tensorLeftAut (σ * τ) x := by
   induction x using TensorProduct.inductionOn with
   | tmul e a => simp [tensorLeftAut]
   | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
+
 private theorem galois_transitive_minimalPrimes
     {k E A : Type*} [Field k] [Field E] [Algebra k E] [Module.Finite k E] [IsGalois k E]
     [CommRing A] [Algebra k A] [IrreducibleSpace (PrimeSpectrum A)]
@@ -300,6 +312,7 @@ private theorem galois_transitive_minimalPrimes
     fun σ _ _ _ ↦ Ideal.IsPrime.comap (hK := hQ.1.1) (tensorLeftAut σ).toRingHom).mp hsub
   exact ⟨σ, le_antisymm hPσ
     ((comap_ringEquiv_mem_minimalPrimes (tensorLeftAut σ).toRingEquiv hQ).2 hP.1 hPσ)⟩
+
 private theorem exists_nonempty_isAffineOpen_irred (X : Scheme.{u}) [IrreducibleSpace X] :
     ∃ U : X.Opens, IsAffineOpen U ∧ (U : Set X).Nonempty ∧
       Nonempty ↥(Spec Γ(X, U)) ∧ IrreducibleSpace (PrimeSpectrum Γ(X, U)) := by
@@ -366,6 +379,7 @@ theorem pullback_fst_genericPoint_mem_irreducibleComponents
   calc π ηZ = (ι ≫ π) P := by rw [← hP, Scheme.Hom.comp_apply]
     _ = hV.fromSpec qSpec := by rw [affineChartPullbackHom_fst, Scheme.Hom.comp_apply]; rfl
     _ = genericPoint X := by rw [hqGen, hGenV]
+
 /-- Over finite Galois `E / k`, each `Z ∈ Irr(X_E)` surjects onto `X` under `pullback.fst`. -/
 theorem image_pullback_fst_irreducibleComponent_eq_univ
     (Z : irreducibleComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k E))))) :
@@ -383,6 +397,7 @@ theorem image_pullback_fst_irreducibleComponent_eq_univ
   exact Set.eq_univ_iff_forall.mpr fun _ ↦
     hClosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hηX)
       (by rw [(genericPoint_spec X).def]; trivial)
+
 private noncomputable def irreducibleComponentsEquivAffineChart
     {U : X.Opens} (hU : IsAffineOpen U) (hne : (U : Set X).Nonempty) :
     let _ : Algebra k Γ(X, U) := affineSectionsAlg f U
@@ -408,6 +423,7 @@ private noncomputable def irreducibleComponentsEquivAffineChart
     (fun W ↦ Subtype.ext <|
       ι.isOpenEmbedding.isOpenMap.preimage_closure_image ι.isOpenEmbedding.injective
         ι.continuous W.1 (isClosed_of_mem_irreducibleComponents W.1 W.2))
+
 /-- Over finite Galois `E / k`, `irreducibleComponents ↥(X ×_{Spec k} Spec E)` is finite. -/
 theorem finite_irreducibleComponents_pullback_galois : (irreducibleComponents
       ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k E))))).Finite := by
@@ -418,11 +434,13 @@ theorem finite_irreducibleComponents_pullback_galois : (irreducibleComponents
   have : Finite (irreducibleComponents ↥(pullback f (specAlgMap k E))) :=
     Finite.of_equiv _ (irreducibleComponentsEquivAffineChart (E := E) f hU hne).symm
   exact Set.toFinite _
+
 variable {f} in
 /-- Instance form of `finite_irreducibleComponents_pullback_galois`. -/
 instance instFiniteIrreducibleComponentsPullbackGalois : Finite (irreducibleComponents
       ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k E))))) :=
   (finite_irreducibleComponents_pullback_galois f).to_subtype
+
 /-- `1 ≤ Nat.card (irreducibleComponents ↥X_E)` over a finite Galois extension `E / k`. -/
 theorem one_le_natCard_irreducibleComponents_pullback_galois : 1 ≤ Nat.card
       (irreducibleComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k E))))) := by
@@ -431,6 +449,7 @@ theorem one_le_natCard_irreducibleComponents_pullback_galois : 1 ≤ Nat.card
     isIrreducible_singleton
   have : Nonempty (irreducibleComponents ↥(pullback f (specAlgMap k E))) := ⟨⟨Z, hZ⟩⟩
   exact Nat.card_pos
+
 /-- `Nat.card (irreducibleComponents ↥X_E) ≤ Module.finrank k E` over a finite Galois `E / k`. -/
 theorem natCard_irreducibleComponents_pullback_galois_le_finrank : Nat.card
       (irreducibleComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k E))))) ≤
@@ -440,6 +459,7 @@ theorem natCard_irreducibleComponents_pullback_galois_le_finrank : Nat.card
   obtain ⟨_, hle⟩ := irreducibleComponents_tensorProduct_finite_and_card_le
     (k := k) (E := E) (A := Γ(X, U))
   exact (Nat.card_congr (irreducibleComponentsEquivAffineChart (E := E) f hU hne)).trans_le hle
+
 /-- **Galois transitivity**: `E ≃ₐ[k] E` acts transitively on `irreducibleComponents ↥X_E`. -/
 theorem exists_smul_eq_irreducibleComponents_pullback_galois
     (Z₁ Z₂ : irreducibleComponents ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k E))))) :
@@ -491,6 +511,7 @@ theorem exists_smul_eq_irreducibleComponents_pullback_galois
     fun h x hx ↦ h (tensorLeftAut σ x) (by
       change tensorLeftAut τ (tensorLeftAut σ x) ∈ P₁
       rwa [tensorLeftAut_mul_apply, mul_inv_cancel, tensorLeftAut_one_apply])⟩
+
 variable {f} in
 /-- `MulAction.IsPretransitive` instance for `E ≃ₐ[k] E` on `irreducibleComponents ↥X_E`. -/
 instance instIsPretransitiveBaseChangeFieldIrreducibleComponents :
@@ -531,6 +552,7 @@ private theorem unique_minimalPrime_le_of_flat_isDomain_atPrime
       rwa [IsDomain.minimalPrimes_eq_singleton_bot, Set.mem_singleton_iff] at hqMin
   have hqq := PrimeSpectrum.ext ((eqBot hQ₁min hQ₁le).trans (eqBot hQ₂min hQ₂le).symm)
   rw [show Q₁ = Q₂ by simpa using congrArg (fun q ↦ (eIso q).1.asIdeal) hqq]
+
 private theorem isPrime_nilradical_galois_of_augmentation
     {k F Ω A : Type u} [Field k] [Field F] [Field Ω] [Algebra k F] [Algebra k Ω] [Algebra F Ω]
     [IsScalarTower k F Ω] [Module.Finite k F] [IsGalois k F] [CommRing A] [Algebra k A]
@@ -586,6 +608,7 @@ private theorem isPrime_nilradical_galois_of_augmentation
     rw [nilradical, Ideal.zero_eq_bot, ← Ideal.sInf_minimalPrimes]
     change sInf (minimalPrimes (F ⊗[k] A)) = P₀; rw [hSet, sInf_singleton]
   exact hNilEq ▸ hP₀min.1.1
+
 private theorem nilradical_rTensor_field_eq_comap {k F L A : Type u} [Field k] [Field F] [Field L]
     [Algebra k F] [Algebra k L] [CommRing A] [Algebra k A] (ι : F →ₐ[k] L) : nilradical (F ⊗[k] A) =
       (nilradical (L ⊗[k] A)).comap (Algebra.TensorProduct.map ι (AlgHom.id k A)).toRingHom := by
@@ -593,6 +616,7 @@ private theorem nilradical_rTensor_field_eq_comap {k F L A : Type u} [Field k] [
     Module.Flat.rTensor_preserves_injective_linearMap _ ι.injective
   exact RingHom.nilradical_eq_comap_of_ker_le_nilradical _ fun z hz ↦ by
     rw [hinj (hz.trans (map_zero _).symm)]; exact zero_mem _
+
 private theorem isPrime_nilradical_of_forall_galois_intermediateField
     {k L A : Type u} [Field k] [Field L] [Algebra k L] [IsGalois k L] [CommRing A] [Algebra k A]
     [Nontrivial A]
@@ -627,6 +651,7 @@ private theorem isPrime_nilradical_of_forall_galois_intermediateField
   rcases (hGalois E).mem_or_mem hxyE with hx0 | hy0
   · rw [hNilEq, Ideal.mem_comap, hxE] at hx0; exact .inl hx0
   · rw [hNilEq, Ideal.mem_comap, hyE] at hy0; exact .inr hy0
+
 private theorem isGeometricallyIrreducible_of_augmentation_isDomain_atPrime
     {k A : Type u} [Field k] [CommRing A] [Algebra k A] [IrreducibleSpace (PrimeSpectrum A)]
     (ε : A →ₐ[k] k) (mΩ : Ideal (AlgebraicClosure k ⊗[k] A)) [mΩ.IsPrime]
@@ -645,6 +670,7 @@ private theorem isGeometricallyIrreducible_of_augmentation_isDomain_atPrime
   let _ : Algebra E (AlgebraicClosure k) := ιE.toRingHom.toAlgebra
   have : IsScalarTower k E (AlgebraicClosure k) := .of_algebraMap_eq fun r ↦ (ιE.commutes r).symm
   exact isPrime_nilradical_galois_of_augmentation (F := E) (Ω := AlgebraicClosure k) ε mΩ hmΩ
+
 /-- **Domain geometric-stalk criterion**: an irreducible `k`-scheme with a `k`-section whose
 `AlgebraicClosure k`-stalk is a domain is geometrically irreducible. -/
 theorem geometricallyIrreducible_of_section_isDomain_stalk
@@ -722,6 +748,7 @@ theorem geometricallyIrreducible_of_section_isDomain_stalk
     isGeometricallyIrreducible_of_augmentation_isDomain_atPrime ε pΩ_spec.asIdeal hp_ker
   have : GeometricallyIrreducible (hU.fromSpec ≫ f) := hφf ▸ inferInstance
   exact TauCeti.AlgebraicGeometry.GeometricallyIrreducible.of_comp_isDominant hU.fromSpec f
+
 /-- **Smooth rational-point criterion**: a `k`-section in `f.smoothLocus` implies
 `GeometricallyIrreducible f`. -/
 theorem geometricallyIrreducible_of_section_mem_smoothLocus
@@ -774,6 +801,7 @@ theorem rat_polynomial_smooth_section_geometricallyIrreducible :
     rw [hid, CommRingCat.ofHom_id, Spec.map_id]
   exact ⟨hNontriv, inferInstance,
     ⟨hsm, s, hs, (Scheme.Hom.smoothLocus_eq_top f).ge trivial⟩, inferInstance, inferInstance⟩
+
 private noncomputable def mvPolyFin2EquivPolyPolyRat :
     MvPolynomial (Fin 2) ℚ ≃ₐ[ℚ] Polynomial ℚ[X] :=
   AlgEquiv.ofAlgHom (MvPolynomial.aeval ![Polynomial.X, Polynomial.C Polynomial.X])
@@ -783,6 +811,7 @@ private noncomputable def mvPolyFin2EquivPolyPolyRat :
     (by apply Polynomial.algHom_ext'; · ext; simp
         · simp)
     (by ext i; fin_cases i <;> simp)
+
 private theorem prime_X0_sq_add_X1_sq_rat :
     Prime (MvPolynomial.X 0 ^ 2 + MvPolynomial.X 1 ^ 2 : MvPolynomial (Fin 2) ℚ) := by
   let e := mvPolyFin2EquivPolyPolyRat
@@ -801,9 +830,12 @@ private theorem prime_X0_sq_add_X1_sq_rat :
       one_pow] at h1; nlinarith
   exact (MulEquiv.prime_iff e.toMulEquiv).mp
     (hep ▸ UniqueFactorizationMonoid.irreducible_iff_prime.mp hp_irr)
+
 private noncomputable abbrev SumSqIdealRat : Ideal (MvPolynomial (Fin 2) ℚ) :=
   Ideal.span {MvPolynomial.X 0 ^ 2 + MvPolynomial.X 1 ^ 2}
+
 private noncomputable abbrev polyXSqAddOneRat : ℚ[X] := Polynomial.X ^ 2 + 1
+
 private theorem irreducible_polyXSqAddOneRat : Irreducible polyXSqAddOneRat := by
   have hp_deg : polyXSqAddOneRat.natDegree = 2 := by dsimp [polyXSqAddOneRat]; compute_degree!
   exact Polynomial.irreducible_of_degree_le_three_of_not_isRoot (by rw [hp_deg]; decide)
@@ -811,6 +843,7 @@ private theorem irreducible_polyXSqAddOneRat : Irreducible polyXSqAddOneRat := b
       rw [Polynomial.IsRoot.def] at hr
       simp only [polyXSqAddOneRat, Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X,
         Polynomial.eval_one] at hr; nlinarith
+
 private theorem quotient_mk_X0_ne_zero_and_not_geomIrred :
     Ideal.Quotient.mk SumSqIdealRat (MvPolynomial.X 0) ≠ 0 ∧
       ¬ Algebra.IsGeometricallyIrreducible ℚ (MvPolynomial (Fin 2) ℚ ⧸ SumSqIdealRat) := by
@@ -865,6 +898,7 @@ private theorem quotient_mk_X0_ne_zero_and_not_geomIrred :
       have hφ : φ (a0 - a1) = 2 * ii := by
         rw [map_sub]; dsimp [φ, mkEval, a0, a1]; simp [hu0_eval, hu1_eval]; ring
       exact h2i (hφ.symm.trans ((mem_nilradical.mp hM).map φ).eq_zero)
+
 /-- **Singular rational-point counterexample witness**: `Spec (ℚ[U, V] / (U^2 + V^2)) ⟶ Spec ℚ`
 is integral with a `ℚ`-section yet not geometrically irreducible. -/
 theorem rat_sumOfSquares_integral_section_not_geometricallyIrreducible :

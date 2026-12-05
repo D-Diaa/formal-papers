@@ -190,17 +190,21 @@ variable {R : Type*} [CommRing R]
 /-- Truncated polynomial partial sum `∑_{p=0}^{L} a_p x^p` for `L ≥ 0`, and `0` for `L < 0`. -/
 def padePartialSum (a : ℕ → R) (L : ℤ) (x : R) : R :=
   if 0 ≤ L then ∑ p ∈ Finset.range (L.toNat + 1), a p * x ^ p else 0
+
 /-- Definitional expansion of `PowerSeries.padePartialSum`. -/
 theorem padePartialSum_def (a : ℕ → R) (L : ℤ) (x : R) : padePartialSum a L x =
     if 0 ≤ L then ∑ p ∈ Finset.range (L.toNat + 1), a p * x ^ p else 0 := by rfl
+
 @[simp, grind =]
 theorem padePartialSum_of_nonneg (a : ℕ → R) {L : ℤ} (hL : 0 ≤ L) (x : R) :
     padePartialSum a L x = ∑ p ∈ Finset.range (L.toNat + 1), a p * x ^ p := by
   rw [padePartialSum_def, ite_eq_left_iff.mpr fun h ↦ absurd hL h]
+
 @[simp, grind =]
 theorem padePartialSum_of_neg (a : ℕ → R) {L : ℤ} (hL : L < 0) (x : R) :
     padePartialSum a L x = 0 := by
   rw [padePartialSum_def, ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hL)]
+
 /-- On `L : ℕ`, `padePartialSum a L x` is `∑ p ∈ Finset.range (L + 1), a p * x ^ p`. -/
 theorem padePartialSum_ofNat (a : ℕ → R) (L : ℕ) (x : R) :
     padePartialSum a (L : ℤ) x = ∑ p ∈ Finset.range (L + 1), a p * x ^ p := by simp
@@ -212,15 +216,18 @@ def padeBorderedDenMatrix (a : ℕ → R) (m n : ℕ) (x : R) :
   Matrix.of (Fin.cons (fun j : Fin (n + 1) ↦ x ^ (n - (j : ℕ)))
     (fun (i : Fin n) (j : Fin (n + 1)) ↦
       seqCoeff a ((m : ℤ) - (n : ℤ) + 1 + (i : ℤ) + (j : ℤ))))
+
 /-- Definitional expansion of `PowerSeries.padeBorderedDenMatrix`. -/
 theorem padeBorderedDenMatrix_def (a : ℕ → R) (m n : ℕ) (x : R) :
     padeBorderedDenMatrix a m n x =
       Matrix.of (Fin.cons (fun j : Fin (n + 1) ↦ x ^ (n - (j : ℕ)))
         (fun (i : Fin n) (j : Fin (n + 1)) ↦
           seqCoeff a ((m : ℤ) - (n : ℤ) + 1 + (i : ℤ) + (j : ℤ)))) := by rfl
+
 @[simp, grind =]
 theorem padeBorderedDenMatrix_zero (a : ℕ → R) (m n : ℕ) (x : R) (j : Fin (n + 1)) :
     padeBorderedDenMatrix a m n x 0 j = x ^ (n - (j : ℕ)) := by rfl
+
 @[simp, grind =]
 theorem padeBorderedDenMatrix_succ (a : ℕ → R) (m n : ℕ) (x : R) (i : Fin n) (j : Fin (n + 1)) :
     padeBorderedDenMatrix a m n x i.succ j =
@@ -235,6 +242,7 @@ def padeBorderedNumMatrix (a : ℕ → R) (m n : ℕ) (x : R) :
       x ^ (n - (j : ℕ)) * padePartialSum a ((m : ℤ) - (n : ℤ) + (j : ℤ)) x)
     (fun (i : Fin n) (j : Fin (n + 1)) ↦
       seqCoeff a ((m : ℤ) - (n : ℤ) + 1 + (i : ℤ) + (j : ℤ))))
+
 /-- Definitional expansion of `PowerSeries.padeBorderedNumMatrix`. -/
 theorem padeBorderedNumMatrix_def (a : ℕ → R) (m n : ℕ) (x : R) :
     padeBorderedNumMatrix a m n x =
@@ -243,10 +251,12 @@ theorem padeBorderedNumMatrix_def (a : ℕ → R) (m n : ℕ) (x : R) :
           x ^ (n - (j : ℕ)) * padePartialSum a ((m : ℤ) - (n : ℤ) + (j : ℤ)) x)
         (fun (i : Fin n) (j : Fin (n + 1)) ↦
           seqCoeff a ((m : ℤ) - (n : ℤ) + 1 + (i : ℤ) + (j : ℤ)))) := by rfl
+
 @[simp, grind =]
 theorem padeBorderedNumMatrix_zero (a : ℕ → R) (m n : ℕ) (x : R) (j : Fin (n + 1)) :
     padeBorderedNumMatrix a m n x 0 j =
       x ^ (n - (j : ℕ)) * padePartialSum a ((m : ℤ) - (n : ℤ) + (j : ℤ)) x := by rfl
+
 @[simp, grind =]
 theorem padeBorderedNumMatrix_succ (a : ℕ → R) (m n : ℕ) (x : R) (i : Fin n) (j : Fin (n + 1)) :
     padeBorderedNumMatrix a m n x i.succ j =
@@ -439,9 +449,11 @@ def seqHankelMatrix {R : Type*} (c : ℕ → R) (n : ℕ) : Matrix (Fin n) (Fin 
 /-- Definitional expansion of `PowerSeries.seqHankelMatrix`. -/
 theorem seqHankelMatrix_def {R : Type*} (c : ℕ → R) (n : ℕ) :
     seqHankelMatrix c n = Matrix.of fun (i j : Fin n) ↦ c ((i : ℕ) + (j : ℕ)) := by rfl
+
 @[simp, grind =]
 theorem seqHankelMatrix_apply {R : Type*} (c : ℕ → R) (n : ℕ) (i j : Fin n) :
     seqHankelMatrix c n i j = c ((i : ℕ) + (j : ℕ)) := by rfl
+
 @[simp]
 theorem seqHankelMatrix_transpose {R : Type*} (c : ℕ → R) (n : ℕ) :
     (seqHankelMatrix c n)ᵀ = seqHankelMatrix c n := by ext i j; simp [add_comm]
@@ -453,24 +465,30 @@ def borderedHankelMatrix {R : Type*} [Zero R] (c : ℕ → R) (n : ℕ) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
   Matrix.of (Fin.cons (Fin.cons 0 (fun j : Fin n ↦ c (j : ℕ)))
     (fun i : Fin n ↦ Fin.cons (c (i : ℕ)) (fun j : Fin n ↦ c ((i : ℕ) + (j : ℕ) + 1))))
+
 /-- Definitional expansion of `PowerSeries.borderedHankelMatrix`. -/
 theorem borderedHankelMatrix_def {R : Type*} [Zero R] (c : ℕ → R) (n : ℕ) :
     borderedHankelMatrix c n =
       Matrix.of (Fin.cons (Fin.cons 0 (fun j : Fin n ↦ c (j : ℕ)))
         (fun i : Fin n ↦ Fin.cons (c (i : ℕ)) (fun j : Fin n ↦ c ((i : ℕ) + (j : ℕ) + 1)))) := by
   rfl
+
 @[simp, grind =]
 theorem borderedHankelMatrix_zero_zero {R : Type*} [Zero R] (c : ℕ → R) (n : ℕ) :
     borderedHankelMatrix c n 0 0 = 0 := by rfl
+
 @[simp, grind =]
 theorem borderedHankelMatrix_zero_succ {R : Type*} [Zero R] (c : ℕ → R) (n : ℕ) (j : Fin n) :
     borderedHankelMatrix c n 0 j.succ = c (j : ℕ) := by rfl
+
 @[simp, grind =]
 theorem borderedHankelMatrix_succ_zero {R : Type*} [Zero R] (c : ℕ → R) (n : ℕ) (i : Fin n) :
     borderedHankelMatrix c n i.succ 0 = c (i : ℕ) := by rfl
+
 @[simp, grind =]
 theorem borderedHankelMatrix_succ_succ {R : Type*} [Zero R] (c : ℕ → R) (n : ℕ) (i j : Fin n) :
     borderedHankelMatrix c n i.succ j.succ = c ((i : ℕ) + (j : ℕ) + 1) := by rfl
+
 @[simp]
 theorem borderedHankelMatrix_transpose {R : Type*} [Zero R] (c : ℕ → R) (n : ℕ) :
     (borderedHankelMatrix c n)ᵀ = borderedHankelMatrix c n := by

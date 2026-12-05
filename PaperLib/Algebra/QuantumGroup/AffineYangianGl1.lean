@@ -442,24 +442,33 @@ private lemma zsmul_mul_left (m : ℤ) (x y : A) : (m • x) * y = m • (x * y)
 
 private lemma lie_neg_left (x y : A) : ⁅-x, y⁆ = -⁅x, y⁆ := by
   simp only [Ring.lie_def]; noncomm_ring
+
 private lemma lie_neg_right (x y : A) : ⁅x, -y⁆ = -⁅x, y⁆ := by
   simp only [Ring.lie_def]; noncomm_ring
+
 private lemma lie_swap (x y : A) : ⁅x, y⁆ = -⁅y, x⁆ := by
   simp only [Ring.lie_def]; noncomm_ring
+
 private lemma lie_add_left (x y z : A) : ⁅x + y, z⁆ = ⁅x, z⁆ + ⁅y, z⁆ := by
   simp only [Ring.lie_def]; noncomm_ring
+
 private lemma lie_add_right (x y z : A) : ⁅x, y + z⁆ = ⁅x, y⁆ + ⁅x, z⁆ := by
   simp only [Ring.lie_def]; noncomm_ring
+
 private lemma lie_sub_right (x y z : A) : ⁅x, y - z⁆ = ⁅x, y⁆ - ⁅x, z⁆ := by
   simp only [Ring.lie_def]; noncomm_ring
+
 private lemma lie_jacobi_right (x y z : A) : ⁅x, ⁅y, z⁆⁆ = ⁅⁅x, y⁆, z⁆ + ⁅y, ⁅x, z⁆⁆ := by
   simp only [Ring.lie_def]; noncomm_ring
+
 private lemma lie_smul_right {S : Type*} [CommRing S] [Algebra S A] (s : S) (x y : A) :
     ⁅x, s • y⁆ = s • ⁅x, y⁆ := by
   rw [Ring.lie_def, Ring.lie_def, Algebra.mul_smul_comm, Algebra.smul_mul_assoc, smul_sub]
+
 private lemma lie_smul_left {S : Type*} [CommRing S] [Algebra S A] (s : S) (x y : A) :
     ⁅s • x, y⁆ = s • ⁅x, y⁆ := by
   rw [Ring.lie_def, Ring.lie_def, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_sub]
+
 private lemma lie_zsmul_right (m : ℤ) (x y : A) : ⁅x, m • y⁆ = m • ⁅x, y⁆ := by
   rw [Ring.lie_def, Ring.lie_def, mul_zsmul_right, zsmul_mul_left, zsmul_sub]
 
@@ -715,8 +724,10 @@ theorem mkAlgHom_surjective : Function.Surjective (mkAlgHom R σ₂ σ₃) :=
 
 @[simp] theorem mkAlgHom_e (n : ℕ) :
     mkAlgHom R σ₂ σ₃ (FreeAlgebra.ι R (Gen.E n)) = eGen n := by rfl
+
 @[simp] theorem mkAlgHom_f (n : ℕ) :
     mkAlgHom R σ₂ σ₃ (FreeAlgebra.ι R (Gen.F n)) = fGen n := by rfl
+
 @[simp] theorem mkAlgHom_psi (n : ℕ) :
     mkAlgHom R σ₂ σ₃ (FreeAlgebra.ι R (Gen.Psi n)) = psiGen n := by rfl
 
@@ -803,7 +814,9 @@ private lemma lift_genElem (g : Gen) :
   (RingQuot.liftAlgHom_mkAlgHom_apply R _ _ _).trans (FreeAlgebra.lift_ι_apply _ g)
 
 @[simp] lemma lift_eGen (n : ℕ) : lift h (eGen n) = e n := lift_genElem h (Gen.E n)
+
 @[simp] lemma lift_fGen (n : ℕ) : lift h (fGen n) = f n := lift_genElem h (Gen.F n)
+
 @[simp] lemma lift_psiGen (n : ℕ) : lift h (psiGen n) = psi n := lift_genElem h (Gen.Psi n)
 
 end LiftSimp
@@ -850,8 +863,10 @@ def counit : AffineYangian R σ₂ σ₃ →ₐ[R] R :=
 
 @[simp] lemma counit_eGen (n : ℕ) : counit R σ₂ σ₃ (eGen n) = 0 :=
   lift_eGen IsRealization.zero n
+
 @[simp] lemma counit_fGen (n : ℕ) : counit R σ₂ σ₃ (fGen n) = 0 :=
   lift_fGen IsRealization.zero n
+
 @[simp] lemma counit_psiGen (n : ℕ) : counit R σ₂ σ₃ (psiGen n) = 0 :=
   lift_psiGen IsRealization.zero n
 

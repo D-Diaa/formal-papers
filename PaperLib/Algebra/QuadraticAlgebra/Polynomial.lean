@@ -320,7 +320,9 @@ noncomputable def powerBasis (a b : R) : PowerBasis R (QuadraticAlgebra R a b) w
   basis_eq_pow i := by fin_cases i <;> simp
 
 @[simp, grind =] theorem powerBasis_gen (a b : R) : (powerBasis a b).gen = ω := rfl
+
 @[simp, grind =] theorem powerBasis_dim (a b : R) : (powerBasis a b).dim = 2 := rfl
+
 @[simp, grind =] theorem powerBasis_basis (a b : R) : (powerBasis a b).basis = basis a b := rfl
 
 end QuotientPresentation

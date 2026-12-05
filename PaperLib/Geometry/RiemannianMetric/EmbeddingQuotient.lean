@@ -849,9 +849,12 @@ section InducedMetricContinuity
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 private local instance : NormedAddCommGroup (E →L[ℝ] ℝ) := ContinuousLinearMap.toNormedAddCommGroup
+
 private local instance : NormedSpace ℝ (E →L[ℝ] ℝ) := ContinuousLinearMap.toNormedSpace
+
 private local instance : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) :=
   ContinuousLinearMap.toNormedAddCommGroup
+
 private local instance : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] ℝ) := ContinuousLinearMap.toNormedSpace
 
 variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -1175,6 +1178,7 @@ end InducedMetricContinuity
 section CircleWitness
 private local instance : Fact (Module.finrank ℝ ℂ = 1 + 1) :=
   ⟨by norm_num [Complex.finrank_real_complex]⟩
+
 private local instance : ChartedSpace (EuclideanSpace ℝ (Fin 1)) (Submonoid.unitSphere ℂ) :=
   instChartedSpaceEuclideanSpaceRealFinOfNatNatCircle
 

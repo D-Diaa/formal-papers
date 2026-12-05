@@ -54,8 +54,10 @@ namespace TwoBridge
 
 /-- The $i$-th Schubert sign exponent $\varepsilon_i(q, p) = (-1)^{\lfloor i q / p \rfloor}$. -/
 def schubertExp (q p i : ℕ) : ℤ := (-1 : ℤ) ^ ((i * q) / p)
+
 lemma schubertExp_def (q p i : ℕ) : schubertExp q p i = (-1 : ℤ) ^ ((i * q) / p) := by
   rw [schubertExp]
+
 lemma schubertExp_eq_one_or_neg_one (q p i : ℕ) :
     schubertExp q p i = 1 ∨ schubertExp q p i = -1 := by
   rw [schubertExp]
@@ -66,6 +68,7 @@ lemma schubertExp_eq_one_or_neg_one (q p i : ℕ) :
 $b^{\varepsilon_i}$ for even $i$, in $F_2$ on generators `0` ($a$) and `1` ($b$). -/
 def schubertLetter (q p i : ℕ) : FreeGroup (Fin 2) :=
   (if Odd i then FreeGroup.of (0 : Fin 2) else FreeGroup.of (1 : Fin 2)) ^ schubertExp q p i
+
 lemma schubertLetter_def (q p i : ℕ) :
     schubertLetter q p i =
       (if Odd i then FreeGroup.of (0 : Fin 2) else FreeGroup.of (1 : Fin 2)) ^
@@ -75,6 +78,7 @@ lemma schubertLetter_def (q p i : ℕ) :
 b^{\varepsilon_{p-1}} \in F_2$. -/
 def schubertWord (q p : ℕ) : FreeGroup (Fin 2) :=
   ((List.range' 1 (p - 1)).map (schubertLetter q p)).prod
+
 lemma schubertWord_def (q p : ℕ) :
     schubertWord q p = ((List.range' 1 (p - 1)).map (schubertLetter q p)).prod := by
   rw [schubertWord]
@@ -83,6 +87,7 @@ lemma schubertWord_def (q p : ℕ) :
 b^{\varepsilon_2} a^{\varepsilon_1} \in F_2$. -/
 def schubertWordRev (q p : ℕ) : FreeGroup (Fin 2) :=
   ((List.range' 1 (p - 1)).reverse.map (schubertLetter q p)).prod
+
 lemma schubertWordRev_def (q p : ℕ) :
     schubertWordRev q p = ((List.range' 1 (p - 1)).reverse.map (schubertLetter q p)).prod := by
   rw [schubertWordRev]
@@ -90,6 +95,7 @@ lemma schubertWordRev_def (q p : ℕ) :
 /-- The defining relator $w a (b w)^{-1} \in F_2$ of the two-bridge knot group $G(q, p)$. -/
 def schubertRel (q p : ℕ) : FreeGroup (Fin 2) :=
   schubertWord q p * FreeGroup.of (0 : Fin 2) * (FreeGroup.of (1 : Fin 2) * schubertWord q p)⁻¹
+
 lemma schubertRel_def (q p : ℕ) :
     schubertRel q p =
       schubertWord q p * FreeGroup.of (0 : Fin 2) *
@@ -99,8 +105,10 @@ lemma schubertRel_def (q p : ℕ) :
 quotient of $F_2$ by the single Schubert relator `schubertRel q p`. -/
 @[expose] def TwoBridgeGroup (q p : ℕ) : Type :=
   PresentedGroup ({schubertRel q p} : Set (FreeGroup (Fin 2)))
+
 lemma twoBridgeGroup_def (q p : ℕ) :
     TwoBridgeGroup q p = PresentedGroup ({schubertRel q p} : Set (FreeGroup (Fin 2))) := rfl
+
 /-- Group structure on `KnotTheory.TwoBridge.TwoBridgeGroup`. -/
 instance instGroup (q p : ℕ) : Group (TwoBridgeGroup q p) :=
   inferInstanceAs (Group (PresentedGroup ({schubertRel q p} : Set (FreeGroup (Fin 2)))))
@@ -108,13 +116,16 @@ instance instGroup (q p : ℕ) : Group (TwoBridgeGroup q p) :=
 /-- Canonical quotient homomorphism $F_2 \twoheadrightarrow G(q, p)$. -/
 def mk (q p : ℕ) : FreeGroup (Fin 2) →* TwoBridgeGroup q p :=
   PresentedGroup.mk ({schubertRel q p} : Set (FreeGroup (Fin 2)))
+
 lemma mk_def (q p : ℕ) :
     mk q p = PresentedGroup.mk ({schubertRel q p} : Set (FreeGroup (Fin 2))) := by rw [mk]
+
 lemma mk_surjective (q p : ℕ) : Function.Surjective (mk q p) := PresentedGroup.mk_surjective _
 
 /-- First meridian generator $a = \bar{x}_0 \in G(q, p)$. -/
 def genA (q p : ℕ) : TwoBridgeGroup q p :=
   PresentedGroup.of (rels := ({schubertRel q p} : Set (FreeGroup (Fin 2)))) (0 : Fin 2)
+
 lemma genA_def (q p : ℕ) :
     genA q p = PresentedGroup.of (rels := ({schubertRel q p} : Set (FreeGroup (Fin 2)))) 0 := by
   rw [genA]
@@ -122,22 +133,26 @@ lemma genA_def (q p : ℕ) :
 /-- Second meridian generator $b = \bar{x}_1 \in G(q, p)$. -/
 def genB (q p : ℕ) : TwoBridgeGroup q p :=
   PresentedGroup.of (rels := ({schubertRel q p} : Set (FreeGroup (Fin 2)))) (1 : Fin 2)
+
 lemma genB_def (q p : ℕ) :
     genB q p = PresentedGroup.of (rels := ({schubertRel q p} : Set (FreeGroup (Fin 2)))) 1 := by
   rw [genB]
 
 @[simp, grind =] lemma mk_of_zero (q p : ℕ) : mk q p (FreeGroup.of (0 : Fin 2)) = genA q p := by
   rw [mk, genA, PresentedGroup.of]; rfl
+
 @[simp, grind =] lemma mk_of_one (q p : ℕ) : mk q p (FreeGroup.of (1 : Fin 2)) = genB q p := by
   rw [mk, genB, PresentedGroup.of]; rfl
 
 /-- Preferred meridian $\mu = a \in G(q, p)$ of the two-bridge knot group. -/
 def meridian (q p : ℕ) : TwoBridgeGroup q p := genA q p
+
 lemma meridian_def (q p : ℕ) : meridian q p = genA q p := by rw [meridian]
 
 /-- Total writhe correction exponent $\varepsilon(q, p) = -2 \sum_{i=1}^{p-1} \varepsilon_i(q, p)$
 for the canonical longitude of $G(q, p)$. -/
 def schubertEpsilon (q p : ℕ) : ℤ := -2 * ∑ i ∈ Finset.Icc 1 (p - 1), schubertExp q p i
+
 lemma schubertEpsilon_def (q p : ℕ) :
     schubertEpsilon q p = -2 * ∑ i ∈ Finset.Icc 1 (p - 1), schubertExp q p i := by
   rw [schubertEpsilon]
@@ -146,6 +161,7 @@ lemma schubertEpsilon_def (q p : ℕ) :
 group. -/
 def longitude (q p : ℕ) : TwoBridgeGroup q p :=
   mk q p (schubertWordRev q p * schubertWord q p * FreeGroup.of (0 : Fin 2) ^ schubertEpsilon q p)
+
 lemma longitude_def (q p : ℕ) :
     longitude q p =
       mk q p (schubertWordRev q p * schubertWord q p *
@@ -181,18 +197,21 @@ def lift {G : Type*} [Group G] {q p : ℕ} (gA gB : G)
     (hrel : FreeGroup.lift ![gA, gB] (schubertWord q p) * gA =
       gB * FreeGroup.lift ![gA, gB] (schubertWord q p)) : TwoBridgeGroup q p →* G :=
   PresentedGroup.toGroup (rels := ({schubertRel q p} : Set (FreeGroup (Fin 2)))) (lift_rels hrel)
+
 @[simp, grind =] lemma lift_genA {G : Type*} [Group G] {q p : ℕ} (gA gB : G)
     (hrel : FreeGroup.lift ![gA, gB] (schubertWord q p) * gA =
       gB * FreeGroup.lift ![gA, gB] (schubertWord q p)) :
     lift gA gB hrel (genA q p) = gA :=
   PresentedGroup.toGroup.of (rels := ({schubertRel q p} : Set (FreeGroup (Fin 2))))
     (lift_rels hrel) (x := (0 : Fin 2))
+
 @[simp, grind =] lemma lift_genB {G : Type*} [Group G] {q p : ℕ} (gA gB : G)
     (hrel : FreeGroup.lift ![gA, gB] (schubertWord q p) * gA =
       gB * FreeGroup.lift ![gA, gB] (schubertWord q p)) :
     lift gA gB hrel (genB q p) = gB :=
   PresentedGroup.toGroup.of (rels := ({schubertRel q p} : Set (FreeGroup (Fin 2))))
     (lift_rels hrel) (x := (1 : Fin 2))
+
 @[ext] lemma hom_ext {G : Type*} [Group G] {q p : ℕ} {f g : TwoBridgeGroup q p →* G}
     (hA : f (genA q p) = g (genA q p)) (hB : f (genB q p) = g (genB q p)) : f = g :=
   PresentedGroup.ext (rels := ({schubertRel q p} : Set (FreeGroup (Fin 2)))) fun i ↦ by
@@ -206,6 +225,7 @@ lemma map_mk {G : Type*} [Group G] {q p : ℕ} (ρ : TwoBridgeGroup q p →* G)
   DFunLike.congr_fun
     (FreeGroup.ext_hom (ρ.comp (mk q p)) _ fun i ↦ by
       fin_cases i <;> simp [FreeGroup.lift_apply_of]) w
+
 @[simp, grind =] lemma lift_mk {G : Type*} [Group G] {q p : ℕ} (gA gB : G)
     (hrel : FreeGroup.lift ![gA, gB] (schubertWord q p) * gA =
       gB * FreeGroup.lift ![gA, gB] (schubertWord q p)) (w : FreeGroup (Fin 2)) :
@@ -276,6 +296,7 @@ def rileyPolyEval (q p : ℕ) (m : Fˣ) (u : F) : F :=
   let W : Matrix (Fin 2) (Fin 2) F :=
     (FreeGroup.lift ![Riley.rileyG m, Riley.rileyH m u] (schubertWord q p) : SL(2, F))
   W 0 0 + ((↑m⁻¹ : F) - (m : F)) * W 0 1
+
 lemma rileyPolyEval_def (q p : ℕ) (m : Fˣ) (u : F) :
     rileyPolyEval q p m u =
       ((FreeGroup.lift ![Riley.rileyG m, Riley.rileyH m u] (schubertWord q p) : SL(2, F)) :
@@ -287,10 +308,15 @@ lemma rileyPolyEval_def (q p : ℕ) (m : Fˣ) (u : F) :
 /-- The Riley involution matrix $J(u) = \begin{psmallmatrix} 0 & 1 \\ -u & 0 \end{psmallmatrix}$
 over any commutative ring $F$. -/
 def J (u : F) : Matrix (Fin 2) (Fin 2) F := Matrix.of ![![0, 1], ![-u, 0]]
+
 lemma J_def (u : F) : J u = Matrix.of ![![0, 1], ![-u, 0]] := by rw [J]
+
 @[simp, grind =] lemma J_apply_00 (u : F) : J u 0 0 = 0 := by rw [J]; rfl
+
 @[simp, grind =] lemma J_apply_01 (u : F) : J u 0 1 = 1 := by rw [J]; rfl
+
 @[simp, grind =] lemma J_apply_10 (u : F) : J u 1 0 = -u := by rw [J]; rfl
+
 @[simp, grind =] lemma J_apply_11 (u : F) : J u 1 1 = 0 := by rw [J]; rfl
 
 /-- Over any commutative ring $F$, $J(u) G(m)^{-1} = H(m, u) J(u)$. -/
@@ -449,9 +475,11 @@ solution $(m, u)$ of $\phi_{q,p}(m, u) = 0$ (for odd coprime $q, p$). -/
 def rileyRep {q p : ℕ} (hq : Odd q) (hp : Odd p) (hcop : Nat.Coprime q p) (m : Fˣ) (u : F)
     (hφ : rileyPolyEval q p m u = 0) : TwoBridgeGroup q p →* SL(2, F) :=
   lift (Riley.rileyG m) (Riley.rileyH m u) ((riley_rel_iff hq hp hcop m u).mpr hφ)
+
 @[simp, grind =] lemma rileyRep_genA {q p : ℕ} (hq : Odd q) (hp : Odd p) (hcop : Nat.Coprime q p)
     (m : Fˣ) (u : F) (hφ : rileyPolyEval q p m u = 0) :
     rileyRep hq hp hcop m u hφ (genA q p) = Riley.rileyG m := lift_genA _ _ _
+
 @[simp, grind =] lemma rileyRep_genB {q p : ℕ} (hq : Odd q) (hp : Odd p) (hcop : Nat.Coprime q p)
     (m : Fˣ) (u : F) (hφ : rileyPolyEval q p m u = 0) :
     rileyRep hq hp hcop m u hφ (genB q p) = Riley.rileyH m u := lift_genB _ _ _
@@ -462,8 +490,10 @@ def rileyRep {q p : ℕ} (hq : Odd q) (hp : Odd p) (hcop : Nat.Coprime q p) (m :
 representation $\rho : \Gamma \to \mathrm{SL}_2(F)$. -/
 def sl2Char {Γ : Type*} [Group Γ] (ρ : Γ →* SL(2, F)) (γ : Γ) : F :=
   (ρ γ : Matrix (Fin 2) (Fin 2) F).trace
+
 lemma sl2Char_def {Γ : Type*} [Group Γ] (ρ : Γ →* SL(2, F)) (γ : Γ) :
     sl2Char ρ γ = (ρ γ : Matrix (Fin 2) (Fin 2) F).trace := by rw [sl2Char]
+
 @[simp, grind =] lemma sl2Char_one {Γ : Type*} [Group Γ] (ρ : Γ →* SL(2, F)) :
     sl2Char ρ 1 = 2 := by
   rw [sl2Char, map_one, Matrix.SpecialLinearGroup.coe_one, Matrix.trace_one, Fintype.card_fin]
@@ -507,11 +537,14 @@ theorem sl2Char_mul_add_mul_inv {Γ : Type*} [Group Γ] (ρ : Γ →* SL(2, F)) 
 of a representation $\rho : G(q, p) \to \mathrm{SL}_2(F)$. -/
 def twoBridgeCharCoords {q p : ℕ} (ρ : TwoBridgeGroup q p →* SL(2, F)) : F × F :=
   (sl2Char ρ (genA q p), sl2Char ρ (genA q p * (genB q p)⁻¹))
+
 lemma twoBridgeCharCoords_def {q p : ℕ} (ρ : TwoBridgeGroup q p →* SL(2, F)) :
     twoBridgeCharCoords ρ = (sl2Char ρ (genA q p), sl2Char ρ (genA q p * (genB q p)⁻¹)) := by
   rw [twoBridgeCharCoords]
+
 @[simp, grind =] lemma twoBridgeCharCoords_fst {q p : ℕ} (ρ : TwoBridgeGroup q p →* SL(2, F)) :
     (twoBridgeCharCoords ρ).1 = sl2Char ρ (genA q p) := by rw [twoBridgeCharCoords]
+
 @[simp, grind =] lemma twoBridgeCharCoords_snd {q p : ℕ} (ρ : TwoBridgeGroup q p →* SL(2, F)) :
     (twoBridgeCharCoords ρ).2 = sl2Char ρ (genA q p * (genB q p)⁻¹) := by
   rw [twoBridgeCharCoords]
@@ -637,12 +670,15 @@ theorem isReducibleSL2Rep_trivialRep (q p : ℕ) :
 sending $a \mapsto G(1)$ and $b \mapsto H(1, -1)$, defined over every field $F$. -/
 def trefoilParabolicRep : TwoBridgeGroup 1 3 →* SL(2, F) :=
   rileyRep odd_one (by decide) (by decide) (1 : Fˣ) (-1) (by rw [rileyPolyEval_one_three]; simp)
+
 lemma trefoilParabolicRep_def : trefoilParabolicRep (F := F) =
     rileyRep odd_one (by decide) (by decide) (1 : Fˣ) (-1)
       (by rw [rileyPolyEval_one_three]; simp) := by rfl
+
 @[simp, grind =] lemma trefoilParabolicRep_genA :
     trefoilParabolicRep (F := F) (genA 1 3) = Riley.rileyG (1 : Fˣ) := by
   rw [trefoilParabolicRep_def, rileyRep_genA]
+
 @[simp, grind =] lemma trefoilParabolicRep_genB :
     trefoilParabolicRep (F := F) (genB 1 3) = Riley.rileyH (1 : Fˣ) (-1) := by
   rw [trefoilParabolicRep_def, rileyRep_genB]

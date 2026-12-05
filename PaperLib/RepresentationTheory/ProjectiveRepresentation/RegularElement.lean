@@ -658,9 +658,11 @@ namespace TwistedMonoidAlgebra
 private noncomputable def regularClassRep {k G : Type*} [CommSemiring k] [Group G]
     (α : G → G → kˣ) (i : {q : ConjClasses G // IsAlphaRegularClass α q}) : G :=
   (ConjClasses.exists_rep i.1).choose
+
 private theorem mk_regularClassRep {k G : Type*} [CommSemiring k] [Group G]
     (α : G → G → kˣ) (i : {q : ConjClasses G // IsAlphaRegularClass α q}) :
     ConjClasses.mk (regularClassRep α i) = i.1 := (ConjClasses.exists_rep i.1).choose_spec
+
 private theorem isAlphaRegular_regularClassRep {k G : Type*} [CommSemiring k] [Group G]
     (α : G → G → kˣ) (i : {q : ConjClasses G // IsAlphaRegularClass α q}) :
     IsAlphaRegular α (regularClassRep α i) := i.2 (regularClassRep α i) (mk_regularClassRep α i)
@@ -669,6 +671,7 @@ private noncomputable def centerBasisVec (k G : Type*) [CommSemiring k] [Group G
     (α : G → G → kˣ) [IsFactorSet α] (i : {q : ConjClasses G // IsAlphaRegularClass α q}) :
     Subalgebra.center k (twistedMonoidAlgebra k G α) :=
   twistedClassSum k α (regularClassRep α i) (isAlphaRegular_regularClassRep α i)
+
 private theorem repr_centerBasisVec_regularClassRep_eq_zero {k G : Type*} [CommSemiring k]
     [Group G] [Finite G] (α : G → G → kˣ) [IsFactorSet α]
     {i j : {q : ConjClasses G // IsAlphaRegularClass α q}} (hij : i ≠ j) :
@@ -772,13 +775,16 @@ end TwistedMonoidAlgebra
 section Witnesses
 
 private abbrev KleinFourWitness : Type := Multiplicative (ZMod 2 × ZMod 2)
+
 private def witnessSign (b : ZMod 2) : ℚˣ := if b = 1 then -1 else 1
+
 private theorem witnessSign_add (a b : ZMod 2) :
     witnessSign (a + b) = witnessSign a * witnessSign b := by
   fin_cases a <;> fin_cases b <;> simp +decide [witnessSign]
 
 private def kleinFourWitnessCocycle (x y : KleinFourWitness) : ℚˣ :=
   witnessSign (x.toAdd.1 * y.toAdd.2)
+
 private instance instIsFactorSetKleinFourWitnessCocycle : IsFactorSet kleinFourWitnessCocycle where
   cocycle g h j := by
     simp only [kleinFourWitnessCocycle, toAdd_mul, Prod.fst_add, Prod.snd_add,

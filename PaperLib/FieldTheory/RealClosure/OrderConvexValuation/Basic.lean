@@ -57,15 +57,19 @@ variable {F : Type*} [Field F]
 /-- The linear order on a field `F` induced by `O : RealSpectrum F`, with `x ≤ y ↔ y - x ∈ O`. -/
 @[instance_reducible] noncomputable def linearOrder (O : RealSpectrum F) : LinearOrder F :=
   LinearOrder.ofAddSubmonoid O.isPreordering.isPointed O.isSpanning (dec := Classical.decPred _)
+
 /-- Definitional unfolding of `RealSpectrum.linearOrder` via `LinearOrder.ofAddSubmonoid`. -/
 theorem linearOrder_def (O : RealSpectrum F) : O.linearOrder =
     LinearOrder.ofAddSubmonoid O.isPreordering.isPointed O.isSpanning
       (dec := Classical.decPred _) := rfl
+
 /-- Order characterization for `O.linearOrder`: `x ≤ y` if and only if `y - x ∈ O`. -/
 theorem linearOrder_le_iff (O : RealSpectrum F) {x y : F} : O.linearOrder.le x y ↔ y - x ∈ O := .rfl
+
 /-- Nonnegativity characterization for `O.linearOrder`: `0 ≤ x` if and only if `x ∈ O`. -/
 theorem linearOrder_nonneg_iff (O : RealSpectrum F) {x : F} : O.linearOrder.le 0 x ↔ x ∈ O := by
   change x - 0 ∈ O ↔ x ∈ O; rw [sub_zero]
+
 /-- Strict positivity characterization for `O.linearOrder`: `0 < x` iff `x ∈ O` and `x ≠ 0`. -/
 theorem linearOrder_pos_iff (O : RealSpectrum F) {x : F} :
     O.linearOrder.lt 0 x ↔ x ∈ O ∧ x ≠ 0 := by
@@ -104,6 +108,7 @@ noncomputable def signHom (O : RealSpectrum F) : Fˣ →* ℤˣ where
 theorem signHom_def (O : RealSpectrum F) (u : Fˣ) :
     O.signHom u = (let _ := Classical.propDecidable ((u : F) ∈ O); if (u : F) ∈ O then 1 else -1) :=
   rfl
+
 /-- `O.signHom u = 1` if and only if `(u : F) ∈ O`. -/
 @[simp, grind =] theorem signHom_eq_one_iff (O : RealSpectrum F) (u : Fˣ) :
     O.signHom u = 1 ↔ (u : F) ∈ O := by
@@ -119,6 +124,7 @@ variable {F : Type*} [Field F] [LinearOrder F]
 /-- A subring `A` of a linearly ordered field `F` is *order-convex* if `(A : Set F)` is an
 order-connected (`Set.OrdConnected`) subset of `F`. -/
 def IsOrderConvex (A : Subring F) : Prop := (A : Set F).OrdConnected
+
 /-- Definitional unfolding of `Subring.IsOrderConvex` as `Set.OrdConnected` of the carrier. -/
 theorem isOrderConvex_def (A : Subring F) : A.IsOrderConvex = (A : Set F).OrdConnected := rfl
 
@@ -184,14 +190,17 @@ variable {F : Type*} [Field F] [LinearOrder F]
 /-- A valuation subring `V` of a linearly ordered field `F` is *order-convex* if `(V : Set F)` is an
 order-connected (`Set.OrdConnected`) subset of `F`. -/
 def IsOrderConvex (V : ValuationSubring F) : Prop := (V : Set F).OrdConnected
+
 /-- Definitional unfolding of `ValuationSubring.IsOrderConvex` as `Set.OrdConnected`. -/
 theorem isOrderConvex_def (V : ValuationSubring F) : V.IsOrderConvex = (V : Set F).OrdConnected :=
   rfl
+
 /-- Elementwise characterization of `ValuationSubring.IsOrderConvex`. -/
 @[simp, grind =] theorem isOrderConvex_iff {V : ValuationSubring F} :
     V.IsOrderConvex ↔ ∀ ⦃a b x : F⦄, a ∈ V → b ∈ V → a ≤ x → x ≤ b → x ∈ V :=
   ⟨fun h _ _ _ ha hb hax hxb ↦ h.out ha hb ⟨hax, hxb⟩,
    fun h ↦ ⟨fun _ ha _ hb _ hx ↦ h ha hb hx.1 hx.2⟩⟩
+
 /-- Downward closure of an order-convex valuation subring on nonnegative elements. -/
 theorem IsOrderConvex.mem_of_nonneg_le {V : ValuationSubring F} (hV : V.IsOrderConvex) {x y : F}
     (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ∈ V) : x ∈ V :=
@@ -325,18 +334,22 @@ theorem isOrderConvex_tfae (V : ValuationSubring F) :
 /-- Downward-closure characterization of `V.IsOrderConvex` on `F_{≥ 0}`. -/
 theorem isOrderConvex_iff_mem_of_nonneg_le :
     V.IsOrderConvex ↔ ∀ ⦃x y : F⦄, 0 ≤ x → x ≤ y → y ∈ V → x ∈ V := (isOrderConvex_tfae V).out 1 2
+
 /-- Valuation-monotonicity characterization of `V.IsOrderConvex`. -/
 theorem isOrderConvex_iff_valuation_le_of_abs_le :
     V.IsOrderConvex ↔ ∀ ⦃x y : F⦄, |x| ≤ |y| → V.valuation x ≤ V.valuation y :=
   (isOrderConvex_tfae V).out 1 3
+
 /-- Maximal-ideal order-convexity characterization of `V.IsOrderConvex`. -/
 theorem isOrderConvex_iff_ordConnected_maximalIdeal :
     V.IsOrderConvex ↔ (Subtype.val '' (IsLocalRing.maximalIdeal V : Set V)).OrdConnected :=
   (isOrderConvex_tfae V).out 1 4
+
 /-- Unit-ball maximal-ideal characterization of `V.IsOrderConvex`. -/
 theorem isOrderConvex_iff_abs_lt_one_maximalIdeal :
     V.IsOrderConvex ↔ ∀ m : V, m ∈ IsLocalRing.maximalIdeal V → |(m : F)| < 1 :=
   (isOrderConvex_tfae V).out 1 5
+
 /-- Principal-unit positivity characterization `1 + 𝔪_V ⊆ F_{> 0}` of `V.IsOrderConvex`. -/
 theorem isOrderConvex_iff_one_add_pos_maximalIdeal :
     V.IsOrderConvex ↔ ∀ m : V, m ∈ IsLocalRing.maximalIdeal V → (0 : F) < 1 + (m : F) :=
@@ -356,14 +369,17 @@ theorem isOrderConvex_iff_Icc_zero_one_subset :
 /-- Monotonicity of `V.valuation` with respect to absolute value under `V.IsOrderConvex`. -/
 theorem IsOrderConvex.valuation_le_of_abs_le (hV : V.IsOrderConvex) {x y : F} (hxy : |x| ≤ |y|) :
     V.valuation x ≤ V.valuation y := isOrderConvex_iff_valuation_le_of_abs_le.mp hV hxy
+
 /-- Order-convexity in `F` of `Subtype.val '' (IsLocalRing.maximalIdeal V : Set V)`. -/
 theorem IsOrderConvex.ordConnected_image_maximalIdeal (hV : V.IsOrderConvex) :
     (Subtype.val '' (IsLocalRing.maximalIdeal V : Set V)).OrdConnected :=
   isOrderConvex_iff_ordConnected_maximalIdeal.mp hV
+
 /-- Every element of the maximal ideal of an order-convex valuation subring has `|m| < 1`. -/
 theorem IsOrderConvex.abs_lt_one_of_mem_maximalIdeal (hV : V.IsOrderConvex) {m : V}
     (hm : m ∈ IsLocalRing.maximalIdeal V) : |(m : F)| < 1 :=
   isOrderConvex_iff_abs_lt_one_maximalIdeal.mp hV m hm
+
 /-- Every `m ∈ 𝔪_V` in an order-convex valuation subring satisfies `0 < 1 + m` in `F`. -/
 theorem IsOrderConvex.one_add_pos_of_mem_maximalIdeal (hV : V.IsOrderConvex) {m : V}
     (hm : m ∈ IsLocalRing.maximalIdeal V) : (0 : F) < 1 + (m : F) :=
@@ -402,6 +418,7 @@ def residueRealSpectrum (hV : V.IsOrderConvex) : RealSpectrum (IsLocalRing.Resid
 theorem residueRealSpectrum_def (hV : V.IsOrderConvex) :
     (hV.residueRealSpectrum : Set (IsLocalRing.ResidueField V)) =
       {z | ∃ u : V, 0 ≤ (u : F) ∧ IsLocalRing.residue V u = z} := rfl
+
 /-- Membership criterion for `hV.residueRealSpectrum`. -/
 @[simp, grind =] theorem mem_residueRealSpectrum_iff (hV : V.IsOrderConvex)
     {z : IsLocalRing.ResidueField V} :
@@ -410,20 +427,24 @@ theorem residueRealSpectrum_def (hV : V.IsOrderConvex) :
 /-- The induced `LinearOrder` on `IsLocalRing.ResidueField V` when `V` is order-convex in `F`. -/
 @[instance_reducible] noncomputable def residueLinearOrder (hV : V.IsOrderConvex) :
     LinearOrder (IsLocalRing.ResidueField V) := hV.residueRealSpectrum.linearOrder
+
 /-- Definitional unfolding of `hV.residueLinearOrder` as `hV.residueRealSpectrum.linearOrder`. -/
 theorem residueLinearOrder_def (hV : V.IsOrderConvex) :
     hV.residueLinearOrder = hV.residueRealSpectrum.linearOrder := rfl
+
 /-- Equipped with `hV.residueLinearOrder`, `IsLocalRing.ResidueField V` is a strictly ordered ring.
 -/
 theorem isStrictOrderedRing_residueField (hV : V.IsOrderConvex) :
     @IsStrictOrderedRing (IsLocalRing.ResidueField V) _ hV.residueLinearOrder.toPartialOrder :=
   hV.residueRealSpectrum.isStrictOrderedRing
+
 /-- Nonnegativity criterion `0 ≤ π_V(a) ↔ ∃ u : V, 0 ≤ u ∧ π_V(u) = π_V(a)` in the residue order.
 -/
 theorem residue_nonneg_iff (hV : V.IsOrderConvex) (a : V) :
     hV.residueLinearOrder.le 0 (IsLocalRing.residue V a) ↔
       ∃ u : V, 0 ≤ (u : F) ∧ IsLocalRing.residue V u = IsLocalRing.residue V a :=
   hV.residueRealSpectrum.linearOrder_nonneg_iff
+
 /-- Monotonicity of `IsLocalRing.residue V` with respect to `hV.residueLinearOrder`. -/
 theorem monotone_residue (hV : V.IsOrderConvex) :
     @Monotone V (IsLocalRing.ResidueField V) inferInstance

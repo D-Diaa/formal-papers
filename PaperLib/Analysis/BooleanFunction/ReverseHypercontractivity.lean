@@ -40,6 +40,7 @@ open scoped Topology BigOperators BooleanFunction
 section SingleSiteReverseHC
 
 private def sinhHalf (x : ℝ) : ℝ := (Real.exp x - Real.exp (-x)) / 2
+
 private def coshHalf (x : ℝ) : ℝ := (Real.exp x + Real.exp (-x)) / 2
 
 private lemma hasDerivAt_sinhHalf (x : ℝ) : HasDerivAt sinhHalf (coshHalf x) x := by
@@ -197,6 +198,7 @@ private lemma rpow_sub_one_mul_log_le {u r : ℝ} (hu : 0 < u) (hr1 : r < 1) (hr
     field_simp [hr_sub.ne', hev_ne, herv_ne]
     ring
   linarith
+
 private lemma finite_reverse_log_sobolev {α : Type*} [Fintype α] {w X : α → ℝ}
     (hw : ∀ x, 0 ≤ w x) (hw_sum : ∑ x, w x = 1) (hX : ∀ x, 0 < X x)
     {r : ℝ} (hr1 : r < 1) (hr0 : r ≠ 0) :
@@ -305,6 +307,7 @@ private lemma finite_reverse_log_sobolev {α : Type*} [Fintype α] {w X : α →
     mul_le_mul_of_nonneg_left
       (Finset.sum_le_sum fun x _ ↦ Finset.sum_le_sum fun y _ ↦ hpt x y) (by positivity)
   linarith [hent_le, hsym1, hsym2, hsum_le]
+
 private lemma single_site_reverse_hypercontractivity_nonzero {α : Type*} [Fintype α]
     {w f : α → ℝ} (hw : ∀ x, 0 ≤ w x) (hw_sum : ∑ x, w x = 1) (hf : ∀ x, 0 < f x)
     {q p : ℝ} (hqp : q < p) (hp1 : p < 1) (hq0 : q ≠ 0) (hp0 : p ≠ 0) :
@@ -539,6 +542,7 @@ private lemma single_site_reverse_hypercontractivity_nonzero {α : Type*} [Finty
     rw [Real.rpow_def_of_pos hpos, div_eq_mul_inv, one_div]
   rw [← hG0, ← hGtStar]
   exact Real.exp_le_exp.mpr hG_le
+
 private lemma two_term_minkowski_pos {α : Type*} [Fintype α] {u A B : α → ℝ}
     (hu : ∀ i, 0 ≤ u i) (hA : ∀ i, 0 < A i) (hB : ∀ i, 0 < B i)
     (hne : ∃ i₀ : α, 0 < u i₀) {r : ℝ} (hr0 : r ≠ 0) :

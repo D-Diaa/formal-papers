@@ -60,8 +60,10 @@ def equivRangeProdKerOfIdempotent (f : M →ₗ[R] M) (hf : f.comp f = f) :
 
 @[simp, grind =] theorem equivRangeProdKerOfIdempotent_apply_fst (f : M →ₗ[R] M)
     (hf : f.comp f = f) (x : M) : ((equivRangeProdKerOfIdempotent f hf x).1 : M) = f x := by rfl
+
 @[simp, grind =] theorem equivRangeProdKerOfIdempotent_apply_snd (f : M →ₗ[R] M)
     (hf : f.comp f = f) (x : M) : ((equivRangeProdKerOfIdempotent f hf x).2 : M) = x - f x := by rfl
+
 @[simp, grind =] theorem equivRangeProdKerOfIdempotent_symm_apply (f : M →ₗ[R] M)
     (hf : f.comp f = f) (p : LinearMap.range f × LinearMap.ker f) :
     (equivRangeProdKerOfIdempotent f hf).symm p = p.1.1 + p.2.1 := by rfl
@@ -78,13 +80,19 @@ section PermElements
 def finCycle (k : ℕ) : Equiv.Perm (Fin k) := finRotate k
 
 theorem finCycle_def (k : ℕ) : finCycle k = finRotate k := by rfl
+
 @[simp, grind =] theorem finCycle_zero : finCycle 0 = 1 := by rfl
+
 @[simp, grind =] theorem finCycle_one : finCycle 1 = 1 := Subsingleton.elim _ _
+
 @[simp, grind =] theorem finCycle_apply (k : ℕ) (i : Fin (k + 1)) : finCycle (k + 1) i = i + 1 :=
   finRotate_apply i
+
 @[grind =] theorem finCycle_last (k : ℕ) : finCycle (k + 1) (Fin.last k) = 0 := finRotate_last
+
 @[simp, grind =] theorem finCycle_symm_apply (k : ℕ) (i : Fin (k + 1)) :
     (finCycle (k + 1)).symm i = i - 1 := finRotate_symm_apply i
+
 @[grind =] theorem finCycle_symm_zero (k : ℕ) : (finCycle (k + 1)).symm 0 = Fin.last k :=
   (finCycle (k + 1)).injective (by simp)
 
@@ -99,6 +107,7 @@ def permEmbedRight (k : ℕ) : Equiv.Perm (Fin k) →* Equiv.Perm (Fin (k + 1)) 
 
 @[simp, grind =] theorem permEmbedRight_apply_zero (k : ℕ) (σ : Equiv.Perm (Fin k)) :
     permEmbedRight k σ 0 = 0 := by rfl
+
 @[simp, grind =] theorem permEmbedRight_apply_succ (k : ℕ) (σ : Equiv.Perm (Fin k)) (i : Fin k) :
     permEmbedRight k σ i.succ = (σ i).succ := by rfl
 
@@ -114,6 +123,7 @@ noncomputable def dswElem (R : Type*) [CommRing R] : (k : ℕ) → MonoidAlgebra
       (1 - MonoidAlgebra.single (finCycle (k + 2)) 1)
 
 @[simp, grind =] theorem dswElem_zero (R : Type*) [CommRing R] : dswElem R 0 = 1 := by rfl
+
 @[simp, grind =] theorem dswElem_one (R : Type*) [CommRing R] : dswElem R 1 = 1 := by rfl
 
 /-- Recursive defining equation for `dswElem R (k + 2)`. -/
@@ -146,11 +156,13 @@ private lemma coeff_mapDomain_permEmbedRight {R : Type*} [CommRing R] (k : ℕ)
       a.coeff σ := by
   rw [MonoidAlgebra.mapDomainRingHom_apply, MonoidAlgebra.mapDomain, MonoidAlgebra.coeff_ofCoeff]
   exact Finsupp.mapDomain_apply_of_injective (permEmbedRight_injective k) a.coeff σ
+
 private lemma coeff_mapDomain_permEmbedRight_of_ne_zero {R : Type*} [CommRing R] (k : ℕ)
     (a : MonoidAlgebra R (Equiv.Perm (Fin k))) {π : Equiv.Perm (Fin (k + 1))} (hπ : π 0 ≠ 0) :
     (MonoidAlgebra.mapDomainRingHom R (permEmbedRight k) a).coeff π = 0 := by
   rw [MonoidAlgebra.mapDomainRingHom_apply, MonoidAlgebra.mapDomain, MonoidAlgebra.coeff_ofCoeff]
   apply Finsupp.mapDomain_of_notMem_range; rintro ⟨σ, rfl⟩; exact hπ rfl
+
 private lemma coeff_mul_single_one {R G : Type*} [CommRing R] [Group G]
     (a : MonoidAlgebra R G) (g h : G) :
     (a * MonoidAlgebra.single g 1).coeff h = a.coeff (h * g⁻¹) := by
@@ -237,6 +249,7 @@ noncomputable def iteratedBracket (R : Type*) [CommRing R] : (k : ℕ) → FreeA
 
 @[simp, grind =] theorem iteratedBracket_zero (R : Type*) [CommRing R] :
     iteratedBracket R 0 = 1 := by rfl
+
 @[simp, grind =] theorem iteratedBracket_one (R : Type*) [CommRing R] :
     iteratedBracket R 1 = FreeAlgebra.ι R 0 := by rfl
 
@@ -250,6 +263,7 @@ theorem iteratedBracket_succ_succ (R : Type*) [CommRing R] (k : ℕ) :
 
 private lemma castSucc_add_one_eq_succ {k : ℕ} (i : Fin k) : i.castSucc + 1 = i.succ := by
   ext; rw [Fin.val_add_one_of_lt (Fin.castSucc_lt_last i), Fin.val_castSucc, Fin.val_succ]
+
 private lemma list_ofFn_finCycle_prod {R : Type*} [CommRing R] (k : ℕ)
     (f : Fin (k + 1) → FreeAlgebra R (Fin (k + 1))) :
     (List.ofFn (fun i : Fin (k + 1) ↦ f (finCycle (k + 1) i))).prod =
@@ -257,6 +271,7 @@ private lemma list_ofFn_finCycle_prod {R : Type*} [CommRing R] (k : ℕ)
   rw [List.ofFn_succ', List.concat_eq_append, List.prod_append, List.prod_singleton, finCycle_last]
   exact congrArg (· * f 0) (congrArg List.prod (congrArg List.ofFn
     (funext fun i : Fin k ↦ by rw [finCycle_apply, castSucc_add_one_eq_succ])))
+
 private lemma wordEmbed_mapDomain_permEmbedRight {R : Type*} [CommRing R] (k : ℕ)
     (a : MonoidAlgebra R (Equiv.Perm (Fin k))) :
     wordEmbed R (k + 1) (MonoidAlgebra.mapDomainRingHom R (permEmbedRight k) a) =
@@ -275,6 +290,7 @@ private lemma wordEmbed_mapDomain_permEmbedRight {R : Type*} [CommRing R] (k : �
         r • MonoidAlgebra.mapDomainRingHom R (permEmbedRight k) x by
         simp [MonoidAlgebra.mapDomainRingHom_apply, MonoidAlgebra.mapDomain_smul],
       map_smul, hx, map_smul, AlgHom.map_smul_of_tower, mul_smul_comm]
+
 private lemma wordEmbed_mapDomain_permEmbedRight_mul_finCycle {R : Type*} [CommRing R] (k : ℕ)
     (a : MonoidAlgebra R (Equiv.Perm (Fin k))) :
     wordEmbed R (k + 1) (MonoidAlgebra.mapDomainRingHom R (permEmbedRight k) a *
@@ -353,25 +369,32 @@ section FreeAlgebraProof
 variable {R : Type*} [CommRing R] {X : Type*}
 private noncomputable def freeWord (w : FreeMonoid X) : FreeAlgebra R X :=
   (FreeAlgebra.equivMonoidAlgebraFreeMonoid (R := R) (X := X)).symm (MonoidAlgebra.single w 1)
+
 private lemma freeWord_one : freeWord (R := R) (1 : FreeMonoid X) = 1 :=
   map_one (FreeAlgebra.equivMonoidAlgebraFreeMonoid (R := R) (X := X)).symm
+
 private lemma freeWord_of (x : X) : freeWord (R := R) (FreeMonoid.of x) = FreeAlgebra.ι R x := by
   change MonoidAlgebra.lift R (FreeAlgebra R X) (FreeMonoid X)
     (FreeMonoid.lift (FreeAlgebra.ι R)) (MonoidAlgebra.single (FreeMonoid.of x) 1) = _; simp
+
 private lemma freeWord_mul (u v : FreeMonoid X) :
     freeWord (R := R) (u * v) = freeWord u * freeWord v := by
   simp only [freeWord, ← map_mul, MonoidAlgebra.single_mul_single, one_mul]
+
 private lemma freeWord_ofList (l : List X) :
     freeWord (R := R) (FreeMonoid.ofList l) = (l.map (FreeAlgebra.ι R)).prod := by
   change MonoidAlgebra.lift R (FreeAlgebra R X) (FreeMonoid X)
     (FreeMonoid.lift (FreeAlgebra.ι R)) (MonoidAlgebra.single (FreeMonoid.ofList l) 1) = _
   rw [MonoidAlgebra.lift_single, one_smul, FreeMonoid.lift_ofList]
+
 private lemma dynkinBracket_freeWord (w : FreeMonoid X) :
     dynkinBracket R X (freeWord w) = listBracket R (FreeMonoid.toList w) := by
   simp [dynkinBracket, freeWord]
+
 private lemma degreeDeriv_freeWord (w : FreeMonoid X) :
     degreeDeriv R X (freeWord w) = ((FreeMonoid.toList w).length : R) • freeWord w := by
   simp [degreeDeriv, freeWord]
+
 private lemma freeAlgebra_induction_word {P : FreeAlgebra R X → Prop}
     (h1 : ∀ w : FreeMonoid X, P (freeWord w)) (hadd : ∀ a b, P a → P b → P (a + b))
     (hsmul : ∀ (r : R) (a), P a → P (r • a)) (a : FreeAlgebra R X) : P a := by
@@ -381,18 +404,22 @@ private lemma freeAlgebra_induction_word {P : FreeAlgebra R X → Prop}
   | of w => exact h1 w
   | add x y hx hy => rw [map_add]; exact hadd _ _ hx hy
   | smul r x hx => rw [map_smul]; exact hsmul r _ hx
+
 private noncomputable def adRep : FreeAlgebra R X →ₐ[R] Module.End R (FreeAlgebra R X) :=
   FreeAlgebra.lift R fun x : X ↦
     { toFun := fun b ↦ FreeAlgebra.ι R x * b - b * FreeAlgebra.ι R x
       map_add' := fun _ _ ↦ by noncomm_ring
       map_smul' := fun _ _ ↦ by rw [smul_sub, mul_smul_comm, smul_mul_assoc, RingHom.id_apply] }
+
 private noncomputable def aug : FreeAlgebra R X →ₐ[R] R := FreeAlgebra.lift R fun _ : X ↦ (0 : R)
+
 private lemma aug_freeWord_of_ne_one {w : FreeMonoid X} (hw : w ≠ 1) :
     aug (R := R) (X := X) (freeWord w) = 0 := by
   rcases h : FreeMonoid.toList w with _ | ⟨x, xs⟩
   · exact absurd (by rw [← FreeMonoid.ofList_toList w, h]; rfl) hw
   · rw [← FreeMonoid.ofList_toList w, h, freeWord_ofList, List.map_cons, List.prod_cons,
       map_mul, aug, FreeAlgebra.lift_ι_apply, zero_mul]
+
 private lemma listBracket_concat (u : List X) (x : X) :
     listBracket R (u ++ [x]) = adRep (freeWord (FreeMonoid.ofList u)) (FreeAlgebra.ι R x) := by
   induction u with
@@ -413,12 +440,15 @@ end FreeAlgebraProof
 
 @[simp, grind =] theorem dynkinBracket_one (R : Type*) [CommRing R] (X : Type*) :
     dynkinBracket R X 1 = 0 := by rw [← freeWord_one (R := R) (X := X), dynkinBracket_freeWord]; rfl
+
 @[simp, grind =] theorem dynkinBracket_ι (R : Type*) [CommRing R] {X : Type*} (x : X) :
     dynkinBracket R X (FreeAlgebra.ι R x) = FreeAlgebra.ι R x := by
   rw [← freeWord_of x, dynkinBracket_freeWord, FreeMonoid.toList_of, freeWord_of]; rfl
+
 @[simp, grind =] theorem degreeDeriv_one (R : Type*) [CommRing R] (X : Type*) :
     degreeDeriv R X 1 = 0 := by
   rw [← freeWord_one (R := R) (X := X), degreeDeriv_freeWord]; simp [FreeMonoid.toList_one]
+
 @[simp, grind =] theorem degreeDeriv_ι (R : Type*) [CommRing R] {X : Type*} (x : X) :
     degreeDeriv R X (FreeAlgebra.ι R x) = FreeAlgebra.ι R x := by
   rw [← freeWord_of x, degreeDeriv_freeWord]; simp [FreeMonoid.toList_of]
@@ -513,6 +543,7 @@ private lemma map_succ_mem_lieSpan (R : Type*) [CommRing R] {m : ℕ} {u : FreeA
     rw [show f ⁅a, b⁆ = ⁅f a, f b⁆ by
       simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]]
     exact LieSubalgebra.lie_mem _ ha hb
+
 private lemma iteratedBracket_mem_lieSpan (R : Type*) [CommRing R] :
     ∀ {k : ℕ}, 1 ≤ k → iteratedBracket R k ∈
       LieSubalgebra.lieSpan R (FreeAlgebra R (Fin k)) (Set.range (FreeAlgebra.ι R))
@@ -522,6 +553,7 @@ private lemma iteratedBracket_mem_lieSpan (R : Type*) [CommRing R] :
     rw [iteratedBracket_succ_succ, ← LieRing.of_associative_ring_bracket]
     exact LieSubalgebra.lie_mem _ (LieSubalgebra.subset_lieSpan ⟨0, rfl⟩)
       (map_succ_mem_lieSpan R (iteratedBracket_mem_lieSpan R (Nat.succ_le_succ (Nat.zero_le k))))
+
 private lemma degreeDeriv_wordEmbed (R : Type*) [CommRing R] (k : ℕ)
     (a : MonoidAlgebra R (Equiv.Perm (Fin k))) :
     degreeDeriv R (Fin k) (wordEmbed R k a) = (k : R) • wordEmbed R k a := by
@@ -533,6 +565,7 @@ private lemma degreeDeriv_wordEmbed (R : Type*) [CommRing R] (k : ℕ)
       degreeDeriv_freeWord, FreeMonoid.toList_ofList, List.length_ofFn]
   | add x y hx hy => simp only [map_add, smul_add, hx, hy]
   | smul r x hx => simp only [map_smul, hx, smul_comm r (k : R)]
+
 private lemma lift_iteratedBracket_eq_listBracket (R : Type*) [CommRing R] {X : Type*} :
     ∀ {m : ℕ}, 1 ≤ m → ∀ (f : Fin m → X),
       FreeAlgebra.lift R (fun i : Fin m ↦ FreeAlgebra.ι R (f i)) (iteratedBracket R m) =
@@ -548,6 +581,7 @@ private lemma lift_iteratedBracket_eq_listBracket (R : Type*) [CommRing R] {X : 
         FreeAlgebra.lift R fun i : Fin (m + 1) ↦ FreeAlgebra.ι R (f i.succ) by ext i; simp,
       lift_iteratedBracket_eq_listBracket R (Nat.succ_le_succ (Nat.zero_le m)) (fun i ↦ f i.succ),
       List.ofFn_succ (f := f), List.ofFn_succ (f := fun i : Fin (m + 1) ↦ f i.succ)]; rfl
+
 private lemma lift_perm_wordEmbed {R : Type*} [CommRing R] (k : ℕ)
     (τ : Equiv.Perm (Fin k)) (a : MonoidAlgebra R (Equiv.Perm (Fin k))) :
     FreeAlgebra.lift R (fun i : Fin k ↦ FreeAlgebra.ι R (τ i)) (wordEmbed R k a) =
@@ -636,9 +670,11 @@ noncomputable def dswSplitting (hk : IsUnit (k : R)) (ρ : Representation R (Equ
 @[simp, grind =] theorem dswSplitting_apply_fst (hk : IsUnit (k : R))
     (ρ : Representation R (Equiv.Perm (Fin k)) M) (x : M) :
     ((dswSplitting hk ρ x).1 : M) = ρ.asAlgebraHom (dswIdempotent R k hk) x := by rfl
+
 @[simp, grind =] theorem dswSplitting_apply_snd (hk : IsUnit (k : R))
     (ρ : Representation R (Equiv.Perm (Fin k)) M) (x : M) :
     ((dswSplitting hk ρ x).2 : M) = x - ρ.asAlgebraHom (dswIdempotent R k hk) x := by rfl
+
 @[simp, grind =] theorem dswSplitting_symm_apply (hk : IsUnit (k : R))
     (ρ : Representation R (Equiv.Perm (Fin k)) M)
     (p : LinearMap.range (ρ.asAlgebraHom (dswIdempotent R k hk)) ×
@@ -656,14 +692,18 @@ def gradedPermSign (d : ℕ) {α : Type*} [Fintype α] [DecidableEq α] : Equiv.
 
 theorem gradedPermSign_def (d : ℕ) {α : Type*} [Fintype α] [DecidableEq α] :
     gradedPermSign d (α := α) = if Even d then 1 else Equiv.Perm.sign := by rfl
+
 @[simp, grind =] theorem gradedPermSign_of_even {d : ℕ} (hd : Even d) {α : Type*} [Fintype α]
     [DecidableEq α] (σ : Equiv.Perm α) : gradedPermSign d σ = 1 := by simp [gradedPermSign, hd]
+
 @[simp, grind =] theorem gradedPermSign_of_odd {d : ℕ} (hd : Odd d) {α : Type*} [Fintype α]
     [DecidableEq α] (σ : Equiv.Perm α) : gradedPermSign d σ = Equiv.Perm.sign σ := by
   simp [gradedPermSign, Nat.not_even_iff_odd.mpr hd]
+
 @[simp, grind =] theorem gradedPermSign_inv (d : ℕ) {α : Type*} [Fintype α] [DecidableEq α]
     (σ : Equiv.Perm α) : gradedPermSign d σ⁻¹ = gradedPermSign d σ :=
   (map_inv _ σ).trans (Int.units_inv_eq_self _)
+
 @[simp, grind =] theorem gradedPermSign_cast_mul_self (R : Type*) [CommRing R] (d : ℕ) {α : Type*}
     [Fintype α] [DecidableEq α] (σ : Equiv.Perm α) :
     ((gradedPermSign d σ : ℤ) : R) * ((gradedPermSign d σ : ℤ) : R) = 1 := by
@@ -678,6 +718,7 @@ noncomputable def totalSymmetrizer (R : Type*) [CommRing R] (d k : ℕ) :
 theorem totalSymmetrizer_def (R : Type*) [CommRing R] (d k : ℕ) :
     totalSymmetrizer R d k =
       ∑ σ : Equiv.Perm (Fin k), ((gradedPermSign d σ : ℤ) : R) • MonoidAlgebra.single σ 1 := by rfl
+
 @[simp, grind =] theorem totalSymmetrizer_coeff (R : Type*) [CommRing R] (d k : ℕ)
     (σ : Equiv.Perm (Fin k)) :
     (totalSymmetrizer R d k).coeff σ = ((gradedPermSign d σ : ℤ) : R) := by
@@ -694,6 +735,7 @@ noncomputable def lastFixingSymmetrizer (R : Type*) [CommRing R] (d : ℕ) :
 
 @[simp, grind =] theorem lastFixingSymmetrizer_zero (R : Type*) [CommRing R] (d : ℕ) :
     lastFixingSymmetrizer R d 0 = 1 := by rfl
+
 theorem lastFixingSymmetrizer_succ_def (R : Type*) [CommRing R] (d l : ℕ) :
     lastFixingSymmetrizer R d (l + 1) =
       ∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin (l + 1)) ↦ σ (Fin.last l) = Fin.last l),
@@ -745,17 +787,22 @@ def cyclicShiftPerm (l : ℕ) (j : Fin (l + 1)) : Equiv.Perm (Fin (l + 1)) where
 @[simp, grind =] theorem cyclicShiftPerm_last (l : ℕ) (j : Fin (l + 1)) :
     cyclicShiftPerm l j (Fin.last l) = j := by
   change Fin.lastCases j j.succAbove (Fin.last l) = j; exact Fin.lastCases_last
+
 @[simp, grind =] theorem cyclicShiftPerm_castSucc (l : ℕ) (j : Fin (l + 1)) (i : Fin l) :
     cyclicShiftPerm l j i.castSucc = j.succAbove i := by
   change Fin.lastCases j j.succAbove i.castSucc = j.succAbove i; exact Fin.lastCases_castSucc i
+
 @[simp, grind =] theorem cyclicShiftPerm_symm_self (l : ℕ) (j : Fin (l + 1)) :
     (cyclicShiftPerm l j).symm j = Fin.last l := by
   simpa only [cyclicShiftPerm_last] using (cyclicShiftPerm l j).symm_apply_apply (Fin.last l)
+
 @[simp, grind =] theorem cyclicShiftPerm_symm_of_lt {l : ℕ} {j i : Fin (l + 1)} (hi : i < j) :
     (cyclicShiftPerm l j).symm i = i := by simp [cyclicShiftPerm, hi]
+
 @[simp, grind =] theorem cyclicShiftPerm_symm_val_of_gt {l : ℕ} {j i : Fin (l + 1)} (hi : j < i) :
     ((cyclicShiftPerm l j).symm i).val = i.val - 1 := by
   simp [cyclicShiftPerm, not_lt.mpr hi.le, hi.ne']
+
 @[simp, grind =] theorem cyclicShiftPerm_last_eq_one (l : ℕ) :
     cyclicShiftPerm l (Fin.last l) = 1 := by
   ext i; refine Fin.lastCases ?_ (fun k ↦ ?_) i <;> simp [Fin.succAbove_last]
@@ -961,12 +1008,15 @@ end GradedSymmetrizers
 section Witnesses
 /-- Concrete `[Nontrivial]` witness: `dswElem ℚ 2 ≠ 0`. -/
 theorem dswElem_rat_two_ne_zero : dswElem ℚ 2 ≠ 0 := dswElem_ne_zero ℚ 2
+
 /-- Concrete `[Nontrivial]` witness: `dswElem ℚ 3 ≠ 0`. -/
 theorem dswElem_rat_three_ne_zero : dswElem ℚ 3 ≠ 0 := dswElem_ne_zero ℚ 3
+
 /-- Concrete `[Nontrivial]` witness in positive characteristic coprime to `3`:
 `dswElem (ZMod 5) 3 ≠ 0`. -/
 theorem dswElem_zmod5_three_ne_zero : dswElem (ZMod 5) 3 ≠ 0 :=
   have _ : Fact (Nat.Prime 5) := ⟨by decide⟩; dswElem_ne_zero (ZMod 5) 3
+
 /-- Sharpness witness in characteristic `3 ∣ 3`: `dswElem (ZMod 3) 3` is nonzero yet squares to `0`,
 showing that `IsUnit (k : R)` in `dswIdempotent` cannot be dropped. -/
 theorem dswElem_zmod3_three_sq_eq_zero :
@@ -974,6 +1024,7 @@ theorem dswElem_zmod3_three_sq_eq_zero :
   have _ : Fact (Nat.Prime 3) := ⟨by decide⟩
   exact ⟨dswElem_ne_zero (ZMod 3) 3, by
     rw [dswElem_mul_dswElem (ZMod 3) (by decide), ZMod.natCast_self, zero_smul]⟩
+
 /-- Concrete `[Nontrivial]` witness for even and odd graded total symmetrizers over `ℚ`. -/
 theorem totalSymmetrizer_rat_three_witness :
     totalSymmetrizer ℚ 0 3 ≠ 0 ∧ totalSymmetrizer ℚ 1 3 ≠ 0 := by

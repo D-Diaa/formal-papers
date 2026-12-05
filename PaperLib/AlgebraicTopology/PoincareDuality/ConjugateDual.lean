@@ -225,14 +225,19 @@ pointwise. -/
 
 /-- Zero functional on `ConjugateDual w M`. -/
 instance : Zero (ConjugateDual w M) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition on `ConjugateDual w M`. -/
 instance : Add (ConjugateDual w M) := ⟨fun α β ↦ ⟨α.toLinearMap + β.toLinearMap⟩⟩
+
 /-- Pointwise negation on `ConjugateDual w M`. -/
 instance : Neg (ConjugateDual w M) := ⟨fun α ↦ ⟨-α.toLinearMap⟩⟩
+
 /-- Pointwise subtraction on `ConjugateDual w M`. -/
 instance : Sub (ConjugateDual w M) := ⟨fun α β ↦ ⟨α.toLinearMap - β.toLinearMap⟩⟩
+
 /-- Natural-number scalar multiplication on `ConjugateDual w M`. -/
 instance : SMul ℕ (ConjugateDual w M) := ⟨fun n α ↦ ⟨n • α.toLinearMap⟩⟩
+
 /-- Integer scalar multiplication on `ConjugateDual w M`. -/
 instance : SMul ℤ (ConjugateDual w M) := ⟨fun n α ↦ ⟨n • α.toLinearMap⟩⟩
 
@@ -243,12 +248,15 @@ instance : AddCommGroup (ConjugateDual w M) :=
 
 /-- Evaluation of the zero functional in `ConjugateDual w M`. -/
 @[simp, grind =] theorem zero_apply (m : M) : (0 : ConjugateDual w M) m = 0 := rfl
+
 /-- Pointwise evaluation of a sum in `ConjugateDual w M`. -/
 @[simp, grind =] theorem add_apply (α β : ConjugateDual w M) (m : M) :
     (α + β) m = α m + β m := rfl
+
 /-- Pointwise evaluation of a negation in `ConjugateDual w M`. -/
 @[simp, grind =] theorem neg_apply (α : ConjugateDual w M) (m : M) :
     (-α) m = -α m := LinearMap.neg_apply α.toLinearMap m
+
 /-- Pointwise evaluation of a difference in `ConjugateDual w M`. -/
 @[simp, grind =] theorem sub_apply (α β : ConjugateDual w M) (m : M) :
     (α - β) m = α m - β m := LinearMap.sub_apply α.toLinearMap β.toLinearMap m
@@ -282,15 +290,19 @@ instance : Module (MonoidAlgebra R G) (ConjugateDual w M) where
 
 /-- A conjugate-dual functional maps `0` to `0`. -/
 @[simp, grind =] theorem map_zero (α : ConjugateDual w M) : α 0 = 0 := α.toLinearMap.map_zero
+
 /-- A conjugate-dual functional preserves addition. -/
 @[simp, grind =] theorem map_add (α : ConjugateDual w M) (x y : M) :
     α (x + y) = α x + α y := α.toLinearMap.map_add x y
+
 /-- A conjugate-dual functional preserves negation. -/
 @[simp, grind =] theorem map_neg (α : ConjugateDual w M) (x : M) :
     α (-x) = -α x := α.toLinearMap.map_neg x
+
 /-- A conjugate-dual functional preserves subtraction. -/
 @[simp, grind =] theorem map_sub (α : ConjugateDual w M) (x y : M) :
     α (x - y) = α x - α y := α.toLinearMap.map_sub x y
+
 /-- A conjugate-dual functional is left `R[G]`-linear. -/
 @[simp, grind =] theorem map_smul (α : ConjugateDual w M) (a : MonoidAlgebra R G) (x : M) :
     α (a • x) = a * α x := α.toLinearMap.map_smul a x

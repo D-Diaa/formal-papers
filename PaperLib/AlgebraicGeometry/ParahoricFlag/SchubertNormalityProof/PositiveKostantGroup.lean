@@ -1460,19 +1460,23 @@ theorem invSeries_mul {A : Matrix B B ℤ} {k : Type u} [Field k] (g : PosKostan
         exact hinner _
       rw [Finset.sum_congr rfl hstep, ← TensorProduct.tmul_sum,
         sum_antidiagonal_antipode_mul_id_ℤ A γ hγ y, TensorProduct.tmul_zero]
+
 /-- Group structure on `PosKostantGroupLike A k` via convolution and the graded antipode. -/
 noncomputable instance instGroupPosKostantGroupLike {A : Matrix B B ℤ} {k : Type u} [Field k] :
     Group (PosKostantGroupLike A k) where
   mul := mulSeries; one := oneSeries; inv := invSeries; mul_assoc := mulSeries_assoc
   one_mul := oneSeries_mul; mul_one := mul_oneSeries; inv_mul_cancel := invSeries_mul
+
 @[simp] theorem one_coeff {A : Matrix B B ℤ} {k : Type u} [Field k] (β : B →₀ ℕ) :
     (1 : PosKostantGroupLike A k).coeff β = if h : β = 0 then
         (posKostantDegCast A h.symm).toLinearMap.baseChange k ((1 : k) ⊗ₜ[ℤ] posKostantDegOne A)
       else 0 := oneSeries_coeff β
+
 @[simp] theorem mul_coeff {A : Matrix B B ℤ} {k : Type u} [Field k]
     (g h : PosKostantGroupLike A k) (γ : B →₀ ℕ) : (g * h).coeff γ =
       ∑ p ∈ Finset.antidiagonal γ, posKostantMulCast A k γ p (g.coeff p.1) (h.coeff p.2) :=
   mulSeries_coeff g h γ
+
 @[simp] theorem inv_coeff {A : Matrix B B ℤ} {k : Type u} [Field k] (g : PosKostantGroupLike A k)
     (β : B →₀ ℕ) : g⁻¹.coeff β = posKostantAntipodeK A k β (g.coeff β) := invSeries_coeff g β
 end PosKostantGroupLike

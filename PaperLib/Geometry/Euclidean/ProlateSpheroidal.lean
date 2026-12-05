@@ -93,7 +93,9 @@ noncomputable def euclid3 (x₁ x₂ x₃ : ℝ) : EuclideanSpace ℝ (Fin 3) :=
 theorem euclid3_def (x₁ x₂ x₃ : ℝ) : euclid3 x₁ x₂ x₃ = WithLp.toLp 2 ![x₁, x₂, x₃] := rfl
 
 @[simp, grind =] theorem euclid3_apply_zero (x₁ x₂ x₃ : ℝ) : euclid3 x₁ x₂ x₃ 0 = x₁ := rfl
+
 @[simp, grind =] theorem euclid3_apply_one (x₁ x₂ x₃ : ℝ) : euclid3 x₁ x₂ x₃ 1 = x₂ := rfl
+
 @[simp, grind =] theorem euclid3_apply_two (x₁ x₂ x₃ : ℝ) : euclid3 x₁ x₂ x₃ 2 = x₃ := rfl
 
 /-- Every vector in `EuclideanSpace ℝ (Fin 3)` reconstructs from its three coordinates. -/
@@ -204,12 +206,16 @@ theorem reflectZ_def : reflectZ = reflectHorizontalPlane 0 := rfl
 
 @[simp, grind =] theorem reflectHorizontalPlane_apply_zero (h : ℝ)
     (x : EuclideanSpace ℝ (Fin 3)) : reflectHorizontalPlane h x 0 = x 0 := rfl
+
 @[simp, grind =] theorem reflectHorizontalPlane_apply_one (h : ℝ)
     (x : EuclideanSpace ℝ (Fin 3)) : reflectHorizontalPlane h x 1 = x 1 := rfl
+
 @[simp, grind =] theorem reflectHorizontalPlane_apply_two (h : ℝ)
     (x : EuclideanSpace ℝ (Fin 3)) : reflectHorizontalPlane h x 2 = 2 * h - x 2 := rfl
+
 @[simp, grind =] theorem reflectHorizontalPlane_symm (h : ℝ) :
     (reflectHorizontalPlane h).symm = reflectHorizontalPlane h := rfl
+
 @[simp, grind =] theorem reflectHorizontalPlane_apply_apply (h : ℝ)
     (x : EuclideanSpace ℝ (Fin 3)) :
     reflectHorizontalPlane h (reflectHorizontalPlane h x) = x :=
@@ -217,16 +223,21 @@ theorem reflectZ_def : reflectZ = reflectHorizontalPlane 0 := rfl
 
 @[simp, grind =] theorem reflectZ_apply_zero (x : EuclideanSpace ℝ (Fin 3)) :
     reflectZ x 0 = x 0 := rfl
+
 @[simp, grind =] theorem reflectZ_apply_one (x : EuclideanSpace ℝ (Fin 3)) :
     reflectZ x 1 = x 1 := rfl
+
 @[simp, grind =] theorem reflectZ_apply_two (x : EuclideanSpace ℝ (Fin 3)) :
     reflectZ x 2 = -x 2 := by change 2 * 0 - x 2 = -x 2; ring
+
 @[simp, grind =] theorem reflectZ_symm : reflectZ.symm = reflectZ := rfl
+
 @[simp, grind =] theorem reflectZ_apply_apply (x : EuclideanSpace ℝ (Fin 3)) :
     reflectZ (reflectZ x) = x := reflectZ.symm_apply_apply x
 
 @[simp, grind =] theorem reflectHorizontalPlane_euclid3 (h x₁ x₂ x₃ : ℝ) :
     reflectHorizontalPlane h (euclid3 x₁ x₂ x₃) = euclid3 x₁ x₂ (2 * h - x₃) := rfl
+
 @[simp, grind =] theorem reflectZ_euclid3 (x₁ x₂ x₃ : ℝ) :
     reflectZ (euclid3 x₁ x₂ x₃) = euclid3 x₁ x₂ (-x₃) := by rw [ext_iff_three]; simp
 

@@ -66,8 +66,10 @@ variable {m n p : ℕ}
 noncomputable def coordJacobianMatrixOf (φ : (Fin m → ℝ) → Fin n → ℝ) (x : Fin m → ℝ) :
     Matrix (Fin n) (Fin m) ℝ :=
   Matrix.of fun i j ↦ partialDeriv j (fun y ↦ φ y i) x
+
 theorem coordJacobianMatrixOf_def (φ : (Fin m → ℝ) → Fin n → ℝ) (x : Fin m → ℝ) :
     coordJacobianMatrixOf φ x = Matrix.of fun i j ↦ partialDeriv j (fun y ↦ φ y i) x := by rfl
+
 @[simp, grind =] theorem coordJacobianMatrixOf_apply (φ : (Fin m → ℝ) → Fin n → ℝ)
     (x : Fin m → ℝ) (i : Fin n) (j : Fin m) :
     coordJacobianMatrixOf φ x i j = partialDeriv j (fun y ↦ φ y i) x := by rfl
@@ -153,12 +155,14 @@ def IsPoissonMap (J₁ : (Fin m → ℝ) → Matrix (Fin m) (Fin m) ℝ)
     (J₂ : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ) (φ : (Fin m → ℝ) → Fin n → ℝ) : Prop :=
   ∀ f g : (Fin n → ℝ) → ℝ, Differentiable ℝ f → Differentiable ℝ g →
     ∀ x : Fin m → ℝ, noncanonicalBracket J₂ f g (φ x) = noncanonicalBracket J₁ (f ∘ φ) (g ∘ φ) x
+
 theorem isPoissonMap_def (J₁ : (Fin m → ℝ) → Matrix (Fin m) (Fin m) ℝ)
     (J₂ : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ) (φ : (Fin m → ℝ) → Fin n → ℝ) :
     IsPoissonMap J₁ J₂ φ =
       (∀ f g : (Fin n → ℝ) → ℝ, Differentiable ℝ f → Differentiable ℝ g →
         ∀ x : Fin m → ℝ,
           noncanonicalBracket J₂ f g (φ x) = noncanonicalBracket J₁ (f ∘ φ) (g ∘ φ) x) := by rfl
+
 @[grind =] theorem isPoissonMap_iff {J₁ : (Fin m → ℝ) → Matrix (Fin m) (Fin m) ℝ}
     {J₂ : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ} {φ : (Fin m → ℝ) → Fin n → ℝ} :
     IsPoissonMap J₁ J₂ φ ↔
@@ -445,8 +449,10 @@ private lemma forall_fin_three {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : 
 @[expose]
 def symplecticShear2D (a : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   fun i ↦ if i = 0 then x 0 + a * x 1 else x 1
+
 theorem symplecticShear2D_def (a : ℝ) (x : Fin 2 → ℝ) :
     symplecticShear2D a x = fun i ↦ if i = 0 then x 0 + a * x 1 else x 1 := by rfl
+
 @[simp, grind =] theorem symplecticShear2D_apply (a : ℝ) (x : Fin 2 → ℝ) (i : Fin 2) :
     symplecticShear2D a x i = if i = 0 then x 0 + a * x 1 else x 1 := by rfl
 
@@ -498,12 +504,14 @@ theorem not_isPoissonMap_two_smul_stdSymplecticMatrix2D :
 
 private def rank2PoissonMatrix3D : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0
+
 private theorem rank2PoissonMatrix3D_apply (i j : Fin 3) :
     rank2PoissonMatrix3D i j =
       if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0 := by rfl
 
 private def parabolicPoissonLift3D (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i ↦ if i = 0 then x 0 else if i = 1 then x 1 else x 0 ^ 2 + x 1 ^ 2 + x 2
+
 private theorem parabolicPoissonLift3D_apply (x : Fin 3 → ℝ) (i : Fin 3) :
     parabolicPoissonLift3D x i =
       if i = 0 then x 0 else if i = 1 then x 1 else x 0 ^ 2 + x 1 ^ 2 + x 2 := by rfl
@@ -516,6 +524,7 @@ private def affinePoissonField3D (y : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) �
     if i = 0 ∧ j = 1 then -1 else if i = 0 ∧ j = 2 then -2 * y 1
     else if i = 1 ∧ j = 0 then 1 else if i = 1 ∧ j = 2 then 2 * y 0
     else if i = 2 ∧ j = 0 then 2 * y 1 else if i = 2 ∧ j = 1 then -2 * y 0 else 0
+
 private theorem affinePoissonField3D_apply (y : Fin 3 → ℝ) (i j : Fin 3) :
     affinePoissonField3D y i j =
       if i = 0 ∧ j = 1 then -1 else if i = 0 ∧ j = 2 then -2 * y 1

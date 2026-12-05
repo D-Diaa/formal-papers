@@ -685,12 +685,14 @@ def IsRegularExtension {Q : Type w} [Order.PosetOrder Q]
   (∀ p : P, Y.part p ⊆ X.part (e p)) ∧
     ∀ (A : CompactOpens W), ∀ q ∈ X.type (A : Set W),
       ∃ p ∈ Y.type (A : Set W), Order.PosetOrder.le (e p) q
+
 /-- Definitional unfolding of `PosetPartition.IsRegularExtension`. -/
 theorem isRegularExtension_def {Q : Type w} [Order.PosetOrder Q]
     (e : Order.PosetOrder.Embedding P Q) (Y : PosetPartition W P) (X : PosetPartition W Q) :
     IsRegularExtension e Y X = ((∀ p : P, Y.part p ⊆ X.part (e p)) ∧
       ∀ (A : CompactOpens W), ∀ q ∈ X.type (A : Set W),
         ∃ p ∈ Y.type (A : Set W), Order.PosetOrder.le (e p) q) := by rfl
+
 /-- Characterization of `PosetPartition.IsRegularExtension`. -/
 @[simp, grind =] theorem isRegularExtension_iff {Q : Type w} [Order.PosetOrder Q]
     {e : Order.PosetOrder.Embedding P Q} {Y : PosetPartition W P} {X : PosetPartition W Q} :

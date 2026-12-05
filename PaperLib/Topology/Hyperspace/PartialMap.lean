@@ -108,36 +108,45 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 @[ext (iff := false)]
 theorem ext {f g : CompactPartialMap X Y} (h : f.graph = g.graph) : f = g := by
   cases f; cases g; simp only [mk.injEq]; exact h
+
 /-- Two compact partial maps are equal if and only if their graphs are equal. -/
 theorem ext_iff {f g : CompactPartialMap X Y} : f = g ↔ f.graph = g.graph :=
   ⟨congrArg graph, ext⟩
+
 /-- The Vietoris graph topology on `CompactPartialMap X Y`, induced from `NonemptyCompacts (X × Y)`
 along `CompactPartialMap.graph`. -/
 @[instance_reducible]
 instance instTopologicalSpace : TopologicalSpace (CompactPartialMap X Y) :=
   TopologicalSpace.induced graph inferInstance
+
 /-- The graph projection `CompactPartialMap.graph` is injective. -/
 theorem graph_injective :
     Function.Injective (graph : CompactPartialMap X Y → NonemptyCompacts (X × Y)) :=
   fun _ _ h ↦ ext h
+
 /-- The graph projection `CompactPartialMap.graph` is topology-inducing. -/
 theorem isInducing_graph :
     IsInducing (graph : CompactPartialMap X Y → NonemptyCompacts (X × Y)) := ⟨rfl⟩
+
 /-- The graph projection `CompactPartialMap.graph` is a topological embedding into
 `NonemptyCompacts (X × Y)`. -/
 theorem isEmbedding_graph :
     IsEmbedding (graph : CompactPartialMap X Y → NonemptyCompacts (X × Y)) :=
   ⟨isInducing_graph, graph_injective⟩
+
 /-- Continuity of `CompactPartialMap.graph`. -/
 @[fun_prop] theorem continuous_graph :
     Continuous (graph : CompactPartialMap X Y → NonemptyCompacts (X × Y)) :=
   isEmbedding_graph.continuous
+
 /-- When $X$ and $Y$ are Hausdorff, `CompactPartialMap X Y` is Hausdorff. -/
 instance instT2Space [T2Space X] [T2Space Y] : T2Space (CompactPartialMap X Y) :=
   isEmbedding_graph.t2Space
+
 /-- When $X$ and $Y$ are metrizable, `CompactPartialMap X Y` is metrizable. -/
 instance instMetrizableSpace [MetrizableSpace X] [MetrizableSpace Y] :
     MetrizableSpace (CompactPartialMap X Y) := isEmbedding_graph.metrizableSpace
+
 /-- When $X$ and $Y$ are second-countable, `CompactPartialMap X Y` is second-countable. -/
 instance instSecondCountableTopology [SecondCountableTopology X] [SecondCountableTopology Y] :
     SecondCountableTopology (CompactPartialMap X Y) := isEmbedding_graph.secondCountableTopology
@@ -147,16 +156,20 @@ onto $X$. -/
 @[expose]
 def dom (f : CompactPartialMap X Y) : NonemptyCompacts X :=
   f.graph.map Prod.fst continuous_fst
+
 /-- Definitional unfolding of `CompactPartialMap.dom`. -/
 lemma dom_def (f : CompactPartialMap X Y) : f.dom = f.graph.map Prod.fst continuous_fst := rfl
+
 /-- The underlying set of `f.dom` is `Prod.fst '' (f.graph : Set (X × Y))`. -/
 @[simp, grind =] lemma coe_dom (f : CompactPartialMap X Y) :
     (f.dom : Set X) = Prod.fst '' (f.graph : Set (X × Y)) := rfl
+
 /-- Membership characterization for `CompactPartialMap.dom`. -/
 @[simp, grind =] lemma mem_dom_iff {f : CompactPartialMap X Y} {x : X} :
     x ∈ f.dom ↔ ∃ y : Y, (x, y) ∈ f.graph := by
   refine ⟨?_, fun ⟨y, hy⟩ ↦ ⟨(x, y), hy, rfl⟩⟩
   rintro ⟨⟨x', y⟩, hxy, rfl⟩; exact ⟨y, hxy⟩
+
 /-- The domain projection `CompactPartialMap.dom` is continuous. -/
 @[fun_prop] theorem continuous_dom :
     Continuous (dom : CompactPartialMap X Y → NonemptyCompacts X) :=
@@ -167,16 +180,20 @@ lemma dom_def (f : CompactPartialMap X Y) : f.dom = f.graph.map Prod.fst continu
 @[expose]
 def cod (f : CompactPartialMap X Y) : NonemptyCompacts Y :=
   f.graph.map Prod.snd continuous_snd
+
 /-- Definitional unfolding of `CompactPartialMap.cod`. -/
 lemma cod_def (f : CompactPartialMap X Y) : f.cod = f.graph.map Prod.snd continuous_snd := rfl
+
 /-- The underlying set of `f.cod` is `Prod.snd '' (f.graph : Set (X × Y))`. -/
 @[simp, grind =] lemma coe_cod (f : CompactPartialMap X Y) :
     (f.cod : Set Y) = Prod.snd '' (f.graph : Set (X × Y)) := rfl
+
 /-- Membership characterization for `CompactPartialMap.cod`. -/
 @[simp, grind =] lemma mem_cod_iff {f : CompactPartialMap X Y} {y : Y} :
     y ∈ f.cod ↔ ∃ x : X, (x, y) ∈ f.graph := by
   refine ⟨?_, fun ⟨x, hx⟩ ↦ ⟨(x, y), hx, rfl⟩⟩
   rintro ⟨⟨x, y'⟩, hxy, rfl⟩; exact ⟨x, hxy⟩
+
 /-- The image projection `CompactPartialMap.cod` is continuous. -/
 @[fun_prop] theorem continuous_cod :
     Continuous (cod : CompactPartialMap X Y → NonemptyCompacts Y) :=
@@ -186,16 +203,20 @@ lemma cod_def (f : CompactPartialMap X Y) : f.cod = f.graph.map Prod.snd continu
 @[expose]
 noncomputable def apply (f : CompactPartialMap X Y) (x : f.dom) : Y :=
   (mem_dom_iff.mp x.2).choose
+
 /-- Every evaluated pair `(x, f.apply x)` belongs to `f.graph`. -/
 theorem mem_graph_apply (f : CompactPartialMap X Y) (x : f.dom) :
     ((x : X), f.apply x) ∈ f.graph := (mem_dom_iff.mp x.2).choose_spec
+
 /-- Every value `f.apply x` belongs to `f.cod`. -/
 theorem apply_mem_cod (f : CompactPartialMap X Y) (x : f.dom) : f.apply x ∈ f.cod :=
   mem_cod_iff.mpr ⟨x.1, f.mem_graph_apply x⟩
+
 /-- If `(x, y) ∈ f.graph` for `x : f.dom`, then `f.apply x = y`. -/
 theorem apply_eq_of_mem_graph {f : CompactPartialMap X Y} {x : f.dom} {y : Y}
     (h : ((x : X), y) ∈ f.graph) : f.apply x = y :=
   f.single_valued (f.mem_graph_apply x) h
+
 /-- Characterization of graph membership in terms of domain membership and
 `CompactPartialMap.apply`. -/
 theorem mem_graph_iff {f : CompactPartialMap X Y} {x : X} {y : Y} :
@@ -263,9 +284,11 @@ Hausdorff domain $X$. -/
 @[expose]
 noncomputable def toContinuousMap [T2Space X] (f : CompactPartialMap X Y) : C(f.dom, Y) :=
   ⟨f.apply, f.continuous_apply⟩
+
 /-- Definitional unfolding of `CompactPartialMap.toContinuousMap`. -/
 lemma toContinuousMap_def [T2Space X] (f : CompactPartialMap X Y) :
     f.toContinuousMap = ⟨f.apply, f.continuous_apply⟩ := rfl
+
 /-- Evaluating `f.toContinuousMap` agrees with `f.apply`. -/
 @[simp, grind =] theorem toContinuousMap_apply [T2Space X] (f : CompactPartialMap X Y)
     (x : f.dom) : f.toContinuousMap x = f.apply x := rfl
@@ -544,6 +567,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 theorem ext {h₁ h₂ : CompactPartialHomeo X Y}
     (h : h₁.toCompactPartialMap = h₂.toCompactPartialMap) : h₁ = h₂ := by
   cases h₁; cases h₂; simp only [mk.injEq]; exact h
+
 /-- Two compact partial homeomorphisms are equal if and only if their underlying partial maps are
 equal. -/
 theorem ext_iff {h₁ h₂ : CompactPartialHomeo X Y} :
@@ -553,17 +577,21 @@ theorem ext_iff {h₁ h₂ : CompactPartialHomeo X Y} :
 /-- The nonempty compact graph of `h : CompactPartialHomeo X Y` in $X \times Y$. -/
 @[expose]
 def graph (h : CompactPartialHomeo X Y) : NonemptyCompacts (X × Y) := h.toCompactPartialMap.graph
+
 /-- Definitional unfolding of `CompactPartialHomeo.graph`. -/
 lemma graph_def (h : CompactPartialHomeo X Y) : h.graph = h.toCompactPartialMap.graph := rfl
 
 /-- The nonempty compact domain of `h : CompactPartialHomeo X Y`. -/
 @[expose]
 def dom (h : CompactPartialHomeo X Y) : NonemptyCompacts X := h.toCompactPartialMap.dom
+
 /-- Definitional unfolding of `CompactPartialHomeo.dom`. -/
 lemma dom_def (h : CompactPartialHomeo X Y) : h.dom = h.toCompactPartialMap.dom := rfl
+
 /-- The underlying set of `h.dom` is `Prod.fst '' (h.graph : Set (X × Y))`. -/
 @[simp, grind =] lemma coe_dom (h : CompactPartialHomeo X Y) :
     (h.dom : Set X) = Prod.fst '' (h.graph : Set (X × Y)) := rfl
+
 /-- Membership characterization for `CompactPartialHomeo.dom`. -/
 @[simp, grind =] lemma mem_dom_iff {h : CompactPartialHomeo X Y} {x : X} :
     x ∈ h.dom ↔ ∃ y : Y, (x, y) ∈ h.graph := CompactPartialMap.mem_dom_iff
@@ -571,11 +599,14 @@ lemma dom_def (h : CompactPartialHomeo X Y) : h.dom = h.toCompactPartialMap.dom 
 /-- The nonempty compact image (codomain) of `h : CompactPartialHomeo X Y`. -/
 @[expose]
 def cod (h : CompactPartialHomeo X Y) : NonemptyCompacts Y := h.toCompactPartialMap.cod
+
 /-- Definitional unfolding of `CompactPartialHomeo.cod`. -/
 lemma cod_def (h : CompactPartialHomeo X Y) : h.cod = h.toCompactPartialMap.cod := rfl
+
 /-- The underlying set of `h.cod` is `Prod.snd '' (h.graph : Set (X × Y))`. -/
 @[simp, grind =] lemma coe_cod (h : CompactPartialHomeo X Y) :
     (h.cod : Set Y) = Prod.snd '' (h.graph : Set (X × Y)) := rfl
+
 /-- Membership characterization for `CompactPartialHomeo.cod`. -/
 @[simp, grind =] lemma mem_cod_iff {h : CompactPartialHomeo X Y} {y : Y} :
     y ∈ h.cod ↔ ∃ x : X, (x, y) ∈ h.graph := CompactPartialMap.mem_cod_iff
@@ -584,16 +615,20 @@ lemma cod_def (h : CompactPartialHomeo X Y) : h.cod = h.toCompactPartialMap.cod 
 @[expose]
 noncomputable def apply (h : CompactPartialHomeo X Y) (x : h.dom) : Y :=
   h.toCompactPartialMap.apply x
+
 /-- Every evaluated pair `(x, h.apply x)` belongs to `h.graph`. -/
 theorem mem_graph_apply (h : CompactPartialHomeo X Y) (x : h.dom) :
     ((x : X), h.apply x) ∈ h.graph := h.toCompactPartialMap.mem_graph_apply x
+
 /-- Every value `h.apply x` belongs to `h.cod`. -/
 theorem apply_mem_cod (h : CompactPartialHomeo X Y) (x : h.dom) : h.apply x ∈ h.cod :=
   h.toCompactPartialMap.apply_mem_cod x
+
 /-- If `(x, y) ∈ h.graph` for `x : h.dom`, then `h.apply x = y`. -/
 theorem apply_eq_of_mem_graph {h : CompactPartialHomeo X Y} {x : h.dom} {y : Y}
     (hmem : ((x : X), y) ∈ h.graph) : h.apply x = y :=
   h.toCompactPartialMap.apply_eq_of_mem_graph hmem
+
 /-- Characterization of graph membership in terms of `CompactPartialHomeo.apply`. -/
 theorem mem_graph_iff {h : CompactPartialHomeo X Y} {x : X} {y : Y} :
     (x, y) ∈ h.graph ↔ ∃ hx : x ∈ h.dom, h.apply ⟨x, hx⟩ = y :=
@@ -621,18 +656,22 @@ def symm (h : CompactPartialHomeo X Y) : CompactPartialHomeo Y X where
 /-- The graph of `h.symm` is `h.graph.map Prod.swap continuous_swap`. -/
 @[grind =] theorem graph_symm (h : CompactPartialHomeo X Y) :
     h.symm.graph = h.graph.map Prod.swap continuous_swap := rfl
+
 /-- Membership in `h.symm.graph` swaps coordinates in `h.graph`. -/
 @[simp, grind =] theorem mem_graph_symm_iff {h : CompactPartialHomeo X Y} {y : Y} {x : X} :
     (y, x) ∈ h.symm.graph ↔ (x, y) ∈ h.graph := by
   refine ⟨?_, fun hxy ↦ ⟨(x, y), hxy, rfl⟩⟩
   rintro ⟨⟨a, b⟩, hab, heq⟩
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq; exact hab
+
 /-- The domain of `h.symm` equals `h.cod`. -/
 @[simp, grind =] theorem dom_symm (h : CompactPartialHomeo X Y) : h.symm.dom = h.cod := by
   refine SetLike.ext fun y ↦ ?_; rw [mem_dom_iff, mem_cod_iff]; simp only [mem_graph_symm_iff]
+
 /-- The codomain of `h.symm` equals `h.dom`. -/
 @[simp, grind =] theorem cod_symm (h : CompactPartialHomeo X Y) : h.symm.cod = h.dom := by
   refine SetLike.ext fun x ↦ ?_; rw [mem_cod_iff, mem_dom_iff]; simp only [mem_graph_symm_iff]
+
 /-- Double inversion recovers the original partial homeomorphism. -/
 @[simp, grind =] theorem symm_symm (h : CompactPartialHomeo X Y) : h.symm.symm = h := by
   ext1; ext1; apply NonemptyCompacts.ext; ext ⟨x, y⟩
@@ -649,14 +688,17 @@ instance instTopologicalSpace : TopologicalSpace (CompactPartialHomeo X Y) :=
 theorem toCompactPartialMap_injective :
     Function.Injective (toCompactPartialMap : CompactPartialHomeo X Y → CompactPartialMap X Y) :=
   fun _ _ h ↦ ext h
+
 /-- `CompactPartialHomeo.toCompactPartialMap` is topology-inducing. -/
 theorem isInducing_toCompactPartialMap :
     IsInducing (toCompactPartialMap : CompactPartialHomeo X Y → CompactPartialMap X Y) := ⟨rfl⟩
+
 /-- `CompactPartialHomeo.toCompactPartialMap` is a topological embedding into
 `CompactPartialMap X Y`. -/
 theorem isEmbedding_toCompactPartialMap :
     IsEmbedding (toCompactPartialMap : CompactPartialHomeo X Y → CompactPartialMap X Y) :=
   ⟨isInducing_toCompactPartialMap, toCompactPartialMap_injective⟩
+
 /-- Continuity of `CompactPartialHomeo.toCompactPartialMap`. -/
 @[fun_prop] theorem continuous_toCompactPartialMap :
     Continuous (toCompactPartialMap : CompactPartialHomeo X Y → CompactPartialMap X Y) :=
@@ -666,27 +708,33 @@ theorem isEmbedding_toCompactPartialMap :
 theorem graph_injective :
     Function.Injective (graph : CompactPartialHomeo X Y → NonemptyCompacts (X × Y)) :=
   CompactPartialMap.graph_injective.comp toCompactPartialMap_injective
+
 /-- The graph projection `CompactPartialHomeo.graph` is topology-inducing. -/
 theorem isInducing_graph :
     IsInducing (graph : CompactPartialHomeo X Y → NonemptyCompacts (X × Y)) :=
   CompactPartialMap.isInducing_graph.comp isInducing_toCompactPartialMap
+
 /-- The graph projection `CompactPartialHomeo.graph` is a topological embedding into
 `NonemptyCompacts (X × Y)`. -/
 theorem isEmbedding_graph :
     IsEmbedding (graph : CompactPartialHomeo X Y → NonemptyCompacts (X × Y)) :=
   CompactPartialMap.isEmbedding_graph.comp isEmbedding_toCompactPartialMap
+
 /-- Continuity of `CompactPartialHomeo.graph`. -/
 @[fun_prop] theorem continuous_graph :
     Continuous (graph : CompactPartialHomeo X Y → NonemptyCompacts (X × Y)) :=
   isEmbedding_graph.continuous
+
 /-- Continuity of `CompactPartialHomeo.dom`. -/
 @[fun_prop] theorem continuous_dom :
     Continuous (dom : CompactPartialHomeo X Y → NonemptyCompacts X) :=
   CompactPartialMap.continuous_dom.comp continuous_toCompactPartialMap
+
 /-- Continuity of `CompactPartialHomeo.cod`. -/
 @[fun_prop] theorem continuous_cod :
     Continuous (cod : CompactPartialHomeo X Y → NonemptyCompacts Y) :=
   CompactPartialMap.continuous_cod.comp continuous_toCompactPartialMap
+
 /-- Continuity of `h.apply : h.dom → Y` when $X$ is Hausdorff. -/
 @[fun_prop] theorem continuous_apply [T2Space X] (h : CompactPartialHomeo X Y) :
     Continuous h.apply := h.toCompactPartialMap.continuous_apply
@@ -694,9 +742,11 @@ theorem isEmbedding_graph :
 /-- When $X$ and $Y$ are Hausdorff, `CompactPartialHomeo X Y` is Hausdorff. -/
 instance instT2Space [T2Space X] [T2Space Y] : T2Space (CompactPartialHomeo X Y) :=
   isEmbedding_toCompactPartialMap.t2Space
+
 /-- When $X$ and $Y$ are metrizable, `CompactPartialHomeo X Y` is metrizable. -/
 instance instMetrizableSpace [MetrizableSpace X] [MetrizableSpace Y] :
     MetrizableSpace (CompactPartialHomeo X Y) := isEmbedding_toCompactPartialMap.metrizableSpace
+
 /-- When $X$ and $Y$ are second-countable, `CompactPartialHomeo X Y` is second-countable. -/
 instance instSecondCountableTopology [SecondCountableTopology X] [SecondCountableTopology Y] :
     SecondCountableTopology (CompactPartialHomeo X Y) :=
@@ -718,16 +768,20 @@ def symmHomeomorph : CompactPartialHomeo X Y ≃ₜ CompactPartialHomeo Y X wher
   right_inv := symm_symm
   continuous_toFun := continuous_symm
   continuous_invFun := continuous_symm
+
 /-- Definitional unfolding of `CompactPartialHomeo.symmHomeomorph`. -/
 lemma symmHomeomorph_def :
     (symmHomeomorph : CompactPartialHomeo X Y → CompactPartialHomeo Y X) = symm := rfl
+
 /-- Evaluating `CompactPartialHomeo.symmHomeomorph` yields `h.symm`. -/
 @[simp, grind =] theorem symmHomeomorph_apply (h : CompactPartialHomeo X Y) :
     symmHomeomorph h = h.symm := rfl
+
 /-- The inverse of `CompactPartialHomeo.symmHomeomorph` is `symmHomeomorph`. -/
 @[simp, grind =] theorem symmHomeomorph_symm :
     (symmHomeomorph : CompactPartialHomeo X Y ≃ₜ CompactPartialHomeo Y X).symm =
       symmHomeomorph := rfl
+
 /-- `CompactPartialHomeo.symmHomeomorph` is an involution under `Homeomorph.trans`. -/
 @[simp] theorem symmHomeomorph_trans_symmHomeomorph :
     (symmHomeomorph : CompactPartialHomeo X Y ≃ₜ CompactPartialHomeo Y X).trans
@@ -761,6 +815,7 @@ noncomputable def toHomeomorph [T2Space X] [T2Space Y] (h : CompactPartialHomeo 
 /-- Evaluating `h.toHomeomorph` agrees with `h.apply`. -/
 @[simp, grind =] theorem coe_toHomeomorph_apply [T2Space X] [T2Space Y]
     (h : CompactPartialHomeo X Y) (x : h.dom) : (h.toHomeomorph x : Y) = h.apply x := rfl
+
 /-- Evaluating `(h.toHomeomorph).symm` agrees with `h.symm.apply`. -/
 @[simp, grind =] theorem coe_toHomeomorph_symm_apply [T2Space X] [T2Space Y]
     (h : CompactPartialHomeo X Y) (y : h.cod) :

@@ -151,9 +151,13 @@ theorem ext {u v : DiffExtension R X} (h₁ : u.fst = v.fst) (h₂ : u.snd = v.s
   cases u; cases v; simp only [mk.injEq]; exact ⟨h₁, h₂⟩
 
 instance instZero : Zero (DiffExtension R X) := ⟨⟨0, 0⟩⟩
+
 instance instAdd : Add (DiffExtension R X) := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 instance instNeg : Neg (DiffExtension R X) := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 instance instSub : Sub (DiffExtension R X) := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 instance instSMul : SMul R (DiffExtension R X) := ⟨fun r u ↦ ⟨r • u.fst, r • u.snd⟩⟩
 
 instance instMul : Mul (DiffExtension R X) :=
@@ -164,21 +168,34 @@ instance instMul : Mul (DiffExtension R X) :=
 
 @[simp] theorem mk_fst (a : FreeAnticommAlgebra R X) (ω : X →₀ UniversalEnv R X) :
     (⟨a, ω⟩ : DiffExtension R X).fst = a := rfl
+
 @[simp] theorem mk_snd (a : FreeAnticommAlgebra R X) (ω : X →₀ UniversalEnv R X) :
     (⟨a, ω⟩ : DiffExtension R X).snd = ω := rfl
+
 @[simp] theorem zero_fst : (0 : DiffExtension R X).fst = 0 := rfl
+
 @[simp] theorem zero_snd : (0 : DiffExtension R X).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst (u v : DiffExtension R X) : (u + v).fst = u.fst + v.fst := rfl
+
 @[simp, grind =] theorem add_snd (u v : DiffExtension R X) : (u + v).snd = u.snd + v.snd := rfl
+
 @[simp, grind =] theorem neg_fst (u : DiffExtension R X) : (-u).fst = -u.fst := rfl
+
 @[simp, grind =] theorem neg_snd (u : DiffExtension R X) : (-u).snd = -u.snd := rfl
+
 @[simp, grind =] theorem sub_fst (u v : DiffExtension R X) : (u - v).fst = u.fst - v.fst := rfl
+
 @[simp, grind =] theorem sub_snd (u v : DiffExtension R X) : (u - v).snd = u.snd - v.snd := rfl
+
 @[simp, grind =] theorem smul_fst (r : R) (u : DiffExtension R X) :
     (r • u).fst = r • u.fst := rfl
+
 @[simp, grind =] theorem smul_snd (r : R) (u : DiffExtension R X) :
     (r • u).snd = r • u.snd := rfl
+
 @[simp, grind =] theorem mul_fst (u v : DiffExtension R X) : (u * v).fst = u.fst * v.fst := rfl
+
 @[simp, grind =] theorem mul_snd (u v : DiffExtension R X) :
     (u * v).snd =
       Finsupp.mapRange (· * rightMulOp R X v.fst) (zero_mul _) u.snd -
@@ -602,12 +619,16 @@ instance instSMul : SMul R (AnticommDerivation R X) :=
 
 @[simp, grind =] theorem zero_apply (a : FreeAnticommAlgebra R X) :
     (0 : AnticommDerivation R X) a = 0 := rfl
+
 @[simp, grind =] theorem add_apply (D₁ D₂ : AnticommDerivation R X) (a : FreeAnticommAlgebra R X) :
     (D₁ + D₂) a = D₁ a + D₂ a := rfl
+
 @[simp, grind =] theorem neg_apply (D : AnticommDerivation R X) (a : FreeAnticommAlgebra R X) :
     (-D) a = -D a := rfl
+
 @[simp, grind =] theorem sub_apply (D₁ D₂ : AnticommDerivation R X) (a : FreeAnticommAlgebra R X) :
     (D₁ - D₂) a = D₁ a - D₂ a := rfl
+
 @[simp, grind =] theorem smul_apply (r : R) (D : AnticommDerivation R X)
     (a : FreeAnticommAlgebra R X) :
     (r • D) a = r • D a := rfl
@@ -664,14 +685,19 @@ private lemma derivExtension_ext {R X : Type*} [CommRing R] {u v : DerivExtensio
 
 private instance instZeroDerivExtension {R X : Type*} [CommRing R] : Zero (DerivExtension R X) :=
   ⟨⟨0, 0⟩⟩
+
 private instance instAddDerivExtension {R X : Type*} [CommRing R] : Add (DerivExtension R X) :=
   ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 private instance instNegDerivExtension {R X : Type*} [CommRing R] : Neg (DerivExtension R X) :=
   ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 private instance instSubDerivExtension {R X : Type*} [CommRing R] : Sub (DerivExtension R X) :=
   ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 private instance instSMulDerivExtension {R X : Type*} [CommRing R] : SMul R (DerivExtension R X) :=
   ⟨fun r u ↦ ⟨r • u.fst, r • u.snd⟩⟩
+
 private instance instMulDerivExtension {R X : Type*} [CommRing R] : Mul (DerivExtension R X) :=
   ⟨fun u v ↦ ⟨u.fst * v.fst, u.snd * v.fst + u.fst * v.snd⟩⟩
 

@@ -302,10 +302,13 @@ theorem StrictLeftOf.trans {α β η : List Λ}
 
 /-- Irreflexivity instance for `StrictLeftOf` over a preorder. -/
 instance instIrreflStrictLeftOf : Std.Irrefl (StrictLeftOf (Λ := Λ)) := ⟨StrictLeftOf.irrefl⟩
+
 /-- Asymmetry instance for `StrictLeftOf` over a preorder. -/
 instance instAsymmStrictLeftOf : Std.Asymm (StrictLeftOf (Λ := Λ)) := ⟨fun _ _ ↦ StrictLeftOf.asymm⟩
+
 /-- Transitivity instance for `StrictLeftOf` over a preorder. -/
 instance instIsTransStrictLeftOf : IsTrans (List Λ) StrictLeftOf := ⟨fun _ _ _ ↦ StrictLeftOf.trans⟩
+
 /-- `StrictLeftOf` is a strict partial order on `List Λ` whenever `Λ` is a preorder. -/
 instance instIsStrictOrderStrictLeftOf : IsStrictOrder (List Λ) StrictLeftOf where
 
@@ -575,9 +578,11 @@ theorem mem_of_infinite_visitStages_append_singleton
   refine ha (hout.subset fun s hs ↦ ?_)
   obtain ⟨hsα, -, hga⟩ := mem_visitStages_append_singleton_iff.mp hs
   exact ⟨hsα, hga ▸ haF⟩
+
 private theorem accessiblePrefix_ite_one_eq_replicate {a b : Λ} {s n : ℕ} (hs : s ≠ 1) :
     accessiblePrefix (fun t _ ↦ if t = 1 then a else b) s n = List.replicate n b := by
   induction n <;> simp [List.replicate_succ', *]
+
 private theorem pathPrefix_const (b : Λ) (n : ℕ) :
     pathPrefix (fun _ ↦ b) n = List.replicate n b := by
   induction n <;> simp [pathPrefix_succ, List.replicate_succ', *]
@@ -847,6 +852,7 @@ theorem existsUnique_isTruePath_of_locallyBounded {g : ℕ → List Λ → Λ}
       (⋃ b < f k, visitStages g ((seq k).1 ++ [b])).Finite at hspec
     rwa [hseq_eq k] at hspec
   exact ⟨f, hf, fun f' hf' ↦ hf'.eq_of_isTruePath hf⟩
+
 private theorem isTruePath_ite_one {a b : Λ} (hab : a < b) :
     IsTruePath (fun s _ ↦ if s = 1 then a else b) (fun _ ↦ b) ∧
       1 ∈ leftInjuryStages (fun s _ ↦ if s = 1 then a else b) (pathPrefix (fun _ ↦ b) 1) := by

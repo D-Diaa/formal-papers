@@ -80,6 +80,7 @@ def polyFunSubmodulePred : ℕ → Submodule ℝ (E → ℝ)
 variable {E}
 
 @[simp, grind =] theorem polyFunSubmodulePred_zero : polyFunSubmodulePred E 0 = ⊥ := rfl
+
 @[simp, grind =] theorem polyFunSubmodulePred_succ (k : ℕ) :
     polyFunSubmodulePred E (k + 1) = Module.polyFunSubmodule E k := rfl
 
@@ -503,10 +504,12 @@ instance instModuleFiniteCellPolySubmodule (K : Opens (EuclideanSpace ℝ (Fin d
     (hKbdd : Bornology.IsBounded (K : Set (EuclideanSpace ℝ (Fin d)))) (k : ℕ) :
     Module.Finite ℝ (cellPolySubmodule K hKbdd k) :=
   LinearMap.finiteDimensional_range (polyToCellLp K hKbdd k)
+
 instance instCompleteSpaceCellPolySubmodule (K : Opens (EuclideanSpace ℝ (Fin d)))
     (hKbdd : Bornology.IsBounded (K : Set (EuclideanSpace ℝ (Fin d)))) (k : ℕ) :
     CompleteSpace (cellPolySubmodule K hKbdd k) :=
   (cellPolySubmodule K hKbdd k).isClosed_of_finiteDimensional.completeSpace_coe
+
 instance instHasOrthogonalProjectionCellPolySubmodule (K : Opens (EuclideanSpace ℝ (Fin d)))
     (hKbdd : Bornology.IsBounded (K : Set (EuclideanSpace ℝ (Fin d)))) (k : ℕ) :
     (cellPolySubmodule K hKbdd k).HasOrthogonalProjection :=
@@ -546,63 +549,79 @@ variable (K : Opens (EuclideanSpace ℝ (Fin d)))
   (hKbdd : Bornology.IsBounded (K : Set (EuclideanSpace ℝ (Fin d)))) (k : ℕ)
 theorem polyToCellLp_def : polyToCellLp K hKbdd k = polyToLpLM (E := EuclideanSpace ℝ (Fin d))
     volume (K : Set _) K.isOpen.measurableSet hKbdd hKbdd.measure_lt_top.ne k := rfl
+
 theorem coeFn_polyToCellLp_ae (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     (polyToCellLp K hKbdd k q : EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[
       volume.restrict (K : Set (EuclideanSpace ℝ (Fin d)))] q.1 := by
   rw [polyToCellLp_def]; exact coeFn_polyToLpLM_ae _ _ _ _ _ _ _
+
 theorem norm_sq_polyToCellLp (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     ‖polyToCellLp K hKbdd k q‖ ^ 2 = ∫ x in (K : Set (EuclideanSpace ℝ (Fin d))), (q.1 x) ^ 2 :=
   l2_norm_sq_eq_setIntegral_sq (polyToCellLp K hKbdd k q) (coeFn_polyToCellLp_ae K hKbdd k q)
+
 theorem norm_polyToCellLp (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     ‖polyToCellLp K hKbdd k q‖ =
       Real.sqrt (∫ x in (K : Set (EuclideanSpace ℝ (Fin d))), (q.1 x) ^ 2) := by
   rw [← Real.sqrt_sq (norm_nonneg _), norm_sq_polyToCellLp]
+
 theorem inner_polyToCellLp_eq_setIntegral
     (u : Lp ℝ 2 (volume.restrict (K : Set (EuclideanSpace ℝ (Fin d)))))
     (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     ⟪u, polyToCellLp K hKbdd k q⟫_ℝ = ∫ x in (K : Set (EuclideanSpace ℝ (Fin d))), u x * q.1 x :=
   l2_inner_eq_setIntegral_mul u (polyToCellLp K hKbdd k q) (coeFn_polyToCellLp_ae K hKbdd k q)
+
 theorem cellPolySubmodule_def :
     cellPolySubmodule K hKbdd k = LinearMap.range (polyToCellLp K hKbdd k) := rfl
+
 @[simp, grind =] theorem mem_cellPolySubmodule_iff
     {u : Lp ℝ 2 (volume.restrict (K : Set (EuclideanSpace ℝ (Fin d))))} :
     u ∈ cellPolySubmodule K hKbdd k ↔
       ∃ q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k, polyToCellLp K hKbdd k q = u :=
   LinearMap.mem_range
+
 @[simp, grind =] theorem cellPolyEquiv_apply (hKne : (K : Set (EuclideanSpace ℝ (Fin d))).Nonempty)
     (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     (cellPolyEquiv K hKbdd k hKne q :
         Lp ℝ 2 (volume.restrict (K : Set (EuclideanSpace ℝ (Fin d))))) =
       polyToCellLp K hKbdd k q := rfl
+
 theorem cellPolyFun_def (hKne : (K : Set (EuclideanSpace ℝ (Fin d))).Nonempty)
     (u : cellPolySubmodule K hKbdd k) :
     cellPolyFun K hKbdd k hKne u = ((cellPolyEquiv K hKbdd k hKne).symm u).1 := rfl
+
 theorem cellPolyFun_mem (hKne : (K : Set (EuclideanSpace ℝ (Fin d))).Nonempty)
     (u : cellPolySubmodule K hKbdd k) :
     cellPolyFun K hKbdd k hKne u ∈ Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k :=
   ((cellPolyEquiv K hKbdd k hKne).symm u).2
+
 @[simp] theorem polyToCellLp_cellPolyFun (hKne : (K : Set (EuclideanSpace ℝ (Fin d))).Nonempty)
     (u : cellPolySubmodule K hKbdd k) :
     polyToCellLp K hKbdd k ⟨cellPolyFun K hKbdd k hKne u, cellPolyFun_mem K hKbdd k hKne u⟩ =
       u.1 := congrArg Subtype.val ((cellPolyEquiv K hKbdd k hKne).apply_symm_apply u)
+
 @[simp] theorem cellPolyFun_polyToCellLp (hKne : (K : Set (EuclideanSpace ℝ (Fin d))).Nonempty)
     (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     cellPolyFun K hKbdd k hKne ⟨polyToCellLp K hKbdd k q, ⟨q, rfl⟩⟩ = q.1 :=
   congrArg Subtype.val ((cellPolyEquiv K hKbdd k hKne).symm_apply_apply q)
+
 theorem coeFn_cellPolyFun_ae (hKne : (K : Set (EuclideanSpace ℝ (Fin d))).Nonempty)
     (u : cellPolySubmodule K hKbdd k) :
     (u.1 : EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[
       volume.restrict (K : Set (EuclideanSpace ℝ (Fin d)))] cellPolyFun K hKbdd k hKne u := by
   conv_lhs => rw [← polyToCellLp_cellPolyFun K hKbdd k hKne u]
   exact coeFn_polyToCellLp_ae K hKbdd k _
+
 theorem projCell_def : projCell K hKbdd k = (cellPolySubmodule K hKbdd k).starProjection := rfl
+
 theorem projCell_mem (u : Lp ℝ 2 (volume.restrict (K : Set (EuclideanSpace ℝ (Fin d))))) :
     projCell K hKbdd k u ∈ cellPolySubmodule K hKbdd k := Submodule.starProjection_apply_mem _ u
+
 theorem inner_sub_projCell_eq_zero
     (u : Lp ℝ 2 (volume.restrict (K : Set (EuclideanSpace ℝ (Fin d)))))
     {z : Lp ℝ 2 (volume.restrict (K : Set (EuclideanSpace ℝ (Fin d))))}
     (hz : z ∈ cellPolySubmodule K hKbdd k) : ⟪u - projCell K hKbdd k u, z⟫_ℝ = 0 :=
   Submodule.starProjection_inner_eq_zero u z hz
+
 theorem setIntegral_sub_projCell_mul_eq_zero
     (u : Lp ℝ 2 (volume.restrict (K : Set (EuclideanSpace ℝ (Fin d)))))
     (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
@@ -610,14 +629,18 @@ theorem setIntegral_sub_projCell_mul_eq_zero
   have h0 := inner_sub_projCell_eq_zero K hKbdd k u (z := polyToCellLp K hKbdd k q) ⟨q, rfl⟩
   rw [inner_polyToCellLp_eq_setIntegral] at h0; refine (integral_congr_ae ?_).symm.trans h0
   filter_upwards [Lp.coeFn_sub u (projCell K hKbdd k u)] with x hx; rw [hx, Pi.sub_apply]
+
 theorem norm_projCell_le (u : Lp ℝ 2 (volume.restrict (K : Set (EuclideanSpace ℝ (Fin d))))) :
     ‖projCell K hKbdd k u‖ ≤ ‖u‖ := Submodule.norm_starProjection_apply_le _ u
+
 @[simp] theorem projCell_polyToCellLp (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     projCell K hKbdd k (polyToCellLp K hKbdd k q) = polyToCellLp K hKbdd k q :=
   Submodule.starProjection_eq_self_iff.mpr ⟨q, rfl⟩
+
 @[simp] theorem projCell_idem (u : Lp ℝ 2 (volume.restrict (K : Set (EuclideanSpace ℝ (Fin d))))) :
     projCell K hKbdd k (projCell K hKbdd k u) = projCell K hKbdd k u :=
   Submodule.starProjection_eq_self_iff.mpr (projCell_mem K hKbdd k u)
+
 theorem norm_sub_projCell_le_of_mem_polyFunSubmodule
     (u : Lp ℝ 2 (volume.restrict (K : Set (EuclideanSpace ℝ (Fin d)))))
     (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
@@ -643,10 +666,12 @@ instance instModuleFiniteFacePolySubmodule (e : Set (EuclideanSpace ℝ (Fin d))
     (he_meas : MeasurableSet e) (he_bdd : Bornology.IsBounded e) (he_fin : μHE[d - 1] e ≠ ⊤)
     (k : ℕ) : Module.Finite ℝ (facePolySubmodule e he_meas he_bdd he_fin k) :=
   LinearMap.finiteDimensional_range (polyToFaceLp e he_meas he_bdd he_fin k)
+
 instance instCompleteSpaceFacePolySubmodule (e : Set (EuclideanSpace ℝ (Fin d)))
     (he_meas : MeasurableSet e) (he_bdd : Bornology.IsBounded e) (he_fin : μHE[d - 1] e ≠ ⊤)
     (k : ℕ) : CompleteSpace (facePolySubmodule e he_meas he_bdd he_fin k) :=
   (facePolySubmodule e he_meas he_bdd he_fin k).isClosed_of_finiteDimensional.completeSpace_coe
+
 instance instHasOrthogonalProjectionFacePolySubmodule (e : Set (EuclideanSpace ℝ (Fin d)))
     (he_meas : MeasurableSet e) (he_bdd : Bornology.IsBounded e) (he_fin : μHE[d - 1] e ≠ ⊤)
     (k : ℕ) : (facePolySubmodule e he_meas he_bdd he_fin k).HasOrthogonalProjection :=
@@ -663,38 +688,48 @@ variable (e : Set (EuclideanSpace ℝ (Fin d))) (he_meas : MeasurableSet e)
   (he_bdd : Bornology.IsBounded e) (he_fin : μHE[d - 1] e ≠ ⊤) (k : ℕ)
 theorem polyToFaceLp_def : polyToFaceLp e he_meas he_bdd he_fin k =
     polyToLpLM (E := EuclideanSpace ℝ (Fin d)) μHE[d - 1] e he_meas he_bdd he_fin k := rfl
+
 theorem coeFn_polyToFaceLp_ae (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     (polyToFaceLp e he_meas he_bdd he_fin k q : EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[
       μHE[d - 1].restrict e] q.1 := by
   rw [polyToFaceLp_def]; exact coeFn_polyToLpLM_ae _ _ _ _ _ _ _
+
 theorem norm_sq_polyToFaceLp (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     ‖polyToFaceLp e he_meas he_bdd he_fin k q‖ ^ 2 = ∫ y in e, (q.1 y) ^ 2 ∂μHE[d - 1] :=
   l2_norm_sq_eq_setIntegral_sq (polyToFaceLp e he_meas he_bdd he_fin k q)
     (coeFn_polyToFaceLp_ae e he_meas he_bdd he_fin k q)
+
 theorem norm_polyToFaceLp (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     ‖polyToFaceLp e he_meas he_bdd he_fin k q‖ =
       Real.sqrt (∫ y in e, (q.1 y) ^ 2 ∂μHE[d - 1]) := by
   rw [← Real.sqrt_sq (norm_nonneg _), norm_sq_polyToFaceLp]
+
 theorem inner_polyToFaceLp_eq_setIntegral (w : Lp ℝ 2 (μHE[d - 1].restrict e))
     (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     ⟪w, polyToFaceLp e he_meas he_bdd he_fin k q⟫_ℝ = ∫ y in e, w y * q.1 y ∂μHE[d - 1] :=
   l2_inner_eq_setIntegral_mul w (polyToFaceLp e he_meas he_bdd he_fin k q)
     (coeFn_polyToFaceLp_ae e he_meas he_bdd he_fin k q)
+
 theorem facePolySubmodule_def : facePolySubmodule e he_meas he_bdd he_fin k =
     LinearMap.range (polyToFaceLp e he_meas he_bdd he_fin k) := rfl
+
 @[simp, grind =] theorem mem_facePolySubmodule_iff {w : Lp ℝ 2 (μHE[d - 1].restrict e)} :
     w ∈ facePolySubmodule e he_meas he_bdd he_fin k ↔
       ∃ q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k,
         polyToFaceLp e he_meas he_bdd he_fin k q = w := LinearMap.mem_range
+
 theorem projFace_def : projFace e he_meas he_bdd he_fin k =
     (facePolySubmodule e he_meas he_bdd he_fin k).starProjection := rfl
+
 theorem projFace_mem (w : Lp ℝ 2 (μHE[d - 1].restrict e)) :
     projFace e he_meas he_bdd he_fin k w ∈ facePolySubmodule e he_meas he_bdd he_fin k :=
   Submodule.starProjection_apply_mem _ w
+
 theorem inner_sub_projFace_eq_zero (w : Lp ℝ 2 (μHE[d - 1].restrict e))
     {z : Lp ℝ 2 (μHE[d - 1].restrict e)} (hz : z ∈ facePolySubmodule e he_meas he_bdd he_fin k) :
     ⟪w - projFace e he_meas he_bdd he_fin k w, z⟫_ℝ = 0 :=
   Submodule.starProjection_inner_eq_zero w z hz
+
 theorem setIntegral_sub_projFace_mul_eq_zero (w : Lp ℝ 2 (μHE[d - 1].restrict e))
     (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     ∫ y in e, (w y - projFace e he_meas he_bdd he_fin k w y) * q.1 y ∂μHE[d - 1] = 0 := by
@@ -703,15 +738,19 @@ theorem setIntegral_sub_projFace_mul_eq_zero (w : Lp ℝ 2 (μHE[d - 1].restrict
   rw [inner_polyToFaceLp_eq_setIntegral] at h0; refine (integral_congr_ae ?_).symm.trans h0
   filter_upwards [Lp.coeFn_sub w (projFace e he_meas he_bdd he_fin k w)] with y hy
   rw [hy, Pi.sub_apply]
+
 theorem norm_projFace_le (w : Lp ℝ 2 (μHE[d - 1].restrict e)) :
     ‖projFace e he_meas he_bdd he_fin k w‖ ≤ ‖w‖ := Submodule.norm_starProjection_apply_le _ w
+
 @[simp] theorem projFace_polyToFaceLp (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     projFace e he_meas he_bdd he_fin k (polyToFaceLp e he_meas he_bdd he_fin k q) =
       polyToFaceLp e he_meas he_bdd he_fin k q := Submodule.starProjection_eq_self_iff.mpr ⟨q, rfl⟩
+
 @[simp] theorem projFace_idem (w : Lp ℝ 2 (μHE[d - 1].restrict e)) :
     projFace e he_meas he_bdd he_fin k (projFace e he_meas he_bdd he_fin k w) =
       projFace e he_meas he_bdd he_fin k w :=
   Submodule.starProjection_eq_self_iff.mpr (projFace_mem e he_meas he_bdd he_fin k w)
+
 theorem norm_sub_projFace_le_of_mem_polyFunSubmodule (w : Lp ℝ 2 (μHE[d - 1].restrict e))
     (q : Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
     ‖w - projFace e he_meas he_bdd he_fin k w‖ ≤

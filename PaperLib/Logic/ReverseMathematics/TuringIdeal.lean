@@ -67,6 +67,7 @@ private theorem computable_list_map_nat {α β : Type*} [Primcodable α] [Primco
 def TruthTableReducible (A B : Set ℕ) : Prop :=
   ∃ (q : ℕ → List ℕ) (e : ℕ → List Bool → Bool), Computable q ∧ Computable₂ e ∧
     ∀ n, n ∈ A ↔ e n ((q n).map (fun x ↦ @decide (x ∈ B) (Classical.propDecidable _))) = true
+
 /-- Definitional unfolding of `TruthTableReducible`. -/
 theorem truthTableReducible_def (A B : Set ℕ) :
     TruthTableReducible A B = ∃ (q : ℕ → List ℕ) (e : ℕ → List Bool → Bool),
@@ -244,10 +245,12 @@ nonempty, downward closed under `≤ᵀ`, and closed under `Set.turingJoin`. -/
 def IsTuringIdeal (M : Set (Set ℕ)) : Prop :=
   M.Nonempty ∧ (∀ ⦃A B : Set ℕ⦄, B ∈ M → A.oracle ≤ᵀ B.oracle → A ∈ M) ∧
     ∀ ⦃A B : Set ℕ⦄, A ∈ M → B ∈ M → A.turingJoin B ∈ M
+
 /-- Definitional unfolding of `IsTuringIdeal`. -/
 theorem isTuringIdeal_def (M : Set (Set ℕ)) :
     IsTuringIdeal M = (M.Nonempty ∧ (∀ ⦃A B : Set ℕ⦄, B ∈ M → A.oracle ≤ᵀ B.oracle → A ∈ M) ∧
       ∀ ⦃A B : Set ℕ⦄, A ∈ M → B ∈ M → A.turingJoin B ∈ M) := rfl
+
 /-- Equivalence characterization of `IsTuringIdeal`. -/
 @[grind =] theorem isTuringIdeal_iff {M : Set (Set ℕ)} :
     IsTuringIdeal M ↔ M.Nonempty ∧ (∀ ⦃A B : Set ℕ⦄, B ∈ M → A.oracle ≤ᵀ B.oracle → A ∈ M) ∧
@@ -387,9 +390,11 @@ section ComputableOmegaModel
 
 /-- The *computable $\omega$-model* $\mathsf{REC}$ of computable subsets of $\mathbb{N}$. -/
 def computableOmegaModel : Set (Set ℕ) := {A : Set ℕ | ComputablePred (· ∈ A)}
+
 /-- Definitional unfolding of `computableOmegaModel`. -/
 theorem computableOmegaModel_def : computableOmegaModel = {A : Set ℕ | ComputablePred (· ∈ A)} :=
   rfl
+
 /-- Membership characterization of `computableOmegaModel`. -/
 @[simp, grind =] theorem mem_computableOmegaModel_iff {A : Set ℕ} :
     A ∈ computableOmegaModel ↔ ComputablePred (· ∈ A) := Iff.rfl
@@ -448,8 +453,10 @@ section CantorGraphsAndCodedFunctions
 
 /-- The *Cantor-paired graph* $\Gamma_f = \{p \in \mathbb{N} \mid f(\pi_1(p)) = \pi_2(p)\}$. -/
 def cantorGraph (f : ℕ → ℕ) : Set ℕ := {p : ℕ | f p.unpair.1 = p.unpair.2}
+
 /-- Definitional unfolding of `cantorGraph`. -/
 theorem cantorGraph_def (f : ℕ → ℕ) : cantorGraph f = {p : ℕ | f p.unpair.1 = p.unpair.2} := rfl
+
 /-- Membership characterization of `cantorGraph f`. -/
 @[grind =] theorem mem_cantorGraph_iff {f : ℕ → ℕ} {p : ℕ} :
     p ∈ cantorGraph f ↔ f p.unpair.1 = p.unpair.2 := Iff.rfl
@@ -513,9 +520,11 @@ theorem computableIn_empty_oracle_iff {α β : Type*} [Primcodable α] [Primcoda
 /-- A function $f : \mathbb{N} \to \mathbb{N}$ is *coded in $\mathcal{M}$* if $\Gamma_f \in
 \mathcal{M}$. -/
 def IsCodedFunction (M : Set (Set ℕ)) (f : ℕ → ℕ) : Prop := cantorGraph f ∈ M
+
 /-- Definitional unfolding of `IsCodedFunction`. -/
 theorem isCodedFunction_def (M : Set (Set ℕ)) (f : ℕ → ℕ) :
     IsCodedFunction M f = (cantorGraph f ∈ M) := rfl
+
 /-- Equivalence characterization of `IsCodedFunction`. -/
 @[grind =] theorem isCodedFunction_iff {M : Set (Set ℕ)} {f : ℕ → ℕ} :
     IsCodedFunction M f ↔ cantorGraph f ∈ M := Iff.rfl
@@ -632,18 +641,22 @@ section ChainAndPrincipalIdeals
 /-- Chain-generated $\omega$-model $\mathcal{I}(X_\bullet)$ along $X : \mathbb{N} \to
 \mathcal{P}(\mathbb{N})$. -/
 def chainOmegaModel (X : ℕ → Set ℕ) : Set (Set ℕ) := {Y : Set ℕ | ∃ i : ℕ, Y.oracle ≤ᵀ (X i).oracle}
+
 /-- Definitional unfolding of `chainOmegaModel`. -/
 theorem chainOmegaModel_def (X : ℕ → Set ℕ) :
     chainOmegaModel X = {Y : Set ℕ | ∃ i : ℕ, Y.oracle ≤ᵀ (X i).oracle} := rfl
+
 /-- Membership characterization of `chainOmegaModel X`. -/
 @[simp, grind =] theorem mem_chainOmegaModel_iff {X : ℕ → Set ℕ} {Y : Set ℕ} :
     Y ∈ chainOmegaModel X ↔ ∃ i : ℕ, Y.oracle ≤ᵀ (X i).oracle := Iff.rfl
 
 /-- Principal Turing ideal $\mathcal{I}(A) = \{Y \subseteq \mathbb{N} \mid Y \le_T A\}$. -/
 def principalTuringIdeal (A : Set ℕ) : Set (Set ℕ) := {Y : Set ℕ | Y.oracle ≤ᵀ A.oracle}
+
 /-- Definitional unfolding of `principalTuringIdeal`. -/
 theorem principalTuringIdeal_def (A : Set ℕ) :
     principalTuringIdeal A = {Y : Set ℕ | Y.oracle ≤ᵀ A.oracle} := rfl
+
 /-- Membership characterization of `principalTuringIdeal A`. -/
 @[simp, grind =] theorem mem_principalTuringIdeal_iff {A Y : Set ℕ} :
     Y ∈ principalTuringIdeal A ↔ Y.oracle ≤ᵀ A.oracle := Iff.rfl
@@ -738,9 +751,11 @@ section Pi12Separation
 /-- Set-solution $\Pi^1_2$ satisfaction on an $\omega$-model $\mathcal{M}$. -/
 def ModelsPi12Set (M : Set (Set ℕ)) (Φ : Set ℕ → Prop) (Ψ : Set ℕ → Set ℕ → Prop) : Prop :=
   ∀ X ∈ M, Φ X → ∃ Y ∈ M, Ψ X Y
+
 /-- Definitional unfolding of `ModelsPi12Set`. -/
 theorem modelsPi12Set_def (M : Set (Set ℕ)) (Φ : Set ℕ → Prop) (Ψ : Set ℕ → Set ℕ → Prop) :
     ModelsPi12Set M Φ Ψ = (∀ X ∈ M, Φ X → ∃ Y ∈ M, Ψ X Y) := rfl
+
 /-- Equivalence characterization of `ModelsPi12Set`. -/
 @[grind =] theorem modelsPi12Set_iff {M : Set (Set ℕ)} {Φ : Set ℕ → Prop}
     {Ψ : Set ℕ → Set ℕ → Prop} : ModelsPi12Set M Φ Ψ ↔ ∀ X ∈ M, Φ X → ∃ Y ∈ M, Ψ X Y := Iff.rfl
@@ -748,9 +763,11 @@ theorem modelsPi12Set_def (M : Set (Set ℕ)) (Φ : Set ℕ → Prop) (Ψ : Set 
 /-- Function-solution $\Pi^1_2$ satisfaction on an $\omega$-model $\mathcal{M}$. -/
 def ModelsPi12Fun (M : Set (Set ℕ)) (Φ : Set ℕ → Prop) (Ψ : Set ℕ → (ℕ → ℕ) → Prop) : Prop :=
   ∀ X ∈ M, Φ X → ∃ f : ℕ → ℕ, IsCodedFunction M f ∧ Ψ X f
+
 /-- Definitional unfolding of `ModelsPi12Fun`. -/
 theorem modelsPi12Fun_def (M : Set (Set ℕ)) (Φ : Set ℕ → Prop) (Ψ : Set ℕ → (ℕ → ℕ) → Prop) :
     ModelsPi12Fun M Φ Ψ = (∀ X ∈ M, Φ X → ∃ f : ℕ → ℕ, IsCodedFunction M f ∧ Ψ X f) := rfl
+
 /-- Equivalence characterization of `ModelsPi12Fun`. -/
 @[grind =] theorem modelsPi12Fun_iff {M : Set (Set ℕ)} {Φ : Set ℕ → Prop}
     {Ψ : Set ℕ → (ℕ → ℕ) → Prop} :

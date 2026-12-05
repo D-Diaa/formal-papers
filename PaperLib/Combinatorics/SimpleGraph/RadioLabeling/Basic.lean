@@ -122,6 +122,7 @@ lemma isRadioLabelingOn_def (G : SimpleGraph V) (s : Set V) (f : V → ℕ) :
     IsRadioLabelingOn G s f =
       (∀ ⦃u⦄, u ∈ s → ∀ ⦃v⦄, v ∈ s → u ≠ v →
         G.diam + 1 - G.dist u v ≤ Int.natAbs ((f u : ℤ) - (f v : ℤ))) := rfl
+
 @[grind =]
 lemma isRadioLabelingOn_iff (G : SimpleGraph V) (s : Set V) (f : V → ℕ) :
     IsRadioLabelingOn G s f ↔
@@ -140,6 +141,7 @@ lemma isDiamRadioLabeling_def (G : SimpleGraph V) (f : V → ℕ) :
     IsDiamRadioLabeling G f =
       (∀ ⦃u v : V⦄, u ≠ v →
         G.diam + 1 - G.dist u v ≤ Int.natAbs ((f u : ℤ) - (f v : ℤ))) := rfl
+
 @[grind =]
 lemma isDiamRadioLabeling_iff (G : SimpleGraph V) (f : V → ℕ) :
     IsDiamRadioLabeling G f ↔
@@ -384,26 +386,34 @@ def finsetLabelingSpan (s : Finset V) (f : V → ℕ) : ℕ :=
 
 lemma finsetLabelingMin_def (s : Finset V) (f : V → ℕ) :
     finsetLabelingMin s f = if hs : s.Nonempty then s.inf' hs f else 0 := by rfl
+
 lemma finsetLabelingMax_def (s : Finset V) (f : V → ℕ) :
     finsetLabelingMax s f = if hs : s.Nonempty then s.sup' hs f else 0 := by rfl
+
 lemma finsetLabelingSpan_def (s : Finset V) (f : V → ℕ) :
     finsetLabelingSpan s f = finsetLabelingMax s f - finsetLabelingMin s f := by rfl
 
 lemma finsetLabelingMin_eq_inf' {s : Finset V} (hs : s.Nonempty) (f : V → ℕ) :
     finsetLabelingMin s f = s.inf' hs f := by simp [finsetLabelingMin, hs]
+
 lemma finsetLabelingMax_eq_sup' {s : Finset V} (hs : s.Nonempty) (f : V → ℕ) :
     finsetLabelingMax s f = s.sup' hs f := by simp [finsetLabelingMax, hs]
 
 @[simp] lemma finsetLabelingMin_empty (f : V → ℕ) : finsetLabelingMin (∅ : Finset V) f = 0 := by
   simp [finsetLabelingMin]
+
 @[simp] lemma finsetLabelingMax_empty (f : V → ℕ) : finsetLabelingMax (∅ : Finset V) f = 0 := by
   simp [finsetLabelingMax]
+
 @[simp] lemma finsetLabelingSpan_empty (f : V → ℕ) : finsetLabelingSpan (∅ : Finset V) f = 0 := by
   simp [finsetLabelingSpan]
+
 @[simp] lemma finsetLabelingMin_singleton (u : V) (f : V → ℕ) : finsetLabelingMin {u} f = f u := by
   simp [finsetLabelingMin]
+
 @[simp] lemma finsetLabelingMax_singleton (u : V) (f : V → ℕ) : finsetLabelingMax {u} f = f u := by
   simp [finsetLabelingMax]
+
 @[simp] lemma finsetLabelingSpan_singleton (u : V) (f : V → ℕ) : finsetLabelingSpan {u} f = 0 := by
   simp [finsetLabelingSpan]
 
@@ -554,29 +564,40 @@ noncomputable def setLabelingSpan [Finite V] (s : Set V) (f : V → ℕ) : ℕ :
 
 lemma setLabelingMin_def [Finite V] (s : Set V) (f : V → ℕ) :
     setLabelingMin s f = finsetLabelingMin s.toFinite.toFinset f := by rfl
+
 lemma setLabelingMax_def [Finite V] (s : Set V) (f : V → ℕ) :
     setLabelingMax s f = finsetLabelingMax s.toFinite.toFinset f := by rfl
+
 lemma setLabelingSpan_def [Finite V] (s : Set V) (f : V → ℕ) :
     setLabelingSpan s f = setLabelingMax s f - setLabelingMin s f := by rfl
+
 lemma setLabelingSpan_eq_finsetLabelingSpan_toFinset [Finite V] (s : Set V) (f : V → ℕ) :
     setLabelingSpan s f = finsetLabelingSpan s.toFinite.toFinset f := by rfl
 
 @[simp] lemma setLabelingMin_empty [Finite V] (f : V → ℕ) : setLabelingMin (∅ : Set V) f = 0 := by
   simp [setLabelingMin]
+
 @[simp] lemma setLabelingMax_empty [Finite V] (f : V → ℕ) : setLabelingMax (∅ : Set V) f = 0 := by
   simp [setLabelingMax]
+
 @[simp] lemma setLabelingSpan_empty [Finite V] (f : V → ℕ) :
     setLabelingSpan (∅ : Set V) f = 0 := by simp [setLabelingSpan]
+
 @[simp] lemma setLabelingMin_singleton [Finite V] (u : V) (f : V → ℕ) :
     setLabelingMin ({u} : Set V) f = f u := by simp [setLabelingMin]
+
 @[simp] lemma setLabelingMax_singleton [Finite V] (u : V) (f : V → ℕ) :
     setLabelingMax ({u} : Set V) f = f u := by simp [setLabelingMax]
+
 @[simp] lemma setLabelingSpan_singleton [Finite V] (u : V) (f : V → ℕ) :
     setLabelingSpan ({u} : Set V) f = 0 := by simp [setLabelingSpan]
+
 @[simp] lemma setLabelingMin_coe_finset [Finite V] (s : Finset V) (f : V → ℕ) :
     setLabelingMin (s : Set V) f = finsetLabelingMin s f := by simp [setLabelingMin]
+
 @[simp] lemma setLabelingMax_coe_finset [Finite V] (s : Finset V) (f : V → ℕ) :
     setLabelingMax (s : Set V) f = finsetLabelingMax s f := by simp [setLabelingMax]
+
 @[simp] lemma setLabelingSpan_coe_finset [Finite V] (s : Finset V) (f : V → ℕ) :
     setLabelingSpan (s : Set V) f = finsetLabelingSpan s f := by
   simp [setLabelingSpan, finsetLabelingSpan]
@@ -704,27 +725,35 @@ def labelingMax (f : V → ℕ) : ℕ := finsetLabelingMax Finset.univ f
 def labelingSpan (f : V → ℕ) : ℕ := labelingMax f - labelingMin f
 
 lemma labelingMin_def (f : V → ℕ) : labelingMin f = finsetLabelingMin Finset.univ f := by rfl
+
 lemma labelingMax_def (f : V → ℕ) : labelingMax f = finsetLabelingMax Finset.univ f := by rfl
+
 lemma labelingSpan_def (f : V → ℕ) : labelingSpan f = labelingMax f - labelingMin f := by rfl
 
 @[simp] lemma finsetLabelingMin_univ (f : V → ℕ) :
     finsetLabelingMin (Finset.univ : Finset V) f = labelingMin f := by rfl
+
 @[simp] lemma finsetLabelingMax_univ (f : V → ℕ) :
     finsetLabelingMax (Finset.univ : Finset V) f = labelingMax f := by rfl
+
 @[simp] lemma finsetLabelingSpan_univ (f : V → ℕ) :
     finsetLabelingSpan (Finset.univ : Finset V) f = labelingSpan f := by rfl
+
 @[simp] lemma setLabelingMin_univ (f : V → ℕ) :
     setLabelingMin (Set.univ : Set V) f = labelingMin f := by
   rw [← Finset.coe_univ, setLabelingMin_coe_finset, finsetLabelingMin_univ]
+
 @[simp] lemma setLabelingMax_univ (f : V → ℕ) :
     setLabelingMax (Set.univ : Set V) f = labelingMax f := by
   rw [← Finset.coe_univ, setLabelingMax_coe_finset, finsetLabelingMax_univ]
+
 @[simp] lemma setLabelingSpan_univ (f : V → ℕ) :
     setLabelingSpan (Set.univ : Set V) f = labelingSpan f := by
   rw [← Finset.coe_univ, setLabelingSpan_coe_finset, finsetLabelingSpan_univ]
 
 @[simp] lemma labelingMin_of_isEmpty [IsEmpty V] (f : V → ℕ) : labelingMin f = 0 := by
   rw [labelingMin_def, Finset.univ_eq_empty, finsetLabelingMin_empty]
+
 @[simp] lemma labelingMax_of_isEmpty [IsEmpty V] (f : V → ℕ) : labelingMax f = 0 := by
   rw [labelingMax_def, Finset.univ_eq_empty, finsetLabelingMax_empty]
 
@@ -738,8 +767,10 @@ lemma labelingSpan_def (f : V → ℕ) : labelingSpan f = labelingMax f - labeli
 
 lemma labelingMin_le_apply (f : V → ℕ) (u : V) : labelingMin f ≤ f u :=
   finsetLabelingMin_le_apply (Finset.mem_univ u) f
+
 lemma apply_le_labelingMax (f : V → ℕ) (u : V) : f u ≤ labelingMax f :=
   apply_le_finsetLabelingMax (Finset.mem_univ u) f
+
 lemma labelingMin_le_labelingMax (f : V → ℕ) : labelingMin f ≤ labelingMax f :=
   finsetLabelingMin_le_finsetLabelingMax Finset.univ f
 
@@ -755,6 +786,7 @@ theorem exists_eq_labelingMax [Nonempty V] (f : V → ℕ) : ∃ u : V, f u = la
 
 lemma sub_le_labelingSpan (f : V → ℕ) (u v : V) : f v - f u ≤ labelingSpan f :=
   sub_le_finsetLabelingSpan (Finset.mem_univ u) (Finset.mem_univ v) f
+
 lemma natAbs_sub_le_labelingSpan (f : V → ℕ) (u v : V) :
     Int.natAbs ((f u : ℤ) - (f v : ℤ)) ≤ labelingSpan f :=
   natAbs_sub_le_finsetLabelingSpan (Finset.mem_univ u) (Finset.mem_univ v) f
@@ -1008,8 +1040,10 @@ noncomputable def diamRadioNumber [Fintype V] (G : SimpleGraph V) : ℕ :=
 lemma subsetRadioNumber_def [Finite V] (G : SimpleGraph V) (s : Set V) :
     subsetRadioNumber G s =
       sInf (setLabelingSpan s '' {f : V → ℕ | IsRadioLabelingOn G s f}) := by rfl
+
 lemma subgraphAmbientRadioNumber_def [Finite V] (G : SimpleGraph V) (H : G.Subgraph) :
     subgraphAmbientRadioNumber G H = subsetRadioNumber G H.verts := by rfl
+
 lemma diamRadioNumber_def [Fintype V] (G : SimpleGraph V) :
     diamRadioNumber G = sInf (labelingSpan '' {f : V → ℕ | IsDiamRadioLabeling G f}) := by rfl
 

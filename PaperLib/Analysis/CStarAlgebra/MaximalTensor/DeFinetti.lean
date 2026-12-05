@@ -75,34 +75,42 @@ section SymmetricStateSpace
 permutation-symmetric states on `MaxTensorInf D`. -/
 def symmetricStateSpace (D : Type u) [CStarAlgebra D] : Set (WeakDual ℂ (MaxTensorInf D)) :=
   TauCeti.stateSpace (MaxTensorInf D) ∩ {ρ | IsSymmetricState ρ}
+
 /-- Definitional formula for `symmetricStateSpace`. -/
 theorem symmetricStateSpace_def (D : Type u) [CStarAlgebra D] :
     symmetricStateSpace D = TauCeti.stateSpace (MaxTensorInf D) ∩ {ρ | IsSymmetricState ρ} := by rfl
+
 @[simp, grind =] theorem mem_symmetricStateSpace_iff {D : Type u} [CStarAlgebra D]
     {ρ : WeakDual ℂ (MaxTensorInf D)} :
     ρ ∈ symmetricStateSpace D ↔ ρ ∈ TauCeti.stateSpace (MaxTensorInf D) ∧ IsSymmetricState ρ := by
   rfl
+
 /-- `symmetricStateSpace D` is weak-$*$ closed in `WeakDual ℂ (MaxTensorInf D)`. -/
 theorem isClosed_symmetricStateSpace {D : Type u} [CStarAlgebra D] :
     IsClosed (symmetricStateSpace D) :=
   TauCeti.isClosed_stateSpace.inter isClosed_setOf_isSymmetricState
+
 /-- `symmetricStateSpace D` is weak-$*$ compact in `WeakDual ℂ (MaxTensorInf D)`. -/
 theorem isCompact_symmetricStateSpace {D : Type u} [CStarAlgebra D] :
     IsCompact (symmetricStateSpace D) := isCompact_stateSpace_inter_isSymmetricState
+
 /-- `symmetricStateSpace D` is convex over `ℝ`. -/
 theorem convex_symmetricStateSpace {D : Type u} [CStarAlgebra D] :
     Convex ℝ (symmetricStateSpace D) := convex_stateSpace_inter_isSymmetricState
+
 /-- Krein–Milman theorem for `symmetricStateSpace D`: it equals the weak-$*$ closed convex hull of
 its extreme points. -/
 theorem closure_convexHull_extremePoints_symmetricStateSpace {D : Type u} [CStarAlgebra D] :
     closure (convexHull ℝ (extremePoints ℝ (symmetricStateSpace D))) = symmetricStateSpace D :=
   closure_convexHull_extremePoints isCompact_symmetricStateSpace convex_symmetricStateSpace
+
 /-- Every infinite symmetric product state $\Pi_\sigma^\infty$ belongs to
 `symmetricStateSpace D`. -/
 theorem productState_mem_symmetricStateSpace {D : Type u} [CStarAlgebra D] [PartialOrder D]
     [StarOrderedRing D] (σ : WeakDual ℂ D) (hσ : σ ∈ TauCeti.stateSpace D) :
     productState ℕ σ hσ ∈ symmetricStateSpace D :=
   ⟨productState_mem_stateSpace σ hσ, isSymmetricState_productState σ hσ⟩
+
 /-- For any nontrivial unital $C^*$-algebra `D`, `symmetricStateSpace D` is nonempty. -/
 theorem symmetricStateSpace_nonempty (D : Type u) [CStarAlgebra D] [Nontrivial D] :
     (symmetricStateSpace D).Nonempty := by
@@ -121,6 +129,7 @@ private lemma commute_includeCopy_prodIncludeCopy {m : ℕ} {t : Finset ℕ} (hm
   rw [prodIncludeCopy_def]
   exact Finset.noncommProd_commute t (fun j ↦ includeCopy j (q j)) _ _ fun j hj ↦
     commute_includeCopy (by rintro rfl; exact hmt hj) u (q j)
+
 private lemma reindexEquiv_swap_prodIncludeCopy_eq {m₁ m₂ : ℕ} {t : Finset ℕ} (hm₁ : m₁ ∉ t)
     (hm₂ : m₂ ∉ t) (q : ℕ → D) :
     reindexEquiv (Equiv.swap m₁ m₂) (prodIncludeCopy t q) = prodIncludeCopy t q := by
@@ -138,6 +147,7 @@ private lemma reindexEquiv_swap_prodIncludeCopy_eq {m₁ m₂ : ℕ} {t : Finset
   · simp only [Function.comp_apply, π, Equiv.symm_swap]
     exact congrArg q (Equiv.swap_apply_of_ne_of_ne (x := j) (a := m₁) (b := m₂)
       (fun h ↦ hm₁ (h ▸ hj)) (fun h ↦ hm₂ (h ▸ hj)))
+
 private lemma exists_clm_tendsto_of_eventuallyConst (F : ℕ → MaxTensorInf D →L[ℂ] ℂ)
     (hnorm : ∀ k w, ‖F k w‖ ≤ ‖w‖)
     (hconst : ∀ (t : Finset ℕ) (q : ℕ → D), ∃ K, ∀ k ≥ K,
@@ -174,11 +184,13 @@ private lemma exists_clm_tendsto_of_eventuallyConst (F : ℕ → MaxTensorInf D 
       map_smul' c x := tendsto_nhds_unique (by simpa using htend (c • x)) ((htend x).const_smul c) }
   refine ⟨L_lin.mkContinuous 1 fun w ↦ ?_, htend⟩
   rw [one_mul]; exact le_of_tendsto (htend w).norm (Eventually.of_forall fun k ↦ hnorm k w)
+
 private def tailConjCLM (ω : WeakDual ℂ (MaxTensorInf D)) (N : ℕ) (u : D) (k : ℕ) :
     MaxTensorInf D →L[ℂ] ℂ :=
   (toStrongDual ω).comp
     (((ContinuousLinearMap.mul ℂ (MaxTensorInf D)).flip (includeCopy (N + k) u)).comp
       (ContinuousLinearMap.mul ℂ (MaxTensorInf D) (includeCopy (N + k) u)))
+
 private lemma tailConjCLM_apply (ω : WeakDual ℂ (MaxTensorInf D)) (N : ℕ) (u : D) (k : ℕ)
     (w : MaxTensorInf D) :
     tailConjCLM ω N u k w = ω (includeCopy (N + k) u * w * includeCopy (N + k) u) := by rfl
@@ -200,6 +212,7 @@ private lemma norm_sqrt_le_one_of_le_one {b : D} (hb0 : 0 ≤ b) (hb1 : b ≤ 1)
       _ = ‖b‖ := by rw [hsq_sa.star_eq, CFC.sqrt_mul_sqrt_self b hb0]
       _ ≤ 1 := hnorm_b
   nlinarith [norm_nonneg (CFC.sqrt b)]
+
 private lemma exists_tailCompression {ω : WeakDual ℂ (MaxTensorInf D)}
     (hω_st : ω ∈ TauCeti.stateSpace (MaxTensorInf D)) (hω_sym : IsSymmetricState ω)
     (N : ℕ) {b : D} (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
@@ -270,6 +283,7 @@ private lemma exists_tailCompression {ω : WeakDual ℂ (MaxTensorInf D)}
           includeCopy (N + k) b := by simp [reindexEquiv_includeCopy]
       rw [← hsw, isSymmetricState_iff.mp hω_sym (Equiv.swap 0 (N + k))]
     exact tendsto_nhds_unique (hL 1) (by simp [hc1])
+
 private lemma stormer_factor_bounded_pos {ω : WeakDual ℂ (MaxTensorInf D)}
     (hω : ω ∈ extremePoints ℝ (symmetricStateSpace D))
     {i₀ : ℕ} {s' : Finset ℕ} (hi₀ : i₀ ∉ s') (a : ℕ → D) {b : D}
@@ -569,6 +583,7 @@ private lemma exists_seq_tendsto_eval (f : C(TauCeti.stateSpace D, ℂ)) :
   refine ⟨N, fun n hn ↦ ?_⟩
   rw [dist_comm]; refine (hy n).trans ?_; rw [one_div_lt (by positivity) hε]
   exact hN.trans_le (by exact_mod_cast Nat.le_add_right_of_le hn)
+
 private lemma cauchySeq_apply_of_tendsto_eval {ρ : WeakDual ℂ (MaxTensorInf D)}
     (hρ : ρ ∈ symmetricStateSpace D) {f : C(TauCeti.stateSpace D, ℂ)} {y : ℕ → MaxTensorInf D}
     (hy : Tendsto (fun n ↦ productStateEvalContinuousMap (ι := ℕ) (D := D) (y n)) atTop (𝓝 f)) :
@@ -583,8 +598,10 @@ private lemma cauchySeq_apply_of_tendsto_eval {ρ : WeakDual ℂ (MaxTensorInf D
     ((toStrongDual ρ).map_sub (y m) (y n)).symm]
   refine (norm_apply_le_norm_productStateEvalContinuousMap hρ _).trans_lt ?_
   rw [hsub, ← dist_eq_norm]; exact hN m hm n hn
+
 private def extLimVal (ρ : WeakDual ℂ (MaxTensorInf D)) (f : C(TauCeti.stateSpace D, ℂ)) : ℂ :=
   limUnder atTop (fun n ↦ ρ ((exists_seq_tendsto_eval f).choose n))
+
 private lemma tendsto_apply_extLimVal {ρ : WeakDual ℂ (MaxTensorInf D)}
     (hρ : ρ ∈ symmetricStateSpace D) {f : C(TauCeti.stateSpace D, ℂ)} {z : ℕ → MaxTensorInf D}
     (hz : Tendsto (fun n ↦ productStateEvalContinuousMap (ι := ℕ) (D := D) (z n)) atTop (𝓝 f)) :
@@ -604,6 +621,7 @@ private lemma tendsto_apply_extLimVal {ρ : WeakDual ℂ (MaxTensorInf D)}
       ← hsub]
     exact norm_apply_le_norm_productStateEvalContinuousMap hρ _
   simpa only [extLimVal, zero_add, sub_add_cancel] using hdiff.add hy_t
+
 private def symmetricStateExtensionCLM (ρ : WeakDual ℂ (MaxTensorInf D))
     (hρ : ρ ∈ symmetricStateSpace D) : C(TauCeti.stateSpace D, ℂ) →L[ℂ] ℂ :=
   LinearMap.mkContinuous
@@ -631,17 +649,20 @@ private def symmetricStateExtensionCLM (ρ : WeakDual ℂ (MaxTensorInf D))
       have hyf := (exists_seq_tendsto_eval f).choose_spec; rw [one_mul]
       exact le_of_tendsto_of_tendsto (tendsto_apply_extLimVal hρ hyf).norm hyf.norm
         (Eventually.of_forall fun n ↦ norm_apply_le_norm_productStateEvalContinuousMap hρ _)
+
 private lemma symmetricStateExtensionCLM_eval (ρ : WeakDual ℂ (MaxTensorInf D))
     (hρ : ρ ∈ symmetricStateSpace D) (x : MaxTensorInf D) :
     symmetricStateExtensionCLM ρ hρ (productStateEvalContinuousMap (ι := ℕ) (D := D) x) = ρ x := by
   rw [symmetricStateExtensionCLM, LinearMap.mkContinuous_apply]
   exact tendsto_nhds_unique (tendsto_apply_extLimVal hρ (z := fun _ ↦ x) tendsto_const_nhds)
     tendsto_const_nhds
+
 private lemma symmetricStateExtensionCLM_one (ρ : WeakDual ℂ (MaxTensorInf D))
     (hρ : ρ ∈ symmetricStateSpace D) : symmetricStateExtensionCLM ρ hρ 1 = 1 := by
   have h1 : productStateEvalContinuousMap (ι := ℕ) (D := D) 1 = 1 := by
     ext σ; exact TauCeti.map_one_of_mem_stateSpace (productState_mem_stateSpace σ.1 σ.2)
   rw [← h1, symmetricStateExtensionCLM_eval ρ hρ 1]; exact TauCeti.map_one_of_mem_stateSpace hρ.1
+
 private lemma symmetricStateExtensionCLM_nonneg (ρ : WeakDual ℂ (MaxTensorInf D))
     (hρ : ρ ∈ symmetricStateSpace D) {f : C(TauCeti.stateSpace D, ℂ)} (hf : 0 ≤ f) :
     0 ≤ symmetricStateExtensionCLM ρ hρ f := by
@@ -666,6 +687,7 @@ private lemma symmetricStateExtensionCLM_nonneg (ρ : WeakDual ℂ (MaxTensorInf
     TauCeti.mem_stateSpace_iff_norm_eq_one_and_map_one.mpr
       ⟨hnorm1, symmetricStateExtensionCLM_one ρ hρ⟩
   exact TauCeti.map_nonneg_of_mem_stateSpace hst hf
+
 private def symmetricStateRealPLM (ρ : WeakDual ℂ (MaxTensorInf D))
     (hρ : ρ ∈ symmetricStateSpace D) : C_c(TauCeti.stateSpace D, ℝ) →ₚ[ℝ] ℝ :=
   let Λ := symmetricStateExtensionCLM ρ hρ
@@ -691,10 +713,12 @@ symmetric state `ρ ∈ symmetricStateSpace D` via the Riesz–Markov–Kakutani
 def deFinettiMeasure (ρ : WeakDual ℂ (MaxTensorInf D)) (hρ : ρ ∈ symmetricStateSpace D) :
     Measure (TauCeti.stateSpace D) :=
   RealRMK.rieszMeasure (symmetricStateRealPLM ρ hρ)
+
 /-- `deFinettiMeasure ρ hρ` is a regular Borel measure on `TauCeti.stateSpace D`. -/
 instance instRegularDeFinettiMeasure (ρ : WeakDual ℂ (MaxTensorInf D))
     (hρ : ρ ∈ symmetricStateSpace D) : (deFinettiMeasure ρ hρ).Regular := by
   change (RealRMK.rieszMeasure (symmetricStateRealPLM ρ hρ)).Regular; infer_instance
+
 private lemma integral_continuousMap_deFinettiMeasure (ρ : WeakDual ℂ (MaxTensorInf D))
     (hρ : ρ ∈ symmetricStateSpace D) (f : C(TauCeti.stateSpace D, ℂ)) :
     ∫ σ : TauCeti.stateSpace D, f σ ∂deFinettiMeasure ρ hρ =
@@ -725,6 +749,7 @@ private lemma integral_continuousMap_deFinettiMeasure (ρ : WeakDual ℂ (MaxTen
     have him2 := (Complex.nonneg_iff.mp (symmetricStateExtensionCLM_nonneg ρ hρ hpos2)).2.symm
     dsimp [Λ]; rw [hg_eq, map_sub, Complex.sub_im, him1, him2, sub_zero]
   apply Complex.ext <;> [simpa using hre.symm; simpa using him]
+
 /-- `deFinettiMeasure ρ hρ` is a probability measure on `TauCeti.stateSpace D`. -/
 instance instIsProbabilityMeasureDeFinettiMeasure (ρ : WeakDual ℂ (MaxTensorInf D))
     (hρ : ρ ∈ symmetricStateSpace D) : IsProbabilityMeasure (deFinettiMeasure ρ hρ) := by
@@ -738,6 +763,7 @@ instance instIsProbabilityMeasureDeFinettiMeasure (ρ : WeakDual ℂ (MaxTensorI
     simp [integral_const, Complex.real_smul]
   have hreal : μ.real univ = 1 := Complex.ofReal_injective (hint1.symm.trans h1)
   rw [measureReal_def] at hreal; exact (ENNReal.toReal_eq_one_iff (μ univ)).mp hreal
+
 /-- **Barycentric integral formula for `deFinettiMeasure`**: integrating the symmetric product
 states $\Pi_\sigma^\infty(x)$ against `deFinettiMeasure ρ hρ` recovers `ρ x` for all
 `x : MaxTensorInf D`. -/
@@ -747,6 +773,7 @@ states $\Pi_\sigma^\infty(x)$ against `deFinettiMeasure ρ hρ` recovers `ρ x` 
   (integral_continuousMap_deFinettiMeasure ρ hρ
     (productStateEvalContinuousMap (ι := ℕ) (D := D) x)).trans
     (symmetricStateExtensionCLM_eval ρ hρ x)
+
 private lemma eq_of_regular_of_forall_integral_productState_eq
     {μ₁ μ₂ : Measure (TauCeti.stateSpace D)} [μ₁.Regular] [μ₂.Regular]
     [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
@@ -765,6 +792,7 @@ private lemma eq_of_regular_of_forall_integral_productState_eq
   have h2 : ∫ σ, (f.toContinuousMap.realToRCLike ℂ) σ ∂μ₂ = ((∫ σ, f σ ∂μ₂ : ℝ) : ℂ) :=
     integral_complex_ofReal
   exact Complex.ofReal_injective (h1.symm.trans (hc.trans h2))
+
 /-- **Uniqueness of the regular de Finetti measure**: any regular Borel probability measure on
 `TauCeti.stateSpace D` representing `ρ ∈ symmetricStateSpace D` equals `deFinettiMeasure ρ hρ`. -/
 theorem eq_deFinettiMeasure_of_regular {ρ : WeakDual ℂ (MaxTensorInf D)}
@@ -774,6 +802,7 @@ theorem eq_deFinettiMeasure_of_regular {ρ : WeakDual ℂ (MaxTensorInf D)}
     μ = deFinettiMeasure ρ hρ :=
   eq_of_regular_of_forall_integral_productState_eq fun x ↦
     (hμ x).symm.trans (integral_deFinettiMeasure ρ hρ x).symm
+
 /-- **Maximal-Tensor Quantum de Finetti Theorem (General Unital $C^*$-Algebras)**: for any unital
 complex $C^*$-algebra `D` and any permutation-symmetric state `ρ ∈ symmetricStateSpace D`, there
 exists a unique regular Borel probability measure `μ` on `TauCeti.stateSpace D` such that
@@ -800,15 +829,18 @@ private lemma exists_closedEmbedding_stateSpace_nat_pi (D : Type u) [CStarAlgebr
       isClosed_eq (toStrongDual σ₁.1).continuous (toStrongDual σ₂.1).continuous
     exact closure_minimal (by rintro _ ⟨k, rfl⟩; exact congrFun h12 k) hcl (hd a)
   exact ⟨f, hf_cont.isClosedEmbedding hf_inj⟩
+
 /-- When `D` is norm-separable, its weak-$*$ state space `TauCeti.stateSpace D` is metrizable. -/
 theorem metrizableSpace_stateSpace (D : Type u) [CStarAlgebra D] [PartialOrder D]
     [StarOrderedRing D] [SeparableSpace D] : MetrizableSpace (TauCeti.stateSpace D) :=
   (exists_closedEmbedding_stateSpace_nat_pi D).choose_spec.isEmbedding.metrizableSpace
+
 /-- When `D` is norm-separable, its weak-$*$ state space `TauCeti.stateSpace D` is
 second-countable. -/
 theorem secondCountableTopology_stateSpace (D : Type u) [CStarAlgebra D] [PartialOrder D]
     [StarOrderedRing D] [SeparableSpace D] : SecondCountableTopology (TauCeti.stateSpace D) :=
   (exists_closedEmbedding_stateSpace_nat_pi D).choose_spec.isEmbedding.secondCountableTopology
+
 /-- When `D` is norm-separable, every finite Borel measure on `TauCeti.stateSpace D` is
 automatically regular. -/
 theorem regular_of_isFiniteMeasure_stateSpace {D : Type u} [CStarAlgebra D] [PartialOrder D]
@@ -816,6 +848,7 @@ theorem regular_of_isFiniteMeasure_stateSpace {D : Type u} [CStarAlgebra D] [Par
     [BorelSpace (TauCeti.stateSpace D)] (μ : Measure (TauCeti.stateSpace D))
     [IsFiniteMeasure μ] : μ.Regular := by
   let _ : MetrizableSpace (TauCeti.stateSpace D) := metrizableSpace_stateSpace D; infer_instance
+
 /-- When `D` is norm-separable, any Borel probability measure on `TauCeti.stateSpace D`
 representing `ρ ∈ symmetricStateSpace D` equals `deFinettiMeasure ρ hρ`. -/
 theorem eq_deFinettiMeasure {D : Type u} [CStarAlgebra D] [PartialOrder D] [StarOrderedRing D]
@@ -827,6 +860,7 @@ theorem eq_deFinettiMeasure {D : Type u} [CStarAlgebra D] [PartialOrder D] [Star
     μ = deFinettiMeasure ρ hρ := by
   have _ : μ.Regular := regular_of_isFiniteMeasure_stateSpace μ
   exact eq_deFinettiMeasure_of_regular hρ hμ
+
 /-- **Maximal-Tensor Quantum de Finetti Theorem (Separable Unital $C^*$-Algebras)**: when `D` is
 norm-separable, for every symmetric state `ρ ∈ symmetricStateSpace D` there exists an
 unconditionally unique Borel probability measure `μ` on `TauCeti.stateSpace D` such that
@@ -839,6 +873,7 @@ theorem exists_unique_deFinetti_measure {D : Type u} [CStarAlgebra D] [PartialOr
       ∀ x : MaxTensorInf D, ρ x = ∫ σ : TauCeti.stateSpace D, productState ℕ σ.1 σ.2 x ∂μ :=
   ⟨deFinettiMeasure ρ hρ, ⟨inferInstance, fun x ↦ (integral_deFinettiMeasure ρ hρ x).symm⟩,
     fun _ ⟨_, hμ⟩ ↦ eq_deFinettiMeasure hρ hμ⟩
+
 /-- **Finite-level de Finetti specialization**: restricting a de Finetti integral representation
 along `includeFinitePow n` represents `ρ ∘ includeFinitePow n` as the integral of the $n$-fold
 product states `productStatePow n σ.1 σ.2`. -/
@@ -850,6 +885,7 @@ theorem deFinetti_includeFinitePow {D : Type u} [CStarAlgebra D] [PartialOrder D
     ρ (includeFinitePow n x) = ∫ σ : TauCeti.stateSpace D, productStatePow n σ.1 σ.2 x ∂μ := by
   rw [hμ (includeFinitePow n x)]
   exact integral_congr_ae (Eventually.of_forall fun σ ↦ productState_includeFinitePow σ.1 σ.2 n x)
+
 /-- **Almost-everywhere vanishing for de Finetti representations**: if `ρ x = 0` under a finite
 Borel measure representation `ρ = ∫ Π_σ^∞ dμ(σ)` and `productState ℕ σ.1 σ.2 x` is real and
 nonnegative for every `σ ∈ TauCeti.stateSpace D`, then `productState ℕ σ.1 σ.2 x = 0` for
@@ -892,6 +928,7 @@ private lemma regular_dirac {X : Type*} [TopologicalSpace X] [T1Space X] [Measur
   by_cases hx : x₀ ∈ U
   · exact ⟨{x₀}, singleton_subset_iff.mpr hx, isCompact_singleton, by simpa [hx] using hr⟩
   · simp [hx] at hr
+
 /-- **Dirac base case (`deFinettiMeasure`)**: the regular de Finetti measure of an infinite
 symmetric product state `productState ℕ σ₀ hσ₀` (whether `σ₀` is pure or mixed) is the Dirac point
 mass `Measure.dirac ⟨σ₀, hσ₀⟩`. -/
@@ -904,6 +941,7 @@ mass `Measure.dirac ⟨σ₀, hσ₀⟩`. -/
   have _ : (Measure.dirac s₀).Regular := regular_dirac (X := TauCeti.stateSpace D) s₀
   exact (eq_deFinettiMeasure_of_regular (productState_mem_symmetricStateSpace σ₀ hσ₀) fun x ↦ by
     rw [integral_dirac]).symm
+
 /-- Characterization of regular Borel probability measures representing `productState ℕ σ₀ hσ₀`:
 `μ` represents `productState ℕ σ₀ hσ₀` if and only if `μ = Measure.dirac ⟨σ₀, hσ₀⟩`. -/
 theorem deFinetti_productState {D : Type u} [CStarAlgebra D] [PartialOrder D] [StarOrderedRing D]
@@ -916,6 +954,7 @@ theorem deFinetti_productState {D : Type u} [CStarAlgebra D] [PartialOrder D] [S
   ⟨fun hμ ↦ (eq_deFinettiMeasure_of_regular
     (productState_mem_symmetricStateSpace σ₀ hσ₀) hμ).trans (deFinettiMeasure_productState σ₀ hσ₀),
     by rintro rfl x; rw [integral_dirac]⟩
+
 /-- **Converse of Størmer's Theorem**: every infinite symmetric product state
 `productState ℕ σ₀ hσ₀` (`σ₀ ∈ TauCeti.stateSpace D`, pure or mixed) is an extreme point of
 `symmetricStateSpace D`. -/
@@ -968,6 +1007,7 @@ theorem productState_mem_extremePoints_symmetricStateSpace {D : Type u} [CStarAl
   exact DFunLike.ext _ _ fun x ↦ by
     rw [← integral_deFinettiMeasure ω₁ hω₁ x]
     change ∫ σ, productState ℕ σ.1 σ.2 x ∂μ₁ = _; rw [hμ₁_dirac, integral_dirac]
+
 /-- **Størmer's Theorem (Full Extreme-Point Characterization)**: the extreme points of the
 symmetric state space `symmetricStateSpace D` are precisely the infinite symmetric product states
 `{productState ℕ σ hσ | σ ∈ TauCeti.stateSpace D}`. -/
@@ -977,6 +1017,7 @@ theorem extremePoints_symmetricStateSpace_eq {D : Type u} [CStarAlgebra D] [Part
       {productState ℕ σ hσ | (σ : WeakDual ℂ D) (hσ : σ ∈ TauCeti.stateSpace D)} :=
   Subset.antisymm extremePoints_symmetricStateSpace_subset
     (by rintro _ ⟨σ, hσ, rfl⟩; exact productState_mem_extremePoints_symmetricStateSpace σ hσ)
+
 /-- Any functional admitting a symmetric product-state integral representation against a measure on
 `TauCeti.stateSpace D` is automatically permutation-symmetric. -/
 theorem isSymmetricState_of_forall_eq_integral_productState {D : Type u} [CStarAlgebra D]
@@ -986,6 +1027,7 @@ theorem isSymmetricState_of_forall_eq_integral_productState {D : Type u} [CStarA
     IsSymmetricState ρ :=
   isSymmetricState_iff.mpr fun π x ↦ by
     rw [hμ (reindexEquiv π x), hμ x]; congr 1; ext σ; exact productState_reindexEquiv σ.1 σ.2 π x
+
 /-- **Sharpness of permutation symmetry (`IsSymmetricState`)**: for any nontrivial finite index type
 `α` (for instance `α = Fin 2`, giving $D = \mathbb{C}^2$), there exists a genuine state
 `ω ∈ TauCeti.stateSpace (MaxTensorInf (α → ℂ))` that is not permutation-symmetric and admits no
@@ -1022,6 +1064,7 @@ theorem exists_state_not_in_deFinetti {α : Type u} [Fintype α] [Nontrivial α]
     rw [hsw, hω1, hω0] at heq; exact zero_ne_one heq
   exact ⟨ω, hω_st, hnot_sym, fun μ hrep ↦
     hnot_sym (isSymmetricState_of_forall_eq_integral_productState hrep)⟩
+
 /-- Concrete two-point sharpness witness on $D = \mathbb{C}^2$ (`Fin 2 → ℂ`): there exists a state
 on `MaxTensorInf (Fin 2 → ℂ)` outside `symmetricStateSpace (Fin 2 → ℂ)`. -/
 theorem exists_state_not_mem_symmetricStateSpace_finTwo :

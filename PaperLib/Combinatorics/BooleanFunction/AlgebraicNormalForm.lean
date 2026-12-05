@@ -50,29 +50,36 @@ def boolEquivZMod2 : Bool ≃ ZMod 2 where
   invFun z := z == 1
   left_inv b := by cases b <;> rfl
   right_inv z := by fin_cases z <;> rfl
+
 lemma boolEquivZMod2_def :
     boolEquivZMod2 = ⟨fun b ↦ if b then 1 else 0, fun z ↦ z == 1,
       fun b ↦ by cases b <;> rfl, fun z ↦ by fin_cases z <;> rfl⟩ := rfl
+
 @[simp, grind =] lemma boolEquivZMod2_apply (b : Bool) :
     boolEquivZMod2 b = if b then 1 else 0 := rfl
+
 @[simp, grind =] lemma boolEquivZMod2_symm_apply (z : ZMod 2) :
     boolEquivZMod2.symm z = (z == 1) := rfl
 
 /-- Under `boolEquivZMod2`, negation corresponds to adding `1` in `ZMod 2`. -/
 lemma boolEquivZMod2_not (b : Bool) : boolEquivZMod2 (!b) = boolEquivZMod2 b + 1 := by
   cases b <;> decide
+
 /-- Under `boolEquivZMod2`, conjunction corresponds to multiplication. -/
 lemma boolEquivZMod2_and (a b : Bool) :
     boolEquivZMod2 (a && b) = boolEquivZMod2 a * boolEquivZMod2 b := by
   cases a <;> cases b <;> decide
+
 /-- Under `boolEquivZMod2`, disjunction corresponds to `a * b + a + b`. -/
 lemma boolEquivZMod2_or (a b : Bool) : boolEquivZMod2 (a || b) =
     boolEquivZMod2 a * boolEquivZMod2 b + boolEquivZMod2 a + boolEquivZMod2 b := by
   cases a <;> cases b <;> decide
+
 /-- Under `boolEquivZMod2`, exclusive-or corresponds to addition in `ZMod 2`. -/
 lemma boolEquivZMod2_xor (a b : Bool) :
     boolEquivZMod2 (a ^^ b) = boolEquivZMod2 a + boolEquivZMod2 b := by
   cases a <;> cases b <;> decide
+
 /-- Under `boolEquivZMod2`, Boolean equality corresponds to `a + b + 1`. -/
 lemma boolEquivZMod2_beq (a b : Bool) :
     boolEquivZMod2 (a == b) = boolEquivZMod2 a + boolEquivZMod2 b + 1 := by
@@ -84,35 +91,44 @@ def boolEquivZMod2Dual : Bool ≃ ZMod 2 where
   invFun z := z == 0
   left_inv b := by cases b <;> rfl
   right_inv z := by fin_cases z <;> rfl
+
 lemma boolEquivZMod2Dual_def :
     boolEquivZMod2Dual = ⟨fun b ↦ if b then 0 else 1, fun z ↦ z == 0,
       fun b ↦ by cases b <;> rfl, fun z ↦ by fin_cases z <;> rfl⟩ := rfl
+
 @[simp, grind =] lemma boolEquivZMod2Dual_apply (b : Bool) :
     boolEquivZMod2Dual b = if b then 0 else 1 := rfl
+
 @[simp, grind =] lemma boolEquivZMod2Dual_symm_apply (z : ZMod 2) :
     boolEquivZMod2Dual.symm z = (z == 0) := rfl
 
 /-- `boolEquivZMod2Dual` shifts `boolEquivZMod2` by `1` in `ZMod 2`. -/
 lemma boolEquivZMod2Dual_eq_add_one (b : Bool) :
     boolEquivZMod2Dual b = boolEquivZMod2 b + 1 := by cases b <;> decide
+
 /-- Under `boolEquivZMod2Dual`, negation corresponds to adding `1` in `ZMod 2`. -/
 lemma boolEquivZMod2Dual_not (b : Bool) :
     boolEquivZMod2Dual (!b) = boolEquivZMod2Dual b + 1 := by cases b <;> decide
+
 /-- Under `boolEquivZMod2Dual`, disjunction corresponds to multiplication in `ZMod 2`. -/
 lemma boolEquivZMod2Dual_or (a b : Bool) :
     boolEquivZMod2Dual (a || b) = boolEquivZMod2Dual a * boolEquivZMod2Dual b := by
   cases a <;> cases b <;> decide
+
 /-- Under `boolEquivZMod2Dual`, conjunction corresponds to `a * b + a + b`. -/
 lemma boolEquivZMod2Dual_and (a b : Bool) : boolEquivZMod2Dual (a && b) =
     boolEquivZMod2Dual a * boolEquivZMod2Dual b + boolEquivZMod2Dual a + boolEquivZMod2Dual b := by
   cases a <;> cases b <;> decide
+
 /-- Under `boolEquivZMod2Dual`, conjunction equals `(a + 1) * (b + 1) + 1`. -/
 lemma boolEquivZMod2Dual_and_eq_compl_mul_compl (a b : Bool) : boolEquivZMod2Dual (a && b) =
     (boolEquivZMod2Dual a + 1) * (boolEquivZMod2Dual b + 1) + 1 := by cases a <;> cases b <;> decide
+
 /-- Under `boolEquivZMod2Dual`, Boolean equality corresponds to addition in `ZMod 2`. -/
 lemma boolEquivZMod2Dual_beq (a b : Bool) :
     boolEquivZMod2Dual (a == b) = boolEquivZMod2Dual a + boolEquivZMod2Dual b := by
   cases a <;> cases b <;> decide
+
 /-- Under `boolEquivZMod2Dual`, exclusive-or corresponds to `a + b + 1`. -/
 lemma boolEquivZMod2Dual_xor (a b : Bool) :
     boolEquivZMod2Dual (a ^^ b) = boolEquivZMod2Dual a + boolEquivZMod2Dual b + 1 := by
@@ -121,20 +137,26 @@ lemma boolEquivZMod2Dual_xor (a b : Bool) :
 /-- Coordinatewise standard equivalence `(σ → Bool) ≃ (σ → ZMod 2)`. -/
 def boolFunEquivZMod2 (σ : Type*) : (σ → Bool) ≃ (σ → ZMod 2) :=
   Equiv.piCongrRight fun _ ↦ boolEquivZMod2
+
 lemma boolFunEquivZMod2_def (σ : Type*) :
     boolFunEquivZMod2 σ = Equiv.piCongrRight fun _ ↦ boolEquivZMod2 := rfl
+
 @[simp, grind =] lemma boolFunEquivZMod2_apply {σ : Type*} (x : σ → Bool) (i : σ) :
     boolFunEquivZMod2 σ x i = boolEquivZMod2 (x i) := rfl
+
 @[simp, grind =] lemma boolFunEquivZMod2_symm_apply {σ : Type*} (u : σ → ZMod 2) (i : σ) :
     (boolFunEquivZMod2 σ).symm u i = boolEquivZMod2.symm (u i) := rfl
 
 /-- Coordinatewise dual equivalence `(σ → Bool) ≃ (σ → ZMod 2)`. -/
 def boolFunEquivZMod2Dual (σ : Type*) : (σ → Bool) ≃ (σ → ZMod 2) :=
   Equiv.piCongrRight fun _ ↦ boolEquivZMod2Dual
+
 lemma boolFunEquivZMod2Dual_def (σ : Type*) :
     boolFunEquivZMod2Dual σ = Equiv.piCongrRight fun _ ↦ boolEquivZMod2Dual := rfl
+
 @[simp, grind =] lemma boolFunEquivZMod2Dual_apply {σ : Type*} (x : σ → Bool) (i : σ) :
     boolFunEquivZMod2Dual σ x i = boolEquivZMod2Dual (x i) := rfl
+
 @[simp, grind =] lemma boolFunEquivZMod2Dual_symm_apply {σ : Type*} (u : σ → ZMod 2) (i : σ) :
     (boolFunEquivZMod2Dual σ).symm u i = boolEquivZMod2Dual.symm (u i) := rfl
 
@@ -154,10 +176,13 @@ def asBoolRingEquivZMod2 : AsBoolRing Bool ≃+* ZMod 2 where
         boolEquivZMod2 (symmDiff x y) = boolEquivZMod2 x + boolEquivZMod2 y := by
       intro x y; cases x <;> cases y <;> decide
     exact h (ofBoolRing a) (ofBoolRing b)
+
 lemma asBoolRingEquivZMod2_def :
     asBoolRingEquivZMod2.toEquiv = ofBoolRing.trans boolEquivZMod2 := rfl
+
 @[simp, grind =] lemma asBoolRingEquivZMod2_apply (b : AsBoolRing Bool) :
     asBoolRingEquivZMod2 b = boolEquivZMod2 (ofBoolRing b) := rfl
+
 @[simp, grind =] lemma asBoolRingEquivZMod2_symm_apply (z : ZMod 2) :
     asBoolRingEquivZMod2.symm z = toBoolRing (boolEquivZMod2.symm z) := rfl
 
@@ -179,10 +204,13 @@ def asBoolRingFunEquivZMod2 (Ω : Type*) : AsBoolRing (Ω → Bool) ≃+* (Ω �
         boolEquivZMod2 (symmDiff x y) = boolEquivZMod2 x + boolEquivZMod2 y := by
       intro x y; cases x <;> cases y <;> decide
     exact h (ofBoolRing f ω) (ofBoolRing g ω)
+
 lemma asBoolRingFunEquivZMod2_def (Ω : Type*) :
     (asBoolRingFunEquivZMod2 Ω).toEquiv = ofBoolRing.trans (boolFunEquivZMod2 Ω) := rfl
+
 @[simp, grind =] lemma asBoolRingFunEquivZMod2_apply {Ω : Type*} (f : AsBoolRing (Ω → Bool))
     (ω : Ω) : asBoolRingFunEquivZMod2 Ω f ω = boolEquivZMod2 (ofBoolRing f ω) := rfl
+
 @[simp, grind =] lemma asBoolRingFunEquivZMod2_symm_apply {Ω : Type*} (g : Ω → ZMod 2) :
     (asBoolRingFunEquivZMod2 Ω).symm g = toBoolRing ((boolFunEquivZMod2 Ω).symm g) := rfl
 
@@ -206,66 +234,85 @@ lemma pow_eq_self_of_pos {a : R} {n : ℕ} (hn : 0 < n) : a ^ n = a := by
   induction n, hn using Nat.le_induction with
   | base => exact pow_one a
   | succ _ _ ih => rw [pow_succ, ih, BooleanRing.mul_self]
+
 /-- Every even natural scalar multiple vanishes in a Boolean ring. -/
 lemma even_nsmul_eq_zero {n : ℕ} (hn : Even n) (a : R) : n • a = 0 := by
   rcases hn with ⟨k, rfl⟩; rw [← two_mul, mul_nsmul, two_nsmul, BooleanRing.add_self, nsmul_zero]
+
 /-- Every odd natural scalar multiple equals the element itself in a Boolean ring. -/
 lemma odd_nsmul_eq_self {n : ℕ} (hn : Odd n) (a : R) : n • a = a := by
   rcases hn with ⟨k, rfl⟩; rw [add_nsmul, even_nsmul_eq_zero (even_two_mul k), zero_add, one_nsmul]
+
 /-- Complementing twice in a Boolean ring returns the original element: `(a + 1) + 1 = a`. -/
 lemma add_one_add_one (a : R) : (a + 1) + 1 = a := by rw [add_assoc, BooleanRing.add_self, add_zero]
+
 /-- Every element of a Boolean ring is orthogonal to its complement: `a * (a + 1) = 0`. -/
 lemma mul_add_one_self (a : R) : a * (a + 1) = 0 := by
   rw [add_comm a 1, BooleanRing.mul_one_add_self]
 
 /-- The Boolean ring join operation $a \vee b := a b + a + b$ in any Boolean ring `R`. -/
 def boolJoin (a b : R) : R := a * b + a + b
+
 lemma boolJoin_def (a b : R) : boolJoin a b = a * b + a + b := rfl
+
 /-- De Morgan expression `boolJoin a b = (a + 1) * (b + 1) + 1`. -/
 lemma boolJoin_eq_compl_mul_compl (a b : R) : boolJoin a b = (a + 1) * (b + 1) + 1 := by
   calc boolJoin a b = a * b + a + b + (1 + 1) := by
         rw [boolJoin_def, BooleanRing.add_self, add_zero]
     _ = (a + 1) * (b + 1) + 1 := by ring
+
 /-- Disjoint-minterm expansion `boolJoin a b = a * b + a * (b + 1) + (a + 1) * b`. -/
 lemma boolJoin_eq_mul_add_mul_compl_add (a b : R) :
     boolJoin a b = a * b + a * (b + 1) + (a + 1) * b := by
   calc boolJoin a b = (a * b + a * b) + (a * b + a + b) := by
         rw [boolJoin_def, BooleanRing.add_self, zero_add]
     _ = a * b + a * (b + 1) + (a + 1) * b := by ring
+
 /-- Left-complemented expression `boolJoin a b = a * (b + 1) + b`. -/
 lemma boolJoin_eq_mul_compl_add (a b : R) : boolJoin a b = a * (b + 1) + b := by
   rw [boolJoin_def]; ring
+
 /-- Right-complemented expression `boolJoin a b = (a + 1) * b + a`. -/
 lemma boolJoin_eq_compl_mul_add (a b : R) : boolJoin a b = (a + 1) * b + a := by
   rw [boolJoin_def]; ring
+
 /-- Commutativity of `BooleanFunction.boolJoin`. -/
 lemma boolJoin_comm (a b : R) : boolJoin a b = boolJoin b a := by simp only [boolJoin_def]; ring
+
 /-- Associativity of `BooleanFunction.boolJoin`. -/
 lemma boolJoin_assoc (a b c : R) : boolJoin (boolJoin a b) c = boolJoin a (boolJoin b c) := by
   simp only [boolJoin_def]; ring
+
 /-- Idempotence of `BooleanFunction.boolJoin`. -/
 @[simp, grind =] lemma boolJoin_self (a : R) : boolJoin a a = a := by
   rw [boolJoin_def, BooleanRing.mul_self, add_assoc, BooleanRing.add_self, add_zero]
+
 /-- Right identity `0` for `BooleanFunction.boolJoin`. -/
 @[simp, grind =] lemma boolJoin_zero (a : R) : boolJoin a 0 = a := by
   rw [boolJoin_def, mul_zero, zero_add, add_zero]
+
 /-- Left identity `0` for `BooleanFunction.boolJoin`. -/
 @[simp, grind =] lemma zero_boolJoin (a : R) : boolJoin 0 a = a := by
   rw [boolJoin_comm, boolJoin_zero]
+
 /-- Right absorbing element `1` for `BooleanFunction.boolJoin`. -/
 @[simp, grind =] lemma boolJoin_one (a : R) : boolJoin a 1 = 1 := by
   rw [boolJoin_eq_compl_mul_compl, BooleanRing.add_self, mul_zero, zero_add]
+
 /-- Left absorbing element `1` for `BooleanFunction.boolJoin`. -/
 @[simp, grind =] lemma one_boolJoin (a : R) : boolJoin 1 a = 1 := by
   rw [boolJoin_comm, boolJoin_one]
+
 /-- Left distributivity of multiplication over `BooleanFunction.boolJoin`. -/
 lemma mul_boolJoin (c a b : R) : c * boolJoin a b = boolJoin (c * a) (c * b) := by
   calc c * boolJoin a b = (c * c) * a * b + c * a + c * b := by
         rw [boolJoin_def, BooleanRing.mul_self]; ring
     _ = boolJoin (c * a) (c * b) := by rw [boolJoin_def]; ring
+
 /-- Right distributivity of multiplication over `BooleanFunction.boolJoin`. -/
 lemma boolJoin_mul (a b c : R) : boolJoin a b * c = boolJoin (a * c) (b * c) := by
   rw [mul_comm, mul_boolJoin, mul_comm c a, mul_comm c b]
+
 /-- A binary Boolean join vanishes if and only if both arguments vanish. -/
 lemma boolJoin_eq_zero_iff {a b : R} : boolJoin a b = 0 ↔ a = 0 ∧ b = 0 := by
   refine ⟨fun h ↦ ⟨?_, ?_⟩, fun ⟨ha, hb⟩ ↦ by rw [ha, hb, boolJoin_zero]⟩
@@ -276,9 +323,11 @@ lemma boolJoin_eq_zero_iff {a b : R} : boolJoin a b = 0 ↔ a = 0 ∧ b = 0 := b
       rw [boolJoin_comm, boolJoin_def]; ring
     rw [h, mul_zero, BooleanRing.mul_self, add_right_comm, BooleanRing.add_self, zero_add] at h1
     exact h1.symm
+
 /-- When `a * b = 0`, `BooleanFunction.boolJoin a b` reduces to `a + b`. -/
 lemma boolJoin_eq_add_of_mul_eq_zero {a b : R} (h : a * b = 0) : boolJoin a b = a + b := by
   rw [boolJoin_def, h, zero_add]
+
 /-- Bridge identifying `BooleanFunction.boolJoin` with the supremum in `AsBoolAlg R`. -/
 lemma boolJoin_eq_ofBoolAlg_sup (a b : R) :
     boolJoin a b = ofBoolAlg (toBoolAlg a ⊔ toBoolAlg b) := by
@@ -292,16 +341,20 @@ variable {ι R : Type*} [BooleanRing R]
 
 /-- Finite iterated Boolean join over a `Finset`, defined by `1 + ∏ i ∈ s, (1 + f i)`. -/
 def finBoolJoin (s : Finset ι) (f : ι → R) : R := 1 + ∏ i ∈ s, (1 + f i)
+
 lemma finBoolJoin_def (s : Finset ι) (f : ι → R) :
     finBoolJoin s f = 1 + ∏ i ∈ s, (1 + f i) := rfl
+
 /-- The finite Boolean join over the empty finset is `0`. -/
 @[simp, grind =] lemma finBoolJoin_empty (f : ι → R) : finBoolJoin (∅ : Finset ι) f = 0 := by
   rw [finBoolJoin_def, Finset.prod_empty, BooleanRing.add_self]
+
 /-- The finite Boolean join over a singleton `{i}` equals `f i`. -/
 @[simp, grind =] lemma finBoolJoin_singleton (i : ι) (f : ι → R) :
     finBoolJoin ({i} : Finset ι) f = f i := by
   rw [finBoolJoin_def, Finset.prod_singleton, add_comm 1 (f i), add_comm 1 (f i + 1),
     add_one_add_one]
+
 /-- Inserting a fresh element into `BooleanFunction.finBoolJoin` applies `boolJoin`. -/
 @[simp] lemma finBoolJoin_insert [DecidableEq ι] {i : ι} {s : Finset ι} (hi : i ∉ s) (f : ι → R) :
     finBoolJoin (insert i s) f = boolJoin (f i) (finBoolJoin s f) := by
@@ -367,10 +420,14 @@ variable {R : Type*} [BooleanRing R]
 
 /-- List iterated Boolean join, defined by folding `BooleanFunction.boolJoin` from `0`. -/
 def listBoolJoin (l : List R) : R := l.foldr boolJoin 0
+
 lemma listBoolJoin_def (l : List R) : listBoolJoin l = l.foldr boolJoin 0 := rfl
+
 @[simp, grind =] lemma listBoolJoin_nil : listBoolJoin ([] : List R) = 0 := rfl
+
 @[simp, grind =] lemma listBoolJoin_cons (a : R) (l : List R) :
     listBoolJoin (a :: l) = boolJoin a (listBoolJoin l) := rfl
+
 /-- `BooleanFunction.listBoolJoin` turns list append into `BooleanFunction.boolJoin`. -/
 lemma listBoolJoin_append (l₁ l₂ : List R) :
     listBoolJoin (l₁ ++ l₂) = boolJoin (listBoolJoin l₁) (listBoolJoin l₂) := by
@@ -389,12 +446,15 @@ lemma listBoolJoin_eq_one_add_prod (l : List R) :
 lemma listBoolJoin_perm {l₁ l₂ : List R} (h : l₁.Perm l₂) :
     listBoolJoin l₁ = listBoolJoin l₂ := by
   rw [listBoolJoin_eq_one_add_prod, listBoolJoin_eq_one_add_prod, (h.map _).prod_eq]
+
 /-- Reversing a list preserves `BooleanFunction.listBoolJoin`. -/
 lemma listBoolJoin_reverse (l : List R) : listBoolJoin l.reverse = listBoolJoin l :=
   listBoolJoin_perm l.reverse_perm
+
 /-- A list Boolean join vanishes if and only if every element of the list vanishes. -/
 lemma listBoolJoin_eq_zero_iff (l : List R) : listBoolJoin l = 0 ↔ ∀ a ∈ l, a = 0 := by
   induction l with | nil => simp | cons a l ih => simp [boolJoin_eq_zero_iff, ih]
+
 /-- Left multiplication distributes across `BooleanFunction.listBoolJoin`. -/
 lemma listBoolJoin_map_mul_left (a : R) (l : List R) :
     listBoolJoin (l.map (a * ·)) = a * listBoolJoin l := by
@@ -434,8 +494,10 @@ variable {σ : Type*}
 /-- A polynomial `p : MvPolynomial σ (ZMod 2)` is multilinear if every variable has exponent at
 most `1` in every monomial in `p.support`. -/
 def IsMultilinearPoly (p : MvPolynomial σ (ZMod 2)) : Prop := ∀ m ∈ p.support, ∀ i : σ, m i ≤ 1
+
 lemma isMultilinearPoly_def (p : MvPolynomial σ (ZMod 2)) :
     IsMultilinearPoly p = (∀ m ∈ p.support, ∀ i : σ, m i ≤ 1) := rfl
+
 @[simp, grind =] lemma isMultilinearPoly_iff (p : MvPolynomial σ (ZMod 2)) :
     IsMultilinearPoly p ↔ ∀ m ∈ p.support, ∀ i : σ, m i ≤ 1 := Iff.rfl
 
@@ -587,6 +649,7 @@ lemma mvPolynomialEvalRingHom_def :
 /-- Zhegalkin / ANF Möbius inversion coefficient of `g : (σ → ZMod 2) → ZMod 2` at `S`. -/
 def anfCoeff [DecidableEq σ] (g : (σ → ZMod 2) → ZMod 2) (S : Finset σ) : ZMod 2 :=
   ∑ T ∈ S.powerset, g (fun i ↦ if i ∈ T then 1 else 0)
+
 lemma anfCoeff_def [DecidableEq σ] (g : (σ → ZMod 2) → ZMod 2) (S : Finset σ) :
     anfCoeff g S = ∑ T ∈ S.powerset, g (fun i ↦ if i ∈ T then 1 else 0) := rfl
 
@@ -597,13 +660,17 @@ variable [Fintype σ]
 /-- Unit minterm polynomial $\prod_{i \in \sigma} (X_i \text{ if } a_i \text{ else } X_i + 1)$. -/
 noncomputable def mintermPoly (a : σ → Bool) : MvPolynomial σ (ZMod 2) :=
   ∏ i : σ, if a i then MvPolynomial.X i else MvPolynomial.X i + 1
+
 lemma mintermPoly_def (a : σ → Bool) :
     mintermPoly a = ∏ i : σ, if a i then MvPolynomial.X i else MvPolynomial.X i + 1 := rfl
+
 /-- The unit minterm function `(σ → ZMod 2) → ZMod 2` evaluating `mintermPoly a`. -/
 noncomputable def mintermFun (a : σ → Bool) (x : σ → ZMod 2) : ZMod 2 :=
   MvPolynomial.eval x (mintermPoly a)
+
 lemma mintermFun_def (a : σ → Bool) (x : σ → ZMod 2) :
     mintermFun a x = MvPolynomial.eval x (mintermPoly a) := rfl
+
 @[simp, grind =] lemma mintermFun_apply (a : σ → Bool) (x : σ → ZMod 2) :
     mintermFun a x = ∏ i : σ, if a i then x i else x i + 1 := by
   rw [mintermFun_def, mintermPoly_def, map_prod]
@@ -629,6 +696,7 @@ lemma mintermFun_apply_eq_ite (a : σ → Bool) (x : σ → ZMod 2) :
 @[grind =]
 lemma mintermFun_apply_self (a : σ → Bool) : mintermFun a (boolFunEquivZMod2 σ a) = 1 := by
   classical rw [mintermFun_apply_eq_ite]; simp only [↓reduceIte]
+
 /-- `BooleanFunction.mintermFun a` vanishes at every `x ≠ boolFunEquivZMod2 σ a`. -/
 lemma mintermFun_apply_ne {a : σ → Bool} {x : σ → ZMod 2}
     (hx : x ≠ boolFunEquivZMod2 σ a) : mintermFun a x = 0 := by
@@ -698,8 +766,10 @@ variable [Fintype σ] [DecidableEq σ]
 /-- The Zhegalkin / Algebraic Normal Form (ANF) polynomial of `g : (σ → ZMod 2) → ZMod 2`. -/
 noncomputable def anfPoly (g : (σ → ZMod 2) → ZMod 2) : MvPolynomial σ (ZMod 2) :=
   ∑ S : Finset σ, MvPolynomial.C (anfCoeff g S) * ∏ i ∈ S, MvPolynomial.X i
+
 lemma anfPoly_def (g : (σ → ZMod 2) → ZMod 2) :
     anfPoly g = ∑ S : Finset σ, MvPolynomial.C (anfCoeff g S) * ∏ i ∈ S, MvPolynomial.X i := rfl
+
 /-- Every Zhegalkin / ANF polynomial `BooleanFunction.anfPoly g` is multilinear. -/
 theorem isMultilinearPoly_anfPoly (g : (σ → ZMod 2) → ZMod 2) : IsMultilinearPoly (anfPoly g) :=
   isMultilinearPoly_sum Finset.univ _ fun S _ ↦ isMultilinearPoly_C_mul (isMultilinearPoly_prod_X S)
@@ -782,15 +852,18 @@ noncomputable def booleanizationMvPolynomialEquiv [Finite σ] :
         rw [← mk_multilinearReduce p, ← mk_multilinearReduce q, hml]
       · refine ⟨CommRingCat.Booleanization.mk (MvPolynomial σ (ZMod 2)) (anfPoly g), ?_⟩
         ext x; simp only [CommRingCat.Booleanization.lift_mk]; exact eval_anfPoly g x)
+
 lemma booleanizationMvPolynomialEquiv_def [Finite σ] :
     (booleanizationMvPolynomialEquiv (σ := σ)).toRingHom =
       CommRingCat.Booleanization.lift (B := (σ → ZMod 2) → ZMod 2) mvPolynomialEvalRingHom :=
   rfl
+
 /-- Evaluating `BooleanFunction.booleanizationMvPolynomialEquiv` on `Booleanization.mk _ p`. -/
 @[simp, grind =] lemma booleanizationMvPolynomialEquiv_apply_mk [Finite σ]
     (p : MvPolynomial σ (ZMod 2)) (x : σ → ZMod 2) :
     booleanizationMvPolynomialEquiv (CommRingCat.Booleanization.mk _ p) x =
       MvPolynomial.eval x p := rfl
+
 /-- Evaluating the inverse of `BooleanFunction.booleanizationMvPolynomialEquiv` on `g`. -/
 @[simp, grind =] lemma booleanizationMvPolynomialEquiv_symm_apply [Fintype σ] [DecidableEq σ]
     (g : (σ → ZMod 2) → ZMod 2) :
@@ -805,6 +878,7 @@ lemma exists_isMultilinearPoly_fin_two :
     ∃ p : MvPolynomial (Fin 2) (ZMod 2), IsMultilinearPoly p :=
   ⟨MvPolynomial.X 0 * MvPolynomial.X 1, by
     simpa [← Fin.prod_univ_two] using isMultilinearPoly_prod_X (Finset.univ : Finset (Fin 2))⟩
+
 /-- Negative witness on `Fin 2`: `(X 0) ^ 2` is not multilinear. -/
 lemma exists_not_isMultilinearPoly_fin_two :
     ∃ p : MvPolynomial (Fin 2) (ZMod 2), ¬ IsMultilinearPoly p := by
@@ -824,21 +898,26 @@ variable {k : ℕ}
 
 /-- The full minterm conjunctive term on `Fin k` isolating the Boolean tuple `a : Fin k → Bool`. -/
 def fullMinterm (a : Fin k → Bool) : Finset (Literal k) := Finset.univ.image fun i ↦ ⟨i, a i⟩
+
 lemma fullMinterm_def (a : Fin k → Bool) :
     fullMinterm a = Finset.univ.image fun i ↦ ⟨i, a i⟩ := rfl
+
 /-- Membership characterization for `BooleanFunction.DNFFormula.fullMinterm`. -/
 @[simp, grind =] lemma mem_fullMinterm_iff {a : Fin k → Bool} {l : Literal k} :
     l ∈ fullMinterm a ↔ l.polarity = a l.var := by
   rw [fullMinterm_def, Finset.mem_image]
   exact ⟨fun ⟨i, _, hi⟩ ↦ hi ▸ rfl, fun h ↦ ⟨l.var, Finset.mem_univ _, Literal.ext rfl h.symm⟩⟩
+
 /-- Every full minterm on `Fin k` has cardinality `k`. -/
 @[simp, grind =] lemma card_fullMinterm (a : Fin k → Bool) : (fullMinterm a).card = k := by
   rw [fullMinterm_def, Finset.card_image_of_injective _ fun i j h ↦ congrArg Literal.var h,
     Finset.card_univ, Fintype.card_fin]
+
 /-- Every full minterm has distinct variables across its literals. -/
 lemma hasDistinctVars_fullMinterm (a : Fin k → Bool) : Term.HasDistinctVars (fullMinterm a) := by
   intro l₁ hl₁ l₂ hl₂ hvar; rw [mem_fullMinterm_iff] at hl₁ hl₂
   exact Literal.ext hvar (hl₁.trans ((congrArg a hvar).trans hl₂.symm))
+
 /-- Evaluating `fullMinterm a` at `z` yields `decide (z = a)`. -/
 @[simp, grind =] lemma eval_fullMinterm (a z : Fin k → Bool) :
     Term.eval (fullMinterm a) z = decide (z = a) := by
@@ -851,12 +930,15 @@ lemma hasDistinctVars_fullMinterm (a : Fin k → Bool) : Term.HasDistinctVars (f
 /-- Post–Quine canonical DNF synthesis from a truth table `f : (Fin k → Bool) → Bool`. -/
 noncomputable def ofTruthTable (f : (Fin k → Bool) → Bool) : DNFFormula k where
   terms := (Finset.univ.filter fun a : Fin k → Bool ↦ f a = true).toList.map fullMinterm
+
 lemma ofTruthTable_def (f : (Fin k → Bool) → Bool) : ofTruthTable f =
     ⟨(Finset.univ.filter fun a : Fin k → Bool ↦ f a = true).toList.map fullMinterm⟩ := rfl
+
 /-- Membership characterization for `(ofTruthTable f).terms`. -/
 lemma mem_terms_ofTruthTable {f : (Fin k → Bool) → Bool} {T : Finset (Literal k)} :
     T ∈ (ofTruthTable f).terms ↔ ∃ a : Fin k → Bool, f a = true ∧ fullMinterm a = T := by
   simp [ofTruthTable_def, Finset.mem_toList]
+
 /-- Post–Quine functional completeness: `DNFFormula.ofTruthTable f` computes `f`. -/
 theorem computes_ofTruthTable (f : (Fin k → Bool) → Bool) : (ofTruthTable f).Computes f := by
   intro z; rw [Bool.eq_iff_iff, eval_eq_true_iff]
@@ -864,10 +946,12 @@ theorem computes_ofTruthTable (f : (Fin k → Bool) → Bool) : (ofTruthTable f)
     by simp⟩⟩
   rcases mem_terms_ofTruthTable.mp hT with ⟨a, ha, rfl⟩
   rw [eval_fullMinterm, decide_eq_true_eq] at hz; rwa [hz]
+
 /-- Every term of `DNFFormula.ofTruthTable f` has exact width `k`. -/
 theorem hasExactWidth_ofTruthTable (f : (Fin k → Bool) → Bool) :
     (ofTruthTable f).HasExactWidth k := fun _ hT ↦
   let ⟨a, _, ha⟩ := mem_terms_ofTruthTable.mp hT; ha ▸ card_fullMinterm a
+
 /-- Every term of `DNFFormula.ofTruthTable f` has distinct variables. -/
 theorem hasDistinctTermVars_ofTruthTable (f : (Fin k → Bool) → Bool) :
     (ofTruthTable f).HasDistinctTermVars := fun _ hT ↦
@@ -886,25 +970,32 @@ variable {k : ℕ}
 /-- Dual polynomial encoding of a Boolean literal `l : Literal k` over `ZMod 2`. -/
 noncomputable def literalDualPoly (l : Literal k) : MvPolynomial (Fin k) (ZMod 2) :=
   if l.polarity then MvPolynomial.X l.var else MvPolynomial.X l.var + 1
+
 lemma literalDualPoly_def (l : Literal k) : literalDualPoly l =
     if l.polarity then MvPolynomial.X l.var else MvPolynomial.X l.var + 1 := rfl
+
 /-- Dual polynomial encoding of a disjunctive clause `C : Finset (Literal k)`. -/
 noncomputable def clauseDualPoly (C : Finset (Literal k)) : MvPolynomial (Fin k) (ZMod 2) :=
   ∏ l ∈ C, literalDualPoly l
+
 lemma clauseDualPoly_def (C : Finset (Literal k)) :
     clauseDualPoly C = ∏ l ∈ C, literalDualPoly l := rfl
+
 /-- Dual polynomial encoding of a CNF formula `clauses : List (Finset (Literal k))`. -/
 noncomputable def cnfDualPoly (clauses : List (Finset (Literal k))) :
     MvPolynomial (Fin k) (ZMod 2) :=
   1 + (clauses.map fun C ↦ clauseDualPoly C + 1).prod
+
 lemma cnfDualPoly_def (clauses : List (Finset (Literal k))) :
     cnfDualPoly clauses = 1 + (clauses.map fun C ↦ clauseDualPoly C + 1).prod := rfl
 
 /-- Function evaluation of `BooleanFunction.literalDualPoly l` on `Fin k → ZMod 2`. -/
 noncomputable def literalDualFun (l : Literal k) (x : Fin k → ZMod 2) : ZMod 2 :=
   MvPolynomial.eval x (literalDualPoly l)
+
 lemma literalDualFun_def (l : Literal k) (x : Fin k → ZMod 2) :
     literalDualFun l x = MvPolynomial.eval x (literalDualPoly l) := rfl
+
 @[simp, grind =] lemma literalDualFun_apply (l : Literal k) (x : Fin k → ZMod 2) :
     literalDualFun l x = if l.polarity then x l.var else x l.var + 1 := by
   rw [literalDualFun_def, literalDualPoly_def]; cases l.polarity <;> simp
@@ -912,8 +1003,10 @@ lemma literalDualFun_def (l : Literal k) (x : Fin k → ZMod 2) :
 /-- Function evaluation of `BooleanFunction.clauseDualPoly C` on `Fin k → ZMod 2`. -/
 noncomputable def clauseDualFun (C : Finset (Literal k)) (x : Fin k → ZMod 2) : ZMod 2 :=
   MvPolynomial.eval x (clauseDualPoly C)
+
 lemma clauseDualFun_def (C : Finset (Literal k)) (x : Fin k → ZMod 2) :
     clauseDualFun C x = MvPolynomial.eval x (clauseDualPoly C) := rfl
+
 @[simp, grind =] lemma clauseDualFun_apply (C : Finset (Literal k)) (x : Fin k → ZMod 2) :
     clauseDualFun C x = ∏ l ∈ C, literalDualFun l x := by
   rw [clauseDualFun_def, clauseDualPoly_def, map_prod]; rfl
@@ -921,6 +1014,7 @@ lemma clauseDualFun_def (C : Finset (Literal k)) (x : Fin k → ZMod 2) :
 /-- Function evaluation of `BooleanFunction.cnfDualPoly clauses` on `Fin k → ZMod 2`. -/
 noncomputable def cnfDualFun (clauses : List (Finset (Literal k))) (x : Fin k → ZMod 2) :
     ZMod 2 := MvPolynomial.eval x (cnfDualPoly clauses)
+
 lemma cnfDualFun_def (clauses : List (Finset (Literal k))) (x : Fin k → ZMod 2) :
     cnfDualFun clauses x = MvPolynomial.eval x (cnfDualPoly clauses) := rfl
 
@@ -928,8 +1022,10 @@ lemma cnfDualFun_def (clauses : List (Finset (Literal k))) (x : Fin k → ZMod 2
 appearing with opposite polarities. -/
 def IsPairwiseComplementary (clauses : List (Finset (Literal k))) : Prop :=
   clauses.Pairwise fun C₁ C₂ ↦ ∃ l ∈ C₁, l.negate ∈ C₂
+
 lemma isPairwiseComplementary_def (clauses : List (Finset (Literal k))) :
     IsPairwiseComplementary clauses = clauses.Pairwise fun C₁ C₂ ↦ ∃ l ∈ C₁, l.negate ∈ C₂ := rfl
+
 @[simp, grind =] lemma isPairwiseComplementary_iff (clauses : List (Finset (Literal k))) :
     IsPairwiseComplementary clauses ↔ clauses.Pairwise fun C₁ C₂ ↦ ∃ l ∈ C₁, l.negate ∈ C₂ :=
   Iff.rfl
@@ -937,8 +1033,10 @@ lemma isPairwiseComplementary_def (clauses : List (Finset (Literal k))) :
 /-- A CNF formula `clauses` is satisfiable if some Boolean assignment satisfies every clause. -/
 def IsCNFSatisfiable (clauses : List (Finset (Literal k))) : Prop :=
   ∃ v : Fin k → Bool, ∀ C ∈ clauses, evalClause C v = true
+
 lemma isCNFSatisfiable_def (clauses : List (Finset (Literal k))) :
     IsCNFSatisfiable clauses = ∃ v : Fin k → Bool, ∀ C ∈ clauses, evalClause C v = true := rfl
+
 @[simp, grind =] lemma isCNFSatisfiable_iff (clauses : List (Finset (Literal k))) :
     IsCNFSatisfiable clauses ↔ ∃ v : Fin k → Bool, ∀ C ∈ clauses, evalClause C v = true :=
   Iff.rfl

@@ -124,9 +124,11 @@ variable {𝒜 : Type*} [Fintype 𝒜]
 private lemma ietTopSubinterval_eq_Ico (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (α : 𝒜) :
     ietTopSubinterval π ℓ α = Set.Ico (ietTopLeft π ℓ α) (ietTopLeft π ℓ α + ℓ α) := by
   rw [ietTopSubinterval_def, ← ietTopLeft_def, ← ietTopRight_def, ietTopRight_eq_add]
+
 private lemma ietBotSubinterval_eq_Ico (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (α : 𝒜) :
     ietBotSubinterval π ℓ α = Set.Ico (ietTopLeft π.swap ℓ α) (ietTopLeft π.swap ℓ α + ℓ α) := by
   rw [← ietTopSubinterval_swap, ietTopSubinterval_eq_Ico]
+
 private lemma measure_image_rigid_floor {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     (hℓ : ∀ γ, 0 ≤ ℓ γ) {μ : Measure ℝ}
     (hinv : ∀ E ⊆ ietInterval ℓ, MeasurableSet E → μ (ietInterval ℓ ∩ ietMap π ℓ ⁻¹' E) = μ E)
@@ -184,6 +186,7 @@ private lemma iter_measure_invariance_and_cocycle {π : PermPair 𝒜}
     rw [hvec_k, rauzyVeechCocycleMatrix_succ_of_le (Nat.zero_le k), map_intCast_mul,
       ← Matrix.mulVec_mulVec, rauzyVeechStepMatrix_def]
     congr 1
+
 /-- Iterated Rokhlin measure-vector cocycle identity `v(μ) = B_1 ⋯ B_n v^{(n)}(μ)` for any
 `ietMap π ℓ`-invariant finite measure `μ` supported on `ietInterval ℓ`. -/
 theorem rauzyVeechCocycleMatrix_mulVec_ietMeasureVec {π : PermPair 𝒜}
@@ -194,6 +197,7 @@ theorem rauzyVeechCocycleMatrix_mulVec_ietMeasureVec {π : PermPair 𝒜}
       ietMeasureVec (rauzyVeechPermIter n π ℓ) (rauzyVeechLenIter n π ℓ) μ :=
   (iter_measure_invariance_and_cocycle hπ hm hind
     (fun _ _ hEm ↦ measure_preimage_ietInterval_of_measurePreserving hsupp hmp hEm) n).2
+
 /-- Block Rokhlin measure-vector cocycle identity `v^{(a)}(μ) = B_{a+1} ⋯ B_b v^{(b)}(μ)` for
 `a ≤ b` and any `ietMap π ℓ`-invariant finite measure `μ` supported on `ietInterval ℓ`. -/
 theorem rauzyVeechCocycleMatrix_mulVec_ietMeasureVec_of_le {π : PermPair 𝒜}
@@ -214,6 +218,7 @@ theorem rauzyVeechCocycleMatrix_mulVec_ietMeasureVec_of_le {π : PermPair 𝒜}
   have hl : rauzyVeechLenIter d (rauzyVeechPermIter a π ℓ) (rauzyVeechLenIter a π ℓ) =
       rauzyVeechLenIter (a + d) π ℓ := congrArg Prod.snd (rauzyVeechIter_add a d π ℓ).symm
   rw [rauzyVeechCocycleMatrix_add_shift, ← hp, ← hl]; exact hstep_d
+
 /-- **Rokhlin Measure Cone Inclusion**: for any `ietMap π ℓ`-invariant probability measure `μ`
 supported on `ietInterval ℓ`, `ietMeasureVec π ℓ μ` lies in the nested cone intersection
 `(⋂ n, (B_1 ⋯ B_n)(ℝ_{≥ 0}^𝒜)) ∩ {v ∈ ℝ_{≥ 0}^𝒜 | ∑ α, v α = 1}`. -/
@@ -228,6 +233,7 @@ theorem ietMeasureVec_mem_rokhlinCone {π : PermPair 𝒜} (hπ : IsIrreducibleP
       fun α ↦ ietMeasureVec_nonneg _ _ μ α,
       (rauzyVeechCocycleMatrix_mulVec_ietMeasureVec hπ hm hind hsupp hmp n).symm⟩,
     ⟨fun α ↦ ietMeasureVec_nonneg π ℓ μ α, sum_ietMeasureVec π hind.1.nonneg hsupp⟩⟩
+
 private lemma coe_rvZeroPerm_bot_apply [DecidableEq 𝒜] {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) (γ : 𝒜) :
     ((rvZeroPerm π).bot γ : ℕ) =
@@ -244,6 +250,7 @@ private lemma coe_rvZeroPerm_bot_apply [DecidableEq 𝒜] {π : PermPair 𝒜}
   · have hltm : (π.bot γ : ℕ) + 1 < Fintype.card 𝒜 := by
       have := bot_lt_card_sub_one_iff.mpr hγb; omega
     exact coe_rvCycle_of_gt_of_lt (by omega) hltm
+
 private lemma bot_subset_typeZero {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
     (hgt : ℓ (botRightLabel π) < ℓ (topRightLabel π)) (β : 𝒜) :
@@ -332,6 +339,7 @@ private lemma bot_subset_typeZero {π : PermPair 𝒜} (hπ : IsIrreduciblePermP
       exact fun x hx ↦ ⟨hx.1, by linarith [hx.2, hℓ (botRightLabel π)]⟩
     · refine ⟨β, ?_⟩
       rw [ietBotSubinterval_eq_Ico, ietBotSubinterval_eq_Ico, hleft, rvZeroLen_of_ne π ℓ hβa]
+
 private lemma top_subset_step {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
     (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π)) (β : 𝒜) :
@@ -353,6 +361,7 @@ private lemma top_subset_step {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair 
       exact fun x hx ↦ ⟨hx.1, by linarith [hx.2, hℓ (botRightLabel π)]⟩
     · refine ⟨β, ?_⟩
       rw [ietTopSubinterval_eq_Ico, ietTopSubinterval_eq_Ico, hleft, rvZeroLen_of_ne π ℓ hβa]
+
 private lemma rokhlinFloor_rigid_step {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ}
     (hℓ : IsPosLengthVec ℓ) (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π))
@@ -385,6 +394,7 @@ private lemma rokhlinFloor_rigid_step {π : PermPair 𝒜}
       rw [ietTotalLength_rauzyVeechStep hne] at hge
       rw [mem_ietTopSubinterval_iff, ietTopLeft_topRightLabel, ietTopRight_topRightLabel]
       exact ⟨by linarith [min_le_left (ℓ (topRightLabel π)) (ℓ (botRightLabel π))], hTyJ.2⟩
+
 private lemma lift_measure_partition_step {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ}
     (hℓ : IsPosLengthVec ℓ) (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π))
@@ -481,6 +491,7 @@ private lemma lift_measure_partition_step {π : PermPair 𝒜}
         (ietInterval_rauzyVeechStep_subset hℓ hne))
     rw [← himg_eq p, measure_image_rigid_floor hℓ.nonneg hinv₁ hS_sub measurableSet_Ico,
       measure_image_rigid_floor hℓ.nonneg hinv₂ hS_sub measurableSet_Ico, hmeq p.1]
+
 private lemma exists_equal_measure_partition_iter {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ}
     (hind : IsInfinitelyRauzyInducible π ℓ) {μ₁ μ₂ : Measure ℝ}
@@ -536,6 +547,7 @@ private lemma exists_equal_measure_partition_iter {π : PermPair 𝒜}
     rw [hlen_shift] at hsub_col hdisj hunion hmeq
     exact lift_measure_partition_step hπ hm hind.1 hne0 hinv₁ hinv₂ label leftEnd baseCol
       hsub_col hdisj hunion hmeq
+
 private lemma measure_Ico_zero_sub_le_of_vec_eq {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hind : IsInfinitelyRauzyInducible π ℓ)
     (htend : Tendsto (fun n ↦ ietTotalLength (rauzyVeechLenIter n π ℓ)) atTop (𝓝 0))
@@ -580,6 +592,7 @@ private lemma measure_Ico_zero_sub_le_of_vec_eq {π : PermPair 𝒜} (hπ : IsIr
     _ = ∑ p ∈ S, μ₂ (F p) := Finset.sum_congr rfl fun p _ ↦ hmeq p
     _ = μ₂ (⋃ p ∈ S, F p) := (measure_biUnion_finset hdisjS fun _ _ ↦ measurableSet_Ico).symm
     _ ≤ μ₂ (Set.Ico 0 d) := measure_mono hsub
+
 /-- **Rokhlin Measure Cone Injectivity**: if `(π, ℓ)` is infinitely Rauzy–Veech inducible and
 `|λ^{(n)}| → 0`, then any two `ietMap π ℓ`-invariant Borel probability measures `μ₁, μ₂` supported
 on `ietInterval ℓ` with `ietMeasureVec π ℓ μ₁ = ietMeasureVec π ℓ μ₂` coincide. -/
@@ -599,6 +612,7 @@ theorem eq_of_ietMeasureVec_eq {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair
     (fun _ _ hdL _ hε _ ↦ measure_Ico_zero_sub_le_of_vec_eq hπ hm hind htend hi₁ hi₂ hveq hdL hε)
     (fun _ _ hdL _ hε _ ↦
       measure_Ico_zero_sub_le_of_vec_eq hπ hm hind htend hi₂ hi₁ hveq.symm hdL hε)
+
 /-- Subtype formulation of Rokhlin measure cone injectivity on `Measure (ietInterval ℓ)` for the
 restricted map `ietRestrictedMap`. -/
 theorem eq_of_ietMeasureVec_map_subtype_eq {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)

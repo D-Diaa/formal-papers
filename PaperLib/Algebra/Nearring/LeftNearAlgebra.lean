@@ -196,6 +196,7 @@ def unitOneAddOfIsNull {f : V} (hf : IsNull f) : Vˣ where
 
 @[simp, grind =] theorem coe_unitOneAddOfIsNull {f : V} (hf : IsNull f) :
     (unitOneAddOfIsNull hf : V) = 1 + f := rfl
+
 @[simp, grind =] theorem coe_inv_unitOneAddOfIsNull {f : V} (hf : IsNull f) :
     (↑(unitOneAddOfIsNull hf)⁻¹ : V) = 1 - f := rfl
 
@@ -297,25 +298,32 @@ theorem equiv_def (R V : Type*) :
 
 @[simp, grind =] theorem equiv_apply {R V : Type*} (a : AffineProd R V) :
     equiv R V a = (a.fst, a.snd) := rfl
+
 @[simp, grind =] theorem equiv_symm_apply {R V : Type*} (p : R × V) :
     (equiv R V).symm p = ⟨p.1, p.2⟩ := rfl
 
 /-- Coordinatewise zero element in `AffineProd R V`. -/
 instance instZero {R V : Type*} [Zero R] [Zero V] : Zero (AffineProd R V) := ⟨⟨0, 0⟩⟩
+
 /-- Coordinatewise addition in `AffineProd R V`. -/
 instance instAdd {R V : Type*} [Add R] [Add V] : Add (AffineProd R V) :=
   ⟨fun a b ↦ ⟨a.fst + b.fst, a.snd + b.snd⟩⟩
+
 /-- Coordinatewise negation in `AffineProd R V`. -/
 instance instNeg {R V : Type*} [Neg R] [Neg V] : Neg (AffineProd R V) :=
   ⟨fun a ↦ ⟨-a.fst, -a.snd⟩⟩
+
 /-- Coordinatewise subtraction in `AffineProd R V`. -/
 instance instSub {R V : Type*} [Sub R] [Sub V] : Sub (AffineProd R V) :=
   ⟨fun a b ↦ ⟨a.fst - b.fst, a.snd - b.snd⟩⟩
+
 /-- Coordinatewise scalar multiplication in `AffineProd R V`. -/
 instance instSMul {R V : Type*} [Mul R] [SMul R V] : SMul R (AffineProd R V) :=
   ⟨fun r a ↦ ⟨r * a.fst, r • a.snd⟩⟩
+
 /-- Multiplicative identity `(1, 0)` in `AffineProd R V`. -/
 instance instOne {R V : Type*} [One R] [Zero V] : One (AffineProd R V) := ⟨⟨1, 0⟩⟩
+
 /-- Affine composition multiplication `(α, a) * (β, b) = (β * α, β • a + b)` in
 `AffineProd R V`. -/
 instance instMul {R V : Type*} [Mul R] [Add V] [SMul R V] : Mul (AffineProd R V) :=
@@ -323,30 +331,43 @@ instance instMul {R V : Type*} [Mul R] [Add V] [SMul R V] : Mul (AffineProd R V)
 
 @[simp, grind =] theorem zero_fst {R V : Type*} [Zero R] [Zero V] :
     (0 : AffineProd R V).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd {R V : Type*} [Zero R] [Zero V] :
     (0 : AffineProd R V).snd = 0 := rfl
+
 @[simp, grind =] theorem one_fst {R V : Type*} [One R] [Zero V] :
     (1 : AffineProd R V).fst = 1 := rfl
+
 @[simp, grind =] theorem one_snd {R V : Type*} [One R] [Zero V] :
     (1 : AffineProd R V).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst {R V : Type*} [Add R] [Add V] (a b : AffineProd R V) :
     (a + b).fst = a.fst + b.fst := rfl
+
 @[simp, grind =] theorem add_snd {R V : Type*} [Add R] [Add V] (a b : AffineProd R V) :
     (a + b).snd = a.snd + b.snd := rfl
+
 @[simp, grind =] theorem neg_fst {R V : Type*} [Neg R] [Neg V] (a : AffineProd R V) :
     (-a).fst = -a.fst := rfl
+
 @[simp, grind =] theorem neg_snd {R V : Type*} [Neg R] [Neg V] (a : AffineProd R V) :
     (-a).snd = -a.snd := rfl
+
 @[simp, grind =] theorem sub_fst {R V : Type*} [Sub R] [Sub V] (a b : AffineProd R V) :
     (a - b).fst = a.fst - b.fst := rfl
+
 @[simp, grind =] theorem sub_snd {R V : Type*} [Sub R] [Sub V] (a b : AffineProd R V) :
     (a - b).snd = a.snd - b.snd := rfl
+
 @[simp, grind =] theorem smul_fst {R V : Type*} [Mul R] [SMul R V] (r : R) (a : AffineProd R V) :
     (r • a).fst = r * a.fst := rfl
+
 @[simp, grind =] theorem smul_snd {R V : Type*} [Mul R] [SMul R V] (r : R) (a : AffineProd R V) :
     (r • a).snd = r • a.snd := rfl
+
 @[simp, grind =] theorem mul_fst {R V : Type*} [Mul R] [Add V] [SMul R V]
     (a b : AffineProd R V) : (a * b).fst = b.fst * a.fst := rfl
+
 @[simp, grind =] theorem mul_snd {R V : Type*} [Mul R] [Add V] [SMul R V]
     (a b : AffineProd R V) : (a * b).snd = b.fst • a.snd + b.snd := rfl
 
@@ -363,6 +384,7 @@ instance instAddCommMonoid {R V : Type*} [AddCommMonoid R] [AddCommMonoid V] :
 
 @[simp, grind =] theorem nsmul_fst {R V : Type*} [AddCommMonoid R] [AddCommMonoid V]
     (n : ℕ) (a : AffineProd R V) : (n • a).fst = n • a.fst := rfl
+
 @[simp, grind =] theorem nsmul_snd {R V : Type*} [AddCommMonoid R] [AddCommMonoid V]
     (n : ℕ) (a : AffineProd R V) : (n • a).snd = n • a.snd := rfl
 
@@ -379,6 +401,7 @@ instance instAddCommGroup {R V : Type*} [AddCommGroup R] [AddCommGroup V] :
 
 @[simp, grind =] theorem zsmul_fst {R V : Type*} [AddCommGroup R] [AddCommGroup V]
     (k : ℤ) (a : AffineProd R V) : (k • a).fst = k • a.fst := rfl
+
 @[simp, grind =] theorem zsmul_snd {R V : Type*} [AddCommGroup R] [AddCommGroup V]
     (k : ℤ) (a : AffineProd R V) : (k • a).snd = k • a.snd := rfl
 
@@ -405,6 +428,7 @@ theorem linearEquiv_def (R V : Type*) [Semiring R] [AddCommMonoid V] [Module R V
 
 @[simp, grind =] theorem linearEquiv_apply {R V : Type*} [Semiring R] [AddCommMonoid V]
     [Module R V] (a : AffineProd R V) : linearEquiv R V a = (a.fst, a.snd) := rfl
+
 @[simp, grind =] theorem linearEquiv_symm_apply {R V : Type*} [Semiring R] [AddCommMonoid V]
     [Module R V] (p : R × V) : (linearEquiv R V).symm p = ⟨p.1, p.2⟩ := rfl
 
@@ -477,6 +501,7 @@ def unit {R V : Type*} [Ring R] [AddCommGroup V] [Module R V] (u : Rˣ) (v : V) 
 
 @[simp, grind =] theorem coe_unit {R V : Type*} [Ring R] [AddCommGroup V] [Module R V]
     (u : Rˣ) (v : V) : ((unit u v : (AffineProd R V)ˣ) : AffineProd R V) = ⟨u, v⟩ := rfl
+
 @[simp, grind =] theorem coe_inv_unit {R V : Type*} [Ring R] [AddCommGroup V] [Module R V]
     (u : Rˣ) (v : V) : (↑(unit u v)⁻¹ : AffineProd R V) = ⟨↑u⁻¹, -((↑u⁻¹ : R) • v)⟩ := rfl
 
@@ -549,45 +574,65 @@ theorem equiv_def (L : Type*) :
     equiv L = ⟨fun a ↦ (a.fst, a.snd), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
 
 @[simp, grind =] theorem equiv_apply {L : Type*} (a : Pair L) : equiv L a = (a.fst, a.snd) := rfl
+
 @[simp, grind =] theorem equiv_symm_apply {L : Type*} (p : L × L) :
     (equiv L).symm p = ⟨p.1, p.2⟩ := rfl
 
 /-- Coordinatewise zero element in `Pair L`. -/
 instance instZero {L : Type*} [Zero L] : Zero (Pair L) := ⟨⟨0, 0⟩⟩
+
 /-- Coordinatewise addition in `Pair L`. -/
 instance instAdd {L : Type*} [Add L] : Add (Pair L) := ⟨fun a b ↦ ⟨a.fst + b.fst, a.snd + b.snd⟩⟩
+
 /-- Coordinatewise negation in `Pair L`. -/
 instance instNeg {L : Type*} [Neg L] : Neg (Pair L) := ⟨fun a ↦ ⟨-a.fst, -a.snd⟩⟩
+
 /-- Coordinatewise subtraction in `Pair L`. -/
 instance instSub {L : Type*} [Sub L] : Sub (Pair L) := ⟨fun a b ↦ ⟨a.fst - b.fst, a.snd - b.snd⟩⟩
+
 /-- Coordinatewise scalar multiplication in `Pair L`. -/
 instance instSMul {R L : Type*} [SMul R L] : SMul R (Pair L) := ⟨fun r a ↦ ⟨r • a.fst, r • a.snd⟩⟩
+
 /-- Multiplicative identity `(1, 0)` in `Pair L`. -/
 instance instOne {L : Type*} [One L] [Zero L] : One (Pair L) := ⟨⟨1, 0⟩⟩
+
 /-- Semidirect multiplication `(A₁, A₂) * (B₁, B₂) = (A₁ * B₁, A₂ * B₁ + B₂)` in `Pair L`. -/
 instance instMul {L : Type*} [Mul L] [Add L] : Mul (Pair L) :=
   ⟨fun a b ↦ ⟨a.fst * b.fst, a.snd * b.fst + b.snd⟩⟩
 
 @[simp, grind =] theorem zero_fst {L : Type*} [Zero L] : (0 : Pair L).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd {L : Type*} [Zero L] : (0 : Pair L).snd = 0 := rfl
+
 @[simp, grind =] theorem one_fst {L : Type*} [One L] [Zero L] : (1 : Pair L).fst = 1 := rfl
+
 @[simp, grind =] theorem one_snd {L : Type*} [One L] [Zero L] : (1 : Pair L).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst {L : Type*} [Add L] (a b : Pair L) :
     (a + b).fst = a.fst + b.fst := rfl
+
 @[simp, grind =] theorem add_snd {L : Type*} [Add L] (a b : Pair L) :
     (a + b).snd = a.snd + b.snd := rfl
+
 @[simp, grind =] theorem neg_fst {L : Type*} [Neg L] (a : Pair L) : (-a).fst = -a.fst := rfl
+
 @[simp, grind =] theorem neg_snd {L : Type*} [Neg L] (a : Pair L) : (-a).snd = -a.snd := rfl
+
 @[simp, grind =] theorem sub_fst {L : Type*} [Sub L] (a b : Pair L) :
     (a - b).fst = a.fst - b.fst := rfl
+
 @[simp, grind =] theorem sub_snd {L : Type*} [Sub L] (a b : Pair L) :
     (a - b).snd = a.snd - b.snd := rfl
+
 @[simp, grind =] theorem smul_fst {R L : Type*} [SMul R L] (r : R) (a : Pair L) :
     (r • a).fst = r • a.fst := rfl
+
 @[simp, grind =] theorem smul_snd {R L : Type*} [SMul R L] (r : R) (a : Pair L) :
     (r • a).snd = r • a.snd := rfl
+
 @[simp, grind =] theorem mul_fst {L : Type*} [Mul L] [Add L] (a b : Pair L) :
     (a * b).fst = a.fst * b.fst := rfl
+
 @[simp, grind =] theorem mul_snd {L : Type*} [Mul L] [Add L] (a b : Pair L) :
     (a * b).snd = a.snd * b.fst + b.snd := rfl
 
@@ -603,6 +648,7 @@ instance instAddCommMonoid {L : Type*} [AddCommMonoid L] : AddCommMonoid (Pair L
 
 @[simp, grind =] theorem nsmul_fst {L : Type*} [AddCommMonoid L] (n : ℕ) (a : Pair L) :
     (n • a).fst = n • a.fst := rfl
+
 @[simp, grind =] theorem nsmul_snd {L : Type*} [AddCommMonoid L] (n : ℕ) (a : Pair L) :
     (n • a).snd = n • a.snd := rfl
 
@@ -618,6 +664,7 @@ instance instAddCommGroup {L : Type*} [AddCommGroup L] : AddCommGroup (Pair L) w
 
 @[simp, grind =] theorem zsmul_fst {L : Type*} [AddCommGroup L] (k : ℤ) (a : Pair L) :
     (k • a).fst = k • a.fst := rfl
+
 @[simp, grind =] theorem zsmul_snd {L : Type*} [AddCommGroup L] (k : ℤ) (a : Pair L) :
     (k • a).snd = k • a.snd := rfl
 
@@ -644,6 +691,7 @@ theorem linearEquiv_def (R L : Type*) [Semiring R] [AddCommMonoid L] [Module R L
 
 @[simp, grind =] theorem linearEquiv_apply {R L : Type*} [Semiring R] [AddCommMonoid L]
     [Module R L] (a : Pair L) : linearEquiv R L a = (a.fst, a.snd) := rfl
+
 @[simp, grind =] theorem linearEquiv_symm_apply {R L : Type*} [Semiring R] [AddCommMonoid L]
     [Module R L] (p : L × L) : (linearEquiv R L).symm p = ⟨p.1, p.2⟩ := rfl
 
@@ -684,6 +732,7 @@ def unit {L : Type*} [Ring L] (u : Lˣ) (A₂ : L) : (Pair L)ˣ where
 
 @[simp, grind =] theorem coe_unit {L : Type*} [Ring L] (u : Lˣ) (A₂ : L) :
     ((unit u A₂ : (Pair L)ˣ) : Pair L) = ⟨u, A₂⟩ := rfl
+
 @[simp, grind =] theorem coe_inv_unit {L : Type*} [Ring L] (u : Lˣ) (A₂ : L) :
     (↑(unit u A₂)⁻¹ : Pair L) = ⟨↑u⁻¹, -(A₂ * ↑u⁻¹)⟩ := rfl
 

@@ -192,23 +192,28 @@ def modalParabolicContractionSemigroup : ContractionSemigroup H where
     rw [norm_modalParabolicSemigroup basis hmono t.coe_nonneg]
     exact Real.exp_le_one_iff.mpr
       (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr t.coe_nonneg) h0)
+
 /-- Definitional characterization of `modalParabolicContractionSemigroup`. -/
 theorem modalParabolicContractionSemigroup_def :
     ⇑(modalParabolicContractionSemigroup basis hmono h0) =
       fun t : ℝ≥0 ↦ modalParabolicSemigroup basis κ t := by rfl
+
 /-- Evaluation of `modalParabolicContractionSemigroup` at time `t : ℝ≥0`. -/
 @[simp, grind =] theorem modalParabolicContractionSemigroup_apply (t : ℝ≥0) :
     modalParabolicContractionSemigroup basis hmono h0 t =
       modalParabolicSemigroup basis κ t := by rfl
+
 /-- Symmetry of every time-$t$ operator of `modalParabolicContractionSemigroup`. -/
 theorem isSymmetric_modalParabolicContractionSemigroup (t : ℝ≥0) :
     ((modalParabolicContractionSemigroup basis hmono h0 t : H →L[ℝ] H) : H →ₗ[ℝ] H).IsSymmetric :=
   by intro f g; simpa using inner_modalParabolicSemigroup_left basis κ t f g
+
 /-- Self-adjointness of every time-$t$ operator of `modalParabolicContractionSemigroup`. -/
 theorem isSelfAdjoint_modalParabolicContractionSemigroup [CompleteSpace H] (t : ℝ≥0) :
     IsSelfAdjoint (modalParabolicContractionSemigroup basis hmono h0 t) := by
   exact ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
     (isSymmetric_modalParabolicContractionSemigroup basis hmono h0 t)
+
 /-- The Hilbert-space adjoint semigroup of `modalParabolicContractionSemigroup` equals itself. -/
 theorem hilbertAdjoint_modalParabolicContractionSemigroup [CompleteSpace H] :
     (modalParabolicContractionSemigroup basis hmono h0).hilbertAdjoint =
@@ -217,6 +222,7 @@ theorem hilbertAdjoint_modalParabolicContractionSemigroup [CompleteSpace H] :
   rw [ContractionSemigroup.hilbertAdjoint_apply]
   exact DFunLike.congr_fun (ContinuousLinearMap.isSelfAdjoint_iff'.mp
     (isSelfAdjoint_modalParabolicContractionSemigroup basis hmono h0 t)) x
+
 /-- Modal coordinate formula $\langle e_k, R(\lambda) f \rangle = (\lambda + \kappa_k)^{-1}
 \langle e_k, f \rangle$ for the resolvent of `modalParabolicContractionSemigroup`. -/
 theorem resolvent_modalParabolicContractionSemigroup_inner [CompleteSpace H] {lam : ℝ}
@@ -332,10 +338,12 @@ private theorem exists_ellipticDirichletSemigroup :
     hfirst ▸ (firstDirichletEigenvalue_pos hcoeff hcoercive hOmega hsymm hne).le
   exact ⟨modalParabolicContractionSemigroup basis hmono h0, basis, κ, u, hmono, h0, hfirst,
     hval, heig, fun _ _ ↦ rfl⟩
+
 /-- Self-adjoint $L^2(\Omega)$ contraction semigroup of $-\mathrm{div}(a \nabla \cdot)$ with
 homogeneous Dirichlet boundary conditions on a nonempty bounded open $\Omega$. -/
 def ellipticDirichletSemigroup : ContractionSemigroup (LpDom (n + 1) , Omega) :=
   (exists_ellipticDirichletSemigroup hOmega hne hcoeff hcoercive hsymm).choose
+
 /-- Symmetry of every time-$t$ operator of `ellipticDirichletSemigroup`. -/
 theorem isSymmetric_ellipticDirichletSemigroup (t : ℝ≥0) :
     ((ellipticDirichletSemigroup hOmega hne hcoeff hcoercive hsymm t :
@@ -345,11 +353,13 @@ theorem isSymmetric_ellipticDirichletSemigroup (t : ℝ≥0) :
     (exists_ellipticDirichletSemigroup hOmega hne hcoeff hcoercive hsymm).choose_spec
   dsimp only [ellipticDirichletSemigroup]; rw [hS hmono h0]
   exact isSymmetric_modalParabolicContractionSemigroup basis hmono h0 t
+
 /-- Self-adjointness of every time-$t$ operator of `ellipticDirichletSemigroup`. -/
 theorem isSelfAdjoint_ellipticDirichletSemigroup (t : ℝ≥0) :
     IsSelfAdjoint (ellipticDirichletSemigroup hOmega hne hcoeff hcoercive hsymm t) := by
   exact ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
     (isSymmetric_ellipticDirichletSemigroup hOmega hne hcoeff hcoercive hsymm t)
+
 /-- The Hilbert-space adjoint of `ellipticDirichletSemigroup` equals itself. -/
 theorem hilbertAdjoint_ellipticDirichletSemigroup :
     (ellipticDirichletSemigroup hOmega hne hcoeff hcoercive hsymm).hilbertAdjoint =
@@ -358,6 +368,7 @@ theorem hilbertAdjoint_ellipticDirichletSemigroup :
   rw [ContractionSemigroup.hilbertAdjoint_apply]
   exact DFunLike.congr_fun (ContinuousLinearMap.isSelfAdjoint_iff'.mp
     (isSelfAdjoint_ellipticDirichletSemigroup hOmega hne hcoeff hcoercive hsymm t)) x
+
 /-- Exact spectral-gap norm $\|S_t\| = e^{-t \lambda_1(\Omega; a, 0, 0)}$ for $t \ge 0$. -/
 theorem norm_ellipticDirichletSemigroup (t : ℝ≥0) :
     ‖ellipticDirichletSemigroup hOmega hne hcoeff hcoercive hsymm t‖ =
@@ -367,11 +378,13 @@ theorem norm_ellipticDirichletSemigroup (t : ℝ≥0) :
   dsimp only [ellipticDirichletSemigroup]
   rw [hS hmono h0, modalParabolicContractionSemigroup_apply,
     norm_modalParabolicSemigroup basis hmono t.coe_nonneg, hfirst]
+
 /-- Vector-level spectral-gap decay $\|S_t f\|_{L^2} \le e^{-t \lambda_1} \|f\|_{L^2}$. -/
 theorem norm_ellipticDirichletSemigroup_apply_le (t : ℝ≥0) (f : LpDom (n + 1) , Omega) :
     ‖ellipticDirichletSemigroup hOmega hne hcoeff hcoercive hsymm t f‖ ≤
       Real.exp (-(t : ℝ) * firstDirichletEigenvalue hcoeff hcoercive) * ‖f‖ := by
   exact (ContinuousLinearMap.le_opNorm _ _).trans (by rw [norm_ellipticDirichletSemigroup])
+
 /-- **Resolvent identification.** For $\lambda > 0$, the semigroup resolvent agrees on
 $L^2(\Omega)$ with the Lax–Milgram solution operator `dirichletSolutionOperator`. -/
 theorem ellipticDirichletSemigroup_resolvent_eq {lam : ℝ} (hlam : 0 < lam)
@@ -387,6 +400,7 @@ theorem ellipticDirichletSemigroup_resolvent_eq {lam : ℝ} (hlam : 0 < lam)
     dirichletSolutionOperator_apply]
   exact dirichletSol_inner_eigenfunc hcoeff hsymm h0 hmono hval heig hlam
     (isWeakSolutionDirichlet_weakSolutionDirichlet hcoeff_lam hcoercive_lam f) k
+
 /-- Generator-resolvent form of `ellipticDirichletSemigroup_resolvent_eq`. -/
 theorem ellipticDirichletSemigroup_generator_resolvent_eq {lam : ℝ} (hlam : 0 < lam)
     (hcoeff_lam : MemLp (massEnergyIntegrand (Fin (n + 1)) , a , lam) ⊤ (volume.restrict Omega))
@@ -483,10 +497,12 @@ variable {ι : Type*} [Fintype ι] {mu : Measure (EuclideanSpace ℝ ι)} [mu.Is
 def energyFormH1L0Bilin
     (hcoeff : MemLp (fun x ↦ energyIntegrand (a x) (b x) (c x)) ⊤ (mu.restrict Omega)) :
     LinearMap.BilinForm ℝ (W1p0 mu Omega 2) := (energyFormH1L0 hcoeff).toBilinForm
+
 /-- Definitional expansion of `energyFormH1L0Bilin`. -/
 theorem energyFormH1L0Bilin_def
     (hcoeff : MemLp (fun x ↦ energyIntegrand (a x) (b x) (c x)) ⊤ (mu.restrict Omega)) :
     energyFormH1L0Bilin hcoeff = (energyFormH1L0 hcoeff).toBilinForm := by rfl
+
 /-- Evaluation of `energyFormH1L0Bilin` as `energyFormH1`. -/
 @[simp, grind =] theorem energyFormH1L0Bilin_apply
     (hcoeff : MemLp (fun x ↦ energyIntegrand (a x) (b x) (c x)) ⊤ (mu.restrict Omega))
@@ -502,18 +518,21 @@ def l2ValueH1L0Bilin (ι : Type*) [Fintype ι] (mu : Measure (EuclideanSpace ℝ
   ((innerSL ℝ (E := Lp ℝ 2 (mu.restrict Omega))).bilinearComp
     (W1p0.valueL (mu := mu) (Omega := Omega) (p := 2))
     (W1p0.valueL (mu := mu) (Omega := Omega) (p := 2))).toBilinForm
+
 /-- Definitional expansion of `l2ValueH1L0Bilin`. -/
 theorem l2ValueH1L0Bilin_def {ι : Type*} [Fintype ι] (mu : Measure (EuclideanSpace ℝ ι))
     [mu.IsAddHaarMeasure] (Omega : Opens (EuclideanSpace ℝ ι)) :
     l2ValueH1L0Bilin ι mu Omega = ((innerSL ℝ (E := Lp ℝ 2 (mu.restrict Omega))).bilinearComp
       (W1p0.valueL (mu := mu) (Omega := Omega) (p := 2))
       (W1p0.valueL (mu := mu) (Omega := Omega) (p := 2))).toBilinForm := by rfl
+
 /-- Evaluation of `l2ValueH1L0Bilin` as the $L^2$ inner product of values. -/
 @[simp, grind =] theorem l2ValueH1L0Bilin_apply {ι : Type*} [Fintype ι]
     (mu : Measure (EuclideanSpace ℝ ι)) [mu.IsAddHaarMeasure] (Omega : Opens (EuclideanSpace ℝ ι))
     (u v : W1p0 mu Omega 2) : l2ValueH1L0Bilin ι mu Omega u v =
       ⟪W1p.value (u : W1p mu Omega 2), W1p.value (v : W1p mu Omega 2)⟫_ℝ := by
   simp [l2ValueH1L0Bilin]
+
 /-- Strict positive definiteness of the $L^2$-value bilinear form on $H^1_0(\Omega, \mu)$. -/
 theorem isPosDefOn_l2ValueH1L0Bilin {ι : Type*} [Fintype ι] (mu : Measure (EuclideanSpace ℝ ι))
     [mu.IsAddHaarMeasure] (Omega : Opens (EuclideanSpace ℝ ι)) :

@@ -87,11 +87,13 @@ private lemma memℓp_two_iff {α G : Type*} [NormedAddCommGroup G] {f : α → 
   have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
   exact ⟨fun hf ↦ by simpa [h2, Real.rpow_two] using hf.summable (by rw [h2]; positivity),
     fun hs ↦ memℓp_gen (by simpa [h2, Real.rpow_two] using hs)⟩
+
 private lemma lp_norm_sq {α : Type*} {G : α → Type*} [∀ a, NormedAddCommGroup (G a)]
     (f : lp G 2) : ‖f‖ ^ 2 = ∑' a, ‖f a‖ ^ 2 := by
   have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
   have h := lp.norm_rpow_eq_tsum (p := 2) (by rw [h2]; positivity) f
   rw [h2] at h; simpa [Real.rpow_two] using h
+
 private lemma memℓp_uncurry_of_lp (f : lp (fun _ : J ↦ lp (fun _ : I ↦ E) 2) 2) :
     Memℓp (fun p : I × J ↦ f p.2 p.1) 2 := by
   rw [memℓp_two_iff]
@@ -100,9 +102,11 @@ private lemma memℓp_uncurry_of_lp (f : lp (fun _ : J ↦ lp (fun _ : I ↦ E) 
       ⟨fun j ↦ memℓp_two_iff.mp (lp.memℓp (f j)),
         by simpa [lp_norm_sq] using (lp.memℓp f).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)⟩
   exact hs.prod_symm
+
 private lemma memℓp_slice_of_lp (g : lp (fun _ : I × J ↦ E) 2) (j : J) :
     Memℓp (fun i : I ↦ g (i, j)) 2 :=
   memℓp_two_iff.mpr ((memℓp_two_iff.mp (lp.memℓp g)).prod_symm.prod_factor j)
+
 private lemma memℓp_curry_of_lp (g : lp (fun _ : I × J ↦ E) 2) :
     Memℓp (fun j : J ↦ (⟨fun i : I ↦ g (i, j), memℓp_slice_of_lp E I J g j⟩ :
       lp (fun _ : I ↦ E) 2)) 2 := by
@@ -132,6 +136,7 @@ variable {𝕜 E I J}
 @[simp, grind =]
 theorem lpProdEquiv_apply_apply (f : lp (fun _ : J ↦ lp (fun _ : I ↦ E) 2) 2) (p : I × J) :
     lpProdEquiv 𝕜 E I J f p = f p.2 p.1 := by rfl
+
 @[simp, grind =]
 theorem lpProdEquiv_symm_apply_apply (g : lp (fun _ : I × J ↦ E) 2) (j : J) (i : I) :
     (lpProdEquiv 𝕜 E I J).symm g j i = g (i, j) := by rfl
@@ -148,15 +153,18 @@ variable (𝕜) in
 def IsExtendedBesselWithBound (u : I → H) (J : Type*) (B : ℝ) : Prop :=
   0 ≤ B ∧ ∀ v : lp (fun _ : J ↦ H) 2, Summable (fun p : I × J ↦ ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ∧
     (∑' p : I × J, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ≤ B * ‖v‖ ^ 2
+
 variable (𝕜) in
 theorem isExtendedBesselWithBound_def (u : I → H) (J : Type*) (B : ℝ) :
     IsExtendedBesselWithBound 𝕜 u J B = (0 ≤ B ∧ ∀ v : lp (fun _ : J ↦ H) 2,
       Summable (fun p : I × J ↦ ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ∧
         (∑' p : I × J, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ≤ B * ‖v‖ ^ 2) := by rfl
+
 theorem isExtendedBesselWithBound_iff {u : I → H} {J : Type*} {B : ℝ} :
     IsExtendedBesselWithBound 𝕜 u J B ↔ 0 ≤ B ∧ ∀ v : lp (fun _ : J ↦ H) 2,
       Summable (fun p : I × J ↦ ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ∧
         (∑' p : I × J, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ≤ B * ‖v‖ ^ 2 := by rfl
+
 variable (𝕜) in
 /-- A family `u : I → H` is a `J`-extended `(A, B)`-Hilbert frame over `𝕜` if `0 < A ≤ B` and for
 every `v : ℓ²(J; H)`, `‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2` is summable on `I × J` with sum in
@@ -165,12 +173,14 @@ def IsExtendedHilbertFrame (u : I → H) (J : Type*) (A B : ℝ) : Prop :=
   0 < A ∧ A ≤ B ∧ ∀ v : lp (fun _ : J ↦ H) 2, Summable (fun p : I × J ↦ ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ∧
     A * ‖v‖ ^ 2 ≤ (∑' p : I × J, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ∧
       (∑' p : I × J, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ≤ B * ‖v‖ ^ 2
+
 variable (𝕜) in
 theorem isExtendedHilbertFrame_def (u : I → H) (J : Type*) (A B : ℝ) :
     IsExtendedHilbertFrame 𝕜 u J A B = (0 < A ∧ A ≤ B ∧ ∀ v : lp (fun _ : J ↦ H) 2,
       Summable (fun p : I × J ↦ ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ∧ A * ‖v‖ ^ 2 ≤
         (∑' p : I × J, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ∧
           (∑' p : I × J, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ≤ B * ‖v‖ ^ 2) := by rfl
+
 theorem isExtendedHilbertFrame_iff {u : I → H} {J : Type*} {A B : ℝ} :
     IsExtendedHilbertFrame 𝕜 u J A B ↔ 0 < A ∧ A ≤ B ∧ ∀ v : lp (fun _ : J ↦ H) 2,
       Summable (fun p : I × J ↦ ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) ∧ A * ‖v‖ ^ 2 ≤
@@ -286,19 +296,23 @@ def IsBesselFamily.extendedAnalysisCLM (hu : IsBesselFamily 𝕜 u B) (J : Type*
   ((lpProdEquiv 𝕜 𝕜 I J :
     lp (fun _ : J ↦ lp (fun _ : I ↦ 𝕜) 2) 2 →L[𝕜] lp (fun _ : I × J ↦ 𝕜) 2)).comp
     (lp.ampliation J 2 hu.analysisCLM)
+
 theorem IsBesselFamily.extendedAnalysisCLM_def (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     hu.extendedAnalysisCLM J = ((lpProdEquiv 𝕜 𝕜 I J :
       lp (fun _ : J ↦ lp (fun _ : I ↦ 𝕜) 2) 2 →L[𝕜] lp (fun _ : I × J ↦ 𝕜) 2)).comp
       (lp.ampliation J 2 hu.analysisCLM) := by rfl
+
 @[simp, grind =]
 theorem IsBesselFamily.extendedAnalysisCLM_apply (hu : IsBesselFamily 𝕜 u B) (J : Type*)
     (v : lp (fun _ : J ↦ H) 2) (p : I × J) : hu.extendedAnalysisCLM J v p = ⟪u p.1, v p.2⟫_𝕜 := by
   simp [IsBesselFamily.extendedAnalysisCLM_def]
+
 /-- Squared `ℓ²(I × J)` norm identity `‖T_u^J v‖ ^ 2 = ∑' p : I × J, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2`. -/
 theorem IsBesselFamily.norm_extendedAnalysisCLM_apply_sq (hu : IsBesselFamily 𝕜 u B) (J : Type*)
     (v : lp (fun _ : J ↦ H) 2) :
     ‖hu.extendedAnalysisCLM J v‖ ^ 2 = ∑' p : I × J, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2 := by
   rw [lp_norm_sq]; simp_rw [hu.extendedAnalysisCLM_apply]
+
 /-- Operator norm bound `‖T_u^J‖ ≤ √B`. -/
 theorem IsBesselFamily.norm_extendedAnalysisCLM_le (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     ‖hu.extendedAnalysisCLM J‖ ≤ √B :=
@@ -324,6 +338,7 @@ theorem IsHilbertFrame.antilipschitz_extendedAnalysisCLM (hf : IsHilbertFrame �
     ← Real.sqrt_sq (norm_nonneg v), ← Real.sqrt_mul hA.le,
     hf.isBesselFamily.norm_extendedAnalysisCLM_apply_sq]
   exact Real.sqrt_le_sqrt ((hf.isExtendedHilbertFrame J).2.2 v).2.1
+
 /-- Injectivity of the `J`-extended analysis operator for an `(A, B)`-Hilbert frame. -/
 theorem IsHilbertFrame.injective_extendedAnalysisCLM (hf : IsHilbertFrame 𝕜 u A B) (J : Type*) :
     Function.Injective (hf.isBesselFamily.extendedAnalysisCLM J) :=
@@ -334,21 +349,26 @@ variable [CompleteSpace H]
 /-- Bounded linear `J`-extended synthesis operator `(T_u^J)^* : ℓ²(I × J; 𝕜) →L[𝕜] ℓ²(J; H)`. -/
 def IsBesselFamily.extendedSynthesisCLM (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     lp (fun _ : I × J ↦ 𝕜) 2 →L[𝕜] lp (fun _ : J ↦ H) 2 := (hu.extendedAnalysisCLM J).adjoint
+
 theorem IsBesselFamily.extendedSynthesisCLM_def (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     hu.extendedSynthesisCLM J = (hu.extendedAnalysisCLM J).adjoint := by rfl
+
 theorem IsBesselFamily.inner_extendedSynthesisCLM_left (hu : IsBesselFamily 𝕜 u B) (J : Type*)
     (c : lp (fun _ : I × J ↦ 𝕜) 2) (v : lp (fun _ : J ↦ H) 2) :
     ⟪hu.extendedSynthesisCLM J c, v⟫_𝕜 = ⟪c, hu.extendedAnalysisCLM J v⟫_𝕜 :=
   (hu.extendedAnalysisCLM J).adjoint_inner_left v c
+
 @[simp]
 theorem IsBesselFamily.adjoint_extendedSynthesisCLM (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     (hu.extendedSynthesisCLM J).adjoint = hu.extendedAnalysisCLM J :=
   (hu.extendedAnalysisCLM J).adjoint_adjoint
+
 /-- Operator norm bound `‖(T_u^J)^*‖ ≤ √B`. -/
 theorem IsBesselFamily.norm_extendedSynthesisCLM_le (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     ‖hu.extendedSynthesisCLM J‖ ≤ √B := by
   rw [hu.extendedSynthesisCLM_def, LinearIsometryEquiv.norm_map]
   exact hu.norm_extendedAnalysisCLM_le J
+
 /-- Block-diagonal factorization `(T_u^J)^* = (⊕_{j : J} T_u^*) ∘ (lpProdEquiv)⁻¹`. -/
 theorem IsBesselFamily.extendedSynthesisCLM_eq_ampliation_comp (hu : IsBesselFamily 𝕜 u B)
     (J : Type*) : hu.extendedSynthesisCLM J = (lp.ampliation J 2 hu.synthesisCLM).comp
@@ -356,12 +376,14 @@ theorem IsBesselFamily.extendedSynthesisCLM_eq_ampliation_comp (hu : IsBesselFam
         lp (fun _ : I × J ↦ 𝕜) 2 →L[𝕜] lp (fun _ : J ↦ lp (fun _ : I ↦ 𝕜) 2) 2) := by
   rw [hu.extendedSynthesisCLM_def, hu.extendedAnalysisCLM_def, ContinuousLinearMap.adjoint_comp,
     lp.adjoint_ampliation, ← hu.synthesisCLM_def, LinearIsometryEquiv.adjoint_eq_symm]
+
 @[simp, grind =]
 theorem IsBesselFamily.extendedSynthesisCLM_apply_apply (hu : IsBesselFamily 𝕜 u B) (J : Type*)
     (c : lp (fun _ : I × J ↦ 𝕜) 2) (j : J) :
     hu.extendedSynthesisCLM J c j = hu.synthesisCLM ((lpProdEquiv 𝕜 𝕜 I J).symm c j) := by
   rw [hu.extendedSynthesisCLM_eq_ampliation_comp, ContinuousLinearMap.comp_apply,
     lp.ampliation_apply_apply]; rfl
+
 /-- Unconditional slice convergence `∑' i : I, c (i, j) • u i = ((T_u^J)^* c) j` in `H`. -/
 theorem IsBesselFamily.hasSum_extendedSynthesisCLM (hu : IsBesselFamily 𝕜 u B) (J : Type*)
     (c : lp (fun _ : I × J ↦ 𝕜) 2) (j : J) :
@@ -373,30 +395,37 @@ theorem IsBesselFamily.hasSum_extendedSynthesisCLM (hu : IsBesselFamily 𝕜 u B
 def IsBesselFamily.extendedFrameCLM (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     lp (fun _ : J ↦ H) 2 →L[𝕜] lp (fun _ : J ↦ H) 2 :=
   (hu.extendedSynthesisCLM J).comp (hu.extendedAnalysisCLM J)
+
 theorem IsBesselFamily.extendedFrameCLM_def (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     hu.extendedFrameCLM J = (hu.extendedSynthesisCLM J).comp (hu.extendedAnalysisCLM J) := by rfl
+
 /-- Block-diagonal ampliation identity `S_u^J = ⊕_{j : J} S_u`. -/
 theorem IsBesselFamily.extendedFrameCLM_eq_ampliation (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     hu.extendedFrameCLM J = lp.ampliation J 2 hu.frameCLM := by
   ext v j; rw [hu.extendedFrameCLM_def, ContinuousLinearMap.comp_apply,
     hu.extendedSynthesisCLM_apply_apply, lp.ampliation_apply_apply, hu.frameCLM_apply]
   congr 1; ext i; simp
+
 @[simp, grind =]
 theorem IsBesselFamily.extendedFrameCLM_apply_apply (hu : IsBesselFamily 𝕜 u B) (J : Type*)
     (v : lp (fun _ : J ↦ H) 2) (j : J) : hu.extendedFrameCLM J v j = hu.frameCLM (v j) := by
   rw [hu.extendedFrameCLM_eq_ampliation, lp.ampliation_apply_apply]
+
 /-- Self-adjointness of `S_u^J`. -/
 theorem IsBesselFamily.isSelfAdjoint_extendedFrameCLM (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     IsSelfAdjoint (hu.extendedFrameCLM J) :=
   (ContinuousLinearMap.isPositive_adjoint_comp_self (hu.extendedAnalysisCLM J)).isSelfAdjoint
+
 /-- Positivity of `S_u^J`. -/
 theorem IsBesselFamily.isPositive_extendedFrameCLM (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     ContinuousLinearMap.IsPositive (hu.extendedFrameCLM J) :=
   ContinuousLinearMap.isPositive_adjoint_comp_self (hu.extendedAnalysisCLM J)
+
 /-- Operator norm bound `‖S_u^J‖ ≤ B`. -/
 theorem IsBesselFamily.norm_extendedFrameCLM_le (hu : IsBesselFamily 𝕜 u B) (J : Type*) :
     ‖hu.extendedFrameCLM J‖ ≤ B := by
   rw [hu.extendedFrameCLM_eq_ampliation]; exact (lp.norm_ampliation_le _).trans hu.norm_frameCLM_le
+
 /-- Real quadratic form `RCLike.re ⟪S_u^J v, v⟫_𝕜 = ∑' p : I × J, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2`. -/
 theorem IsBesselFamily.re_inner_extendedFrameCLM_self (hu : IsBesselFamily 𝕜 u B) (J : Type*)
     (v : lp (fun _ : J ↦ H) 2) :
@@ -410,6 +439,7 @@ theorem IsHilbertFrame.isClosed_range_extendedAnalysisCLM (hf : IsHilbertFrame �
     (J : Type*) : IsClosed (Set.range (hf.isBesselFamily.extendedAnalysisCLM J)) :=
   (hf.antilipschitz_extendedAnalysisCLM J).isClosed_range
     (hf.isBesselFamily.extendedAnalysisCLM J).uniformContinuous
+
 /-- Quadratic bounds `A * ‖v‖ ^ 2 ≤ RCLike.re ⟪S_u^J v, v⟫_𝕜 ≤ B * ‖v‖ ^ 2` for an
 `(A, B)`-Hilbert frame. -/
 theorem IsHilbertFrame.re_inner_extendedFrameCLM_self_bounds (hf : IsHilbertFrame 𝕜 u A B)
@@ -425,12 +455,15 @@ def IsHilbertFrame.extendedFrameEquiv (hf : IsHilbertFrame 𝕜 u A B) (J : Type
   coerciveGramEquiv (hf.isBesselFamily.extendedAnalysisCLM J) (isHilbertFrame_iff.mp hf).1 fun v ↦
     by rw [hf.isBesselFamily.norm_extendedAnalysisCLM_apply_sq]
        exact ((hf.isExtendedHilbertFrame J).2.2 v).2.1
+
 @[simp] theorem IsHilbertFrame.coe_extendedFrameEquiv (hf : IsHilbertFrame 𝕜 u A B) (J : Type*) :
     (hf.extendedFrameEquiv J : lp (fun _ : J ↦ H) 2 →L[𝕜] lp (fun _ : J ↦ H) 2) =
       hf.isBesselFamily.extendedFrameCLM J := by ext v j; rfl
+
 @[simp] theorem IsHilbertFrame.extendedFrameEquiv_apply (hf : IsHilbertFrame 𝕜 u A B) (J : Type*)
     (v : lp (fun _ : J ↦ H) 2) :
     hf.extendedFrameEquiv J v = hf.isBesselFamily.extendedFrameCLM J v := by rfl
+
 /-- Block-diagonal inverse identity `(S_u^J)⁻¹ = ⊕_{j : J} S_u⁻¹`. -/
 theorem IsHilbertFrame.extendedFrameEquiv_symm_eq_ampliation (hf : IsHilbertFrame 𝕜 u A B)
     (J : Type*) :
@@ -441,6 +474,7 @@ theorem IsHilbertFrame.extendedFrameEquiv_symm_eq_ampliation (hf : IsHilbertFram
     ext k; simp [IsHilbertFrame.extendedFrameEquiv_apply]
   exact congrArg (fun w : lp (fun _ : J ↦ H) 2 ↦ w j)
     ((hf.extendedFrameEquiv J).symm_apply_eq.mpr h1.symm)
+
 /-- Surjectivity of `(T_u^J)^*` for an `(A, B)`-Hilbert frame. -/
 theorem IsHilbertFrame.surjective_extendedSynthesisCLM (hf : IsHilbertFrame 𝕜 u A B) (J : Type*) :
     Function.Surjective (hf.isBesselFamily.extendedSynthesisCLM J) :=
@@ -508,11 +542,13 @@ def IsLpExtendedBesselWithBound (u : X → H) (μ : Measure X) (ν : Measure Y) 
   0 ≤ B ∧ (∀ w : H, Measurable fun x ↦ ⟪u x, w⟫_𝕜) ∧
     ∀ v : Lp H 2 ν, Integrable (fun p : X × Y ↦ ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) (μ.prod ν) ∧
       (∫ p : X × Y, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2 ∂(μ.prod ν)) ≤ B * ∫ y, ‖v y‖ ^ 2 ∂ν
+
 variable (𝕜) in
 theorem isLpExtendedBesselWithBound_def (u : X → H) (μ : Measure X) (ν : Measure Y) (B : ℝ) :
     IsLpExtendedBesselWithBound 𝕜 u μ ν B = (0 ≤ B ∧ (∀ w : H, Measurable fun x ↦ ⟪u x, w⟫_𝕜) ∧
       ∀ v : Lp H 2 ν, Integrable (fun p : X × Y ↦ ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) (μ.prod ν) ∧
         (∫ p : X × Y, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2 ∂(μ.prod ν)) ≤ B * ∫ y, ‖v y‖ ^ 2 ∂ν) := by rfl
+
 theorem isLpExtendedBesselWithBound_iff
     {u : X → H} {μ : Measure X} {ν : Measure Y} {B : ℝ} :
     IsLpExtendedBesselWithBound 𝕜 u μ ν B ↔ 0 ≤ B ∧ (∀ w : H, Measurable fun x ↦ ⟪u x, w⟫_𝕜) ∧
@@ -528,6 +564,7 @@ def IsLpExtendedContinuousFrame (u : X → H) (μ : Measure X) (ν : Measure Y) 
     ∀ v : Lp H 2 ν, Integrable (fun p : X × Y ↦ ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) (μ.prod ν) ∧
       A * (∫ y, ‖v y‖ ^ 2 ∂ν) ≤ (∫ p : X × Y, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2 ∂(μ.prod ν)) ∧
         (∫ p : X × Y, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2 ∂(μ.prod ν)) ≤ B * ∫ y, ‖v y‖ ^ 2 ∂ν
+
 variable (𝕜) in
 theorem isLpExtendedContinuousFrame_def (u : X → H) (μ : Measure X) (ν : Measure Y) (A B : ℝ) :
     IsLpExtendedContinuousFrame 𝕜 u μ ν A B = (0 < A ∧ A ≤ B ∧
@@ -535,6 +572,7 @@ theorem isLpExtendedContinuousFrame_def (u : X → H) (μ : Measure X) (ν : Mea
         Integrable (fun p : X × Y ↦ ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2) (μ.prod ν) ∧ A * (∫ y, ‖v y‖ ^ 2 ∂ν) ≤
           (∫ p : X × Y, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2 ∂(μ.prod ν)) ∧
             (∫ p : X × Y, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2 ∂(μ.prod ν)) ≤ B * ∫ y, ‖v y‖ ^ 2 ∂ν) := by rfl
+
 theorem isLpExtendedContinuousFrame_iff
     {u : X → H} {μ : Measure X} {ν : Measure Y} {A B : ℝ} :
     IsLpExtendedContinuousFrame 𝕜 u μ ν A B ↔ 0 < A ∧ A ≤ B ∧
@@ -763,6 +801,7 @@ def IsMeasurableContinuousBesselWithBound.extendedAnalysisCLM (hu :
       rw [LinearMap.coe_mk, AddHom.coe_mk, MemLp.norm_toLp_sq, mul_pow, Real.sq_sqrt hu.nonneg,
         ← Lp.integral_norm_sq_eq_norm_sq]
       exact ((hu.isLpExtendedBesselWithBound ν).2.2 v).2
+
 /-- Almost-everywhere evaluation `⇑(hu.extendedAnalysisCLM ν v) =ᵐ[μ.prod ν] (⟪u ·.1, v ·.2⟫)`. -/
 theorem IsMeasurableContinuousBesselWithBound.coeFn_extendedAnalysisCLM
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] (v : Lp H 2
@@ -770,6 +809,7 @@ theorem IsMeasurableContinuousBesselWithBound.coeFn_extendedAnalysisCLM
       :
     ⇑(hu.extendedAnalysisCLM ν v) =ᵐ[μ.prod ν] fun p : X × Y ↦ ⟪u p.1, v p.2⟫_𝕜 :=
   (hu.memLp_prod ν v).coeFn_toLp
+
 /-- Squared `L²(μ.prod ν)` norm identity of `hu.extendedAnalysisCLM ν v`. -/
 theorem IsMeasurableContinuousBesselWithBound.norm_extendedAnalysisCLM_apply_sq
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] (v : Lp H 2
@@ -777,6 +817,7 @@ theorem IsMeasurableContinuousBesselWithBound.norm_extendedAnalysisCLM_apply_sq
       :
     ‖hu.extendedAnalysisCLM ν v‖ ^ 2 = ∫ p : X × Y, ‖⟪u p.1, v p.2⟫_𝕜‖ ^ 2 ∂(μ.prod ν) :=
   MemLp.norm_toLp_sq (hu.memLp_prod ν v)
+
 /-- Operator norm bound `‖hu.extendedAnalysisCLM ν‖ ≤ √B`. -/
 theorem IsMeasurableContinuousBesselWithBound.norm_extendedAnalysisCLM_le
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] :
@@ -798,6 +839,7 @@ theorem IsMeasurableContinuousFrameWithBounds.antilipschitz_extendedAnalysisCLM
     hf.isMeasurableContinuousBesselWithBound.norm_extendedAnalysisCLM_apply_sq,
     ← Lp.integral_norm_sq_eq_norm_sq]
   exact Real.sqrt_le_sqrt ((hf.isLpExtendedContinuousFrame ν).2.2.2 v).2.1
+
 /-- Injectivity of `T_u^{(Y, ν)}` for a continuous `(A, B)`-frame. -/
 theorem IsMeasurableContinuousFrameWithBounds.injective_extendedAnalysisCLM
     (hf : IsMeasurableContinuousFrameWithBounds 𝕜 u μ A B) (ν : Measure Y) [SigmaFinite ν] :
@@ -812,25 +854,30 @@ def IsMeasurableContinuousBesselWithBound.extendedSynthesisCLM (hu :
     IsMeasurableContinuousBesselWithBound 𝕜 u μ B)
     (ν : Measure Y) [SigmaFinite ν] : Lp 𝕜 2 (μ.prod ν) →L[𝕜] Lp H 2 ν :=
   (hu.extendedAnalysisCLM ν).adjoint
+
 theorem IsMeasurableContinuousBesselWithBound.extendedSynthesisCLM_def
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] :
     hu.extendedSynthesisCLM ν = (hu.extendedAnalysisCLM ν).adjoint := by rfl
+
 theorem IsMeasurableContinuousBesselWithBound.adjoint_inner_extendedAnalysisCLM
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν]
     (g : Lp 𝕜 2 (μ.prod ν)) (v : Lp H 2 ν) :
     ⟪hu.extendedSynthesisCLM ν g, v⟫_𝕜 = ⟪g, hu.extendedAnalysisCLM ν v⟫_𝕜 :=
   (hu.extendedAnalysisCLM ν).adjoint_inner_left v g
+
 @[simp]
 theorem IsMeasurableContinuousBesselWithBound.adjoint_extendedSynthesisCLM
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] :
     (hu.extendedSynthesisCLM ν).adjoint = hu.extendedAnalysisCLM ν :=
   (hu.extendedAnalysisCLM ν).adjoint_adjoint
+
 /-- Operator norm bound `‖hu.extendedSynthesisCLM ν‖ ≤ √B`. -/
 theorem IsMeasurableContinuousBesselWithBound.norm_extendedSynthesisCLM_le
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] :
     ‖hu.extendedSynthesisCLM ν‖ ≤ √B := by
   rw [hu.extendedSynthesisCLM_def, LinearIsometryEquiv.norm_map]
   exact hu.norm_extendedAnalysisCLM_le ν
+
 /-- Weak integral characterization of `(T_u^{(Y, ν)})^*`. -/
 theorem IsMeasurableContinuousBesselWithBound.inner_extendedSynthesisCLM_left
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν]
@@ -840,6 +887,7 @@ theorem IsMeasurableContinuousBesselWithBound.inner_extendedSynthesisCLM_left
   rw [hu.extendedSynthesisCLM_def, ContinuousLinearMap.adjoint_inner_left, L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [hu.coeFn_extendedAnalysisCLM ν v] with p hp; rw [hp, RCLike.inner_apply']
+
 /-- Slice Bochner integral representation: `hu.extendedSynthesisCLM ν g` agrees `ν`-a.e. with
 `y ↦ ∫ x, g (x, y) • u x ∂μ` when the slice integrals exist and lie in `L²(ν)`. -/
 theorem IsMeasurableContinuousBesselWithBound.extendedSynthesisCLM_eq_integral [NormedSpace ℝ H]
@@ -867,9 +915,11 @@ def IsMeasurableContinuousBesselWithBound.extendedFrameCLM (hu :
     IsMeasurableContinuousBesselWithBound 𝕜 u μ B)
     (ν : Measure Y) [SigmaFinite ν] : Lp H 2 ν →L[𝕜] Lp H 2 ν :=
   (hu.extendedSynthesisCLM ν).comp (hu.extendedAnalysisCLM ν)
+
 theorem IsMeasurableContinuousBesselWithBound.extendedFrameCLM_def
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] :
     hu.extendedFrameCLM ν = (hu.extendedSynthesisCLM ν).comp (hu.extendedAnalysisCLM ν) := by rfl
+
 /-- Direct-integral (block-diagonal) factorization `S_u^{(Y, ν)} = hu.frameCLM.compLpL 2 ν`. -/
 theorem IsMeasurableContinuousBesselWithBound.extendedFrameCLM_eq_compLpL
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] :
@@ -890,6 +940,7 @@ theorem IsMeasurableContinuousBesselWithBound.extendedFrameCLM_eq_compLpL
   rw [hcomp, hu.inner_frameCLM_left, L2.inner_def]; refine integral_congr_ae ?_
   filter_upwards [hyv, hu.coeFn_analysisCLM (v y), hu.coeFn_analysisCLM (w y)]
     with x hxy hvx hwx; rw [hxy, hvx, hwx, RCLike.inner_apply']
+
 /-- Fiberwise almost-everywhere evaluation `⇑(S_u^{(Y, ν)} v) =ᵐ[ν] fun y ↦ S_u (v y)`. -/
 theorem IsMeasurableContinuousBesselWithBound.coeFn_extendedFrameCLM
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] (v : Lp H 2
@@ -897,21 +948,25 @@ theorem IsMeasurableContinuousBesselWithBound.coeFn_extendedFrameCLM
       :
     ⇑(hu.extendedFrameCLM ν v) =ᵐ[ν] fun y ↦ hu.frameCLM (v y) := by
   rw [hu.extendedFrameCLM_eq_compLpL]; exact hu.frameCLM.coeFn_compLpL v
+
 /-- Self-adjointness of `S_u^{(Y, ν)}`. -/
 theorem IsMeasurableContinuousBesselWithBound.isSelfAdjoint_extendedFrameCLM
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] :
     IsSelfAdjoint (hu.extendedFrameCLM ν) :=
   (ContinuousLinearMap.isPositive_adjoint_comp_self (hu.extendedAnalysisCLM ν)).isSelfAdjoint
+
 /-- Positivity of `S_u^{(Y, ν)}`. -/
 theorem IsMeasurableContinuousBesselWithBound.isPositive_extendedFrameCLM
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] :
     ContinuousLinearMap.IsPositive (hu.extendedFrameCLM ν) :=
   ContinuousLinearMap.isPositive_adjoint_comp_self (hu.extendedAnalysisCLM ν)
+
 /-- Operator norm bound `‖hu.extendedFrameCLM ν‖ ≤ B`. -/
 theorem IsMeasurableContinuousBesselWithBound.norm_extendedFrameCLM_le
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] :
     ‖hu.extendedFrameCLM ν‖ ≤ B := by
   rw [hu.extendedFrameCLM_eq_compLpL]; exact hu.frameCLM.norm_compLpL_le.trans hu.norm_frameCLM_le
+
 /-- Real quadratic form identity for `S_u^{(Y, ν)}`. -/
 theorem IsMeasurableContinuousBesselWithBound.re_inner_extendedFrameCLM_self
     (hu : IsMeasurableContinuousBesselWithBound 𝕜 u μ B) (ν : Measure Y) [SigmaFinite ν] (v : Lp H 2
@@ -929,6 +984,7 @@ theorem IsMeasurableContinuousFrameWithBounds.isClosed_range_extendedAnalysisCLM
     IsClosed (Set.range (hf.isMeasurableContinuousBesselWithBound.extendedAnalysisCLM ν)) :=
   (hf.antilipschitz_extendedAnalysisCLM ν).isClosed_range
     (hf.isMeasurableContinuousBesselWithBound.extendedAnalysisCLM ν).uniformContinuous
+
 /-- Quadratic bounds `A * ‖v‖ ^ 2 ≤ RCLike.re ⟪S_u^{(Y, ν)} v, v⟫_𝕜 ≤ B * ‖v‖ ^ 2`. -/
 theorem IsMeasurableContinuousFrameWithBounds.re_inner_extendedFrameCLM_self_bounds
     (hf : IsMeasurableContinuousFrameWithBounds 𝕜 u μ A B) (ν : Measure Y) [SigmaFinite ν] (v : Lp H
@@ -950,16 +1006,19 @@ def IsMeasurableContinuousFrameWithBounds.extendedFrameEquiv (hf :
     rw [hf.isMeasurableContinuousBesselWithBound.norm_extendedAnalysisCLM_apply_sq,
       ← Lp.integral_norm_sq_eq_norm_sq]
     exact ((hf.isLpExtendedContinuousFrame ν).2.2.2 v).2.1
+
 @[simp] theorem IsMeasurableContinuousFrameWithBounds.coe_extendedFrameEquiv
     (hf : IsMeasurableContinuousFrameWithBounds 𝕜 u μ A B) (ν : Measure Y) [SigmaFinite ν] :
     (hf.extendedFrameEquiv ν : Lp H 2 ν →L[𝕜] Lp H 2 ν) =
       hf.isMeasurableContinuousBesselWithBound.extendedFrameCLM ν := by ext1 v; rfl
+
 @[simp] theorem IsMeasurableContinuousFrameWithBounds.extendedFrameEquiv_apply
     (hf : IsMeasurableContinuousFrameWithBounds 𝕜 u μ A B) (ν : Measure Y) [SigmaFinite ν] (v : Lp H
     2
       ν) :
     hf.extendedFrameEquiv ν v = hf.isMeasurableContinuousBesselWithBound.extendedFrameCLM ν v := by
       rfl
+
 /-- Direct-integral inverse
 `(hf.extendedFrameEquiv ν).symm = (hf.frameEquiv.symm : H →L[𝕜] H).compLpL 2 ν`. -/
 theorem IsMeasurableContinuousFrameWithBounds.extendedFrameEquiv_symm_eq_compLpL
@@ -975,6 +1034,7 @@ theorem IsMeasurableContinuousFrameWithBounds.extendedFrameEquiv_symm_eq_compLpL
     ((hf.frameEquiv.symm : H →L[𝕜] H).compLpL 2 ν v),
     (hf.frameEquiv.symm : H →L[𝕜] H).coeFn_compLpL v] with y hy1 hy2
   rw [hy1, hy2, ContinuousLinearEquiv.coe_coe, hf.frameCLM_frameEquiv_symm]
+
 /-- Surjectivity of `(T_u^{(Y, ν)})^*` for a continuous `(A, B)`-frame. -/
 theorem IsMeasurableContinuousFrameWithBounds.surjective_extendedSynthesisCLM
     (hf : IsMeasurableContinuousFrameWithBounds 𝕜 u μ A B) (ν : Measure Y) [SigmaFinite ν] :
@@ -999,6 +1059,7 @@ extended `(3 / 2, 3 / 2)`-Hilbert frame on `lp (fun _ : Fin 2 ↦ EuclideanSpace
 theorem isExtendedHilbertFrame_mercedesBenzFrame_finTwo :
     IsExtendedHilbertFrame ℂ mercedesBenzFrame (Fin 2) (3 / 2) (3 / 2) :=
   (isTightFrame_iff.mp isTightFrame_mercedesBenzFrame).isExtendedHilbertFrame (Fin 2)
+
 /-- On `lp (fun _ : Fin 2 ↦ EuclideanSpace ℂ (Fin 2)) 2`, the extended frame operator of
 `mercedesBenzFrame` acts by scalar multiplication `(3 / 2) • v`. -/
 theorem extendedFrameCLM_mercedesBenzFrame_finTwo_apply
@@ -1027,6 +1088,7 @@ theorem extendedFrameCLM_mercedesBenzFrame_finTwo_apply
       rw [inner_sub_left, inner_smul_left, hf.isBesselFamily.inner_frameCLM_self, heq,
         inner_self_eq_norm_sq_to_K, Complex.conj_ofReal]; push_cast; ring
   ext j k; rw [hf.isBesselFamily.extendedFrameCLM_apply_apply, htight_op]; simp
+
 /-- The trigonometric continuous Parseval frame `continuousParsevalUnit` on `[0, 1]` induces an
 `Lp`-extended `(1, 1)`-continuous frame on `Lp ... (volume.restrict (Set.Icc (0 : ℝ) 1))`. -/
 theorem isLpExtendedContinuousFrame_continuousParsevalUnit_unitInterval :
@@ -1035,6 +1097,7 @@ theorem isLpExtendedContinuousFrame_continuousParsevalUnit_unitInterval :
   (isMeasurableContinuousParsevalFrame_iff.mp
     Examples.isMeasurableContinuousParsevalFrame_continuousParsevalUnit
       |>.isLpExtendedContinuousFrame _)
+
 /-- On `Lp (EuclideanSpace ℂ (Fin 2)) 2 (volume.restrict (Set.Icc (0 : ℝ) 1))`, the extended
 continuous frame operator of `continuousParsevalUnit` equals the identity operator. -/
 theorem extendedFrameCLM_continuousParsevalUnit_unitInterval :

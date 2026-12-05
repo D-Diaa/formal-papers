@@ -218,33 +218,44 @@ variable {D_Z : Type u₁} [Category.{v₁} D_Z] [Preadditive D_Z] [HasZeroObjec
 
 /-- The adjunction $i^* \dashv i_*$ in a recollement is triangulated. -/
 instance instIsTriangulatedAdjIStarILowerStar : R.adjIStarILowerStar.IsTriangulated where
+
 /-- The adjunction $i_* \dashv i^!$ in a recollement is triangulated. -/
 instance instIsTriangulatedAdjILowerStarIShriek : R.adjILowerStarIShriek.IsTriangulated where
+
 /-- The adjunction $j_! \dashv j^*$ in a recollement is triangulated. -/
 instance instIsTriangulatedAdjJShriekJStar : R.adjJShriekJStar.IsTriangulated where
+
 /-- The adjunction $j^* \dashv j_*$ in a recollement is triangulated. -/
 instance instIsTriangulatedAdjJStarJLowerStar : R.adjJStarJLowerStar.IsTriangulated where
+
 /-- Full faithfulness of $i_*$ makes the counit $i^* i_* \to \mathrm{id}$ an isomorphism. -/
 instance instIsIsoCounitAdjIStarILowerStar : IsIso R.adjIStarILowerStar.counit :=
   Adjunction.counit_isIso_of_R_fully_faithful R.adjIStarILowerStar
+
 /-- Full faithfulness of $i_*$ makes each component $i^* i_* A \to A$ an isomorphism. -/
 instance instIsIsoCounitAppAdjIStarILowerStar (A : D_Z) :
     IsIso (R.adjIStarILowerStar.counit.app A) := inferInstance
+
 /-- Full faithfulness of $i_*$ makes the unit $\mathrm{id} \to i^! i_*$ an isomorphism. -/
 instance instIsIsoUnitAdjILowerStarIShriek : IsIso R.adjILowerStarIShriek.unit :=
   Adjunction.unit_isIso_of_L_fully_faithful R.adjILowerStarIShriek
+
 /-- Full faithfulness of $i_*$ makes each component $A \to i^! i_* A$ an isomorphism. -/
 instance instIsIsoUnitAppAdjILowerStarIShriek (A : D_Z) :
     IsIso (R.adjILowerStarIShriek.unit.app A) := inferInstance
+
 /-- Full faithfulness of $j_!$ makes the unit $\mathrm{id} \to j^* j_!$ an isomorphism. -/
 instance instIsIsoUnitAdjJShriekJStar : IsIso R.adjJShriekJStar.unit :=
   Adjunction.unit_isIso_of_L_fully_faithful R.adjJShriekJStar
+
 /-- Full faithfulness of $j_!$ makes each component $B \to j^* j_! B$ an isomorphism. -/
 instance instIsIsoUnitAppAdjJShriekJStar (B : D_U) :
     IsIso (R.adjJShriekJStar.unit.app B) := inferInstance
+
 /-- Full faithfulness of $j_*$ makes the counit $j^* j_* \to \mathrm{id}$ an isomorphism. -/
 instance instIsIsoCounitAdjJStarJLowerStar : IsIso R.adjJStarJLowerStar.counit :=
   Adjunction.counit_isIso_of_R_fully_faithful R.adjJStarJLowerStar
+
 /-- Full faithfulness of $j_*$ makes each component $j^* j_* B \to B$ an isomorphism. -/
 instance instIsIsoCounitAppAdjJStarJLowerStar (B : D_U) :
     IsIso (R.adjJStarJLowerStar.counit.app B) := inferInstance
@@ -356,18 +367,22 @@ private lemma gluedLE_iLowerStar_obj (t_Z : TStructure D_Z) (t_U : TStructure D_
     (A : D_Z) (hA : t_Z.le n A) : R.gluedLE t_Z t_U n (R.iLowerStar.obj A) :=
   ⟨(t_U.le_iff_isLE _ _).mpr (t_U.isLE_of_isZero (R.isZero_jStar_iLowerStar A) n),
     (t_Z.le n).prop_of_iso (asIso (R.adjIStarILowerStar.counit.app A)).symm hA⟩
+
 private lemma gluedGE_iLowerStar_obj (t_Z : TStructure D_Z) (t_U : TStructure D_U) (n : ℤ)
     (A : D_Z) (hA : t_Z.ge n A) : R.gluedGE t_Z t_U n (R.iLowerStar.obj A) :=
   ⟨(t_U.ge_iff_isGE _ _).mpr (t_U.isGE_of_isZero (R.isZero_jStar_iLowerStar A) n),
     (t_Z.ge n).prop_of_iso (asIso (R.adjILowerStarIShriek.unit.app A)) hA⟩
+
 private lemma gluedLE_jShriek_obj (t_Z : TStructure D_Z) (t_U : TStructure D_U) (n : ℤ)
     (B : D_U) (hB : t_U.le n B) : R.gluedLE t_Z t_U n (R.jShriek.obj B) :=
   ⟨(t_U.le n).prop_of_iso (asIso (R.adjJShriekJStar.unit.app B)) hB,
     (t_Z.le_iff_isLE _ _).mpr (t_Z.isLE_of_isZero (R.isZero_iStar_jShriek B) n)⟩
+
 private lemma gluedGE_jLowerStar_obj (t_Z : TStructure D_Z) (t_U : TStructure D_U) (n : ℤ)
     (B : D_U) (hB : t_U.ge n B) : R.gluedGE t_Z t_U n (R.jLowerStar.obj B) :=
   ⟨(t_U.ge n).prop_of_iso (asIso (R.adjJStarJLowerStar.counit.app B)).symm hB,
     (t_Z.ge_iff_isGE _ _).mpr (t_Z.isGE_of_isZero (R.isZero_iShriek_jLowerStar B) n)⟩
+
 private lemma gluedLE_ext₂ (t_Z : TStructure D_Z) (t_U : TStructure D_U) (n : ℤ)
     (T : Triangle D_X) (hT : T ∈ distTriang D_X)
     (h₁ : R.gluedLE t_Z t_U n T.obj₁) (h₃ : R.gluedLE t_Z t_U n T.obj₃) :
@@ -378,6 +393,7 @@ private lemma gluedLE_ext₂ (t_Z : TStructure D_Z) (t_U : TStructure D_U) (n : 
     (t_Z.le_iff_isLE _ _).mpr
       (t_Z.isLE₂ _ (R.iStar.map_distinguished T hT) n
         ((t_Z.le_iff_isLE _ _).mp h₁.2) ((t_Z.le_iff_isLE _ _).mp h₃.2))⟩
+
 private lemma gluedGE_ext₂ (t_Z : TStructure D_Z) (t_U : TStructure D_U) (n : ℤ)
     (T : Triangle D_X) (hT : T ∈ distTriang D_X)
     (h₁ : R.gluedGE t_Z t_U n T.obj₁) (h₃ : R.gluedGE t_Z t_U n T.obj₃) :
@@ -388,6 +404,7 @@ private lemma gluedGE_ext₂ (t_Z : TStructure D_Z) (t_U : TStructure D_U) (n : 
     (t_Z.ge_iff_isGE _ _).mpr
       (t_Z.isGE₂ _ (R.iShriek.map_distinguished T hT) n
         ((t_Z.ge_iff_isGE _ _).mp h₁.2) ((t_Z.ge_iff_isGE _ _).mp h₃.2))⟩
+
 private lemma gluedLE_shift (t_Z : TStructure D_Z) (t_U : TStructure D_U)
     (n a n' : ℤ) (h : a + n' = n) (K : D_X) (hK : R.gluedLE t_Z t_U n K) :
     R.gluedLE t_Z t_U n' (K⟦a⟧) :=
@@ -395,6 +412,7 @@ private lemma gluedLE_shift (t_Z : TStructure D_Z) (t_U : TStructure D_U)
       (t_U.le_shift n a n' h _ hK.1),
     (t_Z.le n').prop_of_iso ((R.iStar.commShiftIso a).symm.app K)
       (t_Z.le_shift n a n' h _ hK.2)⟩
+
 private lemma gluedGE_shift (t_Z : TStructure D_Z) (t_U : TStructure D_U)
     (n a n' : ℤ) (h : a + n' = n) (K : D_X) (hK : R.gluedGE t_Z t_U n K) :
     R.gluedGE t_Z t_U n' (K⟦a⟧) :=
@@ -543,30 +561,39 @@ theorem isZero_of_forall_isGE_gluedTStructure
 /-- Closed pushforward $i_*$ is right $t$-exact relative to `t_Z` and the glued $t$-structure. -/
 instance instRightTExactILowerStar : R.iLowerStar.RightTExact t_Z (R.gluedTStructure t_Z t_U) :=
   Functor.RightTExact.mk _ _ _ fun A _ ↦ ⟨gluedLE_iLowerStar_obj R t_Z t_U 0 A (t_Z.le_of_isLE A 0)⟩
+
 /-- Closed pushforward $i_*$ is left $t$-exact relative to `t_Z` and the glued $t$-structure. -/
 instance instLeftTExactILowerStar : R.iLowerStar.LeftTExact t_Z (R.gluedTStructure t_Z t_U) :=
   Functor.LeftTExact.mk _ _ _ fun A _ ↦ ⟨gluedGE_iLowerStar_obj R t_Z t_U 0 A (t_Z.ge_of_isGE A 0)⟩
+
 /-- Closed pushforward $i_*$ is $t$-exact relative to `t_Z` and the glued $t$-structure. -/
 instance instTExactILowerStar : R.iLowerStar.TExact t_Z (R.gluedTStructure t_Z t_U) where
+
 /-- Open restriction $j^*$ is right $t$-exact relative to the glued $t$-structure and `t_U`. -/
 instance instRightTExactJStar : R.jStar.RightTExact (R.gluedTStructure t_Z t_U) t_U :=
   Functor.RightTExact.mk _ _ _ fun K hK ↦ ((R.isLE_gluedTStructure_iff t_Z t_U K 0).mp hK).1
+
 /-- Open restriction $j^*$ is left $t$-exact relative to the glued $t$-structure and `t_U`. -/
 instance instLeftTExactJStar : R.jStar.LeftTExact (R.gluedTStructure t_Z t_U) t_U :=
   Functor.LeftTExact.mk _ _ _ fun K hK ↦ ((R.isGE_gluedTStructure_iff t_Z t_U K 0).mp hK).1
+
 /-- Open restriction $j^*$ is $t$-exact relative to the glued $t$-structure and `t_U`. -/
 instance instTExactJStar : R.jStar.TExact (R.gluedTStructure t_Z t_U) t_U where
+
 /-- Open extension-by-zero $j_!$ is right $t$-exact relative to `t_U` and the glued
 $t$-structure. -/
 instance instRightTExactJShriek : R.jShriek.RightTExact t_U (R.gluedTStructure t_Z t_U) :=
   Functor.RightTExact.mk _ _ _ fun B _ ↦ ⟨gluedLE_jShriek_obj R t_Z t_U 0 B (t_U.le_of_isLE B 0)⟩
+
 /-- Closed pullback $i^*$ is right $t$-exact relative to the glued $t$-structure and `t_Z`. -/
 instance instRightTExactIStar : R.iStar.RightTExact (R.gluedTStructure t_Z t_U) t_Z :=
   Functor.RightTExact.mk _ _ _ fun K hK ↦ ((R.isLE_gluedTStructure_iff t_Z t_U K 0).mp hK).2
+
 /-- Open pushforward $j_*$ is left $t$-exact relative to `t_U` and the glued $t$-structure. -/
 instance instLeftTExactJLowerStar : R.jLowerStar.LeftTExact t_U (R.gluedTStructure t_Z t_U) :=
   Functor.LeftTExact.mk _ _ _ fun B _ ↦
     ⟨gluedGE_jLowerStar_obj R t_Z t_U 0 B (t_U.ge_of_isGE B 0)⟩
+
 /-- Closed exceptional pullback $i^!$ is left $t$-exact relative to the glued $t$-structure and
 `t_Z`. -/
 instance instLeftTExactIShriek : R.iShriek.LeftTExact (R.gluedTStructure t_Z t_U) t_Z :=

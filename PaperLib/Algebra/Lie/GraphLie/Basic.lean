@@ -331,37 +331,51 @@ variable {R V C : Type*} {D : Digraph V} {c : V → V → C}
 
 /-- Zero element of `GraphLie R D c`. -/
 instance [Zero R] : Zero (GraphLie R D c) := ⟨⟨0, 0⟩⟩
+
 /-- Inhabited instance for `GraphLie R D c`. -/
 instance [Zero R] : Inhabited (GraphLie R D c) := ⟨0⟩
+
 /-- Componentwise addition on `GraphLie R D c`. -/
 instance [AddZeroClass R] : Add (GraphLie R D c) :=
   ⟨fun x y ↦ ⟨x.vertexPart + y.vertexPart, x.labelPart + y.labelPart⟩⟩
+
 /-- Componentwise negation on `GraphLie R D c`. -/
 instance [SubNegZeroMonoid R] : Neg (GraphLie R D c) :=
   ⟨fun x ↦ ⟨-x.vertexPart, -x.labelPart⟩⟩
+
 /-- Componentwise subtraction on `GraphLie R D c`. -/
 instance [SubNegZeroMonoid R] : Sub (GraphLie R D c) :=
   ⟨fun x y ↦ ⟨x.vertexPart - y.vertexPart, x.labelPart - y.labelPart⟩⟩
+
 /-- Componentwise scalar multiplication on `GraphLie R D c`. -/
 instance {S : Type*} [Zero R] [SMulZeroClass S R] : SMul S (GraphLie R D c) :=
   ⟨fun s x ↦ ⟨s • x.vertexPart, s • x.labelPart⟩⟩
 
 @[simp, grind =] theorem zero_vertexPart [Zero R] : (0 : GraphLie R D c).vertexPart = 0 := rfl
+
 @[simp, grind =] theorem zero_labelPart [Zero R] : (0 : GraphLie R D c).labelPart = 0 := rfl
+
 @[simp, grind =] theorem add_vertexPart [AddZeroClass R] (x y : GraphLie R D c) :
     (x + y).vertexPart = x.vertexPart + y.vertexPart := rfl
+
 @[simp, grind =] theorem add_labelPart [AddZeroClass R] (x y : GraphLie R D c) :
     (x + y).labelPart = x.labelPart + y.labelPart := rfl
+
 @[simp, grind =] theorem neg_vertexPart [SubNegZeroMonoid R] (x : GraphLie R D c) :
     (-x).vertexPart = -x.vertexPart := rfl
+
 @[simp, grind =] theorem neg_labelPart [SubNegZeroMonoid R] (x : GraphLie R D c) :
     (-x).labelPart = -x.labelPart := rfl
+
 @[simp, grind =] theorem sub_vertexPart [SubNegZeroMonoid R] (x y : GraphLie R D c) :
     (x - y).vertexPart = x.vertexPart - y.vertexPart := rfl
+
 @[simp, grind =] theorem sub_labelPart [SubNegZeroMonoid R] (x y : GraphLie R D c) :
     (x - y).labelPart = x.labelPart - y.labelPart := rfl
+
 @[simp, grind =] theorem smul_vertexPart {S : Type*} [Zero R] [SMulZeroClass S R] (s : S)
     (x : GraphLie R D c) : (s • x).vertexPart = s • x.vertexPart := rfl
+
 @[simp, grind =] theorem smul_labelPart {S : Type*} [Zero R] [SMulZeroClass S R] (s : S)
     (x : GraphLie R D c) : (s • x).labelPart = s • x.labelPart := rfl
 
@@ -391,6 +405,7 @@ def equivProd [Ring R] (D : Digraph V) (c : V → V → C) :
 
 @[simp, grind =] theorem equivProd_apply [Ring R] (x : GraphLie R D c) :
     equivProd R D c x = (x.vertexPart, x.labelPart) := by rfl
+
 @[simp, grind =] theorem equivProd_symm_apply [Ring R] (p : (V →₀ R) × (C →₀ R)) :
     (equivProd R D c).symm p = ⟨p.1, p.2⟩ := by rfl
 
@@ -406,6 +421,7 @@ def labelProj (R : Type*) {V C : Type*} [Ring R] (D : Digraph V) (c : V → V �
 
 @[simp, grind =] theorem vertexProj_apply [Ring R] (x : GraphLie R D c) :
     vertexProj R D c x = x.vertexPart := by rfl
+
 @[simp, grind =] theorem labelProj_apply [Ring R] (x : GraphLie R D c) :
     labelProj R D c x = x.labelPart := by rfl
 
@@ -417,71 +433,96 @@ variable (R : Type*) {V C : Type*} (D : Digraph V) (c : V → V → C)
 
 /-- Canonical embedding of `x : V →₀ R` into the vertex stratum of `GraphLie R D c`. -/
 def vertex [Zero R] (x : V →₀ R) : GraphLie R D c := ⟨x, 0⟩
+
 /-- Canonical embedding of `z : C →₀ R` into the central label stratum of `GraphLie R D c`. -/
 def label [Zero R] (z : C →₀ R) : GraphLie R D c := ⟨0, z⟩
+
 /-- Vertex generator `e_v` associated with `v : V`. -/
 def genVertex [Zero R] [One R] (v : V) : GraphLie R D c := vertex R D c (Finsupp.single v 1)
+
 /-- Central label generator `z_k` associated with `k : C`. -/
 def genLabel [Zero R] [One R] (k : C) : GraphLie R D c := label R D c (Finsupp.single k 1)
 
 variable {R D c}
 
 theorem vertex_def [Zero R] (x : V →₀ R) : vertex R D c x = ⟨x, 0⟩ := by rfl
+
 theorem label_def [Zero R] (z : C →₀ R) : label R D c z = ⟨0, z⟩ := by rfl
+
 theorem genVertex_def [Zero R] [One R] (v : V) :
     genVertex R D c v = vertex R D c (Finsupp.single v 1) := by rfl
+
 theorem genLabel_def [Zero R] [One R] (k : C) :
     genLabel R D c k = label R D c (Finsupp.single k 1) := by rfl
 
 @[simp, grind =] theorem vertex_vertexPart [Zero R] (x : V →₀ R) :
     (vertex R D c x).vertexPart = x := by rfl
+
 @[simp, grind =] theorem vertex_labelPart [Zero R] (x : V →₀ R) :
     (vertex R D c x).labelPart = 0 := by rfl
+
 @[simp, grind =] theorem label_vertexPart [Zero R] (z : C →₀ R) :
     (label R D c z).vertexPart = 0 := by rfl
+
 @[simp, grind =] theorem label_labelPart [Zero R] (z : C →₀ R) :
     (label R D c z).labelPart = z := by rfl
+
 @[simp, grind =] theorem genVertex_vertexPart [Zero R] [One R] (v : V) :
     (genVertex R D c v).vertexPart = Finsupp.single v 1 := by rfl
+
 @[simp, grind =] theorem genVertex_labelPart [Zero R] [One R] (v : V) :
     (genVertex R D c v).labelPart = 0 := by rfl
+
 @[simp, grind =] theorem genLabel_vertexPart [Zero R] [One R] (k : C) :
     (genLabel R D c k).vertexPart = 0 := by rfl
+
 @[simp, grind =] theorem genLabel_labelPart [Zero R] [One R] (k : C) :
     (genLabel R D c k).labelPart = Finsupp.single k 1 := by rfl
 
 @[simp] theorem vertex_zero [Zero R] : vertex R D c 0 = 0 := by rfl
+
 @[simp] theorem vertex_add [AddZeroClass R] (x y : V →₀ R) :
     vertex R D c (x + y) = vertex R D c x + vertex R D c y := by ext <;> simp
+
 @[simp] theorem vertex_neg [SubNegZeroMonoid R] (x : V →₀ R) :
     vertex R D c (-x) = -vertex R D c x := by ext <;> simp
+
 @[simp] theorem vertex_sub [SubNegZeroMonoid R] (x y : V →₀ R) :
     vertex R D c (x - y) = vertex R D c x - vertex R D c y := by ext <;> simp
+
 @[simp] theorem vertex_smul {S : Type*} [Zero R] [SMulZeroClass S R] (s : S) (x : V →₀ R) :
     vertex R D c (s • x) = s • vertex R D c x := by ext <;> simp
 
 @[simp] theorem label_zero [Zero R] : label R D c 0 = 0 := by rfl
+
 @[simp] theorem label_add [AddZeroClass R] (z₁ z₂ : C →₀ R) :
     label R D c (z₁ + z₂) = label R D c z₁ + label R D c z₂ := by ext <;> simp
+
 @[simp] theorem label_neg [SubNegZeroMonoid R] (z : C →₀ R) :
     label R D c (-z) = -label R D c z := by ext <;> simp
+
 @[simp] theorem label_sub [SubNegZeroMonoid R] (z₁ z₂ : C →₀ R) :
     label R D c (z₁ - z₂) = label R D c z₁ - label R D c z₂ := by ext <;> simp
+
 @[simp] theorem label_smul {S : Type*} [Zero R] [SMulZeroClass S R] (s : S) (z : C →₀ R) :
     label R D c (s • z) = s • label R D c z := by ext <;> simp
 
 /-- `GraphLie.vertex` is injective. -/
 theorem vertex_injective [Zero R] : Function.Injective (vertex R D c) :=
   fun _ _ h ↦ congrArg vertexPart h
+
 /-- `GraphLie.label` is injective. -/
 theorem label_injective [Zero R] : Function.Injective (label R D c) :=
   fun _ _ h ↦ congrArg labelPart h
 
 @[simp] theorem vertex_inj [Zero R] {x y : V →₀ R} :
     vertex R D c x = vertex R D c y ↔ x = y := vertex_injective.eq_iff
+
 @[simp] theorem label_inj [Zero R] {z₁ z₂ : C →₀ R} :
     label R D c z₁ = label R D c z₂ ↔ z₁ = z₂ := label_injective.eq_iff
+
 @[simp] theorem vertex_eq_zero_iff [Zero R] {x : V →₀ R} : vertex R D c x = 0 ↔ x = 0 := vertex_inj
+
 @[simp] theorem label_eq_zero_iff [Zero R] {z : C →₀ R} : label R D c z = 0 ↔ z = 0 := label_inj
 
 @[simp, grind =] theorem vertex_single [Semiring R] (v : V) (r : R) :
@@ -524,6 +565,7 @@ def labelLinearMap [Ring R] : (C →₀ R) →ₗ[R] GraphLie R D c :=
 
 @[simp] theorem vertexLinearMap_apply [Ring R] (x : V →₀ R) :
     vertexLinearMap R D c x = vertex R D c x := by rfl
+
 @[simp] theorem labelLinearMap_apply [Ring R] (z : C →₀ R) :
     labelLinearMap R D c z = label R D c z := by rfl
 
@@ -649,10 +691,13 @@ variable {R D c}
 
 @[simp, grind =] theorem basis_inl [Ring R] (v : V) :
     basis R D c (Sum.inl v) = genVertex R D c v := prodEquiv_basis_inl (equivProd R D c) v
+
 @[simp, grind =] theorem basis_inr [Ring R] (k : C) :
     basis R D c (Sum.inr k) = genLabel R D c k := prodEquiv_basis_inr (equivProd R D c) k
+
 @[simp, grind =] theorem repr_inl [Ring R] (x : GraphLie R D c) (v : V) :
     (basis R D c).repr x (Sum.inl v) = x.vertexPart v := by rfl
+
 @[simp, grind =] theorem repr_inr [Ring R] (x : GraphLie R D c) (k : C) :
     (basis R D c).repr x (Sum.inr k) = x.labelPart k := by rfl
 
@@ -689,6 +734,7 @@ variable (R : Type*) {V C : Type*} [CommRing R] (D : Digraph V) (c : V → V →
 
 /-- First stratum `V₋₁ = ker labelProj` of `GraphLie R D c` (`labelPart = 0`). -/
 def stratumNegOne : Submodule R (GraphLie R D c) := LinearMap.ker (labelProj R D c)
+
 /-- Second stratum `V₋₂ = ker vertexProj` of `GraphLie R D c` (`vertexPart = 0`). -/
 def stratumNegTwo : Submodule R (GraphLie R D c) := LinearMap.ker (vertexProj R D c)
 
@@ -696,21 +742,26 @@ variable {R D c}
 
 @[simp, grind =] theorem mem_stratumNegOne_iff (x : GraphLie R D c) :
     x ∈ stratumNegOne R D c ↔ x.labelPart = 0 := by rfl
+
 @[simp, grind =] theorem mem_stratumNegTwo_iff (x : GraphLie R D c) :
     x ∈ stratumNegTwo R D c ↔ x.vertexPart = 0 := by rfl
 
 /-- Every vertex-supported element lies in `stratumNegOne R D c`. -/
 theorem vertex_mem_stratumNegOne (x : V →₀ R) : vertex R D c x ∈ stratumNegOne R D c := by
   simp
+
 /-- Every vertex generator lies in `stratumNegOne R D c`. -/
 theorem genVertex_mem_stratumNegOne (v : V) : genVertex R D c v ∈ stratumNegOne R D c := by
   simp
+
 /-- Every label-supported element lies in `stratumNegTwo R D c`. -/
 theorem label_mem_stratumNegTwo (z : C →₀ R) : label R D c z ∈ stratumNegTwo R D c := by
   simp
+
 /-- Every label generator lies in `stratumNegTwo R D c`. -/
 theorem genLabel_mem_stratumNegTwo (k : C) : genLabel R D c k ∈ stratumNegTwo R D c := by
   simp
+
 /-- Every Lie bracket in `GraphLie R D c` lies in the second stratum `stratumNegTwo R D c`. -/
 theorem lie_mem_stratumNegTwo (x y : GraphLie R D c) :
     ⁅x, y⁆ ∈ stratumNegTwo R D c := by simp
@@ -825,39 +876,53 @@ variable {R V C : Type*} {D : Digraph V} {w : V → V → R} {c : V → V → C}
 
 /-- Zero element of `WeightedGraphLie R D w c`. -/
 instance [Zero R] : Zero (WeightedGraphLie R D w c) := ⟨⟨0, 0⟩⟩
+
 /-- Inhabited instance for `WeightedGraphLie R D w c`. -/
 instance [Zero R] : Inhabited (WeightedGraphLie R D w c) := ⟨0⟩
+
 /-- Componentwise addition on `WeightedGraphLie R D w c`. -/
 instance [AddZeroClass R] : Add (WeightedGraphLie R D w c) :=
   ⟨fun x y ↦ ⟨x.vertexPart + y.vertexPart, x.labelPart + y.labelPart⟩⟩
+
 /-- Componentwise negation on `WeightedGraphLie R D w c`. -/
 instance [SubNegZeroMonoid R] : Neg (WeightedGraphLie R D w c) :=
   ⟨fun x ↦ ⟨-x.vertexPart, -x.labelPart⟩⟩
+
 /-- Componentwise subtraction on `WeightedGraphLie R D w c`. -/
 instance [SubNegZeroMonoid R] : Sub (WeightedGraphLie R D w c) :=
   ⟨fun x y ↦ ⟨x.vertexPart - y.vertexPart, x.labelPart - y.labelPart⟩⟩
+
 /-- Componentwise scalar multiplication on `WeightedGraphLie R D w c`. -/
 instance {S : Type*} [Zero R] [SMulZeroClass S R] : SMul S (WeightedGraphLie R D w c) :=
   ⟨fun s x ↦ ⟨s • x.vertexPart, s • x.labelPart⟩⟩
 
 @[simp, grind =] theorem zero_vertexPart [Zero R] :
     (0 : WeightedGraphLie R D w c).vertexPart = 0 := rfl
+
 @[simp, grind =] theorem zero_labelPart [Zero R] :
     (0 : WeightedGraphLie R D w c).labelPart = 0 := rfl
+
 @[simp, grind =] theorem add_vertexPart [AddZeroClass R] (x y : WeightedGraphLie R D w c) :
     (x + y).vertexPart = x.vertexPart + y.vertexPart := rfl
+
 @[simp, grind =] theorem add_labelPart [AddZeroClass R] (x y : WeightedGraphLie R D w c) :
     (x + y).labelPart = x.labelPart + y.labelPart := rfl
+
 @[simp, grind =] theorem neg_vertexPart [SubNegZeroMonoid R] (x : WeightedGraphLie R D w c) :
     (-x).vertexPart = -x.vertexPart := rfl
+
 @[simp, grind =] theorem neg_labelPart [SubNegZeroMonoid R] (x : WeightedGraphLie R D w c) :
     (-x).labelPart = -x.labelPart := rfl
+
 @[simp, grind =] theorem sub_vertexPart [SubNegZeroMonoid R] (x y : WeightedGraphLie R D w c) :
     (x - y).vertexPart = x.vertexPart - y.vertexPart := rfl
+
 @[simp, grind =] theorem sub_labelPart [SubNegZeroMonoid R] (x y : WeightedGraphLie R D w c) :
     (x - y).labelPart = x.labelPart - y.labelPart := rfl
+
 @[simp, grind =] theorem smul_vertexPart {S : Type*} [Zero R] [SMulZeroClass S R] (s : S)
     (x : WeightedGraphLie R D w c) : (s • x).vertexPart = s • x.vertexPart := rfl
+
 @[simp, grind =] theorem smul_labelPart {S : Type*} [Zero R] [SMulZeroClass S R] (s : S)
     (x : WeightedGraphLie R D w c) : (s • x).labelPart = s • x.labelPart := rfl
 
@@ -887,6 +952,7 @@ def equivProd [Ring R] (D : Digraph V) (w : V → V → R) (c : V → V → C) :
 
 @[simp, grind =] theorem equivProd_apply [Ring R] (x : WeightedGraphLie R D w c) :
     equivProd R D w c x = (x.vertexPart, x.labelPart) := by rfl
+
 @[simp, grind =] theorem equivProd_symm_apply [Ring R] (p : (V →₀ R) × (C →₀ R)) :
     (equivProd R D w c).symm p = ⟨p.1, p.2⟩ := by rfl
 
@@ -898,11 +964,14 @@ variable (R : Type*) {V C : Type*} (D : Digraph V) (w : V → V → R) (c : V �
 
 /-- Canonical embedding of `x : V →₀ R` into the vertex stratum of `WeightedGraphLie R D w c`. -/
 def vertex [Zero R] (x : V →₀ R) : WeightedGraphLie R D w c := ⟨x, 0⟩
+
 /-- Canonical embedding of `z : C →₀ R` into the label stratum of `WeightedGraphLie R D w c`. -/
 def label [Zero R] (z : C →₀ R) : WeightedGraphLie R D w c := ⟨0, z⟩
+
 /-- Vertex generator `e_v` associated with `v : V` in `WeightedGraphLie R D w c`. -/
 def genVertex [Zero R] [One R] (v : V) : WeightedGraphLie R D w c :=
   vertex R D w c (Finsupp.single v 1)
+
 /-- Central label generator `z_k` associated with `k : C` in `WeightedGraphLie R D w c`. -/
 def genLabel [Zero R] [One R] (k : C) : WeightedGraphLie R D w c :=
   label R D w c (Finsupp.single k 1)
@@ -910,35 +979,49 @@ def genLabel [Zero R] [One R] (k : C) : WeightedGraphLie R D w c :=
 variable {R D w c}
 
 theorem vertex_def [Zero R] (x : V →₀ R) : vertex R D w c x = ⟨x, 0⟩ := by rfl
+
 theorem label_def [Zero R] (z : C →₀ R) : label R D w c z = ⟨0, z⟩ := by rfl
+
 theorem genVertex_def [Zero R] [One R] (v : V) :
     genVertex R D w c v = vertex R D w c (Finsupp.single v 1) := by rfl
+
 theorem genLabel_def [Zero R] [One R] (k : C) :
     genLabel R D w c k = label R D w c (Finsupp.single k 1) := by rfl
 
 @[simp, grind =] theorem vertex_vertexPart [Zero R] (x : V →₀ R) :
     (vertex R D w c x).vertexPart = x := by rfl
+
 @[simp, grind =] theorem vertex_labelPart [Zero R] (x : V →₀ R) :
     (vertex R D w c x).labelPart = 0 := by rfl
+
 @[simp, grind =] theorem label_vertexPart [Zero R] (z : C →₀ R) :
     (label R D w c z).vertexPart = 0 := by rfl
+
 @[simp, grind =] theorem label_labelPart [Zero R] (z : C →₀ R) :
     (label R D w c z).labelPart = z := by rfl
+
 @[simp, grind =] theorem genVertex_vertexPart [Zero R] [One R] (v : V) :
     (genVertex R D w c v).vertexPart = Finsupp.single v 1 := by rfl
+
 @[simp, grind =] theorem genVertex_labelPart [Zero R] [One R] (v : V) :
     (genVertex R D w c v).labelPart = 0 := by rfl
+
 @[simp, grind =] theorem genLabel_vertexPart [Zero R] [One R] (k : C) :
     (genLabel R D w c k).vertexPart = 0 := by rfl
+
 @[simp, grind =] theorem genLabel_labelPart [Zero R] [One R] (k : C) :
     (genLabel R D w c k).labelPart = Finsupp.single k 1 := by rfl
 
 @[simp] theorem vertex_zero [Zero R] : vertex R D w c 0 = 0 := by rfl
+
 @[simp] theorem label_zero [Zero R] : label R D w c 0 = 0 := by rfl
+
 @[simp] theorem label_neg [SubNegZeroMonoid R] (z : C →₀ R) :
     label R D w c (-z) = -label R D w c z := by ext <;> simp
+
 @[simp] theorem label_smul {S : Type*} [Zero R] [SMulZeroClass S R] (s : S) (z : C →₀ R) :
     label R D w c (s • z) = s • label R D w c z := by ext <;> simp
+
 @[simp, grind =] theorem label_single [Semiring R] (k : C) (r : R) :
     label R D w c (Finsupp.single k r) = r • genLabel R D w c k := by
   rw [genLabel_def, ← label_smul, Finsupp.smul_single, smul_eq_mul, mul_one]
@@ -1064,10 +1147,13 @@ variable {R D w c}
 
 @[simp, grind =] theorem basis_inl [Ring R] (v : V) :
     basis R D w c (Sum.inl v) = genVertex R D w c v := prodEquiv_basis_inl (equivProd R D w c) v
+
 @[simp, grind =] theorem basis_inr [Ring R] (k : C) :
     basis R D w c (Sum.inr k) = genLabel R D w c k := prodEquiv_basis_inr (equivProd R D w c) k
+
 @[simp, grind =] theorem repr_inl [Ring R] (x : WeightedGraphLie R D w c) (v : V) :
     (basis R D w c).repr x (Sum.inl v) = x.vertexPart v := by rfl
+
 @[simp, grind =] theorem repr_inr [Ring R] (x : WeightedGraphLie R D w c) (k : C) :
     (basis R D w c).repr x (Sum.inr k) = x.labelPart k := by rfl
 
@@ -1111,22 +1197,29 @@ variable {R V C : Type*} [CommRing R] {D : Digraph V} {c : V → V → C}
 @[simp, grind =] theorem weightedGraphLieOneEquiv_vertexPart
     (x : WeightedGraphLie R D (fun _ _ ↦ (1 : R)) c) :
     (weightedGraphLieOneEquiv R D c x).vertexPart = x.vertexPart := by rfl
+
 @[simp, grind =] theorem weightedGraphLieOneEquiv_labelPart
     (x : WeightedGraphLie R D (fun _ _ ↦ (1 : R)) c) :
     (weightedGraphLieOneEquiv R D c x).labelPart = x.labelPart := by rfl
+
 @[simp, grind =] theorem weightedGraphLieOneEquiv_symm_vertexPart (x : GraphLie R D c) :
     ((weightedGraphLieOneEquiv R D c).symm x).vertexPart = x.vertexPart := by rfl
+
 @[simp, grind =] theorem weightedGraphLieOneEquiv_symm_labelPart (x : GraphLie R D c) :
     ((weightedGraphLieOneEquiv R D c).symm x).labelPart = x.labelPart := by rfl
+
 @[simp] theorem weightedGraphLieOneEquiv_genVertex (v : V) :
     weightedGraphLieOneEquiv R D c (WeightedGraphLie.genVertex R D (fun _ _ ↦ (1 : R)) c v) =
       GraphLie.genVertex R D c v := by rfl
+
 @[simp] theorem weightedGraphLieOneEquiv_genLabel (k : C) :
     weightedGraphLieOneEquiv R D c (WeightedGraphLie.genLabel R D (fun _ _ ↦ (1 : R)) c k) =
       GraphLie.genLabel R D c k := by rfl
+
 @[simp] theorem weightedGraphLieOneEquiv_symm_genVertex (v : V) :
     (weightedGraphLieOneEquiv R D c).symm (GraphLie.genVertex R D c v) =
       WeightedGraphLie.genVertex R D (fun _ _ ↦ (1 : R)) c v := by rfl
+
 @[simp] theorem weightedGraphLieOneEquiv_symm_genLabel (k : C) :
     (weightedGraphLieOneEquiv R D c).symm (GraphLie.genLabel R D c k) =
       WeightedGraphLie.genLabel R D (fun _ _ ↦ (1 : R)) c k := by rfl

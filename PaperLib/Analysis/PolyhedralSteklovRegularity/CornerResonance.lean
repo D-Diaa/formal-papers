@@ -469,6 +469,7 @@ noncomputable def resonantInhomogeneousSectorMode (m : ℕ) (ω cMinus cPlus : �
   -(cMinus / cornerNeumannExponent m ω) *
       polarHarmonicMode (cornerNeumannExponent m ω) (((m : ℝ) - 1) * Real.pi / 2) p -
     ((cMinus + (-1 : ℝ) ^ m * cPlus) / ((m : ℝ) * Real.pi)) * shiftedLogHarmonicMode m ω p
+
 /-- Definitional formula for `resonantInhomogeneousSectorMode` as a function on
 $\mathbb{R} \times \mathbb{R}$. -/
 lemma resonantInhomogeneousSectorMode_def (m : ℕ) (ω cMinus cPlus : ℝ) :

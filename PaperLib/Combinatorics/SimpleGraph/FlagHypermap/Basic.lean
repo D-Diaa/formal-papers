@@ -224,89 +224,135 @@ variable {X : Type u} (H : FlagHypermap X)
 
 @[simp, grind =] theorem tau0_apply_tau0 (x : X) : H.tau0 (H.tau0 x) = x :=
   H.isPerfectMatching_tau0.apply_apply x
+
 @[simp, grind =] theorem tau1_apply_tau1 (x : X) : H.tau1 (H.tau1 x) = x :=
   H.isPerfectMatching_tau1.apply_apply x
+
 @[simp, grind =] theorem tau2_apply_tau2 (x : X) : H.tau2 (H.tau2 x) = x :=
   H.isPerfectMatching_tau2.apply_apply x
+
 theorem involutive_tau0 : Function.Involutive H.tau0 := H.isPerfectMatching_tau0.involutive
+
 theorem involutive_tau1 : Function.Involutive H.tau1 := H.isPerfectMatching_tau1.involutive
+
 theorem involutive_tau2 : Function.Involutive H.tau2 := H.isPerfectMatching_tau2.involutive
+
 @[simp] theorem tau0_ne (x : X) : H.tau0 x ≠ x := H.isPerfectMatching_tau0.apply_ne x
+
 @[simp] theorem tau1_ne (x : X) : H.tau1 x ≠ x := H.isPerfectMatching_tau1.apply_ne x
+
 @[simp] theorem tau2_ne (x : X) : H.tau2 x ≠ x := H.isPerfectMatching_tau2.apply_ne x
+
 @[simp, grind =] theorem tau0_mul_tau0 : H.tau0 * H.tau0 = 1 := Equiv.ext H.tau0_apply_tau0
+
 @[simp, grind =] theorem tau1_mul_tau1 : H.tau1 * H.tau1 = 1 := Equiv.ext H.tau1_apply_tau1
+
 @[simp, grind =] theorem tau2_mul_tau2 : H.tau2 * H.tau2 = 1 := Equiv.ext H.tau2_apply_tau2
+
 @[simp, grind =] theorem tau0_inv : H.tau0⁻¹ = H.tau0 := inv_eq_iff_mul_eq_one.mpr H.tau0_mul_tau0
+
 @[simp, grind =] theorem tau1_inv : H.tau1⁻¹ = H.tau1 := inv_eq_iff_mul_eq_one.mpr H.tau1_mul_tau1
+
 @[simp, grind =] theorem tau2_inv : H.tau2⁻¹ = H.tau2 := inv_eq_iff_mul_eq_one.mpr H.tau2_mul_tau2
+
 @[simp, grind =] theorem tau0_symm : H.tau0.symm = H.tau0 := by ext x; simp [Equiv.symm_apply_eq]
+
 @[simp, grind =] theorem tau1_symm : H.tau1.symm = H.tau1 := by ext x; simp [Equiv.symm_apply_eq]
+
 @[simp, grind =] theorem tau2_symm : H.tau2.symm = H.tau2 := by ext x; simp [Equiv.symm_apply_eq]
 
 /-! ### Subgroups, cell quotients, edge quotients, and connectedness -/
 
 /-- The vertex-stabilizing subgroup `⟨tau1, tau2⟩` of `Equiv.Perm X`. -/
 @[expose] def vertexGroup : Subgroup (Equiv.Perm X) := Subgroup.closure {H.tau1, H.tau2}
+
 theorem vertexGroup_def : H.vertexGroup = Subgroup.closure {H.tau1, H.tau2} := (rfl)
+
 /-- The hyperedge-stabilizing subgroup `⟨tau0, tau2⟩` of `Equiv.Perm X`. -/
 @[expose] def edgeGroup : Subgroup (Equiv.Perm X) := Subgroup.closure {H.tau0, H.tau2}
+
 theorem edgeGroup_def : H.edgeGroup = Subgroup.closure {H.tau0, H.tau2} := (rfl)
+
 /-- The face-stabilizing subgroup `⟨tau0, tau1⟩` of `Equiv.Perm X`. -/
 @[expose] def faceGroup : Subgroup (Equiv.Perm X) := Subgroup.closure {H.tau0, H.tau1}
+
 theorem faceGroup_def : H.faceGroup = Subgroup.closure {H.tau0, H.tau1} := (rfl)
+
 /-- The full monodromy group `⟨tau0, tau1, tau2⟩` acting on flags. -/
 def monodromyGroup : Subgroup (Equiv.Perm X) := Subgroup.closure {H.tau0, H.tau1, H.tau2}
+
 theorem monodromyGroup_def : H.monodromyGroup = Subgroup.closure {H.tau0, H.tau1, H.tau2} := (rfl)
+
 @[simp] theorem tau1_mem_vertexGroup : H.tau1 ∈ H.vertexGroup := Subgroup.subset_closure (by simp)
+
 @[simp] theorem tau2_mem_vertexGroup : H.tau2 ∈ H.vertexGroup := Subgroup.subset_closure (by simp)
+
 @[simp] theorem tau0_mem_edgeGroup : H.tau0 ∈ H.edgeGroup := Subgroup.subset_closure (by simp)
+
 @[simp] theorem tau2_mem_edgeGroup : H.tau2 ∈ H.edgeGroup := Subgroup.subset_closure (by simp)
+
 @[simp] theorem tau0_mem_faceGroup : H.tau0 ∈ H.faceGroup := Subgroup.subset_closure (by simp)
+
 @[simp] theorem tau1_mem_faceGroup : H.tau1 ∈ H.faceGroup := Subgroup.subset_closure (by simp)
+
 @[simp] theorem tau0_mem_monodromyGroup : H.tau0 ∈ H.monodromyGroup :=
   Subgroup.subset_closure (by simp)
+
 @[simp] theorem tau1_mem_monodromyGroup : H.tau1 ∈ H.monodromyGroup :=
   Subgroup.subset_closure (by simp)
+
 @[simp] theorem tau2_mem_monodromyGroup : H.tau2 ∈ H.monodromyGroup :=
   Subgroup.subset_closure (by simp)
 
 /-- A vertex of a flag hypermap is a `⟨tau1, tau2⟩`-orbit on flags. -/
 @[expose] def Vertex : Type u := _root_.MulAction.orbitRel.Quotient H.vertexGroup X
+
 /-- A hyperedge of a flag hypermap is a `⟨tau0, tau2⟩`-orbit on flags. -/
 @[expose] def Hyperedge : Type u := _root_.MulAction.orbitRel.Quotient H.edgeGroup X
+
 /-- A face of a flag hypermap is a `⟨tau0, tau1⟩`-orbit on flags. -/
 @[expose] def Face : Type u := _root_.MulAction.orbitRel.Quotient H.faceGroup X
 
 /-- Computable finiteness of `H.Vertex`. -/
 instance instFintypeVertex [Fintype X] [DecidableEq X] : Fintype H.Vertex :=
   @Quotient.fintype _ _ _ (decidableRelOrbitRelClosurePair H.involutive_tau1 H.involutive_tau2)
+
 /-- Computable decidable equality on `H.Vertex`. -/
 instance instDecidableEqVertex [Fintype X] [DecidableEq X] : DecidableEq H.Vertex :=
   @Quotient.decidableEq _ _ (decidableRelOrbitRelClosurePair H.involutive_tau1 H.involutive_tau2)
+
 /-- Computable finiteness of `H.Hyperedge`. -/
 instance instFintypeHyperedge [Fintype X] [DecidableEq X] : Fintype H.Hyperedge :=
   @Quotient.fintype _ _ _ (decidableRelOrbitRelClosurePair H.involutive_tau0 H.involutive_tau2)
+
 /-- Computable decidable equality on `H.Hyperedge`. -/
 instance instDecidableEqHyperedge [Fintype X] [DecidableEq X] : DecidableEq H.Hyperedge :=
   @Quotient.decidableEq _ _ (decidableRelOrbitRelClosurePair H.involutive_tau0 H.involutive_tau2)
+
 /-- Computable finiteness of `H.Face`. -/
 instance instFintypeFace [Fintype X] [DecidableEq X] : Fintype H.Face :=
   @Quotient.fintype _ _ _ (decidableRelOrbitRelClosurePair H.involutive_tau0 H.involutive_tau1)
+
 /-- Computable decidable equality on `H.Face`. -/
 instance instDecidableEqFace [Fintype X] [DecidableEq X] : DecidableEq H.Face :=
   @Quotient.decidableEq _ _ (decidableRelOrbitRelClosurePair H.involutive_tau0 H.involutive_tau1)
 
 /-- The vertex incident to a flag `x`. -/
 @[expose] def vertexOf (x : X) : H.Vertex := Quotient.mk'' x
+
 theorem vertexOf_def (x : X) : H.vertexOf x = Quotient.mk'' x := (rfl)
+
 theorem vertexOf_surjective : Function.Surjective H.vertexOf := Quotient.mk''_surjective
+
 @[simp, grind =] theorem vertexOf_tau1 (x : X) : H.vertexOf (H.tau1 x) = H.vertexOf x :=
   Quotient.sound' ⟨⟨H.tau1, H.tau1_mem_vertexGroup⟩, rfl⟩
+
 @[simp, grind =] theorem vertexOf_tau2 (x : X) : H.vertexOf (H.tau2 x) = H.vertexOf x :=
   Quotient.sound' ⟨⟨H.tau2, H.tau2_mem_vertexGroup⟩, rfl⟩
+
 theorem vertexOf_eq_iff_orbitRel {x y : X} :
     H.vertexOf x = H.vertexOf y ↔ _root_.MulAction.orbitRel H.vertexGroup X x y := Quotient.eq''
+
 theorem vertexOf_eq_vertexOf_iff {x y : X} :
     H.vertexOf x = H.vertexOf y ↔
       (H.tau1 * H.tau2).SameCycle x y ∨ (H.tau1 * H.tau2).SameCycle (H.tau2 x) y :=
@@ -314,14 +360,20 @@ theorem vertexOf_eq_vertexOf_iff {x y : X} :
 
 /-- The hyperedge incident to a flag `x`. -/
 @[expose] def hyperedgeOf (x : X) : H.Hyperedge := Quotient.mk'' x
+
 theorem hyperedgeOf_def (x : X) : H.hyperedgeOf x = Quotient.mk'' x := (rfl)
+
 theorem hyperedgeOf_surjective : Function.Surjective H.hyperedgeOf := Quotient.mk''_surjective
+
 @[simp, grind =] theorem hyperedgeOf_tau0 (x : X) : H.hyperedgeOf (H.tau0 x) = H.hyperedgeOf x :=
   Quotient.sound' ⟨⟨H.tau0, H.tau0_mem_edgeGroup⟩, rfl⟩
+
 @[simp, grind =] theorem hyperedgeOf_tau2 (x : X) : H.hyperedgeOf (H.tau2 x) = H.hyperedgeOf x :=
   Quotient.sound' ⟨⟨H.tau2, H.tau2_mem_edgeGroup⟩, rfl⟩
+
 theorem hyperedgeOf_eq_iff_orbitRel {x y : X} :
     H.hyperedgeOf x = H.hyperedgeOf y ↔ _root_.MulAction.orbitRel H.edgeGroup X x y := Quotient.eq''
+
 theorem hyperedgeOf_eq_hyperedgeOf_iff {x y : X} :
     H.hyperedgeOf x = H.hyperedgeOf y ↔
       (H.tau0 * H.tau2).SameCycle x y ∨ (H.tau0 * H.tau2).SameCycle (H.tau2 x) y :=
@@ -330,14 +382,20 @@ theorem hyperedgeOf_eq_hyperedgeOf_iff {x y : X} :
 
 /-- The face incident to a flag `x`. -/
 @[expose] def faceOf (x : X) : H.Face := Quotient.mk'' x
+
 theorem faceOf_def (x : X) : H.faceOf x = Quotient.mk'' x := (rfl)
+
 theorem faceOf_surjective : Function.Surjective H.faceOf := Quotient.mk''_surjective
+
 @[simp, grind =] theorem faceOf_tau0 (x : X) : H.faceOf (H.tau0 x) = H.faceOf x :=
   Quotient.sound' ⟨⟨H.tau0, H.tau0_mem_faceGroup⟩, rfl⟩
+
 @[simp, grind =] theorem faceOf_tau1 (x : X) : H.faceOf (H.tau1 x) = H.faceOf x :=
   Quotient.sound' ⟨⟨H.tau1, H.tau1_mem_faceGroup⟩, rfl⟩
+
 theorem faceOf_eq_iff_orbitRel {x y : X} :
     H.faceOf x = H.faceOf y ↔ _root_.MulAction.orbitRel H.faceGroup X x y := Quotient.eq''
+
 theorem faceOf_eq_faceOf_iff {x y : X} :
     H.faceOf x = H.faceOf y ↔
       (H.tau0 * H.tau1).SameCycle x y ∨ (H.tau0 * H.tau1).SameCycle (H.tau1 x) y :=
@@ -345,8 +403,10 @@ theorem faceOf_eq_faceOf_iff {x y : X} :
 
 /-- A flag hypermap is connected when `monodromyGroup` acts pretransitively on flags. -/
 def IsConnected : Prop := _root_.MulAction.IsPretransitive H.monodromyGroup X
+
 theorem isConnected_def :
     H.IsConnected ↔ _root_.MulAction.IsPretransitive H.monodromyGroup X := Iff.rfl
+
 @[grind =]
 theorem isConnected_iff : H.IsConnected ↔ ∀ x y : X, ∃ g ∈ H.monodromyGroup, g x = y := by
   rw [H.isConnected_def]
@@ -356,56 +416,75 @@ theorem isConnected_iff : H.IsConnected ↔ ∀ x y : X, ∃ g ∈ H.monodromyGr
 
 /-- A `0`-edge (unordered `tau0`-pair `{x, tau0 x}`) of a flag hypermap. -/
 @[expose] def Tau0Edge : Type u := Quotient (Equiv.Perm.SameCycle.setoid H.tau0)
+
 /-- A `1`-edge (unordered `tau1`-pair `{x, tau1 x}`) of a flag hypermap. -/
 @[expose] def Tau1Edge : Type u := Quotient (Equiv.Perm.SameCycle.setoid H.tau1)
+
 /-- A `2`-edge (unordered `tau2`-pair `{x, tau2 x}`) of a flag hypermap. -/
 @[expose] def Tau2Edge : Type u := Quotient (Equiv.Perm.SameCycle.setoid H.tau2)
 
 /-- Computable finiteness of `H.Tau0Edge`. -/
 instance instFintypeTau0Edge [Fintype X] [DecidableEq X] : Fintype H.Tau0Edge :=
   @Quotient.fintype _ _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.tau0)))
+
 /-- Computable decidable equality on `H.Tau0Edge`. -/
 instance instDecidableEqTau0Edge [Fintype X] [DecidableEq X] : DecidableEq H.Tau0Edge :=
   @Quotient.decidableEq _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.tau0)))
+
 /-- Computable finiteness of `H.Tau1Edge`. -/
 instance instFintypeTau1Edge [Fintype X] [DecidableEq X] : Fintype H.Tau1Edge :=
   @Quotient.fintype _ _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.tau1)))
+
 /-- Computable decidable equality on `H.Tau1Edge`. -/
 instance instDecidableEqTau1Edge [Fintype X] [DecidableEq X] : DecidableEq H.Tau1Edge :=
   @Quotient.decidableEq _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.tau1)))
+
 /-- Computable finiteness of `H.Tau2Edge`. -/
 instance instFintypeTau2Edge [Fintype X] [DecidableEq X] : Fintype H.Tau2Edge :=
   @Quotient.fintype _ _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.tau2)))
+
 /-- Computable decidable equality on `H.Tau2Edge`. -/
 instance instDecidableEqTau2Edge [Fintype X] [DecidableEq X] : DecidableEq H.Tau2Edge :=
   @Quotient.decidableEq _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.tau2)))
 
 /-- The `0`-edge containing a flag `x`. -/
 @[expose] def tau0EdgeOf (x : X) : H.Tau0Edge := Quotient.mk (Equiv.Perm.SameCycle.setoid H.tau0) x
+
 theorem tau0EdgeOf_def (x : X) : H.tau0EdgeOf x = Quotient.mk _ x := (rfl)
+
 theorem tau0EdgeOf_surjective : Function.Surjective H.tau0EdgeOf := Quotient.mk_surjective
+
 @[simp, grind =] theorem tau0EdgeOf_tau0 (x : X) : H.tau0EdgeOf (H.tau0 x) = H.tau0EdgeOf x :=
   Quotient.sound (Equiv.Perm.sameCycle_apply_left.mpr (Equiv.Perm.SameCycle.refl H.tau0 x))
+
 theorem tau0EdgeOf_eq_tau0EdgeOf_iff {x y : X} :
     H.tau0EdgeOf x = H.tau0EdgeOf y ↔ x = y ∨ x = H.tau0 y :=
   Quotient.eq.trans (H.involutive_tau0.sameCycle_iff x y)
 
 /-- The `1`-edge containing a flag `x`. -/
 @[expose] def tau1EdgeOf (x : X) : H.Tau1Edge := Quotient.mk (Equiv.Perm.SameCycle.setoid H.tau1) x
+
 theorem tau1EdgeOf_def (x : X) : H.tau1EdgeOf x = Quotient.mk _ x := (rfl)
+
 theorem tau1EdgeOf_surjective : Function.Surjective H.tau1EdgeOf := Quotient.mk_surjective
+
 @[simp, grind =] theorem tau1EdgeOf_tau1 (x : X) : H.tau1EdgeOf (H.tau1 x) = H.tau1EdgeOf x :=
   Quotient.sound (Equiv.Perm.sameCycle_apply_left.mpr (Equiv.Perm.SameCycle.refl H.tau1 x))
+
 theorem tau1EdgeOf_eq_tau1EdgeOf_iff {x y : X} :
     H.tau1EdgeOf x = H.tau1EdgeOf y ↔ x = y ∨ x = H.tau1 y :=
   Quotient.eq.trans (H.involutive_tau1.sameCycle_iff x y)
 
 /-- The `2`-edge containing a flag `x`. -/
 @[expose] def tau2EdgeOf (x : X) : H.Tau2Edge := Quotient.mk (Equiv.Perm.SameCycle.setoid H.tau2) x
+
 theorem tau2EdgeOf_def (x : X) : H.tau2EdgeOf x = Quotient.mk _ x := (rfl)
+
 theorem tau2EdgeOf_surjective : Function.Surjective H.tau2EdgeOf := Quotient.mk_surjective
+
 @[simp, grind =] theorem tau2EdgeOf_tau2 (x : X) : H.tau2EdgeOf (H.tau2 x) = H.tau2EdgeOf x :=
   Quotient.sound (Equiv.Perm.sameCycle_apply_left.mpr (Equiv.Perm.SameCycle.refl H.tau2 x))
+
 theorem tau2EdgeOf_eq_tau2EdgeOf_iff {x y : X} :
     H.tau2EdgeOf x = H.tau2EdgeOf y ↔ x = y ∨ x = H.tau2 y :=
   Quotient.eq.trans (H.involutive_tau2.sameCycle_iff x y)
@@ -416,18 +495,21 @@ theorem two_mul_card_tau0Edge [Fintype X] [Fintype H.Tau0Edge] :
   rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card]
   change 2 * Nat.card (Quotient (Equiv.Perm.SameCycle.setoid H.tau0)) = Nat.card X
   rw [← orbitCount_def]; exact H.isPerfectMatching_tau0.two_mul_orbitCount
+
 /-- Twice the number of `1`-edges equals the number of flags. -/
 theorem two_mul_card_tau1Edge [Fintype X] [Fintype H.Tau1Edge] :
     2 * Fintype.card H.Tau1Edge = Fintype.card X := by
   rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card]
   change 2 * Nat.card (Quotient (Equiv.Perm.SameCycle.setoid H.tau1)) = Nat.card X
   rw [← orbitCount_def]; exact H.isPerfectMatching_tau1.two_mul_orbitCount
+
 /-- Twice the number of `2`-edges equals the number of flags. -/
 theorem two_mul_card_tau2Edge [Fintype X] [Fintype H.Tau2Edge] :
     2 * Fintype.card H.Tau2Edge = Fintype.card X := by
   rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card]
   change 2 * Nat.card (Quotient (Equiv.Perm.SameCycle.setoid H.tau2)) = Nat.card X
   rw [← orbitCount_def]; exact H.isPerfectMatching_tau2.two_mul_orbitCount
+
 /-- The number of flags of any finite flag hypermap is even. -/
 theorem even_card_flags [Fintype X] (H : FlagHypermap X) : Even (Fintype.card X) := by
   classical
@@ -446,6 +528,7 @@ private theorem sum_flagCount_of_def [Fintype X] {ι : Type*} [Fintype ι] (p : 
   · convert Finset.card_univ; ext x; simp
   · exact fun i _ j _ hij ↦ Finset.disjoint_left.mpr fun _ hi hj ↦
       hij ((Finset.mem_filter.mp hi).2.symm.trans (Finset.mem_filter.mp hj).2)
+
 private theorem even_filter_orbit [Fintype X] {f g : Equiv.Perm X} (hf : IsPerfectMatching f)
     {ι : Type*} (p : X → ι)
     (hp : ∀ x y, p y = p x ↔ _root_.MulAction.orbitRel (Subgroup.closure {f, g}) X x y)
@@ -459,6 +542,7 @@ private theorem even_filter_orbit [Fintype X] {f g : Equiv.Perm X} (hf : IsPerfe
         _root_.MulAction.orbitRel (Subgroup.closure {f, g}) X x y := by
     ext y; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hp x y
   rw [hfilt]; exact even_card_orbit_of_isPerfectMatching hf x
+
 private theorem valence_pos_of_surj [Fintype X] {ι : Type*} (p : X → ι)
     (hp_surj : Function.Surjective p) (fc val : ι → ℕ)
     (hfc : ∀ [DecidableEq ι] i, fc i = (Finset.univ.filter fun x : X ↦ p x = i).card)
@@ -468,6 +552,7 @@ private theorem valence_pos_of_surj [Fintype X] {ι : Type*} (p : X → ι)
   have hpos : 0 < fc (p x) := by
     rw [hfc (p x)]; exact Finset.card_pos.mpr ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩⟩
   have hmul := h2 (p x); omega
+
 private theorem sum_valence_eq_card_tau0Edge [Fintype X] {ι : Type*} [Fintype ι]
     [Fintype H.Tau0Edge] (val fc : ι → ℕ) (h2 : ∀ i, 2 * val i = fc i)
     (hsum : ∑ i : ι, fc i = Fintype.card X) : ∑ i : ι, val i = Fintype.card H.Tau0Edge := by
@@ -478,22 +563,28 @@ private theorem sum_valence_eq_card_tau0Edge [Fintype X] {ι : Type*} [Fintype �
 /-- The number of flags incident to a vertex `v`. -/
 noncomputable def vertexFlagCount [Fintype X] (v : H.Vertex) : ℕ := by
   classical exact (Finset.univ.filter fun x : X ↦ H.vertexOf x = v).card
+
 theorem vertexFlagCount_def [Fintype X] [DecidableEq H.Vertex] (v : H.Vertex) :
     H.vertexFlagCount v = (Finset.univ.filter fun x : X ↦ H.vertexOf x = v).card := by
   classical simp only [vertexFlagCount]; congr 1; ext x; simp
+
 /-- Every vertex contains an even number of flags. -/
 theorem even_vertexFlagCount [Fintype X] (v : H.Vertex) : Even (H.vertexFlagCount v) :=
   even_filter_orbit H.isPerfectMatching_tau1 H.vertexOf
     (fun _ _ ↦ H.vertexOf_eq_iff_orbitRel.trans ⟨Setoid.symm' _, Setoid.symm' _⟩)
     H.vertexOf_surjective H.vertexFlagCount H.vertexFlagCount_def v
+
 /-- The valence of a vertex `v`, defined as half the number of flags incident to `v`. -/
 noncomputable def vertexValence [Fintype X] (v : H.Vertex) : ℕ := H.vertexFlagCount v / 2
+
 theorem vertexValence_def [Fintype X] (v : H.Vertex) :
     H.vertexValence v = H.vertexFlagCount v / 2 := (rfl)
+
 /-- Twice the valence of a vertex equals its flag count. -/
 theorem two_mul_vertexValence [Fintype X] (v : H.Vertex) :
     2 * H.vertexValence v = H.vertexFlagCount v :=
   Nat.mul_div_cancel' (even_iff_two_dvd.mp (H.even_vertexFlagCount v))
+
 theorem vertexValence_vertexOf [Fintype X] (x : X) :
     H.vertexValence (H.vertexOf x) = Function.minimalPeriod (H.tau1 * H.tau2) x := by
   classical
@@ -504,95 +595,121 @@ theorem vertexValence_vertexOf [Fintype X] (x : X) :
     exact H.vertexOf_eq_iff_orbitRel.trans ⟨Setoid.symm' _, Setoid.symm' _⟩
   rw [hfilt, card_orbit_eq_two_mul_minimalPeriod H.isPerfectMatching_tau1
     H.isPerfectMatching_tau2 x] at h; omega
+
 /-- Every vertex has positive valence. -/
 theorem vertexValence_pos [Fintype X] (v : H.Vertex) : 0 < H.vertexValence v :=
   valence_pos_of_surj H.vertexOf H.vertexOf_surjective H.vertexFlagCount
     H.vertexValence H.vertexFlagCount_def H.two_mul_vertexValence v
+
 /-- The sum of vertex flag counts over all vertices equals the number of flags. -/
 theorem sum_vertexFlagCount [Fintype X] [Fintype H.Vertex] :
     ∑ v : H.Vertex, H.vertexFlagCount v = Fintype.card X :=
   sum_flagCount_of_def H.vertexOf H.vertexFlagCount H.vertexFlagCount_def
+
 /-- The sum of vertex valences equals the number of `0`-edges (`|X| / 2`). -/
 theorem sum_vertexValence [Fintype X] [Fintype H.Vertex] [Fintype H.Tau0Edge] :
     ∑ v : H.Vertex, H.vertexValence v = Fintype.card H.Tau0Edge :=
   H.sum_valence_eq_card_tau0Edge H.vertexValence H.vertexFlagCount
     H.two_mul_vertexValence H.sum_vertexFlagCount
+
 /-- The number of flags incident to a hyperedge `e`. -/
 noncomputable def hyperedgeFlagCount [Fintype X] (e : H.Hyperedge) : ℕ := by
   classical exact (Finset.univ.filter fun x : X ↦ H.hyperedgeOf x = e).card
+
 theorem hyperedgeFlagCount_def [Fintype X] [DecidableEq H.Hyperedge] (e : H.Hyperedge) :
     H.hyperedgeFlagCount e = (Finset.univ.filter fun x : X ↦ H.hyperedgeOf x = e).card := by
   classical simp only [hyperedgeFlagCount]; congr 1; ext x; simp
+
 /-- Every hyperedge contains an even number of flags. -/
 theorem even_hyperedgeFlagCount [Fintype X] (e : H.Hyperedge) : Even (H.hyperedgeFlagCount e) :=
   even_filter_orbit H.isPerfectMatching_tau0 H.hyperedgeOf
     (fun _ _ ↦ H.hyperedgeOf_eq_iff_orbitRel.trans ⟨Setoid.symm' _, Setoid.symm' _⟩)
     H.hyperedgeOf_surjective H.hyperedgeFlagCount H.hyperedgeFlagCount_def e
+
 /-- The valence of a hyperedge `e`, defined as half the number of flags incident to `e`. -/
 noncomputable def hyperedgeValence [Fintype X] (e : H.Hyperedge) : ℕ := H.hyperedgeFlagCount e / 2
+
 theorem hyperedgeValence_def [Fintype X] (e : H.Hyperedge) :
     H.hyperedgeValence e = H.hyperedgeFlagCount e / 2 := (rfl)
+
 /-- Twice the valence of a hyperedge equals its flag count. -/
 theorem two_mul_hyperedgeValence [Fintype X] (e : H.Hyperedge) :
     2 * H.hyperedgeValence e = H.hyperedgeFlagCount e :=
   Nat.mul_div_cancel' (even_iff_two_dvd.mp (H.even_hyperedgeFlagCount e))
+
 /-- Every hyperedge has positive valence. -/
 theorem hyperedgeValence_pos [Fintype X] (e : H.Hyperedge) : 0 < H.hyperedgeValence e :=
   valence_pos_of_surj H.hyperedgeOf H.hyperedgeOf_surjective H.hyperedgeFlagCount
     H.hyperedgeValence H.hyperedgeFlagCount_def H.two_mul_hyperedgeValence e
+
 /-- The sum of hyperedge flag counts over all hyperedges equals the number of flags. -/
 theorem sum_hyperedgeFlagCount [Fintype X] [Fintype H.Hyperedge] :
     ∑ e : H.Hyperedge, H.hyperedgeFlagCount e = Fintype.card X :=
   sum_flagCount_of_def H.hyperedgeOf H.hyperedgeFlagCount H.hyperedgeFlagCount_def
+
 /-- The sum of hyperedge valences equals the number of `0`-edges (`|X| / 2`). -/
 theorem sum_hyperedgeValence [Fintype X] [Fintype H.Hyperedge] [Fintype H.Tau0Edge] :
     ∑ e : H.Hyperedge, H.hyperedgeValence e = Fintype.card H.Tau0Edge :=
   H.sum_valence_eq_card_tau0Edge H.hyperedgeValence H.hyperedgeFlagCount
     H.two_mul_hyperedgeValence H.sum_hyperedgeFlagCount
+
 /-- The number of flags incident to a face `f`. -/
 noncomputable def faceFlagCount [Fintype X] (f : H.Face) : ℕ := by
   classical exact (Finset.univ.filter fun x : X ↦ H.faceOf x = f).card
+
 theorem faceFlagCount_def [Fintype X] [DecidableEq H.Face] (f : H.Face) :
     H.faceFlagCount f = (Finset.univ.filter fun x : X ↦ H.faceOf x = f).card := by
   classical simp only [faceFlagCount]; congr 1; ext x; simp
+
 /-- Every face contains an even number of flags. -/
 theorem even_faceFlagCount [Fintype X] (f : H.Face) : Even (H.faceFlagCount f) :=
   even_filter_orbit H.isPerfectMatching_tau0 H.faceOf
     (fun _ _ ↦ H.faceOf_eq_iff_orbitRel.trans ⟨Setoid.symm' _, Setoid.symm' _⟩)
     H.faceOf_surjective H.faceFlagCount H.faceFlagCount_def f
+
 /-- The valence of a face `f`, defined as half the number of flags incident to `f`. -/
 noncomputable def faceValence [Fintype X] (f : H.Face) : ℕ := H.faceFlagCount f / 2
+
 theorem faceValence_def [Fintype X] (f : H.Face) : H.faceValence f = H.faceFlagCount f / 2 := (rfl)
+
 /-- Twice the valence of a face equals its flag count. -/
 theorem two_mul_faceValence [Fintype X] (f : H.Face) : 2 * H.faceValence f = H.faceFlagCount f :=
   Nat.mul_div_cancel' (even_iff_two_dvd.mp (H.even_faceFlagCount f))
+
 /-- Every face has positive valence. -/
 theorem faceValence_pos [Fintype X] (f : H.Face) : 0 < H.faceValence f :=
   valence_pos_of_surj H.faceOf H.faceOf_surjective H.faceFlagCount H.faceValence
     H.faceFlagCount_def H.two_mul_faceValence f
+
 /-- The sum of face flag counts over all faces equals the number of flags. -/
 theorem sum_faceFlagCount [Fintype X] [Fintype H.Face] :
     ∑ f : H.Face, H.faceFlagCount f = Fintype.card X :=
   sum_flagCount_of_def H.faceOf H.faceFlagCount H.faceFlagCount_def
+
 /-- The sum of face valences equals the number of `0`-edges (`|X| / 2`). -/
 theorem sum_faceValence [Fintype X] [Fintype H.Face] [Fintype H.Tau0Edge] :
     ∑ f : H.Face, H.faceValence f = Fintype.card H.Tau0Edge :=
   H.sum_valence_eq_card_tau0Edge H.faceValence H.faceFlagCount H.two_mul_faceValence
     H.sum_faceFlagCount
+
 /-- A finite flag hypermap is **Eulerian** when every vertex has even valence. -/
 def IsEulerian [Fintype X] : Prop := ∀ v : H.Vertex, Even (H.vertexValence v)
+
 theorem isEulerian_def [Fintype X] :
     H.IsEulerian ↔ ∀ v : H.Vertex, Even (H.vertexValence v) := Iff.rfl
+
 /-- A finite flag hypermap is Eulerian iff every vertex contains a multiple of `4` flags. -/
 theorem isEulerian_iff_four_dvd_vertexFlagCount [Fintype X] :
     H.IsEulerian ↔ ∀ v : H.Vertex, 4 ∣ H.vertexFlagCount v := by
   rw [H.isEulerian_def]; refine forall_congr' fun v ↦ ?_
   rw [← H.two_mul_vertexValence v, even_iff_two_dvd]
   exact ⟨fun ⟨k, hk⟩ ↦ ⟨k, by omega⟩, fun ⟨k, hk⟩ ↦ ⟨k, by omega⟩⟩
+
 /-- The Euler characteristic `|V| + |E| + |F| - |Tau0Edge|` of a finite flag hypermap. -/
 noncomputable def eulerChar [Fintype X] : ℤ := by
   classical exact (Fintype.card H.Vertex : ℤ) + Fintype.card H.Hyperedge + Fintype.card H.Face -
     Fintype.card H.Tau0Edge
+
 theorem eulerChar_def [Fintype X] [Fintype H.Vertex] [Fintype H.Hyperedge] [Fintype H.Face]
     [Fintype H.Tau0Edge] :
     H.eulerChar = (Fintype.card H.Vertex : ℤ) + Fintype.card H.Hyperedge + Fintype.card H.Face -
@@ -625,16 +742,20 @@ def vertexAdjGraph : Graph H.Vertex H.Tau0Edge where
   left_mem_of_isLink _ _ _ _ := Set.mem_univ _
 
 @[simp] theorem vertexAdjGraph_vertexSet : V(H.vertexAdjGraph) = Set.univ := (rfl)
+
 @[simp] theorem vertexAdjGraph_edgeSet : E(H.vertexAdjGraph) = Set.univ := (rfl)
+
 /-- Unfolding characterization of `H.vertexAdjGraph.IsLink`. -/
 theorem vertexAdjGraph_isLink_iff (e : H.Tau0Edge) (u v : H.Vertex) :
     H.vertexAdjGraph.IsLink e u v ↔ ∃ x : X, H.tau0EdgeOf x = e ∧
       ((H.vertexOf x = u ∧ H.vertexOf (H.tau0 x) = v) ∨
         (H.vertexOf x = v ∧ H.vertexOf (H.tau0 x) = u)) := Iff.rfl
+
 /-- Every `0`-edge `H.tau0EdgeOf x` links `H.vertexOf x` and `H.vertexOf (H.tau0 x)`. -/
 @[simp] theorem vertexAdjGraph_isLink_tau0EdgeOf (x : X) :
     H.vertexAdjGraph.IsLink (H.tau0EdgeOf x) (H.vertexOf x) (H.vertexOf (H.tau0 x)) :=
   ⟨x, rfl, Or.inl ⟨rfl, rfl⟩⟩
+
 theorem vertexAdjGraph_isLink_tau0EdgeOf_iff (x : X) (u v : H.Vertex) :
     H.vertexAdjGraph.IsLink (H.tau0EdgeOf x) u v ↔
       (H.vertexOf x = u ∧ H.vertexOf (H.tau0 x) = v) ∨
@@ -643,7 +764,9 @@ theorem vertexAdjGraph_isLink_tau0EdgeOf_iff (x : X) (u v : H.Vertex) :
 
 /-- A flag hypermap is **bipartite** when its vertex-adjacency multigraph is bipartite. -/
 def IsBipartite : Prop := H.vertexAdjGraph.IsBipartite
+
 theorem isBipartite_def : H.IsBipartite ↔ H.vertexAdjGraph.IsBipartite := Iff.rfl
+
 /-- A flag hypermap is bipartite iff there is a vertex sign assignment reversing sign across every
 `tau0`-pair of flags. -/
 theorem isBipartite_iff_exists_sign :
@@ -666,6 +789,7 @@ theorem isBipartite_iff_exists_sign :
       · rcases Int.units_eq_one_or (χ (H.vertexOf (H.tau0 x))) with h1 | hm1
         · rw [h1] at hx; exact Or.inl ⟨h1, hx⟩
         · rw [hm1, neg_neg] at hx; exact Or.inr ⟨hm1, hx⟩
+
 /-- If some flag `x` and its `tau0`-partner share the same vertex, then `H` is not bipartite. -/
 theorem not_isBipartite_of_vertexOf_tau0_eq {x : X}
     (hx : H.vertexOf (H.tau0 x) = H.vertexOf x) : ¬H.IsBipartite := by
@@ -673,10 +797,12 @@ theorem not_isBipartite_of_vertexOf_tau0_eq {x : X}
   rcases Int.units_eq_one_or (χ (H.vertexOf x)) with h1 | hm1
   · rw [h1] at h; exact (by decide : (1 : ℤˣ) ≠ -1) h
   · rw [hm1, neg_neg] at h; exact (by decide : (-1 : ℤˣ) ≠ 1) h
+
 /-- A flag hypermap is **orientable** when its flag graph admits a sign assignment `ω : X → ℤˣ`
 reversing sign across every `tau0`, `tau1`, and `tau2` involution edge. -/
 def IsOrientable : Prop :=
   ∃ ω : X → ℤˣ, ∀ x : X, ω (H.tau0 x) = -ω x ∧ ω (H.tau1 x) = -ω x ∧ ω (H.tau2 x) = -ω x
+
 theorem isOrientable_def :
     H.IsOrientable ↔
       ∃ ω : X → ℤˣ, ∀ x : X, ω (H.tau0 x) = -ω x ∧ ω (H.tau1 x) = -ω x ∧ ω (H.tau2 x) = -ω x :=
@@ -706,13 +832,18 @@ variable {H₃ : FlagHypermap X₃} {H₄ : FlagHypermap X₄}
 instance : EquivLike (H₁.Iso H₂) X₁ X₂ where
   coe f := f.toFun; inv f := f.invFun; left_inv f := f.left_inv; right_inv f := f.right_inv
   coe_injective' f g h₁ _ := by cases f; cases g; congr; exact Equiv.coe_fn_injective h₁
+
 instance : CoeFun (H₁.Iso H₂) fun _ ↦ X₁ → X₂ where coe f := f
 
 /-- Two flag-hypermap isomorphisms with the same flag bijection are equal. -/
 @[ext] theorem ext {f g : H₁.Iso H₂} (h : ∀ x : X₁, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp] theorem coe_toEquiv (f : H₁.Iso H₂) : ⇑f.toEquiv = f := (rfl)
+
 @[simp] theorem map_tau0 (f : H₁.Iso H₂) (x : X₁) : f (H₁.tau0 x) = H₂.tau0 (f x) := f.map_tau0' x
+
 @[simp] theorem map_tau1 (f : H₁.Iso H₂) (x : X₁) : f (H₁.tau1 x) = H₂.tau1 (f x) := f.map_tau1' x
+
 @[simp] theorem map_tau2 (f : H₁.Iso H₂) (x : X₁) : f (H₁.tau2 x) = H₂.tau2 (f x) := f.map_tau2' x
 
 /-- The identity isomorphism of a flag hypermap. -/
@@ -737,29 +868,41 @@ instance : CoeFun (H₁.Iso H₂) fun _ ↦ X₁ → X₂ where coe f := f
   map_tau2' x := by simp only [Equiv.toFun_as_coe, Equiv.trans_apply, coe_toEquiv, map_tau2]
 
 @[simp] theorem coe_refl (H : FlagHypermap X₁) : ⇑(refl H) = id := (rfl)
+
 @[simp] theorem trans_apply (f : H₁.Iso H₂) (g : H₂.Iso H₃) (x : X₁) :
     (f.trans g) x = g (f x) := (rfl)
+
 @[simp] theorem symm_apply_apply (f : H₁.Iso H₂) (x : X₁) :
     f.symm (f x) = x := f.toEquiv.symm_apply_apply x
+
 @[simp] theorem apply_symm_apply (f : H₁.Iso H₂) (y : X₂) :
     f (f.symm y) = y := f.toEquiv.apply_symm_apply y
+
 @[simp] theorem symm_symm (f : H₁.Iso H₂) : f.symm.symm = f := by ext x; rfl
+
 @[simp] theorem refl_trans (f : H₁.Iso H₂) : (refl H₁).trans f = f := by ext x; rfl
+
 @[simp] theorem trans_refl (f : H₁.Iso H₂) : f.trans (refl H₂) = f := by ext x; rfl
+
 @[simp] theorem symm_trans_self (f : H₁.Iso H₂) : f.symm.trans f = refl H₂ := by ext y; simp
+
 @[simp] theorem trans_symm_self (f : H₁.Iso H₂) : f.trans f.symm = refl H₁ := by ext x; simp
+
 theorem trans_assoc (f : H₁.Iso H₂) (g : H₂.Iso H₃) (h : H₃.Iso H₄) :
     (f.trans g).trans h = f.trans (g.trans h) := by ext x; rfl
 
 @[simp] theorem permCongr_tau0 (f : H₁.Iso H₂) : f.toEquiv.permCongr H₁.tau0 = H₂.tau0 := by
   ext y; rw [Equiv.permCongr_apply, coe_toEquiv, f.map_tau0]
   exact congrArg H₂.tau0 (f.toEquiv.apply_symm_apply y)
+
 @[simp] theorem permCongr_tau1 (f : H₁.Iso H₂) : f.toEquiv.permCongr H₁.tau1 = H₂.tau1 := by
   ext y; rw [Equiv.permCongr_apply, coe_toEquiv, f.map_tau1]
   exact congrArg H₂.tau1 (f.toEquiv.apply_symm_apply y)
+
 @[simp] theorem permCongr_tau2 (f : H₁.Iso H₂) : f.toEquiv.permCongr H₁.tau2 = H₂.tau2 := by
   ext y; rw [Equiv.permCongr_apply, coe_toEquiv, f.map_tau2]
   exact congrArg H₂.tau2 (f.toEquiv.apply_symm_apply y)
+
 @[simp] theorem map_monodromyGroup (f : H₁.Iso H₂) :
     H₁.monodromyGroup.map f.toEquiv.permCongrHom = H₂.monodromyGroup := by
   rw [H₁.monodromyGroup_def, H₂.monodromyGroup_def, MonoidHom.map_closure]; simp
@@ -773,8 +916,10 @@ def monodromyGroupEquiv (f : H₁.Iso H₂) : H₁.monodromyGroup ≃* H₂.mono
 def vertexEquiv (f : H₁.Iso H₂) : H₁.Vertex ≃ H₂.Vertex :=
   Quotient.congr f.toEquiv fun x y ↦ orbitRel_closure_pair_permCongr f.toEquiv H₁.involutive_tau1
     H₁.involutive_tau2 H₂.involutive_tau1 H₂.involutive_tau2 f.permCongr_tau1 f.permCongr_tau2 x y
+
 @[simp] theorem vertexEquiv_vertexOf (f : H₁.Iso H₂) (x : X₁) :
     f.vertexEquiv (H₁.vertexOf x) = H₂.vertexOf (f x) := (rfl)
+
 @[simp] theorem vertexEquiv_symm_vertexOf (f : H₁.Iso H₂) (y : X₂) :
     f.vertexEquiv.symm (H₂.vertexOf y) = H₁.vertexOf (f.symm y) := (rfl)
 
@@ -782,8 +927,10 @@ def vertexEquiv (f : H₁.Iso H₂) : H₁.Vertex ≃ H₂.Vertex :=
 def hyperedgeEquiv (f : H₁.Iso H₂) : H₁.Hyperedge ≃ H₂.Hyperedge :=
   Quotient.congr f.toEquiv fun x y ↦ orbitRel_closure_pair_permCongr f.toEquiv H₁.involutive_tau0
     H₁.involutive_tau2 H₂.involutive_tau0 H₂.involutive_tau2 f.permCongr_tau0 f.permCongr_tau2 x y
+
 @[simp] theorem hyperedgeEquiv_hyperedgeOf (f : H₁.Iso H₂) (x : X₁) :
     f.hyperedgeEquiv (H₁.hyperedgeOf x) = H₂.hyperedgeOf (f x) := (rfl)
+
 @[simp] theorem hyperedgeEquiv_symm_hyperedgeOf (f : H₁.Iso H₂) (y : X₂) :
     f.hyperedgeEquiv.symm (H₂.hyperedgeOf y) = H₁.hyperedgeOf (f.symm y) := (rfl)
 
@@ -791,8 +938,10 @@ def hyperedgeEquiv (f : H₁.Iso H₂) : H₁.Hyperedge ≃ H₂.Hyperedge :=
 def faceEquiv (f : H₁.Iso H₂) : H₁.Face ≃ H₂.Face :=
   Quotient.congr f.toEquiv fun x y ↦ orbitRel_closure_pair_permCongr f.toEquiv H₁.involutive_tau0
     H₁.involutive_tau1 H₂.involutive_tau0 H₂.involutive_tau1 f.permCongr_tau0 f.permCongr_tau1 x y
+
 @[simp] theorem faceEquiv_faceOf (f : H₁.Iso H₂) (x : X₁) :
     f.faceEquiv (H₁.faceOf x) = H₂.faceOf (f x) := (rfl)
+
 @[simp] theorem faceEquiv_symm_faceOf (f : H₁.Iso H₂) (y : X₂) :
     f.faceEquiv.symm (H₂.faceOf y) = H₁.faceOf (f.symm y) := (rfl)
 
@@ -800,8 +949,10 @@ def faceEquiv (f : H₁.Iso H₂) : H₁.Face ≃ H₂.Face :=
 def tau0EdgeEquiv (f : H₁.Iso H₂) : H₁.Tau0Edge ≃ H₂.Tau0Edge :=
   Quotient.congr f.toEquiv fun _ _ ↦ by
     rw [← f.permCongr_tau0]; exact (Equiv.Perm.sameCycle_permCongr H₁.tau0 f.toEquiv).symm
+
 @[simp] theorem tau0EdgeEquiv_tau0EdgeOf (f : H₁.Iso H₂) (x : X₁) :
     f.tau0EdgeEquiv (H₁.tau0EdgeOf x) = H₂.tau0EdgeOf (f x) := (rfl)
+
 @[simp] theorem tau0EdgeEquiv_symm_tau0EdgeOf (f : H₁.Iso H₂) (y : X₂) :
     f.tau0EdgeEquiv.symm (H₂.tau0EdgeOf y) = H₁.tau0EdgeOf (f.symm y) := (rfl)
 
@@ -827,6 +978,7 @@ def vertexAdjGraphIso (f : H₁.Iso H₂) : H₁.vertexAdjGraph.Iso H₂.vertexA
           by simpa using congrArg f.vertexEquiv hv⟩)
           (fun ⟨hv, hu⟩ ↦ Or.inr ⟨by simpa using congrArg f.vertexEquiv hv,
             by simpa using congrArg f.vertexEquiv hu⟩)⟩⟩
+
 private theorem isPretransitive_of_iso {X₁ : Type u} {X₂ : Type v}
     {H₁ : FlagHypermap X₁} {H₂ : FlagHypermap X₂} (f : H₁.Iso H₂)
     (h : _root_.MulAction.IsPretransitive H₁.monodromyGroup X₁) :
@@ -836,13 +988,16 @@ private theorem isPretransitive_of_iso {X₁ : Type u} {X₂ : Type v}
   refine ⟨f.monodromyGroupEquiv g, ?_⟩
   change f.toEquiv.permCongr (g : Equiv.Perm X₁) y₁ = y₂
   rw [Equiv.permCongr_apply, coe_toEquiv]; exact (congrArg f hg).trans (f.apply_symm_apply y₂)
+
 /-- Isomorphic flag hypermaps are simultaneously connected or disconnected. -/
 theorem isConnected_iff (f : H₁.Iso H₂) : H₁.IsConnected ↔ H₂.IsConnected := by
   rw [H₁.isConnected_def, H₂.isConnected_def]
   exact ⟨isPretransitive_of_iso f, isPretransitive_of_iso f.symm⟩
+
 /-- Isomorphic flag hypermaps are simultaneously bipartite or non-bipartite. -/
 theorem isBipartite_iff (f : H₁.Iso H₂) : H₁.IsBipartite ↔ H₂.IsBipartite :=
   f.vertexAdjGraphIso.isBipartite_iff
+
 /-- Isomorphic flag hypermaps are simultaneously orientable or non-orientable. -/
 theorem isOrientable_iff (f : H₁.Iso H₂) : H₁.IsOrientable ↔ H₂.IsOrientable := by
   rw [H₁.isOrientable_def, H₂.isOrientable_def]
@@ -874,34 +1029,42 @@ private theorem flagCount_eq_of_equiv {ι₁ ι₂ : Type*} (e : X₁ ≃ X₂) 
 
 theorem card_flags_eq (f : H₁.Iso H₂) : Fintype.card X₁ = Fintype.card X₂ :=
   Fintype.card_congr f.toEquiv
+
 @[simp] theorem vertexFlagCount_eq (f : H₁.Iso H₂) (v : H₁.Vertex) :
     H₂.vertexFlagCount (f.vertexEquiv v) = H₁.vertexFlagCount v :=
   flagCount_eq_of_equiv f.toEquiv f.vertexEquiv f.vertexEquiv_symm_vertexOf
     H₁.vertexFlagCount_def H₂.vertexFlagCount_def v
+
 @[simp] theorem hyperedgeFlagCount_eq (f : H₁.Iso H₂) (e : H₁.Hyperedge) :
     H₂.hyperedgeFlagCount (f.hyperedgeEquiv e) = H₁.hyperedgeFlagCount e :=
   flagCount_eq_of_equiv f.toEquiv f.hyperedgeEquiv f.hyperedgeEquiv_symm_hyperedgeOf
     H₁.hyperedgeFlagCount_def H₂.hyperedgeFlagCount_def e
+
 @[simp] theorem faceFlagCount_eq (f : H₁.Iso H₂) (q : H₁.Face) :
     H₂.faceFlagCount (f.faceEquiv q) = H₁.faceFlagCount q :=
   flagCount_eq_of_equiv f.toEquiv f.faceEquiv f.faceEquiv_symm_faceOf
     H₁.faceFlagCount_def H₂.faceFlagCount_def q
+
 /-- An isomorphism preserves vertex valences. -/
 @[simp] theorem vertexValence_eq (f : H₁.Iso H₂) (v : H₁.Vertex) : H₂.vertexValence
     (f.vertexEquiv v) = H₁.vertexValence v := by
   rw [H₂.vertexValence_def, H₁.vertexValence_def, f.vertexFlagCount_eq v]
+
 /-- An isomorphism preserves hyperedge valences. -/
 @[simp] theorem hyperedgeValence_eq (f : H₁.Iso H₂) (e : H₁.Hyperedge) : H₂.hyperedgeValence
     (f.hyperedgeEquiv e) = H₁.hyperedgeValence e := by
   rw [H₂.hyperedgeValence_def, H₁.hyperedgeValence_def, f.hyperedgeFlagCount_eq e]
+
 /-- An isomorphism preserves face valences. -/
 @[simp] theorem faceValence_eq (f : H₁.Iso H₂) (q : H₁.Face) : H₂.faceValence
     (f.faceEquiv q) = H₁.faceValence q := by
   rw [H₂.faceValence_def, H₁.faceValence_def, f.faceFlagCount_eq q]
+
 /-- Isomorphic finite flag hypermaps are simultaneously Eulerian or non-Eulerian. -/
 theorem isEulerian_iff (f : H₁.Iso H₂) : H₁.IsEulerian ↔ H₂.IsEulerian := by
   rw [H₁.isEulerian_def, H₂.isEulerian_def]
   exact f.vertexEquiv.forall_congr fun v ↦ by rw [f.vertexValence_eq v]
+
 /-- Isomorphic finite flag hypermaps have the same Euler characteristic. -/
 theorem eulerChar_eq (f : H₁.Iso H₂) : H₁.eulerChar = H₂.eulerChar := by
   classical
@@ -920,12 +1083,14 @@ section Witnesses
     Equiv.swap 0 3 * Equiv.swap 1 2, (isPerfectMatching_fin_four_iff _).mpr (Or.inl rfl),
     (isPerfectMatching_fin_four_iff _).mpr (Or.inr (Or.inl rfl)),
     (isPerfectMatching_fin_four_iff _).mpr (Or.inr (Or.inr rfl))⟩
+
 /-- A connected, bipartite, orientable, non-Eulerian four-flag hypermap (spherical dipole). -/
 @[expose] def sphericalDipole : FlagHypermap (Fin 4) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3, Equiv.swap 0 2 * Equiv.swap 1 3,
     Equiv.swap 0 2 * Equiv.swap 1 3, (isPerfectMatching_fin_four_iff _).mpr (Or.inl rfl),
     (isPerfectMatching_fin_four_iff _).mpr (Or.inr (Or.inl rfl)),
     (isPerfectMatching_fin_four_iff _).mpr (Or.inr (Or.inl rfl))⟩
+
 /-- A disconnected four-flag hypermap (two disjoint spherical monogons). -/
 @[expose] def disconnectedMonogonPair : FlagHypermap (Fin 4) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3, Equiv.swap 0 1 * Equiv.swap 2 3,

@@ -380,34 +380,49 @@ variable (x01 x02 x03 x12 x13 x23 : R)
 
 @[simp, grind =] theorem unitDiagSymm4_zero_zero :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 0 0 = 1 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_zero_one :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 0 1 = x01 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_zero_two :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 0 2 = x02 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_zero_three :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 0 3 = x03 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_one_zero :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 1 0 = x01 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_one_one :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 1 1 = 1 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_one_two :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 1 2 = x12 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_one_three :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 1 3 = x13 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_two_zero :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 2 0 = x02 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_two_one :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 2 1 = x12 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_two_two :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 2 2 = 1 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_two_three :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 2 3 = x23 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_three_zero :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 3 0 = x03 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_three_one :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 3 1 = x13 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_three_two :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 3 2 = x23 := rfl
+
 @[simp, grind =] theorem unitDiagSymm4_three_three :
     unitDiagSymm4 x01 x02 x03 x12 x13 x23 3 3 = 1 := rfl
 

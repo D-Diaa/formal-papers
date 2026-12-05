@@ -34,6 +34,7 @@ namespace ProbabilityTheory
 section LatticeSymmetriesAndVoronoi
 
 private lemma sqrt3_pos' : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma sqrt3_sq' : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
 
 /-- Counterclockwise $60^\circ$ rotation on the triangular lattice. -/
@@ -581,10 +582,15 @@ def hexFace : HexVertex → Fin 3 → ℤ × ℤ
   | (p, false), ⟨2, _⟩ => p
 
 @[simp] theorem hexFace_true_zero (p : ℤ × ℤ) : hexFace (p, true) 0 = p + (1, 1) := rfl
+
 @[simp] theorem hexFace_true_one (p : ℤ × ℤ) : hexFace (p, true) 1 = p := rfl
+
 @[simp] theorem hexFace_true_two (p : ℤ × ℤ) : hexFace (p, true) 2 = p + (1, 0) := rfl
+
 @[simp] theorem hexFace_false_zero (p : ℤ × ℤ) : hexFace (p, false) 0 = p + (1, 1) := rfl
+
 @[simp] theorem hexFace_false_one (p : ℤ × ℤ) : hexFace (p, false) 1 = p + (0, 1) := rfl
+
 @[simp] theorem hexFace_false_two (p : ℤ × ℤ) : hexFace (p, false) 2 = p := rfl
 
 /-- The three dual neighbors of `z` in counterclockwise order. -/
@@ -598,14 +604,19 @@ def hexNeighbor : HexVertex → Fin 3 → HexVertex
 
 @[simp] theorem hexNeighbor_true_zero (p : ℤ × ℤ) :
     hexNeighbor (p, true) 0 = (p + (1, 0), false) := rfl
+
 @[simp] theorem hexNeighbor_true_one (p : ℤ × ℤ) :
     hexNeighbor (p, true) 1 = (p, false) := rfl
+
 @[simp] theorem hexNeighbor_true_two (p : ℤ × ℤ) :
     hexNeighbor (p, true) 2 = (p + (0, -1), false) := rfl
+
 @[simp] theorem hexNeighbor_false_zero (p : ℤ × ℤ) :
     hexNeighbor (p, false) 0 = (p, true) := rfl
+
 @[simp] theorem hexNeighbor_false_one (p : ℤ × ℤ) :
     hexNeighbor (p, false) 1 = (p + (0, 1), true) := rfl
+
 @[simp] theorem hexNeighbor_false_two (p : ℤ × ℤ) :
     hexNeighbor (p, false) 2 = (p + (-1, 0), true) := rfl
 
@@ -764,10 +775,15 @@ def hexRevIdx : HexVertex → Fin 3 → Fin 3
   | (_, false), ⟨2, _⟩ => 0
 
 @[simp] theorem hexRevIdx_true_zero (p : ℤ × ℤ) : hexRevIdx (p, true) 0 = 2 := rfl
+
 @[simp] theorem hexRevIdx_true_one (p : ℤ × ℤ) : hexRevIdx (p, true) 1 = 0 := rfl
+
 @[simp] theorem hexRevIdx_true_two (p : ℤ × ℤ) : hexRevIdx (p, true) 2 = 1 := rfl
+
 @[simp] theorem hexRevIdx_false_zero (p : ℤ × ℤ) : hexRevIdx (p, false) 0 = 1 := rfl
+
 @[simp] theorem hexRevIdx_false_one (p : ℤ × ℤ) : hexRevIdx (p, false) 1 = 2 := rfl
+
 @[simp] theorem hexRevIdx_false_two (p : ℤ × ℤ) : hexRevIdx (p, false) 2 = 0 := rfl
 
 /-- Reversing a dual edge via `hexRevIdx` returns to the starting dual vertex. -/

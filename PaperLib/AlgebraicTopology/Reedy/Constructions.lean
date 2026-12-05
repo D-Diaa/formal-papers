@@ -278,6 +278,7 @@ namespace DirectStructure
 
 /-- Taking `unop` after `op` recovers a direct structure definitionally. -/
 @[simp] lemma unop_op (d : DirectStructure C α) : d.op.unop = d := rfl
+
 /-- Taking `op` after `unop` recovers a direct structure on `Cᵒᵖ` definitionally. -/
 @[simp] lemma op_unop (d : DirectStructure Cᵒᵖ α) : d.unop.op = d := rfl
 
@@ -288,6 +289,7 @@ def opEquiv : DirectStructure C α ≃ InverseStructure Cᵒᵖ α where
 
 /-- Applying `DirectStructure.opEquiv` evaluates to `DirectStructure.op`. -/
 @[simp, grind =] lemma opEquiv_apply (d : DirectStructure C α) : opEquiv d = d.op := rfl
+
 /-- Applying `DirectStructure.opEquiv.symm` evaluates to `InverseStructure.unop`. -/
 @[simp, grind =] lemma opEquiv_symm_apply (d : InverseStructure Cᵒᵖ α) :
     opEquiv.symm d = d.unop := rfl
@@ -298,6 +300,7 @@ namespace InverseStructure
 
 /-- Taking `unop` after `op` recovers an inverse structure definitionally. -/
 @[simp] lemma unop_op (d : InverseStructure C α) : d.op.unop = d := rfl
+
 /-- Taking `op` after `unop` recovers an inverse structure on `Cᵒᵖ` definitionally. -/
 @[simp] lemma op_unop (d : InverseStructure Cᵒᵖ α) : d.unop.op = d := rfl
 
@@ -308,6 +311,7 @@ def opEquiv : InverseStructure C α ≃ DirectStructure Cᵒᵖ α where
 
 /-- Applying `InverseStructure.opEquiv` evaluates to `InverseStructure.op`. -/
 @[simp, grind =] lemma opEquiv_apply (d : InverseStructure C α) : opEquiv d = d.op := rfl
+
 /-- Applying `InverseStructure.opEquiv.symm` evaluates to `DirectStructure.unop`. -/
 @[simp, grind =] lemma opEquiv_symm_apply (d : DirectStructure Cᵒᵖ α) :
     opEquiv.symm d = d.unop := rfl
@@ -373,6 +377,7 @@ def equivReedyStructure :
 /-- Applying `DirectStructure.equivReedyStructure` evaluates to `toReedyStructure`. -/
 @[simp, grind =] lemma equivReedyStructure_apply (d : DirectStructure C α) :
     equivReedyStructure d = d.toReedyStructure := rfl
+
 /-- Applying `DirectStructure.equivReedyStructure.symm` evaluates to `ofReedyStructure`. -/
 @[simp, grind =] lemma equivReedyStructure_symm_apply
     (r : ReedyStructure (MorphismProperty.identities C) ⊤ α) :
@@ -439,6 +444,7 @@ def equivReedyStructure :
 /-- Applying `InverseStructure.equivReedyStructure` evaluates to `toReedyStructure`. -/
 @[simp, grind =] lemma equivReedyStructure_apply (d : InverseStructure C α) :
     equivReedyStructure d = d.toReedyStructure := rfl
+
 /-- Applying `InverseStructure.equivReedyStructure.symm` evaluates to `ofReedyStructure`. -/
 @[simp, grind =] lemma equivReedyStructure_symm_apply
     (r : ReedyStructure ⊤ (MorphismProperty.identities C) α) :
@@ -488,15 +494,19 @@ lemma copy_degHom {W₁' W₂' : MorphismProperty C} [W₁'.IsMultiplicative] [W
 
 /-- The strict degree filtration `{X : C | r.deg X < d}` as an `ObjectProperty C`. -/
 def degLT (d : α) : ObjectProperty C := fun X ↦ r.deg X < d
+
 /-- Unfolding equation for `ReedyStructure.degLT`. -/
 lemma degLT_def (d : α) : r.degLT d = fun X ↦ r.deg X < d := rfl
+
 /-- An object `X` lies in `r.degLT d` if and only if `r.deg X < d`. -/
 @[simp, grind =] lemma mem_degLT_iff (d : α) (X : C) : r.degLT d X ↔ r.deg X < d := .rfl
 
 /-- The closed degree filtration `{X : C | r.deg X ≤ d}` as an `ObjectProperty C`. -/
 def degLE (d : α) : ObjectProperty C := fun X ↦ r.deg X ≤ d
+
 /-- Unfolding equation for `ReedyStructure.degLE`. -/
 lemma degLE_def (d : α) : r.degLE d = fun X ↦ r.deg X ≤ d := rfl
+
 /-- An object `X` lies in `r.degLE d` if and only if `r.deg X ≤ d`. -/
 @[simp, grind =] lemma mem_degLE_iff (d : α) (X : C) : r.degLE d X ↔ r.deg X ≤ d := .rfl
 

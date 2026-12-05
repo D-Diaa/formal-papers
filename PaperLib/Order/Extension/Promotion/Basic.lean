@@ -104,8 +104,10 @@ variable {P : Type*} [LE P]
 lemma subtypeEquiv_def (P : Type*) [LE P] :
     subtypeEquiv P = ⟨fun f ↦ ⟨f.toEquiv, f.isLinearExtension⟩, fun e ↦ ⟨e.1, e.2⟩,
       fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma coe_subtypeEquiv_apply (f : LinearExtension P) :
     (subtypeEquiv P f).1 = f.toEquiv := rfl
+
 @[simp, grind =] lemma subtypeEquiv_symm_toEquiv
     (e : { e : Fin (Nat.card P) ≃ P // e.IsLinearExtension }) :
     ((subtypeEquiv P).symm e).toEquiv = e.1 := rfl
@@ -160,10 +162,13 @@ noncomputable instance instUniqueOfLinearOrder {Q : Type*} [LinearOrder Q] [Fini
 @[expose] def rank (f : LinearExtension P) : P ≃ Fin (Nat.card P) := f.toEquiv.symm
 
 lemma rank_def (f : LinearExtension P) : f.rank = f.toEquiv.symm := rfl
+
 @[simp, grind =] lemma rank_toEquiv (f : LinearExtension P) (u : Fin (Nat.card P)) :
     f.rank (f.toEquiv u) = u := f.toEquiv.symm_apply_apply u
+
 @[simp, grind =] lemma toEquiv_rank (f : LinearExtension P) (x : P) :
     f.toEquiv (f.rank x) = x := f.toEquiv.apply_symm_apply x
+
 @[simp, grind =] lemma rank_symm (f : LinearExtension P) : f.rank.symm = f.toEquiv := rfl
 
 /-- Two linear extensions with equal rank bijections are equal. -/
@@ -174,6 +179,7 @@ lemma ext_rank {f g : LinearExtension P} (h : ∀ x : P, f.rank x = g.rank x) : 
 @[expose] def label (f : LinearExtension P) (x : P) : ℕ := (f.rank x).val + 1
 
 lemma label_def (f : LinearExtension P) (x : P) : f.label x = (f.rank x).val + 1 := rfl
+
 @[simp, grind =] lemma label_toEquiv (f : LinearExtension P) (u : Fin (Nat.card P)) :
     f.label (f.toEquiv u) = u.val + 1 := by simp [label]
 
@@ -312,6 +318,7 @@ order-preserving bijections `P → ℕ` onto `Set.Icc 1 (Nat.card P)`. -/
 
 @[simp, grind =] lemma coe_labelingEquiv_apply (f : LinearExtension P) :
     (labelingEquiv P f).1 = f.label := rfl
+
 @[simp, grind =] lemma labelingEquiv_symm_label
     (g : { g : P → ℕ //
       Set.BijOn g Set.univ (Set.Icc 1 (Nat.card P)) ∧ ∀ ⦃x y : P⦄, x < y → g x < g y })
@@ -393,29 +400,36 @@ lemma OrderIso.linearExtensionCongr_toEquiv {P Q : Type*} [LE P] [LE Q] (e : P �
     (f : LinearExtension P) :
     (OrderIso.linearExtensionCongr e f).toEquiv =
       (finCongr (Nat.card_congr e.toEquiv).symm).trans (f.toEquiv.trans e.toEquiv) := rfl
+
 @[simp, grind =] lemma OrderIso.linearExtensionCongr_apply {P Q : Type*} [LE P] [LE Q]
     (e : P ≃o Q) (f : LinearExtension P) (u : Fin (Nat.card Q)) :
     (OrderIso.linearExtensionCongr e f).toEquiv u =
       e (f.toEquiv (finCongr (Nat.card_congr e.toEquiv).symm u)) := rfl
+
 @[simp, grind =] lemma OrderIso.linearExtensionCongr_symm_apply {P Q : Type*} [LE P] [LE Q]
     (e : P ≃o Q) (g : LinearExtension Q) (u : Fin (Nat.card P)) :
     ((OrderIso.linearExtensionCongr e).symm g).toEquiv u =
       e.symm (g.toEquiv (finCongr (Nat.card_congr e.toEquiv) u)) := rfl
+
 lemma OrderIso.linearExtensionCongr_symm {P Q : Type*} [LE P] [LE Q] (e : P ≃o Q) :
     (OrderIso.linearExtensionCongr e).symm = OrderIso.linearExtensionCongr e.symm := by
   ext g u; rfl
+
 @[simp, grind =] lemma OrderIso.linearExtensionCongr_refl (P : Type*) [LE P] :
     OrderIso.linearExtensionCongr (_root_.OrderIso.refl P) = Equiv.refl (LinearExtension P) := by
   ext f u; simp
+
 lemma OrderIso.linearExtensionCongr_trans {P Q R : Type*} [LE P] [LE Q] [LE R]
     (e₁ : P ≃o Q) (e₂ : Q ≃o R) :
     OrderIso.linearExtensionCongr (e₁.trans e₂) =
       (OrderIso.linearExtensionCongr e₁).trans (OrderIso.linearExtensionCongr e₂) := by
   ext f u; simp
+
 @[simp, grind =] lemma OrderIso.linearExtensionCongr_label {P Q : Type*} [LE P] [LE Q]
     (e : P ≃o Q) (f : LinearExtension P) (y : Q) :
     (OrderIso.linearExtensionCongr e f).label y = f.label (e.symm y) := by
   simp [LinearExtension.label, LinearExtension.rank, OrderIso.linearExtensionCongr_toEquiv]
+
 lemma OrderIso.linearExtensionCongr_label_apply {P Q : Type*} [LE P] [LE Q] (e : P ≃o Q)
     (f : LinearExtension P) (x : P) :
     (OrderIso.linearExtensionCongr e f).label (e x) = f.label x := by simp
@@ -561,10 +575,13 @@ theorem label_benderKnuth_of_ne {i : ℕ} (f : LinearExtension P) {x : P}
 
 @[simp, grind =] theorem benderKnuth_sq (i : ℕ) : (benderKnuth (P := P) i) ^ 2 = 1 := by
   rw [sq, benderKnuth_mul_self]
+
 @[simp, grind =] theorem benderKnuth_inv (i : ℕ) : (benderKnuth (P := P) i)⁻¹ = benderKnuth i :=
   inv_eq_iff_mul_eq_one.mpr (benderKnuth_mul_self i)
+
 @[simp, grind =] theorem benderKnuth_apply_apply (i : ℕ) (f : LinearExtension P) :
     benderKnuth i (benderKnuth i f) = f := benderKnuthAux_involutive i f
+
 @[simp, grind =] theorem benderKnuth_symm (i : ℕ) : (benderKnuth (P := P) i).symm = benderKnuth i :=
   benderKnuth_inv i
 
@@ -697,17 +714,24 @@ $\partial_0 = \partial_1 = 1$ and $\partial_{m+2} = t_{m+1} \partial_{m+1} = t_{
 
 @[simp, grind =] lemma promotion_zero : promotion (P := P) 0 = 1 := by
   let _ : Fintype P := Fintype.ofFinite P; rfl
+
 @[simp, grind =] lemma promotion_one : promotion (P := P) 1 = 1 := by
   let _ : Fintype P := Fintype.ofFinite P; rfl
+
 lemma promotion_add_two (m : ℕ) :
     promotion (P := P) (m + 2) = benderKnuth (m + 1) * promotion (m + 1) := rfl
+
 lemma promotion_succ_of_one_le {i : ℕ} (hi : 1 ≤ i) :
     promotion (P := P) (i + 1) = benderKnuth i * promotion i := by
   rcases i with _ | m; · omega
   · rfl
+
 lemma promotion_two : promotion (P := P) 2 = benderKnuth 1 := by simp [promotion_add_two]
+
 lemma inv_promotion_zero : (promotion (P := P) 0)⁻¹ = 1 := by simp
+
 lemma inv_promotion_one : (promotion (P := P) 1)⁻¹ = 1 := by simp
+
 lemma inv_promotion_add_two (m : ℕ) :
     (promotion (P := P) (m + 2))⁻¹ = (promotion (m + 1))⁻¹ * benderKnuth (m + 1) := by
   rw [promotion_add_two, mul_inv_rev, benderKnuth_inv]
@@ -1206,8 +1230,10 @@ $q_{m+1} = q_m \partial_{m+2} = t_1 (t_2 t_1) \cdots (t_{m+1} \cdots t_1)$. -/
 
 @[simp, grind =] lemma evacuation_zero : evacuation (P := P) 0 = 1 := by
   let _ : Fintype P := Fintype.ofFinite P; rfl
+
 lemma evacuation_succ (m : ℕ) :
     evacuation (P := P) (m + 1) = evacuation m * promotion (m + 2) := rfl
+
 lemma evacuation_one : evacuation (P := P) 1 = benderKnuth 1 := by
   simp [evacuation_succ, promotion_two]
 
@@ -1256,11 +1282,14 @@ theorem evacuation_succ_eq_inv_promotion_mul (m : ℕ) :
 
 @[simp, grind =] theorem evacuation_sq (i : ℕ) : (evacuation (P := P) i) ^ 2 = 1 := by
   rw [sq, evacuation_mul_self]
+
 @[simp, grind =] theorem evacuation_inv (i : ℕ) : (evacuation (P := P) i)⁻¹ = evacuation i :=
   inv_eq_iff_mul_eq_one.mpr (evacuation_mul_self i)
+
 @[simp, grind =] theorem evacuation_apply_apply (i : ℕ) (f : LinearExtension P) :
     evacuation i (evacuation i f) = f :=
   congr_arg (fun σ : Equiv.Perm (LinearExtension P) ↦ σ f) (evacuation_mul_self i)
+
 @[simp, grind =] theorem evacuation_symm (i : ℕ) : (evacuation (P := P) i).symm = evacuation i :=
   evacuation_inv i
 
@@ -1298,12 +1327,15 @@ lemma intervalEvacuation_def (j k : ℕ) :
 
 @[simp, grind =] theorem intervalEvacuation_sq (j k : ℕ) :
     (intervalEvacuation (P := P) j k) ^ 2 = 1 := by rw [sq, intervalEvacuation_mul_self]
+
 @[simp, grind =] theorem intervalEvacuation_inv (j k : ℕ) :
     (intervalEvacuation (P := P) j k)⁻¹ = intervalEvacuation j k :=
   inv_eq_iff_mul_eq_one.mpr (intervalEvacuation_mul_self j k)
+
 @[simp, grind =] theorem intervalEvacuation_apply_apply (j k : ℕ) (f : LinearExtension P) :
     intervalEvacuation j k (intervalEvacuation j k f) = f :=
   congr_arg (fun σ : Equiv.Perm (LinearExtension P) ↦ σ f) (intervalEvacuation_mul_self j k)
+
 @[simp, grind =] theorem intervalEvacuation_symm (j k : ℕ) :
     (intervalEvacuation (P := P) j k).symm = intervalEvacuation j k := intervalEvacuation_inv j k
 

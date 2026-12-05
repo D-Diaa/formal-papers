@@ -66,10 +66,13 @@ private def liftFirstOne {d : ℕ} (U : Matrix (Fin d) (Fin d) 𝕜) :
 
 @[simp] private lemma liftFirstOne_zero_zero {d : ℕ} (U : Matrix (Fin d) (Fin d) 𝕜) :
     liftFirstOne U 0 0 = 1 := rfl
+
 @[simp] private lemma liftFirstOne_zero_succ {d : ℕ} (U : Matrix (Fin d) (Fin d) 𝕜) (j : Fin d) :
     liftFirstOne U 0 j.succ = 0 := rfl
+
 @[simp] private lemma liftFirstOne_succ_zero {d : ℕ} (U : Matrix (Fin d) (Fin d) 𝕜) (i : Fin d) :
     liftFirstOne U i.succ 0 = 0 := rfl
+
 @[simp] private lemma liftFirstOne_succ_succ {d : ℕ} (U : Matrix (Fin d) (Fin d) 𝕜) (i j : Fin d) :
     liftFirstOne U i.succ j.succ = U i j := rfl
 

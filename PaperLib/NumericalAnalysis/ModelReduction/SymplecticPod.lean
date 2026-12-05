@@ -78,15 +78,22 @@ variable (I R : Type*) [DecidableEq I] [CommRing R]
 /-- The canonical Hamiltonian Poisson matrix $J_{2I} = \begin{bmatrix} 0 & I_I \\ -I_I & 0
 \end{bmatrix}$ on `I ⊕ I` over `R` (opposite sign from `Matrix.J I R = fromBlocks 0 (-1) 1 0`). -/
 def poissonJ : Matrix (I ⊕ I) (I ⊕ I) R := Matrix.fromBlocks 0 1 (-1) 0
+
 /-- Unfolded definition of `Matrix.poissonJ`. -/
 theorem poissonJ_def : poissonJ I R = Matrix.fromBlocks 0 1 (-1) 0 := by rfl
+
 /-- The canonical Hamiltonian Poisson matrix `Matrix.poissonJ I R` equals `-Matrix.J I R`. -/
 theorem poissonJ_eq_neg_J : poissonJ I R = -Matrix.J I R := by
   rw [poissonJ_def, Matrix.J, fromBlocks_neg, neg_zero, neg_neg]
+
 @[simp, grind =] theorem toBlocks₁₁_poissonJ : (poissonJ I R).toBlocks₁₁ = 0 := by rfl
+
 @[simp, grind =] theorem toBlocks₁₂_poissonJ : (poissonJ I R).toBlocks₁₂ = 1 := by rfl
+
 @[simp, grind =] theorem toBlocks₂₁_poissonJ : (poissonJ I R).toBlocks₂₁ = -1 := by rfl
+
 @[simp, grind =] theorem toBlocks₂₂_poissonJ : (poissonJ I R).toBlocks₂₂ = 0 := by rfl
+
 /-- Skew-symmetry of the canonical Poisson matrix: $J_{2I}^{\mathsf{T}} = -J_{2I}$. -/
 @[simp] theorem poissonJ_transpose : (poissonJ I R)ᵀ = -poissonJ I R := by
   rw [poissonJ_def, fromBlocks_transpose, fromBlocks_neg, transpose_zero, transpose_one,
@@ -101,21 +108,27 @@ variable (I R : Type*) [Fintype I] [DecidableEq I] [CommRing R]
 /-- Complex-structure involution of the canonical Poisson matrix: $J_{2I}^2 = -I_{I \sqcup I}$. -/
 @[simp] theorem poissonJ_mul_self : poissonJ I R * poissonJ I R = -1 := by
   rw [poissonJ_eq_neg_J, Matrix.neg_mul, Matrix.mul_neg, neg_neg, Matrix.J_squared]
+
 /-- Squared form of `Matrix.poissonJ_mul_self`: `poissonJ I R ^ 2 = -1`. -/
 theorem poissonJ_sq : poissonJ I R ^ 2 = -1 := by rw [sq, poissonJ_mul_self]
+
 /-- Orthogonality of the canonical Poisson matrix: $J_{2I}^{\mathsf{T}} J_{2I} = I_{I \sqcup I}$. -/
 theorem poissonJ_transpose_mul_self : (poissonJ I R)ᵀ * poissonJ I R = 1 := by
   rw [poissonJ_transpose, Matrix.neg_mul, poissonJ_mul_self, neg_neg]
+
 /-- Right orthogonality: $J_{2I} J_{2I}^{\mathsf{T}} = I_{I \sqcup I}$. -/
 theorem poissonJ_mul_transpose : poissonJ I R * (poissonJ I R)ᵀ = 1 := by
   rw [poissonJ_transpose, Matrix.mul_neg, poissonJ_mul_self, neg_neg]
+
 /-- Symplectic preservation identity: $J_{2I}^{\mathsf{T}} J_{2I} J_{2I} = J_{2I}$. -/
 theorem poissonJ_transpose_mul_poissonJ_mul_self :
     (poissonJ I R)ᵀ * poissonJ I R * poissonJ I R = poissonJ I R := by
   rw [poissonJ_transpose_mul_self, Matrix.one_mul]
+
 /-- Nonsingular inverse of the canonical Poisson matrix: $J_{2I}^{-1} = -J_{2I}$. -/
 @[simp] theorem poissonJ_inv : (poissonJ I R)⁻¹ = -poissonJ I R :=
   Matrix.inv_eq_right_inv (by rw [Matrix.mul_neg, poissonJ_mul_self, neg_neg])
+
 /-- Membership of `Matrix.poissonJ I R` in `Matrix.symplecticGroup I R`. -/
 theorem poissonJ_mem_symplecticGroup : poissonJ I R ∈ Matrix.symplecticGroup I R := by
   rw [poissonJ_eq_neg_J]; exact SymplecticGroup.neg_mem (SymplecticGroup.J_mem I R)
@@ -130,11 +143,13 @@ variable {I R : Type*} [Fintype I] [DecidableEq I] [CommRing R]
     poissonJ I R *ᵥ Sum.elim q p = Sum.elim p (-q) := by
   simp only [poissonJ_def, fromBlocks_mulVec, zero_mulVec, one_mulVec, neg_mulVec,
     Sum.elim_comp_inl, Sum.elim_comp_inr, zero_add, add_zero]
+
 /-- Action of `Matrix.poissonJ I R` on a phase-space vector `v : I ⊕ I → R`. -/
 theorem poissonJ_mulVec (v : I ⊕ I → R) :
     poissonJ I R *ᵥ v = Sum.elim (v ∘ Sum.inr) (-(v ∘ Sum.inl)) := by
   have hv : v = Sum.elim (v ∘ Sum.inl) (v ∘ Sum.inr) := by ext (i | i) <;> rfl
   conv_lhs => rw [hv, poissonJ_mulVec_sumElim]
+
 /-- Alternating vanishing of the canonical Poisson pairing over any commutative ring `R`:
 `v ⬝ᵥ (poissonJ I R *ᵥ v) = 0`. -/
 theorem dotProduct_poissonJ_mulVec_self (v : I ⊕ I → R) :
@@ -162,11 +177,14 @@ variable {I K R : Type*} [Fintype I] [DecidableEq I] [DecidableEq K] [CommRing R
 matrix if $V^{\mathsf{T}} J_{2I} V = J_{2K}$. -/
 def IsSymplecticBasis (V : Matrix (I ⊕ I) (K ⊕ K) R) : Prop :=
   Vᵀ * poissonJ I R * V = poissonJ K R
+
 /-- Unfolded definition of `Matrix.IsSymplecticBasis`. -/
 theorem isSymplecticBasis_def (V : Matrix (I ⊕ I) (K ⊕ K) R) :
     IsSymplecticBasis V ↔ Vᵀ * poissonJ I R * V = poissonJ K R := Iff.rfl
+
 @[simp, grind =] theorem isSymplecticBasis_iff {V : Matrix (I ⊕ I) (K ⊕ K) R} :
     IsSymplecticBasis V ↔ Vᵀ * poissonJ I R * V = poissonJ K R := Iff.rfl
+
 /-- Square `Matrix.IsSymplecticBasis A` is equivalent to `A ∈ Matrix.symplecticGroup I R`. -/
 theorem isSymplecticBasis_iff_mem_symplecticGroup {A : Matrix (I ⊕ I) (I ⊕ I) R} :
     IsSymplecticBasis A ↔ A ∈ Matrix.symplecticGroup I R :=
@@ -177,15 +195,18 @@ variable [Fintype K]
 /-- Symplectic inverse $V^+ = J_{2K}^{\mathsf{T}} V^{\mathsf{T}} J_{2I}$ of $V$. -/
 def symplecticInv (V : Matrix (I ⊕ I) (K ⊕ K) R) : Matrix (K ⊕ K) (I ⊕ I) R :=
   (poissonJ K R)ᵀ * Vᵀ * poissonJ I R
+
 /-- Unfolded definition of `Matrix.symplecticInv`. -/
 theorem symplecticInv_def (V : Matrix (I ⊕ I) (K ⊕ K) R) :
     symplecticInv V = (poissonJ K R)ᵀ * Vᵀ * poissonJ I R := by rfl
+
 /-- Unconditional Poisson intertwining over any commutative ring `R`:
 $V^+ J_{2I} = J_{2K} V^{\mathsf{T}}$. -/
 theorem symplecticInv_mul_poissonJ (V : Matrix (I ⊕ I) (K ⊕ K) R) :
     symplecticInv V * poissonJ I R = poissonJ K R * Vᵀ := by
   rw [symplecticInv_def, Matrix.mul_assoc, poissonJ_transpose, poissonJ_mul_self,
     Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_one, neg_neg]
+
 /-- Left-inverse property of `symplecticInv V` when `IsSymplecticBasis V`:
 $V^+ V = I_{K \sqcup K}$. -/
 theorem IsSymplecticBasis.symplecticInv_mul_self {V : Matrix (I ⊕ I) (K ⊕ K) R}
@@ -195,19 +216,23 @@ theorem IsSymplecticBasis.symplecticInv_mul_self {V : Matrix (I ⊕ I) (K ⊕ K)
         simp only [symplecticInv_def, Matrix.mul_assoc]
     _ = (poissonJ K R)ᵀ * poissonJ K R := by rw [isSymplecticBasis_iff.mp hV]
     _ = 1 := poissonJ_transpose_mul_self K R
+
 /-- Reproduction of `V` under the symplectic projector: $(V V^+) V = V$. -/
 theorem IsSymplecticBasis.mul_symplecticInv_mul_self {V : Matrix (I ⊕ I) (K ⊕ K) R}
     (hV : IsSymplecticBasis V) : (V * symplecticInv V) * V = V := by
   rw [Matrix.mul_assoc, hV.symplecticInv_mul_self, Matrix.mul_one]
+
 /-- For a symplectic basis matrix `V`, `V * symplecticInv V` is an idempotent matrix projector. -/
 theorem IsSymplecticBasis.isIdempotentElem_mul_symplecticInv {V : Matrix (I ⊕ I) (K ⊕ K) R}
     (hV : IsSymplecticBasis V) : IsIdempotentElem (V * symplecticInv V) := by
   rw [IsIdempotentElem, ← Matrix.mul_assoc, hV.mul_symplecticInv_mul_self]
+
 /-- Left-multiplication by a symplectic basis matrix `V` is injective. -/
 theorem IsSymplecticBasis.mulVec_injective {V : Matrix (I ⊕ I) (K ⊕ K) R}
     (hV : IsSymplecticBasis V) : Function.Injective V.mulVec := fun a b hab ↦ by
   simpa only [mulVec_mulVec, hV.symplecticInv_mul_self, one_mulVec] using
     congrArg (symplecticInv V *ᵥ ·) hab
+
 /-- The symplectic projector `V * symplecticInv V` projects onto `LinearMap.range V.mulVecLin`. -/
 theorem IsSymplecticBasis.range_mul_symplecticInv_mulVecLin {V : Matrix (I ⊕ I) (K ⊕ K) R}
     (hV : IsSymplecticBasis V) :
@@ -226,43 +251,53 @@ section CotangentLift
 \end{bmatrix}$ of a configuration-space basis matrix $\Phi \in M_{I \times K}(R)$. -/
 def cotangentLift {I K R : Type*} [Zero R] (Φ : Matrix I K R) : Matrix (I ⊕ I) (K ⊕ K) R :=
   Matrix.fromBlocks Φ 0 0 Φ
+
 /-- Unfolded definition of `Matrix.cotangentLift`. -/
 theorem cotangentLift_def {I K R : Type*} [Zero R] (Φ : Matrix I K R) :
     cotangentLift Φ = Matrix.fromBlocks Φ 0 0 Φ := by rfl
+
 @[simp] theorem cotangentLift_transpose {I K R : Type*} [Zero R] (Φ : Matrix I K R) :
     (cotangentLift Φ)ᵀ = cotangentLift Φᵀ := by
   rw [cotangentLift_def, cotangentLift_def, fromBlocks_transpose, transpose_zero]
+
 @[simp] theorem cotangentLift_zero (I K R : Type*) [Zero R] :
     cotangentLift (0 : Matrix I K R) = 0 := by rw [cotangentLift_def, fromBlocks_zero]
+
 @[simp] theorem cotangentLift_one (I R : Type*) [DecidableEq I] [Zero R] [One R] :
     cotangentLift (1 : Matrix I I R) = 1 := by rw [cotangentLift_def, fromBlocks_one]
+
 /-- Multiplicative functoriality: $\mathrm{CL}(\Phi) \mathrm{CL}(\Psi) = \mathrm{CL}(\Phi \Psi)$. -/
 theorem cotangentLift_mul {I K L R : Type*} [Fintype K] [NonUnitalNonAssocSemiring R]
     (Φ : Matrix I K R) (Ψ : Matrix K L R) :
     cotangentLift Φ * cotangentLift Ψ = cotangentLift (Φ * Ψ) := by
   simp only [cotangentLift_def, fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, add_zero,
     zero_add]
+
 @[simp, grind =] theorem cotangentLift_mulVec_sumElim {I K R : Type*} [Fintype K]
     [NonAssocSemiring R] (Φ : Matrix I K R) (q p : K → R) :
     cotangentLift Φ *ᵥ Sum.elim q p = Sum.elim (Φ *ᵥ q) (Φ *ᵥ p) := by
   simp only [cotangentLift_def, fromBlocks_mulVec, zero_mulVec, Sum.elim_comp_inl,
     Sum.elim_comp_inr, add_zero, zero_add]
+
 /-- Action of `Matrix.cotangentLift Φ` on `yhat : K ⊕ K → R`. -/
 theorem cotangentLift_mulVec {I K R : Type*} [Fintype K] [NonAssocSemiring R]
     (Φ : Matrix I K R) (yhat : K ⊕ K → R) :
     cotangentLift Φ *ᵥ yhat = Sum.elim (Φ *ᵥ (yhat ∘ Sum.inl)) (Φ *ᵥ (yhat ∘ Sum.inr)) := by
   have hy : yhat = Sum.elim (yhat ∘ Sum.inl) (yhat ∘ Sum.inr) := by ext (i | i) <;> rfl
   conv_lhs => rw [hy, cotangentLift_mulVec_sumElim]
+
 /-- Column orthonormality of `Matrix.cotangentLift Φ` whenever $\Phi^{\mathsf{T}} \Phi = I_K$. -/
 theorem cotangentLift_transpose_mul_self {I K R : Type*} [Fintype I] [DecidableEq K] [Semiring R]
     {Φ : Matrix I K R} (hΦ : Φᵀ * Φ = 1) : (cotangentLift Φ)ᵀ * cotangentLift Φ = 1 := by
   rw [cotangentLift_transpose, cotangentLift_mul, hΦ, cotangentLift_one]
+
 /-- Block intertwining $J_{2I} \mathrm{CL}(\Phi) = \mathrm{CL}(\Phi) J_{2K}$. -/
 theorem cotangentLift_intertwine_poissonJ {I K R : Type*} [Fintype I] [Fintype K] [DecidableEq I]
     [DecidableEq K] [CommRing R] (Φ : Matrix I K R) :
     poissonJ I R * cotangentLift Φ = cotangentLift Φ * poissonJ K R := by
   simp only [poissonJ_def, cotangentLift_def, fromBlocks_multiply, Matrix.zero_mul, Matrix.mul_zero,
     Matrix.one_mul, Matrix.mul_one, Matrix.neg_mul, Matrix.mul_neg, neg_zero, zero_add, add_zero]
+
 /-- Every column-orthonormal $\Phi^{\mathsf{T}} \Phi = I_K$ lifts to `IsSymplecticBasis`. -/
 theorem isSymplecticBasis_cotangentLift {I K R : Type*} [Fintype I] [DecidableEq I] [DecidableEq K]
     [CommRing R] {Φ : Matrix I K R} (hΦ : Φᵀ * Φ = 1) :
@@ -271,6 +306,7 @@ theorem isSymplecticBasis_cotangentLift {I K R : Type*} [Fintype I] [DecidableEq
     poissonJ_def, poissonJ_def, fromBlocks_multiply, fromBlocks_multiply]
   simp only [Matrix.mul_zero, Matrix.zero_mul, Matrix.mul_one, Matrix.mul_neg, Matrix.neg_mul,
     neg_zero, add_zero, zero_add, hΦ]
+
 /-- For every $\Phi \in M_{I \times K}(R)$,
 $\mathrm{CL}(\Phi)^+ = \mathrm{CL}(\Phi)^{\mathsf{T}}$. -/
 theorem symplecticInv_cotangentLift_eq_transpose {I K R : Type*} [Fintype I] [Fintype K]
@@ -280,6 +316,7 @@ theorem symplecticInv_cotangentLift_eq_transpose {I K R : Type*} [Fintype I] [Fi
     cotangentLift_def, fromBlocks_neg, fromBlocks_multiply, fromBlocks_multiply]
   simp only [neg_zero, neg_neg, Matrix.zero_mul, Matrix.mul_zero, Matrix.neg_mul, Matrix.mul_neg,
     Matrix.one_mul, Matrix.mul_one, zero_add, add_zero]
+
 /-- Combined ortho-symplecticity of `cotangentLift Φ` when $\Phi^{\mathsf{T}} \Phi = I_K$. -/
 theorem cotangentLift_ortho_symplectic {I K R : Type*} [Fintype I] [Fintype K] [DecidableEq I]
     [DecidableEq K] [CommRing R] {Φ : Matrix I K R} (hΦ : Φᵀ * Φ = 1) :
@@ -288,12 +325,14 @@ theorem cotangentLift_ortho_symplectic {I K R : Type*} [Fintype I] [Fintype K] [
       symplecticInv (cotangentLift Φ) = (cotangentLift Φ)ᵀ :=
   ⟨cotangentLift_transpose_mul_self hΦ, isSymplecticBasis_cotangentLift hΦ,
     symplecticInv_cotangentLift_eq_transpose Φ⟩
+
 /-- Real `IsQOrthonormal 1` preservation under `Matrix.cotangentLift`. -/
 theorem IsQOrthonormal.cotangentLift_one {I K : Type*} [Fintype I] [DecidableEq I] [DecidableEq K]
     {Φ : Matrix I K ℝ} (hΦ : IsQOrthonormal (1 : Matrix I I ℝ) Φ) :
     IsQOrthonormal (1 : Matrix (I ⊕ I) (I ⊕ I) ℝ) (cotangentLift Φ) := by
   have h1 : Φᵀ * Φ = 1 := by simpa only [Matrix.mul_one] using (isQOrthonormal_def 1 Φ).mp hΦ
   rw [isQOrthonormal_def, Matrix.mul_one]; exact cotangentLift_transpose_mul_self h1
+
 /-- Any Euclidean-orthonormal real basis `IsQOrthonormal 1 Φ` lifts to a symplectic basis matrix. -/
 theorem IsQOrthonormal.isSymplecticBasis_cotangentLift {I K : Type*} [Fintype I] [DecidableEq I]
     [DecidableEq K] {Φ : Matrix I K ℝ} (hΦ : IsQOrthonormal (1 : Matrix I I ℝ) Φ) :
@@ -368,12 +407,15 @@ section PetrovGalerkinReduction
 /-- Reduced phase-space Hamiltonian $\widehat{H}(\widehat{y}) = H(V \widehat{y})$. -/
 def reducedHamiltonian {I K : Type*} [Fintype K] (V : Matrix (I ⊕ I) (K ⊕ K) ℝ)
     (H : (I ⊕ I → ℝ) → ℝ) (yhat : K ⊕ K → ℝ) : ℝ := H (V *ᵥ yhat)
+
 /-- Unfolded definition of `Dynamics.reducedHamiltonian`. -/
 theorem reducedHamiltonian_def {I K : Type*} [Fintype K] (V : Matrix (I ⊕ I) (K ⊕ K) ℝ)
     (H : (I ⊕ I → ℝ) → ℝ) : reducedHamiltonian V H = fun yhat ↦ H (V *ᵥ yhat) := by rfl
+
 @[simp, grind =] theorem reducedHamiltonian_apply {I K : Type*} [Fintype K]
     (V : Matrix (I ⊕ I) (K ⊕ K) ℝ) (H : (I ⊕ I → ℝ) → ℝ) (yhat : K ⊕ K → ℝ) :
     reducedHamiltonian V H yhat = H (V *ᵥ yhat) := by rfl
+
 /-- Euclidean Fréchet gradient chain rule for `Dynamics.reducedHamiltonian`:
 $\nabla \widehat{H}(\widehat{y}) = V^{\mathsf{T}} \nabla H(V \widehat{y})$. -/
 theorem hasFDerivAt_reducedHamiltonian {I K : Type*} [Fintype I] [Fintype K]
@@ -382,6 +424,7 @@ theorem hasFDerivAt_reducedHamiltonian {I K : Type*} [Fintype I] [Fintype K]
     (hH : HasFDerivAt H (dotProductCLM (gradH (V *ᵥ yhat))) (V *ᵥ yhat)) :
     HasFDerivAt (reducedHamiltonian V H) (dotProductCLM (Vᵀ *ᵥ gradH (V *ᵥ yhat))) yhat :=
   hasFDerivAt_comp_mulVec V yhat hH
+
 /-- Symplectic Petrov--Galerkin vector field identity:
 $V^+ J_{2I} \nabla H(V \widehat{y}) = J_{2K} V^{\mathsf{T}} \nabla H(V \widehat{y})$. -/
 theorem symplecticInv_mulVec_poissonJ_grad {I K : Type*} [Fintype I] [Fintype K]
@@ -390,6 +433,7 @@ theorem symplecticInv_mulVec_poissonJ_grad {I K : Type*} [Fintype I] [Fintype K]
     Matrix.symplecticInv V *ᵥ (Matrix.poissonJ I ℝ *ᵥ gradH (V *ᵥ yhat)) =
       Matrix.poissonJ K ℝ *ᵥ (Vᵀ *ᵥ gradH (V *ᵥ yhat)) := by
   rw [mulVec_mulVec, Matrix.symplecticInv_mul_poissonJ, ← mulVec_mulVec]
+
 /-- Instantaneous energy conservation along any canonical Hamiltonian trajectory
 $\dot{\widehat{y}}(t) = J_{2K} \nabla H_{\mathrm{red}}(\widehat{y}(t))$. -/
 theorem hasDerivAt_hamiltonian_eq_zero {K : Type*} [Fintype K] [DecidableEq K]
@@ -400,6 +444,7 @@ theorem hasDerivAt_hamiltonian_eq_zero {K : Type*} [Fintype K] [DecidableEq K]
     HasDerivAt (fun τ ↦ H_red (yhat τ)) 0 t := by
   have h := hasDerivAt_comp_of_hasFDerivAt_dotProductCLM hyhat hH
   rwa [Matrix.dotProduct_poissonJ_mulVec_self] at h
+
 /-- Exact energy conservation on any convex time domain `s : Set ℝ` for a canonical Hamiltonian
 trajectory $\dot{\widehat{y}}(\tau) = J_{2K} \nabla H_{\mathrm{red}}(\widehat{y}(\tau))$. -/
 theorem hamiltonian_eq_on_convex {K : Type*} [Fintype K] [DecidableEq K]
@@ -413,6 +458,7 @@ theorem hamiltonian_eq_on_convex {K : Type*} [Fintype K] [DecidableEq K]
     (fun τ hτ ↦ (hasDerivAt_hamiltonian_eq_zero (hyhat τ hτ) (hH τ hτ)).hasDerivWithinAt)
     (fun _ _ ↦ by simp only [norm_zero, le_refl]) ht₀ ht
   rw [zero_mul] at hbound; exact sub_eq_zero.mp (norm_le_zero_iff.mp hbound)
+
 /-- Global exact energy conservation for a canonical Hamiltonian trajectory on `ℝ`. -/
 theorem hamiltonian_eq_of_forall {K : Type*} [Fintype K] [DecidableEq K]
     {H_red : (K ⊕ K → ℝ) → ℝ} {reducedGrad : (K ⊕ K → ℝ) → (K ⊕ K → ℝ)}
@@ -436,6 +482,7 @@ theorem hasDerivAt_reducedHamiltonian_eq_zero (V : Matrix (I ⊕ I) (K ⊕ K) �
     HasDerivAt (fun τ ↦ reducedHamiltonian V H (yhat τ)) 0 t :=
   hasDerivAt_hamiltonian_eq_zero (reducedGrad := fun z ↦ Vᵀ *ᵥ gradH (V *ᵥ z)) hyhat
     (hasFDerivAt_reducedHamiltonian V (yhat t) hH)
+
 /-- Exact conservation of `reducedHamiltonian V H` on any convex time set `s : Set ℝ`. -/
 theorem reducedHamiltonian_eq_on_convex (V : Matrix (I ⊕ I) (K ⊕ K) ℝ) {H : (I ⊕ I → ℝ) → ℝ}
     {gradH : (I ⊕ I → ℝ) → (I ⊕ I → ℝ)} {yhat : ℝ → K ⊕ K → ℝ} {s : Set ℝ} (hs : Convex ℝ s)
@@ -445,6 +492,7 @@ theorem reducedHamiltonian_eq_on_convex (V : Matrix (I ⊕ I) (K ⊕ K) ℝ) {H 
     reducedHamiltonian V H (yhat t) = reducedHamiltonian V H (yhat t₀) :=
   hamiltonian_eq_on_convex (reducedGrad := fun z ↦ Vᵀ *ᵥ gradH (V *ᵥ z)) hs hyhat
     (fun τ hτ ↦ hasFDerivAt_reducedHamiltonian V (yhat τ) (hH τ hτ)) ht ht₀
+
 /-- Global exact conservation of `reducedHamiltonian V H` along trajectories on `ℝ`. -/
 theorem reducedHamiltonian_eq_of_forall (V : Matrix (I ⊕ I) (K ⊕ K) ℝ) {H : (I ⊕ I → ℝ) → ℝ}
     {gradH : (I ⊕ I → ℝ) → (I ⊕ I → ℝ)} {yhat : ℝ → K ⊕ K → ℝ}
@@ -464,6 +512,7 @@ theorem symplecticInv_residual_eq_zero_iff {V : Matrix (I ⊕ I) (K ⊕ K) ℝ}
       dyhat = Matrix.poissonJ K ℝ *ᵥ (Vᵀ *ᵥ gradH (V *ᵥ yhat)) := by
   rw [mulVec_sub, mulVec_mulVec, hV.symplecticInv_mul_self, one_mulVec,
     symplecticInv_mulVec_poissonJ_grad, sub_eq_zero]
+
 /-- Cotangent-lift Euclidean Galerkin residual equivalence when $\Phi^{\mathsf{T}} \Phi = I_K$. -/
 theorem cotangentLift_transpose_residual_eq_zero_iff {Φ : Matrix I K ℝ} (hΦ : Φᵀ * Φ = 1)
     (gradH : (I ⊕ I → ℝ) → (I ⊕ I → ℝ)) (yhat dyhat : K ⊕ K → ℝ) :
@@ -490,25 +539,31 @@ $H(q, p) = \frac{1}{2} p^{\mathsf{T}} p - \frac{1}{2} q^{\mathsf{T}} D q +
 noncomputable def separableWaveHamiltonian (D : Matrix I I ℝ) (g : ℝ → ℝ) (y : I ⊕ I → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ((y ∘ Sum.inr) ⬝ᵥ (y ∘ Sum.inr)) -
     (1 / 2 : ℝ) * ((y ∘ Sum.inl) ⬝ᵥ (D *ᵥ (y ∘ Sum.inl))) + ∑ i : I, g (y (Sum.inl i))
+
 /-- Unfolded definition of `Dynamics.separableWaveHamiltonian`. -/
 theorem separableWaveHamiltonian_def (D : Matrix I I ℝ) (g : ℝ → ℝ) (y : I ⊕ I → ℝ) :
     separableWaveHamiltonian D g y =
       (1 / 2 : ℝ) * ((y ∘ Sum.inr) ⬝ᵥ (y ∘ Sum.inr)) -
         (1 / 2 : ℝ) * ((y ∘ Sum.inl) ⬝ᵥ (D *ᵥ (y ∘ Sum.inl))) +
         ∑ i : I, g (y (Sum.inl i)) := by rfl
+
 @[simp, grind =] theorem separableWaveHamiltonian_sumElim (D : Matrix I I ℝ) (g : ℝ → ℝ)
     (q p : I → ℝ) :
     separableWaveHamiltonian D g (Sum.elim q p) =
       (1 / 2 : ℝ) * (p ⬝ᵥ p) - (1 / 2 : ℝ) * (q ⬝ᵥ (D *ᵥ q)) + ∑ i : I, g (q i) := by rfl
+
 /-- Euclidean gradient $(-D q + (g'(q_i))_i, p)$ of `Dynamics.separableWaveHamiltonian`. -/
 def separableWaveGrad (D : Matrix I I ℝ) (g' : ℝ → ℝ) (y : I ⊕ I → ℝ) : I ⊕ I → ℝ :=
   Sum.elim (-(D *ᵥ (y ∘ Sum.inl)) + fun i ↦ g' (y (Sum.inl i))) (y ∘ Sum.inr)
+
 /-- Unfolded definition of `Dynamics.separableWaveGrad`. -/
 theorem separableWaveGrad_def (D : Matrix I I ℝ) (g' : ℝ → ℝ) (y : I ⊕ I → ℝ) :
     separableWaveGrad D g' y =
       Sum.elim (-(D *ᵥ (y ∘ Sum.inl)) + fun i ↦ g' (y (Sum.inl i))) (y ∘ Sum.inr) := by rfl
+
 @[simp, grind =] theorem separableWaveGrad_sumElim (D : Matrix I I ℝ) (g' : ℝ → ℝ) (q p : I → ℝ) :
     separableWaveGrad D g' (Sum.elim q p) = Sum.elim (-(D *ᵥ q) + fun i ↦ g' (q i)) p := by rfl
+
 /-- Exact Fréchet derivative of `Dynamics.separableWaveHamiltonian` for symmetric `D` and
 differentiable scalar potential density `g`. -/
 theorem hasFDerivAt_separableWaveHamiltonian {D : Matrix I I ℝ} (hD : D.IsSymm) {g g' : ℝ → ℝ}
@@ -522,6 +577,7 @@ theorem hasFDerivAt_separableWaveHamiltonian {D : Matrix I I ℝ} (hD : D.IsSymm
       (fun i ↦ hg (y (Sum.inl i)))
     rwa [funext (Matrix.separableScalar_def _), Matrix.separableGrad_def] at hsep
   exact hasFDerivAt_kinetic_sub_quad_add hD.eq y hPot
+
 /-- Canonical Hamiltonian vector field of `Dynamics.separableWaveHamiltonian`:
 $J_{2I} \nabla H(q, p) = (p, D q - (g'(q_i))_{i \in I})$. -/
 theorem poissonJ_mulVec_separableWaveGrad_sumElim [DecidableEq I]
@@ -530,6 +586,7 @@ theorem poissonJ_mulVec_separableWaveGrad_sumElim [DecidableEq I]
       Sum.elim p (D *ᵥ q - fun i ↦ g' (q i)) := by
   rw [separableWaveGrad_sumElim, Matrix.poissonJ_mulVec_sumElim]
   congr 1; ext i; simp only [Pi.neg_apply, Pi.add_apply, Pi.sub_apply]; ring
+
 /-- Cotangent-lift reduction identity for `Dynamics.separableWaveHamiltonian` when
 $\Phi^{\mathsf{T}} \Phi = I_K$. -/
 theorem reducedHamiltonian_cotangentLift_separableWave [Fintype K] [DecidableEq K]
@@ -547,6 +604,7 @@ theorem reducedHamiltonian_cotangentLift_separableWave [Fintype K] [DecidableEq 
     rw [mulVec_mulVec, dotProduct_comm, dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec,
       ← Matrix.mul_assoc, dotProduct_comm]
   rw [hkin, helast]
+
 /-- `Sum.elim` form of `Dynamics.reducedHamiltonian_cotangentLift_separableWave` when
 $\Phi^{\mathsf{T}} \Phi = I_K$. -/
 theorem reducedHamiltonian_cotangentLift_separableWave_sumElim [Fintype K] [DecidableEq K]
@@ -570,10 +628,12 @@ variable {I M : Type*} [Fintype I] [Fintype M] [DecidableEq I] [DecidableEq M]
 U^{\mathsf{T}} \mathbf{1}_I \in \mathbb{R}^M$ for gradient-preserving spDEIM. -/
 noncomputable def spDeimWeights (U : Matrix I M ℝ) (p : M → I) : M → ℝ :=
   (((Matrix.deimSelectionMatrix p)ᵀ * U)⁻¹)ᵀ *ᵥ (Uᵀ *ᵥ fun _ : I ↦ (1 : ℝ))
+
 /-- Unfolded definition of `Dynamics.spDeimWeights`. -/
 theorem spDeimWeights_def (U : Matrix I M ℝ) (p : M → I) :
     spDeimWeights U p =
       (((Matrix.deimSelectionMatrix p)ᵀ * U)⁻¹)ᵀ *ᵥ (Uᵀ *ᵥ fun _ : I ↦ (1 : ℝ)) := by rfl
+
 /-- `Dynamics.spDeimWeights U p` equals `Matrix.deimCoordZeta1` at the all-ones vector. -/
 theorem spDeimWeights_eq_deimCoordZeta1 (U : Matrix I M ℝ) (p : M → I) :
     spDeimWeights U p =
@@ -597,6 +657,7 @@ noncomputable def spDeimHamiltonian (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
     (fun _ : I ↦ (1 : ℝ)) ⬝ᵥ
       (Matrix.deimProj U (Matrix.deimSelectionMatrix p) *ᵥ
         fun i : I ↦ g ((Φ *ᵥ (yhat ∘ Sum.inl)) i))
+
 /-- Unfolded definition of `Dynamics.spDeimHamiltonian`. -/
 theorem spDeimHamiltonian_def (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
     (U : Matrix I M ℝ) (p : M → I) (g : ℝ → ℝ) (yhat : K ⊕ K → ℝ) :
@@ -606,6 +667,7 @@ theorem spDeimHamiltonian_def (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
         (fun _ : I ↦ (1 : ℝ)) ⬝ᵥ
           (Matrix.deimProj U (Matrix.deimSelectionMatrix p) *ᵥ
             fun i : I ↦ g ((Φ *ᵥ (yhat ∘ Sum.inl)) i)) := by rfl
+
 @[simp, grind =] theorem spDeimHamiltonian_sumElim (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
     (U : Matrix I M ℝ) (p : M → I) (g : ℝ → ℝ) (qhat phat : K → ℝ) :
     spDeimHamiltonian D Φ U p g (Sum.elim qhat phat) =
@@ -613,6 +675,7 @@ theorem spDeimHamiltonian_def (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
         (fun _ : I ↦ (1 : ℝ)) ⬝ᵥ
           (Matrix.deimProj U (Matrix.deimSelectionMatrix p) *ᵥ fun i : I ↦ g ((Φ *ᵥ qhat) i)) := by
   rfl
+
 /-- Euclidean gradient of `Dynamics.spDeimHamiltonian` on `K ⊕ K → ℝ`, where the nonlinear force
 uses the Hadamard product `(deimProjᵀ *ᵥ 1) * fun i ↦ g' ((Φ *ᵥ qhat) i)`. -/
 noncomputable def spDeimGrad (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
@@ -622,6 +685,7 @@ noncomputable def spDeimGrad (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
       Φᵀ *ᵥ (((Matrix.deimProj U (Matrix.deimSelectionMatrix p))ᵀ *ᵥ fun _ : I ↦ (1 : ℝ)) *
         fun i : I ↦ g' ((Φ *ᵥ (yhat ∘ Sum.inl)) i)))
     (yhat ∘ Sum.inr)
+
 /-- Unfolded definition of `Dynamics.spDeimGrad`. -/
 theorem spDeimGrad_def (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
     (U : Matrix I M ℝ) (p : M → I) (g' : ℝ → ℝ) (yhat : K ⊕ K → ℝ) :
@@ -631,6 +695,7 @@ theorem spDeimGrad_def (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
           Φᵀ *ᵥ (((Matrix.deimProj U (Matrix.deimSelectionMatrix p))ᵀ *ᵥ fun _ : I ↦ (1 : ℝ)) *
             fun i : I ↦ g' ((Φ *ᵥ (yhat ∘ Sum.inl)) i)))
         (yhat ∘ Sum.inr) := by rfl
+
 @[simp, grind =] theorem spDeimGrad_sumElim (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
     (U : Matrix I M ℝ) (p : M → I) (g' : ℝ → ℝ) (qhat phat : K → ℝ) :
     spDeimGrad D Φ U p g' (Sum.elim qhat phat) =
@@ -639,6 +704,7 @@ theorem spDeimGrad_def (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
           Φᵀ *ᵥ (((Matrix.deimProj U (Matrix.deimSelectionMatrix p))ᵀ *ᵥ fun _ : I ↦ (1 : ℝ)) *
             fun i : I ↦ g' ((Φ *ᵥ qhat) i)))
         phat := by rfl
+
 /-- Sparse $O(|M|)$-sample reduction of the nonlinear spDEIM potential term:
 $\mathbf{1}_I^{\mathsf{T}} \mathbb{P}_{U, p} h_g(\Phi \widehat{q}) =
 \sum_{j \in M} (c_{U, p})_j g((\Phi \widehat{q})_{p(j)})$. -/
@@ -657,6 +723,7 @@ theorem spDeim_nonlinear_eq_sum (Φ : Matrix I K ℝ) (U : Matrix I M ℝ) (p : 
         rw [dotProduct_comm, dotProduct_mulVec, ← mulVec_transpose, dotProduct_comm]
     _ = ∑ j : M, spDeimWeights U p j * g ((Φ *ᵥ qhat) (p j)) := by
         rw [Matrix.transpose_deimSelectionMatrix_mulVec]; rfl
+
 /-- Full $O(|M|)$-sample representation of `Dynamics.spDeimHamiltonian` at `Sum.elim qhat phat`. -/
 theorem spDeimHamiltonian_sumElim_eq_weighted_sum (D : Matrix I I ℝ) (Φ : Matrix I K ℝ)
     (U : Matrix I M ℝ) (p : M → I) (g : ℝ → ℝ) (qhat phat : K → ℝ) :
@@ -664,6 +731,7 @@ theorem spDeimHamiltonian_sumElim_eq_weighted_sum (D : Matrix I I ℝ) (Φ : Mat
       (1 / 2 : ℝ) * (phat ⬝ᵥ phat) - (1 / 2 : ℝ) * (qhat ⬝ᵥ ((Φᵀ * D * Φ) *ᵥ qhat)) +
         ∑ j : M, spDeimWeights U p j * g ((Φ *ᵥ qhat) (p j)) := by
   rw [spDeimHamiltonian_sumElim, spDeim_nonlinear_eq_sum]
+
 /-- Sparse $O(|K| \cdot |M|)$ evaluation of the nonlinear force term in `Dynamics.spDeimGrad`. -/
 theorem spDeimGrad_nonlinear_eq_compressed (Φ : Matrix I K ℝ) (U : Matrix I M ℝ) (p : M → I)
     (g' : ℝ → ℝ) (qhat : K → ℝ) :
@@ -681,6 +749,7 @@ theorem spDeimGrad_nonlinear_eq_compressed (Φ : Matrix I K ℝ) (U : Matrix I M
     · subst hip; ring
     · ring
   rw [Matrix.transpose_deimProj_mulVec_eq, ← spDeimWeights_eq_deimCoordZeta1, hhad, mulVec_mulVec]
+
 /-- Exact Fréchet differentiability and Euclidean gradient of `Dynamics.spDeimHamiltonian`
 everywhere on $\mathbb{R}^{K \sqcup K}$ when `D.IsSymm` and `∀ s, HasDerivAt g (g' s) s`. -/
 theorem hasFDerivAt_spDeimHamiltonian {D : Matrix I I ℝ} (hD : D.IsSymm) (Φ : Matrix I K ℝ)
@@ -725,6 +794,7 @@ theorem poissonJ_mulVec_spDeimGrad_sumElim (D : Matrix I I ℝ) (Φ : Matrix I K
             fun i : I ↦ g' ((Φ *ᵥ qhat) i))) := by
   rw [spDeimGrad_sumElim, Matrix.poissonJ_mulVec_sumElim]
   congr 1; ext k; simp only [Pi.neg_apply, Pi.add_apply, Pi.sub_apply]; ring
+
 /-- Instantaneous conservation of `Dynamics.spDeimHamiltonian` along any trajectory of
 $\dot{\widehat{y}}(t) = J_{2K} \nabla \widehat{H}_{\mathrm{spDEIM}}(\widehat{y}(t))$. -/
 theorem hasDerivAt_spDeimHamiltonian_eq_zero {D : Matrix I I ℝ} (hD : D.IsSymm)
@@ -733,6 +803,7 @@ theorem hasDerivAt_spDeimHamiltonian_eq_zero {D : Matrix I I ℝ} (hD : D.IsSymm
     (hyhat : HasDerivAt yhat (Matrix.poissonJ K ℝ *ᵥ spDeimGrad D Φ U p g' (yhat t)) t) :
     HasDerivAt (fun τ ↦ spDeimHamiltonian D Φ U p g (yhat τ)) 0 t :=
   hasDerivAt_hamiltonian_eq_zero hyhat (hasFDerivAt_spDeimHamiltonian hD Φ U p hg (yhat t))
+
 /-- Exact conservation of `Dynamics.spDeimHamiltonian` on any convex time domain `s : Set ℝ`. -/
 theorem spDeimHamiltonian_eq_on_convex {D : Matrix I I ℝ} (hD : D.IsSymm)
     (Φ : Matrix I K ℝ) (U : Matrix I M ℝ) (p : M → I) {g g' : ℝ → ℝ}
@@ -742,6 +813,7 @@ theorem spDeimHamiltonian_eq_on_convex {D : Matrix I I ℝ} (hD : D.IsSymm)
     spDeimHamiltonian D Φ U p g (yhat t) = spDeimHamiltonian D Φ U p g (yhat t₀) :=
   hamiltonian_eq_on_convex hs hyhat
     (fun τ _ ↦ hasFDerivAt_spDeimHamiltonian hD Φ U p hg (yhat τ)) ht ht₀
+
 /-- Global exact conservation of `Dynamics.spDeimHamiltonian` along trajectories on `ℝ`. -/
 theorem spDeimHamiltonian_eq_of_forall {D : Matrix I I ℝ} (hD : D.IsSymm)
     (Φ : Matrix I K ℝ) (U : Matrix I M ℝ) (p : M → I) {g g' : ℝ → ℝ}
@@ -751,6 +823,7 @@ theorem spDeimHamiltonian_eq_of_forall {D : Matrix I I ℝ} (hD : D.IsSymm)
     spDeimHamiltonian D Φ U p g (yhat t) = spDeimHamiltonian D Φ U p g (yhat t₀) :=
   spDeimHamiltonian_eq_on_convex hD Φ U p hg convex_univ (fun τ _ ↦ hyhat τ)
     (Set.mem_univ t) (Set.mem_univ t₀)
+
 /-- Collinearity exactness of spDEIM: when $\Phi^{\mathsf{T}} \Phi = I_K$, $E_p^{\mathsf{T}} U$ is
 invertible, and $h_g(\Phi \widehat{q}) \in \mathrm{ran}(U)$, `spDeimHamiltonian` coincides with the
 exact cotangent-lift reduced Hamiltonian. -/
@@ -766,6 +839,7 @@ theorem spDeimHamiltonian_eq_reducedHamiltonian_of_mem_range
   rw [spDeimHamiltonian_def, reducedHamiltonian_cotangentLift_separableWave hΦ, ← hc,
     Matrix.deimProj_mulVec_of_mem_range hInv c, hc]
   congr 1; simp only [dotProduct, one_mul]
+
 /-- Explicit `Sum.elim qhat phat` form of `spDeimHamiltonian_eq_reducedHamiltonian_of_mem_range`. -/
 theorem spDeimHamiltonian_sumElim_eq_of_mem_range
     (D : Matrix I I ℝ) {Φ : Matrix I K ℝ} (hΦ : Φᵀ * Φ = 1)

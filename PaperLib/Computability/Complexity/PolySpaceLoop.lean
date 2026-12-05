@@ -489,6 +489,7 @@ end SpacePrimitives
 section WhileLoopMachine
 
 private abbrev WLK (tmI tmS : FinTM2) := (tmI.K ⊕ tmS.K) ⊕ Fin 4
+
 private abbrev WLΛ (tmI tmS : FinTM2) := (tmI.Λ ⊕ tmS.Λ) ⊕ Fin 13
 
 private abbrev WLΓ (αΓ : Type) (tmI tmS : FinTM2) : WLK tmI tmS → Type

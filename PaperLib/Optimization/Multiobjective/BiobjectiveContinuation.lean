@@ -63,7 +63,9 @@ section CriticalManifold
 @[expose] def biobjWeight (lam : ℝ) : Fin 2 → ℝ := ![lam, 1 - lam]
 
 theorem biobjWeight_def (lam : ℝ) : biobjWeight lam = ![lam, 1 - lam] := rfl
+
 @[simp, grind =] theorem biobjWeight_zero (lam : ℝ) : biobjWeight lam 0 = lam := rfl
+
 @[simp, grind =] theorem biobjWeight_one (lam : ℝ) : biobjWeight lam 1 = 1 - lam := rfl
 
 theorem biobjWeight_sum (lam : ℝ) : ∑ i, biobjWeight lam i = 1 := by simp [Fin.sum_univ_two]

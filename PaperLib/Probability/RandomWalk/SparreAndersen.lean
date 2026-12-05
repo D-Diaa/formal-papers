@@ -159,15 +159,20 @@ lemma aug_def (f : AddMonoidAlgebra ℝ ℤ) : aug f = f.coeff.sum (fun _ c ↦ 
   simp [aug, AddMonoidAlgebra.lift_apply]
 
 @[simp] lemma aug_one : aug (1 : AddMonoidAlgebra ℝ ℤ) = 1 := map_one aug
+
 @[simp] lemma aug_mul (f g : AddMonoidAlgebra ℝ ℤ) : aug (f * g) = aug f * aug g := map_mul aug f g
+
 @[simp] lemma aug_add (f g : AddMonoidAlgebra ℝ ℤ) : aug (f + g) = aug f + aug g := map_add aug f g
+
 /-- Scalar homogeneity of total-mass augmentation `aug`. -/
 lemma aug_smul (r : ℝ) (f : AddMonoidAlgebra ℝ ℤ) : aug (r • f) = r * aug f :=
   map_smul aug r f
+
 /-- Total-mass augmentation of a point mass `AddMonoidAlgebra.single k r` equals `r`. -/
 lemma aug_single (k : ℤ) (r : ℝ) :
     aug (AddMonoidAlgebra.single k r) = r := by
   simp [aug_def]
+
 /-- Multiplicativity of total-mass augmentation `aug` on powers. -/
 lemma aug_pow (f : AddMonoidAlgebra ℝ ℤ) (m : ℕ) : aug (f ^ m) = (aug f) ^ m := map_pow aug f m
 
@@ -190,6 +195,7 @@ noncomputable def survDist (w : AddMonoidAlgebra ℝ ℤ) : ℕ → AddMonoidAlg
   | n + 1 => posProj (w * survDist w n)
 
 @[simp] lemma survDist_zero (w : AddMonoidAlgebra ℝ ℤ) : survDist w 0 = 1 := by rfl
+
 @[simp] lemma survDist_succ (w : AddMonoidAlgebra ℝ ℤ) (n : ℕ) :
     survDist w (n + 1) = posProj (w * survDist w n) := by rfl
 
@@ -208,14 +214,18 @@ noncomputable def returnProb (w : AddMonoidAlgebra ℝ ℤ) (m : ℕ) : ℝ := (
 
 lemma survProb_def (w : AddMonoidAlgebra ℝ ℤ) (n : ℕ) :
     survProb w n = aug (survDist w n) := by rfl
+
 lemma nonnegProb_def (w : AddMonoidAlgebra ℝ ℤ) (m : ℕ) :
     nonnegProb w m = aug (posProj (w ^ m)) := by rfl
+
 lemma returnProb_def (w : AddMonoidAlgebra ℝ ℤ) (m : ℕ) :
     returnProb w m = (w ^ m).coeff 0 := by rfl
 
 @[simp] lemma survProb_zero (w : AddMonoidAlgebra ℝ ℤ) : survProb w 0 = 1 := by simp [survProb_def]
+
 @[simp] lemma nonnegProb_zero (w : AddMonoidAlgebra ℝ ℤ) : nonnegProb w 0 = 1 := by
   simp [nonnegProb_def]
+
 @[simp] lemma returnProb_zero (w : AddMonoidAlgebra ℝ ℤ) : returnProb w 0 = 1 := by
   simp [returnProb_def]
 

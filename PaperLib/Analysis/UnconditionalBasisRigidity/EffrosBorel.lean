@@ -145,14 +145,18 @@ theorem isClosed (W : ClosedSubspace 𝕜 X) : IsClosed (W : Set X) := W.isClose
 def bot : ClosedSubspace 𝕜 X := ⟨⊥, by simp⟩
 
 @[simp] theorem toSubmodule_bot : (bot : ClosedSubspace 𝕜 X).toSubmodule = ⊥ := by rfl
+
 @[simp] theorem mem_bot {x : X} : x ∈ (bot : ClosedSubspace 𝕜 X) ↔ x = 0 := Submodule.mem_bot 𝕜
+
 @[simp] theorem coe_bot : ((bot : ClosedSubspace 𝕜 X) : Set X) = {0} := Submodule.bot_coe
 
 /-- The ambient space `X` as a closed subspace of `X`. -/
 def top : ClosedSubspace 𝕜 X := ⟨⊤, isClosed_univ⟩
 
 @[simp] theorem toSubmodule_top : (top : ClosedSubspace 𝕜 X).toSubmodule = ⊤ := by rfl
+
 @[simp] theorem mem_top (x : X) : x ∈ (top : ClosedSubspace 𝕜 X) := Submodule.mem_top
+
 @[simp] theorem coe_top : ((top : ClosedSubspace 𝕜 X) : Set X) = Set.univ := Submodule.top_coe
 
 /-- Canonical `Inhabited` instance on `ClosedSubspace 𝕜 X` given by `bot`. -/

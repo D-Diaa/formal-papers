@@ -577,59 +577,72 @@ theorem exists_craig_interpolant_of_semanticEntails {φ ψ : PropForm α}
 theorem exists_satisfiesTheory_bool :
     ∃ (v : Bool → Bool) (Γ : Set (PropForm Bool)), SatisfiesTheory v Γ :=
   ⟨_root_.id, {var true}, satisfiesTheory_iff.mpr fun _ hψ ↦ (Set.mem_singleton_iff.mp hψ) ▸ rfl⟩
+
 /-- Negative witness for `PropForm.SatisfiesTheory` over `Bool`. -/
 theorem exists_not_satisfiesTheory_bool :
     ∃ (v : Bool → Bool) (Γ : Set (PropForm Bool)), ¬ SatisfiesTheory v Γ :=
   ⟨_root_.id, {var false}, fun h ↦
     Bool.noConfusion (satisfiesTheory_iff.mp h (var false) (Set.mem_singleton _))⟩
+
 /-- Positive witness for `PropForm.IsSatisfiable` over `Bool`. -/
 theorem exists_isSatisfiable_bool : ∃ Γ : Set (PropForm Bool), IsSatisfiable Γ :=
   ⟨{var true}, ⟨_root_.id, satisfiesTheory_iff.mpr fun _ hψ ↦ (Set.mem_singleton_iff.mp hψ) ▸ rfl⟩⟩
+
 /-- Negative witness for `PropForm.IsSatisfiable` over `Bool`. -/
 theorem exists_not_isSatisfiable_bool : ∃ Γ : Set (PropForm Bool), ¬ IsSatisfiable Γ :=
   ⟨{var true, (var true).imp .bot}, fun ⟨v, hv⟩ ↦ by
     have h₁ := satisfiesTheory_iff.mp hv (var true) (Or.inl rfl)
     have h₂ := satisfiesTheory_iff.mp hv ((var true).imp .bot) (Or.inr rfl)
     exact Bool.noConfusion ((eval_imp_eq_true_iff v (var true) .bot).mp h₂ h₁)⟩
+
 /-- Positive witness for `PropForm.IsConsistent` over `Bool`. -/
 theorem exists_isConsistent_bool : ∃ Γ : Set (PropForm Bool), IsConsistent Γ :=
   let ⟨Γ, hΓ⟩ := exists_isSatisfiable_bool; ⟨Γ, (isConsistent_iff_isSatisfiable Γ).mpr hΓ⟩
+
 /-- Negative witness for `PropForm.IsConsistent` over `Bool`. -/
 theorem exists_not_isConsistent_bool : ∃ Γ : Set (PropForm Bool), ¬ IsConsistent Γ :=
   ⟨{var true, (var true).imp .bot}, fun h ↦ h ⟨.mp (.ax (Or.inr rfl)) (.ax (Or.inl rfl))⟩⟩
+
 /-- Positive witness for `PropForm.IsMaximalConsistent` over `Bool`. -/
 theorem exists_isMaximalConsistent_bool : ∃ M : Set (PropForm Bool), IsMaximalConsistent M :=
   let ⟨_, hΓ⟩ := exists_isConsistent_bool
   let ⟨M, _, hM⟩ := exists_isMaximalConsistent_superset hΓ; ⟨M, hM⟩
+
 /-- Negative witness for `PropForm.IsMaximalConsistent` over `Bool`. -/
 theorem exists_not_isMaximalConsistent_bool :
     ∃ M : Set (PropForm Bool), ¬ IsMaximalConsistent M :=
   let ⟨Γ, hΓ⟩ := exists_not_isConsistent_bool; ⟨Γ, fun h ↦ hΓ h.1⟩
+
 /-- Positive witness for `PropForm.HilbertProves` over `Bool`. -/
 theorem exists_hilbertProves_bool :
     ∃ (Γ : Set (PropForm Bool)) (φ : PropForm Bool), HilbertProves Γ φ :=
   ⟨{var true}, var true, ⟨.ax (Set.mem_singleton _)⟩⟩
+
 /-- Negative witness for `PropForm.HilbertProves` over `Bool` separating distinct atoms. -/
 theorem exists_not_hilbertProves_bool :
     ∃ (Γ : Set (PropForm Bool)) (φ : PropForm Bool), ¬ HilbertProves Γ φ :=
   ⟨{var true}, var false, fun h ↦
     Bool.noConfusion <| h.semanticEntails _root_.id
       (satisfiesTheory_iff.mpr fun _ hψ ↦ (Set.mem_singleton_iff.mp hψ) ▸ rfl)⟩
+
 /-- Positive witness for `PropForm.SemanticEntails` over `Bool`. -/
 theorem exists_semanticEntails_bool :
     ∃ (Γ : Set (PropForm Bool)) (φ : PropForm Bool), SemanticEntails Γ φ :=
   ⟨{var true}, var true, semanticEntails_iff.mpr fun _ hv ↦
     satisfiesTheory_iff.mp hv (var true) (Set.mem_singleton _)⟩
+
 /-- Negative witness for `PropForm.SemanticEntails` over `Bool` separating distinct atoms. -/
 theorem exists_not_semanticEntails_bool :
     ∃ (Γ : Set (PropForm Bool)) (φ : PropForm Bool), ¬ SemanticEntails Γ φ :=
   ⟨{var true}, var false, fun h ↦
     Bool.noConfusion <| semanticEntails_iff.mp h _root_.id
       (satisfiesTheory_iff.mpr fun _ hψ ↦ (Set.mem_singleton_iff.mp hψ) ▸ rfl)⟩
+
 /-- Positive witness for `PropForm.SequentValid` over `Bool`. -/
 theorem exists_sequentValid_bool : ∃ Γ Δ : List (PropForm Bool), SequentValid Γ Δ :=
   ⟨[var true], [var true], sequentValid_iff.mpr fun _ hv ↦
     ⟨var true, List.mem_cons_self, hv (var true) List.mem_cons_self⟩⟩
+
 /-- Negative witness for `PropForm.SequentValid` over `Bool` separating distinct atoms. -/
 theorem exists_not_sequentValid_bool : ∃ Γ Δ : List (PropForm Bool), ¬ SequentValid Γ Δ :=
   ⟨[var true], [var false], fun h ↦ by

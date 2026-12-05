@@ -494,7 +494,7 @@ theorem exists_path_ball_diff_singleton {w₀ zstar : ℂ} {R : ℝ}
     · exact hp₁ _
     · exact hp₂ _
 
-/-! ### 2. Stokes pullback identity and uniform decay on rays and flat-chart segments -/
+/-! ### 2. Stokes pullback identity, small-ray decay, and flat-chart segment covectors -/
 
 /-- Generalized Stokes pullback identity scaled by `Real.exp (-t)` on a `C^1` regular segment. -/
 theorem exp_neg_stokes_C1_seg

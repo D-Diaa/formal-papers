@@ -81,9 +81,11 @@ theorem degenerateStirlingSecond_eq_zero_of_lt (lam : A) {n k : ℕ} (h : n < k)
 
 @[simp, grind =] theorem degenerateStirlingSecond_zero_succ (lam : A) (k : ℕ) :
     degenerateStirlingSecond lam 0 (k + 1) = 0 := by simp [degenerateStirlingSecond_def]
+
 @[simp, grind =] theorem degenerateStirlingSecond_succ_zero (lam : A) (n : ℕ) :
     degenerateStirlingSecond lam (n + 1) 0 = 0 := by
   rw [degenerateStirlingSecond_def]; refine Finset.sum_eq_zero fun m _ ↦ ?_; cases m <;> simp
+
 @[simp, grind =] theorem degenerateStirlingSecond_self (lam : A) (n : ℕ) :
     degenerateStirlingSecond lam n n = 1 := by
   rw [degenerateStirlingSecond_def, Finset.sum_range_succ]
@@ -92,11 +94,14 @@ theorem degenerateStirlingSecond_eq_zero_of_lt (lam : A) {n k : ℕ} (h : n < k)
     Finset.sum_eq_zero fun m hm ↦ by
       simp [Nat.stirlingSecond_eq_zero_of_lt (Finset.mem_range.mp hm)]
   simp [hlow, Nat.stirlingSecond_self]
+
 @[simp 1100, grind =] theorem degenerateStirlingSecond_zero_zero (lam : A) :
     degenerateStirlingSecond lam 0 0 = 1 := by rw [degenerateStirlingSecond_def]; simp
+
 @[simp, grind =] theorem degenerateStirlingSecond_zero_left (n k : ℕ) :
     degenerateStirlingSecond (0 : A) n k = (n.stirlingSecond k : A) := by
   rw [degenerateStirlingSecond_def]; simp [degenerateStirlingFirst_zero_left]
+
 @[simp, grind =] theorem degenerateStirlingSecond_one_left (n k : ℕ) :
     degenerateStirlingSecond (1 : A) n k = if n = k then 1 else 0 := by
   rw [degenerateStirlingSecond_def]
@@ -308,15 +313,19 @@ theorem degStirlingSecondPow_def (lam : R) (k : ℕ) :
     coeff n (degStirlingSecondPow R lam k) =
       algebraMap ℚ R (1 / (n.factorial : ℚ)) * degenerateStirlingSecond lam n k :=
   coeff_mk _ _
+
 @[simp] theorem constantCoeff_degStirlingSecondPow (lam : R) (k : ℕ) :
     constantCoeff (degStirlingSecondPow R lam k) = if k = 0 then 1 else 0 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_degStirlingSecondPow]; cases k <;> simp
+
 @[simp] theorem map_degStirlingSecondPow {S : Type*} [CommRing S] [Algebra ℚ S]
     (f : R →+* S) (lam : R) (k : ℕ) :
     map f (degStirlingSecondPow R lam k) = degStirlingSecondPow S (f lam) k := by
   ext n; simp [RingHom.map_rat_algebraMap, RingHom.map_degenerateStirlingSecond]
+
 @[simp] theorem degStirlingSecondPow_zero (lam : R) :
     degStirlingSecondPow R lam 0 = 1 := by ext n; cases n <;> simp
+
 @[simp] theorem degStirlingSecondPow_zero_left (k : ℕ) :
     degStirlingSecondPow R 0 k = stirlingSecondPow R k := by
   ext n
@@ -395,6 +404,7 @@ theorem degenerateBellPoly_def (lam x : A) (n : ℕ) :
 @[simp, grind =] theorem _root_.Polynomial.eval_degenerateBell (lam x : A) (n : ℕ) :
     (Polynomial.degenerateBell A lam n).eval x = degenerateBellPoly lam x n := by
   simp [Polynomial.degenerateBell_def, degenerateBellPoly_def, Polynomial.eval_finsetSum]
+
 @[simp, grind =] theorem _root_.Polynomial.coeff_degenerateBell (lam : A) (n k : ℕ) :
     (Polynomial.degenerateBell A lam n).coeff k = degenerateStirlingSecond lam n k := by
   rw [Polynomial.degenerateBell_def, finsetSum_coeff]
@@ -403,19 +413,24 @@ theorem degenerateBellPoly_def (lam x : A) (n : ℕ) :
   split_ifs with hk
   · rfl
   · exact (degenerateStirlingSecond_eq_zero_of_lt lam (by omega)).symm
+
 @[simp, grind =] theorem degenerateBellPoly_zero (lam x : A) :
     degenerateBellPoly lam x 0 = 1 := by simp [degenerateBellPoly_def]
+
 @[simp, grind =] theorem degenerateBellPoly_one (lam x : A) :
     degenerateBellPoly lam x 1 = x := by simp [degenerateBellPoly_def, Finset.sum_range_succ]
+
 @[simp, grind =] theorem degenerateBellPoly_zero_right (lam : A) (n : ℕ) :
     degenerateBellPoly lam 0 n = if n = 0 then 1 else 0 := by
   cases n with
   | zero => simp
   | succ n => rw [degenerateBellPoly_def, Finset.sum_range_succ']; simp
+
 @[simp, grind =] theorem degenerateBellPoly_zero_left (x : A) (n : ℕ) :
     degenerateBellPoly (0 : A) x n =
       ∑ k ∈ Finset.range (n + 1), (n.stirlingSecond k : A) * x ^ k := by
   simp [degenerateBellPoly_def]
+
 @[simp, grind =] theorem degenerateBellPoly_one_left (x : A) (n : ℕ) :
     degenerateBellPoly (1 : A) x n = x ^ n := by simp [degenerateBellPoly_def, ite_mul]
 
@@ -677,30 +692,37 @@ theorem partialBellPoly_def (n k : ℕ) (x : ℕ → R) :
 
 @[simp, grind =] theorem partialBellPoly_zero_succ (k : ℕ) (x : ℕ → R) :
     partialBellPoly 0 (k + 1) x = 0 := by simp [partialBellPoly_def]
+
 @[simp, grind =] theorem partialBellPoly_succ_zero (n : ℕ) (x : ℕ → R) :
     partialBellPoly (n + 1) 0 x = 0 := by simp [partialBellPoly_def]
+
 /-- Vanishing above the diagonal: $B_{n, k}(x) = 0$ whenever $n < k$. -/
 theorem partialBellPoly_eq_zero_of_lt {n k : ℕ} (h : n < k) (x : ℕ → R) :
     partialBellPoly n k x = 0 := by
   rw [partialBellPoly_def, ordBellPoly_eq_zero_of_lt h, mul_zero]
+
 @[simp, grind =] theorem partialBellPoly_self (n : ℕ) (x : ℕ → R) :
     partialBellPoly n n x = x 1 ^ n := by
   rw [partialBellPoly_def, div_self (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)), map_one,
     one_mul, ordBellPoly_self]; simp
+
 @[simp 1100, grind =] theorem partialBellPoly_zero_zero (x : ℕ → R) :
     partialBellPoly 0 0 x = 1 := by rw [partialBellPoly_def]; simp
+
 /-- First-column evaluation $B_{n, 1}(x) = x_n$ for all $n \ge 1$. -/
 theorem partialBellPoly_one {n : ℕ} (hn : 1 ≤ n) (x : ℕ → R) :
     partialBellPoly n 1 x = x n := by
   rw [partialBellPoly_def, ordBellPoly_one hn, Nat.factorial_one, Nat.cast_one, div_one,
     ← mul_assoc, ← map_mul, mul_one_div_cancel (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)),
     map_one, one_mul]
+
 /-- Support congruence: $B_{n, k}(x)$ depends only on $x_1, \dots, x_n$. -/
 theorem partialBellPoly_congr {n k : ℕ} {x y : ℕ → R}
     (h : ∀ m, 1 ≤ m → m ≤ n → x m = y m) :
     partialBellPoly n k x = partialBellPoly n k y := by
   rw [partialBellPoly_def, partialBellPoly_def]
   congr 1; exact ordBellPoly_congr fun m hm1 hm2 ↦ by rw [h m hm1 hm2]
+
 /-- Refined support congruence: for $1 \le k \le n$, $B_{n, k}(x)$ depends only on
 $x_1, \dots, x_{n - k + 1}$. -/
 theorem partialBellPoly_congr_sub {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) {x y : ℕ → R}
@@ -708,6 +730,7 @@ theorem partialBellPoly_congr_sub {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) {x 
     partialBellPoly n k x = partialBellPoly n k y := by
   rw [partialBellPoly_def, partialBellPoly_def]
   congr 1; exact ordBellPoly_congr_sub hk hkn fun m hm1 hm2 ↦ by rw [h m hm1 hm2]
+
 /-- Ring homomorphisms between commutative $\mathbb{Q}$-algebras preserve `partialBellPoly`. -/
 theorem RingHom.map_partialBellPoly {S : Type*} [CommRing S] [Algebra ℚ S] (f : R →+* S)
     (n k : ℕ) (x : ℕ → R) :

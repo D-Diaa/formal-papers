@@ -1089,9 +1089,13 @@ private abbrev Z2Grp : Type := Multiplicative (ZMod 2)
 
 private local instance instFiniteZ2Grp : Finite Z2Grp :=
   Finite.of_equiv (ZMod 2) Multiplicative.ofAdd
+
 private local instance instTopologicalSpaceZ2Grp : TopologicalSpace Z2Grp := ⊥
+
 private local instance instDiscreteTopologyZ2Grp : DiscreteTopology Z2Grp := ⟨rfl⟩
+
 private local instance instIsTopologicalGroupZ2Grp : IsTopologicalGroup Z2Grp := ⟨⟩
+
 private local instance instCompactSpaceZ2Grp : CompactSpace Z2Grp := Finite.compactSpace
 
 private theorem one_ne_gen_z2Grp : (1 : Z2Grp) ≠ Multiplicative.ofAdd (1 : ZMod 2) := by

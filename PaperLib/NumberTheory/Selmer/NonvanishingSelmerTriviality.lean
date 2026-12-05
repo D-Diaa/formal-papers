@@ -75,7 +75,7 @@ open NumberTheory TensorProduct
 
 namespace NumberTheory.Selmer
 
-/-! ### 1. De Rham Cotangent Duality, Period Factorization, and Dual Exponential Non-Vanishing -/
+/-! ### 1. Abstract Cotangent Pairing, Period Factorization, and Non-Vanishing -/
 
 section CotangentEvaluation
 
@@ -83,8 +83,8 @@ variable {K Vtan Dcot : Type*} [Field K]
   [AddCommGroup Vtan] [Module K Vtan]
   [AddCommGroup Dcot] [Module K Dcot]
 
-/-- Evaluation functional `ev_{ω_f} : Vtan →ₗ[K] K` sending a `p`-adic tangent vector `v` to its
-de Rham pairing `BdR v ωf` against a modular differential `ωf : Dcot`. -/
+/-- Evaluation functional `Vtan →ₗ[K] K` sending `v : Vtan` to the bilinear pairing `BdR v ωf`
+against a fixed element `ωf : Dcot`. -/
 def cotangentEvalMap (BdR : Vtan →ₗ[K] Dcot →ₗ[K] K) (ωf : Dcot) : Vtan →ₗ[K] K :=
   BdR.flip ωf
 
@@ -107,8 +107,8 @@ theorem cotangentEvalMap_injective {BdR : Vtan →ₗ[K] Dcot →ₗ[K] K} {ωf 
   rcases Submodule.mem_span_singleton.mp hu with ⟨c, rfl⟩
   rw [map_smul, hv, smul_zero]
 
-/-- One-dimensional de Rham cotangent evaluation isomorphism `Vtan ≃ₗ[K] K` induced by a
-left-separating pairing `BdR` and a spanning differential `ωf` paired non-trivially with `v₀`. -/
+/-- Linear isomorphism `Vtan ≃ₗ[K] K` induced by a left-separating pairing `BdR`, a spanning
+element `ωf : Dcot`, and a vector `v₀ : Vtan` with `BdR v₀ ωf ≠ 0`. -/
 noncomputable def cotangentEvalEquiv {BdR : Vtan →ₗ[K] Dcot →ₗ[K] K} {ωf : Dcot}
     (hsep : BdR.SeparatingLeft) (hspan : Submodule.span K {ωf} = ⊤)
     {v₀ : Vtan} (hv₀ : BdR v₀ ωf ≠ 0) : Vtan ≃ₗ[K] K :=
@@ -136,8 +136,8 @@ variable {K V HglobV Vtan Dcot : Type*} {HlocV : V → Type*} [Field K]
   [AddCommGroup Dcot] [Module K Dcot]
   [∀ v, AddCommGroup (HlocV v)] [∀ v, Module K (HlocV v)]
 
-/-- The algebraic `L`-ratio `L^alg(z) := BdR (exp*_K (∂_p (loc_{V,p} z))) ω_f ∈ K` attached to a
-global rational cohomology class `z : HglobV` via Bloch–Kato's dual exponential map at `p`. -/
+/-- The scalar `BdR (expDualK (singularResidueProj FV p (locV p z))) ωf ∈ K` attached to
+`z : HglobV` via an abstract quotient map `expDualK` at `p` and bilinear pairing `BdR`. -/
 def algebraicLValue (locV : ∀ v : V, HglobV →ₗ[K] HlocV v)
     (FV : LinearSelmerStructure K HlocV) (p : V)
     (expDualK : (HlocV p ⧸ FV.localCond p) →ₗ[K] Vtan)
@@ -153,8 +153,8 @@ theorem algebraicLValue_def (locV : ∀ v : V, HglobV →ₗ[K] HlocV v)
       cotangentEvalMap BdR ωf (expDualK (singularResidueProj FV p (locV p z))) :=
   rfl
 
-/-- **Period and algebraic `L`-value non-vanishing**: if `Lf = Ωf * algebraMap K C (L^alg(zf))` in
-a field `K`-algebra `C` and `Lf ≠ 0`, then both the period `Ωf` and `L^alg(zf)` are nonzero. -/
+/-- If `Lf = Ωf * algebraMap K C (algebraicLValue locV FV p expDualK BdR ωf zf)` in a field
+`K`-algebra `C` and `Lf ≠ 0`, then both `Ωf ≠ 0` and `algebraicLValue ... zf ≠ 0`. -/
 theorem period_and_algebraicLValue_ne_zero_of_lValue_ne_zero
     {C : Type*} [Field C] [Algebra K C]
     {locV : ∀ v : V, HglobV →ₗ[K] HlocV v}
@@ -169,8 +169,8 @@ theorem period_and_algebraicLValue_ne_zero_of_lValue_ne_zero
   · rw [hlf, hΩ, zero_mul]
   · rw [hlf, halg, map_zero, mul_zero]
 
-/-- **Dual exponential non-vanishing from `L(f, 1) ≠ 0`** (Kato 2004, Theorem 14.2): if `Lf ≠ 0`
-under Kato's explicit period relation, then `expDualK (∂_p (loc_{V,p} zf)) ≠ 0` in `Vtan`. -/
+/-- Under the assumed factorization `hlf` with `Lf ≠ 0`, the image
+`expDualK (singularResidueProj FV p (locV p zf))` is nonzero in `Vtan`. -/
 theorem expDual_ne_zero_of_lValue_ne_zero
     {C : Type*} [Field C] [Algebra K C]
     {locV : ∀ v : V, HglobV →ₗ[K] HlocV v}
@@ -186,8 +186,8 @@ theorem expDual_ne_zero_of_lValue_ne_zero
   apply halg
   rw [algebraicLValue_def, hexp0, map_zero]
 
-/-- **Singular residue non-vanishing at `p` from `L(f, 1) ≠ 0`**: under Kato's period relation,
-`Lf ≠ 0` forces `singularResidueProj FV p (locV p zf) ≠ 0` (so `locV p zf ∉ FV.localCond p`). -/
+/-- Under the assumed factorization `hlf` with `Lf ≠ 0`, the singular residue
+`singularResidueProj FV p (locV p zf)` is nonzero (so `locV p zf ∉ FV.localCond p`). -/
 theorem singularResidue_ne_zero_of_lValue_ne_zero
     {C : Type*} [Field C] [Algebra K C]
     {locV : ∀ v : V, HglobV →ₗ[K] HlocV v}
@@ -202,8 +202,8 @@ theorem singularResidue_ne_zero_of_lValue_ne_zero
   apply expDual_ne_zero_of_lValue_ne_zero hlf hne
   rw [hres0, map_zero]
 
-/-- **One-dimensional tangent spanning**: when `BdR` is left-separating, `Dcot = K ∙ ωf`, and
-`Lf ≠ 0`, the dual exponential image `expDualK (∂_p (loc_{V,p} zf))` spans `Vtan` over `K`. -/
+/-- When `BdR` is left-separating, `Dcot` is spanned by `ωf`, and `hlf` holds with `Lf ≠ 0`, the
+image `expDualK (singularResidueProj FV p (locV p zf))` spans `Vtan` over `K`. -/
 theorem span_expDual_eq_top_of_lValue_ne_zero
     {C : Type*} [Field C] [Algebra K C]
     {locV : ∀ v : V, HglobV →ₗ[K] HlocV v}
@@ -229,7 +229,7 @@ theorem span_expDual_eq_top_of_lValue_ne_zero
 
 end AlgebraicLValueAndPeriodTransfer
 
-/-! ### 2. Bloch–Kato Lattice Propagation Along `T_f → V_f → W_f` and DVR Vanishing -/
+/-! ### 2. Lattice Propagation Along `HglobT → HglobV → HglobW` and DVR Vanishing -/
 
 section BlochKatoLatticePropagation
 
@@ -256,7 +256,7 @@ theorem restrictScalarsSelmerStructure_localCond (FV : LinearSelmerStructure K H
   rfl
 
 /-- Membership in the `𝒪`-restricted global Selmer module coincides with membership in the
-`K`-linear rational Bloch–Kato Selmer space `selmerModule locV FV`. -/
+`K`-linear Selmer space `selmerModule locV FV`. -/
 theorem mem_selmerModule_restrictScalars_iff {HglobV : Type*} [AddCommGroup HglobV]
     [Module K HglobV] [Module 𝒪 HglobV] [IsScalarTower 𝒪 K HglobV]
     (locV : ∀ v : V, HglobV →ₗ[K] HlocV v) (FV : LinearSelmerStructure K HlocV) (x : HglobV) :
@@ -291,8 +291,8 @@ theorem mem_discreteBlochKatoStructure_localCond_iff (πLoc : ∀ v : V, HlocV v
       ∃ x ∈ FV.localCond v, πLoc v x = y :=
   Submodule.mem_map
 
-/-- Canonical `𝒪`-linear map `H¹_f(T_f) →ₗ[𝒪] H¹_f(V_f)` induced by a global lattice map `ιGlob`
-intertwining `locT` and `locV`. -/
+/-- Canonical `𝒪`-linear map from the pullback Selmer module on `HglobT` to the `𝒪`-restricted
+Selmer module on `HglobV`, induced by `ιGlob` intertwining `locT` and `locV`. -/
 def integralToRationalSelmerMap {HglobT HglobV : Type*}
     [AddCommGroup HglobT] [Module 𝒪 HglobT]
     [AddCommGroup HglobV] [Module K HglobV] [Module 𝒪 HglobV] [IsScalarTower 𝒪 K HglobV]
@@ -325,8 +325,8 @@ theorem coe_integralToRationalSelmerMap_apply {HglobT HglobV : Type*}
     (integralToRationalSelmerMap locT locV ιLoc ιGlob hcomm FV t : HglobV) = ιGlob t.1 :=
   rfl
 
-/-- Canonical `𝒪`-linear projection `H¹_f(V_f) →ₗ[𝒪] H¹_f(W_f)` induced by `πGlob` intertwining
-`locV` and `locW`. -/
+/-- Canonical `𝒪`-linear map from the `𝒪`-restricted Selmer module on `HglobV` to the pushforward
+Selmer module on `HglobW`, induced by `πGlob` intertwining `locV` and `locW`. -/
 def rationalToDiscreteSelmerMap {HglobV HglobW : Type*}
     [AddCommGroup HglobV] [Module K HglobV] [Module 𝒪 HglobV] [IsScalarTower 𝒪 K HglobV]
     [AddCommGroup HglobW] [Module 𝒪 HglobW]
@@ -475,8 +475,8 @@ theorem isTorsion_integralSelmer_of_rationalSelmer_eq_bot
   obtain ⟨c, hc⟩ := @hker ⟨t.1, hmemV⟩
   exact ⟨c, Subtype.ext (by simpa [Submonoid.smul_def] using congrArg Subtype.val hc)⟩
 
-/-- Rationalization vanishing `Subsingleton (K ⊗[𝒪] H¹_f(T_f))` whenever `selmerModule locV FV = ⊥`
-and `ker ιGlob` is `𝒪`-torsion. -/
+/-- Tensoring the pullback Selmer module on `HglobT` with `K = Frac(𝒪)` yields a `Subsingleton`
+whenever `selmerModule locV FV = ⊥` and `LinearMap.ker ιGlob` is `𝒪`-torsion. -/
 theorem subsingleton_tensorProduct_integralSelmer_of_rationalSelmer_eq_bot
     {𝒪 K V HglobT HglobV : Type*} [CommRing 𝒪] [Field K] [Algebra 𝒪 K] [IsFractionRing 𝒪 K]
     {HlocT HlocV : V → Type*}
@@ -497,7 +497,7 @@ theorem subsingleton_tensorProduct_integralSelmer_of_rationalSelmer_eq_bot
 
 end BlochKatoLatticePropagation
 
-/-! ### 3. Kato's Rational Bloch–Kato Selmer Vanishing Theorem When `L(f, 1) ≠ 0` -/
+/-! ### 3. Abstract Rational Selmer Vanishing Under Non-Vanishing Factorization -/
 
 section RationalBlochKatoVanishing
 
@@ -510,8 +510,8 @@ variable {K C V HglobV HglobDualV Vtan Dcot : Type*} {HlocV HlocDualV : V → Ty
   [∀ v, AddCommGroup (HlocV v)] [∀ v, Module K (HlocV v)]
   [∀ v, AddCommGroup (HlocDualV v)] [∀ v, Module K (HlocDualV v)]
 
-/-- **Local-at-`p` Bloch–Kato vanishing from `L(f, 1) ≠ 0`**: every rational Bloch–Kato Selmer class
-`s ∈ selmerModule locDualV GV` satisfies `locDualV p s = 0`. -/
+/-- Under global reciprocity, mutual orthogonality, and the assumed factorization `hlf` with
+`Lf ≠ 0`, every `s ∈ selmerModule locDualV GV` satisfies `locDualV p s = 0`. -/
 theorem locDual_at_p_eq_zero_of_lValue_ne_zero
     {BK : ∀ v : V, HlocV v →ₗ[K] HlocDualV v →ₗ[K] K}
     {locV : ∀ v : V, HglobV →ₗ[K] HlocV v}
@@ -544,8 +544,8 @@ theorem locDual_at_p_eq_zero_of_lValue_ne_zero
     rw [map_smul, LinearMap.smul_apply, hpair0, smul_zero]
   exact congrArg Subtype.val hw0
 
-/-- When `L(f, 1) ≠ 0`, the rational Bloch–Kato Selmer space `selmerModule locDualV GV` coincides
-with its `p`-strictification `selmerModule locDualV (GV.strictify {p})`. -/
+/-- Under global reciprocity, mutual orthogonality, and the assumed factorization `hlf` with
+`Lf ≠ 0`, `selmerModule locDualV GV` equals its `p`-strictification `GV.strictify {p}`. -/
 theorem rational_selmer_eq_strictify_at_p_of_lValue_ne_zero
     {BK : ∀ v : V, HlocV v →ₗ[K] HlocDualV v →ₗ[K] K}
     {locV : ∀ v : V, HglobV →ₗ[K] HlocV v}
@@ -572,9 +572,9 @@ theorem rational_selmer_eq_strictify_at_p_of_lValue_ne_zero
   exact locDual_at_p_eq_zero_of_lValue_ne_zero hrec horth hsep_dR hspan_cot hPtan_sep hfactor
     hzf hlf hne hs
 
-/-- **Kato's rational Bloch–Kato Selmer vanishing theorem** (Kato 2004, Theorem 14.2, and Rubin
-2000, Theorem 3.5.4): when `L(f, 1) ≠ 0` and Kolyvagin derivative classes detect nonzero `p`-strict
-classes away from `p`, the rational Bloch–Kato Selmer space vanishes (`H¹_f(ℚ, V_f) = ⊥`). -/
+/-- **Abstract rational Selmer vanishing**: under global reciprocity, mutual orthogonality, an
+assumed factorization `hlf` with `Lf ≠ 0`, and a detection hypothesis on `p`-strict classes,
+the dual rational Selmer module vanishes (`selmerModule locDualV GV = ⊥`). -/
 theorem blochKato_rational_selmer_eq_bot_of_lValue_ne_zero
     {BK : ∀ v : V, HlocV v →ₗ[K] HlocDualV v →ₗ[K] K}
     {locV : ∀ v : V, HglobV →ₗ[K] HlocV v}
@@ -601,8 +601,8 @@ theorem blochKato_rational_selmer_eq_bot_of_lValue_ne_zero
       hfactor hzf hlf hne,
     strict_at_p_selmer_eq_bot_of_kolyvagin_detection hrec horth p hdetect]
 
-/-- `Subsingleton` formulation of Kato's rational Bloch–Kato Selmer vanishing theorem when
-`L(f, 1) ≠ 0`. -/
+/-- `Subsingleton` formulation of `blochKato_rational_selmer_eq_bot_of_lValue_ne_zero` for
+`selmerModule locDualV GV`. -/
 theorem blochKato_rational_selmer_subsingleton_of_lValue_ne_zero
     {BK : ∀ v : V, HlocV v →ₗ[K] HlocDualV v →ₗ[K] K}
     {locV : ∀ v : V, HglobV →ₗ[K] HlocV v}
@@ -656,9 +656,10 @@ private lemma dualExpElement_ne_zero_of_period_lValue_ne_zero
   rw [hlf, h0, map_zero, map_zero, mul_zero]
 
 omit [IsFractionRing 𝒪 K] in
-/-- **Explicit `ϖ^(n_alg + c)` annihilation of `Sel(ℚ, W_f)`** when `L(f, 1) ≠ 0`: there exists
-`n_alg : ℕ` equal to `addVal 𝒪 (η_𝒪(z_{f,1}))` such that `ϖ ^ (n_alg + c)` annihilates every element
-of `selmerModule locW GW` whenever `ϖ ^ c` annihilates `selmerModule locW (GW.strictify {p})`. -/
+/-- **Explicit `ϖ^(n_alg + c)` annihilation of the discrete Selmer module**: under the assumed
+factorization `hlf` with `Lf ≠ 0`, there exists `n_alg : ℕ` equal to the DVR valuation of
+`dualExpElement loc F p eExp.toLinearMap zf` such that `ϖ ^ (n_alg + c)` annihilates
+`selmerModule locW GW` whenever `ϖ ^ c` annihilates `selmerModule locW (GW.strictify {p})`. -/
 theorem discrete_selmer_annihilated_by_pow_of_lValue_ne_zero
     {B : ∀ v : V, Hloc v →ₗ[𝒪] HlocW v →ₗ[𝒪] fractionQuotient 𝒪 K}
     {loc : ∀ v : V, Hglob →ₗ[𝒪] Hloc v}
@@ -689,8 +690,10 @@ theorem discrete_selmer_annihilated_by_pow_of_lValue_ne_zero
   rw [pow_add, mul_comm, mul_smul]
   exact hc _ hpow_mem
 
-/-- **Finiteness and residue-cardinality index bound for `Sel(ℚ, W_f)`** when `L(f, 1) ≠ 0`, the
-residue field of `𝒪` is finite, and `Sel_{p}(W_f)` is finite. -/
+/-- **Finiteness and residue-cardinality index bound for `selmerModule locW GW`**: under the
+assumed factorization `hlf` with `Lf ≠ 0`, finite residue field of `𝒪`, and finiteness of the
+`p`-strict Selmer module `selmerModule locW (GW.strictify {p})`, `selmerModule locW GW` is finite
+with explicit cardinality divisibility bound. -/
 theorem discrete_selmer_finite_and_card_dvd_of_lValue_ne_zero
     {B : ∀ v : V, Hloc v →ₗ[𝒪] HlocW v →ₗ[𝒪] fractionQuotient 𝒪 K}
     {loc : ∀ v : V, Hglob →ₗ[𝒪] Hloc v}
@@ -734,8 +737,8 @@ theorem discrete_selmer_finite_and_card_dvd_of_lValue_ne_zero
   rwa [hcardQ] at hdvd
 
 omit [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪] [IsFractionRing 𝒪 K] in
-/-- **Unit-valuation integral Selmer triviality**: when `η_𝒪(z_{f,1}) ∈ 𝒪ˣ` and `Sel_{p}(W_f) = ⊥`,
-the discrete Bloch–Kato Selmer module `selmerModule locW GW` vanishes identically. -/
+/-- **Unit-valuation discrete Selmer triviality**: if `dualExpElement loc F p eExp.toLinearMap zf`
+is a unit in `𝒪` and `selmerModule locW (GW.strictify {p}) = ⊥`, `selmerModule locW GW = ⊥`. -/
 theorem discrete_selmer_eq_bot_of_isUnit_lValue
     {B : ∀ v : V, Hloc v →ₗ[𝒪] HlocW v →ₗ[𝒪] fractionQuotient 𝒪 K}
     {loc : ∀ v : V, Hglob →ₗ[𝒪] Hloc v}
@@ -751,11 +754,11 @@ theorem discrete_selmer_eq_bot_of_isUnit_lValue
     selmerModule locW GW = ⊥ :=
   selmer_eq_bot_of_isUnit_expDual hrec horth p eExp hsep hzf hunit hstrict
 
-/-- **Unified Kato–Bloch–Kato tower vanishing** (Kato 2004, Theorem 14.2, and Rubin 2000, Theorem
-3.5.4): across an exact Galois cohomology sequence `HglobT →[ιGlob] HglobV →[πGlob] HglobW` with
-finitely generated image `LinearMap.range ιGlob` and torsion `LinearMap.ker ιGlob`, `Lf ≠ 0`
-simultaneously forces `H¹_f(ℚ, V_f) = ⊥`, `𝒪`-torsion of `H¹_f(ℚ, T_f)`, and
-`Subsingleton (K ⊗[𝒪] H¹_f(ℚ, T_f))`. -/
+/-- **Abstract DVR Selmer tower vanishing**: across an exact sequence of `𝒪`-modules
+`HglobT →[ιGlob] HglobV →[πGlob] HglobW` with finitely generated `LinearMap.range ιGlob` and
+`𝒪`-torsion `LinearMap.ker ιGlob`, an assumed factorization `hlf` with `Lf ≠ 0` and a `ϖ^c`
+annihilation bound on the `p`-strict discrete Selmer module imply `selmerModule locV FV = ⊥`,
+`𝒪`-torsion of the pullback Selmer module on `HglobT`, and `Subsingleton` `K`-tensor product. -/
 theorem kato_bloch_kato_tower_vanishing_of_lValue_ne_zero
     {HglobT HglobV : Type*} {HlocT HlocV : V → Type*}
     [AddCommGroup HglobT] [Module 𝒪 HglobT]
@@ -1019,11 +1022,11 @@ private lemma natCard_threeLocalDvr_quot_three :
     (Ideal.quotEquivOfEq hker_eq.symm).trans (RingHom.quotientKerEquivOfSurjective hφ_surj)
   rw [Nat.card_congr eRing.toEquiv, Nat.card_eq_fintype_card, ZMod.card]
 
-/-- **Concrete DVR Producer 1** (`𝒪 = ℤ_{(3)}`, `K = ℚ`, `C = ℂ`, `L_f = 3 + 3i ≠ 0`):
-non-degenerate Galois-cohomological Bloch–Kato tower `ℤ_{(3)} ↪ ℚ ↠ ℚ ⧸ ℤ_{(3)}` over `Bool`
-where `Ω_f = 1 + i ≠ 0`, `η_𝒪(z_{f,1}) = 3`, the `3`-primary discrete Selmer module has exact
-nontrivial cardinality `3`, and simultaneously `H¹_f(V_f) = ⊥` and
-`Subsingleton (ℚ ⊗[threeLocalDvr] H¹_f(T_f))`. -/
+/-- **Concrete DVR model over `ℤ_{(3)}`** (`K = ℚ`, `C = ℂ`, `Lf = 3 + 3i ≠ 0`): an explicit
+`Bool`-indexed `R × R` realization of the abstract tower `ℤ_{(3)} ↪ ℚ ↠ ℚ ⧸ ℤ_{(3)}` with
+`Ωf = 1 + i ≠ 0` and dual-exponential image `3`, where the discrete Selmer module has cardinality
+`3`, the rational Selmer space vanishes, and `ℚ ⊗[threeLocalDvr]` of the pullback Selmer module
+is a `Subsingleton`. -/
 theorem exists_threeLocal_dvr_nontrivial_selmer_and_rational_vanishing :
     ∃ (B : ∀ _ : Bool, (threeLocalDvr × threeLocalDvr) →ₗ[threeLocalDvr]
         (fractionQuotient threeLocalDvr ℚ × fractionQuotient threeLocalDvr ℚ) →ₗ[threeLocalDvr]
@@ -1149,10 +1152,10 @@ theorem exists_threeLocal_dvr_nontrivial_selmer_and_rational_vanishing :
   exact ⟨B, loc, locT, locV, locW, F, FV, ιLoc, πLoc, eExp, 1, Lf, Ωf,
     hrec, hlf, hLf_ne, hcardW, hbotV, hsubT⟩
 
-/-- **Concrete DVR Producer 2** (`𝒪 = ℤ_{(5)}`, `K = ℚ`, `C = ℂ`, `L_f = 4i ≠ 0`):
-unit-valuation realization with `Ω_f = 2i ≠ 0`, `η_𝒪(z_{f,1}) = 2 ∈ ℤ_{(5)}ˣ` (`5 ∤ 2`), where
-both the rational Bloch–Kato Selmer space `H¹_f(V_f)` and the `5`-primary discrete Selmer module
-`Sel(W_f)` vanish identically inside nontrivial ambient global modules `ℚ` and `ℚ ⧸ ℤ_{(5)}`. -/
+/-- **Concrete DVR model over `ℤ_{(5)}`** (`K = ℚ`, `C = ℂ`, `Lf = 4i ≠ 0`): an explicit
+`Bool`-indexed `R × R` realization with `Ωf = 2i ≠ 0` and unit dual-exponential image
+`2 ∈ ℤ_{(5)}ˣ`, where both the rational Selmer space and the discrete Selmer module vanish
+identically inside the nontrivial ambient modules `ℚ` and `ℚ ⧸ ℤ_{(5)}`. -/
 theorem exists_fiveLocal_dvr_unit_lValue_integral_and_rational_vanishing :
     ∃ (B : ∀ _ : Bool, (fiveLocalDvr × fiveLocalDvr) →ₗ[fiveLocalDvr]
         (fractionQuotient fiveLocalDvr ℚ × fractionQuotient fiveLocalDvr ℚ) →ₗ[fiveLocalDvr]
@@ -1271,10 +1274,10 @@ theorem exists_fiveLocal_dvr_unit_lValue_integral_and_rational_vanishing :
   exact ⟨B, loc, locV, locW, F, FV, πLoc, eExp, 1, Lf, Ωf,
     hrec, hunit2, hlf, hLf_ne, hbotV, hbotW⟩
 
-/-- **Rank-One Sharpness Counterexample When `L(f, 1) = 0`**: over `K = ℚ` and `C = ℂ` with nonzero
-period `Ω_f = 1 + i ≠ 0`, exact local Tate duality `GV = F_V^*`, left-separating de Rham pairing,
-and `Sel_{true}(V_f) = ⊥`, vanishing of the central `L`-value `L_f = 0` allows a nonzero rational
-Bloch–Kato Selmer space `H¹_f(ℚ, V_f)` of `ℚ`-rank `1`. -/
+/-- **Rank-one sharpness model when `Lf = 0`**: an explicit `Bool`-indexed `ℚ × ℚ` realization
+over `K = ℚ` and `C = ℂ` with `Ωf = 1 + i ≠ 0`, dual Selmer structures `AreDualSelmer BK FV GV`,
+left-separating pairing `BdR`, and trivial `true`-strict Selmer space, where `Lf = 0` allows a
+rational Selmer space `selmerModule locDualV GV` of `ℚ`-rank `1`. -/
 theorem exists_rank_one_blochKato_selmer_when_lValue_eq_zero :
     ∃ (BK : ∀ _ : Bool, (ℚ × ℚ) →ₗ[ℚ] (ℚ × ℚ) →ₗ[ℚ] ℚ)
       (locV locDualV : ∀ _ : Bool, ℚ →ₗ[ℚ] (ℚ × ℚ))

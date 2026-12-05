@@ -210,8 +210,11 @@ instance instCompleteLattice : CompleteLattice (PosetIdeal P) where
       fun _ hJ _ hx ↦ mem_sInf_iff.mpr fun I hI ↦ hJ hI hx⟩
 
 private example : (instCompleteLattice (P := P)).toSemilatticeSup = instSemilatticeSup := rfl
+
 private example : (instCompleteLattice (P := P)).toSemilatticeInf = instSemilatticeInf := rfl
+
 private example : (instCompleteLattice (P := P)).toOrderTop = instOrderTop := rfl
+
 private example : (instCompleteLattice (P := P)).toOrderBot = instOrderBot := rfl
 
 @[simp, norm_cast, grind =] lemma coe_iInf {ι : Sort*} (f : ι → PosetIdeal P) :

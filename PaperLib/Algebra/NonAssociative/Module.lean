@@ -464,14 +464,19 @@ variable {R A M : Type*} [AddCommGroup M]
 
 /-- Zero element of `ConjModule`. -/
 instance instZero : Zero (ConjModule R A M) := ⟨⟨0⟩⟩
+
 /-- Addition on `ConjModule`. -/
 instance instAdd : Add (ConjModule R A M) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `ConjModule`. -/
 instance instNeg : Neg (ConjModule R A M) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `ConjModule`. -/
 instance instSub : Sub (ConjModule R A M) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Natural-number scalar multiplication on `ConjModule`. -/
 instance instSMulNat : SMul ℕ (ConjModule R A M) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 /-- Integer scalar multiplication on `ConjModule`. -/
 instance instSMulInt : SMul ℤ (ConjModule R A M) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
 
@@ -492,8 +497,11 @@ instance instAddCommGroup : AddCommGroup (ConjModule R A M) where
   sub_eq_add_neg _ _ := by ext; exact sub_eq_add_neg _ _
 
 @[simp] theorem val_zero : (0 : ConjModule R A M).val = 0 := rfl
+
 @[simp] theorem val_add (x y : ConjModule R A M) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : ConjModule R A M) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : ConjModule R A M) : (x - y).val = x.val - y.val := rfl
 
 end Add
@@ -528,6 +536,7 @@ def valEquiv : ConjModule R A M ≃ₗ[R] M where
   right_inv _ := rfl
 
 @[simp] theorem valEquiv_apply (x : ConjModule R A M) : valEquiv R A M x = x.val := rfl
+
 @[simp] theorem valEquiv_symm_apply (m : M) : (valEquiv R A M).symm m = ⟨m⟩ := rfl
 
 end BaseModule

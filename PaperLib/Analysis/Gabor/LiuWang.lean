@@ -101,12 +101,17 @@ lemma isTilingPair_def (Ω T : Set (EuclideanSpace ℝ (Fin d))) :
 section TilingPairProjections
 variable {Ω T : Set (EuclideanSpace ℝ (Fin d))}
 lemma IsTilingPair.measurableSet (h : IsTilingPair Ω T) : MeasurableSet Ω := h.1
+
 lemma IsTilingPair.volume_pos (h : IsTilingPair Ω T) : 0 < volume Ω := h.2.1
+
 lemma IsTilingPair.volume_lt_top (h : IsTilingPair Ω T) : volume Ω < ⊤ := h.2.2.1
+
 lemma IsTilingPair.countable (h : IsTilingPair Ω T) : T.Countable := h.2.2.2.1
+
 lemma IsTilingPair.measure_inter_eq_zero (h : IsTilingPair Ω T)
     {t₁ t₂ : EuclideanSpace ℝ (Fin d)} (ht₁ : t₁ ∈ T) (ht₂ : t₂ ∈ T) (hne : t₁ ≠ t₂) :
     volume ((t₁ +ᵥ Ω) ∩ (t₂ +ᵥ Ω)) = 0 := h.2.2.2.2.1 t₁ ht₁ t₂ ht₂ hne
+
 lemma IsTilingPair.measure_diff_iUnion_eq_zero (h : IsTilingPair Ω T) :
     volume (Set.univ \ ⋃ t ∈ T, t +ᵥ Ω) = 0 := h.2.2.2.2.2
 end TilingPairProjections
@@ -374,14 +379,19 @@ section SpectralPairProjections
 variable {Ω Λ : Set (EuclideanSpace ℝ (Fin d))}
 lemma IsLebesgueSpectralPair.measurableSet (h : IsLebesgueSpectralPair Ω Λ) :
     MeasurableSet Ω := h.1
+
 lemma IsLebesgueSpectralPair.volume_pos (h : IsLebesgueSpectralPair Ω Λ) :
     0 < volume Ω := h.2.1
+
 lemma IsLebesgueSpectralPair.volume_lt_top (h : IsLebesgueSpectralPair Ω Λ) :
     volume Ω < ⊤ := h.2.2.1
+
 lemma IsLebesgueSpectralPair.isSpectralPair (h : IsLebesgueSpectralPair Ω Λ) :
     IsSpectralPair ((volume Ω)⁻¹ • volume.restrict Ω) Λ := h.2.2.2
+
 lemma IsLebesgueSpectralPair.countable (h : IsLebesgueSpectralPair Ω Λ) :
     Λ.Countable := h.isSpectralPair.countable
+
 lemma IsLebesgueSpectralPair.isProbabilityMeasure (h : IsLebesgueSpectralPair Ω Λ) :
     IsProbabilityMeasure ((volume Ω)⁻¹ • volume.restrict Ω) :=
   isProbabilityMeasure_normalized_restrict h.volume_pos h.volume_lt_top

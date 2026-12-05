@@ -64,18 +64,21 @@ noncomputable def metricKolmogorovHolderConst (T : Set E) (p q γ : ℝ) : ℝ�
   Real.toNNReal (((3 * (2 : ℝ) ^ γ) /
     (1 - (2 : ℝ) ^ (-((q - (Module.finrank ℝ E : ℝ)) / p - γ)))) ^ p *
     (2 * (21 : ℝ) ^ Module.finrank ℝ E * (3 : ℝ) ^ q * Metric.diam T ^ (q - γ * p)))
+
 /-- Definitional equation for `metricKolmogorovHolderConst`. -/
 lemma metricKolmogorovHolderConst_def (T : Set E) (p q γ : ℝ) :
     metricKolmogorovHolderConst T p q γ =
       Real.toNNReal (((3 * (2 : ℝ) ^ γ) /
         (1 - (2 : ℝ) ^ (-((q - (Module.finrank ℝ E : ℝ)) / p - γ)))) ^ p *
         (2 * (21 : ℝ) ^ Module.finrank ℝ E * (3 : ℝ) ^ q * Metric.diam T ^ (q - γ * p))) := by rfl
+
 /-- Explicit metric-entropy chaining constant bounding the `p`-th moment of the supremum
 displacement `⨆ t : T, edist (X ω t) (X ω t₀)` on a compact subset `T` of a finite-dimensional
 real normed space `E` under a `(p, q)`-Kolmogorov increment bound. -/
 noncomputable def metricKolmogorovSupConst (T : Set E) (p q : ℝ) : ℝ≥0 :=
   Real.toNNReal (Metric.diam T ^ ((q - (Module.finrank ℝ E : ℝ)) / 2)) *
     metricKolmogorovHolderConst T p q ((q - (Module.finrank ℝ E : ℝ)) / (2 * p))
+
 /-- Definitional equation for `metricKolmogorovSupConst`. -/
 lemma metricKolmogorovSupConst_def (T : Set E) (p q : ℝ) :
     metricKolmogorovSupConst T p q =
@@ -107,6 +110,7 @@ private lemma packingNumber_le_of_subset_closedBall_center {E : Type*}
     rw [← hf_iso.injective.encard_image C]
     exact hCsep'.encard_le_packingNumber (Set.image_mono hCA)
   exact hpack_le.trans (SoftplusNetwork.packingNumber_le_of_subset_closedBall hR hA' hε)
+
 private lemma lintegral_tsum_rpow_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {p : ℝ} (hp : 1 ≤ p) {f : ℕ → Ω → ℝ≥0∞} (hf : ∀ n, Measurable (f n)) :
     (∫⁻ ω, (∑' n, f n ω) ^ p ∂P) ^ (1 / p) ≤
@@ -132,6 +136,7 @@ private lemma lintegral_tsum_rpow_le {Ω : Type*} [MeasurableSpace Ω] {P : Meas
   rw [lintegral_iSup (fun N ↦ (Finset.measurable_sum _ fun n _ ↦ hf n).pow_const p) hmono,
     ENNReal.iSup_rpow_of_pos hinv_pos, ENNReal.tsum_eq_iSup_nat]
   exact iSup_mono hfin
+
 private lemma exists_nat_two_pow_bracket_diam {D δ : ℝ} (hD : 0 < D) (hδ0 : 0 < δ)
     (hδD : δ ≤ D) :
     ∃ k : ℕ, D / (2 : ℝ) ^ (k + 1) < δ ∧ δ ≤ D / (2 : ℝ) ^ k := by
@@ -148,6 +153,7 @@ private lemma exists_nat_two_pow_bracket_diam {D δ : ℝ} (hD : 0 < D) (hδ0 : 
           (Nat.floor_le (div_nonneg hD.le hδ0.le))
       simpa using h1
     rw [le_div_iff₀ (by positivity)]; linarith [(le_div_iff₀ hδ0).mp hle]
+
 private lemma edist_le_tsum_of_tendsto_chain {F : Type*} [PseudoMetricSpace F]
     {u : ℕ → F} {x : F} (hlim : Tendsto u atTop (𝓝 x)) (k : ℕ) :
     edist (u k) x ≤ ∑' j : ℕ, edist (u (k + j)) (u (k + j + 1)) := by
@@ -166,6 +172,7 @@ private lemma edist_le_tsum_of_tendsto_chain {F : Type*} [PseudoMetricSpace F]
   have htend : Tendsto (fun n ↦ edist (u k) (u (k + n))) atTop (𝓝 (edist (u k) x)) :=
     (continuous_const.edist continuous_id).continuousAt.tendsto.comp (hlim.comp hshift)
   exact le_of_tendsto htend (Eventually.of_forall fun n ↦ (hstep n).trans (sum_le_tsum _))
+
 private lemma iSup_edist_eq_countable_dense {E F : Type*}
     [PseudoMetricSpace E] [PseudoMetricSpace F]
     {T : Set E} {Q : Set T} (hQ_dense : Dense Q) (f : C(T, F)) (t₀ : T) :
@@ -175,6 +182,7 @@ private lemma iSup_edist_eq_countable_dense {E F : Type*}
   obtain ⟨u, huQ, hulim⟩ := mem_closure_iff_seq_limit.mp (hQ_dense t)
   exact le_of_tendsto ((f.continuous.edist continuous_const).continuousAt.tendsto.comp hulim)
     (Eventually.of_forall fun n ↦ le_iSup (fun q : Q ↦ edist (f q.1) (f t₀)) ⟨u n, huQ n⟩)
+
 private lemma iSup_holder_edist_eq_countable_dense {E F : Type*}
     [MetricSpace E] [PseudoMetricSpace F]
     {T : Set E} {Q : Set T} (hQ_dense : Dense Q) (f : C(T, F)) {γ : ℝ} (hγ : 0 < γ) :
@@ -200,6 +208,7 @@ private lemma iSup_holder_edist_eq_countable_dense {E F : Type*}
     exact le_iSup_of_le ⟨u n, huQ n⟩ (le_iSup_of_le ⟨v n, hvQ n⟩ (le_iSup_of_le hneQ le_rfl))
   · refine iSup_le fun s ↦ iSup_le fun t ↦ iSup_le fun hst ↦
       le_iSup_of_le s.1 (le_iSup_of_le t.1 (le_iSup_of_le (fun h ↦ hst (Subtype.ext h)) le_rfl))
+
 private lemma measurable_iSup_edist_of_continuous {E F Ω : Type*}
     [PseudoMetricSpace E] [SecondCountableTopology E] [PseudoMetricSpace F] [MeasurableSpace Ω]
     {T : Set E} {X : Ω → C(T, F)}
@@ -210,6 +219,7 @@ private lemma measurable_iSup_edist_of_continuous {E F Ω : Type*}
   rw [show (fun ω ↦ ⨆ t : T, edist (X ω t) (X ω t₀)) = fun ω ↦ ⨆ q : Q, edist (X ω q.1) (X ω t₀)
     from funext fun ω ↦ iSup_edist_eq_countable_dense hQ_dense (X ω) t₀]
   exact Measurable.iSup fun q ↦ hmeas q.1 t₀
+
 private lemma measurable_iSup_holder_edist_of_continuous {E F Ω : Type*}
     [MetricSpace E] [SecondCountableTopology E] [PseudoMetricSpace F] [MeasurableSpace Ω]
     {T : Set E} {X : Ω → C(T, F)}
@@ -222,6 +232,7 @@ private lemma measurable_iSup_holder_edist_of_continuous {E F Ω : Type*}
     from funext fun ω ↦ iSup_holder_edist_eq_countable_dense hQ_dense (X ω) hγ]
   exact Measurable.iSup fun s ↦ Measurable.iSup fun t ↦ Measurable.iSup fun _ ↦
     (hmeas s.1 t.1).div_const _
+
 private lemma sSup_range_dist_eq_toReal_and_ofReal {E F : Type*}
     [PseudoMetricSpace E] [PseudoMetricSpace F] {T : Set E} (hT : IsCompact T)
     (f : C(T, F)) (t₀ : T) :
@@ -242,6 +253,7 @@ private lemma sSup_range_dist_eq_toReal_and_ofReal {E F : Type*}
       (le_iSup (fun t : T ↦ edist (f t) (f t₀)) t_max)
   exact ⟨by rw [hsSup, hiSup, edist_dist, ENNReal.toReal_ofReal dist_nonneg],
     by rw [hsSup, hiSup, edist_dist]⟩
+
 private lemma card_filter_dist_le_of_isSeparated {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {U V : Finset E} {ε : ℝ≥0} (hε : 0 < ε)
@@ -274,6 +286,7 @@ private lemma card_filter_dist_le_of_isSeparated {E : Type*}
   rw [hbiUnion]
   exact Finset.card_biUnion_le.trans ((Finset.sum_le_sum fun u hu ↦
     Finset.card_image_le.trans (hfiber u hu)).trans_eq (by rw [Finset.sum_const, smul_eq_mul]))
+
 private lemma exists_dyadic_net_edges {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {T : Set E} (hT : IsCompact T) (hDpos : 0 < Metric.diam T) :
@@ -390,11 +403,13 @@ private lemma exists_dyadic_net_edges {E : Type*}
     have h1 : dist (π k s) s ≤ D / (2 : ℝ) ^ k := by rw [dist_comm]; exact hπ_dist k s
     have h2 : dist t (π k t) ≤ D / (2 : ℝ) ^ k := hπ_dist k t
     linarith [dist_triangle (π k s) s (π k t), dist_triangle s t (π k t)]
+
 private lemma ofReal_div_le_ofReal {a b c : ℝ} (hb : 0 < b) (hc : 0 ≤ c) (h : a ≤ c * b) :
     ENNReal.ofReal a / ENNReal.ofReal b ≤ ENNReal.ofReal c := by
   rw [ENNReal.div_le_iff_le_mul (Or.inl (ENNReal.ofReal_pos.mpr hb).ne')
     (Or.inl ENNReal.ofReal_ne_top), ← ENNReal.ofReal_mul hc]
   exact ENNReal.ofReal_le_ofReal h
+
 private lemma holder_iSup_le_of_dyadic_net {E F : Type*} [MetricSpace E] [PseudoMetricSpace F]
     {T : Set E} (hT : IsCompact T) (hDpos : 0 < Metric.diam T) {γ : ℝ} (hγ0 : 0 < γ)
     {π : ℕ → T → T} {G : ℕ → Finset (E × E)}
@@ -479,6 +494,7 @@ private lemma holder_iSup_le_of_dyadic_net {E F : Type*} [MetricSpace E] [Pseudo
       ≤ (ENNReal.ofReal (3 * (2 : ℝ) ^ (-(γ * (k : ℝ)))) / edist s t ^ γ) * S_γ :=
         (ENNReal.div_le_div_right hed_le _).trans_eq ENNReal.mul_div_right_comm
     _ ≤ ENNReal.ofReal (3 * (2 : ℝ) ^ γ / D ^ γ) * S_γ := by gcongr
+
 private lemma measure_gt_le_of_lintegral_rpow_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {g : Ω → ℝ≥0∞} {p r K : ℝ} (hg : Measurable g) (hp : 0 < p) (hr : 0 < r)
     (hint : ∫⁻ ω, g ω ^ p ∂P ≤ ENNReal.ofReal K) :
@@ -1139,23 +1155,28 @@ private noncomputable def rampMap (δ : ℝ) (ω : ℝ) : C(Set.Icc (0 : ℝ) 1,
   ⟨fun t ↦ max 0 (min 1 ((t.1 - ω) / δ)),
     continuous_const.max (continuous_const.min
       ((continuous_subtype_val.sub continuous_const).div_const δ))⟩
+
 private lemma measurable_rampMap (δ : ℝ) : Measurable (rampMap δ) :=
   ContinuousMap.measurable_iff_eval.mpr fun _ ↦
     (continuous_const.max (continuous_const.min
       ((continuous_const.sub continuous_id).div_const δ))).measurable
+
 private lemma rampMap_bounds (δ ω : ℝ) (t : Set.Icc (0 : ℝ) 1) :
     0 ≤ rampMap δ ω t ∧ rampMap δ ω t ≤ 1 :=
   ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
+
 private lemma rampMap_eq_zero_of_le {δ ω : ℝ} (hδ : 0 < δ) {t : Set.Icc (0 : ℝ) 1}
     (ht : t.1 ≤ ω) : rampMap δ ω t = 0 := by
   have h1 : (t.1 - ω) / δ ≤ 0 := div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr ht) hδ.le
   change max 0 (min 1 ((t.1 - ω) / δ)) = 0
   rw [min_eq_right (h1.trans zero_le_one), max_eq_left h1]
+
 private lemma rampMap_eq_one_of_le {δ ω : ℝ} (hδ : 0 < δ) {t : Set.Icc (0 : ℝ) 1}
     (ht : ω + δ ≤ t.1) : rampMap δ ω t = 1 := by
   have h1 : 1 ≤ (t.1 - ω) / δ := (one_le_div hδ).mpr (by linarith)
   change max 0 (min 1 ((t.1 - ω) / δ)) = 1
   rw [min_eq_left h1, max_eq_right zero_le_one]
+
 private lemma abs_rampMap_sub_le {δ : ℝ} (hδ : 0 < δ) (ω : ℝ) (s t : Set.Icc (0 : ℝ) 1) :
     |rampMap δ ω s - rampMap δ ω t| ≤ |s.1 - t.1| / δ := by
   have hclip : ∀ a b : ℝ, |max (0 : ℝ) (min 1 a) - max (0 : ℝ) (min 1 b)| ≤ |a - b| := fun a b ↦ by
@@ -1170,6 +1191,7 @@ private lemma abs_rampMap_sub_le {δ : ℝ} (hδ : 0 < δ) (ω : ℝ) (s t : Set
     exact h2.trans h1
   calc |rampMap δ ω s - rampMap δ ω t| ≤ |(s.1 - ω) / δ - (t.1 - ω) / δ| := hclip _ _
     _ = |s.1 - t.1| / δ := by rw [← sub_div, sub_sub_sub_cancel_right, abs_div, abs_of_pos hδ]
+
 private lemma rampMap_kolmogorov_critical {δ p : ℝ} (hδ : 0 < δ) (hp : 1 ≤ p)
     (s t : Set.Icc (0 : ℝ) 1) :
     ∫⁻ ω, edist (rampMap δ ω s) (rampMap δ ω t) ^ p ∂(volume.restrict (Set.Icc (0 : ℝ) 1)) ≤
@@ -1238,6 +1260,7 @@ private lemma rampMap_kolmogorov_critical {δ p : ℝ} (hδ : 0 < δ) (hp : 1 �
   rcases le_total s.1 t.1 with hst | hts
   · exact hord hst
   · simp_rw [edist_comm (rampMap δ _ s) (rampMap δ _ t), edist_comm s t]; exact hord hts
+
 private lemma rampMap_norm_le_one (δ : ℝ) {p : ℝ} (hp : 1 ≤ p) (t : Set.Icc (0 : ℝ) 1) :
     ∫⁻ ω, ‖rampMap δ ω t‖ₑ ^ p ∂(volume.restrict (Set.Icc (0 : ℝ) 1)) ≤ 1 := by
   have hp_pos : 0 < p := zero_lt_one.trans_le hp

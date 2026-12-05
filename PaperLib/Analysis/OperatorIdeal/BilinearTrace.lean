@@ -249,6 +249,7 @@ theorem fderiv_gradVec (φ : H → ℝ) (x : H) :
   (InnerProductSpace.toDual ℝ H).symm.toContinuousLinearEquiv.comp_fderiv
 
 @[simp] theorem gradVec_zero (x : H) : gradVec (0 : H → ℝ) x = 0 := by simp [gradVec_def]
+
 @[simp] theorem gradVec_const (c : ℝ) (x : H) : gradVec (fun _ : H ↦ c) x = 0 := by
   simp [gradVec_def]
 

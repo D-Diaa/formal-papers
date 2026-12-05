@@ -33,10 +33,12 @@ constants `0 < c₁, c₂` if `φ (M ψ) = ψ (M φ)` and `c₁ * ‖φ‖ ^ 2 �
 def IsRieszPreconditioner (M : StrongDual ℝ W →L[ℝ] W) (c₁ c₂ : ℝ) : Prop :=
   0 < c₁ ∧ 0 < c₂ ∧ (∀ φ ψ : StrongDual ℝ W, φ (M ψ) = ψ (M φ)) ∧
     ∀ φ : StrongDual ℝ W, c₁ * ‖φ‖ ^ 2 ≤ φ (M φ) ∧ φ (M φ) ≤ c₂ * ‖φ‖ ^ 2
+
 lemma isRieszPreconditioner_def (M : StrongDual ℝ W →L[ℝ] W) (c₁ c₂ : ℝ) :
     M.IsRieszPreconditioner c₁ c₂ = (0 < c₁ ∧ 0 < c₂ ∧
       (∀ φ ψ : StrongDual ℝ W, φ (M ψ) = ψ (M φ)) ∧
       ∀ φ : StrongDual ℝ W, c₁ * ‖φ‖ ^ 2 ≤ φ (M φ) ∧ φ (M φ) ≤ c₂ * ‖φ‖ ^ 2) := by rfl
+
 @[simp, grind =]
 lemma isRieszPreconditioner_iff {M : StrongDual ℝ W →L[ℝ] W} {c₁ c₂ : ℝ} :
     M.IsRieszPreconditioner c₁ c₂ ↔ 0 < c₁ ∧ 0 < c₂ ∧
@@ -46,13 +48,18 @@ lemma isRieszPreconditioner_iff {M : StrongDual ℝ W →L[ℝ] W} {c₁ c₂ : 
 variable {M : StrongDual ℝ W →L[ℝ] W} {c₁ c₂ : ℝ}
 
 lemma IsRieszPreconditioner.pos_left (hM : M.IsRieszPreconditioner c₁ c₂) : 0 < c₁ := hM.1
+
 lemma IsRieszPreconditioner.pos_right (hM : M.IsRieszPreconditioner c₁ c₂) : 0 < c₂ := hM.2.1
+
 lemma IsRieszPreconditioner.symm (hM : M.IsRieszPreconditioner c₁ c₂) (φ ψ : StrongDual ℝ W) :
     φ (M ψ) = ψ (M φ) := hM.2.2.1 φ ψ
+
 lemma IsRieszPreconditioner.le_apply_self (hM : M.IsRieszPreconditioner c₁ c₂)
     (φ : StrongDual ℝ W) : c₁ * ‖φ‖ ^ 2 ≤ φ (M φ) := (hM.2.2.2 φ).1
+
 lemma IsRieszPreconditioner.apply_self_le (hM : M.IsRieszPreconditioner c₁ c₂)
     (φ : StrongDual ℝ W) : φ (M φ) ≤ c₂ * ‖φ‖ ^ 2 := (hM.2.2.2 φ).2
+
 lemma IsRieszPreconditioner.apply_self_nonneg (hM : M.IsRieszPreconditioner c₁ c₂)
     (φ : StrongDual ℝ W) : 0 ≤ φ (M φ) :=
   (mul_nonneg hM.pos_left.le (sq_nonneg ‖φ‖)).trans (hM.le_apply_self φ)
@@ -97,10 +104,13 @@ theorem IsRieszPreconditioner.cauchy_schwarz_sq (hM : M.IsRieszPreconditioner c�
 
 /-- The `M`-induced dual norm `√(φ (M φ))` on `StrongDual ℝ W`. -/
 def rieszDualNorm (M : StrongDual ℝ W →L[ℝ] W) (φ : StrongDual ℝ W) : ℝ := Real.sqrt (φ (M φ))
+
 lemma rieszDualNorm_def (M : StrongDual ℝ W →L[ℝ] W) (φ : StrongDual ℝ W) :
     M.rieszDualNorm φ = Real.sqrt (φ (M φ)) := by rfl
+
 lemma rieszDualNorm_nonneg (M : StrongDual ℝ W →L[ℝ] W) (φ : StrongDual ℝ W) :
     0 ≤ M.rieszDualNorm φ := Real.sqrt_nonneg _
+
 lemma IsRieszPreconditioner.rieszDualNorm_sq (hM : M.IsRieszPreconditioner c₁ c₂)
     (φ : StrongDual ℝ W) : (M.rieszDualNorm φ) ^ 2 = φ (M φ) :=
   Real.sq_sqrt (hM.apply_self_nonneg φ)
@@ -156,8 +166,10 @@ def realInnerForm (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
   map_add' x y := map_add (innerSL ℝ) x y
   map_smul' c x := by ext y; simp
   cont := (innerSL ℝ).continuous
+
 lemma realInnerForm_def (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] (x : H) :
     realInnerForm H x = innerSL ℝ x := by rfl
+
 @[simp, grind =]
 lemma realInnerForm_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (x y : H) :
     realInnerForm H x y = ⟪x, y⟫_ℝ := by rfl
@@ -242,12 +254,15 @@ private lemma IsRieszPreconditioner.range_eq_top (hM : M.IsRieszPreconditioner c
 to a topological linear isomorphism `StrongDual ℝ W ≃L[ℝ] W`. -/
 def IsRieszPreconditioner.toEquiv (hM : M.IsRieszPreconditioner c₁ c₂) : StrongDual ℝ W ≃L[ℝ] W :=
   ContinuousLinearEquiv.ofBijective M hM.ker_eq_bot hM.range_eq_top
+
 @[simp, grind =]
 theorem IsRieszPreconditioner.toEquiv_apply (hM : M.IsRieszPreconditioner c₁ c₂)
     (φ : StrongDual ℝ W) : hM.toEquiv φ = M φ := by rfl
+
 @[simp, grind =]
 theorem IsRieszPreconditioner.apply_toEquiv_symm (hM : M.IsRieszPreconditioner c₁ c₂) (w : W) :
     M (hM.toEquiv.symm w) = w := by rw [← hM.toEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
+
 @[simp, grind =]
 theorem IsRieszPreconditioner.toEquiv_symm_apply_self (hM : M.IsRieszPreconditioner c₁ c₂)
     (φ : StrongDual ℝ W) : hM.toEquiv.symm (M φ) = φ := by
@@ -320,10 +335,12 @@ def schurOp (B_h : X →L[ℝ] StrongDual ℝ Y) (γ₀_h : X →L[ℝ] H)
     (M_h : StrongDual ℝ Y →L[ℝ] Y) : X →L[ℝ] StrongDual ℝ X :=
   B_h.bilinearComp (ContinuousLinearMap.id ℝ X) (M_h.comp B_h) +
     (realInnerForm H).bilinearComp γ₀_h γ₀_h
+
 lemma schurOp_def (B_h : X →L[ℝ] StrongDual ℝ Y) (γ₀_h : X →L[ℝ] H)
     (M_h : StrongDual ℝ Y →L[ℝ] Y) :
     schurOp B_h γ₀_h M_h = B_h.bilinearComp (ContinuousLinearMap.id ℝ X) (M_h.comp B_h) +
       (realInnerForm H).bilinearComp γ₀_h γ₀_h := by rfl
+
 @[simp, grind =]
 lemma schurOp_apply (B_h : X →L[ℝ] StrongDual ℝ Y) (γ₀_h : X →L[ℝ] H)
     (M_h : StrongDual ℝ Y →L[ℝ] Y) (u w : X) :
@@ -333,10 +350,12 @@ lemma schurOp_apply (B_h : X →L[ℝ] StrongDual ℝ Y) (γ₀_h : X →L[ℝ] 
 def schurRhs (B_h : X →L[ℝ] StrongDual ℝ Y) (γ₀_h : X →L[ℝ] H)
     (M_h : StrongDual ℝ Y →L[ℝ] Y) (f_h : StrongDual ℝ Y) (u₀ : H) : StrongDual ℝ X :=
   f_h.comp (M_h.comp B_h) + (realInnerForm H u₀).comp γ₀_h
+
 lemma schurRhs_def (B_h : X →L[ℝ] StrongDual ℝ Y) (γ₀_h : X →L[ℝ] H)
     (M_h : StrongDual ℝ Y →L[ℝ] Y) (f_h : StrongDual ℝ Y) (u₀ : H) :
     schurRhs B_h γ₀_h M_h f_h u₀ =
       f_h.comp (M_h.comp B_h) + (realInnerForm H u₀).comp γ₀_h := by rfl
+
 @[simp, grind =]
 lemma schurRhs_apply (B_h : X →L[ℝ] StrongDual ℝ Y) (γ₀_h : X →L[ℝ] H)
     (M_h : StrongDual ℝ Y →L[ℝ] Y) (f_h : StrongDual ℝ Y) (u₀ : H) (w : X) :
@@ -347,6 +366,7 @@ lemma schurRhs_apply (B_h : X →L[ℝ] StrongDual ℝ Y) (γ₀_h : X →L[ℝ]
 def minResFunctional (B_h : X →L[ℝ] StrongDual ℝ Y) (γ₀_h : X →L[ℝ] H)
     (M_h : StrongDual ℝ Y →L[ℝ] Y) (f_h : StrongDual ℝ Y) (u₀ : H) (w : X) : ℝ :=
   (f_h - B_h w) (M_h (f_h - B_h w)) + ‖u₀ - γ₀_h w‖ ^ 2
+
 lemma minResFunctional_def (B_h : X →L[ℝ] StrongDual ℝ Y) (γ₀_h : X →L[ℝ] H)
     (M_h : StrongDual ℝ Y →L[ℝ] Y) (f_h : StrongDual ℝ Y) (u₀ : H) (w : X) :
     minResFunctional B_h γ₀_h M_h f_h u₀ w =
@@ -528,9 +548,11 @@ variable [CompleteSpace X] (M_h : StrongDual ℝ Y →L[ℝ] Y) (hS : IsCoercive
 /-- Canonical Lax–Milgram solution `u_h : X` of the coercive Schur complement equation. -/
 def minResSolution (f_h : StrongDual ℝ Y) (u₀ : H) : X :=
   hS.solutionOfFunctional (schurRhs B_h γ₀_h M_h f_h u₀)
+
 lemma minResSolution_def (f_h : StrongDual ℝ Y) (u₀ : H) :
     minResSolution B_h γ₀_h M_h hS f_h u₀ =
       hS.solutionOfFunctional (schurRhs B_h γ₀_h M_h f_h u₀) := by rfl
+
 @[simp]
 theorem schurOp_minResSolution (f_h : StrongDual ℝ Y) (u₀ : H) :
     schurOp B_h γ₀_h M_h (minResSolution B_h γ₀_h M_h hS f_h u₀) =
@@ -540,6 +562,7 @@ theorem schurOp_minResSolution (f_h : StrongDual ℝ Y) (u₀ : H) :
 /-- Canonical saddle-point multiplier `v_h = M_h (f_h - B_h u_h) : Y`. -/
 def minResMultiplier (f_h : StrongDual ℝ Y) (u₀ : H) : Y :=
   M_h (f_h - B_h (minResSolution B_h γ₀_h M_h hS f_h u₀))
+
 lemma minResMultiplier_def (f_h : StrongDual ℝ Y) (u₀ : H) :
     minResMultiplier B_h γ₀_h M_h hS f_h u₀ =
       M_h (f_h - B_h (minResSolution B_h γ₀_h M_h hS f_h u₀)) := by rfl
@@ -1033,9 +1056,11 @@ variable {U V H : Type*}
 def minResErrorEstSq (B_h : U →L[ℝ] StrongDual ℝ V) (γ₀_h : U →L[ℝ] H)
     (M_h : StrongDual ℝ V →L[ℝ] V) (f_h : StrongDual ℝ V) (u₀ : H) (u_h : U) : ℝ :=
   minResFunctional B_h γ₀_h M_h f_h u₀ u_h
+
 lemma minResErrorEstSq_def (B_h : U →L[ℝ] StrongDual ℝ V) (γ₀_h : U →L[ℝ] H)
     (M_h : StrongDual ℝ V →L[ℝ] V) (f_h : StrongDual ℝ V) (u₀ : H) (u_h : U) :
     minResErrorEstSq B_h γ₀_h M_h f_h u₀ u_h = minResFunctional B_h γ₀_h M_h f_h u₀ u_h := by rfl
+
 lemma minResErrorEstSq_nonneg (B_h : U →L[ℝ] StrongDual ℝ V) (γ₀_h : U →L[ℝ] H)
     {M_h : StrongDual ℝ V →L[ℝ] V} {c₁ c₂ : ℝ} (hM : M_h.IsRieszPreconditioner c₁ c₂)
     (f_h : StrongDual ℝ V) (u₀ : H) (u_h : U) : 0 ≤ minResErrorEstSq B_h γ₀_h M_h f_h u₀ u_h :=
@@ -1251,12 +1276,14 @@ def diagRieszPrecond : StrongDual ℝ (EuclideanSpace ℝ (Fin 2)) →L[ℝ] Euc
   (apply ℝ ℝ (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))).smulRight (EuclideanSpace.single 0 1) +
     (4 : ℝ) • ((apply ℝ ℝ (EuclideanSpace.single (1 : Fin 2) (1 : ℝ))).smulRight
       (EuclideanSpace.single 1 1))
+
 lemma diagRieszPrecond_def :
     diagRieszPrecond =
       (apply ℝ ℝ (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))).smulRight
           (EuclideanSpace.single 0 1) +
         (4 : ℝ) • ((apply ℝ ℝ (EuclideanSpace.single (1 : Fin 2) (1 : ℝ))).smulRight
           (EuclideanSpace.single 1 1)) := by rfl
+
 @[simp, grind =]
 lemma apply_diagRieszPrecond (φ ψ : StrongDual ℝ (EuclideanSpace ℝ (Fin 2))) :
     φ (diagRieszPrecond ψ) =

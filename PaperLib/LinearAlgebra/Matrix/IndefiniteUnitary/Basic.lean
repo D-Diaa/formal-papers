@@ -61,21 +61,27 @@ variable {n R}
 
 @[simp, grind =] theorem splitHyperbolicForm_apply_inl_inl (i j : Fin n) :
     splitHyperbolicForm n R (Sum.inl i) (Sum.inl j) = 0 := by rfl
+
 @[simp, grind =] theorem splitHyperbolicForm_apply_inl_inr (i j : Fin n) :
     splitHyperbolicForm n R (Sum.inl i) (Sum.inr j) = if i = j then 1 else 0 := by
   simp [splitHyperbolicForm_def, Matrix.one_apply]
+
 @[simp, grind =] theorem splitHyperbolicForm_apply_inr_inl (i j : Fin n) :
     splitHyperbolicForm n R (Sum.inr i) (Sum.inl j) = if i = j then 1 else 0 := by
   simp [splitHyperbolicForm_def, Matrix.one_apply]
+
 @[simp, grind =] theorem splitHyperbolicForm_apply_inr_inr (i j : Fin n) :
     splitHyperbolicForm n R (Sum.inr i) (Sum.inr j) = 0 := by rfl
 
 @[simp, grind =] theorem toBlocks₁₁_splitHyperbolicForm :
     (splitHyperbolicForm n R).toBlocks₁₁ = 0 := by rfl
+
 @[simp, grind =] theorem toBlocks₁₂_splitHyperbolicForm :
     (splitHyperbolicForm n R).toBlocks₁₂ = 1 := by rfl
+
 @[simp, grind =] theorem toBlocks₂₁_splitHyperbolicForm :
     (splitHyperbolicForm n R).toBlocks₂₁ = 1 := by rfl
+
 @[simp, grind =] theorem toBlocks₂₂_splitHyperbolicForm :
     (splitHyperbolicForm n R).toBlocks₂₂ = 0 := by rfl
 
@@ -278,24 +284,31 @@ instance instCoeFun :
 
 theorem ext_iff {g h : hyperbolicUnitaryGroup n R} : g = h ↔ ∀ i j, g i j = h i j :=
   Subtype.ext_iff.trans Matrix.ext_iff.symm
+
 @[ext] theorem ext {g h : hyperbolicUnitaryGroup n R} (H : ∀ i j, g i j = h i j) : g = h :=
   ext_iff.mpr H
+
 theorem coe_one :
     ((1 : hyperbolicUnitaryGroup n R) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) = 1 := by rfl
+
 theorem coe_mul (g h : hyperbolicUnitaryGroup n R) :
     ((g * h : hyperbolicUnitaryGroup n R) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) =
       (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) *
         (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) := by rfl
+
 @[simp, grind =] theorem coe_inv (g : hyperbolicUnitaryGroup n R) :
     ((g⁻¹ : hyperbolicUnitaryGroup n R) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) =
       splitHyperbolicForm n R * (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R)ᴴ *
         splitHyperbolicForm n R := by rfl
+
 @[simp] theorem one_apply (i j : Fin n ⊕ Fin n) :
     (1 : hyperbolicUnitaryGroup n R) i j =
       (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) i j := by rfl
+
 @[simp] theorem mul_apply (g h : hyperbolicUnitaryGroup n R) (i j : Fin n ⊕ Fin n) :
     (g * h) i j = ((g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) *
       (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R)) i j := by rfl
+
 @[simp] theorem inv_apply (g : hyperbolicUnitaryGroup n R) (i j : Fin n ⊕ Fin n) :
     (g⁻¹ : hyperbolicUnitaryGroup n R) i j =
       (splitHyperbolicForm n R * (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R)ᴴ *
@@ -306,6 +319,7 @@ def detHom : hyperbolicUnitaryGroup n R →* unitary R where
   toFun g := ⟨g.1.det, det_mem_unitary_of_mem_hyperbolicUnitaryGroup g.2⟩
   map_one' := Subtype.ext det_one
   map_mul' g h := Subtype.ext (det_mul g.1 h.1)
+
 @[simp, grind =] theorem coe_detHom (g : hyperbolicUnitaryGroup n R) :
     (detHom g : R) = (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R).det := by rfl
 
@@ -714,10 +728,12 @@ noncomputable def hyperbolicCompactContinuousMulEquivUnitaryProd :
     ((hyperbolicCompactContinuousMulEquivUnitaryProd n :
       hyperbolicCompactSubgroup n ℂ ≃* unitaryGroup (Fin n) ℂ × unitaryGroup (Fin n) ℂ)) =
       hyperbolicCompactMulEquivUnitaryProd n := by rfl
+
 @[simp] theorem hyperbolicCompactContinuousMulEquivUnitaryProd_apply
     (k : hyperbolicCompactSubgroup n ℂ) :
     hyperbolicCompactContinuousMulEquivUnitaryProd n k =
       hyperbolicCompactMulEquivUnitaryProd n k := by rfl
+
 @[simp] theorem hyperbolicCompactContinuousMulEquivUnitaryProd_symm_apply
     (p : unitaryGroup (Fin n) ℂ × unitaryGroup (Fin n) ℂ) :
     (hyperbolicCompactContinuousMulEquivUnitaryProd n).symm p =

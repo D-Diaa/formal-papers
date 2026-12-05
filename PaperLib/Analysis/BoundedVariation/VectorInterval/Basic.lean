@@ -93,12 +93,16 @@ theorem testToC0Ioo_apply (φ : 𝓓(⟨Ioo a b, isOpen_Ioo⟩, E)) (x : Ioo a b
 
 @[simp] theorem testToC0Ioo_zero : testToC0Ioo (0 : 𝓓(⟨Ioo a b, isOpen_Ioo⟩, E)) = 0 := by
   ext x; simp
+
 @[simp] theorem testToC0Ioo_add (φ ψ : 𝓓(⟨Ioo a b, isOpen_Ioo⟩, E)) :
     testToC0Ioo (φ + ψ) = testToC0Ioo φ + testToC0Ioo ψ := by ext x; simp
+
 @[simp] theorem testToC0Ioo_neg (φ : 𝓓(⟨Ioo a b, isOpen_Ioo⟩, E)) :
     testToC0Ioo (-φ) = -testToC0Ioo φ := by ext x; simp
+
 @[simp] theorem testToC0Ioo_sub (φ ψ : 𝓓(⟨Ioo a b, isOpen_Ioo⟩, E)) :
     testToC0Ioo (φ - ψ) = testToC0Ioo φ - testToC0Ioo ψ := by ext x; simp
+
 @[simp] theorem testToC0Ioo_smul (c : ℝ) (φ : 𝓓(⟨Ioo a b, isOpen_Ioo⟩, E)) :
     testToC0Ioo (c • φ) = c • testToC0Ioo φ := by ext x; simp
 
@@ -371,21 +375,33 @@ theorem derivMeasure_ofFunction [CompleteSpace E] (u : ℝ → E)
     (hu.congr_ae (coeFn_ofFunction u hu).symm)
 
 instance : Zero (VectorIntervalBV a b E) := ⟨⟨0⟩⟩
+
 instance : Add (VectorIntervalBV a b E) := ⟨fun u v ↦ ⟨u.toSubmodule + v.toSubmodule⟩⟩
+
 instance : Neg (VectorIntervalBV a b E) := ⟨fun u ↦ ⟨-u.toSubmodule⟩⟩
+
 instance : Sub (VectorIntervalBV a b E) := ⟨fun u v ↦ ⟨u.toSubmodule - v.toSubmodule⟩⟩
+
 instance : SMul ℝ (VectorIntervalBV a b E) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 instance : SMul ℕ (VectorIntervalBV a b E) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 instance : SMul ℤ (VectorIntervalBV a b E) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
 
 @[simp] theorem toL1_zero : (0 : VectorIntervalBV a b E).toL1 = 0 := by rfl
+
 @[simp] theorem toL1_add (u v : VectorIntervalBV a b E) : (u + v).toL1 = u.toL1 + v.toL1 := by rfl
+
 @[simp] theorem toL1_neg (u : VectorIntervalBV a b E) : (-u).toL1 = -u.toL1 := by rfl
+
 @[simp] theorem toL1_sub (u v : VectorIntervalBV a b E) : (u - v).toL1 = u.toL1 - v.toL1 := by rfl
+
 @[simp] theorem toL1_smul (c : ℝ) (u : VectorIntervalBV a b E) :
     (c • u).toL1 = c • u.toL1 := by rfl
+
 @[simp] theorem toL1_nsmul (c : ℕ) (u : VectorIntervalBV a b E) :
     (c • u).toL1 = c • u.toL1 := by rfl
+
 @[simp] theorem toL1_zsmul (c : ℤ) (u : VectorIntervalBV a b E) :
     (c • u).toL1 = c • u.toL1 := by rfl
 
@@ -400,15 +416,19 @@ instance : Module ℝ (VectorIntervalBV a b E) :=
 
 theorem coeFn_zero : ((0 : VectorIntervalBV a b E) : ℝ → E) =ᵐ[volume.restrict (Ioo a b)] 0 :=
   Lp.coeFn_zero E 1 (volume.restrict (Ioo a b))
+
 theorem coeFn_add (u v : VectorIntervalBV a b E) :
     ((u + v : VectorIntervalBV a b E) : ℝ → E) =ᵐ[volume.restrict (Ioo a b)] (u : ℝ → E) + v :=
   Lp.coeFn_add u.toL1 v.toL1
+
 theorem coeFn_neg (u : VectorIntervalBV a b E) :
     ((-u : VectorIntervalBV a b E) : ℝ → E) =ᵐ[volume.restrict (Ioo a b)] -(u : ℝ → E) :=
   Lp.coeFn_neg u.toL1
+
 theorem coeFn_sub (u v : VectorIntervalBV a b E) :
     ((u - v : VectorIntervalBV a b E) : ℝ → E) =ᵐ[volume.restrict (Ioo a b)] (u : ℝ → E) - v :=
   Lp.coeFn_sub u.toL1 v.toL1
+
 theorem coeFn_smul (c : ℝ) (u : VectorIntervalBV a b E) :
     ((c • u : VectorIntervalBV a b E) : ℝ → E) =ᵐ[volume.restrict (Ioo a b)] c • (u : ℝ → E) :=
   Lp.coeFn_smul c u.toL1
@@ -420,20 +440,24 @@ variable [CompleteSpace E]
 @[simp] theorem derivMeasure_zero : (0 : VectorIntervalBV a b E).derivMeasure = 0 :=
   derivMeasure_eq_of_hasVectorDistributionalDeriv 0
     ((hasVectorDistributionalDeriv_zero a b).congr_ae coeFn_zero.symm)
+
 @[simp] theorem derivMeasure_add (u v : VectorIntervalBV a b E) :
     (u + v).derivMeasure = u.derivMeasure + v.derivMeasure :=
   derivMeasure_eq_of_hasVectorDistributionalDeriv (u + v)
     ((u.hasVectorDistributionalDeriv_derivMeasure.add
       v.hasVectorDistributionalDeriv_derivMeasure).congr_ae (coeFn_add u v).symm)
+
 @[simp] theorem derivMeasure_neg (u : VectorIntervalBV a b E) :
     (-u).derivMeasure = -u.derivMeasure :=
   derivMeasure_eq_of_hasVectorDistributionalDeriv (-u)
     (u.hasVectorDistributionalDeriv_derivMeasure.neg.congr_ae (coeFn_neg u).symm)
+
 @[simp] theorem derivMeasure_sub (u v : VectorIntervalBV a b E) :
     (u - v).derivMeasure = u.derivMeasure - v.derivMeasure :=
   derivMeasure_eq_of_hasVectorDistributionalDeriv (u - v)
     ((u.hasVectorDistributionalDeriv_derivMeasure.sub
       v.hasVectorDistributionalDeriv_derivMeasure).congr_ae (coeFn_sub u v).symm)
+
 @[simp] theorem derivMeasure_smul (c : ℝ) (u : VectorIntervalBV a b E) :
     (c • u).derivMeasure = c • u.derivMeasure :=
   derivMeasure_eq_of_hasVectorDistributionalDeriv (c • u)
@@ -523,16 +547,20 @@ theorem meanValue_def (u : VectorIntervalBV a b E) :
 
 @[simp] theorem meanValue_zero : (0 : VectorIntervalBV a b E).meanValue = 0 := by
   rw [meanValue_def, integral_congr_ae coeFn_zero]; simp
+
 @[simp] theorem meanValue_add (u v : VectorIntervalBV a b E) :
     (u + v).meanValue = u.meanValue + v.meanValue := by
   rw [meanValue_def, meanValue_def, meanValue_def, ← smul_add,
     integral_congr_ae (coeFn_add u v), ← integral_add u.integrableOn v.integrableOn]; rfl
+
 @[simp] theorem meanValue_neg (u : VectorIntervalBV a b E) : (-u).meanValue = -u.meanValue := by
   rw [meanValue_def, meanValue_def, integral_congr_ae (coeFn_neg u), Pi.neg_def, integral_neg,
     smul_neg]
+
 @[simp] theorem meanValue_sub (u v : VectorIntervalBV a b E) :
     (u - v).meanValue = u.meanValue - v.meanValue := by
   simpa only [sub_eq_add_neg] using (meanValue_add u (-v)).trans (by rw [meanValue_neg])
+
 @[simp] theorem meanValue_smul (c : ℝ) (u : VectorIntervalBV a b E) :
     (c • u).meanValue = c • u.meanValue := by
   rw [meanValue_def, meanValue_def, integral_congr_ae (coeFn_smul c u)]
@@ -579,20 +607,24 @@ theorem cumulativeMeasure_def (a b : ℝ)
 @[simp] theorem cumulativeMeasure_zero (a b t : ℝ) :
     cumulativeMeasure a b (0 : VectorMeasure.boundedVariationSubmodule (Ioo a b) E) t = 0 := by
   rw [cumulativeMeasure_def]; simp
+
 @[simp] theorem cumulativeMeasure_add (a b : ℝ)
     (q₁ q₂ : VectorMeasure.boundedVariationSubmodule (Ioo a b) E) (t : ℝ) :
     cumulativeMeasure a b (q₁ + q₂) t =
       cumulativeMeasure a b q₁ t + cumulativeMeasure a b q₂ t := by
   rw [cumulativeMeasure_def, cumulativeMeasure_def, cumulativeMeasure_def]; simp
+
 @[simp] theorem cumulativeMeasure_neg (a b : ℝ)
     (q : VectorMeasure.boundedVariationSubmodule (Ioo a b) E) (t : ℝ) :
     cumulativeMeasure a b (-q) t = -cumulativeMeasure a b q t := by
   rw [cumulativeMeasure_def, cumulativeMeasure_def]; simp
+
 @[simp] theorem cumulativeMeasure_sub (a b : ℝ)
     (q₁ q₂ : VectorMeasure.boundedVariationSubmodule (Ioo a b) E) (t : ℝ) :
     cumulativeMeasure a b (q₁ - q₂) t =
       cumulativeMeasure a b q₁ t - cumulativeMeasure a b q₂ t := by
   rw [cumulativeMeasure_def, cumulativeMeasure_def, cumulativeMeasure_def]; simp
+
 @[simp] theorem cumulativeMeasure_smul (a b : ℝ) (c : ℝ)
     (q : VectorMeasure.boundedVariationSubmodule (Ioo a b) E) (t : ℝ) :
     cumulativeMeasure a b (c • q) t = c • cumulativeMeasure a b q t := by
@@ -855,23 +887,27 @@ theorem coeFn_constBV (a b : ℝ) (c : E) :
 
 @[simp] theorem constBV_zero (a b : ℝ) : constBV a b (0 : E) = 0 :=
   ext ((coeFn_constBV a b 0).trans coeFn_zero.symm)
+
 @[simp] theorem constBV_add (a b : ℝ) (c₁ c₂ : E) :
     constBV a b (c₁ + c₂) = constBV a b c₁ + constBV a b c₂ := by
   refine ext ?_
   filter_upwards [coeFn_constBV a b (c₁ + c₂), coeFn_add (constBV a b c₁) (constBV a b c₂),
     coeFn_constBV a b c₁, coeFn_constBV a b c₂] with t h12 ha h1 h2
   rw [h12, ha, Pi.add_apply, h1, h2]
+
 @[simp] theorem constBV_sub (a b : ℝ) (c₁ c₂ : E) :
     constBV a b (c₁ - c₂) = constBV a b c₁ - constBV a b c₂ := by
   refine ext ?_
   filter_upwards [coeFn_constBV a b (c₁ - c₂), coeFn_sub (constBV a b c₁) (constBV a b c₂),
     coeFn_constBV a b c₁, coeFn_constBV a b c₂] with t h12 hs h1 h2
   rw [h12, hs, Pi.sub_apply, h1, h2]
+
 @[simp] theorem constBV_neg (a b : ℝ) (c : E) : constBV a b (-c) = -constBV a b c := by
   refine ext ?_
   filter_upwards [coeFn_constBV a b (-c), coeFn_neg (constBV a b c),
     coeFn_constBV a b c] with t hn hneg h1
   rw [hn, hneg, Pi.neg_apply, h1]
+
 @[simp] theorem constBV_smul (a b : ℝ) (r : ℝ) (c : E) :
     constBV a b (r • c) = r • constBV a b c := by
   refine ext ?_

@@ -325,14 +325,17 @@ variable [∀ e, NormedAddCommGroup (Fe e)] [∀ e, InnerProductSpace ℝ (Fe e)
 /-- Spectral gap of `F`: infimum of `F.discord z` on unit vectors `z ∈ H⁰(G; F)ᗮ`. -/
 noncomputable def spectralGap (F : Sheaf G Fv Fe) : ℝ :=
   sInf {μ : ℝ | ∃ z ∈ F.globalSectionsᗮ, ‖z‖ = 1 ∧ F.discord z = μ}
+
 theorem spectralGap_def (F : Sheaf G Fv Fe) :
     F.spectralGap = sInf {μ : ℝ | ∃ z ∈ F.globalSectionsᗮ, ‖z‖ = 1 ∧ F.discord z = μ} := by rfl
 
 /-- Sheaf coboundary restricted to `Ω ⊆ ZeroCochain Fv`. -/
 noncomputable def restrictedCoboundary (F : Sheaf G Fv Fe)
     (Ω : Submodule ℝ (ZeroCochain Fv)) : Ω →L[ℝ] OneCochain Fe := F.coboundary.comp Ω.subtypeL
+
 theorem restrictedCoboundary_def (F : Sheaf G Fv Fe) (Ω : Submodule ℝ (ZeroCochain Fv)) :
     F.restrictedCoboundary Ω = F.coboundary.comp Ω.subtypeL := by rfl
+
 @[simp] theorem restrictedCoboundary_apply (F : Sheaf G Fv Fe)
     (Ω : Submodule ℝ (ZeroCochain Fv)) (ω : Ω) :
     F.restrictedCoboundary Ω ω = F.coboundary (ω : ZeroCochain Fv) := by rfl
@@ -368,8 +371,10 @@ variable [∀ e, InnerProductSpace ℝ (Fe e)] [∀ e, CompleteSpace (Fe e)]
 /-- Continuous-time sheaf heat flow `x(t) = exp(-(α t) L_F) x₀`. -/
 noncomputable def heatFlow (F : Sheaf G Fv Fe) (α t : ℝ) (x₀ : ZeroCochain Fv) : ZeroCochain Fv :=
   NormedSpace.exp (-(α * t) • F.laplacian) x₀
+
 theorem heatFlow_def (F : Sheaf G Fv Fe) (α t : ℝ) (x₀ : ZeroCochain Fv) :
     F.heatFlow α t x₀ = NormedSpace.exp (-(α * t) • F.laplacian) x₀ := by rfl
+
 @[simp] theorem heatFlow_zero (F : Sheaf G Fv Fe) (α : ℝ) (x₀ : ZeroCochain Fv) :
     F.heatFlow α 0 x₀ = x₀ := by simp [heatFlow_def]
 
@@ -504,6 +509,7 @@ theorem tendsto_heatFlow_starProjection (F : Sheaf G Fv Fe) {α : ℝ} (hα : 0 
 noncomputable def restrictedLaplacianOp (F : Sheaf G Fv Fe)
     (Ω : Submodule ℝ (ZeroCochain Fv)) : Ω →L[ℝ] Ω :=
   (F.restrictedCoboundary Ω).adjoint.comp (F.restrictedCoboundary Ω)
+
 theorem restrictedLaplacianOp_def (F : Sheaf G Fv Fe) (Ω : Submodule ℝ (ZeroCochain Fv)) :
     F.restrictedLaplacianOp Ω =
       (F.restrictedCoboundary Ω).adjoint.comp (F.restrictedCoboundary Ω) := by rfl
@@ -566,13 +572,16 @@ noncomputable def restrictedLaplacianEquiv (F : Sheaf G Fv Fe)
     (Ω : Submodule ℝ (ZeroCochain Fv)) (h : F.SubspaceRelativeCohomologyZero Ω) : Ω ≃L[ℝ] Ω :=
   (LinearEquiv.ofBijective (F.restrictedLaplacianOp Ω : Ω →ₗ[ℝ] Ω)
     (F.restrictedLaplacianOp_bijective Ω h)).toContinuousLinearEquiv
+
 @[simp] theorem restrictedLaplacianEquiv_apply (F : Sheaf G Fv Fe)
     (Ω : Submodule ℝ (ZeroCochain Fv)) (h : F.SubspaceRelativeCohomologyZero Ω) (ω : Ω) :
     F.restrictedLaplacianEquiv Ω h ω = F.restrictedLaplacianOp Ω ω := by rfl
+
 @[simp] theorem restrictedLaplacianEquiv_apply_symm (F : Sheaf G Fv Fe)
     (Ω : Submodule ℝ (ZeroCochain Fv)) (h : F.SubspaceRelativeCohomologyZero Ω) (η : Ω) :
     F.restrictedLaplacianOp Ω ((F.restrictedLaplacianEquiv Ω h).symm η) = η :=
   (F.restrictedLaplacianEquiv Ω h).apply_symm_apply η
+
 @[simp] theorem restrictedLaplacianEquiv_symm_apply (F : Sheaf G Fv Fe)
     (Ω : Submodule ℝ (ZeroCochain Fv)) (h : F.SubspaceRelativeCohomologyZero Ω) (ω : Ω) :
     (F.restrictedLaplacianEquiv Ω h).symm (F.restrictedLaplacianOp Ω ω) = ω :=
@@ -595,6 +604,7 @@ noncomputable def restrictedSpectralGap (F : Sheaf G Fv Fe)
     (Ω : Submodule ℝ (ZeroCochain Fv)) : ℝ :=
   sInf {μ : ℝ | ∃ ω : Ω, ω ∈ (LinearMap.ker (F.restrictedLaplacianOp Ω : Ω →ₗ[ℝ] Ω))ᗮ ∧
     ‖ω‖ = 1 ∧ inner ℝ ω (F.restrictedLaplacianOp Ω ω) = μ}
+
 theorem restrictedSpectralGap_def (F : Sheaf G Fv Fe) (Ω : Submodule ℝ (ZeroCochain Fv)) :
     F.restrictedSpectralGap Ω =
       sInf {μ : ℝ | ∃ ω : Ω, ω ∈ (LinearMap.ker (F.restrictedLaplacianOp Ω : Ω →ₗ[ℝ] Ω))ᗮ ∧
@@ -644,6 +654,7 @@ theorem restrictedSpectralGap_mul_inner_le_norm_sq (F : Sheaf G Fv Fe)
 /-- `x` is an `Ω`-harmonic extension of `u` when `x - u ∈ Ω` and `P_Ω(L_F x) = 0`. -/
 def IsSubspaceHarmonicExtension (F : Sheaf G Fv Fe) (Ω : Submodule ℝ (ZeroCochain Fv))
     (u x : ZeroCochain Fv) : Prop := x - u ∈ Ω ∧ Ω.starProjection (F.laplacian x) = 0
+
 theorem isSubspaceHarmonicExtension_def (F : Sheaf G Fv Fe)
     (Ω : Submodule ℝ (ZeroCochain Fv)) (u x : ZeroCochain Fv) :
     F.IsSubspaceHarmonicExtension Ω u x ↔ x - u ∈ Ω ∧ Ω.starProjection (F.laplacian x) = 0 :=
@@ -732,6 +743,7 @@ theorem subspaceHarmonicShift_eq_symm (F : Sheaf G Fv Fe) (Ω : Submodule ℝ (Z
 noncomputable def subspaceHarmonicExtension (F : Sheaf G Fv Fe)
     (Ω : Submodule ℝ (ZeroCochain Fv)) (u : ZeroCochain Fv) : ZeroCochain Fv :=
   u + (F.subspaceHarmonicShift Ω u : ZeroCochain Fv)
+
 theorem subspaceHarmonicExtension_def (F : Sheaf G Fv Fe) (Ω : Submodule ℝ (ZeroCochain Fv))
     (u : ZeroCochain Fv) :
     F.subspaceHarmonicExtension Ω u = u + (F.subspaceHarmonicShift Ω u : ZeroCochain Fv) := by rfl
@@ -781,11 +793,13 @@ noncomputable def restrictedFlow (F : Sheaf G Fv Fe) (Ω : Submodule ℝ (ZeroCo
     (α t : ℝ) (u : ZeroCochain Fv) (ω₀ : Ω) : Ω :=
   F.subspaceHarmonicShift Ω u +
     NormedSpace.exp (-(α * t) • F.restrictedLaplacianOp Ω) (ω₀ - F.subspaceHarmonicShift Ω u)
+
 theorem restrictedFlow_def (F : Sheaf G Fv Fe) (Ω : Submodule ℝ (ZeroCochain Fv))
     (α t : ℝ) (u : ZeroCochain Fv) (ω₀ : Ω) :
     F.restrictedFlow Ω α t u ω₀ = F.subspaceHarmonicShift Ω u +
       NormedSpace.exp (-(α * t) • F.restrictedLaplacianOp Ω)
         (ω₀ - F.subspaceHarmonicShift Ω u) := by rfl
+
 @[simp] theorem restrictedFlow_zero (F : Sheaf G Fv Fe) (Ω : Submodule ℝ (ZeroCochain Fv))
     (α : ℝ) (u : ZeroCochain Fv) (ω₀ : Ω) : F.restrictedFlow Ω α 0 u ω₀ = ω₀ := by
   simp [restrictedFlow_def]
@@ -932,9 +946,11 @@ noncomputable def vertexFreeSubspace (U : Set V) : Submodule ℝ (ZeroCochain Fv
   add_mem' hx hy v hv := by simp [hx v hv, hy v hv]
   zero_mem' _ _ := rfl
   smul_mem' c x hx v hv := by simp [hx v hv]
+
 theorem vertexFreeSubspace_def (U : Set V) :
     (vertexFreeSubspace Fv U : Set (ZeroCochain Fv)) =
       {x : ZeroCochain Fv | ∀ v ∈ U, x v = 0} := by rfl
+
 @[simp] theorem mem_vertexFreeSubspace_iff (U : Set V) (x : ZeroCochain Fv) :
     x ∈ vertexFreeSubspace Fv U ↔ ∀ v ∈ U, x v = 0 := Iff.rfl
 
@@ -999,6 +1015,7 @@ variable [∀ e, CompleteSpace (Fe e)]
 /-- Harmonic extension of `u` from `U ⊆ V`: `x|_U = u|_U` and `(L_F x)_v = 0` for `v ∉ U`. -/
 def IsHarmonicExtension (F : Sheaf G Fv Fe) (U : Set V) (u x : ZeroCochain Fv) : Prop :=
   (∀ v ∈ U, x v = u v) ∧ ∀ v ∉ U, (F.laplacian x) v = 0
+
 theorem isHarmonicExtension_def (F : Sheaf G Fv Fe) (U : Set V) (u x : ZeroCochain Fv) :
     F.IsHarmonicExtension U u x ↔ (∀ v ∈ U, x v = u v) ∧ ∀ v ∉ U, (F.laplacian x) v = 0 := Iff.rfl
 
@@ -1027,6 +1044,7 @@ theorem isHarmonicExtension_iff_isMinOn_discord (F : Sheaf G Fv Fe) (U : Set V)
 /-- Canonical harmonic extension of `u` from `U ⊆ V`. -/
 noncomputable def harmonicExtension (F : Sheaf G Fv Fe) (U : Set V) (u : ZeroCochain Fv) :
     ZeroCochain Fv := F.subspaceHarmonicExtension (vertexFreeSubspace Fv U) u
+
 theorem harmonicExtension_def (F : Sheaf G Fv Fe) (U : Set V) (u : ZeroCochain Fv) :
     F.harmonicExtension U u = F.subspaceHarmonicExtension (vertexFreeSubspace Fv U) u := by rfl
 

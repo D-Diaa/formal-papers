@@ -47,17 +47,21 @@ local notation "E[" d "]" => EuclideanSpace ℝ (Fin d)
 private def pointDiagForm {d : ℕ} (s : Fin d → ℝ) : E[d] →L[ℝ] E[d] →L[ℝ] ℝ :=
   ∑ i : Fin d,
     ((s i) ^ 2 • (EuclideanSpace.proj i : E[d] →L[ℝ] ℝ)).smulRight (EuclideanSpace.proj i)
+
 private lemma pointDiagForm_apply {d : ℕ} (s : Fin d → ℝ) (v w : E[d]) :
     pointDiagForm s v w = ∑ i : Fin d, (s i) ^ 2 * (v i * w i) := by
   simp only [pointDiagForm, sum_apply, ContinuousLinearMap.smulRight_apply, smul_apply,
     EuclideanSpace.coe_proj, smul_eq_mul, mul_assoc]
+
 private lemma pointDiagForm_symm {d : ℕ} (s : Fin d → ℝ) (v w : E[d]) :
     pointDiagForm s v w = pointDiagForm s w v := by
   simp only [pointDiagForm_apply, mul_comm (v _) (w _)]
+
 private lemma contDiff_pointDiagForm {d : ℕ} : ContDiff ℝ ∞ (pointDiagForm (d := d)) := by
   unfold pointDiagForm; refine ContDiff.sum fun i _ ↦ ?_
   have hp := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) i).contDiff (n := ∞)
   exact ((hp.pow 2).smul_const (EuclideanSpace.proj i)).smulRight contDiff_const
+
 private lemma isCoercive_pointDiagForm {d : ℕ} {s : Fin d → ℝ} (hs : ∀ i, s i ≠ 0) :
     IsCoercive (pointDiagForm s) := by
   rcases isEmpty_or_nonempty (Fin d) with _ | _
@@ -73,6 +77,7 @@ private lemma isCoercive_pointDiagForm {d : ℕ} {s : Fin d → ℝ} (hs : ∀ i
     rw [mul_assoc, hnorm, Finset.mul_sum, pointDiagForm_apply]
     exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right
       (S.min'_le _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))) (mul_self_nonneg (v i))
+
 private lemma pointDiagForm_scaledSingle {d : ℕ} {s : Fin d → ℝ} (hs : ∀ i, s i ≠ 0)
     (i j : Fin d) : ∑ k : Fin d, (s k) ^ 2 * ((((s i)⁻¹ • EuclideanSpace.single i (1 : ℝ)) k) *
       (((s j)⁻¹ • EuclideanSpace.single j (1 : ℝ)) k)) = if i = j then 1 else 0 := by
@@ -83,6 +88,7 @@ private lemma pointDiagForm_scaledSingle {d : ℕ} {s : Fin d → ℝ} (hs : ∀
     · simp [hij]
   · intro k _ hki; simp [PiLp.single_apply, hki]
   · intro hi; exact (hi (Finset.mem_univ i)).elim
+
 private lemma eq_sum_scaledSingle {d : ℕ} {s : Fin d → ℝ} (hs : ∀ i, s i ≠ 0) (v : E[d]) :
     v = ∑ k : Fin d, ((s k)⁻¹ • ∑ i : Fin d, (s i) ^ 2 * (v i *
       (EuclideanSpace.single k (1 : ℝ)) i)) • ((s k)⁻¹ • EuclideanSpace.single k (1 : ℝ)) := by
@@ -231,10 +237,12 @@ private lemma fin3_sum_erase_zero {V : Type*} [AddCommGroup V] (f : Fin 3 → V)
     -∑ k ∈ Finset.univ.erase (0 : Fin 3), f k = -f 1 - f 2 := by
   rw [show (Finset.univ.erase (0 : Fin 3)) = {1, 2} by decide, Finset.sum_pair (by decide),
     neg_add, sub_eq_add_neg]
+
 private lemma fin3_sum_erase_one {V : Type*} [AddCommGroup V] (f : Fin 3 → V) :
     -∑ k ∈ Finset.univ.erase (1 : Fin 3), f k = -f 0 - f 2 := by
   rw [show (Finset.univ.erase (1 : Fin 3)) = {0, 2} by decide, Finset.sum_pair (by decide),
     neg_add, sub_eq_add_neg]
+
 private lemma fin3_sum_erase_two {V : Type*} [AddCommGroup V] (f : Fin 3 → V) :
     -∑ k ∈ Finset.univ.erase (2 : Fin 3), f k = -f 0 - f 1 := by
   rw [show (Finset.univ.erase (2 : Fin 3)) = {0, 1} by decide, Finset.sum_pair (by decide),
@@ -266,19 +274,23 @@ def diagonalRiemannianMetric (a : Fin d → E[d] → ℝ) (ha : ∀ i, ContMDiff
 /-- Canonical orthonormal frame $e_i(x) = a_i(x)^{-1} \partial_{x^i}$ on `E[d]`. -/
 def diagonalFrame (a : Fin d → E[d] → ℝ) (i : Fin d) (x : E[d]) : TangentSpace (𝓡 d) x :=
   (tangentSpaceCastModel (𝓡 d) x).symm ((a i x)⁻¹ • EuclideanSpace.single i 1)
+
 theorem diagonalFrame_def (a : Fin d → E[d] → ℝ) (i : Fin d) (x : E[d]) : diagonalFrame a i x =
     (tangentSpaceCastModel (𝓡 d) x).symm ((a i x)⁻¹ • EuclideanSpace.single i 1) := by rfl
+
 /-- Smoothness of `diagonalFrame a i` as a tangent-bundle section. -/
 theorem contMDiff_diagonalFrame {a : Fin d → E[d] → ℝ} (ha : ∀ i, ContMDiff (𝓡 d) 𝓘(ℝ) ∞ (a i))
     (ha_ne : ∀ i x, a i x ≠ 0) (i : Fin d) : ContMDiff (𝓡 d) (𝓡 d).tangent ∞
       (fun x ↦ (⟨x, diagonalFrame a i x⟩ : TangentBundle (𝓡 d) E[d])) :=
   (contMDiff_vectorSpace_iff_contDiff (n := ∞) (V := diagonalFrame a i)).2
     (((contMDiff_iff_contDiff.mp (ha i)).inv (ha_ne i)).smul contDiff_const)
+
 /-- Manifold differentiability of `diagonalFrame a i` at `x`. -/
 theorem mdifferentiableAt_diagonalFrame {a : Fin d → E[d] → ℝ}
     (ha : ∀ i, ContMDiff (𝓡 d) 𝓘(ℝ) ∞ (a i)) (ha_ne : ∀ i x, a i x ≠ 0) (i : Fin d) (x : E[d]) :
     MDiffAt (T% (diagonalFrame a i)) x :=
   ((contMDiff_diagonalFrame ha ha_ne i) x).mdifferentiableAt (by simp)
+
 @[simp high, grind =] theorem diagonalRiemannianMetric_inner_diagonalFrame (a : Fin d → E[d] → ℝ)
     (ha : ∀ i, ContMDiff (𝓡 d) 𝓘(ℝ) ∞ (a i)) (ha_ne : ∀ i x, a i x ≠ 0) (x : E[d]) (i j : Fin d) :
     (diagonalRiemannianMetric a ha ha_ne).inner x (diagonalFrame a i x) (diagonalFrame a j x) =
@@ -286,6 +298,7 @@ theorem mdifferentiableAt_diagonalFrame {a : Fin d → E[d] → ℝ}
   rw [diagonalRiemannianMetric_inner, diagonalFrame_def, diagonalFrame_def,
     ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply]
   exact pointDiagForm_scaledSingle (fun k ↦ ha_ne k x) i j
+
 /-- Orthonormal expansion of any tangent vector in `diagonalFrame`. -/
 theorem eq_sum_diagonalFrame (a : Fin d → E[d] → ℝ) (ha : ∀ i, ContMDiff (𝓡 d) 𝓘(ℝ) ∞ (a i))
     (ha_ne : ∀ i x, a i x ≠ 0) (x : E[d]) (v : TangentSpace (𝓡 d) x) : v = ∑ k : Fin d,
@@ -295,6 +308,7 @@ theorem eq_sum_diagonalFrame (a : Fin d → E[d] → ℝ) (ha : ∀ i, ContMDiff
   simp only [map_sum, map_smul, diagonalRiemannianMetric_inner, diagonalFrame_def,
     ContinuousLinearEquiv.apply_symm_apply]
   exact eq_sum_scaledSingle (fun k ↦ ha_ne k x) (tangentSpaceCastModel (𝓡 d) x v)
+
 /-- Continuous linear map extensionality along `diagonalFrame`. -/
 theorem clm_ext_diagonalFrame {F : Type*} [TopologicalSpace F] [AddCommMonoid F] [Module ℝ F]
     {a : Fin d → E[d] → ℝ} (ha : ∀ i, ContMDiff (𝓡 d) 𝓘(ℝ) ∞ (a i)) (ha_ne : ∀ i x, a i x ≠ 0)
@@ -302,11 +316,14 @@ theorem clm_ext_diagonalFrame {F : Type*} [TopologicalSpace F] [AddCommMonoid F]
     (h : ∀ i : Fin d, L₁ (diagonalFrame a i x) = L₂ (diagonalFrame a i x)) : L₁ = L₂ := by
   ext v; rw [eq_sum_diagonalFrame a ha ha_ne x v, map_sum, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, map_smul, h i]
+
 /-- The $i$-th coordinate partial derivative $\partial \varphi / \partial x^i$ on `E[d]`. -/
 def coordPartial (i : Fin d) (φ : E[d] → ℝ) (x : E[d]) : ℝ :=
   fderiv ℝ φ x (EuclideanSpace.single i 1)
+
 theorem coordPartial_def (i : Fin d) (φ : E[d] → ℝ) (x : E[d]) :
     coordPartial i φ x = fderiv ℝ φ x (EuclideanSpace.single i 1) := by rfl
+
 /-- Directional derivative of `φ` along `diagonalFrame a i x`. -/
 theorem mvfderiv_diagonalFrame (a : Fin d → E[d] → ℝ) (i : Fin d) (φ : E[d] → ℝ) (x : E[d]) :
     mvfderiv (𝓡 d) φ x (diagonalFrame a i x) = (a i x)⁻¹ * coordPartial i φ x := by
@@ -314,8 +331,10 @@ theorem mvfderiv_diagonalFrame (a : Fin d → E[d] → ℝ) (i : Fin d) (φ : E[
     diagonalFrame_def]
   change fderiv ℝ φ x ((a i x)⁻¹ • EuclideanSpace.single i 1) = (a i x)⁻¹ * coordPartial i φ x
   rw [map_smul, smul_eq_mul, coordPartial_def]
+
 @[simp] theorem coordPartial_const (i : Fin d) (c : ℝ) (x : E[d]) :
     coordPartial i (fun _ ↦ c) x = 0 := by simp [coordPartial_def]
+
 @[simp] theorem coordPartial_coord (i j : Fin d) (x : E[d]) :
     coordPartial i (fun y : E[d] ↦ y j) x = if i = j then 1 else 0 := by
   rw [coordPartial_def]
@@ -333,36 +352,43 @@ theorem coordPartial_comp (hψ : DifferentiableAt ℝ ψ (φ x)) (hφ : Differen
   have h := hψ.hasDerivAt.comp_hasFDerivAt x hφ.hasFDerivAt
   change fderiv ℝ (ψ ∘ φ) x (EuclideanSpace.single i 1) = deriv ψ (φ x) * coordPartial i φ x
   rw [h.fderiv, smul_apply, smul_eq_mul, coordPartial_def]
+
 /-- Chain rule for `coordPartial` of `fun y ↦ ψ (y j)`. -/
 theorem coordPartial_comp_coord_eq (hψ : DifferentiableAt ℝ ψ (x j)) :
     coordPartial i (fun y : E[d] ↦ ψ (y j)) x = if i = j then deriv ψ (x j) else 0 := by
   have hproj : DifferentiableAt ℝ (fun y : E[d] ↦ y j) x :=
     (EuclideanSpace.proj j : E[d] →L[ℝ] ℝ).differentiableAt
   rw [coordPartial_comp hψ hproj, coordPartial_coord]; by_cases hij : i = j <;> simp [hij]
+
 /-- Sum rule for `coordPartial`. -/
 theorem coordPartial_add (hφ : DifferentiableAt ℝ φ x) (hθ : DifferentiableAt ℝ θ x) :
     coordPartial i (fun y ↦ φ y + θ y) x = coordPartial i φ x + coordPartial i θ x := by
   rw [coordPartial_def, fderiv_fun_add hφ hθ, add_apply, coordPartial_def, coordPartial_def]
+
 @[simp] theorem coordPartial_const_mul (i : Fin d) (c : ℝ) (φ : E[d] → ℝ) (x : E[d]) :
     coordPartial i (fun y ↦ c * φ y) x = c * coordPartial i φ x := by
   rw [coordPartial_def, show (fun y ↦ c * φ y) = c • φ from rfl, fderiv_const_smul_field,
     Pi.smul_apply, smul_apply, smul_eq_mul, coordPartial_def]
+
 /-- Product rule for `coordPartial`. -/
 theorem coordPartial_mul (hφ : DifferentiableAt ℝ φ x) (hθ : DifferentiableAt ℝ θ x) :
     coordPartial i (fun y ↦ φ y * θ y) x =
       coordPartial i φ x * θ x + φ x * coordPartial i θ x := by
   rw [coordPartial_def, fderiv_fun_mul hφ hθ, add_apply, smul_apply, smul_apply, smul_eq_mul,
     smul_eq_mul, coordPartial_def, coordPartial_def]; ring
+
 /-- Reciprocal rule for `coordPartial`. -/
 theorem coordPartial_inv (hφ : DifferentiableAt ℝ φ x) (hne : φ x ≠ 0) :
     coordPartial i (fun y ↦ (φ y)⁻¹) x = -coordPartial i φ x / (φ x) ^ 2 := by
   rw [coordPartial_comp (differentiableAt_inv hne) hφ, deriv_inv]; ring
+
 /-- Quotient rule for `coordPartial`. -/
 theorem coordPartial_div (hφ : DifferentiableAt ℝ φ x) (hθ : DifferentiableAt ℝ θ x)
     (hne : θ x ≠ 0) : coordPartial i (fun y ↦ φ y / θ y) x =
       (coordPartial i φ x * θ x - φ x * coordPartial i θ x) / (θ x) ^ 2 := by
   have hdiv : (fun y ↦ φ y / θ y) = fun y ↦ φ y * (θ y)⁻¹ := funext fun _ ↦ div_eq_mul_inv _ _
   rw [hdiv, coordPartial_mul hφ (hθ.fun_inv hne), coordPartial_inv hθ hne]; field_simp; ring
+
 /-- Exponential rule for `coordPartial`. -/
 theorem coordPartial_exp (hφ : DifferentiableAt ℝ φ x) :
     coordPartial i (fun y ↦ Real.exp (φ y)) x = Real.exp (φ x) * coordPartial i φ x := by
@@ -473,24 +499,28 @@ theorem leviCivitaConnection_diagonalFrame_zero_zero (x : E[3]) :
       -((cp 1 (a 0) x / (a 0 x * a 1 x)) • df 1 x) -
         (cp 2 (a 0) x / (a 0 x * a 2 x)) • df 2 x := by
   rw [leviCivitaConnection_diagonalFrame_self ha ha_ne 0 x, fin3_sum_erase_zero]
+
 /-- $\nabla_{e_1} e_0$ (`cov (diagonalFrame a 0) x (diagonalFrame a 1 x)`) on `E[3]`. -/
 theorem leviCivitaConnection_diagonalFrame_zero_one (x : E[3]) :
     (let _ : RiemannianBundle _ := ⟨(diagonalRiemannianMetric a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) E[3] (df 0) x (df 1 x)) =
       (cp 0 (a 1) x / (a 1 x * a 0 x)) • df 1 x :=
   leviCivitaConnection_diagonalFrame_of_ne ha ha_ne (by decide) x
+
 /-- $\nabla_{e_2} e_0$ (`cov (diagonalFrame a 0) x (diagonalFrame a 2 x)`) on `E[3]`. -/
 theorem leviCivitaConnection_diagonalFrame_zero_two (x : E[3]) :
     (let _ : RiemannianBundle _ := ⟨(diagonalRiemannianMetric a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) E[3] (df 0) x (df 2 x)) =
       (cp 0 (a 2) x / (a 2 x * a 0 x)) • df 2 x :=
   leviCivitaConnection_diagonalFrame_of_ne ha ha_ne (by decide) x
+
 /-- $\nabla_{e_0} e_1$ (`cov (diagonalFrame a 1) x (diagonalFrame a 0 x)`) on `E[3]`. -/
 theorem leviCivitaConnection_diagonalFrame_one_zero (x : E[3]) :
     (let _ : RiemannianBundle _ := ⟨(diagonalRiemannianMetric a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) E[3] (df 1) x (df 0 x)) =
       (cp 1 (a 0) x / (a 0 x * a 1 x)) • df 0 x :=
   leviCivitaConnection_diagonalFrame_of_ne ha ha_ne (by decide) x
+
 /-- $\nabla_{e_1} e_1$ on `E[3]`. -/
 theorem leviCivitaConnection_diagonalFrame_one_one (x : E[3]) :
     (let _ : RiemannianBundle _ := ⟨(diagonalRiemannianMetric a ha ha_ne).toRiemannianMetric⟩;
@@ -498,24 +528,28 @@ theorem leviCivitaConnection_diagonalFrame_one_one (x : E[3]) :
       -((cp 0 (a 1) x / (a 1 x * a 0 x)) • df 0 x) -
         (cp 2 (a 1) x / (a 1 x * a 2 x)) • df 2 x := by
   rw [leviCivitaConnection_diagonalFrame_self ha ha_ne 1 x, fin3_sum_erase_one]
+
 /-- $\nabla_{e_2} e_1$ (`cov (diagonalFrame a 1) x (diagonalFrame a 2 x)`) on `E[3]`. -/
 theorem leviCivitaConnection_diagonalFrame_one_two (x : E[3]) :
     (let _ : RiemannianBundle _ := ⟨(diagonalRiemannianMetric a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) E[3] (df 1) x (df 2 x)) =
       (cp 1 (a 2) x / (a 2 x * a 1 x)) • df 2 x :=
   leviCivitaConnection_diagonalFrame_of_ne ha ha_ne (by decide) x
+
 /-- $\nabla_{e_0} e_2$ (`cov (diagonalFrame a 2) x (diagonalFrame a 0 x)`) on `E[3]`. -/
 theorem leviCivitaConnection_diagonalFrame_two_zero (x : E[3]) :
     (let _ : RiemannianBundle _ := ⟨(diagonalRiemannianMetric a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) E[3] (df 2) x (df 0 x)) =
       (cp 2 (a 0) x / (a 0 x * a 2 x)) • df 0 x :=
   leviCivitaConnection_diagonalFrame_of_ne ha ha_ne (by decide) x
+
 /-- $\nabla_{e_1} e_2$ (`cov (diagonalFrame a 2) x (diagonalFrame a 1 x)`) on `E[3]`. -/
 theorem leviCivitaConnection_diagonalFrame_two_one (x : E[3]) :
     (let _ : RiemannianBundle _ := ⟨(diagonalRiemannianMetric a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) E[3] (df 2) x (df 1 x)) =
       (cp 2 (a 1) x / (a 1 x * a 2 x)) • df 1 x :=
   leviCivitaConnection_diagonalFrame_of_ne ha ha_ne (by decide) x
+
 /-- $\nabla_{e_2} e_2$ on `E[3]`. -/
 theorem leviCivitaConnection_diagonalFrame_two_two (x : E[3]) :
     (let _ : RiemannianBundle _ := ⟨(diagonalRiemannianMetric a ha ha_ne).toRiemannianMetric⟩;
@@ -629,8 +663,10 @@ def openDiagonalRiemannianMetric (a : Fin d → U → ℝ)
 /-- Canonical orthonormal frame $e_i(x) = a_i(x)^{-1} \partial_{x^i}$ on `U : Opens E[d]`. -/
 def openDiagonalFrame (a : Fin d → U → ℝ) (i : Fin d) (x : U) : TangentSpace (𝓡 d) x :=
   (tangentSpaceCastModel (𝓡 d) x).symm ((a i x)⁻¹ • EuclideanSpace.single i 1)
+
 theorem openDiagonalFrame_def (a : Fin d → U → ℝ) (i : Fin d) (x : U) : openDiagonalFrame U a i x =
     (tangentSpaceCastModel (𝓡 d) x).symm ((a i x)⁻¹ • EuclideanSpace.single i 1) := by rfl
+
 /-- Smoothness of `openDiagonalFrame U a i` as a section of `TangentBundle (𝓡 d) U`. -/
 theorem contMDiff_openDiagonalFrame {a : Fin d → U → ℝ}
     (ha : ∀ i, ContMDiff (𝓡 d) 𝓘(ℝ) ∞ (a i)) (ha_ne : ∀ i (x : U), a i x ≠ 0) (i : Fin d) :
@@ -640,11 +676,13 @@ theorem contMDiff_openDiagonalFrame {a : Fin d → U → ℝ}
       (fun x : U ↦ (a i x)⁻¹) • openConstField U (EuclideanSpace.single i 1) := by
     funext x; simp only [openDiagonalFrame_def, Pi.smul_apply', openConstField, map_smul]
   rw [heq]; exact ((ha i).inv₀ (ha_ne i)).smul_section (contMDiff_openConstField U _)
+
 /-- Manifold differentiability of `openDiagonalFrame U a i` at `x : U`. -/
 theorem mdifferentiableAt_openDiagonalFrame {a : Fin d → U → ℝ}
     (ha : ∀ i, ContMDiff (𝓡 d) 𝓘(ℝ) ∞ (a i)) (ha_ne : ∀ i (x : U), a i x ≠ 0)
     (i : Fin d) (x : U) : MDiffAt (T% (openDiagonalFrame U a i)) x :=
   ((contMDiff_openDiagonalFrame U ha ha_ne i) x).mdifferentiableAt (by simp)
+
 @[simp high, grind =] theorem openDiagonalRiemannianMetric_inner_openDiagonalFrame
     (a : Fin d → U → ℝ) (ha : ∀ i, ContMDiff (𝓡 d) 𝓘(ℝ) ∞ (a i)) (ha_ne : ∀ i (x : U), a i x ≠ 0)
     (x : U) (i j : Fin d) : (openDiagonalRiemannianMetric U a ha ha_ne).inner x
@@ -652,6 +690,7 @@ theorem mdifferentiableAt_openDiagonalFrame {a : Fin d → U → ℝ}
   rw [openDiagonalRiemannianMetric_inner, openDiagonalFrame_def, openDiagonalFrame_def,
     ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply]
   exact pointDiagForm_scaledSingle (fun k ↦ ha_ne k x) i j
+
 /-- Orthonormal expansion of any tangent vector on `U` in `openDiagonalFrame`. -/
 theorem eq_sum_openDiagonalFrame (a : Fin d → U → ℝ)
     (ha : ∀ i, ContMDiff (𝓡 d) 𝓘(ℝ) ∞ (a i)) (ha_ne : ∀ i (x : U), a i x ≠ 0)
@@ -662,6 +701,7 @@ theorem eq_sum_openDiagonalFrame (a : Fin d → U → ℝ)
   simp only [map_sum, map_smul, openDiagonalRiemannianMetric_inner, openDiagonalFrame_def,
     ContinuousLinearEquiv.apply_symm_apply]
   exact eq_sum_scaledSingle (fun k ↦ ha_ne k x) (tangentSpaceCastModel (𝓡 d) x v)
+
 /-- Continuous linear map extensionality along `openDiagonalFrame`. -/
 theorem clm_ext_openDiagonalFrame {F : Type*} [TopologicalSpace F] [AddCommMonoid F] [Module ℝ F]
     {a : Fin d → U → ℝ} (ha : ∀ i, ContMDiff (𝓡 d) 𝓘(ℝ) ∞ (a i)) (ha_ne : ∀ i (x : U), a i x ≠ 0)
@@ -670,15 +710,19 @@ theorem clm_ext_openDiagonalFrame {F : Type*} [TopologicalSpace F] [AddCommMonoi
     L₁ = L₂ := by
   ext v; rw [eq_sum_openDiagonalFrame U a ha ha_ne x v, map_sum, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, map_smul, h i]
+
 /-- The $i$-th coordinate partial derivative $\partial \varphi / \partial x^i$ on `U`. -/
 def openCoordPartial (i : Fin d) (φ : U → ℝ) (x : U) : ℝ :=
   mvfderiv (𝓡 d) φ x ((tangentSpaceCastModel (𝓡 d) x).symm (EuclideanSpace.single i 1))
+
 theorem openCoordPartial_def (i : Fin d) (φ : U → ℝ) (x : U) : openCoordPartial U i φ x =
     mvfderiv (𝓡 d) φ x ((tangentSpaceCastModel (𝓡 d) x).symm (EuclideanSpace.single i 1)) := by rfl
+
 /-- Directional derivative of `φ : U → ℝ` along `openDiagonalFrame U a i x`. -/
 theorem mvfderiv_openDiagonalFrame (a : Fin d → U → ℝ) (i : Fin d) (φ : U → ℝ) (x : U) :
     mvfderiv (𝓡 d) φ x (openDiagonalFrame U a i x) = (a i x)⁻¹ * openCoordPartial U i φ x := by
   rw [openDiagonalFrame_def, map_smul, map_smul, smul_eq_mul, openCoordPartial_def]
+
 @[simp] theorem openCoordPartial_comp_subtypeVal (i : Fin d) (Φ : E[d] → ℝ) (x : U) :
     openCoordPartial U i (fun y : U ↦ Φ y.1) x = coordPartial i Φ x.1 := by
   by_cases hΦ : DifferentiableAt ℝ Φ x.1
@@ -694,9 +738,11 @@ theorem mvfderiv_openDiagonalFrame (a : Fin d → U → ℝ) (i : Fin d) (φ : U
     rw [openCoordPartial_def, show (fun y : U ↦ Φ y.1) = Φ ∘ Subtype.val from rfl,
       mvfderiv, mfderiv_zero_of_not_mdifferentiableAt hnot, ContinuousLinearMap.comp_zero,
       zero_apply, coordPartial_def, fderiv_zero_of_not_differentiableAt hΦ, zero_apply]
+
 @[simp] theorem openCoordPartial_const (i : Fin d) (c : ℝ) (x : U) :
     openCoordPartial U i (fun _ ↦ c) x = 0 := by
   rw [openCoordPartial_def, mvfderiv_const, zero_apply]
+
 @[simp] theorem openCoordPartial_coord (i j : Fin d) (x : U) :
     openCoordPartial U i (fun y : U ↦ y.1 j) x = if i = j then 1 else 0 := by
   rw [openCoordPartial_comp_subtypeVal U i (fun z ↦ z j) x, coordPartial_coord]
@@ -707,25 +753,30 @@ variable {i j : Fin d} {ψ : ℝ → ℝ} {φ θ : U → ℝ} {x : U}
 theorem openCoordPartial_comp_coord_eq (hψ : DifferentiableAt ℝ ψ (x.1 j)) :
     openCoordPartial U i (fun y : U ↦ ψ (y.1 j)) x = if i = j then deriv ψ (x.1 j) else 0 := by
   rw [openCoordPartial_comp_subtypeVal U i (fun z ↦ ψ (z j)) x, coordPartial_comp_coord_eq hψ]
+
 /-- Chain rule for `openCoordPartial` of `ψ ∘ φ` on `U`. -/
 theorem openCoordPartial_comp (hψ : DifferentiableAt ℝ ψ (φ x)) (hφ : MDiffAt φ x) :
     openCoordPartial U i (fun y ↦ ψ (φ y)) x = deriv ψ (φ x) * openCoordPartial U i φ x := by
   rw [openCoordPartial_def, show (fun y ↦ ψ (φ y)) = ψ ∘ φ from rfl,
     TauCeti.mvfderiv_scalar_comp hφ hψ, smul_apply, smul_eq_mul, openCoordPartial_def]
+
 @[simp] theorem openCoordPartial_const_mul (i : Fin d) (c : ℝ) (φ : U → ℝ) (x : U) :
     openCoordPartial U i (fun y ↦ c * φ y) x = c * openCoordPartial U i φ x := by
   rw [openCoordPartial_def, show (fun y ↦ c * φ y) = c • φ from rfl,
     TauCeti.mvfderiv_const_smul_field, smul_apply, smul_eq_mul, openCoordPartial_def]
+
 /-- Product rule for `openCoordPartial`. -/
 theorem openCoordPartial_mul (hφ : MDiffAt φ x) (hθ : MDiffAt θ x) :
     openCoordPartial U i (fun y ↦ φ y * θ y) x =
       openCoordPartial U i φ x * θ x + φ x * openCoordPartial U i θ x := by
   rw [openCoordPartial_def, mvfderiv_fun_mul hφ hθ, add_apply, smul_apply, smul_apply,
     smul_eq_mul, smul_eq_mul, openCoordPartial_def, openCoordPartial_def]; ring
+
 /-- Reciprocal rule for `openCoordPartial`. -/
 theorem openCoordPartial_inv (hφ : MDiffAt φ x) (hne : φ x ≠ 0) :
     openCoordPartial U i (fun y ↦ (φ y)⁻¹) x = -openCoordPartial U i φ x / (φ x) ^ 2 := by
   rw [openCoordPartial_comp U (differentiableAt_inv hne) hφ, deriv_inv]; ring
+
 /-- Exponential rule for `openCoordPartial`. -/
 theorem openCoordPartial_exp (hφ : MDiffAt φ x) :
     openCoordPartial U i (fun y ↦ Real.exp (φ y)) x =
@@ -835,24 +886,28 @@ theorem leviCivitaConnection_openDiagonalFrame_zero_zero (x : U) :
       -((ocp 1 (a 0) x / (a 0 x * a 1 x)) • odf 1 x) -
         (ocp 2 (a 0) x / (a 0 x * a 2 x)) • odf 2 x := by
   rw [leviCivitaConnection_openDiagonalFrame_self U ha ha_ne 0 x, fin3_sum_erase_zero]
+
 /-- $\nabla_{e_1} e_0$ (`cov (openDiagonalFrame U a 0) x (openDiagonalFrame U a 1 x)`) on `U`. -/
 theorem leviCivitaConnection_openDiagonalFrame_zero_one (x : U) :
     (let _ : RiemannianBundle _ := ⟨(openDiagonalRiemannianMetric U a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) U (odf 0) x (odf 1 x)) =
       (ocp 0 (a 1) x / (a 1 x * a 0 x)) • odf 1 x :=
   leviCivitaConnection_openDiagonalFrame_of_ne U ha ha_ne (by decide) x
+
 /-- $\nabla_{e_2} e_0$ (`cov (openDiagonalFrame U a 0) x (openDiagonalFrame U a 2 x)`) on `U`. -/
 theorem leviCivitaConnection_openDiagonalFrame_zero_two (x : U) :
     (let _ : RiemannianBundle _ := ⟨(openDiagonalRiemannianMetric U a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) U (odf 0) x (odf 2 x)) =
       (ocp 0 (a 2) x / (a 2 x * a 0 x)) • odf 2 x :=
   leviCivitaConnection_openDiagonalFrame_of_ne U ha ha_ne (by decide) x
+
 /-- $\nabla_{e_0} e_1$ (`cov (openDiagonalFrame U a 1) x (openDiagonalFrame U a 0 x)`) on `U`. -/
 theorem leviCivitaConnection_openDiagonalFrame_one_zero (x : U) :
     (let _ : RiemannianBundle _ := ⟨(openDiagonalRiemannianMetric U a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) U (odf 1) x (odf 0 x)) =
       (ocp 1 (a 0) x / (a 0 x * a 1 x)) • odf 0 x :=
   leviCivitaConnection_openDiagonalFrame_of_ne U ha ha_ne (by decide) x
+
 /-- $\nabla_{e_1} e_1$ on `U : Opens E[3]`. -/
 theorem leviCivitaConnection_openDiagonalFrame_one_one (x : U) :
     (let _ : RiemannianBundle _ := ⟨(openDiagonalRiemannianMetric U a ha ha_ne).toRiemannianMetric⟩;
@@ -860,24 +915,28 @@ theorem leviCivitaConnection_openDiagonalFrame_one_one (x : U) :
       -((ocp 0 (a 1) x / (a 1 x * a 0 x)) • odf 0 x) -
         (ocp 2 (a 1) x / (a 1 x * a 2 x)) • odf 2 x := by
   rw [leviCivitaConnection_openDiagonalFrame_self U ha ha_ne 1 x, fin3_sum_erase_one]
+
 /-- $\nabla_{e_2} e_1$ (`cov (openDiagonalFrame U a 1) x (openDiagonalFrame U a 2 x)`) on `U`. -/
 theorem leviCivitaConnection_openDiagonalFrame_one_two (x : U) :
     (let _ : RiemannianBundle _ := ⟨(openDiagonalRiemannianMetric U a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) U (odf 1) x (odf 2 x)) =
       (ocp 1 (a 2) x / (a 2 x * a 1 x)) • odf 2 x :=
   leviCivitaConnection_openDiagonalFrame_of_ne U ha ha_ne (by decide) x
+
 /-- $\nabla_{e_0} e_2$ (`cov (openDiagonalFrame U a 2) x (openDiagonalFrame U a 0 x)`) on `U`. -/
 theorem leviCivitaConnection_openDiagonalFrame_two_zero (x : U) :
     (let _ : RiemannianBundle _ := ⟨(openDiagonalRiemannianMetric U a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) U (odf 2) x (odf 0 x)) =
       (ocp 2 (a 0) x / (a 0 x * a 2 x)) • odf 0 x :=
   leviCivitaConnection_openDiagonalFrame_of_ne U ha ha_ne (by decide) x
+
 /-- $\nabla_{e_1} e_2$ (`cov (openDiagonalFrame U a 2) x (openDiagonalFrame U a 1 x)`) on `U`. -/
 theorem leviCivitaConnection_openDiagonalFrame_two_one (x : U) :
     (let _ : RiemannianBundle _ := ⟨(openDiagonalRiemannianMetric U a ha ha_ne).toRiemannianMetric⟩;
       leviCivitaConnection (𝓡 3) U (odf 2) x (odf 1 x)) =
       (ocp 2 (a 1) x / (a 1 x * a 2 x)) • odf 1 x :=
   leviCivitaConnection_openDiagonalFrame_of_ne U ha ha_ne (by decide) x
+
 /-- $\nabla_{e_2} e_2$ on `U : Opens E[3]`. -/
 theorem leviCivitaConnection_openDiagonalFrame_two_two (x : U) :
     (let _ : RiemannianBundle _ := ⟨(openDiagonalRiemannianMetric U a ha ha_ne).toRiemannianMetric⟩;
@@ -911,20 +970,25 @@ section Benchmarks
 def polarHalfPlaneOpens : Opens E[2] :=
   ⟨{x | 0 < x 0},
     isOpen_lt continuous_const ((EuclideanSpace.proj (0 : Fin 2) : E[2] →L[ℝ] ℝ).continuous)⟩
+
 /-- `polarHalfPlaneOpens` is nonempty (inhabited by $(1, 0)$). -/
 theorem nonempty_polarHalfPlaneOpens : (polarHalfPlaneOpens : Set E[2]).Nonempty :=
   ⟨EuclideanSpace.single 0 1, by simp [polarHalfPlaneOpens]⟩
+
 /-- Scale functions $(1, x_0)$ of the polar metric $dr^2 + r^2 d\theta^2$. -/
 def polarScale (i : Fin 2) (x : polarHalfPlaneOpens) : ℝ := if i = 0 then 1 else x.1 0
+
 private lemma contMDiff_polarScale (i : Fin 2) : ContMDiff (𝓡 2) 𝓘(ℝ) ∞ (polarScale i) := by
   fin_cases i
   · exact contMDiff_const
   · exact (EuclideanSpace.proj (0 : Fin 2) : E[2] →L[ℝ] ℝ).contDiff.contMDiff.comp
       contMDiff_subtype_val
+
 private lemma polarScale_ne_zero (i : Fin 2) (x : polarHalfPlaneOpens) : polarScale i x ≠ 0 := by
   fin_cases i
   · simp [polarScale]
   · exact (show 0 < x.1 0 from x.2).ne'
+
 /-- Smooth polar Riemannian metric $dr^2 + r^2 d\theta^2$ on `polarHalfPlaneOpens`. -/
 def polarHalfPlaneMetric :
     ContMDiffRiemannianMetric (𝓡 2) ∞ E[2]
@@ -965,14 +1029,17 @@ theorem leviCivitaConnection_polarRadialField (x : polarHalfPlaneOpens)
 /-- Scale functions $(1, e^{x_0}, e^{x_0})$ of hyperbolic 3-space in horospherical coordinates. -/
 def hyperbolicHorosphericalScale (i : Fin 3) (x : E[3]) : ℝ :=
   if i = 0 then 1 else Real.exp (x 0)
+
 private lemma contMDiff_hyperbolicHorosphericalScale (i : Fin 3) :
     ContMDiff (𝓡 3) 𝓘(ℝ) ∞ (hyperbolicHorosphericalScale i) := by
   have hp : ContDiff ℝ ∞ (fun x : E[3] ↦ x 0) :=
     (EuclideanSpace.proj (0 : Fin 3) : E[3] →L[ℝ] ℝ).contDiff
   fin_cases i <;> first | exact contMDiff_const | exact hp.exp.contMDiff
+
 private lemma hyperbolicHorosphericalScale_ne_zero (i : Fin 3) (x : E[3]) :
     hyperbolicHorosphericalScale i x ≠ 0 := by
   fin_cases i <;> simp [hyperbolicHorosphericalScale, Real.exp_ne_zero]
+
 /-- Smooth hyperbolic horospherical metric $dx_0^2 + e^{2 x_0}(dx_1^2 + dx_2^2)$ on `E[3]`. -/
 def hyperbolicHorosphericalMetric :
     ContMDiffRiemannianMetric (𝓡 3) ∞ E[3] (fun x : E[3] ↦ TangentSpace (𝓡 3) x) :=

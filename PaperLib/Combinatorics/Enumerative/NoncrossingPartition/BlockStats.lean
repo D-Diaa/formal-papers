@@ -757,7 +757,9 @@ private theorem firstBlockPoly_eq_coeff {t : ℕ} (ht : 1 ≤ t) :
 /-! #### Closed form for powers of `narayanaSeries` -/
 
 private def bin (n : ℕ) (r : ℤ) : ℚ := if 0 ≤ r then (n.choose r.toNat : ℚ) else 0
+
 private theorem bin_natCast (n m : ℕ) : bin n (m : ℤ) = n.choose m := by simp [bin]
+
 private theorem bin_of_neg (n : ℕ) {r : ℤ} (hr : r < 0) : bin n r = 0 := by simp [bin, not_le.2 hr]
 
 private theorem bin_succ (n : ℕ) (r : ℤ) : bin (n + 1) r = bin n r + bin n (r - 1) := by

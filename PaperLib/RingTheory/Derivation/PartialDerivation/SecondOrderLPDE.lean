@@ -146,16 +146,22 @@ def equivFin6 {F : Type*} : SecondOrderLPDE F ≃ (Fin 6 → F) where
 
 @[simp, grind =] theorem equivFin6_apply_zero {F : Type*} (V : SecondOrderLPDE F) :
     equivFin6 V 0 = V.A := by rfl
+
 @[simp, grind =] theorem equivFin6_apply_one {F : Type*} (V : SecondOrderLPDE F) :
     equivFin6 V 1 = V.B := by rfl
+
 @[simp, grind =] theorem equivFin6_apply_two {F : Type*} (V : SecondOrderLPDE F) :
     equivFin6 V 2 = V.C := by rfl
+
 @[simp, grind =] theorem equivFin6_apply_three {F : Type*} (V : SecondOrderLPDE F) :
     equivFin6 V 3 = V.a := by rfl
+
 @[simp, grind =] theorem equivFin6_apply_four {F : Type*} (V : SecondOrderLPDE F) :
     equivFin6 V 4 = V.b := by rfl
+
 @[simp, grind =] theorem equivFin6_apply_five {F : Type*} (V : SecondOrderLPDE F) :
     equivFin6 V 5 = V.c := by rfl
+
 @[simp, grind =] theorem equivFin6_symm_apply {F : Type*} (v : Fin 6 → F) :
     equivFin6.symm v = ⟨v 0, v 1, v 2, v 3, v 4, v 5⟩ := by rfl
 
@@ -172,10 +178,13 @@ theorem principalMatrix_def {F : Type*} [Field F] (V : SecondOrderLPDE F) :
 
 @[simp, grind =] theorem principalMatrix_apply_zero_zero {F : Type*} [Field F]
     (V : SecondOrderLPDE F) : V.principalMatrix 0 0 = V.A := by rfl
+
 @[simp, grind =] theorem principalMatrix_apply_zero_one {F : Type*} [Field F]
     (V : SecondOrderLPDE F) : V.principalMatrix 0 1 = V.B / 2 := by rfl
+
 @[simp, grind =] theorem principalMatrix_apply_one_zero {F : Type*} [Field F]
     (V : SecondOrderLPDE F) : V.principalMatrix 1 0 = V.B / 2 := by rfl
+
 @[simp, grind =] theorem principalMatrix_apply_one_one {F : Type*} [Field F]
     (V : SecondOrderLPDE F) : V.principalMatrix 1 1 = V.C := by rfl
 
@@ -185,6 +194,7 @@ theorem principalMatrix_def {F : Type*} [Field F] (V : SecondOrderLPDE F) :
 
 /-- The principal discriminant $D\langle V\rangle = B^2 - 4 A C$ of a second-order LPDE. -/
 def discriminant {F : Type*} [CommRing F] (V : SecondOrderLPDE F) : F := V.B ^ 2 - 4 * V.A * V.C
+
 /-- Definitional unfolding of `SecondOrderLPDE.discriminant`. -/
 theorem discriminant_def {F : Type*} [CommRing F] (V : SecondOrderLPDE F) :
     V.discriminant = V.B ^ 2 - 4 * V.A * V.C := by rfl
@@ -201,14 +211,17 @@ theorem det_principalMatrix {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) (V : Seco
 def evalOp {R F : Type*} [CommRing R] [CommRing F] [Algebra R F]
     (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) (u : F) : F :=
   V.A * d₁ (d₁ u) + V.B * d₁ (d₂ u) + V.C * d₂ (d₂ u) + V.a * d₁ u + V.b * d₂ u + V.c * u
+
 /-- Definitional unfolding of `SecondOrderLPDE.evalOp`. -/
 theorem evalOp_def {R F : Type*} [CommRing R] [CommRing F] [Algebra R F]
     (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) (u : F) :
     V.evalOp d₁ d₂ u = V.A * d₁ (d₁ u) + V.B * d₁ (d₂ u) + V.C * d₂ (d₂ u) +
       V.a * d₁ u + V.b * d₂ u + V.c * u := by rfl
+
 @[simp] theorem evalOp_zero {R F : Type*} [CommRing R] [CommRing F] [Algebra R F]
     (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) : V.evalOp d₁ d₂ 0 = 0 := by
   simp [evalOp_def]
+
 theorem evalOp_add {R F : Type*} [CommRing R] [CommRing F] [Algebra R F]
     (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) (u v : F) :
     V.evalOp d₁ d₂ (u + v) = V.evalOp d₁ d₂ u + V.evalOp d₁ d₂ v := by
@@ -255,27 +268,32 @@ theorem transformLPDE_def (d₁ d₂ : Derivation R F F) (h : F) (g : Matrix (Fi
     (g : Matrix (Fin 2) (Fin 2) F) (V : SecondOrderLPDE F) :
     (transformLPDE d₁ d₂ h g V).A =
       h * (V.A * g 0 0 ^ 2 + V.B * g 0 0 * g 1 0 + V.C * g 1 0 ^ 2) := by rfl
+
 @[simp, grind =] theorem transformLPDE_B (d₁ d₂ : Derivation R F F) (h : F)
     (g : Matrix (Fin 2) (Fin 2) F) (V : SecondOrderLPDE F) :
     (transformLPDE d₁ d₂ h g V).B =
       h * (2 * V.A * g 0 0 * g 0 1 + V.B * (g 0 0 * g 1 1 + g 0 1 * g 1 0) +
         2 * V.C * g 1 0 * g 1 1) := by rfl
+
 @[simp, grind =] theorem transformLPDE_C (d₁ d₂ : Derivation R F F) (h : F)
     (g : Matrix (Fin 2) (Fin 2) F) (V : SecondOrderLPDE F) :
     (transformLPDE d₁ d₂ h g V).C =
       h * (V.A * g 0 1 ^ 2 + V.B * g 0 1 * g 1 1 + V.C * g 1 1 ^ 2) := by rfl
+
 @[simp, grind =] theorem transformLPDE_a (d₁ d₂ : Derivation R F F) (h : F)
     (g : Matrix (Fin 2) (Fin 2) F) (V : SecondOrderLPDE F) :
     (transformLPDE d₁ d₂ h g V).a =
       h * (V.A * d₁ (g 0 0) + V.B * d₁ (g 1 0) + V.C * d₂ (g 1 0) + V.a * g 0 0 + V.b * g 1 0) +
         2 * V.A * d₁ h * g 0 0 + V.B * (d₁ h * g 1 0 + d₂ h * g 0 0) + 2 * V.C * d₂ h * g 1 0 := by
           rfl
+
 @[simp, grind =] theorem transformLPDE_b (d₁ d₂ : Derivation R F F) (h : F)
     (g : Matrix (Fin 2) (Fin 2) F) (V : SecondOrderLPDE F) :
     (transformLPDE d₁ d₂ h g V).b =
       h * (V.A * d₁ (g 0 1) + V.B * d₁ (g 1 1) + V.C * d₂ (g 1 1) + V.a * g 0 1 + V.b * g 1 1) +
         2 * V.A * d₁ h * g 0 1 + V.B * (d₁ h * g 1 1 + d₂ h * g 0 1) + 2 * V.C * d₂ h * g 1 1 := by
           rfl
+
 @[simp, grind =] theorem transformLPDE_c (d₁ d₂ : Derivation R F F) (h : F)
     (g : Matrix (Fin 2) (Fin 2) F) (V : SecondOrderLPDE F) :
     (transformLPDE d₁ d₂ h g V).c = V.evalOp d₁ d₂ h := by rfl
@@ -296,6 +314,7 @@ theorem discriminant_transformLPDE (d₁ d₂ : Derivation R F F) (h : F)
 $a^\partial\langle V\rangle = A C_x - A_x C + B C_y - B_y C - b B + 2 a C$. -/
 def auxA (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) : F :=
   V.A * d₁ V.C - d₁ V.A * V.C + V.B * d₂ V.C - d₂ V.B * V.C - V.b * V.B + 2 * V.a * V.C
+
 /-- Definitional unfolding of `PaperLib.Derivation.auxA`. -/
 theorem auxA_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
     auxA d₁ d₂ V =
@@ -306,6 +325,7 @@ theorem auxA_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
 $b^\partial\langle V\rangle = A_x B - A B_x + A_y C - A C_y - a B + 2 b A$. -/
 def auxB (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) : F :=
   d₁ V.A * V.B - V.A * d₁ V.B + d₂ V.A * V.C - V.A * d₂ V.C - V.a * V.B + 2 * V.b * V.A
+
 /-- Definitional unfolding of `PaperLib.Derivation.auxB`. -/
 theorem auxB_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
     auxB d₁ d₂ V =
@@ -474,6 +494,7 @@ theorem transformLPDE_comp (d₁ d₂ : Derivation R F F) (hcomm : ∀ u, d₁ (
 /-- Normalized first auxiliary function $a^\partial\langle V\rangle / D\langle V\rangle$. -/
 def auxAOverD (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) : F :=
   auxA d₁ d₂ V / V.discriminant
+
 /-- Definitional unfolding of `PaperLib.Derivation.auxAOverD`. -/
 theorem auxAOverD_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
     auxAOverD d₁ d₂ V = auxA d₁ d₂ V / V.discriminant := by rfl
@@ -481,6 +502,7 @@ theorem auxAOverD_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
 /-- Normalized second auxiliary function $b^\partial\langle V\rangle / D\langle V\rangle$. -/
 def auxBOverD (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) : F :=
   auxB d₁ d₂ V / V.discriminant
+
 /-- Definitional unfolding of `PaperLib.Derivation.auxBOverD`. -/
 theorem auxBOverD_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
     auxBOverD d₁ d₂ V = auxB d₁ d₂ V / V.discriminant := by rfl
@@ -489,6 +511,7 @@ theorem auxBOverD_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
 \partial^2(a^\partial / D) - \partial^1(b^\partial / D)$. -/
 def auxD0 (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) : F :=
   d₂ (auxAOverD d₁ d₂ V) - d₁ (auxBOverD d₁ d₂ V)
+
 /-- Definitional unfolding of `PaperLib.Derivation.auxD0`. -/
 theorem auxD0_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
     auxD0 d₁ d₂ V = d₂ (auxAOverD d₁ d₂ V) - d₁ (auxBOverD d₁ d₂ V) := by rfl
@@ -496,6 +519,7 @@ theorem auxD0_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
 /-- Relative invariant $c^\partial\langle V\rangle = (D_0^\partial)^2 D\langle V\rangle$. -/
 def auxC (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) : F :=
   auxD0 d₁ d₂ V ^ 2 * V.discriminant
+
 /-- Definitional unfolding of `PaperLib.Derivation.auxC`. -/
 theorem auxC_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
     auxC d₁ d₂ V = auxD0 d₁ d₂ V ^ 2 * V.discriminant := by rfl
@@ -503,6 +527,7 @@ theorem auxC_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
 /-- First logarithmic derivative $c_1^\partial = -\partial^1 c^\partial / (2 c^\partial)$. -/
 def auxC1 (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) : F :=
   -d₁ (auxC d₁ d₂ V) / (2 * auxC d₁ d₂ V)
+
 /-- Definitional unfolding of `PaperLib.Derivation.auxC1`. -/
 theorem auxC1_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
     auxC1 d₁ d₂ V = -d₁ (auxC d₁ d₂ V) / (2 * auxC d₁ d₂ V) := by rfl
@@ -510,6 +535,7 @@ theorem auxC1_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
 /-- Second logarithmic derivative $c_2^\partial = -\partial^2 c^\partial / (2 c^\partial)$. -/
 def auxC2 (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) : F :=
   -d₂ (auxC d₁ d₂ V) / (2 * auxC d₁ d₂ V)
+
 /-- Definitional unfolding of `PaperLib.Derivation.auxC2`. -/
 theorem auxC2_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
     auxC2 d₁ d₂ V = -d₂ (auxC d₁ d₂ V) / (2 * auxC d₁ d₂ V) := by rfl
@@ -520,6 +546,7 @@ def auxGamma (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) : F :=
     V.B * (d₂ (auxC1 d₁ d₂ V) + auxC1 d₁ d₂ V * auxC2 d₁ d₂ V) +
     V.C * (d₂ (auxC2 d₁ d₂ V) + auxC2 d₁ d₂ V ^ 2) +
     V.a * auxC1 d₁ d₂ V + V.b * auxC2 d₁ d₂ V + V.c
+
 /-- Definitional unfolding of `PaperLib.Derivation.auxGamma`. -/
 theorem auxGamma_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
     auxGamma d₁ d₂ V = V.A * (d₁ (auxC1 d₁ d₂ V) + auxC1 d₁ d₂ V ^ 2) +
@@ -534,6 +561,7 @@ def auxGamma0 (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) : F :=
     V.B * (d₂ (auxAOverD d₁ d₂ V) + auxAOverD d₁ d₂ V * auxBOverD d₁ d₂ V) +
     V.C * (d₂ (auxBOverD d₁ d₂ V) + auxBOverD d₁ d₂ V ^ 2) +
     V.a * auxAOverD d₁ d₂ V + V.b * auxBOverD d₁ d₂ V + V.c
+
 /-- Definitional unfolding of `PaperLib.Derivation.auxGamma0`. -/
 theorem auxGamma0_def (d₁ d₂ : Derivation R F F) (V : SecondOrderLPDE F) :
     auxGamma0 d₁ d₂ V = V.A * (d₁ (auxAOverD d₁ d₂ V) + auxAOverD d₁ d₂ V ^ 2) +

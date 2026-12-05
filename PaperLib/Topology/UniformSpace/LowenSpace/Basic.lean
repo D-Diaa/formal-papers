@@ -96,8 +96,11 @@ variable {X : Type u} [τ : LowenSpace X]
   isFuzzyOpen_const a
 
 @[simp] lemma isFuzzyOpen_zero : IsFuzzyOpen (0 : X → unitInterval) := isFuzzyOpen_const 0
+
 @[simp] lemma isFuzzyOpen_one : IsFuzzyOpen (1 : X → unitInterval) := isFuzzyOpen_const 1
+
 @[simp] lemma isFuzzyOpen_bot : IsFuzzyOpen (⊥ : X → unitInterval) := isFuzzyOpen_const ⊥
+
 @[simp] lemma isFuzzyOpen_top : IsFuzzyOpen (⊤ : X → unitInterval) := isFuzzyOpen_const ⊤
 
 /-- Binary infimum of fuzzy open functions is fuzzy open. -/
@@ -235,20 +238,27 @@ instance instCompleteLattice : CompleteLattice (LowenSpace X) where
 
 @[grind =] lemma le_iff {τ₁ τ₂ : LowenSpace X} :
     τ₁ ≤ τ₂ ↔ ∀ u, @IsFuzzyOpen X τ₁ u → @IsFuzzyOpen X τ₂ u := Iff.rfl
+
 lemma bot_def : (⊥ : LowenSpace X) = generateFrom ∅ := rfl
+
 lemma top_def :
     (⊤ : LowenSpace X) =
       { opens := Set.univ
         const_mem_opens := fun _ ↦ trivial
         inf_mem_opens := fun _ _ ↦ trivial
         sSup_mem_opens := fun _ ↦ trivial } := rfl
+
 lemma sSup_def (S : Set (LowenSpace X)) :
     sSup S = generateFrom (⋃ τ ∈ S, (τ : Set (X → unitInterval))) := rfl
+
 lemma sup_def (τ₁ τ₂ : LowenSpace X) :
     τ₁ ⊔ τ₂ = generateFrom ((τ₁ : Set (X → unitInterval)) ∪ τ₂) := rfl
+
 @[simp] lemma mem_top (u : X → unitInterval) : u ∈ (⊤ : LowenSpace X) := trivial
+
 @[simp, grind =] lemma mem_inf {τ₁ τ₂ : LowenSpace X} {u : X → unitInterval} :
     u ∈ τ₁ ⊓ τ₂ ↔ u ∈ τ₁ ∧ u ∈ τ₂ := Iff.rfl
+
 @[simp, grind =] lemma generateFrom_le_iff {g : Set (X → unitInterval)} {τ : LowenSpace X} :
     generateFrom g ≤ τ ↔ g ⊆ (τ : Set (X → unitInterval)) :=
   ⟨fun h _ hu ↦ h (subset_generateFrom g hu), fun h _ hu ↦ hu τ h⟩
@@ -347,9 +357,12 @@ instance instDFunLike : DFunLike (FuzzyOpens X) X (fun _ ↦ unitInterval) where
   coe_injective u v h := by cases u; cases v; congr
 
 @[ext] lemma ext {u v : FuzzyOpens X} (h : ∀ x, u x = v x) : u = v := DFunLike.ext u v h
+
 @[simp] lemma val_eq_coe (u : FuzzyOpens X) : u.val = ⇑u := rfl
+
 @[simp] lemma coe_mk (u : X → unitInterval) (hu : LowenSpace.IsFuzzyOpen u) :
     ⇑(⟨u, hu⟩ : FuzzyOpens X) = u := rfl
+
 @[simp] lemma isFuzzyOpen (u : FuzzyOpens X) : LowenSpace.IsFuzzyOpen ⇑u := u.isFuzzyOpen'
 
 /-- Constant fuzzy open subset taking value `a` everywhere on `X`. -/
@@ -362,6 +375,7 @@ lemma const_def (a : unitInterval) :
 
 @[simp, grind =] lemma coe_const (a : unitInterval) :
     ⇑(const a : FuzzyOpens X) = Function.const X a := rfl
+
 @[grind =] lemma const_apply (a : unitInterval) (x : X) : (const a : FuzzyOpens X) x = a := rfl
 
 /-- Pointwise partial order on `FuzzyOpens X`. -/
@@ -416,9 +430,13 @@ lemma sInf_def (S : Set (FuzzyOpens X)) :
     sInf S = sSup {w : FuzzyOpens X | ∀ u ∈ S, w ≤ u} := rfl
 
 @[simp, grind =] lemma coe_bot : ⇑(⊥ : FuzzyOpens X) = 0 := rfl
+
 @[simp, grind =] lemma coe_top : ⇑(⊤ : FuzzyOpens X) = 1 := rfl
+
 @[simp, grind =] lemma coe_sup (u v : FuzzyOpens X) : ⇑(u ⊔ v) = ⇑u ⊔ ⇑v := rfl
+
 @[simp, grind =] lemma coe_inf (u v : FuzzyOpens X) : ⇑(u ⊓ v) = ⇑u ⊓ ⇑v := rfl
+
 @[simp, grind =] lemma coe_sSup (S : Set (FuzzyOpens X)) : ⇑(sSup S) = ⨆ u ∈ S, ⇑u := rfl
 
 @[grind =] lemma sSup_apply (S : Set (FuzzyOpens X)) (x : X) : (sSup S) x = ⨆ u ∈ S, u x := by
@@ -503,6 +521,7 @@ lemma isFuzzyClosed_def (F : X → unitInterval) :
   isFuzzyOpen_const (unitInterval.symm a)
 
 @[simp] lemma isFuzzyClosed_zero : IsFuzzyClosed (0 : X → unitInterval) := isFuzzyClosed_const 0
+
 @[simp] lemma isFuzzyClosed_one : IsFuzzyClosed (1 : X → unitInterval) := isFuzzyClosed_const 1
 
 /-- Binary supremum of fuzzy closed functions is fuzzy closed. -/
@@ -557,9 +576,12 @@ instance instDFunLike : DFunLike (FuzzyCloseds X) X (fun _ ↦ unitInterval) whe
   coe_injective F G h := by cases F; cases G; congr
 
 @[ext] lemma ext {F G : FuzzyCloseds X} (h : ∀ x, F x = G x) : F = G := DFunLike.ext F G h
+
 @[simp] lemma val_eq_coe (F : FuzzyCloseds X) : F.val = ⇑F := rfl
+
 @[simp] lemma coe_mk (F : X → unitInterval) (hF : LowenSpace.IsFuzzyClosed F) :
     ⇑(⟨F, hF⟩ : FuzzyCloseds X) = F := rfl
+
 @[simp] lemma isFuzzyClosed (F : FuzzyCloseds X) : LowenSpace.IsFuzzyClosed ⇑F := F.isFuzzyClosed'
 
 /-- Constant fuzzy closed subset taking value `a` everywhere on `X`. -/
@@ -572,6 +594,7 @@ lemma const_def (a : unitInterval) :
 
 @[simp, grind =] lemma coe_const (a : unitInterval) :
     ⇑(const a : FuzzyCloseds X) = Function.const X a := rfl
+
 @[grind =] lemma const_apply (a : unitInterval) (x : X) : (const a : FuzzyCloseds X) x = a := rfl
 
 /-- Pointwise partial order on `FuzzyCloseds X`. -/
@@ -623,9 +646,13 @@ noncomputable instance instCompleteLattice : CompleteLattice (FuzzyCloseds X) wh
         exact iInf₂_le (f := fun (G' : FuzzyCloseds X) (_ : ∀ F ∈ S, F ≤ G') ↦ G' x) G hG⟩
 
 @[simp, grind =] lemma coe_bot : ⇑(⊥ : FuzzyCloseds X) = 0 := rfl
+
 @[simp, grind =] lemma coe_top : ⇑(⊤ : FuzzyCloseds X) = 1 := rfl
+
 @[simp, grind =] lemma coe_sup (F G : FuzzyCloseds X) : ⇑(F ⊔ G) = ⇑F ⊔ ⇑G := rfl
+
 @[simp, grind =] lemma coe_inf (F G : FuzzyCloseds X) : ⇑(F ⊓ G) = ⇑F ⊓ ⇑G := rfl
+
 lemma coe_sInf (S : Set (FuzzyCloseds X)) : ⇑(sInf S) = ⨅ F ∈ S, ⇑F := rfl
 
 @[simp, grind =] lemma sInf_apply (S : Set (FuzzyCloseds X)) (x : X) :

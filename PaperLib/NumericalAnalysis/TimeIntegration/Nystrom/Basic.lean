@@ -65,35 +65,48 @@ section StructureAndNorms
 variable {m : ℕ}
 /-- A Runge–Kutta–Nyström tableau `T` is explicit if `a_{pq} = 0` whenever `p ≤ q`. -/
 def IsExplicit (T : NystromTableau m) : Prop := ∀ p q : Fin m, p ≤ q → T.matrix p q = 0
+
 lemma isExplicit_def (T : NystromTableau m) :
     T.IsExplicit = ∀ p q : Fin m, p ≤ q → T.matrix p q = 0 := rfl
+
 @[grind =] lemma isExplicit_iff {T : NystromTableau m} :
     T.IsExplicit ↔ ∀ p q : Fin m, p ≤ q → T.matrix p q = 0 := Iff.rfl
+
 /-- A Runge–Kutta–Nyström tableau `T` is diagonally implicit if `a_{pq} = 0` whenever `p < q`. -/
 def IsDiagonallyImplicit (T : NystromTableau m) : Prop :=
   ∀ p q : Fin m, p < q → T.matrix p q = 0
+
 lemma isDiagonallyImplicit_def (T : NystromTableau m) :
     T.IsDiagonallyImplicit = ∀ p q : Fin m, p < q → T.matrix p q = 0 := rfl
+
 @[grind =] lemma isDiagonallyImplicit_iff {T : NystromTableau m} :
     T.IsDiagonallyImplicit ↔ ∀ p q : Fin m, p < q → T.matrix p q = 0 := Iff.rfl
+
 /-- Every explicit Runge–Kutta–Nyström tableau is diagonally implicit. -/
 theorem IsExplicit.isDiagonallyImplicit {T : NystromTableau m} (h : T.IsExplicit) :
     T.IsDiagonallyImplicit := fun p q hpq ↦ h p q hpq.le
+
 /-- A Runge–Kutta–Nyström tableau `T` satisfies the position consistency condition if
 `∑_q a_{pq} = c_p ^ 2 / 2` for every stage `p : Fin m`. -/
 def IsPosConsistent (T : NystromTableau m) : Prop :=
   ∀ p : Fin m, (∑ q : Fin m, T.matrix p q) = T.nodes p ^ 2 / 2
+
 lemma isPosConsistent_def (T : NystromTableau m) :
     T.IsPosConsistent = ∀ p : Fin m, (∑ q : Fin m, T.matrix p q) = T.nodes p ^ 2 / 2 := rfl
+
 @[grind =] lemma isPosConsistent_iff {T : NystromTableau m} :
     T.IsPosConsistent ↔ ∀ p : Fin m, (∑ q : Fin m, T.matrix p q) = T.nodes p ^ 2 / 2 := Iff.rfl
+
 /-- The `ℓ^∞` row-sum matrix norm `‖A‖_∞ = max_p ∑_q |a_{pq}|` (`0` when `m = 0`). -/
 noncomputable def rowSumNorm (T : NystromTableau m) : ℝ :=
   ↑(Finset.univ.sup fun p : Fin m ↦ ∑ q : Fin m, ‖T.matrix p q‖₊)
+
 lemma rowSumNorm_def (T : NystromTableau m) :
     T.rowSumNorm = ↑(Finset.univ.sup fun p : Fin m ↦ ∑ q : Fin m, ‖T.matrix p q‖₊) := rfl
+
 /-- The row-sum matrix norm of a Runge–Kutta–Nyström tableau is non-negative. -/
 theorem rowSumNorm_nonneg (T : NystromTableau m) : 0 ≤ T.rowSumNorm := NNReal.coe_nonneg _
+
 /-- Every row's absolute entry sum is bounded above by `T.rowSumNorm`. -/
 theorem sum_abs_matrix_le_rowSumNorm (T : NystromTableau m) (p : Fin m) :
     (∑ q : Fin m, |T.matrix p q|) ≤ T.rowSumNorm := by
@@ -101,43 +114,56 @@ theorem sum_abs_matrix_le_rowSumNorm (T : NystromTableau m) (p : Fin m) :
     NNReal.coe_le_coe.mpr
       (Finset.le_sup (f := fun k : Fin m ↦ ∑ q : Fin m, ‖T.matrix k q‖₊) (Finset.mem_univ p))
   simpa [NNReal.coe_sum, coe_nnNorm, Real.norm_eq_abs] using hsup
+
 /-- Every individual matrix entry magnitude `|a_{pq}|` is bounded above by `T.rowSumNorm`. -/
 theorem abs_matrix_le_rowSumNorm (T : NystromTableau m) (p q : Fin m) :
     |T.matrix p q| ≤ T.rowSumNorm :=
   (Finset.single_le_sum (f := fun r : Fin m ↦ |T.matrix p r|)
     (fun r _ ↦ abs_nonneg (T.matrix p r)) (Finset.mem_univ q)).trans
       (T.sum_abs_matrix_le_rowSumNorm p)
+
 /-- The `ℓ^1` position weight norm `‖b‖_1 = ∑_p |b_p|` of a Runge–Kutta–Nyström tableau. -/
 noncomputable def posWeightNorm (T : NystromTableau m) : ℝ := ∑ p : Fin m, |T.posWeights p|
+
 lemma posWeightNorm_def (T : NystromTableau m) :
     T.posWeightNorm = ∑ p : Fin m, |T.posWeights p| := rfl
+
 /-- The `ℓ^1` position weight norm of a Runge–Kutta–Nyström tableau is non-negative. -/
 theorem posWeightNorm_nonneg (T : NystromTableau m) : 0 ≤ T.posWeightNorm :=
   Finset.sum_nonneg fun p _ ↦ abs_nonneg (T.posWeights p)
+
 /-- Every position weight magnitude `|b_p|` is bounded above by `T.posWeightNorm`. -/
 theorem abs_posWeights_le_posWeightNorm (T : NystromTableau m) (p : Fin m) :
     |T.posWeights p| ≤ T.posWeightNorm :=
   Finset.single_le_sum (f := fun q : Fin m ↦ |T.posWeights q|)
     (fun q _ ↦ abs_nonneg (T.posWeights q)) (Finset.mem_univ p)
+
 /-- The `ℓ^1` velocity weight norm `‖b̂‖_1 = ∑_p |b̂_p|` of a Runge–Kutta–Nyström tableau. -/
 noncomputable def velWeightNorm (T : NystromTableau m) : ℝ := ∑ p : Fin m, |T.velWeights p|
+
 lemma velWeightNorm_def (T : NystromTableau m) :
     T.velWeightNorm = ∑ p : Fin m, |T.velWeights p| := rfl
+
 /-- The `ℓ^1` velocity weight norm of a Runge–Kutta–Nyström tableau is non-negative. -/
 theorem velWeightNorm_nonneg (T : NystromTableau m) : 0 ≤ T.velWeightNorm :=
   Finset.sum_nonneg fun p _ ↦ abs_nonneg (T.velWeights p)
+
 /-- Every velocity weight magnitude `|b̂_p|` is bounded above by `T.velWeightNorm`. -/
 theorem abs_velWeights_le_velWeightNorm (T : NystromTableau m) (p : Fin m) :
     |T.velWeights p| ≤ T.velWeightNorm :=
   Finset.single_le_sum (f := fun q : Fin m ↦ |T.velWeights q|)
     (fun q _ ↦ abs_nonneg (T.velWeights q)) (Finset.mem_univ p)
+
 /-- The `ℓ^∞` node radius `‖c‖_∞ = max_p |c_p|` (`0` when `m = 0`). -/
 noncomputable def nodeRadius (T : NystromTableau m) : ℝ :=
   ↑(Finset.univ.sup fun p : Fin m ↦ ‖T.nodes p‖₊)
+
 lemma nodeRadius_def (T : NystromTableau m) :
     T.nodeRadius = ↑(Finset.univ.sup fun p : Fin m ↦ ‖T.nodes p‖₊) := rfl
+
 /-- The node radius of a Runge–Kutta–Nyström tableau is non-negative. -/
 theorem nodeRadius_nonneg (T : NystromTableau m) : 0 ≤ T.nodeRadius := NNReal.coe_nonneg _
+
 /-- Every stage node magnitude `|c_p|` is bounded above by `T.nodeRadius`. -/
 theorem abs_nodes_le_nodeRadius (T : NystromTableau m) (p : Fin m) :
     |T.nodes p| ≤ T.nodeRadius := by
@@ -156,58 +182,74 @@ def stageMap (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E)
     (K : Fin m → E) (p : Fin m) : E :=
   f (x + T.nodes p * h)
     (w + (T.nodes p * h) • w' + h ^ 2 • ∑ q : Fin m, T.matrix p q • K q)
+
 lemma stageMap_def (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E)
     (K : Fin m → E) :
     T.stageMap f x h w w' K = fun p ↦
       f (x + T.nodes p * h)
         (w + (T.nodes p * h) • w' + h ^ 2 • ∑ q : Fin m, T.matrix p q • K q) := rfl
+
 @[simp, grind =] lemma stageMap_apply (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E)
     (K : Fin m → E) (p : Fin m) :
     T.stageMap f x h w w' K p =
       f (x + T.nodes p * h)
         (w + (T.nodes p * h) • w' + h ^ 2 • ∑ q : Fin m, T.matrix p q • K q) := rfl
+
 /-- Position readout map `w + h • w' + h^2 • ∑_p b_p • K_p` from stage accelerations `K`. -/
 def stageOutPos (T : NystromTableau m) (h : ℝ) (w w' : E) (K : Fin m → E) : E :=
   w + h • w' + h ^ 2 • ∑ p : Fin m, T.posWeights p • K p
+
 lemma stageOutPos_def (T : NystromTableau m) (h : ℝ) :
     T.stageOutPos (E := E) h =
       fun w w' K ↦ w + h • w' + h ^ 2 • ∑ p : Fin m, T.posWeights p • K p := rfl
+
 @[simp, grind =] lemma stageOutPos_apply (T : NystromTableau m) (h : ℝ) (w w' : E)
     (K : Fin m → E) :
     T.stageOutPos h w w' K = w + h • w' + h ^ 2 • ∑ p : Fin m, T.posWeights p • K p := rfl
+
 /-- Velocity readout map `w' + h • ∑_p b̂_p • K_p` from stage accelerations `K`. -/
 def stageOutVel (T : NystromTableau m) (h : ℝ) (w' : E) (K : Fin m → E) : E :=
   w' + h • ∑ p : Fin m, T.velWeights p • K p
+
 lemma stageOutVel_def (T : NystromTableau m) (h : ℝ) :
     T.stageOutVel (E := E) h = fun w' K ↦ w' + h • ∑ p : Fin m, T.velWeights p • K p := rfl
+
 @[simp, grind =] lemma stageOutVel_apply (T : NystromTableau m) (h : ℝ) (w' : E)
     (K : Fin m → E) :
     T.stageOutVel h w' K = w' + h • ∑ p : Fin m, T.velWeights p • K p := rfl
+
 /-- Effective position increment `ℱ(h, w', K) = w' + h • ∑_p b_p • K_p`, satisfying
 `T.stageOutPos h w w' K = w + h • T.stageF h w' K`. -/
 def stageF (T : NystromTableau m) (h : ℝ) (w' : E) (K : Fin m → E) : E :=
   w' + h • ∑ p : Fin m, T.posWeights p • K p
+
 lemma stageF_def (T : NystromTableau m) (h : ℝ) :
     T.stageF (E := E) h = fun w' K ↦ w' + h • ∑ p : Fin m, T.posWeights p • K p := rfl
+
 @[simp, grind =] lemma stageF_apply (T : NystromTableau m) (h : ℝ) (w' : E) (K : Fin m → E) :
     T.stageF h w' K = w' + h • ∑ p : Fin m, T.posWeights p • K p := rfl
+
 /-- Reconstruction of the position readout from `stageF`:
 `T.stageOutPos h w w' K = w + h • T.stageF h w' K`. -/
 theorem stageOutPos_eq_add_smul_stageF (T : NystromTableau m) (h : ℝ) (w w' : E)
     (K : Fin m → E) :
     T.stageOutPos h w w' K = w + h • T.stageF h w' K := by
   rw [stageOutPos_apply, stageF_apply, smul_add, smul_smul, ← sq, add_assoc]
+
 /-- A tuple `K : Fin m → E` is a Runge–Kutta–Nyström stage solution at `(x, h, w, w')` if
 `T.stageMap f x h w w' K = K`. -/
 def IsStageSolution (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E)
     (K : Fin m → E) : Prop :=
   T.stageMap f x h w w' K = K
+
 lemma isStageSolution_def (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E)
     (K : Fin m → E) :
     T.IsStageSolution f x h w w' K = (T.stageMap f x h w w' K = K) := rfl
+
 @[simp, grind =] lemma isStageSolution_iff {T : NystromTableau m} {f : ℝ → E → E} {x h : ℝ}
     {w w' : E} {K : Fin m → E} :
     T.IsStageSolution f x h w w' K ↔ T.stageMap f x h w w' K = K := Iff.rfl
+
 /-- Componentwise characterization of a Runge–Kutta–Nyström stage solution. -/
 theorem isStageSolution_iff_forall {T : NystromTableau m} {f : ℝ → E → E} {x h : ℝ} {w w' : E}
     {K : Fin m → E} :
@@ -215,6 +257,7 @@ theorem isStageSolution_iff_forall {T : NystromTableau m} {f : ℝ → E → E} 
       ∀ p : Fin m, f (x + T.nodes p * h)
         (w + (T.nodes p * h) • w' + h ^ 2 • ∑ q : Fin m, T.matrix p q • K q) = K p :=
   funext_iff
+
 /-- Recursive stage acceleration vector of an explicit Runge–Kutta–Nyström tableau `T` over any
 real module `E`, computed from strict lower-triangular entries `q.1 < p.1` with no Lipschitz or
 completeness assumptions. -/
@@ -224,6 +267,7 @@ def explicitStages (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w
       (w + (T.nodes p * h) • w' + h ^ 2 • ∑ q : Fin m,
         if _ : q.1 < p.1 then T.matrix p q • T.explicitStages f x h w w' q else 0)
 termination_by p => p.1
+
 lemma explicitStages_def (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E) :
     T.explicitStages f x h w w' = fun p ↦
       f (x + T.nodes p * h)
@@ -232,6 +276,7 @@ lemma explicitStages_def (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ
   ext p
   conv_lhs => rw [explicitStages]
   rfl
+
 @[grind =] lemma explicitStages_apply (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E)
     (p : Fin m) :
     T.explicitStages f x h w w' p =
@@ -239,13 +284,16 @@ lemma explicitStages_def (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ
         (w + (T.nodes p * h) • w' + h ^ 2 • ∑ q : Fin m,
           if q.1 < p.1 then T.matrix p q • T.explicitStages f x h w w' q else 0) :=
   congrFun (T.explicitStages_def f x h w w') p
+
 @[simp, grind =] lemma explicitStages_zero [NeZero m] (T : NystromTableau m) (f : ℝ → E → E)
     (x h : ℝ) (w w' : E) :
     T.explicitStages f x h w w' 0 = f (x + T.nodes 0 * h) (w + (T.nodes 0 * h) • w') := by
   rw [explicitStages_apply]; simp
+
 @[simp, grind =] lemma explicitStages_zero_step (T : NystromTableau m) (f : ℝ → E → E) (x : ℝ)
     (w w' : E) (p : Fin m) : T.explicitStages f x 0 w w' p = f x w := by
   rw [explicitStages_apply]; simp
+
 /-- Congruence of `NystromTableau.explicitStages` under strict lower-triangular matrix, node, and
 vector-field agreement. -/
 theorem explicitStages_congr {T₁ T₂ : NystromTableau m} {f₁ f₂ : ℝ → E → E} (x h : ℝ)
@@ -264,6 +312,7 @@ theorem explicitStages_congr {T₁ T₂ : NystromTableau m} {f₁ f₂ : ℝ →
     by_cases hq : q.1 < r.1
     · have ihq := ih q.1 (hr ▸ hq) q rfl; simp [hq, hA r q hq, ihq]
     · simp [hq]
+
 /-- For an explicit Runge–Kutta–Nyström tableau `T`, `T.explicitStages f x h w w'` solves the
 stage equation `T.IsStageSolution f x h w w'` over any real module `E`. -/
 theorem isStageSolution_explicitStages {T : NystromTableau m} (hT : T.IsExplicit)
@@ -275,6 +324,7 @@ theorem isStageSolution_explicitStages {T : NystromTableau m} (hT : T.IsExplicit
   · simp [hq]
   · have hpq : p ≤ q := Fin.le_def.mpr (Nat.le_of_not_lt hq)
     simp [hq, (isExplicit_iff.mp hT) p q hpq]
+
 /-- Uniqueness of stage solutions for any explicit Runge–Kutta–Nyström tableau over an arbitrary
 real module `E`, requiring no Lipschitz or completeness assumptions. -/
 theorem eq_explicitStages_of_isStageSolution {T : NystromTableau m} (hT : T.IsExplicit)
@@ -295,6 +345,7 @@ theorem eq_explicitStages_of_isStageSolution {T : NystromTableau m} (hT : T.IsEx
     · have ihq := ih q.1 (hr ▸ hq) q rfl; simp [hq, ihq]
     · have hrq : r ≤ q := Fin.le_def.mpr (Nat.le_of_not_lt hq)
       simp [hq, (isExplicit_iff.mp hT) r q hrq]
+
 /-- Existence and uniqueness (`∃!`) of stage solutions for any explicit Runge–Kutta–Nyström
 tableau over an arbitrary real module `E`. -/
 theorem existsUnique_isStageSolution_of_isExplicit {T : NystromTableau m} (hT : T.IsExplicit)
@@ -302,80 +353,105 @@ theorem existsUnique_isStageSolution_of_isExplicit {T : NystromTableau m} (hT : 
     ∃! K : Fin m → E, T.IsStageSolution f x h w w' K :=
   ⟨T.explicitStages f x h w w', T.isStageSolution_explicitStages hT f x h w w',
     fun _ hK ↦ T.eq_explicitStages_of_isStageSolution hT hK⟩
+
 /-- Explicit Runge–Kutta–Nyström position step `T.stageOutPos h w w' (T.explicitStages ...)`. -/
 def explicitStepPos (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E) : E :=
   T.stageOutPos h w w' (T.explicitStages f x h w w')
+
 lemma explicitStepPos_def (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) :
     T.explicitStepPos f x h = fun w w' ↦ T.stageOutPos h w w' (T.explicitStages f x h w w') := rfl
+
 lemma explicitStepPos_apply (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E) :
     T.explicitStepPos f x h w w' = T.stageOutPos h w w' (T.explicitStages f x h w w') := rfl
+
 /-- Expanded weighted sum formula for `NystromTableau.explicitStepPos`. -/
 theorem explicitStepPos_eq_add_smul (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ)
     (w w' : E) :
     T.explicitStepPos f x h w w' =
       w + h • w' + h ^ 2 • ∑ p : Fin m, T.posWeights p • T.explicitStages f x h w w' p :=
   T.stageOutPos_apply h w w' (T.explicitStages f x h w w')
+
 @[simp, grind =] lemma explicitStepPos_zero_step (T : NystromTableau m) (f : ℝ → E → E) (x : ℝ)
     (w w' : E) : T.explicitStepPos f x 0 w w' = w := by rw [explicitStepPos_eq_add_smul]; simp
+
 /-- Explicit Runge–Kutta–Nyström velocity step `T.stageOutVel h w' (T.explicitStages ...)`. -/
 def explicitStepVel (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E) : E :=
   T.stageOutVel h w' (T.explicitStages f x h w w')
+
 lemma explicitStepVel_def (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) :
     T.explicitStepVel f x h = fun w w' ↦ T.stageOutVel h w' (T.explicitStages f x h w w') := rfl
+
 lemma explicitStepVel_apply (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E) :
     T.explicitStepVel f x h w w' = T.stageOutVel h w' (T.explicitStages f x h w w') := rfl
+
 /-- Expanded weighted sum formula for `NystromTableau.explicitStepVel`. -/
 theorem explicitStepVel_eq_add_smul (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ)
     (w w' : E) :
     T.explicitStepVel f x h w w' =
       w' + h • ∑ p : Fin m, T.velWeights p • T.explicitStages f x h w w' p :=
   T.stageOutVel_apply h w' (T.explicitStages f x h w w')
+
 @[simp, grind =] lemma explicitStepVel_zero_step (T : NystromTableau m) (f : ℝ → E → E) (x : ℝ)
     (w w' : E) : T.explicitStepVel f x 0 w w' = w' := by rw [explicitStepVel_eq_add_smul]; simp
+
 /-- Explicit position increment function `T.stageF h w' (T.explicitStages f x h w w')`. -/
 def explicitStepF (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E) : E :=
   T.stageF h w' (T.explicitStages f x h w w')
+
 lemma explicitStepF_def (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) :
     T.explicitStepF f x h = fun w w' ↦ T.stageF h w' (T.explicitStages f x h w w') := rfl
+
 lemma explicitStepF_apply (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E) :
     T.explicitStepF f x h w w' = T.stageF h w' (T.explicitStages f x h w w') := rfl
+
 /-- Expanded weighted sum formula for `NystromTableau.explicitStepF`. -/
 theorem explicitStepF_eq_add_smul (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (w w' : E) :
     T.explicitStepF f x h w w' =
       w' + h • ∑ p : Fin m, T.posWeights p • T.explicitStages f x h w w' p :=
   T.stageF_apply h w' (T.explicitStages f x h w w')
+
 @[simp, grind =] lemma explicitStepF_zero_step (T : NystromTableau m) (f : ℝ → E → E) (x : ℝ)
     (w w' : E) : T.explicitStepF f x 0 w w' = w' := by rw [explicitStepF_eq_add_smul]; simp
+
 /-- Increment factorization of the explicit RKN position update:
 `T.explicitStepPos f x h w w' = w + h • T.explicitStepF f x h w w'`. -/
 theorem explicitStepPos_eq_add_smul_F (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ)
     (w w' : E) :
     T.explicitStepPos f x h w w' = w + h • T.explicitStepF f x h w w' :=
   T.stageOutPos_eq_add_smul_stageF h w w' (T.explicitStages f x h w w')
+
 /-- Coupled explicit Runge–Kutta–Nyström one-step map on `E × E` advancing `(w, w')` over step
 `[x, x + h]`. -/
 def explicitStep (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (s : E × E) : E × E :=
   (T.explicitStepPos f x h s.1 s.2, T.explicitStepVel f x h s.1 s.2)
+
 lemma explicitStep_def (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) :
     T.explicitStep f x h =
       fun s ↦ (T.explicitStepPos f x h s.1 s.2, T.explicitStepVel f x h s.1 s.2) := rfl
+
 lemma explicitStep_apply (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ) (s : E × E) :
     T.explicitStep f x h s =
       (T.explicitStepPos f x h s.1 s.2, T.explicitStepVel f x h s.1 s.2) := rfl
+
 @[simp, grind =] lemma explicitStep_fst (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ)
     (s : E × E) : (T.explicitStep f x h s).1 = T.explicitStepPos f x h s.1 s.2 := rfl
+
 @[simp, grind =] lemma explicitStep_snd (T : NystromTableau m) (f : ℝ → E → E) (x h : ℝ)
     (s : E × E) : (T.explicitStep f x h s).2 = T.explicitStepVel f x h s.1 s.2 := rfl
+
 @[simp, grind =] lemma explicitStep_zero_step (T : NystromTableau m) (f : ℝ → E → E) (x : ℝ)
     (s : E × E) : T.explicitStep f x 0 s = s := by ext <;> simp
+
 /-- Variable-step explicit Runge–Kutta–Nyström rollout trajectory along a grid `xs : ℕ → ℝ`
 with local step size `xs (n + 1) - xs n` from initial state `s₀ : E × E`. -/
 def explicitRollout (T : NystromTableau m) (f : ℝ → E → E) (xs : ℕ → ℝ) (s₀ : E × E) :
     ℕ → E × E
   | 0 => s₀
   | n + 1 => T.explicitStep f (xs n) (xs (n + 1) - xs n) (T.explicitRollout f xs s₀ n)
+
 @[simp, grind =] lemma explicitRollout_zero (T : NystromTableau m) (f : ℝ → E → E)
     (xs : ℕ → ℝ) (s₀ : E × E) : T.explicitRollout f xs s₀ 0 = s₀ := rfl
+
 @[simp, grind =] lemma explicitRollout_succ (T : NystromTableau m) (f : ℝ → E → E)
     (xs : ℕ → ℝ) (s₀ : E × E) (n : ℕ) :
     T.explicitRollout f xs s₀ (n + 1) =
@@ -672,6 +748,7 @@ variable [CompleteSpace E] (T : NystromTableau m) {f : ℝ → E → E} {L θ h 
 Banach space `E` under `h ^ 2 * T.rowSumNorm * L ≤ θ < 1`. -/
 noncomputable def stages (x : ℝ) (w w' : E) : Fin m → E :=
   (T.contractingWith_stageMap hf hL hθ hh x w w').fixedPoint (T.stageMap f x h w w')
+
 lemma stages_def (x : ℝ) (w w' : E) :
     T.stages hf hL hθ hh x w w' =
       (T.contractingWith_stageMap hf hL hθ hh x w w').fixedPoint (T.stageMap f x h w w') := rfl
@@ -712,10 +789,12 @@ the unique contraction stage solution `T.stages`. -/
 noncomputable def rkNStep (x : ℝ) (s : E × E) : E × E :=
   (T.stageOutPos h s.1 s.2 (T.stages hf hL hθ hh x s.1 s.2),
     T.stageOutVel h s.2 (T.stages hf hL hθ hh x s.1 s.2))
+
 lemma rkNStep_def (x : ℝ) :
     T.rkNStep hf hL hθ hh x = fun s ↦
       (T.stageOutPos h s.1 s.2 (T.stages hf hL hθ hh x s.1 s.2),
         T.stageOutVel h s.2 (T.stages hf hL hθ hh x s.1 s.2)) := rfl
+
 @[simp, grind =] lemma rkNStep_apply (x : ℝ) (s : E × E) :
     T.rkNStep hf hL hθ hh x s =
       (s.1 + h • s.2 + h ^ 2 • ∑ p : Fin m, T.posWeights p • T.stages hf hL hθ hh x s.1 s.2 p,
@@ -749,41 +828,53 @@ section OrderConditions
 variable {m : ℕ}
 /-- Algebraic RKN order-1 condition: `∑_p b̂_p = 1`. -/
 def IsOrderOne (T : NystromTableau m) : Prop := (∑ p : Fin m, T.velWeights p) = 1
+
 lemma isOrderOne_def (T : NystromTableau m) :
     T.IsOrderOne = ((∑ p : Fin m, T.velWeights p) = 1) := rfl
+
 @[simp, grind =] lemma isOrderOne_iff {T : NystromTableau m} :
     T.IsOrderOne ↔ (∑ p : Fin m, T.velWeights p) = 1 := Iff.rfl
+
 /-- Algebraic RKN order-2 conditions: `IsOrderOne`, `∑_p b_p = 1 / 2`, and
 `∑_p b̂_p c_p = 1 / 2`. -/
 def IsOrderTwo (T : NystromTableau m) : Prop :=
   T.IsOrderOne ∧ (∑ p : Fin m, T.posWeights p) = 1 / 2 ∧
     (∑ p : Fin m, T.velWeights p * T.nodes p) = 1 / 2
+
 lemma isOrderTwo_def (T : NystromTableau m) :
     T.IsOrderTwo = (T.IsOrderOne ∧ (∑ p : Fin m, T.posWeights p) = 1 / 2 ∧
       (∑ p : Fin m, T.velWeights p * T.nodes p) = 1 / 2) := rfl
+
 @[simp, grind =] lemma isOrderTwo_iff {T : NystromTableau m} :
     T.IsOrderTwo ↔ T.IsOrderOne ∧ (∑ p : Fin m, T.posWeights p) = 1 / 2 ∧
       (∑ p : Fin m, T.velWeights p * T.nodes p) = 1 / 2 := Iff.rfl
+
 /-- RKN order-2 conditions imply order 1. -/
 theorem IsOrderTwo.isOrderOne {T : NystromTableau m} (h : T.IsOrderTwo) : T.IsOrderOne := h.1
+
 /-- Algebraic RKN order-3 conditions: `IsOrderTwo`, `∑_p b_p c_p = 1 / 6`,
 `∑_p b̂_p c_p^2 = 1 / 3`, and `∑_p ∑_q b̂_p a_{pq} = 1 / 6`. -/
 def IsOrderThree (T : NystromTableau m) : Prop :=
   T.IsOrderTwo ∧ (∑ p : Fin m, T.posWeights p * T.nodes p) = 1 / 6 ∧
     (∑ p : Fin m, T.velWeights p * T.nodes p ^ 2) = 1 / 3 ∧
     (∑ p : Fin m, ∑ q : Fin m, T.velWeights p * T.matrix p q) = 1 / 6
+
 lemma isOrderThree_def (T : NystromTableau m) :
     T.IsOrderThree = (T.IsOrderTwo ∧ (∑ p : Fin m, T.posWeights p * T.nodes p) = 1 / 6 ∧
       (∑ p : Fin m, T.velWeights p * T.nodes p ^ 2) = 1 / 3 ∧
       (∑ p : Fin m, ∑ q : Fin m, T.velWeights p * T.matrix p q) = 1 / 6) := rfl
+
 @[simp, grind =] lemma isOrderThree_iff {T : NystromTableau m} :
     T.IsOrderThree ↔ T.IsOrderTwo ∧ (∑ p : Fin m, T.posWeights p * T.nodes p) = 1 / 6 ∧
       (∑ p : Fin m, T.velWeights p * T.nodes p ^ 2) = 1 / 3 ∧
       (∑ p : Fin m, ∑ q : Fin m, T.velWeights p * T.matrix p q) = 1 / 6 := Iff.rfl
+
 /-- RKN order-3 conditions imply order 2. -/
 theorem IsOrderThree.isOrderTwo {T : NystromTableau m} (h : T.IsOrderThree) : T.IsOrderTwo := h.1
+
 /-- RKN order-3 conditions imply order 1. -/
 theorem IsOrderThree.isOrderOne {T : NystromTableau m} (h : T.IsOrderThree) : T.IsOrderOne := h.1.1
+
 /-- Algebraic RKN order-4 conditions extending `IsOrderThree`. -/
 def IsOrderFour (T : NystromTableau m) : Prop :=
   T.IsOrderThree ∧ (∑ p : Fin m, T.posWeights p * T.nodes p ^ 2) = 1 / 12 ∧
@@ -791,24 +882,30 @@ def IsOrderFour (T : NystromTableau m) : Prop :=
     (∑ p : Fin m, T.velWeights p * T.nodes p ^ 3) = 1 / 4 ∧
     (∑ p : Fin m, ∑ q : Fin m, T.velWeights p * T.nodes p * T.matrix p q) = 1 / 8 ∧
     (∑ p : Fin m, ∑ q : Fin m, T.velWeights p * T.matrix p q * T.nodes q) = 1 / 24
+
 lemma isOrderFour_def (T : NystromTableau m) :
     T.IsOrderFour = (T.IsOrderThree ∧ (∑ p : Fin m, T.posWeights p * T.nodes p ^ 2) = 1 / 12 ∧
       (∑ p : Fin m, ∑ q : Fin m, T.posWeights p * T.matrix p q) = 1 / 24 ∧
       (∑ p : Fin m, T.velWeights p * T.nodes p ^ 3) = 1 / 4 ∧
       (∑ p : Fin m, ∑ q : Fin m, T.velWeights p * T.nodes p * T.matrix p q) = 1 / 8 ∧
       (∑ p : Fin m, ∑ q : Fin m, T.velWeights p * T.matrix p q * T.nodes q) = 1 / 24) := rfl
+
 @[simp, grind =] lemma isOrderFour_iff {T : NystromTableau m} :
     T.IsOrderFour ↔ T.IsOrderThree ∧ (∑ p : Fin m, T.posWeights p * T.nodes p ^ 2) = 1 / 12 ∧
       (∑ p : Fin m, ∑ q : Fin m, T.posWeights p * T.matrix p q) = 1 / 24 ∧
       (∑ p : Fin m, T.velWeights p * T.nodes p ^ 3) = 1 / 4 ∧
       (∑ p : Fin m, ∑ q : Fin m, T.velWeights p * T.nodes p * T.matrix p q) = 1 / 8 ∧
       (∑ p : Fin m, ∑ q : Fin m, T.velWeights p * T.matrix p q * T.nodes q) = 1 / 24 := Iff.rfl
+
 /-- RKN order-4 conditions imply order 3. -/
 theorem IsOrderFour.isOrderThree {T : NystromTableau m} (h : T.IsOrderFour) : T.IsOrderThree := h.1
+
 /-- RKN order-4 conditions imply order 2. -/
 theorem IsOrderFour.isOrderTwo {T : NystromTableau m} (h : T.IsOrderFour) : T.IsOrderTwo := h.1.1
+
 /-- RKN order-4 conditions imply order 1. -/
 theorem IsOrderFour.isOrderOne {T : NystromTableau m} (h : T.IsOrderFour) : T.IsOrderOne := h.1.1.1
+
 /-- Algebraic RKN order-5 conditions extending `IsOrderFour`. -/
 def IsOrderFive (T : NystromTableau m) : Prop :=
   T.IsOrderFour ∧ (∑ p : Fin m, T.posWeights p * T.nodes p ^ 3) = 1 / 20 ∧
@@ -821,6 +918,7 @@ def IsOrderFive (T : NystromTableau m) : Prop :=
     (∑ p : Fin m, ∑ q : Fin m, ∑ r : Fin m, T.velWeights p * T.matrix p q * T.matrix q r) =
       1 / 120 ∧
     (∑ p : Fin m, T.velWeights p * (∑ q : Fin m, T.matrix p q) ^ 2) = 1 / 20
+
 lemma isOrderFive_def (T : NystromTableau m) :
     T.IsOrderFive = (T.IsOrderFour ∧ (∑ p : Fin m, T.posWeights p * T.nodes p ^ 3) = 1 / 20 ∧
       (∑ p : Fin m, ∑ q : Fin m, T.posWeights p * T.nodes p * T.matrix p q) = 1 / 40 ∧
@@ -833,6 +931,7 @@ lemma isOrderFive_def (T : NystromTableau m) :
       (∑ p : Fin m, ∑ q : Fin m, ∑ r : Fin m, T.velWeights p * T.matrix p q * T.matrix q r) =
         1 / 120 ∧
       (∑ p : Fin m, T.velWeights p * (∑ q : Fin m, T.matrix p q) ^ 2) = 1 / 20) := rfl
+
 @[simp, grind =] lemma isOrderFive_iff {T : NystromTableau m} :
     T.IsOrderFive ↔ T.IsOrderFour ∧ (∑ p : Fin m, T.posWeights p * T.nodes p ^ 3) = 1 / 20 ∧
       (∑ p : Fin m, ∑ q : Fin m, T.posWeights p * T.nodes p * T.matrix p q) = 1 / 40 ∧
@@ -845,13 +944,17 @@ lemma isOrderFive_def (T : NystromTableau m) :
       (∑ p : Fin m, ∑ q : Fin m, ∑ r : Fin m, T.velWeights p * T.matrix p q * T.matrix q r) =
         1 / 120 ∧
       (∑ p : Fin m, T.velWeights p * (∑ q : Fin m, T.matrix p q) ^ 2) = 1 / 20 := Iff.rfl
+
 /-- RKN order-5 conditions imply order 4. -/
 theorem IsOrderFive.isOrderFour {T : NystromTableau m} (h : T.IsOrderFive) : T.IsOrderFour := h.1
+
 /-- RKN order-5 conditions imply order 3. -/
 theorem IsOrderFive.isOrderThree {T : NystromTableau m} (h : T.IsOrderFive) : T.IsOrderThree :=
   h.1.1
+
 /-- RKN order-5 conditions imply order 2. -/
 theorem IsOrderFive.isOrderTwo {T : NystromTableau m} (h : T.IsOrderFive) : T.IsOrderTwo := h.1.1.1
+
 /-- RKN order-5 conditions imply order 1. -/
 theorem IsOrderFive.isOrderOne {T : NystromTableau m} (h : T.IsOrderFive) : T.IsOrderOne :=
   h.1.1.1.1
@@ -875,26 +978,34 @@ noncomputable def nystromFourTableau : NystromTableau 3 where
   posWeights := ![1 / 6, 1 / 3, 0]
   velWeights := ![1 / 6, 2 / 3, 1 / 6]
   nodes := ![0, 1 / 2, 1]
+
 lemma nystromFourTableau_def : nystromFourTableau =
     ⟨Matrix.of fun p q ↦ match p.1, q.1 with | 1, 0 => 1 / 8 | 2, 1 => 1 / 2 | _, _ => 0,
       ![1 / 6, 1 / 3, 0], ![1 / 6, 2 / 3, 1 / 6], ![0, 1 / 2, 1]⟩ := rfl
+
 @[simp, grind =] lemma nystromFourTableau_matrix_apply (p q : Fin 3) :
     nystromFourTableau.matrix p q =
       match p.1, q.1 with | 1, 0 => 1 / 8 | 2, 1 => 1 / 2 | _, _ => 0 := rfl
+
 @[simp, grind =] lemma nystromFourTableau_posWeights_apply (p : Fin 3) :
     nystromFourTableau.posWeights p = ![1 / 6, 1 / 3, 0] p := rfl
+
 @[simp, grind =] lemma nystromFourTableau_velWeights_apply (p : Fin 3) :
     nystromFourTableau.velWeights p = ![1 / 6, 2 / 3, 1 / 6] p := rfl
+
 @[simp, grind =] lemma nystromFourTableau_nodes_apply (p : Fin 3) :
     nystromFourTableau.nodes p = ![0, 1 / 2, 1] p := rfl
+
 /-- The 3-stage Nyström tableau `nystromFourTableau` is explicit. -/
 theorem nystromFourTableau_isExplicit : nystromFourTableau.IsExplicit := by
   intro p q hpq; fin_cases p <;> fin_cases q <;> simp_all
+
 /-- The 3-stage Nyström tableau `nystromFourTableau` is position-consistent. -/
 theorem nystromFourTableau_isPosConsistent : nystromFourTableau.IsPosConsistent := by
   rw [NystromTableau.isPosConsistent_iff]; intro p; rw [Fin.sum_univ_three]
   fin_cases p <;> norm_num [Fin.isValue, nystromFourTableau_matrix_apply,
     nystromFourTableau_nodes_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+
 /-- The 3-stage Nyström tableau `nystromFourTableau` satisfies all order-4 RKN conditions. -/
 theorem nystromFourTableau_isOrderFour : nystromFourTableau.IsOrderFour := by
   rw [NystromTableau.isOrderFour_iff, NystromTableau.isOrderThree_iff,
@@ -903,6 +1014,7 @@ theorem nystromFourTableau_isOrderFour : nystromFourTableau.IsOrderFour := by
     nystromFourTableau_posWeights_apply, nystromFourTableau_velWeights_apply,
     nystromFourTableau_nodes_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   norm_num
+
 /-- The 3-stage Nyström tableau `nystromFourTableau` violates the order-5 RKN conditions. -/
 theorem not_nystromFourTableau_isOrderFive : ¬ nystromFourTableau.IsOrderFive := by
   rw [NystromTableau.isOrderFive_iff]; intro h5; have hpos3 := h5.2.1
@@ -910,6 +1022,7 @@ theorem not_nystromFourTableau_isOrderFive : ¬ nystromFourTableau.IsOrderFive :
     nystromFourTableau_nodes_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val] at hpos3
   norm_num at hpos3
+
 /-- Explicit 4-stage, 5th-order Runge–Kutta–Nyström tableau with nodes `(0, 1/5, 2/3, 1)`. -/
 noncomputable def nystromFiveTableau : NystromTableau 4 where
   matrix := Matrix.of fun p q ↦
@@ -919,31 +1032,39 @@ noncomputable def nystromFiveTableau : NystromTableau 4 where
   posWeights := ![1 / 24, 25 / 84, 9 / 56, 0]
   velWeights := ![1 / 24, 125 / 336, 27 / 56, 5 / 48]
   nodes := ![0, 1 / 5, 2 / 3, 1]
+
 lemma nystromFiveTableau_def : nystromFiveTableau =
     ⟨Matrix.of fun p q ↦ match p.1, q.1 with
       | 1, 0 => 1 / 50 | 2, 0 => -1 / 27 | 2, 1 => 7 / 27
       | 3, 0 => 3 / 10 | 3, 1 => -2 / 35 | 3, 2 => 9 / 35 | _, _ => 0,
       ![1 / 24, 25 / 84, 9 / 56, 0], ![1 / 24, 125 / 336, 27 / 56, 5 / 48],
       ![0, 1 / 5, 2 / 3, 1]⟩ := rfl
+
 @[simp, grind =] lemma nystromFiveTableau_matrix_apply (p q : Fin 4) :
     nystromFiveTableau.matrix p q =
       match p.1, q.1 with
       | 1, 0 => 1 / 50 | 2, 0 => -1 / 27 | 2, 1 => 7 / 27
       | 3, 0 => 3 / 10 | 3, 1 => -2 / 35 | 3, 2 => 9 / 35 | _, _ => 0 := rfl
+
 @[simp, grind =] lemma nystromFiveTableau_posWeights_apply (p : Fin 4) :
     nystromFiveTableau.posWeights p = ![1 / 24, 25 / 84, 9 / 56, 0] p := rfl
+
 @[simp, grind =] lemma nystromFiveTableau_velWeights_apply (p : Fin 4) :
     nystromFiveTableau.velWeights p = ![1 / 24, 125 / 336, 27 / 56, 5 / 48] p := rfl
+
 @[simp, grind =] lemma nystromFiveTableau_nodes_apply (p : Fin 4) :
     nystromFiveTableau.nodes p = ![0, 1 / 5, 2 / 3, 1] p := rfl
+
 /-- The 4-stage Nyström tableau `nystromFiveTableau` is explicit. -/
 theorem nystromFiveTableau_isExplicit : nystromFiveTableau.IsExplicit := by
   intro p q hpq; fin_cases p <;> fin_cases q <;> simp_all
+
 /-- The 4-stage Nyström tableau `nystromFiveTableau` is position-consistent. -/
 theorem nystromFiveTableau_isPosConsistent : nystromFiveTableau.IsPosConsistent := by
   rw [NystromTableau.isPosConsistent_iff]; intro p; rw [Fin.sum_univ_four]
   fin_cases p <;> norm_num [Fin.isValue, nystromFiveTableau_matrix_apply,
     nystromFiveTableau_nodes_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+
 /-- The 4-stage Nyström tableau `nystromFiveTableau` satisfies all order-5 RKN conditions. -/
 theorem nystromFiveTableau_isOrderFive : nystromFiveTableau.IsOrderFive := by
   have hpc := nystromFiveTableau_isPosConsistent

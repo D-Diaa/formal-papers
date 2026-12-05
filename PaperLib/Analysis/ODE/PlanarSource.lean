@@ -85,6 +85,7 @@ private def prodFinTwoCLE : (ℝ × ℝ) ≃L[ℝ] (Fin 2 → ℝ) :=
     (fun ⟨_, _⟩ ↦ rfl) (fun y ↦ by ext i; fin_cases i <;> rfl)
 
 private lemma prodFinTwoCLE_apply_zero (p : ℝ × ℝ) : prodFinTwoCLE p 0 = p.1 := rfl
+
 private lemma prodFinTwoCLE_apply_one (p : ℝ × ℝ) : prodFinTwoCLE p 1 = p.2 := rfl
 
 private lemma prod_norm_sq_le_sum_sq (p : ℝ × ℝ) : ‖p‖ ^ 2 ≤ p.1 ^ 2 + p.2 ^ 2 := by
@@ -706,6 +707,7 @@ private noncomputable def prodEuclidCLE : (ℝ × ℝ) ≃L[ℝ] EuclideanSpace 
   prodFinTwoCLE.trans (EuclideanSpace.equiv (Fin 2) ℝ).symm
 
 private lemma prodEuclidCLE_apply_zero (p : ℝ × ℝ) : prodEuclidCLE p 0 = p.1 := rfl
+
 private lemma prodEuclidCLE_apply_one (p : ℝ × ℝ) : prodEuclidCLE p 1 = p.2 := rfl
 
 private lemma prodEuclidCLE_symm_apply (z : EuclideanSpace ℝ (Fin 2)) :

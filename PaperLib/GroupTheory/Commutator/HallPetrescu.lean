@@ -42,11 +42,14 @@ def iteratedCommutator : List G → G
 
 @[simp, grind =] theorem iteratedCommutator_nil : iteratedCommutator ([] : List G) = 1 := by
   rw [iteratedCommutator]
+
 @[simp, grind =] theorem iteratedCommutator_singleton (x : G) : iteratedCommutator [x] = x := by
   rw [iteratedCommutator]
+
 @[simp, grind =] theorem iteratedCommutator_cons_cons (x y : G) (xs : List G) :
     iteratedCommutator (x :: y :: xs) = ⁅x, iteratedCommutator (y :: xs)⁆ := by
   rw [iteratedCommutator]
+
 @[grind =] theorem iteratedCommutator_pair (x y : G) : iteratedCommutator [x, y] = ⁅x, y⁆ :=
   by rw [iteratedCommutator_cons_cons, iteratedCommutator_singleton]
 
@@ -285,8 +288,11 @@ private lemma length_filter_ne_of_nodup_mem {α : Type*} [DecidableEq α] {a : �
       rw [length_filter_ne_of_nodup_mem hnd.2 haxs]; omega
 
 private abbrev PetrescuFree (n : ℕ) : Type := FreeGroup (Fin n × Bool)
+
 private def petX {n : ℕ} (i : Fin n) : PetrescuFree n := FreeGroup.of (i, false)
+
 private def petY {n : ℕ} (i : Fin n) : PetrescuFree n := FreeGroup.of (i, true)
+
 private def petProj {n : ℕ} (a : Fin n) : PetrescuFree n →* PetrescuFree n :=
   FreeGroup.lift fun p ↦ if p.1 = a then 1 else FreeGroup.of p
 

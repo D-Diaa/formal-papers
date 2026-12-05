@@ -42,18 +42,23 @@ open Complex IntermediateField IsCyclotomicExtension.Rat NumberField
 open scoped NumberField
 
 private abbrev OReal (n : ℕ) := 𝓞 (realCyclotomicFieldTwoPow n)
+
 private abbrev KTwoPow (n : ℕ) := CyclotomicField (2 ^ n) ℚ
 
 private lemma realCyclotomicInt_ext {n : ℕ} {x y : OReal n}
     (h : ((x : realCyclotomicFieldTwoPow n) : KTwoPow n) =
       ((y : realCyclotomicFieldTwoPow n) : KTwoPow n)) : x = y :=
   RingOfIntegers.ext (Subtype.ext h)
+
 private lemma realCyclotomicInt_coe (n : ℕ) (x : OReal n) :
     ((x : realCyclotomicFieldTwoPow n) : KTwoPow n) =
       algebraMap (OReal n) (KTwoPow n) x := rfl
+
 private lemma charTwo_two_eq_zero (n : ℕ) : (2 : twoPowModTwo n) = 0 :=
   CharP.ofNat_eq_zero (twoPowModTwo n) 2
+
 private lemma charTwo_neg_eq_self (n : ℕ) (x : twoPowModTwo n) : -x = x := CharTwo.neg_eq x
+
 private lemma two_pow_int_split {a b c : ℕ} (h : a = b + c) :
     (2 : ℤ) ^ a = 2 ^ b * (2 : ℤ) ^ c := by rw [h, pow_add]
 
@@ -69,6 +74,7 @@ theorem twoPowS_add_two (n : ℕ) (m : ℤ) :
   linear_combination -h
 
 private def waringEven (j k : ℕ) : ℕ := (j + k).choose (j - k) + (j + k - 1).choose (j - k - 1)
+
 private def waringOdd (j k : ℕ) : ℕ := (j + 1 + k).choose (j - k) + (j + k).choose (j - k - 1)
 
 private lemma waringEven_step (j k : ℕ) (hk : 1 ≤ k) (hkj : k < j) :
@@ -191,6 +197,7 @@ private lemma twoPowS_waring_even_and_odd (n : ℕ) (j : ℕ) :
     rw [hmul, Finset.sum_range_succ, Finset.sum_range_succ, hcomb, htop,
       show x * x ^ (2 * (j + 1)) = x ^ (2 * (j + 1) + 1) by rw [pow_succ'],
       show j + 1 - j = 1 by omega]; ring
+
 /-- Even Waring–Chebyshev expansion (`1 ≤ j`): expresses `s_{2j}(n)` as a monic integer
 polynomial in `s_1(n)` of degree `2 * j`. -/
 theorem twoPowS_even_waring_expansion (n : ℕ) {j : ℕ} (hj : 1 ≤ j) :
@@ -201,6 +208,7 @@ theorem twoPowS_even_waring_expansion (n : ℕ) {j : ℕ} (hj : 1 ≤ j) :
             (((j + k).choose (j - k) + (j + k - 1).choose (j - k - 1) : ℕ) :
               𝓞 (realCyclotomicFieldTwoPow n)) * twoPowS n 1 ^ (2 * k) :=
   (twoPowS_waring_even_and_odd n j).1 hj
+
 /-- Odd Waring–Chebyshev expansion (`j : ℕ`): expresses `s_{2j+1}(n)` as a monic integer
 polynomial in `s_1(n)` of degree `2 * j + 1`. -/
 theorem twoPowS_odd_waring_expansion (n j : ℕ) :
@@ -312,10 +320,13 @@ section ChebyshevAndPowerBasis
 @[expose] noncomputable def twoPowChebyshevBasisFun (n : ℕ) (i : Fin (2 ^ (n - 2))) :
     𝓞 (realCyclotomicFieldTwoPow n) :=
   if i.val = 0 then 1 else twoPowS n (i.val : ℤ)
+
 lemma twoPowChebyshevBasisFun_def (n : ℕ) (i : Fin (2 ^ (n - 2))) :
     twoPowChebyshevBasisFun n i = if i.val = 0 then 1 else twoPowS n (i.val : ℤ) := rfl
+
 theorem twoPowChebyshevBasisFun_zero (n : ℕ) (h0 : 0 < 2 ^ (n - 2)) :
     twoPowChebyshevBasisFun n ⟨0, h0⟩ = 1 := by simp [twoPowChebyshevBasisFun]
+
 @[simp] theorem twoPowChebyshevBasisFun_of_ne_zero (n : ℕ) {i : Fin (2 ^ (n - 2))}
     (hi : i.val ≠ 0) : twoPowChebyshevBasisFun n i = twoPowS n (i.val : ℤ) := by
   simp [twoPowChebyshevBasisFun, hi]
@@ -336,15 +347,18 @@ private lemma realRingOfIntegersMapTwoPow_twoPowS_nat {n : ℕ} (hn : 2 ≤ n) {
       twoPowZeta n from coe_twoPowZetaInt n]
   change ((realRingOfIntegersMapTwoPow n (twoPowS n (j : ℤ)) : 𝓞 (KTwoPow n)) : KTwoPow n) = _
   rw [coe_realRingOfIntegersMapTwoPow, coe_twoPowS, zpow_natCast, hinv, sub_eq_add_neg]
+
 private lemma trace_twoPowComplexConj (n : ℕ) (y : KTwoPow n) :
     Algebra.trace ℚ (KTwoPow n) (twoPowComplexConj n y) = Algebra.trace ℚ (KTwoPow n) y := by
   have : IsGalois ℚ (KTwoPow n) := IsCyclotomicExtension.isGalois {2 ^ n} ℚ (KTwoPow n)
   apply (algebraMap ℚ (KTwoPow n)).injective
   rw [trace_eq_sum_automorphisms, trace_eq_sum_automorphisms]
   exact Fintype.sum_equiv (Equiv.mulRight (twoPowComplexConj n)) _ _ fun _ ↦ rfl
+
 private lemma finrank_int_ringOfIntegers_realCyclotomic {n : ℕ} (hn : 2 ≤ n) :
     Module.finrank ℤ (OReal n) = 2 ^ (n - 2) := by
   rw [NumberField.RingOfIntegers.rank, finrank_realCyclotomicFieldTwoPow n hn]
+
 private lemma repr_realRingOfIntegersMap_conj {n : ℕ} (hn : 2 ≤ n) (x : OReal n)
     (k : Fin (twoPowIntegralPowerBasis n).dim) (hk0 : k.val ≠ 0) :
     (twoPowIntegralPowerBasis n).basis.repr (realRingOfIntegersMapTwoPow n x) k =
@@ -375,11 +389,13 @@ private lemma repr_realRingOfIntegersMap_conj {n : ℕ} (hn : 2 ≤ n) (x : ORea
     rw [← htr1, ← htr2, zpow_neg, ← hinv, hpow_neg, mul_neg, map_neg]
   exact Int.cast_injective (by
     push_cast; exact mul_left_cancel₀ (by positivity : (2 : ℚ) ^ (n - 1) ≠ 0) (by linarith))
+
 private lemma single_fin_val_eq {m : ℕ} (a b : Fin m) (c : ℤ) :
     c * (Finsupp.single a (1 : ℤ) : Fin m → ℤ) b = if b.val = a.val then c else 0 := by
   rw [Finsupp.single_apply]; by_cases h : b.val = a.val
   · rw [ite_eq_left (Fin.ext h.symm), ite_eq_left h, mul_one]
   · rw [ite_eq_right (fun e ↦ h (congrArg Fin.val e).symm), ite_eq_right h, mul_zero]
+
 private lemma span_twoPowChebyshevBasisFun_eq_top {n : ℕ} (hn : 2 ≤ n) :
     Submodule.span ℤ (Set.range (twoPowChebyshevBasisFun n)) = ⊤ := by
   rw [eq_top_iff]; intro x _
@@ -460,6 +476,7 @@ noncomputable def twoPowChebyshevBasis (n : ℕ) (hn : 2 ≤ n) :
   basisOfTopLeSpanOfCardEqFinrank (twoPowChebyshevBasisFun n)
     (span_twoPowChebyshevBasisFun_eq_top hn).ge
     (by rw [Fintype.card_fin, finrank_int_ringOfIntegers_realCyclotomic hn])
+
 @[simp] theorem twoPowChebyshevBasis_apply (n : ℕ) (hn : 2 ≤ n) (i : Fin (2 ^ (n - 2))) :
     twoPowChebyshevBasis n hn i = twoPowChebyshevBasisFun n i :=
   congrFun (coe_basisOfTopLeSpanOfCardEqFinrank _ _ _) i
@@ -487,6 +504,7 @@ private lemma twoPowS_nat_mem_span_pows (n k : ℕ) :
         (fun _ _ _ _ ha hb ↦ by rw [mul_add]; exact Submodule.add_mem _ ha hb)
         (fun r _ _ ha ↦ by rw [mul_smul_comm]; exact Submodule.smul_mem _ r ha)
         (ih (m + 1) (by omega))
+
 private lemma span_twoPowS_one_pow_eq_top {n : ℕ} (hn : 2 ≤ n) :
     Submodule.span ℤ (Set.range (fun i : Fin (2 ^ (n - 2)) ↦ twoPowS n 1 ^ i.val)) = ⊤ := by
   refine le_antisymm le_top ?_
@@ -498,6 +516,7 @@ private lemma span_twoPowS_one_pow_eq_top {n : ℕ} (hn : 2 ≤ n) :
     refine Submodule.span_mono ?_ (twoPowS_nat_mem_span_pows n i.val)
     rintro _ ⟨j, rfl⟩
     exact ⟨⟨j.val, lt_of_le_of_lt (Nat.le_of_lt_succ j.isLt) i.isLt⟩, rfl⟩
+
 /-- For `2 ≤ n`, the integral power basis of `𝓞 (realCyclotomicFieldTwoPow n)` over `ℤ`
 generated by `twoPowS n 1 = α_n + α_n⁻¹` of dimension `2 ^ (n - 2)`. -/
 noncomputable def twoPowRealPowerBasis (n : ℕ) (hn : 2 ≤ n) :
@@ -508,10 +527,13 @@ noncomputable def twoPowRealPowerBasis (n : ℕ) (hn : 2 ≤ n) :
     (span_twoPowS_one_pow_eq_top hn).ge
     (by rw [Fintype.card_fin, finrank_int_ringOfIntegers_realCyclotomic hn])
   basis_eq_pow i := congrFun (coe_basisOfTopLeSpanOfCardEqFinrank _ _ _) i
+
 @[simp] theorem twoPowRealPowerBasis_gen (n : ℕ) (hn : 2 ≤ n) :
     (twoPowRealPowerBasis n hn).gen = twoPowS n 1 := by rfl
+
 @[simp] theorem twoPowRealPowerBasis_dim (n : ℕ) (hn : 2 ≤ n) :
     (twoPowRealPowerBasis n hn).dim = 2 ^ (n - 2) := by rfl
+
 private lemma twoPowModTwoMk_basis_sum_eq_zero_iff {n : ℕ} {ι : Type*} [Fintype ι]
     (b : Module.Basis ι ℤ (OReal n)) (c : ι → ℤ) :
     twoPowModTwoMk n (∑ i : ι, (c i : OReal n) * b i) = 0 ↔ ∀ i : ι, Even (c i) := by
@@ -563,6 +585,7 @@ theorem twoPowModTwoMk_chebyshev_sum_eq_zero_iff {n : ℕ} (hn : 2 ≤ n)
         (c i : 𝓞 (realCyclotomicFieldTwoPow n)) * twoPowChebyshevBasisFun n i) = 0 ↔
       ∀ i : Fin (2 ^ (n - 2)), Even (c i) := by
   simpa using twoPowModTwoMk_basis_sum_eq_zero_iff (twoPowChebyshevBasis n hn) c
+
 /-- Parity criterion in the Chebyshev basis (`2 ≤ n`): a `ℤ`-combination equals `1` mod `2` iff
 the constant coefficient is odd and all higher coefficients are even. -/
 theorem twoPowModTwoMk_chebyshev_sum_eq_one_iff {n : ℕ} (hn : 2 ≤ n)
@@ -589,16 +612,20 @@ section SpecialBasis
     𝓞 (realCyclotomicFieldTwoPow n) :=
   if i.val = 0 then 1 else if i.val ≤ 2 ^ (n - 3) then twoPowS n (i.val : ℤ)
   else twoPowR n ((i.val - 2 ^ (n - 3) : ℕ) : ℤ)
+
 lemma twoPowSpecialBasisFun_def (n : ℕ) (i : Fin (2 ^ (n - 2))) :
     twoPowSpecialBasisFun n i = if i.val = 0 then 1
       else if i.val ≤ 2 ^ (n - 3) then twoPowS n (i.val : ℤ)
       else twoPowR n ((i.val - 2 ^ (n - 3) : ℕ) : ℤ) := rfl
+
 theorem twoPowSpecialBasisFun_zero (n : ℕ) (h0 : 0 < 2 ^ (n - 2)) :
     twoPowSpecialBasisFun n ⟨0, h0⟩ = 1 := by simp [twoPowSpecialBasisFun]
+
 theorem twoPowSpecialBasisFun_of_pos_le {n : ℕ} {i : Fin (2 ^ (n - 2))}
     (h1 : 1 ≤ i.val) (h2 : i.val ≤ 2 ^ (n - 3)) :
     twoPowSpecialBasisFun n i = twoPowS n (i.val : ℤ) := by
   rw [twoPowSpecialBasisFun_def, ite_eq_right (by omega), ite_eq_left h2]
+
 theorem twoPowSpecialBasisFun_of_gt {n : ℕ} {i : Fin (2 ^ (n - 2))} (h : 2 ^ (n - 3) < i.val) :
     twoPowSpecialBasisFun n i = twoPowR n ((i.val - 2 ^ (n - 3) : ℕ) : ℤ) := by
   have hpos := Nat.two_pow_pos (n - 3)
@@ -649,9 +676,11 @@ noncomputable def twoPowSpecialBasis (n : ℕ) (hn : 3 ≤ n) :
   basisOfTopLeSpanOfCardEqFinrank (twoPowSpecialBasisFun n)
     (span_twoPowSpecialBasisFun_eq_top hn).ge
     (by rw [Fintype.card_fin, finrank_int_ringOfIntegers_realCyclotomic (by omega)])
+
 @[simp] theorem twoPowSpecialBasis_apply (n : ℕ) (hn : 3 ≤ n) (i : Fin (2 ^ (n - 2))) :
     twoPowSpecialBasis n hn i = twoPowSpecialBasisFun n i :=
   congrFun (coe_basisOfTopLeSpanOfCardEqFinrank _ _ _) i
+
 /-- Parity criterion in `B` (`3 ≤ n`): a `ℤ`-combination vanishes mod `2` iff all coefficients
 are even. -/
 theorem twoPowModTwoMk_specialBasis_sum_eq_zero_iff {n : ℕ} (hn : 3 ≤ n)
@@ -660,6 +689,7 @@ theorem twoPowModTwoMk_specialBasis_sum_eq_zero_iff {n : ℕ} (hn : 3 ≤ n)
         (c i : 𝓞 (realCyclotomicFieldTwoPow n)) * twoPowSpecialBasisFun n i) = 0 ↔
       ∀ i : Fin (2 ^ (n - 2)), Even (c i) := by
   simpa using twoPowModTwoMk_basis_sum_eq_zero_iff (twoPowSpecialBasis n hn) c
+
 /-- Parity criterion in `B` (`3 ≤ n`): a `ℤ`-combination equals `1` mod `2` iff `c 0` is odd and
 all other coefficients are even. -/
 theorem twoPowModTwoMk_specialBasis_sum_eq_one_iff {n : ℕ} (hn : 3 ≤ n)
@@ -673,6 +703,7 @@ theorem twoPowModTwoMk_specialBasis_sum_eq_one_iff {n : ℕ} (hn : 3 ≤ n)
     (by rw [twoPowSpecialBasis_apply, twoPowSpecialBasisFun_zero]) c
   simp only [twoPowSpecialBasis_apply] at h
   rw [h]; exact and_congr_right fun _ ↦ forall_congr' fun _ ↦ by simp only [ne_eq, Fin.ext_iff]
+
 /-- Parity criterion for the `(s_{2^{n-3}}, r_1, ..., r_{2^{n-3}-1})` block of `B` (`3 ≤ n`):
 `c₀ * s_{2^{n-3}} + ∑ c_j * r_j ≡ 0 (mod 2)` iff `c₀` and every `c_j` are even. -/
 theorem twoPowModTwoMk_eighth_and_twoPowR_sum_eq_zero_iff {n : ℕ} (hn : 3 ≤ n)
@@ -740,6 +771,7 @@ theorem twoPowS_mul_twoPowS_eq_add_twoPowR_sub (n : ℕ) (j k : ℤ) :
       twoPowS n (k - j) + twoPowR n ((2 : ℤ) ^ (n - 2) - (k + j)) -
         twoPowS n ((2 : ℤ) ^ (n - 2) - (k + j)) := by
   rw [twoPowS_mul_twoPowS, twoPowR_def, sub_sub_cancel, add_comm j k]; ring
+
 /-- Mod-`2` `SS` rule (`2(SS > 2^{n-3})`, corrected index `2^{n-2} - (k + j)`):
 `s_j * s_k ≡ s_{k-j} + r_{2^{n-2}-(k+j)} + s_{2^{n-2}-(k+j)} (mod 2)`. -/
 theorem twoPowModTwoMk_twoPowS_mul_twoPowS_twoPowR_sub (n : ℕ) (j k : ℤ) :
@@ -749,6 +781,7 @@ theorem twoPowModTwoMk_twoPowS_mul_twoPowS_twoPowR_sub (n : ℕ) (j k : ℤ) :
         twoPowModTwoMk n (twoPowS n ((2 : ℤ) ^ (n - 2) - (k + j))) := by
   rw [← map_mul, twoPowS_mul_twoPowS_eq_add_twoPowR_sub, map_sub, map_add, sub_eq_add_neg,
     charTwo_neg_eq_self]
+
 /-- Mod-`2` squaring rule: `s_j^2 ≡ r_{2^{n-2} - 2j} + s_{2^{n-2} - 2j} (mod 2)`. -/
 theorem twoPowModTwoMk_twoPowS_sq_twoPowR_sub (n : ℕ) (j : ℤ) :
     twoPowModTwoMk n (twoPowS n j) ^ 2 =
@@ -756,21 +789,25 @@ theorem twoPowModTwoMk_twoPowS_sq_twoPowR_sub (n : ℕ) (j : ℤ) :
         twoPowModTwoMk n (twoPowS n ((2 : ℤ) ^ (n - 2) - 2 * j)) := by
   rw [sq, twoPowModTwoMk_twoPowS_mul_twoPowS_twoPowR_sub, sub_self, twoPowModTwoMk_twoPowS_zero,
     zero_add, two_mul]
+
 /-- Exact eighth-period `SS` product (`3 ≤ n`): `s_j * s_{2^{n-3}} = r_{2^{n-3} - j}`. -/
 theorem twoPowS_mul_twoPowS_eighth {n : ℕ} (hn : 3 ≤ n) (j : ℤ) :
     twoPowS n j * twoPowS n ((2 : ℤ) ^ (n - 3)) = twoPowR n ((2 : ℤ) ^ (n - 3) - j) := by
   rw [mul_comm, twoPowR_eq_twoPowS_eighth_mul hn, sub_sub_cancel]
+
 /-- Mod-`2` eighth-period `SS` rule (`3 ≤ n`): `s_j * s_{2^{n-3}} ≡ r_{2^{n-3} - j} (mod 2)`. -/
 theorem twoPowModTwoMk_twoPowS_mul_twoPowS_eighth {n : ℕ} (hn : 3 ≤ n) (j : ℤ) :
     twoPowModTwoMk n (twoPowS n j) * twoPowModTwoMk n (twoPowS n ((2 : ℤ) ^ (n - 3))) =
       twoPowModTwoMk n (twoPowR n ((2 : ℤ) ^ (n - 3) - j)) := by
   rw [← map_mul, twoPowS_mul_twoPowS_eighth hn]
+
 /-- Mod-`2` `SR` rule (`3 ≤ n`): if `k + j = 2^{n-3}`, then `s_j * r_k ≡ r_{k - j} (mod 2)`. -/
 theorem twoPowModTwoMk_twoPowS_mul_twoPowR_of_add_eq_eighth {n : ℕ} (hn : 3 ≤ n) {j k : ℤ}
     (hjk : k + j = (2 : ℤ) ^ (n - 3)) :
     twoPowModTwoMk n (twoPowS n j) * twoPowModTwoMk n (twoPowR n k) =
       twoPowModTwoMk n (twoPowR n (k - j)) := by
   rw [← map_mul, twoPowS_mul_twoPowR, hjk, map_add, twoPowModTwoMk_twoPowR_eighth hn, add_zero]
+
 /-- Mod-`2` sixteenth-period `SR` vanishing (`4 ≤ n`): `s_{2^{n-4}} * r_{2^{n-4}} ≡ 0`. -/
 theorem twoPowModTwoMk_twoPowS_sixteenth_mul_twoPowR_sixteenth {n : ℕ} (hn : 4 ≤ n) :
     twoPowModTwoMk n (twoPowS n ((2 : ℤ) ^ (n - 4))) *
@@ -779,23 +816,27 @@ theorem twoPowModTwoMk_twoPowS_sixteenth_mul_twoPowR_sixteenth {n : ℕ} (hn : 4
     show 2 * (2 : ℤ) ^ (n - 4) = (2 : ℤ) ^ (n - 3) by
       rw [two_pow_int_split (show n - 3 = 1 + (n - 4) by omega)]; ring,
     twoPowModTwoMk_twoPowR_eighth (by omega)]
+
 /-- Mod-`2` `SR` rule: `s_j * r_k ≡ r_{k - j} + r_{2^{n-2} - (k + j)} (mod 2)`. -/
 theorem twoPowModTwoMk_twoPowS_mul_twoPowR_add_quarter_sub (n : ℕ) (j k : ℤ) :
     twoPowModTwoMk n (twoPowS n j) * twoPowModTwoMk n (twoPowR n k) =
       twoPowModTwoMk n (twoPowR n (k - j)) +
         twoPowModTwoMk n (twoPowR n ((2 : ℤ) ^ (n - 2) - (k + j))) := by
   rw [← map_mul, twoPowS_mul_twoPowR, twoPowR_quarter_sub n (k + j), map_add]
+
 /-- Mod-`2` `S2^{n-3}R` vanishing (`3 ≤ n`): `s_{2^{n-3}} * r_k ≡ 0 (mod 2)`. -/
 theorem twoPowModTwoMk_twoPowS_eighth_mul_twoPowR {n : ℕ} (hn : 3 ≤ n) (k : ℤ) :
     twoPowModTwoMk n (twoPowS n ((2 : ℤ) ^ (n - 3))) * twoPowModTwoMk n (twoPowR n k) = 0 := by
   rw [twoPowR_eq_twoPowS_eighth_mul hn k, map_mul, ← mul_assoc, ← sq,
     twoPowModTwoMk_twoPowS_eighth_sq hn, zero_mul]
+
 /-- Mod-`2` swapped `RS` rule (`2 ≤ n`): `s_j * r_k ≡ r_{j - k} + r_{k + j} (mod 2)`. -/
 theorem twoPowModTwoMk_twoPowS_mul_twoPowR_sub_swap {n : ℕ} (hn : 2 ≤ n) (j k : ℤ) :
     twoPowModTwoMk n (twoPowS n j) * twoPowModTwoMk n (twoPowR n k) =
       twoPowModTwoMk n (twoPowR n (j - k)) + twoPowModTwoMk n (twoPowR n (k + j)) := by
   rw [← map_mul, twoPowS_mul_twoPowR, map_add, show k - j = -(j - k) by ring,
     twoPowModTwoMk_twoPowR_neg hn]
+
 /-- Mod-`2` swapped `RS` rule (`3 ≤ n`): if `k + j = 2^{n-3}`, then `s_j * r_k ≡ r_{j - k}`. -/
 theorem twoPowModTwoMk_twoPowS_mul_twoPowR_sub_swap_of_add_eq_eighth {n : ℕ} (hn : 3 ≤ n)
     {j k : ℤ} (hjk : k + j = (2 : ℤ) ^ (n - 3)) :
@@ -803,6 +844,7 @@ theorem twoPowModTwoMk_twoPowS_mul_twoPowR_sub_swap_of_add_eq_eighth {n : ℕ} (
       twoPowModTwoMk n (twoPowR n (j - k)) := by
   rw [twoPowModTwoMk_twoPowS_mul_twoPowR_sub_swap (by omega), hjk,
     twoPowModTwoMk_twoPowR_eighth hn, add_zero]
+
 /-- Mod-`2` swapped `RS` rule (`2 ≤ n`): `s_j * r_k ≡ r_{j - k} + r_{2^{n-2} - (k + j)}`. -/
 theorem twoPowModTwoMk_twoPowS_mul_twoPowR_sub_swap_add_quarter_sub {n : ℕ} (hn : 2 ≤ n)
     (j k : ℤ) :
@@ -822,18 +864,23 @@ section IdealR
     Submodule ℤ (𝓞 (realCyclotomicFieldTwoPow n)) :=
   Submodule.span ℤ (Set.range (fun j : Fin (2 ^ (n - 3) - 1) ↦
     twoPowR n ((j.val + 1 : ℕ) : ℤ)))
+
 lemma twoPowSubgroupRZ_def (n : ℕ) : twoPowSubgroupRZ n = Submodule.span ℤ
     (Set.range (fun j : Fin (2 ^ (n - 3) - 1) ↦ twoPowR n ((j.val + 1 : ℕ) : ℤ))) := rfl
+
 /-- The ideal `R̃ = R_ℤ + 2 𝓞 K⁺` generated by `2` and `{r_j | 1 ≤ j < 2^{n-3}}`. -/
 @[expose] noncomputable def twoPowIdealR (n : ℕ) : Ideal (𝓞 (realCyclotomicFieldTwoPow n)) :=
   Ideal.span (insert (2 : 𝓞 (realCyclotomicFieldTwoPow n))
     (Set.range (fun j : Fin (2 ^ (n - 3) - 1) ↦ twoPowR n ((j.val + 1 : ℕ) : ℤ))))
+
 lemma twoPowIdealR_def (n : ℕ) : twoPowIdealR n = Ideal.span (insert
     (2 : 𝓞 (realCyclotomicFieldTwoPow n))
     (Set.range (fun j : Fin (2 ^ (n - 3) - 1) ↦ twoPowR n ((j.val + 1 : ℕ) : ℤ)))) := rfl
+
 /-- The image of `R̃` in the mod-`2` quotient ring `twoPowModTwo n`. -/
 @[expose] noncomputable def twoPowModTwoIdealR (n : ℕ) : Ideal (twoPowModTwo n) :=
   (twoPowIdealR n).map (twoPowModTwoMk n)
+
 lemma twoPowModTwoIdealR_def (n : ℕ) :
     twoPowModTwoIdealR n = (twoPowIdealR n).map (twoPowModTwoMk n) := rfl
 
@@ -922,6 +969,7 @@ theorem mem_twoPowIdealR_iff_exists_add {n : ℕ} (hn : 2 ≤ n)
 theorem twoPowR_mem_twoPowIdealR {n : ℕ} (hn : 2 ≤ n) (k : ℤ) :
     twoPowR n k ∈ twoPowIdealR n :=
   (mem_twoPowIdealR_iff_exists_add hn _).mpr (exists_twoPowSubgroupRZ_add_two_mul_of_twoPowR hn k)
+
 /-- `twoPowIdealR n * twoPowIdealR n ≤ Ideal.span {2}` (`2 ≤ n`). -/
 theorem twoPowIdealR_mul_self_le_span_two {n : ℕ} (hn : 2 ≤ n) :
     twoPowIdealR n * twoPowIdealR n ≤ Ideal.span {(2 : 𝓞 (realCyclotomicFieldTwoPow n))} := by
@@ -933,6 +981,7 @@ theorem twoPowIdealR_mul_self_le_span_two {n : ℕ} (hn : 2 ≤ n) :
   · rcases hb with rfl | ⟨j, rfl⟩
     · rw [map_ofNat, charTwo_two_eq_zero, mul_zero]
     · exact twoPowModTwoMk_twoPowR_mul_twoPowR hn _ _
+
 /-- Product of any two elements of `twoPowSubgroupRZ n` lies in `2 𝓞 K⁺` (`2 ≤ n`). -/
 theorem mul_mem_span_two_of_mem_twoPowSubgroupRZ {n : ℕ} (hn : 2 ≤ n)
     {x y : 𝓞 (realCyclotomicFieldTwoPow n)}
@@ -941,14 +990,17 @@ theorem mul_mem_span_two_of_mem_twoPowSubgroupRZ {n : ℕ} (hn : 2 ≤ n)
   twoPowIdealR_mul_self_le_span_two hn <| Ideal.mul_mem_mul
     ((mem_twoPowIdealR_iff_exists_add hn x).mpr ⟨x, hx, 0, by ring⟩)
     ((mem_twoPowIdealR_iff_exists_add hn y).mpr ⟨y, hy, 0, by ring⟩)
+
 /-- The quotient ideal `twoPowModTwoIdealR n = R̃ / (2)` has zero multiplication (`2 ≤ n`). -/
 theorem twoPowModTwoIdealR_mul_self_eq_bot {n : ℕ} (hn : 2 ≤ n) :
     twoPowModTwoIdealR n * twoPowModTwoIdealR n = ⊥ := by
   rw [twoPowModTwoIdealR_def, ← Ideal.map_mul, Ideal.map_eq_bot_iff_le_ker, twoPowModTwoMk_def,
     Ideal.mk_ker]; exact twoPowIdealR_mul_self_le_span_two hn
+
 /-- Equivalently, `(twoPowModTwoIdealR n) ^ 2 = ⊥` (`2 ≤ n`). -/
 theorem twoPowModTwoIdealR_sq_eq_bot {n : ℕ} (hn : 2 ≤ n) : twoPowModTwoIdealR n ^ 2 = ⊥ := by
   rw [sq, twoPowModTwoIdealR_mul_self_eq_bot hn]
+
 /-- Product of any two elements in `twoPowModTwoIdealR n` vanishes (`2 ≤ n`). -/
 theorem mul_eq_zero_of_mem_twoPowModTwoIdealR {n : ℕ} (hn : 2 ≤ n)
     {x y : twoPowModTwo n} (hx : x ∈ twoPowModTwoIdealR n) (hy : y ∈ twoPowModTwoIdealR n) :
@@ -964,6 +1016,7 @@ theorem twoPowModTwoIdealR_four_ne_bot : twoPowModTwoIdealR 4 ≠ ⊥ := fun hbo
   have hmem : twoPowModTwoMk 4 (twoPowR 4 1) ∈ twoPowModTwoIdealR 4 :=
     Ideal.mem_map_of_mem _ (twoPowR_mem_twoPowIdealR (by decide) 1)
   rw [hbot, Ideal.mem_bot] at hmem; exact twoPowModTwoMk_four_twoPowR_one_ne_zero hmem
+
 /-- Non-vacuity witness: `twoPowModTwoMk 4 (twoPowS 4 2) ≠ 0`, showing the eighth-period basis
 element `s_{2^{4-3}} = s_2(4)` is non-trivial modulo `2`. -/
 theorem twoPowModTwoMk_four_eighth_ne_zero :

@@ -312,14 +312,18 @@ variable {K : Type*} [CommSemiring K]
 private noncomputable def dropLastHom (n : ℕ) :
     MvPolynomial (Fin (n + 1)) K →ₐ[K] MvPolynomial (Fin n) K :=
   MvPolynomial.aeval (Fin.snoc (X : Fin n → MvPolynomial (Fin n) K) 0)
+
 private lemma dropLastHom_X_castSucc (n : ℕ) (i : Fin n) :
     dropLastHom (K := K) n (X i.castSucc) = X i := by simp [dropLastHom]
+
 private lemma dropLastHom_X_last (n : ℕ) :
     dropLastHom (K := K) n (X (Fin.last n)) = 0 := by simp [dropLastHom]
+
 private lemma dropLastHom_rename (n : ℕ) (q : MvPolynomial (Fin n) K) :
     dropLastHom (K := K) n (rename Fin.castSucc q) = q :=
   AlgHom.congr_fun (show (dropLastHom (K := K) n).comp (rename Fin.castSucc) = AlgHom.id K _ from
     MvPolynomial.algHom_ext fun i ↦ by simp [dropLastHom_X_castSucc]) q
+
 private lemma dropLastHom_isHomogeneous {n d : ℕ} {p : MvPolynomial (Fin (n + 1)) K}
     (hp : p.IsHomogeneous d) : (dropLastHom n p).IsHomogeneous d := by
   have h1 : ∀ i : Fin (n + 1),
@@ -327,6 +331,7 @@ private lemma dropLastHom_isHomogeneous {n d : ℕ} {p : MvPolynomial (Fin (n + 
     Fin.lastCases (by rw [Fin.snoc_last]; exact isHomogeneous_zero _ _ 1)
       fun i ↦ by rw [Fin.snoc_castSucc]; exact isHomogeneous_X K i
   simpa only [dropLastHom, one_mul] using hp.aeval _ h1
+
 private lemma dropLastHom_homogeneousComponent (n d : ℕ) (p : MvPolynomial (Fin (n + 1)) K) :
     dropLastHom n (homogeneousComponent d p) = homogeneousComponent d (dropLastHom n p) := by
   conv_rhs => rw [← sum_homogeneousComponent (φ := p)]
@@ -342,8 +347,10 @@ private lemma dropLastHom_homogeneousComponent (n d : ℕ) (p : MvPolynomial (Fi
   · rw [homogeneousComponent_eq_zero d p (by omega), map_zero]
     exact (Finset.sum_eq_zero fun k hk ↦ by
       simp [show k ≠ d by rw [Finset.mem_range] at hk; omega]).symm
+
 private noncomputable def homogVec {σ : Type*} (d : ℕ) (v : Fin 3 → MvPolynomial σ K) :
     Fin 3 → MvPolynomial σ K := fun i ↦ homogeneousComponent d (v i)
+
 private lemma sum_homogVec {σ : Type*} (v : Fin 3 → MvPolynomial σ K) :
     ∑ d ∈ Finset.range (Finset.univ.sup (fun i : Fin 3 ↦ (v i).totalDegree) + 1),
       homogVec d v = v := by
@@ -365,6 +372,7 @@ private lemma X_last_dvd_sub_rename_dropLastHom {K : Type*} [CommRing K] (n : �
     · rw [map_mul, dropLastHom_X_last, mul_zero, map_zero, sub_zero]; exact dvd_mul_left _ _
     · rw [map_mul, dropLastHom_X_castSucc, map_mul, rename_X, ← sub_mul]
       exact dvd_mul_of_dvd_left hp _
+
 private lemma dropLastHom_eq_zero_iff {K : Type*} [CommRing K] (n : ℕ)
     (p : MvPolynomial (Fin (n + 1)) K) : dropLastHom n p = 0 ↔ X (Fin.last n) ∣ p :=
   ⟨fun h0 ↦ by simpa [h0] using X_last_dvd_sub_rename_dropLastHom n p,
@@ -602,6 +610,7 @@ private lemma exists_homog_syzygy_basis_of_isFreeCoord [CharZero K]
 
 private lemma prime_X_fin3 (i : Fin 3) : Prime (X i : S3 K) := by
   simpa [linearPoly_proj] using prime_linearPoly (proj3_ne_zero' K i)
+
 private lemma not_X_dvd_X_of_ne {i j : Fin 3} (hij : i ≠ j) :
     ¬ ((X i : S3 K) ∣ X j) := fun ⟨_, hq⟩ ↦ by
   have hev := congrArg (MvPolynomial.eval (Pi.single j (1 : K))) hq

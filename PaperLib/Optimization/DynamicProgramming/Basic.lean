@@ -28,14 +28,11 @@ cut equivalence across arbitrary intermediate stages.
   `Optimization.dpForwardValue_eq_dpTransitionForwardValue`,
   `Optimization.dpTransitionForwardValue_succ_eq_minPlusMulVec`,
   `Optimization.dpForwardValue_succ_eq_minPlusMulVec`,
-  `Optimization.dpBackwardValueWithTerm_castSucc_eq_transition`,
-  `Optimization.dpBackwardValueWithTerm_castSucc_eq_minPlusDot`,
   `Optimization.dpBackwardValue_castSucc_eq_transition`,
   `Optimization.dpBackwardValue_castSucc_eq_minPlusDot`, `Optimization.dpDim`, `dpDim_def`,
   `dpDim_eq`, `Optimization.dpChainMatrix`, `dpChainMatrix_def`, `dpChainMatrix_apply`,
   `Optimization.dpTransitionForwardValue_eq_minPlusChainPropagate`,
   `Optimization.dpForwardValue_eq_minPlusChainPropagate`,
-  `Optimization.dpForwardBackwardWithTerm_cut_equiv`,
   `Optimization.dpForwardBackward_cut_equiv`,
   `Optimization.dpBackwardValue_eq_inf_forwardValue_last`.
 -/

@@ -128,23 +128,32 @@ instance instIsScalarTowerRealComplexWeakMatrixMap (k : ℕ) :
 
 theorem toWeakMatrixMap_def {k : ℕ} (φ : A →L[ℂ] CStarMatrix (Fin k) (Fin k) ℂ) :
     toWeakMatrixMap φ = ⟨φ⟩ := by rfl
+
 theorem ofWeakMatrixMap_def {k : ℕ} (φ : WeakMatrixMap A k) :
     ofWeakMatrixMap φ = φ.toCLM := by rfl
+
 @[simp] theorem ofWeakMatrixMap_toWeakMatrixMap {k : ℕ}
     (φ : A →L[ℂ] CStarMatrix (Fin k) (Fin k) ℂ) :
     ofWeakMatrixMap (toWeakMatrixMap φ) = φ := by rfl
+
 @[simp] theorem toWeakMatrixMap_ofWeakMatrixMap {k : ℕ} (φ : WeakMatrixMap A k) :
     toWeakMatrixMap (ofWeakMatrixMap φ) = φ := by rfl
+
 @[simp] theorem toWeakMatrixMap_symm {k : ℕ} :
     (toWeakMatrixMap (A := A) (k := k)).symm = ofWeakMatrixMap := by rfl
+
 @[simp] theorem ofWeakMatrixMap_symm {k : ℕ} :
     (ofWeakMatrixMap (A := A) (k := k)).symm = toWeakMatrixMap := by rfl
+
 theorem toWeakMatrixMap_injective {k : ℕ} :
     Function.Injective (toWeakMatrixMap (A := A) (k := k)) := toWeakMatrixMap.injective
+
 theorem ofWeakMatrixMap_injective {k : ℕ} :
     Function.Injective (ofWeakMatrixMap (A := A) (k := k)) := ofWeakMatrixMap.injective
+
 @[simp] theorem ofWeakMatrixMap_real_smul {k : ℕ} (r : ℝ) (φ : WeakMatrixMap A k) :
     ofWeakMatrixMap (r • φ) = r • ofWeakMatrixMap φ := by rfl
+
 @[simp] theorem toWeakMatrixMap_real_smul {k : ℕ} (r : ℝ)
     (φ : A →L[ℂ] CStarMatrix (Fin k) (Fin k) ℂ) :
     toWeakMatrixMap (r • φ) = r • toWeakMatrixMap φ := by rfl
@@ -152,9 +161,11 @@ theorem ofWeakMatrixMap_injective {k : ℕ} :
 /-- Entrywise evaluation of `φ : WeakMatrixMap A k` at `a : A` and indices `(i, j)`. -/
 noncomputable def weakMatrixMapEval {k : ℕ} (φ : WeakMatrixMap A k) (a : A) (i j : Fin k) : ℂ :=
   (CStarMatrix.ofMatrix.symm (ofWeakMatrixMap φ a)) i j
+
 theorem weakMatrixMapEval_def {k : ℕ} (φ : WeakMatrixMap A k) :
     weakMatrixMapEval φ = fun a i j ↦ (CStarMatrix.ofMatrix.symm (ofWeakMatrixMap φ a)) i j := by
   rfl
+
 @[simp] theorem weakMatrixMap_apply {k : ℕ} (φ : WeakMatrixMap A k) (a : A) (i j : Fin k) :
     weakMatrixMapEval φ a i j = (CStarMatrix.ofMatrix.symm (ofWeakMatrixMap φ a)) i j := by rfl
 
@@ -258,13 +269,16 @@ inside `WeakMatrixMap A k`. -/
 noncomputable def cpCone (k : ℕ) : Set (WeakMatrixMap A k) :=
   Set.range fun φ : A →CP CStarMatrix (Fin k) (Fin k) ℂ ↦
     toWeakMatrixMap φ.toContinuousLinearMap
+
 theorem cpCone_def (k : ℕ) :
     cpCone A k = Set.range fun φ : A →CP CStarMatrix (Fin k) (Fin k) ℂ ↦
       toWeakMatrixMap φ.toContinuousLinearMap := by rfl
+
 /-- The set `Σ_k(A)` of unital matrix-valued completely positive maps inside
 `WeakMatrixMap A k`. -/
 noncomputable def ucpSpace (k : ℕ) : Set (WeakMatrixMap A k) :=
   {φ ∈ cpCone A k | ofWeakMatrixMap φ 1 = 1}
+
 theorem ucpSpace_def (k : ℕ) :
     ucpSpace A k = {φ ∈ cpCone A k | ofWeakMatrixMap φ 1 = 1} := by rfl
 
@@ -335,11 +349,13 @@ noncomputable def matrixPairing (k : ℕ) (φ : A →L[ℂ] CStarMatrix (Fin k) 
     StrongDual ℂ (CStarMatrix (Fin k) (Fin k) A) :=
   ((k : ℂ)⁻¹) • ∑ i : Fin k, ∑ j : Fin k,
     ((cstarMatrixEntryCLM k i j).comp (φ.comp (cstarMatrixEntryCLM k i j)))
+
 theorem matrixPairing_def (k : ℕ) (φ : A →L[ℂ] CStarMatrix (Fin k) (Fin k) ℂ) :
     (matrixPairing k φ : CStarMatrix (Fin k) (Fin k) A → ℂ) =
       fun a ↦ ((k : ℂ)⁻¹) * ∑ i : Fin k, ∑ j : Fin k,
         (CStarMatrix.ofMatrix.symm (φ (CStarMatrix.ofMatrix.symm a i j))) i j := by
   ext a; simp [matrixPairing, cstarMatrixEntryCLM_apply]
+
 @[simp] theorem matrixPairing_apply (k : ℕ) (φ : A →L[ℂ] CStarMatrix (Fin k) (Fin k) ℂ)
     (a : CStarMatrix (Fin k) (Fin k) A) :
     matrixPairing k φ a = ((k : ℂ)⁻¹) * ∑ i : Fin k, ∑ j : Fin k,
@@ -436,9 +452,11 @@ noncomputable def matrixPairingLinearEquiv {k : ℕ} (hk : 0 < k) :
 theorem matrixPairingLinearEquiv_def {k : ℕ} (hk : 0 < k) :
     (matrixPairingLinearEquiv (A := A) hk : (A →L[ℂ] CStarMatrix (Fin k) (Fin k) ℂ) →
       StrongDual ℂ (CStarMatrix (Fin k) (Fin k) A)) = matrixPairing k := by rfl
+
 @[simp] theorem matrixPairingLinearEquiv_apply {k : ℕ} (hk : 0 < k)
     (φ : A →L[ℂ] CStarMatrix (Fin k) (Fin k) ℂ) :
     matrixPairingLinearEquiv hk φ = matrixPairing k φ := by rfl
+
 @[simp] theorem matrixPairingLinearEquiv_symm_apply_entry {k : ℕ} (hk : 0 < k)
     (ω : StrongDual ℂ (CStarMatrix (Fin k) (Fin k) A)) (a : A) (i j : Fin k) :
     (CStarMatrix.ofMatrix.symm ((matrixPairingLinearEquiv hk).symm ω a)) i j =
@@ -496,9 +514,11 @@ noncomputable def matrixPairingHomeo {k : ℕ} (hk : 0 < k) :
 theorem matrixPairingHomeo_def {k : ℕ} (hk : 0 < k) (φ : WeakMatrixMap A k) :
     matrixPairingHomeo hk φ = StrongDual.toWeakDual (matrixPairing k (ofWeakMatrixMap φ)) := by
   rfl
+
 @[simp] theorem matrixPairingHomeo_apply {k : ℕ} (hk : 0 < k) (φ : WeakMatrixMap A k)
     (a : CStarMatrix (Fin k) (Fin k) A) :
     matrixPairingHomeo hk φ a = matrixPairing k (ofWeakMatrixMap φ) a := by rfl
+
 @[simp] theorem matrixPairingHomeo_symm_apply_entry {k : ℕ} (hk : 0 < k)
     (ω : WeakDual ℂ (CStarMatrix (Fin k) (Fin k) A)) (a : A) (i j : Fin k) :
     (CStarMatrix.ofMatrix.symm (ofWeakMatrixMap ((matrixPairingHomeo hk).symm ω) a)) i j =
@@ -514,9 +534,11 @@ private lemma weakDual_ext {B : Type*} [AddCommMonoid B] [Module ℂ B] [Topolog
 theorem matrixPairingHomeo_zero {k : ℕ} (hk : 0 < k) : matrixPairingHomeo (A := A) hk 0 = 0 :=
   weakDual_ext fun a ↦ by
     change matrixPairing k (ofWeakMatrixMap (0 : WeakMatrixMap A k)) a = 0; simp
+
 theorem matrixPairingHomeo_add {k : ℕ} (hk : 0 < k) (φ ψ : WeakMatrixMap A k) :
     matrixPairingHomeo hk (φ + ψ) = matrixPairingHomeo hk φ + matrixPairingHomeo hk ψ :=
   weakDual_ext fun a ↦ by simp [Finset.sum_add_distrib, mul_add]
+
 theorem matrixPairingHomeo_smul {k : ℕ} (hk : 0 < k) (c : ℂ) (φ : WeakMatrixMap A k) :
     matrixPairingHomeo hk (c • φ) = c • matrixPairingHomeo hk φ := by
   apply weakDual_ext; intro a
@@ -530,6 +552,7 @@ theorem matrixPairingHomeo_smul {k : ℕ} (hk : 0 < k) (c : ℂ) (φ : WeakMatri
           (ofWeakMatrixMap φ (CStarMatrix.ofMatrix.symm a i j))) i j :=
     fun i j ↦ CStarMatrix.smul_apply c (ofWeakMatrixMap φ (CStarMatrix.ofMatrix.symm a i j)) i j
   simp_rw [hsmul, ← Finset.mul_sum]; ring
+
 theorem matrixPairingHomeo_real_smul {k : ℕ} (hk : 0 < k) (r : ℝ) (φ : WeakMatrixMap A k) :
     matrixPairingHomeo hk (r • φ) = r • matrixPairingHomeo hk φ := by
   rw [← algebraMap_smul ℂ r φ, matrixPairingHomeo_smul, algebraMap_smul]
@@ -557,9 +580,11 @@ noncomputable def matrixPairingUniformEquiv {k : ℕ} (hk : 0 < k) :
 theorem matrixPairingUniformEquiv_def {k : ℕ} (hk : 0 < k) :
     @UniformEquiv.toEquiv _ _ _ (IsTopologicalAddGroup.rightUniformSpace _)
       (matrixPairingUniformEquiv (A := A) hk) = (matrixPairingHomeo hk).toEquiv := by rfl
+
 @[simp] theorem matrixPairingUniformEquiv_apply {k : ℕ} (hk : 0 < k) (φ : WeakMatrixMap A k) :
     (@UniformEquiv.toEquiv _ _ _ (IsTopologicalAddGroup.rightUniformSpace _)
       (matrixPairingUniformEquiv (A := A) hk)) φ = matrixPairingHomeo hk φ := by rfl
+
 @[simp] theorem matrixPairingUniformEquiv_symm_apply {k : ℕ} (hk : 0 < k)
     (ω : WeakDual ℂ (CStarMatrix (Fin k) (Fin k) A)) :
     (@UniformEquiv.toEquiv _ _ _ (IsTopologicalAddGroup.rightUniformSpace _)
@@ -568,13 +593,17 @@ theorem matrixPairingUniformEquiv_def {k : ℕ} (hk : 0 < k) :
 /-- The weak* cone of positive continuous linear functionals on a unital $C^*$-algebra `B`. -/
 def posFunctionalCone (B : Type u) [CStarAlgebra B] [PartialOrder B] :
     Set (WeakDual ℂ B) := {ω | ∀ b : B, 0 ≤ b → 0 ≤ ω b}
+
 theorem posFunctionalCone_def (B : Type u) [CStarAlgebra B] [PartialOrder B] :
     posFunctionalCone B = {ω : WeakDual ℂ B | ∀ b : B, 0 ≤ b → 0 ≤ ω b} := by rfl
+
 @[simp] theorem mem_posFunctionalCone_iff {B : Type u} [CStarAlgebra B] [PartialOrder B]
     {ω : WeakDual ℂ B} :
     ω ∈ posFunctionalCone B ↔ ∀ b : B, 0 ≤ b → 0 ≤ ω b := by rfl
+
 theorem isClosed_posFunctionalCone (B : Type u) [CStarAlgebra B] [PartialOrder B] :
     IsClosed (posFunctionalCone B) := WeakDual.isClosed_setOf_map_nonneg
+
 theorem convex_posFunctionalCone (B : Type u) [CStarAlgebra B] [PartialOrder B] :
     Convex ℝ (posFunctionalCone B) := by
   intro ω₁ hω₁ ω₂ hω₂ a b ha hb _ c hc
@@ -679,6 +708,7 @@ noncomputable def repTypeCP {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H))
     (v : PiLp 2 (fun _ : Fin k ↦ H)) : A →CP CStarMatrix (Fin k) (Fin k) ℂ :=
   compStarAlgHomCP (cstarMatrixToEuclideanCLM k).symm.toStarAlgHom.toNonUnitalStarAlgHom
     (compressionCP π.toNonUnitalStarAlgHom (tupleOp v))
+
 @[simp] theorem repTypeCP_apply_entry {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H))
     (v : PiLp 2 (fun _ : Fin k ↦ H)) (a : A) (i j : Fin k) :
     (CStarMatrix.ofMatrix.symm (repTypeCP π v a)) i j = ⟪v i, π a (v j)⟫_ℂ := by
@@ -686,6 +716,7 @@ noncomputable def repTypeCP {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H))
     (compressionCP π.toNonUnitalStarAlgHom (tupleOp v) a))) i j = _
   rw [cstarMatrixToEuclideanCLM_symm_entry, compressionCP_apply_apply,
     ContinuousLinearMap.adjoint_inner_right, tupleOp_single, tupleOp_single]; rfl
+
 theorem repTypeCP_def {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (v : PiLp 2 (fun _ : Fin k ↦ H))
     (a : A) :
     repTypeCP π v a = CStarMatrix.ofMatrix (Matrix.of fun i j ↦ ⟪v i, π a (v j)⟫_ℂ) := by
@@ -697,13 +728,16 @@ theorem repTypeCP_def {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (v : PiL
 noncomputable def repType {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H))
     (v : PiLp 2 (fun _ : Fin k ↦ H)) : WeakMatrixMap A k :=
   toWeakMatrixMap (repTypeCP π v).toContinuousLinearMap
+
 theorem repType_def {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (v : PiLp 2 (fun _ : Fin k ↦ H)) :
     repType π v = toWeakMatrixMap (repTypeCP π v).toContinuousLinearMap := by rfl
+
 @[simp] theorem repType_apply_entry {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H))
     (v : PiLp 2 (fun _ : Fin k ↦ H)) (a : A) (i j : Fin k) :
     (CStarMatrix.ofMatrix.symm (ofWeakMatrixMap (repType π v) a)) i j = ⟪v i, π a (v j)⟫_ℂ := by
   rw [repType_def, ofWeakMatrixMap_toWeakMatrixMap,
     CompletelyPositiveMap.toContinuousLinearMap_apply, repTypeCP_apply_entry]
+
 theorem repType_mem_cpCone {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H))
     (v : PiLp 2 (fun _ : Fin k ↦ H)) : repType π v ∈ cpCone A k := ⟨repTypeCP π v, rfl⟩
 
@@ -791,10 +825,12 @@ noncomputable def pairingPosLinearMap {k : ℕ} (hk : 0 < k) {φ : WeakMatrixMap
     rcases hφ with ⟨ψ, rfl⟩; rw [ofWeakMatrixMap_toWeakMatrixMap]
     have hpos := matrixPairing_nonneg_of_cp hk ψ (sub_nonneg.mpr hab)
     rw [map_sub] at hpos; exact sub_nonneg.mp hpos
+
 theorem pairingPosLinearMap_def {k : ℕ} (hk : 0 < k) {φ : WeakMatrixMap A k}
     (hφ : φ ∈ cpCone A k) :
     (pairingPosLinearMap hk hφ).toLinearMap =
       (matrixPairing k (ofWeakMatrixMap φ)).toLinearMap := by rfl
+
 @[simp] theorem pairingPosLinearMap_apply {k : ℕ} (hk : 0 < k) {φ : WeakMatrixMap A k}
     (hφ : φ ∈ cpCone A k) (a : CStarMatrix (Fin k) (Fin k) A) :
     pairingPosLinearMap hk hφ a = matrixPairing k (ofWeakMatrixMap φ) a := by rfl
@@ -1030,21 +1066,26 @@ theorem matrixCPToOperatorCP_def {k : ℕ} {φ : WeakMatrixMap A k} (hφ : φ �
 dilation of `matrixCPToOperatorCP hφ`. -/
 abbrev minDilationSpace {k : ℕ} {φ : WeakMatrixMap A k} (hφ : φ ∈ cpCone A k) : Type u :=
   (matrixCPToOperatorCP hφ).StinespringSpace
+
 /-- The canonical minimal dilation $\ast$-representation of `φ ∈ cpCone A k`. -/
 noncomputable def minDilationRep {k : ℕ} {φ : WeakMatrixMap A k} (hφ : φ ∈ cpCone A k) :
     A →⋆ₐ[ℂ] (minDilationSpace hφ →L[ℂ] minDilationSpace hφ) :=
   (matrixCPToOperatorCP hφ).stinespringRep
+
 /-- The canonical minimal dilation `k`-tuple of vectors for `φ ∈ cpCone A k`. -/
 noncomputable def minDilationTuple {k : ℕ} {φ : WeakMatrixMap A k} (hφ : φ ∈ cpCone A k) :
     PiLp 2 (fun _ : Fin k ↦ minDilationSpace hφ) :=
   WithLp.toLp 2 fun i : Fin k ↦
     (matrixCPToOperatorCP hφ).stinespringOp (EuclideanSpace.single i 1)
+
 /-- Definitional unfolding of `CStarAlgebra.minDilationTuple`. -/
 theorem minDilationTuple_def {k : ℕ} {φ : WeakMatrixMap A k} (hφ : φ ∈ cpCone A k) :
     minDilationTuple hφ = WithLp.toLp 2 fun i : Fin k ↦
       (matrixCPToOperatorCP hφ).stinespringOp (EuclideanSpace.single i 1) := by rfl
+
 theorem minDilationRep_def {k : ℕ} {φ : WeakMatrixMap A k} (hφ : φ ∈ cpCone A k) :
     minDilationRep hφ = (matrixCPToOperatorCP hφ).stinespringRep := by rfl
+
 @[simp] theorem minDilationTuple_apply {k : ℕ} {φ : WeakMatrixMap A k} (hφ : φ ∈ cpCone A k)
     (i : Fin k) :
     minDilationTuple hφ i =

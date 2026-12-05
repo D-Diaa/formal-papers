@@ -72,23 +72,29 @@ every directed $2$-path `(u, v)`, `(v, w)` receive distinct colors. -/
 def IsTwoDipathColoring (D : Digraph V) (c : V → α) : Prop :=
   (∀ ⦃u v : V⦄, D.Adj u v → c u ≠ c v) ∧
     ∀ ⦃u v w : V⦄, D.Adj u v → D.Adj v w → c u ≠ c w
+
 lemma isTwoDipathColoring_def (D : Digraph V) (c : V → α) :
     D.IsTwoDipathColoring c =
       ((∀ ⦃u v : V⦄, D.Adj u v → c u ≠ c v) ∧
         ∀ ⦃u v w : V⦄, D.Adj u v → D.Adj v w → c u ≠ c w) := rfl
+
 @[grind =] theorem isTwoDipathColoring_iff {D : Digraph V} {c : V → α} :
     D.IsTwoDipathColoring c ↔
       (∀ ⦃u v : V⦄, D.Adj u v → c u ≠ c v) ∧
         ∀ ⦃u v w : V⦄, D.Adj u v → D.Adj v w → c u ≠ c w := .rfl
+
 theorem IsTwoDipathColoring.ne_of_adj {D : Digraph V} {c : V → α}
     (hc : D.IsTwoDipathColoring c) {u v : V} (huv : D.Adj u v) : c u ≠ c v := hc.1 huv
+
 theorem IsTwoDipathColoring.ne_of_twoDipath {D : Digraph V} {c : V → α}
     (hc : D.IsTwoDipathColoring c) {u v w : V} (huv : D.Adj u v) (hvw : D.Adj v w) :
     c u ≠ c w := hc.2 huv hvw
+
 /-- Any digraph admitting a $2$-dipath coloring is oriented. -/
 theorem IsTwoDipathColoring.isOriented {D : Digraph V} {c : V → α}
     (hc : D.IsTwoDipathColoring c) : D.IsOriented :=
   fun _ _ huv hvu ↦ hc.ne_of_twoDipath huv hvu rfl
+
 theorem IsTwoDipathColoring.isLoopless {D : Digraph V} {c : V → α}
     (hc : D.IsTwoDipathColoring c) : D.IsLoopless := hc.isOriented.isLoopless
 
@@ -111,6 +117,7 @@ def twoDipathGraph (D : Digraph V) : SimpleGraph V where
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.elim (fun h1 ↦ .inr (.inl h1))
     (fun h1 ↦ h1.elim .inl fun h2 ↦ h2.elim (.inr ∘ .inr ∘ .inr) (.inr ∘ .inr ∘ .inl))⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 lemma twoDipathGraph_def (D : Digraph V) :
     D.twoDipathGraph =
       ⟨fun u v ↦ u ≠ v ∧ (D.Adj u v ∨ D.Adj v u ∨
@@ -118,6 +125,7 @@ lemma twoDipathGraph_def (D : Digraph V) :
       ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.elim (fun h1 ↦ .inr (.inl h1))
         (fun h1 ↦ h1.elim .inl fun h2 ↦ h2.elim (.inr ∘ .inr ∘ .inr) (.inr ∘ .inr ∘ .inl))⟩⟩,
       ⟨fun _ h ↦ h.1 rfl⟩⟩ := rfl
+
 @[simp, grind =] theorem twoDipathGraph_adj (D : Digraph V) (u v : V) :
     D.twoDipathGraph.Adj u v ↔
       u ≠ v ∧
@@ -139,47 +147,60 @@ theorem IsTwoDipathColoring.comp_injective {D : Digraph V} {c : V → α}
     D.IsTwoDipathColoring (f ∘ c) :=
   ⟨fun _ _ huv h ↦ hc.ne_of_adj huv (hf h),
     fun _ _ _ huv hvw h ↦ hc.ne_of_twoDipath huv hvw (hf h)⟩
+
 theorem IsTwoDipathColoring.comp_hom {D₁ : Digraph U} {D₂ : Digraph V} (φ : D₁.Hom D₂)
     {c : V → α} (hc : D₂.IsTwoDipathColoring c) : D₁.IsTwoDipathColoring (c ∘ φ) :=
   ⟨fun _ _ huv ↦ hc.ne_of_adj (φ.map_rel huv),
     fun _ _ _ huv hvw ↦ hc.ne_of_twoDipath (φ.map_rel huv) (φ.map_rel hvw)⟩
+
 theorem IsTwoDipathColoring.anti {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {c : V → α}
     (hc : D₂.IsTwoDipathColoring c) : D₁.IsTwoDipathColoring c :=
   hc.comp_hom ⟨_root_.id, fun huv ↦ hle huv⟩
+
 theorem IsTwoDipathColoring.induce {D : Digraph V} {c : V → α} (hc : D.IsTwoDipathColoring c)
     (S : Set V) : (D.induce S).IsTwoDipathColoring (fun x : S ↦ c x.1) :=
   hc.comp_hom ⟨Subtype.val, fun h ↦ induce_adj.mp h⟩
+
 theorem IsTwoDipathColoring.of_copy {D₁ : Digraph U} {D₂ : Digraph V} (f : D₁.Copy D₂)
     {c : V → α} (hc : D₂.IsTwoDipathColoring c) : D₁.IsTwoDipathColoring (c ∘ f) :=
   hc.comp_hom f.toHom
+
 theorem Iso.isTwoDipathColoring_comp {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {c : W → α}
     (hc : E.IsTwoDipathColoring c) : D.IsTwoDipathColoring (c ∘ φ) :=
   hc.comp_hom φ.toRelEmbedding.toRelHom
+
 theorem Iso.isTwoDipathColoring_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {c : W → α} :
     D.IsTwoDipathColoring (c ∘ φ) ↔ E.IsTwoDipathColoring c :=
   ⟨fun h ↦ by simpa [Function.comp_assoc] using h.comp_hom φ.symm.toRelEmbedding.toRelHom,
     φ.isTwoDipathColoring_comp⟩
+
 @[simp] theorem isTwoDipathColoring_reverse_iff {D : Digraph V} {c : V → α} :
     D.reverse.IsTwoDipathColoring c ↔ D.IsTwoDipathColoring c :=
   ⟨fun h ↦ ⟨fun _ _ huv ↦ (h.ne_of_adj huv).symm,
     fun _ _ _ huv hvw ↦ (h.ne_of_twoDipath hvw huv).symm⟩,
   fun h ↦ ⟨fun _ _ huv ↦ (h.ne_of_adj huv).symm,
     fun _ _ _ huv hvw ↦ (h.ne_of_twoDipath hvw huv).symm⟩⟩
+
 theorem IsOriented.isTwoDipathColoring_of_injective {D : Digraph V} (hD : D.IsOriented)
     {c : V → α} (hc : Injective c) : D.IsTwoDipathColoring c :=
   (hD.isOrientedColoring_of_injective hc).isTwoDipathColoring
 
 /-- A digraph `D` is `n`-$2$-dipath-colorable if it admits a $2$-dipath coloring with `Fin n`. -/
 def TwoDipathColorable (D : Digraph V) (n : ℕ) : Prop := ∃ c : V → Fin n, D.IsTwoDipathColoring c
+
 lemma twoDipathColorable_def (D : Digraph V) (n : ℕ) :
     D.TwoDipathColorable n = ∃ c : V → Fin n, D.IsTwoDipathColoring c := rfl
+
 @[grind =] theorem twoDipathColorable_iff {D : Digraph V} {n : ℕ} :
     D.TwoDipathColorable n ↔ ∃ c : V → Fin n, D.IsTwoDipathColoring c := .rfl
+
 theorem TwoDipathColorable.mono {D : Digraph V} {m n : ℕ} (h : D.TwoDipathColorable m)
     (hle : m ≤ n) : D.TwoDipathColorable n :=
   let ⟨c, hc⟩ := h; ⟨Fin.castLE hle ∘ c, hc.comp_injective (Fin.castLE_injective hle)⟩
+
 theorem TwoDipathColorable.isOriented {D : Digraph V} {n : ℕ} (h : D.TwoDipathColorable n) :
     D.IsOriented := let ⟨_, hc⟩ := h; hc.isOriented
+
 theorem TwoDipathColorable.isLoopless {D : Digraph V} {n : ℕ} (h : D.TwoDipathColorable n) :
     D.IsLoopless := h.isOriented.isLoopless
 
@@ -192,6 +213,7 @@ theorem OrientedColorable.twoDipathColorable {D : Digraph V} {n : ℕ}
 theorem TwoDipathColorable.acyclicColorable {D : Digraph V} {n : ℕ}
     (h : D.TwoDipathColorable n) : D.AcyclicColorable n :=
   let ⟨c, hc⟩ := h; ⟨c, hc.isAcyclicColoring⟩
+
 theorem TwoDipathColorable.colorable_toSimpleGraphInclusive {D : Digraph V} {n : ℕ}
     (h : D.TwoDipathColorable n) : D.toSimpleGraphInclusive.Colorable n :=
   let ⟨c, hc⟩ := h
@@ -208,29 +230,38 @@ theorem IsOriented.twoDipathColorable_iff_colorable_twoDipathGraph {D : Digraph 
 
 theorem TwoDipathColorable.of_isEmpty [IsEmpty V] (D : Digraph V) (n : ℕ) :
     D.TwoDipathColorable n := ⟨isEmptyElim, ⟨fun u ↦ isEmptyElim u, fun u ↦ isEmptyElim u⟩⟩
+
 @[simp] theorem twoDipathColorable_zero_iff {D : Digraph V} :
     D.TwoDipathColorable 0 ↔ IsEmpty V := ⟨fun ⟨c, _⟩ ↦ Function.isEmpty c, fun _ ↦ .of_isEmpty D 0⟩
+
 @[simp] theorem twoDipathColorable_one_iff {D : Digraph V} : D.TwoDipathColorable 1 ↔ D = ⊥ :=
   ⟨fun ⟨c, hc⟩ ↦ Digraph.ext (funext₂ fun u v ↦ propext (iff_of_false
     (fun huv ↦ hc.ne_of_adj huv (Subsingleton.elim (c u) (c v))) id)),
   fun h ↦ h ▸ ⟨fun _ ↦ 0, ⟨fun _ _ h ↦ h.elim, fun _ _ _ h ↦ h.elim⟩⟩⟩
+
 theorem TwoDipathColorable.of_hom {D₁ : Digraph U} {D₂ : Digraph V} (φ : D₁.Hom D₂) {n : ℕ}
     (h : D₂.TwoDipathColorable n) : D₁.TwoDipathColorable n :=
   let ⟨c, hc⟩ := h; ⟨c ∘ φ, hc.comp_hom φ⟩
+
 theorem TwoDipathColorable.anti {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {n : ℕ}
     (h : D₂.TwoDipathColorable n) : D₁.TwoDipathColorable n :=
   h.of_hom ⟨_root_.id, fun huv ↦ hle huv⟩
+
 theorem TwoDipathColorable.induce {D : Digraph V} {n : ℕ} (h : D.TwoDipathColorable n)
     (S : Set V) : (D.induce S).TwoDipathColorable n :=
   let ⟨c, hc⟩ := h; ⟨fun x ↦ c x.1, hc.induce S⟩
+
 theorem TwoDipathColorable.of_copy {D₁ : Digraph U} {D₂ : Digraph V} (f : D₁.Copy D₂) {n : ℕ}
     (h : D₂.TwoDipathColorable n) : D₁.TwoDipathColorable n := h.of_hom f.toHom
+
 theorem Iso.twoDipathColorable_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {n : ℕ} :
     D.TwoDipathColorable n ↔ E.TwoDipathColorable n :=
   ⟨fun h ↦ h.of_hom φ.symm.toRelEmbedding.toRelHom, fun h ↦ h.of_hom φ.toRelEmbedding.toRelHom⟩
+
 @[simp] theorem twoDipathColorable_reverse_iff {D : Digraph V} {n : ℕ} :
     D.reverse.TwoDipathColorable n ↔ D.TwoDipathColorable n := by
   simp only [twoDipathColorable_iff, isTwoDipathColoring_reverse_iff]
+
 theorem twoDipathColorable_of_finite [Finite V] {D : Digraph V} (hD : D.IsOriented) :
     D.TwoDipathColorable (Nat.card V) := (orientedColorable_of_finite hD).twoDipathColorable
 
@@ -278,26 +309,34 @@ theorem twoDipathColorable_iff_forall_wcc {D : Digraph V} {n : ℕ} :
 /-- Extended (`ℕ∞`) $2$-dipath chromatic number of `D`. -/
 noncomputable def twoDipathEchromaticNumber (D : Digraph V) : ℕ∞ :=
   ⨅ n ∈ Set.ofPred D.TwoDipathColorable, (n : ℕ∞)
+
 lemma twoDipathEchromaticNumber_def (D : Digraph V) :
     D.twoDipathEchromaticNumber = ⨅ n ∈ Set.ofPred D.TwoDipathColorable, (n : ℕ∞) := rfl
+
 /-- The `ℕ`-valued $2$-dipath chromatic number of `D`, defined as
 `D.twoDipathEchromaticNumber.toNat`. -/
 noncomputable def twoDipathChromaticNumber (D : Digraph V) : ℕ := D.twoDipathEchromaticNumber.toNat
+
 lemma twoDipathChromaticNumber_def (D : Digraph V) :
     D.twoDipathChromaticNumber = D.twoDipathEchromaticNumber.toNat := rfl
+
 theorem le_twoDipathEchromaticNumber_iff_twoDipathColorable {D : Digraph V} {k : ℕ∞} :
     k ≤ D.twoDipathEchromaticNumber ↔ ∀ n : ℕ, D.TwoDipathColorable n → k ≤ (n : ℕ∞) := by
   simp [twoDipathEchromaticNumber]
+
 theorem TwoDipathColorable.twoDipathEchromaticNumber_le {D : Digraph V} {n : ℕ}
     (h : D.TwoDipathColorable n) : D.twoDipathEchromaticNumber ≤ n :=
   biInf_le (fun m : ℕ ↦ (m : ℕ∞)) h
+
 theorem TwoDipathColorable.twoDipathEchromaticNumber_eq_sInf {D : Digraph V} {n : ℕ}
     (h : D.TwoDipathColorable n) :
     D.twoDipathEchromaticNumber = (sInf {m : ℕ | D.TwoDipathColorable m} : ℕ) := by
   rw [ENat.natCast_sInf ⟨n, h⟩, twoDipathEchromaticNumber]
+
 theorem twoDipathEchromaticNumber_ne_top_iff {D : Digraph V} :
     D.twoDipathEchromaticNumber ≠ ⊤ ↔ ∃ n : ℕ, D.TwoDipathColorable n := by
   simp [twoDipathEchromaticNumber]
+
 theorem twoDipathEchromaticNumber_le_iff_twoDipathColorable {D : Digraph V} {n : ℕ} :
     D.twoDipathEchromaticNumber ≤ n ↔ D.TwoDipathColorable n := by
   refine ⟨fun h ↦ ?_, TwoDipathColorable.twoDipathEchromaticNumber_le⟩
@@ -305,45 +344,55 @@ theorem twoDipathEchromaticNumber_le_iff_twoDipathColorable {D : Digraph V} {n :
     (lt_of_le_of_lt h (ENat.natCast_lt_top n)).ne
   rw [hm.twoDipathEchromaticNumber_eq_sInf, Nat.cast_le] at h
   exact (Nat.sInf_mem (s := {k : ℕ | D.TwoDipathColorable k}) ⟨m, hm⟩).mono h
+
 theorem twoDipathEchromaticNumber_eq_add_one_iff {D : Digraph V} {n : ℕ} :
     D.twoDipathEchromaticNumber = n + 1 ↔
       D.TwoDipathColorable (n + 1) ∧ ¬ D.TwoDipathColorable n := by
   rw [eq_iff_le_not_lt, not_lt, ENat.add_one_le_iff (ENat.natCast_ne_top n), ← not_le,
     twoDipathEchromaticNumber_le_iff_twoDipathColorable, ← Nat.cast_add_one,
     twoDipathEchromaticNumber_le_iff_twoDipathColorable]
+
 theorem twoDipathColorable_twoDipathChromaticNumber_of_ne_top {D : Digraph V}
     (h : D.twoDipathEchromaticNumber ≠ ⊤) : D.TwoDipathColorable D.twoDipathChromaticNumber := by
   rw [← twoDipathEchromaticNumber_le_iff_twoDipathColorable, twoDipathChromaticNumber_def,
     ENat.natCast_toNat h]
+
 theorem twoDipathEchromaticNumber_eq_top_of_not_isOriented {D : Digraph V} (h : ¬ D.IsOriented) :
     D.twoDipathEchromaticNumber = ⊤ :=
   by_contra fun hne ↦ h (twoDipathEchromaticNumber_ne_top_iff.mp hne).choose_spec.isOriented
+
 theorem IsOriented.twoDipathEchromaticNumber_ne_top [Finite V] {D : Digraph V}
     (hD : D.IsOriented) : D.twoDipathEchromaticNumber ≠ ⊤ :=
   twoDipathEchromaticNumber_ne_top_iff.mpr ⟨Nat.card V, twoDipathColorable_of_finite hD⟩
+
 theorem IsOriented.natCast_twoDipathChromaticNumber_eq_twoDipathEchromaticNumber [Finite V]
     {D : Digraph V} (hD : D.IsOriented) :
     (D.twoDipathChromaticNumber : ℕ∞) = D.twoDipathEchromaticNumber :=
   ENat.natCast_toNat hD.twoDipathEchromaticNumber_ne_top
+
 theorem IsOriented.twoDipathChromaticNumber_le_iff_twoDipathColorable [Finite V] {D : Digraph V}
     (hD : D.IsOriented) {n : ℕ} : D.twoDipathChromaticNumber ≤ n ↔ D.TwoDipathColorable n := by
   rw [← Nat.cast_le (α := ℕ∞), hD.natCast_twoDipathChromaticNumber_eq_twoDipathEchromaticNumber,
     twoDipathEchromaticNumber_le_iff_twoDipathColorable]
+
 theorem IsOriented.le_twoDipathChromaticNumber_iff_twoDipathColorable [Finite V] {D : Digraph V}
     (hD : D.IsOriented) {k : ℕ} :
     k ≤ D.twoDipathChromaticNumber ↔ ∀ n : ℕ, D.TwoDipathColorable n → k ≤ n := by
   rw [← Nat.cast_le (α := ℕ∞), hD.natCast_twoDipathChromaticNumber_eq_twoDipathEchromaticNumber,
     le_twoDipathEchromaticNumber_iff_twoDipathColorable]
   simp only [Nat.cast_le]
+
 theorem IsOriented.twoDipathChromaticNumber_eq_add_one_iff [Finite V] {D : Digraph V}
     (hD : D.IsOriented) {n : ℕ} :
     D.twoDipathChromaticNumber = n + 1 ↔
       D.TwoDipathColorable (n + 1) ∧ ¬ D.TwoDipathColorable n := by
   rw [← Nat.cast_inj (R := ℕ∞), hD.natCast_twoDipathChromaticNumber_eq_twoDipathEchromaticNumber,
     Nat.cast_add_one, twoDipathEchromaticNumber_eq_add_one_iff]
+
 theorem IsOriented.twoDipathColorable_twoDipathChromaticNumber [Finite V] {D : Digraph V}
     (hD : D.IsOriented) : D.TwoDipathColorable D.twoDipathChromaticNumber :=
   twoDipathColorable_twoDipathChromaticNumber_of_ne_top hD.twoDipathEchromaticNumber_ne_top
+
 theorem IsOriented.twoDipathChromaticNumber_le_card [Finite V] {D : Digraph V}
     (hD : D.IsOriented) : D.twoDipathChromaticNumber ≤ Nat.card V :=
   hD.twoDipathChromaticNumber_le_iff_twoDipathColorable.mpr (twoDipathColorable_of_finite hD)
@@ -352,55 +401,70 @@ theorem twoDipathEchromaticNumber_le_of_hom {D₁ : Digraph U} {D₂ : Digraph V
     D₁.twoDipathEchromaticNumber ≤ D₂.twoDipathEchromaticNumber :=
   le_twoDipathEchromaticNumber_iff_twoDipathColorable.mpr fun _ hn ↦
     twoDipathEchromaticNumber_le_iff_twoDipathColorable.mpr (hn.of_hom φ)
+
 theorem IsOriented.twoDipathChromaticNumber_le_of_hom [Finite U] [Finite V] {D₁ : Digraph U}
     {D₂ : Digraph V} (h₁ : D₁.IsOriented) (h₂ : D₂.IsOriented) (φ : D₁.Hom D₂) :
     D₁.twoDipathChromaticNumber ≤ D₂.twoDipathChromaticNumber := by
   have hle := twoDipathEchromaticNumber_le_of_hom φ
   rwa [← h₁.natCast_twoDipathChromaticNumber_eq_twoDipathEchromaticNumber,
     ← h₂.natCast_twoDipathChromaticNumber_eq_twoDipathEchromaticNumber, Nat.cast_le] at hle
+
 @[gcongr] theorem twoDipathEchromaticNumber_mono {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) :
     D₁.twoDipathEchromaticNumber ≤ D₂.twoDipathEchromaticNumber :=
   twoDipathEchromaticNumber_le_of_hom ⟨_root_.id, fun huv ↦ h huv⟩
+
 theorem IsOriented.twoDipathChromaticNumber_mono [Finite V] {D₁ D₂ : Digraph V}
     (h₂ : D₂.IsOriented) (hle : D₁ ≤ D₂) :
     D₁.twoDipathChromaticNumber ≤ D₂.twoDipathChromaticNumber :=
   (h₂.anti hle).twoDipathChromaticNumber_le_of_hom h₂ ⟨_root_.id, fun huv ↦ hle huv⟩
+
 theorem twoDipathEchromaticNumber_induce_le (D : Digraph V) (S : Set V) :
     (D.induce S).twoDipathEchromaticNumber ≤ D.twoDipathEchromaticNumber :=
   twoDipathEchromaticNumber_le_of_hom ⟨Subtype.val, fun huv ↦ induce_adj.mp huv⟩
+
 theorem IsOriented.twoDipathChromaticNumber_induce_le [Finite V] {D : Digraph V}
     (hD : D.IsOriented) (S : Set V) :
     (D.induce S).twoDipathChromaticNumber ≤ D.twoDipathChromaticNumber :=
   (hD.induce S).twoDipathChromaticNumber_le_of_hom hD ⟨Subtype.val, fun huv ↦ induce_adj.mp huv⟩
+
 theorem twoDipathEchromaticNumber_le_of_copy {D₁ : Digraph U} {D₂ : Digraph V} (f : D₁.Copy D₂) :
     D₁.twoDipathEchromaticNumber ≤ D₂.twoDipathEchromaticNumber :=
   twoDipathEchromaticNumber_le_of_hom f.toHom
+
 theorem IsOriented.twoDipathChromaticNumber_le_of_copy [Finite U] [Finite V] {D₁ : Digraph U}
     {D₂ : Digraph V} (h₁ : D₁.IsOriented) (h₂ : D₂.IsOriented) (f : D₁.Copy D₂) :
     D₁.twoDipathChromaticNumber ≤ D₂.twoDipathChromaticNumber :=
   h₁.twoDipathChromaticNumber_le_of_hom h₂ f.toHom
+
 theorem Iso.twoDipathEchromaticNumber_eq {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.twoDipathEchromaticNumber = E.twoDipathEchromaticNumber := by
   simp only [twoDipathEchromaticNumber, Set.mem_ofPred_eq, φ.twoDipathColorable_iff]
+
 theorem Iso.twoDipathChromaticNumber_eq {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.twoDipathChromaticNumber = E.twoDipathChromaticNumber :=
   congrArg ENat.toNat φ.twoDipathEchromaticNumber_eq
+
 @[simp] theorem twoDipathEchromaticNumber_reverse (D : Digraph V) :
     D.reverse.twoDipathEchromaticNumber = D.twoDipathEchromaticNumber := by
   simp only [twoDipathEchromaticNumber, Set.mem_ofPred_eq, twoDipathColorable_reverse_iff]
+
 @[simp] theorem twoDipathChromaticNumber_reverse (D : Digraph V) :
     D.reverse.twoDipathChromaticNumber = D.twoDipathChromaticNumber :=
   congrArg ENat.toNat (twoDipathEchromaticNumber_reverse D)
+
 @[simp] theorem twoDipathEchromaticNumber_of_isEmpty [IsEmpty V] (D : Digraph V) :
     D.twoDipathEchromaticNumber = 0 := nonpos_iff_eq_zero.mp <|
   (twoDipathEchromaticNumber_le_iff_twoDipathColorable (n := 0)).mpr
     (TwoDipathColorable.of_isEmpty D 0)
+
 @[simp] theorem twoDipathChromaticNumber_of_isEmpty [IsEmpty V] (D : Digraph V) :
     D.twoDipathChromaticNumber = 0 := by simp [twoDipathChromaticNumber]
+
 theorem twoDipathEchromaticNumber_bot [Nonempty V] :
     (⊥ : Digraph V).twoDipathEchromaticNumber = 1 :=
   (twoDipathEchromaticNumber_eq_add_one_iff (n := 0)).mpr
     ⟨twoDipathColorable_one_iff.mpr rfl, by simp⟩
+
 theorem twoDipathChromaticNumber_bot [Nonempty V] :
     (⊥ : Digraph V).twoDipathChromaticNumber = 1 := by
   simp [twoDipathChromaticNumber, twoDipathEchromaticNumber_bot]
@@ -471,13 +535,17 @@ theorem twoDipathChromaticNumber_cycTournamentFinThree :
 
 /-- The directed $4$-vertex path `0 → 1 → 2 → 3` on `Fin 4`. -/
 def dipathFinFour : Digraph (Fin 4) := ofArcSet {(0, 1), (1, 2), (2, 3)}
+
 lemma dipathFinFour_def : dipathFinFour = ofArcSet {(0, 1), (1, 2), (2, 3)} := rfl
+
 @[simp, grind =] theorem dipathFinFour_adj (u v : Fin 4) :
     dipathFinFour.Adj u v ↔ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 3) := by
   simp [dipathFinFour_def, ofArcSet_adj, Prod.mk.injEq]
+
 /-- Decidable adjacency instance for `Digraph.dipathFinFour`. -/
 instance instDecidableRelDipathFinFourAdj : DecidableRel dipathFinFour.Adj :=
   fun u v ↦ decidable_of_iff' _ (dipathFinFour_adj u v)
+
 theorem isOriented_dipathFinFour : dipathFinFour.IsOriented := fun u v huv hvu ↦ by
   fin_cases u <;> fin_cases v <;> simp_all
 
@@ -515,9 +583,11 @@ theorem chromaticNumbers_dipathFinFour :
 `twoDipathChromaticNumber = 3` from `orientedChromaticNumber = 4`. -/
 def twoDipathNotOrientedExample : Digraph (Fin 3 ⊕ Fin 4) :=
   (ofLinearOrder (inferInstance : LinearOrder (Fin 3))).sum dipathFinFour
+
 lemma twoDipathNotOrientedExample_def :
     twoDipathNotOrientedExample =
       (ofLinearOrder (inferInstance : LinearOrder (Fin 3))).sum dipathFinFour := rfl
+
 theorem isOriented_twoDipathNotOrientedExample : twoDipathNotOrientedExample.IsOriented := by
   rw [twoDipathNotOrientedExample_def, isOriented_sum_iff]
   exact ⟨(isTournament_ofLinearOrder _).isOriented, isOriented_dipathFinFour⟩

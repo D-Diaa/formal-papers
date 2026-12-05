@@ -629,6 +629,7 @@ private lemma integrable_and_integral_range_sum {X : Type*} [MeasurableSpace X] 
       integrable_and_integral_range_sum μ F k (fun j hj ↦ hF j (Nat.lt_succ_of_lt hj))
     have hk := hF k (Nat.lt_succ_self k)
     simp_rw [Finset.sum_range_succ]; exact ⟨hint.add hk, by rw [integral_add hint hk, heq]⟩
+
 private lemma tendsto_range_sum {ι : Type*} {l : Filter ι} (φ : ℕ → ι → ℝ) (L : ℕ → ℝ) :
     ∀ m : ℕ, (∀ j < m, Tendsto (φ j) l (𝓝 (L j))) →
       Tendsto (fun i ↦ ∑ j ∈ Finset.range m, φ j i) l (𝓝 (∑ j ∈ Finset.range m, L j))
@@ -637,6 +638,7 @@ private lemma tendsto_range_sum {ι : Type*} {l : Filter ι} (φ : ℕ → ι �
     simp_rw [Finset.sum_range_succ]
     exact (tendsto_range_sum φ L k (fun j hj ↦ hφ j (Nat.lt_succ_of_lt hj))).add
       (hφ k (Nat.lt_succ_self k))
+
 private lemma exists_null_grid (γ : LocallyFiniteMeasure Ray) {a M₀ δ : ℝ}
     (ha : 0 < a) (hM₀ : a < M₀) (hδ : 0 < δ) :
     ∃ (m : ℕ) (r : ℕ → ℝ), a / 2 < r 0 ∧ r 0 < a ∧ M₀ < r m ∧ r m < M₀ + 2 ∧
@@ -672,6 +674,7 @@ private lemma exists_null_grid (γ : LocallyFiniteMeasure Ray) {a M₀ δ : ℝ}
   have hr0 := (hr_spec 0).1; have hrm := (hr_spec m).1; push_cast at hr0
   exact ⟨m, r, by linarith [hr0.1], by linarith [hr0.2], by linarith [hrm.1],
     by linarith [hrm.2], strictMono_nat_of_lt_succ hr_step, hr_mesh, fun j ↦ (hr_spec j).2⟩
+
 private lemma exists_step_approx_of_compactlySupported
     (γ : LocallyFiniteMeasure Ray) (f : C_c(Ray, ℝ)) {a a₀ ε' : ℝ} (ha_pos : 0 < a)
     (ha₀_pos : 0 < a₀) (ha₀_hi : a₀ < a / 2)

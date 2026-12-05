@@ -840,12 +840,16 @@ structure InducedModule where
 
 /-- Zero element of `InducedModule hgr Z`. -/
 instance instZeroInducedModule : Zero (InducedModule hgr Z) := ⟨⟨0⟩⟩
+
 /-- Addition on `InducedModule hgr Z`. -/
 instance instAddInducedModule : Add (InducedModule hgr Z) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `InducedModule hgr Z`. -/
 instance instNegInducedModule : Neg (InducedModule hgr Z) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `InducedModule hgr Z`. -/
 instance instSubInducedModule : Sub (InducedModule hgr Z) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication by `K` on `InducedModule hgr Z`. -/
 instance instSMulInducedModule : SMul K (InducedModule hgr Z) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
 

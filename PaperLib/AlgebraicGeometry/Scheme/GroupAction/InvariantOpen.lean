@@ -150,10 +150,12 @@ namespace Scheme.InvariantOpens
 
 /-- Coercion from `Scheme.InvariantOpens σ` to `X.Opens`. -/
 instance instCoeOutOpens : CoeOut (Scheme.InvariantOpens σ) X.Opens := ⟨toOpens⟩
+
 /-- `SetLike` structure on `Scheme.InvariantOpens σ` as subsets of `X`. -/
 instance instSetLike : SetLike (Scheme.InvariantOpens σ) X where
   coe U := (U.toOpens : Set X)
   coe_injective _ _ h := Scheme.InvariantOpens.ext (SetLike.coe_injective h)
+
 /-- Partial order on `Scheme.InvariantOpens σ` induced by inclusion of opens. -/
 instance instPartialOrder : PartialOrder (Scheme.InvariantOpens σ) :=
   PartialOrder.lift toOpens fun _ _ ↦ Scheme.InvariantOpens.ext
@@ -397,16 +399,20 @@ private lemma range_comp_aut_subset {U : X.Opens} (hU : U.IsInvariant σ) (g : G
     Set.range (U.ι ≫ (σ g).asIso.hom) ⊆ Set.range U.ι := by
   rintro _ ⟨y, rfl⟩; rw [Scheme.Opens.range_ι, Scheme.Hom.comp_apply]
   exact (hU.apply_mem_iff g).mpr y.2
+
 private noncomputable def restrictHom {U : X.Opens} (hU : U.IsInvariant σ) (g : G) :
     U.toScheme ⟶ U.toScheme :=
   IsOpenImmersion.lift U.ι (U.ι ≫ (σ g).asIso.hom) (range_comp_aut_subset hU g)
+
 @[reassoc] private lemma restrictHom_ι {U : X.Opens} (hU : U.IsInvariant σ) (g : G) :
     restrictHom hU g ≫ U.ι = U.ι ≫ (σ g).asIso.hom :=
   IsOpenImmersion.lift_fac U.ι (U.ι ≫ (σ g).asIso.hom) (range_comp_aut_subset hU g)
+
 private lemma restrictHom_one {U : X.Opens} (hU : U.IsInvariant σ) :
     restrictHom hU 1 = 𝟙 U.toScheme := by
   rw [← cancel_mono U.ι, restrictHom_ι, map_one, Aut.one_asIso, Iso.refl_hom, Category.comp_id,
     Category.id_comp]
+
 private lemma restrictHom_mul {U : X.Opens} (hU : U.IsInvariant σ) (g k : G) :
     restrictHom hU (g * k) = restrictHom hU k ≫ restrictHom hU g := by
   rw [← cancel_mono U.ι, restrictHom_ι, Category.assoc, restrictHom_ι, restrictHom_ι_assoc,
@@ -920,6 +926,7 @@ private def zmodTwoSignHom : Multiplicative (ZMod 2) →* ℚ where
     change (if a + b = 0 then (1 : ℚ) else -1) =
       (if a = 0 then 1 else -1) * (if b = 0 then 1 else -1)
     fin_cases a <;> fin_cases b <;> simp +decide
+
 private lemma zmodTwoSignHom_ne_zero (g : Multiplicative (ZMod 2)) : zmodTwoSignHom g ≠ 0 := by
   obtain ⟨a, rfl⟩ := Multiplicative.ofAdd.surjective g
   change (if a = 0 then (1 : ℚ) else -1) ≠ 0

@@ -90,11 +90,13 @@ private lemma integrableOn_rpow_sub_Ioo_local {α a x : ℝ} (hα : 0 < α) (hax
   (intervalIntegrable_iff_integrableOn_Ioo_of_le hax).mp (by
     simpa [sub_self] using (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := x - a)
       (r := α - 1) (by linarith)).comp_sub_right a)
+
 private lemma integrableOn_sub_rpow_Ioo_local {α a x : ℝ} (hα : 0 < α) (hax : a ≤ x) :
     IntegrableOn (fun s : ℝ ↦ (x - s) ^ (α - 1)) (Ioo a x) :=
   (intervalIntegrable_iff_integrableOn_Ioo_of_le hax).mp (by
     simpa [sub_self] using ((intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := x - a)
       (r := α - 1) (by linarith)).comp_sub_left x).symm)
+
 private lemma integrableOn_beta_Ioo {α β a x : ℝ} (hα : 0 < α) (hβ : 0 < β) (hax : a < x) :
     IntegrableOn (fun s : ℝ ↦ (x - s) ^ (α - 1) * (s - a) ^ (β - 1)) (Ioo a x) := by
   have hbeta := TauCeti.intervalIntegrable_abs_sub_rpow_mul_abs_sub_rpow
@@ -102,6 +104,7 @@ private lemma integrableOn_beta_Ioo {α β a x : ℝ} (hα : 0 < α) (hβ : 0 < 
   refine (intervalIntegrable_iff_integrableOn_Ioo_of_le hax.le).mp (hbeta.congr fun s hs ↦ ?_)
   rw [uIoc_of_le hax.le] at hs
   rw [abs_of_pos (sub_pos.mpr hs.1), abs_of_nonpos (sub_nonpos.mpr hs.2), neg_sub, mul_comm]
+
 private lemma integral_beta_Ioo {α β a x : ℝ} (hα : 0 < α) (hβ : 0 < β) (hax : a < x) :
     (∫ s in Ioo a x, (x - s) ^ (α - 1) * (s - a) ^ (β - 1)) =
       Real.Gamma α * Real.Gamma β / Real.Gamma (α + β) * (x - a) ^ (α + β - 1) := by
@@ -115,6 +118,7 @@ private lemma integral_beta_Ioo {α β a x : ℝ} (hα : 0 < α) (hβ : 0 < β) 
     show α + (β - 1) = α + β - 1 by ring] at h
   have h' := congrArg (Real.Gamma α * ·) h
   rw [← mul_assoc, mul_inv_cancel₀ (Real.Gamma_pos_of_pos hα).ne', one_mul] at h'; rw [h']; ring
+
 private lemma setIntegral_Ioo_swap_smul {𝕜 F : Type*} [RCLike 𝕜] [NormedAddCommGroup F]
     [NormedSpace ℝ F] [NormedSpace 𝕜 F] [IsScalarTower ℝ 𝕜 F] [CompleteSpace F]
     {α β C₁ C₂ a x : ℝ} {k₁ k₂ : ℝ → 𝕜} {f : ℝ → F}
@@ -263,27 +267,33 @@ namespace Real
 /-- Causal shifted Mittag-Leffler eigenmode $E_\mu(\omega \max(0, t - a)^\mu)$. -/
 noncomputable def causalMittagLeffler (μ ω a t : ℝ) : ℝ :=
   mittagLefflerOne μ (ω * max 0 (t - a) ^ μ)
+
 /-- Definitional unfolding of `Real.causalMittagLeffler`. -/
 lemma causalMittagLeffler_def (μ ω a t : ℝ) :
     causalMittagLeffler μ ω a t = mittagLefflerOne μ (ω * max 0 (t - a) ^ μ) := rfl
+
 /-- On $(-\infty, a]$, `Real.causalMittagLeffler μ ω a t = 1` whenever $\mu > 0$. -/
 @[simp, grind =] theorem causalMittagLeffler_of_le {μ ω a t : ℝ} (hμ : 0 < μ) (ht : t ≤ a) :
     causalMittagLeffler μ ω a t = 1 := by
   rw [causalMittagLeffler_def, max_eq_left (sub_nonpos.mpr ht), zero_rpow hμ.ne', mul_zero,
     mittagLefflerOne_zero]
+
 /-- At the initial point $t = a$, `Real.causalMittagLeffler μ ω a a = 1` whenever $\mu > 0$. -/
 @[grind =] theorem causalMittagLeffler_same {μ ω a : ℝ} (hμ : 0 < μ) :
     causalMittagLeffler μ ω a a = 1 := causalMittagLeffler_of_le hμ le_rfl
+
 /-- On $[a, \infty)$, `Real.causalMittagLeffler μ ω a t = E_μ(ω * (t - a) ^ μ)`. -/
 theorem causalMittagLeffler_of_ge {μ ω a t : ℝ} (ht : a ≤ t) :
     causalMittagLeffler μ ω a t = mittagLefflerOne μ (ω * (t - a) ^ μ) := by
   rw [causalMittagLeffler_def, max_eq_right (sub_nonneg.mpr ht)]
+
 /-- Global continuity of `Real.causalMittagLeffler μ ω a` on $\mathbb{R}$ for $\mu > 0$. -/
 theorem continuous_causalMittagLeffler {μ : ℝ} (hμ : 0 < μ) (ω a : ℝ) :
     Continuous (causalMittagLeffler μ ω a) :=
   (contDiff_mittagLefflerOne hμ).continuous.comp
     (continuous_const.mul ((continuous_const.max (continuous_id.sub continuous_const)).rpow_const
       fun _ ↦ Or.inr hμ.le))
+
 /-- Lower bound $1 + x / \Gamma(\mu + 1) \le E_\mu(x)$ for $\mu > 0$ and $x \ge 0$. -/
 theorem one_add_div_Gamma_le_mittagLefflerOne {μ x : ℝ} (hμ : 0 < μ) (hx : 0 ≤ x) :
     1 + x / Gamma (μ + 1) ≤ mittagLefflerOne μ x := by
@@ -390,12 +400,14 @@ lemma isCaputoLinearSol_def (μ a : ℝ) (L : E →L[ℝ] E) (y : ℝ → E) :
       (∀ T > a, IntegrableOn (deriv y) (Ioo a T)) ∧
       (∀ t > a, RiemannLiouvilleIntegrable (1 - μ) a (deriv y) t) ∧
       ∀ t > a, MeasureTheory.caputoDeriv μ a y t = L (y t)) := rfl
+
 /-- Characterization of `ODE.IsCaputoLinearSol`. -/
 @[simp, grind =] theorem isCaputoLinearSol_iff {μ a : ℝ} {L : E →L[ℝ] E} {y : ℝ → E} :
     IsCaputoLinearSol μ a L y ↔ ContinuousOn y (Ici a) ∧ (∀ t > a, DifferentiableAt ℝ y t) ∧
       (∀ T > a, IntegrableOn (deriv y) (Ioo a T)) ∧
       (∀ t > a, RiemannLiouvilleIntegrable (1 - μ) a (deriv y) t) ∧
       ∀ t > a, MeasureTheory.caputoDeriv μ a y t = L (y t) := Iff.rfl
+
 /-- The zero trajectory solves every homogeneous linear Caputo fractional equation. -/
 theorem isCaputoLinearSol_zero (μ a : ℝ) (L : E →L[ℝ] E) : IsCaputoLinearSol μ a L 0 := by
   have hd : deriv (0 : ℝ → E) = 0 := funext fun _ ↦ deriv_const _ (0 : E)
@@ -403,6 +415,7 @@ theorem isCaputoLinearSol_zero (μ a : ℝ) (L : E →L[ℝ] E) : IsCaputoLinear
     fun _ _ ↦ by rw [hd]; exact integrableOn_zero,
     fun t _ ↦ by rw [hd]; exact riemannLiouvilleIntegrable_zero (1 - μ) a t, fun t _ ↦ ?_⟩
   change caputoDeriv μ a (fun _ ↦ (0 : E)) t = L 0; rw [caputoDeriv_const, map_zero]
+
 /-- `ODE.IsCaputoLinearSol` is closed under addition. -/
 theorem IsCaputoLinearSol.add {μ a : ℝ} {L : E →L[ℝ] E} {y₁ y₂ : ℝ → E}
     (hy₁ : IsCaputoLinearSol μ a L y₁) (hy₂ : IsCaputoLinearSol μ a L y₂) :
@@ -419,6 +432,7 @@ theorem IsCaputoLinearSol.add {μ a : ℝ} {L : E →L[ℝ] E} {y₁ y₂ : ℝ 
   · rw [caputoDeriv_def, riemannLiouvilleIntegral_congr (g := deriv y₁ + deriv y₂)
       (fun s hs ↦ hd s hs.1), riemannLiouvilleIntegral_add (hrl₁ t ht) (hrl₂ t ht),
       ← caputoDeriv_def, ← caputoDeriv_def, heq₁ t ht, heq₂ t ht, Pi.add_apply, map_add]
+
 /-- `ODE.IsCaputoLinearSol` is closed under real scalar multiplication. -/
 theorem IsCaputoLinearSol.const_smul {μ a : ℝ} {L : E →L[ℝ] E} {y : ℝ → E}
     (c : ℝ) (hy : IsCaputoLinearSol μ a L y) : IsCaputoLinearSol μ a L (c • y) := by
@@ -432,10 +446,12 @@ theorem IsCaputoLinearSol.const_smul {μ a : ℝ} {L : E →L[ℝ] E} {y : ℝ �
       measurableSet_Ioo
   · rw [caputoDeriv_def, riemannLiouvilleIntegral_congr (g := c • deriv y) (fun s hs ↦ hd s hs.1),
       riemannLiouvilleIntegral_const_smul, ← caputoDeriv_def, heq t ht, Pi.smul_apply, map_smul]
+
 /-- `ODE.IsCaputoLinearSol` is closed under negation. -/
 theorem IsCaputoLinearSol.neg {μ a : ℝ} {L : E →L[ℝ] E} {y : ℝ → E}
     (hy : IsCaputoLinearSol μ a L y) : IsCaputoLinearSol μ a L (-y) := by
   simpa using hy.const_smul (-1 : ℝ)
+
 /-- `ODE.IsCaputoLinearSol` is closed under subtraction. -/
 theorem IsCaputoLinearSol.sub {μ a : ℝ} {L : E →L[ℝ] E} {y₁ y₂ : ℝ → E}
     (hy₁ : IsCaputoLinearSol μ a L y₁) (hy₂ : IsCaputoLinearSol μ a L y₂) :
@@ -536,24 +552,30 @@ variable {ι : Type*} [Fintype ι]
 /-- Solution predicate for ${}^C D_{a^+}^\mu y(t) = M y(t)$ on $\mathbb{R}^\iota$. -/
 def IsCaputoLinearSol (μ a : ℝ) (M : Matrix ι ι ℝ) (y : ℝ → ι → ℝ) : Prop :=
   ODE.IsCaputoLinearSol μ a (LinearMap.toContinuousLinearMap M.mulVecLin) y
+
 /-- Definitional unfolding of `Matrix.IsCaputoLinearSol`. -/
 lemma isCaputoLinearSol_def (μ a : ℝ) (M : Matrix ι ι ℝ) (y : ℝ → ι → ℝ) :
     M.IsCaputoLinearSol μ a y =
       ODE.IsCaputoLinearSol μ a (LinearMap.toContinuousLinearMap M.mulVecLin) y := rfl
+
 /-- Characterization of `Matrix.IsCaputoLinearSol`. -/
 @[simp, grind =] theorem isCaputoLinearSol_iff {μ a : ℝ} {M : Matrix ι ι ℝ} {y : ℝ → ι → ℝ} :
     M.IsCaputoLinearSol μ a y ↔
       ODE.IsCaputoLinearSol μ a (LinearMap.toContinuousLinearMap M.mulVecLin) y := Iff.rfl
+
 /-- Solution predicate for ${}^C D_{a^+}^\mu y(t) = M y(t)$ on `EuclideanSpace ℝ ι`. -/
 def IsCaputoEuclideanSol (μ a : ℝ) (M : Matrix ι ι ℝ) (y : ℝ → EuclideanSpace ℝ ι) : Prop :=
   M.IsCaputoLinearSol μ a (fun t i ↦ y t i)
+
 /-- Definitional unfolding of `Matrix.IsCaputoEuclideanSol`. -/
 lemma isCaputoEuclideanSol_def (μ a : ℝ) (M : Matrix ι ι ℝ) (y : ℝ → EuclideanSpace ℝ ι) :
     M.IsCaputoEuclideanSol μ a y = M.IsCaputoLinearSol μ a (fun t i ↦ y t i) := rfl
+
 /-- Characterization of `Matrix.IsCaputoEuclideanSol`. -/
 @[simp, grind =] theorem isCaputoEuclideanSol_iff {μ a : ℝ} {M : Matrix ι ι ℝ}
     {y : ℝ → EuclideanSpace ℝ ι} :
     M.IsCaputoEuclideanSol μ a y ↔ M.IsCaputoLinearSol μ a (fun t i ↦ y t i) := Iff.rfl
+
 private lemma integrableOn_pi_iff_local {s : Set ℝ} {g : ℝ → ι → ℝ} :
     IntegrableOn g s ↔ ∀ i, IntegrableOn (fun t ↦ g t i) s := by
   refine ⟨fun hg i ↦ (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℝ) i).integrable_comp hg,
@@ -648,12 +670,15 @@ theorem isCaputoLinearSol_diagonal {μ a : ℝ} (hμ0 : 0 < μ) (hμ1 : μ < 1) 
 every complex root $z$ of `M.charpoly` satisfies $\pi \mu / 2 < |\arg z|$. -/
 def IsMatignonStable (μ : ℝ) (M : Matrix ι ι ℝ) : Prop :=
   ∀ z : ℂ, aeval z M.charpoly = 0 → Real.pi * μ / 2 < |z.arg|
+
 /-- Definitional unfolding of `Matrix.IsMatignonStable`. -/
 lemma isMatignonStable_def (μ : ℝ) (M : Matrix ι ι ℝ) :
     M.IsMatignonStable μ = (∀ z : ℂ, aeval z M.charpoly = 0 → Real.pi * μ / 2 < |z.arg|) := rfl
+
 /-- Characterization of `Matrix.IsMatignonStable`. -/
 @[simp, grind =] theorem isMatignonStable_iff {μ : ℝ} {M : Matrix ι ι ℝ} :
     M.IsMatignonStable μ ↔ ∀ z : ℂ, aeval z M.charpoly = 0 → Real.pi * μ / 2 < |z.arg| := Iff.rfl
+
 private lemma charpoly_aeval_eq_zero_iff_eigenvector (M : Matrix ι ι ℝ) (z : ℂ) :
     aeval z M.charpoly = 0 ↔ ∃ v : ι → ℂ, v ≠ 0 ∧ (M.map (algebraMap ℝ ℂ)) *ᵥ v = z • v := by
   rw [show aeval z M.charpoly = (M.map (algebraMap ℝ ℂ)).charpoly.eval z by
@@ -661,22 +686,26 @@ private lemma charpoly_aeval_eq_zero_iff_eigenvector (M : Matrix ι ι ℝ) (z :
     Matrix.eval_charpoly, ← Matrix.exists_mulVec_eq_zero_iff]
   exact exists_congr fun _ ↦ and_congr_right fun _ ↦ by
     simp [Matrix.sub_mulVec, Matrix.scalar_apply, sub_eq_zero, eq_comm]
+
 /-- Complex eigenvector characterization of `Matrix.IsMatignonStable`. -/
 theorem isMatignonStable_iff_forall_eigenvector (μ : ℝ) (M : Matrix ι ι ℝ) :
     M.IsMatignonStable μ ↔ ∀ (z : ℂ) (v : ι → ℂ), v ≠ 0 → (M.map (algebraMap ℝ ℂ)) *ᵥ v = z • v →
       Real.pi * μ / 2 < |z.arg| := by
   rw [isMatignonStable_iff]
   simp_rw [charpoly_aeval_eq_zero_iff_eigenvector, forall_exists_index, and_imp]
+
 /-- At classical order $\mu = 1$, Matignon stability coincides with Hurwitz stability. -/
 theorem isMatignonStable_one_iff_isHurwitzStable (M : Matrix ι ι ℝ) :
     M.IsMatignonStable 1 ↔ M.IsHurwitzStable := by
   rw [isMatignonStable_iff, Matrix.isHurwitzStable_iff]
   exact forall_congr' fun _ ↦ imp_congr_right fun _ ↦ by
     rw [mul_one, ← not_le, Complex.abs_arg_le_pi_div_two_iff, not_le]
+
 /-- Monotonicity of `Matrix.IsMatignonStable` in the fractional order ($\mu_1 \le \mu_2$). -/
 theorem IsMatignonStable.mono_order {μ₁ μ₂ : ℝ} {M : Matrix ι ι ℝ} (hμ : μ₁ ≤ μ₂)
     (hM : M.IsMatignonStable μ₂) : M.IsMatignonStable μ₁ :=
   fun z hz ↦ (by nlinarith [Real.pi_pos] : Real.pi * μ₁ / 2 ≤ Real.pi * μ₂ / 2).trans_lt (hM z hz)
+
 /-- Every Hurwitz-stable real matrix is Matignon stable for all fractional orders $\mu \le 1$. -/
 theorem IsHurwitzStable.isMatignonStable {μ : ℝ} {M : Matrix ι ι ℝ} (hμ : μ ≤ 1)
     (hM : M.IsHurwitzStable) : M.IsMatignonStable μ :=
@@ -702,14 +731,17 @@ end DiagonalAndMatignonDefs
 section MatignonResolventProof
 private noncomputable def mlKernel (μ : ℝ) (lam : ℂ) (v : ℝ) : ℂ :=
   ((v ^ (μ - 1) : ℝ) : ℂ) * Complex.mittagLeffler (μ : ℂ) (μ : ℂ) (lam * ((v ^ μ : ℝ) : ℂ))
+
 private lemma continuous_mlFactor {μ : ℝ} (hμ : 0 < μ) (lam : ℂ) :
     Continuous fun v : ℝ ↦ Complex.mittagLeffler (μ : ℂ) (μ : ℂ) (lam * ((v ^ μ : ℝ) : ℂ)) :=
   (Complex.differentiable_mittagLeffler (α := (μ : ℂ)) (by simpa using hμ) (μ : ℂ)).continuous.comp
     (continuous_const.mul (Complex.continuous_ofReal.comp
       (continuous_id.rpow_const fun _ ↦ Or.inr hμ.le)))
+
 private lemma measurable_mlKernel {μ : ℝ} (hμ : 0 < μ) (lam : ℂ) : Measurable (mlKernel μ lam) :=
   (Complex.measurable_ofReal.comp (measurable_id.pow_const (μ - 1))).mul
     (continuous_mlFactor hμ lam).measurable
+
 private lemma exists_bound_mlKernel {μ : ℝ} (hμ : 0 < μ) (lam : ℂ) {L : ℝ} (hL : 0 ≤ L) :
     ∃ C ≥ 0, ∀ v ∈ Icc (0 : ℝ) L, ‖mlKernel μ lam v‖ ≤ C * v ^ (μ - 1) := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
@@ -718,11 +750,13 @@ private lemma exists_bound_mlKernel {μ : ℝ} (hμ : 0 < μ) (lam : ℂ) {L : �
   dsimp only [mlKernel]
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.rpow_nonneg hv.1 _), mul_comm]
   exact mul_le_mul_of_nonneg_right (hC v hv) (Real.rpow_nonneg hv.1 _)
+
 private lemma continuousOn_Ici_of_forall_Icc {X : Type*} [TopologicalSpace X] {a : ℝ} {f : ℝ → X}
     (h : ∀ b > a, ContinuousOn f (Icc a b)) : ContinuousOn f (Ici a) := fun t ht ↦
   (h (t + 1) (by linarith [mem_Ici.mp ht]) t ⟨ht, by linarith⟩).mono_of_mem_nhdsWithin
     (mem_nhdsWithin_iff_exists_mem_nhds_inter.mpr
       ⟨Iio (t + 1), Iio_mem_nhds (by linarith), fun _ ⟨hx1, hx2⟩ ↦ ⟨hx2, hx1.le⟩⟩)
+
 private lemma continuousOn_riemannLiouvilleIntegral_Ici {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {μ a : ℝ} (hμ : 0 < μ) {f : ℝ → E} (hf : ContinuousOn f (Ici a)) :
     ContinuousOn (riemannLiouvilleIntegral μ a f) (Ici a) :=
@@ -816,6 +850,7 @@ private lemma exists_norm_mittagLeffler_mul_rpow_le {μ : ℝ} (hμ0 : 0 < μ) (
 
 private lemma rpow_two_mul_neg (β : ℝ) : (2 : ℝ) ^ β * 2 ^ (-β) = 1 := by
   rw [← Real.rpow_add zero_lt_two, add_neg_cancel, Real.rpow_zero]
+
 private lemma inv_one_add_mul_rpow_le {μ β c u : ℝ} (hβ0 : 0 < β) (hβμ : β < μ)
     (hc : 0 < c) (hu : 0 ≤ u) :
     1 / (1 + c * u ^ μ) ≤ (2 ^ β * (1 + c⁻¹)) * (1 + u) ^ (-β) := by
@@ -847,6 +882,7 @@ private lemma inv_one_add_mul_rpow_le {μ β c u : ℝ} (hβ0 : 0 < β) (hβμ :
           field_simp [hc.ne', h2β.ne', (Real.rpow_pos_of_pos (by positivity : 0 < 1 + u) β).ne']
       _ ≤ (2 ^ β * (1 + c⁻¹)) * (1 + u) ^ (-β) :=
           mul_le_mul_of_nonneg_right (by nlinarith) (Real.rpow_pos_of_pos (by positivity) _).le
+
 private lemma rpow_div_one_add_mul_rpow_le {μ δ c v : ℝ} (hδ0 : 0 < δ) (hδμ : δ < μ)
     (hc : 0 < c) (hv : 0 < v) :
     v ^ (μ - 1) / (1 + c * v ^ μ) ≤ (1 + c⁻¹) * v ^ (δ - 1) := by
@@ -863,12 +899,14 @@ private lemma rpow_div_one_add_mul_rpow_le {μ δ c v : ℝ} (hδ0 : 0 < δ) (h�
       _ ≤ c⁻¹ * v ^ (δ - 1) := mul_le_mul_of_nonneg_left
           (Real.rpow_le_rpow_of_exponent_le hv1.le (by linarith)) (inv_pos.mpr hc).le
       _ ≤ (1 + c⁻¹) * v ^ (δ - 1) := by nlinarith [Real.rpow_pos_of_pos hv (δ - 1)]
+
 private lemma ofReal_smul_pi_complex {ι : Type*} (c : ℝ) (v : ι → ℂ) : (c : ℂ) • v = c • v :=
   funext fun _ ↦ Complex.real_smul
 section FintypeResolvent
 variable {ι : Type*} [Fintype ι]
 private noncomputable def mlResolvent (μ a : ℝ) (lam : ℂ) (f : ℝ → ι → ℂ) (t : ℝ) : ι → ℂ :=
   ∫ s in Ioo a t, mlKernel μ lam (t - s) • f s
+
 private noncomputable def mlShift (μ a : ℝ) (lam : ℂ) (f : ℝ → ι → ℂ) (t : ℝ) : ι → ℂ :=
   f t + lam • mlResolvent μ a lam f t
 
@@ -1002,6 +1040,7 @@ private lemma mlShift_riemannLiouvilleIntegral {μ a t : ℝ} (hμ : 0 < μ) (la
       integral_sub (integrableOn_mlKernel_smul hμ lam hf_at)
         (hf_at.riemannLiouvilleIntegrable hμ), mlResolvent, riemannLiouvilleIntegral_def]
   dsimp only [mlShift]; rw [hlhs, hrhs, add_sub_cancel]
+
 private lemma mlShift_add {μ a t : ℝ} (hμ : 0 < μ) (lam : ℂ) {f g : ℝ → ι → ℂ}
     (hf : ContinuousOn f (Ici a)) (hg : ContinuousOn g (Ici a)) :
     mlShift μ a lam (fun s ↦ f s + g s) t = mlShift μ a lam f t + mlShift μ a lam g t := by
@@ -1011,17 +1050,20 @@ private lemma mlShift_add {μ a t : ℝ} (hμ : 0 < μ) (lam : ℂ) {f g : ℝ �
     exact integral_add (integrableOn_mlKernel_smul hμ lam (hf.mono Icc_subset_Ici_self))
       (integrableOn_mlKernel_smul hμ lam (hg.mono Icc_subset_Ici_self))
   dsimp only [mlShift]; rw [hres, smul_add]; abel
+
 private lemma mlShift_smul {μ a t : ℝ} (lam c : ℂ) (f : ℝ → ι → ℂ) :
     mlShift μ a lam (fun s ↦ c • f s) t = c • mlShift μ a lam f t := by
   have hres : mlResolvent μ a lam (fun s ↦ c • f s) t = c • mlResolvent μ a lam f t := by
     dsimp only [mlResolvent]; rw [← integral_smul]
     exact setIntegral_congr_fun measurableSet_Ioo fun _ _ ↦ smul_comm _ c _
   dsimp only [mlShift]; rw [hres, smul_add, smul_comm lam c]
+
 private lemma mlShift_congr_Ici {μ a t : ℝ} (lam : ℂ) {f g : ℝ → ι → ℂ}
     (hfg : EqOn f g (Ici a)) (hat : a ≤ t) :
     mlShift μ a lam f t = mlShift μ a lam g t := by
   dsimp only [mlShift, mlResolvent]; rw [hfg hat]; congr 2
   exact setIntegral_congr_fun measurableSet_Ioo fun s hs ↦ by rw [hfg (mem_Ici.mpr hs.1.le)]
+
 private lemma mlShift_sub_riemannLiouvilleIntegral {μ a t : ℝ} (hμ : 0 < μ) (lam : ℂ)
     {f : ℝ → ι → ℂ} (hf : ContinuousOn f (Ici a)) (hat : a ≤ t) :
     mlShift μ a lam (fun s ↦ f s - lam • riemannLiouvilleIntegral μ a f s) t = f t := by
@@ -1032,6 +1074,7 @@ private lemma mlShift_sub_riemannLiouvilleIntegral {μ a t : ℝ} (hμ : 0 < μ)
         ext s; rw [neg_smul, sub_eq_add_neg],
     mlShift_add hμ lam hf hJ, mlShift_smul, mlShift_riemannLiouvilleIntegral hμ lam hf hat]
   dsimp only [mlShift]; rw [neg_smul, add_neg_cancel_right]
+
 private lemma mlShift_const {μ a t : ℝ} (hμ : 0 < μ) (lam : ℂ) (v : ι → ℂ) (hat : a ≤ t) :
     mlShift μ a lam (fun _ ↦ v) t =
       Complex.mittagLefflerOne (μ : ℂ) (lam * (((t - a) ^ μ : ℝ) : ℂ)) • v := by
@@ -1047,6 +1090,7 @@ private lemma mlShift_const {μ a t : ℝ} (hμ : 0 < μ) (lam : ℂ) (v : ι �
   rw [integral_smul_const, smul_smul, heval, Complex.ofReal_add, Complex.ofReal_one, ← mul_assoc,
     ← hrec]
   nth_rw 1 [← one_smul ℂ v]; rw [← add_smul, add_sub_cancel]
+
 private lemma mlResolvent_one_step {μ a t : ℝ} (hμ : 0 < μ) (L : (ι → ℂ) →L[ℂ] (ι → ℂ)) (lam : ℂ)
     {w : ℝ → ι → ℂ} (hw : ContinuousOn w (Ici a)) (hat : a ≤ t) :
     w t = mlShift μ a lam (fun s ↦ w s - L (riemannLiouvilleIntegral μ a w s)) t +
@@ -1081,15 +1125,19 @@ private lemma mlResolvent_one_step {μ a t : ℝ} (hμ : 0 < μ) (L : (ι → �
     _ = mlShift μ a lam (fun s ↦ g₁ s + g₂ s) t := (mlShift_congr_Ici lam hsum_eq hat).symm
     _ = mlShift μ a lam g₁ t + mlShift μ a lam g₂ t := mlShift_add hμ lam hg₁_cont hg₂_cont
     _ = _ := by rw [mlShift_riemannLiouvilleIntegral hμ lam hh_cont hat]
+
 private def IsRpowDecaying (μ a : ℝ) (w : ℝ → ι → ℂ) : Prop :=
   ContinuousOn w (Ici a) ∧ ∀ β ∈ Ioo 0 μ, ∃ C > 0, ∀ t ≥ a, ‖w t‖ ≤ C * (1 + (t - a)) ^ (-β)
+
 private lemma isRpowDecaying_congr {μ a : ℝ} {w₁ w₂ : ℝ → ι → ℂ}
     (hw₁ : IsRpowDecaying μ a w₁) (heq : EqOn w₁ w₂ (Ici a)) : IsRpowDecaying μ a w₂ :=
   ⟨hw₁.1.congr heq.symm, fun β hβ ↦ let ⟨C, hC, hbd⟩ := hw₁.2 β hβ
     ⟨C, hC, fun t ht ↦ by rw [← heq ht]; exact hbd t ht⟩⟩
+
 private lemma isRpowDecaying_zero (μ a : ℝ) : IsRpowDecaying μ a (0 : ℝ → ι → ℂ) :=
   ⟨continuousOn_const, fun β _ ↦ ⟨1, zero_lt_one, fun t ht ↦ by
     simp only [Pi.zero_apply, norm_zero, one_mul]; exact Real.rpow_nonneg (by linarith) (-β)⟩⟩
+
 private lemma IsRpowDecaying.add {μ a : ℝ} {w₁ w₂ : ℝ → ι → ℂ}
     (h₁ : IsRpowDecaying μ a w₁) (h₂ : IsRpowDecaying μ a w₂) :
     IsRpowDecaying μ a (fun t ↦ w₁ t + w₂ t) :=

@@ -79,25 +79,33 @@ namespace CartanH1
 
 /-- Zero differentiable Cartan `q`-cochain (`\label{def:br-chi-h1}`). -/
 scoped instance : Zero (CartanH1 q ρ) := ⟨⟨0, fun _ ↦ isDiffVec_zero ρ⟩⟩
+
 /-- Addition of differentiable Cartan `q`-cochains (`\label{def:br-chi-h1}`). -/
 scoped instance : Add (CartanH1 q ρ) :=
   ⟨fun α β ↦ ⟨α.val + β.val, fun v ↦ isDiffVec_add (α.isDiff v) (β.isDiff v)⟩⟩
+
 /-- Negation of a differentiable Cartan `q`-cochain (`\label{def:br-chi-h1}`). -/
 scoped instance : Neg (CartanH1 q ρ) :=
   ⟨fun α ↦ ⟨-α.val, fun v ↦ by simpa [neg_one_smul] using isDiffVec_smul (-1 : ℝ) (α.isDiff v)⟩⟩
+
 /-- Subtraction of differentiable Cartan `q`-cochains (`\label{def:br-chi-h1}`). -/
 scoped instance : Sub (CartanH1 q ρ) :=
   ⟨fun α β ↦ ⟨α.val - β.val, fun v ↦ by
     simpa [sub_eq_add_neg, neg_one_smul] using
       isDiffVec_add (α.isDiff v) (isDiffVec_smul (-1 : ℝ) (β.isDiff v))⟩⟩
+
 /-- Real scalar multiplication on differentiable Cartan `q`-cochains (`\label{def:br-chi-h1}`). -/
 scoped instance : SMul ℝ (CartanH1 q ρ) :=
   ⟨fun c α ↦ ⟨c • α.val, fun v ↦ isDiffVec_smul c (α.isDiff v)⟩⟩
 
 @[simp] theorem val_zero : (0 : CartanH1 q ρ).val = 0 := rfl
+
 @[simp] theorem val_add (α β : CartanH1 q ρ) : (α + β).val = α.val + β.val := rfl
+
 @[simp] theorem val_sub (α β : CartanH1 q ρ) : (α - β).val = α.val - β.val := rfl
+
 @[simp] theorem val_neg (α : CartanH1 q ρ) : (-α).val = -α.val := rfl
+
 @[simp] theorem val_smul (c : ℝ) (α : CartanH1 q ρ) : (c • α).val = c • α.val := rfl
 
 /-- Additive commutative group structure on `CartanH1 q ρ` (`\label{def:br-chi-h1}`). -/

@@ -373,10 +373,13 @@ end BivariateSmoothing
 section ProductBerman
 
 private def bcStep (ε x : ℝ) : ℝ := gaussianQ (x / ε)
+
 private def bcStepDeriv (ε x : ℝ) : ℝ := -(ε⁻¹ * gaussianPDFReal 0 1 (x / ε))
+
 private def bcStepDeriv₂ (ε x : ℝ) : ℝ := (x / ε ^ 3) * gaussianPDFReal 0 1 (x / ε)
 
 private lemma bcStep_nonneg (ε x : ℝ) : 0 ≤ bcStep ε x := (gaussianQ_pos (x / ε)).le
+
 private lemma bcStep_le_one (ε x : ℝ) : bcStep ε x ≤ 1 := (gaussianQ_lt_one (x / ε)).le
 
 private lemma abs_bcStepDeriv_le {ε : ℝ} (hε : 0 < ε) (x : ℝ) :

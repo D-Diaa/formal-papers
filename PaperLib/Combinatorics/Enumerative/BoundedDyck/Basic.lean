@@ -53,6 +53,7 @@ namespace PaperLib.DyckWord
 /-! ### Prefix height structural lemmas -/
 
 private theorem toList_add_eq (d₁ d₂ : DyckWord) : (d₁ + d₂).toList = d₁.toList ++ d₂.toList := rfl
+
 private theorem toList_nest_eq (d : DyckWord) : d.nest.toList = [U] ++ d.toList ++ [D] := rfl
 
 private theorem height_succ_of_getElem_eq_U (d : DyckWord) {k : ℕ} (hk : k < d.toList.length)
@@ -443,6 +444,7 @@ private def midSteps (xs : List Bool) : List DyckStep :=
   xs.flatMap fun b ↦ if b then [D, U] else [U, D]
 
 private theorem midSteps_nil : midSteps [] = [] := rfl
+
 private theorem midSteps_cons (b : Bool) (xs : List Bool) :
     midSteps (b :: xs) = (if b then [D, U] else [U, D]) ++ midSteps xs := rfl
 

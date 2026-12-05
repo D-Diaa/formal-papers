@@ -4,26 +4,26 @@ public import PaperLib.NumberTheory.ExponentialSum.WeylDifferencing
 public import Mathlib.Algebra.Polynomial.Basic
 
 /-!
-# Bilinear Rectangle Polynomial Exponential Sum Bound
+# Bilinear Energy and Forward Differences for Polynomial Exponential Sums
 
-Provides the zero-$N^\varepsilon$-loss bilinear polynomial exponential sum bound
-`exists_bilinear_rect_poly_bound` for Type II Vaughan sums over rectangles
-`Ico M₁ (M₁ + M₀) × Ico L₁ (L₁ + L₀)` with arbitrary complex weights `a, b : ℕ → ℂ` and any
-real polynomial `P : ℝ[X]` of degree at most `d` (`2 ≤ d`).
+Provides forward-difference identities for polynomials `y ↦ P(m * y)` and iterated 2D Weyl
+differencing bounds for the 2D bilinear exponential-sum energy
+`E(I, J, F) = ∑ m₁, m₂ ∈ I, ‖∑ r ∈ J, e(F(m₁, r) - F(m₂, r))‖ ^ 2`.
 
-## Proof outline
-1. **Cauchy--Schwarz reduction**: bounds `‖T‖ ^ 4 ≤ ‖a‖₂⁴ ‖b‖₂⁴ · E(I, J, P(mr))` where
-   `E(I, J, F) = ∑ m₁, m₂ ∈ I, ‖∑ r ∈ J, e(F(m₁, r) - F(m₂, r))‖ ^ 2`.
-2. **Iterated 2D Weyl differencing in `r`**: iterates the single-step energy inequality
-   `E(I, J, F) ^ 2 ≤ 2 L₀ M₀² ∑ h, E(I, J(h), Δ_h F)` `d - 2` times and performs one final exact
-   swap to obtain `d - 1` differences in `r`.
-3. **Exact `(d - 1)`-th forward difference of `x ^ d`**: computes
-   `2 * Δ_{h₁,...,h_{d-1}} (r ^ d) = d! (∏ h_j) (2r + ∑ h_j)`, where `2r + ∑ h_j ∈ [2 L₁, 2 L₂)`.
-4. **1D Weyl differencing in `m` and divisor-moment Cauchy--Schwarz**: applies
-   `CircleMethod.norm_sum_stdExp_pow_two_pow_le_folded` in `m`, groups frequencies by
-   `u = d! (d!/2) (∏ k_i) (∏ |h_j|) (2r + ∑ h_j)` with fiber size at most `2^(d-1) τ(u)^(2d-2)`,
-   and applies Cauchy--Schwarz with `sum_Icc_card_divisors_pow_le` and
-   `Real.sum_Icc_linearExpBound_le`.
+## Main results
+- `MeasureTheory.WeylPrimeArcs.poly_fwdDiff_mul_eq`: for `2 ≤ d` and `P.natDegree ≤ d`, the
+  `(d - 1)`-th forward difference of `y ↦ P(m * y)` equals `Q.eval m` for a polynomial `Q` of
+  degree at most `d` with degree-`d` coefficient
+  `(d!/2) * (∏ h_i) * (2r + ∑ h_i) * P.coeff d`.
+- `MeasureTheory.WeylPrimeArcs.mem_weylInterval_bounds`: any `x ∈ CircleMethod.weylInterval a b h`
+  satisfies `a ≤ x < b` and `a ≤ x + ∑ h_i < b`.
+- `MeasureTheory.WeylPrimeArcs.pow_two_pow_sum_le_local`: dyadic Hölder inequality
+  `(∑ g_i)^(2^m) ≤ (#s)^(2^m - 1) ∑ g_i^(2^m)`.
+- `MeasureTheory.WeylPrimeArcs.card_pi_sdiff_Ioo_le`: bounds the number of tuples in `(-N, N)^r`
+  having at least one zero entry by `r * (2N)^(r - 1)`.
+- `MeasureTheory.WeylPrimeArcs.energy2D_to_m_sum`: iterates 2D Weyl differencing in `r` `d - 2`
+  times and performs one final exact swap to bound the `2^(d - 2)`-th power of the 2D energy by
+  a sum of `m`-exponential sums with `d - 1` forward differences in `r`.
 -/
 
 @[expose] public section

@@ -13,13 +13,33 @@ import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Stalk
 
 /-!
-# Exact Component Evaluation of `valSnapperSheaf` on Top Special-Fiber Points
+# Helper Lemmas for Component Bounds of `valSnapperSheaf`
 
-Proves the composition-series lower bound and hence the exact evaluation formula
-`valSnapperSheaf K 𝒳 d 𝒬_ξ ht_ξ ℒs = (-Real.log ‖π‖) * mult(ξ) * specialFiberPtSnapper K 𝒳 hξ d ℒs`
-for each top special-fiber point `ξ ∈ topSpecialFiberPoints K X 𝒳 h𝒳`, first on very-ample
-diagonals `(fun _ ↦ ℋ)` via `fwdDiff` asymptotics and then on all tuples `ℒs` via
-`ValLocalization.symmetric_multilinear_eq_of_eq_on_veryAmple_diag`.
+Provides algebraic and sheaf-theoretic helper lemmas used to bound valuation-ring lengths on
+components of the special fiber of a proper flat model.
+
+## Main results
+
+- `AlgebraicGeometry.ValComponentBound.valLength_le_of_inj`: monotonicity of `valLength` under
+  injective `K°`-linear maps.
+- `AlgebraicGeometry.ValComponentBound.injective_quotPi_of_stalk_linearIndependent`: criterion for
+  injecting `(K° ⧸ π K°)^N` into a `π`-torsion module from residue-field linear independence.
+- `AlgebraicGeometry.ValComponentBound.compositionSeries_linearIndependent`: constructs a linearly
+  independent family in a local `κ`-algebra from a composition series and residue-field data.
+- `AlgebraicGeometry.ValComponentBound.valLength_quotPi`,
+  `AlgebraicGeometry.ValComponentBound.valChi_eq_valLength_sections_of_higher_vanishing`,
+  `AlgebraicGeometry.ValComponentBound.fwdDiff_eulerCharThrough_eq_snapperIntersection`:
+  valuation-length, Euler-characteristic, and `fwdDiff` identities.
+- `AlgebraicGeometry.ValComponentBound.exists_specialFiber_lift_of_mem_topSpecialFiberPoints`,
+  `AlgebraicGeometry.ValComponentBound.injective_stalk_algebraMap_model`: stalk properties of
+  proper flat models at top special-fiber points.
+- `AlgebraicGeometry.ValComponentBound.stalk_invertible_coord_equiv`,
+  `AlgebraicGeometry.ValComponentBound.stalk_mult_compat`,
+  `AlgebraicGeometry.ValComponentBound.stalk_pullback_compat`,
+  `AlgebraicGeometry.ValComponentBound.stalk_tensorPowLeftSection_compat`: stalk trivialization
+  compatibility lemmas for invertible sheaves.
+- `AlgebraicGeometry.ValComponentBound.stalkMapLinear_tensor_surjective`: tensoring two
+  stalk-surjective morphisms of `Y.Modules` remains stalk-surjective.
 -/
 
 public section

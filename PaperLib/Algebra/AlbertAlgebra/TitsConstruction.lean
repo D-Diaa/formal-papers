@@ -69,64 +69,87 @@ variable {R : Type*} [CommRing R] {μ : Rˣ}
 
 /-- Zero triple `⟨0, 0, 0⟩` in `TitsFirstConstruction R μ`. -/
 instance instZero : Zero (TitsFirstConstruction R μ) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Basepoint `1 = ⟨1, 0, 0⟩` in `TitsFirstConstruction R μ`. -/
 instance instOne : One (TitsFirstConstruction R μ) := ⟨⟨1, 0, 0⟩⟩
+
 /-- Default element `0` of `TitsFirstConstruction R μ`. -/
 instance instInhabited : Inhabited (TitsFirstConstruction R μ) := ⟨0⟩
+
 /-- Componentwise addition on `TitsFirstConstruction R μ`. -/
 instance instAdd : Add (TitsFirstConstruction R μ) :=
   ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd, u.trd + v.trd⟩⟩
+
 /-- Componentwise negation on `TitsFirstConstruction R μ`. -/
 instance instNeg : Neg (TitsFirstConstruction R μ) := ⟨fun u ↦ ⟨-u.fst, -u.snd, -u.trd⟩⟩
+
 /-- Componentwise subtraction on `TitsFirstConstruction R μ`. -/
 instance instSub : Sub (TitsFirstConstruction R μ) :=
   ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd, u.trd - v.trd⟩⟩
+
 /-- Componentwise scalar multiplication on `TitsFirstConstruction R μ`. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (TitsFirstConstruction R μ) :=
   ⟨fun r u ↦ ⟨r • u.fst, r • u.snd, r • u.trd⟩⟩
 
 /-- Zero-grade component of `0 : TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem zero_fst : (0 : TitsFirstConstruction R μ).fst = 0 := by rfl
+
 /-- First-grade component of `0 : TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem zero_snd : (0 : TitsFirstConstruction R μ).snd = 0 := by rfl
+
 /-- Second-grade component of `0 : TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem zero_trd : (0 : TitsFirstConstruction R μ).trd = 0 := by rfl
+
 /-- Zero-grade component of `1 : TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem one_fst : (1 : TitsFirstConstruction R μ).fst = 1 := by rfl
+
 /-- First-grade component of `1 : TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem one_snd : (1 : TitsFirstConstruction R μ).snd = 0 := by rfl
+
 /-- Second-grade component of `1 : TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem one_trd : (1 : TitsFirstConstruction R μ).trd = 0 := by rfl
+
 /-- Zero-grade component of a sum `u + v` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem add_fst (u v : TitsFirstConstruction R μ) :
     (u + v).fst = u.fst + v.fst := by rfl
+
 /-- First-grade component of a sum `u + v` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem add_snd (u v : TitsFirstConstruction R μ) :
     (u + v).snd = u.snd + v.snd := by rfl
+
 /-- Second-grade component of a sum `u + v` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem add_trd (u v : TitsFirstConstruction R μ) :
     (u + v).trd = u.trd + v.trd := by rfl
+
 /-- Zero-grade component of a negation `-u` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem neg_fst (u : TitsFirstConstruction R μ) : (-u).fst = -u.fst := by rfl
+
 /-- First-grade component of a negation `-u` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem neg_snd (u : TitsFirstConstruction R μ) : (-u).snd = -u.snd := by rfl
+
 /-- Second-grade component of a negation `-u` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem neg_trd (u : TitsFirstConstruction R μ) : (-u).trd = -u.trd := by rfl
+
 /-- Zero-grade component of a difference `u - v` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem sub_fst (u v : TitsFirstConstruction R μ) :
     (u - v).fst = u.fst - v.fst := by rfl
+
 /-- First-grade component of a difference `u - v` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem sub_snd (u v : TitsFirstConstruction R μ) :
     (u - v).snd = u.snd - v.snd := by rfl
+
 /-- Second-grade component of a difference `u - v` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem sub_trd (u v : TitsFirstConstruction R μ) :
     (u - v).trd = u.trd - v.trd := by rfl
+
 /-- Zero-grade component of a scalar multiple `r • u` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem smul_fst {S : Type*} [SMul S R] (r : S) (u : TitsFirstConstruction R μ) :
     (r • u).fst = r • u.fst := by rfl
+
 /-- First-grade component of a scalar multiple `r • u` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem smul_snd {S : Type*} [SMul S R] (r : S) (u : TitsFirstConstruction R μ) :
     (r • u).snd = r • u.snd := by rfl
+
 /-- Second-grade component of a scalar multiple `r • u` in `TitsFirstConstruction R μ`. -/
 @[simp, grind =] theorem smul_trd {S : Type*} [SMul S R] (r : S) (u : TitsFirstConstruction R μ) :
     (r • u).trd = r • u.trd := by rfl
@@ -144,9 +167,11 @@ variable (R μ) in
 theorem addEquivProd_def : addEquivProd R μ =
     { toFun := fun u ↦ (u.fst, u.snd, u.trd), invFun := fun p ↦ ⟨p.1, p.2.1, p.2.2⟩
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_add' := fun _ _ ↦ rfl } := by rfl
+
 /-- Forward evaluation of `addEquivProd R μ`. -/
 @[simp, grind =] theorem addEquivProd_apply (u : TitsFirstConstruction R μ) :
     addEquivProd R μ u = (u.fst, u.snd, u.trd) := by rfl
+
 /-- Inverse evaluation of `addEquivProd R μ`. -/
 @[simp, grind =] theorem addEquivProd_symm_apply
     (p : Matrix (Fin 3) (Fin 3) R × Matrix (Fin 3) (Fin 3) R × Matrix (Fin 3) (Fin 3) R) :
@@ -155,9 +180,11 @@ theorem addEquivProd_def : addEquivProd R μ =
 /-- Abelian group structure on `TitsFirstConstruction R μ`. -/
 instance instAddCommGroup : AddCommGroup (TitsFirstConstruction R μ) := by
   apply (addEquivProd R μ).injective.addCommGroup <;> intros <;> simp
+
 /-- Additive group with `1` structure on `TitsFirstConstruction R μ`. -/
 instance instAddCommGroupWithOne : AddCommGroupWithOne (TitsFirstConstruction R μ) :=
   { (inferInstance : AddCommGroup (TitsFirstConstruction R μ)) with one := 1 }
+
 /-- Module action of any semiring `S` acting `R`-linearly on `R`. -/
 instance instModule {S : Type*} [Semiring S] [Module S R] :
     Module S (TitsFirstConstruction R μ) :=
@@ -174,9 +201,11 @@ variable (R μ) in
 /-- Definitional unfolding of `linearEquivProd`. -/
 theorem linearEquivProd_def :
     linearEquivProd R μ = (addEquivProd R μ).toLinearEquiv (fun _ _ ↦ by rfl) := by rfl
+
 /-- Forward evaluation of `linearEquivProd R μ`. -/
 @[simp, grind =] theorem linearEquivProd_apply (u : TitsFirstConstruction R μ) :
     linearEquivProd R μ u = (u.fst, u.snd, u.trd) := by rfl
+
 /-- Inverse evaluation of `linearEquivProd R μ`. -/
 @[simp, grind =] theorem linearEquivProd_symm_apply
     (p : Matrix (Fin 3) (Fin 3) R × Matrix (Fin 3) (Fin 3) R × Matrix (Fin 3) (Fin 3) R) :
@@ -185,9 +214,11 @@ theorem linearEquivProd_def :
 /-- `TitsFirstConstruction R μ` is a free `R`-module. -/
 instance instModuleFree : Module.Free R (TitsFirstConstruction R μ) :=
   Module.Free.of_equiv (linearEquivProd R μ).symm
+
 /-- `TitsFirstConstruction R μ` is a finitely generated `R`-module. -/
 instance instModuleFinite : Module.Finite R (TitsFirstConstruction R μ) :=
   Module.Finite.equiv (linearEquivProd R μ).symm
+
 /-- Over any nontrivial commutative ring `R`, `TitsFirstConstruction R μ` is nontrivial. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (TitsFirstConstruction R μ) :=
   ⟨⟨1, 0, fun h ↦ one_ne_zero <| by
@@ -211,6 +242,7 @@ def titsNorm (u : TitsFirstConstruction R μ) : R :=
 theorem titsNorm_def (u : TitsFirstConstruction R μ) :
     u.titsNorm = u.fst.det + (μ : R) * u.snd.det + (↑μ⁻¹ : R) * u.trd.det -
       (u.fst * u.snd * u.trd).trace := by rfl
+
 /-- Evaluation of `titsNorm` on a triple `⟨a₀, a₁, a₂⟩`. -/
 @[simp, grind =] theorem titsNorm_mk (a₀ a₁ a₂ : Matrix (Fin 3) (Fin 3) R) :
     (⟨a₀, a₁, a₂⟩ : TitsFirstConstruction R μ).titsNorm =
@@ -227,12 +259,15 @@ theorem titsAdjoint_def (u : TitsFirstConstruction R μ) :
     u.titsAdjoint = ⟨u.fst.adjugate - u.snd * u.trd,
       (↑μ⁻¹ : R) • u.trd.adjugate - u.fst * u.snd,
       (μ : R) • u.snd.adjugate - u.trd * u.fst⟩ := by rfl
+
 /-- Zero-grade component of `u.titsAdjoint`. -/
 @[simp, grind =] theorem titsAdjoint_fst (u : TitsFirstConstruction R μ) :
     u.titsAdjoint.fst = u.fst.adjugate - u.snd * u.trd := by rfl
+
 /-- First-grade component of `u.titsAdjoint`. -/
 @[simp, grind =] theorem titsAdjoint_snd (u : TitsFirstConstruction R μ) :
     u.titsAdjoint.snd = (↑μ⁻¹ : R) • u.trd.adjugate - u.fst * u.snd := by rfl
+
 /-- Second-grade component of `u.titsAdjoint`. -/
 @[simp, grind =] theorem titsAdjoint_trd (u : TitsFirstConstruction R μ) :
     u.titsAdjoint.trd = (μ : R) • u.snd.adjugate - u.trd * u.fst := by rfl
@@ -263,6 +298,7 @@ theorem titsTraceForm_def : titsTraceForm R μ =
       (fun r u v ↦ by
         simp only [smul_fst, smul_snd, smul_trd, Matrix.mul_smul, ← smul_add, Matrix.trace_smul,
           smul_eq_mul]; ring) := by rfl
+
 /-- Evaluation formula for `titsTraceForm R μ u v`. -/
 @[simp, grind =] theorem titsTraceForm_apply (u v : TitsFirstConstruction R μ) :
     titsTraceForm R μ u v = (u.fst * v.fst).trace + (u.snd * v.trd + u.trd * v.snd).trace := by rfl
@@ -275,29 +311,37 @@ def map {S : Type*} [CommRing S] (φ : R →+* S) (u : TitsFirstConstruction R �
 /-- Definitional unfolding of `TitsFirstConstruction.map`. -/
 theorem map_def {S : Type*} [CommRing S] (φ : R →+* S) (u : TitsFirstConstruction R μ) :
     u.map φ = ⟨φ.mapMatrix u.fst, φ.mapMatrix u.snd, φ.mapMatrix u.trd⟩ := by rfl
+
 /-- Zero-grade component of `u.map φ`. -/
 @[simp, grind =] theorem map_fst {S : Type*} [CommRing S] (φ : R →+* S)
     (u : TitsFirstConstruction R μ) : (u.map φ).fst = φ.mapMatrix u.fst := by rfl
+
 /-- First-grade component of `u.map φ`. -/
 @[simp, grind =] theorem map_snd {S : Type*} [CommRing S] (φ : R →+* S)
     (u : TitsFirstConstruction R μ) : (u.map φ).snd = φ.mapMatrix u.snd := by rfl
+
 /-- Second-grade component of `u.map φ`. -/
 @[simp, grind =] theorem map_trd {S : Type*} [CommRing S] (φ : R →+* S)
     (u : TitsFirstConstruction R μ) : (u.map φ).trd = φ.mapMatrix u.trd := by rfl
+
 /-- Base change `TitsFirstConstruction.map φ` preserves `0`. -/
 @[simp, grind =] theorem map_zero {S : Type*} [CommRing S] (φ : R →+* S) :
     (0 : TitsFirstConstruction R μ).map φ = 0 := by ext i j <;> simp
+
 /-- Base change `TitsFirstConstruction.map φ` preserves `1`. -/
 @[simp, grind =] theorem map_one {S : Type*} [CommRing S] (φ : R →+* S) :
     (1 : TitsFirstConstruction R μ).map φ = 1 := by
   ext : 1 <;> [exact RingHom.map_one φ.mapMatrix; exact RingHom.map_zero φ.mapMatrix;
     exact RingHom.map_zero φ.mapMatrix]
+
 /-- Base change `TitsFirstConstruction.map φ` preserves addition. -/
 @[simp, grind =] theorem map_add {S : Type*} [CommRing S] (φ : R →+* S)
     (u v : TitsFirstConstruction R μ) : (u + v).map φ = u.map φ + v.map φ := by ext i j <;> simp
+
 /-- Base change `TitsFirstConstruction.map φ` preserves subtraction. -/
 @[simp, grind =] theorem map_sub {S : Type*} [CommRing S] (φ : R →+* S)
     (u v : TitsFirstConstruction R μ) : (u - v).map φ = u.map φ - v.map φ := by ext i j <;> simp
+
 /-- Base change `TitsFirstConstruction.map φ` is `φ`-semilinear for scalar multiplication. -/
 @[simp, grind =] theorem map_smul {S : Type*} [CommRing S] (φ : R →+* S) (r : R)
     (u : TitsFirstConstruction R μ) : (r • u).map φ = φ r • u.map φ := by ext i j <;> simp
@@ -305,8 +349,10 @@ theorem map_def {S : Type*} [CommRing S] (φ : R →+* S) (u : TitsFirstConstruc
 private lemma ringHom_map_trace {S : Type*} [CommRing S] (φ : R →+* S)
     (M : Matrix (Fin 3) (Fin 3) R) : (φ.mapMatrix M).trace = φ M.trace := by
   simp [Matrix.trace_fin_three]
+
 private lemma ringHom_mapMatrix_smul {S : Type*} [CommRing S] (φ : R →+* S) (r : R)
     (M : Matrix (Fin 3) (Fin 3) R) : φ.mapMatrix (r • M) = φ r • φ.mapMatrix M := by ext i j; simp
+
 private lemma ringHom_mapMatrix_sub {S : Type*} [CommRing S] (φ : R →+* S)
     (A B : Matrix (Fin 3) (Fin 3) R) : φ.mapMatrix (A - B) = φ.mapMatrix A - φ.mapMatrix B := by
   ext i j; simp
@@ -593,9 +639,11 @@ private noncomputable def polyMap {S₁ S₂ : Type*} [CommRing S₁] [CommRing 
 private lemma polyMap_add {S₁ S₂ : Type*} [CommRing S₁] [CommRing S₂]
     (φ : MvPolynomial GenIdx S₁ →+* S₂) (x y : TitsFirstConstruction (MvPolynomial GenIdx S₁) 1) :
     polyMap φ (x + y) = polyMap φ x + polyMap φ y := by ext i j <;> simp [polyMap]
+
 private lemma polyMap_sub {S₁ S₂ : Type*} [CommRing S₁] [CommRing S₂]
     (φ : MvPolynomial GenIdx S₁ →+* S₂) (x y : TitsFirstConstruction (MvPolynomial GenIdx S₁) 1) :
     polyMap φ (x - y) = polyMap φ x - polyMap φ y := by ext i j <;> simp [polyMap]
+
 private lemma polyMap_smul {S₁ S₂ : Type*} [CommRing S₁] [CommRing S₂]
     (φ : MvPolynomial GenIdx S₁ →+* S₂) (r : MvPolynomial GenIdx S₁)
     (x : TitsFirstConstruction (MvPolynomial GenIdx S₁) 1) :
@@ -625,6 +673,7 @@ private lemma polyMap_titsTraceForm {S₁ S₂ : Type*} [CommRing S₁] [CommRin
 private lemma polyMap_eval_false (u v : TitsFirstConstruction R 1) :
     polyMap (MvPolynomial.eval₂Hom (Int.castRingHom R) (entryVal u v)) (genTriple false) = u := by
   ext i j <;> simp [polyMap, genTriple, entryVal]
+
 private lemma polyMap_eval_true (u v : TitsFirstConstruction R 1) :
     polyMap (MvPolynomial.eval₂Hom (Int.castRingHom R) (entryVal u v)) (genTriple true) = v := by
   ext i j <;> simp [polyMap, genTriple, entryVal]
@@ -797,15 +846,19 @@ instance instCubicNorm : CubicNorm R (TitsFirstConstruction R μ) where
 /-- `CubicJordan.norm` on `TitsFirstConstruction R μ` equals `titsNorm`. -/
 @[simp, grind =] theorem norm_eq_titsNorm (u : TitsFirstConstruction R μ) : norm R u = u.titsNorm :=
   by rw [norm_def]; rfl
+
 /-- `CubicJordan.adjoint` on `TitsFirstConstruction R μ` equals `titsAdjoint`. -/
 @[simp, grind =] theorem adjoint_eq_titsAdjoint (u : TitsFirstConstruction R μ) :
     adjoint R u = u.titsAdjoint := by rw [adjoint_def]; rfl
+
 /-- `CubicJordan.traceForm` on `TitsFirstConstruction R μ` equals `titsTraceForm`. -/
 @[simp, grind =] theorem traceForm_eq_titsTraceForm (u v : TitsFirstConstruction R μ) :
     traceForm R u v = titsTraceForm R μ u v := by rw [traceForm_def]; rfl
+
 /-- `CubicJordan.trace` on `TitsFirstConstruction R μ` equals `u.fst.trace`. -/
 @[simp, grind =] theorem trace_apply_eq (u : TitsFirstConstruction R μ) : trace R u = u.fst.trace :=
   by rw [trace_apply, traceForm_eq_titsTraceForm, titsTraceForm_apply]; simp
+
 /-- `CubicJordan.spur` on `TitsFirstConstruction R μ` equals
 `u.fst.adjugate.trace - (u.snd * u.trd).trace`. -/
 @[simp, grind =] theorem spur_apply_eq (u : TitsFirstConstruction R μ) :
@@ -840,6 +893,7 @@ variable (R μ) in
 theorem inlZeroLinearMap_def : inlZeroLinearMap R μ =
     { toFun := fun a₀ ↦ ⟨SymAlg.unsym a₀, 0, 0⟩, map_add' := fun x y ↦ by ext : 1 <;> simp
       map_smul' := fun r x ↦ by ext : 1 <;> simp } := by rfl
+
 /-- Evaluation of `inlZeroLinearMap R μ` at `a₀`. -/
 @[simp, grind =] theorem inlZeroLinearMap_apply (a₀ : (Matrix (Fin 3) (Fin 3) R)ˢʸᵐ) :
     inlZeroLinearMap R μ a₀ = ⟨SymAlg.unsym a₀, 0, 0⟩ := by rfl
@@ -850,15 +904,19 @@ theorem inlZeroLinearMap_injective : Function.Injective (inlZeroLinearMap R μ) 
 
 /-- `inlZeroLinearMap R μ` preserves the unit `1`. -/
 @[grind =] theorem inlZeroLinearMap_one : inlZeroLinearMap R μ 1 = 1 := by ext : 1 <;> simp
+
 /-- `inlZeroLinearMap R μ` preserves `CubicJordan.norm`. -/
 @[grind =] theorem norm_inlZeroLinearMap (a₀ : (Matrix (Fin 3) (Fin 3) R)ˢʸᵐ) :
     norm R (inlZeroLinearMap R μ a₀) = norm R a₀ := by simp [titsNorm_def]
+
 /-- `inlZeroLinearMap R μ` commutes with `CubicJordan.adjoint`. -/
 @[grind =] theorem adjoint_inlZeroLinearMap (a₀ : (Matrix (Fin 3) (Fin 3) R)ˢʸᵐ) :
     adjoint R (inlZeroLinearMap R μ a₀) = inlZeroLinearMap R μ (adjoint R a₀) := by ext : 1 <;> simp
+
 /-- `inlZeroLinearMap R μ` preserves `CubicJordan.traceForm`. -/
 @[grind =] theorem traceForm_inlZeroLinearMap (a₀ b₀ : (Matrix (Fin 3) (Fin 3) R)ˢʸᵐ) :
     traceForm R (inlZeroLinearMap R μ a₀) (inlZeroLinearMap R μ b₀) = traceForm R a₀ b₀ := by simp
+
 /-- `inlZeroLinearMap R μ` commutes with `CubicJordan.freudenthalProd`. -/
 @[grind =] theorem freudenthalProd_inlZeroLinearMap (a₀ b₀ : (Matrix (Fin 3) (Fin 3) R)ˢʸᵐ) :
     freudenthalProd R (inlZeroLinearMap R μ a₀) (inlZeroLinearMap R μ b₀) =
@@ -871,17 +929,21 @@ variable [Invertible (2 : R)]
 /-- Springer's commutative nonassociative ring structure on `TitsFirstConstruction R μ`. -/
 instance instNonAssocCommRing : NonAssocCommRing (TitsFirstConstruction R μ) :=
   mkNonAssocCommRing R (TitsFirstConstruction R μ)
+
 /-- Scalar multiplication commutes with multiplication on `TitsFirstConstruction R μ`. -/
 instance instSMulCommClass :
     SMulCommClass R (TitsFirstConstruction R μ) (TitsFirstConstruction R μ) :=
   mkSMulCommClass R (TitsFirstConstruction R μ)
+
 /-- Scalar tower instance for `TitsFirstConstruction R μ`. -/
 instance instIsScalarTower :
     IsScalarTower R (TitsFirstConstruction R μ) (TitsFirstConstruction R μ) :=
   mkIsScalarTower R (TitsFirstConstruction R μ)
+
 /-- Compatible cubic Jordan `R`-algebra instance on `TitsFirstConstruction R μ`. -/
 instance instIsCubicJordan : IsCubicJordan R (TitsFirstConstruction R μ) :=
   mkIsCubicJordan R (TitsFirstConstruction R μ)
+
 /-- **When `2` is invertible in `R`, `TitsFirstConstruction R μ` is a unital commutative Jordan
 `R`-algebra** (`IsCommJordan`). -/
 instance instIsCommJordan : IsCommJordan (TitsFirstConstruction R μ) :=
@@ -908,9 +970,11 @@ def inlZeroRingHom : (Matrix (Fin 3) (Fin 3) R)ˢʸᵐ →+* TitsFirstConstructi
 variable (R μ) in
 /-- Definitional unfolding of `inlZeroRingHom`. -/
 theorem inlZeroRingHom_def : ⇑(inlZeroRingHom R μ) = ⇑(inlZeroLinearMap R μ) := by rfl
+
 /-- Evaluation of `inlZeroRingHom R μ` at `a₀`. -/
 @[simp, grind =] theorem inlZeroRingHom_apply (a₀ : (Matrix (Fin 3) (Fin 3) R)ˢʸᵐ) :
     inlZeroRingHom R μ a₀ = ⟨SymAlg.unsym a₀, 0, 0⟩ := by rfl
+
 /-- Injectivity of `inlZeroRingHom R μ`. -/
 theorem inlZeroRingHom_injective : Function.Injective (inlZeroRingHom R μ) :=
   inlZeroLinearMap_injective

@@ -54,7 +54,9 @@ open scoped ContDiff Distributions ENNReal Gradient InnerProductSpace Manifold N
 namespace MeasureTheory
 
 private abbrev Tan2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev Split3 := WithLp 2 (ℝ × Tan2)
+
 private abbrev splitEquiv3 : Euclid3 ≃ₗᵢ[ℝ] Split3 :=
   TauCeti.PDE.euclideanSplitEquiv (by omega : 0 < 3)
 

@@ -430,10 +430,13 @@ theorem dartPolygon_def :
 
 /-- Vertex `0` of `Polygon.dartPolygon` is `(0, 0)`. -/
 @[simp, grind =] theorem dartPolygon_zero : dartPolygon 0 = !₂[0, 0] := by rfl
+
 /-- Vertex `1` of `Polygon.dartPolygon` is `(2, 0)`. -/
 @[simp, grind =] theorem dartPolygon_one : dartPolygon 1 = !₂[2, 0] := by rfl
+
 /-- Vertex `2` of `Polygon.dartPolygon` is `(1/2, 1/2)`. -/
 @[simp, grind =] theorem dartPolygon_two : dartPolygon 2 = !₂[2⁻¹, 2⁻¹] := by rfl
+
 /-- Vertex `3` of `Polygon.dartPolygon` is `(0, 2)`. -/
 @[simp, grind =] theorem dartPolygon_three : dartPolygon 3 = !₂[0, 2] := by rfl
 

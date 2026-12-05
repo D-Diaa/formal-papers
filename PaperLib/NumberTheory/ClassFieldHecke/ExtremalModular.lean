@@ -14,24 +14,23 @@ import Mathlib.Tactic.Ring
 import TauCeti.NumberTheory.ModularForms.DedekindEta.Basic
 
 /-!
-# Modular Obstruction Identities for Extremal $\mathcal{N} = (2, 2)$ Elliptic Genera
+# Analytic Specialization and Second-Derivative Identities for Extremal Weak Jacobi Forms
 
-Establishes the analytic modular-form obstructions governing extremal weak Jacobi forms of
-weight `0` and index `m ≥ 1`, using the residue-sum theorems of `ExtremalResidue` together with
-the formal power-series identities of `ExtremalSeries` and `ExtremalMoments`:
+Develops the Fourier support, torsion-point specialization, and second elliptic derivative
+infrastructure for extremal weak Jacobi forms of weight `0` and index `m ≥ 1`:
 
+- Polar Fourier support bounds (`TauCeti.weakJacobiCoeffMap_eq_zero_of_natAbs_gt`,
+  `TauCeti.weakJacobiCoeffMap_eq_zero_of_line_gt`) and extremal vacuum coefficient
+  identification along polar lines (`TauCeti.extremal_coeff_zero`, `TauCeti.extremal_coeff_line`).
+- Laurent $q$-expansions at constant and torsion lines
+  (`TauCeti.meromorphicAt_and_laurentQExpansion_jacobi_const`,
+  `TauCeti.hasSum_jacobi_torsion_line`).
+- The normalized second elliptic derivative `TauCeti.jacobiD2`, its holomorphicity and Laurent
+  $q$-expansion (`TauCeti.mdifferentiable_jacobiD2_real`,
+  `TauCeti.meromorphicAt_and_laurentQExpansion_jacobiD2_real`), its $S$-transformation at
+  $z = 1/2$ (`TauCeti.jacobiD2_S_slash_half`), and its half-line expansion
+  (`TauCeti.hasSum_jacobiD2_half_line`).
 - `TauCeti.extremal_coeff_zero_zero`: $c(0, 0) = 12 m - 2$ for every extremal index $m \ge 1$.
-- `TauCeti.extremal_odd_obstruction`: for $m = 2 k + 1$, $[s^k] P_{\mathrm{odd}}(s) = 3 k + 1$.
-- `TauCeti.extremal_even_mod2_obstruction`: for $m = 2 k$ with $k$ odd,
-  $[s^k] P_1(s) = 24 k$.
-- `TauCeti.extremal_even_obstruction` and `TauCeti.extremal_even_obstruction_elim`:
-  universal level-`2` second-moment obstruction for every even $m = 2 k \ge 2$.
-- `TauCeti.extremal_level3_div_obstruction`: for $m = 3 r$ with $3 \nmid r$,
-  $[s^{2 r}] P_3(s) = 36 r$ (refuting $m = 12$).
-- `TauCeti.extremal_level3_mod1_obstruction`: for $m = 3 r + 1$,
-  $9 \cdot [s^{2 r}] P_{31}(s) = 36 r + 9$ (refuting $m = 19, 31$).
-- `TauCeti.extremal_level4_mod1_obstruction`: for $m = 4 r + 1$,
-  $8 \cdot [s^{3 r}] P_{40}(s) + 2 (-1)^r [q^r] P_{4h}(q) = 48 r + 10$ (refuting $m = 41$).
 -/
 
 @[expose] public section

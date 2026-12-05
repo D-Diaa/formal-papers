@@ -113,24 +113,31 @@ variable {δ : ℝ} {ψ : ℕ → ℝ → ℝ}
 /-- Every `ψ N` (`N ≥ 1`) in a smooth truncation family is `C^2`. -/
 theorem contDiff (hψ : IsSmoothTruncationFamily δ ψ) {N : ℕ} (hN : 1 ≤ N) :
     ContDiff ℝ 2 (ψ N) := (hψ.2.1 N hN).1
+
 /-- Every `ψ N` (`N ≥ 1`) in a smooth truncation family is monotone. -/
 theorem monotone (hψ : IsSmoothTruncationFamily δ ψ) {N : ℕ} (hN : 1 ≤ N) :
     Monotone (ψ N) := (hψ.2.1 N hN).2.1
+
 /-- Every `ψ N` (`N ≥ 1`) in a smooth truncation family has bounded second derivative. -/
 theorem exists_bound_second_deriv (hψ : IsSmoothTruncationFamily δ ψ) {N : ℕ} (hN : 1 ≤ N) :
     ∃ M₂ : ℝ, ∀ x : ℝ, |deriv (deriv (ψ N)) x| ≤ M₂ := (hψ.2.1 N hN).2.2.1
+
 /-- Every `ψ N` (`N ≥ 1`) satisfies `|ψ N x| ≤ 2 * N ^ δ`. -/
 theorem abs_le (hψ : IsSmoothTruncationFamily δ ψ) {N : ℕ} (hN : 1 ≤ N) (x : ℝ) :
     |ψ N x| ≤ 2 * (N : ℝ) ^ δ := (hψ.2.1 N hN).2.2.2.1 x
+
 /-- Every `ψ N` (`N ≥ 1`) agrees with the identity on `[-N^δ, N^δ]`. -/
 theorem eq_self_of_abs_le (hψ : IsSmoothTruncationFamily δ ψ) {N : ℕ} (hN : 1 ≤ N) {x : ℝ}
     (hx : |x| ≤ (N : ℝ) ^ δ) : ψ N x = x := (hψ.2.1 N hN).2.2.2.2.1 x hx
+
 /-- Every `ψ N` (`N ≥ 1`) satisfies `|deriv (ψ N) x| ≤ 1`. -/
 theorem abs_deriv_le_one (hψ : IsSmoothTruncationFamily δ ψ) {N : ℕ} (hN : 1 ≤ N) (x : ℝ) :
     |deriv (ψ N) x| ≤ 1 := (hψ.2.1 N hN).2.2.2.2.2 x
+
 /-- Every `ψ N` (`N ≥ 1`) has nonnegative derivative everywhere. -/
 theorem deriv_nonneg (hψ : IsSmoothTruncationFamily δ ψ) {N : ℕ} (hN : 1 ≤ N) (x : ℝ) :
     0 ≤ deriv (ψ N) x := (hψ.monotone hN).deriv_nonneg
+
 /-- Every `ψ N` (`N ≥ 1`) fixes `0`. -/
 theorem map_zero (hψ : IsSmoothTruncationFamily δ ψ) {N : ℕ} (hN : 1 ≤ N) : ψ N 0 = 0 :=
   hψ.eq_self_of_abs_le hN (by rw [abs_zero]; exact Real.rpow_nonneg (Nat.cast_nonneg N) δ)

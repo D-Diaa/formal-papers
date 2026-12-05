@@ -50,6 +50,7 @@ structure FermatExponentTriple where
 /-- Holomorphicity predicate (`3 ≤ m`, `0 < r`, `0 < s`, `r + s < m`) on `FermatExponentTriple`. -/
 def IsProperFermatTriple (T : FermatExponentTriple) : Prop :=
   3 ≤ T.deg ∧ 0 < T.expR ∧ 0 < T.expS ∧ T.expR + T.expS < T.deg
+
 /-- Definitional equivalence for `IsProperFermatTriple`. -/
 theorem isProperFermatTriple_iff (T : FermatExponentTriple) :
     IsProperFermatTriple T ↔ 3 ≤ T.deg ∧ 0 < T.expR ∧ 0 < T.expS ∧ T.expR + T.expS < T.deg :=
@@ -58,10 +59,12 @@ theorem isProperFermatTriple_iff (T : FermatExponentTriple) :
 /-- Primitivity predicate on a proper Fermat triple requiring `gcd(gcd(r, s), m) = 1`. -/
 def IsPrimitiveFermatTriple (T : FermatExponentTriple) : Prop :=
   IsProperFermatTriple T ∧ Nat.Coprime (Nat.gcd T.expR T.expS) T.deg
+
 /-- Definitional equivalence for `IsPrimitiveFermatTriple`. -/
 theorem isPrimitiveFermatTriple_iff (T : FermatExponentTriple) :
     IsPrimitiveFermatTriple T ↔
       IsProperFermatTriple T ∧ Nat.Coprime (Nat.gcd T.expR T.expS) T.deg := Iff.rfl
+
 /-- Every primitive Fermat triple is a proper Fermat triple. -/
 theorem isProperFermatTriple_of_primitive {T : FermatExponentTriple}
     (hT : IsPrimitiveFermatTriple T) : IsProperFermatTriple T := hT.1
@@ -75,6 +78,7 @@ theorem not_deg_dvd_exponents_of_proper {T : FermatExponentTriple} (hT : IsPrope
 
 /-- Complementary homogeneous exponent `t = m - r - s` on `X ^ m + Y ^ m + Z ^ m = 0`. -/
 def thirdExponent (T : FermatExponentTriple) : ℕ := T.deg - T.expR - T.expS
+
 /-- Simp evaluation of `thirdExponent` on `⟨m, r, s⟩`. -/
 @[scoped simp]
 theorem thirdExponent_mk (m r s : ℕ) : thirdExponent ⟨m, r, s⟩ = m - r - s := rfl
@@ -414,6 +418,7 @@ theorem neg_mem_fermatCmType_iff_not_mem {T : FermatExponentTriple}
 /-- Complex-conjugate subset `-S ⊆ (ℤ/mℤ)ˣ` defined via `Finset.map` along `k ↦ -k`. -/
 def conjUnitsFinset {m : ℕ} (S : Finset (ZMod m)ˣ) : Finset (ZMod m)ˣ :=
   S.map ⟨Neg.neg, neg_injective⟩
+
 /-- Membership characterization for `conjUnitsFinset`: `k ∈ -S ↔ -k ∈ S`. -/
 @[scoped simp]
 theorem mem_conjUnitsFinset_iff {m : ℕ} {S : Finset (ZMod m)ˣ} {k : (ZMod m)ˣ} :
@@ -421,6 +426,7 @@ theorem mem_conjUnitsFinset_iff {m : ℕ} {S : Finset (ZMod m)ˣ} {k : (ZMod m)�
   unfold conjUnitsFinset
   simp only [Finset.mem_map, Function.Embedding.coeFn_mk]
   exact ⟨fun ⟨j, hj, hjk⟩ ↦ by simpa [← hjk] using hj, fun hk ↦ ⟨-k, hk, neg_neg k⟩⟩
+
 /-- Cardinality preservation `(-S).card = S.card`. -/
 @[scoped simp]
 theorem card_conjUnitsFinset {m : ℕ} (S : Finset (ZMod m)ˣ) : (conjUnitsFinset S).card = S.card :=
@@ -547,6 +553,7 @@ theorem fermatCmType_rotate {T : FermatExponentTriple} (hT : IsProperFermatTripl
 
 /-- General real Fermat–Euler integrand `u ↦ u ^ (a - 1) * (1 - u ^ p) ^ (b - 1)` on `[0, 1]`. -/
 noncomputable def fermatPowerKernel (p a b u : ℝ) : ℝ := u ^ (a - 1) * (1 - u ^ p) ^ (b - 1)
+
 /-- General real Fermat–Euler interval integral `∫ u in (0 : ℝ)..1, fermatPowerKernel p a b u`. -/
 noncomputable def fermatPowerIntegral (p a b : ℝ) : ℝ :=
   ∫ u in (0 : ℝ)..1, fermatPowerKernel p a b u
@@ -1123,13 +1130,16 @@ theorem fermatBetaPeriod_sextic_one_two_cube :
 
 /-- Closed ground producer `(3, 1, 1)` on the Fermat cubic (`ℚ(√-3)`-CM elliptic curve). -/
 def tripleCubic11 : FermatExponentTriple := ⟨3, 1, 1⟩
+
 /-- Field verification for `tripleCubic11`. -/
 theorem tripleCubic11_fields :
     tripleCubic11.deg = 3 ∧ tripleCubic11.expR = 1 ∧ tripleCubic11.expS = 1 := ⟨rfl, rfl, rfl⟩
+
 /-- `tripleCubic11` is a primitive Fermat exponent triple. -/
 theorem isPrimitive_tripleCubic11 : IsPrimitiveFermatTriple tripleCubic11 := by
   rw [isPrimitiveFermatTriple_iff, isProperFermatTriple_iff]
   decide
+
 /-- Dimension, third exponent, and CM-type cardinality of `tripleCubic11`. -/
 theorem tripleCubic11_invariants :
     thirdExponent tripleCubic11 = 1 ∧ fermatQuotientDim tripleCubic11.deg = 1 ∧
@@ -1140,9 +1150,11 @@ theorem tripleCubic11_invariants :
 
 /-- Closed ground producer `(4, 1, 1)` on the Fermat quartic (`ℚ(i)`-CM elliptic factor). -/
 def tripleQuartic11 : FermatExponentTriple := ⟨4, 1, 1⟩
+
 /-- Field verification for `tripleQuartic11`. -/
 theorem tripleQuartic11_fields :
     tripleQuartic11.deg = 4 ∧ tripleQuartic11.expR = 1 ∧ tripleQuartic11.expS = 1 := ⟨rfl, rfl, rfl⟩
+
 /-- `tripleQuartic11` is a primitive Fermat exponent triple. -/
 theorem isPrimitive_tripleQuartic11 : IsPrimitiveFermatTriple tripleQuartic11 := by
   rw [isPrimitiveFermatTriple_iff, isProperFermatTriple_iff]
@@ -1150,13 +1162,16 @@ theorem isPrimitive_tripleQuartic11 : IsPrimitiveFermatTriple tripleQuartic11 :=
 
 /-- Closed ground producer `(4, 1, 2)` on the Fermat quartic (`y ^ 2 = 1 - x ^ 4` quotient). -/
 def tripleQuartic12 : FermatExponentTriple := ⟨4, 1, 2⟩
+
 /-- Field verification for `tripleQuartic12`. -/
 theorem tripleQuartic12_fields :
     tripleQuartic12.deg = 4 ∧ tripleQuartic12.expR = 1 ∧ tripleQuartic12.expS = 2 := ⟨rfl, rfl, rfl⟩
+
 /-- `tripleQuartic12` is a primitive Fermat exponent triple. -/
 theorem isPrimitive_tripleQuartic12 : IsPrimitiveFermatTriple tripleQuartic12 := by
   rw [isPrimitiveFermatTriple_iff, isProperFermatTriple_iff]
   decide
+
 /-- Dimension and CM-type cardinalities of `(4, 1, 1)` and `(4, 1, 2)`. -/
 theorem tripleQuartic_invariants :
     fermatQuotientDim 4 = 1 ∧ (fermatCmType 4 1 1).card = 1 ∧ (fermatCmType 4 1 2).card = 1 := by
@@ -1167,9 +1182,11 @@ theorem tripleQuartic_invariants :
 
 /-- Closed ground producer `(5, 1, 1)` on the Fermat quintic (genus-2 `ℚ(ζ_5)`-CM surface). -/
 def tripleQuintic11 : FermatExponentTriple := ⟨5, 1, 1⟩
+
 /-- Field verification for `tripleQuintic11`. -/
 theorem tripleQuintic11_fields :
     tripleQuintic11.deg = 5 ∧ tripleQuintic11.expR = 1 ∧ tripleQuintic11.expS = 1 := ⟨rfl, rfl, rfl⟩
+
 /-- `tripleQuintic11` is a primitive Fermat exponent triple. -/
 theorem isPrimitive_tripleQuintic11 : IsPrimitiveFermatTriple tripleQuintic11 := by
   rw [isPrimitiveFermatTriple_iff, isProperFermatTriple_iff]
@@ -1177,13 +1194,16 @@ theorem isPrimitive_tripleQuintic11 : IsPrimitiveFermatTriple tripleQuintic11 :=
 
 /-- Closed ground producer `(5, 1, 2)` on the Fermat quintic (second genus-2 `ℚ(ζ_5)`-CM type). -/
 def tripleQuintic12 : FermatExponentTriple := ⟨5, 1, 2⟩
+
 /-- Field verification for `tripleQuintic12`. -/
 theorem tripleQuintic12_fields :
     tripleQuintic12.deg = 5 ∧ tripleQuintic12.expR = 1 ∧ tripleQuintic12.expS = 2 := ⟨rfl, rfl, rfl⟩
+
 /-- `tripleQuintic12` is a primitive Fermat exponent triple. -/
 theorem isPrimitive_tripleQuintic12 : IsPrimitiveFermatTriple tripleQuintic12 := by
   rw [isPrimitiveFermatTriple_iff, isProperFermatTriple_iff]
   decide
+
 /-- Ground $S_3$ orbit verification for `swapFermatTriple`, `rotateFermatTriple`, and properness. -/
 theorem symmetry_orbit_quartic_quintic :
     swapFermatTriple tripleQuartic12 = ⟨4, 2, 1⟩ ∧ rotateFermatTriple tripleQuintic12 = ⟨5, 2, 2⟩ ∧
@@ -1191,6 +1211,7 @@ theorem symmetry_orbit_quartic_quintic :
   refine ⟨rfl, rfl, ?_⟩
   rw [isProperFermatTriple_iff]
   decide
+
 /-- At prime degree `m = 5`, `(5, 1, 1)` and `(5, 1, 2)` have half-totient cardinality `2` and
 define distinct genus-2 CM types `Φ_{1, 1} ≠ Φ_{1, 2}` in `(ℤ/5ℤ)ˣ`. -/
 theorem quintic_cmTypes_card_and_ne :
@@ -1216,13 +1237,16 @@ theorem quintic_cmTypes_card_and_ne :
 
 /-- Closed ground producer `(7, 1, 2)` on the Fermat septic (`Φ_{1, 2} = {1, 2, 4} ⊆ (ℤ/7ℤ)ˣ`). -/
 def tripleSeptic12 : FermatExponentTriple := ⟨7, 1, 2⟩
+
 /-- Field verification for `tripleSeptic12`. -/
 theorem tripleSeptic12_fields :
     tripleSeptic12.deg = 7 ∧ tripleSeptic12.expR = 1 ∧ tripleSeptic12.expS = 2 := ⟨rfl, rfl, rfl⟩
+
 /-- `tripleSeptic12` is a primitive Fermat exponent triple. -/
 theorem isPrimitive_tripleSeptic12 : IsPrimitiveFermatTriple tripleSeptic12 := by
   rw [isPrimitiveFermatTriple_iff, isProperFermatTriple_iff]
   decide
+
 /-- On `(7, 1, 2)`, `Φ_{1, 2}` has card `3` and forms the index-2 subgroup `{1, 2, 4} ⊆ (ℤ/7ℤ)ˣ`. -/
 theorem septic12_cmType_subgroup :
     (fermatCmType 7 1 2).card = 3 ∧
@@ -1252,6 +1276,7 @@ theorem octic12_primitivity_and_dim :
     decide
   have hdim : fermatQuotientDim 8 = 2 := by decide
   exact ⟨hprim, hdim, (card_fermatCmType_eq_quotientDim (T := ⟨8, 1, 2⟩) hprim.1).trans hdim⟩
+
 /-- Ground evaluation for `fermatPowerKernel` and `fermatPowerIntegral` at `(1, 1, 1)`. -/
 theorem fermatPowerIntegral_one_one_one :
     fermatPowerKernel 1 1 1 (1 / 2 : ℝ) = 1 ∧ fermatPowerIntegral 1 1 1 = 1 := by
@@ -1261,6 +1286,7 @@ theorem fermatPowerIntegral_one_one_one :
   · rw [fermatPowerIntegral_eq_beta zero_lt_one zero_lt_one zero_lt_one]
     unfold ProbabilityTheory.beta
     norm_num
+
 /-- Ground evaluation for `fermatLogPeriod` and `cmLogPeriodSum` on `(3, 1, 1)`. -/
 theorem cmLogPeriodSum_cubic_eq_single : cmLogPeriodSum 3 1 1 = fermatLogPeriod 3 1 1 := by
   have hcard : (fermatCmType 3 1 1).card = 1 := tripleCubic11_invariants.2.2
@@ -1276,6 +1302,7 @@ theorem cmLogPeriodSum_cubic_eq_single : cmLogPeriodSum 3 1 1 = fermatLogPeriod 
 
 /-- Closed boundary Fermat triple `(3, 1, 2)` at the exact threshold `r + s = m`. -/
 def tripleBoundaryCubic12 : FermatExponentTriple := ⟨3, 1, 2⟩
+
 /-- Field verification for `tripleBoundaryCubic12`. -/
 theorem tripleBoundaryCubic12_fields :
     tripleBoundaryCubic12.deg = 3 ∧ tripleBoundaryCubic12.expR = 1 ∧
@@ -1319,10 +1346,12 @@ theorem tripleBoundaryCubic12_sharpness :
 
 /-- Closed imprimitive Fermat triple `(6, 2, 2)` with `gcd(2, 2, 6) = 2 > 1`. -/
 def tripleImprimitiveSextic22 : FermatExponentTriple := ⟨6, 2, 2⟩
+
 /-- Field verification for `tripleImprimitiveSextic22`. -/
 theorem tripleImprimitiveSextic22_fields :
     tripleImprimitiveSextic22.deg = 6 ∧ tripleImprimitiveSextic22.expR = 2 ∧
       tripleImprimitiveSextic22.expS = 2 := ⟨rfl, rfl, rfl⟩
+
 /-- **Sharpness 2 (Imprimitivity `(m, r, s) = (6, 2, 2)` where `gcd(2, 2, 6) = 2 > 1`)**. -/
 theorem imprimitive_sextic22_sharpness :
     IsProperFermatTriple tripleImprimitiveSextic22 ∧
@@ -1333,6 +1362,7 @@ theorem imprimitive_sextic22_sharpness :
     decide
   · rw [isPrimitiveFermatTriple_iff, isProperFermatTriple_iff]
     decide
+
 /-- Companion period factorization `P(6, 2, 2) = (1 / 2) * P(3, 1, 1)` and boundary exponent `0`. -/
 theorem imprimitive_sextic22_period_eq :
     fermatBetaPeriod tripleImprimitiveSextic22.deg tripleImprimitiveSextic22.expR

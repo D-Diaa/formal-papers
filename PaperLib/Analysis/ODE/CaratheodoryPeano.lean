@@ -153,12 +153,16 @@ section Accessors
 variable {f : ℝ → E → E} {a b : ℝ} {m : ℝ → ℝ}
 
 theorem IsCaratheodoryBoundedOn.le (hf : IsCaratheodoryBoundedOn f a b m) : a ≤ b := hf.1
+
 theorem IsCaratheodoryBoundedOn.integrableOn_bound (hf : IsCaratheodoryBoundedOn f a b m) :
     IntegrableOn m (Icc a b) := hf.2.1
+
 theorem IsCaratheodoryBoundedOn.aestronglyMeasurable (hf : IsCaratheodoryBoundedOn f a b m)
     (x : E) : AEStronglyMeasurable (fun t ↦ f t x) (volume.restrict (Icc a b)) := hf.2.2.1 x
+
 theorem IsCaratheodoryBoundedOn.ae_continuous (hf : IsCaratheodoryBoundedOn f a b m) :
     ∀ᵐ t ∂volume.restrict (Icc a b), Continuous (f t) := hf.2.2.2.1
+
 theorem IsCaratheodoryBoundedOn.ae_norm_le (hf : IsCaratheodoryBoundedOn f a b m) :
     ∀ᵐ t ∂volume.restrict (Icc a b), ∀ x : E, ‖f t x‖ ≤ m t := hf.2.2.2.2
 

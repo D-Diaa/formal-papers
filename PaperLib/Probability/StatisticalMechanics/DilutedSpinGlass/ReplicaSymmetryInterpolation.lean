@@ -34,22 +34,34 @@ open scoped ENNReal NNReal ProbabilityTheory Topology
 namespace PaperLib.ProbabilityTheory
 
 private abbrev EdgeBool (n : ℕ) := nonDiagPairs (V := Fin n) → Bool
+
 private abbrev CavBool (n : ℕ) := (Fin n × Fin n) → Bool
+
 private abbrev DisorderSpace (n : ℕ) :=
   (Sym2 (Fin n) → ℝ) × (Fin n → Fin n → ℝ) × (Fin n → Fin n → Bool)
+
 private abbrev CavSpace (n : ℕ) := (Fin n → Fin n → ℝ) × (Fin n → Fin n → Bool)
+
 private abbrev DisorderFn (n : ℕ) :=
   (Sym2 (Fin n) → ℝ) → (Fin n → Fin n → ℝ) → (Fin n → Fin n → Bool) → ℝ
+
 private abbrev μJ_meas (n : ℕ) : Measure (Sym2 (Fin n) → ℝ) :=
   treeSpinGlassMeasure (Fin n) (gaussianReal 0 1)
+
 private abbrev μRow (n : ℕ) : Measure (Fin n → ℝ) := Measure.pi fun _ : Fin n ↦ gaussianReal 0 1
+
 private abbrev μJ'_meas (n : ℕ) : Measure (Fin n → Fin n → ℝ) := Measure.pi fun _ : Fin n ↦ μRow n
+
 private abbrev μξ_meas (n : ℕ) : Measure (Fin n → Fin n → Bool) :=
   Measure.pi fun _ : Fin n ↦ Measure.pi fun _ : Fin n ↦ eaFairBoolMeasure
+
 private abbrev μJ'ξ (n : ℕ) : Measure (CavSpace n) := (μJ'_meas n).prod (μξ_meas n)
+
 private abbrev μDisorder (n : ℕ) : Measure (DisorderSpace n) := (μJ_meas n).prod (μJ'ξ n)
+
 private abbrev toGraph {n : ℕ} (ω : EdgeBool n) : SimpleGraph (Fin n) :=
   (graphEquivBool (Fin n)).symm ω
+
 private abbrev toCav {n : ℕ} (b' : CavBool n) : Fin n → Fin n → Bool :=
   Equiv.curry (Fin n) (Fin n) Bool b'
 

@@ -128,6 +128,7 @@ lemma mem_mk (lo hi : ℚ) (h : lo ≤ hi) (x : ℝ) :
 def singleton (q : ℚ) : RatInterval := ⟨q, q, le_rfl⟩
 
 @[simp] lemma singleton_lo (q : ℚ) : (singleton q).lo = q := rfl
+
 @[simp] lemma singleton_hi (q : ℚ) : (singleton q).hi = q := rfl
 
 @[simp]
@@ -159,6 +160,7 @@ theorem mem_of_le {I J : RatInterval} {x : ℝ}
 def add (I J : RatInterval) : RatInterval := ⟨I.lo + J.lo, I.hi + J.hi, add_le_add I.le J.le⟩
 
 @[simp] lemma add_lo (I J : RatInterval) : (I.add J).lo = I.lo + J.lo := rfl
+
 @[simp] lemma add_hi (I J : RatInterval) : (I.add J).hi = I.hi + J.hi := rfl
 
 /-- Soundness of rational interval addition. -/
@@ -170,6 +172,7 @@ theorem mem_add {I J : RatInterval} {x y : ℝ} (hx : I.mem x) (hy : J.mem y) :
 def neg (I : RatInterval) : RatInterval := ⟨-I.hi, -I.lo, neg_le_neg I.le⟩
 
 @[simp] lemma neg_lo (I : RatInterval) : I.neg.lo = -I.hi := rfl
+
 @[simp] lemma neg_hi (I : RatInterval) : I.neg.hi = -I.lo := rfl
 
 /-- Soundness of rational interval negation. -/
@@ -180,6 +183,7 @@ theorem mem_neg {I : RatInterval} {x : ℝ} (hx : I.mem x) : I.neg.mem (-x) := b
 def sub (I J : RatInterval) : RatInterval := ⟨I.lo - J.hi, I.hi - J.lo, sub_le_sub I.le J.le⟩
 
 @[simp] lemma sub_lo (I J : RatInterval) : (I.sub J).lo = I.lo - J.hi := rfl
+
 @[simp] lemma sub_hi (I J : RatInterval) : (I.sub J).hi = I.hi - J.lo := rfl
 
 /-- Soundness of rational interval subtraction. -/
@@ -250,6 +254,7 @@ def min (I J : RatInterval) : RatInterval :=
   ⟨Min.min I.lo J.lo, Min.min I.hi J.hi, min_le_min I.le J.le⟩
 
 @[simp] lemma min_lo (I J : RatInterval) : (I.min J).lo = Min.min I.lo J.lo := rfl
+
 @[simp] lemma min_hi (I J : RatInterval) : (I.min J).hi = Min.min I.hi J.hi := rfl
 
 /-- Soundness of rational interval minimum. -/
@@ -263,6 +268,7 @@ def max (I J : RatInterval) : RatInterval :=
   ⟨Max.max I.lo J.lo, Max.max I.hi J.hi, max_le_max I.le J.le⟩
 
 @[simp] lemma max_lo (I J : RatInterval) : (I.max J).lo = Max.max I.lo J.lo := rfl
+
 @[simp] lemma max_hi (I J : RatInterval) : (I.max J).hi = Max.max I.hi J.hi := rfl
 
 /-- Soundness of rational interval maximum. -/
@@ -276,6 +282,7 @@ def posPart (I : RatInterval) : RatInterval :=
   ⟨Max.max I.lo 0, Max.max I.hi 0, max_le_max_right 0 I.le⟩
 
 @[simp] lemma posPart_lo (I : RatInterval) : I.posPart.lo = Max.max I.lo 0 := rfl
+
 @[simp] lemma posPart_hi (I : RatInterval) : I.posPart.hi = Max.max I.hi 0 := rfl
 
 /-- Soundness of rational interval positive part. -/
@@ -467,6 +474,7 @@ theorem mem_ofRat {S : ℕ} (hS : 0 < S) (q : ℚ) : (ofRat S q).mem S (q : ℝ)
 def ofInt (S : ℕ) (z : ℤ) : ScaledInterval := ⟨z * S, z * S⟩
 
 @[simp] lemma ofInt_lo (S : ℕ) (z : ℤ) : (ofInt S z).lo = z * S := rfl
+
 @[simp] lemma ofInt_hi (S : ℕ) (z : ℤ) : (ofInt S z).hi = z * S := rfl
 
 /-- Soundness of `ofInt` at any positive scale `S`. -/
@@ -478,6 +486,7 @@ theorem mem_ofInt {S : ℕ} (hS : 0 < S) (z : ℤ) : (ofInt S z).mem S (z : ℝ)
 def add (I J : ScaledInterval) : ScaledInterval := ⟨I.lo + J.lo, I.hi + J.hi⟩
 
 @[simp] lemma add_lo (I J : ScaledInterval) : (I.add J).lo = I.lo + J.lo := rfl
+
 @[simp] lemma add_hi (I J : ScaledInterval) : (I.add J).hi = I.hi + J.hi := rfl
 
 /-- Soundness of scaled interval addition. -/
@@ -490,6 +499,7 @@ theorem mem_add {S : ℕ} {I J : ScaledInterval} {x y : ℝ}
 def neg (I : ScaledInterval) : ScaledInterval := ⟨-I.hi, -I.lo⟩
 
 @[simp] lemma neg_lo (I : ScaledInterval) : I.neg.lo = -I.hi := rfl
+
 @[simp] lemma neg_hi (I : ScaledInterval) : I.neg.hi = -I.lo := rfl
 
 /-- Soundness of scaled interval negation. -/
@@ -500,6 +510,7 @@ theorem mem_neg {S : ℕ} {I : ScaledInterval} {x : ℝ} (hx : I.mem S x) : I.ne
 def sub (I J : ScaledInterval) : ScaledInterval := ⟨I.lo - J.hi, I.hi - J.lo⟩
 
 @[simp] lemma sub_lo (I J : ScaledInterval) : (I.sub J).lo = I.lo - J.hi := rfl
+
 @[simp] lemma sub_hi (I J : ScaledInterval) : (I.sub J).hi = I.hi - J.lo := rfl
 
 /-- Soundness of scaled interval subtraction. -/
@@ -711,6 +722,7 @@ theorem mem_pow {S : ℕ} {I : ScaledInterval} {x : ℝ}
 def min (I J : ScaledInterval) : ScaledInterval := ⟨Min.min I.lo J.lo, Min.min I.hi J.hi⟩
 
 @[simp] lemma min_lo (I J : ScaledInterval) : (I.min J).lo = Min.min I.lo J.lo := rfl
+
 @[simp] lemma min_hi (I J : ScaledInterval) : (I.min J).hi = Min.min I.hi J.hi := rfl
 
 /-- Soundness of scaled interval minimum. -/
@@ -723,6 +735,7 @@ theorem mem_min {S : ℕ} {I J : ScaledInterval} {x y : ℝ}
 def max (I J : ScaledInterval) : ScaledInterval := ⟨Max.max I.lo J.lo, Max.max I.hi J.hi⟩
 
 @[simp] lemma max_lo (I J : ScaledInterval) : (I.max J).lo = Max.max I.lo J.lo := rfl
+
 @[simp] lemma max_hi (I J : ScaledInterval) : (I.max J).hi = Max.max I.hi J.hi := rfl
 
 /-- Soundness of scaled interval maximum. -/
@@ -735,6 +748,7 @@ theorem mem_max {S : ℕ} {I J : ScaledInterval} {x y : ℝ}
 def posPart (I : ScaledInterval) : ScaledInterval := ⟨Max.max I.lo 0, Max.max I.hi 0⟩
 
 @[simp] lemma posPart_lo (I : ScaledInterval) : I.posPart.lo = Max.max I.lo 0 := rfl
+
 @[simp] lemma posPart_hi (I : ScaledInterval) : I.posPart.hi = Max.max I.hi 0 := rfl
 
 /-- Soundness of scaled interval positive part. -/
@@ -833,9 +847,12 @@ def isNeg (I : ScaledInterval) : Bool := decide (I.hi < 0)
 def lt (I J : ScaledInterval) : Bool := decide (I.hi < J.lo)
 
 @[simp] lemma isPos_eq_true (I : ScaledInterval) : I.isPos = true ↔ 0 < I.lo := by simp [isPos]
+
 @[simp] lemma isNonneg_eq_true (I : ScaledInterval) : I.isNonneg = true ↔ 0 ≤ I.lo := by
   simp [isNonneg]
+
 @[simp] lemma isNeg_eq_true (I : ScaledInterval) : I.isNeg = true ↔ I.hi < 0 := by simp [isNeg]
+
 @[simp] lemma lt_eq_true (I J : ScaledInterval) : I.lt J = true ↔ I.hi < J.lo := by simp [lt]
 
 /-- Soundness of `isPos` at any positive scale `S`. -/

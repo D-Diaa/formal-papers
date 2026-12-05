@@ -95,9 +95,11 @@ private lemma boolToZMod2_parity {α : Type*} (s : Finset α) (p : α → Bool) 
 /-- The support subset `{i : Fin n | x i = true}` of a Boolean vector `x : Fin n → Bool`. -/
 @[expose] def boolSupport {n : ℕ} (x : Fin n → Bool) : Finset (Fin n) :=
   Finset.univ.filter fun i ↦ x i = true
+
 /-- Definitional unfolding of `boolSupport`. -/
 lemma boolSupport_def {n : ℕ} (x : Fin n → Bool) :
     boolSupport x = Finset.univ.filter fun i ↦ x i = true := by rfl
+
 /-- Membership characterization for `boolSupport`. -/
 @[simp, grind =] theorem mem_boolSupport_iff {n : ℕ} {x : Fin n → Bool} {i : Fin n} :
     i ∈ boolSupport x ↔ x i = true := by simp [boolSupport_def]
@@ -106,9 +108,11 @@ lemma boolSupport_def {n : ℕ} (x : Fin n → Bool) :
 `S : Finset (Fin n)`. -/
 @[expose] def boolOfSupport {n : ℕ} (S : Finset (Fin n)) : Fin n → Bool :=
   fun i ↦ decide (i ∈ S)
+
 /-- Definitional unfolding of `boolOfSupport`. -/
 lemma boolOfSupport_def {n : ℕ} (S : Finset (Fin n)) :
     boolOfSupport S = fun i ↦ decide (i ∈ S) := by rfl
+
 /-- Evaluation rule for `boolOfSupport`. -/
 @[simp, grind =] theorem boolOfSupport_apply {n : ℕ} (S : Finset (Fin n)) (i : Fin n) :
     boolOfSupport S i = decide (i ∈ S) := by rfl
@@ -129,11 +133,14 @@ def boolSupportEquiv (n : ℕ) : (Fin n → Bool) ≃ Finset (Fin n) where
   invFun := boolOfSupport
   left_inv := boolOfSupport_boolSupport
   right_inv := boolSupport_boolOfSupport
+
 /-- Definitional unfolding of the forward map of `boolSupportEquiv`. -/
 lemma boolSupportEquiv_def (n : ℕ) : ⇑(boolSupportEquiv n) = boolSupport := by rfl
+
 /-- Forward application of `boolSupportEquiv`. -/
 @[simp, grind =] theorem boolSupportEquiv_apply (n : ℕ) (x : Fin n → Bool) :
     boolSupportEquiv n x = boolSupport x := by rfl
+
 /-- Inverse application of `boolSupportEquiv`. -/
 @[simp, grind =] theorem boolSupportEquiv_symm_apply (n : ℕ) (S : Finset (Fin n)) :
     (boolSupportEquiv n).symm S = boolOfSupport S := by rfl
@@ -157,6 +164,7 @@ theorem boolOfSupport_le_iff {n : ℕ} {S T : Finset (Fin n)} :
 `c : Finset (Fin n) → Bool` on input vector `x : Fin n → Bool`. -/
 def zhegalkinEval {n : ℕ} (c : Finset (Fin n) → Bool) (x : Fin n → Bool) : Bool :=
   ((boolSupport x).powerset.filter fun S ↦ c S = true).card % 2 == 1
+
 /-- Definitional unfolding of `zhegalkinEval`. -/
 lemma zhegalkinEval_def {n : ℕ} (c : Finset (Fin n) → Bool) (x : Fin n → Bool) :
     zhegalkinEval c x = (((boolSupport x).powerset.filter fun S ↦ c S = true).card % 2 == 1) := by
@@ -166,6 +174,7 @@ lemma zhegalkinEval_def {n : ℕ} (c : Finset (Fin n) → Bool) (x : Fin n → B
 monomial subset `S : Finset (Fin n)`. -/
 def zhegalkinCoeff {n : ℕ} (f : (Fin n → Bool) → Bool) (S : Finset (Fin n)) : Bool :=
   (S.powerset.filter fun T ↦ f (boolOfSupport T) = true).card % 2 == 1
+
 /-- Definitional unfolding of `zhegalkinCoeff`. -/
 lemma zhegalkinCoeff_def {n : ℕ} (f : (Fin n → Bool) → Bool) (S : Finset (Fin n)) :
     zhegalkinCoeff f S =
@@ -248,11 +257,14 @@ def zhegalkinEquiv (n : ℕ) : ((Fin n → Bool) → Bool) ≃ (Finset (Fin n) �
   invFun := zhegalkinEval
   left_inv := zhegalkinEval_zhegalkinCoeff
   right_inv := zhegalkinCoeff_zhegalkinEval
+
 /-- Definitional unfolding of `zhegalkinEquiv`. -/
 lemma zhegalkinEquiv_def (n : ℕ) : ⇑(zhegalkinEquiv n) = zhegalkinCoeff := by rfl
+
 /-- Forward application of `zhegalkinEquiv`. -/
 @[simp, grind =] theorem zhegalkinEquiv_apply (n : ℕ) (f : (Fin n → Bool) → Bool) :
     zhegalkinEquiv n f = zhegalkinCoeff f := by rfl
+
 /-- Inverse application of `zhegalkinEquiv`. -/
 @[simp, grind =] theorem zhegalkinEquiv_symm_apply (n : ℕ) (c : Finset (Fin n) → Bool) :
     (zhegalkinEquiv n).symm c = zhegalkinEval c := by rfl
@@ -260,6 +272,7 @@ lemma zhegalkinEquiv_def (n : ℕ) : ⇑(zhegalkinEquiv n) = zhegalkinCoeff := b
 /-- Purely linear Boolean functional `⨁_{i : c i} x i` over `ZMod 2`. -/
 def zhegalkinLinearEval {n : ℕ} (c : Fin n → Bool) (x : Fin n → Bool) : Bool :=
   (Finset.univ.filter fun i : Fin n ↦ c i = true ∧ x i = true).card % 2 == 1
+
 /-- Definitional unfolding of `zhegalkinLinearEval`. -/
 lemma zhegalkinLinearEval_def {n : ℕ} (c x : Fin n → Bool) :
     zhegalkinLinearEval c x =
@@ -305,10 +318,12 @@ theorem zhegalkinLinearEval_xor {n : ℕ} (c x y : Fin n → Bool) :
 `x`. -/
 def IsAffineBool {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop :=
   ∃ (c₀ : Bool) (c : Fin n → Bool), ∀ x, f x = xor c₀ (zhegalkinLinearEval c x)
+
 /-- Definitional unfolding of `IsAffineBool`. -/
 lemma isAffineBool_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsAffineBool f =
       ∃ (c₀ : Bool) (c : Fin n → Bool), ∀ x, f x = xor c₀ (zhegalkinLinearEval c x) := by rfl
+
 /-- Characterization of `IsAffineBool`. -/
 @[simp, grind =] lemma isAffineBool_iff {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsAffineBool f ↔
@@ -475,53 +490,67 @@ section PostClones
 
 /-- The `n`-ary constant `false` Boolean operation. -/
 @[expose] def constFalse (n : ℕ) : (Fin n → Bool) → Bool := fun _ ↦ false
+
 /-- Definitional unfolding of `constFalse`. -/
 lemma constFalse_def (n : ℕ) : constFalse n = fun _ ↦ false := by rfl
+
 /-- Evaluation of `constFalse`. -/
 @[simp, grind =] theorem constFalse_apply (n : ℕ) (x : Fin n → Bool) :
     constFalse n x = false := by rfl
 
 /-- The `n`-ary constant `true` Boolean operation. -/
 @[expose] def constTrue (n : ℕ) : (Fin n → Bool) → Bool := fun _ ↦ true
+
 /-- Definitional unfolding of `constTrue`. -/
 lemma constTrue_def (n : ℕ) : constTrue n = fun _ ↦ true := by rfl
+
 /-- Evaluation of `constTrue`. -/
 @[simp, grind =] theorem constTrue_apply (n : ℕ) (x : Fin n → Bool) :
     constTrue n x = true := by rfl
 
 /-- Unary Boolean negation `x ↦ !(x 0)`. -/
 @[expose] def boolNot : (Fin 1 → Bool) → Bool := fun x ↦ !(x 0)
+
 /-- Definitional unfolding of `boolNot`. -/
 lemma boolNot_def : boolNot = fun x : Fin 1 → Bool ↦ !(x 0) := by rfl
+
 /-- Evaluation of `boolNot`. -/
 @[simp, grind =] theorem boolNot_apply (x : Fin 1 → Bool) : boolNot x = !(x 0) := by rfl
 
 /-- Binary Boolean conjunction `x ↦ x 0 && x 1`. -/
 @[expose] def boolAnd : (Fin 2 → Bool) → Bool := fun x ↦ x 0 && x 1
+
 /-- Definitional unfolding of `boolAnd`. -/
 lemma boolAnd_def : boolAnd = fun x : Fin 2 → Bool ↦ x 0 && x 1 := by rfl
+
 /-- Evaluation of `boolAnd`. -/
 @[simp, grind =] theorem boolAnd_apply (x : Fin 2 → Bool) : boolAnd x = (x 0 && x 1) := by rfl
 
 /-- Binary Boolean disjunction `x ↦ x 0 || x 1`. -/
 @[expose] def boolOr : (Fin 2 → Bool) → Bool := fun x ↦ x 0 || x 1
+
 /-- Definitional unfolding of `boolOr`. -/
 lemma boolOr_def : boolOr = fun x : Fin 2 → Bool ↦ x 0 || x 1 := by rfl
+
 /-- Evaluation of `boolOr`. -/
 @[simp, grind =] theorem boolOr_apply (x : Fin 2 → Bool) : boolOr x = (x 0 || x 1) := by rfl
 
 /-- Binary Boolean exclusive-or `x ↦ xor (x 0) (x 1)`. -/
 @[expose] def boolXor : (Fin 2 → Bool) → Bool := fun x ↦ xor (x 0) (x 1)
+
 /-- Definitional unfolding of `boolXor`. -/
 lemma boolXor_def : boolXor = fun x : Fin 2 → Bool ↦ xor (x 0) (x 1) := by rfl
+
 /-- Evaluation of `boolXor`. -/
 @[simp, grind =] theorem boolXor_apply (x : Fin 2 → Bool) :
     boolXor x = xor (x 0) (x 1) := by rfl
 
 /-- Ternary Boolean exclusive-or `x ↦ xor (xor (x 0) (x 1)) (x 2)`. -/
 @[expose] def boolXor3 : (Fin 3 → Bool) → Bool := fun x ↦ xor (xor (x 0) (x 1)) (x 2)
+
 /-- Definitional unfolding of `boolXor3`. -/
 lemma boolXor3_def : boolXor3 = fun x : Fin 3 → Bool ↦ xor (xor (x 0) (x 1)) (x 2) := by rfl
+
 /-- Evaluation of `boolXor3`. -/
 @[simp, grind =] theorem boolXor3_apply (x : Fin 3 → Bool) :
     boolXor3 x = xor (xor (x 0) (x 1)) (x 2) := by rfl
@@ -529,25 +558,31 @@ lemma boolXor3_def : boolXor3 = fun x : Fin 3 → Bool ↦ xor (xor (x 0) (x 1))
 /-- Ternary Boolean majority operation `(x₀ ∧ x₁) ∨ (x₀ ∧ x₂) ∨ (x₁ ∧ x₂)`. -/
 @[expose] def boolMaj : (Fin 3 → Bool) → Bool :=
   fun x ↦ (x 0 && x 1) || (x 0 && x 2) || (x 1 && x 2)
+
 /-- Definitional unfolding of `boolMaj`. -/
 lemma boolMaj_def :
     boolMaj = fun x : Fin 3 → Bool ↦ (x 0 && x 1) || (x 0 && x 2) || (x 1 && x 2) := by rfl
+
 /-- Evaluation of `boolMaj`. -/
 @[simp, grind =] theorem boolMaj_apply (x : Fin 3 → Bool) :
     boolMaj x = ((x 0 && x 1) || (x 0 && x 2) || (x 1 && x 2)) := by rfl
 
 /-- Binary Sheffer stroke (NAND) `x ↦ !(x 0 && x 1)`. -/
 @[expose] def boolNand : (Fin 2 → Bool) → Bool := fun x ↦ !(x 0 && x 1)
+
 /-- Definitional unfolding of `boolNand`. -/
 lemma boolNand_def : boolNand = fun x : Fin 2 → Bool ↦ !(x 0 && x 1) := by rfl
+
 /-- Evaluation of `boolNand`. -/
 @[simp, grind =] theorem boolNand_apply (x : Fin 2 → Bool) :
     boolNand x = !(x 0 && x 1) := by rfl
 
 /-- Binary Peirce arrow (NOR) `x ↦ !(x 0 || x 1)`. -/
 @[expose] def boolNor : (Fin 2 → Bool) → Bool := fun x ↦ !(x 0 || x 1)
+
 /-- Definitional unfolding of `boolNor`. -/
 lemma boolNor_def : boolNor = fun x : Fin 2 → Bool ↦ !(x 0 || x 1) := by rfl
+
 /-- Evaluation of `boolNor`. -/
 @[simp, grind =] theorem boolNor_apply (x : Fin 2 → Bool) :
     boolNor x = !(x 0 || x 1) := by rfl
@@ -555,9 +590,11 @@ lemma boolNor_def : boolNor = fun x : Fin 2 → Bool ↦ !(x 0 || x 1) := by rfl
 /-- A Boolean operation `f : (Fin n → Bool) → Bool` is zero-preserving (Post class `T₀`) if
 `f (fun _ ↦ false) = false`. -/
 def IsZeroPreserving {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop := f (fun _ ↦ false) = false
+
 /-- Definitional unfolding of `IsZeroPreserving`. -/
 lemma isZeroPreserving_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsZeroPreserving f = (f (fun _ ↦ false) = false) := by rfl
+
 /-- Characterization of `IsZeroPreserving`. -/
 @[simp, grind =] lemma isZeroPreserving_iff {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsZeroPreserving f ↔ f (fun _ ↦ false) = false := by rfl
@@ -565,9 +602,11 @@ lemma isZeroPreserving_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
 /-- A Boolean operation `f : (Fin n → Bool) → Bool` is one-preserving (Post class `T₁`) if
 `f (fun _ ↦ true) = true`. -/
 def IsOnePreserving {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop := f (fun _ ↦ true) = true
+
 /-- Definitional unfolding of `IsOnePreserving`. -/
 lemma isOnePreserving_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsOnePreserving f = (f (fun _ ↦ true) = true) := by rfl
+
 /-- Characterization of `IsOnePreserving`. -/
 @[simp, grind =] lemma isOnePreserving_iff {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsOnePreserving f ↔ f (fun _ ↦ true) = true := by rfl
@@ -575,9 +614,11 @@ lemma isOnePreserving_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
 /-- A Boolean operation `f : (Fin n → Bool) → Bool` is monotone (Post class `M`) if it preserves
 the coordinatewise Boolean order `false ≤ true`. -/
 def IsMonotoneBool {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop := Monotone f
+
 /-- Definitional unfolding of `IsMonotoneBool`. -/
 lemma isMonotoneBool_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsMonotoneBool f = Monotone f := by rfl
+
 /-- Characterization of `IsMonotoneBool`. -/
 @[simp, grind =] lemma isMonotoneBool_iff {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsMonotoneBool f ↔ Monotone f := by rfl
@@ -586,9 +627,11 @@ lemma isMonotoneBool_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
 all inputs complements the output. -/
 def IsSelfDualBool {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop :=
   ∀ x, f (fun i ↦ !(x i)) = !(f x)
+
 /-- Definitional unfolding of `IsSelfDualBool`. -/
 lemma isSelfDualBool_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsSelfDualBool f = ∀ x, f (fun i ↦ !(x i)) = !(f x) := by rfl
+
 /-- Characterization of `IsSelfDualBool`. -/
 @[simp, grind =] lemma isSelfDualBool_iff {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsSelfDualBool f ↔ ∀ x, f (fun i ↦ !(x i)) = !(f x) := by rfl
@@ -604,8 +647,10 @@ def postCloneT0 : Clone Bool where
     have hgs : (fun i : Fin n ↦ g i (fun _ ↦ false)) = fun _ ↦ false :=
       funext fun i ↦ (hg i).2
     rw [hgs]; exact hf.2
+
 /-- Definitional unfolding of `postCloneT0`. -/
 lemma postCloneT0_def (n : ℕ) : postCloneT0.ops n = {f | 0 < n ∧ IsZeroPreserving f} := by rfl
+
 /-- Membership characterization for `postCloneT0`. -/
 @[simp, grind =] lemma mem_postCloneT0_ops_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
     f ∈ postCloneT0.ops n ↔ 0 < n ∧ IsZeroPreserving f := by rfl
@@ -621,8 +666,10 @@ def postCloneT1 : Clone Bool where
     have hgs : (fun i : Fin n ↦ g i (fun _ ↦ true)) = fun _ ↦ true :=
       funext fun i ↦ (hg i).2
     rw [hgs]; exact hf.2
+
 /-- Definitional unfolding of `postCloneT1`. -/
 lemma postCloneT1_def (n : ℕ) : postCloneT1.ops n = {f | 0 < n ∧ IsOnePreserving f} := by rfl
+
 /-- Membership characterization for `postCloneT1`. -/
 @[simp, grind =] lemma mem_postCloneT1_ops_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
     f ∈ postCloneT1.ops n ↔ 0 < n ∧ IsOnePreserving f := by rfl
@@ -633,8 +680,10 @@ def postCloneM : Clone Bool where
   ops_zero := by ext f; simp
   proj_mem i := ⟨Fin.pos i, fun _ _ h ↦ h i⟩
   comp_mem {n k f g} hf hg := ⟨(hg ⟨0, hf.1⟩).1, fun _ _ h ↦ hf.2 fun i ↦ (hg i).2 h⟩
+
 /-- Definitional unfolding of `postCloneM`. -/
 lemma postCloneM_def (n : ℕ) : postCloneM.ops n = {f | 0 < n ∧ IsMonotoneBool f} := by rfl
+
 /-- Membership characterization for `postCloneM`. -/
 @[simp, grind =] lemma mem_postCloneM_ops_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
     f ∈ postCloneM.ops n ↔ 0 < n ∧ IsMonotoneBool f := by rfl
@@ -649,8 +698,10 @@ def postCloneD : Clone Bool where
     have hgs : (fun i : Fin n ↦ g i (fun j ↦ !(x j))) = fun i ↦ !(g i x) :=
       funext fun i ↦ (hg i).2 x
     rw [hgs]; exact hf.2 fun i ↦ g i x
+
 /-- Definitional unfolding of `postCloneD`. -/
 lemma postCloneD_def (n : ℕ) : postCloneD.ops n = {f | 0 < n ∧ IsSelfDualBool f} := by rfl
+
 /-- Membership characterization for `postCloneD`. -/
 @[simp, grind =] lemma mem_postCloneD_ops_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
     f ∈ postCloneD.ops n ↔ 0 < n ∧ IsSelfDualBool f := by rfl
@@ -668,37 +719,51 @@ def postCloneL : Clone Bool where
     have hgs : (fun i : Fin n ↦ g i (fun j ↦ xor (xor (x j) (y j)) (z j))) =
         fun i ↦ xor (xor (g i x) (g i y)) (g i z) := funext fun i ↦ hg_mal i x y z
     rw [hgs, hf_mal]
+
 /-- Definitional unfolding of `postCloneL`. -/
 lemma postCloneL_def (n : ℕ) : postCloneL.ops n = {f | 0 < n ∧ IsAffineBool f} := by rfl
+
 /-- Membership characterization for `postCloneL`. -/
 @[simp, grind =] lemma mem_postCloneL_ops_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
     f ∈ postCloneL.ops n ↔ 0 < n ∧ IsAffineBool f := by rfl
 
 private lemma isZeroPreserving_constFalse : IsZeroPreserving (constFalse 1) := rfl
+
 private lemma not_isOnePreserving_constFalse : ¬ IsOnePreserving (constFalse 1) := by
   simp [constFalse_apply]
+
 private lemma isMonotoneBool_constFalse : IsMonotoneBool (constFalse 1) :=
   fun _ _ _ ↦ Bool.false_le _
+
 private lemma not_isSelfDualBool_constFalse : ¬ IsSelfDualBool (constFalse 1) := fun h ↦ by
   simpa [constFalse_apply] using h (fun _ ↦ false)
+
 private lemma isAffineBool_constFalse : IsAffineBool (constFalse 1) :=
   ⟨false, fun _ ↦ false, fun x ↦ by simp [constFalse_apply]⟩
 
 private lemma not_isZeroPreserving_constTrue : ¬ IsZeroPreserving (constTrue 1) := by
   simp [constTrue_apply]
+
 private lemma isOnePreserving_constTrue : IsOnePreserving (constTrue 1) := rfl
+
 private lemma isMonotoneBool_constTrue : IsMonotoneBool (constTrue 1) := fun _ _ _ ↦ le_rfl
+
 private lemma not_isSelfDualBool_constTrue : ¬ IsSelfDualBool (constTrue 1) := fun h ↦ by
   simpa [constTrue_apply] using h (fun _ ↦ false)
+
 private lemma isAffineBool_constTrue : IsAffineBool (constTrue 1) :=
   ⟨true, fun _ ↦ false, fun x ↦ by simp [constTrue_apply]⟩
 
 private lemma not_isZeroPreserving_boolNot : ¬ IsZeroPreserving boolNot := by simp [boolNot_apply]
+
 private lemma not_isOnePreserving_boolNot : ¬ IsOnePreserving boolNot := by simp [boolNot_apply]
+
 private lemma not_isMonotoneBool_boolNot : ¬ IsMonotoneBool boolNot := fun h ↦ by
   have hle := @h (fun _ ↦ false) (fun _ ↦ true) (fun _ ↦ Bool.false_le true)
   revert hle; decide
+
 private lemma isSelfDualBool_boolNot : IsSelfDualBool boolNot := fun _ ↦ rfl
+
 private lemma isAffineBool_boolNot : IsAffineBool boolNot := by
   refine ⟨true, fun _ ↦ true, fun x ↦ ?_⟩
   have heq : (fun _ : Fin 1 ↦ true) = fun j : Fin 1 ↦ decide (j = 0) := by
@@ -712,8 +777,10 @@ private lemma isMonotoneBool_boolAnd : IsMonotoneBool boolAnd := fun x y h ↦ b
     | (exfalso; revert h0; rw [hx0, hy0]; decide)
     | (exfalso; revert h1; rw [hx1, hy1]; decide)
     | decide
+
 private lemma not_isSelfDualBool_boolAnd : ¬ IsSelfDualBool boolAnd := fun h ↦
   absurd (h ![false, true]) (by decide)
+
 private lemma not_isAffineBool_boolAnd : ¬ IsAffineBool boolAnd := fun h ↦
   absurd ((isAffineBool_iff_xor_triple boolAnd).mp h ![false, false] ![true, false] ![false, true])
     (by decide)

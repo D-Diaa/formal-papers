@@ -824,6 +824,7 @@ end Eigenvalues
 section FinFourZModTwoWitness
 
 private abbrev V₂₄ := Fin 4 → ZMod 2
+
 private def stdVec₂₄ (i : Fin 4) : V₂₄ := Pi.single i 1
 
 private lemma stdVec₂₄_ne_zero (i : Fin 4) : stdVec₂₄ i ≠ 0 := by

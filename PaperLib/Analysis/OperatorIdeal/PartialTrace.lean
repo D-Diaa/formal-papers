@@ -188,20 +188,28 @@ theorem toStrongDual_injective :
   fun _ _ ↦ HilbertDual.ext
 
 instance instZero : Zero (HilbertDual 𝕜 H) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (HilbertDual 𝕜 H) := ⟨fun f g ↦ ⟨f.toStrongDual + g.toStrongDual⟩⟩
+
 instance instNeg : Neg (HilbertDual 𝕜 H) := ⟨fun f ↦ ⟨-f.toStrongDual⟩⟩
+
 instance instSub : Sub (HilbertDual 𝕜 H) := ⟨fun f g ↦ ⟨f.toStrongDual - g.toStrongDual⟩⟩
+
 instance instSMul {R : Type*} [SMul R (StrongDual 𝕜 H)] :
     SMul R (HilbertDual 𝕜 H) :=
   ⟨fun c f ↦ ⟨c • f.toStrongDual⟩⟩
 
 @[simp, grind =] theorem toStrongDual_zero : (0 : HilbertDual 𝕜 H).toStrongDual = 0 := rfl
+
 @[simp, grind =] theorem toStrongDual_add (f g : HilbertDual 𝕜 H) :
     (f + g).toStrongDual = f.toStrongDual + g.toStrongDual := rfl
+
 @[simp, grind =] theorem toStrongDual_neg (f : HilbertDual 𝕜 H) :
     (-f).toStrongDual = -f.toStrongDual := rfl
+
 @[simp, grind =] theorem toStrongDual_sub (f g : HilbertDual 𝕜 H) :
     (f - g).toStrongDual = f.toStrongDual - g.toStrongDual := rfl
+
 @[simp, grind =] theorem toStrongDual_smul {R : Type*} [SMul R (StrongDual 𝕜 H)]
     (c : R) (f : HilbertDual 𝕜 H) :
     (c • f).toStrongDual = c • f.toStrongDual := rfl

@@ -128,6 +128,7 @@ lemma isBanachFrameWithBounds_def :
       SequenceSpace.IsBKSpace ι ∧ 0 < C ∧ C ≤ D ∧
         ∀ x : E, ∃ d : Xd, (∀ k, ι d k = fDual k x) ∧ C * ‖x‖ ≤ ‖d‖ ∧ ‖d‖ ≤ D * ‖x‖ ∧ S d = x :=
   Iff.rfl
+
 @[grind =] lemma isBanachFrameWithBounds_iff :
     IsBanachFrameWithBounds 𝕜 ι fDual S C D ↔
       SequenceSpace.IsBKSpace ι ∧ 0 < C ∧ C ≤ D ∧
@@ -137,15 +138,19 @@ lemma isBanachFrameWithBounds_def :
 /-- The underlying BK-space property of a Banach frame with bounds. -/
 theorem IsBanachFrameWithBounds.isBKSpace (h : IsBanachFrameWithBounds 𝕜 ι fDual S C D) :
     SequenceSpace.IsBKSpace ι := h.1
+
 /-- Positivity of the lower frame bound `C`. -/
 theorem IsBanachFrameWithBounds.lower_pos (h : IsBanachFrameWithBounds 𝕜 ι fDual S C D) :
     0 < C := h.2.1
+
 /-- Ordering `C ≤ D` between lower and upper frame bounds. -/
 theorem IsBanachFrameWithBounds.bounds_le (h : IsBanachFrameWithBounds 𝕜 ι fDual S C D) :
     C ≤ D := h.2.2.1
+
 /-- Positivity of the upper frame bound `D`. -/
 theorem IsBanachFrameWithBounds.upper_pos (h : IsBanachFrameWithBounds 𝕜 ι fDual S C D) :
     0 < D := h.lower_pos.trans_le h.bounds_le
+
 /-- Existence of the coefficient sequence element in `Xd` for `x : E`. -/
 theorem IsBanachFrameWithBounds.exists_seq (h : IsBanachFrameWithBounds 𝕜 ι fDual S C D) (x : E) :
     ∃ d : Xd, (∀ k, ι d k = fDual k x) ∧ C * ‖x‖ ≤ ‖d‖ ∧ ‖d‖ ≤ D * ‖x‖ ∧ S d = x := h.2.2.2 x
@@ -220,18 +225,22 @@ theorem IsBanachFrameWithBounds.eq_zero_of_forall_apply_eq_zero
 
 lemma isBanachFrame_def :
     IsBanachFrame 𝕜 ι fDual S ↔ ∃ C D : ℝ, IsBanachFrameWithBounds 𝕜 ι fDual S C D := Iff.rfl
+
 @[grind =] lemma isBanachFrame_iff :
     IsBanachFrame 𝕜 ι fDual S ↔ ∃ C D : ℝ, IsBanachFrameWithBounds 𝕜 ι fDual S C D := Iff.rfl
 
 /-- Forgetting explicit bounds turns `IsBanachFrameWithBounds` into `IsBanachFrame`. -/
 theorem IsBanachFrameWithBounds.isBanachFrame (h : IsBanachFrameWithBounds 𝕜 ι fDual S C D) :
     IsBanachFrame 𝕜 ι fDual S := ⟨C, D, h⟩
+
 /-- The underlying sequence space of a Banach frame is a BK-space. -/
 theorem IsBanachFrame.isBKSpace (h : IsBanachFrame 𝕜 ι fDual S) : SequenceSpace.IsBKSpace ι :=
   let ⟨_, _, hCD⟩ := h; hCD.isBKSpace
+
 /-- The synthesis operator of a Banach frame is surjective. -/
 theorem IsBanachFrame.surjective (h : IsBanachFrame 𝕜 ι fDual S) : Function.Surjective S :=
   let ⟨_, _, hCD⟩ := h; hCD.surjective_synthesis
+
 /-- The dual sequence of a Banach frame has trivial common kernel. -/
 theorem IsBanachFrame.eq_zero_of_forall_apply_eq_zero (h : IsBanachFrame 𝕜 ι fDual S) {x : E}
     (hx : ∀ k, fDual k x = 0) : x = 0 :=
@@ -239,12 +248,14 @@ theorem IsBanachFrame.eq_zero_of_forall_apply_eq_zero (h : IsBanachFrame 𝕜 ι
 
 lemma isTightBanachFrameWithBound_def :
     IsTightBanachFrameWithBound 𝕜 ι fDual S C ↔ IsBanachFrameWithBounds 𝕜 ι fDual S C C := Iff.rfl
+
 @[grind =] lemma isTightBanachFrameWithBound_iff :
     IsTightBanachFrameWithBound 𝕜 ι fDual S C ↔ IsBanachFrameWithBounds 𝕜 ι fDual S C C := Iff.rfl
 
 /-- Every tight Banach frame with bound `C` is a Banach frame with bounds `C, C`. -/
 theorem IsTightBanachFrameWithBound.isBanachFrameWithBounds
     (h : IsTightBanachFrameWithBound 𝕜 ι fDual S C) : IsBanachFrameWithBounds 𝕜 ι fDual S C C := h
+
 /-- For a tight Banach frame with bound `C`, `‖h.analysisCLM x‖ = C * ‖x‖`. -/
 theorem IsTightBanachFrameWithBound.norm_analysisCLM_eq
     (h : IsTightBanachFrameWithBound 𝕜 ι fDual S C) (x : E) :
@@ -254,31 +265,37 @@ theorem IsTightBanachFrameWithBound.norm_analysisCLM_eq
 
 lemma isTightBanachFrame_def :
     IsTightBanachFrame 𝕜 ι fDual S ↔ ∃ C : ℝ, IsTightBanachFrameWithBound 𝕜 ι fDual S C := Iff.rfl
+
 @[grind =] lemma isTightBanachFrame_iff :
     IsTightBanachFrame 𝕜 ι fDual S ↔ ∃ C : ℝ, IsTightBanachFrameWithBound 𝕜 ι fDual S C := Iff.rfl
 
 /-- Forgetting the tight bound gives `IsTightBanachFrame`. -/
 theorem IsTightBanachFrameWithBound.isTightBanachFrame
     (h : IsTightBanachFrameWithBound 𝕜 ι fDual S C) : IsTightBanachFrame 𝕜 ι fDual S := ⟨C, h⟩
+
 /-- Every tight Banach frame is a Banach frame. -/
 theorem IsTightBanachFrame.isBanachFrame (h : IsTightBanachFrame 𝕜 ι fDual S) :
     IsBanachFrame 𝕜 ι fDual S := let ⟨C, hC⟩ := h; ⟨C, C, hC⟩
 
 lemma isNormalizedTightBanachFrame_def :
     IsNormalizedTightBanachFrame 𝕜 ι fDual S ↔ IsTightBanachFrameWithBound 𝕜 ι fDual S 1 := Iff.rfl
+
 @[grind =] lemma isNormalizedTightBanachFrame_iff :
     IsNormalizedTightBanachFrame 𝕜 ι fDual S ↔ IsTightBanachFrameWithBound 𝕜 ι fDual S 1 := Iff.rfl
 
 /-- Every normalized tight Banach frame is a tight Banach frame with bound `1`. -/
 theorem IsNormalizedTightBanachFrame.isTightBanachFrameWithBound
     (h : IsNormalizedTightBanachFrame 𝕜 ι fDual S) : IsTightBanachFrameWithBound 𝕜 ι fDual S 1 := h
+
 /-- Every normalized tight Banach frame is a tight Banach frame. -/
 theorem IsNormalizedTightBanachFrame.isTightBanachFrame
     (h : IsNormalizedTightBanachFrame 𝕜 ι fDual S) : IsTightBanachFrame 𝕜 ι fDual S := ⟨1, h⟩
+
 /-- Every normalized tight Banach frame is a Banach frame. -/
 theorem IsNormalizedTightBanachFrame.isBanachFrame
     (h : IsNormalizedTightBanachFrame 𝕜 ι fDual S) : IsBanachFrame 𝕜 ι fDual S :=
   h.isTightBanachFrame.isBanachFrame
+
 /-- For a normalized tight Banach frame, the analysis operator is norm-preserving. -/
 theorem IsNormalizedTightBanachFrame.norm_analysisCLM_eq
     (h : IsNormalizedTightBanachFrame 𝕜 ι fDual S) (x : E) :
@@ -304,6 +321,7 @@ def evalSeqLM (fDual : ℕ → StrongDual 𝕜 E) : E →ₗ[𝕜] (ℕ → 𝕜
 
 lemma evalSeqLM_def (fDual : ℕ → StrongDual 𝕜 E) (x : E) :
     evalSeqLM 𝕜 fDual x = fun n ↦ fDual n x := by rfl
+
 @[simp, grind =] lemma evalSeqLM_apply (fDual : ℕ → StrongDual 𝕜 E) (x : E) (n : ℕ) :
     evalSeqLM 𝕜 fDual x n = fDual n x := by rfl
 
@@ -325,6 +343,7 @@ lemma admitsBanachFrame_def (fDual : ℕ → StrongDual 𝕜 E) :
     AdmitsBanachFrame 𝕜 fDual ↔
       ∃ (Xd : Type v) (_ : NormedAddCommGroup Xd) (_ : NormedSpace 𝕜 Xd) (_ : CompleteSpace Xd)
         (ι : Xd →ₗ[𝕜] (ℕ → 𝕜)) (S : Xd →L[𝕜] E), IsBanachFrame 𝕜 ι fDual S := Iff.rfl
+
 @[grind =] lemma admitsBanachFrame_iff (fDual : ℕ → StrongDual 𝕜 E) :
     AdmitsBanachFrame 𝕜 fDual ↔
       ∃ (Xd : Type v) (_ : NormedAddCommGroup Xd) (_ : NormedSpace 𝕜 Xd) (_ : CompleteSpace Xd)
@@ -346,8 +365,10 @@ def deleteSeqAt {α : Type*} (m : ℕ) (s : ℕ → α) (k : ℕ) : α := if k <
 
 lemma deleteSeqAt_def {α : Type*} (m : ℕ) (s : ℕ → α) (k : ℕ) :
     deleteSeqAt m s k = if k < m then s k else s (k + 1) := by rfl
+
 @[simp, grind =] lemma deleteSeqAt_of_lt {α : Type*} {m k : ℕ} (h : k < m) (s : ℕ → α) :
     deleteSeqAt m s k = s k := by rw [deleteSeqAt_def, ite_eq_left h]
+
 @[simp, grind =] lemma deleteSeqAt_of_ge {α : Type*} {m k : ℕ} (h : m ≤ k) (s : ℕ → α) :
     deleteSeqAt m s k = s (k + 1) := by rw [deleteSeqAt_def, ite_eq_right (not_lt.mpr h)]
 
@@ -396,10 +417,12 @@ lemma isExactBanachFrame_def {ι : Xd →ₗ[𝕜] (ℕ → 𝕜)} {fDual : ℕ 
     {S : Xd →L[𝕜] E} :
     IsExactBanachFrame 𝕜 ι fDual S ↔
       IsBanachFrame 𝕜 ι fDual S ∧ ∀ m : ℕ, ¬ AdmitsBanachFrame 𝕜 (deleteSeqAt m fDual) := Iff.rfl
+
 @[grind =] lemma isExactBanachFrame_iff {ι : Xd →ₗ[𝕜] (ℕ → 𝕜)} {fDual : ℕ → StrongDual 𝕜 E}
     {S : Xd →L[𝕜] E} :
     IsExactBanachFrame 𝕜 ι fDual S ↔
       IsBanachFrame 𝕜 ι fDual S ∧ ∀ m : ℕ, ¬ AdmitsBanachFrame 𝕜 (deleteSeqAt m fDual) := Iff.rfl
+
 /-- Every exact Banach frame is a Banach frame. -/
 theorem IsExactBanachFrame.isBanachFrame {ι : Xd →ₗ[𝕜] (ℕ → 𝕜)} {fDual : ℕ → StrongDual 𝕜 E}
     {S : Xd →L[𝕜] E} (h : IsExactBanachFrame 𝕜 ι fDual S) : IsBanachFrame 𝕜 ι fDual S := h.1
@@ -426,16 +449,22 @@ variable {𝕜} {fDual : ℕ → StrongDual 𝕜 E} {htot : ∀ x : E, (∀ n, f
 
 /-- Zero element of `CanonicalSeqSpace 𝕜 fDual htot`. -/
 instance : Zero (CanonicalSeqSpace 𝕜 fDual htot) := ⟨⟨0⟩⟩
+
 /-- Addition on `CanonicalSeqSpace 𝕜 fDual htot`. -/
 instance : Add (CanonicalSeqSpace 𝕜 fDual htot) := ⟨fun x y ↦ ⟨x.toRange + y.toRange⟩⟩
+
 /-- Negation on `CanonicalSeqSpace 𝕜 fDual htot`. -/
 instance : Neg (CanonicalSeqSpace 𝕜 fDual htot) := ⟨fun x ↦ ⟨-x.toRange⟩⟩
+
 /-- Subtraction on `CanonicalSeqSpace 𝕜 fDual htot`. -/
 instance : Sub (CanonicalSeqSpace 𝕜 fDual htot) := ⟨fun x y ↦ ⟨x.toRange - y.toRange⟩⟩
+
 /-- Natural-number scalar multiplication on `CanonicalSeqSpace 𝕜 fDual htot`. -/
 instance : SMul ℕ (CanonicalSeqSpace 𝕜 fDual htot) := ⟨fun n x ↦ ⟨n • x.toRange⟩⟩
+
 /-- Integer scalar multiplication on `CanonicalSeqSpace 𝕜 fDual htot`. -/
 instance : SMul ℤ (CanonicalSeqSpace 𝕜 fDual htot) := ⟨fun n x ↦ ⟨n • x.toRange⟩⟩
+
 /-- Scalar multiplication on `CanonicalSeqSpace 𝕜 fDual htot`. -/
 instance : SMul 𝕜 (CanonicalSeqSpace 𝕜 fDual htot) := ⟨fun c x ↦ ⟨c • x.toRange⟩⟩
 
@@ -452,7 +481,9 @@ instance instModule : Module 𝕜 (CanonicalSeqSpace 𝕜 fDual htot) :=
 
 private lemma toRange_add (x y : CanonicalSeqSpace 𝕜 fDual htot) :
     (x + y).toRange = x.toRange + y.toRange := rfl
+
 private lemma toRange_neg (x : CanonicalSeqSpace 𝕜 fDual htot) : (-x).toRange = -x.toRange := rfl
+
 private lemma toRange_smul (c : 𝕜) (x : CanonicalSeqSpace 𝕜 fDual htot) :
     (c • x).toRange = c • x.toRange := rfl
 
@@ -632,28 +663,38 @@ section RetroBanachFrame
 
 private structure SepUpgrade (F : Type*) where
   val : F
+
 private instance {F : Type*} [Zero F] : Zero (SepUpgrade F) := ⟨⟨0⟩⟩
+
 private instance {F : Type*} [Add F] : Add (SepUpgrade F) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private instance {F : Type*} [Neg F] : Neg (SepUpgrade F) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private instance {F : Type*} [Sub F] : Sub (SepUpgrade F) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private instance {R F : Type*} [SMul R F] : SMul R (SepUpgrade F) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 private instance {F : Type*} [AddCommGroup F] : AddCommGroup (SepUpgrade F) :=
   Function.Injective.addCommGroup SepUpgrade.val (fun ⟨_⟩ ⟨_⟩ h ↦ congrArg SepUpgrade.mk h)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 private instance {R F : Type*} [Semiring R] [AddCommGroup F] [Module R F] :
     Module R (SepUpgrade F) :=
   Function.Injective.module R
     { toFun := SepUpgrade.val, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     (fun ⟨_⟩ ⟨_⟩ h ↦ congrArg SepUpgrade.mk h) (fun _ _ ↦ rfl)
+
 private noncomputable instance {F : Type*} [SeminormedAddCommGroup F] :
     SeminormedAddCommGroup (SepUpgrade F) :=
   SeminormedAddCommGroup.induced (SepUpgrade F) F
     ({ toFun := SepUpgrade.val, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } : SepUpgrade F →+ F)
+
 private noncomputable instance {𝕜 F : Type*} [NormedField 𝕜] [SeminormedAddCommGroup F]
     [NormedSpace 𝕜 F] : NormedSpace 𝕜 (SepUpgrade F) :=
   _root_.NormedSpace.induced 𝕜 (SepUpgrade F) F
     ({ toFun := SepUpgrade.val, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } :
       SepUpgrade F →ₗ[𝕜] F)
+
 private instance {F : Type*} [SeminormedAddCommGroup F] [CompleteSpace F] :
     CompleteSpace (SepUpgrade F) :=
   ({ toFun := SepUpgrade.val, invFun := SepUpgrade.mk, left_inv := fun ⟨_⟩ ↦ rfl,
@@ -707,6 +748,7 @@ variable {𝕜} {ι : Zd →ₗ[𝕜] (ℕ → 𝕜)} {f : ℕ → E} {Θ : Zd �
 lemma isRetroBanachFrameWithBounds_def :
     IsRetroBanachFrameWithBounds 𝕜 ι f Θ A₀ B₀ ↔
       IsBanachFrameWithBounds 𝕜 ι (fun k ↦ inclusionInDoubleDual 𝕜 E (f k)) Θ A₀ B₀ := Iff.rfl
+
 @[grind =] lemma isRetroBanachFrameWithBounds_iff :
     IsRetroBanachFrameWithBounds 𝕜 ι f Θ A₀ B₀ ↔
       IsBanachFrameWithBounds 𝕜 ι (fun k ↦ inclusionInDoubleDual 𝕜 E (f k)) Θ A₀ B₀ := Iff.rfl
@@ -722,12 +764,15 @@ theorem isRetroBanachFrameWithBounds_iff_forall_dual :
 lemma isRetroBanachFrame_def :
     IsRetroBanachFrame 𝕜 ι f Θ ↔
       IsBanachFrame 𝕜 ι (fun k ↦ inclusionInDoubleDual 𝕜 E (f k)) Θ := Iff.rfl
+
 @[grind =] lemma isRetroBanachFrame_iff :
     IsRetroBanachFrame 𝕜 ι f Θ ↔ ∃ A₀ B₀ : ℝ, IsRetroBanachFrameWithBounds 𝕜 ι f Θ A₀ B₀ :=
   Iff.rfl
+
 /-- Forgetting explicit retro frame bounds gives `IsRetroBanachFrame`. -/
 theorem IsRetroBanachFrameWithBounds.isRetroBanachFrame
     (h : IsRetroBanachFrameWithBounds 𝕜 ι f Θ A₀ B₀) : IsRetroBanachFrame 𝕜 ι f Θ := ⟨A₀, B₀, h⟩
+
 /-- Universe-polymorphic introduction for `AdmitsRetroBanachFrame` from a Banach sequence space
 `Zd` in any universe `w`. -/
 theorem IsRetroBanachFrame.admitsRetroBanachFrame [CompleteSpace Zd]
@@ -737,6 +782,7 @@ theorem IsRetroBanachFrame.admitsRetroBanachFrame [CompleteSpace Zd]
 lemma admitsRetroBanachFrame_def (f : ℕ → E) :
     AdmitsRetroBanachFrame 𝕜 f ↔ AdmitsBanachFrame 𝕜 (fun k ↦ inclusionInDoubleDual 𝕜 E (f k)) :=
   Iff.rfl
+
 @[grind =] lemma admitsRetroBanachFrame_iff (f : ℕ → E) :
     AdmitsRetroBanachFrame 𝕜 f ↔
       ∃ (Zd : Type v) (_ : NormedAddCommGroup Zd) (_ : NormedSpace 𝕜 Zd) (_ : CompleteSpace Zd)
@@ -813,6 +859,7 @@ lemma isPreShrinkingSchauderFrame_def :
     IsPreShrinkingSchauderFrame 𝕜 f fDual ↔
       IsSchauderFrame 𝕜 f fDual ∧ (Submodule.span 𝕜 (Set.range fDual)).topologicalClosure = ⊤ :=
   Iff.rfl
+
 @[grind =] lemma isPreShrinkingSchauderFrame_iff :
     IsPreShrinkingSchauderFrame 𝕜 f fDual ↔
       IsSchauderFrame 𝕜 f fDual ∧ (Submodule.span 𝕜 (Set.range fDual)).topologicalClosure = ⊤ :=
@@ -821,6 +868,7 @@ lemma isPreShrinkingSchauderFrame_def :
 /-- Underlying Schauder frame of a pre-shrinking Schauder frame. -/
 theorem IsPreShrinkingSchauderFrame.isSchauderFrame (h : IsPreShrinkingSchauderFrame 𝕜 f fDual) :
     IsSchauderFrame 𝕜 f fDual := h.1
+
 /-- Closed-span-of-duals condition of a pre-shrinking Schauder frame. -/
 theorem IsPreShrinkingSchauderFrame.topologicalClosure_span_dual_eq_top
     (h : IsPreShrinkingSchauderFrame 𝕜 f fDual) :
@@ -840,6 +888,7 @@ lemma isShrinkingSchauderFrame_def :
     IsShrinkingSchauderFrame 𝕜 f fDual ↔
       IsSchauderFrame 𝕜 f fDual ∧
         IsSchauderFrame 𝕜 fDual (fun k ↦ inclusionInDoubleDual 𝕜 E (f k)) := Iff.rfl
+
 @[grind =] lemma isShrinkingSchauderFrame_iff :
     IsShrinkingSchauderFrame 𝕜 f fDual ↔
       IsSchauderFrame 𝕜 f fDual ∧
@@ -856,14 +905,17 @@ theorem isShrinkingSchauderFrame_iff_tendsto :
 /-- Underlying Schauder frame of a shrinking Schauder frame. -/
 theorem IsShrinkingSchauderFrame.isSchauderFrame (h : IsShrinkingSchauderFrame 𝕜 f fDual) :
     IsSchauderFrame 𝕜 f fDual := h.1
+
 /-- Dual Schauder frame property of a shrinking Schauder frame. -/
 theorem IsShrinkingSchauderFrame.isSchauderFrame_dual (h : IsShrinkingSchauderFrame 𝕜 f fDual) :
     IsSchauderFrame 𝕜 fDual (fun k ↦ inclusionInDoubleDual 𝕜 E (f k)) := h.2
+
 /-- Norm convergence `∑ k < n, φ (f k) • fDual k → φ` for a shrinking Schauder frame. -/
 theorem IsShrinkingSchauderFrame.tendsto_dual (h : IsShrinkingSchauderFrame 𝕜 f fDual)
     (φ : StrongDual 𝕜 E) :
     Tendsto (fun n ↦ ∑ k ∈ Finset.range n, φ (f k) • fDual k) atTop (𝓝 φ) := by
   simpa using isSchauderFrame_iff.mp h.2 φ
+
 /-- Every shrinking Schauder frame is pre-shrinking. -/
 theorem IsShrinkingSchauderFrame.isPreShrinkingSchauderFrame
     (h : IsShrinkingSchauderFrame 𝕜 f fDual) : IsPreShrinkingSchauderFrame 𝕜 f fDual :=
@@ -988,22 +1040,26 @@ section RealSpecializations
 theorem isShrinkingSchauderFrame_lp_two_real :
     IsShrinkingSchauderFrame ℝ (fun k : ℕ ↦ lp.single (2 : ℝ≥0∞) k (1 : ℝ))
       (fun k : ℕ ↦ lp.evalCLM ℝ (fun _ : ℕ ↦ ℝ) 2 k) := isShrinkingSchauderFrame_lp_two ℝ
+
 /-- Concrete witness on `ℓ²(ℕ, ℝ)`: the standard coordinate functionals form an exact Banach
 frame. -/
 theorem isExactBanachFrame_lp_two_real :
     IsExactBanachFrame ℝ (SequenceSpace.lpToSeqLM ℝ 2)
       (fun k : ℕ ↦ lp.evalCLM ℝ (fun _ : ℕ ↦ ℝ) 2 k)
       (ContinuousLinearMap.id ℝ (lp (fun _ : ℕ ↦ ℝ) 2)) := isExactBanachFrame_lp_two ℝ
+
 /-- Concrete witness on `ℓ²(ℕ, ℝ)`: the standard unit basis forms a retro Banach frame. -/
 theorem isRetroBanachFrame_lp_two_real :
     IsRetroBanachFrame ℝ (SequenceSpace.lpToSeqLM ℝ 2)
       (fun k : ℕ ↦ lp.single (2 : ℝ≥0∞) k (1 : ℝ))
       (lp.dualEquiv ℝ ℕ 2 2 (by norm_num)).toLinearIsometry.toContinuousLinearMap :=
   isRetroBanachFrame_lp_two ℝ
+
 /-- Concrete witness on `ℓ¹(ℕ, ℝ)`: the standard unit basis is a Schauder frame. -/
 theorem isSchauderFrame_lp_one_real :
     IsSchauderFrame ℝ (fun k : ℕ ↦ lp.single (1 : ℝ≥0∞) k (1 : ℝ))
       (fun k : ℕ ↦ lp.evalCLM ℝ (fun _ : ℕ ↦ ℝ) 1 k) := isSchauderFrame_lp_one ℝ
+
 /-- Concrete separation witness on `ℓ¹(ℕ, ℝ)`: the standard unit Schauder frame is not
 pre-shrinking. -/
 theorem not_isPreShrinkingSchauderFrame_lp_one_real :

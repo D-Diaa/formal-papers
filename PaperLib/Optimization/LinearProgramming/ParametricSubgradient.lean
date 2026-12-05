@@ -84,12 +84,15 @@ lemma paramLPPrimalFeasible_iff :
 /-- Coordinatewise constraint `(A *ᵥ z) j ≤ (B *ᵥ x + b) j` for parametric primal feasibility. -/
 theorem ParamLPPrimalFeasible.mulVec_le (hz : ParamLPPrimalFeasible A B b x z) (j : k) :
     (A *ᵥ z) j ≤ (B *ᵥ x + b) j := hz.1 j
+
 /-- Nonnegativity `0 ≤ z i` for parametric primal feasibility. -/
 theorem ParamLPPrimalFeasible.nonneg (hz : ParamLPPrimalFeasible A B b x z) (i : l) : 0 ≤ z i :=
   hz.2 i
+
 /-- Parametric primal feasibility coincides with `IsIneqDualFeasible Aᵀ (B *ᵥ x + b) z`. -/
 theorem paramLPPrimalFeasible_iff_isIneqDualFeasible :
     ParamLPPrimalFeasible A B b x z ↔ IsIneqDualFeasible Aᵀ (B *ᵥ x + b) z := .rfl
+
 /-- Coercion from `ParamLPPrimalFeasible` to `IsIneqDualFeasible`. -/
 theorem ParamLPPrimalFeasible.to_isIneqDualFeasible (hz : ParamLPPrimalFeasible A B b x z) :
     IsIneqDualFeasible Aᵀ (B *ᵥ x + b) z := hz
@@ -111,12 +114,15 @@ lemma paramLPPrimalOptimal_iff : ParamLPPrimalOptimal A B b c x z ↔
 /-- A parametric primal optimal vector is primal feasible. -/
 theorem ParamLPPrimalOptimal.isParamLPPrimalFeasible (hz : ParamLPPrimalOptimal A B b c x z) :
     ParamLPPrimalFeasible A B b x z := hz.1
+
 /-- Objective maximality `c ⬝ᵥ z' ≤ c ⬝ᵥ z` for parametric primal optimality. -/
 theorem ParamLPPrimalOptimal.dotProduct_le (hz : ParamLPPrimalOptimal A B b c x z)
     (hz' : ParamLPPrimalFeasible A B b x z') : c ⬝ᵥ z' ≤ c ⬝ᵥ z := hz.2 z' hz'
+
 /-- Parametric primal optimality coincides with `IsIneqDualOptimal Aᵀ c (B *ᵥ x + b) z`. -/
 theorem paramLPPrimalOptimal_iff_isIneqDualOptimal :
     ParamLPPrimalOptimal A B b c x z ↔ IsIneqDualOptimal Aᵀ c (B *ᵥ x + b) z := .rfl
+
 /-- Coercion from `ParamLPPrimalOptimal` to `IsIneqDualOptimal`. -/
 theorem ParamLPPrimalOptimal.to_isIneqDualOptimal (hz : ParamLPPrimalOptimal A B b c x z) :
     IsIneqDualOptimal Aᵀ c (B *ᵥ x + b) z := hz
@@ -142,11 +148,14 @@ lemma paramLPDualFeasible_iff :
 /-- Coordinatewise dual constraint `c i ≤ (Aᵀ *ᵥ pi) i`. -/
 theorem ParamLPDualFeasible.le_transpose_mulVec (hpi : ParamLPDualFeasible A c pi) (i : l) :
     c i ≤ (Aᵀ *ᵥ pi) i := hpi.1 i
+
 /-- Nonnegativity `0 ≤ pi j` for parametric dual feasibility. -/
 theorem ParamLPDualFeasible.nonneg (hpi : ParamLPDualFeasible A c pi) (j : k) : 0 ≤ pi j := hpi.2 j
+
 /-- Parametric dual feasibility coincides with `IsIneqPrimalFeasible Aᵀ c pi`. -/
 theorem paramLPDualFeasible_iff_isIneqPrimalFeasible :
     ParamLPDualFeasible A c pi ↔ IsIneqPrimalFeasible Aᵀ c pi := .rfl
+
 /-- Coercion from `ParamLPDualFeasible` to `IsIneqPrimalFeasible`. -/
 theorem ParamLPDualFeasible.to_isIneqPrimalFeasible (hpi : ParamLPDualFeasible A c pi) :
     IsIneqPrimalFeasible Aᵀ c pi := hpi
@@ -170,13 +179,16 @@ lemma paramLPDualOptimal_iff {B : Matrix k m R} {b : k → R} {x : m → R} :
 /-- A parametric dual optimal multiplier is dual feasible. -/
 theorem ParamLPDualOptimal.isParamLPDualFeasible {B : Matrix k m R} {b : k → R} {x : m → R}
     (hpi : ParamLPDualOptimal A B b c x pi) : ParamLPDualFeasible A c pi := hpi.1
+
 /-- Dual objective minimality `(B *ᵥ x + b) ⬝ᵥ pi ≤ (B *ᵥ x + b) ⬝ᵥ pi'`. -/
 theorem ParamLPDualOptimal.le_dotProduct {B : Matrix k m R} {b : k → R} {x : m → R}
     (hpi : ParamLPDualOptimal A B b c x pi) (hpi' : ParamLPDualFeasible A c pi') :
     (B *ᵥ x + b) ⬝ᵥ pi ≤ (B *ᵥ x + b) ⬝ᵥ pi' := hpi.2 pi' hpi'
+
 /-- Parametric dual optimality coincides with `IsIneqPrimalOptimal Aᵀ c (B *ᵥ x + b) pi`. -/
 theorem paramLPDualOptimal_iff_isIneqPrimalOptimal {B : Matrix k m R} {b : k → R} {x : m → R} :
     ParamLPDualOptimal A B b c x pi ↔ IsIneqPrimalOptimal Aᵀ c (B *ᵥ x + b) pi := .rfl
+
 /-- Coercion from `ParamLPDualOptimal` to `IsIneqPrimalOptimal`. -/
 theorem ParamLPDualOptimal.to_isIneqPrimalOptimal {B : Matrix k m R} {b : k → R} {x : m → R}
     (hpi : ParamLPDualOptimal A B b c x pi) :
@@ -206,6 +218,7 @@ lemma mem_paramLPDomain_iff {A : Matrix k l R} {B : Matrix k m R}
 theorem exists_paramLPPrimalFeasible_of_mem_domain {A : Matrix k l R} {B : Matrix k m R}
     {b : k → R} {c : l → R} {x : m → R} (hx : x ∈ ParamLPDomain A B b c) :
     ∃ z, ParamLPPrimalFeasible A B b x z := hx.1
+
 /-- Upper-boundedness of the primal objective image for `x ∈ ParamLPDomain A B b c`. -/
 theorem bddAbove_paramLP_of_mem_domain {A : Matrix k l R} {B : Matrix k m R}
     {b : k → R} {c : l → R} {x : m → R} (hx : x ∈ ParamLPDomain A B b c) :

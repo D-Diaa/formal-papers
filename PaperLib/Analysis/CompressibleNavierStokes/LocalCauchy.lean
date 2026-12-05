@@ -39,15 +39,23 @@ open scoped NNReal ENNReal BoundedContinuousFunction ContDiff
 section SlabLiftAndConstants
 
 theorem one_half_pos : (0 : ℝ≥0) < 1 / 2 := by norm_num
+
 theorem one_half_lt_one : (1 / 2 : ℝ≥0) < 1 := by norm_num
+
 theorem one_half_le_one : (1 / 2 : ℝ≥0) ≤ 1 := one_half_lt_one.le
+
 theorem one_quarter_pos : (0 : ℝ≥0) < 1 / 4 := by norm_num
+
 theorem one_quarter_lt_one_half : (1 / 4 : ℝ≥0) < 1 / 2 := by norm_num
+
 theorem one_quarter_le_one_half : (1 / 4 : ℝ≥0) ≤ 1 / 2 := one_quarter_lt_one_half.le
+
 theorem one_quarter_lt_one : (1 / 4 : ℝ≥0) < 1 := by norm_num
+
 theorem one_quarter_le_one : (1 / 4 : ℝ≥0) ≤ 1 := one_quarter_lt_one.le
 
 theorem one_sub_half_div_two : (1 : ℝ) - ((1 / 2 : ℝ≥0) : ℝ) / 2 = 3 / 4 := by norm_num
+
 theorem one_sub_quarter_div_two : (1 : ℝ) - ((1 / 4 : ℝ≥0) : ℝ) / 2 = 7 / 8 := by norm_num
 
 /-- Spatial projection `slab t₀ t₁ → E1`. -/

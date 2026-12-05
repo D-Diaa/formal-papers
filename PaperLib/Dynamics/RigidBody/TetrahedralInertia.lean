@@ -155,6 +155,7 @@ theorem tetDet4x4_eq_dotProduct_cross (a : Fin 4 → Fin 3 → ℝ) :
 theorem tetDet4x4_pos_iff_dotProduct_cross_pos (a : Fin 4 → Fin 3 → ℝ) :
     0 < tetDet4x4 a ↔ 0 < (a 0 - a 1) ⬝ᵥ ((a 2 - a 1) ⨯₃ (a 3 - a 1)) := by
   rw [tetDet4x4_eq_dotProduct_cross]
+
 /-- Exact relation between `Dynamics.tetDet4x4` and `EuclideanGeometry.signedTetVolume`:
 `tetDet4x4 a = -(6 * EuclideanGeometry.signedTetVolume a)`. -/
 theorem tetDet4x4_eq_neg_six_signedTetVolume (a : Fin 4 → Fin 3 → ℝ) :
@@ -163,10 +164,12 @@ theorem tetDet4x4_eq_neg_six_signedTetVolume (a : Fin 4 → Fin 3 → ℝ) :
   simp only [dotProduct, Fin.sum_univ_three, cross_apply, Pi.sub_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   ring
+
 /-- Translation invariance of `Dynamics.tetDet4x4`. -/
 @[simp] theorem tetDet4x4_add_const (a : Fin 4 → Fin 3 → ℝ) (c : Fin 3 → ℝ) :
     tetDet4x4 (fun i ↦ a i + c) = tetDet4x4 a := by
   simp only [tetDet4x4_eq_dotProduct_cross, add_sub_add_right_eq_sub]
+
 /-- Swapping vertices `2` and `3` negates `Dynamics.tetDet4x4`. -/
 theorem tetDet4x4_swap_two_three (a : Fin 4 → Fin 3 → ℝ) :
     tetDet4x4 ![a 0, a 1, a 3, a 2] = -tetDet4x4 a := by
@@ -176,17 +179,21 @@ theorem tetDet4x4_swap_two_three (a : Fin 4 → Fin 3 → ℝ) :
 
 /-- Signed volume `(1 / 6) * tetDet4x4 a` from the homogeneous $4 \times 4$ determinant. -/
 def tetSignedVolDet (a : Fin 4 → Fin 3 → ℝ) : ℝ := (1 / 6 : ℝ) * tetDet4x4 a
+
 /-- Definitional unfolding of `Dynamics.tetSignedVolDet`. -/
 theorem tetSignedVolDet_def (a : Fin 4 → Fin 3 → ℝ) :
     tetSignedVolDet a = (1 / 6 : ℝ) * tetDet4x4 a := rfl
+
 /-- Exact sign bridge: `tetSignedVolDet a = -EuclideanGeometry.signedTetVolume a`. -/
 theorem tetSignedVolDet_eq_neg_signedTetVolume (a : Fin 4 → Fin 3 → ℝ) :
     tetSignedVolDet a = -signedTetVolume a := by
   rw [tetSignedVolDet_def, tetDet4x4_eq_neg_six_signedTetVolume]; ring
+
 /-- Translation invariance of `Dynamics.tetSignedVolDet`. -/
 @[simp] theorem tetSignedVolDet_add_const (a : Fin 4 → Fin 3 → ℝ) (c : Fin 3 → ℝ) :
     tetSignedVolDet (fun i ↦ a i + c) = tetSignedVolDet a := by
   rw [tetSignedVolDet_def, tetDet4x4_add_const, tetSignedVolDet_def]
+
 /-- Swapping vertices `2` and `3` negates `Dynamics.tetSignedVolDet`. -/
 theorem tetSignedVolDet_swap_two_three (a : Fin 4 → Fin 3 → ℝ) :
     tetSignedVolDet ![a 0, a 1, a 3, a 2] = -tetSignedVolDet a := by
@@ -194,21 +201,26 @@ theorem tetSignedVolDet_swap_two_three (a : Fin 4 → Fin 3 → ℝ) :
 
 /-- Centroid `(1 / 4) • (a 0 + a 1 + a 2 + a 3)` of a tetrahedron with vertices `a`. -/
 def tetCentroid (a : Fin 4 → Fin 3 → ℝ) : Fin 3 → ℝ := (1 / 4 : ℝ) • (a 0 + a 1 + a 2 + a 3)
+
 /-- Definitional unfolding of `Dynamics.tetCentroid`. -/
 theorem tetCentroid_def (a : Fin 4 → Fin 3 → ℝ) :
     tetCentroid a = (1 / 4 : ℝ) • (a 0 + a 1 + a 2 + a 3) := rfl
+
 /-- Coordinatewise evaluation of `Dynamics.tetCentroid`. -/
 @[simp, grind =] theorem tetCentroid_apply (a : Fin 4 → Fin 3 → ℝ) (k : Fin 3) :
     tetCentroid a k = (1 / 4 : ℝ) * (a 0 k + a 1 k + a 2 k + a 3 k) := rfl
+
 /-- Sum characterization `tetCentroid a = (1 / 4) • ∑ i : Fin 4, a i`. -/
 theorem tetCentroid_eq_sum (a : Fin 4 → Fin 3 → ℝ) :
     tetCentroid a = (1 / 4 : ℝ) • ∑ i : Fin 4, a i := by
   rw [tetCentroid_def, Fin.sum_univ_four]
+
 /-- Translation equivariance of `Dynamics.tetCentroid`: translating all vertices by `c` shifts
 the centroid by `c`. -/
 theorem tetCentroid_add_const (a : Fin 4 → Fin 3 → ℝ) (c : Fin 3 → ℝ) :
     tetCentroid (fun i ↦ a i + c) = tetCentroid a + c := by
   ext k; simp only [tetCentroid_apply, Pi.add_apply]; ring
+
 /-- Permutation invariance of `Dynamics.tetCentroid`. -/
 theorem tetCentroid_comp_perm (a : Fin 4 → Fin 3 → ℝ) (σ : Equiv.Perm (Fin 4)) :
     tetCentroid (a ∘ σ) = tetCentroid a := by
@@ -431,43 +443,53 @@ theorem tononInertiaMatrix_apply_eq_symmQuadSum (ρ V : ℝ) (a : Fin 4 → Fin 
 @[simp] theorem tononInertiaMatrix_transpose (ρ V : ℝ) (a : Fin 4 → Fin 3 → ℝ) :
     (tononInertiaMatrix ρ V a)ᵀ = tononInertiaMatrix ρ V a := by
   ext p q; fin_cases p <;> fin_cases q <;> rfl
+
 /-- `Dynamics.tononInertiaMatrix` is symmetric (`Matrix.IsSymm`). -/
 theorem isSymm_tononInertiaMatrix (ρ V : ℝ) (a : Fin 4 → Fin 3 → ℝ) :
     (tononInertiaMatrix ρ V a).IsSymm := tononInertiaMatrix_transpose ρ V a
+
 /-- `Dynamics.tononInertiaMatrix` vanishes when the signed volume is `0`. -/
 @[simp] theorem tononInertiaMatrix_zero_vol (ρ : ℝ) (a : Fin 4 → Fin 3 → ℝ) :
     tononInertiaMatrix ρ 0 a = 0 := by
   ext p q; rw [tononInertiaMatrix_apply_eq_symmQuadSum]; simp
+
 /-- `Dynamics.tononInertiaMatrix` is additive in the signed volume `V`. -/
 theorem tononInertiaMatrix_add_vol (ρ V₁ V₂ : ℝ) (a : Fin 4 → Fin 3 → ℝ) :
     tononInertiaMatrix ρ (V₁ + V₂) a =
       tononInertiaMatrix ρ V₁ a + tononInertiaMatrix ρ V₂ a := by
   ext p q; simp only [Matrix.add_apply, tononInertiaMatrix_apply_eq_symmQuadSum]; ring
+
 /-- `Dynamics.tononInertiaMatrix` scales linearly in the signed volume `V`. -/
 theorem tononInertiaMatrix_smul_vol (ρ c V : ℝ) (a : Fin 4 → Fin 3 → ℝ) :
     tononInertiaMatrix ρ (c * V) a = c • tononInertiaMatrix ρ V a := by
   ext p q; simp only [Matrix.smul_apply, smul_eq_mul, tononInertiaMatrix_apply_eq_symmQuadSum]; ring
+
 /-- Negating the signed volume `V` negates `Dynamics.tononInertiaMatrix`. -/
 @[simp] theorem tononInertiaMatrix_neg_vol (ρ V : ℝ) (a : Fin 4 → Fin 3 → ℝ) :
     tononInertiaMatrix ρ (-V) a = -tononInertiaMatrix ρ V a := by
   ext p q; simp only [Matrix.neg_apply, tononInertiaMatrix_apply_eq_symmQuadSum]; ring
+
 /-- `Dynamics.tononInertiaMatrix` vanishes when the density `ρ` is `0`. -/
 @[simp] theorem tononInertiaMatrix_zero_rho (V : ℝ) (a : Fin 4 → Fin 3 → ℝ) :
     tononInertiaMatrix 0 V a = 0 := by
   ext p q; rw [tononInertiaMatrix_apply_eq_symmQuadSum]; simp
+
 /-- `Dynamics.tononInertiaMatrix` is additive in the density `ρ`. -/
 theorem tononInertiaMatrix_add_rho (ρ₁ ρ₂ V : ℝ) (a : Fin 4 → Fin 3 → ℝ) :
     tononInertiaMatrix (ρ₁ + ρ₂) V a =
       tononInertiaMatrix ρ₁ V a + tononInertiaMatrix ρ₂ V a := by
   ext p q; simp only [Matrix.add_apply, tononInertiaMatrix_apply_eq_symmQuadSum]; ring
+
 /-- `Dynamics.tononInertiaMatrix` scales linearly in the density `ρ`. -/
 theorem tononInertiaMatrix_smul_rho (c ρ V : ℝ) (a : Fin 4 → Fin 3 → ℝ) :
     tononInertiaMatrix (c * ρ) V a = c • tononInertiaMatrix ρ V a := by
   ext p q; simp only [Matrix.smul_apply, smul_eq_mul, tononInertiaMatrix_apply_eq_symmQuadSum]; ring
+
 /-- Negating the density `ρ` negates `Dynamics.tononInertiaMatrix`. -/
 @[simp] theorem tononInertiaMatrix_neg_rho (ρ V : ℝ) (a : Fin 4 → Fin 3 → ℝ) :
     tononInertiaMatrix (-ρ) V a = -tononInertiaMatrix ρ V a := by
   ext p q; simp only [Matrix.neg_apply, tononInertiaMatrix_apply_eq_symmQuadSum]; ring
+
 /-- Vertex-permutation invariance of `Dynamics.tononInertiaMatrix`. -/
 theorem tononInertiaMatrix_comp_perm (ρ V : ℝ) (a : Fin 4 → Fin 3 → ℝ)
     (σ : Equiv.Perm (Fin 4)) :
@@ -793,18 +815,23 @@ section ClosedSurface
 of a triangular face `f`. -/
 def triOriginTet {ι : Type*} (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) (f : Fin 3 → ι) :
     Fin 4 → Fin 3 → ℝ := ![O, pos (f 0), pos (f 1), pos (f 2)]
+
 /-- Definitional unfolding of `Dynamics.triOriginTet`. -/
 theorem triOriginTet_def {ι : Type*} (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) (f : Fin 3 → ι) :
     triOriginTet pos O f = ![O, pos (f 0), pos (f 1), pos (f 2)] := rfl
+
 /-- Zeroth vertex of `triOriginTet pos O f` is the apex `O`. -/
 @[simp, grind =] theorem triOriginTet_zero {ι : Type*} (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ)
     (f : Fin 3 → ι) : triOriginTet pos O f 0 = O := rfl
+
 /-- First vertex of `triOriginTet pos O f` is `pos (f 0)`. -/
 @[simp, grind =] theorem triOriginTet_one {ι : Type*} (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ)
     (f : Fin 3 → ι) : triOriginTet pos O f 1 = pos (f 0) := rfl
+
 /-- Second vertex of `triOriginTet pos O f` is `pos (f 1)`. -/
 @[simp, grind =] theorem triOriginTet_two {ι : Type*} (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ)
     (f : Fin 3 → ι) : triOriginTet pos O f 2 = pos (f 1) := rfl
+
 /-- Third vertex of `triOriginTet pos O f` is `pos (f 2)`. -/
 @[simp, grind =] theorem triOriginTet_three {ι : Type*} (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ)
     (f : Fin 3 → ι) : triOriginTet pos O f 3 = pos (f 2) := rfl
@@ -814,11 +841,13 @@ computed by summing `EuclideanGeometry.signedTetVolume` over cones from apex `O`
 def surfaceSignedVolume {ι : Type*} (faces : List (Fin 3 → ι)) (pos : ι → Fin 3 → ℝ)
     (O : Fin 3 → ℝ) : ℝ :=
   (faces.map fun f ↦ signedTetVolume (triOriginTet pos O f)).sum
+
 /-- Definitional unfolding of `Dynamics.surfaceSignedVolume`. -/
 theorem surfaceSignedVolume_def {ι : Type*} (faces : List (Fin 3 → ι)) (pos : ι → Fin 3 → ℝ)
     (O : Fin 3 → ℝ) :
     surfaceSignedVolume faces pos O =
       (faces.map fun f ↦ signedTetVolume (triOriginTet pos O f)).sum := rfl
+
 /-- Bridge from `surfaceSignedVolume` to negated `tetSignedVolDet`. -/
 theorem surfaceSignedVolume_eq_neg_tetSignedVolDet {ι : Type*} (faces : List (Fin 3 → ι))
     (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) :
@@ -830,6 +859,7 @@ theorem surfaceSignedVolume_eq_neg_tetSignedVolDet {ι : Type*} (faces : List (F
     simp only [surfaceSignedVolume_def, List.map_cons, List.sum_cons] at ih ⊢
     rw [← neg_eq_iff_eq_neg.mpr (tetSignedVolDet_eq_neg_signedTetVolume (triOriginTet pos O f)), ih]
     ring
+
 /-- At `O = 0`, `surfaceSignedVolume` coincides with the sum of `signedTriOriginVol (pos ∘ f)`. -/
 theorem surfaceSignedVolume_at_zero_eq_signedTriOriginVol {ι : Type*}
     (faces : List (Fin 3 → ι)) (pos : ι → Fin 3 → ℝ) :
@@ -845,6 +875,7 @@ def surfaceSignedFirstMoment {ι : Type*} (faces : List (Fin 3 → ι)) (pos : �
     (O : Fin 3 → ℝ) : Fin 3 → ℝ :=
   (faces.map fun f ↦
     signedTetVolume (triOriginTet pos O f) • tetCentroid (triOriginTet pos O f)).sum
+
 /-- Definitional unfolding of `Dynamics.surfaceSignedFirstMoment`. -/
 theorem surfaceSignedFirstMoment_def {ι : Type*} (faces : List (Fin 3 → ι)) (pos : ι → Fin 3 → ℝ)
     (O : Fin 3 → ℝ) :
@@ -858,6 +889,7 @@ def surfaceSignedInertiaTensor {ι : Type*} (ρ : ℝ) (faces : List (Fin 3 → 
     (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   (faces.map fun f ↦
     tononInertiaMatrix ρ (signedTetVolume (triOriginTet pos O f)) (triOriginTet pos O f)).sum
+
 /-- Definitional unfolding of `Dynamics.surfaceSignedInertiaTensor`. -/
 theorem surfaceSignedInertiaTensor_def {ι : Type*} (ρ : ℝ) (faces : List (Fin 3 → ι))
     (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) :
@@ -869,24 +901,29 @@ theorem surfaceSignedInertiaTensor_def {ι : Type*} (ρ : ℝ) (faces : List (Fi
 /-- `surfaceSignedVolume` of the empty face list is `0`. -/
 @[simp] theorem surfaceSignedVolume_nil {ι : Type*} (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) :
     surfaceSignedVolume [] pos O = 0 := rfl
+
 /-- `surfaceSignedFirstMoment` of the empty face list is `0`. -/
 @[simp] theorem surfaceSignedFirstMoment_nil {ι : Type*} (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) :
     surfaceSignedFirstMoment [] pos O = 0 := rfl
+
 /-- `surfaceSignedInertiaTensor` of the empty face list is `0`. -/
 @[simp] theorem surfaceSignedInertiaTensor_nil {ι : Type*} (ρ : ℝ) (pos : ι → Fin 3 → ℝ)
     (O : Fin 3 → ℝ) : surfaceSignedInertiaTensor ρ [] pos O = 0 := rfl
+
 /-- Additivity of `Dynamics.surfaceSignedVolume` under face-list concatenation. -/
 theorem surfaceSignedVolume_append {ι : Type*} (f₁ f₂ : List (Fin 3 → ι))
     (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) :
     surfaceSignedVolume (f₁ ++ f₂) pos O =
       surfaceSignedVolume f₁ pos O + surfaceSignedVolume f₂ pos O := by
   simp [surfaceSignedVolume_def]
+
 /-- Additivity of `Dynamics.surfaceSignedFirstMoment` under face-list concatenation. -/
 theorem surfaceSignedFirstMoment_append {ι : Type*} (f₁ f₂ : List (Fin 3 → ι))
     (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) :
     surfaceSignedFirstMoment (f₁ ++ f₂) pos O =
       surfaceSignedFirstMoment f₁ pos O + surfaceSignedFirstMoment f₂ pos O := by
   simp [surfaceSignedFirstMoment_def]
+
 /-- Additivity of `Dynamics.surfaceSignedInertiaTensor` under face-list concatenation. -/
 theorem surfaceSignedInertiaTensor_append {ι : Type*} (ρ : ℝ) (f₁ f₂ : List (Fin 3 → ι))
     (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) :
@@ -1282,6 +1319,7 @@ theorem surfaceSignedVolume_append_flip {ι : Type*} (outer inner : List (Fin 3 
     surfaceSignedVolume (outer ++ inner.map fun f ↦ ![f 0, f 2, f 1]) pos O =
       surfaceSignedVolume outer pos O - surfaceSignedVolume inner pos O := by
   rw [surfaceSignedVolume_append, surfaceSignedVolume_map_flip, sub_eq_add_neg]
+
 /-- **Nested-cavity signed first-moment subtraction**: appending an oppositely oriented inner
 shell `inner` subtracts its signed first moment from `outer`. -/
 theorem surfaceSignedFirstMoment_append_flip {ι : Type*} (outer inner : List (Fin 3 → ι))
@@ -1289,6 +1327,7 @@ theorem surfaceSignedFirstMoment_append_flip {ι : Type*} (outer inner : List (F
     surfaceSignedFirstMoment (outer ++ inner.map fun f ↦ ![f 0, f 2, f 1]) pos O =
       surfaceSignedFirstMoment outer pos O - surfaceSignedFirstMoment inner pos O := by
   rw [surfaceSignedFirstMoment_append, surfaceSignedFirstMoment_map_flip, sub_eq_add_neg]
+
 /-- **Nested-cavity signed inertia subtraction**: appending an oppositely oriented inner shell
 `inner` subtracts its signed inertia tensor from `outer`. -/
 theorem surfaceSignedInertiaTensor_append_flip {ι : Type*} (ρ : ℝ)
@@ -1296,18 +1335,21 @@ theorem surfaceSignedInertiaTensor_append_flip {ι : Type*} (ρ : ℝ)
     surfaceSignedInertiaTensor ρ (outer ++ inner.map fun f ↦ ![f 0, f 2, f 1]) pos O =
       surfaceSignedInertiaTensor ρ outer pos O - surfaceSignedInertiaTensor ρ inner pos O := by
   rw [surfaceSignedInertiaTensor_append, surfaceSignedInertiaTensor_map_flip, sub_eq_add_neg]
+
 /-- **Double-sweep self-cancellation for volume**: sweeping a surface and its orientation-reversal
 produces exact zero volume. -/
 theorem surfaceSignedVolume_self_cancel {ι : Type*} (faces : List (Fin 3 → ι))
     (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) :
     surfaceSignedVolume (faces ++ faces.map fun f ↦ ![f 0, f 2, f 1]) pos O = 0 := by
   rw [surfaceSignedVolume_append_flip, sub_self]
+
 /-- **Double-sweep self-cancellation for first moment**: sweeping a surface and its
 orientation-reversal produces exact zero first moment. -/
 theorem surfaceSignedFirstMoment_self_cancel {ι : Type*} (faces : List (Fin 3 → ι))
     (pos : ι → Fin 3 → ℝ) (O : Fin 3 → ℝ) :
     surfaceSignedFirstMoment (faces ++ faces.map fun f ↦ ![f 0, f 2, f 1]) pos O = 0 := by
   rw [surfaceSignedFirstMoment_append_flip, sub_self]
+
 /-- **Double-sweep self-cancellation for inertia tensor**: sweeping a surface and its
 orientation-reversal produces exact zero inertia tensor. -/
 theorem surfaceSignedInertiaTensor_self_cancel {ι : Type*} (ρ : ℝ) (faces : List (Fin 3 → ι))

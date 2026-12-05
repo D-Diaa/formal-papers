@@ -121,11 +121,14 @@ instance instSetLike : SetLike (MaxAntichain P) P where
 
 /-- Extensionality for `PaperLib.Order.MaxAntichain P` via membership. -/
 @[ext] theorem ext {A B : MaxAntichain P} (h : ∀ a, a ∈ A ↔ a ∈ B) : A = B := SetLike.ext h
+
 /-- The carrier field equals the set coercion. -/
 @[simp] lemma carrier_eq_coe (A : MaxAntichain P) : A.carrier = (A : Set P) := rfl
+
 /-- Coercion of `⟨s, hs⟩` recovers `s`. -/
 @[simp, norm_cast] lemma coe_mk (s : Set P) (hs : IsMaxAntichain (· ≤ ·) s) :
     ((⟨s, hs⟩ : MaxAntichain P) : Set P) = s := rfl
+
 /-- Membership in `⟨s, hs⟩` agrees with membership in `s`. -/
 @[simp, grind =] lemma mem_mk {s : Set P} (hs : IsMaxAntichain (· ≤ ·) s) {a : P} :
     a ∈ (⟨s, hs⟩ : MaxAntichain P) ↔ a ∈ s := Iff.rfl
@@ -133,9 +136,11 @@ instance instSetLike : SetLike (MaxAntichain P) P where
 /-- Constructor for `PaperLib.Order.MaxAntichain P` from `IsMaxAntichain (· ≤ ·) s`. -/
 @[expose] def ofIsMaxAntichain {s : Set P} (hs : IsMaxAntichain (· ≤ ·) s) : MaxAntichain P :=
   ⟨s, hs⟩
+
 /-- Underlying set of `PaperLib.Order.MaxAntichain.ofIsMaxAntichain hs`. -/
 @[simp, norm_cast] lemma coe_ofIsMaxAntichain {s : Set P} (hs : IsMaxAntichain (· ≤ ·) s) :
     (ofIsMaxAntichain hs : Set P) = s := rfl
+
 /-- Membership criterion for `PaperLib.Order.MaxAntichain.ofIsMaxAntichain hs`. -/
 @[simp, grind =] lemma mem_ofIsMaxAntichain {s : Set P} (hs : IsMaxAntichain (· ≤ ·) s) {a : P} :
     a ∈ ofIsMaxAntichain hs ↔ a ∈ s := Iff.rfl
@@ -143,21 +148,26 @@ instance instSetLike : SetLike (MaxAntichain P) P where
 /-- Every `A : PaperLib.Order.MaxAntichain P` is an antichain. -/
 protected theorem isAntichain (A : MaxAntichain P) : IsAntichain (· ≤ ·) (A : Set P) :=
   A.isMaxAntichain'.isAntichain
+
 /-- Every `A : PaperLib.Order.MaxAntichain P` satisfies `IsMaxAntichain (· ≤ ·) (A : Set P)`. -/
 protected theorem isMaxAntichain (A : MaxAntichain P) : IsMaxAntichain (· ≤ ·) (A : Set P) :=
   A.isMaxAntichain'
+
 /-- Comparable elements of a maximal antichain are equal. -/
 protected theorem eq {A : MaxAntichain P} {a b : P} (ha : a ∈ A) (hb : b ∈ A) (h : a ≤ b) :
     a = b := A.isAntichain.eq ha hb h
 
 /-- Forgetful projection sending `PaperLib.Order.MaxAntichain P` to `Order.Antichain P`. -/
 @[expose] def toAntichain (A : MaxAntichain P) : Antichain P := ⟨A.carrier, A.isAntichain⟩
+
 /-- Underlying set of `A.toAntichain`. -/
 @[simp, grind =] lemma coe_toAntichain (A : MaxAntichain P) :
     (A.toAntichain : Set P) = (A : Set P) := rfl
+
 /-- Membership criterion for `A.toAntichain`. -/
 @[simp, grind =] lemma mem_toAntichain {A : MaxAntichain P} {a : P} :
     a ∈ A.toAntichain ↔ a ∈ A := Iff.rfl
+
 /-- `PaperLib.Order.MaxAntichain.toAntichain` is injective. -/
 theorem toAntichain_injective :
     Function.Injective (toAntichain : MaxAntichain P → Antichain P) := fun _ _ h ↦
@@ -166,6 +176,7 @@ theorem toAntichain_injective :
 /-- On a finite type `P`, `PaperLib.Order.MaxAntichain P` is finite. -/
 instance instFinite [Finite P] : Finite (MaxAntichain P) :=
   Finite.of_injective SetLike.coe SetLike.coe_injective
+
 /-- Every type `P` equipped with `≤` admits at least one maximal antichain. -/
 instance instNonempty : Nonempty (MaxAntichain P) :=
   ⟨ofIsMaxAntichain
@@ -174,8 +185,10 @@ instance instNonempty : Nonempty (MaxAntichain P) :=
 /-- Downward domination on `PaperLib.Order.MaxAntichain P`:
 `A ≤ B ↔ ∀ a ∈ A, ∃ b ∈ B, a ≤ b`. -/
 instance instLE : LE (MaxAntichain P) where le A B := ∀ a ∈ A, ∃ b ∈ B, a ≤ b
+
 /-- Definitional characterization of `≤` on `PaperLib.Order.MaxAntichain P`. -/
 theorem le_def (A B : MaxAntichain P) : (A ≤ B) ↔ ∀ a ∈ A, ∃ b ∈ B, a ≤ b := Iff.rfl
+
 /-- Characterization of downward domination `A ≤ B` on `PaperLib.Order.MaxAntichain P`. -/
 lemma le_iff {A B : MaxAntichain P} : A ≤ B ↔ ∀ a ∈ A, ∃ b ∈ B, a ≤ b := Iff.rfl
 
@@ -188,24 +201,30 @@ lemma le_iff {A B : MaxAntichain P} : A ≤ B ↔ ∀ a ∈ A, ∃ b ∈ B, a �
     rw [coe_ofIsMaxAntichain, coe_ofIsMaxAntichain, e.preimage_image])
   right_inv B := SetLike.coe_injective (by
     rw [coe_ofIsMaxAntichain, coe_ofIsMaxAntichain, e.image_preimage])
+
 /-- Underlying set of `PaperLib.Order.MaxAntichain.map e A`. -/
 @[simp, norm_cast, grind =] lemma coe_map (e : P ≃o Q) (A : MaxAntichain P) :
     (map e A : Set Q) = e '' (A : Set P) := rfl
+
 /-- Underlying set of `(PaperLib.Order.MaxAntichain.map e).symm B`. -/
 @[norm_cast, grind =] lemma coe_map_symm (e : P ≃o Q) (B : MaxAntichain Q) :
     ((map e).symm B : Set P) = e ⁻¹' (B : Set Q) := rfl
+
 /-- Membership criterion for `PaperLib.Order.MaxAntichain.map e A`. -/
 @[simp, grind =] lemma mem_map_iff {e : P ≃o Q} {A : MaxAntichain P} {b : Q} :
     b ∈ map e A ↔ e.symm b ∈ A := by
   rw [← SetLike.mem_coe, coe_map]
   exact ⟨fun ⟨a, ha, hab⟩ ↦ hab ▸ (e.symm_apply_apply a).symm ▸ ha,
     fun hb ↦ ⟨e.symm b, hb, e.apply_symm_apply b⟩⟩
+
 /-- The inverse of `PaperLib.Order.MaxAntichain.map e` equals `map e.symm`. -/
 @[simp] lemma map_symm (e : P ≃o Q) : (map e).symm = map e.symm := by
   ext B a; rw [← SetLike.mem_coe, coe_map_symm, mem_map_iff]; rfl
+
 /-- Functoriality of `PaperLib.Order.MaxAntichain.map` on `OrderIso.refl`. -/
 @[simp] lemma map_refl :
     map (_root_.OrderIso.refl P) = Equiv.refl (MaxAntichain P) := by ext A a; simp
+
 /-- Functoriality of `PaperLib.Order.MaxAntichain.map` on compositions. -/
 @[simp] lemma map_trans (e₁ : P ≃o Q) (e₂ : Q ≃o R) :
     map (e₁.trans e₂) = (map e₁).trans (map e₂) := by ext A c; simp
@@ -245,12 +264,15 @@ instance instPreorder : Preorder (MaxAntichain P) where
       exact ⟨e.symm b, hb, by simpa using e.symm.monotone hab⟩
     · obtain ⟨a, ha, hab⟩ := h (e.symm b) hb
       exact ⟨e a, by simpa using ha, by simpa using e.monotone hab⟩
+
 /-- Evaluation of `PaperLib.Order.MaxAntichain.mapOrderIso e` at `A`. -/
 @[simp, grind =] lemma mapOrderIso_apply (e : P ≃o Q) (A : MaxAntichain P) :
     mapOrderIso e A = map e A := rfl
+
 /-- Evaluation of `(PaperLib.Order.MaxAntichain.mapOrderIso e).symm` at `B`. -/
 @[grind =] lemma mapOrderIso_symm_apply (e : P ≃o Q) (B : MaxAntichain Q) :
     (mapOrderIso e).symm B = (map e).symm B := rfl
+
 /-- The inverse of `PaperLib.Order.MaxAntichain.mapOrderIso e` equals `mapOrderIso e.symm`. -/
 @[simp] lemma mapOrderIso_symm (e : P ≃o Q) : (mapOrderIso e).symm = mapOrderIso e.symm := by
   ext B a; simp [mapOrderIso_symm_apply]
@@ -280,18 +302,21 @@ theorem le_iff_forall_exists_le {A B : MaxAntichain P} :
 theorem le_iff_lowerClosure_le {A B : MaxAntichain P} :
     A ≤ B ↔ lowerClosure (A : Set P) ≤ lowerClosure (B : Set P) := by
   rw [lowerClosure_le]; simp [le_iff, Set.subset_def]
+
 /-- Upper closure preserves and reflects downward domination on `PaperLib.Order.MaxAntichain P`
 (note that Mathlib orders `UpperSet P` by reverse inclusion, so `upperClosure A ≤ upperClosure B`
 means `↑B ⊆ ↑A`). -/
 theorem le_iff_upperClosure_le {A B : MaxAntichain P} :
     A ≤ B ↔ upperClosure (A : Set P) ≤ upperClosure (B : Set P) := by
   rw [le_upperClosure, le_iff_forall_exists_le]; simp [Set.subset_def]
+
 /-- Upper closure reverses inclusion direction: `A ≤ B ↔ upperClosure B ≤ upperClosure A` would
 mean `↑A ⊆ ↑B`; under Mathlib's reverse-inclusion order on `UpperSet P`,
 `upperClosure B ≥ upperClosure A` means `(upperClosure B : Set P) ⊆ upperClosure A`. -/
 theorem le_iff_upperClosure_ge {A B : MaxAntichain P} :
     A ≤ B ↔ upperClosure (B : Set P) ≥ upperClosure (A : Set P) :=
   le_iff_upperClosure_le
+
 /-- Set-inclusion form of `PaperLib.Order.MaxAntichain.le_iff_upperClosure_le`:
 `A ≤ B` iff `(upperClosure B : Set P) ⊆ upperClosure A`. -/
 theorem le_iff_upperClosure_subset {A B : MaxAntichain P} :
@@ -319,6 +344,7 @@ theorem isMaxAntichain_singleton_bot [OrderBot P] :
     IsMaxAntichain (· ≤ ·) ({(⊥ : P)} : Set P) :=
   isMaxAntichain_iff_upperClosure_union_lowerClosure.mpr
     ⟨IsAntichain.singleton, Set.eq_univ_of_forall fun _ ↦ Or.inl ⟨⊥, rfl, bot_le⟩⟩
+
 /-- The singleton `{⊤}` is an inclusion-maximal antichain when `P` has a greatest element `⊤`. -/
 theorem isMaxAntichain_singleton_top [OrderTop P] :
     IsMaxAntichain (· ≤ ·) ({(⊤ : P)} : Set P) :=
@@ -332,9 +358,11 @@ instance instOrderBot [OrderBot P] : OrderBot (MaxAntichain P) where
   bot_le A := by
     rw [le_def]; intro a ha; obtain ⟨b, hb⟩ := nonempty_carrier A
     exact ⟨b, hb, (Set.mem_singleton_iff.mp ((mem_mk _).mp ha)) ▸ bot_le⟩
+
 /-- Underlying set of `⊥ : PaperLib.Order.MaxAntichain P` is `{⊥}`. -/
 @[simp, norm_cast, grind =] lemma coe_bot [OrderBot P] :
     ((⊥ : MaxAntichain P) : Set P) = {⊥} := rfl
+
 /-- Membership criterion for `⊥ : PaperLib.Order.MaxAntichain P`. -/
 @[simp, grind =] lemma mem_bot_iff [OrderBot P] {x : P} :
     x ∈ (⊥ : MaxAntichain P) ↔ x = ⊥ := Iff.rfl
@@ -345,9 +373,11 @@ instance instOrderTop [OrderTop P] : OrderTop (MaxAntichain P) where
   top := ⟨{⊤}, isMaxAntichain_singleton_top⟩
   le_top A := by
     rw [le_def]; intro a _; exact ⟨⊤, (mem_mk _).mpr (Set.mem_singleton ⊤), le_top⟩
+
 /-- Underlying set of `⊤ : PaperLib.Order.MaxAntichain P` is `{⊤}`. -/
 @[simp, norm_cast, grind =] lemma coe_top [OrderTop P] :
     ((⊤ : MaxAntichain P) : Set P) = {⊤} := rfl
+
 /-- Membership criterion for `⊤ : PaperLib.Order.MaxAntichain P`. -/
 @[simp, grind =] lemma mem_top_iff [OrderTop P] {x : P} :
     x ∈ (⊤ : MaxAntichain P) ↔ x = ⊤ := Iff.rfl
@@ -496,10 +526,12 @@ noncomputable instance instLattice : Lattice (MaxAntichain P) where
     ((A ⊓ B : MaxAntichain P) : Set P) =
       {x : P | Maximal (· ∈ (lowerClosure (A : Set P) : Set P) ∩ lowerClosure (B : Set P)) x} :=
   rfl
+
 /-- Membership criterion for `A ⊓ B` on `PaperLib.Order.MaxAntichain P`. -/
 @[simp, grind =] lemma mem_inf_iff {A B : MaxAntichain P} {x : P} :
     x ∈ A ⊓ B ↔
       Maximal (· ∈ (lowerClosure (A : Set P) : Set P) ∩ lowerClosure (B : Set P)) x := Iff.rfl
+
 /-- Lower closure preserves binary meets on `PaperLib.Order.MaxAntichain P`. -/
 @[simp] theorem lowerClosure_inf (A B : MaxAntichain P) :
     lowerClosure ((A ⊓ B : MaxAntichain P) : Set P) =
@@ -511,16 +543,19 @@ noncomputable instance instLattice : Lattice (MaxAntichain P) where
     ((A ⊔ B : MaxAntichain P) : Set P) =
       {x : P | Minimal (· ∈ (upperClosure (A : Set P) : Set P) ∩ upperClosure (B : Set P)) x} :=
   rfl
+
 /-- Membership criterion for `A ⊔ B` on `PaperLib.Order.MaxAntichain P`. -/
 @[simp, grind =] lemma mem_sup_iff {A B : MaxAntichain P} {x : P} :
     x ∈ A ⊔ B ↔
       Minimal (· ∈ (upperClosure (A : Set P) : Set P) ∩ upperClosure (B : Set P)) x := Iff.rfl
+
 /-- Upper closure preserves binary joins on `PaperLib.Order.MaxAntichain P`. Note that in
 `UpperSet P` (ordered by reverse inclusion), `s ⊔ t` has carrier `(s : Set P) ∩ (t : Set P)`. -/
 @[simp] theorem upperClosure_sup (A B : MaxAntichain P) :
     upperClosure ((A ⊔ B : MaxAntichain P) : Set P) =
       upperClosure (A : Set P) ⊔ upperClosure (B : Set P) := by
   rw [coe_sup]; exact upperClosure_minimal_inter_upperClosure A B
+
 /-- Set-carrier form of `PaperLib.Order.MaxAntichain.upperClosure_sup`: the upper closure of
 `A ⊔ B` has underlying set `(upperClosure A : Set P) ∩ upperClosure B`. -/
 theorem coe_upperClosure_sup (A B : MaxAntichain P) :
@@ -570,11 +605,13 @@ private lemma isMaxAntichain_singleton_pair_fin_three (i j k : Fin 3)
   MaxAntichain.ofIsMaxAntichain (s := {({0} : Set (Fin 3)), {1, 2}}) <| by
     exact isMaxAntichain_singleton_pair_fin_three 0 1 2
       (by decide) (by decide) fun x ↦ by fin_cases x <;> tauto
+
 /-- Second two-element maximal antichain `{{1}, {0, 2}}` in `Set (Fin 3)`. -/
 @[expose] def setFinThreePair1 : MaxAntichain (Set (Fin 3)) :=
   MaxAntichain.ofIsMaxAntichain (s := {({1} : Set (Fin 3)), {0, 2}}) <| by
     exact isMaxAntichain_singleton_pair_fin_three 1 0 2
       (by decide) (by decide) fun x ↦ by fin_cases x <;> tauto
+
 /-- Third two-element maximal antichain `{{2}, {0, 1}}` in `Set (Fin 3)`. -/
 @[expose] def setFinThreePair2 : MaxAntichain (Set (Fin 3)) :=
   MaxAntichain.ofIsMaxAntichain (s := {({2} : Set (Fin 3)), {0, 1}}) <| by
@@ -584,9 +621,11 @@ private lemma isMaxAntichain_singleton_pair_fin_three (i j k : Fin 3)
 /-- Underlying set of `PaperLib.Order.setFinThreePair0`. -/
 @[simp] lemma coe_setFinThreePair0 :
     (setFinThreePair0 : Set (Set (Fin 3))) = {({0} : Set (Fin 3)), {1, 2}} := rfl
+
 /-- Underlying set of `PaperLib.Order.setFinThreePair1`. -/
 @[simp] lemma coe_setFinThreePair1 :
     (setFinThreePair1 : Set (Set (Fin 3))) = {({1} : Set (Fin 3)), {0, 2}} := rfl
+
 /-- Underlying set of `PaperLib.Order.setFinThreePair2`. -/
 @[simp] lemma coe_setFinThreePair2 :
     (setFinThreePair2 : Set (Set (Fin 3))) = {({2} : Set (Fin 3)), {0, 1}} := rfl

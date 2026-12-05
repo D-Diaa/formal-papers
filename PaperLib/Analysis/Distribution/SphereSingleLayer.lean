@@ -60,8 +60,10 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- `sphereCutoff E` is pointwise nonnegative. -/
 theorem sphereCutoff_nonneg (ξ : E) : 0 ≤ sphereCutoff E ξ := sphereBump1D.nonneg
+
 /-- `sphereCutoff E` is bounded above by `1`. -/
 theorem sphereCutoff_le_one (ξ : E) : sphereCutoff E ξ ≤ 1 := sphereBump1D.le_one
+
 /-- `sphereCutoff E` depends only on the norm `‖ξ‖`. -/
 theorem sphereCutoff_eq_of_norm_eq {ξ η : E} (h : ‖ξ‖ = ‖η‖) :
     sphereCutoff E ξ = sphereCutoff E η := by simp [sphereCutoff_def, h]
@@ -348,56 +350,74 @@ instance instContinuousMapClass :
 /-- Zero element of `SphereTestFunction E`. -/
 instance instZero : Zero (SphereTestFunction E) := ⟨⟨0, by
   convert contDiff_const (c := (0 : ℂ)) using 1; ext ξ; exact sphereRadialExtend_zero_fun _ ξ⟩⟩
+
 /-- Default `0` element of `SphereTestFunction E`. -/
 instance instInhabited : Inhabited (SphereTestFunction E) := ⟨0⟩
+
 /-- Pointwise evaluation of `0 : SphereTestFunction E`. -/
 instance instIsZeroApply : IsZeroApply (SphereTestFunction E) where
+
 /-- Pointwise addition on `SphereTestFunction E`. -/
 instance instAdd : Add (SphereTestFunction E) := ⟨fun τ₁ τ₂ ↦ ⟨τ₁ + τ₂, by
   convert τ₁.contDiff_sphereRadialExtend.add τ₂.contDiff_sphereRadialExtend using 1
   ext ξ; exact sphereRadialExtend_add _ _ _ ξ⟩⟩
+
 /-- Pointwise evaluation of addition on `SphereTestFunction E`. -/
 instance instIsAddApply : IsAddApply (SphereTestFunction E) where
+
 /-- Pointwise negation on `SphereTestFunction E`. -/
 instance instNeg : Neg (SphereTestFunction E) := ⟨fun τ ↦ ⟨-τ, by
   convert τ.contDiff_sphereRadialExtend.neg using 1
   ext ξ; by_cases hξ : ξ = 0 <;> simp [hξ]⟩⟩
+
 /-- Pointwise evaluation of negation on `SphereTestFunction E`. -/
 instance instIsNegApply : IsNegApply (SphereTestFunction E) where
+
 /-- Pointwise subtraction on `SphereTestFunction E`. -/
 instance instSub : Sub (SphereTestFunction E) := ⟨fun τ₁ τ₂ ↦ ⟨τ₁ - τ₂, by
   convert τ₁.contDiff_sphereRadialExtend.sub τ₂.contDiff_sphereRadialExtend using 1
   ext ξ; by_cases hξ : ξ = 0 <;> simp [hξ, mul_sub]⟩⟩
+
 /-- Pointwise evaluation of subtraction on `SphereTestFunction E`. -/
 instance instIsSubApply : IsSubApply (SphereTestFunction E) where
+
 /-- Pointwise `ℕ`-scalar multiplication on `SphereTestFunction E`. -/
 instance instNSMul : SMul ℕ (SphereTestFunction E) := ⟨fun n τ ↦ ⟨n • ⇑τ, by
   convert τ.contDiff_sphereRadialExtend.const_smul n using 1
   ext ξ; by_cases hξ : ξ = 0 <;> simp [hξ, nsmul_eq_mul, mul_left_comm]⟩⟩
+
 /-- Pointwise evaluation of `ℕ`-scalar multiplication on `SphereTestFunction E`. -/
 instance instIsNSMulApply : IsSMulApply ℕ (SphereTestFunction E) where
+
 /-- Pointwise `ℤ`-scalar multiplication on `SphereTestFunction E`. -/
 instance instZSMul : SMul ℤ (SphereTestFunction E) := ⟨fun n τ ↦ ⟨n • ⇑τ, by
   convert τ.contDiff_sphereRadialExtend.const_smul n using 1
   ext ξ; by_cases hξ : ξ = 0 <;> simp [hξ, zsmul_eq_mul, mul_left_comm]⟩⟩
+
 /-- Pointwise evaluation of `ℤ`-scalar multiplication on `SphereTestFunction E`. -/
 instance instIsZSMulApply : IsSMulApply ℤ (SphereTestFunction E) where
+
 /-- Additive commutative group structure on `SphereTestFunction E`. -/
 instance instAddCommGroup : AddCommGroup (SphereTestFunction E) :=
   fast_instance% FunLike.addCommGroup
+
 /-- Pointwise `𝕜`-scalar multiplication on `SphereTestFunction E`. -/
 instance instSMul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 ℂ] [SMulCommClass ℝ 𝕜 ℂ]
     [SMulCommClass 𝕜 ℂ ℂ] : SMul 𝕜 (SphereTestFunction E) := ⟨fun c τ ↦ ⟨c • ⇑τ, by
   convert τ.contDiff_sphereRadialExtend.const_smul c using 1
   ext ξ; by_cases hξ : ξ = 0 <;> simp [hξ, mul_smul_comm]⟩⟩
+
 /-- Pointwise evaluation of `𝕜`-scalar multiplication on `SphereTestFunction E`. -/
 instance instIsSMulApply {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 ℂ] [SMulCommClass ℝ 𝕜 ℂ]
     [SMulCommClass 𝕜 ℂ ℂ] : IsSMulApply 𝕜 (SphereTestFunction E) where
+
 /-- `𝕜`-module structure on `SphereTestFunction E`. -/
 instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 ℂ] [SMulCommClass ℝ 𝕜 ℂ]
     [SMulCommClass 𝕜 ℂ ℂ] : Module 𝕜 (SphereTestFunction E) := fast_instance% FunLike.module
+
 /-- Compatibility of `ℝ`- and `ℂ`-scalar multiplication on `SphereTestFunction E`. -/
 instance instIsScalarTower : IsScalarTower ℝ ℂ (SphereTestFunction E) := FunLike.isScalarTower
+
 /-- Commutativity of `ℝ`- and `ℂ`-scalar multiplication on `SphereTestFunction E`. -/
 instance instSMulCommClass : SMulCommClass ℝ ℂ (SphereTestFunction E) := FunLike.smulCommClass
 
@@ -502,22 +522,28 @@ theorem withSeminorms_sphereTestSeminorm_real :
 /-- Topological additive group structure on `SphereTestFunction E`. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (SphereTestFunction E) :=
   (sphereTestSeminorm (E := E)).addGroupFilterBasis.isTopologicalAddGroup
+
 /-- Uniform space structure on `SphereTestFunction E`. -/
 instance instUniformSpace : UniformSpace (SphereTestFunction E) :=
   fast_instance% (sphereTestSeminorm (E := E)).addGroupFilterBasis.uniformSpace
+
 /-- Uniform additive group structure on `SphereTestFunction E`. -/
 instance instIsUniformAddGroup : IsUniformAddGroup (SphereTestFunction E) :=
   (sphereTestSeminorm (E := E)).addGroupFilterBasis.isUniformAddGroup
+
 /-- Continuity of `ℂ`-scalar multiplication on `SphereTestFunction E`. -/
 instance instContinuousSMulComplex : ContinuousSMul ℂ (SphereTestFunction E) :=
   (sphereTestSeminorm (E := E)).moduleFilterBasis.continuousSMul
+
 /-- Continuity of `ℝ`-scalar multiplication on `SphereTestFunction E`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ (SphereTestFunction E) := by
   rw [withSeminorms_sphereTestSeminorm_real.withSeminorms_eq]
   exact (SeminormFamily.moduleFilterBasis _).continuousSMul
+
 /-- Real locally convex space structure on `SphereTestFunction E`. -/
 instance instLocallyConvexSpace : LocallyConvexSpace ℝ (SphereTestFunction E) :=
   WithSeminorms.toLocallyConvexSpace (withSeminorms_sphereTestSeminorm_real (E := E))
+
 /-- `T₁` separation on `SphereTestFunction E`. -/
 instance instT1Space : T1Space (SphereTestFunction E) := by
   refine WithSeminorms.T1_of_separating withSeminorms_sphereTestSeminorm fun τ hτ ↦ ?_
@@ -525,6 +551,7 @@ instance instT1Space : T1Space (SphereTestFunction E) := by
     by_contra h; push Not at h; exact hτ (SphereTestFunction.ext h)
   exact ⟨0, ne_of_gt (lt_of_lt_of_le (norm_pos_iff.mpr hξ)
     (norm_apply_le_sphereTestSeminorm τ ξ.2))⟩
+
 /-- Hausdorff (`T₂`) separation on `SphereTestFunction E`. -/
 instance instT2Space : T2Space (SphereTestFunction E) := inferInstance
 
@@ -954,6 +981,7 @@ theorem log_mul_subOneDivLog {r : ℝ} (hr : 0 < r) : Real.log r * subOneDivLog 
   · rw [subOneDivLog_of_ne h1, mul_div_cancel₀ _ (Real.log_ne_zero_of_pos_of_ne_one hr h1)]
 
 private noncomputable def complexLogSlope : ℂ → ℂ := dslope Complex.log 1
+
 private noncomputable def complexLogSlope₂ : ℂ → ℂ := dslope complexLogSlope 1
 
 private theorem differentiableOn_complexLogSlope :

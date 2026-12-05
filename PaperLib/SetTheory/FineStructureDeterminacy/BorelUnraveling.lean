@@ -233,10 +233,13 @@ def unravelProj {T : PrunedTree} : UnravelAlpha T → T.Alpha
 
 @[simp] lemma unravelProj_base {T : PrunedTree} (a : T.Alpha) :
     unravelProj (.base a : UnravelAlpha T) = a := rfl
+
 @[simp] lemma unravelProj_move1 {T : PrunedTree} (a : T.Alpha) (Q : Descriptive.tree T.Alpha) :
     unravelProj (.move1 a Q : UnravelAlpha T) = a := rfl
+
 @[simp] lemma unravelProj_move2A {T : PrunedTree} (a : T.Alpha) (u : List T.Alpha) :
     unravelProj (.move2A a u : UnravelAlpha T) = a := rfl
+
 @[simp] lemma unravelProj_move2B {T : PrunedTree} (a : T.Alpha) (Q' : Descriptive.tree T.Alpha) :
     unravelProj (.move2B a Q' : UnravelAlpha T) = a := rfl
 

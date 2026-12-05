@@ -95,6 +95,7 @@ def opp : CubeSign → CubeSign
   | .pos => .neg
 
 @[simp, grind =] theorem opp_neg : opp .neg = .pos := by rfl
+
 @[simp, grind =] theorem opp_pos : opp .pos = .neg := by rfl
 
 @[simp, grind =]
@@ -152,6 +153,7 @@ theorem signReal_def (ε : CubeSign) :
     signReal ε = match ε with | .neg => -1 | .pos => 1 := by rfl
 
 @[simp, grind =] theorem signReal_neg : signReal .neg = -1 := by rfl
+
 @[simp, grind =] theorem signReal_pos : signReal .pos = 1 := by rfl
 
 @[simp, grind =]

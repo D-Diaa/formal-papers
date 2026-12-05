@@ -102,8 +102,11 @@ def quatI : ℍ[ℝ] := ⟨0, 1, 0, 0⟩
 theorem quatI_def : quatI = ⟨0, 1, 0, 0⟩ := by rfl
 
 @[simp, grind =] theorem re_quatI : quatI.re = 0 := by rfl
+
 @[simp, grind =] theorem imI_quatI : quatI.imI = 1 := by rfl
+
 @[simp, grind =] theorem imJ_quatI : quatI.imJ = 0 := by rfl
+
 @[simp, grind =] theorem imK_quatI : quatI.imK = 0 := by rfl
 
 /-- First standard unit vector `(1, 0, 0)` in `EuclideanSpace ℝ (Fin 3)`. -/
@@ -125,15 +128,21 @@ theorem quatE₁_def : quatE₁ = WithLp.toLp 2 ![0, 1, 0] := by rfl
 theorem quatE₂_def : quatE₂ = WithLp.toLp 2 ![0, 0, 1] := by rfl
 
 @[simp, grind =] theorem quatE₀_zero : quatE₀ 0 = 1 := by rfl
+
 @[simp, grind =] theorem quatE₀_one : quatE₀ 1 = 0 := by rfl
+
 @[simp, grind =] theorem quatE₀_two : quatE₀ 2 = 0 := by rfl
 
 @[simp, grind =] theorem quatE₁_zero : quatE₁ 0 = 0 := by rfl
+
 @[simp, grind =] theorem quatE₁_one : quatE₁ 1 = 1 := by rfl
+
 @[simp, grind =] theorem quatE₁_two : quatE₁ 2 = 0 := by rfl
 
 @[simp, grind =] theorem quatE₂_zero : quatE₂ 0 = 0 := by rfl
+
 @[simp, grind =] theorem quatE₂_one : quatE₂ 1 = 0 := by rfl
+
 @[simp, grind =] theorem quatE₂_two : quatE₂ 2 = 1 := by rfl
 
 @[simp, grind =] theorem vecPart_quatI : quatI.vecPart = quatE₀ := by
@@ -194,12 +203,16 @@ theorem quatExpI_def (θ : ℝ) :
 
 @[simp, grind =] theorem re_quatExpI (θ : ℝ) : (quatExpI θ).re = Real.cos θ := by
   rw [quatExpI_def, Quaternion.re_mkVec]
+
 @[simp, grind =] theorem imI_quatExpI (θ : ℝ) : (quatExpI θ).imI = Real.sin θ := by
   simp [quatExpI_def, Quaternion.mkVec_def]
+
 @[simp, grind =] theorem imJ_quatExpI (θ : ℝ) : (quatExpI θ).imJ = 0 := by
   simp [quatExpI_def, Quaternion.mkVec_def]
+
 @[simp, grind =] theorem imK_quatExpI (θ : ℝ) : (quatExpI θ).imK = 0 := by
   simp [quatExpI_def, Quaternion.mkVec_def]
+
 @[simp, grind =] theorem vecPart_quatExpI (θ : ℝ) :
     (quatExpI θ).vecPart = Real.sin θ • quatE₀ := by
   rw [quatExpI_def, Quaternion.vecPart_mkVec]

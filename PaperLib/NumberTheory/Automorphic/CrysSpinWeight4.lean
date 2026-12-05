@@ -422,7 +422,8 @@ def heckeSim {K : Type*} [CommRing K] (H : SpinHecke K) : K :=
 noncomputable def heckePoly {K : Type*} [CommRing K] (H : SpinHecke K) : K[X] :=
   1 - C H.a1 * X + C (H.a2 + 2 * heckeSim H) * X ^ 2 -
     C (heckeSim H * H.a1) * X ^ 3 + C (heckeSim H ^ 2) * X ^ 4
-/-- **Crystalline--Hecke polynomial compatibility and symplectic reciprocity**. -/
+/-- Algebraic identification `eigenPoly beta = heckePoly H` and coefficient reciprocity under
+symplectic pairing and symmetric-sum relations on `beta`. -/
 theorem heckePoly_compat_and_reciprocity {K : Type*} [CommRing K] (H : SpinHecke K)
     (beta : Fin 4 → K) (hp03 : beta 0 * beta 3 = heckeSim H) (hp12 : beta 1 * beta 2 = heckeSim H)
     (ha1 : H.a1 = beta 0 + beta 1 + beta 2 + beta 3)
@@ -690,7 +691,8 @@ private theorem subNewtonNum_top_eq {K : Type*} [Field K] {val : LocalVal K}
   obtain ⟨hW4s, hN4⟩ := subNewtonNum_eigen_span hv D hli heig hbeta Finset.univ
   exact (subNewtonNum_congr val D (Submodule.eq_top_of_finrank_eq hrk4).symm
     (fun _ _ ↦ Submodule.mem_top) hW4s).trans hN4
-/-- **Mazur's Newton-above-Hodge Theorem**: weak admissibility implies `IsAboveHodge D.wt s`. -/
+/-- Newton-above-Hodge inequality for a weakly admissible `CrysPhiMod K` admitting a $K$-eigenbasis
+of `D.phi` with nonzero eigenvalues `beta`. -/
 theorem mazur_above_hodge_of_weakAdm {K : Type*} [Field K] {val : LocalVal K}
     (hv : IsNonarchVal val) {D : CrysPhiMod K} (hcrys : IsCrysMod D)
     (hwadm : IsWeaklyAdmissible val D) {b : Fin 4 → (Fin 4 → K)} {beta : Fin 4 → K}
@@ -714,7 +716,7 @@ theorem mazur_above_hodge_of_weakAdm {K : Type*} [Field K] {val : LocalVal K}
   · rw [← hsum 4, show pref 4 = Finset.univ from filter_lt_fin4.2.2.2,
       ← subNewtonNum_top_eq hv D hli heig hbeta, ← hwadm.2]
     exact (subHodgeNum_schubert_iff hcrys 4 finrank_top_fin4).2.mpr (by simp [hcrys.2.2.1.2])
-/-! ### 5. Urban--Mok Borel-Ordinary Equivalence and Uniqueness at $p = \ell$ -/
+/-! ### 5. Borel-Ordinary Flag Equivalence and Uniqueness for Filtered $\varphi$-Modules -/
 /-- Complete 4-step flag $F_0, F_1, F_2, F_3, F_4 \le K^4$ in four-dimensional symplectic space. -/
 structure BorelFlag4 (K : Type*) [CommRing K] where
   /-- Ascending flag subspaces $F_0 \le \dots \le F_4$. -/ step : Fin 5 → Submodule K (Fin 4 → K)
@@ -904,7 +906,9 @@ private theorem eigen_mem_of_sum {K : Type*} [Field K] {phi : Matrix (Fin 4) (Fi
     have hfa : f a • bBas a ∈ W :=
       by simpa using Submodule.sub_mem W hmem (Submodule.sum_mem W fun j hj ↦ hT j hj)
     exact fun j hj ↦ (Finset.mem_insert.mp hj).elim (fun h ↦ h ▸ hfa) (hT j)
-/-- **Urban's Theorem 1 / Mok's Theorem 1.1(2) Borel-ordinary local-global equivalence**. -/
+/-- For a weakly admissible `CrysPhiMod K` with a $K$-eigenbasis `b` of `D.phi` (nonzero
+eigenvalues `beta`) and `val.vFun D.sim = k₁ + k₂ - 3`, characterizes the Borel-ordinary slope
+condition `IsBorelSlope D.wt s` in terms of an ordinary symplectic Borel flag on `D`. -/
 theorem urban_mok_borel_ordinary_iff {K : Type*} [Field K] {val : LocalVal K}
     (hv : IsNonarchVal val) {D : CrysPhiMod K} (hcrys : IsCrysMod D)
     (hwadm : IsWeaklyAdmissible val D) (hvmu : val.vFun D.sim = ((D.wt.k1 + D.wt.k2 - 3 : ℕ) : ℚ))
@@ -1007,7 +1011,9 @@ theorem urban_mok_borel_ordinary_iff {K : Type*} [Field K] {val : LocalVal K}
       (Fin.ext (by omega)) (Fin.ext (by omega))
     have hat (i : Fin 4) := (congrArg (slopeAt s) (hf_id i)).symm.trans (hf i)
     exact ⟨hat 0, hat 1, hat 2, hat 3⟩
-/-- **Colmez--Fontaine Converse**: transverse ordinary eigenbasis implies weak admissibility. -/
+/-- A `CrysPhiMod K` admitting a $K$-eigenbasis `b` of `D.phi` with ordinary slopes
+`val.vFun (beta i) = spinHodge D.wt i` and Hodge-transverse flag `flagOfVecs b` is weakly
+admissible. -/
 theorem isWeaklyAdmissible_of_transverse_ordinary {K : Type*} [Field K] {val : LocalVal K}
     (hv : IsNonarchVal val) {D : CrysPhiMod K} (hcrys : IsCrysMod D)
     {b : Fin 4 → (Fin 4 → K)} {beta : Fin 4 → K} (hli : LinearIndependent K b)

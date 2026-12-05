@@ -48,18 +48,22 @@ noncomputable def rightActionMap : M ⊗[R] B →ₗ[R] M :=
         ← h1])
     (fun _ _ _ ↦ by rw [MulOpposite.op_add, add_smul])
     (fun _ _ _ ↦ by rw [MulOpposite.op_smul, smul_assoc])
+
 variable {R B M} in
 /-- Evaluation of `Bialgebra.rightActionMap` on a pure tensor `m ⊗ₜ b`. -/
 @[simp, grind =] theorem rightActionMap_tmul (m : M) (b : B) :
     rightActionMap R B M (m ⊗ₜ[R] b) = MulOpposite.op b • m := rfl
+
 /-- Diagonal right action `(m ⊗ₜ c, b₁ ⊗ₜ b₂) ↦ (MulOpposite.op b₁ • m) ⊗ₜ (c * b₂)`. -/
 noncomputable def diagRightAction : (M ⊗[R] B) →ₗ[R] (B ⊗[R] B) →ₗ[R] M ⊗[R] B :=
   TensorProduct.curry <| _root_.TensorProduct.map (rightActionMap R B M) (LinearMap.mul' R B) ∘ₗ
     (TensorProduct.tensorTensorTensorComm R M B B B).toLinearMap
+
 /-- Unfolding equation for `Bialgebra.diagRightAction`. -/
 theorem diagRightAction_def : diagRightAction R B M = TensorProduct.curry
     (_root_.TensorProduct.map (rightActionMap R B M) (LinearMap.mul' R B) ∘ₗ
       (TensorProduct.tensorTensorTensorComm R M B B B).toLinearMap) := rfl
+
 variable {R B M} in
 /-- Evaluation of `Bialgebra.diagRightAction` on pure tensors `m ⊗ₜ c` and `b₁ ⊗ₜ b₂`. -/
 @[simp, grind =] theorem diagRightAction_tmul (m : M) (c b₁ b₂ : B) :
@@ -81,12 +85,14 @@ variable (R B M) in
 @[grind =] theorem isRightHopfModule_iff : IsRightHopfModule R B M ↔
     ∀ (m : M) (b : B), TauCeti.Comodule.coact (R := R) (C := B) (MulOpposite.op b • m) =
       diagRightAction R B M (TauCeti.Comodule.coact m) (Coalgebra.comul b) := ⟨(·.1), (⟨·⟩)⟩
+
 /-- Sweedler sum expansion of the right Hopf module law along any coproduct representation `r`. -/
 theorem IsRightHopfModule.coact_op_smul_sum [IsRightHopfModule R B M] (m : M) {b : B} {ι : Type*}
     (r : Coalgebra.Repr R b ι) :
     TauCeti.Comodule.coact (R := R) (C := B) (MulOpposite.op b • m) =
       ∑ i ∈ r.index, diagRightAction R B M (TauCeti.Comodule.coact m) (r.left i ⊗ₜ[R] r.right i) :=
   by rw [IsRightHopfModule.coact_op_smul, ← r.eq, map_sum]
+
 private lemma coact_op_smul_of_mem_fixedSubcomodule [IsRightHopfModule R B M]
     {v : M} (hv : v ∈ TauCeti.Comodule.fixedSubcomodule R B M) (b : B) :
     TauCeti.Comodule.coact (R := R) (C := B) (MulOpposite.op b • v) =
@@ -117,49 +123,65 @@ variable {R B M N P Q : Type*} [CommSemiring R] [Semiring B] [Algebra R B] [Coal
 instance instFunLike : FunLike (RightHopfModuleHom R B M N) M N where
   coe f := f.toLinearMap
   coe_injective f g h := by cases f; cases g; cases LinearMap.ext (congr_fun h); rfl
+
 /-- `LinearMapClass` instance over `R` on `RightHopfModuleHom`. -/
 instance instLinearMapClass : LinearMapClass (RightHopfModuleHom R B M N) R M N where
   map_add f := f.toLinearMap.map_add; map_smulₛₗ f := f.toLinearMap.map_smul
+
 /-- `MulActionHomClass` instance over `Bᵐᵒᵖ` on `RightHopfModuleHom`. -/
 instance instMulActionHomClassOp : MulActionHomClass (RightHopfModuleHom R B M N) Bᵐᵒᵖ M N where
   map_smulₛₗ f c m := f.map_op_smul' c.unop m
+
 /-- Coercion of `RightHopfModuleHom.toLinearMap` to a function agrees with `RightHopfModuleHom`. -/
 @[simp, grind =] theorem coe_toLinearMap (f : RightHopfModuleHom R B M N) : ⇑f.1 = f := rfl
+
 /-- Evaluation of `RightHopfModuleHom.toLinearMap` at an element `m : M`. -/
 @[grind =] theorem toLinearMap_apply (f : RightHopfModuleHom R B M N) (m : M) : f.1 m = f m :=
   rfl
+
 /-- Extensionality for morphisms of right `B`-Hopf modules. -/
 @[ext] theorem ext {f g : RightHopfModuleHom R B M N} (h : ∀ m, f m = g m) : f = g :=
   DFunLike.ext f g h
+
 /-- A morphism of right `B`-Hopf modules commutes with the right `B`-action. -/
 @[grind =] theorem map_op_smul (f : RightHopfModuleHom R B M N) (b : B) (m : M) :
     f (MulOpposite.op b • m) = MulOpposite.op b • f m := f.map_op_smul' b m
+
 /-- Underlying right `B`-comodule morphism of a `RightHopfModuleHom`. -/
 def toComoduleHom (f : RightHopfModuleHom R B M N) : TauCeti.Comodule.Hom R B M N := ⟨f.1, f.3⟩
+
 /-- Evaluation of `RightHopfModuleHom.toComoduleHom` at an element `m : M`. -/
 @[simp, grind =] theorem toComoduleHom_apply (f : RightHopfModuleHom R B M N) (m : M) :
     f.toComoduleHom m = f m := rfl
+
 /-- A morphism of right `B`-Hopf modules intertwines the right `B`-coactions. -/
 @[simp, grind =] theorem map_coact_apply (f : RightHopfModuleHom R B M N) (m : M) :
     _root_.TensorProduct.map f.toLinearMap LinearMap.id
         (TauCeti.Comodule.coact (R := R) (C := B) (M := M) m) =
       TauCeti.Comodule.coact (R := R) (C := B) (M := N) (f m) := f.toComoduleHom.map_coact_apply m
+
 variable (R B M) in /-- Identity morphism of a right `B`-Hopf module. -/
 def id : RightHopfModuleHom R B M M :=
   ⟨LinearMap.id, fun _ _ ↦ rfl, (TauCeti.Comodule.Hom.id R B M).map_coact⟩
+
 /-- Evaluation of `RightHopfModuleHom.id` at an element `m : M`. -/
 @[simp, grind =] theorem id_apply (m : M) : id R B M m = m := rfl
+
 /-- Composition of morphisms of right `B`-Hopf modules. -/
 def comp (g : RightHopfModuleHom R B N P) (f : RightHopfModuleHom R B M N) :
     RightHopfModuleHom R B M P := ⟨g.1 ∘ₗ f.1, fun _ _ ↦ by simp,
       (g.toComoduleHom.comp f.toComoduleHom).map_coact⟩
+
 /-- Evaluation of `RightHopfModuleHom.comp` at an element `m : M`. -/
 @[simp, grind =] theorem comp_apply (g : RightHopfModuleHom R B N P)
     (f : RightHopfModuleHom R B M N) (m : M) : g.comp f m = g (f m) := rfl
+
 /-- Left identity law for composition of `RightHopfModuleHom`. -/
 @[simp] theorem id_comp (f : RightHopfModuleHom R B M N) : (id R B N).comp f = f := ext fun _ ↦ rfl
+
 /-- Right identity law for composition of `RightHopfModuleHom`. -/
 @[simp] theorem comp_id (f : RightHopfModuleHom R B M N) : f.comp (id R B M) = f := ext fun _ ↦ rfl
+
 /-- Associativity of composition of `RightHopfModuleHom`. -/
 @[simp] theorem comp_assoc (h : RightHopfModuleHom R B P Q) (g : RightHopfModuleHom R B N P)
     (f : RightHopfModuleHom R B M N) : (h.comp g).comp f = h.comp (g.comp f) := rfl
@@ -186,42 +208,55 @@ instance instEquivLike : EquivLike (RightHopfModuleEquiv R B M N) M N where
   coe e := e.toLinearEquiv; inv e := e.toLinearEquiv.symm
   left_inv e := e.toLinearEquiv.left_inv; right_inv e := e.toLinearEquiv.right_inv
   coe_injective' e₁ e₂ h _ := by cases e₁; cases e₂; cases LinearEquiv.ext (congr_fun h); rfl
+
 /-- `LinearEquivClass` instance over `R` on `RightHopfModuleEquiv`. -/
 instance instLinearEquivClass : LinearEquivClass (RightHopfModuleEquiv R B M N) R M N where
   map_add e := e.toLinearEquiv.map_add; map_smulₛₗ e := e.toLinearEquiv.map_smul
+
 /-- Coercion of `RightHopfModuleEquiv.toLinearEquiv` agrees with `RightHopfModuleEquiv`. -/
 @[simp, grind =] theorem coe_toLinearEquiv (e : RightHopfModuleEquiv R B M N) : ⇑e.1 = e := rfl
+
 /-- Evaluation of `RightHopfModuleEquiv.toLinearEquiv` at an element `m : M`. -/
 @[grind =] theorem toLinearEquiv_apply (e : RightHopfModuleEquiv R B M N) (m : M) :
     e.1 m = e m := rfl
+
 /-- Extensionality for isomorphisms of right `B`-Hopf modules. -/
 @[ext] theorem ext {e₁ e₂ : RightHopfModuleEquiv R B M N} (h : ∀ m, e₁ m = e₂ m) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 /-- Forward morphism underlying a `RightHopfModuleEquiv`. -/
 def toHom (e : RightHopfModuleEquiv R B M N) : RightHopfModuleHom R B M N :=
   ⟨e.toLinearEquiv.toLinearMap, e.map_op_smul', e.map_coact'⟩
+
 /-- Evaluation of `RightHopfModuleEquiv.toHom` at an element `m : M`. -/
 @[simp, grind =] theorem toHom_apply (e : RightHopfModuleEquiv R B M N) (m : M) :
     e.toHom m = e m := rfl
+
 /-- Underlying right `B`-comodule morphism of a `RightHopfModuleEquiv`. -/
 def toComoduleHom (e : RightHopfModuleEquiv R B M N) : TauCeti.Comodule.Hom R B M N :=
   e.toHom.toComoduleHom
+
 /-- Evaluation of `RightHopfModuleEquiv.toComoduleHom` at an element `m : M`. -/
 @[simp, grind =] theorem toComoduleHom_apply (e : RightHopfModuleEquiv R B M N) (m : M) :
     e.toComoduleHom m = e m := rfl
+
 /-- An isomorphism of right `B`-Hopf modules commutes with the right `B`-action. -/
 @[simp, grind =] theorem map_op_smul (e : RightHopfModuleEquiv R B M N) (b : B) (m : M) :
     e (MulOpposite.op b • m) = MulOpposite.op b • e m := e.map_op_smul' b m
+
 /-- An isomorphism of right `B`-Hopf modules intertwines the right `B`-coactions. -/
 @[simp, grind =] theorem map_coact_apply (e : RightHopfModuleEquiv R B M N) (m : M) :
     _root_.TensorProduct.map e.toLinearEquiv.toLinearMap LinearMap.id
         (TauCeti.Comodule.coact (R := R) (C := B) (M := M) m) =
       TauCeti.Comodule.coact (R := R) (C := B) (M := N) (e m) := e.toHom.map_coact_apply m
+
 variable (R B M) in /-- Reflexive identity isomorphism of a right `B`-Hopf module. -/
 def refl : RightHopfModuleEquiv R B M M :=
   ⟨LinearEquiv.refl R M, fun _ _ ↦ rfl, (RightHopfModuleHom.id R B M).map_coact'⟩
+
 /-- Evaluation of `RightHopfModuleEquiv.refl` at an element `m : M`. -/
 @[simp, grind =] theorem refl_apply (m : M) : refl R B M m = m := rfl
+
 /-- Inverse isomorphism of a `RightHopfModuleEquiv`. -/
 def symm (e : RightHopfModuleEquiv R B M N) : RightHopfModuleEquiv R B N M where
   toLinearEquiv := e.toLinearEquiv.symm
@@ -237,31 +272,39 @@ def symm (e : RightHopfModuleEquiv R B M N) : RightHopfModuleEquiv R B N M where
         LinearEquiv.comp_coe, LinearEquiv.symm_trans_self, LinearEquiv.refl_toLinearMap,
         _root_.TensorProduct.map_id, LinearMap.id_apply, e.map_coact_apply, ← toLinearEquiv_apply,
         e.1.apply_symm_apply]
+
 /-- Underlying linear equivalence of `RightHopfModuleEquiv.symm`. -/
 @[simp, grind =] theorem symm_toLinearEquiv (e : RightHopfModuleEquiv R B M N) :
     e.symm.toLinearEquiv = e.toLinearEquiv.symm := rfl
+
 /-- Left inverse cancellation for `RightHopfModuleEquiv`. -/
 @[simp, grind =] theorem symm_apply_apply (e : RightHopfModuleEquiv R B M N) (m : M) :
     e.symm (e m) = m := e.toLinearEquiv.symm_apply_apply m
+
 /-- Right inverse cancellation for `RightHopfModuleEquiv`. -/
 @[simp, grind =] theorem apply_symm_apply (e : RightHopfModuleEquiv R B M N) (n : N) :
     e (e.symm n) = n := e.toLinearEquiv.apply_symm_apply n
+
 /-- Transitive composition of isomorphisms of right `B`-Hopf modules. -/
 def trans (e₁ : RightHopfModuleEquiv R B M N) (e₂ : RightHopfModuleEquiv R B N P) :
     RightHopfModuleEquiv R B M P :=
   ⟨e₁.toLinearEquiv.trans e₂.toLinearEquiv, (e₂.toHom.comp e₁.toHom).map_op_smul',
     (e₂.toHom.comp e₁.toHom).map_coact'⟩
+
 /-- Evaluation of `RightHopfModuleEquiv.trans` at an element `m : M`. -/
 @[simp, grind =] theorem trans_apply (e₁ : RightHopfModuleEquiv R B M N)
     (e₂ : RightHopfModuleEquiv R B N P) (m : M) : e₁.trans e₂ m = e₂ (e₁ m) := rfl
+
 /-- Construct a `RightHopfModuleEquiv` from a `RightHopfModuleHom` and two-sided linear inverse. -/
 def ofHomInv (f : RightHopfModuleHom R B M N) (g : N →ₗ[R] M)
     (hleft : g ∘ₗ f.toLinearMap = LinearMap.id) (hright : f.toLinearMap ∘ₗ g = LinearMap.id) :
     RightHopfModuleEquiv R B M N :=
   ⟨LinearEquiv.ofLinearMap f.toLinearMap g hright hleft, f.map_op_smul', f.map_coact'⟩
+
 /-- Forward evaluation of `RightHopfModuleEquiv.ofHomInv`. -/
 @[simp, grind =] theorem ofHomInv_apply (f : RightHopfModuleHom R B M N) (g : N →ₗ[R] M)
     (hleft hright) (m : M) : ofHomInv f g hleft hright m = f m := rfl
+
 /-- Inverse evaluation of `RightHopfModuleEquiv.ofHomInv`. -/
 @[simp, grind =] theorem ofHomInv_symm_apply (f : RightHopfModuleHom R B M N) (g : N →ₗ[R] M)
     (hleft hright) (n : N) : (ofHomInv f g hleft hright).symm n = g n := rfl
@@ -282,6 +325,7 @@ variable {R B V} in
 /-- Evaluation of the cofree right `B`-module action on a pure tensor `v ⊗ₜ b`. -/
 @[simp, grind =] theorem cofreeRightModule_op_smul_tmul (c : B) (v : V)
     (b : B) : MulOpposite.op c • (v ⊗ₜ[R] b) = v ⊗ₜ[R] (b * c) := rfl
+
 /-- Scalar-tower compatibility `IsScalarTower R Bᵐᵒᵖ (V ⊗[R] B)` for `cofreeRightModule`. -/
 theorem cofreeRightIsScalarTower : IsScalarTower R Bᵐᵒᵖ (V ⊗[R] B) := ⟨fun r c x ↦ by
   obtain ⟨c, rfl⟩ := MulOpposite.op_surjective c
@@ -328,6 +372,7 @@ theorem exists_isRightHopfModule_monoidAlgebra :
     IsRightHopfModule ℤ (MonoidAlgebra ℤ (Multiplicative (ZMod 2)))
       (MonoidAlgebra ℤ (Multiplicative (ZMod 2))) ∧
       Nontrivial (MonoidAlgebra ℤ (Multiplicative (ZMod 2))) := ⟨inferInstance, inferInstance⟩
+
 /-- Negative `[Nontrivial]` witness: `MonoidAlgebra ℤ (Multiplicative (ZMod 2))` with right
 multiplication and trivial coaction (`TauCeti.Comodule.trivial`) is not a right Hopf module. -/
 theorem exists_not_isRightHopfModule_monoidAlgebra :
@@ -368,15 +413,18 @@ variable (R H M) in
 noncomputable def coinvariantProj : M →ₗ[R] M :=
   Bialgebra.rightActionMap R H M ∘ₗ (antipode R (A := H)).lTensor M ∘ₗ
     TauCeti.Comodule.coact (R := R) (C := H) (M := M)
+
 variable (R H M) in
 /-- Unfolding equation for `HopfAlgebra.coinvariantProj`. -/
 theorem coinvariantProj_def : coinvariantProj R H M =
     Bialgebra.rightActionMap R H M ∘ₗ (antipode R (A := H)).lTensor M ∘ₗ
       TauCeti.Comodule.coact (R := R) (C := H) (M := M) := rfl
+
 /-- On any coinvariant element `v ∈ fixedSubcomodule R H M`, `coinvariantProj` is the identity. -/
 theorem coinvariantProj_of_mem_fixedSubcomodule {v : M}
     (hv : v ∈ TauCeti.Comodule.fixedSubcomodule R H M) : coinvariantProj R H M v = v := by
   rw [TauCeti.Comodule.mem_fixedSubcomodule] at hv; simp [coinvariantProj, hv]
+
 /-- Reconstruction of `m : M` by contracting `(coinvariantProj R H M).rTensor H (coact m)` along
 `Bialgebra.rightActionMap`. -/
 @[simp, grind =] theorem rightActionMap_coinvariantProj_rTensor_coact (m : M) :
@@ -404,6 +452,7 @@ theorem coinvariantProj_of_mem_fixedSubcomodule {v : M}
     simp only [LinearMap.lTensor_tmul, hh, HopfAlgebra.mul_antipode_rTensor_comul_apply,
       TensorProduct.rid_tmul, Algebra.algebraMap_eq_smul_one, MulOpposite.op_smul,
       smul_assoc, MulOpposite.op_one, one_smul]
+
 /-- Finite-sum Sweedler reconstruction: if `coact m = ∑ i ∈ s, m₀ i ⊗ₜ m₁ i`, then
 `∑ i ∈ s, MulOpposite.op (m₁ i) • coinvariantProj R H M (m₀ i) = m`. -/
 theorem sum_op_smul_coinvariantProj {m : M} {ι : Type*} (s : Finset ι) (m₀ : ι → M) (m₁ : ι → H)
@@ -469,13 +518,16 @@ theorem coinvariantProj_mem_fixedSubcomodule (m : M) :
         rw [Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul, TensorProduct.comm_tmul,
           _root_.TensorProduct.map_tmul, LinearMap.id_apply]
     rw [hΨ2, Coalgebra.rTensor_counit_comul]; simp [sx]
+
 variable (R H M) in /-- Codomain restriction of `coinvariantProj R H M` to coinvariants. -/
 noncomputable def coinvariantProjToFixed : M →ₗ[R] TauCeti.Comodule.fixedSubcomodule R H M :=
   (coinvariantProj R H M).codRestrict (TauCeti.Comodule.fixedSubcomodule R H M).toSubmodule
     fun m ↦ TauCeti.Subcomodule.mem_toSubmodule.mpr (coinvariantProj_mem_fixedSubcomodule m)
+
 /-- Underlying element of `HopfAlgebra.coinvariantProjToFixed R H M m` in `M`. -/
 @[simp, grind =] theorem coe_coinvariantProjToFixed (m : M) :
     (coinvariantProjToFixed R H M m : M) = coinvariantProj R H M m := rfl
+
 /-- Right `H`-equivariance of the coinvariant projection: `P_M (m ◁ h) = ε(h) • P_M(m)`. -/
 @[simp, grind =] theorem coinvariantProj_op_smul (h : H) (m : M) :
     coinvariantProj R H M (MulOpposite.op h • m) =
@@ -509,6 +561,7 @@ noncomputable def coinvariantProjToFixed : M →ₗ[R] TauCeti.Comodule.fixedSub
   intro r zm; induction zm using TensorProduct.inductionOn with
   | add u v hu hv => simp only [map_add, smul_add, hu, hv]
   | tmul x c => simp [Algebra.algebraMap_eq_smul_one]
+
 /-- Idempotency of the coinvariant projection: `P_M ∘ P_M = P_M`. -/
 @[simp] theorem coinvariantProj_comp_self :
     coinvariantProj R H M ∘ₗ coinvariantProj R H M = coinvariantProj R H M :=
@@ -557,10 +610,12 @@ noncomputable def fundamentalHopfModuleEquiv :
           coinvariantProjToFixed R H M = coinvariantProj R H M := rfl
       simp only [LinearMap.comp_apply, LinearMap.id_apply, ← LinearMap.rTensor_comp_apply, hsub,
         rightActionMap_coinvariantProj_rTensor_coact])
+
 /-- Evaluation of `HopfAlgebra.fundamentalHopfModuleEquiv` on a pure tensor `v ⊗ₜ h`. -/
 @[simp, grind =] theorem fundamentalHopfModuleEquiv_tmul
     (v : TauCeti.Comodule.fixedSubcomodule R H M) (h : H) :
     fundamentalHopfModuleEquiv R H M (v ⊗ₜ[R] h) = MulOpposite.op h • (v : M) := rfl
+
 /-- Inverse evaluation of `HopfAlgebra.fundamentalHopfModuleEquiv` on an element `m : M`. -/
 @[simp, grind =] theorem fundamentalHopfModuleEquiv_symm_apply (m : M) :
     (fundamentalHopfModuleEquiv R H M).symm m =
@@ -592,9 +647,11 @@ noncomputable def cofreeFixedEquiv : V ≃ₗ[R] TauCeti.Comodule.fixedSubcomodu
     (LinearMap.ext fun v ↦ by
       change TensorProduct.rid R V ((Coalgebra.counit (R := R)).lTensor V (v ⊗ₜ[R] (1 : B))) = v
       simp)
+
 /-- Underlying tensor of `HopfAlgebra.cofreeFixedEquiv R B V v` in `V ⊗[R] B`. -/
 @[simp, grind =] theorem coe_cofreeFixedEquiv_apply (v : V) :
     (cofreeFixedEquiv R B V v : V ⊗[R] B) = v ⊗ₜ[R] (1 : B) := rfl
+
 /-- Inverse evaluation of `HopfAlgebra.cofreeFixedEquiv` via counit contraction. -/
 @[simp, grind =] theorem cofreeFixedEquiv_symm_apply
     (z : TauCeti.Comodule.fixedSubcomodule R B (V ⊗[R] B)) :
@@ -611,6 +668,7 @@ variable {k H : Type*} [CommSemiring k] [AddCommMonoid H] [Module k H]
 /-- Extensionality for `HopfAlgebra.DualRightHopfModule` by underlying linear functional. -/
 @[ext] theorem ext {φ ψ : DualRightHopfModule k H} (h : φ.1 = ψ.1) : φ = ψ := by
   cases φ; cases ψ; cases h; rfl
+
 /-- Additive commutative monoid structure on `DualRightHopfModule k H`. -/
 instance instAddCommMonoid : AddCommMonoid (DualRightHopfModule k H) where
   zero := ⟨0⟩; add φ ψ := ⟨φ.toDual + ψ.toDual⟩; nsmul n φ := ⟨n • φ.toDual⟩
@@ -618,27 +676,34 @@ instance instAddCommMonoid : AddCommMonoid (DualRightHopfModule k H) where
   zero_add a := ext (zero_add a.toDual); add_zero a := ext (add_zero a.toDual)
   add_comm a b := ext (add_comm a.toDual b.toDual)
   nsmul_zero a := ext (zero_smul ℕ a.toDual); nsmul_succ n a := ext (succ_nsmul a.toDual n)
+
 /-- Underlying linear functional of `0 : DualRightHopfModule k H`. -/
 @[simp, grind =] theorem toDual_zero : (0 : DualRightHopfModule k H).toDual = 0 := rfl
+
 /-- Underlying linear functional of a sum in `DualRightHopfModule k H`. -/
 @[simp, grind =] theorem toDual_add (φ ψ : DualRightHopfModule k H) :
     (φ + ψ).toDual = φ.toDual + ψ.toDual := rfl
+
 /-- `k`-module structure on `DualRightHopfModule k H`. -/
 instance instModule : Module k (DualRightHopfModule k H) where
   smul c φ := ⟨c • φ.toDual⟩
   one_smul a := ext (one_smul k a.toDual); mul_smul c d a := ext (mul_smul c d a.toDual)
   smul_zero c := ext (smul_zero c); smul_add c a b := ext (smul_add c a.toDual b.toDual)
   add_smul c d a := ext (add_smul c d a.toDual); zero_smul a := ext (zero_smul k a.toDual)
+
 /-- Underlying linear functional of a scalar multiple in `DualRightHopfModule k H`. -/
 @[simp, grind =] theorem toDual_smul (c : k) (φ : DualRightHopfModule k H) :
     (c • φ).toDual = c • φ.toDual := rfl
+
 variable (k H) in /-- Linear equivalence `DualRightHopfModule k H ≃ₗ[k] Module.Dual k H`. -/
 def toDualLinearEquiv : DualRightHopfModule k H ≃ₗ[k] Module.Dual k H where
   toFun := toDual; invFun := mk
   map_add' _ _ := rfl; map_smul' _ _ := rfl; left_inv _ := rfl; right_inv _ := rfl
+
 /-- Forward evaluation of `DualRightHopfModule.toDualLinearEquiv`. -/
 @[simp, grind =] theorem toDualLinearEquiv_apply (φ : DualRightHopfModule k H) :
     toDualLinearEquiv k H φ = φ.toDual := rfl
+
 /-- Inverse evaluation of `DualRightHopfModule.toDualLinearEquiv`. -/
 @[simp, grind =] theorem toDualLinearEquiv_symm_apply (f : Module.Dual k H) :
     (toDualLinearEquiv k H).symm f = ⟨f⟩ := rfl
@@ -655,9 +720,11 @@ instance instModuleOp : Module Hᵐᵒᵖ (DualRightHopfModule k H) :=
        map_zero' := by ext; simp
        map_add' := fun a b ↦ by ext; simp [add_mul] } :
       Hᵐᵒᵖ →+* Module.End k (DualRightHopfModule k H))
+
 /-- Evaluation of the right `H`-action on `DualRightHopfModule k H` at `x : H`. -/
 @[simp, grind =] theorem toDual_op_smul_apply (h : H) (φ : DualRightHopfModule k H) (x : H) :
     (MulOpposite.op h • φ).toDual x = φ.toDual (h * x) := rfl
+
 /-- Scalar-tower compatibility `IsScalarTower k Hᵐᵒᵖ (DualRightHopfModule k H)`. -/
 instance instIsScalarTowerOp : IsScalarTower k Hᵐᵒᵖ (DualRightHopfModule k H) := ⟨fun r a φ ↦
   ext <| LinearMap.ext fun x ↦ by
@@ -678,11 +745,13 @@ noncomputable def dualEndMap : DualRightHopfModule k H →ₗ[k] (H →ₗ[k] H)
     have h : Algebra.linearMap k H ∘ₗ (c • φ.toDual) = c • (Algebra.linearMap k H ∘ₗ φ.toDual) := by
       ext; simp [Algebra.smul_def]
     rw [h, _root_.TensorProduct.map_smul_left, LinearMap.smul_apply, map_smul]
+
 variable {k H} in
 /-- Unfolding equation for `DualRightHopfModule.dualEndMap`. -/
 theorem dualEndMap_def (φ : DualRightHopfModule k H) :
     dualEndMap k H φ = (toConv (Algebra.linearMap k H ∘ₗ φ.toDual) * toConv (antipode k)).ofConv :=
   rfl
+
 variable {k H} in
 /-- Evaluation of `DualRightHopfModule.dualEndMap` via `TensorProduct.lid` and `antipode k`. -/
 theorem dualEndMap_apply (φ : DualRightHopfModule k H) (y : H) :
@@ -691,6 +760,7 @@ theorem dualEndMap_apply (φ : DualRightHopfModule k H) (y : H) :
   rw [dualEndMap_def, LinearMap.convMul_apply]
   induction Coalgebra.comul (R := k) y using TensorProduct.inductionOn with
   | add u v hu hv => simp only [map_add, hu, hv] | tmul a b => simp [Algebra.algebraMap_eq_smul_one]
+
 variable {k H} in private lemma dualEndMap_apply_sum (φ : DualRightHopfModule k H) {y : H}
     {ι : Type*} (r : Coalgebra.Repr k y ι) :
     dualEndMap k H φ y = ∑ i ∈ r.index, φ.toDual (r.left i) • antipode k (r.right i) := by
@@ -702,10 +772,12 @@ variable {k H : Type*} [Field k] [AddCommGroup H] [Module k H] [FiniteDimensiona
 noncomputable def dualTensorEquiv (N : Type*) [AddCommGroup N] [Module k N] :
     DualRightHopfModule k H ⊗[k] N ≃ₗ[k] (H →ₗ[k] N) := _root_.TensorProduct.congr
   (toDualLinearEquiv k H) (LinearEquiv.refl k N) ≪≫ₗ dualTensorHomEquiv k H N
+
 /-- Evaluation of `DualRightHopfModule.dualTensorEquiv` on a pure tensor `φ ⊗ₜ n`. -/
 @[simp, grind =] theorem dualTensorEquiv_tmul {N : Type*} [AddCommGroup N] [Module k N]
     (φ : DualRightHopfModule k H) (n : N) (y : H) :
     dualTensorEquiv N (φ ⊗ₜ[k] n) y = φ.toDual y • n := rfl
+
 private lemma dualTensorEquiv_lTensor {N P : Type*} [AddCommGroup N] [Module k N]
     [AddCommGroup P] [Module k P] (f : N →ₗ[k] P) (z : DualRightHopfModule k H ⊗[k] N) (y : H) :
     dualTensorEquiv P (f.lTensor (DualRightHopfModule k H) z) y = f (dualTensorEquiv N z y) := by
@@ -717,12 +789,15 @@ variable {k H : Type*} [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k
 variable (k H) in /-- Right `H`-coaction `ρ*` on `DualRightHopfModule k H`. -/
 noncomputable def dualCoact : DualRightHopfModule k H →ₗ[k] DualRightHopfModule k H ⊗[k] H :=
   (dualTensorEquiv H).symm.toLinearMap ∘ₗ dualEndMap k H
+
 /-- Unfolding equation for `DualRightHopfModule.dualCoact`. -/
 theorem dualCoact_def :
     dualCoact k H = (dualTensorEquiv H).symm.toLinearMap ∘ₗ dualEndMap k H := rfl
+
 private lemma dualTensorEquiv_dualCoact (φ : DualRightHopfModule k H) :
     dualTensorEquiv H (dualCoact k H φ) = dualEndMap k H φ :=
   (dualTensorEquiv H).apply_symm_apply (dualEndMap k H φ)
+
 /-- Under `dualTensorHom`, `dualCoact k H φ` corresponds to convolution with `antipode k`. -/
 @[simp, grind =] theorem dualTensorHom_dualCoact (φ : DualRightHopfModule k H) (y : H) :
     dualTensorHom k H H ((toDualLinearEquiv k H).toLinearMap.rTensor H (dualCoact k H φ)) y =
@@ -733,6 +808,7 @@ private lemma dualTensorEquiv_dualCoact (φ : DualRightHopfModule k H) :
     induction z using TensorProduct.inductionOn with
     | add u v hu hv => simp only [map_add, hu, hv] | tmul ψ h => ext x; rfl
   rw [heq, dualTensorEquiv_dualCoact, dualEndMap_def]
+
 /-- Right `H`-comodule structure on `DualRightHopfModule k H`. -/
 noncomputable instance instComodule : TauCeti.Comodule k H (DualRightHopfModule k H) where
   coact := dualCoact k H
@@ -792,9 +868,11 @@ noncomputable instance instComodule : TauCeti.Comodule k H (DualRightHopfModule 
         induction w using TensorProduct.inductionOn with
         | add u v hu hv => simp only [map_add, hu, hv] | tmul a b => simp [mul_comm]
       rw [key, Coalgebra.lTensor_counit_comul, TensorProduct.rid_tmul, one_smul]
+
 /-- The `TauCeti.Comodule.coact` on `DualRightHopfModule k H` is `dualCoact k H`. -/
 @[simp] theorem coact_eq_dualCoact :
     TauCeti.Comodule.coact (R := k) (C := H) (M := DualRightHopfModule k H) = dualCoact k H := rfl
+
 /-- Larson–Sweedler right `H`-Hopf module structure on `DualRightHopfModule k H`. -/
 instance instIsRightHopfModule : Bialgebra.IsRightHopfModule k H (DualRightHopfModule k H) where
   coact_op_smul φ h := by
@@ -860,6 +938,7 @@ instance instIsRightHopfModule : Bialgebra.IsRightHopfModule k H (DualRightHopfM
       rw [h1, Coalgebra.lTensor_counit_comul, TensorProduct.rid_tmul, one_smul]
     rw [hR, ← (TensorProduct.assoc k H H H).symm_apply_apply
       ((Coalgebra.comul (R := k)).rTensor H (Coalgebra.comul h)), Coalgebra.coassoc_apply, hL]
+
 /-- Coinvariance under `ρ*` characterizes right-invariant integrals (`IsRightInvariantIntegral`). -/
 @[grind =] theorem mem_fixedSubcomodule_iff (φ : DualRightHopfModule k H) :
     φ ∈ TauCeti.Comodule.fixedSubcomodule k H (DualRightHopfModule k H) ↔
@@ -889,6 +968,7 @@ instance instIsRightHopfModule : Bialgebra.IsRightHopfModule k H (DualRightHopfM
     | add u v hu hv => simp only [map_add, hu, hv]
     | tmul a b => simp [Fφ, Algebra.algebraMap_eq_smul_one]
   rw [hid]; simp [Fφ, Algebra.algebraMap_eq_smul_one]
+
 /-- Coinvariance in `DualRightHopfModule k H` characterizes `TauCeti.IsRightCointegral`. -/
 theorem mem_fixedSubcomodule_iff_isRightCointegral (φ : DualRightHopfModule k H) :
     φ ∈ TauCeti.Comodule.fixedSubcomodule k H (DualRightHopfModule k H) ↔
@@ -918,6 +998,7 @@ theorem isLeftCointegral_comp_antipode_iff
   · obtain ⟨h, rfl⟩ := hS.surjective y
     have hEq := congrArg S_equiv (hL h); rwa [hstep, hunit] at hEq
   · apply S_equiv.injective; rw [hstep, hunit]; exact hR (antipode k h)
+
 /-- Linear equivalence `rightCointegrals k H ≃ₗ[k] leftCointegrals k H` via a bijective antipode. -/
 noncomputable def rightCointegralsEquivLeftCointegrals
     (hS : Function.Bijective (antipode k : H → H)) :
@@ -938,10 +1019,12 @@ noncomputable def rightCointegralsEquivLeftCointegrals
       congrArg ψ.1 (S_equiv.symm_apply_apply x))
     (LinearMap.ext fun φ ↦ Subtype.ext <| LinearMap.ext fun x ↦
       congrArg φ.1 (S_equiv.apply_symm_apply x))
+
 /-- Underlying functional of `HopfAlgebra.rightCointegralsEquivLeftCointegrals hS φ`. -/
 @[simp, grind =] theorem coe_rightCointegralsEquivLeftCointegrals_apply
     (hS : Function.Bijective (antipode k : H → H)) (φ : TauCeti.rightCointegrals k H) :
     (rightCointegralsEquivLeftCointegrals hS φ : Module.Dual k H) = φ.1 ∘ₗ antipode k := rfl
+
 /-- Underlying functional of `(HopfAlgebra.rightCointegralsEquivLeftCointegrals hS).symm ψ`. -/
 @[simp, grind =] theorem coe_rightCointegralsEquivLeftCointegrals_symm_apply
     (hS : Function.Bijective (antipode k : H → H)) (ψ : TauCeti.leftCointegrals k H) :
@@ -966,21 +1049,25 @@ noncomputable def dualCoinvariantsEquivRightCointegrals :
         (DualRightHopfModule.mem_fixedSubcomodule_iff_isRightCointegral ⟨ψ.1⟩).mpr
           ((TauCeti.mem_rightCointegrals _).mp ψ.2))
     (LinearMap.ext fun _ ↦ rfl) (LinearMap.ext fun _ ↦ rfl)
+
 variable {k H} in
 /-- Underlying functional of `HopfAlgebra.dualCoinvariantsEquivRightCointegrals k H φ`. -/
 @[simp, grind =] theorem coe_dualCoinvariantsEquivRightCointegrals_apply
     (φ : TauCeti.Comodule.fixedSubcomodule k H (DualRightHopfModule k H)) :
     (dualCoinvariantsEquivRightCointegrals k H φ : Module.Dual k H) = φ.1.toDual := rfl
+
 variable {k H} in
 /-- Underlying dual Hopf module element of
 `(HopfAlgebra.dualCoinvariantsEquivRightCointegrals k H).symm ψ`. -/
 @[simp, grind =] theorem coe_dualCoinvariantsEquivRightCointegrals_symm_apply
     (ψ : TauCeti.rightCointegrals k H) :
     ((dualCoinvariantsEquivRightCointegrals k H).symm ψ : DualRightHopfModule k H) = ⟨ψ.1⟩ := rfl
+
 private lemma finrank_pos_of_hopfAlgebra : 0 < Module.finrank k H := by
   have : Nontrivial H := ⟨⟨1, 0, fun h10 ↦ one_ne_zero (α := k) <| by
     simpa only [Bialgebra.counit_one, map_zero] using congrArg (Coalgebra.counit (R := k)) h10⟩⟩
   exact Module.finrank_pos
+
 attribute [local instance] TauCeti.Comodule.cofree Bialgebra.cofreeRightModule
   Bialgebra.cofreeRightIsScalarTower in
 /-- **Larson–Sweedler Theorem (right cointegrals)**: `finrank k (rightCointegrals k H) = 1`. -/
@@ -994,6 +1081,7 @@ theorem finrank_rightCointegrals : Module.finrank k (TauCeti.rightCointegrals k 
     DualRightHopfModule.toDualLinearEquiv k H).finrank_eq
   rw [Module.finrank_tensorProduct, Subspace.dual_finrank_eq] at hdim
   exact Nat.eq_of_mul_eq_mul_right (finrank_pos_of_hopfAlgebra k H) (hdim.trans (one_mul _).symm)
+
 variable {k H} in /-- `H` admits a nonzero right-invariant integral. -/
 theorem exists_ne_zero_isRightInvariantIntegral :
     ∃ φ : H →ₗ[k] k, φ.IsRightInvariantIntegral ∧ φ ≠ 0 := by
@@ -1003,24 +1091,30 @@ theorem exists_ne_zero_isRightInvariantIntegral :
   exact ⟨φ.1, LinearMap.isRightInvariantIntegral_iff.mpr
     ((TauCeti.isRightCointegral_def φ.1).mp ((TauCeti.mem_rightCointegrals _).mp φ.2)),
     fun h0 ↦ hφ (Subtype.ext h0)⟩
+
 variable {k H} in /-- **Larson–Sweedler Frobenius Theorem**: `H` admits a Frobenius functional. -/
 theorem exists_isFrobeniusFunctional : ∃ φ : H →ₗ[k] k, φ.IsFrobeniusFunctional :=
   let ⟨φ, hφ, h0⟩ := exists_ne_zero_isRightInvariantIntegral (k := k) (H := H)
   ⟨φ, hφ.isFrobeniusFunctional h0⟩
+
 /-- **Larson–Sweedler Theorem (left integrals)**: `finrank k (TauCeti.leftIntegral k H) = 1`. -/
 theorem finrank_leftIntegral : Module.finrank k (TauCeti.leftIntegral k H) = 1 :=
   let ⟨_, hφ⟩ := exists_isFrobeniusFunctional (k := k) (H := H); hφ.finrank_leftIntegral
+
 /-- **Larson–Sweedler Theorem (right integrals)**: `finrank k (TauCeti.rightIntegral k H) = 1`. -/
 theorem finrank_rightIntegral : Module.finrank k (TauCeti.rightIntegral k H) = 1 :=
   let ⟨_, hφ⟩ := exists_isFrobeniusFunctional (k := k) (H := H); hφ.finrank_rightIntegral
+
 variable {k H} in /-- **Larson–Sweedler Antipode Theorem**: `antipode k : H → H` is bijective. -/
 theorem bijective_antipode_of_finiteDimensional : Function.Bijective (antipode k : H → H) :=
   let ⟨_, hφ, h0⟩ := exists_ne_zero_isRightInvariantIntegral (k := k) (H := H)
   hφ.antipode_bijective h0
+
 /-- **Larson–Sweedler Theorem (left cointegrals)**: `finrank k (leftCointegrals k H) = 1`. -/
 theorem finrank_leftCointegrals : Module.finrank k (TauCeti.leftCointegrals k H) = 1 := by
   rw [← (rightCointegralsEquivLeftCointegrals (bijective_antipode_of_finiteDimensional
     (k := k) (H := H))).finrank_eq, finrank_rightCointegrals]
+
 variable {k H} in /-- `H` admits a nonzero left-invariant integral. -/
 theorem exists_ne_zero_isLeftInvariantIntegral :
     ∃ ψ : H →ₗ[k] k, ψ.IsLeftInvariantIntegral ∧ ψ ≠ 0 := by

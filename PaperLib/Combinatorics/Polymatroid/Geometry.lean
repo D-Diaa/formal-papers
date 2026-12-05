@@ -41,39 +41,58 @@ variable {α β : Type*} {P : Polymatroid α} {Q : Polymatroid β} {X : Set α} 
 
 /-- An element `e` is a loop of `P` if `e ∈ P.E` and `P.rk {e} = 0`. -/
 def IsLoop (P : Polymatroid α) (e : α) : Prop := e ∈ P.E ∧ P.rk {e} = 0
+
 lemma isLoop_def (P : Polymatroid α) (e : α) : P.IsLoop e ↔ e ∈ P.E ∧ P.rk {e} = 0 := Iff.rfl
+
 lemma IsLoop.mem_ground (h : P.IsLoop e) : e ∈ P.E := h.1
+
 lemma IsLoop.rk_eq (h : P.IsLoop e) : P.rk {e} = 0 := h.2
 
 /-- An element `e` is a point of `P` if `e ∈ P.E` and `P.rk {e} = 1`. -/
 def IsPoint (P : Polymatroid α) (e : α) : Prop := e ∈ P.E ∧ P.rk {e} = 1
+
 lemma isPoint_def (P : Polymatroid α) (e : α) : P.IsPoint e ↔ e ∈ P.E ∧ P.rk {e} = 1 := Iff.rfl
+
 lemma IsPoint.mem_ground (h : P.IsPoint e) : e ∈ P.E := h.1
+
 lemma IsPoint.rk_eq (h : P.IsPoint e) : P.rk {e} = 1 := h.2
 
 /-- An element `e` is a line of `P` if `e ∈ P.E` and `P.rk {e} = 2`. -/
 def IsLine (P : Polymatroid α) (e : α) : Prop := e ∈ P.E ∧ P.rk {e} = 2
+
 lemma isLine_def (P : Polymatroid α) (e : α) : P.IsLine e ↔ e ∈ P.E ∧ P.rk {e} = 2 := Iff.rfl
+
 lemma IsLine.mem_ground (h : P.IsLine e) : e ∈ P.E := h.1
+
 lemma IsLine.rk_eq (h : P.IsLine e) : P.rk {e} = 2 := h.2
 
 /-- An element `e` is a plane of `P` if `e ∈ P.E` and `P.rk {e} = 3`. -/
 def IsPlane (P : Polymatroid α) (e : α) : Prop := e ∈ P.E ∧ P.rk {e} = 3
+
 lemma isPlane_def (P : Polymatroid α) (e : α) : P.IsPlane e ↔ e ∈ P.E ∧ P.rk {e} = 3 := Iff.rfl
+
 lemma IsPlane.mem_ground (h : P.IsPlane e) : e ∈ P.E := h.1
+
 lemma IsPlane.rk_eq (h : P.IsPlane e) : P.rk {e} = 3 := h.2
 
 /-- Ground elements `e, f` are parallel in `P` if `0 < P.rk {e} = P.rk {f} = P.rk {e, f}`. -/
 def Parallel (P : Polymatroid α) (e f : α) : Prop :=
   e ∈ P.E ∧ f ∈ P.E ∧ 0 < P.rk {e} ∧ P.rk {e} = P.rk {f} ∧ P.rk {e} = P.rk {e, f}
+
 lemma parallel_def (P : Polymatroid α) (e f : α) :
     P.Parallel e f ↔
       e ∈ P.E ∧ f ∈ P.E ∧ 0 < P.rk {e} ∧ P.rk {e} = P.rk {f} ∧ P.rk {e} = P.rk {e, f} := Iff.rfl
+
 lemma Parallel.mem_ground_left (h : P.Parallel e f) : e ∈ P.E := h.1
+
 lemma Parallel.mem_ground_right (h : P.Parallel e f) : f ∈ P.E := h.2.1
+
 lemma Parallel.rk_pos_left (h : P.Parallel e f) : 0 < P.rk {e} := h.2.2.1
+
 lemma Parallel.rk_eq (h : P.Parallel e f) : P.rk {e} = P.rk {f} := h.2.2.2.1
+
 lemma Parallel.rk_pair_eq (h : P.Parallel e f) : P.rk {e} = P.rk {e, f} := h.2.2.2.2
+
 lemma Parallel.rk_pos_right (h : P.Parallel e f) : 0 < P.rk {f} := h.rk_eq ▸ h.rk_pos_left
 
 /-- Symmetry of `Polymatroid.Parallel`. -/
@@ -102,39 +121,55 @@ theorem Parallel.trans (h₁ : P.Parallel e f) (h₂ : P.Parallel f g) : P.Paral
 
 /-- A subset `X ⊆ P.E` is collinear in `P` if `P.rk X = 2`. -/
 def Collinear (P : Polymatroid α) (X : Set α) : Prop := X ⊆ P.E ∧ P.rk X = 2
+
 lemma collinear_def (P : Polymatroid α) (X : Set α) :
     P.Collinear X ↔ X ⊆ P.E ∧ P.rk X = 2 := Iff.rfl
+
 lemma Collinear.subset_ground (h : P.Collinear X) : X ⊆ P.E := h.1
+
 lemma Collinear.rk_eq (h : P.Collinear X) : P.rk X = 2 := h.2
 
 /-- A subset `X ⊆ P.E` is coplanar in `P` if `P.rk X = 3`. -/
 def Coplanar (P : Polymatroid α) (X : Set α) : Prop := X ⊆ P.E ∧ P.rk X = 3
+
 lemma coplanar_def (P : Polymatroid α) (X : Set α) :
     P.Coplanar X ↔ X ⊆ P.E ∧ P.rk X = 3 := Iff.rfl
+
 lemma Coplanar.subset_ground (h : P.Coplanar X) : X ⊆ P.E := h.1
+
 lemma Coplanar.rk_eq (h : P.Coplanar X) : P.rk X = 3 := h.2
 
 /-- Ground elements `e, f` are skew in `P` if `0 < P.rk {e}`, `0 < P.rk {f}`, and
 `P.rk {e} + P.rk {f} = P.rk {e, f}`. -/
 def Skew (P : Polymatroid α) (e f : α) : Prop :=
   e ∈ P.E ∧ f ∈ P.E ∧ 0 < P.rk {e} ∧ 0 < P.rk {f} ∧ P.rk {e} + P.rk {f} = P.rk {e, f}
+
 lemma skew_def (P : Polymatroid α) (e f : α) :
     P.Skew e f ↔
       e ∈ P.E ∧ f ∈ P.E ∧ 0 < P.rk {e} ∧ 0 < P.rk {f} ∧ P.rk {e} + P.rk {f} = P.rk {e, f} :=
   Iff.rfl
+
 lemma Skew.mem_ground_left (h : P.Skew e f) : e ∈ P.E := h.1
+
 lemma Skew.mem_ground_right (h : P.Skew e f) : f ∈ P.E := h.2.1
+
 lemma Skew.rk_pos_left (h : P.Skew e f) : 0 < P.rk {e} := h.2.2.1
+
 lemma Skew.rk_pos_right (h : P.Skew e f) : 0 < P.rk {f} := h.2.2.2.1
+
 lemma Skew.rk_add_eq (h : P.Skew e f) : P.rk {e} + P.rk {f} = P.rk {e, f} := h.2.2.2.2
+
 /-- Symmetry of `Polymatroid.Skew`. -/
 lemma Skew.symm (h : P.Skew e f) : P.Skew f e :=
   ⟨h.2.1, h.1, h.2.2.2.1, h.2.2.1, by rw [add_comm, pair_comm, h.2.2.2.2]⟩
+
 /-- Commutativity of `Polymatroid.Skew`. -/
 lemma skew_comm (P : Polymatroid α) (e f : α) : P.Skew e f ↔ P.Skew f e := ⟨Skew.symm, Skew.symm⟩
+
 /-- Skew elements are distinct. -/
 lemma Skew.ne (h : P.Skew e f) : e ≠ f := by
   rintro rfl; have := h.rk_pos_left; have := h.rk_add_eq; rw [pair_eq_singleton] at this; omega
+
 /-- Skew elements cannot be parallel. -/
 lemma Skew.not_parallel (h : P.Skew e f) : ¬ P.Parallel e f := fun hpar ↦ by
   have := h.rk_pos_right; have := h.rk_add_eq; have := hpar.rk_pair_eq; omega
@@ -143,16 +178,24 @@ lemma Skew.not_parallel (h : P.Skew e f) : ¬ P.Parallel e f := fun hpar ↦ by
 `P.rk {f} = P.rk {e, f}`. -/
 def LiesOn (P : Polymatroid α) (e f : α) : Prop :=
   e ∈ P.E ∧ f ∈ P.E ∧ 0 < P.rk {e} ∧ P.rk {e} < P.rk {f} ∧ P.rk {f} = P.rk {e, f}
+
 lemma liesOn_def (P : Polymatroid α) (e f : α) :
     P.LiesOn e f ↔
       e ∈ P.E ∧ f ∈ P.E ∧ 0 < P.rk {e} ∧ P.rk {e} < P.rk {f} ∧ P.rk {f} = P.rk {e, f} := Iff.rfl
+
 lemma LiesOn.mem_ground_left (h : P.LiesOn e f) : e ∈ P.E := h.1
+
 lemma LiesOn.mem_ground_right (h : P.LiesOn e f) : f ∈ P.E := h.2.1
+
 lemma LiesOn.rk_pos_left (h : P.LiesOn e f) : 0 < P.rk {e} := h.2.2.1
+
 lemma LiesOn.rk_lt (h : P.LiesOn e f) : P.rk {e} < P.rk {f} := h.2.2.2.1
+
 lemma LiesOn.rk_pair_eq (h : P.LiesOn e f) : P.rk {f} = P.rk {e, f} := h.2.2.2.2
+
 /-- If `e` lies on `f`, then `e ≠ f`. -/
 lemma LiesOn.ne (h : P.LiesOn e f) : e ≠ f := by rintro rfl; exact lt_irrefl _ h.rk_lt
+
 /-- Asymmetry of `Polymatroid.LiesOn`. -/
 lemma LiesOn.asymm (h : P.LiesOn e f) : ¬ P.LiesOn f e := fun h' ↦ lt_asymm h.rk_lt h'.rk_lt
 
@@ -183,29 +226,37 @@ lemma Iso.rk_pair (iso : P.Iso Q) {x y : α} (hx : x ∈ P.E) (hy : y ∈ P.E) :
 lemma Iso.isLoop_iff (iso : P.Iso Q) {x : α} (hx : x ∈ P.E) :
     P.IsLoop x ↔ Q.IsLoop (iso.toEquiv ⟨x, hx⟩) := by
   simp only [isLoop_def, hx, (iso.toEquiv ⟨x, hx⟩).2, iso.rk_singleton hx, true_and]
+
 lemma Iso.isPoint_iff (iso : P.Iso Q) {x : α} (hx : x ∈ P.E) :
     P.IsPoint x ↔ Q.IsPoint (iso.toEquiv ⟨x, hx⟩) := by
   simp only [isPoint_def, hx, (iso.toEquiv ⟨x, hx⟩).2, iso.rk_singleton hx, true_and]
+
 lemma Iso.isLine_iff (iso : P.Iso Q) {x : α} (hx : x ∈ P.E) :
     P.IsLine x ↔ Q.IsLine (iso.toEquiv ⟨x, hx⟩) := by
   simp only [isLine_def, hx, (iso.toEquiv ⟨x, hx⟩).2, iso.rk_singleton hx, true_and]
+
 lemma Iso.isPlane_iff (iso : P.Iso Q) {x : α} (hx : x ∈ P.E) :
     P.IsPlane x ↔ Q.IsPlane (iso.toEquiv ⟨x, hx⟩) := by
   simp only [isPlane_def, hx, (iso.toEquiv ⟨x, hx⟩).2, iso.rk_singleton hx, true_and]
+
 lemma Iso.parallel_iff (iso : P.Iso Q) {x y : α} (hx : x ∈ P.E) (hy : y ∈ P.E) :
     P.Parallel x y ↔ Q.Parallel (iso.toEquiv ⟨x, hx⟩) (iso.toEquiv ⟨y, hy⟩) := by
   simp only [parallel_def, hx, hy, (iso.toEquiv ⟨x, hx⟩).2, (iso.toEquiv ⟨y, hy⟩).2,
     iso.rk_singleton hx, iso.rk_singleton hy, iso.rk_pair hx hy, true_and]
+
 lemma Iso.collinear_iff (iso : P.Iso Q) {X : Set α} (hX : X ⊆ P.E) :
     P.Collinear X ↔ Q.Collinear (iso.image X) := by
   simp only [collinear_def, hX, iso.image_subset_ground X, iso.rk_image X, true_and]
+
 lemma Iso.coplanar_iff (iso : P.Iso Q) {X : Set α} (hX : X ⊆ P.E) :
     P.Coplanar X ↔ Q.Coplanar (iso.image X) := by
   simp only [coplanar_def, hX, iso.image_subset_ground X, iso.rk_image X, true_and]
+
 lemma Iso.skew_iff (iso : P.Iso Q) {x y : α} (hx : x ∈ P.E) (hy : y ∈ P.E) :
     P.Skew x y ↔ Q.Skew (iso.toEquiv ⟨x, hx⟩) (iso.toEquiv ⟨y, hy⟩) := by
   simp only [skew_def, hx, hy, (iso.toEquiv ⟨x, hx⟩).2, (iso.toEquiv ⟨y, hy⟩).2,
     iso.rk_singleton hx, iso.rk_singleton hy, iso.rk_pair hx hy, true_and]
+
 lemma Iso.liesOn_iff (iso : P.Iso Q) {x y : α} (hx : x ∈ P.E) (hy : y ∈ P.E) :
     P.LiesOn x y ↔ Q.LiesOn (iso.toEquiv ⟨x, hx⟩) (iso.toEquiv ⟨y, hy⟩) := by
   simp only [liesOn_def, hx, hy, (iso.toEquiv ⟨x, hx⟩).2, (iso.toEquiv ⟨y, hy⟩).2,
@@ -221,13 +272,18 @@ variable {α β : Type*} {P : Polymatroid α} {Q : Polymatroid β} {X Y : Set α
 /-- The closure of `X : Set α` in `P`: ground elements whose insertion does not increase rank. -/
 def closure (P : Polymatroid α) (X : Set α) : Set α :=
   {e ∈ P.E | P.rk (insert e X) = P.rk X}
+
 lemma closure_def (P : Polymatroid α) (X : Set α) :
     P.closure X = {e ∈ P.E | P.rk (insert e X) = P.rk X} := rfl
+
 @[simp] lemma mem_closure_iff (P : Polymatroid α) (X : Set α) (e : α) :
     e ∈ P.closure X ↔ e ∈ P.E ∧ P.rk (insert e X) = P.rk X := Iff.rfl
+
 lemma closure_subset_ground (P : Polymatroid α) (X : Set α) : P.closure X ⊆ P.E := fun _ h ↦ h.1
+
 lemma subset_closure_of_subset (P : Polymatroid α) (hX : X ⊆ P.E) : X ⊆ P.closure X :=
   fun e he ↦ ⟨hX he, by rw [insert_eq_of_mem he]⟩
+
 @[simp] lemma closure_ground (P : Polymatroid α) : P.closure P.E = P.E :=
   Subset.antisymm (P.closure_subset_ground P.E) (P.subset_closure_of_subset Subset.rfl)
 
@@ -287,8 +343,10 @@ theorem closure_mono (P : Polymatroid α) : Monotone P.closure := fun X Y hXY e 
 lemma IsLoop.mem_closure (h : P.IsLoop e) (X : Set α) : e ∈ P.closure X :=
   ⟨h.1, le_antisymm ((singleton_union ▸ P.rk_union_le_add {e} X).trans (by rw [h.2, zero_add]))
     (P.rk_mono (subset_insert e X))⟩
+
 lemma Parallel.mem_closure_singleton (h : P.Parallel e f) : f ∈ P.closure {e} :=
   ⟨h.2.1, by rw [pair_comm, ← h.rk_pair_eq]⟩
+
 lemma LiesOn.mem_closure_singleton (h : P.LiesOn e f) : e ∈ P.closure {f} :=
   ⟨h.1, by rw [← h.rk_pair_eq]⟩
 
@@ -561,14 +619,17 @@ variable {ι : Type*} {s : Finset ι} {f : ι → Polymatroid α} {k : ℕ}
 
 @[simp] lemma biUnionSum_ground (h : Set.PairwiseDisjoint (s : Set ι) (fun i ↦ (f i).E)) :
     (biUnionSum s f h).E = ⋃ i ∈ s, (f i).E := rfl
+
 @[simp] lemma biUnionSum_rk (h : Set.PairwiseDisjoint (s : Set ι) (fun i ↦ (f i).E)) (X : Set α) :
     (biUnionSum s f h).rk X = ∑ i ∈ s, (f i).rk X := rfl
+
 @[simp] lemma biUnionSum_r (h : Set.PairwiseDisjoint (s : Set ι) (fun i ↦ (f i).E)) :
     (biUnionSum s f h).r = ∑ i ∈ s, (f i).r := by
   rw [r_def, biUnionSum_ground, biUnionSum_rk]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   have hsub : (f i).E ⊆ ⋃ j ∈ s, (f j).E := fun x hx ↦ mem_iUnion₂.mpr ⟨i, hi, hx⟩
   rw [← (f i).rk_inter_ground, inter_eq_right.mpr hsub, rk_ground]
+
 @[simp] lemma biUnionSum_empty (f : ι → Polymatroid α)
     (h : Set.PairwiseDisjoint ((∅ : Finset ι) : Set ι) (fun i ↦ (f i).E)) :
     biUnionSum (∅ : Finset ι) f h = emptyOn α :=
@@ -609,10 +670,13 @@ variable {α β : Type*} {P : Polymatroid α} {Q : Polymatroid β} {e f : α}
 /-- A polymatroid `P` is simple if it has no loops and no distinct parallel points. -/
 def Simple (P : Polymatroid α) : Prop :=
   (∀ e, ¬ P.IsLoop e) ∧ (∀ e f, P.IsPoint e → P.IsPoint f → P.Parallel e f → e = f)
+
 lemma simple_def (P : Polymatroid α) :
     P.Simple ↔
       (∀ e, ¬ P.IsLoop e) ∧ (∀ e f, P.IsPoint e → P.IsPoint f → P.Parallel e f → e = f) := Iff.rfl
+
 lemma Simple.not_isLoop (hP : P.Simple) (e : α) : ¬ P.IsLoop e := hP.1 e
+
 lemma Simple.eq_of_parallel_points (hP : P.Simple) (he : P.IsPoint e) (hf : P.IsPoint f)
     (hpar : P.Parallel e f) : e = f := hP.2 e f he hf hpar
 
@@ -656,6 +720,7 @@ private lemma Iso.simple_mp (e : P.Iso Q) (hP : P.Simple) : Q.Simple := by
 /-- Isomorphism invariance of `Simple`. -/
 theorem Iso.simple_iff (iso : P.Iso Q) : P.Simple ↔ Q.Simple :=
   ⟨iso.simple_mp, iso.symm.simple_mp⟩
+
 lemma IsIso.simple_iff (h : P.IsIso Q) : P.Simple ↔ Q.Simple := let ⟨iso⟩ := h; iso.simple_iff
 
 end SimplePred
@@ -668,30 +733,40 @@ section Simplify
 variable {α β : Type*} {P : Polymatroid α} {Q : Polymatroid β} {k : ℕ}
 
 private def pointClass (P : Polymatroid α) (e : α) : Set α := {x | P.Parallel e x}
+
 private lemma pointClass_nonempty {P : Polymatroid α} {e : α} (he : P.IsPoint e) :
     (pointClass P e).Nonempty := by
   have := he.2; exact ⟨e, (parallel_self_iff P e).mpr ⟨he.1, by omega⟩⟩
+
 private lemma pointClass_eq_of_parallel {P : Polymatroid α} {e f : α} (h : P.Parallel e f) :
     pointClass P e = pointClass P f :=
   Set.ext fun _ ↦ ⟨fun hxe ↦ h.symm.trans hxe, fun hxf ↦ h.trans hxf⟩
+
 private lemma some_eq_of_eq {S T : Set α} (h : S = T) (hS : S.Nonempty) (hT : T.Nonempty) :
     hS.some = hT.some := by subst h; rfl
+
 private noncomputable def pointRep (P : Polymatroid α) (e : α) (he : P.IsPoint e) : α :=
   (pointClass_nonempty he).some
+
 private lemma pointRep_parallel {P : Polymatroid α} {e : α} (he : P.IsPoint e) :
     P.Parallel e (pointRep P e he) := (pointClass_nonempty he).some_mem
+
 private lemma pointRep_isPoint {P : Polymatroid α} {e : α} (he : P.IsPoint e) :
     P.IsPoint (pointRep P e he) :=
   have h := pointRep_parallel he; ⟨h.2.1, by have := h.rk_eq; have := he.2; omega⟩
+
 private lemma pointRep_eq_of_parallel {P : Polymatroid α} {e f : α}
     (he : P.IsPoint e) (hf : P.IsPoint f) (h : P.Parallel e f) :
     pointRep P e he = pointRep P f hf :=
   some_eq_of_eq (pointClass_eq_of_parallel h) (pointClass_nonempty he) (pointClass_nonempty hf)
+
 private lemma pointRep_pointRep {P : Polymatroid α} {e : α} (he : P.IsPoint e) :
     pointRep P (pointRep P e he) (pointRep_isPoint he) = pointRep P e he :=
   (pointRep_eq_of_parallel he (pointRep_isPoint he) (pointRep_parallel he)).symm
+
 private noncomputable def simplifySet (P : Polymatroid α) : Set α :=
   {e ∈ P.E | 2 ≤ P.rk {e}} ∪ {e | ∃ he : P.IsPoint e, e = pointRep P e he}
+
 private lemma simplifySet_subset_ground (P : Polymatroid α) : simplifySet P ⊆ P.E := by
   rintro e (⟨heE, _⟩ | ⟨he, _⟩) <;> [exact heE; exact he.1]
 
@@ -699,28 +774,36 @@ private lemma simplifySet_subset_ground (P : Polymatroid α) : simplifySet P ⊆
 elements of rank at least `2`, removing all loops, and keeping one chosen representative from each
 parallel class of points. -/
 noncomputable def simplify (P : Polymatroid α) : Polymatroid α := P.restrict (simplifySet P)
+
 /-- The simplification `P.simplify` is a minor of `P`. -/
 lemma simplify_isMinor (P : Polymatroid α) : P.simplify.IsMinor P :=
   P.restrict_isMinor (simplifySet P)
+
 /-- The ground set of `P.simplify` is contained in `P.E`. -/
 lemma simplify_subset_ground (P : Polymatroid α) : P.simplify.E ⊆ P.E := inter_subset_left
+
 private lemma simplify_ground_eq (P : Polymatroid α) : P.simplify.E = simplifySet P :=
   inter_eq_right.mpr (simplifySet_subset_ground P)
+
 /-- Rank on subsets of `P.simplify.E` agrees with rank in `P`. -/
 lemma simplify_rk_of_subset (P : Polymatroid α) {X : Set α} (hX : X ⊆ P.simplify.E) :
     P.simplify.rk X = P.rk X := P.restrict_rk_of_subset hX
+
 /-- Simplification equals restriction to its own ground set. -/
 lemma simplify_eq_restrict (P : Polymatroid α) : P.simplify = P.restrict P.simplify.E :=
   ext (by simp [simplify_subset_ground]) fun _ hX ↦
     (P.simplify_rk_of_subset hX).trans (P.restrict_rk_of_subset
       (subset_inter (hX.trans P.simplify_subset_ground) hX)).symm
+
 /-- Every ground element of rank at least `2` survives in `P.simplify.E`. -/
 lemma mem_simplify_of_two_le_rk {P : Polymatroid α} {e : α}
     (he : e ∈ P.E) (hrk : 2 ≤ P.rk {e}) : e ∈ P.simplify.E := by
   rw [simplify_ground_eq]; exact Or.inl ⟨he, hrk⟩
+
 private lemma pointRep_mem_simplify {P : Polymatroid α} {e : α} (he : P.IsPoint e) :
     pointRep P e he ∈ P.simplify.E := by
   rw [simplify_ground_eq]; exact Or.inr ⟨pointRep_isPoint he, (pointRep_pointRep he).symm⟩
+
 /-- Every point of `P` is parallel to some element of `P.simplify.E`. -/
 lemma exists_mem_simplify_parallel_of_isPoint {P : Polymatroid α} {e : α} (he : P.IsPoint e) :
     ∃ f ∈ P.simplify.E, P.Parallel e f :=
@@ -773,6 +856,7 @@ theorem simplify_eq_self_iff (P : Polymatroid α) : P.simplify = P ↔ P.Simple 
 
 @[simp] lemma simplify_simplify (P : Polymatroid α) : P.simplify.simplify = P.simplify :=
   (simplify_eq_self_iff P.simplify).mpr P.simplify_simple
+
 /-- Simplification preserves being a `k`-polymatroid. -/
 lemma simplify_isKPolymatroid (hP : P.IsKPolymatroid k) : P.simplify.IsKPolymatroid k :=
   hP.restrict (simplifySet P)

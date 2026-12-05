@@ -82,8 +82,10 @@ def upperHalfPolydomain (ι : Type*) : Set (ι → ℂ) := {z | ∀ i, 0 < (z i)
 
 theorem upperHalfPolydomain_def (ι : Type*) :
     upperHalfPolydomain ι = {z : ι → ℂ | ∀ i, 0 < (z i).im} := by rfl
+
 @[simp, grind =] theorem mem_upperHalfPolydomain_iff {z : ι → ℂ} :
     z ∈ upperHalfPolydomain ι ↔ ∀ i, 0 < (z i).im := by rfl
+
 /-- `upperHalfPolydomain ι` is nonempty, witnessed by `fun _ ↦ Complex.I`. -/
 theorem nonempty_upperHalfPolydomain (ι : Type*) : (upperHalfPolydomain ι).Nonempty :=
   ⟨fun _ ↦ Complex.I, fun _ ↦ by simp⟩
@@ -305,12 +307,15 @@ noncomputable def subsetSpecialize [DecidableEq ι] (S : Finset ι) (w : ι → 
 
 theorem subsetSpecialize_def [DecidableEq ι] (S : Finset ι) (w : ι → ℂ) (f : MvPolynomial ι ℂ) :
     subsetSpecialize S w f = aeval (fun i ↦ if i ∈ S then C (w i) else X i) f := by rfl
+
 @[simp, grind =] theorem subsetSpecialize_X [DecidableEq ι] (S : Finset ι) (w : ι → ℂ) (i : ι) :
     subsetSpecialize S w (X i) = if i ∈ S then C (w i) else X i := by simp [subsetSpecialize_def]
+
 @[simp, grind =] theorem subsetSpecialize_empty [DecidableEq ι] (w : ι → ℂ)
     (f : MvPolynomial ι ℂ) : subsetSpecialize ∅ w f = f := by
   induction f using MvPolynomial.induction_on with
   | C _ => simp | add _ _ hp hq => simp [hp, hq] | mul_X _ _ hp => simp [hp]
+
 /-- Inserting a variable into `subsetSpecialize` composes with `coordSpecialize`. -/
 theorem subsetSpecialize_insert [DecidableEq ι] (i : ι) (S : Finset ι) (w : ι → ℂ)
     (f : MvPolynomial ι ℂ) :
@@ -473,13 +478,17 @@ variable {ι κ R : Type*} [CommSemiring R]
 theorem multiPDeriv_def (α : ι →₀ ℕ) :
     (multiPDeriv α : MvPolynomial ι R →ₗ[R] MvPolynomial ι R) =
       (α.prod fun _ k ↦ k.factorial) • hasseDeriv α := by rfl
+
 theorem multiPDeriv_apply (α : ι →₀ ℕ) (f : MvPolynomial ι R) :
     multiPDeriv α f = (α.prod fun _ k ↦ k.factorial) • hasseDeriv α f := by rfl
+
 @[simp, grind =] theorem multiPDeriv_zero (f : MvPolynomial ι R) :
     multiPDeriv (0 : ι →₀ ℕ) f = f := by simp [multiPDeriv_apply]
+
 @[simp, grind =] theorem multiPDeriv_single (i : ι) (k : ℕ) (f : MvPolynomial ι R) :
     multiPDeriv (Finsupp.single i k) f = (pderiv i)^[k] f := by
   rw [multiPDeriv_apply, Finsupp.prod_single_index (by simp), factorial_smul_hasseDeriv_single]
+
 /-- First-order specialization: `multiPDeriv (Finsupp.single i 1) f = pderiv i f`. -/
 theorem multiPDeriv_single_one (i : ι) (f : MvPolynomial ι R) :
     multiPDeriv (Finsupp.single i 1) f = pderiv i f := by simp

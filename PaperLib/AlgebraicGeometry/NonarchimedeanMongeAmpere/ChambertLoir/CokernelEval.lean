@@ -842,9 +842,9 @@ end IntegralClosure
 
 section CokernelTensorPower
 
-/-- **Case B** pullback vanishing for a morphism of models `ψ : 𝒴 ⟶ 𝒳` over a morphism of
-varieties `φ : Y ⟶ X` whenever the target point `ψ η` has special-fiber transcendence degree
-strictly less than `Y.varietyDim K`. -/
+/-- Pullback vanishing of `specialFiberPtSnapper` for a morphism of models `ψ : 𝒴 ⟶ 𝒳` over a
+morphism of varieties `φ : Y ⟶ X` whenever the target point `ψ η` has special-fiber
+transcendence degree strictly less than `Y.varietyDim K`. -/
 theorem specialFiberPtSnapper_pullback_eq_zero_of_target_trdeg_lt
     {K : Type u} [NontriviallyNormedField K] [IsUltrametricDist K]
     {X Y 𝒳 𝒴 : Scheme.{u}} [Scheme.Over X (Spec (.of K))] [Scheme.Over Y (Spec (.of K))]

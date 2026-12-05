@@ -405,18 +405,23 @@ lemma isCrFlow_def :
 
 /-- A $C^r$ flow has regularity $r \ge 1$. -/
 theorem IsCrFlow.one_le (h : IsCrFlow r φ X) : 1 ≤ r := h.1
+
 /-- Time-zero evaluation of a $C^r$ flow is the identity map. -/
 theorem IsCrFlow.zero_apply (h : IsCrFlow r φ X) (x : M) : φ 0 x = x := h.2.1 x
+
 /-- Time-additivity `φ (s + t) x = φ s (φ t x)` of a $C^r$ flow. -/
 theorem IsCrFlow.add_apply (h : IsCrFlow r φ X) (s t : ℝ) (x : M) :
     φ (s + t) x = φ s (φ t x) := h.2.2.1 s t x
+
 /-- Joint $C^r$ regularity of `(t, x) ↦ φ t x`. -/
 theorem IsCrFlow.contMDiff (h : IsCrFlow r φ X) :
     ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) r (fun p : ℝ × M ↦ φ p.1 p.2) :=
   h.2.2.2.1
+
 /-- Continuity of the generating tangent vector field section of a $C^r$ flow. -/
 theorem IsCrFlow.continuous_vectorField (h : IsCrFlow r φ X) :
     Continuous (fun x : M ↦ TotalSpace.mk' E x (X x)) := h.2.2.2.2.1
+
 /-- Infinitesimal generator identity $\frac{d}{dt}|_{t=0} \varphi^t(x) = X(x)$ for a $C^r$ flow. -/
 theorem IsCrFlow.hasMFDerivAt_zero (h : IsCrFlow r φ X) (x : M) :
     HasMFDerivAt 𝓘(ℝ, ℝ) 𝓘(ℝ, E) (fun t : ℝ ↦ φ t x) 0
@@ -489,8 +494,10 @@ section FlowPeriodicPts
 
 /-- Set of periodic points of a continuous-time flow `g` (admitting a strictly positive period). -/
 def flowPeriodicPts {M : Type*} (g : ℝ → M → M) : Set M := {x | ∃ T > 0, g T x = x}
+
 lemma flowPeriodicPts_def {M : Type*} (g : ℝ → M → M) :
     flowPeriodicPts g = {x | ∃ T > 0, g T x = x} := rfl
+
 @[simp, grind =] lemma mem_flowPeriodicPts_iff {M : Type*} {g : ℝ → M → M} {x : M} :
     x ∈ flowPeriodicPts g ↔ ∃ T > 0, g T x = x := Iff.rfl
 
@@ -503,9 +510,11 @@ variable {M : Type*} [TopologicalSpace M]
 an open neighborhood `U ⊇ Λ` whose maximal invariant subset inside `closure U` is `Λ`. -/
 def IsLocallyMaximalFlowSet (g : ℝ → M → M) (Λ : Set M) : Prop :=
   ∃ U : Set M, IsOpen U ∧ Λ ⊆ U ∧ (⋂ t : ℝ, g t '' closure U) = Λ
+
 lemma isLocallyMaximalFlowSet_def (g : ℝ → M → M) (Λ : Set M) :
     IsLocallyMaximalFlowSet g Λ =
       (∃ U : Set M, IsOpen U ∧ Λ ⊆ U ∧ (⋂ t : ℝ, g t '' closure U) = Λ) := rfl
+
 @[simp, grind =] lemma isLocallyMaximalFlowSet_iff {g : ℝ → M → M} {Λ : Set M} :
     IsLocallyMaximalFlowSet g Λ ↔
       ∃ U : Set M, IsOpen U ∧ Λ ⊆ U ∧ (⋂ t : ℝ, g t '' closure U) = Λ := Iff.rfl
@@ -516,11 +525,13 @@ def IsTopologicallyTransitiveFlowOn (g : ℝ → M → M) (Λ : Set M) : Prop :=
   Λ.Nonempty ∧ ∀ U V : Set M, IsOpen U → IsOpen V →
     (U ∩ Λ).Nonempty → (V ∩ Λ).Nonempty →
     ∃ t : ℝ, (g t '' (U ∩ Λ) ∩ (V ∩ Λ)).Nonempty
+
 lemma isTopologicallyTransitiveFlowOn_def (g : ℝ → M → M) (Λ : Set M) :
     IsTopologicallyTransitiveFlowOn g Λ =
       (Λ.Nonempty ∧ ∀ U V : Set M, IsOpen U → IsOpen V →
         (U ∩ Λ).Nonempty → (V ∩ Λ).Nonempty →
         ∃ t : ℝ, (g t '' (U ∩ Λ) ∩ (V ∩ Λ)).Nonempty) := rfl
+
 @[simp, grind =] lemma isTopologicallyTransitiveFlowOn_iff {g : ℝ → M → M} {Λ : Set M} :
     IsTopologicallyTransitiveFlowOn g Λ ↔
       Λ.Nonempty ∧ ∀ U V : Set M, IsOpen U → IsOpen V →
@@ -531,10 +542,12 @@ lemma isTopologicallyTransitiveFlowOn_def (g : ℝ → M → M) (Λ : Set M) :
 def flowNonwanderingSet (g : ℝ → M → M) : Set M :=
   {x | ∀ U : Set M, IsOpen U → x ∈ U →
     ∀ T : ℝ, ∃ t : ℝ, T ≤ t ∧ (g t '' U ∩ U).Nonempty}
+
 lemma flowNonwanderingSet_def (g : ℝ → M → M) :
     flowNonwanderingSet g =
       {x | ∀ U : Set M, IsOpen U → x ∈ U →
         ∀ T : ℝ, ∃ t : ℝ, T ≤ t ∧ (g t '' U ∩ U).Nonempty} := rfl
+
 @[simp, grind =] lemma mem_flowNonwanderingSet_iff {g : ℝ → M → M} {x : M} :
     x ∈ flowNonwanderingSet g ↔
       ∀ U : Set M, IsOpen U → x ∈ U →
@@ -695,6 +708,7 @@ theorem IsUniformlyHyperbolicFlowSetWith.norm_mfderiv_neg_le_of_mem_Eu
 lemma isUniformlyHyperbolicFlowSet_def :
     IsUniformlyHyperbolicFlowSet φ X g Λ =
       (∃ Es Eu C lam, IsUniformlyHyperbolicFlowSetWith φ X g Λ Es Eu C lam) := rfl
+
 @[grind =] lemma isUniformlyHyperbolicFlowSet_iff :
     IsUniformlyHyperbolicFlowSet φ X g Λ ↔
       ∃ Es Eu C lam, IsUniformlyHyperbolicFlowSetWith φ X g Λ Es Eu C lam := Iff.rfl
@@ -705,6 +719,7 @@ lemma isHyperbolicFlowBasicSet_def :
       IsLocallyMaximalFlowSet (fun t x ↦ φ t x) Λ ∧
       IsTopologicallyTransitiveFlowOn (fun t x ↦ φ t x) Λ ∧
       Λ ⊆ closure (flowPeriodicPts (fun t x ↦ φ t x) ∩ Λ)) := rfl
+
 @[grind =] lemma isHyperbolicFlowBasicSet_iff :
     IsHyperbolicFlowBasicSet φ X g Λ ↔
       IsUniformlyHyperbolicFlowSet φ X g Λ ∧
@@ -727,6 +742,7 @@ lemma satisfiesFlowAxiomA_def :
       (IsUniformlyHyperbolicFlowSet φ X g (flowNonwanderingSet (fun t x ↦ φ t x)) ∧
       flowNonwanderingSet (fun t x ↦ φ t x) ⊆
         closure (flowPeriodicPts (fun t x ↦ φ t x))) := rfl
+
 @[grind =] lemma satisfiesFlowAxiomA_iff :
     SatisfiesFlowAxiomA φ X g ↔
       IsUniformlyHyperbolicFlowSet φ X g (flowNonwanderingSet (fun t x ↦ φ t x)) ∧
@@ -736,6 +752,7 @@ lemma satisfiesFlowAxiomA_def :
 lemma isAxiomAFlowBasicSet_def :
     IsAxiomAFlowBasicSet φ X g Λ =
       (SatisfiesFlowAxiomA φ X g ∧ IsHyperbolicFlowBasicSet φ X g Λ) := rfl
+
 @[grind =] lemma isAxiomAFlowBasicSet_iff :
     IsAxiomAFlowBasicSet φ X g Λ ↔
       SatisfiesFlowAxiomA φ X g ∧ IsHyperbolicFlowBasicSet φ X g Λ := Iff.rfl
@@ -756,8 +773,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Constant-identity $C^\infty$ flow `t ↦ Diffeomorph.refl` on a manifold `M`. -/
 noncomputable def trivialIdFlow : ℝ → (M ≃ₘ^∞⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M) :=
   fun _ ↦ Diffeomorph.refl 𝓘(ℝ, E) M ∞
+
 lemma trivialIdFlow_def :
     (trivialIdFlow (E := E) (M := M)) = fun _ ↦ Diffeomorph.refl 𝓘(ℝ, E) M ∞ := rfl
+
 @[simp, grind =] lemma trivialIdFlow_apply (t : ℝ) (x : M) : trivialIdFlow (E := E) t x = x := rfl
 
 /-- The constant-identity flow is a $C^\infty$ flow generated by the zero vector field. -/

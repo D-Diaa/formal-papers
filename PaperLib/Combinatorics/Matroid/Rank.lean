@@ -56,6 +56,7 @@ noncomputable def rk (M : Matroid α) (X : Set α) : ℕ := (M.eRk X).toNat
 
 /-- Unfolded definition of `Matroid.rk`. -/
 lemma rk_def (M : Matroid α) (X : Set α) : M.rk X = (M.eRk X).toNat := rfl
+
 /-- The natural-number rank of the empty set is `0`. -/
 @[simp] lemma rk_empty (M : Matroid α) : M.rk ∅ = 0 := by simp [rk_def]
 
@@ -261,6 +262,7 @@ lemma IsNonloop.contractElem_rank_add_one_eq [RankFinite M] (he : M.IsNonloop e)
     (M ／ {e}).rank + 1 = M.rank := by
   rw [← Nat.cast_inj (R := ℕ∞), Nat.cast_add, Nat.cast_one, cast_rank_eq, cast_rank_eq]
   exact he.contractElem_eRank_add_one_eq
+
 /-- Additivity of extended set rank `eRk` across a disjoint sum of matroids. -/
 @[simp] lemma disjointSum_eRk (M N : Matroid α) (h : Disjoint M.E N.E) (X : Set α) :
     (M.disjointSum N h).eRk X = M.eRk X + N.eRk X := by
@@ -429,6 +431,7 @@ def image (e : M.Iso N) (X : Set α) : Set β := (↑) '' (e.toEquiv '' (M.E ↓
 
 /-- Unfolded definition of `Matroid.Iso.image`. -/
 lemma image_def (e : M.Iso N) (X : Set α) : e.image X = (↑) '' (e.toEquiv '' (M.E ↓∩ X)) := rfl
+
 /-- The image `e.image X` of any set `X` lies inside the target ground set `N.E`. -/
 @[simp] lemma image_subset_ground (e : M.Iso N) (X : Set α) : e.image X ⊆ N.E := by
   rintro y ⟨⟨_, hy⟩, _, rfl⟩; exact hy
@@ -467,8 +470,10 @@ lemma image_inter_ground (e : M.Iso N) (X : Set α) : e.image (X ∩ M.E) = e.im
 /-- Monotonicity of `Iso.image`. -/
 lemma image_mono (e : M.Iso N) {X Y : Set α} (hXY : X ⊆ Y) : e.image X ⊆ e.image Y :=
   Set.image_mono (Set.image_mono (preimage_mono hXY))
+
 private lemma preimage_image_eq (e : M.Iso N) (X : Set α) :
     N.E ↓∩ e.image X = e.toEquiv '' (M.E ↓∩ X) := Subtype.val_injective.preimage_image _
+
 private lemma symm_image_preimage_image (e : M.Iso N) (X : Set α) :
     e.toEquiv.symm '' (N.E ↓∩ e.image X) = M.E ↓∩ X := by
   rw [e.preimage_image_eq, e.toEquiv.symm_image_image]

@@ -189,6 +189,7 @@ private theorem quadraticStarOrder_star_algebraMap {R₀ R E : Type*} [CommRing 
   rw [hc, star_add, star_mul, (Q.isSelfAdjoint_algebraMap c₀).star_eq,
     (Q.isSelfAdjoint_algebraMap c₁).star_eq, map_add, map_mul, ha₀, ha₁, hg']
   ring
+
 private theorem isFullLattice_smul_one {R E : Type*} [CommRing R] [Field E] [Algebra R E] {c : E}
     (hc : c ≠ 0) : AnisotropicLattices.IsFullLattice R E (c • (1 : Submodule R E)) := by
   have hspan : c • (1 : Submodule R E) = Submodule.span R {c} := by
@@ -203,12 +204,14 @@ private theorem isFullLattice_smul_one {R E : Type*} [CommRing R] [Field E] [Alg
   refine ⟨Submodule.fg_span_singleton c, eq_top_iff.mpr fun z _ ↦ ?_⟩
   rw [Submodule.span_span_of_tower, Submodule.mem_span_singleton]
   exact ⟨z * c⁻¹, by rw [smul_eq_mul, mul_assoc, inv_mul_cancel₀ hc, mul_one]⟩
+
 private def finConsEquiv (E α : Type*) [Semiring E] [AddCommMonoid α] [Module E α] (r : ℕ) :
     (α × (Fin r → α)) ≃ₗ[E] (Fin (r + 1) → α) :=
   { toFun := fun p ↦ Fin.cons p.1 p.2, invFun := fun f ↦ (f 0, fun i ↦ f i.succ)
     left_inv := fun p ↦ Prod.ext (by simp) (funext fun i ↦ by simp), right_inv := Fin.cons_self_tail
     map_add' := fun _ _ ↦ funext fun i ↦ Fin.cases rfl (fun _ ↦ rfl) i
     map_smul' := fun _ _ ↦ funext fun i ↦ Fin.cases rfl (fun _ ↦ rfl) i }
+
 private def finSuccSplitEquiv (E α M : Type*) [Semiring E] [AddCommMonoid α] [Module E α]
     [AddCommMonoid M] [Module E M] (k : ℕ) :
     ((Fin (k + 1) → α) × M) ≃ₗ[E] (α × ((Fin k → α) × M)) :=
@@ -443,12 +446,14 @@ section ConcreteWitnesses
 local instance instFactArtinSchreierZMod2 :
     Fact (∀ r : ZMod 2, r ^ 2 ≠
       algebraMap (ZMod 2) (ZMod 2) 1 + algebraMap (ZMod 2) (ZMod 2) 1 * r) := ⟨by decide⟩
+
 local instance instFactNoRootDyadicGaussian :
     Fact (∀ r : ℚ, r ^ 2 ≠
       algebraMap InverseDifferent.dyadicSubring ℚ (-1) +
         algebraMap InverseDifferent.dyadicSubring ℚ 0 * r) := ⟨fun r hr ↦ by
   have hr' : r ^ 2 = -1 + 0 * r := hr
   nlinarith [sq_nonneg r]⟩
+
 local instance instFactNoRootDyadicSqrtTwo :
     Fact (∀ r : ℚ, r ^ 2 ≠
       algebraMap InverseDifferent.dyadicSubring ℚ 2 +
@@ -530,6 +535,7 @@ private theorem isFullLattice_of_prod_right {R E V₁ V₂ : Type*} [CommRing R]
   refine Submodule.span_mono ?_ himg
   rintro _ ⟨p, hp, rfl⟩
   exact hp.2
+
 private theorem isMaximalNormLattice_map_equiv {R E V₁ V₂ : Type*} [CommRing R] [Field E]
     [StarRing E] [Algebra R E] [AddCommGroup V₁] [Module R V₁] [Module E V₁] [IsScalarTower R E V₁]
     [AddCommGroup V₂] [Module R V₂] [Module E V₂] [IsScalarTower R E V₂] {I₀ : Set E}

@@ -72,38 +72,47 @@ namespace ProbabilityTheory
 
 /-- Density `(2π)⁻¹ √(4 - x²)` of the standard variance-`1` semicircle law on `[-2, 2]`. -/
 def stdSemicircleDensity (x : ℝ) : ℝ := (2 * Real.pi)⁻¹ * Real.sqrt (4 - x ^ 2)
+
 /-- Definitional expansion of `ProbabilityTheory.stdSemicircleDensity`. -/
 theorem stdSemicircleDensity_def (x : ℝ) :
     stdSemicircleDensity x = (2 * Real.pi)⁻¹ * Real.sqrt (4 - x ^ 2) := (rfl)
+
 /-- The standard semicircle density is everywhere nonnegative. -/
 theorem stdSemicircleDensity_nonneg (x : ℝ) : 0 ≤ stdSemicircleDensity x :=
   mul_nonneg (by positivity) (Real.sqrt_nonneg _)
+
 /-- The standard semicircle density evaluates to `π⁻¹` at `0`. -/
 @[simp, grind =] theorem stdSemicircleDensity_zero : stdSemicircleDensity 0 = Real.pi⁻¹ := by
   rw [stdSemicircleDensity_def, zero_pow two_ne_zero, sub_zero,
     show Real.sqrt (4 : ℝ) = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
   field_simp
+
 /-- The standard semicircle density is an even function. -/
 @[simp, grind =] theorem stdSemicircleDensity_neg (x : ℝ) :
     stdSemicircleDensity (-x) = stdSemicircleDensity x := by simp [stdSemicircleDensity_def]
+
 /-- The standard semicircle density is strictly positive exactly on `(-2, 2)`. -/
 theorem stdSemicircleDensity_pos_iff {x : ℝ} :
     0 < stdSemicircleDensity x ↔ x ∈ Ioo (-2 : ℝ) 2 := by
   rw [stdSemicircleDensity_def, mul_pos_iff_of_pos_left (by positivity), Real.sqrt_pos]
   exact ⟨fun hx ↦ ⟨by nlinarith, by nlinarith⟩,
     fun ⟨hl, hr⟩ ↦ by nlinarith [mul_pos (by linarith : 0 < x + 2) (by linarith : 0 < 2 - x)]⟩
+
 /-- The standard semicircle density is uniformly bounded above by `π⁻¹`. -/
 theorem stdSemicircleDensity_le_inv_pi (x : ℝ) : stdSemicircleDensity x ≤ Real.pi⁻¹ :=
   calc stdSemicircleDensity x = (2 * Real.pi)⁻¹ * Real.sqrt (4 - x ^ 2) := (rfl)
     _ ≤ (2 * Real.pi)⁻¹ * Real.sqrt 4 := by gcongr; linarith [sq_nonneg x]
     _ = Real.pi⁻¹ := by simpa [stdSemicircleDensity_def] using stdSemicircleDensity_zero
+
 /-- The standard semicircle density is continuous on `ℝ`. -/
 @[fun_prop] theorem continuous_stdSemicircleDensity : Continuous stdSemicircleDensity := by
   change Continuous fun x : ℝ ↦ (2 * Real.pi)⁻¹ * Real.sqrt (4 - x ^ 2); fun_prop
+
 /-- `semicircleReal 0 1` is Lebesgue measure weighted by `stdSemicircleDensity`. -/
 theorem semicircleReal_zero_one_eq_withDensity :
     semicircleReal 0 1 = volume.withDensity fun x ↦ ENNReal.ofReal (stdSemicircleDensity x) := by
   rw [semicircleReal_eq_withDensity 0 zero_lt_one]; congr 1; ext x; simp [stdSemicircleDensity_def]
+
 /-- The standard semicircle density integrates to `1` over `ℝ`. -/
 theorem integral_stdSemicircleDensity : ∫ x : ℝ, stdSemicircleDensity x = 1 := by
   rw [integral_eq_lintegral_of_nonneg_ae (.of_forall stdSemicircleDensity_nonneg)
@@ -118,6 +127,7 @@ theorem cdf_semicircleReal_zero_one (x : ℝ) :
     show (fun y : ℝ ↦ (0 : ℝ) + 2 * Real.sqrt ((1 : ℝ≥0) : ℝ) * y) = fun y ↦ 0 + 2 * y by
       ext; simp,
     cdf_map_affine_of_pos two_pos, sub_zero]
+
 /-- Closed-form CDF of the standard variance-`1` semicircle law on `[-2, 2]`. -/
 theorem cdf_semicircleReal_zero_one_of_mem_Icc {x : ℝ} (hx : x ∈ Icc (-2 : ℝ) 2) :
     cdf (semicircleReal 0 1) x =
@@ -130,18 +140,22 @@ theorem cdf_semicircleReal_zero_one_of_mem_Icc {x : ℝ} (hx : x ∈ Icc (-2 : �
       show Real.sqrt (4 : ℝ) = 2 by
         rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
   rw [hsq]; ring
+
 /-- The standard semicircle CDF vanishes on `(-∞, -2]`. -/
 @[simp, grind =] theorem cdf_semicircleReal_zero_one_of_le_neg_two {x : ℝ} (hx : x ≤ -2) :
     cdf (semicircleReal 0 1) x = 0 := by
   rw [cdf_semicircleReal_zero_one, cdf_semicircleMeasure_of_le_neg_one (by linarith)]
+
 /-- The standard semicircle CDF evaluates to `1 / 2` at `0`. -/
 @[simp, grind =] theorem cdf_semicircleReal_zero_one_zero :
     cdf (semicircleReal 0 1) 0 = 1 / 2 := by
   rw [cdf_semicircleReal_zero_one, zero_div, cdf_semicircleMeasure_zero]
+
 /-- The standard semicircle CDF equals `1` on `[2, ∞)`. -/
 @[simp, grind =] theorem cdf_semicircleReal_zero_one_of_two_le {x : ℝ} (hx : 2 ≤ x) :
     cdf (semicircleReal 0 1) x = 1 := by
   rw [cdf_semicircleReal_zero_one, cdf_semicircleMeasure_of_one_le (by linarith)]
+
 /-- Reflection symmetry of the standard semicircle CDF: `F(-x) = 1 - F(x)`. -/
 theorem cdf_semicircleReal_zero_one_neg (x : ℝ) :
     cdf (semicircleReal 0 1) (-x) = 1 - cdf (semicircleReal 0 1) x := by
@@ -154,6 +168,7 @@ theorem cdf_semicircleReal_zero_one_neg (x : ℝ) :
     · rw [cdf_semicircleReal_zero_one_of_mem_Icc ⟨by linarith, by linarith⟩,
         cdf_semicircleReal_zero_one_of_mem_Icc ⟨by linarith, by linarith⟩,
         neg_sq, neg_div, Real.arcsin_neg]; ring
+
 /-- The standard semicircle CDF is everywhere differentiable with derivative
 `stdSemicircleDensity`. -/
 theorem hasDerivAt_cdf_semicircleReal_zero_one (x : ℝ) :
@@ -167,6 +182,7 @@ theorem hasDerivAt_cdf_semicircleReal_zero_one (x : ℝ) :
     show 1 - (x / 2) ^ 2 = (4 - x ^ 2) / 4 by ring, Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 4),
     show Real.sqrt (4 : ℝ) = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
   ring
+
 /-- The standard semicircle CDF is strictly increasing on `[-2, 2]`. -/
 theorem strictMonoOn_cdf_semicircleReal_zero_one :
     StrictMonoOn (cdf (semicircleReal 0 1)) (Icc (-2 : ℝ) 2) :=
@@ -193,9 +209,11 @@ theorem resolventTransform_semicircleReal_zero {v : ℝ≥0} (hv : 0 < v) (z : �
 
 /-- Quantile function of the standard variance-`1` semicircle law `semicircleReal 0 1`. -/
 def semicircleQuantile (u : ℝ) : ℝ := (semicircleReal 0 1).quantile u
+
 /-- Definitional expansion of `ProbabilityTheory.semicircleQuantile`. -/
 theorem semicircleQuantile_def (u : ℝ) :
     semicircleQuantile u = (semicircleReal 0 1).quantile u := (rfl)
+
 /-- On `(0, 1)`, `semicircleQuantile u` equals twice the unit-radius semicircle quantile. -/
 theorem semicircleQuantile_eq_two_mul {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     semicircleQuantile u = 2 * semicircleMeasure.quantile u := by
@@ -203,22 +221,26 @@ theorem semicircleQuantile_eq_two_mul {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     show (fun x : ℝ ↦ (0 : ℝ) + 2 * Real.sqrt ((1 : ℝ≥0) : ℝ) * x) = fun x ↦ 0 + 2 * x by
       ext; simp,
     quantile_map_affine_pos two_pos hu.1 hu.2, zero_add]
+
 /-- Every interior standard semicircle quantile lies strictly inside `(-2, 2)`. -/
 theorem semicircleQuantile_mem_Ioo {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     semicircleQuantile u ∈ Ioo (-2 : ℝ) 2 := by
   rw [semicircleQuantile_eq_two_mul hu]
   have h := quantile_semicircleMeasure_mem_Ioo hu; exact ⟨by linarith [h.1], by linarith [h.2]⟩
+
 /-- The standard semicircle CDF inverts `semicircleQuantile` on `(0, 1)`. -/
 @[simp] theorem cdf_semicircleQuantile {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     cdf (semicircleReal 0 1) (semicircleQuantile u) = u := by
   rw [cdf_semicircleReal_zero_one, semicircleQuantile_eq_two_mul hu,
     mul_div_cancel_left₀ _ two_ne_zero]
   exact Measure.cdf_quantile_of_noAtoms semicircleMeasure hu.1 hu.2
+
 /-- The standard semicircle quantile function is strictly increasing on `(0, 1)`. -/
 theorem strictMonoOn_semicircleQuantile : StrictMonoOn semicircleQuantile (Ioo (0 : ℝ) 1) :=
   fun _ hu _ hv huv ↦ by
     rw [semicircleQuantile_eq_two_mul hu, semicircleQuantile_eq_two_mul hv]
     exact mul_lt_mul_of_pos_left (strictMonoOn_quantile_semicircleMeasure hu hv huv) two_pos
+
 /-- Antisymmetry of the standard semicircle quantile function on `(0, 1)`. -/
 theorem semicircleQuantile_one_sub {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     semicircleQuantile (1 - u) = -semicircleQuantile u := by
@@ -228,6 +250,7 @@ theorem semicircleQuantile_one_sub {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
   refine strictMonoOn_cdf_semicircleReal_zero_one.injOn
     ⟨hq'.1.le, hq'.2.le⟩ ⟨by linarith [hq.2], by linarith [hq.1]⟩ ?_
   rw [cdf_semicircleQuantile hu', cdf_semicircleReal_zero_one_neg, cdf_semicircleQuantile hu]
+
 /-- Derivative of the standard semicircle quantile function on `(0, 1)`:
 `γ'(u) = ρ_sc(γ(u))⁻¹`. -/
 theorem hasDerivAt_semicircleQuantile {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
@@ -243,19 +266,23 @@ theorem hasDerivAt_semicircleQuantile {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
 /-- The `k`-th classical eigenvalue location of the `N`-particle semicircle law. -/
 def semicircleClassicalLocation (N : ℕ) (k : Fin N) : ℝ :=
   semicircleQuantile (((N - k.val : ℝ) - 1 / 2) / N)
+
 /-- Definitional expansion of `ProbabilityTheory.semicircleClassicalLocation`. -/
 theorem semicircleClassicalLocation_def (N : ℕ) (k : Fin N) :
     semicircleClassicalLocation N k = semicircleQuantile (((N - k.val : ℝ) - 1 / 2) / N) := (rfl)
+
 private lemma classicalLocation_level_mem_Ioo (N : ℕ) (k : Fin N) :
     (((N - k.val : ℝ) - 1 / 2) / N) ∈ Ioo (0 : ℝ) 1 := by
   have hN : (0 : ℝ) < N := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (Fin.pos k).ne')
   have hk_le : (k.val : ℝ) + 1 ≤ N := by exact_mod_cast k.isLt
   exact ⟨div_pos (by linarith) hN,
     (div_lt_one hN).mpr (by linarith [Nat.cast_nonneg (α := ℝ) k.val])⟩
+
 /-- Every classical semicircle eigenvalue location lies strictly inside `(-2, 2)`. -/
 theorem semicircleClassicalLocation_mem_Ioo (N : ℕ) (k : Fin N) :
     semicircleClassicalLocation N k ∈ Ioo (-2 : ℝ) 2 :=
   semicircleQuantile_mem_Ioo (classicalLocation_level_mem_Ioo N k)
+
 /-- The classical semicircle eigenvalue locations are strictly decreasing in `k`. -/
 theorem strictAnti_semicircleClassicalLocation (N : ℕ) :
     StrictAnti (semicircleClassicalLocation N) := fun i j hij ↦
@@ -263,6 +290,7 @@ theorem strictAnti_semicircleClassicalLocation (N : ℕ) :
     (classicalLocation_level_mem_Ioo N i)
     (div_lt_div_of_pos_right (by linarith [Nat.cast_lt (α := ℝ).mpr hij])
       (Nat.cast_pos.mpr (Nat.pos_of_ne_zero (Fin.pos j).ne')))
+
 /-- Reflection symmetry of classical semicircle eigenvalue locations: `γ_{N, N-1-k} = -γ_{N, k}`. -/
 theorem semicircleClassicalLocation_rev (N : ℕ) (k : Fin N) :
     semicircleClassicalLocation N k.rev = -semicircleClassicalLocation N k := by
@@ -274,6 +302,7 @@ theorem semicircleClassicalLocation_rev (N : ℕ) (k : Fin N) :
     show ((N : ℝ) - ((N : ℝ) - 1 - k.val) - 1 / 2) / N = 1 - (((N : ℝ) - k.val - 1 / 2) / N) by
       field_simp [hN]; ring]
   exact semicircleQuantile_one_sub (classicalLocation_level_mem_Ioo N k)
+
 /-- The sole classical semicircle eigenvalue location for `N = 1` is `0`. -/
 @[simp] theorem semicircleClassicalLocation_one_zero :
     semicircleClassicalLocation 1 0 = 0 := by
@@ -285,6 +314,7 @@ theorem semicircleClassicalLocation_rev (N : ℕ) (k : Fin N) :
 /-- Subexponential tail decay `P.real {ω | t ≤ ‖X ω‖} ≤ B * exp (-t^ϑ)` for all `t ≥ 0`. -/
 def HasSubexpTail {Ω : Type*} [MeasurableSpace Ω] (X : Ω → ℂ) (P : Measure Ω) (ϑ B : ℝ) : Prop :=
   0 < ϑ ∧ 0 < B ∧ ∀ t : ℝ, 0 ≤ t → P.real {ω | t ≤ ‖X ω‖} ≤ B * Real.exp (-(t ^ ϑ))
+
 /-- Definitional expansion of `ProbabilityTheory.HasSubexpTail`. -/
 theorem hasSubexpTail_def {Ω : Type*} [MeasurableSpace Ω] (X : Ω → ℂ) (P : Measure Ω) (ϑ B : ℝ) :
     HasSubexpTail X P ϑ B ↔
@@ -297,9 +327,11 @@ theorem HasSubexpTail.of_le_const (h : HasSubexpTail X P ϑ B) {B' : ℝ} (hBB' 
     HasSubexpTail X P ϑ B' :=
   ⟨h.1, h.2.1.trans_le hBB',
     fun t ht ↦ (h.2.2 t ht).trans (mul_le_mul_of_nonneg_right hBB' (Real.exp_pos _).le)⟩
+
 /-- Negation preserves `HasSubexpTail`. -/
 theorem HasSubexpTail.neg (h : HasSubexpTail X P ϑ B) : HasSubexpTail (fun ω ↦ -X ω) P ϑ B :=
   ⟨h.1, h.2.1, fun t ht ↦ by simpa only [norm_neg] using h.2.2 t ht⟩
+
 /-- Complex conjugation preserves `HasSubexpTail`. -/
 theorem HasSubexpTail.star (h : HasSubexpTail X P ϑ B) :
     HasSubexpTail (fun ω ↦ star (X ω)) P ϑ B :=
@@ -484,6 +516,7 @@ def IsGeneralizedWignerMatrix (c₁ c₂ : ℝ) : Prop :=
   (∀ i : Fin N, ∑ j : Fin N, ∫ ω, ‖H ω i j‖ ^ 2 ∂P = 1) ∧
   (∀ i j : Fin N, i ≠ j → c₁ / N ≤ ∫ ω, ‖H ω i j‖ ^ 2 ∂P) ∧
   (∀ i j : Fin N, ∫ ω, ‖H ω i j‖ ^ 2 ∂P ≤ c₂ / N)
+
 /-- Definitional expansion of `ProbabilityTheory.IsGeneralizedWignerMatrix`. -/
 theorem isGeneralizedWignerMatrix_def (c₁ c₂ : ℝ) :
     IsGeneralizedWignerMatrix H P c₁ c₂ ↔
@@ -503,6 +536,7 @@ def IsAsymptoticWignerMatrix (c₁ c₂ c₃ : ℝ) : Prop :=
   (∀ i : Fin N, |∑ j : Fin N, ∫ ω, ‖H ω i j‖ ^ 2 ∂P - 1| ≤ c₃ / N) ∧
   (∀ i j : Fin N, i ≠ j → c₁ / N ≤ ∫ ω, ‖H ω i j‖ ^ 2 ∂P) ∧
   (∀ i j : Fin N, ∫ ω, ‖H ω i j‖ ^ 2 ∂P ≤ c₂ / N)
+
 /-- Definitional expansion of `ProbabilityTheory.IsAsymptoticWignerMatrix`. -/
 theorem isAsymptoticWignerMatrix_def (c₁ c₂ c₃ : ℝ) :
     IsAsymptoticWignerMatrix H P c₁ c₂ c₃ ↔
@@ -518,6 +552,7 @@ theorem isAsymptoticWignerMatrix_def (c₁ c₂ c₃ : ℝ) :
 def IsComplexHermitianEnsemble : Prop :=
   ∀ i j : Fin N, i < j → IndepFun (fun ω ↦ (H ω i j).re) (fun ω ↦ (H ω i j).im) P ∧
     ∫ ω, (H ω i j).re ^ 2 ∂P = ∫ ω, (H ω i j).im ^ 2 ∂P
+
 /-- Definitional expansion of `ProbabilityTheory.IsComplexHermitianEnsemble`. -/
 theorem isComplexHermitianEnsemble_def :
     IsComplexHermitianEnsemble H P ↔
@@ -529,16 +564,19 @@ variable {H P}
 theorem IsGeneralizedWignerMatrix.isHermitian {c₁ c₂ : ℝ}
     (h : IsGeneralizedWignerMatrix H P c₁ c₂) (ω : Ω) : (H ω).IsHermitian :=
   h.2.2.1 ω
+
 /-- Every asymptotic generalized Wigner matrix is pointwise Hermitian. -/
 theorem IsAsymptoticWignerMatrix.isHermitian {c₁ c₂ c₃ : ℝ}
     (h : IsAsymptoticWignerMatrix H P c₁ c₂ c₃) (ω : Ω) : (H ω).IsHermitian :=
   h.2.2.2.1 ω
+
 /-- Every generalized Wigner matrix is an asymptotic Wigner matrix with row-sum defect `c₃ = 0`. -/
 theorem IsGeneralizedWignerMatrix.isAsymptoticWignerMatrix {c₁ c₂ : ℝ}
     (h : IsGeneralizedWignerMatrix H P c₁ c₂) : IsAsymptoticWignerMatrix H P c₁ c₂ 0 :=
   let ⟨hc₁, hc₁₂, hh, hm, hi, h2, h0, hr, hl, hu⟩ := h
   ⟨hc₁, hc₁₂, le_rfl, hh, hm, hi, h2, h0, fun i ↦ by rw [hr i, sub_self, abs_zero, zero_div],
     hl, hu⟩
+
 /-- Negation preserves the generalized Wigner matrix property. -/
 theorem IsGeneralizedWignerMatrix.neg {c₁ c₂ : ℝ} (h : IsGeneralizedWignerMatrix H P c₁ c₂) :
     IsGeneralizedWignerMatrix (fun ω ↦ -H ω) P c₁ c₂ :=
@@ -548,6 +586,7 @@ theorem IsGeneralizedWignerMatrix.neg {c₁ c₂ : ℝ} (h : IsGeneralizedWigner
     fun i j ↦ (h2 i j).neg, fun i j ↦ by simp [integral_neg, h0 i j],
     fun i ↦ by simpa using hr i, fun i j hij ↦ by simpa using hl i j hij,
     fun i j ↦ by simpa using hu i j⟩
+
 /-- Negation preserves the asymptotic Wigner matrix property. -/
 theorem IsAsymptoticWignerMatrix.neg {c₁ c₂ c₃ : ℝ} (h : IsAsymptoticWignerMatrix H P c₁ c₂ c₃) :
     IsAsymptoticWignerMatrix (fun ω ↦ -H ω) P c₁ c₂ c₃ :=
@@ -557,6 +596,7 @@ theorem IsAsymptoticWignerMatrix.neg {c₁ c₂ c₃ : ℝ} (h : IsAsymptoticWig
     fun i j ↦ (h2 i j).neg, fun i j ↦ by simp [integral_neg, h0 i j],
     fun i ↦ by simpa using hr i, fun i j hij ↦ by simpa using hl i j hij,
     fun i j ↦ by simpa using hu i j⟩
+
 /-- Negation preserves the complex Hermitian symmetry class. -/
 theorem IsComplexHermitianEnsemble.neg (h : IsComplexHermitianEnsemble H P) :
     IsComplexHermitianEnsemble (fun ω ↦ -H ω) P := fun i j hij ↦
@@ -567,9 +607,11 @@ end WignerPredicates
 /-- Real symmetric (`β = 1`) symmetry class: all matrix entries have vanishing imaginary part. -/
 def IsRealSymmetricEnsemble {Ω : Type*} {N : ℕ} (H : Ω → Matrix (Fin N) (Fin N) ℂ) : Prop :=
   ∀ ω (i j : Fin N), (H ω i j).im = 0
+
 /-- Definitional expansion of `ProbabilityTheory.IsRealSymmetricEnsemble`. -/
 theorem isRealSymmetricEnsemble_def {Ω : Type*} {N : ℕ} (H : Ω → Matrix (Fin N) (Fin N) ℂ) :
     IsRealSymmetricEnsemble H ↔ ∀ ω (i j : Fin N), (H ω i j).im = 0 := Iff.rfl
+
 /-- Negation preserves the real symmetric symmetry class. -/
 theorem IsRealSymmetricEnsemble.neg {Ω : Type*} {N : ℕ} {H : Ω → Matrix (Fin N) (Fin N) ℂ}
     (h : IsRealSymmetricEnsemble H) : IsRealSymmetricEnsemble (fun ω ↦ -H ω) :=
@@ -600,6 +642,7 @@ private lemma ofReal_sub_ne_zero_of_im_ne_zero (x : ℝ) {w : ℂ} (hw : w.im �
     (x : ℂ) - w ≠ 0 := fun h0 ↦ by
   have him := congr_arg Complex.im h0
   simp only [sub_im, ofReal_im, zero_sub, zero_im, neg_eq_zero] at him; exact hw him
+
 private lemma eigenvalues₀_eq_of_roots_charpoly (hA : A.IsHermitian)
     {μ : Fin (Fintype.card n) → ℝ} (hanti : Antitone μ)
     (hroots : A.charpoly.roots = Multiset.map (fun k ↦ (μ k : ℂ)) Finset.univ.val) :
@@ -610,6 +653,7 @@ private lemma eigenvalues₀_eq_of_roots_charpoly (hA : A.IsHermitian)
   refine List.ofFn_inj.mp (h1.symm.trans ?_)
   rw [Fin.univ_val_map, Multiset.coe_sort]; apply List.mergeSort_of_pairwise
   simp_rw [decide_eq_true_eq, ← List.sortedGE_iff_pairwise]; exact hanti.sortedGE_ofFn
+
 private lemma charpoly_smul_real_roots (hA : A.IsHermitian) (c : ℝ) :
     ((c : ℂ) • A).charpoly.roots =
       Multiset.map (fun k ↦ ((c * hA.eigenvalues₀ k : ℝ) : ℂ)) Finset.univ.val := by
@@ -635,6 +679,7 @@ theorem eigenvalues₀_smul_of_pos (hA : A.IsHermitian) {c : ℝ} (hc : 0 < c)
   congr_fun (eigenvalues₀_eq_of_roots_charpoly (hA.smul (Complex.conj_ofReal c))
     (fun _ _ hij ↦ mul_le_mul_of_nonneg_left (hA.eigenvalues₀_antitone hij) hc.le)
     (charpoly_smul_real_roots hA c)) k
+
 /-- Scaling a Hermitian matrix by `c > 0` rescales its Stieltjes transform. -/
 theorem resolventTransform_spectralMeasure_smul [Nonempty n] (hA : A.IsHermitian) {c : ℝ}
     (hc : 0 < c) {z : ℂ} (hz : z.im ≠ 0) :
@@ -722,6 +767,7 @@ theorem norm_resolventTransform_spectralMeasure_smul_sub_le [Nonempty n] (hA : A
     ← mul_sub, ← Matrix.trace_sub]
   exact (Matrix.norm_normalized_trace_le_l2_opNorm _).trans
     (hA.l2_opNorm_inv_smul_sub_smul_one_sub_le hc hz)
+
 /-- Negating a Hermitian matrix negates and reverses its decreasingly ordered eigenvalues. -/
 theorem eigenvalues₀_neg (hA : A.IsHermitian) (k : Fin (Fintype.card n)) :
     hA.neg.eigenvalues₀ k = -hA.eigenvalues₀ k.rev := by
@@ -744,11 +790,13 @@ theorem eigenvalues₀_neg_zero {N : ℕ} (hN : 0 < N) {A : Matrix (Fin N) (Fin 
       -hA.eigenvalues₀ ⟨N - 1, by rw [Fintype.card_fin]; exact Nat.sub_lt hN zero_lt_one⟩ :=
   (hA.eigenvalues₀_neg ⟨0, by rw [Fintype.card_fin]; exact hN⟩).trans
     (congr_arg Neg.neg (congr_arg hA.eigenvalues₀ (Fin.ext (by simp [Fin.rev]))))
+
 private lemma diag_eq_ofReal_re {n : Type*} {A : Matrix n n ℂ} (hA : A.IsHermitian) (i : n) :
     A i i = ((A i i).re : ℂ) := by
   have him := congr_arg Complex.im
     (show star (A i i) = A i i by simpa [conjTranspose_apply] using congr_fun (congr_fun hA i) i)
   exact Complex.ext rfl (by simp only [Complex.star_def, conj_im, ofReal_im] at him ⊢; linarith)
+
 /-- The sole eigenvalue of a `1 × 1` complex Hermitian matrix `A` is `(A 0 0).re`. -/
 theorem eigenvalues₀_fin_one {A : Matrix (Fin 1) (Fin 1) ℂ} (hA : A.IsHermitian) :
     hA.eigenvalues₀ 0 = (A 0 0).re := by
@@ -757,6 +805,7 @@ theorem eigenvalues₀_fin_one {A : Matrix (Fin 1) (Fin 1) ℂ} (hA : A.IsHermit
     conv_lhs => rw [diag_eq_ofReal_re hA 0]
   exact congr_fun (eigenvalues₀_eq_of_roots_charpoly hA (μ := fun _ ↦ (A 0 0).re)
     (fun _ _ _ ↦ le_rfl) (by rw [hchar, Polynomial.roots_X_sub_C]; simp)) 0
+
 /-- The Stieltjes transform of a `1 × 1` complex Hermitian matrix `A` is `((A 0 0).re - z)⁻¹`. -/
 theorem resolventTransform_spectralMeasure_fin_one {A : Matrix (Fin 1) (Fin 1) ℂ}
     (hA : A.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) :
@@ -818,11 +867,13 @@ theorem eigenvalues₀_fin_two_zero {A : Matrix (Fin 2) (Fin 2) ℂ} (hA : A.IsH
     hA.eigenvalues₀ 0 = ((A 0 0).re + (A 1 1).re +
       Real.sqrt (((A 0 0).re - (A 1 1).re) ^ 2 + 4 * ‖A 0 1‖ ^ 2)) / 2 :=
   (eigenvalues₀_fin_two_pair hA).1
+
 /-- Closed-form smallest eigenvalue of a `2 × 2` complex Hermitian matrix. -/
 theorem eigenvalues₀_fin_two_one {A : Matrix (Fin 2) (Fin 2) ℂ} (hA : A.IsHermitian) :
     hA.eigenvalues₀ 1 = ((A 0 0).re + (A 1 1).re -
       Real.sqrt (((A 0 0).re - (A 1 1).re) ^ 2 + 4 * ‖A 0 1‖ ^ 2)) / 2 :=
   (eigenvalues₀_fin_two_pair hA).2
+
 /-- Exact spectral gap of a `2 × 2` complex Hermitian matrix. -/
 theorem eigenvalues₀_fin_two_gap {A : Matrix (Fin 2) (Fin 2) ℂ} (hA : A.IsHermitian) :
     hA.eigenvalues₀ 0 - hA.eigenvalues₀ 1 =
@@ -866,17 +917,21 @@ namespace ProbabilityTheory
 /-- Canonical product probability measure of `N²` independent standard real Gaussians. -/
 def gaussianMatrixMeasure (N : ℕ) : Measure (Fin N × Fin N → ℝ) :=
   Measure.pi fun _ : Fin N × Fin N ↦ gaussianReal 0 1
+
 /-- Definitional expansion of `ProbabilityTheory.gaussianMatrixMeasure`. -/
 theorem gaussianMatrixMeasure_def (N : ℕ) :
     gaussianMatrixMeasure N = Measure.pi fun _ : Fin N × Fin N ↦ gaussianReal 0 1 := (rfl)
+
 /-- `gaussianMatrixMeasure N` is a probability measure. -/
 instance isProbabilityMeasure_gaussianMatrixMeasure (N : ℕ) :
     IsProbabilityMeasure (gaussianMatrixMeasure N) := by
   rw [gaussianMatrixMeasure_def]; infer_instance
+
 /-- Each coordinate projection under `gaussianMatrixMeasure N` has law `gaussianReal 0 1`. -/
 theorem hasLaw_eval_gaussianMatrixMeasure (N : ℕ) (p : Fin N × Fin N) :
     HasLaw (fun g : Fin N × Fin N → ℝ ↦ g p) (gaussianReal 0 1) (gaussianMatrixMeasure N) :=
   (measurePreserving_eval (fun _ : Fin N × Fin N ↦ gaussianReal 0 1) p).hasLaw
+
 /-- The `N²` coordinate projections under `gaussianMatrixMeasure N` are mutually independent. -/
 theorem iIndepFun_eval_gaussianMatrixMeasure (N : ℕ) :
     iIndepFun (fun p : Fin N × Fin N ↦ fun g : Fin N × Fin N → ℝ ↦ g p)
@@ -887,12 +942,15 @@ section GaussianEnsembles
 private lemma norm_inv_sqrt_sq (N : ℕ) : ‖((Real.sqrt N)⁻¹ : ℂ)‖ ^ 2 = (N : ℝ)⁻¹ := by
   rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),
     inv_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
+
 private lemma stdGaussian_coord_memLp_two (N : ℕ) (p : Fin N × Fin N) :
     MemLp (fun g : Fin N × Fin N → ℝ ↦ g p) 2 (gaussianMatrixMeasure N) :=
   (hasLaw_eval_gaussianMatrixMeasure N p).memLp (memLp_id_gaussianReal 2)
+
 private lemma stdGaussian_coord_integral (N : ℕ) (p : Fin N × Fin N) :
     ∫ g, g p ∂gaussianMatrixMeasure N = 0 := by
   rw [(hasLaw_eval_gaussianMatrixMeasure N p).integral_eq, integral_id_gaussianReal]
+
 private lemma stdGaussian_coord_integral_sq (N : ℕ) (p : Fin N × Fin N) :
     ∫ g, g p ^ 2 ∂gaussianMatrixMeasure N = 1 :=
   ((hasLaw_eval_gaussianMatrixMeasure N p).integral_comp (f := fun x : ℝ ↦ x ^ 2)
@@ -908,9 +966,11 @@ private lemma stdGaussian_scaled_moments (N : ℕ) (p : Fin N × Fin N) (c : ℂ
     by rw [integral_const_mul, integral_complex_ofReal, stdGaussian_coord_integral]; simp, ?_⟩
   simp_rw [norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
   rw [integral_const_mul, stdGaussian_coord_integral_sq, mul_one]
+
 private abbrev entryMomentSpec (N : ℕ) (f : (Fin N × Fin N → ℝ) → ℂ) (v : ℝ) : Prop :=
   Measurable f ∧ MemLp f 2 (gaussianMatrixMeasure N) ∧
   ∫ g, f g ∂gaussianMatrixMeasure N = 0 ∧ (0 < N → ∫ g, ‖f g‖ ^ 2 ∂gaussianMatrixMeasure N = v)
+
 private lemma entry_moments_of_hermitian {N : ℕ}
     {H : (Fin N × Fin N → ℝ) → Matrix (Fin N) (Fin N) ℂ} {v : Fin N → Fin N → ℝ}
     (hherm : ∀ g, (H g).IsHermitian) (hv : ∀ i j, v i j = v j i)
@@ -925,6 +985,7 @@ private lemma entry_moments_of_hermitian {N : ℕ}
       Complex.conjCLE.toContinuousLinearMap.comp_memLp' h.2.1,
       by simpa [Complex.star_def, integral_conj] using congr_arg star h.2.2.1,
       fun hN ↦ by simpa only [norm_star, hv i j] using h.2.2.2 hN⟩
+
 private lemma hasSubexpTail_gaussianEnsemble_of_le (β N : ℕ) (hN : 0 < N) {B : ℝ}
     (hle : ((Real.sqrt N : ℝ) : ℂ) * ((Real.sqrt N)⁻¹ : ℂ) = 1 → ∀ {a b : Fin N}, a ≤ b →
       HasSubexpTail (fun g ↦ ((Real.sqrt N : ℝ) : ℂ) * gaussianEnsemble β N g a b)
@@ -945,11 +1006,13 @@ private lemma hasSubexpTail_gaussianEnsemble_of_le (β N : ℕ) (hN : 0 < N) {B 
 
 private def upperTriBlock {N : ℕ} (p : {ij : Fin N × Fin N // ij.1 ≤ ij.2}) :
     Finset (Fin N × Fin N) := if p.1.1 = p.1.2 then {p.1} else {p.1, (p.1.2, p.1.1)}
+
 private lemma mem_upperTriBlock_iff {N : ℕ} (p : {ij : Fin N × Fin N // ij.1 ≤ ij.2})
     (x : Fin N × Fin N) : x ∈ upperTriBlock p ↔ x = p.1 ∨ x = (p.1.2, p.1.1) := by
   dsimp only [upperTriBlock]; split_ifs with hp
   · simp [show (p.1.2, p.1.1) = p.1 from Prod.ext hp.symm hp]
   · simp
+
 private lemma pairwise_disjoint_upperTriBlock {N : ℕ} :
     Pairwise (Disjoint on (upperTriBlock (N := N))) := by
   rintro ⟨⟨i, j⟩, hij⟩ ⟨⟨a, b⟩, hab⟩ hpq
@@ -1208,6 +1271,7 @@ theorem not_isGeneralizedWignerMatrix_gaussianEnsemble_one (N : ℕ) (hN : 0 < N
   intro h; have hrow := h.2.2.2.2.2.2.2.1 ⟨0, hN⟩
   rw [row_sum_gaussianEnsemble_one N hN ⟨0, hN⟩] at hrow
   linarith [show (0 : ℝ) < 1 / (N : ℝ) by positivity]
+
 /-- Negative witness: for `2 ≤ N`, the zero matrix fails `IsAsymptoticWignerMatrix` for every
 parameter triple `(c₁, c₂, c₃)`. -/
 theorem not_isAsymptoticWignerMatrix_zero {N : ℕ} (hN : 2 ≤ N) (c₁ c₂ c₃ : ℝ) :
@@ -1219,6 +1283,7 @@ theorem not_isAsymptoticWignerMatrix_zero {N : ℕ} (hN : 2 ≤ N) (c₁ c₂ c�
   have hlo := h.2.2.2.2.2.2.2.2.2.1 ⟨0, by omega⟩ ⟨1, by omega⟩ (by simp)
   simp only [Matrix.zero_apply, norm_zero, zero_pow two_ne_zero, integral_zero] at hlo
   exact not_lt_of_ge hlo (div_pos hc₁ (Nat.cast_pos.mpr (by omega)))
+
 /-- GOE (`β = 1`) belongs to the real symmetric symmetry class. -/
 theorem isRealSymmetricEnsemble_gaussianEnsemble_one (N : ℕ) :
     IsRealSymmetricEnsemble (gaussianEnsemble 1 N) := fun g i j ↦ by
@@ -1226,6 +1291,7 @@ theorem isRealSymmetricEnsemble_gaussianEnsemble_one (N : ℕ) :
   · rw [gaussianEnsemble_apply_of_lt_of_eq_one g rfl hij]; simp
   · rw [gaussianEnsemble_apply_self_of_eq_one g rfl i]; simp
   · rw [gaussianEnsemble_apply_of_gt_of_eq_one g rfl hij]; simp
+
 /-- Negative witness: for `2 ≤ N`, GUE (`β = 2`) does not belong to `IsRealSymmetricEnsemble`. -/
 theorem not_isRealSymmetricEnsemble_gaussianEnsemble_two {N : ℕ} (hN : 2 ≤ N) :
     ¬ IsRealSymmetricEnsemble (gaussianEnsemble 2 N) := fun hreal ↦
@@ -1234,6 +1300,7 @@ theorem not_isRealSymmetricEnsemble_gaussianEnsemble_two {N : ℕ} (hN : 2 ≤ N
       rw [(gaussianEnsemble_two_entry_moments N ⟨0, by omega⟩ ⟨1, by omega⟩).2.2.2 (by omega)]
       exact inv_pos.mpr (Nat.cast_pos.mpr (by omega)))
     (isComplexHermitianEnsemble_gaussianEnsemble_two N)
+
 /-- Rescaled GOE entries `√N * H_{ij}` satisfy uniform `HasSubexpTail` with `(1, 2 exp 1)`. -/
 theorem hasSubexpTail_gaussianEnsemble_one (N : ℕ) (hN : 0 < N) (i j : Fin N) :
     HasSubexpTail (fun g ↦ ((Real.sqrt N : ℝ) : ℂ) * gaussianEnsemble 1 N g i j)
@@ -1276,6 +1343,7 @@ theorem gaussianEnsemble_one_subgaussian_tail {N : ℕ} (hN : 0 < N) (i j : Fin 
         (hasLaw_eval_gaussianMatrixMeasure N (a, b)) zero_lt_one ht
       refine hbound.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) zero_le_two)
       rw [NNReal.coe_one]; nlinarith [sq_nonneg t]) i j
+
 /-- **Rescaled GOE is an exact generalized Wigner matrix** with bounds `c₁ = 1 / 2`, `c₂ = 2`. -/
 theorem isGeneralizedWignerMatrix_rescaled_gaussianEnsemble_one (N : ℕ) (hN : 0 < N) :
     IsGeneralizedWignerMatrix

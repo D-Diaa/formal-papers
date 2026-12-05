@@ -268,49 +268,68 @@ section EnvelopeIdemInstances
 variable {ι : Type uι} {idem : ι → A ⊗[R] Aᵐᵒᵖ}
 
 instance : Zero (EnvelopeIdemCarrier (R := R) (A := A) idem) := ⟨⟨0, fun _ => zero_mul _⟩⟩
+
 instance : Add (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   ⟨fun f g => ⟨f.val + g.val, fun i => by simp [add_mul, f.mul_idem, g.mul_idem]⟩⟩
+
 instance : Neg (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   ⟨fun f => ⟨-f.val, fun i => by simp [f.mul_idem]⟩⟩
+
 instance : Sub (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   ⟨fun f g => ⟨f.val - g.val, fun i => by simp [sub_mul, f.mul_idem, g.mul_idem]⟩⟩
+
 instance : SMul ℕ (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   ⟨fun c f => ⟨c • f.val, fun i => by rw [Pi.smul_apply, smul_mul_assoc, f.mul_idem]⟩⟩
+
 instance : SMul ℤ (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   ⟨fun c f => ⟨c • f.val, fun i => by rw [Pi.smul_apply, smul_mul_assoc, f.mul_idem]⟩⟩
+
 instance : SMul R (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   ⟨fun r f => ⟨r • f.val, fun i => by rw [Pi.smul_apply, smul_mul_assoc, f.mul_idem]⟩⟩
+
 instance : SMul (A ⊗[R] Aᵐᵒᵖ) (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   ⟨fun u f => ⟨fun i => u * f.val i, fun i => by rw [mul_assoc, f.mul_idem]⟩⟩
+
 instance : AddCommGroup (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   Function.Injective.addCommGroup EnvelopeIdemCarrier.val (fun _ _ h => EnvelopeIdemCarrier.ext h)
     rfl (fun _ _ => rfl) (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+
 instance : Module R (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   Function.Injective.module R ⟨⟨EnvelopeIdemCarrier.val, rfl⟩, fun _ _ => rfl⟩
     (fun _ _ h => EnvelopeIdemCarrier.ext h) (fun _ _ => rfl)
+
 instance : Module (A ⊗[R] Aᵐᵒᵖ) (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   Function.Injective.module (A ⊗[R] Aᵐᵒᵖ) ⟨⟨EnvelopeIdemCarrier.val, rfl⟩, fun _ _ => rfl⟩
     (fun _ _ h => EnvelopeIdemCarrier.ext h) (fun _ _ => rfl)
+
 instance : IsScalarTower R (A ⊗[R] Aᵐᵒᵖ) (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   ⟨fun _ _ _ => EnvelopeIdemCarrier.ext (funext fun _ => smul_mul_assoc _ _ _)⟩
+
 instance : Module A (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   TauCeti.Algebra.TensorProduct.moduleLeft (k := R) (A := A) (B := Aᵐᵒᵖ) _
+
 instance : Module Aᵐᵒᵖ (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   TauCeti.Algebra.TensorProduct.moduleRight (k := R) (A := A) (B := Aᵐᵒᵖ) _
+
 instance : IsScalarTower R A (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   TauCeti.Algebra.TensorProduct.moduleLeftIsScalarTower (k := R) (A := A) (B := Aᵐᵒᵖ) _
+
 instance : IsScalarTower R Aᵐᵒᵖ (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   TauCeti.Algebra.TensorProduct.moduleRightIsScalarTower (k := R) (A := A) (B := Aᵐᵒᵖ) _
+
 instance : SMulCommClass A Aᵐᵒᵖ (EnvelopeIdemCarrier (R := R) (A := A) idem) :=
   TauCeti.Algebra.TensorProduct.moduleSMulCommClass (k := R) (A := A) (B := Aᵐᵒᵖ) _
 
 @[simp] theorem EnvelopeIdemCarrier.val_zero (i : ι) :
     (0 : EnvelopeIdemCarrier (R := R) (A := A) idem).val i = 0 := (rfl)
+
 @[simp] theorem EnvelopeIdemCarrier.val_add (f g : EnvelopeIdemCarrier (R := R) (A := A) idem)
     (i : ι) : (f + g).val i = f.val i + g.val i := (rfl)
+
 @[simp] theorem EnvelopeIdemCarrier.val_smul_left (a : A)
     (f : EnvelopeIdemCarrier (R := R) (A := A) idem) (i : ι) :
     (a • f).val i = (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * f.val i := (rfl)
+
 @[simp] theorem EnvelopeIdemCarrier.val_smul_right (b : Aᵐᵒᵖ)
     (f : EnvelopeIdemCarrier (R := R) (A := A) idem) (i : ι) :
     (b • f).val i = ((1 : A) ⊗ₜ[R] b) * f.val i := (rfl)
@@ -546,15 +565,18 @@ def freeEnvelopeEquiv (hA : IsDGAlgebra 𝒜 dA) :
 @[simp] theorem freeEnvelopeEquiv_smul_left (hA : IsDGAlgebra 𝒜 dA)
     (a : A) (x : freeEnvelopeBimodule hA) :
     freeEnvelopeEquiv hA (a • x) = (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * freeEnvelopeEquiv hA x := (rfl)
+
 @[simp] theorem freeEnvelopeEquiv_smul_right (hA : IsDGAlgebra 𝒜 dA)
     (b : Aᵐᵒᵖ) (x : freeEnvelopeBimodule hA) :
     freeEnvelopeEquiv hA (b • x) = ((1 : A) ⊗ₜ[R] b) * freeEnvelopeEquiv hA x := (rfl)
+
 @[simp] theorem freeEnvelopeEquiv_mem_grading_iff (hA : IsDGAlgebra 𝒜 dA)
     (p : ℤ) (x : freeEnvelopeBimodule hA) :
     x ∈ (freeEnvelopeBimodule hA).grading p ↔
       freeEnvelopeEquiv hA x ∈ ((InternalGrading.ofDecomposition 𝒜).tensorProduct
         (InternalGrading.ofDecomposition 𝒜).opposite).piece p :=
   ⟨fun h => h PUnit.unit, fun h _ => h⟩
+
 @[simp] theorem freeEnvelopeEquiv_differential (hA : IsDGAlgebra 𝒜 dA)
     (x : freeEnvelopeBimodule hA) :
     freeEnvelopeEquiv hA ((freeEnvelopeBimodule hA).differential x) =

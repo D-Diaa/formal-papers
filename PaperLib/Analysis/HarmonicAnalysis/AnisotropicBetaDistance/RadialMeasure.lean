@@ -90,22 +90,28 @@ variable {n : ℕ}
 $\beta$-ball in `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def betaBallUnitVolume (β : Fin n → ℝ) : ℝ≥0∞ :=
   volume (Metric.betaBall β 0 1)
+
 theorem betaBallUnitVolume_def (β : Fin n → ℝ) :
     betaBallUnitVolume β = volume (Metric.betaBall β 0 1) := by rfl
+
 /-- In positive dimension $n \ge 1$, the unit $\beta$-ball has strictly positive Lebesgue volume. -/
 theorem betaBallUnitVolume_pos [NeZero n] {β : Fin n → ℝ} (hβ : Metric.IsBetaWeight β) :
     0 < betaBallUnitVolume β :=
   (Metric.isOpen_betaBall hβ 0 1).measure_pos volume
     ⟨0, Metric.self_mem_betaBall hβ 0 zero_lt_one⟩
+
 /-- In positive dimension $n \ge 1$, the unit $\beta$-ball has finite Lebesgue volume. -/
 theorem betaBallUnitVolume_lt_top [NeZero n] {β : Fin n → ℝ} (hβ : Metric.IsBetaWeight β) :
     betaBallUnitVolume β < ∞ :=
   (measure_mono (Metric.betaBall_subset_betaClosedBall β 0 1)).trans_lt
     (Metric.isCompact_betaClosedBall hβ 0 1).measure_lt_top
+
 theorem betaBallUnitVolume_ne_zero [NeZero n] {β : Fin n → ℝ} (hβ : Metric.IsBetaWeight β) :
     betaBallUnitVolume β ≠ 0 := (betaBallUnitVolume_pos hβ).ne'
+
 theorem betaBallUnitVolume_ne_top [NeZero n] {β : Fin n → ℝ} (hβ : Metric.IsBetaWeight β) :
     betaBallUnitVolume β ≠ ∞ := (betaBallUnitVolume_lt_top hβ).ne
+
 /-- Positivity of the real-valued unit $\beta$-ball volume `(betaBallUnitVolume β).toReal`. -/
 theorem betaBallUnitVolume_real_pos [NeZero n] {β : Fin n → ℝ} (hβ : Metric.IsBetaWeight β) :
     0 < (betaBallUnitVolume β).toReal :=
@@ -559,14 +565,17 @@ $A_\beta(x, r; k) = B_\beta(x, r / 2^k) \setminus B_\beta(x, r / 2^{k+1})$. -/
 noncomputable def betaDyadicShell (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) (r : ℝ)
     (k : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   Metric.betaBall β x (r / (2 : ℝ) ^ k) \ Metric.betaBall β x (r / (2 : ℝ) ^ (k + 1))
+
 theorem betaDyadicShell_def (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) (k : ℕ) :
     betaDyadicShell β x r k =
       Metric.betaBall β x (r / (2 : ℝ) ^ k) \ Metric.betaBall β x (r / (2 : ℝ) ^ (k + 1)) := by rfl
+
 @[grind =] theorem mem_betaDyadicShell_iff {β : Fin n → ℝ} {x y : EuclideanSpace ℝ (Fin n)}
     {r : ℝ} {k : ℕ} :
     y ∈ betaDyadicShell β x r k ↔
       r / (2 : ℝ) ^ (k + 1) ≤ Metric.betaDist β x y ∧ Metric.betaDist β x y < r / (2 : ℝ) ^ k := by
   simp only [betaDyadicShell_def, Set.mem_sdiff, Metric.mem_betaBall_iff, not_lt, and_comm]
+
 theorem measurableSet_betaDyadicShell {β : Fin n → ℝ} (hβ : Metric.IsBetaWeight β)
     (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) (k : ℕ) :
     MeasurableSet (betaDyadicShell β x r k) :=

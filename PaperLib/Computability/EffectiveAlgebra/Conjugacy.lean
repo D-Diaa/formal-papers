@@ -83,6 +83,7 @@ theorem exists_computable_monoidHom_comp_eq [Finite α] [Primcodable α] [Primco
   choose u hu using fun a : α ↦ hψ (φ (FreeGroup.of a))
   exact ⟨FreeGroup.lift u, FreeGroup.computable_lift (Primrec.dom_finite u).to_comp,
     by ext a; simp [hu]⟩
+
 /-- Pullback of `ComputablePred` for `p : G → Prop` along `φ` relative to surjective `ψ`. -/
 theorem computablePred_comp_of_surjective [Finite α] [Primcodable α] [Primcodable β]
     (φ : FreeGroup α →* G) {ψ : FreeGroup β →* G} (hψ : Function.Surjective ψ) {p : G → Prop}
@@ -91,12 +92,14 @@ theorem computablePred_comp_of_surjective [Finite α] [Primcodable α] [Primcoda
   obtain ⟨τ, hτ, hcomm⟩ := exists_computable_monoidHom_comp_eq φ hψ
   exact ComputablePred.computable_of_manyOneReducible
     ⟨τ, hτ, fun w ↦ by dsimp only; rw [← DFunLike.congr_fun hcomm w]; rfl⟩ hp
+
 /-- Pullback of `REPred` for `p : G → Prop` along `φ` relative to surjective `ψ`. -/
 theorem rePred_comp_of_surjective [Finite α] [Primcodable α] [Primcodable β]
     (φ : FreeGroup α →* G) {ψ : FreeGroup β →* G} (hψ : Function.Surjective ψ) {p : G → Prop}
     (hp : REPred fun u : FreeGroup β ↦ p (ψ u)) : REPred fun w : FreeGroup α ↦ p (φ w) := by
   obtain ⟨τ, hτ, hcomm⟩ := exists_computable_monoidHom_comp_eq φ hψ
   exact (PaperLib.REPred.preimage hτ hp).of_eq fun w ↦ by rw [← DFunLike.congr_fun hcomm w]; rfl
+
 /-- Finite `Primcodable` generating-set invariance of `ComputablePred` for unary word predicates. -/
 theorem computablePred_comp_iff_of_surjective [Finite α] [Primcodable α] [Finite β] [Primcodable β]
     {φ : FreeGroup α →* G} {ψ : FreeGroup β →* G}
@@ -104,12 +107,14 @@ theorem computablePred_comp_iff_of_surjective [Finite α] [Primcodable α] [Fini
     (ComputablePred fun w : FreeGroup α ↦ p (φ w)) ↔
       ComputablePred fun u : FreeGroup β ↦ p (ψ u) :=
   ⟨computablePred_comp_of_surjective ψ hφ, computablePred_comp_of_surjective φ hψ⟩
+
 /-- Finite `Primcodable` generating-set invariance of `REPred` for unary word predicates. -/
 theorem rePred_comp_iff_of_surjective [Finite α] [Primcodable α] [Finite β] [Primcodable β]
     {φ : FreeGroup α →* G} {ψ : FreeGroup β →* G}
     (hφ : Function.Surjective φ) (hψ : Function.Surjective ψ) (p : G → Prop) :
     (REPred fun w : FreeGroup α ↦ p (φ w)) ↔ REPred fun u : FreeGroup β ↦ p (ψ u) :=
   ⟨rePred_comp_of_surjective ψ hφ, rePred_comp_of_surjective φ hψ⟩
+
 /-- Pullback of `ComputablePred` for `r : G → G → Prop` along `φ` relative to surjective `ψ`. -/
 theorem computablePred_prod_comp_of_surjective [Finite α] [Primcodable α] [Primcodable β]
     (φ : FreeGroup α →* G) {ψ : FreeGroup β →* G} (hψ : Function.Surjective ψ) {r : G → G → Prop}
@@ -119,6 +124,7 @@ theorem computablePred_prod_comp_of_surjective [Finite α] [Primcodable α] [Pri
   refine ComputablePred.computable_of_manyOneReducible
     ⟨fun p ↦ (τ p.1, τ p.2), (hτ.comp Computable.fst).pair (hτ.comp Computable.snd), fun p ↦ ?_⟩ hr
   dsimp only; rw [← DFunLike.congr_fun hcomm p.1, ← DFunLike.congr_fun hcomm p.2]; rfl
+
 /-- Pullback of `REPred` for `r : G → G → Prop` along `φ` relative to surjective `ψ`. -/
 theorem rePred_prod_comp_of_surjective [Finite α] [Primcodable α] [Primcodable β]
     (φ : FreeGroup α →* G) {ψ : FreeGroup β →* G} (hψ : Function.Surjective ψ) {r : G → G → Prop}
@@ -128,6 +134,7 @@ theorem rePred_prod_comp_of_surjective [Finite α] [Primcodable α] [Primcodable
   refine (PaperLib.REPred.preimage ((hτ.comp Computable.fst).pair (hτ.comp Computable.snd))
     hr).of_eq fun p ↦ ?_
   dsimp only; rw [← DFunLike.congr_fun hcomm p.1, ← DFunLike.congr_fun hcomm p.2]; rfl
+
 /-- Finite `Primcodable` generating-set invariance of `ComputablePred` for binary word relations. -/
 theorem computablePred_prod_comp_iff_of_surjective [Finite α] [Primcodable α] [Finite β]
     [Primcodable β] {φ : FreeGroup α →* G} {ψ : FreeGroup β →* G}
@@ -135,6 +142,7 @@ theorem computablePred_prod_comp_iff_of_surjective [Finite α] [Primcodable α] 
     (ComputablePred fun p : FreeGroup α × FreeGroup α ↦ r (φ p.1) (φ p.2)) ↔
       ComputablePred fun q : FreeGroup β × FreeGroup β ↦ r (ψ q.1) (ψ q.2) :=
   ⟨computablePred_prod_comp_of_surjective ψ hφ, computablePred_prod_comp_of_surjective φ hψ⟩
+
 /-- Finite `Primcodable` generating-set invariance of `REPred` for binary word relations. -/
 theorem rePred_prod_comp_iff_of_surjective [Finite α] [Primcodable α] [Finite β] [Primcodable β]
     {φ : FreeGroup α →* G} {ψ : FreeGroup β →* G}
@@ -154,19 +162,23 @@ namespace Group
 isomorphic to `PresentedGroup S` for some `n : ℕ` and c.e. relator set `S ⊆ FreeGroup (Fin n)`. -/
 def IsRecursivelyPresented (G : Type u) [Group G] : Prop :=
   ∃ (n : ℕ) (S : Set (FreeGroup (Fin n))), REPred (· ∈ S) ∧ Nonempty (G ≃* PresentedGroup S)
+
 theorem isRecursivelyPresented_def (G : Type u) [Group G] : IsRecursivelyPresented G =
     ∃ (n : ℕ) (S : Set (FreeGroup (Fin n))), REPred (· ∈ S) ∧ Nonempty (G ≃* PresentedGroup S) :=
   (rfl)
+
 @[simp, grind =] theorem isRecursivelyPresented_iff {G : Type u} [Group G] :
     IsRecursivelyPresented G ↔
       ∃ (n : ℕ) (S : Set (FreeGroup (Fin n))), REPred (· ∈ S) ∧ Nonempty (G ≃* PresentedGroup S) :=
   Iff.rfl
+
 /-- Every recursively presented group is finitely generated. -/
 theorem IsRecursivelyPresented.fg {G : Type u} [Group G] (hG : IsRecursivelyPresented G) :
     Group.FG G := by
   obtain ⟨_, S, -, ⟨e⟩⟩ := hG
   have : Group.FG (PresentedGroup S) := Group.fg_of_surjective (PresentedGroup.mk_surjective S)
   exact Group.fg_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
+
 /-- Every finitely presented group is recursively presented. -/
 theorem IsFinitelyPresented.isRecursivelyPresented {G : Type u} [Group G]
     [Group.IsFinitelyPresented G] : IsRecursivelyPresented G :=
@@ -200,6 +212,7 @@ theorem isRecursivelyPresented_iff_rePred_ker {G α : Type*} [Group G] [Finite �
     exact ⟨Nat.card α, (ψ.ker : Set (FreeGroup (Fin (Nat.card α)))), hreψ,
       ⟨(QuotientGroup.quotientKerEquivOfSurjective ψ hψ).symm.trans
         (QuotientGroup.quotientMulEquivOfEq hnc.symm)⟩⟩
+
 /-- For `[Finite α] [Primcodable α]`, `PresentedGroup rels` is recursively presented whenever
 `rels` is computably enumerable. -/
 theorem isRecursivelyPresented_presentedGroup_of_rePred {α : Type*} [Finite α] [Primcodable α]
@@ -207,6 +220,7 @@ theorem isRecursivelyPresented_presentedGroup_of_rePred {α : Type*} [Finite α]
     IsRecursivelyPresented (PresentedGroup rels) :=
   (isRecursivelyPresented_iff_rePred_ker (PresentedGroup.mk_surjective rels)).mpr
     ((PresentedGroup.rePred_mk_eq_one hrels).of_eq fun _ ↦ MonoidHom.mem_ker.symm)
+
 /-- Every finitely generated group embedding into a recursively presented group is recursively
 presented. -/
 theorem IsRecursivelyPresented.of_injective {G : Type u} {H : Type v} [Group G] [Group H]
@@ -237,9 +251,11 @@ namespace Group
 `φ : FreeGroup (Fin n) →* G` whose triviality predicate `w ↦ φ w = 1` is computable. -/
 def HasSolvableWordProblem (G : Type u) [Group G] : Prop :=
   ∃ (n : ℕ) (φ : FreeGroup (Fin n) →* G), Function.Surjective φ ∧ ComputablePred (fun w ↦ φ w = 1)
+
 theorem hasSolvableWordProblem_def (G : Type u) [Group G] : HasSolvableWordProblem G =
     ∃ (n : ℕ) (φ : FreeGroup (Fin n) →* G),
       Function.Surjective φ ∧ ComputablePred (fun w ↦ φ w = 1) := (rfl)
+
 @[simp, grind =] theorem hasSolvableWordProblem_iff {G : Type u} [Group G] :
     HasSolvableWordProblem G ↔ ∃ (n : ℕ) (φ : FreeGroup (Fin n) →* G),
       Function.Surjective φ ∧ ComputablePred (fun w ↦ φ w = 1) := Iff.rfl
@@ -256,6 +272,7 @@ theorem hasSolvableWordProblem_iff_of_surjective {G α : Type*} [Group G]
   have hψ : Function.Surjective (φ.comp eF.toMonoidHom) := hφ.comp eF.surjective
   exact ⟨Nat.card α, φ.comp eF.toMonoidHom, hψ,
     (FreeGroup.computablePred_comp_iff_of_surjective hψ hφ (· = 1)).mpr hcomp⟩
+
 /-- For `[Finite α] [Primcodable α]` and surjective `φ : FreeGroup α →* G`, `G` has solvable word
 problem iff word equality `(u, v) ↦ φ u = φ v` is computable. -/
 theorem hasSolvableWordProblem_iff_computablePred_eq_of_surjective {G α : Type*} [Group G]
@@ -269,6 +286,7 @@ theorem hasSolvableWordProblem_iff_computablePred_eq_of_surjective {G α : Type*
       (h.of_eq fun _ ↦ MonoidHom.mem_ker.symm)).of_eq fun p ↦ (hiff p).symm,
     fun h ↦ (φ.ker.computablePred_inv_mul_mem_iff.mp (h.of_eq hiff)).of_eq fun _ ↦
       MonoidHom.mem_ker⟩
+
 /-- Bridge between `Group.HasSolvableWordProblem` and `PresentedGroup.HasSolvableWordProblem` on a
 finite `Primcodable` alphabet. -/
 theorem hasSolvableWordProblem_presentedGroup_iff {α : Type*} [Finite α] [Primcodable α]
@@ -276,14 +294,17 @@ theorem hasSolvableWordProblem_presentedGroup_iff {α : Type*} [Finite α] [Prim
     HasSolvableWordProblem (PresentedGroup rels) ↔ PresentedGroup.HasSolvableWordProblem rels :=
   (hasSolvableWordProblem_iff_of_surjective (PresentedGroup.mk_surjective rels)).trans
     PresentedGroup.hasSolvableWordProblem_iff.symm
+
 /-- Every group with solvable word problem is finitely generated. -/
 theorem HasSolvableWordProblem.fg {G : Type u} [Group G] (hG : HasSolvableWordProblem G) :
     Group.FG G := let ⟨_, _, hφ, _⟩ := hG; Group.fg_of_surjective hφ
+
 /-- Every group with solvable word problem is recursively presented. -/
 theorem HasSolvableWordProblem.isRecursivelyPresented {G : Type u} [Group G]
     (hG : HasSolvableWordProblem G) : IsRecursivelyPresented G :=
   let ⟨_, _, hφ, hcomp⟩ := hG
   (isRecursivelyPresented_iff_rePred_ker hφ).mpr (hcomp.to_re.of_eq fun _ ↦ MonoidHom.mem_ker.symm)
+
 /-- Solvability of the word problem passes to finitely generated subgroups along injective
 homomorphisms. -/
 theorem HasSolvableWordProblem.of_injective {G : Type u} {H : Type v} [Group G] [Group H]
@@ -294,10 +315,12 @@ theorem HasSolvableWordProblem.of_injective {G : Type u} {H : Type v} [Group G] 
   exact ⟨m, P.lift, P.lift_surjective,
     (FreeGroup.computablePred_comp_of_surjective (f.comp P.lift) hψ (p := (· = 1)) hcomp).of_eq
       fun _ ↦ map_eq_one_iff f hf⟩
+
 /-- Every finitely generated subgroup of a group with solvable word problem has solvable word
 problem. -/
 theorem HasSolvableWordProblem.subgroup {G : Type u} [Group G] (hG : HasSolvableWordProblem G)
     (K : Subgroup G) [Group.FG K] : HasSolvableWordProblem K := hG.of_injective K.subtype_injective
+
 /-- Every finitely generated computable group has solvable word problem. -/
 theorem hasSolvableWordProblem_of_isComputableGroup {G : Type u} [Group G] [Primcodable G]
     [IsComputableGroup G] [Group.FG G] : HasSolvableWordProblem G := by
@@ -350,12 +373,15 @@ variable {α : Type*} [Primcodable α]
 def HasSolvableConjugacyProblem (rels : Set (FreeGroup α)) : Prop :=
   ComputablePred fun p : FreeGroup α × FreeGroup α ↦
     IsConj (PresentedGroup.mk rels p.1) (PresentedGroup.mk rels p.2)
+
 theorem hasSolvableConjugacyProblem_def (rels : Set (FreeGroup α)) :
     HasSolvableConjugacyProblem rels = ComputablePred (fun p : FreeGroup α × FreeGroup α ↦
       IsConj (PresentedGroup.mk rels p.1) (PresentedGroup.mk rels p.2)) := (rfl)
+
 @[simp, grind =] theorem hasSolvableConjugacyProblem_iff {rels : Set (FreeGroup α)} :
     HasSolvableConjugacyProblem rels ↔ ComputablePred fun p : FreeGroup α × FreeGroup α ↦
       IsConj (PresentedGroup.mk rels p.1) (PresentedGroup.mk rels p.2) := Iff.rfl
+
 /-- In any c.e.-presented group (`REPred (· ∈ rels)`), the conjugacy relation on `FreeGroup α` is
 computably enumerable. -/
 theorem rePred_isConj_mk {rels : Set (FreeGroup α)} (hrels : REPred (· ∈ rels)) :
@@ -370,10 +396,12 @@ theorem rePred_isConj_mk {rels : Set (FreeGroup α)} (hrels : REPred (· ∈ rel
   exact ⟨fun ⟨c, hc⟩ ↦ ⟨mk rels c, by simpa [map_mul, map_inv] using hc⟩,
     fun ⟨g, hg⟩ ↦ let ⟨c, hc⟩ := mk_surjective rels g
       ⟨c, by simpa [map_mul, map_inv, hc] using hg⟩⟩
+
 /-- Every finitely related presentation over `[Primcodable α]` has c.e. conjugacy problem. -/
 theorem rePred_isConj_mk_of_finite {rels : Set (FreeGroup α)} (hrels : rels.Finite) :
     REPred fun p : FreeGroup α × FreeGroup α ↦ IsConj (mk rels p.1) (mk rels p.2) :=
   rePred_isConj_mk (PaperLib.REPred.finite hrels)
+
 /-- Solvability of the conjugacy problem on a presentation implies solvability of its word
 problem. -/
 theorem HasSolvableConjugacyProblem.hasSolvableWordProblem {rels : Set (FreeGroup α)}
@@ -391,11 +419,13 @@ namespace Group
 def HasSolvableConjugacyProblem (G : Type u) [Group G] : Prop :=
   ∃ (n : ℕ) (φ : FreeGroup (Fin n) →* G), Function.Surjective φ ∧
     ComputablePred fun p : FreeGroup (Fin n) × FreeGroup (Fin n) ↦ IsConj (φ p.1) (φ p.2)
+
 theorem hasSolvableConjugacyProblem_def (G : Type u) [Group G] :
     HasSolvableConjugacyProblem G = ∃ (n : ℕ) (φ : FreeGroup (Fin n) →* G),
       Function.Surjective φ ∧
         ComputablePred fun p : FreeGroup (Fin n) × FreeGroup (Fin n) ↦ IsConj (φ p.1) (φ p.2) :=
   (rfl)
+
 @[simp, grind =] theorem hasSolvableConjugacyProblem_iff {G : Type u} [Group G] :
     HasSolvableConjugacyProblem G ↔ ∃ (n : ℕ) (φ : FreeGroup (Fin n) →* G),
       Function.Surjective φ ∧
@@ -415,6 +445,7 @@ theorem hasSolvableConjugacyProblem_iff_of_surjective {G α : Type*} [Group G]
   have hψ : Function.Surjective (φ.comp eF.toMonoidHom) := hφ.comp eF.surjective
   exact ⟨Nat.card α, φ.comp eF.toMonoidHom, hψ,
     (FreeGroup.computablePred_prod_comp_iff_of_surjective hψ hφ IsConj).mpr hcomp⟩
+
 /-- Bridge between `Group.HasSolvableConjugacyProblem` and
 `PresentedGroup.HasSolvableConjugacyProblem` on a finite `Primcodable` alphabet. -/
 theorem hasSolvableConjugacyProblem_presentedGroup_iff {α : Type*} [Finite α] [Primcodable α]
@@ -422,19 +453,23 @@ theorem hasSolvableConjugacyProblem_presentedGroup_iff {α : Type*} [Finite α] 
       PresentedGroup.HasSolvableConjugacyProblem rels :=
   (hasSolvableConjugacyProblem_iff_of_surjective (PresentedGroup.mk_surjective rels)).trans
     PresentedGroup.hasSolvableConjugacyProblem_iff.symm
+
 /-- Every group with solvable conjugacy problem has solvable word problem. -/
 theorem HasSolvableConjugacyProblem.hasSolvableWordProblem {G : Type u} [Group G]
     (hG : HasSolvableConjugacyProblem G) : HasSolvableWordProblem G :=
   let ⟨n, φ, hφ, hcomp⟩ := hG
   ⟨n, φ, hφ, ComputablePred.computable_of_manyOneReducible
     ⟨fun w ↦ (w, 1), Computable.id.pair (Computable.const 1), fun _ ↦ by simp⟩ hcomp⟩
+
 /-- Every group with solvable conjugacy problem is finitely generated. -/
 theorem HasSolvableConjugacyProblem.fg {G : Type u} [Group G]
     (hG : HasSolvableConjugacyProblem G) : Group.FG G := hG.hasSolvableWordProblem.fg
+
 /-- Every group with solvable conjugacy problem is recursively presented. -/
 theorem HasSolvableConjugacyProblem.isRecursivelyPresented {G : Type u} [Group G]
     (hG : HasSolvableConjugacyProblem G) : IsRecursivelyPresented G :=
   hG.hasSolvableWordProblem.isRecursivelyPresented
+
 /-- In a commutative group, solvability of the conjugacy problem is equivalent to solvability of
 the word problem. -/
 theorem hasSolvableConjugacyProblem_iff_hasSolvableWordProblem {G : Type u} [CommGroup G] :
@@ -442,6 +477,7 @@ theorem hasSolvableConjugacyProblem_iff_hasSolvableWordProblem {G : Type u} [Com
   refine ⟨HasSolvableConjugacyProblem.hasSolvableWordProblem, fun ⟨n, φ, hφ, hcomp⟩ ↦ ?_⟩
   have heq := (hasSolvableWordProblem_iff_computablePred_eq_of_surjective hφ).mp ⟨n, φ, hφ, hcomp⟩
   exact ⟨n, φ, hφ, heq.of_eq fun _ ↦ isConj_iff_eq.symm⟩
+
 /-- Every finite group has solvable conjugacy problem. -/
 theorem hasSolvableConjugacyProblem_of_finite {G : Type u} [Group G] [Finite G] :
     HasSolvableConjugacyProblem G := by
@@ -459,6 +495,7 @@ theorem hasSolvableConjugacyProblem_of_finite {G : Type u} [Group G] [Finite G] 
   exact ⟨Nat.card G, φ, hφ, ComputablePred.computable_of_manyOneReducible
     ⟨fun p ↦ (φ p.1, φ p.2), (hφ_comp.comp Computable.fst).pair (hφ_comp.comp Computable.snd),
       fun _ ↦ Iff.rfl⟩ hconjG⟩
+
 /-- Every finite group has solvable word problem. -/
 theorem hasSolvableWordProblem_of_finite {G : Type u} [Group G] [Finite G] :
     HasSolvableWordProblem G :=
@@ -468,33 +505,41 @@ theorem hasSolvableWordProblem_of_finite {G : Type u} [Group G] [Finite G] :
 embedding) if `f` is injective and `IsConj g k ↔ IsConj (f g) (f k)` for all `g, k : G`. -/
 def IsFrattiniEmbedding {G : Type u} {H : Type v} [Group G] [Group H] (f : G →* H) : Prop :=
   Function.Injective f ∧ ∀ g k : G, IsConj g k ↔ IsConj (f g) (f k)
+
 theorem isFrattiniEmbedding_def {G : Type u} {H : Type v} [Group G] [Group H] (f : G →* H) :
     IsFrattiniEmbedding f = (Function.Injective f ∧ ∀ g k : G, IsConj g k ↔ IsConj (f g) (f k)) :=
   (rfl)
+
 @[simp, grind =] theorem isFrattiniEmbedding_iff {G : Type u} {H : Type v}
     [Group G] [Group H] {f : G →* H} :
     IsFrattiniEmbedding f ↔ Function.Injective f ∧ ∀ g k : G, IsConj g k ↔ IsConj (f g) (f k) :=
   Iff.rfl
+
 /-- Every Frattini embedding is injective. -/
 theorem IsFrattiniEmbedding.injective {G : Type u} {H : Type v} [Group G] [Group H]
     {f : G →* H} (hf : IsFrattiniEmbedding f) : Function.Injective f := hf.1
+
 /-- A Frattini embedding reflects and preserves conjugacy. -/
 theorem IsFrattiniEmbedding.isConj_iff {G : Type u} {H : Type v} [Group G] [Group H]
     {f : G →* H} (hf : IsFrattiniEmbedding f) {g k : G} : IsConj g k ↔ IsConj (f g) (f k) :=
   hf.2 g k
+
 /-- Constructor for `Group.IsFrattiniEmbedding` from injectivity and conjugacy reflection. -/
 theorem IsFrattiniEmbedding.mk' {G : Type u} {H : Type v} [Group G] [Group H]
     {f : G →* H} (hinj : Function.Injective f)
     (hrefl : ∀ ⦃g k : G⦄, IsConj (f g) (f k) → IsConj g k) : IsFrattiniEmbedding f :=
   ⟨hinj, fun _ _ ↦ ⟨f.map_isConj, fun h ↦ hrefl h⟩⟩
+
 /-- The identity homomorphism is a Frattini embedding. -/
 theorem IsFrattiniEmbedding.id (G : Type u) [Group G] : IsFrattiniEmbedding (MonoidHom.id G) :=
   ⟨Function.injective_id, fun _ _ ↦ Iff.rfl⟩
+
 /-- Frattini embeddings are closed under composition. -/
 theorem IsFrattiniEmbedding.comp {G : Type u} {H : Type v} {K : Type w}
     [Group G] [Group H] [Group K] {g : H →* K} {f : G →* H}
     (hg : IsFrattiniEmbedding g) (hf : IsFrattiniEmbedding f) : IsFrattiniEmbedding (g.comp f) :=
   ⟨hg.1.comp hf.1, fun x y ↦ (hf.2 x y).trans (hg.2 (f x) (f y))⟩
+
 /-- **Frattini Embedding Inheritance**: if `f : G →* H` is a Frattini embedding, `[Group.FG G]`,
 and `H` has solvable conjugacy problem, then `G` has solvable conjugacy problem. -/
 theorem IsFrattiniEmbedding.hasSolvableConjugacyProblem {G : Type u} {H : Type v}
@@ -512,6 +557,7 @@ theorem MulEquiv.isFrattiniEmbedding {G : Type u} {H : Type v} [Group G] [Group 
     (e : G ≃* H) : Group.IsFrattiniEmbedding e.toMonoidHom :=
   Group.IsFrattiniEmbedding.mk' e.injective fun _ _ h ↦ by
     simpa using e.symm.toMonoidHom.map_isConj h
+
 /-- Solvability of the conjugacy problem is invariant under multiplicative isomorphism across
 universes. -/
 theorem MulEquiv.hasSolvableConjugacyProblem_iff {G : Type u} {H : Type v} [Group G] [Group H]
@@ -526,6 +572,7 @@ theorem MulEquiv.hasSolvableConjugacyProblem_iff {G : Type u} {H : Type v} [Grou
 namespace Group
 private def conjWordProd {α : Type*} (w : FreeGroup α) (L : List (FreeGroup α × Bool)) :
     FreeGroup α := (L.map fun p ↦ p.1 * (bif p.2 then w else w⁻¹) * p.1⁻¹).prod
+
 private lemma computable₂_conjWordProd {α : Type*} [Primcodable α] :
     Computable₂ (conjWordProd : FreeGroup α → List (FreeGroup α × Bool) → FreeGroup α) := by
   have hmid : Computable fun r : (FreeGroup α × List (FreeGroup α × Bool)) ×
@@ -614,12 +661,14 @@ theorem IsFinitelyPresented.hasSolvableWordProblem_of_isSimpleGroup {G : Type u}
     PresentedGroup.hasSolvableWordProblem_iff.mpr (ComputablePred.computable_iff_re_compl_re.mpr
       ⟨PresentedGroup.rePred_mk_eq_one_of_finite hSfin, hre_ne⟩)
   exact e.hasSolvableWordProblem_iff.mpr (hasSolvableWordProblem_presentedGroup_iff.mpr hsolvS)
+
 /-- Every finitely generated group embedding into a finitely presented simple group has solvable
 word problem (the unconditional converse direction of the Boone--Higman Conjecture). -/
 theorem hasSolvableWordProblem_of_injective_isSimpleGroup {G : Type u} {H : Type v}
     [Group G] [Group H] [Group.FG G] [Group.IsFinitelyPresented H] [IsSimpleGroup H]
     {ι : G →* H} (hι : Function.Injective ι) : HasSolvableWordProblem G :=
   (IsFinitelyPresented.hasSolvableWordProblem_of_isSimpleGroup (G := H)).of_injective hι
+
 /-- **Relativized Boone--Higman Conjecture** (`Group.BooneHigmanConjectureFor P`): for every
 finitely generated group `G` satisfying `P G`, `G` has solvable word problem iff `G` embeds into a
 finitely presented simple group (W. W. Boone and G. Higman, *J. Austral. Math. Soc.* 18 (1974),
@@ -628,16 +677,19 @@ def BooneHigmanConjectureFor (P : ∀ G : Type u, [Group G] → Prop) : Prop :=
   ∀ (G : Type u) [Group G], P G → Group.FG G → (Group.HasSolvableWordProblem G ↔
     ∃ (H : Type u) (_ : Group H) (_ : Group.IsFinitelyPresented H) (_ : IsSimpleGroup H)
       (ι : G →* H), Function.Injective ι)
+
 theorem booneHigmanConjectureFor_def (P : ∀ G : Type u, [Group G] → Prop) :
     BooneHigmanConjectureFor P = ∀ (G : Type u) [Group G], P G → Group.FG G →
       (Group.HasSolvableWordProblem G ↔ ∃ (H : Type u) (_ : Group H)
         (_ : Group.IsFinitelyPresented H) (_ : IsSimpleGroup H) (ι : G →* H),
         Function.Injective ι) := (rfl)
+
 @[simp, grind =] theorem booneHigmanConjectureFor_iff {P : ∀ G : Type u, [Group G] → Prop} :
     BooneHigmanConjectureFor P ↔ ∀ (G : Type u) [Group G], P G → Group.FG G →
       (Group.HasSolvableWordProblem G ↔ ∃ (H : Type u) (_ : Group H)
         (_ : Group.IsFinitelyPresented H) (_ : IsSimpleGroup H) (ι : G →* H),
         Function.Injective ι) := Iff.rfl
+
 /-- By Kuznetsov's theorem and subgroup inheritance, `Group.BooneHigmanConjectureFor P` is
 equivalent to its forward embedding implication alone. -/
 theorem booneHigmanConjectureFor_iff_imp {P : ∀ G : Type u, [Group G] → Prop} :
@@ -647,27 +699,33 @@ theorem booneHigmanConjectureFor_iff_imp {P : ∀ G : Type u, [Group G] → Prop
   ⟨fun h G _ hP hFG hWP ↦ (h G hP hFG).mp hWP,
    fun h G _ hP hFG ↦ ⟨h G hP hFG, fun ⟨_, _, _, _, _, hι⟩ ↦ by
      have := hFG; exact hasSolvableWordProblem_of_injective_isSimpleGroup hι⟩⟩
+
 /-- Antitone monotonicity of `Group.BooneHigmanConjectureFor` in the class predicate `P`. -/
 theorem BooneHigmanConjectureFor.mono {P Q : ∀ G : Type u, [Group G] → Prop}
     (hPQ : ∀ (G : Type u) [Group G], P G → Q G) (hQ : BooneHigmanConjectureFor Q) :
     BooneHigmanConjectureFor P := fun G _ hP hFG ↦ hQ G (hPQ G hP) hFG
+
 /-- Conditional forward elimination of `Group.BooneHigmanConjectureFor`. -/
 theorem BooneHigmanConjectureFor.exists_fp_simple_embedding {P : ∀ G : Type u, [Group G] → Prop}
     (h : BooneHigmanConjectureFor P) {G : Type u} [Group G] (hP : P G)
     (hWP : HasSolvableWordProblem G) : ∃ (H : Type u) (_ : Group H)
       (_ : Group.IsFinitelyPresented H) (_ : IsSimpleGroup H) (ι : G →* H), Function.Injective ι :=
   (h G hP hWP.fg).mp hWP
+
 /-- **The Boone--Higman Conjecture** (W. W. Boone and G. Higman, *J. Austral. Math. Soc.* 18
 (1974), 41--53; see also J. Belk, C. Bleak, F. Matucci, and M. C. B. Zaremsky (2023)): a finitely
 generated group has solvable word problem iff it embeds into a finitely presented simple group. -/
 def BooneHigmanConjecture : Prop := BooneHigmanConjectureFor.{u} (fun _ _ ↦ True)
+
 theorem booneHigmanConjecture_def :
     BooneHigmanConjecture.{u} = BooneHigmanConjectureFor.{u} (fun _ _ ↦ True) := (rfl)
+
 @[simp, grind =] theorem booneHigmanConjecture_iff :
     BooneHigmanConjecture.{u} ↔ ∀ (G : Type u) [Group G], Group.FG G →
       (Group.HasSolvableWordProblem G ↔ ∃ (H : Type u) (_ : Group H)
         (_ : Group.IsFinitelyPresented H) (_ : IsSimpleGroup H) (ι : G →* H),
         Function.Injective ι) := ⟨fun h G _ hFG ↦ h G trivial hFG, fun h G _ _ hFG ↦ h G hFG⟩
+
 /-- `Group.BooneHigmanConjecture` is equivalent to its forward implication alone. -/
 theorem booneHigmanConjecture_iff_imp :
     BooneHigmanConjecture.{u} ↔ ∀ (G : Type u) [Group G], Group.FG G → HasSolvableWordProblem G →
@@ -675,14 +733,17 @@ theorem booneHigmanConjecture_iff_imp :
         (ι : G →* H), Function.Injective ι := by
   rw [booneHigmanConjecture_def, booneHigmanConjectureFor_iff_imp]
   exact ⟨fun h G _ hFG hWP ↦ h G trivial hFG hWP, fun h G _ _ hFG hWP ↦ h G hFG hWP⟩
+
 /-- `Group.BooneHigmanConjecture` implies `Group.BooneHigmanConjectureFor P` for every `P`. -/
 theorem BooneHigmanConjecture.booneHigmanConjectureFor (h : BooneHigmanConjecture.{u})
     (P : ∀ G : Type u, [Group G] → Prop) : BooneHigmanConjectureFor P := h.mono fun _ _ _ ↦ trivial
+
 /-- Conditional forward elimination of `Group.BooneHigmanConjecture`. -/
 theorem BooneHigmanConjecture.exists_fp_simple_embedding (h : BooneHigmanConjecture.{u})
     {G : Type u} [Group G] (hWP : HasSolvableWordProblem G) : ∃ (H : Type u) (_ : Group H)
       (_ : Group.IsFinitelyPresented H) (_ : IsSimpleGroup H) (ι : G →* H), Function.Injective ι :=
   (h.booneHigmanConjectureFor (fun _ _ ↦ True)).exists_fp_simple_embedding trivial hWP
+
 private lemma booneHigmanConjecture_transfer (ha : BooneHigmanConjecture.{u}) :
     BooneHigmanConjecture.{v} := by
   refine booneHigmanConjecture_iff_imp.mpr fun G _ _ hWP ↦ ?_
@@ -706,6 +767,7 @@ private lemma booneHigmanConjecture_transfer (ha : BooneHigmanConjecture.{u}) :
   exact ⟨Hᵥ, inferInstance, inferInstance, inferInstance,
     eHᵥ.toMonoidHom.comp (ιᵤ.comp eGᵤ.toMonoidHom),
     eHᵥ.injective.comp (hιᵤ.comp eGᵤ.injective)⟩
+
 /-- Universe invariance of `Group.BooneHigmanConjecture`: the conjecture holds in `Type u` iff it
 holds in `Type v`. -/
 theorem booneHigmanConjecture_iff_univ : BooneHigmanConjecture.{u} ↔ BooneHigmanConjecture.{v} :=
@@ -717,11 +779,13 @@ theorem booneHigmanConjecture_iff_univ : BooneHigmanConjecture.{u} ↔ BooneHigm
 theorem hasSolvableWordProblem_multiplicative_int : HasSolvableWordProblem (Multiplicative ℤ) :=
   (FreeGroup.mulEquivIntOfUnique (α := Fin 1)).hasSolvableWordProblem_iff.mp
     hasSolvableWordProblem_of_isComputableGroup
+
 /-- The infinite cyclic group `Multiplicative ℤ` has solvable conjugacy problem. -/
 theorem hasSolvableConjugacyProblem_multiplicative_int :
     HasSolvableConjugacyProblem (Multiplicative ℤ) :=
   hasSolvableConjugacyProblem_iff_hasSolvableWordProblem.mpr
     hasSolvableWordProblem_multiplicative_int
+
 /-- Joint non-vacuity witness: `Multiplicative ℤ` is nontrivial and infinite, and has both solvable
 word problem and solvable conjugacy problem. -/
 theorem nontrivial_and_hasSolvableConjugacyProblem_multiplicative_int :
@@ -764,6 +828,7 @@ theorem not_hasSolvableWordProblem_freeGroup_nat : ¬ HasSolvableWordProblem (Fr
   have h1 : projM (FreeGroup.of M) = 1 := hw ▸ DFunLike.congr_fun hcomp_one w
   have h2 : projM (FreeGroup.of M) = Multiplicative.ofAdd (1 : ℤ) := by simp [projM]
   exact absurd (Multiplicative.ofAdd.injective (h2.symm.trans h1)) one_ne_zero
+
 /-- Negative benchmark for `Group.IsFrattiniEmbedding`: there exists an injective homomorphism
 `f : G →* H` on a nontrivial group `G` that is not a Frattini embedding (`⟨(0 1 2)⟩ ↪ S_3`). -/
 theorem exists_injective_not_isFrattiniEmbedding :

@@ -63,11 +63,14 @@ private lemma intervalIntegral_sum {ι : Type*} (s : Finset ι) {f : ι → ℝ 
 
 private def dyadicIco (D p : ℕ) : Set ℝ :=
   Set.Ico ((p : ℝ) / (2 : ℝ) ^ D) (((p + 1 : ℕ) : ℝ) / (2 : ℝ) ^ D)
+
 private lemma measurableSet_dyadicIco (D p : ℕ) : MeasurableSet (dyadicIco D p) := measurableSet_Ico
+
 private lemma dyadicIco_subset_Ico {D p : ℕ} (hp : p < 2 ^ D) :
     dyadicIco D p ⊆ Set.Ico (0 : ℝ) 1 := fun _ hx ↦
   ⟨le_trans (by positivity) hx.1,
     lt_of_lt_of_le hx.2 ((div_le_one (by positivity)).mpr (by exact_mod_cast hp))⟩
+
 private lemma dyadicIco_disjoint {D p₁ p₂ : ℕ} (hne : p₁ ≠ p₂) :
     Disjoint (dyadicIco D p₁) (dyadicIco D p₂) := by
   rw [Set.disjoint_left]; intro x hx1 hx2
@@ -77,9 +80,11 @@ private lemma dyadicIco_disjoint {D p₁ p₂ : ℕ} (hne : p₁ ≠ p₂) :
   · exact absurd rfl hne
   · have : ((p₂ + 1 : ℕ) : ℝ) / (2 : ℝ) ^ D ≤ (p₁ : ℝ) / (2 : ℝ) ^ D := by gcongr; omega
     linarith [hx2.2, hx1.1]
+
 private lemma volume_dyadicIco (D p : ℕ) :
     volume (dyadicIco D p) = ENNReal.ofReal ((1 : ℝ) / (2 : ℝ) ^ D) := by
   rw [dyadicIco, Real.volume_Ico]; congr 1; push_cast; ring
+
 private lemma mem_dyadicIco_floor {D : ℕ} {x : ℝ} (hx : x ∈ Set.Ico (0 : ℝ) 1) :
     Nat.floor (x * (2 : ℝ) ^ D) < 2 ^ D ∧ x ∈ dyadicIco D (Nat.floor (x * (2 : ℝ) ^ D)) := by
   refine ⟨(Nat.floor_lt (mul_nonneg hx.1 (by positivity))).mpr ?_,
@@ -87,6 +92,7 @@ private lemma mem_dyadicIco_floor {D : ℕ} {x : ℝ} (hx : x ∈ Set.Ico (0 : �
     (lt_div_iff₀ (by positivity)).mpr (by push_cast; exact Nat.lt_floor_add_one _)⟩
   calc x * (2 : ℝ) ^ D < 1 * (2 : ℝ) ^ D := by gcongr; exact hx.2
     _ = ((2 ^ D : ℕ) : ℝ) := by push_cast; ring
+
 private lemma notMem_Ico_sub_of_notMem_dyadicIco {Q p : ℕ} {x : ℝ} (hx : x ∉ dyadicIco Q p) :
     (2 : ℝ) ^ Q * x - (p : ℝ) ∉ Set.Ico (0 : ℝ) 1 := fun hm ↦ hx
   ⟨(div_le_iff₀ (by positivity)).mpr (by linarith [hm.1]),
@@ -546,6 +552,7 @@ private noncomputable def buildDyadicOscBlock (e : ℕ) : DyadicOscBlock e := by
 /-! ### 2. Multi-Scale Dyadic Assembly and Almost-Everywhere Divergence -/
 
 private abbrev stageK (n : ℕ) : ℕ := 2 ^ (2 ^ (2 * n) + 5)
+
 private abbrev stageR (n : ℕ) : ℕ := 2 ^ (2 * n) + 6
 
 private def cumP : ℕ → ℕ
@@ -1246,6 +1253,7 @@ theorem exists_orthonormal_unbounded_l2_series :
 
 private def householderReflect {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (u z : E) : E := z - (2 * ⟪u, z⟫ / ‖u‖ ^ 2) • u
+
 private lemma inner_householderReflect {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (u y z : E) : ⟪householderReflect u y, householderReflect u z⟫ = ⟪y, z⟫ := by
   by_cases hu : u = 0
@@ -1255,6 +1263,7 @@ private lemma inner_householderReflect {E : Type*} [NormedAddCommGroup E] [Inner
       inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right,
       real_inner_comm u y, real_inner_self_eq_norm_sq]
     simp only [conj_trivial]; field_simp [hun]; ring
+
 private lemma householderReflect_sub_apply {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {w e₀ : E} (hw : ‖w‖ = 1) (he₀ : ‖e₀‖ = 1) :
     householderReflect (w - e₀) w = e₀ := by
@@ -1269,6 +1278,7 @@ private lemma householderReflect_sub_apply {E : Type*} [NormedAddCommGroup E]
     have h1 : 1 - ⟪w, e₀⟫ ≠ 0 := fun h ↦ hun (by rw [hnorm_sq, h, mul_zero])
     have hcoeff : 2 * ⟪w - e₀, w⟫ / ‖w - e₀‖ ^ 2 = 1 := by rw [hinner_w, hnorm_sq]; field_simp [h1]
     simp [householderReflect, hcoeff]
+
 private lemma bessel_Icc_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {eLp : ℕ → E} {N : ℕ}
     (horth : ∀ j ∈ Finset.Icc 1 N, ∀ k ∈ Finset.Icc 1 N, ⟪eLp j, eLp k⟫ = if j = k then 1 else 0)
@@ -1400,6 +1410,7 @@ theorem exists_orthonormal_limsup_fourierPartialSum_eq_top
   have hdiv_le : |∑ k ∈ Finset.Icc 1 N, α k * ψ k x - (∑ k ∈ Finset.Icc 1 N, α k * c k) * uFun x| ≤
       (|M| + 1) / ‖fLp‖ := by rw [le_div_iff₀ hfnorm_pos, mul_comm]; linarith [le_abs_self M]
   linarith
+
 /-- `EReal` `Filter.limsup` formulation of Banach's almost-everywhere divergence theorem for
 general orthonormal systems on `(0, 1]`. -/
 theorem exists_orthonormal_ereal_limsup_fourierPartialSum_eq_top

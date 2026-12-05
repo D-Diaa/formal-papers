@@ -1000,6 +1000,7 @@ end Equivalence
 section Witnesses
 
 private def e₀Rat : Fin 3 → ℚ := Pi.single (0 : Fin 3) (1 : ℚ)
+
 private def e₁Rat : Fin 3 → ℚ := Pi.single (1 : Fin 3) (1 : ℚ)
 
 /-- On `Fin 3 → ℚ`, `dualBracket witnessComulRat` satisfies `[e₀*, e₀*]_{A*} = e₀*`. -/

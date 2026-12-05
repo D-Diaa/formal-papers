@@ -59,26 +59,33 @@ variable {V BEdge Ray : Type*} {G : MetricGraph V BEdge Ray}
 def Walk.InEdgeSet (T : Finset BEdge) : ∀ {u v : V}, G.Walk u v → Prop
   | _, _, .nil _ => True
   | _, _, .consFwd e _ _ p | _, _, .consBwd e _ _ p => e ∈ T ∧ p.InEdgeSet T
+
 lemma Walk.inEdgeSet_def (T : Finset BEdge) {u v : V} (p : G.Walk u v) :
     p.InEdgeSet T = match p with
       | .nil _ => True | .consFwd e _ _ q | .consBwd e _ _ q => e ∈ T ∧ q.InEdgeSet T := by
   cases p <;> rfl
+
 @[simp] lemma Walk.inEdgeSet_nil (T : Finset BEdge) (u : V) :
     (Walk.nil (G := G) u).InEdgeSet T := trivial
+
 @[simp, grind =] lemma Walk.inEdgeSet_consFwd (T : Finset BEdge) {u v w : V} (e : BEdge)
     (hs : G.src e = u) (ht : G.tgt e = v) (p : G.Walk v w) :
     (Walk.consFwd e hs ht p).InEdgeSet T ↔ e ∈ T ∧ p.InEdgeSet T := Iff.rfl
+
 @[simp, grind =] lemma Walk.inEdgeSet_consBwd (T : Finset BEdge) {u v w : V} (e : BEdge)
     (ht : G.tgt e = u) (hs : G.src e = v) (p : G.Walk v w) :
     (Walk.consBwd e ht hs p).InEdgeSet T ↔ e ∈ T ∧ p.InEdgeSet T := Iff.rfl
+
 lemma Walk.InEdgeSet.mono {T₁ T₂ : Finset BEdge} (hsub : T₁ ⊆ T₂) {u v : V} {p : G.Walk u v}
     (hp : p.InEdgeSet T₁) : p.InEdgeSet T₂ := by
   induction p with
   | nil _ => trivial | consFwd _ _ _ _ ih | consBwd _ _ _ _ ih => exact ⟨hsub hp.1, ih hp.2⟩
+
 @[simp, grind =] lemma Walk.inEdgeSet_append (T : Finset BEdge) {u v w : V}
     (p : G.Walk u v) (q : G.Walk v w) :
     (p.append q).InEdgeSet T ↔ p.InEdgeSet T ∧ q.InEdgeSet T := by
   induction p with | nil _ => simp | consFwd _ _ _ _ ih | consBwd _ _ _ _ ih => simp [ih, and_assoc]
+
 @[simp, grind =] lemma Walk.inEdgeSet_reverse (T : Finset BEdge) {u v : V} (p : G.Walk u v) :
     p.reverse.InEdgeSet T ↔ p.InEdgeSet T := by
   induction p with | nil _ => simp | consFwd _ _ _ _ ih | consBwd _ _ _ _ ih => simp [ih, and_comm]
@@ -115,6 +122,7 @@ theorem sum_vertexDegree_eq [Fintype V] [Fintype BEdge] [Fintype Ray]
 /-- Combinatorial first Betti number $\beta_1(G) := |E_{\mathrm{b}}| + 1 - |V| \in \mathbb{N}$. -/
 def bettiNumber [Fintype V] [Fintype BEdge] (_ : MetricGraph V BEdge Ray) : ℕ :=
   Fintype.card BEdge + 1 - Fintype.card V
+
 lemma bettiNumber_def [Fintype V] [Fintype BEdge] (G : MetricGraph V BEdge Ray) :
     G.bettiNumber = Fintype.card BEdge + 1 - Fintype.card V := rfl
 
@@ -287,16 +295,21 @@ variable [Fintype V]
 joined by a `T`-walk, and $|T| + 1 = |V|$. -/
 def IsSpanningTree (G : MetricGraph V BEdge Ray) (T : Finset BEdge) : Prop :=
   G.IsConnected ∧ (∀ u v : V, ∃ p : G.Walk u v, p.InEdgeSet T) ∧ T.card + 1 = Fintype.card V
+
 lemma isSpanningTree_def (G : MetricGraph V BEdge Ray) (T : Finset BEdge) :
     G.IsSpanningTree T = (G.IsConnected ∧ (∀ u v : V, ∃ p : G.Walk u v, p.InEdgeSet T) ∧
       T.card + 1 = Fintype.card V) := rfl
+
 @[grind =] lemma isSpanningTree_iff (G : MetricGraph V BEdge Ray) (T : Finset BEdge) :
     G.IsSpanningTree T ↔ G.IsConnected ∧ (∀ u v : V, ∃ p : G.Walk u v, p.InEdgeSet T) ∧
       T.card + 1 = Fintype.card V := Iff.rfl
+
 lemma IsSpanningTree.isConnected {G : MetricGraph V BEdge Ray} {T : Finset BEdge}
     (hT : G.IsSpanningTree T) : G.IsConnected := hT.1
+
 lemma IsSpanningTree.exists_walk {G : MetricGraph V BEdge Ray} {T : Finset BEdge}
     (hT : G.IsSpanningTree T) (u v : V) : ∃ p : G.Walk u v, p.InEdgeSet T := hT.2.1 u v
+
 lemma IsSpanningTree.card_add_one {G : MetricGraph V BEdge Ray} {T : Finset BEdge}
     (hT : G.IsSpanningTree T) : T.card + 1 = Fintype.card V := hT.2.2
 
@@ -421,6 +434,7 @@ noncomputable def fundamentalCycle (T : Finset BEdge) (hT : G.IsSpanningTree T) 
     G.cycleSpace :=
   let p := Classical.choose (hT.exists_walk (G.tgt e) (G.src e))
   ⟨(Walk.consFwd e rfl rfl p).toChain, (Walk.consFwd e rfl rfl p).toChain_mem_cycleSpace⟩
+
 lemma fundamentalCycle_def (T : Finset BEdge) (hT : G.IsSpanningTree T) (e : BEdge) :
     (G.fundamentalCycle T hT e).1 =
       (Classical.choose (hT.exists_walk (G.tgt e) (G.src e))).toChain + singleChain e := rfl
@@ -545,12 +559,15 @@ theorem linearIndependent_fundamentalCycle {T : Finset BEdge} (hT : G.IsSpanning
 noncomputable def fundamentalCycleBasis {T : Finset BEdge} (hT : G.IsSpanningTree T) :
     Module.Basis {e : BEdge // e ∉ T} (ZMod 2) G.cycleSpace :=
   Module.Basis.mk (G.linearIndependent_fundamentalCycle hT) (G.span_fundamentalCycle_eq_top hT).ge
+
 lemma fundamentalCycleBasis_def {T : Finset BEdge} (hT : G.IsSpanningTree T) :
     G.fundamentalCycleBasis hT = Module.Basis.mk (G.linearIndependent_fundamentalCycle hT)
       (G.span_fundamentalCycle_eq_top hT).ge := rfl
+
 @[simp, grind =] lemma fundamentalCycleBasis_apply {T : Finset BEdge} (hT : G.IsSpanningTree T)
     (e : {e : BEdge // e ∉ T}) :
     G.fundamentalCycleBasis hT e = G.fundamentalCycle T hT e.1 := by simp [fundamentalCycleBasis]
+
 @[simp, grind =] lemma fundamentalCycleBasis_repr_apply {T : Finset BEdge}
     (hT : G.IsSpanningTree T) (z : G.cycleSpace) (e : {e : BEdge // e ∉ T}) :
     (G.fundamentalCycleBasis hT).repr z e = z.1 e.1 := by
@@ -570,11 +587,14 @@ variable [Fintype BEdge] (G : MetricGraph V BEdge Ray)
 /-- Lengths of basis cycles indexed by `i : ι` for an $\mathbb{F}_2$-basis `b` of `G.cycleSpace`. -/
 noncomputable def basisLengths {ι : Type*} (b : Module.Basis ι (ZMod 2) G.cycleSpace) (i : ι) : ℝ :=
   G.chainLength (b i).1
+
 lemma basisLengths_def {ι : Type*} (b : Module.Basis ι (ZMod 2) G.cycleSpace) (i : ι) :
     G.basisLengths b i = G.chainLength (b i).1 := rfl
+
 /-- Every cycle in a basis of `G.cycleSpace` has strictly positive length. -/
 theorem basisLengths_pos {ι : Type*} (b : Module.Basis ι (ZMod 2) G.cycleSpace) (i : ι) :
     0 < G.basisLengths b i := G.chainLength_pos_of_ne_zero fun h ↦ b.ne_zero i (Subtype.ext h)
+
 lemma basisLengths_nonneg {ι : Type*} (b : Module.Basis ι (ZMod 2) G.cycleSpace) (i : ι) :
     0 ≤ G.basisLengths b i := (G.basisLengths_pos b i).le
 
@@ -586,19 +606,23 @@ def IsShortestLoopSystem
     ∀ (b' : Module.Basis (Fin (Module.finrank (ZMod 2) G.cycleSpace)) (ZMod 2) G.cycleSpace),
       Monotone (G.basisLengths b') →
       ∀ i : Fin (Module.finrank (ZMod 2) G.cycleSpace), G.basisLengths b i ≤ G.basisLengths b' i
+
 lemma isShortestLoopSystem_def
     (b : Module.Basis (Fin (Module.finrank (ZMod 2) G.cycleSpace)) (ZMod 2) G.cycleSpace) :
     G.IsShortestLoopSystem b = (Monotone (G.basisLengths b) ∧
       ∀ (b' : Module.Basis (Fin (Module.finrank (ZMod 2) G.cycleSpace)) (ZMod 2) G.cycleSpace),
         Monotone (G.basisLengths b') → ∀ i, G.basisLengths b i ≤ G.basisLengths b' i) := rfl
+
 @[grind =] lemma isShortestLoopSystem_iff
     (b : Module.Basis (Fin (Module.finrank (ZMod 2) G.cycleSpace)) (ZMod 2) G.cycleSpace) :
     G.IsShortestLoopSystem b ↔ Monotone (G.basisLengths b) ∧
       ∀ (b' : Module.Basis (Fin (Module.finrank (ZMod 2) G.cycleSpace)) (ZMod 2) G.cycleSpace),
         Monotone (G.basisLengths b') → ∀ i, G.basisLengths b i ≤ G.basisLengths b' i := Iff.rfl
+
 lemma IsShortestLoopSystem.monotone {G : MetricGraph V BEdge Ray}
     {b : Module.Basis (Fin (Module.finrank (ZMod 2) G.cycleSpace)) (ZMod 2) G.cycleSpace}
     (hb : G.IsShortestLoopSystem b) : Monotone (G.basisLengths b) := hb.1
+
 lemma IsShortestLoopSystem.le_of_monotone {G : MetricGraph V BEdge Ray}
     {b b' : Module.Basis (Fin (Module.finrank (ZMod 2) G.cycleSpace)) (ZMod 2) G.cycleSpace}
     (hb : G.IsShortestLoopSystem b) (hb' : Monotone (G.basisLengths b'))
@@ -876,8 +900,10 @@ variable [Fintype BEdge] (G : MetricGraph V BEdge Ray)
 noncomputable def shortestLoopBasis :
     Module.Basis (Fin (Module.finrank (ZMod 2) G.cycleSpace)) (ZMod 2) G.cycleSpace :=
   Classical.choose G.exists_isShortestLoopSystem
+
 lemma shortestLoopBasis_def :
     G.shortestLoopBasis = Classical.choose G.exists_isShortestLoopSystem := rfl
+
 /-- `G.shortestLoopBasis` satisfies `G.IsShortestLoopSystem`. -/
 theorem shortestLoopBasis_spec : G.IsShortestLoopSystem G.shortestLoopBasis :=
   Classical.choose_spec G.exists_isShortestLoopSystem
@@ -885,7 +911,9 @@ theorem shortestLoopBasis_spec : G.IsShortestLoopSystem G.shortestLoopBasis :=
 /-- Canonical sorted shortest loop lengths $\Lambda_0(G) \le \dots \le \Lambda_{\beta_1 - 1}(G)$. -/
 noncomputable def shortestLoopLengths : Fin (Module.finrank (ZMod 2) G.cycleSpace) → ℝ :=
   G.basisLengths G.shortestLoopBasis
+
 lemma shortestLoopLengths_def : G.shortestLoopLengths = G.basisLengths G.shortestLoopBasis := rfl
+
 /-- Any shortest loop system of `G` has the same sorted lengths as `G.shortestLoopLengths`. -/
 theorem shortestLoopLengths_eq_of_isShortestLoopSystem {G : MetricGraph V BEdge Ray}
     {b : Module.Basis (Fin (Module.finrank (ZMod 2) G.cycleSpace)) (ZMod 2) G.cycleSpace}
@@ -893,9 +921,11 @@ theorem shortestLoopLengths_eq_of_isShortestLoopSystem {G : MetricGraph V BEdge 
   ext i
   exact le_antisymm (G.shortestLoopBasis_spec.le_of_monotone hb.monotone i)
     (hb.le_of_monotone G.shortestLoopBasis_spec.monotone i)
+
 /-- The canonical shortest loop lengths are non-decreasing. -/
 theorem monotone_shortestLoopLengths : Monotone G.shortestLoopLengths :=
   G.shortestLoopBasis_spec.monotone
+
 /-- Every canonical shortest loop length is strictly positive. -/
 theorem shortestLoopLengths_pos (i : Fin (Module.finrank (ZMod 2) G.cycleSpace)) :
     0 < G.shortestLoopLengths i := G.basisLengths_pos G.shortestLoopBasis i
@@ -903,11 +933,14 @@ theorem shortestLoopLengths_pos (i : Fin (Module.finrank (ZMod 2) G.cycleSpace))
 /-- Canonical half-shortest-loop lengths $s_i(G) := \Lambda_i(G) / 2 > 0$. -/
 noncomputable def halfShortestLoopLengths (i : Fin (Module.finrank (ZMod 2) G.cycleSpace)) : ℝ :=
   G.shortestLoopLengths i / 2
+
 lemma halfShortestLoopLengths_def (i : Fin (Module.finrank (ZMod 2) G.cycleSpace)) :
     G.halfShortestLoopLengths i = G.shortestLoopLengths i / 2 := rfl
+
 /-- The half-shortest-loop lengths are non-decreasing. -/
 theorem monotone_halfShortestLoopLengths : Monotone G.halfShortestLoopLengths :=
   fun _ _ hij ↦ div_le_div_of_nonneg_right (G.monotone_shortestLoopLengths hij) (by norm_num)
+
 /-- Every half-shortest-loop length is strictly positive. -/
 theorem halfShortestLoopLengths_pos (i : Fin (Module.finrank (ZMod 2) G.cycleSpace)) :
     0 < G.halfShortestLoopLengths i := half_pos (G.shortestLoopLengths_pos i)
@@ -1084,17 +1117,21 @@ end ShortestLoopSystems
 
 section CycleBasisWitnesses
 private def thetaEdgeLen : Fin 3 → ℝ := ![1, 2, 3]
+
 private def thetaGraph : MetricGraph Bool (Fin 3) Empty :=
   ofEdgeLen (fun _ ↦ false) (fun _ ↦ true) thetaEdgeLen
     (fun e ↦ by fin_cases e <;> simp [thetaEdgeLen]) Empty.elim
+
 private lemma thetaGraph_isConnected : thetaGraph.IsConnected := by
   refine ⟨⟨false⟩, fun u v ↦ ?_⟩; cases u <;> cases v
   · exact ⟨.nil false⟩
   · exact ⟨.consFwd 0 rfl rfl (.nil true)⟩
   · exact ⟨.consBwd 0 rfl rfl (.nil false)⟩
   · exact ⟨.nil true⟩
+
 private lemma thetaGraph_finrank : Module.finrank (ZMod 2) thetaGraph.cycleSpace = 2 := by
   rw [thetaGraph.finrank_cycleSpace_eq_bettiNumber thetaGraph_isConnected, bettiNumber_def]; decide
+
 private lemma thetaGraph_mem_cycleSpace_iff (c : Fin 3 → ZMod 2) :
     c ∈ thetaGraph.cycleSpace ↔ c 0 + c 1 + c 2 = 0 := by
   rw [thetaGraph.mem_cycleSpace_iff]; refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -1103,22 +1140,30 @@ private lemma thetaGraph_mem_cycleSpace_iff (c : Fin 3 → ZMod 2) :
     simpa [thetaGraph, Fin.sum_univ_three, add_assoc] using h0
   · ext v; rw [thetaGraph.edgeBoundary_apply c v]
     cases v <;> simpa [thetaGraph, Fin.sum_univ_three, add_assoc] using h
+
 private def thetaC01 : thetaGraph.cycleSpace :=
   ⟨![1, 1, 0], (thetaGraph_mem_cycleSpace_iff _).mpr (by decide)⟩
+
 private def thetaC02 : thetaGraph.cycleSpace :=
   ⟨![1, 0, 1], (thetaGraph_mem_cycleSpace_iff _).mpr (by decide)⟩
+
 private def thetaC12 : thetaGraph.cycleSpace :=
   ⟨![0, 1, 1], (thetaGraph_mem_cycleSpace_iff _).mpr (by decide)⟩
+
 private lemma theta_len (c : Fin 3 → ZMod 2) (i j : Fin 3) (hne : i ≠ j)
     (hs : Finset.univ.filter (fun e : Fin 3 ↦ c e ≠ 0) = {i, j}) :
     thetaGraph.chainLength c = thetaEdgeLen i + thetaEdgeLen j := by
   rw [thetaGraph.chainLength_def, chainSupport_def, hs, Finset.sum_pair hne]; rfl
+
 private lemma thetaC01_len : thetaGraph.chainLength thetaC01.1 = 3 := by
   rw [theta_len _ 0 1 (by decide) (by decide)]; simp [thetaEdgeLen]; norm_num
+
 private lemma thetaC02_len : thetaGraph.chainLength thetaC02.1 = 4 := by
   rw [theta_len _ 0 2 (by decide) (by decide)]; simp [thetaEdgeLen]; norm_num
+
 private lemma thetaC12_len : thetaGraph.chainLength thetaC12.1 = 5 := by
   rw [theta_len _ 1 2 (by decide) (by decide)]; simp [thetaEdgeLen]; norm_num
+
 private lemma theta_cases (z : thetaGraph.cycleSpace) :
     z = 0 ∨ z = thetaC01 ∨ z = thetaC02 ∨ z = thetaC12 := by
   have hz := (thetaGraph_mem_cycleSpace_iff z.1).mp z.2
@@ -1133,10 +1178,12 @@ private lemma theta_cases (z : thetaGraph.cycleSpace) :
   · exact Or.inr (Or.inr (Or.inl (by ext i; fin_cases i <;> simp [thetaC02, h0, h1, h2])))
   · exact Or.inr (Or.inl (by ext i; fin_cases i <;> simp [thetaC01, h0, h1, h2]))
   · rw [h0, h1, h2] at hz; exact absurd hz (by decide)
+
 private lemma fin_theta_cases (i : Fin (Module.finrank (ZMod 2) thetaGraph.cycleSpace)) :
     i = Fin.cast thetaGraph_finrank.symm 0 ∨ i = Fin.cast thetaGraph_finrank.symm 1 := by
   have hi : i.val < 2 := lt_of_lt_of_eq i.2 thetaGraph_finrank
   exact (by omega : i.val = 0 ∨ i.val = 1).imp Fin.ext Fin.ext
+
 private lemma theta_li_pair {c₁ c₂ : thetaGraph.cycleSpace} {e₁ e₂ : Fin 3}
     (h11 : c₁.1 e₁ = 1) (h21 : c₂.1 e₁ = 0) (h12 : c₁.1 e₂ = 0) (h22 : c₂.1 e₂ = 1) :
     LinearIndependent (ZMod 2) ![c₁, c₂] := by
@@ -1147,6 +1194,7 @@ private lemma theta_li_pair {c₁ c₂ : thetaGraph.cycleSpace} {e₁ e₂ : Fin
     Submodule.coe_smul, ZeroMemClass.coe_zero, Pi.add_apply, Pi.smul_apply, Pi.zero_apply,
     smul_eq_mul, h11, h21, h12, h22, mul_one, mul_zero, add_zero, zero_add] at ha hb
   intro i; fin_cases i <;> assumption
+
 private noncomputable def mkThetaBasis (c₁ c₂ : thetaGraph.cycleSpace)
     (hli : LinearIndependent (ZMod 2) ![c₁, c₂]) :
     Module.Basis (Fin (Module.finrank (ZMod 2) thetaGraph.cycleSpace))
@@ -1154,6 +1202,7 @@ private noncomputable def mkThetaBasis (c₁ c₂ : thetaGraph.cycleSpace)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   (basisOfLinearIndependentOfCardEqFinrank' ![c₁, c₂] hli
     (by rw [Fintype.card_fin, thetaGraph_finrank])).reindex (finCongr thetaGraph_finrank.symm)
+
 private lemma mkThetaBasis_apply (c₁ c₂ : thetaGraph.cycleSpace)
     (hli : LinearIndependent (ZMod 2) ![c₁, c₂]) (i : Fin 2) :
     mkThetaBasis c₁ c₂ hli (Fin.cast thetaGraph_finrank.symm i) = ![c₁, c₂] i := by
@@ -1161,6 +1210,7 @@ private lemma mkThetaBasis_apply (c₁ c₂ : thetaGraph.cycleSpace)
   rw [mkThetaBasis, Module.Basis.reindex_apply]
   exact congrFun (coe_basisOfLinearIndependentOfCardEqFinrank' ![c₁, c₂] hli
     (by rw [Fintype.card_fin, thetaGraph_finrank])) i
+
 private lemma thetaBasis_monotone {b : Module.Basis (Fin (Module.finrank (ZMod 2)
     thetaGraph.cycleSpace)) (ZMod 2) thetaGraph.cycleSpace}
     (hle : thetaGraph.basisLengths b (Fin.cast thetaGraph_finrank.symm 0) ≤

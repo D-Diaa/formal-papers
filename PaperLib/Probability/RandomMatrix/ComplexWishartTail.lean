@@ -51,6 +51,7 @@ open scoped BigOperators ComplexOrder ENNReal Matrix MatrixOrder NNReal Probabil
 namespace ProbabilityTheory
 
 private abbrev CMat (n : ℕ) := Matrix (Fin n) (Fin n) ℂ
+
 private abbrev Herm (n : ℕ) := selfAdjoint.submodule ℝ (CMat n)
 
 /-! ### 1. Stereographic complex fiber integral and Householder pullback -/

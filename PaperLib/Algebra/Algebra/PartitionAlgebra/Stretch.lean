@@ -181,7 +181,9 @@ def empty (Y : Type*) : SetComposition Y where
   pairwise_disjoint := by simp
 
 @[simp] theorem empty_parts (Y : Type*) : (empty Y).parts = [] := by rfl
+
 @[simp] theorem empty_length (Y : Type*) : (empty Y).length = 0 := by rfl
+
 @[simp] theorem empty_support (Y : Type*) : (empty Y).support = ∅ := by
   ext; simp [mem_support_iff]
 

@@ -67,9 +67,11 @@ variable {V W C : Type*}
 a common neighbor receive distinct colors. -/
 def IsDistanceTwoColoring (G : SimpleGraph V) (c : V → C) : Prop :=
   G.IsProperColoring c ∧ ∀ ⦃u v w : V⦄, u ≠ w → G.Adj u v → G.Adj v w → c u ≠ c w
+
 theorem isDistanceTwoColoring_def (G : SimpleGraph V) (c : V → C) :
     G.IsDistanceTwoColoring c =
       (G.IsProperColoring c ∧ ∀ ⦃u v w : V⦄, u ≠ w → G.Adj u v → G.Adj v w → c u ≠ c w) := rfl
+
 @[simp, grind =] theorem isDistanceTwoColoring_iff {G : SimpleGraph V} {c : V → C} :
     G.IsDistanceTwoColoring c ↔
       G.IsProperColoring c ∧ ∀ ⦃u v w : V⦄, u ≠ w → G.Adj u v → G.Adj v w → c u ≠ c w := Iff.rfl
@@ -77,6 +79,7 @@ theorem isDistanceTwoColoring_def (G : SimpleGraph V) (c : V → C) :
 /-- Every distance-$2$ coloring is a proper coloring. -/
 theorem IsDistanceTwoColoring.isProperColoring {G : SimpleGraph V} {c : V → C}
     (hc : G.IsDistanceTwoColoring c) : G.IsProperColoring c := hc.1
+
 /-- Distinct vertices with a common neighbor receive distinct colors under a distance-$2$
 coloring. -/
 theorem IsDistanceTwoColoring.ne_of_adj_adj {G : SimpleGraph V} {c : V → C}
@@ -89,11 +92,13 @@ def IsStarColoring (G : SimpleGraph V) (c : V → C) : Prop :=
   G.IsProperColoring c ∧
     ∀ ⦃u v w x : V⦄, u ≠ w → v ≠ x → G.Adj u v → G.Adj v w → G.Adj w x →
       ¬ (c u = c w ∧ c v = c x)
+
 theorem isStarColoring_def (G : SimpleGraph V) (c : V → C) :
     G.IsStarColoring c =
       (G.IsProperColoring c ∧
         ∀ ⦃u v w x : V⦄, u ≠ w → v ≠ x → G.Adj u v → G.Adj v w → G.Adj w x →
           ¬ (c u = c w ∧ c v = c x)) := rfl
+
 @[simp, grind =] theorem isStarColoring_iff {G : SimpleGraph V} {c : V → C} :
     G.IsStarColoring c ↔
       G.IsProperColoring c ∧
@@ -103,6 +108,7 @@ theorem isStarColoring_def (G : SimpleGraph V) (c : V → C) :
 /-- Every star coloring is a proper coloring. -/
 theorem IsStarColoring.isProperColoring {G : SimpleGraph V} {c : V → C}
     (hc : G.IsStarColoring c) : G.IsProperColoring c := hc.1
+
 /-- A star coloring forbids alternating two-colorings along any $3$-edge walk with distinct
 alternate vertices. -/
 theorem IsStarColoring.not_and_eq_of_path4 {G : SimpleGraph V} {c : V → C}
@@ -113,8 +119,10 @@ theorem IsStarColoring.not_and_eq_of_path4 {G : SimpleGraph V} {c : V → C}
 /-- A simple graph `G` is *star `n`-colorable* if it admits a star coloring with palette `Fin n`. -/
 def StarColorable (G : SimpleGraph V) (n : ℕ) : Prop :=
   ∃ c : V → Fin n, G.IsStarColoring c
+
 theorem starColorable_def (G : SimpleGraph V) (n : ℕ) :
     G.StarColorable n = ∃ c : V → Fin n, G.IsStarColoring c := rfl
+
 @[simp, grind =] theorem starColorable_iff {G : SimpleGraph V} {n : ℕ} :
     G.StarColorable n ↔ ∃ c : V → Fin n, G.IsStarColoring c := Iff.rfl
 
@@ -123,6 +131,7 @@ theorem starColorable_def (G : SimpleGraph V) (n : ℕ) :
 exists. -/
 noncomputable def starChromaticNumber (G : SimpleGraph V) : ℕ∞ :=
   ⨅ n ∈ {n : ℕ | G.StarColorable n}, (n : ℕ∞)
+
 theorem starChromaticNumber_def (G : SimpleGraph V) :
     G.starChromaticNumber = ⨅ n ∈ {n : ℕ | G.StarColorable n}, (n : ℕ∞) := rfl
 
@@ -202,10 +211,12 @@ variable {V W C : Type*}
 theorem isDistanceTwoColoring_of_injective {G : SimpleGraph V} {c : V → C}
     (hc : Function.Injective c) : G.IsDistanceTwoColoring c :=
   ⟨fun _ _ huv h ↦ huv.ne (hc h), fun _ _ _ huw _ _ h ↦ huw (hc h)⟩
+
 /-- Every distance-$2$ coloring is a star coloring. -/
 theorem IsDistanceTwoColoring.isStarColoring {G : SimpleGraph V} {c : V → C}
     (hc : G.IsDistanceTwoColoring c) : G.IsStarColoring c :=
   ⟨hc.1, fun _ _ _ _ huw _ huv hvw _ h ↦ hc.2 huw huv hvw h.1⟩
+
 /-- Every injective vertex map is a star coloring. -/
 theorem isStarColoring_of_injective {G : SimpleGraph V} {c : V → C}
     (hc : Function.Injective c) : G.IsStarColoring c :=
@@ -215,6 +226,7 @@ theorem isStarColoring_of_injective {G : SimpleGraph V} {c : V → C}
 theorem IsDistanceTwoColoring.mono {G G' : SimpleGraph V} {c : V → C}
     (hc : G.IsDistanceTwoColoring c) (hle : G' ≤ G) : G'.IsDistanceTwoColoring c :=
   ⟨hc.1.mono_graph hle, fun _ _ _ huw huv hvw ↦ hc.2 huw (hle huv) (hle hvw)⟩
+
 /-- Passing to a spanning subgraph preserves `SimpleGraph.IsStarColoring`. -/
 theorem IsStarColoring.mono {G G' : SimpleGraph V} {c : V → C}
     (hc : G.IsStarColoring c) (hle : G' ≤ G) : G'.IsStarColoring c :=
@@ -228,14 +240,17 @@ theorem StarColorable.mono_colors {G : SimpleGraph V} {m n : ℕ}
   refine ⟨Fin.castLE hmn ∘ c, fun _ _ huv h ↦ hc.1 huv (Fin.castLE_injective hmn h), ?_⟩
   rintro u v w x huw hvx huv hvw hwx ⟨h₁, h₂⟩
   exact hc.2 huw hvx huv hvw hwx ⟨Fin.castLE_injective hmn h₁, Fin.castLE_injective hmn h₂⟩
+
 /-- Passing to a spanning subgraph preserves `SimpleGraph.StarColorable`. -/
 theorem StarColorable.mono_graph {G G' : SimpleGraph V} {n : ℕ}
     (hc : G.StarColorable n) (hle : G' ≤ G) : G'.StarColorable n :=
   let ⟨c, hc⟩ := hc; ⟨c, hc.mono hle⟩
+
 /-- Every star `n`-colorable graph is properly `n`-colorable. -/
 theorem StarColorable.colorable {G : SimpleGraph V} {n : ℕ} (hc : G.StarColorable n) :
     G.Colorable n :=
   let ⟨_, hc⟩ := hc; ⟨hc.isProperColoring.toColoring⟩
+
 /-- If `G` is star `n`-colorable, then `G.starChromaticNumber ≤ n`. -/
 theorem StarColorable.starChromaticNumber_le {G : SimpleGraph V} {n : ℕ}
     (hc : G.StarColorable n) : G.starChromaticNumber ≤ n :=
@@ -245,10 +260,12 @@ theorem StarColorable.starChromaticNumber_le {G : SimpleGraph V} {n : ℕ}
 theorem starChromaticNumber_eq_top_iff {G : SimpleGraph V} :
     G.starChromaticNumber = ⊤ ↔ ¬ ∃ n, G.StarColorable n := by
   rw [starChromaticNumber_def, iInf_eq_top]; simp
+
 /-- `G.starChromaticNumber ≠ ⊤` if and only if `G` is star `n`-colorable for some `n : ℕ`. -/
 theorem starChromaticNumber_ne_top_iff {G : SimpleGraph V} :
     G.starChromaticNumber ≠ ⊤ ↔ ∃ n, G.StarColorable n := by
   rw [ne_eq, starChromaticNumber_eq_top_iff, not_not]
+
 /-- Lower-bound characterization of `SimpleGraph.starChromaticNumber`. -/
 theorem le_starChromaticNumber_iff {G : SimpleGraph V} {n : ℕ} :
     (n : ℕ∞) ≤ G.starChromaticNumber ↔ ∀ m, G.StarColorable m → n ≤ m := by
@@ -266,13 +283,16 @@ theorem starChromaticNumber_le_iff {G : SimpleGraph V} {n : ℕ} :
     rw [starChromaticNumber_def, ← ENat.natCast_sInf ⟨m, hm⟩]
   rw [heq, Nat.cast_le] at hle
   exact hmin.mono_colors hle
+
 /-- Monotonicity of `SimpleGraph.starChromaticNumber` under spanning subgraphs. -/
 theorem starChromaticNumber_mono {G G' : SimpleGraph V} (hle : G' ≤ G) :
     G'.starChromaticNumber ≤ G.starChromaticNumber :=
   biInf_mono fun _ hn ↦ hn.mono_graph hle
+
 /-- Every finite simple graph on `V` is star `Fintype.card V`-colorable. -/
 theorem starColorable_card [Fintype V] (G : SimpleGraph V) : G.StarColorable (Fintype.card V) :=
   ⟨Fintype.equivFin V, isStarColoring_of_injective (Fintype.equivFin V).injective⟩
+
 /-- The star chromatic number of a finite simple graph never exceeds `Fintype.card V`. -/
 theorem starChromaticNumber_le_card [Fintype V] (G : SimpleGraph V) :
     G.starChromaticNumber ≤ Fintype.card V :=
@@ -288,6 +308,7 @@ theorem Iso.isDistanceTwoColoring_iff {G : SimpleGraph V} {H : SimpleGraph W}
     fun hc ↦ ⟨fun _ _ huv ↦ hc.1 (e.map_adj_iff.mpr huv),
       fun _ _ _ huw huv hvw ↦ hc.2 (e.injective.ne huw)
         (e.map_adj_iff.mpr huv) (e.map_adj_iff.mpr hvw)⟩⟩
+
 /-- Graph isomorphisms preserve and reflect `SimpleGraph.IsStarColoring`. -/
 theorem Iso.isStarColoring_iff {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (c : W → C) : G.IsStarColoring (c ∘ e) ↔ H.IsStarColoring c := by
@@ -298,16 +319,19 @@ theorem Iso.isStarColoring_iff {G : SimpleGraph V} {H : SimpleGraph W}
     fun hc ↦ ⟨fun _ _ huv ↦ hc.1 (e.map_adj_iff.mpr huv),
       fun _ _ _ _ huw hvx huv hvw hwx ↦ hc.2 (e.injective.ne huw) (e.injective.ne hvx)
         (e.map_adj_iff.mpr huv) (e.map_adj_iff.mpr hvw) (e.map_adj_iff.mpr hwx)⟩⟩
+
 /-- Graph isomorphisms preserve and reflect `SimpleGraph.StarColorable`. -/
 theorem Iso.starColorable_iff {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) {n : ℕ} : G.StarColorable n ↔ H.StarColorable n := by
   refine ⟨fun ⟨c, hc⟩ ↦ ⟨c ∘ e.symm, (e.isStarColoring_iff (c ∘ e.symm)).mp ?_⟩,
     fun ⟨c, hc⟩ ↦ ⟨c ∘ e, (e.isStarColoring_iff c).mpr hc⟩⟩
   convert hc using 1; ext v; simp
+
 /-- Graph isomorphisms preserve `SimpleGraph.starChromaticNumber`. -/
 theorem Iso.starChromaticNumber_eq {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) : G.starChromaticNumber = H.starChromaticNumber := by
   simp_rw [starChromaticNumber_def, Set.mem_ofPred_eq, e.starColorable_iff]
+
 /-- The ordinary chromatic number never exceeds the star chromatic number. -/
 theorem chromaticNumber_le_starChromaticNumber (G : SimpleGraph V) :
     G.chromaticNumber ≤ G.starChromaticNumber :=
@@ -418,8 +442,10 @@ theorem starChromaticNumber_starGraph [Nontrivial V] (r : V) :
 /-- The periodic residue-modulo-`3` coloring `i ↦ i mod 3` of `pathGraph n`. -/
 def pathGraphModThreeColoring (n : ℕ) (i : Fin n) : Fin 3 :=
   ⟨i.1 % 3, Nat.mod_lt _ (by decide)⟩
+
 theorem pathGraphModThreeColoring_def (n : ℕ) (i : Fin n) :
     pathGraphModThreeColoring n i = ⟨i.1 % 3, Nat.mod_lt _ (by decide)⟩ := rfl
+
 @[simp, grind =] theorem val_pathGraphModThreeColoring (n : ℕ) (i : Fin n) :
     (pathGraphModThreeColoring n i).1 = i.1 % 3 := rfl
 
@@ -439,6 +465,7 @@ theorem isDistanceTwoColoring_pathGraph_mod_three (n : ℕ) :
 theorem isStarColoring_pathGraph_mod_three (n : ℕ) :
     (pathGraph n).IsStarColoring (pathGraphModThreeColoring n) :=
   (isDistanceTwoColoring_pathGraph_mod_three n).isStarColoring
+
 /-- Every path graph `pathGraph n` is star `3`-colorable. -/
 theorem starColorable_pathGraph_three (n : ℕ) : (pathGraph n).StarColorable 3 :=
   ⟨pathGraphModThreeColoring n, isStarColoring_pathGraph_mod_three n⟩
@@ -487,30 +514,37 @@ variable {V R : Type*}
 a non-edge of `G` vanishes. -/
 def IsSupportedOn [Zero R] (G : SimpleGraph V) (H : Matrix V V R) : Prop :=
   ∀ ⦃i j : V⦄, i ≠ j → ¬ G.Adj i j → H i j = 0
+
 theorem isSupportedOn_def [Zero R] (G : SimpleGraph V) (H : Matrix V V R) :
     G.IsSupportedOn H = ∀ ⦃i j : V⦄, i ≠ j → ¬ G.Adj i j → H i j = 0 := rfl
+
 @[simp, grind =] theorem isSupportedOn_iff [Zero R] {G : SimpleGraph V} {H : Matrix V V R} :
     G.IsSupportedOn H ↔ ∀ ⦃i j : V⦄, i ≠ j → ¬ G.Adj i j → H i j = 0 := Iff.rfl
 
 /-- The zero matrix is supported on every simple graph. -/
 theorem IsSupportedOn.zero [Zero R] (G : SimpleGraph V) :
     G.IsSupportedOn (0 : Matrix V V R) := fun _ _ _ _ ↦ rfl
+
 /-- Matrices supported on `G` are closed under addition. -/
 theorem IsSupportedOn.add [AddZeroClass R] {G : SimpleGraph V} {H₁ H₂ : Matrix V V R}
     (h₁ : G.IsSupportedOn H₁) (h₂ : G.IsSupportedOn H₂) : G.IsSupportedOn (H₁ + H₂) :=
   fun _ _ hij hnadj ↦ by simp [h₁ hij hnadj, h₂ hij hnadj]
+
 /-- Matrices supported on `G` are closed under negation. -/
 theorem IsSupportedOn.neg [NegZeroClass R] {G : SimpleGraph V} {H : Matrix V V R}
     (h : G.IsSupportedOn H) : G.IsSupportedOn (-H) :=
   fun _ _ hij hnadj ↦ by simp [h hij hnadj]
+
 /-- Matrices supported on `G` are closed under subtraction. -/
 theorem IsSupportedOn.sub [SubNegZeroMonoid R] {G : SimpleGraph V} {H₁ H₂ : Matrix V V R}
     (h₁ : G.IsSupportedOn H₁) (h₂ : G.IsSupportedOn H₂) : G.IsSupportedOn (H₁ - H₂) :=
   fun _ _ hij hnadj ↦ by simp [h₁ hij hnadj, h₂ hij hnadj]
+
 /-- Enlarging the graph preserves `SimpleGraph.IsSupportedOn`. -/
 theorem IsSupportedOn.mono [Zero R] {G₁ G₂ : SimpleGraph V} {H : Matrix V V R}
     (hH : G₁.IsSupportedOn H) (hle : G₁ ≤ G₂) : G₂.IsSupportedOn H :=
   fun _ _ hij hnadj ↦ hH hij fun hadj ↦ hnadj (hle hadj)
+
 /-- Every diagonal matrix is supported on every simple graph. -/
 theorem isSupportedOn_diagonal [DecidableEq V] [Zero R] (G : SimpleGraph V) (d : V → R) :
     G.IsSupportedOn (Matrix.diagonal d) :=
@@ -525,8 +559,10 @@ variable {V C R : Type*}
 /-- Binary indicator seed vector of color class `α` under `c : V → C`. -/
 def colorSeedVec [Zero R] [One R] [DecidableEq C] (c : V → C) (α : C) : V → R :=
   fun j ↦ if c j = α then 1 else 0
+
 theorem colorSeedVec_def [Zero R] [One R] [DecidableEq C] (c : V → C) (α : C) :
     colorSeedVec (R := R) c α = fun j ↦ if c j = α then 1 else 0 := rfl
+
 @[simp, grind =] theorem colorSeedVec_apply [Zero R] [One R] [DecidableEq C]
     (c : V → C) (α : C) (j : V) :
     colorSeedVec (R := R) c α j = if c j = α then 1 else 0 := rfl

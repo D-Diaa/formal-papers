@@ -581,7 +581,7 @@ lemma HasPhaseBoundedDerivs.exists_fderiv_lift_bound {d : ℕ}
 
 end PhaseBoundedDerivs
 
-/-! ### Section 3: Parametric Differentiation and Multi-Index Leibniz for `guoGammaPhaseShiftOp` -/
+/-! ### Section 3: First-Order Parametric Differentiation of `guoGammaPhaseShiftOp` -/
 
 section ParametricPhaseShift
 

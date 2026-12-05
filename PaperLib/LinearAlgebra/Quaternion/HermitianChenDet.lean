@@ -40,30 +40,38 @@ private lemma sum_congr_any {A M : Type*} {inst1 inst2 : Fintype A} [AddCommMono
     {f g : A → M} (h : ∀ x, f x = g x) :
     @Finset.sum A M _ (@Finset.univ A inst1) f = @Finset.sum A M _ (@Finset.univ A inst2) g := by
   obtain rfl := Subsingleton.elim inst1 inst2; exact Fintype.sum_congr f g h
+
 private lemma chenDet_congr_fintype {γ R : Type*} {inst1 inst2 : Fintype γ} [LinearOrder γ]
     [Ring R] (A : Matrix γ γ R) :
     @Matrix.chenDet γ inst1 _ R _ A = @Matrix.chenDet γ inst2 _ R _ A := by
   cases Subsingleton.elim inst1 inst2; rfl
+
 private lemma perm_sign_congr {γ : Type*} [Fintype γ] (d1 d2 : DecidableEq γ) (τ : Equiv.Perm γ) :
     @Equiv.Perm.sign γ d1 _ τ = @Equiv.Perm.sign γ d2 _ τ := by
   cases Subsingleton.elim d1 d2; rfl
+
 private lemma quat_re_mul_comm (a b : ℍ[ℝ]) : (a * b).re = (b * a).re := by
   simp only [Quaternion.re_mul]; ring
+
 private lemma quat_re_mul_coe (a : ℍ[ℝ]) (r : ℝ) : (a * (r : ℍ[ℝ])).re = a.re * r := by
   rw [Quaternion.mul_coe_eq_smul, Quaternion.re_smul, smul_eq_mul, mul_comm]
+
 private lemma quat_re_coe_mul (r : ℝ) (a : ℍ[ℝ]) : ((r : ℍ[ℝ]) * a).re = r * a.re := by
   rw [Quaternion.coe_mul_eq_smul, Quaternion.re_smul, smul_eq_mul]
+
 private lemma re_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℍ[ℝ]) :
     (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re := by
   induction s using Finset.cons_induction with
   | empty => simp
   | cons _ _ _ ih => simp [Finset.sum_cons, ih]
+
 private lemma zipWith_submatrix_map {α β R : Type*} (A : Matrix α α R) (f : β → α) :
     ∀ (u : β) (l : List β) (v : β),
       List.zipWith (fun i j ↦ A (f i) (f j)) (u :: l) (l ++ [v]) =
         List.zipWith (fun i j ↦ A i j) (f u :: l.map f) (l.map f ++ [f v])
   | _, [], _ => rfl
   | _, a :: l, v => by simp [zipWith_submatrix_map A f a l v]
+
 private lemma zipWith_append_single {α R : Type*} (A : Matrix α α R) [Ring R] :
     ∀ (u : α) (xs : List α) (x a : α),
       (List.zipWith (fun i j ↦ A i j) (u :: xs) (xs ++ [x])).prod * A x a =
@@ -72,6 +80,7 @@ private lemma zipWith_append_single {α R : Type*} (A : Matrix α α R) [Ring R]
   | u, y :: ys, x, a => by
     simp only [List.cons_append, List.zipWith_cons_cons, List.prod_cons, mul_assoc]
     exact congrArg (A u y * ·) (zipWith_append_single A y ys x a)
+
 private lemma star_zipWith_hermitian {α : Type*} {H : Matrix α α ℍ[ℝ]} (hH : H.IsHermitian) :
     ∀ (a : α) (l : List α) (b : α),
       star (List.zipWith (fun i j ↦ H i j) (a :: l) (l ++ [b])).prod =
@@ -81,6 +90,7 @@ private lemma star_zipWith_hermitian {α : Type*} {H : Matrix α α ℍ[ℝ]} (h
     simp only [List.cons_append, List.zipWith_cons_cons, List.prod_cons, star_mul,
       star_zipWith_hermitian hH x xs b, hH.apply x a, List.reverse_cons]
     exact zipWith_append_single H b xs.reverse x a
+
 private lemma list_map_prod_eq_finset_prod {α M : Type*} [CommMonoid M] [DecidableEq α]
     (f : α → M) : ∀ {L : List α}, L.Nodup → (L.map f).prod = ∏ x ∈ L.toFinset, f x
   | [], _ => by simp
@@ -93,10 +103,12 @@ section NodupListExpansion
 @[ext] private structure NodupList (γ : Type*) where
   val : List γ
   nodup : val.Nodup
+
 private noncomputable def toNodupList {α γ : Type*} [Fintype α] [Fintype γ]
     (_ : Fintype.card γ < Fintype.card α) :
     (Σ k : Fin (Fintype.card α), {f : Fin k.1 → γ // Function.Injective f}) → NodupList γ
   | ⟨_, f⟩ => ⟨List.ofFn f.1, List.nodup_ofFn.mpr f.2⟩
+
 private lemma bijective_toNodupList {α γ : Type*} [Fintype α] [Fintype γ]
     (hcard : Fintype.card γ < Fintype.card α) :
     Function.Bijective (toNodupList (α := α) (γ := γ) hcard) := by
@@ -108,11 +120,13 @@ private lemma bijective_toNodupList {α γ : Type*} [Fintype α] [Fintype γ]
   · exact ⟨⟨⟨l.length, lt_of_le_of_lt hnd.length_le_card hcard⟩,
       ⟨fun i ↦ l[i.1], fun _ _ hij ↦ Fin.ext (hnd.getElem_inj_iff.mp hij)⟩⟩,
       NodupList.ext List.ofFn_getElem⟩
+
 private noncomputable instance instFintypeNodupList (γ : Type*) [Fintype γ] :
     Fintype (NodupList γ) := by
   classical
   exact Fintype.ofBijective (toNodupList (α := Option γ) (γ := γ) (by simp))
     (bijective_toNodupList (α := Option γ) (γ := γ) (by simp))
+
 private lemma chenDet_eq_nodupList_expansion {α : Type*} [Fintype α] [LinearOrder α]
     {R : Type*} [Ring R] {m : α} (hm : ∀ x : α, x ≤ m) (A : Matrix α α R) :
     A.chenDet = ∑ l : NodupList {x : α // x ≠ m},
@@ -201,6 +215,7 @@ end HermitianReality
 section OrbitCyclesAndInvariance
 private noncomputable def orbitCycle {α : Type*} (σ : Equiv.Perm α) (m : α) : List α :=
   List.ofFn fun k : Fin (Function.minimalPeriod σ m) ↦ (σ^[k.1]) m
+
 private lemma minimalPeriod_perm_pos {α : Type*} [Finite α] (σ : Equiv.Perm α) (m : α) :
     0 < Function.minimalPeriod σ m := by
   refine Function.minimalPeriod_pos_of_mem_periodicPts ?_
@@ -209,6 +224,7 @@ private lemma minimalPeriod_perm_pos {α : Type*} [Finite α] (σ : Equiv.Perm �
   · exact this j i hij.symm heq.symm (lt_of_le_of_ne (le_of_not_gt hlt) hij.symm)
   exact ⟨j - i, Nat.sub_pos_of_lt hlt, σ.injective.iterate i
     (by rw [← Function.iterate_add_apply, Nat.add_sub_of_le hlt.le, heq])⟩
+
 private lemma nodup_orbitCycle {α : Type*} (σ : Equiv.Perm α) (m : α) :
     (orbitCycle σ m).Nodup := by
   rw [orbitCycle, List.nodup_ofFn]; intro ⟨i, hi⟩ ⟨j, hj⟩ hij; by_contra hne
@@ -219,23 +235,27 @@ private lemma nodup_orbitCycle {α : Type*} (σ : Equiv.Perm α) (m : α) :
   have hper : Function.IsPeriodicPt σ (j - i) m := σ.injective.iterate i (by
     rw [← Function.iterate_add_apply, Nat.add_sub_of_le hlt.le]; exact hij.symm)
   exact absurd (hper.minimalPeriod_le (Nat.sub_pos_of_lt hlt)) (by omega)
+
 private lemma iterate_mod_minimalPeriod {α : Type*} (σ : Equiv.Perm α) (m : α) (n : ℕ) :
     (σ^[n % Function.minimalPeriod σ m]) m = (σ^[n]) m := by
   conv_rhs => rw [← Nat.div_add_mod n (Function.minimalPeriod σ m), add_comm,
     Function.iterate_add_apply]
   rw [(Function.isPeriodicPt_minimalPeriod σ m).mul_const (n / Function.minimalPeriod σ m)]
+
 private lemma mem_orbitCycle_iff {α : Type*} [Finite α] (σ : Equiv.Perm α) (m x : α) :
     x ∈ orbitCycle σ m ↔ ∃ n : ℕ, (σ^[n]) m = x := by
   simp only [orbitCycle, List.mem_ofFn]
   exact ⟨fun ⟨k, hk⟩ ↦ ⟨k.1, hk⟩, fun ⟨n, hn⟩ ↦
     ⟨⟨n % Function.minimalPeriod σ m, Nat.mod_lt _ (minimalPeriod_perm_pos σ m)⟩,
       (iterate_mod_minimalPeriod σ m n).trans hn⟩⟩
+
 private lemma mem_orbitCycle_symm {α : Type*} [Finite α] (σ : Equiv.Perm α) {x y : α}
     (hy : y ∈ orbitCycle σ x) : x ∈ orbitCycle σ y := by
   obtain ⟨⟨k, hk⟩, rfl⟩ := List.mem_ofFn.mp (by simpa [orbitCycle] using hy)
   refine (mem_orbitCycle_iff σ _ x).mpr ⟨Function.minimalPeriod σ x - k, ?_⟩
   rw [← Function.iterate_add_apply, Nat.sub_add_cancel hk.le,
     (Function.isPeriodicPt_minimalPeriod σ x).eq]
+
 private lemma orbitCycle_map_injective {α β : Type*} [Finite α] [Finite β] (g : β → α)
     (hg : Function.Injective g) (σ : Equiv.Perm α) (τ : Equiv.Perm β)
     (hστ : ∀ y : β, σ (g y) = g (τ y)) (y : β) :
@@ -252,6 +272,7 @@ private lemma orbitCycle_map_injective {α β : Type*} [Finite α] [Finite β] (
       change (τ^[Function.minimalPeriod σ (g y)]) y = y
       exact hg ((hiter _).symm.trans (Function.isPeriodicPt_minimalPeriod σ (g y)).eq)))
   simp [orbitCycle, List.map_ofFn, Function.comp_def, hiter, hper]
+
 private lemma orbitCycle_rotate_re {α : Type*} [Finite α] (H : Matrix α α ℍ[ℝ])
     (σ : Equiv.Perm α) {x y : α} (hy : y ∈ orbitCycle σ x) :
     ((orbitCycle σ y).map fun z ↦ H z (σ z)).prod.re =
@@ -284,14 +305,17 @@ private lemma orbitCycle_rotate_re {α : Type*} [Finite α] (H : Matrix α α �
           Nat.mod_eq_of_lt (by omega)]
       simp [q, orbitCycle, p, hmod]
   rw [hq, List.prod_append, quat_re_mul_comm, ← List.prod_append, List.take_append_drop]
+
 private noncomputable def maxCyclePerm {α : Type*} [Fintype α] [DecidableEq α] (m : α)
     (w : Σ l : NodupList {x : α // x ≠ m},
       Equiv.Perm {x : α // x ≠ m ∧ ∀ y ∈ l.val, x ≠ y.1}) : Equiv.Perm α :=
   (m :: w.1.val.map Subtype.val).formPerm * Equiv.Perm.ofSubtype w.2
+
 private lemma nodup_maxCycleCons {α : Type*} (m : α) (l : NodupList {x : α // x ≠ m}) :
     (m :: l.val.map Subtype.val).Nodup :=
   List.nodup_cons.mpr ⟨fun hm ↦ by rcases List.mem_map.mp hm with ⟨y, _, hy⟩; exact y.2 hy,
     l.nodup.map Subtype.val_injective⟩
+
 private lemma maxCyclePerm_apply_mem {α : Type*} [Fintype α] [DecidableEq α] {m : α}
     (w : Σ l : NodupList {x : α // x ≠ m},
       Equiv.Perm {x : α // x ≠ m ∧ ∀ y ∈ l.val, x ≠ y.1})
@@ -302,6 +326,7 @@ private lemma maxCyclePerm_apply_mem {α : Type*} [Fintype α] [DecidableEq α] 
     · simp
     · rcases List.mem_map.mp hmem with ⟨y, hy, rfl⟩; exact fun h ↦ h.2 y hy rfl
   simp [maxCyclePerm, Equiv.Perm.ofSubtype_apply_of_not_mem w.2 hnp]
+
 private lemma maxCyclePerm_apply_compl {α : Type*} [Fintype α] [DecidableEq α] {m : α}
     (w : Σ l : NodupList {x : α // x ≠ m},
       Equiv.Perm {x : α // x ≠ m ∧ ∀ y ∈ l.val, x ≠ y.1})
@@ -312,6 +337,7 @@ private lemma maxCyclePerm_apply_compl {α : Type*} [Fintype α] [DecidableEq α
     exact ⟨(w.2 y).2.1, fun z hz hzx ↦ (w.2 y).2.2 z hz hzx.symm⟩
   rw [maxCyclePerm, Equiv.Perm.mul_apply, Equiv.Perm.ofSubtype_apply_of_mem w.2 y.2,
     List.formPerm_apply_of_notMem hnot]
+
 private lemma maxCyclePerm_orbit {α : Type*} [Fintype α] [DecidableEq α] {m : α}
     (w : Σ l : NodupList {x : α // x ≠ m},
       Equiv.Perm {x : α // x ≠ m ∧ ∀ y ∈ l.val, x ≠ y.1}) :
@@ -338,6 +364,7 @@ private lemma maxCyclePerm_orbit {α : Type*} [Fintype α] [DecidableEq α] {m :
     exact hs_pos.ne' (hnd.getElem_inj_iff.mp heq)
   exact List.ext_getElem (by simp [orbitCycle, hper])
     fun j _ hj2 ↦ by simp only [orbitCycle, List.getElem_ofFn]; exact hiter j hj2
+
 private lemma bijective_maxCyclePerm {α : Type*} [Fintype α] [DecidableEq α] (m : α) :
     Function.Bijective (maxCyclePerm m) := by
   refine ⟨fun ⟨l₁, τ₁⟩ ⟨l₂, τ₂⟩ hσ ↦ ?_, fun σ ↦ ?_⟩
@@ -392,6 +419,7 @@ private lemma bijective_maxCyclePerm {α : Type*} [Fintype α] [DecidableEq α] 
     · simp only [List.mem_cons, List.mem_map, not_or, not_exists, not_and] at hx
       exact maxCyclePerm_apply_compl ⟨l, σ.subtypePerm hinv⟩
         ⟨x, hx.1, fun y hy hxy ↦ hx.2 y hy hxy.symm⟩
+
 private lemma maxCyclePerm_normalCycles {α : Type*} [Fintype α] [LinearOrder α]
     {m : α} (hm : ∀ x : α, x ≤ m) (l : NodupList {x : α // x ≠ m})
     (τ : Equiv.Perm {x : α // x ≠ m ∧ ∀ y ∈ l.val, x ≠ y.1}) :
@@ -503,6 +531,7 @@ private lemma maxCyclePerm_normalCycles {α : Type*} [Fintype α] [LinearOrder �
         simpa [hnot] using h1.mp (Or.inr hx)
       · have hnot : x ∉ orbitCycle σ m₁ := fun hxm ↦ hnd₂.2.2 x hxm x hx rfl
         simpa [hnot] using h1.mpr (Or.inr hx)
+
 private lemma re_chenDet_eq_sum_of_card_le : ∀ n : ℕ,
     ∀ {α : Type*} [Fintype α] [LinearOrder α], Fintype.card α ≤ n →
       ∀ {H : Matrix α α ℍ[ℝ]}, H.IsHermitian →
@@ -627,6 +656,7 @@ private lemma nodup_of_flatten_nodup_ne_nil {α : Type*} :
       nodup_of_flatten_nodup_ne_nil hfl.2.1 (fun d hd ↦ hne d (List.mem_cons_of_mem _ hd))⟩
     obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil c (hne c List.mem_cons_self)
     exact hfl.2.2 x hx x (List.mem_flatten.mpr ⟨c, hc, hx⟩) rfl
+
 private lemma eq_of_mem_flatten_nodup {α : Type*} :
     ∀ {L : List (List α)}, L.flatten.Nodup →
       ∀ {c₁ c₂ : List α}, c₁ ∈ L → c₂ ∈ L → ∀ {x : α}, x ∈ c₁ → x ∈ c₂ → c₁ = c₂
@@ -638,16 +668,20 @@ private lemma eq_of_mem_flatten_nodup {α : Type*} :
     · exact absurd rfl (hfl.2.2 x hx₁ x (List.mem_flatten.mpr ⟨c₂, hcs₂, hx₂⟩))
     · exact absurd rfl (hfl.2.2 x hx₂ x (List.mem_flatten.mpr ⟨c₁, hcs₁, hx₁⟩))
     · exact eq_of_mem_flatten_nodup hfl.2.1 hcs₁ hcs₂ hx₁ hx₂
+
 private noncomputable def cycleOf {α : Type*} [Fintype α] [LinearOrder α]
     (σ : Equiv.Perm α) (x : α) : List α :=
   (List.mem_flatten.mp (Equiv.Perm.mem_flatten_normalCycles σ x)).choose
+
 private lemma cycleOf_spec {α : Type*} [Fintype α] [LinearOrder α] (σ : Equiv.Perm α) (x : α) :
     cycleOf σ x ∈ σ.normalCycles ∧ x ∈ cycleOf σ x :=
   (List.mem_flatten.mp (Equiv.Perm.mem_flatten_normalCycles σ x)).choose_spec
+
 private lemma cycleOf_eq_of_mem {α : Type*} [Fintype α] [LinearOrder α] (σ : Equiv.Perm α)
     {c : List α} (hc : c ∈ σ.normalCycles) {x : α} (hx : x ∈ c) : cycleOf σ x = c :=
   eq_of_mem_flatten_nodup (Equiv.Perm.nodup_flatten_normalCycles σ)
     (cycleOf_spec σ x).1 hc (cycleOf_spec σ x).2 hx
+
 private lemma cycleOf_head {α : Type*} [Fintype α] [LinearOrder α]
     (σ : Equiv.Perm α) {c : List α} (hc : c ∈ σ.normalCycles) :
     ∃ m : α, c = orbitCycle σ m ∧ c.head? = some m := by
@@ -725,6 +759,7 @@ private lemma chenDet_submatrix_equiv_any {α β : Type*} (inst1 : Fintype α) [
     (inst2 : Fintype β) [LinearOrder β] {H : Matrix α α ℍ[ℝ]} (hH : H.IsHermitian) (e : β ≃ α) :
     @Matrix.chenDet β inst2 _ ℍ[ℝ] _ (H.submatrix e e) = @Matrix.chenDet α inst1 _ ℍ[ℝ] _ H :=
   @IsHermitian.chenDet_submatrix_equiv α β inst1 _ inst2 _ H hH e
+
 private lemma zipWith_X_eq_H0 {α : Type*} {m r : α} (hr : r ≠ m) (X : Matrix α α ℍ[ℝ])
     (hrow : X m = X r) (y : {x : α // x ≠ m}) (l : List {x : α // x ≠ m}) :
     (List.zipWith (fun i j ↦ X i j) (m :: (l.map Subtype.val ++ [y.1]))
@@ -742,6 +777,7 @@ private lemma zipWith_X_eq_H0 {α : Type*} {m r : α} (hr : r ≠ m) (X : Matrix
   have hsub := congrArg List.prod (zipWith_submatrix_map X (Subtype.val : {x : α // x ≠ m} → α)
     ⟨r, hr⟩ l y)
   simp only [Matrix.submatrix_apply]; rw [hsub]
+
 private lemma zipWith_append_middle {α R : Type*} [Ring R] (A : Matrix α α R) (r : α) :
     ∀ (u : α) (w z : List α) (y : α),
       (List.zipWith (fun i j ↦ A i j) (u :: (w ++ r :: z)) ((w ++ r :: z) ++ [y])).prod =
@@ -751,6 +787,7 @@ private lemma zipWith_append_middle {α R : Type*} [Ring R] (A : Matrix α α R)
   | u, a :: ws, z, y => by
     simp only [List.cons_append, List.zipWith_cons_cons, List.prod_cons, mul_assoc]
     exact congrArg (A u a * ·) (zipWith_append_middle A r a ws z y)
+
 private lemma withTop_equiv_chenDet_eq {γ : Type*} [Fintype γ] [LinearOrder γ]
     {H : Matrix γ γ ℍ[ℝ]} (hH : H.IsHermitian) (a : γ) :
     H.chenDet = ∑ w : NodupList {x : γ // x ≠ a},
@@ -807,9 +844,11 @@ private lemma withTop_equiv_chenDet_eq {γ : Type*} [Fintype γ] [LinearOrder γ
     have hc : e ∘ (Subtype.val : U2 → _) ∘ ⇑eU = Subtype.val := by ext x; simp [e, eU, φ]
     rw [← heq, hc]
   dsimp only [eL, Equiv.coe_fn_mk]; rw [List.length_map, hcyc, hsub_eq]
+
 private def splitAt {δ : Type*} [DecidableEq δ] (a : δ) : List δ → List δ × List δ
   | [] => ([], [])
   | x :: xs => if x = a then ([], xs) else let p := splitAt a xs; (x :: p.1, p.2)
+
 private lemma splitAt_eq {δ : Type*} [DecidableEq δ] (a : δ) :
     ∀ {l : List δ}, a ∈ l → (splitAt a l).1 ++ a :: (splitAt a l).2 = l
   | [], h => absurd h List.not_mem_nil
@@ -820,6 +859,7 @@ private lemma splitAt_eq {δ : Type*} [DecidableEq δ] (a : δ) :
       rcases List.mem_cons.mp h with rfl | hxs
       · exact absurd rfl hx
       · exact congrArg (x :: ·) (splitAt_eq a hxs)
+
 private lemma not_mem_splitAt {δ : Type*} [DecidableEq δ] (a : δ) :
     ∀ {l : List δ}, l.Nodup → a ∈ l →
       a ∉ (splitAt a l).1 ∧ a ∉ (splitAt a l).2 ∧ ((splitAt a l).1 ++ (splitAt a l).2).Nodup
@@ -836,6 +876,7 @@ private lemma not_mem_splitAt {δ : Type*} [DecidableEq δ] (a : δ) :
           (splitAt_eq a hxs).symm ▸ hnd.1
         simp only [List.mem_append, List.mem_cons, not_or] at hx'
         exact ⟨⟨Ne.symm hx, h1⟩, h2, ⟨hx'.1, hx'.2.2⟩, h3⟩
+
 private lemma splitAt_append_cons {δ : Type*} [DecidableEq δ] (a : δ) :
     ∀ {w z : List δ}, (w ++ a :: z).Nodup → splitAt a (w ++ a :: z) = (w, z)
   | [], _, _ => by simp [splitAt]

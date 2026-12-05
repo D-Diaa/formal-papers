@@ -31,24 +31,14 @@ Using the polynomial vertical-strip growth of normalized unitary Hecke L-functio
    - `borelCaratheodory_ratio_chain`.
 2. **Dirichlet-series inverse, pole, and 3-4-1 bounds** for unitary Hecke L-functions on
    `1 < s.re`:
-   - `exists_inv_norm_LSeries_unitary_le`: `‖L(s, χ)⁻¹‖ ≤ C / (s.re - 1)` for `1 < s.re ≤ 2`,
+   - `exists_inv_norm_LSeries_unitary_le`: `‖L(s, w)⁻¹‖ ≤ C / (s.re - 1)` for `1 < s.re ≤ 2`,
    - `exists_neg_re_logDeriv_dedekindZetaC_real_le`: `-(logDeriv ζ_K σ).re ≤ 1 / (σ - 1) + C₀`,
    - `three_four_one_unitaryHeckeL`:
      `0 ≤ 3 * (-logDeriv ζ_K(σ)).re + 4 * (-logDeriv L(σ + it, χ)).re +`
      `(-logDeriv L(σ + 2it, χ²)).re + C_cond`.
-3. **Vertical-strip polynomial growth wrappers** for `unitaryHeckeL` and `dedekindZetaC`.
-
-## Main declarations
-
-* `TauCeti.LFunctions.exists_zero_free_and_logDeriv_bound_dedekindZetaC`: classical
-  de la Vallée Poussin zero-free region `σ > 1 - C / log (|t| + 3)` and
-  `‖logDeriv (dedekindZetaC K) (σ + it)‖ ≤ M * (log (|t| + 3)) ^ 2` for `|t| ≥ 1` on
-  `σ ≥ 1 - α * C / log (|t| + 3)`.
-* `TauCeti.LFunctions.exists_zero_free_and_logDeriv_bound_unitaryHeckeL`: classical
-  zero-free region `σ > 1 - C / log (|t| + 3)` and
-  `‖logDeriv (unitaryHeckeL χ hχ) (σ + it)‖ ≤ M * (log (|t| + 3)) ^ 2` on
-  `σ ≥ 1 - α * C / log (|t| + 3)` for every unitary Hecke character `χ` not equal to an
-  imaginary norm power.
+3. **Vertical-strip polynomial growth wrappers** for `unitaryHeckeL` and `dedekindZetaC`:
+   - `exists_norm_unitaryHeckeL_le_of_not_normPow`,
+   - `exists_norm_dedekindZetaC_le_away_from_one`.
 -/
 
 public noncomputable section

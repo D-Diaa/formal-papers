@@ -248,6 +248,7 @@ instance instBot : Bot (Ideal X) where
         simp only [Set.mem_singleton_iff] at hx ⊢; rw [hx, one_lMul, lMul_self] }
 
 @[simp] lemma mem_bot {x : X} : x ∈ (⊥ : Ideal X) ↔ x = 1 := Iff.rfl
+
 lemma coe_bot : ((⊥ : Ideal X) : Set X) = {(1 : X)} := by rfl
 
 instance instTop : Top (Ideal X) where
@@ -260,6 +261,7 @@ instance instTop : Top (Ideal X) where
       lMul_lMul_self_mem' := fun _ _ ↦ trivial }
 
 @[simp] lemma mem_top (x : X) : x ∈ (⊤ : Ideal X) := trivial
+
 lemma coe_top : ((⊤ : Ideal X) : Set X) = Set.univ := by rfl
 
 instance instInhabited : Inhabited (Ideal X) := ⟨⊥⟩
@@ -276,6 +278,7 @@ instance instMin : Min (Ideal X) where
         ⟨I.lMul_lMul_self_mem y hx.1, J.lMul_lMul_self_mem y hx.2⟩ }
 
 @[simp] lemma mem_inf {I J : Ideal X} {x : X} : x ∈ I ⊓ J ↔ x ∈ I ∧ x ∈ J := Iff.rfl
+
 lemma coe_inf (I J : Ideal X) : ((I ⊓ J : Ideal X) : Set X) = (I : Set X) ∩ (J : Set X) := by rfl
 
 instance instInfSet : InfSet (Ideal X) where

@@ -105,6 +105,7 @@ theorem leafFace_node_right (l : BinaryTree Unit) {r : BinaryTree Unit} (hr : r 
   simp [leafFace, hnot, hr]
 
 @[simp, grind =] theorem leafFace_corolla_zero : leafFace 0 corolla = .nil := by rfl
+
 @[simp, grind =] theorem leafFace_corolla_one : leafFace 1 corolla = .nil := by rfl
 
 private lemma numNodes_leafFace_add_one {t : BinaryTree Unit} (ht : t ≠ .nil) (i : ℕ) :

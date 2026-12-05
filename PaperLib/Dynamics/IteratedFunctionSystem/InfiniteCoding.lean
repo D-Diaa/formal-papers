@@ -334,11 +334,13 @@ variable {ι X : Type*} [MetricSpace X] [CompleteSpace X] [Nonempty X]
 noncomputable def wordFixedPoint {w : ι → X → X} (hw : IsIIFSOfContractions w) (u : Word ι)
     (hu : u ≠ []) : X :=
   contractionFixedPoint (wordMap w u) (hw.eLipschitzConst_wordMap_lt_one hu)
+
 lemma wordFixedPoint_def {w : ι → X → X} (hw : IsIIFSOfContractions w) (u : Word ι)
     (hu : u ≠ []) :
     hw.wordFixedPoint u hu =
       contractionFixedPoint (wordMap w u) (hw.eLipschitzConst_wordMap_lt_one hu) :=
   rfl
+
 @[simp, grind =] theorem wordMap_wordFixedPoint {w : ι → X → X} (hw : IsIIFSOfContractions w)
     (u : Word ι) (hu : u ≠ []) : wordMap w u (hw.wordFixedPoint u hu) = hw.wordFixedPoint u hu :=
   apply_contractionFixedPoint (hw.eLipschitzConst_wordMap_lt_one hu)
@@ -368,19 +370,25 @@ variable {ι X : Type*} [MetricSpace X] [CompleteSpace X] [Nonempty X] [Nonempty
 /-- Symbolic cell $A_u := f_u(A(\mathcal{S}))$ associated with a finite word `u : Word ι`. -/
 noncomputable def attractorCell {w : ι → X → X} (hw : IsIIFSOfContractions w) (u : Word ι) :
     Set X := wordMap w u '' (hw.attractor : Set X)
+
 lemma attractorCell_def {w : ι → X → X} (hw : IsIIFSOfContractions w) (u : Word ι) :
     hw.attractorCell u = wordMap w u '' (hw.attractor : Set X) := rfl
+
 lemma attractorCell_eq_ifsCell {w : ι → X → X} (hw : IsIIFSOfContractions w) (u : Word ι) :
     hw.attractorCell u = ifsCell w (hw.attractor : Set X) u := by
   rw [attractorCell_def, ifsCell_def]
+
 @[simp, grind =] lemma attractorCell_nil {w : ι → X → X} (hw : IsIIFSOfContractions w) :
     hw.attractorCell [] = (hw.attractor : Set X) := by rw [attractorCell_eq_ifsCell, ifsCell_nil]
+
 @[simp, grind =] lemma attractorCell_cons {w : ι → X → X} (hw : IsIIFSOfContractions w) (i : ι)
     (u : Word ι) : hw.attractorCell (i :: u) = w i '' hw.attractorCell u := by
   rw [attractorCell_eq_ifsCell, attractorCell_eq_ifsCell, ifsCell_cons]
+
 @[grind =] lemma attractorCell_singleton {w : ι → X → X} (hw : IsIIFSOfContractions w)
     (i : ι) : hw.attractorCell [i] = w i '' (hw.attractor : Set X) := by
   rw [attractorCell_eq_ifsCell, ifsCell_singleton]
+
 lemma attractorCell_append {w : ι → X → X} (hw : IsIIFSOfContractions w) (u v : Word ι) :
     hw.attractorCell (u ++ v) = wordMap w u '' hw.attractorCell v := by
   rw [attractorCell_eq_ifsCell, attractorCell_eq_ifsCell, ifsCell_append]
@@ -402,6 +410,7 @@ theorem attractorCell_subset_attractor {w : ι → X → X} (hw : IsIIFSOfContra
 lemma wordMap_mem_attractorCell {w : ι → X → X} (hw : IsIIFSOfContractions w) {a : X}
     (ha : a ∈ hw.attractor) (u : Word ι) : wordMap w u a ∈ hw.attractorCell u :=
   mem_image_of_mem (wordMap w u) ha
+
 lemma wordMap_mem_attractor {w : ι → X → X} (hw : IsIIFSOfContractions w) {a : X}
     (ha : a ∈ hw.attractor) (u : Word ι) : wordMap w u a ∈ hw.attractor :=
   hw.attractorCell_subset_attractor u (hw.wordMap_mem_attractorCell ha u)
@@ -535,6 +544,7 @@ $\bigcap_{m \in \mathbb{N}} \overline{A_{[\omega]_m}}$ (`= ⋂ m, A_{[\omega]_m}
 noncomputable def codingMap {w : ι → X → X} (hw : IsIIFSOfContractions w)
     (ω : MetricShiftSpace ι) : X :=
   (hw.existsUnique_mem_iInter_closure_attractorCell ω).choose
+
 lemma codingMap_def {w : ι → X → X} (hw : IsIIFSOfContractions w) (ω : MetricShiftSpace ι) :
     hw.codingMap ω = (hw.existsUnique_mem_iInter_closure_attractorCell ω).choose := rfl
 
@@ -574,15 +584,19 @@ theorem codingMap_mem_attractor {w : ι → X → X} (hw : IsIIFSOfContractions 
 `hw.attractor`. -/
 noncomputable def codingMapToAttractor {w : ι → X → X} (hw : IsIIFSOfContractions w)
     (ω : MetricShiftSpace ι) : hw.attractor := ⟨hw.codingMap ω, hw.codingMap_mem_attractor ω⟩
+
 lemma codingMapToAttractor_def {w : ι → X → X} (hw : IsIIFSOfContractions w)
     (ω : MetricShiftSpace ι) :
     hw.codingMapToAttractor ω = ⟨hw.codingMap ω, hw.codingMap_mem_attractor ω⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_codingMapToAttractor {w : ι → X → X}
     (hw : IsIIFSOfContractions w) (ω : MetricShiftSpace ι) :
     (hw.codingMapToAttractor ω : X) = hw.codingMap ω := rfl
+
 @[simp] lemma injective_codingMapToAttractor_iff {w : ι → X → X} (hw : IsIIFSOfContractions w) :
     Function.Injective hw.codingMapToAttractor ↔ Function.Injective hw.codingMap :=
   ⟨fun hinj _ _ h ↦ hinj (Subtype.ext h), fun hinj _ _ h ↦ hinj (congrArg Subtype.val h)⟩
+
 lemma surjective_codingMapToAttractor_iff_range_eq {w : ι → X → X} (hw : IsIIFSOfContractions w) :
     Function.Surjective hw.codingMapToAttractor ↔
       Set.range hw.codingMap = (hw.attractor : Set X) := by

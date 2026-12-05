@@ -339,13 +339,17 @@ private lemma one_le_expWeight_of_ne_zero {n E : ℕ} {f : Fin n → Fin (E + 1)
     (Finset.mem_univ j))).resolve_right (pow_pos (Nat.succ_pos E) (j : ℕ)).ne')
 
 private abbrev NonzeroExp (n E : ℕ) : Type := {f : Fin n → Fin (E + 1) // f ≠ 0}
+
 private abbrev TrailingIdx (n E w : ℕ) : Type :=
   {p : (Fin n → Fin (E + 1)) × NonzeroExp n E // expWeight p.1 ≤ w}
+
 private def ratMonomial {n E : ℕ} (u : Fin n → ℚ) (e : Fin n → Fin (E + 1)) : ℚ :=
   ∏ j : Fin n, u j ^ (e j : ℕ)
+
 private def trailingVec {n E : ℕ} (u : Fin n → ℚ) (e : Fin n → Fin (E + 1)) (w : ℕ)
     (p : TrailingIdx n E w) : ℚ :=
   ratMonomial u e * ratMonomial u p.1.2.1 / ratMonomial u p.1.1
+
 private def scaleTuple {n : ℕ} (E k : ℕ) (u : Fin n → ℚ) (j : Fin n) : ℚ :=
   (k : ℚ) ^ ((E + 1) ^ (j : ℕ)) * u j
 

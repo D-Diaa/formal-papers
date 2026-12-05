@@ -69,8 +69,10 @@ variable {R M ι κ : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 **biorthogonal** if `f i (x i) = 1` for every `i` and `f i (x j) = 0` whenever `i ≠ j`. -/
 def IsBiorthogonal (x : ι → M) (f : ι → Module.Dual R M) : Prop :=
   (∀ i, f i (x i) = 1) ∧ ∀ i j, i ≠ j → f i (x j) = 0
+
 theorem isBiorthogonal_def (x : ι → M) (f : ι → Module.Dual R M) :
     IsBiorthogonal x f = ((∀ i, f i (x i) = 1) ∧ ∀ i j, i ≠ j → f i (x j) = 0) := by rfl
+
 @[simp, grind =] theorem isBiorthogonal_iff {x : ι → M} {f : ι → Module.Dual R M} :
     IsBiorthogonal x f ↔ (∀ i, f i (x i) = 1) ∧ ∀ i j, i ≠ j → f i (x j) = 0 := by rfl
 
@@ -94,6 +96,7 @@ theorem IsBiorthogonal.comp_injective {x : ι → M} {f : ι → Module.Dual R M
     (h : IsBiorthogonal x f) {g : κ → ι} (hg : Function.Injective g) :
     IsBiorthogonal (x ∘ g) (f ∘ g) :=
   ⟨fun k ↦ h.apply_same (g k), fun _ _ hk ↦ h.apply_ne (hg.ne hk)⟩
+
 private lemma eval_linearCombination_left {x : ι → M} {f : ι → Module.Dual R M}
     (h : IsBiorthogonal x f) (a : ι →₀ R) (i : ι) :
     f i (Finsupp.linearCombination R x a) = a i := by
@@ -231,6 +234,7 @@ variable (𝕜 : Type*) {E ι : Type*} [NontriviallyNormedField 𝕜]
 no `x i` lies in the closure of the `𝕜`-linear span of `{x j : j ≠ i}`. -/
 def IsMinimalFamily (x : ι → E) : Prop :=
   ∀ i, x i ∉ (Submodule.span 𝕜 (x '' {i}ᶜ)).topologicalClosure
+
 theorem isMinimalFamily_def (x : ι → E) :
     IsMinimalFamily 𝕜 x = ∀ i, x i ∉ (Submodule.span 𝕜 (x '' {i}ᶜ)).topologicalClosure := by rfl
 
@@ -238,6 +242,7 @@ theorem isMinimalFamily_def (x : ι → E) :
 topologically spanning) if the `𝕜`-linear span of its range is dense in `E`. -/
 def IsFundamental (x : ι → E) : Prop :=
   (Submodule.span 𝕜 (Set.range x)).topologicalClosure = ⊤
+
 theorem isFundamental_def (x : ι → E) :
     IsFundamental 𝕜 x = ((Submodule.span 𝕜 (Set.range x)).topologicalClosure = ⊤) := by rfl
 
@@ -251,6 +256,7 @@ variable {𝕜 E ι κ : Type*} [NontriviallyNormedField 𝕜]
 @[simp, grind =]
 theorem isMinimalFamily_iff {x : ι → E} :
     IsMinimalFamily 𝕜 x ↔ ∀ i, x i ∉ (Submodule.span 𝕜 (x '' {i}ᶜ)).topologicalClosure := by rfl
+
 @[simp, grind =] theorem isFundamental_iff {x : ι → E} :
     IsFundamental 𝕜 x ↔ (Submodule.span 𝕜 (Set.range x)).topologicalClosure = ⊤ := by rfl
 
@@ -258,8 +264,10 @@ theorem isMinimalFamily_iff {x : ι → E} :
 `f : ι → StrongDual 𝕜 E`, requiring `f i (x i) = 1` and `f i (x j) = 0` for `i ≠ j`. -/
 def IsBiorthogonal (x : ι → E) (f : ι → StrongDual 𝕜 E) : Prop :=
   (∀ i, f i (x i) = 1) ∧ ∀ i j, i ≠ j → f i (x j) = 0
+
 theorem isBiorthogonal_def (x : ι → E) (f : ι → StrongDual 𝕜 E) :
     IsBiorthogonal x f = ((∀ i, f i (x i) = 1) ∧ ∀ i j, i ≠ j → f i (x j) = 0) := by rfl
+
 @[simp, grind =] theorem isBiorthogonal_iff {x : ι → E} {f : ι → StrongDual 𝕜 E} :
     IsBiorthogonal x f ↔ (∀ i, f i (x i) = 1) ∧ ∀ i j, i ≠ j → f i (x j) = 0 := by rfl
 
@@ -350,9 +358,11 @@ theorem IsBiorthogonal.inv_le_norm_sub_of_norm_le {x : ι → E} {f : ι → Str
 for every `i : ι`. -/
 def IsBoundedBiorthogonal (M K : ℝ) (x : ι → E) (f : ι → StrongDual 𝕜 E) : Prop :=
   IsBiorthogonal x f ∧ (∀ i, ‖x i‖ ≤ M) ∧ ∀ i, ‖f i‖ ≤ K
+
 theorem isBoundedBiorthogonal_def (M K : ℝ) (x : ι → E) (f : ι → StrongDual 𝕜 E) :
     IsBoundedBiorthogonal M K x f =
       (IsBiorthogonal x f ∧ (∀ i, ‖x i‖ ≤ M) ∧ ∀ i, ‖f i‖ ≤ K) := by rfl
+
 @[simp, grind =] theorem isBoundedBiorthogonal_iff {M K : ℝ} {x : ι → E} {f : ι → StrongDual 𝕜 E} :
     IsBoundedBiorthogonal M K x f ↔
       IsBiorthogonal x f ∧ (∀ i, ‖x i‖ ≤ M) ∧ ∀ i, ‖f i‖ ≤ K := by rfl
@@ -373,8 +383,10 @@ theorem IsBoundedBiorthogonal.one_le_mul [Nonempty ι] {M K : ℝ} {x : ι → E
 with unit primal seminorms `‖x i‖ = 1` and unit dual operator norms `‖f i‖ = 1`. -/
 def IsAuerbach (x : ι → E) (f : ι → StrongDual 𝕜 E) : Prop :=
   IsBiorthogonal x f ∧ (∀ i, ‖x i‖ = 1) ∧ ∀ i, ‖f i‖ = 1
+
 theorem isAuerbach_def (x : ι → E) (f : ι → StrongDual 𝕜 E) :
     IsAuerbach x f = (IsBiorthogonal x f ∧ (∀ i, ‖x i‖ = 1) ∧ ∀ i, ‖f i‖ = 1) := by rfl
+
 @[simp, grind =] theorem isAuerbach_iff {x : ι → E} {f : ι → StrongDual 𝕜 E} :
     IsAuerbach x f ↔ IsBiorthogonal x f ∧ (∀ i, ‖x i‖ = 1) ∧ ∀ i, ‖f i‖ = 1 := by rfl
 
@@ -396,8 +408,10 @@ theorem IsAuerbach.one_le_norm_sub {x : ι → E} {f : ι → StrongDual 𝕜 E}
 vector annihilated by every `f i`. -/
 def IsTotalDual (f : ι → StrongDual 𝕜 E) : Prop :=
   ∀ v : E, (∀ i, f i v = 0) → v = 0
+
 theorem isTotalDual_def (f : ι → StrongDual 𝕜 E) :
     IsTotalDual f = ∀ v : E, (∀ i, f i v = 0) → v = 0 := by rfl
+
 @[simp, grind =] theorem isTotalDual_iff {f : ι → StrongDual 𝕜 E} :
     IsTotalDual f ↔ ∀ v : E, (∀ i, f i v = 0) → v = 0 := by rfl
 
@@ -411,8 +425,10 @@ primal family `x` has dense linear span (`IsFundamental 𝕜 x`) and whose dual 
 points (`IsTotalDual f`). -/
 def IsMarkushevichBasis (x : ι → E) (f : ι → StrongDual 𝕜 E) : Prop :=
   IsBiorthogonal x f ∧ IsFundamental 𝕜 x ∧ IsTotalDual f
+
 theorem isMarkushevichBasis_def (x : ι → E) (f : ι → StrongDual 𝕜 E) :
     IsMarkushevichBasis x f = (IsBiorthogonal x f ∧ IsFundamental 𝕜 x ∧ IsTotalDual f) := by rfl
+
 @[simp, grind =] theorem isMarkushevichBasis_iff {x : ι → E} {f : ι → StrongDual 𝕜 E} :
     IsMarkushevichBasis x f ↔ IsBiorthogonal x f ∧ IsFundamental 𝕜 x ∧ IsTotalDual f := by rfl
 
@@ -489,8 +505,10 @@ variable {𝕜 E ι : Type*} [NontriviallyNormedField 𝕜]
 triangular) if `f i (x i) = 1` for every `i` and `f i (x j) = 0` whenever `j < i`. -/
 def IsHalfBiorthogonal (x : ι → E) (f : ι → StrongDual 𝕜 E) : Prop :=
   (∀ i, f i (x i) = 1) ∧ ∀ i j, j < i → f i (x j) = 0
+
 theorem isHalfBiorthogonal_def (x : ι → E) (f : ι → StrongDual 𝕜 E) :
     IsHalfBiorthogonal x f = ((∀ i, f i (x i) = 1) ∧ ∀ i j, j < i → f i (x j) = 0) := by rfl
+
 @[simp, grind =] theorem isHalfBiorthogonal_iff {x : ι → E} {f : ι → StrongDual 𝕜 E} :
     IsHalfBiorthogonal x f ↔ (∀ i, f i (x i) = 1) ∧ ∀ i j, j < i → f i (x j) = 0 := by rfl
 

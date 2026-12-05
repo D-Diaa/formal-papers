@@ -48,21 +48,26 @@ namespace NumericalAnalysis.FiniteVolume
 section Helpers
 private lemma integral_comp_neg (f : ℝ → ℝ) : (∫ x : ℝ, f (-x)) = ∫ x : ℝ, f x := by
   simpa [div_neg, div_one] using Measure.integral_comp_div f (-1)
+
 private lemma integral_comp_sub_div (f : ℝ → ℝ) (u : ℝ) {c : ℝ} (hc : 0 < c) :
     (∫ ξ : ℝ, f ((ξ - u) / c)) = c * ∫ w : ℝ, f w := by
   rw [integral_sub_right_eq_self (fun ξ : ℝ ↦ f (ξ / c)) u,
     Measure.integral_comp_div f c, smul_eq_mul, abs_of_pos hc]
+
 private lemma integrable_comp_sub_div {f : ℝ → ℝ} (hf : Integrable f volume) (u : ℝ) {c : ℝ}
     (hc : 0 < c) : Integrable (fun ξ : ℝ ↦ f ((ξ - u) / c)) volume :=
   (hf.comp_div hc.ne').comp_sub_right u
+
 private lemma setIntegral_Ici_add_setIntegral_Iic {f : ℝ → ℝ} (hf : Integrable f volume) :
     (∫ ξ in Ici (0 : ℝ), f ξ) + (∫ ξ in Iic (0 : ℝ), f ξ) = ∫ ξ : ℝ, f ξ := by
   rw [setIntegral_congr_set Iio_ae_eq_Iic.symm, ← compl_Ici]
   exact integral_add_compl measurableSet_Ici hf
+
 private lemma integral_indicator_Icc_eq_intervalIntegral {a b : ℝ} (hab : a ≤ b) (f : ℝ → ℝ) :
     (∫ w : ℝ, (Icc a b).indicator f w) = ∫ w in a..b, f w := by
   rw [integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
     intervalIntegral.integral_of_le hab]
+
 private lemma mul_indicator_Icc_const {a b c : ℝ} (p : ℝ → ℝ) :
     (fun w : ℝ ↦ p w * (Icc a b).indicator (fun _ ↦ c) w) =
       (Icc a b).indicator (fun w ↦ p w * c) := by
@@ -90,16 +95,24 @@ theorem isKineticKernel_def (χ : ℝ → ℝ) :
 namespace IsKineticKernel
 variable {χ : ℝ → ℝ}
 lemma measurable (hχ : IsKineticKernel χ) : Measurable χ := hχ.1
+
 lemma nonneg (hχ : IsKineticKernel χ) (w : ℝ) : 0 ≤ χ w := hχ.2.1 w
+
 lemma even (hχ : IsKineticKernel χ) (w : ℝ) : χ (-w) = χ w := hχ.2.2.1 w
+
 lemma integrable (hχ : IsKineticKernel χ) : Integrable χ volume := hχ.2.2.2.1
+
 lemma integral_eq_one (hχ : IsKineticKernel χ) : (∫ w : ℝ, χ w) = 1 := hχ.2.2.2.2.1
+
 lemma integrable_mul (hχ : IsKineticKernel χ) :
     Integrable (fun w ↦ w * χ w) volume := hχ.2.2.2.2.2.1
+
 lemma integrable_sq_mul (hχ : IsKineticKernel χ) :
     Integrable (fun w ↦ w ^ 2 * χ w) volume := hχ.2.2.2.2.2.2.1
+
 lemma integral_sq_mul_eq_one (hχ : IsKineticKernel χ) :
     (∫ w : ℝ, w ^ 2 * χ w) = 1 := hχ.2.2.2.2.2.2.2
+
 /-- The first velocity moment of any kinetic kernel vanishes by evenness. -/
 theorem integral_mul_eq_zero (hχ : IsKineticKernel χ) : (∫ w : ℝ, w * χ w) = 0 := by
   have hneg := integral_comp_neg (fun w : ℝ ↦ w * χ w)
@@ -115,13 +128,16 @@ noncomputable def uniformKineticKernel (w : ℝ) : ℝ :=
 theorem uniformKineticKernel_def (w : ℝ) :
     uniformKineticKernel w =
       (Icc (-Real.sqrt 3) (Real.sqrt 3)).indicator (fun _ ↦ (1 : ℝ) / (2 * Real.sqrt 3)) w := rfl
+
 @[simp] lemma uniformKineticKernel_of_mem_Icc {w : ℝ}
     (hw : w ∈ Icc (-Real.sqrt 3) (Real.sqrt 3)) :
     uniformKineticKernel w = 1 / (2 * Real.sqrt 3) := by
   rw [uniformKineticKernel_def, indicator_of_mem hw]
+
 @[simp] lemma uniformKineticKernel_of_notMem_Icc {w : ℝ}
     (hw : w ∉ Icc (-Real.sqrt 3) (Real.sqrt 3)) : uniformKineticKernel w = 0 := by
   rw [uniformKineticKernel_def, indicator_of_notMem hw]
+
 /-- `uniformKineticKernel` has compact support contained in $[-\sqrt{3}, \sqrt{3}]$. -/
 theorem hasCompactSupport_uniformKineticKernel : HasCompactSupport uniformKineticKernel :=
   HasCompactSupport.intro (K := Icc (-Real.sqrt 3) (Real.sqrt 3)) isCompact_Icc fun _ hw ↦
@@ -162,9 +178,11 @@ theorem isKineticKernel_uniformKineticKernel : IsKineticKernel uniformKineticKer
 /-- Positive non-vacuity witness: there exists a kinetic equilibrium kernel. -/
 theorem exists_isKineticKernel : ∃ χ : ℝ → ℝ, IsKineticKernel χ :=
   ⟨uniformKineticKernel, isKineticKernel_uniformKineticKernel⟩
+
 /-- Negative witness: the identically zero function is not a kinetic kernel. -/
 theorem not_isKineticKernel_zero : ¬ IsKineticKernel (fun _ : ℝ ↦ (0 : ℝ)) := fun h ↦ by
   have h1 := h.integral_eq_one; simp at h1
+
 /-- Negative witness for unit-variance independence: $\frac{1}{2}\mathbf{1}_{[-1, 1]}$ has unit
 mass and is even, non-negative, and compactly supported, yet its second moment is $\frac{1}{3}$. -/
 theorem not_isKineticKernel_unitBox :
@@ -173,6 +191,7 @@ theorem not_isKineticKernel_unitBox :
   rw [mul_indicator_Icc_const (fun w : ℝ ↦ w ^ 2),
     integral_indicator_Icc_eq_intervalIntegral (by norm_num : (-1 : ℝ) ≤ 1),
     intervalIntegral.integral_mul_const, integral_pow] at h2; norm_num at h2
+
 /-- Negative non-tautology witness: there exists a function failing `IsKineticKernel`. -/
 theorem exists_not_isKineticKernel : ∃ χ : ℝ → ℝ, ¬ IsKineticKernel χ :=
   ⟨fun _ ↦ 0, not_isKineticKernel_zero⟩
@@ -187,8 +206,10 @@ noncomputable def gibbsMaxwellian (χ : ℝ → ℝ) (h u c ξ : ℝ) : ℝ := (
 
 theorem gibbsMaxwellian_def (χ : ℝ → ℝ) (h u c ξ : ℝ) :
     gibbsMaxwellian χ h u c ξ = (h / c) * χ ((ξ - u) / c) := rfl
+
 @[simp, grind =] lemma gibbsMaxwellian_zero_height (χ : ℝ → ℝ) (u c ξ : ℝ) :
     gibbsMaxwellian χ 0 u c ξ = 0 := by rw [gibbsMaxwellian_def, zero_div, zero_mul]
+
 lemma gibbsMaxwellian_scale_height (χ : ℝ → ℝ) (α h u c ξ : ℝ) :
     gibbsMaxwellian χ (α * h) u c ξ = α * gibbsMaxwellian χ h u c ξ := by
   rw [gibbsMaxwellian_def, gibbsMaxwellian_def]; ring
@@ -198,6 +219,7 @@ variable {χ : ℝ → ℝ}
 theorem gibbsMaxwellian_nonneg (hχ : IsKineticKernel χ) {h : ℝ} (hh : 0 ≤ h) (u : ℝ) {c : ℝ}
     (hc : 0 < c) (ξ : ℝ) : 0 ≤ gibbsMaxwellian χ h u c ξ := by
   rw [gibbsMaxwellian_def]; exact mul_nonneg (div_nonneg hh hc.le) (hχ.nonneg _)
+
 /-- Reflection symmetry of `gibbsMaxwellian` under $(u, \xi) \mapsto (-u, -\xi)$. -/
 theorem gibbsMaxwellian_neg_vel (hχ : IsKineticKernel χ) (h u c ξ : ℝ) :
     gibbsMaxwellian χ h (-u) c (-ξ) = gibbsMaxwellian χ h u c ξ := by
@@ -213,6 +235,7 @@ private lemma mul_gibbsMaxwellian_eq (φ χ : ℝ → ℝ) (h u : ℝ) {c : ℝ}
 theorem integrable_gibbsMaxwellian (hχ : IsKineticKernel χ) (h u : ℝ) {c : ℝ} (hc : 0 < c) :
     Integrable (gibbsMaxwellian χ h u c) volume :=
   (integrable_comp_sub_div hχ.integrable u hc).const_mul (h / c)
+
 /-- Integrability of $\xi \mapsto \xi\,M(\chi, h, u, c, \xi)$ on $\mathbb{R}$ for $c > 0$. -/
 theorem integrable_mul_gibbsMaxwellian (hχ : IsKineticKernel χ) (h u : ℝ) {c : ℝ} (hc : 0 < c) :
     Integrable (fun ξ : ℝ ↦ ξ * gibbsMaxwellian χ h u c ξ) volume := by
@@ -221,6 +244,7 @@ theorem integrable_mul_gibbsMaxwellian (hχ : IsKineticKernel χ) (h u : ℝ) {c
       (Filter.Eventually.of_forall fun w ↦ by dsimp only [Pi.add_apply]; ring)
   rw [mul_gibbsMaxwellian_eq (fun ξ ↦ ξ) χ h u hc]
   exact (integrable_comp_sub_div h0 u hc).const_mul (h / c)
+
 /-- Integrability of $\xi \mapsto \xi^2\,M(\chi, h, u, c, \xi)$ on $\mathbb{R}$ for $c > 0$. -/
 theorem integrable_sq_mul_gibbsMaxwellian (hχ : IsKineticKernel χ) (h u : ℝ) {c : ℝ} (hc : 0 < c) :
     Integrable (fun ξ : ℝ ↦ ξ ^ 2 * gibbsMaxwellian χ h u c ξ) volume := by
@@ -236,6 +260,7 @@ theorem integral_gibbsMaxwellian (hχ : IsKineticKernel χ) (h u : ℝ) {c : ℝ
     (∫ ξ : ℝ, gibbsMaxwellian χ h u c ξ) = h := by
   change (∫ ξ : ℝ, (h / c) * χ ((ξ - u) / c)) = h
   rw [integral_const_mul, integral_comp_sub_div χ u hc, hχ.integral_eq_one]; field_simp [hc.ne']
+
 /-- First velocity moment: $\int_{\mathbb{R}} \xi\,M(\chi, h, u, c, \xi)\,\mathrm{d}\xi = h u$. -/
 theorem integral_mul_gibbsMaxwellian (hχ : IsKineticKernel χ) (h u : ℝ) {c : ℝ} (hc : 0 < c) :
     (∫ ξ : ℝ, ξ * gibbsMaxwellian χ h u c ξ) = h * u := by
@@ -245,6 +270,7 @@ theorem integral_mul_gibbsMaxwellian (hχ : IsKineticKernel χ) (h u : ℝ) {c :
     integral_add (hχ.integrable.const_mul u) (hχ.integrable_mul.const_mul c),
     integral_const_mul, integral_const_mul, hχ.integral_eq_one, hχ.integral_mul_eq_zero]
   field_simp [hc.ne']; ring
+
 /-- Second velocity moment: $\int_{\mathbb{R}} \xi^2 M\,\mathrm{d}\xi = h (u^2 + c^2)$. -/
 theorem integral_sq_mul_gibbsMaxwellian (hχ : IsKineticKernel χ) (h u : ℝ) {c : ℝ} (hc : 0 < c) :
     (∫ ξ : ℝ, ξ ^ 2 * gibbsMaxwellian χ h u c ξ) = h * (u ^ 2 + c ^ 2) := by
@@ -268,28 +294,36 @@ section KineticFluxSplitting
 /-- Positive half-line kinetic mass flux $\int_{\xi \ge 0} \xi M\,\mathrm{d}\xi$. -/
 noncomputable def kineticFluxPos (χ : ℝ → ℝ) (h u c : ℝ) : ℝ :=
   ∫ ξ in Ici (0 : ℝ), ξ * gibbsMaxwellian χ h u c ξ
+
 /-- Negative half-line kinetic mass flux $\int_{\xi \le 0} \xi M\,\mathrm{d}\xi$. -/
 noncomputable def kineticFluxNeg (χ : ℝ → ℝ) (h u c : ℝ) : ℝ :=
   ∫ ξ in Iic (0 : ℝ), ξ * gibbsMaxwellian χ h u c ξ
+
 /-- Total kinetic interface mass flux $F^+(\chi, h_L, u_L, c_L) + F^-(\chi, h_R, u_R, c_R)$. -/
 noncomputable def kineticTotalMassFlux (χ : ℝ → ℝ) (hL uL cL hR uR cR : ℝ) : ℝ :=
   kineticFluxPos χ hL uL cL + kineticFluxNeg χ hR uR cR
+
 /-- Positive half-line kinetic momentum flux $\int_{\xi \ge 0} \xi^2 M\,\mathrm{d}\xi$. -/
 noncomputable def kineticMomFluxPos (χ : ℝ → ℝ) (h u c : ℝ) : ℝ :=
   ∫ ξ in Ici (0 : ℝ), ξ ^ 2 * gibbsMaxwellian χ h u c ξ
+
 /-- Negative half-line kinetic momentum flux $\int_{\xi \le 0} \xi^2 M\,\mathrm{d}\xi$. -/
 noncomputable def kineticMomFluxNeg (χ : ℝ → ℝ) (h u c : ℝ) : ℝ :=
   ∫ ξ in Iic (0 : ℝ), ξ ^ 2 * gibbsMaxwellian χ h u c ξ
 
 theorem kineticFluxPos_def (χ : ℝ → ℝ) (h u c : ℝ) :
     kineticFluxPos χ h u c = ∫ ξ in Ici (0 : ℝ), ξ * gibbsMaxwellian χ h u c ξ := rfl
+
 theorem kineticFluxNeg_def (χ : ℝ → ℝ) (h u c : ℝ) :
     kineticFluxNeg χ h u c = ∫ ξ in Iic (0 : ℝ), ξ * gibbsMaxwellian χ h u c ξ := rfl
+
 theorem kineticTotalMassFlux_def (χ : ℝ → ℝ) (hL uL cL hR uR cR : ℝ) :
     kineticTotalMassFlux χ hL uL cL hR uR cR =
       kineticFluxPos χ hL uL cL + kineticFluxNeg χ hR uR cR := rfl
+
 theorem kineticMomFluxPos_def (χ : ℝ → ℝ) (h u c : ℝ) :
     kineticMomFluxPos χ h u c = ∫ ξ in Ici (0 : ℝ), ξ ^ 2 * gibbsMaxwellian χ h u c ξ := rfl
+
 theorem kineticMomFluxNeg_def (χ : ℝ → ℝ) (h u c : ℝ) :
     kineticMomFluxNeg χ h u c = ∫ ξ in Iic (0 : ℝ), ξ ^ 2 * gibbsMaxwellian χ h u c ξ := rfl
 
@@ -310,6 +344,7 @@ private lemma setIntegral_preimage_mul_gibbsMaxwellian {S T : Set ℝ}
 private lemma mem_Ici_zero_iff_div (u : ℝ) {c : ℝ} (hc : 0 < c) (ξ : ℝ) :
     ξ ∈ Ici (0 : ℝ) ↔ (ξ - u) / c ∈ Ici (-u / c) := by
   simp only [mem_Ici, div_le_div_iff_of_pos_right hc]; constructor <;> intro h <;> linarith
+
 private lemma mem_Iic_zero_iff_div (u : ℝ) {c : ℝ} (hc : 0 < c) (ξ : ℝ) :
     ξ ∈ Iic (0 : ℝ) ↔ (ξ - u) / c ∈ Iic (-u / c) := by
   simp only [mem_Iic, div_le_div_iff_of_pos_right hc]; constructor <;> intro h <;> linarith
@@ -319,6 +354,7 @@ theorem kineticFluxPos_eq_integral_Ici (χ : ℝ → ℝ) (h u : ℝ) {c : ℝ} 
     kineticFluxPos χ h u c = h * ∫ w in Ici (-u / c), (u + w * c) * χ w :=
   setIntegral_preimage_mul_gibbsMaxwellian measurableSet_Ici measurableSet_Ici
     (fun ξ ↦ ξ) χ h u hc (mem_Ici_zero_iff_div u hc)
+
 /-- Change-of-variables representation of `kineticFluxNeg` for $c > 0$. -/
 theorem kineticFluxNeg_eq_integral_Iic (χ : ℝ → ℝ) (h u : ℝ) {c : ℝ} (hc : 0 < c) :
     kineticFluxNeg χ h u c = h * ∫ w in Iic (-u / c), (u + w * c) * χ w :=
@@ -327,6 +363,7 @@ theorem kineticFluxNeg_eq_integral_Iic (χ : ℝ → ℝ) (h u : ℝ) {c : ℝ} 
 
 @[simp, grind =] lemma kineticFluxPos_zero_height (χ : ℝ → ℝ) (u c : ℝ) :
     kineticFluxPos χ 0 u c = 0 := by simp [kineticFluxPos_def]
+
 @[simp, grind =] lemma kineticFluxNeg_zero_height (χ : ℝ → ℝ) (u c : ℝ) :
     kineticFluxNeg χ 0 u c = 0 := by simp [kineticFluxNeg_def]
 
@@ -341,6 +378,7 @@ private lemma setIntegral_scale_height {S : Set ℝ} (hS : MeasurableSet S) (χ 
 theorem kineticFluxPos_scale_height (χ : ℝ → ℝ) (α h u c : ℝ) :
     kineticFluxPos χ (α * h) u c = α * kineticFluxPos χ h u c :=
   setIntegral_scale_height measurableSet_Ici χ α h u c
+
 /-- Linear scaling of `kineticFluxNeg` in height $h$. -/
 theorem kineticFluxNeg_scale_height (χ : ℝ → ℝ) (α h u c : ℝ) :
     kineticFluxNeg χ (α * h) u c = α * kineticFluxNeg χ h u c :=
@@ -352,16 +390,19 @@ theorem kineticFluxPos_nonneg (hχ : IsKineticKernel χ) {h : ℝ} (hh : 0 ≤ h
     (hc : 0 < c) : 0 ≤ kineticFluxPos χ h u c :=
   setIntegral_nonneg measurableSet_Ici fun ξ hξ ↦
     mul_nonneg hξ (gibbsMaxwellian_nonneg hχ hh u hc ξ)
+
 /-- **Sign rigidity**: for a kinetic kernel $\chi$, $h \ge 0$, and $c > 0$, $F^- \le 0$. -/
 theorem kineticFluxNeg_nonpos (hχ : IsKineticKernel χ) {h : ℝ} (hh : 0 ≤ h) (u : ℝ) {c : ℝ}
     (hc : 0 < c) : kineticFluxNeg χ h u c ≤ 0 :=
   setIntegral_nonpos measurableSet_Iic fun ξ hξ ↦
     mul_nonpos_of_nonpos_of_nonneg hξ (gibbsMaxwellian_nonneg hχ hh u hc ξ)
+
 /-- Non-negativity of the positive half-line momentum flux $M^+(\chi, h, u, c) \ge 0$. -/
 theorem kineticMomFluxPos_nonneg (hχ : IsKineticKernel χ) {h : ℝ} (hh : 0 ≤ h) (u : ℝ) {c : ℝ}
     (hc : 0 < c) : 0 ≤ kineticMomFluxPos χ h u c :=
   setIntegral_nonneg measurableSet_Ici fun ξ _ ↦
     mul_nonneg (sq_nonneg ξ) (gibbsMaxwellian_nonneg hχ hh u hc ξ)
+
 /-- Non-negativity of the negative half-line momentum flux $M^-(\chi, h, u, c) \ge 0$. -/
 theorem kineticMomFluxNeg_nonneg (hχ : IsKineticKernel χ) {h : ℝ} (hh : 0 ≤ h) (u : ℝ) {c : ℝ}
     (hc : 0 < c) : 0 ≤ kineticMomFluxNeg χ h u c :=
@@ -386,9 +427,11 @@ theorem kineticFluxPos_add_kineticFluxNeg (hχ : IsKineticKernel χ) (h u : ℝ)
   rw [kineticFluxPos_def, kineticFluxNeg_def,
     setIntegral_Ici_add_setIntegral_Iic (integrable_mul_gibbsMaxwellian hχ h u hc),
     integral_mul_gibbsMaxwellian hχ h u hc]
+
 /-- Consistency of `kineticTotalMassFlux` on identical left and right states. -/
 theorem kineticTotalMassFlux_self (hχ : IsKineticKernel χ) (h u : ℝ) {c : ℝ} (hc : 0 < c) :
     kineticTotalMassFlux χ h u c h u c = h * u := kineticFluxPos_add_kineticFluxNeg hχ h u hc
+
 /-- Conservation consistency of momentum flux splitting: $M^+ + M^- = h (u^2 + c^2)$. -/
 theorem kineticMomFluxPos_add_kineticMomFluxNeg (hχ : IsKineticKernel χ) (h u : ℝ) {c : ℝ}
     (hc : 0 < c) : kineticMomFluxPos χ h u c + kineticMomFluxNeg χ h u c = h * (u ^ 2 + c ^ 2) := by
@@ -411,17 +454,20 @@ theorem kineticFluxPos_uniform_supersonic_right (h u : ℝ) {c : ℝ} (hc : 0 < 
       rw [indicator_of_notMem hξ, gibbsMaxwellian_def,
         uniformKineticKernel_of_notMem_Icc hout, mul_zero, mul_zero]
   rw [hcongr, integral_mul_gibbsMaxwellian isKineticKernel_uniformKineticKernel h u hc]
+
 /-- Supersonic right regime ($\sqrt{3}\,c \le u$): $F^-(\chi_{\mathrm{unif}}, h, u, c) = 0$. -/
 theorem kineticFluxNeg_uniform_supersonic_right (h u : ℝ) {c : ℝ} (hc : 0 < c)
     (hu : Real.sqrt 3 * c ≤ u) : kineticFluxNeg uniformKineticKernel h u c = 0 := by
   have hsum := kineticFluxPos_add_kineticFluxNeg isKineticKernel_uniformKineticKernel h u hc
   rw [kineticFluxPos_uniform_supersonic_right h u hc hu] at hsum; linarith
+
 /-- Supersonic left regime ($u \le -\sqrt{3}\,c$): $F^+(\chi_{\mathrm{unif}}, h, u, c) = 0$. -/
 theorem kineticFluxPos_uniform_supersonic_left (h u : ℝ) {c : ℝ} (hc : 0 < c)
     (hu : u ≤ -Real.sqrt 3 * c) : kineticFluxPos uniformKineticKernel h u c = 0 := by
   have hneg := kineticFluxPos_neg_vel isKineticKernel_uniformKineticKernel h (-u) c
   rw [neg_neg] at hneg
   rw [hneg, kineticFluxNeg_uniform_supersonic_right h (-u) hc (by linarith), neg_zero]
+
 /-- Supersonic left regime ($u \le -\sqrt{3}\,c$): $F^-(\chi_{\mathrm{unif}}, h, u, c) = h u$. -/
 theorem kineticFluxNeg_uniform_supersonic_left (h u : ℝ) {c : ℝ} (hc : 0 < c)
     (hu : u ≤ -Real.sqrt 3 * c) : kineticFluxNeg uniformKineticKernel h u c = h * u := by
@@ -482,14 +528,18 @@ noncomputable def upwindInterfacialFlux (F cL cR : ℝ) : ℝ := if 0 ≤ F then
 
 theorem upwindInterfacialFlux_def (F cL cR : ℝ) :
     upwindInterfacialFlux F cL cR = if 0 ≤ F then cL * F else cR * F := rfl
+
 @[simp] lemma upwindInterfacialFlux_of_nonneg {F : ℝ} (hF : 0 ≤ F) (cL cR : ℝ) :
     upwindInterfacialFlux F cL cR = cL * F := by
   rw [upwindInterfacialFlux_def]; simp only [hF, ↓reduceIte]
+
 @[simp] lemma upwindInterfacialFlux_of_neg {F : ℝ} (hF : F < 0) (cL cR : ℝ) :
     upwindInterfacialFlux F cL cR = cR * F := by
   rw [upwindInterfacialFlux_def]; simp only [not_le.mpr hF, ↓reduceIte]
+
 @[simp, grind =] lemma upwindInterfacialFlux_self (F c : ℝ) :
     upwindInterfacialFlux F c c = c * F := by rw [upwindInterfacialFlux_def, ite_self]
+
 lemma upwindInterfacialFlux_zero (cL cR : ℝ) : upwindInterfacialFlux 0 cL cR = 0 := by
   rw [upwindInterfacialFlux_of_nonneg le_rfl, mul_zero]
 
@@ -502,6 +552,7 @@ theorem upwindInterfacialFlux_eq_max_min (F cL cR : ℝ) :
   · have hlt : F < 0 := not_le.mp hF
     rw [upwindInterfacialFlux_of_neg hlt, max_eq_right hlt.le, min_eq_left hlt.le,
       mul_zero, zero_add]
+
 /-- Antisymmetry under flux negation and state swap. -/
 theorem upwindInterfacialFlux_neg_flux (F cL cR : ℝ) :
     upwindInterfacialFlux (-F) cL cR = -upwindInterfacialFlux F cR cL := by
@@ -511,22 +562,26 @@ theorem upwindInterfacialFlux_neg_flux (F cL cR : ℝ) :
   · simp
   · rw [upwindInterfacialFlux_of_nonneg hgt.le,
       upwindInterfacialFlux_of_neg (neg_lt_zero.mpr hgt)]; ring
+
 /-- Monotonicity of `upwindInterfacialFlux` in the left state $c_L$. -/
 theorem upwindInterfacialFlux_mono_left {cL₁ cL₂ : ℝ} (h : cL₁ ≤ cL₂) (F cR : ℝ) :
     upwindInterfacialFlux F cL₁ cR ≤ upwindInterfacialFlux F cL₂ cR := by
   rw [upwindInterfacialFlux_eq_max_min, upwindInterfacialFlux_eq_max_min]
   have hmax : 0 ≤ max F 0 := le_max_right F 0; gcongr
+
 /-- Antitonicity of `upwindInterfacialFlux` in the right state $c_R$. -/
 theorem upwindInterfacialFlux_anti_right {cR₁ cR₂ : ℝ} (h : cR₁ ≤ cR₂) (F cL : ℝ) :
     upwindInterfacialFlux F cL cR₂ ≤ upwindInterfacialFlux F cL cR₁ := by
   rw [upwindInterfacialFlux_eq_max_min, upwindInterfacialFlux_eq_max_min]
   linarith [mul_le_mul_of_nonpos_right h (min_le_right F 0)]
+
 /-- Lower bound in terms of `min` and `max` of the states. -/
 theorem upwindInterfacialFlux_ge_min_max (F cL cR : ℝ) :
     min cL cR * max F 0 + max cL cR * min F 0 ≤ upwindInterfacialFlux F cL cR := by
   rw [upwindInterfacialFlux_eq_max_min]
   exact add_le_add (mul_le_mul_of_nonneg_right (min_le_left cL cR) (le_max_right F 0))
     (mul_le_mul_of_nonpos_right (le_max_right cL cR) (min_le_right F 0))
+
 /-- Upper bound in terms of `max` and `min` of the states. -/
 theorem upwindInterfacialFlux_le_max_min (F cL cR : ℝ) :
     upwindInterfacialFlux F cL cR ≤ max cL cR * max F 0 + min cL cR * min F 0 := by
@@ -541,14 +596,18 @@ section HydrostaticReconstruction
 
 /-- Left hydrostatically reconstructed depth $\max(0, h_L + z_L - \max(z_L, z_R))$. -/
 noncomputable def hydrostaticDepthLeft (zL zR hL : ℝ) : ℝ := max 0 (hL + zL - max zL zR)
+
 /-- Right hydrostatically reconstructed depth $\max(0, h_R + z_R - \max(z_L, z_R))$. -/
 noncomputable def hydrostaticDepthRight (zL zR hR : ℝ) : ℝ := max 0 (hR + zR - max zL zR)
+
 /-- Left interface hydrostatic topographic source $\frac{g}{2}((h_{i+1/2,-})^2 - h_L^2)$. -/
 noncomputable def hydrostaticSourceLeft (g zL zR hL : ℝ) : ℝ :=
   (g / 2) * (hydrostaticDepthLeft zL zR hL ^ 2 - hL ^ 2)
+
 /-- Right interface hydrostatic topographic source $\frac{g}{2}(h_R^2 - (h_{i-1/2,+})^2)$. -/
 noncomputable def hydrostaticSourceRight (g zL zR hR : ℝ) : ℝ :=
   (g / 2) * (hR ^ 2 - hydrostaticDepthRight zL zR hR ^ 2)
+
 /-- Centered Audusse--Perthame cell source
 $S_M = \frac{g}{2}((h_{M+1/2,-})^2 - (h_{M-1/2,+})^2)$. -/
 noncomputable def hydrostaticCellSource (g zL zM zR hM : ℝ) : ℝ :=
@@ -556,45 +615,58 @@ noncomputable def hydrostaticCellSource (g zL zM zR hM : ℝ) : ℝ :=
 
 theorem hydrostaticDepthLeft_def (zL zR hL : ℝ) :
     hydrostaticDepthLeft zL zR hL = max 0 (hL + zL - max zL zR) := rfl
+
 theorem hydrostaticDepthRight_def (zL zR hR : ℝ) :
     hydrostaticDepthRight zL zR hR = max 0 (hR + zR - max zL zR) := rfl
+
 theorem hydrostaticSourceLeft_def (g zL zR hL : ℝ) :
     hydrostaticSourceLeft g zL zR hL =
       (g / 2) * (hydrostaticDepthLeft zL zR hL ^ 2 - hL ^ 2) := rfl
+
 theorem hydrostaticSourceRight_def (g zL zR hR : ℝ) :
     hydrostaticSourceRight g zL zR hR =
       (g / 2) * (hR ^ 2 - hydrostaticDepthRight zL zR hR ^ 2) := rfl
+
 theorem hydrostaticCellSource_def (g zL zM zR hM : ℝ) :
     hydrostaticCellSource g zL zM zR hM =
       (g / 2) * (hydrostaticDepthLeft zM zR hM ^ 2 - hydrostaticDepthRight zL zM hM ^ 2) := rfl
 
 lemma hydrostaticDepthLeft_nonneg (zL zR hL : ℝ) : 0 ≤ hydrostaticDepthLeft zL zR hL :=
   le_max_left 0 _
+
 lemma hydrostaticDepthRight_nonneg (zL zR hR : ℝ) : 0 ≤ hydrostaticDepthRight zL zR hR :=
   le_max_left 0 _
+
 lemma hydrostaticDepthLeft_le {hL : ℝ} (hh : 0 ≤ hL) (zL zR : ℝ) :
     hydrostaticDepthLeft zL zR hL ≤ hL := max_le hh (by linarith [le_max_left zL zR])
+
 lemma hydrostaticDepthRight_le {hR : ℝ} (hh : 0 ≤ hR) (zL zR : ℝ) :
     hydrostaticDepthRight zL zR hR ≤ hR := max_le hh (by linarith [le_max_right zL zR])
+
 lemma hydrostaticDepthLeft_swap (zL zR h : ℝ) :
     hydrostaticDepthLeft zL zR h = hydrostaticDepthRight zR zL h := by
   rw [hydrostaticDepthLeft_def, hydrostaticDepthRight_def, max_comm zL zR]
+
 @[simp] lemma hydrostaticDepthLeft_eq_of_ge {zL zR hL : ℝ} (hz : zR ≤ zL) (hh : 0 ≤ hL) :
     hydrostaticDepthLeft zL zR hL = hL := by
   rw [hydrostaticDepthLeft_def, max_eq_left hz, add_sub_cancel_right, max_eq_right hh]
+
 @[simp] lemma hydrostaticDepthRight_eq_of_ge {zL zR hR : ℝ} (hz : zL ≤ zR) (hh : 0 ≤ hR) :
     hydrostaticDepthRight zL zR hR = hR := by
   rw [hydrostaticDepthRight_def, max_eq_right hz, add_sub_cancel_right, max_eq_right hh]
+
 /-- Sum of interface topographic sources equals the centered cell source. -/
 theorem hydrostaticSourceLeft_add_sourceRight (g zL zM zR hM : ℝ) :
     hydrostaticSourceLeft g zM zR hM + hydrostaticSourceRight g zL zM hM =
       hydrostaticCellSource g zL zM zR hM := by
   rw [hydrostaticSourceLeft_def, hydrostaticSourceRight_def, hydrostaticCellSource_def]; ring
+
 /-- **Well-balanced lake-at-rest depth symmetry**: if $h_L + z_L = h_R + z_R$, then
 $h_{i+1/2,-} = h_{i+1/2,+}$. -/
 theorem hydrostaticDepth_lake_at_rest {zL zR hL hR : ℝ} (h : hL + zL = hR + zR) :
     hydrostaticDepthLeft zL zR hL = hydrostaticDepthRight zL zR hR := by
   rw [hydrostaticDepthLeft_def, hydrostaticDepthRight_def, h]
+
 /-- **Well-balanced centered cell pressure-source balance** across cell $M$ at constant free
 surface ($h_L + z_L = h_M + z_M = h_R + z_R$). -/
 theorem hydrostaticPressure_sub_eq_cellSource_lake_at_rest (g : ℝ)
@@ -604,6 +676,7 @@ theorem hydrostaticPressure_sub_eq_cellSource_lake_at_rest (g : ℝ)
       hydrostaticCellSource g zL zM zR hM := by
   rw [hydrostaticCellSource_def, hydrostaticDepth_lake_at_rest hLM,
     ← hydrostaticDepth_lake_at_rest hMR]; ring
+
 /-- **Discrete consistency on wet cells**: when both reconstructed depths are wet,
 `hydrostaticCellSource` equals the midpoint discrete topographic force. -/
 theorem hydrostaticCellSource_eq_wet_consistent (g : ℝ) {zL zM zR hM : ℝ}
@@ -621,15 +694,18 @@ section PositivityAndDMP
 
 /-- Conservative 1D horizontal finite-volume mass update $h - \sigma\,(F_R - F_L)$. -/
 def fvMassUpdate (h σ FL FR : ℝ) : ℝ := h - σ * (FR - FL)
+
 /-- Conservative horizontal--vertical cell mass update
 $h - \sigma\,(F_R - F_L) - \Delta t\,(G_{\mathrm{top}} - G_{\mathrm{bot}})$. -/
 def fvCellMassUpdate (h σ dt FL FR Gbot Gtop : ℝ) : ℝ :=
   h - σ * (FR - FL) - dt * (Gtop - Gbot)
+
 /-- Conservative passive-tracer mass update $(h c)^{\mathrm{new}}$ using upwind interfacial fluxes
 for horizontal $(F_L, F_R)$ and vertical $(G_{\mathrm{bot}}, G_{\mathrm{top}})$ fluxes. -/
 noncomputable def fvTracerMassUpdate (h σ dt FL FR Gbot Gtop cM cL cR cBot cTop : ℝ) : ℝ :=
   h * cM - σ * (upwindInterfacialFlux FR cM cR - upwindInterfacialFlux FL cL cM) -
     dt * (upwindInterfacialFlux Gtop cM cTop - upwindInterfacialFlux Gbot cBot cM)
+
 /-- Updated passive-tracer concentration $(h c)^{\mathrm{new}} / h^{\mathrm{new}}$ for the
 conservative 5-point upwind scheme (meaningful whenever `fvCellMassUpdate > 0`). -/
 noncomputable def fvTracerUpdate (h σ dt FL FR Gbot Gtop cM cL cR cBot cTop : ℝ) : ℝ :=
@@ -637,16 +713,20 @@ noncomputable def fvTracerUpdate (h σ dt FL FR Gbot Gtop cM cL cR cBot cTop : �
     fvCellMassUpdate h σ dt FL FR Gbot Gtop
 
 theorem fvMassUpdate_def (h σ FL FR : ℝ) : fvMassUpdate h σ FL FR = h - σ * (FR - FL) := rfl
+
 theorem fvCellMassUpdate_def (h σ dt FL FR Gbot Gtop : ℝ) :
     fvCellMassUpdate h σ dt FL FR Gbot Gtop = h - σ * (FR - FL) - dt * (Gtop - Gbot) := rfl
+
 theorem fvTracerMassUpdate_def (h σ dt FL FR Gbot Gtop cM cL cR cBot cTop : ℝ) :
     fvTracerMassUpdate h σ dt FL FR Gbot Gtop cM cL cR cBot cTop =
       h * cM - σ * (upwindInterfacialFlux FR cM cR - upwindInterfacialFlux FL cL cM) -
         dt * (upwindInterfacialFlux Gtop cM cTop - upwindInterfacialFlux Gbot cBot cM) := rfl
+
 theorem fvTracerUpdate_def (h σ dt FL FR Gbot Gtop cM cL cR cBot cTop : ℝ) :
     fvTracerUpdate h σ dt FL FR Gbot Gtop cM cL cR cBot cTop =
       fvTracerMassUpdate h σ dt FL FR Gbot Gtop cM cL cR cBot cTop /
         fvCellMassUpdate h σ dt FL FR Gbot Gtop := rfl
+
 @[simp, grind =] lemma fvCellMassUpdate_zero_vertical (h σ dt FL FR : ℝ) :
     fvCellMassUpdate h σ dt FL FR 0 0 = fvMassUpdate h σ FL FR := by
   rw [fvCellMassUpdate_def, fvMassUpdate_def]; ring
@@ -674,31 +754,37 @@ theorem fvCellMassUpdate_nonneg_of_cfl {h σ dt FL FR Gbot Gtop : ℝ} (hσ : 0 
     (hcfl : σ * (max FR 0 - min FL 0) + dt * (max Gtop 0 - min Gbot 0) ≤ h) :
     0 ≤ fvCellMassUpdate h σ dt FL FR Gbot Gtop := by
   linarith [fvCellMassUpdate_ge_margin h σ dt FL FR Gbot Gtop hσ hdt]
+
 /-- Strict positivity of `fvCellMassUpdate` under the strict combined CFL condition. -/
 theorem fvCellMassUpdate_pos_of_cfl {h σ dt FL FR Gbot Gtop : ℝ} (hσ : 0 ≤ σ) (hdt : 0 ≤ dt)
     (hcfl : σ * (max FR 0 - min FL 0) + dt * (max Gtop 0 - min Gbot 0) < h) :
     0 < fvCellMassUpdate h σ dt FL FR Gbot Gtop := by
   linarith [fvCellMassUpdate_ge_margin h σ dt FL FR Gbot Gtop hσ hdt]
+
 /-- Positivity of `fvMassUpdate` under $\sigma\,(\max(F_R, 0) - \min(F_L, 0)) \le h$. -/
 theorem fvMassUpdate_nonneg_of_cfl {h σ FL FR : ℝ} (hσ : 0 ≤ σ)
     (hcfl : σ * (max FR 0 - min FL 0) ≤ h) : 0 ≤ fvMassUpdate h σ FL FR := by
   rw [← fvCellMassUpdate_zero_vertical h σ 0 FL FR]
   exact fvCellMassUpdate_nonneg_of_cfl hσ le_rfl (by simpa using hcfl)
+
 /-- Strict positivity of `fvMassUpdate` under $\sigma\,(\max(F_R, 0) - \min(F_L, 0)) < h$. -/
 theorem fvMassUpdate_pos_of_cfl {h σ FL FR : ℝ} (hσ : 0 ≤ σ)
     (hcfl : σ * (max FR 0 - min FL 0) < h) : 0 < fvMassUpdate h σ FL FR := by
   rw [← fvCellMassUpdate_zero_vertical h σ 0 FL FR]
   exact fvCellMassUpdate_pos_of_cfl hσ le_rfl (by simpa using hcfl)
+
 /-- Positivity of `fvMassUpdate` for split fluxes $F_L = F^+_L + F^-_M$, $F_R = F^+_M + F^-_R$. -/
 theorem fvMassUpdate_split_nonneg_of_cfl {h σ fPosL fNegM fPosM fNegR : ℝ} (hσ : 0 ≤ σ)
     (hL : 0 ≤ fPosL) (hR : fNegR ≤ 0) (hcfl : σ * (fPosM - fNegM) ≤ h) :
     0 ≤ fvMassUpdate h σ (fPosL + fNegM) (fPosM + fNegR) := by
   rw [fvMassUpdate_def]; linarith [mul_nonneg hσ hL, mul_nonpos_of_nonneg_of_nonpos hσ hR]
+
 /-- Strict positivity of `fvMassUpdate` for split fluxes under $\sigma\,(F^+_M - F^-_M) < h$. -/
 theorem fvMassUpdate_split_pos_of_cfl {h σ fPosL fNegM fPosM fNegR : ℝ} (hσ : 0 ≤ σ)
     (hL : 0 ≤ fPosL) (hR : fNegR ≤ 0) (hcfl : σ * (fPosM - fNegM) < h) :
     0 < fvMassUpdate h σ (fPosL + fNegM) (fPosM + fNegR) := by
   rw [fvMassUpdate_def]; linarith [mul_nonneg hσ hL, mul_nonpos_of_nonneg_of_nonpos hσ hR]
+
 /-- Non-negativity of the kinetic mass update under $\sigma\,(F^+_M - F^-_M) \le h_M$. -/
 theorem fvMassUpdate_kinetic_nonneg {χ : ℝ → ℝ} (hχ : IsKineticKernel χ)
     {hL hM hR uL uM uR cL cM cR σ : ℝ} (hhL : 0 ≤ hL) (hhR : 0 ≤ hR) (hcL : 0 < cL)
@@ -708,6 +794,7 @@ theorem fvMassUpdate_kinetic_nonneg {χ : ℝ → ℝ} (hχ : IsKineticKernel χ
       (kineticTotalMassFlux χ hM uM cM hR uR cR) :=
   fvMassUpdate_split_nonneg_of_cfl hσ (kineticFluxPos_nonneg hχ hhL uL hcL)
     (kineticFluxNeg_nonpos hχ hhR uR hcR) hcfl
+
 /-- Strict positivity of the kinetic mass update under $\sigma\,(F^+_M - F^-_M) < h_M$. -/
 theorem fvMassUpdate_kinetic_pos {χ : ℝ → ℝ} (hχ : IsKineticKernel χ)
     {hL hM hR uL uM uR cL cM cR σ : ℝ} (hhL : 0 ≤ hL) (hhR : 0 ≤ hR) (hcL : 0 < cL)
@@ -727,6 +814,7 @@ theorem fvTracerMassUpdate_eq_linear_comb (h σ dt FL FR Gbot Gtop cM cL cR cBot
   rw [fvTracerMassUpdate_def, upwindInterfacialFlux_eq_max_min FR cM cR,
     upwindInterfacialFlux_eq_max_min FL cL cM, upwindInterfacialFlux_eq_max_min Gtop cM cTop,
     upwindInterfacialFlux_eq_max_min Gbot cBot cM]; ring
+
 /-- **Constant-state preservation** for `fvTracerUpdate` when $h^{\mathrm{new}} \ne 0$. -/
 theorem fvTracerUpdate_const {h σ dt FL FR Gbot Gtop : ℝ} (c : ℝ)
     (hhNew : fvCellMassUpdate h σ dt FL FR Gbot Gtop ≠ 0) :
@@ -787,6 +875,7 @@ theorem le_fvTracerUpdate_of_cfl {m : ℝ}
   rw [heq, show m = wM * m + wL * m + wR * m + wBot * m + wTop * m by
     rw [← add_mul, ← add_mul, ← add_mul, ← add_mul, hsum, one_mul]]
   gcongr
+
 /-- Upper bound for `fvTracerUpdate` from a common upper bound $M$ on all five stencil values. -/
 theorem fvTracerUpdate_le_of_cfl {M : ℝ}
     (hMM : cM ≤ M) (hML : cL ≤ M) (hMR : cR ≤ M) (hMBot : cBot ≤ M) (hMTop : cTop ≤ M) :
@@ -796,6 +885,7 @@ theorem fvTracerUpdate_le_of_cfl {M : ℝ}
   rw [heq, show M = wM * M + wL * M + wR * M + wBot * M + wTop * M by
     rw [← add_mul, ← add_mul, ← add_mul, ← add_mul, hsum, one_mul]]
   gcongr
+
 /-- **5-point discrete minimum principle** for `fvTracerUpdate`. -/
 theorem min_le_fvTracerUpdate :
     min (min (min cM cL) cR) (min cBot cTop) ≤
@@ -805,6 +895,7 @@ theorem min_le_fvTracerUpdate :
     (((min_le_left _ _).trans (min_le_left _ _)).trans (min_le_right _ _))
     ((min_le_left _ _).trans (min_le_right _ _)) ((min_le_right _ _).trans (min_le_left _ _))
     ((min_le_right _ _).trans (min_le_right _ _))
+
 /-- **5-point discrete maximum principle** for `fvTracerUpdate`. -/
 theorem fvTracerUpdate_le_max :
     fvTracerUpdate h σ dt FL FR Gbot Gtop cM cL cR cBot cTop ≤
@@ -814,6 +905,7 @@ theorem fvTracerUpdate_le_max :
     (((le_max_right _ _).trans (le_max_left _ _)).trans (le_max_left _ _))
     ((le_max_right _ _).trans (le_max_left _ _)) ((le_max_left _ _).trans (le_max_right _ _))
     ((le_max_right _ _).trans (le_max_right _ _))
+
 /-- **Non-negativity of `fvTracerUpdate`** when all five stencil values are non-negative. -/
 theorem fvTracerUpdate_nonneg
     (hcM : 0 ≤ cM) (hcL : 0 ≤ cL) (hcR : 0 ≤ cR) (hcBot : 0 ≤ cBot) (hcTop : 0 ≤ cTop) :

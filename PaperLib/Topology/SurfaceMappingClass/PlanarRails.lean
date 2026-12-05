@@ -129,7 +129,9 @@ private def GridDir.opp : GridDir → GridDir
   | .east => .west | .west => .east | .north => .south | .south => .north
 
 private def addPt (p q : ℤ × ℤ) : ℤ × ℤ := (p.1 + q.1, p.2 + q.2)
+
 private def subPt (p q : ℤ × ℤ) : ℤ × ℤ := (p.1 - q.1, p.2 - q.2)
+
 private def scale4 (p : ℤ × ℤ) : ℤ × ℤ := (4 * p.1, 4 * p.2)
 
 private lemma intGridAdj_iff_exists_dir (p q : ℤ × ℤ) :

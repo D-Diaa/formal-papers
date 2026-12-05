@@ -1220,7 +1220,7 @@ lemma l1_diff_on_subset_le (d : ℕ) (hd : 1 ≤ d) :
         mul_le_mul_of_nonneg_left hrpow (by positivity)
     _ = √C₀ * (volume S).toReal ^ ((1 : ℝ) / 2) * R ^ (((d : ℝ) - 1) / 2) := by ring
 
-/-! ### Section 3: Bessel Kernel Estimates, Smoothed Kernel Bound, and Poisson Tail -/
+/-! ### Section 3: Bessel Kernel Estimates -/
 
 /-- Global uniform bound `|K_R(ξ)| ≤ ω_d R^d` for the Fourier transform of the closed `R`-ball. -/
 lemma abs_ballFourierKernel_le_volume (d : ℕ) (hd : 1 ≤ d) {R : ℝ} (hR : 0 < R)

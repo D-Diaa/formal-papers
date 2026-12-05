@@ -83,26 +83,36 @@ namespace BelyiType
 
 /-- Complementary numerator degree $k_1 := d - e_1$. -/
 @[expose] def k₁ (T : BelyiType) : ℕ := T.d - T.e₁
+
 lemma k₁_def (T : BelyiType) : T.k₁ = T.d - T.e₁ := rfl
 
 /-- Complementary branch-$1$ degree $k_2 := d - e_2$. -/
 @[expose] def k₂ (T : BelyiType) : ℕ := T.d - T.e₂
+
 lemma k₂_def (T : BelyiType) : T.k₂ = T.d - T.e₂ := rfl
 
 /-- Complementary denominator degree $k_3 := d - e_3$. -/
 @[expose] def k₃ (T : BelyiType) : ℕ := T.d - T.e₃
+
 lemma k₃_def (T : BelyiType) : T.k₃ = T.d - T.e₃ := rfl
 
 /-- Swapping $(d; e_1, e_2, e_3) \mapsto (d; e_2, e_1, e_3)$, corresponding to $x \mapsto 1 - x$. -/
 @[expose] def swapE₁E₂ (T : BelyiType) : BelyiType := ⟨T.d, T.e₂, T.e₁, T.e₃⟩
 
 @[simp, grind =] lemma swapE₁E₂_d (T : BelyiType) : T.swapE₁E₂.d = T.d := rfl
+
 @[simp, grind =] lemma swapE₁E₂_e₁ (T : BelyiType) : T.swapE₁E₂.e₁ = T.e₂ := rfl
+
 @[simp, grind =] lemma swapE₁E₂_e₂ (T : BelyiType) : T.swapE₁E₂.e₂ = T.e₁ := rfl
+
 @[simp, grind =] lemma swapE₁E₂_e₃ (T : BelyiType) : T.swapE₁E₂.e₃ = T.e₃ := rfl
+
 @[simp, grind =] lemma swapE₁E₂_k₁ (T : BelyiType) : T.swapE₁E₂.k₁ = T.k₂ := rfl
+
 @[simp, grind =] lemma swapE₁E₂_k₂ (T : BelyiType) : T.swapE₁E₂.k₂ = T.k₁ := rfl
+
 @[simp, grind =] lemma swapE₁E₂_k₃ (T : BelyiType) : T.swapE₁E₂.k₃ = T.k₃ := rfl
+
 @[simp] lemma swapE₁E₂_swapE₁E₂ (T : BelyiType) : T.swapE₁E₂.swapE₁E₂ = T := rfl
 
 /-- Genus-$0$ single-cycle combinatorial Belyi type: $1 \le e_i \le d$ and
@@ -119,24 +129,37 @@ def IsGenusZeroSingleCycle (T : BelyiType) : Prop :=
 namespace IsGenusZeroSingleCycle
 variable {T : BelyiType}
 lemma one_le_d (h : T.IsGenusZeroSingleCycle) : 1 ≤ T.d := h.1
+
 lemma one_le_e₁ (h : T.IsGenusZeroSingleCycle) : 1 ≤ T.e₁ := h.2.1
+
 lemma one_le_e₂ (h : T.IsGenusZeroSingleCycle) : 1 ≤ T.e₂ := h.2.2.1
+
 lemma one_le_e₃ (h : T.IsGenusZeroSingleCycle) : 1 ≤ T.e₃ := h.2.2.2.1
+
 lemma e₁_le_d (h : T.IsGenusZeroSingleCycle) : T.e₁ ≤ T.d := h.2.2.2.2.1
+
 lemma e₂_le_d (h : T.IsGenusZeroSingleCycle) : T.e₂ ≤ T.d := h.2.2.2.2.2.1
+
 lemma e₃_le_d (h : T.IsGenusZeroSingleCycle) : T.e₃ ≤ T.d := h.2.2.2.2.2.2.1
+
 lemma two_mul_d_add_one (h : T.IsGenusZeroSingleCycle) : 2 * T.d + 1 = T.e₁ + T.e₂ + T.e₃ :=
   h.2.2.2.2.2.2.2
+
 lemma k₁_add_k₃_add_one_eq_e₂ (h : T.IsGenusZeroSingleCycle) : T.k₁ + T.k₃ + 1 = T.e₂ := by
   have := h.e₁_le_d; have := h.e₃_le_d; have := h.two_mul_d_add_one; rw [k₁_def, k₃_def]; omega
+
 lemma k₁_add_k₂_add_one_eq_e₃ (h : T.IsGenusZeroSingleCycle) : T.k₁ + T.k₂ + 1 = T.e₃ := by
   have := h.e₁_le_d; have := h.e₂_le_d; have := h.two_mul_d_add_one; rw [k₁_def, k₂_def]; omega
+
 lemma k₂_add_k₃_add_one_eq_e₁ (h : T.IsGenusZeroSingleCycle) : T.k₂ + T.k₃ + 1 = T.e₁ := by
   have := h.e₂_le_d; have := h.e₃_le_d; have := h.two_mul_d_add_one; rw [k₂_def, k₃_def]; omega
+
 lemma k₃_lt_e₁ (h : T.IsGenusZeroSingleCycle) : T.k₃ < T.e₁ := by
   have := h.k₂_add_k₃_add_one_eq_e₁; omega
+
 lemma k₁_lt_e₃ (h : T.IsGenusZeroSingleCycle) : T.k₁ < T.e₃ := by
   have := h.k₁_add_k₂_add_one_eq_e₃; omega
+
 lemma swapE₁E₂ (h : T.IsGenusZeroSingleCycle) : T.swapE₁E₂.IsGenusZeroSingleCycle := by
   rcases h with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
   rw [isGenusZeroSingleCycle_iff]; simp only [swapE₁E₂_d, swapE₁E₂_e₁, swapE₁E₂_e₂, swapE₁E₂_e₃]
@@ -161,16 +184,23 @@ def IsAbstractBelyiType (T : BelyiType) : Prop :=
 namespace IsAbstractBelyiType
 variable {T : BelyiType}
 lemma two_le_e₁ (h : T.IsAbstractBelyiType) : 2 ≤ T.e₁ := h.1
+
 lemma e₁_le_e₂ (h : T.IsAbstractBelyiType) : T.e₁ ≤ T.e₂ := h.2.1
+
 lemma e₂_le_e₃ (h : T.IsAbstractBelyiType) : T.e₂ ≤ T.e₃ := h.2.2.1
+
 lemma e₃_le_d (h : T.IsAbstractBelyiType) : T.e₃ ≤ T.d := h.2.2.2.1
+
 lemma two_mul_d_add_one (h : T.IsAbstractBelyiType) : 2 * T.d + 1 = T.e₁ + T.e₂ + T.e₃ :=
   h.2.2.2.2
+
 /-- Every abstract Belyi type is a genus-$0$ single-cycle Belyi type. -/
 lemma isGenusZeroSingleCycle (h : T.IsAbstractBelyiType) : T.IsGenusZeroSingleCycle := by
   rcases h with ⟨h1, h2, h3, h4, h5⟩
   exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, h4, h5⟩
+
 lemma three_le_d (h : T.IsAbstractBelyiType) : 3 ≤ T.d := by rcases h with ⟨_, _, _, _, _⟩; omega
+
 lemma e₂_lt_d (h : T.IsAbstractBelyiType) : T.e₂ < T.d := by rcases h with ⟨_, _, _, _, _⟩; omega
 end IsAbstractBelyiType
 
@@ -397,6 +427,7 @@ namespace BelyiType
 
 /-- The positive integer Wronskian constant $c_W := e_3 \binom{e_3 - 1}{k_1} \binom{d}{k_3}$. -/
 @[expose] def wronskianConst (T : BelyiType) : ℕ := T.e₃ * (T.e₃ - 1).choose T.k₁ * T.d.choose T.k₃
+
 lemma wronskianConst_def (T : BelyiType) :
     T.wronskianConst = T.e₃ * (T.e₃ - 1).choose T.k₁ * T.d.choose T.k₃ := rfl
 
@@ -410,6 +441,7 @@ lemma wronskianConst_pos {T : BelyiType} (h : T.IsGenusZeroSingleCycle) :
 
 /-- The normalization constant $c_{\mathrm{norm}} := \binom{e_2 - 1}{k_1} = Q_{d, k_1, k_3}(1)$. -/
 @[expose] def belyiNormConst (T : BelyiType) : ℕ := (T.e₂ - 1).choose T.k₁
+
 lemma belyiNormConst_def (T : BelyiType) : T.belyiNormConst = (T.e₂ - 1).choose T.k₁ := rfl
 
 lemma belyiNormConst_pos {T : BelyiType} (h : T.IsGenusZeroSingleCycle) : 0 < T.belyiNormConst :=
@@ -832,12 +864,14 @@ namespace BelyiType
 /-- Normalized numerator cofactor $F_1 \in \mathbb{Q}[X]$ scaled so $P(1) = Q(1) = 1$. -/
 noncomputable def belyiF1 (T : BelyiType) : ℚ[X] :=
   C ((T.belyiNormConst : ℚ)⁻¹) * padeJacobiF1 (R := ℚ) T.d T.k₁ T.k₃
+
 lemma belyiF1_def (T : BelyiType) :
     T.belyiF1 = C ((T.belyiNormConst : ℚ)⁻¹) * padeJacobiF1 (R := ℚ) T.d T.k₁ T.k₃ := by rfl
 
 /-- Normalized denominator polynomial $Q \in \mathbb{Q}[X]$ scaled so $Q(1) = 1$. -/
 noncomputable def belyiQ (T : BelyiType) : ℚ[X] :=
   C ((T.belyiNormConst : ℚ)⁻¹) * padeJacobiQ (R := ℚ) T.d T.k₁ T.k₃
+
 lemma belyiQ_def (T : BelyiType) :
     T.belyiQ = C ((T.belyiNormConst : ℚ)⁻¹) * padeJacobiQ (R := ℚ) T.d T.k₁ T.k₃ := by rfl
 
@@ -849,12 +883,14 @@ $P - Q = (X - 1)^{e_2} F_2$. -/
 noncomputable def belyiF2 (T : BelyiType) : ℚ[X] :=
   C ((-1 : ℚ) ^ T.k₁ * (T.belyiNormConst : ℚ)⁻¹) *
     (padeJacobiF1 (R := ℚ) T.d T.k₂ T.k₃).comp (1 - X)
+
 lemma belyiF2_def (T : BelyiType) :
     T.belyiF2 = C ((-1 : ℚ) ^ T.k₁ * (T.belyiNormConst : ℚ)⁻¹) *
       (padeJacobiF1 (R := ℚ) T.d T.k₂ T.k₃).comp (1 - X) := by rfl
 
 /-- Leading coefficient $\ell(f) := \ell(P) \in \mathbb{Q}$ of `T.belyiP`. -/
 noncomputable def belyiLeadCoeff (T : BelyiType) : ℚ := T.belyiP.leadingCoeff
+
 lemma belyiLeadCoeff_def (T : BelyiType) : T.belyiLeadCoeff = T.belyiP.leadingCoeff := by rfl
 
 /-- Factorization at $0$: `T.belyiP = X ^ T.e₁ * T.belyiF1`. -/
@@ -1189,6 +1225,7 @@ lemma belyiQ_of_e₃_eq_d {T : BelyiType} (h : T.IsGenusZeroSingleCycle) (he₃ 
 
 /-- The polynomial dynamical Belyi family $(d; d - k, k + 1, d)$. -/
 @[expose] def polynomialFamilyType (d k : ℕ) : BelyiType := ⟨d, d - k, k + 1, d⟩
+
 lemma polynomialFamilyType_def (d k : ℕ) :
     polynomialFamilyType d k = ⟨d, d - k, k + 1, d⟩ := rfl
 
@@ -1301,6 +1338,7 @@ theorem belyiP_polynomialFamilyType_one {d : ℕ} (hd : 2 ≤ d) :
 
 /-- The symmetric dynamical Belyi family $(d; d - k, 2k + 1, d - k)$. -/
 @[expose] def symmetricFamilyType (d k : ℕ) : BelyiType := ⟨d, d - k, 2 * k + 1, d - k⟩
+
 lemma symmetricFamilyType_def (d k : ℕ) :
     symmetricFamilyType d k = ⟨d, d - k, 2 * k + 1, d - k⟩ := rfl
 

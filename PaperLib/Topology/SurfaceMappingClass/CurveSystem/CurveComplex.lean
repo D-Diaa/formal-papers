@@ -201,32 +201,41 @@ section FareyRigidity
 
 /-- First standard Farey triangle vertex `(1, 0)` (meridian slope). -/
 def fareySlopeZero : ProjectiveSlope := ProjectiveSlope.ofPrimitive ⟨(1, 0), by decide⟩
+
 /-- Second standard Farey triangle vertex `(0, 1)` (longitude slope). -/
 def fareySlopeInf : ProjectiveSlope := ProjectiveSlope.ofPrimitive ⟨(0, 1), by decide⟩
+
 /-- Third standard Farey triangle vertex `(1, 1)` (diagonal slope). -/
 def fareySlopeOne : ProjectiveSlope := ProjectiveSlope.ofPrimitive ⟨(1, 1), by decide⟩
+
 /-- The standard Farey triangle `{(1, 0), (0, 1), (1, 1)}` in `ProjectiveSlope`. -/
 def fareyStdTriangle : Finset ProjectiveSlope := {fareySlopeZero, fareySlopeInf, fareySlopeOne}
+
 /-- Numerator coordinate of `fareySlopeZero` is `1`. -/
 @[simp, grind =] theorem fareySlopeZero_p : fareySlopeZero.p = 1 := by
   change (ProjectiveSlope.ofPrimitive ⟨(1, 0), by decide⟩).1.1 = 1
   simp [ProjectiveSlope.ofPrimitive_def]
+
 /-- Denominator coordinate of `fareySlopeZero` is `0`. -/
 @[simp, grind =] theorem fareySlopeZero_q : fareySlopeZero.q = 0 := by
   change (ProjectiveSlope.ofPrimitive ⟨(1, 0), by decide⟩).1.2 = 0
   simp [ProjectiveSlope.ofPrimitive_def]
+
 /-- Numerator coordinate of `fareySlopeInf` is `0`. -/
 @[simp, grind =] theorem fareySlopeInf_p : fareySlopeInf.p = 0 := by
   change (ProjectiveSlope.ofPrimitive ⟨(0, 1), by decide⟩).1.1 = 0
   simp [ProjectiveSlope.ofPrimitive_def]
+
 /-- Denominator coordinate of `fareySlopeInf` is `1`. -/
 @[simp, grind =] theorem fareySlopeInf_q : fareySlopeInf.q = 1 := by
   change (ProjectiveSlope.ofPrimitive ⟨(0, 1), by decide⟩).1.2 = 1
   simp [ProjectiveSlope.ofPrimitive_def]
+
 /-- Numerator coordinate of `fareySlopeOne` is `1`. -/
 @[simp, grind =] theorem fareySlopeOne_p : fareySlopeOne.p = 1 := by
   change (ProjectiveSlope.ofPrimitive ⟨(1, 1), by decide⟩).1.1 = 1
   simp [ProjectiveSlope.ofPrimitive_def]
+
 /-- Denominator coordinate of `fareySlopeOne` is `1`. -/
 @[simp, grind =] theorem fareySlopeOne_q : fareySlopeOne.q = 1 := by
   change (ProjectiveSlope.ofPrimitive ⟨(1, 1), by decide⟩).1.2 = 1
@@ -236,10 +245,12 @@ def fareyStdTriangle : Finset ProjectiveSlope := {fareySlopeZero, fareySlopeInf,
 theorem farey_adj_zero_inf : projectiveFareyGraph.Adj fareySlopeZero fareySlopeInf := by
   rw [projectiveFareyGraph_adj, projectiveSlopeIntersection_def]
   change (fareySlopeZero.p * fareySlopeInf.q - fareySlopeZero.q * fareySlopeInf.p).natAbs = 1; simp
+
 /-- `fareySlopeInf` and `fareySlopeOne` are adjacent in `projectiveFareyGraph`. -/
 theorem farey_adj_inf_one : projectiveFareyGraph.Adj fareySlopeInf fareySlopeOne := by
   rw [projectiveFareyGraph_adj, projectiveSlopeIntersection_def]
   change (fareySlopeInf.p * fareySlopeOne.q - fareySlopeInf.q * fareySlopeOne.p).natAbs = 1; simp
+
 /-- `fareySlopeZero` and `fareySlopeOne` are adjacent in `projectiveFareyGraph`. -/
 theorem farey_adj_zero_one : projectiveFareyGraph.Adj fareySlopeZero fareySlopeOne := by
   rw [projectiveFareyGraph_adj, projectiveSlopeIntersection_def]
@@ -261,9 +272,11 @@ theorem isNClique_fareyStdTriangle : projectiveFareyGraph.IsNClique 3 fareyStdTr
       exact farey_adj_inf_one | exact farey_adj_inf_one.symm
 
 private def fareySlopeNegOne : ProjectiveSlope := ProjectiveSlope.ofPrimitive ⟨(-1, 1), by decide⟩
+
 private lemma fareySlopeNegOne_p : fareySlopeNegOne.p = -1 := by
   change (ProjectiveSlope.ofPrimitive ⟨(-1, 1), by decide⟩).1.1 = -1
   simp [ProjectiveSlope.ofPrimitive_def]
+
 private lemma fareySlopeNegOne_q : fareySlopeNegOne.q = 1 := by
   change (ProjectiveSlope.ofPrimitive ⟨(-1, 1), by decide⟩).1.2 = 1
   simp [ProjectiveSlope.ofPrimitive_def]
@@ -382,13 +395,16 @@ private lemma aut_fix_other_common_neighbor (f : SimpleGraph.Aut projectiveFarey
     first | exact (hne rfl).elim | exact (hfz₂_ne h).elim | exact h
 
 private def intSlope (n : ℤ) : ProjectiveSlope := ⟨(n, 1), by simp, Or.inl zero_lt_one⟩
+
 private lemma intSlope_adj_zero (n : ℤ) : projectiveFareyGraph.Adj fareySlopeZero (intSlope n) := by
   rw [projectiveFareyGraph_adj, projectiveSlopeIntersection_def]
   change (fareySlopeZero.p * 1 - fareySlopeZero.q * n).natAbs = 1; simp
+
 private lemma intSlope_adj_succ (n : ℤ) :
     projectiveFareyGraph.Adj (intSlope n) (intSlope (n + 1)) := by
   rw [projectiveFareyGraph_adj, projectiveSlopeIntersection_def]
   change (n * 1 - 1 * (n + 1)).natAbs = 1; simp
+
 private lemma int_gcd_eq_one_of_linear_comb {a b x y : ℤ} (h : x * a + y * b = 1) :
     Int.gcd a b = 1 := Nat.eq_one_of_dvd_one <| Int.natCast_dvd_natCast.mp <| by
   rw [Nat.cast_one, ← h]
@@ -640,6 +656,7 @@ theorem torusLinearCurveClass_neg (v : PrimitiveSlope) :
 /-- Essential simple closed curve class on `Circle × Circle` associated to `v : ProjectiveSlope`. -/
 noncomputable def torusSlopeCurveClass (v : ProjectiveSlope) :
     EssentialCurveClass (Circle × Circle) := torusLinearCurveClass ⟨v.1, v.2.1⟩
+
 /-- Definitional unfolding of `torusSlopeCurveClass`. -/
 theorem torusSlopeCurveClass_def (v : ProjectiveSlope) :
     torusSlopeCurveClass v = torusLinearCurveClass ⟨v.1, v.2.1⟩ := by rfl
@@ -854,10 +871,12 @@ theorem torusSlopeCurveClass_injective : Function.Injective torusSlopeCurveClass
       rw [← geomIntersectionNum_torusSlopeCurveClass, hxy,
         geomIntersectionNum_torusSlopeCurveClass, projectiveSlopeIntersection_self]; rfl
     exact_mod_cast h0
+
 /-- Surjectivity of `torusSlopeCurveClass`. -/
 theorem torusSlopeCurveClass_surjective : Function.Surjective torusSlopeCurveClass := fun α ↦ by
   obtain ⟨v, rfl⟩ := surjective_torusLinearCurveClass α
   exact ⟨ProjectiveSlope.ofPrimitive v, torusSlopeCurveClass_ofPrimitive v⟩
+
 /-- Bijectivity of `torusSlopeCurveClass`. -/
 theorem torusSlopeCurveClass_bijective : Function.Bijective torusSlopeCurveClass :=
   ⟨torusSlopeCurveClass_injective, torusSlopeCurveClass_surjective⟩
@@ -867,9 +886,11 @@ ProjectiveSlope`. -/
 noncomputable def torusCurveEquivProjectiveSlope :
     EssentialCurveClass (Circle × Circle) ≃ ProjectiveSlope :=
   (Equiv.ofBijective torusSlopeCurveClass torusSlopeCurveClass_bijective).symm
+
 /-- Inverse evaluation of `torusCurveEquivProjectiveSlope` is `torusSlopeCurveClass`. -/
 @[simp, grind =] theorem torusCurveEquivProjectiveSlope_symm_apply (v : ProjectiveSlope) :
     torusCurveEquivProjectiveSlope.symm v = torusSlopeCurveClass v := by rfl
+
 /-- Applying `torusCurveEquivProjectiveSlope` to `torusSlopeCurveClass v` recovers `v`. -/
 @[simp, grind =] theorem torusCurveEquivProjectiveSlope_torusSlopeCurveClass (v : ProjectiveSlope) :
     torusCurveEquivProjectiveSlope (torusSlopeCurveClass v) = v :=
@@ -902,6 +923,7 @@ noncomputable def torusFareyGraph : SimpleGraph (EssentialCurveClass (Circle × 
     obtain ⟨v, rfl⟩ := torusSlopeCurveClass_surjective α
     rw [geomIntersectionNum_torusSlopeCurveClass, projectiveSlopeIntersection_self] at h
     exact zero_ne_one h⟩
+
 /-- Adjacency characterization for `torusFareyGraph`. -/
 @[simp, grind =] theorem torusFareyGraph_adj {α β : EssentialCurveClass (Circle × Circle)} :
     torusFareyGraph.Adj α β ↔ geomIntersectionNum α β = 1 := Iff.rfl
@@ -917,10 +939,12 @@ noncomputable def torusFareyGraphIsoProjectiveFareyGraph :
     simp only [torusCurveEquivProjectiveSlope_torusSlopeCurveClass,
       projectiveFareyGraph_adj, torusFareyGraph_adj, geomIntersectionNum_torusSlopeCurveClass]
     rw [← Nat.cast_one (R := ℕ∞), Nat.cast_inj]
+
 /-- Forward evaluation of `torusFareyGraphIsoProjectiveFareyGraph`. -/
 @[simp, grind =] theorem torusFareyGraphIsoProjectiveFareyGraph_apply
     (α : EssentialCurveClass (Circle × Circle)) :
     torusFareyGraphIsoProjectiveFareyGraph α = torusCurveEquivProjectiveSlope α := by rfl
+
 /-- Inverse evaluation of `torusFareyGraphIsoProjectiveFareyGraph`. -/
 @[simp, grind =] theorem torusFareyGraphIsoProjectiveFareyGraph_symm_apply (v : ProjectiveSlope) :
     torusFareyGraphIsoProjectiveFareyGraph.symm v = torusSlopeCurveClass v := by rfl
@@ -933,6 +957,7 @@ noncomputable def torusMCGToFareyAut :
       map_rel_iff' := by intro α β; simp [torusFareyGraph_adj] }
   map_one' := RelIso.ext fun α ↦ one_smul (Homeomorph.MappingClassGroup (Circle × Circle)) α
   map_mul' g₁ g₂ := RelIso.ext fun α ↦ mul_smul g₁ g₂ α
+
 /-- Evaluation of `torusMCGToFareyAut g` on a curve class `α`. -/
 @[simp, grind =] theorem torusMCGToFareyAut_apply
     (g : Homeomorph.MappingClassGroup (Circle × Circle))
@@ -942,9 +967,11 @@ noncomputable def torusMCGToFareyAut :
 noncomputable def torusHyperellipticInvolution :
     Homeomorph.MappingClassGroup (Circle × Circle) :=
   Matrix.GeneralLinearGroup.torusMappingClassHom (-1)
+
 /-- Definitional unfolding of `torusHyperellipticInvolution`. -/
 theorem torusHyperellipticInvolution_def :
     torusHyperellipticInvolution = Matrix.GeneralLinearGroup.torusMappingClassHom (-1) := by rfl
+
 /-- The hyperelliptic involution is nontrivial. -/
 theorem torusHyperellipticInvolution_ne_one : torusHyperellipticInvolution ≠ 1 := fun h ↦ by
   have h1 := congrArg Homeomorph.MappingClassGroup.torusGLHom h
@@ -952,6 +979,7 @@ theorem torusHyperellipticInvolution_ne_one : torusHyperellipticInvolution ≠ 1
     Homeomorph.MappingClassGroup.leftInverse_torusGLHom_torusMappingClassHom, map_one] at h1
   have h0 := congrArg (fun M : GL (Fin 2) ℤ ↦ (M : Matrix (Fin 2) (Fin 2) ℤ) 0 0) h1
   norm_num at h0
+
 /-- The hyperelliptic involution has order `2`. -/
 @[simp] theorem torusHyperellipticInvolution_sq : torusHyperellipticInvolution ^ 2 = 1 := by
   rw [torusHyperellipticInvolution_def, ← map_pow]
@@ -1035,9 +1063,11 @@ theorem natCard_ker_torusMCGToFareyAut : Nat.card torusMCGToFareyAut.ker = 2 :=
 /-- The diagonal `(1, 1)` essential simple closed curve class on `Circle × Circle`. -/
 noncomputable def torusDiagonalClass : EssentialCurveClass (Circle × Circle) :=
   torusSlopeCurveClass fareySlopeOne
+
 /-- The standard 3-element finite rigid curve set `{meridian, longitude, (1, 1)}` on `T²`. -/
 noncomputable def torusStdRigidSet : Finset (EssentialCurveClass (Circle × Circle)) :=
   fareyStdTriangle.map torusCurveEquivProjectiveSlope.symm.toEmbedding
+
 private lemma mem_torusStdRigidSet_of_mem_fareyStdTriangle {v : ProjectiveSlope}
     (hv : v ∈ fareyStdTriangle) : torusSlopeCurveClass v ∈ torusStdRigidSet :=
   Finset.mem_map.mpr ⟨v, hv, rfl⟩

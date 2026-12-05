@@ -78,11 +78,13 @@ def lCompress (P : Polymatroid α) (e : α) (l : ℕ) : Polymatroid α :=
 /-- Ground set of `P.lCompress e l`. -/
 @[simp] lemma lCompress_ground (P : Polymatroid α) (e : α) (l : ℕ) :
     (P.lCompress e l).E = P.E \ {e} := rfl
+
 /-- Definition-level rank formula for `P.lCompress e l`. -/
 lemma lCompress_rk (P : Polymatroid α) (e : α) (l : ℕ) (X : Set α) :
     (P.lCompress e l).rk X =
       min (P.rk (X ∩ (P.E \ {e})) + l) (P.rk (insert e (X ∩ (P.E \ {e})))) -
         min (P.rk {e}) l := rfl
+
 /-- Unconditional rank formula for `P.lCompress e l` in terms of `X \ {e}` and `insert e X`. -/
 lemma lCompress_rk_eq_sdiff (P : Polymatroid α) (e : α) (l : ℕ) (X : Set α) :
     (P.lCompress e l).rk X =
@@ -93,18 +95,21 @@ lemma lCompress_rk_eq_sdiff (P : Polymatroid α) (e : α) (l : ℕ) (X : Set α)
     ext x; simp only [mem_inter_iff, mem_insert_iff, mem_sdiff, mem_singleton_iff]; tauto
   rw [lCompress_rk, ← P.rk_inter_ground (insert e (X ∩ (P.E \ {e}))), h2, P.rk_inter_ground,
     h1, P.rk_inter_ground]
+
 /-- Rank formula for `P.lCompress e l` on subsets of `P.E \ {e}`. -/
 lemma lCompress_rk_of_subset (P : Polymatroid α) (e : α) (l : ℕ) {X : Set α}
     (hX : X ⊆ P.E \ {e}) :
     (P.lCompress e l).rk X =
       min (P.rk X + l) (P.rk (insert e X)) - min (P.rk {e}) l := by
   rw [lCompress_rk, inter_eq_self_of_subset_left hX]
+
 /-- Simplified rank formula for `P.lCompress e l` on `X ⊆ P.E \ {e}` when `l ≤ P.rk {e}`. -/
 lemma lCompress_rk_of_le (P : Polymatroid α) (e : α) (l : ℕ) {X : Set α}
     (hX : X ⊆ P.E \ {e}) (hl : l ≤ P.rk {e}) :
     (P.lCompress e l).rk X = min (P.rk X) (P.rk (insert e X) - l) := by
   rw [lCompress_rk_of_subset P e l hX]
   have := P.rk_mono (singleton_subset_iff.mpr (mem_insert e X)); omega
+
 /-- Elementary `l`-compression never increases the rank of any set. -/
 lemma lCompress_rk_le (P : Polymatroid α) (e : α) (l : ℕ) (X : Set α) :
     (P.lCompress e l).rk X ≤ P.rk X := by
@@ -114,6 +119,7 @@ lemma lCompress_rk_le (P : Polymatroid α) (e : α) (l : ℕ) (X : Set α) :
   have h3 : P.rk (insert e (X \ {e})) ≤ P.rk {e} + P.rk (X \ {e}) :=
     singleton_union ▸ P.rk_union_le_add {e} (X \ {e})
   omega
+
 /-- Total rank formula for `P.lCompress e l`. -/
 lemma lCompress_r (P : Polymatroid α) (e : α) (l : ℕ) :
     (P.lCompress e l).r = min (P.rk (P.E \ {e}) + l) P.r - min (P.rk {e}) l := by
@@ -122,13 +128,16 @@ lemma lCompress_r (P : Polymatroid α) (e : α) (l : ℕ) :
   have h : insert e (P.E \ {e}) ∩ P.E = P.E := by
     ext x; simp only [mem_inter_iff, mem_insert_iff, mem_sdiff, mem_singleton_iff]; tauto
   rw [h, rk_ground]
+
 /-- Simplified total rank of `P.lCompress e l` when `l ≤ P.rk {e}`. -/
 lemma lCompress_r_of_le (P : Polymatroid α) (e : α) {l : ℕ} (hl : l ≤ P.rk {e}) :
     (P.lCompress e l).r = min (P.rk (P.E \ {e})) (P.r - l) := by
   rw [lCompress_r]; have := P.rk_le_r {e}; omega
+
 /-- Elementary `l`-compression cannot increase total rank. -/
 lemma lCompress_r_le (P : Polymatroid α) (e : α) (l : ℕ) : (P.lCompress e l).r ≤ P.r :=
   (P.lCompress_rk_le e l (P.E \ {e})).trans (P.rk_le_r _)
+
 /-- Elementary `l`-compression preserves `IsKPolymatroid k`. -/
 lemma lCompress_isKPolymatroid (P : Polymatroid α) (e : α) (l : ℕ) {k : ℕ}
     (hP : P.IsKPolymatroid k) : (P.lCompress e l).IsKPolymatroid k :=
@@ -140,6 +149,7 @@ lemma lCompress_zero (P : Polymatroid α) (e : α) : P.lCompress e 0 = P.delete 
   rw [lCompress_ground] at hX
   rw [lCompress_rk_of_subset P e 0 hX, delete_rk_of_subset P hX]
   have := P.rk_mono (subset_insert e X); omega
+
 /-- When `P.rk {e} ≤ l`, `l`-compression coincides with contraction of `{e}`. -/
 lemma lCompress_of_rk_le (P : Polymatroid α) (e : α) {l : ℕ} (hl : P.rk {e} ≤ l) :
     P.lCompress e l = P.contract {e} := by
@@ -147,6 +157,7 @@ lemma lCompress_of_rk_le (P : Polymatroid α) (e : α) {l : ℕ} (hl : P.rk {e} 
   rw [lCompress_ground] at hX
   rw [lCompress_rk_of_subset P e l hX, contract_rk, union_singleton]
   have := singleton_union ▸ P.rk_union_le_add {e} X; omega
+
 /-- Compressing a loop (`P.rk {e} = 0`) coincides with deleting `{e}`. -/
 lemma lCompress_of_rk_eq_zero (P : Polymatroid α) (e : α) (l : ℕ) (h0 : P.rk {e} = 0) :
     P.lCompress e l = P.delete {e} := by
@@ -155,10 +166,12 @@ lemma lCompress_of_rk_eq_zero (P : Polymatroid α) (e : α) (l : ℕ) (h0 : P.rk
   rw [lCompress_rk_of_subset P e l hX, delete_rk_of_subset P hX]
   have := P.rk_mono (subset_insert e X)
   have := singleton_union ▸ P.rk_union_le_add {e} X; omega
+
 /-- Compressing a point (`P.rk {e} = 1`) with `1 ≤ l` coincides with contracting `{e}`. -/
 lemma lCompress_of_rk_eq_one (P : Polymatroid α) (e : α) {l : ℕ} (h1 : P.rk {e} = 1) (hl : 1 ≤ l) :
     P.lCompress e l = P.contract {e} :=
   P.lCompress_of_rk_le e (h1 ▸ hl)
+
 /-- Compressing an element outside the ground set leaves `P` unchanged. -/
 lemma lCompress_of_notMem (P : Polymatroid α) {e : α} (he : e ∉ P.E) (l : ℕ) :
     P.lCompress e l = P := by
@@ -258,32 +271,39 @@ variable {α β : Type*} {P Q : Polymatroid α} {P' : Polymatroid β} {k l : ℕ
 `Q = P.lCompress e l` for some `e ∈ P.E`. -/
 def IsLCompression (k l : ℕ) (Q P : Polymatroid α) : Prop :=
   1 ≤ l ∧ l ≤ k - 1 ∧ ∃ e ∈ P.E, Q = P.lCompress e l
+
 /-- Unfolded definition of `Polymatroid.IsLCompression`. -/
 lemma isLCompression_def (k l : ℕ) (Q P : Polymatroid α) :
     IsLCompression k l Q P ↔ 1 ≤ l ∧ l ≤ k - 1 ∧ ∃ e ∈ P.E, Q = P.lCompress e l := Iff.rfl
 
 /-- `Q` is a compression of `P` (at parameter `k`) if it is an `l`-compression for some `l`. -/
 def IsCompression (k : ℕ) (Q P : Polymatroid α) : Prop := ∃ l, IsLCompression k l Q P
+
 /-- Unfolded definition of `Polymatroid.IsCompression`. -/
 lemma isCompression_def (k : ℕ) (Q P : Polymatroid α) :
     IsCompression k Q P ↔ ∃ l, IsLCompression k l Q P := Iff.rfl
+
 /-- Expanded characterization of `Polymatroid.IsCompression`. -/
 lemma isCompression_iff (k : ℕ) (Q P : Polymatroid α) :
     IsCompression k Q P ↔ ∃ l, 1 ≤ l ∧ l ≤ k - 1 ∧ ∃ e ∈ P.E, Q = P.lCompress e l := Iff.rfl
 
 /-- `P` is an `l`-decompression of `Q` (at parameter `k`) iff `Q` is an `l`-compression of `P`. -/
 def IsLDecompression (k l : ℕ) (P Q : Polymatroid α) : Prop := IsLCompression k l Q P
+
 /-- Unfolded definition of `Polymatroid.IsLDecompression`. -/
 lemma isLDecompression_def (k l : ℕ) (P Q : Polymatroid α) :
     IsLDecompression k l P Q ↔ IsLCompression k l Q P := Iff.rfl
+
 @[simp] lemma isLDecompression_iff (k l : ℕ) (P Q : Polymatroid α) :
     IsLDecompression k l P Q ↔ IsLCompression k l Q P := Iff.rfl
 
 /-- `P` is a decompression of `Q` (at parameter `k`) iff `Q` is a compression of `P`. -/
 def IsDecompression (k : ℕ) (P Q : Polymatroid α) : Prop := IsCompression k Q P
+
 /-- Unfolded definition of `Polymatroid.IsDecompression`. -/
 lemma isDecompression_def (k : ℕ) (P Q : Polymatroid α) :
     IsDecompression k P Q ↔ IsCompression k Q P := Iff.rfl
+
 @[simp] lemma isDecompression_iff (k : ℕ) (P Q : Polymatroid α) :
     IsDecompression k P Q ↔ IsCompression k Q P := Iff.rfl
 
@@ -291,47 +311,64 @@ lemma isDecompression_def (k : ℕ) (P Q : Polymatroid α) :
 `1 ≤ l ≤ k - 1` and some `e ∈ P.E` with `2 ≤ P.rk {e}`. -/
 def IsHighRankCompression (k : ℕ) (Q P : Polymatroid α) : Prop :=
   ∃ l, 1 ≤ l ∧ l ≤ k - 1 ∧ ∃ e ∈ P.E, 2 ≤ P.rk {e} ∧ Q = P.lCompress e l
+
 /-- Unfolded definition of `Polymatroid.IsHighRankCompression`. -/
 lemma isHighRankCompression_def (k : ℕ) (Q P : Polymatroid α) :
     IsHighRankCompression k Q P ↔
       ∃ l, 1 ≤ l ∧ l ≤ k - 1 ∧ ∃ e ∈ P.E, 2 ≤ P.rk {e} ∧ Q = P.lCompress e l := Iff.rfl
 
 lemma IsLCompression.isCompression (h : IsLCompression k l Q P) : IsCompression k Q P := ⟨l, h⟩
+
 lemma IsHighRankCompression.isCompression (h : IsHighRankCompression k Q P) :
     IsCompression k Q P := by
   obtain ⟨l, hl1, hlk, e, he, _, rfl⟩ := h; exact ⟨l, hl1, hlk, e, he, rfl⟩
+
 lemma IsLCompression.subset_ground (h : IsLCompression k l Q P) : Q.E ⊆ P.E := by
   obtain ⟨_, _, e, _, rfl⟩ := h; exact sdiff_subset
+
 /-- An `l`-compression drops the ground-set cardinality by exactly `1`. -/
 lemma IsLCompression.ncard_ground_add_one (h : IsLCompression k l Q P) :
     Q.E.ncard + 1 = P.E.ncard := by
   obtain ⟨_, _, e, he, rfl⟩ := h
   rw [lCompress_ground, ← ncard_insert_of_notMem (notMem_sdiff_of_mem (mem_singleton e))
     P.finite_ground.sdiff, insert_sdiff_singleton, insert_eq_of_mem he]
+
 lemma IsLCompression.ncard_ground_lt (h : IsLCompression k l Q P) : Q.E.ncard < P.E.ncard := by
   have := h.ncard_ground_add_one; omega
+
 lemma IsLCompression.ne (h : IsLCompression k l Q P) : Q ≠ P := fun heq ↦ by
   have := h.ncard_ground_lt; rw [heq] at this; exact lt_irrefl _ this
+
 lemma IsLCompression.isKPolymatroid (h : IsLCompression k l Q P) (hP : P.IsKPolymatroid k) :
     Q.IsKPolymatroid k := by
   obtain ⟨_, _, e, _, rfl⟩ := h; exact P.lCompress_isKPolymatroid e l hP
+
 lemma IsLCompression.r_le (h : IsLCompression k l Q P) : Q.r ≤ P.r := by
   obtain ⟨_, _, e, _, rfl⟩ := h; exact P.lCompress_r_le e l
+
 lemma IsCompression.subset_ground (h : IsCompression k Q P) : Q.E ⊆ P.E :=
   let ⟨_, hl⟩ := h; hl.subset_ground
+
 lemma IsCompression.ncard_ground_add_one (h : IsCompression k Q P) :
     Q.E.ncard + 1 = P.E.ncard := let ⟨_, hl⟩ := h; hl.ncard_ground_add_one
+
 lemma IsCompression.ncard_ground_lt (h : IsCompression k Q P) : Q.E.ncard < P.E.ncard :=
   let ⟨_, hl⟩ := h; hl.ncard_ground_lt
+
 lemma IsCompression.ne (h : IsCompression k Q P) : Q ≠ P := let ⟨_, hl⟩ := h; hl.ne
+
 /-- Compression preserves `IsKPolymatroid k`. -/
 lemma IsCompression.isKPolymatroid (h : IsCompression k Q P) (hP : P.IsKPolymatroid k) :
     Q.IsKPolymatroid k := let ⟨_, hl⟩ := h; hl.isKPolymatroid hP
+
 lemma IsCompression.r_le (h : IsCompression k Q P) : Q.r ≤ P.r := let ⟨_, hl⟩ := h; hl.r_le
+
 lemma IsHighRankCompression.ncard_ground_add_one (h : IsHighRankCompression k Q P) :
     Q.E.ncard + 1 = P.E.ncard := h.isCompression.ncard_ground_add_one
+
 lemma IsHighRankCompression.ncard_ground_lt (h : IsHighRankCompression k Q P) :
     Q.E.ncard < P.E.ncard := h.isCompression.ncard_ground_lt
+
 lemma IsHighRankCompression.isKPolymatroid (h : IsHighRankCompression k Q P)
     (hP : P.IsKPolymatroid k) : Q.IsKPolymatroid k := h.isCompression.isKPolymatroid hP
 
@@ -341,12 +378,14 @@ lemma IsLCompression.exists_isLCompression_isIso (h : IsLCompression k l Q P) (f
   obtain ⟨hl1, hlk, e, he, rfl⟩ := h
   exact ⟨P'.lCompress (f.toEquiv ⟨e, he⟩).1 l,
     ⟨hl1, hlk, (f.toEquiv ⟨e, he⟩).1, (f.toEquiv ⟨e, he⟩).2, rfl⟩, ⟨f.lCompress he l⟩⟩
+
 /-- Transfer a compression across a polymatroid isomorphism `f : P.Iso P'`. -/
 lemma IsCompression.exists_isCompression_isIso (h : IsCompression k Q P) (f : P.Iso P') :
     ∃ Q' : Polymatroid β, IsCompression k Q' P' ∧ Q.IsIso Q' := by
   obtain ⟨l, hl⟩ := h
   obtain ⟨Q', hQ', hiso⟩ := hl.exists_isLCompression_isIso f
   exact ⟨Q', hQ'.isCompression, hiso⟩
+
 /-- Transfer a high-rank compression across a polymatroid isomorphism `f : P.Iso P'`. -/
 lemma IsHighRankCompression.exists_isHighRankCompression_isIso (h : IsHighRankCompression k Q P)
     (f : P.Iso P') :
@@ -355,13 +394,16 @@ lemma IsHighRankCompression.exists_isHighRankCompression_isIso (h : IsHighRankCo
   refine ⟨P'.lCompress (f.toEquiv ⟨e, he⟩).1 l,
     ⟨l, hl1, hlk, (f.toEquiv ⟨e, he⟩).1, (f.toEquiv ⟨e, he⟩).2, ?_, rfl⟩, ⟨f.lCompress he l⟩⟩
   rw [← f.image_singleton he, f.rk_image]; exact hrk
+
 lemma IsIso.exists_isLCompression_isIso (hPP' : P.IsIso P') (h : IsLCompression k l Q P) :
     ∃ Q' : Polymatroid β, IsLCompression k l Q' P' ∧ Q.IsIso Q' :=
   let ⟨f⟩ := hPP'; h.exists_isLCompression_isIso f
+
 /-- Transfer a compression across `P.IsIso P'`. -/
 lemma IsIso.exists_isCompression_isIso (hPP' : P.IsIso P') (h : IsCompression k Q P) :
     ∃ Q' : Polymatroid β, IsCompression k Q' P' ∧ Q.IsIso Q' :=
   let ⟨f⟩ := hPP'; h.exists_isCompression_isIso f
+
 lemma IsIso.exists_isHighRankCompression_isIso (hPP' : P.IsIso P')
     (h : IsHighRankCompression k Q P) :
     ∃ Q' : Polymatroid β, IsHighRankCompression k Q' P' ∧ Q.IsIso Q' :=
@@ -379,6 +421,7 @@ minor for `C` and every compression of `P` belongs to `C`. -/
 def IsCompressionMinimalExcludedMinor (k : ℕ) (C : Polymatroid α → Prop)
     (P : Polymatroid α) : Prop :=
   IsExcludedMinor C P ∧ ∀ Q, IsCompression k Q P → C Q
+
 /-- Unfolded definition of `Polymatroid.IsCompressionMinimalExcludedMinor`. -/
 lemma isCompressionMinimalExcludedMinor_def (k : ℕ) (C : Polymatroid α → Prop)
     (P : Polymatroid α) :
@@ -431,11 +474,13 @@ theorem IsIso.isCompressionMinimalExcludedMinor_iff.{u} {α β : Type u}
 def IsExcludedMinorCompressionStep (k : ℕ) (C : Polymatroid α → Prop)
     (P Q : Polymatroid α) : Prop :=
   IsExcludedMinor C P ∧ IsExcludedMinor C Q ∧ IsHighRankCompression k Q P
+
 /-- Unfolded definition of `Polymatroid.IsExcludedMinorCompressionStep`. -/
 lemma isExcludedMinorCompressionStep_def (k : ℕ) (C : Polymatroid α → Prop)
     (P Q : Polymatroid α) :
     IsExcludedMinorCompressionStep k C P Q ↔
       IsExcludedMinor C P ∧ IsExcludedMinor C Q ∧ IsHighRankCompression k Q P := Iff.rfl
+
 lemma IsExcludedMinorCompressionStep.ncard_ground_lt
     (h : IsExcludedMinorCompressionStep k C P Q) : Q.E.ncard < P.E.ncard :=
   h.2.2.ncard_ground_lt

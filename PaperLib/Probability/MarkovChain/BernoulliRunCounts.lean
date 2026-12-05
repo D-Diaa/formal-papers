@@ -83,10 +83,14 @@ lemma maximalRunLengths_def (bs : List Bool) :
         maximalRunLengthsAux_true_eq_takeWhile 0 bs'
 
 @[simp, grind =] lemma maximalRunLengths_nil : maximalRunLengths [] = [] := by rfl
+
 @[simp, grind =] lemma maximalRunLengths_false_cons (bs : List Bool) :
     maximalRunLengths (false :: bs) = maximalRunLengths bs := by rfl
+
 lemma maximalRunLengths_singleton_false : maximalRunLengths [false] = [] := by rfl
+
 @[simp, grind =] lemma maximalRunLengths_singleton_true : maximalRunLengths [true] = [1] := by rfl
+
 @[simp, grind =] lemma maximalRunLengths_true_false_cons (bs : List Bool) :
     maximalRunLengths (true :: false :: bs) = 1 :: maximalRunLengths bs := by rfl
 
@@ -230,9 +234,12 @@ def trailingTrueRun (bs : List Bool) : ℕ :=
 
 lemma trailingTrueRun_def (bs : List Bool) :
     trailingTrueRun bs = bs.foldl (fun c b ↦ if b then c + 1 else 0) 0 := by rfl
+
 @[simp, grind =] lemma trailingTrueRun_nil : trailingTrueRun [] = 0 := by rfl
+
 @[simp, grind =] lemma trailingTrueRun_append_false (bs : List Bool) :
     trailingTrueRun (bs ++ [false]) = 0 := by simp [trailingTrueRun]
+
 @[simp, grind =] lemma trailingTrueRun_append_true (bs : List Bool) :
     trailingTrueRun (bs ++ [true]) = trailingTrueRun bs + 1 := by simp [trailingTrueRun]
 
@@ -291,24 +298,35 @@ def finAtLeastRunCount (n k : ℕ) (x : Fin n → Bool) : ℕ :=
 
 lemma exactRunCount_def (k : ℕ) (bs : List Bool) :
     exactRunCount k bs = (maximalRunLengths bs).count k := by rfl
+
 lemma atLeastRunCount_def (k : ℕ) (bs : List Bool) :
     atLeastRunCount k bs = (maximalRunLengths bs).countP (fun r ↦ decide (k ≤ r)) := by rfl
+
 lemma finExactRunCount_def (n k : ℕ) (x : Fin n → Bool) :
     finExactRunCount n k x = exactRunCount k (List.ofFn x) := by rfl
+
 lemma finAtLeastRunCount_def (n k : ℕ) (x : Fin n → Bool) :
     finAtLeastRunCount n k x = atLeastRunCount k (List.ofFn x) := by rfl
+
 @[simp, grind =] lemma finExactRunCount_apply (n k : ℕ) (x : Fin n → Bool) :
     finExactRunCount n k x = exactRunCount k (List.ofFn x) := by rfl
+
 @[simp, grind =] lemma finAtLeastRunCount_apply (n k : ℕ) (x : Fin n → Bool) :
     finAtLeastRunCount n k x = atLeastRunCount k (List.ofFn x) := by rfl
+
 @[simp, grind =] lemma exactRunCount_nil (k : ℕ) : exactRunCount k [] = 0 := by rfl
+
 @[simp, grind =] lemma atLeastRunCount_nil (k : ℕ) : atLeastRunCount k [] = 0 := by rfl
+
 @[simp, grind =] lemma exactRunCount_false_cons (k : ℕ) (bs : List Bool) :
     exactRunCount k (false :: bs) = exactRunCount k bs := by rfl
+
 @[simp, grind =] lemma atLeastRunCount_false_cons (k : ℕ) (bs : List Bool) :
     atLeastRunCount k (false :: bs) = atLeastRunCount k bs := by rfl
+
 @[simp, grind =] lemma exactRunCount_append_false (k : ℕ) (bs : List Bool) :
     exactRunCount k (bs ++ [false]) = exactRunCount k bs := by simp [exactRunCount]
+
 @[simp, grind =] lemma atLeastRunCount_append_false (k : ℕ) (bs : List Bool) :
     atLeastRunCount k (bs ++ [false]) = atLeastRunCount k bs := by simp [atLeastRunCount]
 
@@ -530,6 +548,7 @@ lemma stepBlockLengths_def (bs : List Bool) :
   | cons b bs' => cases b with | false => rfl | true => exact stepBlockLengthsAux_succ_eq 1 bs'
 
 @[simp, grind =] lemma stepBlockLengths_nil : stepBlockLengths [] = [1] := by rfl
+
 @[simp, grind =] lemma stepBlockLengths_false_cons (bs : List Bool) :
     stepBlockLengths (false :: bs) = 1 :: stepBlockLengths bs := by rfl
 
@@ -551,8 +570,10 @@ def stepRunHistogram (M : ℕ) (bs : List Bool) (lam : ℕ) : ℕ :=
 
 lemma stepRunHistogram_def (M : ℕ) (bs : List Bool) (lam : ℕ) :
     stepRunHistogram M bs lam = if M = 0 then 0 else (stepBlockLengths bs).count lam := by rfl
+
 @[simp, grind =] lemma stepRunHistogram_zero (bs : List Bool) (lam : ℕ) :
     stepRunHistogram 0 bs lam = 0 := by rfl
+
 lemma stepRunHistogram_of_pos {M : ℕ} (hM : 1 ≤ M) (bs : List Bool) (lam : ℕ) :
     stepRunHistogram M bs lam = (stepBlockLengths bs).count lam := by
   simp [stepRunHistogram, show M ≠ 0 by omega]

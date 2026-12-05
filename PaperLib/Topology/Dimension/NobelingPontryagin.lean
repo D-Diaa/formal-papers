@@ -70,6 +70,7 @@ noncomputable def openCoverNerveMap [AddCommMonoid E] [Module ℝ E] {r : ℕ}
 theorem openCoverNerveMap_def [AddCommMonoid E] [Module ℝ E] {r : ℕ}
     (U : Fin r → Set X) (p : Fin r → E) :
     openCoverNerveMap U p = fun x ↦ ∑ i : Fin r, openCoverPartition U i x • p i := rfl
+
 /-- Pointwise evaluation of `Metric.openCoverNerveMap`. -/
 @[simp, grind =] theorem openCoverNerveMap_apply [AddCommMonoid E] [Module ℝ E] {r : ℕ}
     (U : Fin r → Set X) (p : Fin r → E) (x : X) :
@@ -165,6 +166,7 @@ def deltaInjectiveSet (X : Type*) [PseudoMetricSpace X] (k : ℕ) (δ : ℝ) :
 /-- Definitional formula for `Metric.deltaInjectiveSet`. -/
 theorem deltaInjectiveSet_def (X : Type*) [PseudoMetricSpace X] (k : ℕ) (δ : ℝ) :
     deltaInjectiveSet X k δ = {f | ∀ x₁ x₂ : X, δ ≤ dist x₁ x₂ → f x₁ ≠ f x₂} := rfl
+
 /-- Membership characterization of `Metric.deltaInjectiveSet`. -/
 @[grind =] theorem mem_deltaInjectiveSet_iff {X : Type*} [PseudoMetricSpace X] {k : ℕ}
     {δ : ℝ} {f : X →ᵇ EuclideanSpace ℝ (Fin (2 * k + 1))} :
@@ -301,6 +303,7 @@ theorem HasCoveringDimLE.exists_isClosedEmbedding_euclideanSpace {X : Type*}
   let ⟨f, hf, _⟩ :=
     hdim.exists_isClosedEmbedding_norm_sub_lt (f₀ := fun _ ↦ 0) continuous_const zero_lt_one
   ⟨f, hf⟩
+
 /-- **Nöbeling–Pontryagin embedding theorem**: every separable metrizable space $X$ with
 `HasCoveringDimLE X k` admits a topological embedding into
 `EuclideanSpace ℝ (Fin (2 * k + 1))`. -/
@@ -325,9 +328,11 @@ noncomputable def sphereNorthPole (n : ℕ) :
 /-- Definitional formula for `sphereNorthPole`. -/
 theorem sphereNorthPole_def (n : ℕ) :
     sphereNorthPole n = ⟨EuclideanSpace.single 0 1, by simp⟩ := rfl
+
 /-- Underlying Euclidean vector of `sphereNorthPole n` is `EuclideanSpace.single 0 1`. -/
 @[simp, grind =] theorem sphereNorthPole_coe (n : ℕ) :
     (sphereNorthPole n : EuclideanSpace ℝ (Fin (n + 1))) = EuclideanSpace.single 0 1 := rfl
+
 private lemma sphere_apply_zero_sq_add_sum_succ_sq {n : ℕ}
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) :
     (x.1 0) ^ 2 + ∑ i : Fin n, (x.1 i.succ) ^ 2 = 1 := by
@@ -335,6 +340,7 @@ private lemma sphere_apply_zero_sq_add_sum_succ_sq {n : ℕ}
   have hsq : ∑ j : Fin (n + 1), (x.1 j) ^ 2 = 1 := by
     rw [← EuclideanSpace.real_norm_sq_eq, hnorm, one_pow]
   rwa [Fin.sum_univ_succ] at hsq
+
 private lemma sphere_eq_northPole_iff {n : ℕ}
     {x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1} :
     x = sphereNorthPole n ↔ x.1 0 = 1 := by
@@ -345,6 +351,7 @@ private lemma sphere_eq_northPole_iff {n : ℕ}
   have hi0 : (x.1 i.succ) ^ 2 = 0 :=
     (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hsum i (Finset.mem_univ i)
   simp [sq_eq_zero_iff.mp hi0]
+
 private lemma one_sub_apply_zero_pos_of_ne_northPole {n : ℕ}
     {x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1} (hx : x ≠ sphereNorthPole n) :
     0 < 1 - x.1 0 := by
@@ -388,10 +395,12 @@ noncomputable def invStereographic (n : ℕ) (y : EuclideanSpace ℝ (Fin n)) :
 theorem invStereographic_def (n : ℕ) (y : EuclideanSpace ℝ (Fin n)) :
     invStereographic n y = ⟨WithLp.toLp 2 (Fin.cons ((‖y‖ ^ 2 - 1) / (‖y‖ ^ 2 + 1))
       (fun i : Fin n ↦ 2 * y i / (‖y‖ ^ 2 + 1))), invStereographicAux_mem_sphere y⟩ := rfl
+
 /-- Zeroth coordinate of `invStereographic n y`. -/
 @[simp, grind =] theorem invStereographic_coe_zero (n : ℕ) (y : EuclideanSpace ℝ (Fin n)) :
     (invStereographic n y : EuclideanSpace ℝ (Fin (n + 1))) 0 =
       (‖y‖ ^ 2 - 1) / (‖y‖ ^ 2 + 1) := rfl
+
 /-- Successor coordinate `i.succ` of `invStereographic n y`. -/
 @[simp, grind =] theorem invStereographic_coe_succ (n : ℕ) (y : EuclideanSpace ℝ (Fin n))
     (i : Fin n) : (invStereographic n y : EuclideanSpace ℝ (Fin (n + 1))) i.succ =
@@ -460,6 +469,7 @@ noncomputable def invStereographicHomeomorph (n : ℕ) :
     (y : EuclideanSpace ℝ (Fin n)) :
     (invStereographicHomeomorph n y :
       Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) = invStereographic n y := rfl
+
 /-- Coordinate evaluation of `(invStereographicHomeomorph n).symm`. -/
 @[simp, grind =] theorem invStereographicHomeomorph_symm_apply (n : ℕ)
     (x : ({sphereNorthPole n}ᶜ : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1)))
@@ -471,6 +481,7 @@ noncomputable def invStereographicHomeomorph (n : ℕ) :
 theorem isOpenEmbedding_invStereographic (n : ℕ) : IsOpenEmbedding (invStereographic n) :=
   isOpen_compl_singleton.isOpenEmbedding_subtypeVal.comp
     (invStereographicHomeomorph n).isOpenEmbedding
+
 /-- The range of `invStereographic n` is the punctured sphere $\{e_0\}^c \subseteq S^n$. -/
 @[simp, grind =] theorem range_invStereographic (n : ℕ) :
     range (invStereographic n) = {sphereNorthPole n}ᶜ := by
@@ -489,6 +500,7 @@ theorem HasCoveringDimLE.exists_isClosedEmbedding_sphere {X : Type*}
   exact ⟨invStereographic (2 * k + 1) ∘ g,
     ((continuous_invStereographic (2 * k + 1)).comp hg.continuous).isClosedEmbedding
       ((isOpenEmbedding_invStereographic (2 * k + 1)).injective.comp hg.injective)⟩
+
 /-- Every separable metrizable space $X$ with `HasCoveringDimLE X k` admits a topological embedding
 into the $(2k + 1)$-sphere $S^{2k+1} \subseteq \mathbb{R}^{2k+2}$. -/
 theorem HasCoveringDimLE.exists_isEmbedding_sphere {X : Type*}
@@ -498,6 +510,7 @@ theorem HasCoveringDimLE.exists_isEmbedding_sphere {X : Type*}
   obtain ⟨g, hg⟩ := hdim.exists_isEmbedding_euclideanSpace
   exact ⟨invStereographic (2 * k + 1) ∘ g,
     (isOpenEmbedding_invStereographic (2 * k + 1)).isEmbedding.comp hg⟩
+
 /-- Exact Lebesgue covering dimension of the Euclidean unit sphere: $\dim(S^k) = k$ for every
 $k \in \mathbb{N}$. -/
 @[simp, grind =_] theorem coveringDim_sphere (k : ℕ) :
@@ -511,19 +524,23 @@ $k \in \mathbb{N}$. -/
     (invStereographicHomeomorph k).symm.coveringDim_congr.trans (coveringDim_euclideanSpace k)
   rw [h0, hk]
   exact max_eq_right (by exact_mod_cast Nat.zero_le k)
+
 /-- For every $k \in \mathbb{N}$, the unit $k$-sphere $S^k \subseteq \mathbb{R}^{k+1}$ satisfies
 `HasCoveringDimLE` at $k$. -/
 theorem hasCoveringDimLE_sphere (k : ℕ) :
     HasCoveringDimLE (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) k :=
   coveringDim_le_iff.mp (coveringDim_sphere k).le
+
 /-- For every $k \in \mathbb{N}$, the unit $k$-sphere $S^k \subseteq \mathbb{R}^{k+1}$ does not
 satisfy `HasCoveringDimLT` at $k$. -/
 theorem not_hasCoveringDimLT_sphere (k : ℕ) :
     ¬ HasCoveringDimLT (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) k :=
   coveringDim_lt_iff.not.mp (by simp [coveringDim_sphere])
+
 /-- The $0$-sphere $S^0 \subseteq \mathbb{R}^1$ has Lebesgue covering dimension $0$. -/
 theorem coveringDim_sphere_zero :
     coveringDim (Metric.sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) = 0 := by simp
+
 /-- No map from the two-point $0$-sphere $S^0 \subseteq \mathbb{R}^1$ into $\mathbb{R}^0$ is
 injective, witnessing sharpness of the Nöbeling–Pontryagin bound $2k + 1$ at $k = 0$. -/
 theorem not_exists_injective_sphere_zero_euclideanZero :
@@ -538,6 +555,7 @@ theorem not_exists_injective_sphere_zero_euclideanZero :
     have h0 := congr_fun (congr_arg WithLp.ofLp (congr_arg Subtype.val h)) 0
     simp [ppos, pneg] at h0; linarith
   exact hne (hf hsub)
+
 /-- The $0$-sphere $S^0 \subseteq \mathbb{R}^1$ does not embed topologically into $\mathbb{R}^0$,
 showing that the target dimension $2k + 1$ in the Nöbeling–Pontryagin theorem is sharp at
 $k = 0$. -/
@@ -561,41 +579,51 @@ namespace MostowRegularSpace
 /-- Coordinate evaluation on `MostowRegularSpace G α`. -/
 instance instCoeFun (G α : Type*) : CoeFun (MostowRegularSpace G α) (fun _ ↦ G × α → ℝ) where
   coe v := WithLp.ofLp (p := 2) (V := G × α → ℝ) v
+
 /-- Constructs a vector in `MostowRegularSpace G α` from a coordinate function `G × α → ℝ`. -/
 def ofFn {G α : Type*} (f : G × α → ℝ) : MostowRegularSpace G α := WithLp.toLp 2 f
 
 /-- Definitional formula for `MostowRegularSpace.ofFn`. -/
 theorem ofFn_def {G α : Type*} (f : G × α → ℝ) : ofFn f = WithLp.toLp 2 f := rfl
+
 /-- Coordinate evaluation of `MostowRegularSpace.ofFn`. -/
 @[simp, grind =] theorem ofFn_apply {G α : Type*} (f : G × α → ℝ) (p : G × α) :
     ofFn f p = f p := rfl
+
 /-- Extensionality for `MostowRegularSpace G α` via coordinates on `G × α`. -/
 @[ext] protected theorem ext {G α : Type*} {v w : MostowRegularSpace G α} (h : ∀ p, v p = w p) :
     v = w := WithLp.ofLp_injective 2 (funext h)
+
 /-- Normed additive commutative group structure on `MostowRegularSpace G α`. -/
 noncomputable instance instNormedAddCommGroup (G α : Type*) [Fintype G] [Fintype α] :
     NormedAddCommGroup (MostowRegularSpace G α) :=
   inferInstanceAs (NormedAddCommGroup (EuclideanSpace ℝ (G × α)))
+
 /-- Real inner product space structure on `MostowRegularSpace G α`. -/
 noncomputable instance instInnerProductSpace (G α : Type*) [Fintype G] [Fintype α] :
     InnerProductSpace ℝ (MostowRegularSpace G α) :=
   inferInstanceAs (InnerProductSpace ℝ (EuclideanSpace ℝ (G × α)))
+
 /-- Finite-dimensionality of `MostowRegularSpace G α` for finite `G` and `α`. -/
 instance instFiniteDimensional (G α : Type*) [Fintype G] [Fintype α] :
     FiniteDimensional ℝ (MostowRegularSpace G α) :=
   inferInstanceAs (FiniteDimensional ℝ (EuclideanSpace ℝ (G × α)))
+
 /-- Completeness of `MostowRegularSpace G α` for finite `G` and `α`. -/
 instance instCompleteSpace (G α : Type*) [Fintype G] [Fintype α] :
     CompleteSpace (MostowRegularSpace G α) :=
   inferInstanceAs (CompleteSpace (EuclideanSpace ℝ (G × α)))
+
 /-- Second-countability of `MostowRegularSpace G α` for finite `G` and `α`. -/
 instance instSecondCountableTopology (G α : Type*) [Fintype G] [Fintype α] :
     SecondCountableTopology (MostowRegularSpace G α) :=
   inferInstanceAs (SecondCountableTopology (EuclideanSpace ℝ (G × α)))
+
 /-- Tietze extension property on `MostowRegularSpace G α` for finite `G` and `α`. -/
 instance instTietzeExtension (G α : Type*) [Fintype G] [Fintype α] :
     TietzeExtension.{w} (MostowRegularSpace G α) :=
   inferInstanceAs (TietzeExtension.{w} (EuclideanSpace ℝ (G × α)))
+
 /-- Left-regular group action $(g \cdot v)(h, i) = v(g^{-1} h, i)$ of `G` on
 `MostowRegularSpace G α`. -/
 instance (priority := high) instMulAction (G α : Type*) [Group G] :
@@ -605,26 +633,33 @@ instance (priority := high) instMulAction (G α : Type*) [Group G] :
   mul_smul g₁ g₂ v := MostowRegularSpace.ext fun p ↦ by
     change v ((g₁ * g₂)⁻¹ * p.1, p.2) = v (g₂⁻¹ * (g₁⁻¹ * p.1), p.2)
     simp [mul_inv_rev, mul_assoc]
+
 /-- Coordinate evaluation of the left-regular `G`-action on `MostowRegularSpace G α`. -/
 @[simp, grind =] theorem smul_apply {G α : Type*} [Group G] (g : G) (v : MostowRegularSpace G α)
     (p : G × α) : (g • v) p = v (g⁻¹ * p.1, p.2) := rfl
+
 /-- Coordinate evaluation of the left-regular action at an explicit pair `(h, i)`. -/
 theorem smul_apply_mk {G α : Type*} [Group G] (g h : G) (v : MostowRegularSpace G α) (i : α) :
     (g • v) (h, i) = v (g⁻¹ * h, i) := rfl
+
 /-- Coordinate evaluation of `0 : MostowRegularSpace G α`. -/
 @[simp, grind =] theorem zero_apply {G α : Type*} [Fintype G] [Fintype α] (p : G × α) :
     (0 : MostowRegularSpace G α) p = 0 := rfl
+
 /-- Coordinate evaluation of vector addition in `MostowRegularSpace G α`. -/
 @[simp, grind =] theorem add_apply {G α : Type*} [Fintype G] [Fintype α]
     (v w : MostowRegularSpace G α) (p : G × α) : (v + w) p = v p + w p := rfl
+
 /-- Coordinate evaluation of real scalar multiplication in `MostowRegularSpace G α`. -/
 @[simp, grind =] theorem real_smul_apply {G α : Type*} [Fintype G] [Fintype α] (c : ℝ)
     (v : MostowRegularSpace G α) (p : G × α) : (c • v) p = c * v p := rfl
+
 /-- Distributive left-regular action of `G` on `MostowRegularSpace G α`. -/
 instance (priority := high) instDistribMulAction (G α : Type*) [Group G] [Fintype G] [Fintype α] :
     DistribMulAction G (MostowRegularSpace G α) where
   smul_zero _ := MostowRegularSpace.ext fun _ ↦ rfl
   smul_add _ _ _ := MostowRegularSpace.ext fun _ ↦ rfl
+
 /-- Commutativity of the left-regular `G`-action with real scalar multiplication on
 `MostowRegularSpace G α`. -/
 instance instSMulCommClass (G α : Type*) [Group G] [Fintype G] [Fintype α] :
@@ -642,19 +677,23 @@ noncomputable def mostowRegularActionEquiv {G α : Type*} [Group G] [Fintype G] 
 theorem mostowRegularActionEquiv_def {G α : Type*} [Group G] [Fintype G] [Fintype α] (g : G) :
     mostowRegularActionEquiv (α := α) g =
       LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ ((Equiv.mulLeft g).prodCongr (Equiv.refl α)) := rfl
+
 /-- `mostowRegularActionEquiv g` evaluates as left-regular scalar multiplication by `g`. -/
 @[simp, grind =] theorem mostowRegularActionEquiv_apply {G α : Type*} [Group G] [Fintype G]
     [Fintype α] (g : G) (v : MostowRegularSpace G α) :
     mostowRegularActionEquiv g v = g • v := MostowRegularSpace.ext fun _ ↦ rfl
+
 /-- Inverse of `mostowRegularActionEquiv g` is `mostowRegularActionEquiv g⁻¹`. -/
 @[simp, grind =] theorem mostowRegularActionEquiv_symm {G α : Type*} [Group G] [Fintype G]
     [Fintype α] (g : G) :
     (mostowRegularActionEquiv (α := α) g).symm = mostowRegularActionEquiv g⁻¹ :=
   LinearIsometryEquiv.ext fun v ↦ (mostowRegularActionEquiv g).symm_apply_eq.mpr (by simp)
+
 /-- `mostowRegularActionEquiv 1` is the identity linear isometry equivalence. -/
 @[simp] theorem mostowRegularActionEquiv_one {G α : Type*} [Group G] [Fintype G] [Fintype α] :
     mostowRegularActionEquiv (G := G) (α := α) 1 =
       LinearIsometryEquiv.refl ℝ (MostowRegularSpace G α) := by ext v p; simp
+
 /-- Group homomorphism law for `mostowRegularActionEquiv`. -/
 theorem mostowRegularActionEquiv_mul {G α : Type*} [Group G] [Fintype G] [Fintype α]
     (g₁ g₂ : G) :
@@ -676,6 +715,7 @@ end MostowRegularSpace
 @[simp, grind =] theorem MostowRegularSpace.norm_smul {G α : Type*} [Group G] [Fintype G]
     [Fintype α] (g : G) (v : MostowRegularSpace G α) : ‖g • v‖ = ‖v‖ :=
   (mostowRegularActionEquiv g).norm_map v
+
 /-- Canonical linear isometry equivalence identifying `MostowRegularSpace G α` with
 `EuclideanSpace ℝ (Fin (Fintype.card G * Fintype.card α))`. -/
 noncomputable def mostowRegularSpaceEquivEuclidean (G α : Type*) [Fintype G] [Fintype α] :
@@ -687,21 +727,25 @@ noncomputable def mostowRegularSpaceEquivEuclidean (G α : Type*) [Fintype G] [F
 theorem mostowRegularSpaceEquivEuclidean_def (G α : Type*) [Fintype G] [Fintype α] :
     mostowRegularSpaceEquivEuclidean G α = LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
       ((Fintype.equivFin (G × α)).trans (finCongr (Fintype.card_prod G α))) := rfl
+
 /-- Coordinate evaluation of `mostowRegularSpaceEquivEuclidean`. -/
 @[simp] theorem mostowRegularSpaceEquivEuclidean_apply (G α : Type*) [Fintype G] [Fintype α]
     (v : MostowRegularSpace G α) (j : Fin (Fintype.card G * Fintype.card α)) :
     mostowRegularSpaceEquivEuclidean G α v j =
       v (((Fintype.equivFin (G × α)).trans (finCongr (Fintype.card_prod G α))).symm j) := rfl
+
 /-- Exact covering dimension of `MostowRegularSpace G α`:
 $\dim(V_{G, \alpha}) = |G| \cdot |\alpha|$. -/
 @[simp, grind =_] theorem coveringDim_mostowRegularSpace (G α : Type*) [Fintype G] [Fintype α] :
     coveringDim (MostowRegularSpace G α) = (Fintype.card G * Fintype.card α : ℕ) :=
   (mostowRegularSpaceEquivEuclidean G α).toHomeomorph.coveringDim_congr.trans
     (coveringDim_euclideanSpace _)
+
 /-- `MostowRegularSpace G α` has Lebesgue covering dimension at most $|G| \cdot |\alpha|$. -/
 theorem hasCoveringDimLE_mostowRegularSpace (G α : Type*) [Fintype G] [Fintype α] :
     HasCoveringDimLE (MostowRegularSpace G α) (Fintype.card G * Fintype.card α) :=
   coveringDim_le_iff.mp (coveringDim_mostowRegularSpace G α).le
+
 /-- The orbit-coinduced map $\Phi_{G, f} : X_0 \to V_{G, \alpha}$ associated to a $G$-set $X_0$ and
 a map $f : X_0 \to \ell^2(\alpha, \mathbb{R})$, defined by $\Phi_{G, f}(x)(h, i) = f(h^{-1} \cdot
 x)_i$. -/
@@ -713,20 +757,24 @@ def mostowCoinducedMap (G : Type*) [Group G] {α X₀ : Type*} [MulAction G X₀
 theorem mostowCoinducedMap_def (G : Type*) [Group G] {α X₀ : Type*} [MulAction G X₀]
     (f : X₀ → EuclideanSpace ℝ α) (x : X₀) :
     mostowCoinducedMap G f x = MostowRegularSpace.ofFn fun p ↦ f (p.1⁻¹ • x) p.2 := rfl
+
 /-- Coordinate evaluation of `mostowCoinducedMap`. -/
 @[simp, grind =] theorem mostowCoinducedMap_apply (G : Type*) [Group G] {α X₀ : Type*}
     [MulAction G X₀] (f : X₀ → EuclideanSpace ℝ α) (x : X₀) (p : G × α) :
     mostowCoinducedMap G f x p = f (p.1⁻¹ • x) p.2 := rfl
+
 /-- Coordinate evaluation of `mostowCoinducedMap` at an explicit pair `(h, i)`. -/
 theorem mostowCoinducedMap_apply_mk (G : Type*) [Group G] {α X₀ : Type*} [MulAction G X₀]
     (f : X₀ → EuclideanSpace ℝ α) (x : X₀) (h : G) (i : α) :
     mostowCoinducedMap G f x (h, i) = f (h⁻¹ • x) i := rfl
+
 /-- For every $G$-set $X_0$ and map $f : X_0 \to \ell^2(\alpha, \mathbb{R})$, the coinduced map
 `mostowCoinducedMap G f` is $G$-equivariant. -/
 @[simp, grind =] theorem mostowCoinducedMap_smul {G α X₀ : Type*} [Group G] [MulAction G X₀]
     (f : X₀ → EuclideanSpace ℝ α) (g : G) (x : X₀) :
     mostowCoinducedMap G f (g • x) = g • mostowCoinducedMap G f x := by
   ext p; simp [mul_inv_rev, mul_smul]
+
 /-- When $G$ and $\alpha$ are finite and $G$ acts continuously on $X_0$, `mostowCoinducedMap G f`
 is continuous whenever $f$ is continuous. -/
 @[continuity, fun_prop]
@@ -736,6 +784,7 @@ theorem continuous_mostowCoinducedMap {G α X₀ : Type*} [Group G] [Fintype G] 
     Continuous (mostowCoinducedMap G f) :=
   (PiLp.continuous_toLp 2 _).comp <| continuous_pi fun p ↦
     (PiLp.continuous_apply 2 _ p.2).comp (hf.comp (continuous_const_smul p.1⁻¹))
+
 /-- If $f : X_0 \to \ell^2(\alpha, \mathbb{R})$ is a topological embedding on a continuous finite
 $G$-space $X_0$, then `mostowCoinducedMap G f` is a topological embedding into
 `MostowRegularSpace G α`. -/
@@ -753,6 +802,7 @@ theorem isEmbedding_mostowCoinducedMap {G α X₀ : Type*} [Group G] [Fintype G]
   have hInj : Injective (π₁ ∘ mostowCoinducedMap G f) := by rw [hcomp]; exact hf.injective
   exact ⟨.of_comp (continuous_mostowCoinducedMap hf.continuous) hπ₁_cont hInd,
     Injective.of_comp (f := π₁) hInj⟩
+
 /-- On a compact $G$-space $X_0$, if $f : X_0 \to \ell^2(\alpha, \mathbb{R})$ is a topological
 embedding, then `mostowCoinducedMap G f` is a closed topological embedding into
 `MostowRegularSpace G α`. -/
@@ -762,6 +812,7 @@ theorem isClosedEmbedding_mostowCoinducedMap {G α X₀ : Type*} [Group G] [Fint
     IsClosedEmbedding (mostowCoinducedMap G f) :=
   let hemb := isEmbedding_mostowCoinducedMap (G := G) hf
   hemb.continuous.isClosedEmbedding hemb.injective
+
 /-- **Finite-group Mostow equivariant embedding theorem**: every separable metrizable $G$-space
 $X_0$ (for a finite group $G$ acting continuously) with `HasCoveringDimLE X₀ k` admits a
 $G$-equivariant topological embedding into `MostowRegularSpace G (Fin (2 * k + 1))`. -/
@@ -772,6 +823,7 @@ theorem HasCoveringDimLE.exists_equivariant_isEmbedding {G X₀ : Type*} [Group 
       (∀ (g : G) (x : X₀), Φ (g • x) = g • Φ x) ∧ IsEmbedding Φ := by
   obtain ⟨f, hf⟩ := hdim.exists_isEmbedding_euclideanSpace
   exact ⟨mostowCoinducedMap G f, mostowCoinducedMap_smul f, isEmbedding_mostowCoinducedMap hf⟩
+
 /-- **Compact finite-group Mostow equivariant embedding theorem**: every compact metrizable
 $G$-space $X_0$ (for a finite group $G$ acting continuously) with `HasCoveringDimLE X₀ k` admits a
 closed $G$-equivariant topological embedding into `MostowRegularSpace G (Fin (2 * k + 1))`. -/
@@ -783,6 +835,7 @@ theorem HasCoveringDimLE.exists_equivariant_isClosedEmbedding {G X₀ : Type*} [
   obtain ⟨f, hf⟩ := hdim.exists_isClosedEmbedding_euclideanSpace
   exact ⟨mostowCoinducedMap G f, mostowCoinducedMap_smul f,
     isClosedEmbedding_mostowCoinducedMap hf.isEmbedding⟩
+
 /-- **Finite-group Mostow–Tietze extension theorem**: if $s$ is a closed subset of a normal space
 $X$ such that $s$ is separable metrizable with `HasCoveringDimLE s k` and carries a continuous
 action of a finite group $G$, then there exists a continuous ambient map
@@ -801,6 +854,7 @@ theorem HasCoveringDimLE.exists_continuous_extension_equivariant_isEmbedding {G 
   refine ⟨φ, φ.continuous, hrest ▸ hΦ_emb, fun g x ↦ ?_⟩
   change s.domRestrict φ (g • x) = g • s.domRestrict φ x
   rw [hrest, hΦ_eq]
+
 /-- Nontriviality witness: `Equiv.Perm (Fin 2)` acts non-trivially on the $2$-dimensional Hilbert
 space `MostowRegularSpace (Equiv.Perm (Fin 2)) (Fin 1)`. -/
 theorem exists_smul_ne_perm_fin_two :
@@ -817,6 +871,7 @@ theorem exists_smul_ne_perm_fin_two :
   change (if (Equiv.swap (0 : Fin 2) 1)⁻¹ * 1 = 1 then (1 : ℝ) else 0) =
     (if (1 : Equiv.Perm (Fin 2)) = 1 then (1 : ℝ) else 0) at heval
   rw [ite_eq_right hne, ite_eq_left rfl] at heval; norm_num at heval
+
 /-- Active `[Nontrivial]` witness for `HasCoveringDimLE.exists_equivariant_isEmbedding` with the
 nontrivial finite group `Equiv.Perm (Fin 2)` acting on
 `MostowRegularSpace (Equiv.Perm (Fin 2)) (Fin 1)`. -/

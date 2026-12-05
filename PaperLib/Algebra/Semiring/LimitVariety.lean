@@ -289,26 +289,34 @@ instance instMul [Mul S] : Mul (ZeroAdjunction S) :=
 /-- `zero` is a left additive identity on `ZeroAdjunction S`. -/
 @[simp, grind =] theorem zero_add [Add S] (x : ZeroAdjunction S) : zero + x = x := by
   cases x <;> rfl
+
 /-- `zero` is a right additive identity on `ZeroAdjunction S`. -/
 @[simp, grind =] theorem add_zero [Add S] (x : ZeroAdjunction S) : x + zero = x := by
   cases x <;> rfl
+
 /-- Addition on embedded elements `of a` and `of b` agrees with addition in `S`. -/
 @[simp, grind =] theorem of_add_of [Add S] (a b : S) :
     (of a : ZeroAdjunction S) + of b = of (a + b) := rfl
+
 /-- `zero` is a left multiplicative zero on `ZeroAdjunction S`. -/
 @[simp, grind =] theorem zero_mul [Mul S] (x : ZeroAdjunction S) : zero * x = zero := by
   cases x <;> rfl
+
 /-- `zero` is a right multiplicative zero on `ZeroAdjunction S`. -/
 @[simp, grind =] theorem mul_zero [Mul S] (x : ZeroAdjunction S) : x * zero = zero := by
   cases x <;> rfl
+
 /-- Multiplication on embedded elements `of a` and `of b` agrees with multiplication in `S`. -/
 @[simp, grind =] theorem of_mul_of [Mul S] (a b : S) :
     (of a : ZeroAdjunction S) * of b = of (a * b) := rfl
+
 /-- `ZeroAdjunction.of` is injective. -/
 @[grind =] theorem of_inj {a b : S} : (of a : ZeroAdjunction S) = of b ↔ a = b :=
   ⟨fun h ↦ by cases h; rfl, congrArg of⟩
+
 /-- Embedded elements `of a` are distinct from `zero`. -/
 @[simp] theorem of_ne_zero (a : S) : (of a : ZeroAdjunction S) ≠ zero := fun h ↦ by cases h
+
 /-- `zero` is distinct from embedded elements `of a`. -/
 @[simp] theorem zero_ne_of (a : S) : (zero : ZeroAdjunction S) ≠ of a := fun h ↦ by cases h
 
@@ -341,10 +349,13 @@ theorem equivOption_def (S : Type u) :
 
 /-- `equivOption S` maps `zero` to `none`. -/
 @[simp, grind =] theorem equivOption_zero : equivOption S zero = none := by rfl
+
 /-- `equivOption S` maps `of a` to `some a`. -/
 @[simp, grind =] theorem equivOption_of (a : S) : equivOption S (of a) = some a := by rfl
+
 /-- `(equivOption S).symm` maps `none` to `zero`. -/
 @[simp, grind =] theorem equivOption_symm_none : (equivOption S).symm none = zero := by rfl
+
 /-- `(equivOption S).symm` maps `some a` to `of a`. -/
 @[simp, grind =] theorem equivOption_symm_some (a : S) :
     (equivOption S).symm (some a) = of a := by rfl
@@ -401,6 +412,7 @@ theorem toD2Hom_def (S : Type u) [AddIdempSemiring S] :
 /-- `ZeroAdjunction.toD2Hom S` maps `zero` to `D2.zero`. -/
 @[simp, grind =] theorem toD2Hom_zero (S : Type u) [AddIdempSemiring S] :
     toD2Hom S zero = D2.zero := by rfl
+
 /-- `ZeroAdjunction.toD2Hom S` maps `of a` to `D2.one`. -/
 @[simp, grind =] theorem toD2Hom_of {S : Type u} [AddIdempSemiring S] (a : S) :
     toD2Hom S (of a) = D2.one := by rfl
@@ -449,6 +461,7 @@ theorem mapHom_def {S T : Type*} [AddIdempSemiring S] [AddIdempSemiring T]
 /-- `ZeroAdjunction.mapHom f` maps `zero` to `zero`. -/
 @[simp, grind =] theorem mapHom_zero {S T : Type*} [AddIdempSemiring S] [AddIdempSemiring T]
     (f : S →[addIdempSemiring] T) : mapHom f zero = zero := by rfl
+
 /-- `ZeroAdjunction.mapHom f` maps `of a` to `of (f a)`. -/
 @[simp, grind =] theorem mapHom_of {S T : Type*} [AddIdempSemiring S] [AddIdempSemiring T]
     (f : S →[addIdempSemiring] T) (a : S) : mapHom f (of a) = of (f a) := by rfl
@@ -540,6 +553,7 @@ instance instAddIdempSemiring : AddIdempSemiring SR6 where
 
 /-- Addition on `SR6` is defined by `SR6.addOp`. -/
 @[simp] theorem add_eq_addOp (a b : SR6) : a + b = addOp a b := rfl
+
 /-- Multiplication on `SR6` is defined by `SR6.mulOp`. -/
 @[simp] theorem mul_eq_mulOp (a b : SR6) : a * b = mulOp a b := rfl
 
@@ -607,9 +621,11 @@ abbrev FlatSquare2 : Type := FlatWordSemiring ({squareWord2} : Set (FreeSemigrou
 /-- `Nontrivial` instance on `FlatLinear3`. -/
 instance instNontrivialFlatLinear3 : Nontrivial FlatLinear3 :=
   FlatWordSemiring.nontrivial_of_nonempty (Set.singleton_nonempty linearWord3)
+
 /-- `IsFlatSemiring` instance on `FlatLinear3`. -/
 instance instIsFlatSemiringFlatLinear3 : IsFlatSemiring FlatLinear3 :=
   FlatWordSemiring.isFlatSemiring (Set.singleton_nonempty linearWord3)
+
 /-- `Finite` instance on `FlatLinear3`. -/
 instance instFiniteFlatLinear3 : Finite FlatLinear3 :=
   finite_flatWordSemiring (Set.finite_singleton linearWord3)
@@ -617,9 +633,11 @@ instance instFiniteFlatLinear3 : Finite FlatLinear3 :=
 /-- `Nontrivial` instance on `FlatLinear2`. -/
 instance instNontrivialFlatLinear2 : Nontrivial FlatLinear2 :=
   FlatWordSemiring.nontrivial_of_nonempty (Set.singleton_nonempty linearWord2)
+
 /-- `IsFlatSemiring` instance on `FlatLinear2`. -/
 instance instIsFlatSemiringFlatLinear2 : IsFlatSemiring FlatLinear2 :=
   FlatWordSemiring.isFlatSemiring (Set.singleton_nonempty linearWord2)
+
 /-- `Finite` instance on `FlatLinear2`. -/
 instance instFiniteFlatLinear2 : Finite FlatLinear2 :=
   finite_flatWordSemiring (Set.finite_singleton linearWord2)
@@ -627,9 +645,11 @@ instance instFiniteFlatLinear2 : Finite FlatLinear2 :=
 /-- `Nontrivial` instance on `FlatSquare2`. -/
 instance instNontrivialFlatSquare2 : Nontrivial FlatSquare2 :=
   FlatWordSemiring.nontrivial_of_nonempty (Set.singleton_nonempty squareWord2)
+
 /-- `IsFlatSemiring` instance on `FlatSquare2`. -/
 instance instIsFlatSemiringFlatSquare2 : IsFlatSemiring FlatSquare2 :=
   FlatWordSemiring.isFlatSemiring (Set.singleton_nonempty squareWord2)
+
 /-- `Finite` instance on `FlatSquare2`. -/
 instance instFiniteFlatSquare2 : Finite FlatSquare2 :=
   finite_flatWordSemiring (Set.finite_singleton squareWord2)

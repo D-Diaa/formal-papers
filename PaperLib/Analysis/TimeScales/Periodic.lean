@@ -56,33 +56,41 @@ theorem kappaTop_eq_carrier_of_not_bddAbove {𝕋 : TimeScale} (h : ¬ BddAbove 
     𝕋.kappaTop = 𝕋 := by
   ext t; simp only [mem_kappaTop_iff, SetLike.mem_coe, and_iff_left_iff_imp]; intro _; left
   by_contra hne; exact h ⟨t, fun s hs ↦ not_lt.mp fun hts ↦ hne ⟨s, hs, hts⟩⟩
+
 /-- Inclusion of `𝕋.Ico a b` into `𝕋.Icc a b`. -/
 theorem Ico_subset_Icc (𝕋 : TimeScale) (a b : ℝ) : 𝕋.Ico a b ⊆ 𝕋.Icc a b :=
   Set.inter_subset_inter_left _ Set.Ico_subset_Icc_self
+
 /-- Monotonicity of closed time-scale intervals `𝕋.Icc`. -/
 theorem Icc_subset_Icc_of_le (𝕋 : TimeScale) {a₁ a₂ b₁ b₂ : ℝ} (ha : a₂ ≤ a₁) (hb : b₁ ≤ b₂) :
     𝕋.Icc a₁ b₁ ⊆ 𝕋.Icc a₂ b₂ := Set.inter_subset_inter_left _ (Set.Icc_subset_Icc ha hb)
+
 /-- Monotonicity of half-open time-scale intervals `𝕋.Ico`. -/
 theorem Ico_subset_Ico_of_le (𝕋 : TimeScale) {a₁ a₂ b₁ b₂ : ℝ} (ha : a₂ ≤ a₁) (hb : b₁ ≤ b₂) :
     𝕋.Ico a₁ b₁ ⊆ 𝕋.Ico a₂ b₂ := Set.inter_subset_inter_left _ (Set.Ico_subset_Ico ha hb)
+
 /-- Every non-maximal point `t ∈ 𝕋` is either right-dense or right-scattered. -/
 theorem isRightDense_or_isRightScattered {𝕋 : TimeScale} {t : ℝ} (ht : t ∈ 𝕋)
     (hgt : ∃ s ∈ 𝕋, t < s) : 𝕋.IsRightDense t ∨ 𝕋.IsRightScattered t := by
   rcases eq_or_lt_of_le (𝕋.le_sigma t) with h | h
   · exact Or.inl ⟨ht, hgt, h.symm⟩
   · exact Or.inr ⟨ht, h⟩
+
 /-- Every non-minimal point `t ∈ 𝕋` is either left-dense or left-scattered. -/
 theorem isLeftDense_or_isLeftScattered {𝕋 : TimeScale} {t : ℝ} (ht : t ∈ 𝕋)
     (hlt : ∃ s ∈ 𝕋, s < t) : 𝕋.IsLeftDense t ∨ 𝕋.IsLeftScattered t := by
   rcases eq_or_lt_of_le (𝕋.rho_le t) with h | h
   · exact Or.inl ⟨ht, hlt, h⟩
   · exact Or.inr ⟨ht, h⟩
+
 /-- If `t ∈ 𝕋` and `𝕋.rho t < t`, then `𝕋.sigma (𝕋.rho t) = t`. -/
 theorem sigma_rho_of_lt {𝕋 : TimeScale} {t : ℝ} (ht : t ∈ 𝕋) (hlt : 𝕋.rho t < t) :
     𝕋.sigma (𝕋.rho t) = t := IsLeftScattered.sigma_rho ⟨ht, hlt⟩
+
 /-- If `s ∈ 𝕋` and `s < t`, then `s ≤ 𝕋.rho t`. -/
 theorem le_rho_of_lt {𝕋 : TimeScale} {t s : ℝ} (hs : s ∈ 𝕋) (hst : s < t) : s ≤ 𝕋.rho t :=
   le_rho_of_mem_of_lt hs hst
+
 /-- If `s ∈ 𝕋` and `t < s`, then `𝕋.sigma t ≤ s`. -/
 theorem sigma_le_of_lt {𝕋 : TimeScale} {t s : ℝ} (hs : s ∈ 𝕋) (hts : t < s) : 𝕋.sigma t ≤ s :=
   sigma_le_of_mem_of_lt hs hts
@@ -93,24 +101,32 @@ end Bridges
 section Classification
 /-- A point `t ∈ 𝕋` is *isolated* (in the jump-operator sense) if `𝕋.rho t < t < 𝕋.sigma t`. -/
 @[expose] def IsIsolated (𝕋 : TimeScale) (t : ℝ) : Prop := t ∈ 𝕋 ∧ 𝕋.rho t < t ∧ t < 𝕋.sigma t
+
 /-- Definitional expansion of `TimeScale.IsIsolated`. -/
 theorem isIsolated_def (𝕋 : TimeScale) (t : ℝ) :
     𝕋.IsIsolated t = (t ∈ 𝕋 ∧ 𝕋.rho t < t ∧ t < 𝕋.sigma t) := rfl
+
 /-- Characterization of `TimeScale.IsIsolated`. -/
 @[simp, grind =] theorem isIsolated_iff {𝕋 : TimeScale} {t : ℝ} :
     𝕋.IsIsolated t ↔ t ∈ 𝕋 ∧ 𝕋.rho t < t ∧ t < 𝕋.sigma t := Iff.rfl
+
 /-- A point `t ∈ 𝕋` is *two-sided dense* if `𝕋.rho t = t` and `𝕋.sigma t = t`. -/
 @[expose] def IsDensePt (𝕋 : TimeScale) (t : ℝ) : Prop := t ∈ 𝕋 ∧ 𝕋.rho t = t ∧ 𝕋.sigma t = t
+
 /-- Definitional expansion of `TimeScale.IsDensePt`. -/
 theorem isDensePt_def (𝕋 : TimeScale) (t : ℝ) :
     𝕋.IsDensePt t = (t ∈ 𝕋 ∧ 𝕋.rho t = t ∧ 𝕋.sigma t = t) := rfl
+
 /-- Characterization of `TimeScale.IsDensePt`. -/
 @[simp, grind =] theorem isDensePt_iff {𝕋 : TimeScale} {t : ℝ} :
     𝕋.IsDensePt t ↔ t ∈ 𝕋 ∧ 𝕋.rho t = t ∧ 𝕋.sigma t = t := Iff.rfl
+
 /-- A time scale `𝕋` is *discrete* if its subspace topology is discrete (`DiscreteTopology 𝕋`). -/
 @[expose] def IsDiscrete (𝕋 : TimeScale) : Prop := DiscreteTopology 𝕋
+
 /-- Definitional expansion of `TimeScale.IsDiscrete`. -/
 theorem isDiscrete_def (𝕋 : TimeScale) : 𝕋.IsDiscrete = DiscreteTopology 𝕋 := rfl
+
 /-- Characterization of `TimeScale.IsDiscrete`. -/
 @[simp, grind =] theorem isDiscrete_iff {𝕋 : TimeScale} : 𝕋.IsDiscrete ↔ DiscreteTopology 𝕋 :=
   Iff.rfl
@@ -139,6 +155,7 @@ theorem isDiscrete_iff_forall_Icc_finite {𝕋 : TimeScale} :
 /-- For a discrete time scale `𝕋`, every closed interval `𝕋.Icc a b` is finite. -/
 theorem IsDiscrete.finite_Icc {𝕋 : TimeScale} (h : 𝕋.IsDiscrete) (a b : ℝ) :
     (𝕋.Icc a b).Finite := isDiscrete_iff_forall_Icc_finite.mp h a b
+
 /-- For a discrete time scale `𝕋`, every half-open interval `𝕋.Ico a b` is finite. -/
 theorem IsDiscrete.finite_Ico {𝕋 : TimeScale} (h : 𝕋.IsDiscrete) (a b : ℝ) :
     (𝕋.Ico a b).Finite := (h.finite_Icc a b).subset (𝕋.Ico_subset_Icc a b)
@@ -191,8 +208,10 @@ theorem isDiscrete_iff_forall_isIsolated {𝕋 : TimeScale}
 /-- A time scale `𝕋` is *continuous* if every point `t ∈ 𝕋` is two-sided dense (`𝕋.IsDensePt t`).
 -/
 @[expose] def IsContinuous (𝕋 : TimeScale) : Prop := ∀ t ∈ 𝕋, 𝕋.IsDensePt t
+
 /-- Definitional expansion of `TimeScale.IsContinuous`. -/
 theorem isContinuous_def (𝕋 : TimeScale) : 𝕋.IsContinuous = ∀ t ∈ 𝕋, 𝕋.IsDensePt t := rfl
+
 /-- Characterization of `TimeScale.IsContinuous`. -/
 @[simp, grind =] theorem isContinuous_iff {𝕋 : TimeScale} :
     𝕋.IsContinuous ↔ ∀ t ∈ 𝕋, 𝕋.IsDensePt t := Iff.rfl
@@ -280,9 +299,11 @@ section Periodic
 for every `t ∈ 𝕋`. -/
 @[expose] def IsPeriodic (𝕋 : TimeScale) (P : ℝ) : Prop :=
   0 < P ∧ (∀ t ∈ 𝕋, t + P ∈ 𝕋) ∧ (∀ t ∈ 𝕋, 𝕋.mu (t + P) = 𝕋.mu t)
+
 /-- Definitional expansion of `TimeScale.IsPeriodic`. -/
 theorem isPeriodic_def (𝕋 : TimeScale) (P : ℝ) :
     𝕋.IsPeriodic P = (0 < P ∧ (∀ t ∈ 𝕋, t + P ∈ 𝕋) ∧ (∀ t ∈ 𝕋, 𝕋.mu (t + P) = 𝕋.mu t)) := rfl
+
 /-- Characterization of `TimeScale.IsPeriodic`. -/
 @[simp, grind =] theorem isPeriodic_iff {𝕋 : TimeScale} {P : ℝ} :
     𝕋.IsPeriodic P ↔ 0 < P ∧ (∀ t ∈ 𝕋, t + P ∈ 𝕋) ∧ (∀ t ∈ 𝕋, 𝕋.mu (t + P) = 𝕋.mu t) := Iff.rfl
@@ -290,12 +311,15 @@ theorem isPeriodic_def (𝕋 : TimeScale) (P : ℝ) :
 namespace IsPeriodic
 /-- Positivity of the period `P`. -/
 theorem pos {𝕋 : TimeScale} {P : ℝ} (hP : 𝕋.IsPeriodic P) : 0 < P := hP.1
+
 /-- Forward translation invariance `t + P ∈ 𝕋` for `t ∈ 𝕋`. -/
 theorem add_mem {𝕋 : TimeScale} {P t : ℝ} (hP : 𝕋.IsPeriodic P) (ht : t ∈ 𝕋) : t + P ∈ 𝕋 :=
   hP.2.1 t ht
+
 /-- Periodicity of the graininess `𝕋.mu` on `𝕋`. -/
 theorem mu_add_period {𝕋 : TimeScale} {P t : ℝ} (hP : 𝕋.IsPeriodic P) (ht : t ∈ 𝕋) :
     𝕋.mu (t + P) = 𝕋.mu t := hP.2.2 t ht
+
 /-- Iterated forward translation invariance `t + k * P ∈ 𝕋` for `t ∈ 𝕋` and `k : ℕ`. -/
 theorem add_nat_mul_mem {𝕋 : TimeScale} {P t : ℝ} (hP : 𝕋.IsPeriodic P) (ht : t ∈ 𝕋) (k : ℕ) :
     t + (k : ℝ) * P ∈ 𝕋 := by
@@ -304,6 +328,7 @@ theorem add_nat_mul_mem {𝕋 : TimeScale} {P t : ℝ} (hP : 𝕋.IsPeriodic P) 
   | succ k ih =>
     have hrew : t + ((k + 1 : ℕ) : ℝ) * P = (t + (k : ℝ) * P) + P := by push_cast; ring
     exact hrew ▸ hP.add_mem ih
+
 /-- Every periodic time scale is unbounded above. -/
 theorem not_bddAbove {𝕋 : TimeScale} {P : ℝ} (hP : 𝕋.IsPeriodic P) : ¬ BddAbove (𝕋 : Set ℝ) := by
   rintro ⟨M, hM⟩; rcases 𝕋.nonempty with ⟨t₀, ht₀⟩
@@ -311,16 +336,20 @@ theorem not_bddAbove {𝕋 : TimeScale} {P : ℝ} (hP : 𝕋.IsPeriodic P) : ¬ 
   have hle : t₀ + (k : ℝ) * P ≤ M := hM (hP.add_nat_mul_mem ht₀ k)
   have hgt : M - t₀ < (k : ℝ) * P := (div_lt_iff₀ hP.pos).mp hk
   linarith
+
 /-- For every periodic time scale `𝕋`, `𝕋.kappaTop = 𝕋`. -/
 theorem kappaTop_eq_carrier {𝕋 : TimeScale} {P : ℝ} (hP : 𝕋.IsPeriodic P) : 𝕋.kappaTop = 𝕋 :=
   kappaTop_eq_carrier_of_not_bddAbove hP.not_bddAbove
+
 /-- Every periodic time scale is nontrivial (contains at least two distinct points). -/
 theorem nontrivial {𝕋 : TimeScale} {P : ℝ} (hP : 𝕋.IsPeriodic P) : (𝕋 : Set ℝ).Nontrivial := by
   rcases 𝕋.nonempty with ⟨t₀, ht₀⟩; exact ⟨t₀, ht₀, t₀ + P, hP.add_mem ht₀, by linarith [hP.pos]⟩
+
 /-- Equivariance of the forward jump operator: `𝕋.sigma (t + P) = 𝕋.sigma t + P` for `t ∈ 𝕋`. -/
 theorem sigma_add_period {𝕋 : TimeScale} {P t : ℝ} (hP : 𝕋.IsPeriodic P) (ht : t ∈ 𝕋) :
     𝕋.sigma (t + P) = 𝕋.sigma t + P := by
   have h := hP.mu_add_period ht; rw [mu_def, mu_def] at h; linarith
+
 /-- Ray surjectivity of period translation: if `t₀ ∈ 𝕋`, `u ∈ 𝕋`, and `t₀ + P ≤ u`, then
 `u - P ∈ 𝕋`. -/
 theorem sub_period_mem_of_le {𝕋 : TimeScale} {P t₀ u : ℝ} (hP : 𝕋.IsPeriodic P)
@@ -344,6 +373,7 @@ theorem sub_period_mem_of_le {𝕋 : TimeScale} {P t₀ u : ℝ} (hP : 𝕋.IsPe
       rw [hP.sigma_add_period hsT] at hsig_sp_le_u
       exact not_le_of_gt hrs.2
         (le_csSup hAbdd (mem_Icc.mpr ⟨hsA'.1.trans hrs.2.le, by linarith, sigma_mem hsT⟩))
+
 /-- On any ray `[t₀, ∞)` starting at `t₀ ∈ 𝕋`, membership in `𝕋` after adding `P` is an exact
 equivalence: `x + P ∈ 𝕋 ↔ x ∈ 𝕋`. -/
 theorem add_period_mem_iff_of_le {𝕋 : TimeScale} {P t₀ x : ℝ} (hP : 𝕋.IsPeriodic P)
@@ -359,9 +389,11 @@ section CanonicalInstances
 /-- `TimeScale.real` is a continuous time scale. -/
 theorem isContinuous_real : TimeScale.real.IsContinuous :=
   fun t _ ↦ ⟨mem_real t, real_rho t, real_sigma t⟩
+
 /-- `TimeScale.real` is periodic with every positive period `P > 0`. -/
 theorem isPeriodic_real {P : ℝ} (hP : 0 < P) : TimeScale.real.IsPeriodic P :=
   ⟨hP, fun _ _ ↦ trivial, fun _ _ ↦ by simp⟩
+
 /-- `TimeScale.real` is not discrete. -/
 theorem not_isDiscrete_real : ¬ TimeScale.real.IsDiscrete := by
   rw [isDiscrete_iff_forall_Icc_finite]; intro h
@@ -386,15 +418,19 @@ def scaledInt (h : ℝ) (hh : 0 < h) : TimeScale where
   carrier := Set.range fun k : ℤ ↦ (k : ℝ) * h
   nonempty' := ⟨0, 0, by simp⟩
   isClosed' := isClosed_range_mul_pos hh
+
 /-- Coercion of `scaledInt h hh` to `Set ℝ`. -/
 @[simp, grind =] theorem coe_scaledInt (h : ℝ) (hh : 0 < h) :
     (scaledInt h hh : Set ℝ) = Set.range (fun k : ℤ ↦ (k : ℝ) * h) := by rfl
+
 /-- Membership in `scaledInt h hh`. -/
 @[simp, grind =] theorem mem_scaledInt {h : ℝ} {hh : 0 < h} {t : ℝ} :
     t ∈ scaledInt h hh ↔ ∃ k : ℤ, (k : ℝ) * h = t := by rfl
+
 /-- Grid points `(k : ℝ) * h` belong to `scaledInt h hh`. -/
 theorem mul_mem_scaledInt (h : ℝ) (hh : 0 < h) (k : ℤ) : (k : ℝ) * h ∈ scaledInt h hh :=
   mem_scaledInt.mpr ⟨k, rfl⟩
+
 /-- Forward jump on `scaledInt h hh`: `σ(k * h) = (k + 1) * h`. -/
 @[simp, grind =] theorem sigma_scaledInt (h : ℝ) (hh : 0 < h) (k : ℤ) :
     (scaledInt h hh).sigma ((k : ℝ) * h) = ((k + 1 : ℤ) : ℝ) * h := by
@@ -407,6 +443,7 @@ theorem mul_mem_scaledInt (h : ℝ) (hh : 0 < h) (k : ℤ) : (k : ℝ) * h ∈ s
   have hkj : k + 1 ≤ j :=
     Int.add_one_le_iff.mpr (Int.cast_lt.mp ((mul_lt_mul_iff_left₀ hh).mp hlt))
   exact mul_le_mul_of_nonneg_right (Int.cast_le.mpr hkj) hh.le
+
 /-- Backward jump on `scaledInt h hh`: `ρ(k * h) = (k - 1) * h`. -/
 @[simp, grind =] theorem rho_scaledInt (h : ℝ) (hh : 0 < h) (k : ℤ) :
     (scaledInt h hh).rho ((k : ℝ) * h) = ((k - 1 : ℤ) : ℝ) * h := by
@@ -419,9 +456,11 @@ theorem mul_mem_scaledInt (h : ℝ) (hh : 0 < h) (k : ℤ) : (k : ℝ) * h ∈ s
   have hjk : j ≤ k - 1 :=
     Int.le_sub_one_iff.mpr (Int.cast_lt.mp ((mul_lt_mul_iff_left₀ hh).mp hlt))
   exact mul_le_mul_of_nonneg_right (Int.cast_le.mpr hjk) hh.le
+
 /-- Constant graininess `μ(k * h) = h` on `scaledInt h hh`. -/
 theorem mu_scaledInt (h : ℝ) (hh : 0 < h) (k : ℤ) : (scaledInt h hh).mu ((k : ℝ) * h) = h := by
   rw [mu_def, sigma_scaledInt]; push_cast; ring
+
 /-- `scaledInt h hh` is periodic with period `m * h` for every positive natural `m > 0`. -/
 theorem isPeriodic_scaledInt {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m) :
     (scaledInt h hh).IsPeriodic ((m : ℝ) * h) := by
@@ -431,6 +470,7 @@ theorem isPeriodic_scaledInt {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m) :
   · intro t ht; rcases mem_scaledInt.mp ht with ⟨k, rfl⟩
     have hrew : (k : ℝ) * h + (m : ℝ) * h = ((k + (m : ℤ) : ℤ) : ℝ) * h := by push_cast; ring
     rw [hrew, mu_scaledInt h hh (k + (m : ℤ)), mu_scaledInt h hh k]
+
 /-- `scaledInt h hh` is discrete. -/
 theorem isDiscrete_scaledInt (h : ℝ) (hh : 0 < h) : (scaledInt h hh).IsDiscrete := by
   have hper : (scaledInt h hh).IsPeriodic h := by
@@ -447,12 +487,15 @@ theorem isDiscrete_scaledInt (h : ℝ) (hh : 0 < h) : (scaledInt h hh).IsDiscret
 
 private lemma int_eq_scaledInt_one : TimeScale.int = scaledInt 1 zero_lt_one := by
   ext t; simp [mem_int_iff, mem_scaledInt]
+
 /-- `TimeScale.int` is discrete. -/
 theorem isDiscrete_int : TimeScale.int.IsDiscrete :=
   int_eq_scaledInt_one ▸ isDiscrete_scaledInt 1 zero_lt_one
+
 /-- `TimeScale.int` is periodic with period `(m : ℝ)` for every `0 < m`. -/
 theorem isPeriodic_int {m : ℕ} (hm : 0 < m) : TimeScale.int.IsPeriodic (m : ℝ) :=
   int_eq_scaledInt_one ▸ by simpa using isPeriodic_scaledInt zero_lt_one hm
+
 /-- Explicit `Finset` description of `TimeScale.int.Ico 0 n`: the image of `Finset.range n` in
 `ℝ`. -/
 theorem Ico_int_zero_nat (n : ℕ) :
@@ -464,11 +507,13 @@ theorem Ico_int_zero_nat (n : ℕ) :
     have hkn : k < (n : ℤ) := Int.cast_lt.mp hxn
     lift k to ℕ using hk0; exact ⟨k, Int.ofNat_lt.mp hkn, by simp⟩
   · rintro ⟨j, hjn, rfl⟩; exact ⟨Nat.cast_nonneg j, Nat.cast_lt.mpr hjn, ⟨j, by simp⟩⟩
+
 /-- Cardinality (`Set.ncard`) of the half-open integer time-scale interval `TimeScale.int.Ico 0 n`
 is `n`. -/
 @[simp] theorem ncard_Ico_int_zero_nat (n : ℕ) : (TimeScale.int.Ico 0 (n : ℝ)).ncard = n := by
   rw [Ico_int_zero_nat, Set.ncard_coe_finset, Finset.card_image_of_injective _ Nat.cast_injective,
     Finset.card_range]
+
 /-- Type-level `Nat.card` of `TimeScale.int.Ico 0 n` is `n`. -/
 theorem natCard_Ico_int_zero_nat (n : ℕ) : Nat.card (TimeScale.int.Ico 0 (n : ℝ)) = n := by
   rw [Ico_int_zero_nat, Nat.card_coe_set_eq, Set.ncard_coe_finset,
@@ -479,9 +524,11 @@ theorem natCard_Ico_int_zero_nat (n : ℕ) : Nat.card (TimeScale.int.Ico 0 (n : 
   carrier := D
   nonempty' := hne
   isClosed' := hD.isClosed
+
 /-- Coercion of `ofIsCompact D hD hne` to `Set ℝ` is `D`. -/
 @[simp, grind =] theorem coe_ofIsCompact (D : Set ℝ) (hD : IsCompact D) (hne : D.Nonempty) :
     (ofIsCompact D hD hne : Set ℝ) = D := rfl
+
 /-- Membership in `ofIsCompact D hD hne`. -/
 @[simp, grind =] theorem mem_ofIsCompact {D : Set ℝ} {hD : IsCompact D} {hne : D.Nonempty}
     {t : ℝ} : t ∈ ofIsCompact D hD hne ↔ t ∈ D := Iff.rfl
@@ -504,15 +551,18 @@ def periodicIntervals (L P : ℝ) (hL : 0 ≤ L) (hLP : L < P) : TimeScale where
   carrier := ⋃ k : ℤ, Set.Icc ((k : ℝ) * P) ((k : ℝ) * P + L)
   nonempty' := ⟨0, mem_iUnion.mpr ⟨0, by simp [hL]⟩⟩
   isClosed' := (locallyFinite_periodicIntervals hL hLP).isClosed_iUnion fun _ ↦ _root_.isClosed_Icc
+
 /-- Coercion of `periodicIntervals L P hL hLP` to `Set ℝ`. -/
 @[simp, grind =] theorem coe_periodicIntervals (L P : ℝ) (hL : 0 ≤ L) (hLP : L < P) :
     (periodicIntervals L P hL hLP : Set ℝ) =
       ⋃ k : ℤ, Set.Icc ((k : ℝ) * P) ((k : ℝ) * P + L) := by rfl
+
 /-- Membership in `periodicIntervals L P hL hLP`. -/
 @[simp, grind =] theorem mem_periodicIntervals {L P : ℝ} {hL : 0 ≤ L} {hLP : L < P} {t : ℝ} :
     t ∈ periodicIntervals L P hL hLP ↔
       ∃ k : ℤ, (k : ℝ) * P ≤ t ∧ t ≤ (k : ℝ) * P + L := by
   rw [← SetLike.mem_coe, coe_periodicIntervals, mem_iUnion]; simp only [Set.mem_Icc]
+
 /-- On the half-open subinterval `[k * P, k * P + L)`, `sigma` on `periodicIntervals` is the
 identity. -/
 theorem sigma_periodicIntervals_of_mem_Ico {L P : ℝ} (hL : 0 ≤ L) (hLP : L < P)
@@ -529,11 +579,13 @@ theorem sigma_periodicIntervals_of_mem_Ico {L P : ℝ} (hL : 0 ≤ L) (hLP : L <
     dsimp [m]; linarith [min_le_right ((periodicIntervals L P hL hLP).sigma t) ((k : ℝ) * P + L)]
   exact (periodicIntervals L P hL hLP).notMem_of_lt_lt_sigma hm_gt hm_lt_sig
     (mem_periodicIntervals.mpr ⟨k, ht1.trans hm_gt.le, hm_le_end⟩)
+
 /-- On `[k * P, k * P + L)`, the graininess `mu` on `periodicIntervals` vanishes. -/
 theorem mu_periodicIntervals_of_mem_Ico {L P : ℝ} (hL : 0 ≤ L) (hLP : L < P)
     (k : ℤ) {t : ℝ} (ht : t ∈ Set.Ico ((k : ℝ) * P) ((k : ℝ) * P + L)) :
     (periodicIntervals L P hL hLP).mu t = 0 := by
   rw [mu_def, sigma_periodicIntervals_of_mem_Ico hL hLP k ht, sub_self]
+
 /-- Every `t ∈ [k * P, k * P + L)` is right-dense in `periodicIntervals L P hL hLP`. -/
 theorem isRightDense_periodicIntervals_of_mem_Ico {L P : ℝ} (hL : 0 ≤ L) (hLP : L < P)
     (k : ℤ) {t : ℝ} (ht : t ∈ Set.Ico ((k : ℝ) * P) ((k : ℝ) * P + L)) :
@@ -541,6 +593,7 @@ theorem isRightDense_periodicIntervals_of_mem_Ico {L P : ℝ} (hL : 0 ≤ L) (hL
   ⟨mem_periodicIntervals.mpr ⟨k, ht.1, ht.2.le⟩,
     ⟨(k : ℝ) * P + L, mem_periodicIntervals.mpr ⟨k, by linarith, le_rfl⟩, ht.2⟩,
     sigma_periodicIntervals_of_mem_Ico hL hLP k ht⟩
+
 /-- At each right endpoint `k * P + L`, `sigma` jumps to `(k + 1) * P`. -/
 @[simp, grind =] theorem sigma_periodicIntervals_right_endpoint {L P : ℝ} (hL : 0 ≤ L) (hLP : L < P)
     (k : ℤ) : (periodicIntervals L P hL hLP).sigma ((k : ℝ) * P + L) = ((k + 1 : ℤ) : ℝ) * P := by
@@ -556,15 +609,18 @@ theorem isRightDense_periodicIntervals_of_mem_Ico {L P : ℝ} (hL : 0 ≤ L) (hL
   have hkj_int : k + 1 ≤ j :=
     Int.add_one_le_iff.mpr (Int.cast_lt.mp ((mul_lt_mul_iff_left₀ hP).mp (by linarith)))
   exact le_trans (mul_le_mul_of_nonneg_right (Int.cast_le.mpr hkj_int) hP.le) hj1
+
 /-- At each right endpoint `k * P + L`, the graininess `mu` equals `P - L`. -/
 @[grind =] theorem mu_periodicIntervals_right_endpoint {L P : ℝ} (hL : 0 ≤ L) (hLP : L < P)
     (k : ℤ) : (periodicIntervals L P hL hLP).mu ((k : ℝ) * P + L) = P - L := by
   rw [mu_def, sigma_periodicIntervals_right_endpoint hL hLP k]; push_cast; ring
+
 /-- Each right endpoint `k * P + L` is right-scattered in `periodicIntervals L P hL hLP`. -/
 theorem isRightScattered_periodicIntervals_right_endpoint {L P : ℝ} (hL : 0 ≤ L) (hLP : L < P)
     (k : ℤ) : (periodicIntervals L P hL hLP).IsRightScattered ((k : ℝ) * P + L) := by
   refine ⟨mem_periodicIntervals.mpr ⟨k, by linarith, le_rfl⟩, ?_⟩
   rw [sigma_periodicIntervals_right_endpoint hL hLP k]; push_cast; linarith
+
 /-- `periodicIntervals L P hL hLP` is periodic with period `P`. -/
 theorem isPeriodic_periodicIntervals (L P : ℝ) (hL : 0 ≤ L) (hLP : L < P) :
     (periodicIntervals L P hL hLP).IsPeriodic P := by
@@ -579,6 +635,7 @@ theorem isPeriodic_periodicIntervals (L P : ℝ) (hL : 0 ≤ L) (hLP : L < P) :
         ⟨by push_cast; linarith, by push_cast; linarith⟩
       rw [mu_periodicIntervals_of_mem_Ico hL hLP (k + 1) htp,
         mu_periodicIntervals_of_mem_Ico hL hLP k ⟨hk1, hlt⟩]
+
 /-- When `0 < L`, `periodicIntervals L P hL hLP` is not discrete. -/
 theorem not_isDiscrete_periodicIntervals {L P : ℝ} (hL : 0 ≤ L) (hLP : L < P) (hLpos : 0 < L) :
     ¬ (periodicIntervals L P hL hLP).IsDiscrete := by
@@ -587,6 +644,7 @@ theorem not_isDiscrete_periodicIntervals {L P : ℝ} (hL : 0 ≤ L) (hLP : L < P
     mem_Icc.mpr ⟨hx.1, hx.2, mem_periodicIntervals.mpr ⟨0, by simpa using hx.1,
       by simpa using hx.2⟩⟩
   exact Set.Infinite.not_finite (Set.Icc_infinite hLpos) ((h 0 L).subset hsub)
+
 /-- `periodicIntervals L P hL hLP` is never continuous (since `L < P` creates right-scattered
 endpoints). -/
 theorem not_isContinuous_periodicIntervals (L P : ℝ) (hL : 0 ≤ L) (hLP : L < P) :

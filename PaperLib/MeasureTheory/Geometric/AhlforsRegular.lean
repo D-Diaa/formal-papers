@@ -55,6 +55,7 @@ def IsAhlforsRegularUpTo (μ : Measure X) (s c₁ c₂ : ℝ) (R₀ : ℝ≥0∞
   0 ≤ s ∧ 0 < c₁ ∧ 0 < c₂ ∧ 0 < R₀ ∧ ∀ x ∈ E, ∀ r : ℝ, 0 < r → ENNReal.ofReal r < R₀ →
     ENNReal.ofReal (c₁ * r ^ s) ≤ μ (E ∩ Metric.closedBall x r) ∧
       μ (E ∩ Metric.closedBall x r) ≤ ENNReal.ofReal (c₂ * r ^ s)
+
 /-- Definitional unfolding of `MeasureTheory.IsAhlforsRegularUpTo`. -/
 theorem isAhlforsRegularUpTo_def (μ : Measure X) (s c₁ c₂ : ℝ) (R₀ : ℝ≥0∞) (E : Set X) :
     IsAhlforsRegularUpTo μ s c₁ c₂ R₀ E = (0 ≤ s ∧ 0 < c₁ ∧ 0 < c₂ ∧ 0 < R₀ ∧
@@ -118,12 +119,16 @@ variable {μ : Measure X} {s c₁ c₂ : ℝ} {R₀ R₀' : ℝ≥0∞} {E : Set
 
 /-- Nonnegativity $s \ge 0$ of the regularity exponent. -/
 theorem IsAhlforsRegularUpTo.nonneg_dim (h : IsAhlforsRegularUpTo μ s c₁ c₂ R₀ E) : 0 ≤ s := h.1
+
 /-- Strict positivity $c_1 > 0$ of the lower Ahlfors constant. -/
 theorem IsAhlforsRegularUpTo.c₁_pos (h : IsAhlforsRegularUpTo μ s c₁ c₂ R₀ E) : 0 < c₁ := h.2.1
+
 /-- Strict positivity $c_2 > 0$ of the upper Ahlfors constant. -/
 theorem IsAhlforsRegularUpTo.c₂_pos (h : IsAhlforsRegularUpTo μ s c₁ c₂ R₀ E) : 0 < c₂ := h.2.2.1
+
 /-- Strict positivity $R_0 > 0$ of the regularity scale horizon. -/
 theorem IsAhlforsRegularUpTo.R₀_pos (h : IsAhlforsRegularUpTo μ s c₁ c₂ R₀ E) : 0 < R₀ := h.2.2.2.1
+
 private lemma IsAhlforsRegularUpTo.exists_pos_lt_R₀ (h : IsAhlforsRegularUpTo μ s c₁ c₂ R₀ E) :
     ∃ r₀ : ℝ, 0 < r₀ ∧ ENNReal.ofReal r₀ < R₀ := by
   obtain ⟨r₀, -, hr₀, hr₀R⟩ := ENNReal.lt_iff_exists_real_btwn.mp h.R₀_pos
@@ -133,16 +138,20 @@ private lemma IsAhlforsRegularUpTo.exists_pos_lt_R₀ (h : IsAhlforsRegularUpTo 
 theorem IsAhlforsRegularUpTo.le_measure_inter_closedBall (h : IsAhlforsRegularUpTo μ s c₁ c₂ R₀ E)
     {x : X} (hx : x ∈ E) {r : ℝ} (hr : 0 < r) (hrR : ENNReal.ofReal r < R₀) :
     ENNReal.ofReal (c₁ * r ^ s) ≤ μ (E ∩ Metric.closedBall x r) := (h.2.2.2.2 x hx r hr hrR).1
+
 /-- Upper closed-ball mass bound $\mu(E \cap \overline{B}(x, r)) \le c_2 r^s$. -/
 theorem IsAhlforsRegularUpTo.measure_inter_closedBall_le (h : IsAhlforsRegularUpTo μ s c₁ c₂ R₀ E)
     {x : X} (hx : x ∈ E) {r : ℝ} (hr : 0 < r) (hrR : ENNReal.ofReal r < R₀) :
     μ (E ∩ Metric.closedBall x r) ≤ ENNReal.ofReal (c₂ * r ^ s) := (h.2.2.2.2 x hx r hr hrR).2
+
 /-- Existential projection from `IsAhlforsRegularUpTo` to `IsUnifLocAhlforsRegularOn`. -/
 theorem IsAhlforsRegularUpTo.isUnifLocAhlforsRegularOn (h : IsAhlforsRegularUpTo μ s c₁ c₂ R₀ E) :
     IsUnifLocAhlforsRegularOn μ s E := ⟨c₁, c₂, R₀, h⟩
+
 /-- Existential projection from `IsUnifLocAhlforsRegularOn` to `IsAhlforsDavidRegularSet`. -/
 theorem IsUnifLocAhlforsRegularOn.isAhlforsDavidRegularSet [BorelSpace X]
     (h : IsUnifLocAhlforsRegularOn μ s E) : IsAhlforsDavidRegularSet s E := ⟨μ, h⟩
+
 /-- On any nonempty set $E$, $c_1 \le c_2$. -/
 theorem IsAhlforsRegularUpTo.c₁_le_c₂ (h : IsAhlforsRegularUpTo μ s c₁ c₂ R₀ E) (hE : E.Nonempty) :
     c₁ ≤ c₂ := by
@@ -235,6 +244,7 @@ private lemma tendsto_div_rpow_zero (c a b : ℝ) {p : ℝ} (hp : 0 < p) :
   have h_div : Tendsto (fun n : ℕ ↦ a / (n + 2 + b : ℝ)) atTop (𝓝 0) := tendsto_const_nhds.div_atTop
     ((tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds).atTop_add tendsto_const_nhds)
   simpa [Real.zero_rpow hp.ne'] using (h_div.rpow_const (Or.inr hp.le)).const_mul c
+
 private lemma tsum_le_measure_inter_of_pairwiseDisjoint {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {E S u : Set X} {B : X → Set X} {w : u → ℝ≥0∞} (hdisj : u.PairwiseDisjoint B)
     (hmeas : ∀ x ∈ u, MeasurableSet (B x)) (hsub : ∀ x ∈ u, B x ⊆ S)
@@ -254,6 +264,7 @@ private lemma tsum_le_measure_inter_of_pairwiseDisjoint {X : Type*} [MeasurableS
     _ = μ (E ∩ ⋃ x ∈ F', B x) := by rw [Measure.restrict_apply hmu, inter_comm]
     _ ≤ μ (E ∩ S) := measure_mono (inter_subset_inter_right E <|
       iUnion₂_subset fun x hx ↦ hsub x (hF'u hx))
+
 private lemma pairwiseDisjoint_closedBall_of_isSeparated {X : Type*} [PseudoMetricSpace X]
     {r : ℝ≥0} {C : Set X} (hsep : Metric.IsSeparated (2 * r : ℝ≥0) C) :
     C.PairwiseDisjoint (fun y ↦ Metric.closedBall y (r : ℝ)) := by
@@ -262,12 +273,14 @@ private lemma pairwiseDisjoint_closedBall_of_isSeparated {X : Type*} [PseudoMetr
   rw [edist_dist, ENNReal.coe_lt_ofReal, NNReal.coe_mul, NNReal.coe_ofNat] at hgt
   rw [mem_closedBall] at hz₁ hz₂
   have htri := dist_triangle y₁ z y₂; rw [dist_comm y₁ z] at htri; linarith
+
 private lemma ediam_closedBall_le {X : Type*} [PseudoMetricSpace X] (x : X) (r : ℝ) :
     Metric.ediam (Metric.closedBall x r) ≤ ENNReal.ofReal (2 * r) :=
   Metric.ediam_le fun y hy z hz ↦ by
     rw [edist_dist]; rw [mem_closedBall] at hy hz
     have htri := dist_triangle y x z; rw [dist_comm x z] at htri
     exact ENNReal.ofReal_le_ofReal (by linarith)
+
 private lemma externalCoveringNumber_le_packingNumber {X : Type*} [PseudoMetricSpace X]
     (ε : ℝ≥0) (A : Set X) : Metric.externalCoveringNumber ε A ≤ Metric.packingNumber ε A :=
   (Metric.externalCoveringNumber_le_coveringNumber ε A).trans
@@ -500,6 +513,7 @@ private lemma iInf_hausdorff_cover_le_tsum {X : Type*} [MetricSpace X] {d : ℝ}
   dsimp only [f]; rw [(by simp [t] : t (Encodable.encode y) = Metric.closedBall (y : X) (rad y))]
   exact iSup_le fun _ ↦ (ENNReal.rpow_le_rpow (ediam_closedBall_le _ _) hd).trans_eq
     (ENNReal.ofReal_rpow_of_nonneg (mul_nonneg zero_le_two (hrad y y.2)) hd)
+
 private lemma measure_inter_singleton_eq_zero_of_pos {X : Type*} [PseudoMetricSpace X]
     [MeasurableSpace X] {μ : Measure X} {s c₁ c₂ : ℝ} {R₀ : ℝ≥0∞} {E : Set X}
     (h : IsAhlforsRegularUpTo μ s c₁ c₂ R₀ E) (hs : 0 < s) {x : X} (hx : x ∈ E) :
@@ -909,6 +923,7 @@ theorem isAhlforsDavidRegularSet_euclideanUnitCube (d : ℕ) :
     IsAhlforsDavidRegularSet (d : ℝ) {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Icc (0 : ℝ) 1} :=
   (isAhlforsRegularUpTo_volume_euclideanUnitCube
     d).isUnifLocAhlforsRegularOn.isAhlforsDavidRegularSet
+
 private lemma dimensions_euclideanUnitCube_aux (d : ℕ) :
     dimH {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} = d ∧
       Metric.packingDim {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} = d ∧
@@ -929,14 +944,17 @@ private lemma dimensions_euclideanUnitCube_aux (d : ℕ) :
 theorem dimH_euclideanUnitCube (d : ℕ) :
     dimH {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} = d :=
   (dimensions_euclideanUnitCube_aux d).1
+
 /-- Exact packing dimension $\dim_{\mathrm{P}}([0, 1]^d) = d$ of the Euclidean unit cube. -/
 theorem packingDim_euclideanUnitCube (d : ℕ) :
     Metric.packingDim {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} = d :=
   (dimensions_euclideanUnitCube_aux d).2.1
+
 /-- Exact upper box dimension $\overline{\dim}_{\mathrm{B}}([0, 1]^d) = d$ of the unit cube. -/
 theorem upperBoxDim_euclideanUnitCube (d : ℕ) :
     Metric.upperBoxDim {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} = d :=
   (dimensions_euclideanUnitCube_aux d).2.2.1
+
 /-- Exact Assouad dimension $\dim_{\mathrm{A}}([0, 1]^d) = d$ of the Euclidean unit cube. -/
 theorem assouadDim_euclideanUnitCube (d : ℕ) :
     Metric.assouadDim {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} = d :=

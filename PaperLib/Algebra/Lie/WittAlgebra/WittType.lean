@@ -263,6 +263,7 @@ variable {F A : Type*} [CommRing F] [AddCommGroup A] {f : A →+ F}
 
 @[simp, grind =] theorem toAlg_ofAlg (x : AddMonoidAlgebra F A) : (ofAlg (f := f) x).toAlg = x :=
   rfl
+
 @[simp, grind =] theorem ofAlg_toAlg (x : WittType f) : ofAlg x.toAlg = x := rfl
 
 /-- Injectivity of `LieAlgebra.WittType.toAlg`. -/
@@ -271,27 +272,39 @@ theorem toAlg_injective : Function.Injective (toAlg : WittType f → AddMonoidAl
 
 /-- Zero element of `WittType f`. -/
 noncomputable instance instZero : Zero (WittType f) := ⟨⟨0⟩⟩
+
 /-- Addition on `WittType f`. -/
 noncomputable instance instAdd : Add (WittType f) := ⟨fun x y ↦ ⟨x.toAlg + y.toAlg⟩⟩
+
 /-- Negation on `WittType f`. -/
 noncomputable instance instNeg : Neg (WittType f) := ⟨fun x ↦ ⟨-x.toAlg⟩⟩
+
 /-- Subtraction on `WittType f`. -/
 noncomputable instance instSub : Sub (WittType f) := ⟨fun x y ↦ ⟨x.toAlg - y.toAlg⟩⟩
+
 /-- Natural number scalar multiplication on `WittType f`. -/
 noncomputable instance instSMulNat : SMul ℕ (WittType f) := ⟨fun n x ↦ ⟨n • x.toAlg⟩⟩
+
 /-- Integer scalar multiplication on `WittType f`. -/
 noncomputable instance instSMulInt : SMul ℤ (WittType f) := ⟨fun z x ↦ ⟨z • x.toAlg⟩⟩
+
 /-- `F`-scalar multiplication on `WittType f`. -/
 noncomputable instance instSMul : SMul F (WittType f) := ⟨fun c x ↦ ⟨c • x.toAlg⟩⟩
+
 /-- Lie bracket on `WittType f` induced by `LieAlgebra.WittType.wittTypeBracket`. -/
 noncomputable instance instBracket : Bracket (WittType f) (WittType f) :=
   ⟨fun x y ↦ ⟨wittTypeBracket f x.toAlg y.toAlg⟩⟩
 
 @[simp, grind =] theorem toAlg_zero : (0 : WittType f).toAlg = 0 := rfl
+
 @[simp, grind =] theorem toAlg_add (x y : WittType f) : (x + y).toAlg = x.toAlg + y.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_neg (x : WittType f) : (-x).toAlg = -x.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_sub (x y : WittType f) : (x - y).toAlg = x.toAlg - y.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_smul (c : F) (x : WittType f) : (c • x).toAlg = c • x.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_lie (x y : WittType f) :
     ⁅x, y⁆.toAlg = wittTypeBracket f x.toAlg y.toAlg := rfl
 

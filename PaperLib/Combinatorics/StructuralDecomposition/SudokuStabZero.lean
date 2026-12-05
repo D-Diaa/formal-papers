@@ -619,8 +619,11 @@ noncomputable def facD (i : Fin 6) : Stab0 :=
   ⟨perm9OfCode (facDCode i), actPart_perm9OfCode_eq (facD_valid i).1 (facD_valid i).2⟩
 
 private lemma facA_val (i : Fin 6) : (facA i).val = perm9OfCode (facACode i) := rfl
+
 private lemma facB_val (i : Fin 6) : (facB i).val = perm9OfCode (facBCode i) := rfl
+
 private lemma facC_val (i : Fin 6) : (facC i).val = perm9OfCode (facCCode i) := rfl
+
 private lemma facD_val (i : Fin 6) : (facD i).val = perm9OfCode (facDCode i) := rfl
 
 /-- Bijective parameterization `Fin 6 × Fin 6 × Fin 6 × Fin 6 → Matrix.Stab0`. -/

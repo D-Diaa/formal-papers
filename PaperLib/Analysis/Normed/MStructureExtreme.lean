@@ -1055,7 +1055,9 @@ noncomputable def withLpInfSndSubmodule : Submodule ℝ (WithLp ∞ (ℝ × ℝ)
   LinearMap.ker withLpInfFst.toLinearMap
 
 @[simp] theorem withLpInfFst_apply (x : WithLp ∞ (ℝ × ℝ)) : withLpInfFst x = x.fst := rfl
+
 @[simp] theorem withLpInfSnd_apply (x : WithLp ∞ (ℝ × ℝ)) : withLpInfSnd x = x.snd := rfl
+
 @[simp] theorem withLpInfSndProj_apply (x : WithLp ∞ (ℝ × ℝ)) :
     withLpInfSndProj x = WithLp.toLp ∞ (0, x.snd) := rfl
 

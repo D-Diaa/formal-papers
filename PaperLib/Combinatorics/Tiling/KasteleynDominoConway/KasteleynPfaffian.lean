@@ -301,8 +301,10 @@ variable [Fintype V] [DecidableEq V]
 
 private def permWeight (σ : V → V → ℤ) (f : Equiv.Perm V) : ℤ :=
   (f.sign : ℤ) * ∏ v : V, σ v (f v)
+
 private def adjPerms (G : SimpleGraph V) [DecidableRel G.Adj] : Finset (Equiv.Perm V) :=
   univ.filter fun f ↦ ∀ v, G.Adj v (f v)
+
 private def oddCycles (f : Equiv.Perm V) : Finset (Equiv.Perm V) :=
   f.cycleFactorsFinset.filter fun c ↦ Odd c.support.card
 

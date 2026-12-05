@@ -353,6 +353,7 @@ private noncomputable def baseChangePureAlgEquiv :
         right_inv := fun _ ↦ rfl
         map_mul' := fun _ _ ↦ by ext <;> simp
         map_add' := fun _ _ ↦ by ext <;> simp }) (fun _ ↦ by ext <;> simp)
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Scalar-extension `R`-algebra isomorphism
 `QuadraticAlgebra k d 0 ⊗[k] R ≃ₐ[R] QuadraticAlgebra R (algebraMap k R d) 0` sending
@@ -361,16 +362,19 @@ noncomputable def quadraticTensorAlgEquiv :
     QuadraticAlgebra k d 0 ⊗[k] R ≃ₐ[R] QuadraticAlgebra R (algebraMap k R d) (0 : R) :=
   (Algebra.TensorProduct.commRight k R (QuadraticAlgebra k d 0)).symm.trans
     (baseChangePureAlgEquiv k d R)
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Real coordinate of `quadraticTensorAlgEquiv k d R (z ⊗ₜ r)`. -/
 @[simp, grind =] theorem re_quadraticTensorAlgEquiv_tmul (z : QuadraticAlgebra k d 0) (r : R) :
     (quadraticTensorAlgEquiv k d R (z ⊗ₜ[k] r)).re = r * algebraMap k R z.re := by
   simp [quadraticTensorAlgEquiv, baseChangePureAlgEquiv]
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Imaginary coordinate of `quadraticTensorAlgEquiv k d R (z ⊗ₜ r)`. -/
 @[simp, grind =] theorem im_quadraticTensorAlgEquiv_tmul (z : QuadraticAlgebra k d 0) (r : R) :
     (quadraticTensorAlgEquiv k d R (z ⊗ₜ[k] r)).im = r * algebraMap k R z.im := by
   simp [quadraticTensorAlgEquiv, baseChangePureAlgEquiv]
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Formula for `(quadraticTensorAlgEquiv k d R).symm` on a coordinate pair `⟨x, y⟩`. -/
 @[simp, grind =] theorem quadraticTensorAlgEquiv_symm_mk (x y : R) :
@@ -378,6 +382,7 @@ attribute [local instance] Algebra.TensorProduct.rightAlgebra in
       (1 : QuadraticAlgebra k d 0) ⊗ₜ[k] x + ω ⊗ₜ[k] y := by
   apply (quadraticTensorAlgEquiv k d R).injective
   rw [AlgEquiv.apply_symm_apply, map_add]; ext <;> simp
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Under `quadraticTensorAlgEquiv`, the Weil-restricted algebra norm on
 `(QuadraticAlgebra k d 0 ⊗[k] R)ˣ` agrees with `QuadraticAlgebra.norm`. -/
@@ -387,6 +392,7 @@ theorem coe_norm_quadraticAlgebra (u : (QuadraticAlgebra k d 0 ⊗[k] R)ˣ) :
         (quadraticTensorAlgEquiv k d R (u : QuadraticAlgebra k d 0 ⊗[k] R)) := by
   rw [coe_norm, ← Algebra.norm_eq_of_algEquiv (baseChangePureAlgEquiv k d R),
     Algebra.norm_quadraticAlgebra_apply]; rfl
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Canonical group isomorphism between `normOne k (QuadraticAlgebra k d 0) R` and
 `quadraticNormOne (algebraMap k R d)`. -/
@@ -408,6 +414,7 @@ noncomputable def normOneQuadraticMulEquiv :
             (v : QuadraticAlgebra R (algebraMap k R d) 0) :=
           (quadraticTensorAlgEquiv k d R).apply_symm_apply _
         rw [hev]; exact mem_quadraticNormOne_iff.mp hv
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Underlying algebra element of `normOneQuadraticMulEquiv k d R u`. -/
 @[grind =]
@@ -415,6 +422,7 @@ theorem coe_normOneQuadraticMulEquiv_apply (u : normOne k (QuadraticAlgebra k d 
     ((normOneQuadraticMulEquiv k d R u : (QuadraticAlgebra R (algebraMap k R d) 0)ˣ) :
         QuadraticAlgebra R (algebraMap k R d) 0) =
       quadraticTensorAlgEquiv k d R (u : (QuadraticAlgebra k d 0 ⊗[k] R)ˣ) := by rfl
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Underlying tensor-algebra element of `(normOneQuadraticMulEquiv k d R).symm v`. -/
 @[grind =]
@@ -735,16 +743,19 @@ commuting tensor factors into `TauCeti.dualNumberAlgebraTensorAlgEquiv k R`. -/
 noncomputable def dualNumberTensorAlgEquiv : DualNumber k ⊗[k] R ≃ₐ[R] DualNumber R :=
   (Algebra.TensorProduct.commRight k R (DualNumber k)).symm.trans
     (TauCeti.dualNumberAlgebraTensorAlgEquiv k R)
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Scalar (first) coordinate of `dualNumberTensorAlgEquiv k R (z ⊗ₜ r)`. -/
 @[simp, grind =] theorem fst_dualNumberTensorAlgEquiv_tmul (z : DualNumber k) (r : R) :
     (dualNumberTensorAlgEquiv k R (z ⊗ₜ[k] r)).fst = r * algebraMap k R z.fst := by
   simp [dualNumberTensorAlgEquiv]
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Dual (second) coordinate of `dualNumberTensorAlgEquiv k R (z ⊗ₜ r)`. -/
 @[simp, grind =] theorem snd_dualNumberTensorAlgEquiv_tmul (z : DualNumber k) (r : R) :
     (dualNumberTensorAlgEquiv k R (z ⊗ₜ[k] r)).snd = r * algebraMap k R z.snd := by
   simp [dualNumberTensorAlgEquiv]
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- The inverse of `dualNumberTensorAlgEquiv k R` sends `ε` to `ε ⊗ₜ 1`. -/
 @[simp, grind =] theorem dualNumberTensorAlgEquiv_symm_eps :
@@ -762,6 +773,7 @@ theorem coe_norm_dualNumber (w : (DualNumber k ⊗[k] R)ˣ) :
     Algebra.norm_quadraticAlgebra_apply, QuadraticAlgebra.norm_def]
   simp only [AlgEquiv.trans_apply, QuadraticAlgebra.algEquivDualNumber_symm_apply, zero_mul,
     add_zero, sub_zero, sq]; rfl
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Under `dualNumberTensorAlgEquiv` and `(DualNumber.unitsEquiv R).symm`, the Weil-restricted norm
 `norm k (DualNumber k) R` corresponds to `(u, a) ↦ u ^ 2`. -/
@@ -777,6 +789,7 @@ attribute [local instance] Algebra.TensorProduct.rightAlgebra in
       ((DualNumber.unitsEquiv R).symm (u, a) : DualNumber R) :=
     (dualNumberTensorAlgEquiv k R).apply_symm_apply _
   rw [h1, DualNumber.coe_unitsEquiv_symm_apply]; simp
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Canonical non-reductive decomposition
 `normOne k (DualNumber k) R ≃* rootsOfUnity 2 R × Multiplicative R` of the dual-number norm
@@ -808,12 +821,14 @@ noncomputable def normOneDualNumberMulEquiv :
         exact (mem_rootsOfUnity 2 p.1).mp hp.1).trans <|
     (Subgroup.prodEquiv (rootsOfUnity 2 R) ⊤).trans <|
       MulEquiv.prodCongr (MulEquiv.refl _) Subgroup.topEquiv
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- First component of `normOneDualNumberMulEquiv k R w`, viewed in `R`, is the scalar part of
 `dualNumberTensorAlgEquiv k R w`. -/
 @[grind =] theorem coe_fst_normOneDualNumberMulEquiv_apply (w : normOne k (DualNumber k) R) :
     (((normOneDualNumberMulEquiv k R w).1 : Rˣ) : R) =
       (dualNumberTensorAlgEquiv k R (w : (DualNumber k ⊗[k] R)ˣ)).fst := by rfl
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Second component of `normOneDualNumberMulEquiv k R w` in `Multiplicative R`. -/
 @[grind =] theorem snd_normOneDualNumberMulEquiv_apply (w : normOne k (DualNumber k) R) :
@@ -822,6 +837,7 @@ attribute [local instance] Algebra.TensorProduct.rightAlgebra in
         (((Units.map (fstHom R R R).toMonoidHom
           (Units.mapEquiv (dualNumberTensorAlgEquiv k R).toMulEquiv w.1))⁻¹ : Rˣ) *
           (dualNumberTensorAlgEquiv k R (w : (DualNumber k ⊗[k] R)ˣ)).snd) := by rfl
+
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Underlying tensor-algebra element of `(normOneDualNumberMulEquiv k R).symm (ζ, a)`. -/
 @[simp, grind =] theorem coe_normOneDualNumberMulEquiv_symm_apply

@@ -90,6 +90,7 @@ variable (A K : Type*) [CommRing A] [Field K] [Algebra A K]
 elements lying in the stalk `A_p` at every prime ideal `p` of `A` not containing `J`. -/
 @[expose] def regularOnOpen (J : Ideal A) : Subalgebra A K :=
   regularAtPrimes A K (fun p ↦ ¬ J ≤ p)
+
 /-- Subalgebra of rational functions in `K` regular at every height-`1` prime ideal of `A`. -/
 @[expose] def regularAtHeightOne : Subalgebra A K :=
   regularAtPrimes A K (fun p ↦ p.height = 1)
@@ -102,13 +103,16 @@ variable {A K}
   zero_mem' := ⟨0, by simp⟩
   smul_mem' := by
     rintro c r ⟨a, ha⟩; exact ⟨c * a, by rw [smul_eq_mul, map_mul, mul_assoc, ha, map_mul]⟩
+
 /-- Membership criterion for `conductorIdeal x`. -/
 theorem mem_conductorIdeal_iff {x : K} {r : A} :
     r ∈ conductorIdeal (A := A) x ↔ ∃ a : A, algebraMap A K r * x = algebraMap A K a := Iff.rfl
+
 /-- An element `x ∈ K` lies in the image of `A` iff `1 ∈ conductorIdeal x`. -/
 theorem one_mem_conductorIdeal_iff {x : K} :
     (1 : A) ∈ conductorIdeal (A := A) x ↔ ∃ a : A, algebraMap A K a = x := by
   simp [conductorIdeal, eq_comm]
+
 /-- **Principal-Open Characterization of Regular Functions**: an element `x ∈ K` is regular on
 `Spec A \ V(J)` if and only if for every `f ∈ J`, `x` lies in the principal localization `A_f`. -/
 theorem mem_regularOnOpen_iff_forall_pow_mul (J : Ideal A) (x : K) :
@@ -129,11 +133,13 @@ contained in `regularAtHeightOne A K`. -/
 theorem regularOnOpen_le_regularAtHeightOne {J : Ideal A} (hJ : 2 ≤ J.height) :
     regularOnOpen A K J ≤ regularAtHeightOne A K := fun _ hx p hp hht ↦
   hx p hp fun hle ↦ absurd (hJ.trans (hht ▸ Ideal.height_mono hle) : (2 : ℕ∞) ≤ 1) (by decide)
+
 private def elemColon (I : Ideal A) (c : A) : Ideal A where
   carrier := {r : A | r * c ∈ I}
   add_mem' := fun {a b} ha hb ↦ by change (a + b) * c ∈ I; rw [add_mul]; exact I.add_mem ha hb
   zero_mem' := by change (0 : A) * c ∈ I; rw [zero_mul]; exact I.zero_mem
   smul_mem' := fun r {a} ha ↦ by change (r * a) * c ∈ I; rw [mul_assoc]; exact I.mul_mem_left r ha
+
 private lemma exists_maximal_colon_prime [IsNoetherianRing A] {I : Ideal A} (hI : I ≠ ⊤) :
     ∃ (p : Ideal A) (c : A), p.IsPrime ∧ c ∉ I ∧ I ≤ p ∧ ∀ r : A, r ∈ p ↔ r * c ∈ I := by
   let S : Set (Ideal A) := {J : Ideal A | ∃ c : A, c ∉ I ∧ J = elemColon I c}
@@ -152,6 +158,7 @@ private lemma exists_maximal_colon_prime [IsNoetherianRing A] {I : Ideal A} (hI 
     have heq : elemColon I c = elemColon I (b * c) := by
       by_contra hne; exact hpMax _ ⟨b * c, hb, rfl⟩ (lt_of_le_of_ne hle hne)
     rw [heq]; change a * (b * c) ∈ I; rw [← mul_assoc]; exact hab
+
 /-- **Matsumura's Height-1 Localization Theorem (Theorem 11.5)**: in a Noetherian integrally closed
 domain `A` with fraction field `K`, an element `x ∈ K` regular at every height-`1` prime ideal of
 `A` belongs to `A`. -/
@@ -239,11 +246,13 @@ theorem mem_regularAtHeightOne_iff [IsDomain A] [IsNoetherianRing A] [IsIntegral
     (Order.le_one_iff.mp (hp_eq_m ▸ hπ_eq ▸ Ideal.height_span_singleton_le_one hπ_nu)).resolve_left
       fun h0 ↦ hp_ne_bot (Ideal.height_eq_zero_iff_eq_bot.mp h0)
   obtain ⟨s, hsp, a, hsa⟩ := hx p hp hp_height_one; exact hsp (hIp ⟨a, hsa⟩)
+
 /-- **Matsumura's Height-1 Intersection Identity**: `regularAtHeightOne A K = ⊥` (the image of `A`)
 for every Noetherian integrally closed domain `A` with fraction field `K`. -/
 theorem regularAtHeightOne_eq_bot [IsDomain A] [IsNoetherianRing A] [IsIntegrallyClosed A]
     [IsFractionRing A K] : regularAtHeightOne A K = ⊥ := by
   ext x; simp [mem_regularAtHeightOne_iff, Algebra.mem_bot]
+
 /-- **Algebraic Hartogs Extension Theorem**: on a Noetherian integrally closed domain `A` with
 fraction field `K`, every rational function regular outside a closed subset `V(J)` of codimension
 `≥ 2` (`2 ≤ J.height`) extends uniquely to a regular function in `A`. -/
@@ -252,11 +261,13 @@ theorem algebraic_hartogs_extension [IsDomain A] [IsNoetherianRing A] [IsIntegra
     x ∈ regularOnOpen A K J ↔ ∃ a : A, algebraMap A K a = x :=
   ⟨fun hx ↦ (mem_regularAtHeightOne_iff x).mp (regularOnOpen_le_regularAtHeightOne hJ hx),
     fun ⟨a, ha⟩ ↦ ha ▸ (regularOnOpen A K J).algebraMap_mem a⟩
+
 /-- Subalgebra form of Algebraic Hartogs Extension: `regularOnOpen A K J = ⊥` (`2 ≤ J.height`). -/
 theorem regularOnOpen_eq_bot_of_two_le_height [IsDomain A] [IsNoetherianRing A]
     [IsIntegrallyClosed A] [IsFractionRing A K] {J : Ideal A} (hJ : 2 ≤ J.height) :
     regularOnOpen A K J = ⊥ := by
   ext x; simp [algebraic_hartogs_extension hJ, Algebra.mem_bot]
+
 /-- Explicit `A`-algebra restriction isomorphism `A ≃ₐ[A] regularOnOpen A K J` (`2 ≤ J.height`). -/
 @[expose] noncomputable def hartogsRestrictionAlgEquiv [IsDomain A] [IsNoetherianRing A]
     [IsIntegrallyClosed A] [IsFractionRing A K] {J : Ideal A} (hJ : 2 ≤ J.height) :
@@ -292,9 +303,11 @@ fraction field `K`. -/
 @[expose] def IsNormalNoetherianCover {r : ℕ} (C : ToroidalBundleCover R₀ K ι r) : Prop :=
   ∀ i : ι, IsNoetherianRing (C.chart i) ∧ IsIntegrallyClosed (C.chart i) ∧
     IsFractionRing (C.chart i) K
+
 /-- Predicate asserting that the boundary locus `V(J_i)` has codimension `≥ 2` on every chart. -/
 @[expose] def HasBoundaryCodimGeTwo {r : ℕ} (C : ToroidalBundleCover R₀ K ι r) : Prop :=
   ∀ i : ι, 2 ≤ (C.boundaryIdeal i).height
+
 /-- Global sections `H⁰(X̄, ℰ)` on the compactification cover: cocycle-compatible local sections
 regular on every affine chart `Spec A_i`. -/
 @[expose] def compactSections {r : ℕ} (C : ToroidalBundleCover R₀ K ι r) :
@@ -311,6 +324,7 @@ regular on every affine chart `Spec A_i`. -/
         rw [show (c • s) j = algebraMap R₀ K c • s j from funext fun _ ↦ Algebra.smul_def c _,
           show (c • s) i = algebraMap R₀ K c • s i from funext fun _ ↦ Algebra.smul_def c _,
           Matrix.mulVec_smul, hsG i j]⟩
+
 /-- Open sections `H⁰(X̄ \ ∂, ℰ)` on the interior locus: cocycle-compatible families regular on
 `Spec A_i \ V(J_i)` for every chart `i`. -/
 @[expose] def openSections {r : ℕ} (C : ToroidalBundleCover R₀ K ι r) :
@@ -339,9 +353,11 @@ definitionally with `R₀`-scalar multiplication (eliminating `ℤ`-module diamo
 structure SectionSpace {r : ℕ} (S : Submodule R₀ (ι → Fin r → K)) where
   /-- Underlying element of the section submodule `S`. -/
   toSubtype : ↥S
+
 /-- Extensionality for `SectionSpace`. -/
 theorem SectionSpace.ext {r : ℕ} {S : Submodule R₀ (ι → Fin r → K)}
     {x y : SectionSpace S} (h : x.toSubtype = y.toSubtype) : x = y := by cases x; cases y; congr
+
 instance {r : ℕ} (S : Submodule R₀ (ι → Fin r → K)) : AddCommGroup (SectionSpace S) where
   add x y := ⟨x.toSubtype + y.toSubtype⟩; zero := ⟨0⟩; neg x := ⟨-x.toSubtype⟩
   sub x y := ⟨x.toSubtype - y.toSubtype⟩; nsmul n x := ⟨(n : R₀) • x.toSubtype⟩
@@ -365,30 +381,36 @@ instance {r : ℕ} (S : Submodule R₀ (ι → Fin r → K)) : AddCommGroup (Sec
   neg_add_cancel _ := SectionSpace.ext (neg_add_cancel _)
   add_comm _ _ := SectionSpace.ext (add_comm _ _)
   sub_eq_add_neg _ _ := SectionSpace.ext (sub_eq_add_neg _ _)
+
 instance {r : ℕ} (S : Submodule R₀ (ι → Fin r → K)) : Module R₀ (SectionSpace S) where
   smul c x := ⟨c • x.toSubtype⟩; one_smul _ := SectionSpace.ext (one_smul _ _)
   mul_smul _ _ _ := SectionSpace.ext (mul_smul _ _ _); smul_zero _ := SectionSpace.ext (smul_zero _)
   smul_add _ _ _ := SectionSpace.ext (smul_add _ _ _)
   add_smul _ _ _ := SectionSpace.ext (add_smul _ _ _)
   zero_smul _ := SectionSpace.ext (zero_smul _ _)
+
 /-- Every compact global section restricts to an open section on `X̄ \ ∂`. -/
 theorem compactSections_le_openSections {r : ℕ} (C : ToroidalBundleCover R₀ K ι r) :
     compactSections C ≤ openSections C := fun s ⟨hsR, hsG⟩ ↦
   ⟨fun i a ↦ (regularOnOpen (C.chart i) K (C.boundaryIdeal i)).algebraMap_mem ⟨s i a, hsR i a⟩, hsG⟩
+
 /-- Canonical `R₀`-linear restriction map `H⁰(X̄, ℰ) → H⁰(X̄ \ ∂, ℰ)`. -/
 @[expose] def koecherRestrictionMap {r : ℕ} (C : ToroidalBundleCover R₀ K ι r) :
     SectionSpace (compactSections C) →ₗ[R₀] SectionSpace (openSections C) where
   toFun s := ⟨Submodule.inclusion (compactSections_le_openSections C) s.toSubtype⟩
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Underlying-function projection of `koecherRestrictionMap C`. -/
 @[simp] theorem koecherRestrictionMap_apply {r : ℕ} (C : ToroidalBundleCover R₀ K ι r)
     (s : SectionSpace (compactSections C)) :
     (koecherRestrictionMap C s).toSubtype.1 = s.toSubtype.1 := rfl
+
 /-- The restriction map `H⁰(X̄, ℰ) → H⁰(X̄ \ ∂, ℰ)` is unconditionally injective. -/
 theorem koecherRestrictionMap_injective {r : ℕ} (C : ToroidalBundleCover R₀ K ι r) :
     Function.Injective (koecherRestrictionMap C) := fun _ _ h ↦
   SectionSpace.ext (Submodule.inclusion_injective (compactSections_le_openSections C)
     (congrArg SectionSpace.toSubtype h))
+
 /-- **Arithmetic Koecher Equality of Section Modules**: on a normal Noetherian integral
 compactification cover with boundary codimension `≥ 2` (`M^min`), `H⁰(X̄, ℰ) = H⁰(X̄ \ ∂, ℰ)`. -/
 theorem compactSections_eq_openSections_of_codimGeTwo {r : ℕ}
@@ -402,6 +424,7 @@ theorem compactSections_eq_openSections_of_codimGeTwo {r : ℕ}
       have : IsFractionRing (C.chart i) K := hfrac
       obtain ⟨⟨y, hy⟩, hyeq⟩ := (algebraic_hartogs_extension (hcodim i) (s i a)).mp (hsO i a)
       exact hyeq ▸ hy, hsG⟩
+
 /-- **Arithmetic Koecher Principle (Bijectivity)**: when boundary codimension is `≥ 2` on a normal
 Noetherian integral compactification cover (`M^min`), `koecherRestrictionMap C` is bijective. -/
 theorem koecherRestrictionMap_bijective {r : ℕ} (C : ToroidalBundleCover R₀ K ι r)
@@ -409,27 +432,32 @@ theorem koecherRestrictionMap_bijective {r : ℕ} (C : ToroidalBundleCover R₀ 
     Function.Bijective (koecherRestrictionMap C) :=
   ⟨koecherRestrictionMap_injective C, fun ⟨⟨s, hs⟩⟩ ↦
     ⟨⟨⟨s, (compactSections_eq_openSections_of_codimGeTwo C hnorm hcodim).symm ▸ hs⟩⟩, rfl⟩⟩
+
 /-- **Arithmetic Koecher Isomorphism**: explicit `R₀`-linear isomorphism
 `H⁰(X̄, ℰ) ≃ₗ[R₀] H⁰(X̄ \ ∂, ℰ)` when boundary codimension is `≥ 2`. -/
 @[expose] noncomputable def koecherRestrictionEquiv {r : ℕ} (C : ToroidalBundleCover R₀ K ι r)
     (hnorm : IsNormalNoetherianCover C) (hcodim : HasBoundaryCodimGeTwo C) :
     SectionSpace (compactSections C) ≃ₗ[R₀] SectionSpace (openSections C) :=
   LinearEquiv.ofBijective (koecherRestrictionMap C) (koecherRestrictionMap_bijective C hnorm hcodim)
+
 /-- **Single-Chart Determination on an Integral Component**: two open (or compact) sections
 agreeing on a single chart `i₀` are identically equal on every chart. -/
 theorem openSections_eq_of_chart_eq {r : ℕ} {C : ToroidalBundleCover R₀ K ι r}
     {s t : SectionSpace (openSections C)} (i₀ : ι)
     (hchart : s.toSubtype.1 i₀ = t.toSubtype.1 i₀) : s = t :=
   SectionSpace.ext <| by ext i a; rw [← s.toSubtype.2.2 i i₀, ← t.toSubtype.2.2 i i₀, hchart]
+
 /-- Tensor product of two automorphic line-bundle covers (`r = 1`) sharing the same affine charts
 and boundary ideals, multiplying transition cocycles entrywise. -/
 @[expose] def tensorLineBundleCover (C₁ C₂ : ToroidalBundleCover R₀ K ι 1) :
     ToroidalBundleCover R₀ K ι 1 where
   chart := C₁.chart; boundaryIdeal := C₁.boundaryIdeal
   cocycle := fun i j ↦ C₁.cocycle i j * C₂.cocycle i j
+
 /-- Transition cocycle projection of `tensorLineBundleCover`. -/
 @[simp] theorem tensorLineBundleCover_cocycle (C₁ C₂ : ToroidalBundleCover R₀ K ι 1) (i j : ι) :
     (tensorLineBundleCover C₁ C₂).cocycle i j = C₁.cocycle i j * C₂.cocycle i j := rfl
+
 /-- Pointwise multiplication of rank-`1` compact sections lands in
 `compactSections (tensorLineBundleCover C₁ C₂)` on covers sharing the same affine charts. -/
 theorem mul_compactSections_mem_tensor {C₁ C₂ : ToroidalBundleCover R₀ K ι 1}
@@ -449,8 +477,10 @@ section PelCodimAndConeSupport
 
 /-- Complex dimension `g (g + 1) / 2` of the Siegel Shimura variety `𝒜_g` of genus `g`. -/
 @[expose] def siegelVarietyDim (g : ℕ) : ℕ := g * (g + 1) / 2
+
 /-- Minimal Satake--Baily--Borel boundary codimension of `𝒜_g`: `dim 𝒜_g - dim 𝒜_{g-1} = g`. -/
 @[expose] def siegelMinBoundaryCodim (g : ℕ) : ℕ := g
+
 /-- Exact Siegel boundary codimension identity `dim 𝒜_g - dim 𝒜_{g-1} = g` for `1 ≤ g`. -/
 theorem siegelVarietyDim_sub_prev {g : ℕ} (hg : 1 ≤ g) :
     siegelVarietyDim g - siegelVarietyDim (g - 1) = siegelMinBoundaryCodim g := by
@@ -458,14 +488,17 @@ theorem siegelVarietyDim_sub_prev {g : ℕ} (hg : 1 ≤ g) :
   have h1 : (k + 1) * (k + 1 + 1) = k * (k + 1) + 2 * (k + 1) := by ring
   simp only [siegelVarietyDim, siegelMinBoundaryCodim, Nat.add_sub_cancel, h1,
     Nat.add_mul_div_left _ _ (by norm_num : 0 < 2), Nat.add_sub_cancel_left]
+
 /-- Koecher boundary codimension `≥ 2` holds on Siegel `𝒜_g` iff `2 ≤ g`. -/
 theorem two_le_siegelMinBoundaryCodim_iff (g : ℕ) :
     2 ≤ siegelMinBoundaryCodim g ↔ 2 ≤ g := Iff.rfl
 
 /-- Complex dimension `p · q` of the unitary PEL Shimura variety attached to `U(p, q)`. -/
 @[expose] def unitaryVarietyDim (p q : ℕ) : ℕ := p * q
+
 /-- Minimal Satake--Baily--Borel boundary codimension of `U(p, q)` (`p, q ≥ 1`): `p + q - 1`. -/
 @[expose] def unitaryMinBoundaryCodim (p q : ℕ) : ℕ := p + q - 1
+
 /-- Exact unitary boundary codimension `dim U(p, q) - dim U(p - 1, q - 1) = p + q - 1`. -/
 theorem unitaryVarietyDim_sub_prev {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
     unitaryVarietyDim p q - unitaryVarietyDim (p - 1) (q - 1) = unitaryMinBoundaryCodim p q := by
@@ -473,15 +506,18 @@ theorem unitaryVarietyDim_sub_prev {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
   simp only [unitaryVarietyDim, unitaryMinBoundaryCodim, Nat.add_sub_cancel]
   have hmul : (a + 1) * (b + 1) = a * b + (a + b + 1) := by ring
   omega
+
 /-- For non-compact unitary PEL varieties `U(p, q)` (`1 ≤ p`, `1 ≤ q`) with `p + q ≥ 3`, the
 minimal boundary codimension is `≥ 2` (in particular for Picard `U(p, 1)`, `p ≥ 2`). -/
 theorem two_le_unitaryMinBoundaryCodim {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) (hsum : 3 ≤ p + q) :
     2 ≤ unitaryMinBoundaryCodim p q := by
   obtain ⟨_, rfl⟩ := Nat.exists_eq_add_of_le' hp; obtain ⟨_, rfl⟩ := Nat.exists_eq_add_of_le' hq
   unfold unitaryMinBoundaryCodim; omega
+
 /-- Positive-semidefinite integral symmetric matrix predicate (Siegel Type C dual cone). -/
 @[expose] def IsPosSemidefIntMatrix {g : ℕ} (T : Matrix (Fin g) (Fin g) ℤ) : Prop :=
   T.IsSymm ∧ (T.map (Int.cast : ℤ → ℝ)).PosSemidef
+
 /-- Positive-semidefinite Gaussian-integer Hermitian matrix predicate (Unitary Type A dual cone). -/
 @[expose] def IsPosSemidefGaussianMatrix {g : ℕ} (H : Matrix (Fin g) (Fin g) GaussianInt) : Prop :=
   (H.map GaussianInt.toComplex).PosSemidef
@@ -524,6 +560,7 @@ theorem abs_entry_le_trace_of_isPosSemidefIntMatrix {g : ℕ} {T : Matrix (Fin g
         (le_trans (hdiag i) (hdiag_le i))).trans (by rw [htr_eq, sq]))
     nlinarith [abs_nonneg (T i j : ℝ), htr_eq ▸ hT.2.trace_nonneg]
   exact_mod_cast habs_R
+
 private lemma trace_mul_posSemidef_nonneg {g : ℕ} {A B : Matrix (Fin g) (Fin g) ℝ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) : 0 ≤ Matrix.trace (A * B) := by
   set U : Matrix (Fin g) (Fin g) ℝ := (hB.1.eigenvectorUnitary : Matrix (Fin g) (Fin g) ℝ)
@@ -538,6 +575,7 @@ private lemma trace_mul_posSemidef_nonneg {g : ℕ} {A B : Matrix (Fin g) (Fin g
     simp [Matrix.trace, Matrix.mul_apply, Matrix.diagonal_apply]
   rw [hspec]; exact Finset.sum_nonneg fun i _ ↦
     mul_nonneg (hA.conjTranspose_mul_mul_same U).diag_nonneg (hB.eigenvalues_nonneg i)
+
 /-- **Self-Duality of the Symmetric Positive-Semidefinite Cone**: an integral symmetric matrix `T`
 is positive semidefinite iff `tr(T Y) ≥ 0` for every real positive-definite matrix `Y`. -/
 theorem isPosSemidefIntMatrix_iff_forall_posDef_trace_nonneg {g : ℕ}
@@ -574,6 +612,7 @@ theorem isPosSemidefIntMatrix_iff_forall_posDef_trace_nonneg {g : ℕ}
   have hbd := hlim ε hε; have hden : |t| + 1 ≠ 0 := by positivity
   have hsimp : ε * (|t| + 1) = (-q) / 2 := by dsimp only [ε]; field_simp [hden]
   linarith [mul_le_mul_of_nonneg_left ((le_abs_self t).trans (by linarith : |t| ≤ |t| + 1)) hε.le]
+
 private lemma quadratic_bounded_below_nonneg {A B C L : ℝ}
     (h : ∀ m : ℤ, L ≤ A + B * (m : ℝ) + C * (m : ℝ) ^ 2) : 0 ≤ C := by
   by_contra hC; push Not at hC
@@ -592,6 +631,7 @@ private lemma quadratic_bounded_below_nonneg {A B C L : ℝ}
   have hcm : (-C) * (m : ℝ) ≤ (-C) * (m : ℝ) ^ 2 :=
     mul_le_mul_of_nonneg_left (by nlinarith) (neg_nonneg.mpr hC.le)
   linarith [le_abs_self (A - L)]
+
 private lemma det_one_add_smul_vecMulVec_of_dot_eq_zero {R : Type*} [CommRing R] {g : ℕ}
     (c : R) (v w : Fin g → R) (hdot : w ⬝ᵥ v = 0) : (1 + c • Matrix.vecMulVec v w).det = 1 := by
   let B : Matrix (Fin 1) (Fin g) R := Matrix.of fun _ j ↦ w j
@@ -613,12 +653,14 @@ private lemma det_one_add_smul_vecMulVec_of_dot_eq_zero {R : Type*} [CommRing R]
   exact h1.symm.trans (by
     rw [Matrix.det_fromBlocks₂₂]
     simp only [Matrix.det_one, invOf_one, Matrix.mul_one, one_mul, hBC, sub_zero])
+
 private abbrev orthVec {R : Type*} [CommRing R] [StarRing R] [DecidableEq R] {g : ℕ} (hg : 2 ≤ g)
     (v : Fin g → R) : Fin g → R :=
   if v ⟨0, by omega⟩ = 0 then Pi.single ⟨0, by omega⟩ 1
   else if v ⟨1, by omega⟩ = 0 then Pi.single ⟨1, by omega⟩ 1
   else star (v ⟨1, by omega⟩) • Pi.single ⟨0, by omega⟩ 1 -
     star (v ⟨0, by omega⟩) • Pi.single ⟨1, by omega⟩ 1
+
 private lemma orthVec_ne_zero {R : Type*} [CommRing R] [StarRing R] [DecidableEq R] [Nontrivial R]
     {g : ℕ} (hg : 2 ≤ g) (v : Fin g → R) : orthVec hg v ≠ 0 := by
   have h01 : (⟨0, by omega⟩ : Fin g) ≠ ⟨1, by omega⟩ := by intro h; cases h
@@ -629,6 +671,7 @@ private lemma orthVec_ne_zero {R : Type*} [CommRing R] [StarRing R] [DecidableEq
     simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same,
       Pi.single_eq_of_ne h01, mul_one, mul_zero, sub_zero, Pi.zero_apply] at hv
     exact h1 (star_eq_zero.mp hv)
+
 private lemma orthVec_star_dot_eq_zero {R : Type*} [CommRing R] [StarRing R] [DecidableEq R]
     {g : ℕ} (hg : 2 ≤ g) (v : Fin g → R) : star (orthVec hg v) ⬝ᵥ v = 0 := by
   unfold orthVec; split_ifs with h0 h1
@@ -638,6 +681,7 @@ private lemma orthVec_star_dot_eq_zero {R : Type*} [CommRing R] [StarRing R] [De
       smul_eq_mul, Pi.single_apply, apply_ite star, star_zero, mul_ite, mul_one, mul_zero,
       sub_mul, ite_mul, zero_mul, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ,
       ↓reduceIte]; ring
+
 private lemma tendsto_floor_rat_approx (x : ℝ) :
     Tendsto (fun k : ℕ ↦ (((Int.floor (((k : ℝ) + 1) * x) : ℚ) / ((k : ℚ) + 1) : ℚ) : ℝ))
       atTop (𝓝 x) := by
@@ -651,6 +695,7 @@ private lemma tendsto_floor_rat_approx (x : ℝ) :
     rw [hcast k, ← show (m * x - 1) / m = x - 1 / m by field_simp]
     exact div_le_div_of_nonneg_right (by linarith [Int.lt_floor_add_one (m * x)]) hm.le
   · rw [hcast k, div_le_iff₀ (by positivity)]; linarith [Int.floor_le (((k : ℝ) + 1) * x)]
+
 private lemma ratVec_nonneg_of_intVec_nonneg {g : ℕ} {A : Matrix (Fin g) (Fin g) ℝ}
     (hint : ∀ v : Fin g → ℤ, 0 ≤ (Int.cast ∘ v) ⬝ᵥ (A *ᵥ (Int.cast ∘ v)))
     (q : Fin g → ℚ) : 0 ≤ (Rat.cast ∘ q) ⬝ᵥ (A *ᵥ (Rat.cast ∘ q)) := by
@@ -667,6 +712,7 @@ private lemma ratVec_nonneg_of_intVec_nonneg {g : ℕ} {A : Matrix (Fin g) (Fin 
   have hnonneg := hint v
   rw [hv_eq, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul] at hnonneg
   have hDR : (0 : ℝ) < (D : ℝ) := Nat.cast_pos.mpr hD_pos; nlinarith [mul_pos hDR hDR]
+
 private lemma trace_vecMulVec_quad {R : Type*} [CommRing R] [StarRing R] {g : ℕ}
     (H Y : Matrix (Fin g) (Fin g) R) (v w : Fin g → R) :
     Matrix.trace ((Matrix.vecMulVec v (star w))ᴴ * H * Matrix.vecMulVec v (star w) * Y) =
@@ -681,6 +727,7 @@ private lemma trace_vecMulVec_quad {R : Type*} [CommRing R] [StarRing R] {g : �
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.vecMulVec_apply,
     dotProduct, mulVec, Pi.star_apply, Finset.mul_sum]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma conjTranspose_one_add_smul_expand {R : Type*} [CommRing R] [StarRing R] {g : ℕ}
     {s : R} (hs : star s = s) (H E : Matrix (Fin g) (Fin g) R) :
     (1 + s • E)ᴴ * H * (1 + s • E) = H + s • (Eᴴ * H + H * E) + (s ^ 2) • (Eᴴ * H * E) := by
@@ -869,9 +916,11 @@ class AlgebraMapTower (R₀ A K : Type*) [CommSemiring R₀] [CommSemiring A] [C
 instance {R₀ A K : Type*} [CommSemiring R₀] [CommSemiring A] [CommSemiring K]
     [Algebra R₀ A] [Algebra R₀ K] [Algebra A K] [Subsingleton (R₀ →+* K)] :
     AlgebraMapTower R₀ A K := ⟨Subsingleton.elim _ _⟩
+
 instance (priority := low) {R₀ A K : Type*} [CommSemiring R₀] [CommSemiring A] [CommSemiring K]
     [Algebra R₀ A] [Algebra R₀ K] [Algebra A K] [IsScalarTower R₀ A K] :
     AlgebraMapTower R₀ A K := ⟨(IsScalarTower.algebraMap_eq R₀ A K).symm⟩
+
 /-- Direct `R₀`-subalgebra image `Set.range (algebraMap A K)` inside a fraction field `K`,
 preserving the ambient `[Algebra R₀ K]` instance without `restrictScalars`. -/
 @[expose] def rangeSubalgebra (R₀ A K : Type*) [CommRing R₀] [CommRing A] [Field K]
@@ -881,6 +930,7 @@ preserving the ambient `[Algebra R₀ K]` instance without `restrictScalars`. -/
   add_mem' := by rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩; exact ⟨a + b, map_add _ a b⟩
   algebraMap_mem' r := ⟨algebraMap R₀ A r,
     congrArg (fun f : R₀ →+* K ↦ f r) (AlgebraMapTower.algebraMap_comp (R₀ := R₀) (A := A))⟩
+
 /-- Canonical ring isomorphism identifying an `R₀`-algebra `A` with its image
 `rangeSubalgebra R₀ A K` inside any fraction field `K`. -/
 @[expose] noncomputable def rangeRingEquiv (R₀ A K : Type*) [CommRing R₀] [CommRing A]
@@ -892,6 +942,7 @@ preserving the ambient `[Algebra R₀ K]` instance without `restrictScalars`. -/
        map_add' := fun a b ↦ Subtype.ext (map_add _ a b) } : A →+* rangeSubalgebra R₀ A K)
     ⟨fun _ _ h ↦ IsFractionRing.injective A K (congrArg Subtype.val h),
       fun ⟨_, ⟨a, ha⟩⟩ ↦ ⟨a, Subtype.ext ha⟩⟩
+
 /-- Canonical single-chart bundle cover attached to an `R₀`-algebra `A` inside any
 fraction field `K` with boundary ideal `J ⊂ A`. -/
 @[expose] noncomputable def affineChartCover (R₀ A K : Type*) [CommRing R₀] [CommRing A]
@@ -900,6 +951,7 @@ fraction field `K` with boundary ideal `J ⊂ A`. -/
   chart := fun _ ↦ rangeSubalgebra R₀ A K
   boundaryIdeal := fun _ ↦ Ideal.map (rangeRingEquiv R₀ A K).toRingHom J
   cocycle := fun _ _ ↦ 1
+
 private lemma isNormalNoetherianCover_affineChartCover {R₀ A K : Type*} [CommRing R₀] [CommRing A]
     [IsDomain A] [IsNoetherianRing A] [IsIntegrallyClosed A] [Field K] [Algebra R₀ A]
     [Algebra R₀ K] [Algebra A K] [IsFractionRing A K] [AlgebraMapTower R₀ A K] (J : Ideal A) :
@@ -927,14 +979,17 @@ private lemma isNormalNoetherianCover_affineChartCover {R₀ A K : Type*} [CommR
       obtain ⟨a, ha⟩ := (isIntegrallyClosed_iff K).mp inferInstance hintA
       exact ⟨⟨x, ⟨a, ha⟩⟩, rfl⟩
   exact ⟨hnoeth, hic, hfrac⟩
+
 private lemma hasBoundaryCodimGeTwo_affineChartCover {R₀ A K : Type*} [CommRing R₀] [CommRing A]
     [Field K] [Algebra R₀ A] [Algebra R₀ K] [Algebra A K] [IsFractionRing A K]
     [AlgebraMapTower R₀ A K] {J : Ideal A} (hJ : 2 ≤ J.height) :
     HasBoundaryCodimGeTwo (affineChartCover R₀ A K J) := fun _ ↦ by
   change 2 ≤ (Ideal.map (rangeRingEquiv R₀ A K) J).height; rw [RingEquiv.height_map]; exact hJ
+
 /-- Height-`2` boundary ideal `(X₀, X₁)` in the normal integral surface `ℚ[X₀, X₁]`. -/
 @[expose] noncomputable def siegelTwoBoundaryIdeal : Ideal (MvPolynomial (Fin 2) ℚ) :=
   Ideal.span {MvPolynomial.X 0, MvPolynomial.X 1}
+
 private lemma siegelTwoBoundaryIdeal_height_ge_two : 2 ≤ siegelTwoBoundaryIdeal.height := by
   let φ₁ : MvPolynomial (Fin 2) ℚ →+* Polynomial ℚ :=
     MvPolynomial.eval₂Hom (Polynomial.C.comp (RingHom.id ℚ)) ![0, Polynomial.X]
@@ -973,8 +1028,10 @@ private lemma siegelTwoBoundaryIdeal_height_ge_two : 2 ≤ siegelTwoBoundaryIdea
   have h1 : (1 : ℕ∞) ≤ p₁.height := by
     simpa using Ideal.height_add_one_le_of_lt_of_isPrime hbot_lt_p₁
   exact (add_le_add_left h1 1).trans (Ideal.height_add_one_le_of_lt_of_isPrime hp₁_lt_p₂)
+
 /-- Concrete positive-definite `2 × 2` Siegel Gram matrix `[[2, 1], [1, 2]]`. -/
 @[expose] def siegelTwoGramMatrix : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of ![![2, 1], ![1, 2]]
+
 /-- **Ground Realization 1 (Genus `g = 2` Siegel Koecher Check)**: closed `0`-binder realization
 verifying `codim = 2`, the full Algebraic Hartogs Koecher isomorphism on `ℚ[X₀, X₁] \ V(X₀, X₁)`,
 and positive-semidefiniteness of `siegelTwoGramMatrix`. -/
@@ -1000,9 +1057,11 @@ theorem siegelGenusTwo_koecher_ground_realization :
       Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     push_cast; nlinarith [sq_nonneg (x 0 + x 1), sq_nonneg (x 0), sq_nonneg (x 1)]
   exact ⟨by decide, rfl, hnorm, hcodim, koecherRestrictionMap_bijective C hnorm hcodim, hpsd⟩
+
 /-- Height-`2` mixed-characteristic boundary ideal `(3, X)` in the arithmetic surface `ℤ[X]`. -/
 @[expose] noncomputable def arithSurfaceBoundaryIdeal : Ideal (Polynomial ℤ) :=
   Ideal.span {(3 : Polynomial ℤ), Polynomial.X}
+
 private lemma arithSurfaceBoundaryIdeal_height_ge_two :
     2 ≤ arithSurfaceBoundaryIdeal.height := by
   let p₁ : Ideal (Polynomial ℤ) := RingHom.ker (Polynomial.evalRingHom (0 : ℤ))
@@ -1046,9 +1105,11 @@ private lemma arithSurfaceBoundaryIdeal_height_ge_two :
   have h1 : (1 : ℕ∞) ≤ p₁.height := by
     simpa using Ideal.height_add_one_le_of_lt_of_isPrime hbot_lt_p₁
   exact (add_le_add_left h1 1).trans (Ideal.height_add_one_le_of_lt_of_isPrime hp₁_lt_J)
+
 /-- Concrete positive-definite `2 × 2` Hermitian matrix `[[2, 1+i], [1-i, 2]]` over `ℤ[i]`. -/
 @[expose] def unitaryTwoHermMatrix : Matrix (Fin 2) (Fin 2) GaussianInt :=
   Matrix.of ![![⟨2, 0⟩, ⟨1, 1⟩], ![⟨1, -1⟩, ⟨2, 0⟩]]
+
 /-- **Ground Realization 2 (`U(2, 2)` Witt-Index-2 & Mixed-Characteristic Hartogs Check)**: closed
 `0`-binder realization verifying `U(2, 2)` invariants (`dim = 4`, minimal boundary codim `3 ≥ 2`,
 Witt index `min 2 2 = 2` matching rank-`2` Hermitian cusps), the mixed-characteristic Hartogs
@@ -1133,6 +1194,7 @@ theorem modularCurve_codimOne_koecher_failure :
     exact hqInv_not_poly f
       (hf.trans (congrFun (congrFun (congrArg (fun u ↦ u.toSubtype.1) ht_eq) ()) 0))
   exact ⟨rfl, rfl, hht, hqInv_reg, hqInv_not_poly, hnot_surj⟩
+
 /-- **Sharpness 2 (Arithmetic Codimension-1 Failure at a Single Prime)**: on `ℤ` with height-`1`
 prime ideal `(2)`, `1/2 ∈ ℚ` is regular outside `(2)` yet does not belong to `ℤ`. -/
 theorem arithPrimeDivisor_codimOne_failure :
@@ -1148,6 +1210,7 @@ theorem arithPrimeDivisor_codimOne_failure :
       have h2n : (2 * n : ℤ) = 1 := by exact_mod_cast (by linarith [show (n : ℚ) = 1 / 2 from hn] :
         (2 * n : ℚ) = 1)
       omega⟩
+
 /-- Non-normal pinched plane subalgebra `A = {f ∈ ℚ[Y][X] | (coeff_X^1 f)(0) = 0}` inside
 `ℚ[Y][X]`: `X` is integral over `A` (`X² ∈ A`) yet `X ∉ A`. -/
 @[expose] noncomputable def pinchedPlaneSubalgebra : Subalgebra ℚ (Polynomial (Polynomial ℚ)) where
@@ -1161,6 +1224,7 @@ theorem arithPrimeDivisor_codimOne_failure :
     change ((f + g).coeff 1).eval 0 = 0; rw [Polynomial.coeff_add, Polynomial.eval_add, hf, hg]
     exact add_zero 0
   algebraMap_mem' := fun q ↦ by change ((Polynomial.C (Polynomial.C q)).coeff 1).eval 0 = 0; simp
+
 /-- **Sharpness 3 (Normality Necessity in Codimension `≥ 2`)**: on the Noetherian non-normal
 pinched plane `A = pinchedPlaneSubalgebra` with fraction field `K = Frac(ℚ[Y][X])`, the ideal
 `J = (X², Y)` has `2 ≤ J.height`, yet `X ∈ K` is regular outside `J` and does not belong to `A`. -/

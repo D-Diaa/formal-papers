@@ -65,21 +65,25 @@ variable {X : Scheme.{u}}
 is **basepoint-free** if every $x \in X$ lies in $X_{\sigma_i}$ for some $i \in I$. -/
 def IsBasepointFreeFamily {I : Type*} (L : X.Modules) [SheafOfModules.isInvertible X L]
     (σ : I → Γ(L, ⊤)) : Prop := ∀ x : X, ∃ i : I, x ∈ L.nonvanishingLocus (σ i)
+
 /-- Definitional unfolding of `AlgebraicGeometry.IsBasepointFreeFamily`. -/
 theorem isBasepointFreeFamily_def {I : Type*} (L : X.Modules) [SheafOfModules.isInvertible X L]
     (σ : I → Γ(L, ⊤)) :
     IsBasepointFreeFamily L σ = ∀ x : X, ∃ i : I, x ∈ L.nonvanishingLocus (σ i) := rfl
+
 /-- Equivalence characterization of `AlgebraicGeometry.IsBasepointFreeFamily`. -/
 @[grind =]
 theorem isBasepointFreeFamily_iff {I : Type*} {L : X.Modules} [SheafOfModules.isInvertible X L]
     {σ : I → Γ(L, ⊤)} :
     IsBasepointFreeFamily L σ ↔ ∀ x : X, ∃ i : I, x ∈ L.nonvanishingLocus (σ i) := Iff.rfl
+
 /-- A global section family $\sigma$ is basepoint-free iff $\bigsqcup_i X_{\sigma_i} = \top$. -/
 theorem isBasepointFreeFamily_iff_iSup_eq_top {I : Type*} (L : X.Modules)
     [SheafOfModules.isInvertible X L] (σ : I → Γ(L, ⊤)) :
     IsBasepointFreeFamily L σ ↔ (⨆ i : I, L.nonvanishingLocus (σ i)) = ⊤ :=
   ⟨fun h ↦ top_unique fun x _ ↦ Opens.mem_iSup.mpr (h x),
    fun h x ↦ Opens.mem_iSup.mp (h.symm ▸ Opens.mem_top x)⟩
+
 /-- Any `L : InvertibleSheaf X` with a basepoint-free global section family is globally generated.
 -/
 theorem IsBasepointFreeFamily.isGloballyGenerated {I : Type*} {L : InvertibleSheaf X}
@@ -91,12 +95,14 @@ variable {I : Type*} [Fintype I]
 noncomputable def sectionActiveSupport (L : X.Modules) [SheafOfModules.isInvertible X L]
     (σ : I → Γ(L, ⊤)) (x : X) : Finset I := by
   classical exact Finset.univ.filter fun i ↦ x ∈ L.nonvanishingLocus (σ i)
+
 /-- Definitional formula expressing `AlgebraicGeometry.sectionActiveSupport` as the filter of
 indices whose section does not vanish at $x$. -/
 theorem sectionActiveSupport_def (L : X.Modules) [SheafOfModules.isInvertible X L]
     (σ : I → Γ(L, ⊤)) (x : X) [DecidablePred fun i ↦ x ∈ L.nonvanishingLocus (σ i)] :
     sectionActiveSupport L σ x = Finset.univ.filter fun i ↦ x ∈ L.nonvanishingLocus (σ i) := by
   dsimp only [sectionActiveSupport]; congr!
+
 /-- Membership characterization of the active section support
 `AlgebraicGeometry.sectionActiveSupport`. -/
 @[simp, grind =]
@@ -104,18 +110,22 @@ theorem mem_sectionActiveSupport_iff {L : X.Modules} [SheafOfModules.isInvertibl
     {σ : I → Γ(L, ⊤)} {x : X} {i : I} :
     i ∈ sectionActiveSupport L σ x ↔ x ∈ L.nonvanishingLocus (σ i) := by
   classical simp [sectionActiveSupport]
+
 /-- When $\sigma$ is basepoint-free on $X$, $J_\sigma(x)$ is nonempty at every $x \in X$. -/
 theorem IsBasepointFreeFamily.sectionActiveSupport_nonempty {L : X.Modules}
     [SheafOfModules.isInvertible X L] {σ : I → Γ(L, ⊤)} (hbp : IsBasepointFreeFamily L σ)
     (x : X) : (sectionActiveSupport L σ x).Nonempty := by
   obtain ⟨i, hi⟩ := hbp x; exact ⟨i, mem_sectionActiveSupport_iff.mpr hi⟩
+
 /-- Support level stratum $X_{\sigma, J} = \{x \in X \mid J_\sigma(x) = J\}$ for $J \subseteq I$. -/
 def sectionSupportStratum (L : X.Modules) [SheafOfModules.isInvertible X L] (σ : I → Γ(L, ⊤))
     (J : Finset I) : Set X := {x : X | sectionActiveSupport L σ x = J}
+
 /-- Definitional unfolding of `AlgebraicGeometry.sectionSupportStratum`. -/
 theorem sectionSupportStratum_def (L : X.Modules) [SheafOfModules.isInvertible X L]
     (σ : I → Γ(L, ⊤)) (J : Finset I) :
     sectionSupportStratum L σ J = {x : X | sectionActiveSupport L σ x = J} := rfl
+
 /-- Membership characterization of the support level stratum
 `AlgebraicGeometry.sectionSupportStratum`. -/
 @[simp, grind =]
@@ -127,6 +137,7 @@ variable (L : X.Modules) [SheafOfModules.isInvertible X L] (σ : I → Γ(L, ⊤
 /-- The support level strata $X_{\sigma, J}$ ($J \subseteq I$) cover the ambient scheme $X$. -/
 theorem iUnion_sectionSupportStratum :
     (⋃ J : Finset I, sectionSupportStratum L σ J) = Set.univ := by ext x; simp
+
 /-- Stratum decomposition into open nonvanishing loci and closed vanishing loci. -/
 theorem sectionSupportStratum_eq_inter [DecidableEq I] (J : Finset I) :
     sectionSupportStratum L σ J = (⋂ i ∈ J, (L.nonvanishingLocus (σ i) : Set X)) ∩
@@ -136,6 +147,7 @@ theorem sectionSupportStratum_eq_inter [DecidableEq I] (J : Finset I) :
     Set.mem_inter_iff, Set.mem_iInter, Finset.mem_compl, Set.mem_compl_iff, SetLike.mem_coe]
   exact ⟨fun hJ ↦ ⟨fun i hi ↦ (hJ i).mpr hi, fun i hi hmem ↦ hi ((hJ i).mp hmem)⟩,
     fun ⟨ho, hc⟩ i ↦ ⟨fun hmem ↦ by_contradiction fun hi ↦ hc i hi hmem, ho i⟩⟩
+
 /-- Every support level stratum $X_{\sigma, J}$ on a scheme $X$ is locally closed. -/
 theorem isLocallyClosed_sectionSupportStratum (J : Finset I) :
     IsLocallyClosed (sectionSupportStratum L σ J) := by
@@ -145,10 +157,12 @@ theorem isLocallyClosed_sectionSupportStratum (J : Finset I) :
     J.finite_toSet.isOpen_biInter fun i _ ↦ (L.nonvanishingLocus (σ i)).isOpen,
     isClosed_biInter fun i _ ↦ (L.nonvanishingLocus (σ i)).isOpen.isClosed_compl,
     sectionSupportStratum_eq_inter L σ J⟩
+
 /-- Every support level stratum $X_{\sigma, J}$ on a scheme $X$ is topologically constructible. -/
 theorem isTopConstructible_sectionSupportStratum (J : Finset I) :
     Topology.IsTopConstructible (sectionSupportStratum L σ J) :=
   (isLocallyClosed_sectionSupportStratum L σ J).isTopConstructible
+
 /-- On a Noetherian scheme $X$, every support level stratum $X_{\sigma, J}$ is constructible. -/
 theorem isConstructible_sectionSupportStratum [IsNoetherian X] (J : Finset I) :
     Topology.IsConstructible (sectionSupportStratum L σ J) :=
@@ -164,6 +178,7 @@ noncomputable def pointwiseMumfordWeight [Semiring k] [LinearOrder k] [AddCommMo
     [Module k V] (hbp : IsBasepointFreeFamily L σ) (a : I → V →ₗ[k] k) (x : X) (v : V) : k :=
   mumfordMaxWeight (fun j w ↦ a j w) (sectionActiveSupport L σ x)
     (hbp.sectionActiveSupport_nonempty x) v
+
 /-- Evaluation formula expressing `AlgebraicGeometry.pointwiseMumfordWeight` via
 `AlgebraicGeometry.mumfordMaxWeight` on the active section support. -/
 @[simp, grind =]
@@ -171,12 +186,14 @@ theorem pointwiseMumfordWeight_apply [Semiring k] [LinearOrder k] [AddCommMonoid
     (hbp : IsBasepointFreeFamily L σ) (a : I → V →ₗ[k] k) (x : X) (v : V) :
     pointwiseMumfordWeight hbp a x v = mumfordMaxWeight (fun j w ↦ a j w)
       (sectionActiveSupport L σ x) (hbp.sectionActiveSupport_nonempty x) v := rfl
+
 /-- Mumford's pointwise torus weight depends on $x \in X$ only through $J_\sigma(x) \subseteq I$. -/
 theorem pointwiseMumfordWeight_eq_of_sectionActiveSupport_eq [Semiring k] [LinearOrder k]
     [AddCommMonoid V] [Module k V] (hbp : IsBasepointFreeFamily L σ) (a : I → V →ₗ[k] k)
     {x₁ x₂ : X} (heq : sectionActiveSupport L σ x₁ = sectionActiveSupport L σ x₂) (v : V) :
     pointwiseMumfordWeight hbp a x₁ v = pointwiseMumfordWeight hbp a x₂ v := by
   rw [pointwiseMumfordWeight_apply, pointwiseMumfordWeight_apply]; congr 1
+
 /-- Positive homogeneity of `pointwiseMumfordWeight` for $c \ge 0$. -/
 theorem pointwiseMumfordWeight_smul_of_nonneg [CommRing k] [LinearOrder k] [IsStrictOrderedRing k]
     [AddCommGroup V] [Module k V] (hbp : IsBasepointFreeFamily L σ) (a : I → V →ₗ[k] k) (x : X)
@@ -184,6 +201,7 @@ theorem pointwiseMumfordWeight_smul_of_nonneg [CommRing k] [LinearOrder k] [IsSt
     pointwiseMumfordWeight hbp a x (c • v) = c * pointwiseMumfordWeight hbp a x v :=
   mumfordMaxWeight_smul_of_nonneg a (sectionActiveSupport L σ x)
     (hbp.sectionActiveSupport_nonempty x) hc v
+
 /-- Global convexity of $v \mapsto \lambda_{\mathcal{L}, \sigma, a}(x, v)$ on $V$. -/
 theorem convexOn_univ_pointwiseMumfordWeight [CommRing k] [LinearOrder k] [IsStrictOrderedRing k]
     [AddCommGroup V] [Module k V] (hbp : IsBasepointFreeFamily L σ) (a : I → V →ₗ[k] k) (x : X) :
@@ -199,10 +217,12 @@ local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule K (Fin 2 
 /-- Global coordinate section $X_i \in \Gamma(\mathbb{P}^1_K, \mathcal{O}_{\mathbb{P}^1_K}(1))$. -/
 noncomputable def p1TwistingOneSection (i : Fin 2) : Γ(Proj.twistingSheaf 𝒜 1, ⊤) :=
   Proj.toTwistingSheaf _ rfl ⊤ ⟨projectiveLine.coord K i, projectiveLine.coord_mem K i⟩
+
 /-- Definitional formula for the global coordinate section
 `AlgebraicGeometry.p1TwistingOneSection`. -/
 theorem p1TwistingOneSection_def (i : Fin 2) : p1TwistingOneSection K i =
     Proj.toTwistingSheaf _ rfl ⊤ ⟨projectiveLine.coord K i, projectiveLine.coord_mem K i⟩ := rfl
+
 /-- The nonvanishing locus of `p1TwistingOneSection K i` on $\mathbb{P}^1_K$ is $D_+(X_i)$. -/
 @[simp, grind =]
 theorem nonvanishingLocus_p1TwistingOneSection (i : Fin 2) :
@@ -213,24 +233,29 @@ theorem nonvanishingLocus_p1TwistingOneSection (i : Fin 2) :
     (fun j ↦ projectiveLine.coord_mem K j.down)
     (by simpa only [iSup_ulift] using projectiveLine.iSup_basicOpen_coord_eq_top K)
     1 ⟨projectiveLine.coord K i, projectiveLine.coord_mem K i⟩
+
 /-- Coordinate sections $(X_0, X_1)$ of $\mathcal{O}_{\mathbb{P}^1_K}(1)$ are basepoint-free. -/
 theorem isBasepointFreeFamily_p1TwistingOneSection :
     IsBasepointFreeFamily (Proj.twistingSheaf 𝒜 1) (p1TwistingOneSection K) := by
   rw [isBasepointFreeFamily_iff_iSup_eq_top]; simp_rw [nonvanishingLocus_p1TwistingOneSection]
   exact projectiveLine.iSup_basicOpen_coord_eq_top K
+
 /-- $K$-rational point $[1 : t] \in D_+(X_0) \subseteq \mathbb{P}^1_K$ via $X \mapsto t$. -/
 noncomputable def p1ChartZeroPoint (t : K) : projectiveLine K :=
   (Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom t)) ≫
     projectiveLine.polynomialChartι K 0) default
+
 /-- Definitional formula for the chart point `AlgebraicGeometry.p1ChartZeroPoint`. -/
 theorem p1ChartZeroPoint_def (t : K) : p1ChartZeroPoint K t =
     (Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom t)) ≫
       projectiveLine.polynomialChartι K 0) default := rfl
+
 /-- Every chart point $[1 : t]$ (`p1ChartZeroPoint K t`) lies in $D_+(X_0)$. -/
 theorem p1ChartZeroPoint_mem_basicOpen_zero (t : K) :
     p1ChartZeroPoint K t ∈ Proj.basicOpen 𝒜 (projectiveLine.coord K 0) := by
   rw [← projectiveLine.opensRange_polynomialChartι K 0]
   exact ⟨Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom t)) default, rfl⟩
+
 /-- The chart point $[1 : t]$ (`p1ChartZeroPoint K t`) lies in $D_+(X_1)$ iff $t \ne 0$. -/
 theorem p1ChartZeroPoint_mem_basicOpen_one_iff {t : K} :
     p1ChartZeroPoint K t ∈ Proj.basicOpen 𝒜 (projectiveLine.coord K 1) ↔ t ≠ 0 := by
@@ -250,6 +275,7 @@ theorem p1ChartZeroPoint_mem_basicOpen_one_iff {t : K} :
   rw [hid, Ideal.mem_comap, Polynomial.coe_evalRingHom, Polynomial.eval_X]
   exact ⟨fun h ht ↦ h (ht ▸ zero_mem _), fun ht hmem' ↦
     p.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem p.asIdeal hmem' (Ne.isUnit ht))⟩
+
 /-- At $[1 : 0] \in \mathbb{P}^1_K$, the active section support of $(X_0, X_1)$ is $\{0\}$. -/
 @[simp, grind =]
 theorem sectionActiveSupport_p1TwistingOneSection_zero :
@@ -261,6 +287,7 @@ theorem sectionActiveSupport_p1TwistingOneSection_zero :
   · exact iff_of_true (p1ChartZeroPoint_mem_basicOpen_zero K 0) rfl
   · exact iff_of_false
       (mt (p1ChartZeroPoint_mem_basicOpen_one_iff K).mp (not_not.mpr rfl)) (by decide)
+
 /-- At $[1 : 1] \in \mathbb{P}^1_K$, the active section support of $(X_0, X_1)$ is $\{0, 1\}$. -/
 @[simp, grind =]
 theorem sectionActiveSupport_p1TwistingOneSection_one :
@@ -286,10 +313,12 @@ variable {X : Scheme.{u}} {I₁ I₂ V k : Type*}
 /-- Difference linear form $\delta_{a, b, l}(j, m) = a_j - l \cdot b_m$ on $I_1 \times I_2$. -/
 def diffLinearForm [CommRing k] [AddCommGroup V] [Module k V] (a : I₁ → V →ₗ[k] k)
     (b : I₂ → V →ₗ[k] k) (l : k) (p : I₁ × I₂) : V →ₗ[k] k := a p.1 - l • b p.2
+
 /-- Definitional formula for the difference linear form `AlgebraicGeometry.diffLinearForm`. -/
 theorem diffLinearForm_def [CommRing k] [AddCommGroup V] [Module k V] (a : I₁ → V →ₗ[k] k)
     (b : I₂ → V →ₗ[k] k) (l : k) (p : I₁ × I₂) :
     diffLinearForm a b l p = a p.1 - l • b p.2 := rfl
+
 /-- Evaluation formula for `AlgebraicGeometry.diffLinearForm` on a vector $v \in V$. -/
 @[simp, grind =]
 theorem diffLinearForm_apply [CommRing k] [AddCommGroup V] [Module k V] (a : I₁ → V →ₗ[k] k)
@@ -302,6 +331,7 @@ def jointSupportStratum (L₁ : X.Modules) [SheafOfModules.isInvertible X L₁] 
     (L₂ : X.Modules) [SheafOfModules.isInvertible X L₂] (σ₂ : I₂ → Γ(L₂, ⊤)) (J₁ : Finset I₁)
     (J₂ : Finset I₂) : Set X :=
   {x : X | sectionActiveSupport L₁ σ₁ x = J₁ ∧ sectionActiveSupport L₂ σ₂ x = J₂}
+
 /-- Membership characterization of the joint support stratum
 `AlgebraicGeometry.jointSupportStratum`. -/
 @[simp, grind =]
@@ -310,11 +340,13 @@ theorem mem_jointSupportStratum_iff {L₁ : X.Modules} [SheafOfModules.isInverti
     {σ₂ : I₂ → Γ(L₂, ⊤)} {J₁ : Finset I₁} {J₂ : Finset I₂} {x : X} :
     x ∈ jointSupportStratum L₁ σ₁ L₂ σ₂ J₁ J₂ ↔
       sectionActiveSupport L₁ σ₁ x = J₁ ∧ sectionActiveSupport L₂ σ₂ x = J₂ := Iff.rfl
+
 /-- Product support stratum $\{x \in X \mid J_{\sigma_1}(x) \times J_{\sigma_2}(x) = J'\}$. -/
 def productSupportStratum (L₁ : X.Modules) [SheafOfModules.isInvertible X L₁] (σ₁ : I₁ → Γ(L₁, ⊤))
     (L₂ : X.Modules) [SheafOfModules.isInvertible X L₂] (σ₂ : I₂ → Γ(L₂, ⊤))
     (J' : Finset (I₁ × I₂)) : Set X :=
   {x : X | sectionActiveSupport L₁ σ₁ x ×ˢ sectionActiveSupport L₂ σ₂ x = J'}
+
 /-- Membership characterization of the product support stratum
 `AlgebraicGeometry.productSupportStratum`. -/
 @[simp, grind =]
@@ -330,23 +362,28 @@ variable (L₁ : X.Modules) [SheafOfModules.isInvertible X L₁] (σ₁ : I₁ �
 theorem jointSupportStratum_def (J₁ : Finset I₁) (J₂ : Finset I₂) :
     jointSupportStratum L₁ σ₁ L₂ σ₂ J₁ J₂ =
       {x : X | sectionActiveSupport L₁ σ₁ x = J₁ ∧ sectionActiveSupport L₂ σ₂ x = J₂} := rfl
+
 /-- Definitional unfolding of `AlgebraicGeometry.productSupportStratum`. -/
 theorem productSupportStratum_def (J' : Finset (I₁ × I₂)) :
     productSupportStratum L₁ σ₁ L₂ σ₂ J' =
       {x : X | sectionActiveSupport L₁ σ₁ x ×ˢ sectionActiveSupport L₂ σ₂ x = J'} := rfl
+
 /-- Every joint support stratum $X_{J_1, J_2}$ equals $X_{\sigma_1, J_1} \cap X_{\sigma_2, J_2}$. -/
 theorem jointSupportStratum_eq_inter (J₁ : Finset I₁) (J₂ : Finset I₂) :
     jointSupportStratum L₁ σ₁ L₂ σ₂ J₁ J₂ =
       sectionSupportStratum L₁ σ₁ J₁ ∩ sectionSupportStratum L₂ σ₂ J₂ := rfl
+
 /-- Every joint support stratum $X_{J_1, J_2}$ on a scheme $X$ is locally closed. -/
 theorem isLocallyClosed_jointSupportStratum (J₁ : Finset I₁) (J₂ : Finset I₂) :
     IsLocallyClosed (jointSupportStratum L₁ σ₁ L₂ σ₂ J₁ J₂) :=
   (isLocallyClosed_sectionSupportStratum L₁ σ₁ J₁).inter
     (isLocallyClosed_sectionSupportStratum L₂ σ₂ J₂)
+
 /-- Every joint support stratum $X_{J_1, J_2}$ on a scheme $X$ is topologically constructible. -/
 theorem isTopConstructible_jointSupportStratum (J₁ : Finset I₁) (J₂ : Finset I₂) :
     Topology.IsTopConstructible (jointSupportStratum L₁ σ₁ L₂ σ₂ J₁ J₂) :=
   (isLocallyClosed_jointSupportStratum L₁ σ₁ L₂ σ₂ J₁ J₂).isTopConstructible
+
 /-- Every product support stratum $X^\times_{J'}$ on a scheme $X$ is topologically constructible. -/
 theorem isTopConstructible_productSupportStratum (J' : Finset (I₁ × I₂)) :
     Topology.IsTopConstructible (productSupportStratum L₁ σ₁ L₂ σ₂ J') := by
@@ -362,6 +399,7 @@ theorem isTopConstructible_productSupportStratum (J' : Finset (I₁ × I₂)) :
   rw [heq]
   exact Topology.IsTopConstructible.iUnion fun p ↦
     isTopConstructible_jointSupportStratum L₁ σ₁ L₂ σ₂ p.1.1 p.1.2
+
 /-- On a Noetherian scheme $X$, every product support stratum $X^\times_{J'}$ is constructible. -/
 theorem isConstructible_productSupportStratum [IsNoetherian X] (J' : Finset (I₁ × I₂)) :
     Topology.IsConstructible (productSupportStratum L₁ σ₁ L₂ σ₂ J') :=
@@ -375,6 +413,7 @@ variable [CommRing k] [LinearOrder k] [AddCommGroup V] [Module k V]
 def diffSupportWeight (a : I₁ → V →ₗ[k] k) (b : I₂ → V →ₗ[k] k) (l : k)
     (J₁ : Finset I₁) (hJ₁ : J₁.Nonempty) (J₂ : Finset I₂) (hJ₂ : J₂.Nonempty) (v : V) : k :=
   mumfordMaxWeight (fun j w ↦ a j w) J₁ hJ₁ v - l * mumfordMaxWeight (fun m w ↦ b m w) J₂ hJ₂ v
+
 /-- Definitional formula for `AlgebraicGeometry.diffSupportWeight` in terms of
 `AlgebraicGeometry.mumfordMaxWeight`. -/
 theorem diffSupportWeight_def (a : I₁ → V →ₗ[k] k) (b : I₂ → V →ₗ[k] k) (l : k)
@@ -382,6 +421,7 @@ theorem diffSupportWeight_def (a : I₁ → V →ₗ[k] k) (b : I₂ → V →�
     diffSupportWeight a b l J₁ hJ₁ J₂ hJ₂ v =
       mumfordMaxWeight (fun j w ↦ a j w) J₁ hJ₁ v -
         l * mumfordMaxWeight (fun m w ↦ b m w) J₂ hJ₂ v := rfl
+
 /-- At maximizers $(j_0, m_0) \in J_1 \times J_2$, `diffSupportWeight` equals `diffLinearForm`. -/
 theorem diffSupportWeight_eq_diffLinearForm_of_maximizer (a : I₁ → V →ₗ[k] k)
     (b : I₂ → V →ₗ[k] k) (l : k) {J₁ : Finset I₁} (hJ₁ : J₁.Nonempty) {J₂ : Finset I₂}
@@ -392,6 +432,7 @@ theorem diffSupportWeight_eq_diffLinearForm_of_maximizer (a : I₁ → V →ₗ[
   rw [diffSupportWeight_def,
     mumfordMaxWeight_eq_of_maximizer (fun j w ↦ a j w) hJ₁ hj₀ hmax₁,
     mumfordMaxWeight_eq_of_maximizer (fun m w ↦ b m w) hJ₂ hm₀ hmax₂, diffLinearForm_apply]
+
 /-- Every $v \in V$ attains `diffSupportWeight` at some $p \in J_1 \times J_2$. -/
 theorem exists_mem_product_diffSupportWeight_eq (a : I₁ → V →ₗ[k] k) (b : I₂ → V →ₗ[k] k)
     (l : k) (J₁ : Finset I₁) (hJ₁ : J₁.Nonempty) (J₂ : Finset I₂) (hJ₂ : J₂.Nonempty) (v : V) :
@@ -400,6 +441,7 @@ theorem exists_mem_product_diffSupportWeight_eq (a : I₁ → V →ₗ[k] k) (b 
   obtain ⟨m₀, hm₀, heq₂⟩ := exists_mem_mumfordMaxWeight_eq (fun m w ↦ b m w) J₂ hJ₂ v
   refine ⟨(j₀, m₀), Finset.mem_product.mpr ⟨hj₀, hm₀⟩, ?_⟩
   rw [diffSupportWeight_def, heq₁, heq₂, diffLinearForm_apply]
+
 /-- Positive homogeneity of `diffSupportWeight` for $c \ge 0$. -/
 theorem diffSupportWeight_smul_of_nonneg [IsStrictOrderedRing k] (a : I₁ → V →ₗ[k] k)
     (b : I₂ → V →ₗ[k] k) (l : k) (J₁ : Finset I₁) (hJ₁ : J₁.Nonempty) (J₂ : Finset I₂)
@@ -417,6 +459,7 @@ noncomputable def pointwiseDiffWeight (hbp₁ : IsBasepointFreeFamily L₁ σ₁
     (x : X) (v : V) : k :=
   diffSupportWeight a b l (sectionActiveSupport L₁ σ₁ x) (hbp₁.sectionActiveSupport_nonempty x)
     (sectionActiveSupport L₂ σ₂ x) (hbp₂.sectionActiveSupport_nonempty x) v
+
 /-- Evaluation formula expressing `AlgebraicGeometry.pointwiseDiffWeight` via
 `AlgebraicGeometry.diffSupportWeight` on the active section supports. -/
 @[simp, grind =]
@@ -426,6 +469,7 @@ theorem pointwiseDiffWeight_apply (hbp₁ : IsBasepointFreeFamily L₁ σ₁)
     pointwiseDiffWeight hbp₁ hbp₂ a b l x v = diffSupportWeight a b l
       (sectionActiveSupport L₁ σ₁ x) (hbp₁.sectionActiveSupport_nonempty x)
       (sectionActiveSupport L₂ σ₂ x) (hbp₂.sectionActiveSupport_nonempty x) v := rfl
+
 /-- `pointwiseDiffWeight` depends on $x \in X$ only through $(J_{\sigma_1}(x), J_{\sigma_2}(x))$. -/
 theorem pointwiseDiffWeight_eq_of_sectionActiveSupport_eq (hbp₁ : IsBasepointFreeFamily L₁ σ₁)
     (hbp₂ : IsBasepointFreeFamily L₂ σ₂) (a : I₁ → V →ₗ[k] k) (b : I₂ → V →ₗ[k] k) (l : k)
@@ -433,6 +477,7 @@ theorem pointwiseDiffWeight_eq_of_sectionActiveSupport_eq (hbp₁ : IsBasepointF
     (heq₂ : sectionActiveSupport L₂ σ₂ x₁ = sectionActiveSupport L₂ σ₂ x₂) (v : V) :
     pointwiseDiffWeight hbp₁ hbp₂ a b l x₁ v = pointwiseDiffWeight hbp₁ hbp₂ a b l x₂ v := by
   rw [pointwiseDiffWeight_apply, pointwiseDiffWeight_apply]; congr 1
+
 /-- Every $(x, v)$ attains `pointwiseDiffWeight` at some $p \in J_{\sigma_1}(x) \times
 J_{\sigma_2}(x)$. -/
 theorem exists_mem_product_pointwiseDiffWeight_eq (hbp₁ : IsBasepointFreeFamily L₁ σ₁)
@@ -480,15 +525,19 @@ theorem mem_hull_image_finset_iff (ray : R → V) (σ : Finset R) (v : V) :
     exact Submodule.sum_mem _ fun r hr ↦
       Submodule.smul_mem _ (⟨c r, hc r hr⟩ : {x : k // 0 ≤ x})
         (PointedCone.subset_hull ⟨r, hr, rfl⟩)
+
 /-- Cone-linearity of $w : V \to k$ on a pointed cone $C \subseteq V$. -/
 def IsLinearOn (C : PointedCone k V) (w : V → k) : Prop := ∃ ψ : V →ₗ[k] k, ∀ v ∈ C, w v = ψ v
+
 /-- Definitional unfolding of `PointedCone.IsLinearOn`. -/
 theorem isLinearOn_def (C : PointedCone k V) (w : V → k) :
     C.IsLinearOn w = ∃ ψ : V →ₗ[k] k, ∀ v ∈ C, w v = ψ v := rfl
+
 /-- Equivalence characterization of `PointedCone.IsLinearOn`. -/
 @[grind =]
 theorem isLinearOn_iff {C : PointedCone k V} {w : V → k} :
     C.IsLinearOn w ↔ ∃ ψ : V →ₗ[k] k, ∀ v ∈ C, w v = ψ v := Iff.rfl
+
 /-- Every global $k$-linear form $\psi : V \to_k k$ is cone-linear on every pointed cone $C$. -/
 theorem isLinearOn_linearMap (C : PointedCone k V) (ψ : V →ₗ[k] k) :
     C.IsLinearOn (fun v ↦ ψ v) := ⟨ψ, fun _ _ ↦ rfl⟩
@@ -514,6 +563,7 @@ theorem isLinearOn_hull_mumfordMaxWeight_of_maximizer {I : Type*} (a : I → V �
   rw [map_sum, map_sum]; refine Finset.sum_le_sum fun r hr ↦ ?_
   rw [map_smul, map_smul, smul_eq_mul, smul_eq_mul]
   exact mul_le_mul_of_nonneg_left (hmax r hr j hj) (hc r hr)
+
 /-- At simultaneous ray maximizers $(j_0, m_0)$, `diffSupportWeight` is cone-linear on
 $\mathrm{cone}_k(\varphi(\sigma))$. -/
 theorem isLinearOn_hull_diffSupportWeight_of_maximizer {I₁ I₂ : Type*} (a : I₁ → V →ₗ[k] k)
@@ -533,6 +583,7 @@ theorem isLinearOn_hull_diffSupportWeight_of_maximizer {I₁ I₂ : Type*} (a : 
   · rw [map_sum, map_sum]; refine Finset.sum_le_sum fun r hr ↦ ?_
     rw [map_smul, map_smul, smul_eq_mul, smul_eq_mul]
     exact mul_le_mul_of_nonneg_left (hmax₂ r hr m hm) (hc r hr)
+
 /-- Nonnegativity of a cone-linear weight $w$ on $\mathrm{cone}_k(\varphi(\sigma))$ reduces to $r
 \in \sigma$. -/
 theorem forall_hull_nonneg_iff {ray : R → V} {σ : Finset R} {w : V → k}
@@ -551,6 +602,7 @@ theorem not_isLinearOn_hull_add_one_real :
     ¬ (PointedCone.hull ℝ ({-1, 1} : Set ℝ)).IsLinearOn (fun x : ℝ ↦ x + 1) := by
   rw [PointedCone.isLinearOn_iff]; rintro ⟨ψ, hψ⟩
   have h0 := hψ 0 (Submodule.zero_mem _); rw [map_zero] at h0; linarith
+
 /-- Strict positivity of a cone-linear weight $w$ on $\mathrm{cone}_k(\varphi(\sigma)) \setminus
 \{0\}$ reduces to nonzero rays. -/
 theorem forall_hull_pos_iff {R V k : Type*} [CommRing k] [LinearOrder k] [IsStrictOrderedRing k]
@@ -573,17 +625,21 @@ theorem forall_hull_pos_iff {R V k : Type*} [CommRing k] [LinearOrder k] [IsStri
     exact mul_nonneg (hc r hr) (le_of_lt (hpos r hr))
   · rw [map_smul, smul_eq_mul, ← hψ (ray r₀) (PointedCone.subset_hull ⟨r₀, hr₀, rfl⟩)]
     exact mul_pos (lt_of_le_of_ne' (hc r₀ hr₀) hcr₀_ne) (hpos r₀ hr₀)
+
 /-- Active ray set $J(\Sigma) = \bigcup_{\sigma \in \Sigma} \sigma \subseteq R$ of `cones`. -/
 noncomputable def activeRaySet {R : Type*} (cones : Finset (Finset R)) : Finset R := by
   classical exact cones.biUnion id
+
 /-- Definitional formula expressing `AlgebraicGeometry.activeRaySet` as the finite union of cones.
 -/
 theorem activeRaySet_def {R : Type*} [DecidableEq R] (cones : Finset (Finset R)) :
     activeRaySet cones = cones.biUnion id := by dsimp only [activeRaySet]; congr!
+
 /-- Membership characterization of the active ray set `AlgebraicGeometry.activeRaySet`. -/
 @[simp, grind =]
 theorem mem_activeRaySet_iff {R : Type*} {cones : Finset (Finset R)} {r : R} :
     r ∈ activeRaySet cones ↔ ∃ σ ∈ cones, r ∈ σ := by classical simp [activeRaySet]
+
 /-- Tuple $(\varphi, \Sigma, A_{\mathrm{adm}}, w)$ is an **admissible polyhedral ray cover** over
 $k$. -/
 def IsAdmissibleRayCover (k : Type*) {R V : Type*} [CommRing k] [LinearOrder k] [IsOrderedRing k]
@@ -601,6 +657,7 @@ theorem isAdmissibleRayCover_def (k : Type*) [CommRing k] [LinearOrder k] [IsOrd
       ((0 : V) ∉ adm ∧ (∀ v ∈ adm, ∃ σ ∈ cones, v ∈ PointedCone.hull k (ray '' (σ : Set R))) ∧
         (∀ σ ∈ cones, ∀ r ∈ σ, ray r ∈ adm) ∧
         ∀ σ ∈ cones, (PointedCone.hull k (ray '' (σ : Set R))).IsLinearOn w) := rfl
+
 /-- Equivalence characterization of `AlgebraicGeometry.IsAdmissibleRayCover`. -/
 @[grind =]
 theorem isAdmissibleRayCover_iff {k : Type*} [CommRing k] [LinearOrder k] [IsOrderedRing k]
@@ -624,6 +681,7 @@ theorem IsAdmissibleRayCover.forall_pos_iff {k R V : Type*} [CommRing k] [Linear
     have hray_ne : ∀ r ∈ σ, ray r ≠ 0 := fun r hr heq ↦ h0 (heq ▸ hray σ hσ r hr)
     exact (forall_hull_pos_iff (hlin σ hσ) hray_ne).mpr
       (fun r hr ↦ hpos r (mem_activeRaySet_iff.mpr ⟨σ, hσ, hr⟩)) v hvσ (fun h ↦ h0 (h ▸ hv))
+
 /-- Ray nonnegativity reduction on an admissible polyhedral ray cover. -/
 theorem IsAdmissibleRayCover.forall_nonneg_iff {k R V : Type*} [CommRing k] [LinearOrder k]
     [IsOrderedRing k] [AddCommGroup V] [Module k V] {ray : R → V} {cones : Finset (Finset R)}
@@ -635,6 +693,7 @@ theorem IsAdmissibleRayCover.forall_nonneg_iff {k R V : Type*} [CommRing k] [Lin
   · obtain ⟨σ, hσ, hvσ⟩ := hcov v hv
     exact (forall_hull_nonneg_iff (hlin σ hσ)).mpr
       (fun r hr ↦ hnn r (mem_activeRaySet_iff.mpr ⟨σ, hσ, hr⟩)) v hvσ
+
 private lemma isLinearOn_twoRay_scaled {k : Type*} [CommRing k] [LinearOrder k]
     [IsStrictOrderedRing k] (a : k) {σ : Finset (Fin 2)}
     (hσ : σ ∈ ({{0}, {1}} : Finset (Finset (Fin 2)))) :
@@ -650,6 +709,7 @@ private lemma isLinearOn_twoRay_scaled {k : Type*} [CommRing k] [LinearOrder k]
     obtain ⟨c, hc, hv_eq⟩ := (PointedCone.mem_hull_image_finset_iff ![-1, (1 : k)] {1} v).mp hv
     have hv' : v = c 1 := by simpa using hv_eq.symm
     simp [abs_of_nonneg (hv' ▸ hc 1 (Finset.mem_singleton_self 1))]
+
 private lemma exists_mem_twoRay_hull {k : Type*} [CommRing k] [LinearOrder k]
     [IsStrictOrderedRing k] {x : k} (hx : x ≠ 0) :
     ∃ σ ∈ ({{0}, {1}} : Finset (Finset (Fin 2))),
@@ -659,11 +719,13 @@ private lemma exists_mem_twoRay_hull {k : Type*} [CommRing k] [LinearOrder k]
       ⟨fun _ ↦ -x, fun _ _ ↦ neg_nonneg.mpr hneg.le, by simp⟩⟩
   · exact ⟨{1}, by simp, (PointedCone.mem_hull_image_finset_iff ![-1, (1 : k)] {1} x).mpr
       ⟨fun _ ↦ x, fun _ _ ↦ hpos.le, by simp⟩⟩
+
 private lemma twoRay_mem_ne_zero {k : Type*} [CommRing k] [LinearOrder k] [IsStrictOrderedRing k]
     {σ : Finset (Fin 2)} (hσ : σ ∈ ({{0}, {1}} : Finset (Finset (Fin 2)))) {r : Fin 2}
     (hr : r ∈ σ) : ![-1, (1 : k)] r ∈ {x : k | x ≠ 0} := by
   simp only [Finset.mem_insert, Finset.mem_singleton] at hσ
   rcases hσ with rfl | rfl <;> (simp only [Finset.mem_singleton] at hr; subst hr; simp)
+
 /-- Positive witness: `![-1, 1]` with `{{0}, {1}}` and `abs` is an admissible ray cover of $k
 \setminus \{0\}$. -/
 theorem isAdmissibleRayCover_twoRayAbs (k : Type*) [CommRing k] [LinearOrder k]
@@ -672,6 +734,7 @@ theorem isAdmissibleRayCover_twoRayAbs (k : Type*) [CommRing k] [LinearOrder k]
       {x : k | x ≠ 0} abs :=
   ⟨by simp, fun _ hx ↦ exists_mem_twoRay_hull hx, fun _ hσ _ hr ↦ twoRay_mem_ne_zero hσ hr,
     fun _ hσ ↦ by simpa using isLinearOn_twoRay_scaled (1 : k) hσ⟩
+
 /-- Negative witness: taking $A_{\mathrm{adm}} = \mathbb{R}$ fails `IsAdmissibleRayCover` since $0
 \in \mathbb{R}$. -/
 theorem not_isAdmissibleRayCover_univ_real :
@@ -693,6 +756,7 @@ def IsConstructibleRayStratification (baseLocus : Set H) (stratum : A → Set H)
     ∀ α : A, ∀ h ∈ stratum α, IsAdmissibleRayCover k (ray h) (cones h) (adm h) (w h) ∧
       activeRaySet (cones h) = raySupport α ∧
       ∀ r ∈ raySupport α, w h (ray h r) = stratumRayWeight α r
+
 /-- Definitional unfolding of `AlgebraicGeometry.IsConstructibleRayStratification`. -/
 theorem isConstructibleRayStratification_def (baseLocus : Set H) (stratum : A → Set H)
     (raySupport : A → Finset R) (stratumRayWeight : A → R → k) (ray : H → R → V)
@@ -702,6 +766,7 @@ theorem isConstructibleRayStratification_def (baseLocus : Set H) (stratum : A �
         ∀ α : A, ∀ h ∈ stratum α, IsAdmissibleRayCover k (ray h) (cones h) (adm h) (w h) ∧
           activeRaySet (cones h) = raySupport α ∧
           ∀ r ∈ raySupport α, w h (ray h r) = stratumRayWeight α r) := rfl
+
 /-- Equivalence characterization of `AlgebraicGeometry.IsConstructibleRayStratification`. -/
 @[grind =]
 theorem isConstructibleRayStratification_iff {baseLocus : Set H} {stratum : A → Set H}
@@ -712,6 +777,7 @@ theorem isConstructibleRayStratification_iff {baseLocus : Set H} {stratum : A �
         ∀ α : A, ∀ h ∈ stratum α, IsAdmissibleRayCover k (ray h) (cones h) (adm h) (w h) ∧
           activeRaySet (cones h) = raySupport α ∧
           ∀ r ∈ raySupport α, w h (ray h r) = stratumRayWeight α r := Iff.rfl
+
 /-- For `[Finite A]`, the covered base locus `baseLocus` is topologically constructible in $H$. -/
 theorem IsConstructibleRayStratification.isTopConstructible_baseLocus [Finite A] {baseLocus : Set H}
     {stratum : A → Set H} {raySupport : A → Finset R} {stratumRayWeight : A → R → k}
@@ -746,6 +812,7 @@ theorem IsConstructibleRayStratification.torusStableLocus_eq_iUnion
       refine ⟨⟨α, hmem⟩, hadm.forall_pos_iff.mpr fun r hr ↦ ?_⟩
       exact hwt r (hact ▸ hr) ▸ hray r (hact ▸ hr)
     · rw [ite_eq_right hray] at hmem; exact False.elim hmem
+
 /-- For `[Finite A]`, the torus-stable locus is topologically constructible in $H$. -/
 theorem IsConstructibleRayStratification.isTopConstructible_torusStableLocus [Finite A]
     (hS : IsConstructibleRayStratification baseLocus stratum raySupport stratumRayWeight ray cones
@@ -756,6 +823,7 @@ theorem IsConstructibleRayStratification.isTopConstructible_torusStableLocus [Fi
   split_ifs
   · exact hS.1 α
   · exact Topology.IsTopConstructible.empty
+
 /-- For `[Finite A]`, the complement of the torus-stable locus in `baseLocus` is constructible. -/
 theorem IsConstructibleRayStratification.isTopConstructible_sdiff_torusStableLocus [Finite A]
     (hS : IsConstructibleRayStratification baseLocus stratum raySupport stratumRayWeight ray cones
@@ -800,6 +868,7 @@ theorem IsConstructibleRayStratification.torusSemistableLocus_eq_iUnion
       refine ⟨⟨α, hmem⟩, hadm.forall_nonneg_iff.mpr fun r hr ↦ ?_⟩
       exact hwt r (hact ▸ hr) ▸ hray r (hact ▸ hr)
     · rw [ite_eq_right hray] at hmem; exact False.elim hmem
+
 /-- For `[Finite A]`, the torus-semistable locus is topologically constructible in $H$. -/
 theorem IsConstructibleRayStratification.isTopConstructible_torusSemistableLocus [Finite A]
     (hS : IsConstructibleRayStratification baseLocus stratum raySupport stratumRayWeight ray cones
@@ -810,6 +879,7 @@ theorem IsConstructibleRayStratification.isTopConstructible_torusSemistableLocus
   split_ifs
   · exact hS.1 α
   · exact Topology.IsTopConstructible.empty
+
 /-- For `[Finite A]`, the complement of the torus-semistable locus in `baseLocus` is constructible.
 -/
 theorem IsConstructibleRayStratification.isTopConstructible_sdiff_torusSemistableLocus [Finite A]
@@ -833,6 +903,7 @@ theorem IsConstructibleRayStratification.isConstructible_torusSemistableLocus {X
 /-! ### Concrete realizations on $\mathbb{P}^1_K$ and $\mathbb{R}$, and group stability openness -/
 private def p1OppositeForms (k : Type*) [CommRing k] : Fin 2 → k →ₗ[k] k :=
   fun i ↦ if i = 0 then -LinearMap.id else LinearMap.id
+
 private lemma isLinearOn_p1PointwiseMumfordWeight {K : Type u} [Field K]
     (x : projectiveLine K) {σ : Finset (Fin 2)}
     (hσ : σ ∈ ({{0}, {1}} : Finset (Finset (Fin 2)))) :
@@ -850,6 +921,7 @@ private lemma isLinearOn_p1PointwiseMumfordWeight {K : Type u} [Field K]
       simp only [Finset.mem_singleton] at hr; subst hr; rw [← hmax]
       exact le_mumfordMaxWeight_of_mem (fun i w ↦ p1OppositeForms ℝ i w)
         (hbp.sectionActiveSupport_nonempty x) _ hj
+
 /-- Positive instantiation on $\mathbb{P}^1_K$ via the four support strata of
 $\mathcal{O}_{\mathbb{P}^1_K}(1)$. -/
 theorem isConstructibleRayStratification_p1TwistingOne (K : Type u) [Field K] :
@@ -879,6 +951,7 @@ theorem isConstructibleRayStratification_p1TwistingOne (K : Type u) [Field K] :
     have hJ_ne : J.Nonempty :=
       hJx ▸ (isBasepointFreeFamily_p1TwistingOneSection K).sectionActiveSupport_nonempty x
     dsimp only; rw [dite_eq_left hJ_ne, pointwiseMumfordWeight_apply]; subst hJx; rfl
+
 /-- Positive instantiation on $\mathbb{R} = (-\infty, 0] \cup (0, \infty)$ with opposite rays `![-1,
 1]`. -/
 theorem isConstructibleRayStratification_realSign :
@@ -907,6 +980,7 @@ theorem isConstructibleRayStratification_realSign :
       fin_cases r <;> simp [hx']
     · have hx' : ¬ x ≤ 0 := not_le.mpr (by simpa using hx)
       fin_cases r <;> simp [hx']
+
 /-- Negative witness: partitioning $\mathbb{R}$ into $\mathbb{Q}$ and $\mathbb{R} \setminus
 \mathbb{Q}$ fails constructibility. -/
 theorem not_isConstructibleRayStratification_rat_real :
@@ -921,6 +995,7 @@ theorem not_isConstructibleRayStratification_rat_real :
         (fun _ v ↦ |v|) := by
   rintro ⟨hstr, _⟩
   exact Topology.not_isTopConstructible_range_ratCast (by simpa using hstr 0)
+
 private lemma not_torusStable_eq_sdiff {H V ΛG k : Type*} [Zero k] [LT k] (ι : V → ΛG)
     (adm : H → Set ΛG) (w : H → ΛG → k) (baseLocus : Set H) :
     {z : H | z ∈ baseLocus ∧ ¬ IsTorusWeightStable ι adm w z} =
@@ -951,6 +1026,7 @@ theorem isTopConstructible_stratified_groupStableLocus [TopologicalSpace H]
   simpa only [Set.preimage_id] using
     isTopConstructible_preimage_groupStableLocus ι adm w hS.isTopConstructible_baseLocus hinv
       hconj hadm hw hZT hact continuous_id
+
 /-- End-to-end Zariski openness of the $G$-weight stable locus inside a $G$-invariant `baseLocus`
 under an analytic refinement $\tau_{\mathrm{an}}$ of $\tau_{\mathrm{Zar}}$. -/
 theorem isOpen_zariski_stratified_groupStableLocus {tAn : TopologicalSpace H}

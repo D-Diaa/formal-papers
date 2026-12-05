@@ -214,9 +214,11 @@ section KnapsackFormulation
 
 @[simp, grind =] lemma initState_knapsackRecursiveFormulation {n : ℕ} (g : Fin n → ℝ) (h : ℝ) :
     (knapsackRecursiveFormulation g h).initState = 0 := rfl
+
 @[simp, grind =] lemma transition_knapsackRecursiveFormulation {n : ℕ} (g : Fin n → ℝ) (h : ℝ)
     (i : Fin n) (s : ℝ) (b : Bool) :
     (knapsackRecursiveFormulation g h).transition i s b = s + g i * (if b then 1 else 0) := rfl
+
 @[simp, grind =] lemma mem_feasibleActions_knapsackRecursiveFormulation_iff {n : ℕ}
     {g : Fin n → ℝ} {h : ℝ} {i : Fin n} {s : ℝ} {b : Bool} :
     b ∈ (knapsackRecursiveFormulation g h).feasibleActions i s ↔
@@ -227,11 +229,14 @@ section KnapsackFormulation
 (defaulting to `0` on `∅`). -/
 @[expose] noncomputable def minStateMerge (M : Finset ℝ) : ℝ :=
   if hM : M.Nonempty then M.min' hM else 0
+
 lemma minStateMerge_def (M : Finset ℝ) :
     minStateMerge M = if hM : M.Nonempty then M.min' hM else 0 := rfl
+
 @[simp, grind =] lemma minStateMerge_of_nonempty {M : Finset ℝ} (hM : M.Nonempty) :
     minStateMerge M = M.min' hM := by
   rw [minStateMerge_def, dite_eq_left_of_eq_true (eq_true hM)]
+
 @[simp, grind =] lemma minStateMerge_empty : minStateMerge ∅ = 0 := rfl
 
 /-- `minStateMerge M` lower-bounds every element `s ∈ M`. -/
@@ -244,11 +249,14 @@ theorem minStateMerge_le {M : Finset ℝ} {s : ℝ} (hs : s ∈ M) : minStateMer
 (defaulting to `0` on `∅`). -/
 @[expose] noncomputable def maxStateMerge (M : Finset ℝ) : ℝ :=
   if hM : M.Nonempty then M.max' hM else 0
+
 lemma maxStateMerge_def (M : Finset ℝ) :
     maxStateMerge M = if hM : M.Nonempty then M.max' hM else 0 := rfl
+
 @[simp, grind =] lemma maxStateMerge_of_nonempty {M : Finset ℝ} (hM : M.Nonempty) :
     maxStateMerge M = M.max' hM := by
   rw [maxStateMerge_def, dite_eq_left_of_eq_true (eq_true hM)]
+
 @[simp, grind =] lemma maxStateMerge_empty : maxStateMerge ∅ = 0 := rfl
 
 /-- `maxStateMerge M` upper-bounds every element `s ∈ M`. -/

@@ -169,6 +169,7 @@ private lemma allClassOf_eq_inl {φ : L.SentenceInf ι} {M : Type w} [L.Structur
   rw [allClassOf, dite_eq_right_of_eq_false (eq_false (not_finite_iff_infinite.mpr hinf))]
   exact congrArg Sum.inl (StructureModelClasses.mk_eq_mk_iff.mpr
     ((inducedStructure_iso_iff _ e).mpr ⟨Language.Equiv.refl L M⟩))
+
 private lemma allClassOf_eq_inr {φ : L.SentenceInf ι} {M : Type w} [L.Structure M] [Countable M]
     {n : ℕ} (hM : φ.Realize M) (e : M ≃ Fin n) :
     allClassOf φ hM = Sum.inr ⟨n, StructureModelClasses.mk (StructureModel.ofEquiv hM e)⟩ := by
@@ -792,6 +793,7 @@ universe u v u' v' uι
 
 private def uliftLanguage (L₀ : Language.{0, 0}) : Language.{u, v} :=
   ⟨fun n ↦ ULift.{u} (L₀.Functions n), fun n ↦ ULift.{v} (L₀.Relations n)⟩
+
 private def uliftLanguageEquiv (L₀ : Language.{0, 0}) : L₀ ≃ᴸ uliftLanguage.{u, v} L₀ where
   toLHom := ⟨fun {_} f ↦ .up f, fun {_} R ↦ .up R⟩
   invLHom := ⟨fun {_} f ↦ f.down, fun {_} R ↦ R.down⟩
@@ -825,6 +827,7 @@ private lemma hasVaughtDichotomy_reindex_iff {L : Language.{u, v}} [L.IsRelation
     HasVaughtDichotomy (φ.reindex c) ↔ HasVaughtDichotomy φ := by
   simp only [hasVaughtDichotomy_iff, countableModelCount_reindex_eq,
     hasPerfectlyManyCountableModels_iff, modelsOf_reindex_eq]
+
 private lemma hasVaughtCount_reindex_iff {L : Language.{u, v}} [L.IsRelational] {ι : Type uι}
     {κ : Type*} (c : IndexCoding ι κ) (φ : L.SentenceInf ι) :
     HasVaughtCount (φ.reindex c) ↔ HasVaughtCount φ := by

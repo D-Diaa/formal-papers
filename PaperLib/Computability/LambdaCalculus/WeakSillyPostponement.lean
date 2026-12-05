@@ -149,14 +149,19 @@ private lemma weakCtx_exists_disjoint_plug (S : Finset V) (W : WeakCtx V) :
 
 private lemma rootMult_not_var (x : V) (r' : Term V) : ¬ RootMult (.var x) r' := fun h =>
   let ⟨_, _, _, _, _, he, _⟩ := rootMult_iff.mp h; Term.var_ne_app _ _ _ he
+
 private lemma rootMult_not_lam (x : V) (t r' : Term V) : ¬ RootMult (.lam x t) r' := fun h =>
   let ⟨_, _, _, _, _, he, _⟩ := rootMult_iff.mp h; Term.lam_ne_app _ _ _ _ he
+
 private lemma rootGCVal_not_var (x : V) (r' : Term V) : ¬ RootGCVal (.var x) r' := fun h =>
   let ⟨_, _, _, _, _, _, _, he, _⟩ := rootGCVal_iff.mp h; Term.var_ne_esub _ _ _ _ he
+
 private lemma rootGCVal_not_lam (x : V) (t r' : Term V) : ¬ RootGCVal (.lam x t) r' := fun h =>
   let ⟨_, _, _, _, _, _, _, he, _⟩ := rootGCVal_iff.mp h; Term.lam_ne_esub _ _ _ _ _ he
+
 private lemma rootExp_not_var (x : V) (r' : Term V) : ¬ RootExp (fun _ => True) (.var x) r' :=
   fun h => let ⟨_, _, _, _, _, _, he, _⟩ := rootExp_iff.mp h; Term.var_ne_esub _ _ _ _ he
+
 private lemma rootExp_not_lam (x : V) (t r' : Term V) : ¬ RootExp (fun _ => True) (.lam x t) r' :=
   fun h => let ⟨_, _, _, _, _, _, he, _⟩ := rootExp_iff.mp h; Term.lam_ne_esub _ _ _ _ _ he
 

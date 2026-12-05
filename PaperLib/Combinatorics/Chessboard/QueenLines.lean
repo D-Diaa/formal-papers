@@ -57,26 +57,35 @@ section FourLines
 
 /-- The column $x = a$ restricted to a board $B \subseteq \mathbb{Z} \times \mathbb{Z}$. -/
 def boardCol (B : Set (ℤ × ℤ)) (a : ℤ) : Set B := {v | v.1.1 = a}
+
 /-- The row $y = b$ restricted to a board $B \subseteq \mathbb{Z} \times \mathbb{Z}$. -/
 def boardRow (B : Set (ℤ × ℤ)) (b : ℤ) : Set B := {v | v.1.2 = b}
+
 /-- The diagonal $x - y = c$ restricted to a board $B \subseteq \mathbb{Z} \times \mathbb{Z}$. -/
 def boardDiag (B : Set (ℤ × ℤ)) (c : ℤ) : Set B := {v | v.1.1 - v.1.2 = c}
+
 /-- The antidiagonal $x + y = d$ restricted to $B \subseteq \mathbb{Z} \times \mathbb{Z}$. -/
 def boardAntidiag (B : Set (ℤ × ℤ)) (d : ℤ) : Set B := {v | v.1.1 + v.1.2 = d}
 
 lemma boardCol_def (B : Set (ℤ × ℤ)) (a : ℤ) : boardCol B a = {v : B | v.1.1 = a} := rfl
+
 lemma boardRow_def (B : Set (ℤ × ℤ)) (b : ℤ) : boardRow B b = {v : B | v.1.2 = b} := rfl
+
 lemma boardDiag_def (B : Set (ℤ × ℤ)) (c : ℤ) :
     boardDiag B c = {v : B | v.1.1 - v.1.2 = c} := rfl
+
 lemma boardAntidiag_def (B : Set (ℤ × ℤ)) (d : ℤ) :
     boardAntidiag B d = {v : B | v.1.1 + v.1.2 = d} := rfl
 
 @[simp, grind =] lemma mem_boardCol_iff {B : Set (ℤ × ℤ)} {a : ℤ} {v : B} :
     v ∈ boardCol B a ↔ v.1.1 = a := Iff.rfl
+
 @[simp, grind =] lemma mem_boardRow_iff {B : Set (ℤ × ℤ)} {b : ℤ} {v : B} :
     v ∈ boardRow B b ↔ v.1.2 = b := Iff.rfl
+
 @[simp, grind =] lemma mem_boardDiag_iff {B : Set (ℤ × ℤ)} {c : ℤ} {v : B} :
     v ∈ boardDiag B c ↔ v.1.1 - v.1.2 = c := Iff.rfl
+
 @[simp, grind =] lemma mem_boardAntidiag_iff {B : Set (ℤ × ℤ)} {d : ℤ} {v : B} :
     v ∈ boardAntidiag B d ↔ v.1.1 + v.1.2 = d := Iff.rfl
 
@@ -84,14 +93,17 @@ lemma boardAntidiag_def (B : Set (ℤ × ℤ)) (d : ℤ) :
 theorem isClique_boardCol (B : Set (ℤ × ℤ)) (a : ℤ) : (queenGraph B).IsClique (boardCol B a) :=
   fun _ hu _ hv huv ↦ (queenGraph_adj.trans queenAdj_iff_sub_or_add).mpr
     ⟨Subtype.coe_ne_coe.mpr huv, Or.inl (hu.trans hv.symm)⟩
+
 /-- Every row is a clique in `queenGraph B`. -/
 theorem isClique_boardRow (B : Set (ℤ × ℤ)) (b : ℤ) : (queenGraph B).IsClique (boardRow B b) :=
   fun _ hu _ hv huv ↦ (queenGraph_adj.trans queenAdj_iff_sub_or_add).mpr
     ⟨Subtype.coe_ne_coe.mpr huv, Or.inr (Or.inl (hu.trans hv.symm))⟩
+
 /-- Every diagonal is a clique in `queenGraph B`. -/
 theorem isClique_boardDiag (B : Set (ℤ × ℤ)) (c : ℤ) : (queenGraph B).IsClique (boardDiag B c) :=
   fun _ hu _ hv huv ↦ (queenGraph_adj.trans queenAdj_iff_sub_or_add).mpr
     ⟨Subtype.coe_ne_coe.mpr huv, Or.inr (Or.inr (Or.inl (hu.trans hv.symm)))⟩
+
 /-- Every antidiagonal is a clique in `queenGraph B`. -/
 theorem isClique_boardAntidiag (B : Set (ℤ × ℤ)) (d : ℤ) :
     (queenGraph B).IsClique (boardAntidiag B d) :=
@@ -101,18 +113,23 @@ theorem isClique_boardAntidiag (B : Set (ℤ × ℤ)) (d : ℤ) :
 private lemma subsingleton_col_row (B : Set (ℤ × ℤ)) (a b : ℤ) :
     (boardCol B a ∩ boardRow B b).Subsingleton := fun _ hu _ hv ↦
   Subtype.ext (Prod.ext (hu.1.trans hv.1.symm) (hu.2.trans hv.2.symm))
+
 private lemma subsingleton_col_diag (B : Set (ℤ × ℤ)) (a c : ℤ) :
     (boardCol B a ∩ boardDiag B c).Subsingleton := fun _ ⟨h1, h2⟩ _ ⟨h3, h4⟩ ↦
   Subtype.ext (Prod.ext (by change _ = _ at h1 h3; omega) (by change _ = _ at h1 h2 h3 h4; omega))
+
 private lemma subsingleton_col_antidiag (B : Set (ℤ × ℤ)) (a d : ℤ) :
     (boardCol B a ∩ boardAntidiag B d).Subsingleton := fun _ ⟨h1, h2⟩ _ ⟨h3, h4⟩ ↦
   Subtype.ext (Prod.ext (by change _ = _ at h1 h3; omega) (by change _ = _ at h1 h2 h3 h4; omega))
+
 private lemma subsingleton_row_diag (B : Set (ℤ × ℤ)) (b c : ℤ) :
     (boardRow B b ∩ boardDiag B c).Subsingleton := fun _ ⟨h1, h2⟩ _ ⟨h3, h4⟩ ↦
   Subtype.ext (Prod.ext (by change _ = _ at h1 h2 h3 h4; omega) (by change _ = _ at h1 h3; omega))
+
 private lemma subsingleton_row_antidiag (B : Set (ℤ × ℤ)) (b d : ℤ) :
     (boardRow B b ∩ boardAntidiag B d).Subsingleton := fun _ ⟨h1, h2⟩ _ ⟨h3, h4⟩ ↦
   Subtype.ext (Prod.ext (by change _ = _ at h1 h2 h3 h4; omega) (by change _ = _ at h1 h3; omega))
+
 private lemma subsingleton_diag_antidiag (B : Set (ℤ × ℤ)) (c d : ℤ) :
     (boardDiag B c ∩ boardAntidiag B d).Subsingleton := fun _ ⟨h1, h2⟩ _ ⟨h3, h4⟩ ↦
   Subtype.ext (Prod.ext (by change _ = _ at h1 h2 h3 h4; omega)
@@ -121,18 +138,23 @@ private lemma subsingleton_diag_antidiag (B : Set (ℤ × ℤ)) (c d : ℤ) :
 lemma boardCol_inter_boardRow_eq_singleton (B : Set (ℤ × ℤ)) (v : B) :
     boardCol B v.1.1 ∩ boardRow B v.1.2 = {v} :=
   (subsingleton_col_row B v.1.1 v.1.2).eq_singleton_of_mem ⟨rfl, rfl⟩
+
 lemma boardCol_inter_boardDiag_eq_singleton (B : Set (ℤ × ℤ)) (v : B) :
     boardCol B v.1.1 ∩ boardDiag B (v.1.1 - v.1.2) = {v} :=
   (subsingleton_col_diag B v.1.1 (v.1.1 - v.1.2)).eq_singleton_of_mem ⟨rfl, rfl⟩
+
 lemma boardCol_inter_boardAntidiag_eq_singleton (B : Set (ℤ × ℤ)) (v : B) :
     boardCol B v.1.1 ∩ boardAntidiag B (v.1.1 + v.1.2) = {v} :=
   (subsingleton_col_antidiag B v.1.1 (v.1.1 + v.1.2)).eq_singleton_of_mem ⟨rfl, rfl⟩
+
 lemma boardRow_inter_boardDiag_eq_singleton (B : Set (ℤ × ℤ)) (v : B) :
     boardRow B v.1.2 ∩ boardDiag B (v.1.1 - v.1.2) = {v} :=
   (subsingleton_row_diag B v.1.2 (v.1.1 - v.1.2)).eq_singleton_of_mem ⟨rfl, rfl⟩
+
 lemma boardRow_inter_boardAntidiag_eq_singleton (B : Set (ℤ × ℤ)) (v : B) :
     boardRow B v.1.2 ∩ boardAntidiag B (v.1.1 + v.1.2) = {v} :=
   (subsingleton_row_antidiag B v.1.2 (v.1.1 + v.1.2)).eq_singleton_of_mem ⟨rfl, rfl⟩
+
 lemma boardDiag_inter_boardAntidiag_eq_singleton (B : Set (ℤ × ℤ)) (v : B) :
     boardDiag B (v.1.1 - v.1.2) ∩ boardAntidiag B (v.1.1 + v.1.2) = {v} :=
   (subsingleton_diag_antidiag B (v.1.1 - v.1.2) (v.1.1 + v.1.2)).eq_singleton_of_mem ⟨rfl, rfl⟩
@@ -189,6 +211,7 @@ private lemma isClique_queenFourLines (B : Set (ℤ × ℤ)) (v : B) (i : Fin 4)
   fin_cases i
   exacts [isClique_boardCol B v.1.1, isClique_boardRow B v.1.2,
     isClique_boardDiag B (v.1.1 - v.1.2), isClique_boardAntidiag B (v.1.1 + v.1.2)]
+
 private lemma neighborSet_subset_iUnion_queenFourLines (B : Set (ℤ × ℤ)) (v : B) :
     (queenGraph B).neighborSet v ⊆ ⋃ i : Fin 4, queenFourLines B v i := fun _ hw ↦ by
   rcases neighborSet_queenGraph_subset_four_lines B v hw with ((h | h) | h) | h
@@ -200,12 +223,14 @@ theorem finite_neighborSet_queenGraph_inter_of_isIndepSet {B : Set (ℤ × ℤ)}
     (hS : (queenGraph B).IsIndepSet S) (v : B) : ((queenGraph B).neighborSet v ∩ S).Finite :=
   hS.finite_neighborSet_inter_of_subset_iUnion_isClique
     (isClique_queenFourLines B v) (neighborSet_subset_iUnion_queenFourLines B v)
+
 /-- Every independent set of `queenGraph B` meets each vertex neighborhood in at most four
 vertices. -/
 theorem ncard_neighborSet_queenGraph_inter_le_four {B : Set (ℤ × ℤ)} {S : Set B}
     (hS : (queenGraph B).IsIndepSet S) (v : B) : ((queenGraph B).neighborSet v ∩ S).ncard ≤ 4 := by
   simpa using hS.ncard_neighborSet_inter_le_of_subset_iUnion_isClique
     (isClique_queenFourLines B v) (neighborSet_subset_iUnion_queenFourLines B v)
+
 /-- Every Queen graph is $K_{1,5}$-free: no vertex neighborhood contains a $5$-element independent
 set. -/
 theorem indepSetFreeOn_neighborSet_queenGraph_five (B : Set (ℤ × ℤ)) (v : B) :
@@ -230,10 +255,12 @@ theorem edist_queenGraph_le_two_of_isRectangularBoard {B : Set (ℤ × ℤ)}
       have hwv : (queenGraph B).Adj w v := (queenGraph_adj.trans queenAdj_iff_sub_or_add).mpr
         ⟨fun h ↦ h1 (by simpa [w] using congrArg Prod.fst h), Or.inr (Or.inl rfl)⟩
       exact edist_le (Walk.cons huw (Walk.cons hwv .nil))
+
 /-- The Queen graph on any rectangular board has extended diameter at most $2$. -/
 theorem ediam_queenGraph_le_two_of_isRectangularBoard {B : Set (ℤ × ℤ)}
     (hB : IsRectangularBoard B) : (queenGraph B).ediam ≤ 2 :=
   ediam_le_of_edist_le fun u v ↦ edist_queenGraph_le_two_of_isRectangularBoard hB u v
+
 /-- The graph square of `queenGraph B` on any rectangular board is complete (`⊤`). -/
 theorem square_queenGraph_eq_top_of_isRectangularBoard {B : Set (ℤ × ℤ)}
     (hB : IsRectangularBoard B) : (queenGraph B).square = ⊤ :=
@@ -253,6 +280,7 @@ theorem ediam_queenGraph_squareBoard {n : ℕ} (hn : 3 ≤ n) :
   have h1lt : 1 < (queenGraph (squareBoard n)).edist u v := by
     by_contra hle; push Not at hle; exact (edist_le_one_iff_adj_or_eq.mp hle).elim hnadj hne
   exact (Order.add_one_le_of_lt h1lt).trans edist_le_ediam
+
 /-- For $n \ge 3$, the Queen graph on `squareBoard n` has diameter exactly $2$. -/
 theorem diam_queenGraph_squareBoard {n : ℕ} (hn : 3 ≤ n) :
     (queenGraph (squareBoard n)).diam = 2 := by
@@ -300,6 +328,7 @@ theorem isClawFree_queenGraph_squareBoard_of_le_three {n : ℕ} (hn : n ≤ 3) :
   have := not_queenAdj_coords huv (hindep (by simp) (by simp) huv)
   have := not_queenAdj_coords huw (hindep (by simp) (by simp) huw)
   have := not_queenAdj_coords hvw (hindep (by simp) (by simp) hvw); omega
+
 /-- For $n \ge 4$, the Queen graph on `squareBoard n` is not claw-free (witnessed by center
 $(2, 2)$ with leaves $(1, 2)$, $(2, 4)$, $(3, 1)$). -/
 theorem not_isClawFree_queenGraph_squareBoard {n : ℕ} (hn : 4 ≤ n) :
@@ -307,18 +336,21 @@ theorem not_isClawFree_queenGraph_squareBoard {n : ℕ} (hn : 4 ≤ n) :
   not_isClawFree_queenGraph_of_claw_mem
     (by rw [mem_squareBoard_iff]; omega) (by rw [mem_squareBoard_iff]; omega)
     (by rw [mem_squareBoard_iff]; omega) (by rw [mem_squareBoard_iff]; omega)
+
 /-- Exact claw-freeness characterization for finite square Queen graphs:
 `queenGraph (squareBoard n)` is claw-free iff $n \le 3$. -/
 theorem isClawFree_queenGraph_squareBoard_iff {n : ℕ} :
     (queenGraph (squareBoard n)).IsClawFree ↔ n ≤ 3 :=
   ⟨fun h ↦ by by_contra hgt; exact not_isClawFree_queenGraph_squareBoard (by omega) h,
     isClawFree_queenGraph_squareBoard_of_le_three⟩
+
 /-- The quarter-plane Queen graph is not claw-free. -/
 theorem not_isClawFree_queenGraph_quarterPlaneBoard :
     ¬ (queenGraph quarterPlaneBoard).IsClawFree :=
   not_isClawFree_queenGraph_of_claw_mem
     (by rw [mem_quarterPlaneBoard_iff]; omega) (by rw [mem_quarterPlaneBoard_iff]; omega)
     (by rw [mem_quarterPlaneBoard_iff]; omega) (by rw [mem_quarterPlaneBoard_iff]; omega)
+
 /-- The whole-plane Queen graph is not claw-free. -/
 theorem not_isClawFree_queenGraph_wholePlaneBoard :
     ¬ (queenGraph wholePlaneBoard).IsClawFree :=
@@ -336,10 +368,12 @@ private lemma ncard_Icc_int {l r : ℤ} (h : l ≤ r) : ((Set.Icc l r).ncard : �
   have hfin : (Set.Icc l r).Finite := Set.finite_Icc l r
   rw [Set.ncard_eq_toFinset_card _ hfin,
     show hfin.toFinset = Finset.Icc l r by ext; simp, Int.card_Icc]; omega
+
 private lemma ncard_eq_Icc_int {α : Type*} {S : Set α} {l r : ℤ} (hlr : l ≤ r)
     (f : Set.Icc l r → α) (hinj : Function.Injective f) (hrange : Set.range f = S) :
     (S.ncard : ℤ) = r + 1 - l := by
   rw [← hrange, Set.ncard_range_of_injective hinj, Nat.card_coe_set_eq, ncard_Icc_int hlr]
+
 private lemma ncard_line_by_fst {n : ℕ} {S : Set (squareBoard n)} {l r : ℤ} (hlr : l ≤ r)
     (g : ℤ → ℤ) (hgB : ∀ k ∈ Set.Icc l r, (k, g k) ∈ squareBoard n)
     (hgS : ∀ k (hk : k ∈ Set.Icc l r), (⟨(k, g k), hgB k hk⟩ : squareBoard n) ∈ S)
@@ -359,6 +393,7 @@ private lemma ncard_boardCol_squareBoard {n : ℕ} (hn : 1 ≤ n) (v : squareBoa
     (Set.ext fun u ↦ ⟨fun ⟨_, hk⟩ ↦ hk ▸ rfl, fun hu ↦
       ⟨⟨u.1.2, by have := mem_squareBoard_iff.mp u.2; exact ⟨this.2.2.1, this.2.2.2⟩⟩,
         Subtype.ext (Prod.ext (mem_boardCol_iff.mp hu).symm rfl)⟩⟩); omega
+
 private lemma ncard_boardRow_squareBoard {n : ℕ} (hn : 1 ≤ n) (v : squareBoard n) :
     ((boardRow (squareBoard n) v.1.2).ncard : ℤ) = n := by
   have hv := mem_squareBoard_iff.mp v.2
@@ -367,6 +402,7 @@ private lemma ncard_boardRow_squareBoard {n : ℕ} (hn : 1 ≤ n) (v : squareBoa
     (fun _ hk ↦ by rw [mem_squareBoard_iff]; have := Set.mem_Icc.mp hk; omega) (fun _ _ ↦ rfl)
     fun u hu ↦ by have := mem_squareBoard_iff.mp u.2; exact ⟨⟨this.1, this.2.1⟩, hu⟩
   omega
+
 private lemma ncard_boardDiag_squareBoard {n : ℕ} (v : squareBoard n) :
     ((boardDiag (squareBoard n) (v.1.1 - v.1.2)).ncard : ℤ) = n - |v.1.1 - v.1.2| := by
   have hv := mem_squareBoard_iff.mp v.2; set c : ℤ := v.1.1 - v.1.2
@@ -378,6 +414,7 @@ private lemma ncard_boardDiag_squareBoard {n : ℕ} (v : squareBoard n) :
       have := mem_squareBoard_iff.mp u.2; have := mem_boardDiag_iff.mp hu
       exact ⟨⟨by omega, by omega⟩, by omega⟩
   rcases le_or_gt 0 c with hc | hc <;> simp only [abs_of_nonneg, abs_of_neg, hc] <;> omega
+
 private lemma ncard_boardAntidiag_squareBoard {n : ℕ} (v : squareBoard n) :
     ((boardAntidiag (squareBoard n) (v.1.1 + v.1.2)).ncard : ℤ) = n - |v.1.1 + v.1.2 - n - 1| := by
   have hv := mem_squareBoard_iff.mp v.2; set d : ℤ := v.1.1 + v.1.2
@@ -393,6 +430,7 @@ private lemma ncard_boardAntidiag_squareBoard {n : ℕ} (v : squareBoard n) :
 private lemma disjoint_sdiff_of_inter_eq_singleton {α : Type*} {A B : Set α} {v : α}
     (h : A ∩ B = {v}) : Disjoint (A \ {v}) (B \ {v}) :=
   Set.disjoint_left.mpr fun _ hxA hxB ↦ hxA.2 (Set.mem_singleton_iff.mp (h ▸ ⟨hxA.1, hxB.1⟩))
+
 private lemma ncard_sdiff_int {α : Type*} {S : Set α} {v : α} {m : ℤ}
     (hv : v ∈ S) (hfin : S.Finite) (hm : (S.ncard : ℤ) = m) : ((S \ {v}).ncard : ℤ) + 1 = m := by
   rw [← hm]; exact_mod_cast Set.ncard_sdiff_singleton_add_one hv hfin
@@ -526,6 +564,7 @@ private lemma boardCol_inter_aux {a : ℤ} {x : B} (hx : x.1.1 ≠ a) :
   line_inter_aux (h0 ▸ Set.subsingleton_empty) (subsingleton_col_row B a x.1.2)
     (subsingleton_col_diag B a (x.1.1 - x.1.2)) (subsingleton_col_antidiag B a (x.1.1 + x.1.2))
     (Or.inl h0)
+
 private lemma boardRow_inter_aux {b : ℤ} {x : B} (hx : x.1.2 ≠ b) :
     (boardRow B b ∩ (queenGraph B).closedNeighborSet x).Finite ∧
       (boardRow B b ∩ (queenGraph B).closedNeighborSet x).ncard ≤ 3 :=
@@ -534,6 +573,7 @@ private lemma boardRow_inter_aux {b : ℤ} {x : B} (hx : x.1.2 ≠ b) :
   line_inter_aux (Set.inter_comm .. ▸ subsingleton_col_row B x.1.1 b) (h0 ▸ Set.subsingleton_empty)
     (subsingleton_row_diag B b (x.1.1 - x.1.2)) (subsingleton_row_antidiag B b (x.1.1 + x.1.2))
     (Or.inr (Or.inl h0))
+
 private lemma boardDiag_inter_aux {c : ℤ} {x : B} (hx : x.1.1 - x.1.2 ≠ c) :
     (boardDiag B c ∩ (queenGraph B).closedNeighborSet x).Finite ∧
       (boardDiag B c ∩ (queenGraph B).closedNeighborSet x).ncard ≤ 3 :=
@@ -542,6 +582,7 @@ private lemma boardDiag_inter_aux {c : ℤ} {x : B} (hx : x.1.1 - x.1.2 ≠ c) :
   line_inter_aux (Set.inter_comm .. ▸ subsingleton_col_diag B x.1.1 c)
     (Set.inter_comm .. ▸ subsingleton_row_diag B x.1.2 c) (h0 ▸ Set.subsingleton_empty)
     (subsingleton_diag_antidiag B c (x.1.1 + x.1.2)) (Or.inr (Or.inr (Or.inl h0)))
+
 private lemma boardAntidiag_inter_aux {d : ℤ} {x : B} (hx : x.1.1 + x.1.2 ≠ d) :
     (boardAntidiag B d ∩ (queenGraph B).closedNeighborSet x).Finite ∧
       (boardAntidiag B d ∩ (queenGraph B).closedNeighborSet x).ncard ≤ 3 :=
@@ -559,13 +600,16 @@ private lemma inter_union_ncard_le_eight {α : Type*} {L A C : Set α}
 /-- Any column missing `x` meets `(queenGraph B).closedNeighborSet x` in a finite set. -/
 theorem finite_boardCol_inter_closedNeighborSet {a : ℤ} {x : B} (hx : x.1.1 ≠ a) :
     (boardCol B a ∩ (queenGraph B).closedNeighborSet x).Finite := (boardCol_inter_aux hx).1
+
 /-- Any column missing `x` meets `(queenGraph B).closedNeighborSet x` in at most $3$ cells. -/
 theorem ncard_boardCol_inter_closedNeighborSet_le_three {a : ℤ} {x : B} (hx : x.1.1 ≠ a) :
     (boardCol B a ∩ (queenGraph B).closedNeighborSet x).ncard ≤ 3 := (boardCol_inter_aux hx).2
+
 /-- Any column missing `x` meets `(queenGraph B).closedNeighborSet x` in at most $4$ cells. -/
 theorem ncard_boardCol_inter_closedNeighborSet_le_four {a : ℤ} {x : B} (hx : x.1.1 ≠ a) :
     (boardCol B a ∩ (queenGraph B).closedNeighborSet x).ncard ≤ 4 :=
   (ncard_boardCol_inter_closedNeighborSet_le_three hx).trans (by omega)
+
 /-- Any column missing `x` and `y` meets $N[x] \cup N[y]$ in at most $8$ cells. -/
 theorem ncard_boardCol_inter_closedNeighborSet_union_le_eight {a : ℤ} {x y : B}
     (hx : x.1.1 ≠ a) (hy : y.1.1 ≠ a) :
@@ -577,13 +621,16 @@ theorem ncard_boardCol_inter_closedNeighborSet_union_le_eight {a : ℤ} {x y : B
 /-- Any row missing `x` meets `(queenGraph B).closedNeighborSet x` in a finite set. -/
 theorem finite_boardRow_inter_closedNeighborSet {b : ℤ} {x : B} (hx : x.1.2 ≠ b) :
     (boardRow B b ∩ (queenGraph B).closedNeighborSet x).Finite := (boardRow_inter_aux hx).1
+
 /-- Any row missing `x` meets `(queenGraph B).closedNeighborSet x` in at most $3$ cells. -/
 theorem ncard_boardRow_inter_closedNeighborSet_le_three {b : ℤ} {x : B} (hx : x.1.2 ≠ b) :
     (boardRow B b ∩ (queenGraph B).closedNeighborSet x).ncard ≤ 3 := (boardRow_inter_aux hx).2
+
 /-- Any row missing `x` meets `(queenGraph B).closedNeighborSet x` in at most $4$ cells. -/
 theorem ncard_boardRow_inter_closedNeighborSet_le_four {b : ℤ} {x : B} (hx : x.1.2 ≠ b) :
     (boardRow B b ∩ (queenGraph B).closedNeighborSet x).ncard ≤ 4 :=
   (ncard_boardRow_inter_closedNeighborSet_le_three hx).trans (by omega)
+
 /-- Any row missing `x` and `y` meets $N[x] \cup N[y]$ in at most $8$ cells. -/
 theorem ncard_boardRow_inter_closedNeighborSet_union_le_eight {b : ℤ} {x y : B}
     (hx : x.1.2 ≠ b) (hy : y.1.2 ≠ b) :
@@ -595,13 +642,16 @@ theorem ncard_boardRow_inter_closedNeighborSet_union_le_eight {b : ℤ} {x y : B
 /-- Any diagonal missing `x` meets `(queenGraph B).closedNeighborSet x` in a finite set. -/
 theorem finite_boardDiag_inter_closedNeighborSet {c : ℤ} {x : B} (hx : x.1.1 - x.1.2 ≠ c) :
     (boardDiag B c ∩ (queenGraph B).closedNeighborSet x).Finite := (boardDiag_inter_aux hx).1
+
 /-- Any diagonal missing `x` meets `(queenGraph B).closedNeighborSet x` in at most $3$ cells. -/
 theorem ncard_boardDiag_inter_closedNeighborSet_le_three {c : ℤ} {x : B} (hx : x.1.1 - x.1.2 ≠ c) :
     (boardDiag B c ∩ (queenGraph B).closedNeighborSet x).ncard ≤ 3 := (boardDiag_inter_aux hx).2
+
 /-- Any diagonal missing `x` meets `(queenGraph B).closedNeighborSet x` in at most $4$ cells. -/
 theorem ncard_boardDiag_inter_closedNeighborSet_le_four {c : ℤ} {x : B} (hx : x.1.1 - x.1.2 ≠ c) :
     (boardDiag B c ∩ (queenGraph B).closedNeighborSet x).ncard ≤ 4 :=
   (ncard_boardDiag_inter_closedNeighborSet_le_three hx).trans (by omega)
+
 /-- Any diagonal missing `x` and `y` meets $N[x] \cup N[y]$ in at most $8$ cells. -/
 theorem ncard_boardDiag_inter_closedNeighborSet_union_le_eight {c : ℤ} {x y : B}
     (hx : x.1.1 - x.1.2 ≠ c) (hy : y.1.1 - y.1.2 ≠ c) :
@@ -614,14 +664,17 @@ theorem ncard_boardDiag_inter_closedNeighborSet_union_le_eight {c : ℤ} {x y : 
 theorem finite_boardAntidiag_inter_closedNeighborSet {d : ℤ} {x : B} (hx : x.1.1 + x.1.2 ≠ d) :
     (boardAntidiag B d ∩ (queenGraph B).closedNeighborSet x).Finite :=
   (boardAntidiag_inter_aux hx).1
+
 /-- Any antidiagonal missing `x` meets $N[x]$ in at most $3$ cells. -/
 theorem ncard_boardAntidiag_inter_closedNeighborSet_le_three {d : ℤ} {x : B}
     (hx : x.1.1 + x.1.2 ≠ d) : (boardAntidiag B d ∩ (queenGraph B).closedNeighborSet x).ncard ≤ 3 :=
   (boardAntidiag_inter_aux hx).2
+
 /-- Any antidiagonal missing `x` meets $N[x]$ in at most $4$ cells. -/
 theorem ncard_boardAntidiag_inter_closedNeighborSet_le_four {d : ℤ} {x : B}
     (hx : x.1.1 + x.1.2 ≠ d) : (boardAntidiag B d ∩ (queenGraph B).closedNeighborSet x).ncard ≤ 4 :=
   (ncard_boardAntidiag_inter_closedNeighborSet_le_three hx).trans (by omega)
+
 /-- Any antidiagonal missing `x` and `y` meets $N[x] \cup N[y]$ in at most $8$ cells. -/
 theorem ncard_boardAntidiag_inter_closedNeighborSet_union_le_eight {d : ℤ} {x y : B}
     (hx : x.1.1 + x.1.2 ≠ d) (hy : y.1.1 + y.1.2 ≠ d) :
@@ -644,12 +697,14 @@ theorem infinite_boardCol_quarterPlaneBoard {a : ℤ} (ha : 1 ≤ a) :
   infinite_of_nat_coords (fun k ↦ (a, (k : ℤ) + 1))
     (fun _ ↦ by rw [mem_quarterPlaneBoard_iff]; omega) (fun _ ↦ rfl)
     fun _ _ h ↦ by have := congrArg Prod.snd h; dsimp at this; omega
+
 /-- Every row $y = b$ with $b \ge 1$ on `quarterPlaneBoard` is infinite. -/
 theorem infinite_boardRow_quarterPlaneBoard {b : ℤ} (hb : 1 ≤ b) :
     (boardRow quarterPlaneBoard b).Infinite :=
   infinite_of_nat_coords (fun k ↦ ((k : ℤ) + 1, b))
     (fun _ ↦ by rw [mem_quarterPlaneBoard_iff]; omega) (fun _ ↦ rfl)
     fun _ _ h ↦ by have := congrArg Prod.fst h; dsimp at this; omega
+
 /-- Every diagonal $x - y = c$ on `quarterPlaneBoard` is infinite. -/
 theorem infinite_boardDiag_quarterPlaneBoard (c : ℤ) :
     (boardDiag quarterPlaneBoard c).Infinite :=
@@ -657,6 +712,7 @@ theorem infinite_boardDiag_quarterPlaneBoard (c : ℤ) :
     (fun _ ↦ by rw [mem_quarterPlaneBoard_iff]; omega)
     (fun _ ↦ by rw [mem_boardDiag_iff]; dsimp; omega)
     fun _ _ h ↦ by have := congrArg Prod.snd h; dsimp at this; omega
+
 /-- Every antidiagonal $x + y = d$ on `quarterPlaneBoard` is finite. -/
 theorem finite_boardAntidiag_quarterPlaneBoard (d : ℤ) :
     (boardAntidiag quarterPlaneBoard d).Finite := by
@@ -672,16 +728,19 @@ theorem finite_boardAntidiag_quarterPlaneBoard (d : ℤ) :
 theorem infinite_boardCol_wholePlaneBoard (a : ℤ) : (boardCol wholePlaneBoard a).Infinite :=
   infinite_of_nat_coords (fun k ↦ (a, (k : ℤ))) (fun _ ↦ mem_wholePlaneBoard_iff.mpr trivial)
     (fun _ ↦ rfl) fun _ _ h ↦ by have := congrArg Prod.snd h; dsimp at this; omega
+
 /-- Every row on `wholePlaneBoard` is infinite. -/
 theorem infinite_boardRow_wholePlaneBoard (b : ℤ) : (boardRow wholePlaneBoard b).Infinite :=
   infinite_of_nat_coords (fun k ↦ ((k : ℤ), b)) (fun _ ↦ mem_wholePlaneBoard_iff.mpr trivial)
     (fun _ ↦ rfl) fun _ _ h ↦ by have := congrArg Prod.fst h; dsimp at this; omega
+
 /-- Every diagonal on `wholePlaneBoard` is infinite. -/
 theorem infinite_boardDiag_wholePlaneBoard (c : ℤ) : (boardDiag wholePlaneBoard c).Infinite :=
   infinite_of_nat_coords (fun k ↦ ((k : ℤ) + c, (k : ℤ)))
     (fun _ ↦ mem_wholePlaneBoard_iff.mpr trivial)
     (fun _ ↦ by rw [mem_boardDiag_iff]; dsimp; omega)
     fun _ _ h ↦ by have := congrArg Prod.snd h; dsimp at this; omega
+
 /-- Every antidiagonal on `wholePlaneBoard` is infinite. -/
 theorem infinite_boardAntidiag_wholePlaneBoard (d : ℤ) :
     (boardAntidiag wholePlaneBoard d).Infinite :=
@@ -702,6 +761,7 @@ def kingSpacedGrid (n : ℕ) : Set (squareBoard n) := {v | v.1.1 % 3 = 1 ∧ v.1
 
 lemma kingSpacedGrid_def (n : ℕ) :
     kingSpacedGrid n = {v : squareBoard n | v.1.1 % 3 = 1 ∧ v.1.2 % 3 = 1} := rfl
+
 @[simp, grind =] lemma mem_kingSpacedGrid_iff {n : ℕ} {v : squareBoard n} :
     v ∈ kingSpacedGrid n ↔ v.1.1 % 3 = 1 ∧ v.1.2 % 3 = 1 := Iff.rfl
 
@@ -713,6 +773,7 @@ theorem isIndepSet_kingSpacedGrid (n : ℕ) :
   have h1 := hadj.2.1; have h2 := hadj.2.2; rw [abs_le] at h1 h2
   have := hu.1; have := hu.2; have := hv.1; have := hv.2
   exact huv (Subtype.ext (Prod.ext (by omega) (by omega)))
+
 /-- Every vertex of `squareBoard n` has at most one King-neighbor in `kingSpacedGrid n`. -/
 theorem subsingleton_neighborSet_kingGraph_inter_kingSpacedGrid (n : ℕ) (v : squareBoard n) :
     ((kingGraph (squareBoard n)).neighborSet v ∩ kingSpacedGrid n).Subsingleton := by
@@ -723,11 +784,13 @@ theorem subsingleton_neighborSet_kingGraph_inter_kingSpacedGrid (n : ℕ) (v : s
   rw [abs_le] at hu1 hu2 hw1 hw2
   have := hu.2.1; have := hu.2.2; have := hw.2.1; have := hw.2.2
   exact Subtype.ext (Prod.ext (by omega) (by omega))
+
 /-- The $3$-spaced grid is an odd independent set of `kingGraph (squareBoard n)`. -/
 theorem isOddIndepSet_kingSpacedGrid (n : ℕ) :
     (kingGraph (squareBoard n)).IsOddIndepSet (kingSpacedGrid n) :=
   (isIndepSet_kingSpacedGrid n).isOddIndepSet_of_subsingleton_neighborSet_inter fun v _ ↦
     subsingleton_neighborSet_kingGraph_inter_kingSpacedGrid n v
+
 /-- Cardinality of the $3$-spaced grid: `|(kingSpacedGrid n)| = ((n + 2) / 3) ^ 2`. -/
 theorem ncard_kingSpacedGrid (n : ℕ) : (kingSpacedGrid n).ncard = ((n + 2) / 3) ^ 2 := by
   let k : ℕ := (n + 2) / 3
@@ -745,6 +808,7 @@ theorem ncard_kingSpacedGrid (n : ℕ) : (kingSpacedGrid n).ncard = ((n + 2) / 3
         Subtype.ext (Prod.ext (by dsimp [f]; omega) (by dsimp [f]; omega))⟩⟩
   rw [← hrange, Set.ncard_range_of_injective hfinj, Nat.card_eq_fintype_card,
     Fintype.card_prod, Fintype.card_fin, sq]
+
 /-- Quadratic lower bound on the odd independence number of the $n \times n$ King graph:
 $\lfloor (n + 2) / 3 \rfloor^2 \le \alpha_{\mathrm{od}}(\mathcal{K}_n)$. -/
 theorem oddIndepNumber_kingGraph_squareBoard_ge (n : ℕ) :
@@ -767,12 +831,14 @@ theorem queenGraph_squareBoard_three_degree_witness :
   have h2 := degree_queenGraph_squareBoard_int (n := 3) (by omega)
     ⟨(1, 1), by rw [mem_squareBoard_iff]; omega⟩
   norm_num at h1 h2; exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
+
 /-- Sharp claw-freeness separation witness: `queenGraph (squareBoard 3)` is claw-free whereas
 `queenGraph (squareBoard 4)` is not. -/
 theorem queenGraph_squareBoard_clawFree_separation_witness :
     (queenGraph (squareBoard 3)).IsClawFree ∧ ¬ (queenGraph (squareBoard 4)).IsClawFree :=
   ⟨isClawFree_queenGraph_squareBoard_of_le_three (by omega),
     not_isClawFree_queenGraph_squareBoard (by omega)⟩
+
 /-- Concrete King odd-independent-set witness on `squareBoard 4`: `kingSpacedGrid 4` is a
 $4$-element odd independent set, giving $4 \le \alpha_{\mathrm{od}}(\mathcal{K}_4)$. -/
 theorem kingGraph_squareBoard_four_oddIndep_witness :

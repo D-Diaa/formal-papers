@@ -110,10 +110,13 @@ def diamondGraphEmbeddingKiteGraphP4 : diamondGraph ↪g kiteGraphP4 where
 
 @[simp] theorem diamondGraphEmbeddingKiteGraphP4_zero :
     diamondGraphEmbeddingKiteGraphP4 0 = 0 := rfl
+
 @[simp] theorem diamondGraphEmbeddingKiteGraphP4_one :
     diamondGraphEmbeddingKiteGraphP4 1 = 1 := rfl
+
 @[simp] theorem diamondGraphEmbeddingKiteGraphP4_two :
     diamondGraphEmbeddingKiteGraphP4 2 = 4 := rfl
+
 @[simp] theorem diamondGraphEmbeddingKiteGraphP4_three :
     diamondGraphEmbeddingKiteGraphP4 3 = 2 := rfl
 

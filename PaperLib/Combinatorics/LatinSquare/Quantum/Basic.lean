@@ -246,10 +246,13 @@ noncomputable def refl {α : Type*} [Fintype α] (Ψ : QuantumLatinSquareOn α) 
 
 @[simp] lemma refl_rowEquiv {α : Type*} [Fintype α] (Ψ : QuantumLatinSquareOn α) :
     (Isotopism.refl Ψ).rowEquiv = Equiv.refl α := (rfl)
+
 @[simp] lemma refl_colEquiv {α : Type*} [Fintype α] (Ψ : QuantumLatinSquareOn α) :
     (Isotopism.refl Ψ).colEquiv = Equiv.refl α := (rfl)
+
 @[simp] lemma refl_unitary {α : Type*} [Fintype α] (Ψ : QuantumLatinSquareOn α) :
     (Isotopism.refl Ψ).unitary = LinearIsometryEquiv.refl ℂ (EuclideanSpace ℂ α) := (rfl)
+
 @[simp] lemma refl_phase {α : Type*} [Fintype α] (Ψ : QuantumLatinSquareOn α) (i j : α) :
     (Isotopism.refl Ψ).phase i j = 1 := (rfl)
 
@@ -271,12 +274,15 @@ noncomputable def symm {α β : Type*} [Fintype α] [Fintype β]
 @[simp] lemma symm_rowEquiv {α β : Type*} [Fintype α] [Fintype β]
     {Ψ₁ : QuantumLatinSquareOn α} {Ψ₂ : QuantumLatinSquareOn β} (φ : Isotopism Ψ₁ Ψ₂) :
     φ.symm.rowEquiv = φ.rowEquiv.symm := (rfl)
+
 @[simp] lemma symm_colEquiv {α β : Type*} [Fintype α] [Fintype β]
     {Ψ₁ : QuantumLatinSquareOn α} {Ψ₂ : QuantumLatinSquareOn β} (φ : Isotopism Ψ₁ Ψ₂) :
     φ.symm.colEquiv = φ.colEquiv.symm := (rfl)
+
 @[simp] lemma symm_unitary {α β : Type*} [Fintype α] [Fintype β]
     {Ψ₁ : QuantumLatinSquareOn α} {Ψ₂ : QuantumLatinSquareOn β} (φ : Isotopism Ψ₁ Ψ₂) :
     φ.symm.unitary = φ.unitary.symm := (rfl)
+
 @[simp] lemma symm_phase {α β : Type*} [Fintype α] [Fintype β]
     {Ψ₁ : QuantumLatinSquareOn α} {Ψ₂ : QuantumLatinSquareOn β} (φ : Isotopism Ψ₁ Ψ₂) (u v : α) :
     φ.symm.phase u v = (φ.phase (φ.rowEquiv u) (φ.colEquiv v))⁻¹ := (rfl)
@@ -297,14 +303,17 @@ noncomputable def trans {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ
     {Ψ₁ : QuantumLatinSquareOn α} {Ψ₂ : QuantumLatinSquareOn β} {Ψ₃ : QuantumLatinSquareOn γ}
     (φ : Isotopism Ψ₁ Ψ₂) (ψ : Isotopism Ψ₂ Ψ₃) :
     (φ.trans ψ).rowEquiv = φ.rowEquiv.trans ψ.rowEquiv := (rfl)
+
 @[simp] lemma trans_colEquiv {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     {Ψ₁ : QuantumLatinSquareOn α} {Ψ₂ : QuantumLatinSquareOn β} {Ψ₃ : QuantumLatinSquareOn γ}
     (φ : Isotopism Ψ₁ Ψ₂) (ψ : Isotopism Ψ₂ Ψ₃) :
     (φ.trans ψ).colEquiv = φ.colEquiv.trans ψ.colEquiv := (rfl)
+
 @[simp] lemma trans_unitary {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     {Ψ₁ : QuantumLatinSquareOn α} {Ψ₂ : QuantumLatinSquareOn β} {Ψ₃ : QuantumLatinSquareOn γ}
     (φ : Isotopism Ψ₁ Ψ₂) (ψ : Isotopism Ψ₂ Ψ₃) :
     (φ.trans ψ).unitary = φ.unitary.trans ψ.unitary := (rfl)
+
 @[simp] lemma trans_phase {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     {Ψ₁ : QuantumLatinSquareOn α} {Ψ₂ : QuantumLatinSquareOn β} {Ψ₃ : QuantumLatinSquareOn γ}
     (φ : Isotopism Ψ₁ Ψ₂) (ψ : Isotopism Ψ₂ Ψ₃) (r c : γ) :

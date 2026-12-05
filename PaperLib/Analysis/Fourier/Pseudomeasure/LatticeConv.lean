@@ -56,12 +56,14 @@ namespace Fourier
 
 private def subtypeSetEquiv {α : Type*} (p : α → Prop) : {x : α // p x} ≃ ↑{x : α | p x} :=
   ⟨fun x ↦ ⟨x.1, x.2⟩, fun x ↦ ⟨x.1, x.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private theorem summable_subtype_iff_ite {α β : Type*} [AddCommMonoid β] [TopologicalSpace β]
     (p : α → Prop) [DecidablePred p] (f : α → β) :
     (Summable fun x : {x : α // p x} ↦ f x.1) ↔ Summable fun x : α ↦ if p x then f x else 0 :=
   ((subtypeSetEquiv p).summable_iff (f := fun y : ↑{x | p x} ↦ f y.1)).symm.trans <|
     summable_subtype_iff_indicator.trans <|
       summable_congr fun x ↦ by by_cases hx : p x <;> simp [hx]
+
 private theorem tsum_subtype_eq_tsum_ite {α β : Type*} [AddCommMonoid β] [TopologicalSpace β]
     (p : α → Prop) [DecidablePred p] (f : α → β) :
     (∑' x : {x : α // p x}, f x.1) = ∑' x : α, if p x then f x else 0 :=
@@ -71,8 +73,10 @@ private theorem tsum_subtype_eq_tsum_ite {α β : Type*} [AddCommMonoid β] [Top
 /-! ### 1. Three-Dimensional $\ell^\infty$-Shells, Prefix Balls, and Fourth-Power Tail Bounds -/
 
 private def natSupThree (j : Fin 3 → ℤ) : ℕ := Finset.univ.sup fun i : Fin 3 ↦ (j i).natAbs
+
 private theorem natAbs_cast_eq_norm (z : ℤ) : ((z.natAbs : ℕ) : ℝ) = ‖z‖ := by
   rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs, Int.norm_eq_abs]
+
 private theorem cast_natSupThree_eq_norm (j : Fin 3 → ℤ) : (natSupThree j : ℝ) = ‖j‖ := by
   apply le_antisymm
   · obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
@@ -82,23 +86,28 @@ private theorem cast_natSupThree_eq_norm (j : Fin 3 → ℤ) : (natSupThree j : 
   · refine (pi_norm_le_iff_of_nonneg (Nat.cast_nonneg _)).2 fun i ↦ ?_
     have hle := Finset.le_sup (f := fun r : Fin 3 ↦ (j r).natAbs) (Finset.mem_univ i)
     exact (natAbs_cast_eq_norm (j i)).symm.trans_le (by exact_mod_cast hle)
+
 private theorem natSupThree_eq_zero_iff {j : Fin 3 → ℤ} : natSupThree j = 0 ↔ j = 0 := by
   rw [← Nat.cast_eq_zero (R := ℝ), cast_natSupThree_eq_norm, norm_eq_zero]
 
 /-- Closed cubic $\ell^\infty$-box $\{-n, \dots, n\}^3 \subset \mathbb{Z}^3$. -/
 def intCubeThree (n : ℕ) : Finset (Fin 3 → ℤ) :=
   Fintype.piFinset fun _ : Fin 3 ↦ Finset.Icc (-(n : ℤ)) (n : ℤ)
+
 theorem intCubeThree_def (n : ℕ) :
     intCubeThree n = Fintype.piFinset fun _ : Fin 3 ↦ Finset.Icc (-(n : ℤ)) (n : ℤ) := by rfl
+
 @[simp, grind =] theorem mem_intCubeThree {n : ℕ} {j : Fin 3 → ℤ} :
     j ∈ intCubeThree n ↔ ‖j‖ ≤ (n : ℝ) := by
   rw [intCubeThree_def, Fintype.mem_piFinset, pi_norm_le_iff_of_nonneg (Nat.cast_nonneg n)]
   refine forall_congr' fun i ↦ ?_; rw [Finset.mem_Icc, Int.norm_eq_abs, abs_le]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩,
     fun ⟨h1, h2⟩ ↦ ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩⟩
+
 private theorem mem_intCubeThree_iff_natSupThree {n : ℕ} {j : Fin 3 → ℤ} :
     j ∈ intCubeThree n ↔ natSupThree j ≤ n := by
   rw [mem_intCubeThree, ← cast_natSupThree_eq_norm, Nat.cast_le]
+
 /-- Exact cardinality $(2n + 1)^3$ of `intCubeThree n`. -/
 theorem card_intCubeThree (n : ℕ) : (intCubeThree n).card = (2 * n + 1) ^ 3 := by
   rw [intCubeThree_def, Fintype.card_piFinset, Finset.prod_const, Finset.card_univ,
@@ -107,22 +116,27 @@ theorem card_intCubeThree (n : ℕ) : (intCubeThree n).card = (2 * n + 1) ^ 3 :=
 /-- Cubic $\ell^\infty$-shell $S_n = \{j \in \mathbb{Z}^3 : \|j\|_\infty = n\}$. -/
 def intShellThree (n : ℕ) : Finset (Fin 3 → ℤ) :=
   if n = 0 then {0} else intCubeThree n \ intCubeThree (n - 1)
+
 theorem intShellThree_def (n : ℕ) :
     intShellThree n = if n = 0 then {0} else intCubeThree n \ intCubeThree (n - 1) := by rfl
+
 @[simp, grind =] theorem mem_intShellThree {n : ℕ} {j : Fin 3 → ℤ} :
     j ∈ intShellThree n ↔ ‖j‖ = (n : ℝ) := by
   rw [← cast_natSupThree_eq_norm, Nat.cast_inj, intShellThree_def]
   split_ifs with hn
   · subst hn; simp [natSupThree_eq_zero_iff]
   · rw [Finset.mem_sdiff, mem_intCubeThree_iff_natSupThree, mem_intCubeThree_iff_natSupThree]; omega
+
 private theorem mem_intShellThree_iff_natSupThree {n : ℕ} {j : Fin 3 → ℤ} :
     j ∈ intShellThree n ↔ natSupThree j = n := by
   rw [mem_intShellThree, ← cast_natSupThree_eq_norm, Nat.cast_inj]
+
 private theorem disjoint_intShellThree {m n : ℕ} (hmn : m ≠ n) :
     Disjoint (intShellThree m) (intShellThree n) :=
   Finset.disjoint_left.2 fun _ hm hn ↦
     hmn ((mem_intShellThree_iff_natSupThree.1 hm).symm.trans
       (mem_intShellThree_iff_natSupThree.1 hn))
+
 /-- Exact cardinality $24 n^2 + 2$ of `intShellThree n` for $n \ge 1$. -/
 theorem card_intShellThree {n : ℕ} (hn : 1 ≤ n) : (intShellThree n).card = 24 * n ^ 2 + 2 := by
   have hn0 : n ≠ 0 := by omega
@@ -132,10 +146,12 @@ theorem card_intShellThree {n : ℕ} (hn : 1 ≤ n) : (intShellThree n).card = 2
   rw [Finset.card_sdiff, Finset.inter_eq_left.2 hsub, card_intCubeThree, card_intCubeThree]
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := Nat.exists_eq_add_of_le' hn
   rw [Nat.add_sub_cancel]; exact Nat.sub_eq_of_eq_add (by ring)
+
 /-- Quadratic upper bound $|S_n| \le 26 n^2$ on `intShellThree n` for $n \ge 1$. -/
 theorem card_intShellThree_le {n : ℕ} (hn : 1 ≤ n) :
     ((intShellThree n).card : ℝ) ≤ 26 * (n : ℝ) ^ 2 := by
   rw [card_intShellThree hn]; push_cast; nlinarith [show (1 : ℝ) ≤ n by exact_mod_cast hn]
+
 /-- Euclidean norm sandwich $n \le |j| \le \sqrt{3}\,n$ on `intShellThree n`. -/
 theorem norm_intVec_mem_intShellThree {n : ℕ} {j : Fin 3 → ℤ} (hj : j ∈ intShellThree n) :
     (n : ℝ) ≤ ‖intVec j‖ ∧ ‖intVec j‖ ≤ √3 * (n : ℝ) := by
@@ -146,13 +162,16 @@ theorem norm_intVec_mem_intShellThree {n : ℕ} {j : Fin 3 → ℤ} (hj : j ∈ 
 /-- Punctured closed Euclidean lattice ball $\{j \in \mathbb{Z}^3 \setminus \{0\} : |j| \le R\}$. -/
 def intBallThree (R : ℝ) : Finset (Fin 3 → ℤ) :=
   ((intCubeThree ⌊R⌋₊).erase 0).filter fun j ↦ ‖intVec j‖ ≤ R
+
 theorem intBallThree_def (R : ℝ) :
     intBallThree R = ((intCubeThree ⌊R⌋₊).erase 0).filter fun j ↦ ‖intVec j‖ ≤ R := by rfl
+
 @[simp, grind =] theorem mem_intBallThree {R : ℝ} {j : Fin 3 → ℤ} :
     j ∈ intBallThree R ↔ j ≠ 0 ∧ ‖intVec j‖ ≤ R := by
   rw [intBallThree_def, Finset.mem_filter, Finset.mem_erase, mem_intCubeThree_iff_natSupThree]
   exact ⟨fun ⟨⟨hne, _⟩, hle⟩ ↦ ⟨hne, hle⟩, fun ⟨hne, hle⟩ ↦ ⟨⟨hne, Nat.le_floor <|
     (cast_natSupThree_eq_norm j).trans_le ((norm_pi_le_norm_intVec j).trans hle)⟩, hle⟩⟩
+
 /-- Prefix sum bound $\sum_{j \in B_R} |j|^{-2} \le 26 R$ for $R \ge 0$. -/
 theorem sum_intBallThree_inv_norm_intVec_sq_le {R : ℝ} (hR : 0 ≤ R) :
     (∑ j ∈ intBallThree R, 1 / ‖intVec j‖ ^ 2) ≤ 26 * R := by
@@ -266,10 +285,12 @@ private theorem finset_sum_inv_norm_intVec_pow_four_le (s : Finset (Fin 3 → �
 /-- Summability of $j \mapsto |j|^{-4}$ over $\mathbb{Z}^3$. -/
 theorem summable_inv_norm_intVec_pow_four : Summable fun j : Fin 3 → ℤ ↦ 1 / ‖intVec j‖ ^ 4 :=
   summable_of_sum_le (fun _ ↦ by positivity) finset_sum_inv_norm_intVec_pow_four_le
+
 /-- Summability of $j \mapsto |j|^{-4}$ over $\mathbb{Z}^3 \setminus \{0\}$. -/
 theorem summable_subtype_inv_norm_intVec_pow_four :
     Summable fun j : {j : Fin 3 → ℤ // j ≠ 0} ↦ 1 / ‖intVec j.1‖ ^ 4 :=
   summable_inv_norm_intVec_pow_four.subtype _
+
 /-- Fourth-power lattice sum bound $\sum_{j \in \mathbb{Z}^3 \setminus \{0\}} |j|^{-4} \le 52$. -/
 theorem tsum_inv_norm_intVec_pow_four_le :
     (∑' j : {j : Fin 3 → ℤ // j ≠ 0}, 1 / ‖intVec j.1‖ ^ 4) ≤ 52 := by
@@ -277,6 +298,7 @@ theorem tsum_inv_norm_intVec_pow_four_le :
   let emb : {j : Fin 3 → ℤ // j ≠ 0} ↪ (Fin 3 → ℤ) := ⟨Subtype.val, Subtype.val_injective⟩
   exact ((Finset.sum_map s emb fun j : Fin 3 → ℤ ↦ 1 / ‖intVec j‖ ^ 4).symm).trans_le
     (finset_sum_inv_norm_intVec_pow_four_le _)
+
 /-- Summability of the fourth-power lattice tail over $\{j \in \mathbb{Z}^3 : |j| > \rho\}$. -/
 theorem summable_inv_norm_intVec_pow_four_gt (ρ : ℝ) :
     Summable fun j : {j : Fin 3 → ℤ // ρ < ‖intVec j‖} ↦ 1 / ‖intVec j.1‖ ^ 4 :=
@@ -349,6 +371,7 @@ theorem summable_ite_inv_norm_intVec_sq_mul_sub_sq (k : Fin 3 → ℤ) :
   split_ifs
   · exact inv_sq_mul_inv_sq_le_half_pow_four ‖intVec j‖ ‖intVec (k - j)‖
   · positivity
+
 /-- Subtype summability of $|j|^{-2} |k - j|^{-2}$ over $\mathbb{Z}^3 \setminus \{0, k\}$. -/
 theorem summable_inv_norm_intVec_sq_mul_sub_sq (k : Fin 3 → ℤ) :
     Summable fun j : {j : Fin 3 → ℤ // j ≠ 0 ∧ j ≠ k} ↦
@@ -356,6 +379,7 @@ theorem summable_inv_norm_intVec_sq_mul_sub_sq (k : Fin 3 → ℤ) :
   (summable_subtype_iff_ite (fun j : Fin 3 → ℤ ↦ j ≠ 0 ∧ j ≠ k)
     (fun j ↦ 1 / (‖intVec j‖ ^ 2 * ‖intVec (k - j)‖ ^ 2))).2
     (summable_ite_inv_norm_intVec_sq_mul_sub_sq k)
+
 /-- Equality of the subtype and indicator series of $|j|^{-2} |k - j|^{-2}$ over
 $\mathbb{Z}^3 \setminus \{0, k\}$. -/
 theorem tsum_subtype_eq_tsum_ite_inv_norm_intVec_sq (k : Fin 3 → ℤ) :
@@ -368,17 +392,22 @@ theorem tsum_subtype_eq_tsum_ite_inv_norm_intVec_sq (k : Fin 3 → ℤ) :
 
 /-- Explicit absolute constant $c = 524 > 0$ in the three-dimensional lattice convolution bound. -/
 def latticeConvThreeConst : ℝ := 524
+
 theorem latticeConvThreeConst_def : latticeConvThreeConst = 524 := by rfl
+
 /-- Positivity of `latticeConvThreeConst`. -/
 theorem latticeConvThreeConst_pos : 0 < latticeConvThreeConst := by
   rw [latticeConvThreeConst_def]; norm_num
 
 private def convNearTerm (k j : Fin 3 → ℤ) : ℝ :=
   if j ≠ 0 ∧ ‖intVec j‖ ≤ ‖intVec k‖ / 2 then (4 / ‖intVec k‖ ^ 2) * (1 / ‖intVec j‖ ^ 2) else 0
+
 private def convFarTerm (k j : Fin 3 → ℤ) : ℝ :=
   if ‖intVec k‖ / 2 < ‖intVec j‖ then 1 / ‖intVec j‖ ^ 4 else 0
+
 private theorem convNearTerm_nonneg (k j : Fin 3 → ℤ) : 0 ≤ convNearTerm k j := by
   unfold convNearTerm; split_ifs <;> positivity
+
 private theorem convFarTerm_nonneg (k j : Fin 3 → ℤ) : 0 ≤ convFarTerm k j := by
   unfold convFarTerm; split_ifs <;> positivity
 
@@ -482,6 +511,7 @@ theorem tsum_inv_norm_intVec_sq_mul_sub_sq_le {k : Fin 3 → ℤ} (hk : k ≠ 0)
     latticeConvThreeConst / ‖intVec k‖ :=
   (tsum_subtype_eq_tsum_ite_inv_norm_intVec_sq k).trans_le
     (tsum_ite_inv_norm_intVec_sq_mul_sub_sq_le hk)
+
 /-- Existential form of the three-dimensional lattice convolution decay bound. -/
 theorem exists_tsum_inv_norm_intVec_sq_mul_sub_sq_le :
     ∃ c : ℝ, 0 < c ∧ ∀ k : Fin 3 → ℤ, k ≠ 0 →
@@ -495,13 +525,16 @@ L^2(\mathbb{T}^3)$, and $L^1$ Product Convolution -/
 
 private abbrev unitTorusPiMeasure (d : ℕ) : Measure (UnitAddTorus (Fin d)) :=
   Measure.pi fun _ : Fin d ↦ (AddCircle.haarAddCircle : Measure UnitAddCircle)
+
 private theorem measurePreserving_twoPiToUnit_pi (d : ℕ) :
     MeasurePreserving (twoPiToUnit d) (twoPiHaarMeasure d) (unitTorusPiMeasure d) := by
   simpa only [TauCeti.UnitAddTorus.volume_eq_pi_haarAddCircle] using measurePreserving_twoPiToUnit d
+
 private theorem measurePreserving_twoPiToUnit_symm_pi (d : ℕ) :
     MeasurePreserving (twoPiToUnit d).symm (unitTorusPiMeasure d) (twoPiHaarMeasure d) :=
   MeasurePreserving.symm (twoPiToUnit d).toHomeomorph.toMeasurableEquiv
     (measurePreserving_twoPiToUnit_pi d)
+
 private def twoPiLpEquiv (d : ℕ) :
     Lp ℂ 2 (unitTorusPiMeasure d) ≃ₗᵢ[ℂ] Lp ℂ 2 (twoPiHaarMeasure d) :=
   MeasureTheory.Lp.compMeasurePreservingₗᵢEquiv ℂ
@@ -512,6 +545,7 @@ private def twoPiLpEquiv (d : ℕ) :
 $L^2(\mathbb{T}^d, \mu_{\mathbb{T}^d})$. -/
 def twoPiFourierBasis (d : ℕ) : HilbertBasis (Fin d → ℤ) ℂ (Lp ℂ 2 (twoPiHaarMeasure d)) :=
   HilbertBasis.ofRepr ((twoPiLpEquiv d).symm.trans (UnitAddTorus.mFourierBasis (d := Fin d)).repr)
+
 @[simp] theorem twoPiFourierBasis_apply (d : ℕ) (k : Fin d → ℤ) :
     twoPiFourierBasis d k = ContinuousMap.toLp 2 (twoPiHaarMeasure d) ℂ (twoPiChar k) := by
   rw [← (twoPiFourierBasis d).repr_symm_single k, twoPiFourierBasis]
@@ -523,10 +557,12 @@ def twoPiFourierBasis (d : ℕ) : HilbertBasis (Fin d → ℤ) ℂ (Lp ℂ 2 (tw
     ext x; exact (twoPiChar_eq_mFourier_comp k x).symm
   rw [← hchar]; exact MeasureTheory.Lp.compMeasurePreserving_toLp (p := 2) (𝕜 := ℂ)
     (UnitAddTorus.mFourier k) φ (measurePreserving_twoPiToUnit_pi d)
+
 /-- Almost-everywhere agreement of `twoPiFourierBasis d k` with `twoPiChar k`. -/
 theorem coeFn_twoPiFourierBasis (d : ℕ) (k : Fin d → ℤ) :
     (twoPiFourierBasis d k : TwoPiTorus d → ℂ) =ᵐ[twoPiHaarMeasure d] twoPiChar k := by
   rw [twoPiFourierBasis_apply]; exact ContinuousMap.coeFn_toLp (twoPiHaarMeasure d) (twoPiChar k)
+
 /-- `twoPiFourierBasis` coordinates equal classical Fourier integrals against `twoPiChar (-k)`. -/
 theorem twoPiFourierBasis_repr (d : ℕ) (f : Lp ℂ 2 (twoPiHaarMeasure d)) (k : Fin d → ℤ) :
     (twoPiFourierBasis d).repr f k = ∫ x, twoPiChar (-k) x * f x ∂(twoPiHaarMeasure d) := by
@@ -537,10 +573,12 @@ theorem twoPiFourierBasis_repr (d : ℕ) (f : Lp ℂ 2 (twoPiHaarMeasure d)) (k 
 /-- Every $L^2(\mathbb{T}^d)$ function is Bochner-integrable wrt `twoPiHaarMeasure d`. -/
 theorem integrable_of_L2 {d : ℕ} (f : Lp ℂ 2 (twoPiHaarMeasure d)) :
     Integrable f (twoPiHaarMeasure d) := (Lp.memLp f).integrable one_le_two
+
 /-- Pointwise product integrability $f g \in L^1(\mathbb{T}^d)$ for $f, g \in L^2(\mathbb{T}^d)$. -/
 theorem integrable_mul_of_L2 {d : ℕ} (f g : Lp ℂ 2 (twoPiHaarMeasure d)) :
     Integrable (fun x : TwoPiTorus d ↦ f x * g x) (twoPiHaarMeasure d) :=
   (Lp.memLp f).integrable_mul (Lp.memLp g)
+
 /-- Cauchy--Schwarz $L^1$ norm bound $\|f g\|_{L^1(\mathbb{T}^d)} \le \|f\|_{L^2} \|g\|_{L^2}$. -/
 theorem integral_norm_mul_le_of_L2 {d : ℕ} (f g : Lp ℂ 2 (twoPiHaarMeasure d)) :
     (∫ x, ‖f x * g x‖ ∂(twoPiHaarMeasure d)) ≤ ‖f‖ * ‖g‖ := by
@@ -585,6 +623,7 @@ theorem summable_fourierCoeff_L2_mul_sub {d : ℕ} (f g : Lp ℂ 2 (twoPiHaarMea
     Summable fun ℓ : Fin d → ℤ ↦
       ‖(twoPiFourierBasis d).repr f ℓ * (twoPiFourierBasis d).repr g (k - ℓ)‖ :=
   summable_norm_iff.2 (hasSum_fourierCoeff_L2_mul_sub f g k).summable
+
 /-- **$L^1(\mathbb{T}^d)$ Product Fourier Convolution Formula** for $f, g \in L^2(\mathbb{T}^d)$. -/
 theorem integral_twoPiChar_neg_mul_mul_eq_tsum {d : ℕ} (f g : Lp ℂ 2 (twoPiHaarMeasure d))
     (k : Fin d → ℤ) :
@@ -625,11 +664,13 @@ theorem summable_norm_fourierCoeff_sq_of_memPseudomeasure_two {E : Type*} [Norme
     [NormedSpace ℂ E] {u : PeriodicDist 3 E} (hu : MemPseudomeasure 2 u) :
     Summable fun k : Fin 3 → ℤ ↦ ‖fourierCoeffDist u k‖ ^ 2 :=
   summable_norm_fourierCoeff_sq_of_memPseudomeasure (by norm_num) hu
+
 /-- Square-summability of the Fourier coefficients of `f : Pseudomeasure 3 E 2`. -/
 theorem Pseudomeasure.summable_norm_fourierCoeff_sq {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] (f : Pseudomeasure 3 E 2) :
     Summable fun k : Fin 3 → ℤ ↦ ‖fourierCoeffDist f.toDist k‖ ^ 2 :=
   summable_norm_fourierCoeff_sq_of_memPseudomeasure_two f.mem_pm
+
 /-- Quantitative $\ell^2(\mathbb{Z}^3)$ Fourier bound for $f \in PM^2(\mathbb{T}^3; E)$. -/
 theorem Pseudomeasure.tsum_norm_fourierCoeff_sq_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] (f : Pseudomeasure 3 E 2) :
@@ -662,24 +703,29 @@ private def fourierCoeffLp2 (f : Pseudomeasure 3 ℂ 2) : lp (fun _ : Fin 3 → 
 /-- Canonical Plancherel--Riesz--Fischer realization of `f : Pseudomeasure 3 ℂ 2` in $L^2$. -/
 def Pseudomeasure.toL2 (f : Pseudomeasure 3 ℂ 2) : Lp ℂ 2 (twoPiHaarMeasure 3) :=
   (twoPiFourierBasis 3).repr.symm (fourierCoeffLp2 f)
+
 @[simp] theorem Pseudomeasure.twoPiFourierBasis_repr_toL2 (f : Pseudomeasure 3 ℂ 2)
     (k : Fin 3 → ℤ) : (twoPiFourierBasis 3).repr f.toL2 k = fourierCoeffDist f.toDist k := by
   rw [Pseudomeasure.toL2, LinearIsometryEquiv.apply_symm_apply]; rfl
+
 /-- Bochner integrability of `f.toL2` on `TwoPiTorus 3` for `f : Pseudomeasure 3 ℂ 2`. -/
 theorem Pseudomeasure.integrable_toL2 (f : Pseudomeasure 3 ℂ 2) :
     Integrable f.toL2 (twoPiHaarMeasure 3) := integrable_of_L2 f.toL2
+
 /-- Every `f : Pseudomeasure 3 ℂ 2` is genuinely represented as a distribution by `f.toL2`. -/
 @[simp] theorem Pseudomeasure.ofIntegrableFun_toL2 (f : Pseudomeasure 3 ℂ 2)
     (hf : Integrable f.toL2 (twoPiHaarMeasure 3)) :
     PeriodicDist.ofIntegrableFun hf = f.toDist := by
   refine PeriodicDist.ext_fourierCoeff fun k ↦ ?_; rw [fourierCoeffDist_ofIntegrableFun]
   simpa only [smul_eq_mul, ← twoPiFourierBasis_repr] using f.twoPiFourierBasis_repr_toL2 k
+
 /-- Plancherel norm identity for `f : Pseudomeasure 3 ℂ 2`. -/
 theorem Pseudomeasure.norm_toL2_sq_eq_tsum (f : Pseudomeasure 3 ℂ 2) :
     ‖f.toL2‖ ^ 2 = ∑' k : Fin 3 → ℤ, ‖fourierCoeffDist f.toDist k‖ ^ 2 := by
   rw [Pseudomeasure.toL2, LinearIsometryEquiv.norm_map]
   simpa [fourierCoeffLp2, Real.rpow_two] using
     lp.norm_rpow_eq_tsum (p := 2) (by simp) (fourierCoeffLp2 f)
+
 /-- Uniqueness of `f.toL2` in `Lp ℂ 2 (twoPiHaarMeasure 3)` representing `f.toDist`. -/
 theorem Pseudomeasure.eq_toL2_of_ofIntegrableFun_eq (f : Pseudomeasure 3 ℂ 2)
     {g : Lp ℂ 2 (twoPiHaarMeasure 3)} (hg : Integrable g (twoPiHaarMeasure 3))
@@ -687,10 +733,12 @@ theorem Pseudomeasure.eq_toL2_of_ofIntegrableFun_eq (f : Pseudomeasure 3 ℂ 2)
   apply (twoPiFourierBasis 3).repr.injective; ext k
   rw [f.twoPiFourierBasis_repr_toL2, twoPiFourierBasis_repr, ← h, fourierCoeffDist_ofIntegrableFun]
   simp [smul_eq_mul]
+
 /-- Pointwise product integrability of `f.toL2 * g.toL2` for `f, g : Pseudomeasure 3 ℂ 2`. -/
 theorem Pseudomeasure.integrable_toL2_mul (f g : Pseudomeasure 3 ℂ 2) :
     Integrable (fun x : TwoPiTorus 3 ↦ f.toL2 x * g.toL2 x) (twoPiHaarMeasure 3) :=
   integrable_mul_of_L2 f.toL2 g.toL2
+
 /-- Summability of the discrete Fourier convolution of `f, g : Pseudomeasure 3 ℂ 2`. -/
 theorem Pseudomeasure.summable_fourierCoeffDist_mul_sub (f g : Pseudomeasure 3 ℂ 2)
     (k : Fin 3 → ℤ) :
@@ -698,12 +746,14 @@ theorem Pseudomeasure.summable_fourierCoeffDist_mul_sub (f g : Pseudomeasure 3 �
       fourierCoeffDist f.toDist ℓ * fourierCoeffDist g.toDist (k - ℓ) := by
   simpa only [f.twoPiFourierBasis_repr_toL2, g.twoPiFourierBasis_repr_toL2] using
     (summable_fourierCoeff_L2_mul_sub f.toL2 g.toL2 k).of_norm
+
 /-- Absolute summability of the discrete Fourier convolution of `f, g : Pseudomeasure 3 ℂ 2`. -/
 theorem Pseudomeasure.summable_norm_fourierCoeffDist_mul_sub (f g : Pseudomeasure 3 ℂ 2)
     (k : Fin 3 → ℤ) :
     Summable fun ℓ : Fin 3 → ℤ ↦
       ‖fourierCoeffDist f.toDist ℓ‖ * ‖fourierCoeffDist g.toDist (k - ℓ)‖ := by
   simpa only [norm_mul] using (f.summable_fourierCoeffDist_mul_sub g k).norm
+
 /-- Distributional Fourier coefficients of `f.toL2 * g.toL2` equal discrete convolution. -/
 theorem Pseudomeasure.fourierCoeffDist_ofIntegrableFun_toL2_mul (f g : Pseudomeasure 3 ℂ 2)
     (hfg : Integrable (fun x : TwoPiTorus 3 ↦ f.toL2 x * g.toL2 x) (twoPiHaarMeasure 3))
@@ -717,14 +767,18 @@ theorem Pseudomeasure.fourierCoeffDist_ofIntegrableFun_toL2_mul (f g : Pseudomea
 /-- Canonical $L^2(\mathbb{T}^3)$ realization of `f : ZeroMeanPM 3 ℂ 2`. -/
 def ZeroMeanPM.toL2 (f : ZeroMeanPM 3 ℂ 2) : Lp ℂ 2 (twoPiHaarMeasure 3) :=
   f.toPseudomeasure.toL2
+
 theorem ZeroMeanPM.toL2_def (f : ZeroMeanPM 3 ℂ 2) : f.toL2 = f.toPseudomeasure.toL2 := by rfl
+
 /-- Bochner integrability of `f.toL2` on `TwoPiTorus 3` for `f : ZeroMeanPM 3 ℂ 2`. -/
 theorem ZeroMeanPM.integrable_toL2 (f : ZeroMeanPM 3 ℂ 2) :
     Integrable f.toL2 (twoPiHaarMeasure 3) := f.toPseudomeasure.integrable_toL2
+
 /-- Every `f : ZeroMeanPM 3 ℂ 2` is genuinely represented as a periodic distribution by `f.toL2`. -/
 @[simp] theorem ZeroMeanPM.ofIntegrableFun_toL2 (f : ZeroMeanPM 3 ℂ 2)
     (hf : Integrable f.toL2 (twoPiHaarMeasure 3)) :
     PeriodicDist.ofIntegrableFun hf = f.toDist := f.toPseudomeasure.ofIntegrableFun_toL2 hf
+
 /-- Plancherel norm identity for `f : ZeroMeanPM 3 ℂ 2`. -/
 theorem ZeroMeanPM.norm_toL2_sq_eq_tsum (f : ZeroMeanPM 3 ℂ 2) :
     ‖f.toL2‖ ^ 2 = ∑' k : Fin 3 → ℤ, ‖fourierCoeffDist f.toDist k‖ ^ 2 :=
@@ -741,22 +795,29 @@ def zeroMeanPMCoord {a : ℝ} (i : Fin 3) (F : ZeroMeanPM 3 (CVec 3) a) : ZeroMe
     rintro _ ⟨k, rfl⟩; dsimp only; rw [fourierCoeffDist_mapCLM]
     exact (mul_le_mul_of_nonneg_left (PiLp.norm_apply_le (fourierCoeffDist F.toDist k) i)
       (Real.rpow_nonneg (norm_nonneg (intVec k)) a)).trans (hM ⟨k, rfl⟩)
+
 theorem zeroMeanPMCoord_def {a : ℝ} (i : Fin 3) (F : ZeroMeanPM 3 (CVec 3) a) :
     (zeroMeanPMCoord i F).toDist = F.toDist.mapCLM (EuclideanSpace.proj i) := by rfl
+
 @[simp] theorem toDist_zeroMeanPMCoord {a : ℝ} (i : Fin 3) (F : ZeroMeanPM 3 (CVec 3) a) :
     (zeroMeanPMCoord i F).toDist = F.toDist.mapCLM (EuclideanSpace.proj i) := by rfl
+
 @[grind =] theorem fourierCoeffDist_zeroMeanPMCoord {a : ℝ} (i : Fin 3)
     (F : ZeroMeanPM 3 (CVec 3) a) (k : Fin 3 → ℤ) :
     fourierCoeffDist (zeroMeanPMCoord i F).toDist k = (fourierCoeffDist F.toDist k).ofLp i := by rfl
+
 @[simp] theorem zeroMeanPMCoord_zero {a : ℝ} (i : Fin 3) :
     zeroMeanPMCoord i (0 : ZeroMeanPM 3 (CVec 3) a) = 0 := by
   ext1; exact PeriodicDist.ext_fourierCoeff fun _ ↦ by simp
+
 @[simp] theorem zeroMeanPMCoord_add {a : ℝ} (i : Fin 3) (F G : ZeroMeanPM 3 (CVec 3) a) :
     zeroMeanPMCoord i (F + G) = zeroMeanPMCoord i F + zeroMeanPMCoord i G := by
   ext1; exact PeriodicDist.ext_fourierCoeff fun _ ↦ by simp
+
 @[simp] theorem zeroMeanPMCoord_sub {a : ℝ} (i : Fin 3) (F G : ZeroMeanPM 3 (CVec 3) a) :
     zeroMeanPMCoord i (F - G) = zeroMeanPMCoord i F - zeroMeanPMCoord i G := by
   ext1; exact PeriodicDist.ext_fourierCoeff fun _ ↦ by simp
+
 /-- Coordinate projection on `ZeroMeanPM 3 (CVec 3) a` is norm-nonexpansive. -/
 theorem norm_zeroMeanPMCoord_le {a : ℝ} (i : Fin 3) (F : ZeroMeanPM 3 (CVec 3) a) :
     ‖zeroMeanPMCoord i F‖ ≤ ‖F‖ :=
@@ -770,18 +831,23 @@ of `f, g : ZeroMeanPM 3 ℂ 2`. -/
 def pmTwoProductDist (f g : ZeroMeanPM 3 ℂ 2) : PeriodicDist 3 ℂ :=
   PeriodicDist.ofIntegrableFun
     (Pseudomeasure.integrable_toL2_mul f.toPseudomeasure g.toPseudomeasure)
+
 theorem pmTwoProductDist_def (f g : ZeroMeanPM 3 ℂ 2) :
     pmTwoProductDist f g = PeriodicDist.ofIntegrableFun
       (Pseudomeasure.integrable_toL2_mul f.toPseudomeasure g.toPseudomeasure) := by rfl
+
 @[simp, grind =] theorem fourierCoeffDist_pmTwoProductDist (f g : ZeroMeanPM 3 ℂ 2)
     (k : Fin 3 → ℤ) :
     fourierCoeffDist (pmTwoProductDist f g) k =
       ∑' ℓ : Fin 3 → ℤ, fourierCoeffDist f.toDist ℓ * fourierCoeffDist g.toDist (k - ℓ) :=
   Pseudomeasure.fourierCoeffDist_ofIntegrableFun_toL2_mul f.toPseudomeasure g.toPseudomeasure _ k
+
 @[simp] theorem pmTwoProductDist_zero_left (g : ZeroMeanPM 3 ℂ 2) :
     pmTwoProductDist 0 g = 0 := PeriodicDist.ext_fourierCoeff fun _ ↦ by simp
+
 @[simp] theorem pmTwoProductDist_zero_right (f : ZeroMeanPM 3 ℂ 2) :
     pmTwoProductDist f 0 = 0 := PeriodicDist.ext_fourierCoeff fun _ ↦ by simp
+
 theorem pmTwoProductDist_add_left (f₁ f₂ g : ZeroMeanPM 3 ℂ 2) :
     pmTwoProductDist (f₁ + f₂) g = pmTwoProductDist f₁ g + pmTwoProductDist f₂ g :=
   PeriodicDist.ext_fourierCoeff fun k ↦ by
@@ -789,6 +855,7 @@ theorem pmTwoProductDist_add_left (f₁ f₂ g : ZeroMeanPM 3 ℂ 2) :
       add_mul]
     exact (f₁.toPseudomeasure.summable_fourierCoeffDist_mul_sub g.toPseudomeasure k).tsum_add
       (f₂.toPseudomeasure.summable_fourierCoeffDist_mul_sub g.toPseudomeasure k)
+
 theorem pmTwoProductDist_add_right (f g₁ g₂ : ZeroMeanPM 3 ℂ 2) :
     pmTwoProductDist f (g₁ + g₂) = pmTwoProductDist f g₁ + pmTwoProductDist f g₂ :=
   PeriodicDist.ext_fourierCoeff fun k ↦ by
@@ -796,6 +863,7 @@ theorem pmTwoProductDist_add_right (f g₁ g₂ : ZeroMeanPM 3 ℂ 2) :
       mul_add]
     exact (f.toPseudomeasure.summable_fourierCoeffDist_mul_sub g₁.toPseudomeasure k).tsum_add
       (f.toPseudomeasure.summable_fourierCoeffDist_mul_sub g₂.toPseudomeasure k)
+
 theorem pmTwoProductDist_sub_left (f₁ f₂ g : ZeroMeanPM 3 ℂ 2) :
     pmTwoProductDist (f₁ - f₂) g = pmTwoProductDist f₁ g - pmTwoProductDist f₂ g :=
   PeriodicDist.ext_fourierCoeff fun k ↦ by
@@ -803,6 +871,7 @@ theorem pmTwoProductDist_sub_left (f₁ f₂ g : ZeroMeanPM 3 ℂ 2) :
       sub_mul]
     exact (f₁.toPseudomeasure.summable_fourierCoeffDist_mul_sub g.toPseudomeasure k).tsum_sub
       (f₂.toPseudomeasure.summable_fourierCoeffDist_mul_sub g.toPseudomeasure k)
+
 theorem pmTwoProductDist_sub_right (f g₁ g₂ : ZeroMeanPM 3 ℂ 2) :
     pmTwoProductDist f (g₁ - g₂) = pmTwoProductDist f g₁ - pmTwoProductDist f g₂ :=
   PeriodicDist.ext_fourierCoeff fun k ↦ by
@@ -810,11 +879,13 @@ theorem pmTwoProductDist_sub_right (f g₁ g₂ : ZeroMeanPM 3 ℂ 2) :
       mul_sub]
     exact (f.toPseudomeasure.summable_fourierCoeffDist_mul_sub g₁.toPseudomeasure k).tsum_sub
       (f.toPseudomeasure.summable_fourierCoeffDist_mul_sub g₂.toPseudomeasure k)
+
 /-- Absolute summability of the punctured convolution series for `f, g : ZeroMeanPM 3 ℂ 2`. -/
 theorem summable_norm_fourierCoeffDist_mul_sub_subtype (f g : ZeroMeanPM 3 ℂ 2) (k : Fin 3 → ℤ) :
     Summable fun ℓ : {ℓ : Fin 3 → ℤ // ℓ ≠ 0 ∧ ℓ ≠ k} ↦
       ‖fourierCoeffDist f.toDist ℓ.1‖ * ‖fourierCoeffDist g.toDist (k - ℓ.1)‖ :=
   (f.toPseudomeasure.summable_norm_fourierCoeffDist_mul_sub g.toPseudomeasure k).subtype _
+
 /-- Punctured discrete convolution formula for `fourierCoeffDist (pmTwoProductDist f g) k`. -/
 theorem fourierCoeffDist_pmTwoProductDist_eq_tsum_subtype (f g : ZeroMeanPM 3 ℂ 2)
     (k : Fin 3 → ℤ) :
@@ -877,6 +948,7 @@ def pmTwoProductZeroMean (f g : ZeroMeanPM 3 ℂ 2) : ZeroMeanPM 3 ℂ 1 :=
       have hk_pos : 0 < ‖intVec k‖ := norm_intVec_pos_of_ne_zero hk
       exact (mul_le_mul_of_nonneg_left (norm_fourierCoeffDist_pmTwoProductDist_le f g hk)
         hk_pos.le).trans_eq (by field_simp [hk_pos.ne'])
+
 /-- Norm bound `‖pmTwoProductZeroMean f g‖ ≤ latticeConvThreeConst * ‖f‖ * ‖g‖`. -/
 theorem norm_pmTwoProductZeroMean_le (f g : ZeroMeanPM 3 ℂ 2) :
     ‖pmTwoProductZeroMean f g‖ ≤ latticeConvThreeConst * ‖f‖ * ‖g‖ := by
@@ -887,9 +959,11 @@ theorem norm_pmTwoProductZeroMean_le (f g : ZeroMeanPM 3 ℂ 2) :
 /-- Assembly of $m$ scalar periodic distributions into `PeriodicDist d (CVec m)`. -/
 def periodicVecOfCoords {d m : ℕ} (u : Fin m → PeriodicDist d ℂ) : PeriodicDist d (CVec m) :=
   ∑ i : Fin m, (u i).mapCLM ((ContinuousLinearMap.id ℂ ℂ).smulRight (EuclideanSpace.single i 1))
+
 theorem periodicVecOfCoords_def {d m : ℕ} (u : Fin m → PeriodicDist d ℂ) :
     periodicVecOfCoords u = ∑ i : Fin m,
       (u i).mapCLM ((ContinuousLinearMap.id ℂ ℂ).smulRight (EuclideanSpace.single i 1)) := by rfl
+
 @[simp, grind =] theorem periodicVecOfCoords_apply_ofLp {d m : ℕ} (u : Fin m → PeriodicDist d ℂ)
     (φ : SmoothTwoPiFun d) (i : Fin m) :
     (periodicVecOfCoords u φ).ofLp i = u i φ := by
@@ -898,6 +972,7 @@ theorem periodicVecOfCoords_def {d m : ℕ} (u : Fin m → PeriodicDist d ℂ) :
     Finset.sum_eq_single i (fun r _ hr ↦ ?_) (by simp)]
   · change (u i φ • EuclideanSpace.single i (1 : ℂ)).ofLp i = u i φ; simp
   · change (u r φ • EuclideanSpace.single r (1 : ℂ)).ofLp i = 0; simp [hr.symm]
+
 @[simp, grind =] theorem fourierCoeffDist_periodicVecOfCoords_ofLp {d m : ℕ}
     (u : Fin m → PeriodicDist d ℂ) (k : Fin d → ℤ) (i : Fin m) :
     (fourierCoeffDist (periodicVecOfCoords u) k).ofLp i = fourierCoeffDist (u i) k :=
@@ -909,11 +984,13 @@ def pmTwoTensorDiv (F G : ZeroMeanPM 3 (CVec 3) 2) : PeriodicDist 3 (CVec 3) :=
   periodicVecOfCoords fun m : Fin 3 ↦
     ∑ j : Fin 3,
       periodicPartialDeriv j (pmTwoProductDist (zeroMeanPMCoord m F) (zeroMeanPMCoord j G))
+
 theorem pmTwoTensorDiv_def (F G : ZeroMeanPM 3 (CVec 3) 2) :
     pmTwoTensorDiv F G = periodicVecOfCoords fun m : Fin 3 ↦
       ∑ j : Fin 3,
         periodicPartialDeriv j (pmTwoProductDist (zeroMeanPMCoord m F) (zeroMeanPMCoord j G)) := by
   rfl
+
 @[simp] theorem fourierCoeffDist_pmTwoTensorDiv_ofLp (F G : ZeroMeanPM 3 (CVec 3) 2)
     (k : Fin 3 → ℤ) (m : Fin 3) :
     (fourierCoeffDist (pmTwoTensorDiv F G) k).ofLp m =
@@ -929,20 +1006,25 @@ theorem pmTwoTensorDiv_def (F G : ZeroMeanPM 3 (CVec 3) 2) :
 `ZeroMeanPM 3 (CVec 3) 2`, constructed genuinely as `periodicLerayProj (pmTwoTensorDiv F G)`. -/
 def pmTwoConvectiveLeray (F G : ZeroMeanPM 3 (CVec 3) 2) : PeriodicDist 3 (CVec 3) :=
   periodicLerayProj (pmTwoTensorDiv F G)
+
 theorem pmTwoConvectiveLeray_def (F G : ZeroMeanPM 3 (CVec 3) 2) :
     pmTwoConvectiveLeray F G = periodicLerayProj (pmTwoTensorDiv F G) := by rfl
+
 @[simp] theorem fourierCoeffDist_pmTwoConvectiveLeray_zero (F G : ZeroMeanPM 3 (CVec 3) 2) :
     fourierCoeffDist (pmTwoConvectiveLeray F G) 0 = 0 := by simp [pmTwoConvectiveLeray_def]
+
 @[simp] theorem pmTwoConvectiveLeray_zero_left (G : ZeroMeanPM 3 (CVec 3) 2) :
     pmTwoConvectiveLeray 0 G = 0 :=
   PeriodicDist.ext_fourierCoeff fun k ↦ by
     rw [pmTwoConvectiveLeray_def, fourierCoeffDist_periodicLerayProj, fourierCoeffDist_zero]
     convert map_zero (periodicLeraySymbol k); ext m; simp
+
 @[simp] theorem pmTwoConvectiveLeray_zero_right (F : ZeroMeanPM 3 (CVec 3) 2) :
     pmTwoConvectiveLeray F 0 = 0 :=
   PeriodicDist.ext_fourierCoeff fun k ↦ by
     rw [pmTwoConvectiveLeray_def, fourierCoeffDist_periodicLerayProj, fourierCoeffDist_zero]
     convert map_zero (periodicLeraySymbol k); ext m; simp
+
 theorem pmTwoConvectiveLeray_add_left (F₁ F₂ G : ZeroMeanPM 3 (CVec 3) 2) :
     pmTwoConvectiveLeray (F₁ + F₂) G =
       pmTwoConvectiveLeray F₁ G + pmTwoConvectiveLeray F₂ G :=
@@ -951,6 +1033,7 @@ theorem pmTwoConvectiveLeray_add_left (F₁ F₂ G : ZeroMeanPM 3 (CVec 3) 2) :
       ← map_add]; congr 1; ext m
     simp only [PiLp.add_apply, fourierCoeffDist_pmTwoTensorDiv_ofLp, zeroMeanPMCoord_add,
       pmTwoProductDist_add_left, fourierCoeffDist_add, mul_add, Finset.sum_add_distrib]
+
 theorem pmTwoConvectiveLeray_add_right (F G₁ G₂ : ZeroMeanPM 3 (CVec 3) 2) :
     pmTwoConvectiveLeray F (G₁ + G₂) =
       pmTwoConvectiveLeray F G₁ + pmTwoConvectiveLeray F G₂ :=
@@ -959,6 +1042,7 @@ theorem pmTwoConvectiveLeray_add_right (F G₁ G₂ : ZeroMeanPM 3 (CVec 3) 2) :
       ← map_add]; congr 1; ext m
     simp only [PiLp.add_apply, fourierCoeffDist_pmTwoTensorDiv_ofLp, zeroMeanPMCoord_add,
       pmTwoProductDist_add_right, fourierCoeffDist_add, mul_add, Finset.sum_add_distrib]
+
 theorem pmTwoConvectiveLeray_sub_left (F₁ F₂ G : ZeroMeanPM 3 (CVec 3) 2) :
     pmTwoConvectiveLeray (F₁ - F₂) G =
       pmTwoConvectiveLeray F₁ G - pmTwoConvectiveLeray F₂ G :=
@@ -967,6 +1051,7 @@ theorem pmTwoConvectiveLeray_sub_left (F₁ F₂ G : ZeroMeanPM 3 (CVec 3) 2) :
       ← map_sub]; congr 1; ext m
     simp only [PiLp.sub_apply, fourierCoeffDist_pmTwoTensorDiv_ofLp, zeroMeanPMCoord_sub,
       pmTwoProductDist_sub_left, fourierCoeffDist_sub, mul_sub, Finset.sum_sub_distrib]
+
 theorem pmTwoConvectiveLeray_sub_right (F G₁ G₂ : ZeroMeanPM 3 (CVec 3) 2) :
     pmTwoConvectiveLeray F (G₁ - G₂) =
       pmTwoConvectiveLeray F G₁ - pmTwoConvectiveLeray F G₂ :=

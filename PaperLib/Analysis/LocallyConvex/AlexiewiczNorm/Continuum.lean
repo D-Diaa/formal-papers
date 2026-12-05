@@ -77,22 +77,30 @@ private lemma sum_filter_le_eq_of_subset {α M : Type*} [LinearOrder α] [AddCom
 noncomputable def seqToSpikeTrain (u : ℕ →₀ ℝ) : ℝ →₀ ℝ := u.mapDomain Nat.cast
 
 theorem seqToSpikeTrain_def (u : ℕ →₀ ℝ) : seqToSpikeTrain u = u.mapDomain Nat.cast := by rfl
+
 @[simp] theorem seqToSpikeTrain_zero : seqToSpikeTrain 0 = 0 := by simp [seqToSpikeTrain_def]
+
 @[simp] theorem seqToSpikeTrain_single (k : ℕ) (a : ℝ) :
     seqToSpikeTrain (Finsupp.single k a) = Finsupp.single (k : ℝ) a := by simp [seqToSpikeTrain_def]
+
 theorem seqToSpikeTrain_add (u₁ u₂ : ℕ →₀ ℝ) :
     seqToSpikeTrain (u₁ + u₂) = seqToSpikeTrain u₁ + seqToSpikeTrain u₂ := by
   simp [seqToSpikeTrain_def, Finsupp.mapDomain_add]
+
 theorem seqToSpikeTrain_smul (c : ℝ) (u : ℕ →₀ ℝ) :
     seqToSpikeTrain (c • u) = c • seqToSpikeTrain u := by exact Finsupp.mapDomain_smul c u
+
 theorem seqToSpikeTrain_neg (u : ℕ →₀ ℝ) : seqToSpikeTrain (-u) = -seqToSpikeTrain u := by
   rw [← neg_one_smul ℝ u, seqToSpikeTrain_smul, neg_one_smul]
+
 theorem seqToSpikeTrain_sub (u₁ u₂ : ℕ →₀ ℝ) :
     seqToSpikeTrain (u₁ - u₂) = seqToSpikeTrain u₁ - seqToSpikeTrain u₂ := by
   rw [sub_eq_add_neg, seqToSpikeTrain_add, seqToSpikeTrain_neg, sub_eq_add_neg]
+
 @[simp] theorem seqToSpikeTrain_apply_natCast (u : ℕ →₀ ℝ) (n : ℕ) :
     seqToSpikeTrain u (n : ℝ) = u n := by
   exact Finsupp.mapDomain_apply_of_injective Nat.cast_injective u n
+
 theorem seqToSpikeTrain_support (u : ℕ →₀ ℝ) :
     (seqToSpikeTrain u).support = u.support.image Nat.cast := by
   exact Finsupp.mapDomain_support_of_injective Nat.cast_injective u
@@ -103,12 +111,15 @@ noncomputable def dampedSeqPartialSum (β : ℝ) (u : ℕ →₀ ℝ) (n : ℕ) 
 
 theorem dampedSeqPartialSum_def (β : ℝ) (u : ℕ →₀ ℝ) (n : ℕ) :
     dampedSeqPartialSum β u n = ∑ k ∈ u.support.filter (· ≤ n), u k * β ^ (n - k) := by rfl
+
 @[simp, grind =] theorem dampedSeqPartialSum_zero (β : ℝ) (n : ℕ) :
     dampedSeqPartialSum β 0 n = 0 := by simp [dampedSeqPartialSum_def]
+
 theorem dampedSeqPartialSum_eq_sum_finset (β : ℝ) {u : ℕ →₀ ℝ} {S : Finset ℕ}
     (hS : u.support ⊆ S) (n : ℕ) :
     dampedSeqPartialSum β u n = ∑ k ∈ S.filter (· ≤ n), u k * β ^ (n - k) := by
   exact sum_filter_le_eq_of_subset u hS n (fun k a ↦ a * β ^ (n - k)) (fun _ ↦ zero_mul _)
+
 theorem dampedSeqPartialSum_add (β : ℝ) (u₁ u₂ : ℕ →₀ ℝ) (n : ℕ) :
     dampedSeqPartialSum β (u₁ + u₂) n =
       dampedSeqPartialSum β u₁ n + dampedSeqPartialSum β u₂ n := by
@@ -116,20 +127,24 @@ theorem dampedSeqPartialSum_add (β : ℝ) (u₁ u₂ : ℕ →₀ ℝ) (n : ℕ
     dampedSeqPartialSum_eq_sum_finset β Finset.subset_union_left,
     dampedSeqPartialSum_eq_sum_finset β Finset.subset_union_right, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [Finsupp.add_apply, add_mul]
+
 theorem dampedSeqPartialSum_neg (β : ℝ) (u : ℕ →₀ ℝ) (n : ℕ) :
     dampedSeqPartialSum β (-u) n = -dampedSeqPartialSum β u n := by
   rw [dampedSeqPartialSum_eq_sum_finset β (Finsupp.support_neg _).subset, dampedSeqPartialSum_def,
     ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [Finsupp.neg_apply, neg_mul]
+
 theorem dampedSeqPartialSum_sub (β : ℝ) (u₁ u₂ : ℕ →₀ ℝ) (n : ℕ) :
     dampedSeqPartialSum β (u₁ - u₂) n =
       dampedSeqPartialSum β u₁ n - dampedSeqPartialSum β u₂ n := by
   rw [sub_eq_add_neg, dampedSeqPartialSum_add, dampedSeqPartialSum_neg, sub_eq_add_neg]
+
 theorem dampedSeqPartialSum_smul (β c : ℝ) (u : ℕ →₀ ℝ) (n : ℕ) :
     dampedSeqPartialSum β (c • u) n = c * dampedSeqPartialSum β u n := by
   rw [dampedSeqPartialSum_eq_sum_finset β Finsupp.support_smul, dampedSeqPartialSum_def,
     Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [Finsupp.smul_apply, smul_eq_mul, mul_assoc]
+
 @[simp, grind =] theorem dampedSeqPartialSum_single (β : ℝ) (k : ℕ) (a : ℝ) (n : ℕ) :
     dampedSeqPartialSum β (Finsupp.single k a) n = if k ≤ n then a * β ^ (n - k) else 0 := by
   rw [dampedSeqPartialSum_eq_sum_finset β Finsupp.support_single_subset]
@@ -198,8 +213,10 @@ noncomputable def alexiewiczSeqNorm (β : ℝ) (u : ℕ →₀ ℝ) : ℝ :=
 theorem alexiewiczSeqNorm_def (β : ℝ) (u : ℕ →₀ ℝ) :
     alexiewiczSeqNorm β u = if h : u.support.Nonempty then
       (u.support.image fun n ↦ |dampedSeqPartialSum β u n|).max' (h.image _) else 0 := by rfl
+
 @[simp, grind =] theorem alexiewiczSeqNorm_zero (β : ℝ) : alexiewiczSeqNorm β 0 = 0 := by
   simp [alexiewiczSeqNorm_def]
+
 @[simp, grind =] theorem alexiewiczSeqNorm_single (β : ℝ) (k : ℕ) (a : ℝ) :
     alexiewiczSeqNorm β (Finsupp.single k a) = |a| := by
   by_cases ha : a = 0
@@ -208,6 +225,7 @@ theorem alexiewiczSeqNorm_def (β : ℝ) (u : ℕ →₀ ℝ) :
     rw [alexiewiczSeqNorm_def]; split_ifs with hne
     · simp [hsupp]
     · exact False.elim (hne ⟨k, hsupp ▸ Finset.mem_singleton_self k⟩)
+
 theorem alexiewiczSeqNorm_nonneg (β : ℝ) (u : ℕ →₀ ℝ) : 0 ≤ alexiewiczSeqNorm β u := by
   rw [alexiewiczSeqNorm_def]; split_ifs with h
   · obtain ⟨n, hn⟩ := h
@@ -334,13 +352,16 @@ noncomputable def dampedIntegral (α : ℝ≥0∞) (f : ℝ → ℝ) (t : ℝ) :
 
 theorem dampedIntegral_def (α : ℝ≥0∞) (f : ℝ → ℝ) (t : ℝ) :
     dampedIntegral α f t = ∫ s in (0 : ℝ)..t, dampedKernel α (t - s) * f s := by rfl
+
 @[simp] theorem dampedIntegral_zero (α : ℝ≥0∞) (t : ℝ) : dampedIntegral α 0 t = 0 := by
   simp [dampedIntegral_def]
+
 @[simp] theorem dampedIntegral_top_param (f : ℝ → ℝ) (t : ℝ) : dampedIntegral ⊤ f t = 0 := by
   rw [dampedIntegral_def]; refine intervalIntegral.integral_zero_ae ?_
   have hne : ∀ᵐ s ∂volume, s ≠ t := by rw [ae_iff]; simp
   filter_upwards [hne] with s hst _
   rw [dampedKernel_top, ite_eq_right (sub_ne_zero.mpr hst.symm), zero_mul]
+
 theorem dampedIntegral_zero_param (f : ℝ → ℝ) (t : ℝ) :
     dampedIntegral 0 f t = ∫ s in (0 : ℝ)..t, f s := by simp [dampedIntegral_def]
 
@@ -362,13 +383,16 @@ theorem dampedIntegral_add (α : ℝ≥0∞) {f₁ f₂ : ℝ → ℝ} {t : ℝ}
   simp_rw [dampedIntegral_def, Pi.add_apply, mul_add]
   exact intervalIntegral.integral_add
     (intervalIntegrable_dampedKernel_mul α t hf₁) (intervalIntegrable_dampedKernel_mul α t hf₂)
+
 theorem dampedIntegral_neg (α : ℝ≥0∞) (f : ℝ → ℝ) (t : ℝ) :
     dampedIntegral α (-f) t = -dampedIntegral α f t := by
   simp_rw [dampedIntegral_def, Pi.neg_apply, mul_neg, intervalIntegral.integral_neg]
+
 theorem dampedIntegral_sub (α : ℝ≥0∞) {f₁ f₂ : ℝ → ℝ} {t : ℝ}
     (hf₁ : IntervalIntegrable f₁ volume 0 t) (hf₂ : IntervalIntegrable f₂ volume 0 t) :
     dampedIntegral α (f₁ - f₂) t = dampedIntegral α f₁ t - dampedIntegral α f₂ t := by
   rw [sub_eq_add_neg, dampedIntegral_add α hf₁ hf₂.neg, dampedIntegral_neg, sub_eq_add_neg]
+
 theorem dampedIntegral_smul (α : ℝ≥0∞) (c : ℝ) (f : ℝ → ℝ) (t : ℝ) :
     dampedIntegral α (c • f) t = c * dampedIntegral α f t := by
   simp_rw [dampedIntegral_def, Pi.smul_apply, smul_eq_mul, mul_left_comm,
@@ -464,13 +488,17 @@ noncomputable def integralAlexiewiczNorm (α : ℝ≥0∞) (f : ℝ → ℝ) : �
 theorem integralAlexiewiczDiscrepancy_def (α : ℝ≥0∞) (η : ℝ →₀ ℝ) (f : ℝ → ℝ) :
     integralAlexiewiczDiscrepancy α η f =
       ⨆ t : Set.Ici (0 : ℝ), |dampedPartialSum α η t - dampedIntegral α f t| := by rfl
+
 theorem integralAlexiewiczNorm_def (α : ℝ≥0∞) (f : ℝ → ℝ) :
     integralAlexiewiczNorm α f = integralAlexiewiczDiscrepancy α 0 f := by rfl
+
 theorem integralAlexiewiczNorm_eq_iSup (α : ℝ≥0∞) (f : ℝ → ℝ) :
     integralAlexiewiczNorm α f = ⨆ t : Set.Ici (0 : ℝ), |dampedIntegral α f t| := by
   simp [integralAlexiewiczNorm_def, integralAlexiewiczDiscrepancy_def]
+
 theorem integralAlexiewiczDiscrepancy_nonneg (α : ℝ≥0∞) (η : ℝ →₀ ℝ) (f : ℝ → ℝ) :
     0 ≤ integralAlexiewiczDiscrepancy α η f := by exact Real.iSup_nonneg fun _ ↦ abs_nonneg _
+
 theorem integralAlexiewiczNorm_nonneg (α : ℝ≥0∞) (f : ℝ → ℝ) :
     0 ≤ integralAlexiewiczNorm α f := by exact integralAlexiewiczDiscrepancy_nonneg α 0 f
 
@@ -536,9 +564,11 @@ theorem integralAlexiewiczNorm_eq_max_Icc (α : ℝ≥0∞) {f : ℝ → ℝ} {T
 
 @[simp] theorem integralAlexiewiczNorm_zero (α : ℝ≥0∞) : integralAlexiewiczNorm α 0 = 0 := by
   simp [integralAlexiewiczNorm_eq_iSup]
+
 @[simp] theorem integralAlexiewiczNorm_neg (α : ℝ≥0∞) (f : ℝ → ℝ) :
     integralAlexiewiczNorm α (-f) = integralAlexiewiczNorm α f := by
   simp [integralAlexiewiczNorm_eq_iSup, dampedIntegral_neg]
+
 theorem integralAlexiewiczNorm_smul (α : ℝ≥0∞) (c : ℝ) (f : ℝ → ℝ) :
     integralAlexiewiczNorm α (c • f) = |c| * integralAlexiewiczNorm α f := by
   by_cases hc : c = 0

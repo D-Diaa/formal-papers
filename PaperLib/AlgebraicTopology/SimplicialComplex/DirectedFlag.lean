@@ -111,19 +111,25 @@ abbrev Simplex (X : OrderedSimplicialComplex V) (n : ℕ) : Type u :=
 /-- Two `n`-simplices coincide iff their underlying vertex maps agree. -/
 @[ext] theorem Simplex.ext {X : OrderedSimplicialComplex V} {n : ℕ} {σ τ : X.Simplex n}
     (h : σ.1 = τ.1) : σ = τ := Subtype.ext h
+
 /-- The underlying vertex tuple of a simplex is injective. -/
 theorem Simplex.injective {X : OrderedSimplicialComplex V} {n : ℕ} (σ : X.Simplex n) :
     Function.Injective σ.1 := X.injective' σ.2
+
 /-- Restricting an `n`-simplex along `f : Fin (m + 1) ↪o Fin (n + 1)` yields an `m`-simplex. -/
 @[expose] def Simplex.restrict {X : OrderedSimplicialComplex V} {m n : ℕ} (σ : X.Simplex n)
     (f : Fin (m + 1) ↪o Fin (n + 1)) : X.Simplex m := ⟨σ.1 ∘ f, X.downClosed' f σ.2⟩
+
 @[simp] theorem Simplex.restrict_val {X : OrderedSimplicialComplex V} {m n : ℕ} (σ : X.Simplex n)
     (f : Fin (m + 1) ↪o Fin (n + 1)) : (σ.restrict f).1 = σ.1 ∘ f := rfl
+
 /-- The `j`-th codimension-one face of an `(n + 1)`-simplex, deleting index `j`. -/
 @[expose] def Simplex.face {X : OrderedSimplicialComplex V} {n : ℕ} (σ : X.Simplex (n + 1))
     (j : Fin (n + 2)) : X.Simplex n := σ.restrict (Fin.succAboveOrderEmb j)
+
 @[simp] theorem Simplex.face_val {X : OrderedSimplicialComplex V} {n : ℕ} (σ : X.Simplex (n + 1))
     (j : Fin (n + 2)) : (σ.face j).1 = σ.1 ∘ j.succAbove := rfl
+
 /-- Simplicial face identity `∂_i ∂_{j+1} = ∂_j ∂_i` for `i ≤ j`. -/
 theorem Simplex.face_face {X : OrderedSimplicialComplex V} {n : ℕ} (σ : X.Simplex (n + 2))
     {i j : Fin (n + 2)} (hij : i ≤ j) :
@@ -142,18 +148,22 @@ theorem isEmpty_simplex_of_card_lt (X : OrderedSimplicialComplex V) [Finite V] {
 /-- Number of `n`-simplices of `X` (`0` if infinite). -/
 @[expose] noncomputable def simplexCount (X : OrderedSimplicialComplex V) (n : ℕ) : ℕ :=
   Nat.card (X.Simplex n)
+
 /-- Definitional formula for `OrderedSimplicialComplex.simplexCount`. -/
 theorem simplexCount_def (X : OrderedSimplicialComplex V) (n : ℕ) :
     X.simplexCount n = Nat.card (X.Simplex n) := rfl
+
 @[simp] theorem simplexCount_eq_zero_of_isEmpty (X : OrderedSimplicialComplex V) {n : ℕ}
     [IsEmpty (X.Simplex n)] : X.simplexCount n = 0 := Nat.card_of_isEmpty
 
 /-- Combinatorial Euler characteristic `χ(X) = ∑ᶠ n, (-1)^n |X_n|`. -/
 @[expose] noncomputable def eulerChar (X : OrderedSimplicialComplex V) : ℤ :=
   ∑ᶠ n : ℕ, (-1 : ℤ) ^ n * (X.simplexCount n : ℤ)
+
 /-- Definitional formula for `OrderedSimplicialComplex.eulerChar`. -/
 theorem eulerChar_def (X : OrderedSimplicialComplex V) :
     X.eulerChar = ∑ᶠ n : ℕ, (-1 : ℤ) ^ n * (X.simplexCount n : ℤ) := rfl
+
 /-- On finite `V` with `Nat.card V ≤ d`, `X.eulerChar` equals the finite alternating sum `< d`. -/
 theorem eulerChar_eq_sum_simplexCount (X : OrderedSimplicialComplex V) [Finite V] {d : ℕ}
     (hd : Nat.card V ≤ d) :
@@ -171,24 +181,31 @@ structure Hom (X : OrderedSimplicialComplex U) (Y : OrderedSimplicialComplex V) 
   toFun : U → V
   /-- Preserves simplices. -/
   map_mem' : ∀ {n : ℕ} {σ : Fin (n + 1) → U}, σ ∈ X.simplices n → toFun ∘ σ ∈ Y.simplices n
+
 /-- Morphisms of ordered simplicial complexes coerce to their underlying vertex maps. -/
 instance instFunLikeHom {X : OrderedSimplicialComplex U} {Y : OrderedSimplicialComplex V} :
     FunLike (Hom X Y) U V where
   coe := Hom.toFun
   coe_injective φ ψ h := by cases φ; cases ψ; congr!
+
 /-- Action of a simplicial morphism on an `n`-simplex. -/
 @[expose] def Hom.mapSimplex {X : OrderedSimplicialComplex U} {Y : OrderedSimplicialComplex V}
     (φ : X.Hom Y) {n : ℕ} (σ : X.Simplex n) : Y.Simplex n := ⟨φ ∘ σ.1, φ.map_mem' σ.2⟩
+
 @[simp] theorem Hom.mapSimplex_val {X : OrderedSimplicialComplex U} {Y : OrderedSimplicialComplex V}
     (φ : X.Hom Y) {n : ℕ} (σ : X.Simplex n) : (φ.mapSimplex σ).1 = φ ∘ σ.1 := rfl
+
 /-- Identity simplicial morphism. -/
 @[expose] def Hom.id (X : OrderedSimplicialComplex V) : X.Hom X where
   toFun := _root_.id; map_mem' h := h
+
 @[simp] theorem Hom.id_apply (X : OrderedSimplicialComplex V) (v : V) : Hom.id X v = v := rfl
+
 /-- Composition of simplicial morphisms. -/
 @[expose] def Hom.comp {X : OrderedSimplicialComplex U} {Y : OrderedSimplicialComplex V}
     {Z : OrderedSimplicialComplex W} (ψ : Y.Hom Z) (φ : X.Hom Y) : X.Hom Z where
   toFun := ψ ∘ φ; map_mem' h := ψ.map_mem' (φ.map_mem' h)
+
 @[simp] theorem Hom.comp_apply {X : OrderedSimplicialComplex U} {Y : OrderedSimplicialComplex V}
     {Z : OrderedSimplicialComplex W} (ψ : Y.Hom Z) (φ : X.Hom Y) (u : U) :
     (ψ.comp φ) u = ψ (φ u) := rfl
@@ -199,25 +216,30 @@ structure Iso (X : OrderedSimplicialComplex U) (Y : OrderedSimplicialComplex V) 
   toEquiv : U ≃ V
   /-- Simplices correspond bijectively under `toEquiv`. -/
   map_mem_iff' : ∀ {n : ℕ} {σ : Fin (n + 1) → U}, toEquiv ∘ σ ∈ Y.simplices n ↔ σ ∈ X.simplices n
+
 /-- Forward morphism of an isomorphism. -/
 @[expose] def Iso.toHom {X : OrderedSimplicialComplex U} {Y : OrderedSimplicialComplex V}
     (φ : X.Iso Y) : X.Hom Y where
   toFun := φ.toEquiv; map_mem' h := φ.map_mem_iff'.mpr h
+
 /-- Inverse morphism of an isomorphism. -/
 @[expose] def Iso.symmHom {X : OrderedSimplicialComplex U} {Y : OrderedSimplicialComplex V}
     (φ : X.Iso Y) : Y.Hom X where
   toFun := φ.toEquiv.symm
   map_mem' {n τ} hτ := by rw [← φ.map_mem_iff']; simpa [Function.comp_def] using hτ
+
 /-- Bijection on `n`-simplices induced by an isomorphism `φ : X.Iso Y`. -/
 @[expose] def Iso.simplexEquiv {X : OrderedSimplicialComplex U} {Y : OrderedSimplicialComplex V}
     (φ : X.Iso Y) (n : ℕ) : X.Simplex n ≃ Y.Simplex n where
   toFun := φ.toHom.mapSimplex; invFun := φ.symmHom.mapSimplex
   left_inv σ := by ext i; exact φ.toEquiv.symm_apply_apply (σ.1 i)
   right_inv τ := by ext i; exact φ.toEquiv.apply_symm_apply (τ.1 i)
+
 /-- Isomorphic ordered simplicial complexes have equal simplex counts in every degree. -/
 theorem Iso.simplexCount_eq {X : OrderedSimplicialComplex U} {Y : OrderedSimplicialComplex V}
     (φ : X.Iso Y) (n : ℕ) : X.simplexCount n = Y.simplexCount n :=
   Nat.card_congr (φ.simplexEquiv n)
+
 /-- Isomorphic ordered simplicial complexes have equal Euler characteristic. -/
 theorem Iso.eulerChar_eq {X : OrderedSimplicialComplex U} {Y : OrderedSimplicialComplex V}
     (φ : X.Iso Y) : X.eulerChar = Y.eulerChar := by

@@ -53,8 +53,10 @@ section ExpWeightCalculus
 
 /-- Exponentially decaying spatial weight $q \mapsto e^{-2\nu |q|}$ on $\mathbb{R}$. -/
 def expWeight (ν q : ℝ) : ℝ := Real.exp (-2 * ν * |q|)
+
 /-- Definitional function formula for `expWeight`. -/
 lemma expWeight_def (ν : ℝ) : expWeight ν = fun q ↦ Real.exp (-2 * ν * |q|) := rfl
+
 /-- Pointwise evaluation of `expWeight`. -/
 @[simp, grind =] lemma expWeight_apply (ν q : ℝ) : expWeight ν q = Real.exp (-2 * ν * |q|) := rfl
 
@@ -796,10 +798,12 @@ section CriticalModeAndSpectralGap
 satisfying $\psi_s(0) = 0$, $\psi_s(1) = 1$, and $\psi_s'(p) = H_p(p; s)^3 / I(s)$. -/
 def criticalMode (Ω : ℝ → ℝ) (s p : ℝ) : ℝ :=
   (laminarDispersionIntegral Ω s)⁻¹ * ∫ τ in (0 : ℝ)..p, (laminarDerivProfile Ω s τ) ^ 3
+
 /-- Definitional function formula for `criticalMode`. -/
 lemma criticalMode_def (Ω : ℝ → ℝ) (s : ℝ) :
     criticalMode Ω s = fun p ↦
       (laminarDispersionIntegral Ω s)⁻¹ * ∫ τ in (0 : ℝ)..p, (laminarDerivProfile Ω s τ) ^ 3 := rfl
+
 /-- Pointwise evaluation of `criticalMode`. -/
 @[simp, grind =] lemma criticalMode_apply (Ω : ℝ → ℝ) (s p : ℝ) :
     criticalMode Ω s p =
@@ -809,10 +813,12 @@ lemma criticalMode_def (Ω : ℝ → ℝ) (s : ℝ) :
 vertical mode. -/
 def criticalModeNorm (Ω : ℝ → ℝ) (s : ℝ) : ℝ :=
   ∫ p in (0 : ℝ)..1, (criticalMode Ω s p) ^ 2 / laminarDerivProfile Ω s p
+
 /-- Definitional function formula for `criticalModeNorm`. -/
 lemma criticalModeNorm_def (Ω : ℝ → ℝ) :
     criticalModeNorm Ω = fun s ↦
       ∫ p in (0 : ℝ)..1, (criticalMode Ω s p) ^ 2 / laminarDerivProfile Ω s p := rfl
+
 /-- Pointwise evaluation of `criticalModeNorm`. -/
 @[simp, grind =] lemma criticalModeNorm_apply (Ω : ℝ → ℝ) (s : ℝ) :
     criticalModeNorm Ω s =
@@ -822,11 +828,13 @@ lemma criticalModeNorm_def (Ω : ℝ → ℝ) :
 reduced Hamiltonian. -/
 def criticalCubicCoeff (Ω : ℝ → ℝ) (s : ℝ) : ℝ :=
   (laminarDispersionIntegral Ω s)⁻¹ ^ 3 * ∫ p in (0 : ℝ)..1, (laminarDerivProfile Ω s p) ^ 5
+
 /-- Definitional function formula for `criticalCubicCoeff`. -/
 lemma criticalCubicCoeff_def (Ω : ℝ → ℝ) :
     criticalCubicCoeff Ω = fun s ↦
       (laminarDispersionIntegral Ω s)⁻¹ ^ 3 *
         ∫ p in (0 : ℝ)..1, (laminarDerivProfile Ω s p) ^ 5 := rfl
+
 /-- Pointwise evaluation of `criticalCubicCoeff`. -/
 @[simp, grind =] lemma criticalCubicCoeff_apply (Ω : ℝ → ℝ) (s : ℝ) :
     criticalCubicCoeff Ω s =
@@ -835,9 +843,11 @@ lemma criticalCubicCoeff_def (Ω : ℝ → ℝ) :
 
 /-- Supercritical dispersion excess $\mu(s) = I(s)^{-1} - 1$. -/
 def criticalExcess (Ω : ℝ → ℝ) (s : ℝ) : ℝ := (laminarDispersionIntegral Ω s)⁻¹ - 1
+
 /-- Definitional function formula for `criticalExcess`. -/
 lemma criticalExcess_def (Ω : ℝ → ℝ) :
     criticalExcess Ω = fun s ↦ (laminarDispersionIntegral Ω s)⁻¹ - 1 := rfl
+
 /-- Pointwise evaluation of `criticalExcess`. -/
 @[simp, grind =] lemma criticalExcess_apply (Ω : ℝ → ℝ) (s : ℝ) :
     criticalExcess Ω s = (laminarDispersionIntegral Ω s)⁻¹ - 1 := rfl

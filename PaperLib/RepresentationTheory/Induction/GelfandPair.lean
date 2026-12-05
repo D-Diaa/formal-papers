@@ -65,6 +65,7 @@ private theorem finrank_invariants_dual_tprod_aux {k : Type u} {G : Type v} [Fie
       (Representation.tprod (Representation.dual X.ρ) Y.ρ)) = Module.finrank k (X ⟶ Y) :=
   ((Representation.Equiv.dualTensorHom X.ρ Y.ρ).invariantsLinearEquiv.trans
     (Representation.linHom.invariantsEquivFDRepHom X Y)).finrank_eq
+
 private theorem finrank_hom_symm_of_invertible {k : Type u} {G : Type v} [Field k] [Group G]
     [Invertible (Nat.card G : k)] (X Y : FDRep k G) :
     Module.finrank k (X ⟶ Y) = Module.finrank k (Y ⟶ X) := by
@@ -72,12 +73,14 @@ private theorem finrank_hom_symm_of_invertible {k : Type u} {G : Type v} [Field 
     (Representation.Equiv.invariantsLinearEquiv (V := TensorProduct k (Module.Dual k Y) X)
       (Representation.dualTprodEquivDualDualTprod X.ρ Y.ρ)).finrank_eq,
     TauCeti.Representation.finrank_invariants_dual (V := TensorProduct k (Module.Dual k X) Y)]
+
 private theorem finrank_hom_trivial_eq_finrank_invariants {k : Type u} {G : Type v} [Field k]
     [Group G] (B : FDRep k G) :
     Module.finrank k (FDRep.of (Representation.trivial k G k) ⟶ B) =
       Module.finrank k (Representation.invariants B.ρ) :=
   ((FDRep.forget₂HomLinearEquiv _ B).symm.trans
     (Rep.trivialHomEquivInvariants ((forget₂ (FDRep k G) (Rep k G)).obj B))).finrank_eq
+
 private noncomputable def homBiprodLinearEquiv {k : Type u} {G : Type v} [Field k] [Group G]
     (V X Y : FDRep k G) : (V ⟶ X ⊞ Y) ≃ₗ[k] (V ⟶ X) × (V ⟶ Y) where
   toFun f := (f ≫ biprod.fst, f ≫ biprod.snd)
@@ -86,6 +89,7 @@ private noncomputable def homBiprodLinearEquiv {k : Type u} {G : Type v} [Field 
   map_smul' _ _ := by ext <;> simp
   left_inv f := by apply biprod.hom_ext <;> simp
   right_inv p := by ext <;> simp
+
 private theorem exists_simple_liesOver {k : Type u} {N : Type v} {H : Type w} [Field k]
     [Group N] [Group H] (U : FDRep k H) [Nontrivial U] (φ : N →* H) :
     ∃ V : FDRep k N, Simple V ∧ U.LiesOver φ V := by
@@ -126,6 +130,7 @@ private theorem exists_simple_liesOver {k : Type u} {N : Type v} {H : Type w} [F
   exact ⟨FDRep.of σ.toRepresentation,
     (FDRep.simple_iff_isIrreducible _).mpr (by rw [FDRep.of_ρ']; exact hσ_irr),
     FDRep.liesOver_of_ne_bot U φ hσ_ne⟩
+
 private theorem exists_iso_ofLinearCharacter_of_isMulCommutative {k : Type u} {G : Type v}
     [Field k] [IsAlgClosed k] [Group G] [IsMulCommutative G] (W : FDRep k G) [Simple W] :
     ∃ χ : G →* kˣ, Nonempty (W ≅ FDRep.ofLinearCharacter χ) := by
@@ -144,6 +149,7 @@ private theorem exists_iso_ofLinearCharacter_of_isMulCommutative {k : Type u} {G
   exact ⟨e.toLinearEquiv.toFDRepIso fun g x ↦ by
     rw [FDRep.of_ρ']
     exact Representation.IntertwiningMap.isIntertwining _ _ e.toIntertwiningMap g x⟩
+
 private theorem simple_actionRes_iff_of_surjective {k : Type u} {G : Type v} {H : Type w}
     [Field k] [Group G] [Group H] {φ : H →* G} (hφ : Function.Surjective φ) (V : FDRep k G) :
     Simple ((Action.res (FGModuleCat k) φ).obj V) ↔ Simple V := by
@@ -168,19 +174,24 @@ object `V : FDRep k G` satisfies `Module.finrank k (V ⟶ W) ≤ 1`. -/
 @[expose]
 def IsMultiplicityFree (W : FDRep k G) : Prop :=
   ∀ (V : FDRep k G) [Simple V], Module.finrank k (V ⟶ W) ≤ 1
+
 theorem isMultiplicityFree_def (W : FDRep k G) :
     W.IsMultiplicityFree = ∀ (V : FDRep k G) [Simple V], Module.finrank k (V ⟶ W) ≤ 1 := rfl
+
 @[simp, grind =]
 theorem isMultiplicityFree_iff (W : FDRep k G) :
     W.IsMultiplicityFree ↔ ∀ (V : FDRep k G) [Simple V], Module.finrank k (V ⟶ W) ≤ 1 := Iff.rfl
+
 /-- `FDRep.IsMultiplicityFree` transfers across isomorphisms in `FDRep k G`. -/
 theorem IsMultiplicityFree.of_iso {W W' : FDRep k G} (h : W.IsMultiplicityFree) (e : W ≅ W') :
     W'.IsMultiplicityFree := fun V _ ↦ by
   rw [← (Linear.homCongr k (Iso.refl V) e).finrank_eq]; exact h V
+
 /-- Isomorphic objects of `FDRep k G` have the same multiplicity-freeness. -/
 theorem isMultiplicityFree_congr {W W' : FDRep k G} (e : W ≅ W') :
     W.IsMultiplicityFree ↔ W'.IsMultiplicityFree :=
   ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- Over any field `k`, every `W : FDRep k G` with `Module.finrank k W ≤ 1` is multiplicity-free. -/
 theorem isMultiplicityFree_of_finrank_le_one {W : FDRep k G} (hW : Module.finrank k W ≤ 1) :
     W.IsMultiplicityFree := fun V _ ↦ by
@@ -195,10 +206,12 @@ theorem isMultiplicityFree_of_finrank_le_one {W : FDRep k G} (hW : Module.finran
     exact hv₀ (((hV.injective_or_eq_zero fRep.hom).resolve_right hfRep_ne)
       (hf0.trans (map_zero fRep.hom).symm))
   exact (LinearMap.finrank_le_finrank_of_injective hev_inj).trans hW
+
 /-- Over an algebraically closed field `k`, every simple `W : FDRep k G` is multiplicity-free. -/
 theorem isMultiplicityFree_of_simple [IsAlgClosed k] (W : FDRep k G) [Simple W] :
     W.IsMultiplicityFree := fun V _ ↦ by
   classical rw [FDRep.finrank_hom_simple_simple V W]; split_ifs <;> omega
+
 private theorem finrank_hom_ofLinearCharacter_eq_ite (V : FDRep k G) [Simple V] (μ : G →* kˣ) :
     Module.finrank k (V ⟶ FDRep.ofLinearCharacter μ) =
       by classical exact if Nonempty (V ≅ FDRep.ofLinearCharacter μ) then 1 else 0 := by
@@ -215,6 +228,7 @@ private theorem finrank_hom_ofLinearCharacter_eq_ite (V : FDRep k G) [Simple V] 
     have hpos := Module.finrank_pos_iff_exists_ne_zero (R := k).mpr ⟨_, hid_ne⟩; omega
   · rw [ite_eq_right hiso]
     exact CategoryTheory.finrank_hom_simple_simple_eq_zero_of_not_iso k fun e ↦ hiso ⟨e⟩
+
 /-- Over any field `k`, `FDRep.ofLinearCharacter μ₁ ⊞ FDRep.ofLinearCharacter μ₂` is
 multiplicity-free if and only if `μ₁ ≠ μ₂`. -/
 theorem isMultiplicityFree_biprod_ofLinearCharacter_iff (μ₁ μ₂ : G →* kˣ) :
@@ -241,15 +255,18 @@ section GelfandSubgroups
 def IsGelfandSubgroup (k : Type u) {G : Type v} [Field k] [Group G] (H : Subgroup G) : Prop :=
   ∃ (hH : H.FiniteIndex),
     (@TauCeti.indFDRep k G _ _ H hH (FDRep.of (Representation.trivial k H k))).IsMultiplicityFree
+
 theorem isGelfandSubgroup_def (k : Type u) {G : Type v} [Field k] [Group G] (H : Subgroup G) :
     IsGelfandSubgroup k H = ∃ (hH : H.FiniteIndex),
       (@TauCeti.indFDRep k G _ _ H hH
         (FDRep.of (Representation.trivial k H k))).IsMultiplicityFree := rfl
+
 @[simp, grind =]
 theorem isGelfandSubgroup_iff (k : Type u) {G : Type v} [Field k] [Group G] (H : Subgroup G) :
     IsGelfandSubgroup k H ↔ ∃ (hH : H.FiniteIndex),
       (@TauCeti.indFDRep k G _ _ H hH
         (FDRep.of (Representation.trivial k H k))).IsMultiplicityFree := Iff.rfl
+
 /-- For `[H.FiniteIndex]`, `FDRep.IsGelfandSubgroup k H` holds iff `Ind_H^G (1_H)` is
 multiplicity-free. -/
 theorem isGelfandSubgroup_iff_of_finiteIndex (k : Type u) {G : Type v} [Field k] [Group G]
@@ -257,6 +274,7 @@ theorem isGelfandSubgroup_iff_of_finiteIndex (k : Type u) {G : Type v} [Field k]
     IsGelfandSubgroup k H ↔
       (TauCeti.indFDRep (FDRep.of (Representation.trivial k H k))).IsMultiplicityFree :=
   ⟨fun ⟨hH', h⟩ ↦ Subsingleton.elim hH' hH ▸ h, fun h ↦ ⟨hH, h⟩⟩
+
 /-- A subgroup `H ≤ G` is a *strong Gelfand subgroup over `k`* if `H` has finite index in `G` and
 `Ind_H^G W` is multiplicity-free in `FDRep k G` for every simple `W : FDRep k H`. -/
 @[expose]
@@ -264,15 +282,18 @@ def IsStrongGelfandSubgroup (k : Type u) {G : Type v} [Field k] [Group G] (H : S
     Prop :=
   ∃ (hH : H.FiniteIndex), ∀ (W : FDRep k H) [Simple W],
     (@TauCeti.indFDRep k G _ _ H hH W).IsMultiplicityFree
+
 theorem isStrongGelfandSubgroup_def (k : Type u) {G : Type v} [Field k] [Group G]
     (H : Subgroup G) :
     IsStrongGelfandSubgroup k H = ∃ (hH : H.FiniteIndex), ∀ (W : FDRep k H) [Simple W],
       (@TauCeti.indFDRep k G _ _ H hH W).IsMultiplicityFree := rfl
+
 @[simp, grind =]
 theorem isStrongGelfandSubgroup_iff (k : Type u) {G : Type v} [Field k] [Group G]
     (H : Subgroup G) :
     IsStrongGelfandSubgroup k H ↔ ∃ (hH : H.FiniteIndex), ∀ (W : FDRep k H) [Simple W],
       (@TauCeti.indFDRep k G _ _ H hH W).IsMultiplicityFree := Iff.rfl
+
 /-- For `[H.FiniteIndex]`, `FDRep.IsStrongGelfandSubgroup k H` holds iff `TauCeti.indFDRep W` is
 multiplicity-free for every simple `W : FDRep k H`. -/
 theorem isStrongGelfandSubgroup_iff_of_finiteIndex (k : Type u) {G : Type v} [Field k] [Group G]
@@ -280,6 +301,7 @@ theorem isStrongGelfandSubgroup_iff_of_finiteIndex (k : Type u) {G : Type v} [Fi
     IsStrongGelfandSubgroup k H ↔
       ∀ (W : FDRep k H) [Simple W], (TauCeti.indFDRep W).IsMultiplicityFree :=
   ⟨fun ⟨hH', h⟩ ↦ Subsingleton.elim hH' hH ▸ h, fun h ↦ ⟨hH, h⟩⟩
+
 /-- Every strong Gelfand subgroup over `k` is a Gelfand subgroup over `k`. -/
 theorem IsStrongGelfandSubgroup.isGelfandSubgroup {k : Type u} {G : Type v} [Field k] [Group G]
     {H : Subgroup G} (h : IsStrongGelfandSubgroup k H) : IsGelfandSubgroup k H := by
@@ -287,6 +309,7 @@ theorem IsStrongGelfandSubgroup.isGelfandSubgroup {k : Type u} {G : Type v} [Fie
   have htriv : FDRep.of (Representation.trivial k H k) = FDRep.ofLinearCharacter (1 : H →* kˣ) := by
     rw [FDRep.ofLinearCharacter_def, Representation.ofLinearCharacter_one]
   exact ⟨hH, htriv ▸ hall (FDRep.ofLinearCharacter (1 : H →* kˣ))⟩
+
 /-- Over an algebraically closed field `k`, `⊤ : Subgroup G` is a strong Gelfand subgroup. -/
 theorem isStrongGelfandSubgroup_top (k : Type u) {G : Type v} [Field k] [IsAlgClosed k]
     [Group G] : IsStrongGelfandSubgroup k (⊤ : Subgroup G) := by
@@ -294,9 +317,11 @@ theorem isStrongGelfandSubgroup_top (k : Type u) {G : Type v} [Field k] [IsAlgCl
   have : Simple (Subgroup.resFDRep (⊤ : Subgroup G) V) :=
     (simple_actionRes_iff_of_surjective Subgroup.topEquiv.surjective V).mpr inferInstance
   exact isMultiplicityFree_of_simple W (Subgroup.resFDRep ⊤ V)
+
 /-- Over an algebraically closed field `k`, `⊤ : Subgroup G` is a Gelfand subgroup. -/
 theorem isGelfandSubgroup_top (k : Type u) {G : Type v} [Field k] [IsAlgClosed k] [Group G] :
     IsGelfandSubgroup k (⊤ : Subgroup G) := (isStrongGelfandSubgroup_top k).isGelfandSubgroup
+
 /-- **Frobenius reciprocity characterization of `IsGelfandSubgroup` over any field.** -/
 theorem isGelfandSubgroup_iff_finrank_hom_trivial (k : Type u) {G : Type v} [Field k] [Group G]
     (H : Subgroup G) [H.FiniteIndex] :
@@ -304,6 +329,7 @@ theorem isGelfandSubgroup_iff_finrank_hom_trivial (k : Type u) {G : Type v} [Fie
       Module.finrank k (Subgroup.resFDRep H V ⟶ FDRep.of (Representation.trivial k H k)) ≤ 1 := by
   rw [isGelfandSubgroup_iff_of_finiteIndex, isMultiplicityFree_iff]
   exact forall₂_congr fun V _ ↦ by rw [FDRep.finrank_hom_resFDRep]
+
 /-- **Frobenius reciprocity characterization of `IsStrongGelfandSubgroup` over any field.** -/
 theorem isStrongGelfandSubgroup_iff_finrank_hom_resFDRep (k : Type u) {G : Type v} [Field k]
     [Group G] (H : Subgroup G) [H.FiniteIndex] :
@@ -312,6 +338,7 @@ theorem isStrongGelfandSubgroup_iff_finrank_hom_resFDRep (k : Type u) {G : Type 
   rw [isStrongGelfandSubgroup_iff_of_finiteIndex]
   simp only [isMultiplicityFree_iff, ← FDRep.finrank_hom_resFDRep]
   exact ⟨fun h V _ W _ ↦ h W V, fun h W _ V _ ↦ h V W⟩
+
 /-- **Invariant-subspace characterization of `IsGelfandSubgroup`** when `(Nat.card G : k)` is
 invertible in `k`. -/
 theorem isGelfandSubgroup_iff_finrank_invariants (k : Type u) {G : Type v} [Field k] [Group G]
@@ -324,6 +351,7 @@ theorem isGelfandSubgroup_iff_finrank_invariants (k : Type u) {G : Type v} [Fiel
     (TauCeti.isUnit_natCard_subgroup H (isUnit_of_invertible (Nat.card G : k))).invertible
   rw [isGelfandSubgroup_iff_finrank_hom_trivial]; refine forall₂_congr fun V _ ↦ ?_
   rw [finrank_hom_symm_of_invertible, finrank_hom_trivial_eq_finrank_invariants]; rfl
+
 /-- **Restriction multiplicity-freeness characterization of `IsStrongGelfandSubgroup`** when
 `(Nat.card G : k)` is invertible in `k`. -/
 theorem isStrongGelfandSubgroup_iff_resFDRep (k : Type u) {G : Type v} [Field k] [Group G]
@@ -336,6 +364,7 @@ theorem isStrongGelfandSubgroup_iff_resFDRep (k : Type u) {G : Type v} [Field k]
     (TauCeti.isUnit_natCard_subgroup H (isUnit_of_invertible (Nat.card G : k))).invertible
   rw [isStrongGelfandSubgroup_iff_finrank_hom_resFDRep]; simp only [isMultiplicityFree_iff]
   exact forall₂_congr fun V _ ↦ forall₂_congr fun W _ ↦ by rw [finrank_hom_symm_of_invertible]
+
 /-- **Upward subgroup monotonicity for Gelfand subgroups** when `(Nat.card G : k)` is invertible. -/
 theorem IsGelfandSubgroup.mono {k : Type u} {G : Type v} [Field k] [Group G]
     [Invertible (Nat.card G : k)] {K H : Subgroup G} (hKH : K ≤ H)
@@ -344,6 +373,7 @@ theorem IsGelfandSubgroup.mono {k : Type u} {G : Type v} [Field k] [Group G]
   have hle : Representation.invariants (V.ρ.comp H.subtype) ≤
       Representation.invariants (V.ρ.comp K.subtype) := fun v hv x ↦ hv ⟨(x : G), hKH x.2⟩
   exact (Submodule.finrank_mono hle).trans (hGK V)
+
 /-- **Barton–Humphries upward subgroup monotonicity for strong Gelfand subgroups** when
 `(Nat.card G : k)` is invertible. -/
 theorem IsStrongGelfandSubgroup.mono {k : Type u} {G : Type v} [Field k] [Group G]
@@ -383,6 +413,7 @@ theorem IsStrongGelfandSubgroup.mono {k : Type u} {G : Type v} [Field k] [Group 
       map_smul' _ _ := Linear.smul_comp _ _ _ _ _ m }
   exact (LinearMap.finrank_le_finrank_of_injective (f := post)
     fun _ _ hφ ↦ (cancel_mono m).mp hφ).trans (hGK U V)
+
 /-- Over an algebraically closed field `k`, every finite-index subgroup of a group `G` with
 commutative multiplication is a strong Gelfand subgroup over `k`. -/
 theorem isStrongGelfandSubgroup_of_isMulCommutative (k : Type u) {G : Type v} [Field k]
@@ -412,45 +443,59 @@ section Definitions
 @[expose]
 def IsGelfandPair (G : Type v) [Group G] (H : Subgroup G) : Prop :=
   Finite G ∧ FDRep.IsGelfandSubgroup ℂ H
+
 theorem isGelfandPair_def (G : Type v) [Group G] (H : Subgroup G) :
     IsGelfandPair G H = (Finite G ∧ FDRep.IsGelfandSubgroup ℂ H) := rfl
+
 @[simp, grind =]
 theorem isGelfandPair_iff (G : Type v) [Group G] (H : Subgroup G) :
     IsGelfandPair G H ↔ Finite G ∧ FDRep.IsGelfandSubgroup ℂ H := Iff.rfl
+
 /-- `(G, H)` is a *(finite) strong Gelfand pair* if `G` is finite and `H` is a strong Gelfand
 subgroup over `ℂ`. -/
 @[expose]
 def IsStrongGelfandPair (G : Type v) [Group G] (H : Subgroup G) : Prop :=
   Finite G ∧ FDRep.IsStrongGelfandSubgroup ℂ H
+
 theorem isStrongGelfandPair_def (G : Type v) [Group G] (H : Subgroup G) :
     IsStrongGelfandPair G H = (Finite G ∧ FDRep.IsStrongGelfandSubgroup ℂ H) := rfl
+
 @[simp, grind =]
 theorem isStrongGelfandPair_iff (G : Type v) [Group G] (H : Subgroup G) :
     IsStrongGelfandPair G H ↔ Finite G ∧ FDRep.IsStrongGelfandSubgroup ℂ H := Iff.rfl
+
 /-- Subgroup-first spelling of `Subgroup.IsStrongGelfandPair`. -/
 @[expose]
 def IsStrongGelfandSubgroup {G : Type v} [Group G] (H : Subgroup G) : Prop :=
   IsStrongGelfandPair G H
+
 theorem isStrongGelfandSubgroup_def {G : Type v} [Group G] (H : Subgroup G) :
     H.IsStrongGelfandSubgroup = IsStrongGelfandPair G H := rfl
+
 @[simp, grind =]
 theorem isStrongGelfandSubgroup_iff {G : Type v} [Group G] (H : Subgroup G) :
     H.IsStrongGelfandSubgroup ↔ IsStrongGelfandPair G H := Iff.rfl
+
 /-- If `(G, H)` is a Gelfand pair, then `G` is finite. -/
 theorem IsGelfandPair.finite {G : Type v} [Group G] {H : Subgroup G} (h : IsGelfandPair G H) :
     Finite G := h.1
+
 /-- If `(G, H)` is a strong Gelfand pair, then `G` is finite. -/
 theorem IsStrongGelfandPair.finite {G : Type v} [Group G] {H : Subgroup G}
     (h : IsStrongGelfandPair G H) : Finite G := h.1
+
 /-- Every strong Gelfand pair `(G, H)` is a Gelfand pair. -/
 theorem IsStrongGelfandPair.isGelfandPair {G : Type v} [Group G] {H : Subgroup G}
     (h : IsStrongGelfandPair G H) : IsGelfandPair G H := ⟨h.1, h.2.isGelfandSubgroup⟩
+
 /-- For any finite group `G`, `(G, ⊤)` is a strong Gelfand pair. -/
 theorem isStrongGelfandPair_top (G : Type v) [Group G] [Finite G] :
     IsStrongGelfandPair G ⊤ := ⟨‹Finite G›, FDRep.isStrongGelfandSubgroup_top ℂ⟩
+
 /-- For any finite group `G`, `(G, ⊤)` is a Gelfand pair. -/
 theorem isGelfandPair_top (G : Type v) [Group G] [Finite G] :
     IsGelfandPair G ⊤ := (isStrongGelfandPair_top G).isGelfandPair
+
 /-- Over a finite group `G`, `(G, H)` is a Gelfand pair iff every simple `V : FDRep ℂ G` has at
 most a one-dimensional subspace of `H`-invariant vectors. -/
 theorem isGelfandPair_iff_finrank_invariants {G : Type v} [Group G] [Finite G] (H : Subgroup G) :
@@ -459,6 +504,7 @@ theorem isGelfandPair_iff_finrank_invariants {G : Type v} [Group G] [Finite G] (
   let _ : Invertible (Nat.card G : ℂ) :=
     invertibleOfNonzero (Nat.cast_ne_zero.mpr Nat.card_pos.ne')
   rw [isGelfandPair_iff, and_iff_right ‹Finite G›, FDRep.isGelfandSubgroup_iff_finrank_invariants]
+
 /-- Over a finite group `G`, `(G, H)` is a strong Gelfand pair iff `Subgroup.resFDRep H V` is
 multiplicity-free for every simple `V : FDRep ℂ G`. -/
 theorem isStrongGelfandPair_iff_resFDRep {G : Type v} [Group G] [Finite G] (H : Subgroup G) :
@@ -481,6 +527,7 @@ private theorem card_inv_mul_sum_indClassFun_character_eq_finrank (W : FDRep ℂ
     invertibleOfNonzero (Nat.cast_ne_zero.mpr Nat.card_pos.ne')
   rw [Subgroup.indClassFun_ofFDRep_character, ← TauCeti.ClassFunction.characterPairing_ofFDRep,
     TauCeti.ClassFunction.characterPairing_ofFDRep_eq_finrank]
+
 private theorem exists_pairing_le_one_iff_star_re_le_one {f : H → ℂ} (W : FDRep ℂ H)
     (hf : W.character = f) (V : FDRep ℂ G) :
     (∃ m : ℕ, m ≤ 1 ∧ (Nat.card G : ℂ)⁻¹ * ∑ g : G, Subgroup.indClassFun H f g * V.character g⁻¹ =
@@ -493,6 +540,7 @@ private theorem exists_pairing_le_one_iff_star_re_le_one {f : H → ℂ} (W : FD
   rw [hsum, card_inv_mul_sum_indClassFun_character_eq_finrank H W V, Complex.natCast_re]
   exact ⟨fun ⟨m, hm, heq⟩ ↦ by exact_mod_cast (Nat.cast_injective heq).trans_le hm,
     fun hle ↦ ⟨Module.finrank ℂ (V ⟶ TauCeti.indFDRep W), by exact_mod_cast hle, rfl⟩⟩
+
 /-- **Character-pairing criterion for strong Gelfand pairs** over a finite group `G`. -/
 theorem isStrongGelfandPair_iff_characterPairing :
     IsStrongGelfandPair G H ↔
@@ -515,6 +563,7 @@ theorem isStrongGelfandPair_iff_characterPairing :
       V.character (FDRep.character_mem_irreducibleCharacters V)
     rw [card_inv_mul_sum_indClassFun_character_eq_finrank H W V] at hpair
     exact (Nat.cast_injective hpair).trans_le hm1
+
 /-- **Hermitian inner-product criterion for strong Gelfand pairs** over a finite group `G`. -/
 theorem isStrongGelfandPair_iff_innerProduct_le_one :
     IsStrongGelfandPair G H ↔
@@ -525,6 +574,7 @@ theorem isStrongGelfandPair_iff_innerProduct_le_one :
   obtain ⟨nW, ρW, -, rfl⟩ := TauCeti.mem_irreducibleCharacters_iff.mp hψ
   obtain ⟨nV, ρV, -, rfl⟩ := TauCeti.mem_irreducibleCharacters_iff.mp hχ
   exact exists_pairing_le_one_iff_star_re_le_one H (FDRep.of ρW) rfl (FDRep.of ρV)
+
 /-- **Character-pairing criterion for Gelfand pairs** over a finite group `G`. -/
 theorem isGelfandPair_iff_characterPairing :
     IsGelfandPair G H ↔ ∀ χ ∈ TauCeti.irreducibleCharacters ℂ G, ∃ m : ℕ, m ≤ 1 ∧
@@ -544,6 +594,7 @@ theorem isGelfandPair_iff_characterPairing :
     obtain ⟨m, hm1, hpair⟩ := h V.character (FDRep.character_mem_irreducibleCharacters V)
     rw [← htriv_char, card_inv_mul_sum_indClassFun_character_eq_finrank H trivH V] at hpair
     exact (Nat.cast_injective hpair).trans_le hm1
+
 /-- **Hermitian inner-product criterion for Gelfand pairs** over a finite group `G`. -/
 theorem isGelfandPair_iff_innerProduct_le_one :
     IsGelfandPair G H ↔ ∀ χ ∈ TauCeti.irreducibleCharacters ℂ G,
@@ -565,13 +616,16 @@ theorem IsStrongGelfandPair.mono {G : Type v} [Group G] {K H : Subgroup G} (hKH 
   let _ : Invertible (Nat.card G : ℂ) :=
     invertibleOfNonzero (Nat.cast_ne_zero.mpr Nat.card_pos.ne')
   exact ⟨‹Finite G›, hGK.2.mono hKH⟩
+
 /-- Contrapositive of `Subgroup.IsStrongGelfandPair.mono`. -/
 theorem not_isStrongGelfandPair_of_le {G : Type v} [Group G] {K H : Subgroup G} (hKH : K ≤ H)
     (hGH : ¬ IsStrongGelfandPair G H) : ¬ IsStrongGelfandPair G K := fun hGK ↦ hGH (hGK.mono hKH)
+
 /-- Subgroup-predicate contrapositive of `Subgroup.IsStrongGelfandPair.mono`. -/
 theorem not_isStrongGelfandSubgroup_of_le {G : Type v} [Group G] {K H : Subgroup G} (hKH : K ≤ H)
     (hH : ¬ H.IsStrongGelfandSubgroup) : ¬ K.IsStrongGelfandSubgroup :=
   not_isStrongGelfandPair_of_le hKH hH
+
 /-- **Upward subgroup monotonicity for Gelfand pairs**: if `K ≤ H ≤ G` and `(G, K)` is a Gelfand
 pair, then `(G, H)` is a Gelfand pair. -/
 theorem IsGelfandPair.mono {G : Type v} [Group G] {K H : Subgroup G} (hKH : K ≤ H)
@@ -580,9 +634,11 @@ theorem IsGelfandPair.mono {G : Type v} [Group G] {K H : Subgroup G} (hKH : K �
   let _ : Invertible (Nat.card G : ℂ) :=
     invertibleOfNonzero (Nat.cast_ne_zero.mpr Nat.card_pos.ne')
   exact ⟨‹Finite G›, hGK.2.mono hKH⟩
+
 /-- Contrapositive of `Subgroup.IsGelfandPair.mono`. -/
 theorem not_isGelfandPair_of_le {G : Type v} [Group G] {K H : Subgroup G} (hKH : K ≤ H)
     (hGH : ¬ IsGelfandPair G H) : ¬ IsGelfandPair G K := fun hGK ↦ hGH (hGK.mono hKH)
+
 private theorem isStrongGelfandPair_map_of_mulEquiv {G : Type v} {G' : Type w} [Group G] [Group G']
     (e : G ≃* G') {H : Subgroup G} (h : IsStrongGelfandPair G H) :
     IsStrongGelfandPair G' (H.map e.toMonoidHom) := by
@@ -597,6 +653,7 @@ private theorem isStrongGelfandPair_map_of_mulEquiv {G : Type v} {G' : Type w} [
       (Subgroup.resFDRep (H.map e.toMonoidHom) V') = Subgroup.resFDRep H V := rfl
   rw [← eH.toMonoidHom.finrank_hom_actionRes_of_surjective eH.surjective W'
     (Subgroup.resFDRep (H.map e.toMonoidHom) V'), hres_eq]; exact h V W
+
 /-- **Isomorphism invariance of `Subgroup.IsStrongGelfandPair`.** -/
 theorem _root_.MulEquiv.isStrongGelfandPair_map_iff {G : Type v} {G' : Type w} [Group G] [Group G']
     (e : G ≃* G') (H : Subgroup G) :
@@ -604,6 +661,7 @@ theorem _root_.MulEquiv.isStrongGelfandPair_map_iff {G : Type v} {G' : Type w} [
   refine ⟨fun h' ↦ ?_, isStrongGelfandPair_map_of_mulEquiv e⟩
   have hmap : (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by ext x; simp
   exact hmap ▸ isStrongGelfandPair_map_of_mulEquiv e.symm h'
+
 private theorem isGelfandPair_map_of_mulEquiv {G : Type v} {G' : Type w} [Group G] [Group G']
     (e : G ≃* G') {H : Subgroup G} (h : IsGelfandPair G H) :
     IsGelfandPair G' (H.map e.toMonoidHom) := by
@@ -616,6 +674,7 @@ private theorem isGelfandPair_map_of_mulEquiv {G : Type v} {G' : Type w} [Group 
       V.ρ.comp H.subtype := rfl
   rw [← Representation.invariants_comp_of_surjective (V'.ρ.comp (H.map e.toMonoidHom).subtype)
     eH.toMonoidHom eH.surjective, hcomp]; exact h V
+
 /-- **Isomorphism invariance of `Subgroup.IsGelfandPair`.** -/
 theorem _root_.MulEquiv.isGelfandPair_map_iff {G : Type v} {G' : Type w} [Group G] [Group G']
     (e : G ≃* G') (H : Subgroup G) :
@@ -623,14 +682,17 @@ theorem _root_.MulEquiv.isGelfandPair_map_iff {G : Type v} {G' : Type w} [Group 
   refine ⟨fun h' ↦ ?_, isGelfandPair_map_of_mulEquiv e⟩
   have hmap : (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by ext x; simp
   exact hmap ▸ isGelfandPair_map_of_mulEquiv e.symm h'
+
 /-- Every subgroup `H` of a finite abelian group `G` forms a strong Gelfand pair `(G, H)`. -/
 theorem isStrongGelfandPair_of_isMulCommutative (G : Type v) [Group G] [Finite G]
     [IsMulCommutative G] (H : Subgroup G) : IsStrongGelfandPair G H :=
   ⟨‹Finite G›, FDRep.isStrongGelfandSubgroup_of_isMulCommutative ℂ H⟩
+
 /-- Every subgroup `H` of a finite abelian group `G` forms a Gelfand pair `(G, H)`. -/
 theorem isGelfandPair_of_isMulCommutative (G : Type v) [Group G] [Finite G] [IsMulCommutative G]
     (H : Subgroup G) : IsGelfandPair G H :=
   (isStrongGelfandPair_of_isMulCommutative G H).isGelfandPair
+
 /-- **Trivial-subgroup criterion for Gelfand pairs**: `(G, ⊥)` is a Gelfand pair iff `G` is
 abelian. -/
 theorem isGelfandPair_bot_iff_isMulCommutative (G : Type v) [Group G] [Finite G] :
@@ -651,6 +713,7 @@ theorem isGelfandPair_bot_iff_isMulCommutative (G : Type v) [Group G] [Finite G]
   have hrank : Module.finrank ℂ V = TauCeti.characterDegree ℂ (G := G) i := by
     change Module.finrank ℂ (Fin (TauCeti.characterDegree ℂ i) → ℂ) = _; rw [Module.finrank_fin_fun]
   have hpos := TauCeti.characterDegree_pos ℂ (G := G) i; omega
+
 /-- **Trivial-subgroup criterion for strong Gelfand pairs**: `(G, ⊥)` is a strong Gelfand pair iff
 `G` is abelian. -/
 theorem isStrongGelfandPair_bot_iff_isMulCommutative (G : Type v) [Group G] [Finite G] :
@@ -677,6 +740,7 @@ private noncomputable def actionResBiprodIso {k : Type u} {G : Type v} {H : Type
   · simp only [biprod.lift_desc, ← Functor.map_comp, ← hadd, biprod.total]
     exact (Action.res (FGModuleCat k) φ).map_id (X ⊞ Y)
   · apply biprod.hom_ext' <;> apply biprod.hom_ext <;> simp [← Functor.map_comp, hzero]
+
 private theorem resFDRep_indFDRep_ofLinearCharacter_iso_biprod {G : Type} [Group G]
     {N : Subgroup G} [N.FiniteIndex] (hindex : N.index = 2) {s : G} (hs : s ∉ N)
     (hinv : ∀ x ∈ N, s * x * s⁻¹ = x⁻¹) {H : Subgroup G} (hHN : H ≤ N) (ψ : N →* ℂˣ) :
@@ -702,6 +766,7 @@ private theorem resFDRep_indFDRep_ofLinearCharacter_iso_biprod {G : Type} [Group
   exact ⟨e1 ≪≫ actionResBiprodIso (Subgroup.inclusion hHN) _ _ ≪≫
     biprod.mapIso (eqToIso (FDRep.actionRes_obj_ofLinearCharacter _ _))
       (eqToIso (FDRep.actionRes_obj_ofLinearCharacter _ _))⟩
+
 private theorem isMultiplicityFree_resFDRep_of_ext {G : Type} [Group G] {N K : Subgroup G}
     {B₁ B₂ V : FDRep ℂ G} {ψ : N →* ℂˣ} (eRes₁ : N.resFDRep B₁ ≅ FDRep.ofLinearCharacter ψ)
     (eRes₂ : N.resFDRep B₂ ≅ FDRep.ofLinearCharacter ψ)
@@ -716,6 +781,7 @@ private theorem isMultiplicityFree_resFDRep_of_ext {G : Type} [Group G] {N K : S
       obtain ⟨eV⟩ := h2; rw [← (FDRep.isoToLinearEquiv eV).finrank_eq]
       exact (FDRep.isoToLinearEquiv eRes₂).finrank_eq.trans (FDRep.finrank_ofLinearCharacter ψ)
   exact FDRep.isMultiplicityFree_of_finrank_le_one (by change Module.finrank ℂ V ≤ 1; omega)
+
 /-- **Non-contained subgroups for index-two inverted subgroups.** Let `G` be a finite group, `N ≤ G`
 a subgroup of index `2`, and `s ∉ N` an element inverting `N` under conjugation
 (`∀ x ∈ N, s * x * s⁻¹ = x⁻¹`). Then every subgroup `H ≤ G` with `¬ H ≤ N` forms a strong Gelfand
@@ -811,6 +877,7 @@ theorem isStrongGelfandPair_of_not_le_of_index_two_conj_eq_inv {G : Type} [Group
     have hm2 := FDRep.isMultiplicityFree_of_simple (FDRep.ofLinearCharacter ψ₂)
       (FDRep.ofLinearCharacter μ₀)
     change Module.finrank ℂ (FDRep.ofLinearCharacter μ ⟶ Subgroup.resFDRep K Vψ) ≤ 1; omega
+
 /-- **Contained-subgroup character criterion for index-two inverted subgroups.** Let `G` be a finite
 group, `N ≤ G` a subgroup of index `2`, `s ∉ N` an element inverting `N` under conjugation, and
 `H ≤ N`. Then `(G, H)` is a strong Gelfand pair if and only if every linear character
@@ -853,6 +920,7 @@ theorem isStrongGelfandPair_iff_of_le_of_index_two_conj_eq_inv {G : Type} [Group
       obtain ⟨eIso⟩ := resFDRep_indFDRep_ofLinearCharacter_iso_biprod hindex hs hinv hHN ψ
       have hmf := (FDRep.isMultiplicityFree_biprod_ofLinearCharacter_iff _ _).mpr hne_comp
       exact (hmf.of_iso eIso.symm).of_iso ((Action.res (FGModuleCat ℂ) H.subtype).mapIso eV)
+
 /-- **Arithmetic index-parity classification for cyclic index-two inverted subgroups.** Let `G` be a
 finite group, `N ≤ G` a cyclic subgroup of index `2`, `s ∉ N` an element inverting `N` under
 conjugation, and `H ≤ N`. Then `(G, H)` is a strong Gelfand pair if and only if `H = N` or
@@ -957,10 +1025,12 @@ theorem isStrongGelfandPair_iff_of_le_cyclic_of_index_two_conj_eq_inv {G : Type}
 private theorem swap01_notMem_alternatingGroup_fin_three :
     Equiv.swap (0 : Fin 3) 1 ∉ alternatingGroup (Fin 3) := by
   rw [Equiv.Perm.mem_alternatingGroup]; decide
+
 private theorem swap01_conj_eq_inv_alternatingGroup_fin_three :
     ∀ x ∈ alternatingGroup (Fin 3),
       Equiv.swap (0 : Fin 3) 1 * x * (Equiv.swap (0 : Fin 3) 1)⁻¹ = x⁻¹ := by
   intro x hx; revert hx; revert x; simp only [Equiv.Perm.mem_alternatingGroup]; decide
+
 /-- `(S₃, A₃)` (`(Equiv.Perm (Fin 3), alternatingGroup (Fin 3))`) is a strong Gelfand pair. -/
 theorem isStrongGelfandPair_perm_fin_three_alternating :
     IsStrongGelfandPair (Equiv.Perm (Fin 3)) (alternatingGroup (Fin 3)) := by
@@ -970,6 +1040,7 @@ theorem isStrongGelfandPair_perm_fin_three_alternating :
   exact (isStrongGelfandPair_iff_of_le_cyclic_of_index_two_conj_eq_inv
     alternatingGroup.index_eq_two swap01_notMem_alternatingGroup_fin_three
     swap01_conj_eq_inv_alternatingGroup_fin_three le_rfl).mpr (Or.inl rfl)
+
 /-- `(S₃, ⟨(0 1)⟩)` (`(Equiv.Perm (Fin 3), Subgroup.zpowers (Equiv.swap 0 1))`) is a strong
 Gelfand pair. -/
 theorem isStrongGelfandPair_perm_fin_three_swap :
@@ -978,6 +1049,7 @@ theorem isStrongGelfandPair_perm_fin_three_swap :
     alternatingGroup.index_eq_two swap01_notMem_alternatingGroup_fin_three
     swap01_conj_eq_inv_alternatingGroup_fin_three
     fun hle ↦ swap01_notMem_alternatingGroup_fin_three (hle (Subgroup.mem_zpowers _))
+
 /-- `(S₃, ⊥)` (`(Equiv.Perm (Fin 3), ⊥)`) is *not* a Gelfand pair, because `S₃` is nonabelian. -/
 theorem not_isGelfandPair_perm_fin_three_bot :
     ¬ IsGelfandPair (Equiv.Perm (Fin 3)) ⊥ := by
@@ -985,6 +1057,7 @@ theorem not_isGelfandPair_perm_fin_three_bot :
   have hne : Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2 ≠
       Equiv.swap 1 2 * Equiv.swap (0 : Fin 3) 1 := by decide
   exact hne (mul_comm' _ _)
+
 /-- `(S₃, ⊥)` is *not* a strong Gelfand pair. -/
 theorem not_isStrongGelfandPair_perm_fin_three_bot :
     ¬ IsStrongGelfandPair (Equiv.Perm (Fin 3)) ⊥ :=

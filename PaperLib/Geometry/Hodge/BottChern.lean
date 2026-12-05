@@ -255,6 +255,7 @@ theorem mem_closedForms_iff_mextDerivₗ_eq_zero (p q : ℕ)
   exact ⟨h1, h2⟩
 
 @[simp] theorem exactForms_zero_left (q : ℕ) : exactForms E M F 0 q = ⊥ := by rfl
+
 @[simp] theorem exactForms_zero_right (p : ℕ) : exactForms E M F p 0 = ⊥ := by cases p <;> rfl
 
 /-- In bidegree `(p + 1, q + 1)`, Bott–Chern coboundaries are the range of `delDelBarType`. -/

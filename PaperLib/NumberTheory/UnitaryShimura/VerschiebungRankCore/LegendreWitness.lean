@@ -334,7 +334,9 @@ end LegendrePolynomial
 section PrimeWitnesses
 
 local instance instFactPrimeThreeLeg : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeFiveLeg : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeSevenLeg : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 /-- Over any field $F$, a degree-$2$ polynomial with no roots in $F$ is irreducible in $F[X]$. -/

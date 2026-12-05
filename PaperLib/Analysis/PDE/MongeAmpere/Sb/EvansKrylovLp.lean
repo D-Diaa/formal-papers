@@ -18,12 +18,19 @@ import TauCeti.Analysis.PDE.Regularity.KrylovSafonov.PowerDecay
 import TauCeti.MeasureTheory.Measure.Lebesgue.DyadicCube.Euclidean
 
 /-!
-# `L^s` (`s > n`) Global `C²` and Interior Evans–Krylov `C^{2,γ₀}` Estimates for Monge–Ampère
+# `L^s` (`s > n`) Global `C²` A Priori Estimate for Monge–Ampère
 
-This module extends the global `C²` a priori estimate (`exists_mongeAmpere_c2_bound_lp`) and the
-interior Evans–Krylov `C^{2,γ₀}` oscillation estimate (`exists_evansKrylov_interior_holder_lp`)
-from uniform `L^∞` bounds on `D² g` to `L^s(Ω)` (`s > n`) bounds on `iteratedFDeriv ℝ 2 g`, while
-keeping `‖iteratedFDeriv ℝ 1 g‖` in `L^∞(Ω)`.
+This module extends the global `C²` a priori estimate and uniform ellipticity bounds for convex
+solutions of the Monge–Ampère equation (`mongeAmpereDet u = g`) from uniform `L^∞` bounds on
+`D² g` to `L^s(Ω)` (`s > n`) bounds on `iteratedFDeriv ℝ 2 g`, while keeping
+`‖iteratedFDeriv ℝ 1 g‖` in `L^∞(Ω)`.
+
+## Main results
+
+* `TauCeti.PDE.mongeAmpere_interior_c2_le_boundary_lp`: ABP interior `C²` reduction to boundary
+  `C²` bounds with an `L^s` (`s > n`) right-hand side.
+* `TauCeti.PDE.exists_mongeAmpere_c2_bound_lp`: global `C²` a priori bound and uniform ellipticity
+  for the Hessian and cofactor matrices under `L^s` (`s > n`) bounds on `iteratedFDeriv ℝ 2 g`.
 -/
 
 public section

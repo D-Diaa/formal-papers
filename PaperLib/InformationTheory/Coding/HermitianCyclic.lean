@@ -75,14 +75,19 @@ def involutiveRingEquiv (σ : E →+* E) (hσ : Function.Involutive σ) : E ≃+
 
 theorem involutiveRingEquiv_def (σ : E →+* E) (hσ : Function.Involutive σ) :
     (σ.involutiveRingEquiv hσ : E → E) = σ := (rfl)
+
 @[simp, grind =] theorem involutiveRingEquiv_apply (σ : E →+* E) (hσ : Function.Involutive σ)
     (x : E) : σ.involutiveRingEquiv hσ x = σ x := (rfl)
+
 @[simp, grind =] theorem involutiveRingEquiv_symm_apply (σ : E →+* E) (hσ : Function.Involutive σ)
     (x : E) : (σ.involutiveRingEquiv hσ).symm x = σ x := (rfl)
+
 theorem involutiveRingEquiv_symm (σ : E →+* E) (hσ : Function.Involutive σ) :
     (σ.involutiveRingEquiv hσ).symm = σ.involutiveRingEquiv hσ := (rfl)
+
 theorem toRingHom_involutiveRingEquiv (σ : E →+* E) (hσ : Function.Involutive σ) :
     (σ.involutiveRingEquiv hσ).toRingHom = σ := (rfl)
+
 theorem involutiveRingEquiv_involutive (σ : E →+* E) (hσ : Function.Involutive σ) :
     Function.Involutive (σ.involutiveRingEquiv hσ) := hσ
 
@@ -150,14 +155,18 @@ def cyclicReverseWord {R : Type*} (n : ℕ) (v : Fin n → R) : Fin n → R :=
 theorem cyclicReverseWord_def {R : Type*} (n : ℕ) (v : Fin n → R) :
     cyclicReverseWord n v = fun i : Fin n ↦
       if _ : (i : ℕ) = 0 then v i else v ⟨n - (i : ℕ), by have := i.isLt; omega⟩ := (rfl)
+
 @[simp, grind =] theorem cyclicReverseWord_apply {R : Type*} (n : ℕ) (v : Fin n → R) (i : Fin n) :
     cyclicReverseWord n v i =
       if _ : (i : ℕ) = 0 then v i else v ⟨n - (i : ℕ), by have := i.isLt; omega⟩ := (rfl)
+
 theorem cyclicReverseWord_apply_zero {R : Type*} {n : ℕ} [NeZero n] (v : Fin n → R) :
     cyclicReverseWord n v 0 = v 0 := by simp
+
 theorem cyclicReverseWord_apply_of_ne_zero {R : Type*} {n : ℕ} (v : Fin n → R) {i : Fin n}
     (hi : (i : ℕ) ≠ 0) :
     cyclicReverseWord n v i = v ⟨n - (i : ℕ), by have := i.isLt; omega⟩ := dite_eq_right hi
+
 theorem cyclicReverseWord_apply_succ {R : Type*} {m : ℕ} (v : Fin (m + 1) → R) (i : Fin m) :
     cyclicReverseWord (m + 1) v i.succ = v i.rev.succ := by
   rw [cyclicReverseWord_apply_of_ne_zero v (Nat.succ_ne_zero _)]
@@ -173,12 +182,15 @@ theorem cyclicReverseWord_apply_succ {R : Type*} {m : ℕ} (v : Fin (m + 1) → 
 
 @[simp] theorem cyclicReverseWord_zero {R : Type*} [Zero R] (n : ℕ) :
     cyclicReverseWord n (0 : Fin n → R) = 0 := by ext i; by_cases hi : (i : ℕ) = 0 <;> simp [hi]
+
 theorem cyclicReverseWord_add {R : Type*} [Add R] (n : ℕ) (u v : Fin n → R) :
     cyclicReverseWord n (u + v) = cyclicReverseWord n u + cyclicReverseWord n v := by
   ext i; by_cases hi : (i : ℕ) = 0 <;> simp [hi]
+
 theorem cyclicReverseWord_smul {S R : Type*} [SMul S R] (n : ℕ) (c : S) (v : Fin n → R) :
     cyclicReverseWord n (c • v) = c • cyclicReverseWord n v := by
   ext i; by_cases hi : (i : ℕ) = 0 <;> simp [hi]
+
 theorem cyclicReverseWord_comp {R S : Type*} (n : ℕ) (φ : R → S) (v : Fin n → R) :
     cyclicReverseWord n (φ ∘ v) = φ ∘ cyclicReverseWord n v := by
   ext i; by_cases hi : (i : ℕ) = 0 <;> simp [hi]
@@ -195,8 +207,10 @@ noncomputable def cyclicReversePoly (n : ℕ) (f : R[X]) : R[X] :=
 
 theorem cyclicReversePoly_def (n : ℕ) (f : R[X]) :
     cyclicReversePoly n f = codewordToPoly (cyclicReverseWord n (polyToCodeword n f)) := (rfl)
+
 theorem degree_cyclicReversePoly_lt (n : ℕ) (f : R[X]) :
     (cyclicReversePoly n f).degree < (n : WithBot ℕ) := degree_codewordToPoly_lt _
+
 theorem natDegree_cyclicReversePoly_lt {n : ℕ} [NeZero n] (f : R[X]) :
     (cyclicReversePoly n f).natDegree < n := natDegree_codewordToPoly_lt _
 
@@ -213,12 +227,15 @@ theorem coeff_cyclicReversePoly (n : ℕ) (f : R[X]) (k : ℕ) :
 
 @[simp] theorem cyclicReversePoly_zero (n : ℕ) : cyclicReversePoly n (0 : R[X]) = 0 := by
   rw [cyclicReversePoly_def, map_zero, cyclicReverseWord_zero, map_zero]
+
 theorem cyclicReversePoly_add (n : ℕ) (f g : R[X]) :
     cyclicReversePoly n (f + g) = cyclicReversePoly n f + cyclicReversePoly n g := by
   rw [cyclicReversePoly_def, map_add, cyclicReverseWord_add, map_add]; rfl
+
 theorem cyclicReversePoly_smul (n : ℕ) (c : R) (f : R[X]) :
     cyclicReversePoly n (c • f) = c • cyclicReversePoly n f := by
   rw [cyclicReversePoly_def, map_smul, cyclicReverseWord_smul, map_smul]; rfl
+
 @[simp] theorem cyclicReversePoly_C {n : ℕ} [NeZero n] (c : R) :
     cyclicReversePoly n (C c : R[X]) = C c := by
   ext k; rw [coeff_cyclicReversePoly]; split_ifs with hk hk0
@@ -258,24 +275,31 @@ noncomputable def modCyclicWord (n : ℕ) (f : F[X]) : Fin n → F := polyToCode
 
 theorem modCyclicWord_def (n : ℕ) (f : F[X]) :
     modCyclicWord n f = polyToCodeword n (f % (X ^ n - 1)) := (rfl)
+
 @[simp, grind =] theorem modCyclicWord_apply (n : ℕ) (f : F[X]) (i : Fin n) :
     modCyclicWord n f i = (f % (X ^ n - 1)).coeff (i : ℕ) := (rfl)
+
 @[simp] theorem modCyclicWord_zero (n : ℕ) : modCyclicWord n (0 : F[X]) = 0 := by ext i; simp
+
 @[simp] theorem modCyclicWord_add (n : ℕ) (f g : F[X]) :
     modCyclicWord n (f + g) = modCyclicWord n f + modCyclicWord n g := by
   rw [modCyclicWord_def, Polynomial.add_mod, map_add]; rfl
+
 @[simp] theorem modCyclicWord_sub (n : ℕ) (f g : F[X]) :
     modCyclicWord n (f - g) = modCyclicWord n f - modCyclicWord n g := by
   rw [modCyclicWord_def, Polynomial.sub_mod, map_sub]; rfl
+
 @[simp] theorem modCyclicWord_neg (n : ℕ) (f : F[X]) :
     modCyclicWord n (-f) = -modCyclicWord n f := by
   rw [modCyclicWord_def, Polynomial.neg_mod, map_neg]; rfl
+
 @[simp] theorem modCyclicWord_smul (n : ℕ) (c : F) (f : F[X]) :
     modCyclicWord n (c • f) = c • modCyclicWord n f := by
   by_cases hn : n = 0; · subst hn; exact Subsingleton.elim _ _
   · have hmon : (X ^ n - 1 : F[X]).Monic := by simpa only [C_1] using monic_X_pow_sub_C (1 : F) hn
     rw [modCyclicWord_def, modCyclicWord_def, ← modByMonic_eq_mod (c • f) hmon,
       ← modByMonic_eq_mod f hmon, smul_modByMonic, map_smul]
+
 @[simp] theorem modCyclicWord_C_mul (n : ℕ) (c : F) (f : F[X]) :
     modCyclicWord n (C c * f) = c • modCyclicWord n f := by rw [← smul_eq_C_mul, modCyclicWord_smul]
 
@@ -286,15 +310,18 @@ theorem modCyclicWord_eq_polyToCodeword_of_degree_lt {n : ℕ} {f : F[X]}
       simpa only [C_1] using (monic_X_pow_sub_C (1 : F) hn).ne_zero)).mpr (by
       rwa [show (X ^ n - 1 : F[X]).degree = (n : WithBot ℕ) by
         simpa only [C_1] using degree_X_pow_sub_C (Nat.pos_of_ne_zero hn) (1 : F)])]
+
 theorem modCyclicWord_eq_polyToCodeword_of_natDegree_lt {n : ℕ} {f : F[X]}
     (hf : f.natDegree < n) : modCyclicWord n f = polyToCodeword n f :=
   modCyclicWord_eq_polyToCodeword_of_degree_lt (by
     by_cases hf0 : f = 0; · subst hf0; simp
     · exact (natDegree_lt_iff_degree_lt hf0).mp hf)
+
 @[simp] theorem modCyclicWord_codewordToPoly (n : ℕ) (v : Fin n → F) :
     modCyclicWord n (codewordToPoly v) = v := by
   rw [modCyclicWord_eq_polyToCodeword_of_degree_lt (degree_codewordToPoly_lt v),
     polyToCodeword_codewordToPoly]
+
 theorem codewordToPoly_modCyclicWord {n : ℕ} [NeZero n] (f : F[X]) :
     codewordToPoly (modCyclicWord n f) = f % (X ^ n - 1) :=
   codewordToPoly_polyToCodeword_of_degree_lt (by
@@ -308,15 +335,18 @@ theorem modCyclicWord_eq_zero_iff_dvd {n : ℕ} [NeZero n] (f : F[X]) :
     modCyclicWord n f = 0 ↔ (X ^ n - 1 : F[X]) ∣ f := by
   rw [← codewordToPoly_injective.eq_iff, map_zero, codewordToPoly_modCyclicWord,
     EuclideanDomain.mod_eq_zero]
+
 theorem modCyclicWord_eq_of_dvd_sub {n : ℕ} {f g : F[X]} (h : (X ^ n - 1 : F[X]) ∣ f - g) :
     modCyclicWord n f = modCyclicWord n g := by
   rw [modCyclicWord_def, modCyclicWord_def, Polynomial.mod_eq_of_dvd_sub h]
+
 theorem modCyclicWord_mul_mod_left (n : ℕ) (f g : F[X]) :
     modCyclicWord n ((f % (X ^ n - 1)) * g) = modCyclicWord n (f * g) :=
   modCyclicWord_eq_of_dvd_sub (by
     have h : (X ^ n - 1 : F[X]) ∣ f % (X ^ n - 1) - f :=
       ⟨-(f / (X ^ n - 1)), by rw [EuclideanDomain.mod_eq_sub_mul_div]; ring⟩
     simpa only [sub_mul] using dvd_mul_of_dvd_left h g)
+
 theorem modCyclicWord_map {E : Type*} [Field E] (σ : F →+* E) (n : ℕ) (f : F[X]) (i : Fin n) :
     modCyclicWord n (f.map σ) i = σ (modCyclicWord n f i) := by
   rw [modCyclicWord_apply, modCyclicWord_apply,
@@ -335,17 +365,21 @@ theorem modCyclicWord_X_mul {n : ℕ} [NeZero n] (f : F[X]) :
       X * (f - f % (X ^ n - 1)) + C (modCyclicWord n f
       ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩) * (X ^ n - 1) by ring]
   exact dvd_add (dvd_mul_of_dvd_right hq X) (dvd_mul_left _ _)
+
 theorem modCyclicWord_mul_X {n : ℕ} [NeZero n] (f : F[X]) :
     modCyclicWord n (f * X) = cyclicShift F n (modCyclicWord n f) := by
   rw [mul_comm, modCyclicWord_X_mul]
+
 theorem modCyclicWord_X_pow_mul {n : ℕ} [NeZero n] (k : ℕ) (f : F[X]) :
     modCyclicWord n (X ^ k * f) = ((cyclicShift F n) ^ k) (modCyclicWord n f) := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ', mul_assoc, modCyclicWord_X_mul, ih, pow_succ', mul_apply_eq_comp]
+
 theorem modCyclicWord_mul_X_pow {n : ℕ} [NeZero n] (f : F[X]) (k : ℕ) :
     modCyclicWord n (f * X ^ k) = ((cyclicShift F n) ^ k) (modCyclicWord n f) := by
   rw [mul_comm, modCyclicWord_X_pow_mul]
+
 theorem modCyclicWord_mul_mem_cyclicCodeOfGenPoly {n : ℕ} [NeZero n] {g : F[X]}
     (hg : g ∣ X ^ n - 1) (a : F[X]) : modCyclicWord n (a * g) ∈ cyclicCodeOfGenPoly n g := by
   rw [mem_cyclicCodeOfGenPoly, codewordToPoly_modCyclicWord, EuclideanDomain.mod_eq_sub_mul_div]
@@ -469,6 +503,7 @@ noncomputable def hermitianDualGenPoly (σ : E →+* E) (n : ℕ) (g : E[X]) : E
 theorem hermitianDualGenPoly_def (σ : E →+* E) (n : ℕ) (g : E[X]) :
     hermitianDualGenPoly σ n g = (((X ^ n - 1) / g).map σ).reverse *
       C ((((X ^ n - 1) / g).map σ).reverse.leadingCoeff)⁻¹ := (rfl)
+
 theorem hermitianDualGenPoly_eq_normalize [DecidableEq E] (σ : E →+* E) (n : ℕ) (g : E[X]) :
     hermitianDualGenPoly σ n g = normalize ((((X ^ n - 1) / g).map σ).reverse) := by
   set q := (((X ^ n - 1) / g).map σ).reverse; change q * C q.leadingCoeff⁻¹ = normalize q
@@ -478,8 +513,10 @@ theorem hermitianDualGenPoly_eq_normalize [DecidableEq E] (σ : E →+* E) (n : 
 private lemma reverse_map_of_injective {R S : Type*} [Semiring R] [Semiring S] (σ : R →+* S)
     (hσ : Function.Injective σ) (p : R[X]) : (p.map σ).reverse = p.reverse.map σ := by
   rw [reverse, reverse, natDegree_map_eq_of_injective hσ, reflect_map]
+
 private lemma X_pow_sub_one_ne_zero_of_neZero {n : ℕ} [NeZero n] : (X ^ n - 1 : E[X]) ≠ 0 := by
   simpa only [C_1] using (monic_X_pow_sub_C (1 : E) (NeZero.ne n)).ne_zero
+
 private lemma div_ne_zero_of_dvd_X_pow_sub_one {n : ℕ} [NeZero n] {g : E[X]}
     (hg : g ∣ X ^ n - 1) : (X ^ n - 1) / g ≠ 0 := fun h0 ↦
   X_pow_sub_one_ne_zero_of_neZero (by
@@ -673,10 +710,12 @@ theorem cyclicDefiningSet_def {E K : Type*} [CommSemiring E] [Semiring K] [Algeb
     cyclicDefiningSet ζ n g =
       let _ := Classical.decEq K
       Finset.univ.filter fun i : ZMod n ↦ aeval (ζ ^ i.val) g = 0 := (rfl)
+
 @[simp, grind =] theorem mem_cyclicDefiningSet {E K : Type*} [CommSemiring E] [Semiring K]
     [Algebra E K] {ζ : K} {n : ℕ} [NeZero n] {g : E[X]} {i : ZMod n} :
     i ∈ cyclicDefiningSet ζ n g ↔ aeval (ζ ^ i.val) g = 0 := by
   let _ := Classical.decEq K; rw [cyclicDefiningSet_def]; simp
+
 theorem cyclicDefiningSet_subset_of_dvd {E K : Type*} [CommSemiring E] [Semiring K] [Algebra E K]
     (ζ : K) (n : ℕ) [NeZero n] {f g : E[X]} (h : f ∣ g) :
     cyclicDefiningSet ζ n f ⊆ cyclicDefiningSet ζ n g := fun _ hi ↦
@@ -689,6 +728,7 @@ def IsSkewSymmetricCoset (n q : ℕ) (i : ZMod n) : Prop :=
 
 theorem isSkewSymmetricCoset_def (n q : ℕ) (i : ZMod n) :
     IsSkewSymmetricCoset n q i ↔ -(q : ZMod n) * i ∈ ZMod.cyclotomicCoset n (q ^ 2) i := Iff.rfl
+
 theorem isSkewSymmetricCoset_iff {n q : ℕ} [NeZero n] {i : ZMod n} :
     IsSkewSymmetricCoset n q i ↔
       ∃ k : ℕ, ((q ^ 2 : ℕ) : ZMod n) ^ k * i = -(q : ZMod n) * i := by
@@ -707,6 +747,7 @@ theorem isSkewAsymmetricPair_def (n q : ℕ) (i j : ZMod n) :
       ¬ IsSkewSymmetricCoset n q i ∧
         ZMod.cyclotomicCoset n (q ^ 2) (-(q : ZMod n) * i) =
           ZMod.cyclotomicCoset n (q ^ 2) j := Iff.rfl
+
 @[simp, grind =] theorem isSkewAsymmetricPair_iff {n q : ℕ} {i j : ZMod n} :
     IsSkewAsymmetricPair n q i j ↔
       ¬ IsSkewSymmetricCoset n q i ∧
@@ -1123,20 +1164,25 @@ section ConcreteWitnesses
 
 private lemma galoisField_two_two_card : Nat.card (GaloisField 2 2) = 4 :=
   GaloisField.card 2 2 (by decide)
+
 private lemma neg_eq_self_poly (p : (GaloisField 2 2)[X]) : -p = p := by
   ext k; simp [CharTwo.neg_eq]
+
 private lemma deg_quad_tail_lt (b : GaloisField 2 2) :
     (C b * X + 1 : (GaloisField 2 2)[X]).degree < ((2 : ℕ) : WithBot ℕ) :=
   (degree_add_le _ _).trans_lt (max_lt
     ((degree_C_mul_X_le b).trans_lt (by decide)) (degree_one_le.trans_lt (by decide)))
+
 private lemma monic_quad_gf4 (b : GaloisField 2 2) :
     (X ^ 2 + C b * X + 1 : (GaloisField 2 2)[X]).Monic := by
   simpa only [add_assoc] using (monic_X_pow 2).add_of_left
     (by simpa only [degree_X_pow] using deg_quad_tail_lt b)
+
 private lemma natDegree_quad_gf4 (b : GaloisField 2 2) :
     (X ^ 2 + C b * X + 1 : (GaloisField 2 2)[X]).natDegree = 2 := by
   rw [add_assoc]; exact (natDegree_add_eq_left_of_degree_lt
     (by simpa only [degree_X_pow] using deg_quad_tail_lt b)).trans (natDegree_X_pow 2)
+
 private lemma reverse_quad_symm (b : GaloisField 2 2) :
     (X ^ 2 + C b * X + 1 : (GaloisField 2 2)[X]).reverse = X ^ 2 + C b * X + 1 := by
   ext m; rw [coeff_reverse, natDegree_quad_gf4 b]

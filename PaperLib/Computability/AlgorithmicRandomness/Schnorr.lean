@@ -360,6 +360,7 @@ theorem IsMartinLofRandom.isPrefixComplexRandom {X : ℕ → Bool} (hX : IsMarti
 private def univCandWord (r t : ℕ) : Option (List Bool) :=
   (trimmedStageList t.unpair.1.unpair.1
     (r + t.unpair.1.unpair.1 + 1) t.unpair.1.unpair.2)[t.unpair.2]?
+
 private lemma primrec_univCandWord : Primrec₂ univCandWord := by
   have he : Primrec (fun rt : ℕ × ℕ ↦ rt.2.unpair.1.unpair.1) :=
     Primrec.fst.comp (Primrec.unpair.comp (Primrec.fst.comp (Primrec.unpair.comp Primrec.snd)))
@@ -371,13 +372,16 @@ private lemma primrec_univCandWord : Primrec₂ univCandWord := by
     Primrec.succ.comp (Primrec.nat_add.comp Primrec.fst he)
   exact (Primrec.list_getElem?.comp
     (primrec_trimmedStageList.comp ((he.pair hlvl).pair hs)) hi).to₂
+
 private def disjUnivStep (r t : ℕ) (acc : List (List Bool)) : List (List Bool) :=
   match univCandWord r t with
   | none => []
   | some σ => cylinderDiffList σ acc
+
 private def disjUnivAcc (r : ℕ) : ℕ → List (List Bool)
   | 0 => []
   | t + 1 => disjUnivAcc r t ++ disjUnivStep r t (disjUnivAcc r t)
+
 private lemma primrec_disjUnivAcc : Primrec₂ disjUnivAcc := by
   have hcand : Primrec (fun q : ℕ × (ℕ × List (List Bool)) ↦ univCandWord q.1 q.2.1) :=
     primrec_univCandWord.comp Primrec.fst (Primrec.fst.comp Primrec.snd)
@@ -392,17 +396,20 @@ private lemma primrec_disjUnivAcc : Primrec₂ disjUnivAcc := by
   induction t with
   | zero => rfl
   | succ t ih => dsimp only [disjUnivAcc] at ih ⊢; rw [ih]
+
 private lemma disjUnivAcc_prefix {r t₁ t₂ : ℕ} (hle : t₁ ≤ t₂) :
     disjUnivAcc r t₁ <+: disjUnivAcc r t₂ := by
   induction hle with
   | refl => exact List.prefix_refl _
   | @step m _ ih => exact ih.trans (List.prefix_append _ _)
+
 private lemma subset_universalMLTest_of_univCandWord {r t : ℕ} {σ : List Bool}
     (h : univCandWord r t = some σ) : PiNat.wordCylinder σ ⊆ universalMLTest r := by
   obtain ⟨hi, rfl⟩ := List.getElem?_eq_some_iff.mp h
   exact fun Y hY ↦ mem_universalMLTest_iff.mpr
     ⟨t.unpair.1.unpair.1, mem_trimmedOpenSet_iff.mpr ⟨t.unpair.1.unpair.2, _,
       List.getElem_mem hi, hY⟩⟩
+
 private lemma subset_universalMLTest_of_mem_disjUnivAcc {r t : ℕ} {w : List Bool}
     (hw : w ∈ disjUnivAcc r t) : PiNat.wordCylinder w ⊆ universalMLTest r := by
   induction t with
@@ -415,6 +422,7 @@ private lemma subset_universalMLTest_of_mem_disjUnivAcc {r t : ℕ} {w : List Bo
       · simp at hnew
       · exact (mem_cylinderDiffList_iff.mp hnew).2.1.wordCylinder_subset.trans
           (subset_universalMLTest_of_univCandWord hcand)
+
 private lemma isPrefixFree_disjUnivAcc (r t : ℕ) :
     InformationTheory.IsPrefixFree {w : List Bool | w ∈ disjUnivAcc r t} := by
   induction t with
@@ -439,14 +447,17 @@ private lemma isPrefixFree_disjUnivAcc (r t : ℕ) :
       · exact (hincomp w₁ h₁ w₂ h₂ (Or.inl hpref)).elim
       · exact (hincomp w₂ h₂ w₁ h₁ (Or.inr hpref)).elim
       · exact isPrefixFree_cylinderDiffList σ (disjUnivAcc r t) w₁ h₁ w₂ h₂ hpref
+
 private def disjUnivSet (r : ℕ) : Set (List Bool) :=
   {w : List Bool | ∃ t : ℕ, w ∈ disjUnivAcc r t}
+
 private lemma isPrefixFree_disjUnivSet (r : ℕ) :
     InformationTheory.IsPrefixFree (disjUnivSet r) := by
   rintro w₁ ⟨t₁, hw₁⟩ w₂ ⟨t₂, hw₂⟩ hpref
   exact isPrefixFree_disjUnivAcc r (max t₁ t₂)
     w₁ ((disjUnivAcc_prefix (le_max_left t₁ t₂)).subset hw₁)
     w₂ ((disjUnivAcc_prefix (le_max_right t₁ t₂)).subset hw₂) hpref
+
 private lemma exists_mem_disjUnivSet_of_mem_universalMLTest {r : ℕ} {X : ℕ → Bool}
     (hX : X ∈ universalMLTest r) : ∃ w ∈ disjUnivSet r, X ∈ PiNat.wordCylinder w := by
   obtain ⟨e, he⟩ := mem_universalMLTest_iff.mp hX
@@ -463,6 +474,7 @@ private lemma exists_mem_disjUnivSet_of_mem_universalMLTest {r : ℕ} {X : ℕ �
     rw [wordCylinder_diff_biUnion_eq_cylinderDiffList] at hdiff
     rcases Set.mem_iUnion₂.mp hdiff with ⟨w, hw, hXw⟩
     exact ⟨w, ⟨t + 1, List.mem_append_right _ (by simpa [disjUnivStep, hcand] using hw)⟩, hXw⟩
+
 private lemma length_ge_of_mem_disjUnivSet {r : ℕ} {w : List Bool} (hw : w ∈ disjUnivSet r) :
     r ≤ w.length := by
   obtain ⟨t, hwt⟩ := hw
@@ -472,6 +484,7 @@ private lemma length_ge_of_mem_disjUnivSet {r : ℕ} {w : List Bool} (hw : w ∈
     _ ≤ fairCoinMeasure (universalMLTest r) :=
         MeasureTheory.measure_mono (subset_universalMLTest_of_mem_disjUnivAcc hwt)
     _ ≤ (2 : ℝ≥0∞)⁻¹ ^ r := isMartinLofTest_universalMLTest.measure_le r
+
 private lemma tsum_disjUnivSet_le (r : ℕ) :
     (∑' w : disjUnivSet r, (2 : ℝ≥0∞)⁻¹ ^ w.1.length) ≤ (2 : ℝ≥0∞)⁻¹ ^ r := by
   rw [← fairCoinMeasure_biUnion_of_isPrefixFree (isPrefixFree_disjUnivSet r)]
@@ -479,6 +492,7 @@ private lemma tsum_disjUnivSet_le (r : ℕ) :
   intro Y hY
   rcases Set.mem_iUnion₂.mp hY with ⟨w, ⟨t, hwt⟩, hYw⟩
   exact subset_universalMLTest_of_mem_disjUnivAcc hwt hYw
+
 private lemma tsum_two_inv_pow_succ_eq_one :
     (∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (k + 1)) = 1 := by
   simp_rw [pow_succ', ENNReal.tsum_mul_left, ENNReal.tsum_geometric_two]

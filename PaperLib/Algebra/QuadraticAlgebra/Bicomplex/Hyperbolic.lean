@@ -79,77 +79,118 @@ noncomputable def snd (z : Bicomplex ℝ) : ℂ := (peirceComplexAlgEquiv z).2
 theorem snd_def (z : Bicomplex ℝ) : snd z = (peirceComplexAlgEquiv z).2 := by rfl
 
 @[simp] theorem re_fst (z : Bicomplex ℝ) : z.fst.re = z.re + z.imIJ := by rfl
+
 @[simp] theorem im_fst (z : Bicomplex ℝ) : z.fst.im = z.imI - z.imJ := by rfl
+
 @[simp] theorem re_snd (z : Bicomplex ℝ) : z.snd.re = z.re - z.imIJ := by rfl
+
 @[simp] theorem im_snd (z : Bicomplex ℝ) : z.snd.im = z.imI + z.imJ := by rfl
 
 @[simp] theorem fst_zero : (0 : Bicomplex ℝ).fst = 0 := by rw [fst_def, map_zero, Prod.fst_zero]
+
 @[simp] theorem fst_one : (1 : Bicomplex ℝ).fst = 1 := by rw [fst_def, map_one, Prod.fst_one]
+
 @[simp] theorem fst_add (z w : Bicomplex ℝ) : (z + w).fst = z.fst + w.fst := by
   rw [fst_def, fst_def, fst_def, map_add, Prod.fst_add]
+
 @[simp] theorem fst_neg (z : Bicomplex ℝ) : (-z).fst = -z.fst := by rw [fst_def, map_neg]; rfl
+
 @[simp] theorem fst_sub (z w : Bicomplex ℝ) : (z - w).fst = z.fst - w.fst := by
   rw [fst_def, fst_def, fst_def, map_sub, Prod.fst_sub]
+
 @[simp] theorem fst_mul (z w : Bicomplex ℝ) : (z * w).fst = z.fst * w.fst := by
   rw [fst_def, fst_def, fst_def, map_mul, Prod.fst_mul]
+
 @[simp] theorem fst_pow (z : Bicomplex ℝ) (n : ℕ) : (z ^ n).fst = z.fst ^ n := by
   rw [fst_def, fst_def, map_pow]; rfl
+
 @[simp, norm_cast] theorem fst_natCast (n : ℕ) : (n : Bicomplex ℝ).fst = n := by
   rw [fst_def, map_natCast, Prod.fst_natCast]
+
 @[simp, norm_cast] theorem fst_intCast (n : ℤ) : (n : Bicomplex ℝ).fst = n := by
   rw [fst_def, map_intCast, Prod.fst_intCast]
+
 @[simp] theorem fst_real_smul (r : ℝ) (z : Bicomplex ℝ) : (r • z).fst = (r : ℂ) * z.fst := by
   rw [fst_def, fst_def, map_smul]; exact Complex.real_smul
+
 theorem fst_ofComplexIReal (c : ℂ) : (ofComplexIReal c).fst = c := by
   apply Complex.ext <;> simp
+
 @[simp] theorem fst_ePlus : (ePlus : Bicomplex ℝ).fst = 1 := by
   apply Complex.ext <;> simp [invOf_eq_inv]; norm_num
+
 @[simp] theorem fst_eMinus : (eMinus : Bicomplex ℝ).fst = 0 := by
   apply Complex.ext <;> simp [invOf_eq_inv]
+
 @[simp] theorem fst_i : (i : Bicomplex ℝ).fst = Complex.I := by apply Complex.ext <;> simp
+
 @[simp] theorem fst_j : (j : Bicomplex ℝ).fst = -Complex.I := by apply Complex.ext <;> simp
+
 @[simp] theorem fst_ij : (ij : Bicomplex ℝ).fst = 1 := by apply Complex.ext <;> simp
+
 @[simp] theorem fst_conjI (z : Bicomplex ℝ) : (conjI z).fst = starRingEnd ℂ z.snd := by
   apply Complex.ext <;> simp <;> ring
+
 @[simp] theorem fst_conjJ (z : Bicomplex ℝ) : (conjJ z).fst = z.snd := by
   apply Complex.ext <;> simp; ring
+
 @[simp] theorem fst_conjIJ (z : Bicomplex ℝ) : (conjIJ z).fst = starRingEnd ℂ z.fst := by
   apply Complex.ext <;> simp; ring
+
 @[simp, norm_cast] theorem fst_coe (r : ℝ) : (r : Bicomplex ℝ).fst = r := by
   apply Complex.ext <;> simp
 
 @[simp] theorem snd_zero : (0 : Bicomplex ℝ).snd = 0 := by rw [snd_def, map_zero, Prod.snd_zero]
+
 @[simp] theorem snd_one : (1 : Bicomplex ℝ).snd = 1 := by rw [snd_def, map_one, Prod.snd_one]
+
 @[simp] theorem snd_add (z w : Bicomplex ℝ) : (z + w).snd = z.snd + w.snd := by
   rw [snd_def, snd_def, snd_def, map_add, Prod.snd_add]
+
 @[simp] theorem snd_neg (z : Bicomplex ℝ) : (-z).snd = -z.snd := by rw [snd_def, map_neg]; rfl
+
 @[simp] theorem snd_sub (z w : Bicomplex ℝ) : (z - w).snd = z.snd - w.snd := by
   rw [snd_def, snd_def, snd_def, map_sub, Prod.snd_sub]
+
 @[simp] theorem snd_mul (z w : Bicomplex ℝ) : (z * w).snd = z.snd * w.snd := by
   rw [snd_def, snd_def, snd_def, map_mul, Prod.snd_mul]
+
 @[simp] theorem snd_pow (z : Bicomplex ℝ) (n : ℕ) : (z ^ n).snd = z.snd ^ n := by
   rw [snd_def, snd_def, map_pow]; rfl
+
 @[simp, norm_cast] theorem snd_natCast (n : ℕ) : (n : Bicomplex ℝ).snd = n := by
   rw [snd_def, map_natCast, Prod.snd_natCast]
+
 @[simp, norm_cast] theorem snd_intCast (n : ℤ) : (n : Bicomplex ℝ).snd = n := by
   rw [snd_def, map_intCast, Prod.snd_intCast]
+
 @[simp] theorem snd_real_smul (r : ℝ) (z : Bicomplex ℝ) : (r • z).snd = (r : ℂ) * z.snd := by
   rw [snd_def, snd_def, map_smul]; exact Complex.real_smul
+
 theorem snd_ofComplexIReal (c : ℂ) : (ofComplexIReal c).snd = c := by
   apply Complex.ext <;> simp
+
 @[simp] theorem snd_ePlus : (ePlus : Bicomplex ℝ).snd = 0 := by
   apply Complex.ext <;> simp [invOf_eq_inv]
+
 @[simp] theorem snd_eMinus : (eMinus : Bicomplex ℝ).snd = 1 := by
   apply Complex.ext <;> simp [invOf_eq_inv]; norm_num
+
 @[simp] theorem snd_i : (i : Bicomplex ℝ).snd = Complex.I := by apply Complex.ext <;> simp
+
 @[simp] theorem snd_j : (j : Bicomplex ℝ).snd = Complex.I := by apply Complex.ext <;> simp
+
 @[simp] theorem snd_ij : (ij : Bicomplex ℝ).snd = -1 := by apply Complex.ext <;> simp
+
 @[simp] theorem snd_conjI (z : Bicomplex ℝ) : (conjI z).snd = starRingEnd ℂ z.fst := by
   apply Complex.ext <;> simp; ring
+
 @[simp] theorem snd_conjJ (z : Bicomplex ℝ) : (conjJ z).snd = z.fst := by
   apply Complex.ext <;> simp; ring
+
 @[simp] theorem snd_conjIJ (z : Bicomplex ℝ) : (conjIJ z).snd = starRingEnd ℂ z.snd := by
   apply Complex.ext <;> simp; ring
+
 @[simp, norm_cast] theorem snd_coe (r : ℝ) : (r : Bicomplex ℝ).snd = r := by
   apply Complex.ext <;> simp
 
@@ -182,8 +223,10 @@ theorem ofIdempotent_def (a b : ℂ) :
 
 @[simp] theorem fst_ofIdempotent (a b : ℂ) : (ofIdempotent a b).fst = a := by
   rw [fst_def, ofIdempotent_def, AlgEquiv.apply_symm_apply]
+
 @[simp] theorem snd_ofIdempotent (a b : ℂ) : (ofIdempotent a b).snd = b := by
   rw [snd_def, ofIdempotent_def, AlgEquiv.apply_symm_apply]
+
 @[simp] theorem ofIdempotent_fst_snd (z : Bicomplex ℝ) : ofIdempotent z.fst z.snd = z := by
   rw [ofIdempotent_def, fst_def, snd_def, Prod.mk.eta, AlgEquiv.symm_apply_apply]
 
@@ -201,19 +244,27 @@ theorem ofIdempotent_eq_idempotent_sum (a b : ℂ) :
   rw [ofIdempotent_def, peirceComplexAlgEquiv_symm_eq_idempotent_sum]
 
 theorem ofIdempotent_zero : ofIdempotent 0 0 = 0 := by apply idempotent_ext <;> simp
+
 theorem ofIdempotent_one : ofIdempotent 1 1 = 1 := by apply idempotent_ext <;> simp
+
 @[simp] theorem ofIdempotent_add (a₁ b₁ a₂ b₂ : ℂ) : ofIdempotent a₁ b₁ + ofIdempotent a₂ b₂ =
     ofIdempotent (a₁ + a₂) (b₁ + b₂) := by apply idempotent_ext <;> simp
+
 @[simp] theorem ofIdempotent_neg (a b : ℂ) :
     -ofIdempotent a b = ofIdempotent (-a) (-b) := by apply idempotent_ext <;> simp
+
 @[simp] theorem ofIdempotent_sub (a₁ b₁ a₂ b₂ : ℂ) : ofIdempotent a₁ b₁ - ofIdempotent a₂ b₂ =
     ofIdempotent (a₁ - a₂) (b₁ - b₂) := by apply idempotent_ext <;> simp
+
 @[simp] theorem ofIdempotent_mul (a₁ b₁ a₂ b₂ : ℂ) : ofIdempotent a₁ b₁ * ofIdempotent a₂ b₂ =
     ofIdempotent (a₁ * a₂) (b₁ * b₂) := by apply idempotent_ext <;> simp
+
 @[simp] theorem ofIdempotent_pow (a b : ℂ) (n : ℕ) :
     ofIdempotent a b ^ n = ofIdempotent (a ^ n) (b ^ n) := by apply idempotent_ext <;> simp
+
 @[simp] theorem conjIJ_ofIdempotent (a b : ℂ) : conjIJ (ofIdempotent a b) =
     ofIdempotent (starRingEnd ℂ a) (starRingEnd ℂ b) := by apply idempotent_ext <;> simp
+
 @[simp] theorem ofIdempotent_same (a : ℂ) : ofIdempotent a a = ofComplexIReal a := by
   apply idempotent_ext <;> [rw [fst_ofIdempotent, fst_ofComplexIReal];
     rw [snd_ofIdempotent, snd_ofComplexIReal]]
@@ -226,36 +277,50 @@ theorem ofRealIdempotent_def (a b : ℝ) : ofRealIdempotent a b = ofIdempotent a
 
 @[simp] theorem fst_ofRealIdempotent (a b : ℝ) : (ofRealIdempotent a b).fst = a := by
   rw [ofRealIdempotent_def, fst_ofIdempotent]
+
 @[simp] theorem snd_ofRealIdempotent (a b : ℝ) : (ofRealIdempotent a b).snd = b := by
   rw [ofRealIdempotent_def, snd_ofIdempotent]
+
 @[simp] theorem re_ofRealIdempotent (a b : ℝ) : (ofRealIdempotent a b).re =
   (2 : ℝ)⁻¹ * (a + b) := by simp [ofRealIdempotent_def, ofIdempotent_def]
+
 @[simp] theorem imI_ofRealIdempotent (a b : ℝ) : (ofRealIdempotent a b).imI = 0 := by
   simp [ofRealIdempotent_def, ofIdempotent_def]
+
 @[simp] theorem imJ_ofRealIdempotent (a b : ℝ) : (ofRealIdempotent a b).imJ = 0 := by
   simp [ofRealIdempotent_def, ofIdempotent_def]
+
 @[simp] theorem imIJ_ofRealIdempotent (a b : ℝ) :
     (ofRealIdempotent a b).imIJ = (2 : ℝ)⁻¹ * (a - b) := by
   simp [ofRealIdempotent_def, ofIdempotent_def]
+
 @[simp] theorem ofRealIdempotent_zero : ofRealIdempotent 0 0 = 0 := by
   apply idempotent_ext <;> simp
+
 @[simp] theorem ofRealIdempotent_one : ofRealIdempotent 1 1 = 1 := by
   apply idempotent_ext <;> simp
+
 @[simp] theorem ofRealIdempotent_add (a₁ b₁ a₂ b₂ : ℝ) :
     ofRealIdempotent a₁ b₁ + ofRealIdempotent a₂ b₂ =
       ofRealIdempotent (a₁ + a₂) (b₁ + b₂) := by apply idempotent_ext <;> simp
+
 @[simp] theorem ofRealIdempotent_neg (a b : ℝ) :
     -ofRealIdempotent a b = ofRealIdempotent (-a) (-b) := by apply idempotent_ext <;> simp
+
 @[simp] theorem ofRealIdempotent_sub (a₁ b₁ a₂ b₂ : ℝ) :
     ofRealIdempotent a₁ b₁ - ofRealIdempotent a₂ b₂ =
       ofRealIdempotent (a₁ - a₂) (b₁ - b₂) := by apply idempotent_ext <;> simp
+
 @[simp] theorem ofRealIdempotent_mul (a₁ b₁ a₂ b₂ : ℝ) :
     ofRealIdempotent a₁ b₁ * ofRealIdempotent a₂ b₂ =
       ofRealIdempotent (a₁ * a₂) (b₁ * b₂) := by apply idempotent_ext <;> simp
+
 @[simp] theorem ofRealIdempotent_pow (a b : ℝ) (n : ℕ) : ofRealIdempotent a b ^ n =
     ofRealIdempotent (a ^ n) (b ^ n) := by apply idempotent_ext <;> simp
+
 @[simp] theorem conjIJ_ofRealIdempotent (a b : ℝ) :
     conjIJ (ofRealIdempotent a b) = ofRealIdempotent a b := by apply idempotent_ext <;> simp
+
 theorem ofRealIdempotent_same (a : ℝ) : ofRealIdempotent a a = (a : Bicomplex ℝ) := by
   apply idempotent_ext <;> simp
 
@@ -309,8 +374,10 @@ theorem mem_range_ofComplexIReal_iff_imJ_imIJ (z : Bicomplex ℝ) :
 
 @[continuity] theorem continuous_fst : Continuous fst :=
   _root_.continuous_fst.comp peirceComplexContinuousLinearEquiv.continuous
+
 @[continuity] theorem continuous_snd : Continuous snd :=
   _root_.continuous_snd.comp peirceComplexContinuousLinearEquiv.continuous
+
 @[continuity] theorem continuous_ofIdempotent : Continuous (fun p : ℂ × ℂ ↦ ofIdempotent p.1 p.2) :=
   peirceComplexContinuousLinearEquiv.symm.continuous
 
@@ -460,6 +527,7 @@ theorem isClosed_nonnegHyperbolic : IsClosed nonnegHyperbolic := by
 
 theorem zero_mem_nonnegHyperbolic : (0 : Bicomplex ℝ) ∈ nonnegHyperbolic := by
   simp [mem_nonnegHyperbolic_iff]
+
 theorem one_mem_nonnegHyperbolic : (1 : Bicomplex ℝ) ∈ nonnegHyperbolic := by
   simp [mem_nonnegHyperbolic_iff]
 
@@ -493,16 +561,24 @@ noncomputable def hypNorm (z : Bicomplex ℝ) : Bicomplex ℝ := ofRealIdempoten
 theorem hypNorm_def (z : Bicomplex ℝ) : hypNorm z = ofRealIdempotent ‖z.fst‖ ‖z.snd‖ := by rfl
 
 @[simp] theorem fst_hypNorm (z : Bicomplex ℝ) : (hypNorm z).fst = ‖z.fst‖ := by simp [hypNorm_def]
+
 @[simp] theorem snd_hypNorm (z : Bicomplex ℝ) : (hypNorm z).snd = ‖z.snd‖ := by simp [hypNorm_def]
+
 theorem hypNorm_mem_nonnegHyperbolic (z : Bicomplex ℝ) : hypNorm z ∈ nonnegHyperbolic := by
   rw [hypNorm_def, ofRealIdempotent_mem_nonnegHyperbolic_iff]; exact ⟨norm_nonneg _, norm_nonneg _⟩
+
 theorem hypNorm_mem_hyperbolicNumbers (z : Bicomplex ℝ) : hypNorm z ∈ hyperbolicNumbers :=
   ofRealIdempotent_mem_hyperbolicNumbers _ _
+
 @[simp] theorem hypNorm_mul (z w : Bicomplex ℝ) : hypNorm (z * w) = hypNorm z * hypNorm w := by
   rw [hypNorm_def, hypNorm_def, hypNorm_def, ofRealIdempotent_mul]; simp
+
 @[simp] theorem hypNorm_zero : hypNorm 0 = 0 := by simp [hypNorm_def]
+
 @[simp] theorem hypNorm_one : hypNorm 1 = 1 := by simp [hypNorm_def]
+
 @[simp] theorem hypNorm_neg (z : Bicomplex ℝ) : hypNorm (-z) = hypNorm z := by simp [hypNorm_def]
+
 @[simp] theorem hypNorm_conjIJ (z : Bicomplex ℝ) : hypNorm (conjIJ z) = hypNorm z := by
   simp [hypNorm_def]
 

@@ -44,11 +44,14 @@ variable (ωx ωy : List b.support) (ws : Fin ((knosRootSeq P b ωx ωy).length 
 private noncomputable def knosToPathIdx :
     Fin (knosRootSeq P b ωx ωy).length ≃ Fin (minusculeAlcovePath P b ωx ωy).length :=
   finCongr (by simp)
+
 private noncomputable def knosToPathVert :
     Fin ((knosRootSeq P b ωx ωy).length + 1) ≃ Fin ((minusculeAlcovePath P b ωx ωy).length + 1) :=
   finCongr (by simp)
+
 private lemma knosToPathVert_symm_castSucc (t : Fin (knosRootSeq P b ωx ωy).length) :
     (knosToPathVert P b ωx ωy).symm (knosToPathIdx P b ωx ωy t).castSucc = t.castSucc := Fin.ext rfl
+
 private lemma knosToPathVert_symm_succ (t : Fin (knosRootSeq P b ωx ωy).length) :
     (knosToPathVert P b ωx ωy).symm (knosToPathIdx P b ωx ωy t).succ = t.succ := Fin.ext rfl
 

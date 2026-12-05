@@ -9,9 +9,10 @@ import Mathlib.Analysis.Convex.Cone.Extension
 # Bavard's Duality Theorem, Comparison Kernel Vanishing, and Free-Group Extremals
 
 Bavard's 1991 Hahn–Banach duality theorem equating stable commutator length on `[G, G]` with the
-normalized supremum over homogeneous quasimorphisms, extremal attainment, equivalence of `scl_G ≡ 0`
-with `Hom(G, ℝ) ≃ HQM(G)` and `ker(comp^2) = 0`, vanishing on discrete amenable groups, and exact
-extremal computation `scl_{F(α)}([a, b]) = 1 / 2` on non-abelian free groups.
+normalized supremum over homogeneous quasimorphisms, extremal attainment, equivalence of
+`scl_G ≡ 0` with bijectivity of `addHomToHQM G` and (for `G : Type`) `ker(comp^2) = ⊥`, vanishing
+on discrete amenable groups, and exact extremal computation `scl_{F(α)}([a, b]) = 1 / 2` on
+non-abelian free groups.
 
 ## Main declarations
 
@@ -25,7 +26,8 @@ extremal computation `scl_{F(α)}([a, b]) = 1 / 2` on non-abelian free groups.
   `Group.tfae_forall_stableCommutatorLength_eq_zero`,
   `Group.stableCommutatorLength_eq_zero_of_amenable`.
 - `FreeGroup.isExtremal_quarter_homogenize_brooksCyclic`,
-  `FreeGroup.stableCommutatorLength_commutatorElementSubgroup_of_ne`.
+  `FreeGroup.stableCommutatorLength_commutatorElementSubgroup_of_ne`,
+  `Group.exists_nontrivial_stableCommutatorLength_witnesses`.
 -/
 
 @[expose] public section
@@ -129,6 +131,7 @@ private lemma exists_int_approx_of_real_rel {ι α : Type*} (gen : ι → α →
 
 private noncomputable def wordAb {α : Type*} : FreeGroup α →* Multiplicative (α →₀ ℤ) :=
   FreeGroup.lift fun x ↦ Multiplicative.ofAdd (Finsupp.single x 1)
+
 private lemma mem_commutator_freeGroup_of_wordAb_eq_one {α : Type*} {w : FreeGroup α}
     (hw : Multiplicative.toAdd (wordAb w) = 0) : w ∈ commutator (FreeGroup α) := by
   let f : (α →₀ ℤ) →+ Additive (Group.Abelianization (FreeGroup α)) :=
@@ -142,6 +145,7 @@ private lemma mem_commutator_freeGroup_of_wordAb_eq_one {α : Type*} {w : FreeGr
     | inv_of x ih => rw [map_inv, toAdd_inv, map_neg, toMul_neg, ih, map_inv]
     | mul u v ihu ihv => rw [map_mul, toAdd_mul, map_add, toMul_add, ihu, ihv, map_mul]
   rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, ← hcomp w, hw]; simp
+
 private lemma toAdd_wordAb_list_prod {α ι : Type*} (l : List ι) (f : ι → FreeGroup α) :
     Multiplicative.toAdd (wordAb (l.map f).prod) =
       (l.map fun i ↦ Multiplicative.toAdd (wordAb (f i))).sum := by
@@ -149,12 +153,16 @@ private lemma toAdd_wordAb_list_prod {α ι : Type*} (l : List ι) (f : ι → F
   | nil => simp
   | cons _ _ ih =>
     rw [List.map_cons, List.prod_cons, map_mul, toAdd_mul, ih, List.map_cons, List.sum_cons]
+
 private lemma cast_single_eq {α : Type*} (a z : α) (c : ℤ) :
     (Finsupp.single a c z : ℝ) = Finsupp.single a (c : ℝ) z := by by_cases h : a = z <;> simp [h]
+
 private noncomputable def chainBarNorm {α β : Type*} (ξ : (α ⊕ β) →₀ ℝ) : ℝ :=
   ξ.sum fun i v ↦ if i.isLeft then |v| else 0
+
 private lemma chainBarNorm_nonneg {α β : Type*} (ξ : (α ⊕ β) →₀ ℝ) : 0 ≤ chainBarNorm ξ :=
   Finset.sum_nonneg fun i _ ↦ by cases i <;> simp [abs_nonneg]
+
 private lemma chainBarNorm_add_le {α β : Type*} (ξ₁ ξ₂ : (α ⊕ β) →₀ ℝ) :
     chainBarNorm (ξ₁ + ξ₂) ≤ chainBarNorm ξ₁ + chainBarNorm ξ₂ := by
   classical
@@ -165,14 +173,17 @@ private lemma chainBarNorm_add_le {α β : Type*} (ξ₁ ξ₂ : (α ⊕ β) →
   rw [hsub _ Finsupp.support_add, hsub _ Finset.subset_union_left, hsub _ Finset.subset_union_right,
     ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun i _ ↦ by cases i <;> simp [abs_add_le]
+
 private lemma chainBarNorm_smul {α β : Type*} (c : ℝ) (ξ : (α ⊕ β) →₀ ℝ) :
     chainBarNorm (c • ξ) = |c| * chainBarNorm ξ := by
   classical
   rw [chainBarNorm, Finsupp.sum_of_support_subset (c • ξ) Finsupp.support_smul _ (by simp),
     chainBarNorm, Finsupp.sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by cases i <;> simp [abs_mul]
+
 private lemma chainBarNorm_neg {α β : Type*} (ξ : (α ⊕ β) →₀ ℝ) :
     chainBarNorm (-ξ) = chainBarNorm ξ := by simpa using chainBarNorm_smul (-1) ξ
+
 private lemma chainBarNorm_single {α β : Type*} (i : α ⊕ β) (c : ℝ) :
     chainBarNorm (Finsupp.single i c) = if i.isLeft then |c| else 0 :=
   Finsupp.sum_single_index (by simp)
@@ -185,16 +196,21 @@ variable {G : Type*} [Group G]
 private noncomputable def chainGenInt : (G × G) ⊕ (G × ℤ) → G →₀ ℤ
   | Sum.inl p => Finsupp.single p.2 1 - Finsupp.single (p.1 * p.2) 1 + Finsupp.single p.1 1
   | Sum.inr (u, k) => k • Finsupp.single u 1 - Finsupp.single (u ^ k) 1
+
 private noncomputable def chainGenReal (i : (G × G) ⊕ (G × ℤ)) : G →₀ ℝ :=
   (chainGenInt i).mapRange Int.cast Int.cast_zero
+
 private noncomputable def chainLin : (((G × G) ⊕ (G × ℤ)) →₀ ℝ) →ₗ[ℝ] (G →₀ ℝ) :=
   Finsupp.linearCombination ℝ chainGenReal
+
 private lemma chainGenReal_inl (x y : G) : chainGenReal (Sum.inl (x, y)) =
     Finsupp.single y (1 : ℝ) - Finsupp.single (x * y) 1 + Finsupp.single x 1 := by
   ext z; simp [chainGenReal, chainGenInt, cast_single_eq]
+
 private lemma chainGenReal_pow (u : G) (k : ℤ) :
     chainGenReal (Sum.inr (u, k)) = (k : ℝ) • Finsupp.single u 1 - Finsupp.single (u ^ k) 1 := by
   ext z; simp [chainGenReal, chainGenInt, cast_single_eq]
+
 private lemma single_commutator_mem_range_chainLin (g : commutator G) :
     Finsupp.single (g : G) (1 : ℝ) ∈ LinearMap.range (chainLin (G := G)) := by
   let R := LinearMap.range (chainLin (G := G))
@@ -225,6 +241,7 @@ private lemma single_commutator_mem_range_chainLin (g : commutator G) :
 private def chainGenWord : (G × G) ⊕ (G × ℤ) → FreeGroup G
   | Sum.inl p => FreeGroup.of p.1 * FreeGroup.of p.2 * (FreeGroup.of (p.1 * p.2))⁻¹
   | Sum.inr (u, k) => FreeGroup.of u ^ k * (FreeGroup.of (u ^ k))⁻¹
+
 private lemma toAdd_wordAb_chainGenWord (i : (G × G) ⊕ (G × ℤ)) :
     Multiplicative.toAdd (wordAb (chainGenWord i)) = chainGenInt i := by
   rcases i with p | ⟨u, k⟩
@@ -232,6 +249,7 @@ private lemma toAdd_wordAb_chainGenWord (i : (G × G) ⊕ (G × ℤ)) :
       toAdd_inv, toAdd_ofAdd, chainGenInt]; abel
   · simp only [chainGenWord, map_mul, map_zpow, map_inv, wordAb, FreeGroup.lift_apply_of,
       toAdd_mul, toAdd_zpow, toAdd_inv, chainGenInt, sub_eq_add_neg]; rfl
+
 private lemma commutatorLength_zpow_le (u : commutator G) (c : ℤ) :
     commutatorLength (u ^ c) ≤ c.natAbs * commutatorLength u := by
   have hnat : ∀ n : ℕ, commutatorLength (u ^ n) ≤ n * commutatorLength u := fun n ↦ by
@@ -243,6 +261,7 @@ private lemma commutatorLength_zpow_le (u : commutator G) (c : ℤ) :
   cases c with
   | ofNat n => simpa using hnat n
   | negSucc n => rw [zpow_negSucc, commutatorLength_inv]; exact hnat (n + 1)
+
 private lemma exists_comm_of_chainGenWord_list (m : ℕ) (l : List ((G × G) ⊕ (G × ℤ)))
     (z : (G × G) ⊕ (G × ℤ) → ℤ) :
     ∃ w : commutator G, commutatorLength w ≤

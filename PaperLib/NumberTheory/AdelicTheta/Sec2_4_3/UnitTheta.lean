@@ -68,9 +68,11 @@ attribute [local instance] Classical.propDecidable
 
 private abbrev SUnitG (K : Type*) [Field K] [NumberField K]
     (S : Finset (HeightOneSpectrum (𝓞 K))) := (S : Set (HeightOneSpectrum (𝓞 K))).unit K
+
 private abbrev archAct {K : Type*} [Field K] [NumberField K]
     {S : Finset (HeightOneSpectrum (𝓞 K))} (g : SLocalIdeleGroup K S) : mixedSpace K :=
   InfiniteAdeleRing.ringEquiv_mixedSpace K (g : SLocalAdeleRing K S).1
+
 private abbrev finAct {K : Type*} [Field K] [NumberField K]
     {S : Finset (HeightOneSpectrum (𝓞 K))} (g : SLocalIdeleGroup K S) (x : K) :
     SLocalFiniteRing K S :=
@@ -86,14 +88,17 @@ variable (K : Type*) [Field K] [NumberField K] (S : Finset (HeightOneSpectrum (�
 def sUnitToNonzeroSInteger (u : (S : Set (HeightOneSpectrum (𝓞 K))).unit K) :
     {α : SIntegers K S // α ≠ 0} :=
   ⟨⟨((u : Kˣ) : K), fun v hv ↦ (u.2 v hv).le⟩, fun h0 ↦ (u : Kˣ).ne_zero (congrArg Subtype.val h0)⟩
+
 /-- `sUnitToNonzeroSInteger K S` is injective. -/
 theorem sUnitToNonzeroSInteger_injective : Function.Injective (sUnitToNonzeroSInteger K S) :=
   fun _ _ h ↦ Subtype.ext <| Units.ext <|
     congrArg (fun x : {α : SIntegers K S // α ≠ 0} ↦ (x.1 : K)) h
+
 /-- The individual `S`-unit summand `f(g_∞ u, g_S u)` of the `S`-local unit theta series. -/
 def sLocalUnitSummand (f : SLocalSchwartz K S) (g : SLocalIdeleGroup K S)
     (u : (S : Set (HeightOneSpectrum (𝓞 K))).unit K) : ℂ :=
   f.evalAt (archAct g * mixedEmbedding K ((u : Kˣ) : K)) (finAct g ((u : Kˣ) : K))
+
 /-- Definitional formula for `sLocalUnitSummand`. -/
 theorem sLocalUnitSummand_def (f : SLocalSchwartz K S) (g : SLocalIdeleGroup K S)
     (u : (S : Set (HeightOneSpectrum (𝓞 K))).unit K) :
@@ -105,9 +110,11 @@ theorem sLocalUnitSummand_def (f : SLocalSchwartz K S) (g : SLocalIdeleGroup K S
           algebraMap K (v.1.adicCompletion K) ((u : Kˣ) : K)) := by
   unfold sLocalUnitSummand
   rfl
+
 /-- The pure `S`-local unit theta series `∑_{u ∈ 𝒪_{K, S}ˣ} f(g_∞ u, g_S u)`. -/
 def sLocalUnitTheta (f : SLocalSchwartz K S) (g : SLocalIdeleGroup K S) : ℂ :=
   ∑' u : (S : Set (HeightOneSpectrum (𝓞 K))).unit K, sLocalUnitSummand K S f g u
+
 /-- Definitional formula for `sLocalUnitTheta`. -/
 theorem sLocalUnitTheta_def (f : SLocalSchwartz K S) (g : SLocalIdeleGroup K S) :
     sLocalUnitTheta K S f g =
@@ -130,13 +137,16 @@ private lemma sLocalUnitSummand_section_mul (f : SLocalSchwartz K S) (t : ℝ≥
 private def sBoundedSUnitToBounded (M : ℕ)
     (u : {u : SUnitG K S // ((u : Kˣ) : K) ∈ sIntegerBoundedSet K S M}) :
     {α : K // α ∈ sIntegerBoundedSet K S M ∧ α ≠ 0} := ⟨((u.1 : Kˣ) : K), u.2, (u.1 : Kˣ).ne_zero⟩
+
 private lemma sBoundedSUnitToBounded_injective (M : ℕ) :
     Function.Injective (sBoundedSUnitToBounded K S M) := fun _ _ h ↦
   Subtype.ext (Subtype.ext (Units.ext (congrArg Subtype.val h)))
+
 private def extendBounded (M : ℕ) (w₀ : {α : K // α ∈ sIntegerBoundedSet K S M ∧ α ≠ 0} → ℝ)
     (u : SUnitG K S) : ℝ :=
   if h : ((u : Kˣ) : K) ∈ sIntegerBoundedSet K S M then
     w₀ ⟨((u : Kˣ) : K), h, (u : Kˣ).ne_zero⟩ else 0
+
 private lemma summable_and_tsum_extendBounded (M : ℕ)
     {w₀ : {α : K // α ∈ sIntegerBoundedSet K S M ∧ α ≠ 0} → ℝ} (hw₀ : Summable w₀)
     (hnn : ∀ α, 0 ≤ w₀ α) :
@@ -153,6 +163,7 @@ private lemma summable_and_tsum_extendBounded (M : ℕ)
   rw [← Subtype.val_injective.tsum_eq fun u hu ↦ Classical.byContradiction fun hn ↦ hu (hvan u hn)]
   exact (tsum_congr fun u ↦ congrFun heq u).trans_le
     (tsum_comp_le_tsum_of_inj hw₀ hnn (sBoundedSUnitToBounded_injective K S M))
+
 private lemma norm_summand_le_extendBounded {n M : ℕ} (f : SLocalSchwartzLevel K S n) (t : ℝ≥0ˣ)
     (g₁ : sLocalIdeleNormOne K S) (hM : ∀ α : K, α ∈ SIntegers K S →
       finAct g₁.1 α ∈ sLocalCompactBall K S n → α ∈ sIntegerBoundedSet K S M)
@@ -166,6 +177,7 @@ private lemma norm_summand_le_extendBounded {n M : ℕ} (f : SLocalSchwartzLevel
   · rw [dite_eq_left hm]; exact hle ⟨_, hm, (u : Kˣ).ne_zero⟩
   · rw [dite_eq_right hm, (mem_sLocalSchwartzLevel_iff.mp f.2).1 _ fun hb ↦
       hm (hM _ (sUnitToNonzeroSInteger K S u).1.2 hb), zero_apply, norm_zero]
+
 private lemma exists_ray_majorant {n : ℕ} (fL : SLocalSchwartzLevel K S n)
     (g₁ : sLocalIdeleNormOne K S) {t₀ : ℝ} (ht₀ : 0 < t₀) :
     ∃ w : SUnitG K S → ℝ, Summable w ∧ ∀ ⦃t : ℝ⦄, t₀ ≤ t → ∀ u : SUnitG K S,
@@ -195,20 +207,25 @@ theorem summable_norm_sLocalUnitSummand (f : SLocalSchwartz K S) (g : SLocalIdel
     rw [posRealOfPos_coe, coe_sLocalNormOneProdEquiv_fst, mul_comm, inv_mul_cancel_right]]
   obtain ⟨w, hw, hbd⟩ := exists_ray_majorant K S ⟨f, hn⟩ g₁ (sLocalIdeleNorm_pos g)
   exact Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (hbd le_rfl) hw
+
 /-- The `S`-local unit theta series is unconditionally summable for every `f` and `g`. -/
 theorem summable_sLocalUnitSummand (f : SLocalSchwartz K S) (g : SLocalIdeleGroup K S) :
     Summable (sLocalUnitSummand K S f g) := (summable_norm_sLocalUnitSummand K S f g).of_norm
+
 @[simp] theorem sLocalUnitTheta_zero (g : SLocalIdeleGroup K S) : sLocalUnitTheta K S 0 g = 0 := by
   simp [sLocalUnitTheta, sLocalUnitSummand]
+
 /-- `sLocalUnitTheta` is additive in `f`. -/
 theorem sLocalUnitTheta_add (f₁ f₂ : SLocalSchwartz K S) (g : SLocalIdeleGroup K S) :
     sLocalUnitTheta K S (f₁ + f₂) g = sLocalUnitTheta K S f₁ g + sLocalUnitTheta K S f₂ g := by
   rw [sLocalUnitTheta, sLocalUnitTheta, sLocalUnitTheta,
     ← (summable_sLocalUnitSummand K S f₁ g).tsum_add (summable_sLocalUnitSummand K S f₂ g)]; rfl
+
 /-- `sLocalUnitTheta` is `ℂ`-homogeneous in `f`. -/
 theorem sLocalUnitTheta_smul (c : ℂ) (f : SLocalSchwartz K S) (g : SLocalIdeleGroup K S) :
     sLocalUnitTheta K S (c • f) g = c * sLocalUnitTheta K S f g := by
   rw [sLocalUnitTheta, sLocalUnitTheta, ← tsum_mul_left]; exact tsum_congr fun _ ↦ rfl
+
 /-- `sLocalUnitTheta` preserves subtraction in `f`. -/
 theorem sLocalUnitTheta_sub (f₁ f₂ : SLocalSchwartz K S) (g : SLocalIdeleGroup K S) :
     sLocalUnitTheta K S (f₁ - f₂) g = sLocalUnitTheta K S f₁ g - sLocalUnitTheta K S f₂ g := by
@@ -240,20 +257,25 @@ def sLocalUnitThetaClass (f : SLocalSchwartz K S) (c : SLocalIdeleClassGroup K S
     obtain ⟨u, hu⟩ := mem_sUnitSubgroup_iff.mp (QuotientGroup.leftRel_apply.mp h)
     have h1 : g₁ * (g₁⁻¹ * g₂) = g₁ * sUnitEmbedding K S u := congrArg (g₁ * ·) hu.symm
     rw [mul_inv_cancel_left, mul_comm] at h1; rw [h1, sLocalUnitTheta_sUnitEmbedding_mul]
+
 @[simp] theorem sLocalUnitThetaClass_mk (f : SLocalSchwartz K S) (g : SLocalIdeleGroup K S) :
     sLocalUnitThetaClass K S f (QuotientGroup.mk g) = sLocalUnitTheta K S f g := by rfl
+
 @[simp] theorem sLocalUnitThetaClass_zero (c : SLocalIdeleClassGroup K S) :
     sLocalUnitThetaClass K S 0 c = 0 := by
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective c; exact sLocalUnitTheta_zero K S g
+
 /-- `sLocalUnitThetaClass` is additive in `f`. -/
 theorem sLocalUnitThetaClass_add (f₁ f₂ : SLocalSchwartz K S) (c : SLocalIdeleClassGroup K S) :
     sLocalUnitThetaClass K S (f₁ + f₂) c =
       sLocalUnitThetaClass K S f₁ c + sLocalUnitThetaClass K S f₂ c := by
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective c; exact sLocalUnitTheta_add K S f₁ f₂ g
+
 /-- `sLocalUnitThetaClass` is `ℂ`-homogeneous in `f`. -/
 theorem sLocalUnitThetaClass_smul (a : ℂ) (f : SLocalSchwartz K S) (c : SLocalIdeleClassGroup K S) :
     sLocalUnitThetaClass K S (a • f) c = a * sLocalUnitThetaClass K S f c := by
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective c; exact sLocalUnitTheta_smul K S a f g
+
 /-- `sLocalUnitThetaClass` preserves subtraction in `f`. -/
 theorem sLocalUnitThetaClass_sub (f₁ f₂ : SLocalSchwartz K S) (c : SLocalIdeleClassGroup K S) :
     sLocalUnitThetaClass K S (f₁ - f₂) c =
@@ -266,6 +288,7 @@ def sLocalUnitThetaChar (ω : SLocalNormOneClassGroup K S →ₜ* ℂˣ)
   ∫ h : SLocalNormOneClassGroup K S,
     sLocalUnitThetaClass K S f (sLocalNormOneInclusion K S h * QuotientGroup.mk g) *
       (ω h : ℂ) ∂(sLocalNormOneHaar K S)
+
 /-- Definitional formula for `sLocalUnitThetaChar`. -/
 theorem sLocalUnitThetaChar_def (ω : SLocalNormOneClassGroup K S →ₜ* ℂˣ)
     (f : SLocalSchwartz K S) (g : SLocalIdeleGroup K S) :
@@ -274,6 +297,7 @@ theorem sLocalUnitThetaChar_def (ω : SLocalNormOneClassGroup K S →ₜ* ℂˣ)
         sLocalUnitThetaClass K S f (sLocalNormOneInclusion K S h * QuotientGroup.mk g) *
           (ω h : ℂ) ∂(sLocalNormOneHaar K S) := by
   rw [sLocalUnitThetaChar]
+
 /-- `sLocalUnitThetaChar` is invariant under multiplying `g` by a diagonally embedded `S`-unit. -/
 theorem sLocalUnitThetaChar_sUnitEmbedding_mul (ω : SLocalNormOneClassGroup K S →ₜ* ℂˣ)
     (f : SLocalSchwartz K S) (u : (S : Set (HeightOneSpectrum (𝓞 K))).unit K)
@@ -287,6 +311,7 @@ theorem sLocalUnitThetaChar_sUnitEmbedding_mul (ω : SLocalNormOneClassGroup K S
       QuotientGroup.mk' (sUnitSubgroup K S) g
     rw [map_mul, hu1, one_mul]
   simp only [sLocalUnitThetaChar, hmk]
+
 /-- The modulus of `sLocalUnitThetaChar K S ω f g` depends only on `sLocalIdeleNorm K S g`. -/
 theorem norm_sLocalUnitThetaChar_eq_section (ω : SLocalNormOneClassGroup K S →ₜ* ℂˣ)
     (f : SLocalSchwartz K S) (g : SLocalIdeleGroup K S) :
@@ -313,6 +338,7 @@ theorem norm_sLocalUnitThetaChar_eq_section (ω : SLocalNormOneClassGroup K S �
     rw [hdecomp, map_mul, mul_assoc, ← mul_assoc _ _ (ω _ : ℂ), mul_comm ((ω g₁⁻¹ : ℂ)),
       mul_assoc, hchar]
   rw [hshift, norm_mul, norm_sLocalNormOneChar_eq_one ω g₁⁻¹, one_mul]
+
 /-- A uniform bound on `‖sLocalUnitTheta K S f (sLocalNormSection K S t * g₁.1)‖` over all
 `g₁ : sLocalIdeleNormOne K S` transfers to `‖sLocalUnitThetaChar K S ω f g‖`. -/
 theorem norm_sLocalUnitThetaChar_le_of_forall_le (ω : SLocalNormOneClassGroup K S →ₜ* ℂˣ)
@@ -597,6 +623,7 @@ private lemma sum_range_one_add_pow_mul_exp_neg_le (r : ℕ) {R₀ : ℝ} (hR₀
   have hpow1 : (1 : ℝ) ≤ (1 + R₀) ^ r := one_le_pow₀ (by linarith)
   exact (mul_le_mul_of_nonneg_left (add_le_add le_rfl (le_mul_of_one_le_left
     (tsum_nonneg fun _ ↦ by positivity) hpow1)) (by positivity)).trans_eq (by ring)
+
 private lemma exists_log_finitePlace_le_of_isCompact
     {E : Set (sLocalIdeleNormOne K S)} (hE : IsCompact E) (n : ℕ) :
     ∃ L₁ ≥ (0 : ℝ), ∀ g₁ ∈ E, ∀ u : SUnitG K S,
@@ -615,6 +642,7 @@ private lemma exists_log_finitePlace_le_of_isCompact
         HeightOneSpectrum.algebraMap_adicCompletion, Function.comp_apply,
         Algebra.algebraMap_self_apply]] at hy_le
   exact (mul_le_mul_of_nonneg_right ((hbounds g₁ hg₁).2.1 v).1 hpos_u.le).trans hy_le
+
 private lemma exp_le_scaled_mixed_norm {c t : ℝ} (hc : 0 < c) (ht0 : 0 < t)
     {a : mixedSpace K} (ha : ∀ x, c * ‖x‖ ≤ ‖a * x‖) {u : SUnitG K S} {w : InfinitePlace K} {j : ℕ}
     (hw : (Module.finrank ℚ K : ℝ)⁻¹ * Real.log t⁻¹ + Real.log (max 1 c⁻¹) + 1 + (j : ℝ) <
@@ -839,6 +867,7 @@ private lemma norm_sLocalUnitThetaChar_mul_rpow_le_of_forall
   have hnorm : sLocalIdeleNorm K S (sLocalNormSection K S t * g₁.1) = t := by
     rw [map_mul, sLocalIdeleNorm_sLocalNormSection, mem_sLocalIdeleNormOne_iff.mp g₁.2, mul_one]
   simpa only [hnorm] using hbound (sLocalNormSection K S t * g₁.1)
+
 private lemma isBigO_rpow_of_forall_le {Φ : SLocalIdeleGroup K S → ℂ} {ε C : ℝ}
     (hC : ∀ g : SLocalIdeleGroup K S, ‖Φ g‖ * ((sLocalIdeleNorm K S g : ℝ≥0) : ℝ) ^ ε ≤ C) :
     (fun g : SLocalIdeleGroup K S ↦ Φ g * ((((sLocalIdeleNorm K S g : ℝ≥0) : ℝ) ^ ε : ℝ) : ℂ))
@@ -896,6 +925,7 @@ theorem sLocalUnitTheta_mul_rpow_le (f : SLocalSchwartz K S) {ε : ℝ} (hε : 0
   obtain ⟨C, hC, h1, _⟩ :=
     exists_uniform_bound_sLocalUnitTheta_of_isVonNBounded (Bornology.isVonNBounded_singleton f) hε
   exact ⟨C, hC, h1 f (mem_singleton f)⟩
+
 /-- Asymptotic growth bound `Θ^×_{K, S}(f)(g) * |g|_{K, S}^ε = O(1)` along `|g|_{K, S} → 0⁺`. -/
 theorem sLocalUnitTheta_mul_rpow_isBigO (f : SLocalSchwartz K S) {ε : ℝ} (hε : 0 < ε) :
     (fun g : SLocalIdeleGroup K S ↦
@@ -903,6 +933,7 @@ theorem sLocalUnitTheta_mul_rpow_isBigO (f : SLocalSchwartz K S) {ε : ℝ} (hε
       =O[Filter.comap (fun g ↦ ((sLocalIdeleNorm K S g : ℝ≥0) : ℝ)) (𝓝[>] 0)]
       (fun _ ↦ (1 : ℝ)) := by
   obtain ⟨_, _, hC⟩ := sLocalUnitTheta_mul_rpow_le f hε; exact isBigO_rpow_of_forall_le hC
+
 /-- Global `|g|_{K, S}^ε`-weighted bound on `sLocalUnitThetaChar K S ω f` for every `ε > 0`. -/
 theorem sLocalUnitThetaChar_mul_rpow_le (f : SLocalSchwartz K S)
     (ω : SLocalNormOneClassGroup K S →ₜ* ℂˣ) {ε : ℝ} (hε : 0 < ε) :
@@ -910,6 +941,7 @@ theorem sLocalUnitThetaChar_mul_rpow_le (f : SLocalSchwartz K S)
       ‖sLocalUnitThetaChar K S ω f g‖ * ((sLocalIdeleNorm K S g : ℝ≥0) : ℝ) ^ ε ≤ C := by
   obtain ⟨C, hC, hbound⟩ := sLocalUnitTheta_mul_rpow_le f hε
   exact ⟨C, hC, fun g ↦ norm_sLocalUnitThetaChar_mul_rpow_le_of_forall ω f hbound g⟩
+
 /-- Asymptotic growth bound `Θ^×_{K, S, ω}(f)(g) * |g|_{K, S}^ε = O(1)` along `|g|_{K, S} → 0⁺`. -/
 theorem sLocalUnitThetaChar_mul_rpow_isBigO (f : SLocalSchwartz K S)
     (ω : SLocalNormOneClassGroup K S →ₜ* ℂˣ) {ε : ℝ} (hε : 0 < ε) :
@@ -918,6 +950,7 @@ theorem sLocalUnitThetaChar_mul_rpow_isBigO (f : SLocalSchwartz K S)
       =O[Filter.comap (fun g ↦ ((sLocalIdeleNorm K S g : ℝ≥0) : ℝ)) (𝓝[>] 0)]
       (fun _ ↦ (1 : ℝ)) := by
   obtain ⟨_, _, hC⟩ := sLocalUnitThetaChar_mul_rpow_le f ω hε; exact isBigO_rpow_of_forall_le hC
+
 /-- Threshold-uniform growth bound on any von Neumann bounded subset `B ⊆ SLocalSchwartz K S`. -/
 theorem exists_threshold_bound_sLocalUnitTheta_of_isVonNBounded
     {B : Set (SLocalSchwartz K S)} (hB : Bornology.IsVonNBounded ℂ B) {ε : ℝ} (hε : 0 < ε) :
@@ -929,6 +962,7 @@ theorem exists_threshold_bound_sLocalUnitTheta_of_isVonNBounded
         ‖sLocalUnitThetaChar K S ω f g‖ * ((sLocalIdeleNorm K S g : ℝ≥0) : ℝ) ^ ε ≤ C) := by
   obtain ⟨C, hC, h1, h2⟩ := exists_uniform_bound_sLocalUnitTheta_of_isVonNBounded hB hε
   exact ⟨1, one_pos, C, hC, fun f hf g _ ↦ h1 f hf g, fun ω f hf g _ ↦ h2 ω f hf g⟩
+
 /-- Unit-threshold (`|g|_{K, S} < 1`) uniform growth bound on any von Neumann bounded subset
 `B ⊆ SLocalSchwartz K S`. -/
 theorem exists_uniform_bound_sLocalUnitTheta_lt_one_of_isVonNBounded

@@ -96,10 +96,14 @@ variable {R : Type*} [CommRing R]
 
 /-- The $\sigma$-norm $N_\sigma(x) = x \cdot \sigma(x)$ for a ring endomorphism $\sigma$. -/
 def sigmaNorm (σ : R →+* R) (x : R) : R := x * σ x
+
 /-- Definitional unfolding of `FormalGroup.sigmaNorm`. -/
 theorem sigmaNorm_def (σ : R →+* R) (x : R) : sigmaNorm σ x = x * σ x := rfl
+
 @[simp, grind =] theorem sigmaNorm_zero (σ : R →+* R) : sigmaNorm σ 0 = 0 := by simp [sigmaNorm_def]
+
 @[simp, grind =] theorem sigmaNorm_one (σ : R →+* R) : sigmaNorm σ 1 = 1 := by simp [sigmaNorm_def]
+
 @[simp, grind =] theorem sigmaNorm_mul (σ : R →+* R) (x y : R) :
     sigmaNorm σ (x * y) = sigmaNorm σ x * sigmaNorm σ y := by
   simp only [sigmaNorm_def, map_mul]; ring
@@ -110,9 +114,11 @@ def sigmaNormHom (σ : R →+* R) : R →*₀ R where
   map_zero' := sigmaNorm_zero σ
   map_one' := sigmaNorm_one σ
   map_mul' := sigmaNorm_mul σ
+
 /-- Definitional unfolding of `FormalGroup.sigmaNormHom`. -/
 theorem sigmaNormHom_def (σ : R →+* R) :
     sigmaNormHom σ = ⟨⟨sigmaNorm σ, sigmaNorm_zero σ⟩, sigmaNorm_one σ, sigmaNorm_mul σ⟩ := rfl
+
 @[simp, grind =] theorem sigmaNormHom_apply (σ : R →+* R) (x : R) :
     sigmaNormHom σ x = x * σ x := rfl
 
@@ -125,11 +131,14 @@ def hilbert90Quotient (σ : R →+* R) : Rˣ →* Rˣ where
   toFun u := Units.map σ.toMonoidHom u * u⁻¹
   map_one' := by simp
   map_mul' u v := by simp only [map_mul, mul_inv]; ac_rfl
+
 /-- Definitional unfolding of `FormalGroup.hilbert90Quotient`. -/
 theorem hilbert90Quotient_def (σ : R →+* R) (u : Rˣ) :
     hilbert90Quotient σ u = Units.map σ.toMonoidHom u * u⁻¹ := rfl
+
 @[simp, grind =] theorem val_hilbert90Quotient_apply (σ : R →+* R) (u : Rˣ) :
     (hilbert90Quotient σ u : R) = σ u * ↑u⁻¹ := rfl
+
 /-- A unit `u : Rˣ` lies in the kernel of `hilbert90Quotient σ` iff `σ u = u`. -/
 @[grind =] theorem mem_ker_hilbert90Quotient_iff (σ : R →+* R) (u : Rˣ) :
     u ∈ (hilbert90Quotient σ).ker ↔ σ u = u := by
@@ -150,9 +159,11 @@ theorem sigmaNorm_hilbert90Quotient {σ : R →+* R} (hσ : Function.Involutive 
 @[simp, grind =] theorem isHeightTwoMoravaBase_iff (σ : R →+* R) (π : R) :
     IsHeightTwoMoravaBase σ π ↔ Function.Involutive σ ∧ σ π = π :=
   ⟨fun h ↦ ⟨h.involutive, h.map_pi⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
 /-- Involution law $\sigma(\sigma(x)) = x$ for a height-two Morava base. -/
 theorem sigma_sigma {σ : R →+* R} (π : R) [IsHeightTwoMoravaBase σ π] (x : R) :
     σ (σ x) = x := IsHeightTwoMoravaBase.involutive (π := π) x
+
 @[simp, grind =] theorem sigma_pi {σ : R →+* R} {π : R} [IsHeightTwoMoravaBase σ π] :
     σ π = π := IsHeightTwoMoravaBase.map_pi (σ := σ) (π := π)
 
@@ -164,6 +175,7 @@ def intProdSwapRingHom : ℤ × ℤ →+* ℤ × ℤ where
   map_mul' _ _ := rfl
   map_zero' := rfl
   map_add' _ _ := rfl
+
 @[simp, grind =] theorem intProdSwapRingHom_apply (p : ℤ × ℤ) :
     intProdSwapRingHom p = (p.2, p.1) := rfl
 
@@ -205,9 +217,11 @@ variable {R : Type*} [CommRing R] [IsDomain R]
 `FractionRing R`. -/
 noncomputable def fractionRingMapOfInvolutive (σ : R →+* R) (hσ : Function.Involutive σ) :
     FractionRing R →+* FractionRing R := IsFractionRing.map hσ.injective
+
 /-- Definitional unfolding of `FormalGroup.fractionRingMapOfInvolutive`. -/
 theorem fractionRingMapOfInvolutive_def (σ : R →+* R) (hσ : Function.Involutive σ) :
     fractionRingMapOfInvolutive σ hσ = IsFractionRing.map hσ.injective := rfl
+
 @[simp, grind =] theorem fractionRingMapOfInvolutive_algebraMap (σ : R →+* R)
     (hσ : Function.Involutive σ) (x : R) :
     fractionRingMapOfInvolutive σ hσ (algebraMap R (FractionRing R) x) =
@@ -248,83 +262,124 @@ variable {R : Type*} [CommRing R] {σ : R →+* R} {π : R}
 
 /-- Zero element $0 + 0 \cdot S$ of `HeightTwoStabilizerAlg σ π`. -/
 instance instZero : Zero (HeightTwoStabilizerAlg σ π) := ⟨⟨0, 0⟩⟩
+
 /-- Multiplicative identity $1 + 0 \cdot S$ of `HeightTwoStabilizerAlg σ π`. -/
 instance instOne : One (HeightTwoStabilizerAlg σ π) := ⟨⟨1, 0⟩⟩
+
 /-- Componentwise addition on `HeightTwoStabilizerAlg σ π`. -/
 instance instAdd : Add (HeightTwoStabilizerAlg σ π) :=
   ⟨fun x y ↦ ⟨x.a0 + y.a0, x.a1 + y.a1⟩⟩
+
 /-- Componentwise negation on `HeightTwoStabilizerAlg σ π`. -/
 instance instNeg : Neg (HeightTwoStabilizerAlg σ π) := ⟨fun x ↦ ⟨-x.a0, -x.a1⟩⟩
+
 /-- Componentwise subtraction on `HeightTwoStabilizerAlg σ π`. -/
 instance instSub : Sub (HeightTwoStabilizerAlg σ π) :=
   ⟨fun x y ↦ ⟨x.a0 - y.a0, x.a1 - y.a1⟩⟩
+
 /-- Natural-number scalar multiplication on `HeightTwoStabilizerAlg σ π`. -/
 instance instSMulNat : SMul ℕ (HeightTwoStabilizerAlg σ π) :=
   ⟨fun n x ↦ ⟨n • x.a0, n • x.a1⟩⟩
+
 /-- Integer scalar multiplication on `HeightTwoStabilizerAlg σ π`. -/
 instance instSMulInt : SMul ℤ (HeightTwoStabilizerAlg σ π) :=
   ⟨fun n x ↦ ⟨n • x.a0, n • x.a1⟩⟩
+
 /-- Twisted multiplication encoding $S^2 = \pi$ and $\sigma(\omega)\,S = S\,\omega$. -/
 instance instMul : Mul (HeightTwoStabilizerAlg σ π) :=
   ⟨fun x y ↦ ⟨x.a0 * y.a0 + π * x.a1 * σ y.a1, x.a0 * y.a1 + x.a1 * σ y.a0⟩⟩
+
 /-- Natural-number cast into `HeightTwoStabilizerAlg σ π`. -/
 instance instNatCast : NatCast (HeightTwoStabilizerAlg σ π) := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 /-- Integer cast into `HeightTwoStabilizerAlg σ π`. -/
 instance instIntCast : IntCast (HeightTwoStabilizerAlg σ π) := ⟨fun n ↦ ⟨n, 0⟩⟩
 
 @[simp, grind =] theorem zero_a0 : (0 : HeightTwoStabilizerAlg σ π).a0 = 0 := rfl
+
 @[simp, grind =] theorem zero_a1 : (0 : HeightTwoStabilizerAlg σ π).a1 = 0 := rfl
+
 @[simp, grind =] theorem one_a0 : (1 : HeightTwoStabilizerAlg σ π).a0 = 1 := rfl
+
 @[simp, grind =] theorem one_a1 : (1 : HeightTwoStabilizerAlg σ π).a1 = 0 := rfl
+
 @[simp, grind =] theorem add_a0 (x y : HeightTwoStabilizerAlg σ π) : (x + y).a0 = x.a0 + y.a0 := rfl
+
 @[simp, grind =] theorem add_a1 (x y : HeightTwoStabilizerAlg σ π) : (x + y).a1 = x.a1 + y.a1 := rfl
+
 @[simp, grind =] theorem neg_a0 (x : HeightTwoStabilizerAlg σ π) : (-x).a0 = -x.a0 := rfl
+
 @[simp, grind =] theorem neg_a1 (x : HeightTwoStabilizerAlg σ π) : (-x).a1 = -x.a1 := rfl
+
 @[simp, grind =] theorem sub_a0 (x y : HeightTwoStabilizerAlg σ π) : (x - y).a0 = x.a0 - y.a0 := rfl
+
 @[simp, grind =] theorem sub_a1 (x y : HeightTwoStabilizerAlg σ π) : (x - y).a1 = x.a1 - y.a1 := rfl
+
 @[simp, grind =] theorem nsmul_a0 (n : ℕ) (x : HeightTwoStabilizerAlg σ π) :
     (n • x).a0 = n • x.a0 := rfl
+
 @[simp, grind =] theorem nsmul_a1 (n : ℕ) (x : HeightTwoStabilizerAlg σ π) :
     (n • x).a1 = n • x.a1 := rfl
+
 @[simp, grind =] theorem zsmul_a0 (n : ℤ) (x : HeightTwoStabilizerAlg σ π) :
     (n • x).a0 = n • x.a0 := rfl
+
 @[simp, grind =] theorem zsmul_a1 (n : ℤ) (x : HeightTwoStabilizerAlg σ π) :
     (n • x).a1 = n • x.a1 := rfl
+
 @[simp, grind =] theorem mul_a0 (x y : HeightTwoStabilizerAlg σ π) :
     (x * y).a0 = x.a0 * y.a0 + π * x.a1 * σ y.a1 := rfl
+
 @[simp, grind =] theorem mul_a1 (x y : HeightTwoStabilizerAlg σ π) :
     (x * y).a1 = x.a0 * y.a1 + x.a1 * σ y.a0 := rfl
+
 @[simp, grind =] theorem natCast_a0 (n : ℕ) : (n : HeightTwoStabilizerAlg σ π).a0 = n := rfl
+
 @[simp, grind =] theorem natCast_a1 (n : ℕ) : (n : HeightTwoStabilizerAlg σ π).a1 = 0 := rfl
+
 @[simp, grind =] theorem intCast_a0 (n : ℤ) : (n : HeightTwoStabilizerAlg σ π).a0 = n := rfl
+
 @[simp, grind =] theorem intCast_a1 (n : ℤ) : (n : HeightTwoStabilizerAlg σ π).a1 = 0 := rfl
 
 /-- The canonical generator $S = 0 + 1 \cdot S \in \mathcal{O}_D(R, \sigma, \pi)$. -/
 def genS (σ : R →+* R) (π : R) : HeightTwoStabilizerAlg σ π := ⟨0, 1⟩
+
 @[simp, grind =] theorem genS_a0 : (genS σ π).a0 = 0 := rfl
+
 @[simp, grind =] theorem genS_a1 : (genS σ π).a1 = 1 := rfl
 
 /-- Conjugation $\overline{\alpha_0 + \alpha_1 S} = \sigma(\alpha_0) - \alpha_1 S$. -/
 def conj (x : HeightTwoStabilizerAlg σ π) : HeightTwoStabilizerAlg σ π := ⟨σ x.a0, -x.a1⟩
+
 /-- Definitional unfolding of `HeightTwoStabilizerAlg.conj`. -/
 theorem conj_def (x : HeightTwoStabilizerAlg σ π) : x.conj = ⟨σ x.a0, -x.a1⟩ := rfl
+
 @[simp, grind =] theorem conj_a0 (x : HeightTwoStabilizerAlg σ π) : x.conj.a0 = σ x.a0 := rfl
+
 @[simp, grind =] theorem conj_a1 (x : HeightTwoStabilizerAlg σ π) : x.conj.a1 = -x.a1 := rfl
+
 @[simp, grind =] theorem conj_zero : (0 : HeightTwoStabilizerAlg σ π).conj = 0 := by ext <;> simp
+
 @[simp, grind =] theorem conj_one : (1 : HeightTwoStabilizerAlg σ π).conj = 1 := by ext <;> simp
+
 @[simp, grind =] theorem conj_add (x y : HeightTwoStabilizerAlg σ π) :
     (x + y).conj = x.conj + y.conj := by ext <;> simp [add_comm]
+
 @[simp, grind =] theorem conj_neg (x : HeightTwoStabilizerAlg σ π) :
     (-x).conj = -x.conj := by ext <;> simp
 
 /-- The reduced determinant $\mathrm{rdet}(\alpha_0 + \alpha_1 S) =
 \alpha_0 \sigma(\alpha_0) - \pi \alpha_1 \sigma(\alpha_1) \in R$. -/
 def rdet (x : HeightTwoStabilizerAlg σ π) : R := x.a0 * σ x.a0 - π * x.a1 * σ x.a1
+
 /-- Definitional unfolding of `HeightTwoStabilizerAlg.rdet`. -/
 theorem rdet_def (x : HeightTwoStabilizerAlg σ π) :
     x.rdet = x.a0 * σ x.a0 - π * x.a1 * σ x.a1 := rfl
+
 @[simp, grind =] theorem rdet_zero : (0 : HeightTwoStabilizerAlg σ π).rdet = 0 := by simp [rdet_def]
+
 @[simp, grind =] theorem rdet_one : (1 : HeightTwoStabilizerAlg σ π).rdet = 1 := by simp [rdet_def]
+
 @[simp, grind =] theorem rdet_genS : (genS σ π).rdet = -π := by simp [rdet_def]
 end BasicOps
 
@@ -373,16 +428,21 @@ def ofScalar : R →+* HeightTwoStabilizerAlg σ π where
   map_mul' _ _ := by ext <;> simp
   map_zero' := rfl
   map_add' _ _ := by ext <;> simp
+
 @[simp, grind =] theorem ofScalar_a0 (r : R) : (ofScalar σ π r).a0 = r := rfl
+
 @[simp, grind =] theorem ofScalar_a1 (r : R) : (ofScalar σ π r).a1 = 0 := rfl
 
 /-- The scalar embedding `ofScalar σ π` is injective. -/
 theorem ofScalar_injective : Function.Injective (ofScalar σ π) := fun _ _ h ↦ congrArg a0 h
+
 /-- Defining quadratic relation $S^2 = \pi$. -/
 @[simp, grind =] theorem genS_mul_genS : genS σ π * genS σ π = ofScalar σ π π := by ext <;> simp
+
 /-- Defining semilinear commutation relation $\sigma(\omega) S = S \omega$. -/
 theorem ofScalar_sigma_mul_genS (ω : R) :
     ofScalar σ π (σ ω) * genS σ π = genS σ π * ofScalar σ π ω := by ext <;> simp
+
 /-- Basis decomposition $x = \alpha_0 + \alpha_1 S$. -/
 theorem eq_ofScalar_add_mul_genS (x : HeightTwoStabilizerAlg σ π) :
     x = ofScalar σ π x.a0 + ofScalar σ π x.a1 * genS σ π := by ext <;> simp
@@ -401,20 +461,24 @@ theorem eq_ofScalar_add_mul_genS (x : HeightTwoStabilizerAlg σ π) :
 
 @[simp, grind =] theorem sigma_rdet (x : HeightTwoStabilizerAlg σ π) : σ x.rdet = x.rdet := by
   simp only [rdet_def, map_sub, map_mul, sigma_sigma π, sigma_pi]; ring
+
 /-- Right norm identity $x \cdot \bar{x} = \mathrm{rdet}(x)$. -/
 @[simp, grind =] theorem mul_conj (x : HeightTwoStabilizerAlg σ π) :
     x * x.conj = ofScalar σ π x.rdet := by
   ext
   · simp only [mul_a0, conj_a0, conj_a1, map_neg, ofScalar_a0, rdet_def]; ring
   · simp only [mul_a1, conj_a0, conj_a1, sigma_sigma π, ofScalar_a1]; ring
+
 /-- Left norm identity $\bar{x} \cdot x = \mathrm{rdet}(x)$. -/
 @[simp, grind =] theorem conj_mul (x : HeightTwoStabilizerAlg σ π) :
     x.conj * x = ofScalar σ π x.rdet := by
   ext
   · simp only [mul_a0, conj_a0, conj_a1, ofScalar_a0, rdet_def]; ring
   · simp only [mul_a1, conj_a0, conj_a1, ofScalar_a1]; ring
+
 @[simp, grind =] theorem rdet_conj (x : HeightTwoStabilizerAlg σ π) : x.conj.rdet = x.rdet := by
   simp only [rdet_def, conj_a0, conj_a1, sigma_sigma π, map_neg]; ring
+
 @[simp, grind =] theorem rdet_ofScalar (r : R) : (ofScalar σ π r).rdet = sigmaNorm σ r := by
   simp [rdet_def, sigmaNorm_def]
 
@@ -431,6 +495,7 @@ def rdetHom : HeightTwoStabilizerAlg σ π →*₀ R where
   map_zero' := rdet_zero
   map_one' := rdet_one
   map_mul' := rdet_mul
+
 @[simp, grind =] theorem rdetHom_apply (x : HeightTwoStabilizerAlg σ π) :
     rdetHom σ π x = x.rdet := rfl
 
@@ -455,8 +520,10 @@ def unitOfRdetUnit (x : HeightTwoStabilizerAlg σ π) {u : Rˣ} (hu : (u : R) = 
         _ = ↑u⁻¹ := by simp
     rw [mul_assoc, ofScalar_mul_comm_of_fixed hσu x, ← mul_assoc, conj_mul,
       ← map_mul, ← hu, Units.mul_inv, map_one]
+
 @[simp, grind =] theorem val_unitOfRdetUnit (x : HeightTwoStabilizerAlg σ π) {u : Rˣ}
     (hu : (u : R) = x.rdet) : (unitOfRdetUnit x hu : HeightTwoStabilizerAlg σ π) = x := rfl
+
 @[simp, grind =] theorem inv_unitOfRdetUnit (x : HeightTwoStabilizerAlg σ π) {u : Rˣ}
     (hu : (u : R) = x.rdet) :
     (↑(unitOfRdetUnit x hu)⁻¹ : HeightTwoStabilizerAlg σ π) = x.conj * ofScalar σ π ↑u⁻¹ := rfl
@@ -493,8 +560,10 @@ theorem isUnit_of_isUnit_a0_of_isNilpotent {x : HeightTwoStabilizerAlg σ π}
 variable (σ π) in
 /-- Canonical group homomorphism $R^\times \hookrightarrow \mathcal{O}_D(R, \sigma, \pi)^\times$. -/
 def inlUnit : Rˣ →* (HeightTwoStabilizerAlg σ π)ˣ := Units.map (ofScalar σ π).toMonoidHom
+
 @[simp, grind =] theorem val_inlUnit_apply (u : Rˣ) :
     (inlUnit σ π u : HeightTwoStabilizerAlg σ π) = ofScalar σ π u := rfl
+
 /-- The unit subgroup embedding $R^\times \hookrightarrow \mathcal{O}_D(R, \sigma, \pi)^\times$
 is injective. -/
 theorem inlUnit_injective : Function.Injective (inlUnit σ π) := fun _ _ h ↦
@@ -517,10 +586,13 @@ def devinatzHopkinsLogCoeff (π_inv : K) (q : ℕ) (u₁ : K) : ℕ → K
   | n + 2 =>
       u₁ ^ (q ^ (n + 1)) * π_inv * devinatzHopkinsLogCoeff π_inv q u₁ (n + 1) +
         π_inv * devinatzHopkinsLogCoeff π_inv q u₁ n
+
 @[simp, grind =] theorem devinatzHopkinsLogCoeff_zero (π_inv : K) (q : ℕ) (u₁ : K) :
     devinatzHopkinsLogCoeff π_inv q u₁ 0 = 1 := rfl
+
 @[simp, grind =] theorem devinatzHopkinsLogCoeff_one (π_inv : K) (q : ℕ) (u₁ : K) :
     devinatzHopkinsLogCoeff π_inv q u₁ 1 = u₁ * π_inv := rfl
+
 @[simp, grind =] theorem devinatzHopkinsLogCoeff_add_two (π_inv : K) (q : ℕ) (u₁ : K) (n : ℕ) :
     devinatzHopkinsLogCoeff π_inv q u₁ (n + 2) =
       u₁ ^ (q ^ (n + 1)) * π_inv * devinatzHopkinsLogCoeff π_inv q u₁ (n + 1) +
@@ -529,6 +601,7 @@ def devinatzHopkinsLogCoeff (π_inv : K) (q : ℕ) (u₁ : K) : ℕ → K
 /-- Height-two Lubin–Tate deformation parameter family $(u_1, 1, 0, 0, \dots)$. -/
 def heightTwoDeformParam (u₁ : K) : ℕ+ → K :=
   fun k ↦ if k = 1 then u₁ else if k = 2 then 1 else 0
+
 @[simp, grind =] theorem heightTwoDeformParam_apply (u₁ : K) (k : ℕ+) :
     heightTwoDeformParam u₁ k = if k = 1 then u₁ else if k = 2 then 1 else 0 := rfl
 
@@ -581,8 +654,10 @@ def devinatzHopkinsRescaledSeq (π_inv : K) (q : ℕ) (u₁ : K) : ℕ → K
       else
         u₁ ^ (q ^ (n + 1)) * devinatzHopkinsRescaledSeq π_inv q u₁ (n - 1) +
           (1 + π_inv * u₁ ^ (q ^ n + q ^ (n + 1))) * devinatzHopkinsRescaledSeq π_inv q u₁ n
+
 @[simp, grind =] theorem devinatzHopkinsRescaledSeq_zero (π_inv : K) (q : ℕ) (u₁ : K) :
     devinatzHopkinsRescaledSeq π_inv q u₁ 0 = 1 := by rw [devinatzHopkinsRescaledSeq]
+
 @[simp, grind =] theorem devinatzHopkinsRescaledSeq_one (π_inv : K) (q : ℕ) (u₁ : K) :
     devinatzHopkinsRescaledSeq π_inv q u₁ 1 = u₁ := by rw [devinatzHopkinsRescaledSeq]
 
@@ -663,19 +738,24 @@ def devinatzHopkinsTransferMatrix (π_inv : K) (q : ℕ) (u₁ : K) (i : ℕ) :
       | 0, 1 => u₁ ^ (q ^ (2 * i))
       | 1, 0 => π_inv * u₁ ^ (q ^ (2 * i - 1))
       | 1, 1 => 1
+
 @[simp, grind =] theorem devinatzHopkinsTransferMatrix_zero (π_inv : K) (q : ℕ) (u₁ : K) :
     devinatzHopkinsTransferMatrix π_inv q u₁ 0 = 1 := rfl
+
 @[simp, grind =] theorem devinatzHopkinsTransferMatrix_succ_00 (π_inv : K) (q : ℕ) (u₁ : K)
     (n : ℕ) : devinatzHopkinsTransferMatrix π_inv q u₁ (n + 1) 0 0 =
       1 + π_inv * u₁ ^ (q ^ (2 * (n + 1)) + q ^ (2 * n + 1)) := by
   simp [devinatzHopkinsTransferMatrix, show 2 * (n + 1) - 1 = 2 * n + 1 by omega]
+
 @[simp, grind =] theorem devinatzHopkinsTransferMatrix_succ_01 (π_inv : K) (q : ℕ) (u₁ : K)
     (n : ℕ) : devinatzHopkinsTransferMatrix π_inv q u₁ (n + 1) 0 1 =
       u₁ ^ (q ^ (2 * (n + 1))) := by simp [devinatzHopkinsTransferMatrix]
+
 @[simp, grind =] theorem devinatzHopkinsTransferMatrix_succ_10 (π_inv : K) (q : ℕ) (u₁ : K)
     (n : ℕ) : devinatzHopkinsTransferMatrix π_inv q u₁ (n + 1) 1 0 =
       π_inv * u₁ ^ (q ^ (2 * n + 1)) := by
   simp [devinatzHopkinsTransferMatrix, show 2 * (n + 1) - 1 = 2 * n + 1 by omega]
+
 @[simp, grind =] theorem devinatzHopkinsTransferMatrix_succ_11 (π_inv : K) (q : ℕ) (u₁ : K)
     (n : ℕ) : devinatzHopkinsTransferMatrix π_inv q u₁ (n + 1) 1 1 = 1 := by
   simp [devinatzHopkinsTransferMatrix]
@@ -697,8 +777,10 @@ def devinatzHopkinsTransferProd (π_inv : K) (q : ℕ) (u₁ : K) : ℕ → Matr
   | n + 1 =>
       devinatzHopkinsTransferMatrix π_inv q u₁ (n + 1) *
         devinatzHopkinsTransferProd π_inv q u₁ n
+
 @[simp, grind =] theorem devinatzHopkinsTransferProd_zero (π_inv : K) (q : ℕ) (u₁ : K) :
     devinatzHopkinsTransferProd π_inv q u₁ 0 = 1 := rfl
+
 @[simp, grind =] theorem devinatzHopkinsTransferProd_succ (π_inv : K) (q : ℕ) (u₁ : K) (n : ℕ) :
     devinatzHopkinsTransferProd π_inv q u₁ (n + 1) =
       devinatzHopkinsTransferMatrix π_inv q u₁ (n + 1) *
@@ -719,9 +801,11 @@ def devinatzHopkinsRescaledVec (π_inv : K) (q : ℕ) (u₁ : K) (n : ℕ) : Fin
   fun r ↦ match r with
     | 0 => devinatzHopkinsRescaledSeq π_inv q u₁ (2 * n + 1)
     | 1 => devinatzHopkinsRescaledSeq π_inv q u₁ (2 * n)
+
 @[simp, grind =] theorem devinatzHopkinsRescaledVec_zero (π_inv : K) (q : ℕ) (u₁ : K) (n : ℕ) :
     devinatzHopkinsRescaledVec π_inv q u₁ n 0 =
       devinatzHopkinsRescaledSeq π_inv q u₁ (2 * n + 1) := rfl
+
 @[simp, grind =] theorem devinatzHopkinsRescaledVec_one (π_inv : K) (q : ℕ) (u₁ : K) (n : ℕ) :
     devinatzHopkinsRescaledVec π_inv q u₁ n 1 =
       devinatzHopkinsRescaledSeq π_inv q u₁ (2 * n) := rfl
@@ -762,9 +846,11 @@ theorem devinatzHopkinsRescaledVec_eq_transferProd_mulVec (π_inv : K) (q : ℕ)
 $(A_{00} z + A_{01}) (A_{10} z + A_{11})^{-1}$. -/
 noncomputable def moebiusAction2x2 (A : Matrix (Fin 2) (Fin 2) K) (z : K) : K :=
   (A 0 0 * z + A 0 1) * Ring.inverse (A 1 0 * z + A 1 1)
+
 /-- Definitional unfolding of `FormalGroup.moebiusAction2x2`. -/
 theorem moebiusAction2x2_def (A : Matrix (Fin 2) (Fin 2) K) (z : K) :
     moebiusAction2x2 A z = (A 0 0 * z + A 0 1) * Ring.inverse (A 1 0 * z + A 1 1) := rfl
+
 @[simp, grind =] theorem moebiusAction2x2_one (z : K) :
     moebiusAction2x2 (1 : Matrix (Fin 2) (Fin 2) K) z = z := by simp [moebiusAction2x2_def]
 
@@ -796,11 +882,13 @@ theorem moebiusAction2x2_mulVec_ratio (A : Matrix (Fin 2) (Fin 2) K) (v : Fin 2 
 noncomputable def devinatzHopkinsRatio (π_inv : K) (q : ℕ) (u₁ : K) (n : ℕ) : K :=
   devinatzHopkinsRescaledSeq π_inv q u₁ (2 * n + 1) *
     Ring.inverse (devinatzHopkinsRescaledSeq π_inv q u₁ (2 * n))
+
 /-- Definitional unfolding of `FormalGroup.devinatzHopkinsRatio`. -/
 theorem devinatzHopkinsRatio_def (π_inv : K) (q : ℕ) (u₁ : K) (n : ℕ) :
     devinatzHopkinsRatio π_inv q u₁ n =
       devinatzHopkinsRescaledSeq π_inv q u₁ (2 * n + 1) *
         Ring.inverse (devinatzHopkinsRescaledSeq π_inv q u₁ (2 * n)) := rfl
+
 @[simp, grind =] theorem devinatzHopkinsRatio_zero (π_inv : K) (q : ℕ) (u₁ : K) :
     devinatzHopkinsRatio π_inv q u₁ 0 = u₁ := by simp [devinatzHopkinsRatio_def]
 
@@ -843,16 +931,22 @@ def cartierMatrix (g : HeightTwoStabilizerAlg σ π) : Matrix (Fin 2) (Fin 2) R 
     | 0, 1 => π * g.a1
     | 1, 0 => σ g.a1
     | 1, 1 => g.a0
+
 @[simp, grind =] theorem cartierMatrix_00 (g : HeightTwoStabilizerAlg σ π) :
     g.cartierMatrix 0 0 = σ g.a0 := rfl
+
 @[simp, grind =] theorem cartierMatrix_01 (g : HeightTwoStabilizerAlg σ π) :
     g.cartierMatrix 0 1 = π * g.a1 := rfl
+
 @[simp, grind =] theorem cartierMatrix_10 (g : HeightTwoStabilizerAlg σ π) :
     g.cartierMatrix 1 0 = σ g.a1 := rfl
+
 @[simp, grind =] theorem cartierMatrix_11 (g : HeightTwoStabilizerAlg σ π) :
     g.cartierMatrix 1 1 = g.a0 := rfl
+
 @[simp, grind =] theorem cartierMatrix_one : (1 : HeightTwoStabilizerAlg σ π).cartierMatrix = 1 :=
   by ext r c; fin_cases r <;> fin_cases c <;> simp
+
 @[simp, grind =] theorem det_cartierMatrix (g : HeightTwoStabilizerAlg σ π) :
     g.cartierMatrix.det = g.rdet := by
   rw [Matrix.det_fin_two, cartierMatrix_00, cartierMatrix_01, cartierMatrix_10, cartierMatrix_11,
@@ -864,26 +958,33 @@ $(\sigma(\alpha_0) x + \pi \alpha_1 y,\; \sigma(\alpha_1) x + \alpha_0 y)$. -/
 def cartierLinearAction {M : Type*} [AddCommGroup M] [Module R M]
     (g : HeightTwoStabilizerAlg σ π) (p : M × M) : M × M :=
   (σ g.a0 • p.1 + (π * g.a1) • p.2, σ g.a1 • p.1 + g.a0 • p.2)
+
 /-- Definitional unfolding of `HeightTwoStabilizerAlg.cartierLinearAction`. -/
 theorem cartierLinearAction_def {M : Type*} [AddCommGroup M] [Module R M]
     (g : HeightTwoStabilizerAlg σ π) (p : M × M) :
     g.cartierLinearAction p =
       (σ g.a0 • p.1 + (π * g.a1) • p.2, σ g.a1 • p.1 + g.a0 • p.2) := rfl
+
 @[simp, grind =] theorem cartierLinearAction_fst {M : Type*} [AddCommGroup M] [Module R M]
     (g : HeightTwoStabilizerAlg σ π) (p : M × M) :
     (g.cartierLinearAction p).1 = σ g.a0 • p.1 + (π * g.a1) • p.2 := rfl
+
 @[simp, grind =] theorem cartierLinearAction_snd {M : Type*} [AddCommGroup M] [Module R M]
     (g : HeightTwoStabilizerAlg σ π) (p : M × M) :
     (g.cartierLinearAction p).2 = σ g.a1 • p.1 + g.a0 • p.2 := rfl
+
 @[simp, grind =] theorem cartierLinearAction_one {M : Type*} [AddCommGroup M] [Module R M]
     (p : M × M) : (1 : HeightTwoStabilizerAlg σ π).cartierLinearAction p = p := by ext <;> simp
 
 /-- The Cartier numerator $\sigma(\alpha_0) z + \pi \alpha_1$. -/
 def cartierNum (g : HeightTwoStabilizerAlg σ π) (z : R) : R := σ g.a0 * z + π * g.a1
+
 /-- The Cartier denominator $\sigma(\alpha_1) z + \alpha_0$. -/
 def cartierDen (g : HeightTwoStabilizerAlg σ π) (z : R) : R := σ g.a1 * z + g.a0
+
 @[simp, grind =] theorem cartierNum_def (g : HeightTwoStabilizerAlg σ π) (z : R) :
     g.cartierNum z = σ g.a0 * z + π * g.a1 := rfl
+
 @[simp, grind =] theorem cartierDen_def (g : HeightTwoStabilizerAlg σ π) (z : R) :
     g.cartierDen z = σ g.a1 * z + g.a0 := rfl
 
@@ -891,12 +992,15 @@ def cartierDen (g : HeightTwoStabilizerAlg σ π) (z : R) : R := σ g.a1 * z + g
 $g \cdot z = (\sigma(\alpha_0) z + \pi \alpha_1) (\sigma(\alpha_1) z + \alpha_0)^{-1}$. -/
 noncomputable def cartierMoebiusAction (g : HeightTwoStabilizerAlg σ π) (z : R) : R :=
   g.cartierNum z * Ring.inverse (g.cartierDen z)
+
 /-- Definitional unfolding of `HeightTwoStabilizerAlg.cartierMoebiusAction`. -/
 theorem cartierMoebiusAction_def (g : HeightTwoStabilizerAlg σ π) (z : R) :
     g.cartierMoebiusAction z = g.cartierNum z * Ring.inverse (g.cartierDen z) := rfl
+
 /-- Agreement of `cartierMoebiusAction` with the $2 \times 2$ Möbius action of `cartierMatrix`. -/
 theorem cartierMoebiusAction_eq_moebiusAction2x2 (g : HeightTwoStabilizerAlg σ π) (z : R) :
     g.cartierMoebiusAction z = moebiusAction2x2 g.cartierMatrix z := rfl
+
 @[simp, grind =] theorem cartierMoebiusAction_one (z : R) :
     (1 : HeightTwoStabilizerAlg σ π).cartierMoebiusAction z = z := by
   simp [cartierMoebiusAction_def]
@@ -905,13 +1009,17 @@ theorem cartierMoebiusAction_eq_moebiusAction2x2 (g : HeightTwoStabilizerAlg σ 
 \sigma(\alpha_1) S$. -/
 def coordInvolution (g : HeightTwoStabilizerAlg σ π) : HeightTwoStabilizerAlg σ π :=
   ⟨σ g.a0, σ g.a1⟩
+
 @[simp, grind =] theorem coordInvolution_a0 (g : HeightTwoStabilizerAlg σ π) :
     g.coordInvolution.a0 = σ g.a0 := rfl
+
 @[simp, grind =] theorem coordInvolution_a1 (g : HeightTwoStabilizerAlg σ π) :
     g.coordInvolution.a1 = σ g.a1 := rfl
+
 @[simp, grind =] theorem coordInvolution_coordInvolution [IsHeightTwoMoravaBase σ π]
     (g : HeightTwoStabilizerAlg σ π) : g.coordInvolution.coordInvolution = g := by
   ext <;> simp [sigma_sigma π]
+
 @[simp, grind =] theorem coordInvolution_mul [IsHeightTwoMoravaBase σ π]
     (g h : HeightTwoStabilizerAlg σ π) :
     (g * h).coordInvolution = g.coordInvolution * h.coordInvolution := by

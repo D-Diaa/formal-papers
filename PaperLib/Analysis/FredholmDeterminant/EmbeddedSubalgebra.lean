@@ -96,15 +96,21 @@ variable {D : EmbeddedSubalgebra B}
 
 /-- The underlying bounded linear operator `B →L[ℂ] B` of an element of `D.Elem`. -/
 def Elem.op (A : D.Elem) : B →L[ℂ] B := A.toSubtype.1
+
 theorem Elem.op_def (A : D.Elem) : A.op = A.toSubtype.1 := by rfl
+
 /-- The underlying operator of `A : D.Elem` belongs to `D.toNonUnitalSubalgebra`. -/
 theorem Elem.op_mem (A : D.Elem) : A.op ∈ D.toNonUnitalSubalgebra := A.toSubtype.2
+
 /-- Construct an element of `D.Elem` from an operator `T` with proof of membership. -/
 def Elem.mkOfMem (T : B →L[ℂ] B) (hT : T ∈ D.toNonUnitalSubalgebra) : D.Elem := ⟨⟨T, hT⟩⟩
+
 @[simp, grind =] theorem Elem.op_mkOfMem (T : B →L[ℂ] B) (hT : T ∈ D.toNonUnitalSubalgebra) :
     (Elem.mkOfMem T hT).op = T := by rfl
+
 theorem Elem.op_injective : Function.Injective (Elem.op (D := D)) := fun _ _ h ↦
   Elem.ext (Subtype.ext h)
+
 @[simp] theorem Elem.op_inj {A E : D.Elem} : A.op = E.op ↔ A = E := Elem.op_injective.eq_iff
 
 private lemma algebraNorm_zero (D : EmbeddedSubalgebra B) : D.algebraNorm 0 = 0 :=
@@ -184,21 +190,33 @@ instance instNormedSpaceElem : NormedSpace ℂ D.Elem where
     exact (D.algebraNorm_smul c A.toSubtype).le
 
 @[simp, grind =] theorem Elem.toSubtype_zero : (0 : D.Elem).toSubtype = 0 := by rfl
+
 @[simp, grind =] theorem Elem.toSubtype_add (A E : D.Elem) :
     (A + E).toSubtype = A.toSubtype + E.toSubtype := by rfl
+
 @[simp, grind =] theorem Elem.toSubtype_neg (A : D.Elem) : (-A).toSubtype = -A.toSubtype := by rfl
+
 @[simp, grind =] theorem Elem.toSubtype_sub (A E : D.Elem) :
     (A - E).toSubtype = A.toSubtype - E.toSubtype := by rfl
+
 @[simp, grind =] theorem Elem.toSubtype_mul (A E : D.Elem) :
     (A * E).toSubtype = A.toSubtype * E.toSubtype := by rfl
+
 @[simp, grind =] theorem Elem.toSubtype_smul (c : ℂ) (A : D.Elem) :
     (c • A).toSubtype = c • A.toSubtype := by rfl
+
 @[simp, grind =] theorem Elem.op_zero : (0 : D.Elem).op = 0 := by rfl
+
 @[simp, grind =] theorem Elem.op_add (A E : D.Elem) : (A + E).op = A.op + E.op := by rfl
+
 @[simp, grind =] theorem Elem.op_neg (A : D.Elem) : (-A).op = -A.op := by rfl
+
 @[simp, grind =] theorem Elem.op_sub (A E : D.Elem) : (A - E).op = A.op - E.op := by rfl
+
 @[simp, grind =] theorem Elem.op_mul (A E : D.Elem) : (A * E).op = A.op * E.op := by rfl
+
 @[simp, grind =] theorem Elem.op_smul (c : ℂ) (A : D.Elem) : (c • A).op = c • A.op := by rfl
+
 @[simp, grind =] theorem Elem.norm_eq_algebraNorm (A : D.Elem) :
     ‖A‖ = D.algebraNorm A.toSubtype := by rfl
 

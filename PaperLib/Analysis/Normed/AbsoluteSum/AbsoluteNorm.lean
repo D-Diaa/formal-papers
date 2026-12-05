@@ -351,13 +351,21 @@ lemma ext {p q : WithAbsoluteNorm a} (h₁ : p.fst = q.fst) (h₂ : p.snd = q.sn
   rfl
 
 @[simp] lemma ofNorm_ofProd (x : ℝ × ℝ) : (ofProd (a := a) x).ofNorm = x := rfl
+
 @[simp] lemma ofProd_ofNorm (p : WithAbsoluteNorm a) : ofProd p.ofNorm = p := rfl
+
 @[simp] lemma ofNorm_toNorm (a : AbsoluteNorm) (x : ℝ × ℝ) : (toNorm a x).ofNorm = x := rfl
+
 @[simp] lemma toNorm_ofNorm (p : WithAbsoluteNorm a) : toNorm a p.ofNorm = p := rfl
+
 @[simp] lemma ofProd_fst (s t : ℝ) : (ofProd (a := a) (s, t)).fst = s := rfl
+
 @[simp] lemma ofProd_snd (s t : ℝ) : (ofProd (a := a) (s, t)).snd = t := rfl
+
 @[simp] lemma toNorm_fst (a : AbsoluteNorm) (s t : ℝ) : (toNorm a (s, t)).fst = s := rfl
+
 @[simp] lemma toNorm_snd (a : AbsoluteNorm) (s t : ℝ) : (toNorm a (s, t)).snd = t := rfl
+
 @[simp] lemma mk_fst_snd (p : WithAbsoluteNorm a) : (p.fst, p.snd) = p.ofNorm := rfl
 
 variable (a) in
@@ -386,21 +394,35 @@ instance instNorm : Norm (WithAbsoluteNorm a) where
   norm p := a p.ofNorm
 
 @[simp] lemma ofNorm_zero : (0 : WithAbsoluteNorm a).ofNorm = 0 := rfl
+
 @[simp] lemma ofProd_zero : ofProd (a := a) 0 = 0 := rfl
+
 @[simp] lemma toNorm_zero (a : AbsoluteNorm) : toNorm a 0 = 0 := rfl
+
 @[simp] lemma ofNorm_add (p q : WithAbsoluteNorm a) : (p + q).ofNorm = p.ofNorm + q.ofNorm := rfl
+
 @[simp] lemma ofProd_add (x y : ℝ × ℝ) : ofProd (a := a) (x + y) = ofProd x + ofProd y := rfl
+
 @[simp] lemma toNorm_add (a : AbsoluteNorm) (x y : ℝ × ℝ) :
     toNorm a (x + y) = toNorm a x + toNorm a y := rfl
+
 @[simp] lemma ofNorm_neg (p : WithAbsoluteNorm a) : (-p).ofNorm = -p.ofNorm := rfl
+
 @[simp] lemma ofProd_neg (x : ℝ × ℝ) : ofProd (a := a) (-x) = -ofProd x := rfl
+
 @[simp] lemma toNorm_neg (a : AbsoluteNorm) (x : ℝ × ℝ) : toNorm a (-x) = -toNorm a x := rfl
+
 @[simp] lemma ofNorm_sub (p q : WithAbsoluteNorm a) : (p - q).ofNorm = p.ofNorm - q.ofNorm := rfl
+
 @[simp] lemma ofProd_sub (x y : ℝ × ℝ) : ofProd (a := a) (x - y) = ofProd x - ofProd y := rfl
+
 @[simp] lemma toNorm_sub (a : AbsoluteNorm) (x y : ℝ × ℝ) :
     toNorm a (x - y) = toNorm a x - toNorm a y := rfl
+
 @[simp] lemma ofNorm_smul (c : ℝ) (p : WithAbsoluteNorm a) : (c • p).ofNorm = c • p.ofNorm := rfl
+
 @[simp] lemma ofProd_smul (c : ℝ) (x : ℝ × ℝ) : ofProd (a := a) (c • x) = c • ofProd x := rfl
+
 @[simp] lemma toNorm_smul (a : AbsoluteNorm) (c : ℝ) (x : ℝ × ℝ) :
     toNorm a (c • x) = c • toNorm a x := rfl
 
@@ -420,14 +442,23 @@ def linearEquivProd : WithAbsoluteNorm a ≃ₗ[ℝ] ℝ × ℝ where
   map_smul' _ _ := rfl
 
 @[simp] lemma zero_fst : (0 : WithAbsoluteNorm a).fst = 0 := rfl
+
 @[simp] lemma zero_snd : (0 : WithAbsoluteNorm a).snd = 0 := rfl
+
 @[simp] lemma add_fst (p q : WithAbsoluteNorm a) : (p + q).fst = p.fst + q.fst := rfl
+
 @[simp] lemma add_snd (p q : WithAbsoluteNorm a) : (p + q).snd = p.snd + q.snd := rfl
+
 @[simp] lemma neg_fst (p : WithAbsoluteNorm a) : (-p).fst = -p.fst := rfl
+
 @[simp] lemma neg_snd (p : WithAbsoluteNorm a) : (-p).snd = -p.snd := rfl
+
 @[simp] lemma sub_fst (p q : WithAbsoluteNorm a) : (p - q).fst = p.fst - q.fst := rfl
+
 @[simp] lemma sub_snd (p q : WithAbsoluteNorm a) : (p - q).snd = p.snd - q.snd := rfl
+
 @[simp] lemma smul_fst (c : ℝ) (p : WithAbsoluteNorm a) : (c • p).fst = c * p.fst := rfl
+
 @[simp] lemma smul_snd (c : ℝ) (p : WithAbsoluteNorm a) : (c • p).snd = c * p.snd := rfl
 
 /-- The norm of `p : WithAbsoluteNorm a` is `a p.ofNorm`. -/
@@ -437,6 +468,7 @@ lemma norm_def (p : WithAbsoluteNorm a) : ‖p‖ = a p.ofNorm := rfl
 lemma norm_eq (p : WithAbsoluteNorm a) : ‖p‖ = a (p.fst, p.snd) := rfl
 
 @[simp] lemma norm_ofProd (x : ℝ × ℝ) : ‖ofProd (a := a) x‖ = a x := rfl
+
 @[simp] lemma norm_toNorm (a : AbsoluteNorm) (x : ℝ × ℝ) : ‖toNorm a x‖ = a x := rfl
 
 /-- `NormedSpace.Core` witness for `WithAbsoluteNorm a` over `ℝ`. -/

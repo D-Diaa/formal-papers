@@ -30,9 +30,10 @@ $\mathrm{TC}(Y, \kappa)$ on `SimpleGraph` carriers.
   `digitalSchwarzGenus_eq_digitalCat_of_contractible`, `digitalCat_eq_one_iff`,
   `digitalCat_le_digitalTC`, `digitalTC_eq_one_of_contractible`, `digitalTC_eq_one_iff`,
   `digitalCat_le_of_domination`, `digitalTC_le_of_domination`, `digitalCat_eq_of_homotopyEquiv`,
-  `digitalTC_eq_of_homotopyEquiv`, `isDigitallyContractible_digitalSphereGraph_one_c8`,
-  `digitalTC_digitalSphereGraph_one_c8`, `not_isDigitallyContractible_digitalSphereGraph_one_c4`,
-  `digitalTC_digitalSphereGraph_one_c4`.
+  `digitalTC_eq_of_homotopyEquiv`, `digitalTC_eq_of_iso`,
+  `isDigitallyContractible_digitalSphereGraph_one_c8`,
+  `not_isDigitallyContractible_digitalSphereGraph_one_c4`,
+  `two_le_digitalTC_digitalSphereGraph_one_c4`.
 -/
 
 @[expose] public section

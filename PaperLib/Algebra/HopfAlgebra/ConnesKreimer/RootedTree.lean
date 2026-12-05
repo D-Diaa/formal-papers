@@ -87,19 +87,27 @@ namespace RootedTree
 
 /-- The projection `RootedTree.canon` is injective. -/
 theorem canon_injective : Function.Injective RootedTree.canon := fun _ _ h ↦ RootedTree.ext h
+
 @[simp, grind =] theorem canon_inj {t₁ t₂ : RootedTree} : t₁.canon = t₂.canon ↔ t₁ = t₂ :=
   canon_injective.eq_iff
+
 instance instLinearOrder : LinearOrder RootedTree :=
   LinearOrder.lift' RootedTree.canon canon_injective
+
 @[grind =] theorem le_def {t₁ t₂ : RootedTree} : t₁ ≤ t₂ ↔ t₁.canon ≤ t₂.canon := Iff.rfl
+
 @[grind =] theorem lt_def {t₁ t₂ : RootedTree} : t₁ < t₂ ↔ t₁.canon < t₂.canon := Iff.rfl
 
 /-- Number of vertices of a rooted tree `t` (its combinatorial weight `|t|`). -/
 def weight (t : RootedTree) : ℕ := t.canon.size
+
 theorem weight_def (t : RootedTree) : t.weight = t.canon.size := by rfl
+
 /-- Every rooted tree has at least one vertex (`0 < t.weight`). -/
 theorem weight_pos (t : RootedTree) : 0 < t.weight := t.canon.size_pos
+
 theorem weight_ne_zero (t : RootedTree) : t.weight ≠ 0 := t.weight_pos.ne'
+
 /-- The grafting operator `B_+` on a multiset forest `F` of rooted trees. -/
 def graft (F : Multiset RootedTree) : RootedTree where
   canon := .node (Multiset.sort (F.map RootedTree.canon) (· ≤ ·))
@@ -107,13 +115,16 @@ def graft (F : Multiset RootedTree) : RootedTree where
     rw [SimpleGraph.CanonTree.isCanon_node]
     refine ⟨Multiset.pairwise_sort _ _, fun c hc ↦ ?_⟩
     rw [Multiset.mem_sort, Multiset.mem_map] at hc; obtain ⟨t, _, rfl⟩ := hc; exact t.isCanon
+
 @[simp, grind =] theorem canon_graft (F : Multiset RootedTree) :
     (graft F).canon = .node (Multiset.sort (F.map RootedTree.canon) (· ≤ ·)) := by rfl
+
 /-- The multiset of immediate child subtrees of the root of `t`. -/
 def children (t : RootedTree) : Multiset RootedTree :=
   match h : t.canon with
   | .node cs => ↑(cs.attach.map fun c ↦ ({ canon := c.1, isCanon :=
     (SimpleGraph.CanonTree.isCanon_node.mp (h ▸ t.isCanon)).2 c.1 c.2 } : RootedTree))
+
 private lemma map_canon_children (t : RootedTree) :
     t.children.map RootedTree.canon = match t.canon with | .node cs => ↑cs := by
   cases h : t.canon with
@@ -122,9 +133,11 @@ private lemma map_canon_children (t : RootedTree) :
     next cs' h' =>
       have hcs : cs' = cs := SimpleGraph.CanonTree.node.inj (h'.symm.trans h)
       subst hcs; rw [Multiset.map_coe, List.map_map]; congr 1; simp
+
 @[simp, grind =] theorem children_graft (F : Multiset RootedTree) : (graft F).children = F := by
   apply Multiset.map_injective canon_injective
   rw [map_canon_children, canon_graft]; dsimp only; rw [Multiset.sort_eq]
+
 @[simp, grind =] theorem graft_children (t : RootedTree) : graft t.children = t := by
   apply RootedTree.ext; rw [canon_graft, map_canon_children]
   cases h : t.canon with
@@ -133,17 +146,22 @@ private lemma map_canon_children (t : RootedTree) :
     have hperm : List.Perm (Multiset.sort (↑cs) (· ≤ ·)) cs := by
       rw [← Multiset.coe_eq_coe, Multiset.sort_eq]
     rw [hperm.eq_of_pairwise' (Multiset.pairwise_sort _ _) hpw]
+
 theorem graft_inj {F₁ F₂ : Multiset RootedTree} : graft F₁ = graft F₂ ↔ F₁ = F₂ :=
   ⟨fun h ↦ by rw [← children_graft F₁, h, children_graft], congrArg graft⟩
+
 theorem children_inj {t₁ t₂ : RootedTree} : t₁.children = t₂.children ↔ t₁ = t₂ :=
   ⟨fun h ↦ by rw [← graft_children t₁, h, graft_children], congrArg children⟩
+
 @[simp, grind =] theorem weight_graft (F : Multiset RootedTree) :
     (graft F).weight = 1 + (F.map weight).sum := by
   rw [weight_def, canon_graft, SimpleGraph.CanonTree.size_node]
   congr 1; rw [← Multiset.sum_coe, ← Multiset.map_coe, Multiset.sort_eq, Multiset.map_map]; rfl
+
 theorem weight_eq_succ_sum_children (t : RootedTree) :
     t.weight = 1 + (t.children.map weight).sum := by
   conv_lhs => rw [← graft_children t]; exact weight_graft t.children
+
 /-- Every immediate child subtree of `t` has strictly smaller weight than `t`. -/
 theorem weight_lt_of_mem_children {s t : RootedTree} (hs : s ∈ t.children) :
     s.weight < t.weight := by
@@ -151,6 +169,7 @@ theorem weight_lt_of_mem_children {s t : RootedTree} (hs : s ∈ t.children) :
   have hle : s.weight ≤ (t.children.map weight).sum :=
     Multiset.le_sum_of_mem (Multiset.mem_map_of_mem weight hs)
   omega
+
 /-- Strong weight induction on `RootedTree` via grafting `graft F`. -/
 theorem inductionOn {motive : RootedTree → Prop}
     (graft : ∀ F : Multiset RootedTree, (∀ s ∈ F, motive s) → motive (graft F))
@@ -161,12 +180,15 @@ theorem inductionOn {motive : RootedTree → Prop}
     intro u hu; rw [← graft_children u]
     exact graft u.children fun s hs ↦
       ih s.weight (lt_of_lt_of_le (weight_lt_of_mem_children hs) hu) s le_rfl
+
 /-- Canonical unlabeled rooted tree associated to a finite simple-graph tree `(T, r)`. -/
 noncomputable def ofSimpleGraph {V : Type*} [Finite V] (T : SimpleGraph V) (hT : T.IsTree)
     (r : V) : RootedTree :=
   ⟨SimpleGraph.canonLabel T hT r r, SimpleGraph.isCanon_canonLabel T hT r r⟩
+
 theorem canon_ofSimpleGraph {V : Type*} [Finite V] (T : SimpleGraph V) (hT : T.IsTree)
     (r : V) : (ofSimpleGraph T hT r).canon = SimpleGraph.canonLabel T hT r r := by rfl
+
 /-- Two finite rooted graph trees determine equal `RootedTree`s iff they are rooted-isomorphic. -/
 theorem ofSimpleGraph_eq_iff {V₁ V₂ : Type*} [Finite V₁] [Finite V₂]
     {T₁ : SimpleGraph V₁} (hT₁ : T₁.IsTree) (r₁ : V₁)
@@ -174,29 +196,45 @@ theorem ofSimpleGraph_eq_iff {V₁ V₂ : Type*} [Finite V₁] [Finite V₂]
     ofSimpleGraph T₁ hT₁ r₁ = ofSimpleGraph T₂ hT₂ r₂ ↔
       Nonempty (SimpleGraph.RootedTreeIso T₁ r₁ T₂ r₂) := by
   rw [← canon_inj]; exact SimpleGraph.canonLabel_eq_iff_nonempty_rootedTreeIso hT₁ hT₂
+
 /-- The single-vertex rooted tree `• = B_+(∅)`. -/
 def bullet : RootedTree := graft 0
+
 theorem bullet_def : bullet = graft 0 := by rfl
+
 @[simp, grind =] theorem children_bullet : bullet.children = 0 := children_graft 0
+
 @[simp, grind =] theorem weight_bullet : bullet.weight = 1 := by simp [bullet_def]
+
 /-- The `n`-leaf corolla `C_n = B_+(•^n)` of weight `n + 1`. -/
 def corolla (n : ℕ) : RootedTree := graft (Multiset.replicate n bullet)
+
 theorem corolla_def (n : ℕ) : corolla n = graft (Multiset.replicate n bullet) := by rfl
+
 @[simp, grind =] theorem children_corolla (n : ℕ) :
     (corolla n).children = Multiset.replicate n bullet := children_graft _
+
 @[simp, grind =] theorem weight_corolla (n : ℕ) :
     (corolla n).weight = n + 1 := by simp [corolla_def, add_comm]
+
 @[simp, grind =] theorem corolla_zero : corolla 0 = bullet := by rfl
+
 /-- The corolla family `n ↦ corolla n` is injective. -/
 theorem corolla_inj : Function.Injective corolla := by
   intro m n h; have hw := congrArg weight h; simp only [weight_corolla] at hw; omega
+
 /-- The `(n + 1)`-vertex ladder (path) tree `l_n`, defined by `l_0 = •` and `l_{n+1} = B_+(l_n)`. -/
 def ladder : ℕ → RootedTree | 0 => bullet | n + 1 => graft {ladder n}
+
 @[simp, grind =] theorem ladder_zero : ladder 0 = bullet := by rfl
+
 @[simp, grind =] theorem ladder_succ (n : ℕ) : ladder (n + 1) = graft {ladder n} := by rfl
+
 @[simp, grind =] theorem weight_ladder (n : ℕ) : (ladder n).weight = n + 1 := by
   induction n with | zero => simp | succ n ih => simp [ih, add_comm]
+
 theorem ladder_one : ladder 1 = corolla 1 := by simp [corolla_def]
+
 /-- At weight `3`, the ladder tree `l_2` and the two-leaf corolla `C_2` are distinct. -/
 theorem ladder_two_ne_corolla_two : ladder 2 ≠ corolla 2 := by
   intro h; have hc := congrArg (Multiset.card ∘ children) h; simp at hc
@@ -209,14 +247,19 @@ variable (R : Type*)
 /-- The Connes–Kreimer Hopf algebra over a commutative semiring `R`, carried by
 `MvPolynomial RootedTree R`. -/
 @[expose] def Hopf [CommSemiring R] : Type _ := MvPolynomial RootedTree R
+
 noncomputable instance instCommSemiring [CommSemiring R] : CommSemiring (Hopf R) :=
   inferInstanceAs (CommSemiring (MvPolynomial RootedTree R))
+
 noncomputable instance instCommRing [CommRing R] : CommRing (Hopf R) :=
   inferInstanceAs (CommRing (MvPolynomial RootedTree R))
+
 noncomputable instance instAlgebra [CommSemiring R] : Algebra R (Hopf R) :=
   inferInstanceAs (Algebra R (MvPolynomial RootedTree R))
+
 noncomputable instance instInhabited [CommSemiring R] : Inhabited (Hopf R) :=
   inferInstanceAs (Inhabited (MvPolynomial RootedTree R))
+
 instance instNontrivial [CommSemiring R] [Nontrivial R] : Nontrivial (Hopf R) :=
   inferInstanceAs (Nontrivial (MvPolynomial RootedTree R))
 end HopfCarrier
@@ -226,11 +269,14 @@ variable (R : Type*) [CommSemiring R]
 
 /-- Canonical `R`-algebra isomorphism identifying `Hopf R` with `MvPolynomial RootedTree R`. -/
 noncomputable def equivMvPolynomial : Hopf R ≃ₐ[R] MvPolynomial RootedTree R := AlgEquiv.refl
+
 variable {R} in
 /-- The polynomial indeterminate in `Hopf R` corresponding to a rooted tree `t`. -/
 noncomputable def gen (t : RootedTree) : Hopf R := MvPolynomial.X t
+
 @[simp, grind =] theorem equivMvPolynomial_gen (t : RootedTree) :
     equivMvPolynomial R (gen t) = MvPolynomial.X t := by rfl
+
 @[simp, grind =] theorem equivMvPolynomial_symm_X (t : RootedTree) :
     (equivMvPolynomial R).symm (MvPolynomial.X t) = gen t := by rfl
 
@@ -247,34 +293,45 @@ noncomputable def liftEquiv {A : Type*} [CommSemiring A] [Algebra R A] :
       MvPolynomial.algHom_ext fun t ↦ by simp [ψ]
     change (MvPolynomial.aeval (fun t ↦ φ (gen t))) (equivMvPolynomial R x) = φ x
     rw [hψ]; simp [ψ]
+
 @[simp, grind =] theorem liftEquiv_apply_gen {A : Type*} [CommSemiring A] [Algebra R A]
     (f : RootedTree → A) (t : RootedTree) : liftEquiv R f (gen t) = f t := by simp [liftEquiv]
+
 @[simp, grind =] theorem liftEquiv_symm_apply {A : Type*} [CommSemiring A] [Algebra R A]
     (φ : Hopf R →ₐ[R] A) (t : RootedTree) : (liftEquiv R).symm φ t = φ (gen t) := by rfl
+
 /-- Two `R`-algebra homomorphisms out of `Hopf R` coincide iff they agree on all `gen t`. -/
 @[ext high] theorem hom_ext {A : Type*} [CommSemiring A] [Algebra R A]
     {φ ψ : Hopf R →ₐ[R] A} (h : ∀ t : RootedTree, φ (gen t) = ψ (gen t)) : φ = ψ :=
   (liftEquiv R).symm.injective (funext h)
+
 /-- Homogeneous weight-`n` submodule of `Hopf R` with respect to `RootedTree.weight`. -/
 @[expose] noncomputable def grade (n : ℕ) : Submodule R (Hopf R) :=
   MvPolynomial.weightedHomogeneousSubmodule R RootedTree.weight n
+
 theorem grade_def (n : ℕ) :
     grade R n = MvPolynomial.weightedHomogeneousSubmodule R RootedTree.weight n := rfl
+
 theorem mem_grade_iff {n : ℕ} {x : Hopf R} :
     x ∈ grade R n ↔ MvPolynomial.IsWeightedHomogeneous RootedTree.weight
       (equivMvPolynomial R x) n := Iff.rfl
+
 noncomputable instance instGradedAlgebra : GradedAlgebra (grade R) :=
   let _ := MvPolynomial.weightedGradedAlgebra R RootedTree.weight
   inferInstanceAs (GradedAlgebra (MvPolynomial.weightedHomogeneousSubmodule R RootedTree.weight))
 variable {R}
 theorem one_mem_grade_zero : (1 : Hopf R) ∈ grade R 0 :=
   MvPolynomial.isWeightedHomogeneous_one R RootedTree.weight
+
 theorem algebraMap_mem_grade_zero (r : R) : algebraMap R (Hopf R) r ∈ grade R 0 :=
   MvPolynomial.isWeightedHomogeneous_C RootedTree.weight r
+
 theorem gen_mem_grade (t : RootedTree) : gen t ∈ grade R t.weight :=
   MvPolynomial.isWeightedHomogeneous_X (R := R) RootedTree.weight t
+
 theorem mul_mem_grade {m n : ℕ} {x y : Hopf R} (hx : x ∈ grade R m) (hy : y ∈ grade R n) :
     x * y ∈ grade R (m + n) := MvPolynomial.IsWeightedHomogeneous.mul hx hy
+
 /-- Every degree-`0` element of `Hopf R` is a scalar multiple of `1`. -/
 theorem grade_zero_le_range : grade R 0 ≤ LinearMap.range (Algebra.linearMap R (Hopf R)) := by
   intro x hx
@@ -303,6 +360,7 @@ private lemma sum_weight_toMultiset (m : RootedTree →₀ ℕ) :
         k • t.weight + (Finsupp.weight RootedTree.weight) m := by
       rw [map_add, Finsupp.weight_apply, Finsupp.sum_single_index (a := t) (zero_smul _ _)]
     rw [h1, ih]
+
 private lemma prod_gen_toMultiset (m : RootedTree →₀ ℕ) :
     ((m.toMultiset.map (gen : RootedTree → Hopf R)).prod) =
       (equivMvPolynomial R).symm (MvPolynomial.monomial m 1) := by
@@ -313,12 +371,14 @@ private lemma prod_gen_toMultiset (m : RootedTree →₀ ℕ) :
       Multiset.map_singleton, Multiset.prod_add, Multiset.prod_nsmul, Multiset.prod_singleton,
       ih, ← equivMvPolynomial_symm_X R t, ← map_pow, ← map_mul]
     congr 1; rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.monomial_mul_monomial, mul_one]
+
 /-- The `R`-linear grafting operator `B_+ : Hopf R →ₗ[R] Hopf R`, sending each forest monomial
 `∏ t ∈ F, gen t` to `gen (RootedTree.graft F)`. -/
 noncomputable def graftLinearMap : Hopf R →ₗ[R] Hopf R :=
   (Finsupp.lsum R fun m : RootedTree →₀ ℕ ↦
     LinearMap.toSpanSingleton R (Hopf R) (gen (RootedTree.graft m.toMultiset))) ∘ₗ
     (AddMonoidAlgebra.coeffLinearEquiv R).toLinearMap ∘ₗ (equivMvPolynomial R).toLinearMap
+
 @[simp, grind =] theorem graftLinearMap_monomial (m : RootedTree →₀ ℕ) (r : R) :
     graftLinearMap R ((equivMvPolynomial R).symm (MvPolynomial.monomial m r)) =
       r • gen (RootedTree.graft m.toMultiset) := by
@@ -328,22 +388,27 @@ noncomputable def graftLinearMap : Hopf R →ₗ[R] Hopf R :=
   have hsingle : (AddMonoidAlgebra.coeffLinearEquiv R)
       (MvPolynomial.monomial m r : MvPolynomial RootedTree R) = Finsupp.single m r := rfl
   rw [hsingle, Finsupp.lsum_single, LinearMap.toSpanSingleton_apply]
+
 @[simp, grind =] theorem graftLinearMap_prod_gen (F : Multiset RootedTree) :
     graftLinearMap R (F.map gen).prod = gen (RootedTree.graft F) := by
   classical
   have hm : ((F.toFinsupp.toMultiset.map (gen : RootedTree → Hopf R)).prod) = (F.map gen).prod :=
     by simp
   rw [← hm, prod_gen_toMultiset, graftLinearMap_monomial, one_smul, Multiset.toFinsupp_toMultiset]
+
 @[simp, grind =] theorem graftLinearMap_one :
     graftLinearMap R (1 : Hopf R) = gen RootedTree.bullet := by
   simpa [RootedTree.bullet_def] using graftLinearMap_prod_gen R 0
+
 @[simp, grind =] theorem graftLinearMap_gen (t : RootedTree) :
     graftLinearMap R (gen t) = gen (RootedTree.graft {t}) := by
   simpa using graftLinearMap_prod_gen R {t}
+
 @[simp, grind =] theorem graftLinearMap_corolla (n : ℕ) :
     graftLinearMap R (gen RootedTree.bullet ^ n) = gen (RootedTree.corolla n) := by
   simpa [RootedTree.corolla_def] using
     graftLinearMap_prod_gen R (Multiset.replicate n RootedTree.bullet)
+
 private lemma grade_induction {n : ℕ} (P : Hopf R → Prop) (h0 : P 0)
     (hadd : ∀ a b, P a → P b → P (a + b))
     (hmul : ∀ (r : R) (m : RootedTree →₀ ℕ), Finsupp.weight RootedTree.weight m = n →
@@ -361,6 +426,7 @@ private lemma grade_induction {n : ℕ} (P : Hopf R → Prop) (h0 : P 0)
         rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
       rw [hr1, map_smul, ← prod_gen_toMultiset]; exact hmul r m hr
   simpa using hind (equivMvPolynomial R x) hx'
+
 /-- `graftLinearMap R` raises homogeneous weight degree by `1`. -/
 theorem graftLinearMap_mem_grade_succ {n : ℕ} {x : Hopf R} (hx : x ∈ grade R n) :
     graftLinearMap R x ∈ grade R (n + 1) := by
@@ -380,6 +446,7 @@ variable (R : Type*) [CommSemiring R]
 
 /-- The counit algebra homomorphism `ε : Hopf R →ₐ[R] R`, sending every tree generator to `0`. -/
 noncomputable def counitMap : Hopf R →ₐ[R] R := liftEquiv R (fun _ ↦ 0)
+
 @[simp, grind =] theorem counitMap_gen (t : RootedTree) : counitMap R (gen t) = 0 := by
   simp [counitMap]
 
@@ -401,6 +468,7 @@ private lemma linearMap_ext_monomial {M : Type*} [AddCommMonoid M] [Module R M]
 
 theorem counitMap_comp_graftLinearMap : (counitMap R).toLinearMap ∘ₗ graftLinearMap R = 0 := by
   refine linearMap_ext_monomial R fun m ↦ ?_; simp
+
 theorem counitMap_graftLinearMap (x : Hopf R) : counitMap R (graftLinearMap R x) = 0 :=
   LinearMap.congr_fun (counitMap_comp_graftLinearMap R) x
 
@@ -448,6 +516,7 @@ private lemma comulMap_gen_eq (t : RootedTree) :
   refine Multiset.map_congr rfl fun s hs ↦ ?_; rw [hgen s]
   exact haux (t.weight - 1) s.weight s
     (Nat.le_sub_one_of_lt (RootedTree.weight_lt_of_mem_children hs)) le_rfl
+
 /-- **Hochschild 1-cocycle identity** for `comulMap` on a grafted tree `gen (graft F)`. -/
 theorem comulMap_gen_graft (F : Multiset RootedTree) :
     comulMap R (gen (RootedTree.graft F)) =
@@ -455,6 +524,7 @@ theorem comulMap_gen_graft (F : Multiset RootedTree) :
         LinearMap.lTensor (Hopf R) (graftLinearMap R) (comulMap R (F.map gen).prod) := by
   rw [comulMap_gen_eq, RootedTree.children_graft, map_multiset_prod (comulMap R), Multiset.map_map]
   rfl
+
 /-- **Hochschild 1-cocycle equation** on all forest polynomials `x : Hopf R`. -/
 theorem comulMap_graftLinearMap (x : Hopf R) :
     comulMap R (graftLinearMap R x) = graftLinearMap R x ⊗ₜ[R] 1 +
@@ -471,6 +541,7 @@ theorem comulMap_graftLinearMap (x : Hopf R) :
           (comulMap R ((equivMvPolynomial R).symm (MvPolynomial.monomial m 1)))
     rw [← prod_gen_toMultiset, graftLinearMap_prod_gen, comulMap_gen_graft]
   exact LinearMap.congr_fun heq x
+
 private lemma coassoc_comulMap :
     (Algebra.TensorProduct.assoc R R R (Hopf R) (Hopf R) (Hopf R)).toAlgHom.comp
       ((Algebra.TensorProduct.map (comulMap R) (.id R (Hopf R))).comp (comulMap R)) =
@@ -520,6 +591,7 @@ private lemma coassoc_comulMap :
       Algebra.TensorProduct.one_def]
     rw [comulMap_gen_graft, TensorProduct.add_tmul, map_add, Algebra.TensorProduct.assoc_tmul,
       hnat2, hnat1, hp, hnat3]; abel
+
 private lemma rTensor_counit_comulMap :
     (Algebra.TensorProduct.map (counitMap R) (.id R (Hopf R))).comp (comulMap R) =
       (Algebra.TensorProduct.lid R (Hopf R)).symm := by
@@ -543,6 +615,7 @@ private lemma rTensor_counit_comulMap :
     rw [comulMap_gen_graft, map_add, Algebra.TensorProduct.map_tmul, counitMap_gen,
       TensorProduct.zero_tmul, zero_add, hnat, hp', LinearMap.lTensor_tmul,
       graftLinearMap_prod_gen]
+
 private lemma lTensor_counit_comulMap :
     (Algebra.TensorProduct.map (.id R (Hopf R)) (counitMap R)).comp (comulMap R) =
       (Algebra.TensorProduct.rid R R (Hopf R)).symm := by
@@ -557,32 +630,40 @@ private lemma lTensor_counit_comulMap :
     gen (RootedTree.graft t.children) ⊗ₜ[R] 1
   rw [comulMap_gen_graft, map_add, Algebra.TensorProduct.map_tmul, AlgHom.coe_id, id_eq,
     map_one, hvanish, add_zero]
+
 /-- Canonical `R`-bialgebra structure on the Connes–Kreimer polynomial algebra `Hopf R`. -/
 noncomputable instance instBialgebra : Bialgebra R (Hopf R) :=
   Bialgebra.ofAlgHom (comulMap R) (counitMap R)
     (by exact coassoc_comulMap R) (by exact rTensor_counit_comulMap R)
     (by exact lTensor_counit_comulMap R)
+
 theorem comul_def : Coalgebra.comul (R := R) (A := Hopf R) = (comulMap R).toLinearMap := by rfl
+
 theorem counit_def : Coalgebra.counit (R := R) (A := Hopf R) = (counitMap R).toLinearMap := by rfl
+
 @[simp, grind =] theorem counit_gen (t : RootedTree) :
     Coalgebra.counit (R := R) (gen t : Hopf R) = 0 := counitMap_gen R t
+
 /-- **Hochschild 1-cocycle equation** on `gen (graft F)` for `Coalgebra.comul`. -/
 theorem comul_gen_graft (F : Multiset RootedTree) :
     Coalgebra.comul (R := R) (gen (RootedTree.graft F) : Hopf R) =
       gen (RootedTree.graft F) ⊗ₜ[R] 1 +
         LinearMap.lTensor (Hopf R) (graftLinearMap R)
           (Coalgebra.comul (R := R) (F.map gen).prod) := comulMap_gen_graft R F
+
 /-- **Hochschild 1-cocycle equation** on all elements `x : Hopf R` for `Coalgebra.comul`. -/
 theorem comul_graftLinearMap (x : Hopf R) :
     Coalgebra.comul (R := R) (graftLinearMap R x) =
       graftLinearMap R x ⊗ₜ[R] 1 +
         LinearMap.lTensor (Hopf R) (graftLinearMap R) (Coalgebra.comul (R := R) x) :=
   comulMap_graftLinearMap R x
+
 @[simp, grind =] theorem comul_gen_bullet :
     Coalgebra.comul (R := R) (gen RootedTree.bullet : Hopf R) =
       gen RootedTree.bullet ⊗ₜ[R] 1 + 1 ⊗ₜ[R] gen RootedTree.bullet := by
   rw [RootedTree.bullet_def, comul_gen_graft]
   simp [Algebra.TensorProduct.one_def, ← RootedTree.bullet_def]
+
 /-- Explicit coproduct formula on corolla generators `gen (corolla n)`. -/
 theorem comul_corolla (n : ℕ) :
     Coalgebra.comul (R := R) (gen (RootedTree.corolla n) : Hopf R) =
@@ -612,9 +693,11 @@ private lemma finset_sum_submodule_induction {ι M : Type*} [AddCommMonoid M] [M
     obtain ⟨u, hu, v, hv, rfl⟩ := hx
     exact hadd u v (hmem a (Finset.mem_insert_self a s) u hu)
       (ih (fun i hi ↦ hmem i (Finset.mem_insert_of_mem hi)) v hv)
+
 private noncomputable def antidiagSubmodule (n : ℕ) : Submodule R (Hopf R ⊗[R] Hopf R) :=
   ∑ ij ∈ Finset.antidiagonal n,
     LinearMap.range (_root_.TensorProduct.map (grade R ij.1).subtype (grade R ij.2).subtype)
+
 private lemma tmul_mem_antidiagSubmodule {i j : ℕ} {u v : Hopf R}
     (hu : u ∈ grade R i) (hv : v ∈ grade R j) : u ⊗ₜ[R] v ∈ antidiagSubmodule R (i + j) :=
   (IsConcreteLE.le_iff.mp <| Finset.single_le_sum (a := (i, j))
@@ -707,9 +790,11 @@ instance instIsConnectedGraded : Bialgebra.IsConnectedGraded R (grade R) where
   grade_zero_le_range := grade_zero_le_range
   counit_eq_zero_of_mem_pos _ hn _ hx := counitMap_eq_zero_of_mem_grade R hn hx
   comul_mem_antidiagonal _ _ hx := comul_mem_antidiagonal R hx
+
 /-- By connectedness of the weight grading, `Hopf R` is Takeuchi conilpotent. -/
 instance instIsTakeuchiConilpotent : Bialgebra.IsTakeuchiConilpotent R (Hopf R) :=
   Bialgebra.IsConnectedGraded.isTakeuchiConilpotent (grade R)
+
 /-- Canonical `R`-Hopf algebra structure on `Hopf R` via Takeuchi's series. -/
 noncomputable instance instHopfAlgebra : HopfAlgebra R (Hopf R) :=
   Bialgebra.hopfAlgebraOfConnectedGraded (grade R)
@@ -733,12 +818,14 @@ noncomputable def gradingDer : Derivation R (Hopf R) (Hopf R) :=
         a • (equivMvPolynomial R).symm (D₀ (equivMvPolynomial R b)) +
           b • (equivMvPolynomial R).symm (D₀ (equivMvPolynomial R a))
       rw [map_mul, h, map_add, smul_eq_mul, smul_eq_mul]; simp [smul_eq_mul] }
+
 @[simp, grind =] theorem gradingDer_gen (t : RootedTree) :
     gradingDer R (gen t) = (t.weight : R) • gen t := by
   change (equivMvPolynomial R).symm
     (MvPolynomial.mkDerivation R (fun s : RootedTree ↦ (s.weight : R) • MvPolynomial.X s)
       (MvPolynomial.X t)) = _
   simp [gen]
+
 private lemma gradingDer_prod_gen (F : Multiset RootedTree) :
     gradingDer R (F.map gen).prod = ((F.map RootedTree.weight).sum : R) • (F.map gen).prod := by
   induction F using Multiset.induction_on with
@@ -747,6 +834,7 @@ private lemma gradingDer_prod_gen (F : Multiset RootedTree) :
     simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.sum_cons, Derivation.leibniz,
       smul_eq_mul, gradingDer_gen, ih, Nat.cast_add, add_smul]
     rw [Algebra.mul_smul_comm, Algebra.mul_smul_comm, mul_comm (F.map gen).prod (gen t), add_comm]
+
 /-- `gradingDer R` acts on weight-`n` homogeneous elements by scalar multiplication by `n`. -/
 theorem gradingDer_of_mem_grade {n : ℕ} {x : Hopf R} (hx : x ∈ grade R n) :
     gradingDer R x = (n : R) • x := by
@@ -754,6 +842,7 @@ theorem gradingDer_of_mem_grade {n : ℕ} {x : Hopf R} (hx : x ∈ grade R n) :
     (by simp) (fun _ _ h1 h2 ↦ by simp only [map_add, smul_add, h1, h2])
     (fun r m hm ↦ ?_) hx
   rw [Derivation.map_smul, gradingDer_prod_gen, sum_weight_toMultiset, hm, smul_comm]
+
 /-- **Coderivation identity** for `gradingDer`: `Δ ∘ D_gr = (D_gr ⊗ id + id ⊗ D_gr) ∘ Δ`. -/
 theorem comul_comp_gradingDer :
     Coalgebra.comul (R := R) (A := Hopf R) ∘ₗ (gradingDer R).toLinearMap =
@@ -783,6 +872,7 @@ theorem comul_comp_gradingDer :
   rw [← DirectSum.sum_support_decompose (grade R) x, map_sum, map_sum]
   simp only [LinearMap.comp_apply, Derivation.coeFn_coe]
   exact Finset.sum_congr rfl fun n _ ↦ hgrade n _ (DirectSum.decompose (grade R) x n).2
+
 /-- Pointwise coderivation identity for `gradingDer R`. -/
 theorem comul_gradingDer (x : Hopf R) :
     Coalgebra.comul (R := R) (gradingDer R x) =
@@ -837,6 +927,7 @@ variable {R : Type*} [CommRing R]
   rw [Bialgebra.hopfAlgebraOfConnectedGraded_antipode]
   exact Bialgebra.takeuchiAntipode_of_mem_one (R := R) (ℬ := grade R)
     (RootedTree.weight_bullet ▸ gen_mem_grade RootedTree.bullet)
+
 /-- Antipode on the two-vertex ladder/corolla generator `C_1 = B_+(•)`: `S(C_1) = -C_1 + •^2`. -/
 @[grind =] theorem antipode_gen_corolla_one :
     HopfAlgebra.antipode R (gen (RootedTree.corolla 1) : Hopf R) =

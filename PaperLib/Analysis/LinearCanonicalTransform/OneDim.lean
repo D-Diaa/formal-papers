@@ -126,10 +126,13 @@ private lemma sl2_entry_one_one_ne_zero {A : SL(2, ℝ)} (hb : A 0 1 = 0) : A 1 
 
 private lemma sl2_inv_entry_zero_zero (A : SL(2, ℝ)) : (A⁻¹) 0 0 = A 1 1 := by
   simp [Matrix.SpecialLinearGroup.SL2_inv_expl]
+
 private lemma sl2_inv_entry_zero_one (A : SL(2, ℝ)) : (A⁻¹) 0 1 = -A 0 1 := by
   simp [Matrix.SpecialLinearGroup.SL2_inv_expl]
+
 private lemma sl2_inv_entry_one_zero (A : SL(2, ℝ)) : (A⁻¹) 1 0 = -A 1 0 := by
   simp [Matrix.SpecialLinearGroup.SL2_inv_expl]
+
 private lemma sl2_inv_entry_one_one (A : SL(2, ℝ)) : (A⁻¹) 1 1 = A 0 0 := by
   simp [Matrix.SpecialLinearGroup.SL2_inv_expl]
 

@@ -51,8 +51,10 @@ variable {L : Language.{u, v}} {L' : Language.{u', v'}}
 
 private lemma snoc_zero {α : Type*} (f : Fin 0 → α) (a : α) : Fin.snoc f a = ![a] := by
   funext ⟨i, hi⟩; obtain rfl : i = 0 := (by omega); simp [Fin.snoc]
+
 private lemma subst_imp {α β : Type*} {n : ℕ} (φ ψ : L.BoundedFormula α n) (σ : α → L.Term β) :
     (φ ⟹ ψ).subst σ = φ.subst σ ⟹ ψ.subst σ := rfl
+
 private lemma term_subst_congr_varSet {α β : Type*} {t : L.Term α} {σ₁ σ₂ : α → L.Term β}
     (h : Set.EqOn σ₁ σ₂ t.varSet) : t.subst σ₁ = t.subst σ₂ := by
   induction t with
@@ -235,6 +237,7 @@ private lemma onBoundedFormula_relabel {α β : Type*} {m k : ℕ} (g : L →ᴸ
       BoundedFormula.relabel f (g.onBoundedFormula φ) := by
   induction φ <;> simp_all [BoundedFormula.relabel, BoundedFormula.mapTermRel, Term.bdEqual,
     Relations.boundedFormula, Function.comp_def, LHom.onTerm_relabel]
+
 private lemma onBoundedFormula_subst {α β : Type*} {k : ℕ} (g : L →ᴸ L') (φ : L.BoundedFormula α k)
     (σ : α → L.Term β) :
     g.onBoundedFormula (φ.subst σ) = (g.onBoundedFormula φ).subst (g.onTerm ∘ σ) := by
@@ -248,21 +251,26 @@ private lemma onBoundedFormula_subst {α β : Type*} {k : ℕ} (g : L →ᴸ L')
       Relations.boundedFormula, Function.comp_def, hsum]
   | imp _ _ ih₁ ih₂ => simp only [subst_imp, LHom.onBoundedFormula, ih₁, ih₂]
   | all _ ih => exact congrArg BoundedFormula.all ih
+
 private lemma toFormula_onBoundedFormula {α : Type*} {n : ℕ} (g : L →ᴸ L')
     (φ : L.BoundedFormula α n) : (g.onBoundedFormula φ).toFormula = g.onFormula φ.toFormula := by
   induction φ <;> simp_all [LHom.onFormula, Term.equal, Term.bdEqual, Relations.formula,
     Relations.boundedFormula, Function.comp_def, ← LHom.onTerm_relabel, onBoundedFormula_relabel]
+
 private lemma isAtomic_subst {α β : Type*} {n : ℕ} {φ : L.BoundedFormula α n} (h : φ.IsAtomic)
     (σ : α → L.Term β) : (φ.subst σ).IsAtomic := by
   rcases h with ⟨_, _⟩ | ⟨R, _⟩ <;> [exact .equal _ _; exact .rel R _]
+
 private lemma isQF_subst {α β : Type*} {n : ℕ} {φ : L.BoundedFormula α n} (h : φ.IsQF)
     (σ : α → L.Term β) : (φ.subst σ).IsQF := by
   induction h with
   | falsum => exact BoundedFormula.isQF_bot
   | of_isAtomic h => exact (isAtomic_subst h σ).isQF
   | imp _ _ ih₁ ih₂ => exact ih₁.imp ih₂
+
 private lemma isAtomic_toFormula {α : Type*} {n : ℕ} {φ : L.BoundedFormula α n} (h : φ.IsAtomic) :
     φ.toFormula.IsAtomic := by rcases h with ⟨_, _⟩ | ⟨R, _⟩ <;> [exact .equal _ _; exact .rel R _]
+
 private lemma isQF_toFormula {α : Type*} {n : ℕ} {φ : L.BoundedFormula α n} (h : φ.IsQF) :
     φ.toFormula.IsQF := by
   induction h with
@@ -273,24 +281,32 @@ private lemma isQF_toFormula {α : Type*} {n : ℕ} {φ : L.BoundedFormula α n}
 /-- Instantiates the bound variable `&0` of `φ : L.BoundedFormula ℕ 1` by `u : L.Term ℕ`. -/
 @[expose] def substBound0 (φ : L.BoundedFormula ℕ 1) (u : L.Term ℕ) : L.Formula ℕ :=
   φ.toFormula.subst (Sum.elim Term.var ![u])
+
 theorem substBound0_def (φ : L.BoundedFormula ℕ 1) (u : L.Term ℕ) :
     substBound0 φ u = φ.toFormula.subst (Sum.elim Term.var ![u]) := rfl
+
 /-- Opens the bound variable `&0` of `φ : L.BoundedFormula ℕ 1` as the free variable `w : ℕ`. -/
 @[expose] def openBound0 (w : ℕ) (φ : L.BoundedFormula ℕ 1) : L.Formula ℕ :=
   φ.toFormula.relabel (Sum.elim id ![w])
+
 theorem openBound0_def (w : ℕ) (φ : L.BoundedFormula ℕ 1) :
     openBound0 w φ = φ.toFormula.relabel (Sum.elim id ![w]) := rfl
+
 /-- Closes the free variable `w : ℕ` in `ψ : L.Formula ℕ` into bound slot `&0`. -/
 @[expose] def closeBound0 (w : ℕ) (ψ : L.Formula ℕ) : L.BoundedFormula ℕ 1 :=
   BoundedFormula.relabel (fun x ↦ if x = w then Sum.inr 0 else Sum.inl x) ψ
+
 theorem closeBound0_def (w : ℕ) (ψ : L.Formula ℕ) :
     closeBound0 w ψ = BoundedFormula.relabel (fun x ↦ if x = w then Sum.inr 0 else Sum.inl x) ψ :=
   rfl
+
 /-- Substitutes `u : L.Term ℕ` for the single free variable `x : ℕ` in `ψ : L.Formula ℕ`. -/
 @[expose] def substSingleVar (x : ℕ) (u : L.Term ℕ) (ψ : L.Formula ℕ) : L.Formula ℕ :=
   ψ.subst (Function.update Term.var x u)
+
 theorem substSingleVar_def (x : ℕ) (u : L.Term ℕ) (ψ : L.Formula ℕ) :
     substSingleVar x u ψ = ψ.subst (Function.update Term.var x u) := rfl
+
 theorem openBound0_eq_substBound0_var (w : ℕ) (φ : L.BoundedFormula ℕ 1) :
     openBound0 w φ = substBound0 φ (Term.var w) := by
   rw [openBound0, formula_relabel_eq_subst, substBound0]
@@ -303,10 +319,12 @@ theorem openBound0_eq_substBound0_var (w : ℕ) (φ : L.BoundedFormula ℕ 1) :
     BoundedFormula.realize_toFormula]
   rw [show ((fun a ↦ (Sum.elim Term.var ![u] a).realize v) ∘ Sum.inr) = ![u.realize v] from
     funext fun i ↦ by rw [Subsingleton.elim i 0]; rfl]; rfl
+
 @[simp, grind =] theorem realize_openBound0 {M : Type w} [L.Structure M] (w : ℕ)
     (φ : L.BoundedFormula ℕ 1) (v : ℕ → M) :
     (openBound0 w φ).Realize v ↔ φ.Realize v ![v w] := by
   rw [openBound0_eq_substBound0_var, realize_substBound0, Term.realize_var]
+
 @[simp, grind =] theorem realize_closeBound0 {M : Type w} [L.Structure M] (w : ℕ)
     (ψ : L.Formula ℕ) (v : ℕ → M) (xs : Fin 1 → M) :
     (closeBound0 w ψ).Realize v xs ↔ ψ.Realize (Function.update v w (xs 0)) := by
@@ -316,6 +334,7 @@ theorem openBound0_eq_substBound0_var (w : ℕ) (φ : L.BoundedFormula ℕ 1) :
     funext fun x ↦ by by_cases hx : x = w <;> simp [hx]
   rw [hfn]
   exact iff_of_eq (congrArg (BoundedFormula.Realize ψ _) (Subsingleton.elim _ _))
+
 @[simp, grind =] theorem realize_substSingleVar {M : Type w} [L.Structure M] (x : ℕ)
     (u : L.Term ℕ) (ψ : L.Formula ℕ) (v : ℕ → M) :
     (substSingleVar x u ψ).Realize v ↔ ψ.Realize (Function.update v x (u.realize v)) := by
@@ -324,6 +343,7 @@ theorem openBound0_eq_substBound0_var (w : ℕ) (φ : L.BoundedFormula ℕ 1) :
       Function.update v x (u.realize v) :=
     funext fun y ↦ by by_cases hy : y = x <;> simp [hy]
   rw [hfn]
+
 @[simp, grind =] theorem substSingleVar_equal (x : ℕ) (u t₁ t₂ : L.Term ℕ) :
     substSingleVar x u (t₁.equal t₂) = (t₁.subst (Function.update Term.var x u)).equal
       (t₂.subst (Function.update Term.var x u)) := by
@@ -333,18 +353,25 @@ theorem openBound0_eq_substBound0_var (w : ℕ) (φ : L.BoundedFormula ℕ 1) :
 theorem BoundedFormula.IsAtomic.substBound0 {φ : L.BoundedFormula ℕ 1} (h : φ.IsAtomic)
     (u : L.Term ℕ) : (FirstOrder.Language.substBound0 φ u).IsAtomic :=
   isAtomic_subst (isAtomic_toFormula h) _
+
 theorem BoundedFormula.IsQF.substBound0 {φ : L.BoundedFormula ℕ 1} (h : φ.IsQF) (u : L.Term ℕ) :
     (FirstOrder.Language.substBound0 φ u).IsQF := isQF_subst (isQF_toFormula h) _
+
 theorem BoundedFormula.IsAtomic.openBound0 {φ : L.BoundedFormula ℕ 1} (h : φ.IsAtomic) (w : ℕ) :
     (FirstOrder.Language.openBound0 w φ).IsAtomic := (isAtomic_toFormula h).relabel _
+
 theorem BoundedFormula.IsQF.openBound0 {φ : L.BoundedFormula ℕ 1} (h : φ.IsQF) (w : ℕ) :
     (FirstOrder.Language.openBound0 w φ).IsQF := (isQF_toFormula h).relabel _
+
 theorem BoundedFormula.IsAtomic.closeBound0 {ψ : L.Formula ℕ} (h : ψ.IsAtomic) (w : ℕ) :
     (FirstOrder.Language.closeBound0 w ψ).IsAtomic := h.relabel _
+
 theorem BoundedFormula.IsQF.closeBound0 {ψ : L.Formula ℕ} (h : ψ.IsQF) (w : ℕ) :
     (FirstOrder.Language.closeBound0 w ψ).IsQF := h.relabel _
+
 theorem BoundedFormula.IsAtomic.substSingleVar {ψ : L.Formula ℕ} (h : ψ.IsAtomic) (x : ℕ)
     (u : L.Term ℕ) : (FirstOrder.Language.substSingleVar x u ψ).IsAtomic := isAtomic_subst h _
+
 theorem BoundedFormula.IsQF.substSingleVar {ψ : L.Formula ℕ} (h : ψ.IsQF) (x : ℕ) (u : L.Term ℕ) :
     (FirstOrder.Language.substSingleVar x u ψ).IsQF := isQF_subst h _
 
@@ -356,18 +383,21 @@ theorem freeVarSet_substBound0_subset (φ : L.BoundedFormula ℕ 1) (u : L.Term 
     simp only [Sum.elim_inl, Term.varSet_var, Set.mem_singleton_iff] at hy
     exact Set.mem_union_left _ (hy ▸ hz')
   · rw [Subsingleton.elim i 0] at hy; exact Set.mem_union_right _ hy
+
 theorem freeVarSet_openBound0_subset (w : ℕ) (φ : L.BoundedFormula ℕ 1) :
     (openBound0 w φ).freeVarSet ⊆ insert w φ.freeVarSet := by
   rw [openBound0_eq_substBound0_var]; intro y hy
   rcases freeVarSet_substBound0_subset φ (Term.var w) hy with hy | hy
   · exact Set.mem_insert_of_mem w hy
   · simp only [Term.varSet_var, Set.mem_singleton_iff] at hy; exact hy ▸ Set.mem_insert _ _
+
 @[simp, grind =] theorem freeVarSet_closeBound0 (w : ℕ) (ψ : L.Formula ℕ) :
     (closeBound0 w ψ).freeVarSet = ψ.freeVarSet \ {w} := by
   ext y; simp only [closeBound0, BoundedFormula.freeVarSet_relabel, Set.mem_preimage,
     Set.mem_image, Set.mem_sdiff, Set.mem_singleton_iff]
   exact ⟨fun ⟨x, _, _⟩ ↦ by by_cases hxw : x = w <;> simp_all,
     fun ⟨hy, hne⟩ ↦ ⟨y, hy, by simp [hne]⟩⟩
+
 theorem freeVarSet_substSingleVar_subset (x : ℕ) (u : L.Term ℕ) (ψ : L.Formula ℕ) :
     (substSingleVar x u ψ).freeVarSet ⊆ (ψ.freeVarSet \ {x}) ∪ u.varSet := by
   intro y hy; simp only [substSingleVar, BoundedFormula.freeVarSet_subst, Set.mem_iUnion,
@@ -382,10 +412,13 @@ theorem functionsIn_substBound0_subset (φ : L.BoundedFormula ℕ 1) (u : L.Term
     BoundedFormula.functionsIn_toFormula, Set.mem_union, Set.mem_iUnion, exists_prop] at hs
   rcases hs with hs | ⟨_ | i, _, hs⟩ <;> [exact Set.mem_union_left _ hs; simp at hs;
     (rw [Subsingleton.elim i 0] at hs; exact Set.mem_union_right _ hs)]
+
 @[simp, grind =] theorem functionsIn_openBound0 (w : ℕ) (φ : L.BoundedFormula ℕ 1) :
     (openBound0 w φ).functionsIn = φ.functionsIn := by simp [openBound0, Formula.relabel]
+
 @[simp, grind =] theorem functionsIn_closeBound0 (w : ℕ) (ψ : L.Formula ℕ) :
     (closeBound0 w ψ).functionsIn = ψ.functionsIn := by simp [closeBound0]
+
 theorem functionsIn_substSingleVar_subset (x : ℕ) (u : L.Term ℕ) (ψ : L.Formula ℕ) :
     (substSingleVar x u ψ).functionsIn ⊆ ψ.functionsIn ∪ u.functionsIn := by
   intro s hs; simp only [substSingleVar, BoundedFormula.functionsIn_subst, Set.mem_union,
@@ -393,12 +426,16 @@ theorem functionsIn_substSingleVar_subset (x : ℕ) (u : L.Term ℕ) (ψ : L.For
   · exact Set.mem_union_left _ hs
   · by_cases hzx : z = x <;> [exact Set.mem_union_right _ (by simpa [hzx] using hs);
       simp [Function.update_of_ne hzx] at hs]
+
 @[simp, grind =] theorem relationsIn_substBound0 (φ : L.BoundedFormula ℕ 1) (u : L.Term ℕ) :
     (substBound0 φ u).relationsIn = φ.relationsIn := by simp [substBound0]
+
 @[simp, grind =] theorem relationsIn_openBound0 (w : ℕ) (φ : L.BoundedFormula ℕ 1) :
     (openBound0 w φ).relationsIn = φ.relationsIn := by simp [openBound0, Formula.relabel]
+
 @[simp, grind =] theorem relationsIn_closeBound0 (w : ℕ) (ψ : L.Formula ℕ) :
     (closeBound0 w ψ).relationsIn = ψ.relationsIn := by simp [closeBound0]
+
 @[simp, grind =] theorem relationsIn_substSingleVar (x : ℕ) (u : L.Term ℕ) (ψ : L.Formula ℕ) :
     (substSingleVar x u ψ).relationsIn = ψ.relationsIn := by simp [substSingleVar]
 
@@ -427,15 +464,18 @@ theorem subst_update_openBound0 {w : ℕ} {φ : L.BoundedFormula ℕ 1} (hw : w 
   rcases z with x | i <;> [simp [show x ≠ w from fun h ↦ hw
     (by rw [← φ.preimage_inl_freeVarSet_toFormula]; exact h ▸ hz)];
     (rw [Subsingleton.elim i 0]; simp)]
+
 theorem substSingleVar_openBound0 {w : ℕ} {φ : L.BoundedFormula ℕ 1} (hw : w ∉ φ.freeVarSet)
     (u : L.Term ℕ) : substSingleVar w u (openBound0 w φ) = substBound0 φ u :=
   subst_update_openBound0 hw u
+
 theorem subst_substBound0 (φ : L.BoundedFormula ℕ 1) (u : L.Term ℕ) (σ : ℕ → L.Term ℕ) :
     (substBound0 φ u).subst σ = substBound0 (φ.subst σ) (u.subst σ) := by
   rw [substBound0, substBound0, toFormula_subst, subst_subst, subst_subst]
   congr 1; funext z; rcases z with _ | i <;>
     [simp [Term.subst_relabel, Function.comp_def, Term.subst_var];
       (rw [Subsingleton.elim i 0]; rfl)]
+
 private lemma subst_openBound0_fresh {β : ℕ} {φ : L.BoundedFormula ℕ 1} (hβ : β ∉ φ.freeVarSet)
     (σ : ℕ → L.Term ℕ) (γ : ℕ) :
     (openBound0 β φ).subst (Function.update σ β (Term.var γ)) = openBound0 γ (φ.subst σ) := by
@@ -447,12 +487,15 @@ private lemma subst_openBound0_fresh {β : ℕ} {φ : L.BoundedFormula ℕ 1} (h
     g.onFormula (substBound0 φ u) = substBound0 (g.onBoundedFormula φ) (g.onTerm u) := by
   rw [substBound0, substBound0, toFormula_onBoundedFormula, LHom.onFormula, onBoundedFormula_subst]
   congr 1; funext z; rcases z with _ | i <;> [rfl; (rw [Subsingleton.elim i 0]; rfl)]
+
 @[simp] theorem LHom.onFormula_openBound0 (g : L →ᴸ L') (w : ℕ) (φ : L.BoundedFormula ℕ 1) :
     g.onFormula (openBound0 w φ) = openBound0 w (g.onBoundedFormula φ) := by
   rw [openBound0_eq_substBound0_var, openBound0_eq_substBound0_var, g.onFormula_substBound0]; rfl
+
 @[simp] theorem LHom.onBoundedFormula_closeBound0 (g : L →ᴸ L') (w : ℕ) (ψ : L.Formula ℕ) :
     g.onBoundedFormula (closeBound0 w ψ) = closeBound0 w (g.onFormula ψ) :=
   onBoundedFormula_relabel (m := 1) g (fun x ↦ if x = w then Sum.inr 0 else Sum.inl x) ψ
+
 @[simp] theorem LHom.onFormula_substSingleVar (g : L →ᴸ L') (x : ℕ) (u : L.Term ℕ)
     (ψ : L.Formula ℕ) :
     g.onFormula (substSingleVar x u ψ) = substSingleVar x (g.onTerm u) (g.onFormula ψ) := by
@@ -468,21 +511,27 @@ variable {L : Language.{u, v}} {L' : Language.{u', v'}}
 /-- The set of free variables occurring in a sequent $\Gamma \Rightarrow \Delta$. -/
 @[expose] def sequentFreeVars (Γ Δ : List (L.Formula ℕ)) : Set ℕ :=
   (⋃ φ ∈ Γ, φ.freeVarSet) ∪ (⋃ ψ ∈ Δ, ψ.freeVarSet)
+
 theorem sequentFreeVars_def (Γ Δ : List (L.Formula ℕ)) :
     sequentFreeVars Γ Δ = (⋃ φ ∈ Γ, φ.freeVarSet) ∪ (⋃ ψ ∈ Δ, ψ.freeVarSet) := rfl
+
 @[simp, grind =] theorem mem_sequentFreeVars_iff {Γ Δ : List (L.Formula ℕ)} {x : ℕ} :
     x ∈ sequentFreeVars Γ Δ ↔
       (∃ φ ∈ Γ, x ∈ φ.freeVarSet) ∨ (∃ ψ ∈ Δ, x ∈ ψ.freeVarSet) := by simp [sequentFreeVars]
+
 @[simp, grind =] theorem sequentFreeVars_cons_left (φ : L.Formula ℕ) (Γ Δ : List (L.Formula ℕ)) :
     sequentFreeVars (φ :: Γ) Δ = φ.freeVarSet ∪ sequentFreeVars Γ Δ := by ext x; simp [or_assoc]
+
 @[simp, grind =] theorem sequentFreeVars_cons_right (Γ : List (L.Formula ℕ)) (ψ : L.Formula ℕ)
     (Δ : List (L.Formula ℕ)) : sequentFreeVars Γ (ψ :: Δ) = ψ.freeVarSet ∪ sequentFreeVars Γ Δ := by
   ext x; simp [sequentFreeVars, or_left_comm]
+
 theorem finite_sequentFreeVars (Γ Δ : List (L.Formula ℕ)) : (sequentFreeVars Γ Δ).Finite :=
   (Γ.finite_toSet.biUnion fun φ _ ↦ φ.finite_freeVarSet).union
     (Δ.finite_toSet.biUnion fun ψ _ ↦ ψ.finite_freeVarSet)
 
 private noncomputable def freshVarFor (s : Set ℕ) (hs : s.Finite) : ℕ := hs.toFinset.sup id + 1
+
 private lemma freshVarFor_notMem (s : Set ℕ) (hs : s.Finite) : freshVarFor s hs ∉ s := fun hm ↦ by
   have hle : id (freshVarFor s hs) ≤ hs.toFinset.sup id := Finset.le_sup (hs.mem_toFinset.mpr hm)
   dsimp [freshVarFor] at hle; omega
@@ -492,9 +541,11 @@ $\mathcal{L}$-structures $M$ and valuations $v : \mathbb{N} \to M$. -/
 @[expose] def SequentValid (Γ Δ : List (L.Formula ℕ)) : Prop :=
   ∀ (M : Type (max u v)) [Nonempty M] [L.Structure M] (v : ℕ → M),
     (∀ φ ∈ Γ, φ.Realize v) → ∃ ψ ∈ Δ, ψ.Realize v
+
 theorem sequentValid_def (Γ Δ : List (L.Formula ℕ)) :
     SequentValid Γ Δ = ∀ (M : Type (max u v)) [Nonempty M] [L.Structure M] (v : ℕ → M),
       (∀ φ ∈ Γ, φ.Realize v) → ∃ ψ ∈ Δ, ψ.Realize v := rfl
+
 private lemma realize_sequentFormula {M : Type*} [L.Structure M] (Γ Δ : List (L.Formula ℕ))
     (v : ℕ → M) : Formula.Realize (Γ.foldr BoundedFormula.imp (Δ.foldr (· ⊔ ·) ⊥)) v ↔
       ((∀ φ ∈ Γ, φ.Realize v) → ∃ ψ ∈ Δ, ψ.Realize v) := by
@@ -510,6 +561,7 @@ private lemma realize_sequentFormula {M : Type*} [L.Structure M] (Γ Δ : List (
   | cons _ _ ih =>
     simp only [List.foldr_cons, Formula.Realize, BoundedFormula.realize_imp, List.forall_mem_cons,
       and_imp] at ih ⊢; exact imp_congr_right fun _ ↦ ih
+
 /-- Universe-polymorphic semantic elimination for `SequentValid` into `M : Type w`. -/
 theorem SequentValid.realize {Γ Δ : List (L.Formula ℕ)} (h : SequentValid Γ Δ) {M : Type w}
     [Nonempty M] [L.Structure M] (v : ℕ → M) (hΓ : ∀ φ ∈ Γ, φ.Realize v) :
@@ -558,6 +610,7 @@ namespace G1cEqDeriv
   | _, _, .allL _ _ d | _, _, .allR _ _ _ d => d.IsEssentialCutFree
   | _, _, .impL _ _ d₁ d₂ | _, _, .cutEq _ _ d₁ d₂ => d₁.IsEssentialCutFree ∧ d₂.IsEssentialCutFree
   | _, _, .cut _ _ _ => False
+
 /-- A $\mathbf{G1c}^{=}$-derivation has atomic initial sequents when every `ax φ` is atomic. -/
 @[expose, simp] def IsAtomicInitial : ∀ {Γ Δ : List (L.Formula ℕ)}, G1cEqDeriv Γ Δ → Prop
   | _, _, .ax φ => φ.IsAtomic
@@ -567,6 +620,7 @@ namespace G1cEqDeriv
   | _, _, .allL _ _ d | _, _, .allR _ _ _ d => d.IsAtomicInitial
   | _, _, .impL _ _ d₁ d₂ | _, _, .cutEq _ _ d₁ d₂ | _, _, .cut _ d₁ d₂ =>
       d₁.IsAtomicInitial ∧ d₂.IsAtomicInitial
+
 /-- Number of strong quantifier inferences (`allR`, including derived `exL`) in a derivation. -/
 @[expose, simp] def sqi : ∀ {Γ Δ : List (L.Formula ℕ)}, G1cEqDeriv Γ Δ → ℕ
   | _, _, .ax _ | _, _, .botL | _, _, .eqRefl _ => 0
@@ -578,22 +632,29 @@ namespace G1cEqDeriv
 
 private def castL {L₀ : Language} {Γ₁ Γ₂ Δ : List (L₀.Formula ℕ)} (d : G1cEqDeriv Γ₁ Δ)
     (h : Γ₁ = Γ₂) : G1cEqDeriv Γ₂ Δ := h ▸ d
+
 private def castR {L₀ : Language} {Γ Δ₁ Δ₂ : List (L₀.Formula ℕ)} (d : G1cEqDeriv Γ Δ₁)
     (h : Δ₁ = Δ₂) : G1cEqDeriv Γ Δ₂ := h ▸ d
+
 @[simp] private lemma ecf_castL {L₀ : Language} {Γ₁ Γ₂ Δ : List (L₀.Formula ℕ)}
     (d : G1cEqDeriv Γ₁ Δ) (h : Γ₁ = Γ₂) :
     (d.castL h).IsEssentialCutFree ↔ d.IsEssentialCutFree := by subst h; rfl
+
 @[simp] private lemma ai_castL {L₀ : Language} {Γ₁ Γ₂ Δ : List (L₀.Formula ℕ)}
     (d : G1cEqDeriv Γ₁ Δ) (h : Γ₁ = Γ₂) :
     (d.castL h).IsAtomicInitial ↔ d.IsAtomicInitial := by subst h; rfl
+
 @[simp] private lemma sqi_castL {L₀ : Language} {Γ₁ Γ₂ Δ : List (L₀.Formula ℕ)}
     (d : G1cEqDeriv Γ₁ Δ) (h : Γ₁ = Γ₂) : (d.castL h).sqi = d.sqi := by subst h; rfl
+
 @[simp] private lemma ecf_castR {L₀ : Language} {Γ Δ₁ Δ₂ : List (L₀.Formula ℕ)}
     (d : G1cEqDeriv Γ Δ₁) (h : Δ₁ = Δ₂) :
     (d.castR h).IsEssentialCutFree ↔ d.IsEssentialCutFree := by subst h; rfl
+
 @[simp] private lemma ai_castR {L₀ : Language} {Γ Δ₁ Δ₂ : List (L₀.Formula ℕ)}
     (d : G1cEqDeriv Γ Δ₁) (h : Δ₁ = Δ₂) :
     (d.castR h).IsAtomicInitial ↔ d.IsAtomicInitial := by subst h; rfl
+
 @[simp] private lemma sqi_castR {L₀ : Language} {Γ Δ₁ Δ₂ : List (L₀.Formula ℕ)}
     (d : G1cEqDeriv Γ Δ₁) (h : Δ₁ = Δ₂) : (d.castR h).sqi = d.sqi := by subst h; rfl
 
@@ -601,11 +662,14 @@ private def SameMeta {Γ₁ Δ₁ Γ₂ Δ₂ : List (L.Formula ℕ)} (d₁ : G1
     (d₂ : G1cEqDeriv Γ₂ Δ₂) : Prop :=
   (d₁.IsEssentialCutFree ↔ d₂.IsEssentialCutFree) ∧
     (d₁.IsAtomicInitial ↔ d₂.IsAtomicInitial) ∧ d₁.sqi = d₂.sqi
+
 private abbrev DerivWith (Γ' Δ' : List (L.Formula ℕ)) {Γ Δ : List (L.Formula ℕ)}
     (d : G1cEqDeriv Γ Δ) := { d' : G1cEqDeriv Γ' Δ' // SameMeta d' d }
+
 private def DerivWith.castL {Γ₁ Γ₂ Δ' Γ Δ : List (L.Formula ℕ)} {d : G1cEqDeriv Γ Δ}
     (w : DerivWith Γ₁ Δ' d) (h : Γ₁ = Γ₂) : DerivWith Γ₂ Δ' d :=
   ⟨w.1.castL h, by subst h; exact w.2⟩
+
 private def DerivWith.castR {Γ' Δ₁ Δ₂ Γ Δ : List (L.Formula ℕ)} {d : G1cEqDeriv Γ Δ}
     (w : DerivWith Γ' Δ₁ d) (h : Δ₁ = Δ₂) : DerivWith Γ' Δ₂ d :=
   ⟨w.1.castR h, by subst h; exact w.2⟩
@@ -617,6 +681,7 @@ private def pushL (φ : L.Formula ℕ) : ∀ (Γ₀ Γ₁ Γ₂ : List (L.Formul
   | Γ₀, ψ :: Γ₁, Γ₂, Δ, _, _, _, w => (pushL φ (Γ₀ ++ [ψ]) Γ₁ Γ₂
       ⟨(w.1.exchL Γ₀ φ ψ (Γ₁ ++ Γ₂) Δ).castL (by simp), by simpa [SameMeta] using w.2⟩).castL
       (by simp)
+
 private def pullL (φ : L.Formula ℕ) : ∀ (Γ₀ Γ₁ Γ₂ : List (L.Formula ℕ)) {Δ Γ₀' Δ₀'}
     {d₀ : G1cEqDeriv Γ₀' Δ₀'},
     DerivWith (Γ₀ ++ (Γ₁ ++ φ :: Γ₂)) Δ d₀ → DerivWith (Γ₀ ++ φ :: (Γ₁ ++ Γ₂)) Δ d₀
@@ -625,6 +690,7 @@ private def pullL (φ : L.Formula ℕ) : ∀ (Γ₀ Γ₁ Γ₂ : List (L.Formul
     let u : DerivWith (Γ₀ ++ ψ :: φ :: (Γ₁ ++ Γ₂)) Δ _ :=
       (pullL φ (Γ₀ ++ [ψ]) Γ₁ Γ₂ (w.castL (by simp))).castL (by simp)
     ⟨G1cEqDeriv.exchL Γ₀ ψ φ (Γ₁ ++ Γ₂) Δ u.1, by simpa [SameMeta] using u.2⟩
+
 private def pushR (φ : L.Formula ℕ) : ∀ (Γ Δ₀ Δ₁ Δ₂ : List (L.Formula ℕ)) {Γ₀' Δ₀'}
     {d₀ : G1cEqDeriv Γ₀' Δ₀'},
     DerivWith Γ (Δ₀ ++ φ :: (Δ₁ ++ Δ₂)) d₀ → DerivWith Γ (Δ₀ ++ (Δ₁ ++ φ :: Δ₂)) d₀
@@ -632,6 +698,7 @@ private def pushR (φ : L.Formula ℕ) : ∀ (Γ Δ₀ Δ₁ Δ₂ : List (L.For
   | Γ, Δ₀, ψ :: Δ₁, Δ₂, _, _, _, w => (pushR φ Γ (Δ₀ ++ [ψ]) Δ₁ Δ₂
       ⟨(w.1.exchR Γ Δ₀ φ ψ (Δ₁ ++ Δ₂)).castR (by simp), by simpa [SameMeta] using w.2⟩).castR
       (by simp)
+
 private def pullR (φ : L.Formula ℕ) : ∀ (Γ Δ₀ Δ₁ Δ₂ : List (L.Formula ℕ)) {Γ₀' Δ₀'}
     {d₀ : G1cEqDeriv Γ₀' Δ₀'},
     DerivWith Γ (Δ₀ ++ (Δ₁ ++ φ :: Δ₂)) d₀ → DerivWith Γ (Δ₀ ++ φ :: (Δ₁ ++ Δ₂)) d₀
@@ -640,6 +707,7 @@ private def pullR (φ : L.Formula ℕ) : ∀ (Γ Δ₀ Δ₁ Δ₂ : List (L.For
     let u : DerivWith Γ (Δ₀ ++ ψ :: φ :: (Δ₁ ++ Δ₂)) _ :=
       (pullR φ Γ (Δ₀ ++ [ψ]) Δ₁ Δ₂ (w.castR (by simp))).castR (by simp)
     ⟨G1cEqDeriv.exchR Γ Δ₀ ψ φ (Δ₁ ++ Δ₂) u.1, by simpa [SameMeta] using u.2⟩
+
 private noncomputable def splitAtMem {φ : L.Formula ℕ} : ∀ (Γ : List (L.Formula ℕ)), φ ∈ Γ →
     Σ' (Γ₁ Γ₂ : List (L.Formula ℕ)), Γ = Γ₁ ++ φ :: Γ₂
   | [], h => nomatch h
@@ -648,16 +716,19 @@ private noncomputable def splitAtMem {φ : L.Formula ℕ} : ∀ (Γ : List (L.Fo
     exact if hφ : φ = ψ then ⟨[], Γ, congrArg (· :: Γ) hφ.symm⟩
       else let ⟨Γ₁, Γ₂, hEq⟩ := splitAtMem Γ (List.mem_of_ne_of_mem hφ h)
         ⟨ψ :: Γ₁, Γ₂, congrArg (ψ :: ·) hEq⟩
+
 private def wkAppL : ∀ (Γ₁ : List (L.Formula ℕ)) {Γ₀ Δ Γ₀' Δ₀'} {d₀ : G1cEqDeriv Γ₀' Δ₀'},
     DerivWith Γ₀ Δ d₀ → DerivWith (Γ₀ ++ Γ₁) Δ d₀
   | [], _, _, _, _, _, w => w.castL (List.append_nil _).symm
   | φ :: Γ₁, Γ₀, _, _, _, _, w =>
     pushL φ [] Γ₀ Γ₁ ⟨(wkAppL Γ₁ w).1.weakL φ, by simpa [SameMeta] using (wkAppL Γ₁ w).2⟩
+
 private def wkAppR : ∀ (Δ₁ : List (L.Formula ℕ)) {Γ Δ₀ Γ₀' Δ₀'} {d₀ : G1cEqDeriv Γ₀' Δ₀'},
     DerivWith Γ Δ₀ d₀ → DerivWith Γ (Δ₀ ++ Δ₁) d₀
   | [], _, _, _, _, _, w => w.castR (List.append_nil _).symm
   | ψ :: Δ₁, Γ, Δ₀, _, _, _, w =>
     pushR ψ Γ [] Δ₀ Δ₁ ⟨(wkAppR Δ₁ w).1.weakR ψ, by simpa [SameMeta] using (wkAppR Δ₁ w).2⟩
+
 private noncomputable def absL : ∀ (Γ₁ : List (L.Formula ℕ)) {Γ₂ Δ Γ₀' Δ₀'}
     {d₀ : G1cEqDeriv Γ₀' Δ₀'}, (∀ φ ∈ Γ₁, φ ∈ Γ₂) →
     DerivWith (Γ₁ ++ Γ₂) Δ d₀ → DerivWith Γ₂ Δ d₀
@@ -667,6 +738,7 @@ private noncomputable def absL : ∀ (Γ₁ : List (L.Formula ℕ)) {Γ₂ Δ Γ
     let u := pullL φ [φ] L₁ L₂ (w.castL (congrArg (φ :: ·) hEq))
     absL Γ₁ (fun χ hχ ↦ hm χ (List.mem_cons_of_mem φ hχ))
       ((pushL φ [] L₁ L₂ ⟨u.1.contrL φ, by simpa [SameMeta] using u.2⟩).castL hEq.symm)
+
 private noncomputable def absR : ∀ (Δ₁ : List (L.Formula ℕ)) {Γ Δ₂ Γ₀' Δ₀'}
     {d₀ : G1cEqDeriv Γ₀' Δ₀'}, (∀ ψ ∈ Δ₁, ψ ∈ Δ₂) →
     DerivWith Γ (Δ₁ ++ Δ₂) d₀ → DerivWith Γ Δ₂ d₀
@@ -676,6 +748,7 @@ private noncomputable def absR : ∀ (Δ₁ : List (L.Formula ℕ)) {Γ Δ₂ Γ
     let u := pullR ψ Γ [ψ] R₁ R₂ (w.castR (congrArg (ψ :: ·) hEq))
     absR Δ₁ (fun χ hχ ↦ hm χ (List.mem_cons_of_mem ψ hχ))
       ((pushR ψ Γ [] R₁ R₂ ⟨u.1.contrR ψ, by simpa [SameMeta] using u.2⟩).castR hEq.symm)
+
 private noncomputable def subsequentW {Γ Γ' Δ Δ' : List (L.Formula ℕ)} (hΓ : ∀ φ ∈ Γ, φ ∈ Γ')
     (hΔ : ∀ ψ ∈ Δ, ψ ∈ Δ') (d : G1cEqDeriv Γ Δ) : DerivWith Γ' Δ' d :=
   absR Δ hΔ (wkAppR Δ' (absL Γ hΓ (wkAppL Γ' ⟨d, Iff.rfl, Iff.rfl, rfl⟩)))
@@ -683,12 +756,15 @@ private noncomputable def subsequentW {Γ Γ' Δ Δ' : List (L.Formula ℕ)} (h�
 /-- Structural weakening-contraction-exchange transfer to any super-sequent. -/
 noncomputable def subsequent {Γ Γ' Δ Δ' : List (L.Formula ℕ)} (hΓ : ∀ φ ∈ Γ, φ ∈ Γ')
     (hΔ : ∀ ψ ∈ Δ, ψ ∈ Δ') (d : G1cEqDeriv Γ Δ) : G1cEqDeriv Γ' Δ' := (subsequentW hΓ hΔ d).1
+
 @[simp] theorem isEssentialCutFree_subsequent {Γ Γ' Δ Δ' : List (L.Formula ℕ)} (hΓ) (hΔ)
     (d : G1cEqDeriv Γ Δ) : (subsequent (Γ' := Γ') (Δ' := Δ') hΓ hΔ d).IsEssentialCutFree ↔
       d.IsEssentialCutFree := (subsequentW hΓ hΔ d).2.1
+
 @[simp] theorem isAtomicInitial_subsequent {Γ Γ' Δ Δ' : List (L.Formula ℕ)} (hΓ) (hΔ)
     (d : G1cEqDeriv Γ Δ) : (subsequent (Γ' := Γ') (Δ' := Δ') hΓ hΔ d).IsAtomicInitial ↔
       d.IsAtomicInitial := (subsequentW hΓ hΔ d).2.2.1
+
 @[simp] theorem sqi_subsequent {Γ Γ' Δ Δ' : List (L.Formula ℕ)} (hΓ) (hΔ) (d : G1cEqDeriv Γ Δ) :
     (subsequent (Γ' := Γ') (Δ' := Δ') hΓ hΔ d).sqi = d.sqi := (subsequentW hΓ hΔ d).2.2.2
 
@@ -696,57 +772,73 @@ noncomputable def subsequent {Γ Γ' Δ Δ' : List (L.Formula ℕ)} (hΓ : ∀ �
 @[expose] def eqSubst (x : ℕ) (t s : L.Term ℕ) (A : L.Formula ℕ) (hA : A.IsAtomic) :
     G1cEqDeriv [t.equal s, substSingleVar x t A] [substSingleVar x s A] :=
   .eqSubstL x t s A hA (.ax (substSingleVar x s A))
+
 @[simp] theorem isEssentialCutFree_eqSubst (x : ℕ) (t s : L.Term ℕ) (A : L.Formula ℕ) (hA) :
     (eqSubst x t s A hA).IsEssentialCutFree := trivial
+
 @[simp] theorem isAtomicInitial_eqSubst (x : ℕ) (t s : L.Term ℕ) (A : L.Formula ℕ) (hA) :
     (eqSubst x t s A hA).IsAtomicInitial := hA.substSingleVar x s
+
 /-- Derived left negation rule ($\neg\mathrm{L}$). -/
 @[expose] noncomputable def notL (φ : L.Formula ℕ) {Γ Δ : List (L.Formula ℕ)}
     (d : G1cEqDeriv Γ (φ :: Δ)) : G1cEqDeriv (∼φ :: Γ) Δ :=
   .impL φ ⊥ d (subsequent (by simp) (by simp) .botL)
+
 /-- Derived right negation rule ($\neg\mathrm{R}$). -/
 @[expose] def notR (φ : L.Formula ℕ) {Γ Δ : List (L.Formula ℕ)} (d : G1cEqDeriv (φ :: Γ) Δ) :
     G1cEqDeriv Γ (∼φ :: Δ) := .impR φ ⊥ (d.weakR ⊥)
+
 /-- Derived left conjunction rule ($\land\mathrm{L}$). -/
 @[expose] noncomputable def andL (φ ψ : L.Formula ℕ) {Γ Δ : List (L.Formula ℕ)}
     (d : G1cEqDeriv (φ :: ψ :: Γ) Δ) : G1cEqDeriv ((φ ⊓ ψ) :: Γ) Δ :=
   notL (φ ⟹ ∼ψ) (.impR φ (∼ψ) (notR ψ (.exchL [] φ ψ Γ Δ d)))
+
 /-- Derived right conjunction rule ($\land\mathrm{R}$). -/
 @[expose] noncomputable def andR (φ ψ : L.Formula ℕ) {Γ Δ : List (L.Formula ℕ)}
     (d₁ : G1cEqDeriv Γ (φ :: Δ)) (d₂ : G1cEqDeriv Γ (ψ :: Δ)) : G1cEqDeriv Γ ((φ ⊓ ψ) :: Δ) :=
   notR (φ ⟹ ∼ψ) (.impL φ (∼ψ) d₁ (notL ψ d₂))
+
 /-- Derived left disjunction rule ($\lor\mathrm{L}$). -/
 @[expose] def orL (φ ψ : L.Formula ℕ) {Γ Δ : List (L.Formula ℕ)}
     (d₁ : G1cEqDeriv (φ :: Γ) Δ) (d₂ : G1cEqDeriv (ψ :: Γ) Δ) : G1cEqDeriv ((φ ⊔ ψ) :: Γ) Δ :=
   .impL (∼φ) ψ (notR φ d₁) d₂
+
 /-- Derived right disjunction rule ($\lor\mathrm{R}$). -/
 @[expose] noncomputable def orR (φ ψ : L.Formula ℕ) {Γ Δ : List (L.Formula ℕ)}
     (d : G1cEqDeriv Γ (φ :: ψ :: Δ)) : G1cEqDeriv Γ ((φ ⊔ ψ) :: Δ) := .impR (∼φ) ψ (notL φ d)
+
 /-- Derived left existential quantifier rule ($\exists\mathrm{L}$), adding `1` to `sqi`. -/
 @[expose] noncomputable def exL (A : L.BoundedFormula ℕ 1) (α : ℕ) {Γ Δ : List (L.Formula ℕ)}
     (hα : α ∉ sequentFreeVars (A.ex :: Γ) Δ) (d : G1cEqDeriv (openBound0 α A :: Γ) Δ) :
     G1cEqDeriv (A.ex :: Γ) Δ :=
   notL (∼A).all (.allR (∼A) α (by simpa [sequentFreeVars_cons_left] using hα)
     (notR (openBound0 α A) d))
+
 /-- Derived right existential quantifier rule ($\exists\mathrm{R}$), adding `0` to `sqi`. -/
 @[expose] noncomputable def exR (A : L.BoundedFormula ℕ 1) (t : L.Term ℕ) {Γ Δ : List (L.Formula ℕ)}
     (d : G1cEqDeriv Γ (substBound0 A t :: Δ)) : G1cEqDeriv Γ (A.ex :: Δ) :=
   notR (∼A).all (.allL (∼A) t (notL (substBound0 A t) d))
+
 @[simp] theorem isEssentialCutFree_exL (A : L.BoundedFormula ℕ 1) (α : ℕ) {Γ Δ} (hα)
     (d : G1cEqDeriv (openBound0 α A :: Γ) Δ) :
     (exL A α hα d).IsEssentialCutFree ↔ d.IsEssentialCutFree := by simp [exL, notL, notR]
+
 @[simp] theorem isAtomicInitial_exL (A : L.BoundedFormula ℕ 1) (α : ℕ) {Γ Δ} (hα)
     (d : G1cEqDeriv (openBound0 α A :: Γ) Δ) :
     (exL A α hα d).IsAtomicInitial ↔ d.IsAtomicInitial := by simp [exL, notL, notR]
+
 @[simp] theorem sqi_exL (A : L.BoundedFormula ℕ 1) (α : ℕ) {Γ Δ} (hα)
     (d : G1cEqDeriv (openBound0 α A :: Γ) Δ) : (exL A α hα d).sqi = d.sqi + 1 := by
   simp [exL, notL, notR]
+
 @[simp] theorem isEssentialCutFree_exR (A : L.BoundedFormula ℕ 1) (t : L.Term ℕ) {Γ Δ}
     (d : G1cEqDeriv Γ (substBound0 A t :: Δ)) :
     (exR A t d).IsEssentialCutFree ↔ d.IsEssentialCutFree := by simp [exR, notL, notR]
+
 @[simp] theorem isAtomicInitial_exR (A : L.BoundedFormula ℕ 1) (t : L.Term ℕ) {Γ Δ}
     (d : G1cEqDeriv Γ (substBound0 A t :: Δ)) :
     (exR A t d).IsAtomicInitial ↔ d.IsAtomicInitial := by simp [exR, notL, notR]
+
 @[simp] theorem sqi_exR (A : L.BoundedFormula ℕ 1) (t : L.Term ℕ) {Γ Δ}
     (d : G1cEqDeriv Γ (substBound0 A t :: Δ)) : (exR A t d).sqi = d.sqi := by simp [exR, notL, notR]
 
@@ -754,6 +846,7 @@ private lemma term_equal_subst (t s : L.Term ℕ) (σ : ℕ → L.Term ℕ) :
     (t.equal s).subst σ = (t.subst σ).equal (s.subst σ) := by
   simp [Term.equal, Term.bdEqual, BoundedFormula.subst, BoundedFormula.mapTermRel,
     Term.subst_relabel, Term.relabel_subst, Function.comp_def]
+
 private lemma onFormula_equal (g : L →ᴸ L') (t s : L.Term ℕ) :
     g.onFormula (t.equal s) = (g.onTerm t).equal (g.onTerm s) := by
   simp [LHom.onFormula, Term.equal, Term.bdEqual, ← LHom.onTerm_relabel]
@@ -814,9 +907,11 @@ noncomputable def subst {Γ Δ : List (L.Formula ℕ)} (σ : ℕ → L.Term ℕ)
 @[simp] theorem isEssentialCutFree_subst {Γ Δ : List (L.Formula ℕ)} (σ : ℕ → L.Term ℕ)
     (d : G1cEqDeriv Γ Δ) : (d.subst σ).IsEssentialCutFree ↔ d.IsEssentialCutFree := by
   induction d generalizing σ <;> simp_all [subst]
+
 theorem IsAtomicInitial.subst {Γ Δ : List (L.Formula ℕ)} (σ : ℕ → L.Term ℕ)
     {d : G1cEqDeriv Γ Δ} (h : d.IsAtomicInitial) : (d.subst σ).IsAtomicInitial := by
   induction d generalizing σ <;> simp_all [G1cEqDeriv.subst, isAtomic_subst]
+
 @[simp] theorem sqi_subst {Γ Δ : List (L.Formula ℕ)} (σ : ℕ → L.Term ℕ) (d : G1cEqDeriv Γ Δ) :
     (d.subst σ).sqi = d.sqi := by induction d generalizing σ <;> simp_all [subst]
 
@@ -824,13 +919,17 @@ theorem IsAtomicInitial.subst {Γ Δ : List (L.Formula ℕ)} (σ : ℕ → L.Ter
 @[expose] noncomputable def substTerm (α : ℕ) (t : L.Term ℕ) {Γ Δ : List (L.Formula ℕ)}
     (d : G1cEqDeriv Γ Δ) : G1cEqDeriv (Γ.map (substSingleVar α t)) (Δ.map (substSingleVar α t)) :=
   d.subst (Function.update Term.var α t)
+
 theorem substTerm_def (α : ℕ) (t : L.Term ℕ) {Γ Δ : List (L.Formula ℕ)} (d : G1cEqDeriv Γ Δ) :
     d.substTerm α t = d.subst (Function.update Term.var α t) := rfl
+
 @[simp] theorem isEssentialCutFree_substTerm (α : ℕ) (t : L.Term ℕ) {Γ Δ : List (L.Formula ℕ)}
     (d : G1cEqDeriv Γ Δ) : (d.substTerm α t).IsEssentialCutFree ↔ d.IsEssentialCutFree :=
   isEssentialCutFree_subst _ d
+
 theorem IsAtomicInitial.substTerm (α : ℕ) (t : L.Term ℕ) {Γ Δ : List (L.Formula ℕ)}
     {d : G1cEqDeriv Γ Δ} (h : d.IsAtomicInitial) : (d.substTerm α t).IsAtomicInitial := h.subst _
+
 @[simp] theorem sqi_substTerm (α : ℕ) (t : L.Term ℕ) {Γ Δ : List (L.Formula ℕ)}
     (d : G1cEqDeriv Γ Δ) : (d.substTerm α t).sqi = d.sqi := sqi_subst _ d
 
@@ -865,12 +964,15 @@ def onLHom (g : L →ᴸ L') {Γ Δ : List (L.Formula ℕ)} :
 
 private lemma isAtomic_onFormula (g : L →ᴸ L') {φ : L.Formula ℕ} (h : φ.IsAtomic) :
     (g.onFormula φ).IsAtomic := h.onBoundedFormula g
+
 @[simp] theorem isEssentialCutFree_onLHom (g : L →ᴸ L') {Γ Δ : List (L.Formula ℕ)}
     (d : G1cEqDeriv Γ Δ) : (d.onLHom g).IsEssentialCutFree ↔ d.IsEssentialCutFree := by
   induction d <;> simp_all [onLHom]
+
 theorem IsAtomicInitial.onLHom (g : L →ᴸ L') {Γ Δ : List (L.Formula ℕ)}
     {d : G1cEqDeriv Γ Δ} (h : d.IsAtomicInitial) : (d.onLHom g).IsAtomicInitial := by
   induction d <;> simp_all [G1cEqDeriv.onLHom, isAtomic_onFormula]
+
 @[simp] theorem sqi_onLHom (g : L →ᴸ L') {Γ Δ : List (L.Formula ℕ)} (d : G1cEqDeriv Γ Δ) :
     (d.onLHom g).sqi = d.sqi := by induction d <;> simp_all [onLHom]
 
@@ -946,12 +1048,15 @@ end G1cEqDeriv
 private def bfSize {α : Type*} : ∀ {k : ℕ}, L.BoundedFormula α k → ℕ
   | _, .falsum | _, .equal _ _ | _, .rel _ _ => 0
   | _, .imp φ ψ => bfSize φ + bfSize ψ + 1 | _, .all θ => bfSize θ + 1
+
 private lemma bfSize_relabel {α β : Type*} {m k : ℕ} (g : α → β ⊕ Fin m)
     (φ : L.BoundedFormula α k) : bfSize (BoundedFormula.relabel g φ) = bfSize φ := by
   induction φ <;> simp_all [BoundedFormula.relabel, BoundedFormula.mapTermRel, bfSize]
+
 private lemma bfSize_subst {α β : Type*} {k : ℕ} (φ : L.BoundedFormula α k) (σ : α → L.Term β) :
     bfSize (φ.subst σ) = bfSize φ := by
   simp only [BoundedFormula.subst]; induction φ <;> simp_all [BoundedFormula.mapTermRel, bfSize]
+
 private lemma bfSize_toFormula {α : Type*} {n : ℕ} (φ : L.BoundedFormula α n) :
     bfSize φ.toFormula = bfSize φ := by
   induction φ <;> simp_all [BoundedFormula.toFormula, Term.equal, Term.bdEqual,
@@ -960,8 +1065,10 @@ private lemma bfSize_toFormula {α : Type*} {n : ℕ} (φ : L.BoundedFormula α 
 private inductive SearchTask (L₀ : Language.{u, v}) : Type (max u v)
   | eq (t s : L₀.Term ℕ) | impL (φ ψ : L₀.Formula ℕ) | impR (φ ψ : L₀.Formula ℕ)
   | allL (A : L₀.BoundedFormula ℕ 1) (t : L₀.Term ℕ) | allR (A : L₀.BoundedFormula ℕ 1)
+
 private def GoodSequent {L₀ : Language.{u, v}} (Γ Δ : List (L₀.Formula ℕ)) : Prop :=
   ∃ d : G1cEqDeriv Γ Δ, d.IsEssentialCutFree ∧ d.IsAtomicInitial
+
 private lemma GoodSequent.mono {L₀ : Language.{u, v}} {Γ Γ' Δ Δ' : List (L₀.Formula ℕ)}
     (hΓ : ∀ φ ∈ Γ, φ ∈ Γ') (hΔ : ∀ ψ ∈ Δ, ψ ∈ Δ') : GoodSequent Γ Δ → GoodSequent Γ' Δ' :=
   fun ⟨d, hd1, hd2⟩ ↦ ⟨G1cEqDeriv.subsequent hΓ hΔ d, by simp [hd1], by simp [hd2]⟩
@@ -1275,9 +1382,11 @@ theorem sequentValid_iff_nonempty_g1cEqDeriv {Γ Δ : List (L.Formula ℕ)} :
 @[expose] def constUnaryPredLanguage : Language.{0, 0} where
   Functions := fun | 0 => Unit | _ + 1 => Empty
   Relations := fun | 1 => Unit | _ => Empty
+
 /-- The constant term $0$ in `constUnaryPredLanguage`. -/
 @[expose] def zeroConstTerm : constUnaryPredLanguage.Term ℕ :=
   @Term.func constUnaryPredLanguage _ 0 () Fin.elim0
+
 /-- The unary atomic bounded formula $P(\&0)$ in `constUnaryPredLanguage`. -/
 @[expose] def unaryPredBoundFormula : constUnaryPredLanguage.BoundedFormula ℕ 1 :=
   @Relations.boundedFormula constUnaryPredLanguage _ 1 1 () (fun _ ↦ &0)
@@ -1287,6 +1396,7 @@ def g1cEqDerivReflVarZero :
     { d : G1cEqDeriv ([] : List (L.Formula ℕ)) [(Term.var 0).equal (Term.var 0)] //
       d.IsEssentialCutFree ∧ d.IsAtomicInitial ∧ d.sqi = 0 } :=
   ⟨.eqRefl (Term.var 0), trivial, trivial, rfl⟩
+
 /-- Non-vacuity witness: $\forall x\,P(x) \Rightarrow P(0)$ is cut-free derivable (`sqi = 0`). -/
 def g1cEqDerivAllUnaryPredInst :
     { d : G1cEqDeriv [unaryPredBoundFormula.all]
@@ -1295,6 +1405,7 @@ def g1cEqDerivAllUnaryPredInst :
   have hAt : unaryPredBoundFormula.IsAtomic :=
     @BoundedFormula.IsAtomic.rel constUnaryPredLanguage ℕ 1 1 () (fun _ ↦ &0)
   ⟨.allL unaryPredBoundFormula zeroConstTerm (.ax _), trivial, hAt.substBound0 zeroConstTerm, rfl⟩
+
 /-- Non-vacuity witness: $\exists x\,P(x) \Rightarrow \exists x\,P(x)$ is derivable (`sqi = 1`). -/
 noncomputable def g1cEqDerivExUnaryPredId :
     { d : G1cEqDeriv [unaryPredBoundFormula.ex] [unaryPredBoundFormula.ex] //
@@ -1311,6 +1422,7 @@ noncomputable def g1cEqDerivExUnaryPredId :
         ((G1cEqDeriv.ax (openBound0 0 unaryPredBoundFormula)).castR
           (by rw [openBound0_eq_substBound0_var]))),
     by simp, by simpa using hAt.openBound0 0, by simp⟩
+
 /-- Non-vacuity witness: $\Rightarrow \bot$ has no $\mathbf{G1c}^{=}$-derivation over any `L`. -/
 theorem isEmpty_g1cEqDeriv_nil_bot : IsEmpty (G1cEqDeriv ([] : List (L.Formula ℕ)) [⊥]) :=
   ⟨fun d ↦ by

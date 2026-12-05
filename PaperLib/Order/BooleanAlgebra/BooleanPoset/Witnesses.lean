@@ -186,14 +186,23 @@ theorem top_eq_top : top = (⊤ : NonDistribComplPoset10) :=
   rfl
 
 @[simp, grind =] theorem compl_bot : (⊥ : NonDistribComplPoset10)ᶜ = ⊤ := rfl
+
 @[simp, grind =] theorem compl_a : aᶜ = a' := rfl
+
 @[simp, grind =] theorem compl_b : bᶜ = b' := rfl
+
 @[simp, grind =] theorem compl_c : cᶜ = c' := rfl
+
 @[simp, grind =] theorem compl_d : dᶜ = d' := rfl
+
 @[simp, grind =] theorem compl_d' : d'ᶜ = d := rfl
+
 @[simp, grind =] theorem compl_c' : c'ᶜ = c := rfl
+
 @[simp, grind =] theorem compl_b' : b'ᶜ = b := rfl
+
 @[simp, grind =] theorem compl_a' : a'ᶜ = a := rfl
+
 @[simp, grind =] theorem compl_top : (⊤ : NonDistribComplPoset10)ᶜ = ⊥ := rfl
 
 /-- `PaperLib.Order.NonDistribComplPoset10` forms an `Orthoposet`: complementation is an

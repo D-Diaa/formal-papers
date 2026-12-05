@@ -224,6 +224,7 @@ end MeckeNullInvariance
 section ThinningCoupling
 
 private abbrev MehlerSpace (X : Type*) [MeasurableSpace X] := Measure (X × Icc (0 : ℝ) 1)
+
 private abbrev MehlerPair (X : Type*) [MeasurableSpace X] := MehlerSpace X × MehlerSpace X
 
 variable {X : Type*} [MeasurableSpace X]

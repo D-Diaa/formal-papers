@@ -47,12 +47,17 @@ private lemma min_eq_neg_max_neg (k x : ℝ) : min k x = -max (-x) (-k) := by
     simp only [min_eq_left, min_eq_right, max_eq_left, max_eq_right, neg_le_neg, h, neg_neg]
 
 private def cutoffHat (M t : ℝ) : ℝ := max 0 (min 1 (M + 1 - |t|))
+
 private lemma cutoffHat_nonneg (M t : ℝ) : 0 ≤ cutoffHat M t := le_max_left _ _
+
 private lemma cutoffHat_le_one (M t : ℝ) : cutoffHat M t ≤ 1 := max_le zero_le_one (min_le_left _ _)
+
 private lemma abs_cutoffHat_le_one (M t : ℝ) : |cutoffHat M t| ≤ 1 :=
   abs_le.mpr ⟨by linarith [cutoffHat_nonneg M t], cutoffHat_le_one M t⟩
+
 private lemma cutoffHat_eq_one_of_abs_le {M t : ℝ} (ht : |t| ≤ M) : cutoffHat M t = 1 := by
   dsimp only [cutoffHat]; rw [min_eq_left (by linarith), max_eq_right zero_le_one]
+
 private lemma cutoffHat_eq_zero_of_le_abs {M t : ℝ} (ht : M + 1 ≤ |t|) : cutoffHat M t = 0 := by
   dsimp only [cutoffHat]; rw [min_eq_right (by linarith), max_eq_left (by linarith)]
 

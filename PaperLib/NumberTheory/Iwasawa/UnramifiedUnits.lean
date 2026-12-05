@@ -517,9 +517,12 @@ scoped instance instAddCommGroup : AddCommGroup (SClosureFieldUnitsAdd F S) :=
     ⟨fun x ↦ Additive.ofMul x.toMul, fun x ↦ ⟨Additive.toMul x⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[scoped simp] theorem toMul_zero : (0 : SClosureFieldUnitsAdd F S).toMul = 1 := rfl
+
 @[scoped simp]
 theorem toMul_add (x y : SClosureFieldUnitsAdd F S) : (x + y).toMul = x.toMul * y.toMul := rfl
+
 @[scoped simp] theorem toMul_neg (x : SClosureFieldUnitsAdd F S) : (-x).toMul = x.toMul⁻¹ := rfl
+
 @[scoped simp]
 theorem toMul_sub (x y : SClosureFieldUnitsAdd F S) : (x - y).toMul = x.toMul / y.toMul := rfl
 
@@ -532,7 +535,9 @@ theorem toMul_nsmul (k : ℕ) (x : SClosureFieldUnitsAdd F S) :
 
 /-- Discrete topology on `SClosureFieldUnitsAdd F S`. -/
 scoped instance instTopologicalSpace : TopologicalSpace (SClosureFieldUnitsAdd F S) := ⊥
+
 scoped instance instDiscreteTopology : DiscreteTopology (SClosureFieldUnitsAdd F S) := ⟨rfl⟩
+
 scoped instance instIsTopologicalAddGroup : IsTopologicalAddGroup (SClosureFieldUnitsAdd F S) := ⟨⟩
 
 /-- Galois action of $G_{F, S}$ on `SClosureFieldUnitsAdd F S`. -/
@@ -608,8 +613,10 @@ scoped instance instAddCommGroup : AddCommGroup (SClosureUnitsAdd F S) :=
     ⟨fun x ↦ Additive.ofMul x.toMul, fun x ↦ ⟨Additive.toMul x⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[scoped simp] theorem toMul_zero : (0 : SClosureUnitsAdd F S).toMul = 1 := rfl
+
 @[scoped simp]
 theorem toMul_add (x y : SClosureUnitsAdd F S) : (x + y).toMul = x.toMul * y.toMul := rfl
+
 @[scoped simp] theorem toMul_neg (x : SClosureUnitsAdd F S) : (-x).toMul = x.toMul⁻¹ := rfl
 
 @[scoped simp]
@@ -621,7 +628,9 @@ theorem toMul_nsmul (k : ℕ) (x : SClosureUnitsAdd F S) :
 
 /-- Discrete topology on `SClosureUnitsAdd F S`. -/
 scoped instance instTopologicalSpace : TopologicalSpace (SClosureUnitsAdd F S) := ⊥
+
 scoped instance instDiscreteTopology : DiscreteTopology (SClosureUnitsAdd F S) := ⟨rfl⟩
+
 scoped instance instIsTopologicalAddGroup : IsTopologicalAddGroup (SClosureUnitsAdd F S) := ⟨⟩
 
 /-- Galois action of $G_{F, S}$ on `SClosureUnitsAdd F S`. -/
@@ -676,8 +685,10 @@ scoped instance instAddCommGroup : AddCommGroup (SClosureRootsAdd F S n) :=
     ⟨fun x ↦ Additive.ofMul x.toMul, fun x ↦ ⟨Additive.toMul x⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[scoped simp] theorem toMul_zero : (0 : SClosureRootsAdd F S n).toMul = 1 := rfl
+
 @[scoped simp]
 theorem toMul_add (x y : SClosureRootsAdd F S n) : (x + y).toMul = x.toMul * y.toMul := rfl
+
 @[scoped simp] theorem toMul_neg (x : SClosureRootsAdd F S n) : (-x).toMul = x.toMul⁻¹ := rfl
 
 @[scoped simp]
@@ -694,7 +705,9 @@ theorem nsmul_self_eq_zero (x : SClosureRootsAdd F S n) : n • x = 0 := by
 
 /-- Discrete topology on `SClosureRootsAdd F S n`. -/
 scoped instance instTopologicalSpace : TopologicalSpace (SClosureRootsAdd F S n) := ⊥
+
 scoped instance instDiscreteTopology : DiscreteTopology (SClosureRootsAdd F S n) := ⟨rfl⟩
+
 scoped instance instIsTopologicalAddGroup : IsTopologicalAddGroup (SClosureRootsAdd F S n) := ⟨⟩
 
 /-- Galois action of $G_{F, S}$ on `SClosureRootsAdd F S n`. -/
@@ -901,13 +914,17 @@ scoped instance instAddCommGroup : AddCommGroup (sClosureQuotient F S) :=
     ⟨fun x ↦ Additive.ofMul x.toQuot, fun x ↦ ⟨Additive.toMul x⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[scoped simp] theorem toQuot_zero : (0 : sClosureQuotient F S).toQuot = 1 := rfl
+
 @[scoped simp]
 theorem toQuot_add (x y : sClosureQuotient F S) : (x + y).toQuot = x.toQuot * y.toQuot := rfl
+
 @[scoped simp] theorem toQuot_neg (x : sClosureQuotient F S) : (-x).toQuot = x.toQuot⁻¹ := rfl
 
 /-- Discrete topology on `sClosureQuotient F S`. -/
 scoped instance instTopologicalSpace : TopologicalSpace (sClosureQuotient F S) := ⊥
+
 scoped instance instDiscreteTopology : DiscreteTopology (sClosureQuotient F S) := ⟨rfl⟩
+
 scoped instance instIsTopologicalAddGroup : IsTopologicalAddGroup (sClosureQuotient F S) := ⟨⟩
 
 omit [NumberField F] in

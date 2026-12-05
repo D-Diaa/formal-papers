@@ -59,6 +59,7 @@ section RingPlumbing
 variable [CommRing k] [Group G] [TopologicalSpace G] [AddCommGroup V] [Module k V]
 private abbrev iSub (ρ : Representation k G V) (U : OpenSubgroup G) :=
   invariants (ρ.comp U.toSubgroup.subtype)
+
 private theorem memInv {ρ : Representation k G V} {U : OpenSubgroup G} {v : V}
     (hv : v ∈ iSub ρ U) {u : G} (hu : u ∈ U) : ρ u v = v := hv ⟨u, hu⟩
 end RingPlumbing
@@ -70,9 +71,11 @@ variable [Semiring k] [Group G] [Group H] [AddCommMonoid V] [Module k V] [AddCom
 private theorem mRho {ρ : Representation k G V} {σ : Representation k G W}
     (f : IntertwiningMap ρ σ) (g : G) (v : V) : f (ρ g v) = σ g (f v) :=
   IntertwiningMap.isIntertwining ρ σ f g v
+
 private theorem eRho {ρ : Representation k G V} {σ : Representation k G W} (e : ρ.Equiv σ)
     (g : G) (v : V) : e (ρ g v) = σ g (e v) :=
   IntertwiningMap.isIntertwining ρ σ e.toIntertwiningMap g v
+
 private def eComp {ρ : Representation k G V} {σ : Representation k G W} (e : ρ.Equiv σ)
     (φ : H →* G) : Representation.Equiv (ρ.comp φ) (σ.comp φ) :=
   Representation.Equiv.mk e.toLinearEquiv fun g ↦ e.isIntertwining' (φ g)
@@ -81,6 +84,7 @@ private theorem eInl {G₁ G₂ V₁ V₂ : Type*} [CommSemiring k] [Group G₁]
     [AddCommMonoid V₁] [Module k V₁] [AddCommMonoid V₂] [Module k V₂] (ρ₁ : Representation k G₁ V₁)
     (ρ₂ : Representation k G₂ V₂) (g₁ : G₁) : (ρ₁ ⊠ ρ₂) (g₁, 1) = (ρ₁ g₁).rTensor V₂ :=
   TensorProduct.ext' fun _ _ ↦ by simp
+
 private theorem rConj {A B C N : Type*} [CommSemiring k] [AddCommMonoid A] [Module k A]
     [AddCommMonoid B] [Module k B] [AddCommMonoid C] [Module k C] [AddCommMonoid N] [Module k N]
     (e : A ≃ₗ[k] B ⊗[k] C) (T : Module.End k A) (S : Module.End k B)
@@ -98,16 +102,19 @@ variable [Field k] [AddCommGroup V] [Module k V]
 private theorem tInj [AddCommGroup W] [Module k W] {y : W} (hy : y ≠ 0) :
     Function.Injective ((TensorProduct.mk k V W).flip y) := fun _ _ h ↦ sub_eq_zero.mp <|
   by_contra fun hn ↦ tmul_ne_zero (R := k) hn hy (by rw [sub_tmul]; exact sub_eq_zero.mpr h)
+
 private theorem irrEq [Group G] [Group H] {ρ : Representation k G V} (h : ρ.IsIrreducible)
     (φ : H ≃* G) : Representation.IsIrreducible (ρ.comp φ.toMonoidHom) :=
   have := h.nontrivial; ⟨fun P ↦ (h.eq_bot_or_eq_top ⟨P.toSubmodule, fun g x hx ↦ by
     simpa using P.apply_mem_toSubmodule (φ.symm g) hx⟩).imp
     (toSubmodule_injective <| congrArg (·.toSubmodule) ·)
     (toSubmodule_injective <| congrArg (·.toSubmodule) ·)⟩
+
 private theorem lidR {A B : Type*} [AddCommGroup A] [Module k A] [AddCommGroup B] [Module k B]
     (α : Module.Dual k A) (f : Module.End k B) (t : A ⊗[k] B) :
     lid k B (α.rTensor B (f.lTensor A t)) = f (lid k B (α.rTensor B t)) := by
   induction t using inductionOn with | tmul _ _ => simp | add _ _ a b => simp [a, b]
+
 private theorem tProj {A B : Type*} [AddCommGroup A] [Module k A] [AddCommGroup B] [Module k B]
     {M : Submodule k B} (p : B →ₗ[k] M) (hp : ∀ x ∈ M, (p x : B) = x) {z : A ⊗[k] B}
     (hz : ∀ α : Module.Dual k A, lid k B (α.rTensor B z) ∈ M) : (M.subtype ∘ₗ p).lTensor A z = z :=
@@ -115,10 +122,12 @@ private theorem tProj {A B : Type*} [AddCommGroup A] [Module k A] [AddCommGroup 
     (fun v hv ↦ (Module.forall_dual_apply_eq_zero_iff k v).1 hv) _ fun α ↦ (lid k B).injective <| by
       rw [map_zero, map_sub, map_sub, lidR, comp_apply, Submodule.coe_subtype, hp _ (hz α),
         sub_self]
+
 private theorem smC [Group G] [Group H] [TopologicalSpace G] [TopologicalSpace H]
     {ρ : Representation k G V} (hρ : ρ.IsSmooth) (φ : H →* G) (hφ : Continuous φ) :
     Representation.IsSmooth (ρ.comp φ) :=
   isSmooth_iff.mpr fun v ↦ let ⟨U, hU⟩ := isSmooth_iff.mp hρ v; ⟨U.comap φ hφ, fun _ hh ↦ hU _ hh⟩
+
 private def invE [Group G] [Group H] [TopologicalSpace G] [TopologicalSpace H] [AddCommGroup W]
     [Module k W] {ρ₁ : Representation k G V} {ρ₂ : Representation k H W} {φ : G ≃* H}
     (e : ρ₁.Equiv (ρ₂.comp φ.toMonoidHom)) {U₁ : OpenSubgroup G} {U₂ : OpenSubgroup H}
@@ -132,6 +141,7 @@ private def invE [Group G] [Group H] [TopologicalSpace G] [TopologicalSpace H] [
                         rw [eRho e g, e.apply_symm_apply]; exact memInv w.2 ((hU g).mp hg))
     (LinearMap.ext fun _ ↦ Subtype.ext (e.apply_symm_apply _))
     (LinearMap.ext fun _ ↦ Subtype.ext (e.symm_apply_apply _))
+
 private theorem admEq [Group G] [Group H] [TopologicalSpace G] [TopologicalSpace H]
     {ρ : Representation k G V} (hadm : ρ.IsAdmissible) (φ : H ≃* G) (hφ : Continuous φ)
     (hφs : Continuous φ.symm) : Representation.IsAdmissible (ρ.comp φ.toMonoidHom) :=
@@ -149,6 +159,7 @@ private def piSplit {k ι : Type*} [CommSemiring k] (V : ι → Type*) [∀ i, A
     (⨂[k] i, V i) ≃ₗ[k] (⨂[k] i : {i // p i}, V i.1) ⊗[k] (⨂[k] i : {i // ¬ p i}, V i.1) :=
   (PiTensorProduct.reindex k V (Equiv.sumCompl p).symm).trans
     (tmulEquivDep k (fun j : {i // p i} ⊕ {i // ¬ p i} ↦ V (Equiv.sumCompl p j))).symm
+
 private theorem piSplit_tprod {k ι : Type*} [CommSemiring k] (V : ι → Type*)
     [∀ i, AddCommMonoid (V i)] [∀ i, Module k (V i)] (p : ι → Prop) [DecidablePred p]
     (f : ∀ i, V i) : piSplit V p (tprod k f) =
@@ -159,37 +170,51 @@ section AwayPlumbing
 variable {ι : Type*} {G : ι → Type*} [∀ v, Group (G v)] [∀ v, TopologicalSpace (G v)]
   (K : ∀ v, OpenSubgroup (G v))
 private abbrev RGA (S : Finset ι) := RestrictedGroup (fun v : {v // v ∉ S} ↦ G v.1) (fun v ↦ K v.1)
+
 private def boxE := openSubgroupBox K ∅ fun v ↦ False.elim (notMem_empty v.1 v.2)
+
 @[simp] private theorem mBoxE {K : ∀ v, OpenSubgroup (G v)} {x : RestrictedGroup G K} :
     x ∈ boxE K ↔ ∀ v, x v ∈ K v := by simp [boxE, mem_openSubgroupBox]
+
 private theorem lcRG [∀ v, IsTopologicalGroup (G v)]
     (hK : ∀ v, IsCompact (K v : Set (G v))) : LocallyCompactSpace (RestrictedGroup G K) :=
   have : Fact (∀ v, IsOpen ((K v).toSubgroup : Set (G v))) := ⟨fun v ↦ (K v).isOpen⟩
   have : ∀ v, CompactSpace (K v).toSubgroup := fun v ↦ isCompact_iff_compactSpace.mp (hK v)
   inferInstance
+
 private theorem tgRG [∀ v, IsTopologicalGroup (G v)] : IsTopologicalGroup (RestrictedGroup G K) :=
   have : Fact (∀ v, IsOpen ((K v).toSubgroup : Set (G v))) := ⟨fun v ↦ (K v).isOpen⟩; inferInstance
+
 private def awEq (S : Finset ι) : RestrictedGroup G K ≃* (∀ v : S, G v.1) × RGA K S :=
   awayDecomposition (S : Set ι) S.finite_toSet (fun v ↦ (K v).toSubgroup)
+
 @[simp] private theorem aw1 (S : Finset ι) (x) (v : S) :
     (awEq K S x).1 v = x v.1 := awayDecomposition_fst (S : Set ι) S.finite_toSet _ x v
+
 @[simp] private theorem aw2 (S : Finset ι) (x) (v : {v // v ∉ S}) :
     (awEq K S x).2 v = x v.1 := awayDecomposition_snd (S : Set ι) S.finite_toSet _ x v
+
 private def mFin (S : Finset ι) : (∀ v : S, G v.1) →* RestrictedGroup G K :=
   (awEq K S).symm.toMonoidHom.comp (MonoidHom.inl _ _)
+
 private theorem mFinM (S : Finset ι) (g : ∀ v : S, G v.1) (v : S) : mFin K S g v.1 = g v :=
   awayDecomposition_symm_apply_of_mem (S : Set ι) S.finite_toSet _ (g, 1) v.1 v.2
+
 private theorem mFinN (S : Finset ι) (g : ∀ v : S, G v.1) {v : ι} (hv : v ∉ S) : mFin K S g v = 1 :=
   awayDecomposition_symm_apply_of_notMem (S : Set ι) S.finite_toSet _ (g, 1) v hv
+
 private def mSgl (a : ι) : G a →* RestrictedGroup G K := by
   classical
   exact ⟨⟨fun g ↦ RestrictedProduct.mk (fun v ↦ if hv : v = a then hv ▸ g else 1) <|
             (eventually_cofinite.mpr (by simp)).mono fun v (hv : v ≠ a) ↦ by simp [hv],
           by ext v; by_cases hv : v = a <;> [subst hv; simp [hv]]; simp⟩,
          fun g h ↦ by ext v; by_cases hv : v = a <;> [subst hv; simp [hv]]; simp⟩
+
 @[simp] private theorem mSglS (a : ι) (g : G a) : mSgl K a g a = g := by unfold mSgl; simp
+
 @[simp] private theorem mSglN {a v : ι} (h : v ≠ a) (g : G a) : mSgl K a g v = 1 := by
   unfold mSgl; simp [h]
+
 private theorem awBox (S : Finset ι) (U : ∀ v : S, OpenSubgroup (G v.1))
     (x : RestrictedGroup G K) : x ∈ openSubgroupBox K S U ↔
       awEq K S x ∈ (piOpenSubgroup U).prod (boxE (fun v : {v // v ∉ S} ↦ K v.1)) := by
@@ -198,6 +223,7 @@ private theorem awBox (S : Finset ι) (U : ∀ v : S, OpenSubgroup (G v.1))
       mBoxE.mpr fun v ↦ by simpa using h2 v.1 v.2⟩,
     fun ⟨h1, h2⟩ ↦ ⟨fun v ↦ by simpa using (mem_piOpenSubgroup.mp h1) v,
       fun v hv ↦ by simpa using mBoxE.mp h2 ⟨v, hv⟩⟩⟩
+
 private def insEq [DecidableEq ι] {a : ι} {S : Finset ι} (ha : a ∉ S) :
     (∀ v : (insert a S : Finset ι), G v.1) ≃* G a × (∀ v : S, G v.1) where
   toFun g := (g ⟨a, mem_insert_self a S⟩, fun v ↦ g ⟨v.1, mem_insert_of_mem v.2⟩)
@@ -210,6 +236,7 @@ private def insEq [DecidableEq ι] {a : ι} {S : Finset ι} (ha : a ∉ S) :
   right_inv p := Prod.ext (by simp) (funext fun v ↦ by
     have : v.1 ≠ a := fun h ↦ ha (h ▸ v.2); simp [this])
   map_mul' _ _ := rfl
+
 private theorem cIns [DecidableEq ι] {a : ι} {S : Finset ι} (ha : a ∉ S) :
     Continuous (insEq (G := G) ha) ∧ Continuous (insEq (G := G) ha).symm :=
   ⟨(continuous_apply _).prodMk (continuous_pi fun _ ↦ continuous_apply _), continuous_pi fun v ↦ by
@@ -219,12 +246,14 @@ private theorem cIns [DecidableEq ι] {a : ι} {S : Finset ι} (ha : a ∉ S) :
         (insEq ha).symm p v) = (fun q : ∀ w : S, G w.1 ↦
         q ⟨v.1, (mem_insert.mp v.2).resolve_left hv⟩) ∘ Prod.snd) ▸
         (continuous_apply _).comp continuous_snd⟩
+
 private def fp0 {k : Type*} [CommSemiring k] {V : ι → Type*} [∀ v, AddCommMonoid (V v)]
     [∀ v, Module k (V v)] (π : ∀ v, Representation k (G v) (V v)) :
     (finiteProductRep π ∅).Equiv (Representation.trivial k (∀ v : (∅ : Finset ι), G v.1) k) :=
   have : IsEmpty (∅ : Finset ι) := ⟨fun v ↦ notMem_empty v.1 v.2⟩
   Representation.Equiv.mk (isEmptyEquiv (ι := (∅ : Finset ι))) fun _ ↦
     PiTensorProduct.ext (MultilinearMap.ext fun _ ↦ by simp)
+
 private def fpIns [DecidableEq ι] {k : Type*} [CommSemiring k] {V : ι → Type*}
     [∀ v, AddCommMonoid (V v)] [∀ v, Module k (V v)] (π : ∀ v, Representation k (G v) (V v))
     {a : ι} {S : Finset ι} (ha : a ∉ S) : (finiteProductRep π (insert a S)).Equiv
@@ -307,8 +336,10 @@ private def sMul (i : ι) : (∀ v : ({i} : Finset ι), G v.1) ≃* G i :=
   ⟨⟨fun f ↦ f ⟨i, mem_singleton_self i⟩, fun g v ↦ (mem_singleton.mp v.2).symm ▸ g,
     fun f ↦ funext fun ⟨_, hx⟩ ↦ by obtain rfl := mem_singleton.mp hx; rfl, fun _ ↦ rfl⟩,
    fun _ _ ↦ rfl⟩
+
 private def sFin [DecidableEq ι] (S : Finset ι) (v : S) (g : G v.1) : ∀ w : S, G w.1 :=
   fun w ↦ if h : w = v then h ▸ g else 1
+
 omit [∀ i, NonarchimedeanGroup (G i)] [∀ i, LocallyCompactSpace (G i)] in
 private theorem awSgl [DecidableEq ι] (S : Finset ι) (v : S) (g : G v.1) :
     awEq K S (mSgl K v.1 g) = (sFin S v g, 1) := Prod.ext (funext fun w ↦ by
@@ -316,6 +347,7 @@ private theorem awSgl [DecidableEq ι] (S : Finset ι) (v : S) (g : G v.1) :
   · subst hw; simp [sFin]
   · simp [sFin, hw, mSglN K (fun h ↦ hw (Subtype.ext h))])
   (by ext j; rw [aw2]; exact mSglN K (show j.1 ≠ v.1 from fun h ↦ j.2 (h ▸ v.2)) g)
+
 private theorem spFin (hK : ∀ i, IsCompact (K i : Set (G i))) (hadm : ρ.IsAdmissible)
     (hirr : ρ.IsIrreducible) (S : Finset ι) : ∃ (A : Type w) (_ : AddCommGroup A) (_ : Module k A)
       (B : Type w) (_ : AddCommGroup B) (_ : Module k B)
@@ -331,6 +363,7 @@ private theorem spFin (hK : ∀ i, IsCompact (K i : Set (G i))) (hadm : ρ.IsAdm
       (continuous_awayDecomposition _ _ _)) (irrEq hirr (awEq K S).symm)
   exact ⟨A, _, _, B, _, _, τ, σ, hi₁, ha₁, hi₂, ha₂, ⟨Representation.Equiv.mk e₀.toLinearEquiv
     fun x ↦ by simpa [MulEquiv.symm_apply_apply] using e₀.isIntertwining' (awEq K S x)⟩⟩
+
 private theorem fMatch [DecidableEq ι] {W : ι → Type w} [∀ i, AddCommGroup (W i)]
     [∀ i, Module k (W i)] (π : ∀ i, Representation k (G i) (W i)) (hπi : ∀ i, (π i).IsIrreducible)
     (S : Finset ι) : ∀ {A : Type w} [AddCommGroup A] [Module k A]
@@ -383,6 +416,7 @@ private theorem fMatch [DecidableEq ι] {W : ι → Type w} [∀ i, AddCommGroup
         | tmul _ _ => simp | add _ _ a b => simp only [map_add, a, b]) _
     exact ⟨e.trans ((eComp (ea.symm.externalTensor e') (insEq ha).toMonoidHom).trans
       (fpIns π ha).symm)⟩
+
 private theorem fSplit (hK : ∀ i, IsCompact (K i : Set (G i))) (hadm : ρ.IsAdmissible)
     (hirr : ρ.IsIrreducible) {W : ι → Type w} [∀ i, AddCommGroup (W i)] [∀ i, Module k (W i)]
     (π : ∀ i, Representation k (G i) (W i)) (hπi : ∀ i, (π i).IsIrreducible)
@@ -403,6 +437,7 @@ private theorem fSplit (hK : ∀ i, IsCompact (K i : Set (G i))) (hadm : ρ.IsAd
     induction t using inductionOn with | tmul _ _ => simp [liftB] | add _ _ a b => simp [a, b]
   exact ⟨B, _, _, σS, hσi, hσa,
     ⟨eS.trans (eComp (eτ.externalTensor (.refl σS)) (awEq K S).toMonoidHom)⟩⟩
+
 omit [IsAlgClosed k] [CharZero k] [∀ i, NonarchimedeanGroup (G i)]
   [∀ i, LocallyCompactSpace (G i)] in
 private theorem tAct1 {W : ι → Type w} [∀ i, AddCommGroup (W i)] [∀ i, Module k (W i)]
@@ -437,6 +472,7 @@ private theorem tAct1 {W : ι → Type w} [∀ i, AddCommGroup (W i)] [∀ i, Mo
           (σS (mSgl KS j g)).lTensor _ from TensorProduct.ext' fun _ _ ↦ by simp, lidR]⟩
   exact ⟨F.toLinearMap, ((hπi j.1).injective_or_eq_zero F).resolve_right fun h0 ↦
     hβ (congrArg (fun φ : IntertwiningMap _ _ ↦ φ x₁) h0), fun g x ↦ mRho F g x⟩
+
 private theorem tDim1 (hK : ∀ i, IsCompact (K i : Set (G i))) {W : ι → Type w}
     [∀ i, AddCommGroup (W i)] [∀ i, Module k (W i)] (π : ∀ i, Representation k (G i) (W i))
     (hπi : ∀ i, (π i).IsIrreducible) (hπa : ∀ i, (π i).IsAdmissible)
@@ -591,6 +627,7 @@ private theorem stRel (hΨ_act : ∀ (A : {A : Finset ι // S₂ ⊆ A}) (g : Re
     rw [restrictedTensorPush_tprod]
     exact tprod_ne_zero_of_ne_zero _ _ fun i ↦ by by_cases hi : i.1 ∈ S.1 <;> simp [hi, hξne]
   exact hne (hΨ_inj T ((by rw [hrel, hc0, zero_smul] : Ψ T _ = 0).trans (map_zero _).symm))
+
 omit [CharZero k] in
 include hπi hπa hξne hξfix hΨ_inj in
 private theorem glueEq
@@ -818,6 +855,7 @@ private theorem irr_oneDim {k G : Type*} [Field k] [Group G] (ρ : Representatio
   obtain ⟨x, hxP, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (hbot <| toSubmodule_injective ·)
   apply toSubmodule_injective; rw [toSubmodule_top, eq_top_iff]; intro y _
   simpa [smul_eq_mul, mul_assoc, inv_mul_cancel₀ hx0] using P.toSubmodule.smul_mem (y * x⁻¹) hxP⟩
+
 private theorem end_eq_smul_of_finrank_one {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
     (h1 : finrank k V = 1) (T : Module.End k V) : ∃ c : k, ∀ v : V, T v = c • v := by
   have : Module.Finite k V := Module.finite_of_finrank_pos (by omega)

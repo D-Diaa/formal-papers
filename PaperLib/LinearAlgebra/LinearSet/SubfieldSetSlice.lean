@@ -54,11 +54,13 @@ def scalarStabilizerSubfield (F : Type u) [Field F] [Finite F] {V : Type v} [Add
       have hay : a • y.1 = x := congrArg Subtype.val hy
       rw [← hay, inv_smul_smul₀ ha0]
       exact y.2
+
 /-- Membership criterion for `scalarStabilizerSubfield F H`. -/
 @[scoped simp]
 theorem mem_scalarStabilizerSubfield {F : Type u} [Field F] [Finite F] {V : Type v}
     [AddCommGroup V] [Module F V] [FiniteDimensional F V] {H : AddSubgroup V} {c : F} :
     c ∈ scalarStabilizerSubfield F H ↔ ∀ x ∈ H, c • x ∈ H := Iff.rfl
+
 /-- Promotion of `H : AddSubgroup V` to a submodule over `scalarStabilizerSubfield F H`. -/
 def submoduleOfScalarStabilizer (F : Type u) [Field F] [Finite F] {V : Type v} [AddCommGroup V]
     [Module F V] [FiniteDimensional F V] (H : AddSubgroup V) :
@@ -67,11 +69,13 @@ def submoduleOfScalarStabilizer (F : Type u) [Field F] [Finite F] {V : Type v} [
   add_mem' := H.add_mem'
   zero_mem' := H.zero_mem'
   smul_mem' c x hx := c.2 x hx
+
 /-- Membership in `submoduleOfScalarStabilizer F H` agrees with membership in `H`. -/
 @[scoped simp]
 theorem mem_submoduleOfScalarStabilizer {F : Type u} [Field F] [Finite F] {V : Type v}
     [AddCommGroup V] [Module F V] [FiniteDimensional F V] {H : AddSubgroup V} {x : V} :
     x ∈ submoduleOfScalarStabilizer F H ↔ x ∈ H := Iff.rfl
+
 private theorem exists_natCard_eq_ringChar_pow (F : Type u) [Field F] [Finite F] :
     ∃ r : ℕ, 1 ≤ r ∧ Nat.card F = ringChar F ^ r := by
   set p := ringChar F
@@ -79,6 +83,7 @@ private theorem exists_natCard_eq_ringChar_pow (F : Type u) [Field F] [Finite F]
   let instAlg : Algebra (ZMod p) F := ZMod.algebra F p
   refine ⟨Module.finrank (ZMod p) F, Module.finrank_pos, ?_⟩
   rw [Module.natCard_eq_pow_finrank (K := ZMod p) (V := F), Nat.card_zmod]
+
 private theorem linearized_coeffs_unique {F : Type u} [Field F] [Finite F] {r : ℕ} (hr : 1 ≤ r)
     (hcard : Nat.card F = ringChar F ^ r) {c₁ c₂ : Fin r → F}
     (heq : ∀ x : F, ∑ k : Fin r, c₁ k * x ^ (ringChar F ^ (k : ℕ)) =
@@ -122,6 +127,7 @@ private theorem linearized_coeffs_unique {F : Type u} [Field F] [Finite F] {r : 
       simp [hne.symm]
     · exact fun hnot ↦ absurd (Finset.mem_univ k) hnot
   rw [← hcoeff c₁, hpoly_eq, hcoeff c₂]
+
 private theorem exists_linearized_coeffs {F : Type u} [Field F] [Finite F] {r : ℕ} (hr : 1 ≤ r)
     (hcard : Nat.card F = ringChar F ^ r) (φ : F →+ F) :
     ∃ c : Fin r → F, ∀ x : F, φ x = ∑ k : Fin r, c k * x ^ (ringChar F ^ (k : ℕ)) := by
@@ -155,6 +161,7 @@ private theorem exists_linearized_coeffs {F : Type u} [Field F] [Finite F] {r : 
   obtain ⟨c, hc⟩ := (Finite.injective_iff_bijective.mp (eqv.symm.injective.comp hΦ_inj)).2
     (eqv.symm (toLin φ))
   exact ⟨c, fun x ↦ (LinearMap.congr_fun (eqv.symm.injective hc) x).symm⟩
+
 /-- Every additive map `G : M →+ F` on a positive-dimensional space `M` over a finite field `F`
 admits `m₀ ≠ 0` whose 1D slice controls `G (c • m) = c * G m` globally. -/
 theorem exists_slice_controlling_scalar_homogeneity {F : Type u} {M : Type v} [Field F] [Finite F]
@@ -272,6 +279,7 @@ theorem exists_slice_controlling_scalar_homogeneity {F : Type u} {M : Type v} [F
     have hnt : Nontrivial M := Module.finrank_pos_iff.mp hm
     obtain ⟨m₀, hm₀⟩ := exists_ne (0 : M)
     exact ⟨m₀, hm₀, fun c _ m ↦ by rw [hG_zero (c • m), hG_zero m, mul_zero]⟩
+
 /-- When `1 ≤ Module.finrank F V`, `S.ncard = Nat.card F ^ (Module.finrank F V - 1)`, and `p ^ e`
 (`1 ≤ e`) divides all determined-direction line counts, `affineDirectionSet F S` omits a direction.
 -/
@@ -323,6 +331,7 @@ theorem exists_notMem_affineDirectionSet_of_dvd {F : Type u} {V : Type v} [Field
       (Finset.mem_range.mpr (Nat.sub_lt hn Nat.one_pos))
   have hpow_pos : 0 < q ^ (n - 1) := pow_pos Nat.card_pos (n - 1)
   omega
+
 private theorem char_two_bilinear_defect_eq_zero {F : Type u} [Field F] [Finite F] {r : ℕ}
     (hr2 : 2 ≤ r) (hcard : Nat.card F = 2 ^ r) (hchar : ringChar F = 2) (φ₁ φ₂ β : F →+ F)
     (hslice : ∀ (a μ : F), μ ≠ 0 → ∃ K' : Subfield F, 2 < Nat.card K' ∧ ∀ c ∈ K', ∀ t : F,
@@ -521,6 +530,7 @@ private theorem char_two_bilinear_defect_eq_zero {F : Type u} [Field F] [Finite 
   rw [← Nat.card_coe_set_eq (K' : Set F)] at hnc_le
   have hcard_le : Nat.card K' ≤ 2 := hnc_le
   omega
+
 private theorem isCompl_span_singleton_eq_iff {F : Type u} {V : Type v} [Field F]
     [AddCommGroup V] [Module F V] {u₀ : V} (hu₀ : u₀ ≠ 0) {W : Submodule F V}
     (hCompl : IsCompl (Submodule.span F {u₀}) W) {w₁ w₂ : W} {c₁ c₂ : F} :
@@ -534,6 +544,7 @@ private theorem isCompl_span_singleton_eq_iff {F : Type u} {V : Type v} [Field F
   have hc_eq : c₁ = c₂ := sub_eq_zero.mp ((smul_eq_zero.mp hmem_inf).resolve_right hu₀)
   subst hc_eq
   exact ⟨Subtype.ext (add_right_cancel h), rfl⟩
+
 private theorem exists_graph_of_notMem_affineDirectionSet {F : Type u} {V : Type v} [Field F]
     [Finite F] [AddCommGroup V] [Module F V] [FiniteDimensional F V] {S : Set V} (h0 : (0 : V) ∈ S)
     (hS : S.ncard = Nat.card F ^ (Module.finrank F V - 1)) {u₀ : V} (hu₀ : u₀ ≠ 0)
@@ -597,6 +608,7 @@ private theorem exists_graph_of_notMem_affineDirectionSet {F : Type u} {V : Type
     obtain ⟨hw0, hgw0⟩ := (isCompl_span_singleton_eq_iff hu₀ hCompl).mp hz
     exact hw0 ▸ hgw0
   exact ⟨g, hg0, hiff⟩
+
 private theorem slice_subfield_linear_of_graph {F : Type u} {V : Type v} [Field F] [Finite F]
     [AddCommGroup V] [Module F V] {S : Set V} {u₀ : V} (hu₀ : u₀ ≠ 0) {W : Submodule F V}
     (hCompl : IsCompl (Submodule.span F {u₀}) W) {g : W → F}
@@ -679,6 +691,7 @@ private theorem slice_subfield_linear_of_graph {F : Type u} {V : Type v} [Field 
   obtain ⟨K', hK'card, hK'lin⟩ := FiniteField.isSubfieldLinearGraph_of_two_lt_maxDirectionPrimePow
     he'_max (lt_of_lt_of_le hs2 (Nat.pow_le_pow_right hp.pos he_le)) (by simp [hshift, f])
   exact ⟨e', K', he_le, hK'card, by simpa [hshift, f] using hK'lin⟩
+
 private theorem graph_additive_of_slice_subfield_linear {F : Type u} {V : Type v} [Field F]
     [Finite F] [AddCommGroup V] [Module F V] {S : Set V} {u₀ : V} (hu₀ : u₀ ≠ 0)
     {W : Submodule F V} (hCompl : IsCompl (Submodule.span F {u₀}) W) {g : W → F} (hg0 : g 0 = 0)
@@ -802,6 +815,7 @@ private theorem graph_additive_of_slice_subfield_linear {F : Type u} {V : Type v
           (mul_eq_zero.mp (show (2 : F) * B 1 1 = 0 by linear_combination ha11)).resolve_left hp2
         simp only [B, one_smul] at hB11
         linear_combination hB11
+
 /-- **Origin-containing subfield-submodule theorem**: when `(0 : V) ∈ S` and `2 < ringChar F ^ e`,
 `S` is an `AddSubgroup V` whose `scalarStabilizerSubfield` has cardinality `ringChar F ^ e`. -/
 theorem exists_addSubgroup_stabilizer_of_zero_mem {F : Type u} {V : Type v} [Field F] [Finite F]
@@ -913,6 +927,7 @@ theorem exists_addSubgroup_stabilizer_of_zero_mem {F : Type u} {V : Type v} [Fie
   rw [hK'card, hcardL_rc] at hK'_le_L_card
   have he'_le_t : e' ≤ t := (Nat.pow_le_pow_iff_right hp.one_lt).mp hK'_le_L_card
   exact ⟨H, rfl, (le_antisymm ht_le_e (le_trans he_le_e' he'_le_t)) ▸ hcardL_rc⟩
+
 /-- **Storme–Sziklai (2001, Corollary 10) / Ball (2008) Subfield-Linearity Theorem**: if
 `2 ≤ Module.finrank F V`, `S.ncard = Nat.card F ^ (Module.finrank F V - 1)`, `S` omits a direction,
 `e` is the maximal prime-power multiplicity exponent along `affineDirectionSet F S`, and
@@ -985,6 +1000,7 @@ theorem exists_subfield_affineSubspace_of_two_lt_primePow {F : Type u} {V : Type
           abel]
         exact M.add_mem (M.smul_mem c (M.sub_mem hp₁ hp₂)) hp₃ }
   exact ⟨K, A, hL_card, rfl⟩
+
 /-- Variant of `exists_subfield_affineSubspace_of_two_lt_primePow` deducing the omitted-direction
 condition automatically from `2 < ringChar F ^ e`. -/
 theorem exists_subfield_affineSubspace_of_primePow_dvd {F : Type u} {V : Type v} [Field F]
@@ -999,6 +1015,7 @@ theorem exists_subfield_affineSubspace_of_primePow_dvd {F : Type u} {V : Type v}
   exists_subfield_affineSubspace_of_two_lt_primePow hn hS
     (exists_notMem_affineDirectionSet_of_dvd (by omega) hS
       (Nat.pos_of_ne_zero fun h0 ↦ by simp [h0] at hs2) hdvd) hdvd hmax hs2
+
 /-- Under the hypotheses of `exists_subfield_affineSubspace_of_two_lt_primePow`, `e` divides the
 prime-field degree `h` (`Nat.card F = ringChar F ^ h`). -/
 theorem exists_prime_pow_card_and_dvd_of_two_lt_primePow {F : Type u} {V : Type v} [Field F]
@@ -1016,6 +1033,7 @@ theorem exists_prime_pow_card_and_dvd_of_two_lt_primePow {F : Type u} {V : Type 
     rw [← hKcard, ← Module.natCard_eq_pow_finrank (K := K) (V := F), hcardF]
   rw [← pow_mul] at hpow
   exact ⟨h, hcardF, ⟨Module.finrank K F, (Nat.pow_right_injective hp.one_lt hpow).symm⟩⟩
+
 /-- Closed ground producer over `GaloisField 2 2`: `ker fst` in `𝔽₄²` has stabilizer subfield `⊤`
 and promoted submodule size `4`. -/
 theorem ground_scalarStabilizerSubfield_gf4 :
@@ -1043,6 +1061,7 @@ theorem ground_scalarStabilizerSubfield_gf4 :
       exact ⟨fun hp ↦ ⟨p.2, Prod.ext hp.symm rfl⟩, fun ⟨_, hy⟩ ↦ by rw [← hy]⟩
     rw [hset, Set.ncard_image_of_injective _ (fun _ _ h ↦ congrArg Prod.snd h), Set.ncard_univ]
     simpa using GaloisField.card 2 2 (by norm_num)
+
 /-- Closed ground producer over `GaloisField 3 2`: the Frobenius graph `{(x, x ^ 3)}` in `𝔽₉²` has
 proper prime stabilizer subfield `⊥` (`𝔽₃`) and promoted submodule size `9`. -/
 theorem ground_proper_subfield_frobenius_gf9 :
@@ -1082,6 +1101,7 @@ theorem ground_proper_subfield_frobenius_gf9 :
       exact ⟨fun hp ↦ ⟨p.1, Prod.ext rfl hp.symm⟩, fun ⟨x, hx⟩ ↦ hx ▸ rfl⟩
     rw [hset, Set.ncard_image_of_injective _ (fun _ _ h ↦ congrArg Prod.fst h), Set.ncard_univ]
     simpa using GaloisField.card 3 2 (by norm_num)
+
 /-- **Sharpness of `2 < ringChar F ^ e` (`e = 1`, `p = 2`)**: in `GaloisField 2 3 × GaloisField 2 3`
 (`q = 8`), `S = {(x, x ^ 6)}` has maximal direction prime-power exponent `e = 1` (`2 ^ 1 = 2`), yet
 is not an affine subspace over any subfield of `GaloisField 2 3`. -/
@@ -1285,6 +1305,7 @@ theorem sharpness_two_lt_primePow :
     linear_combination α * hα1_7 - (α + 1) * hα7 + α * (α + 1) * heq_pow
   have hα3 : α ^ 3 = 1 := by linear_combination (α - 1) * hquad_α
   exact hα1 (by linear_combination -α * (α ^ 3 + 1) * hα3 + hα7)
+
 /-- **Sharpness of exponent maximality `hmax`**: in `GaloisField 3 3 × GaloisField 3 3` (`q = 27`),
 `S = {(x, 0)}` has size `27 = q ^ (2 - 1)` and satisfies `hdvd` at `e = 2`, yet `𝔽₂₇` has no
 subfield of size `3 ^ 2 = 9`. -/
@@ -1346,6 +1367,7 @@ theorem sharpness_maximality_exponent :
     rw [← pow_mul] at hpow
     have hmul : 2 * Module.finrank K F = 3 := Nat.pow_right_injective (by norm_num) hpow
     omega
+
 /-- **Sharpness of prime-power multiplicity `hdvd`**: on `ZMod 3 × ZMod 3`, `{(x, x ^ 2)}` has size
 `3 = q ^ (2 - 1)` and omits `(0, 1)`, yet is not an affine subspace over any subfield. -/
 theorem sharpness_primePow_divisibility :

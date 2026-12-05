@@ -116,8 +116,10 @@ def MotzkinStep.weight {R : Type*} (a b c : ℕ → R) (h : ℕ) : MotzkinStep �
 
 @[simp] theorem MotzkinStep.weight_rise {R : Type*} (a b c : ℕ → R) (h : ℕ) :
     MotzkinStep.rise.weight a b c h = a h := by rfl
+
 @[simp] theorem MotzkinStep.weight_fall {R : Type*} (a b c : ℕ → R) (h : ℕ) :
     MotzkinStep.fall.weight a b c h = b h := by rfl
+
 @[simp] theorem MotzkinStep.weight_level {R : Type*} (a b c : ℕ → R) (h : ℕ) :
     MotzkinStep.level.weight a b c h = c h := by rfl
 
@@ -127,6 +129,7 @@ def DyckStep.weight {R : Type*} (a b : ℕ → R) (h : ℕ) : DyckStep → R
 
 @[simp] theorem DyckStep.weight_rise {R : Type*} (a b : ℕ → R) (h : ℕ) :
     DyckStep.rise.weight a b h = a h := by rfl
+
 @[simp] theorem DyckStep.weight_fall {R : Type*} (a b : ℕ → R) (h : ℕ) :
     DyckStep.fall.weight a b h = b h := by rfl
 
@@ -136,8 +139,10 @@ def SchroderStep.weight {R : Type*} (a b c : ℕ → R) (h : ℕ) : SchroderStep
 
 @[simp] theorem SchroderStep.weight_rise {R : Type*} (a b c : ℕ → R) (h : ℕ) :
     SchroderStep.rise.weight a b c h = a h := by rfl
+
 @[simp] theorem SchroderStep.weight_fall {R : Type*} (a b c : ℕ → R) (h : ℕ) :
     SchroderStep.fall.weight a b c h = b h := by rfl
+
 @[simp] theorem SchroderStep.weight_longLevel {R : Type*} (a b c : ℕ → R) (h : ℕ) :
     SchroderStep.longLevel.weight a b c h = c h := by rfl
 

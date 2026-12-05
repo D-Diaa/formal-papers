@@ -51,15 +51,19 @@ def inversiveProd (D₁ D₂ : GeneralizedDisc) : ℝ :=
 
 theorem inversiveProd_def (D₁ D₂ : GeneralizedDisc) : D₁.inversiveProd D₂ =
     (D₁.alpha * D₂.gamma + D₂.alpha * D₁.gamma) / 2 - (star D₁.beta * D₂.beta).re := by rfl
+
 theorem inversiveProd_comm (D₁ D₂ : GeneralizedDisc) :
     D₁.inversiveProd D₂ = D₂.inversiveProd D₁ := by
   have hre : (star D₁.beta * D₂.beta).re = (star D₂.beta * D₁.beta).re := by
     simp only [RCLike.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im]; ring
   simp only [inversiveProd_def, hre]; ring
+
 @[simp, grind =] theorem inversiveProd_self (D : GeneralizedDisc) : D.inversiveProd D = -1 := by
   rw [inversiveProd_def, re_star_mul_self]; linarith [D.det_eq]
+
 @[simp, grind =] theorem inversiveProd_compl_left (D₁ D₂ : GeneralizedDisc) :
     D₁.compl.inversiveProd D₂ = -D₁.inversiveProd D₂ := by simp [inversiveProd_def]; ring
+
 @[simp, grind =] theorem inversiveProd_compl_right (D₁ D₂ : GeneralizedDisc) :
     D₁.inversiveProd D₂.compl = -D₁.inversiveProd D₂ := by
   rw [inversiveProd_comm, inversiveProd_compl_left, inversiveProd_comm]
@@ -94,12 +98,15 @@ theorem inversiveProd_eq_one_add_det_hermMatrix_add (D₁ D₂ : GeneralizedDisc
       rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq], ← mul_assoc,
     show (((‖M.det‖⁻¹ : ℝ) : ℂ) ^ 2 * ((‖M.det‖ ^ 2 : ℝ) : ℂ)) = 1 by
       push_cast; field_simp [hnorm], one_mul]
+
 @[simp] theorem inversiveProd_pgl_smul (g : PGL(2, ℂ)) (D₁ D₂ : GeneralizedDisc) :
     (g • D₁).inversiveProd (g • D₂) = D₁.inversiveProd D₂ := by
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk g => simp
+
 @[simp] theorem inversiveProd_psl_smul (g : PSL(2, ℂ)) (D₁ D₂ : GeneralizedDisc) :
     (g • D₁).inversiveProd (g • D₂) = D₁.inversiveProd D₂ := by
   rw [← toPGL_smul, ← toPGL_smul, inversiveProd_pgl_smul]
+
 @[simp] theorem inversiveProd_sl_smul (g : SL(2, ℂ)) (D₁ D₂ : GeneralizedDisc) :
     (g • D₁).inversiveProd (g • D₂) = D₁.inversiveProd D₂ := by
   rw [sl_smul_def, sl_smul_def, inversiveProd_smul]
@@ -112,13 +119,17 @@ theorem inversiveProd_ofBall_ofBall (c₁ c₂ : ℂ) {r₁ r₂ : ℝ} (hr₁ :
   rw [inversiveProd_def, alpha_ofBall, beta_ofBall, gamma_ofBall, alpha_ofBall, beta_ofBall,
     gamma_ofBall, hbeta, dist_eq_norm, ← Complex.normSq_eq_norm_sq, normSq_sub_eq]
   field_simp [hr₁.ne', hr₂.ne']; ring
+
 @[simp, grind =] theorem inversiveProd_upperHalfPlane_left (D : GeneralizedDisc) :
     upperHalfPlane.inversiveProd D = D.beta.im := by simp [inversiveProd_def, RCLike.star_def]
+
 @[simp, grind =] theorem inversiveProd_upperHalfPlane_right (D : GeneralizedDisc) :
     D.inversiveProd upperHalfPlane = D.beta.im := by
   rw [inversiveProd_comm, inversiveProd_upperHalfPlane_left]
+
 theorem inversiveProd_upperHalfPlane_ofBall (c : ℂ) {r : ℝ} (hr : 0 < r) :
     upperHalfPlane.inversiveProd (ofBall c r hr) = -c.im / r := by simp [neg_div]
+
 theorem inversiveProd_lowerHalfPlaneAt_ofBall (d : ℝ) (c : ℂ) {r : ℝ} (hr : 0 < r) :
     (lowerHalfPlaneAt d).inversiveProd (ofBall c r hr) = (c.im - d) / r := by
   rw [inversiveProd_def, alpha_lowerHalfPlaneAt, beta_lowerHalfPlaneAt, gamma_lowerHalfPlaneAt,
@@ -137,20 +148,30 @@ section TangencyAPI
 variable {D₁ D₂ : GeneralizedDisc}
 theorem areTangent_def (D₁ D₂ : GeneralizedDisc) : D₁.AreTangent D₂ ↔ D₁ ≠ D₂.compl ∧
     Disjoint D₁.openDisc D₂.openDisc ∧ (D₁.boundaryCircle ∩ D₂.boundaryCircle).Nonempty := by rfl
+
 theorem areTangent_symm (h : D₁.AreTangent D₂) : D₂.AreTangent D₁ :=
   ⟨fun heq ↦ h.1 (by rw [heq, compl_compl]), h.2.1.symm, by simpa [Set.inter_comm] using h.2.2⟩
+
 theorem AreTangent.symm (h : D₁.AreTangent D₂) : D₂.AreTangent D₁ := areTangent_symm h
+
 theorem areTangent_comm (D₁ D₂ : GeneralizedDisc) :
     D₁.AreTangent D₂ ↔ D₂.AreTangent D₁ := ⟨areTangent_symm, areTangent_symm⟩
+
 theorem AreTangent.ne_compl (h : D₁.AreTangent D₂) : D₁ ≠ D₂.compl := h.1
+
 theorem AreTangent.disjoint (h : D₁.AreTangent D₂) : Disjoint D₁.openDisc D₂.openDisc := h.2.1
+
 theorem AreTangent.inter_nonempty (h : D₁.AreTangent D₂) :
     (D₁.boundaryCircle ∩ D₂.boundaryCircle).Nonempty := h.2.2
+
 theorem AreTangent.ne (h : D₁.AreTangent D₂) : D₁ ≠ D₂ := by
   rintro rfl; obtain ⟨p, hp⟩ := D₁.openDisc_nonempty; exact Set.disjoint_left.mp h.disjoint hp hp
+
 @[simp] theorem not_areTangent_self (D : GeneralizedDisc) : ¬D.AreTangent D := fun h ↦ h.ne rfl
+
 @[simp] theorem not_areTangent_compl (D : GeneralizedDisc) : ¬D.AreTangent D.compl :=
   fun h ↦ h.ne_compl (compl_compl D).symm
+
 @[simp] theorem areTangent_smul (g : GL (Fin 2) ℂ) (D₁ D₂ : GeneralizedDisc) :
     (g • D₁).AreTangent (g • D₂) ↔ D₁.AreTangent D₂ := by
   simp only [areTangent_def, ← compl_smul, ne_eq, (MulAction.injective g).eq_iff,
@@ -160,12 +181,15 @@ theorem AreTangent.ne (h : D₁.AreTangent D₂) : D₁ ≠ D₂ := by
     ⟨fun h p h₁ h₂ ↦ h (a := g • p) (by simpa) (by simpa), fun h p h₁ h₂ ↦ h h₁ h₂⟩
     ⟨fun ⟨p, hp⟩ ↦ ⟨g⁻¹ • p, by simpa [Set.mem_smul_set_iff_inv_smul_mem] using hp⟩,
       fun ⟨p, hp⟩ ↦ ⟨g • p, Set.smul_mem_smul_set hp⟩⟩
+
 @[simp] theorem areTangent_pgl_smul (g : PGL(2, ℂ)) (D₁ D₂ : GeneralizedDisc) :
     (g • D₁).AreTangent (g • D₂) ↔ D₁.AreTangent D₂ := by
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk g => simp
+
 @[simp] theorem areTangent_psl_smul (g : PSL(2, ℂ)) (D₁ D₂ : GeneralizedDisc) :
     (g • D₁).AreTangent (g • D₂) ↔ D₁.AreTangent D₂ := by
   rw [← toPGL_smul, ← toPGL_smul, areTangent_pgl_smul]
+
 @[simp] theorem areTangent_sl_smul (g : SL(2, ℂ)) (D₁ D₂ : GeneralizedDisc) :
     (g • D₁).AreTangent (g • D₂) ↔ D₁.AreTangent D₂ := by
   rw [sl_smul_def, sl_smul_def, areTangent_smul]
@@ -181,6 +205,7 @@ private lemma alpha_nonneg_of_disjoint_upperHalfPlane {D : GeneralizedDisc}
     coe_mem_closedDisc_ofBall, Metric.mem_closedBall, not_le, dist_eq_norm]
   linarith [Complex.re_le_norm c, Complex.re_le_norm (z - c),
     show (z - c).re = ‖c‖ + r + 1 - c.re by simp [z]]
+
 private lemma beta_eq_I_and_gamma_nonneg_of_disjoint_upperHalfPlane {D : GeneralizedDisc}
     (hdisj : Disjoint upperHalfPlane.openDisc D.openDisc) (hα : D.alpha = 0) :
     D.beta = Complex.I ∧ 0 ≤ D.gamma := by
@@ -199,6 +224,7 @@ private lemma beta_eq_I_and_gamma_nonneg_of_disjoint_upperHalfPlane {D : General
         (by rw [hre, hm1]; linarith [le_max_right 1 (D.gamma / 2 + 1)])
   refine ⟨Complex.ext hre him, by_contra fun hlt ↦ ?_⟩; push Not at hlt
   exact hmem 0 (-D.gamma / 4) (by linarith) (by rw [hre, him]; linarith)
+
 private lemma im_le_neg_radius_of_disjoint_upperHalfPlane {c : ℂ} {r : ℝ} (hr : 0 < r)
     (hdisj : Disjoint upperHalfPlane.openDisc (ofBall c r hr).openDisc) : c.im ≤ -r := by
   by_contra hgt; push Not at hgt
@@ -211,6 +237,7 @@ private lemma im_le_neg_radius_of_disjoint_upperHalfPlane {c : ℂ} {r : ℝ} (h
     rw [coe_mem_openDisc_ofBall, Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_mul,
       Complex.norm_real, Complex.norm_I, mul_one, Real.norm_of_nonneg (by dsimp [t]; linarith)]
     dsimp [t]; linarith
+
 private lemma re_mem_upperHalfPlane_inter_ofBall {c : ℂ} {r : ℝ} (hr : 0 < r) (hc : c.im = -r) :
     ((c.re : ℂ) : OnePoint ℂ) ∈ upperHalfPlane.boundaryCircle ∧
       ((c.re : ℂ) : OnePoint ℂ) ∈ (ofBall c r hr).boundaryCircle :=
@@ -275,6 +302,7 @@ private lemma psl_smul_upperHalfPlane_data {D₁ D₂ : GeneralizedDisc}
   · exact (MulAction.injective (g : PSL(2, ℂ))) (by dsimp only; rw [hg, compl_psl_smul, heq])
   · rw [← hg, openDisc_psl_smul, openDisc_psl_smul, Set.disjoint_left]; intro p hp₁ hp₂
     rw [Set.mem_smul_set_iff_inv_smul_mem] at hp₁ hp₂; exact Set.disjoint_left.mp hdisj hp₁ hp₂
+
 private lemma psl_smul_upperHalfPlane_tang {D₁ D₂ : GeneralizedDisc} (h : D₁.AreTangent D₂) :
     ∃ (g : PSL(2, ℂ)) (p₀ : OnePoint ℂ), g • D₁ = upperHalfPlane ∧
       upperHalfPlane.inversiveProd (g • D₂) = 1 ∧
@@ -285,6 +313,7 @@ private lemma psl_smul_upperHalfPlane_tang {D₁ D₂ : GeneralizedDisc} (h : D�
     by rw [← hg, boundaryCircle_psl_smul]; exact Set.smul_mem_smul_set hp₁,
     by rw [boundaryCircle_psl_smul]; exact Set.smul_mem_smul_set hp₂⟩)
   exact ⟨g, p₀, hg, hip, hp₀⟩
+
 private lemma mem_inter_of_psl_smul {g : PSL(2, ℂ)} {D₁ D₂ : GeneralizedDisc} {p₀ : OnePoint ℂ}
     (hg : g • D₁ = upperHalfPlane)
     (hp₀ : upperHalfPlane.boundaryCircle ∩ (g • D₂).boundaryCircle = {p₀}) :
@@ -297,6 +326,7 @@ theorem AreTangent.inversiveProd_eq_one {D₁ D₂ : GeneralizedDisc} (h : D₁.
     D₁.inversiveProd D₂ = 1 := by
   obtain ⟨g, _, hg, hip, _⟩ := psl_smul_upperHalfPlane_tang h
   rwa [← inversiveProd_psl_smul g D₁ D₂, hg]
+
 theorem areTangent_iff_disjoint_and_inversiveProd (D₁ D₂ : GeneralizedDisc) :
     D₁.AreTangent D₂ ↔
       D₁ ≠ D₂.compl ∧ Disjoint D₁.openDisc D₂.openDisc ∧ D₁.inversiveProd D₂ = 1 := by
@@ -305,6 +335,7 @@ theorem areTangent_iff_disjoint_and_inversiveProd (D₁ D₂ : GeneralizedDisc) 
   obtain ⟨p₀, hp₀⟩ := (upperHalfPlane_classify_of_disjoint hnc' hdisj'
     (Or.inr (by rw [← hg, inversiveProd_psl_smul]; exact hip))).2
   exact ⟨hnc, hdisj, ⟨g⁻¹ • p₀, mem_inter_of_psl_smul hg hp₀⟩⟩
+
 theorem AreTangent.existsUnique_mem_boundaryCircle_inter {D₁ D₂ : GeneralizedDisc}
     (h : D₁.AreTangent D₂) : ∃! p : OnePoint ℂ, p ∈ D₁.boundaryCircle ∩ D₂.boundaryCircle := by
   obtain ⟨g, p₀, hg, _, hp₀⟩ := psl_smul_upperHalfPlane_tang h
@@ -322,27 +353,34 @@ section TangencyPointAPI
 variable {D₁ D₂ : GeneralizedDisc}
 theorem tangencyPoint_mem_left (h : D₁.AreTangent D₂) : tangencyPoint h ∈ D₁.boundaryCircle :=
   (Classical.choose_spec h.existsUnique_mem_boundaryCircle_inter.exists).1
+
 theorem tangencyPoint_mem_right (h : D₁.AreTangent D₂) : tangencyPoint h ∈ D₂.boundaryCircle :=
   (Classical.choose_spec h.existsUnique_mem_boundaryCircle_inter.exists).2
+
 theorem tangencyPoint_eq_of_mem (h : D₁.AreTangent D₂) {p : OnePoint ℂ}
     (hp₁ : p ∈ D₁.boundaryCircle) (hp₂ : p ∈ D₂.boundaryCircle) : tangencyPoint h = p :=
   h.existsUnique_mem_boundaryCircle_inter.unique
     ⟨tangencyPoint_mem_left h, tangencyPoint_mem_right h⟩ ⟨hp₁, hp₂⟩
+
 theorem tangencyPoint_comm (h : D₁.AreTangent D₂) : tangencyPoint h.symm = tangencyPoint h :=
   tangencyPoint_eq_of_mem h.symm (tangencyPoint_mem_right h) (tangencyPoint_mem_left h)
+
 @[simp] theorem tangencyPoint_smul (g : GL (Fin 2) ℂ) (h : (g • D₁).AreTangent (g • D₂)) :
     tangencyPoint h = g • tangencyPoint ((areTangent_smul g D₁ D₂).mp h) :=
   tangencyPoint_eq_of_mem h
     (by rw [boundaryCircle_smul]; exact Set.smul_mem_smul_set (tangencyPoint_mem_left _))
     (by rw [boundaryCircle_smul]; exact Set.smul_mem_smul_set (tangencyPoint_mem_right _))
+
 @[simp] theorem tangencyPoint_pgl_smul (g : PGL(2, ℂ)) (h : (g • D₁).AreTangent (g • D₂)) :
     tangencyPoint h = g • tangencyPoint ((areTangent_pgl_smul g D₁ D₂).mp h) := by
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk g => simp
+
 theorem tangencyPoint_psl_smul (g : PSL(2, ℂ)) (h : (g • D₁).AreTangent (g • D₂)) :
     tangencyPoint h = g • tangencyPoint ((areTangent_psl_smul g D₁ D₂).mp h) :=
   tangencyPoint_eq_of_mem h
     (by rw [boundaryCircle_psl_smul]; exact Set.smul_mem_smul_set (tangencyPoint_mem_left _))
     (by rw [boundaryCircle_psl_smul]; exact Set.smul_mem_smul_set (tangencyPoint_mem_right _))
+
 theorem tangencyPoint_sl_smul (g : SL(2, ℂ)) (h : (g • D₁).AreTangent (g • D₂)) :
     tangencyPoint h = (g : GL (Fin 2) ℂ) • tangencyPoint ((areTangent_sl_smul g D₁ D₂).mp h) :=
   tangencyPoint_smul (g : GL (Fin 2) ℂ) h
@@ -352,6 +390,7 @@ private lemma ne_compl_ofBall_of_alpha_nonneg {D : GeneralizedDisc} (hα : 0 ≤
     (c : ℂ) {r : ℝ} (hr : 0 < r) : D ≠ (ofBall c r hr).compl := fun hEq ↦ by
   have ha := congr_arg alpha hEq; simp only [alpha_compl, alpha_ofBall, one_div] at ha
   linarith [inv_pos.mpr hr]
+
 theorem areTangent_ofBall_iff {c₁ c₂ : ℂ} {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) :
     (ofBall c₁ r₁ hr₁).AreTangent (ofBall c₂ r₂ hr₂) ↔ dist c₁ c₂ = r₁ + r₂ := by
   rw [areTangent_iff_disjoint_and_inversiveProd, inversiveProd_ofBall_ofBall]
@@ -364,6 +403,7 @@ theorem areTangent_ofBall_iff {c₁ c₂ : ℂ} {r₁ r₂ : ℝ} (hr₁ : 0 < r
   | coe z =>
     rw [coe_mem_openDisc_ofBall, Metric.mem_ball] at h₁ h₂
     linarith [dist_triangle c₁ z c₂, dist_comm c₁ z]
+
 private lemma norm_weighted_sub {a b : ℝ} {c₁ c₂ : ℂ} (ha : 0 < a) (hb : 0 < b)
     (hdist : dist c₁ c₂ = a + b) :
     ‖((b / (a + b) : ℝ) : ℂ) * c₁ + ((a / (a + b) : ℝ) : ℂ) * c₂ - c₁‖ = a := by
@@ -373,6 +413,7 @@ private lemma norm_weighted_sub {a b : ℝ} {c₁ c₂ : ℂ} (ha : 0 < a) (hb :
       ((a / (a + b) : ℝ) : ℂ) * (c₂ - c₁) by push_cast; field_simp [hsumC]; ring,
     norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity), ← dist_eq_norm,
     dist_comm, hdist]; field_simp [hsum]
+
 theorem tangencyPoint_ofBall_ofBall {c₁ c₂ : ℂ} {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
     (h : (ofBall c₁ r₁ hr₁).AreTangent (ofBall c₂ r₂ hr₂)) : tangencyPoint h =
       (((((r₂ / (r₁ + r₂) : ℝ) : ℂ) * c₁ + ((r₁ / (r₁ + r₂) : ℝ) : ℂ) * c₂) : ℂ) :
@@ -383,6 +424,7 @@ theorem tangencyPoint_ofBall_ofBall {c₁ c₂ : ℂ} {r₁ r₂ : ℝ} (hr₁ :
   · exact norm_weighted_sub hr₁ hr₂ hd
   · rw [add_comm (((r₂ / (r₁ + r₂) : ℝ) : ℂ) * c₁), add_comm r₁ r₂]
     exact norm_weighted_sub hr₂ hr₁ (by rw [dist_comm, add_comm]; exact hd)
+
 private lemma disjoint_ofBall_of_im_sep {S : Set (OnePoint ℂ)} {c : ℂ} {r : ℝ} (hr : 0 < r)
     (hsep : ∀ z : ℂ, (z : OnePoint ℂ) ∈ S → r ≤ |z.im - c.im|) :
     Disjoint S (ofBall c r hr).openDisc := Set.disjoint_left.mpr fun p hpS hpB ↦ by
@@ -391,6 +433,7 @@ private lemma disjoint_ofBall_of_im_sep {S : Set (OnePoint ℂ)} {c : ℂ} {r : 
   | coe z =>
     rw [coe_mem_openDisc_ofBall, Metric.mem_ball, dist_eq_norm] at hpB
     have h1 := Complex.abs_im_le_norm (z - c); rw [Complex.sub_im] at h1; linarith [hsep z hpS]
+
 theorem areTangent_upperHalfPlane_ofBall_iff (c : ℂ) {r : ℝ} (hr : 0 < r) :
     upperHalfPlane.AreTangent (ofBall c r hr) ↔ c.im = -r := by
   rw [areTangent_iff_disjoint_and_inversiveProd, inversiveProd_upperHalfPlane_ofBall]
@@ -398,12 +441,14 @@ theorem areTangent_upperHalfPlane_ofBall_iff (c : ℂ) {r : ℝ} (hr : 0 < r) :
     ⟨ne_compl_ofBall_of_alpha_nonneg (by simp) c hr, disjoint_ofBall_of_im_sep hr fun z hz ↦ by
       rw [coe_mem_openDisc_upperHalfPlane] at hz; rw [hc, abs_of_pos (by linarith)]; linarith,
       by rw [hc, neg_neg, div_self hr.ne']⟩⟩
+
 theorem tangencyPoint_upperHalfPlane_ofBall {c : ℂ} {r : ℝ} (hr : 0 < r)
     (h : upperHalfPlane.AreTangent (ofBall c r hr)) :
     tangencyPoint h = ((c.re : ℂ) : OnePoint ℂ) :=
   let hp := re_mem_upperHalfPlane_inter_ofBall hr
     ((areTangent_upperHalfPlane_ofBall_iff c hr).mp h)
   tangencyPoint_eq_of_mem h hp.1 hp.2
+
 theorem areTangent_lowerHalfPlaneAt_ofBall_iff (d : ℝ) (c : ℂ) {r : ℝ} (hr : 0 < r) :
     (lowerHalfPlaneAt d).AreTangent (ofBall c r hr) ↔ c.im = d + r := by
   rw [areTangent_iff_disjoint_and_inversiveProd, inversiveProd_lowerHalfPlaneAt_ofBall]
@@ -411,6 +456,7 @@ theorem areTangent_lowerHalfPlaneAt_ofBall_iff (d : ℝ) (c : ℂ) {r : ℝ} (hr
     ⟨ne_compl_ofBall_of_alpha_nonneg (by simp) c hr, disjoint_ofBall_of_im_sep hr fun z hz ↦ by
       rw [coe_mem_openDisc_lowerHalfPlaneAt] at hz; rw [hc, abs_of_neg (by linarith)]; linarith,
       by rw [hc]; ring_nf; field_simp [hr.ne']⟩⟩
+
 theorem tangencyPoint_lowerHalfPlaneAt_ofBall (d : ℝ) {c : ℂ} {r : ℝ} (hr : 0 < r)
     (h : (lowerHalfPlaneAt d).AreTangent (ofBall c r hr)) :
     tangencyPoint h = (((c.re : ℂ) + (d : ℂ) * Complex.I : ℂ) : OnePoint ℂ) := by
@@ -447,18 +493,29 @@ section TangencyPoints
 variable (T : TangentTriple)
 /-- Unique tangency point between `T.d0` and `T.d1`. -/
 def t01 : OnePoint ℂ := GeneralizedDisc.tangencyPoint T.tang01
+
 /-- Unique tangency point between `T.d1` and `T.d2`. -/
 def t12 : OnePoint ℂ := GeneralizedDisc.tangencyPoint T.tang12
+
 /-- Unique tangency point between `T.d2` and `T.d0`. -/
 def t20 : OnePoint ℂ := GeneralizedDisc.tangencyPoint T.tang20
+
 theorem t01_def : T.t01 = GeneralizedDisc.tangencyPoint T.tang01 := by rfl
+
 theorem t12_def : T.t12 = GeneralizedDisc.tangencyPoint T.tang12 := by rfl
+
 theorem t20_def : T.t20 = GeneralizedDisc.tangencyPoint T.tang20 := by rfl
+
 theorem t01_mem_d0 : T.t01 ∈ T.d0.boundaryCircle := GeneralizedDisc.tangencyPoint_mem_left _
+
 theorem t01_mem_d1 : T.t01 ∈ T.d1.boundaryCircle := GeneralizedDisc.tangencyPoint_mem_right _
+
 theorem t12_mem_d1 : T.t12 ∈ T.d1.boundaryCircle := GeneralizedDisc.tangencyPoint_mem_left _
+
 theorem t12_mem_d2 : T.t12 ∈ T.d2.boundaryCircle := GeneralizedDisc.tangencyPoint_mem_right _
+
 theorem t20_mem_d2 : T.t20 ∈ T.d2.boundaryCircle := GeneralizedDisc.tangencyPoint_mem_left _
+
 theorem t20_mem_d0 : T.t20 ∈ T.d0.boundaryCircle := GeneralizedDisc.tangencyPoint_mem_right _
 
 private lemma eq_of_normSq_one_of_re {u v : ℂ} (hu : Complex.normSq u = 1)
@@ -496,10 +553,13 @@ private lemma not_mem_three {D₀ D₁ D₂ : GeneralizedDisc}
 
 theorem t01_ne_t12 : T.t01 ≠ T.t12 := fun h ↦
   not_mem_three T.tang01 T.tang12 T.tang20 T.t01_mem_d0 T.t01_mem_d1 (h ▸ T.t12_mem_d2)
+
 theorem t12_ne_t20 : T.t12 ≠ T.t20 := fun h ↦
   not_mem_three T.tang01 T.tang12 T.tang20 (h ▸ T.t20_mem_d0) T.t12_mem_d1 T.t12_mem_d2
+
 theorem t20_ne_t01 : T.t20 ≠ T.t01 := fun h ↦
   not_mem_three T.tang01 T.tang12 T.tang20 T.t20_mem_d0 (h ▸ T.t01_mem_d1) T.t20_mem_d2
+
 theorem injective_tangencyPoints : Function.Injective ![T.t12, T.t20, T.t01] := by
   intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [T.t01_ne_t12, T.t01_ne_t12.symm,
     T.t12_ne_t20, T.t12_ne_t20.symm, T.t20_ne_t01, T.t20_ne_t01.symm]
@@ -522,53 +582,80 @@ instance instMulActionGL : MulAction (GL (Fin 2) ℂ) TangentTriple where
     (GeneralizedDisc.scalar_smul u _)
 variable (T : TangentTriple)
 @[simp, grind =] theorem d0_smul (g : GL (Fin 2) ℂ) : (g • T).d0 = g • T.d0 := by rfl
+
 @[simp, grind =] theorem d1_smul (g : GL (Fin 2) ℂ) : (g • T).d1 = g • T.d1 := by rfl
+
 @[simp, grind =] theorem d2_smul (g : GL (Fin 2) ℂ) : (g • T).d2 = g • T.d2 := by rfl
+
 @[simp] theorem t01_smul (g : GL (Fin 2) ℂ) : (g • T).t01 = g • T.t01 := by simp [t01_def]
+
 @[simp] theorem t12_smul (g : GL (Fin 2) ℂ) : (g • T).t12 = g • T.t12 := by simp [t12_def]
+
 @[simp] theorem t20_smul (g : GL (Fin 2) ℂ) : (g • T).t20 = g • T.t20 := by simp [t20_def]
 
 /-- Descended left action of `PGL(2, ℂ)` on `TangentTriple`. -/
 instance instMulActionPGL : MulAction PGL(2, ℂ) TangentTriple :=
   Matrix.ProjGenLinGroup.mulActionOfGL scalar_smul
+
 @[simp] theorem pglMk_smul (g : GL (Fin 2) ℂ) : Matrix.ProjGenLinGroup.mk g • T = g • T := by rfl
+
 @[simp, grind =] theorem d0_pgl_smul (g : PGL(2, ℂ)) : (g • T).d0 = g • T.d0 := by
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk g => rfl
+
 @[simp, grind =] theorem d1_pgl_smul (g : PGL(2, ℂ)) : (g • T).d1 = g • T.d1 := by
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk g => rfl
+
 @[simp, grind =] theorem d2_pgl_smul (g : PGL(2, ℂ)) : (g • T).d2 = g • T.d2 := by
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk g => rfl
+
 @[simp] theorem t01_pgl_smul (g : PGL(2, ℂ)) : (g • T).t01 = g • T.t01 := by
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk g => simp
+
 @[simp] theorem t12_pgl_smul (g : PGL(2, ℂ)) : (g • T).t12 = g • T.t12 := by
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk g => simp
+
 @[simp] theorem t20_pgl_smul (g : PGL(2, ℂ)) : (g • T).t20 = g • T.t20 := by
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk g => simp
 
 /-- Descended left action of `PSL(2, ℂ)` on `TangentTriple`. -/
 instance instMulActionPSL : MulAction PSL(2, ℂ) TangentTriple :=
   MulAction.compHom TangentTriple Matrix.ProjectiveSpecialLinearGroup.toPGL
+
 @[simp] theorem toPGL_smul (g : PSL(2, ℂ)) :
     Matrix.ProjectiveSpecialLinearGroup.toPGL g • T = g • T := by rfl
+
 @[simp] theorem pslMk_smul (g : SL(2, ℂ)) : (g : PSL(2, ℂ)) • T = (g : GL (Fin 2) ℂ) • T := by rfl
+
 @[simp, grind =] theorem d0_psl_smul (g : PSL(2, ℂ)) : (g • T).d0 = g • T.d0 := d0_pgl_smul T _
+
 @[simp, grind =] theorem d1_psl_smul (g : PSL(2, ℂ)) : (g • T).d1 = g • T.d1 := d1_pgl_smul T _
+
 @[simp, grind =] theorem d2_psl_smul (g : PSL(2, ℂ)) : (g • T).d2 = g • T.d2 := d2_pgl_smul T _
+
 @[simp] theorem t01_psl_smul (g : PSL(2, ℂ)) : (g • T).t01 = g • T.t01 := by simp [t01_def]
+
 @[simp] theorem t12_psl_smul (g : PSL(2, ℂ)) : (g • T).t12 = g • T.t12 := by simp [t12_def]
+
 @[simp] theorem t20_psl_smul (g : PSL(2, ℂ)) : (g • T).t20 = g • T.t20 := by simp [t20_def]
 
 /-- Induced left action of `SL(2, ℂ)` on `TangentTriple`. -/
 instance instMulActionSL : MulAction SL(2, ℂ) TangentTriple :=
   MulAction.compHom TangentTriple Matrix.SpecialLinearGroup.toGL
+
 theorem sl_smul_def (g : SL(2, ℂ)) : g • T = (g : GL (Fin 2) ℂ) • T := by rfl
+
 @[simp, grind =] theorem d0_sl_smul (g : SL(2, ℂ)) : (g • T).d0 = g • T.d0 := by rfl
+
 @[simp, grind =] theorem d1_sl_smul (g : SL(2, ℂ)) : (g • T).d1 = g • T.d1 := by rfl
+
 @[simp, grind =] theorem d2_sl_smul (g : SL(2, ℂ)) : (g • T).d2 = g • T.d2 := by rfl
+
 @[simp] theorem t01_sl_smul (g : SL(2, ℂ)) : (g • T).t01 = (g : GL (Fin 2) ℂ) • T.t01 :=
   GeneralizedDisc.tangencyPoint_sl_smul g _
+
 @[simp] theorem t12_sl_smul (g : SL(2, ℂ)) : (g • T).t12 = (g : GL (Fin 2) ℂ) • T.t12 :=
   GeneralizedDisc.tangencyPoint_sl_smul g _
+
 @[simp] theorem t20_sl_smul (g : SL(2, ℂ)) : (g • T).t20 = (g : GL (Fin 2) ℂ) • T.t20 :=
   GeneralizedDisc.tangencyPoint_sl_smul g _
 end Actions
@@ -595,18 +682,25 @@ def canonicalTriple : TangentTriple where
       | infty => exact absurd h2 (infty_notMem_openDisc_ofBall _ _ _)
       | coe z => simp [affineForm_def, Complex.normSq_apply] at h2 h0; nlinarith,
     ⟨((1 : ℂ) : OnePoint ℂ), by simp [Complex.normSq_apply]; norm_num, by simp [affineForm_def]⟩⟩
+
 theorem d0_canonicalTriple : canonicalTriple.d0 = ⟨0, -1, 2, by norm_num⟩ := by rfl
+
 theorem d1_canonicalTriple : canonicalTriple.d1 = ⟨0, 1, 0, by norm_num⟩ := by rfl
+
 theorem d2_canonicalTriple :
     canonicalTriple.d2 = ofBall (1 / 2) (1 / 2) (by norm_num) := by rfl
+
 @[simp] theorem t01_canonicalTriple : canonicalTriple.t01 = (∞ : OnePoint ℂ) :=
   tangencyPoint_eq_of_mem _ (by simp [d0_canonicalTriple]) (by simp [d1_canonicalTriple])
+
 @[simp] theorem t12_canonicalTriple : canonicalTriple.t12 = ((0 : ℂ) : OnePoint ℂ) :=
   tangencyPoint_eq_of_mem _ (by simp [d1_canonicalTriple, affineForm_def])
     (by simp [d2_canonicalTriple, Complex.normSq_apply]; norm_num)
+
 @[simp] theorem t20_canonicalTriple : canonicalTriple.t20 = ((1 : ℂ) : OnePoint ℂ) :=
   tangencyPoint_eq_of_mem _ (by simp [d2_canonicalTriple, Complex.normSq_apply]; norm_num)
     (by simp [d0_canonicalTriple, affineForm_def])
+
 private lemma eq_canonicalTriple_of_tangencyPoints {T : TangentTriple}
     (h12 : T.t12 = ((0 : ℂ) : OnePoint ℂ)) (h20 : T.t20 = ((1 : ℂ) : OnePoint ℂ))
     (h01 : T.t01 = (∞ : OnePoint ℂ)) : T = canonicalTriple := by
@@ -648,6 +742,7 @@ private lemma eq_canonicalTriple_of_tangencyPoints {T : TangentTriple}
     (by rw [Complex.normSq_apply, hre_eq] at hb0; simp; nlinarith)
   ext <;> simp [d0_canonicalTriple, d1_canonicalTriple, d2_canonicalTriple,
     hα0, hα1, hd0b, hd1b, hd2b, hd0g, hd1g, hd2g, hd2a]; norm_num
+
 /-- `PSL(2, ℂ)` acts simply transitively on `TangentTriple`. -/
 theorem existsUnique_psl_smul_tangentTriple (T₁ T₂ : TangentTriple) :
     ∃! g : PSL(2, ℂ), g • T₁ = T₂ := by
@@ -662,35 +757,46 @@ theorem existsUnique_psl_smul_tangentTriple (T₁ T₂ : TangentTriple) :
   obtain ⟨g₁, hg₁, -⟩ := hcan T₁; obtain ⟨g₂, hg₂, hu₂⟩ := hcan T₂
   refine ⟨g₂ * g₁⁻¹, by dsimp only; rw [mul_smul, ← hg₁, inv_smul_smul, hg₂], fun g hg ↦
     eq_mul_inv_iff_mul_eq.mpr (hu₂ (g * g₁) (by dsimp only; rw [mul_smul, hg₁, hg]))⟩
+
 /-- Transitivity of the `PSL(2, ℂ)` action on `TangentTriple`. -/
 instance instIsPretransitivePSL : MulAction.IsPretransitive PSL(2, ℂ) TangentTriple where
   exists_smul_eq T₁ T₂ := (existsUnique_psl_smul_tangentTriple T₁ T₂).exists
+
 /-- Faithfulness of the `PSL(2, ℂ)` action on `TangentTriple`. -/
 instance instFaithfulSMulPSL : FaithfulSMul PSL(2, ℂ) TangentTriple where
   eq_of_smul_eq_smul h :=
     (existsUnique_psl_smul_tangentTriple canonicalTriple (_ • canonicalTriple)).unique
       (h canonicalTriple) rfl
+
 /-- The unique Möbius transformation in `PSL(2, ℂ)` carrying tangent triple `T₁` to `T₂`. -/
 def faceMap (T₁ T₂ : TangentTriple) : PSL(2, ℂ) :=
   Classical.choose (existsUnique_psl_smul_tangentTriple T₁ T₂).exists
+
 theorem faceMap_smul (T₁ T₂ : TangentTriple) : faceMap T₁ T₂ • T₁ = T₂ :=
   Classical.choose_spec (existsUnique_psl_smul_tangentTriple T₁ T₂).exists
+
 theorem faceMap_eq_iff {T₁ T₂ : TangentTriple} {g : PSL(2, ℂ)} :
     faceMap T₁ T₂ = g ↔ g • T₁ = T₂ :=
   ⟨fun h ↦ h ▸ faceMap_smul T₁ T₂,
     fun h ↦ (existsUnique_psl_smul_tangentTriple T₁ T₂).unique (faceMap_smul T₁ T₂) h⟩
+
 @[simp] theorem faceMap_self (T : TangentTriple) : faceMap T T = 1 :=
   faceMap_eq_iff.mpr (one_smul _ T)
+
 theorem faceMap_symm (T₁ T₂ : TangentTriple) : (faceMap T₁ T₂)⁻¹ = faceMap T₂ T₁ :=
   (faceMap_eq_iff.mpr (inv_smul_eq_iff.mpr (faceMap_smul T₁ T₂).symm)).symm
+
 theorem faceMap_trans (T₁ T₂ T₃ : TangentTriple) :
     faceMap T₂ T₃ * faceMap T₁ T₂ = faceMap T₁ T₃ :=
   (faceMap_eq_iff.mpr (by rw [mul_smul, faceMap_smul, faceMap_smul])).symm
+
 theorem faceMap_smul_left (g : PSL(2, ℂ)) (T₁ T₂ : TangentTriple) :
     faceMap (g • T₁) T₂ = faceMap T₁ T₂ * g⁻¹ :=
   faceMap_eq_iff.mpr (by rw [mul_smul, inv_smul_smul, faceMap_smul])
+
 theorem faceMap_smul_right (g : PSL(2, ℂ)) (T₁ T₂ : TangentTriple) :
     faceMap T₁ (g • T₂) = g * faceMap T₁ T₂ := faceMap_eq_iff.mpr (by rw [mul_smul, faceMap_smul])
+
 theorem faceMap_smul_both (g : PSL(2, ℂ)) (T₁ T₂ : TangentTriple) :
     faceMap (g • T₁) (g • T₂) = g * faceMap T₁ T₂ * g⁻¹ := by
   rw [faceMap_smul_left, faceMap_smul_right, mul_assoc]
@@ -701,9 +807,12 @@ end TangentTriple
 
 private def lorentzVec (D : GeneralizedDisc) : Fin 4 → ℝ :=
   ![(D.alpha + D.gamma) / 2, (D.alpha - D.gamma) / 2, D.beta.re, D.beta.im]
+
 private def lorentzSig : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal ![1, -1, -1, -1]
+
 private lemma lorentzSig_mul_self : lorentzSig * lorentzSig = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [lorentzSig, Matrix.mul_apply, Fin.sum_univ_four]
+
 private lemma lorentzVec_pairing (D E : GeneralizedDisc) :
     (∑ k : Fin 4, lorentzVec D k * lorentzSig k k * lorentzVec E k) = D.inversiveProd E := by
   simp only [Fin.sum_univ_four, lorentzVec, lorentzSig, Matrix.diagonal_apply_eq,
@@ -750,6 +859,7 @@ theorem descartes_circle_eq_of_inversiveProd {D₀ D₁ D₂ D₃ : GeneralizedD
     Matrix.vecMul_transpose, hVe] at hzero
   simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_four, G, Matrix.of_apply, Ds] at hzero
   norm_num at hzero; linarith
+
 /-- **Descartes circle theorem** for four mutually externally tangent generalized discs:
 `(α₀ + α₁ + α₂ + α₃)² = 2 (α₀² + α₁² + α₂² + α₃²)`. -/
 theorem descartes_circle_eq {D₀ D₁ D₂ D₃ : GeneralizedDisc}
@@ -760,6 +870,7 @@ theorem descartes_circle_eq {D₀ D₁ D₂ D₃ : GeneralizedDisc}
   descartes_circle_eq_of_inversiveProd h01.inversiveProd_eq_one h02.inversiveProd_eq_one
     h03.inversiveProd_eq_one h12.inversiveProd_eq_one h13.inversiveProd_eq_one
     h23.inversiveProd_eq_one
+
 /-- Classical Descartes circle theorem for four mutually externally tangent Euclidean balls. -/
 theorem descartes_ofBall_eq {c₀ c₁ c₂ c₃ : ℂ} {r₀ r₁ r₂ r₃ : ℝ}
     (hr₀ : 0 < r₀) (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hr₃ : 0 < r₃)
@@ -771,6 +882,7 @@ theorem descartes_ofBall_eq {c₀ c₁ c₂ c₃ : ℂ} {r₀ r₁ r₂ r₃ : �
     ((areTangent_ofBall_iff hr₀ hr₂).mpr h02) ((areTangent_ofBall_iff hr₀ hr₃).mpr h03)
     ((areTangent_ofBall_iff hr₁ hr₂).mpr h12) ((areTangent_ofBall_iff hr₁ hr₃).mpr h13)
     ((areTangent_ofBall_iff hr₂ hr₃).mpr h23)
+
 /-- Limiting Descartes circle identity for three mutually externally tangent Euclidean balls all
 externally tangent to the upper half-plane (equivalently, `cᵢ.im = -rᵢ`). -/
 theorem descartes_upperHalfPlane_ofBall_eq {c₁ c₂ c₃ : ℂ} {r₁ r₂ r₃ : ℝ}

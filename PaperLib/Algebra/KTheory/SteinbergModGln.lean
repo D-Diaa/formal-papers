@@ -41,14 +41,18 @@ namespace Algebra.KTheory.SteinbergModGln
 /-- Canonical finite-dimensionality of `Fin N → F` over a field `F`. -/
 scoped instance instFiniteDimensionalVec (F : Type*) [Field F] (N : ℕ) :
     FiniteDimensional F (Fin N → F) := inferInstance
+
 /-- Canonical primality instance `Fact (Nat.Prime 5)` for concrete `ZMod 5` field checks. -/
 scoped instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+
 /-- A subspace `W ≤ V` is proper and nonzero (`0 < W < V`) if `W ≠ ⊥` and `W ≠ ⊤`. -/
 def IsProperSubspace {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     (W : Submodule F V) : Prop := W ≠ ⊥ ∧ W ≠ ⊤
+
 /-- Propositional unfolding of `IsProperSubspace`. -/
 @[scoped simp] theorem isProperSubspace_iff {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     (W : Submodule F V) : IsProperSubspace W ↔ W ≠ ⊥ ∧ W ≠ ⊤ := Iff.rfl
+
 /-- Proper nonzero subspaces satisfy `1 ≤ finrank W`, `finrank W + 1 ≤ finrank V`, `2 ≤ dim V`. -/
 theorem properSubspace_finrank_bounds {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] {W : Submodule F V} (hW : IsProperSubspace W) :
@@ -59,6 +63,7 @@ theorem properSubspace_finrank_bounds {F V : Type*} [Field F] [AddCommGroup V] [
     exact hW.1 ((Submodule.finrank_eq_zero).mp (Nat.eq_zero_of_not_pos hle))
   have hlt : Module.finrank F W < Module.finrank F V := Submodule.finrank_lt hW.2
   exact ⟨Nat.succ_le_of_lt hpos, Nat.succ_le_of_lt hlt, by omega⟩
+
 /-- Conversely, `1 ≤ finrank W` and `finrank W + 1 ≤ finrank V` imply `IsProperSubspace W`. -/
 theorem isProperSubspace_of_finrank_bounds {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] {W : Submodule F V}
@@ -69,20 +74,25 @@ theorem isProperSubspace_of_finrank_bounds {F V : Type*} [Field F] [AddCommGroup
     omega
   · rw [htop, finrank_top] at hhigh
     omega
+
 /-- A `k`-simplex of `T_N(F)` is a strictly increasing chain of `k + 1` proper nonzero subspaces. -/
 def IsTitsSimplex {F : Type*} [Field F] {N k : ℕ}
     (flag : Fin (k + 1) → Submodule F (Fin N → F)) : Prop :=
   (∀ i : Fin (k + 1), IsProperSubspace (flag i)) ∧ StrictMono flag
+
 /-- Simplicial characterization of `IsTitsSimplex`. -/
 @[scoped simp] theorem isTitsSimplex_iff {F : Type*} [Field F] {N k : ℕ}
     (flag : Fin (k + 1) → Submodule F (Fin N → F)) :
     IsTitsSimplex flag ↔ (∀ i : Fin (k + 1), IsProperSubspace (flag i)) ∧ StrictMono flag := Iff.rfl
+
 /-- Type of `k`-simplices of the spherical Tits building `T_N(F)`. -/
 def TitsSimplex (F : Type*) [Field F] (N k : ℕ) : Type _ :=
   { flag : Fin (k + 1) → Submodule F (Fin N → F) // IsTitsSimplex flag }
+
 /-- Extensionality for `TitsSimplex`. -/
 @[scoped ext] theorem titsSimplex_ext {F : Type*} [Field F] {N k : ℕ} {s₁ s₂ : TitsSimplex F N k}
     (h : ∀ i : Fin (k + 1), s₁.1 i = s₂.1 i) : s₁ = s₂ := Subtype.ext (funext h)
+
 private theorem finrank_flag_step {F : Type*} [Field F] {N k : ℕ} (s : TitsSimplex F N k)
     (i : Fin (k + 1)) : ∀ (m : ℕ) (hm : m < k + 1), i.1 ≤ m →
       Module.finrank F (s.1 i) + m ≤ Module.finrank F (s.1 ⟨m, hm⟩) + i.1
@@ -95,6 +105,7 @@ private theorem finrank_flag_step {F : Type*} [Field F] {N k : ℕ} (s : TitsSim
         have hstep := Submodule.finrank_lt_finrank_of_lt
           (s.2.2 (Fin.mk_lt_mk.mpr (Nat.lt_succ_self m) : (⟨m, hm'⟩ : Fin (k + 1)) < ⟨m + 1, hm⟩))
         omega
+
 /-- Dimension bounds `i + 1 ≤ finrank (s i)`, `finrank (s (last k)) + 1 ≤ N`, and `k + 2 ≤ N`. -/
 theorem titsSimplex_dimension_bounds {F : Type*} [Field F] {N k : ℕ}
     [FiniteDimensional F (Fin N → F)] (s : TitsSimplex F N k) (i : Fin (k + 1)) :
@@ -108,10 +119,12 @@ theorem titsSimplex_dimension_bounds {F : Type*} [Field F] {N k : ℕ}
   change Module.finrank F (s.1 0) + i.1 ≤ Module.finrank F (s.1 i) + 0 at hsi
   change Module.finrank F (s.1 0) + k ≤ Module.finrank F (s.1 (Fin.last k)) + 0 at hsk
   exact ⟨by omega, hblast.2.1, by omega⟩
+
 /-- No `k`-simplex exists in `T_N(F)` when `N < k + 2`. -/
 theorem titsSimplex_isEmpty_of_lt {F : Type*} [Field F] {N k : ℕ} (hNk : N < k + 2) :
     IsEmpty (TitsSimplex F N k) :=
   ⟨fun s ↦ Nat.not_le_of_lt hNk (titsSimplex_dimension_bounds s 0).2.2⟩
+
 /-- Chamber dimension pinning: when `d + 2 = N`, every chamber `s` has `finrank (s i) = i + 1`. -/
 theorem titsSimplex_chamber_finrank_eq {F : Type*} [Field F] {N d : ℕ}
     [FiniteDimensional F (Fin N → F)] (hd : d + 2 = N) (s : TitsSimplex F N d)
@@ -120,7 +133,9 @@ theorem titsSimplex_chamber_finrank_eq {F : Type*} [Field F] {N d : ℕ}
   have hgap := finrank_flag_step s i d (Nat.lt_succ_self d) (Fin.le_last i)
   change Module.finrank F (s.1 i) + d ≤ Module.finrank F (s.1 (Fin.last d)) + i.1 at hgap
   omega
+
 /-! ### 2. Projective Line $T_2(F) = \mathbb{P}^1(F)$, Modular Symbols, and $\mathrm{St}_2(F)$ -/
+
 /-- Augmentation map `ε : ℤ[ℙ¹(F)] →ₗ[ℤ] ℤ` summing formal cusp coefficients. -/
 noncomputable def projAugmentation (F : Type*) [Field F] :
     (Projectivization F (Fin 2 → F) →₀ ℤ) →ₗ[ℤ] ℤ where
@@ -130,24 +145,30 @@ noncomputable def projAugmentation (F : Type*) [Field F] :
     simp only [RingHom.id_apply, smul_eq_mul]
     rw [Finsupp.sum_smul_index' (fun _ ↦ rfl), Finsupp.mul_sum]
     rfl
+
 /-- Evaluation of `projAugmentation` on `Finsupp.single p c`. -/
 @[scoped simp] theorem projAugmentation_single {F : Type*} [Field F]
     (p : Projectivization F (Fin 2 → F)) (c : ℤ) : projAugmentation F (Finsupp.single p c) = c := by
   change (Finsupp.single p c).sum (fun _ n ↦ n) = c
   exact Finsupp.sum_single_index rfl
+
 /-- Rank-two Steinberg module `St_2(F) = ker(ε : ℤ[ℙ¹(F)] → ℤ)`. -/
 noncomputable def steinbergModTwo (F : Type*) [Field F] :
     Submodule ℤ (Projectivization F (Fin 2 → F) →₀ ℤ) := LinearMap.ker (projAugmentation F)
+
 /-- Membership in `steinbergModTwo F` holds iff `projAugmentation F z = 0`. -/
 @[scoped simp] theorem mem_steinbergModTwo_iff {F : Type*} [Field F]
     (z : Projectivization F (Fin 2 → F) →₀ ℤ) :
     z ∈ steinbergModTwo F ↔ projAugmentation F z = 0 := LinearMap.mem_ker
+
 /-- Standard origin cusp `[1 : 0] ∈ ℙ¹(F)`. -/
 def originCuspTwo (F : Type*) [Field F] : Projectivization F (Fin 2 → F) :=
   Projectivization.mk F ![(1 : F), 0] (fun h ↦ one_ne_zero (congrFun h 0))
+
 /-- Standard infinity cusp `[0 : 1] ∈ ℙ¹(F)`. -/
 def infinityCuspTwo (F : Type*) [Field F] : Projectivization F (Fin 2 → F) :=
   Projectivization.mk F ![(0 : F), 1] (fun h ↦ one_ne_zero (congrFun h 1))
+
 /-- Distinctness `[1 : 0] ≠ [0 : 1]` in `ℙ¹(F)`. -/
 theorem originCuspTwo_ne_infinityCuspTwo (F : Type*) [Field F] :
     originCuspTwo F ≠ infinityCuspTwo F := by
@@ -157,6 +178,7 @@ theorem originCuspTwo_ne_infinityCuspTwo (F : Type*) [Field F] :
   have h0 := congrFun ha 0
   simp only [Pi.smul_apply, Matrix.cons_val_zero, smul_eq_mul, mul_zero] at h0
   exact one_ne_zero h0.symm
+
 /-- Exactness and splitting of `0 → St_2(F) → ℤ[ℙ¹(F)] → ε → ℤ → 0`. -/
 theorem steinbergModTwo_augmentation_exact (F : Type*) [Field F] :
     LinearMap.ker (projAugmentation F) = steinbergModTwo F ∧
@@ -166,10 +188,12 @@ theorem steinbergModTwo_augmentation_exact (F : Type*) [Field F] :
   ext1
   simp only [LinearMap.comp_apply, LinearMap.id_apply, Finsupp.lsingle_apply,
     projAugmentation_single]
+
 /-- Modular symbol `{α, β} = [β] - [α] ∈ ℤ[ℙ¹(F)]`. -/
 noncomputable def modularSymbolTwo {F : Type*} [Field F]
     (α β : Projectivization F (Fin 2 → F)) : Projectivization F (Fin 2 → F) →₀ ℤ :=
   Finsupp.single β 1 - Finsupp.single α 1
+
 /-- Modular symbol cocycle laws and Manin-Chasles 3-term identity `{α, β} + {β, γ} = {α, γ}`. -/
 theorem modularSymbolTwo_cocycle_laws {F : Type*} [Field F]
     (α β γ : Projectivization F (Fin 2 → F)) :
@@ -181,6 +205,7 @@ theorem modularSymbolTwo_cocycle_laws {F : Type*} [Field F]
       projAugmentation_single, projAugmentation_single, sub_self]
   · simp only [modularSymbolTwo]
     abel
+
 /-- `steinbergModTwo F` is generated over `ℤ` by modular symbols `{[1 : 0], β}`. -/
 theorem steinbergModTwo_eq_span_modularSymbols (F : Type*) [Field F] :
     steinbergModTwo F = Submodule.span ℤ (Set.range (fun β : Projectivization F (Fin 2 → F) ↦
@@ -200,15 +225,18 @@ theorem steinbergModTwo_eq_span_modularSymbols (F : Type*) [Field F] :
   · rw [Submodule.span_le]
     rintro w ⟨β, rfl⟩
     exact (modularSymbolTwo_cocycle_laws (originCuspTwo F) β β).1
+
 /-- Projective action of `GL_2(F)` on `ℙ¹(F)`. -/
 def glTwoProjAct {F : Type*} [Field F] (g : GL (Fin 2) F) :
     Projectivization F (Fin 2 → F) → Projectivization F (Fin 2 → F) :=
   Projectivization.map (Matrix.GeneralLinearGroup.toLin g).toLinearEquiv.toLinearMap
     (Matrix.GeneralLinearGroup.toLin g).toLinearEquiv.injective
+
 /-- Induced `ℤ`-linear action of `GL_2(F)` on `ℤ[ℙ¹(F)]`. -/
 noncomputable def glTwoChainHom {F : Type*} [Field F] (g : GL (Fin 2) F) :
     (Projectivization F (Fin 2 → F) →₀ ℤ) →ₗ[ℤ] (Projectivization F (Fin 2 → F) →₀ ℤ) :=
   Finsupp.lmapDomain ℤ ℤ (glTwoProjAct g)
+
 /-- `GL_2(F)`-equivariance of augmentation, `steinbergModTwo F`, and modular symbols. -/
 theorem glTwoChainHom_equivariance {F : Type*} [Field F] (g : GL (Fin 2) F)
     (α β : Projectivization F (Fin 2 → F)) (z : Projectivization F (Fin 2 → F) →₀ ℤ) :
@@ -224,12 +252,15 @@ theorem glTwoChainHom_equivariance {F : Type*} [Field F] (g : GL (Fin 2) F)
     rw [haug, hz]
   · simp only [modularSymbolTwo, map_sub, glTwoChainHom, Finsupp.lmapDomain_apply,
       Finsupp.mapDomain_single]
+
 /-! ### 3. Simplicial Boundary Complex, Reduced $H_0$ Acyclicity, and General $\mathrm{St}_N(F)$ -/
+
 /-- `i`-th simplicial face `d_i(s) : TitsSimplex F N k` omitting vertex `i` via `i.succAbove`. -/
 def faceTitsSimplex {F : Type*} [Field F] {N k : ℕ} (i : Fin (k + 2))
     (s : TitsSimplex F N (k + 1)) : TitsSimplex F N k :=
   ⟨fun j ↦ s.1 (i.succAbove j), ⟨fun j ↦ s.2.1 (i.succAbove j),
     s.2.2.comp (Fin.strictMono_succAbove i)⟩⟩
+
 /-- Simplicial face commutation law `d_i (d_{j+1} s) = d_j (d_i s)` for `i ≤ j`. -/
 theorem faceTitsSimplex_comp_succAbove {F : Type*} [Field F] {N k : ℕ}
     {i j : Fin (k + 2)} (hij : i ≤ j) (s : TitsSimplex F N (k + 2)) :
@@ -248,10 +279,12 @@ theorem faceTitsSimplex_comp_succAbove {F : Type*} [Field F] {N k : ℕ}
     · have h1 : ¬ m.1 + 1 < j.1 + 1 := by omega
       have h2 : ¬ m.1 + 1 < i.1 := by omega
       simp only [hmi, hmj, h1, h2, ↓reduceIte, Fin.val_succ]
+
 /-- Simplicial boundary `∂_{k+1}([s]) = ∑_{i : Fin (k+2)} (-1)^i [d_i s]` on a single simplex. -/
 noncomputable def simplexBoundaryChain {F : Type*} [Field F] {N k : ℕ}
     (s : TitsSimplex F N (k + 1)) : TitsSimplex F N k →₀ ℤ :=
   ∑ i : Fin (k + 2), ((-1 : ℤ) ^ i.1) • Finsupp.single (faceTitsSimplex i s) 1
+
 /-- `ℤ`-linear simplicial boundary operator `∂_{k+1} : C_{k+1}(T_N(F), ℤ) →ₗ[ℤ] C_k(T_N(F), ℤ)`. -/
 noncomputable def titsBoundary (F : Type*) [Field F] (N k : ℕ) :
     (TitsSimplex F N (k + 1) →₀ ℤ) →ₗ[ℤ] (TitsSimplex F N k →₀ ℤ) :=
@@ -259,11 +292,13 @@ noncomputable def titsBoundary (F : Type*) [Field F] (N k : ℕ) :
     { toFun := fun c ↦ c • simplexBoundaryChain s,
       map_add' := fun a b ↦ add_smul a b (simplexBoundaryChain s),
       map_smul' := fun r a ↦ by simp only [RingHom.id_apply, smul_eq_mul, mul_smul] })
+
 /-- Evaluation of `titsBoundary` on `Finsupp.single s 1`. -/
 @[scoped simp] theorem titsBoundary_single_one {F : Type*} [Field F] {N k : ℕ}
     (s : TitsSimplex F N (k + 1)) :
     titsBoundary F N k (Finsupp.single s 1) = simplexBoundaryChain s := by
   simp only [titsBoundary, Finsupp.lsum_single, LinearMap.coe_mk, AddHom.coe_mk, one_smul]
+
 /-- Simplicial degree-zero augmentation `ε : C_0(T_N(F), ℤ) →ₗ[ℤ] ℤ`. -/
 noncomputable def titsAugmentation (F : Type*) [Field F] (N : ℕ) :
     (TitsSimplex F N 0 →₀ ℤ) →ₗ[ℤ] ℤ where
@@ -273,11 +308,13 @@ noncomputable def titsAugmentation (F : Type*) [Field F] (N : ℕ) :
     simp only [RingHom.id_apply, smul_eq_mul]
     rw [Finsupp.sum_smul_index' (fun _ ↦ rfl), Finsupp.mul_sum]
     rfl
+
 /-- Evaluation of `titsAugmentation` on `Finsupp.single v c`. -/
 @[scoped simp] theorem titsAugmentation_single {F : Type*} [Field F] {N : ℕ}
     (v : TitsSimplex F N 0) (c : ℤ) : titsAugmentation F N (Finsupp.single v c) = c := by
   change (Finsupp.single v c).sum (fun _ n ↦ n) = c
   exact Finsupp.sum_single_index rfl
+
 /-- Reduced chain complex law `ε ∘ ∂_1 = 0` on `T_N(F)`. -/
 theorem titsAugmentation_comp_titsBoundary (F : Type*) [Field F] (N : ℕ) :
     (titsAugmentation F N).comp (titsBoundary F N 0) = 0 := by
@@ -291,6 +328,7 @@ theorem titsAugmentation_comp_titsBoundary (F : Type*) [Field F] (N : ℕ) :
   rw [Fin.sum_univ_two]
   simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_one_smul,
     map_add, map_neg, titsAugmentation_single, add_neg_cancel]
+
 /-- Fundamental simplicial chain complex identity `∂_k ∘ ∂_{k+1} = 0` on `T_N(F)`. -/
 theorem titsBoundary_comp_titsBoundary (F : Type*) [Field F] (N k : ℕ) :
     (titsBoundary F N k).comp (titsBoundary F N (k + 1)) = 0 := by
@@ -352,17 +390,20 @@ theorem titsBoundary_comp_titsBoundary (F : Type*) [Field F] (N k : ℕ) :
     simp only [Fin.val_castSucc, Fin.val_succ, pow_succ]
     ring
   rw [hsign, zero_smul]
+
 /-- Reduced `d`-cycles `Z̃_d(T_N(F), ℤ)` of the Tits building via `LinearMap.ker`. -/
 noncomputable def steinbergCycles (F : Type*) [Field F] (N : ℕ) :
     (d : ℕ) → Submodule ℤ (TitsSimplex F N d →₀ ℤ)
   | 0 => LinearMap.ker (titsAugmentation F N)
   | k + 1 => LinearMap.ker (titsBoundary F N k)
+
 /-- Top-degree Steinberg module `St_N(F) = Z̃_{N-2}(T_N(F), ℤ)` guarded by `2 ≤ N`. -/
 noncomputable def steinbergMod (F : Type*) [Field F] :
     (N : ℕ) → 2 ≤ N → Submodule ℤ (TitsSimplex F N (N - 2) →₀ ℤ)
   | 0, hN => False.elim (by omega)
   | 1, hN => False.elim (by omega)
   | k + 2, _ => steinbergCycles F (k + 2) k
+
 /-- `ℤ`-torsion-freeness of `steinbergMod F N hN` (`2 ≤ N`). -/
 theorem steinbergMod_torsionFree {F : Type*} [Field F] {N : ℕ} (hN : 2 ≤ N) :
     ∀ c : ℤ, c ≠ 0 → ∀ z ∈ steinbergMod F N hN, c • z = 0 → z = 0 := by
@@ -371,11 +412,13 @@ theorem steinbergMod_torsionFree {F : Type*} [Field F] {N : ℕ} (hN : 2 ≤ N) 
   have hs := congrArg (fun w : TitsSimplex F N (N - 2) →₀ ℤ ↦ w s) hcz
   simp only [Finsupp.coe_smul, Finsupp.coe_zero, Pi.smul_apply, Pi.zero_apply, smul_eq_mul] at hs
   exact (mul_eq_zero.mp hs).resolve_left hc
+
 /-- Constructing a `0`-simplex `[W]` of `T_N(F)`. -/
 def mkZeroTitsSimplex {F : Type*} [Field F] {N : ℕ}
     (W : Submodule F (Fin N → F)) (hW : IsProperSubspace W) : TitsSimplex F N 0 :=
   ⟨fun _ ↦ W, ⟨fun _ ↦ hW, fun i j hij ↦
     False.elim (ne_of_lt hij ((Fin.eq_zero i).trans (Fin.eq_zero j).symm))⟩⟩
+
 /-- Constructing a `1`-simplex `[U < W]` of `T_N(F)`. -/
 def mkOneTitsSimplex {F : Type*} [Field F] {N : ℕ}
     (U W : Submodule F (Fin N → F)) (hU : IsProperSubspace U) (hW : IsProperSubspace W)
@@ -385,6 +428,7 @@ def mkOneTitsSimplex {F : Type*} [Field F] {N : ℕ}
       · exact hU
       · exact hW,
     Fin.strictMono_iff_lt_succ.mpr (fun i ↦ (Fin.eq_zero i) ▸ hUW)⟩⟩
+
 /-- Lower-star cone boundary formula `∂_1([U < W]) = [W] - [U]`. -/
 theorem titsBoundary_mkOneTitsSimplex {F : Type*} [Field F] {N : ℕ}
     (U W : Submodule F (Fin N → F)) (hU : IsProperSubspace U) (hW : IsProperSubspace W)
@@ -404,6 +448,7 @@ theorem titsBoundary_mkOneTitsSimplex {F : Type*} [Field F] {N : ℕ}
       rfl)
   rw [hf0, hf1, Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_one_smul]
   abel
+
 /-- **Global Reduced Degree-Zero Acyclicity (`H̃_0(T_N(F), ℤ) = 0`) for `3 ≤ N`**. -/
 theorem reducedH0_exact_of_three_le (F : Type*) [Field F] {N : ℕ} (hN : 3 ≤ N) :
     LinearMap.range (titsBoundary F N 0) = steinbergCycles F N 0 := by
@@ -474,7 +519,9 @@ theorem reducedH0_exact_of_three_le (F : Type*) [Field F] {N : ℕ} (hN : 3 ≤ 
     simp only [smul_sub, Finset.sum_sub_distrib, hid]
     rw [← Finset.sum_smul, hz0, zero_smul, sub_zero]
   exact hz_eq ▸ Submodule.sum_mem _ (fun x _ ↦ Submodule.smul_mem _ (z x) (hto_v0 x))
+
 /-! ### 4. Apartment Spheres, Weyl Sign Law, and Solomon-Tits Unipotent Independence -/
+
 /-- Oriented apartment chart on `F^N` with frame `g ∈ GL_N(F)`, `σ ∈ S_N`, and weight `m ∈ ℤ`. -/
 structure ApartmentChart (F : Type*) [Field F] (N : ℕ) where
   /-- Invertible linear frame `g ∈ GL_N(F)`. -/
@@ -483,6 +530,7 @@ structure ApartmentChart (F : Type*) [Field F] (N : ℕ) where
   weylPerm : Equiv.Perm (Fin N)
   /-- Integral orientation weight `m ∈ ℤ`. -/
   orientationWeight : ℤ
+
 /-- Extensionality for `ApartmentChart`. -/
 @[scoped ext] theorem apartmentChart_ext {F : Type*} [Field F] {N : ℕ} {A₁ A₂ : ApartmentChart F N}
     (h₁ : A₁.frame = A₂.frame) (h₂ : A₁.weylPerm = A₂.weylPerm)
@@ -490,23 +538,28 @@ structure ApartmentChart (F : Type*) [Field F] (N : ℕ) where
   cases A₁
   cases A₂
   congr
+
 /-- Signed Weyl orientation weight `sgn(σ) * m ∈ ℤ` of an `ApartmentChart`. -/
 def chartSignedWeight {F : Type*} [Field F] {N : ℕ} (A : ApartmentChart F N) : ℤ :=
   (Equiv.Perm.sign A.weylPerm : ℤ) * A.orientationWeight
+
 /-- Predicate asserting a non-identity Weyl permutation, nonzero weight, and off-diagonal entry. -/
 def IsTwistedApartmentChart {F : Type*} [Field F] {N : ℕ} (A : ApartmentChart F N) : Prop :=
   A.weylPerm ≠ 1 ∧ A.orientationWeight ≠ 0 ∧
     ∃ i j : Fin N, i ≠ j ∧ (A.frame : Matrix (Fin N) (Fin N) F) i j ≠ 0
+
 /-- Coordinate prefix subspace `E_m ≤ F^N` of vectors vanishing at all indices `≥ m`. -/
 def stdPrefixSubspace (F : Type*) [Field F] (N m : ℕ) : Submodule F (Fin N → F) :=
   LinearMap.ker ({ toFun := fun v (i : { i : Fin N // m ≤ i.1 }) ↦ v i.1
                    map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } :
     (Fin N → F) →ₗ[F] ({ i : Fin N // m ≤ i.1 } → F))
+
 /-- Membership in `stdPrefixSubspace F N m` holds iff `v i = 0` for all `m ≤ i`. -/
 @[scoped simp] theorem mem_stdPrefixSubspace_iff {F : Type*} [Field F] {N m : ℕ} (v : Fin N → F) :
     v ∈ stdPrefixSubspace F N m ↔ ∀ i : Fin N, m ≤ i.1 → v i = 0 := by
   rw [stdPrefixSubspace, LinearMap.mem_ker]
   exact ⟨fun h i hi ↦ congrFun h ⟨i, hi⟩, fun h ↦ funext (fun ⟨i, hi⟩ ↦ h i hi)⟩
+
 /-- Exact dimension `finrank F (stdPrefixSubspace F N m) = m` (`m ≤ N`) and properness. -/
 theorem finrank_and_proper_stdPrefixSubspace {F : Type*} [Field F] {N m : ℕ}
     [FiniteDimensional F (Fin N → F)] (hm : m ≤ N) :
@@ -534,10 +587,12 @@ theorem finrank_and_proper_stdPrefixSubspace {F : Type*} [Field F] {N m : ℕ}
   refine ⟨hfr, fun h1 hmN ↦ isProperSubspace_of_finrank_bounds ?_ ?_⟩
   · rwa [hfr]
   · rwa [hfr, Module.finrank_fin_fun]
+
 /-- Subspace `W_m(g, σ)` spanned by the first `m` `σ`-permuted columns of `g`. -/
 def framePermSubspace {F : Type*} [Field F] {N : ℕ}
     (g : Matrix (Fin N) (Fin N) F) (σ : Equiv.Perm (Fin N)) (m : ℕ) : Submodule F (Fin N → F) :=
   Submodule.map (Matrix.mulVecLin (g.submatrix (fun x ↦ x) σ)) (stdPrefixSubspace F N m)
+
 /-- Column-scaling invariance of `framePermSubspace` under right diagonal multiplication. -/
 theorem framePermSubspace_mul_diagonal {F : Type*} [Field F] {N : ℕ}
     (g : Matrix (Fin N) (Fin N) F) (u : Fin N → Fˣ) (σ : Equiv.Perm (Fin N)) (m : ℕ) :
@@ -566,6 +621,7 @@ theorem framePermSubspace_mul_diagonal {F : Type*} [Field F] {N : ℕ}
           Units.mul_inv, one_mul]
   rw [framePermSubspace, hsub, Matrix.mulVecLin_mul, Submodule.map_comp, hmap]
   rfl
+
 private theorem frame_linearEquiv_apply {F : Type*} [Field F] {N : ℕ}
     (g : GL (Fin N) F) (σ : Equiv.Perm (Fin N)) (x : Fin N → F) :
     Matrix.mulVecLin ((g : Matrix (Fin N) (Fin N) F).submatrix (fun r ↦ r) σ) x =
@@ -574,6 +630,7 @@ private theorem frame_linearEquiv_apply {F : Type*} [Field F] {N : ℕ}
   change ∑ j : Fin N, (g : Matrix (Fin N) (Fin N) F) i (σ j) * x j =
     ∑ j : Fin N, (g : Matrix (Fin N) (Fin N) F) i j * x (σ.symm j)
   exact Fintype.sum_equiv σ _ _ (fun j ↦ by simp only [Equiv.symm_apply_apply])
+
 /-- Every `g ∈ GL_N(F)` and `σ ∈ S_N` defines a valid top-degree Tits flag when `d + 2 = N`. -/
 theorem isTitsSimplex_apartmentFlag {F : Type*} [Field F] {N d : ℕ}
     (g : GL (Fin N) F) (hd : d + 2 = N) (σ : Equiv.Perm (Fin N)) :
@@ -615,14 +672,17 @@ theorem isTitsSimplex_apartmentFlag {F : Type*} [Field F] {N d : ℕ}
       rw [heq] at hf₁
       have hij_lt : i.1 < j.1 := hij
       omega
+
 /-- Top-dimensional chamber `C(g, σ) : TitsSimplex F N d` (`d + 2 = N`). -/
 def apartmentChamber {F : Type*} [Field F] {N d : ℕ}
     (g : GL (Fin N) F) (hd : d + 2 = N) (σ : Equiv.Perm (Fin N)) : TitsSimplex F N d :=
   ⟨fun i ↦ framePermSubspace (g : Matrix (Fin N) (Fin N) F) σ (i.1 + 1),
     isTitsSimplex_apartmentFlag g hd σ⟩
+
 /-- Chamber associated to an `ApartmentChart` at top degree `d + 2 = N`. -/
 def chartChamber {F : Type*} [Field F] {N d : ℕ} (A : ApartmentChart F N) (hd : d + 2 = N) :
     TitsSimplex F N d := apartmentChamber A.frame hd A.weylPerm
+
 private theorem mem_framePermSubspace_col_iff {F : Type*} [Field F] {N : ℕ}
     (g : GL (Fin N) F) (σ : Equiv.Perm (Fin N)) (m : ℕ) (r : Fin N) :
     (fun i ↦ (g : Matrix (Fin N) (Fin N) F) i (σ r)) ∈
@@ -653,6 +713,7 @@ private theorem mem_framePermSubspace_col_iff {F : Type*} [Field F] {N : ℕ}
       have hv : i.1 = r.1 := congrArg Fin.val h
       omega
     simp only [er, hne, ↓reduceIte]
+
 private theorem perm_eq_one_of_prefix_bound {N d : ℕ} (hd : d + 2 = N) (τ : Equiv.Perm (Fin N))
     (hb : ∀ j : Fin N, j.1 < d + 1 → (τ j).1 ≤ j.1) : τ = 1 := by
   have hfix : ∀ (m : ℕ) (hm : m < N), τ ⟨m, hm⟩ = ⟨m, hm⟩ := by
@@ -674,6 +735,7 @@ private theorem perm_eq_one_of_prefix_bound {N d : ℕ} (hd : d + 2 = N) (τ : E
           omega
         · omega
   exact Equiv.ext (fun ⟨m, hm⟩ ↦ hfix m hm)
+
 /-- Distinct Weyl permutations `σ₁ ≠ σ₂` yield distinct chambers `C(g, σ₁) ≠ C(g, σ₂)`. -/
 theorem apartmentChamber_injective {F : Type*} [Field F] {N d : ℕ}
     (g : GL (Fin N) F) (hd : d + 2 = N) : Function.Injective (apartmentChamber g hd) := by
@@ -692,10 +754,12 @@ theorem apartmentChamber_injective {F : Type*} [Field F] {N d : ℕ}
   rw [hcol_rw, mem_framePermSubspace_col_iff] at hmem₂
   have hlt_j : ((σ₁⁻¹ * σ₂) j).1 < j.1 + 1 := hmem₂
   omega
+
 /-- Fundamental modular apartment cycle `[A_g] = ∑_{σ ∈ S_N} sgn(σ) [C(g, σ)]`. -/
 noncomputable def apartmentCycle {F : Type*} [Field F] {N d : ℕ}
     (g : GL (Fin N) F) (hd : d + 2 = N) : TitsSimplex F N d →₀ ℤ :=
   ∑ σ : Equiv.Perm (Fin N), (Equiv.Perm.sign σ : ℤ) • Finsupp.single (apartmentChamber g hd σ) 1
+
 /-- Evaluation of `apartmentCycle g hd` on `C(g, τ)` equals `sgn(τ)`. -/
 theorem apartmentCycle_apply_chamber {F : Type*} [Field F] {N d : ℕ}
     (g : GL (Fin N) F) (hd : d + 2 = N) (τ : Equiv.Perm (Fin N)) :
@@ -712,6 +776,7 @@ theorem apartmentCycle_apply_chamber {F : Type*} [Field F] {N d : ℕ}
       Finsupp.single_eq_of_ne hne, smul_eq_mul, mul_zero]
   · intro hnt
     exact False.elim (hnt (Finset.mem_univ τ))
+
 private theorem face_apartmentChamber_swap_eq {F : Type*} [Field F] {N k : ℕ}
     (g : GL (Fin N) F) (hd : (k + 1) + 2 = N) (i : Fin (k + 2)) (σ : Equiv.Perm (Fin N)) :
     faceTitsSimplex i (apartmentChamber g hd σ) = faceTitsSimplex i
@@ -756,6 +821,7 @@ private theorem face_apartmentChamber_swap_eq {F : Type*} [Field F] {N k : ℕ}
   refine le_antisymm (hle σ) ?_
   have hinv := hle (σ * Equiv.swap i₀ i₁)
   rwa [mul_assoc, Equiv.swap_mul_self, mul_one] at hinv
+
 private theorem sum_sign_fin_two : ∑ σ : Equiv.Perm (Fin 2), (Equiv.Perm.sign σ : ℤ) = 0 := by
   let S : ℤ := ∑ σ : Equiv.Perm (Fin 2), (Equiv.Perm.sign σ : ℤ)
   have hneg : S = -S := by
@@ -766,6 +832,7 @@ private theorem sum_sign_fin_two : ∑ σ : Equiv.Perm (Fin 2), (Equiv.Perm.sign
     rw [Equiv.coe_mulRight, map_mul, Equiv.Perm.sign_swap (by simp : (0 : Fin 2) ≠ 1),
       Units.val_mul, Units.val_neg, Units.val_one, mul_neg, mul_one]
   omega
+
 /-- **Apartment Cocycle Exactness and Non-Vanishing Theorem**: `[A_g]` is a nonzero reduced
 `d`-cycle in `steinbergCycles F N d` (Solomon 1969, Borel-Serre 1973, Section 8.5). -/
 theorem apartmentCycle_mem_and_ne_zero {F : Type*} [Field F] {N d : ℕ}
@@ -817,9 +884,11 @@ theorem apartmentCycle_mem_and_ne_zero {F : Type*} [Field F] {N d : ℕ}
       rw [Finsupp.coe_neg, Pi.neg_apply] at hτ
       rw [Finsupp.coe_zero, Pi.zero_apply]
       omega
+
 /-- Top-degree apartment class `[A_g] ∈ steinbergMod F N hN` for `2 ≤ N`. -/
 noncomputable def topApartmentCycle {F : Type*} [Field F] {N : ℕ}
     (g : GL (Fin N) F) (hN : 2 ≤ N) : TitsSimplex F N (N - 2) →₀ ℤ := apartmentCycle g (by omega)
+
 /-- `topApartmentCycle g hN` lies in `steinbergMod F N hN` and is nonzero for `g ∈ GL_N(F)`. -/
 theorem topApartmentCycle_mem_steinbergMod {F : Type*} [Field F] {N : ℕ}
     (g : GL (Fin N) F) (hN : 2 ≤ N) :
@@ -828,6 +897,7 @@ theorem topApartmentCycle_mem_steinbergMod {F : Type*} [Field F] {N : ℕ}
   | 0, hN => exact False.elim (by omega)
   | 1, hN => exact False.elim (by omega)
   | _ + 2, _ => exact apartmentCycle_mem_and_ne_zero g rfl
+
 /-- Right Weyl column permutation matrix `P(w) ∈ GL_N(R)` for `w ∈ S_N`. -/
 noncomputable def permGL (R : Type*) [CommRing R] {N : ℕ} (w : Equiv.Perm (Fin N)) :
     GL (Fin N) R :=
@@ -838,6 +908,7 @@ noncomputable def permGL (R : Type*) [CommRing R] {N : ℕ} (w : Equiv.Perm (Fin
       exact isUnit_one
     · rw [hs, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one]
       exact isUnit_one.neg)
+
 /-- Alternating Weyl sign law `[A_{g P(w)}] = sgn(w) • [A_g]`. -/
 theorem apartmentCycle_mul_permGL {F : Type*} [Field F] {N d : ℕ}
     (g : GL (Fin N) F) (w : Equiv.Perm (Fin N)) (hd : d + 2 = N) :
@@ -864,10 +935,12 @@ theorem apartmentCycle_mul_permGL {F : Type*} [Field F] {N d : ℕ}
     · rw [hw, Units.val_one, mul_one]
     · rw [hw, Units.val_neg, Units.val_one, neg_mul_neg, mul_one]
   rw [← mul_assoc, hsq, one_mul]
+
 /-- Unit lower-triangular matrix `u(c) ∈ M_N(R)` parametrized by strictly lower entries. -/
 def unitLowerMatrix {R : Type*} [CommRing R] {N : ℕ}
     (c : { p : Fin N × Fin N // p.2 < p.1 } → R) : Matrix (Fin N) (Fin N) R :=
   Matrix.of fun i j ↦ if h : j < i then c ⟨(i, j), h⟩ else if i = j then 1 else 0
+
 /-- Every `unitLowerMatrix c` has determinant `1`. -/
 theorem det_unitLowerMatrix {R : Type*} [CommRing R] {N : ℕ}
     (c : { p : Fin N × Fin N // p.2 < p.1 } → R) : (unitLowerMatrix c).det = 1 := by
@@ -892,10 +965,12 @@ theorem det_unitLowerMatrix {R : Type*} [CommRing R] {N : ℕ}
     rw [hprod0, mul_zero]
   · intro hn1
     exact False.elim (hn1 (Finset.mem_univ 1))
+
 /-- Invertible unit lower-triangular element `unitLowerGL c ∈ GL_N(R)` (`det = 1`). -/
 noncomputable def unitLowerGL {R : Type*} [CommRing R] {N : ℕ}
     (c : { p : Fin N × Fin N // p.2 < p.1 } → R) : GL (Fin N) R :=
   Matrix.GeneralLinearGroup.mk'' (unitLowerMatrix c) (det_unitLowerMatrix c ▸ isUnit_one)
+
 private theorem unitLowerGL_inv_mul_still_unitLower {F : Type*} [Field F] {N : ℕ}
     (c₁ c₂ : { p : Fin N × Fin N // p.2 < p.1 } → F) :
     (∀ i : Fin N, (((unitLowerGL c₂)⁻¹ * unitLowerGL c₁ : GL (Fin N) F) :
@@ -947,6 +1022,7 @@ private theorem unitLowerGL_inv_mul_still_unitLower {F : Type*} [Field F] {N : �
           simp only [unitLowerMatrix, Matrix.of_apply, lt_irrefl, ↓reduceDIte, ↓reduceIte]
         rwa [htail0, add_zero, hrhs1] at hentry
   exact ⟨fun i ↦ (hrow i.1 i.2 i).2 rfl, fun i j hij ↦ (hrow i.1 i.2 j).1 hij⟩
+
 /-- **Bruhat-Solomon Unipotent Opposition Theorem**:
 `C(u(c₁), σ) = C(u(c₂), 1)` iff `σ = 1` and `c₁ = c₂`. -/
 theorem apartmentChamber_unitLowerGL_eq_one_iff {F : Type*} [Field F] {N d : ℕ}
@@ -1015,6 +1091,7 @@ theorem apartmentChamber_unitLowerGL_eq_one_iff {F : Type*} [Field F] {N d : ℕ
     (congrArg (fun g : GL (Fin N) F ↦ (g : Matrix (Fin N) (Fin N) F)) heq_gl) i) j
   simpa only [unitLowerGL, Matrix.GeneralLinearGroup.val_mk'', unitLowerMatrix,
     Matrix.of_apply, hij, ↓reduceDIte] using hm
+
 /-- **Kronecker Opposition Pairing and `ℤ`-Linear Independence of Unipotent Apartment Classes**. -/
 theorem unipotent_apartmentCycle_kronecker_and_linearIndependent {F : Type*} [Field F] {N d : ℕ}
     (hd : d + 2 = N) :
@@ -1049,20 +1126,24 @@ theorem unipotent_apartmentCycle_kronecker_and_linearIndependent {F : Type*} [Fi
       smul_eq_mul, mul_zero]
   · intro hnc₀
     exact False.elim (hnc₀ hc₀)
+
 /-- `K`-valued modular unipotent apartment vector in `TitsSimplex F N d → K`. -/
 noncomputable def unipotentApartmentVec (K : Type*) [Field K] {F : Type*} [Field F] {N d : ℕ}
     (hd : d + 2 = N) (c : { p : Fin N × Fin N // p.2 < p.1 } → F) : TitsSimplex F N d → K :=
   fun s ↦ (apartmentCycle (unitLowerGL c) hd s : K)
+
 /-- Kronecker evaluation of `unipotentApartmentVec K hd` on base chambers. -/
 theorem unipotentApartmentVec_apply_base (K : Type*) [Field K] {F : Type*} [Field F] {N d : ℕ}
     (hd : d + 2 = N) (c : { p : Fin N × Fin N // p.2 < p.1 } → F) :
     unipotentApartmentVec K hd c (apartmentChamber (unitLowerGL c) hd 1) = 1 := by
   simp only [unipotentApartmentVec,
     (unipotent_apartmentCycle_kronecker_and_linearIndependent hd).1 c, Int.cast_one]
+
 /-- Solomon apartment subspace `St_N^Sol(F, K)` spanned over `K` by unipotent apartment classes. -/
 noncomputable def solomonSubspace (K : Type*) [Field K] (F : Type*) [Field F]
     (N d : ℕ) (hd : d + 2 = N) : Submodule K (TitsSimplex F N d → K) :=
   Submodule.span K (Set.range (unipotentApartmentVec K (F := F) hd))
+
 private theorem card_strictly_lower_indices (N : ℕ) :
     Fintype.card { p : Fin N × Fin N // p.2 < p.1 } = Nat.choose N 2 := by
   induction N with
@@ -1100,6 +1181,7 @@ private theorem card_strictly_lower_indices (N : ℕ) :
             | inr j => simp only [Fin.val_last, lt_irrefl, ↓reduceDIte, Fin.val_castSucc] }
       rw [Fintype.card_congr e, Fintype.card_sum, ih, Fintype.card_fin, Nat.choose_succ_succ,
         Nat.choose_one_right, add_comm]
+
 /-- **Solomon's Finite-Field Steinberg Dimension Theorem**: `finrank = q ^ (N * (N - 1) / 2)`. -/
 theorem solomonSubspace_finrank_eq_pow_choose (K : Type*) [Field K]
     (F : Type*) [Field F] [Fintype F] {N d q : ℕ} (hN : 2 ≤ N) (hd : d + 2 = N)
@@ -1127,34 +1209,41 @@ theorem solomonSubspace_finrank_eq_pow_choose (K : Type*) [Field K]
     rw [solomonSubspace, finrank_span_eq_card hinj_K, Fintype.card_pi, Finset.prod_const,
       Finset.card_univ, card_strictly_lower_indices, hq_eq]
   exact ⟨hFD, hN, hq, hdim.trans (congrArg (fun m ↦ q ^ m) (Nat.choose_two_right N))⟩
+
 /-! ### 5. Borel-Serre Theorem 11.4 Virtual Duality Dimension Balance -/
+
 /-- Real symmetric manifold dimension `r₁ (N(N+1)/2 - 1) + r₂ (N² - 1)` guarded by `2 ≤ N`. -/
 def borelSerreSymDim : (N : ℕ) → 2 ≤ N → (r1 r2 : ℕ) → ℕ
   | 0, hN, _, _ => False.elim (by omega)
   | 1, hN, _, _ => False.elim (by omega)
   | d + 2, _, r1, r2 =>
       r1 * ((∑ k ∈ Finset.range (d + 2), k) + (d + 1)) + r2 * ((d + 1) * (d + 3))
+
 /-- Rational split rank `rk_F(SL_N) = N - 1` of `T_N(F)` guarded by `2 ≤ N`. -/
 def titsRationalRank : (N : ℕ) → 2 ≤ N → ℕ
   | 0, hN => False.elim (by omega)
   | 1, hN => False.elim (by omega)
   | d + 2, _ => d + 1
+
 /-- Top simplicial / Steinberg homology degree `d_top = N - 2` of `T_N(F)` guarded by `2 ≤ N`. -/
 def steinbergTopDegree : (N : ℕ) → 2 ≤ N → ℕ
   | 0, hN => False.elim (by omega)
   | 1, hN => False.elim (by omega)
   | d + 2, _ => d
+
 /-- Borel-Serre virtual cohomological dimension `dim X - rk_F(SL_N)` (`2 ≤ N`). -/
 def borelSerreVcd : (N : ℕ) → 2 ≤ N → (r1 r2 : ℕ) → ℕ
   | 0, hN, _, _ => False.elim (by omega)
   | 1, hN, _, _ => False.elim (by omega)
   | d + 2, _, r1, r2 =>
       r1 * ((∑ k ∈ Finset.range (d + 2), k) + (d + 1)) + r2 * ((d + 1) * (d + 3)) - (d + 1)
+
 private theorem sum_range_eq_choose_two : (n : ℕ) → ∑ k ∈ Finset.range n, k = Nat.choose n 2
   | 0 => rfl
   | m + 1 => by
       rw [Finset.sum_range_succ, sum_range_eq_choose_two m, Nat.choose_succ_succ,
         Nat.choose_one_right, add_comm]
+
 /-- **Borel-Serre Theorem 11.4 Corner Compactification and Rational `N(N-1)/2` Balance**. -/
 theorem borelSerre_virtual_duality_balance {N r1 r2 : ℕ} (hN : 2 ≤ N)
     (hsig : 1 ≤ r1 + r2) (hEven : Even (N * (N - 1))) :
@@ -1180,38 +1269,48 @@ theorem borelSerre_virtual_duality_balance {N r1 r2 : ℕ} (hN : 2 ≤ N)
         rw [sum_range_eq_choose_two]
         omega
       exact ⟨hge, by omega, hEven_out, hrat.trans (Nat.choose_two_right (d + 2))⟩
+
 /-! ### 6. Non-Scalar Ground Realizations (`N = 2, 3`, `q = 3, 5`) and Sharpness Counterexamples -/
+
 /-- Non-scalar parabolic shear matrix `T = ![![1, 1], ![0, 1]] ∈ GL_2(ℚ)`. -/
 noncomputable def shearGLTwoRat : GL (Fin 2) ℚ := Matrix.GeneralLinearGroup.mk''
   (Matrix.of ![![(1 : ℚ), 1], ![0, 1]]) (by
     rw [Matrix.det_fin_two_of]
     norm_num)
+
 /-- Non-scalar elliptic rotation matrix `S = ![![0, -1], ![1, 0]] ∈ GL_2(ℚ)`. -/
 noncomputable def rotationGLTwoRat : GL (Fin 2) ℚ := Matrix.GeneralLinearGroup.mk''
   (Matrix.of ![![(0 : ℚ), -1], ![1, 0]]) (by
     rw [Matrix.det_fin_two_of]
     norm_num)
+
 /-- Non-scalar unipotent matrix `U_3 = ![![1, 1, 0], ![0, 1, 1], ![0, 0, 1]] ∈ GL_3(ℚ)`. -/
 noncomputable def unipotentGLThreeRat : GL (Fin 3) ℚ := Matrix.GeneralLinearGroup.mk''
   (Matrix.of ![![(1 : ℚ), 1, 0], ![0, 1, 1], ![0, 0, 1]]) (by
     rw [Matrix.det_fin_three]
     norm_num [Matrix.of_apply])
+
 /-- Non-scalar unimodular matrix `W_3 = ![![0, 0, 1], ![1, 0, 1], ![0, 1, 0]] ∈ GL_3(ℚ)`. -/
 noncomputable def cyclicGLThreeRat : GL (Fin 3) ℚ := Matrix.GeneralLinearGroup.mk''
   (Matrix.of ![![(0 : ℚ), 0, 1], ![1, 0, 1], ![0, 1, 0]]) (by
     rw [Matrix.det_fin_three]
     norm_num [Matrix.of_apply])
+
 /-- First closed ground `ApartmentChart ℚ 2` over `shearGLTwoRat` with `swap 0 1`. -/
 noncomputable def groundShearChartTwo : ApartmentChart ℚ 2 := ⟨shearGLTwoRat, Equiv.swap 0 1, 2⟩
+
 /-- Second closed ground `ApartmentChart ℚ 2` over `rotationGLTwoRat` with `swap 0 1`. -/
 noncomputable def groundRotationChartTwo : ApartmentChart ℚ 2 :=
   ⟨rotationGLTwoRat, Equiv.swap 0 1, -5⟩
+
 /-- First closed rank-three `ApartmentChart ℚ 3` over `unipotentGLThreeRat` with 3-cycle. -/
 noncomputable def groundUnipotentChartThree : ApartmentChart ℚ 3 :=
   ⟨unipotentGLThreeRat, Equiv.swap 0 1 * Equiv.swap 1 2, 3⟩
+
 /-- Second closed rank-three `ApartmentChart ℚ 3` over `cyclicGLThreeRat` with `swap 0 2`. -/
 noncomputable def groundCyclicChartThree : ApartmentChart ℚ 3 :=
   ⟨cyclicGLThreeRat, Equiv.swap 0 2, -4⟩
+
 /-- Ground verification at `N = 2` of `shearGLTwoRat`, `rotationGLTwoRat`, and `ℚ²` charts. -/
 theorem groundApartmentChartsTwo_verified :
     shearGLTwoRat ≠ rotationGLTwoRat ∧ IsTwistedApartmentChart groundShearChartTwo ∧
@@ -1232,6 +1331,7 @@ theorem groundApartmentChartsTwo_verified :
   refine ⟨hgl_ne, h1, h2, fun heq ↦ ?_⟩
   have hm := congrArg ApartmentChart.orientationWeight heq
   norm_num [groundShearChartTwo, groundRotationChartTwo] at hm
+
 /-- Ground signed-weight, modular-symbol transport, and rank-three Steinberg cycle verification. -/
 theorem groundChartSignedWeight_and_transport :
     unipotentGLThreeRat ≠ cyclicGLThreeRat ∧ chartSignedWeight groundShearChartTwo = -2 ∧
@@ -1252,6 +1352,7 @@ theorem groundChartSignedWeight_and_transport :
       (modularSymbolTwo_cocycle_laws (originCuspTwo ℚ) (infinityCuspTwo ℚ) (infinityCuspTwo ℚ)).1
   exact ⟨hgl3_ne, hw, hmod,
     (topApartmentCycle_mem_steinbergMod unipotentGLThreeRat (by norm_num)).1⟩
+
 /-- Ground verification at `N = 3` of twisted `ℚ³` charts and chamber plane dimension `2`. -/
 theorem groundApartmentChartsThree_verified :
     FiniteDimensional ℚ (Fin 3 → ℚ) ∧ IsTwistedApartmentChart groundUnipotentChartThree ∧
@@ -1269,6 +1370,7 @@ theorem groundApartmentChartsThree_verified :
       norm_num [groundCyclicChartThree, cyclicGLThreeRat, Matrix.GeneralLinearGroup.val_mk'']⟩
   exact ⟨inferInstance, h3, h4, titsSimplex_chamber_finrank_eq (d := 1) (N := 3) rfl
     (chartChamber groundCyclicChartThree rfl) 1⟩
+
 /-- Concrete Solomon dimension check at `q = 3` (`3`, `27`) and Borel-Serre `vcd` at `N = 2`. -/
 theorem solomon_concrete_ranks_prime_three :
     FiniteDimensional ℚ (solomonSubspace ℚ (ZMod 3) 2 0 rfl) ∧
@@ -1281,6 +1383,7 @@ theorem solomon_concrete_ranks_prime_three :
     (by norm_num) (Nat.even_mul_pred_self 3)
   exact ⟨hs23.1, hs23.2.2.2.trans (by norm_num), hs33.2.2.2.trans (by norm_num),
     by norm_num [borelSerreVcd, Finset.sum_range_succ]⟩
+
 /-- Concrete Solomon dimension check at `q = 5` (`5`, `125`) and Borel-Serre `vcd` at `N = 3`. -/
 theorem solomon_concrete_ranks_prime_five :
     FiniteDimensional ℚ (solomonSubspace ℚ (ZMod 5) 3 1 rfl) ∧
@@ -1293,6 +1396,7 @@ theorem solomon_concrete_ranks_prime_five :
     (by norm_num) (Nat.even_mul_pred_self 3)
   exact ⟨hs35.1, hs25.2.2.2.trans (by norm_num), hs35.2.2.2.trans (by norm_num),
     by norm_num [borelSerreVcd, Finset.sum_range_succ]⟩
+
 /-- **Sharpness Counterexample (a) — Rank-One Degeneracy (`N = 1`, `V = K`)**. -/
 theorem sharpness_rank_one_no_proper_subspace (K : Type*) [Field K] :
     (∀ W : Submodule K K, W = ⊥ ∨ W = ⊤) ∧ ¬ ∃ W : Submodule K K, IsProperSubspace W := by
@@ -1308,8 +1412,10 @@ theorem sharpness_rank_one_no_proper_subspace (K : Type*) [Field K] :
   rcases hall W with rfl | rfl
   · exact hbot rfl
   · exact htop rfl
+
 /-- Singular rank-one `2 × 2` rational matrix `![![1, 1], ![1, 1]]` of determinant `0`. -/
 def singularOnesMatrixTwo : Matrix (Fin 2) (Fin 2) ℚ := Matrix.of ![![(1 : ℚ), 1], ![1, 1]]
+
 /-- **Sharpness Counterexample (b) — Singular Frame Collapses Apartment Distinctness**. -/
 theorem sharpness_singular_frame_apartment_collapse :
     singularOnesMatrixTwo.det = 0 ∧
@@ -1338,9 +1444,11 @@ theorem sharpness_singular_frame_apartment_collapse :
   refine ⟨hdet, (hline (Equiv.swap 0 1)).symm, ?_⟩
   simp_rw [hline]
   rw [← Finset.sum_smul, sum_sign_fin_two, zero_smul]
+
 /-- Base `0`-simplex `[E_1] : TitsSimplex ℚ 3 0` spanned by the first coordinate line of `ℚ³`. -/
 def baseLineSimplexRatThree : TitsSimplex ℚ 3 0 := mkZeroTitsSimplex (stdPrefixSubspace ℚ 3 1)
     ((finrank_and_proper_stdPrefixSubspace (by norm_num)).2 (by norm_num) (by norm_num))
+
 /-- **Sharpness Counterexample (c) — Unreduced vs Reduced Degree-Zero Augmentation Defect**. -/
 theorem sharpness_unreduced_h0_rank_one_defect :
     LinearMap.range (titsBoundary ℚ 3 0) = steinbergCycles ℚ 3 0 ∧

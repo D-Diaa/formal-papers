@@ -241,24 +241,31 @@ theorem jumpIntegralOn_split {Ω : Type*} {τ : ℕ → Ω → ℝ} (H : ℝ →
 private def dyadicPt (t T : ℝ) (m k : ℕ) : ℝ := t + (k : ℝ) * (T - t) / (2 ^ m : ℝ)
 
 private lemma dyadicPt_self (t : ℝ) (m k : ℕ) : dyadicPt t t m k = t := by simp [dyadicPt]
+
 private lemma dyadicPt_zero (t T : ℝ) (m : ℕ) : dyadicPt t T m 0 = t := by simp [dyadicPt]
+
 private lemma dyadicPt_pow (t T : ℝ) (m : ℕ) : dyadicPt t T m (2 ^ m) = T := by
   dsimp [dyadicPt]
   rw [Nat.cast_pow, Nat.cast_ofNat, mul_div_cancel_left₀ _ (by positivity), add_sub_cancel]
+
 private lemma dyadicPt_mono {t T : ℝ} (htT : t ≤ T) (m : ℕ) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     dyadicPt t T m k₁ ≤ dyadicPt t T m k₂ := by
   dsimp [dyadicPt]; have hsub : (0 : ℝ) ≤ T - t := sub_nonneg.mpr htT; gcongr
+
 private lemma dyadicPt_mem_Icc {t T : ℝ} (htT : t ≤ T) (m : ℕ) {k : ℕ} (hk : k ≤ 2 ^ m) :
     dyadicPt t T m k ∈ Set.Icc t T :=
   ⟨le_trans (dyadicPt_zero t T m).symm.le (dyadicPt_mono htT m (Nat.zero_le k)),
     (dyadicPt_mono htT m hk).trans (dyadicPt_pow t T m).le⟩
+
 private lemma dyadicPt_sub_dyadicPt (t T : ℝ) (m k : ℕ) :
     dyadicPt t T m (k + 1) - dyadicPt t T m k = (T - t) / (2 ^ m : ℝ) := by
   dsimp [dyadicPt]; push_cast; ring
+
 private lemma Ioc_dyadicPt_subset_Ioc {t T : ℝ} (htT : t ≤ T) (m : ℕ) {k : ℕ} (hk : k < 2 ^ m) :
     Set.Ioc (dyadicPt t T m k) (dyadicPt t T m (k + 1)) ⊆ Set.Ioc t T :=
   Set.Ioc_subset_Ioc (dyadicPt_mem_Icc htT m hk.le).1
     (dyadicPt_mem_Icc htT m (Nat.succ_le_of_lt hk)).2
+
 private def dyadicIdx (t T : ℝ) (m : ℕ) (u : ℝ) : ℕ :=
   Nat.ceil ((u - t) / (T - t) * (2 ^ m : ℝ)) - 1
 

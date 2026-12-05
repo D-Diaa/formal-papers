@@ -83,50 +83,65 @@ $r_d = e^{-\pi\cos^2 d / \sin d}$. -/
 
 theorem deReal_def (a b x : ℝ) :
     deReal a b x = (b - a) / 2 * Real.tanh (Real.pi / 2 * Real.sinh x) + (b + a) / 2 := rfl
+
 theorem deTransform_def (a b : ℝ) (ζ : ℂ) : deTransform a b ζ = ((b - a : ℝ) : ℂ) / 2 *
     Complex.tanh (((Real.pi / 2 : ℝ) : ℂ) * Complex.sinh ζ) + ((b + a : ℝ) : ℂ) / 2 := rfl
+
 theorem deInv_def (a b t : ℝ) :
     deInv a b t = Real.arsinh (Real.log ((t - a) / (b - t)) / Real.pi) := rfl
+
 theorem deDeriv_def (a b x : ℝ) : deDeriv a b x =
     Real.pi * (b - a) * Real.cosh x / (4 * Real.cosh (Real.pi / 2 * Real.sinh x) ^ 2) := rfl
+
 theorem deComplexDeriv_def (a b : ℝ) (ζ : ℂ) : deComplexDeriv a b ζ =
     ((Real.pi * (b - a) : ℝ) : ℂ) * Complex.cosh ζ /
       (4 * Complex.cosh (((Real.pi / 2 : ℝ) : ℂ) * Complex.sinh ζ) ^ 2) := rfl
+
 theorem deDomain_def (a b d : ℝ) : deDomain a b d = deTransform a b '' Quadrature.openStrip d := rfl
+
 theorem dePuncturedRadius_def (a b d : ℝ) : dePuncturedRadius a b d =
     (let r := Real.exp (-Real.pi * Real.cos d ^ 2 / Real.sin d); r / (1 + r) * (b - a)) := rfl
+
 @[simp, grind =] theorem deTransform_ofReal (a b x : ℝ) : deTransform a b x = deReal a b x := by
   simp [deTransform, deReal, Complex.ofReal_sinh, Complex.ofReal_tanh]
+
 @[simp, grind =] theorem deComplexDeriv_ofReal (a b x : ℝ) :
     deComplexDeriv a b x = deDeriv a b x := by
   simp [deComplexDeriv, deDeriv, Complex.ofReal_sinh, Complex.ofReal_cosh]
+
 /-- Composition identity $\psi^{\mathrm{DE}}(x) = \psi^{\mathrm{SE}}(\pi\sinh x)$. -/
 theorem deReal_eq_seReal (a b x : ℝ) : deReal a b x = seReal a b (Real.pi * Real.sinh x) := by
   rw [deReal_def, seReal_def, show Real.pi * Real.sinh x / 2 = Real.pi / 2 * Real.sinh x by ring]
+
 /-- Composition identity $\psi^{\mathrm{DE}}(\zeta) = \psi^{\mathrm{SE}}(\pi\sinh\zeta)$. -/
 theorem deTransform_eq_seTransform (a b : ℝ) (ζ : ℂ) :
     deTransform a b ζ = seTransform a b ((Real.pi : ℂ) * Complex.sinh ζ) := by
   rw [deTransform_def, seTransform_def]; congr 3; push_cast; ring
+
 /-- Composition identity
 $(\psi^{\mathrm{DE}})^{-1}(t) = \mathrm{arsinh}((\psi^{\mathrm{SE}})^{-1}(t)/\pi)$. -/
 theorem deInv_eq_arsinh_seInv (a b t : ℝ) :
     deInv a b t = Real.arsinh (seInv a b t / Real.pi) := by rw [deInv_def, seInv_def]
+
 /-- Real chain-rule identity
 $(\psi^{\mathrm{DE}})'(x) = \pi\cosh x \cdot (\psi^{\mathrm{SE}})'(\pi\sinh x)$. -/
 theorem deDeriv_eq_seDeriv (a b x : ℝ) :
     deDeriv a b x = Real.pi * Real.cosh x * seDeriv a b (Real.pi * Real.sinh x) := by
   rw [deDeriv_def, seDeriv_def, show Real.pi * Real.sinh x / 2 = Real.pi / 2 * Real.sinh x by ring]
   ring
+
 /-- Complex chain-rule identity
 $(\psi^{\mathrm{DE}})'(\zeta) = \pi\cosh\zeta \cdot (\psi^{\mathrm{SE}})'(\pi\sinh\zeta)$. -/
 theorem deComplexDeriv_eq_seComplexDeriv (a b : ℝ) (ζ : ℂ) : deComplexDeriv a b ζ =
     (Real.pi : ℂ) * Complex.cosh ζ * seComplexDeriv a b ((Real.pi : ℂ) * Complex.sinh ζ) := by
   rw [deComplexDeriv_def, seComplexDeriv_def, show ((Real.pi : ℂ) * Complex.sinh ζ) / 2 =
     ((Real.pi / 2 : ℝ) : ℂ) * Complex.sinh ζ by push_cast; ring]; push_cast; ring
+
 /-- Left affine weight $\omega_a(\psi^{\mathrm{DE}}(x)) = (1 + e^{\pi\sinh x})^{-1}$. -/
 theorem endptWeightLeft_deReal {a b : ℝ} (hab : a < b) (x : ℝ) :
     endptWeightLeft a b (deReal a b x) = (1 + Real.exp (Real.pi * Real.sinh x))⁻¹ := by
   rw [deReal_eq_seReal, endptWeightLeft_seReal hab]
+
 /-- Right affine weight $\omega_b(\psi^{\mathrm{DE}}(x)) = e^{\pi\sinh x}/(1 + e^{\pi\sinh x})$. -/
 theorem endptWeightRight_deReal {a b : ℝ} (hab : a < b) (x : ℝ) : endptWeightRight a b
     (deReal a b x) = Real.exp (Real.pi * Real.sinh x) / (1 + Real.exp (Real.pi * Real.sinh x)) := by
@@ -134,22 +149,26 @@ theorem endptWeightRight_deReal {a b : ℝ} (hab : a < b) (x : ℝ) : endptWeigh
 
 private lemma deReal_reflect (a b x : ℝ) : deReal (-b) (-a) (-x) = -deReal a b x := by
   rw [deReal_def, deReal_def, Real.sinh_neg, mul_neg, Real.tanh_neg]; ring
+
 private lemma deTransform_reflect (a b : ℝ) (ζ : ℂ) :
     deTransform (-b) (-a) (-ζ) = -deTransform a b ζ := by
   rw [deTransform_def, deTransform_def, Complex.sinh_neg, mul_neg, Complex.tanh_neg]
   push_cast; ring
+
 private lemma neg_mem_deDomain_reflect {a b d : ℝ} {z : ℂ} :
     -z ∈ deDomain (-b) (-a) d ↔ z ∈ deDomain a b d :=
   ⟨fun ⟨ζ, hζ, hEq⟩ ↦ ⟨-ζ, by simpa [Quadrature.mem_openStrip_iff] using hζ, by
     have h := deTransform_reflect (-b) (-a) ζ; simp only [neg_neg] at h; rw [h, hEq, neg_neg]⟩,
    fun ⟨ζ, hζ, hEq⟩ ↦ ⟨-ζ, by simpa [Quadrature.mem_openStrip_iff] using hζ,
      hEq ▸ deTransform_reflect a b ζ⟩⟩
+
 private lemma self_le_sinh_of_nonneg {u : ℝ} (hu : 0 ≤ u) : u ≤ Real.sinh u := by
   have hs : ∀ x : ℝ, HasDerivAt (fun t : ℝ ↦ Real.sinh t - t) (Real.cosh x - 1) x := fun x ↦
     (Real.hasDerivAt_sinh x).sub (hasDerivAt_id x)
   simpa using (monotoneOn_of_deriv_nonneg (convex_Ici 0) (by fun_prop)
     (fun x _ ↦ (hs x).differentiableAt.differentiableWithinAt) fun x _ ↦ by
       rw [(hs x).deriv]; linarith [Real.one_le_cosh x]) (le_rfl : (0 : ℝ) ∈ Ici 0) hu hu
+
 private lemma abs_le_abs_sinh (u : ℝ) : |u| ≤ |Real.sinh u| := (le_total 0 u).elim
   (fun h ↦ by simpa [abs_of_nonneg h, abs_of_nonneg (Real.sinh_nonneg_iff.mpr h)] using
     self_le_sinh_of_nonneg h)
@@ -167,59 +186,74 @@ theorem hasDerivAt_deReal (a b x : ℝ) : HasDerivAt (deReal a b) (deDeriv a b x
       (by rw [deDeriv_eq_seDeriv]; ring)
   rwa [show seReal a b ∘ (fun y : ℝ ↦ Real.pi * Real.sinh y) = deReal a b from
     funext fun y ↦ (deReal_eq_seReal a b y).symm] at hc
+
 /-- Continuity of `deReal`. -/
 theorem continuous_deReal (a b : ℝ) : Continuous (deReal a b) :=
   continuous_iff_continuousAt.mpr fun x ↦ (hasDerivAt_deReal a b x).continuousAt
+
 /-- Continuity of `deInv` on $(a, b)$. -/
 theorem continuousOn_deInv (a b : ℝ) : ContinuousOn (deInv a b) (Ioo a b) :=
   (Real.continuous_arsinh.comp_continuousOn ((continuousOn_seInv a b).div_const Real.pi)).congr
     fun t _ ↦ deInv_eq_arsinh_seInv a b t
+
 /-- For $a < b$, `deReal a b` maps $\mathbb{R}$ into $(a, b)$. -/
 theorem deReal_mem_Ioo {a b : ℝ} (hab : a < b) (x : ℝ) : deReal a b x ∈ Ioo a b :=
   (deReal_eq_seReal a b x).symm ▸ seReal_mem_Ioo hab _
+
 /-- Right-inverse identity $\psi^{\mathrm{DE}}((\psi^{\mathrm{DE}})^{-1}(t)) = t$ on $(a, b)$. -/
 theorem deReal_deInv {a b : ℝ} (hab : a < b) {t : ℝ} (ht : t ∈ Ioo a b) :
     deReal a b (deInv a b t) = t := by
   rw [deReal_eq_seReal, deInv_eq_arsinh_seInv, Real.sinh_arsinh,
     mul_div_cancel₀ _ Real.pi_ne_zero, seReal_seInv hab ht]
+
 /-- Left-inverse identity $(\psi^{\mathrm{DE}})^{-1}(\psi^{\mathrm{DE}}(x)) = x$ on $\mathbb{R}$. -/
 theorem deInv_deReal {a b : ℝ} (hab : a < b) (x : ℝ) : deInv a b (deReal a b x) = x := by
   rw [deReal_eq_seReal, deInv_eq_arsinh_seInv, seInv_seReal hab,
     mul_div_cancel_left₀ _ Real.pi_ne_zero, Real.arsinh_sinh]
+
 /-- Strict monotonicity of `deReal a b` for $a < b$. -/
 theorem strictMono_deReal {a b : ℝ} (hab : a < b) : StrictMono (deReal a b) := fun _ _ hx ↦ by
   rw [deReal_eq_seReal, deReal_eq_seReal]
   exact strictMono_seReal hab (mul_lt_mul_of_pos_left (Real.sinh_strictMono hx) Real.pi_pos)
+
 private lemma tendsto_sinh_atTop : Tendsto Real.sinh atTop atTop :=
   Real.sinh_strictMono.monotone.tendsto_atTop_atTop fun M ↦ ⟨Real.arsinh M, (Real.sinh_arsinh M).ge⟩
+
 private lemma tendsto_arsinh_atTop : Tendsto Real.arsinh atTop atTop :=
   Real.arsinh_strictMono.monotone.tendsto_atTop_atTop fun M ↦ ⟨Real.sinh M, (Real.arsinh_sinh M).ge⟩
+
 /-- Left limit $\lim_{x \to -\infty} \psi^{\mathrm{DE}}(x) = a$. -/
 theorem tendsto_deReal_atBot (a b : ℝ) : Tendsto (deReal a b) atBot (𝓝 a) :=
   ((tendsto_seReal_atBot a b).comp (Tendsto.const_mul_atBot Real.pi_pos
     ((tendsto_neg_atTop_atBot.comp (tendsto_sinh_atTop.comp tendsto_neg_atBot_atTop)).congr
       fun _ ↦ by simp [Real.sinh_neg]))).congr fun x ↦ (deReal_eq_seReal a b x).symm
+
 /-- Right limit $\lim_{x \to +\infty} \psi^{\mathrm{DE}}(x) = b$. -/
 theorem tendsto_deReal_atTop (a b : ℝ) : Tendsto (deReal a b) atTop (𝓝 b) :=
   ((tendsto_seReal_atTop a b).comp (Tendsto.const_mul_atTop Real.pi_pos tendsto_sinh_atTop)).congr
     fun x ↦ (deReal_eq_seReal a b x).symm
+
 /-- Right-hand endpoint divergence $\lim_{t \to a^+} (\psi^{\mathrm{DE}})^{-1}(t) = -\infty$. -/
 theorem tendsto_deInv_nhdsGT {a b : ℝ} (hab : a < b) : Tendsto (deInv a b) (𝓝[>] a) atBot :=
   (((tendsto_neg_atTop_atBot.comp (tendsto_arsinh_atTop.comp tendsto_neg_atBot_atTop)).congr
     fun x ↦ by simp [Real.arsinh_neg] : Tendsto Real.arsinh atBot atBot).comp
       ((tendsto_seInv_nhdsGT hab).atBot_div_const Real.pi_pos)).congr
     fun t ↦ (deInv_eq_arsinh_seInv a b t).symm
+
 /-- Left-hand endpoint divergence $\lim_{t \to b^-} (\psi^{\mathrm{DE}})^{-1}(t) = +\infty$. -/
 theorem tendsto_deInv_nhdsLT {a b : ℝ} (hab : a < b) : Tendsto (deInv a b) (𝓝[<] b) atTop :=
   (tendsto_arsinh_atTop.comp ((tendsto_seInv_nhdsLT hab).atTop_div_const Real.pi_pos)).congr
     fun t ↦ (deInv_eq_arsinh_seInv a b t).symm
+
 /-- Strict positivity of `deDeriv a b x` for $a < b$. -/
 theorem deDeriv_pos {a b : ℝ} (hab : a < b) (x : ℝ) : 0 < deDeriv a b x := by
   rw [deDeriv_eq_seDeriv]; exact mul_pos (mul_pos Real.pi_pos (Real.cosh_pos x)) (seDeriv_pos hab _)
+
 /-- Endpoint-product factorization of `deDeriv`. -/
 theorem deDeriv_eq_endpoint_prod {a b : ℝ} (hab : a < b) (x : ℝ) : deDeriv a b x =
     Real.pi * Real.cosh x * (deReal a b x - a) * (b - deReal a b x) / (b - a) := by
   rw [deDeriv_eq_seDeriv, seDeriv_eq_endpoint_prod hab, ← deReal_eq_seReal]; ring
+
 /-- Integrability of `deDeriv a b` on $\mathbb{R}$ for $a < b$. -/
 theorem integrable_deDeriv {a b : ℝ} (hab : a < b) : Integrable (deDeriv a b) := by
   have hp : IntegrableOn (deDeriv a b) (Ioi 0) := integrableOn_Ioi_deriv_of_nonneg'
@@ -231,10 +265,12 @@ theorem integrable_deDeriv {a b : ℝ} (hab : a < b) : Integrable (deDeriv a b) 
     rw [show (fun x : ℝ ↦ -x) ⁻¹' Iio (0 : ℝ) = Ioi 0 by ext x; simp]
     exact hp.congr_fun (fun x _ ↦ by simp [deDeriv, Real.sinh_neg, mul_neg]) measurableSet_Ioi
   rw [← integrableOn_univ, ← Iic_union_Ioi (a := (0 : ℝ))]; exact hn.union hp
+
 /-- Total integral $\int_{-\infty}^{\infty} (\psi^{\mathrm{DE}})'(x)\,\mathrm{d}x = b - a$. -/
 theorem integral_deDeriv {a b : ℝ} (hab : a < b) : ∫ x : ℝ, deDeriv a b x = b - a :=
   integral_of_hasDerivAt_of_tendsto (hasDerivAt_deReal a b) (integrable_deDeriv hab)
     (tendsto_deReal_atBot a b) (tendsto_deReal_atTop a b)
+
 /-- Real-line left-endpoint bound $\psi^{\mathrm{DE}}(x) - a \le (b - a)\min(1, e^{\pi\sinh x})$. -/
 theorem deReal_sub_left_le {a b : ℝ} (hab : a < b) (x : ℝ) :
     deReal a b x - a ≤ (b - a) * min 1 (Real.exp (Real.pi * Real.sinh x)) := by
@@ -243,6 +279,7 @@ theorem deReal_sub_left_le {a b : ℝ} (hab : a < b) (x : ℝ) :
     rw [endptWeightRight_def]; field_simp [hba.ne'],
     endptWeightRight_deReal hab, mul_le_mul_iff_right₀ hba, le_min_iff]
   exact ⟨(div_le_one (by positivity)).mpr (by linarith), div_le_self hexp.le (by linarith)⟩
+
 /-- Real-line right-endpoint bound
 $b - \psi^{\mathrm{DE}}(x) \le (b - a)\min(1, e^{-\pi\sinh x})$. -/
 theorem right_sub_deReal_le {a b : ℝ} (hab : a < b) (x : ℝ) :
@@ -250,17 +287,20 @@ theorem right_sub_deReal_le {a b : ℝ} (hab : a < b) (x : ℝ) :
   have h := deReal_sub_left_le (neg_lt_neg hab) (-x)
   rwa [deReal_reflect, Real.sinh_neg, show Real.pi * -Real.sinh x = -Real.pi * Real.sinh x by ring,
     show -deReal a b x - -b = b - deReal a b x by ring, show -a - -b = b - a by ring] at h
+
 /-- Left half-line decay $\psi^{\mathrm{DE}}(x) - a \le (b - a)e^{-\pi|\sinh x|}$ ($x \le 0$). -/
 theorem deReal_sub_left_le_of_nonpos {a b x : ℝ} (hab : a < b) (hx : x ≤ 0) :
     deReal a b x - a ≤ (b - a) * Real.exp (-Real.pi * |Real.sinh x|) := by
   rw [abs_of_nonpos (by simpa using Real.sinh_le_sinh.mpr hx),
     show -Real.pi * -Real.sinh x = Real.pi * Real.sinh x by ring]
   exact (deReal_sub_left_le hab x).trans (by gcongr; exact min_le_right _ _)
+
 /-- Right half-line decay $b - \psi^{\mathrm{DE}}(x) \le (b - a)e^{-\pi|\sinh x|}$ ($0 \le x$). -/
 theorem right_sub_deReal_le_of_nonneg {a b x : ℝ} (hab : a < b) (hx : 0 ≤ x) :
     b - deReal a b x ≤ (b - a) * Real.exp (-Real.pi * |Real.sinh x|) := by
   rw [abs_of_nonneg (Real.sinh_nonneg_iff.mpr hx)]
   exact (right_sub_deReal_le hab x).trans (by gcongr; exact min_le_right _ _)
+
 /-- Real-line endpoint-product decay
 $(\psi^{\mathrm{DE}}(x) - a)(b - \psi^{\mathrm{DE}}(x)) \le (b - a)^2 e^{-\pi|\sinh x|}$. -/
 theorem deReal_endpt_prod_le {a b : ℝ} (hab : a < b) (x : ℝ) : (deReal a b x - a) *
@@ -273,6 +313,7 @@ theorem deReal_endpt_prod_le {a b : ℝ} (hab : a < b) (x : ℝ) : (deReal a b x
   · exact (mul_le_mul ((deReal_sub_left_le hab x).trans (mul_le_of_le_one_right hba.le
       (min_le_left _ _))) (right_sub_deReal_le_of_nonneg hab hx)
       (sub_nonneg.mpr hmem.2.le) hba.le).trans_eq (by ring)
+
 /-- Real-line derivative decay
 $(\psi^{\mathrm{DE}})'(x) \le \pi(b - a)\cosh x\, e^{-\pi|\sinh x|}$. -/
 theorem deDeriv_le {a b : ℝ} (hab : a < b) (x : ℝ) :
@@ -281,6 +322,7 @@ theorem deDeriv_le {a b : ℝ} (hab : a < b) (x : ℝ) :
   rw [deDeriv_eq_endpoint_prod hab x, mul_assoc (Real.pi * Real.cosh x), mul_div_assoc]
   exact (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (deReal_endpt_prod_le hab x)
     hba.le) (by positivity)).trans_eq (by field_simp [hba.ne'])
+
 private lemma rpow_endpoint_pullback_step {L u v C w α k : ℝ} (hL : 0 ≤ L) (hu : 0 < u)
     (hv : 0 < v) (hC : 0 ≤ C) (hw : 0 < w) (hα : 0 < α) (hk : 0 ≤ k)
     (hprod : u * v ≤ C ^ 2 * w ^ 2 * k) : (L * u ^ (α - 1) * v ^ (α - 1)) * (u * v / w) ≤
@@ -295,6 +337,7 @@ private lemma rpow_endpoint_pullback_step {L u v C w α k : ℝ} (hL : 0 ≤ L) 
           ← Real.rpow_natCast C 2, ← Real.rpow_mul hC, ← Real.rpow_natCast w 2,
           ← Real.rpow_mul hw.le, show ((2 : ℕ) : ℝ) * α = 2 * α by norm_num, Real.rpow_sub hw,
           Real.rpow_one]; ring_nf
+
 /-- Weighted real-line pullback decay under endpoint algebraic singularities. -/
 theorem norm_mul_deDeriv_le_of_endpoint_rpow {a b α L : ℝ} {f : ℝ → ℝ}
     (hab : a < b) (hα : 0 < α) (hL : 0 ≤ L)
@@ -313,6 +356,7 @@ theorem norm_mul_deDeriv_le_of_endpoint_rpow {a b α L : ℝ} {f : ℝ → ℝ}
     div_nonneg (mul_nonneg (sub_nonneg.mpr ht.1.le) (sub_nonneg.mpr ht.2.le)) hba.le
   exact (mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_right (hf t ht) hfrac).trans
     hcore) (by positivity)).trans_eq (by ring)
+
 private lemma antitoneOn_deDeriv_Ici {a b : ℝ} (hab : a < b) :
     AntitoneOn (deDeriv a b) (Ici 0) := by
   let g : ℝ → ℝ := fun x ↦ Real.cosh x / Real.cosh (Real.pi / 2 * Real.sinh x) ^ 2
@@ -370,6 +414,7 @@ private lemma antitoneOn_deDeriv_Ici {a b : ℝ} (hab : a < b) :
     (4 * Real.cosh (Real.pi / 2 * Real.sinh t) ^ 2) = Real.pi * (b - a) / 4 * g t by
       intro t; dsimp [g]; ring] using
     mul_le_mul_of_nonneg_left (hg hx hy hxy) (by have := sub_pos.mpr hab; positivity)
+
 /-- Uniform grid step-sum bound
 $h \sum_{j=-N}^N (\psi^{\mathrm{DE}})'(j h) \le (b - a) + \pi h(b - a)/4$. -/
 theorem deDeriv_step_sum_le {a b : ℝ} (hab : a < b) {h : ℝ} (hh : 0 < h) (N : ℕ) :
@@ -407,6 +452,7 @@ theorem deDeriv_step_sum_le {a b : ℝ} (hab : a < b) {h : ℝ} (hh : 0 < h) (N 
         (Finset.sum_range_sub (fun m : ℕ ↦ deReal a b ((m : ℝ) * h)) N)
   rw [hsplit, show deDeriv a b 0 = Real.pi * (b - a) / 4 by rw [deDeriv_def]; simp]
   linarith [(deReal_mem_Ioo hab ((N : ℝ) * h)).2]
+
 private lemma sum_range_cosh_exp_neg_sinh_le {α h : ℝ} (hα : 0 < α) (hh : 0 < h) (N M : ℕ) :
     ∑ k ∈ Finset.range M, Real.cosh (((k + N + 1 : ℕ) : ℝ) * h) *
         Real.exp (-Real.pi * α * Real.sinh (((k + N + 1 : ℕ) : ℝ) * h)) ≤
@@ -459,11 +505,13 @@ private lemma sum_range_cosh_exp_neg_sinh_le {α h : ℝ} (hα : 0 < α) (hh : 0
   rw [← le_div_iff₀' hh] at hbound
   exact (le_of_eq (Finset.sum_congr rfl fun k _ ↦ by dsimp [g, c]; ring_nf)).trans
     (hbound.trans_eq (by dsimp [c]; field_simp [hc.ne', hh.ne']))
+
 /-- Summability of the double-exponential real-line tail series ($\alpha > 0$, $h > 0$). -/
 theorem summable_cosh_exp_neg_sinh {α h : ℝ} (hα : 0 < α) (hh : 0 < h) (N : ℕ) :
     Summable fun k : ℕ ↦ Real.cosh (((k + N + 1 : ℕ) : ℝ) * h) *
       Real.exp (-Real.pi * α * Real.sinh (((k + N + 1 : ℕ) : ℝ) * h)) :=
   summable_of_sum_range_le (fun _ ↦ by positivity) (sum_range_cosh_exp_neg_sinh_le hα hh N)
+
 /-- Double-exponential real-line tail-sum bound ($\alpha > 0$, $h > 0$). -/
 theorem sum_tail_cosh_exp_neg_sinh_le {α h : ℝ} (hα : 0 < α) (hh : 0 < h) (N : ℕ) :
     ∑' k : ℕ, Real.cosh (((k + N + 1 : ℕ) : ℝ) * h) *
@@ -485,6 +533,7 @@ private lemma complex_sinh_parts' (z : ℂ) :
     simp [Complex.ofReal_cosh, Complex.ofReal_sinh, Complex.ofReal_cos, Complex.ofReal_sin]; ring
   rw [h]; simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
     sub_self, add_zero, add_im, mul_im, zero_add, and_self]
+
 private lemma norm_sq_complex_cosh' (z : ℂ) :
     ‖Complex.cosh z‖ ^ 2 = Real.sinh z.re ^ 2 + Real.cos z.im ^ 2 := by
   have h : Complex.cosh z = ((Real.cosh z.re * Real.cos z.im : ℝ) : ℂ) +
@@ -495,13 +544,16 @@ private lemma norm_sq_complex_cosh' (z : ℂ) :
   simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
     add_zero, add_im, mul_im, zero_add]
   nlinarith [Real.cosh_sq' z.re, Real.sin_sq_add_cos_sq z.im]
+
 private lemma norm_complex_cosh_le_cosh_re' (z : ℂ) : ‖Complex.cosh z‖ ≤ Real.cosh z.re :=
   (abs_le_of_sq_le_sq'
     (by rw [norm_sq_complex_cosh', Real.cosh_sq']; linarith [Real.cos_sq_le_one z.im])
     (Real.cosh_pos _).le).2
+
 private lemma cos_ge_of_abs_le' {v d : ℝ} (hv : |v| ≤ d) (hd : d ≤ Real.pi) :
     Real.cos d ≤ Real.cos v := (Real.cos_abs v).symm ▸
   Real.antitoneOn_cos ⟨abs_nonneg v, hv.trans hd⟩ ⟨(abs_nonneg v).trans hv, hd⟩ hv
+
 private lemma abs_sin_of_abs_le {v : ℝ} (hv : |v| ≤ Real.pi / 2) : |Real.sin v| = Real.sin |v| := by
   rcases le_total 0 v with h0 | h0
   · rw [abs_of_nonneg h0, abs_of_nonneg
@@ -510,6 +562,7 @@ private lemma abs_sin_of_abs_le {v : ℝ} (hv : |v| ≤ Real.pi / 2) : |Real.sin
       (by rw [abs_of_nonpos h0] at hv; linarith)
     rw [Real.sin_neg] at hs
     rw [abs_of_nonpos h0, Real.sin_neg, abs_of_nonpos (by linarith : Real.sin v ≤ 0)]
+
 /-- Uniform hyperbolic-cosine lower bound on $\overline{\mathcal{D}_d}$ ($0 < d < \pi / 2$). -/
 theorem exists_cosh_pi_half_sinh_lower_bound {d : ℝ} (_hd0 : 0 < d) (hdπ : d < Real.pi / 2) :
     ∃ c_d > 0, ∀ ζ ∈ Quadrature.closedStrip d,
@@ -570,6 +623,7 @@ theorem exists_cosh_pi_half_sinh_lower_bound {d : ℝ} (_hd0 : 0 < d) (hdπ : d 
       (Real.cosh_pos _).le htanh_α₀.le).trans (hsinh.trans (abs_le_of_sq_le_sq' (by
         rw [norm_sq_complex_cosh', ← sq_abs (Real.sinh η.re), Real.abs_sinh]
         linarith [sq_nonneg (Real.cos η.im)]) (norm_nonneg _)).2)
+
 /-- Nonvanishing of $\cosh(\frac{\pi}{2}\sinh\zeta)$ on $\overline{\mathcal{D}_d}$
 ($0 < d < \pi / 2$). -/
 theorem cosh_pi_half_sinh_ne_zero {d : ℝ} (hd0 : 0 < d) (hdπ : d < Real.pi / 2) {ζ : ℂ}
@@ -578,6 +632,7 @@ theorem cosh_pi_half_sinh_ne_zero {d : ℝ} (hd0 : 0 < d) (hdπ : d < Real.pi / 
   obtain ⟨c_d, hc_d, hbound⟩ := exists_cosh_pi_half_sinh_lower_bound hd0 hdπ
   have hge := hbound ζ hζ; rw [h0, norm_zero] at hge
   linarith [mul_pos hc_d (Real.cosh_pos (Real.pi / 2 * Real.cos d * Real.sinh ζ.re))]
+
 private lemma hasStrictDerivAt_deTransform_of_cosh_ne_zero (a b : ℝ) {ζ : ℂ}
     (hcosh : Complex.cosh (((Real.pi / 2 : ℝ) : ℂ) * Complex.sinh ζ) ≠ 0) :
     HasStrictDerivAt (deTransform a b) (deComplexDeriv a b ζ) ζ := by
@@ -594,21 +649,25 @@ private lemma hasStrictDerivAt_deTransform_of_cosh_ne_zero (a b : ℝ) {ζ : ℂ
       Complex.cosh_sq_sub_sinh_sq (ηf ζ)
   refine ((htanh.const_mul (((b - a : ℝ) : ℂ) / 2)).add_const (((b + a : ℝ) : ℂ) / 2)).congr_deriv
     (by rw [deComplexDeriv_def]; dsimp only [ηf]; push_cast; field_simp [hcosh]; ring)
+
 /-- Complex derivative of `deTransform` on $\overline{\mathcal{D}_d}$ ($0 < d < \pi / 2$). -/
 theorem hasDerivAt_deTransform {a b d : ℝ} (hd0 : 0 < d) (hdπ : d < Real.pi / 2) {ζ : ℂ}
     (hζ : ζ ∈ Quadrature.closedStrip d) :
     HasDerivAt (deTransform a b) (deComplexDeriv a b ζ) ζ :=
   (hasStrictDerivAt_deTransform_of_cosh_ne_zero a b
     (cosh_pi_half_sinh_ne_zero hd0 hdπ hζ)).hasDerivAt
+
 /-- Holomorphicity of `deTransform` on $\mathcal{D}_d$ ($0 < d < \pi / 2$). -/
 theorem differentiableOn_deTransform (a b : ℝ) {d : ℝ} (hd0 : 0 < d) (hdπ : d < Real.pi / 2) :
     DifferentiableOn ℂ (deTransform a b) (Quadrature.openStrip d) := fun _ hζ ↦
   (hasDerivAt_deTransform hd0 hdπ
     (Quadrature.openStrip_subset_closedStrip d hζ)).differentiableAt.differentiableWithinAt
+
 /-- Continuity of `deTransform` on $\overline{\mathcal{D}_d}$ ($0 < d < \pi / 2$). -/
 theorem continuousOn_deTransform_closedStrip (a b : ℝ) {d : ℝ} (hd0 : 0 < d)
     (hdπ : d < Real.pi / 2) : ContinuousOn (deTransform a b) (Quadrature.closedStrip d) :=
   fun _ hζ ↦ (hasDerivAt_deTransform hd0 hdπ hζ).continuousAt.continuousWithinAt
+
 /-- Nonvanishing of `deComplexDeriv` on $\overline{\mathcal{D}_d}$ ($a < b$, $0 < d < \pi / 2$). -/
 theorem deComplexDeriv_ne_zero {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) (hdπ : d < Real.pi / 2)
     {ζ : ℂ} (hζ : ζ ∈ Quadrature.closedStrip d) : deComplexDeriv a b ζ ≠ 0 := by
@@ -619,6 +678,7 @@ theorem deComplexDeriv_ne_zero {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) (hdπ :
   exact div_ne_zero (mul_ne_zero (ofReal_ne_zero.mpr (mul_ne_zero Real.pi_ne_zero
     (sub_ne_zero.mpr hab.ne'))) (by simpa using cosh_half_ne_zero (by linarith) (by linarith) h2ζ))
     (mul_ne_zero (by norm_num) (pow_ne_zero 2 (cosh_pi_half_sinh_ne_zero hd0 hdπ hζ)))
+
 private lemma deTransform_sub_left_of_cosh_ne_zero (a b : ℝ) {ζ : ℂ}
     (hcosh : Complex.cosh (((Real.pi / 2 : ℝ) : ℂ) * Complex.sinh ζ) ≠ 0) : deTransform a b ζ - a =
       ((b - a : ℝ) : ℂ) * Complex.exp (((Real.pi / 2 : ℝ) : ℂ) * Complex.sinh ζ) /
@@ -630,6 +690,7 @@ private lemma deTransform_sub_left_of_cosh_ne_zero (a b : ℝ) {ζ : ℂ}
   change ((b - a : ℝ) : ℂ) / 2 * (Complex.sinh η / Complex.cosh η) + ((b + a : ℝ) : ℂ) / 2 - a =
     ((b - a : ℝ) : ℂ) * Complex.exp η / (2 * Complex.cosh η)
   push_cast; field_simp [hcosh]; linear_combination ((b : ℂ) - a) * hexp
+
 private lemma right_sub_deTransform_of_cosh_ne_zero (a b : ℝ) {ζ : ℂ}
     (hcosh : Complex.cosh (((Real.pi / 2 : ℝ) : ℂ) * Complex.sinh ζ) ≠ 0) :
     (b : ℂ) - deTransform a b ζ =
@@ -640,6 +701,7 @@ private lemma right_sub_deTransform_of_cosh_ne_zero (a b : ℝ) {ζ : ℂ}
   rwa [deTransform_reflect, show -deTransform a b ζ - ((-b : ℝ) : ℂ) =
     (b : ℂ) - deTransform a b ζ by push_cast; ring, show -a - -b = b - a by ring,
     Complex.sinh_neg, mul_neg, Complex.cosh_neg] at h
+
 private lemma ratio_deTransform_of_cosh_ne_zero {a b : ℝ} (hab : a < b) {ζ : ℂ}
     (hcosh : Complex.cosh (((Real.pi / 2 : ℝ) : ℂ) * Complex.sinh ζ) ≠ 0) :
     deTransform a b ζ ≠ a ∧ deTransform a b ζ ≠ b ∧
@@ -656,6 +718,7 @@ private lemma ratio_deTransform_of_cosh_ne_zero {a b : ℝ} (hab : a < b) {ζ : 
   have hexp : Complex.exp η = Complex.exp ((Real.pi : ℂ) * Complex.sinh ζ) * Complex.exp (-η) := by
     rw [← Complex.exp_add]; congr 1; dsimp [η]; push_cast; ring
   field_simp [hba, hcosh, Complex.exp_ne_zero (-η)]; linear_combination hexp
+
 /-- Complex endpoint-product identity for `deComplexDeriv` on $\overline{\mathcal{D}_d}$
 ($a < b$, $0 < d < \pi / 2$). -/
 theorem deComplexDeriv_eq_endpoint_prod {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
@@ -673,6 +736,7 @@ theorem deComplexDeriv_eq_endpoint_prod {a b d : ℝ} (hab : a < b) (hd0 : 0 < d
     (Real.pi : ℂ) * Complex.cosh ζ * (((b - a : ℝ) : ℂ) * Complex.exp η / (2 * Complex.cosh η)) *
       (((b - a : ℝ) : ℂ) * Complex.exp (-η) / (2 * Complex.cosh η)) / ((b : ℂ) - a)
   push_cast; field_simp [hcosh, hba]; linear_combination -4 * Complex.cosh ζ * hexp
+
 private lemma norm_deComplexDeriv_prod_step {a b d C : ℝ} (hab : a < b) (hd0 : 0 < d)
     (hdπ : d < Real.pi / 2) (hC : 0 ≤ C) {ζ : ℂ} (hζ : ζ ∈ Quadrature.closedStrip d)
     (hlu : ‖deTransform a b ζ - a‖ ≤ C * (b - a))
@@ -693,6 +757,7 @@ private lemma norm_deComplexDeriv_prod_step {a b d C : ℝ} (hab : a < b) (hd0 :
     mul_div_assoc, norm_mul, norm_mul, norm_div, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg Real.pi_pos.le,
     show ‖(b : ℂ) - a‖ = b - a by rw [← ofReal_sub, Complex.norm_real, Real.norm_of_nonneg hba.le]]
+
 /-- Double-exponential strip decay of `deTransform` and `deComplexDeriv` on
 $\overline{\mathcal{D}_d}$ ($0 < d < \pi / 2$), with constant $C_d > 0$ depending only on $d$. -/
 theorem exists_deTransform_strip_decay {d : ℝ} (hd0 : 0 < d) (hdπ : d < Real.pi / 2) :
@@ -774,6 +839,7 @@ theorem exists_deTransform_strip_decay {d : ℝ} (hd0 : 0 < d) (hdπ : d < Real.
   refine ⟨hl_u, hr_u, hl_d, hr_d, hnorm ▸ (mul_le_mul (mul_le_mul_of_nonneg_left
     (norm_complex_cosh_le_cosh_re' ζ) Real.pi_pos.le) (div_le_div_of_nonneg_right hprod hba.le)
     (by positivity) (by positivity)).trans_eq (by field_simp [hba.ne'])⟩
+
 /-- Weighted pullback decay on $\mathcal{D}_d$ under endpoint algebraic singularities. -/
 theorem exists_norm_mul_deComplexDeriv_le_of_endpoint_rpow {d : ℝ} (hd0 : 0 < d)
     (hdπ : d < Real.pi / 2) : ∃ C_d > 0, ∀ {a b α L : ℝ} {f : ℂ → ℂ},
@@ -813,6 +879,7 @@ theorem isOpen_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) (hdπ : d < Re
     (cosh_pi_half_sinh_ne_zero hd0 hdπ hζ_cl)).map_nhds_eq
       (deComplexDeriv_ne_zero hab hd0 hdπ hζ_cl)]
   exact Filter.image_mem_map ((Quadrature.isOpen_openStrip d).mem_nhds hζ)
+
 /-- Connectedness of `deDomain a b d` ($0 < d < \pi / 2$). -/
 theorem isConnected_deDomain (a b : ℝ) {d : ℝ} (hd0 : 0 < d) (hdπ : d < Real.pi / 2) :
     IsConnected (deDomain a b d) := by
@@ -830,6 +897,7 @@ theorem isConnected_deDomain (a b : ℝ) {d : ℝ} (hd0 : 0 < d) (hdπ : d < Rea
   exact (hconv.isConnected ⟨0, by simpa using hd0⟩).image _
     ((continuousOn_deTransform_closedStrip a b hd0 hdπ).mono
       (Quadrature.openStrip_subset_closedStrip d))
+
 /-- Boundedness of `deDomain a b d` ($a < b$, $0 < d < \pi / 2$). -/
 theorem isBounded_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) (hdπ : d < Real.pi / 2) :
     Bornology.IsBounded (deDomain a b d) := by
@@ -837,12 +905,14 @@ theorem isBounded_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) (hdπ : d <
   refine (Metric.isBounded_closedBall (x := (a : ℂ)) (r := C_d * (b - a))).subset ?_
   rintro _ ⟨ζ, hζ, rfl⟩; rw [Metric.mem_closedBall, dist_eq_norm]
   exact (hdecay hab (Quadrature.openStrip_subset_closedStrip d hζ)).1
+
 /-- Inclusion $(a, b) \subseteq \psi^{\mathrm{DE}}(\mathcal{D}_d)$ ($a < b$, $0 < d$). -/
 theorem Ioo_subset_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) :
     ((↑) : ℝ → ℂ) '' Ioo a b ⊆ deDomain a b d := by
   rintro _ ⟨t, ht, rfl⟩
   exact ⟨(deInv a b t : ℂ), by simpa [Quadrature.mem_openStrip_iff] using hd0,
     by rw [deTransform_ofReal, deReal_deInv hab ht]⟩
+
 /-- `deTransform a b` maps $\overline{\mathcal{D}_d}$ into
 $\overline{\psi^{\mathrm{DE}}(\mathcal{D}_d)}$ ($0 < d < \pi / 2$). -/
 theorem deTransform_mapsTo_closure (a b : ℝ) {d : ℝ} (hd0 : 0 < d) (hdπ : d < Real.pi / 2) :
@@ -871,6 +941,7 @@ theorem deTransform_mapsTo_closure (a b : ℝ) {d : ℝ} (hd0 : 0 < d) (hdπ : d
     (continuousOn_deTransform_closedStrip a b hd0 hdπ ζ hζ).tendsto.comp
       (tendsto_nhdsWithin_iff.mpr ⟨hu_lim, Eventually.of_forall fun n ↦
         Quadrature.openStrip_subset_closedStrip d (hu_mem n)⟩)⟩
+
 /-- Exact closure identity
 $\overline{\psi^{\mathrm{DE}}(\mathcal{D}_d)} =
 \psi^{\mathrm{DE}}(\overline{\mathcal{D}_d}) \cup \{a, b\}$ ($a < b$, $0 < d < \pi / 2$). -/
@@ -936,6 +1007,7 @@ theorem closure_deDomain_eq {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) (hdπ : d 
           fun _ ↦ Ioo_subset_deDomain hab hd0 ⟨_, deReal_mem_Ioo hab _, rfl⟩,
           (Complex.continuous_ofReal.tendsto b).comp
             ((tendsto_deReal_atTop a b).comp tendsto_natCast_atTop_atTop)⟩
+
 private lemma abs_arg_exp_le_abs_im (η : ℂ) : |Complex.arg (Complex.exp η)| ≤ |η.im| := by
   rcases lt_or_ge Real.pi |η.im| with hgt | hle
   · exact (Complex.abs_arg_le_pi _).trans hgt.le
@@ -944,6 +1016,7 @@ private lemma abs_arg_exp_le_abs_im (η : ℂ) : |Complex.arg (Complex.exp η)| 
     · rw [← heq, abs_neg, abs_of_pos Real.pi_pos]; exact Complex.abs_arg_le_pi _
     · rw [show Complex.arg (Complex.exp η) = η.im by
         simpa [Complex.log_im] using congr_arg Complex.im (Complex.log_exp hlt hhigh)]
+
 private lemma hyperbola_bound_of_mem_closedStrip {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
     (hdπ : d < Real.pi / 2) {ζ : ℂ} (hζ : ζ ∈ Quadrature.closedStrip d) :
     let z := deTransform a b ζ
@@ -973,6 +1046,7 @@ private lemma hyperbola_bound_of_mem_closedStrip {a b d : ℝ} (hab : a < b) (hd
       (mul_nonneg (sq_nonneg Real.pi) (sq_nonneg (Real.sinh ζ.re)))]
   linarith [show Real.pi ^ 2 * Real.cosh ζ.re ^ 2 - Real.pi ^ 2 * Real.sinh ζ.re ^ 2 = Real.pi ^ 2
     by linear_combination Real.pi ^ 2 * Real.cosh_sq_sub_sinh_sq ζ.re]
+
 private lemma eq_of_mobius_ratio_eq' {a b : ℝ} (hab : a < b) {z₁ z₂ : ℂ}
     (hz₁ : z₁ ≠ b) (hz₂ : z₂ ≠ b)
     (hratio : (z₁ - a) / ((b : ℂ) - z₁) = (z₂ - a) / ((b : ℂ) - z₂)) : z₁ = z₂ := by
@@ -980,6 +1054,7 @@ private lemma eq_of_mobius_ratio_eq' {a b : ℝ} (hab : a < b) {z₁ z₂ : ℂ}
   rw [div_eq_div_iff (sub_ne_zero.mpr hz₁.symm) (sub_ne_zero.mpr hz₂.symm)] at hratio
   exact sub_eq_zero.mp ((mul_eq_zero.mp (show ((b : ℂ) - a) * (z₁ - z₂) = 0 by
     linear_combination hratio)).resolve_left hba)
+
 /-- Explicit planar hyperbola characterization of `deDomain a b d` ($a < b$, $0 < d < \pi / 2$). -/
 theorem mem_deDomain_iff {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) (hdπ : d < Real.pi / 2)
     {z : ℂ} : z ∈ deDomain a b d ↔ z ≠ a ∧ z ≠ b ∧
@@ -1080,12 +1155,15 @@ theorem mem_deDomain_iff {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) (hdπ : d < R
 /-- Left endpoint exclusion $a \notin \psi^{\mathrm{DE}}(\mathcal{D}_d)$. -/
 theorem left_notMem_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) (hdπ : d < Real.pi / 2) :
     (a : ℂ) ∉ deDomain a b d := fun h ↦ ((mem_deDomain_iff hab hd0 hdπ).mp h).1 rfl
+
 /-- Right endpoint exclusion $b \notin \psi^{\mathrm{DE}}(\mathcal{D}_d)$. -/
 theorem right_notMem_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) (hdπ : d < Real.pi / 2) :
     (b : ℂ) ∉ deDomain a b d := fun h ↦ ((mem_deDomain_iff hab hd0 hdπ).mp h).2.1 rfl
+
 /-- Strict positivity of `dePuncturedRadius a b d` for $a < b$. -/
 theorem dePuncturedRadius_pos {a b : ℝ} (hab : a < b) (d : ℝ) : 0 < dePuncturedRadius a b d := by
   rw [dePuncturedRadius_def]; dsimp only; have := sub_pos.mpr hab; positivity
+
 /-- Inclusion $B(a, \delta_d) \setminus \{a\} \subseteq \psi^{\mathrm{DE}}(\mathcal{D}_d)$
 ($a < b$, $0 < d < \pi / 2$). -/
 theorem puncturedBall_left_subset_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
@@ -1129,6 +1207,7 @@ theorem puncturedBall_left_subset_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 
     refine div_le_div_of_nonneg_right ?_ (sq_nonneg (Real.sin d))
     simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_arg_le_pi w) 2
   exact (mem_deDomain_iff hab hd0 hdπ).mpr ⟨hza, hzb, by linarith⟩
+
 /-- Inclusion $B(b, \delta_d) \setminus \{b\} \subseteq \psi^{\mathrm{DE}}(\mathcal{D}_d)$
 ($a < b$, $0 < d < \pi / 2$). -/
 theorem puncturedBall_right_subset_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
@@ -1141,6 +1220,7 @@ theorem puncturedBall_right_subset_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0
     by simp only [dePuncturedRadius_def]; ring,
     show -z - ((-b : ℝ) : ℂ) = -(z - b) by push_cast; ring, norm_neg]
   simpa [Metric.mem_ball, dist_eq_norm] using hz_ball
+
 /-- Existence of $x < a$ in $\psi^{\mathrm{DE}}(\mathcal{D}_d)$ ($a < b$, $0 < d < \pi / 2$). -/
 theorem exists_mem_deDomain_lt_left {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
     (hdπ : d < Real.pi / 2) : ∃ x : ℝ, x < a ∧ (x : ℂ) ∈ deDomain a b d := by
@@ -1150,11 +1230,13 @@ theorem exists_mem_deDomain_lt_left {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
   rw [Metric.mem_ball, dist_eq_norm, show ((a - dePuncturedRadius a b d / 2 : ℝ) : ℂ) - a =
     (-(dePuncturedRadius a b d / 2) : ℝ) by push_cast; ring,
     Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_pos (half_pos hδ)]; linarith
+
 /-- Existence of $x > b$ in $\psi^{\mathrm{DE}}(\mathcal{D}_d)$ ($a < b$, $0 < d < \pi / 2$). -/
 theorem exists_mem_deDomain_gt_right {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
     (hdπ : d < Real.pi / 2) : ∃ x : ℝ, b < x ∧ (x : ℂ) ∈ deDomain a b d := by
   obtain ⟨y, hy, hymem⟩ := exists_mem_deDomain_lt_left (neg_lt_neg hab) hd0 hdπ
   exact ⟨-y, by linarith, neg_mem_deDomain_reflect.mp (by simpa using hymem)⟩
+
 /-- Refutation of global star-shapedness of `deDomain a b d` with respect to $a$. -/
 theorem not_starConvex_left_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
     (hdπ : d < Real.pi / 2) : ¬ StarConvex ℝ (a : ℂ) (deDomain a b d) := fun hstar ↦ by
@@ -1168,6 +1250,7 @@ theorem not_starConvex_left_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
   exact right_notMem_deDomain hab hd0 hdπ <| hcomb ▸ hstar hx_mem
     (sub_nonneg.mpr ((div_le_one hxa).mpr (by linarith)))
     (div_nonneg (sub_pos.mpr hab).le hxa.le) (sub_add_cancel 1 s)
+
 /-- Refutation of global star-shapedness of `deDomain a b d` with respect to $b$. -/
 theorem not_starConvex_right_deDomain {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
     (hdπ : d < Real.pi / 2) : ¬ StarConvex ℝ (b : ℂ) (deDomain a b d) := fun hstar ↦
@@ -1197,6 +1280,7 @@ private lemma deDomain_hyperbola_of_closure {a b d : ℝ} (hab : a < b) (hd0 : 0
         (by simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) h1 2)))
     linarith
   · simp only [mem_insert_iff, mem_singleton_iff] at hpair; exact False.elim (hpair.elim hza hzb)
+
 /-- Open-segment inclusion toward $a$ from boundary points of
 $\overline{\psi^{\mathrm{DE}}(\mathcal{D}_d)} \setminus \{a\}$ with $\mathrm{Re}\, z \le (a + b)/2$
 ($a < b$, $0 < d < \pi / 2$). -/
@@ -1289,6 +1373,7 @@ theorem deDomain_closure_segment_left {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
   exact (mem_deDomain_iff hab hd0 hdπ).mpr ⟨hzs_a, hzs_b, by
     linarith [div_le_div_of_nonneg_right harg_sq (sq_nonneg (Real.sin d)),
       div_lt_div_of_pos_right hlog_gt (sq_pos_of_pos hcos_d)]⟩
+
 /-- Open-segment inclusion toward $b$ from boundary points of
 $\overline{\psi^{\mathrm{DE}}(\mathcal{D}_d)} \setminus \{b\}$ with $\mathrm{Re}\, z \ge (a + b)/2$
 ($a < b$, $0 < d < \pi / 2$). -/
@@ -1302,6 +1387,7 @@ theorem deDomain_closure_segment_right {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
       fun n ↦ neg_mem_deDomain_reflect.mpr (hu_mem n), hu_lim.neg⟩)
     (fun heq ↦ hne (neg_inj.mp (by simpa using heq))) (by simp; linarith) hs
   rw [← neg_mem_deDomain_reflect]; convert h using 1; push_cast; ring
+
 /-- Half-open vertical-midpoint segment inclusion from boundary points of
 $\overline{\psi^{\mathrm{DE}}(\mathcal{D}_d)}$ ($a < b$, $0 < d < \pi / 2$). -/
 theorem deDomain_closure_vertical_midpoint {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
@@ -1364,6 +1450,7 @@ theorem deDomain_closure_vertical_midpoint {a b d : ℝ} (hab : a < b) (hd0 : 0 
       simpa [sq_abs] using pow_lt_pow_left₀ harg_lt (abs_nonneg _) two_ne_zero
     exact (div_lt_div_of_pos_right harg_sq (sq_pos_of_pos (Real.sin_pos_of_pos_of_lt_pi hd0
       (by linarith [Real.pi_pos])))).trans_le hhyp
+
 /-- Half-open segment inclusion $(a, z] \subseteq \psi^{\mathrm{DE}}(\mathcal{D}_d)$ on
 $\mathrm{Re}\, z \le (a + b)/2$ ($a < b$, $0 < d < \pi / 2$). -/
 theorem deDomain_segment_left_of_re_le {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
@@ -1373,6 +1460,7 @@ theorem deDomain_segment_left_of_re_le {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
   · simpa using hz
   · exact deDomain_closure_segment_left hab hd0 hdπ (subset_closure hz)
       ((mem_deDomain_iff hab hd0 hdπ).mp hz).1 hre ⟨hs.1, hs_lt⟩
+
 /-- Half-open segment inclusion $(b, z] \subseteq \psi^{\mathrm{DE}}(\mathcal{D}_d)$ on
 $\mathrm{Re}\, z \ge (a + b)/2$ ($a < b$, $0 < d < \pi / 2$). -/
 theorem deDomain_segment_right_of_re_ge {a b d : ℝ} (hab : a < b) (hd0 : 0 < d)
@@ -1382,6 +1470,7 @@ theorem deDomain_segment_right_of_re_ge {a b d : ℝ} (hab : a < b) (hd0 : 0 < d
   · simpa using hz
   · exact deDomain_closure_segment_right hab hd0 hdπ (subset_closure hz)
       ((mem_deDomain_iff hab hd0 hdπ).mp hz).2.1 hre ⟨hs.1, hs_lt⟩
+
 /-- Vertical-midpoint segment inclusion in `deDomain a b d` ($a < b$, $0 < d < \pi / 2$). -/
 theorem deDomain_vertical_midpoint {a b d : ℝ} (hab : a < b) (hd0 : 0 < d) (hdπ : d < Real.pi / 2)
     {z : ℂ} (hz : z ∈ deDomain a b d) (hre : z.re = (a + b) / 2) {t : ℝ}

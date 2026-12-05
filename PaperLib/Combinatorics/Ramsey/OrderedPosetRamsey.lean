@@ -63,6 +63,7 @@ def lt (LP : LinearExtensionOrder P) (x y : P) : Prop := @LT.lt P LP.toLinearOrd
 
 lemma le_def (LP : LinearExtensionOrder P) (x y : P) :
     LP.le x y = @LE.le P LP.toLinearOrder.toLE x y := rfl
+
 lemma lt_def (LP : LinearExtensionOrder P) (x y : P) :
     LP.lt x y = @LT.lt P LP.toLinearOrder.toLT x y := rfl
 
@@ -80,29 +81,41 @@ instance instDecidableRelLt (LP : LinearExtensionOrder P) : DecidableRel LP.lt :
 
 @[simp] theorem le_refl (LP : LinearExtensionOrder P) (x : P) : LP.le x x :=
   LP.toLinearOrder.le_refl x
+
 theorem le_trans {LP : LinearExtensionOrder P} {x y z : P} :
     LP.le x y → LP.le y z → LP.le x z := LP.toLinearOrder.le_trans x y z
+
 theorem le_antisymm {LP : LinearExtensionOrder P} {x y : P} :
     LP.le x y → LP.le y x → x = y := LP.toLinearOrder.le_antisymm x y
+
 theorem le_total (LP : LinearExtensionOrder P) (x y : P) : LP.le x y ∨ LP.le y x :=
   LP.toLinearOrder.le_total x y
+
 @[grind =] theorem lt_iff_le_not_ge {LP : LinearExtensionOrder P} {x y : P} :
     LP.lt x y ↔ LP.le x y ∧ ¬ LP.le y x := LP.toLinearOrder.lt_iff_le_not_ge x y
+
 theorem lt_iff_le_and_ne {LP : LinearExtensionOrder P} {x y : P} :
     LP.lt x y ↔ LP.le x y ∧ x ≠ y := @ _root_.lt_iff_le_and_ne P LP.toLinearOrder.toPartialOrder x y
+
 @[simp] theorem lt_irrefl (LP : LinearExtensionOrder P) (x : P) : ¬ LP.lt x x :=
   @ _root_.lt_irrefl P LP.toLinearOrder.toPreorder x
+
 @[simp, grind =] theorem not_le {LP : LinearExtensionOrder P} {x y : P} :
     ¬ LP.le x y ↔ LP.lt y x := @ _root_.not_le P LP.toLinearOrder x y
+
 @[simp, grind =] theorem not_lt {LP : LinearExtensionOrder P} {x y : P} :
     ¬ LP.lt x y ↔ LP.le y x := @ _root_.not_lt P LP.toLinearOrder x y
+
 theorem ne_of_lt {LP : LinearExtensionOrder P} {x y : P} (h : LP.lt x y) : x ≠ y :=
   (LP.lt_iff_le_and_ne.mp h).2
+
 theorem lt_trans {LP : LinearExtensionOrder P} {x y z : P} :
     LP.lt x y → LP.lt y z → LP.lt x z := @ _root_.lt_trans P LP.toLinearOrder.toPreorder x y z
+
 theorem lt_of_le_of_lt {LP : LinearExtensionOrder P} {x y z : P} :
     LP.le x y → LP.lt y z → LP.lt x z :=
   @ _root_.lt_of_le_of_lt P LP.toLinearOrder.toPreorder x y z
+
 theorem eq_or_lt_of_le {LP : LinearExtensionOrder P} {x y : P} (h : LP.le x y) :
     x = y ∨ LP.lt x y := @ _root_.eq_or_lt_of_le P LP.toLinearOrder.toPartialOrder x y h
 
@@ -127,6 +140,7 @@ def comap {Q : Type*} [PartialOrder Q] (LP : LinearExtensionOrder P) (f : Q → 
 @[simp, grind =] lemma comap_le_iff {Q : Type*} [PartialOrder Q] (LP : LinearExtensionOrder P)
     (f : Q → P) (hf : Function.Injective f) (hle : ∀ ⦃x y : Q⦄, x ≤ y → LP.le (f x) (f y))
     {x y : Q} : (LP.comap f hf hle).le x y ↔ LP.le (f x) (f y) := Iff.rfl
+
 @[simp, grind =] lemma comap_lt_iff {Q : Type*} [PartialOrder Q] (LP : LinearExtensionOrder P)
     (f : Q → P) (hf : Function.Injective f) (hle : ∀ ⦃x y : Q⦄, x ≤ y → LP.le (f x) (f y))
     {x y : Q} : (LP.comap f hf hle).lt x y ↔ LP.lt (f x) (f y) := Iff.rfl
@@ -137,6 +151,7 @@ def subtype (LP : LinearExtensionOrder P) (s : Set P) : LinearExtensionOrder s :
 
 @[simp, grind =] lemma subtype_le_iff (LP : LinearExtensionOrder P) (s : Set P) {x y : s} :
     (LP.subtype s).le x y ↔ LP.le x.1 y.1 := Iff.rfl
+
 @[simp, grind =] lemma subtype_lt_iff (LP : LinearExtensionOrder P) (s : Set P) {x y : s} :
     (LP.subtype s).lt x y ↔ LP.lt x.1 y.1 := Iff.rfl
 
@@ -150,6 +165,7 @@ def ofLinearOrder (α : Type*) [LinearOrder α] : LinearExtensionOrder α :=
 
 @[grind =] lemma ofLinearOrder_le_iff {α : Type*} [LinearOrder α] {x y : α} :
     (ofLinearOrder α).le x y ↔ x ≤ y := Iff.rfl
+
 @[grind =] lemma ofLinearOrder_lt_iff {α : Type*} [LinearOrder α] {x y : α} :
     (ofLinearOrder α).lt x y ↔ x < y := Iff.rfl
 
@@ -180,6 +196,7 @@ def ofEquiv {α P : Type*} [LinearOrder α] [PartialOrder P] (e : α ≃ P)
 
 @[simp, grind =] lemma ofEquiv_le_iff {α P : Type*} [LinearOrder α] [PartialOrder P] (e : α ≃ P)
     (he : e.IsLinearExtension) {x y : P} : (ofEquiv e he).le x y ↔ e.symm x ≤ e.symm y := Iff.rfl
+
 @[simp, grind =] lemma ofEquiv_lt_iff {α P : Type*} [LinearOrder α] [PartialOrder P] (e : α ≃ P)
     (he : e.IsLinearExtension) {x y : P} : (ofEquiv e he).lt x y ↔ e.symm x < e.symm y := Iff.rfl
 
@@ -261,6 +278,7 @@ def ulift.{v, u} {P : Type u} [PartialOrder P] (LP : LinearExtensionOrder P) :
 @[simp, grind =] lemma ulift_le_iff.{v, u} {P : Type u} [PartialOrder P]
     (LP : LinearExtensionOrder P) {x y : ULift.{v} P} :
     (LP.ulift.{v}).le x y ↔ LP.le x.down y.down := Iff.rfl
+
 @[simp, grind =] lemma ulift_lt_iff.{v, u} {P : Type u} [PartialOrder P]
     (LP : LinearExtensionOrder P) {x y : ULift.{v} P} :
     (LP.ulift.{v}).lt x y ↔ LP.lt x.down y.down := Iff.rfl
@@ -274,6 +292,7 @@ noncomputable def boolCube (n : ℕ) : LinearExtensionOrder (Fin n → Bool) :=
 
 @[simp, grind =] lemma boolCube_le_iff {n : ℕ} {v₁ v₂ : Fin n → Bool} :
     (boolCube n).le v₁ v₂ ↔ toLex v₁ ≤ toLex v₂ := Iff.rfl
+
 @[simp, grind =] lemma boolCube_lt_iff {n : ℕ} {v₁ v₂ : Fin n → Bool} :
     (boolCube n).lt v₁ v₂ ↔ toLex v₁ < toLex v₂ := Iff.rfl
 
@@ -303,6 +322,7 @@ instance instFunLike : FunLike (OrderedPosetEmbedding LA LB) A B where
 
 @[simp, grind =] lemma coe_toOrderEmbedding (f : OrderedPosetEmbedding LA LB) :
     ⇑f.toOrderEmbedding = ⇑f := rfl
+
 @[simp, grind =] lemma toOrderEmbedding_apply (f : OrderedPosetEmbedding LA LB) (x : A) :
     f.toOrderEmbedding x = f x := rfl
 
@@ -316,12 +336,16 @@ theorem injective (f : OrderedPosetEmbedding LA LB) : Function.Injective f :=
 
 @[simp, grind =] lemma apply_eq_iff_eq (f : OrderedPosetEmbedding LA LB) {x y : A} :
     f x = f y ↔ x = y := f.injective.eq_iff
+
 @[simp, grind =] theorem map_le_iff (f : OrderedPosetEmbedding LA LB) {x y : A} :
     f x ≤ f y ↔ x ≤ y := f.toOrderEmbedding.le_iff_le
+
 @[simp, grind =] theorem map_lt_iff (f : OrderedPosetEmbedding LA LB) {x y : A} :
     f x < f y ↔ x < y := f.toOrderEmbedding.lt_iff_lt
+
 @[simp, grind =] theorem map_lin_le_iff (f : OrderedPosetEmbedding LA LB) {x y : A} :
     LB.le (f x) (f y) ↔ LA.le x y := f.map_lin_le_iff'.symm
+
 @[simp, grind =] theorem map_lin_lt_iff (f : OrderedPosetEmbedding LA LB) {x y : A} :
     LB.lt (f x) (f y) ↔ LA.lt x y := by
   rw [LB.lt_iff_le_not_ge, LA.lt_iff_le_not_ge, f.map_lin_le_iff, f.map_lin_le_iff]
@@ -345,6 +369,7 @@ theorem comp_assoc (h : OrderedPosetEmbedding LC LD) (g : OrderedPosetEmbedding 
     (f : OrderedPosetEmbedding LA LB) : (h.comp g).comp f = h.comp (g.comp f) := rfl
 
 @[simp, grind =] theorem id_comp (f : OrderedPosetEmbedding LA LB) : (id LB).comp f = f := rfl
+
 @[simp, grind =] theorem comp_id (f : OrderedPosetEmbedding LA LB) : f.comp (id LA) = f := rfl
 
 /-- Canonical ordered-poset embedding `P → ULift.{v} P` lifting universes. -/
@@ -359,6 +384,7 @@ def uliftSymm.{v, u} {P : Type u} [PartialOrder P] (LP : LinearExtensionOrder P)
 
 @[simp, grind =] lemma ulift_apply.{v, u} {P : Type u} [PartialOrder P]
     (LP : LinearExtensionOrder P) (x : P) : ulift.{v} LP x = ULift.up x := rfl
+
 @[simp, grind =] lemma uliftSymm_apply.{v, u} {P : Type u} [PartialOrder P]
     (LP : LinearExtensionOrder P) (x : ULift.{v} P) : uliftSymm.{v} LP x = x.down := rfl
 
@@ -772,6 +798,7 @@ noncomputable def LinearExtensionOrder.cubeMap (LP : LinearExtensionOrder P) (x 
     {x : P} {k : Fin (Nat.card (ProperUpperSet P))} :
     LP.cubeMap x k = true ↔ x ∈ (LP.properUpperSetEnum k).1 := by
   let _ : DecidableEq P := LP.toLinearOrder.toDecidableEq; exact decide_eq_true_iff
+
 @[simp, grind =] lemma LinearExtensionOrder.cubeMap_eq_false_iff (LP : LinearExtensionOrder P)
     {x : P} {k : Fin (Nat.card (ProperUpperSet P))} :
     LP.cubeMap x k = false ↔ x ∉ (LP.properUpperSetEnum k).1 := by

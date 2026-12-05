@@ -202,9 +202,12 @@ section CompletenessAndHilbertBasis
 
 private abbrev ClosedUnitDisk : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1
+
 private def coordComplex (x : EuclideanSpace ℝ (Fin 2)) : ℂ := ⟨x 0, x 1⟩
+
 private def zernikeDiskOnK (n : ℕ) (m : ℤ) : C(ClosedUnitDisk, ℝ) :=
   ⟨fun x ↦ zernikeDisk n m x.1, (continuous_zernikeDisk n m).comp continuous_subtype_val⟩
+
 private def zernikeDiskSpanK : Submodule ℝ C(ClosedUnitDisk, ℝ) :=
   Submodule.span ℝ (Set.range fun k : ValidZernikeIndex ↦ zernikeDiskOnK k.1.1 k.1.2)
 
@@ -236,6 +239,7 @@ private def polyHarmonicOnK (p : ℝ[X]) (m : ℕ) (f : ℂ → ℝ) (hf : Conti
 
 private abbrev polyHarmonicReOnK (p : ℝ[X]) (m : ℕ) : C(ClosedUnitDisk, ℝ) :=
   polyHarmonicOnK p m Complex.re Complex.continuous_re
+
 private abbrev polyHarmonicImOnK (p : ℝ[X]) (m : ℕ) : C(ClosedUnitDisk, ℝ) :=
   polyHarmonicOnK p m Complex.im Complex.continuous_im
 

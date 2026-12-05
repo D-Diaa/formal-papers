@@ -86,6 +86,7 @@ def IsPropertyAWitness {Γ : Type*} [Group Γ] (K : Finset Γ) (ε : ℝ) (S : F
     (∀ x : Γ, Function.support (η x) ⊆ (fun s ↦ x * s) '' (S : Set Γ)) ∧
     (∀ x : Γ, ∑ᶠ z : Γ, η x z = 1) ∧
     ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ z : Γ, |η (x * k) z - η x z| < ε
+
 /-- Definitional unfolding of `Group.IsPropertyAWitness`. -/
 theorem isPropertyAWitness_def {Γ : Type*} [Group Γ] (K : Finset Γ) (ε : ℝ) (S : Finset Γ)
     (η : Γ → Γ → ℝ) :
@@ -93,6 +94,7 @@ theorem isPropertyAWitness_def {Γ : Type*} [Group Γ] (K : Finset Γ) (ε : ℝ
       (∀ x : Γ, Function.support (η x) ⊆ (fun s ↦ x * s) '' (S : Set Γ)) ∧
       (∀ x : Γ, ∑ᶠ z : Γ, η x z = 1) ∧
       ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ z : Γ, |η (x * k) z - η x z| < ε) := rfl
+
 /-- Unfolding characterization of `Group.IsPropertyAWitness`. -/
 @[simp, grind =] theorem isPropertyAWitness_iff {Γ : Type*} [Group Γ] {K : Finset Γ} {ε : ℝ}
     {S : Finset Γ}
@@ -101,12 +103,14 @@ theorem isPropertyAWitness_def {Γ : Type*} [Group Γ] (K : Finset Γ) (ε : ℝ
         (∀ x : Γ, Function.support (η x) ⊆ (fun s ↦ x * s) '' (S : Set Γ)) ∧
         (∀ x : Γ, ∑ᶠ z : Γ, η x z = 1) ∧
         ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ z : Γ, |η (x * k) z - η x z| < ε := Iff.rfl
+
 /-- Monotonicity of `Group.IsPropertyAWitness` when shrinking `K` and enlarging `ε`. -/
 theorem IsPropertyAWitness.mono {Γ : Type*} [Group Γ] {K K' : Finset Γ} {ε ε' : ℝ}
     {S : Finset Γ} {η : Γ → Γ → ℝ}
     (hK : K' ⊆ K) (hε : ε ≤ ε') (h : IsPropertyAWitness K ε S η) :
     IsPropertyAWitness K' ε' S η :=
   ⟨h.1, h.2.1, h.2.2.1, fun x {_} hk ↦ (h.2.2.2 x (hK hk)).trans_le hε⟩
+
 /-- **Yu's Property $\mathrm{A}$** for a discrete group `Γ`: for every finite `K ⊆ Γ` and `ε > 0`,
 there exist a finite `S ⊆ Γ` and probability densities `η x : Γ → ℝ` supported in `(x * ·) '' S`
 satisfying `∑ᶠ z, |η (x * k) z - η x z| < ε` for all `x : Γ` and `k ∈ K`. -/
@@ -116,6 +120,7 @@ def HasGroupPropertyA (Γ : Type*) [Group Γ] : Prop :=
       (∀ x : Γ, Function.support (η x) ⊆ (fun s ↦ x * s) '' (S : Set Γ)) ∧
       (∀ x : Γ, ∑ᶠ z : Γ, η x z = 1) ∧
       ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ z : Γ, |η (x * k) z - η x z| < ε
+
 /-- Definitional unfolding of `Group.HasGroupPropertyA`. -/
 theorem hasGroupPropertyA_def (Γ : Type*) [Group Γ] :
     HasGroupPropertyA Γ = (∀ (K : Finset Γ) {ε : ℝ}, 0 < ε → ∃ (S : Finset Γ) (η : Γ → Γ → ℝ),
@@ -123,6 +128,7 @@ theorem hasGroupPropertyA_def (Γ : Type*) [Group Γ] :
         (∀ x : Γ, Function.support (η x) ⊆ (fun s ↦ x * s) '' (S : Set Γ)) ∧
         (∀ x : Γ, ∑ᶠ z : Γ, η x z = 1) ∧
         ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ z : Γ, |η (x * k) z - η x z| < ε) := rfl
+
 /-- Unfolding characterization of `Group.HasGroupPropertyA`. -/
 @[simp, grind =] theorem hasGroupPropertyA_iff {Γ : Type*} [Group Γ] :
     HasGroupPropertyA Γ ↔ ∀ (K : Finset Γ) {ε : ℝ}, 0 < ε → ∃ (S : Finset Γ) (η : Γ → Γ → ℝ),
@@ -130,10 +136,12 @@ theorem hasGroupPropertyA_def (Γ : Type*) [Group Γ] :
         (∀ x : Γ, Function.support (η x) ⊆ (fun s ↦ x * s) '' (S : Set Γ)) ∧
         (∀ x : Γ, ∑ᶠ z : Γ, η x z = 1) ∧
         ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ z : Γ, |η (x * k) z - η x z| < ε := Iff.rfl
+
 /-- Characterization of `Group.HasGroupPropertyA` via `Group.IsPropertyAWitness`. -/
 theorem hasGroupPropertyA_iff_exists_isPropertyAWitness {Γ : Type*} [Group Γ] :
     HasGroupPropertyA Γ ↔ ∀ (K : Finset Γ) {ε : ℝ}, 0 < ε →
       ∃ (S : Finset Γ) (η : Γ → Γ → ℝ), IsPropertyAWitness K ε S η := Iff.rfl
+
 /-- `(S, μ)` is a `(K, ε)`-witness for dynamical exactness on `Γ` if each `μ x` is a nonnegative
 probability density supported inside `S` with `∑ᶠ w, |μ (x * k) (k⁻¹ * w) - μ x w| < ε`. -/
 def IsExactDiscreteWitness {Γ : Type*} [Group Γ] (K : Finset Γ) (ε : ℝ) (S : Finset Γ)
@@ -141,12 +149,14 @@ def IsExactDiscreteWitness {Γ : Type*} [Group Γ] (K : Finset Γ) (ε : ℝ) (S
   (∀ x w : Γ, 0 ≤ μ x w) ∧ (∀ x : Γ, Function.support (μ x) ⊆ (S : Set Γ)) ∧
     (∀ x : Γ, ∑ᶠ w : Γ, μ x w = 1) ∧
     ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ w : Γ, |μ (x * k) (k⁻¹ * w) - μ x w| < ε
+
 /-- Definitional unfolding of `Group.IsExactDiscreteWitness`. -/
 theorem isExactDiscreteWitness_def {Γ : Type*} [Group Γ] (K : Finset Γ) (ε : ℝ) (S : Finset Γ)
     (μ : Γ → Γ → ℝ) :
     IsExactDiscreteWitness K ε S μ = ((∀ x w : Γ, 0 ≤ μ x w) ∧
       (∀ x : Γ, Function.support (μ x) ⊆ (S : Set Γ)) ∧ (∀ x : Γ, ∑ᶠ w : Γ, μ x w = 1) ∧
       ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ w : Γ, |μ (x * k) (k⁻¹ * w) - μ x w| < ε) := rfl
+
 /-- Unfolding characterization of `Group.IsExactDiscreteWitness`. -/
 @[simp, grind =] theorem isExactDiscreteWitness_iff {Γ : Type*} [Group Γ] {K : Finset Γ} {ε : ℝ}
     {S : Finset Γ}
@@ -154,6 +164,7 @@ theorem isExactDiscreteWitness_def {Γ : Type*} [Group Γ] (K : Finset Γ) (ε :
       (∀ x w : Γ, 0 ≤ μ x w) ∧ (∀ x : Γ, Function.support (μ x) ⊆ (S : Set Γ)) ∧
         (∀ x : Γ, ∑ᶠ w : Γ, μ x w = 1) ∧
         ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ w : Γ, |μ (x * k) (k⁻¹ * w) - μ x w| < ε := Iff.rfl
+
 /-- **Dynamical exactness** (in translated $\ell^1$-density form) for a discrete group `Γ`: for
 every finite `K ⊆ Γ` and `ε > 0`, there exist a finite `S ⊆ Γ` and probability densities
 `μ x : Γ → ℝ` supported in `S` with `∑ᶠ w, |μ (x * k) (k⁻¹ * w) - μ x w| < ε` for all `k ∈ K`. -/
@@ -162,22 +173,26 @@ def IsExactDiscreteGroup (Γ : Type*) [Group Γ] : Prop :=
     (∀ x w : Γ, 0 ≤ μ x w) ∧ (∀ x : Γ, Function.support (μ x) ⊆ (S : Set Γ)) ∧
       (∀ x : Γ, ∑ᶠ w : Γ, μ x w = 1) ∧
       ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ w : Γ, |μ (x * k) (k⁻¹ * w) - μ x w| < ε
+
 /-- Definitional unfolding of `Group.IsExactDiscreteGroup`. -/
 theorem isExactDiscreteGroup_def (Γ : Type*) [Group Γ] :
     IsExactDiscreteGroup Γ = (∀ (K : Finset Γ) {ε : ℝ}, 0 < ε → ∃ (S : Finset Γ) (μ : Γ → Γ → ℝ),
       (∀ x w : Γ, 0 ≤ μ x w) ∧ (∀ x : Γ, Function.support (μ x) ⊆ (S : Set Γ)) ∧
         (∀ x : Γ, ∑ᶠ w : Γ, μ x w = 1) ∧
         ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ w : Γ, |μ (x * k) (k⁻¹ * w) - μ x w| < ε) := rfl
+
 /-- Unfolding characterization of `Group.IsExactDiscreteGroup`. -/
 @[simp, grind =] theorem isExactDiscreteGroup_iff {Γ : Type*} [Group Γ] :
     IsExactDiscreteGroup Γ ↔ ∀ (K : Finset Γ) {ε : ℝ}, 0 < ε → ∃ (S : Finset Γ) (μ : Γ → Γ → ℝ),
       (∀ x w : Γ, 0 ≤ μ x w) ∧ (∀ x : Γ, Function.support (μ x) ⊆ (S : Set Γ)) ∧
         (∀ x : Γ, ∑ᶠ w : Γ, μ x w = 1) ∧
         ∀ (x : Γ) {k : Γ}, k ∈ K → ∑ᶠ w : Γ, |μ (x * k) (k⁻¹ * w) - μ x w| < ε := Iff.rfl
+
 /-- Characterization of `Group.IsExactDiscreteGroup` via `Group.IsExactDiscreteWitness`. -/
 theorem isExactDiscreteGroup_iff_exists_isExactDiscreteWitness {Γ : Type*} [Group Γ] :
     IsExactDiscreteGroup Γ ↔ ∀ (K : Finset Γ) {ε : ℝ}, 0 < ε →
       ∃ (S : Finset Γ) (μ : Γ → Γ → ℝ), IsExactDiscreteWitness K ε S μ := Iff.rfl
+
 /-- Pulling back a Property $\mathrm{A}$ witness `η` via `μ x w = η x (x * w)` produces a dynamical
 exactness witness over the same finite support `S`. -/
 theorem IsPropertyAWitness.toIsExactDiscreteWitness {Γ : Type*} [Group Γ] {K : Finset Γ} {ε : ℝ}
@@ -192,6 +207,7 @@ theorem IsPropertyAWitness.toIsExactDiscreteWitness {Γ : Type*} [Group Γ] {K :
     simp_rw [hmul]
     exact (finsum_comp_equiv (Equiv.mulLeft x)
       (f := fun z ↦ |η (x * k) z - η x z|)).trans_lt (hη.2.2.2 x hk)
+
 /-- Translating a dynamical exactness witness `μ` via `η x z = μ x (x⁻¹ * z)` produces a Property
 $\mathrm{A}$ witness over the same finite support `S`. -/
 theorem IsExactDiscreteWitness.toIsPropertyAWitness {Γ : Type*} [Group Γ] {K : Finset Γ} {ε : ℝ}
@@ -210,6 +226,7 @@ theorem IsExactDiscreteWitness.toIsPropertyAWitness {Γ : Type*} [Group Γ] {K :
     rw [mul_inv_rev, mul_assoc, inv_mul_cancel_left]
   simp_rw [hsimp]
   exact hμ.2.2.2 x hk
+
 /-- Exact equivalence between `IsPropertyAWitness` and `IsExactDiscreteWitness` under left
 translation `μ x w = η x (x * w)`. -/
 theorem isPropertyAWitness_iff_isExactDiscreteWitness {Γ : Type*} [Group Γ] {K : Finset Γ}
@@ -218,21 +235,25 @@ theorem isPropertyAWitness_iff_isExactDiscreteWitness {Γ : Type*} [Group Γ] {K
     IsPropertyAWitness K ε S η ↔ IsExactDiscreteWitness K ε S (fun x w ↦ η x (x * w)) :=
   ⟨IsPropertyAWitness.toIsExactDiscreteWitness, fun h ↦ by
     simpa only [mul_inv_cancel_left] using h.toIsPropertyAWitness⟩
+
 /-- Every group with Yu's Property $\mathrm{A}$ is dynamically exact. -/
 theorem HasGroupPropertyA.isExactDiscreteGroup {Γ : Type*} [Group Γ] (h : HasGroupPropertyA Γ) :
     IsExactDiscreteGroup Γ := fun K {_} hε ↦
   let ⟨S, η, hη⟩ := h K hε
   ⟨S, fun x w ↦ η x (x * w), IsPropertyAWitness.toIsExactDiscreteWitness hη⟩
+
 /-- Every dynamically exact discrete group has Yu's Property $\mathrm{A}$. -/
 theorem IsExactDiscreteGroup.hasGroupPropertyA {Γ : Type*} [Group Γ] (h : IsExactDiscreteGroup Γ) :
     HasGroupPropertyA Γ := fun K {_} hε ↦
   let ⟨S, μ, hμ⟩ := h K hε
   ⟨S, fun x z ↦ μ x (x⁻¹ * z), IsExactDiscreteWitness.toIsPropertyAWitness hμ⟩
+
 /-- **Ozawa's Dynamical Exactness Equivalence (translated $\ell^1$-density form)**: a discrete group
 `Γ` has Yu's Property $\mathrm{A}$ if and only if `Γ` is dynamically exact. -/
 theorem hasGroupPropertyA_iff_isExactDiscreteGroup (Γ : Type*) [Group Γ] :
     HasGroupPropertyA Γ ↔ IsExactDiscreteGroup Γ :=
   ⟨HasGroupPropertyA.isExactDiscreteGroup, IsExactDiscreteGroup.hasGroupPropertyA⟩
+
 /-- Any discrete group failing Yu's Property $\mathrm{A}$ also fails dynamical exactness. -/
 theorem not_isExactDiscreteGroup_of_not_hasGroupPropertyA {Γ : Type*} [Group Γ]
     (h : ¬ HasGroupPropertyA Γ) :
@@ -271,6 +292,7 @@ end Group
 theorem MulEquiv.hasGroupPropertyA_iff {Γ₁ Γ₂ : Type*} [Group Γ₁] [Group Γ₂] (e : Γ₁ ≃* Γ₂) :
     Group.HasGroupPropertyA Γ₁ ↔ Group.HasGroupPropertyA Γ₂ :=
   ⟨fun h ↦ h.of_mulEquiv e, fun h ↦ h.of_mulEquiv e.symm⟩
+
 /-- Cross-universe group-isomorphism invariance of `Group.IsExactDiscreteGroup`. -/
 theorem MulEquiv.isExactDiscreteGroup_iff {Γ₁ Γ₂ : Type*} [Group Γ₁] [Group Γ₂] (e : Γ₁ ≃* Γ₂) :
     Group.IsExactDiscreteGroup Γ₁ ↔ Group.IsExactDiscreteGroup Γ₂ := by
@@ -292,35 +314,44 @@ theorem hasGroupPropertyA_of_finite (Γ : Type*) [Group Γ] [Finite Γ] : HasGro
     fun _ ↦ ?_, fun _ {_} _ ↦ by simpa only [sub_self, abs_zero, finsum_zero] using hε⟩
   rw [finsum_eq_sum_of_fintype, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     mul_inv_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)]
+
 /-- Every finite group is dynamically exact (`Group.IsExactDiscreteGroup`). -/
 theorem isExactDiscreteGroup_of_finite (Γ : Type*) [Group Γ] [Finite Γ] :
     IsExactDiscreteGroup Γ := (hasGroupPropertyA_of_finite Γ).isExactDiscreteGroup
+
 private def rightCosetQuot {Γ : Type*} [Group Γ] (H : Subgroup Γ) (z : Γ) : Γ ⧸ H :=
   ((z⁻¹ : Γ) : Γ ⧸ H)
+
 private lemma rightCosetQuot_mul_left {Γ : Type*} [Group Γ] (H : Subgroup Γ) (h : H) (z : Γ) :
     rightCosetQuot H ((h : Γ) * z) = rightCosetQuot H z := by
   dsimp only [rightCosetQuot]
   rw [QuotientGroup.eq, inv_inv, mul_inv_cancel_right]
   exact h.2
+
 private lemma mem_of_mul_out_rightCosetQuot {Γ : Type*} [Group Γ] (H : Subgroup Γ) (z : Γ) :
     z * Quot.out (rightCosetQuot H z) ∈ H := by
   have hout : ((Quot.out (rightCosetQuot H z) : Γ) : Γ ⧸ H) = ((z⁻¹ : Γ) : Γ ⧸ H) :=
     Quot.out_eq (rightCosetQuot H z)
   have hmem := QuotientGroup.eq.mp hout.symm
   rwa [inv_inv] at hmem
+
 private noncomputable def rightCosetProj {Γ : Type*} [Group Γ] (H : Subgroup Γ) (z : Γ) : H :=
   ⟨z * Quot.out (rightCosetQuot H z), mem_of_mul_out_rightCosetQuot H z⟩
+
 private noncomputable def rightCosetRep {Γ : Type*} [Group Γ] (H : Subgroup Γ) (z : Γ) : Γ :=
   (Quot.out (rightCosetQuot H z))⁻¹
+
 private lemma coe_rightCosetProj_mul_rightCosetRep {Γ : Type*} [Group Γ] (H : Subgroup Γ) (z : Γ) :
     (rightCosetProj H z : Γ) * rightCosetRep H z = z :=
   mul_inv_cancel_right z (Quot.out (rightCosetQuot H z))
+
 private lemma rightCosetProj_mul_left {Γ : Type*} [Group Γ] (H : Subgroup Γ) (h : H) (z : Γ) :
     rightCosetProj H ((h : Γ) * z) = h * rightCosetProj H z := by
   apply Subtype.ext
   change ((h : Γ) * z) * Quot.out (rightCosetQuot H ((h : Γ) * z)) =
     (h : Γ) * (z * Quot.out (rightCosetQuot H z))
   rw [rightCosetQuot_mul_left, mul_assoc]
+
 private noncomputable def rightCosetEquiv {Γ : Type*} [Group Γ] (H : Subgroup Γ) :
     Γ ≃ H × (Γ ⧸ H) where
   toFun z := (rightCosetProj H z, rightCosetQuot H z)
@@ -336,6 +367,7 @@ private noncomputable def rightCosetEquiv {Γ : Type*} [Group Γ] (H : Subgroup 
     change ((h : Γ) * (Quot.out q)⁻¹) * Quot.out (rightCosetQuot H ((h : Γ) * (Quot.out q)⁻¹)) =
       (h : Γ)
     rw [hq, inv_mul_cancel_right]
+
 /-- **Subgroup permanence of Yu's Property $\mathrm{A}$**: every subgroup `H ≤ Γ` of a group `Γ`
 with Property $\mathrm{A}$ also has Property $\mathrm{A}$, proved by pushing forward densities along
 the left-`H`-equivariant right-coset projection `π_H : Γ → H`. -/
@@ -416,14 +448,17 @@ theorem HasGroupPropertyA.subgroup {Γ : Type*} [Group Γ] (hΓ : HasGroupProper
       _ = ∑ᶠ z : Γ, |η ((h : Γ) * (k : Γ)) z - η (h : Γ) z| :=
           (finsum_eq_sum_of_support_subset _ hZ_supp).symm
       _ < ε := hvar (h : Γ) hk_mem
+
 /-- Yu's Property $\mathrm{A}$ pulls back along any injective group homomorphism `f : H →* Γ`. -/
 theorem HasGroupPropertyA.of_injective {Γ H : Type*} [Group Γ] [Group H]
     (hΓ : HasGroupPropertyA Γ) (f : H →* Γ) (hf : Function.Injective f) : HasGroupPropertyA H :=
   (MonoidHom.ofInjective hf).hasGroupPropertyA_iff.mpr (hΓ.subgroup f.range)
+
 /-- Dynamical exactness passes to arbitrary subgroups `H ≤ Γ`. -/
 theorem IsExactDiscreteGroup.subgroup {Γ : Type*} [Group Γ] (hΓ : IsExactDiscreteGroup Γ)
     (H : Subgroup Γ) : IsExactDiscreteGroup H :=
   (hΓ.hasGroupPropertyA.subgroup H).isExactDiscreteGroup
+
 private lemma finsum_dite_mem_subgroup {Γ : Type*} [Group Γ] (H : Subgroup Γ)
     [DecidablePred (· ∈ H)] {U : Finset H} (f : H → ℝ) (hsupp : Function.support f ⊆ (U : Set H)) :
     (∑ᶠ z : Γ, if hz : z ∈ H then f ⟨z, hz⟩ else 0) = ∑ᶠ u : H, f u := by
@@ -440,6 +475,7 @@ private lemma finsum_dite_mem_subgroup {Γ : Type*} [Group Γ] (H : Subgroup Γ)
     _ = ∑ u ∈ U, F (u : Γ) := Finset.sum_map U ιH F
     _ = ∑ u ∈ U, f u := Finset.sum_congr rfl fun u _ ↦ by simp [F, u.2]
     _ = ∑ᶠ u : H, f u := (finsum_eq_sum_of_support_subset f hsupp).symm
+
 /-- **Finite-index upward induction for Yu's Property $\mathrm{A}$**: if `H ≤ Γ` has finite index
 and `HasGroupPropertyA H`, then `HasGroupPropertyA Γ`. -/
 theorem HasGroupPropertyA.of_finiteIndex_subgroup {Γ : Type*} [Group Γ] (H : Subgroup Γ)
@@ -507,14 +543,17 @@ theorem HasGroupPropertyA.of_finiteIndex_subgroup {Γ : Type*} [Group Γ] (H : S
     simp_rw [hpt]
     rw [finsum_dite_mem_subgroup H _ hdiff_supp, hproj_mul]
     exact hvar_H (rightCosetProj H x) hq_mem
+
 /-- For any finite-index subgroup `H ≤ Γ`, `HasGroupPropertyA Γ ↔ HasGroupPropertyA H`. -/
 theorem hasGroupPropertyA_iff_of_finiteIndex {Γ : Type*} [Group Γ] (H : Subgroup Γ)
     [H.FiniteIndex] : HasGroupPropertyA Γ ↔ HasGroupPropertyA H :=
   ⟨fun hΓ ↦ hΓ.subgroup H, HasGroupPropertyA.of_finiteIndex_subgroup H⟩
+
 /-- Upward finite-index induction for `Group.IsExactDiscreteGroup`. -/
 theorem IsExactDiscreteGroup.of_finiteIndex_subgroup {Γ : Type*} [Group Γ] (H : Subgroup Γ)
     [H.FiniteIndex] (hH : IsExactDiscreteGroup H) : IsExactDiscreteGroup Γ :=
   (HasGroupPropertyA.of_finiteIndex_subgroup H hH.hasGroupPropertyA).isExactDiscreteGroup
+
 /-- Finite-index subgroup equivalence for `Group.IsExactDiscreteGroup`. -/
 theorem isExactDiscreteGroup_iff_of_finiteIndex {Γ : Type*} [Group Γ] (H : Subgroup Γ)
     [H.FiniteIndex] : IsExactDiscreteGroup Γ ↔ IsExactDiscreteGroup H := by
@@ -576,16 +615,19 @@ theorem TauCeti.HasFoelnerSets.hasGroupPropertyA {Γ : Type*} [Group Γ]
       tsum_eq_sum hzero_k
     rw [finsum_eq_sum_of_support_subset _ hsupp_k, ← htsum_k]
     exact (Finset.single_le_sum (fun g _ ↦ tsum_nonneg fun w ↦ abs_nonneg _) hk).trans_lt hpvar
+
 /-- Every group admitting counting-measure Følner sets is dynamically exact. -/
 theorem TauCeti.HasFoelnerSets.isExactDiscreteGroup {Γ : Type*} [Group Γ]
     (h : TauCeti.HasFoelnerSets Γ) : Group.IsExactDiscreteGroup Γ :=
   h.hasGroupPropertyA.isExactDiscreteGroup
+
 /-- Every amenable discrete topological group (`TauCeti.Amenable`) satisfies Yu's Property
 $\mathrm{A}$. -/
 theorem TauCeti.Amenable.hasGroupPropertyA {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
     [IsTopologicalGroup Γ] [DiscreteTopology Γ] (h : TauCeti.Amenable Γ) :
     Group.HasGroupPropertyA Γ :=
   (TauCeti.amenable_iff_hasFoelnerSets.mp h).hasGroupPropertyA
+
 /-- Every amenable discrete topological group (`TauCeti.Amenable`) is dynamically exact. -/
 theorem TauCeti.Amenable.isExactDiscreteGroup {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
     [IsTopologicalGroup Γ] [DiscreteTopology Γ] (h : TauCeti.Amenable Γ) :
@@ -598,6 +640,7 @@ $\mathrm{A}$. -/
 theorem IsVirtuallyNilpotent.hasGroupPropertyA {Γ : Type*} [Group Γ]
     (h : IsVirtuallyNilpotent Γ) : HasGroupPropertyA Γ :=
   (TauCeti.HasFoelnerSets.of_isVirtuallyNilpotent h).hasGroupPropertyA
+
 /-- Every virtually nilpotent group (`Group.IsVirtuallyNilpotent`) is dynamically exact. -/
 theorem IsVirtuallyNilpotent.isExactDiscreteGroup {Γ : Type*} [Group Γ]
     (h : IsVirtuallyNilpotent Γ) : IsExactDiscreteGroup Γ :=
@@ -609,24 +652,31 @@ section ConcreteWitnesses
 $\mathrm{A}$. -/
 theorem hasGroupPropertyA_multiplicative_int : HasGroupPropertyA (Multiplicative ℤ) :=
   TauCeti.hasFoelnerSets_multiplicative_int.hasGroupPropertyA
+
 /-- `[Nontrivial]` infinite positive witness: `Multiplicative ℤ` is dynamically exact. -/
 theorem isExactDiscreteGroup_multiplicative_int : IsExactDiscreteGroup (Multiplicative ℤ) :=
   hasGroupPropertyA_multiplicative_int.isExactDiscreteGroup
+
 /-- Two-point translated uniform probability kernel on `Multiplicative ℤ` assigning mass `1 / 2` to
 `x` and `x * Multiplicative.ofAdd 1`. -/
 noncomputable def intTwoPointDensity (x z : Multiplicative ℤ) : ℝ :=
   if z = x ∨ z = x * Multiplicative.ofAdd 1 then 1 / 2 else 0
+
 /-- Evaluation of `Group.intTwoPointDensity`. -/
 @[simp, grind =] theorem intTwoPointDensity_apply (x z : Multiplicative ℤ) :
     intTwoPointDensity x z = if z = x ∨ z = x * Multiplicative.ofAdd 1 then 1 / 2 else 0 := rfl
+
 /-- Dirac delta probability kernel on `Multiplicative ℤ` assigning mass `1` to `z = x`. -/
 noncomputable def intDiracDensity (x z : Multiplicative ℤ) : ℝ :=
   if z = x then 1 else 0
+
 /-- Evaluation of `Group.intDiracDensity`. -/
 @[simp, grind =] theorem intDiracDensity_apply (x z : Multiplicative ℤ) :
     intDiracDensity x z = if z = x then 1 else 0 := rfl
+
 private lemma ofAdd_one_ne_one : Multiplicative.ofAdd (1 : ℤ) ≠ (1 : Multiplicative ℤ) := by
   decide
+
 /-- `[Nontrivial]` positive witness for `Group.IsPropertyAWitness` on `Multiplicative ℤ`. -/
 theorem isPropertyAWitness_intTwoPointDensity :
     IsPropertyAWitness {Multiplicative.ofAdd (1 : ℤ)} (3 / 2)
@@ -691,6 +741,7 @@ theorem isPropertyAWitness_intTwoPointDensity :
       exact Function.mem_support.mp hz hzero
     rw [finsum_eq_sum_of_support_subset _ hsupp, Finset.sum_pair hac, hval_a, hval_c]
     norm_num
+
 /-- `[Nontrivial]` negative witness for `Group.IsPropertyAWitness` on `Multiplicative ℤ`: the Dirac
 delta kernel fails tolerance `< 3 / 2` at `Multiplicative.ofAdd 1` (variation equals `2`). -/
 theorem not_isPropertyAWitness_intDiracDensity :
@@ -710,11 +761,13 @@ theorem not_isPropertyAWitness_intDiracDensity :
   rw [finsum_eq_sum_of_support_subset _ hsupp, Finset.sum_pair ofAdd_one_ne_one.symm] at hlt
   simp only [intDiracDensity_apply, ofAdd_one_ne_one.symm, ofAdd_one_ne_one, ↓reduceIte] at hlt
   norm_num at hlt
+
 /-- `[Nontrivial]` positive witness for `Group.IsExactDiscreteWitness` on `Multiplicative ℤ`. -/
 theorem isExactDiscreteWitness_intTwoPointDensity :
     IsExactDiscreteWitness {Multiplicative.ofAdd (1 : ℤ)} (3 / 2)
       {1, Multiplicative.ofAdd (1 : ℤ)} (fun x w ↦ intTwoPointDensity x (x * w)) :=
   isPropertyAWitness_intTwoPointDensity.toIsExactDiscreteWitness
+
 /-- `[Nontrivial]` negative witness for `Group.IsExactDiscreteWitness` on `Multiplicative ℤ`: the
 translated Dirac delta kernel fails tolerance `< 3 / 2` at `Multiplicative.ofAdd 1`. -/
 theorem not_isExactDiscreteWitness_intDiracDensity :
@@ -729,31 +782,38 @@ section Obstructions
 /-- Every group failing Yu's Property $\mathrm{A}$ (`¬ Group.HasGroupPropertyA`) is infinite. -/
 theorem infinite_of_not_hasGroupPropertyA {Γ : Type*} [Group Γ] (h : ¬ HasGroupPropertyA Γ) :
     Infinite Γ := not_finite_iff_infinite.mp fun _ ↦ h (hasGroupPropertyA_of_finite Γ)
+
 /-- Every group failing Yu's Property $\mathrm{A}$ admits no counting-measure Følner sets. -/
 theorem not_hasFoelnerSets_of_not_hasGroupPropertyA {Γ : Type*} [Group Γ]
     (h : ¬ HasGroupPropertyA Γ) : ¬ TauCeti.HasFoelnerSets Γ := fun hF ↦ h hF.hasGroupPropertyA
+
 /-- Every discrete group failing Yu's Property $\mathrm{A}$ is non-amenable
 (`¬ TauCeti.Amenable`). -/
 theorem not_amenable_of_not_hasGroupPropertyA {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
     [IsTopologicalGroup Γ] [DiscreteTopology Γ] (h : ¬ HasGroupPropertyA Γ) :
     ¬ TauCeti.Amenable Γ := fun ham ↦ h ham.hasGroupPropertyA
+
 /-- Every group failing Yu's Property $\mathrm{A}$ is not virtually nilpotent. -/
 theorem not_isVirtuallyNilpotent_of_not_hasGroupPropertyA {Γ : Type*} [Group Γ]
     (h : ¬ HasGroupPropertyA Γ) : ¬ IsVirtuallyNilpotent Γ := fun hvn ↦ h hvn.hasGroupPropertyA
+
 /-- If `Γ` fails Yu's Property $\mathrm{A}$, no finite-index subgroup `H ≤ Γ` has Property
 $\mathrm{A}$. -/
 theorem not_hasGroupPropertyA_finiteIndex_subgroup {Γ : Type*} [Group Γ]
     (h : ¬ HasGroupPropertyA Γ) (H : Subgroup Γ) [H.FiniteIndex] : ¬ HasGroupPropertyA H :=
   fun hH ↦ h (.of_finiteIndex_subgroup H hH)
+
 /-- If `Γ` fails Yu's Property $\mathrm{A}$, no finite-index subgroup `H ≤ Γ` is dynamically
 exact. -/
 theorem not_isExactDiscreteGroup_finiteIndex_subgroup {Γ : Type*} [Group Γ]
     (h : ¬ HasGroupPropertyA Γ) (H : Subgroup Γ) [H.FiniteIndex] : ¬ IsExactDiscreteGroup H :=
   fun hH ↦ not_hasGroupPropertyA_finiteIndex_subgroup h H hH.hasGroupPropertyA
+
 /-- If `Γ` fails Yu's Property $\mathrm{A}$, no finite-index subgroup `H ≤ Γ` admits Følner sets. -/
 theorem not_hasFoelnerSets_finiteIndex_subgroup {Γ : Type*} [Group Γ]
     (h : ¬ HasGroupPropertyA Γ) (H : Subgroup Γ) [H.FiniteIndex] : ¬ TauCeti.HasFoelnerSets H :=
   fun hH ↦ not_hasGroupPropertyA_finiteIndex_subgroup h H hH.hasGroupPropertyA
+
 /-- Under Gromov's polynomial growth characterization in `Type u`, any group `Γ : Type u` failing
 Yu's Property $\mathrm{A}$ has superpolynomial growth for every `Group.IsFiniteSymmGenSet S`. -/
 theorem hasSuperpolynomialGrowthSet_of_not_hasGroupPropertyA.{u} {Γ : Type u} [Group Γ]
@@ -784,34 +844,41 @@ private theorem exists_mulEquiv_univ_of_fg.{u, v} {Γ : Type u} [Group Γ] (hfg 
   let Q₀ : Type := FreeGroup (Fin n) ⧸ π.ker
   exact ⟨ULift.{v} Q₀, inferInstance,
     ⟨MulEquiv.ulift.trans (QuotientGroup.quotientKerEquivOfSurjective π hsurj)⟩⟩
+
 /-- **Gromov's Random Non-Property-$\mathrm{A}$ Monster Property (2003)** in universe `u`:
 existence of a finitely generated infinite group `Γ : Type u` failing Yu's Property $\mathrm{A}$. -/
 def GromovRandomNonPropertyAMonster.{u} : Prop :=
   ∃ (Γ : Type u) (_ : Group Γ), Group.FG Γ ∧ Infinite Γ ∧ ¬ HasGroupPropertyA Γ
+
 /-- Definitional unfolding of `Group.GromovRandomNonPropertyAMonster`. -/
 theorem gromovRandomNonPropertyAMonster_def.{u} :
     GromovRandomNonPropertyAMonster.{u} =
       ∃ (Γ : Type u) (_ : Group Γ), Group.FG Γ ∧ Infinite Γ ∧ ¬ HasGroupPropertyA Γ := rfl
+
 /-- Unfolding characterization of `Group.GromovRandomNonPropertyAMonster`. -/
 @[simp, grind =] theorem gromovRandomNonPropertyAMonster_iff.{u} :
     GromovRandomNonPropertyAMonster.{u} ↔
       ∃ (Γ : Type u) (_ : Group Γ), Group.FG Γ ∧ Infinite Γ ∧ ¬ HasGroupPropertyA Γ := Iff.rfl
+
 /-- **Arzhantseva–Osajda Haagerup Non-Property-$\mathrm{A}$ Property (2014)** in universe `u`:
 existence of a finitely generated infinite group `Γ : Type u` satisfying
 `TauCeti.HasHaagerupProperty` and failing Yu's Property $\mathrm{A}$. -/
 def ArzhantsevaOsajdaHaagerupNonPropertyA.{u} : Prop :=
   ∃ (Γ : Type u) (_ : Group Γ),
     Group.FG Γ ∧ Infinite Γ ∧ TauCeti.HasHaagerupProperty Γ ∧ ¬ HasGroupPropertyA Γ
+
 /-- Definitional unfolding of `Group.ArzhantsevaOsajdaHaagerupNonPropertyA`. -/
 theorem arzhantsevaOsajdaHaagerupNonPropertyA_def.{u} :
     ArzhantsevaOsajdaHaagerupNonPropertyA.{u} =
       ∃ (Γ : Type u) (_ : Group Γ),
         Group.FG Γ ∧ Infinite Γ ∧ TauCeti.HasHaagerupProperty Γ ∧ ¬ HasGroupPropertyA Γ := rfl
+
 /-- Unfolding characterization of `Group.ArzhantsevaOsajdaHaagerupNonPropertyA`. -/
 @[simp, grind =] theorem arzhantsevaOsajdaHaagerupNonPropertyA_iff.{u} :
     ArzhantsevaOsajdaHaagerupNonPropertyA.{u} ↔
       ∃ (Γ : Type u) (_ : Group Γ),
         Group.FG Γ ∧ Infinite Γ ∧ TauCeti.HasHaagerupProperty Γ ∧ ¬ HasGroupPropertyA Γ := Iff.rfl
+
 /-- Equivalence omitting `Infinite Γ`, since every group failing `Group.HasGroupPropertyA` is
 automatically infinite (`Group.infinite_of_not_hasGroupPropertyA`). -/
 theorem arzhantsevaOsajdaHaagerupNonPropertyA_iff_exists_fg.{u} :
@@ -821,12 +888,14 @@ theorem arzhantsevaOsajdaHaagerupNonPropertyA_iff_exists_fg.{u} :
   ⟨fun ⟨Γ, hG, hfg, _, haT, hnA⟩ ↦ ⟨Γ, hG, hfg, haT, hnA⟩,
     fun ⟨Γ, hG, hfg, haT, hnA⟩ ↦
       ⟨Γ, hG, hfg, @infinite_of_not_hasGroupPropertyA Γ hG hnA, haT, hnA⟩⟩
+
 /-- `Group.ArzhantsevaOsajdaHaagerupNonPropertyA` unconditionally implies
 `Group.GromovRandomNonPropertyAMonster`. -/
 theorem ArzhantsevaOsajdaHaagerupNonPropertyA.gromovRandomNonPropertyAMonster.{u}
     (hAO : ArzhantsevaOsajdaHaagerupNonPropertyA.{u}) : GromovRandomNonPropertyAMonster.{u} :=
   let ⟨Γ, hG, hfg, hinf, _, hnA⟩ := hAO
   ⟨Γ, hG, hfg, hinf, hnA⟩
+
 private theorem gromovRandomNonPropertyAMonster_univ_imp.{u, v}
     (h : GromovRandomNonPropertyAMonster.{u}) : GromovRandomNonPropertyAMonster.{v} := by
   rcases h with ⟨Γ, _, hfg, _, hnA⟩
@@ -834,10 +903,12 @@ private theorem gromovRandomNonPropertyAMonster_univ_imp.{u, v}
   have hnA' : ¬ HasGroupPropertyA Γ' := fun hA' ↦ hnA (e.hasGroupPropertyA_iff.mp hA')
   exact ⟨Γ', inferInstance, Group.fg_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective,
     infinite_of_not_hasGroupPropertyA hnA', hnA'⟩
+
 /-- Cross-universe equivalence of `Group.GromovRandomNonPropertyAMonster` across `u` and `v`. -/
 theorem gromovRandomNonPropertyAMonster_iff_univ.{u, v} :
     GromovRandomNonPropertyAMonster.{u} ↔ GromovRandomNonPropertyAMonster.{v} :=
   ⟨gromovRandomNonPropertyAMonster_univ_imp, gromovRandomNonPropertyAMonster_univ_imp⟩
+
 private theorem arzhantsevaOsajdaHaagerupNonPropertyA_univ_imp.{u, v}
     (h : ArzhantsevaOsajdaHaagerupNonPropertyA.{u}) :
     ArzhantsevaOsajdaHaagerupNonPropertyA.{v} := by
@@ -846,11 +917,13 @@ private theorem arzhantsevaOsajdaHaagerupNonPropertyA_univ_imp.{u, v}
   have hnA' : ¬ HasGroupPropertyA Γ' := fun hA' ↦ hnA (e.hasGroupPropertyA_iff.mp hA')
   exact ⟨Γ', inferInstance, Group.fg_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective,
     infinite_of_not_hasGroupPropertyA hnA', e.hasHaagerupProperty_iff.mpr haT, hnA'⟩
+
 /-- Cross-universe equivalence of `Group.ArzhantsevaOsajdaHaagerupNonPropertyA` across `u` and
 `v`. -/
 theorem arzhantsevaOsajdaHaagerupNonPropertyA_iff_univ.{u, v} :
     ArzhantsevaOsajdaHaagerupNonPropertyA.{u} ↔ ArzhantsevaOsajdaHaagerupNonPropertyA.{v} :=
   ⟨arzhantsevaOsajdaHaagerupNonPropertyA_univ_imp, arzhantsevaOsajdaHaagerupNonPropertyA_univ_imp⟩
+
 /-- **Full Rigidity Elimination of `Group.ArzhantsevaOsajdaHaagerupNonPropertyA`**: yields a
 finitely generated infinite group `Γ : Type u` with `TauCeti.HasHaagerupProperty` that fails Yu's
 Property $\mathrm{A}$, dynamical exactness, Følner amenability, and virtual nilpotency, admits no
@@ -883,6 +956,7 @@ theorem ArzhantsevaOsajdaHaagerupNonPropertyA.exists_rigidity_monster.{u}
   exact ⟨not_hasGroupPropertyA_finiteIndex_subgroup hnA H,
     not_isExactDiscreteGroup_finiteIndex_subgroup hnA H,
     not_hasFoelnerSets_finiteIndex_subgroup hnA H⟩
+
 /-- **Superpolynomial Rigidity Corollary under Gromov's Polynomial Growth Characterization**:
 combining `Group.ArzhantsevaOsajdaHaagerupNonPropertyA` with Gromov's characterization of weakly
 polynomial growth yields a finitely generated infinite Haagerup monster `Γ : Type u` satisfying all

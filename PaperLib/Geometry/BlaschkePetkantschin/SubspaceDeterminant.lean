@@ -53,9 +53,11 @@ private lemma map_orthogonal_linearIsometryEquiv {F : Type*} [NormedAddCommGroup
   · rw [← U.inner_map_map w (U.symm y), U.apply_symm_apply]; exact hy (U w) ⟨w, hw, rfl⟩
   · rintro ⟨x, hx, rfl⟩ _ ⟨w, hw, rfl⟩
     change ⟪U w, U x⟫_ℝ = 0; rw [U.inner_map_map]; exact hx w hw
+
 private def submoduleMapLinearIsometryEquiv {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] (U : E ≃ₗᵢ[ℝ] F) (W : Submodule ℝ E) : W ≃ₗᵢ[ℝ] W.map U.toLinearMap :=
   ⟨LinearEquiv.submoduleMap U.toLinearEquiv W, fun x ↦ U.norm_map (x : E)⟩
+
 private def comapSubtypeLinearIsometryEquiv {A K : Submodule ℝ E} (hA : A ≤ K) :
     A.comap K.subtype ≃ₗᵢ[ℝ] A :=
   { toFun := fun x ↦ ⟨(x : K), x.2⟩, invFun := fun y ↦ ⟨⟨(y : E), hA y.2⟩, y.2⟩,
@@ -64,12 +66,16 @@ private def comapSubtypeLinearIsometryEquiv {A K : Submodule ℝ E} (hA : A ≤ 
 variable [FiniteDimensional ℝ E]
 private lemma starProjection_congr {W₁ W₂ : Submodule ℝ E} (h : W₁ = W₂) :
     W₁.starProjection = W₂.starProjection := by subst h; rfl
+
 private def rawSubspaceEndo (L M : Submodule ℝ E) : L →ₗ[ℝ] L :=
   L.orthogonalProjectionOnto.toLinearMap ∘ₗ Mᗮ.starProjection.toLinearMap ∘ₗ L.subtype
+
 private abbrev rawProjMap (L M : Submodule ℝ E) : L →ₗ[ℝ] E :=
   Mᗮ.starProjection.toLinearMap ∘ₗ L.subtype
+
 private def rawSubspaceDet (L M : Submodule ℝ E) : ℝ :=
   Real.sqrt (LinearMap.det (rawSubspaceEndo L M))
+
 private lemma adjoint_rawProjMap (L M : Submodule ℝ E) : (rawProjMap L M).adjoint =
     L.orthogonalProjectionOnto.toLinearMap ∘ₗ Mᗮ.starProjection.toLinearMap := by
   refine LinearMap.ext fun y ↦ ext_inner_left ℝ fun x ↦ ?_; rw [LinearMap.adjoint_inner_right]
@@ -77,18 +83,22 @@ private lemma adjoint_rawProjMap (L M : Submodule ℝ E) : (rawProjMap L M).adjo
     ⟪x, L.orthogonalProjectionOnto (Mᗮ.starProjection y)⟫_ℝ
   rw [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left]
   exact Submodule.starProjection_isSymmetric Mᗮ (x : E) y
+
 private lemma rawSubspaceEndo_eq_adjoint_comp (L M : Submodule ℝ E) :
     rawSubspaceEndo L M = (rawProjMap L M).adjoint ∘ₗ rawProjMap L M := by
   rw [adjoint_rawProjMap]; refine LinearMap.ext fun x ↦ ?_
   change L.orthogonalProjectionOnto (Mᗮ.starProjection (x : E)) =
     L.orthogonalProjectionOnto (Mᗮ.starProjection (Mᗮ.starProjection (x : E)))
   rw [Submodule.starProjection_eq_self_iff.mpr (Mᗮ.starProjection_apply_mem (x : E))]
+
 private lemma rawSubspaceDet_eq_normDet (L M : Submodule ℝ E) :
     rawSubspaceDet L M = (rawProjMap L M).normDet := by
   rw [rawSubspaceDet, rawSubspaceEndo_eq_adjoint_comp, ← (rawProjMap L M).normDet_sq]
   simp [Real.sqrt_sq (rawProjMap L M).normDet_nonneg]
+
 private lemma rawSubspaceDet_nonneg (L M : Submodule ℝ E) : 0 ≤ rawSubspaceDet L M := by
   rw [rawSubspaceDet_eq_normDet]; exact LinearMap.normDet_nonneg _
+
 private lemma rawSubspaceDet_sq_eq_det_gram {ι : Type*} [Fintype ι] [DecidableEq ι]
     (L M : Submodule ℝ E) (b : OrthonormalBasis ι ℝ L) : rawSubspaceDet L M ^ 2 =
       (Matrix.of fun i j : ι ↦
@@ -97,12 +107,14 @@ private lemma rawSubspaceDet_sq_eq_det_gram {ι : Type*} [Fintype ι] [Decidable
   simpa only [RCLike.ofReal_real_eq_id, id_eq, Matrix.gram, rawProjMap, LinearMap.comp_apply,
     Submodule.coe_subtype, ContinuousLinearMap.coe_coe] using
     (rawProjMap L M).normDet_sq_eq_det_gram b
+
 private lemma inner_starProjection_orthogonal (M : Submodule ℝ E) (x y : E) :
     ⟪Mᗮ.starProjection x, Mᗮ.starProjection y⟫_ℝ = ⟪x, y⟫_ℝ - ⟪M.starProjection x, y⟫_ℝ := by
   refine (Submodule.starProjection_isSymmetric Mᗮ (Mᗮ.starProjection x) y).symm.trans ?_
   rw [ContinuousLinearMap.coe_coe,
     Submodule.starProjection_eq_self_iff.mpr (Mᗮ.starProjection_apply_mem x)]
   simp [Submodule.starProjection_orthogonal, inner_sub_left]
+
 private lemma gram_starProjection_orthogonal_eq_one_sub {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype κ] {L M : Submodule ℝ E} (bL : OrthonormalBasis ι ℝ L) (bM : OrthonormalBasis κ ℝ M) :
     (Matrix.of fun i j : ι ↦ ⟪Mᗮ.starProjection (bL i : E), Mᗮ.starProjection (bL j : E)⟫_ℝ) =
@@ -118,6 +130,7 @@ private lemma gram_starProjection_orthogonal_eq_one_sub {ι κ : Type*} [Fintype
   congr 1; refine Finset.sum_congr rfl fun r _ ↦ ?_
   rw [Submodule.coe_smul_of_tower, real_inner_smul_left, real_inner_comm (bM r : E) (bL i : E),
     real_inner_comm (bM r : E) (bL j : E)]
+
 private lemma rawSubspaceDet_comm (L M : Submodule ℝ E) :
     rawSubspaceDet L M = rawSubspaceDet M L := by
   let bL := stdOrthonormalBasis ℝ L; let bM := stdOrthonormalBasis ℝ M
@@ -128,6 +141,7 @@ private lemma rawSubspaceDet_comm (L M : Submodule ℝ E) :
   rw [rawSubspaceDet_sq_eq_det_gram L M bL, gram_starProjection_orthogonal_eq_one_sub bL bM,
     rawSubspaceDet_sq_eq_det_gram M L bM, gram_starProjection_orthogonal_eq_one_sub bM bL, hAt,
     Matrix.transpose_transpose, Matrix.det_one_sub_mul_comm]
+
 private lemma normDet_orthogonalProjectionOnto_comp_subtype (A B : Submodule ℝ E) :
     (B.orthogonalProjectionOnto.toLinearMap ∘ₗ A.subtype).normDet = rawSubspaceDet A Bᗮ := by
   have hmem (x : A) : rawProjMap A Bᗮ x ∈ B := by
@@ -140,6 +154,7 @@ private lemma normDet_orthogonalProjectionOnto_comp_subtype (A B : Submodule ℝ
     rw [Submodule.coe_orthogonalProjectionOnto_apply,
       starProjection_congr (Submodule.orthogonal_orthogonal B)]
   rw [rawSubspaceDet_eq_normDet, hcod, LinearMap.normDet_codRestrict]
+
 private lemma rawSubspaceDet_orthogonal_of_finrank_add_eq {L M : Submodule ℝ E}
     (hdim : finrank ℝ L + finrank ℝ M = finrank ℝ E) :
     rawSubspaceDet Lᗮ Mᗮ = rawSubspaceDet L M := by
@@ -158,31 +173,37 @@ private lemma rawSubspaceDet_orthogonal_of_finrank_add_eq {L M : Submodule ℝ E
       LinearMap.toMatrix_adjoint, Matrix.det_conjTranspose, RCLike.star_def, conj_trivial]
   rw [rawSubspaceDet_comm Lᗮ Mᗮ, ← normDet_orthogonalProjectionOnto_comp_subtype Mᗮ L, ← hf_adj,
     ← heq, normDet_orthogonalProjectionOnto_comp_subtype L Mᗮ, Submodule.orthogonal_orthogonal]
+
 /-- Basis-free Euclidean subspace determinant $[L, M]_E$ of subspaces $L, M \subseteq E$. -/
 def subspaceDet (L M : Submodule ℝ E) : ℝ := if finrank ℝ L + finrank ℝ M ≤ finrank ℝ E then
     Real.sqrt (LinearMap.det (L.orthogonalProjectionOnto.toLinearMap ∘ₗ
       Mᗮ.starProjection.toLinearMap ∘ₗ L.subtype))
   else Real.sqrt (LinearMap.det
       (Lᗮ.orthogonalProjectionOnto.toLinearMap ∘ₗ Mᗮᗮ.starProjection.toLinearMap ∘ₗ Lᗮ.subtype))
+
 /-- Definitional unfolding of `EuclideanSpace.subspaceDet`. -/
 theorem subspaceDet_def (L M : Submodule ℝ E) : subspaceDet L M =
     if finrank ℝ L + finrank ℝ M ≤ finrank ℝ E then Real.sqrt (LinearMap.det
       (L.orthogonalProjectionOnto.toLinearMap ∘ₗ Mᗮ.starProjection.toLinearMap ∘ₗ L.subtype))
     else Real.sqrt (LinearMap.det (Lᗮ.orthogonalProjectionOnto.toLinearMap ∘ₗ
       Mᗮᗮ.starProjection.toLinearMap ∘ₗ Lᗮ.subtype)) := by rfl
+
 private lemma subspaceDet_eq_ite_raw (L M : Submodule ℝ E) : subspaceDet L M =
     if finrank ℝ L + finrank ℝ M ≤ finrank ℝ E then rawSubspaceDet L M else
       rawSubspaceDet Lᗮ Mᗮ := rfl
+
 /-- Low-dimension formula for `subspaceDet L M` when $\dim L + \dim M \le \dim E$. -/
 theorem subspaceDet_eq_of_le {L M : Submodule ℝ E} (h : finrank ℝ L + finrank ℝ M ≤ finrank ℝ E) :
     subspaceDet L M = Real.sqrt (LinearMap.det (L.orthogonalProjectionOnto.toLinearMap ∘ₗ
       Mᗮ.starProjection.toLinearMap ∘ₗ L.subtype)) := by rw [subspaceDet_def, ite_eq_left h]
+
 /-- Orthonormal-basis Gram determinant formula for `subspaceDet L M ^ 2`. -/
 theorem subspaceDet_sq_eq_det_gram {ι : Type*} [Fintype ι] [DecidableEq ι] {L M : Submodule ℝ E}
     (h : finrank ℝ L + finrank ℝ M ≤ finrank ℝ E) (b : OrthonormalBasis ι ℝ L) :
     subspaceDet L M ^ 2 = (Matrix.of fun i j : ι ↦
       ⟪Mᗮ.starProjection (b i : E), Mᗮ.starProjection (b j : E)⟫_ℝ).det := by
   rw [subspaceDet_eq_ite_raw, ite_eq_left h]; exact rawSubspaceDet_sq_eq_det_gram L M b
+
 /-- Cross-inner-product determinant formula `subspaceDet L M ^ 2 = (1 - A * Aᵀ).det`. -/
 theorem subspaceDet_sq_eq_det_one_sub_mul_transpose {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype κ] {L M : Submodule ℝ E} (h : finrank ℝ L + finrank ℝ M ≤ finrank ℝ E)
@@ -190,6 +211,7 @@ theorem subspaceDet_sq_eq_det_one_sub_mul_transpose {ι κ : Type*} [Fintype ι]
       (1 - (Matrix.of fun (i : ι) (r : κ) ↦ ⟪(bL i : E), (bM r : E)⟫_ℝ) *
         (Matrix.of fun (i : ι) (r : κ) ↦ ⟪(bL i : E), (bM r : E)⟫_ℝ)ᵀ).det := by
   rw [subspaceDet_sq_eq_det_gram h bL, gram_starProjection_orthogonal_eq_one_sub bL bM]
+
 /-- Unconditional orthogonal-complement duality `[Lᗮ, Mᗮ]_E = [L, M]_E` across all dimensions. -/
 @[simp, grind =] theorem subspaceDet_orthogonal (L M : Submodule ℝ E) :
     subspaceDet Lᗮ Mᗮ = subspaceDet L M := by
@@ -202,6 +224,7 @@ theorem subspaceDet_sq_eq_det_one_sub_mul_transpose {ι κ : Type*} [Fintype ι]
   · rw [ite_eq_left (by omega), ite_eq_left heq.le]
     exact rawSubspaceDet_orthogonal_of_finrank_add_eq heq
   · rw [ite_eq_left (by omega), ite_eq_right (not_le.mpr hgt)]
+
 /-- High-dimension formula for `subspaceDet L M` when $\dim E \le \dim L + \dim M$. -/
 theorem subspaceDet_eq_of_ge {L M : Submodule ℝ E} (h : finrank ℝ E ≤ finrank ℝ L + finrank ℝ M) :
     subspaceDet L M = Real.sqrt (LinearMap.det (Lᗮ.orthogonalProjectionOnto.toLinearMap ∘ₗ
@@ -210,26 +233,33 @@ theorem subspaceDet_eq_of_ge {L M : Submodule ℝ E} (h : finrank ℝ E ≤ finr
   have hM := Submodule.finrank_add_finrank_orthogonal M
   rw [← subspaceDet_orthogonal, subspaceDet_eq_of_le (by omega),
     starProjection_congr (Submodule.orthogonal_orthogonal M)]
+
 /-- Symmetry `[L, M]_E = [M, L]_E` of the Euclidean subspace determinant. -/
 theorem subspaceDet_comm (L M : Submodule ℝ E) : subspaceDet L M = subspaceDet M L := by
   rw [subspaceDet_eq_ite_raw, subspaceDet_eq_ite_raw, add_comm (finrank ℝ M)]
   split_ifs <;> exact rawSubspaceDet_comm _ _
+
 /-- Left trivial-subspace identity `subspaceDet ⊥ M = 1`. -/
 @[simp, grind =] theorem subspaceDet_bot_left (M : Submodule ℝ E) : subspaceDet ⊥ M = 1 := by
   rw [subspaceDet_eq_ite_raw, ite_eq_left (by simpa using Submodule.finrank_le M),
     rawSubspaceDet_eq_normDet]; exact LinearMap.normDet_of_subsingleton _
+
 /-- Right trivial-subspace identity `subspaceDet L ⊥ = 1`. -/
 @[simp, grind =] theorem subspaceDet_bot_right (L : Submodule ℝ E) : subspaceDet L ⊥ = 1 := by
   rw [subspaceDet_comm, subspaceDet_bot_left]
+
 /-- Left full-space identity `subspaceDet ⊤ M = 1`. -/
 @[simp, grind =] theorem subspaceDet_top_left (M : Submodule ℝ E) : subspaceDet ⊤ M = 1 := by
   rw [← subspaceDet_orthogonal, Submodule.top_orthogonal_eq_bot, subspaceDet_bot_left]
+
 /-- Right full-space identity `subspaceDet L ⊤ = 1`. -/
 @[simp, grind =] theorem subspaceDet_top_right (L : Submodule ℝ E) : subspaceDet L ⊤ = 1 := by
   rw [subspaceDet_comm, subspaceDet_top_left]
+
 /-- Nonnegativity `0 ≤ subspaceDet L M` for all subspaces `L, M`. -/
 theorem subspaceDet_nonneg (L M : Submodule ℝ E) : 0 ≤ subspaceDet L M := by
   rw [subspaceDet_eq_ite_raw]; split_ifs <;> exact rawSubspaceDet_nonneg _ _
+
 /-- Contraction bound `subspaceDet L M ≤ 1` for all subspaces `L, M`. -/
 theorem subspaceDet_le_one (L M : Submodule ℝ E) : subspaceDet L M ≤ 1 := by
   suffices hraw : ∀ A B : Submodule ℝ E, rawSubspaceDet A B ≤ 1 by
@@ -245,6 +275,7 @@ theorem subspaceDet_le_one (L M : Submodule ℝ E) : subspaceDet L M ≤ 1 := by
   have hsq : rawSubspaceDet A B ^ 2 ≤ 1 := by
     rwa [rawSubspaceDet_sq_eq_det_gram A B bA, gram_starProjection_orthogonal_eq_one_sub bA bB]
   nlinarith [rawSubspaceDet_nonneg A B]
+
 /-- Invariance of `subspaceDet` under any linear isometry equivalence `U : E ≃ₗᵢ[ℝ] F`. -/
 @[simp, grind =] theorem subspaceDet_map_linearIsometryEquiv {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] (U : E ≃ₗᵢ[ℝ] F) (L M : Submodule ℝ E) :
@@ -266,6 +297,7 @@ theorem subspaceDet_le_one (L M : Submodule ℝ E) : subspaceDet L M ≤ 1 := by
   refine (sq_eq_sq₀ (rawSubspaceDet_nonneg _ _) (rawSubspaceDet_nonneg _ _)).mp ?_
   rw [rawSubspaceDet_sq_eq_det_gram _ _ bUA, gram_starProjection_orthogonal_eq_one_sub bUA bUB,
     rawSubspaceDet_sq_eq_det_gram _ _ bA, gram_starProjection_orthogonal_eq_one_sub bA bB, hmat]
+
 /-- Intrinsic subspace restriction for `A, B ≤ K` (`finrank A + finrank B ≤ finrank K`). -/
 theorem subspaceDet_of_le {A B K : Submodule ℝ E} (hA : A ≤ K) (hB : B ≤ K)
     (hdim : finrank ℝ A + finrank ℝ B ≤ finrank ℝ K) :
@@ -278,6 +310,7 @@ theorem subspaceDet_of_le {A B K : Submodule ℝ E} (hA : A ≤ K) (hB : B ≤ K
   refine (sq_eq_sq₀ (subspaceDet_nonneg _ _) (subspaceDet_nonneg _ _)).mp ?_
   rw [subspaceDet_sq_eq_det_one_sub_mul_transpose (hdim.trans (Submodule.finrank_le K))
       (bA₁.map eA) (bB₁.map eB), subspaceDet_sq_eq_det_one_sub_mul_transpose hdimK bA₁ bB₁]; rfl
+
 /-- Orthogonal direct-sum cancellation for `L', M' ≤ L₀ᗮ` with
 `finrank L₀ᗮ ≤ finrank L' + finrank M'`. -/
 theorem subspaceDet_sup_of_le_orthogonal {L₀ L' M' : Submodule ℝ E} (hL' : L' ≤ L₀ᗮ)
@@ -301,6 +334,7 @@ theorem subspaceDet_sup_of_le_orthogonal {L₀ L' M' : Submodule ℝ E} (hL' : L
   rw [← subspaceDet_orthogonal (L₀ ⊔ L') (L₀ ⊔ M'), subspaceDet_of_le
     (Submodule.orthogonal_le le_sup_left) (Submodule.orthogonal_le le_sup_left)
     (by rw [hrank hL', hrank hM']; omega), hcomap hL', hcomap hM', subspaceDet_orthogonal]
+
 /-- Low-dimension vanishing criterion: `subspaceDet L M = 0 ↔ L ⊓ M ≠ ⊥`. -/
 theorem subspaceDet_eq_zero_iff_of_le {L M : Submodule ℝ E}
     (h : finrank ℝ L + finrank ℝ M ≤ finrank ℝ E) : subspaceDet L M = 0 ↔ L ⊓ M ≠ ⊥ := by
@@ -312,11 +346,13 @@ theorem subspaceDet_eq_zero_iff_of_le {L M : Submodule ℝ E}
     Submodule.eq_bot_iff]
   exact not_congr ⟨fun hk x hx ↦ congrArg Subtype.val (hk ⟨x, hx.1⟩ ((hker _).mpr hx.2)),
     fun hi x hx ↦ Subtype.ext (hi x.1 ⟨x.2, (hker x).mp hx⟩)⟩
+
 /-- Low-dimension positivity criterion: `0 < subspaceDet L M ↔ Disjoint L M`. -/
 theorem subspaceDet_pos_iff_of_le {L M : Submodule ℝ E}
     (h : finrank ℝ L + finrank ℝ M ≤ finrank ℝ E) : 0 < subspaceDet L M ↔ Disjoint L M := by
   rw [lt_iff_le_and_ne, and_iff_right (subspaceDet_nonneg L M), ne_comm, ne_eq,
     subspaceDet_eq_zero_iff_of_le h, not_not, ← disjoint_iff]
+
 /-- High-dimension vanishing criterion: `subspaceDet L M = 0 ↔ L ⊔ M ≠ ⊤`. -/
 theorem subspaceDet_eq_zero_iff_of_ge {L M : Submodule ℝ E}
     (h : finrank ℝ E ≤ finrank ℝ L + finrank ℝ M) : subspaceDet L M = 0 ↔ L ⊔ M ≠ ⊤ := by
@@ -331,11 +367,13 @@ theorem subspaceDet_eq_zero_iff_of_ge {L M : Submodule ℝ E}
     ne_eq, ne_eq]
   refine not_congr ⟨fun hbot ↦ ?_, fun htop ↦ by rw [htop, Submodule.top_orthogonal_eq_bot]⟩
   rw [← Submodule.orthogonal_orthogonal (L ⊔ M), hbot, Submodule.bot_orthogonal_eq_top]
+
 /-- High-dimension positivity criterion: `0 < subspaceDet L M ↔ Codisjoint L M`. -/
 theorem subspaceDet_pos_iff_of_ge {L M : Submodule ℝ E}
     (h : finrank ℝ E ≤ finrank ℝ L + finrank ℝ M) : 0 < subspaceDet L M ↔ Codisjoint L M := by
   rw [lt_iff_le_and_ne, and_iff_right (subspaceDet_nonneg L M), ne_comm, ne_eq,
     subspaceDet_eq_zero_iff_of_ge h, not_not, ← codisjoint_iff]
+
 /-- Unit-line formula: for `‖u‖ = 1` and `finrank M < finrank E`,
 `subspaceDet (ℝ ∙ u) M = ‖Mᗮ.starProjection u‖`. -/
 theorem subspaceDet_span_singleton {u : E} (hu : ‖u‖ = 1) {M : Submodule ℝ E}
@@ -362,12 +400,14 @@ section GrassmannianContinuity
       subspaceDet L.toSubmodule M.toSubmodule := by
   rw [Grassmannian.toSubmodule_orthAct, Grassmannian.toSubmodule_orthAct,
     subspaceDet_map_linearIsometryEquiv]
+
 /-- $\mathrm{SO}(n)$-invariance of `subspaceDet` on bundled Grassmannian subspaces. -/
 @[grind =] theorem subspaceDet_rotAct {n p q : ℕ}
     (g : Matrix.specialOrthogonalGroup (Fin n) ℝ) (L : Grassmannian n p) (M : Grassmannian n q) :
     subspaceDet (Grassmannian.rotAct g L).toSubmodule (Grassmannian.rotAct g M).toSubmodule =
       subspaceDet L.toSubmodule M.toSubmodule := by
   rw [Grassmannian.rotAct_def, Grassmannian.rotAct_def, subspaceDet_orthAct]
+
 private lemma continuous_subspaceDet_grassmannian_of_le (n p q : ℕ) (hp : p ≤ n) (hq : q ≤ n)
     (hpq : p + q ≤ n) : Continuous fun x : Grassmannian n p × Grassmannian n q ↦
       subspaceDet x.1.toSubmodule x.2.toSubmodule := by
@@ -408,6 +448,7 @@ private lemma continuous_subspaceDet_grassmannian_of_le (n p q : ℕ) (hp : p �
       (continuous_snd.prodMk continuous_const))).clm_apply
       (((continuous_orthToLinearIsometryEquiv n).comp continuous_fst).clm_apply continuous_const)
   exact (hvec i).inner (hvec j)
+
 /-- Joint continuity of `(L, M) ↦ subspaceDet L.toSubmodule M.toSubmodule`. -/
 @[continuity, fun_prop] theorem continuous_subspaceDet_grassmannian (n p q : ℕ) :
     Continuous fun x : Grassmannian n p × Grassmannian n q ↦
@@ -426,6 +467,7 @@ private lemma continuous_subspaceDet_grassmannian_of_le (n p q : ℕ) (hp : p �
       ⟨fun a _ ↦ False.elim (hpq_le ⟨a.1.le_dim, a.2.le_dim⟩)⟩
     let _ := Subsingleton.discreteTopology (α := Grassmannian n p × Grassmannian n q)
     exact continuous_of_discreteTopology
+
 /-- Joint Borel measurability of `(L, M) ↦ subspaceDet L.toSubmodule M.toSubmodule`. -/
 @[fun_prop] theorem measurable_subspaceDet_grassmannian (n p q : ℕ) :
     Measurable fun x : Grassmannian n p × Grassmannian n q ↦
@@ -440,18 +482,22 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- Restricted orthogonal projection $\pi_{M \to L^\perp} \colon M \to L^\perp$. -/
 def projOrthMap (L M : Submodule ℝ E) : M →ₗ[ℝ] Lᗮ :=
   Lᗮ.orthogonalProjectionOnto.toLinearMap ∘ₗ M.subtype
+
 /-- Definitional unfolding of `EuclideanSpace.projOrthMap`. -/
 theorem projOrthMap_def (L M : Submodule ℝ E) :
     projOrthMap L M = Lᗮ.orthogonalProjectionOnto.toLinearMap ∘ₗ M.subtype := by rfl
+
 /-- Coercion of `projOrthMap L M x` to `E` equals `Lᗮ.starProjection x`. -/
 @[simp, grind =] theorem coe_projOrthMap_apply (L M : Submodule ℝ E) (x : M) :
     (projOrthMap L M x : E) = Lᗮ.starProjection (x : E) :=
   Submodule.coe_orthogonalProjectionOnto_apply Lᗮ (x : E)
+
 private lemma normDet_projOrthMap {L M : Submodule ℝ E}
     (hdim : finrank ℝ L + finrank ℝ M = finrank ℝ E) :
     (projOrthMap L M).normDet = subspaceDet M L := by
   rw [projOrthMap_def, normDet_orthogonalProjectionOnto_comp_subtype,
     Submodule.orthogonal_orthogonal, subspaceDet_eq_ite_raw, ite_eq_left (by omega)]
+
 /-- When $\dim L + \dim M = \dim E$ and `Disjoint L M`, `projOrthMap L M` is bijective. -/
 theorem bijective_projOrthMap {L M : Submodule ℝ E}
     (hdim : finrank ℝ L + finrank ℝ M = finrank ℝ E) (hdisj : Disjoint L M) :
@@ -474,6 +520,7 @@ theorem volume_image_projOrthMap {L M : Submodule ℝ E}
   rw [← InnerProductSpace.euclideanHausdorffMeasure_eq_volume (V := Lᗮ), hrank,
     (projOrthMap L M).euclideanHausdorffMeasure_image_eq_normDet_mul_volume,
     normDet_projOrthMap hdim]
+
 private lemma volume_eq_subspaceDet_smul_map_projOrthMap {L M : Submodule ℝ E}
     (hdim : finrank ℝ L + finrank ℝ M = finrank ℝ E) (hdisj : Disjoint L M) :
     (volume : Measure Lᗮ) =
@@ -493,6 +540,7 @@ private lemma volume_eq_subspaceDet_smul_map_projOrthMap {L M : Submodule ℝ E}
       e.continuous.measurable, e.measurePreserving.map_eq,
     Measure.map_linearMap_addHaar_eq_smul_addHaar _ hdet_ne, abs_inv, hdet_abs, smul_smul,
     ← ENNReal.ofReal_mul hpos.le, mul_inv_cancel₀ hpos.ne', ENNReal.ofReal_one, one_smul]
+
 /-- Complementary orthogonal projection Jacobian formula (`lintegral` form). -/
 theorem lintegral_projOrth_complementary {L M : Submodule ℝ E}
     (hdim : finrank ℝ L + finrank ℝ M = finrank ℝ E) (hdisj : Disjoint L M)
@@ -501,6 +549,7 @@ theorem lintegral_projOrth_complementary {L M : Submodule ℝ E}
   conv_lhs => rw [volume_eq_subspaceDet_smul_map_projOrthMap hdim hdisj]
   rw [lintegral_smul_measure, smul_eq_mul,
     lintegral_map hf (projOrthMap L M).continuous_of_finiteDimensional.measurable]
+
 /-- Complementary orthogonal projection Jacobian formula (Bochner `integral` form). -/
 theorem integral_projOrth_complementary {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {L M : Submodule ℝ E} (hdim : finrank ℝ L + finrank ℝ M = finrank ℝ E)
@@ -521,14 +570,17 @@ section PowerMoment
 open TauCeti.Probability
 private def rowsOfMatrix {d m : ℕ} (G : Matrix (Fin d) (Fin m) ℝ) (r : Fin d) :
     EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 (G r)
+
 private lemma coe_wishartGram_rowsOfMatrix {d m : ℕ} (G : Matrix (Fin d) (Fin m) ℝ) :
     (wishartGram (rowsOfMatrix G) : Matrix (Fin m) (Fin m) ℝ) = Gᵀ * G := by
   ext i j; rw [coe_wishartGram]
   simp [rowsOfMatrix, Matrix.sum_apply, Matrix.vecMulVec_apply, Matrix.mul_apply]
+
 private lemma measurable_wishartGram_rowsOfMatrix (d m : ℕ) :
     Measurable fun G : Matrix (Fin d) (Fin m) ℝ ↦ wishartGram (rowsOfMatrix G) :=
   (continuous_induced_rng.2 <| (continuous_id.matrix_transpose.matrix_mul continuous_id).congr
     fun G ↦ (coe_wishartGram_rowsOfMatrix G).symm).measurable
+
 private lemma map_wishartGram_stdGaussianMatrixMeasure {d m : ℕ} (hm : m ≤ d) :
     (stdGaussianMatrixMeasure d m).map (fun G ↦ wishartGram (rowsOfMatrix G)) =
       nonsingularWishartMeasure (d : ℝ) (1 : Matrix (Fin m) (Fin m) ℝ) := by
@@ -561,12 +613,14 @@ private lemma map_wishartGram_stdGaussianMatrixMeasure {d m : ℕ} (hm : m ≤ d
   rw [← hP_map, Measure.map_map (measurable_wishartGram_rowsOfMatrix d m) hmeas_of]
   exact (hasLaw_wishartGram_gaussian_nonsingularWishartMeasure (Matrix.PosDef.one (n := Fin m)) hm
     hX (iIndepFun_pi fun _ ↦ htoLp.aemeasurable)).map_eq
+
 private lemma det_transpose_mul_self_nonneg {d m : ℕ} (G : Matrix (Fin d) (Fin m) ℝ) :
     0 ≤ (Gᵀ * G).det := by
   have hpsd : (Gᵀ * G).PosSemidef := by
     simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
       Matrix.posSemidef_conjTranspose_mul_self G
   exact hpsd.det_nonneg
+
 private lemma lintegral_det_gram_rpow_stdGaussianMatrixMeasure {d m : ℕ} (hm1 : 1 ≤ m)
     (hm : m ≤ d) {α : ℝ} (hα : 0 ≤ α) :
     ∫⁻ G : Matrix (Fin d) (Fin m) ℝ, ENNReal.ofReal ((Gᵀ * G).det ^ (α / 2))
@@ -596,6 +650,7 @@ private lemma lintegral_det_gram_rpow_stdGaussianMatrixMeasure {d m : ℕ} (hm1 
   simp only [coe_wishartGram_rowsOfMatrix, Matrix.det_one, Real.one_rpow, mul_one] at hint
   rw [hint, mul_div_assoc, TauCeti.multivariateGamma_div_multivariateGamma]
   congr 1; refine Finset.prod_congr rfl fun i _ ↦ ?_; congr 2 <;> ring
+
 private lemma map_submatrix_stdGaussianMatrixMeasure {n k m : ℕ} (hk : k ≤ n) :
     (stdGaussianMatrixMeasure n m).map (fun G ↦ G.submatrix (Fin.castLE hk) id) =
       stdGaussianMatrixMeasure k m := by
@@ -620,17 +675,21 @@ private lemma map_submatrix_stdGaussianMatrixMeasure {n k m : ℕ} (hk : k ≤ n
     Matrix.PosSemidef.one A 1 0, show A * (1 : Matrix (Fin n) (Fin n) ℝ) * Aᵀ =
       (1 : Matrix (Fin k) (Fin k) ℝ) by
       rw [Matrix.mul_one]; ext i₁ i₂; simp [A, Matrix.mul_apply, Matrix.one_apply]]; simp
+
 private def colSpanGrassmannian (n m : ℕ) (hm : m ≤ n) (G : Matrix (Fin n) (Fin m) ℝ) :
     Grassmannian n m :=
   (Grassmannian.measurableEquivProjectionGrassmannian n m).symm (rangeProjOrStd n m hm G)
+
 private lemma measurable_colSpanGrassmannian (n m : ℕ) (hm : m ≤ n) :
     Measurable (colSpanGrassmannian n m hm) :=
   (Grassmannian.measurableEquivProjectionGrassmannian n m).symm.measurable.comp
     (measurable_rangeProjOrStd n m hm)
+
 private lemma measurable_det_gram_rpow {d m : ℕ} (β : ℝ) :
     Measurable fun G : Matrix (Fin d) (Fin m) ℝ ↦ ENNReal.ofReal ((Gᵀ * G).det ^ β) :=
   ((continuous_id.matrix_transpose.matrix_mul continuous_id).matrix_det.measurable.pow_const
     β).ennreal_ofReal
+
 private lemma weighted_stdGaussian_map_colSpan {n m : ℕ} (hm : m ≤ n) {α c : ℝ} (hc_pos : 0 < c)
     (hc_eq : ∫⁻ G : Matrix (Fin n) (Fin m) ℝ, ENNReal.ofReal ((Gᵀ * G).det ^ (α / 2))
         ∂stdGaussianMatrixMeasure n m = ENNReal.ofReal c) :
@@ -675,6 +734,7 @@ private lemma weighted_stdGaussian_map_colSpan {n m : ℕ} (hm : m ≤ n) {α c 
             rangeProjOrStd_mul_of_finrank_eq hm Q hrank])
   exact ((Measure.map_map (by fun_prop) hcol_meas).trans (Measure.map_congr hae_rank)).trans
     ((Measure.map_map hcol_meas hmul_m).symm.trans (by rw [hμG_inv]))
+
 private lemma det_submatrix_gram_eq_mul_subspaceDet_sq {n k m : ℕ} (hk : k ≤ n) (hmk : m ≤ k)
     {G : Matrix (Fin n) (Fin m) ℝ}
     (hrank : finrank ℝ
@@ -730,6 +790,7 @@ private lemma det_submatrix_gram_eq_mul_subspaceDet_sq {n k m : ℕ} (hk : k ≤
     LinearMap.normDet_comp_of_finrank_eq _ _ (by rw [finrank_euclideanSpace_fin, hrank]),
     mul_pow, ← hGT, hcol, subspaceDet_eq_ite_raw, ite_eq_left hdimW, rawSubspaceDet_eq_normDet,
     mul_comm]
+
 /-- Hug–Schneider–Schuster Grassmannian power-moment formula (`lintegral` form). -/
 theorem lintegral_subspaceDet_rpow {n r k : ℕ} (hr1 : 1 ≤ r) (hr : r ≤ n) (hk1 : 1 ≤ k)
     (hk : k ≤ n) (hrk : n ≤ r + k) {α : ℝ} (hα : 0 ≤ α) (F : Grassmannian n r) :
@@ -818,6 +879,7 @@ theorem lintegral_subspaceDet_rpow {n r k : ℕ} (hr1 : 1 ≤ r) (hr : r ≤ n) 
     Finset.prod_fin_eq_prod_range]; refine Finset.prod_congr rfl fun i hi ↦ ?_
   rw [dite_eq_left (Finset.mem_range.mp hi)]; dsimp only
   simp only [div_eq_mul_inv, mul_inv, inv_inv]; ring
+
 /-- Hug–Schneider–Schuster Grassmannian power-moment formula (Bochner `integral` form). -/
 theorem integral_subspaceDet_rpow {n r k : ℕ} (hr1 : 1 ≤ r) (hr : r ≤ n) (hk1 : 1 ≤ k)
     (hk : k ≤ n) (hrk : n ≤ r + k) {α : ℝ} (hα : 0 ≤ α) (F : Grassmannian n r) :
@@ -843,6 +905,7 @@ theorem integral_subspaceDet_rpow {n r k : ℕ} (hr1 : 1 ≤ r) (hr : r ≤ n) (
       (Filter.Eventually.of_forall fun _ ↦ Real.rpow_nonneg (subspaceDet_nonneg _ _) _)
       hmeas.aestronglyMeasurable,
     lintegral_subspaceDet_rpow hr1 hr hk1 hk hrk hα F, ENNReal.toReal_ofReal hprod_nn]
+
 private lemma prod_gamma_half_div_succ {N m : ℕ} (hm : m ≤ N) :
     (∏ i ∈ Finset.range m, Real.Gamma (((N : ℝ) - i) / 2) / Real.Gamma (((N : ℝ) - i + 1) / 2)) =
       Real.Gamma (((N - m + 1 : ℕ) : ℝ) / 2) / Real.Gamma (((N + 1 : ℕ) : ℝ) / 2) := by
@@ -855,6 +918,7 @@ private lemma prod_gamma_half_div_succ {N m : ℕ} (hm : m ≤ N) :
       Nat.cast_sub (Nat.le_of_succ_le hm), Nat.cast_one, show N - (m + 1) + 1 = N - m by omega,
       Nat.cast_sub (Nat.le_of_succ_le hm), div_mul_div_cancel₀'
         (Real.Gamma_pos_of_pos (by linarith [show (m : ℝ) < N from Nat.cast_lt.mpr hm])).ne']
+
 /-- First-moment Grassmannian sphere-area formula (`α = 1` specialization). -/
 theorem integral_subspaceDet_one {n r k : ℕ} (hr1 : 1 ≤ r) (hr : r ≤ n) (hk1 : 1 ≤ k)
     (hk : k ≤ n) (hrk : n ≤ r + k) (F : Grassmannian n r) :
@@ -979,6 +1043,7 @@ theorem setLIntegral_sphere_norm_starProjection_sq {d p : ℕ} (hd : 2 ≤ d) (h
   change sphereArea d * (beta ((p : ℝ) / 2) (((d - p : ℕ) : ℝ) / 2))⁻¹ = _; rw [hb]
   field_simp [sphereArea_ne_zero (by omega : 0 < d), sphereArea_ne_zero hp1,
     sphereArea_ne_zero (Nat.sub_pos_of_lt hpd)]
+
 /-- Auneau–Jensen spherical subspace-projection formula (`z` radial form). -/
 theorem setLIntegral_sphere_norm_starProjection {d p : ℕ} (hd : 2 ≤ d) (hp1 : 1 ≤ p)
     (hpd : p < d) {B : Submodule ℝ (EuclideanSpace ℝ (Fin d))} (hB : finrank ℝ B = p)
@@ -1021,6 +1086,7 @@ theorem setLIntegral_sphere_norm_starProjection {d p : ℕ} (hd : 2 ≤ d) (hp1 
     lintegral_const_mul _ (by fun_prop)] at hmap_eq
   rw [← hmap_eq, ← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg (mul_nonneg (by positivity)
     (sphereArea_nonneg p)) (sphereArea_nonneg (d - p)))]; congr 2; ring
+
 /-- Bundled `Grassmannian d p` form of `setLIntegral_sphere_norm_starProjection_sq`. -/
 theorem setLIntegral_sphere_norm_grassmannian_starProjection_sq {d p : ℕ} (hd : 2 ≤ d)
     (hp1 : 1 ≤ p) (hpd : p < d) (B : Grassmannian d p) {g : ℝ → ℝ≥0∞} (hg : Measurable g) :
@@ -1029,6 +1095,7 @@ theorem setLIntegral_sphere_norm_grassmannian_starProjection_sq {d p : ℕ} (hd 
         ∫⁻ t in Ioo (0 : ℝ) 1, g (Real.sqrt t) *
           ENNReal.ofReal (t ^ ((p : ℝ) / 2 - 1) * (1 - t) ^ (((d - p : ℕ) : ℝ) / 2 - 1)) :=
   setLIntegral_sphere_norm_starProjection_sq hd hp1 hpd B.finrank_eq hg
+
 /-- Bundled `Grassmannian d p` form of `setLIntegral_sphere_norm_starProjection`. -/
 theorem setLIntegral_sphere_norm_grassmannian_starProjection {d p : ℕ} (hd : 2 ≤ d)
     (hp1 : 1 ≤ p) (hpd : p < d) (B : Grassmannian d p) {g : ℝ → ℝ≥0∞} (hg : Measurable g) :

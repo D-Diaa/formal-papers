@@ -52,14 +52,19 @@ namespace Complex
 
 private lemma exp_I_mul_eq (w : ℂ) : exp (I * w) = cos w + I * sin w := by
   rw [mul_comm I w, exp_mul_I, mul_comm (sin w) I]
+
 private lemma exp_neg_I_mul_eq (w : ℂ) : exp (-I * w) = cos w - I * sin w := by
   rw [show -I * w = (-w) * I by ring, exp_mul_I, cos_neg, sin_neg]; ring
+
 private lemma two_mul_I_mul_sin (w : ℂ) : 2 * I * sin w = exp (I * w) - exp (-I * w) := by
   rw [exp_I_mul_eq, exp_neg_I_mul_eq]; ring
+
 private lemma sin_pi_mul_add_one (ν : ℂ) : sin ((π : ℂ) * (ν + 1)) = -sin ((π : ℂ) * ν) := by
   rw [mul_add, mul_one, sin_add_pi]
+
 private lemma cos_pi_mul_add_one (ν : ℂ) : cos ((π : ℂ) * (ν + 1)) = -cos ((π : ℂ) * ν) := by
   rw [mul_add, mul_one, cos_add_pi]
+
 private lemma sin_pi_mul_neg (ν : ℂ) : sin ((π : ℂ) * (-ν)) = -sin ((π : ℂ) * ν) := by
   rw [mul_neg, sin_neg]
 
@@ -70,19 +75,24 @@ private lemma sin_pi_mul_neg (ν : ℂ) : sin ((π : ℂ) * (-ν)) = -sin ((π :
 `sin (π * ν) = 0`). -/
 @[pp_nodot] def besselYNonInt (ν z : ℂ) : ℂ :=
   (cos ((π : ℂ) * ν) * besselJ ν z - besselJ (-ν) z) / sin ((π : ℂ) * ν)
+
 /-- Unfolding formula for `Complex.besselYNonInt`. -/
 theorem besselYNonInt_def (ν z : ℂ) :
     besselYNonInt ν z =
       (cos ((π : ℂ) * ν) * besselJ ν z - besselJ (-ν) z) / sin ((π : ℂ) * ν) := by rfl
+
 /-- Non-integer Hankel function of the first kind
 `H_ν^{(1)}(z) = J_ν(z) + I * besselYNonInt ν z`. -/
 @[pp_nodot] def hankelH1NonInt (ν z : ℂ) : ℂ := besselJ ν z + I * besselYNonInt ν z
+
 /-- Unfolding formula for `Complex.hankelH1NonInt`. -/
 theorem hankelH1NonInt_def (ν z : ℂ) :
     hankelH1NonInt ν z = besselJ ν z + I * besselYNonInt ν z := by rfl
+
 /-- Non-integer Hankel function of the second kind
 `H_ν^{(2)}(z) = J_ν(z) - I * besselYNonInt ν z`. -/
 @[pp_nodot] def hankelH2NonInt (ν z : ℂ) : ℂ := besselJ ν z - I * besselYNonInt ν z
+
 /-- Unfolding formula for `Complex.hankelH2NonInt`. -/
 theorem hankelH2NonInt_def (ν z : ℂ) :
     hankelH2NonInt ν z = besselJ ν z - I * besselYNonInt ν z := by rfl
@@ -94,6 +104,7 @@ theorem hankelH1NonInt_eq {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) (z : �
   rw [hankelH1NonInt_def, besselYNonInt_def, show -I * (π : ℂ) * ν = -I * ((π : ℂ) * ν) by ring,
     exp_neg_I_mul_eq]; field_simp [hν, I_ne_zero]
   linear_combination (cos ((π : ℂ) * ν) * besselJ ν z - besselJ (-ν) z) * I_sq
+
 /-- Explicit `J_ν, J_{-ν}` representation of `Complex.hankelH2NonInt` for `sin (π * ν) ≠ 0`. -/
 theorem hankelH2NonInt_eq {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) (z : ℂ) :
     hankelH2NonInt ν z =
@@ -102,14 +113,17 @@ theorem hankelH2NonInt_eq {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) (z : �
     exp_I_mul_eq]
   field_simp [hν, I_ne_zero]
   linear_combination -(cos ((π : ℂ) * ν) * besselJ ν z - besselJ (-ν) z) * I_sq
+
 /-- Inversion expressing `Complex.besselJ` as `(H_ν^{(1)} + H_ν^{(2)}) / 2`. -/
 theorem besselJ_eq_hankelH1NonInt_add_hankelH2NonInt (ν z : ℂ) :
     besselJ ν z = (hankelH1NonInt ν z + hankelH2NonInt ν z) / 2 := by
   rw [hankelH1NonInt_def, hankelH2NonInt_def]; ring
+
 /-- Inversion expressing `Complex.besselYNonInt` as `(H_ν^{(1)} - H_ν^{(2)}) / (2 * I)`. -/
 theorem besselYNonInt_eq_hankelH1NonInt_sub_hankelH2NonInt (ν z : ℂ) :
     besselYNonInt ν z = (hankelH1NonInt ν z - hankelH2NonInt ν z) / (2 * I) := by
   rw [hankelH1NonInt_def, hankelH2NonInt_def]; field_simp [I_ne_zero]; ring
+
 /-- Order reflection `H_{-ν}^{(1)}(z) = exp (I * π * ν) * H_ν^{(1)}(z)` for `sin (π * ν) ≠ 0`. -/
 theorem hankelH1NonInt_neg_order {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) (z : ℂ) :
     hankelH1NonInt (-ν) z = exp (I * (π : ℂ) * ν) * hankelH1NonInt ν z := by
@@ -118,6 +132,7 @@ theorem hankelH1NonInt_neg_order {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) 
     show -I * (π : ℂ) * (-ν) = I * (π : ℂ) * ν by ring,
     show -I * (π : ℂ) * ν = -(I * (π : ℂ) * ν) by ring, exp_neg]
   field_simp [hν, I_ne_zero, exp_ne_zero]; ring
+
 /-- Order reflection `H_{-ν}^{(2)}(z) = exp (-I * π * ν) * H_ν^{(2)}(z)` for `sin (π * ν) ≠ 0`. -/
 theorem hankelH2NonInt_neg_order {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) (z : ℂ) :
     hankelH2NonInt (-ν) z = exp (-I * (π : ℂ) * ν) * hankelH2NonInt ν z := by
@@ -126,6 +141,7 @@ theorem hankelH2NonInt_neg_order {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) 
     show I * (π : ℂ) * (-ν) = -(I * (π : ℂ) * ν) by ring,
     show -I * (π : ℂ) * ν = -(I * (π : ℂ) * ν) by ring, exp_neg]
   field_simp [hν, I_ne_zero, exp_ne_zero]; ring
+
 /-- `Complex.besselYNonInt ν` is complex-analytic at every `z ∈ Complex.slitPlane`. -/
 @[fun_prop] theorem analyticAt_besselYNonInt (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     AnalyticAt ℂ (besselYNonInt ν) z := by
@@ -133,12 +149,14 @@ theorem hankelH2NonInt_neg_order {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) 
       sin ((π : ℂ) * ν) from funext (besselYNonInt_def ν)]
   exact ((analyticAt_const.mul (analyticAt_besselJ ν hz)).sub
     (analyticAt_besselJ (-ν) hz)).mul analyticAt_const
+
 /-- `Complex.hankelH1NonInt ν` is complex-analytic at every `z ∈ Complex.slitPlane`. -/
 @[fun_prop] theorem analyticAt_hankelH1NonInt (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     AnalyticAt ℂ (hankelH1NonInt ν) z := by
   rw [show hankelH1NonInt ν = fun w ↦ besselJ ν w + I * besselYNonInt ν w
       from funext (hankelH1NonInt_def ν)]
   exact (analyticAt_besselJ ν hz).add (analyticAt_const.mul (analyticAt_besselYNonInt ν hz))
+
 /-- `Complex.hankelH2NonInt ν` is complex-analytic at every `z ∈ Complex.slitPlane`. -/
 @[fun_prop] theorem analyticAt_hankelH2NonInt (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     AnalyticAt ℂ (hankelH2NonInt ν) z := by
@@ -152,6 +170,7 @@ private lemma hasDerivAt_besselJ_eq_sub_div_mul (ν : ℂ) {z : ℂ} (hz : z ∈
     HasDerivAt (besselJ ν) (besselJ (ν - 1) z - ν / z * besselJ ν z) z := by
   refine (hasDerivAt_besselJ_div ν hz).congr_deriv ?_
   field_simp [slitPlane_ne_zero hz]; linear_combination two_mul_self_mul_besselJ ν z
+
 private lemma bessel_add_div_mul {Z : ℂ → ℂ → ℂ} (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane)
     (hd : deriv (Z (ν + 1)) z = (ν + 1) / z * Z (ν + 1) z - Z (ν + 1 + 1) z)
     (hrec : 2 * (ν + 1) * Z (ν + 1) z = z * Z ((ν + 1) - 1) z + z * Z (ν + 1 + 1) z) :
@@ -163,10 +182,12 @@ private lemma bessel_add_div_mul {Z : ℂ → ℂ → ℂ} (ν : ℂ) {z : ℂ} 
 theorem deriv_besselJ_sub_div_mul (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     deriv (besselJ ν) z - ν / z * besselJ ν z = -besselJ (ν + 1) z := by
   rw [deriv_besselJ ν hz]; ring
+
 /-- Differential lowering recurrence `J_{ν + 1}'(z) + ((ν + 1) / z) * J_{ν + 1}(z) = J_ν(z)`. -/
 theorem deriv_besselJ_add_div_mul (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     deriv (besselJ (ν + 1)) z + (ν + 1) / z * besselJ (ν + 1) z = besselJ ν z :=
   bessel_add_div_mul ν hz (deriv_besselJ (ν + 1) hz) (two_mul_self_mul_besselJ (ν + 1) z)
+
 /-- Contiguous three-term recurrence `2 ν Y_ν(z) = z Y_{ν - 1}(z) + z Y_{ν + 1}(z)`. -/
 theorem two_mul_self_mul_besselYNonInt (ν z : ℂ) :
     2 * ν * besselYNonInt ν z = z * besselYNonInt (ν - 1) z + z * besselYNonInt (ν + 1) z := by
@@ -175,12 +196,14 @@ theorem two_mul_self_mul_besselYNonInt (ν z : ℂ) :
     show -(ν + 1) = -ν - 1 by ring]; simp only [div_neg]
   linear_combination (cos ((π : ℂ) * ν) / sin ((π : ℂ) * ν)) * two_mul_self_mul_besselJ ν z +
     (1 / sin ((π : ℂ) * ν)) * two_mul_self_mul_besselJ (-ν) z
+
 /-- Contiguous recurrence `2 ν H_ν^{(1)}(z) = z H_{ν - 1}^{(1)}(z) + z H_{ν + 1}^{(1)}(z)`. -/
 theorem two_mul_self_mul_hankelH1NonInt (ν z : ℂ) :
     2 * ν * hankelH1NonInt ν z =
       z * hankelH1NonInt (ν - 1) z + z * hankelH1NonInt (ν + 1) z := by
   simp only [hankelH1NonInt_def]
   linear_combination two_mul_self_mul_besselJ ν z + I * two_mul_self_mul_besselYNonInt ν z
+
 /-- Contiguous recurrence `2 ν H_ν^{(2)}(z) = z H_{ν - 1}^{(2)}(z) + z H_{ν + 1}^{(2)}(z)`. -/
 theorem two_mul_self_mul_hankelH2NonInt (ν z : ℂ) :
     2 * ν * hankelH2NonInt ν z =
@@ -198,6 +221,7 @@ theorem hasDerivAt_besselYNonInt (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     (hasDerivAt_besselJ_eq_sub_div_mul (-ν) hz)).div_const (sin ((π : ℂ) * ν))).congr_deriv ?_
   rw [← hfun, besselYNonInt_def, besselYNonInt_def, sin_pi_mul_add_one, cos_pi_mul_add_one,
     show -(ν + 1) = -ν - 1 by ring]; simp only [div_neg]; ring
+
 /-- Derivative `H_ν^{(1)}'(z) = (ν / z) H_ν^{(1)}(z) - H_{ν + 1}^{(1)}(z)` on `slitPlane`. -/
 theorem hasDerivAt_hankelH1NonInt (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     HasDerivAt (hankelH1NonInt ν) (ν / z * hankelH1NonInt ν z - hankelH1NonInt (ν + 1) z) z := by
@@ -207,6 +231,7 @@ theorem hasDerivAt_hankelH1NonInt (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
   refine ((hasDerivAt_besselJ ν hz).add
     ((hasDerivAt_besselYNonInt ν hz).const_mul I)).congr_deriv ?_
   rw [← hfun, hankelH1NonInt_def, hankelH1NonInt_def]; ring
+
 /-- Derivative `H_ν^{(2)}'(z) = (ν / z) H_ν^{(2)}(z) - H_{ν + 1}^{(2)}(z)` on `slitPlane`. -/
 theorem hasDerivAt_hankelH2NonInt (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     HasDerivAt (hankelH2NonInt ν) (ν / z * hankelH2NonInt ν z - hankelH2NonInt (ν + 1) z) z := by
@@ -216,42 +241,51 @@ theorem hasDerivAt_hankelH2NonInt (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
   refine ((hasDerivAt_besselJ ν hz).sub
     ((hasDerivAt_besselYNonInt ν hz).const_mul I)).congr_deriv ?_
   rw [← hfun, hankelH2NonInt_def, hankelH2NonInt_def]; ring
+
 /-- Derivative formula `deriv (besselYNonInt ν) z = (ν / z) Y_ν(z) - Y_{ν + 1}(z)`. -/
 theorem deriv_besselYNonInt (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     deriv (besselYNonInt ν) z = ν / z * besselYNonInt ν z - besselYNonInt (ν + 1) z :=
   (hasDerivAt_besselYNonInt ν hz).deriv
+
 /-- Derivative formula `deriv (hankelH1NonInt ν) z = (ν / z) H_ν^{(1)}(z) - H_{ν + 1}^{(1)}(z)`. -/
 theorem deriv_hankelH1NonInt (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     deriv (hankelH1NonInt ν) z = ν / z * hankelH1NonInt ν z - hankelH1NonInt (ν + 1) z :=
   (hasDerivAt_hankelH1NonInt ν hz).deriv
+
 /-- Derivative formula `deriv (hankelH2NonInt ν) z = (ν / z) H_ν^{(2)}(z) - H_{ν + 1}^{(2)}(z)`. -/
 theorem deriv_hankelH2NonInt (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     deriv (hankelH2NonInt ν) z = ν / z * hankelH2NonInt ν z - hankelH2NonInt (ν + 1) z :=
   (hasDerivAt_hankelH2NonInt ν hz).deriv
+
 /-- Differential raising recurrence `Y_ν'(z) - (ν / z) * Y_ν(z) = -Y_{ν + 1}(z)`. -/
 theorem deriv_besselYNonInt_sub_div_mul (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     deriv (besselYNonInt ν) z - ν / z * besselYNonInt ν z = -besselYNonInt (ν + 1) z := by
   rw [deriv_besselYNonInt ν hz]; ring
+
 /-- Differential lowering recurrence `Y_{ν + 1}'(z) + ((ν + 1) / z) * Y_{ν + 1}(z) = Y_ν(z)`. -/
 theorem deriv_besselYNonInt_add_div_mul (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     deriv (besselYNonInt (ν + 1)) z + (ν + 1) / z * besselYNonInt (ν + 1) z =
       besselYNonInt ν z :=
   bessel_add_div_mul ν hz (deriv_besselYNonInt (ν + 1) hz)
     (two_mul_self_mul_besselYNonInt (ν + 1) z)
+
 /-- Differential raising recurrence `H_ν^{(1)}'(z) - (ν / z) H_ν^{(1)}(z) = -H_{ν + 1}^{(1)}(z)`. -/
 theorem deriv_hankelH1NonInt_sub_div_mul (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     deriv (hankelH1NonInt ν) z - ν / z * hankelH1NonInt ν z = -hankelH1NonInt (ν + 1) z := by
   rw [deriv_hankelH1NonInt ν hz]; ring
+
 /-- Differential lowering recurrence for `H_ν^{(1)}`. -/
 theorem deriv_hankelH1NonInt_add_div_mul (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     deriv (hankelH1NonInt (ν + 1)) z + (ν + 1) / z * hankelH1NonInt (ν + 1) z =
       hankelH1NonInt ν z :=
   bessel_add_div_mul ν hz (deriv_hankelH1NonInt (ν + 1) hz)
     (two_mul_self_mul_hankelH1NonInt (ν + 1) z)
+
 /-- Differential raising recurrence `H_ν^{(2)}'(z) - (ν / z) H_ν^{(2)}(z) = -H_{ν + 1}^{(2)}(z)`. -/
 theorem deriv_hankelH2NonInt_sub_div_mul (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     deriv (hankelH2NonInt ν) z - ν / z * hankelH2NonInt ν z = -hankelH2NonInt (ν + 1) z := by
   rw [deriv_hankelH2NonInt ν hz]; ring
+
 /-- Differential lowering recurrence for `H_ν^{(2)}`. -/
 theorem deriv_hankelH2NonInt_add_div_mul (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     deriv (hankelH2NonInt (ν + 1)) z + (ν + 1) / z * hankelH2NonInt (ν + 1) z =
@@ -286,6 +320,7 @@ theorem sq_mul_deriv_deriv_besselYNonInt_add (ν : ℂ) {z : ℂ} (hz : z ∈ sl
   exact besselODE_linearComb _ _ hz (analyticOnNhd_besselJ ν) (analyticOnNhd_besselJ (-ν))
     (sq_mul_deriv_deriv_besselJ_add ν hz)
     (by simpa [neg_sq] using sq_mul_deriv_deriv_besselJ_add (-ν) hz)
+
 /-- **Complex Bessel differential equation** for `Complex.hankelH1NonInt ν` on
 `Complex.slitPlane`. -/
 theorem sq_mul_deriv_deriv_hankelH1NonInt_add (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
@@ -296,6 +331,7 @@ theorem sq_mul_deriv_deriv_hankelH1NonInt_add (ν : ℂ) {z : ℂ} (hz : z ∈ s
   exact besselODE_linearComb 1 I hz (analyticOnNhd_besselJ ν)
     (fun _ hw ↦ analyticAt_besselYNonInt ν hw)
     (sq_mul_deriv_deriv_besselJ_add ν hz) (sq_mul_deriv_deriv_besselYNonInt_add ν hz)
+
 /-- **Complex Bessel differential equation** for `Complex.hankelH2NonInt ν` on
 `Complex.slitPlane`. -/
 theorem sq_mul_deriv_deriv_hankelH2NonInt_add (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
@@ -445,6 +481,7 @@ theorem linearIndependent_besselJ_neg {ν : ℂ} (hν : sin ((π : ℂ) * ν) �
     (analyticAt_besselJ (-ν) one_mem_slitPlane).differentiableAt (by
       rw [wronskian_besselJ_neg ν one_mem_slitPlane, mul_one]
       exact div_ne_zero (mul_ne_zero (by norm_num) hν) (ofReal_ne_zero.mpr Real.pi_ne_zero))
+
 /-- Linear independence of `(J_ν, Y_ν)` on `Complex.slitPlane` when `sin (π * ν) ≠ 0`. -/
 theorem linearIndependent_besselJ_besselYNonInt {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) :
     LinearIndependent ℂ ![fun z : slitPlane ↦ besselJ ν z, fun z : slitPlane ↦ besselYNonInt ν z] :=
@@ -452,6 +489,7 @@ theorem linearIndependent_besselJ_besselYNonInt {ν : ℂ} (hν : sin ((π : ℂ
     (analyticAt_besselYNonInt ν one_mem_slitPlane).differentiableAt (by
       rw [wronskian_besselJ_besselYNonInt hν one_mem_slitPlane, mul_one]
       exact div_ne_zero two_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero))
+
 /-- Linear independence of `(H_ν^{(1)}, H_ν^{(2)})` on `Complex.slitPlane` for `sin (π * ν) ≠ 0`. -/
 theorem linearIndependent_hankelH1NonInt_hankelH2NonInt {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) :
     LinearIndependent ℂ
@@ -472,6 +510,7 @@ def hankelCircuitMatrix (ν : ℂ) (m : ℤ) : Matrix (Fin 2) (Fin 2) ℂ :=
     | 0, 1 => -exp (-I * (π : ℂ) * ν) * sin ((m : ℂ) * (π : ℂ) * ν) / sin ((π : ℂ) * ν)
     | 1, 0 => exp (I * (π : ℂ) * ν) * sin ((m : ℂ) * (π : ℂ) * ν) / sin ((π : ℂ) * ν)
     | 1, 1 => sin (((m : ℂ) + 1) * (π : ℂ) * ν) / sin ((π : ℂ) * ν)
+
 /-- Unfolding formula for `Complex.hankelCircuitMatrix`. -/
 theorem hankelCircuitMatrix_def (ν : ℂ) (m : ℤ) :
     hankelCircuitMatrix ν m = Matrix.of fun i j ↦ match i, j with
@@ -479,6 +518,7 @@ theorem hankelCircuitMatrix_def (ν : ℂ) (m : ℤ) :
       | 0, 1 => -exp (-I * (π : ℂ) * ν) * sin ((m : ℂ) * (π : ℂ) * ν) / sin ((π : ℂ) * ν)
       | 1, 0 => exp (I * (π : ℂ) * ν) * sin ((m : ℂ) * (π : ℂ) * ν) / sin ((π : ℂ) * ν)
       | 1, 1 => sin (((m : ℂ) + 1) * (π : ℂ) * ν) / sin ((π : ℂ) * ν) := by rfl
+
 @[simp, grind =] theorem hankelCircuitMatrix_apply (ν : ℂ) (m : ℤ) (i j : Fin 2) :
     hankelCircuitMatrix ν m i j = match i, j with
       | 0, 0 => -sin (((m : ℂ) - 1) * (π : ℂ) * ν) / sin ((π : ℂ) * ν)
@@ -488,11 +528,14 @@ theorem hankelCircuitMatrix_def (ν : ℂ) (m : ℤ) :
 
 private def m2 (a b c d : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => a | 0, 1 => b | 1, 0 => c | 1, 1 => d
+
 private def hankelBasisP (ν : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   m2 (-exp (-I * (π : ℂ) * ν) / (I * sin ((π : ℂ) * ν))) (1 / (I * sin ((π : ℂ) * ν)))
     (exp (I * (π : ℂ) * ν) / (I * sin ((π : ℂ) * ν))) (-1 / (I * sin ((π : ℂ) * ν)))
+
 private def hankelBasisQ (ν : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   m2 (1 / 2) (1 / 2) (exp (I * (π : ℂ) * ν) / 2) (exp (-I * (π : ℂ) * ν) / 2)
+
 private def hankelDiag (ν : ℂ) (m : ℤ) : Matrix (Fin 2) (Fin 2) ℂ :=
   m2 (exp (I * (m : ℂ) * (π : ℂ) * ν)) 0 0 (exp (-I * (m : ℂ) * (π : ℂ) * ν))
 
@@ -618,33 +661,42 @@ theorem det_hankelCircuitMatrix {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) (
 
 /-- Universal-cover sheet `J_ν^{(m)}(z) = exp (I * m * π * ν) * J_ν(z)`. -/
 def besselJSheet (ν : ℂ) (m : ℤ) (z : ℂ) : ℂ := exp (I * (m : ℂ) * (π : ℂ) * ν) * besselJ ν z
+
 /-- Unfolding formula for `Complex.besselJSheet`. -/
 theorem besselJSheet_def (ν : ℂ) (m : ℤ) (z : ℂ) :
     besselJSheet ν m z = exp (I * (m : ℂ) * (π : ℂ) * ν) * besselJ ν z := by rfl
+
 @[simp, grind =] theorem besselJSheet_zero (ν z : ℂ) : besselJSheet ν 0 z = besselJ ν z := by
   simp [besselJSheet_def]
+
 /-- Sheet composition law `J_ν^{(m + n)}(z) = exp (I * m * π * ν) * J_ν^{(n)}(z)`. -/
 theorem besselJSheet_add (ν : ℂ) (m n : ℤ) (z : ℂ) :
     besselJSheet ν (m + n) z = exp (I * (m : ℂ) * (π : ℂ) * ν) * besselJSheet ν n z := by
   rw [besselJSheet_def, besselJSheet_def, ← mul_assoc, ← exp_add]; congr 2; push_cast; ring
+
 /-- Universal-cover sheet of `H_ν^{(1)}` after `m` half-turns around the origin. -/
 def hankelH1Sheet (ν : ℂ) (m : ℤ) (z : ℂ) : ℂ :=
   (besselJSheet (-ν) m z - exp (-I * (π : ℂ) * ν) * besselJSheet ν m z) / (I * sin ((π : ℂ) * ν))
+
 /-- Unfolding formula for `Complex.hankelH1Sheet`. -/
 theorem hankelH1Sheet_def (ν : ℂ) (m : ℤ) (z : ℂ) : hankelH1Sheet ν m z =
     (besselJSheet (-ν) m z - exp (-I * (π : ℂ) * ν) * besselJSheet ν m z) /
       (I * sin ((π : ℂ) * ν)) := by rfl
+
 /-- Universal-cover sheet of `H_ν^{(2)}` after `m` half-turns around the origin. -/
 def hankelH2Sheet (ν : ℂ) (m : ℤ) (z : ℂ) : ℂ :=
   (exp (I * (π : ℂ) * ν) * besselJSheet ν m z - besselJSheet (-ν) m z) / (I * sin ((π : ℂ) * ν))
+
 /-- Unfolding formula for `Complex.hankelH2Sheet`. -/
 theorem hankelH2Sheet_def (ν : ℂ) (m : ℤ) (z : ℂ) : hankelH2Sheet ν m z =
     (exp (I * (π : ℂ) * ν) * besselJSheet ν m z - besselJSheet (-ν) m z) /
       (I * sin ((π : ℂ) * ν)) := by rfl
+
 /-- Principal-sheet evaluation `hankelH1Sheet ν 0 z = hankelH1NonInt ν z` when `sin (π * ν) ≠ 0`. -/
 theorem hankelH1Sheet_zero {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) (z : ℂ) :
     hankelH1Sheet ν 0 z = hankelH1NonInt ν z := by
   rw [hankelH1Sheet_def, hankelH1NonInt_eq hν, besselJSheet_zero, besselJSheet_zero]
+
 /-- Principal-sheet evaluation `hankelH2Sheet ν 0 z = hankelH2NonInt ν z` when `sin (π * ν) ≠ 0`. -/
 theorem hankelH2Sheet_zero {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) (z : ℂ) :
     hankelH2Sheet ν 0 z = hankelH2NonInt ν z := by
@@ -687,6 +739,7 @@ theorem hankelH1Sheet_eq {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) (m : ℤ
   have h := congrFun (hankelSheet_vec_eq_mulVec hν m z) 0
   simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
     Matrix.cons_val_one, hankelCircuitMatrix_apply] at h; rw [h]; ring
+
 /-- Explicit circuit relation for `hankelH2Sheet` when `sin (π * ν) ≠ 0`. -/
 theorem hankelH2Sheet_eq {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) (m : ℤ) (z : ℂ) :
     hankelH2Sheet ν m z =
@@ -732,6 +785,7 @@ theorem besselJ_neg_of_im_neg (ν : ℂ) {z : ℂ} (hz : z.im < 0) :
     exact arg_neg_eq_arg_add_pi_of_im_neg
       (by simpa [div_ofNat_im] using div_neg_of_neg_of_pos hz two_pos))
   rw [hexp1, neg_one_mul, besselJSheet_def, Int.cast_one, mul_one] at h; exact h.symm
+
 /-- Upper-half-plane reflection (`0 < z.im`): `J_ν(-z) = exp (-I * π * ν) * J_ν(z)`. -/
 theorem besselJ_neg_of_im_pos (ν : ℂ) {z : ℂ} (hz : 0 < z.im) :
     besselJ ν (-z) = exp (-I * (π : ℂ) * ν) * besselJ ν z := by
@@ -751,11 +805,13 @@ private lemma hankel_neg_vec_of_im_neg {ν : ℂ} (hν : sin ((π : ℂ) * ν) �
   rw [← hankelSheet_vec_eq_mulVec hν 1 z]
   ext i; fin_cases i <;> simp [hankelH1NonInt_eq hν, hankelH2NonInt_eq hν, hankelH1Sheet_def,
     hankelH2Sheet_def, besselJ_neg_of_im_neg _ hz, besselJSheet_def]
+
 /-- Lower-half-plane circuit formula for `H_ν^{(1)}`. -/
 theorem hankelH1NonInt_neg_of_im_neg {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) {z : ℂ} (hz : z.im < 0) :
     hankelH1NonInt ν (-z) = -exp (-I * (π : ℂ) * ν) * hankelH2NonInt ν z := by
   have h := hankel_neg_vec_of_im_neg hν hz; rw [hankelCircuitMatrix_one hν] at h
   simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun h 0
+
 /-- Lower-half-plane circuit formula for `H_ν^{(2)}`. -/
 theorem hankelH2NonInt_neg_of_im_neg {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠ 0) {z : ℂ} (hz : z.im < 0) :
     hankelH2NonInt ν (-z) =
@@ -767,37 +823,45 @@ theorem hankelH2NonInt_neg_of_im_neg {ν : ℂ} (hν : sin ((π : ℂ) * ν) ≠
 def hankelStokesMatrix (ν : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 1 | 0, 1 => 2 * exp (I * (π : ℂ) * ν) * cos ((π : ℂ) * ν) | 1, 0 => 0 | 1, 1 => 1
+
 /-- Unfolding formula for `Complex.hankelStokesMatrix`. -/
 theorem hankelStokesMatrix_def (ν : ℂ) :
     hankelStokesMatrix ν = Matrix.of fun i j ↦ match i, j with
       | 0, 0 => 1 | 0, 1 => 2 * exp (I * (π : ℂ) * ν) * cos ((π : ℂ) * ν)
       | 1, 0 => 0 | 1, 1 => 1 := by rfl
+
 @[simp, grind =] theorem hankelStokesMatrix_apply (ν : ℂ) (i j : Fin 2) :
     hankelStokesMatrix ν i j = match i, j with
       | 0, 0 => 1 | 0, 1 => 2 * exp (I * (π : ℂ) * ν) * cos ((π : ℂ) * ν)
       | 1, 0 => 0 | 1, 1 => 1 := by rfl
+
 /-- Upper-triangular Stokes factor `[[1, 2 * exp (-I * π * ν) * cos (π * ν)], [0, 1]]`. -/
 def hankelStokesUpper (ν : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 1 | 0, 1 => 2 * exp (-I * (π : ℂ) * ν) * cos ((π : ℂ) * ν) | 1, 0 => 0 | 1, 1 => 1
+
 /-- Unfolding formula for `Complex.hankelStokesUpper`. -/
 theorem hankelStokesUpper_def (ν : ℂ) :
     hankelStokesUpper ν = Matrix.of fun i j ↦ match i, j with
       | 0, 0 => 1 | 0, 1 => 2 * exp (-I * (π : ℂ) * ν) * cos ((π : ℂ) * ν)
       | 1, 0 => 0 | 1, 1 => 1 := by rfl
+
 @[simp, grind =] theorem hankelStokesUpper_apply (ν : ℂ) (i j : Fin 2) :
     hankelStokesUpper ν i j = match i, j with
       | 0, 0 => 1 | 0, 1 => 2 * exp (-I * (π : ℂ) * ν) * cos ((π : ℂ) * ν)
       | 1, 0 => 0 | 1, 1 => 1 := by rfl
+
 /-- Lower-triangular Stokes factor `[[1, 0], [-2 * exp (I * π * ν) * cos (π * ν), 1]]`. -/
 def hankelStokesLower (ν : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 1 | 0, 1 => 0 | 1, 0 => -2 * exp (I * (π : ℂ) * ν) * cos ((π : ℂ) * ν) | 1, 1 => 1
+
 /-- Unfolding formula for `Complex.hankelStokesLower`. -/
 theorem hankelStokesLower_def (ν : ℂ) :
     hankelStokesLower ν = Matrix.of fun i j ↦ match i, j with
       | 0, 0 => 1 | 0, 1 => 0
       | 1, 0 => -2 * exp (I * (π : ℂ) * ν) * cos ((π : ℂ) * ν) | 1, 1 => 1 := by rfl
+
 @[simp, grind =] theorem hankelStokesLower_apply (ν : ℂ) (i j : Fin 2) :
     hankelStokesLower ν i j = match i, j with
       | 0, 0 => 1 | 0, 1 => 0
@@ -806,12 +870,15 @@ theorem hankelStokesLower_def (ν : ℂ) :
 /-- Unit determinant `det (hankelStokesMatrix ν) = 1`. -/
 @[simp, grind =] theorem det_hankelStokesMatrix (ν : ℂ) : (hankelStokesMatrix ν).det = 1 := by
   simp [Matrix.det_fin_two]
+
 /-- Unit determinant `det (hankelStokesUpper ν) = 1`. -/
 @[simp, grind =] theorem det_hankelStokesUpper (ν : ℂ) : (hankelStokesUpper ν).det = 1 := by
   simp [Matrix.det_fin_two]
+
 /-- Unit determinant `det (hankelStokesLower ν) = 1`. -/
 @[simp, grind =] theorem det_hankelStokesLower (ν : ℂ) : (hankelStokesLower ν).det = 1 := by
   simp [Matrix.det_fin_two]
+
 /-- Order-shift invariance `hankelStokesMatrix (ν + 1) = hankelStokesMatrix ν`. -/
 theorem hankelStokesMatrix_add_one (ν : ℂ) :
     hankelStokesMatrix (ν + 1) = hankelStokesMatrix ν := by
@@ -908,11 +975,13 @@ theorem besselK_eq_hankelH1NonInt_mul_I {ν : ℝ} (hν : sin ((π : ℂ) * (ν 
 theorem besselYNonInt_one_half (z : ℂ) : besselYNonInt (1 / 2) z = -besselJ (-1 / 2) z := by
   rw [besselYNonInt_def, show (π : ℂ) * (1 / 2) = (π : ℂ) / 2 by ring, cos_pi_div_two,
     sin_pi_div_two, zero_mul, zero_sub, div_one, show -(1 / 2 : ℂ) = -1 / 2 by ring]
+
 /-- Explicit real-axis spherical closed form `Y_{1/2}(x) = -√(2 / (π x)) cos x` for `0 < x`. -/
 theorem besselYNonInt_one_half_ofReal {x : ℝ} (hx : 0 < x) :
     besselYNonInt (1 / 2) (x : ℂ) = -((Real.sqrt (2 / (π * x)) * Real.cos x : ℝ) : ℂ) := by
   rw [besselYNonInt_one_half, show (-1 / 2 : ℂ) = ((-1 / 2 : ℝ) : ℂ) by push_cast; ring,
     ← Real.ofReal_besselJ_of_pos (-1 / 2) hx, Real.besselJ_neg_one_half hx]
+
 /-- Explicit real-axis closed form `H_{1/2}^{(1)}(x) = -I * √(2 / (π x)) * exp (I * x)`. -/
 theorem hankelH1NonInt_one_half_ofReal {x : ℝ} (hx : 0 < x) :
     hankelH1NonInt (1 / 2) (x : ℂ) = -I * (Real.sqrt (2 / (π * x)) : ℂ) * exp (I * (x : ℂ)) := by
@@ -920,6 +989,7 @@ theorem hankelH1NonInt_one_half_ofReal {x : ℝ} (hx : 0 < x) :
     show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring,
     ← Real.ofReal_besselJ_of_pos (1 / 2) hx, Real.besselJ_one_half hx, exp_I_mul_eq]
   push_cast; linear_combination (Real.sqrt (2 / (π * x)) : ℂ) * sin (x : ℂ) * I_sq
+
 /-- Explicit real-axis closed form `H_{1/2}^{(2)}(x) = I * √(2 / (π x)) * exp (-I * x)`. -/
 theorem hankelH2NonInt_one_half_ofReal {x : ℝ} (hx : 0 < x) :
     hankelH2NonInt (1 / 2) (x : ℂ) = I * (Real.sqrt (2 / (π * x)) : ℂ) * exp (-I * (x : ℂ)) := by
@@ -933,6 +1003,7 @@ theorem hankelH1NonInt_one_half_one_ne_zero : hankelH1NonInt (1 / 2) 1 ≠ 0 := 
   change hankelH1NonInt (1 / 2) ((1 : ℝ) : ℂ) ≠ 0; rw [hankelH1NonInt_one_half_ofReal zero_lt_one]
   exact mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr I_ne_zero)
     (ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by positivity)).ne')) (exp_ne_zero _)
+
 /-- Non-vacuity Wronskian witness: `W(J_{1/2}, Y_{1/2})(1) ≠ 0`. -/
 theorem wronskian_besselJ_besselYNonInt_one_half_one_ne_zero :
     besselJ (1 / 2) 1 * deriv (besselYNonInt (1 / 2)) 1 -
@@ -941,6 +1012,7 @@ theorem wronskian_besselJ_besselYNonInt_one_half_one_ne_zero :
     rw [show (π : ℂ) * (1 / 2) = (π : ℂ) / 2 by ring, sin_pi_div_two]; exact one_ne_zero
   rw [wronskian_besselJ_besselYNonInt hsin one_mem_slitPlane, mul_one]
   exact div_ne_zero two_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero)
+
 /-- Positive Stokes witness: at `ν = 1/2`, `hankelStokesMatrix (1 / 2) = 1`. -/
 theorem hankelStokesMatrix_one_half : hankelStokesMatrix (1 / 2) = 1 := by
   ext i j; fin_cases i <;> fin_cases j
@@ -950,6 +1022,7 @@ theorem hankelStokesMatrix_one_half : hankelStokesMatrix (1 / 2) = 1 := by
     rw [show (π : ℂ) * (1 / 2) = (π : ℂ) / 2 by ring, cos_pi_div_two, mul_zero]
   · simp
   · simp
+
 /-- Negative Stokes witness: at `ν = 1/4`, `hankelStokesMatrix (1 / 4) ≠ 1`. -/
 theorem hankelStokesMatrix_one_fourth_ne_one : hankelStokesMatrix (1 / 4) ≠ 1 := by
   intro h; have h01 := congrFun (congrFun h 0) 1

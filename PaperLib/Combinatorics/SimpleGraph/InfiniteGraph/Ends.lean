@@ -59,6 +59,7 @@ variable {V W : Type*} {S G : SimpleGraph V} {H : SimpleGraph W}
 @[expose] def Ray.drop (r : G.Ray) (k : ℕ) : G.Ray :=
   ⟨fun n ↦ r.1 (n + k), fun _ _ h ↦ Nat.add_right_cancel (r.injective h),
     fun n ↦ by simpa [Nat.add_right_comm] using r.adj (n + k)⟩
+
 @[simp, grind =] lemma Ray.drop_apply (r : G.Ray) (k n : ℕ) :
     (Ray.drop r k).1 n = r.1 (n + k) := rfl
 
@@ -91,12 +92,14 @@ theorem rayTail_connected (r : G.Ray) (k : ℕ) :
 /-- Pushforward of a ray along an injective graph homomorphism. -/
 @[expose] def Ray.map (f : G →g H) (hf : Function.Injective f) (r : G.Ray) : H.Ray :=
   ⟨f ∘ r.1, hf.comp r.injective, fun n ↦ f.map_rel (r.adj n)⟩
+
 @[simp, grind =] lemma Ray.map_apply (f : G →g H) (hf : Function.Injective f) (r : G.Ray)
     (n : ℕ) : (Ray.map f hf r).1 n = f (r.1 n) := rfl
 
 /-- Inclusion of a ray from a spanning subgraph $S \le G$ into $G$. -/
 @[expose] def Ray.ofLe (hSG : S ≤ G) (r : S.Ray) : G.Ray :=
   Ray.map (Hom.ofLE hSG) Function.injective_id r
+
 @[simp, grind =] lemma Ray.ofLe_apply (hSG : S ≤ G) (r : S.Ray) (n : ℕ) :
     (Ray.ofLe hSG r).1 n = r.1 n := rfl
 
@@ -126,6 +129,7 @@ theorem Ray.ofLe_toEnd_eq_of_rayEquiv (hSG : S ≤ G) {r₁ r₂ : S.Ray}
     H.GraphEnd :=
   Quotient.liftOn ω (fun r ↦ (Ray.map f hf r).toEnd)
     (fun _ _ h ↦ Ray.toEnd_eq_iff.mpr (Ray.map_rayEquiv f hf h))
+
 @[simp, grind =] lemma GraphEnd.map_toEnd (f : G →g H) (hf : Function.Injective f) (r : G.Ray) :
     GraphEnd.map f hf r.toEnd = (Ray.map f hf r).toEnd := rfl
 end RayFunctoriality
@@ -145,6 +149,7 @@ families of pairwise vertex-disjoint rays in $\omega$. -/
 noncomputable def GraphEnd.degree (ω : G.GraphEnd) : Cardinal.{u} :=
   sSup {c : Cardinal.{u} | ∃ R : Set G.Ray, (∀ r ∈ R, r.toEnd = ω) ∧
     R.Pairwise (fun r₁ r₂ ↦ Disjoint (Set.range r₁.1) (Set.range r₂.1)) ∧ #R = c}
+
 lemma GraphEnd.degree_def (ω : G.GraphEnd) : GraphEnd.degree ω =
     sSup {c : Cardinal.{u} | ∃ R : Set G.Ray, (∀ r ∈ R, r.toEnd = ω) ∧
       R.Pairwise (fun r₁ r₂ ↦ Disjoint (Set.range r₁.1) (Set.range r₂.1)) ∧ #R = c} := by rfl
@@ -284,11 +289,13 @@ def DominatesRay (G : SimpleGraph V) (v : V) (r : G.Ray) : Prop :=
     (∀ n, (P n).2.IsPath ∧ (P n).1 ∈ Set.range r.1 ∧ (P n).1 ≠ v ∧
       ∀ u ∈ (P n).2.support, u ∈ Set.range r.1 \ {v} → u = (P n).1) ∧
     ∀ ⦃m n⦄, m ≠ n → ∀ u ∈ (P m).2.support, u ∈ (P n).2.support → u = v
+
 lemma dominatesRay_def (G : SimpleGraph V) (v : V) (r : G.Ray) :
     DominatesRay G v r = (∃ P : ℕ → Σ w : V, G.Walk v w,
       (∀ n, (P n).2.IsPath ∧ (P n).1 ∈ Set.range r.1 ∧ (P n).1 ≠ v ∧
         ∀ u ∈ (P n).2.support, u ∈ Set.range r.1 \ {v} → u = (P n).1) ∧
       ∀ ⦃m n⦄, m ≠ n → ∀ u ∈ (P m).2.support, u ∈ (P n).2.support → u = v) := by rfl
+
 @[grind =] lemma dominatesRay_iff {v : V} {r : G.Ray} :
     DominatesRay G v r ↔ ∃ P : ℕ → Σ w : V, G.Walk v w,
       (∀ n, (P n).2.IsPath ∧ (P n).1 ∈ Set.range r.1 ∧ (P n).1 ≠ v ∧
@@ -364,8 +371,10 @@ theorem dominatesRay_of_infinite_adj {v : V} {r : G.Ray}
 finite set avoiding $v$. -/
 def GraphEnd.DominatedBy (ω : G.GraphEnd) (v : V) : Prop :=
   ∀ ⦃K : Set V⦄ (hK : K.Finite), v ∉ K → v ∈ (ω.endComponent hK : Set V)
+
 lemma GraphEnd.dominatedBy_def (ω : G.GraphEnd) (v : V) : GraphEnd.DominatedBy ω v =
     (∀ ⦃K : Set V⦄ (hK : K.Finite), v ∉ K → v ∈ (ω.endComponent hK : Set V)) := by rfl
+
 @[grind =] lemma GraphEnd.dominatedBy_iff {ω : G.GraphEnd} {v : V} : GraphEnd.DominatedBy ω v ↔
     ∀ ⦃K : Set V⦄ (hK : K.Finite), v ∉ K → v ∈ (ω.endComponent hK : Set V) := Iff.rfl
 
@@ -387,12 +396,14 @@ variable {V : Type u} {G : SimpleGraph V}
 /-- The *domination degree* $\mathrm{dom}(\omega)$: the number of vertices dominating $\omega$. -/
 noncomputable def GraphEnd.domDegree (ω : G.GraphEnd) : Cardinal.{u} :=
   #{v : V | GraphEnd.DominatedBy ω v}
+
 lemma GraphEnd.domDegree_def (ω : G.GraphEnd) :
     GraphEnd.domDegree ω = #{v : V | GraphEnd.DominatedBy ω v} := by rfl
 
 /-- The *combined degree* $\deg(\omega) + \mathrm{dom}(\omega)$ of a graph end $\omega$. -/
 noncomputable def GraphEnd.combinedDegree (ω : G.GraphEnd) : Cardinal.{u} :=
   GraphEnd.degree ω + GraphEnd.domDegree ω
+
 lemma GraphEnd.combinedDegree_def (ω : G.GraphEnd) :
     GraphEnd.combinedDegree ω = GraphEnd.degree ω + GraphEnd.domDegree ω := by rfl
 
@@ -421,12 +432,14 @@ variable {V : Type*} {S G : SimpleGraph V}
 /-- A spanning subgraph $S \le G$ *contains a ray* of an end $\omega$ of $G$. -/
 def ContainsRayOfEnd (hSG : S ≤ G) (ω : G.GraphEnd) : Prop :=
   ∃ r : S.Ray, (Ray.ofLe hSG r).toEnd = ω
+
 @[grind =] lemma containsRayOfEnd_iff (hSG : S ≤ G) {ω : G.GraphEnd} :
     ContainsRayOfEnd hSG ω ↔ ∃ r : S.Ray, (Ray.ofLe hSG r).toEnd = ω := Iff.rfl
 
 /-- A spanning subgraph $S \le G$ *contains a rooted ray* at $o$ of an end $\omega$ of $G$. -/
 def ContainsRootedRayOfEnd (hSG : S ≤ G) (o : V) (ω : G.GraphEnd) : Prop :=
   ∃ r : S.Ray, r.1 0 = o ∧ (Ray.ofLe hSG r).toEnd = ω
+
 @[grind =] lemma containsRootedRayOfEnd_iff (hSG : S ≤ G) {o : V} {ω : G.GraphEnd} :
     ContainsRootedRayOfEnd hSG o ω ↔ ∃ r : S.Ray, r.1 0 = o ∧ (Ray.ofLe hSG r).toEnd = ω :=
   Iff.rfl
@@ -520,6 +533,7 @@ theorem Connected.exists_missed_end_of_subgraph_isTree (hG : G.Connected) {P : G
 contains a unique rooted ray of $S$. -/
 def IsEndFaithfulFor (hSG : S ≤ G) (o : V) (Ψ : Set G.GraphEnd) : Prop :=
   S.IsTree ∧ ∀ ω ∈ Ψ, ∃! r : S.Ray, r.1 0 = o ∧ (Ray.ofLe hSG r).toEnd = ω
+
 @[grind =] lemma isEndFaithfulFor_iff (hSG : S ≤ G) {o : V} {Ψ : Set G.GraphEnd} :
     IsEndFaithfulFor hSG o Ψ ↔
       S.IsTree ∧ ∀ ω ∈ Ψ, ∃! r : S.Ray, r.1 0 = o ∧ (Ray.ofLe hSG r).toEnd = ω := Iff.rfl
@@ -527,6 +541,7 @@ def IsEndFaithfulFor (hSG : S ≤ G) (o : V) (Ψ : Set G.GraphEnd) : Prop :=
 /-- A rooted spanning tree $S \le G$ at $o$ is *end-faithful* if every end of $G$ contains a
 unique rooted ray of $S$. -/
 def IsEndFaithful (hSG : S ≤ G) (o : V) : Prop := IsEndFaithfulFor hSG o Set.univ
+
 @[grind =] lemma isEndFaithful_iff (hSG : S ≤ G) {o : V} :
     IsEndFaithful hSG o ↔
       S.IsTree ∧ ∀ ω : G.GraphEnd, ∃! r : S.Ray, r.1 0 = o ∧ (Ray.ofLe hSG r).toEnd = ω := by
@@ -537,6 +552,7 @@ most one rooted ray of $S$. -/
 def IsEndInjective (hSG : S ≤ G) (o : V) : Prop :=
   S.IsTree ∧ ∀ ω : G.GraphEnd, ∀ r₁ r₂ : S.Ray, r₁.1 0 = o → r₂.1 0 = o →
     (Ray.ofLe hSG r₁).toEnd = ω → (Ray.ofLe hSG r₂).toEnd = ω → r₁ = r₂
+
 @[grind =] lemma isEndInjective_iff (hSG : S ≤ G) {o : V} :
     IsEndInjective hSG o ↔ S.IsTree ∧ ∀ ω : G.GraphEnd, ∀ r₁ r₂ : S.Ray,
       r₁.1 0 = o → r₂.1 0 = o → (Ray.ofLe hSG r₁).toEnd = ω →

@@ -116,6 +116,7 @@ theorem polyBetti_stanleyReisnerQuotientObj_zero (K : AbstractSimplicialComplex 
       rcases eq_or_ne j 1 with rfl | hj1
       · exact finrank_koszulDegreeHomology_sr_one (V := V) (k := k) K 0
       · rw [finrank_koszulDegreeHomology_sr_of_two_le (V := V) (k := k) K (by omega) 0]; simp
+
 /-- **Hochster's formula in positive homological degrees (`i + 1`)**: for any abstract simplicial
 complex `K` on a finite vertex type `V`, field `k`, `i : ℕ`, and `j : ℤ`,
 `polyBetti (K.stanleyReisnerQuotientObj V k) (i + 1) j` vanishes unless `i + 2 ≤ j`, in which case
@@ -155,6 +156,7 @@ theorem polyBetti_stanleyReisnerQuotientObj_succ (K : AbstractSimplicialComplex 
       · rw [ite_eq_left hij, ite_eq_left ⟨by omega, by omega⟩]
         exact Finset.sum_congr rfl fun W _ ↦ by congr 1
       · rw [ite_eq_right hij, ite_eq_right (by omega)]
+
 /-- **Unified Hochster's formula** for all homological degrees `i : ℕ` and internal degrees `j : ℤ`
 of the Stanley–Reisner face ring `K.stanleyReisnerQuotientObj V k`. -/
 theorem polyBetti_stanleyReisnerQuotientObj (K : AbstractSimplicialComplex V) (i : ℕ) (j : ℤ) :
@@ -175,6 +177,7 @@ theorem polyBetti_stanleyReisnerQuotientObj (K : AbstractSimplicialComplex V) (i
       split_ifs with hm
       · exact Finset.sum_congr rfl fun W _ ↦ by congr 1
       · rfl
+
 /-- In every positive homological degree `i ≥ 1`, `polyBetti (K.stanleyReisnerQuotientObj V k) i j`
 vanishes whenever `j ≤ i` (since `K` contains all singleton vertices `{v}`). -/
 theorem polyBetti_stanleyReisnerQuotientObj_eq_zero_of_lt_or_le
@@ -182,6 +185,7 @@ theorem polyBetti_stanleyReisnerQuotientObj_eq_zero_of_lt_or_le
     TauCeti.polyBetti (K.stanleyReisnerQuotientObj V k) i j = 0 := by
   obtain ⟨m, rfl⟩ : ∃ m, i = m + 1 := ⟨i - 1, by omega⟩
   rw [polyBetti_stanleyReisnerQuotientObj_succ, ite_eq_right (by omega)]
+
 /-- Graded Betti numbers of `K.stanleyReisnerQuotientObj V k` vanish in internal degrees
 `j > Nat.card V`. -/
 theorem polyBetti_stanleyReisnerQuotientObj_eq_zero_of_gt_card
@@ -196,6 +200,7 @@ theorem polyBetti_stanleyReisnerQuotientObj_eq_zero_of_gt_card
       rw [Set.powersetCard.mem_iff.mp W.prop, ← Nat.card_eq_fintype_card] at hc; omega⟩
     simp
   · rfl
+
 /-- **Hochster's formula for a Stanley–Reisner ideal**: for any abstract simplicial complex `K` on a
 finite vertex type `V`, field `k`, `i : ℕ`, and `j : ℤ`,
 `polyBetti (K.stanleyReisnerIdealObj V k) i j` sums `(K.restrict ↑W).orderFreeReducedBetti k
@@ -228,6 +233,7 @@ theorem polyBetti_edgeRingObj_zero (G : SimpleGraph V) (j : ℤ) :
     TauCeti.polyBetti (G.edgeRingObj V k) 0 j = if j = 0 then 1 else 0 := by
   rw [TauCeti.polyBetti_of_iso (G.edgeRingObjIsoStanleyReisner V k),
     G.indepComplex.polyBetti_stanleyReisnerQuotientObj_zero V k j]
+
 /-- **Hochster's formula for graph edge rings in positive homological degrees (`i + 1`)**: expresses
 `polyBetti (G.edgeRingObj V k) (i + 1) j` via reduced Betti numbers of induced-subgraph independence
 complexes `(G.induce ↑W).indepComplex`. -/
@@ -245,6 +251,7 @@ theorem polyBetti_edgeRingObj_succ (G : SimpleGraph V) (i : ℕ) (j : ℤ) :
   split_ifs with hij
   · exact Finset.sum_congr rfl fun W _ ↦ by rw [G.restrict_indepComplex]
   · rfl
+
 /-- **Unified Hochster's formula for graph edge rings** across all `i : ℕ` and `j : ℤ`. -/
 theorem polyBetti_edgeRingObj (G : SimpleGraph V) (i : ℕ) (j : ℤ) :
     TauCeti.polyBetti (G.edgeRingObj V k) i j =
@@ -264,6 +271,7 @@ theorem polyBetti_edgeRingObj (G : SimpleGraph V) (i : ℕ) (j : ℤ) :
       split_ifs with hm
       · exact Finset.sum_congr rfl fun W _ ↦ by congr 1
       · rfl
+
 /-- **Hochster's formula for a graph edge ideal `G.edgeIdealObj V k`** in terms of reduced Betti
 numbers of induced-subgraph independence complexes `(G.induce ↑W).indepComplex`. -/
 theorem polyBetti_edgeIdealObj (G : SimpleGraph V) (i : ℕ) (j : ℤ) :

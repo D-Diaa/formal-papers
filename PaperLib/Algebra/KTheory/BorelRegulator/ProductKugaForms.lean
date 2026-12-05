@@ -78,47 +78,56 @@ variable {F₀ : Type} [Field F₀] {N : ℕ}
     (w₁ w₂ : RealPlace F₀) (a b : Fin (Module.finrank ℝ (SymLie ℝ N))) :
     conjMatProd k hk (Sum.inl (w₁, a)) (Sum.inl (w₂, b)) =
       @ite _ (w₁ = w₂) (Classical.propDecidable _) (conjMat (k.1 w₁) (hk.1 w₁) a b) 0 := rfl
+
 /-- Real-complex off-diagonal vanishing of `conjMatProd` (`\label{def:br-pkf-forms}`). -/
 @[simp] theorem conjMatProd_inl_inr (k : ArchProd F₀ N) (hk : IsUnitaryArch k)
     (p : RealPlace F₀ × Fin (Module.finrank ℝ (SymLie ℝ N)))
     (q : ComplexPlace F₀ × Fin (Module.finrank ℝ (SymLie ℂ N))) :
     conjMatProd k hk (Sum.inl p) (Sum.inr q) = 0 := rfl
+
 /-- Complex-real off-diagonal vanishing of `conjMatProd` (`\label{def:br-pkf-forms}`). -/
 @[simp] theorem conjMatProd_inr_inl (k : ArchProd F₀ N) (hk : IsUnitaryArch k)
     (p : ComplexPlace F₀ × Fin (Module.finrank ℝ (SymLie ℂ N)))
     (q : RealPlace F₀ × Fin (Module.finrank ℝ (SymLie ℝ N))) :
     conjMatProd k hk (Sum.inr p) (Sum.inl q) = 0 := rfl
+
 /-- Complex-complex diagonal evaluation of `conjMatProd` (`\label{def:br-pkf-forms}`). -/
 @[simp] theorem conjMatProd_inr_inr (k : ArchProd F₀ N) (hk : IsUnitaryArch k)
     (w₁ w₂ : ComplexPlace F₀) (a b : Fin (Module.finrank ℝ (SymLie ℂ N))) :
     conjMatProd k hk (Sum.inr (w₁, a)) (Sum.inr (w₂, b)) =
       @ite _ (w₁ = w₂) (Classical.propDecidable _) (conjMat (k.2 w₁) (hk.2 w₁) a b) 0 := rfl
+
 /-- Real-place block evaluation of `structConstProd` (`\label{def:br-pkf-forms}`). -/
 @[simp] theorem structConstProd_inl_inl_inl (w w₁ w₂ : RealPlace F₀)
     (r : Fin (Module.finrank ℝ (SkewLie ℝ N))) (a₁ a₂ : Fin (Module.finrank ℝ (SymLie ℝ N))) :
     structConstProd (Sum.inl (w, r)) (Sum.inl (w₁, a₁)) (Sum.inl (w₂, a₂)) =
       @ite _ (w = w₁ ∧ w = w₂) (Classical.propDecidable _) (structConst ℝ N r a₁ a₂) 0 := by
   unfold structConstProd; dsimp only; split_ifs <;> rfl
+
 /-- Off-block vanishing of `structConstProd` (`\label{def:br-pkf-forms}`). -/
 @[simp] theorem structConstProd_inl_inr_any
     (p : RealPlace F₀ × Fin (Module.finrank ℝ (SkewLie ℝ N)))
     (q : ComplexPlace F₀ × Fin (Module.finrank ℝ (SymLie ℂ N))) (α : ProdSymIdx F₀ N) :
     structConstProd (Sum.inl p) (Sum.inr q) α = 0 := by cases α <;> rfl
+
 /-- Off-block vanishing of `structConstProd` (`\label{def:br-pkf-forms}`). -/
 @[simp] theorem structConstProd_inl_any_inr
     (p : RealPlace F₀ × Fin (Module.finrank ℝ (SkewLie ℝ N)))
     (α : ProdSymIdx F₀ N) (q : ComplexPlace F₀ × Fin (Module.finrank ℝ (SymLie ℂ N))) :
     structConstProd (Sum.inl p) α (Sum.inr q) = 0 := by cases α <;> rfl
+
 /-- Off-block vanishing of `structConstProd` (`\label{def:br-pkf-forms}`). -/
 @[simp] theorem structConstProd_inr_inl_any
     (p : ComplexPlace F₀ × Fin (Module.finrank ℝ (SkewLie ℂ N)))
     (q : RealPlace F₀ × Fin (Module.finrank ℝ (SymLie ℝ N))) (α : ProdSymIdx F₀ N) :
     structConstProd (Sum.inr p) (Sum.inl q) α = 0 := by cases α <;> rfl
+
 /-- Off-block vanishing of `structConstProd` (`\label{def:br-pkf-forms}`). -/
 @[simp] theorem structConstProd_inr_any_inl
     (p : ComplexPlace F₀ × Fin (Module.finrank ℝ (SkewLie ℂ N)))
     (α : ProdSymIdx F₀ N) (q : RealPlace F₀ × Fin (Module.finrank ℝ (SymLie ℝ N))) :
     structConstProd (Sum.inr p) α (Sum.inl q) = 0 := by cases α <;> rfl
+
 /-- Complex-place block evaluation of `structConstProd` (`\label{def:br-pkf-forms}`). -/
 @[simp] theorem structConstProd_inr_inr_inr (w w₁ w₂ : ComplexPlace F₀)
     (r : Fin (Module.finrank ℝ (SkewLie ℂ N))) (a₁ a₂ : Fin (Module.finrank ℝ (SymLie ℂ N))) :

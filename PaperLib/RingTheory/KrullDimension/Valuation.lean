@@ -65,9 +65,11 @@ variable {T : Type*} [CommRing T] [IsLocalRing T]
 /-- The pullback subring `(IsLocalRing.residue T)⁻¹(D)` of a local commutative ring `T`. -/
 def residuePullbackSubring (D : Subring (IsLocalRing.ResidueField T)) : Subring T :=
   D.comap (IsLocalRing.residue T)
+
 /-- Definitional unfolding of `IsLocalRing.residuePullbackSubring`. -/
 theorem residuePullbackSubring_def (D : Subring (IsLocalRing.ResidueField T)) :
     residuePullbackSubring D = D.comap (IsLocalRing.residue T) := by rfl
+
 /-- Membership characterization for `IsLocalRing.residuePullbackSubring D`: `f` lies in the
 pullback subring iff its residue class `IsLocalRing.residue T f` lies in `D`. -/
 @[simp, grind =] theorem mem_residuePullbackSubring_iff
@@ -293,6 +295,7 @@ variable {R : Type*} [CommRing R]
 
 private theorem isPrime_map_C_aux (p : Ideal R) [p.IsPrime] : (p.map (C : R →+* R[X])).IsPrime :=
   (Ideal.Quotient.isDomain_iff_prime _).mp (Ideal.isDomain_map_C_quotient ‹p.IsPrime›)
+
 private theorem comap_C_map_C_aux (I : Ideal R) : (I.map (C : R →+* R[X])).comap C = I := by
   ext a; simp only [Ideal.mem_comap, Ideal.mem_map_C_iff, coeff_C]
   exact ⟨fun h ↦ by simpa using h 0, fun ha n ↦ by split_ifs <;> simp [ha]⟩
@@ -490,9 +493,11 @@ end PolynomialValuation
 /-- **Seidenberg's subring** `A_k = {f ∈ (RatFunc k)⟦X⟧ | constantCoeff f ∈ k}`. -/
 noncomputable def seidenbergSubring (k : Type*) [Field k] : Subring (PowerSeries (RatFunc k)) :=
   (algebraMap k (RatFunc k)).range.comap PowerSeries.constantCoeff
+
 /-- Definitional unfolding of `ValuationRing.seidenbergSubring`. -/
 theorem seidenbergSubring_def (k : Type*) [Field k] :
     seidenbergSubring k = (algebraMap k (RatFunc k)).range.comap PowerSeries.constantCoeff := by rfl
+
 /-- Membership characterization for `ValuationRing.seidenbergSubring k`: a power series lies in
 `A_k` iff its constant coefficient lies in the image of `k` inside `RatFunc k`. -/
 @[simp, grind =] theorem mem_seidenbergSubring_iff {k : Type*} [Field k]
@@ -510,6 +515,7 @@ instance instIsDomainSeidenbergSubring : IsDomain (seidenbergSubring k) :=
 /-- **Seidenberg's maximal (conductor) ideal** `m = {f ∈ A_k | constantCoeff f = 0}`. -/
 noncomputable def seidenbergMaximalIdeal : Ideal (seidenbergSubring k) :=
   RingHom.ker ((PowerSeries.constantCoeff (R := RatFunc k)).comp (seidenbergSubring k).subtype)
+
 /-- Definitional unfolding of `ValuationRing.seidenbergMaximalIdeal`. -/
 theorem seidenbergMaximalIdeal_def : seidenbergMaximalIdeal k =
     RingHom.ker ((PowerSeries.constantCoeff (R := RatFunc k)).comp
@@ -529,6 +535,7 @@ noncomputable def seidenbergConstantCoeff : seidenbergSubring k →+* k where
     simp only [map_add, algebraMap_num_coeff_zero_seidenberg]; exact map_add _ f.1 g.1
   map_mul' f g := (algebraMap k (RatFunc k)).injective <| by
     simp only [map_mul, algebraMap_num_coeff_zero_seidenberg]; exact map_mul _ f.1 g.1
+
 /-- Definitional formula for `ValuationRing.seidenbergConstantCoeff`. -/
 theorem seidenbergConstantCoeff_def (f : seidenbergSubring k) :
     seidenbergConstantCoeff k f = ((PowerSeries.constantCoeff f.1).num).coeff 0 := by rfl
@@ -540,6 +547,7 @@ noncomputable def seidenbergConstRingHom : k →+* seidenbergSubring k where
   map_zero' := by ext; simp
   map_add' _ _ := by ext; simp
   map_mul' _ _ := by ext; simp
+
 /-- Definitional formula for `ValuationRing.seidenbergConstRingHom`. -/
 theorem seidenbergConstRingHom_def (c : k) :
     seidenbergConstRingHom k c = ⟨PowerSeries.C (algebraMap k (RatFunc k) c),
@@ -547,9 +555,11 @@ theorem seidenbergConstRingHom_def (c : k) :
 
 /-- The power series indeterminate `s = PowerSeries.X` inside `seidenbergSubring k`. -/
 noncomputable def seidenbergS : seidenbergSubring k := ⟨PowerSeries.X, ⟨0, by simp⟩⟩
+
 /-- Definitional unfolding of `ValuationRing.seidenbergS`. -/
 theorem seidenbergS_def :
     seidenbergS k = ⟨PowerSeries.X, mem_seidenbergSubring_iff.mpr ⟨0, by simp⟩⟩ := by rfl
+
 /-- The coercion of `ValuationRing.seidenbergS k` to `PowerSeries (RatFunc k)` is
 `PowerSeries.X`. -/
 @[simp, grind =] theorem coe_seidenbergS :
@@ -558,9 +568,11 @@ theorem seidenbergS_def :
 /-- The element `t * s = PowerSeries.C RatFunc.X * PowerSeries.X` inside `seidenbergSubring k`. -/
 noncomputable def seidenbergTS : seidenbergSubring k :=
   ⟨PowerSeries.C RatFunc.X * PowerSeries.X, ⟨0, by simp⟩⟩
+
 /-- Definitional unfolding of `ValuationRing.seidenbergTS`. -/
 theorem seidenbergTS_def : seidenbergTS k =
     ⟨PowerSeries.C RatFunc.X * PowerSeries.X, mem_seidenbergSubring_iff.mpr ⟨0, by simp⟩⟩ := by rfl
+
 /-- The coercion of `ValuationRing.seidenbergTS k` to `PowerSeries (RatFunc k)` is
 `PowerSeries.C RatFunc.X * PowerSeries.X`. -/
 @[simp, grind =] theorem coe_seidenbergTS :
@@ -569,9 +581,11 @@ theorem seidenbergTS_def : seidenbergTS k =
 /-- Seidenberg's evaluation map `φ : (seidenbergSubring k)[X] →+* PowerSeries (RatFunc k)`. -/
 noncomputable def seidenbergEvalHom : (seidenbergSubring k)[X] →+* PowerSeries (RatFunc k) :=
   eval₂RingHom (seidenbergSubring k).subtype (PowerSeries.C RatFunc.X)
+
 /-- Definitional unfolding of `ValuationRing.seidenbergEvalHom`. -/
 theorem seidenbergEvalHom_def : seidenbergEvalHom k =
     eval₂RingHom (seidenbergSubring k).subtype (PowerSeries.C RatFunc.X) := by rfl
+
 /-- `ValuationRing.seidenbergEvalHom k` sends the polynomial indeterminate `X` to
 `PowerSeries.C RatFunc.X`. -/
 @[simp, grind =] theorem seidenbergEvalHom_X : seidenbergEvalHom k X = PowerSeries.C RatFunc.X := by
@@ -605,15 +619,18 @@ theorem mem_seidenbergMaximalIdeal_iff_X_dvd {f : seidenbergSubring k} :
 @[simp, grind =] theorem C_seidenbergConstantCoeff (f : seidenbergSubring k) :
     RatFunc.C (seidenbergConstantCoeff k f) = PowerSeries.constantCoeff f.1 := by
   rw [← RatFunc.algebraMap_eq_C]; exact algebraMap_num_coeff_zero_seidenberg k f
+
 /-- Evaluating `seidenbergConstantCoeff k f` in `RatFunc k` recovers `constantCoeff f.1`. -/
 theorem algebraMap_seidenbergConstantCoeff (f : seidenbergSubring k) :
     algebraMap k (RatFunc k) (seidenbergConstantCoeff k f) = PowerSeries.constantCoeff f.1 :=
   algebraMap_num_coeff_zero_seidenberg k f
+
 /-- The coercion of `seidenbergConstRingHom k c` to `PowerSeries (RatFunc k)` is the constant
 power series `PowerSeries.C (algebraMap k (RatFunc k) c)`. -/
 @[simp, grind =] theorem coe_seidenbergConstRingHom_apply (c : k) :
     (seidenbergConstRingHom k c : PowerSeries (RatFunc k)) =
       PowerSeries.C (algebraMap k (RatFunc k) c) := by rfl
+
 /-- `seidenbergConstantCoeff k` is a left inverse to `seidenbergConstRingHom k`. -/
 @[simp, grind =] theorem seidenbergConstantCoeff_seidenbergConstRingHom (c : k) :
     seidenbergConstantCoeff k (seidenbergConstRingHom k c) = c :=
@@ -673,6 +690,7 @@ theorem seidenbergConstantCoeff_surjective : Function.Surjective (seidenbergCons
 
 private theorem seidenbergS_ne_zero : seidenbergS k ≠ 0 := fun h ↦ by
   have h1 := congrArg (fun x : seidenbergSubring k ↦ PowerSeries.coeff 1 x.1) h; simp at h1
+
 private theorem seidenbergS_mem_maximalIdeal : seidenbergS k ∈ seidenbergMaximalIdeal k := by simp
 
 /-- Seidenberg's domain `ValuationRing.seidenbergSubring k` is a local ring. -/
@@ -704,12 +722,14 @@ noncomputable def seidenbergQuotientEquiv :
   right_inv c := by rw [Ideal.Quotient.lift_mk, seidenbergConstantCoeff_seidenbergConstRingHom]
   map_mul' := map_mul _
   map_add' := map_add _
+
 variable {k} in
 /-- Evaluating `ValuationRing.seidenbergQuotientEquiv k` on a residue class `mk f` returns
 `seidenbergConstantCoeff k f`. -/
 @[simp, grind =] theorem seidenbergQuotientEquiv_mk (f : seidenbergSubring k) :
     seidenbergQuotientEquiv k (Ideal.Quotient.mk (seidenbergMaximalIdeal k) f) =
       seidenbergConstantCoeff k f := by rfl
+
 variable {k} in
 /-- Applying the inverse of `ValuationRing.seidenbergQuotientEquiv k` to `c : k` returns the
 residue class of `seidenbergConstRingHom k c`. -/
@@ -880,15 +900,18 @@ theorem map_C_seidenbergMaximalIdeal_lt_sup_span_X :
 /-- Contraction `P₀ ∩ A_k = ⊥`. -/
 @[simp] theorem comap_C_bot_seidenbergSubring :
     (⊥ : Ideal (seidenbergSubring k)[X]).comap C = ⊥ := by ext a; simp [Polynomial.C_eq_zero]
+
 /-- Contraction `P₁ ∩ A_k = ⊥`. -/
 @[simp] theorem comap_C_ker_seidenbergEvalHom :
     (RingHom.ker (seidenbergEvalHom k)).comap C = ⊥ := by
   ext a; rw [Ideal.mem_comap, RingHom.mem_ker, seidenbergEvalHom_C, Submodule.mem_bot,
     Subtype.ext_iff]; rfl
+
 /-- Contraction `P₂ ∩ A_k = m`. -/
 theorem comap_C_map_C_seidenbergMaximalIdeal :
     ((seidenbergMaximalIdeal k).map (C : seidenbergSubring k →+* _)).comap C =
       seidenbergMaximalIdeal k := comap_C_map_C_aux (seidenbergMaximalIdeal k)
+
 /-- Contraction `P₃ ∩ A_k = m`. -/
 @[simp] theorem comap_C_map_C_seidenbergMaximalIdeal_sup_span_X :
     ((seidenbergMaximalIdeal k).map C ⊔

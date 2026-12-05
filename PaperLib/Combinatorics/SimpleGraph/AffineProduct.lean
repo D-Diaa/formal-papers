@@ -700,12 +700,15 @@ lemma cycleGraphFourIsoBoxProdTopFinTwo_apply (x : Fin 4) :
 @[simp] lemma cycleGraphFourIsoBoxProdTopFinTwo_apply_zero :
     cycleGraphFourIsoBoxProdTopFinTwo 0 = (0, 0) := by
   dsimp [cycleGraphFourIsoBoxProdTopFinTwo]
+
 @[simp] lemma cycleGraphFourIsoBoxProdTopFinTwo_apply_one :
     cycleGraphFourIsoBoxProdTopFinTwo 1 = (1, 0) := by
   dsimp [cycleGraphFourIsoBoxProdTopFinTwo]
+
 @[simp] lemma cycleGraphFourIsoBoxProdTopFinTwo_apply_two :
     cycleGraphFourIsoBoxProdTopFinTwo 2 = (1, 1) := by
   dsimp [cycleGraphFourIsoBoxProdTopFinTwo]
+
 @[simp] lemma cycleGraphFourIsoBoxProdTopFinTwo_apply_three :
     cycleGraphFourIsoBoxProdTopFinTwo 3 = (0, 1) := by
   dsimp [cycleGraphFourIsoBoxProdTopFinTwo]
@@ -713,12 +716,15 @@ lemma cycleGraphFourIsoBoxProdTopFinTwo_apply (x : Fin 4) :
 @[simp] lemma cycleGraphFourIsoBoxProdTopFinTwo_symm_apply_zero_zero :
     cycleGraphFourIsoBoxProdTopFinTwo.symm (0, 0) = 0 := by
   dsimp [cycleGraphFourIsoBoxProdTopFinTwo]
+
 @[simp] lemma cycleGraphFourIsoBoxProdTopFinTwo_symm_apply_one_zero :
     cycleGraphFourIsoBoxProdTopFinTwo.symm (1, 0) = 1 := by
   dsimp [cycleGraphFourIsoBoxProdTopFinTwo]
+
 @[simp] lemma cycleGraphFourIsoBoxProdTopFinTwo_symm_apply_one_one :
     cycleGraphFourIsoBoxProdTopFinTwo.symm (1, 1) = 2 := by
   dsimp [cycleGraphFourIsoBoxProdTopFinTwo]
+
 @[simp] lemma cycleGraphFourIsoBoxProdTopFinTwo_symm_apply_zero_one :
     cycleGraphFourIsoBoxProdTopFinTwo.symm (0, 1) = 3 := by
   dsimp [cycleGraphFourIsoBoxProdTopFinTwo]

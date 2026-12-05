@@ -11,11 +11,9 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 /-!
 # Rescaled plane bubble extraction and neck oscillation
 
-Building on `PaperLib.Geometry.SymplecticFloer.DarbouxCompactness` and
-`PaperLib.Geometry.SymplecticFloer.ManifoldNeck`, this module proves that whenever a sequence of
-smooth `J`-holomorphic curves on a disc `ball 0 R ⊆ ℂ` converges off `0` to a smooth limit `u_inf`
-and concentrates at least `δ_M` of energy at `0`, a nonconstant smooth `J`-holomorphic sphere
-bubbles off **connected** to `u_inf 0`:
+Building on `PaperLib.Geometry.SymplecticFloer.DarbouxCompactness`, this module establishes the
+core analytic ingredients for rescaling a bubbling sequence of smooth `J`-holomorphic curves on a
+disc `ball 0 R ⊆ ℂ` and controlling annular necks:
 
 1. `exists_minimal_energy_ball`: chooses a near-minimal radius ball capturing threshold energy `θ`.
 2. `DarbouxAtlas.neck_energy_decay_and_oscillation`: combines manifold neck trapping with
@@ -23,6 +21,9 @@ bubbles off **connected** to `u_inf 0`:
 3. `DarbouxAtlas.exists_rescaled_plane_limit`: rescales around `(c k, lam k)` and diagonalizes
    to extract a finite bubbling set `Z' ⊆ closedBall 0 1` and a global finite-energy limit plane
    `w_inf : ℂ → M`.
+
+It also provides auxiliary convergence lemmas (`tendsto_stereoSphere_atTop_southPole`,
+`tendsto_apply_of_compact_mapsTo`, and `DarbouxAtlas.mem_source_and_norm_le_of_tendsto`).
 
 ## References
 

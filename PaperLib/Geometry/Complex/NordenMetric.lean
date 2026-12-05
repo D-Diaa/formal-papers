@@ -108,7 +108,9 @@ namespace IsNordenMetric
 variable {J : AlmostComplexStructure V} {g : LinearMap.BilinForm ℝ V}
 
 theorem isSymm (hg : IsNordenMetric J g) : g.IsSymm := hg.1
+
 theorem nondegenerate (hg : IsNordenMetric J g) : g.Nondegenerate := hg.2.1
+
 theorem apply_comm (hg : IsNordenMetric J g) (u v : V) : g u v = g v u := hg.1.eq u v
 
 @[grind =] theorem apply_J_J (hg : IsNordenMetric J g) (u v : V) :
@@ -323,6 +325,7 @@ def J (x : M) : TangentSpace I x →ₗ[ℝ] TangentSpace I x :=
   (S.JCLM x).toLinearMap
 
 theorem JCLM_def (x : M) : S.JCLM x = S.toAlmostComplex.toEndomorphism x := by rfl
+
 theorem J_def (x : M) : S.J x = (S.toAlmostComplex.toEndomorphism x).toLinearMap := by rfl
 
 @[simp, grind =] theorem JCLM_apply (x : M) (u : TangentSpace I x) :
@@ -1020,31 +1023,40 @@ def IsConformalKahlerNorden : Prop :=
 
 theorem isKahlerNorden_def :
     S.IsKahlerNorden = ∀ (x : M) (u v w : TangentSpace I x), S.tensorF x u v w = 0 := by rfl
+
 @[simp, grind =] theorem isKahlerNorden_iff :
     S.IsKahlerNorden ↔ ∀ (x : M) (u v w : TangentSpace I x), S.tensorF x u v w = 0 := Iff.rfl
+
 theorem isW1_def : S.IsW1 = ∀ (x : M) (u v w : TangentSpace I x),
     (2 * (S.halfDim : ℝ)) * S.tensorF x u v w =
       S.metric x u v * S.leeFormTheta x w + S.metric x u (S.J x v) * S.leeFormTheta x (S.J x w) +
         S.metric x u w * S.leeFormTheta x v + S.metric x u (S.J x w) * S.leeFormTheta x (S.J x v) :=
   by rfl
+
 @[simp, grind =] theorem isW1_iff : S.IsW1 ↔ ∀ (x : M) (u v w : TangentSpace I x),
     (2 * (S.halfDim : ℝ)) * S.tensorF x u v w =
       S.metric x u v * S.leeFormTheta x w + S.metric x u (S.J x v) * S.leeFormTheta x (S.J x w) +
         S.metric x u w * S.leeFormTheta x v + S.metric x u (S.J x w) * S.leeFormTheta x (S.J x v) :=
   Iff.rfl
+
 theorem isW2_def : S.IsW2 = ((∀ (x : M) (u v w : TangentSpace I x),
       S.tensorF x u v (S.J x w) + S.tensorF x v w (S.J x u) + S.tensorF x w u (S.J x v) = 0) ∧
     (∀ (x : M) (z : TangentSpace I x), S.leeFormTheta x z = 0)) := by rfl
+
 @[simp, grind =] theorem isW2_iff : S.IsW2 ↔ (∀ (x : M) (u v w : TangentSpace I x),
       S.tensorF x u v (S.J x w) + S.tensorF x v w (S.J x u) + S.tensorF x w u (S.J x v) = 0) ∧
     (∀ (x : M) (z : TangentSpace I x), S.leeFormTheta x z = 0) := Iff.rfl
+
 theorem isW3_def : S.IsW3 = ∀ (x : M) (u v w : TangentSpace I x),
     S.tensorF x u v w + S.tensorF x v w u + S.tensorF x w u v = 0 := by rfl
+
 @[simp, grind =] theorem isW3_iff : S.IsW3 ↔ ∀ (x : M) (u v w : TangentSpace I x),
     S.tensorF x u v w + S.tensorF x v w u + S.tensorF x w u v = 0 := Iff.rfl
+
 theorem isConformalKahlerNorden_def :
     S.IsConformalKahlerNorden =
       (S.IsW1 ∧ S.leeFormThetaForm.IsClosed ∧ S.leeFormThetaStarForm.IsClosed) := by rfl
+
 @[simp, grind =] theorem isConformalKahlerNorden_iff :
     S.IsConformalKahlerNorden ↔
       S.IsW1 ∧ S.leeFormThetaForm.IsClosed ∧ S.leeFormThetaStarForm.IsClosed := Iff.rfl
@@ -1093,8 +1105,10 @@ theorem IsKahlerNorden.isConformalKahlerNorden {S : AlmostComplexNordenStructure
 
 theorem IsConformalKahlerNorden.isW1 {S : AlmostComplexNordenStructure I M}
     (h : S.IsConformalKahlerNorden) : S.IsW1 := h.1
+
 theorem IsConformalKahlerNorden.isClosed_theta {S : AlmostComplexNordenStructure I M}
     (h : S.IsConformalKahlerNorden) : S.leeFormThetaForm.IsClosed := h.2.1
+
 theorem IsConformalKahlerNorden.isClosed_thetaStar {S : AlmostComplexNordenStructure I M}
     (h : S.IsConformalKahlerNorden) : S.leeFormThetaStarForm.IsClosed := h.2.2
 

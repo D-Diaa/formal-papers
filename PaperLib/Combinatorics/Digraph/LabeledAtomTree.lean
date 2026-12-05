@@ -157,22 +157,26 @@ private lemma eq_of_root_mem_inSubtreeVerts [Finite V] {F : Digraph V} (hF : F.I
     (hqr : q ∈ F.inSubtreeVerts r) : q = r := by
   have h := (hF.mem_inSubtreeVerts_iff_inForestRoot_eq hr q).mp hqr
   rwa [hF.inForestRoot_of_isSink (Digraph.mem_inForestRoots_iff.mp hq)] at h
+
 private lemma roots_inter_subset_component_eq_singleton [Finite V] {F : Digraph V}
     (hF : F.IsInForest) {r : V} (hr : r ∈ F.inForestRoots) {D : Set V}
     (hrD : r ∈ D) (hsub : D ⊆ F.inSubtreeVerts r) : F.inForestRoots ∩ D = {r} := by
   ext q; simp only [Set.mem_inter_iff, Set.mem_singleton_iff]
   exact ⟨fun ⟨hqF, hqD⟩ ↦ eq_of_root_mem_inSubtreeVerts hF hr hqF (hsub hqD),
     fun h ↦ ⟨h ▸ hr, h ▸ hrD⟩⟩
+
 private lemma atom_eq_atomThrough {F_set : Set (Digraph V)} {E : Set V}
     (hE : E ∈ Digraph.forestAtoms F_set) {x : V} (hxE : x ∈ E) :
     E = SetAlgebra.atomThrough (Digraph.forestGenerators F_set) x := by
   rw [Digraph.forestAtoms_def, SetAlgebra.mem_setAlgebraAtoms_iff] at hE
   obtain ⟨_, rfl⟩ := hE; exact SetAlgebra.atomThrough_eq_of_mem hxE
+
 private lemma atom_subset_of_mem_gen {F_set : Set (Digraph V)} {E S : Set V}
     (hE : E ∈ Digraph.forestAtoms F_set) {x : V} (hxE : x ∈ E)
     (hS : S ∈ Digraph.forestGenerators F_set) (hxS : x ∈ S) : E ⊆ S :=
   atom_eq_atomThrough hE hxE ▸
     SetAlgebra.atomThrough_subset_of_mem (SetAlgebra.subset_setAlgebra _ hS) hxS
+
 private lemma root_mem_inSubtreeVerts_symm [Finite V] {W : WeightedDigraph V} {k : ℕ}
     (hstrict : W.IsStrictConvexAt k) {F G : Digraph V} (hF : F ∈ W.minKInForests k)
     (hG : G ∈ W.minKInForests k) {r s : V} (hr : r ∈ F.inForestRoots) (hs : s ∈ G.inForestRoots)
@@ -187,6 +191,7 @@ private lemma root_mem_inSubtreeVerts_symm [Finite V] {W : WeightedDigraph V} {k
     Set.inter_subset_left, Set.ncard_singleton] at hroots
   obtain ⟨q, hqGD⟩ := (Set.ncard_pos (Set.toFinite _)).mp (by rw [← hroots]; exact Nat.one_pos)
   exact (eq_of_root_mem_inSubtreeVerts hG_in hs hqGD.1 hqGD.2.2 ▸ hqGD.2).1
+
 private lemma root_mem_inSubtreeVerts_trans [Finite V] {W : WeightedDigraph V} {k : ℕ}
     (hstrict : W.IsStrictConvexAt k) {F G H : Digraph V}
     (hF : F ∈ W.minKInForests k) (hG : G ∈ W.minKInForests k) (hH : H ∈ W.minKInForests k)
@@ -244,6 +249,7 @@ theorem roots_inter_labeledAtom_ncard_eq_one [Finite V] {W : WeightedDigraph V} 
   rw [roots_inter_subset_component_eq_singleton hF_in hr hrM
     (atom_subset_of_mem_gen hM_atom hrM (Digraph.mem_forestGenerators_iff.mpr ⟨F, hF, r, hr, rfl⟩)
       (Digraph.self_mem_inSubtreeVerts F r)), Set.ncard_singleton]
+
 private lemma exists_root_of_mem_labeledAtom [Finite V] {W : WeightedDigraph V} {k : ℕ}
     (hstrict : W.IsStrictConvexAt k) {M : Set V}
     (hM : M ∈ Digraph.labeledForestAtoms (W.minKInForests k)) {F : Digraph V}
@@ -289,6 +295,7 @@ theorem existsUnique_labeledAtom_subset_inSubtreeVerts [Finite V] {W : WeightedD
   exact (Digraph.forestAtoms_disjoint_or_eq
     (Digraph.mem_labeledForestAtoms_iff.mp hM_lab).1 hM₀_atom).resolve_left fun hdisj ↦
     Set.disjoint_left.mp hdisj (hr'eq ▸ hr'M) hrM₀
+
 private lemma ncard_roots_inter_eq_labeledAtoms_subset [Finite V] {W : WeightedDigraph V} {k : ℕ}
     (hstrict : W.IsStrictConvexAt k) {A : Set V}
     (hA : A ∈ Digraph.forestAlgebra (W.minKInForests k)) {H : Digraph V}
@@ -350,6 +357,7 @@ theorem outArcCount_eq_of_mem_forestAlgebra [Finite V] {W : WeightedDigraph V} {
   have h2 := (W.isInForest_of_mem_minKInForests hG).setArcCount_add_roots_inter_eq_ncard A
   have h3 := W.roots_inter_ncard_eq_of_mem_forestAlgebra hstrict hA hF hG
   omega
+
 private lemma inSubtreeVerts_subset_arcReplace_of_disjoint {G F : Digraph V} {D : Set V}
     {t : V} (ht : t ∈ G.inForestRoots) (hdisj : Disjoint (G.inSubtreeVerts t) D) :
     t ∈ (G.arcReplace F D).inForestRoots ∧

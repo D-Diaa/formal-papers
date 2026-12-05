@@ -1092,6 +1092,7 @@ scoped instance instSMulCommClassZModTwoRat :
   smul_comm _ _ _ := rfl
 
 private abbrev TwoLocal : Type := Localization.AtPrime twoLocalPrimeIdeal
+
 private abbrev twoGen : Multiplicative (ZMod 2) := Multiplicative.ofAdd (1 : ZMod 2)
 
 private lemma zmod_two_eq_one_or_gen (σ : Multiplicative (ZMod 2)) : σ = 1 ∨ σ = twoGen := by

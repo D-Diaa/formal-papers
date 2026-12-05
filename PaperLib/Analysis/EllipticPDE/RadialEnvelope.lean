@@ -578,10 +578,13 @@ theorem sphereMax_def {E : Type*} [NormedAddCommGroup E] (u : E → ℝ) (r : �
 
 @[simp] theorem radialWeightPlus_self (n : ℕ) (r_min : ℝ) (φ : ℝ → ℝ) :
     radialWeightPlus n r_min φ r_min = r_min ^ (n - 1) := by simp [radialWeightPlus]
+
 @[simp] theorem radialWeightMinus_self (n : ℕ) (r_min : ℝ) (φ : ℝ → ℝ) :
     radialWeightMinus n r_min φ r_min = r_min ^ (n - 1) := by simp [radialWeightMinus]
+
 @[simp] theorem radialCoordMinus_self (n : ℕ) (r_min r_max : ℝ) (φ : ℝ → ℝ) :
     radialCoordMinus n r_min r_max φ r_max = 0 := by simp [radialCoordMinus]
+
 @[simp] theorem radialCoordPlus_self (n : ℕ) (r_min r_max : ℝ) (φ : ℝ → ℝ) :
     radialCoordPlus n r_min r_max φ r_max = 0 := by simp [radialCoordPlus]
 
@@ -611,37 +614,45 @@ private lemma intervalIntegrable_of_continuousOn_Icc {a b c d : ℝ} {f : ℝ �
     (hf : ContinuousOn f (Set.Icc a b)) (hc : c ∈ Set.Icc a b) (hd : d ∈ Set.Icc a b) :
     IntervalIntegrable f MeasureTheory.volume c d :=
   (hf.mono (Set.uIcc_subset_Icc hc hd)).intervalIntegrable
+
 private lemma sphere_nonempty_fin {n : ℕ} (hn : 1 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     (sphere (0 : EuclideanSpace ℝ (Fin n)) r).Nonempty := by
   refine ⟨r • (EuclideanSpace.basisFun (Fin n) ℝ ⟨0, by omega⟩), ?_⟩
   rw [mem_sphere_zero_iff_norm, norm_smul, Real.norm_eq_abs, abs_of_nonneg hr,
     (EuclideanSpace.basisFun (Fin n) ℝ).orthonormal.1 _, mul_one]
+
 private lemma sphere_subset_annulus {n : ℕ} {r_min r_max r : ℝ} (hr : r ∈ Set.Icc r_min r_max) :
     sphere (0 : EuclideanSpace ℝ (Fin n)) r ⊆ {x | r_min ≤ ‖x‖ ∧ ‖x‖ ≤ r_max} :=
   fun _ hx ↦ by rw [mem_sphere_zero_iff_norm] at hx; exact ⟨hx ▸ hr.1, hx ▸ hr.2⟩
+
 private lemma smul_unit_mem_sphere {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {x₀ : E} {r₀ t : ℝ} (hr₀ : 0 < r₀) (ht : 0 < t) (hx₀ : x₀ ∈ sphere 0 r₀) :
     t • (‖x₀‖⁻¹ • x₀) ∈ sphere 0 t := by
   rw [mem_sphere_zero_iff_norm, norm_smul, Real.norm_eq_abs, abs_of_pos ht,
     norm_unit_radial hr₀ hx₀, mul_one]
+
 private lemma sphereMin_eq_of_isMinOn {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ} {r : ℝ}
     {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ sphere 0 r) (hmin : IsMinOn u (sphere 0 r) x₀) :
     sphereMin u r = u x₀ :=
   IsLeast.csInf_eq ⟨⟨x₀, hx₀, rfl⟩, by rintro _ ⟨y, hy, rfl⟩; exact hmin hy⟩
+
 private lemma sphereMax_eq_of_isMaxOn {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ} {r : ℝ}
     {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ sphere 0 r) (hmax : IsMaxOn u (sphere 0 r) x₀) :
     sphereMax u r = u x₀ :=
   IsGreatest.csSup_eq ⟨⟨x₀, hx₀, rfl⟩, by rintro _ ⟨y, hy, rfl⟩; exact hmax hy⟩
+
 private lemma sphereMin_le_of_mem_sphere {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ} {r : ℝ}
     (hu : ContinuousOn u (sphere 0 r)) {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ sphere 0 r) :
     sphereMin u r ≤ u x :=
   csInf_le ((isCompact_sphere (0 : EuclideanSpace ℝ (Fin n)) r).image_of_continuousOn hu).bddBelow
     ⟨x, hx, rfl⟩
+
 private lemma le_sphereMax_of_mem_sphere {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ} {r : ℝ}
     (hu : ContinuousOn u (sphere 0 r)) {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ sphere 0 r) :
     u x ≤ sphereMax u r :=
   le_csSup ((isCompact_sphere (0 : EuclideanSpace ℝ (Fin n)) r).image_of_continuousOn hu).bddAbove
     ⟨x, hx, rfl⟩
+
 open scoped Pointwise in
 private lemma sphereMax_eq_neg_sphereMin_neg {E : Type*} [NormedAddCommGroup E]
     (u : E → ℝ) (r : ℝ) : sphereMax u r = -sphereMin (-u) r := by
@@ -649,6 +660,7 @@ private lemma sphereMax_eq_neg_sphereMin_neg {E : Type*} [NormedAddCommGroup E]
   have himg : (-u) '' sphere (0 : E) r = -(u '' sphere (0 : E) r) := by
     ext y; simp [Set.mem_neg, neg_eq_iff_eq_neg]
   rw [himg, Real.sInf_neg, neg_neg]
+
 private lemma isOpen_openAnnulus {n : ℕ} (r_min r_max : ℝ) :
     IsOpen {x : EuclideanSpace ℝ (Fin n) | r_min < ‖x‖ ∧ ‖x‖ < r_max} :=
   (isOpen_lt continuous_const continuous_norm).inter (isOpen_lt continuous_norm continuous_const)

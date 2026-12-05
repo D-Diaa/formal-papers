@@ -894,10 +894,13 @@ theorem localSpectralProj_def (B V : Matrix m m R) (S : Finset m) (v : m → R) 
 
 @[simp, grind =] theorem localSpectralProj_empty (B V : Matrix m m R) (v : m → R) :
     localSpectralProj B V ∅ v = 0 := by simp [localSpectralProj_def]
+
 @[simp, grind =] theorem localSpectralProj_zero_vec (B V : Matrix m m R) (S : Finset m) :
     localSpectralProj B V S (0 : m → R) = 0 := by simp [localSpectralProj_def]
+
 @[simp, grind =] theorem localSpectralProj_zero_left (V : Matrix m m R) (S : Finset m) (v : m → R) :
     localSpectralProj (0 : Matrix m m R) V S v = 0 := by simp [localSpectralProj_def]
+
 @[simp, grind =] theorem localSpectralProj_zero_mid (B : Matrix m m R) (S : Finset m) (v : m → R) :
     localSpectralProj B (0 : Matrix m m R) S v = 0 := by simp [localSpectralProj_def]
 
@@ -1339,16 +1342,25 @@ theorem exists_localSpectralProj_eigenbasis_fin_two :
       ({0} : Finset (Fin 2)) (by norm_num : (0 : ℝ) < 10) hcut v
 
 private def w3A : Matrix (Fin 3) (Fin 3) ℝ := !![2, -1, 0; -1, 2, -1; 0, -1, 2]
+
 private def w3Supp : Fin 2 → Finset (Fin 3) := fun i ↦ if i = 0 then {0, 1} else {1, 2}
+
 private noncomputable def w3Chi : Fin 2 → Fin 3 → ℝ :=
   fun i ↦ if i = 0 then ![1, 1 / 2, 0] else ![0, 1 / 2, 1]
+
 private def w3Res : Fin 2 → Matrix (Fin 2) (Fin 3) ℝ :=
   fun i ↦ if i = 0 then !![1, 0, 0; 0, 1, 0] else !![0, 1, 0; 0, 0, 1]
+
 private def w3Ext (i : Fin 2) : Matrix (Fin 3) (Fin 2) ℝ := (w3Res i)ᵀ
+
 private def w3ALoc : Matrix (Fin 2) (Fin 2) ℝ := !![2, -1; -1, 2]
+
 private def w3BLoc : Matrix (Fin 2) (Fin 2) ℝ := !![2, 0; 0, 2]
+
 private noncomputable def w3VLoc : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, 1 / 2; 1 / 2, -1 / 2]
+
 private noncomputable def w3DLoc : Fin 2 → ℝ := ![1 / 2, 3 / 2]
+
 private def w3S : Fin 2 → Finset (Fin 2) := fun _ ↦ {0}
 
 /-- **Nontrivial witness 3**: an overlapping `2`-subdomain partition-of-unity spectral two-grid

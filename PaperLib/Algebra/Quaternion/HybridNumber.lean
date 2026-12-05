@@ -74,61 +74,82 @@ instance [Zero R] : Zero (HybridNumber R) where
   zero := ⟨0, 0, 0, 0⟩
 
 @[simp] theorem zero_re [Zero R] : (0 : HybridNumber R).re = 0 := rfl
+
 @[simp] theorem zero_imI [Zero R] : (0 : HybridNumber R).imI = 0 := rfl
+
 @[simp] theorem zero_imEps [Zero R] : (0 : HybridNumber R).imEps = 0 := rfl
+
 @[simp] theorem zero_imH [Zero R] : (0 : HybridNumber R).imH = 0 := rfl
 
 instance [Zero R] [One R] : One (HybridNumber R) where
   one := ⟨1, 0, 0, 0⟩
 
 @[simp] theorem one_re [Zero R] [One R] : (1 : HybridNumber R).re = 1 := rfl
+
 @[simp] theorem one_imI [Zero R] [One R] : (1 : HybridNumber R).imI = 0 := rfl
+
 @[simp] theorem one_imEps [Zero R] [One R] : (1 : HybridNumber R).imEps = 0 := rfl
+
 @[simp] theorem one_imH [Zero R] [One R] : (1 : HybridNumber R).imH = 0 := rfl
 
 instance [Add R] : Add (HybridNumber R) where
   add z w := ⟨z.re + w.re, z.imI + w.imI, z.imEps + w.imEps, z.imH + w.imH⟩
 
 @[simp] theorem add_re [Add R] (z w : HybridNumber R) : (z + w).re = z.re + w.re := rfl
+
 @[simp] theorem add_imI [Add R] (z w : HybridNumber R) : (z + w).imI = z.imI + w.imI := rfl
+
 @[simp] theorem add_imEps [Add R] (z w : HybridNumber R) :
     (z + w).imEps = z.imEps + w.imEps := rfl
+
 @[simp] theorem add_imH [Add R] (z w : HybridNumber R) : (z + w).imH = z.imH + w.imH := rfl
 
 instance [Neg R] : Neg (HybridNumber R) where
   neg z := ⟨-z.re, -z.imI, -z.imEps, -z.imH⟩
 
 @[simp] theorem neg_re [Neg R] (z : HybridNumber R) : (-z).re = -z.re := rfl
+
 @[simp] theorem neg_imI [Neg R] (z : HybridNumber R) : (-z).imI = -z.imI := rfl
+
 @[simp] theorem neg_imEps [Neg R] (z : HybridNumber R) : (-z).imEps = -z.imEps := rfl
+
 @[simp] theorem neg_imH [Neg R] (z : HybridNumber R) : (-z).imH = -z.imH := rfl
 
 instance [Sub R] : Sub (HybridNumber R) where
   sub z w := ⟨z.re - w.re, z.imI - w.imI, z.imEps - w.imEps, z.imH - w.imH⟩
 
 @[simp] theorem sub_re [Sub R] (z w : HybridNumber R) : (z - w).re = z.re - w.re := rfl
+
 @[simp] theorem sub_imI [Sub R] (z w : HybridNumber R) : (z - w).imI = z.imI - w.imI := rfl
+
 @[simp] theorem sub_imEps [Sub R] (z w : HybridNumber R) :
     (z - w).imEps = z.imEps - w.imEps := rfl
+
 @[simp] theorem sub_imH [Sub R] (z w : HybridNumber R) : (z - w).imH = z.imH - w.imH := rfl
 
 instance [Neg R] : Star (HybridNumber R) where
   star z := ⟨z.re, -z.imI, -z.imEps, -z.imH⟩
 
 @[simp] theorem star_re [Neg R] (z : HybridNumber R) : (star z).re = z.re := rfl
+
 @[simp] theorem star_imI [Neg R] (z : HybridNumber R) : (star z).imI = -z.imI := rfl
+
 @[simp] theorem star_imEps [Neg R] (z : HybridNumber R) :
     (star z).imEps = -z.imEps := rfl
+
 @[simp] theorem star_imH [Neg R] (z : HybridNumber R) : (star z).imH = -z.imH := rfl
 
 instance [SMul R R] : SMul R (HybridNumber R) where
   smul r z := ⟨r • z.re, r • z.imI, r • z.imEps, r • z.imH⟩
 
 @[simp] theorem smul_re [SMul R R] (r : R) (z : HybridNumber R) : (r • z).re = r • z.re := rfl
+
 @[simp] theorem smul_imI [SMul R R] (r : R) (z : HybridNumber R) :
     (r • z).imI = r • z.imI := rfl
+
 @[simp] theorem smul_imEps [SMul R R] (r : R) (z : HybridNumber R) :
     (r • z).imEps = r • z.imEps := rfl
+
 @[simp] theorem smul_imH [SMul R R] (r : R) (z : HybridNumber R) :
     (r • z).imH = r • z.imH := rfl
 
@@ -136,18 +157,24 @@ instance [NatCast R] [Zero R] : NatCast (HybridNumber R) where
   natCast n := ⟨n, 0, 0, 0⟩
 
 @[simp] theorem natCast_re [NatCast R] [Zero R] (n : ℕ) : (n : HybridNumber R).re = n := rfl
+
 @[simp] theorem natCast_imI [NatCast R] [Zero R] (n : ℕ) : (n : HybridNumber R).imI = 0 := rfl
+
 @[simp] theorem natCast_imEps [NatCast R] [Zero R] (n : ℕ) :
     (n : HybridNumber R).imEps = 0 := rfl
+
 @[simp] theorem natCast_imH [NatCast R] [Zero R] (n : ℕ) : (n : HybridNumber R).imH = 0 := rfl
 
 instance [IntCast R] [Zero R] : IntCast (HybridNumber R) where
   intCast n := ⟨n, 0, 0, 0⟩
 
 @[simp] theorem intCast_re [IntCast R] [Zero R] (n : ℤ) : (n : HybridNumber R).re = n := rfl
+
 @[simp] theorem intCast_imI [IntCast R] [Zero R] (n : ℤ) : (n : HybridNumber R).imI = 0 := rfl
+
 @[simp] theorem intCast_imEps [IntCast R] [Zero R] (n : ℤ) :
     (n : HybridNumber R).imEps = 0 := rfl
+
 @[simp] theorem intCast_imH [IntCast R] [Zero R] (n : ℤ) : (n : HybridNumber R).imH = 0 := rfl
 
 instance [Add R] [Sub R] [Mul R] : Mul (HybridNumber R) where
@@ -182,18 +209,27 @@ def eps [Zero R] [One R] : HybridNumber R := ⟨0, 0, 1, 0⟩
 def H [Zero R] [One R] : HybridNumber R := ⟨0, 0, 0, 1⟩
 
 @[simp] theorem I_re [Zero R] [One R] : (I : HybridNumber R).re = 0 := rfl
+
 @[simp] theorem I_imI [Zero R] [One R] : (I : HybridNumber R).imI = 1 := rfl
+
 @[simp] theorem I_imEps [Zero R] [One R] : (I : HybridNumber R).imEps = 0 := rfl
+
 @[simp] theorem I_imH [Zero R] [One R] : (I : HybridNumber R).imH = 0 := rfl
 
 @[simp] theorem eps_re [Zero R] [One R] : (eps : HybridNumber R).re = 0 := rfl
+
 @[simp] theorem eps_imI [Zero R] [One R] : (eps : HybridNumber R).imI = 0 := rfl
+
 @[simp] theorem eps_imEps [Zero R] [One R] : (eps : HybridNumber R).imEps = 1 := rfl
+
 @[simp] theorem eps_imH [Zero R] [One R] : (eps : HybridNumber R).imH = 0 := rfl
 
 @[simp] theorem H_re [Zero R] [One R] : (H : HybridNumber R).re = 0 := rfl
+
 @[simp] theorem H_imI [Zero R] [One R] : (H : HybridNumber R).imI = 0 := rfl
+
 @[simp] theorem H_imEps [Zero R] [One R] : (H : HybridNumber R).imEps = 0 := rfl
+
 @[simp] theorem H_imH [Zero R] [One R] : (H : HybridNumber R).imH = 1 := rfl
 
 end BasicOps
@@ -239,8 +275,11 @@ instance instStarRing : StarRing (HybridNumber R) where
   star_add z w := by ext <;> simp <;> ring
 
 @[simp] theorem algebraMap_re (r : R) : (algebraMap R (HybridNumber R) r).re = r := rfl
+
 @[simp] theorem algebraMap_imI (r : R) : (algebraMap R (HybridNumber R) r).imI = 0 := rfl
+
 @[simp] theorem algebraMap_imEps (r : R) : (algebraMap R (HybridNumber R) r).imEps = 0 := rfl
+
 @[simp] theorem algebraMap_imH (r : R) : (algebraMap R (HybridNumber R) r).imH = 0 := rfl
 
 /-- Basis expansion $z = a + b i + c \varepsilon + d h$ in `HybridNumber R`. -/
@@ -414,10 +453,13 @@ def toMatrix : HybridNumber R →ₐ[R] Matrix (Fin 2) (Fin 2) R where
     fin_cases i <;> fin_cases j <;> simp [Matrix.algebraMap_eq_diagonal]
 
 @[simp] theorem toMatrix_zero_zero (z : HybridNumber R) : toMatrix z 0 0 = z.re + z.imEps := rfl
+
 @[simp] theorem toMatrix_zero_one (z : HybridNumber R) :
     toMatrix z 0 1 = z.imI - z.imEps + z.imH := rfl
+
 @[simp] theorem toMatrix_one_zero (z : HybridNumber R) :
     toMatrix z 1 0 = -z.imI + z.imEps + z.imH := rfl
+
 @[simp] theorem toMatrix_one_one (z : HybridNumber R) : toMatrix z 1 1 = z.re - z.imEps := rfl
 
 /-- The determinant of `toMatrix z` equals the quadratic norm `normSq z`. -/

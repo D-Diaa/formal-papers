@@ -44,8 +44,11 @@ open Filter Real Set Function Topology
 namespace Real
 
 private def gammaLambdaA (d : ℝ) : ℝ := exp d * (d - 1) + 1
+
 private def gammaLambdaB (d : ℝ) : ℝ := exp d - 1 - d
+
 private def gammaLambdaN (d : ℝ) : ℝ := 2 * cosh d - 2 - d ^ 2
+
 private def gammaLambdaM (d : ℝ) : ℝ := 2 * d * sinh d - 2 * cosh d + 2 - d ^ 2
 
 /-- Lyon's symmetric-quantile log-ratio function

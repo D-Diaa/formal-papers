@@ -59,9 +59,9 @@ public section
 
 section ProjectionNaturality
 
-/-- Projection naturality of `homotopyPullbackDGMap` with respect to `homotopyPullbackDGFst`
-and `homotopyPullbackDGSnd`, together with homology-isomorphism transfer under
-quasi-equivalences and projection functoriality on `dgMap`. -/
+/-- Object-level projection naturality of `homotopyPullbackDGMap` with respect to
+`homotopyPullbackDGFst` and `homotopyPullbackDGSnd`, together with projection functoriality on
+`dgMap` and homology-isomorphism transfer under quasi-equivalences. -/
 theorem homotopyPullbackDGMap_projection_natural
     {R : Type v} [CommRing R]
     {C₁ : Type u₁} {C₂ : Type u₂} {D : Type u₃}
@@ -559,8 +559,8 @@ theorem dgPointFunctor_comp {R : Type v} [CommRing R]
     · rw [dgPointMap_of_ne_zero R y₀ A B hn, dgPointMap_of_ne_zero R (H.obj y₀) A B hn, map_zero]
   exact heq_of_eq ((congrArg (H.dgMap (X := y₀) (Y := y₀) n) hL).trans (hEq.trans hR.symm))
 
-/-- DG homotopy-fiber specialization of `homotopyPullbackDGMap` along `pathDG` and
-zero-augmentation single-object DG categories (`DGSingleObj`). -/
+/-- Specialization of `homotopyPullbackDGMap` to the DG homotopy fiber over a basepoint
+via `dgPointFunctor` and zero-augmentation single-object DG categories (`DGSingleObj`). -/
 theorem homotopyPullbackDGMap_pathSpace_fiber
     {R : Type v} [CommRing R]
     {C₁ : Type u₁} {D : Type u₃} {C₁' : Type u₄} {D' : Type u₆}

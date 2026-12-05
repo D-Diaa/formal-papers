@@ -76,7 +76,9 @@ noncomputable def unitVec2 (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
 
 /-- Function-level definitional unfolding of `MeasureTheory.unitVec2`. -/
 theorem unitVec2_def : unitVec2 = fun θ : ℝ ↦ WithLp.toLp 2 ![Real.cos θ, Real.sin θ] := by rfl
+
 @[simp, grind =] theorem unitVec2_ofLp_zero (θ : ℝ) : (unitVec2 θ).ofLp 0 = Real.cos θ := by rfl
+
 @[simp, grind =] theorem unitVec2_ofLp_one (θ : ℝ) : (unitVec2 θ).ofLp 1 = Real.sin θ := by rfl
 
 /-- The counterclockwise quarter-turn $(-v_1, v_0)$ of a planar vector $v \in \mathbb{R}^2$. -/
@@ -86,11 +88,15 @@ def perpVec2 (v : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
 /-- Function-level definitional unfolding of `MeasureTheory.perpVec2`. -/
 theorem perpVec2_def :
     perpVec2 = fun v : EuclideanSpace ℝ (Fin 2) ↦ WithLp.toLp 2 ![-(v.ofLp 1), v.ofLp 0] := by rfl
+
 @[simp, grind =] theorem perpVec2_ofLp_zero (v : EuclideanSpace ℝ (Fin 2)) :
     (perpVec2 v).ofLp 0 = -(v.ofLp 1) := by rfl
+
 @[simp, grind =] theorem perpVec2_ofLp_one (v : EuclideanSpace ℝ (Fin 2)) :
     (perpVec2 v).ofLp 1 = v.ofLp 0 := by rfl
+
 @[simp] theorem perpVec2_zero : perpVec2 0 = 0 := by ext i; fin_cases i <;> simp [perpVec2]
+
 @[simp] theorem perpVec2_perpVec2 (v : EuclideanSpace ℝ (Fin 2)) : perpVec2 (perpVec2 v) = -v := by
   ext i; fin_cases i <;> simp [perpVec2]
 
@@ -104,9 +110,11 @@ theorem perpVec2_sub (v w : EuclideanSpace ℝ (Fin 2)) :
 private lemma real_inner_fin2 (v w : EuclideanSpace ℝ (Fin 2)) :
     ⟪v, w⟫_ℝ = v.ofLp 0 * w.ofLp 0 + v.ofLp 1 * w.ofLp 1 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [mul_comm]
+
 private lemma norm_sq_fin2 (v : EuclideanSpace ℝ (Fin 2)) :
     ‖v‖ ^ 2 = v.ofLp 0 ^ 2 + v.ofLp 1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, real_inner_fin2]; ring
+
 private lemma inner_sq_add_inner_perpVec2_sq (v w : EuclideanSpace ℝ (Fin 2)) :
     ⟪v, w⟫_ℝ ^ 2 + ⟪v, perpVec2 w⟫_ℝ ^ 2 = ‖v‖ ^ 2 * ‖w‖ ^ 2 := by
   rw [real_inner_fin2, real_inner_fin2, norm_sq_fin2, norm_sq_fin2,
@@ -127,6 +135,7 @@ private lemma inner_sq_add_inner_perpVec2_sq (v w : EuclideanSpace ℝ (Fin 2)) 
 /-- Every planar vector $v$ is orthogonal to `perpVec2 v`. -/
 @[simp] theorem inner_self_perpVec2 (v : EuclideanSpace ℝ (Fin 2)) : ⟪v, perpVec2 v⟫_ℝ = 0 := by
   rw [real_inner_fin2, perpVec2_ofLp_zero, perpVec2_ofLp_one]; ring
+
 @[simp] theorem inner_perpVec2_self (v : EuclideanSpace ℝ (Fin 2)) : ⟪perpVec2 v, v⟫_ℝ = 0 := by
   rw [real_inner_comm, inner_self_perpVec2]
 
@@ -182,6 +191,7 @@ def planarKakeyaTube (δ : ℝ) (s x : EuclideanSpace ℝ (Fin 2)) : Set (Euclid
 theorem planarKakeyaTube_def (δ : ℝ) (s x : EuclideanSpace ℝ (Fin 2)) :
     planarKakeyaTube δ s x = {y | |⟪y - x, s⟫_ℝ| ≤ 1 / 2 ∧ |⟪y - x, perpVec2 s⟫_ℝ| ≤ δ / 2} := by
   rfl
+
 @[simp, grind =] theorem mem_planarKakeyaTube_iff {δ : ℝ} {s x y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ planarKakeyaTube δ s x ↔
       |⟪y - x, s⟫_ℝ| ≤ 1 / 2 ∧ |⟪y - x, perpVec2 s⟫_ℝ| ≤ δ / 2 := Iff.rfl

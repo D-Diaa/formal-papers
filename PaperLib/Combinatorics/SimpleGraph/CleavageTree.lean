@@ -75,10 +75,13 @@ theorem hasCleavageProperty_iff (G : SimpleGraph V) (t : ℕ) :
       ∀ X : Set V, G.IsSeparator X → X.encard = t → G.IsClique X := by rfl
 
 theorem HasCleavageProperty.one_le (h : G.HasCleavageProperty t) : 1 ≤ t := h.1
+
 theorem HasCleavageProperty.isVertexConnected (h : G.HasCleavageProperty t) :
     G.IsVertexConnected t := h.2.1
+
 theorem HasCleavageProperty.isClique_of_isSeparator (h : G.HasCleavageProperty t)
     {X : Set V} (hX : G.IsSeparator X) (hcard : X.encard = t) : G.IsClique X := h.2.2 X hX hcard
+
 theorem HasCleavageProperty.connected (h : G.HasCleavageProperty t) : G.Connected :=
   h.isVertexConnected.connected (Nat.cast_ne_zero.mpr (by have := h.one_le; omega))
 

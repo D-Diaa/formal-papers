@@ -238,8 +238,10 @@ def linearEquiv : FirstMod ρ ≃ₗ[R] M where
 
 omit [CompatibleLieAlgebra R L] in
 @[simp] theorem linearEquiv_apply (m : FirstMod ρ) : linearEquiv ρ m = m.val := rfl
+
 omit [CompatibleLieAlgebra R L] in
 @[simp] theorem linearEquiv_symm_apply (m : M) : (linearEquiv ρ).symm m = ⟨m⟩ := rfl
+
 omit [CompatibleLieAlgebra R L] in
 @[simp] theorem bracket_val (x : CompatibleLieAlgebra.FirstLie L) (m : FirstMod ρ) :
     (⁅x, m⁆ : FirstMod ρ).val = ρ.act₁ x.val m.val := rfl
@@ -297,8 +299,10 @@ def linearEquiv : SecondMod ρ ≃ₗ[R] M where
 
 omit [CompatibleLieAlgebra R L] in
 @[simp] theorem linearEquiv_apply (m : SecondMod ρ) : linearEquiv ρ m = m.val := rfl
+
 omit [CompatibleLieAlgebra R L] in
 @[simp] theorem linearEquiv_symm_apply (m : M) : (linearEquiv ρ).symm m = ⟨m⟩ := rfl
+
 omit [CompatibleLieAlgebra R L] in
 @[simp] theorem bracket_val (x : CompatibleLieAlgebra.SecondLie L) (m : SecondMod ρ) :
     (⁅x, m⁆ : SecondMod ρ).val = ρ.act₂ x.val m.val := rfl
@@ -368,8 +372,10 @@ def linearEquiv : SumMod ρ ≃ₗ[R] M where
 
 omit [CompatibleLieAlgebra R L] in
 @[simp] theorem linearEquiv_apply (m : SumMod ρ) : linearEquiv ρ m = m.val := rfl
+
 omit [CompatibleLieAlgebra R L] in
 @[simp] theorem linearEquiv_symm_apply (m : M) : (linearEquiv ρ).symm m = ⟨m⟩ := rfl
+
 @[simp] theorem bracket_val (x : CompatibleLieAlgebra.LinearCombLie R L 1 1) (m : SumMod ρ) :
     (⁅x, m⁆ : SumMod ρ).val = ρ.act₁ x.val m.val + ρ.act₂ x.val m.val := rfl
 

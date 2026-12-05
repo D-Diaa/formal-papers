@@ -812,7 +812,9 @@ private theorem bessel_zero_or_gk_eq {K : Type*} [Field K] {n : ℕ} {ψ : AddCh
       omega
     exact bessel_coset_eq_zero_of_obstructed hB
       (obstructed_of_asc_step hψ σ d k hlt fun ⟨hs, hd⟩ ↦ hnot hs hd) hu₁ hu₂
-/-- Shalika Theorem 3.1 / Gelfand–Kazhdan Bessel Involution Invariance over any field `K`. -/
+/-- Pointwise Bessel involution invariance over any field `K` (the function-level analogue of
+Shalika Theorem 3.1 / Gelfand–Kazhdan): any `(ψ, ψ)`-bi-equivariant function `B : GL (Fin n) K → ℂ`
+for a nontrivial additive character `ψ` is invariant under `gkInvolutionGL`. -/
 theorem bessel_gkInvolutionGL_eq {K : Type*} [Field K] {n : ℕ} {ψ : AddChar K ℂ}
     (hψ : IsNontrivialChar ψ) {B : GL (Fin n) K → ℂ} (hB : IsBesselEquiv ψ B)
     (g : GL (Fin n) K) : B (gkInvolutionGL K n g) = B g := by
@@ -822,8 +824,10 @@ theorem bessel_gkInvolutionGL_eq {K : Type*} [Field K] {n : ℕ} {ψ : AddChar K
     · exact (gkInvolutionGL_invol K n g ▸ hgieq).symm
   · exact hgeq
 
-/-! ### 5. Local Whittaker representations, Bessel kernels, and multiplicity one -/
-/-- Complex `GL (Fin n) K`-representation with GK pairing `pair`, `riesz`, and `char`. -/
+/-! ### 5. Whittaker representations with GK duality, Bessel kernels, and multiplicity one -/
+/-- Algebraic `GL (Fin n) K`-representation on a complex vector space `V` equipped with a bilinear
+pairing `pair`, a dual-to-vector lift `riesz : Module.Dual ℂ V →ₗ[ℂ] V`, and an additive character
+`char : AddChar K ℂ`. -/
 structure LocalWhittakerRep (K : Type*) [CommRing K] (n : ℕ) (V : Type*)
     [AddCommGroup V] [Module ℂ V] where
   /-- Complex linear action of `GL (Fin n) K` on `V`. -/
@@ -832,7 +836,7 @@ structure LocalWhittakerRep (K : Type*) [CommRing K] (n : ℕ) (V : Type*)
   pair : V →ₗ[ℂ] (V →ₗ[ℂ] ℂ)
   /-- Riesz duality lift from linear functionals `Module.Dual ℂ V` to `V`. -/
   riesz : Module.Dual ℂ V →ₗ[ℂ] V
-  /-- Local additive character `ψ : K → ℂˣ`. -/
+  /-- Additive character `ψ : AddChar K ℂ` on `K`. -/
   char : AddChar K ℂ
 /-- Paired Whittaker functionals `(rep, leftForm, rightForm)` generating a Bessel kernel. -/
 structure BesselKernelPair (K : Type*) [CommRing K] (n : ℕ) (V : Type*)
@@ -848,7 +852,10 @@ variable {K : Type*} [CommRing K] {n : ℕ} {V : Type*} [AddCommGroup V] [Module
 /-- Group action law (`act 1 = id` and `act (g * h) = act g ∘ act h`) on `LocalWhittakerRep`. -/
 def IsActionRep (π : LocalWhittakerRep K n V) : Prop :=
   (∀ v : V, π.act 1 v = v) ∧ (∀ (g h : GL (Fin n) K) (v : V), π.act (g * h) v = π.act g (π.act h v))
-/-- Gelfand–Kazhdan contragredient pairing law on `LocalWhittakerRep`. -/
+/-- Assumed Gelfand–Kazhdan self-duality pairing law on `LocalWhittakerRep`: requires `π.pair` to
+intertwine `π.act` with `gkInvolutionGL` and `π.riesz` to identify the full algebraic dual
+`Module.Dual ℂ V` with `V` via `π.pair` (which restricts `V` to finite-dimensional spaces,
+excluding infinite-dimensional smooth p-adic representations). -/
 def IsDualPairing (π : LocalWhittakerRep K n V) : Prop :=
   (∀ v w : V, π.pair v w = π.pair w v) ∧
     (∀ (g : GL (Fin n) K) (v w : V),
@@ -1024,7 +1031,10 @@ theorem finiteDimensional_whittaker {π : LocalWhittakerRep K n V} (hπ : IsComp
     exact ⟨c, Subtype.ext hc.symm⟩
   · push Not at hex
     exact Module.Finite.of_surjective (0 : ℂ →ₗ[ℂ] whittakerSubmodule π) fun x ↦ ⟨0, (hex x).symm⟩
-/-- Shalika Thm. 1.1 / Gelfand–Kazhdan Thm. 2: `Module.finrank ℂ (whittakerSubmodule π) ≤ 1`. -/
+/-- Multiplicity one (`Module.finrank ℂ (whittakerSubmodule π) ≤ 1`) for an irreducible Schur
+representation `π` over a field `K` with a nontrivial additive character and an assumed
+Gelfand–Kazhdan duality pairing `IsDualPairing` (the finite-dimensional algebraic-dual analogue of
+Shalika Theorem 1.1 / Gelfand–Kazhdan Theorem 2). -/
 theorem finrank_whittakerSubmodule_le_one {π : LocalWhittakerRep K n V} (hπ : IsCompatibleRep π)
     (hψ : IsNontrivialChar π.char) : FiniteDimensional ℂ (whittakerSubmodule π) ∧
       Module.finrank ℂ (whittakerSubmodule π) ≤ 1 := by
@@ -1047,7 +1057,9 @@ theorem finrank_whittakerSubmodule_eq_one {π : LocalWhittakerRep K n V}
     ⟨⟨⟨ℓ, hℓ_mem⟩, 0, fun h ↦ hℓ_ne (congrArg Subtype.val h)⟩⟩
   have hpos : 0 < Module.finrank ℂ (whittakerSubmodule π) := Module.finrank_pos
   omega
-/-- Guarded local residue-cardinality specialization (`2 ≤ q`) for generic representations. -/
+/-- Conjunction of `1 < q` (from `hq : 2 ≤ q`) with `Module.finrank ℂ (whittakerSubmodule π) = 1`
+for a generic compatible representation `π` over a field `K` (where `q : ℕ` is an independent
+parameter not tied to `K`). -/
 theorem finrank_whittaker_of_residue_card {q : ℕ} (hq : 2 ≤ q) {π : LocalWhittakerRep K n V}
     [FiniteDimensional ℂ (whittakerSubmodule π)] (hπ : IsCompatibleRep π)
     (hψ : IsNontrivialChar π.char) (hgen : ∃ ℓ ∈ whittakerSubmodule π, ℓ ≠ 0) :

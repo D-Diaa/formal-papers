@@ -92,9 +92,12 @@ instance instFunLike : FunLike (RestrictedGrowth n) (Fin n) ℕ where
 
 @[simp] theorem coe_mk (f : Fin n → ℕ) (h1 : ∀ i, 1 ≤ f i)
     (h2 : ∀ (i : Fin n) (j : ℕ), 1 ≤ j → j < f i → ∃ r < i, f r = j) : ⇑(mk f h1 h2) = f := rfl
+
 /-- The `FunLike` coercion of a `RestrictedGrowth n` equals its `toFun` field. -/
 theorem coe_toFun (w : RestrictedGrowth n) : (w : Fin n → ℕ) = w.toFun := rfl
+
 theorem ext_iff_apply {u v : RestrictedGrowth n} : u = v ↔ ∀ i, u i = v i := DFunLike.ext_iff
+
 @[simp, grind .] theorem toFun_pos (w : RestrictedGrowth n) (i : Fin n) : 0 < w i := w.one_le i
 
 /-- For `n > 0`, the initial entry of a restricted growth function equals `1`. -/
@@ -123,6 +126,7 @@ theorem toFun_le (w : RestrictedGrowth n) (i : Fin n) : w i ≤ n :=
 
 /-- The number of distinct block labels occurring in a restricted growth function. -/
 @[expose] def numBlocks (w : RestrictedGrowth n) : ℕ := #(Finset.univ.image w.toFun)
+
 theorem numBlocks_def (w : RestrictedGrowth n) : w.numBlocks = #(Finset.univ.image w.toFun) := rfl
 
 /-- The image of a restricted growth function is the interval `Finset.Icc 1 w.numBlocks`. -/
@@ -259,17 +263,22 @@ containing `i`. -/
 
 theorem partMin_def (P : Finpartition (Finset.univ : Finset (Fin n))) (i : Fin n) :
     partMin P i = (P.part i).min' ⟨i, P.mem_part (Finset.mem_univ i)⟩ := rfl
+
 @[simp, grind .] theorem partMin_mem_part (P : Finpartition (Finset.univ : Finset (Fin n)))
     (i : Fin n) : partMin P i ∈ P.part i := Finset.min'_mem _ _
+
 /-- `Finpartition.partMin P i ≤ j` for every element `j` in the same block as `i`. -/
 theorem partMin_le_of_mem {P : Finpartition (Finset.univ : Finset (Fin n))} {i j : Fin n}
     (hj : j ∈ P.part i) : partMin P i ≤ j := Finset.min'_le _ j hj
+
 /-- The block minimum `Finpartition.partMin P i` is at most `i`. -/
 theorem partMin_le_self (P : Finpartition (Finset.univ : Finset (Fin n))) (i : Fin n) :
     partMin P i ≤ i := partMin_le_of_mem (P.mem_part (Finset.mem_univ i))
+
 @[simp, grind =] theorem part_partMin_eq (P : Finpartition (Finset.univ : Finset (Fin n)))
     (i : Fin n) : P.part (partMin P i) = P.part i :=
   P.part_eq_of_mem (P.part_mem.mpr (Finset.mem_univ i)) (partMin_mem_part P i)
+
 theorem partMin_eq_iff (P : Finpartition (Finset.univ : Finset (Fin n))) (i j : Fin n) :
     partMin P i = partMin P j ↔ P.part i = P.part j :=
   ⟨fun h ↦ by rw [← part_partMin_eq P i, ← part_partMin_eq P j, h], fun h ↦ by simp [partMin, h]⟩
@@ -365,10 +374,12 @@ private lemma rgfCount_lt_iff_partMin_lt (P : Finpartition (Finset.univ : Finset
 theorem rgf_apply_def (P : Finpartition (Finset.univ : Finset (Fin n))) (i : Fin n) :
     rgf P i =
       1 + #{B ∈ P.parts | if hB : B.Nonempty then B.min' hB < partMin P i else False} := rfl
+
 /-- Relative order of RGF entries coincides with relative order of block minima. -/
 theorem rgf_apply_lt_iff (P : Finpartition (Finset.univ : Finset (Fin n))) (i j : Fin n) :
     rgf P i < rgf P j ↔ partMin P i < partMin P j := by
   change 1 + _ < 1 + _ ↔ _; rw [Nat.add_lt_add_iff_left]; exact rgfCount_lt_iff_partMin_lt P i j
+
 /-- Two indices have equal RGF entries iff they lie in the same block of `P`. -/
 theorem rgf_apply_eq_iff (P : Finpartition (Finset.univ : Finset (Fin n))) (i j : Fin n) :
     rgf P i = rgf P j ↔ P.part i = P.part j := by
@@ -378,6 +389,7 @@ theorem rgf_apply_eq_iff (P : Finpartition (Finset.univ : Finset (Fin n))) (i j 
   · exact absurd ((rgf_apply_lt_iff P i j).mpr hlt) (by rw [h]; exact lt_irrefl _)
   · exact heq
   · exact absurd ((rgf_apply_lt_iff P j i).mpr hgt) (by rw [h]; exact lt_irrefl _)
+
 /-- The number of blocks of `rgf P` equals the number of parts of `P`. -/
 @[simp, grind =] theorem numBlocks_rgf (P : Finpartition (Finset.univ : Finset (Fin n))) :
     (rgf P).numBlocks = #P.parts := by
@@ -391,12 +403,14 @@ theorem rgf_apply_eq_iff (P : Finpartition (Finset.univ : Finset (Fin n))) (i j 
     refine ⟨P.part i, P.part_mem.mpr (Finset.mem_univ i), ?_⟩
     change rgf P ((P.part i).min' _) = rgf P i; rw [rgf_apply_eq_iff]
     exact P.part_eq_of_mem (P.part_mem.mpr (Finset.mem_univ i)) (Finset.min'_mem _ _)
+
 /-- Recovering the partition from `rgf P` returns `P`. -/
 @[simp, grind =] theorem toFinpartition_rgf (P : Finpartition (Finset.univ : Finset (Fin n))) :
     (rgf P).toFinpartition = P := by
   refine ext_univ_of_part fun i ↦ Finset.ext fun j ↦ ?_
   rw [RestrictedGrowth.mem_part_toFinpartition_iff, rgf_apply_eq_iff,
     P.mem_part_iff_part_eq_part (Finset.mem_univ j) (Finset.mem_univ i)]
+
 /-- In `w.toFinpartition`, relative order of block minima matches relative order of `w`. -/
 theorem partMin_toFinpartition_lt_iff (w : RestrictedGrowth n) (i j : Fin n) :
     partMin w.toFinpartition i < partMin w.toFinpartition j ↔ w i < w j := by
@@ -414,29 +428,36 @@ theorem partMin_toFinpartition_lt_iff (w : RestrictedGrowth n) (i j : Fin n) :
       simp only [RestrictedGrowth.part_toFinpartition, heq]
     exact absurd ((partMin_eq_iff w.toFinpartition i j).mpr hpart) (ne_of_lt h)
   · exact absurd (himp j i hgt) (not_lt_of_gt h)
+
 /-- Taking the RGF of `w.toFinpartition` recovers `w`. -/
 @[simp, grind =] theorem rgf_toFinpartition (w : RestrictedGrowth n) :
     rgf w.toFinpartition = w := by
   refine RestrictedGrowth.eq_of_isOrderIsomorphic fun i j ↦ ?_
   rw [rgf_apply_lt_iff, partMin_toFinpartition_lt_iff]
+
 @[simp, grind =] theorem card_parts_toFinpartition (w : RestrictedGrowth n) :
     #w.toFinpartition.parts = w.numBlocks := by rw [← numBlocks_rgf, rgf_toFinpartition]
+
 /-- The RGF map on `Finpartition (Finset.univ : Finset (Fin n))` is injective. -/
 theorem rgf_injective :
     Function.Injective (rgf : Finpartition (Finset.univ : Finset (Fin n)) → RestrictedGrowth n) :=
   fun P Q h ↦ by rw [← toFinpartition_rgf P, ← toFinpartition_rgf Q, h]
+
 /-- The RGF map on `Finpartition (Finset.univ : Finset (Fin n))` is bijective. -/
 theorem rgf_bijective :
     Function.Bijective (rgf : Finpartition (Finset.univ : Finset (Fin n)) → RestrictedGrowth n) :=
   ⟨rgf_injective, fun w ↦ ⟨w.toFinpartition, rgf_toFinpartition w⟩⟩
+
 /-- Canonical bijection between set partitions of `Fin n` and RGFs of length `n`. -/
 @[expose] def univEquivRestrictedGrowth (n : ℕ) :
     Finpartition (Finset.univ : Finset (Fin n)) ≃ RestrictedGrowth n where
   toFun := rgf; invFun := RestrictedGrowth.toFinpartition
   left_inv := toFinpartition_rgf; right_inv := rgf_toFinpartition
+
 @[simp, grind =] theorem univEquivRestrictedGrowth_apply
     (P : Finpartition (Finset.univ : Finset (Fin n))) :
     univEquivRestrictedGrowth n P = rgf P := rfl
+
 @[simp, grind =] theorem univEquivRestrictedGrowth_symm_apply (w : RestrictedGrowth n) :
     (univEquivRestrictedGrowth n).symm w = w.toFinpartition := rfl
 end Finpartition
@@ -458,15 +479,21 @@ namespace SetPartitionPattern
 /-- The restricted growth function of a set partition pattern `π`. -/
 @[expose] def rgf (π : SetPartitionPattern) : RestrictedGrowth π.size :=
   Finpartition.rgf π.partition
+
 theorem rgf_def (π : SetPartitionPattern) : π.rgf = Finpartition.rgf π.partition := rfl
+
 /-- The number of blocks of a set partition pattern `π`. -/
 @[expose] def numBlocks (π : SetPartitionPattern) : ℕ := #π.partition.parts
+
 theorem numBlocks_def (π : SetPartitionPattern) : π.numBlocks = #π.partition.parts := rfl
+
 @[simp, grind =] theorem numBlocks_rgf (π : SetPartitionPattern) :
     π.rgf.numBlocks = π.numBlocks := Finpartition.numBlocks_rgf π.partition
+
 /-- Every set partition pattern has at least one block. -/
 theorem numBlocks_pos (π : SetPartitionPattern) : 0 < π.numBlocks := by
   rw [← numBlocks_rgf]; exact π.rgf.numBlocks_pos π.size_pos
+
 /-- The block count of a set partition pattern is at most its ground-set size. -/
 theorem numBlocks_le_size (π : SetPartitionPattern) : π.numBlocks ≤ π.size := by
   rw [← numBlocks_rgf]; exact π.rgf.numBlocks_le
@@ -476,10 +503,12 @@ theorem eq_of_size_eq {σ π : SetPartitionPattern} (hsz : σ.size = π.size)
     (hrgf : ∀ i : Fin σ.size, σ.rgf i = π.rgf (i.cast hsz)) : σ = π := by
   cases σ; cases π; dsimp at hsz; subst hsz; congr 1
   exact Finpartition.rgf_injective (RestrictedGrowth.ext_iff_apply.mpr hrgf)
+
 /-- Extensionality characterization of `SetPartitionPattern` via size and RGF values. -/
 theorem ext_iff {σ π : SetPartitionPattern} :
     σ = π ↔ ∃ hsz : σ.size = π.size, ∀ i : Fin σ.size, σ.rgf i = π.rgf (i.cast hsz) :=
   ⟨fun h ↦ by subst h; exact ⟨rfl, fun _ ↦ rfl⟩, fun ⟨hsz, hrgf⟩ ↦ eq_of_size_eq hsz hrgf⟩
+
 /-- Computable decidable equality on `SetPartitionPattern`. -/
 instance instDecidableEq : DecidableEq SetPartitionPattern := fun σ π ↦
   if hsz : σ.size = π.size then
@@ -487,37 +516,51 @@ instance instDecidableEq : DecidableEq SetPartitionPattern := fun σ π ↦
     | ⟨_, _, P⟩, ⟨_, _, Q⟩, rfl =>
       if hPQ : P = Q then isTrue (by subst hPQ; rfl) else isFalse (fun h ↦ hPQ (by cases h; rfl))
   else isFalse (fun h ↦ hsz (congrArg size h))
+
 /-- Construct a `SetPartitionPattern` from a positive size and a `Finpartition` of `Fin n`. -/
 @[expose] def ofFinpartition {n : ℕ} (hn : 0 < n)
     (P : Finpartition (Finset.univ : Finset (Fin n))) : SetPartitionPattern := ⟨n, hn, P⟩
+
 @[simp, grind =] theorem size_ofFinpartition {n : ℕ} (hn : 0 < n)
     (P : Finpartition (Finset.univ : Finset (Fin n))) : (ofFinpartition hn P).size = n := rfl
+
 @[simp, grind =] theorem partition_ofFinpartition {n : ℕ} (hn : 0 < n)
     (P : Finpartition (Finset.univ : Finset (Fin n))) : (ofFinpartition hn P).partition = P := rfl
+
 @[simp, grind =] theorem rgf_ofFinpartition {n : ℕ} (hn : 0 < n)
     (P : Finpartition (Finset.univ : Finset (Fin n))) :
     (ofFinpartition hn P).rgf = Finpartition.rgf P := rfl
+
 @[simp, grind =] theorem numBlocks_ofFinpartition {n : ℕ} (hn : 0 < n)
     (P : Finpartition (Finset.univ : Finset (Fin n))) :
     (ofFinpartition hn P).numBlocks = #P.parts := rfl
+
 @[simp, grind =] theorem ofFinpartition_partition (π : SetPartitionPattern) :
     ofFinpartition π.size_pos π.partition = π := rfl
+
 /-- `ofFinpartition hn` is injective for every positive `n`. -/
 theorem ofFinpartition_injective {n : ℕ} (hn : 0 < n) : Function.Injective (ofFinpartition hn) :=
   fun _ _ h ↦ by cases h; rfl
+
 /-- Construct a `SetPartitionPattern` from a positive size and a `RestrictedGrowth n`. -/
 @[expose] def ofRgf {n : ℕ} (hn : 0 < n) (w : RestrictedGrowth n) : SetPartitionPattern :=
   ofFinpartition hn w.toFinpartition
+
 @[simp, grind =] theorem size_ofRgf {n : ℕ} (hn : 0 < n) (w : RestrictedGrowth n) :
     (ofRgf hn w).size = n := rfl
+
 @[simp, grind =] theorem partition_ofRgf {n : ℕ} (hn : 0 < n) (w : RestrictedGrowth n) :
     (ofRgf hn w).partition = w.toFinpartition := rfl
+
 @[simp, grind =] theorem rgf_ofRgf {n : ℕ} (hn : 0 < n) (w : RestrictedGrowth n) :
     (ofRgf hn w).rgf = w := Finpartition.rgf_toFinpartition w
+
 @[simp, grind =] theorem numBlocks_ofRgf {n : ℕ} (hn : 0 < n) (w : RestrictedGrowth n) :
     (ofRgf hn w).numBlocks = w.numBlocks := Finpartition.card_parts_toFinpartition w
+
 @[simp, grind =] theorem ofRgf_rgf (π : SetPartitionPattern) : ofRgf π.size_pos π.rgf = π := by
   simp only [ofRgf, rgf, Finpartition.toFinpartition_rgf, ofFinpartition_partition]
+
 /-- Canonical bijection between patterns of positive size `n` and partitions of `Fin n`. -/
 @[expose] def sizeEquiv (n : ℕ) (hn : 0 < n) :
     {π : SetPartitionPattern // π.size = n} ≃ Finpartition (Finset.univ : Finset (Fin n)) where
@@ -525,21 +568,26 @@ theorem ofFinpartition_injective {n : ℕ} (hn : 0 < n) : Function.Injective (of
   invFun P := ⟨ofFinpartition hn P, rfl⟩
   left_inv := fun ⟨π, h⟩ ↦ match π, h with | ⟨_, _, _⟩, rfl => rfl
   right_inv _ := rfl
+
 @[simp, grind =] theorem sizeEquiv_symm_apply {n : ℕ} (hn : 0 < n)
     (P : Finpartition (Finset.univ : Finset (Fin n))) :
     ((sizeEquiv n hn).symm P : SetPartitionPattern) = ofFinpartition hn P := rfl
+
 @[simp, grind =] theorem sizeEquiv_ofFinpartition {n : ℕ} (hn : 0 < n)
     (P : Finpartition (Finset.univ : Finset (Fin n))) :
     sizeEquiv n hn ⟨ofFinpartition hn P, rfl⟩ = P := rfl
+
 /-- `ofRgf hn` is injective for every positive `n`. -/
 theorem ofRgf_injective {n : ℕ} (hn : 0 < n) : Function.Injective (ofRgf hn) := fun u v h ↦ by
   have hp : u.toFinpartition = v.toFinpartition := congrArg (sizeEquiv n hn)
     (Subtype.ext h : (⟨ofRgf hn u, rfl⟩ : {π : SetPartitionPattern // π.size = n}) =
       ⟨ofRgf hn v, rfl⟩)
   rw [← Finpartition.rgf_toFinpartition u, ← Finpartition.rgf_toFinpartition v, hp]
+
 /-- The finset of all set partition patterns of ground-set size `n` (empty when `n = 0`). -/
 def patternsOfSize (n : ℕ) : Finset SetPartitionPattern :=
   if hn : 0 < n then Finset.univ.map ⟨ofRgf hn, ofRgf_injective hn⟩ else ∅
+
 @[simp, grind =] theorem mem_patternsOfSize {n : ℕ} {π : SetPartitionPattern} :
     π ∈ patternsOfSize n ↔ π.size = n := by
   unfold patternsOfSize; split_ifs with hn
@@ -548,6 +596,7 @@ def patternsOfSize (n : ℕ) : Finset SetPartitionPattern :=
     cases π with
     | mk m hm P => dsimp at hsz; subst hsz; exact ⟨Finpartition.rgf P, ofRgf_rgf ⟨m, hm, P⟩⟩
   · simp only [Finset.notMem_empty, false_iff]; exact fun hsz ↦ hn (hsz ▸ π.size_pos)
+
 @[simp, grind =] theorem card_patternsOfSize (n : ℕ) :
     (patternsOfSize n).card =
       if 0 < n then Fintype.card (Finpartition (Finset.univ : Finset (Fin n))) else 0 := by
@@ -555,11 +604,13 @@ def patternsOfSize (n : ℕ) : Finset SetPartitionPattern :=
   · rw [Finset.card_map, Finset.card_univ,
       Fintype.card_congr (Finpartition.univEquivRestrictedGrowth n)]
   · simp
+
 /-- The cardinality of `patternsOfSize n` in terms of `Fintype.card (RestrictedGrowth n)`. -/
 theorem card_patternsOfSize_eq_card_rgf (n : ℕ) :
     (patternsOfSize n).card = if 0 < n then Fintype.card (RestrictedGrowth n) else 0 := by
   rw [card_patternsOfSize]
   split_ifs <;> simp [Fintype.card_congr (Finpartition.univEquivRestrictedGrowth n)]
+
 @[simp, grind =] theorem patternsOfSize_zero : patternsOfSize 0 = ∅ := by simp [patternsOfSize]
 end SetPartitionPattern
 
@@ -583,17 +634,23 @@ instance instFunLike : FunLike (PatternEmbedding π P) (Fin π.size) (Fin n) whe
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
 
 @[simp] theorem coe_toOrderEmbedding (f : PatternEmbedding π P) : ⇑f.toOrderEmbedding = ⇑f := rfl
+
 @[ext] theorem ext {f g : PatternEmbedding π P} (h : ∀ i, f i = g i) : f = g := DFunLike.ext f g h
+
 /-- Computable decidable equality on `PatternEmbedding π P`. -/
 instance instDecidableEq : DecidableEq (PatternEmbedding π P) := fun f g ↦
   decidable_of_iff (∀ i, f i = g i) ⟨ext, fun h i ↦ congrArg (· i) h⟩
+
 /-- Every pattern embedding is strictly increasing on positions. -/
 theorem strictMono (f : PatternEmbedding π P) : StrictMono f := f.toOrderEmbedding.strictMono
+
 /-- Every pattern embedding is injective on positions. -/
 theorem injective (f : PatternEmbedding π P) : Function.Injective f := f.toOrderEmbedding.injective
+
 /-- Relative order of RGF entries is preserved and reflected by a pattern embedding. -/
 theorem rgf_apply_lt_iff (f : PatternEmbedding π P) (i j : Fin π.size) :
     rgf P (f i) < rgf P (f j) ↔ π.rgf i < π.rgf j := f.orderIso_rgf i j
+
 /-- Equality of RGF entries is preserved and reflected by a pattern embedding. -/
 theorem rgf_apply_eq_iff (f : PatternEmbedding π P) (i j : Fin π.size) :
     rgf P (f i) = rgf P (f j) ↔ π.rgf i = π.rgf j := by
@@ -604,34 +661,44 @@ theorem rgf_apply_eq_iff (f : PatternEmbedding π P) (i j : Fin π.size) :
   · intro h; exact le_antisymm
       (not_lt.mp fun hlt ↦ lt_irrefl _ (h ▸ (f.rgf_apply_lt_iff j i).mp hlt))
       (not_lt.mp fun hlt ↦ lt_irrefl _ (h ▸ (f.rgf_apply_lt_iff i j).mp hlt))
+
 /-- Relative order of block minima is preserved and reflected by a pattern embedding. -/
 theorem partMin_apply_lt_iff (f : PatternEmbedding π P) (i j : Fin π.size) :
     partMin P (f i) < partMin P (f j) ↔ partMin π.partition i < partMin π.partition j := by
   rw [← Finpartition.rgf_apply_lt_iff, ← Finpartition.rgf_apply_lt_iff]
   exact f.rgf_apply_lt_iff i j
+
 /-- Block-sharing is preserved and reflected by a pattern embedding. -/
 theorem part_apply_eq_iff (f : PatternEmbedding π P) (i j : Fin π.size) :
     P.part (f i) = P.part (f j) ↔ π.partition.part i = π.partition.part j := by
   rw [← Finpartition.rgf_apply_eq_iff, ← Finpartition.rgf_apply_eq_iff]
   exact f.rgf_apply_eq_iff i j
+
 /-- The identity pattern embedding of a `SetPartitionPattern` into its own partition. -/
 @[expose] def refl (π : SetPartitionPattern) : PatternEmbedding π π.partition where
   toOrderEmbedding := (OrderIso.refl (Fin π.size)).toOrderEmbedding
   orderIso_rgf := IsOrderIsomorphic.refl π.rgf
+
 @[simp, grind =] theorem refl_apply (π : SetPartitionPattern) (i : Fin π.size) : refl π i = i := rfl
+
 /-- Composition of set partition pattern embeddings. -/
 @[expose] def trans (f : PatternEmbedding π σ.partition) (g : PatternEmbedding σ P) :
     PatternEmbedding π P where
   toOrderEmbedding := f.toOrderEmbedding.trans g.toOrderEmbedding
   orderIso_rgf i j := (g.orderIso_rgf (f i) (f j)).trans (f.orderIso_rgf i j)
+
 @[simp, grind =] theorem trans_apply (f : PatternEmbedding π σ.partition)
     (g : PatternEmbedding σ P) (i : Fin π.size) : (f.trans g) i = g (f i) := rfl
+
 /-- The image finset of positions in `Fin n` hit by a pattern embedding `f`. -/
 def img (f : PatternEmbedding π P) : Finset (Fin n) :=
   Finset.univ.map f.toOrderEmbedding.toEmbedding
+
 @[simp, grind =] theorem mem_img {f : PatternEmbedding π P} {x : Fin n} :
     x ∈ f.img ↔ ∃ i, f i = x := by simp [img]
+
 @[simp, grind =] theorem card_img (f : PatternEmbedding π P) : f.img.card = π.size := by simp [img]
+
 /-- The image finset of any pattern embedding is nonempty. -/
 theorem img_nonempty (f : PatternEmbedding π P) : f.img.Nonempty :=
   Finset.card_pos.mp (f.card_img.symm ▸ π.size_pos)
@@ -652,6 +719,7 @@ private lemma orderEmb_apply_orderEmbOfFin {k n : ℕ} (e : Fin k ↪o Fin n)
 embedding of `π` into `P`. -/
 @[expose] def ContainsPattern {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
     (π : SetPartitionPattern) : Prop := Nonempty (PatternEmbedding π P)
+
 theorem containsPattern_def {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
     (π : SetPartitionPattern) : ContainsPattern P π ↔ Nonempty (PatternEmbedding π P) := Iff.rfl
 
@@ -673,6 +741,7 @@ theorem containsPattern_iff_exists_powersetCard {n : ℕ}
     change rgf P (S.orderEmbOfFin _ i) < rgf P (S.orderEmbOfFin _ j) ↔ π.rgf i < π.rgf j
     rw [hi, hj]; exact hiso i j
   · rintro ⟨S, -, hiso⟩; exact ⟨⟨S.1.orderEmbOfFin (Finset.mem_powersetCard.mp S.2).2, hiso⟩⟩
+
 /-- Computable decidability of `Finpartition.ContainsPattern`. -/
 instance instDecidableContainsPattern {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) (π : SetPartitionPattern) :
@@ -684,6 +753,7 @@ instance instDecidableContainsPattern {n : ℕ}
           rgf P (S.1.orderEmbOfFin (Finset.mem_powersetCard.mp S.2).2 j) ↔
         π.rgf i < π.rgf j)
     (containsPattern_iff_exists_powersetCard P π).symm
+
 /-- Sagan's `=` and `<` characterization of set partition pattern containment on RGF values. -/
 theorem containsPattern_iff_exists_eq_and_lt {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) (π : SetPartitionPattern) :
@@ -710,6 +780,7 @@ theorem containsPattern_iff_exists_imp_eq_and_lt {n : ℕ}
   · exact h1
   · exact absurd ((h i j).1 h1) (ne_of_lt hlt)
   · exact absurd ((h j i).2 h1) (not_lt_of_gt hlt)
+
 /-- Block-minimum characterization of `Finpartition.ContainsPattern`. -/
 theorem containsPattern_iff_exists_partMin {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) (π : SetPartitionPattern) :
@@ -719,60 +790,77 @@ theorem containsPattern_iff_exists_partMin {n : ℕ}
   ⟨fun ⟨f⟩ ↦ ⟨f.toOrderEmbedding, f.partMin_apply_lt_iff⟩, fun ⟨e, h⟩ ↦ ⟨⟨e, fun i j ↦ by
     change rgf P (e i) < rgf P (e j) ↔ rgf π.partition i < rgf π.partition j
     rw [rgf_apply_lt_iff, rgf_apply_lt_iff]; exact h i j⟩⟩⟩
+
 /-- Pattern containment requires `π.size ≤ n`. -/
 theorem size_le_of_containsPattern {n : ℕ} {P : Finpartition (Finset.univ : Finset (Fin n))}
     {π : SetPartitionPattern} (h : ContainsPattern P π) : π.size ≤ n := by
   rcases h with ⟨f⟩; simpa only [Fintype.card_fin] using Fintype.card_le_of_injective f f.injective
+
 /-- No partition of `Fin n` contains a pattern of size strictly greater than `n`. -/
 theorem not_containsPattern_of_lt {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
     {π : SetPartitionPattern} (h : n < π.size) : ¬ ContainsPattern P π :=
   fun hc ↦ not_le_of_gt h (size_le_of_containsPattern hc)
+
 @[simp] theorem not_containsPattern_zero (P : Finpartition (Finset.univ : Finset (Fin 0)))
     (π : SetPartitionPattern) : ¬ ContainsPattern P π := not_containsPattern_of_lt P π.size_pos
+
 /-- A partition `P` of `Fin n` avoids a set partition pattern `π` when `P` does not contain
 `π`. -/
 @[expose] def AvoidsPattern {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
     (π : SetPartitionPattern) : Prop := ¬ ContainsPattern P π
+
 theorem avoidsPattern_def {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
     (π : SetPartitionPattern) : AvoidsPattern P π ↔ ¬ ContainsPattern P π := Iff.rfl
+
 @[simp, grind =] theorem avoidsPattern_iff {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) (π : SetPartitionPattern) :
     AvoidsPattern P π ↔ ¬ ContainsPattern P π := Iff.rfl
+
 /-- Computable decidability of `Finpartition.AvoidsPattern`. -/
 instance instDecidableAvoidsPattern {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
     (π : SetPartitionPattern) : Decidable (AvoidsPattern P π) :=
   inferInstanceAs (Decidable (¬ ContainsPattern P π))
+
 /-- Any partition of `Fin n` avoids every pattern of size strictly greater than `n`. -/
 theorem avoidsPattern_of_lt {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
     {π : SetPartitionPattern} (h : n < π.size) : AvoidsPattern P π :=
   not_containsPattern_of_lt P h
+
 /-- The unique partition of `Fin 0` avoids every set partition pattern. -/
 theorem avoidsPattern_zero (P : Finpartition (Finset.univ : Finset (Fin 0)))
     (π : SetPartitionPattern) : AvoidsPattern P π := not_containsPattern_zero P π
+
 /-- The finset of all partitions of `Fin n` avoiding every pattern in `T`. -/
 noncomputable def avoidSet (n : ℕ) (T : Set SetPartitionPattern) :
     Finset (Finpartition (Finset.univ : Finset (Fin n))) := by
   classical
   exact Finset.univ.filter fun P ↦ ∀ π ∈ T, AvoidsPattern P π
+
 @[grind =] theorem mem_avoidSet_iff {n : ℕ} {T : Set SetPartitionPattern}
     {P : Finpartition (Finset.univ : Finset (Fin n))} :
     P ∈ avoidSet n T ↔ ∀ π ∈ T, AvoidsPattern P π := by
   classical
   unfold avoidSet; simp
+
 /-- Avoidance sets are antitone in the forbidden pattern set. -/
 theorem avoidSet_anti {n : ℕ} {T R : Set SetPartitionPattern} (h : T ⊆ R) :
     avoidSet n R ⊆ avoidSet n T := fun _ hP ↦
   mem_avoidSet_iff.mpr fun π hπ ↦ mem_avoidSet_iff.mp hP π (h hπ)
+
 @[simp, grind =] theorem avoidSet_zero (T : Set SetPartitionPattern) :
     avoidSet 0 T = Finset.univ := by ext P; simp [mem_avoidSet_iff]
+
 /-- The number of partitions of `Fin n` avoiding every pattern in `T`. -/
 @[expose] noncomputable def avoidCount (n : ℕ) (T : Set SetPartitionPattern) : ℕ := #(avoidSet n T)
+
 theorem avoidCount_def (n : ℕ) (T : Set SetPartitionPattern) :
     avoidCount n T = #(avoidSet n T) := rfl
+
 /-- Avoidance counts are antitone in the forbidden pattern set. -/
 theorem avoidCount_anti {n : ℕ} {T R : Set SetPartitionPattern} (h : T ⊆ R) :
     avoidCount n R ≤ avoidCount n T := by
   rw [avoidCount_def, avoidCount_def]; exact Finset.card_le_card (avoidSet_anti h)
+
 @[simp, grind =] theorem avoidCount_zero (T : Set SetPartitionPattern) : avoidCount 0 T = 1 := by
   rw [avoidCount_def, avoidSet_zero, Finset.card_univ]
   have hbot : (Finset.univ : Finset (Fin 0)) = ⊥ := rfl
@@ -784,17 +872,22 @@ namespace SetPartitionPattern
 /-- A set partition pattern `σ` contains `π` when `σ.partition` contains `π`. -/
 @[expose] def Contains (σ π : SetPartitionPattern) : Prop :=
   Finpartition.ContainsPattern σ.partition π
+
 theorem contains_def (σ π : SetPartitionPattern) :
     σ.Contains π ↔ Finpartition.ContainsPattern σ.partition π := Iff.rfl
+
 /-- Computable decidability of `SetPartitionPattern.Contains`. -/
 instance instDecidableContains (σ π : SetPartitionPattern) : Decidable (σ.Contains π) :=
   inferInstanceAs (Decidable (Finpartition.ContainsPattern σ.partition π))
 
 /-- A set partition pattern `σ` avoids `π` when `σ` does not contain `π`. -/
 @[expose] def Avoids (σ π : SetPartitionPattern) : Prop := ¬ σ.Contains π
+
 theorem avoids_def (σ π : SetPartitionPattern) : σ.Avoids π ↔ ¬ σ.Contains π := Iff.rfl
+
 @[simp, grind =] theorem avoids_iff (σ π : SetPartitionPattern) :
     σ.Avoids π ↔ ¬ σ.Contains π := Iff.rfl
+
 /-- Computable decidability of `SetPartitionPattern.Avoids`. -/
 instance instDecidableAvoids (σ π : SetPartitionPattern) : Decidable (σ.Avoids π) :=
   inferInstanceAs (Decidable (¬ σ.Contains π))
@@ -803,20 +896,25 @@ instance instDecidableAvoids (σ π : SetPartitionPattern) : Decidable (σ.Avoid
 avoidance counts on `Fin n` for every `n ≥ 1`. -/
 @[expose] def IsWilfEquivalent (T R : Set SetPartitionPattern) : Prop :=
   ∀ n : ℕ, 1 ≤ n → Finpartition.avoidCount n T = Finpartition.avoidCount n R
+
 /-- Unfolding equivalence for `SetPartitionPattern.IsWilfEquivalent`. -/
 theorem isWilfEquivalent_def (T R : Set SetPartitionPattern) :
     IsWilfEquivalent T R ↔
       ∀ n : ℕ, 1 ≤ n → Finpartition.avoidCount n T = Finpartition.avoidCount n R := Iff.rfl
+
 /-- Wilf-equivalence is reflexive. -/
 @[refl] theorem IsWilfEquivalent.refl (T : Set SetPartitionPattern) : IsWilfEquivalent T T :=
   fun _ _ ↦ rfl
+
 /-- Wilf-equivalence is symmetric. -/
 @[symm] theorem IsWilfEquivalent.symm {T R : Set SetPartitionPattern}
     (h : IsWilfEquivalent T R) : IsWilfEquivalent R T := fun n hn ↦ (h n hn).symm
+
 /-- Wilf-equivalence is transitive. -/
 @[trans] theorem IsWilfEquivalent.trans {T R S : Set SetPartitionPattern}
     (hTR : IsWilfEquivalent T R) (hRS : IsWilfEquivalent R S) : IsWilfEquivalent T S :=
   fun n hn ↦ (hTR n hn).trans (hRS n hn)
+
 /-- Bijections between `T`-avoiding and `R`-avoiding partitions witness Wilf-equivalence. -/
 theorem isWilfEquivalent_of_equiv {T R : Set SetPartitionPattern}
     (e : ∀ n : ℕ, 1 ≤ n →
@@ -863,40 +961,51 @@ instance instPartialOrder : PartialOrder SetPartitionPattern where
     (by simpa only [Fintype.card_fin] using Fintype.card_le_of_injective g g.injective)) f
 
 theorem le_iff_contains {π σ : SetPartitionPattern} : π ≤ σ ↔ σ.Contains π := Iff.rfl
+
 theorem le_iff_nonempty_embedding {π σ : SetPartitionPattern} :
     π ≤ σ ↔ Nonempty (Finpartition.PatternEmbedding π σ.partition) := Iff.rfl
+
 /-- Pattern containment is monotone in ground-set size. -/
 theorem size_le_of_le {π σ : SetPartitionPattern} (h : π ≤ σ) : π.size ≤ σ.size :=
   Finpartition.size_le_of_containsPattern h
+
 /-- If `π ≤ σ` and `σ.size ≤ π.size`, then `π = σ`. -/
 theorem eq_of_le_of_size_le {π σ : SetPartitionPattern} (hle : π ≤ σ) (hsz : σ.size ≤ π.size) :
     π = σ := by
   rcases hle with ⟨f⟩; exact eq_of_size_eq_of_embedding (le_antisymm (size_le_of_le ⟨f⟩) hsz) f
+
 /-- Strict pattern containment is equivalent to containment with strictly smaller size. -/
 theorem lt_iff_le_and_size_lt {π σ : SetPartitionPattern} :
     π < σ ↔ π ≤ σ ∧ π.size < σ.size :=
   ⟨fun h ↦ ⟨h.le, lt_of_le_of_ne (size_le_of_le h.le) fun heq ↦
     h.ne (eq_of_le_of_size_le h.le heq.ge)⟩,
    fun ⟨hle, hlt⟩ ↦ lt_of_le_of_ne hle fun heq ↦ hlt.ne (congrArg size heq)⟩
+
 /-- Strict pattern containment implies strictly smaller ground-set size. -/
 theorem size_lt_of_lt {π σ : SetPartitionPattern} (h : π < σ) : π.size < σ.size :=
   (lt_iff_le_and_size_lt.mp h).2
+
 /-- Computable decidability of `π ≤ σ` on `SetPartitionPattern`. -/
 instance instDecidableLE : DecidableLE SetPartitionPattern := fun π σ ↦
   inferInstanceAs (Decidable (σ.Contains π))
+
 /-- Computable decidability of `π < σ` on `SetPartitionPattern`. -/
 instance instDecidableLT : DecidableLT SetPartitionPattern := fun π σ ↦
   decidable_of_iff (π ≤ σ ∧ π.size < σ.size) lt_iff_le_and_size_lt.symm
+
 /-- Avoidance is closed downward in the host pattern. -/
 theorem Avoids.anti_left {τ π σ : SetPartitionPattern} (hπ : π.Avoids σ) (hτπ : τ ≤ π) :
     τ.Avoids σ := fun hστ ↦ hπ (le_trans hστ hτπ)
+
 /-- Avoidance is closed upward in the forbidden pattern. -/
 theorem Avoids.mono_right {π σ τ : SetPartitionPattern} (hπ : π.Avoids σ) (hστ : σ ≤ τ) :
     π.Avoids τ := fun hτπ ↦ hπ (le_trans hστ hτπ)
 
 /-- The unique set partition pattern of size `1`. -/
 @[expose] def pattern1 : SetPartitionPattern := ofFinpartition Nat.one_pos ⊤
+
 @[simp, grind =] theorem size_pattern1 : pattern1.size = 1 := rfl
+
 /-- Any set partition pattern of size `1` equals `pattern1`. -/
 theorem eq_pattern1_of_size_eq_one {π : SetPartitionPattern} (h : π.size = 1) :
     π = pattern1 := by
@@ -907,6 +1016,7 @@ theorem eq_pattern1_of_size_eq_one {π : SetPartitionPattern} (h : π.size = 1) 
     have hi : (i.cast h).1 < 1 := lt_of_lt_of_eq (i.cast h).isLt size_pattern1; omega)
   exact h1.trans
     ((congrArg pattern1.rgf hcast).trans (pattern1.rgf.toFun_zero pattern1.size_pos)).symm
+
 /-- `pattern1` is contained in every set partition pattern. -/
 theorem pattern1_le (π : SetPartitionPattern) : pattern1 ≤ π :=
   ⟨{ toOrderEmbedding := OrderEmbedding.ofStrictMono (fun _ ↦ ⟨0, π.size_pos⟩)
@@ -915,17 +1025,22 @@ theorem pattern1_le (π : SetPartitionPattern) : pattern1 ≤ π :=
        have hi : i.1 < 1 := i.isLt; have hj : j.1 < 1 := j.isLt
        have hij : i = j := Fin.ext (by omega)
        subst hij; exact ⟨fun h ↦ absurd h (lt_irrefl _), fun h ↦ absurd h (lt_irrefl _)⟩ }⟩
+
 /-- `pattern1` is the least element of the set partition pattern poset. -/
 instance instOrderBot : OrderBot SetPartitionPattern where bot := pattern1; bot_le := pattern1_le
+
 @[simp, grind =] theorem bot_eq_pattern1 : (⊥ : SetPartitionPattern) = pattern1 := rfl
+
 /-- The finite principal lower set `{σ | σ ≤ π}` of all patterns contained in `π`. -/
 def lowerSetFinset (π : SetPartitionPattern) : Finset SetPartitionPattern :=
   ((Finset.Icc 1 π.size).biUnion patternsOfSize).filter (· ≤ π)
+
 @[simp, grind =] theorem mem_lowerSetFinset {σ π : SetPartitionPattern} :
     σ ∈ lowerSetFinset π ↔ σ ≤ π := by
   simp only [lowerSetFinset, Finset.mem_filter, Finset.mem_biUnion, Finset.mem_Icc,
     mem_patternsOfSize, and_iff_right_iff_imp]
   intro hle; exact ⟨σ.size, ⟨σ.size_pos, size_le_of_le hle⟩, rfl⟩
+
 /-- Computable `LocallyFiniteOrder` instance on `SetPartitionPattern`. -/
 instance instLocallyFiniteOrder : LocallyFiniteOrder SetPartitionPattern where
   finsetIcc σ π := (lowerSetFinset π).filter (σ ≤ ·)
@@ -938,6 +1053,7 @@ instance instLocallyFiniteOrder : LocallyFiniteOrder SetPartitionPattern where
   finset_mem_Ioc _ _ _ := by simp only [Finset.mem_filter, mem_lowerSetFinset]; tauto
   finset_mem_Ioo _ _ _ := by
     simp only [Finset.mem_filter, mem_lowerSetFinset]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.2.le, h⟩⟩
+
 /-- Computable `LocallyFiniteOrderBot` instance on `SetPartitionPattern`. -/
 instance instLocallyFiniteOrderBot : LocallyFiniteOrderBot SetPartitionPattern where
   finsetIic π := lowerSetFinset π
@@ -945,19 +1061,24 @@ instance instLocallyFiniteOrderBot : LocallyFiniteOrderBot SetPartitionPattern w
   finset_mem_Iic _ _ := mem_lowerSetFinset
   finset_mem_Iio _ _ := by
     simp only [Finset.mem_filter, mem_lowerSetFinset]; exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨h.le, h⟩⟩
+
 /-- The size-2 set partition pattern with RGF `11` (one block `{0, 1}`). -/
 @[expose] def pattern11 : SetPartitionPattern :=
   ofRgf Nat.zero_lt_two
     { toFun := fun _ ↦ 1, one_le := fun _ ↦ le_rfl
       exists_lt_eq := fun _ _ hj1 hjlt ↦ absurd (hj1.trans_lt hjlt) (lt_irrefl 1) }
+
 /-- The size-2 set partition pattern with RGF `12` (two singleton blocks `{0}, {1}`). -/
 @[expose] def pattern12 : SetPartitionPattern :=
   ofRgf Nat.zero_lt_two
     { toFun := fun i ↦ i.1 + 1, one_le := fun _ ↦ Nat.le_add_left 1 _
       exists_lt_eq := fun i j hj1 hjlt ↦
         ⟨⟨j - 1, by have := i.isLt; omega⟩, by change j - 1 < i.1; omega, by dsimp; omega⟩ }
+
 @[simp, grind =] theorem size_pattern11 : pattern11.size = 2 := rfl
+
 @[simp, grind =] theorem size_pattern12 : pattern12.size = 2 := rfl
+
 private theorem patternEmbedding_fin2_eq_id {σ π : SetPartitionPattern} (hσ : σ.size = 2)
     (hπ : π.size = 2) (f : Finpartition.PatternEmbedding σ π.partition) :
     f ⟨0, hσ ▸ Nat.zero_lt_two⟩ = ⟨0, hπ ▸ Nat.zero_lt_two⟩ ∧
@@ -967,31 +1088,38 @@ private theorem patternEmbedding_fin2_eq_id {σ π : SetPartitionPattern} (hσ :
   have := lt_of_lt_of_eq (f ⟨0, hσ ▸ Nat.zero_lt_two⟩).isLt hπ
   have := lt_of_lt_of_eq (f ⟨1, hσ ▸ Nat.one_lt_two⟩).isLt hπ
   exact ⟨Fin.ext (by dsimp; omega), Fin.ext (by dsimp; omega)⟩
+
 private lemma pattern12_rgf_lt :
     pattern12.rgf ⟨0, Nat.zero_lt_two⟩ < pattern12.rgf ⟨1, Nat.one_lt_two⟩ := by
   simp only [pattern12, rgf_ofRgf]; decide
+
 private lemma not_pattern11_rgf_lt :
     ¬ pattern11.rgf ⟨0, Nat.zero_lt_two⟩ < pattern11.rgf ⟨1, Nat.one_lt_two⟩ := by
   simp only [pattern11, rgf_ofRgf]; decide
+
 /-- `pattern11` is not contained in `pattern12`. -/
 theorem not_pattern11_le_pattern12 : ¬ pattern11 ≤ pattern12 := by
   rintro ⟨f⟩; obtain ⟨h0, h1⟩ := patternEmbedding_fin2_eq_id size_pattern11 size_pattern12 f
   have hlt := f.rgf_apply_lt_iff ⟨0, Nat.zero_lt_two⟩ ⟨1, Nat.one_lt_two⟩
   rw [h0, h1] at hlt; exact not_pattern11_rgf_lt (hlt.mp pattern12_rgf_lt)
+
 /-- `pattern12` is not contained in `pattern11`. -/
 theorem not_pattern12_le_pattern11 : ¬ pattern12 ≤ pattern11 := by
   rintro ⟨f⟩; obtain ⟨h0, h1⟩ := patternEmbedding_fin2_eq_id size_pattern12 size_pattern11 f
   have hlt := f.rgf_apply_lt_iff ⟨0, Nat.zero_lt_two⟩ ⟨1, Nat.one_lt_two⟩
   rw [h0, h1] at hlt; exact not_pattern11_rgf_lt (hlt.mpr pattern12_rgf_lt)
+
 /-- Distinctness witness `pattern11 ≠ pattern12`. -/
 theorem pattern11_ne_pattern12 : pattern11 ≠ pattern12 := fun h ↦
   not_pattern11_le_pattern12 (h ▸ le_rfl)
+
 /-- Non-vacuity witness: there exist two distinct size-2 patterns (`11` and `12`) that are
 incomparable in the set partition pattern poset. -/
 theorem exists_incomparable_size_two :
     ∃ σ π : SetPartitionPattern, σ.size = 2 ∧ π.size = 2 ∧ σ ≠ π ∧ ¬ σ ≤ π ∧ ¬ π ≤ σ :=
   ⟨pattern11, pattern12, rfl, rfl, pattern11_ne_pattern12,
     not_pattern11_le_pattern12, not_pattern12_le_pattern11⟩
+
 /-- `SetPartitionPattern` is nontrivial, witnessed by `pattern11 ≠ pattern12`. -/
 instance instNontrivial : Nontrivial SetPartitionPattern :=
   ⟨⟨pattern11, pattern12, pattern11_ne_pattern12⟩⟩

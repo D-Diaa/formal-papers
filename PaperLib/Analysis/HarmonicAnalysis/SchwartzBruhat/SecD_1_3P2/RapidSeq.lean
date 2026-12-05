@@ -219,11 +219,17 @@ instance instZSMul : SMul ℤ (RapidSeqValued r E) :=
       rwa [Int.cast_smul_eq_zsmul] at hz⟩⟩⟩
 
 instance : IsZeroApply (RapidSeqValued r E) where
+
 instance : IsAddApply (RapidSeqValued r E) where
+
 instance : IsNegApply (RapidSeqValued r E) where
+
 instance : IsSubApply (RapidSeqValued r E) where
+
 instance : IsSMulApply ℂ (RapidSeqValued r E) where
+
 instance : IsSMulApply ℕ (RapidSeqValued r E) where
+
 instance : IsSMulApply ℤ (RapidSeqValued r E) where
 
 @[simp, grind =]

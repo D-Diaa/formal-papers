@@ -86,38 +86,48 @@ variable {V : Type*}
 `C` is joined by a positive edge. -/
 @[expose]
 def IsPositiveClique (G : SignedSimpleGraph V) (C : Set V) : Prop := G.posGraph.IsClique C
+
 /-- Definitional expansion of `SimpleGraph.SignedSimpleGraph.IsPositiveClique`. -/
 theorem isPositiveClique_def (G : SignedSimpleGraph V) (C : Set V) :
     G.IsPositiveClique C = G.posGraph.IsClique C := rfl
+
 -- `@[simp]` omitted so `isPositiveClique_empty` and `isPositiveClique_singleton` stay in `simpNF`.
 /-- Logical characterization of `SimpleGraph.SignedSimpleGraph.IsPositiveClique`. -/
 @[grind =] theorem isPositiveClique_iff {G : SignedSimpleGraph V} {C : Set V} :
     G.IsPositiveClique C ↔ G.posGraph.IsClique C := Iff.rfl
+
 /-- Pairwise positive-adjacency characterization of
 `SimpleGraph.SignedSimpleGraph.IsPositiveClique`. -/
 theorem isPositiveClique_iff_pairwise {G : SignedSimpleGraph V} {C : Set V} :
     G.IsPositiveClique C ↔ C.Pairwise G.PosAdj := by
   rw [isPositiveClique_iff, SimpleGraph.isClique_iff]; rfl
+
 /-- Every positive clique in `G` is a clique in the underlying simple graph `G.toSimpleGraph`. -/
 theorem IsPositiveClique.isClique {G : SignedSimpleGraph V} {C : Set V} (h : G.IsPositiveClique C) :
     G.toSimpleGraph.IsClique C := h.mono G.posGraph_le
+
 /-- Distinct elements of a positive clique are positively adjacent. -/
 theorem IsPositiveClique.posAdj {G : SignedSimpleGraph V} {C : Set V} (h : G.IsPositiveClique C)
     {u w : V} (hu : u ∈ C) (hw : w ∈ C) (hne : u ≠ w) : G.PosAdj u w := h hu hw hne
+
 /-- Any subset of a positive clique is a positive clique. -/
 theorem IsPositiveClique.subset {G : SignedSimpleGraph V} {C D : Set V} (hDC : D ⊆ C)
     (h : G.IsPositiveClique C) : G.IsPositiveClique D := SimpleGraph.IsClique.subset hDC h
+
 /-- Any subsingleton vertex set is vacuously a positive clique. -/
 theorem IsPositiveClique.of_subsingleton {G : SignedSimpleGraph V} {C : Set V}
     (h : C.Subsingleton) :
     G.IsPositiveClique C := SimpleGraph.IsClique.of_subsingleton h
+
 /-- The empty vertex set is a positive clique in every signed graph. -/
 @[simp] theorem isPositiveClique_empty (G : SignedSimpleGraph V) : G.IsPositiveClique ∅ :=
   SimpleGraph.isClique_empty
+
 /-- Every singleton vertex set is a positive clique in every signed graph. -/
 @[simp] theorem isPositiveClique_singleton (G : SignedSimpleGraph V) (v : V) :
     G.IsPositiveClique {v} :=
   SimpleGraph.isClique_singleton v
+
 /-- Induced positive-clique characterization. -/
 theorem isPositiveClique_induce_iff {G : SignedSimpleGraph V} {s : Set V} {C : Set s} :
     (G.induce s).IsPositiveClique C ↔ G.IsPositiveClique (Subtype.val '' C) :=
@@ -128,14 +138,17 @@ positive clique in `G` (edges incident to `v` may carry arbitrary signs). -/
 @[expose]
 def IsSignedSimplicial (G : SignedSimpleGraph V) (v : V) : Prop :=
   G.IsPositiveClique (G.neighborSet v)
+
 /-- Definitional expansion of `SimpleGraph.SignedSimpleGraph.IsSignedSimplicial`. -/
 theorem isSignedSimplicial_def (G : SignedSimpleGraph V) (v : V) :
     G.IsSignedSimplicial v = G.IsPositiveClique (G.neighborSet v) := rfl
+
 -- `@[simp]` omitted so `isSignedSimplicial_bot` and `isSignedSimplicial_allPos_top` stay in
 -- `simpNF`.
 /-- Logical characterization of `SimpleGraph.SignedSimpleGraph.IsSignedSimplicial`. -/
 @[grind =] theorem isSignedSimplicial_iff {G : SignedSimpleGraph V} {v : V} :
     G.IsSignedSimplicial v ↔ G.IsPositiveClique (G.neighborSet v) := Iff.rfl
+
 /-- Pairwise characterization of signed simpliciality: every pair of distinct neighbors of `v` in
 `G` is joined by a positive edge. -/
 theorem isSignedSimplicial_iff_forall {G : SignedSimpleGraph V} {v : V} :
@@ -143,35 +156,42 @@ theorem isSignedSimplicial_iff_forall {G : SignedSimpleGraph V} {v : V} :
       ∀ ⦃u w : V⦄, G.Adj v u → G.Adj v w → u ≠ w → G.PosAdj u w := by
   rw [isSignedSimplicial_iff, isPositiveClique_iff_pairwise, Set.Pairwise]
   exact ⟨fun h u w hu hw hne ↦ h hu hw hne, fun h u hu w hw hne ↦ h hu hw hne⟩
+
 /-- Every signed simplicial vertex of `G` is classically simplicial in `G.toSimpleGraph`. -/
 theorem IsSignedSimplicial.isSimplicial {G : SignedSimpleGraph V} {v : V}
     (h : G.IsSignedSimplicial v) : G.toSimpleGraph.IsSimplicial v := by
   rw [SimpleGraph.isSimplicial_iff]; exact h.isClique
+
 /-- Any vertex whose open neighborhood is a subsingleton is vacuously signed simplicial. -/
 theorem IsSignedSimplicial.of_subsingleton {G : SignedSimpleGraph V} {v : V}
     (h : (G.neighborSet v).Subsingleton) : G.IsSignedSimplicial v :=
   IsPositiveClique.of_subsingleton h
+
 /-- Any vertex of underlying degree at most `1` is vacuously signed simplicial. -/
 theorem IsSignedSimplicial.of_degree_le_one {G : SignedSimpleGraph V} {v : V}
     [Fintype (G.toSimpleGraph.neighborSet v)] (h : G.toSimpleGraph.degree v ≤ 1) :
     G.IsSignedSimplicial v := by
   rw [← SimpleGraph.card_neighborSet_eq_degree, Fintype.card_le_one_iff_subsingleton] at h
   exact of_subsingleton fun x hx y hy ↦ congrArg Subtype.val (h.elim ⟨x, hx⟩ ⟨y, hy⟩)
+
 /-- Every vertex of the edgeless signed graph `SimpleGraph.SignedSimpleGraph.bot` is signed
 simplicial. -/
 @[simp] theorem isSignedSimplicial_bot (v : V) :
     (bot : SignedSimpleGraph V).IsSignedSimplicial v := by
   rw [isSignedSimplicial_iff, bot_neighborSet]; exact isPositiveClique_empty _
+
 /-- Every vertex of the all-positive complete signed graph `allPos ⊤` is signed simplicial. -/
 @[simp] theorem isSignedSimplicial_allPos_top (v : V) :
     (allPos (⊤ : SimpleGraph V)).IsSignedSimplicial v := by
   rw [isSignedSimplicial_iff_forall]
   intro u _ _ _ hne; exact (allPos_posAdj _ _ _).mpr ((SimpleGraph.top_adj _ _).mpr hne)
+
 /-- A vertex is signed simplicial in `allPos H` iff it is classically simplicial in `H`. -/
 theorem isSignedSimplicial_allPos_iff {H : SimpleGraph V} {v : V} :
     (allPos H).IsSignedSimplicial v ↔ H.IsSimplicial v := by
   rw [isSignedSimplicial_iff, isPositiveClique_iff, allPos_posGraph,
     neighborSet_def, allPos_toSimpleGraph, SimpleGraph.isSimplicial_iff]
+
 /-- Signed simpliciality is invariant under signed-graph isomorphism. -/
 theorem Iso.isSignedSimplicial_iff {W : Type*} {H : SignedSimpleGraph W} {G : SignedSimpleGraph V}
     (e : H ≃sg G) (v : W) : G.IsSignedSimplicial (e v) ↔ H.IsSignedSimplicial v := by
@@ -191,17 +211,20 @@ index `i` and distinct later indices `j ≠ k` (`i < j`, `i < k`), adjacency of 
 def IsSignedPerfectElimination (G : SignedSimpleGraph V) {n : ℕ} (σ : Fin n ≃ V) : Prop :=
   ∀ ⦃i j k : Fin n⦄, i < j → i < k → j ≠ k →
     G.Adj (σ i) (σ j) → G.Adj (σ i) (σ k) → G.PosAdj (σ j) (σ k)
+
 /-- Definitional expansion of `SimpleGraph.SignedSimpleGraph.IsSignedPerfectElimination`. -/
 theorem isSignedPerfectElimination_def (G : SignedSimpleGraph V) {n : ℕ} (σ : Fin n ≃ V) :
     G.IsSignedPerfectElimination σ =
       ∀ ⦃i j k : Fin n⦄, i < j → i < k → j ≠ k →
         G.Adj (σ i) (σ j) → G.Adj (σ i) (σ k) → G.PosAdj (σ j) (σ k) := rfl
+
 /-- Logical characterization of `SimpleGraph.SignedSimpleGraph.IsSignedPerfectElimination`. -/
 @[grind =] theorem isSignedPerfectElimination_iff {G : SignedSimpleGraph V} {n : ℕ}
     {σ : Fin n ≃ V} :
     G.IsSignedPerfectElimination σ ↔
       ∀ ⦃i j k : Fin n⦄, i < j → i < k → j ≠ k →
         G.Adj (σ i) (σ j) → G.Adj (σ i) (σ k) → G.PosAdj (σ j) (σ k) := Iff.rfl
+
 /-- A bijection `σ : Fin n ≃ V` is a signed perfect elimination ordering of `G` iff every `σ i`
 is signed simplicial in the tail induced signed subgraph `G.induce (σ '' {j : Fin n | i ≤ j})`. -/
 theorem isSignedPerfectElimination_iff_forall_isSignedSimplicial_induce {G : SignedSimpleGraph V}
@@ -219,6 +242,7 @@ theorem isSignedPerfectElimination_iff_forall_isSignedSimplicial_induce {G : Sig
       (fun heq ↦ hne (Subtype.ext (congrArg σ heq))) hu hw
   · exact h i (u := ⟨σ j, ⟨j, hij.le, rfl⟩⟩) (w := ⟨σ k, ⟨k, hik.le, rfl⟩⟩) hadj_j hadj_k
       (fun heq ↦ hjk (σ.injective (Subtype.mk.inj heq)))
+
 /-- Every signed perfect elimination ordering of `G` is a classical perfect elimination ordering
 of the underlying simple graph `G.toSimpleGraph`. -/
 theorem IsSignedPerfectElimination.isPerfectElimination {G : SignedSimpleGraph V} {n : ℕ}
@@ -226,12 +250,14 @@ theorem IsSignedPerfectElimination.isPerfectElimination {G : SignedSimpleGraph V
     G.toSimpleGraph.IsPerfectElimination σ := by
   rw [SimpleGraph.isPerfectElimination_iff]
   exact fun _ _ _ hij hik hjk hj hk ↦ (h hij hik hjk hj hk).adj
+
 /-- A bijection `σ : Fin n ≃ V` is a signed perfect elimination ordering of `allPos H` iff it is
 a classical perfect elimination ordering of `H`. -/
 theorem isSignedPerfectElimination_allPos_iff {H : SimpleGraph V} {n : ℕ} {σ : Fin n ≃ V} :
     (allPos H).IsSignedPerfectElimination σ ↔ H.IsPerfectElimination σ := by
   simp only [isSignedPerfectElimination_iff, SimpleGraph.isPerfectElimination_iff, allPos_adj,
     allPos_posAdj]
+
 /-- Signed perfect elimination orderings transport along signed-graph isomorphisms. -/
 theorem Iso.isSignedPerfectElimination_iff {W : Type*} {H : SignedSimpleGraph W}
     {G : SignedSimpleGraph V}
@@ -245,15 +271,18 @@ possesses a signed simplicial vertex. -/
 @[expose]
 def IsChordalSigned (G : SignedSimpleGraph V) : Prop :=
   ∀ S : Set V, S.Nonempty → ∃ s : S, (G.induce S).IsSignedSimplicial s
+
 /-- Definitional expansion of `SimpleGraph.SignedSimpleGraph.IsChordalSigned`. -/
 theorem isChordalSigned_def (G : SignedSimpleGraph V) :
     G.IsChordalSigned =
       ∀ S : Set V, S.Nonempty → ∃ s : S, (G.induce S).IsSignedSimplicial s := rfl
+
 -- `@[simp]` omitted so `isChordalSigned_bot` and `isChordalSigned_allPos_top` stay in `simpNF`.
 /-- Logical characterization of `SimpleGraph.SignedSimpleGraph.IsChordalSigned`. -/
 @[grind =] theorem isChordalSigned_iff {G : SignedSimpleGraph V} :
     G.IsChordalSigned ↔ ∀ S : Set V, S.Nonempty → ∃ s : S, (G.induce S).IsSignedSimplicial s :=
   Iff.rfl
+
 /-- Every chordal signed graph on a nonempty vertex type has a signed simplicial vertex. -/
 theorem IsChordalSigned.exists_isSignedSimplicial [Nonempty V] {G : SignedSimpleGraph V}
     (hG : G.IsChordalSigned) : ∃ v : V, G.IsSignedSimplicial v := by
@@ -261,12 +290,14 @@ theorem IsChordalSigned.exists_isSignedSimplicial [Nonempty V] {G : SignedSimple
   refine ⟨v, isSignedSimplicial_iff_forall.mpr fun u w hu hw hne ↦ ?_⟩
   exact isSignedSimplicial_iff_forall.mp hv (u := ⟨u, trivial⟩) (w := ⟨w, trivial⟩)
     hu hw (Subtype.coe_ne_coe.mp hne)
+
 /-- The edgeless signed graph `SimpleGraph.SignedSimpleGraph.bot` on any vertex type is chordal
 signed. -/
 @[simp] theorem isChordalSigned_bot : (bot : SignedSimpleGraph V).IsChordalSigned := by
   intro S ⟨s, hs⟩
   refine ⟨⟨s, hs⟩, isSignedSimplicial_iff_forall.mpr fun u _ hu _ _ ↦ ?_⟩
   exact ((bot_adj s u.1) ((induce_adj _ _ _ _).mp hu)).elim
+
 /-- The all-positive complete signed graph `allPos ⊤` on any vertex type is chordal signed. -/
 @[simp] theorem isChordalSigned_allPos_top : (allPos (⊤ : SimpleGraph V)).IsChordalSigned := by
   intro S ⟨s, hs⟩
@@ -291,9 +322,11 @@ theorem Embedding.isChordalSigned {W : Type*} {H : SignedSimpleGraph W} {G : Sig
   obtain ⟨v, hv⟩ := hG (Set.range fS) ⟨fS ⟨s₀, hs₀⟩, ⟨s₀, hs₀⟩, rfl⟩
   refine ⟨iso.symm v, (iso.isSignedSimplicial_iff (iso.symm v)).mp ?_⟩
   rwa [Iso.apply_symm_apply]
+
 /-- Every induced signed subgraph `G.induce S` of a chordal signed graph `G` is chordal signed. -/
 theorem IsChordalSigned.induce {G : SignedSimpleGraph V} (hG : G.IsChordalSigned) (S : Set V) :
     (G.induce S).IsChordalSigned := (Embedding.induce G S).isChordalSigned hG
+
 /-- Signed chordality is invariant under signed-graph isomorphism. -/
 theorem Iso.isChordalSigned_iff {W : Type*} {H : SignedSimpleGraph W} {G : SignedSimpleGraph V}
     (e : H ≃sg G) : H.IsChordalSigned ↔ G.IsChordalSigned :=
@@ -302,11 +335,13 @@ theorem Iso.isChordalSigned_iff {W : Type*} {H : SignedSimpleGraph W} {G : Signe
 /-- Positive cliques are preserved under sign strengthening. -/
 theorem SignLE.isPositiveClique {G G' : SignedSimpleGraph V} (h : G.SignLE G') {C : Set V}
     (hC : G.IsPositiveClique C) : G'.IsPositiveClique C := hC.mono h.2
+
 /-- Sign strengthening preserves signed simpliciality of vertices. -/
 theorem SignLE.isSignedSimplicial {G G' : SignedSimpleGraph V} (h : G.SignLE G') {v : V}
     (hv : G.IsSignedSimplicial v) : G'.IsSignedSimplicial v := by
   rw [isSignedSimplicial_iff, neighborSet_def, ← h.1, ← neighborSet_def]
   exact h.isPositiveClique hv
+
 /-- Sign strengthening preserves signed perfect elimination orderings. -/
 theorem SignLE.isSignedPerfectElimination {G G' : SignedSimpleGraph V} (h : G.SignLE G') {n : ℕ}
     {σ : Fin n ≃ V} (hσ : G.IsSignedPerfectElimination σ) :
@@ -315,6 +350,7 @@ theorem SignLE.isSignedPerfectElimination {G G' : SignedSimpleGraph V} (h : G.Si
   have hadj_j' : G.Adj (σ i) (σ j) := by rw [adj_def, h.1]; exact hadj_j
   have hadj_k' : G.Adj (σ i) (σ k) := by rw [adj_def, h.1]; exact hadj_k
   exact h.2 (hσ hij hik hjk hadj_j' hadj_k')
+
 /-- Sign strengthening preserves signed chordality. -/
 theorem SignLE.isChordalSigned {G G' : SignedSimpleGraph V} (h : G.SignLE G')
     (hG : G.IsChordalSigned) :
@@ -537,24 +573,30 @@ def ofDigraph (r : V → V → Prop) (hr : Std.Irrefl r) : SignedSimpleGraph V w
       symm := ⟨fun _ _ h ↦ h.symm⟩
       loopless := ⟨fun v h ↦ hr.irrefl v h.1⟩ }
   posGraph_le := fun _ _ h ↦ .inl h.1
+
 /-- The underlying simple graph of `ofDigraph r hr` is `SimpleGraph.fromRel r`. -/
 theorem ofDigraph_toSimpleGraph (r : V → V → Prop) (hr : Std.Irrefl r) :
     (ofDigraph r hr).toSimpleGraph = SimpleGraph.fromRel r := by
   ext u v; rw [SimpleGraph.fromRel_adj]
   exact ⟨fun h ↦ ⟨fun heq ↦ h.elim (heq ▸ hr.irrefl v) (heq ▸ hr.irrefl v), h⟩, And.right⟩
+
 /-- Adjacency in `ofDigraph r hr` holds iff `r u v ∨ r v u`. -/
 @[simp, grind =] theorem ofDigraph_adj (r : V → V → Prop) (hr : Std.Irrefl r) (u v : V) :
     (ofDigraph r hr).Adj u v ↔ r u v ∨ r v u := Iff.rfl
+
 /-- Positive adjacency in `ofDigraph r hr` holds iff `r u v ∧ r v u`. -/
 @[simp, grind =] theorem ofDigraph_posAdj (r : V → V → Prop) (hr : Std.Irrefl r) (u v : V) :
     (ofDigraph r hr).PosAdj u v ↔ r u v ∧ r v u := Iff.rfl
+
 /-- Negative adjacency in `ofDigraph r hr` holds iff `r` has a one-way arc between `u` and `v`. -/
 @[simp, grind =] theorem ofDigraph_negAdj (r : V → V → Prop) (hr : Std.Irrefl r) (u v : V) :
     (ofDigraph r hr).NegAdj u v ↔ (r u v ∧ ¬ r v u) ∨ (r v u ∧ ¬ r u v) := by
   rw [negAdj_iff, ofDigraph_adj, ofDigraph_posAdj]; tauto
+
 /-- The open neighborhood of `v` in `ofDigraph r hr` is `{u | r v u ∨ r u v}`. -/
 @[simp] theorem ofDigraph_neighborSet (r : V → V → Prop) (hr : Std.Irrefl r) (v : V) :
     (ofDigraph r hr).neighborSet v = {u | r v u ∨ r u v} := rfl
+
 /-- Inducing `ofDigraph r hr` on `S` commutes with restricting `r` to `S`. -/
 @[simp] theorem ofDigraph_induce (r : V → V → Prop) (hr : Std.Irrefl r) (S : Set V) :
     (ofDigraph r hr).induce S = ofDigraph (fun u w : S ↦ r u.1 w.1) ⟨fun u ↦ hr.irrefl u.1⟩ :=
@@ -566,10 +608,12 @@ satisfy `r u w ∧ r w u`. -/
 @[expose]
 def IsStrictSimplicialVertex (r : V → V → Prop) (v : V) : Prop :=
   ∀ ⦃u w : V⦄, (r v u ∨ r u v) → (r v w ∨ r w v) → u ≠ w → r u w ∧ r w u
+
 /-- Definitional expansion of `SimpleGraph.SignedSimpleGraph.IsStrictSimplicialVertex`. -/
 theorem isStrictSimplicialVertex_def (r : V → V → Prop) (v : V) :
     IsStrictSimplicialVertex r v =
       ∀ ⦃u w : V⦄, (r v u ∨ r u v) → (r v w ∨ r w v) → u ≠ w → r u w ∧ r w u := rfl
+
 /-- Logical characterization of `SimpleGraph.SignedSimpleGraph.IsStrictSimplicialVertex`. -/
 @[grind =] theorem isStrictSimplicialVertex_iff {r : V → V → Prop} {v : V} :
     IsStrictSimplicialVertex r v ↔
@@ -580,11 +624,13 @@ Hernández-Cruz) if every nonempty induced subdigraph possesses a strict simplic
 @[expose]
 def IsStrictChordalDigraph (r : V → V → Prop) : Prop :=
   ∀ S : Set V, S.Nonempty → ∃ s : S, IsStrictSimplicialVertex (fun u w : S ↦ r u.1 w.1) s
+
 /-- Definitional expansion of `SimpleGraph.SignedSimpleGraph.IsStrictChordalDigraph`. -/
 theorem isStrictChordalDigraph_def (r : V → V → Prop) :
     IsStrictChordalDigraph r =
       ∀ S : Set V, S.Nonempty → ∃ s : S, IsStrictSimplicialVertex (fun u w : S ↦ r u.1 w.1) s :=
   rfl
+
 /-- Logical characterization of `SimpleGraph.SignedSimpleGraph.IsStrictChordalDigraph`. -/
 @[grind =] theorem isStrictChordalDigraph_iff {r : V → V → Prop} :
     IsStrictChordalDigraph r ↔
@@ -595,6 +641,7 @@ theorem isStrictChordalDigraph_def (r : V → V → Prop) :
 @[simp] theorem isSignedSimplicial_ofDigraph_iff (r : V → V → Prop) (hr : Std.Irrefl r) (v : V) :
     (ofDigraph r hr).IsSignedSimplicial v ↔ IsStrictSimplicialVertex r v := by
   rw [isSignedSimplicial_iff_forall, isStrictSimplicialVertex_iff]; rfl
+
 /-- `ofDigraph r hr` is chordal signed iff `r` is a strict chordal digraph. -/
 @[simp] theorem isChordalSigned_ofDigraph_iff (r : V → V → Prop) (hr : Std.Irrefl r) :
     (ofDigraph r hr).IsChordalSigned ↔ IsStrictChordalDigraph r := by

@@ -74,7 +74,9 @@ variable {G : Type*} [Group G]
 
 /-- Right-invariant transition matrix $P(s, t) = \nu(t s^{-1})$ of a random walk on $G$. -/
 def groupWalkMatrix (ν : G → ℝ) : Matrix G G ℝ := fun s t ↦ ν (t * s⁻¹)
+
 lemma groupWalkMatrix_def (ν : G → ℝ) : groupWalkMatrix ν = fun s t ↦ ν (t * s⁻¹) := rfl
+
 @[simp, grind =] lemma groupWalkMatrix_apply (ν : G → ℝ) (s t : G) :
     groupWalkMatrix ν s t = ν (t * s⁻¹) := rfl
 
@@ -238,10 +240,13 @@ variable {X : Type*} [Fintype X]
 /-- The support $\{s \in X : \nu(s) > 0\}$ of a real-valued function on a finite type. -/
 noncomputable def walkSupport (ν : X → ℝ) : Finset X := by
   classical exact Finset.univ.filter (fun s ↦ 0 < ν s)
+
 lemma walkSupport_def (ν : X → ℝ) [DecidablePred fun s ↦ 0 < ν s] :
     walkSupport ν = Finset.univ.filter (fun s ↦ 0 < ν s) := by ext s; simp [walkSupport]
+
 @[simp, grind =] lemma mem_walkSupport_iff (ν : X → ℝ) (s : X) : s ∈ walkSupport ν ↔ 0 < ν s := by
   classical simp [walkSupport]
+
 lemma walkSupport_nonempty {ν : X → ℝ} (hν : IsProbDist ν) : (walkSupport ν).Nonempty := by
   obtain ⟨s, hs⟩ := hν.exists_pos; exact ⟨s, (mem_walkSupport_iff ν s).mpr hs⟩
 end WalkSupportDefs
@@ -255,9 +260,12 @@ def cayleyPow (S : Finset G) : ℕ → Finset G
   | k + 1 => Finset.image₂ (· * ·) S (cayleyPow S k)
 
 @[simp, grind =] lemma cayleyPow_zero (S : Finset G) : cayleyPow S 0 = {1} := rfl
+
 lemma cayleyPow_succ (S : Finset G) (k : ℕ) :
     cayleyPow S (k + 1) = Finset.image₂ (· * ·) S (cayleyPow S k) := rfl
+
 @[simp] lemma cayleyPow_one (S : Finset G) : cayleyPow S 1 = S := by ext x; simp [cayleyPow]
+
 lemma mem_cayleyPow_succ_iff (S : Finset G) (k : ℕ) (x : G) :
     x ∈ cayleyPow S (k + 1) ↔ ∃ s ∈ S, ∃ y ∈ cayleyPow S k, s * y = x := by
   simp [cayleyPow, Finset.mem_image₂]
@@ -317,14 +325,18 @@ lemma cayleyPow_subset_closure (S : Finset G) (k : ℕ) :
 
 /-- The Cayley volume growth function $V(k) = |S^k|$. -/
 def cayleyGrowth (S : Finset G) (k : ℕ) : ℕ := (cayleyPow S k).card
+
 lemma cayleyGrowth_def (S : Finset G) (k : ℕ) : cayleyGrowth S k = (cayleyPow S k).card := rfl
+
 lemma cayleyGrowth_mono {S : Finset G} (h1 : (1 : G) ∈ S) {m n : ℕ} (hmn : m ≤ n) :
     cayleyGrowth S m ≤ cayleyGrowth S n := Finset.card_le_card (cayleyPow_mono h1 hmn)
 
 /-- The word length $|x|_S = \inf\{k \in \mathbb{N} : x \in S^k\}$. -/
 noncomputable def cayleyLen (S : Finset G) (x : G) : ℕ := sInf {k : ℕ | x ∈ cayleyPow S k}
+
 lemma cayleyLen_def (S : Finset G) (x : G) :
     cayleyLen S x = sInf {k : ℕ | x ∈ cayleyPow S k} := rfl
+
 lemma cayleyLen_le_of_mem_cayleyPow {S : Finset G} {k : ℕ} {x : G} (hx : x ∈ cayleyPow S k) :
     cayleyLen S x ≤ k := Nat.sInf_le hx
 
@@ -390,6 +402,7 @@ theorem groupConvPow_pos_iff_mem_cayleyPow {ν : G → ℝ} (hν : IsProbDist ν
 
 /-- The Cayley diameter $\Delta(S) = \inf\{k \in \mathbb{N} : S^k = G\}$. -/
 noncomputable def cayleyDiameter (S : Finset G) : ℕ := sInf {k : ℕ | cayleyPow S k = Finset.univ}
+
 lemma cayleyDiameter_def (S : Finset G) :
     cayleyDiameter S = sInf {k : ℕ | cayleyPow S k = Finset.univ} := rfl
 
@@ -416,8 +429,10 @@ lemma cayleyLen_le_cayleyDiameter {S : Finset G} (h1 : (1 : G) ∈ S)
 $n_0 > 0$ such that $\nu^{\star n_0}(s) > 0$ for all $s \in G$. -/
 def IsErgodicWalk (ν : G → ℝ) : Prop :=
   ∃ n₀ : ℕ, 0 < n₀ ∧ ∀ s : G, 0 < TauCeti.groupConvPow ν n₀ s
+
 lemma isErgodicWalk_def (ν : G → ℝ) :
     IsErgodicWalk ν = (∃ n₀ : ℕ, 0 < n₀ ∧ ∀ s : G, 0 < TauCeti.groupConvPow ν n₀ s) := rfl
+
 @[simp, grind =] lemma isErgodicWalk_iff (ν : G → ℝ) :
     IsErgodicWalk ν ↔ ∃ n₀ : ℕ, 0 < n₀ ∧ ∀ s : G, 0 < TauCeti.groupConvPow ν n₀ s := Iff.rfl
 
@@ -564,11 +579,14 @@ variable {X : Type*} [Fintype X]
 /-- Separation distance $s(\mu) = \max_{x \in X} \bigl(1 - |X|\,\mu(x)\bigr)$ to uniform. -/
 noncomputable def sepDist [Nonempty X] (μ : X → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun s ↦ 1 - (Fintype.card X : ℝ) * μ s)
+
 lemma sepDist_def [Nonempty X] (μ : X → ℝ) :
     sepDist μ = Finset.univ.sup' Finset.univ_nonempty (fun s ↦ 1 - (Fintype.card X : ℝ) * μ s) :=
   rfl
+
 lemma le_sepDist [Nonempty X] (μ : X → ℝ) (s : X) : 1 - (Fintype.card X : ℝ) * μ s ≤ sepDist μ :=
   Finset.le_sup' (f := fun x ↦ 1 - (Fintype.card X : ℝ) * μ x) (Finset.mem_univ s)
+
 lemma sepDist_le_iff [Nonempty X] {μ : X → ℝ} {c : ℝ} :
     sepDist μ ≤ c ↔ ∀ s : X, 1 - (Fintype.card X : ℝ) * μ s ≤ c := by
   rw [sepDist_def, Finset.sup'_le_iff]; simp

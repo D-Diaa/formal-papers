@@ -174,18 +174,24 @@ noncomputable instance : Inhabited TimeIsoLip := ⟨1⟩
 
 /-- Pointwise evaluation of `(1 : TimeIsoLip)`. -/
 @[simp, grind =] lemma one_apply (t : unitInterval) : (1 : TimeIsoLip) t = t := rfl
+
 /-- Pointwise evaluation of `ξ * η`. -/
 @[simp, grind =] lemma mul_apply (ξ η : TimeIsoLip) (t : unitInterval) : (ξ * η) t = ξ (η t) := rfl
+
 /-- Underlying `OrderIso` of `(1 : TimeIsoLip)`. -/
 @[simp] lemma toOrderIso_one : (1 : TimeIsoLip).toOrderIso = OrderIso.refl unitInterval := rfl
+
 /-- Underlying `OrderIso` of `ξ * η`. -/
 @[simp] lemma toOrderIso_mul (ξ η : TimeIsoLip) :
     (ξ * η).toOrderIso = η.toOrderIso.trans ξ.toOrderIso := rfl
+
 /-- Underlying `OrderIso` of `ξ⁻¹`. -/
 @[simp] lemma toOrderIso_inv (ξ : TimeIsoLip) : ξ⁻¹.toOrderIso = ξ.toOrderIso.symm := rfl
+
 /-- Cancellation `ξ⁻¹ (ξ t) = t`. -/
 @[simp] lemma inv_apply_apply (ξ : TimeIsoLip) (t : unitInterval) : ξ⁻¹ (ξ t) = t :=
   ξ.toOrderIso.symm_apply_apply t
+
 /-- Cancellation `ξ (ξ⁻¹ t) = t`. -/
 @[simp] lemma apply_inv_apply (ξ : TimeIsoLip) (t : unitInterval) : ξ (ξ⁻¹ t) = t :=
   ξ.toOrderIso.apply_symm_apply t
@@ -566,17 +572,22 @@ instance : FunLike (FuzzyBillingsleySpace X) X unitInterval where
 
 /-- Extracting `toNormal` from `ofNormal u` returns `u`. -/
 @[simp] lemma toNormal_ofNormal (u : NormalFuzzySet X) : (ofNormal u).toNormal = u := rfl
+
 /-- Wrapping `u.toNormal` in `ofNormal` returns `u`. -/
 @[simp, grind =] lemma ofNormal_toNormal (u : FuzzyBillingsleySpace X) :
     ofNormal u.toNormal = u := rfl
+
 /-- Coercion of `ofNormal u` to `X → unitInterval` equals `⇑u`. -/
 lemma coe_ofNormal (u : NormalFuzzySet X) : ⇑(ofNormal u) = u := rfl
+
 /-- Pointwise evaluation of `ofNormal u` equals `u x`. -/
 @[simp, grind =] lemma ofNormal_apply (u : NormalFuzzySet X) (x : X) : ofNormal u x = u x := rfl
+
 /-- `FuzzyBillingsleySpace.ofNormal` is injective. -/
 lemma ofNormal_injective :
     Function.Injective (ofNormal : NormalFuzzySet X → FuzzyBillingsleySpace X) :=
   fun _ _ h ↦ congrArg toNormal h
+
 /-- `FuzzyBillingsleySpace.toNormal` is injective. -/
 lemma toNormal_injective :
     Function.Injective (toNormal : FuzzyBillingsleySpace X → NormalFuzzySet X) :=
@@ -592,6 +603,7 @@ lemma toNormal_injective :
 /-- Forward evaluation of `equivFuzzySkorokhodSpace`. -/
 @[simp, grind =] lemma equivFuzzySkorokhodSpace_apply (u : FuzzyBillingsleySpace X) :
     equivFuzzySkorokhodSpace u = FuzzySkorokhodSpace.ofNormal u.toNormal := rfl
+
 /-- Inverse evaluation of `equivFuzzySkorokhodSpace`. -/
 @[simp, grind =] lemma equivFuzzySkorokhodSpace_symm_apply (u : FuzzySkorokhodSpace X) :
     equivFuzzySkorokhodSpace.symm u = ofNormal u.toNormal := rfl
@@ -604,6 +616,7 @@ abbrev equivNormalFuzzySet : FuzzyBillingsleySpace X ≃ NormalFuzzySet X :=
 /-- Forward evaluation of `equivNormalFuzzySet`. -/
 lemma equivNormalFuzzySet_apply (u : FuzzyBillingsleySpace X) :
     equivNormalFuzzySet u = u.toNormal := rfl
+
 /-- Inverse evaluation of `equivNormalFuzzySet`. -/
 lemma equivNormalFuzzySet_symm_apply (u : NormalFuzzySet X) :
     equivNormalFuzzySet.symm u = ofNormal u := rfl

@@ -5,12 +5,18 @@ public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.CoordMartingale
 public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.NearMartingale
 
 /-!
-# Near-Stationary Martingale-Problem Limit Solution
+# Near-Stationary Quadratic Martingale Proximity
 
-Proves $L^1$ proximity between `sheQuadMartingale` and the rescaled discrete compensated quadratic
-martingale `rescaledHeatMartBox ^ 2 - rescaledCovIntegralBox`, establishes `[s, s_N]`
-grid-ceiling adaptedness and martingale-increment error vanishing, and concludes
-`isWholeLineSheMartingaleSolution_of_tendsto_patchedNearTimeInterp`.
+Proves $L^1$ proximity between `sheQuadMartingale` on `patchedNearTimeInterpUpgraded` and the
+rescaled discrete compensated quadratic martingale
+`rescaledHeatMartBox ^ 2 - rescaledCovIntegralBox`.
+
+## Main results
+
+* `tendsto_sheQuadMartingale_sub_rescaledQuadBox_L1`: convergence to $0$ in $L^1(P_N)$ of the
+  difference between `sheQuadMartingale` and the rescaled discrete compensated quadratic
+  martingale.
+* `rescaledHeatMartBox_zero_scale`: `rescaledHeatMartBox` vanishes at lattice scale $N = 0$.
 -/
 
 @[expose] public section

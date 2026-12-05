@@ -54,7 +54,9 @@ namespace SymmetricInverseCat
 section TensorPresentation
 
 private abbrev FreeTensorI := FreeStrictTensorCat symmInvTensorSrc symmInvTensorTgt
+
 private noncomputable abbrev ι (n : ℕ) : FreeTensorI := NatCat.idMor n
+
 private noncomputable abbrev tns (a b : FreeTensorI) : FreeTensorI := StrictNatTensorCat.tensor a b
 
 private theorem mkCompEq {C : Type*} [NatCat C] {a b : C}

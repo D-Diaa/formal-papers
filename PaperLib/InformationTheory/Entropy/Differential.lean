@@ -35,30 +35,39 @@ namespace InformationTheory
 /-- The *differential entropy* `h_m(μ) = -Ent_m(μ) ∈ [-∞, +∞]` of `μ` relative to `m`. -/
 noncomputable def relDiffEntropy {X : Type*} [MeasurableSpace X] (m μ : Measure X) : EReal :=
   -TauCeti.boltzmannEntropy m μ
+
 /-- Definitional unfolding of `relDiffEntropy` as `-TauCeti.boltzmannEntropy`. -/
 theorem relDiffEntropy_def {X : Type*} [MeasurableSpace X] (m μ : Measure X) : relDiffEntropy m μ =
     -TauCeti.boltzmannEntropy m μ := rfl
+
 /-- Differential entropy of the zero measure relative to `m` vanishes. -/
 @[simp, grind =] theorem relDiffEntropy_zero_measure {X : Type*} [MeasurableSpace X] (m : Measure X)
     : relDiffEntropy m 0 = 0 := by simp [relDiffEntropy_def]
+
 /-- Differential entropy of a `σ`-finite reference measure `m` relative to itself vanishes. -/
 @[simp, grind =] theorem relDiffEntropy_self {X : Type*} [MeasurableSpace X] (m : Measure X)
     [SigmaFinite m] : relDiffEntropy m m = 0 := by simp [relDiffEntropy_def]
+
 /-- The *Lebesgue differential entropy* `h(μ) = h_volume(μ) ∈ [-∞, +∞]` on `ℝ`. -/
 noncomputable def diffEntropy (μ : Measure ℝ) : EReal := relDiffEntropy volume μ
+
 /-- Definitional unfolding of `diffEntropy` as `relDiffEntropy volume μ`. -/
 theorem diffEntropy_def (μ : Measure ℝ) : diffEntropy μ = relDiffEntropy volume μ := rfl
+
 /-- Lebesgue differential entropy of the zero measure vanishes. -/
 @[simp, grind =] theorem diffEntropy_zero : diffEntropy 0 = 0 := by simp [diffEntropy_def]
+
 /-- Every Dirac point mass on `ℝ` has Lebesgue differential entropy `⊥`. -/
 @[simp, grind =] theorem diffEntropy_dirac (x : ℝ) : diffEntropy (Measure.dirac x) = ⊥ := by
   simp [diffEntropy_def, relDiffEntropy_def, TauCeti.boltzmannEntropy_of_not_absolutelyContinuous
     fun h ↦ one_ne_zero ((by simp : Measure.dirac x {x} = 1).symm.trans (h (measure_singleton x)))]
+
 /-- If `μ ≪ m` and `ρ log ρ` is integrable against `m`, `relDiffEntropy m μ = -∫ ρ log ρ dm`. -/
 theorem relDiffEntropy_of_integrable {X : Type*} [MeasurableSpace X] {m μ : Measure X} (h : μ ≪ m)
     (hi : Integrable (fun x ↦ (μ.rnDeriv m x).toReal * Real.log (μ.rnDeriv m x).toReal) m) :
     relDiffEntropy m μ = ((-∫ x, (μ.rnDeriv m x).toReal * Real.log (μ.rnDeriv m x).toReal ∂m : ℝ) :
     EReal) := by rw [relDiffEntropy_def, TauCeti.boltzmannEntropy_of_integrable h hi, EReal.coe_neg]
+
 /-- Under `μ ≪ m` for `σ`-finite `m, μ` and integrable `ρ log ρ`, `h_m(μ) = -∫ llr μ m dμ`. -/
 theorem relDiffEntropy_eq_neg_integral_llr {X : Type*} [MeasurableSpace X] {m μ : Measure X}
     [SigmaFinite m] [SigmaFinite μ] (h : μ ≪ m) (hi : Integrable (fun x ↦ (μ.rnDeriv m x).toReal *
@@ -66,10 +75,12 @@ theorem relDiffEntropy_eq_neg_integral_llr {X : Type*} [MeasurableSpace X] {m μ
     relDiffEntropy m μ = ((-∫ x, llr μ m x ∂μ : ℝ) : EReal) := by
   rw [relDiffEntropy_of_integrable h hi, show ∫ x, (μ.rnDeriv m x).toReal *
     Real.log (μ.rnDeriv m x).toReal ∂m = ∫ x, llr μ m x ∂μ from integral_rnDeriv_smul h]
+
 /-- If `μ` is not absolutely continuous with respect to `m`, then `relDiffEntropy m μ = ⊥`. -/
 theorem relDiffEntropy_of_not_absolutelyContinuous {X : Type*} [MeasurableSpace X] {m μ : Measure X}
     [μ.HaveLebesgueDecomposition m] (h : ¬ μ ≪ m) : relDiffEntropy m μ = ⊥ := by
   rw [relDiffEntropy_def, TauCeti.boltzmannEntropy_of_not_absolutelyContinuous h]; simp
+
 /-- **Finite-reference relative-entropy bridge**: `h_m(μ) = log m(X) - D(μ ‖ m(X)⁻¹ • m)`. -/
 theorem relDiffEntropy_eq_log_measureReal_univ_sub_klDiv {X : Type*} [MeasurableSpace X] (m μ :
     Measure X) [IsFiniteMeasure m] [NeZero m] [IsProbabilityMeasure μ] : relDiffEntropy m μ =
@@ -81,12 +92,14 @@ theorem relDiffEntropy_eq_log_measureReal_univ_sub_klDiv {X : Type*} [Measurable
   rw [show (1 : EReal) = ((1 : ℝ) : EReal) from rfl, EReal.add_sub_cancel_right] at htilt
   have hneg := congrArg Neg.neg (EReal.sub_coe_eq_iff_eq_add_coe.mpr htilt)
   rwa [EReal.neg_sub_coe, ← relDiffEntropy_def, eq_comm] at hneg
+
 /-- **Finite-reference differential entropy upper bound**: `h_m(μ) ≤ log (m.real univ)`. -/
 theorem relDiffEntropy_le_log_measureReal_univ {X : Type*} [MeasurableSpace X] (m μ : Measure X)
     [IsFiniteMeasure m] [NeZero m] [IsProbabilityMeasure μ] :
     relDiffEntropy m μ ≤ Real.log (m.real Set.univ) :=
   relDiffEntropy_eq_log_measureReal_univ_sub_klDiv m μ ▸ EReal.sub_le_of_le_add
     (le_add_of_nonneg_right (EReal.coe_ennreal_nonneg _))
+
 /-- **Equality in the finite-reference upper bound**: `h_m(μ) = log m(X) ↔ μ = m(X)⁻¹ • m`. -/
 theorem relDiffEntropy_eq_log_measureReal_univ_iff {X : Type*} [MeasurableSpace X] (m μ : Measure X)
     [IsFiniteMeasure m] [NeZero m] [IsProbabilityMeasure μ] : relDiffEntropy m μ = Real.log (m.real
@@ -100,6 +113,7 @@ theorem relDiffEntropy_eq_log_measureReal_univ_iff {X : Type*} [MeasurableSpace 
   · rw [hD, EReal.coe_ennreal_top, EReal.sub_top] at h; exact absurd h (EReal.bot_lt_coe L).ne
   · rw [← EReal.coe_ennreal_toReal hD, ← EReal.coe_sub, EReal.coe_eq_coe_iff] at h
     rw [← ENNReal.ofReal_toReal hD, show D.toReal = 0 by linarith, ENNReal.ofReal_zero]
+
 private lemma boltzmannEntropy_prod_aux {X₁ X₂ : Type*} [MeasurableSpace X₁] [MeasurableSpace X₂]
     {m₁ μ₁ : Measure X₁} {m₂ μ₂ : Measure X₂} [SigmaFinite m₁] [SigmaFinite m₂]
     [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂] (h₁ : μ₁ ≪ m₁) (h₂ : μ₂ ≪ m₂) (hi₁ :
@@ -141,6 +155,7 @@ private lemma boltzmannEntropy_prod_aux {X₁ X₂ : Type*} [MeasurableSpace X�
     * Real.log (μ₂.rnDeriv m₂ y).toReal), Measure.integral_toReal_rnDeriv h₂,
     Measure.integral_toReal_rnDeriv h₁, probReal_univ, probReal_univ, mul_one, one_mul,
     EReal.coe_add]
+
 /-- Integrability of the product Boltzmann integrand for `μ₁.prod μ₂` relative to `m₁.prod m₂`. -/
 theorem integrable_rnDeriv_mul_log_prod {X₁ X₂ : Type*} [MeasurableSpace X₁] [MeasurableSpace X₂]
     {m₁ μ₁ : Measure X₁} {m₂ μ₂ : Measure X₂} [SigmaFinite m₁] [SigmaFinite m₂]
@@ -149,6 +164,7 @@ theorem integrable_rnDeriv_mul_log_prod {X₁ X₂ : Type*} [MeasurableSpace X�
     Integrable (fun x ↦ (μ₂.rnDeriv m₂ x).toReal * Real.log (μ₂.rnDeriv m₂ x).toReal) m₂) :
     Integrable (fun p : X₁ × X₂ ↦ ((μ₁.prod μ₂).rnDeriv (m₁.prod m₂) p).toReal * Real.log ((μ₁.prod
     μ₂).rnDeriv (m₁.prod m₂) p).toReal) (m₁.prod m₂) := (boltzmannEntropy_prod_aux h₁ h₂ hi₁ hi₂).1
+
 /-- **Independent product additivity**: `h_{m₁ ⊗ m₂}(μ₁ ⊗ μ₂) = h_{m₁}(μ₁) + h_{m₂}(μ₂)`. -/
 theorem relDiffEntropy_prod {X₁ X₂ : Type*} [MeasurableSpace X₁] [MeasurableSpace X₂] {m₁ μ₁ :
     Measure X₁} {m₂ μ₂ : Measure X₂} [SigmaFinite m₁] [SigmaFinite m₂] [IsProbabilityMeasure μ₁]
@@ -160,6 +176,7 @@ theorem relDiffEntropy_prod {X₁ X₂ : Type*} [MeasurableSpace X₁] [Measurab
     hi₁ hi₂).2, TauCeti.boltzmannEntropy_of_integrable h₁ hi₁,
     TauCeti.boltzmannEntropy_of_integrable h₂ hi₂, ← EReal.coe_add, ← EReal.coe_neg, ←
     EReal.coe_neg, ← EReal.coe_neg, ← EReal.coe_add, neg_add_rev, add_comm]
+
 private lemma boltzmannEntropy_map_measurableEmbedding {X Y : Type*} [MeasurableSpace X]
     [MeasurableSpace Y] {m μ : Measure X} [SigmaFinite m] [SigmaFinite μ] {f : X → Y} (hf :
     MeasurableEmbedding f) : TauCeti.boltzmannEntropy (m.map f) (μ.map f) = TauCeti.boltzmannEntropy
@@ -174,6 +191,7 @@ private lemma boltzmannEntropy_map_measurableEmbedding {X Y : Type*} [Measurable
       rwa [hf.map_apply, hf.injective.preimage_image] at hμs
     rw [TauCeti.boltzmannEntropy_of_not_absolutelyContinuous hac',
       TauCeti.boltzmannEntropy_of_not_absolutelyContinuous hac]
+
 private lemma boltzmannEntropy_smul_ref {X : Type*} [MeasurableSpace X] {m μ : Measure X}
     [SigmaFinite m] [IsProbabilityMeasure μ] {c : ℝ≥0} (hc : c ≠ 0) : TauCeti.boltzmannEntropy (c •
     m) μ = TauCeti.boltzmannEntropy m μ - Real.log c := by
@@ -190,6 +208,7 @@ private lemma boltzmannEntropy_smul_ref {X : Type*} [MeasurableSpace X] {m μ : 
   · have hac' : ¬ μ ≪ c • m := fun h ↦ hac fun s hs ↦ h (by simp [hs])
     rw [TauCeti.boltzmannEntropy_of_not_absolutelyContinuous hac',
       TauCeti.boltzmannEntropy_of_not_absolutelyContinuous hac, EReal.top_sub_coe]
+
 /-- **Unconditional affine scaling of Lebesgue differential entropy on `ℝ`**: for `a ≠ 0`,
 `diffEntropy (μ.map fun x ↦ a * x + b) = diffEntropy μ + Real.log |a|`. -/
 theorem diffEntropy_map_affine {μ : Measure ℝ} [IsProbabilityMeasure μ] {a : ℝ} (ha : a ≠ 0) (b : ℝ)
@@ -211,24 +230,29 @@ theorem diffEntropy_map_affine {μ : Measure ℝ} [IsProbabilityMeasure μ] {a :
       (abs_nonneg a)]
   rw [diffEntropy_def, diffEntropy_def, relDiffEntropy_def, relDiffEntropy_def, hboltz,
     EReal.neg_sub_coe, sub_eq_add_neg, add_comm]
+
 /-- Translation invariance: `diffEntropy (μ.map fun x ↦ x + b) = diffEntropy μ`. -/
 @[simp] theorem diffEntropy_map_add_const {μ : Measure ℝ} [IsProbabilityMeasure μ] (b : ℝ) :
     diffEntropy (μ.map fun x ↦ x + b) = diffEntropy μ := by
   rw [show (fun x : ℝ ↦ x + b) = fun x : ℝ ↦ 1 * x + b from funext fun _ ↦ by simp,
     diffEntropy_map_affine one_ne_zero b]; simp
+
 /-- Nonzero linear scaling: `diffEntropy (μ.map fun x ↦ a * x) = diffEntropy μ + Real.log |a|`. -/
 theorem diffEntropy_map_const_mul {μ : Measure ℝ} [IsProbabilityMeasure μ] {a : ℝ} (ha : a ≠ 0) :
     diffEntropy (μ.map fun x ↦ a * x) = diffEntropy μ + (Real.log |a| : EReal) := by
   rw [show (fun x : ℝ ↦ a * x) = fun x : ℝ ↦ a * x + 0 from funext fun _ ↦ by simp,
     diffEntropy_map_affine ha 0]
+
 /-- Reflection invariance: `diffEntropy (μ.map fun x ↦ -x) = diffEntropy μ`. -/
 @[simp, grind =] theorem diffEntropy_map_neg {μ : Measure ℝ} [IsProbabilityMeasure μ] : diffEntropy
     (μ.map fun x ↦ -x) = diffEntropy μ := by
   rw [show (fun x : ℝ ↦ -x) = fun x : ℝ ↦ (-1 : ℝ) * x + 0 from funext fun _ ↦ by ring,
     diffEntropy_map_affine (by norm_num : (-1 : ℝ) ≠ 0) 0]; simp
+
 /-- Degenerate zero-variance Gaussian law `gaussianReal m 0 = δ_m` has differential entropy `⊥`. -/
 @[grind =] theorem diffEntropy_gaussianReal_zero (m : ℝ) :
     diffEntropy (gaussianReal m 0) = ⊥ := by rw [gaussianReal_zero_var, diffEntropy_dirac]
+
 private lemma tilted_volume_eq_gaussianReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) : Integrable (fun x : ℝ ↦
     Real.exp (-(x - m) ^ 2 / (2 * (v : ℝ)))) volume ∧ (∫ x : ℝ, Real.exp (-(x - m) ^ 2 / (2 * (v :
     ℝ))) = Real.sqrt (2 * Real.pi * v)) ∧ (volume : Measure ℝ).tilted (fun x ↦ -(x - m) ^ 2 / (2 *
@@ -247,6 +271,7 @@ private lemma tilted_volume_eq_gaussianReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 
   refine ⟨hexp_eq ▸ hint_pdf.const_mul _, hZ, ?_⟩
   rw [Measure.tilted, hZ, gaussianReal_of_var_ne_zero m hv]; exact withDensity_congr_ae
     (ae_of_all _ fun x ↦ by dsimp only; rw [gaussianPDF, hpdf x, div_eq_inv_mul])
+
 /-- **Tilted Gaussian Boltzmann–KL bridge** for `MemLp id 2 P` and `v ≠ 0`. -/
 theorem klDiv_gaussianReal_eq_neg_diffEntropy_add {P : Measure ℝ} [IsProbabilityMeasure P] (h2 :
     MemLp id 2 P) (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) : (klDiv P (gaussianReal m v) : EReal) =
@@ -263,6 +288,7 @@ theorem klDiv_gaussianReal_eq_neg_diffEntropy_add {P : Measure ℝ} [IsProbabili
     show (1 : EReal) = ((1 : ℝ) : EReal) from rfl, EReal.add_sub_cancel_right, sub_eq_add_neg,
     ← EReal.coe_neg, neg_neg, add_assoc, ← EReal.coe_add] at hbridge
   rw [diffEntropy_def, relDiffEntropy_def, neg_neg, hbridge]
+
 /-- Any square-integrable probability measure `P` on `ℝ` satisfies `diffEntropy P ≠ ⊤`. -/
 theorem diffEntropy_ne_top_of_memLp_two {P : Measure ℝ} [IsProbabilityMeasure P] (h2 : MemLp id 2 P)
     : diffEntropy P ≠ ⊤ := by
@@ -270,10 +296,12 @@ theorem diffEntropy_ne_top_of_memLp_two {P : Measure ℝ} [IsProbabilityMeasure 
   have hne := TauCeti.boltzmannEntropy_ne_bot_of_integrable_exp hf_exp
     ((integrable_sub_sq_of_memLp_two h2 0).neg.div_const _)
   rw [diffEntropy_def, relDiffEntropy_def]; exact fun htop ↦ hne (EReal.neg_eq_top_iff.mp htop)
+
 private lemma gaussian_log_const {s : ℝ} (hs : 0 < s) : (2 * s)⁻¹ * s + 2⁻¹ * Real.log (2 * Real.pi
     * s) = 2⁻¹ * Real.log (2 * Real.pi * Real.exp 1 * s) := by
   rw [show 2 * Real.pi * Real.exp 1 * s = (2 * Real.pi * s) * Real.exp 1 by ring,
     Real.log_mul (by positivity) (Real.exp_pos 1).ne', Real.log_exp]; field_simp [hs.ne']; ring
+
 /-- **Closed-form univariate Gaussian differential entropy**: `h(N(m, v)) = 2⁻¹ log(2πev)`. -/
 theorem diffEntropy_gaussianReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) : diffEntropy (gaussianReal m v) =
     ((2⁻¹ * Real.log (2 * Real.pi * Real.exp 1 * v) : ℝ) : EReal) := by
@@ -284,6 +312,7 @@ theorem diffEntropy_gaussianReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) : diffEn
   rw [klDiv_self, EReal.coe_ennreal_zero, hsq, gaussian_log_const hv_pos] at hbridge
   simpa [EReal.neg_sub_coe] using
     (congrArg Neg.neg (EReal.sub_coe_eq_iff_eq_add_coe.mpr hbridge)).symm
+
 private lemma boltzmannEntropy_pi.{u, v} {ι : Type u} [Fintype ι] {X : ι → Type v}
     [∀ i, MeasurableSpace (X i)] (m μ : ∀ i, Measure (X i)) [∀ i, SigmaFinite (m i)]
     [∀ i, IsProbabilityMeasure (μ i)] (hac :
@@ -337,6 +366,7 @@ private lemma boltzmannEntropy_pi.{u, v} {ι : Type u} [Fintype ι] {X : ι → 
     rw [hm, hμ] at hemb
     exact ⟨hac_pi, (TauCeti.integrable_mul_log_iff_boltzmannEntropy_ne_top_and_ne_bot hac_pi).mpr
       (hemb.symm ▸ hfin), by rw [hemb, hent_pr, hent_s, Fintype.sum_option, add_comm]⟩
+
 /-- **Product Gaussian differential entropy** on `[Fintype ι]` when `∀ i, v i ≠ 0`. -/
 theorem relDiffEntropy_pi_gaussianReal {ι : Type*} [Fintype ι] (m : ι → ℝ) {v : ι → ℝ≥0} (hv : ∀ i,
     v i ≠ 0) : relDiffEntropy (Measure.pi fun _ : ι ↦ (volume : Measure ℝ)) (Measure.pi fun i ↦
@@ -356,6 +386,7 @@ theorem relDiffEntropy_pi_gaussianReal {ι : Type*} [Fintype ι] (m : ι → ℝ
   have hsum (s : Finset ι) (g : ι → ℝ) : (∑ i ∈ s, (g i : EReal)) = ∑ i ∈ s, g i := by
     classical induction s using Finset.induction_on <;> simp_all [EReal.coe_add]
   rw [hsum, Finset.sum_neg_distrib, ← Finset.mul_sum, EReal.coe_neg, neg_neg]
+
 /-- Zero variance rigidity: if `MemLp id 2 P` and `Var[id; P] = 0`, `P = dirac (∫ x, x ∂P)`. -/
 theorem eq_dirac_of_variance_id_eq_zero {P : Measure ℝ} [IsProbabilityMeasure P] (h2 : MemLp id 2 P)
     (hvar : Var[id; P] = 0) : P = Measure.dirac (∫ x, x ∂P) := by
@@ -365,10 +396,12 @@ theorem eq_dirac_of_variance_id_eq_zero {P : Measure ℝ} [IsProbabilityMeasure 
     (integrable_sub_sq_of_memLp_two h2 m)).mp hint).mono fun _ hx ↦ sub_eq_zero.mp
     (sq_eq_zero_iff.mp hx)
   simpa using Measure.map_congr hae
+
 /-- Any square-integrable probability measure `P` with `Var[id; P] = 0` has `diffEntropy P = ⊥`. -/
 theorem diffEntropy_of_variance_id_eq_zero {P : Measure ℝ} [IsProbabilityMeasure P] (h2 : MemLp id 2
     P) (hvar : Var[id; P] = 0) : diffEntropy P = ⊥ := by
   rw [eq_dirac_of_variance_id_eq_zero h2 hvar, diffEntropy_dirac]
+
 /-- **Gaussian Pythagorean differential-entropy identity** when `0 < Var[id; P]`. -/
 theorem diffEntropy_eq_gaussian_sub_klDiv {P : Measure ℝ} [IsProbabilityMeasure P] (h2 : MemLp id 2
     P) (hvar : 0 < Var[id; P]) : diffEntropy P = ((2⁻¹ * Real.log (2 * Real.pi * Real.exp 1 *
@@ -380,6 +413,7 @@ theorem diffEntropy_eq_gaussian_sub_klDiv {P : Measure ℝ} [IsProbabilityMeasur
     h2.aemeasurable).symm, Real.coe_toNNReal _ hvar.le, gaussian_log_const hvar] at hbridge
   have hneg := congrArg Neg.neg (EReal.sub_coe_eq_iff_eq_add_coe.mpr hbridge)
   rwa [EReal.neg_sub_coe, neg_neg, eq_comm] at hneg
+
 /-- **Gaussian maximum-entropy inequality under a variance bound** (`Var[id; P] ≤ v₀`, `0 < v₀`). -/
 theorem diffEntropy_le_of_variance_le {P : Measure ℝ} [IsProbabilityMeasure P] (h2 : MemLp id 2 P)
     {v₀ : ℝ} (hv₀ : 0 < v₀) (hvar_le : Var[id; P] ≤ v₀) : diffEntropy P ≤ ((2⁻¹ * Real.log (2 *
@@ -391,6 +425,7 @@ theorem diffEntropy_le_of_variance_le {P : Measure ℝ} [IsProbabilityMeasure P]
     exact EReal.coe_le_coe_iff.mpr (mul_le_mul_of_nonneg_left ((Real.log_le_log_iff (by positivity)
       (mul_pos (by positivity) hv₀)).mpr (mul_le_mul_of_nonneg_left hvar_le (by positivity)))
       (by positivity))
+
 /-- **Gaussian maximum-entropy equality characterization** under `Var[id; P] ≤ v₀` (`0 < v₀`). -/
 theorem diffEntropy_eq_iff_gaussianReal {P : Measure ℝ} [IsProbabilityMeasure P] (h2 : MemLp id 2 P)
     {v₀ : ℝ} (hv₀ : 0 < v₀) (hvar_le : Var[id; P] ≤ v₀) : diffEntropy P = ((2⁻¹ * Real.log (2 *
@@ -416,12 +451,14 @@ theorem diffEntropy_eq_iff_gaussianReal {P : Measure ℝ} [IsProbabilityMeasure 
       exact (mul_left_cancel₀ (by positivity : 2 * Real.pi * Real.exp 1 ≠ 0) hmul_eq) ▸
         klDiv_eq_zero_iff.mp hD_zero
   · rw [hP, diffEntropy_gaussianReal _ (Real.toNNReal_pos.mpr hv₀).ne', Real.coe_toNNReal _ hv₀.le]
+
 private lemma integral_comp_fst {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] {μ : Measure
     X} {ν : Measure Y} [IsProbabilityMeasure ν] {g : X → ℝ} (hg : Measurable g) :
     ∫ p : X × Y, g p.1 ∂(μ.prod ν) = ∫ x, g x ∂μ := by
   have hmp : MeasurePreserving Prod.fst (μ.prod ν) μ := measurePreserving_fst
   conv_rhs => rw [← hmp.map_eq]
   exact (integral_map measurable_fst.aemeasurable (hmp.map_eq.symm ▸ hg.aestronglyMeasurable)).symm
+
 private lemma integral_and_variance_conv_gaussianReal {P : Measure ℝ} [IsProbabilityMeasure P] (h2 :
     MemLp id 2 P) (t : ℝ≥0) : ∫ y, y ∂(P ∗ gaussianReal 0 t) = ∫ x, x ∂P ∧ Var[id; P ∗ gaussianReal
     0 t] = Var[id; P] + t := by
@@ -459,11 +496,13 @@ private lemma integral_and_variance_conv_gaussianReal {P : Measure ℝ} [IsProba
     integral_prod_mul (f := fun x : ℝ ↦ x - m) (g := fun y : ℝ ↦ y), integral_id_gaussianReal,
     TauCeti.Probability.integral_sq_gaussianReal,
     show ∫ x, (x - m) ^ 2 ∂P = Var[id; P] from (variance_eq_integral h2.aemeasurable).symm]; simp
+
 private lemma measurable_gaussianPDFReal_uncurry {t : ℝ} (ht : 0 < t) : Measurable (fun p : ℝ × ℝ ↦
     gaussianPDFReal p.1 t.toNNReal p.2) := by
   rw [show (fun p : ℝ × ℝ ↦ gaussianPDFReal p.1 t.toNNReal p.2) = fun p ↦ (Real.sqrt (2 * Real.pi *
     t))⁻¹ * Real.exp (-(p.2 - p.1) ^ 2 / (2 * t)) from funext fun p ↦
     gaussianPDFReal_toNNReal_of_pos ht p.1 p.2]; fun_prop
+
 /-- For `t > 0`, `P ∗ gaussianReal 0 t.toNNReal` has Lebesgue density `gaussianSmoothedPDF P t`. -/
 theorem conv_gaussianReal_eq_withDensity_gaussianSmoothedPDF {P : Measure ℝ} [IsProbabilityMeasure
     P] {t : ℝ} (ht : 0 < t) : P ∗ gaussianReal 0 t.toNNReal = (volume : Measure ℝ).withDensity (fun
@@ -490,6 +529,7 @@ theorem conv_gaussianReal_eq_withDensity_gaussianSmoothedPDF {P : Measure ℝ} [
   rw [lintegral_mul_const _ hpdf_y, ← ofReal_integral_eq_lintegral_ofReal
     (integrable_gaussianPDFReal_left P ht y) (ae_of_all _ fun x ↦ gaussianPDFReal_nonneg x
     t.toNNReal y), ← gaussianSmoothedPDF_def]
+
 /-- **Mutual absolute continuity of `P ∗ N(0, t)` and Lebesgue measure** for `t > 0`. -/
 theorem conv_gaussianReal_absolutelyContinuous_and_symm (P : Measure ℝ) [IsProbabilityMeasure P]
     {t : ℝ} (ht : 0 < t) :
@@ -502,6 +542,7 @@ theorem conv_gaussianReal_absolutelyContinuous_and_symm (P : Measure ℝ) [IsPro
   rw [withDensity_apply _ hs, lintegral_eq_zero_iff hcont.measurable.ennreal_ofReal] at h0
   exact compl_mem_ae_iff.mp (((ae_restrict_iff' hs).mp h0).mono fun y hy hys ↦
     (ENNReal.ofReal_pos.mpr (gaussianSmoothedPDF_pos P ht y)).ne' (hy hys))
+
 /-- Bridge between `diffEntropy (P ∗ gaussianReal 0 t.toNNReal)` and smoothed negentropy. -/
 theorem diffEntropy_conv_gaussianReal_eq_neg_smoothedNegentropy {P : Measure ℝ}
     [IsProbabilityMeasure P] (h2 : MemLp id 2 P) {t : ℝ} (ht : 0 < t) : diffEntropy (P ∗
@@ -519,6 +560,7 @@ theorem diffEntropy_conv_gaussianReal_eq_neg_smoothedNegentropy {P : Measure ℝ
       funext fun y ↦ by simp [f_nn, (gaussianSmoothedPDF_pos P ht y).le],
     TauCeti.potentialEnergy_of_integrable (integrable_gaussianSmoothedNegentropy P h2 ht),
     ← gaussianSmoothedNegentropy_def, EReal.coe_neg]
+
 /-- Bridge between `locationFisherInfo` of `P ∗ N(0, t)` and `gaussianSmoothedFisherInfo P t`. -/
 theorem locationFisherInfo_conv_gaussianReal_eq_smoothedFisherInfo {P : Measure ℝ}
     [IsProbabilityMeasure P] {t : ℝ} (ht : 0 < t) : locationFisherInfo (P ∗ gaussianReal 0
@@ -541,6 +583,7 @@ theorem locationFisherInfo_conv_gaussianReal_eq_smoothedFisherInfo {P : Measure 
     locationFisherInfo_withDensity_of_differentiable hq_diff (fun y ↦ (gaussianSmoothedPDF_pos P ht
     y).le) (integral_gaussianSmoothedPDF_eq_one P ht) hq'_int (integrable_gaussianSmoothedFisherInfo
     P ht), ← gaussianSmoothedFisherInfo_def]
+
 /-- **Gaussian-channel relative-entropy bound against equal-variance reference** (`t > 0`). -/
 theorem klDiv_conv_gaussianReal_le {P : Measure ℝ} [IsProbabilityMeasure P] (h2 : MemLp id 2 P) {t :
     ℝ} (ht : 0 < t) : klDiv (P ∗ gaussianReal 0 t.toNNReal) (gaussianReal (∫ x, x ∂P) t.toNNReal) ≤
@@ -568,6 +611,7 @@ theorem klDiv_conv_gaussianReal_le {P : Measure ℝ} [IsProbabilityMeasure P] (h
         rw [← ofReal_integral_eq_lintegral_ofReal ((integrable_sub_sq_of_memLp_two h2 m).div_const
           (2 * t)) (ae_of_all _ fun _ ↦ div_nonneg (sq_nonneg _) (by positivity)), integral_div,
           show ∫ x, (x - m) ^ 2 ∂P = Var[id; P] from (variance_eq_integral h2.aemeasurable).symm]
+
 /-- **Gaussian-channel relative-entropy bound against moment-matched Gaussian** (`t > 0`). -/
 theorem klDiv_conv_gaussianReal_add_le {P : Measure ℝ} [IsProbabilityMeasure P] (h2 : MemLp id 2 P)
     {t : ℝ} (ht : 0 < t) : klDiv (P ∗ gaussianReal 0 t.toNNReal) (gaussianReal (∫ x, x ∂P) (Var[id;
@@ -579,6 +623,7 @@ theorem klDiv_conv_gaussianReal_add_le {P : Measure ℝ} [IsProbabilityMeasure P
     (∫ x, x ∂P) (Real.toNNReal_pos.mpr ht).ne'
   rw [hm, hvar, Real.coe_toNNReal _ ht.le] at hpyth
   exact (le_self_add.trans_eq hpyth.symm).trans (klDiv_conv_gaussianReal_le h2 ht)
+
 /-- Exact Gaussian-channel differential-entropy decomposition in `EReal` for `t > 0`. -/
 theorem diffEntropy_conv_gaussianReal_eq_gaussian_sub_klDiv {P : Measure ℝ} [IsProbabilityMeasure P]
     (h2 : MemLp id 2 P) {t : ℝ} (ht : 0 < t) : diffEntropy (P ∗ gaussianReal 0 t.toNNReal) = ((2⁻¹ *
@@ -588,6 +633,7 @@ theorem diffEntropy_conv_gaussianReal_eq_gaussian_sub_klDiv {P : Measure ℝ} [I
   have hid := diffEntropy_eq_gaussian_sub_klDiv (memLp_id_two_conv_gaussianReal h2 t.toNNReal)
     (by rw [hvar, Real.coe_toNNReal _ ht.le]; linarith [variance_nonneg id P])
   rwa [hm, hvar, Real.coe_toNNReal _ ht.le] at hid
+
 /-- Real-valued Gaussian-channel differential-entropy decomposition for `t > 0`. -/
 theorem toReal_diffEntropy_conv_gaussianReal_eq_sub_klDiv {P : Measure ℝ} [IsProbabilityMeasure P]
     (h2 : MemLp id 2 P) {t : ℝ} (ht : 0 < t) : (diffEntropy (P ∗ gaussianReal 0 t.toNNReal)).toReal
@@ -596,6 +642,7 @@ theorem toReal_diffEntropy_conv_gaussianReal_eq_sub_klDiv {P : Measure ℝ} [IsP
   have hkl := ne_top_of_le_ne_top ENNReal.ofReal_ne_top (klDiv_conv_gaussianReal_add_le h2 ht)
   have heq := diffEntropy_conv_gaussianReal_eq_gaussian_sub_klDiv h2 ht
   rw [← EReal.coe_ennreal_toReal hkl, ← EReal.coe_sub] at heq; rw [heq, EReal.toReal_coe]
+
 /-- **De Bruijn's differential-entropy identity**: `(d/ds) h_ℝ(P_s)|_{s=t} = 2⁻¹ J_ℝ(P_t)`. -/
 theorem hasDerivAt_toReal_diffEntropy_conv_gaussianReal {P : Measure ℝ} [IsProbabilityMeasure P] (h2
     : MemLp id 2 P) {t : ℝ} (ht : 0 < t) : HasDerivAt (fun s : ℝ ↦ (diffEntropy (P ∗ gaussianReal 0
@@ -609,6 +656,7 @@ theorem hasDerivAt_toReal_diffEntropy_conv_gaussianReal {P : Measure ℝ} [IsPro
     (gaussianSmoothedPDF_pos P ht y).le)]
   exact (hasDerivAt_gaussianSmoothedNegentropy P h2 ht).neg.congr_of_eventuallyEq hev.symm
     |>.congr_deriv (by ring)
+
 /-- Weak convergence `P ∗ gaussianReal 0 ε.toNNReal → P` in `ProbabilityMeasure ℝ` as `ε → 0⁺`. -/
 theorem tendsto_conv_gaussianReal_nhdsWithin_zero (P : Measure ℝ) [IsProbabilityMeasure P] : Tendsto
     (fun ε : ℝ ↦ (P ∗ gaussianReal 0 ε.toNNReal).toProbabilityMeasure) (𝓝[>] 0) (𝓝
@@ -640,6 +688,7 @@ theorem tendsto_conv_gaussianReal_nhdsWithin_zero (P : Measure ℝ) [IsProbabili
   rw [show ∫ x, (f : ℝ → ℝ) x ∂P = ∫ p : ℝ × ℝ, f (p.1 + Real.sqrt 0 * p.2)
     ∂(P.prod (gaussianReal 0 1)) by simp [integral_comp_fst f.continuous.measurable]]
   exact hlim.congr' (hconv_eq.mono fun _ hε ↦ hε.symm)
+
 /-- Weak convergence `gaussianReal m (v + ε).toNNReal → gaussianReal m v.toNNReal` as `ε → 0⁺`. -/
 theorem tendsto_gaussianReal_add_nhdsWithin_zero (m : ℝ) {v : ℝ} (hv : 0 ≤ v) : Tendsto (fun ε : ℝ ↦
     (gaussianReal m (v + ε).toNNReal).toProbabilityMeasure) (𝓝[>] 0) (𝓝 (gaussianReal m
@@ -648,6 +697,7 @@ theorem tendsto_gaussianReal_add_nhdsWithin_zero (m : ℝ) {v : ℝ} (hv : 0 ≤
   filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
   exact ProbabilityMeasure.toMeasure_injective (by simp only [Measure.coe_toProbabilityMeasure]; rw
     [gaussianReal_conv_gaussianReal, add_zero, Real.toNNReal_add hv hε.le])
+
 private lemma tendsto_klDiv_conv_gaussianReal {P : Measure ℝ} [IsProbabilityMeasure P] (m : ℝ) {v :
     ℝ} (hv : 0 ≤ v) : Tendsto (fun ε : ℝ ↦ klDiv (P ∗ gaussianReal 0 ε.toNNReal) (gaussianReal m (v
     + ε).toNNReal)) (𝓝[>] 0) (𝓝 (klDiv P (gaussianReal m v.toNNReal))) := by
@@ -663,6 +713,7 @@ private lemma tendsto_klDiv_conv_gaussianReal {P : Measure ℝ} [IsProbabilityMe
       Measure.compProd_const, klDiv_compProd_left])
   exact tendsto_order.mpr ⟨fun a ha ↦ hpair.eventually (hlsc.lowerSemicontinuousAt _ a ha), fun b hb
     ↦ hdp.mono fun _ hε ↦ hε.trans_lt hb⟩
+
 private lemma hasDerivAt_stamGap {P : Measure ℝ} {ρ : Lp ℝ 2 P} (hρ : HasLocationScore P ρ) (h2 :
     MemLp id 2 P) {s : ℝ} (hs : 0 < s) : HasDerivAt (fun u : ℝ ↦ 2⁻¹ * Real.log (1 +
     (locationFisherInfo P).toReal * u) - (diffEntropy (P ∗ gaussianReal 0 u.toNNReal)).toReal) (2⁻¹
@@ -674,6 +725,7 @@ private lemma hasDerivAt_stamGap {P : Measure ℝ} {ρ : Lp ℝ 2 P} (hρ : HasL
     simpa using ((hasDerivAt_id s).const_mul J).const_add 1
   exact (((hlin.log h1Js.ne').const_mul 2⁻¹).sub (hasDerivAt_toReal_diffEntropy_conv_gaussianReal h2
     hs)).congr_deriv (by ring)
+
 private lemma monotoneOn_stamGap {P : Measure ℝ} {ρ : Lp ℝ 2 P} (hρ : HasLocationScore P ρ) (h2 :
     MemLp id 2 P) : MonotoneOn (fun u : ℝ ↦ 2⁻¹ * Real.log (1 + (locationFisherInfo P).toReal * u) -
     (diffEntropy (P ∗ gaussianReal 0 u.toNNReal)).toReal) (Set.Ioi 0) := by
@@ -693,6 +745,7 @@ private lemma monotoneOn_stamGap {P : Measure ℝ} {ρ : Lp ℝ 2 P} (hρ : HasL
     rw [div_eq_div_iff (add_pos hJ_pos (inv_pos.mpr hs_pos)).ne' (by positivity)]
     field_simp [hs_pos.ne']; ring
   linarith
+
 private lemma tendsto_stam_asymptotic (J σ2 : ℝ) (hJ : 0 < J) : Tendsto (fun T : ℝ ↦ 2⁻¹ * Real.log
     (2 * Real.pi * Real.exp 1 * ((σ2 + T) / (1 + J * T))) - σ2 / (2 * T)) atTop (𝓝 (2⁻¹ * Real.log
     (2 * Real.pi * Real.exp 1 / J))) ∧ Tendsto (fun T : ℝ ↦ 2⁻¹ * Real.log ((1 + J * T) / (2 *
@@ -719,6 +772,7 @@ private lemma tendsto_stam_asymptotic (J σ2 : ℝ) (hJ : 0 < J) : Tendsto (fun 
   change -(2⁻¹ * Real.log (2 * Real.pi * Real.exp 1 * ((σ2 + T) / (1 + J * T)))) = 2⁻¹ * Real.log
     ((1 + J * T) / (2 * Real.pi * Real.exp 1 * (σ2 + T)))
   rw [← mul_div_assoc, ← inv_div (1 + J * T), Real.log_inv]; ring
+
 private lemma smoothed_stam_lower_bound {P : Measure ℝ} {ρ : Lp ℝ 2 P} (hρ : HasLocationScore P ρ)
     (h2 : MemLp id 2 P) {ε : ℝ} (hε : 0 < ε) : 2⁻¹ * Real.log (2 * Real.pi * Real.exp 1 /
     (locationFisherInfo P).toReal) + 2⁻¹ * Real.log (1 + (locationFisherInfo P).toReal * ε) ≤
@@ -738,12 +792,14 @@ private lemma smoothed_stam_lower_bound {P : Measure ℝ} {ρ : Lp ℝ 2 P} (hρ
       rw [← mul_div_assoc, Real.log_div (by positivity) (by positivity)]; ring
     linarith
   linarith [le_of_tendsto (tendsto_stam_asymptotic J σ2 hJ_pos).1 hev]
+
 private lemma tendsto_log_const_add (c b : ℝ) (hc : c ≠ 0) : Tendsto (fun u : ℝ ↦ 2⁻¹ * Real.log (c
     + b * u)) (𝓝[>] 0) (𝓝 (2⁻¹ * Real.log c)) := by
   have hcont : ContinuousAt (fun u : ℝ ↦ 2⁻¹ * Real.log (c + b * u)) 0 := by
     have hne : (c + b * 0 : ℝ) ≠ 0 := by simpa using hc
     fun_prop (disch := exact hne)
   simpa using hcont.tendsto.mono_left nhdsWithin_le_nhds
+
 /-- Under `HasLocationScore P ρ` and `MemLp id 2 P`, `klDiv P N(m, σ²) ≠ ∞`. -/
 theorem HasLocationScore.klDiv_gaussianReal_variance_ne_top {P : Measure ℝ} {ρ : Lp ℝ 2 P} (hρ :
     HasLocationScore P ρ) (h2 : MemLp id 2 P) : klDiv P (gaussianReal (∫ x, x ∂P) (Var[id;
@@ -771,16 +827,19 @@ theorem HasLocationScore.klDiv_gaussianReal_variance_ne_top {P : Measure ℝ} {�
     linarith
   exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top (le_of_tendsto (tendsto_klDiv_conv_gaussianReal m
     hσ2_pos.le) hub)
+
 /-- Under `HasLocationScore P ρ` and `MemLp id 2 P`, `diffEntropy P ≠ ⊥`. -/
 theorem HasLocationScore.diffEntropy_ne_bot {P : Measure ℝ} {ρ : Lp ℝ 2 P} (hρ : HasLocationScore P
     ρ) (h2 : MemLp id 2 P) : diffEntropy P ≠ ⊥ := by
   let _ := hρ.isProbabilityMeasure; rw [diffEntropy_eq_gaussian_sub_klDiv h2
     (hρ.variance_id_pos h2), ← EReal.coe_ennreal_toReal (hρ.klDiv_gaussianReal_variance_ne_top h2),
     ← EReal.coe_sub]; exact EReal.coe_ne_bot _
+
 /-- Under `HasLocationScore P ρ` and `MemLp id 2 P`, `diffEntropy P ≠ ⊤`. -/
 theorem HasLocationScore.diffEntropy_ne_top {P : Measure ℝ} {ρ : Lp ℝ 2 P} (hρ : HasLocationScore P
     ρ) (h2 : MemLp id 2 P) : diffEntropy P ≠ ⊤ := by
   let _ := hρ.isProbabilityMeasure; exact diffEntropy_ne_top_of_memLp_two h2
+
 /-- **Right-continuity of Gaussian-smoothed differential entropy at `0⁺`**. -/
 theorem HasLocationScore.tendsto_toReal_diffEntropy_conv_gaussianReal {P : Measure ℝ} {ρ : Lp ℝ 2 P}
     (hρ : HasLocationScore P ρ) (h2 : MemLp id 2 P) : Tendsto (fun ε : ℝ ↦ (diffEntropy (P ∗
@@ -799,6 +858,7 @@ theorem HasLocationScore.tendsto_toReal_diffEntropy_conv_gaussianReal {P : Measu
   refine (htend_log.sub htend_kl).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε) using
     (toReal_diffEntropy_conv_gaussianReal_eq_sub_klDiv h2 hε).symm
+
 /-- **Stam's Fisher-information isoperimetric inequality** (logarithmic form). -/
 theorem HasLocationScore.log_div_locationFisherInfo_le_toReal_diffEntropy {P : Measure ℝ} {ρ : Lp ℝ
     2 P} (hρ : HasLocationScore P ρ) (h2 : MemLp id 2 P) : 2⁻¹ * Real.log (2 * Real.pi * Real.exp 1
@@ -810,6 +870,7 @@ theorem HasLocationScore.log_div_locationFisherInfo_le_toReal_diffEntropy {P : M
     simpa using tendsto_const_nhds.add (tendsto_log_const_add 1 _ one_ne_zero)
   refine le_of_tendsto_of_tendsto hlim_lhs (hρ.tendsto_toReal_diffEntropy_conv_gaussianReal h2) ?_
   filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε) using smoothed_stam_lower_bound hρ h2 hε
+
 /-- **Stam's Fisher-information isoperimetric inequality** (entropy-power product form). -/
 theorem HasLocationScore.two_pi_exp_one_le_exp_mul_locationFisherInfo {P : Measure ℝ} {ρ : Lp ℝ 2 P}
     (hρ : HasLocationScore P ρ) (h2 : MemLp id 2 P) : 2 * Real.pi * Real.exp 1 ≤ Real.exp (2 *
@@ -819,6 +880,7 @@ theorem HasLocationScore.two_pi_exp_one_le_exp_mul_locationFisherInfo {P : Measu
   have hexp := Real.exp_le_exp.mpr (by linarith : Real.log (2 * Real.pi * Real.exp 1 /
     (locationFisherInfo P).toReal) ≤ 2 * (diffEntropy P).toReal)
   rwa [Real.exp_log (div_pos (by positivity) hJ_pos), div_le_iff₀ hJ_pos] at hexp
+
 private lemma eq_gaussianReal_of_blachman_stam_eq_one {P : Measure ℝ} {ρ : Lp ℝ 2 P} (hρ :
     HasLocationScore P ρ) (h2 : MemLp id 2 P) (hJ1 : (locationFisherInfo (P ∗ gaussianReal 0
     1)).toReal = (locationFisherInfo P).toReal / (1 + (locationFisherInfo P).toReal)) : ∃ (m : ℝ) (v
@@ -874,6 +936,7 @@ private lemma eq_gaussianReal_of_blachman_stam_eq_one {P : Measure ℝ} {ρ : Lp
     rw [sub_eq_zero.mp hid.symm, inv_mul_cancel₀ hv_pos.ne']
   obtain ⟨v_nn, hv_nn, hP_eq⟩ := (hρ.locationFisherInfo_mul_variance_eq_one_iff h2).mp hcr_eq
   exact ⟨m, v_nn, hv_nn, hP_eq⟩
+
 /-- **Equality characterization in Stam's isoperimetric inequality** (logarithmic form). -/
 theorem HasLocationScore.toReal_diffEntropy_eq_log_div_locationFisherInfo_iff {P : Measure ℝ} {ρ :
     Lp ℝ 2 P} (hρ : HasLocationScore P ρ) (h2 : MemLp id 2 P) : (diffEntropy P).toReal = 2⁻¹ *
@@ -917,6 +980,7 @@ theorem HasLocationScore.toReal_diffEntropy_eq_log_div_locationFisherInfo_iff {P
   · rw [congrArg diffEntropy hP, congrArg locationFisherInfo hP, diffEntropy_gaussianReal m hv,
       EReal.toReal_coe, locationFisherInfo_gaussianReal, ENNReal.toReal_inv, ENNReal.coe_toReal,
       div_inv_eq_mul]
+
 /-- **Equality characterization in Stam's inequality** (entropy-power product form). -/
 theorem HasLocationScore.two_pi_exp_one_eq_exp_mul_locationFisherInfo_iff {P : Measure ℝ} {ρ : Lp ℝ
     2 P} (hρ : HasLocationScore P ρ) (h2 : MemLp id 2 P) : 2 * Real.pi * Real.exp 1 = Real.exp (2 *
@@ -929,6 +993,7 @@ theorem HasLocationScore.two_pi_exp_one_eq_exp_mul_locationFisherInfo_iff {P : M
   · rw [show 2 * (diffEntropy P).toReal = Real.log (2 * Real.pi * Real.exp 1 /
       (locationFisherInfo P).toReal) by linarith, Real.exp_log (div_pos (by positivity) hJ_pos),
       div_mul_cancel₀ _ hJ_pos.ne']
+
 /-- Standard Gaussian attainment witness in Stam's isoperimetric inequality (`gaussianReal 0 1`). -/
 theorem two_pi_exp_one_eq_exp_mul_locationFisherInfo_gaussianReal_zero_one : 2 * Real.pi * Real.exp
     1 = Real.exp (2 * (diffEntropy (gaussianReal 0 1)).toReal) * (locationFisherInfo (gaussianReal 0
@@ -936,6 +1001,7 @@ theorem two_pi_exp_one_eq_exp_mul_locationFisherInfo_gaussianReal_zero_one : 2 *
   ((hasLocationScore_gaussianReal 0 (one_ne_zero : (1 : ℝ≥0) ≠ 0))
     |>.two_pi_exp_one_eq_exp_mul_locationFisherInfo_iff
       (memLp_id_gaussianReal' 2 (by norm_num))).mpr ⟨0, 1, one_ne_zero, rfl⟩
+
 /-- Non-Gaussian strict separation witness (`bimodalGaussianMixture`) in Stam's inequality. -/
 theorem two_pi_exp_one_lt_exp_mul_locationFisherInfo_bimodalGaussianMixture : 2 * Real.pi * Real.exp
     1 < Real.exp (2 * (diffEntropy bimodalGaussianMixture).toReal) * (locationFisherInfo

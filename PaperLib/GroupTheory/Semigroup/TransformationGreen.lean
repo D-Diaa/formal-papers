@@ -458,6 +458,7 @@ end LinearEndomorphismGreen
 section Witnesses
 
 private def fin2Const0 : Function.End (Fin 2) := fun _ ↦ 0
+
 private def fin2Const1 : Function.End (Fin 2) := fun _ ↦ 1
 
 private lemma fin2Const0_not_bijective : ¬ Function.Bijective fin2Const0 := fun h ↦ by

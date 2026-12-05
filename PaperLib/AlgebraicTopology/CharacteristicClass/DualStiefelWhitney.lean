@@ -133,8 +133,11 @@ private lemma span_ne_top_of_constantCoeff_eq_zero {k : ℕ} {S : Set (MvPolynom
 
 /-- Cohomological weights `1, 2, …, k` on `w₁, …, wₖ` (`X 0, …, X (k - 1)`). -/
 def swWeight (k : ℕ) : Fin k → ℕ := fun i ↦ i.1 + 1
+
 theorem swWeight_def (k : ℕ) : swWeight k = fun i : Fin k ↦ i.1 + 1 := rfl
+
 @[simp, grind =] theorem swWeight_apply (k : ℕ) (i : Fin k) : swWeight k i = i.1 + 1 := rfl
+
 theorem swWeight_pos (k : ℕ) (i : Fin k) : 0 < swWeight k i := Nat.succ_pos i.1
 
 /-- Universal dual Stiefel–Whitney polynomials `w̄ᵣ ∈ (ZMod 2)[w₁, …, wₖ]`, defined recursively by
@@ -142,7 +145,9 @@ theorem swWeight_pos (k : ℕ) (i : Fin k) : 0 < swWeight k i := Nat.succ_pos i.
 noncomputable def dualSWPoly (k : ℕ) : ℕ → MvPolynomial (Fin k) (ZMod 2)
   | 0 => 1
   | r + 1 => ∑ j : Fin k, if j.1 ≤ r then X j * dualSWPoly k (r - j.1) else 0
+
 @[simp, grind =] theorem dualSWPoly_zero (k : ℕ) : dualSWPoly k 0 = 1 := by rw [dualSWPoly]
+
 /-- Successor recurrence for `dualSWPoly`. -/
 theorem dualSWPoly_succ (k r : ℕ) :
     dualSWPoly k (r + 1) = ∑ j : Fin k, if j.1 ≤ r then X j * dualSWPoly k (r - j.1) else 0 := by
@@ -166,13 +171,16 @@ theorem dualSWPoly_recurrence_of_le (k : ℕ) {r : ℕ} (hr : k ≤ r) (hk : 1 �
 /-- Total Stiefel–Whitney power series `1 + w₁ t + ⋯ + wₖ tᵏ ∈ (ZMod 2)[w₁, …, wₖ]⟦t⟧`. -/
 noncomputable def totalSWPowerSeries (k : ℕ) : PowerSeries (MvPolynomial (Fin k) (ZMod 2)) :=
   1 + ∑ j : Fin k, PowerSeries.C (X j) * PowerSeries.X ^ (j.1 + 1)
+
 theorem totalSWPowerSeries_def (k : ℕ) :
     totalSWPowerSeries k = 1 + ∑ j : Fin k, PowerSeries.C (X j) * PowerSeries.X ^ (j.1 + 1) := rfl
 
 /-- Generating power series `∑_{r ≥ 0} w̄ᵣ tʳ ∈ (ZMod 2)[w₁, …, wₖ]⟦t⟧`. -/
 noncomputable def dualSWPowerSeries (k : ℕ) : PowerSeries (MvPolynomial (Fin k) (ZMod 2)) :=
   PowerSeries.mk (dualSWPoly k)
+
 theorem dualSWPowerSeries_def (k : ℕ) : dualSWPowerSeries k = PowerSeries.mk (dualSWPoly k) := rfl
+
 @[simp, grind =] theorem coeff_dualSWPowerSeries (k r : ℕ) :
     PowerSeries.coeff r (dualSWPowerSeries k) = dualSWPoly k r := PowerSeries.coeff_mk r _
 
@@ -291,12 +299,14 @@ theorem not_X_dvd_dualSWPoly {k : ℕ} (hk : 2 ≤ k) {i : Fin k} (hi : i.1 ≠ 
 /-- The Borel ideal `(w̄_{m+1}, …, w̄_{m+k})` of codimension `m` in `(ZMod 2)[w₁, …, wₖ]`. -/
 noncomputable def borelIdealOfCodim (m k : ℕ) : Ideal (MvPolynomial (Fin k) (ZMod 2)) :=
   Ideal.span (Set.range fun j : Fin k ↦ dualSWPoly k (m + 1 + j.1))
+
 theorem borelIdealOfCodim_def (m k : ℕ) :
     borelIdealOfCodim m k = Ideal.span (Set.range fun j : Fin k ↦ dualSWPoly k (m + 1 + j.1)) := rfl
 
 /-- The Grassmannian Borel ideal `I_{n,k} = (w̄_{n-k+1}, …, w̄ₙ) ⊆ (ZMod 2)[w₁, …, wₖ]`. -/
 noncomputable def borelIdeal (n k : ℕ) : Ideal (MvPolynomial (Fin k) (ZMod 2)) :=
   borelIdealOfCodim (n - k) k
+
 theorem borelIdeal_def (n k : ℕ) : borelIdeal n k = borelIdealOfCodim (n - k) k := rfl
 
 /-- Every `dualSWPoly k r` with `r > m` belongs to `borelIdealOfCodim m k`. -/
@@ -344,18 +354,24 @@ theorem borelIdealOfCodim_ne_top (m k : ℕ) : borelIdealOfCodim m k ≠ ⊤ :=
 
 /-- Cohomological weights `2, 3, …, k + 1` on `w₂, …, wₖ₊₁` (`X 0, …, X (k - 1)`). -/
 def orientedSWWeight (k : ℕ) : Fin k → ℕ := fun i ↦ i.1 + 2
+
 theorem orientedSWWeight_def (k : ℕ) : orientedSWWeight k = fun i : Fin k ↦ i.1 + 2 := rfl
+
 @[simp, grind =] theorem orientedSWWeight_apply (k : ℕ) (i : Fin k) :
     orientedSWWeight k i = i.1 + 2 := rfl
+
 theorem orientedSWWeight_pos (k : ℕ) (i : Fin k) : 0 < orientedSWWeight k i := Nat.succ_pos _
 
 /-- The `ZMod 2`-algebra homomorphism killing `w₁` (`X 0 ↦ 0`) and shifting `X (i.succ) ↦ X i`. -/
 noncomputable def killW1 (k : ℕ) :
     MvPolynomial (Fin (k + 1)) (ZMod 2) →ₐ[ZMod 2] MvPolynomial (Fin k) (ZMod 2) :=
   aeval (Fin.cases 0 X)
+
 theorem killW1_def (k : ℕ) :
     killW1 k = aeval (Fin.cases (0 : MvPolynomial (Fin k) (ZMod 2)) X) := rfl
+
 @[simp, grind =] theorem killW1_X_zero (k : ℕ) : killW1 k (X 0) = 0 := by simp [killW1_def]
+
 @[simp, grind =] theorem killW1_X_succ (k : ℕ) (i : Fin k) : killW1 k (X i.succ) = X i := by
   simp [killW1_def]
 
@@ -412,10 +428,13 @@ theorem killW1_isWeightedHomogeneous {k r : ℕ} {p : MvPolynomial (Fin (k + 1))
 noncomputable def killLast (k : ℕ) :
     MvPolynomial (Fin (k + 1)) (ZMod 2) →ₐ[ZMod 2] MvPolynomial (Fin k) (ZMod 2) :=
   aeval (Fin.lastCases 0 X)
+
 theorem killLast_def (k : ℕ) :
     killLast k = aeval (Fin.lastCases (0 : MvPolynomial (Fin k) (ZMod 2)) X) := rfl
+
 @[simp, grind =] theorem killLast_X_last (k : ℕ) : killLast k (X (Fin.last k)) = 0 := by
   simp [killLast_def]
+
 @[simp, grind =] theorem killLast_X_castSucc (k : ℕ) (i : Fin k) :
     killLast k (X i.castSucc) = X i := by simp [killLast_def]
 
@@ -458,8 +477,10 @@ noncomputable def orientedDualSWPoly (k r : ℕ) : MvPolynomial (Fin k) (ZMod 2)
 
 theorem orientedDualSWPoly_def (k r : ℕ) :
     orientedDualSWPoly k r = killW1 k (dualSWPoly (k + 1) r) := rfl
+
 @[simp, grind =] theorem orientedDualSWPoly_zero (k : ℕ) : orientedDualSWPoly k 0 = 1 := by
   simp [orientedDualSWPoly_def]
+
 @[simp, grind =] theorem orientedDualSWPoly_one (k : ℕ) : orientedDualSWPoly k 1 = 0 := by
   rw [orientedDualSWPoly_def, dualSWPoly_succ, map_sum, Fin.sum_univ_succ]; simp
 
@@ -511,10 +532,13 @@ noncomputable def orientedDualSWPolyInt (k : ℕ) (r : ℤ) : MvPolynomial (Fin 
 
 theorem orientedDualSWPolyInt_def (k : ℕ) (r : ℤ) :
     orientedDualSWPolyInt k r = if 0 ≤ r then orientedDualSWPoly k r.toNat else 0 := rfl
+
 @[simp, grind =] theorem orientedDualSWPolyInt_ofNat (k r : ℕ) :
     orientedDualSWPolyInt k (r : ℤ) = orientedDualSWPoly k r := by simp [orientedDualSWPolyInt_def]
+
 @[simp, grind =] theorem orientedDualSWPolyInt_zero (k : ℕ) : orientedDualSWPolyInt k 0 = 1 := by
   simpa using orientedDualSWPolyInt_ofNat k 0
+
 @[simp, grind =] theorem orientedDualSWPolyInt_one (k : ℕ) : orientedDualSWPolyInt k 1 = 0 := by
   simpa using orientedDualSWPolyInt_ofNat k 1
 
@@ -770,6 +794,7 @@ theorem last_notMem_vars_orientedDualSWPoly_three_sub_three_add {t i : ℕ} (ht 
 /-- The oriented Borel ideal `(g_{m+1}, …, g_{m+k+1})` in `(ZMod 2)[w₂, …, wₖ₊₁]`. -/
 noncomputable def orientedBorelIdealOfCodim (m k : ℕ) : Ideal (MvPolynomial (Fin k) (ZMod 2)) :=
   Ideal.span (Set.range fun j : Fin (k + 1) ↦ orientedDualSWPoly k (m + 1 + j.1))
+
 theorem orientedBorelIdealOfCodim_def (m k : ℕ) :
     orientedBorelIdealOfCodim m k =
       Ideal.span (Set.range fun j : Fin (k + 1) ↦ orientedDualSWPoly k (m + 1 + j.1)) := rfl
@@ -777,6 +802,7 @@ theorem orientedBorelIdealOfCodim_def (m k : ℕ) :
 /-- The oriented Grassmannian Borel ideal `(g_{n-k}, …, gₙ)` for rank `k + 1`. -/
 noncomputable def orientedBorelIdeal (n k : ℕ) : Ideal (MvPolynomial (Fin k) (ZMod 2)) :=
   orientedBorelIdealOfCodim (n - (k + 1)) k
+
 theorem orientedBorelIdeal_def (n k : ℕ) :
     orientedBorelIdeal n k = orientedBorelIdealOfCodim (n - (k + 1)) k := rfl
 
@@ -941,17 +967,21 @@ theorem orientedDualSWPoly_three_two : orientedDualSWPoly 3 2 = X (0 : Fin 3) :=
   rw [← orientedDualSWPolyInt_ofNat, orientedDualSWPolyInt_three_recurrence (by norm_num)]
   norm_num [orientedDualSWPolyInt_of_neg 3 (r := -1) (by norm_num),
     orientedDualSWPolyInt_of_neg 3 (r := -2) (by norm_num)]
+
 /-- `g₃ = w₃` in `(ZMod 2)[w₂, w₃, w₄]`. -/
 theorem orientedDualSWPoly_three_three : orientedDualSWPoly 3 3 = X (1 : Fin 3) := by
   rw [← orientedDualSWPolyInt_ofNat, orientedDualSWPolyInt_three_recurrence (by norm_num)]
   norm_num [orientedDualSWPolyInt_of_neg 3 (r := -1) (by norm_num)]
+
 /-- `g₄ = w₂² + w₄` in `(ZMod 2)[w₂, w₃, w₄]`. -/
 theorem orientedDualSWPoly_three_four : orientedDualSWPoly 3 4 = X (0 : Fin 3) ^ 2 + X 2 := by
   rw [orientedDualSWPoly_three_step (by decide), orientedDualSWPoly_three_two,
     orientedDualSWPoly_one, orientedDualSWPoly_zero]; ring
+
 /-- `g₅ = 0` in `(ZMod 2)[w₂, w₃, w₄]`. -/
 theorem orientedDualSWPoly_three_five : orientedDualSWPoly 3 5 = 0 := by
   simpa using orientedDualSWPoly_three_pow_two_sub_three (t := 3) (by decide)
+
 /-- `g₆ = w₂³ + w₃²` in `(ZMod 2)[w₂, w₃, w₄]`. -/
 theorem orientedDualSWPoly_three_six : orientedDualSWPoly 3 6 = X (0 : Fin 3) ^ 3 + X 1 ^ 2 := by
   rw [orientedDualSWPoly_three_step (by decide), orientedDualSWPoly_three_four,
@@ -959,6 +989,7 @@ theorem orientedDualSWPoly_three_six : orientedDualSWPoly 3 6 = X (0 : Fin 3) ^ 
     show (X (0 : Fin 3) : MvPolynomial (Fin 3) (ZMod 2)) * (X 0 ^ 2 + X 2) + X 1 * X 1 +
       X 2 * X 0 = X 0 ^ 3 + X 1 ^ 2 + (X 0 * X 2 + X 0 * X 2) by ring,
     CharTwo.add_self_eq_zero, add_zero]
+
 /-- `g₇ = w₂² * w₃` in `(ZMod 2)[w₂, w₃, w₄]`. -/
 theorem orientedDualSWPoly_three_seven : orientedDualSWPoly 3 7 = X (0 : Fin 3) ^ 2 * X 1 := by
   rw [orientedDualSWPoly_three_step (by decide), orientedDualSWPoly_three_five,
@@ -966,6 +997,7 @@ theorem orientedDualSWPoly_three_seven : orientedDualSWPoly 3 7 = X (0 : Fin 3) 
     show (X (0 : Fin 3) : MvPolynomial (Fin 3) (ZMod 2)) * 0 + X 1 * (X 0 ^ 2 + X 2) +
       X 2 * X 1 = X 0 ^ 2 * X 1 + (X 1 * X 2 + X 1 * X 2) by ring,
     CharTwo.add_self_eq_zero, add_zero]
+
 /-- `g₈ = w₂⁴ + w₂ w₃² + w₂² w₄ + w₄²` in `(ZMod 2)[w₂, w₃, w₄]`. -/
 theorem orientedDualSWPoly_three_eight :
     orientedDualSWPoly 3 8 = X (0 : Fin 3) ^ 4 + X 0 * X 1 ^ 2 + X 0 ^ 2 * X 2 + X 2 ^ 2 := by

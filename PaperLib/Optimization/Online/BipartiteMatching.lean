@@ -25,9 +25,11 @@ section TieAndChooseBest
 
 /-- Canonical numeric tie-breaking index `(Fintype.equivFin A a).val` on a finite type `A`. -/
 def canonicalTie (A : Type*) [Fintype A] (a : A) : ℕ := (Fintype.equivFin A a).val
+
 /-- Definitional unfolding of `PaperLib.Optimization.Online.canonicalTie`. -/
 theorem canonicalTie_def (A : Type*) [Fintype A] (a : A) :
     canonicalTie A a = (Fintype.equivFin A a).val := by rfl
+
 /-- The canonical tie-breaking index `canonicalTie A` is injective. -/
 theorem injective_canonicalTie (A : Type*) [Fintype A] : Function.Injective (canonicalTie A) :=
   fun _ _ h ↦ (Fintype.equivFin A).injective (Fin.ext h)
@@ -41,6 +43,7 @@ def chooseBest (tie : A → ℕ) (avail : Set A) (score : A → ℝ) : Option A 
     (score k = score j → tie j ≤ tie k ∧ (tie k = tie j → canonicalTie A j ≤ canonicalTie A k))
   @dite (Option A) (∃ j : A, P j) (Classical.propDecidable _)
     (fun h ↦ some (Classical.choose h)) (fun _ ↦ none)
+
 /-- Definitional unfolding of `PaperLib.Optimization.Online.chooseBest`. -/
 theorem chooseBest_def (tie : A → ℕ) (avail : Set A) (score : A → ℝ) :
     chooseBest tie avail score =
@@ -52,6 +55,7 @@ theorem chooseBest_def (tie : A → ℕ) (avail : Set A) (score : A → ℝ) :
 private def isBestCandidate (tie : A → ℕ) (avail : Set A) (score : A → ℝ) (j : A) : Prop :=
   j ∈ avail ∧ ∀ k ∈ avail, score k ≤ score j ∧
     (score k = score j → tie j ≤ tie k ∧ (tie k = tie j → canonicalTie A j ≤ canonicalTie A k))
+
 private lemma eq_of_isBestCandidate {tie : A → ℕ} {avail : Set A} {score : A → ℝ} {j₁ j₂ : A}
     (h₁ : isBestCandidate tie avail score j₁) (h₂ : isBestCandidate tie avail score j₂) :
     j₁ = j₂ := by
@@ -59,6 +63,7 @@ private lemma eq_of_isBestCandidate {tie : A → ℕ} {avail : Set A} {score : A
   have ht : tie j₁ = tie j₂ := le_antisymm ((h₁.2 j₂ h₂.1).2 hs.symm).1 ((h₂.2 j₁ h₁.1).2 hs).1
   exact injective_canonicalTie A
     (le_antisymm (((h₁.2 j₂ h₂.1).2 hs.symm).2 ht.symm) (((h₂.2 j₁ h₁.1).2 hs).2 ht))
+
 private lemma exists_isBestCandidate_of_nonempty (tie : A → ℕ) {avail : Set A} (score : A → ℝ)
     (hne : ∃ a : A, a ∈ avail) : ∃ j : A, isBestCandidate tie avail score j := by
   classical
@@ -80,6 +85,7 @@ private lemma exists_isBestCandidate_of_nonempty (tie : A → ℕ) {avail : Set 
   exact ⟨hjScore.symm ▸ S.le_sup' score hkS, fun h ↦ ⟨hjTie ▸ S₁.inf'_le tie (hkS₁ h),
     fun ht ↦ hjCan.symm ▸ S₂.inf'_le (canonicalTie A)
       (Finset.mem_filter.mpr ⟨hkS₁ h, ht.trans hjTie⟩)⟩⟩
+
 private lemma chooseBest_eq_some_iff_isBestCandidate {tie : A → ℕ} {avail : Set A}
     {score : A → ℝ} {j : A} :
     chooseBest tie avail score = some j ↔ isBestCandidate tie avail score j := by
@@ -97,14 +103,17 @@ theorem chooseBest_eq_none_iff {tie : A → ℕ} {avail : Set A} {score : A → 
   rw [Option.eq_none_iff_forall_ne_some]; simp only [ne_eq, chooseBest_eq_some_iff_isBestCandidate]
   exact ⟨fun hall a ha ↦ let ⟨j, hj⟩ := exists_isBestCandidate_of_nonempty tie score ⟨a, ha⟩
     hall j hj, fun hempty j hj ↦ hempty j hj.1⟩
+
 /-- Selecting from the empty available set returns `none`. -/
 @[simp, grind =]
 theorem chooseBest_empty (tie : A → ℕ) (score : A → ℝ) :
     chooseBest tie (∅ : Set A) score = none := chooseBest_eq_none_iff.mpr fun _ h ↦ h
+
 /-- `(chooseBest tie avail score).isSome` holds iff `avail` is nonempty. -/
 theorem isSome_chooseBest_iff {tie : A → ℕ} {avail : Set A} {score : A → ℝ} :
     (chooseBest tie avail score).isSome ↔ ∃ a : A, a ∈ avail := by
   rw [Option.isSome_iff_ne_none, ne_eq, chooseBest_eq_none_iff]; push Not; rfl
+
 /-- Characterization of `chooseBest tie avail score = some j` under an injective `tie`. -/
 theorem chooseBest_eq_some_iff {tie : A → ℕ} (htie : Function.Injective tie) {avail : Set A}
     {score : A → ℝ} {j : A} :
@@ -116,14 +125,17 @@ theorem chooseBest_eq_some_iff {tie : A → ℕ} (htie : Function.Injective tie)
   · rcases hall k hk with hlt | ⟨hEq, htieLe⟩
     · exact ⟨hlt.le, fun hEq ↦ absurd hEq hlt.ne⟩
     · exact ⟨hEq.le, fun _ ↦ ⟨htieLe, fun htieEq ↦ by rw [htie htieEq]⟩⟩
+
 /-- Any candidate returned by `chooseBest` belongs to `avail`. -/
 theorem mem_of_chooseBest_eq_some {tie : A → ℕ} {avail : Set A} {score : A → ℝ} {j : A}
     (h : chooseBest tie avail score = some j) : j ∈ avail :=
   (chooseBest_eq_some_iff_isBestCandidate.mp h).1
+
 /-- Any candidate returned by `chooseBest` achieves at least the score of every `k ∈ avail`. -/
 theorem score_le_of_chooseBest_eq_some {tie : A → ℕ} {avail : Set A} {score : A → ℝ} {j k : A}
     (h : chooseBest tie avail score = some j) (hk : k ∈ avail) : score k ≤ score j :=
   ((chooseBest_eq_some_iff_isBestCandidate.mp h).2 k hk).1
+
 /-- If `j ∈ avail` strictly beats every `k ∈ avail` with `k ≠ j`, `chooseBest` returns `some j`. -/
 theorem chooseBest_eq_some_of_forall_lt (tie : A → ℕ) {avail : Set A} {score : A → ℝ} {j : A}
     (hj : j ∈ avail) (hlt : ∀ k ∈ avail, k ≠ j → score k < score j) :
@@ -133,6 +145,7 @@ theorem chooseBest_eq_some_of_forall_lt (tie : A → ℕ) {avail : Set A} {score
   by_cases hkj : k = j
   · subst hkj; exact ⟨le_rfl, fun _ ↦ ⟨le_rfl, fun _ ↦ le_rfl⟩⟩
   · exact ⟨(hlt k hk hkj).le, fun heq ↦ absurd heq (hlt k hk hkj).ne⟩
+
 /-- `chooseBest` depends only on membership in `avail` and the values of `score` on `avail`. -/
 theorem chooseBest_congr (tie : A → ℕ) {avail₁ avail₂ : Set A} {score₁ score₂ : A → ℝ}
     (havail : ∀ a : A, a ∈ avail₁ ↔ a ∈ avail₂) (hscore : ∀ a ∈ avail₁, score₁ a = score₂ a) :
@@ -147,6 +160,7 @@ theorem chooseBest_congr (tie : A → ℕ) {avail₁ avail₂ : Set A} {score₁
   rcases hopt : chooseBest tie avail₂ score₂ with _ | j
   · rw [chooseBest_eq_none_iff] at hopt ⊢; exact fun a ha ↦ hopt a ((havail a).mp ha)
   · rw [chooseBest_eq_some_iff_isBestCandidate] at hopt ⊢; exact (hequiv j).mpr hopt
+
 /-- Subset stability of `chooseBest` under an injective tie-breaker `tie`. -/
 theorem chooseBest_subset_eq_some {tie : A → ℕ} (htie : Function.Injective tie)
     {avail₁ avail₂ : Set A} {score : A → ℝ} {j : A}
@@ -163,13 +177,16 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- A map `g : Ω → α` is discrete-measurable if every fiber `{ω | g ω = a}` is measurable. -/
 def IsDiscreteMeasurable {α : Type*} (g : Ω → α) : Prop :=
   ∀ a : α, MeasurableSet {ω | g ω = a}
+
 /-- Equivalence unfolding `PaperLib.Optimization.Online.IsDiscreteMeasurable`. -/
 @[grind =]
 theorem isDiscreteMeasurable_iff {α : Type*} {g : Ω → α} :
     IsDiscreteMeasurable g ↔ ∀ a : α, MeasurableSet {ω | g ω = a} := by rfl
+
 /-- Any constant map is discrete-measurable. -/
 theorem IsDiscreteMeasurable.const {α : Type*} (c : α) :
     IsDiscreteMeasurable (fun _ : Ω ↦ c) := fun a ↦ by by_cases h : c = a <;> simp [h]
+
 /-- Post-composing a discrete-measurable map into a finite type `α` preserves measurability. -/
 theorem IsDiscreteMeasurable.comp {α β : Type*} [Finite α] (f : α → β) {g : Ω → α}
     (hg : IsDiscreteMeasurable g) : IsDiscreteMeasurable (f ∘ g) := fun b ↦ by
@@ -177,6 +194,7 @@ theorem IsDiscreteMeasurable.comp {α β : Type*} [Finite α] (f : α → β) {g
     ext ω; simp only [Function.comp_apply, Set.mem_ofPred_eq, Set.mem_iUnion, Subtype.exists]
     exact ⟨fun h ↦ ⟨g ω, h, rfl⟩, fun ⟨_, hfa, hga⟩ ↦ hga ▸ hfa⟩]
   exact MeasurableSet.iUnion fun a ↦ hg a.1
+
 /-- Pairing two discrete-measurable maps into a product produces a discrete-measurable map. -/
 theorem IsDiscreteMeasurable.prodMk {α β : Type*} {g₁ : Ω → α} {g₂ : Ω → β}
     (hg₁ : IsDiscreteMeasurable g₁) (hg₂ : IsDiscreteMeasurable g₂) :
@@ -184,6 +202,7 @@ theorem IsDiscreteMeasurable.prodMk {α β : Type*} {g₁ : Ω → α} {g₂ : �
   rw [show {ω : Ω | (g₁ ω, g₂ ω) = (a, b)} = {ω : Ω | g₁ ω = a} ∩ {ω : Ω | g₂ ω = b} by
     ext ω; simp [Prod.mk.injEq]]
   exact (hg₁ a).inter (hg₂ b)
+
 /-- Dependent composition of discrete-measurable transitions on a finite type `α`. -/
 theorem IsDiscreteMeasurable.bind {α β : Type*} [Finite α] {g : Ω → α} {H : α → Ω → β}
     (hg : IsDiscreteMeasurable g) (hH : ∀ a : α, IsDiscreteMeasurable (H a)) :
@@ -192,6 +211,7 @@ theorem IsDiscreteMeasurable.bind {α β : Type*} [Finite α] {g : Ω → α} {H
     ext ω; simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_inter_iff]
     exact ⟨fun h ↦ ⟨g ω, rfl, h⟩, fun ⟨a, hga, hHa⟩ ↦ hga.symm ▸ hHa⟩]
   exact MeasurableSet.iUnion fun a ↦ (hg a).inter (hH a b)
+
 /-- Iterating discrete-measurable transitions across `Fin n` via `Fin.foldl`. -/
 theorem IsDiscreteMeasurable.finFoldl {α : Type*} [Finite α] (n : ℕ)
     (step : Ω → Fin n → α → α) (s₀ : α)
@@ -205,6 +225,7 @@ theorem IsDiscreteMeasurable.finFoldl {α : Type*} [Finite α] (n : ℕ)
         funext fun ω ↦ Fin.foldl_succ_last (fun s t ↦ step ω t s) s₀]
       exact (ih (fun ω t s ↦ step ω t.castSucc s) (fun t s ↦ hstep t.castSucc s)).bind
         fun s ↦ hstep (Fin.last m) s
+
 /-- Selecting via `chooseBest` from a discrete-measurable state `g : Ω → α` and measurable
 scores yields a discrete-measurable `Option A` outcome. -/
 theorem IsDiscreteMeasurable.chooseBest {A α : Type*} [Fintype A] [Finite α]
@@ -243,6 +264,7 @@ theorem IsDiscreteMeasurable.chooseBest {A α : Type*} [Fintype A] [Finite α]
     split_ifs <;>
       [exact measurableSet_le (hscore s k) (hscore s j);
        exact measurableSet_lt (hscore s k) (hscore s j)]
+
 /-- Evaluating a finite family of measurable real functions along `g` is measurable. -/
 theorem IsDiscreteMeasurable.measurable_real {α : Type*} [Finite α] {g : Ω → α}
     (hg : IsDiscreteMeasurable g) {F : α → Ω → ℝ} (hF : ∀ a : α, Measurable (F a)) :
@@ -274,25 +296,30 @@ variable {B S : Type*}
 def IsBipartiteMatching (E : Set (B × S)) (M : Finset (B × S)) : Prop :=
   (∀ e ∈ M, e ∈ E) ∧ (∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁.1 = e₂.1 → e₁ = e₂) ∧
     (∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁.2 = e₂.2 → e₁ = e₂)
+
 /-- Equivalence unfolding `PaperLib.Optimization.Online.IsBipartiteMatching`. -/
 @[grind =]
 theorem isBipartiteMatching_iff {E : Set (B × S)} {M : Finset (B × S)} :
     IsBipartiteMatching E M ↔ (∀ e ∈ M, e ∈ E) ∧
       (∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁.1 = e₂.1 → e₁ = e₂) ∧
       (∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁.2 = e₂.2 → e₁ = e₂) := by rfl
+
 /-- The empty edge set is a bipartite matching in any graph `E`. -/
 theorem isBipartiteMatching_empty (E : Set (B × S)) : IsBipartiteMatching E ∅ := by
   simp [isBipartiteMatching_iff]
+
 /-- Monotonicity of `IsBipartiteMatching` in the ambient edge set `E`. -/
 theorem IsBipartiteMatching.mono {E₁ E₂ : Set (B × S)} {M : Finset (B × S)}
     (hsub : E₁ ⊆ E₂) (hM : IsBipartiteMatching E₁ M) : IsBipartiteMatching E₂ M :=
   ⟨fun e he ↦ hsub (hM.1 e he), hM.2⟩
+
 /-- The cardinality of a bipartite matching `M` is at most `Fintype.card B`. -/
 theorem IsBipartiteMatching.card_le_card_left [Fintype B] {E : Set (B × S)} {M : Finset (B × S)}
     (hM : IsBipartiteMatching E M) : M.card ≤ Fintype.card B := by
   classical
   rw [← Finset.card_image_of_injOn fun e₁ he₁ e₂ he₂ h ↦ hM.2.1 e₁ he₁ e₂ he₂ h, ← Finset.card_univ]
   exact Finset.card_le_card (Finset.subset_univ _)
+
 /-- The cardinality of a bipartite matching `M` is at most `Fintype.card S`. -/
 theorem IsBipartiteMatching.card_le_card_right [Fintype S] {E : Set (B × S)} {M : Finset (B × S)}
     (hM : IsBipartiteMatching E M) : M.card ≤ Fintype.card S := by
@@ -302,6 +329,7 @@ theorem IsBipartiteMatching.card_le_card_right [Fintype S] {E : Set (B × S)} {M
 
 /-- Predicate stating that `E : Set (B × S)` admits a perfect matching `m : B ≃ S`. -/
 def HasPerfectMatching (E : Set (B × S)) : Prop := ∃ m : B ≃ S, ∀ i : B, (i, m i) ∈ E
+
 /-- Equivalence unfolding `PaperLib.Optimization.Online.HasPerfectMatching`. -/
 @[grind =]
 theorem hasPerfectMatching_iff {E : Set (B × S)} :
@@ -313,22 +341,27 @@ def bipartiteSimpleGraph (E : Set (B × S)) : SimpleGraph (B ⊕ S) where
     | .inl i, .inr j => (i, j) ∈ E | .inr j, .inl i => (i, j) ∈ E | _, _ => False
   symm := ⟨fun u v h ↦ by cases u <;> cases v <;> exact h⟩
   loopless := ⟨fun u h ↦ by cases u <;> exact h⟩
+
 /-- Adjacency between `Sum.inl i` and `Sum.inr j` in `bipartiteSimpleGraph E`. -/
 @[simp, grind =]
 theorem bipartiteSimpleGraph_adj_inl_inr {E : Set (B × S)} {i : B} {j : S} :
     (bipartiteSimpleGraph E).Adj (.inl i) (.inr j) ↔ (i, j) ∈ E := by rfl
+
 /-- Adjacency between `Sum.inr j` and `Sum.inl i` in `bipartiteSimpleGraph E`. -/
 @[simp, grind =]
 theorem bipartiteSimpleGraph_adj_inr_inl {E : Set (B × S)} {i : B} {j : S} :
     (bipartiteSimpleGraph E).Adj (.inr j) (.inl i) ↔ (i, j) ∈ E := by rfl
+
 /-- No two left vertices are adjacent in `bipartiteSimpleGraph E`. -/
 @[simp]
 theorem bipartiteSimpleGraph_not_adj_inl_inl {E : Set (B × S)} (i₁ i₂ : B) :
     ¬ (bipartiteSimpleGraph E).Adj (.inl i₁) (.inl i₂) := fun h ↦ h
+
 /-- No two right vertices are adjacent in `bipartiteSimpleGraph E`. -/
 @[simp]
 theorem bipartiteSimpleGraph_not_adj_inr_inr {E : Set (B × S)} (j₁ j₂ : S) :
     ¬ (bipartiteSimpleGraph E).Adj (.inr j₁) (.inr j₂) := fun h ↦ h
+
 /-- `bipartiteSimpleGraph E` is bipartite with parts `Set.range Sum.inl` and `Set.range Sum.inr`. -/
 theorem bipartiteSimpleGraph_isBipartiteWith (E : Set (B × S)) :
     (bipartiteSimpleGraph E).IsBipartiteWith (Set.range Sum.inl) (Set.range Sum.inr) where
@@ -455,6 +488,7 @@ def IsOnlineOBMAlg (alg : OBMAlg) : Prop :=
       ∀ t : Fin (Fintype.card B), t.val < k →
         ∀ j : S, ((ρ₁ t, j) ∈ alg ω E₁ ρ₁ ↔ (ρ₂ t, j) ∈ alg ω E₂ ρ₂)) ∧
     (∀ E ρ, Measurable (fun ω ↦ ((alg ω E ρ).card : ℝ)))
+
 /-- Equivalence unfolding `PaperLib.Optimization.Online.IsOnlineOBMAlg`. -/
 @[grind =]
 theorem isOnlineOBMAlg_iff {alg : OBMAlg} :
@@ -465,6 +499,7 @@ theorem isOnlineOBMAlg_iff {alg : OBMAlg} :
         ∀ t : Fin (Fintype.card B), t.val < k →
           ∀ j : S, ((ρ₁ t, j) ∈ alg ω E₁ ρ₁ ↔ (ρ₂ t, j) ∈ alg ω E₂ ρ₂)) ∧
       (∀ E ρ, Measurable (fun ω ↦ ((alg ω E ρ).card : ℝ))) := by rfl
+
 /-- Under any finite measure `μ`, the matching size of an `IsOnlineOBMAlg` is integrable. -/
 theorem IsOnlineOBMAlg.integrable_card (μ : Measure Ω) [IsFiniteMeasure μ]
     {alg : OBMAlg} (halg : IsOnlineOBMAlg alg) (E : Set (B × S)) (ρ : Fin (Fintype.card B) ≃ B) :
@@ -473,43 +508,53 @@ theorem IsOnlineOBMAlg.integrable_card (μ : Measure Ω) [IsFiniteMeasure μ]
   refine Integrable.of_bound (halg.2.2 E ρ).aestronglyMeasurable (Fintype.card B : ℝ)
     (Filter.Eventually.of_forall fun ω ↦ ?_)
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _)]; exact_mod_cast (halg.1 ω E ρ).card_le_card_left
+
 /-- Expected matching-size ratios over graphs `E` with a perfect matching and arrival orders `ρ`. -/
 def obmRatioSet (μ : Measure Ω) (alg : OBMAlg) : Set ℝ :=
   { r : ℝ | ∃ (E : Set (B × S)) (_ : HasPerfectMatching E) (ρ : Fin (Fintype.card B) ≃ B),
     r = (∫ ω, ((alg ω E ρ).card : ℝ) ∂μ) / (Fintype.card B : ℝ) }
+
 /-- Definitional unfolding of `PaperLib.Optimization.Online.obmRatioSet`. -/
 theorem obmRatioSet_def (μ : Measure Ω) (alg : OBMAlg) :
     obmRatioSet μ alg =
       { r : ℝ | ∃ (E : Set (B × S)) (_ : HasPerfectMatching E) (ρ : Fin (Fintype.card B) ≃ B),
         r = (∫ ω, ((alg ω E ρ).card : ℝ) ∂μ) / (Fintype.card B : ℝ) } := by rfl
+
 /-- Membership characterization for `PaperLib.Optimization.Online.obmRatioSet`. -/
 @[grind =]
 theorem mem_obmRatioSet_iff {μ : Measure Ω} {alg : OBMAlg} {r : ℝ} :
     r ∈ obmRatioSet μ alg ↔
       ∃ (E : Set (B × S)) (_ : HasPerfectMatching E) (ρ : Fin (Fintype.card B) ≃ B),
         r = (∫ ω, ((alg ω E ρ).card : ℝ) ∂μ) / (Fintype.card B : ℝ) := by rfl
+
 /-- Adversarial expected competitive ratio `sInf (obmRatioSet μ alg)` of `alg` under `μ`. -/
 def obmCompetitiveRatio (μ : Measure Ω) (alg : OBMAlg) : ℝ := sInf (obmRatioSet μ alg)
+
 /-- Definitional unfolding of `PaperLib.Optimization.Online.obmCompetitiveRatio`. -/
 theorem obmCompetitiveRatio_def (μ : Measure Ω) (alg : OBMAlg) :
     obmCompetitiveRatio μ alg = sInf (obmRatioSet μ alg) := by rfl
+
 private lemma bddBelow_obmRatioSet (μ : Measure Ω) (alg : OBMAlg) :
     BddBelow (obmRatioSet μ alg) :=
   ⟨0, fun _ ⟨_, _, _, hr⟩ ↦
     hr ▸ div_nonneg (integral_nonneg fun _ ↦ Nat.cast_nonneg _) (Nat.cast_nonneg _)⟩
+
 /-- The competitive ratio `obmCompetitiveRatio μ alg` is always nonnegative. -/
 theorem obmCompetitiveRatio_nonneg (μ : Measure Ω) (alg : OBMAlg) :
     0 ≤ obmCompetitiveRatio μ alg :=
   Real.sInf_nonneg fun _ ⟨_, _, _, hr⟩ ↦
     hr ▸ div_nonneg (integral_nonneg fun _ ↦ Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
 /-- Upper bound on `obmCompetitiveRatio μ alg` for any `(E, ρ)` with `HasPerfectMatching E`. -/
 theorem obmCompetitiveRatio_le (μ : Measure Ω) (alg : OBMAlg)
     {E : Set (B × S)} (hE : HasPerfectMatching E) (ρ : Fin (Fintype.card B) ≃ B) :
     obmCompetitiveRatio μ alg ≤ (∫ ω, ((alg ω E ρ).card : ℝ) ∂μ) / (Fintype.card B : ℝ) :=
   csInf_le (bddBelow_obmRatioSet μ alg) ⟨E, hE, ρ, rfl⟩
+
 private lemma obmRatioSet_nonempty [Fintype S] (μ : Measure Ω) (alg : OBMAlg)
     (hcard : Fintype.card B = Fintype.card S) : (obmRatioSet μ alg).Nonempty :=
   ⟨_, Set.univ, hasPerfectMatching_univ_of_card_eq hcard, (Fintype.equivFin B).symm, rfl⟩
+
 /-- Lower-bound characterization of `obmCompetitiveRatio μ alg` when `card B = card S`. -/
 theorem le_obmCompetitiveRatio_iff [Fintype S] (μ : Measure Ω) (alg : OBMAlg)
     (hcard : Fintype.card B = Fintype.card S) {c : ℝ} :
@@ -519,6 +564,7 @@ theorem le_obmCompetitiveRatio_iff [Fintype S] (μ : Measure Ω) (alg : OBMAlg)
           c ≤ (∫ ω, ((alg ω E ρ).card : ℝ) ∂μ) / (Fintype.card B : ℝ) :=
   ⟨fun hc _ hE ρ ↦ hc.trans (obmCompetitiveRatio_le μ alg hE ρ),
     fun h ↦ le_csInf (obmRatioSet_nonempty μ alg hcard) fun _ ⟨E, hE, ρ, hr⟩ ↦ hr ▸ h E hE ρ⟩
+
 /-- Attainment of `obmCompetitiveRatio μ alg` at a worst-case `(E, ρ)` when `card B = card S`. -/
 theorem exists_eq_obmCompetitiveRatio [Fintype S] (μ : Measure Ω) (alg : OBMAlg)
     (hcard : Fintype.card B = Fintype.card S) :

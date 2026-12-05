@@ -99,15 +99,19 @@ def leftRegularPermMatrix (g : G) : Matrix G G ℂ := Matrix.of fun x y ↦ if x
 /-- Definitional expansion of `Matrix.leftRegularPermMatrix`. -/
 theorem leftRegularPermMatrix_def (g : G) :
     leftRegularPermMatrix g = Matrix.of fun x y ↦ if x = g * y then 1 else 0 := by rfl
+
 @[simp, grind =] theorem leftRegularPermMatrix_apply (g x y : G) :
     leftRegularPermMatrix g x y = if x = g * y then 1 else 0 := by rfl
+
 @[simp, grind =] theorem leftRegularPermMatrix_one : leftRegularPermMatrix (1 : G) = 1 := by
   ext x y; simp [Matrix.one_apply]
+
 @[simp, grind =] theorem transpose_leftRegularPermMatrix (g : G) :
     (leftRegularPermMatrix g)ᵀ = leftRegularPermMatrix g⁻¹ := by
   ext x y; simp only [transpose_apply, leftRegularPermMatrix_apply]
   exact if_congr ⟨fun h ↦ by rw [h, inv_mul_cancel_left], fun h ↦ by rw [h, mul_inv_cancel_left]⟩
     rfl rfl
+
 @[simp, grind =] theorem conjTranspose_leftRegularPermMatrix (g : G) :
     (leftRegularPermMatrix g)ᴴ = leftRegularPermMatrix g⁻¹ := by
   ext x y; rw [conjTranspose_apply, leftRegularPermMatrix_apply, leftRegularPermMatrix_apply]
@@ -122,8 +126,10 @@ def rightRegularPermMatrix (g : G) : Matrix G G ℂ := Matrix.of fun x y ↦ if 
 /-- Definitional expansion of `Matrix.rightRegularPermMatrix`. -/
 theorem rightRegularPermMatrix_def (g : G) :
     rightRegularPermMatrix g = Matrix.of fun x y ↦ if x * g = y then 1 else 0 := by rfl
+
 @[simp, grind =] theorem rightRegularPermMatrix_apply (g x y : G) :
     rightRegularPermMatrix g x y = if x * g = y then 1 else 0 := by rfl
+
 @[simp, grind =] theorem rightRegularPermMatrix_one : rightRegularPermMatrix (1 : G) = 1 := by
   ext x y; simp [Matrix.one_apply]
 
@@ -143,11 +149,13 @@ theorem rightRegularPermMatrix_def (g : G) :
     Matrix.reindex (Equiv.inv G) (Equiv.inv G) (leftRegularPermMatrix g) =
       rightRegularPermMatrix g := by
   ext x y; rw [← reindex_inv_rightRegularPermMatrix g]; simp
+
 @[simp, grind =] theorem transpose_rightRegularPermMatrix (g : G) :
     (rightRegularPermMatrix g)ᵀ = rightRegularPermMatrix g⁻¹ := by
   ext x y; simp only [transpose_apply, rightRegularPermMatrix_apply]
   exact if_congr ⟨fun h ↦ by rw [← h, mul_inv_cancel_right],
     fun h ↦ by rw [← h, inv_mul_cancel_right]⟩ rfl rfl
+
 @[simp, grind =] theorem conjTranspose_rightRegularPermMatrix (g : G) :
     (rightRegularPermMatrix g)ᴴ = rightRegularPermMatrix g⁻¹ := by
   ext x y; rw [conjTranspose_apply, rightRegularPermMatrix_apply, rightRegularPermMatrix_apply]
@@ -162,11 +170,14 @@ def invPermMatrix : Matrix G G ℂ := Matrix.of fun x y ↦ if x⁻¹ = y then 1
 /-- Definitional expansion of `Matrix.invPermMatrix`. -/
 theorem invPermMatrix_def : invPermMatrix G = Matrix.of fun x y ↦ if x⁻¹ = y then 1 else 0 := by
   rfl
+
 @[simp, grind =] theorem invPermMatrix_apply (x y : G) :
     invPermMatrix G x y = if x⁻¹ = y then 1 else 0 := by rfl
+
 @[simp, grind =] theorem transpose_invPermMatrix : (invPermMatrix G)ᵀ = invPermMatrix G := by
   ext x y; simp only [transpose_apply, invPermMatrix_apply]
   exact if_congr ⟨fun h ↦ by rw [← h, inv_inv], fun h ↦ by rw [← h, inv_inv]⟩ rfl rfl
+
 @[simp, grind =] theorem conjTranspose_invPermMatrix : (invPermMatrix G)ᴴ = invPermMatrix G := by
   ext x y; rw [conjTranspose_apply, invPermMatrix_apply, invPermMatrix_apply]
   have hiff : y⁻¹ = x ↔ x⁻¹ = y := ⟨fun h ↦ by rw [← h, inv_inv], fun h ↦ by rw [← h, inv_inv]⟩
@@ -247,6 +258,7 @@ def leftCayleyMatrix (w : G → ℂ) : Matrix G G ℂ := Matrix.of fun x y ↦ w
 /-- Definitional expansion of `Matrix.leftCayleyMatrix`. -/
 theorem leftCayleyMatrix_def (w : G → ℂ) :
     leftCayleyMatrix w = Matrix.of fun x y ↦ w (x * y⁻¹) := by rfl
+
 @[simp, grind =] theorem leftCayleyMatrix_apply (w : G → ℂ) (x y : G) :
     leftCayleyMatrix w x y = w (x * y⁻¹) := by rfl
 
@@ -256,6 +268,7 @@ def rightCayleyMatrix (w : G → ℂ) : Matrix G G ℂ := Matrix.of fun x y ↦ 
 /-- Definitional expansion of `Matrix.rightCayleyMatrix`. -/
 theorem rightCayleyMatrix_def (w : G → ℂ) :
     rightCayleyMatrix w = Matrix.of fun x y ↦ w (x⁻¹ * y) := by rfl
+
 @[simp, grind =] theorem rightCayleyMatrix_apply (w : G → ℂ) (x y : G) :
     rightCayleyMatrix w x y = w (x⁻¹ * y) := by rfl
 
@@ -263,6 +276,7 @@ theorem rightCayleyMatrix_def (w : G → ℂ) :
 @[grind =] theorem reindex_inv_rightCayleyMatrix (w : G → ℂ) :
     Matrix.reindex (Equiv.inv G) (Equiv.inv G) (rightCayleyMatrix w) = leftCayleyMatrix w := by
   ext x y; simp
+
 /-- Reindexing `leftCayleyMatrix w` along `Equiv.inv G` yields `rightCayleyMatrix w`. -/
 @[grind =] theorem reindex_inv_leftCayleyMatrix (w : G → ℂ) :
     Matrix.reindex (Equiv.inv G) (Equiv.inv G) (leftCayleyMatrix w) = rightCayleyMatrix w := by
@@ -425,6 +439,7 @@ def weylGramMatrix (A : G →* Matrix n n ℂ) : Matrix n n ℂ := ∑ h : G, (A
 /-- Definitional expansion of `Matrix.weylGramMatrix`. -/
 theorem weylGramMatrix_def (A : G →* Matrix n n ℂ) :
     weylGramMatrix A = ∑ h : G, (A h)ᴴ * A h := by rfl
+
 @[simp, grind =] theorem weylGramMatrix_apply (A : G →* Matrix n n ℂ) (i j : n) :
     weylGramMatrix A i j = ∑ h : G, ((A h)ᴴ * A h) i j := by
   rw [weylGramMatrix_def, Matrix.sum_apply]
@@ -447,11 +462,14 @@ theorem posDef_weylGramMatrix (A : G →* Matrix n n ℂ) : (weylGramMatrix A).P
 
 private noncomputable def weylSqrtDiag (A : G →* Matrix n n ℂ) : n → ℂ :=
   fun i ↦ (Real.sqrt ((posDef_weylGramMatrix A).isHermitian.eigenvalues i) : ℂ)
+
 private noncomputable def weylInvSqrtDiag (A : G →* Matrix n n ℂ) : n → ℂ :=
   fun i ↦ ((Real.sqrt ((posDef_weylGramMatrix A).isHermitian.eigenvalues i))⁻¹ : ℂ)
+
 private lemma weylSqrtDiag_pos (A : G →* Matrix n n ℂ) (i : n) :
     0 < Real.sqrt ((posDef_weylGramMatrix A).isHermitian.eigenvalues i) :=
   Real.sqrt_pos.mpr ((posDef_weylGramMatrix A).eigenvalues_pos i)
+
 private lemma weylSqrtDiag_mul_inv (A : G →* Matrix n n ℂ) :
     diagonal (weylSqrtDiag A) * diagonal (weylInvSqrtDiag A) = 1 := by
   rw [diagonal_mul_diagonal]
@@ -556,18 +574,23 @@ noncomputable def unitaryIrrepDeg (G : Type*) [Group G] [Fintype G] : ConjClasse
 private noncomputable def rawIrrep (G : Type*) [Group G] [Fintype G] :
     ∀ C : ConjClasses G, Representation ℂ G (Fin (unitaryIrrepDeg G C) → ℂ) :=
   (exists_raw_irrep_family G).choose_spec.choose
+
 private lemma isIrreducible_rawIrrep (G : Type*) [Group G] [Fintype G] (C : ConjClasses G) :
     (rawIrrep G C).IsIrreducible := (exists_raw_irrep_family G).choose_spec.choose_spec.1 C
+
 private lemma pairwise_isEmpty_equiv_rawIrrep (G : Type*) [Group G] [Fintype G] :
     Pairwise fun C D ↦ IsEmpty ((rawIrrep G C).Equiv (rawIrrep G D)) :=
   (exists_raw_irrep_family G).choose_spec.choose_spec.2.1
+
 private lemma finsum_unitaryIrrepDeg_sq (G : Type*) [Group G] [Fintype G] :
     ∑ᶠ C : ConjClasses G, unitaryIrrepDeg G C ^ 2 = Nat.card G :=
   (exists_raw_irrep_family G).choose_spec.choose_spec.2.2
+
 private noncomputable def rawIrrepMatrixHom (G : Type*) [Group G] [Fintype G]
     (C : ConjClasses G) : G →* Matrix (Fin (unitaryIrrepDeg G C)) (Fin (unitaryIrrepDeg G C)) ℂ :=
   (Matrix.toLinAlgEquiv' (n := Fin (unitaryIrrepDeg G C)) (R := ℂ)).symm.toMonoidHom.comp
     (rawIrrep G C)
+
 private lemma rawIrrepMatrixHom_mulVec (G : Type*) [Group G] [Fintype G]
     (C : ConjClasses G) (g : G) (v : Fin (unitaryIrrepDeg G C) → ℂ) :
     rawIrrepMatrixHom G C g *ᵥ v = rawIrrep G C g v := by
@@ -716,9 +739,11 @@ theorem sigmaBlockDiagonal_def (D : ∀ i : k, Matrix (β i) (β i) R) :
       fromSigmaBlocks fun i j ↦
         if h : i = j then h.recOn (motive := fun j' _ ↦ Matrix (β i) (β j') R) (D i) else 0 := by
   rfl
+
 @[simp, grind =] theorem sigmaBlockDiagonal_apply_eq (D : ∀ i : k, Matrix (β i) (β i) R)
     (i : k) (x y : β i) : sigmaBlockDiagonal D ⟨i, x⟩ ⟨i, y⟩ = D i x y := by
   simp [sigmaBlockDiagonal_def]
+
 @[simp, grind =] theorem sigmaBlockDiagonal_apply_ne (D : ∀ i : k, Matrix (β i) (β i) R)
     {i j : k} (hij : i ≠ j) (x : β i) (y : β j) :
     sigmaBlockDiagonal D ⟨i, x⟩ ⟨j, y⟩ = 0 := by simp [sigmaBlockDiagonal_def, hij]
@@ -753,6 +778,7 @@ noncomputable def cayleyFourierBlock (w : G → ℂ) (C : ConjClasses G) :
 /-- Definitional expansion of `Matrix.cayleyFourierBlock`. -/
 theorem cayleyFourierBlock_def (w : G → ℂ) (C : ConjClasses G) :
     cayleyFourierBlock w C = ∑ g : G, w g • unitaryIrrepHom G C g := by rfl
+
 @[simp, grind =] theorem cayleyFourierBlock_apply (w : G → ℂ) (C : ConjClasses G)
     (r s : Fin (unitaryIrrepDeg G C)) :
     cayleyFourierBlock w C r s = ∑ g : G, w g * unitaryIrrepHom G C g r s := by
@@ -779,6 +805,7 @@ theorem peterWeylMatrix_def :
     peterWeylMatrix G = Matrix.of fun x idx ↦
       ((Real.sqrt (unitaryIrrepDeg G idx.1.1 : ℝ) / Real.sqrt (Fintype.card G : ℝ) : ℝ) : ℂ) *
         unitaryIrrepHom G idx.1.1 x⁻¹ idx.1.2 idx.2 := by rfl
+
 @[simp, grind =] theorem peterWeylMatrix_apply (x : G) (idx : PeterWeylIndex G) :
     peterWeylMatrix G x idx =
       ((Real.sqrt (unitaryIrrepDeg G idx.1.1 : ℝ) / Real.sqrt (Fintype.card G : ℝ) : ℝ) : ℂ) *
@@ -794,6 +821,7 @@ noncomputable def rightPeterWeylMatrix : Matrix G (PeterWeylIndex G) ℂ :=
 /-- Definitional expansion of `Matrix.rightPeterWeylMatrix`. -/
 theorem rightPeterWeylMatrix_def :
     rightPeterWeylMatrix G = invPermMatrix G * peterWeylMatrix G := by rfl
+
 @[simp, grind =] theorem rightPeterWeylMatrix_apply (x : G) (idx : PeterWeylIndex G) :
     rightPeterWeylMatrix G x idx =
       ((Real.sqrt (unitaryIrrepDeg G idx.1.1 : ℝ) / Real.sqrt (Fintype.card G : ℝ) : ℝ) : ℂ) *
@@ -1337,16 +1365,20 @@ def permFinThreeSwapSet : Set (Equiv.Perm (Fin 3)) :=
 /-- Definitional expansion of `SimpleGraph.permFinThreeSwapSet`. -/
 theorem permFinThreeSwapSet_def :
     permFinThreeSwapSet = {Equiv.swap 0 1, Equiv.swap 1 2, Equiv.swap 0 2} := by rfl
+
 @[simp, grind =] theorem mem_permFinThreeSwapSet_iff (σ : Equiv.Perm (Fin 3)) :
     σ ∈ permFinThreeSwapSet ↔
       σ = Equiv.swap 0 1 ∨ σ = Equiv.swap 1 2 ∨ σ = Equiv.swap 0 2 := by
   simp [permFinThreeSwapSet_def]
+
 /-- Decidable membership in `SimpleGraph.permFinThreeSwapSet`. -/
 instance instDecidablePredMemPermFinThreeSwapSet : DecidablePred (· ∈ permFinThreeSwapSet) :=
   fun σ ↦ decidable_of_iff _ (mem_permFinThreeSwapSet_iff σ).symm
+
 /-- `permFinThreeSwapSet` is closed under inversion (`S = S⁻¹`). -/
 theorem permFinThreeSwapSet_symm : permFinThreeSwapSet = permFinThreeSwapSet⁻¹ := by
   ext σ; simp only [Set.mem_inv, mem_permFinThreeSwapSet_iff]; revert σ; decide
+
 /-- `permFinThreeSwapSet` is loop-free (`1 ∉ S`). -/
 theorem one_notMem_permFinThreeSwapSet : (1 : Equiv.Perm (Fin 3)) ∉ permFinThreeSwapSet := by
   rw [mem_permFinThreeSwapSet_iff]; decide
@@ -1381,8 +1413,10 @@ def zmodTwoGenSet : Set (Multiplicative (ZMod 2)) := {Multiplicative.ofAdd (1 : 
 
 /-- Definitional expansion of `SimpleGraph.zmodTwoGenSet`. -/
 theorem zmodTwoGenSet_def : zmodTwoGenSet = {Multiplicative.ofAdd (1 : ZMod 2)} := by rfl
+
 @[simp, grind =] theorem mem_zmodTwoGenSet_iff (x : Multiplicative (ZMod 2)) :
     x ∈ zmodTwoGenSet ↔ x = Multiplicative.ofAdd (1 : ZMod 2) := by simp [zmodTwoGenSet_def]
+
 /-- Decidable membership in `SimpleGraph.zmodTwoGenSet`. -/
 instance instDecidablePredMemZmodTwoGenSet : DecidablePred (· ∈ zmodTwoGenSet) :=
   fun x ↦ decidable_of_iff _ (mem_zmodTwoGenSet_iff x).symm

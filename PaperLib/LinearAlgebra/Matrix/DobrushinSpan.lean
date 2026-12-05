@@ -71,29 +71,38 @@ variable {X : Type*} [Fintype X] [Nonempty X]
 /-- The span seminorm of `u : X → ℝ` on a nonempty finite type `X`: `max_x u x - min_x u x`. -/
 def spanSeminorm (u : X → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty u - Finset.univ.inf' Finset.univ_nonempty u
+
 theorem spanSeminorm_def (u : X → ℝ) : spanSeminorm u =
     Finset.univ.sup' Finset.univ_nonempty u - Finset.univ.inf' Finset.univ_nonempty u := rfl
+
 theorem sub_le_spanSeminorm (u : X → ℝ) (x y : X) : u x - u y ≤ spanSeminorm u :=
   sub_le_sub (Finset.le_sup' u (Finset.mem_univ x)) (Finset.inf'_le u (Finset.mem_univ y))
+
 theorem abs_sub_le_spanSeminorm (u : X → ℝ) (x y : X) : |u x - u y| ≤ spanSeminorm u :=
   abs_sub_le_iff.mpr ⟨sub_le_spanSeminorm u x y, sub_le_spanSeminorm u y x⟩
+
 theorem spanSeminorm_le_iff {u : X → ℝ} {c : ℝ} :
     spanSeminorm u ≤ c ↔ ∀ x y : X, u x - u y ≤ c := by
   refine ⟨fun h x y ↦ (sub_le_spanSeminorm u x y).trans h, fun h ↦ ?_⟩
   obtain ⟨x, _, hx⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty u
   obtain ⟨y, _, hy⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty u
   rw [spanSeminorm_def, hx, hy]; exact h x y
+
 theorem spanSeminorm_nonneg (u : X → ℝ) : 0 ≤ spanSeminorm u := by
   obtain ⟨x⟩ := ‹Nonempty X›; simpa using sub_le_spanSeminorm u x x
+
 @[simp, grind =] theorem spanSeminorm_const (c : ℝ) : spanSeminorm (Function.const X c) = 0 :=
   le_antisymm (spanSeminorm_le_iff.mpr fun _ _ ↦ by simp) (spanSeminorm_nonneg _)
+
 @[simp, grind =] theorem spanSeminorm_zero : spanSeminorm (0 : X → ℝ) = 0 :=
   spanSeminorm_const (X := X) 0
+
 @[simp, grind =] theorem spanSeminorm_neg (u : X → ℝ) : spanSeminorm (-u) = spanSeminorm u :=
   le_antisymm (spanSeminorm_le_iff.mpr fun x y ↦ by
       simpa [sub_eq_add_neg, add_comm] using sub_le_spanSeminorm u y x)
     (spanSeminorm_le_iff.mpr fun x y ↦ by
       simpa [sub_eq_add_neg, add_comm] using sub_le_spanSeminorm (-u) y x)
+
 private lemma spanSeminorm_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (u : X → ℝ) :
     spanSeminorm (c • u) = c * spanSeminorm u := by
   refine le_antisymm (spanSeminorm_le_iff.mpr fun x y ↦ ?_) ?_
@@ -102,22 +111,27 @@ private lemma spanSeminorm_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (u : X → �
   · obtain ⟨x, _, hx⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty u
     obtain ⟨y, _, hy⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty u
     rw [spanSeminorm_def, hx, hy, mul_sub]; exact sub_le_spanSeminorm (c • u) x y
+
 @[simp, grind =] theorem spanSeminorm_smul (c : ℝ) (u : X → ℝ) :
     spanSeminorm (c • u) = |c| * spanSeminorm u := by
   rcases le_total 0 c with hc | hc
   · rw [abs_of_nonneg hc]; exact spanSeminorm_smul_of_nonneg hc u
   · rw [show c • u = (-c) • (-u) by ext; simp, spanSeminorm_smul_of_nonneg (neg_nonneg.mpr hc),
       spanSeminorm_neg, abs_of_nonpos hc]
+
 theorem spanSeminorm_add_le (u v : X → ℝ) :
     spanSeminorm (u + v) ≤ spanSeminorm u + spanSeminorm v :=
   spanSeminorm_le_iff.mpr fun x y ↦ by
     rw [show (u + v) x - (u + v) y = (u x - u y) + (v x - v y) by simp; ring]
     exact add_le_add (sub_le_spanSeminorm u x y) (sub_le_spanSeminorm v x y)
+
 theorem spanSeminorm_sub_le (u v : X → ℝ) :
     spanSeminorm (u - v) ≤ spanSeminorm u + spanSeminorm v := by
   simpa [sub_eq_add_neg] using spanSeminorm_add_le u (-v)
+
 theorem spanSeminorm_sub_comm (u v : X → ℝ) : spanSeminorm (u - v) = spanSeminorm (v - u) := by
   rw [← spanSeminorm_neg, neg_sub]
+
 @[simp, grind =] theorem spanSeminorm_add_const (u : X → ℝ) (c : ℝ) :
     spanSeminorm (u + Function.const X c) = spanSeminorm u := by
   refine le_antisymm (by simpa using spanSeminorm_add_le u (Function.const X c)) ?_
@@ -131,10 +145,12 @@ theorem spanSeminorm_eq_zero_iff {u : X → ℝ} :
   obtain ⟨x₀⟩ := ‹Nonempty X›
   exact ⟨u x₀, funext fun x ↦ by
     change u x = u x₀; linarith [sub_le_spanSeminorm u x x₀, sub_le_spanSeminorm u x₀ x]⟩
+
 theorem spanSeminorm_le_two_mul_norm (u : X → ℝ) : spanSeminorm u ≤ 2 * ‖u‖ :=
   spanSeminorm_le_iff.mpr fun x y ↦ by
     have hx : |u x| ≤ ‖u‖ := norm_le_pi_norm u x; have hy : |u y| ≤ ‖u‖ := norm_le_pi_norm u y
     linarith [le_abs_self (u x), neg_le_abs (u y)]
+
 theorem abs_spanSeminorm_sub_le (u v : X → ℝ) :
     |spanSeminorm u - spanSeminorm v| ≤ spanSeminorm (u - v) :=
   abs_sub_le_iff.mpr ⟨by linarith [sub_add_cancel u v ▸ spanSeminorm_add_le (u - v) v],
@@ -148,6 +164,7 @@ theorem continuous_spanSeminorm : Continuous (spanSeminorm : (X → ℝ) → ℝ
       rw [Real.dist_eq, dist_eq_norm]
       exact (abs_spanSeminorm_sub_le u v).trans (spanSeminorm_le_two_mul_norm (u - v))
     simpa [ENNReal.coe_ofNat] using ENNReal.ofReal_le_ofReal hle
+
 theorem spanSeminorm_sum_le {ι : Type*} (s : Finset ι) (f : ι → X → ℝ) :
     spanSeminorm (∑ k ∈ s, f k) ≤ ∑ k ∈ s, spanSeminorm (f k) := by
   classical
@@ -193,9 +210,11 @@ variable {X : Type*} [Fintype X] [Nonempty X]
 /-- Dobrushin's ergodicity coefficient `1 - min_{x, y} ∑ z, min (P x z) (P y z)`. -/
 def dobrushinCoeff (P : Matrix X X ℝ) : ℝ :=
   1 - Finset.univ.inf' Finset.univ_nonempty (fun xy : X × X ↦ ∑ z : X, min (P xy.1 z) (P xy.2 z))
+
 theorem dobrushinCoeff_def (P : Matrix X X ℝ) : dobrushinCoeff P =
     1 - Finset.univ.inf' Finset.univ_nonempty
       (fun xy : X × X ↦ ∑ z : X, min (P xy.1 z) (P xy.2 z)) := rfl
+
 theorem dobrushinCoeff_eq_sup' (P : Matrix X X ℝ) :
     dobrushinCoeff P = Finset.univ.sup' Finset.univ_nonempty
       (fun xy : X × X ↦ 1 - ∑ z : X, min (P xy.1 z) (P xy.2 z)) := by
@@ -206,18 +225,22 @@ theorem dobrushinCoeff_eq_sup' (P : Matrix X X ℝ) :
       (f := fun xy : X × X ↦ 1 - ∑ z : X, min (P xy.1 z) (P xy.2 z)) (Finset.mem_univ xy₀))
     (Finset.sup'_le _ _ fun xy _ ↦ sub_le_sub_left (Finset.inf'_le
       (f := fun xy : X × X ↦ ∑ z : X, min (P xy.1 z) (P xy.2 z)) (Finset.mem_univ xy)) 1)
+
 theorem dobrushinCoeff_nonneg [DecidableEq X] {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) : 0 ≤ dobrushinCoeff P := by
   rw [dobrushinCoeff_def, sub_nonneg]; obtain ⟨x₀⟩ := ‹Nonempty X›
   exact (Finset.inf'_le (f := fun xy : X × X ↦ ∑ z : X, min (P xy.1 z) (P xy.2 z))
     (Finset.mem_univ (x₀, x₀))).trans_eq (by simp [sum_row_of_mem_rowStochastic hP x₀])
+
 theorem dobrushinCoeff_le_one [DecidableEq X] {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) : dobrushinCoeff P ≤ 1 :=
   sub_le_self _ (Finset.le_inf' _ _ fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
     le_min (nonneg_of_mem_rowStochastic hP) (nonneg_of_mem_rowStochastic hP))
+
 theorem dobrushinCoeff_mem_Icc [DecidableEq X] {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) : dobrushinCoeff P ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨dobrushinCoeff_nonneg hP, dobrushinCoeff_le_one hP⟩
+
 theorem dobrushinCoeff_eq_zero_of_subsingleton [DecidableEq X] [Subsingleton X]
     {P : Matrix X X ℝ} (hP : P ∈ rowStochastic ℝ X) : dobrushinCoeff P = 0 :=
   le_antisymm (dobrushinCoeff_eq_sup' P ▸ Finset.sup'_le _ _ fun xy _ ↦ by
@@ -361,8 +384,10 @@ variable [DecidableEq X]
 /-- The discounted stochastic resolvent `stochResolvent P α = (1 - α • P)⁻¹ * P`. -/
 noncomputable def stochResolvent (P : Matrix X X ℝ) (α : ℝ) : Matrix X X ℝ :=
   ((1 : Matrix X X ℝ) - α • P)⁻¹ * P
+
 theorem stochResolvent_def (P : Matrix X X ℝ) (α : ℝ) :
     stochResolvent P α = ((1 : Matrix X X ℝ) - α • P)⁻¹ * P := rfl
+
 @[simp, grind =] theorem stochResolvent_zero (P : Matrix X X ℝ) : stochResolvent P 0 = P := by
   simp [stochResolvent_def]
 end StochResolventDefs
@@ -413,6 +438,7 @@ theorem isUnit_one_sub_smul_of_mem_rowStochastic {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) {α : ℝ} (hα : |α| < 1) : IsUnit ((1 : Matrix X X ℝ) - α • P) :=
   (hasSum_pow_smul_inv_one_sub_of_nonneg zero_le_one (fun _ _ ↦ nonneg_of_mem_rowStochastic hP)
     (sum_row_of_mem_rowStochastic hP) (by simpa using hα)).1
+
 theorem det_one_sub_smul_ne_zero_of_mem_rowStochastic {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) {α : ℝ} (hα : |α| < 1) : ((1 : Matrix X X ℝ) - α • P).det ≠ 0 :=
   isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det _).mp
@@ -435,6 +461,7 @@ theorem inv_one_sub_smul_nonneg_of_mem_rowStochastic {P : Matrix X X ℝ}
         (abs_lt.mpr ⟨by linarith [hα.1], hα.2⟩)) i) j
   exact hentry.tsum_eq ▸ tsum_nonneg fun k ↦ mul_nonneg (pow_nonneg hα.1 k)
     (nonneg_of_mem_rowStochastic (Submonoid.pow_mem _ hP k))
+
 theorem inv_one_sub_smul_mulVec_one {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) {α : ℝ} (hα : |α| < 1) :
     ((1 : Matrix X X ℝ) - α • P)⁻¹ *ᵥ 1 = (1 - α)⁻¹ • 1 := by
@@ -445,6 +472,7 @@ theorem inv_one_sub_smul_mulVec_one {P : Matrix X X ℝ}
       sub_smul])
   rw [mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, one_mulVec, mulVec_smul] at h
   simpa [smul_smul, inv_mul_cancel₀ h1α] using congrArg ((1 - α)⁻¹ • ·) h.symm
+
 theorem commute_inv_one_sub_smul_self {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) {α : ℝ} (hα : |α| < 1) :
     Commute ((1 : Matrix X X ℝ) - α • P)⁻¹ P := by
@@ -456,6 +484,7 @@ theorem commute_inv_one_sub_smul_self {P : Matrix X X ℝ}
   simpa only [Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hdet, Matrix.mul_one,
     ← Matrix.mul_assoc ((1 : Matrix X X ℝ) - α • P)⁻¹ ((1 : Matrix X X ℝ) - α • P),
     Matrix.nonsing_inv_mul _ hdet, Matrix.one_mul] using h.symm
+
 theorem stochResolvent_eq_mul_inv {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) {α : ℝ} (hα : |α| < 1) :
     stochResolvent P α = P * ((1 : Matrix X X ℝ) - α • P)⁻¹ := commute_inv_one_sub_smul_self hP hα
@@ -468,11 +497,13 @@ theorem hasSum_stochResolvent {P : Matrix X X ℝ}
     pow_succ] using (hasSum_pow_smul_inv_one_sub_of_mem_rowStochastic hP hα).map
       (AddMonoidHom.mk' (fun M : Matrix X X ℝ ↦ M * P) fun A B ↦ add_mul A B P)
       (continuous_id.matrix_mul continuous_const)
+
 theorem stochResolvent_nonneg {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) {α : ℝ} (hα : α ∈ Set.Ico (0 : ℝ) 1) (i j : X) :
     0 ≤ stochResolvent P α i j :=
   Finset.sum_nonneg fun k _ ↦ mul_nonneg
     (inv_one_sub_smul_nonneg_of_mem_rowStochastic hP hα i k) (nonneg_of_mem_rowStochastic hP)
+
 theorem stochResolvent_pow_mulVec_one {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) {α : ℝ} (hα : |α| < 1) (k : ℕ) :
     (stochResolvent P α) ^ k *ᵥ 1 = (1 - α)⁻¹ ^ k • 1 := by
@@ -481,11 +512,13 @@ theorem stochResolvent_pow_mulVec_one {P : Matrix X X ℝ}
   | succ k ih =>
     rw [pow_succ', ← mulVec_mulVec, ih, mulVec_smul, stochResolvent_def, ← mulVec_mulVec,
       one_vecMul_of_mem_rowStochastic hP, inv_one_sub_smul_mulVec_one hP hα, smul_smul, ← pow_succ]
+
 theorem rowSum_stochResolvent_pow_eq {P : Matrix X X ℝ} (hP : P ∈ rowStochastic ℝ X)
     {α : ℝ} (hα : α ∈ Set.Ico (0 : ℝ) 1) (n : ℕ) (i : X) :
     ∑ j : X, ((stochResolvent P α) ^ n) i j = (1 - α)⁻¹ ^ n := by
   simpa [mulVec, dotProduct] using congrFun
     (stochResolvent_pow_mulVec_one hP (abs_lt.mpr ⟨by linarith [hα.1], hα.2⟩) n) i
+
 /-- Entrywise nonnegativity of powers of `stochResolvent P α` for `P ∈ rowStochastic ℝ X` and
 `α ∈ [0, 1)`. -/
 theorem stochResolvent_pow_nonneg {P : Matrix X X ℝ} (hP : P ∈ rowStochastic ℝ X)
@@ -558,12 +591,14 @@ theorem spanSeminorm_stochResolvent_pow_mulVec_le {P : Matrix X X ℝ}
   | succ n ih =>
     rw [pow_succ', ← mulVec_mulVec, pow_succ', mul_assoc]
     exact (hstep _).trans (mul_le_mul_of_nonneg_left ih (div_nonneg hδ0 (by linarith)))
+
 theorem one_sub_smul_mul_one_sub_sub_smul_stochResolvent {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) {α β : ℝ} (hα : |α| < 1) :
     ((1 : Matrix X X ℝ) - α • P) * (1 - (β - α) • stochResolvent P α) = 1 - β • P := by
   have hdet := (Matrix.isUnit_iff_isUnit_det _).mp (isUnit_one_sub_smul_of_mem_rowStochastic hP hα)
   rw [mul_sub, Matrix.mul_one, Matrix.mul_smul, stochResolvent_def, ← Matrix.mul_assoc,
     Matrix.mul_nonsing_inv _ hdet, Matrix.one_mul, sub_smul]; abel
+
 theorem isUnit_one_sub_sub_smul_stochResolvent {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) {α β : ℝ} (hα : |α| < 1) (hβ : |β| < 1) :
     IsUnit ((1 : Matrix X X ℝ) - (β - α) • stochResolvent P α) := by
@@ -571,6 +606,7 @@ theorem isUnit_one_sub_sub_smul_stochResolvent {P : Matrix X X ℝ}
   rw [← one_sub_smul_mul_one_sub_sub_smul_stochResolvent hP (β := β) hα,
     Matrix.isUnit_iff_isUnit_det, det_mul] at hB
   exact (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_of_mul_isUnit_right hB)
+
 theorem inv_one_sub_smul_eq_inv_mul_inv {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) {α β : ℝ} (hα : |α| < 1) (hβ : |β| < 1) :
     ((1 : Matrix X X ℝ) - β • P)⁻¹ =
@@ -582,6 +618,7 @@ theorem inv_one_sub_smul_eq_inv_mul_inv {P : Matrix X X ℝ}
   rw [← one_sub_smul_mul_one_sub_sub_smul_stochResolvent hP (β := β) hα, Matrix.mul_assoc,
     ← Matrix.mul_assoc ((1 : Matrix X X ℝ) - α • P)⁻¹, Matrix.nonsing_inv_mul _ hdetA,
     Matrix.one_mul, Matrix.nonsing_inv_mul _ hdetS]
+
 theorem stochResolvent_eq_inv_mul_stochResolvent {P : Matrix X X ℝ}
     (hP : P ∈ rowStochastic ℝ X) {α β : ℝ} (hα : |α| < 1) (hβ : |β| < 1) :
     stochResolvent P β =
@@ -621,10 +658,13 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 def affineKrylovVec (Q : Matrix X X ℝ) (v : X → ℝ) : ℕ → X → ℝ
   | 0 => 1
   | i + 1 => Q ^ i *ᵥ v
+
 theorem affineKrylovVec_def (Q : Matrix X X ℝ) (v : X → ℝ) (n : ℕ) :
     affineKrylovVec Q v n = match n with | 0 => 1 | i + 1 => Q ^ i *ᵥ v := by cases n <;> rfl
+
 @[simp, grind =] theorem affineKrylovVec_zero (Q : Matrix X X ℝ) (v : X → ℝ) :
     affineKrylovVec Q v 0 = 1 := rfl
+
 @[simp, grind =] theorem affineKrylovVec_succ (Q : Matrix X X ℝ) (v : X → ℝ) (i : ℕ) :
     affineKrylovVec Q v (i + 1) = Q ^ i *ᵥ v := rfl
 end AffineKrylovVec
@@ -642,6 +682,7 @@ noncomputable def affineKrylovDim (P : Matrix X X ℝ) (α : ℝ) (v : X → ℝ
       rw [Fintype.linearIndependent_iff]; intro g hg i; fin_cases i
       rw [Fin.sum_univ_one, Fin.val_zero, affineKrylovVec_zero] at hg
       obtain ⟨x₀⟩ := ‹Nonempty X›; simpa using congrFun hg x₀⟩⟩
+
 theorem affineKrylovDim_def (P : Matrix X X ℝ) (α : ℝ) (v : X → ℝ) :
     affineKrylovDim P α v = by
       classical
@@ -651,11 +692,13 @@ theorem affineKrylovDim_def (P : Matrix X X ℝ) (α : ℝ) (v : X → ℝ) :
           rw [Fintype.linearIndependent_iff]; intro g hg i; fin_cases i
           rw [Fin.sum_univ_one, Fin.val_zero, affineKrylovVec_zero] at hg
           obtain ⟨x₀⟩ := ‹Nonempty X›; simpa using congrFun hg x₀⟩⟩ := rfl
+
 private lemma linearIndependent_affineKrylovVec_one (Q : Matrix X X ℝ) (v : X → ℝ) :
     LinearIndependent ℝ (fun i : Fin 1 ↦ affineKrylovVec Q v i.1) := by
   rw [Fintype.linearIndependent_iff]; intro g hg i; fin_cases i
   rw [Fin.sum_univ_one, Fin.val_zero, affineKrylovVec_zero] at hg
   obtain ⟨x₀⟩ := ‹Nonempty X›; simpa using congrFun hg x₀
+
 private lemma affineKrylovDim_spec (P : Matrix X X ℝ) (α : ℝ) (v : X → ℝ) :
     (1 ≤ affineKrylovDim P α v ∧ affineKrylovDim P α v ≤ Fintype.card X) ∧
       LinearIndependent ℝ (fun i : Fin (affineKrylovDim P α v) ↦
@@ -672,14 +715,18 @@ private lemma affineKrylovDim_spec (P : Matrix X X ℝ) (α : ℝ) (v : X → �
   exact ⟨Finset.mem_Icc.mp (Finset.mem_filter.mp hmem).1, (Finset.mem_filter.mp hmem).2,
     fun k hk1 hk2 hli ↦ Finset.le_max' s k
       (Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hk1, hk2⟩, hli⟩)⟩
+
 theorem affineKrylovDim_pos (P : Matrix X X ℝ) (α : ℝ) (v : X → ℝ) :
     1 ≤ affineKrylovDim P α v := (affineKrylovDim_spec P α v).1.1
+
 theorem affineKrylovDim_le_card (P : Matrix X X ℝ) (α : ℝ) (v : X → ℝ) :
     affineKrylovDim P α v ≤ Fintype.card X := (affineKrylovDim_spec P α v).1.2
+
 theorem linearIndependent_affineKrylovVec_of_le (P : Matrix X X ℝ) (α : ℝ) (v : X → ℝ)
     {k : ℕ} (hk : k ≤ affineKrylovDim P α v) :
     LinearIndependent ℝ (fun i : Fin k ↦ affineKrylovVec (stochResolvent P α) v i.1) :=
   (affineKrylovDim_spec P α v).2.1.comp (Fin.castLE hk) (Fin.castLE_injective hk)
+
 theorem not_linearIndependent_affineKrylovVec_succ (P : Matrix X X ℝ) (α : ℝ) (v : X → ℝ) :
     ¬ LinearIndependent ℝ (fun i : Fin (affineKrylovDim P α v + 1) ↦
       affineKrylovVec (stochResolvent P α) v i.1) := fun hli ↦ by
@@ -715,6 +762,7 @@ theorem affineKrylovDim_eq_one_iff (P : Matrix X X ℝ) (α : ℝ) (v : X → �
     have hli := Fintype.linearIndependent_iff.mp
       (linearIndependent_affineKrylovVec_of_le P α (c • 1) (k := 2) (by omega))
     simpa using hli ![c, -1] (by rw [Fin.sum_univ_two]; simp [pow_zero, one_mulVec, neg_smul]) 1
+
 theorem two_le_affineKrylovDim_iff (P : Matrix X X ℝ) (α : ℝ) (v : X → ℝ) :
     2 ≤ affineKrylovDim P α v ↔ ∀ c : ℝ, v ≠ c • 1 := by
   have := affineKrylovDim_pos P α v; have hiff := affineKrylovDim_eq_one_iff P α v

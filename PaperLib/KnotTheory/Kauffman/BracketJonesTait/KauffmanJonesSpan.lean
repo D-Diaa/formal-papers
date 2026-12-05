@@ -510,14 +510,19 @@ private lemma orbitCount_eq_dedup_length {m : ℕ} (σ : Equiv.Perm (Fin m)) :
 
 private abbrev fig8WordWith (ε₀ ε₁ ε₂ ε₃ : ℤˣ) : BraidWord 3 :=
   [(0, ε₀), (1, ε₁), (0, ε₂), (1, ε₃)]
+
 private abbrev fig8Word : BraidWord 3 := fig8WordWith 1 (-1) 1 (-1)
+
 private abbrev fig8MirrorWord : BraidWord 3 := fig8WordWith (-1) 1 (-1) 1
+
 /-- Oriented PD-code of the 4-crossing figure-eight knot `4₁`, constructed as the closure of the
 3-strand braid word `σ₀ σ₁⁻¹ σ₀ σ₁⁻¹`. -/
 def figureEightKnotPDCode : OrientedPDCode 4 :=
   BraidWord.closure (n := 3) [(0, 1), (1, -1), (0, 1), (1, -1)]
+
 private lemma figureEightKnotPDCode_def :
     figureEightKnotPDCode = fig8Word.closure := rfl
+
 private lemma fig8_crossingsAt_vals (ε₀ ε₁ ε₂ ε₃ : ℤˣ) :
     (fig8WordWith ε₀ ε₁ ε₂ ε₃).crossingsAt 0 = [0, 2] ∧
       (fig8WordWith ε₀ ε₁ ε₂ ε₃).crossingsAt 1 = [0, 1, 2, 3] ∧
@@ -525,16 +530,20 @@ private lemma fig8_crossingsAt_vals (ε₀ ε₁ ε₂ ε₃ : ℤˣ) :
   refine ⟨?_, ?_, ?_⟩ <;>
     (rw [BraidWord.crossingsAt_cons, BraidWord.crossingsAt_cons, BraidWord.crossingsAt_cons,
        BraidWord.crossingsAt_cons, BraidWord.crossingsAt_nil]; simp [Fin.ext_iff])
+
 private lemma fig8_crossingless_with (ε₀ ε₁ ε₂ ε₃ : ℤˣ) :
     (fig8WordWith ε₀ ε₁ ε₂ ε₃).closure.crossinglessComponentCount = 0 := by
   obtain ⟨h0, h1, h2⟩ := fig8_crossingsAt_vals ε₀ ε₁ ε₂ ε₃
   rw [BraidWord.crossinglessComponentCount_closure, Finset.card_eq_zero,
     Finset.filter_eq_empty_iff]
   intro p _; fin_cases p <;> simp [h0, h1, h2]
+
 private lemma fig8_crossingless : figureEightKnotPDCode.crossinglessComponentCount = 0 :=
   fig8_crossingless_with 1 (-1) 1 (-1)
+
 private lemma fig8_halfEdge : figureEightKnotPDCode.halfEdge = 1 :=
   figureEightKnotPDCode_def ▸ fig8Word.halfEdge_closure
+
 private lemma fig8_overPair (j : Fin 4) :
     figureEightKnotPDCode.overPair j = decide (j.val % 2 = 0) := by
   rw [figureEightKnotPDCode_def, BraidWord.overPair_closure]

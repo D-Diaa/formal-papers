@@ -56,11 +56,13 @@ noncomputable def matrixDyadicMaximal (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
   ⨆ (I : UnitDyadic) (_ : x ∈ I.toSet), ENNReal.ofReal (Matrix.weightedNorm (W x)
     ((⨍ y in I.toSet, W y ∂volume)⁻¹.toEuclideanLin
       (⨍ y in I.toSet, (W y).toEuclideanLin (f y) ∂volume)))
+
 theorem matrixDyadicMaximal_def (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) (x : ℝ) :
     matrixDyadicMaximal W f x = ⨆ (I : UnitDyadic) (_ : x ∈ I.toSet),
       ENNReal.ofReal (Matrix.weightedNorm (W x) ((⨍ y in I.toSet, W y ∂volume)⁻¹.toEuclideanLin
         (⨍ y in I.toSet, (W y).toEuclideanLin (f y) ∂volume))) := rfl
+
 /-- Matrix-weighted dyadic convex-body maximal operator on $[0, 1)$:
 $M_W^c f(x) = \sup_{I \ni x, \, |\varphi| \le 1}
 \|W(x)^{1/2} \langle W \rangle_I^{-1} \langle \varphi W f \rangle_I\|$. -/
@@ -70,12 +72,14 @@ noncomputable def matrixConvexBodyMaximal (W : ℝ → Matrix (Fin d) (Fin d) �
     (φ : ℝ → ℝ) (_ : Measurable φ) (_ : ∀ y, φ y ∈ Set.Icc (-1 : ℝ) 1),
     ENNReal.ofReal (Matrix.weightedNorm (W x) ((⨍ y in I.toSet, W y ∂volume)⁻¹.toEuclideanLin
       (⨍ y in I.toSet, φ y • (W y).toEuclideanLin (f y) ∂volume)))
+
 theorem matrixConvexBodyMaximal_def (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) (x : ℝ) :
     matrixConvexBodyMaximal W f x = ⨆ (I : UnitDyadic) (_ : x ∈ I.toSet)
       (φ : ℝ → ℝ) (_ : Measurable φ) (_ : ∀ y, φ y ∈ Set.Icc (-1 : ℝ) 1),
       ENNReal.ofReal (Matrix.weightedNorm (W x) ((⨍ y in I.toSet, W y ∂volume)⁻¹.toEuclideanLin
         (⨍ y in I.toSet, φ y • (W y).toEuclideanLin (f y) ∂volume))) := rfl
+
 /-- Truncated matrix-weighted convex-body maximal operator restricting to dyadic levels `≤ n`. -/
 noncomputable def matrixConvexBodyMaximalTrunc (n : ℕ) (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) (x : ℝ) : ℝ≥0∞ :=
@@ -83,37 +87,46 @@ noncomputable def matrixConvexBodyMaximalTrunc (n : ℕ) (W : ℝ → Matrix (Fi
     (φ : ℝ → ℝ) (_ : Measurable φ) (_ : ∀ y, φ y ∈ Set.Icc (-1 : ℝ) 1),
     ENNReal.ofReal (Matrix.weightedNorm (W x) ((⨍ y in I.toSet, W y ∂volume)⁻¹.toEuclideanLin
       (⨍ y in I.toSet, φ y • (W y).toEuclideanLin (f y) ∂volume)))
+
 theorem matrixConvexBodyMaximalTrunc_def (n : ℕ) (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) (x : ℝ) :
     matrixConvexBodyMaximalTrunc n W f x = ⨆ (I : UnitDyadic) (_ : I.level ≤ n) (_ : x ∈ I.toSet)
       (φ : ℝ → ℝ) (_ : Measurable φ) (_ : ∀ y, φ y ∈ Set.Icc (-1 : ℝ) 1),
       ENNReal.ofReal (Matrix.weightedNorm (W x) ((⨍ y in I.toSet, W y ∂volume)⁻¹.toEuclideanLin
         (⨍ y in I.toSet, φ y • (W y).toEuclideanLin (f y) ∂volume))) := rfl
+
 @[simp, grind =] theorem matrixDyadicMaximal_zero_fun (W : ℝ → Matrix (Fin d) (Fin d) ℝ) (x : ℝ) :
     matrixDyadicMaximal W 0 x = 0 := by simp [matrixDyadicMaximal_def]
+
 @[simp, grind =] theorem matrixConvexBodyMaximal_zero_fun (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (x : ℝ) : matrixConvexBodyMaximal W 0 x = 0 := by simp [matrixConvexBodyMaximal_def]
+
 @[simp, grind =] theorem matrixConvexBodyMaximalTrunc_zero_fun (n : ℕ)
     (W : ℝ → Matrix (Fin d) (Fin d) ℝ) (x : ℝ) :
     matrixConvexBodyMaximalTrunc n W 0 x = 0 := by simp [matrixConvexBodyMaximalTrunc_def]
+
 theorem matrixDyadicMaximal_eq_zero_of_notMem_Ico (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) {x : ℝ} (hx : x ∉ Set.Ico (0 : ℝ) 1) :
     matrixDyadicMaximal W f x = 0 :=
   iSup_eq_bot.mpr fun I ↦ iSup_eq_bot.mpr fun hxI ↦ (hx (I.toSet_subset_Ico hxI)).elim
+
 theorem matrixConvexBodyMaximal_eq_zero_of_notMem_Ico (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) {x : ℝ} (hx : x ∉ Set.Ico (0 : ℝ) 1) :
     matrixConvexBodyMaximal W f x = 0 :=
   iSup_eq_bot.mpr fun I ↦ iSup_eq_bot.mpr fun hxI ↦ (hx (I.toSet_subset_Ico hxI)).elim
+
 theorem matrixConvexBodyMaximalTrunc_eq_zero_of_notMem_Ico (n : ℕ)
     (W : ℝ → Matrix (Fin d) (Fin d) ℝ) (f : ℝ → EuclideanSpace ℝ (Fin d)) {x : ℝ}
     (hx : x ∉ Set.Ico (0 : ℝ) 1) : matrixConvexBodyMaximalTrunc n W f x = 0 :=
   iSup_eq_bot.mpr fun I ↦ iSup_eq_bot.mpr fun _ ↦
     iSup_eq_bot.mpr fun hxI ↦ (hx (I.toSet_subset_Ico hxI)).elim
+
 theorem le_matrixDyadicMaximal (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) {I : UnitDyadic} {x : ℝ} (hx : x ∈ I.toSet) :
     ENNReal.ofReal (Matrix.weightedNorm (W x) ((⨍ y in I.toSet, W y ∂volume)⁻¹.toEuclideanLin
       (⨍ y in I.toSet, (W y).toEuclideanLin (f y) ∂volume))) ≤ matrixDyadicMaximal W f x :=
   le_iSup₂_of_le I hx le_rfl
+
 theorem le_matrixConvexBodyMaximal (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) {I : UnitDyadic} {x : ℝ} (hx : x ∈ I.toSet)
     {φ : ℝ → ℝ} (hφm : Measurable φ) (hφb : ∀ y, φ y ∈ Set.Icc (-1 : ℝ) 1) :
@@ -122,6 +135,7 @@ theorem le_matrixConvexBodyMaximal (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
       matrixConvexBodyMaximal W f x :=
   le_iSup_of_le I <| le_iSup_of_le hx <| le_iSup_of_le φ <|
     le_iSup_of_le hφm <| le_iSup_of_le hφb le_rfl
+
 /-- Pointwise domination $M_W f \le M_W^c f$ (taking the constant multiplier $\varphi \equiv 1$). -/
 theorem matrixDyadicMaximal_le_matrixConvexBodyMaximal (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) :
@@ -129,15 +143,18 @@ theorem matrixDyadicMaximal_le_matrixConvexBodyMaximal (W : ℝ → Matrix (Fin 
   iSup₂_le fun _ hxI ↦ by
     simpa only [one_smul] using le_matrixConvexBodyMaximal W f hxI
       (φ := fun _ ↦ (1 : ℝ)) measurable_const (fun _ ↦ ⟨by norm_num, le_rfl⟩)
+
 theorem matrixConvexBodyMaximalTrunc_mono {m n : ℕ} (hmn : m ≤ n)
     (W : ℝ → Matrix (Fin d) (Fin d) ℝ) (f : ℝ → EuclideanSpace ℝ (Fin d)) :
     matrixConvexBodyMaximalTrunc m W f ≤ matrixConvexBodyMaximalTrunc n W f := fun _ ↦
   iSup_mono fun _ ↦ iSup_le fun hI ↦ le_iSup_of_le (hI.trans hmn) le_rfl
+
 theorem iSup_matrixConvexBodyMaximalTrunc (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) (x : ℝ) :
     ⨆ n : ℕ, matrixConvexBodyMaximalTrunc n W f x = matrixConvexBodyMaximal W f x :=
   le_antisymm (iSup_le fun _ ↦ iSup_mono fun _ ↦ iSup_le fun _ ↦ le_rfl)
     (iSup_le fun I ↦ le_iSup_of_le I.level (le_iSup_of_le I (le_iSup_of_le le_rfl le_rfl)))
+
 /-- Reformulation of `matrixConvexBodyMaximal` as a supremum over `convexBodyAvg`. -/
 theorem matrixConvexBodyMaximal_eq_iSup_convexBodyAvg (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d)) (x : ℝ) :
@@ -151,6 +168,7 @@ theorem matrixConvexBodyMaximal_eq_iSup_convexBodyAvg (W : ℝ → Matrix (Fin d
       le_iSup₂_of_le _ ⟨φ, hφm, hφb, rfl⟩ le_rfl)
     (iSup₂_le fun _ ⟨φ, hφm, hφb, hEq⟩ ↦
       hEq ▸ le_iSup_of_le φ (le_iSup_of_le hφm (le_iSup_of_le hφb le_rfl)))
+
 /-- Equivalence between `matrixConvexBodyMaximal` and the `weightedSetNorm` of the transformed
 convex-body average $\langle W \rangle_I^{-1} \langle\langle W f \rangle\rangle_I$. -/
 theorem matrixConvexBodyMaximal_eq_iSup_weightedSetNorm {W : ℝ → Matrix (Fin d) (Fin d) ℝ}
@@ -207,6 +225,7 @@ private lemma measurable_iSup_mem_toSet {I : UnitDyadic} {g : ℝ → ℝ≥0∞
     Measurable (matrixDyadicMaximal W f) :=
   Measurable.iSup fun _ ↦ measurable_iSup_mem_toSet
     (ENNReal.measurable_ofReal.comp (Matrix.measurable_weightedNorm hW measurable_const))
+
 /-- Measurability of `matrixConvexBodyMaximalTrunc n W f` for any measurable matrix field `W`. -/
 @[fun_prop] theorem measurable_matrixConvexBodyMaximalTrunc (n : ℕ)
     {W : ℝ → Matrix (Fin d) (Fin d) ℝ} (hW : Measurable W) (f : ℝ → EuclideanSpace ℝ (Fin d)) :
@@ -237,6 +256,7 @@ private lemma measurable_iSup_mem_toSet {I : UnitDyadic} {g : ℝ → ℝ≥0∞
   rw [hfun]; have : Countable D := hDc.to_subtype
   exact Measurable.iSup fun _ ↦
     ENNReal.measurable_ofReal.comp (Matrix.measurable_weightedNorm hW measurable_const)
+
 /-- Measurability of `matrixConvexBodyMaximal W f` for any measurable matrix field `W`. -/
 @[fun_prop] theorem measurable_matrixConvexBodyMaximal {W : ℝ → Matrix (Fin d) (Fin d) ℝ}
     (hW : Measurable W) (f : ℝ → EuclideanSpace ℝ (Fin d)) :
@@ -259,20 +279,24 @@ def HasMatrixConvexBodyMaximalBoundOn (W : ℝ → Matrix (Fin d) (Fin d) ℝ) (
   ∀ f : ℝ → EuclideanSpace ℝ (Fin d), MemMatrixWeightedL2On (Set.Ico (0 : ℝ) 1) W f →
     ∫⁻ x in Set.Ico (0 : ℝ) 1, (matrixConvexBodyMaximal W f x) ^ 2 ∂volume ≤
       (C : ℝ≥0∞) * matrixWeightedL2ENormSqOn (Set.Ico (0 : ℝ) 1) W f
+
 @[simp, grind =] theorem hasMatrixConvexBodyMaximalBoundOn_iff
     {W : ℝ → Matrix (Fin d) (Fin d) ℝ} {C : ℝ≥0} :
     HasMatrixConvexBodyMaximalBoundOn W C ↔
       ∀ f : ℝ → EuclideanSpace ℝ (Fin d), MemMatrixWeightedL2On (Set.Ico (0 : ℝ) 1) W f →
         ∫⁻ x in Set.Ico (0 : ℝ) 1, (matrixConvexBodyMaximal W f x) ^ 2 ∂volume ≤
           (C : ℝ≥0∞) * matrixWeightedL2ENormSqOn (Set.Ico (0 : ℝ) 1) W f := Iff.rfl
+
 /-- Predicate asserting that `matrixConvexBodyMaximal W` is bounded from $L^2_W([0, 1))$ to
 $L^2([0, 1))$. -/
 def IsMatrixConvexBodyMaximalBounded (W : ℝ → Matrix (Fin d) (Fin d) ℝ) : Prop :=
   ∃ C : ℝ≥0, HasMatrixConvexBodyMaximalBoundOn W C
+
 @[simp, grind =] theorem isMatrixConvexBodyMaximalBounded_iff
     {W : ℝ → Matrix (Fin d) (Fin d) ℝ} :
     IsMatrixConvexBodyMaximalBounded W ↔ ∃ C : ℝ≥0, HasMatrixConvexBodyMaximalBoundOn W C :=
   Iff.rfl
+
 /-- An $L^2_W([0, 1))$ function whose convex-body maximal function has infinite $L^2$ norm
 refutes `IsMatrixConvexBodyMaximalBounded W`. -/
 theorem not_isMatrixConvexBodyMaximalBounded_of_lintegral_eq_top
@@ -790,18 +814,23 @@ noncomputable def shellAffine (k : ℕ) : ℝ ≃ᵐ ℝ where
       mul_inv_cancel₀ (by positivity), one_mul, add_sub_cancel_right]
   measurable_toFun := (measurable_const.mul measurable_id).sub measurable_const
   measurable_invFun := (measurable_id.add measurable_const).mul measurable_const
+
 @[simp, grind =] theorem shellAffine_apply (k : ℕ) (x : ℝ) :
     shellAffine k x = (2 : ℝ) ^ (k + 1) * x - 1 := rfl
+
 @[simp, grind =] theorem shellAffine_symm_apply (k : ℕ) (y : ℝ) :
     (shellAffine k).symm y = (y + 1) * (2 : ℝ) ^ (-((k + 1 : ℕ) : ℤ)) := rfl
+
 theorem shellAffine_preimage_toSet (k : ℕ) (I : UnitDyadic) :
     shellAffine k ⁻¹' I.toSet = (UnitDyadic.transplant k I).toSet := by
   rw [UnitDyadic.toSet_transplant]; ext x; simp only [Set.mem_preimage, Set.mem_image]
   exact ⟨fun hx ↦ ⟨shellAffine k x, hx, (shellAffine k).left_inv x⟩, fun ⟨t, ht, hEq⟩ ↦ by
     rwa [show shellAffine k x = t by rw [← hEq]; exact (shellAffine k).right_inv t]⟩
+
 theorem shellAffine_preimage_Ico (k : ℕ) :
     shellAffine k ⁻¹' Set.Ico (0 : ℝ) 1 = (UnitDyadic.shellInterval k).toSet := by
   rw [← UnitDyadic.toSet_root, shellAffine_preimage_toSet, UnitDyadic.transplant_root]
+
 theorem map_volume_shellAffine (k : ℕ) :
     Measure.map (shellAffine k) volume =
       ENNReal.ofReal ((2 : ℝ) ^ (-((k + 1 : ℕ) : ℤ))) • volume := by
@@ -813,6 +842,7 @@ theorem map_volume_shellAffine (k : ℕ) :
     Module.finrank_self, pow_one, abs_of_nonneg (by positivity), ← zpow_natCast, ← zpow_neg,
     Measure.map_smul, map_add_right_eq_self]
   exact (measurable_add_const (-1 : ℝ)).aemeasurable
+
 theorem setLIntegral_comp_shellAffine (k : ℕ) {s : Set ℝ} (hs : MeasurableSet s) (g : ℝ → ℝ≥0∞) :
     ∫⁻ x in shellAffine k ⁻¹' s, g (shellAffine k x) ∂volume =
       ENNReal.ofReal ((2 : ℝ) ^ (-((k + 1 : ℕ) : ℤ))) * ∫⁻ y in s, g y ∂volume := by
@@ -825,12 +855,14 @@ theorem setLIntegral_comp_shellAffine (k : ℕ) {s : Set ℝ} (hs : MeasurableSe
   rw [← lintegral_indicator ((shellAffine k).measurable hs), hind,
     ← lintegral_map_equiv (s.indicator g) (shellAffine k), map_volume_shellAffine,
     lintegral_smul_measure, lintegral_indicator hs]; rfl
+
 theorem setIntegral_comp_shellAffine {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (k : ℕ) (s : Set ℝ) (g : ℝ → E) :
     ∫ x in shellAffine k ⁻¹' s, g (shellAffine k x) ∂volume =
       (2 : ℝ) ^ (-((k + 1 : ℕ) : ℤ)) • ∫ y in s, g y ∂volume := by
   rw [(setIntegral_map_equiv (μ := volume) (shellAffine k) g s).symm, map_volume_shellAffine,
     Measure.restrict_smul, integral_smul_measure, ENNReal.toReal_ofReal (zpow_nonneg zero_le_two _)]
+
 theorem setAverage_comp_shellAffine {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (k : ℕ) (I : UnitDyadic) (g : ℝ → E) :
     ⨍ x in (UnitDyadic.transplant k I).toSet, g (shellAffine k x) ∂volume =
@@ -843,19 +875,26 @@ theorem setAverage_comp_shellAffine {E : Type*} [NormedAddCommGroup E] [NormedSp
 /-- Transplant of a matrix weight `W` from `[0, 1)` into the `k`-th shell interval. -/
 noncomputable def transplantWeight (k : ℕ) (W : ℝ → Matrix (Fin d) (Fin d) ℝ) :
     ℝ → Matrix (Fin d) (Fin d) ℝ := fun x ↦ W (shellAffine k x)
+
 theorem transplantWeight_def (k : ℕ) (W : ℝ → Matrix (Fin d) (Fin d) ℝ) :
     transplantWeight k W = fun x ↦ W (shellAffine k x) := rfl
+
 @[simp, grind =] theorem transplantWeight_apply (k : ℕ) (W : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (x : ℝ) : transplantWeight k W x = W (shellAffine k x) := rfl
+
 @[fun_prop] theorem measurable_transplantWeight (k : ℕ) {W : ℝ → Matrix (Fin d) (Fin d) ℝ}
     (hW : Measurable W) : Measurable (transplantWeight k W) := hW.comp (shellAffine k).measurable
+
 /-- Transplant of a vector field `f` from `[0, 1)` into the `k`-th shell interval. -/
 noncomputable def transplantFun (k : ℕ) (f : ℝ → EuclideanSpace ℝ (Fin d)) :
     ℝ → EuclideanSpace ℝ (Fin d) := fun x ↦ f (shellAffine k x)
+
 theorem transplantFun_def (k : ℕ) (f : ℝ → EuclideanSpace ℝ (Fin d)) :
     transplantFun k f = fun x ↦ f (shellAffine k x) := rfl
+
 @[simp, grind =] theorem transplantFun_apply (k : ℕ) (f : ℝ → EuclideanSpace ℝ (Fin d)) (x : ℝ) :
     transplantFun k f x = f (shellAffine k x) := rfl
+
 @[fun_prop] theorem measurable_transplantFun (k : ℕ) {f : ℝ → EuclideanSpace ℝ (Fin d)}
     (hf : Measurable f) : Measurable (transplantFun k f) := hf.comp (shellAffine k).measurable
 
@@ -928,6 +967,7 @@ theorem le_lintegral_sq_matrixConvexBodyMaximal_transplant (k : ℕ)
 noncomputable def shellPiecewise {α : Type*} (g : ℕ → ℝ → α) (default : ℝ → α) (x : ℝ) : α := by
   classical
   exact if h : ∃ k : ℕ, x ∈ (UnitDyadic.shellInterval k).toSet then g (Nat.find h) x else default x
+
 theorem shellPiecewise_of_mem {α : Type*} (g : ℕ → ℝ → α) (default : ℝ → α)
     {k : ℕ} {x : ℝ} (hx : x ∈ (UnitDyadic.shellInterval k).toSet) :
     shellPiecewise g default x = g k x := by
@@ -938,12 +978,14 @@ theorem shellPiecewise_of_mem {α : Type*} (g : ℕ → ℝ → α) (default : �
     by_contra hne
     exact Set.disjoint_left.mp (UnitDyadic.pairwise_disjoint_shellInterval hne)
       (Nat.find_spec hex) hx]
+
 theorem shellPiecewise_of_notMem {α : Type*} (g : ℕ → ℝ → α) (default : ℝ → α)
     {x : ℝ} (hx : x ∉ Set.Ioo (0 : ℝ) 1) : shellPiecewise g default x = default x := by
   classical
   have hnot : ¬ ∃ m : ℕ, x ∈ (UnitDyadic.shellInterval m).toSet := fun ⟨m, hm⟩ ↦
     hx (UnitDyadic.iUnion_shellInterval ▸ Set.mem_iUnion.mpr ⟨m, hm⟩)
   simp only [shellPiecewise, hnot, ↓reduceDIte]
+
 theorem eqOn_shellPiecewise {α : Type*} (g : ℕ → ℝ → α) (default : ℝ → α) (k : ℕ) :
     Set.EqOn (shellPiecewise g default) (g k) (UnitDyadic.shellInterval k).toSet :=
   fun _ hx ↦ shellPiecewise_of_mem g default hx
@@ -977,14 +1019,17 @@ theorem eqOn_shellPiecewise {α : Type*} (g : ℕ → ℝ → α) (default : ℝ
 /-- Positive $L^1$-normalization factor `(1 + ∫_{[0,1)} ‖W‖)⁻¹` used to glue shell weights. -/
 noncomputable def shellWeightScale (W : ℝ → Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   (1 + ∫ y in Set.Ico (0 : ℝ) 1, ‖W y‖ ∂volume)⁻¹
+
 theorem shellWeightScale_pos (W : ℝ → Matrix (Fin d) (Fin d) ℝ) : 0 < shellWeightScale W := by
   have hnn : 0 ≤ ∫ y in Set.Ico (0 : ℝ) 1, ‖W y‖ ∂volume := integral_nonneg fun _ ↦ norm_nonneg _
   exact inv_pos.mpr (by linarith)
+
 /-- Global matrix weight obtained by gluing normalized shell transplants of `W` across
 `(UnitDyadic.shellInterval k).toSet` and setting `1` outside `(0, 1)`. -/
 noncomputable def gluedShellWeight (W : ℕ → ℝ → Matrix (Fin d) (Fin d) ℝ) :
     ℝ → Matrix (Fin d) (Fin d) ℝ :=
   shellPiecewise (fun k x ↦ shellWeightScale (W k) • transplantWeight k (W k) x) (fun _ ↦ 1)
+
 /-- Normalized glued vector field paired with `gluedShellWeight W`, supported on `(0, 1)`. -/
 noncomputable def gluedShellFun (W : ℕ → ℝ → Matrix (Fin d) (Fin d) ℝ)
     (f : ℕ → ℝ → EuclideanSpace ℝ (Fin d)) : ℝ → EuclideanSpace ℝ (Fin d) :=

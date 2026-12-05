@@ -372,12 +372,14 @@ private lemma probTvDist_le_of_forall_measurableSet {E : Type*} [MeasurableSpace
     (h : ∀ A : Set E, MeasurableSet A → |μ.real A - ν.real A| ≤ c) : probTvDist μ ν ≤ c := by
   have hle : MeasureTheory.tvDist μ ν / 2 ≤ c := (tvDist_div_two_le_iff (by simp) hc).mpr h
   rw [probTvDist_def]; linarith
+
 private lemma integrable_comp_of_bound {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
     [DiscreteMeasurableSpace α] {P : Measure Ω} [IsProbabilityMeasure P] {φ : Ω → α}
     (hφ : Measurable φ) (f : α → ℝ) (B : ℝ) (hB : ∀ a, |f a| ≤ B) :
     Integrable (fun ω ↦ f (φ ω)) P :=
   Integrable.of_bound ((Measurable.of_discrete (f := f)).comp hφ).aestronglyMeasurable B
     (Eventually.of_forall fun ω ↦ by rw [Real.norm_eq_abs]; exact hB (φ ω))
+
 private lemma integrable_sub_mul_of_bound {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {W : Ω → ℤ} (hW : Measurable W) {Z : Ω → ℝ} (hZ : Integrable Z P) {g : ℤ → ℝ} {B : ℝ}
     (hg : ∀ z, |g z| ≤ B) : Integrable (fun ω ↦ Z ω * g (W ω)) P :=
@@ -386,6 +388,7 @@ private lemma integrable_sub_mul_of_bound {Ω : Type*} [MeasurableSpace Ω] {P :
     (Eventually.of_forall fun ω ↦ by
       rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs, mul_comm]
       exact mul_le_mul_of_nonneg_right (hg (W ω)) (abs_nonneg _))
+
 private lemma abs_integral_sub_mul_le_sqrt_variance_mul {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {X g : Ω → ℝ} (hX : MemLp X 2 P)
     (hg_meas : AEStronglyMeasurable g P) {M : ℝ} (hM : 0 ≤ M) (hg : ∀ᵐ ω ∂P, |g ω| ≤ M) :
@@ -420,6 +423,7 @@ private lemma abs_integral_sub_mul_le_sqrt_variance_mul {Ω : Type*} [Measurable
   rw [integral_mul_const] at h1
   exact h1.trans (mul_le_mul_of_nonneg_right
     ((Real.le_sqrt (integral_nonneg fun _ ↦ abs_nonneg _) (variance_nonneg X P)).mpr hcs) hM)
+
 private lemma memLp_snd_of_exchangeable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {W W' : Ω → ℤ} (hexch : IsExchangeablePair P W W')
     (hW2 : MemLp (fun ω ↦ (W ω : ℝ)) 2 P) : MemLp (fun ω ↦ (W' ω : ℝ)) 2 P := by
@@ -428,6 +432,7 @@ private lemma memLp_snd_of_exchangeable {Ω : Type*} [MeasurableSpace Ω] {P : M
     hW2
   rw [hexch.map_eq] at h1
   exact (memLp_map_measure_iff Measurable.of_discrete.aestronglyMeasurable hW'.aemeasurable).mp h1
+
 private lemma condExp_sub_of_hlin {Ω : Type*} [m₀ : MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {W W' : Ω → ℤ}
     (hexch : IsExchangeablePair P W W') (hW2 : MemLp (fun ω ↦ (W ω : ℝ)) 2 P) {μ lam : ℝ}
@@ -450,6 +455,7 @@ private lemma condExp_sub_of_hlin {Ω : Type*} [m₀ : MeasurableSpace Ω]
     ω hsub hlinω
   simp only [Pi.sub_apply] at hsub
   rw [hsub, hlinω, congrFun (condExp_of_stronglyMeasurable hW.comap_le hm_sub hint2) ω]; ring
+
 private lemma integral_mul_condExp_comap_left {Ω : Type*} [m₀ : MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {W : Ω → ℤ} (hW : Measurable W) {h : ℤ → ℝ}
     {Z : Ω → ℝ} (hZ : Integrable Z P) (hhZ : Integrable (fun ω ↦ h (W ω) * Z ω) P) :
@@ -458,6 +464,7 @@ private lemma integral_mul_condExp_comap_left {Ω : Type*} [m₀ : MeasurableSpa
   (integral_condExp hW.comap_le).symm.trans (integral_congr_ae
     (condExp_mul_of_stronglyMeasurable_left
       ((Measurable.of_discrete (f := h).comp (comap_measurable W)).stronglyMeasurable) hhZ hZ))
+
 private lemma integral_mul_condExp_comap_right {Ω : Type*} [m₀ : MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {W : Ω → ℤ} (hW : Measurable W) {h : ℤ → ℝ}
     {Z : Ω → ℝ} (hZ : Integrable Z P) (hZh : Integrable (fun ω ↦ Z ω * h (W ω)) P) :

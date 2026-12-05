@@ -101,6 +101,7 @@ def leibnizKernelIdeal : RightLeibnizIdeal R A where
 
 @[simp] theorem leibnizKernelIdeal_toSubmodule :
     (leibnizKernelIdeal R A).toSubmodule = leibnizKernel R A := rfl
+
 @[simp] theorem mem_leibnizKernelIdeal {x : A} :
     x ∈ leibnizKernelIdeal R A ↔ x ∈ leibnizKernel R A := Iff.rfl
 
@@ -362,18 +363,25 @@ variable {R : Type u} {A : Type v} [AddCommGroup A]
 
 /-- Zero element of `AsLiezationModule R A`. -/
 instance instZero : Zero (AsLiezationModule R A) := ⟨⟨0⟩⟩
+
 /-- Addition on `AsLiezationModule R A`. -/
 instance instAdd : Add (AsLiezationModule R A) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `AsLiezationModule R A`. -/
 instance instNeg : Neg (AsLiezationModule R A) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `AsLiezationModule R A`. -/
 instance instSub : Sub (AsLiezationModule R A) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- `AsLiezationModule R A` is inhabited by `0`. -/
 instance instInhabited : Inhabited (AsLiezationModule R A) := ⟨0⟩
 
 @[simp] theorem val_zero : (0 : AsLiezationModule R A).val = 0 := rfl
+
 @[simp] theorem val_add (x y : AsLiezationModule R A) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : AsLiezationModule R A) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : AsLiezationModule R A) : (x - y).val = x.val - y.val := rfl
 
 /-- `AddCommGroup` instance on `AsLiezationModule R A`. -/
@@ -414,6 +422,7 @@ def linearEquiv : AsLiezationModule R A ≃ₗ[R] A where
   map_smul' _ _ := rfl
 
 @[simp] theorem linearEquiv_apply (x : AsLiezationModule R A) : linearEquiv R A x = x.val := rfl
+
 @[simp] theorem linearEquiv_symm_apply (x : A) : (linearEquiv R A).symm x = ⟨x⟩ := rfl
 
 /-- Module finiteness transfers from `A` to `AsLiezationModule R A`. -/

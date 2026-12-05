@@ -72,6 +72,7 @@ theorem elemPow_def (a : A) (m : ℕ) :
   cases m with | zero => rfl | succ n => cases n <;> rfl
 
 @[simp, grind =] theorem elemPow_zero (a : A) : elemPow a 0 = a := rfl
+
 @[simp, grind =] theorem elemPow_one (a : A) : elemPow a 1 = a := rfl
 
 /-- Right recursion step `elemPow a (m + 1) = elemPow a m * a` for `1 ≤ m`. -/
@@ -121,6 +122,7 @@ theorem setPow_def (S : Set A) (m : ℕ) :
   cases m with | zero => rfl | succ n => cases n <;> rfl
 
 @[simp, grind =] theorem setPow_zero (S : Set A) : setPow S 0 = ∅ := rfl
+
 @[simp, grind =] theorem setPow_one (S : Set A) : setPow S 1 = S := rfl
 
 /-- Right recursion step `setPow S (m + 1) = setPow S m * S` for `1 ≤ m`. -/
@@ -175,7 +177,9 @@ theorem isSubsemigroupSet_def (S : Set A) : IsSubsemigroupSet S = (S.Nonempty �
     IsSubsemigroupSet S ↔ S.Nonempty ∧ S * S ⊆ S := Iff.rfl
 
 theorem IsSubsemigroupSet.nonempty {S : Set A} (hS : IsSubsemigroupSet S) : S.Nonempty := hS.1
+
 theorem IsSubsemigroupSet.mul_subset {S : Set A} (hS : IsSubsemigroupSet S) : S * S ⊆ S := hS.2
+
 theorem IsSubsemigroupSet.mul_mem {S : Set A} (hS : IsSubsemigroupSet S) {a b : A}
     (ha : a ∈ S) (hb : b ∈ S) : a * b ∈ S := hS.mul_subset (Set.mul_mem_mul ha hb)
 
@@ -474,6 +478,7 @@ instance : SetLike (LowerMulSet A) A :=
   ⟨LowerMulSet.carrier, fun S T h ↦ by cases S; cases T; congr⟩
 
 @[simp] theorem mem_mk (S : Set A) (x : A) : x ∈ (⟨S⟩ : LowerMulSet A) ↔ x ∈ S := Iff.rfl
+
 @[simp] theorem coe_mk (S : Set A) : ((⟨S⟩ : LowerMulSet A) : Set A) = S := rfl
 
 instance : PartialOrder (LowerMulSet A) := .ofSetLike (LowerMulSet A)
@@ -496,6 +501,7 @@ instance : Semigroup (LowerMulSet A) where
     ((S * T : LowerMulSet A) : Set A) = downClosure ((S : Set A) * (T : Set A)) := rfl
 
 instance : MulLeftMono (LowerMulSet A) where elim _ _ _ hT := lowerMul_mono Set.Subset.rfl hT
+
 instance : MulRightMono (LowerMulSet A) where elim _ _ _ hS := lowerMul_mono hS Set.Subset.rfl
 
 /-- For `2 ≤ m`, `((elemPow S m : LowerMulSet A) : Set A) = downClosure (setPow S m)`. -/

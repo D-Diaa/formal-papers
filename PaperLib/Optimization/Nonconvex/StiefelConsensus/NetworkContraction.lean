@@ -80,14 +80,21 @@ theorem isConnectedMixingMatrix_iff {ι : Type*} [Fintype ι] [DecidableEq ι] (
 namespace IsConnectedMixingMatrix
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {W : Matrix ι ι ℝ}
 theorem isSymm (hW : IsConnectedMixingMatrix W) : W.IsSymm := hW.1
+
 theorem isHermitian (hW : IsConnectedMixingMatrix W) : W.IsHermitian :=
   isHermitian_iff_isSymm.mpr hW.1
+
 theorem mem_doublyStochastic (hW : IsConnectedMixingMatrix W) : W ∈ doublyStochastic ℝ ι := hW.2.1
+
 theorem nonneg (hW : IsConnectedMixingMatrix W) (i j : ι) : 0 ≤ W i j :=
   nonneg_of_mem_doublyStochastic hW.2.1
+
 theorem diag_pos (hW : IsConnectedMixingMatrix W) (i : ι) : 0 < W i i := (hW.2.2.1 i).1
+
 theorem diag_lt_one (hW : IsConnectedMixingMatrix W) (i : ι) : W i i < 1 := (hW.2.2.1 i).2
+
 theorem connected (hW : IsConnectedMixingMatrix W) : (offDiagSupportGraph W).Connected := hW.2.2.2
+
 theorem nonempty (hW : IsConnectedMixingMatrix W) : Nonempty ι := hW.2.2.2.nonempty
 end IsConnectedMixingMatrix
 

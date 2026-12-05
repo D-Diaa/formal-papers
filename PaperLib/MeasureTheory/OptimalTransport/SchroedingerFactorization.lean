@@ -277,14 +277,20 @@ private lemma measurePreserving_swapSecond [IsProbabilityMeasure μ] [IsProbabil
   simpa only [hn_apply _ hs] using congrArg (fun m ↦ m s) hn_eq
 
 private def proj₁₁ {X Y : Type*} (w : (X × Y) × (X × Y)) : X × Y := w.1
+
 private def proj₂₂ {X Y : Type*} (w : (X × Y) × (X × Y)) : X × Y := w.2
+
 private def proj₁₂ {X Y : Type*} (w : (X × Y) × (X × Y)) : X × Y := (w.1.1, w.2.2)
+
 private def proj₂₁ {X Y : Type*} (w : (X × Y) × (X × Y)) : X × Y := (w.2.1, w.1.2)
 
 private lemma measurable_proj₁₁ : Measurable (proj₁₁ (X := X) (Y := Y)) := measurable_fst
+
 private lemma measurable_proj₂₂ : Measurable (proj₂₂ (X := X) (Y := Y)) := measurable_snd
+
 private lemma measurable_proj₁₂ : Measurable (proj₁₂ (X := X) (Y := Y)) := by
   unfold proj₁₂; fun_prop
+
 private lemma measurable_proj₂₁ : Measurable (proj₂₁ (X := X) (Y := Y)) := by
   unfold proj₂₁; fun_prop
 

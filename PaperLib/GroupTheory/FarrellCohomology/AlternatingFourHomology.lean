@@ -127,10 +127,13 @@ section AlternatingFourBasic
 
 private abbrev a4v₁ : alternatingGroup (Fin 4) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩
+
 private abbrev a4v₂ : alternatingGroup (Fin 4) :=
   ⟨Equiv.swap 0 2 * Equiv.swap 1 3, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩
+
 private abbrev a4v₃ : alternatingGroup (Fin 4) :=
   ⟨Equiv.swap 0 3 * Equiv.swap 1 2, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩
+
 private abbrev a4Cycle : alternatingGroup (Fin 4) :=
   ⟨Equiv.swap 1 2 * Equiv.swap 0 1, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩
 
@@ -158,7 +161,9 @@ instance instNormalAltFourV4 : altFourV4.Normal where
       _ = 1 := by rw [ha]; group
 
 private theorem a4v₁_mem : a4v₁ ∈ altFourV4 := by rw [mem_altFourV4_iff]; decide
+
 private theorem a4v₂_mem : a4v₂ ∈ altFourV4 := by rw [mem_altFourV4_iff]; decide
+
 private theorem a4v₃_mem : a4v₃ ∈ altFourV4 := by rw [mem_altFourV4_iff]; decide
 
 private theorem altFourV4_val_cases (x : altFourV4) :

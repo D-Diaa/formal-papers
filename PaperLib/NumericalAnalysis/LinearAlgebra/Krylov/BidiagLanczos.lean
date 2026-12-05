@@ -905,13 +905,17 @@ variable {R : Type*} [CommRing R]
 
 /-- Base identity $\varphi_0 = 1$. -/
 @[simp, grind =] theorem bicgPhi_zero (lam mu : ℕ → R) : bicgPhi lam mu 0 = 1 := rfl
+
 /-- Base identity $\psi_0 = 0$. -/
 @[simp, grind =] theorem bicgPsi_zero (lam mu : ℕ → R) : bicgPsi lam mu 0 = 0 := rfl
+
 /-- Base identity $\psi_1 = 1$. -/
 @[simp, grind =] theorem bicgPsi_one (lam mu : ℕ → R) : bicgPsi lam mu 1 = 1 := rfl
+
 /-- Recurrence $\varphi_{i+1} = \varphi_i - \lambda_{i+1} X \psi_{i+1}$. -/
 @[simp, grind =] theorem bicgPhi_succ (lam mu : ℕ → R) (i : ℕ) :
     bicgPhi lam mu (i + 1) = bicgPhi lam mu i - C (lam (i + 1)) * X * bicgPsi lam mu (i + 1) := rfl
+
 /-- Recurrence $\psi_{i+2} = \varphi_{i+1} + \mu_{i+1} \psi_{i+1}$. -/
 @[simp, grind =] theorem bicgPsi_succ_succ (lam mu : ℕ → R) (i : ℕ) :
     bicgPsi lam mu (i + 2) =
@@ -946,26 +950,34 @@ variable {R : Type*} [CommRing R]
 
 /-- Base identity $\Phi_0 = 1$. -/
 @[simp, grind =] theorem cgsPhi_zero (lam mu : ℕ → R) : cgsPhi lam mu 0 = 1 := rfl
+
 /-- Base identity $\Psi_0 = 0$. -/
 @[simp, grind =] theorem cgsPsi_zero (lam mu : ℕ → R) : cgsPsi lam mu 0 = 0 := rfl
+
 /-- Base identity $\Psi_1 = 1$. -/
 @[simp, grind =] theorem cgsPsi_one (lam mu : ℕ → R) : cgsPsi lam mu 1 = 1 := rfl
+
 /-- Base identity $\Omega_0 = 0$. -/
 @[simp, grind =] theorem cgsOmega_zero (lam mu : ℕ → R) : cgsOmega lam mu 0 = 0 := rfl
+
 /-- Base identity $\Gamma_0 = 1$. -/
 @[simp, grind =] theorem cgsGamma_zero (lam mu : ℕ → R) : cgsGamma lam mu 0 = 1 := rfl
+
 /-- Recurrence $\Omega_{i+1} = \Gamma_i - \lambda_{i+1} X \Psi_{i+1}$. -/
 @[simp, grind =] theorem cgsOmega_succ (lam mu : ℕ → R) (i : ℕ) :
     cgsOmega lam mu (i + 1) =
       cgsGamma lam mu i - C (lam (i + 1)) * X * cgsPsi lam mu (i + 1) := rfl
+
 /-- Recurrence $\Phi_{i+1} = \Phi_i - \lambda_{i+1} X (\Gamma_i + \Omega_{i+1})$. -/
 @[simp, grind =] theorem cgsPhi_succ (lam mu : ℕ → R) (i : ℕ) :
     cgsPhi lam mu (i + 1) =
       cgsPhi lam mu i - C (lam (i + 1)) * X * (cgsGamma lam mu i + cgsOmega lam mu (i + 1)) := rfl
+
 /-- Recurrence $\Gamma_{i+1} = \Phi_{i+1} + \mu_{i+1} \Omega_{i+1}$. -/
 @[simp, grind =] theorem cgsGamma_succ (lam mu : ℕ → R) (i : ℕ) :
     cgsGamma lam mu (i + 1) = cgsPhi lam mu (i + 1) + C (mu (i + 1)) * cgsOmega lam mu (i + 1) :=
       rfl
+
 /-- Recurrence $\Psi_{i+2} = \Gamma_{i+1} + \mu_{i+1} (\Omega_{i+1} + \mu_{i+1} \Psi_{i+1})$. -/
 @[simp, grind =] theorem cgsPsi_succ_succ (lam mu : ℕ → R) (i : ℕ) :
     cgsPsi lam mu (i + 2) =

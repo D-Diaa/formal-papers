@@ -146,6 +146,7 @@ structure LowenSierpinski : Type where
 namespace LowenSierpinski
 
 @[simp] lemma val_of (r : unitInterval) : (of r).val = r := rfl
+
 @[simp] lemma of_val (s : LowenSierpinski) : of s.val = s := rfl
 
 lemma of_inj {r₁ r₂ : unitInterval} : of r₁ = of r₂ ↔ r₁ = r₂ :=
@@ -166,6 +167,7 @@ def equiv : LowenSierpinski ≃ unitInterval where
 lemma equiv_def : equiv = ⟨val, of, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
 
 @[simp, grind =] lemma equiv_apply (s : LowenSierpinski) : equiv s = s.val := rfl
+
 @[simp, grind =] lemma equiv_symm_apply (r : unitInterval) : equiv.symm r = of r := rfl
 
 /-- Zero element `of 0` in `LowenSierpinski`. -/
@@ -197,10 +199,15 @@ instance instCommMonoidWithZero : CommMonoidWithZero LowenSierpinski where
   mul_zero _ := LowenSierpinski.ext (mul_zero _)
 
 @[simp, grind =] lemma val_zero : (0 : LowenSierpinski).val = 0 := rfl
+
 @[simp, grind =] lemma val_one : (1 : LowenSierpinski).val = 1 := rfl
+
 @[simp, grind =] lemma val_mul (a b : LowenSierpinski) : (a * b).val = a.val * b.val := rfl
+
 @[simp, grind =] lemma of_zero : of 0 = 0 := rfl
+
 @[simp, grind =] lemma of_one : of 1 = 1 := rfl
+
 @[simp, grind =] lemma of_mul (r₁ r₂ : unitInterval) : of (r₁ * r₂) = of r₁ * of r₂ := rfl
 
 /-- Partial order on `LowenSierpinski` lifted from `unitInterval`. -/
@@ -240,17 +247,29 @@ noncomputable instance instCompleteLattice : CompleteLattice LowenSierpinski whe
       fun b hb ↦ (le_sInf (by rintro _ ⟨s, hs, rfl⟩; exact hb hs) : b.val ≤ sInf (val '' S))⟩
 
 @[grind =] lemma le_def {a b : LowenSierpinski} : a ≤ b ↔ a.val ≤ b.val := Iff.rfl
+
 @[simp, grind =] lemma val_le_val {a b : LowenSierpinski} : a.val ≤ b.val ↔ a ≤ b := Iff.rfl
+
 @[simp, grind =] lemma of_le_of {r₁ r₂ : unitInterval} : of r₁ ≤ of r₂ ↔ r₁ ≤ r₂ := Iff.rfl
+
 @[simp, grind =] lemma val_lt_val {a b : LowenSierpinski} : a.val < b.val ↔ a < b := Iff.rfl
+
 @[simp, grind =] lemma of_lt_of {r₁ r₂ : unitInterval} : of r₁ < of r₂ ↔ r₁ < r₂ := Iff.rfl
+
 @[simp, grind =] lemma val_bot : (⊥ : LowenSierpinski).val = ⊥ := rfl
+
 @[simp, grind =] lemma val_top : (⊤ : LowenSierpinski).val = ⊤ := rfl
+
 @[simp, grind =] lemma val_sup (a b : LowenSierpinski) : (a ⊔ b).val = a.val ⊔ b.val := rfl
+
 @[simp, grind =] lemma val_inf (a b : LowenSierpinski) : (a ⊓ b).val = a.val ⊓ b.val := rfl
+
 @[simp, grind =] lemma of_bot : of ⊥ = ⊥ := rfl
+
 @[simp, grind =] lemma of_top : of ⊤ = ⊤ := rfl
+
 @[simp, grind =] lemma of_sup (r₁ r₂ : unitInterval) : of (r₁ ⊔ r₂) = of r₁ ⊔ of r₂ := rfl
+
 @[simp, grind =] lemma of_inf (r₁ r₂ : unitInterval) : of (r₁ ⊓ r₂) = of r₁ ⊓ of r₂ := rfl
 
 /-- Order isomorphism between `LowenSierpinski` and `unitInterval`. -/
@@ -263,6 +282,7 @@ def orderIso : LowenSierpinski ≃o unitInterval where
 lemma orderIso_def : orderIso = { toEquiv := equiv, map_rel_iff' := Iff.rfl } := rfl
 
 @[simp, grind =] lemma orderIso_apply (s : LowenSierpinski) : orderIso s = s.val := rfl
+
 @[simp, grind =] lemma orderIso_symm_apply (r : unitInterval) : orderIso.symm r = of r := rfl
 
 @[simp, grind =]

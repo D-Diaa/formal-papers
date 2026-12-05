@@ -1118,9 +1118,13 @@ theorem isSolvable_of_isCoatom_of_isNilpotent_of_odd_natCard
 section ConcreteWitnesses
 
 private def a4_c₀ : Equiv.Perm (Fin 4) := Equiv.swap 0 1 * Equiv.swap 1 2
+
 private def a4_d₀ : Equiv.Perm (Fin 4) := Equiv.swap 0 1 * Equiv.swap 2 3
+
 private def s4_z : Equiv.Perm (Fin 4) := Equiv.swap 0 2 * Equiv.swap 1 3
+
 private def s4_r₀ : Equiv.Perm (Fin 4) := Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3
+
 private def s4_s₀ : Equiv.Perm (Fin 4) := Equiv.swap 0 2
 
 private lemma perm_fin_four_card : Nat.card (Equiv.Perm (Fin 4)) = 24 := by

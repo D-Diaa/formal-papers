@@ -117,7 +117,9 @@ lemma gmiClearedCoeff_def (f₀ fᵢ : ℝ) :
 def gmiClearedRhs (f₀ : ℝ) : ℝ := f₀ * (1 - f₀)
 
 lemma gmiClearedRhs_def (f₀ : ℝ) : gmiClearedRhs f₀ = f₀ * (1 - f₀) := rfl
+
 @[simp] lemma gmiClearedRhs_zero : gmiClearedRhs 0 = 0 := by simp [gmiClearedRhs_def]
+
 @[simp] lemma gmiClearedRhs_one : gmiClearedRhs 1 = 0 := by simp [gmiClearedRhs_def]
 
 /-- The fractional-form GMI coefficient on a continuous variable with row combination `aᵢ`
@@ -1118,6 +1120,7 @@ noncomputable def gmiCutLeCellPolys {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
 
 lemma gmiCutLeCellPolys_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b u₀ : Fin m → ℝ) :
     gmiCutLeCellPolys A b u₀ = fun r ↦ -gmiCellPolys A b u₀ r := rfl
+
 @[simp, grind =] lemma gmiCutLeCellPolys_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b u₀ : Fin m → ℝ) (r : Fin (n + 1)) :
     gmiCutLeCellPolys A b u₀ r = -gmiCellPolys A b u₀ r := rfl
@@ -1237,18 +1240,24 @@ def simPack {K m : ℕ} (u : Fin K → Fin m → ℝ) : Fin (K * m) → ℝ := s
 
 /-- Unpack `Fin (K * m) → ℝ` into `K` dual multiplier vectors `Fin K → Fin m → ℝ`. -/
 def simUnpack {K m : ℕ} (w : Fin (K * m) → ℝ) : Fin K → Fin m → ℝ := (simPackEquiv K m).symm w
+
 lemma simPack_def {K m : ℕ} (u : Fin K → Fin m → ℝ) : simPack u = simPackEquiv K m u := rfl
+
 lemma simUnpack_def {K m : ℕ} (w : Fin (K * m) → ℝ) :
     simUnpack w = (simPackEquiv K m).symm w := rfl
+
 @[simp] lemma simPack_simUnpack {K m : ℕ} (w : Fin (K * m) → ℝ) : simPack (simUnpack w) = w :=
   (simPackEquiv K m).apply_symm_apply w
+
 @[simp] lemma simUnpack_simPack {K m : ℕ} (u : Fin K → Fin m → ℝ) : simUnpack (simPack u) = u :=
   (simPackEquiv K m).symm_apply_apply u
+
 @[simp, grind =] lemma simPack_apply {K m : ℕ} (u : Fin K → Fin m → ℝ) (j : Fin K) (r : Fin m) :
     simPack u (finProdFinEquiv (j, r)) = u j r := by
   change u (finProdFinEquiv.symm (finProdFinEquiv (j, r))).1
     (finProdFinEquiv.symm (finProdFinEquiv (j, r))).2 = u j r
   rw [finProdFinEquiv.symm_apply_apply]
+
 @[simp, grind =] lemma simUnpack_apply {K m : ℕ} (w : Fin (K * m) → ℝ) (j : Fin K) (r : Fin m) :
     simUnpack w j r = w (finProdFinEquiv (j, r)) := rfl
 

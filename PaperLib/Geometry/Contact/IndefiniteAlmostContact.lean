@@ -95,8 +95,10 @@ def η (S : IndefiniteAlmostContactMetric I M g) (x : M) : Module.Dual ℝ (Tang
 
 theorem φ_def (S : IndefiniteAlmostContactMetric I M g) (x : M) :
     S.φ x = (S.toAlmostContact x).φ := by rfl
+
 theorem ξ_def (S : IndefiniteAlmostContactMetric I M g) (x : M) :
     S.ξ x = (S.toAlmostContact x).ξ := by rfl
+
 theorem η_def (S : IndefiniteAlmostContactMetric I M g) (x : M) :
     S.η x = (S.toAlmostContact x).η := by rfl
 

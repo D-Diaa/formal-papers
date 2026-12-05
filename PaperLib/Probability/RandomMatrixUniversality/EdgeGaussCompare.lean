@@ -52,7 +52,9 @@ theorem hasHybridStrongLocalLaw_def {N : ℕ} (μ₁ μ₂ : GoeUpTri N → Meas
                 else 0)‖ ≤ δ₁} ≤ p_bad := Iff.rfl
 
 private def cEdgeSm : ℝ := exists_const_iteratedDeriv_edgeCutoff_edgeResolventInt_le.choose
+
 private def cEdgeDet : ℝ := exists_const_iteratedDeriv_edgeCutoff_edgeResolventInt_le_det.choose
+
 private def cEdgeKill : ℝ := abs_integral_iteratedDeriv_three_edgeCutoff_le.choose
 
 private lemma cEdgeDet_bound {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHermitian)

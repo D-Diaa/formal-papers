@@ -506,10 +506,13 @@ instance instAddCommGroupDiscreteCubeMorreySpace :
 
 @[simp] theorem DiscreteCubeMorreySpace.coe_zero :
     ((0 : DiscreteCubeMorreySpace d p q) : (Fin d → ℤ) → ℝ) = 0 := rfl
+
 @[simp] theorem DiscreteCubeMorreySpace.coe_add (x y : DiscreteCubeMorreySpace d p q) :
     ((x + y : DiscreteCubeMorreySpace d p q) : (Fin d → ℤ) → ℝ) = x + y := rfl
+
 @[simp] theorem DiscreteCubeMorreySpace.coe_neg (x : DiscreteCubeMorreySpace d p q) :
     ((-x : DiscreteCubeMorreySpace d p q) : (Fin d → ℤ) → ℝ) = -x := rfl
+
 @[simp] theorem DiscreteCubeMorreySpace.coe_sub (x y : DiscreteCubeMorreySpace d p q) :
     ((x - y : DiscreteCubeMorreySpace d p q) : (Fin d → ℤ) → ℝ) = x - y := rfl
 

@@ -47,6 +47,7 @@ private def gaugeMulLp (φ : ℤ × ℤ → Circle) (ξ : ℓ^2(ℤ × ℤ, ℂ)
   ⟨fun x ↦ (φ x : ℂ) * ξ x, memℓp_gen <| by
     convert (lp.memℓp ξ).summable (by norm_num) using 2 with x
     rw [norm_mul, Circle.norm_coe, one_mul]⟩
+
 private theorem norm_gaugeMulLp (φ : ℤ × ℤ → Circle) (ξ : ℓ^2(ℤ × ℤ, ℂ)) :
     ‖gaugeMulLp φ ξ‖ = ‖ξ‖ := by
   have h2 : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
@@ -299,11 +300,13 @@ private theorem doubleIntegral_congr {E : Type*} [NormedAddCommGroup E] [NormedS
     (∫ t₁ in (-1 / 2 : ℝ)..(1 / 2), ∫ t₂ in (-1 / 2 : ℝ)..(1 / 2), f t₁ t₂) =
       ∫ t₁ in (-1 / 2 : ℝ)..(1 / 2), ∫ t₂ in (-1 / 2 : ℝ)..(1 / 2), g t₁ t₂ :=
   intervalIntegral.integral_congr fun t₁ _ ↦ intervalIntegral.integral_congr fun t₂ _ ↦ h t₁ t₂
+
 private theorem doubleIntegral_prod_smul_const {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] [CompleteSpace E] (f₁ f₂ : ℝ → ℂ) (v : E) :
     (∫ t₁ in (-1 / 2 : ℝ)..(1 / 2), ∫ t₂ in (-1 / 2 : ℝ)..(1 / 2), (f₁ t₁ * f₂ t₂) • v) =
       ((∫ t₁ in (-1 / 2 : ℝ)..(1 / 2), f₁ t₁) * (∫ t₂ in (-1 / 2 : ℝ)..(1 / 2), f₂ t₂)) • v := by
   simp_rw [mul_smul, intervalIntegral.integral_smul, intervalIntegral.integral_smul_const]
+
 private def orbitAverageCLM {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (α : ℝ × ℝ → E → E) (hadd : ∀ p u v, α p (u + v) = α p u + α p v)
     (hsmul : ∀ p (c : ℂ) v, α p (c • v) = c • α p v)
@@ -349,6 +352,7 @@ private def orbitAverageCLM {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ 
         ((hpw.mul continuous_const).intervalIntegrable _ _)).trans ?_
       rw [intervalIntegral.integral_mul_const]
       exact mul_le_mul_of_nonneg_right hw_int (norm_nonneg v)
+
 private theorem norm_orbitAverageCLM_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (α : ℝ × ℝ → E → E) (hadd : ∀ p u v, α p (u + v) = α p u + α p v)
     (hsmul : ∀ p (c : ℂ) v, α p (c • v) = c • α p v)
@@ -469,6 +473,7 @@ theorem prod_doubleIntegral_single (f₁ f₂ : ℝ → ℂ) (y : ℤ × ℤ) (c
       (𝐞 (t₁ * y.1 + t₂ * y.2) : ℂ) • toCStarSubalgebra θ (single y c) := by
     rw [toCStarSubalgebra_single_eq_smul, toCStarSubalgebra_single_eq_smul y c, ← mul_smul]
   rw [cstarGaugeAut_toCStarSubalgebra, gaugeTranslate_single, hc1, ← mul_smul, hph]
+
 private theorem clm_eq_of_eq_on_single {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
     [T2Space F] {L G : cstarSubalgebra θ →L[ℂ] F}
     (h : ∀ (y : ℤ × ℤ) (c : ℂ), L (toCStarSubalgebra θ (single y c)) =

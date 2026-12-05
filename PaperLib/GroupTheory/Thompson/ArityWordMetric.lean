@@ -41,12 +41,14 @@ variable {ι : Type*} [LinearOrder ι] [Fintype ι]
 private lemma leafAddr_cast {s₁ s₂ : ArityTree ι} (h : s₁ = s₂) {k₁ : Fin s₁.numLeaves}
     {k₂ : Fin s₂.numLeaves} (hk : k₁.1 = k₂.1) : s₁.leafAddr k₁ = s₂.leafAddr k₂ := by
   subst h; cases Fin.ext hk; rfl
+
 omit [LinearOrder ι] in
 private lemma numLeaves_eq_numInternal_mul [Nonempty ι] (t : ArityTree ι) :
     t.numLeaves = t.numInternal * (Fintype.card ι - 1) + 1 := by
   have h := t.numLeaves_add_numInternal
   obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le' (Fintype.card_pos (α := ι))
   rw [hd] at h ⊢; simp only [Nat.add_sub_cancel]; nlinarith
+
 private lemma branchOrderEquiv_lt_iff {a b : ι} :
     branchOrderEquiv ι a < branchOrderEquiv ι b ↔ a < b := by
   have hs : StrictMono (branchOrderEquiv ι).symm := fun i j hij ↦ by
@@ -54,6 +56,7 @@ private lemma branchOrderEquiv_lt_iff {a b : ι} :
       (pairwise_orderedAlphabet ι) i.1 j.1 (by rw [length_orderedAlphabet]; exact i.2)
       (by rw [length_orderedAlphabet]; exact j.2) hij
   simpa using (hs.lt_iff_lt (a := branchOrderEquiv ι a) (b := branchOrderEquiv ι b)).symm
+
 private lemma card_filter_lt_eq (a : ι) :
     (Finset.univ.filter (· < a)).card = (branchOrderEquiv ι a).1 := by
   let f : Fin (branchOrderEquiv ι a).1 → ι :=
@@ -64,6 +67,7 @@ private lemma card_filter_lt_eq (a : ι) :
       fun ⟨j, hj⟩ ↦ hj ▸ branchOrderEquiv_lt_iff.mp (by rw [Equiv.apply_symm_apply]; exact j.2)⟩
   rw [heq, Finset.card_image_of_injective _ fun x y h ↦ Fin.ext <| congrArg Fin.val <|
     Fin.castLE_injective _ ((branchOrderEquiv ι).symm.injective h), Finset.card_fin]
+
 private lemma branchOrderEquiv_maxBranch [Nonempty ι] :
     (branchOrderEquiv ι (maxBranch ι) : ℕ) = Fintype.card ι - 1 := by
   rw [← card_filter_lt_eq, show Finset.univ.filter (· < maxBranch ι) =
@@ -79,8 +83,10 @@ private lemma mkTreePair_congr {ι : Type*} [LinearOrder ι] [Fintype ι] [Nonem
     (hR : R₁ = R₂) (σ₁ : Fin D₁.numLeaves ≃ Fin R₁.numLeaves) :
     mkTreePair D₁ R₁ σ₁ = mkTreePair D₂ R₂ ((finCongr (congrArg ArityTree.numLeaves hD.symm)).trans
       (σ₁.trans (finCongr (congrArg ArityTree.numLeaves hR)))) := by subst hD; subst hR; rfl
+
 private lemma one_le_card_sub_one (ι : Type*) [Fintype ι] [Nontrivial ι] :
     1 ≤ Fintype.card ι - 1 := by have := Fintype.one_lt_card (α := ι); omega
+
 private lemma splitLeaf_cast_eq {ι : Type*} [LinearOrder ι] [Fintype ι] {s₁ s₂ : ArityTree ι}
     (h : s₁ = s₂) {i₁ : Fin s₁.numLeaves} {i₂ : Fin s₂.numLeaves} (hi : i₁.1 = i₂.1) :
     s₁.splitLeaf i₁ = s₂.splitLeaf i₂ := by subst h; cases Fin.ext hi; rfl
@@ -95,12 +101,14 @@ private lemma numInternal_eq_of_numLeaves_eq {D R : ArityTree ι}
     (h : D.numLeaves = R.numLeaves) : D.numInternal = R.numInternal := by
   rw [numLeaves_eq_numInternal_mul, numLeaves_eq_numInternal_mul] at h
   exact Nat.eq_of_mul_eq_mul_right (one_le_card_sub_one ι) (by omega)
+
 private def midPermOfTreePair (D R : ArityTree ι) (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     Equiv.Perm (Fin (allRightTree ι D.numInternal).numLeaves) :=
   let hk := numInternal_eq_of_numLeaves_eq ι (by simpa using Fintype.card_eq.mpr ⟨σ⟩)
   (finCongr (numLeaves_eq_numLeaves_allRightTree D)).symm.trans (σ.trans ((finCongr
     (numLeaves_eq_numLeaves_allRightTree R)).trans
       (finCongr (congrArg (fun n ↦ (allRightTree ι n).numLeaves) hk.symm))))
+
 private lemma mkTreePair_eq_allRight_conjugate (D R : ArityTree ι)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     mkTreePair D R σ = (toAllRight ι R : ThompsonGroupVn ι)⁻¹ *
@@ -117,6 +125,7 @@ private lemma mkTreePair_eq_allRight_conjugate (D R : ArityTree ι)
       (toAllRight ι D : ThompsonGroupVn ι) = mkTreePair D (allRightTree ι D.numInternal)
       ((finCongr (numLeaves_eq_numLeaves_allRightTree D)).trans (midPermOfTreePair ι D R σ)) from
     by rw [toAllRight_def]; exact mkTreePair_mul_same _ _ _ _ _, hq, mkTreePair_mul_same]; congr 1
+
 private lemma wordLength_pow_le_of_mem {G : Type*} [Group G] {S : Set G} {x : G} (hx : x ∈ S)
     (k : ℕ) : Group.wordLength S (x ^ k) ≤ k := by
   induction k with
@@ -125,6 +134,7 @@ private lemma wordLength_pow_le_of_mem {G : Type*} [Group G] {S : Set G} {x : G}
     rw [pow_succ]; exact (Group.wordLength_mul_le_of_mem_closure
       ((Subgroup.closure S).pow_mem (Subgroup.subset_closure hx) k)
       (Subgroup.subset_closure hx)).trans (Nat.add_le_add ih (Group.wordLength_le_one_of_mem hx))
+
 private lemma wordLength_mul_inv_le {G : Type*} [Group G] {S : Set G}
     (hS : Subgroup.closure S = ⊤) (a b c : G) :
     Group.wordLength S (a * b * c⁻¹) ≤
@@ -194,10 +204,12 @@ private lemma prependWord_replicate_const {ι : Type*} (k : ℕ) (a : ι) :
   · rw [PiNat.prependWord_apply_of_lt (by simpa using hn)]; simp
   · rw [show n = (List.replicate k a).length + (n - k) by simp; omega,
       PiNat.prependWord_apply_length_add]
+
 private lemma cyclicPerm_inv_pow_eq {N : ℕ} (hN : 0 < N) {r : ℕ} (hr : r ≤ N) :
     cyclicPerm hN ^ r = (cyclicPerm hN)⁻¹ ^ (N - r) := by
   have hp := pow_orderOf_eq_one (cyclicPerm hN); rw [orderOf_cyclicPerm] at hp; rw [inv_pow]
   exact eq_inv_of_mul_eq_one_left (by rwa [← pow_add, Nat.add_sub_of_le hr])
+
 private lemma treePerm_allRightTree_cast {ι : Type*} [LinearOrder ι] [Fintype ι] [Nonempty ι]
     [TopologicalSpace ι] [DiscreteTopology ι] {a b : ℕ} (h : a = b) (l : ℕ) :
     treePerm (allRightTree ι a) ((cyclicPerm (allRightTree ι a).numLeaves_pos)⁻¹ ^ l) =
@@ -286,12 +298,14 @@ theorem cGen_pow_inv_eq {k l : ℕ} (hk : 1 ≤ k) (hl0 : 0 < l)
       (Subgroup.inclusion (thompsonFn_le_thompsonTn ι)
         (xGen ι (k * (Fintype.card ι - 1) - l)))⁻¹ := by
   rw [← xGen_mul_cGen_pow ι hk hl0 hl, mul_inv_rev]
+
 private lemma incl_mem_closure_finiteGenSetTn (g : thompsonFn ι) :
     Subgroup.inclusion (thompsonFn_le_thompsonTn ι) g ∈ Subgroup.closure (finiteGenSetTn ι) :=
   (show (⊤ : Subgroup (thompsonFn ι)) ≤ (Subgroup.closure (finiteGenSetTn ι)).comap
       (Subgroup.inclusion (thompsonFn_le_thompsonTn ι)) from by
     rw [← closure_finiteGenSetFn_eq_top ι, Subgroup.closure_le]
     exact fun x hx ↦ Subgroup.subset_closure (Or.inl ⟨x, hx, rfl⟩)) (Subgroup.mem_top g)
+
 private lemma cGen_mem_closure_finiteGenSetTn (k : ℕ) :
     cGen ι k ∈ Subgroup.closure (finiteGenSetTn ι) := by
   induction k with
@@ -365,6 +379,7 @@ theorem closure_finiteGenSetTn_eq_top : Subgroup.closure (finiteGenSetTn ι) = �
   rw [hω]; exact (Subgroup.closure _).mul_mem ((Subgroup.closure _).mul_mem
     ((Subgroup.closure _).inv_mem (incl_mem_closure_finiteGenSetTn ι _))
     ((Subgroup.closure _).pow_mem hcyc l)) (incl_mem_closure_finiteGenSetTn ι _)
+
 /-- The infinite set `infGenSetTn ι = {x_i | i : ℕ} ∪ {c_k | k : ℕ}` generates `thompsonTn ι`. -/
 theorem closure_infGenSetTn_eq_top : Subgroup.closure (infGenSetTn ι) = ⊤ :=
   top_le_iff.mp ((closure_finiteGenSetTn_eq_top ι).symm.trans_le
@@ -384,6 +399,7 @@ private lemma wordLength_map_le {G H : Type*} [Group G] [Group H] {A : Set G} {B
   · exact Group.subset_symmUnit B (hAB ⟨x, hxA, rfl⟩)
   · exact Group.mem_symmUnit_iff.mpr (Or.inr (Or.inl (hAB ⟨x⁻¹, hxA, map_inv φ x⟩)))
   · rw [map_one]; exact Group.one_mem_symmUnit B
+
 private lemma wordLength_range_xGen_le {δ : ℕ} (hδ : δ < Fintype.card ι - 1) (s : ℕ) :
     let L := (List.range s).map fun j ↦ δ + j * (Fintype.card ι - 1)
     Group.wordLength (finiteGenSetFn ι) (L.reverse.map (xGen ι)).prod ≤
@@ -404,6 +420,7 @@ private lemma wordLength_range_xGen_le {δ : ℕ} (hδ : δ < Fintype.card ι - 
     dsimp only [L] at hw hlen
     change Group.wordLength _ _ ≤ _ + 2 * ((δ + s' * (Fintype.card ι - 1) - 1) / _) at hw
     rw [hlen] at hw; simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte]; omega
+
 private lemma cGen_pow_eq_range_mul {q r l₀ : ℕ} (hr : r < Fintype.card ι - 1)
     (hl₀ : l₀ = q * (Fintype.card ι - 1) + r + 1) (s : ℕ) :
     cGen ι (q + s) ^ l₀ = Subgroup.inclusion (thompsonFn_le_thompsonTn ι) (((List.range s).map
@@ -420,6 +437,7 @@ private lemma cGen_pow_eq_range_mul {q r l₀ : ℕ} (hr : r < Fintype.card ι -
       rw [hl₀, Nat.add_mul, Nat.add_mul, Nat.one_mul]; omega, Nat.add_sub_cancel] at hstep
     rw [← add_assoc q s 1, ← hstep, ih, ← mul_assoc]; congr 1
     simp [List.range_succ]
+
 private lemma cGen_pow_inv_eq_mul_range {l' r : ℕ} (hl'0 : 0 < l')
     (hl' : l' = Fintype.card ι - 1 - r) (hr : r < Fintype.card ι - 1) (q : ℕ) :
     (cGen ι q ^ l')⁻¹ = (cGen ι 0 ^ l')⁻¹ * (Subgroup.inclusion (thompsonFn_le_thompsonTn ι)

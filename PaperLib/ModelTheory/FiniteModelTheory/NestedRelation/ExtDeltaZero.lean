@@ -7,7 +7,7 @@ public import PaperLib.ModelTheory.FiniteModelTheory.NestedRelation.DeltaZero
 
 This module defines extended `Δ₀` formulas over nested relational types, augmenting plain `Δ₀`
 formulas with equality, inequality, membership, and non-membership atomic formulas at every nested
-relational type `T`. It provides syntactic size, De Morgan negation, the semantic embedding from
+relational type `T`. It provides syntactic size, De Morgan negation, the embedding from
 `Delta0BoundedFormula`, Tarski semantics over general and standard nested relational structures,
 and general-structure versus standard-structure entailment.
 
@@ -16,10 +16,11 @@ and general-structure versus standard-structure entailment.
 - `PaperLib.NestedRelation.ExtDelta0BoundedFormula`, `PaperLib.NestedRelation.ExtDelta0Formula`:
   inductive syntax of extended `Δ₀` formulas with typed equality/inequality (`=_T`, `≠_T`) and
   primitive membership (`∈_T`, `∉_T`) atoms at arbitrary nested relational types `T`.
-- `PaperLib.NestedRelation.ExtDelta0BoundedFormula.neg`,
+- `PaperLib.NestedRelation.ExtDelta0BoundedFormula.size`,
+  `PaperLib.NestedRelation.ExtDelta0BoundedFormula.neg`,
   `PaperLib.NestedRelation.ExtDelta0BoundedFormula.ofDelta0`,
-  `PaperLib.NestedRelation.ExtDelta0BoundedFormula.Realize`: De Morgan negation, embedding of plain
-  `Δ₀` formulas, and Tarski satisfaction.
+  `PaperLib.NestedRelation.ExtDelta0BoundedFormula.Realize`: syntactic size, De Morgan negation,
+  embedding of plain `Δ₀` formulas, and Tarski satisfaction.
 - `PaperLib.NestedRelation.ExtDelta0Formula.Realize`,
   `PaperLib.NestedRelation.ExtDelta0Formula.Entails`,
   `PaperLib.NestedRelation.ExtDelta0Formula.EntailsStandard`: closed-binder semantics and
@@ -27,10 +28,11 @@ and general-structure versus standard-structure entailment.
 
 ## Main results
 
-- `PaperLib.NestedRelation.ExtDelta0BoundedFormula.realize_neg`: De Morgan negation reflects
-  classical negation under Tarski satisfaction.
-- `PaperLib.NestedRelation.ExtDelta0BoundedFormula.realize_ofDelta0_iff`: semantic preservation
-  under the embedding of plain `Δ₀` formulas into extended `Δ₀` formulas.
+- `PaperLib.NestedRelation.ExtDelta0BoundedFormula.size_pos`: syntactic size is always positive.
+- `PaperLib.NestedRelation.ExtDelta0BoundedFormula.realize_neg`: De Morgan negation corresponds
+  to classical negation under Tarski satisfaction.
+- `PaperLib.NestedRelation.ExtDelta0BoundedFormula.realize_ofDelta0_iff`: the embedding
+  `ofDelta0` preserves and reflects Tarski satisfaction.
 
 ## References
 
@@ -103,26 +105,35 @@ def size {α : NRType → Type v} : ∀ {Γ : List NRType}, ExtDelta0BoundedForm
 @[simp] lemma size_eqTy {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (t₁ t₂ : NRTermIn α Γ t) :
     (ExtDelta0BoundedFormula.eqTy t₁ t₂).size = 1 + t₁.size + t₂.size := by rfl
+
 @[simp] lemma size_neTy {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (t₁ t₂ : NRTermIn α Γ t) :
     (ExtDelta0BoundedFormula.neTy t₁ t₂).size = 1 + t₁.size + t₂.size := by rfl
+
 @[simp] lemma size_memAtom {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (t₁ : NRTermIn α Γ t) (t₂ : NRTermIn α Γ (.set t)) :
     (ExtDelta0BoundedFormula.memAtom t₁ t₂).size = 1 + t₁.size + t₂.size := by rfl
+
 @[simp] lemma size_notMemAtom {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (t₁ : NRTermIn α Γ t) (t₂ : NRTermIn α Γ (.set t)) :
     (ExtDelta0BoundedFormula.notMemAtom t₁ t₂).size = 1 + t₁.size + t₂.size := by rfl
+
 @[simp] lemma size_top {α : NRType → Type v} {Γ : List NRType} :
     (ExtDelta0BoundedFormula.top (α := α) (Γ := Γ)).size = 1 := by rfl
+
 @[simp] lemma size_bot {α : NRType → Type v} {Γ : List NRType} :
     (ExtDelta0BoundedFormula.bot (α := α) (Γ := Γ)).size = 1 := by rfl
+
 @[simp] lemma size_or {α : NRType → Type v} {Γ : List NRType}
     (φ ψ : ExtDelta0BoundedFormula α Γ) : (φ.or ψ).size = 1 + φ.size + ψ.size := by rfl
+
 @[simp] lemma size_and {α : NRType → Type v} {Γ : List NRType}
     (φ ψ : ExtDelta0BoundedFormula α Γ) : (φ.and ψ).size = 1 + φ.size + ψ.size := by rfl
+
 @[simp] lemma size_allMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : ExtDelta0BoundedFormula α (t :: Γ)) :
     (ExtDelta0BoundedFormula.allMem b φ).size = 1 + b.size + φ.size := by rfl
+
 @[simp] lemma size_exMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : ExtDelta0BoundedFormula α (t :: Γ)) :
     (ExtDelta0BoundedFormula.exMem b φ).size = 1 + b.size + φ.size := by rfl
@@ -148,25 +159,34 @@ def neg {α : NRType → Type v} :
 
 @[simp] lemma neg_eqTy {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (t₁ t₂ : NRTermIn α Γ t) : (ExtDelta0BoundedFormula.eqTy t₁ t₂).neg = .neTy t₁ t₂ := by rfl
+
 @[simp] lemma neg_neTy {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (t₁ t₂ : NRTermIn α Γ t) : (ExtDelta0BoundedFormula.neTy t₁ t₂).neg = .eqTy t₁ t₂ := by rfl
+
 @[simp] lemma neg_memAtom {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (t₁ : NRTermIn α Γ t) (t₂ : NRTermIn α Γ (.set t)) :
     (ExtDelta0BoundedFormula.memAtom t₁ t₂).neg = .notMemAtom t₁ t₂ := by rfl
+
 @[simp] lemma neg_notMemAtom {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (t₁ : NRTermIn α Γ t) (t₂ : NRTermIn α Γ (.set t)) :
     (ExtDelta0BoundedFormula.notMemAtom t₁ t₂).neg = .memAtom t₁ t₂ := by rfl
+
 @[simp] lemma neg_top {α : NRType → Type v} {Γ : List NRType} :
     (ExtDelta0BoundedFormula.top (α := α) (Γ := Γ)).neg = .bot := by rfl
+
 @[simp] lemma neg_bot {α : NRType → Type v} {Γ : List NRType} :
     (ExtDelta0BoundedFormula.bot (α := α) (Γ := Γ)).neg = .top := by rfl
+
 @[simp] lemma neg_or {α : NRType → Type v} {Γ : List NRType}
     (φ ψ : ExtDelta0BoundedFormula α Γ) : (φ.or ψ).neg = φ.neg.and ψ.neg := by rfl
+
 @[simp] lemma neg_and {α : NRType → Type v} {Γ : List NRType}
     (φ ψ : ExtDelta0BoundedFormula α Γ) : (φ.and ψ).neg = φ.neg.or ψ.neg := by rfl
+
 @[simp] lemma neg_allMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : ExtDelta0BoundedFormula α (t :: Γ)) :
     (ExtDelta0BoundedFormula.allMem b φ).neg = .exMem b φ.neg := by rfl
+
 @[simp] lemma neg_exMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : ExtDelta0BoundedFormula α (t :: Γ)) :
     (ExtDelta0BoundedFormula.exMem b φ).neg = .allMem b φ.neg := by rfl
@@ -185,19 +205,26 @@ def ofDelta0 {α : NRType → Type v} :
 
 @[simp] lemma ofDelta0_eqUr {α : NRType → Type v} {Γ : List NRType} (t₁ t₂ : NRTermIn α Γ .ur) :
     ofDelta0 (Delta0BoundedFormula.eqUr t₁ t₂) = .eqTy t₁ t₂ := by rfl
+
 @[simp] lemma ofDelta0_neUr {α : NRType → Type v} {Γ : List NRType} (t₁ t₂ : NRTermIn α Γ .ur) :
     ofDelta0 (Delta0BoundedFormula.neUr t₁ t₂) = .neTy t₁ t₂ := by rfl
+
 @[simp] lemma ofDelta0_top {α : NRType → Type v} {Γ : List NRType} :
     ofDelta0 (Delta0BoundedFormula.top (α := α) (Γ := Γ)) = .top := by rfl
+
 @[simp] lemma ofDelta0_bot {α : NRType → Type v} {Γ : List NRType} :
     ofDelta0 (Delta0BoundedFormula.bot (α := α) (Γ := Γ)) = .bot := by rfl
+
 @[simp] lemma ofDelta0_or {α : NRType → Type v} {Γ : List NRType}
     (φ ψ : Delta0BoundedFormula α Γ) : ofDelta0 (φ.or ψ) = (ofDelta0 φ).or (ofDelta0 ψ) := by rfl
+
 @[simp] lemma ofDelta0_and {α : NRType → Type v} {Γ : List NRType}
     (φ ψ : Delta0BoundedFormula α Γ) : ofDelta0 (φ.and ψ) = (ofDelta0 φ).and (ofDelta0 ψ) := by rfl
+
 @[simp] lemma ofDelta0_allMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     ofDelta0 (Delta0BoundedFormula.allMem b φ) = .allMem b (ofDelta0 φ) := by rfl
+
 @[simp] lemma ofDelta0_exMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     ofDelta0 (Delta0BoundedFormula.exMem b φ) = .exMem b (ofDelta0 φ) := by rfl
@@ -233,44 +260,53 @@ def Realize {α : NRType → Type v} (M : NRType → Type u) [NRStructure M] :
     (ExtDelta0BoundedFormula.eqTy t₁ t₂).Realize M v xs ↔
       t₁.eval M (Delta0BoundedFormula.envSum v xs) =
         t₂.eval M (Delta0BoundedFormula.envSum v xs) := Iff.rfl
+
 @[simp] lemma realize_neTy {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     {Γ : List NRType} {t : NRType} (v : ∀ r, α r → M r) (xs : ∀ ⦃r⦄, BVar Γ r → M r)
     (t₁ t₂ : NRTermIn α Γ t) :
     (ExtDelta0BoundedFormula.neTy t₁ t₂).Realize M v xs ↔
       t₁.eval M (Delta0BoundedFormula.envSum v xs) ≠
         t₂.eval M (Delta0BoundedFormula.envSum v xs) := Iff.rfl
+
 @[simp] lemma realize_memAtom {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     {Γ : List NRType} {t : NRType} (v : ∀ r, α r → M r) (xs : ∀ ⦃r⦄, BVar Γ r → M r)
     (t₁ : NRTermIn α Γ t) (t₂ : NRTermIn α Γ (.set t)) :
     (ExtDelta0BoundedFormula.memAtom t₁ t₂).Realize M v xs ↔
       NRStructure.mem (t₁.eval M (Delta0BoundedFormula.envSum v xs))
         (t₂.eval M (Delta0BoundedFormula.envSum v xs)) := Iff.rfl
+
 @[simp] lemma realize_notMemAtom {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     {Γ : List NRType} {t : NRType} (v : ∀ r, α r → M r) (xs : ∀ ⦃r⦄, BVar Γ r → M r)
     (t₁ : NRTermIn α Γ t) (t₂ : NRTermIn α Γ (.set t)) :
     (ExtDelta0BoundedFormula.notMemAtom t₁ t₂).Realize M v xs ↔
       ¬ NRStructure.mem (t₁.eval M (Delta0BoundedFormula.envSum v xs))
         (t₂.eval M (Delta0BoundedFormula.envSum v xs)) := Iff.rfl
+
 @[simp] lemma realize_top {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     {Γ : List NRType} (v : ∀ r, α r → M r) (xs : ∀ ⦃r⦄, BVar Γ r → M r) :
     (ExtDelta0BoundedFormula.top (α := α) (Γ := Γ)).Realize M v xs ↔ True := Iff.rfl
+
 @[simp] lemma realize_bot {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     {Γ : List NRType} (v : ∀ r, α r → M r) (xs : ∀ ⦃r⦄, BVar Γ r → M r) :
     (ExtDelta0BoundedFormula.bot (α := α) (Γ := Γ)).Realize M v xs ↔ False := Iff.rfl
+
 @[simp] lemma realize_or {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     {Γ : List NRType} (v : ∀ r, α r → M r) (xs : ∀ ⦃r⦄, BVar Γ r → M r)
     (φ ψ : ExtDelta0BoundedFormula α Γ) :
     (φ.or ψ).Realize M v xs ↔ φ.Realize M v xs ∨ ψ.Realize M v xs := Iff.rfl
+
 @[simp] lemma realize_and {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     {Γ : List NRType} (v : ∀ r, α r → M r) (xs : ∀ ⦃r⦄, BVar Γ r → M r)
     (φ ψ : ExtDelta0BoundedFormula α Γ) :
     (φ.and ψ).Realize M v xs ↔ φ.Realize M v xs ∧ ψ.Realize M v xs := Iff.rfl
+
 @[simp] lemma realize_allMem {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     {Γ : List NRType} {t : NRType} (v : ∀ r, α r → M r) (xs : ∀ ⦃r⦄, BVar Γ r → M r)
     (b : NRTermIn α Γ (.set t)) (φ : ExtDelta0BoundedFormula α (t :: Γ)) :
     (ExtDelta0BoundedFormula.allMem b φ).Realize M v xs ↔
       ∀ x, NRStructure.mem x (b.eval M (Delta0BoundedFormula.envSum v xs)) →
         φ.Realize M v (BVar.cons x xs) := Iff.rfl
+
 @[simp] lemma realize_exMem {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     {Γ : List NRType} {t : NRType} (v : ∀ r, α r → M r) (xs : ∀ ⦃r⦄, BVar Γ r → M r)
     (b : NRTermIn α Γ (.set t)) (φ : ExtDelta0BoundedFormula α (t :: Γ)) :

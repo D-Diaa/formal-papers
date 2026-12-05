@@ -120,11 +120,17 @@ theorem phiHom_def : phiHom R p L M = ⟨⟨CochainTwo.phi, fun _ _ ↦ rfl⟩, 
 end
 
 @[simp] theorem coe_phi (c : CochainTwo R p L M) : phiHom R p L M c = c.phi := by rfl
+
 @[simp] theorem zero_phi : (0 : CochainTwo R p L M).phi = 0 := by rfl
+
 @[simp] theorem add_phi (a b : CochainTwo R p L M) : (a + b).phi = a.phi + b.phi := by rfl
+
 @[simp] theorem neg_phi (c : CochainTwo R p L M) : (-c).phi = -c.phi := by rfl
+
 @[simp] theorem sub_phi (a b : CochainTwo R p L M) : (a - b).phi = a.phi - b.phi := by rfl
+
 @[simp] theorem smul_phi (r : R) (c : CochainTwo R p L M) : (r • c).phi = r • c.phi := by rfl
+
 @[simp] theorem zero_omega (x : L) : (0 : CochainTwo R p L M).omega x = 0 := by rfl
 
 @[simp] theorem add_omega (a b : CochainTwo R p L M) (x : L) :
@@ -214,6 +220,7 @@ theorem alphaHom_def :
 end
 
 @[simp] theorem coe_alpha (c : CochainThree R p L M) : alphaHom R p L M c = c.alpha := by rfl
+
 @[simp] theorem zero_alpha : (0 : CochainThree R p L M).alpha = 0 := by rfl
 
 @[simp] theorem add_alpha (a b : CochainThree R p L M) :

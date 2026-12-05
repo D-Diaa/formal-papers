@@ -74,9 +74,11 @@ namespace Matrix
 /-- The $n \times n$ Cauchy matrix $((a_i + b_j)^{-1})_{0 \le i, j < n}$ over a field $F$. -/
 noncomputable def cauchyMatrix {F : Type*} [Field F] {n : ℕ} (a b : Fin n → F) :
     Matrix (Fin n) (Fin n) F := Matrix.of fun i j ↦ (a i + b j)⁻¹
+
 /-- Definitional equation for `Matrix.cauchyMatrix`. -/
 theorem cauchyMatrix_def {F : Type*} [Field F] {n : ℕ} (a b : Fin n → F) :
     cauchyMatrix a b = Matrix.of fun i j ↦ (a i + b j)⁻¹ := rfl
+
 @[simp, grind =] theorem cauchyMatrix_apply {F : Type*} [Field F] {n : ℕ} (a b : Fin n → F)
     (i j : Fin n) : cauchyMatrix a b i j = (a i + b j)⁻¹ := rfl
 
@@ -251,9 +253,11 @@ namespace MeasureTheory
 
 /-- Lebesgue measure restricted to the unit interval $[0, 1] \subset \mathbb{R}$. -/
 noncomputable abbrev unitIntervalMeasure : Measure ℝ := Measure.restrict volume (Set.Icc (0 : ℝ) 1)
+
 /-- Lebesgue measure restricted to $[0, 1]$ is a finite measure. -/
 instance instIsFiniteMeasureUnitIntervalMeasure : IsFiniteMeasure unitIntervalMeasure :=
   ⟨by rw [Measure.restrict_apply_univ, Real.volume_Icc]; exact ENNReal.ofReal_lt_top⟩
+
 private theorem norm_le_of_ae_bound_unitIcc {f : Lp ℝ 2 unitIntervalMeasure} {C : ℝ} (hC : 0 ≤ C)
     (hf : ∀ᵐ t ∂unitIntervalMeasure, ‖f t‖ ≤ C) : ‖f‖ ≤ C := by
   have : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
@@ -278,9 +282,11 @@ theorem memLp_rpow_two_restrict_Icc {α : ℝ} (hα : -1 / 2 < α) :
 /-- The power function $p_\alpha(t) = t^\alpha$ in $L^2([0, 1], \mathbb{R})$ for $\alpha > -1/2$. -/
 noncomputable def muntzPowerLp (α : ℝ) (hα : -1 / 2 < α) : Lp ℝ 2 unitIntervalMeasure :=
   (memLp_rpow_two_restrict_Icc hα).toLp (fun t : ℝ ↦ t ^ α)
+
 /-- Definitional equation for `MeasureTheory.muntzPowerLp`. -/
 theorem muntzPowerLp_def (α : ℝ) (hα : -1 / 2 < α) :
     muntzPowerLp α hα = (memLp_rpow_two_restrict_Icc hα).toLp (fun t : ℝ ↦ t ^ α) := rfl
+
 /-- Almost-everywhere evaluation of `muntzPowerLp α hα` on `[0, 1]` as `t ↦ t ^ α`. -/
 theorem coeFn_muntzPowerLp (α : ℝ) (hα : -1 / 2 < α) :
     (muntzPowerLp α hα : ℝ → ℝ) =ᵐ[unitIntervalMeasure] fun t : ℝ ↦ t ^ α :=
@@ -302,6 +308,7 @@ theorem coeFn_muntzPowerLp (α : ℝ) (hα : -1 / 2 < α) :
   rw [integral_congr_ae hae, unitIntervalMeasure, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le zero_le_one, integral_rpow (Or.inl (by linarith)),
     Real.one_rpow, Real.zero_rpow (by linarith), sub_zero]
+
 private theorem det_gram_muntzPowerLp {m : ℕ} (lam : Fin m → ℝ) (hlam : ∀ k, -1 / 2 < lam k) :
     (Matrix.gram ℝ (fun k ↦ muntzPowerLp (lam k) (hlam k))).det =
       (∏ i : Fin m, ∏ j ∈ Finset.Ioi i, (lam j - lam i) ^ 2) /
@@ -372,6 +379,7 @@ theorem infDist_muntzPowerLp_span_range {m : ℕ} {lam : Fin m → ℝ}
     simp only [lam', Fin.snoc_last, Fin.snoc_castSucc]; field_simp
   exact (sq_eq_sq₀ Metric.infDist_nonneg (mul_nonneg (by positivity)
     (Finset.prod_nonneg fun k _ ↦ div_nonneg (abs_nonneg _) (by linarith [hlam k])))).mp hsq
+
 private theorem one_sub_ge_exp_neg_three {u : ℝ} (hu0 : 0 ≤ u) (hu2 : u ≤ 2 / 3) :
     Real.exp (-3 * u) ≤ 1 - u := by
   have h1 : 0 < 1 - u := by linarith
@@ -385,6 +393,7 @@ private theorem one_sub_ge_exp_neg_three {u : ℝ} (hu0 : 0 ≤ u) (hu2 : u ≤ 
   have : 0 ≤ 2 / 3 - u := by linarith
   linarith [mul_nonneg hu0
     (show 0 ≤ 2 / 3 + 3 / 2 * u + 9 / 2 * (2 / 3 - u) * (u ^ 2 + 2 / 3 * u + 4 / 9) by positivity)]
+
 private theorem exists_nat_pos_notMem_range_of_summable_inv {lam : ℕ → ℝ}
     (hsum : Summable (fun k ↦ 1 / lam k)) : ∃ r : ℕ, 1 ≤ r ∧ ∀ k : ℕ, (r : ℝ) ≠ lam k := by
   by_contra! hall; choose idx hidx using fun r : ℕ ↦ hall (r + 1) (Nat.succ_pos r)
@@ -393,12 +402,14 @@ private theorem exists_nat_pos_notMem_range_of_summable_inv {lam : ℕ → ℝ}
   have hsub : Summable (fun r : ℕ ↦ 1 / ((r : ℝ) + 1)) := (hsum.comp_injective hinj).congr
     fun r ↦ by simp [Function.comp_apply, ← hidx r]
   exact Real.not_summable_one_div_natCast ((summable_nat_add_iff 1).mp (by simpa using hsub))
+
 private theorem muntz_factor_eq_one_sub {r lam_k : ℝ} (hgt : r < lam_k) (hden : -1 < r + lam_k) :
     |r - lam_k| / (r + lam_k + 1) = 1 - (2 * r + 1) / (lam_k + r + 1) := by
   rw [abs_sub_comm, abs_of_pos (sub_pos.mpr hgt)]
   have : r + lam_k + 1 ≠ 0 := by linarith
   have : lam_k + r + 1 ≠ 0 := by linarith
   field_simp; ring
+
 private theorem infDist_muntzPowerLp_pos_of_summable_inv {lam : ℕ → ℝ}
     (hinj : Function.Injective lam) (hlam : ∀ k, -1 / 2 < lam k)
     (hsum : Summable (fun k ↦ 1 / max (lam k) 1))
@@ -456,6 +467,7 @@ private theorem infDist_muntzPowerLp_pos_of_summable_inv {lam : ℕ → ℝ}
   · rw [Finsupp.sum]; refine Submodule.sum_mem _ fun k hk ↦ Submodule.smul_mem _ _ ?_
     have hk_lt : k < m := by have : k ≤ c.support.sup id := Finset.le_sup (f := id) hk; omega
     exact Submodule.subset_span ⟨⟨k, hk_lt⟩, rfl⟩
+
 private theorem tendsto_prod_muntz_factor {lam : ℕ → ℝ} (hpos : ∀ k, 0 < lam k)
     (hdiv : ¬ Summable (fun k ↦ 1 / lam k)) (r : ℕ) :
     Tendsto (fun m : ℕ ↦ ∏ k ∈ Finset.range m, |(r : ℝ) - lam k| / ((r : ℝ) + lam k + 1))
@@ -538,12 +550,16 @@ namespace ContinuousMap
 /-- The continuous real power function $q_\alpha(t) = t^\alpha$ on $[0, 1]$ for $\alpha \ge 0$. -/
 noncomputable def muntzPower (α : ℝ) (hα : 0 ≤ α) : C(Set.Icc (0 : ℝ) 1, ℝ) :=
   ⟨fun t ↦ (t : ℝ) ^ α, (Real.continuous_rpow_const hα).comp continuous_subtype_val⟩
+
 /-- Definitional equation for `ContinuousMap.muntzPower`. -/
 theorem muntzPower_def (α : ℝ) (hα : 0 ≤ α) : muntzPower α hα =
     ⟨fun t ↦ (t : ℝ) ^ α, (Real.continuous_rpow_const hα).comp continuous_subtype_val⟩ := rfl
+
 @[simp, grind =] theorem muntzPower_apply (α : ℝ) (hα : 0 ≤ α) (t : Set.Icc (0 : ℝ) 1) :
     muntzPower α hα t = (t : ℝ) ^ α := rfl
+
 @[simp, grind =] theorem muntzPower_zero_eq_one : muntzPower 0 le_rfl = 1 := by ext t; simp
+
 private theorem memLp_extend_Icc (h : C(Set.Icc (0 : ℝ) 1, ℝ)) :
     MemLp (fun t : ℝ ↦ if ht : t ∈ Set.Icc (0 : ℝ) 1 then h ⟨t, ht⟩ else 0) 2
       MeasureTheory.unitIntervalMeasure :=
@@ -552,6 +568,7 @@ private theorem memLp_extend_Icc (h : C(Set.Icc (0 : ℝ) 1, ℝ)) :
       measurableSet_Icc) ‖h‖ (by
     filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
     simp only [ht, ↓reduceDIte]; exact h.norm_coe_le_norm ⟨t, ht⟩)
+
 private noncomputable def extendToLpCLM :
     C(Set.Icc (0 : ℝ) 1, ℝ) →L[ℝ] Lp ℝ 2 MeasureTheory.unitIntervalMeasure :=
   LinearMap.mkContinuous
@@ -570,11 +587,13 @@ private noncomputable def extendToLpCLM :
         ae_restrict_mem measurableSet_Icc] with t h_ae ht
       change ‖((memLp_extend_Icc h).toLp _) t‖ ≤ ‖h‖
       rw [h_ae]; simp only [ht, ↓reduceDIte]; exact h.norm_coe_le_norm ⟨t, ht⟩
+
 private theorem extendToLpCLM_muntzPower (α : ℝ) (hα : 0 ≤ α) :
     extendToLpCLM (muntzPower α hα) = MeasureTheory.muntzPowerLp α (by linarith) := by
   change (memLp_extend_Icc (muntzPower α hα)).toLp _ = _
   rw [MeasureTheory.muntzPowerLp_def]; refine MemLp.toLp_congr _ _ ?_
   filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht; simp [ht]
+
 private theorem topologicalClosure_span_nat_muntzPower :
     (Submodule.span ℝ (Set.range fun r : ℕ ↦
       muntzPower (r : ℝ) (Nat.cast_nonneg r))).topologicalClosure = ⊤ := by
@@ -732,6 +751,7 @@ private theorem mem_topologicalClosure_muntzPower_of_gt_one {lam : ℕ → ℝ}
       (mul_le_of_le_one_left (norm_nonneg _) hind_norm)
     exact (mul_le_mul_of_nonneg_left hcs hn_pos.le).trans_lt
       (by simpa [mul_div_cancel₀ _ hn_pos.ne'] using mul_lt_mul_of_pos_left hdiff_lt hn_pos)
+
 private theorem mem_topologicalClosure_muntzPower_of_bounded_below {lam : ℕ → ℝ}
     (hinj : Function.Injective lam) {δ : ℝ} (hδ : 0 < δ) (hlam : ∀ k, δ ≤ lam k)
     (hdiv : ¬ Summable (fun k ↦ 1 / lam k)) {n : ℕ} (hn : 1 ≤ n) :
@@ -783,6 +803,7 @@ private theorem mem_topologicalClosure_muntzPower_of_bounded_below {lam : ℕ �
       (mem_topologicalClosure_muntzPower_of_gt_one (fun i j hij ↦ Nat.add_right_cancel (hinj hij))
         hgt_tail (fun hsum ↦ hdiv ((summable_nat_add_iff K).mp hsum)) hn)
     rw [Submodule.span_le]; rintro _ ⟨j, rfl⟩; exact Submodule.subset_span ⟨j + K, rfl⟩
+
 private theorem not_topologicalClosure_insert_one_muntzPower_of_summable {lam : ℕ → ℝ}
     (hinj : Function.Injective lam) (hpos : ∀ k, 0 < lam k)
     (hsum : Summable (fun k ↦ 1 / lam k)) :

@@ -101,46 +101,66 @@ theorem y₁_le_y₂ (R : AxisAlignedRect) : R.y₁ ≤ R.y₂ := R.y₁_lt_y₂
 
 /-- Closed horizontal projection interval `[R.x₁, R.x₂] ⊆ ℝ`. -/
 @[expose] def xIcc (R : AxisAlignedRect) : Set ℝ := Set.Icc R.x₁ R.x₂
+
 theorem xIcc_def (R : AxisAlignedRect) : R.xIcc = Set.Icc R.x₁ R.x₂ := rfl
+
 /-- Open horizontal projection interval `(R.x₁, R.x₂) ⊆ ℝ`. -/
 @[expose] def xIoo (R : AxisAlignedRect) : Set ℝ := Set.Ioo R.x₁ R.x₂
+
 theorem xIoo_def (R : AxisAlignedRect) : R.xIoo = Set.Ioo R.x₁ R.x₂ := rfl
+
 /-- Closed vertical projection interval `[R.y₁, R.y₂] ⊆ ℝ`. -/
 @[expose] def yIcc (R : AxisAlignedRect) : Set ℝ := Set.Icc R.y₁ R.y₂
+
 theorem yIcc_def (R : AxisAlignedRect) : R.yIcc = Set.Icc R.y₁ R.y₂ := rfl
+
 /-- Open vertical projection interval `(R.y₁, R.y₂) ⊆ ℝ`. -/
 @[expose] def yIoo (R : AxisAlignedRect) : Set ℝ := Set.Ioo R.y₁ R.y₂
+
 theorem yIoo_def (R : AxisAlignedRect) : R.yIoo = Set.Ioo R.y₁ R.y₂ := rfl
+
 /-- Closed planar point set `[R.x₁, R.x₂] × [R.y₁, R.y₂] ⊆ ℝ × ℝ`. -/
 @[expose] def closedSet (R : AxisAlignedRect) : Set (ℝ × ℝ) := R.xIcc ×ˢ R.yIcc
+
 theorem closedSet_def (R : AxisAlignedRect) : R.closedSet = R.xIcc ×ˢ R.yIcc := rfl
+
 /-- Open planar interior `(R.x₁, R.x₂) × (R.y₁, R.y₂) ⊆ ℝ × ℝ`. -/
 @[expose] def openSet (R : AxisAlignedRect) : Set (ℝ × ℝ) := R.xIoo ×ˢ R.yIoo
+
 theorem openSet_def (R : AxisAlignedRect) : R.openSet = R.xIoo ×ˢ R.yIoo := rfl
 
 @[simp, grind =] theorem mem_xIcc {R : AxisAlignedRect} {x : ℝ} :
     x ∈ R.xIcc ↔ R.x₁ ≤ x ∧ x ≤ R.x₂ := Iff.rfl
+
 @[simp, grind =] theorem mem_xIoo {R : AxisAlignedRect} {x : ℝ} :
     x ∈ R.xIoo ↔ R.x₁ < x ∧ x < R.x₂ := Iff.rfl
+
 @[simp, grind =] theorem mem_yIcc {R : AxisAlignedRect} {y : ℝ} :
     y ∈ R.yIcc ↔ R.y₁ ≤ y ∧ y ≤ R.y₂ := Iff.rfl
+
 @[simp, grind =] theorem mem_yIoo {R : AxisAlignedRect} {y : ℝ} :
     y ∈ R.yIoo ↔ R.y₁ < y ∧ y < R.y₂ := Iff.rfl
+
 @[simp, grind =] theorem mem_closedSet {R : AxisAlignedRect} {p : ℝ × ℝ} :
     p ∈ R.closedSet ↔ (R.x₁ ≤ p.1 ∧ p.1 ≤ R.x₂) ∧ (R.y₁ ≤ p.2 ∧ p.2 ≤ R.y₂) := Iff.rfl
+
 @[simp, grind =] theorem mem_openSet {R : AxisAlignedRect} {p : ℝ × ℝ} :
     p ∈ R.openSet ↔ (R.x₁ < p.1 ∧ p.1 < R.x₂) ∧ (R.y₁ < p.2 ∧ p.2 < R.y₂) := Iff.rfl
 
 /-- The open horizontal projection `(R.x₁, R.x₂)` of an axis-parallel rectangle is nonempty. -/
 theorem nonempty_xIoo (R : AxisAlignedRect) : R.xIoo.Nonempty := Set.nonempty_Ioo.mpr R.x₁_lt_x₂
+
 /-- The open vertical projection `(R.y₁, R.y₂)` of an axis-parallel rectangle is nonempty. -/
 theorem nonempty_yIoo (R : AxisAlignedRect) : R.yIoo.Nonempty := Set.nonempty_Ioo.mpr R.y₁_lt_y₂
+
 /-- The open planar set `(R.x₁, R.x₂) × (R.y₁, R.y₂)` of an axis-parallel rectangle is nonempty. -/
 theorem nonempty_openSet (R : AxisAlignedRect) : R.openSet.Nonempty :=
   R.nonempty_xIoo.prod R.nonempty_yIoo
+
 /-- The open planar set of an axis-parallel rectangle is contained in its closed planar set. -/
 theorem openSet_subset_closedSet (R : AxisAlignedRect) : R.openSet ⊆ R.closedSet :=
   Set.prod_mono Set.Ioo_subset_Icc_self Set.Ioo_subset_Icc_self
+
 /-- The closed planar set `[R.x₁, R.x₂] × [R.y₁, R.y₂]` is nonempty. -/
 theorem nonempty_closedSet (R : AxisAlignedRect) : R.closedSet.Nonempty :=
   R.nonempty_openSet.mono R.openSet_subset_closedSet
@@ -191,48 +211,71 @@ theorem closedSet_injective : Function.Injective AxisAlignedRect.closedSet :=
 /-- Coordinate-swapped rectangle `[R.y₁, R.y₂] × [R.x₁, R.x₂]` across the diagonal `y = x`. -/
 @[expose] def swapAxes (R : AxisAlignedRect) : AxisAlignedRect :=
   ⟨R.y₁, R.y₂, R.x₁, R.x₂, R.y₁_lt_y₂, R.x₁_lt_x₂⟩
+
 theorem swapAxes_def (R : AxisAlignedRect) :
     R.swapAxes = ⟨R.y₁, R.y₂, R.x₁, R.x₂, R.y₁_lt_y₂, R.x₁_lt_x₂⟩ := rfl
+
 @[simp, grind =] theorem swapAxes_x₁ (R : AxisAlignedRect) : R.swapAxes.x₁ = R.y₁ := rfl
+
 @[simp, grind =] theorem swapAxes_x₂ (R : AxisAlignedRect) : R.swapAxes.x₂ = R.y₂ := rfl
+
 @[simp, grind =] theorem swapAxes_y₁ (R : AxisAlignedRect) : R.swapAxes.y₁ = R.x₁ := rfl
+
 @[simp, grind =] theorem swapAxes_y₂ (R : AxisAlignedRect) : R.swapAxes.y₂ = R.x₂ := rfl
+
 @[simp] theorem swapAxes_swapAxes (R : AxisAlignedRect) : R.swapAxes.swapAxes = R := rfl
 
 /-- Horizontal reflection `[-R.x₂, -R.x₁] × [R.y₁, R.y₂]` across the `y`-axis. -/
 @[expose] def reflectX (R : AxisAlignedRect) : AxisAlignedRect :=
   ⟨-R.x₂, -R.x₁, R.y₁, R.y₂, neg_lt_neg R.x₁_lt_x₂, R.y₁_lt_y₂⟩
+
 theorem reflectX_def (R : AxisAlignedRect) :
     R.reflectX = ⟨-R.x₂, -R.x₁, R.y₁, R.y₂, neg_lt_neg R.x₁_lt_x₂, R.y₁_lt_y₂⟩ := rfl
+
 @[simp, grind =] theorem reflectX_x₁ (R : AxisAlignedRect) : R.reflectX.x₁ = -R.x₂ := rfl
+
 @[simp, grind =] theorem reflectX_x₂ (R : AxisAlignedRect) : R.reflectX.x₂ = -R.x₁ := rfl
+
 @[simp, grind =] theorem reflectX_y₁ (R : AxisAlignedRect) : R.reflectX.y₁ = R.y₁ := rfl
+
 @[simp, grind =] theorem reflectX_y₂ (R : AxisAlignedRect) : R.reflectX.y₂ = R.y₂ := rfl
+
 @[simp] theorem reflectX_reflectX (R : AxisAlignedRect) : R.reflectX.reflectX = R := by ext <;> simp
 
 /-- Vertical reflection `[R.x₁, R.x₂] × [-R.y₂, -R.y₁]` across the `x`-axis. -/
 @[expose] def reflectY (R : AxisAlignedRect) : AxisAlignedRect :=
   ⟨R.x₁, R.x₂, -R.y₂, -R.y₁, R.x₁_lt_x₂, neg_lt_neg R.y₁_lt_y₂⟩
+
 theorem reflectY_def (R : AxisAlignedRect) :
     R.reflectY = ⟨R.x₁, R.x₂, -R.y₂, -R.y₁, R.x₁_lt_x₂, neg_lt_neg R.y₁_lt_y₂⟩ := rfl
+
 @[simp, grind =] theorem reflectY_x₁ (R : AxisAlignedRect) : R.reflectY.x₁ = R.x₁ := rfl
+
 @[simp, grind =] theorem reflectY_x₂ (R : AxisAlignedRect) : R.reflectY.x₂ = R.x₂ := rfl
+
 @[simp, grind =] theorem reflectY_y₁ (R : AxisAlignedRect) : R.reflectY.y₁ = -R.y₂ := rfl
+
 @[simp, grind =] theorem reflectY_y₂ (R : AxisAlignedRect) : R.reflectY.y₂ = -R.y₁ := rfl
+
 @[simp] theorem reflectY_reflectY (R : AxisAlignedRect) : R.reflectY.reflectY = R := by ext <;> simp
 
 /-- Planar translation `[R.x₁ + dx, R.x₂ + dx] × [R.y₁ + dy, R.y₂ + dy]` by `(dx, dy)`. -/
 @[expose] def translate (dx dy : ℝ) (R : AxisAlignedRect) : AxisAlignedRect :=
   ⟨R.x₁ + dx, R.x₂ + dx, R.y₁ + dy, R.y₂ + dy, by linarith [R.x₁_lt_x₂], by linarith [R.y₁_lt_y₂]⟩
+
 theorem translate_def (dx dy : ℝ) (R : AxisAlignedRect) :
     R.translate dx dy = ⟨R.x₁ + dx, R.x₂ + dx, R.y₁ + dy, R.y₂ + dy,
       by linarith [R.x₁_lt_x₂], by linarith [R.y₁_lt_y₂]⟩ := rfl
+
 @[simp, grind =] theorem translate_x₁ (dx dy : ℝ) (R : AxisAlignedRect) :
     (R.translate dx dy).x₁ = R.x₁ + dx := rfl
+
 @[simp, grind =] theorem translate_x₂ (dx dy : ℝ) (R : AxisAlignedRect) :
     (R.translate dx dy).x₂ = R.x₂ + dx := rfl
+
 @[simp, grind =] theorem translate_y₁ (dx dy : ℝ) (R : AxisAlignedRect) :
     (R.translate dx dy).y₁ = R.y₁ + dy := rfl
+
 @[simp, grind =] theorem translate_y₂ (dx dy : ℝ) (R : AxisAlignedRect) :
     (R.translate dx dy).y₂ = R.y₂ + dy := rfl
 
@@ -240,15 +283,20 @@ theorem translate_def (dx dy : ℝ) (R : AxisAlignedRect) :
 @[expose] def shrink (R : AxisAlignedRect) (ε : ℝ)
     (hx : 2 * ε < R.x₂ - R.x₁) (hy : 2 * ε < R.y₂ - R.y₁) : AxisAlignedRect :=
   ⟨R.x₁ + ε, R.x₂ - ε, R.y₁ + ε, R.y₂ - ε, by linarith, by linarith⟩
+
 theorem shrink_def (R : AxisAlignedRect) (ε : ℝ)
     (hx : 2 * ε < R.x₂ - R.x₁) (hy : 2 * ε < R.y₂ - R.y₁) :
     R.shrink ε hx hy = ⟨R.x₁ + ε, R.x₂ - ε, R.y₁ + ε, R.y₂ - ε, by linarith, by linarith⟩ := rfl
+
 @[simp, grind =] theorem shrink_x₁ (R : AxisAlignedRect) (ε : ℝ)
     (hx : 2 * ε < R.x₂ - R.x₁) (hy : 2 * ε < R.y₂ - R.y₁) : (R.shrink ε hx hy).x₁ = R.x₁ + ε := rfl
+
 @[simp, grind =] theorem shrink_x₂ (R : AxisAlignedRect) (ε : ℝ)
     (hx : 2 * ε < R.x₂ - R.x₁) (hy : 2 * ε < R.y₂ - R.y₁) : (R.shrink ε hx hy).x₂ = R.x₂ - ε := rfl
+
 @[simp, grind =] theorem shrink_y₁ (R : AxisAlignedRect) (ε : ℝ)
     (hx : 2 * ε < R.x₂ - R.x₁) (hy : 2 * ε < R.y₂ - R.y₁) : (R.shrink ε hx hy).y₁ = R.y₁ + ε := rfl
+
 @[simp, grind =] theorem shrink_y₂ (R : AxisAlignedRect) (ε : ℝ)
     (hx : 2 * ε < R.x₂ - R.x₁) (hy : 2 * ε < R.y₂ - R.y₁) : (R.shrink ε hx hy).y₂ = R.y₂ - ε := rfl
 
@@ -257,29 +305,39 @@ theorem shrink_def (R : AxisAlignedRect) (ε : ℝ)
 /-- Vertical open-band visibility between `R₁` and `R₂`: their open horizontal projections
 `(R₁.x₁, R₁.x₂)` and `(R₂.x₁, R₂.x₂)` overlap. -/
 @[expose] def SeesVert (R₁ R₂ : AxisAlignedRect) : Prop := (R₁.xIoo ∩ R₂.xIoo).Nonempty
+
 theorem seesVert_def (R₁ R₂ : AxisAlignedRect) :
     R₁.SeesVert R₂ ↔ (R₁.xIoo ∩ R₂.xIoo).Nonempty := Iff.rfl
+
 /-- Horizontal open-band visibility between `R₁` and `R₂`: their open vertical projections
 `(R₁.y₁, R₁.y₂)` and `(R₂.y₁, R₂.y₂)` overlap. -/
 @[expose] def SeesHoriz (R₁ R₂ : AxisAlignedRect) : Prop := (R₁.yIoo ∩ R₂.yIoo).Nonempty
+
 theorem seesHoriz_def (R₁ R₂ : AxisAlignedRect) :
     R₁.SeesHoriz R₂ ↔ (R₁.yIoo ∩ R₂.yIoo).Nonempty := Iff.rfl
+
 /-- Transparent orthogonal visibility between `R₁` and `R₂`: vertical or horizontal open-band
 visibility holds. -/
 @[expose] def Sees (R₁ R₂ : AxisAlignedRect) : Prop := R₁.SeesVert R₂ ∨ R₁.SeesHoriz R₂
+
 theorem sees_def (R₁ R₂ : AxisAlignedRect) :
     R₁.Sees R₂ ↔ R₁.SeesVert R₂ ∨ R₁.SeesHoriz R₂ := Iff.rfl
+
 /-- `R₁` is entirely vertically covered by `R₂` (`(R₁.x₁, R₁.x₂) ⊆ (R₂.x₁, R₂.x₂)`). -/
 @[expose] def CoversVert (R₁ R₂ : AxisAlignedRect) : Prop := R₁.xIoo ⊆ R₂.xIoo
+
 theorem coversVert_def (R₁ R₂ : AxisAlignedRect) : R₁.CoversVert R₂ ↔ R₁.xIoo ⊆ R₂.xIoo := Iff.rfl
+
 /-- `R₁` is entirely horizontally covered by `R₂` (`(R₁.y₁, R₁.y₂) ⊆ (R₂.y₁, R₂.y₂)`). -/
 @[expose] def CoversHoriz (R₁ R₂ : AxisAlignedRect) : Prop := R₁.yIoo ⊆ R₂.yIoo
+
 theorem coversHoriz_def (R₁ R₂ : AxisAlignedRect) : R₁.CoversHoriz R₂ ↔ R₁.yIoo ⊆ R₂.yIoo := Iff.rfl
 
 /-- Coordinate characterization of vertical visibility via `max R₁.x₁ R₂.x₁ < min R₁.x₂ R₂.x₂`. -/
 @[simp, grind =] theorem seesVert_iff_max_lt_min {R₁ R₂ : AxisAlignedRect} :
     R₁.SeesVert R₂ ↔ max R₁.x₁ R₂.x₁ < min R₁.x₂ R₂.x₂ := by
   rw [seesVert_def, xIoo_def, xIoo_def, Set.Ioo_inter_Ioo, Set.nonempty_Ioo]
+
 /-- Coordinate characterization of horizontal visibility via `max R₁.y₁ R₂.y₁ < min R₁.y₂ R₂.y₂`. -/
 @[simp, grind =] theorem seesHoriz_iff_max_lt_min {R₁ R₂ : AxisAlignedRect} :
     R₁.SeesHoriz R₂ ↔ max R₁.y₁ R₂.y₁ < min R₁.y₂ R₂.y₂ := by
@@ -294,6 +352,7 @@ theorem seesVert_iff_exists_line {R₁ R₂ : AxisAlignedRect} :
   refine ⟨fun ⟨x₀, hx₁, hx₂⟩ ↦ ?_, fun ⟨x₀, ⟨_, hx₁, _⟩, ⟨_, hx₂, _⟩⟩ ↦ ⟨x₀, hx₁, hx₂⟩⟩
   obtain ⟨y₁, hy₁⟩ := R₁.nonempty_yIoo; obtain ⟨y₂, hy₂⟩ := R₂.nonempty_yIoo
   exact ⟨x₀, ⟨y₁, hx₁, hy₁⟩, ⟨y₂, hx₂, hy₂⟩⟩
+
 /-- Horizontal visibility holds iff some horizontal line `y = y₀` pierces the topological
 interiors of both `R₁.closedSet` and `R₂.closedSet`. -/
 theorem seesHoriz_iff_exists_line {R₁ R₂ : AxisAlignedRect} :
@@ -308,6 +367,7 @@ theorem seesHoriz_iff_exists_line {R₁ R₂ : AxisAlignedRect} :
 theorem coversVert_iff_coords {R₁ R₂ : AxisAlignedRect} :
     R₁.CoversVert R₂ ↔ R₂.x₁ ≤ R₁.x₁ ∧ R₁.x₂ ≤ R₂.x₂ :=
   ⟨eq_of_Ioo_subset_Ioo R₁.x₁_lt_x₂, fun ⟨h₁, h₂⟩ ↦ Set.Ioo_subset_Ioo h₁ h₂⟩
+
 /-- Coordinate characterization of horizontal covering: `R₂.y₁ ≤ R₁.y₁ ∧ R₁.y₂ ≤ R₂.y₂`. -/
 theorem coversHoriz_iff_coords {R₁ R₂ : AxisAlignedRect} :
     R₁.CoversHoriz R₂ ↔ R₂.y₁ ≤ R₁.y₁ ∧ R₁.y₂ ≤ R₂.y₂ :=
@@ -338,24 +398,32 @@ theorem coversHoriz_iff_forall_line {R₁ R₂ : AxisAlignedRect} :
 /-- Vertical visibility is symmetric. -/
 theorem SeesVert.symm {R₁ R₂ : AxisAlignedRect} (h : R₁.SeesVert R₂) : R₂.SeesVert R₁ := by
   rwa [seesVert_def, Set.inter_comm]
+
 /-- Commutativity of vertical visibility. -/
 theorem seesVert_comm {R₁ R₂ : AxisAlignedRect} : R₁.SeesVert R₂ ↔ R₂.SeesVert R₁ :=
   ⟨SeesVert.symm, SeesVert.symm⟩
+
 /-- Every axis-parallel rectangle sees itself vertically. -/
 theorem seesVert_self (R : AxisAlignedRect) : R.SeesVert R := by simp [R.x₁_lt_x₂]
+
 /-- Horizontal visibility is symmetric. -/
 theorem SeesHoriz.symm {R₁ R₂ : AxisAlignedRect} (h : R₁.SeesHoriz R₂) : R₂.SeesHoriz R₁ := by
   rwa [seesHoriz_def, Set.inter_comm]
+
 /-- Commutativity of horizontal visibility. -/
 theorem seesHoriz_comm {R₁ R₂ : AxisAlignedRect} : R₁.SeesHoriz R₂ ↔ R₂.SeesHoriz R₁ :=
   ⟨SeesHoriz.symm, SeesHoriz.symm⟩
+
 /-- Every axis-parallel rectangle sees itself horizontally. -/
 theorem seesHoriz_self (R : AxisAlignedRect) : R.SeesHoriz R := by simp [R.y₁_lt_y₂]
+
 /-- Orthogonal visibility is symmetric. -/
 theorem Sees.symm {R₁ R₂ : AxisAlignedRect} (h : R₁.Sees R₂) : R₂.Sees R₁ :=
   h.elim (fun hv ↦ Or.inl hv.symm) (fun hh ↦ Or.inr hh.symm)
+
 /-- Commutativity of orthogonal visibility. -/
 theorem sees_comm {R₁ R₂ : AxisAlignedRect} : R₁.Sees R₂ ↔ R₂.Sees R₁ := ⟨Sees.symm, Sees.symm⟩
+
 /-- Every axis-parallel rectangle sees itself. -/
 @[simp] theorem sees_self (R : AxisAlignedRect) : R.Sees R := Or.inl R.seesVert_self
 
@@ -418,14 +486,17 @@ theorem disjoint_closedSet_iff {R₁ R₂ : AxisAlignedRect} :
 /-- If `R₁` is vertically covered by `R₂`, then `R₁` sees `R₂` vertically. -/
 theorem CoversVert.seesVert {R₁ R₂ : AxisAlignedRect} (h : R₁.CoversVert R₂) : R₁.SeesVert R₂ :=
   R₁.nonempty_xIoo.mono (Set.subset_inter Set.Subset.rfl h)
+
 /-- If `R₁` is vertically covered by `R₂`, any rectangle `R₃` seeing `R₁` vertically also sees
 `R₂` vertically. -/
 theorem CoversVert.seesVert_of_left {R₁ R₂ R₃ : AxisAlignedRect}
     (hcov : R₁.CoversVert R₂) (hsee : R₃.SeesVert R₁) : R₃.SeesVert R₂ :=
   hsee.mono (Set.inter_subset_inter_right _ hcov)
+
 /-- If `R₁` is horizontally covered by `R₂`, then `R₁` sees `R₂` horizontally. -/
 theorem CoversHoriz.seesHoriz {R₁ R₂ : AxisAlignedRect} (h : R₁.CoversHoriz R₂) :
     R₁.SeesHoriz R₂ := R₁.nonempty_yIoo.mono (Set.subset_inter Set.Subset.rfl h)
+
 /-- If `R₁` is horizontally covered by `R₂`, any rectangle `R₃` seeing `R₁` horizontally also
 sees `R₂` horizontally. -/
 theorem CoversHoriz.seesHoriz_of_left {R₁ R₂ R₃ : AxisAlignedRect}
@@ -436,18 +507,24 @@ theorem CoversHoriz.seesHoriz_of_left {R₁ R₂ R₃ : AxisAlignedRect}
 
 theorem seesVert_swapAxes {R₁ R₂ : AxisAlignedRect} :
     R₁.swapAxes.SeesVert R₂.swapAxes ↔ R₁.SeesHoriz R₂ := by simp
+
 theorem seesHoriz_swapAxes {R₁ R₂ : AxisAlignedRect} :
     R₁.swapAxes.SeesHoriz R₂.swapAxes ↔ R₁.SeesVert R₂ := by simp
+
 @[simp] theorem sees_swapAxes {R₁ R₂ : AxisAlignedRect} :
     R₁.swapAxes.Sees R₂.swapAxes ↔ R₁.Sees R₂ := by
   rw [sees_def, sees_def, seesVert_swapAxes, seesHoriz_swapAxes, or_comm]
+
 @[simp] theorem coversVert_swapAxes {R₁ R₂ : AxisAlignedRect} :
     R₁.swapAxes.CoversVert R₂.swapAxes ↔ R₁.CoversHoriz R₂ := Iff.rfl
+
 @[simp] theorem coversHoriz_swapAxes {R₁ R₂ : AxisAlignedRect} :
     R₁.swapAxes.CoversHoriz R₂.swapAxes ↔ R₁.CoversVert R₂ := Iff.rfl
+
 @[simp] theorem disjoint_closedSet_swapAxes {R₁ R₂ : AxisAlignedRect} :
     Disjoint R₁.swapAxes.closedSet R₂.swapAxes.closedSet ↔ Disjoint R₁.closedSet R₂.closedSet := by
   simp only [disjoint_closedSet_iff, swapAxes_x₁, swapAxes_x₂, swapAxes_y₁, swapAxes_y₂]; tauto
+
 @[simp] theorem disjoint_openSet_swapAxes {R₁ R₂ : AxisAlignedRect} :
     Disjoint R₁.swapAxes.openSet R₂.swapAxes.openSet ↔ Disjoint R₁.openSet R₂.openSet := by
   rw [disjoint_openSet_iff, disjoint_openSet_iff, seesVert_swapAxes, seesHoriz_swapAxes, or_comm]
@@ -456,42 +533,54 @@ theorem seesVert_reflectX {R₁ R₂ : AxisAlignedRect} :
     R₁.reflectX.SeesVert R₂.reflectX ↔ R₁.SeesVert R₂ := by
   rw [← not_iff_not, not_seesVert_iff, not_seesVert_iff]
   simp only [reflectX_x₁, reflectX_x₂, neg_le_neg_iff]; exact or_comm
+
 theorem seesHoriz_reflectX {R₁ R₂ : AxisAlignedRect} :
     R₁.reflectX.SeesHoriz R₂.reflectX ↔ R₁.SeesHoriz R₂ := Iff.rfl
+
 @[simp] theorem sees_reflectX {R₁ R₂ : AxisAlignedRect} :
     R₁.reflectX.Sees R₂.reflectX ↔ R₁.Sees R₂ := by
   rw [sees_def, sees_def, seesVert_reflectX, seesHoriz_reflectX]
+
 @[simp] theorem coversVert_reflectX {R₁ R₂ : AxisAlignedRect} :
     R₁.reflectX.CoversVert R₂.reflectX ↔ R₁.CoversVert R₂ := by
   simp only [coversVert_iff_coords, reflectX_x₁, reflectX_x₂, neg_le_neg_iff]; exact and_comm
+
 @[simp] theorem coversHoriz_reflectX {R₁ R₂ : AxisAlignedRect} :
     R₁.reflectX.CoversHoriz R₂.reflectX ↔ R₁.CoversHoriz R₂ := Iff.rfl
+
 @[simp] theorem disjoint_closedSet_reflectX {R₁ R₂ : AxisAlignedRect} :
     Disjoint R₁.reflectX.closedSet R₂.reflectX.closedSet ↔ Disjoint R₁.closedSet R₂.closedSet := by
   simp only [disjoint_closedSet_iff, reflectX_x₁, reflectX_x₂, reflectX_y₁, reflectX_y₂,
     neg_lt_neg_iff]; tauto
+
 @[simp] theorem disjoint_openSet_reflectX {R₁ R₂ : AxisAlignedRect} :
     Disjoint R₁.reflectX.openSet R₂.reflectX.openSet ↔ Disjoint R₁.openSet R₂.openSet := by
   rw [disjoint_openSet_iff, disjoint_openSet_iff, seesVert_reflectX, seesHoriz_reflectX]
 
 theorem seesVert_reflectY {R₁ R₂ : AxisAlignedRect} :
     R₁.reflectY.SeesVert R₂.reflectY ↔ R₁.SeesVert R₂ := Iff.rfl
+
 theorem seesHoriz_reflectY {R₁ R₂ : AxisAlignedRect} :
     R₁.reflectY.SeesHoriz R₂.reflectY ↔ R₁.SeesHoriz R₂ := by
   rw [← not_iff_not, not_seesHoriz_iff, not_seesHoriz_iff]
   simp only [reflectY_y₁, reflectY_y₂, neg_le_neg_iff]; exact or_comm
+
 @[simp] theorem sees_reflectY {R₁ R₂ : AxisAlignedRect} :
     R₁.reflectY.Sees R₂.reflectY ↔ R₁.Sees R₂ := by
   rw [sees_def, sees_def, seesVert_reflectY, seesHoriz_reflectY]
+
 @[simp] theorem coversVert_reflectY {R₁ R₂ : AxisAlignedRect} :
     R₁.reflectY.CoversVert R₂.reflectY ↔ R₁.CoversVert R₂ := Iff.rfl
+
 @[simp] theorem coversHoriz_reflectY {R₁ R₂ : AxisAlignedRect} :
     R₁.reflectY.CoversHoriz R₂.reflectY ↔ R₁.CoversHoriz R₂ := by
   simp only [coversHoriz_iff_coords, reflectY_y₁, reflectY_y₂, neg_le_neg_iff]; exact and_comm
+
 @[simp] theorem disjoint_closedSet_reflectY {R₁ R₂ : AxisAlignedRect} :
     Disjoint R₁.reflectY.closedSet R₂.reflectY.closedSet ↔ Disjoint R₁.closedSet R₂.closedSet := by
   simp only [disjoint_closedSet_iff, reflectY_x₁, reflectY_x₂, reflectY_y₁, reflectY_y₂,
     neg_lt_neg_iff]; tauto
+
 @[simp] theorem disjoint_openSet_reflectY {R₁ R₂ : AxisAlignedRect} :
     Disjoint R₁.reflectY.openSet R₂.reflectY.openSet ↔ Disjoint R₁.openSet R₂.openSet := by
   rw [disjoint_openSet_iff, disjoint_openSet_iff, seesVert_reflectY, seesHoriz_reflectY]
@@ -499,21 +588,27 @@ theorem seesHoriz_reflectY {R₁ R₂ : AxisAlignedRect} :
 theorem seesVert_translate {dx dy : ℝ} {R₁ R₂ : AxisAlignedRect} :
     (R₁.translate dx dy).SeesVert (R₂.translate dx dy) ↔ R₁.SeesVert R₂ := by
   rw [← not_iff_not, not_seesVert_iff, not_seesVert_iff]; simp
+
 theorem seesHoriz_translate {dx dy : ℝ} {R₁ R₂ : AxisAlignedRect} :
     (R₁.translate dx dy).SeesHoriz (R₂.translate dx dy) ↔ R₁.SeesHoriz R₂ := by
   rw [← not_iff_not, not_seesHoriz_iff, not_seesHoriz_iff]; simp
+
 @[simp] theorem sees_translate {dx dy : ℝ} {R₁ R₂ : AxisAlignedRect} :
     (R₁.translate dx dy).Sees (R₂.translate dx dy) ↔ R₁.Sees R₂ := by
   rw [sees_def, sees_def, seesVert_translate, seesHoriz_translate]
+
 @[simp] theorem coversVert_translate {dx dy : ℝ} {R₁ R₂ : AxisAlignedRect} :
     (R₁.translate dx dy).CoversVert (R₂.translate dx dy) ↔ R₁.CoversVert R₂ := by
   simp [coversVert_iff_coords]
+
 @[simp] theorem coversHoriz_translate {dx dy : ℝ} {R₁ R₂ : AxisAlignedRect} :
     (R₁.translate dx dy).CoversHoriz (R₂.translate dx dy) ↔ R₁.CoversHoriz R₂ := by
   simp [coversHoriz_iff_coords]
+
 @[simp] theorem disjoint_closedSet_translate {dx dy : ℝ} {R₁ R₂ : AxisAlignedRect} :
     Disjoint (R₁.translate dx dy).closedSet (R₂.translate dx dy).closedSet ↔
       Disjoint R₁.closedSet R₂.closedSet := by simp [disjoint_closedSet_iff]
+
 @[simp] theorem disjoint_openSet_translate {dx dy : ℝ} {R₁ R₂ : AxisAlignedRect} :
     Disjoint (R₁.translate dx dy).openSet (R₂.translate dx dy).openSet ↔
       Disjoint R₁.openSet R₂.openSet := by
@@ -544,6 +639,7 @@ structure TRVGRep {V : Type*} (G : SimpleGraph V) where
 
 /-- `G` is a transparent rectangle visibility graph (TRVG) if it admits a `TRVGRep`. -/
 @[expose] def IsTRVG {V : Type*} (G : SimpleGraph V) : Prop := Nonempty (TRVGRep G)
+
 theorem isTRVG_def {V : Type*} (G : SimpleGraph V) : IsTRVG G ↔ Nonempty (TRVGRep G) := Iff.rfl
 
 /-- An open-interior-disjoint TRVG representation of `G`: assigns each vertex `v : V` an
@@ -565,6 +661,7 @@ structure InteriorDisjointTRVGRep {V : Type*} (G : SimpleGraph V) where
   pairwise_disjoint_openSet _ _ huv := (R.pairwise_disjoint huv).mono
     (R.rect _).openSet_subset_closedSet (R.rect _).openSet_subset_closedSet
   adj_iff := R.adj_iff
+
 @[simp, grind =] theorem TRVGRep.toInteriorDisjointTRVGRep_rect {V : Type*} {G : SimpleGraph V}
     (R : TRVGRep G) : R.toInteriorDisjointTRVGRep.rect = R.rect := rfl
 
@@ -661,11 +758,13 @@ structure ITRVGRep {V : Type*} (G : SimpleGraph V) where
 /-- `G` is an intersecting transparent rectangle visibility graph (ITRVG) if it admits an
 `ITRVGRep`. -/
 @[expose] def IsITRVG {V : Type*} (G : SimpleGraph V) : Prop := Nonempty (ITRVGRep G)
+
 theorem isITRVG_def {V : Type*} (G : SimpleGraph V) : IsITRVG G ↔ Nonempty (ITRVGRep G) := Iff.rfl
 
 /-- Forgetful map from a closed-disjoint `TRVGRep` to an unrestricted `ITRVGRep`. -/
 @[expose] def TRVGRep.toITRVGRep {V : Type*} {G : SimpleGraph V} (R : TRVGRep G) : ITRVGRep G :=
   ⟨R.rect, R.adj_iff⟩
+
 @[simp, grind =] theorem TRVGRep.toITRVGRep_rect {V : Type*} {G : SimpleGraph V} (R : TRVGRep G) :
     R.toITRVGRep.rect = R.rect := rfl
 
@@ -730,6 +829,7 @@ theorem isITRVG_iff_exists_injective {V : Type*} [Finite V] {G : SimpleGraph V} 
   rect u := (R.rect u).swapAxes
   pairwise_disjoint _ _ huv := by simp [R.pairwise_disjoint huv]
   adj_iff huv := by simp [R.adj_iff huv]
+
 @[simp, grind =] theorem TRVGRep.swapAxes_rect {V : Type*} {G : SimpleGraph V}
     (R : TRVGRep G) (v : V) : R.swapAxes.rect v = (R.rect v).swapAxes := rfl
 
@@ -738,6 +838,7 @@ theorem isITRVG_iff_exists_injective {V : Type*} [Finite V] {G : SimpleGraph V} 
   rect u := (R.rect u).reflectX
   pairwise_disjoint _ _ huv := by simp [R.pairwise_disjoint huv]
   adj_iff huv := by simp [R.adj_iff huv]
+
 @[simp, grind =] theorem TRVGRep.reflectX_rect {V : Type*} {G : SimpleGraph V}
     (R : TRVGRep G) (v : V) : R.reflectX.rect v = (R.rect v).reflectX := rfl
 
@@ -746,6 +847,7 @@ theorem isITRVG_iff_exists_injective {V : Type*} [Finite V] {G : SimpleGraph V} 
   rect u := (R.rect u).reflectY
   pairwise_disjoint _ _ huv := by simp [R.pairwise_disjoint huv]
   adj_iff huv := by simp [R.adj_iff huv]
+
 @[simp, grind =] theorem TRVGRep.reflectY_rect {V : Type*} {G : SimpleGraph V}
     (R : TRVGRep G) (v : V) : R.reflectY.rect v = (R.rect v).reflectY := rfl
 
@@ -763,19 +865,25 @@ theorem TRVGRep.injective {V : Type*} {G : SimpleGraph V} (R : TRVGRep G) :
   rect w := R.rect (f w)
   pairwise_disjoint _ _ hne := R.pairwise_disjoint (f.injective.ne hne)
   adj_iff hne := f.map_adj_iff.symm.trans (R.adj_iff (f.injective.ne hne))
+
 @[simp, grind =] theorem TRVGRep.embed_rect {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (R : TRVGRep G) (f : H ↪g G) (w : W) : (R.embed f).rect w = R.rect (f w) := rfl
+
 /-- The TRVG property is hereditary under simple graph embeddings. -/
 theorem IsTRVG.of_embedding {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (h : IsTRVG G) (f : H ↪g G) : IsTRVG H := let ⟨R⟩ := h; ⟨R.embed f⟩
+
 /-- Every induced subgraph of a TRVG is a TRVG. -/
 theorem IsTRVG.induce {V : Type*} {G : SimpleGraph V} (h : IsTRVG G) (s : Set V) :
     IsTRVG (G.induce s) := h.of_embedding (Embedding.induce s)
+
 /-- Transport of a `TRVGRep` along a simple graph isomorphism `e : G ≃g H`. -/
 @[expose] def TRVGRep.congr {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (R : TRVGRep G) (e : G ≃g H) : TRVGRep H := R.embed e.symm.toEmbedding
+
 @[simp, grind =] theorem TRVGRep.congr_rect {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (R : TRVGRep G) (e : G ≃g H) (w : W) : (R.congr e).rect w = R.rect (e.symm w) := rfl
+
 /-- Invariance of `IsTRVG` under simple graph isomorphism. -/
 theorem IsTRVG.congr {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) : IsTRVG G ↔ IsTRVG H := ⟨fun ⟨R⟩ ↦ ⟨R.congr e⟩, fun ⟨R⟩ ↦ ⟨R.congr e.symm⟩⟩
@@ -785,19 +893,25 @@ theorem IsTRVG.congr {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (R : ITRVGRep G) (f : H ↪g G) : ITRVGRep H where
   rect w := R.rect (f w)
   adj_iff hne := f.map_adj_iff.symm.trans (R.adj_iff (f.injective.ne hne))
+
 @[simp, grind =] theorem ITRVGRep.embed_rect {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (R : ITRVGRep G) (f : H ↪g G) (w : W) : (R.embed f).rect w = R.rect (f w) := rfl
+
 /-- The ITRVG property is hereditary under simple graph embeddings. -/
 theorem IsITRVG.of_embedding {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (h : IsITRVG G) (f : H ↪g G) : IsITRVG H := let ⟨R⟩ := h; ⟨R.embed f⟩
+
 /-- Every induced subgraph of an ITRVG is an ITRVG. -/
 theorem IsITRVG.induce {V : Type*} {G : SimpleGraph V} (h : IsITRVG G) (s : Set V) :
     IsITRVG (G.induce s) := h.of_embedding (Embedding.induce s)
+
 /-- Transport of an `ITRVGRep` along a simple graph isomorphism `e : G ≃g H`. -/
 @[expose] def ITRVGRep.congr {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (R : ITRVGRep G) (e : G ≃g H) : ITRVGRep H := R.embed e.symm.toEmbedding
+
 @[simp, grind =] theorem ITRVGRep.congr_rect {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (R : ITRVGRep G) (e : G ≃g H) (w : W) : (R.congr e).rect w = R.rect (e.symm w) := rfl
+
 /-- Invariance of `IsITRVG` under simple graph isomorphism. -/
 theorem IsITRVG.congr {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) : IsITRVG G ↔ IsITRVG H := ⟨fun ⟨R⟩ ↦ ⟨R.congr e⟩, fun ⟨R⟩ ↦ ⟨R.congr e.symm⟩⟩

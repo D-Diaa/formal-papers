@@ -78,6 +78,7 @@ the letters of `u` (`u.Perm v`). -/
 def IsAnagram (u v : List α) : Prop := u.Perm v
 
 lemma isAnagram_def (u v : List α) : IsAnagram u v = u.Perm v := rfl
+
 @[simp, grind =] lemma isAnagram_iff {u v : List α} : IsAnagram u v ↔ u.Perm v := Iff.rfl
 
 /-- Two words are anagrams if and only if they have the same image under `FreeMonoid.abelianize`. -/
@@ -86,28 +87,37 @@ lemma isAnagram_iff_abelianize {u v : List α} :
       FreeMonoid.abelianize (FreeMonoid.ofList u) =
         FreeMonoid.abelianize (FreeMonoid.ofList v) := by
   rw [isAnagram_iff, FreeMonoid.abelianize_eq_iff_perm]
+
 /-- Over an alphabet with decidable equality, two words are anagrams iff every letter has the same
 occurrence count in both. -/
 lemma isAnagram_iff_count [DecidableEq α] {u v : List α} :
     IsAnagram u v ↔ ∀ a : α, u.count a = v.count a := by
   rw [isAnagram_iff, perm_iff_count]
+
 /-- Reflexivity of `List.IsAnagram`. -/
 @[refl] lemma IsAnagram.refl (u : List α) : IsAnagram u u := Perm.refl u
+
 /-- Symmetry of `List.IsAnagram`. -/
 @[symm] lemma IsAnagram.symm {u v : List α} (h : IsAnagram u v) : IsAnagram v u := Perm.symm h
+
 /-- Transitivity of `List.IsAnagram`. -/
 @[trans] lemma IsAnagram.trans {u v w : List α} (h₁ : IsAnagram u v) (h₂ : IsAnagram v w) :
     IsAnagram u w := Perm.trans h₁ h₂
+
 lemma isAnagram_comm {u v : List α} : IsAnagram u v ↔ IsAnagram v u := perm_comm
+
 /-- `List.IsAnagram` is an equivalence relation on `List α`. -/
 lemma isAnagram_equivalence (α : Type*) : Equivalence (IsAnagram (α := α)) :=
   ⟨IsAnagram.refl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- Anagrams have equal lengths. -/
 lemma IsAnagram.length_eq {u v : List α} (h : IsAnagram u v) : u.length = v.length :=
   Perm.length_eq h
+
 /-- Letterwise mapping preserves `List.IsAnagram`. -/
 lemma IsAnagram.map (f : α → β) {u v : List α} (h : IsAnagram u v) :
     IsAnagram (u.map f) (v.map f) := Perm.map f h
+
 /-- Under an injective letter map `f : α → β`, `u.map f` and `v.map f` are anagrams iff `u` and
 `v` are anagrams. -/
 lemma isAnagram_map_iff {f : α → β} (hf : Function.Injective f) {u v : List α} :
@@ -120,31 +130,42 @@ lemma isAnagram_map_iff {f : α → β} (hf : Function.Injective f) {u v : List 
 /-- Left concatenation preserves `List.IsAnagram`. -/
 lemma IsAnagram.append_left {u v : List α} (h : IsAnagram u v) (t : List α) :
     IsAnagram (t ++ u) (t ++ v) := Perm.append_left t h
+
 /-- Right concatenation preserves `List.IsAnagram`. -/
 lemma IsAnagram.append_right {u v : List α} (h : IsAnagram u v) (t : List α) :
     IsAnagram (u ++ t) (v ++ t) := Perm.append_right t h
+
 /-- Concatenation respects `List.IsAnagram` in both arguments. -/
 lemma IsAnagram.append {u₁ u₂ v₁ v₂ : List α} (h₁ : IsAnagram u₁ u₂) (h₂ : IsAnagram v₁ v₂) :
     IsAnagram (u₁ ++ v₁) (u₂ ++ v₂) := Perm.append h₁ h₂
+
 /-- `u ++ v` is an anagram of `v ++ u`. -/
 lemma isAnagram_append_comm (u v : List α) : IsAnagram (u ++ v) (v ++ u) := perm_append_comm
+
 /-- Every word is an anagram of its reversal. -/
 lemma isAnagram_reverse (u : List α) : IsAnagram u.reverse u := reverse_perm u
+
 lemma isAnagram_nil_left {u : List α} : IsAnagram [] u ↔ u = [] := nil_perm
+
 lemma isAnagram_nil_right {u : List α} : IsAnagram u [] ↔ u = [] := perm_nil
+
 lemma isAnagram_singleton_iff {a b : α} : IsAnagram [a] [b] ↔ a = b := by simp [perm_singleton]
+
 /-- Anagrams have identical letter counts for every letter `a : α`. -/
 lemma IsAnagram.count_eq [DecidableEq α] {u v : List α} (h : IsAnagram u v) (a : α) :
     u.count a = v.count a := Perm.count_eq h a
+
 /-- Decidability of `List.IsAnagram u v` when `α` has decidable equality. -/
 instance instDecidableIsAnagram [DecidableEq α] (u v : List α) : Decidable (IsAnagram u v) :=
   inferInstanceAs (Decidable (u.Perm v))
+
 /-- Over a finite alphabet `α`, the sum of letter counts `u.count a` equals `u.length`. -/
 lemma sum_count_eq_length [Fintype α] [DecidableEq α] (u : List α) :
     ∑ a : α, u.count a = u.length := by
   induction u with
   | nil => simp
   | cons x xs ih => simp [count_cons, Finset.sum_add_distrib, ih]
+
 /-- Over a finite alphabet `α`, the integer sum of count differences `(u.count a : ℤ) - v.count a`
 equals `(u.length : ℤ) - v.length`. -/
 lemma sum_int_count_sub_eq_length_sub [Fintype α] [DecidableEq α] (u v : List α) :
@@ -161,21 +182,27 @@ variable {α β : Type*}
 `u` and `v`. -/
 def IsAbelianSquare (w : List α) : Prop :=
   ∃ u v : List α, u.IsAnagram v ∧ 0 < u.length ∧ w = u ++ v
+
 lemma isAbelianSquare_def (w : List α) :
     IsAbelianSquare w = (∃ u v : List α, u.IsAnagram v ∧ 0 < u.length ∧ w = u ++ v) := rfl
+
 lemma isAbelianSquare_iff {w : List α} :
     IsAbelianSquare w ↔ ∃ u v : List α, u.IsAnagram v ∧ 0 < u.length ∧ w = u ++ v := Iff.rfl
 
 /-- Every Abelian square has positive length. -/
 lemma IsAbelianSquare.length_pos {w : List α} (h : IsAbelianSquare w) : 0 < w.length := by
   rcases h with ⟨u, v, _, hu, rfl⟩; simp only [length_append]; omega
+
 /-- Every Abelian square is nonempty. -/
 lemma IsAbelianSquare.ne_nil {w : List α} (h : IsAbelianSquare w) : w ≠ [] :=
   ne_nil_of_length_pos h.length_pos
+
 /-- Every Abelian square has even length. -/
 lemma IsAbelianSquare.even_length {w : List α} (h : IsAbelianSquare w) : Even w.length := by
   rcases h with ⟨u, v, huv, _, rfl⟩; exact ⟨u.length, by rw [length_append, huv.length_eq]⟩
+
 lemma not_isAbelianSquare_nil : ¬ IsAbelianSquare ([] : List α) := fun h ↦ h.ne_nil rfl
+
 lemma not_isAbelianSquare_singleton (a : α) : ¬ IsAbelianSquare [a] := by
   intro h; rcases h.even_length with ⟨k, hk⟩; simp only [length_singleton] at hk; omega
 
@@ -199,11 +226,13 @@ lemma isAbelianSquare_iff_take_drop {w : List α} :
 instance instDecidableIsAbelianSquare [DecidableEq α] (w : List α) :
     Decidable (IsAbelianSquare w) :=
   decidable_of_iff _ isAbelianSquare_iff_take_drop.symm
+
 /-- Letterwise mapping preserves Abelian squares. -/
 lemma IsAbelianSquare.map (f : α → β) {w : List α} (h : IsAbelianSquare w) :
     IsAbelianSquare (w.map f) := by
   rcases h with ⟨u, v, huv, hpos, rfl⟩
   exact ⟨u.map f, v.map f, huv.map f, by simpa only [length_map] using hpos, map_append⟩
+
 /-- Under an injective map `f : α → β`, `w.map f` is an Abelian square iff `w` is. -/
 lemma isAbelianSquare_map_iff {f : α → β} (hf : Function.Injective f) {w : List α} :
     IsAbelianSquare (w.map f) ↔ IsAbelianSquare w := by
@@ -216,32 +245,43 @@ def IsAbelianFactor (x₁ _y x₂ : List α) : Prop := x₁.IsAnagram x₂ ∧ 0
 
 lemma isAbelianFactor_def (x₁ y x₂ : List α) :
     IsAbelianFactor x₁ y x₂ = (x₁.IsAnagram x₂ ∧ 0 < x₁.length) := rfl
+
 @[simp, grind =] lemma isAbelianFactor_iff {x₁ y x₂ : List α} :
     IsAbelianFactor x₁ y x₂ ↔ x₁.IsAnagram x₂ ∧ 0 < x₁.length := Iff.rfl
+
 lemma IsAbelianFactor.isAnagram {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂) :
     x₁.IsAnagram x₂ := h.1
+
 lemma IsAbelianFactor.length_pos {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂) :
     0 < x₁.length := h.2
+
 lemma IsAbelianFactor.length_eq {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂) :
     x₁.length = x₂.length := h.1.length_eq
+
 lemma IsAbelianFactor.length_pos_right {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂) :
     0 < x₂.length := h.length_eq ▸ h.length_pos
+
 lemma IsAbelianFactor.length_add_pos {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂) :
     0 < x₁.length + y.length := Nat.add_pos_left h.length_pos _
+
 lemma IsAbelianFactor.symm {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂) :
     IsAbelianFactor x₂ y x₁ := ⟨h.1.symm, h.length_pos_right⟩
+
 /-- Letterwise mapping preserves `List.IsAbelianFactor`. -/
 lemma IsAbelianFactor.map (f : α → β) {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂) :
     IsAbelianFactor (x₁.map f) (y.map f) (x₂.map f) :=
   ⟨h.1.map f, by simpa only [length_map] using h.2⟩
+
 /-- Under an injective map `f : α → β`, `(x₁.map f, y.map f, x₂.map f)` is an Abelian factor iff
 `(x₁, y, x₂)` is. -/
 lemma isAbelianFactor_map_iff {f : α → β} (hf : Function.Injective f) {x₁ y x₂ : List α} :
     IsAbelianFactor (x₁.map f) (y.map f) (x₂.map f) ↔ IsAbelianFactor x₁ y x₂ := by
   simp only [isAbelianFactor_iff, isAnagram_map_iff hf, length_map]
+
 lemma isAbelianSquare_iff_exists_isAbelianFactor {w : List α} :
     IsAbelianSquare w ↔ ∃ x₁ x₂ : List α, IsAbelianFactor x₁ [] x₂ ∧ w = x₁ ++ x₂ := by
   simp only [isAbelianSquare_iff, isAbelianFactor_iff, and_assoc]
+
 lemma IsAbelianFactor.isAbelianSquare_append {x₁ x₂ : List α} (h : IsAbelianFactor x₁ [] x₂) :
     IsAbelianSquare (x₁ ++ x₂) := ⟨x₁, x₂, h.1, h.2, rfl⟩
 
@@ -263,20 +303,25 @@ noncomputable def abelianExponent (x₁ y x₂ : List α) : ℝ :=
 lemma abelianExponent_def (x₁ y x₂ : List α) :
     abelianExponent x₁ y x₂ =
       ((x₁.length + y.length + x₂.length : ℕ) : ℝ) / ((x₁.length + y.length : ℕ) : ℝ) := rfl
+
 /-- The rational-valued fractional Abelian exponent `(|x₁| + |y| + |x₂|) / (|x₁| + |y|)` of
 `x₁ y x₂`. -/
 def abelianExponentRat (x₁ y x₂ : List α) : ℚ :=
   ((x₁.length + y.length + x₂.length : ℕ) : ℚ) / ((x₁.length + y.length : ℕ) : ℚ)
+
 lemma abelianExponentRat_def (x₁ y x₂ : List α) :
     abelianExponentRat x₁ y x₂ =
       ((x₁.length + y.length + x₂.length : ℕ) : ℚ) / ((x₁.length + y.length : ℕ) : ℚ) := rfl
+
 /-- `abelianExponent` is the real cast of `abelianExponentRat`. -/
 lemma abelianExponent_eq_cast_rat (x₁ y x₂ : List α) :
     abelianExponent x₁ y x₂ = (abelianExponentRat x₁ y x₂ : ℝ) := by
   simp only [abelianExponent, abelianExponentRat, Rat.cast_div, Rat.cast_natCast]
+
 @[simp, grind =] lemma abelianExponent_map (f : α → β) (x₁ y x₂ : List α) :
     abelianExponent (x₁.map f) (y.map f) (x₂.map f) = abelianExponent x₁ y x₂ := by
   simp only [abelianExponent, length_map]
+
 @[simp, grind =] lemma abelianExponentRat_map (f : α → β) (x₁ y x₂ : List α) :
     abelianExponentRat (x₁.map f) (y.map f) (x₂.map f) = abelianExponentRat x₁ y x₂ := by
   simp only [abelianExponentRat, length_map]
@@ -286,6 +331,7 @@ lemma IsAbelianFactor.one_lt_abelianExponent {x₁ y x₂ : List α} (h : IsAbel
     1 < abelianExponent x₁ y x₂ := by
   rw [abelianExponent, lt_div_iff₀ (Nat.cast_pos.mpr h.length_add_pos), one_mul]
   exact_mod_cast Nat.lt_add_of_pos_right h.length_pos_right
+
 /-- Every Abelian factor `x₁ y x₂` has `abelianExponent x₁ y x₂ ≤ 2`. -/
 lemma IsAbelianFactor.abelianExponent_le_two {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂) :
     abelianExponent x₁ y x₂ ≤ 2 := by
@@ -293,42 +339,50 @@ lemma IsAbelianFactor.abelianExponent_le_two {x₁ y x₂ : List α} (h : IsAbel
   have hle : x₁.length + y.length + x₂.length ≤ 2 * (x₁.length + y.length) := by
     rw [h.length_eq]; omega
   exact_mod_cast hle
+
 /-- For an Abelian factor `x₁ y x₂`, `abelianExponent x₁ y x₂ = 2` if and only if `y = []`. -/
 lemma IsAbelianFactor.abelianExponent_eq_two_iff {x₁ y x₂ : List α}
     (h : IsAbelianFactor x₁ y x₂) : abelianExponent x₁ y x₂ = 2 ↔ y = [] := by
   rw [abelianExponent, div_eq_iff (Nat.cast_pos.mpr h.length_add_pos).ne']
   norm_cast; rw [h.length_eq, ← length_eq_zero_iff]; omega
+
 lemma IsAbelianFactor.abelianExponent_nil {x₁ x₂ : List α} (h : IsAbelianFactor x₁ [] x₂) :
     abelianExponent x₁ [] x₂ = 2 := h.abelianExponent_eq_two_iff.mpr rfl
+
 /-- Cleared-denominator characterization of `abelianExponent x₁ y x₂ ≤ r` over `ℝ`. -/
 lemma IsAbelianFactor.abelianExponent_le_iff {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂)
     {r : ℝ} :
     abelianExponent x₁ y x₂ ≤ r ↔
       ((x₁.length + y.length + x₂.length : ℕ) : ℝ) ≤ r * ((x₁.length + y.length : ℕ) : ℝ) :=
   div_le_iff₀ (Nat.cast_pos.mpr h.length_add_pos)
+
 /-- Cleared-denominator characterization of `r < abelianExponent x₁ y x₂` over `ℝ`. -/
 lemma IsAbelianFactor.lt_abelianExponent_iff {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂)
     {r : ℝ} :
     r < abelianExponent x₁ y x₂ ↔
       r * ((x₁.length + y.length : ℕ) : ℝ) < ((x₁.length + y.length + x₂.length : ℕ) : ℝ) :=
   lt_div_iff₀ (Nat.cast_pos.mpr h.length_add_pos)
+
 /-- Cleared-denominator characterization of `abelianExponentRat x₁ y x₂ ≤ q` over `ℚ`. -/
 lemma IsAbelianFactor.abelianExponentRat_le_iff {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂)
     {q : ℚ} :
     abelianExponentRat x₁ y x₂ ≤ q ↔
       ((x₁.length + y.length + x₂.length : ℕ) : ℚ) ≤ q * ((x₁.length + y.length : ℕ) : ℚ) :=
   div_le_iff₀ (Nat.cast_pos.mpr h.length_add_pos)
+
 /-- Cleared-denominator characterization of `q < abelianExponentRat x₁ y x₂` over `ℚ`. -/
 lemma IsAbelianFactor.lt_abelianExponentRat_iff {x₁ y x₂ : List α} (h : IsAbelianFactor x₁ y x₂)
     {q : ℚ} :
     q < abelianExponentRat x₁ y x₂ ↔
       q * ((x₁.length + y.length : ℕ) : ℚ) < ((x₁.length + y.length + x₂.length : ℕ) : ℚ) :=
   lt_div_iff₀ (Nat.cast_pos.mpr h.length_add_pos)
+
 lemma IsAbelianFactor.abelianExponent_le_ratCast_iff {x₁ y x₂ : List α}
     (h : IsAbelianFactor x₁ y x₂) {q : ℚ} :
     abelianExponent x₁ y x₂ ≤ (q : ℝ) ↔
       ((x₁.length + y.length + x₂.length : ℕ) : ℚ) ≤ q * ((x₁.length + y.length : ℕ) : ℚ) := by
   rw [abelianExponent_eq_cast_rat, Rat.cast_le, h.abelianExponentRat_le_iff]
+
 lemma IsAbelianFactor.ratCast_lt_abelianExponent_iff {x₁ y x₂ : List α}
     (h : IsAbelianFactor x₁ y x₂) {q : ℚ} :
     (q : ℝ) < abelianExponent x₁ y x₂ ↔
@@ -377,16 +431,20 @@ variable {α β : Type*}
 def IsPowerFactor (x _y : List α) : Prop := 0 < x.length
 
 lemma isPowerFactor_def (x y : List α) : IsPowerFactor x y = (0 < x.length) := rfl
+
 @[simp, grind =] lemma isPowerFactor_iff {x y : List α} :
     IsPowerFactor x y ↔ 0 < x.length := Iff.rfl
 
 lemma IsPowerFactor.isAbelianFactor {x y : List α} (h : IsPowerFactor x y) :
     IsAbelianFactor x y x := ⟨IsAnagram.refl x, h⟩
+
 lemma isPowerFactor_iff_isAbelianFactor {x y : List α} :
     IsPowerFactor x y ↔ IsAbelianFactor x y x := by
   simp only [isPowerFactor_iff, isAbelianFactor_iff, IsAnagram.refl, true_and]
+
 lemma IsPowerFactor.map (f : α → β) {x y : List α} (h : IsPowerFactor x y) :
     IsPowerFactor (x.map f) (y.map f) := by simpa only [isPowerFactor_iff, length_map] using h
+
 lemma isPowerFactor_map_iff (f : α → β) {x y : List α} :
     IsPowerFactor (x.map f) (y.map f) ↔ IsPowerFactor x y := by
   simp only [isPowerFactor_iff, length_map]
@@ -398,15 +456,20 @@ noncomputable def powerExponent (x y : List α) : ℝ :=
 lemma powerExponent_def (x y : List α) :
     powerExponent x y =
       ((x.length + y.length + x.length : ℕ) : ℝ) / ((x.length + y.length : ℕ) : ℝ) := rfl
+
 lemma powerExponent_eq_abelianExponent (x y : List α) :
     powerExponent x y = abelianExponent x y x := rfl
+
 @[simp, grind =] lemma powerExponent_map (f : α → β) (x y : List α) :
     powerExponent (x.map f) (y.map f) = powerExponent x y := by
   simp only [powerExponent, length_map]
+
 lemma IsPowerFactor.one_lt_powerExponent {x y : List α} (h : IsPowerFactor x y) :
     1 < powerExponent x y := h.isAbelianFactor.one_lt_abelianExponent
+
 lemma IsPowerFactor.powerExponent_le_two {x y : List α} (h : IsPowerFactor x y) :
     powerExponent x y ≤ 2 := h.isAbelianFactor.abelianExponent_le_two
+
 lemma IsPowerFactor.powerExponent_eq_two_iff {x y : List α} (h : IsPowerFactor x y) :
     powerExponent x y = 2 ↔ y = [] := h.isAbelianFactor.abelianExponent_eq_two_iff
 
@@ -419,9 +482,11 @@ lemma multiPowerExponent_def (x y : List α) (k : ℕ) :
     multiPowerExponent x y k =
       (((k + 1) * (x.length + y.length) + x.length : ℕ) : ℝ) / ((x.length + y.length : ℕ) : ℝ) :=
   rfl
+
 @[simp, grind =] lemma multiPowerExponent_zero (x y : List α) :
     multiPowerExponent x y 0 = powerExponent x y := by
   simp only [multiPowerExponent, powerExponent, Nat.zero_add, Nat.one_mul]
+
 @[simp, grind =] lemma multiPowerExponent_map (f : α → β) (x y : List α) (k : ℕ) :
     multiPowerExponent (x.map f) (y.map f) k = multiPowerExponent x y k := by
   simp only [multiPowerExponent, length_map]
@@ -439,6 +504,7 @@ lemma avoidsPowerAbove_def (w : ℕ → α) (r : ℝ) :
       (∀ (x y : List α) (k : ℕ),
         IsFactorOfInf ((x ++ y) ++ (replicate k (x ++ y)).flatten ++ x) w →
         IsPowerFactor x y → multiPowerExponent x y k ≤ r) := rfl
+
 lemma avoidsPowerAbove_iff {w : ℕ → α} {r : ℝ} :
     AvoidsPowerAbove w r ↔
       ∀ (x y : List α) (k : ℕ),
@@ -477,6 +543,7 @@ lemma avoidsPowerAbove_iff_of_lt_two {w : ℕ → α} {r : ℝ} (hr : r < 2) :
 
 lemma AvoidsPowerAbove.mono {w : ℕ → α} {r₁ r₂ : ℝ} (h : AvoidsPowerAbove w r₁) (hle : r₁ ≤ r₂) :
     AvoidsPowerAbove w r₂ := fun x y k hfac hpf ↦ (h x y k hfac hpf).trans hle
+
 lemma AvoidsPowerAbove.comp (f : α → β) {w : ℕ → α} {r : ℝ}
     (h : AvoidsPowerAbove (f ∘ w) r) : AvoidsPowerAbove w r := by
   intro x y k hfac hpf
@@ -487,6 +554,7 @@ lemma AvoidsPowerAbove.comp (f : α → β) {w : ℕ → α} {r : ℝ}
       ((x.map f ++ y.map f) ++ (replicate k (x.map f ++ y.map f)).flatten ++ x.map f) (f ∘ w) := by
     simpa only [map_append, hflat] using hfac.map_comp f
   simpa only [multiPowerExponent_map] using h (x.map f) (y.map f) k hfac' (hpf.map f)
+
 /-- Composing `w` with an injective letter map preserves `AvoidsPowerAbove`. -/
 lemma avoidsPowerAbove_comp_iff {f : α → β} (hf : Function.Injective f) (w : ℕ → α) (r : ℝ) :
     AvoidsPowerAbove (f ∘ w) r ↔ AvoidsPowerAbove w r := by
@@ -512,8 +580,10 @@ lemma avoidsPowerAbove_comp_iff {f : α → β} (hf : Function.Injective f) (w :
 /-- The ordinary repetitive threshold `RT(n)` on an `n`-letter alphabet `Fin n`. -/
 noncomputable def repetitiveThreshold (n : ℕ) : ℝ :=
   sInf { r : ℝ | ∃ w : ℕ → Fin n, AvoidsPowerAbove w r }
+
 lemma repetitiveThreshold_def (n : ℕ) :
     repetitiveThreshold n = sInf { r : ℝ | ∃ w : ℕ → Fin n, AvoidsPowerAbove w r } := rfl
+
 lemma repetitiveThreshold_zero : repetitiveThreshold 0 = 0 := by
   have hempty : { r : ℝ | ∃ w : ℕ → Fin 0, AvoidsPowerAbove w r } = ∅ := by
     ext r; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_exists]
@@ -535,18 +605,22 @@ def IsMultiAbelianFactor (x₁ y : List α) (rest : List (List α)) (x₂ : List
 lemma isMultiAbelianFactor_def (x₁ y : List α) (rest : List (List α)) (x₂ : List α) :
     IsMultiAbelianFactor x₁ y rest x₂ =
       (IsAbelianFactor x₁ y x₂ ∧ ∀ u ∈ rest, (x₁ ++ y).IsAnagram u) := rfl
+
 lemma isMultiAbelianFactor_iff {x₁ y : List α} {rest : List (List α)} {x₂ : List α} :
     IsMultiAbelianFactor x₁ y rest x₂ ↔
       IsAbelianFactor x₁ y x₂ ∧ ∀ u ∈ rest, (x₁ ++ y).IsAnagram u := Iff.rfl
+
 @[grind =] lemma isMultiAbelianFactor_nil {x₁ y x₂ : List α} :
     IsMultiAbelianFactor x₁ y [] x₂ ↔ IsAbelianFactor x₁ y x₂ := by
   simp only [isMultiAbelianFactor_iff, not_mem_nil, IsEmpty.forall_iff, implies_true, and_true]
+
 lemma IsMultiAbelianFactor.map (f : α → β) {x₁ y : List α} {rest : List (List α)} {x₂ : List α}
     (h : IsMultiAbelianFactor x₁ y rest x₂) :
     IsMultiAbelianFactor (x₁.map f) (y.map f) (rest.map (map f)) (x₂.map f) := by
   refine ⟨h.1.map f, fun u' hu' ↦ ?_⟩
   rcases mem_map.mp hu' with ⟨u, hu, rfl⟩
   simpa only [map_append] using (h.2 u hu).map f
+
 lemma isMultiAbelianFactor_map_iff {f : α → β} (hf : Function.Injective f)
     {x₁ y : List α} {rest : List (List α)} {x₂ : List α} :
     IsMultiAbelianFactor (x₁.map f) (y.map f) (rest.map (map f)) (x₂.map f) ↔
@@ -569,9 +643,11 @@ lemma multiAbelianExponent_def (x₁ y : List α) (rest : List (List α)) (x₂ 
     multiAbelianExponent x₁ y rest x₂ =
       (((rest.length + 1) * (x₁.length + y.length) + x₂.length : ℕ) : ℝ) /
         ((x₁.length + y.length : ℕ) : ℝ) := rfl
+
 @[simp, grind =] lemma multiAbelianExponent_nil (x₁ y x₂ : List α) :
     multiAbelianExponent x₁ y [] x₂ = abelianExponent x₁ y x₂ := by
   simp only [multiAbelianExponent, abelianExponent, length_nil, Nat.zero_add, Nat.one_mul]
+
 @[simp, grind =] lemma multiAbelianExponent_map (f : α → β)
     (x₁ y : List α) (rest : List (List α)) (x₂ : List α) :
     multiAbelianExponent (x₁.map f) (y.map f) (rest.map (map f)) (x₂.map f) =
@@ -591,6 +667,7 @@ lemma avoidsAbelianPowerAbove_def (w : ℕ → α) (r : ℝ) :
       (∀ (x₁ y : List α) (rest : List (List α)) (x₂ : List α),
         IsFactorOfInf ((x₁ ++ y) ++ rest.flatten ++ x₂) w →
         IsMultiAbelianFactor x₁ y rest x₂ → multiAbelianExponent x₁ y rest x₂ ≤ r) := rfl
+
 lemma avoidsAbelianPowerAbove_iff {w : ℕ → α} {r : ℝ} :
     AvoidsAbelianPowerAbove w r ↔
       ∀ (x₁ y : List α) (rest : List (List α)) (x₂ : List α),
@@ -634,28 +711,34 @@ def AvoidsAbelianPowerGt (w : ℕ → α) (r : ℝ) : Prop :=
   ∀ (x₁ y : List α) (rest : List (List α)) (x₂ : List α),
     IsFactorOfInf ((x₁ ++ y) ++ rest.flatten ++ x₂) w →
     IsMultiAbelianFactor x₁ y rest x₂ → ¬ r < multiAbelianExponent x₁ y rest x₂
+
 lemma avoidsAbelianPowerGt_def (w : ℕ → α) (r : ℝ) :
     AvoidsAbelianPowerGt w r =
       (∀ (x₁ y : List α) (rest : List (List α)) (x₂ : List α),
         IsFactorOfInf ((x₁ ++ y) ++ rest.flatten ++ x₂) w →
         IsMultiAbelianFactor x₁ y rest x₂ → ¬ r < multiAbelianExponent x₁ y rest x₂) := rfl
+
 lemma avoidsAbelianPowerGt_iff {w : ℕ → α} {r : ℝ} :
     AvoidsAbelianPowerGt w r ↔
       ∀ (x₁ y : List α) (rest : List (List α)) (x₂ : List α),
         IsFactorOfInf ((x₁ ++ y) ++ rest.flatten ++ x₂) w →
         IsMultiAbelianFactor x₁ y rest x₂ → ¬ r < multiAbelianExponent x₁ y rest x₂ := Iff.rfl
+
 /-- `AvoidsAbelianPowerGt w r` is equivalent to `AvoidsAbelianPowerAbove w r`. -/
 lemma avoidsAbelianPowerGt_iff_above {w : ℕ → α} {r : ℝ} :
     AvoidsAbelianPowerGt w r ↔ AvoidsAbelianPowerAbove w r := by
   simp only [avoidsAbelianPowerGt_iff, avoidsAbelianPowerAbove_iff, not_lt]
+
 lemma AvoidsAbelianPowerGt.not_lt_of_isAbelianFactor {w : ℕ → α} {r : ℝ}
     (hw : AvoidsAbelianPowerGt w r) {x₁ y x₂ : List α}
     (hfac : IsFactorOfInf (x₁ ++ y ++ x₂) w) (hab : IsAbelianFactor x₁ y x₂) :
     ¬ r < abelianExponent x₁ y x₂ :=
   not_lt.mpr ((avoidsAbelianPowerGt_iff_above.mp hw).le_of_isAbelianFactor hfac hab)
+
 lemma AvoidsAbelianPowerAbove.mono {w : ℕ → α} {r₁ r₂ : ℝ}
     (h : AvoidsAbelianPowerAbove w r₁) (hle : r₁ ≤ r₂) : AvoidsAbelianPowerAbove w r₂ :=
   fun x₁ y rest x₂ hfac hm ↦ (h x₁ y rest x₂ hfac hm).trans hle
+
 /-- Avoiding Abelian powers above `r` implies avoiding ordinary fractional powers above `r`. -/
 lemma AvoidsAbelianPowerAbove.avoidsPowerAbove {w : ℕ → α} {r : ℝ}
     (h : AvoidsAbelianPowerAbove w r) : AvoidsPowerAbove w r := by
@@ -664,6 +747,7 @@ lemma AvoidsAbelianPowerAbove.avoidsPowerAbove {w : ℕ → α} {r : ℝ}
     ⟨hpf.isAbelianFactor, fun u hu ↦ (eq_of_mem_replicate hu) ▸ IsAnagram.refl _⟩
   simpa only [multiAbelianExponent, multiPowerExponent, length_replicate] using
     h x y (replicate k (x ++ y)) x hfac hm
+
 lemma AvoidsAbelianPowerAbove.comp (f : α → β) {w : ℕ → α} {r : ℝ}
     (h : AvoidsAbelianPowerAbove (f ∘ w) r) : AvoidsAbelianPowerAbove w r := by
   intro x₁ y rest x₂ hfac hm
@@ -672,6 +756,7 @@ lemma AvoidsAbelianPowerAbove.comp (f : α → β) {w : ℕ → α} {r : ℝ}
     simpa only [map_append, map_flatten] using hfac.map_comp f
   simpa only [multiAbelianExponent_map] using
     h (x₁.map f) (y.map f) (rest.map (map f)) (x₂.map f) hfac' (hm.map f)
+
 /-- Composing `w` with an injective letter map preserves `AvoidsAbelianPowerAbove`. -/
 lemma avoidsAbelianPowerAbove_comp_iff {f : α → β} (hf : Function.Injective f)
     (w : ℕ → α) (r : ℝ) :
@@ -690,6 +775,7 @@ lemma avoidsAbelianPowerAbove_comp_iff {f : α → β} (hf : Function.Injective 
   have hlen_r : rest.length = rest'.length := by rw [← length_map (f := map f), hrest_map]
   have hlen₂ : x₂.length = x₂'.length := by rw [← length_map (f := f), hx₂]
   simpa only [multiAbelianExponent, hlen₁, hlen_y, hlen_r, hlen₂] using hres
+
 /-- Every injective infinite word `w : ℕ → α` contains no Abelian factors and hence avoids Abelian
 powers above every `r : ℝ`. -/
 lemma avoidsAbelianPowerAbove_of_injective {w : ℕ → α} (hw : Function.Injective w) (r : ℝ) :
@@ -703,6 +789,7 @@ lemma avoidsAbelianPowerAbove_of_injective {w : ℕ → α} (hw : Function.Injec
       infSlice w i ((x₁ ++ y) ++ rest.flatten ++ x₂).length := by
     rw [hi]; simp only [append_assoc]; exact infix_refl _
   exact False.elim (hnd.not_isAbelianFactor hinf ⟨hm.1.1, hm.1.2⟩)
+
 /-- If `w` contains an Abelian square as a factor and avoids Abelian powers above `r`, then
 `2 ≤ r`. -/
 lemma two_le_of_avoidsAbelianPowerAbove_of_isAbelianSquare {w : ℕ → α} {r : ℝ}
@@ -716,9 +803,11 @@ lemma two_le_of_avoidsAbelianPowerAbove_of_isAbelianSquare {w : ℕ → α} {r :
 /-- The Abelian repetition threshold `ART(n)` on an `n`-letter alphabet `Fin n`. -/
 noncomputable def abelianRepetitionThreshold (n : ℕ) : ℝ :=
   sInf { r : ℝ | ∃ w : ℕ → Fin n, AvoidsAbelianPowerAbove w r }
+
 lemma abelianRepetitionThreshold_def (n : ℕ) :
     abelianRepetitionThreshold n =
       sInf { r : ℝ | ∃ w : ℕ → Fin n, AvoidsAbelianPowerAbove w r } := rfl
+
 lemma abelianRepetitionThreshold_zero : abelianRepetitionThreshold 0 = 0 := by
   have hempty : { r : ℝ | ∃ w : ℕ → Fin 0, AvoidsAbelianPowerAbove w r } = ∅ := by
     ext r; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_exists]
@@ -1012,6 +1101,7 @@ theorem exists_isFactorOfInf_isAbelianSquare_of_le_three {n : ℕ} (hn1 : 1 ≤ 
     exact ⟨u, isFactorOfInf_iff_exists_infix_infPrefix.mpr ⟨4, hu⟩, hsq⟩
   · obtain ⟨u, hu, hsq⟩ := exists_infix_isAbelianSquare_fin_three (length_infPrefix w 8)
     exact ⟨u, isFactorOfInf_iff_exists_infix_infPrefix.mpr ⟨8, hu⟩, hsq⟩
+
 /-- Over `Fin 1`, no right-infinite word avoids ordinary fractional powers above any `r : ℝ`. -/
 theorem not_avoidsPowerAbove_fin_one (w : ℕ → Fin 1) (r : ℝ) : ¬ AvoidsPowerAbove w r := by
   intro hw
@@ -1069,27 +1159,35 @@ section Witnesses
 
 /-- `[0, 1]` and `[1, 0]` are anagrams over `Fin 2`. -/
 lemma isAnagram_zero_one_one_zero : IsAnagram ([0, 1] : List (Fin 2)) [1, 0] := by decide
+
 /-- `[0, 1]` and `[0, 0]` are not anagrams over `Fin 2`. -/
 lemma not_isAnagram_zero_one_zero_zero : ¬ IsAnagram ([0, 1] : List (Fin 2)) [0, 0] := by decide
+
 /-- `([0], [1], [0])` is an Abelian factor in `[0, 1, 0]` over `Fin 2`. -/
 lemma isAbelianFactor_zero_one_zero : IsAbelianFactor ([0] : List (Fin 2)) [1] [0] :=
   ⟨IsAnagram.refl _, Nat.one_pos⟩
+
 /-- The Abelian factor `([0], [1], [0])` of `[0, 1, 0]` has exponent `3 / 2`. -/
 lemma abelianExponent_zero_one_zero : abelianExponent ([0] : List (Fin 2)) [1] [0] = 3 / 2 := by
   norm_num [abelianExponent]
+
 /-- The rational Abelian exponent of `([0], [1], [0])` is `3 / 2`. -/
 lemma abelianExponentRat_zero_one_zero :
     abelianExponentRat ([0] : List (Fin 2)) [1] [0] = 3 / 2 := by
   norm_num [abelianExponentRat]
+
 /-- The ternary word `[0, 1, 2]` contains no Abelian factor `x₁ ++ y ++ x₂`. -/
 lemma not_exists_isAbelianFactor_zero_one_two :
     ¬ ∃ x₁ y x₂ : List (Fin 3), x₁ ++ y ++ x₂ <:+: [0, 1, 2] ∧ IsAbelianFactor x₁ y x₂ :=
   fun ⟨_, _, _, hinf, hab⟩ ↦ (by decide : ([0, 1, 2] : List (Fin 3)).Nodup).not_isAbelianFactor
     hinf hab
+
 /-- `[0, 1, 0, 1]` is an Abelian square over `Fin 2`. -/
 lemma isAbelianSquare_zero_one_zero_one : IsAbelianSquare ([0, 1, 0, 1] : List (Fin 2)) := by decide
+
 /-- `[0, 1, 1, 0]` is an Abelian square over `Fin 2`. -/
 lemma isAbelianSquare_zero_one_one_zero : IsAbelianSquare ([0, 1, 1, 0] : List (Fin 2)) := by decide
+
 /-- `[0, 1, 1, 0]` is not an ordinary square `u ++ u` (`0 < u.length`), separating Abelian squares
 from ordinary squares. -/
 lemma not_isSquare_zero_one_one_zero :
@@ -1102,19 +1200,23 @@ lemma not_isSquare_zero_one_one_zero :
   simp only [cons_append, nil_append, cons.injEq, and_true] at heq
   have h01 : (0 : Fin 2) = 1 := heq.1.trans heq.2.2.1.symm
   exact absurd h01 (by decide)
+
 /-- Over `ℕ`, `id : ℕ → ℕ` contains no Abelian factors and thus satisfies
 `AvoidsAbelianPowerAbove id r` for every `r : ℝ`. -/
 lemma avoidsAbelianPowerAbove_id (r : ℝ) : AvoidsAbelianPowerAbove (id : ℕ → ℕ) r :=
   avoidsAbelianPowerAbove_of_injective Function.injective_id r
+
 private lemma isInfix_eq_take_drop {α : Type*} {u v : List α} (h : u <:+: v) :
     ∃ k ≤ v.length - u.length, u = (v.drop k).take u.length := by
   rcases h with ⟨l, r, rfl⟩
   refine ⟨l.length, by simp only [length_append]; omega, by simp only [append_assoc, drop_left,
     take_left]⟩
+
 private lemma not_isAbelianSquare_of_count_ne {α : Type*} [DecidableEq α] {v : List α}
     (h : IsAbelianSquare v) {a : α}
     (hne : (v.take (v.length / 2)).count a ≠ (v.drop (v.length / 2)).count a) : False :=
   hne ((isAbelianSquare_iff_take_drop.mp h).2.2.count_eq a)
+
 /-- `[0, 1, 0]` over `Fin 2` contains no Abelian square, proving sharpness of length `4`. -/
 lemma not_infix_isAbelianSquare_zero_one_zero :
     ∀ u : List (Fin 2), u <:+: [0, 1, 0] → ¬ IsAbelianSquare u := by
@@ -1129,6 +1231,7 @@ lemma not_infix_isAbelianSquare_zero_one_zero :
     let s := (([0, 1, 0] : List (Fin 2)).drop j.1).take 2
     (s.take (s.length / 2)).count a ≠ (s.drop (s.length / 2)).count a) ⟨k, hk2⟩
   exact not_isAbelianSquare_of_count_ne hsq ha
+
 /-- `[0, 1, 0, 2, 0, 1, 0]` over `Fin 3` contains no Abelian square, proving sharpness of length
 `8`. -/
 lemma not_infix_isAbelianSquare_ternary_seven :

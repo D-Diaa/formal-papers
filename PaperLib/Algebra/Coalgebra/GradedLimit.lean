@@ -56,26 +56,35 @@ variable [AddCommMonoid N] [Module R N]
 
 /-- An internal `ℤ`-grading `G` on `M` is *bounded below* at `b` if `G.piece d = ⊥` for `d < b`. -/
 def IsBoundedBelow (G : InternalGrading R M ℤ) (b : ℤ) : Prop := ∀ d : ℤ, d < b → G.piece d = ⊥
+
 theorem isBoundedBelow_def (G : InternalGrading R M ℤ) (b : ℤ) :
     G.IsBoundedBelow b = (∀ d : ℤ, d < b → G.piece d = ⊥) := (rfl)
+
 @[simp, grind =] theorem isBoundedBelow_iff (G : InternalGrading R M ℤ) (b : ℤ) :
     G.IsBoundedBelow b ↔ ∀ d : ℤ, d < b → G.piece d = ⊥ := Iff.rfl
+
 /-- Homogeneous pieces strictly below the lower bound are subsingletons. -/
 theorem IsBoundedBelow.subsingleton_piece {G : InternalGrading R M ℤ} {b d : ℤ}
     (hG : G.IsBoundedBelow b) (hd : d < b) : Subsingleton (G.piece d) := by
   rw [hG d hd]; infer_instance
+
 /-- Lower bounds are monotone: any `b' ≤ b` remains a lower bound. -/
 theorem IsBoundedBelow.mono {G : InternalGrading R M ℤ} {b b' : ℤ}
     (hG : G.IsBoundedBelow b) (hle : b' ≤ b) : G.IsBoundedBelow b' :=
   fun d hd ↦ hG d (lt_of_lt_of_le hd hle)
+
 /-- An internal `ℤ`-grading is *nonnegative* if it is bounded below at `0`. -/
 def IsNonneg (G : InternalGrading R M ℤ) : Prop := G.IsBoundedBelow 0
+
 theorem isNonneg_def (G : InternalGrading R M ℤ) : G.IsNonneg = G.IsBoundedBelow 0 := (rfl)
+
 @[simp, grind =] theorem isNonneg_iff (G : InternalGrading R M ℤ) :
     G.IsNonneg ↔ ∀ d : ℤ, d < 0 → G.piece d = ⊥ := Iff.rfl
+
 /-- Every nonnegative grading is bounded below at `0`. -/
 theorem IsNonneg.isBoundedBelow {G : InternalGrading R M ℤ} (hG : G.IsNonneg) :
     G.IsBoundedBelow 0 := hG
+
 /-- Tensor products of gradings bounded below at `b₁`, `b₂` are bounded below at `b₁ + b₂`. -/
 theorem IsBoundedBelow.tensorProduct {G : InternalGrading R M ℤ} {H : InternalGrading R N ℤ}
     {b₁ b₂ : ℤ} (hG : G.IsBoundedBelow b₁) (hH : H.IsBoundedBelow b₂) :
@@ -84,13 +93,17 @@ theorem IsBoundedBelow.tensorProduct {G : InternalGrading R M ℤ} {H : Internal
     by_cases hp : p < b₁
     · rw [hG p hp, Submodule.mem_bot] at hx; simp [hx]
     · rw [hH (d - p) (by omega), Submodule.mem_bot] at hy; simp [hy]
+
 /-- Shifting `G` by `k : ℤ` gives degree-`d` piece `G.piece (d - k)`. -/
 def degreeShift (G : InternalGrading R M ℤ) (k : ℤ) : InternalGrading R M ℤ :=
   ⟨fun d ↦ G.piece (d - k), G.isInternal.comp_equiv (Equiv.subRight k)⟩
+
 theorem degreeShift_def (G : InternalGrading R M ℤ) (k : ℤ) :
     G.degreeShift k = ⟨fun d ↦ G.piece (d - k), G.isInternal.comp_equiv (Equiv.subRight k)⟩ := (rfl)
+
 @[simp, grind =] theorem degreeShift_piece (G : InternalGrading R M ℤ) (k d : ℤ) :
     (G.degreeShift k).piece d = G.piece (d - k) := (rfl)
+
 /-- Shifting a grading bounded below at `b` by `k` is bounded below at `b + k`. -/
 theorem IsBoundedBelow.shift {G : InternalGrading R M ℤ} {b : ℤ} (hG : G.IsBoundedBelow b) (k : ℤ) :
     (G.degreeShift k).IsBoundedBelow (b + k) := fun d hd ↦ hG (d - k) (by omega)
@@ -116,12 +129,16 @@ def concentrated : InternalGrading R M ℤ where
     · subst hd; rwa [← hcoe x, ← hcoe y]
     · simp only [show (x d : M) = 0 by simpa [P, hd] using (x d).2,
         show (y d : M) = 0 by simpa [P, hd] using (y d).2]
+
 theorem concentrated_piece_def (d : ℤ) :
     (concentrated R M).piece d = if d = 0 then ⊤ else ⊥ := (rfl)
+
 @[simp, grind =] theorem concentrated_piece_zero : (concentrated R M).piece 0 = ⊤ := by
   simp [concentrated]
+
 @[simp, grind =] theorem concentrated_piece_of_ne_zero {d : ℤ} (hd : d ≠ 0) :
     (concentrated R M).piece d = ⊥ := by simp [concentrated, hd]
+
 /-- The degree-zero concentrated grading is nonnegative. -/
 theorem isNonneg_concentrated : (concentrated R M).IsNonneg :=
   fun _ hd ↦ concentrated_piece_of_ne_zero R M (ne_of_lt hd)
@@ -139,6 +156,7 @@ class IsGraded (G : TauCeti.InternalGrading R C ℤ) : Prop where
   /-- The counit vanishes on homogeneous elements of nonzero degree. -/
   counit_eq_zero_of_ne_zero :
     ∀ ⦃d : ℤ⦄, d ≠ 0 → ∀ ⦃c : C⦄, c ∈ G.piece d → Coalgebra.counit (R := R) (A := C) c = 0
+
 theorem isGraded_iff (G : TauCeti.InternalGrading R C ℤ) :
     IsGraded G ↔ TauCeti.LinearMap.IsHomogeneous (Coalgebra.comul (R := R) (A := C))
       G.piece (G.tensorProduct G).piece 0 ∧
@@ -174,10 +192,12 @@ class IsGraded (GC : InternalGrading R C ℤ) (GM : InternalGrading R M ℤ)
   /-- The coaction preserves homogeneous degree. -/
   coact_isHomogeneous : TauCeti.LinearMap.IsHomogeneous (coact (R := R) (C := C) (M := M))
     GM.piece (GM.tensorProduct GC).piece 0
+
 theorem isGraded_iff (GC : InternalGrading R C ℤ) (GM : InternalGrading R M ℤ) [Comodule R C M] :
     IsGraded GC GM ↔ TauCeti.LinearMap.IsHomogeneous (coact (R := R) (C := C) (M := M))
       GM.piece (GM.tensorProduct GC).piece 0 :=
   ⟨fun h ↦ h.coact_isHomogeneous, fun h ↦ ⟨h⟩⟩
+
 /-- The coaction of a graded right comodule maps degree `d` into degree `d` of `M ⊗ C`. -/
 theorem IsGraded.coact_mem {GC : InternalGrading R C ℤ} {GM : InternalGrading R M ℤ}
     [Comodule R C M] [IsGraded GC GM] {d : ℤ} {m : M} (hm : m ∈ GM.piece d) :
@@ -195,6 +215,7 @@ theorem isGraded_trivial (GC : InternalGrading R C ℤ) (GM : InternalGrading R 
   let : Comodule R C M := Comodule.trivial (R := R) (C := C) (M := M)
   exact ⟨TauCeti.LinearMap.isHomogeneous_def.mpr fun _ _ hm ↦ by
     rw [trivial_coact_apply]; exact GM.tmul_mem_tensorProduct GC hm h1⟩
+
 /-- The tensor product of two graded right comodules over a graded bialgebra is graded. -/
 theorem isGraded_tensor (GC : InternalGrading R C ℤ) (GM : InternalGrading R M ℤ)
     (GN : InternalGrading R N ℤ) [Comodule R C M] [Comodule R C N] [IsGraded GC GM] [IsGraded GC GN]
@@ -315,6 +336,7 @@ noncomputable def directSumTensorEquiv :
         (DirectSum.lof R ℤ (fun j ↦ X j ⊗[R] H.piece ((i + q) - j)) i
           (x ⊗ₜ[R] ⟨(y : N), by simpa only [add_sub_cancel_left] using y.2⟩)) :=
   directSumTensorFwd_lof_tmul X H i q x y
+
 @[simp, grind =] theorem directSumTensorEquiv_symm_lof_lof (d i : ℤ) (x : X i)
     (y : H.piece (d - i)) : (directSumTensorEquiv X H).symm
       (DirectSum.lof R ℤ (fun d ↦ ⨁ j : ℤ, X j ⊗[R] H.piece (d - j)) d
@@ -388,8 +410,10 @@ def directSumSliceEquivPi (d : ℤ) :
     rw [DirectSum.sum_apply, Finset.sum_eq_single i (fun k _ hki ↦ by
       simp [DirectSum.lof_eq_of, DirectSum.of_eq_of_ne _ _ _ (fun h ↦ hki (Subtype.ext h.symm))])
       (fun h ↦ absurd (Finset.mem_univ _) h)]; simp [DirectSum.lof_eq_of]
+
 @[simp, grind =] theorem directSumSliceEquivPi_apply (d : ℤ) (x : ⨁ i : ℤ, M i ⊗[R] N (d - i))
     (i : Finset.Icc b₁ (d - b₂)) : directSumSliceEquivPi M N hM hN d x i = x i.1 := (rfl)
+
 @[simp, grind =] theorem directSumSliceEquivPi_symm_apply (d : ℤ)
     (y : ∀ i : Finset.Icc b₁ (d - b₂), M i.1 ⊗[R] N (d - i.1)) :
     (directSumSliceEquivPi M N hM hN d).symm y =
@@ -430,6 +454,7 @@ noncomputable def tensorProductPieceEquiv {M N : Type v} [AddCommMonoid M] [Modu
           rw [DirectSum.decomposeLinearEquiv_apply_coe, directSumTensorEquiv_lof_tmul])
           (slice_lof_cast (fun j ↦ G.piece j) H (add_sub_cancel p d) ⟨x, hx⟩ ⟨y, hy⟩)
       simp [LinearMap.mem_eqLocus, h1])
+
 @[simp] theorem tensorProductPieceEquiv_symm_lof_tmul {M N : Type v} [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] (G : InternalGrading R M ℤ) (H : InternalGrading R N ℤ)
     (d i : ℤ) (x : G.piece i) (y : H.piece (d - i)) :
@@ -451,6 +476,7 @@ theorem tensorProduct_piece_finite_free {M N : Type v} [AddCommGroup M] [Module 
     (fun q ↦ H.piece q) (fun _ hi ↦ hG.subsingleton_piece hi)
     (fun _ hq ↦ hH.subsingleton_piece hq) d)
   ⟨Module.Finite.equiv e.symm, Module.Free.of_equiv e.symm⟩
+
 /-- Finite products of shifted bounded-below degreewise finite-free graded modules remain bounded
 below and degreewise finite-free. -/
 theorem finite_pi_shift_isBoundedBelow_finite_free {ι : Type*} [Finite ι] {M : ι → Type v}
@@ -484,75 +510,98 @@ section BasicGraded
 variable (T : ℤ → ModuleTower.{v} R)
 /-- Level `n` of a `ℤ`-graded tower `T : ℤ → ModuleTower R`. -/
 abbrev gradedLevel (n : ℕ) : Type v := ⨁ d : ℤ, (T d).obj (op n)
+
 /-- Canonical internal `ℤ`-grading on `gradedLevel T n`. -/
 def gradedLevelGrading (n : ℕ) : InternalGrading R (gradedLevel T n) ℤ :=
   ⟨DirectSum.summand R (fun d ↦ (T d).obj (op n)), DirectSum.isInternal_summand⟩
+
 theorem gradedLevelGrading_def (n : ℕ) : gradedLevelGrading T n =
     ⟨DirectSum.summand R (fun d ↦ (T d).obj (op n)), DirectSum.isInternal_summand⟩ := (rfl)
+
 @[simp, grind =] theorem gradedLevelGrading_piece (n : ℕ) (d : ℤ) :
     (gradedLevelGrading T n).piece d = DirectSum.summand R (fun j ↦ (T j).obj (op n)) d := (rfl)
+
 /-- Level-`n` graded transition map `gradedLevel T (n + 1) →ₗ[R] gradedLevel T n`. -/
 noncomputable def gradedTransition (n : ℕ) : gradedLevel T (n + 1) →ₗ[R] gradedLevel T n :=
   DirectSum.lmap fun d ↦ (T d).transition n
+
 theorem gradedTransition_def (n : ℕ) :
     gradedTransition T n = DirectSum.lmap fun d ↦ (T d).transition n := (rfl)
+
 @[simp, grind =] theorem gradedTransition_lof (n : ℕ) (d : ℤ) (x : (T d).obj (op (n + 1))) :
     gradedTransition T n (DirectSum.lof R ℤ (fun j ↦ (T j).obj (op (n + 1))) d x) =
       DirectSum.lof R ℤ (fun j ↦ (T j).obj (op n)) d ((T d).transition n x) :=
   DirectSum.lmap_lof (fun j ↦ (T j).transition n) d x
+
 /-- The degreewise inverse limit `⨁ d : ℤ, (T d).lim` of a `ℤ`-graded module tower. -/
 abbrev gradedLim : Type v := ⨁ d : ℤ, (T d).lim
+
 /-- Canonical internal `ℤ`-grading on `gradedLim T`. -/
 def gradedLimGrading : InternalGrading R (gradedLim T) ℤ :=
   ⟨DirectSum.summand R (fun d ↦ (T d).lim), DirectSum.isInternal_summand⟩
+
 theorem gradedLimGrading_def : gradedLimGrading T =
     ⟨DirectSum.summand R (fun d ↦ (T d).lim), DirectSum.isInternal_summand⟩ := (rfl)
+
 @[simp, grind =] theorem gradedLimGrading_piece (d : ℤ) :
     (gradedLimGrading T).piece d = DirectSum.summand R (fun j ↦ (T j).lim) d := (rfl)
+
 /-- Level-`n` projection `gradedLim T →ₗ[R] gradedLevel T n` from the degreewise limit. -/
 noncomputable def gradedLimπ (n : ℕ) : gradedLim T →ₗ[R] gradedLevel T n :=
   DirectSum.lmap fun d ↦ (T d).limπ n
+
 theorem gradedLimπ_def (n : ℕ) : gradedLimπ T n = DirectSum.lmap fun d ↦ (T d).limπ n := (rfl)
+
 @[simp, grind =] theorem gradedLimπ_lof (n : ℕ) (d : ℤ) (x : (T d).lim) :
     gradedLimπ T n (DirectSum.lof R ℤ (fun j ↦ (T j).lim) d x) =
       DirectSum.lof R ℤ (fun j ↦ (T j).obj (op n)) d ((T d).limπ n x) :=
   DirectSum.lmap_lof (fun j ↦ (T j).limπ n) d x
+
 @[simp] theorem gradedTransition_comp_gradedLimπ (n : ℕ) :
     gradedTransition T n ∘ₗ gradedLimπ T (n + 1) = gradedLimπ T n :=
   DirectSum.linearMap_ext R fun _ ↦ LinearMap.ext fun _ ↦ by simp
+
 /-- Elements of `gradedLim T` are determined by their projections `gradedLimπ T n`. -/
 theorem gradedLim_ext {T : ℤ → ModuleTower.{v} R} {x y : gradedLim T}
     (h : ∀ n, gradedLimπ T n x = gradedLimπ T n y) : x = y :=
   DirectSum.ext fun d ↦ (T d).lim_ext fun n ↦ by
     simpa [gradedLimπ, DirectSum.lmap_apply] using congrArg (fun f : gradedLevel T n ↦ f d) (h n)
+
 /-- A `ℤ`-graded tower `T` is *uniformly bounded below* at `b` if `(T d)_n` is subsingleton for all
 `d < b` and `n : ℕ`. -/
 def IsUniformlyBoundedBelow (b : ℤ) : Prop :=
   ∀ d : ℤ, d < b → ∀ n : ℕ, Subsingleton ((T d).obj (op n))
+
 theorem isUniformlyBoundedBelow_def (b : ℤ) :
     IsUniformlyBoundedBelow T b = (∀ d : ℤ, d < b → ∀ n : ℕ, Subsingleton ((T d).obj (op n))) :=
   (rfl)
+
 @[simp, grind =] theorem isUniformlyBoundedBelow_iff (b : ℤ) :
     IsUniformlyBoundedBelow T b ↔ ∀ d : ℤ, d < b → ∀ n : ℕ, Subsingleton ((T d).obj (op n)) :=
   Iff.rfl
+
 /-- In a uniformly bounded-below graded tower, the degreewise limit vanishes below `b`. -/
 theorem IsUniformlyBoundedBelow.subsingleton_lim {T : ℤ → ModuleTower.{v} R} {b d : ℤ}
     (hT : IsUniformlyBoundedBelow T b) (hd : d < b) : Subsingleton (T d).lim :=
   ⟨fun _ _ ↦ (T d).lim_ext fun n ↦ have := hT d hd n; Subsingleton.elim _ _⟩
+
 /-- The internal grading on `gradedLim T` is bounded below at `b`. -/
 theorem IsUniformlyBoundedBelow.isBoundedBelow_gradedLim {T : ℤ → ModuleTower.{v} R} {b : ℤ}
     (hT : IsUniformlyBoundedBelow T b) : (gradedLimGrading T).IsBoundedBelow b := fun d hd ↦ by
   rw [eq_bot_iff]; intro x hx; obtain ⟨m, rfl⟩ := DirectSum.mem_summand.mp hx
   have := hT.subsingleton_lim hd; rw [Subsingleton.elim m 0, map_zero]; exact Submodule.zero_mem _
+
 /-- Degreewise Mittag--Leffler implies vanishing of `lim¹` in every degree. -/
 theorem subsingleton_limOne_of_degreewise_isMittagLeffler
     (hML : ∀ d : ℤ, (T d).IsMittagLeffler) (d : ℤ) : Subsingleton (T d).limOne :=
   (T d).subsingleton_limOne_of_isMittagLeffler (hML d)
+
 /-- Degreewise surjective transition maps imply vanishing of `lim¹` in every degree. -/
 theorem subsingleton_limOne_of_degreewise_surjective
     (hsurj : ∀ d : ℤ, ∀ n : ℕ, Function.Surjective ((T d).transition n)) (d : ℤ) :
     Subsingleton (T d).limOne :=
   (T d).subsingleton_limOne_of_isMittagLeffler ((T d).isMittagLeffler_of_surjective (hsurj d))
+
 /-- Degreewise surjective transition maps imply surjective limit projections `gradedLimπ T n`. -/
 theorem gradedLimπ_surjective_of_degreewise_surjective
     (hsurj : ∀ d : ℤ, ∀ n : ℕ, Function.Surjective ((T d).transition n)) (n : ℕ) :
@@ -572,12 +621,14 @@ noncomputable abbrev gradedTensorTower (d : ℤ) : ModuleTower.{v} R where
     TensorProduct.ext' fun _ _ ↦ by simp
   map_comp _ _ := ModuleCat.hom_ext <| DirectSum.linearMap_ext R fun _ ↦
     TensorProduct.ext' fun _ _ ↦ by simp [LinearMap.rTensor_tmul]
+
 @[simp] theorem gradedTensorTower_transition (d : ℤ) (n : ℕ) :
     (gradedTensorTower T N d).transition n =
       DirectSum.lmap fun i ↦ ((T i).transition n).rTensor (N (d - i)) := by
   rw [transition_def]; exact DirectSum.linearMap_ext R fun i ↦ TensorProduct.ext' fun x y ↦ by
     simp only [ModuleCat.hom_ofHom, LinearMap.comp_apply, DirectSum.lmap_lof,
       LinearMap.rTensor_tmul]; rw [(T i).transition_def]
+
 /-- Tensoring a uniformly bounded-below tower with a bounded-below graded family stays uniformly
 bounded below at `b₁ + b₂`. -/
 theorem IsUniformlyBoundedBelow.gradedTensorTower {T : ℤ → ModuleTower.{v} R} {b₁ b₂ : ℤ}
@@ -587,6 +638,7 @@ theorem IsUniformlyBoundedBelow.gradedTensorTower {T : ℤ → ModuleTower.{v} R
     have := InternalGrading.subsingleton_tensor_of_not_mem_Icc (R := R) d i
       (fun j hj ↦ hT j hj n) hN (by rw [Finset.mem_Icc]; omega)
     Subsingleton.elim _ _⟩
+
 /-- Canonical comparison map from the degree-`d` slice of `gradedLim T ⊗ N` to the inverse limit
 of `gradedTensorTower T N d`. -/
 noncomputable def gradedTensorLimComparison (d : ℤ) :
@@ -596,11 +648,13 @@ noncomputable def gradedTensorLimComparison (d : ℤ) :
       rw [gradedTensorTower_transition]
       exact DirectSum.linearMap_ext R fun _ ↦ TensorProduct.ext' fun _ _ ↦ by
         simp [LinearMap.rTensor_tmul]
+
 @[simp, grind =] theorem limπ_gradedTensorLimComparison (d : ℤ) (n : ℕ)
     (x : ⨁ i : ℤ, (T i).lim ⊗[R] N (d - i)) :
     (gradedTensorTower T N d).limπ n (gradedTensorLimComparison T N d x) =
       DirectSum.lmap (fun i ↦ ((T i).limπ n).rTensor (N (d - i))) x := by
   rw [gradedTensorLimComparison, ← LinearMap.comp_apply, limπ_comp_limLift]
+
 /-- Tensoring a tower with degreewise surjective transitions preserves degreewise surjectivity. -/
 theorem gradedTensorTower_transition_surjective
     (hsurj : ∀ i : ℤ, ∀ n : ℕ, Function.Surjective ((T i).transition n)) (d : ℤ) (n : ℕ) :
@@ -614,6 +668,7 @@ end TensorTower
 private noncomputable def rTensorLimEquiv (F : ModuleTower.{v} R) (K : Type v) [AddCommGroup K]
     [Module R K] [Module.Finite R K] [Module.Free R K] : F.lim ⊗[R] K ≃ₗ[R] (F.lTensor K).lim :=
   (TensorProduct.comm R F.lim K).trans (F.lTensorLimEquiv K)
+
 private lemma comm_rTensor_eq_lTensor_comm {A B K : Type v} [AddCommGroup A] [Module R A]
     [AddCommGroup B] [Module R B] [AddCommGroup K] [Module R K] (f : A →ₗ[R] B) (u : A ⊗[R] K) :
     TensorProduct.comm R B K (f.rTensor K u) = f.lTensor K (TensorProduct.comm R A K u) :=
@@ -664,15 +719,18 @@ theorem gradedTensorLimComparison_bijective (d : ℤ) :
     · have := InternalGrading.subsingleton_tensor_of_not_mem_Icc (R := R) d j
         (fun k hk ↦ hT k hk n) hN hj
       exact Subsingleton.elim _ _
+
 /-- Canonical degree-`d` `LinearEquiv` commuting tensoring with a bounded-below degreewise
 finite-free graded module past a uniformly bounded-below degreewise inverse limit. -/
 noncomputable def gradedTensorLimEquiv (d : ℤ) :
     (⨁ i : ℤ, (T i).lim ⊗[R] N (d - i)) ≃ₗ[R] (gradedTensorTower T N d).lim :=
   LinearEquiv.ofBijective (gradedTensorLimComparison T N d)
     (gradedTensorLimComparison_bijective T N hT hN d)
+
 theorem gradedTensorLimEquiv_def (d : ℤ) : gradedTensorLimEquiv T N hT hN d =
     LinearEquiv.ofBijective (gradedTensorLimComparison T N d)
       (gradedTensorLimComparison_bijective T N hT hN d) := (rfl)
+
 @[simp, grind =] theorem gradedTensorLimEquiv_apply (d : ℤ)
     (x : ⨁ i : ℤ, (T i).lim ⊗[R] N (d - i)) :
     gradedTensorLimEquiv T N hT hN d x = gradedTensorLimComparison T N d x := (rfl)
@@ -691,11 +749,13 @@ noncomputable def gradedLimTensorEquiv :
   (InternalGrading.directSumTensorEquiv (fun i ↦ (T i).lim) H).trans
     (DirectSum.congrLinearEquiv fun d ↦
       gradedTensorLimEquiv T (fun q ↦ H.piece q) hT (fun _ hq ↦ hH.subsingleton_piece hq) d)
+
 theorem gradedLimTensorEquiv_def : gradedLimTensorEquiv T H hT hH =
     (InternalGrading.directSumTensorEquiv (fun i ↦ (T i).lim) H).trans
       (DirectSum.congrLinearEquiv fun d ↦
         gradedTensorLimEquiv T (fun q ↦ H.piece q) hT (fun _ hq ↦ hH.subsingleton_piece hq) d) :=
   (rfl)
+
 /-- Level-`n` projection compatibility of `gradedLimTensorEquiv`. -/
 @[simp, grind =] theorem gradedLimπ_gradedLimTensorEquiv (n : ℕ) (z : gradedLim T ⊗[R] N) :
     gradedLimπ (gradedTensorTower T (fun q ↦ H.piece q)) n (gradedLimTensorEquiv T H hT hH z) =
@@ -705,6 +765,7 @@ theorem gradedLimTensorEquiv_def : gradedLimTensorEquiv T H hT hH =
     DirectSum.coe_congrLinearEquiv, LinearEquiv.coe_coe, gradedTensorLimEquiv_apply]
   rw [limπ_gradedTensorLimComparison]
   exact (InternalGrading.directSumTensorEquiv_map_lmap _ H (fun i ↦ (T i).limπ n) z d).symm
+
 /-- **Joint Injectivity of Limit Projections after Tensoring**: the maps `gradedLimπ T n ⊗ id_N`
 are jointly injective on `gradedLim T ⊗[R] N`. -/
 theorem gradedLim_rTensor_jointly_injective {z₁ z₂ : gradedLim T ⊗[R] N}
@@ -785,6 +846,7 @@ include GC hT hGC hfin hfree hcom hcompat
 noncomputable def gradedLimCoact : gradedLim T →ₗ[R] gradedLim T ⊗[R] C :=
   (gradedLimTensorEquiv T GC hT hGC).symm.toLinearMap ∘ₗ DirectSum.lmap fun d ↦
     (TC d).limLift (levelCoactSlice T GC d) (levelCoactSlice_compat T GC hcompat d)
+
 /-- Definitional slice-projection formula characterizing `gradedLimCoact`. -/
 theorem gradedLimCoact_def (x : gradedLim T) (n : ℕ) (d : ℤ) :
     (TC d).limπ n (gradedLimTensorEquiv T GC hT hGC.isBoundedBelow
@@ -898,9 +960,11 @@ noncomputable def gradedLimπComodHom (n : ℕ) :
     let : Comodule R C (gradedLim T) := cLim; Comodule.Hom R C (gradedLim T) (gradedLevel T n) :=
   let : Comodule R C (gradedLim T) := cLim
   ⟨gradedLimπ T n, map_gradedLimπ_comp_gradedLimCoact T GC hT hGC hcompat n⟩
+
 theorem gradedLimπComodHom_def (n : ℕ) :
     let : Comodule R C (gradedLim T) := cLim
     (gradedLimπComodHom T GC hT hGC hcompat n).toLinearMap = gradedLimπ T n := (rfl)
+
 @[simp] theorem gradedLimπComodHom_apply (n : ℕ) (x : gradedLim T) :
     let : Comodule R C (gradedLim T) := cLim
     gradedLimπComodHom T GC hT hGC hcompat n x = gradedLimπ T n x := (rfl)
@@ -959,6 +1023,7 @@ noncomputable def gradedLimLiftComodHom :
       rw [hcomp, ← LinearMap.comp_apply (gradedLimπ T n), hfac n,
         ← LinearMap.comp_apply (TensorProduct.map (gradedLimπ T n) LinearMap.id),
         ← TensorProduct.map_comp, LinearMap.comp_id, hfac n, Comodule.Hom.map_coact_apply]; rfl }
+
 /-- Pointwise projection formula for `gradedLimLiftComodHom`. -/
 @[simp] theorem gradedLimπ_gradedLimLiftComodHom (n : ℕ) (p : P) :
     let : Comodule R C (gradedLim T) := cLim
@@ -966,6 +1031,7 @@ noncomputable def gradedLimLiftComodHom :
       f n p :=
   LinearMap.congr_fun
     (gradedLimπ_comp_gradedLimLiftLinear T GP (fun k ↦ (f k).toLinearMap) hf_homog hf_compat n) p
+
 /-- Factorization in the universal property of `gradedLimComodule`. -/
 theorem gradedLimπComodHom_comp_gradedLimLiftComodHom (n : ℕ) :
     let : Comodule R C (gradedLim T) := cLim
@@ -1019,6 +1085,7 @@ transported from `Comodule.tensor R C (gradedLevel T n) N` along `directSumTenso
 noncomputable def gradedTensorLevelComodule (n : ℕ) : Comodule R C (gradedLevel TT n) :=
   let : Comodule R C (gradedLevel T n ⊗[R] N) := Comodule.tensor R C (gradedLevel T n) N
   Comodule.Transport (InternalGrading.directSumTensorEquiv (fun i ↦ (T i).obj (op n)) GN)
+
 theorem gradedTensorLevelComodule_def (n : ℕ) :
     gradedTensorLevelComodule (C := C) T GN n =
       (let : Comodule R C (gradedLevel T n ⊗[R] N) := Comodule.tensor R C (gradedLevel T n) N
@@ -1166,10 +1233,12 @@ noncomputable def gradedLimTensorComodHom :
   let : Comodule R C _ := cL; let : Comodule R C _ := tL; let : Comodule R C _ := cT
   ⟨(gradedLimTensorEquiv T GN hT hGN).toLinearMap,
     map_coact_gradedLimTensorEquiv T GN GC hmul hT hGC hGN hcompat⟩
+
 theorem gradedLimTensorComodHom_def :
     let : Comodule R C _ := cL; let : Comodule R C _ := tL; let : Comodule R C _ := cT
     (gradedLimTensorComodHom T GN GC hmul hT hGC hGN hcompat).toLinearMap =
       (gradedLimTensorEquiv T GN hT hGN).toLinearMap := (rfl)
+
 @[simp] theorem gradedLimTensorComodHom_apply (z : gradedLim T ⊗[R] N) :
     let : Comodule R C _ := cL; let : Comodule R C _ := tL; let : Comodule R C _ := cT
     gradedLimTensorComodHom T GN GC hmul hT hGC hGN hcompat z =
@@ -1182,11 +1251,13 @@ noncomputable def gradedLimTensorComodEquiv :
   let : Comodule R C _ := cL; let : Comodule R C _ := tL; let : Comodule R C _ := cT
   ComoduleCat.isoOfLinearEquiv R C (gradedLimTensorEquiv T GN hT hGN)
     (map_coact_gradedLimTensorEquiv T GN GC hmul hT hGC hGN hcompat)
+
 @[simp] theorem gradedLimTensorComodEquiv_hom_apply (z : gradedLim T ⊗[R] N) :
     let : Comodule R C _ := cL; let : Comodule R C _ := tL; let : Comodule R C _ := cT
     DFunLike.coe (F := Comodule.Hom R C (gradedLim T ⊗[R] N) (gradedLim TT))
       (gradedLimTensorComodEquiv T GN GC hmul hT hGC hGN hcompat).hom z =
       gradedLimTensorEquiv T GN hT hGN z := (rfl)
+
 @[simp] theorem gradedLimTensorComodEquiv_inv_apply (z : gradedLim TT) :
     let : Comodule R C _ := cL; let : Comodule R C _ := tL; let : Comodule R C _ := cT
     DFunLike.coe (F := Comodule.Hom R C (gradedLim TT) (gradedLim T ⊗[R] N))
@@ -1203,6 +1274,7 @@ noncomputable def zmodTwoConstTower (d : ℤ) : ModuleTower.{0} (ZMod 2) :=
   Functor.ofOpSequence (X := fun _ ↦ ModuleCat.of (ZMod 2)
     ↥(if 0 ≤ d then (⊤ : Submodule (ZMod 2) (ZMod 2)) else (⊥ : Submodule (ZMod 2) (ZMod 2))))
     fun _ ↦ 𝟙 _
+
 theorem zmodTwoConstTower_def (d : ℤ) : zmodTwoConstTower d =
     Functor.ofOpSequence (X := fun _ ↦ ModuleCat.of (ZMod 2)
       ↥(if 0 ≤ d then (⊤ : Submodule (ZMod 2) (ZMod 2)) else (⊥ : Submodule (ZMod 2) (ZMod 2))))

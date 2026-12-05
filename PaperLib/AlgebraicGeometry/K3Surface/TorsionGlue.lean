@@ -74,6 +74,7 @@ def IsK3TorsionGlueCode
     (H : AddSubgroup (FiniteQuadraticModule.pi fun i ↦ (t i).glueAlphabet (ht i))) : Prop :=
   (FiniteQuadraticModule.pi fun i ↦ (t i).glueAlphabet (ht i)).IsIsotropic H ∧
     (∀ w ∈ H, w ≠ 0 → 4 ≤ ∑ i, (t i).glueMinimum (ht i) (w i)) ∧ ∑ i, (t i).rank ≤ 18
+
 /-- Definitional characterization of `IsK3TorsionGlueCode t ht H`. -/
 @[grind =] theorem isK3TorsionGlueCode_iff
     (H : AddSubgroup (FiniteQuadraticModule.pi fun i ↦ (t i).glueAlphabet (ht i))) :
@@ -87,10 +88,12 @@ variable {t ht} {H : AddSubgroup (FiniteQuadraticModule.pi fun i ↦ (t i).glueA
 /-- A K3 torsion glue code is quadratically isotropic in the glue-word quadratic module. -/
 theorem IsK3TorsionGlueCode.isIsotropic (hK3 : IsK3TorsionGlueCode t ht H) :
     (FiniteQuadraticModule.pi fun i ↦ (t i).glueAlphabet (ht i)).IsIsotropic H := hK3.1
+
 /-- Every nonzero glue word in a K3 torsion glue code has total coset minimum at least $4$. -/
 theorem IsK3TorsionGlueCode.four_le_sum_glueMinimum (hK3 : IsK3TorsionGlueCode t ht H)
     {w : FiniteQuadraticModule.pi fun i ↦ (t i).glueAlphabet (ht i)}
     (hw : w ∈ H) (hw0 : w ≠ 0) : 4 ≤ ∑ i, (t i).glueMinimum (ht i) (w i) := hK3.2.1 w hw hw0
+
 /-- A K3 torsion glue code has total ADE root-lattice rank at most $18$. -/
 theorem IsK3TorsionGlueCode.sum_rank_le_eighteen (hK3 : IsK3TorsionGlueCode t ht H) :
     ∑ i, (t i).rank ≤ 18 := hK3.2.2
@@ -112,39 +115,48 @@ over a finite family $t$ of valid simply-laced Dynkin components. -/
 @[expose] noncomputable def k3TorsionSaturationLattice :
     IntegralLattice (∀ i, Fin (t i).rank → ℚ) :=
   gluedLattice t ht hv H hK3.isIsotropic
+
 /-- Unfolding identity for `k3TorsionSaturationLattice`. -/
 theorem k3TorsionSaturationLattice_def :
     k3TorsionSaturationLattice t ht hv H hK3 = gluedLattice t ht hv H hK3.isIsotropic := rfl
+
 /-- The bilinear form of `k3TorsionSaturationLattice` coincides with that of the orthogonal-sum
 root lattice $\bigoplus_i Q(t_i)$. -/
 @[simp, grind =] theorem k3TorsionSaturationLattice_form :
     (k3TorsionSaturationLattice t ht hv H hK3).form =
       (pi fun i ↦ (t i).rootLattice (ht i)).form :=
   gluedLattice_form t ht hv H hK3.isIsotropic
+
 /-- The orthogonal sum $R_t = \bigoplus_i Q(t_i)$ lies inside $\overline{R}_H$. -/
 theorem carrier_le_k3TorsionSaturationLattice_carrier :
     (pi fun i ↦ (t i).rootLattice (ht i)).carrier ≤
       (k3TorsionSaturationLattice t ht hv H hK3).carrier :=
   carrier_le_gluedLattice_carrier t ht hv H hK3.isIsotropic
+
 /-- The K3 torsion saturation lattice $\overline{R}_H$ is even. -/
 theorem isEven_k3TorsionSaturationLattice : (k3TorsionSaturationLattice t ht hv H hK3).IsEven :=
   isEven_gluedLattice t ht hv H hK3.isIsotropic
+
 /-- The K3 torsion saturation lattice $\overline{R}_H$ is positive definite. -/
 theorem isPosDef_k3TorsionSaturationLattice : (k3TorsionSaturationLattice t ht hv H hK3).IsPosDef :=
   isPosDef_gluedLattice t ht hv H hK3.isIsotropic
+
 /-- The K3 torsion saturation lattice $\overline{R}_H$ has rank $\sum_i \mathrm{rank}(t_i)$. -/
 @[simp] theorem finrank_k3TorsionSaturationLattice :
     Module.finrank ℤ (k3TorsionSaturationLattice t ht hv H hK3) = ∑ i, (t i).rank :=
   finrank_gluedLattice t ht hv H hK3.isIsotropic
+
 /-- The K3 torsion saturation lattice $\overline{R}_H$ has rank at most $18$. -/
 theorem finrank_k3TorsionSaturationLattice_le_eighteen :
     Module.finrank ℤ (k3TorsionSaturationLattice t ht hv H hK3) ≤ 18 :=
   (finrank_k3TorsionSaturationLattice t ht hv H hK3).trans_le hK3.sum_rank_le_eighteen
+
 /-- The index $[\overline{R}_H : R_t]$ equals $|H|$. -/
 theorem relIndex_k3TorsionSaturationLattice :
     (pi fun i ↦ (t i).rootLattice (ht i)).carrier.toAddSubgroup.relIndex
         (k3TorsionSaturationLattice t ht hv H hK3).carrier.toAddSubgroup = Nat.card H :=
   relIndex_gluedLattice t ht hv H hK3.isIsotropic
+
 include hv in
 /-- The discriminant of $\bigoplus_i Q(t_i)$ equals $\prod_i |\det(t_i)|$. -/
 theorem discriminant_pi_rootLattice :
@@ -153,6 +165,7 @@ theorem discriminant_pi_rootLattice :
   (natCard_discriminantGroup _).symm.trans
     ((Nat.card_congr (glueWordIsometry t ht hv).toLinearEquiv.toEquiv.symm).trans
       (natCard_pi_glueAlphabet t ht hv))
+
 /-- Discriminant scaling $\mathrm{disc}(\overline{R}_H) \cdot |H|^2 = \prod_i |\det(t_i)|$. -/
 theorem discriminant_k3TorsionSaturationLattice_mul_natCard_sq :
     (k3TorsionSaturationLattice t ht hv H hK3).discriminant * Nat.card H ^ 2 =
@@ -163,6 +176,7 @@ theorem discriminant_k3TorsionSaturationLattice_mul_natCard_sq :
     (k3TorsionSaturationLattice_form t ht hv H hK3).symm
     (carrier_le_k3TorsionSaturationLattice_carrier t ht hv H hK3)
   rwa [relIndex_k3TorsionSaturationLattice, eq_comm] at heq
+
 include hv hK3 in
 /-- For any K3 torsion glue code $H$, $|H|^2$ divides $\prod_i |\det(t_i)|$. -/
 theorem natCard_sq_dvd_prod_det_of_isK3TorsionGlueCode :
@@ -170,12 +184,14 @@ theorem natCard_sq_dvd_prod_det_of_isK3TorsionGlueCode :
   ⟨(k3TorsionSaturationLattice t ht hv H hK3).discriminant,
     (discriminant_k3TorsionSaturationLattice_mul_natCard_sq t ht hv H hK3).symm.trans
       (mul_comm _ _)⟩
+
 include hv hK3 in
 /-- For any K3 torsion glue code $H$, $|H|$ divides $\prod_i |\det(t_i)|$. -/
 theorem natCard_dvd_prod_det_of_isK3TorsionGlueCode :
     Nat.card H ∣ ∏ i, (t i).cartanMatrix.det.natAbs :=
   (dvd_pow_self (Nat.card H) (by decide : 2 ≠ 0)).trans
     (natCard_sq_dvd_prod_det_of_isK3TorsionGlueCode t ht hv H hK3)
+
 /-- **Fibre-root shell preservation**: gluing along $H$ adds no norm-$n$ vectors for $n < 4$. -/
 theorem image_vectorsOfNorm_k3TorsionSaturationLattice_eq {n : ℚ} (hn : n < 4) :
     (fun x : k3TorsionSaturationLattice t ht hv H hK3 ↦ (x : ∀ i, Fin (t i).rank → ℚ)) ''
@@ -183,6 +199,7 @@ theorem image_vectorsOfNorm_k3TorsionSaturationLattice_eq {n : ℚ} (hn : n < 4)
       (fun x : pi fun i ↦ (t i).rootLattice (ht i) ↦ (x : ∀ i, Fin (t i).rank → ℚ)) ''
         (pi fun i ↦ (t i).rootLattice (ht i)).vectorsOfNorm n :=
   image_vectorsOfNorm_gluedLattice_eq t ht hv H hK3.isIsotropic hK3.2.1 hn
+
 /-- **Fibre-root rigidity (norm-$2$ shell)**: $\overline{R}_H$ and $R_t$ share the same norm-$2$
 roots in the ambient rational vector space. -/
 theorem image_vectorsOfNorm_two_k3TorsionSaturationLattice :
@@ -191,6 +208,7 @@ theorem image_vectorsOfNorm_two_k3TorsionSaturationLattice :
       (fun x : pi fun i ↦ (t i).rootLattice (ht i) ↦ (x : ∀ i, Fin (t i).rank → ℚ)) ''
         (pi fun i ↦ (t i).rootLattice (ht i)).vectorsOfNorm 2 :=
   image_vectorsOfNorm_k3TorsionSaturationLattice_eq t ht hv H hK3 (by norm_num)
+
 /-- **Fibre-root rigidity ($\mathbb{Z}$-span)**: the norm-$2$ roots of $\overline{R}_H$ span
 $R_t = \bigoplus_i Q(t_i)$. -/
 theorem span_vectorsOfNorm_two_k3TorsionSaturationLattice :
@@ -209,6 +227,7 @@ theorem glueMinimum_le_norm_of_mk_eq {t : DynkinType} (hv : t.Valid) (ht : t.IsS
     (ha : t.glueAlphabetIsometry hv ht a = Submodule.Quotient.mk v) :
     t.glueMinimum ht a ≤ (t.rootLattice ht).norm v :=
   (t.isLeast_glueMinimum hv ht a).2 ⟨v, ha.symm, (norm_apply _ _).symm⟩
+
 /-- **Disjoint section Shioda height upper bound**: for any dual representatives
 $v_i \in Q(t_i)^\vee$ in glue classes $a_i \in A_{Q(t_i)}$,
 $4 - \sum_i B_{Q(t_i)}(v_i, v_i) \le 4 - \sum_i \mu_{t_i}(a_i)$. -/
@@ -221,6 +240,7 @@ theorem four_sub_sum_norm_le_four_sub_sum_glueMinimum {ι : Type*} [Fintype ι]
   have h := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦
     glueMinimum_le_norm_of_mk_eq (hv i) (ht i) (v i) (a i) (ha i)
   linarith
+
 /-- **Disjoint section $\mu(a) = 4$ torsion criterion**: when $B_{Q(t_i)}(v_i, v_i) =
 \mu_{t_i}(a_i)$ for every $i$, $4 - \sum_i B_{Q(t_i)}(v_i, v_i) = 0 \iff
 \sum_i \mu_{t_i}(a_i) = 4$. -/
@@ -231,6 +251,7 @@ theorem four_sub_sum_norm_eq_zero_iff_of_norm_eq_glueMinimum {ι : Type*} [Finty
     4 - ∑ i, ((t i).rootLattice (ht i)).norm (v i) = 0 ↔
       ∑ i, (t i).glueMinimum (ht i) (a i) = 4 := by
   simp only [hmin]; constructor <;> intro h <;> linarith
+
 /-- Any glue word $a$ whose total coset minimum equals $4$ is nonzero. -/
 theorem ne_zero_of_sum_glueMinimum_eq_four {ι : Type*} [Fintype ι]
     (t : ι → DynkinType) (ht : ∀ i, (t i).IsSimplyLaced) {a : ∀ i, (t i).glueAlphabet (ht i)}
@@ -247,27 +268,34 @@ section TotalRootDeterminant
 \prod_{s \in \mathcal{F}} d(s) \in \mathbb{N}$ of a Kodaira fibre multiset. -/
 @[expose] def totalRootDeterminant (fibres : Multiset ReductionSymbol) : ℕ :=
   (fibres.map rootDeterminant).prod
+
 /-- Unfolding identity for `totalRootDeterminant`. -/
 theorem totalRootDeterminant_def (fibres : Multiset ReductionSymbol) :
     totalRootDeterminant fibres = (fibres.map rootDeterminant).prod := rfl
+
 /-- The total root determinant of the empty fibre multiset is $1$. -/
 @[simp, grind =] theorem totalRootDeterminant_zero : totalRootDeterminant 0 = 1 := rfl
+
 /-- Prepending a Kodaira symbol `s` multiplies `totalRootDeterminant` by `s.rootDeterminant`. -/
 @[simp, grind =] theorem totalRootDeterminant_cons (s : ReductionSymbol)
     (fibres : Multiset ReductionSymbol) :
     totalRootDeterminant (s ::ₘ fibres) = rootDeterminant s * totalRootDeterminant fibres := by
   simp [totalRootDeterminant]
+
 /-- The total root determinant of a singleton fibre multiset `{s}` is `rootDeterminant s`. -/
 @[simp, grind =] theorem totalRootDeterminant_singleton (s : ReductionSymbol) :
     totalRootDeterminant {s} = rootDeterminant s := by simp [totalRootDeterminant]
+
 /-- `totalRootDeterminant` is multiplicative under multiset addition. -/
 @[simp, grind =] theorem totalRootDeterminant_add (f₁ f₂ : Multiset ReductionSymbol) :
     totalRootDeterminant (f₁ + f₂) = totalRootDeterminant f₁ * totalRootDeterminant f₂ := by
   simp [totalRootDeterminant]
+
 /-- The total root determinant of `n` copies of `s` is `rootDeterminant s ^ n`. -/
 @[simp, grind =] theorem totalRootDeterminant_replicate (n : ℕ) (s : ReductionSymbol) :
     totalRootDeterminant (Multiset.replicate n s) = rootDeterminant s ^ n := by
   simp [totalRootDeterminant]
+
 /-- Every Kodaira fibre multiset satisfies $1 \le D_{\mathrm{fib}}(\mathcal{F})$. -/
 theorem one_le_totalRootDeterminant (fibres : Multiset ReductionSymbol) :
     1 ≤ totalRootDeterminant fibres := by
@@ -275,6 +303,7 @@ theorem one_le_totalRootDeterminant (fibres : Multiset ReductionSymbol) :
   | empty => simp
   | cons s fs ih =>
     exact totalRootDeterminant_cons s fs ▸ Nat.mul_le_mul (one_le_rootDeterminant s) ih
+
 /-- On any additive or smooth Kodaira symbol, `rootDeterminant` is at most $4$. -/
 theorem rootDeterminant_le_four_of_not_isMultiplicative {s : ReductionSymbol}
     (hs : ¬ IsMultiplicative s) : rootDeterminant s ≤ 4 := by
@@ -284,6 +313,7 @@ theorem rootDeterminant_le_four_of_not_isMultiplicative {s : ReductionSymbol}
     | zero => decide
     | succ m => exact absurd (by simp : IsMultiplicative (I (m + 1))) hs
   | _ => simp
+
 /-- **Prime-divisor dichotomy of `rootDeterminant`**: if $p \ge 5$ divides `rootDeterminant s`,
 then $s = \mathrm{I}_{n p}$ for some $n \ge 1$. -/
 theorem exists_eq_I_mul_of_prime_dvd_rootDeterminant {p : ℕ} {s : ReductionSymbol}
@@ -310,23 +340,29 @@ section CyclicGlueMin
 $n = 0$. -/
 @[expose] def cyclicGlueMin (n k : ℕ) : ℚ :=
   if n = 0 then 0 else ((k % n : ℕ) : ℚ) * ((n : ℚ) - ((k % n : ℕ) : ℚ)) / (n : ℚ)
+
 /-- Unfolding identity for `cyclicGlueMin`. -/
 theorem cyclicGlueMin_def (n k : ℕ) :
     cyclicGlueMin n k =
       if n = 0 then 0 else ((k % n : ℕ) : ℚ) * ((n : ℚ) - ((k % n : ℕ) : ℚ)) / (n : ℚ) := rfl
+
 /-- At the guarded index $n = 0$, `cyclicGlueMin 0 k` vanishes. -/
 @[simp, grind =] theorem cyclicGlueMin_zero_left (k : ℕ) : cyclicGlueMin 0 k = 0 := rfl
+
 /-- The zero coset has cyclic coset minimum $0$. -/
 @[simp, grind =] theorem cyclicGlueMin_zero_right (n : ℕ) : cyclicGlueMin n 0 = 0 := by
   simp [cyclicGlueMin]
+
 /-- For $1 \le n$, `cyclicGlueMin n k` equals $\overline{k}(n - \overline{k}) / n$. -/
 theorem cyclicGlueMin_of_pos {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
     cyclicGlueMin n k = ((k % n : ℕ) : ℚ) * ((n : ℚ) - ((k % n : ℕ) : ℚ)) / (n : ℚ) := by
   simp [cyclicGlueMin, show n ≠ 0 by omega]
+
 /-- `cyclicGlueMin n k` depends only on $k \bmod n$. -/
 @[simp, grind =] theorem cyclicGlueMin_mod (n k : ℕ) :
     cyclicGlueMin n (k % n) = cyclicGlueMin n k := by
   by_cases hn : n = 0 <;> simp [cyclicGlueMin, hn]
+
 /-- The cyclic coset minimum $\mu_{\mathrm{cyc}}(n, k)$ is nonnegative for all $n, k$. -/
 theorem cyclicGlueMin_nonneg (n k : ℕ) : 0 ≤ cyclicGlueMin n k := by
   by_cases hn : n = 0
@@ -334,6 +370,7 @@ theorem cyclicGlueMin_nonneg (n k : ℕ) : 0 ≤ cyclicGlueMin n k := by
   · rw [cyclicGlueMin_of_pos (by omega)]
     have hlt : ((k % n : ℕ) : ℚ) < (n : ℚ) := by exact_mod_cast Nat.mod_lt k (by omega)
     exact div_nonneg (mul_nonneg (Nat.cast_nonneg _) (by linarith)) (Nat.cast_nonneg _)
+
 /-- Scaling law $\mu_{\mathrm{cyc}}(k p, k b) = k \cdot \mu_{\mathrm{cyc}}(p, b)$ for
 $k \ge 1$ and $p \ge 1$. -/
 theorem cyclicGlueMin_mul_left {k p : ℕ} (hk : 1 ≤ k) (hp : 1 ≤ p) (b : ℕ) :
@@ -344,6 +381,7 @@ theorem cyclicGlueMin_mul_left {k p : ℕ} (hk : 1 ≤ k) (hp : 1 ≤ p) (b : �
   have hpQ : (p : ℚ) ≠ 0 := by positivity
   simp only [cyclicGlueMin, hkp, hp0, ↓reduceIte, Nat.mul_mod_mul_left, Nat.cast_mul]
   field_simp
+
 /-- Compatibility of `cyclicGlueMin (n + 1)` with `(TauCeti.DynkinType.A n).glueMinimum`. -/
 theorem cyclicGlueMin_succ_eq_glueMinimum_A (n k : ℕ) :
     cyclicGlueMin (n + 1) k =
@@ -369,6 +407,7 @@ additive symbols with $p \mid d(s)$ the minimal nonzero coset norm of `s` when $
     | .IStar _ => if b % p = 0 then 0 else 1
     | .IVStar => if b % p = 0 then 0 else 4 / 3
     | .IIIStar => if b % p = 0 then 0 else 3 / 2
+
 /-- Unfolding identity for `primeTorsionLocalWeight`. -/
 theorem primeTorsionLocalWeight_def (p : ℕ) (s : ReductionSymbol) (b : ℕ) :
     primeTorsionLocalWeight p s b =
@@ -381,10 +420,12 @@ theorem primeTorsionLocalWeight_def (p : ℕ) (s : ReductionSymbol) (b : ℕ) :
         | .IStar _ => if b % p = 0 then 0 else 1
         | .IVStar => if b % p = 0 then 0 else 4 / 3
         | .IIIStar => if b % p = 0 then 0 else 3 / 2 := rfl
+
 /-- Whenever $p \nmid d(s)$, the local prime-$p$ torsion weight vanishes. -/
 theorem primeTorsionLocalWeight_of_not_dvd {p : ℕ} {s : ReductionSymbol} (b : ℕ)
     (h : ¬ p ∣ rootDeterminant s) : primeTorsionLocalWeight p s b = 0 := by
   rw [primeTorsionLocalWeight_def, ite_eq_left_iff]; exact fun hn ↦ absurd h hn
+
 /-- At local residue label $b = 0$, `primeTorsionLocalWeight` vanishes. -/
 @[simp, grind =] theorem primeTorsionLocalWeight_zero_right (p : ℕ) (s : ReductionSymbol) :
     primeTorsionLocalWeight p s 0 = 0 := by
@@ -394,6 +435,7 @@ theorem primeTorsionLocalWeight_of_not_dvd {p : ℕ} {s : ReductionSymbol} (b : 
     | I n => cases n <;> simp
     | _ => simp
   · exact primeTorsionLocalWeight_of_not_dvd 0 hdvd
+
 /-- On `.I n` ($1 \le n$) with $p \mid n$, `primeTorsionLocalWeight` equals
 `cyclicGlueMin n ((n / p) * (b % p))`. -/
 theorem primeTorsionLocalWeight_I_of_dvd {p n : ℕ} (hn : 1 ≤ n) (hdvd : p ∣ n) (b : ℕ) :
@@ -402,6 +444,7 @@ theorem primeTorsionLocalWeight_I_of_dvd {p n : ℕ} (hn : 1 ≤ n) (hdvd : p �
   have hnot : ¬ ¬ p ∣ rootDeterminant (TauCeti.ReductionSymbol.I (m + 1)) := by
     rw [not_not, rootDeterminant_def]; simpa [show max 1 (m + 1) = m + 1 by omega] using hdvd
   rw [primeTorsionLocalWeight_def, ite_eq_right_iff.mpr fun h ↦ absurd h hnot]
+
 /-- Local prime-$p$ torsion weights are nonnegative for all $p$, `s`, and $b$. -/
 theorem primeTorsionLocalWeight_nonneg (p : ℕ) (s : ReductionSymbol) (b : ℕ) :
     0 ≤ primeTorsionLocalWeight p s b := by
@@ -415,6 +458,7 @@ theorem primeTorsionLocalWeight_nonneg (p : ℕ) (s : ReductionSymbol) (b : ℕ)
     | II | IIStar => rfl
     | _ => dsimp only; split_ifs <;> norm_num
   · rw [primeTorsionLocalWeight_of_not_dvd b hdvd]
+
 private lemma primeTorsionLocalWeight_mul_le {p : ℕ} (hp5 : 5 ≤ p)
     (s : ReductionSymbol) (b : ℕ) :
     ∃ k r : ℕ, k * p ≤ eulerNumber s ∧ r < p ∧
@@ -432,8 +476,10 @@ private lemma primeTorsionLocalWeight_mul_le {p : ℕ} (hp5 : 5 ≤ p)
     field_simp
   · refine ⟨0, 0, by simp, by omega, ?_⟩
     rw [primeTorsionLocalWeight_of_not_dvd b hdvd]; ring
+
 private lemma not_sum_two_rem_eq_44 :
     ¬ ∃ r₁ r₂ : Fin 11, r₁.val * (11 - r₁.val) + r₂.val * (11 - r₂.val) = 44 := by decide
+
 private lemma sum_fin_eulerNumber_eq (fibres : List ReductionSymbol) :
     ∑ i : Fin fibres.length, eulerNumber fibres[i] =
       totalEulerNumber (↑fibres : Multiset ReductionSymbol) := by
@@ -443,6 +489,7 @@ private lemma sum_fin_eulerNumber_eq (fibres : List ReductionSymbol) :
     rw [← Multiset.cons_coe, totalEulerNumber_cons]
     exact (Fin.sum_univ_succ fun i : Fin (fs.length + 1) ↦ eulerNumber (s :: fs)[i]).trans
       (congrArg (eulerNumber s + ·) ih)
+
 private lemma false_of_prime_dvd_rem_mul_sub {p r c : ℕ} (hp : p.Prime) (hr : r < p)
     (hc : 0 < c) (heq : p * c = r * (p - r)) : False := by
   have hp_pos : 0 < p * c := Nat.mul_pos hp.pos hc
@@ -451,6 +498,7 @@ private lemma false_of_prime_dvd_rem_mul_sub {p r c : ℕ} (hp : p.Prime) (hr : 
   · by_cases hr0 : r = 0
     · rw [hr0, zero_mul] at heq; exact hp_pos.ne' heq
     · have := Nat.eq_zero_of_dvd_of_lt hd2 (by omega); omega
+
 /-- **Shimada's Sharp Prime Torsion Theorem on Elliptic K3 Surfaces**: if $p$ is prime, `fibres` is
 a Kodaira fibre list with total Euler number $e(\mathcal{F}) \le 24$, and local order-dividing-$p$
 labels `b` have total coset-minimum weight $\mu = \sum_i \mu_{s_i}(p, b_i) \ge 4$ that is an even
@@ -569,6 +617,7 @@ theorem prime_mem_two_three_five_seven_of_k3_torsion {p : ℕ} (hp : p.Prime)
       have hM_eq2 : M = 2 := by omega
       subst hM_eq2
       exact not_sum_two_rem_eq_44 ⟨⟨r i₁, hrlt i₁⟩, ⟨r i₂, hrlt i₂⟩, hM_eq.symm⟩
+
 /-- **Exclusion of prime torsion $p \ge 11$ on elliptic K3 configurations**: no Kodaira fibre list
 with $e(\mathcal{F}) \le 24$ admits an order-$p$ local label assignment of even-integer total weight
 $\mu \ge 4$ for any prime $p \ge 11$. -/
@@ -587,72 +636,95 @@ section SemistableWitnesses
 /-- Semistable K3 fibre configuration $8\,\mathrm{I}_2 + 8\,\mathrm{I}_1$ realizing $2$-torsion. -/
 @[expose] def k3PrimeTorsion2Fibres : Multiset ReductionSymbol :=
   Multiset.replicate 8 (.I 2) + Multiset.replicate 8 (.I 1)
+
 /-- Unfolding identity for `k3PrimeTorsion2Fibres`. -/
 theorem k3PrimeTorsion2Fibres_def :
     k3PrimeTorsion2Fibres = Multiset.replicate 8 (.I 2) + Multiset.replicate 8 (.I 1) := rfl
+
 /-- The total Euler number of $8\,\mathrm{I}_2 + 8\,\mathrm{I}_1$ is $24$. -/
 @[simp, grind =] theorem totalEulerNumber_k3PrimeTorsion2Fibres :
     totalEulerNumber k3PrimeTorsion2Fibres = 24 := by simp [k3PrimeTorsion2Fibres]
+
 /-- The total root-lattice rank of $8\,\mathrm{I}_2 + 8\,\mathrm{I}_1$ is $8$. -/
 @[simp, grind =] theorem totalRootLatticeRank_k3PrimeTorsion2Fibres :
     totalRootLatticeRank k3PrimeTorsion2Fibres = 8 := by simp [k3PrimeTorsion2Fibres]
+
 /-- The total root determinant of $8\,\mathrm{I}_2 + 8\,\mathrm{I}_1$ is $256 = 2^8$. -/
 @[simp, grind =] theorem totalRootDeterminant_k3PrimeTorsion2Fibres :
     totalRootDeterminant k3PrimeTorsion2Fibres = 256 := by simp [k3PrimeTorsion2Fibres]
+
 /-- $8\,\mathrm{I}_2 + 8\,\mathrm{I}_1$ is an elliptic K3 configuration ($e = 24, r = 8$). -/
 theorem isK3SurfaceConfig_k3PrimeTorsion2Fibres : IsK3SurfaceConfig k3PrimeTorsion2Fibres := by
   simp
+
 /-- Semistable K3 fibre configuration $6\,\mathrm{I}_3 + 6\,\mathrm{I}_1$ realizing $3$-torsion. -/
 @[expose] def k3PrimeTorsion3Fibres : Multiset ReductionSymbol :=
   Multiset.replicate 6 (.I 3) + Multiset.replicate 6 (.I 1)
+
 /-- Unfolding identity for `k3PrimeTorsion3Fibres`. -/
 theorem k3PrimeTorsion3Fibres_def :
     k3PrimeTorsion3Fibres = Multiset.replicate 6 (.I 3) + Multiset.replicate 6 (.I 1) := rfl
+
 /-- The total Euler number of $6\,\mathrm{I}_3 + 6\,\mathrm{I}_1$ is $24$. -/
 @[simp, grind =] theorem totalEulerNumber_k3PrimeTorsion3Fibres :
     totalEulerNumber k3PrimeTorsion3Fibres = 24 := by simp [k3PrimeTorsion3Fibres]
+
 /-- The total root-lattice rank of $6\,\mathrm{I}_3 + 6\,\mathrm{I}_1$ is $12$. -/
 @[simp, grind =] theorem totalRootLatticeRank_k3PrimeTorsion3Fibres :
     totalRootLatticeRank k3PrimeTorsion3Fibres = 12 := by simp [k3PrimeTorsion3Fibres]
+
 /-- The total root determinant of $6\,\mathrm{I}_3 + 6\,\mathrm{I}_1$ is $729 = 3^6$. -/
 @[simp, grind =] theorem totalRootDeterminant_k3PrimeTorsion3Fibres :
     totalRootDeterminant k3PrimeTorsion3Fibres = 729 := by simp [k3PrimeTorsion3Fibres]
+
 /-- $6\,\mathrm{I}_3 + 6\,\mathrm{I}_1$ is an elliptic K3 configuration ($e = 24, r = 12$). -/
 theorem isK3SurfaceConfig_k3PrimeTorsion3Fibres : IsK3SurfaceConfig k3PrimeTorsion3Fibres := by
   simp
+
 /-- Semistable K3 fibre configuration $4\,\mathrm{I}_5 + 4\,\mathrm{I}_1$ realizing $5$-torsion. -/
 @[expose] def k3PrimeTorsion5Fibres : Multiset ReductionSymbol :=
   Multiset.replicate 4 (.I 5) + Multiset.replicate 4 (.I 1)
+
 /-- Unfolding identity for `k3PrimeTorsion5Fibres`. -/
 theorem k3PrimeTorsion5Fibres_def :
     k3PrimeTorsion5Fibres = Multiset.replicate 4 (.I 5) + Multiset.replicate 4 (.I 1) := rfl
+
 /-- The total Euler number of $4\,\mathrm{I}_5 + 4\,\mathrm{I}_1$ is $24$. -/
 @[simp, grind =] theorem totalEulerNumber_k3PrimeTorsion5Fibres :
     totalEulerNumber k3PrimeTorsion5Fibres = 24 := by simp [k3PrimeTorsion5Fibres]
+
 /-- The total root-lattice rank of $4\,\mathrm{I}_5 + 4\,\mathrm{I}_1$ is $16$. -/
 @[simp, grind =] theorem totalRootLatticeRank_k3PrimeTorsion5Fibres :
     totalRootLatticeRank k3PrimeTorsion5Fibres = 16 := by simp [k3PrimeTorsion5Fibres]
+
 /-- The total root determinant of $4\,\mathrm{I}_5 + 4\,\mathrm{I}_1$ is $625 = 5^4$. -/
 @[simp, grind =] theorem totalRootDeterminant_k3PrimeTorsion5Fibres :
     totalRootDeterminant k3PrimeTorsion5Fibres = 625 := by simp [k3PrimeTorsion5Fibres]
+
 /-- $4\,\mathrm{I}_5 + 4\,\mathrm{I}_1$ is an elliptic K3 configuration ($e = 24, r = 16$). -/
 theorem isK3SurfaceConfig_k3PrimeTorsion5Fibres : IsK3SurfaceConfig k3PrimeTorsion5Fibres := by
   simp
+
 /-- Semistable K3 fibre configuration $3\,\mathrm{I}_7 + 3\,\mathrm{I}_1$ realizing $7$-torsion. -/
 @[expose] def k3PrimeTorsion7Fibres : Multiset ReductionSymbol :=
   Multiset.replicate 3 (.I 7) + Multiset.replicate 3 (.I 1)
+
 /-- Unfolding identity for `k3PrimeTorsion7Fibres`. -/
 theorem k3PrimeTorsion7Fibres_def :
     k3PrimeTorsion7Fibres = Multiset.replicate 3 (.I 7) + Multiset.replicate 3 (.I 1) := rfl
+
 /-- The total Euler number of $3\,\mathrm{I}_7 + 3\,\mathrm{I}_1$ is $24$. -/
 @[simp, grind =] theorem totalEulerNumber_k3PrimeTorsion7Fibres :
     totalEulerNumber k3PrimeTorsion7Fibres = 24 := by simp [k3PrimeTorsion7Fibres]
+
 /-- The total root-lattice rank of $3\,\mathrm{I}_7 + 3\,\mathrm{I}_1$ is $18$. -/
 @[simp, grind =] theorem totalRootLatticeRank_k3PrimeTorsion7Fibres :
     totalRootLatticeRank k3PrimeTorsion7Fibres = 18 := by simp [k3PrimeTorsion7Fibres]
+
 /-- The total root determinant of $3\,\mathrm{I}_7 + 3\,\mathrm{I}_1$ is $343 = 7^3$. -/
 @[simp, grind =] theorem totalRootDeterminant_k3PrimeTorsion7Fibres :
     totalRootDeterminant k3PrimeTorsion7Fibres = 343 := by simp [k3PrimeTorsion7Fibres]
+
 /-- $3\,\mathrm{I}_7 + 3\,\mathrm{I}_1$ is an elliptic K3 configuration ($e = 24, r = 18$). -/
 theorem isK3SurfaceConfig_k3PrimeTorsion7Fibres : IsK3SurfaceConfig k3PrimeTorsion7Fibres := by
   simp
@@ -684,12 +756,14 @@ private lemma glueLabelEquiv_A_zsmul (n : ℕ) (ht : (A n).IsSimplyLaced)
       _ = (m : ZMod (n + 1)) := Int.cast_natCast m
   exact (congrArg (z • ·) (glueLabelEquiv_A n ht a)).trans
     (hzmod.trans (glueLabelEquiv_A n ht ⟨m, hm_lt⟩).symm)
+
 private lemma glueMinimum_A_zsmul_glueLabelEquiv (n : ℕ) (ht : (A n).IsSimplyLaced)
     (a : Fin (n + 1)) (z : ℤ) :
     (A n).glueMinimum ht (z • (A n).glueLabelEquiv ht a) =
       (((z * (a.val : ℤ)) % ((n + 1 : ℕ) : ℤ)).toNat : ℚ) *
         (n + 1 - (((z * (a.val : ℤ)) % ((n + 1 : ℕ) : ℤ)).toNat : ℚ)) / (n + 1) := by
   rw [glueLabelEquiv_A_zsmul, glueMinimum_glueLabelEquiv, glueLabelMinimum_A]
+
 private lemma zsmul_glueLabelEquiv_A_eq_zero_iff (n : ℕ) (ht : (A n).IsSimplyLaced)
     (a : Fin (n + 1)) (z : ℤ) :
     z • (A n).glueLabelEquiv ht a = 0 ↔ (z * (a.val : ℤ)) % ((n + 1 : ℕ) : ℤ) = 0 := by
@@ -697,6 +771,7 @@ private lemma zsmul_glueLabelEquiv_A_eq_zero_iff (n : ℕ) (ht : (A n).IsSimplyL
   dsimp only
   have hnn : 0 ≤ (z * (a.val : ℤ)) % ((n + 1 : ℕ) : ℤ) := Int.emod_nonneg _ (by positivity)
   exact ⟨fun h ↦ by omega, fun h ↦ by rw [h]; rfl⟩
+
 private lemma isK3TorsionGlueCode_zmultiples_typeA {ι : Type*} [Fintype ι] {n : ℕ}
     (hn : 1 ≤ n) (hrank : Fintype.card ι * n ≤ 18) (c : ι → Fin (n + 1))
     (hsum : ∀ z : ℤ,
@@ -723,19 +798,24 @@ private lemma isK3TorsionGlueCode_zmultiples_typeA {ι : Type*} [Fintype ι] {n 
       refine (zsmul_glueLabelEquiv_A_eq_zero_iff n (isSimplyLaced_A n) (c i) z).mpr ?_
       rw [Int.mul_emod, h0, zero_mul, Int.zero_emod]
     rw [hsum z, ite_eq_right_iff.mpr fun h ↦ absurd h hz]
+
 /-- Order-$2$ glue word $(1^8) \in (\mathbb{Z}/2)^8$ on $A_1^{\oplus 8}$. -/
 @[expose] noncomputable def k3Prime2Word :
     FiniteQuadraticModule.pi fun _ : Fin 8 ↦ (A 1).glueAlphabet (isSimplyLaced_A 1) :=
   fun _ ↦ (A 1).glueLabelEquiv (isSimplyLaced_A 1) 1
+
 /-- Unfolding identity for `k3Prime2Word`. -/
 theorem k3Prime2Word_def :
     k3Prime2Word = fun _ : Fin 8 ↦ (A 1).glueLabelEquiv (isSimplyLaced_A 1) 1 := rfl
+
 /-- Cyclic subgroup $\langle (1^8) \rangle \subseteq A_{A_1}^{\oplus 8}$ realizing $2$-torsion. -/
 @[expose] noncomputable def k3Prime2GlueCode :
     AddSubgroup (FiniteQuadraticModule.pi fun _ : Fin 8 ↦
       (A 1).glueAlphabet (isSimplyLaced_A 1)) := AddSubgroup.zmultiples k3Prime2Word
+
 /-- Unfolding identity for `k3Prime2GlueCode`. -/
 theorem k3Prime2GlueCode_def : k3Prime2GlueCode = AddSubgroup.zmultiples k3Prime2Word := rfl
+
 private lemma sum_glueMinimum_zsmul_k3Prime2Word (z : ℤ) :
     ∑ i : Fin 8, (A 1).glueMinimum (isSimplyLaced_A 1) ((z • k3Prime2Word) i) =
       if z % ((1 + 1 : ℕ) : ℤ) = 0 then 0 else 4 := by
@@ -749,28 +829,35 @@ private lemma sum_glueMinimum_zsmul_k3Prime2Word (z : ℤ) :
   have hr_nn : 0 ≤ r := Int.emod_nonneg z (by norm_num)
   have hr_lt : r < 2 := Int.emod_lt_of_pos z (by norm_num)
   rw [show z % ((1 + 1 : ℕ) : ℤ) = r from rfl]; interval_cases r <;> norm_num
+
 /-- The total coset minimum of `k3Prime2Word` on $A_1^{\oplus 8}$ is $4$. -/
 @[simp, grind =] theorem sum_glueMinimum_k3Prime2Word :
     ∑ i : Fin 8, (A 1).glueMinimum (isSimplyLaced_A 1) (k3Prime2Word i) = 4 := by
   simpa using sum_glueMinimum_zsmul_k3Prime2Word 1
+
 /-- `k3Prime2GlueCode` on $A_1^{\oplus 8}$ is a K3 torsion glue code ($\mathrm{rank} = 8$). -/
 theorem isK3TorsionGlueCode_k3Prime2GlueCode :
     IsK3TorsionGlueCode (fun _ : Fin 8 ↦ A 1) (fun _ ↦ isSimplyLaced_A 1) k3Prime2GlueCode :=
   isK3TorsionGlueCode_zmultiples_typeA le_rfl (by decide) (fun _ ↦ 1)
     sum_glueMinimum_zsmul_k3Prime2Word
+
 /-- Order-$3$ glue word $(1^6) \in (\mathbb{Z}/3)^6$ on $A_2^{\oplus 6}$. -/
 @[expose] noncomputable def k3Prime3Word :
     FiniteQuadraticModule.pi fun _ : Fin 6 ↦ (A 2).glueAlphabet (isSimplyLaced_A 2) :=
   fun _ ↦ (A 2).glueLabelEquiv (isSimplyLaced_A 2) 1
+
 /-- Unfolding identity for `k3Prime3Word`. -/
 theorem k3Prime3Word_def :
     k3Prime3Word = fun _ : Fin 6 ↦ (A 2).glueLabelEquiv (isSimplyLaced_A 2) 1 := rfl
+
 /-- Cyclic subgroup $\langle (1^6) \rangle \subseteq A_{A_2}^{\oplus 6}$ realizing $3$-torsion. -/
 @[expose] noncomputable def k3Prime3GlueCode :
     AddSubgroup (FiniteQuadraticModule.pi fun _ : Fin 6 ↦
       (A 2).glueAlphabet (isSimplyLaced_A 2)) := AddSubgroup.zmultiples k3Prime3Word
+
 /-- Unfolding identity for `k3Prime3GlueCode`. -/
 theorem k3Prime3GlueCode_def : k3Prime3GlueCode = AddSubgroup.zmultiples k3Prime3Word := rfl
+
 private lemma sum_glueMinimum_zsmul_k3Prime3Word (z : ℤ) :
     ∑ i : Fin 6, (A 2).glueMinimum (isSimplyLaced_A 2) ((z • k3Prime3Word) i) =
       if z % ((2 + 1 : ℕ) : ℤ) = 0 then 0 else 4 := by
@@ -784,30 +871,37 @@ private lemma sum_glueMinimum_zsmul_k3Prime3Word (z : ℤ) :
   have hr_nn : 0 ≤ r := Int.emod_nonneg z (by norm_num)
   have hr_lt : r < 3 := Int.emod_lt_of_pos z (by norm_num)
   rw [show z % ((2 + 1 : ℕ) : ℤ) = r from rfl]; interval_cases r <;> norm_num
+
 /-- The total coset minimum of `k3Prime3Word` on $A_2^{\oplus 6}$ is $4$. -/
 @[simp, grind =] theorem sum_glueMinimum_k3Prime3Word :
     ∑ i : Fin 6, (A 2).glueMinimum (isSimplyLaced_A 2) (k3Prime3Word i) = 4 := by
   simpa using sum_glueMinimum_zsmul_k3Prime3Word 1
+
 /-- `k3Prime3GlueCode` on $A_2^{\oplus 6}$ is a K3 torsion glue code ($\mathrm{rank} = 12$). -/
 theorem isK3TorsionGlueCode_k3Prime3GlueCode :
     IsK3TorsionGlueCode (fun _ : Fin 6 ↦ A 2) (fun _ ↦ isSimplyLaced_A 2) k3Prime3GlueCode :=
   isK3TorsionGlueCode_zmultiples_typeA (by omega) (by decide) (fun _ ↦ 1)
     sum_glueMinimum_zsmul_k3Prime3Word
+
 /-- Order-$5$ glue word $(1, 1, 2, 2) \in (\mathbb{Z}/5)^4$ on $A_4^{\oplus 4}$. -/
 @[expose] noncomputable def k3Prime5Word :
     FiniteQuadraticModule.pi fun _ : Fin 4 ↦ (A 4).glueAlphabet (isSimplyLaced_A 4) :=
   fun i ↦ (A 4).glueLabelEquiv (isSimplyLaced_A 4) (![1, 1, 2, 2] i)
+
 /-- Unfolding identity for `k3Prime5Word`. -/
 theorem k3Prime5Word_def :
     k3Prime5Word = fun i : Fin 4 ↦ (A 4).glueLabelEquiv (isSimplyLaced_A 4) (![1, 1, 2, 2] i) :=
   rfl
+
 /-- Cyclic subgroup $\langle (1, 1, 2, 2) \rangle \subseteq A_{A_4}^{\oplus 4}$ realizing
 $5$-torsion. -/
 @[expose] noncomputable def k3Prime5GlueCode :
     AddSubgroup (FiniteQuadraticModule.pi fun _ : Fin 4 ↦
       (A 4).glueAlphabet (isSimplyLaced_A 4)) := AddSubgroup.zmultiples k3Prime5Word
+
 /-- Unfolding identity for `k3Prime5GlueCode`. -/
 theorem k3Prime5GlueCode_def : k3Prime5GlueCode = AddSubgroup.zmultiples k3Prime5Word := rfl
+
 private lemma sum_glueMinimum_zsmul_k3Prime5Word (z : ℤ) :
     ∑ i : Fin 4, (A 4).glueMinimum (isSimplyLaced_A 4) ((z • k3Prime5Word) i) =
       if z % ((4 + 1 : ℕ) : ℤ) = 0 then 0 else 4 := by
@@ -826,29 +920,36 @@ private lemma sum_glueMinimum_zsmul_k3Prime5Word (z : ℤ) :
     show (z * ((2 : ℕ) : ℤ)) % ((4 + 1 : ℕ) : ℤ) = (r * 2) % 5 from Int.mul_emod z 2 5,
     show z % ((4 + 1 : ℕ) : ℤ) = r from rfl]
   interval_cases r <;> norm_num
+
 /-- The total coset minimum of `k3Prime5Word` on $A_4^{\oplus 4}$ is $4$. -/
 @[simp, grind =] theorem sum_glueMinimum_k3Prime5Word :
     ∑ i : Fin 4, (A 4).glueMinimum (isSimplyLaced_A 4) (k3Prime5Word i) = 4 := by
   simpa using sum_glueMinimum_zsmul_k3Prime5Word 1
+
 /-- `k3Prime5GlueCode` on $A_4^{\oplus 4}$ is a K3 torsion glue code ($\mathrm{rank} = 16$). -/
 theorem isK3TorsionGlueCode_k3Prime5GlueCode :
     IsK3TorsionGlueCode (fun _ : Fin 4 ↦ A 4) (fun _ ↦ isSimplyLaced_A 4) k3Prime5GlueCode :=
   isK3TorsionGlueCode_zmultiples_typeA (by omega) (by decide) ![1, 1, 2, 2]
     sum_glueMinimum_zsmul_k3Prime5Word
+
 /-- Order-$7$ glue word $(1, 2, 3) \in (\mathbb{Z}/7)^3$ on $A_6^{\oplus 3}$. -/
 @[expose] noncomputable def k3Prime7Word :
     FiniteQuadraticModule.pi fun _ : Fin 3 ↦ (A 6).glueAlphabet (isSimplyLaced_A 6) :=
   fun i ↦ (A 6).glueLabelEquiv (isSimplyLaced_A 6) (![1, 2, 3] i)
+
 /-- Unfolding identity for `k3Prime7Word`. -/
 theorem k3Prime7Word_def :
     k3Prime7Word = fun i : Fin 3 ↦ (A 6).glueLabelEquiv (isSimplyLaced_A 6) (![1, 2, 3] i) := rfl
+
 /-- Cyclic subgroup $\langle (1, 2, 3) \rangle \subseteq A_{A_6}^{\oplus 3}$ realizing $7$-torsion
 (extremal rank $18$). -/
 @[expose] noncomputable def k3Prime7GlueCode :
     AddSubgroup (FiniteQuadraticModule.pi fun _ : Fin 3 ↦
       (A 6).glueAlphabet (isSimplyLaced_A 6)) := AddSubgroup.zmultiples k3Prime7Word
+
 /-- Unfolding identity for `k3Prime7GlueCode`. -/
 theorem k3Prime7GlueCode_def : k3Prime7GlueCode = AddSubgroup.zmultiples k3Prime7Word := rfl
+
 private lemma sum_glueMinimum_zsmul_k3Prime7Word (z : ℤ) :
     ∑ i : Fin 3, (A 6).glueMinimum (isSimplyLaced_A 6) ((z • k3Prime7Word) i) =
       if z % ((6 + 1 : ℕ) : ℤ) = 0 then 0 else 4 := by
@@ -867,15 +968,18 @@ private lemma sum_glueMinimum_zsmul_k3Prime7Word (z : ℤ) :
     show (z * ((3 : ℕ) : ℤ)) % ((6 + 1 : ℕ) : ℤ) = (r * 3) % 7 from Int.mul_emod z 3 7,
     show z % ((6 + 1 : ℕ) : ℤ) = r from rfl]
   interval_cases r <;> norm_num
+
 /-- The total coset minimum of `k3Prime7Word` on $A_6^{\oplus 3}$ is $4$. -/
 @[simp, grind =] theorem sum_glueMinimum_k3Prime7Word :
     ∑ i : Fin 3, (A 6).glueMinimum (isSimplyLaced_A 6) (k3Prime7Word i) = 4 := by
   simpa using sum_glueMinimum_zsmul_k3Prime7Word 1
+
 /-- `k3Prime7GlueCode` on $A_6^{\oplus 3}$ is a K3 torsion glue code ($\mathrm{rank} = 18$). -/
 theorem isK3TorsionGlueCode_k3Prime7GlueCode :
     IsK3TorsionGlueCode (fun _ : Fin 3 ↦ A 6) (fun _ ↦ isSimplyLaced_A 6) k3Prime7GlueCode :=
   isK3TorsionGlueCode_zmultiples_typeA (by omega) (by decide) ![1, 2, 3]
     sum_glueMinimum_zsmul_k3Prime7Word
+
 /-- **Nontrivial positive witness for `IsK3TorsionGlueCode`**: on the `[Nontrivial]` glue-word
 module of $A_1^{\oplus 8}$, `k3Prime2GlueCode` is a nonzero subgroup satisfying
 `IsK3TorsionGlueCode`. -/
@@ -887,6 +991,7 @@ theorem exists_nontrivial_isK3TorsionGlueCode :
   exact ne_zero_of_sum_glueMinimum_eq_four (fun _ : Fin 8 ↦ A 1) (fun _ ↦ isSimplyLaced_A 1)
     sum_glueMinimum_k3Prime2Word
     (AddSubgroup.mem_bot.mp (hbot ▸ AddSubgroup.mem_zmultiples k3Prime2Word))
+
 /-- **Nontrivial negative witness for `IsK3TorsionGlueCode`**: on the `[Nontrivial]` glue-word
 module of $A_1^{\oplus 8}$, the full subgroup `⊤` fails `IsK3TorsionGlueCode`. -/
 theorem exists_not_isK3TorsionGlueCode :

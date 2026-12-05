@@ -75,6 +75,7 @@ variable {𝕜 V : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [InnerProductSpac
 
 /-- The projective overlap modulus `κ(p, q) = ‖⟪p.unitRep, q.unitRep⟫_𝕜‖ ∈ [0, 1]`. -/
 noncomputable def overlap (p q : ℙ 𝕜 V) : ℝ := ‖⟪p.unitRep, q.unitRep⟫_𝕜‖
+
 /-- Unfolding equation for `Projectivization.overlap`. -/
 theorem overlap_def (p q : ℙ 𝕜 V) : overlap p q = ‖⟪p.unitRep, q.unitRep⟫_𝕜‖ := by rfl
 
@@ -97,12 +98,15 @@ theorem overlap_mk {v w : V} (hv : v ≠ 0) (hw : w ≠ 0) :
 /-- The projective overlap modulus is symmetric. -/
 theorem overlap_comm (p q : ℙ 𝕜 V) : overlap p q = overlap q p := by
   rw [overlap_def, overlap_def, norm_inner_symm]
+
 /-- The projective overlap modulus is nonnegative. -/
 theorem overlap_nonneg (p q : ℙ 𝕜 V) : 0 ≤ overlap p q := norm_nonneg _
+
 /-- The projective overlap modulus is bounded above by `1`. -/
 theorem overlap_le_one (p q : ℙ 𝕜 V) : overlap p q ≤ 1 := by
   calc overlap p q ≤ ‖p.unitRep‖ * ‖q.unitRep‖ := norm_inner_le_norm _ _
     _ = 1 := by rw [norm_unitRep, norm_unitRep, mul_one]
+
 /-- The overlap of any projective point with itself is `1`. -/
 @[simp, grind =] theorem overlap_self (p : ℙ 𝕜 V) : overlap p p = 1 := by
   rw [overlap_def, inner_self_eq_norm_sq_to_K, norm_unitRep]; simp
@@ -126,11 +130,14 @@ theorem overlap_eq_zero_iff_inner_rep_eq_zero {p q : ℙ 𝕜 V} :
 
 /-- Two projective points `p, q : ℙ 𝕜 V` are orthogonal if `⟪p.rep, q.rep⟫_𝕜 = 0`. -/
 def IsOrthogonal (p q : ℙ 𝕜 V) : Prop := ⟪p.rep, q.rep⟫_𝕜 = 0
+
 /-- Unfolding equation for `Projectivization.IsOrthogonal`. -/
 theorem isOrthogonal_def (p q : ℙ 𝕜 V) : IsOrthogonal p q = (⟪p.rep, q.rep⟫_𝕜 = 0) := by rfl
+
 /-- Two projective points are orthogonal if and only if their overlap modulus vanishes. -/
 theorem isOrthogonal_iff_overlap_eq_zero {p q : ℙ 𝕜 V} : IsOrthogonal p q ↔ overlap p q = 0 :=
   overlap_eq_zero_iff_inner_rep_eq_zero.symm
+
 /-- The overlap modulus of `p` and `q` vanishes if and only if `p` and `q` are orthogonal. -/
 @[simp, grind =] theorem overlap_eq_zero_iff {p q : ℙ 𝕜 V} : overlap p q = 0 ↔ IsOrthogonal p q :=
   overlap_eq_zero_iff_inner_rep_eq_zero
@@ -144,21 +151,26 @@ theorem isOrthogonal_iff_overlap_eq_zero {p q : ℙ 𝕜 V} : IsOrthogonal p q �
 /-- Projective orthogonality is symmetric. -/
 @[symm] theorem IsOrthogonal.symm {p q : ℙ 𝕜 V} (h : IsOrthogonal p q) : IsOrthogonal q p := by
   rwa [← overlap_eq_zero_iff, overlap_comm, overlap_eq_zero_iff]
+
 /-- Commutativity of `Projectivization.IsOrthogonal`. -/
 theorem isOrthogonal_comm {p q : ℙ 𝕜 V} : IsOrthogonal p q ↔ IsOrthogonal q p :=
   ⟨IsOrthogonal.symm, IsOrthogonal.symm⟩
+
 /-- No projective point is orthogonal to itself. -/
 @[simp] theorem not_isOrthogonal_self (p : ℙ 𝕜 V) : ¬ IsOrthogonal p p := by
   rw [isOrthogonal_def, inner_self_eq_zero]; exact p.rep_ne_zero
 
 /-- The Fubini–Study quantum angle `∡(p, q) = arccos(overlap p q) ∈ [0, π / 2]`. -/
 noncomputable def quantumAngle (p q : ℙ 𝕜 V) : ℝ := Real.arccos (overlap p q)
+
 /-- Unfolding equation for `Projectivization.quantumAngle`. -/
 theorem quantumAngle_def (p q : ℙ 𝕜 V) : quantumAngle p q = Real.arccos (overlap p q) := by rfl
+
 /-- Formula for `Projectivization.quantumAngle` on arbitrary nonzero representatives. -/
 theorem quantumAngle_mk {v w : V} (hv : v ≠ 0) (hw : w ≠ 0) :
     quantumAngle (mk 𝕜 v hv) (mk 𝕜 w hw) = Real.arccos (‖⟪v, w⟫_𝕜‖ / (‖v‖ * ‖w‖)) := by
   rw [quantumAngle_def, overlap_mk]
+
 /-- Formula for `Projectivization.quantumAngle` on unit-norm representatives. -/
 @[simp, grind =] theorem quantumAngle_mk_of_norm_eq_one {v w : V} (hv : v ≠ 0) (hw : w ≠ 0)
     (hv1 : ‖v‖ = 1) (hw1 : ‖w‖ = 1) :
@@ -168,18 +180,23 @@ theorem quantumAngle_mk {v w : V} (hv : v ≠ 0) (hw : w ≠ 0) :
 /-- The quantum angle is symmetric. -/
 theorem quantumAngle_comm (p q : ℙ 𝕜 V) : quantumAngle p q = quantumAngle q p := by
   rw [quantumAngle_def, quantumAngle_def, overlap_comm]
+
 /-- The quantum angle is nonnegative. -/
 theorem quantumAngle_nonneg (p q : ℙ 𝕜 V) : 0 ≤ quantumAngle p q := Real.arccos_nonneg _
+
 /-- The quantum angle is at most `π / 2`. -/
 theorem quantumAngle_le_pi_div_two (p q : ℙ 𝕜 V) : quantumAngle p q ≤ Real.pi / 2 :=
   Real.arccos_le_pi_div_two.mpr (overlap_nonneg p q)
+
 /-- The quantum angle of a projective point with itself is `0`. -/
 @[simp, grind =] theorem quantumAngle_self (p : ℙ 𝕜 V) : quantumAngle p p = 0 := by
   rw [quantumAngle_def, overlap_self, Real.arccos_one]
+
 /-- The quantum angle between `p` and `q` vanishes if and only if `p = q`. -/
 @[simp, grind =] theorem quantumAngle_eq_zero_iff {p q : ℙ 𝕜 V} : quantumAngle p q = 0 ↔ p = q := by
   rw [quantumAngle_def, Real.arccos_eq_zero, (overlap_le_one p q).ge_iff_eq', eq_comm,
     overlap_eq_one_iff]
+
 /-- The quantum angle between `p` and `q` equals `π / 2` iff `p` and `q` are orthogonal. -/
 @[simp, grind =] theorem quantumAngle_eq_pi_div_two_iff {p q : ℙ 𝕜 V} :
     quantumAngle p q = Real.pi / 2 ↔ IsOrthogonal p q := by
@@ -198,6 +215,7 @@ theorem quantumAngle_eq_iff_overlap_eq {p q : ℙ 𝕜 V} {α : ℝ}
 @[simp, grind =] theorem cos_quantumAngle (p q : ℙ 𝕜 V) :
     Real.cos (quantumAngle p q) = overlap p q :=
   Real.cos_arccos (by linarith [overlap_nonneg p q]) (overlap_le_one p q)
+
 /-- Sine of the quantum angle equals `√(1 - overlap p q ^ 2)`. -/
 theorem sin_quantumAngle (p q : ℙ 𝕜 V) : Real.sin (quantumAngle p q) = √(1 - overlap p q ^ 2) :=
   Real.sin_arccos (overlap p q)
@@ -423,6 +441,7 @@ variable {𝕜 V W U : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [InnerProduct
 @[simp, grind =] theorem quantumAngle_map_linearIsometry (f : V →ₗᵢ[𝕜] W) (p q : ℙ 𝕜 V) :
     quantumAngle (map f.toLinearMap f.injective p) (map f.toLinearMap f.injective q) =
       quantumAngle p q := by rw [quantumAngle_def, quantumAngle_def, overlap_map_linearIsometry]
+
 /-- Any `𝕜`-linear isometry `f : V →ₗᵢ[𝕜] W` preserves `Projectivization.IsOrthogonal`. -/
 @[simp, grind =] theorem isOrthogonal_map_linearIsometry_iff (f : V →ₗᵢ[𝕜] W) {p q : ℙ 𝕜 V} :
     IsOrthogonal (map f.toLinearMap f.injective p) (map f.toLinearMap f.injective q) ↔
@@ -433,10 +452,12 @@ variable {𝕜 V W U : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [InnerProduct
 @[simp, grind =] theorem overlap_map_linearIsometryEquiv (e : V ≃ₗᵢ[𝕜] W) (p q : ℙ 𝕜 V) :
     overlap (map e.toLinearMap e.injective p) (map e.toLinearMap e.injective q) = overlap p q :=
   overlap_map_linearIsometry e.toLinearIsometry p q
+
 /-- Any `𝕜`-linear isometric equivalence `e : V ≃ₗᵢ[𝕜] W` preserves `quantumAngle`. -/
 @[simp, grind =] theorem quantumAngle_map_linearIsometryEquiv (e : V ≃ₗᵢ[𝕜] W) (p q : ℙ 𝕜 V) :
     quantumAngle (map e.toLinearMap e.injective p) (map e.toLinearMap e.injective q) =
       quantumAngle p q := quantumAngle_map_linearIsometry e.toLinearIsometry p q
+
 /-- Any `𝕜`-linear isometric equivalence `e : V ≃ₗᵢ[𝕜] W` preserves `IsOrthogonal`. -/
 @[simp, grind =] theorem isOrthogonal_map_linearIsometryEquiv_iff (e : V ≃ₗᵢ[𝕜] W) {p q : ℙ 𝕜 V} :
     IsOrthogonal (map e.toLinearMap e.injective p) (map e.toLinearMap e.injective q) ↔
@@ -452,16 +473,20 @@ def mapLinearIsometryEquiv (e : V ≃ₗᵢ[𝕜] W) : ℙ 𝕜 V ≃ ℙ 𝕜 W
 /-- Unfolding equation for `Projectivization.mapLinearIsometryEquiv`. -/
 theorem mapLinearIsometryEquiv_def (e : V ≃ₗᵢ[𝕜] W) :
     ⇑(mapLinearIsometryEquiv e) = map e.toLinearMap e.injective := by rfl
+
 /-- Evaluation of `Projectivization.mapLinearIsometryEquiv`. -/
 @[simp, grind =] theorem mapLinearIsometryEquiv_apply (e : V ≃ₗᵢ[𝕜] W) (p : ℙ 𝕜 V) :
     mapLinearIsometryEquiv e p = map e.toLinearMap e.injective p := by rfl
+
 /-- Inverse of `Projectivization.mapLinearIsometryEquiv`. -/
 @[simp, grind =] theorem mapLinearIsometryEquiv_symm (e : V ≃ₗᵢ[𝕜] W) :
     (mapLinearIsometryEquiv e).symm = mapLinearIsometryEquiv e.symm := by rfl
+
 /-- Identity law for `Projectivization.mapLinearIsometryEquiv`. -/
 @[simp] theorem mapLinearIsometryEquiv_refl :
     mapLinearIsometryEquiv (LinearIsometryEquiv.refl 𝕜 V) = Equiv.refl (ℙ 𝕜 V) :=
   Equiv.ext (congrFun map_id)
+
 /-- Composition law for `Projectivization.mapLinearIsometryEquiv`. -/
 theorem mapLinearIsometryEquiv_trans (e₁ : V ≃ₗᵢ[𝕜] W) (e₂ : W ≃ₗᵢ[𝕜] U) :
     mapLinearIsometryEquiv (e₁.trans e₂) =
@@ -477,19 +502,24 @@ def mapLinearIsometryHomeomorph (e : V ≃ₗᵢ[𝕜] W) : ℙ 𝕜 V ≃ₜ �
 /-- Unfolding equation for `Projectivization.mapLinearIsometryHomeomorph`. -/
 theorem mapLinearIsometryHomeomorph_def (e : V ≃ₗᵢ[𝕜] W) :
     ⇑(mapLinearIsometryHomeomorph e) = map e.toLinearMap e.injective := by rfl
+
 /-- Underlying equivalence of `Projectivization.mapLinearIsometryHomeomorph`. -/
 @[simp, grind =] theorem mapLinearIsometryHomeomorph_toEquiv (e : V ≃ₗᵢ[𝕜] W) :
     (mapLinearIsometryHomeomorph e).toEquiv = mapLinearIsometryEquiv e := by rfl
+
 /-- Evaluation of `Projectivization.mapLinearIsometryHomeomorph`. -/
 @[simp, grind =] theorem mapLinearIsometryHomeomorph_apply (e : V ≃ₗᵢ[𝕜] W) (p : ℙ 𝕜 V) :
     mapLinearIsometryHomeomorph e p = map e.toLinearMap e.injective p := by rfl
+
 /-- Inverse of `Projectivization.mapLinearIsometryHomeomorph`. -/
 @[simp, grind =] theorem mapLinearIsometryHomeomorph_symm (e : V ≃ₗᵢ[𝕜] W) :
     (mapLinearIsometryHomeomorph e).symm = mapLinearIsometryHomeomorph e.symm := by rfl
+
 /-- Identity law for `Projectivization.mapLinearIsometryHomeomorph`. -/
 @[simp] theorem mapLinearIsometryHomeomorph_refl :
     mapLinearIsometryHomeomorph (LinearIsometryEquiv.refl 𝕜 V) = Homeomorph.refl (ℙ 𝕜 V) :=
   Homeomorph.ext (congrFun map_id)
+
 /-- Composition law for `Projectivization.mapLinearIsometryHomeomorph`. -/
 theorem mapLinearIsometryHomeomorph_trans (e₁ : V ≃ₗᵢ[𝕜] W) (e₂ : W ≃ₗᵢ[𝕜] U) :
     mapLinearIsometryHomeomorph (e₁.trans e₂) =
@@ -525,9 +555,11 @@ variable {V W U : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
 /-- A conjugate-linear isometry over `ℂ` preserves the modulus of the inner product. -/
 theorem norm_inner_map_starLinearIsometry (f : V →ₗᵢ⋆[ℂ] W) (v w : V) :
     ‖⟪f v, f w⟫_ℂ‖ = ‖⟪v, w⟫_ℂ‖ := by rw [inner_map_starLinearIsometry, norm_star]
+
 /-- Polarization over `ℂ` for conjugate-linear isometric equivalences. -/
 @[simp] theorem inner_map_starLinearIsometryEquiv (e : V ≃ₗᵢ⋆[ℂ] W) (v w : V) :
     ⟪e v, e w⟫_ℂ = star ⟪v, w⟫_ℂ := inner_map_starLinearIsometry e.toLinearIsometry v w
+
 /-- A conjugate-linear isometric equivalence over `ℂ` preserves the inner-product modulus. -/
 theorem norm_inner_map_starLinearIsometryEquiv (e : V ≃ₗᵢ⋆[ℂ] W) (v w : V) :
     ‖⟪e v, e w⟫_ℂ‖ = ‖⟪v, w⟫_ℂ‖ := norm_inner_map_starLinearIsometry e.toLinearIsometry v w
@@ -539,10 +571,12 @@ theorem norm_inner_map_starLinearIsometryEquiv (e : V ≃ₗᵢ⋆[ℂ] W) (v w 
   induction q using ind with | h w hw =>
   rw [map_mk, map_mk, overlap_mk, overlap_mk, f.coe_toLinearMap,
     norm_inner_map_starLinearIsometry, f.norm_map, f.norm_map]
+
 /-- Any conjugate-linear isometry `f : V →ₗᵢ⋆[ℂ] W` preserves `Projectivization.quantumAngle`. -/
 @[simp, grind =] theorem quantumAngle_map_starLinearIsometry (f : V →ₗᵢ⋆[ℂ] W) (p q : ℙ ℂ V) :
     quantumAngle (map f.toLinearMap f.injective p) (map f.toLinearMap f.injective q) =
       quantumAngle p q := by rw [quantumAngle_def, quantumAngle_def, overlap_map_starLinearIsometry]
+
 /-- Any conjugate-linear isometry `f : V →ₗᵢ⋆[ℂ] W` preserves `Projectivization.IsOrthogonal`. -/
 @[simp, grind =] theorem isOrthogonal_map_starLinearIsometry_iff (f : V →ₗᵢ⋆[ℂ] W) {p q : ℙ ℂ V} :
     IsOrthogonal (map f.toLinearMap f.injective p) (map f.toLinearMap f.injective q) ↔
@@ -553,10 +587,12 @@ theorem norm_inner_map_starLinearIsometryEquiv (e : V ≃ₗᵢ⋆[ℂ] W) (v w 
 @[simp, grind =] theorem overlap_map_starLinearIsometryEquiv (e : V ≃ₗᵢ⋆[ℂ] W) (p q : ℙ ℂ V) :
     overlap (map e.toLinearMap e.injective p) (map e.toLinearMap e.injective q) = overlap p q :=
   overlap_map_starLinearIsometry e.toLinearIsometry p q
+
 /-- Any conjugate-linear isometric equivalence `e : V ≃ₗᵢ⋆[ℂ] W` preserves `quantumAngle`. -/
 @[simp, grind =] theorem quantumAngle_map_starLinearIsometryEquiv (e : V ≃ₗᵢ⋆[ℂ] W) (p q : ℙ ℂ V) :
     quantumAngle (map e.toLinearMap e.injective p) (map e.toLinearMap e.injective q) =
       quantumAngle p q := quantumAngle_map_starLinearIsometry e.toLinearIsometry p q
+
 /-- Any conjugate-linear isometric equivalence `e : V ≃ₗᵢ⋆[ℂ] W` preserves `IsOrthogonal`. -/
 @[simp, grind =] theorem isOrthogonal_map_starLinearIsometryEquiv_iff (e : V ≃ₗᵢ⋆[ℂ] W)
     {p q : ℙ ℂ V} :
@@ -573,9 +609,11 @@ noncomputable def mapStarLinearIsometryEquiv (e : V ≃ₗᵢ⋆[ℂ] W) : ℙ �
 /-- Unfolding equation for `Projectivization.mapStarLinearIsometryEquiv`. -/
 theorem mapStarLinearIsometryEquiv_def (e : V ≃ₗᵢ⋆[ℂ] W) :
     ⇑(mapStarLinearIsometryEquiv e) = map e.toLinearMap e.injective := by rfl
+
 /-- Evaluation of `Projectivization.mapStarLinearIsometryEquiv`. -/
 @[simp, grind =] theorem mapStarLinearIsometryEquiv_apply (e : V ≃ₗᵢ⋆[ℂ] W) (p : ℙ ℂ V) :
     mapStarLinearIsometryEquiv e p = map e.toLinearMap e.injective p := by rfl
+
 /-- Inverse of `Projectivization.mapStarLinearIsometryEquiv`. -/
 @[simp, grind =] theorem mapStarLinearIsometryEquiv_symm (e : V ≃ₗᵢ⋆[ℂ] W) :
     (mapStarLinearIsometryEquiv e).symm = mapStarLinearIsometryEquiv e.symm := by rfl
@@ -589,12 +627,15 @@ noncomputable def mapStarLinearIsometryHomeomorph (e : V ≃ₗᵢ⋆[ℂ] W) : 
 /-- Unfolding equation for `Projectivization.mapStarLinearIsometryHomeomorph`. -/
 theorem mapStarLinearIsometryHomeomorph_def (e : V ≃ₗᵢ⋆[ℂ] W) :
     ⇑(mapStarLinearIsometryHomeomorph e) = map e.toLinearMap e.injective := by rfl
+
 /-- Underlying equivalence of `Projectivization.mapStarLinearIsometryHomeomorph`. -/
 @[simp, grind =] theorem mapStarLinearIsometryHomeomorph_toEquiv (e : V ≃ₗᵢ⋆[ℂ] W) :
     (mapStarLinearIsometryHomeomorph e).toEquiv = mapStarLinearIsometryEquiv e := by rfl
+
 /-- Evaluation of `Projectivization.mapStarLinearIsometryHomeomorph`. -/
 @[simp, grind =] theorem mapStarLinearIsometryHomeomorph_apply (e : V ≃ₗᵢ⋆[ℂ] W) (p : ℙ ℂ V) :
     mapStarLinearIsometryHomeomorph e p = map e.toLinearMap e.injective p := by rfl
+
 /-- Inverse of `Projectivization.mapStarLinearIsometryHomeomorph`. -/
 @[simp, grind =] theorem mapStarLinearIsometryHomeomorph_symm (e : V ≃ₗᵢ⋆[ℂ] W) :
     (mapStarLinearIsometryHomeomorph e).symm = mapStarLinearIsometryHomeomorph e.symm := by rfl
@@ -608,11 +649,13 @@ variable {𝕜 V : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [InnerProductSpac
 @[simp, grind =] theorem overlap_map_subtype (M : Submodule 𝕜 V) {hf : Function.Injective M.subtype}
     (p q : ℙ 𝕜 M) : overlap (map M.subtype hf p) (map M.subtype hf q) = overlap p q :=
   overlap_map_linearIsometry M.subtypeₗᵢ p q
+
 /-- Submodule inclusion `M.subtype` preserves `Projectivization.quantumAngle`. -/
 @[simp, grind =] theorem quantumAngle_map_subtype (M : Submodule 𝕜 V)
     {hf : Function.Injective M.subtype} (p q : ℙ 𝕜 M) :
     quantumAngle (map M.subtype hf p) (map M.subtype hf q) = quantumAngle p q :=
   quantumAngle_map_linearIsometry M.subtypeₗᵢ p q
+
 /-- Submodule inclusion `M.subtype` preserves `Projectivization.IsOrthogonal`. -/
 @[simp, grind =] theorem isOrthogonal_map_subtype_iff (M : Submodule 𝕜 V)
     {hf : Function.Injective M.subtype} {p q : ℙ 𝕜 M} :
@@ -629,6 +672,7 @@ variable {𝕜 V : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [InnerProductSpac
   rw [map_mk] at hq
   obtain ⟨c, rfl⟩ := (mk_eq_mk_iff' 𝕜 v u hv (map_zero M.subtype ▸ hf.ne hu)).mp hq.symm
   exact M.smul_mem c u.2
+
 /-- The projectivization of any finite-dimensional submodule `M ≤ V` is compact in `ℙ 𝕜 V`. -/
 theorem isCompact_projectivization (M : Submodule 𝕜 V) [FiniteDimensional 𝕜 M] :
     IsCompact (M.projectivization : Set (ℙ 𝕜 V)) := by
@@ -675,27 +719,33 @@ variable {𝕜 V W : Type*} [RCLike 𝕜]
 
 /-- The projective `α`-set `S^{⟨α⟩} = {p : ℙ 𝕜 V | ∀ q ∈ S, quantumAngle p q = α}` of `S`. -/
 def alphaSet (α : ℝ) (S : Set (ℙ 𝕜 V)) : Set (ℙ 𝕜 V) := {p | ∀ q ∈ S, quantumAngle p q = α}
+
 /-- Unfolding equation for `Projectivization.alphaSet`. -/
 theorem alphaSet_def (α : ℝ) (S : Set (ℙ 𝕜 V)) :
     alphaSet α S = {p | ∀ q ∈ S, quantumAngle p q = α} := by rfl
+
 /-- Membership characterization for `Projectivization.alphaSet`. -/
 @[simp, grind =] theorem mem_alphaSet_iff {α : ℝ} {S : Set (ℙ 𝕜 V)} {p : ℙ 𝕜 V} :
     p ∈ alphaSet α S ↔ ∀ q ∈ S, quantumAngle p q = α := by rfl
 
 /-- The double `α`-set `S^{⟨⟨α⟩⟩} = (S^{⟨α⟩})^{⟨α⟩}` of `S ⊆ ℙ 𝕜 V`. -/
 def doubleAlphaSet (α : ℝ) (S : Set (ℙ 𝕜 V)) : Set (ℙ 𝕜 V) := alphaSet α (alphaSet α S)
+
 /-- Unfolding equation for `Projectivization.doubleAlphaSet`. -/
 theorem doubleAlphaSet_def (α : ℝ) (S : Set (ℙ 𝕜 V)) :
     doubleAlphaSet α S = alphaSet α (alphaSet α S) := by rfl
+
 /-- Membership characterization for `Projectivization.doubleAlphaSet`. -/
 @[simp, grind =] theorem mem_doubleAlphaSet_iff {α : ℝ} {S : Set (ℙ 𝕜 V)} {p : ℙ 𝕜 V} :
     p ∈ doubleAlphaSet α S ↔ ∀ q ∈ alphaSet α S, quantumAngle p q = α := by rfl
 
 /-- The `α`-set of the empty set is the entire projective space. -/
 @[simp] theorem alphaSet_empty (α : ℝ) : alphaSet α (∅ : Set (ℙ 𝕜 V)) = Set.univ := by ext p; simp
+
 /-- The `α`-set of a singleton `{q}` is the `α`-level sphere around `q`. -/
 theorem alphaSet_singleton (α : ℝ) (q : ℙ 𝕜 V) :
     alphaSet α ({q} : Set (ℙ 𝕜 V)) = {p | quantumAngle p q = α} := by ext p; simp
+
 /-- `alphaSet α` turns binary unions into intersections. -/
 theorem alphaSet_union (α : ℝ) (S₁ S₂ : Set (ℙ 𝕜 V)) :
     alphaSet α (S₁ ∪ S₂) = alphaSet α S₁ ∩ alphaSet α S₂ := by ext p; simp [or_imp, forall_and]
@@ -703,17 +753,21 @@ theorem alphaSet_union (α : ℝ) (S₁ S₂ : Set (ℙ 𝕜 V)) :
 /-- `alphaSet α` is antitone with respect to set inclusion. -/
 @[gcongr] theorem alphaSet_anti {α : ℝ} {S₁ S₂ : Set (ℙ 𝕜 V)} (h : S₁ ⊆ S₂) :
     alphaSet α S₂ ⊆ alphaSet α S₁ := fun _ hp q hq ↦ hp q (h hq)
+
 /-- `doubleAlphaSet α` is monotone with respect to set inclusion. -/
 @[gcongr] theorem doubleAlphaSet_mono {α : ℝ} {S₁ S₂ : Set (ℙ 𝕜 V)} (h : S₁ ⊆ S₂) :
     doubleAlphaSet α S₁ ⊆ doubleAlphaSet α S₂ := alphaSet_anti (alphaSet_anti h)
+
 /-- Extensive law for the symmetric Galois polarity: `S ⊆ doubleAlphaSet α S`. -/
 theorem subset_doubleAlphaSet (α : ℝ) (S : Set (ℙ 𝕜 V)) : S ⊆ doubleAlphaSet α S :=
   fun p hp q hq ↦ (quantumAngle_comm p q).trans (hq p hp)
+
 /-- Triple-application identity `(S^{⟨⟨α⟩⟩})^{⟨α⟩} = S^{⟨α⟩}`. -/
 @[simp, grind =] theorem alphaSet_doubleAlphaSet (α : ℝ) (S : Set (ℙ 𝕜 V)) :
     alphaSet α (doubleAlphaSet α S) = alphaSet α S :=
   Set.Subset.antisymm (alphaSet_anti (subset_doubleAlphaSet α S))
     (subset_doubleAlphaSet α (alphaSet α S))
+
 /-- Idempotence of the double `α`-set closure operator: `(S^{⟨⟨α⟩⟩})^{⟨⟨α⟩⟩} = S^{⟨⟨α⟩⟩}`. -/
 @[simp, grind =] theorem doubleAlphaSet_doubleAlphaSet (α : ℝ) (S : Set (ℙ 𝕜 V)) :
     doubleAlphaSet α (doubleAlphaSet α S) = doubleAlphaSet α S := by
@@ -723,6 +777,7 @@ theorem subset_doubleAlphaSet (α : ℝ) (S : Set (ℙ 𝕜 V)) : S ⊆ doubleAl
 theorem isClosed_alphaSet (α : ℝ) (S : Set (ℙ 𝕜 V)) : IsClosed (alphaSet α S) := by
   have heq : alphaSet α S = ⋂ q ∈ S, {p : ℙ 𝕜 V | quantumAngle p q = α} := by ext p; simp
   rw [heq]; exact isClosed_biInter fun q _ ↦ isClosed_setOf_quantumAngle_eq q α
+
 /-- Any `α`-set contained in the projectivization of a finite-dimensional submodule `M ≤ V` is
 compact. -/
 theorem isCompact_alphaSet_of_subset_projectivization {α : ℝ} {S : Set (ℙ 𝕜 V)}
@@ -735,6 +790,7 @@ theorem image_alphaSet_of_bij {φ : ℙ 𝕜 V → ℙ 𝕜 W} {α : ℝ} (hφ :
     (hα : ∀ p q, quantumAngle (φ p) (φ q) = α ↔ quantumAngle p q = α) (S : Set (ℙ 𝕜 V)) :
     φ '' alphaSet α S = alphaSet α (φ '' S) := by
   ext r; obtain ⟨p, rfl⟩ := hφ.surjective r; simp [hφ.injective.mem_set_image, hα]
+
 /-- Equivariance of `doubleAlphaSet α` under any bijection preserving `quantumAngle · · = α`. -/
 theorem image_doubleAlphaSet_of_bij {φ : ℙ 𝕜 V → ℙ 𝕜 W} {α : ℝ} (hφ : Function.Bijective φ)
     (hα : ∀ p q, quantumAngle (φ p) (φ q) = α ↔ quantumAngle p q = α) (S : Set (ℙ 𝕜 V)) :
@@ -753,11 +809,13 @@ variable {H K L : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 def IsWignerSymmetry (φ : ℙ ℂ H → ℙ ℂ K) : Prop :=
   (∃ U : H ≃ₗᵢ[ℂ] K, φ = map U.toLinearMap U.injective) ∨
     (∃ U : H ≃ₗᵢ⋆[ℂ] K, φ = map U.toLinearMap U.injective)
+
 /-- Unfolding equation for `Projectivization.IsWignerSymmetry`. -/
 theorem isWignerSymmetry_def (φ : ℙ ℂ H → ℙ ℂ K) :
     IsWignerSymmetry φ =
       ((∃ U : H ≃ₗᵢ[ℂ] K, φ = map U.toLinearMap U.injective) ∨
         (∃ U : H ≃ₗᵢ⋆[ℂ] K, φ = map U.toLinearMap U.injective)) := by rfl
+
 /-- Characterization of `Projectivization.IsWignerSymmetry`. -/
 theorem isWignerSymmetry_iff {φ : ℙ ℂ H → ℙ ℂ K} :
     IsWignerSymmetry φ ↔
@@ -770,25 +828,31 @@ theorem IsWignerSymmetry.bijective {φ : ℙ ℂ H → ℙ ℂ K} (hφ : IsWigne
   rcases hφ with ⟨U, rfl⟩ | ⟨U, rfl⟩
   · exact (mapLinearIsometryEquiv U).bijective
   · exact (mapStarLinearIsometryEquiv U).bijective
+
 /-- Every Wigner symmetry preserves `Projectivization.overlap`. -/
 theorem IsWignerSymmetry.overlap_eq {φ : ℙ ℂ H → ℙ ℂ K} (hφ : IsWignerSymmetry φ)
     (p q : ℙ ℂ H) : overlap (φ p) (φ q) = overlap p q := by
   rcases hφ with ⟨U, rfl⟩ | ⟨U, rfl⟩ <;> simp
+
 /-- Every Wigner symmetry preserves `Projectivization.quantumAngle`. -/
 theorem IsWignerSymmetry.quantumAngle_eq {φ : ℙ ℂ H → ℙ ℂ K} (hφ : IsWignerSymmetry φ)
     (p q : ℙ ℂ H) : quantumAngle (φ p) (φ q) = quantumAngle p q := by
   rw [quantumAngle_def, quantumAngle_def, hφ.overlap_eq]
+
 /-- Every Wigner symmetry commutes with `alphaSet α`. -/
 theorem IsWignerSymmetry.image_alphaSet {φ : ℙ ℂ H → ℙ ℂ K} (hφ : IsWignerSymmetry φ)
     (α : ℝ) (S : Set (ℙ ℂ H)) : φ '' alphaSet α S = alphaSet α (φ '' S) :=
   image_alphaSet_of_bij hφ.bijective (fun p q ↦ by rw [hφ.quantumAngle_eq]) S
+
 /-- Every Wigner symmetry commutes with `doubleAlphaSet α`. -/
 theorem IsWignerSymmetry.image_doubleAlphaSet {φ : ℙ ℂ H → ℙ ℂ K} (hφ : IsWignerSymmetry φ)
     (α : ℝ) (S : Set (ℙ ℂ H)) : φ '' doubleAlphaSet α S = doubleAlphaSet α (φ '' S) :=
   image_doubleAlphaSet_of_bij hφ.bijective (fun p q ↦ by rw [hφ.quantumAngle_eq]) S
+
 /-- The identity map on `ℙ ℂ H` is a Wigner symmetry. -/
 theorem IsWignerSymmetry.id : IsWignerSymmetry (id : ℙ ℂ H → ℙ ℂ H) :=
   Or.inl ⟨LinearIsometryEquiv.refl ℂ H, map_id.symm⟩
+
 /-- Wigner symmetries are closed under composition. -/
 theorem IsWignerSymmetry.comp {ψ : ℙ ℂ K → ℙ ℂ L} {φ : ℙ ℂ H → ℙ ℂ K}
     (hψ : IsWignerSymmetry ψ) (hφ : IsWignerSymmetry φ) : IsWignerSymmetry (ψ ∘ φ) := by
@@ -801,6 +865,7 @@ theorem IsWignerSymmetry.comp {ψ : ℙ ℂ K → ℙ ℂ L} {φ : ℙ ℂ H →
       U₂.toLinearMap U₂.injective).symm⟩
   · exact Or.inl ⟨U₁.trans U₂, (map_comp U₁.toLinearMap U₁.injective
       U₂.toLinearMap U₂.injective).symm⟩
+
 /-- If `e : ℙ ℂ H ≃ ℙ ℂ K` is a Wigner symmetry, then so is `e.symm`. -/
 theorem IsWignerSymmetry.symm_of_equiv {e : ℙ ℂ H ≃ ℙ ℂ K} (he : IsWignerSymmetry e) :
     IsWignerSymmetry e.symm := by

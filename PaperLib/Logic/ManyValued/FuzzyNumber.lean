@@ -121,18 +121,22 @@ theorem isFuzzyBoundedBetween_iff_alphaCut_zero_subset_Icc [LinearOrder α] [Top
 theorem exists_isFuzzyGe :
     ∃ (μ : ℝ → ℝ) (Z : Set ℝ) (a : ℝ), IsFuzzyGe μ Z a :=
   ⟨fun z ↦ max 0 z, Set.univ, 0, fun _ _ hz ↦ max_eq_left hz.le⟩
+
 /-- Non-tautology witness for `IsFuzzyGe` on `ℝ`. -/
 theorem exists_not_isFuzzyGe :
     ∃ (μ : ℝ → ℝ) (Z : Set ℝ) (a : ℝ), ¬ IsFuzzyGe μ Z a :=
   ⟨fun _ ↦ 1, Set.univ, 0, fun h ↦ one_ne_zero (h (-1) (Set.mem_univ _) (by norm_num))⟩
+
 /-- Non-vacuity witness for `IsFuzzyLe` on `ℝ`. -/
 theorem exists_isFuzzyLe :
     ∃ (μ : ℝ → ℝ) (Z : Set ℝ) (a : ℝ), IsFuzzyLe μ Z a :=
   ⟨fun z ↦ max 0 (-z), Set.univ, 0, fun _ _ hz ↦ max_eq_left (neg_nonpos.mpr hz.le)⟩
+
 /-- Non-tautology witness for `IsFuzzyLe` on `ℝ`. -/
 theorem exists_not_isFuzzyLe :
     ∃ (μ : ℝ → ℝ) (Z : Set ℝ) (a : ℝ), ¬ IsFuzzyLe μ Z a :=
   ⟨fun _ ↦ 1, Set.univ, 0, fun h ↦ one_ne_zero (h 1 (Set.mem_univ _) zero_lt_one)⟩
+
 /-- Non-vacuity witness for `IsFuzzyBoundedBetween` on `ℝ`. -/
 theorem exists_isFuzzyBoundedBetween :
     ∃ (μ : ℝ → ℝ) (Z : Set ℝ) (aMin aMax : ℝ), IsFuzzyBoundedBetween μ Z aMin aMax :=
@@ -141,6 +145,7 @@ theorem exists_isFuzzyBoundedBetween :
       rw [tentMembership_apply, abs_of_neg (by linarith)]; exact max_eq_left (by linarith),
      fun _ _ hz ↦ by
       rw [tentMembership_apply, abs_of_pos (by linarith)]; exact max_eq_left (by linarith)⟩⟩
+
 /-- Non-tautology witness for `IsFuzzyBoundedBetween` on `ℝ`. -/
 theorem exists_not_isFuzzyBoundedBetween :
     ∃ (μ : ℝ → ℝ) (Z : Set ℝ) (aMin aMax : ℝ), ¬ IsFuzzyBoundedBetween μ Z aMin aMax :=
@@ -391,6 +396,7 @@ theorem exists_isAdmissibleFuzzySet :
     ∃ (μ : ℝ → ℝ) (Z : Set ℝ), IsAdmissibleFuzzySet μ Z :=
   ⟨triangularMembership (-1) 0 1, Set.Icc (-1) 1,
     isAdmissibleFuzzySet_triangularMembership (by norm_num) (by norm_num)⟩
+
 /-- Non-tautology witness for `IsAdmissibleFuzzySet` on `ℝ`. -/
 theorem exists_not_isAdmissibleFuzzySet :
     ∃ (μ : ℝ → ℝ) (Z : Set ℝ), ¬ IsAdmissibleFuzzySet μ Z :=

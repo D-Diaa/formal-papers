@@ -599,10 +599,15 @@ theorem nine_le_euclideanMaxUnitDistances_three_five : 9 ≤ euclideanMaxUnitDis
   rwa [natCard_edgeSet_triangularDipyramidGraph] at hle
 
 private noncomputable def pentR : ℝ := Real.sqrt ((5 + Real.sqrt 5) / 10)
+
 private noncomputable def pentH : ℝ := Real.sqrt ((5 - Real.sqrt 5) / 10)
+
 private noncomputable def pentC1 : ℝ := (Real.sqrt 5 - 1) / 4
+
 private noncomputable def pentC2 : ℝ := -(Real.sqrt 5 + 1) / 4
+
 private noncomputable def pentS1 : ℝ := Real.sqrt ((5 + Real.sqrt 5) / 8)
+
 private noncomputable def pentS2 : ℝ := Real.sqrt ((5 - Real.sqrt 5) / 8)
 
 private noncomputable def pentCoords : Fin 6 → Fin 3 → ℝ

@@ -90,6 +90,7 @@ noncomputable def pointSketchTensor {V : Type*} [Fintype V] [DecidableEq V] {T :
     (w : ι → ((u : sideExt T Vext v k) → X u.1))
     (β : ι) (i_sub : (u : sideExt T Vext v k) → Fin (n u.1)) : R :=
   ∏ u : sideExt T Vext v k, ψ u.1 (i_sub u) (w β u)
+
 theorem pointSketchTensor_def {V : Type*} [Fintype V] [DecidableEq V] {T : SimpleGraph V}
     {Vext : Finset V} {n : Vext → ℕ} {R : Type*} [CommSemiring R] {X : Vext → Type*}
     (ψ : (u : Vext) → Fin (n u) → X u → R) (v k : V) {ι : Type*}
@@ -102,10 +103,12 @@ theorem pointSketchTensor_def {V : Type*} [Fintype V] [DecidableEq V] {T : Simpl
 def nodeSketchMatrix {V : Type*} {Vext : Finset V} {n : Vext → ℕ} {R : Type*} {X : Vext → Type*}
     (ψ : (u : Vext) → Fin (n u) → X u → R) (k : Vext) {μType : Type*} (w_k : μType → X k) :
     Matrix μType (Fin (n k)) R := Matrix.of fun μ i_k ↦ ψ k i_k (w_k μ)
+
 theorem nodeSketchMatrix_def {V : Type*} {Vext : Finset V} {n : Vext → ℕ} {R : Type*}
     {X : Vext → Type*} (ψ : (u : Vext) → Fin (n u) → X u → R) (k : Vext) {μType : Type*}
     (w_k : μType → X k) :
     nodeSketchMatrix ψ k w_k = Matrix.of fun μ i_k ↦ ψ k i_k (w_k μ) := rfl
+
 @[simp, grind =] theorem nodeSketchMatrix_apply {V : Type*} {Vext : Finset V} {n : Vext → ℕ}
     {R : Type*} {X : Vext → Type*} (ψ : (u : Vext) → Fin (n u) → X u → R) (k : Vext)
     {μType : Type*} (w_k : μType → X k) (μ : μType) (i_k : Fin (n k)) :
@@ -120,11 +123,13 @@ noncomputable def TreeTensor.sketchedFactor (G : TreeTensor T Vext n r R) {v k :
     Matrix ι (Fin (r ⟨s(v, k), hvk⟩)) R :=
   Matrix.of fun β α ↦
     ∑ i_sub : (u : sideExt T Vext v k) → Fin (n u.1), S β i_sub * G.subtreeEval v k hvk α i_sub
+
 theorem TreeTensor.sketchedFactor_def (G : TreeTensor T Vext n r R) {v k : V}
     (hvk : T.Adj v k) {ι : Type*} (S : ι → ((u : sideExt T Vext v k) → Fin (n u.1)) → R) :
     G.sketchedFactor hvk S = Matrix.of fun β α ↦
       ∑ i_sub : (u : sideExt T Vext v k) → Fin (n u.1),
         S β i_sub * G.subtreeEval v k hvk α i_sub := rfl
+
 @[simp, grind =] theorem TreeTensor.sketchedFactor_apply (G : TreeTensor T Vext n r R)
     {v k : V} (hvk : T.Adj v k) {ι : Type*}
     (S : ι → ((u : sideExt T Vext v k) → Fin (n u.1)) → R) (β : ι) (α : Fin (r ⟨s(v, k), hvk⟩)) :
@@ -141,6 +146,7 @@ noncomputable def TreeTensor.sketchedExtRHS (G : TreeTensor T Vext n r R) (hT : 
     (i_k : Fin (n k)) (β : (v : T.neighborSet k.1) → ι v) : R :=
   ∑ i_sub : (v : T.neighborSet k.1) → ((u : sideExt T Vext v.1 k.1) → Fin (n u.1)),
     (∏ v : T.neighborSet k.1, S v (β v) (i_sub v)) * G.eval (spliceStarExt hT k i_k i_sub)
+
 theorem TreeTensor.sketchedExtRHS_def (G : TreeTensor T Vext n r R) (hT : T.IsTree) (k : Vext)
     {ι : T.neighborSet k.1 → Type*}
     (S : (v : T.neighborSet k.1) → ι v → ((u : sideExt T Vext v.1 k.1) → Fin (n u.1)) → R)
@@ -157,6 +163,7 @@ noncomputable def TreeTensor.sketchedIntRHS (G : TreeTensor T Vext n r R) (hT : 
     (β : (v : T.neighborSet k.1) → ι v) : R :=
   ∑ i_sub : (v : T.neighborSet k.1) → ((u : sideExt T Vext v.1 k.1) → Fin (n u.1)),
     (∏ v : T.neighborSet k.1, S v (β v) (i_sub v)) * G.eval (spliceStarInt hT k i_sub)
+
 theorem TreeTensor.sketchedIntRHS_def (G : TreeTensor T Vext n r R) (hT : T.IsTree)
     (k : {w : V // w ∉ Vext}) {ι : T.neighborSet k.1 → Type*}
     (S : (v : T.neighborSet k.1) → ι v → ((u : sideExt T Vext v.1 k.1) → Fin (n u.1)) → R)
@@ -174,6 +181,7 @@ noncomputable def TreeTensor.sketchedEdgeMatrix (G : TreeTensor T Vext n r R) (h
     ∑ i_kv : (u : sideExt T Vext k v) → Fin (n u.1),
     ∑ i_vk : (u : sideExt T Vext v k) → Fin (n u.1),
       S_kv β i_kv * S_vk γ i_vk * G.eval (spliceSide hT hkv i_kv i_vk)
+
 theorem TreeTensor.sketchedEdgeMatrix_def (G : TreeTensor T Vext n r R) (hT : T.IsTree) {k v : V}
     (hkv : T.Adj k v) {ι₁ ι₂ : Type*}
     (S_kv : ι₁ → ((u : sideExt T Vext k v) → Fin (n u.1)) → R)
@@ -182,6 +190,7 @@ theorem TreeTensor.sketchedEdgeMatrix_def (G : TreeTensor T Vext n r R) (hT : T.
       ∑ i_kv : (u : sideExt T Vext k v) → Fin (n u.1),
       ∑ i_vk : (u : sideExt T Vext v k) → Fin (n u.1),
         S_kv β i_kv * S_vk γ i_vk * G.eval (spliceSide hT hkv i_kv i_vk) := rfl
+
 @[simp, grind =] theorem TreeTensor.sketchedEdgeMatrix_apply (G : TreeTensor T Vext n r R)
     (hT : T.IsTree) {k v : V} (hkv : T.Adj k v) {ι₁ ι₂ : Type*}
     (S_kv : ι₁ → ((u : sideExt T Vext k v) → Fin (n u.1)) → R)
@@ -478,12 +487,14 @@ def TreeTensor.gaugeTransform [CommSemiring R] (G : TreeTensor T Vext n r R)
     TreeTensor T Vext n r' R where
   extCore k i_k := Matrix.multilinearContract (fun v : T.neighborSet k.1 ↦ M v.2) (G.extCore k i_k)
   intCore k := Matrix.multilinearContract (fun v : T.neighborSet k.1 ↦ M v.2) (G.intCore k)
+
 @[simp, grind =] theorem TreeTensor.gaugeTransform_extCore [CommSemiring R]
     (G : TreeTensor T Vext n r R)
     (M : ∀ ⦃u v : V⦄ (h : T.Adj u v), Matrix (Fin (r' ⟨s(u, v), h⟩)) (Fin (r ⟨s(u, v), h⟩)) R)
     (k : Vext) (i_k : Fin (n k)) :
     (G.gaugeTransform M).extCore k i_k =
       Matrix.multilinearContract (fun v : T.neighborSet k.1 ↦ M v.2) (G.extCore k i_k) := rfl
+
 @[simp, grind =] theorem TreeTensor.gaugeTransform_intCore [CommSemiring R]
     (G : TreeTensor T Vext n r R)
     (M : ∀ ⦃u v : V⦄ (h : T.Adj u v), Matrix (Fin (r' ⟨s(u, v), h⟩)) (Fin (r ⟨s(u, v), h⟩)) R)
@@ -977,8 +988,11 @@ def pathThreeVext : Finset (Fin 3) := {0, 2}
 lemma adj_one_of_mem_pathThreeVext {k : pathThreeVext} : (pathGraph 3).Adj k.1 1 := by
   have hk : k.1 = 0 ∨ k.1 = 2 := by simpa [pathThreeVext] using k.2
   rcases hk with h | h <;> simp [h, pathGraph_adj]
+
 private lemma adj_one_zero_pathThree : (pathGraph 3).Adj 1 0 := by simp [pathGraph_adj]
+
 private lemma adj_one_two_pathThree : (pathGraph 3).Adj 1 2 := by simp [pathGraph_adj]
+
 lemma eq_one_of_notMem_pathThreeVext {k : {w : Fin 3 // w ∉ pathThreeVext}} : k.1 = 1 := by
   rcases k with ⟨w, hw⟩; fin_cases w
   · exact absurd (by decide : (0 : Fin 3) ∈ pathThreeVext) hw
@@ -1042,6 +1056,7 @@ theorem witnessTreeTensor_eval_apply (i : (k : pathThreeVext) → Fin 2) :
 
 private def shearGaugeMat : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 then 1 else if j = 1 then 1 else 0
+
 private def shearInvTMat : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 1 else if i = 1 then -1 else 0
 

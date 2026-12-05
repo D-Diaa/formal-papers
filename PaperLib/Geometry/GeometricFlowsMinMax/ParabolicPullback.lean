@@ -103,16 +103,27 @@ variable {α : ℝ≥0} {E E' F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 private local instance : NormedAddCommGroup (E →L[ℝ] E') := inferInstance
+
 private local instance : NormedSpace ℝ (E →L[ℝ] E') := inferInstance
+
 private local instance : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] E') := inferInstance
+
 private local instance : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] E') := inferInstance
+
 private local instance : NormedAddCommGroup (E' →L[ℝ] F) := inferInstance
+
 private local instance : NormedSpace ℝ (E' →L[ℝ] F) := inferInstance
+
 private local instance : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
+
 private local instance : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
+
 private local instance : NormedAddCommGroup (E' →L[ℝ] E' →L[ℝ] F) := inferInstance
+
 private local instance : NormedSpace ℝ (E' →L[ℝ] E' →L[ℝ] F) := inferInstance
+
 private local instance : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] F) := inferInstance
+
 private local instance : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] F) := inferInstance
 
 /-- Smooth compactly-supported spatial pullback `u ↦ u ∘ (Φ × id)` on `ParabolicC2HolderSpace`,
@@ -293,9 +304,12 @@ section LinearBootstrap
 variable {α β : ℝ≥0} {ι : Type*} [Fintype ι] [DecidableEq ι] {t₀ t₁ : ℝ} {ht : t₀ < t₁}
 
 private local instance : NormedAddCommGroup (EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ (EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedAddCommGroup
     (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ
     (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
 

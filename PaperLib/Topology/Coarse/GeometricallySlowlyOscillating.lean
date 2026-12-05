@@ -44,19 +44,24 @@ theorem hasVanishingConeVariation_def (f : X → E) :
         IsIntegralQuasiGeodesicRay k k g → g 1 = x₀ →
           ∃ m ≥ 1, ∀ x ∈ qgCone x₀ k k g m, ∀ y ∈ qgCone x₀ k k g m,
             dist (f x) (f y) < ε) := by rfl
+
 theorem hasVanishingConeVariation_iff {f : X → E} :
     HasVanishingConeVariation f ↔
       ∀ ε > 0, ∀ k : ℝ, 1 ≤ k → ∀ (x₀ : X) (g : ℕ → X),
         IsIntegralQuasiGeodesicRay k k g → g 1 = x₀ →
           ∃ m ≥ 1, ∀ x ∈ qgCone x₀ k k g m, ∀ y ∈ qgCone x₀ k k g m, dist (f x) (f y) < ε :=
   Iff.rfl
+
 @[simp] theorem hasVanishingConeVariation_const (c : E) :
     HasVanishingConeVariation (Function.const X c) :=
   fun _ hε _ _ _ _ _ _ ↦ ⟨1, le_rfl, fun _ _ _ _ ↦ by simpa using hε⟩
+
 @[simp] theorem hasVanishingConeVariation_fun_const (c : E) :
     HasVanishingConeVariation (fun _ : X ↦ c) := hasVanishingConeVariation_const c
+
 @[simp] theorem hasVanishingConeVariation_zero {E' : Type*} [SeminormedAddCommGroup E'] :
     HasVanishingConeVariation (0 : X → E') := hasVanishingConeVariation_const 0
+
 @[simp] theorem hasVanishingConeVariation_one {R : Type*} [PseudoMetricSpace R] [One R] :
     HasVanishingConeVariation (1 : X → R) := hasVanishingConeVariation_const 1
 
@@ -140,16 +145,20 @@ theorem isGeometricallySlowlyOscillating_def (f : X →ᵇ E) :
     IsGeometricallySlowlyOscillating f =
       (@CoarseSpace.IsHigsonFunction X E _ (CoarseSpace.ofPseudoMetricSpace X) _ f ∧
         HasVanishingConeVariation (f : X → E)) := by rfl
+
 @[simp, grind =] theorem isGeometricallySlowlyOscillating_iff {f : X →ᵇ E} :
     IsGeometricallySlowlyOscillating f ↔
       @CoarseSpace.IsHigsonFunction X E _ (CoarseSpace.ofPseudoMetricSpace X) _ f ∧
         HasVanishingConeVariation (f : X → E) := Iff.rfl
+
 theorem isGeometricallySlowlyOscillating_const (c : E) :
     IsGeometricallySlowlyOscillating (BoundedContinuousFunction.const X c) :=
   ⟨@CoarseSpace.isHigsonFunction_const X E _ (CoarseSpace.ofPseudoMetricSpace X) _ c,
     hasVanishingConeVariation_const c⟩
+
 theorem IsGeometricallySlowlyOscillating.zero {E' : Type*} [SeminormedAddCommGroup E'] :
     IsGeometricallySlowlyOscillating (0 : X →ᵇ E') := isGeometricallySlowlyOscillating_const 0
+
 theorem IsGeometricallySlowlyOscillating.one {R : Type*} [PseudoMetricSpace R] [One R] :
     IsGeometricallySlowlyOscillating (1 : X →ᵇ R) := isGeometricallySlowlyOscillating_const 1
 
@@ -158,15 +167,18 @@ theorem IsGeometricallySlowlyOscillating.add {E' : Type*} [SeminormedAddCommGrou
     (hg : IsGeometricallySlowlyOscillating g) : IsGeometricallySlowlyOscillating (f + g) :=
   let _ := CoarseSpace.ofPseudoMetricSpace X
   ⟨CoarseSpace.IsHigsonFunction.add hf.1 hg.1, hf.2.add hg.2⟩
+
 theorem IsGeometricallySlowlyOscillating.neg {E' : Type*} [SeminormedAddCommGroup E']
     {f : X →ᵇ E'} (hf : IsGeometricallySlowlyOscillating f) :
     IsGeometricallySlowlyOscillating (-f) :=
   let _ := CoarseSpace.ofPseudoMetricSpace X
   ⟨CoarseSpace.IsHigsonFunction.neg hf.1, hf.2.neg⟩
+
 theorem IsGeometricallySlowlyOscillating.sub {E' : Type*} [SeminormedAddCommGroup E']
     {f g : X →ᵇ E'} (hf : IsGeometricallySlowlyOscillating f)
     (hg : IsGeometricallySlowlyOscillating g) : IsGeometricallySlowlyOscillating (f - g) :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
+
 theorem IsGeometricallySlowlyOscillating.smul {𝕜 E' : Type*} [NormedField 𝕜]
     [SeminormedAddCommGroup E'] [NormedSpace 𝕜 E'] (c : 𝕜) {f : X →ᵇ E'}
     (hf : IsGeometricallySlowlyOscillating f) : IsGeometricallySlowlyOscillating (c • f) :=
@@ -208,6 +220,7 @@ theorem IsGeometricallySlowlyOscillating.star {E' : Type*} [SeminormedAddCommGro
     (hf : IsGeometricallySlowlyOscillating f) : IsGeometricallySlowlyOscillating (star f) :=
   let _ := CoarseSpace.ofPseudoMetricSpace X
   ⟨CoarseSpace.IsHigsonFunction.star hf.1, hf.2.star⟩
+
 theorem IsGeometricallySlowlyOscillating.comp_lipschitz {F : Type*} [PseudoMetricSpace F]
     {C : ℝ≥0} {g : E → F} (hg : LipschitzWith C g) {f : X →ᵇ E}
     (hf : IsGeometricallySlowlyOscillating f) : IsGeometricallySlowlyOscillating (f.comp g hg) :=
@@ -458,8 +471,10 @@ def qgSubalgebra (X 𝕜 : Type*) [PseudoMetricSpace X] [NormedField 𝕜] : Sub
 
 theorem qgSubalgebra_def (X 𝕜 : Type*) [PseudoMetricSpace X] [NormedField 𝕜] :
     (qgSubalgebra X 𝕜 : Set (X →ᵇ 𝕜)) = {f | IsGeometricallySlowlyOscillating f} := by rfl
+
 @[simp, grind =] theorem mem_qgSubalgebra_iff {X 𝕜 : Type*} [PseudoMetricSpace X] [NormedField 𝕜]
     {f : X →ᵇ 𝕜} : f ∈ qgSubalgebra X 𝕜 ↔ IsGeometricallySlowlyOscillating f := Iff.rfl
+
 instance isClosed_qgSubalgebra (X 𝕜 : Type*) [PseudoMetricSpace X] [NormedField 𝕜] :
     IsClosed (qgSubalgebra X 𝕜 : Set (X →ᵇ 𝕜)) := IsGeometricallySlowlyOscillating.isClosed
 
@@ -471,24 +486,30 @@ noncomputable def qgStarSubalgebra (X : Type*) [PseudoMetricSpace X] :
 
 theorem qgStarSubalgebra_def (X : Type*) [PseudoMetricSpace X] :
     (qgStarSubalgebra X : Set (X →ᵇ ℂ)) = {f | IsGeometricallySlowlyOscillating f} := by rfl
+
 @[simp, grind =] theorem mem_qgStarSubalgebra_iff {X : Type*} [PseudoMetricSpace X] {f : X →ᵇ ℂ} :
     f ∈ qgStarSubalgebra X ↔ IsGeometricallySlowlyOscillating f := Iff.rfl
+
 @[simp] theorem qgStarSubalgebra_toSubalgebra (X : Type*) [PseudoMetricSpace X] :
     (qgStarSubalgebra X).toSubalgebra = qgSubalgebra X ℂ := by rfl
+
 instance isClosed_qgStarSubalgebra (X : Type*) [PseudoMetricSpace X] :
     IsClosed (qgStarSubalgebra X : Set (X →ᵇ ℂ)) := IsGeometricallySlowlyOscillating.isClosed
 
 theorem qgSubalgebra_le_higsonSubalgebra (X 𝕜 : Type*) [PseudoMetricSpace X] [NormedField 𝕜] :
     qgSubalgebra X 𝕜 ≤ @CoarseSpace.higsonSubalgebra X 𝕜 _ (CoarseSpace.ofPseudoMetricSpace X) _ :=
   fun _ hf ↦ hf.1
+
 theorem qgStarSubalgebra_le_higsonStarSubalgebra (X : Type*) [PseudoMetricSpace X] :
     qgStarSubalgebra X ≤
       @CoarseSpace.higsonStarSubalgebra X _ (CoarseSpace.ofPseudoMetricSpace X) := fun _ hf ↦ hf.1
+
 theorem coarseVanishingIdeal_subset_qgSubalgebra (X 𝕜 : Type*) [PseudoMetricSpace X]
     [NormedField 𝕜] :
     (@CoarseSpace.coarseVanishingIdeal X 𝕜 _ (CoarseSpace.ofPseudoMetricSpace X) _ :
         Set (X →ᵇ 𝕜)) ⊆ (qgSubalgebra X 𝕜 : Set (X →ᵇ 𝕜)) :=
   fun _ hf ↦ vanishesAtCoarseInfinity_isGeometricallySlowlyOscillating hf
+
 theorem coarseVanishingIdeal_subset_qgStarSubalgebra (X : Type*) [PseudoMetricSpace X] :
     (@CoarseSpace.coarseVanishingIdeal X ℂ _ (CoarseSpace.ofPseudoMetricSpace X) _ :
         Set (X →ᵇ ℂ)) ⊆ (qgStarSubalgebra X : Set (X →ᵇ ℂ)) :=
@@ -505,11 +526,13 @@ theorem qgVanishingIdeal_def (X 𝕜 : Type*) [PseudoMetricSpace X] [NormedField
     qgVanishingIdeal X 𝕜 =
       (@CoarseSpace.coarseVanishingIdeal X 𝕜 _ (CoarseSpace.ofPseudoMetricSpace X) _).comap
         (qgSubalgebra X 𝕜).val := by rfl
+
 @[simp, grind =] theorem mem_qgVanishingIdeal_iff {X 𝕜 : Type*} [PseudoMetricSpace X]
     [NormedField 𝕜] {f : qgSubalgebra X 𝕜} :
     f ∈ qgVanishingIdeal X 𝕜 ↔
       @CoarseSpace.VanishesAtCoarseInfinity X 𝕜 _ (CoarseSpace.ofPseudoMetricSpace X) _ f :=
   Iff.rfl
+
 instance isClosed_qgVanishingIdeal (X 𝕜 : Type*) [PseudoMetricSpace X] [NormedField 𝕜] :
     IsClosed (qgVanishingIdeal X 𝕜 : Set (qgSubalgebra X 𝕜)) :=
   (@CoarseSpace.isClosed_coarseVanishingIdeal X 𝕜 _
@@ -526,15 +549,18 @@ theorem qgStarVanishingIdeal_def (X : Type*) [PseudoMetricSpace X] :
     qgStarVanishingIdeal X =
       (@CoarseSpace.coarseVanishingIdeal X ℂ _ (CoarseSpace.ofPseudoMetricSpace X) _).comap
         (qgStarSubalgebra X).subtype := by rfl
+
 @[simp, grind =] theorem mem_qgStarVanishingIdeal_iff {X : Type*} [PseudoMetricSpace X]
     {f : qgStarSubalgebra X} :
     f ∈ qgStarVanishingIdeal X ↔
       @CoarseSpace.VanishesAtCoarseInfinity X ℂ _ (CoarseSpace.ofPseudoMetricSpace X) _ f :=
   Iff.rfl
+
 instance isClosed_qgStarVanishingIdeal (X : Type*) [PseudoMetricSpace X] :
     IsClosed (qgStarVanishingIdeal X : Set (qgStarSubalgebra X)) :=
   (@CoarseSpace.isClosed_coarseVanishingIdeal X ℂ _
     (CoarseSpace.ofPseudoMetricSpace X) _).preimage continuous_subtype_val
+
 theorem star_mem_qgStarVanishingIdeal {X : Type*} [PseudoMetricSpace X] {f : qgStarSubalgebra X}
     (hf : f ∈ qgStarVanishingIdeal X) : star f ∈ qgStarVanishingIdeal X :=
   @CoarseSpace.VanishesAtCoarseInfinity.star X ℂ _ (CoarseSpace.ofPseudoMetricSpace X) _ _ _ f hf
@@ -556,13 +582,17 @@ noncomputable def qgUnit {X : Type u} [PseudoMetricSpace X] (x : X) :
 theorem qgUnit_def (X : Type u) [PseudoMetricSpace X] :
     (qgUnit : X → QuasiGeodesicCompactification X) =
       TopologicalSpace.gelfandUnit (qgStarSubalgebra X) := by rfl
+
 theorem qgUnit_apply {X : Type u} [PseudoMetricSpace X] (x : X) :
     qgUnit x = TopologicalSpace.gelfandUnit (qgStarSubalgebra X) x := by rfl
+
 @[simp, grind =] theorem qgUnit_apply_apply {X : Type u} [PseudoMetricSpace X] (x : X)
     (f : qgStarSubalgebra X) : qgUnit x f = (f : X →ᵇ ℂ) x :=
   TopologicalSpace.gelfandUnit_apply_apply (qgStarSubalgebra X) x f
+
 @[continuity, fun_prop] theorem continuous_qgUnit (X : Type u) [PseudoMetricSpace X] :
     Continuous (qgUnit (X := X)) := TopologicalSpace.continuous_gelfandUnit (qgStarSubalgebra X)
+
 theorem denseRange_qgUnit (X : Type u) [PseudoMetricSpace X] : DenseRange (qgUnit (X := X)) :=
   TopologicalSpace.denseRange_gelfandUnit (qgStarSubalgebra X)
 
@@ -575,19 +605,24 @@ noncomputable def qgExtension {X : Type u} [PseudoMetricSpace X] :
 theorem qgExtension_def (X : Type u) [PseudoMetricSpace X] :
     (qgExtension : qgStarSubalgebra X ≃⋆ₐ[ℂ] C(QuasiGeodesicCompactification X, ℂ)) =
       TopologicalSpace.gelfandExtension (qgStarSubalgebra X) := by rfl
+
 @[simp, grind =] theorem qgExtension_apply {X : Type u} [PseudoMetricSpace X]
     (f : qgStarSubalgebra X) (ω : QuasiGeodesicCompactification X) :
     qgExtension f ω = ω f := TopologicalSpace.gelfandExtension_apply (qgStarSubalgebra X) f ω
+
 @[grind =] theorem qgExtension_qgUnit {X : Type u} [PseudoMetricSpace X] (f : qgStarSubalgebra X)
     (x : X) : qgExtension f (qgUnit x) = (f : X →ᵇ ℂ) x :=
   TopologicalSpace.gelfandExtension_gelfandUnit (qgStarSubalgebra X) f x
+
 theorem qgExtension_comp_qgUnit {X : Type u} [PseudoMetricSpace X] (f : qgStarSubalgebra X) :
     (qgExtension f : QuasiGeodesicCompactification X → ℂ) ∘ qgUnit = (f : X →ᵇ ℂ) :=
   TopologicalSpace.gelfandExtension_comp_gelfandUnit (qgStarSubalgebra X) f
+
 theorem eq_qgExtension_of_comp_qgUnit {X : Type u} [PseudoMetricSpace X] {f : qgStarSubalgebra X}
     {g : C(QuasiGeodesicCompactification X, ℂ)}
     (h : (g : QuasiGeodesicCompactification X → ℂ) ∘ qgUnit = (f : X →ᵇ ℂ)) :
     g = qgExtension f := TopologicalSpace.eq_gelfandExtension_of_comp_gelfandUnit h
+
 theorem mem_qgStarSubalgebra_iff_exists_continuous_extension {X : Type u} [PseudoMetricSpace X]
     (f : X →ᵇ ℂ) :
     f ∈ qgStarSubalgebra X ↔ ∃ g : C(QuasiGeodesicCompactification X, ℂ),
@@ -601,10 +636,12 @@ noncomputable def quasiGeodesicBoundary (X : Type u) [PseudoMetricSpace X] :
 
 theorem quasiGeodesicBoundary_def (X : Type u) [PseudoMetricSpace X] :
     quasiGeodesicBoundary X = TopologicalSpace.gelfandRemainder (qgStarSubalgebra X) := by rfl
+
 @[simp, grind =] theorem mem_quasiGeodesicBoundary_iff {X : Type u} [PseudoMetricSpace X]
     {ω : QuasiGeodesicCompactification X} :
     ω ∈ quasiGeodesicBoundary X ↔ ω ∉ Set.range (qgUnit (X := X)) :=
   TopologicalSpace.mem_gelfandRemainder_iff (qgStarSubalgebra X)
+
 theorem qgUnit_notMem_quasiGeodesicBoundary {X : Type u} [PseudoMetricSpace X] (x : X) :
     qgUnit x ∉ quasiGeodesicBoundary X :=
   TopologicalSpace.gelfandUnit_notMem_gelfandRemainder (qgStarSubalgebra X) x
@@ -640,15 +677,19 @@ variable {X : Type u} [MetricSpace X] [ProperSpace X]
 @[simp, grind =] theorem qgHausdorffCompactificationHomeomorph_emb (x : X) :
     qgHausdorffCompactificationHomeomorph X ((qgHausdorffCompactification X).emb x) = qgUnit x :=
   (isHausdorffCompactification_qgUnit (X := X)).toHausdorffCompactificationHomeomorph_emb x
+
 theorem isOpen_range_qgUnit : IsOpen (Set.range (qgUnit (X := X))) :=
   (isHausdorffCompactification_qgUnit (X := X)).isOpen_range_iff_locallyCompactSpace.mpr
     inferInstance
+
 theorem isClosed_quasiGeodesicBoundary : IsClosed (quasiGeodesicBoundary X) := by
   rw [quasiGeodesicBoundary_def, TopologicalSpace.gelfandRemainder_def,
     TopologicalSpace.compactificationRemainder_def]
   exact isOpen_range_qgUnit.isClosed_compl
+
 theorem isCompact_quasiGeodesicBoundary : IsCompact (quasiGeodesicBoundary X) :=
   isClosed_quasiGeodesicBoundary.isCompact
+
 theorem vanishesAtCoarseInfinity_iff_eq_zero_on_quasiGeodesicBoundary (f : qgStarSubalgebra X) :
     @CoarseSpace.VanishesAtCoarseInfinity X ℂ _ (CoarseSpace.ofPseudoMetricSpace X) _ f ↔
       ∀ ω ∈ quasiGeodesicBoundary X, qgExtension f ω = 0 :=
@@ -704,6 +745,7 @@ noncomputable def qgPullbackStarAlgHom : qgStarSubalgebra Y →⋆ₐ[ℂ] qgSta
 theorem qgPullbackStarAlgHom_def (g : qgStarSubalgebra Y) :
     (qgPullbackStarAlgHom φ hφ g : X →ᵇ ℂ) = (g : Y →ᵇ ℂ).compContinuous φ :=
   TopologicalSpace.gelfandPullbackStarAlgHom_def (qgStarSubalgebra X) (qgStarSubalgebra Y) φ _ g
+
 @[simp, grind =] theorem coe_qgPullbackStarAlgHom_apply (g : qgStarSubalgebra Y) (x : X) :
     (qgPullbackStarAlgHom φ hφ g : X →ᵇ ℂ) x = (g : Y →ᵇ ℂ) (φ x) :=
   TopologicalSpace.gelfandPullbackStarAlgHom_apply_apply (qgStarSubalgebra X)
@@ -724,11 +766,13 @@ theorem qgCompactificationMap_def :
         fun _ hg ↦ mem_qgStarSubalgebra_iff.mpr
           (IsGeometricallySlowlyOscillating.comp_isQuasiIsometricEmbedding φ hφ
             (mem_qgStarSubalgebra_iff.mp hg)) := by rfl
+
 @[simp, grind =] theorem qgCompactificationMap_apply_apply (ω : QuasiGeodesicCompactification X)
     (g : qgStarSubalgebra Y) :
     qgCompactificationMap φ hφ ω g = ω (qgPullbackStarAlgHom φ hφ g) :=
   TopologicalSpace.gelfandCompactificationMap_apply_apply (qgStarSubalgebra X)
     (qgStarSubalgebra Y) φ _ ω g
+
 @[simp, grind =] theorem qgCompactificationMap_qgUnit (x : X) :
     qgCompactificationMap φ hφ (qgUnit x) = qgUnit (φ x) := by ext g; simp
 
@@ -738,6 +782,7 @@ end PullbackMap
     qgCompactificationMap (ContinuousMap.id X) isometry_id.isQuasiIsometricEmbedding =
       ContinuousMap.id (QuasiGeodesicCompactification X) :=
   TopologicalSpace.gelfandCompactificationMap_id (qgStarSubalgebra X)
+
 theorem qgCompactificationMap_comp {X : Type u} {Y : Type v} {Z : Type w}
     [PseudoMetricSpace X] [PseudoMetricSpace Y] [PseudoMetricSpace Z] {L₁ C₁ L₂ C₂ : ℝ}
     (φ : C(X, Y)) (hφ : IsQuasiIsometricEmbedding L₁ C₁ φ)
@@ -798,9 +843,11 @@ theorem HasVanishingConeVariation.cauchySeq_comp {E : Type*} [PseudoMetricSpace 
   obtain ⟨m, hm1, hosc⟩ := hf ε hε k' (hg.one_le.trans (le_max_left k Q)) (g 1) g hray' rfl
   exact ⟨m, fun i hi j hj ↦
     hosc (g i) (hray'.mem_qgCone rfl hm1 hi) (g j) (hray'.mem_qgCone rfl hm1 hj)⟩
+
 theorem cauchySeq_comp_integralQuasiGeodesicRay {k Q : ℝ} {g : ℕ → X}
     (hg : IsIntegralQuasiGeodesicRay k Q g) (f : qgStarSubalgebra X) :
     CauchySeq (fun n ↦ (f : X →ᵇ ℂ) (g n)) := f.2.2.cauchySeq_comp hg
+
 theorem tendsto_comp_integralQuasiGeodesicRay {k Q : ℝ} {g : ℕ → X}
     (hg : IsIntegralQuasiGeodesicRay k Q g) (f : qgStarSubalgebra X) :
     Tendsto (fun n ↦ (f : X →ᵇ ℂ) (g n)) atTop
@@ -826,14 +873,17 @@ noncomputable def qgRayLimit {k Q : ℝ} {g : ℕ → X} (hg : IsIntegralQuasiGe
 @[simp, grind =] theorem qgRayLimit_apply {k Q : ℝ} {g : ℕ → X}
     (hg : IsIntegralQuasiGeodesicRay k Q g) (f : qgStarSubalgebra X) :
     qgRayLimit hg f = limUnder atTop fun n ↦ (f : X →ᵇ ℂ) (g n) := by rfl
+
 @[grind =] theorem qgExtension_qgRayLimit {k Q : ℝ} {g : ℕ → X}
     (hg : IsIntegralQuasiGeodesicRay k Q g) (f : qgStarSubalgebra X) :
     qgExtension f (qgRayLimit hg) = limUnder atTop fun n ↦ (f : X →ᵇ ℂ) (g n) := by
   rw [qgExtension_apply, qgRayLimit_apply]
+
 theorem tendsto_eval_qgRayLimit {k Q : ℝ} {g : ℕ → X} (hg : IsIntegralQuasiGeodesicRay k Q g)
     (f : qgStarSubalgebra X) :
     Tendsto (fun n ↦ (f : X →ᵇ ℂ) (g n)) atTop (𝓝 (qgExtension f (qgRayLimit hg))) := by
   rw [qgExtension_qgRayLimit]; exact tendsto_comp_integralQuasiGeodesicRay hg f
+
 theorem tendsto_qgUnit_qgRayLimit {k Q : ℝ} {g : ℕ → X} (hg : IsIntegralQuasiGeodesicRay k Q g) :
     Tendsto (fun n ↦ qgUnit (g n)) atTop (𝓝 (qgRayLimit hg)) := by
   rw [tendsto_subtype_rng, tendsto_iff_forall_eval_tendsto_topDualPairing]
@@ -841,6 +891,7 @@ theorem tendsto_qgUnit_qgRayLimit {k Q : ℝ} {g : ℕ → X} (hg : IsIntegralQu
   change Tendsto (fun n ↦ qgUnit (g n) f) atTop (𝓝 (qgRayLimit hg f))
   simp only [qgUnit_apply_apply, qgRayLimit_apply]
   exact tendsto_comp_integralQuasiGeodesicRay hg f
+
 theorem eq_qgRayLimit_of_tendsto_qgUnit {k Q : ℝ} {g : ℕ → X}
     (hg : IsIntegralQuasiGeodesicRay k Q g) {ω : QuasiGeodesicCompactification X}
     (hω : Tendsto (fun n ↦ qgUnit (g n)) atTop (𝓝 ω)) : ω = qgRayLimit hg :=
@@ -1093,9 +1144,11 @@ theorem quasiGeodesicBoundary_eq_empty_of_compactSpace {X : Type u} [MetricSpace
     [CompactSpace X] : quasiGeodesicBoundary X = ∅ := by
   rw [quasiGeodesicBoundary_def, TopologicalSpace.gelfandRemainder_def]
   exact (isHausdorffCompactification_qgUnit (X := X)).remainder_eq_empty_of_compactSpace
+
 theorem isEmpty_quasiGeodesicBoundary_of_compactSpace {X : Type u} [MetricSpace X]
     [CompactSpace X] : IsEmpty (quasiGeodesicBoundary X) :=
   Set.isEmpty_coe_sort.mpr quasiGeodesicBoundary_eq_empty_of_compactSpace
+
 /-- **Compactness witness**: `Set.Icc (0 : ℝ) 1` has empty quasi-geodesic boundary. -/
 theorem isEmpty_quasiGeodesicBoundary_unitInterval :
     IsEmpty (quasiGeodesicBoundary (Set.Icc (0 : ℝ) 1)) :=

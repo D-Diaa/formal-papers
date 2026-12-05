@@ -46,12 +46,16 @@ namespace ProbabilityTheory
 
 private noncomputable def setFinset {V : Type*} [Fintype V] (R : Set V) : Finset V :=
   @Finset.filter V (· ∈ R) (Classical.decPred _) Finset.univ
+
 @[simp] private lemma mem_setFinset {V : Type*} [Fintype V] {R : Set V} {u : V} :
     u ∈ setFinset R ↔ u ∈ R := by simp [setFinset]
+
 @[simp] private lemma coe_setFinset {V : Type*} [Fintype V] (R : Set V) :
     ((setFinset R : Finset V) : Set V) = R := by ext u; simp
+
 @[simp] private lemma setFinset_univ {V : Type*} [Fintype V] :
     setFinset (Set.univ : Set V) = Finset.univ := by ext u; simp
+
 private lemma setFinset_insert {V : Type*} [DecidableEq V] [Fintype V] (r : V) (R : Set V) :
     setFinset (insert r R) = insert r (setFinset R) := by ext u; simp
 
@@ -153,12 +157,16 @@ private lemma mul_cylinderMarginal_insert_eq [DecidableEq V]
 /-- Discrete conditional ADMG (CADMG) kernel over random vertices `S : Set V` (given fixed `Sᶜ`). -/
 def IsCADMGKernel (S : Set V) (q : (∀ v, α v) → ℝ) : Prop :=
   (∀ x, 0 ≤ q x) ∧ ∀ x, cylinderMarginal q Sᶜ x = 1
+
 theorem isCADMGKernel_def (S : Set V) (q : (∀ v, α v) → ℝ) :
     IsCADMGKernel S q = ((∀ x, 0 ≤ q x) ∧ ∀ x, cylinderMarginal q Sᶜ x = 1) := by rfl
+
 @[simp, grind =] theorem isCADMGKernel_iff {S : Set V} {q : (∀ v, α v) → ℝ} :
     IsCADMGKernel S q ↔ (∀ x, 0 ≤ q x) ∧ ∀ x, cylinderMarginal q Sᶜ x = 1 := by rfl
+
 theorem IsCADMGKernel.nonneg {S : Set V} {q : (∀ v, α v) → ℝ} (hq : IsCADMGKernel S q)
     (x : ∀ v, α v) : 0 ≤ q x := hq.1 x
+
 theorem IsCADMGKernel.cylinderMarginal_compl_eq_one {S : Set V} {q : (∀ v, α v) → ℝ}
     (hq : IsCADMGKernel S q) (x : ∀ v, α v) : cylinderMarginal q Sᶜ x = 1 := hq.2 x
 
@@ -179,12 +187,16 @@ theorem isCADMGKernel_univ_iff [Fintype (∀ v, α v)] [Nonempty (∀ v, α v)]
 /-- Strictly positive discrete CADMG kernel over `S : Set V`. -/
 def IsPositiveCADMGKernel (S : Set V) (q : (∀ v, α v) → ℝ) : Prop :=
   IsCADMGKernel S q ∧ ∀ x, 0 < q x
+
 theorem isPositiveCADMGKernel_def (S : Set V) (q : (∀ v, α v) → ℝ) :
     IsPositiveCADMGKernel S q = (IsCADMGKernel S q ∧ ∀ x, 0 < q x) := by rfl
+
 @[simp, grind =] theorem isPositiveCADMGKernel_iff {S : Set V} {q : (∀ v, α v) → ℝ} :
     IsPositiveCADMGKernel S q ↔ IsCADMGKernel S q ∧ ∀ x, 0 < q x := by rfl
+
 theorem IsPositiveCADMGKernel.isCADMGKernel {S : Set V} {q : (∀ v, α v) → ℝ}
     (hq : IsPositiveCADMGKernel S q) : IsCADMGKernel S q := hq.1
+
 theorem IsPositiveCADMGKernel.pos {S : Set V} {q : (∀ v, α v) → ℝ}
     (hq : IsPositiveCADMGKernel S q) (x : ∀ v, α v) : 0 < q x := hq.2 x
 
@@ -197,6 +209,7 @@ variable {V : Type*}
 
 private lemma induce_dir_adj {G : MixedGraph V} {S : Set V} {x y : S} :
     (G.induce S).dir.Adj x y ↔ G.dir.Adj x.1 y.1 := by rw [dir_induce, Digraph.induce_adj]
+
 private lemma induce_bidir_adj {G : MixedGraph V} {S : Set V} {x y : S} :
     (G.induce S).bidir.Adj x y ↔ G.bidir.Adj x.1 y.1 := by rw [bidir_induce]; rfl
 
@@ -269,12 +282,15 @@ variable [Fintype V]
 -/
 noncomputable def inducedDistricts (G : MixedGraph V) (R : Set V) : Finset (Set V) := by
   classical exact (Finset.univ.filter (· ∈ R)).image (G.fixSet Rᶜ).district
+
 theorem inducedDistricts_def (G : MixedGraph V) (R : Set V) :
     G.inducedDistricts R =
       (by classical exact (Finset.univ.filter (· ∈ R)).image (G.fixSet Rᶜ).district) := by rfl
+
 @[simp, grind =] theorem mem_inducedDistricts_iff {G : MixedGraph V} {R D : Set V} :
     D ∈ G.inducedDistricts R ↔ ∃ v ∈ R, (G.fixSet Rᶜ).district v = D := by
   classical simp [inducedDistricts]
+
 @[simp] theorem inducedDistricts_empty (G : MixedGraph V) : G.inducedDistricts ∅ = ∅ := by
   ext D; simp
 
@@ -383,10 +399,12 @@ noncomputable def fixKernel (G : MixedGraph V) (S : Set V) (r : V) (q : (∀ v, 
     (x : ∀ v, α v) : ℝ :=
   q x * cylinderMarginal q (Sᶜ ∪ (G.fixSet Sᶜ).markovBlanket r) x /
     cylinderMarginal q (Sᶜ ∪ insert r ((G.fixSet Sᶜ).markovBlanket r)) x
+
 theorem fixKernel_def (G : MixedGraph V) (S : Set V) (r : V) (q : (∀ v, α v) → ℝ) :
     G.fixKernel S r q = fun x ↦
       q x * cylinderMarginal q (Sᶜ ∪ (G.fixSet Sᶜ).markovBlanket r) x /
         cylinderMarginal q (Sᶜ ∪ insert r ((G.fixSet Sᶜ).markovBlanket r)) x := by rfl
+
 @[simp, grind =] theorem fixKernel_apply (G : MixedGraph V) (S : Set V) (r : V)
     (q : (∀ v, α v) → ℝ) (x : ∀ v, α v) :
     G.fixKernel S r q x =
@@ -418,8 +436,10 @@ noncomputable def fixSeqKernel (G : MixedGraph V) :
     Set V → List V → ((∀ v, α v) → ℝ) → (∀ v, α v) → ℝ
   | _, [], q => q
   | S, r :: rs, q => G.fixSeqKernel (S \ {r}) rs (G.fixKernel S r q)
+
 @[simp, grind =] theorem fixSeqKernel_nil (G : MixedGraph V) (S : Set V) (q : (∀ v, α v) → ℝ) :
     G.fixSeqKernel S [] q = q := by rfl
+
 @[simp, grind =] theorem fixSeqKernel_cons (G : MixedGraph V) (S : Set V) (r : V) (rs : List V)
     (q : (∀ v, α v) → ℝ) :
     G.fixSeqKernel S (r :: rs) q = G.fixSeqKernel (S \ {r}) rs (G.fixKernel S r q) := by rfl
@@ -441,6 +461,7 @@ def IsNestedMarkov (G : MixedGraph V) (p : (∀ v, α v) → ℝ) : Prop :=
         q S x * cylinderMarginal (q S) (Sᶜ ∪ (G.fixSet Sᶜ).markovBlanket r) x) ∧
     (∀ ⦃R : Set V⦄, G.IsReachableSet R → ∀ x : ∀ v, α v,
       q R x = ∏ D ∈ G.inducedDistricts R, q D x)
+
 theorem isNestedMarkov_def (G : MixedGraph V) (p : (∀ v, α v) → ℝ) :
     G.IsNestedMarkov p = (Nonempty (∀ v, α v) ∧ ∃ q : Set V → (∀ v, α v) → ℝ, q Set.univ = p ∧
       (∀ ⦃R : Set V⦄, G.IsReachableSet R →
@@ -450,6 +471,7 @@ theorem isNestedMarkov_def (G : MixedGraph V) (p : (∀ v, α v) → ℝ) :
           q S x * cylinderMarginal (q S) (Sᶜ ∪ (G.fixSet Sᶜ).markovBlanket r) x) ∧
       (∀ ⦃R : Set V⦄, G.IsReachableSet R → ∀ x : ∀ v, α v,
         q R x = ∏ D ∈ G.inducedDistricts R, q D x)) := by rfl
+
 @[grind =] theorem isNestedMarkov_iff {G : MixedGraph V} {p : (∀ v, α v) → ℝ} :
     G.IsNestedMarkov p ↔ Nonempty (∀ v, α v) ∧ ∃ q : Set V → (∀ v, α v) → ℝ, q Set.univ = p ∧
       (∀ ⦃R : Set V⦄, G.IsReachableSet R →
@@ -512,7 +534,9 @@ variable {V : Type*} [Fintype V] {α : V → Type*}
 
 /-- Independent product distribution `∏ v : V, ν v (x v)` on `∀ v, α v`. -/
 def prodDist (ν : ∀ v, α v → ℝ) (x : ∀ v, α v) : ℝ := ∏ v : V, ν v (x v)
+
 theorem prodDist_def (ν : ∀ v, α v → ℝ) : prodDist ν = fun x ↦ ∏ v : V, ν v (x v) := by rfl
+
 @[simp, grind =] theorem prodDist_apply (ν : ∀ v, α v → ℝ) (x : ∀ v, α v) :
     prodDist ν x = ∏ v : V, ν v (x v) := by rfl
 
@@ -522,9 +546,11 @@ theorem prodDist_pos {ν : ∀ v, α v → ℝ} (hpos : ∀ v a, 0 < ν v a) (x 
 
 private noncomputable def subsetProdKernel (ν : ∀ v, α v → ℝ) (R : Set V) (x : ∀ v, α v) : ℝ :=
   ∏ v ∈ setFinset R, ν v (x v)
+
 private lemma dependsOn_subsetProdKernel (ν : ∀ v, α v → ℝ) (R : Set V) :
     DependsOn (subsetProdKernel ν R) R :=
   fun _ _ hxy ↦ Finset.prod_congr rfl fun v hv ↦ by rw [hxy v (mem_setFinset.mp hv)]
+
 private lemma subsetProdKernel_insert (ν : ∀ v, α v → ℝ) {R : Set V} {r : V} (hr : r ∉ R)
     (x : ∀ v, α v) :
     subsetProdKernel ν (insert r R) x = ν r (x r) * subsetProdKernel ν R x := by
@@ -565,11 +591,14 @@ theorem isProbDist_prodDist [Fintype (∀ v, α v)] {ν : ∀ v, α v → ℝ}
 /-- Uniform probability distribution `(∏ v, (Fintype.card (α v) : ℝ))⁻¹` on `∀ v, α v`. -/
 noncomputable def uniformConfigDist (_ : ∀ v, α v) : ℝ :=
   (∏ v : V, (Fintype.card (α v) : ℝ))⁻¹
+
 theorem uniformConfigDist_def :
     (uniformConfigDist : ((∀ v, α v) → ℝ)) =
       fun _ ↦ (∏ v : V, (Fintype.card (α v) : ℝ))⁻¹ := by rfl
+
 @[simp, grind =] theorem uniformConfigDist_apply (x : ∀ v, α v) :
     uniformConfigDist x = (∏ v : V, (Fintype.card (α v) : ℝ))⁻¹ := by rfl
+
 private lemma uniformConfigDist_eq_prodDist :
     (uniformConfigDist : ((∀ v, α v) → ℝ)) =
       prodDist (fun v (_ : α v) ↦ (Fintype.card (α v) : ℝ)⁻¹) := by

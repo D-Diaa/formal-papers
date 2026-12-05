@@ -746,10 +746,15 @@ section AddCommGroup
 variable [AddCommGroup M]
 
 instance : Zero (RestrictedAction φ M) := ⟨⟨0⟩⟩
+
 instance : Add (RestrictedAction φ M) := ⟨fun a b ↦ ⟨a.val + b.val⟩⟩
+
 instance : Neg (RestrictedAction φ M) := ⟨fun a ↦ ⟨-a.val⟩⟩
+
 instance : Sub (RestrictedAction φ M) := ⟨fun a b ↦ ⟨a.val - b.val⟩⟩
+
 instance : SMul ℕ (RestrictedAction φ M) := ⟨fun n a ↦ ⟨n • a.val⟩⟩
+
 instance : SMul ℤ (RestrictedAction φ M) := ⟨fun n a ↦ ⟨n • a.val⟩⟩
 
 instance : AddCommGroup (RestrictedAction φ M) :=

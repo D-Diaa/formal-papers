@@ -1216,6 +1216,7 @@ private def state00 : Mat2Q →ₗ[ℚ] ℚ where
 private lemma state00_apply (M : Mat2Q) : state00 M = M 0 0 := rfl
 
 private def matP : Mat2Q := Matrix.single 0 0 1
+
 private def matX : Mat2Q := Matrix.single 0 1 1 + Matrix.single 1 0 1
 
 private lemma matP_mul_apply00 (M : Mat2Q) : (matP * M) 0 0 = M 0 0 := by

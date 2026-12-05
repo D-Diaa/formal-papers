@@ -185,6 +185,7 @@ lemma riemannianMetricEval_one_self (v : ℂ) :
 @[expose] def planeBasisVec (i : Fin 2) : ℂ := if i = 0 then 1 else Complex.I
 
 @[simp] lemma planeBasisVec_zero : planeBasisVec 0 = 1 := rfl
+
 @[simp] lemma planeBasisVec_one : planeBasisVec 1 = Complex.I := rfl
 
 /-- Pullback of a `2 × 2` real matrix metric `g` along a continuous ℝ-linear map `L : ℂ →L[ℝ] ℂ`. -/

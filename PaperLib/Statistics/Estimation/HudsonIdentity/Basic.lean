@@ -111,19 +111,24 @@ namespace HudsonExponentialFamily
 /-- The open support interval `{x : ℝ | E.lower < (x : EReal) ∧ (x : EReal) < E.upper}`. -/
 @[expose] def support (E : HudsonExponentialFamily) : Set ℝ :=
   {x : ℝ | E.lower < (x : EReal) ∧ (x : EReal) < E.upper}
+
 /-- Unfolding formula for `HudsonExponentialFamily.support`. -/
 theorem support_def (E : HudsonExponentialFamily) :
     E.support = {x : ℝ | E.lower < (x : EReal) ∧ (x : EReal) < E.upper} := rfl
+
 /-- Membership characterization for `HudsonExponentialFamily.support`. -/
 @[simp, grind =] theorem mem_support_iff (E : HudsonExponentialFamily) (x : ℝ) :
     x ∈ E.support ↔ E.lower < (x : EReal) ∧ (x : EReal) < E.upper := Iff.rfl
+
 /-- The support interval `E.support` is open in `ℝ`. -/
 theorem isOpen_support (E : HudsonExponentialFamily) : IsOpen E.support :=
   (isOpen_Ioi.preimage continuous_coe_real_ereal).inter
     (isOpen_Iio.preimage continuous_coe_real_ereal)
+
 /-- The support interval `E.support` is Borel measurable. -/
 theorem measurableSet_support (E : HudsonExponentialFamily) : MeasurableSet E.support :=
   E.isOpen_support.measurableSet
+
 /-- The support interval `E.support` is convex in `ℝ`. -/
 theorem convex_support (E : HudsonExponentialFamily) : Convex ℝ E.support := by
   intro x hx y hy a b ha hb hab; rw [mem_support_iff] at hx hy ⊢; simp only [smul_eq_mul]
@@ -134,35 +139,43 @@ theorem convex_support (E : HudsonExponentialFamily) : Convex ℝ E.support := b
       lt_of_le_of_lt (EReal.coe_le_coe_iff.mpr (by nlinarith)) hy.2⟩
   · exact ⟨lt_of_lt_of_le hy.1 (EReal.coe_le_coe_iff.mpr (by nlinarith)),
       lt_of_le_of_lt (EReal.coe_le_coe_iff.mpr (by nlinarith)) hx.2⟩
+
 /-- The support interval `E.support` is nonempty. -/
 theorem nonempty_support (E : HudsonExponentialFamily) : E.support.Nonempty :=
   EReal.exists_between_coe_real E.lower_lt_upper
+
 /-- Lebesgue density `f_θ(x)` of the Hudson exponential family at parameter `θ`. -/
 @[expose] def density (E : HudsonExponentialFamily) (θ x : ℝ) : ℝ :=
   by classical exact (if x ∈ E.support then
     Real.exp (θ * E.canonStat x - E.logPartition θ) * E.carrier x else 0)
+
 /-- Unfolding formula for `HudsonExponentialFamily.density`. -/
 theorem density_def (E : HudsonExponentialFamily) (θ x : ℝ) :
     E.density θ x = by classical exact (if x ∈ E.support then
       Real.exp (θ * E.canonStat x - E.logPartition θ) * E.carrier x else 0) := rfl
+
 /-- Evaluation of `E.density θ x` inside `E.support`. -/
 @[simp] theorem density_of_mem (E : HudsonExponentialFamily) (θ : ℝ) {x : ℝ}
     (hx : x ∈ E.support) :
     E.density θ x = Real.exp (θ * E.canonStat x - E.logPartition θ) * E.carrier x := by
   classical exact ite_eq_left_iff.mpr fun hnx ↦ absurd hx hnx
+
 /-- Evaluation of `E.density θ x` outside `E.support`. -/
 @[simp] theorem density_of_notMem (E : HudsonExponentialFamily) (θ : ℝ) {x : ℝ}
     (hx : x ∉ E.support) : E.density θ x = 0 := by
   classical exact ite_eq_right_iff.mpr fun hxs ↦ absurd hxs hx
+
 /-- Strict positivity of `E.density θ x` on `E.support`. -/
 theorem density_pos (E : HudsonExponentialFamily) (θ : ℝ) {x : ℝ} (hx : x ∈ E.support) :
     0 < E.density θ x := by
   rw [E.density_of_mem θ hx]; exact mul_pos (Real.exp_pos _) (E.carrier_pos x hx)
+
 /-- Global nonnegativity of `E.density θ x`. -/
 theorem density_nonneg (E : HudsonExponentialFamily) (θ x : ℝ) : 0 ≤ E.density θ x := by
   by_cases hx : x ∈ E.support
   · exact (E.density_pos θ hx).le
   · simp [hx]
+
 /-- Borel measurability of `E.density θ`. -/
 @[fun_prop] theorem measurable_density (E : HudsonExponentialFamily) (θ : ℝ) :
     Measurable (E.density θ) := by
@@ -173,12 +186,15 @@ theorem density_nonneg (E : HudsonExponentialFamily) (θ x : ℝ) : 0 ≤ E.dens
     ((Real.continuous_exp.comp_continuousOn ((continuousOn_const.mul fun x hx ↦
       (E.hasDerivAt_canonStat x hx).continuousAt.continuousWithinAt).sub
       continuousOn_const)).mul E.contDiffOn_carrier.continuousOn)
+
 /-- Probability measure `P_θ` associated to a Hudson exponential family at parameter `θ`. -/
 @[expose] def measure (E : HudsonExponentialFamily) (θ : ℝ) : Measure ℝ :=
   volume.withDensity fun x ↦ ENNReal.ofReal (E.density θ x)
+
 /-- Unfolding formula for `HudsonExponentialFamily.measure`. -/
 theorem measure_def (E : HudsonExponentialFamily) (θ : ℝ) :
     E.measure θ = volume.withDensity fun x ↦ ENNReal.ofReal (E.density θ x) := rfl
+
 /-- For every `θ ∈ E.paramSet`, `E.measure θ` is a probability measure. -/
 theorem isProbabilityMeasure (E : HudsonExponentialFamily) {θ : ℝ} (hθ : θ ∈ E.paramSet) :
     IsProbabilityMeasure (E.measure θ) := by
@@ -191,6 +207,7 @@ theorem isProbabilityMeasure (E : HudsonExponentialFamily) {θ : ℝ} (hθ : θ 
     · rw [E.density_of_notMem θ hx, E.mem_support_iff] at *
       exact (ite_eq_right_iff.mpr fun h ↦ absurd h hx).symm
   rw [E.measure_def, h_eq]; exact E.isProbabilityMeasure_density θ hθ
+
 /-- Integrability criterion with respect to `E.measure θ`. -/
 theorem integrable_iff_integrable_density_mul (E : HudsonExponentialFamily) (θ : ℝ) {g : ℝ → ℝ} :
     Integrable g (E.measure θ) ↔ Integrable (fun x ↦ E.density θ x * g x) := by
@@ -198,6 +215,7 @@ theorem integrable_iff_integrable_density_mul (E : HudsonExponentialFamily) (θ 
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   exact integrable_congr (ae_of_all _ fun x ↦ by
     simp [ENNReal.toReal_ofReal (E.density_nonneg θ x), mul_comm])
+
 /-- Integration against `E.measure θ` equals Lebesgue integration weighted by `E.density θ`. -/
 theorem integral_eq_integral_density_mul (E : HudsonExponentialFamily) (θ : ℝ) (g : ℝ → ℝ) :
     ∫ x, g x ∂(E.measure θ) = ∫ x, E.density θ x * g x := by
@@ -205,11 +223,13 @@ theorem integral_eq_integral_density_mul (E : HudsonExponentialFamily) (θ : ℝ
     (E.measurable_density θ).ennreal_ofReal (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   exact integral_congr_ae (ae_of_all _ fun x ↦ by
     simp [ENNReal.toReal_ofReal (E.density_nonneg θ x)])
+
 /-- Integration against `E.measure θ` restricts to the open support `E.support`. -/
 theorem integral_eq_setIntegral_support (E : HudsonExponentialFamily) (θ : ℝ) (g : ℝ → ℝ) :
     ∫ x, g x ∂(E.measure θ) = ∫ x in E.support, E.density θ x * g x := by
   rw [E.integral_eq_integral_density_mul, ← integral_indicator E.measurableSet_support]
   congr 1 with x; by_cases hx : x ∈ E.support <;> simp [hx]
+
 /-- Almost every point under `E.measure θ` lies in `E.support`. -/
 theorem ae_mem_support (E : HudsonExponentialFamily) (θ : ℝ) :
     ∀ᵐ x ∂(E.measure θ), x ∈ E.support := by
@@ -218,6 +238,7 @@ theorem ae_mem_support (E : HudsonExponentialFamily) (θ : ℝ) :
     E.measurableSet_support.compl (g := fun _ ↦ (0 : ℝ≥0∞)) fun x (hx : x ∉ E.support) ↦ by
       dsimp only; rw [E.density_of_notMem θ hx, ENNReal.ofReal_zero]]
   simp
+
 /-- **Hudson's score differential identity**: at every `x ∈ E.support`,
 `(a · f_θ)'(x) = (θ - x) · f_θ(x)`. -/
 theorem hasDerivAt_weight_mul_density (E : HudsonExponentialFamily) (θ : ℝ) {x : ℝ}
@@ -232,11 +253,13 @@ theorem hasDerivAt_weight_mul_density (E : HudsonExponentialFamily) (θ : ℝ) {
       inv_mul_cancel₀ (E.weight_pos x hx).ne', one_mul]; ring)).congr_of_eventuallyEq ?_
   filter_upwards [E.isOpen_support.mem_nhds hx] with t ht
   rw [E.density_of_mem θ ht]; simp only [Pi.mul_apply]; ring
+
 /-- Derivative form of Hudson's score differential identity on `E.support`. -/
 theorem deriv_weight_mul_density (E : HudsonExponentialFamily) (θ : ℝ) {x : ℝ}
     (hx : x ∈ E.support) :
     deriv (fun t ↦ E.weight t * E.density θ t) x = (θ - x) * E.density θ x :=
   (E.hasDerivAt_weight_mul_density θ hx).deriv
+
 /-- The canonical statistic `E.canonStat` is strictly increasing on `E.support`. -/
 theorem strictMonoOn_canonStat (E : HudsonExponentialFamily) :
     StrictMonoOn E.canonStat E.support := by
@@ -244,6 +267,7 @@ theorem strictMonoOn_canonStat (E : HudsonExponentialFamily) :
     (fun x hx ↦ (E.hasDerivAt_canonStat x hx).continuousAt.continuousWithinAt) fun x hx ↦ ?_
   rw [E.isOpen_support.interior_eq] at hx
   rw [(E.hasDerivAt_canonStat x hx).deriv]; exact inv_pos.mpr (E.weight_pos x hx)
+
 /-- Every level set `{x | E.canonStat x = c}` is a null set under `E.measure θ`. -/
 theorem measure_canonStat_eq (E : HudsonExponentialFamily) (θ c : ℝ) :
     E.measure θ {x : ℝ | E.canonStat x = c} = 0 := by
@@ -257,10 +281,12 @@ theorem measure_canonStat_eq (E : HudsonExponentialFamily) (θ c : ℝ) :
   by_cases hxs : x ∈ E.support
   · exact Or.inr ⟨hxs, hx⟩
   · exact Or.inl hxs
+
 /-- Almost surely under `E.measure θ`, `E.canonStat x ≠ 0`. -/
 theorem ae_canonStat_ne_zero (E : HudsonExponentialFamily) (θ : ℝ) :
     ∀ᵐ x ∂(E.measure θ), E.canonStat x ≠ 0 := by
   rw [ae_iff]; simpa using E.measure_canonStat_eq θ 0
+
 /-- Almost surely under the product measure `Measure.pi fun j ↦ E.measure (θ j)`, every coordinate
 lies in `E.support`. -/
 theorem ae_all_mem_support_pi (E : HudsonExponentialFamily) {ι : Type*} [Fintype ι]
@@ -269,6 +295,7 @@ theorem ae_all_mem_support_pi (E : HudsonExponentialFamily) {ι : Type*} [Fintyp
   have : ∀ j, IsProbabilityMeasure (E.measure (θ j)) := fun j ↦ E.isProbabilityMeasure (hθ j)
   exact Filter.eventually_all.mpr fun j ↦
     (Measure.tendsto_eval_ae_ae (μ := fun i ↦ E.measure (θ i))).eventually (E.ae_mem_support (θ j))
+
 /-- Any function agreeing with a Borel measurable function on `E.support ^ ι` is
 `AEStronglyMeasurable` under `Measure.pi fun j ↦ E.measure (θ j)`. -/
 theorem aestronglyMeasurable_of_eqOn_support_pi (E : HudsonExponentialFamily)
@@ -277,6 +304,7 @@ theorem aestronglyMeasurable_of_eqOn_support_pi (E : HudsonExponentialFamily)
     (heq : ∀ x : ι → ℝ, (∀ j, x j ∈ E.support) → f₀ x = f x) :
     AEStronglyMeasurable f (Measure.pi fun j ↦ E.measure (θ j)) :=
   hf₀.aestronglyMeasurable.congr ((E.ae_all_mem_support_pi θ hθ).mono fun x hx ↦ heq x hx)
+
 /-- The support-restricted canonical statistic `E.support.indicator E.canonStat` is measurable. -/
 theorem measurable_indicator_canonStat (E : HudsonExponentialFamily) :
     Measurable (E.support.indicator E.canonStat) :=
@@ -296,11 +324,13 @@ private lemma comap_ereal_bot_le_atBot {s : Set ℝ} :
   inf_le_left.trans fun _ hU ↦ let ⟨R, hR⟩ := mem_atBot_sets.mp hU
     mem_comap.mpr ⟨Set.Iio (R : EReal), isOpen_Iio.mem_nhds (EReal.bot_lt_coe R),
       fun t (ht : (t : EReal) < R) ↦ hR t (EReal.coe_lt_coe_iff.mp ht).le⟩
+
 private lemma comap_ereal_top_le_atTop {s : Set ℝ} :
     comap (fun x : ℝ ↦ (x : EReal)) (𝓝 (⊤ : EReal)) ⊓ 𝓟 s ≤ atTop :=
   inf_le_left.trans fun _ hU ↦ let ⟨R, hR⟩ := mem_atTop_sets.mp hU
     mem_comap.mpr ⟨Set.Ioi (R : EReal), isOpen_Ioi.mem_nhds (EReal.coe_lt_top R),
       fun t (ht : (R : EReal) < t) ↦ hR t (EReal.coe_lt_coe_iff.mp ht).le⟩
+
 private lemma comap_ereal_zero_le_nhdsWithin_Ioi {s : Set ℝ} (hs : s ⊆ Set.Ioi 0) :
     comap (fun x : ℝ ↦ (x : EReal)) (𝓝 ((0 : ℝ) : EReal)) ⊓ 𝓟 s ≤ 𝓝[>] 0 := by
   intro U hU; obtain ⟨V, hV_open, h0V, hsub⟩ := mem_nhdsWithin.mp hU
@@ -311,11 +341,13 @@ private lemma comap_ereal_zero_le_nhdsWithin_Ioi {s : Set ℝ} (hs : s ⊆ Set.I
       fun t ht ↦ ht⟩) (Filter.mem_principal_self _)) fun t ⟨htI, hts⟩ ↦ ?_
   have ht0 : 0 < t := hs hts; refine hsub ⟨hball ?_, ht0⟩
   rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos ht0]; exact EReal.coe_lt_coe_iff.mp htI.2
+
 private lemma gaussian_density_eq (θ x : ℝ) :
     Real.exp (θ * x - θ ^ 2 / 2) * ((√(2 * π))⁻¹ * Real.exp (-x ^ 2 / 2)) =
       gaussianPDFReal θ 1 x := by
   rw [gaussianPDFReal_def]; simp only [NNReal.coe_one, mul_one]
   rw [mul_left_comm, ← Real.exp_add]; congr 2; ring
+
 /-- The unit-variance Gaussian location family `gaussianReal θ 1` as a `HudsonExponentialFamily`
 on `ℝ` with `weight x = 1` and `canonStat x = x`. -/
 def gaussianHudsonFamily : HudsonExponentialFamily where
@@ -344,6 +376,7 @@ def gaussianHudsonFamily : HudsonExponentialFamily where
       ext x; rw [ite_eq_left_iff.mpr fun h ↦ absurd ⟨EReal.bot_lt_coe x, EReal.coe_lt_top x⟩ h]
       dsimp only [id]; rw [gaussian_density_eq, gaussianPDF_def]
     rw [h_eq, ← gaussianReal_of_var_ne_zero θ one_ne_zero]; infer_instance
+
 /-- `gaussianHudsonFamily.measure θ` equals `ProbabilityTheory.gaussianReal θ 1`. -/
 theorem gaussianHudsonFamily_measure (θ : ℝ) :
     gaussianHudsonFamily.measure θ = gaussianReal θ 1 := by
@@ -351,6 +384,7 @@ theorem gaussianHudsonFamily_measure (θ : ℝ) :
   rw [gaussianHudsonFamily.density_of_mem θ ⟨EReal.bot_lt_coe x, EReal.coe_lt_top x⟩,
     gaussianPDF_def]
   exact congrArg ENNReal.ofReal (gaussian_density_eq θ x)
+
 /-- Endpoint vanishing of `weight · density` for `gaussianHudsonFamily`. -/
 theorem tendsto_weight_mul_density_gaussianHudsonFamily (θ : ℝ) :
     Tendsto (fun t ↦ gaussianHudsonFamily.weight t * gaussianHudsonFamily.density θ t)
@@ -379,6 +413,7 @@ theorem tendsto_weight_mul_density_gaussianHudsonFamily (θ : ℝ) :
   rw [h_eq]; exact ⟨(h_bot0.comp (tendsto_id.atBot_add tendsto_const_nhds)).mono_left
       comap_ereal_bot_le_atBot,
     (h_top0.comp (tendsto_id.atTop_add tendsto_const_nhds)).mono_left comap_ereal_top_le_atTop⟩
+
 private lemma gamma_density_eq {r θ x : ℝ} (hr : 0 < r) (hθ : 0 < θ) (hx : 0 < x) :
     Real.exp (θ * (r * Real.log x) - (Real.log (Real.Gamma (r * θ)) - (r * θ) * Real.log r)) *
       (x⁻¹ * Real.exp (-r * x)) = gammaPDFReal (r * θ) r x := by
@@ -388,6 +423,7 @@ private lemma gamma_density_eq {r θ x : ℝ} (hr : 0 < r) (hθ : 0 < θ) (hx : 
   rw [h_arg, Real.exp_add, Real.exp_sub, Real.exp_log (Real.Gamma_pos_of_pos (mul_pos hr hθ)),
     ← Real.rpow_def_of_pos hr, ← Real.rpow_def_of_pos hx, sub_eq_add_neg, Real.rpow_add hx,
     Real.rpow_neg_one, neg_mul]; ring
+
 private lemma gammaHudson_withDensity_eq {r θ : ℝ} (hr : 0 < r) (hθ : 0 < θ) :
     (volume.withDensity fun x : ℝ ↦ ENNReal.ofReal
         (if ((0 : ℝ) : EReal) < (x : EReal) ∧ (x : EReal) < ⊤ then
@@ -403,6 +439,7 @@ private lemma gammaHudson_withDensity_eq {r θ : ℝ} (hr : 0 < r) (hθ : 0 < θ
   · exact congrArg ENNReal.ofReal (gamma_density_eq hr hθ hx)
   · have hneg : x < 0 := lt_of_le_of_ne (not_lt.mp hx) hx0
     dsimp [gammaPDFReal]; rw [ite_eq_right_iff.mpr fun h ↦ absurd hneg (not_lt.mpr h)]
+
 /-- The fixed-rate Gamma family `gammaMeasure (r * θ) r` (`r > 0`, `θ > 0`) as a
 `HudsonExponentialFamily` on `(0, ∞)` with `weight x = x / r` and `canonStat x = r * log x`. -/
 def gammaHudsonFamily {r : ℝ} (hr : 0 < r) : HudsonExponentialFamily where
@@ -433,6 +470,7 @@ def gammaHudsonFamily {r : ℝ} (hr : 0 < r) : HudsonExponentialFamily where
   isProbabilityMeasure_density := fun θ (hθ : 0 < θ) ↦ by
     rw [gammaHudson_withDensity_eq hr hθ]
     have := isProbabilityMeasure_gammaMeasure (mul_pos hr hθ) hr; infer_instance
+
 /-- `(gammaHudsonFamily hr).measure θ` equals `ProbabilityTheory.gammaMeasure (r * θ) r`. -/
 theorem gammaHudsonFamily_measure {r : ℝ} (hr : 0 < r) {θ : ℝ} (hθ : 0 < θ) :
     (gammaHudsonFamily hr).measure θ = gammaMeasure (r * θ) r := by
@@ -447,39 +485,49 @@ theorem gammaHudsonFamily_measure {r : ℝ} (hr : 0 < r) {θ : ℝ} (hθ : 0 < �
   · rw [(gammaHudsonFamily hr).density_of_notMem θ hx]; split_ifs with h1
     · exact absurd h1 hx
     · rfl
+
 /-- `gaussianHudsonFamily.canonStat` is `id`. -/
 @[simp] theorem gaussianHudsonFamily_canonStat : gaussianHudsonFamily.canonStat = id := by
   dsimp [gaussianHudsonFamily]
+
 /-- `(gammaHudsonFamily hr).canonStat` is `fun x ↦ r * Real.log x`. -/
 @[simp] theorem gammaHudsonFamily_canonStat {r : ℝ} (hr : 0 < r) :
     (gammaHudsonFamily hr).canonStat = fun x ↦ r * Real.log x := by
   dsimp [gammaHudsonFamily]
+
 /-- The unit-rate Gamma family `gammaMeasure θ 1` (`θ > 0`) as a `HudsonExponentialFamily` on
 `(0, ∞)`. -/
 def unitGammaHudsonFamily : HudsonExponentialFamily := gammaHudsonFamily zero_lt_one
+
 /-- `gaussianHudsonFamily.paramSet` is `Set.univ`. -/
 @[simp] theorem gaussianHudsonFamily_paramSet : gaussianHudsonFamily.paramSet = Set.univ := by
   dsimp [gaussianHudsonFamily]
+
 /-- `(gammaHudsonFamily hr).paramSet` is `Set.Ioi 0`. -/
 @[simp] theorem gammaHudsonFamily_paramSet {r : ℝ} (hr : 0 < r) :
     (gammaHudsonFamily hr).paramSet = Set.Ioi 0 := by
   dsimp [gammaHudsonFamily]
+
 /-- `unitGammaHudsonFamily.canonStat` is `Real.log`. -/
 @[simp] theorem unitGammaHudsonFamily_canonStat : unitGammaHudsonFamily.canonStat = Real.log := by
   ext x; simp [unitGammaHudsonFamily, gammaHudsonFamily]
+
 /-- `unitGammaHudsonFamily.paramSet` is `Set.Ioi 0`. -/
 @[simp] theorem unitGammaHudsonFamily_paramSet : unitGammaHudsonFamily.paramSet = Set.Ioi 0 := by
   dsimp [unitGammaHudsonFamily, gammaHudsonFamily]
+
 /-- `unitGammaHudsonFamily.measure θ` equals `ProbabilityTheory.gammaMeasure θ 1`. -/
 theorem unitGammaHudsonFamily_measure {θ : ℝ} (hθ : 0 < θ) :
     unitGammaHudsonFamily.measure θ = gammaMeasure θ 1 := by
   simpa [unitGammaHudsonFamily, one_mul] using gammaHudsonFamily_measure zero_lt_one hθ
+
 /-- At `θ = r⁻¹`, `(gammaHudsonFamily hr).measure r⁻¹` equals `ProbabilityTheory.expMeasure r`. -/
 theorem gammaHudsonFamily_measure_inv {r : ℝ} (hr : 0 < r) :
     (gammaHudsonFamily hr).measure r⁻¹ = expMeasure r := by
   rw [gammaHudsonFamily_measure hr (inv_pos.mpr hr), mul_inv_cancel₀ hr.ne',
     TauCeti.Probability.gammaMeasure_eq_withDensity_ofReal 1 r,
     TauCeti.Probability.expMeasure_eq_withDensity r]; rfl
+
 /-- Endpoint vanishing of `weight · density` for `gammaHudsonFamily hr`. -/
 theorem tendsto_weight_mul_density_gammaHudsonFamily {r : ℝ} (hr : 0 < r) {θ : ℝ} (hθ : 0 < θ) :
     Tendsto (fun t ↦ (gammaHudsonFamily hr).weight t * (gammaHudsonFamily hr).density θ t)
@@ -523,6 +571,7 @@ section HudsonIBP
 private lemma tendsto_nat_inv_add_one :
     Tendsto (fun n : ℕ ↦ ((n : ℝ) + 1)⁻¹) atTop (𝓝 0) :=
   tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+
 private lemma exists_tendsto_lower_ereal (l u : EReal) (x₀ : ℝ)
     (hlo : l < (x₀ : EReal)) (hhi : (x₀ : EReal) < u) :
     ∃ c : ℕ → ℝ, (∀ n, l < (c n : EReal) ∧ (c n : EReal) < u ∧ c n ≤ x₀) ∧
@@ -555,12 +604,14 @@ private lemma exists_tendsto_lower_ereal (l u : EReal) (x₀ : ℝ)
       rw [min_eq_right (by linarith)] at h1
       exact continuous_coe_real_ereal.continuousAt.tendsto.comp
         (by simpa [δ] using tendsto_const_nhds.add h1)
+
 private lemma exists_tendsto_lower_support (E : HudsonExponentialFamily) :
     ∃ c : ℕ → ℝ, (∀ n, c n ∈ E.support ∧ c n ≤ E.nonempty_support.choose) ∧
       Tendsto (fun n ↦ (c n : EReal)) atTop (𝓝 E.lower) := by
   obtain ⟨c, hc, ht⟩ := exists_tendsto_lower_ereal E.lower E.upper E.nonempty_support.choose
     E.nonempty_support.choose_spec.1 E.nonempty_support.choose_spec.2
   exact ⟨c, fun n ↦ ⟨⟨(hc n).1, (hc n).2.1⟩, (hc n).2.2⟩, ht⟩
+
 private lemma exists_tendsto_upper_support (E : HudsonExponentialFamily) :
     ∃ d : ℕ → ℝ, (∀ n, d n ∈ E.support ∧ E.nonempty_support.choose ≤ d n) ∧
       Tendsto (fun n ↦ (d n : EReal)) atTop (𝓝 E.upper) := by
@@ -584,6 +635,7 @@ private lemma exists_tendsto_upper_support (E : HudsonExponentialFamily) :
       rw [EReal.coe_neg]; exact (h_lt_neg _ _).mp hn
     · filter_upwards [ht.eventually (isOpen_Ioi.mem_nhds ((h_neg_lt_neg _ _).mpr hy))] with n hn
       rw [EReal.coe_neg]; exact (h_neg_lt _ _).mp hn
+
 private lemma tendsto_mul_bounded {f : Filter ℝ} {φ ψ : ℝ → ℝ} {C : ℝ}
     (hφ : Tendsto φ f (𝓝 0)) (hψ : ∀ᶠ x in f, |ψ x| ≤ C) :
     Tendsto (fun x ↦ φ x * ψ x) f (𝓝 0) := by
@@ -592,6 +644,7 @@ private lemma tendsto_mul_bounded {f : Filter ℝ} {φ ψ : ℝ → ℝ} {C : �
     (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_)
   filter_upwards [hψ] with x hx
   rw [Real.norm_eq_abs, abs_mul]; exact mul_le_mul_of_nonneg_left hx (abs_nonneg _)
+
 /-- **Univariate Hudson–Stein integration by parts**: for `g` differentiable on `E.support`
 with derivative `g'` such that `(x - θ) * g x` and `E.weight x * g' x` are integrable under
 `E.measure θ` and `E.weight x * E.density θ x * g x` vanishes at both endpoints,
@@ -647,6 +700,7 @@ theorem HudsonExponentialFamily.integral_sub_mul_eq_integral_weight_mul_deriv
   rw [integral_sub h2_int.integrableOn h1_int.integrableOn, sub_eq_zero] at h_sub_zero
   rw [E.integral_eq_setIntegral_support θ (fun x ↦ (x - θ) * g x),
     E.integral_eq_setIntegral_support θ (fun x ↦ E.weight x * g' x), h_sub_zero]
+
 /-- Bounded-function specialization of univariate Hudson–Stein integration by parts. -/
 theorem HudsonExponentialFamily.integral_sub_mul_eq_integral_weight_mul_deriv_of_bound
     (E : HudsonExponentialFamily) (θ : ℝ) (g g' : ℝ → ℝ)
@@ -664,6 +718,7 @@ theorem HudsonExponentialFamily.integral_sub_mul_eq_integral_weight_mul_deriv_of
       ⟨E.support, Filter.mem_inf_of_right (mem_principal_self _), hC⟩))
     (tendsto_mul_bounded hbdy_hi (Filter.eventually_iff_exists_mem.mpr
       ⟨E.support, Filter.mem_inf_of_right (mem_principal_self _), hC⟩))
+
 /-- **Multivariate product-measure Hudson–Stein integration by parts** on `ι → ℝ`. -/
 theorem HudsonExponentialFamily.integral_pi_sub_mul_eq_integral_weight_mul_fderiv
     (E : HudsonExponentialFamily) {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -707,6 +762,7 @@ theorem HudsonExponentialFamily.integral_pi_sub_mul_eq_integral_weight_mul_fderi
     (by simpa [Function.update_self] using (memLp_one_iff_integrable).mp hs1)
     (by simpa [Function.update_self] using (memLp_one_iff_integrable).mp hs2)
     (hbdy_lo x fun j _ ↦ hx j) (hbdy_hi x fun j _ ↦ hx j)
+
 /-- Bounded-function specialization of multivariate product-measure Hudson–Stein IBP. -/
 theorem HudsonExponentialFamily.integral_pi_sub_mul_eq_integral_weight_mul_fderiv_of_bound
     (E : HudsonExponentialFamily) {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -734,6 +790,7 @@ theorem HudsonExponentialFamily.integral_pi_sub_mul_eq_integral_weight_mul_fderi
   exact E.integral_pi_sub_mul_eq_integral_weight_mul_fderiv θ hθ g i hg h1 h2
     (fun x hx ↦ h_bdy x hx _ inf_le_right hbdy_lo)
     (fun x hx ↦ h_bdy x hx _ inf_le_right hbdy_hi)
+
 /-- **Exponential counterexample (`g(x) = exp(-x)`)**: under `expMeasure 1`,
 `∫ x, (x - 1) * exp (-x) ∂expMeasure 1 = -1 / 4 ≠ -1 / 2 = ∫ x, deriv (exp ∘ Neg.neg) x`. -/
 theorem expMeasure_one_unweighted_ibp_exp_neg_counterexample :
@@ -764,6 +821,7 @@ theorem expMeasure_one_unweighted_ibp_exp_neg_counterexample :
     rw [show deriv (fun t : ℝ ↦ Real.exp (-t)) = fun x ↦ -Real.exp (-x) from by
       ext x; simpa using ((hasDerivAt_id x).neg.exp).deriv, integral_neg, he1]; norm_num
   exact ⟨h_lhs, h_rhs, by rw [h_lhs, h_rhs]; norm_num⟩
+
 /-- **Exponential counterexample (`g(x) = x ^ 2`)**: under `expMeasure 1`,
 `∫ x, (x - 1) * x ^ 2 ∂expMeasure 1 = 4 ≠ 2 = ∫ x, deriv (fun t ↦ t ^ 2) x ∂expMeasure 1`. -/
 theorem expMeasure_one_unweighted_ibp_sq_counterexample :

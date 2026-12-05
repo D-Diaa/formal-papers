@@ -29,11 +29,11 @@ and the exact Dirichlet variational bridge to `ProbabilityTheory.effectiveConduc
    `PaperLib.ProbabilityTheory.killedExitTime`, proving `summable_sum_killedGraphProb`,
    `killedExitTime_ne_top`, and `killedExitTime_toReal_eq_sum_killedGreen` on bounded-degree
    infinite components.
-3. **Green–Dirichlet variational identity, two-sided exit-time resistance bounds, and Khaśminskii
-   survival lower bound**:
+3. **Green–Dirichlet variational identity and two-sided exit-time resistance bounds**:
    exact identification of diagonal Green potential with inverse box `effectiveConductance`,
    maximum-principle upper bound on `killedExitTime`, point-to-point `effectiveResistance` lower
-   bound on `killedExitTime`, and Khaśminskii survival lower bound for `∑ y ∈ S, killedGraphProb`.
+   bound on `killedExitTime`, and the shifted-center box resistance bound
+   `inv_conductance_le_two_mul_add`.
 -/
 
 public section

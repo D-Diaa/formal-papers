@@ -564,9 +564,11 @@ theorem isMumfordUnstable_iff_exists_lt :
 /-- Mumford stability excludes strict Mumford semistability. -/
 theorem IsMumfordStable.not_isStrictlyMumfordSemistable (h : IsMumfordStable k E) :
     ¬ IsStrictlyMumfordSemistable k E := fun hss ↦ hss.2 h
+
 /-- Mumford stability excludes Mumford instability. -/
 theorem IsMumfordStable.not_isMumfordUnstable (h : IsMumfordStable k E) :
     ¬ IsMumfordUnstable k E := fun hu ↦ hu.2 h.1
+
 /-- Strict Mumford semistability excludes Mumford instability. -/
 theorem IsStrictlyMumfordSemistable.not_isMumfordUnstable (h : IsStrictlyMumfordSemistable k E) :
     ¬ IsMumfordUnstable k E := fun hu ↦ hu.2 h.1

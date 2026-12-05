@@ -64,27 +64,33 @@ section TaylorCoeff
 /-- The $k$-th Maclaurin (Taylor at `0`) coefficient $(k!)^{-1} f^{(k)}(0)$ of `f : ℂ → ℂ`. -/
 noncomputable def taylorCoeffAtZero (f : ℂ → ℂ) (k : ℕ) : ℂ :=
   (k.factorial : ℂ)⁻¹ * iteratedDeriv k f 0
+
 /-- Definitional expansion of `Complex.taylorCoeffAtZero`. -/
 theorem taylorCoeffAtZero_def (f : ℂ → ℂ) (k : ℕ) :
     taylorCoeffAtZero f k = (k.factorial : ℂ)⁻¹ * iteratedDeriv k f 0 := rfl
+
 /-- The `0`-th Maclaurin coefficient of `f` is `f 0`. -/
 @[simp, grind =]
 theorem taylorCoeffAtZero_zero (f : ℂ → ℂ) : taylorCoeffAtZero f 0 = f 0 := by
   simp [taylorCoeffAtZero]
+
 /-- The `1`-st Maclaurin coefficient of `f` is `deriv f 0`. -/
 @[simp, grind =]
 theorem taylorCoeffAtZero_one (f : ℂ → ℂ) : taylorCoeffAtZero f 1 = deriv f 0 := by
   simp [taylorCoeffAtZero]
+
 /-- Functions agreeing on `Metric.ball (0 : ℂ) 1` have identical Maclaurin coefficients. -/
 theorem taylorCoeffAtZero_congr {f₁ f₂ : ℂ → ℂ} (h : EqOn f₁ f₂ (ball 0 1)) (k : ℕ) :
     taylorCoeffAtZero f₁ k = taylorCoeffAtZero f₂ k := by
   have hev : f₁ =ᶠ[𝓝 0] f₂ := eventuallyEq_of_mem (ball_mem_nhds 0 zero_lt_one) h
   rw [taylorCoeffAtZero_def, taylorCoeffAtZero_def, (hev.iteratedDeriv k).eq_of_nhds]
+
 /-- Maclaurin coefficients of a constant function `fun _ ↦ c`. -/
 @[simp]
 theorem taylorCoeffAtZero_const (c : ℂ) (k : ℕ) :
     taylorCoeffAtZero (fun _ ↦ c) k = if k = 0 then c else 0 := by
   rw [taylorCoeffAtZero_def, iteratedDeriv_const]; split_ifs with hk <;> simp [hk]
+
 /-- Maclaurin coefficients of `id : ℂ → ℂ`. -/
 @[simp, grind =]
 theorem taylorCoeffAtZero_id (k : ℕ) :
@@ -92,10 +98,12 @@ theorem taylorCoeffAtZero_id (k : ℕ) :
   rw [taylorCoeffAtZero_def, ← iteratedDerivWithin_univ,
     iteratedDerivWithin_id (mem_univ 0) uniqueDiffOn_univ]
   rcases k with _ | _ | k <;> simp
+
 /-- Maclaurin coefficients of `fun z : ℂ ↦ z`. -/
 @[simp, grind =]
 theorem taylorCoeffAtZero_fun_id (k : ℕ) :
     taylorCoeffAtZero (fun z ↦ z) k = if k = 1 then 1 else 0 := taylorCoeffAtZero_id k
+
 /-- Maclaurin expansion of a function holomorphic on `Metric.ball (0 : ℂ) 1`. -/
 theorem hasSum_taylorCoeffAtZero_mul_pow {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
     {z : ℂ} (hz : z ∈ ball 0 1) :
@@ -112,6 +120,7 @@ private lemma taylorCoeffAtZero_eq_of_hasSum {f : ℂ → ℂ} {c : ℕ → ℂ}
   simpa [p, taylorCoeffAtZero_def, div_eq_inv_mul, mul_comm] using congrArg
     (fun q : FormalMultilinearSeries ℂ ℂ ℂ ↦ q.coeff k)
     (hp.analyticAt.hasFPowerSeriesAt.eq_formalMultilinearSeries hp)
+
 /-- Precomposing a holomorphic function on `Metric.ball (0 : ℂ) 1` with `z ↦ u * z` (`‖u‖ ≤ 1`)
 multiplies the $k$-th Maclaurin coefficient by `u ^ k`. -/
 theorem taylorCoeffAtZero_comp_mul {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
@@ -124,6 +133,7 @@ theorem taylorCoeffAtZero_comp_mul {f : ℂ → ℂ} (hf : DifferentiableOn ℂ 
     rw [mem_ball_zero_iff, norm_mul]
     exact (mul_le_of_le_one_left (norm_nonneg z) hu).trans_lt (mem_ball_zero_iff.mp hz)
   exact (hasSum_taylorCoeffAtZero_mul_pow hf huz).congr_fun fun n ↦ by rw [mul_pow]; ring
+
 /-- Maclaurin coefficients of `deriv f` for a function holomorphic on `Metric.ball (0 : ℂ) 1`. -/
 theorem taylorCoeffAtZero_deriv {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1)) (k : ℕ) :
     taylorCoeffAtZero (deriv f) k = (k + 1 : ℂ) * taylorCoeffAtZero f (k + 1) := by
@@ -156,6 +166,7 @@ private lemma exists_norm_taylorCoeffAtZero_mul_pow_le {f : ℂ → ℂ}
     rw [Function.comp_apply, Real.dist_0_eq_abs, abs_norm, norm_mul, norm_pow,
       Complex.norm_of_nonneg hρ0.le] at hlt
     exact hlt.le.trans (le_max_left _ _)
+
 /-- For `f` holomorphic on `Metric.ball (0 : ℂ) 1` and `|r| < 1`, the radial majorant series
 `∑' k, ‖taylorCoeffAtZero f k‖ * r ^ k` is summable. -/
 theorem summable_norm_taylorCoeffAtZero_mul_pow {f : ℂ → ℂ}
@@ -171,6 +182,7 @@ theorem summable_norm_taylorCoeffAtZero_mul_pow {f : ℂ → ℂ}
     show ‖taylorCoeffAtZero f k‖ * |r| ^ k = (‖taylorCoeffAtZero f k‖ * ρ ^ k) * (|r| / ρ) ^ k by
       rw [div_pow, mul_assoc, mul_div_cancel₀ _ (pow_ne_zero k hρ0.ne')]]
   exact mul_le_mul_of_nonneg_right (hC k) (pow_nonneg hq0 k)
+
 /-- For `f` holomorphic on `Metric.ball (0 : ℂ) 1` and `|r| < 1`, the squared radial series
 `∑' k, ‖taylorCoeffAtZero f k‖ ^ 2 * r ^ (2 * k)` is summable. -/
 theorem summable_norm_taylorCoeffAtZero_sq_mul_pow {f : ℂ → ℂ}
@@ -183,6 +195,7 @@ theorem summable_norm_taylorCoeffAtZero_sq_mul_pow {f : ℂ → ℂ}
   rw [show ‖taylorCoeffAtZero f k‖ ^ 2 * r ^ (2 * k) = (‖taylorCoeffAtZero f k‖ * |r| ^ k) ^ 2 by
     rw [pow_mul r, ← sq_abs r, ← pow_mul |r|, mul_comm 2 k, pow_mul |r| k 2, ← mul_pow]]
   simpa [sq] using mul_le_mul_of_nonneg_right (hs.le_tsum k fun j _ ↦ hu j) (hu k)
+
 /-- For `f` holomorphic on `Metric.ball (0 : ℂ) 1` and `|r| < 1`, the area-weighted radial series
 `∑' k, (k : ℝ) * ‖taylorCoeffAtZero f k‖ ^ 2 * r ^ (2 * k)` is summable. -/
 theorem summable_mul_norm_taylorCoeffAtZero_sq_mul_pow {f : ℂ → ℂ}
@@ -204,6 +217,7 @@ theorem summable_mul_norm_taylorCoeffAtZero_sq_mul_pow {f : ℂ → ℂ}
       rw [pow_one, pow_mul r, ← sq_abs r, div_pow, div_pow, mul_pow, ← pow_mul ρ, mul_comm k 2,
         pow_mul ρ]; field_simp [hne]]
   exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) (hC k) 2) (by positivity)
+
 /-- Shifted (`k + 1`) form of `summable_mul_norm_taylorCoeffAtZero_sq_mul_pow`. -/
 theorem summable_mul_norm_taylorCoeffAtZero_succ_sq_mul_pow {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (ball 0 1)) {r : ℝ} (hr : |r| < 1) :
@@ -219,46 +233,59 @@ section SelfMaps
 /-- Predicate stating that `f : ℂ → ℂ` is a holomorphic self-map of `Metric.ball (0 : ℂ) 1`. -/
 def IsUnitDiscSelfMap (f : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ f (ball 0 1) ∧ MapsTo f (ball 0 1) (ball 0 1)
+
 /-- Definitional expansion of `Complex.IsUnitDiscSelfMap`. -/
 theorem isUnitDiscSelfMap_def (f : ℂ → ℂ) :
     IsUnitDiscSelfMap f = (DifferentiableOn ℂ f (ball 0 1) ∧ MapsTo f (ball 0 1) (ball 0 1)) := rfl
+
 @[simp, grind =]
 theorem isUnitDiscSelfMap_iff {f : ℂ → ℂ} :
     IsUnitDiscSelfMap f ↔ DifferentiableOn ℂ f (ball 0 1) ∧ MapsTo f (ball 0 1) (ball 0 1) :=
   Iff.rfl
+
 /-- Predicate stating that `f : ℂ → ℂ` is holomorphic on `Metric.ball (0 : ℂ) 1` and maps
 `Metric.ball (0 : ℂ) 1` into `Metric.closedBall (0 : ℂ) 1`. -/
 def IsBoundedByOneOnDisc (f : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ f (ball 0 1) ∧ MapsTo f (ball 0 1) (closedBall 0 1)
+
 /-- Definitional expansion of `Complex.IsBoundedByOneOnDisc`. -/
 theorem isBoundedByOneOnDisc_def (f : ℂ → ℂ) :
     IsBoundedByOneOnDisc f =
       (DifferentiableOn ℂ f (ball 0 1) ∧ MapsTo f (ball 0 1) (closedBall 0 1)) := rfl
+
 @[simp, grind =]
 theorem isBoundedByOneOnDisc_iff {f : ℂ → ℂ} :
     IsBoundedByOneOnDisc f ↔
       DifferentiableOn ℂ f (ball 0 1) ∧ MapsTo f (ball 0 1) (closedBall 0 1) := Iff.rfl
+
 /-- A unit-disc self-map is holomorphic on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsUnitDiscSelfMap.differentiableOn {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f) :
     DifferentiableOn ℂ f (ball 0 1) := hf.1
+
 /-- A unit-disc self-map sends `Metric.ball (0 : ℂ) 1` into itself. -/
 theorem IsUnitDiscSelfMap.mapsTo {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f) :
     MapsTo f (ball 0 1) (ball 0 1) := hf.2
+
 /-- Pointwise strict modulus bound `‖f z‖ < 1` on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsUnitDiscSelfMap.norm_lt_one {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f) {z : ℂ}
     (hz : z ∈ ball 0 1) : ‖f z‖ < 1 := mem_ball_zero_iff.mp (hf.2 hz)
+
 /-- Pointwise weak modulus bound `‖f z‖ ≤ 1` on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsUnitDiscSelfMap.norm_le_one {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f) {z : ℂ}
     (hz : z ∈ ball 0 1) : ‖f z‖ ≤ 1 := (hf.norm_lt_one hz).le
+
 /-- At the origin, a unit-disc self-map satisfies `‖f 0‖ < 1`. -/
 theorem IsUnitDiscSelfMap.norm_apply_zero_lt_one {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f) :
     ‖f 0‖ < 1 := hf.norm_lt_one (mem_ball_self zero_lt_one)
+
 /-- At the origin, a unit-disc self-map satisfies `‖f 0‖ ≤ 1`. -/
 theorem IsUnitDiscSelfMap.norm_apply_zero_le_one {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f) :
     ‖f 0‖ ≤ 1 := hf.norm_apply_zero_lt_one.le
+
 /-- Every open unit-disc self-map is bounded by `1` on the unit disc. -/
 theorem IsUnitDiscSelfMap.isBoundedByOneOnDisc {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f) :
     IsBoundedByOneOnDisc f := ⟨hf.1, fun _ hz ↦ ball_subset_closedBall (hf.2 hz)⟩
+
 /-- Congruence of `IsUnitDiscSelfMap` under equality on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsUnitDiscSelfMap.congr {f g : ℂ → ℂ} (hf : IsUnitDiscSelfMap f)
     (hfg : EqOn f g (ball 0 1)) : IsUnitDiscSelfMap g := ⟨hf.1.congr hfg.symm, hf.2.congr hfg⟩
@@ -278,31 +305,39 @@ theorem IsUnitDiscSelfMap.comp_mul {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f) 
     (hu : ‖u‖ ≤ 1) : IsUnitDiscSelfMap (fun z ↦ f (u * z)) :=
   ⟨hf.1.comp (differentiable_id.const_mul u).differentiableOn (mapsTo_ball_const_mul hu),
     hf.2.comp (mapsTo_ball_const_mul hu)⟩
+
 /-- Precomposing a unit-disc self-map with `z ↦ z ^ n` (`1 ≤ n`) yields a unit-disc self-map. -/
 theorem IsUnitDiscSelfMap.comp_pow {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f) {n : ℕ}
     (hn : 1 ≤ n) : IsUnitDiscSelfMap (fun z ↦ f (z ^ n)) :=
   ⟨hf.1.comp (differentiable_id.pow n).differentiableOn (mapsTo_ball_pow hn),
     hf.2.comp (mapsTo_ball_pow hn)⟩
+
 /-- A function in `IsBoundedByOneOnDisc` is holomorphic on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsBoundedByOneOnDisc.differentiableOn {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f) :
     DifferentiableOn ℂ f (ball 0 1) := hf.1
+
 /-- A function in `IsBoundedByOneOnDisc` maps `Metric.ball (0 : ℂ) 1` into `closedBall 0 1`. -/
 theorem IsBoundedByOneOnDisc.mapsTo {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f) :
     MapsTo f (ball 0 1) (closedBall 0 1) := hf.2
+
 /-- Pointwise modulus bound `‖f z‖ ≤ 1` on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsBoundedByOneOnDisc.norm_le_one {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f) {z : ℂ}
     (hz : z ∈ ball 0 1) : ‖f z‖ ≤ 1 := mem_closedBall_zero_iff.mp (hf.2 hz)
+
 /-- At the origin, `IsBoundedByOneOnDisc f` implies `‖f 0‖ ≤ 1`. -/
 theorem IsBoundedByOneOnDisc.norm_apply_zero_le_one {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f) :
     ‖f 0‖ ≤ 1 := hf.norm_le_one (mem_ball_self zero_lt_one)
+
 /-- Congruence of `IsBoundedByOneOnDisc` under equality on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsBoundedByOneOnDisc.congr {f g : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f)
     (hfg : EqOn f g (ball 0 1)) : IsBoundedByOneOnDisc g := ⟨hf.1.congr hfg.symm, hf.2.congr hfg⟩
+
 /-- Precomposing `f` with `z ↦ u * z` (`‖u‖ ≤ 1`) preserves `IsBoundedByOneOnDisc`. -/
 theorem IsBoundedByOneOnDisc.comp_mul {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f) {u : ℂ}
     (hu : ‖u‖ ≤ 1) : IsBoundedByOneOnDisc (fun z ↦ f (u * z)) :=
   ⟨hf.1.comp (differentiable_id.const_mul u).differentiableOn (mapsTo_ball_const_mul hu),
     hf.2.comp (mapsTo_ball_const_mul hu)⟩
+
 /-- Precomposing `f` with `z ↦ z ^ n` (`1 ≤ n`) preserves `IsBoundedByOneOnDisc`. -/
 theorem IsBoundedByOneOnDisc.comp_pow {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f) {n : ℕ}
     (hn : 1 ≤ n) : IsBoundedByOneOnDisc (fun z ↦ f (z ^ n)) :=
@@ -311,14 +346,18 @@ theorem IsBoundedByOneOnDisc.comp_pow {f : ℂ → ℂ} (hf : IsBoundedByOneOnDi
 
 /-- The identity map is a holomorphic self-map of `Metric.ball (0 : ℂ) 1`. -/
 theorem isUnitDiscSelfMap_id : IsUnitDiscSelfMap id := ⟨differentiableOn_id, mapsTo_id _⟩
+
 /-- The zero map is a holomorphic self-map of `Metric.ball (0 : ℂ) 1`. -/
 theorem isUnitDiscSelfMap_zero : IsUnitDiscSelfMap 0 :=
   ⟨differentiableOn_const 0, fun _ _ ↦ mem_ball_self zero_lt_one⟩
+
 /-- The constant map `2` is not bounded by `1` on the unit disc. -/
 theorem not_isBoundedByOneOnDisc_const_two : ¬ IsBoundedByOneOnDisc (fun _ ↦ (2 : ℂ)) := fun h ↦ by
   have hle := h.norm_apply_zero_le_one; norm_num at hle
+
 /-- Non-vacuity witness: `IsUnitDiscSelfMap` is inhabited. -/
 theorem exists_isUnitDiscSelfMap : ∃ f : ℂ → ℂ, IsUnitDiscSelfMap f := ⟨id, isUnitDiscSelfMap_id⟩
+
 /-- Non-triviality witness: not every function `ℂ → ℂ` satisfies `IsUnitDiscSelfMap`. -/
 theorem exists_not_isUnitDiscSelfMap : ∃ f : ℂ → ℂ, ¬ IsUnitDiscSelfMap f :=
   ⟨fun _ ↦ 2, fun h ↦ not_isBoundedByOneOnDisc_const_two h.isBoundedByOneOnDisc⟩
@@ -364,21 +403,26 @@ section MajorantAndArea
 /-- The Bohr majorant series $M_f(r) = \sum_{k=0}^\infty |a_k| r^k$ of `f : ℂ → ℂ` at radius `r`. -/
 noncomputable def bohrMajorant (f : ℂ → ℂ) (r : ℝ) : ℝ :=
   ∑' k : ℕ, ‖taylorCoeffAtZero f k‖ * r ^ k
+
 /-- Definitional expansion of `Complex.bohrMajorant`. -/
 theorem bohrMajorant_def (f : ℂ → ℂ) (r : ℝ) :
     bohrMajorant f r = ∑' k : ℕ, ‖taylorCoeffAtZero f k‖ * r ^ k := rfl
+
 /-- At radius `0`, `bohrMajorant f 0 = ‖f 0‖`. -/
 @[simp, grind =]
 theorem bohrMajorant_zero (f : ℂ → ℂ) : bohrMajorant f 0 = ‖f 0‖ := by
   rw [bohrMajorant_def, show (fun k : ℕ ↦ ‖taylorCoeffAtZero f k‖ * (0 : ℝ) ^ k) =
     fun k : ℕ ↦ if k = 0 then ‖f 0‖ else 0 from funext fun k ↦ by cases k <;> simp, tsum_ite_eq]
+
 /-- For `0 ≤ r`, `bohrMajorant f r` is nonnegative. -/
 theorem bohrMajorant_nonneg (f : ℂ → ℂ) {r : ℝ} (hr : 0 ≤ r) : 0 ≤ bohrMajorant f r :=
   tsum_nonneg fun k ↦ mul_nonneg (norm_nonneg _) (pow_nonneg hr k)
+
 /-- Congruence of `bohrMajorant` under equality on `Metric.ball (0 : ℂ) 1`. -/
 theorem bohrMajorant_congr {f₁ f₂ : ℂ → ℂ} (h : EqOn f₁ f₂ (ball 0 1)) (r : ℝ) :
     bohrMajorant f₁ r = bohrMajorant f₂ r := by
   simp_rw [bohrMajorant_def, taylorCoeffAtZero_congr h]
+
 /-- Monotonicity of `bohrMajorant f` on `[0, 1)` for `f` holomorphic on `Metric.ball (0 : ℂ) 1`. -/
 theorem bohrMajorant_mono {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1)) {r₁ r₂ : ℝ}
     (hr₁ : 0 ≤ r₁) (hr₁₂ : r₁ ≤ r₂) (hr₂ : r₂ < 1) :
@@ -386,11 +430,13 @@ theorem bohrMajorant_mono {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0
   (summable_norm_taylorCoeffAtZero_mul_pow hf (by rw [abs_of_nonneg hr₁]; linarith)).tsum_le_tsum
     (fun k ↦ mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr₁ hr₁₂ k) (norm_nonneg _))
     (summable_norm_taylorCoeffAtZero_mul_pow hf (by rw [abs_of_nonneg (hr₁.trans hr₁₂)]; exact hr₂))
+
 /-- Splitting off the constant term of `bohrMajorant f r` for `|r| < 1`. -/
 theorem bohrMajorant_eq_norm_zero_add_tsum {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
     {r : ℝ} (hr : |r| < 1) :
     bohrMajorant f r = ‖f 0‖ + ∑' k : ℕ, ‖taylorCoeffAtZero f (k + 1)‖ * r ^ (k + 1) := by
   rw [bohrMajorant_def, (summable_norm_taylorCoeffAtZero_mul_pow hf hr).tsum_eq_zero_add]; simp
+
 /-- Pointwise triangle inequality `‖f z‖ ≤ bohrMajorant f ‖z‖` on `Metric.ball (0 : ℂ) 1`. -/
 theorem norm_apply_le_bohrMajorant {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1)) {z : ℂ}
     (hz : z ∈ ball 0 1) : ‖f z‖ ≤ bohrMajorant f ‖z‖ := by
@@ -399,6 +445,7 @@ theorem norm_apply_le_bohrMajorant {f : ℂ → ℂ} (hf : DifferentiableOn ℂ 
     (summable_norm_taylorCoeffAtZero_mul_pow hf hz1).congr fun k ↦ by rw [norm_mul, norm_pow]
   rw [← (hasSum_taylorCoeffAtZero_mul_pow hf hz).tsum_eq, bohrMajorant_def]
   exact (norm_tsum_le_tsum_norm hs).trans_eq (tsum_congr fun k ↦ by rw [norm_mul, norm_pow])
+
 /-- Pointwise bound `‖f z - f 0‖ ≤ ∑' k, ‖taylorCoeffAtZero f (k + 1)‖ * ‖z‖ ^ (k + 1)` on
 `Metric.ball (0 : ℂ) 1`. -/
 theorem norm_sub_apply_zero_le_tsum {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1)) {z : ℂ}
@@ -418,22 +465,27 @@ theorem norm_sub_apply_zero_le_tsum {f : ℂ → ℂ} (hf : DifferentiableOn ℂ
 $A_f(r) = \int_{|z| < r} |f'(z)|^2\,\mathrm{d}A(z)$ with respect to planar Lebesgue measure. -/
 noncomputable def discSubdiskArea (f : ℂ → ℂ) (r : ℝ) : ℝ :=
   ∫ z in ball (0 : ℂ) r, ‖deriv f z‖ ^ 2
+
 /-- Definitional expansion of `Complex.discSubdiskArea`. -/
 theorem discSubdiskArea_def (f : ℂ → ℂ) (r : ℝ) :
     discSubdiskArea f r = ∫ z in ball (0 : ℂ) r, ‖deriv f z‖ ^ 2 := rfl
+
 /-- For `r ≤ 0`, `discSubdiskArea f r = 0`. -/
 @[simp]
 theorem discSubdiskArea_of_nonpos (f : ℂ → ℂ) {r : ℝ} (hr : r ≤ 0) :
     discSubdiskArea f r = 0 := by
   rw [discSubdiskArea_def, ball_eq_empty.mpr hr, setIntegral_empty]
+
 /-- `discSubdiskArea f r` is always nonnegative. -/
 theorem discSubdiskArea_nonneg (f : ℂ → ℂ) (r : ℝ) : 0 ≤ discSubdiskArea f r :=
   integral_nonneg fun _ ↦ sq_nonneg _
+
 /-- Congruence of `discSubdiskArea` under equality on `Metric.ball (0 : ℂ) 1` for `r ≤ 1`. -/
 theorem discSubdiskArea_congr {f₁ f₂ : ℂ → ℂ} (h : EqOn f₁ f₂ (ball 0 1)) {r : ℝ} (hr : r ≤ 1) :
     discSubdiskArea f₁ r = discSubdiskArea f₂ r :=
   setIntegral_congr_fun isOpen_ball.measurableSet fun z hz ↦ by
     rw [(eventuallyEq_of_mem (isOpen_ball.mem_nhds (ball_subset_ball hr hz)) h).deriv_eq]
+
 /-- For `f` holomorphic on `Metric.ball (0 : ℂ) 1` and `r < 1`, `z ↦ ‖deriv f z‖ ^ 2` is
 Lebesgue-integrable on `Metric.ball (0 : ℂ) r`. -/
 theorem integrableOn_norm_deriv_sq_ball {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
@@ -443,6 +495,7 @@ theorem integrableOn_norm_deriv_sq_ball {f : ℂ → ℂ} (hf : DifferentiableOn
   · exact ((((hf.analyticOnNhd isOpen_ball).deriv.continuousOn.mono
       (closedBall_subset_ball hr)).norm.pow 2).integrableOn_compact
         (isCompact_closedBall 0 r)).mono_set ball_subset_closedBall
+
 /-- Monotonicity of `discSubdiskArea f` in the radius on `(-∞, 1)`. -/
 theorem discSubdiskArea_mono {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1)) {r₁ r₂ : ℝ}
     (hr₁₂ : r₁ ≤ r₂) (hr₂ : r₂ < 1) : discSubdiskArea f r₁ ≤ discSubdiskArea f r₂ :=
@@ -536,6 +589,7 @@ theorem discSubdiskArea_div_pi_eq_tsum_succ {f : ℂ → ℂ} (hf : Differentiab
     show ((k : ℂ) + 1) = (((k : ℝ) + 1 : ℝ) : ℂ) by push_cast; rfl,
     Complex.norm_of_nonneg hk1_pos.le, show 2 * k + 2 = 2 * (k + 1) by ring]
   field_simp [hk1_pos.ne']
+
 /-- **Exact Parseval series formula for `discSubdiskArea`**: for `f` holomorphic on
 `Metric.ball (0 : ℂ) 1` and `0 ≤ r < 1`,
 `discSubdiskArea f r / Real.pi = ∑' k, k * ‖taylorCoeffAtZero f k‖ ^ 2 * r ^ (2 * k)`. -/
@@ -695,11 +749,13 @@ private lemma sum_norm_taylorCoeffAtZero_sq_le_one {f : ℂ → ℂ} (hf : IsBou
 theorem IsBoundedByOneOnDisc.summable_norm_taylorCoeffAtZero_sq {f : ℂ → ℂ}
     (hf : IsBoundedByOneOnDisc f) : Summable fun k : ℕ ↦ ‖taylorCoeffAtZero f k‖ ^ 2 :=
   summable_of_sum_le (fun _ ↦ sq_nonneg _) (sum_norm_taylorCoeffAtZero_sq_le_one hf)
+
 /-- **$H^2$ Parseval inequality** for `IsBoundedByOneOnDisc`:
 `∑' k, ‖taylorCoeffAtZero f k‖ ^ 2 ≤ 1`. -/
 theorem IsBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_sq_le_one {f : ℂ → ℂ}
     (hf : IsBoundedByOneOnDisc f) : ∑' k : ℕ, ‖taylorCoeffAtZero f k‖ ^ 2 ≤ 1 :=
   hf.summable_norm_taylorCoeffAtZero_sq.tsum_le_of_sum_le (sum_norm_taylorCoeffAtZero_sq_le_one hf)
+
 /-- **Shifted $H^2$ Parseval inequality** for `IsBoundedByOneOnDisc`:
 `∑' k, ‖taylorCoeffAtZero f (k + 1)‖ ^ 2 ≤ 1 - ‖f 0‖ ^ 2`. -/
 theorem IsBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_sq_le {f : ℂ → ℂ}
@@ -708,15 +764,18 @@ theorem IsBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_sq_le {f : ℂ →
   have h := hf.tsum_norm_taylorCoeffAtZero_sq_le_one
   rw [hf.summable_norm_taylorCoeffAtZero_sq.tsum_eq_zero_add, taylorCoeffAtZero_zero] at h
   linarith
+
 /-- **$H^2$ summability of Maclaurin coefficients** for `IsUnitDiscSelfMap`. -/
 theorem IsUnitDiscSelfMap.summable_norm_taylorCoeffAtZero_sq {f : ℂ → ℂ}
     (hf : IsUnitDiscSelfMap f) : Summable fun k : ℕ ↦ ‖taylorCoeffAtZero f k‖ ^ 2 :=
   hf.isBoundedByOneOnDisc.summable_norm_taylorCoeffAtZero_sq
+
 /-- **$H^2$ Parseval inequality** for `IsUnitDiscSelfMap`:
 `∑' k, ‖taylorCoeffAtZero f k‖ ^ 2 ≤ 1`. -/
 theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_sq_le_one {f : ℂ → ℂ}
     (hf : IsUnitDiscSelfMap f) : ∑' k : ℕ, ‖taylorCoeffAtZero f k‖ ^ 2 ≤ 1 :=
   hf.isBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_sq_le_one
+
 /-- **Shifted $H^2$ Parseval inequality** for `IsUnitDiscSelfMap`:
 `∑' k, ‖taylorCoeffAtZero f (k + 1)‖ ^ 2 ≤ 1 - ‖f 0‖ ^ 2`. -/
 theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_succ_sq_le {f : ℂ → ℂ}
@@ -833,6 +892,7 @@ theorem IsUnitDiscSelfMap.norm_taylorCoeffAtZero_le {f : ℂ → ℂ} (hf : IsUn
     (mem_ball_self zero_lt_one)
   rwa [hp_deriv, hp_zero, norm_zero, zero_pow two_ne_zero, sub_zero, div_one,
     div_le_one (TauCeti.one_sub_sq_norm_pos_of_norm_lt_one hf.norm_apply_zero_lt_one)] at hsp
+
 /-- **Wiener's coefficient inequality** for functions in `IsBoundedByOneOnDisc`:
 `‖taylorCoeffAtZero f k‖ ≤ 1 - ‖f 0‖ ^ 2` for every `k ≥ 1`. -/
 theorem IsBoundedByOneOnDisc.norm_taylorCoeffAtZero_le {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f)
@@ -840,6 +900,7 @@ theorem IsBoundedByOneOnDisc.norm_taylorCoeffAtZero_le {f : ℂ → ℂ} (hf : I
   rcases hf.isUnitDiscSelfMap_or_eqOn_const with hself | ⟨hf0, _⟩
   · exact hself.norm_taylorCoeffAtZero_le hk
   · rw [hf.taylorCoeffAtZero_eq_zero_of_norm_zero_eq_one hf0 hk, hf0, norm_zero, one_pow, sub_self]
+
 /-- **Subdisk area upper bound** for `IsBoundedByOneOnDisc`: for `0 ≤ r < 1`,
 `discSubdiskArea f r / Real.pi ≤ (1 - ‖f 0‖ ^ 2) ^ 2 * r ^ 2 / (1 - r ^ 2) ^ 2`. -/
 theorem IsBoundedByOneOnDisc.discSubdiskArea_div_pi_le {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f)
@@ -862,6 +923,7 @@ theorem IsBoundedByOneOnDisc.discSubdiskArea_div_pi_le {f : ℂ → ℂ} (hf : I
     show ((1 - ‖f 0‖ ^ 2) ^ 2 * r ^ 2) * (((k : ℝ) + 1) * (r ^ 2) ^ k) =
       (1 - ‖f 0‖ ^ 2) ^ 2 * (r ^ 2 * (((k : ℝ) + 1) * (r ^ 2) ^ k)) by ring]
   exact mul_le_mul_of_nonneg_right hw_sq (by positivity)
+
 /-- **Subdisk area upper bound** for `IsUnitDiscSelfMap`: for `0 ≤ r < 1`,
 `discSubdiskArea f r / Real.pi ≤ (1 - ‖f 0‖ ^ 2) ^ 2 * r ^ 2 / (1 - r ^ 2) ^ 2`. -/
 theorem IsUnitDiscSelfMap.discSubdiskArea_div_pi_le {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f)
@@ -877,14 +939,18 @@ section BohrExtremal
 
 /-- The extremal real-centered Möbius map $\varphi_a(z) = (a - z) / (1 - a z)$. -/
 noncomputable def bohrExtremal (a : ℝ) (z : ℂ) : ℂ := ((a : ℂ) - z) / (1 - (a : ℂ) * z)
+
 /-- Definitional expansion of `Complex.bohrExtremal`. -/
 theorem bohrExtremal_def (a : ℝ) :
     bohrExtremal a = fun z : ℂ ↦ ((a : ℂ) - z) / (1 - (a : ℂ) * z) := rfl
+
 @[simp, grind =]
 theorem bohrExtremal_apply (a : ℝ) (z : ℂ) :
     bohrExtremal a z = ((a : ℂ) - z) / (1 - (a : ℂ) * z) := rfl
+
 /-- Evaluating `bohrExtremal a` at the origin yields `a`. -/
 theorem bohrExtremal_apply_zero (a : ℝ) : bohrExtremal a 0 = a := by simp
+
 /-- For `|a| < 1`, `bohrExtremal a` is a holomorphic self-map of `Metric.ball (0 : ℂ) 1`. -/
 theorem isUnitDiscSelfMap_bohrExtremal {a : ℝ} (ha : |a| < 1) :
     IsUnitDiscSelfMap (bohrExtremal a) := by
@@ -895,6 +961,7 @@ theorem isUnitDiscSelfMap_bohrExtremal {a : ℝ} (ha : |a| < 1) :
     fun z hz ↦ ?_⟩
   have hm := TauCeti.mapsTo_ball_unitDiscMoebiusFormula_of_norm_lt_one ha_norm hz
   rwa [mem_ball_zero_iff, norm_neg, ← mem_ball_zero_iff]
+
 /-- For `|a| ≤ 1`, `bohrExtremal a` belongs to `IsBoundedByOneOnDisc`. -/
 theorem isBoundedByOneOnDisc_bohrExtremal {a : ℝ} (ha : |a| ≤ 1) :
     IsBoundedByOneOnDisc (bohrExtremal a) := by
@@ -913,9 +980,11 @@ theorem isBoundedByOneOnDisc_bohrExtremal {a : ℝ} (ha : |a| ≤ 1) :
       rw [bohrExtremal_apply]; push_cast
       rw [show (-1 : ℂ) - z = -(1 + z) by ring, show 1 - (-1 : ℂ) * z = 1 + z by ring,
         neg_div, div_self hne]
+
 /-- The `0`-th Maclaurin coefficient of `bohrExtremal a` is `a`. -/
 theorem taylorCoeffAtZero_bohrExtremal_zero (a : ℝ) :
     taylorCoeffAtZero (bohrExtremal a) 0 = a := by simp
+
 /-- For `|a| < 1` and `k : ℕ`, the `(k + 1)`-st Maclaurin coefficient of `bohrExtremal a` is
 `-(1 - a ^ 2) * a ^ k`. -/
 theorem taylorCoeffAtZero_bohrExtremal_succ {a : ℝ} (ha : |a| < 1) (k : ℕ) :
@@ -937,12 +1006,14 @@ theorem taylorCoeffAtZero_bohrExtremal_succ {a : ℝ} (ha : |a| < 1) (k : ℕ) :
         dsimp only [c]; rw [mul_pow, pow_succ]; ring)
   exact (hasSum_nat_add_iff' (f := fun n ↦ c n * z ^ n) 1).mp
     (by simpa [c, Finset.sum_range_one] using hshift)
+
 /-- For `a ∈ [0, 1)`, `‖taylorCoeffAtZero (bohrExtremal a) (k + 1)‖ = (1 - a ^ 2) * a ^ k`. -/
 theorem norm_taylorCoeffAtZero_bohrExtremal_succ {a : ℝ} (ha : a ∈ Ico 0 1) (k : ℕ) :
     ‖taylorCoeffAtZero (bohrExtremal a) (k + 1)‖ = (1 - a ^ 2) * a ^ k := by
   rw [taylorCoeffAtZero_bohrExtremal_succ (by rw [abs_of_nonneg ha.1]; exact ha.2) k, norm_mul,
     norm_neg, norm_pow, Complex.norm_of_nonneg (by nlinarith [ha.1, ha.2]),
     Complex.norm_of_nonneg ha.1]
+
 /-- Explicit closed form of the Bohr majorant of `bohrExtremal a` for `a ∈ [0, 1)` and
 `0 ≤ r < 1`: `bohrMajorant (bohrExtremal a) r = a + (1 - a ^ 2) * r / (1 - a * r)`. -/
 theorem bohrMajorant_bohrExtremal {a : ℝ} (ha : a ∈ Ico 0 1) {r : ℝ}
@@ -957,6 +1028,7 @@ theorem bohrMajorant_bohrExtremal {a : ℝ} (ha : a ∈ Ico 0 1) {r : ℝ}
         rw [norm_taylorCoeffAtZero_bohrExtremal_succ ha k, mul_pow, pow_succ]; ring,
     tsum_mul_left, tsum_geometric_of_lt_one (mul_nonneg ha.1 hr0)
       ((mul_le_of_le_one_right ha.1 hr1.le).trans_lt ha.2), div_eq_mul_inv]
+
 /-- Explicit closed form of `discSubdiskArea (bohrExtremal a) r / Real.pi` for `|a| < 1` and
 `0 ≤ r < 1`. -/
 theorem discSubdiskArea_bohrExtremal_div_pi {a : ℝ} (ha : |a| < 1) {r : ℝ}

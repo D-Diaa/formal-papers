@@ -316,6 +316,7 @@ theorem derivative_mem_one_polynomial (R : Type*) [CommRing R] :
   have h : ((derivative' : Derivation R R[X] R[X]) : R[X] →ₗ[R] R[X]) = derivative :=
     LinearMap.ext derivative'_apply
   exact h ▸ (derivative' (R := R)).mem_differentialOperators_one
+
 private lemma commutator_derivative_lsmul_X (R : Type*) [CommRing R] :
     (derivative : Module.End R R[X]) * Algebra.lsmul R R R[X] (X : R[X]) -
       Algebra.lsmul R R R[X] (X : R[X]) * (derivative : Module.End R R[X]) = 1 :=
@@ -423,9 +424,11 @@ theorem not_isGradedPoissonBracket_two_symbolPoissonBracket (R : Type*) [CommRin
 private noncomputable def constThenTopFiltration (R : Type*) [CommRing R] : ℕ → Submodule R R[X]
   | 0 => (⊥ : Subalgebra R R[X]).toSubmodule
   | _ + 1 => ⊤
+
 private instance instGradedOneConstThenTop (R : Type*) [CommRing R] :
     SetLike.GradedOne (constThenTopFiltration R) where
   one_mem := (⊥ : Subalgebra R R[X]).one_mem
+
 private instance instGradedMulConstThenTop (R : Type*) [CommRing R] :
     SetLike.GradedMul (constThenTopFiltration R) where
   mul_mem i j _ _ ha hb := by
@@ -437,6 +440,7 @@ private instance instGradedMulConstThenTop (R : Type*) [CommRing R] :
     | succ k =>
       have htop : constThenTopFiltration R (k + 1 + j) = ⊤ := by rw [Nat.succ_add]; rfl
       rw [htop]; trivial
+
 private instance instGradedMonoidConstThenTop (R : Type*) [CommRing R] :
     SetLike.GradedMonoid (constThenTopFiltration R) where
 

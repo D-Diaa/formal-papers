@@ -60,25 +60,33 @@ variable {Ω : Type*}
 /-- The `ℝ≥0∞`-valued supremum set function `possSet L A := sSup (L '' A)` induced by a point
 profile `L : Ω → ℝ≥0∞`. -/
 noncomputable def possSet (L : Ω → ℝ≥0∞) (A : Set Ω) : ℝ≥0∞ := sSup (L '' A)
+
 /-- Function-level unfolding of `possSet L`. -/
 theorem possSet_def (L : Ω → ℝ≥0∞) : possSet L = fun A ↦ sSup (L '' A) := rfl
+
 /-- Pointwise evaluation formula `possSet L A = sSup (L '' A)`. -/
 theorem possSet_apply (L : Ω → ℝ≥0∞) (A : Set Ω) : possSet L A = sSup (L '' A) := rfl
+
 /-- `possSet L` vanishes on the empty event `∅`. -/
 @[simp, grind =] theorem possSet_empty (L : Ω → ℝ≥0∞) : possSet L ∅ = 0 := by simp [possSet_apply]
+
 /-- On a singleton `{ω}`, `possSet L {ω}` recovers the point possibility `L ω`. -/
 @[simp, grind =] theorem possSet_singleton (L : Ω → ℝ≥0∞) (ω : Ω) : possSet L {ω} = L ω := by
   simp [possSet_apply]
+
 /-- On `Set.univ`, `possSet L Set.univ` equals `sSup (Set.range L)`. -/
 theorem possSet_univ (L : Ω → ℝ≥0∞) : possSet L Set.univ = sSup (Set.range L) := by
   rw [possSet_apply, Set.image_univ]
+
 /-- Every point `ω ∈ A` satisfies `L ω ≤ possSet L A`. -/
 theorem le_possSet (L : Ω → ℝ≥0∞) {A : Set Ω} {ω : Ω} (hω : ω ∈ A) :
     L ω ≤ possSet L A := le_sSup (Set.mem_image_of_mem L hω)
+
 /-- Upper-bound characterization `possSet L A ≤ c ↔ ∀ ω ∈ A, L ω ≤ c`. -/
 @[simp] theorem possSet_le_iff {L : Ω → ℝ≥0∞} {A : Set Ω} {c : ℝ≥0∞} :
     possSet L A ≤ c ↔ ∀ ω ∈ A, L ω ≤ c := by
   rw [possSet_apply, sSup_le_iff, Set.forall_mem_image]
+
 /-- Monotonicity of `possSet L` with respect to set inclusion. -/
 theorem possSet_mono (L : Ω → ℝ≥0∞) {A B : Set Ω} (h : A ⊆ B) :
     possSet L A ≤ possSet L B := sSup_le_sSup (Set.image_mono h)
@@ -104,25 +112,31 @@ theorem possSet_iUnion {ι : Type*} (L : Ω → ℝ≥0∞) (A : ι → Set Ω) 
 /-- An `ℝ≥0∞`-valued point possibility distribution on `Ω` is a profile `L : Ω → ℝ≥0∞`
 normalized by `sSup (Set.range L) = 1`. -/
 def IsPossibilityDist (L : Ω → ℝ≥0∞) : Prop := sSup (Set.range L) = 1
+
 /-- Definitional unfolding of `IsPossibilityDist`. -/
 theorem isPossibilityDist_def (L : Ω → ℝ≥0∞) :
     IsPossibilityDist L = (sSup (Set.range L) = 1) := rfl
+
 /-- Characterization of `IsPossibilityDist L` by `sSup (Set.range L) = 1`. -/
 @[simp, grind =] theorem isPossibilityDist_iff {L : Ω → ℝ≥0∞} :
     IsPossibilityDist L ↔ sSup (Set.range L) = 1 := Iff.rfl
+
 /-- Existence of a point possibility distribution `L : Ω → ℝ≥0∞` implies `Nonempty Ω`. -/
 theorem IsPossibilityDist.nonempty {L : Ω → ℝ≥0∞} (hL : IsPossibilityDist L) : Nonempty Ω := by
   by_contra h
   have h0 : sSup (Set.range L) = 0 := by have := not_nonempty_iff.mp h; simp [Set.range_eq_empty L]
   exact one_ne_zero (hL.symm.trans h0)
+
 /-- Every coordinate `L ω` of a point possibility distribution is at most `1`. -/
 theorem IsPossibilityDist.le_one {L : Ω → ℝ≥0∞} (hL : IsPossibilityDist L) (ω : Ω) :
     L ω ≤ 1 := (le_sSup (Set.mem_range_self ω)).trans_eq hL
+
 /-- For any point possibility distribution `L`, `possSet L` is an `ℝ≥0∞`-valued possibility
 measure. -/
 theorem IsPossibilityDist.isENNRealPossibilityMeasure_possSet {L : Ω → ℝ≥0∞}
     (hL : IsPossibilityDist L) : IsENNRealPossibilityMeasure (possSet L) :=
   ⟨possSet_empty L, (possSet_univ L).trans hL, possSet_union L⟩
+
 /-- A profile `L : Ω → ℝ≥0∞` satisfies `IsPossibilityDist L` if and only if `possSet L`
 satisfies `IsENNRealPossibilityMeasure`. -/
 theorem isPossibilityDist_iff_isENNRealPossibilityMeasure_possSet {L : Ω → ℝ≥0∞} :
@@ -133,30 +147,39 @@ theorem isPossibilityDist_iff_isENNRealPossibilityMeasure_possSet {L : Ω → �
 /-- The real-valued supremum set function `possSetReal L A := sSup (L '' A)` induced by
 `L : Ω → ℝ`. -/
 noncomputable def possSetReal (L : Ω → ℝ) (A : Set Ω) : ℝ := sSup (L '' A)
+
 /-- Function-level unfolding of `possSetReal L`. -/
 theorem possSetReal_def (L : Ω → ℝ) : possSetReal L = fun A ↦ sSup (L '' A) := rfl
+
 /-- Pointwise evaluation formula `possSetReal L A = sSup (L '' A)`. -/
 theorem possSetReal_apply (L : Ω → ℝ) (A : Set Ω) : possSetReal L A = sSup (L '' A) := rfl
+
 /-- `possSetReal L` vanishes on `∅`. -/
 @[simp, grind =] theorem possSetReal_empty (L : Ω → ℝ) : possSetReal L ∅ = 0 := by
   simp [possSetReal_apply]
+
 /-- On a singleton `{ω}`, `possSetReal L {ω}` recovers `L ω`. -/
 @[simp, grind =] theorem possSetReal_singleton (L : Ω → ℝ) (ω : Ω) : possSetReal L {ω} = L ω := by
   simp [possSetReal_apply]
+
 /-- On `Set.univ`, `possSetReal L Set.univ` equals `sSup (Set.range L)`. -/
 theorem possSetReal_univ (L : Ω → ℝ) : possSetReal L Set.univ = sSup (Set.range L) := by
   rw [possSetReal_apply, Set.image_univ]
+
 /-- Two real profiles induce the same `possSetReal` if and only if they are pointwise equal. -/
 theorem possSetReal_inj {L₁ L₂ : Ω → ℝ} : possSetReal L₁ = possSetReal L₂ ↔ L₁ = L₂ :=
   ⟨fun h ↦ funext fun ω ↦ by simpa [possSetReal_singleton] using congrFun h {ω}, fun h ↦ h ▸ rfl⟩
+
 /-- Any profile `L : Ω → ℝ` generating `P = possSetReal L` is uniquely determined on singletons
 by `L ω = P {ω}`. -/
 theorem eq_singleton_of_eq_possSetReal {P : Set Ω → ℝ} {L : Ω → ℝ}
     (h : P = possSetReal L) : L = fun ω ↦ P {ω} := by ext ω; simp [h]
+
 /-- If `Set.range L` is bounded above, every `ω ∈ A` satisfies `L ω ≤ possSetReal L A`. -/
 theorem le_possSetReal {L : Ω → ℝ} (hbdd : BddAbove (Set.range L))
     {A : Set Ω} {ω : Ω} (hω : ω ∈ A) : L ω ≤ possSetReal L A :=
   le_csSup (hbdd.mono (Set.image_subset_range L A)) (Set.mem_image_of_mem L hω)
+
 /-- Nonnegativity `0 ≤ possSetReal L A` for any bounded-above nonnegative profile `L : Ω → ℝ`. -/
 theorem possSetReal_nonneg {L : Ω → ℝ} (h0 : ∀ ω, 0 ≤ L ω) (hbdd : BddAbove (Set.range L))
     (A : Set Ω) : 0 ≤ possSetReal L A := by
@@ -242,27 +265,34 @@ theorem ennreal_ofReal_possSetReal {L : Ω → ℝ} (hbdd : BddAbove (Set.range 
 `L : Ω → ℝ` satisfying `sSup (Set.range L) = 1`. -/
 def IsRealPossibilityDist (L : Ω → ℝ) : Prop :=
   (∀ ω, 0 ≤ L ω) ∧ BddAbove (Set.range L) ∧ sSup (Set.range L) = 1
+
 /-- Definitional unfolding of `IsRealPossibilityDist`. -/
 theorem isRealPossibilityDist_def (L : Ω → ℝ) :
     IsRealPossibilityDist L =
       ((∀ ω, 0 ≤ L ω) ∧ BddAbove (Set.range L) ∧ sSup (Set.range L) = 1) := rfl
+
 /-- Characterization of `IsRealPossibilityDist L` by nonnegativity, upper boundedness, and unit
 supremum. -/
 @[simp, grind =] theorem isRealPossibilityDist_iff {L : Ω → ℝ} :
     IsRealPossibilityDist L ↔
       (∀ ω, 0 ≤ L ω) ∧ BddAbove (Set.range L) ∧ sSup (Set.range L) = 1 := Iff.rfl
+
 /-- Pointwise nonnegativity `0 ≤ L ω` of a real possibility distribution. -/
 theorem IsRealPossibilityDist.nonneg {L : Ω → ℝ} (hL : IsRealPossibilityDist L) (ω : Ω) :
     0 ≤ L ω := hL.1 ω
+
 /-- `Set.range L` is bounded above for any real possibility distribution `L`. -/
 theorem IsRealPossibilityDist.bddAbove {L : Ω → ℝ} (hL : IsRealPossibilityDist L) :
     BddAbove (Set.range L) := hL.2.1
+
 /-- Unit supremum `sSup (Set.range L) = 1` of a real possibility distribution. -/
 theorem IsRealPossibilityDist.sSup_range {L : Ω → ℝ} (hL : IsRealPossibilityDist L) :
     sSup (Set.range L) = 1 := hL.2.2
+
 /-- Pointwise upper bound `L ω ≤ 1` of a real possibility distribution. -/
 theorem IsRealPossibilityDist.le_one {L : Ω → ℝ} (hL : IsRealPossibilityDist L) (ω : Ω) :
     L ω ≤ 1 := (le_csSup hL.bddAbove (Set.mem_range_self ω)).trans_eq hL.sSup_range
+
 /-- Every coordinate `L ω` of a real possibility distribution lies in `Set.Icc 0 1`. -/
 theorem IsRealPossibilityDist.mem_Icc {L : Ω → ℝ} (hL : IsRealPossibilityDist L) (ω : Ω) :
     L ω ∈ Set.Icc 0 1 := ⟨hL.nonneg ω, hL.le_one ω⟩
@@ -294,9 +324,11 @@ theorem IsRealPossibilityDist.isPossibilityMeasure_possSetReal {L : Ω → ℝ}
 noncomputable def IsRealPossibilityDist.toPossibilityMeasure {L : Ω → ℝ}
     (hL : IsRealPossibilityDist L) : PossibilityMeasure Ω :=
   hL.isPossibilityMeasure_possSetReal.toPossibilityMeasure
+
 /-- Function-level unfolding of `IsRealPossibilityDist.toPossibilityMeasure`. -/
 theorem IsRealPossibilityDist.toPossibilityMeasure_def {L : Ω → ℝ}
     (hL : IsRealPossibilityDist L) : ⇑hL.toPossibilityMeasure = possSetReal L := rfl
+
 /-- Pointwise evaluation of `IsRealPossibilityDist.toPossibilityMeasure`. -/
 @[simp, grind =] theorem IsRealPossibilityDist.toPossibilityMeasure_apply {L : Ω → ℝ}
     (hL : IsRealPossibilityDist L) (A : Set Ω) :
@@ -441,6 +473,7 @@ noncomputable def PossibilityMeasure.equivRealPossibilityDist {Ω : Type*} [Fini
 @[simp, grind =] theorem PossibilityMeasure.equivRealPossibilityDist_apply {Ω : Type*} [Finite Ω]
     (P : PossibilityMeasure Ω) (ω : Ω) :
     (PossibilityMeasure.equivRealPossibilityDist P).1 ω = P {ω} := rfl
+
 /-- Inverse evaluation of `PossibilityMeasure.equivRealPossibilityDist` on an event `A : Set Ω`. -/
 @[simp, grind =] theorem PossibilityMeasure.equivRealPossibilityDist_symm_apply
     {Ω : Type*} [Finite Ω] (L : {L : Ω → ℝ // IsRealPossibilityDist L}) (A : Set Ω) :
@@ -462,22 +495,27 @@ noncomputable def infiniteSetPossibility : PossibilityMeasure ℕ where
 theorem infiniteSetPossibility_def :
     ⇑infiniteSetPossibility = fun A : Set ℕ ↦ by classical exact if A.Infinite then 1 else 0 :=
   rfl
+
 /-- Pointwise evaluation of `infiniteSetPossibility` under `[Decidable A.Infinite]`. -/
 theorem infiniteSetPossibility_apply (A : Set ℕ) [Decidable A.Infinite] :
     infiniteSetPossibility A = if A.Infinite then 1 else 0 := by
   by_cases h : A.Infinite <;> simp [infiniteSetPossibility, h]
+
 /-- Every infinite subset of `ℕ` has `infiniteSetPossibility` equal to `1`. -/
 theorem infiniteSetPossibility_of_infinite {A : Set ℕ} (hA : A.Infinite) :
     infiniteSetPossibility A = 1 := by
   classical simp [infiniteSetPossibility_apply, hA]
+
 /-- Every finite subset of `ℕ` has `infiniteSetPossibility` equal to `0`. -/
 theorem infiniteSetPossibility_of_finite {A : Set ℕ} (hA : A.Finite) :
     infiniteSetPossibility A = 0 := by
   classical simp [infiniteSetPossibility_apply, hA.not_infinite]
+
 /-- `infiniteSetPossibility` vanishes on every singleton `{n}` in `ℕ`. -/
 @[simp, grind =] theorem infiniteSetPossibility_singleton (n : ℕ) :
     infiniteSetPossibility {n} = 0 :=
   infiniteSetPossibility_of_finite (Set.finite_singleton n)
+
 /-- `infiniteSetPossibility` assigns `1` to `Set.univ : Set ℕ`. -/
 theorem infiniteSetPossibility_univ : infiniteSetPossibility Set.univ = 1 :=
   infiniteSetPossibility.apply_univ
@@ -487,11 +525,13 @@ theorem infiniteSetPossibility_univ : infiniteSetPossibility Set.univ = 1 :=
 theorem necessity_infiniteSetPossibility_of_compl_finite {A : Set ℕ} (hA : Aᶜ.Finite) :
     necessity infiniteSetPossibility A = 1 := by
   rw [necessity_apply, infiniteSetPossibility_of_finite hA, sub_zero]
+
 /-- Every subset of `ℕ` with infinite complement (`Aᶜ.Infinite`) has conjugate necessity `0`
 under `infiniteSetPossibility`. -/
 theorem necessity_infiniteSetPossibility_of_compl_infinite {A : Set ℕ} (hA : Aᶜ.Infinite) :
     necessity infiniteSetPossibility A = 0 := by
   rw [necessity_apply, infiniteSetPossibility_of_infinite hA, sub_self]
+
 /-- Pointwise evaluation of the cofinite Fréchet necessity `necessity infiniteSetPossibility`. -/
 theorem necessity_infiniteSetPossibility_apply (A : Set ℕ) [Decidable Aᶜ.Finite] :
     necessity infiniteSetPossibility A = if Aᶜ.Finite then 1 else 0 := by

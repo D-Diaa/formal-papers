@@ -69,6 +69,7 @@ variable {α X : Type*} [TopologicalSpace α] [AddCommMonoid X] [Module ℝ X] [
 `t ↦ φ (u t)` is continuous within `S` at `t₀` for every `φ : StrongDual ℝ X`. -/
 def IsScalarlyContinuousWithinAt (u : α → X) (S : Set α) (t₀ : α) : Prop :=
   ∀ φ : StrongDual ℝ X, ContinuousWithinAt (fun t ↦ φ (u t)) S t₀
+
 theorem isScalarlyContinuousWithinAt_def (u : α → X) (S : Set α) (t₀ : α) :
     IsScalarlyContinuousWithinAt u S t₀ ↔
       ∀ φ : StrongDual ℝ X, ContinuousWithinAt (fun t ↦ φ (u t)) S t₀ := Iff.rfl
@@ -77,8 +78,10 @@ theorem isScalarlyContinuousWithinAt_def (u : α → X) (S : Set α) (t₀ : α)
 scalarly continuous within `S` at every `t₀ ∈ S`. -/
 def IsScalarlyContinuousOn (u : α → X) (S : Set α) : Prop :=
   ∀ t₀ ∈ S, IsScalarlyContinuousWithinAt u S t₀
+
 theorem isScalarlyContinuousOn_def (u : α → X) (S : Set α) :
     IsScalarlyContinuousOn u S ↔ ∀ t₀ ∈ S, IsScalarlyContinuousWithinAt u S t₀ := Iff.rfl
+
 theorem isScalarlyContinuousOn_iff_forall_dual {u : α → X} {S : Set α} :
     IsScalarlyContinuousOn u S ↔ ∀ φ : StrongDual ℝ X, ContinuousOn (fun t ↦ φ (u t)) S :=
   ⟨fun h φ t₀ ht₀ ↦ h t₀ ht₀ φ, fun h t₀ ht₀ φ ↦ h φ t₀ ht₀⟩
@@ -88,6 +91,7 @@ theorem isScalarlyContinuousWithinAt_iff_toWeakSpace {u : α → X} {S : Set α}
     IsScalarlyContinuousWithinAt u S t₀ ↔
       ContinuousWithinAt (fun t ↦ toWeakSpace ℝ X (u t)) S t₀ :=
   TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.symm
+
 theorem isScalarlyContinuousOn_iff_toWeakSpace {u : α → X} {S : Set α} :
     IsScalarlyContinuousOn u S ↔ ContinuousOn (fun t ↦ toWeakSpace ℝ X (u t)) S :=
   forall₂_congr fun _ _ ↦ isScalarlyContinuousWithinAt_iff_toWeakSpace
@@ -101,6 +105,7 @@ variable {α X : Type*} [TopologicalSpace α] [AddCommMonoid X] [Module ℝ X] [
 theorem ContinuousWithinAt.isScalarlyContinuousWithinAt {u : α → X} {S : Set α} {t₀ : α}
     (hu : ContinuousWithinAt u S t₀) : MeasureTheory.IsScalarlyContinuousWithinAt u S t₀ :=
   fun φ ↦ φ.continuous.continuousAt.comp_continuousWithinAt hu
+
 /-- Continuity on a set implies scalar continuity on that set. -/
 theorem ContinuousOn.isScalarlyContinuousOn {u : α → X} {S : Set α} (hu : ContinuousOn u S) :
     MeasureTheory.IsScalarlyContinuousOn u S :=
@@ -116,13 +121,17 @@ variable {α X Y : Type*} [TopologicalSpace α] [AddCommMonoid X] [Module ℝ X]
 @[simp] theorem isScalarlyContinuousWithinAt_zero (S : Set α) (t₀ : α) :
     IsScalarlyContinuousWithinAt (0 : α → X) S t₀ :=
   continuousWithinAt_const.isScalarlyContinuousWithinAt
+
 @[simp] theorem isScalarlyContinuousOn_zero (S : Set α) :
     IsScalarlyContinuousOn (0 : α → X) S := continuousOn_const.isScalarlyContinuousOn
+
 @[simp] theorem isScalarlyContinuousWithinAt_const (x : X) (S : Set α) (t₀ : α) :
     IsScalarlyContinuousWithinAt (fun _ : α ↦ x) S t₀ :=
   continuousWithinAt_const.isScalarlyContinuousWithinAt
+
 @[simp] theorem isScalarlyContinuousOn_const (x : X) (S : Set α) :
     IsScalarlyContinuousOn (fun _ : α ↦ x) S := continuousOn_const.isScalarlyContinuousOn
+
 @[simp] theorem isScalarlyContinuousOn_empty (u : α → X) : IsScalarlyContinuousOn u ∅ :=
   fun _ ht ↦ False.elim ht
 
@@ -131,6 +140,7 @@ theorem IsScalarlyContinuousWithinAt.congr {u v : α → X} {S : Set α} {t₀ :
     (hu : IsScalarlyContinuousWithinAt u S t₀) (hS : ∀ t ∈ S, v t = u t) (ht₀ : v t₀ = u t₀) :
     IsScalarlyContinuousWithinAt v S t₀ :=
   fun φ ↦ (hu φ).congr (fun t ht ↦ congrArg φ (hS t ht)) (congrArg φ ht₀)
+
 theorem IsScalarlyContinuousOn.congr {u v : α → X} {S : Set α}
     (hu : IsScalarlyContinuousOn u S) (h : EqOn v u S) : IsScalarlyContinuousOn v S :=
   fun t₀ ht₀ ↦ (hu t₀ ht₀).congr h (h ht₀)
@@ -139,6 +149,7 @@ theorem IsScalarlyContinuousOn.congr {u v : α → X} {S : Set α}
 theorem IsScalarlyContinuousWithinAt.mono {u : α → X} {S T : Set α} {t₀ : α}
     (hu : IsScalarlyContinuousWithinAt u T t₀) (hST : S ⊆ T) :
     IsScalarlyContinuousWithinAt u S t₀ := fun φ ↦ (hu φ).mono hST
+
 theorem IsScalarlyContinuousOn.mono {u : α → X} {S T : Set α}
     (hu : IsScalarlyContinuousOn u T) (hST : S ⊆ T) : IsScalarlyContinuousOn u S :=
   fun t₀ ht₀ ↦ (hu t₀ (hST ht₀)).mono hST
@@ -148,6 +159,7 @@ theorem IsScalarlyContinuousWithinAt.add {u v : α → X} {S : Set α} {t₀ : �
     (hu : IsScalarlyContinuousWithinAt u S t₀) (hv : IsScalarlyContinuousWithinAt v S t₀) :
     IsScalarlyContinuousWithinAt (fun t ↦ u t + v t) S t₀ :=
   fun φ ↦ ((hu φ).add (hv φ)).congr (fun t _ ↦ map_add φ (u t) (v t)) (map_add φ (u t₀) (v t₀))
+
 theorem IsScalarlyContinuousOn.add {u v : α → X} {S : Set α}
     (hu : IsScalarlyContinuousOn u S) (hv : IsScalarlyContinuousOn v S) :
     IsScalarlyContinuousOn (fun t ↦ u t + v t) S := fun t₀ ht₀ ↦ (hu t₀ ht₀).add (hv t₀ ht₀)
@@ -157,12 +169,15 @@ theorem IsScalarlyContinuousWithinAt.smul {f : α → ℝ} {u : α → X} {S : S
     (hf : ContinuousWithinAt f S t₀) (hu : IsScalarlyContinuousWithinAt u S t₀) :
     IsScalarlyContinuousWithinAt (fun t ↦ f t • u t) S t₀ :=
   fun φ ↦ (hf.mul (hu φ)).congr (fun t _ ↦ map_smul φ (f t) (u t)) (map_smul φ (f t₀) (u t₀))
+
 theorem IsScalarlyContinuousOn.smul {f : α → ℝ} {u : α → X} {S : Set α}
     (hf : ContinuousOn f S) (hu : IsScalarlyContinuousOn u S) :
     IsScalarlyContinuousOn (fun t ↦ f t • u t) S := fun t₀ ht₀ ↦ (hu t₀ ht₀).smul (hf t₀ ht₀)
+
 theorem IsScalarlyContinuousWithinAt.const_smul {u : α → X} {S : Set α} {t₀ : α}
     (hu : IsScalarlyContinuousWithinAt u S t₀) (c : ℝ) :
     IsScalarlyContinuousWithinAt (fun t ↦ c • u t) S t₀ := hu.smul continuousWithinAt_const
+
 theorem IsScalarlyContinuousOn.const_smul {u : α → X} {S : Set α}
     (hu : IsScalarlyContinuousOn u S) (c : ℝ) :
     IsScalarlyContinuousOn (fun t ↦ c • u t) S := hu.smul continuousOn_const
@@ -171,6 +186,7 @@ theorem IsScalarlyContinuousOn.const_smul {u : α → X} {S : Set α}
 theorem IsScalarlyContinuousWithinAt.comp_continuousLinearMap {u : α → X} {S : Set α} {t₀ : α}
     (hu : IsScalarlyContinuousWithinAt u S t₀) (L : X →L[ℝ] Y) :
     IsScalarlyContinuousWithinAt (fun t ↦ L (u t)) S t₀ := fun ψ ↦ hu (ψ.comp L)
+
 theorem IsScalarlyContinuousOn.comp_continuousLinearMap {u : α → X} {S : Set α}
     (hu : IsScalarlyContinuousOn u S) (L : X →L[ℝ] Y) :
     IsScalarlyContinuousOn (fun t ↦ L (u t)) S :=
@@ -184,12 +200,15 @@ variable {α X : Type*} [TopologicalSpace α] [AddCommGroup X] [Module ℝ X] [T
 theorem IsScalarlyContinuousWithinAt.neg {u : α → X} {S : Set α} {t₀ : α}
     (hu : IsScalarlyContinuousWithinAt u S t₀) : IsScalarlyContinuousWithinAt (fun t ↦ -u t) S t₀ :=
   fun φ ↦ (hu φ).neg.congr (fun t _ ↦ map_neg φ (u t)) (map_neg φ (u t₀))
+
 theorem IsScalarlyContinuousOn.neg {u : α → X} {S : Set α} (hu : IsScalarlyContinuousOn u S) :
     IsScalarlyContinuousOn (fun t ↦ -u t) S := fun t₀ ht₀ ↦ (hu t₀ ht₀).neg
+
 theorem IsScalarlyContinuousWithinAt.sub {u v : α → X} {S : Set α} {t₀ : α}
     (hu : IsScalarlyContinuousWithinAt u S t₀) (hv : IsScalarlyContinuousWithinAt v S t₀) :
     IsScalarlyContinuousWithinAt (fun t ↦ u t - v t) S t₀ :=
   fun φ ↦ ((hu φ).sub (hv φ)).congr (fun t _ ↦ map_sub φ (u t) (v t)) (map_sub φ (u t₀) (v t₀))
+
 theorem IsScalarlyContinuousOn.sub {u v : α → X} {S : Set α}
     (hu : IsScalarlyContinuousOn u S) (hv : IsScalarlyContinuousOn v S) :
     IsScalarlyContinuousOn (fun t ↦ u t - v t) S := fun t₀ ht₀ ↦ (hu t₀ ht₀).sub (hv t₀ ht₀)
@@ -331,6 +350,7 @@ theorem dense_range_comp_of_injective_of_innerProductSpace {ι : X →L[ℝ] Y} 
     Dense (range fun ψ : StrongDual ℝ Y ↦ ψ.comp ι) :=
   dense_range_comp_of_injective_of_surjective_inclusionInDoubleDual
     surjective_inclusionInDoubleDual_of_innerProductSpace hι
+
 theorem isScalarlyContinuousWithinAt_of_comp_of_norm_le_of_innerProductSpace
     {ι : X →L[ℝ] Y} (hι : Injective ι) {u : α → X} {S : Set α} {t₀ : α} (ht₀ : t₀ ∈ S)
     {M : ℝ} (hM : ∀ t ∈ S, ‖u t‖ ≤ M)
@@ -338,6 +358,7 @@ theorem isScalarlyContinuousWithinAt_of_comp_of_norm_le_of_innerProductSpace
     IsScalarlyContinuousWithinAt u S t₀ :=
   isScalarlyContinuousWithinAt_of_comp_of_norm_le
     surjective_inclusionInDoubleDual_of_innerProductSpace hι ht₀ hM hcomp
+
 theorem isScalarlyContinuousOn_of_comp_of_norm_le_of_innerProductSpace
     {ι : X →L[ℝ] Y} (hι : Injective ι) {u : α → X} {S : Set α}
     {M : ℝ} (hM : ∀ t ∈ S, ‖u t‖ ≤ M)
@@ -509,13 +530,18 @@ section Counterexamples
 /-- The `n`-th dyadic tent bump `t ↦ max 0 (1 - |2^(n+2) * t - 3|)` supported in
 `(2^{-(n+1)}, 2^{-n})` with peak `1` at `3 / 2^(n+2)`. -/
 def dyadicTent (n : ℕ) (t : ℝ) : ℝ := max 0 (1 - |(2 : ℝ) ^ (n + 2) * t - 3|)
+
 theorem dyadicTent_def (n : ℕ) (t : ℝ) :
     dyadicTent n t = max 0 (1 - |(2 : ℝ) ^ (n + 2) * t - 3|) := by rfl
+
 private lemma dyadicTent_nonneg (n : ℕ) (t : ℝ) : 0 ≤ dyadicTent n t := le_max_left 0 _
+
 private lemma dyadicTent_le_one (n : ℕ) (t : ℝ) : dyadicTent n t ≤ 1 :=
   max_le zero_le_one (sub_le_self 1 (abs_nonneg _))
+
 private lemma continuous_dyadicTent (n : ℕ) : Continuous (dyadicTent n) := by
   unfold dyadicTent; fun_prop
+
 private lemma dyadicTent_bounds_of_ne_zero {n : ℕ} {t : ℝ} (h : dyadicTent n t ≠ 0) :
     2 < (2 : ℝ) ^ (n + 2) * t ∧ (2 : ℝ) ^ (n + 2) * t < 4 := by
   have hpos : 0 < dyadicTent n t := lt_of_le_of_ne (dyadicTent_nonneg n t) h.symm
@@ -523,10 +549,12 @@ private lemma dyadicTent_bounds_of_ne_zero {n : ℕ} {t : ℝ} (h : dyadicTent n
     by_contra hle; exact hpos.not_ge (by simp [dyadicTent, not_lt.mp hle])
   obtain ⟨h1, h2⟩ := abs_lt.mp (by linarith : |(2 : ℝ) ^ (n + 2) * t - 3| < 1)
   exact ⟨by linarith, by linarith⟩
+
 private lemma pos_of_two_pow_mul_gt_two {n : ℕ} {t : ℝ} (h : 2 < (2 : ℝ) ^ (n + 2) * t) :
     0 < t := by
   by_contra ht; linarith [mul_nonpos_of_nonneg_of_nonpos
     (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ (n + 2)) (not_lt.mp ht)]
+
 private lemma dyadicTent_disjoint {m n : ℕ} {t : ℝ} (hmn : m ≠ n)
     (hm : dyadicTent m t ≠ 0) (hn : dyadicTent n t ≠ 0) : False := by
   wlog hlt : m < n generalizing m n
@@ -542,8 +570,10 @@ private lemma dyadicTent_disjoint {m n : ℕ} {t : ℝ} (hmn : m ≠ n)
 
 private lemma dyadicTent_eq_zero_of_nonpos (n : ℕ) {t : ℝ} (ht : t ≤ 0) : dyadicTent n t = 0 := by
   by_contra hne; exact (pos_of_two_pow_mul_gt_two (dyadicTent_bounds_of_ne_zero hne).1).not_ge ht
+
 private lemma dyadicTent_peak (n : ℕ) : dyadicTent n (3 / (2 : ℝ) ^ (n + 2)) = 1 := by
   rw [dyadicTent, mul_div_cancel₀ 3 (by positivity : (2 : ℝ) ^ (n + 2) ≠ 0)]; norm_num
+
 private lemma dyadicTent_peak_mem_Icc (n : ℕ) : 3 / (2 : ℝ) ^ (n + 2) ∈ Icc (0 : ℝ) 1 := by
   refine ⟨by positivity, (div_le_one (by positivity)).mpr ?_⟩
   have h4 : (4 : ℝ) ≤ (2 : ℝ) ^ (n + 2) :=
@@ -576,8 +606,10 @@ def dyadicTentCurve (c : ℕ → ℝ) (t : ℝ) : lp (fun _ : ℕ ↦ ℝ) 2 :=
 private lemma dyadicTentCurve_eq_single_of_ne_zero (c : ℕ → ℝ) {t : ℝ} {n₀ : ℕ}
     (hn₀ : dyadicTent n₀ t ≠ 0) : dyadicTentCurve c t = lp.single 2 n₀ (c n₀ * dyadicTent n₀ t) :=
   lp.ext_iff.mpr (dyadicTent_mul_eq_single_of_ne_zero c hn₀)
+
 private lemma dyadicTentCurve_of_nonpos (c : ℕ → ℝ) {t : ℝ} (ht : t ≤ 0) :
     dyadicTentCurve c t = 0 := by ext n; simp [dyadicTent_eq_zero_of_nonpos n ht]
+
 private lemma dyadicTentCurve_peak (c : ℕ → ℝ) (n : ℕ) :
     dyadicTentCurve c (3 / (2 : ℝ) ^ (n + 2)) = lp.single 2 n (c n) := by
   have hp := dyadicTent_peak n
@@ -677,7 +709,9 @@ theorem continuous_dyadicTentCurve_of_tendsto_zero {d : ℕ → ℝ} (hd : Tends
 
 /-- Unit-weight dyadic tent curve `dyadicTentCurve (fun _ ↦ 1)` in `ℓ²(ℕ, ℝ)`. -/
 def harmonicTentCurve : ℝ → lp (fun _ : ℕ ↦ ℝ) 2 := dyadicTentCurve fun _ ↦ 1
+
 theorem harmonicTentCurve_def : harmonicTentCurve = dyadicTentCurve fun _ ↦ 1 := by rfl
+
 @[simp, grind =] theorem harmonicTentCurve_apply (t : ℝ) (n : ℕ) :
     harmonicTentCurve t n = dyadicTent n t := by simp [harmonicTentCurve]
 

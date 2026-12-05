@@ -45,28 +45,35 @@ variable {G : Type*} [Group G] {V : Type*} [NormedAddCommGroup V] [NormedSpace �
 @[expose]
 def fixedSubmoduleDomain (H : Subgroup G) (Ω : Set V) : Set (fixedSubmodule ℝ H V) :=
   (Subtype.val : fixedSubmodule ℝ H V → V) ⁻¹' Ω
+
 /-- Definitional equality for `Dynamics.fixedSubmoduleDomain`. -/
 theorem fixedSubmoduleDomain_def (H : Subgroup G) (Ω : Set V) :
     fixedSubmoduleDomain H Ω = (Subtype.val : fixedSubmodule ℝ H V → V) ⁻¹' Ω := rfl
+
 /-- Membership characterization for `Dynamics.fixedSubmoduleDomain`. -/
 @[simp, grind =]
 theorem mem_fixedSubmoduleDomain_iff {H : Subgroup G} {Ω : Set V} {x : fixedSubmodule ℝ H V} :
     x ∈ fixedSubmoduleDomain H Ω ↔ (x : V) ∈ Ω := Iff.rfl
+
 /-- The fixed-submodule domain of the empty set is empty. -/
 @[simp, grind =]
 theorem fixedSubmoduleDomain_empty (H : Subgroup G) : fixedSubmoduleDomain H (∅ : Set V) = ∅ := rfl
+
 /-- If $\Omega \subseteq V$ is open, then $\Omega^H$ is open in $V^H$. -/
 theorem isOpen_fixedSubmoduleDomain {H : Subgroup G} {Ω : Set V} (hΩ : IsOpen Ω) :
     IsOpen (fixedSubmoduleDomain H Ω) := hΩ.preimage continuous_subtype_val
+
 /-- If $\Omega \subseteq V$ is bounded, then $\Omega^H$ is bounded in $V^H$. -/
 theorem isBounded_fixedSubmoduleDomain {H : Subgroup G} {Ω : Set V} (hΩ : Bornology.IsBounded Ω) :
     Bornology.IsBounded (fixedSubmoduleDomain H Ω) := by
   rw [Metric.isBounded_iff] at hΩ ⊢
   rcases hΩ with ⟨C, hC⟩; exact ⟨C, fun _ hx _ hy ↦ hC hx hy⟩
+
 /-- The closure of $\Omega^H$ in $V^H$ is contained in $(\overline{\Omega})^H$. -/
 theorem closure_fixedSubmoduleDomain_subset (H : Subgroup G) (Ω : Set V) :
     closure (fixedSubmoduleDomain H Ω) ⊆ fixedSubmoduleDomain H (closure Ω) :=
   continuous_subtype_val.closure_preimage_subset Ω
+
 /-- For open $\Omega \subseteq V$, the boundary $\partial(\Omega^H)$ in $V^H$ is contained in
 $(\partial \Omega)^H$. -/
 theorem frontier_fixedSubmoduleDomain_subset {H : Subgroup G} {Ω : Set V} (hΩ : IsOpen Ω) :
@@ -74,24 +81,29 @@ theorem frontier_fixedSubmoduleDomain_subset {H : Subgroup G} {Ω : Set V} (hΩ 
   have hx_not : x ∉ fixedSubmoduleDomain H Ω :=
     (isOpen_fixedSubmoduleDomain (H := H) hΩ).interior_eq ▸ hx.2
   exact ⟨closure_fixedSubmoduleDomain_subset H Ω hx.1, hΩ.interior_eq.symm ▸ hx_not⟩
+
 /-- Restriction $f^H : V^H \to V^H$ of a $G$-equivariant map $f : V \to V$ to
 `fixedSubmodule ℝ H V`. -/
 @[expose]
 def _root_.MulAction.IsEquivariant.restrictFixedSubmodule {f : V → V}
     (hf : MulAction.IsEquivariant G f) (H : Subgroup G) (x : fixedSubmodule ℝ H V) :
     fixedSubmodule ℝ H V := ⟨f x.1, hf.mapsTo_fixedSubmodule H x.2⟩
+
 /-- Definitional equality for `MulAction.IsEquivariant.restrictFixedSubmodule`. -/
 theorem _root_.MulAction.IsEquivariant.restrictFixedSubmodule_def {f : V → V}
     (hf : MulAction.IsEquivariant G f) (H : Subgroup G) :
     hf.restrictFixedSubmodule H = fun x ↦ ⟨f x.1, hf.mapsTo_fixedSubmodule H x.2⟩ := rfl
+
 /-- Underlying vector coercion of `MulAction.IsEquivariant.restrictFixedSubmodule`. -/
 @[simp, grind =]
 theorem coe_restrictFixedSubmodule_apply {f : V → V} (hf : MulAction.IsEquivariant G f)
     (H : Subgroup G) (x : fixedSubmodule ℝ H V) :
     (hf.restrictFixedSubmodule H x : V) = f x.1 := rfl
+
 /-- Restricting the identity map to `fixedSubmodule ℝ H V` gives the identity. -/
 @[simp, grind =] theorem restrictFixedSubmodule_id (H : Subgroup G) :
     (MulAction.IsEquivariant.id G V).restrictFixedSubmodule H = id := by ext x; rfl
+
 /-- If $(f, \Omega)$ is an admissible $G$-pair on $V$, then $(f^H, \Omega^H)$ is a classical
 admissible pair on $V^H$. -/
 theorem IsAdmissibleGPair.isAdmissiblePair_restrictFixedSubmodule {f : V → V} {Ω : Set V}
@@ -104,6 +116,7 @@ theorem IsAdmissibleGPair.isAdmissiblePair_restrictFixedSubmodule {f : V → V} 
   rw [Topology.IsInducing.subtypeVal.continuousOn_iff]
   exact hf.continuousOn.comp continuous_subtype_val.continuousOn
     (closure_fixedSubmoduleDomain_subset H Ω)
+
 /-- If $h : \mathbb{R} \to V \to V$ is an admissible $G$-homotopy on $\Omega$, then its
 restriction $t \mapsto h(t, \cdot)^H$ is a classical admissible homotopy at $0$ on $\Omega^H$. -/
 theorem IsAdmissibleGHomotopy.isAdmissibleHomotopy_restrictFixedSubmodule
@@ -120,6 +133,7 @@ theorem IsAdmissibleGHomotopy.isAdmissibleHomotopy_restrictFixedSubmodule
   exact hhom.continuousOn_uncurry.comp
     (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)).continuousOn
     fun ⟨_, x⟩ ⟨ht, hx⟩ ↦ ⟨ht, closure_fixedSubmoduleDomain_subset H Ω hx⟩
+
 /-- Normalization of the restricted Brouwer degree on $V^H$ when $0 \in \Omega$. -/
 theorem brouwerDegreeZero_restrictFixedSubmodule_id (H : Subgroup G)
     [BrouwerDegreeTheory (fixedSubmodule ℝ H V)] {Ω : Set V}
@@ -129,6 +143,7 @@ theorem brouwerDegreeZero_restrictFixedSubmodule_id (H : Subgroup G)
   rw [restrictFixedSubmodule_id]
   exact brouwerDegreeZero_id (isOpen_fixedSubmoduleDomain hopen)
     (isBounded_fixedSubmoduleDomain hbdd) h0
+
 /-- Kronecker existence for the restricted Brouwer degree on $V^H$. -/
 theorem exists_zero_mem_fixedPointsSet_of_brouwerDegreeZero_ne_zero (H : Subgroup G)
     [BrouwerDegreeTheory (fixedSubmodule ℝ H V)] {f : V → V} {Ω : Set V}
@@ -141,6 +156,7 @@ theorem exists_zero_mem_fixedPointsSet_of_brouwerDegreeZero_ne_zero (H : Subgrou
       hadm.isOpen hadm.isBounded hadm.continuousOn hadm.notMem_image_frontier hdeg with
     ⟨x, hxΩ, hfx⟩
   exact ⟨x.1, ⟨hxΩ, x.2⟩, congr_arg Subtype.val hfx⟩
+
 /-- Domain additivity of the restricted Brouwer degree on $V^H$ across disjoint open subsets
 covering all zeros of $f$ in $\Omega$. -/
 theorem brouwerDegreeZero_restrictFixedSubmodule_add_of_disjoint (H : Subgroup G)
@@ -162,6 +178,7 @@ theorem brouwerDegreeZero_restrictFixedSubmodule_add_of_disjoint (H : Subgroup G
   · exact hx_not (hcov ⟨hxΩ, hfx'⟩)
   · exact hf.ne_zero_on_frontier x.1
       ⟨closure_fixedSubmoduleDomain_subset H Ω hx_cl, hf.isOpen.interior_eq.symm ▸ hxΩ⟩ hfx'
+
 /-- Homotopy invariance of the restricted Brouwer degree on $V^H$ along an admissible
 $G$-homotopy. -/
 theorem brouwerDegreeZero_restrictFixedSubmodule_homotopy_invariant (H : Subgroup G)
@@ -203,6 +220,7 @@ domain $\Omega \subseteq V$. -/
   /-- Normalization when $0 \notin \Omega$ on an admissible identity pair. -/
   normalization_of_notMem : ∀ {Ω : Set V} (oL : OrbitType G),
     IsAdmissibleGPair G id Ω → (0 : V) ∉ Ω → degFixed oL id Ω = 0
+
 /-- Axiomatic $G$-equivariant degree theory on admissible open bounded $G$-invariant pairs
 $(f, \Omega)$ in a pseudometric $G$-space $V$ with values in $A(G)$. -/
 @[ext] structure AdmissibleEquivariantDegreeTheory (G : Type*) [Group G] [Finite G] (V : Type*)
@@ -256,15 +274,18 @@ def AdmissibleEquivariantDegreeTheory.ofEquivariantDegreeTheory (T : Equivariant
   normalization_of_mem _ h0 := T.normalization_of_mem h0
   normalization_of_notMem _ h0 := T.normalization_of_notMem h0
   recurrence f Ω _ := T.recurrence f Ω
+
 /-- Degree field of `AdmissibleEquivariantDegreeTheory.ofEquivariantDegreeTheory T`. -/
 @[simp] theorem AdmissibleEquivariantDegreeTheory.ofEquivariantDegreeTheory_deg
     (T : EquivariantDegreeTheory G V) (f : V → V) (Ω : Set V) :
     (AdmissibleEquivariantDegreeTheory.ofEquivariantDegreeTheory T).deg f Ω = T.deg f Ω := rfl
+
 /-- Fixed-point degree field of `AdmissibleEquivariantDegreeTheory.ofEquivariantDegreeTheory T`. -/
 @[simp] theorem AdmissibleEquivariantDegreeTheory.ofEquivariantDegreeTheory_degFixed
     (T : EquivariantDegreeTheory G V) (oL : OrbitType G) (f : V → V) (Ω : Set V) :
     (AdmissibleEquivariantDegreeTheory.ofEquivariantDegreeTheory T).degFixed oL f Ω =
       T.degFixed oL f Ω := rfl
+
 /-- Strengthened existence on admissible $G$-pairs including $(H_0) \le (G_x)$. -/
 theorem AdmissibleEquivariantDegreeTheory.exists_zero_and_le_stabilizer
     (T : AdmissibleEquivariantDegreeTheory G V) {f : V → V} {Ω : Set V} {H₀ : Subgroup G}
@@ -274,6 +295,7 @@ theorem AdmissibleEquivariantDegreeTheory.exists_zero_and_le_stabilizer
   rcases T.existence f Ω H₀ hf hcoeff with ⟨x, hx, hfx⟩
   refine ⟨x, hx, hfx, OrbitType.mk_le_mk_iff.mpr ⟨1, ?_⟩⟩
   rw [map_one, one_smul]; exact MulAction.mem_fixedPointsSet_iff_le_stabilizer.mp hx.2
+
 /-- For any $G$-equivariant map $f$, `T.deg f ∅ = 0`. -/
 theorem AdmissibleEquivariantDegreeTheory.deg_empty
     (T : AdmissibleEquivariantDegreeTheory G V) {f : V → V} (hf : MulAction.IsEquivariant G f) :
@@ -282,6 +304,7 @@ theorem AdmissibleEquivariantDegreeTheory.deg_empty
     PaperLib.MulAction.isInvariantSet_empty PaperLib.MulAction.isInvariantSet_empty
     (Set.disjoint_empty ∅) Set.Subset.rfl Set.Subset.rfl (by simp)
   simpa using h.symm
+
 /-- Excision on admissible $G$-pairs: if open $G$-invariant $\Omega_0 \subseteq \Omega$ contains
 all zeros of $f$ in $\Omega$, then `T.deg f Ω = T.deg f Ω₀`. -/
 theorem AdmissibleEquivariantDegreeTheory.excision
@@ -292,12 +315,14 @@ theorem AdmissibleEquivariantDegreeTheory.excision
   rw [T.additivity f Ω Ω₀ ∅ hf hO₀ isOpen_empty hI₀ PaperLib.MulAction.isInvariantSet_empty
     (Set.disjoint_empty Ω₀) hsub (Set.empty_subset _) (by simpa using hcov),
     T.deg_empty hf.isEquivariant, add_zero]
+
 /-- If $(f, \Omega)$ has no zeros in $\Omega$, its equivariant degree is $0$. -/
 theorem AdmissibleEquivariantDegreeTheory.deg_eq_zero_of_ne_zero
     (T : AdmissibleEquivariantDegreeTheory G V) {f : V → V} {Ω : Set V}
     (hf : IsAdmissibleGPair G f Ω) (hne : ∀ x ∈ Ω, f x ≠ 0) : T.deg f Ω = 0 := by
   rw [T.excision hf isOpen_empty PaperLib.MulAction.isInvariantSet_empty (Set.empty_subset Ω)
     (fun x hx ↦ False.elim (hne x hx.1 hx.2)), T.deg_empty hf.isEquivariant]
+
 /-- Stability of an admissible $G$-equivariant degree under equivariant boundary approximations. -/
 theorem AdmissibleEquivariantDegreeTheory.deg_eq_of_norm_sub_lt {W : Type*}
     [NormedAddCommGroup W] [NormedSpace ℝ W] [DistribMulAction G W] [SMulCommClass G ℝ W]
@@ -308,6 +333,7 @@ theorem AdmissibleEquivariantDegreeTheory.deg_eq_of_norm_sub_lt {W : Type*}
   simpa using T.homotopy _ Ω
     (isAdmissibleGHomotopy_linear_of_norm_sub_lt hf hf₀_eq hf₀_cont happrox)
     1 ⟨zero_le_one, le_rfl⟩ 0 ⟨le_rfl, zero_le_one⟩
+
 /-- Any two `AdmissibleEquivariantDegreeTheory` structures with the same `degFixed` agree on every
 admissible $G$-pair. -/
 theorem AdmissibleEquivariantDegreeTheory.deg_eq_of_degFixed_eq
@@ -315,6 +341,7 @@ theorem AdmissibleEquivariantDegreeTheory.deg_eq_of_degFixed_eq
     {Ω : Set V} (hf : IsAdmissibleGPair G f Ω) : T₁.deg f Ω = T₂.deg f Ω :=
   equivariantDegree_unique_of_recurrence T₁.deg T₂.deg T₂.degFixed f Ω
     (fun oL ↦ by rw [← h]; exact T₁.recurrence f Ω hf oL) (T₂.recurrence f Ω hf)
+
 /-- Vanishing of Burnside coefficients above $(H_0)$ when an admissible $G$-pair $(f, \Omega)$ has
 no zeros in $\Omega \cap V^{H_0}$. -/
 theorem FixedPointBrouwerTheory.coeff_eq_zero_of_no_fixed_zero
@@ -339,6 +366,7 @@ theorem FixedPointBrouwerTheory.coeff_eq_zero_of_no_fixed_zero
       exact hg
     exact hno ⟨x, ⟨hxΩ, MulAction.mem_fixedPointsSet_iff.mpr fun k hk ↦
       MulAction.mem_fixedPointsSet_iff.mp hxfix k (hH₀_le hk)⟩, hfx⟩
+
 private lemma isAdmissibleGPair_of_subset_disjoint_cover {H : Type*} [Group H]
     {W : Type*} [PseudoMetricSpace W] [Zero W] [MulAction H W] {f : W → W} {Ω Ω₁ Ω₂ : Set W}
     (hf : IsAdmissibleGPair H f Ω) (hO₁ : IsOpen Ω₁) (hO₂ : IsOpen Ω₂)
@@ -351,6 +379,7 @@ private lemma isAdmissibleGPair_of_subset_disjoint_cover {H : Type*} [Group H]
     · exact hx.2 (hO₁.interior_eq.symm ▸ hx₁)
     · exact Set.disjoint_left.mp (hdisj.closure_left hO₂) hx.1 hx₂
   · exact hf.ne_zero_on_frontier x ⟨closure_mono h₁ hx.1, hf.isOpen.interior_eq.symm ▸ hxΩ⟩ hfx
+
 /-- Given a `FixedPointBrouwerTheory` and a degree map whose marks equal `sys.degFixed` on all
 admissible $G$-pairs, the degree map forms an `AdmissibleEquivariantDegreeTheory`. -/
 @[expose]
@@ -383,16 +412,19 @@ noncomputable def AdmissibleEquivariantDegreeTheory.ofMarkEq (sys : FixedPointBr
       rw [hmark oL id _ hadm, sys.normalization_of_notMem oL hadm h0, map_zero]
   recurrence f Ω hf oL := by
     rw [← hmark oL f Ω hf, BurnsideRing.coeff_eq_mark_sub_sum_toFinite]
+
 /-- Degree field of `AdmissibleEquivariantDegreeTheory.ofMarkEq sys deg hmark`. -/
 @[simp] theorem AdmissibleEquivariantDegreeTheory.ofMarkEq_deg (sys : FixedPointBrouwerTheory G V)
     (deg : (V → V) → Set V → BurnsideRing G) (hmark) (f : V → V) (Ω : Set V) :
     (AdmissibleEquivariantDegreeTheory.ofMarkEq sys deg hmark).deg f Ω = deg f Ω := rfl
+
 /-- Fixed-point degree field of `AdmissibleEquivariantDegreeTheory.ofMarkEq sys deg hmark`. -/
 @[simp]
 theorem AdmissibleEquivariantDegreeTheory.ofMarkEq_degFixed (sys : FixedPointBrouwerTheory G V)
     (deg : (V → V) → Set V → BurnsideRing G) (hmark) (oL : OrbitType G) (f : V → V) (Ω : Set V) :
     (AdmissibleEquivariantDegreeTheory.ofMarkEq sys deg hmark).degFixed oL f Ω =
       sys.degFixed oL f Ω := rfl
+
 /-- Canonical construction of an `AdmissibleEquivariantDegreeTheory` from a
 `FixedPointBrouwerTheory` satisfying `BurnsideRing.IsMarkFunction` on admissible $G$-pairs. -/
 @[expose]
@@ -404,6 +436,7 @@ noncomputable def AdmissibleEquivariantDegreeTheory.ofFixedPointBrouwerTheory
   AdmissibleEquivariantDegreeTheory.ofMarkEq sys
     (fun f Ω ↦ BurnsideRing.ofMarks (fun oL ↦ sys.degFixed oL f Ω))
     (fun oL f Ω hf ↦ BurnsideRing.mark_ofMarks (hm := hdiv f Ω hf) oL)
+
 /-- Degree field of `AdmissibleEquivariantDegreeTheory.ofFixedPointBrouwerTheory sys hdiv`. -/
 @[simp] theorem AdmissibleEquivariantDegreeTheory.ofFixedPointBrouwerTheory_deg
     (sys : FixedPointBrouwerTheory G V)
@@ -412,6 +445,7 @@ noncomputable def AdmissibleEquivariantDegreeTheory.ofFixedPointBrouwerTheory
     (f : V → V) (Ω : Set V) :
     (AdmissibleEquivariantDegreeTheory.ofFixedPointBrouwerTheory sys hdiv).deg f Ω =
       BurnsideRing.ofMarks (fun oL ↦ sys.degFixed oL f Ω) := rfl
+
 /-- Fixed-point degree field of `AdmissibleEquivariantDegreeTheory.ofFixedPointBrouwerTheory`. -/
 @[simp] theorem AdmissibleEquivariantDegreeTheory.ofFixedPointBrouwerTheory_degFixed
     (sys : FixedPointBrouwerTheory G V) (hdiv) (oL : OrbitType G) (f : V → V) (Ω : Set V) :
@@ -488,6 +522,7 @@ noncomputable def brouwerFixedPointBrouwerTheory
     rcases exists_zero_mem_fixedPointsSet_of_brouwerDegreeZero_ne_zero oL.out hadm hne with
       ⟨x, ⟨hxΩ, _⟩, hfx⟩
     exact h0 (hfx ▸ hxΩ)
+
 /-- Definitional equation for `brouwerFixedPointBrouwerTheory.degFixed`. -/
 theorem brouwerFixedPointBrouwerTheory_degFixed_def
     [∀ H : Subgroup G, BrouwerDegreeTheory (fixedSubmodule ℝ H V)] (oL : OrbitType G) (f : V → V)
@@ -495,6 +530,7 @@ theorem brouwerFixedPointBrouwerTheory_degFixed_def
       @dite ℤ (MulAction.IsEquivariant G f) (Classical.propDecidable _)
         (fun hf ↦ brouwerDegreeZero (hf.restrictFixedSubmodule oL.out)
           (fixedSubmoduleDomain oL.out Ω)) (fun _ ↦ 0) := rfl
+
 /-- Continuous linear equivalence $V \simeq_L V^{\{1\}}$ when $H = \bot$. -/
 @[expose]
 def fixedSubmoduleOfEqBotEquiv {H : Subgroup G} (hH : H = ⊥) : V ≃L[ℝ] fixedSubmodule ℝ H V :=
@@ -503,9 +539,11 @@ def fixedSubmoduleOfEqBotEquiv {H : Subgroup G} (hH : H = ⊥) : V ≃L[ℝ] fix
         subst hH; rw [Subgroup.mem_bot.mp hg, one_smul]⟩
       invFun := Subtype.val, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ Subtype.ext rfl, norm_map' := fun _ ↦ rfl }
+
 /-- Underlying vector coercion of `Dynamics.fixedSubmoduleOfEqBotEquiv`. -/
 @[simp, grind =] theorem coe_fixedSubmoduleOfEqBotEquiv_apply {H : Subgroup G} (hH : H = ⊥)
     (x : V) : (fixedSubmoduleOfEqBotEquiv G V hH x : V) = x := rfl
+
 /-- Inverse application of `Dynamics.fixedSubmoduleOfEqBotEquiv`. -/
 @[simp, grind =] theorem fixedSubmoduleOfEqBotEquiv_symm_apply {H : Subgroup G} (hH : H = ⊥)
     (x : fixedSubmodule ℝ H V) : (fixedSubmoduleOfEqBotEquiv G V hH).symm x = (x : V) := rfl
@@ -532,6 +570,7 @@ private lemma not_top_le_bot_orbitType_units_int : ¬ ((⊤ : OrbitType ℤˣ) �
     hg ⟨-1, Subgroup.mem_top (-1), rfl⟩
   exact absurd ((MulEquiv.injective (MulAut.conj g))
     ((Subgroup.mem_bot.mp hm).trans (map_one _).symm)) (by decide)
+
 /-- Canonical `BrouwerDegreeTheory` on a subsingleton normed space $E$. -/
 @[expose, instance_reducible]
 noncomputable def subsingletonBrouwerDegreeTheory (E : Type*) [NormedAddCommGroup E]
@@ -554,11 +593,13 @@ noncomputable def subsingletonBrouwerDegreeTheory (E : Type*) [NormedAddCommGrou
       simp [hp, hn₁, hn₂]
   deg_homotopy_invariant {_ _ y} _ _ _ _ _ t _ := by
     classical simp [Subsingleton.elim (y t) (y 0)]
+
 /-- Definitional equation for `subsingletonBrouwerDegreeTheory.deg`. -/
 theorem subsingletonBrouwerDegreeTheory_deg (E : Type*) [NormedAddCommGroup E]
     [NormedSpace ℝ E] [Subsingleton E] (f : E → E) (Ω : Set E) (y : E) :
     (subsingletonBrouwerDegreeTheory E).deg f Ω y =
       @ite ℤ (y ∈ Ω) (Classical.propDecidable _) 1 0 := rfl
+
 /-- Any nontrivial subgroup $H \le \mathbb{Z}^\times$ has subsingleton fixed submodule
 $\mathbb{R}^H = \{0\}$. -/
 lemma subsingleton_fixedSubmodule_units_int_real_of_ne_bot {H : Subgroup ℤˣ}
@@ -568,6 +609,7 @@ lemma subsingleton_fixedSubmodule_units_int_real_of_ne_bot {H : Subgroup ℤˣ}
   exact ⟨fun x y ↦ Subtype.ext
     ((fixedPointsSet_top_units_int_real (coe_fixedSubmodule ℝ (⊤ : Subgroup ℤˣ) ℝ ▸ x.2)).trans
       (fixedPointsSet_top_units_int_real (coe_fixedSubmodule ℝ (⊤ : Subgroup ℤˣ) ℝ ▸ y.2)).symm)⟩
+
 /-- Family of `BrouwerDegreeTheory` structures on $\mathbb{R}^H$ for all subgroups
 $H \le \mathbb{Z}^\times$. -/
 @[instance_reducible] noncomputable def instBrouwerDegreeTheoryFixedSubmoduleUnitsIntReal
@@ -577,6 +619,7 @@ $H \le \mathbb{Z}^\times$. -/
       (fixedSubmoduleOfEqBotEquiv ℤˣ ℝ hH))
     (fun hH ↦ @subsingletonBrouwerDegreeTheory (fixedSubmodule ℝ H ℝ) _ _
       (subsingleton_fixedSubmodule_units_int_real_of_ne_bot hH))
+
 /-- Evenness of the 1D Brouwer degree away from the origin: for any admissible
 $\mathbb{Z}^\times$-pair $(f, \Omega)$ on $\mathbb{R}$ with $0 \notin \Omega$,
 `(2 : ℤ) ∣ brouwerDegreeZero f Ω`. -/
@@ -626,23 +669,28 @@ theorem dvd_brouwerDegreeZero_of_notMem {f : ℝ → ℝ} {Ω : Set ℝ} (hf : I
   have hdeg_eq : brouwerDegreeZero f Ωm = brouwerDegreeZero f Ωp := by
     rw [brouwerDegreeZero_def, brouwerDegreeZero_def]; simpa [hfun, hpre, map_zero] using heq1
   exact ⟨brouwerDegreeZero f Ωp, by linarith⟩
+
 /-- Radial interpolation between `id` on `[-r/2, r/2]` and `f` outside `[-r, r]`. -/
 @[expose]
 noncomputable def radialIdentityBump (f : ℝ → ℝ) (r x : ℝ) : ℝ :=
   (1 - max 0 (min 1 ((2 * |x| - r) / r))) * x + max 0 (min 1 ((2 * |x| - r) / r)) * f x
+
 /-- Definitional equality for `Dynamics.radialIdentityBump`. -/
 theorem radialIdentityBump_def (f : ℝ → ℝ) (r : ℝ) :
     radialIdentityBump f r = fun x ↦
       (1 - max 0 (min 1 ((2 * |x| - r) / r))) * x + max 0 (min 1 ((2 * |x| - r) / r)) * f x := rfl
+
 /-- Evaluation formula for `Dynamics.radialIdentityBump`. -/
 @[simp, grind =] theorem radialIdentityBump_apply (f : ℝ → ℝ) (r x : ℝ) :
     radialIdentityBump f r x = (1 - max 0 (min 1 ((2 * |x| - r) / r))) * x +
       max 0 (min 1 ((2 * |x| - r) / r)) * f x := rfl
+
 /-- For `0 < r` and `|x| ≤ r / 2`, `radialIdentityBump f r x` equals `x`. -/
 lemma radialIdentityBump_of_abs_le {f : ℝ → ℝ} {r x : ℝ} (hr : 0 < r) (hx : |x| ≤ r / 2) :
     radialIdentityBump f r x = x := by
   have hle0 : (2 * |x| - r) / r ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) hr.le
   simp [radialIdentityBump_apply, max_eq_left (le_trans (min_le_right _ _) hle0)]
+
 /-- Continuity of `Dynamics.radialIdentityBump f r` on any subset `s` where `f` is continuous. -/
 lemma continuousOn_radialIdentityBump {f : ℝ → ℝ} {s : Set ℝ} (hf : ContinuousOn f s) (r : ℝ) :
     ContinuousOn (radialIdentityBump f r) s := by
@@ -651,6 +699,7 @@ lemma continuousOn_radialIdentityBump {f : ℝ → ℝ} {s : Set ℝ} (hf : Cont
     continuous_const.max (continuous_const.min
       (((continuous_const.mul continuous_abs).sub continuous_const).div_const r))
   exact (((continuous_const.sub hθ).mul continuous_id).continuousOn).add (hθ.continuousOn.mul hf)
+
 private lemma setEqOn_frontier_radialIdentityBump {f : ℝ → ℝ} {Ω : Set ℝ} {r : ℝ} (hO : IsOpen Ω)
     (hr : 0 < r) (hcb : Metric.closedBall (0 : ℝ) r ⊆ Ω) :
     Set.EqOn f (radialIdentityBump f r) (frontier Ω) := fun x hx ↦ by
@@ -658,12 +707,14 @@ private lemma setEqOn_frontier_radialIdentityBump {f : ℝ → ℝ} {Ω : Set �
     hcb (by simpa [Metric.mem_closedBall, Real.dist_eq] using h))
   have h1 : (1 : ℝ) ≤ (2 * |x| - r) / r := (le_div_iff₀ hr).mpr (by linarith)
   simp [radialIdentityBump_apply, min_eq_left h1]
+
 private lemma radialIdentityBump_ne_zero_of_mem_closedBall {f : ℝ → ℝ} {r x : ℝ} (hr : 0 < r)
     (hcb₃ : x ∈ Metric.closedBall (0 : ℝ) (r / 3)) (hb₃ : x ∉ Metric.ball (0 : ℝ) (r / 3)) :
     radialIdentityBump f r x ≠ 0 := fun hgx ↦ by
   have hle : |x| ≤ r / 3 := by simpa [Metric.mem_closedBall, Real.dist_eq] using hcb₃
   have hge : r / 3 ≤ |x| := by simpa [Metric.mem_ball, Real.dist_eq, not_lt] using hb₃
   linarith [abs_nonpos_iff.mpr ((radialIdentityBump_of_abs_le hr (by linarith)).symm.trans hgx)]
+
 /-- Excising a small closed ball around `0` after radial identity interpolation produces an
 admissible $\mathbb{Z}^\times$-pair away from the origin. -/
 theorem isAdmissibleGPair_radialIdentityBump_sdiff {f : ℝ → ℝ} {Ω : Set ℝ} {r : ℝ}
@@ -695,6 +746,7 @@ theorem isAdmissibleGPair_radialIdentityBump_sdiff {f : ℝ → ℝ} {Ω : Set �
         ⟨closure_mono Set.sdiff_subset hx.1, hf.isOpen.interior_eq.symm ▸ hxΩ⟩
       exact hf.ne_zero_on_frontier x hfr
         ((setEqOn_frontier_radialIdentityBump hf.isOpen hr hcb hfr).trans hgx)
+
 /-- Oddness of the 1D Brouwer degree at the origin: for any admissible $\mathbb{Z}^\times$-pair
 $(f, \Omega)$ on $\mathbb{R}$ with $0 \in \Omega$, `(2 : ℤ) ∣ (brouwerDegreeZero f Ω - 1)`. -/
 theorem odd_brouwerDegreeZero_of_mem {f : ℝ → ℝ} {Ω : Set ℝ}
@@ -737,6 +789,7 @@ theorem odd_brouwerDegreeZero_of_mem {f : ℝ → ℝ} {Ω : Set ℝ}
   rcases dvd_brouwerDegreeZero_of_notMem (isAdmissibleGPair_radialIdentityBump_sdiff hf hr hcb)
     (fun h ↦ h.2 (Metric.mem_closedBall_self (by positivity))) with ⟨k, hk⟩
   exact ⟨k, by linarith⟩
+
 /-- One-dimensional Borsuk parity theorem: for any admissible $\mathbb{Z}^\times$-pair $(f, \Omega)$
 on $\mathbb{R}$, $\mathrm{deg}(f, \Omega, 0) \equiv \mathbf{1}_{0 \in \Omega} \pmod 2$. -/
 theorem dvd_brouwerDegreeZero_sub_ite_units_int {f : ℝ → ℝ} {Ω : Set ℝ}
@@ -745,6 +798,7 @@ theorem dvd_brouwerDegreeZero_sub_ite_units_int {f : ℝ → ℝ} {Ω : Set ℝ}
   classical split_ifs with h0
   · exact odd_brouwerDegreeZero_of_mem hf h0
   · simpa using dvd_brouwerDegreeZero_of_notMem hf h0
+
 /-- Explicit Burnside element in $A(\mathbb{Z}^\times)$ matching the fixed-point Brouwer marks of
 an admissible $\mathbb{Z}^\times$-pair $(f, \Omega)$ on $\mathbb{R}$. -/
 @[expose]
@@ -752,6 +806,7 @@ noncomputable def unitsIntRealMarkCandidate (f : ℝ → ℝ) (Ω : Set ℝ) : B
   @ite (BurnsideRing ℤˣ) ((0 : ℝ) ∈ Ω) (Classical.propDecidable _) 1 0 +
     ((brouwerDegreeZero f Ω - @ite ℤ ((0 : ℝ) ∈ Ω) (Classical.propDecidable _) 1 0) / 2) •
       BurnsideRing.basis ⊥
+
 /-- Definitional equality for `Dynamics.unitsIntRealMarkCandidate`. -/
 theorem unitsIntRealMarkCandidate_def (f : ℝ → ℝ) (Ω : Set ℝ) :
     unitsIntRealMarkCandidate f Ω =
@@ -808,6 +863,7 @@ theorem mark_unitsIntRealMarkCandidate {f : ℝ → ℝ} {Ω : Set ℝ} (hf : Is
     conv_rhs => rw [brouwerDegreeZero_def, brouwerDegree_def, hinst,
       subsingletonBrouwerDegreeTheory_deg]
     by_cases h0 : (0 : ℝ) ∈ Ω <;> simp [mem_fixedSubmoduleDomain_iff, h0]
+
 /-- Genuine `BrouwerDegreeTheory`-backed instantiation of `AdmissibleEquivariantDegreeTheory` for
 $G = \mathbb{Z}^\times$ acting by reflection on $\mathbb{R}$. -/
 @[expose]
@@ -819,11 +875,13 @@ noncomputable def unitsIntRealBrouwerEquivariantDegreeTheory :
           fun o ↦ BurnsideRing.mark o (unitsIntRealMarkCandidate f Ω) :=
         funext fun o ↦ (mark_unitsIntRealMarkCandidate hf o).symm
       rw [hfun]; exact BurnsideRing.isMarkFunction_mark (unitsIntRealMarkCandidate f Ω)
+
 /-- Evaluation of `unitsIntRealBrouwerEquivariantDegreeTheory.degFixed` agrees with
 `brouwerFixedPointBrouwerTheory ℤˣ ℝ`. -/
 @[simp] theorem unitsIntRealBrouwerEquivariantDegreeTheory_degFixed (oL : OrbitType ℤˣ) (f : ℝ → ℝ)
     (Ω : Set ℝ) : unitsIntRealBrouwerEquivariantDegreeTheory.degFixed oL f Ω =
       (brouwerFixedPointBrouwerTheory ℤˣ ℝ).degFixed oL f Ω := rfl
+
 /-- On any admissible $\mathbb{Z}^\times$-pair $(f, \Omega)$ on $\mathbb{R}$,
 `unitsIntRealBrouwerEquivariantDegreeTheory.deg` equals `unitsIntRealMarkCandidate`. -/
 theorem unitsIntRealBrouwerEquivariantDegreeTheory_deg_of_admissible {f : ℝ → ℝ} {Ω : Set ℝ}
@@ -835,6 +893,7 @@ theorem unitsIntRealBrouwerEquivariantDegreeTheory_deg_of_admissible {f : ℝ �
   rw [unitsIntRealBrouwerEquivariantDegreeTheory,
     AdmissibleEquivariantDegreeTheory.ofFixedPointBrouwerTheory_deg, hfun,
     BurnsideRing.ofMarks_mark]
+
 /-- Reflection $x \mapsto -x$ on $B_1(0) \subseteq \mathbb{R}$ is an admissible
 $\mathbb{Z}^\times$-pair. -/
 theorem isAdmissibleGPair_neg_ball_units_int :
@@ -849,6 +908,7 @@ theorem isAdmissibleGPair_neg_ball_units_int :
   rw [neg_eq_zero.mp h0] at hx
   exact hx.2 ((Metric.isOpen_ball (x := (0 : ℝ)) (ε := 1)).interior_eq.symm ▸
     Metric.mem_ball_self zero_lt_one)
+
 /-- Evaluating `unitsIntRealBrouwerEquivariantDegreeTheory` on `id` on $B_1(0)$ gives $1$. -/
 @[simp] theorem unitsIntRealBrouwerEquivariantDegreeTheory_id_ball :
     unitsIntRealBrouwerEquivariantDegreeTheory.deg id (Metric.ball (0 : ℝ) 1) = 1 :=
@@ -856,6 +916,7 @@ theorem isAdmissibleGPair_neg_ball_units_int :
     (isAdmissibleGPair_id_ball (fun g x ↦ by
       rcases Int.units_eq_one_or g with rfl | rfl <;> simp [Units.smul_def]) zero_lt_one)
     (Metric.mem_ball_self zero_lt_one)
+
 /-- Evaluating `unitsIntRealBrouwerEquivariantDegreeTheory` on $x \mapsto -x$ on $B_1(0)$ yields
 $1 - (\{1\}) \in A(\mathbb{Z}^\times)$. -/
 theorem unitsIntRealBrouwerEquivariantDegreeTheory_neg_ball :
@@ -867,6 +928,7 @@ theorem unitsIntRealBrouwerEquivariantDegreeTheory_neg_ball :
   rw [unitsIntRealBrouwerEquivariantDegreeTheory_deg_of_admissible
       isAdmissibleGPair_neg_ball_units_int, unitsIntRealMarkCandidate_def, hdeg1D]
   simp [Metric.mem_ball_self zero_lt_one, sub_eq_add_neg]
+
 /-- The equivariant degree of $x \mapsto -x$ on $B_1(0) \subseteq \mathbb{R}$ is nonzero. -/
 theorem unitsIntRealBrouwerEquivariantDegreeTheory_neg_ball_ne_zero :
     unitsIntRealBrouwerEquivariantDegreeTheory.deg (fun x : ℝ ↦ -x) (Metric.ball (0 : ℝ) 1) ≠
@@ -878,6 +940,7 @@ theorem unitsIntRealBrouwerEquivariantDegreeTheory_neg_ball_ne_zero :
     not_top_le_bot_orbitType_units_int (heq ▸ le_rfl)
   simp [BurnsideRing.one_def, BurnsideRing.coeff_basis_of_ne hne,
     BurnsideRing.coeff_basis_self] at hc
+
 /-- Smooth equivariant reflection $x \mapsto -x$ on $B_1(0) \subseteq \mathbb{R}$ fails
 `IsNormalIn` at the fixed zero $0$. -/
 theorem not_isNormalIn_neg_ball_units_int :
@@ -892,21 +955,28 @@ theorem not_isNormalIn_neg_ball_units_int :
     rw [hy0, inner_zero_left]
   have heq := hw (δ / 2) hmem (by rw [Real.norm_of_nonneg (half_pos hδ).le]; linarith)
   linarith
+
 /-- Symmetric open bounded annulus $\{x \in \mathbb{R} : 1/2 < |x| < 2\}$. -/
 @[expose]
 def annulusUnitsInt : Set ℝ := {x : ℝ | (1 / 2 : ℝ) < |x| ∧ |x| < 2}
+
 /-- Definitional equality for `Dynamics.annulusUnitsInt`. -/
 theorem annulusUnitsInt_def : annulusUnitsInt = {x : ℝ | (1 / 2 : ℝ) < |x| ∧ |x| < 2} := rfl
+
 /-- Membership characterization for `Dynamics.annulusUnitsInt`. -/
 @[simp, grind =] theorem mem_annulusUnitsInt_iff {x : ℝ} :
     x ∈ annulusUnitsInt ↔ (1 / 2 : ℝ) < |x| ∧ |x| < 2 := Iff.rfl
+
 /-- Odd cubic polynomial $f(x) = x^3 - x$ with free $\mathbb{Z}^\times$-zeros $\{\pm 1\}$. -/
 @[expose]
 def cubicAnnulusMap (x : ℝ) : ℝ := x ^ 3 - x
+
 /-- Definitional equality for `Dynamics.cubicAnnulusMap`. -/
 theorem cubicAnnulusMap_def : cubicAnnulusMap = fun x ↦ x ^ 3 - x := rfl
+
 /-- Pointwise evaluation of `Dynamics.cubicAnnulusMap`. -/
 @[simp, grind =] theorem cubicAnnulusMap_apply (x : ℝ) : cubicAnnulusMap x = x ^ 3 - x := rfl
+
 /-- The odd cubic map `cubicAnnulusMap` on `annulusUnitsInt` forms an admissible
 $\mathbb{Z}^\times$-pair on $\mathbb{R}$. -/
 theorem isAdmissibleGPair_cubic_annulus_units_int :
@@ -935,6 +1005,7 @@ theorem isAdmissibleGPair_cubic_annulus_units_int :
       exact hx.2 (hopen.interior_eq.symm ▸ by norm_num [annulusUnitsInt_def])
   · rw [eq_neg_of_add_eq_zero_left h2] at hx
     exact hx.2 (hopen.interior_eq.symm ▸ by norm_num [annulusUnitsInt_def])
+
 /-- `cubicAnnulusMap` is normal in `annulusUnitsInt` for $G = \mathbb{Z}^\times$. -/
 theorem isNormalIn_cubic_annulus_units_int : IsNormalIn ℤˣ cubicAnnulusMap annulusUnitsInt := by
   rw [isNormalIn_iff]
@@ -949,6 +1020,7 @@ theorem isNormalIn_cubic_annulus_units_int : IsNormalIn ℤˣ cubicAnnulusMap an
   subst hbot; refine ⟨1, zero_lt_one, fun w hw _ ↦ ?_⟩
   rw [fixedSubmodule_bot, Submodule.top_orthogonal_eq_bot] at hw
   rw [(Submodule.mem_bot ℝ).mp hw, add_zero, hx0]
+
 /-- The odd cubic map `cubicAnnulusMap` on `annulusUnitsInt` is a regular normal
 $\mathbb{Z}^\times$-equivariant map with active free zeros $\{\pm 1\}$. -/
 theorem isRegularNormalMap_cubic_annulus_units_int :

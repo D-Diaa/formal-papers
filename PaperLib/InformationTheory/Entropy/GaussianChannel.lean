@@ -34,12 +34,14 @@ private lemma klDiv_map_equiv {α β : Type*} [MeasurableSpace α] [MeasurableSp
   le_antisymm (klDiv_map_le μ ν e.measurable) (by
     simpa [Measure.map_map e.symm.measurable e.measurable, e.symm_comp_self] using
       klDiv_map_le (μ.map e) (ν.map e) e.symm.measurable)
+
 private lemma conv_map_const_mul (μ ν : Measure ℝ) [SFinite ν] (c : ℝ) : (μ ∗ ν).map
     (fun z ↦ c * z) = (μ.map (fun x ↦ c * x)) ∗ (ν.map (fun y ↦ c * y)) := by
   rw [Measure.conv, Measure.conv, Measure.map_prod_map μ ν (measurable_const_mul c)
     (measurable_const_mul c), Measure.map_map (by fun_prop) (by fun_prop), Measure.map_map
     (by fun_prop) (by fun_prop)]
   exact congrArg (Measure.map · (μ.prod ν)) (funext fun p ↦ mul_add c p.1 p.2)
+
 private lemma conv_map_add_const (μ ν : Measure ℝ) [SFinite ν] (a b : ℝ) : (μ.map (fun x
     ↦ x + a)) ∗ (ν.map (fun y ↦ y + b)) = (μ ∗ ν).map (fun z ↦ z + (a + b)) := by
   rw [Measure.conv, Measure.conv, Measure.map_prod_map μ ν (measurable_add_const a)
@@ -47,10 +49,12 @@ private lemma conv_map_add_const (μ ν : Measure ℝ) [SFinite ν] (a b : ℝ) 
     (by fun_prop) (by fun_prop)]
   exact congrArg (Measure.map · (μ.prod ν)) (funext fun p ↦
     (by dsimp only [Function.comp_apply, Prod.map_fst, Prod.map_snd]; ring))
+
 private lemma gaussianReal_map_const_mul_toNNReal (m c : ℝ) {v : ℝ} (hv : 0 ≤ v) : (gaussianReal m
     v.toNNReal).map (fun x ↦ c * x) = gaussianReal (c * m) (c ^ 2 * v).toNNReal := by
   rw [gaussianReal_map_const_mul]; congr 1; rw [← NNReal.coe_inj]
   simp [Real.coe_toNNReal _ hv, Real.coe_toNNReal _ (mul_nonneg (sq_nonneg c) hv)]
+
 private noncomputable def shiftKernel (μ : Measure ℝ) [IsProbabilityMeasure μ] : Kernel ℝ ℝ where
   toFun y := μ.map (fun x ↦ x + y)
   measurable' := Measure.measurable_of_measurable_coe _ fun s hs ↦ by
@@ -59,14 +63,17 @@ private noncomputable def shiftKernel (μ : Measure ℝ) [IsProbabilityMeasure �
       rw [Measure.map_apply (measurable_add_const y) hs,
         ← lintegral_indicator_one ((measurable_add_const y) hs)]; rfl]
     exact Measurable.lintegral_prod_left' ((measurable_const.indicator hs).comp measurable_add)
+
 private instance (μ : Measure ℝ) [IsProbabilityMeasure μ] : IsMarkovKernel (shiftKernel μ) :=
   ⟨fun y ↦ by dsimp [shiftKernel]; infer_instance⟩
+
 private lemma shiftKernel_bind (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     shiftKernel μ ∘ₘ ν = μ ∗ ν := by
   ext s hs; rw [Measure.bind_apply hs (shiftKernel μ).aemeasurable, Measure.conv,
     Measure.map_apply measurable_add hs, Measure.prod_apply_symm (measurable_add hs)]
   refine lintegral_congr fun y ↦ ?_; dsimp [shiftKernel]
   rw [Measure.map_apply (measurable_add_const y) hs]; rfl
+
 private lemma conv_dirac_zero (P : Measure ℝ) [IsProbabilityMeasure P] : P ∗ Measure.dirac (0 : ℝ) =
     P := by
   ext s hs; rw [← shiftKernel_bind P (Measure.dirac 0),
@@ -78,14 +85,17 @@ private lemma integral_id_map_affine (h1 : Integrable id μ) (a b : ℝ) : ∫ y
   rw [integral_map (by fun_prop) (f := fun y : ℝ ↦ y) aestronglyMeasurable_id, integral_add ((show
     Integrable (fun x : ℝ ↦ x) μ from h1).const_mul a) (integrable_const b), integral_const_mul,
     integral_const, probReal_univ, smul_eq_mul, one_mul]
+
 private lemma variance_id_map_affine (a b : ℝ) : Var[id; μ.map fun x ↦ a * x + b] = a ^ 2 * Var[id;
   μ] := (variance_id_map (by fun_prop)).trans ((variance_add_const (μ := μ) (X := fun x : ℝ ↦ a * x)
   (aestronglyMeasurable_id.const_mul a) b).trans (variance_const_mul a id μ))
+
 /-- Square-integrability of `id` is preserved under additive convolution of probability measures. -/
 theorem memLp_id_two_conv (hμ2 : MemLp id 2 μ) (hν2 : MemLp id 2 ν) : MemLp id 2 (μ ∗ ν) := by
   rw [Measure.conv, memLp_map_measure_iff aestronglyMeasurable_id measurable_add.aemeasurable]
   exact (hμ2.comp_measurePreserving measurePreserving_fst).add (hν2.comp_measurePreserving
     measurePreserving_snd)
+
 /-- Additivity of expectation under additive convolution of integrable probability measures. -/
 theorem integral_id_conv (hμ1 : Integrable id μ) (hν1 : Integrable id ν) : ∫ z, z ∂(μ ∗ ν) = (∫ x, x
     ∂μ) + ∫ y, y ∂ν := by
@@ -97,6 +107,7 @@ theorem integral_id_conv (hμ1 : Integrable id μ) (hν1 : Integrable id ν) : �
     = ∫ p : ℝ × ℝ, (1 : ℝ) * p.2 ∂μ.prod ν from (by simp), integral_prod_mul (f := fun x : ℝ ↦ x) (g
     := fun _ : ℝ ↦ (1 : ℝ)), integral_prod_mul (f := fun _ : ℝ ↦ (1 : ℝ)) (g := fun y : ℝ ↦ y)];
     simp
+
 /-- Additivity of variance under additive convolution of square-integrable probability measures. -/
 theorem variance_id_conv (hμ2 : MemLp id 2 μ) (hν2 : MemLp id 2 ν) : Var[id; μ ∗ ν] = Var[id; μ] +
     Var[id; ν] := by
@@ -116,20 +127,25 @@ section StandardizedFunctionals
 /-- The *non-Gaussianness Kullback–Leibler divergence* `D(μ ‖ N(m_μ, σ_μ²))` of `μ` on `ℝ`. -/
 noncomputable def gaussianKLDiv (μ : Measure ℝ) : ℝ≥0∞ := klDiv μ (gaussianReal (∫ x, x ∂μ) (Var[id;
   μ]).toNNReal)
+
 /-- Definitional unfolding of `gaussianKLDiv`. -/
 theorem gaussianKLDiv_def (μ : Measure ℝ) : gaussianKLDiv μ = klDiv μ (gaussianReal (∫ x, x ∂μ)
   (Var[id; μ]).toNNReal) := rfl
+
 /-- Every univariate Gaussian law `gaussianReal m v` has zero `gaussianKLDiv`. -/
 @[simp, grind =] theorem gaussianKLDiv_gaussianReal (m : ℝ) (v : ℝ≥0) :
     gaussianKLDiv (gaussianReal m v) = 0 := by simp [gaussianKLDiv_def]
+
 /-- Every Dirac point mass `Measure.dirac m` has zero `gaussianKLDiv`. -/
 @[simp, grind =] theorem gaussianKLDiv_dirac (m : ℝ) : gaussianKLDiv (Measure.dirac m) = 0 := by
   simpa using gaussianKLDiv_gaussianReal m 0
+
 /-- For finite `μ`, `gaussianKLDiv μ = 0` holds iff `μ = gaussianReal m v` for some `m, v`. -/
 theorem gaussianKLDiv_eq_zero_iff {μ : Measure ℝ} [IsFiniteMeasure μ] :
     gaussianKLDiv μ = 0 ↔ ∃ (m : ℝ) (v : ℝ≥0), μ = gaussianReal m v :=
   ⟨fun h ↦ ⟨∫ x, x ∂μ, (Var[id; μ]).toNNReal, klDiv_eq_zero_iff.mp h⟩,
     fun ⟨m, v, hμ⟩ ↦ by simp [hμ]⟩
+
 private lemma klDiv_dirac_eq_top_of_not_memLp_two {μ : Measure ℝ} [IsFiniteMeasure μ] (hnot : ¬
     MemLp id 2 μ) (c : ℝ) : klDiv μ (Measure.dirac c) = ⊤ := by
   refine klDiv_of_not_ac fun hac ↦ hnot ?_; have h0 : μ {x | ¬ x = c} = 0 := hac (by simp)
@@ -158,21 +174,26 @@ theorem gaussianKLDiv_map_affine {a : ℝ} (ha : a ≠ 0) (b : ℝ) : gaussianKL
       aestronglyMeasurable_id h2, mul_zero, Real.toNNReal_zero, gaussianReal_zero_var,
       gaussianReal_zero_var, klDiv_dirac_eq_top_of_not_memLp_two hnot_map _,
       klDiv_dirac_eq_top_of_not_memLp_two h2 _]
+
 /-- Translation invariance of `gaussianKLDiv`. -/
 @[simp] theorem gaussianKLDiv_map_add_const (b : ℝ) : gaussianKLDiv (μ.map fun x ↦ x + b) =
     gaussianKLDiv μ := by simpa using gaussianKLDiv_map_affine (μ := μ) one_ne_zero b
+
 /-- Scale invariance of `gaussianKLDiv` for `c ≠ 0`. -/
 theorem gaussianKLDiv_map_const_mul {c : ℝ} (hc : c ≠ 0) : gaussianKLDiv (μ.map fun x ↦ c * x) =
     gaussianKLDiv μ := by simpa using gaussianKLDiv_map_affine (μ := μ) hc 0
+
 /-- Reflection invariance of `gaussianKLDiv`. -/
 @[simp, grind =] theorem gaussianKLDiv_map_neg : gaussianKLDiv (μ.map fun x ↦ -x) = gaussianKLDiv μ
     := by
   rw [show (fun x : ℝ ↦ -x) = fun x : ℝ ↦ (-1 : ℝ) * x from funext fun _ ↦ (by ring),
     gaussianKLDiv_map_const_mul (by norm_num : (-1 : ℝ) ≠ 0)]
+
 /-- **Differential-entropy / non-Gaussianness KL identity** when `0 < Var[id; μ]`. -/
 theorem diffEntropy_eq_gaussian_sub_gaussianKLDiv (h2 : MemLp id 2 μ) (hvar : 0 < Var[id; μ]) :
   diffEntropy μ = ((2⁻¹ * Real.log (2 * Real.pi * Real.exp 1 * Var[id; μ]) : ℝ) : EReal) -
   (gaussianKLDiv μ : EReal) := diffEntropy_eq_gaussian_sub_klDiv h2 hvar
+
 /-- Under `MemLp id 2 μ` and `0 < Var[id; μ]`, `gaussianKLDiv μ ≠ ⊤ ↔ diffEntropy μ ≠ ⊥`. -/
 theorem gaussianKLDiv_ne_top_iff_diffEntropy_ne_bot (h2 : MemLp id 2 μ) (hvar : 0 < Var[id; μ]) :
     gaussianKLDiv μ ≠ ⊤ ↔ diffEntropy μ ≠ ⊥ := by
@@ -181,12 +202,14 @@ theorem gaussianKLDiv_ne_top_iff_diffEntropy_ne_bot (h2 : MemLp id 2 μ) (hvar :
   · simp [htop]
   · rw [← EReal.coe_ennreal_toReal hne, ← EReal.coe_sub]
     exact ⟨fun _ ↦ EReal.coe_ne_bot _, fun _ ↦ hne⟩
+
 /-- Real evaluation of `gaussianKLDiv μ` when `0 < Var[id; μ]` and `gaussianKLDiv μ ≠ ⊤`. -/
 theorem toReal_gaussianKLDiv_eq (h2 : MemLp id 2 μ) (hvar : 0 < Var[id; μ]) (hfin : gaussianKLDiv μ
     ≠ ⊤) : (gaussianKLDiv μ).toReal = 2⁻¹ * Real.log (2 * Real.pi * Real.exp 1 * Var[id; μ]) -
     (diffEntropy μ).toReal := by
   have heq := diffEntropy_eq_gaussian_sub_gaussianKLDiv h2 hvar
   rw [← EReal.coe_ennreal_toReal hfin, ← EReal.coe_sub] at heq; rw [heq, EReal.toReal_coe]; ring
+
 private lemma gaussianKLDiv_conv_gaussianReal_eq (h2 : MemLp id 2 μ) {t : ℝ} (ht : 0 < t) :
     gaussianKLDiv (μ ∗ gaussianReal 0 t.toNNReal) =
       klDiv (μ ∗ gaussianReal 0 t.toNNReal) (gaussianReal (∫ x, x ∂μ) (Var[id; μ] + t).toNNReal) :=
@@ -194,10 +217,12 @@ private lemma gaussianKLDiv_conv_gaussianReal_eq (h2 : MemLp id 2 μ) {t : ℝ} 
   rw [gaussianKLDiv_def, integral_id_conv (h2.integrable one_le_two) ((memLp_id_gaussianReal
     2).integrable one_le_two), integral_id_gaussianReal, add_zero, variance_id_conv h2
     (memLp_id_gaussianReal 2), variance_id_gaussianReal, Real.coe_toNNReal _ ht.le]
+
 /-- Gaussian-channel upper bound `gaussianKLDiv (μ ∗ N(0, t)) ≤ ofReal (Var[id; μ] / (2 * t))`. -/
 theorem gaussianKLDiv_conv_gaussianReal_le (h2 : MemLp id 2 μ) {t : ℝ} (ht : 0 < t) : gaussianKLDiv
   (μ ∗ gaussianReal 0 t.toNNReal) ≤ ENNReal.ofReal (Var[id; μ] / (2 * t)) :=
   gaussianKLDiv_conv_gaussianReal_eq h2 ht ▸ klDiv_conv_gaussianReal_add_le h2 ht
+
 /-- Square-integrable `μ` smoothed by `N(0, t)` (`t > 0`) has `gaussianKLDiv ≠ ⊤`. -/
 theorem gaussianKLDiv_conv_gaussianReal_ne_top (h2 : MemLp id 2 μ) {t : ℝ} (ht : 0 < t) :
   gaussianKLDiv (μ ∗ gaussianReal 0 t.toNNReal) ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top
@@ -207,23 +232,28 @@ end ProbGaussianKL
 noncomputable def standardizedFisherInfo (μ : Measure ℝ) : ℝ≥0∞ := if Var[id; μ] = 0 then 0 else if
   locationFisherInfo μ = ⊤ then ⊤ else ENNReal.ofReal (Var[id; μ] * (locationFisherInfo μ).toReal -
   1)
+
 /-- Definitional unfolding of `standardizedFisherInfo`. -/
 theorem standardizedFisherInfo_def (μ : Measure ℝ) : standardizedFisherInfo μ = if Var[id; μ] = 0
   then 0 else if locationFisherInfo μ = ⊤ then ⊤ else ENNReal.ofReal (Var[id; μ] *
   (locationFisherInfo μ).toReal - 1) := rfl
+
 /-- When `Var[id; μ] = 0`, `standardizedFisherInfo μ` vanishes. -/
 theorem standardizedFisherInfo_of_variance_eq_zero {μ : Measure ℝ} (hvar : Var[id; μ] = 0) :
     standardizedFisherInfo μ = 0 := by simp [standardizedFisherInfo_def, hvar]
+
 /-- Under `HasLocationScore μ ρ`, `standardizedFisherInfo μ = ofReal (Var[id; μ] * J_ℝ(μ) - 1)`. -/
 theorem standardizedFisherInfo_of_hasLocationScore {μ : Measure ℝ} {ρ : Lp ℝ 2 μ} (hρ :
     HasLocationScore μ ρ) : standardizedFisherInfo μ = ENNReal.ofReal (Var[id; μ] *
     (locationFisherInfo μ).toReal - 1) := by
   rw [standardizedFisherInfo_def]
   split_ifs with hv htop <;> simp_all [ENNReal.ofReal_of_nonpos, hρ.locationFisherInfo_ne_top]
+
 /-- Admitting a Stein location score implies finite `standardizedFisherInfo`. -/
 theorem standardizedFisherInfo_ne_top_of_hasLocationScore {μ : Measure ℝ} {ρ : Lp ℝ 2 μ} (hρ :
   HasLocationScore μ ρ) : standardizedFisherInfo μ ≠ ⊤ := standardizedFisherInfo_of_hasLocationScore
   hρ ▸ ENNReal.ofReal_ne_top
+
 /-- Real evaluation `(standardizedFisherInfo μ).toReal = Var[id; μ] * J_ℝ(μ) - 1` (Cramér–Rao). -/
 theorem toReal_standardizedFisherInfo {μ : Measure ℝ} {ρ : Lp ℝ 2 μ} (hρ : HasLocationScore μ ρ) (h2
     : MemLp id 2 μ) : (standardizedFisherInfo μ).toReal = Var[id; μ] * (locationFisherInfo μ).toReal
@@ -231,6 +261,7 @@ theorem toReal_standardizedFisherInfo {μ : Measure ℝ} {ρ : Lp ℝ 2 μ} (hρ
   have hcr := hρ.one_le_locationFisherInfo_mul_variance h2
   rw [standardizedFisherInfo_of_hasLocationScore hρ, ENNReal.toReal_ofReal
     (by linarith : 0 ≤ Var[id; μ] * (locationFisherInfo μ).toReal - 1)]
+
 /-- Every univariate Gaussian law `gaussianReal m v` has zero `standardizedFisherInfo`. -/
 @[simp, grind =] theorem standardizedFisherInfo_gaussianReal (m : ℝ) (v : ℝ≥0) :
     standardizedFisherInfo (gaussianReal m v) = 0 := by
@@ -240,9 +271,11 @@ theorem toReal_standardizedFisherInfo {μ : Measure ℝ} {ρ : Lp ℝ 2 μ} (hρ
       variance_id_gaussianReal, locationFisherInfo_gaussianReal, ENNReal.toReal_inv,
       ENNReal.coe_toReal, mul_inv_cancel₀ (NNReal.coe_ne_zero.mpr hv), sub_self,
       ENNReal.ofReal_zero]
+
 /-- Every Dirac point mass `Measure.dirac m` has zero `standardizedFisherInfo`. -/
 @[simp, grind =] theorem standardizedFisherInfo_dirac (m : ℝ) :
     standardizedFisherInfo (Measure.dirac m) = 0 := by simp [standardizedFisherInfo_def]
+
 /-- Unconditional scale invariance of `standardizedFisherInfo` for `c ≠ 0`. -/
 theorem standardizedFisherInfo_map_const_mul (μ : Measure ℝ) {c : ℝ} (hc : c ≠ 0) :
     standardizedFisherInfo (μ.map fun x ↦ c * x) = standardizedFisherInfo μ := by
@@ -261,11 +294,13 @@ theorem standardizedFisherInfo_map_const_mul (μ : Measure ℝ) {c : ℝ} (hc : 
         ENNReal.ofReal_ne_top htop
       simp only [htop', htop, ↓reduceIte, ENNReal.toReal_mul, ENNReal.toReal_ofReal (sq_nonneg _)]
       congr 1; field_simp [hc]
+
 /-- Reflection invariance of `standardizedFisherInfo`. -/
 @[simp, grind =] theorem standardizedFisherInfo_map_neg (μ : Measure ℝ) : standardizedFisherInfo
     (μ.map fun x ↦ -x) = standardizedFisherInfo μ := by
   rw [show (fun x : ℝ ↦ -x) = fun x : ℝ ↦ (-1 : ℝ) * x from funext fun _ ↦ (by ring),
     standardizedFisherInfo_map_const_mul μ (by norm_num : (-1 : ℝ) ≠ 0)]
+
 /-- **Variance-weighted convolution bound for `standardizedFisherInfo`** in `ℝ`. -/
 theorem toReal_standardizedFisherInfo_conv_le {μ ν : Measure ℝ} [IsProbabilityMeasure ν] {ρ : Lp ℝ 2
     μ} (hρ : HasLocationScore μ ρ) (hμ2 : MemLp id 2 μ) (hν2 : MemLp id 2 ν) :
@@ -280,6 +315,7 @@ theorem toReal_standardizedFisherInfo_conv_le {μ ν : Measure ℝ} [IsProbabili
       (1 + Var[id; ν] / Var[id; μ]) * (Var[id; μ] * (locationFisherInfo μ).toReal - 1) +
         Var[id; ν] / Var[id; μ] := by field_simp [hμ_pos.ne']; ring
   linarith
+
 /-- **Unconditional variance-weighted convolution bound for `standardizedFisherInfo`** in `ℝ≥0∞`. -/
 theorem standardizedFisherInfo_conv_le {μ ν : Measure ℝ} [IsProbabilityMeasure ν] (hμ2 : MemLp id 2
     μ) (hν2 : MemLp id 2 ν) (hμ_pos : 0 < Var[id; μ]) : standardizedFisherInfo (μ ∗ ν) ≤
@@ -311,12 +347,14 @@ theorem standardizedFisherInfo_eq_zero_iff (h2 : MemLp id 2 μ) : standardizedFi
     have hcr := hρ.one_le_locationFisherInfo_mul_variance h2
     obtain ⟨v, _, hμ⟩ := (hρ.locationFisherInfo_mul_variance_eq_one_iff h2).mp (by linarith)
     exact ⟨∫ x, x ∂μ, v, hμ⟩
+
 /-- Translation invariance of `standardizedFisherInfo`. -/
 @[simp] theorem standardizedFisherInfo_map_add_const (b : ℝ) : standardizedFisherInfo (μ.map fun x ↦
     x + b) = standardizedFisherInfo μ := by
   rw [standardizedFisherInfo_def, standardizedFisherInfo_def, show Var[id; μ.map fun x ↦ x + b] =
     Var[id; μ] from (by simpa using variance_id_map_affine (μ := μ) 1 b),
     locationFisherInfo_map_add_const]
+
 /-- Unconditional affine invariance of `standardizedFisherInfo` on probability laws (`a ≠ 0`). -/
 theorem standardizedFisherInfo_map_affine {a : ℝ} (ha : a ≠ 0) (b : ℝ) : standardizedFisherInfo
     (μ.map fun x ↦ a * x + b) = standardizedFisherInfo μ := by
@@ -381,11 +419,13 @@ theorem diffEntropy_le_diffEntropy_conv (hμ2 : MemLp id 2 μ) (hν2 : MemLp id 
       from (by ring), Real.log_mul (by positivity) (Real.exp_pos 1).ne', Real.log_exp]
     field_simp [hμ_pos.ne']; ring
   linarith
+
 /-- Real-valued convolution monotonicity of `diffEntropy` when `diffEntropy μ ≠ ⊥`. -/
 theorem toReal_diffEntropy_le_toReal_diffEntropy_conv (hμ2 : MemLp id 2 μ) (hν2 : MemLp id 2 ν)
   (hbot : diffEntropy μ ≠ ⊥) : (diffEntropy μ).toReal ≤ (diffEntropy (μ ∗ ν)).toReal :=
   EReal.toReal_le_toReal (diffEntropy_le_diffEntropy_conv hμ2 hν2) hbot
   (diffEntropy_ne_top_of_memLp_two (memLp_id_two_conv hμ2 hν2))
+
 private lemma gaussianKLDiv_conv_ne_top (hμ2 : MemLp id 2 μ) (hν2 : MemLp id 2 ν) (hμ_pos : 0 <
     Var[id; μ]) (hfin : gaussianKLDiv μ ≠ ⊤) : gaussianKLDiv (μ ∗ ν) ≠ ⊤ := by
   have hbot_μ := (gaussianKLDiv_ne_top_iff_diffEntropy_ne_bot hμ2 hμ_pos).mp hfin
@@ -393,6 +433,7 @@ private lemma gaussianKLDiv_conv_ne_top (hμ2 : MemLp id 2 μ) (hν2 : MemLp id 
     rw [variance_id_conv hμ2 hν2]; exact add_pos_of_pos_of_nonneg hμ_pos (variance_nonneg id ν)
   exact (gaussianKLDiv_ne_top_iff_diffEntropy_ne_bot (memLp_id_two_conv hμ2 hν2) hμν_pos).mpr fun h0
     ↦ hbot_μ (le_bot_iff.mp (h0 ▸ diffEntropy_le_diffEntropy_conv hμ2 hν2))
+
 /-- **Real-valued convolution perturbation bound on `gaussianKLDiv`** when `gaussianKLDiv μ ≠ ⊤`. -/
 theorem toReal_gaussianKLDiv_conv_le (hμ2 : MemLp id 2 μ) (hν2 : MemLp id 2 ν) (hμ_pos : 0 < Var[id;
     μ]) (hfin : gaussianKLDiv μ ≠ ⊤) : (gaussianKLDiv (μ ∗ ν)).toReal ≤ (gaussianKLDiv μ).toReal +
@@ -412,6 +453,7 @@ theorem toReal_gaussianKLDiv_conv_le (hμ2 : MemLp id 2 μ) (hν2 : MemLp id 2 �
       Var[id; μ]) * (1 + Var[id; ν] / Var[id; μ]) from (by field_simp [hμ_pos.ne']), Real.log_mul
       (by positivity) hratio_pos.ne']; ring
   linarith
+
 /-- **Unconditional convolution perturbation bound on `gaussianKLDiv`** in `ℝ≥0∞`. -/
 theorem gaussianKLDiv_conv_le (hμ2 : MemLp id 2 μ) (hν2 : MemLp id 2 ν) (hμ_pos : 0 < Var[id; μ]) :
     gaussianKLDiv (μ ∗ ν) ≤ gaussianKLDiv μ + ENNReal.ofReal (2⁻¹ * Real.log (1 + Var[id; ν] /
@@ -427,9 +469,11 @@ end ConvolutionMonotonicity
 section BarronDeBruijn
 private noncomputable def barronG (P : Measure ℝ) (t : ℝ) : ℝ := -(gaussianKLDiv (P ∗ gaussianReal 0
   (t / (1 - t) * Var[id; P]).toNNReal)).toReal
+
 private noncomputable def barronF (P : Measure ℝ) (t : ℝ) : ℝ := (standardizedFisherInfo ((P.map
   (fun x ↦ Real.sqrt (1 - t) * x)) ∗ gaussianReal 0 (t * Var[id; P]).toNNReal)).toReal / (2 * (1 -
   t))
+
 private lemma klDiv_conv_le_left (μ₁ μ₂ ν : Measure ℝ) [IsProbabilityMeasure μ₁]
     [IsProbabilityMeasure μ₂] [IsProbabilityMeasure ν] : klDiv (μ₁ ∗ ν) (μ₂ ∗ ν) ≤ klDiv μ₁ μ₂ := by
   rw [Measure.conv_comm μ₁ ν, Measure.conv_comm μ₂ ν, ← shiftKernel_bind ν μ₁, ← shiftKernel_bind ν
@@ -442,6 +486,7 @@ private lemma toReal_gaussianKLDiv_conv_gaussianReal_eq_sub (h2 : MemLp id 2 P) 
     Real.exp 1 * (Var[id; P] + t)) - (diffEntropy (P ∗ gaussianReal 0 t.toNNReal)).toReal := by
   rw [gaussianKLDiv_conv_gaussianReal_eq h2 ht]
   linarith [toReal_diffEntropy_conv_gaussianReal_eq_sub_klDiv h2 ht]
+
 /-- **Relative-entropy de Bruijn derivative identity** for `t > 0`. -/
 theorem hasDerivAt_toReal_gaussianKLDiv_conv_gaussianReal (h2 : MemLp id 2 P) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun s : ℝ ↦ (gaussianKLDiv (P ∗ gaussianReal 0 s.toNNReal)).toReal)
@@ -463,6 +508,7 @@ theorem hasDerivAt_toReal_gaussianKLDiv_conv_gaussianReal (h2 : MemLp id 2 P) {t
     ht.le] at hstd
   refine ((hlog_deriv.sub (hasDerivAt_toReal_diffEntropy_conv_gaussianReal h2 ht))
     |>.congr_of_eventuallyEq hev.symm).congr_deriv ?_; rw [hstd]; field_simp [hσt.ne']; ring
+
 /-- **Additive-noise integral form of de Bruijn's identity** for `0 < a ≤ b`. -/
 theorem toReal_gaussianKLDiv_conv_gaussianReal_sub_eq_intervalIntegral (h2 : MemLp id 2 P) {a b : ℝ}
     (ha : 0 < a) (hab : a ≤ b) : (gaussianKLDiv (P ∗ gaussianReal 0 a.toNNReal)).toReal -
@@ -482,6 +528,7 @@ theorem toReal_gaussianKLDiv_conv_gaussianReal_sub_eq_intervalIntegral (h2 : Mem
                      (mul_nonneg zero_le_two (add_pos_of_nonneg_of_pos (variance_nonneg id P)
                        (ha.trans hu.1)).le))
   linarith [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
+
 private lemma tendsto_gaussianKLDiv_conv_gaussianReal_nhdsWithin_zero (h2 : MemLp id 2 P) : Tendsto
     (fun ε : ℝ ↦ gaussianKLDiv (P ∗ gaussianReal 0 ε.toNNReal)) (𝓝[>] 0) (𝓝 (gaussianKLDiv P)) := by
   set m := ∫ x, x ∂P; set v := Var[id; P]; have hv : 0 ≤ v := variance_nonneg id P
@@ -502,6 +549,7 @@ private lemma tendsto_gaussianKLDiv_conv_gaussianReal_nhdsWithin_zero (h2 : MemL
     (P.toProbabilityMeasure, (gaussianReal m v.toNNReal).toProbabilityMeasure) a ha), fun b hb ↦
     hdp.mono fun _ hε ↦ hε.trans_lt hb⟩ : Tendsto (fun ε : ℝ ↦ klDiv (P ∗ gaussianReal 0 ε.toNNReal)
     (gaussianReal m (v + ε).toNNReal)) _ _).congr' (heq.mono fun _ h ↦ h.symm)
+
 private lemma barron_rescaled_deriv_and_cont (h2 : MemLp id 2 P) (hvar : 0 < Var[id; P]) (hfin :
     gaussianKLDiv P ≠ ⊤) : ContinuousOn (barronG P) (Set.Icc 0 (1 / 2)) ∧ (∀ t ∈ Set.Ioo (0 : ℝ) 1,
     HasDerivAt (barronG P) (barronF P t) t) ∧ barronG P 0 = -(gaussianKLDiv P).toReal ∧ barronG P (1
@@ -547,6 +595,7 @@ private lemma barron_rescaled_deriv_and_cont (h2 : MemLp id 2 P) (hvar : 0 < Var
     filter_upwards [eventually_nhdsWithin_iff.mp (hGt0.eventually hU)] with s hs hsIcc
     exact hsIcc.1.eq_or_lt.elim (fun h0 ↦ h0 ▸ mem_of_mem_nhds hU) fun hs_pos ↦ hs hs_pos
   · exact (hG_deriv t ⟨ht_pos, ht.2.trans_lt (by norm_num)⟩).continuousAt.continuousWithinAt
+
 /-- Integrability on `(0, 1 / 2)` of the standardized Fisher integrand in **Barron's identity**. -/
 theorem integrableOn_standardizedFisherInfo_barron (h2 : MemLp id 2 P) (hvar : 0 < Var[id; P]) (hfin
     : gaussianKLDiv P ≠ ⊤) : IntegrableOn (fun t : ℝ ↦ (standardizedFisherInfo ((P.map (fun x ↦
@@ -556,6 +605,7 @@ theorem integrableOn_standardizedFisherInfo_barron (h2 : MemLp id 2 P) (hvar : 0
   rw [← integrableOn_Ioc_iff_integrableOn_Ioo]; exact intervalIntegral.integrableOn_deriv_of_nonneg
     hcont (fun t ht ↦ hderiv t ⟨ht.1, ht.2.trans (by norm_num)⟩) (fun t ht ↦ div_nonneg
     ENNReal.toReal_nonneg (mul_nonneg zero_le_two (by linarith [ht.2])))
+
 /-- **Barron's integral form of de Bruijn's identity** on `Set.Ioo 0 (1 / 2)`. -/
 theorem toReal_gaussianKLDiv_eq_add_setIntegral_standardizedFisherInfo (h2 : MemLp id 2 P) (hvar : 0
     < Var[id; P]) (hfin : gaussianKLDiv P ≠ ⊤) : (gaussianKLDiv P).toReal = (gaussianKLDiv ((P.map
@@ -577,11 +627,13 @@ section WeakContinuity
 private lemma mul_exp_neg_le_one (u : ℝ) : u * Real.exp (-u) ≤ 1 := (mul_le_mul_of_nonneg_right
   ((by linarith : u ≤ u + 1).trans (Real.add_one_le_exp u)) (Real.exp_pos _).le).trans_eq
   (by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero])
+
 private lemma gaussianPDFReal_le {σ : ℝ} (hσ : 0 < σ) (x y : ℝ) : gaussianPDFReal x σ.toNNReal y ≤
     (Real.sqrt (2 * Real.pi * σ))⁻¹ := by
   rw [gaussianPDFReal_toNNReal_of_pos hσ]
   exact mul_le_of_le_one_right (by positivity) (Real.exp_le_one_iff.mpr
     (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) (by positivity)))
+
 private lemma sq_div_mul_gaussianPDFReal_le_two_tau {τ : ℝ} (hτ : 0 < τ) (x y : ℝ) : (x - y) ^ 2 / τ
     ^ 2 * gaussianPDFReal x τ.toNNReal y ≤ (4 * Real.sqrt 2 / τ) * gaussianPDFReal x (2 *
     τ).toNNReal y := by
@@ -599,9 +651,11 @@ private lemma sq_div_mul_gaussianPDFReal_le_two_tau {τ : ℝ} (hτ : 0 < τ) (x
   linarith [show (4 / τ * u) * (Real.sqrt 2 * (Real.sqrt (2 * Real.pi * (2 * τ)))⁻¹ * (Real.exp (-u)
     * Real.exp (-u))) = (4 * Real.sqrt 2 / τ) * ((Real.sqrt (2 * Real.pi * (2 * τ)))⁻¹ * Real.exp
     (-u)) * (u * Real.exp (-u)) from (by ring)]
+
 private noncomputable def bcfOfBound (f : ℝ → ℝ) (hf : Continuous f) (C : ℝ) (hb : ∀ x, ‖f x‖ ≤ C) :
   ℝ →ᵇ ℝ := BoundedContinuousFunction.mkOfBound ⟨f, hf⟩ (2 * C) fun x₁ x₂ ↦ (dist_le_norm_add_norm _
   _).trans (by change ‖f x₁‖ + ‖f x₂‖ ≤ 2 * C; linarith [hb x₁, hb x₂])
+
 /-- **Pratt's generalized dominated-convergence theorem** for `AEStronglyMeasurable` sequences. -/
 theorem tendsto_integral_of_abs_le_of_tendsto_integral {α : Type*} [MeasurableSpace α] {μ : Measure
     α} {f g : ℕ → α → ℝ} {f₀ g₀ : α → ℝ} (hf : ∀ n, AEStronglyMeasurable (f n) μ) (hg : ∀ n,
@@ -669,6 +723,7 @@ private lemma tendsto_gaussianSmoothedPDF_and_deriv_of_tendsto (hP : Tendsto P a
         (by positivity : 0 ≤ 4 * Real.sqrt 2 / τ); linarith [gaussianPDFReal_le hτ x y]
   exact ⟨(by simpa [gaussianSmoothedPDF_def, φ₀, bcfOfBound] using hlim_all φ₀),
     (by simpa [← deriv_gaussianSmoothedPDF _ hτ y, φ₁, bcfOfBound] using hlim_all φ₁)⟩
+
 private lemma fisher_score_dom_two_tau (μ : Measure ℝ) [IsProbabilityMeasure μ] (hτ : 0 < τ) (y : ℝ)
     : |(deriv (gaussianSmoothedPDF μ τ) y) ^ 2 / gaussianSmoothedPDF μ τ y| ≤ (4 * Real.sqrt 2 / τ)
     * gaussianSmoothedPDF μ (2 * τ) y := by
@@ -683,6 +738,7 @@ private lemma fisher_score_dom_two_tau (μ : Measure ℝ) [IsProbabilityMeasure 
     ((integrable_gaussianPDFReal_left μ h2τ y).const_mul _) fun x ↦
     sq_div_mul_gaussianPDFReal_le_two_tau hτ x y).trans_eq
     (by rw [integral_const_mul, gaussianSmoothedPDF_def]))
+
 /-- **Weak-convergence continuity of Gaussian-smoothed location Fisher information** (`0 < τ`). -/
 theorem tendsto_toReal_locationFisherInfo_conv_gaussianReal (hP : Tendsto P atTop (𝓝 P₀)) (hτ : 0 <
     τ) : Tendsto (fun n ↦ (locationFisherInfo ((P n : Measure ℝ) ∗ gaussianReal 0
@@ -703,6 +759,7 @@ theorem tendsto_toReal_locationFisherInfo_conv_gaussianReal (hP : Tendsto P atTo
     exact (hd.pow 2).div hq (gaussianSmoothedPDF_pos (P₀ : Measure ℝ) hτ y).ne'
   · simp_rw [integral_const_mul, integral_gaussianSmoothedPDF_eq_one _ h2τ, mul_one]
     exact tendsto_const_nhds
+
 /-- **Weak-convergence continuity of Gaussian-smoothed `diffEntropy`** (`0 < τ`). -/
 theorem tendsto_toReal_diffEntropy_conv_gaussianReal_of_tendsto (hP : Tendsto P atTop (𝓝 P₀)) (h2 :
     ∀ n, MemLp id 2 (P n : Measure ℝ)) (h2₀ : MemLp id 2 (P₀ : Measure ℝ)) (hm2 : Tendsto (fun n ↦ ∫
@@ -746,6 +803,7 @@ theorem tendsto_toReal_diffEntropy_conv_gaussianReal_of_tendsto (hP : Tendsto P 
         hτ]
     simp_rw [hint_val (P _ : Measure ℝ) (h2 _), hint_val (P₀ : Measure ℝ) h2₀]
     exact hc_tend.mul (tendsto_const_nhds.add (hm2.add_const τ))
+
 /-- **Weak-convergence continuity of Gaussian-smoothed `gaussianKLDiv`** (`0 < τ`). -/
 theorem tendsto_toReal_gaussianKLDiv_conv_gaussianReal_of_tendsto (hP : Tendsto P atTop (𝓝 P₀)) (h2
     : ∀ n, MemLp id 2 (P n : Measure ℝ)) (h2₀ : MemLp id 2 (P₀ : Measure ℝ)) (hm1 : Tendsto (fun n ↦
@@ -768,10 +826,12 @@ section IIDCLT
 variable {Ω : Type*} [MeasurableSpace Ω]
 private noncomputable def iidCenteredNormSum (P : Measure Ω) (X : ℕ → Ω → ℝ) (a : ℝ) (n : ℕ) (ω : Ω)
   : ℝ := a * ((Real.sqrt n)⁻¹ * (∑ i ∈ Finset.range n, X i ω - n * P[X 0]))
+
 private lemma memLp_fun_finsetSum {P : Measure Ω} {X : ℕ → Ω → ℝ} (hX : ∀ i, MemLp (X i) 2 P) (n :
   ℕ) : MemLp (fun ω ↦ ∑ i ∈ Finset.range n, X i ω) 2 P := (memLp_finsetSum' (Finset.range n) fun i _
   ↦ hX i).congr_norm (Finset.aemeasurable_fun_sum _ fun i _ ↦ (hX
   i).aemeasurable).aestronglyMeasurable (ae_of_all _ fun _ ↦ (by simp))
+
 private lemma variance_iid_range_sum {P : Measure Ω} {X : ℕ → Ω → ℝ} (hindep : iIndepFun X P)
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (h2 : MemLp (X 0) 2 P) (n : ℕ) : Var[fun ω ↦ ∑ i ∈
     Finset.range n, X i ω; P] = n * Var[X 0; P] := by
@@ -783,6 +843,7 @@ private lemma variance_iid_range_sum {P : Measure Ω} {X : ℕ → Ω → ℝ} (
 variable {P : Measure Ω} [IsProbabilityMeasure P]
 private lemma isProb_map {f : Ω → ℝ} (hf : AEMeasurable f P) : IsProbabilityMeasure (P.map f) :=
   ⟨by rw [Measure.map_apply_of_aemeasurable hf MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+
 private lemma iidCenteredNormSum_clt_and_shift {X : ℕ → Ω → ℝ} (hindep : iIndepFun X P) (hident : ∀
     i, IdentDistrib (X i) (X 0) P P) (h2 : MemLp (X 0) 2 P) (a : ℝ) : ∃ P_seq : ℕ →
     ProbabilityMeasure ℝ, (∀ n, MemLp id 2 (P_seq n : Measure ℝ)) ∧ (∀ n, ∫ x, x ∂(P_seq n : Measure
@@ -833,6 +894,7 @@ private lemma iidCenteredNormSum_clt_and_shift {X : ℕ → Ω → ℝ} (hindep 
     [Measure.coe_toProbabilityMeasure]
   change (gaussianReal 0 (Var[X 0; P]).toNNReal).map (fun x : ℝ ↦ a * x) = _
   rw [gaussianReal_map_const_mul_toNNReal 0 a (variance_nonneg _ _), mul_zero]
+
 /-- **Brown–Barron Gaussian-smoothed Fisher CLT** (`t ∈ (0, 1)`). -/
 theorem tendsto_locationFisherInfo_iid_sum_conv_gaussianReal {Y : ℕ → Ω → ℝ} (hindep : iIndepFun Y
     P) (hident : ∀ i, IdentDistrib (Y i) (Y 0) P P) (h2 : MemLp (Y 0) 2 P) (hvar : 0 < Var[Y 0; P])
@@ -855,6 +917,7 @@ theorem tendsto_locationFisherInfo_iid_sum_conv_gaussianReal {Y : ℕ → Ω →
   rw [show (fun ω ↦ Real.sqrt ((1 - t) / n) * ∑ i ∈ Finset.range n, Y i ω) = fun ω ↦ Real.sqrt (1 -
     t) * (Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, Y i ω from funext fun _ ↦
     (by rw [Real.sqrt_div h1t.le, div_eq_mul_inv]), hsh n (m n), locationFisherInfo_map_add_const]
+
 /-- **Standardized Fisher CLT** (`t ∈ (0, 1)`): `standardizedFisherInfo` tends to `0`. -/
 theorem tendsto_standardizedFisherInfo_iid_sum_conv_gaussianReal {Y : ℕ → Ω → ℝ} (hindep : iIndepFun
     Y P) (hident : ∀ i, IdentDistrib (Y i) (Y 0) P P) (h2 : MemLp (Y 0) 2 P) (hvar : 0 < Var[Y 0;
@@ -879,6 +942,7 @@ theorem tendsto_standardizedFisherInfo_iid_sum_conv_gaussianReal {Y : ℕ → Ω
     variance_id_conv (hmap_lp n) (memLp_id_gaussianReal 2), hv_W n hn, Real.sq_sqrt h1t.le,
     variance_id_gaussianReal, Real.coe_toNNReal _ hτ.le, show (1 - t) * Var[Y 0; P] + t * Var[Y 0;
     P] = Var[Y 0; P] from (by ring)]
+
 /-- **Gaussian-smoothed Entropic CLT** (`.toReal` form): `(gaussianKLDiv ...).toReal → 0`. -/
 theorem tendsto_gaussianKLDiv_iid_sum_conv_gaussianReal {X : ℕ → Ω → ℝ} (hindep : iIndepFun X P)
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (h2 : MemLp (X 0) 2 P) {τ : ℝ} (hτ : 0 < τ) (m : ℕ
@@ -901,6 +965,7 @@ theorem tendsto_gaussianKLDiv_iid_sum_conv_gaussianReal {X : ℕ → Ω → ℝ}
   refine hkl_tend.congr fun n ↦ ?_; rw [show (fun ω ↦ (Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, X i ω)
     = fun ω ↦ 1 * (Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, X i ω from funext fun _ ↦ (by ring), hsh n
     (m n), gaussianKLDiv_map_add_const]
+
 /-- **Gaussian-smoothed Entropic CLT** (`ℝ≥0∞` form): `gaussianKLDiv ... → 0`. -/
 theorem tendsto_gaussianKLDiv_iid_sum_conv_gaussianReal_ennreal {X : ℕ → Ω → ℝ} (hindep : iIndepFun
     X P) (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (h2 : MemLp (X 0) 2 P) {τ : ℝ} (hτ : 0 < τ) (m
@@ -920,12 +985,14 @@ private lemma symmetricGaussianMixture_eq_bimodalGaussianMixture : symmetricGaus
     bimodalGaussianMixture := by
   rw [symmetricGaussianMixture_def, bimodalGaussianMixture_def, ← Measure.coe_nnreal_smul, ←
     Measure.coe_nnreal_smul]; simp [one_div]
+
 private lemma symmetricGaussianMixture_kl_and_std_ne_top : gaussianKLDiv symmetricGaussianMixture ≠
     ⊤ ∧ standardizedFisherInfo symmetricGaussianMixture ≠ ⊤ := by
   obtain ⟨ρ, hρ⟩ := exists_hasLocationScore_bimodalGaussianMixture
   rw [symmetricGaussianMixture_eq_bimodalGaussianMixture, gaussianKLDiv_def]
   exact ⟨hρ.klDiv_gaussianReal_variance_ne_top memLp_id_two_bimodalGaussianMixture,
     standardizedFisherInfo_ne_top_of_hasLocationScore hρ⟩
+
 /-- `symmetricGaussianMixture` has strictly positive real `standardizedFisherInfo`. -/
 theorem standardizedFisherInfo_symmetricGaussianMixture_pos : 0 < (standardizedFisherInfo
     symmetricGaussianMixture).toReal := by
@@ -933,6 +1000,7 @@ theorem standardizedFisherInfo_symmetricGaussianMixture_pos : 0 < (standardizedF
   rw [symmetricGaussianMixture_eq_bimodalGaussianMixture, toReal_standardizedFisherInfo hρ
     memLp_id_two_bimodalGaussianMixture]
   linarith [one_lt_locationFisherInfo_mul_variance_bimodalGaussianMixture]
+
 /-- `symmetricGaussianMixture` has strictly positive real `gaussianKLDiv`. -/
 theorem gaussianKLDiv_symmetricGaussianMixture_pos : 0 < (gaussianKLDiv
     symmetricGaussianMixture).toReal := by
@@ -940,6 +1008,7 @@ theorem gaussianKLDiv_symmetricGaussianMixture_pos : 0 < (gaussianKLDiv
   rw [gaussianKLDiv_def, integral_id_symmetricGaussianMixture, variance_id_symmetricGaussianMixture,
     show (2 : ℝ).toNNReal = 2 from (by norm_num), ne_eq, klDiv_eq_zero_iff]
   exact symmetricGaussianMixture_ne_gaussianReal
+
 /-- Separation witness contrasting `gaussianReal 0 1` and `symmetricGaussianMixture`. -/
 theorem exists_standardizedFisherInfo_eq_zero_and_pos_lt_top : (∃ P₀ : Measure ℝ,
   IsProbabilityMeasure P₀ ∧ MemLp id 2 P₀ ∧ 0 < Var[id; P₀] ∧ standardizedFisherInfo P₀ = 0 ∧

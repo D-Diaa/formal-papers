@@ -84,10 +84,12 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 def IsDerivableAt (S : Set E) (x : E) : Prop :=
   ∀ v ∈ posTangentConeAt S x, ∃ ε > (0 : ℝ), ∃ ξ : ℝ → E, ξ 0 = x ∧
     (∀ t ∈ Set.Ico (0 : ℝ) ε, ξ t ∈ S) ∧ Tendsto (fun t ↦ t⁻¹ • (ξ t - x)) (𝓝[>] 0) (𝓝 v)
+
 lemma isDerivableAt_def (S : Set E) (x : E) : IsDerivableAt S x =
     (∀ v ∈ posTangentConeAt S x, ∃ ε > (0 : ℝ), ∃ ξ : ℝ → E, ξ 0 = x ∧
       (∀ t ∈ Set.Ico (0 : ℝ) ε, ξ t ∈ S) ∧
       Tendsto (fun t ↦ t⁻¹ • (ξ t - x)) (𝓝[>] 0) (𝓝 v)) := rfl
+
 @[simp, grind =] lemma isDerivableAt_iff {S : Set E} {x : E} : IsDerivableAt S x ↔
     ∀ v ∈ posTangentConeAt S x, ∃ ε > (0 : ℝ), ∃ ξ : ℝ → E, ξ 0 = x ∧
       (∀ t ∈ Set.Ico (0 : ℝ) ε, ξ t ∈ S) ∧
@@ -101,8 +103,10 @@ variable {X Y : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
 /-- The graphical derivative `DF(x | y)(u)` of `F : X → Set Y` at `(x, y)` in direction `u`. -/
 def graphicalDeriv (F : X → Set Y) (x : X) (y : Y) (u : X) : Set Y :=
   {v | (u, v) ∈ posTangentConeAt (SetValuedMap.graph F) (x, y)}
+
 lemma graphicalDeriv_def (F : X → Set Y) (x : X) (y : Y) (u : X) :
     graphicalDeriv F x y u = {v | (u, v) ∈ posTangentConeAt (SetValuedMap.graph F) (x, y)} := rfl
+
 @[simp, grind =] lemma mem_graphicalDeriv_iff {F : X → Set Y} {x u : X} {y v : Y} :
     v ∈ graphicalDeriv F x y u ↔ (u, v) ∈ posTangentConeAt (SetValuedMap.graph F) (x, y) := Iff.rfl
 
@@ -131,8 +135,10 @@ theorem zero_mem_graphicalDeriv_zero_of_mem_graph [ContinuousAdd X] [ContinuousA
 graph and `SetValuedMap.graph F` is derivable at `(x, y)`. -/
 def IsProtodifferentiableAt (F : X → Set Y) (x : X) (y : Y) : Prop :=
   (x, y) ∈ SetValuedMap.graph F ∧ IsDerivableAt (SetValuedMap.graph F) (x, y)
+
 lemma isProtodifferentiableAt_def (F : X → Set Y) (x : X) (y : Y) : IsProtodifferentiableAt F x y =
     ((x, y) ∈ SetValuedMap.graph F ∧ IsDerivableAt (SetValuedMap.graph F) (x, y)) := rfl
+
 @[simp, grind =] lemma isProtodifferentiableAt_iff {F : X → Set Y} {x : X} {y : Y} :
     IsProtodifferentiableAt F x y ↔
       (x, y) ∈ SetValuedMap.graph F ∧ IsDerivableAt (SetValuedMap.graph F) (x, y) := Iff.rfl
@@ -181,10 +187,12 @@ def HasAubinPropertyAt (F : X → Set Y) (x : X) (y : Y) : Prop :=
   (x, y) ∈ SetValuedMap.graph F ∧ (∃ W ∈ 𝓝 (x, y), IsClosed (SetValuedMap.graph F ∩ W)) ∧
     ∃ U ∈ 𝓝 x, ∃ V ∈ 𝓝 y, ∃ L : ℝ, 0 ≤ L ∧
       ∀ x₁ ∈ U, ∀ x₂ ∈ U, ∀ y₁ ∈ F x₁ ∩ V, ∃ y₂ ∈ F x₂, ‖y₁ - y₂‖ ≤ L * ‖x₁ - x₂‖
+
 lemma hasAubinPropertyAt_def (F : X → Set Y) (x : X) (y : Y) : HasAubinPropertyAt F x y =
     ((x, y) ∈ SetValuedMap.graph F ∧ (∃ W ∈ 𝓝 (x, y), IsClosed (SetValuedMap.graph F ∩ W)) ∧
       ∃ U ∈ 𝓝 x, ∃ V ∈ 𝓝 y, ∃ L : ℝ, 0 ≤ L ∧
         ∀ x₁ ∈ U, ∀ x₂ ∈ U, ∀ y₁ ∈ F x₁ ∩ V, ∃ y₂ ∈ F x₂, ‖y₁ - y₂‖ ≤ L * ‖x₁ - x₂‖) := rfl
+
 @[simp, grind =] lemma hasAubinPropertyAt_iff {F : X → Set Y} {x : X} {y : Y} :
     HasAubinPropertyAt F x y ↔
       (x, y) ∈ SetValuedMap.graph F ∧ (∃ W ∈ 𝓝 (x, y), IsClosed (SetValuedMap.graph F ∩ W)) ∧
@@ -233,12 +241,14 @@ def IsSemidifferentiableAt (F : X → Set Y) (x : X) (y : Y) : Prop :=
       ∀ (h : ℕ → ℝ) (uSeq : ℕ → X), (∀ n, 0 < h n) → Tendsto h atTop (𝓝 0) →
         Tendsto uSeq atTop (𝓝 u) → ∃ vSeq : ℕ → Y, Tendsto vSeq atTop (𝓝 v) ∧
           ∀ᶠ n in atTop, y + h n • vSeq n ∈ F (x + h n • uSeq n)
+
 lemma isSemidifferentiableAt_def (F : X → Set Y) (x : X) (y : Y) : IsSemidifferentiableAt F x y =
     ((x, y) ∈ SetValuedMap.graph F ∧ SetValuedMap.dom (graphicalDeriv F x y) = Set.univ ∧
       ∀ (u : X) (v : Y), v ∈ graphicalDeriv F x y u →
         ∀ (h : ℕ → ℝ) (uSeq : ℕ → X), (∀ n, 0 < h n) → Tendsto h atTop (𝓝 0) →
           Tendsto uSeq atTop (𝓝 u) → ∃ vSeq : ℕ → Y, Tendsto vSeq atTop (𝓝 v) ∧
             ∀ᶠ n in atTop, y + h n • vSeq n ∈ F (x + h n • uSeq n)) := rfl
+
 @[simp, grind =] lemma isSemidifferentiableAt_iff {F : X → Set Y} {x : X} {y : Y} :
     IsSemidifferentiableAt F x y ↔
       (x, y) ∈ SetValuedMap.graph F ∧ SetValuedMap.dom (graphicalDeriv F x y) = Set.univ ∧
@@ -401,8 +411,10 @@ section Composition
 /-- Composition `(G ∘ F)(x) = ⋃ q ∈ F x, G q` of `F : X → Set Q` and `G : Q → Set Y`. -/
 def setValuedComp {X Q Y : Type*} (G : Q → Set Y) (F : X → Set Q) : X → Set Y :=
   fun x ↦ SetValuedMap.image G (F x)
+
 lemma setValuedComp_def {X Q Y : Type*} (G : Q → Set Y) (F : X → Set Q) :
     setValuedComp G F = fun x ↦ SetValuedMap.image G (F x) := rfl
+
 @[simp, grind =] lemma mem_setValuedComp_iff {X Q Y : Type*} {G : Q → Set Y} {F : X → Set Q}
     {x : X} {y : Y} : y ∈ setValuedComp G F x ↔ ∃ q ∈ F x, y ∈ G q := SetValuedMap.mem_image_iff
 
@@ -466,12 +478,14 @@ def IsDirectionallySemiCompactAt (F : X → Set Y) (x : X) : Prop :=
       Tendsto uSeq atTop (𝓝 u) → (∀ n, x + h n • uSeq n ∈ SetValuedMap.dom F) →
         ∃ (ySeq : ℕ → Y) (y₀ : Y) (φ : ℕ → ℕ), (∀ n, ySeq n ∈ F (x + h n • uSeq n)) ∧
           StrictMono φ ∧ Tendsto (ySeq ∘ φ) atTop (𝓝 y₀)
+
 lemma isDirectionallySemiCompactAt_def (F : X → Set Y) (x : X) : IsDirectionallySemiCompactAt F x =
     (x ∈ closure (SetValuedMap.dom F) ∧
       ∀ (h : ℕ → ℝ) (uSeq : ℕ → X) (u : X), (∀ n, 0 < h n) → Tendsto h atTop (𝓝 0) →
         Tendsto uSeq atTop (𝓝 u) → (∀ n, x + h n • uSeq n ∈ SetValuedMap.dom F) →
           ∃ (ySeq : ℕ → Y) (y₀ : Y) (φ : ℕ → ℕ), (∀ n, ySeq n ∈ F (x + h n • uSeq n)) ∧
             StrictMono φ ∧ Tendsto (ySeq ∘ φ) atTop (𝓝 y₀)) := rfl
+
 @[simp, grind =] lemma isDirectionallySemiCompactAt_iff {F : X → Set Y} {x : X} :
     IsDirectionallySemiCompactAt F x ↔ x ∈ closure (SetValuedMap.dom F) ∧
       ∀ (h : ℕ → ℝ) (uSeq : ℕ → X) (u : X), (∀ n, 0 < h n) → Tendsto h atTop (𝓝 0) →
@@ -625,10 +639,12 @@ def IsInnerCalmAt (F : X → Set Y) (x : X) (y : Y) : Prop :=
   (x, y) ∈ SetValuedMap.graph F ∧ ∃ κ > (0 : ℝ), ∀ xSeq : ℕ → X, Tendsto xSeq atTop (𝓝 x) →
     (∀ n, xSeq n ∈ SetValuedMap.dom F) →
       ∃ ySeq : ℕ → Y, ∀ᶠ n in atTop, ySeq n ∈ F (xSeq n) ∧ ‖ySeq n - y‖ ≤ κ * ‖xSeq n - x‖
+
 lemma isInnerCalmAt_def (F : X → Set Y) (x : X) (y : Y) : IsInnerCalmAt F x y =
     ((x, y) ∈ SetValuedMap.graph F ∧ ∃ κ > (0 : ℝ), ∀ xSeq : ℕ → X, Tendsto xSeq atTop (𝓝 x) →
       (∀ n, xSeq n ∈ SetValuedMap.dom F) →
         ∃ ySeq : ℕ → Y, ∀ᶠ n in atTop, ySeq n ∈ F (xSeq n) ∧ ‖ySeq n - y‖ ≤ κ * ‖xSeq n - x‖) := rfl
+
 @[simp, grind =] lemma isInnerCalmAt_iff {F : X → Set Y} {x : X} {y : Y} : IsInnerCalmAt F x y ↔
     (x, y) ∈ SetValuedMap.graph F ∧ ∃ κ > (0 : ℝ), ∀ xSeq : ℕ → X, Tendsto xSeq atTop (𝓝 x) →
       (∀ n, xSeq n ∈ SetValuedMap.dom F) →
@@ -681,15 +697,19 @@ theorem posTangentConeAt_image_linear_eq_of_isInnerCalmAt
 section InequalityConstraints
 /-- The constraint set `{z ∈ B | ∀ i, g i z ≤ 0}` cut out of `B` by inequality functions `g`. -/
 def constraintSet {ι E : Type*} (B : Set E) (g : ι → E → ℝ) : Set E := {z ∈ B | ∀ i, g i z ≤ 0}
+
 lemma constraintSet_def {ι E : Type*} (B : Set E) (g : ι → E → ℝ) :
     constraintSet B g = {z ∈ B | ∀ i, g i z ≤ 0} := rfl
+
 @[simp, grind =] lemma mem_constraintSet_iff {ι E : Type*} {B : Set E} {g : ι → E → ℝ} {z : E} :
     z ∈ constraintSet B g ↔ z ∈ B ∧ ∀ i, g i z ≤ 0 := Iff.rfl
 
 /-- The active index set `{i | g i z = 0}` of an inequality family `g` at `z`. -/
 def activeConstraintSet {ι E : Type*} (g : ι → E → ℝ) (z : E) : Set ι := {i | g i z = 0}
+
 lemma activeConstraintSet_def {ι E : Type*} (g : ι → E → ℝ) (z : E) :
     activeConstraintSet g z = {i | g i z = 0} := rfl
+
 @[simp, grind =] lemma mem_activeConstraintSet_iff {ι E : Type*} {g : ι → E → ℝ} {z : E} {i : ι} :
     i ∈ activeConstraintSet g z ↔ g i z = 0 := Iff.rfl
 
@@ -698,9 +718,11 @@ variable {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The linearized constraint cone `{v ∈ posTangentConeAt B z | ∀ i active, D(g i)(z) v ≤ 0}`. -/
 def linearizedConstraintCone (B : Set E) (g : ι → E → ℝ) (z : E) : Set E :=
   {v ∈ posTangentConeAt B z | ∀ i ∈ activeConstraintSet g z, fderiv ℝ (g i) z v ≤ 0}
+
 lemma linearizedConstraintCone_def (B : Set E) (g : ι → E → ℝ) (z : E) :
     linearizedConstraintCone B g z =
       {v ∈ posTangentConeAt B z | ∀ i ∈ activeConstraintSet g z, fderiv ℝ (g i) z v ≤ 0} := rfl
+
 @[simp, grind =] lemma mem_linearizedConstraintCone_iff {B : Set E} {g : ι → E → ℝ} {z v : E} :
     v ∈ linearizedConstraintCone B g z ↔
       v ∈ posTangentConeAt B z ∧ ∀ i ∈ activeConstraintSet g z, fderiv ℝ (g i) z v ≤ 0 := Iff.rfl
@@ -708,9 +730,11 @@ lemma linearizedConstraintCone_def (B : Set E) (g : ι → E → ℝ) (z : E) :
 /-- Mangasarian–Fromovitz constraint qualification (MFCQ) for `g i z ≤ 0` inside `B` at `z`. -/
 def HasInequalityMFCQ (B : Set E) (g : ι → E → ℝ) (z : E) : Prop :=
   ∃ v ∈ interior (posTangentConeAt B z), ∀ i ∈ activeConstraintSet g z, fderiv ℝ (g i) z v < 0
+
 lemma hasInequalityMFCQ_def (B : Set E) (g : ι → E → ℝ) (z : E) : HasInequalityMFCQ B g z =
     (∃ v ∈ interior (posTangentConeAt B z),
       ∀ i ∈ activeConstraintSet g z, fderiv ℝ (g i) z v < 0) := rfl
+
 @[simp, grind =] lemma hasInequalityMFCQ_iff {B : Set E} {g : ι → E → ℝ} {z : E} :
     HasInequalityMFCQ B g z ↔ ∃ v ∈ interior (posTangentConeAt B z),
       ∀ i ∈ activeConstraintSet g z, fderiv ℝ (g i) z v < 0 := Iff.rfl

@@ -75,9 +75,11 @@ lemma eval_def (D : AlgebraicDecisionDiagram V α) (b : V → Bool) :
     D.eval b = match D with
       | leaf c => c
       | branch v lo hi => if b v then hi.eval b else lo.eval b := by cases D <;> rfl
+
 /-- Evaluating a terminal leaf node returns its constant value. -/
 @[simp, grind =] lemma eval_leaf (c : α) (b : V → Bool) :
     (leaf c : AlgebraicDecisionDiagram V α).eval b = c := rfl
+
 /-- Evaluating a branch node selects `hi` when `b v = true` and `lo` when `b v = false`. -/
 @[simp, grind =] lemma eval_branch (v : V) (lo hi : AlgebraicDecisionDiagram V α) (b : V → Bool) :
     (branch v lo hi).eval b = if b v then hi.eval b else lo.eval b := rfl
@@ -92,9 +94,11 @@ lemma vars_def [DecidableEq V] (D : AlgebraicDecisionDiagram V α) :
     D.vars = match D with
       | leaf _ => ∅
       | branch v lo hi => insert v (lo.vars ∪ hi.vars) := by cases D <;> rfl
+
 /-- A terminal leaf node contains no decision variables. -/
 @[simp, grind =] lemma vars_leaf [DecidableEq V] (c : α) :
     (leaf c : AlgebraicDecisionDiagram V α).vars = ∅ := rfl
+
 /-- The variables of a branch node are its root variable together with its children's variables. -/
 @[simp, grind =] lemma vars_branch [DecidableEq V] (v : V) (lo hi : AlgebraicDecisionDiagram V α) :
     (branch v lo hi).vars = insert v (lo.vars ∪ hi.vars) := rfl
@@ -109,12 +113,15 @@ lemma treeSize_def (D : AlgebraicDecisionDiagram V α) :
     D.treeSize = match D with
       | leaf _ => 1
       | branch _ lo hi => 1 + lo.treeSize + hi.treeSize := by cases D <;> rfl
+
 /-- A terminal leaf node has tree size `1`. -/
 @[simp, grind =] lemma treeSize_leaf (c : α) :
     (leaf c : AlgebraicDecisionDiagram V α).treeSize = 1 := rfl
+
 /-- The tree size of a branch node is `1 + lo.treeSize + hi.treeSize`. -/
 @[simp, grind =] lemma treeSize_branch (v : V) (lo hi : AlgebraicDecisionDiagram V α) :
     (branch v lo hi).treeSize = 1 + lo.treeSize + hi.treeSize := rfl
+
 /-- Every algebraic decision diagram has strictly positive tree size. -/
 @[simp] lemma treeSize_pos (D : AlgebraicDecisionDiagram V α) : 0 < D.treeSize := by
   cases D with | leaf _ => simp | branch _ lo hi => simp; omega
@@ -131,13 +138,16 @@ lemma subdiagrams_def [DecidableEq V] [DecidableEq α] (D : AlgebraicDecisionDia
       | leaf c => {leaf c}
       | branch v lo hi => insert (branch v lo hi) (lo.subdiagrams ∪ hi.subdiagrams) := by
   cases D <;> rfl
+
 /-- The subdiagram set of a leaf is the singleton `{leaf c}`. -/
 @[simp, grind =] lemma subdiagrams_leaf [DecidableEq V] [DecidableEq α] (c : α) :
     (leaf c : AlgebraicDecisionDiagram V α).subdiagrams = {leaf c} := rfl
+
 /-- The subdiagram set of a branch node inserts the node into its children's subdiagrams. -/
 @[simp, grind =] lemma subdiagrams_branch [DecidableEq V] [DecidableEq α]
     (v : V) (lo hi : AlgebraicDecisionDiagram V α) :
     (branch v lo hi).subdiagrams = insert (branch v lo hi) (lo.subdiagrams ∪ hi.subdiagrams) := rfl
+
 /-- Every algebraic decision diagram belongs to its own set of subdiagrams. -/
 @[simp] lemma self_mem_subdiagrams [DecidableEq V] [DecidableEq α]
     (D : AlgebraicDecisionDiagram V α) : D ∈ D.subdiagrams := by cases D <;> simp
@@ -149,6 +159,7 @@ lemma subdiagrams_def [DecidableEq V] [DecidableEq α] (D : AlgebraicDecisionDia
 /-- Definitional characterization of `AlgebraicDecisionDiagram.dagSize`. -/
 lemma dagSize_def [DecidableEq V] [DecidableEq α] (D : AlgebraicDecisionDiagram V α) :
     D.dagSize = D.subdiagrams.card := rfl
+
 /-- Every algebraic decision diagram has strictly positive DAG size. -/
 lemma dagSize_pos [DecidableEq V] [DecidableEq α] (D : AlgebraicDecisionDiagram V α) :
     0 < D.dagSize := Finset.card_pos.mpr ⟨D, D.self_mem_subdiagrams⟩
@@ -178,9 +189,11 @@ lemma allVarsGt_def [LT V] (v : V) (D : AlgebraicDecisionDiagram V α) :
     D.AllVarsGt v ↔ match D with
       | leaf _ => True
       | branch w lo hi => v < w ∧ lo.AllVarsGt v ∧ hi.AllVarsGt v := by cases D <;> rfl
+
 /-- Every variable in a leaf is vacuously greater than `v`. -/
 @[simp] lemma allVarsGt_leaf [LT V] (v : V) (c : α) :
     (leaf c : AlgebraicDecisionDiagram V α).AllVarsGt v := trivial
+
 /-- All variables in `branch w lo hi` exceed `v` iff `v < w` and the same holds for children. -/
 @[simp, grind =] lemma allVarsGt_branch [LT V] (v w : V) (lo hi : AlgebraicDecisionDiagram V α) :
     (branch w lo hi).AllVarsGt v ↔ v < w ∧ lo.AllVarsGt v ∧ hi.AllVarsGt v := Iff.rfl
@@ -212,9 +225,11 @@ lemma isOrdered_def [LT V] (D : AlgebraicDecisionDiagram V α) :
       | leaf _ => True
       | branch v lo hi => lo.AllVarsGt v ∧ hi.AllVarsGt v ∧ lo.IsOrdered ∧ hi.IsOrdered := by
   cases D <;> rfl
+
 /-- Every terminal leaf node is ordered. -/
 @[simp] lemma isOrdered_leaf [LT V] (c : α) :
     (leaf c : AlgebraicDecisionDiagram V α).IsOrdered := trivial
+
 /-- A branch node is ordered iff both children have strictly larger variables and are ordered. -/
 @[simp, grind =] lemma isOrdered_branch [LT V] (v : V) (lo hi : AlgebraicDecisionDiagram V α) :
     (branch v lo hi).IsOrdered ↔
@@ -233,9 +248,11 @@ lemma isReduced_def [LT V] (D : AlgebraicDecisionDiagram V α) :
       | branch v lo hi =>
         lo ≠ hi ∧ lo.AllVarsGt v ∧ hi.AllVarsGt v ∧ lo.IsReduced ∧ hi.IsReduced := by
   cases D <;> rfl
+
 /-- Every terminal leaf node is reduced. -/
 @[simp] lemma isReduced_leaf [LT V] (c : α) :
     (leaf c : AlgebraicDecisionDiagram V α).IsReduced := trivial
+
 /-- A branch node is reduced iff its children are distinct, exceed `v`, and are reduced. -/
 @[simp, grind =] lemma isReduced_branch [LT V] (v : V) (lo hi : AlgebraicDecisionDiagram V α) :
     (branch v lo hi).IsReduced ↔
@@ -284,27 +301,32 @@ variable {V : Type u} {α : Type v}
 lemma mkNode_def [DecidableEq V] [DecidableEq α]
     (v : V) (lo hi : AlgebraicDecisionDiagram V α) :
     mkNode v lo hi = if lo = hi then lo else branch v lo hi := rfl
+
 /-- Smart node construction preserves branch evaluation semantics. -/
 @[simp, grind =] lemma eval_mkNode [DecidableEq V] [DecidableEq α]
     (v : V) (lo hi : AlgebraicDecisionDiagram V α) (b : V → Bool) :
     (mkNode v lo hi).eval b = if b v then hi.eval b else lo.eval b := by
   by_cases h : lo = hi <;> simp [mkNode_def, h]
+
 /-- Smart node construction preserves ordering when both children are ordered above `v`. -/
 lemma isOrdered_mkNode [LT V] [DecidableEq V] [DecidableEq α]
     {v : V} {lo hi : AlgebraicDecisionDiagram V α} (hlo : lo.IsOrdered) (hhi : hi.IsOrdered)
     (hvlo : lo.AllVarsGt v) (hvhi : hi.AllVarsGt v) : (mkNode v lo hi).IsOrdered := by
   by_cases h : lo = hi <;> simp [mkNode_def, h, hlo, hhi, hvlo, hvhi]
+
 /-- Smart node construction produces a reduced diagram when children are reduced above `v`. -/
 lemma isReduced_mkNode [LT V] [DecidableEq V] [DecidableEq α]
     {v : V} {lo hi : AlgebraicDecisionDiagram V α} (hlo : lo.IsReduced) (hhi : hi.IsReduced)
     (hvlo : lo.AllVarsGt v) (hvhi : hi.AllVarsGt v) : (mkNode v lo hi).IsReduced := by
   by_cases h : lo = hi <;> simp [mkNode_def, h, hlo, hhi, hvlo, hvhi]
+
 /-- Smart node construction preserves lower variable bounds `u < v`. -/
 lemma allVarsGt_mkNode [LT V] [DecidableEq V] [DecidableEq α]
     {u v : V} {lo hi : AlgebraicDecisionDiagram V α}
     (huv : u < v) (hlo : lo.AllVarsGt u) (hhi : hi.AllVarsGt u) :
     (mkNode v lo hi).AllVarsGt u := by
   by_cases h : lo = hi <;> simp [mkNode_def, h, huv, hlo, hhi]
+
 /-- Variables of `mkNode v lo hi` are contained in `insert v (lo.vars ∪ hi.vars)`. -/
 lemma vars_mkNode_subset [DecidableEq V] [DecidableEq α]
     (v : V) (lo hi : AlgebraicDecisionDiagram V α) :
@@ -329,6 +351,7 @@ lemma restrict_def [DecidableEq V] [DecidableEq α]
 
 @[simp] private lemma restrict_leaf [DecidableEq V] [DecidableEq α] (c : α) (v : V) (bit : Bool) :
     (leaf c : AlgebraicDecisionDiagram V α).restrict v bit = leaf c := rfl
+
 @[simp] private lemma restrict_branch [DecidableEq V] [DecidableEq α]
     (w : V) (lo hi : AlgebraicDecisionDiagram V α) (v : V) (bit : Bool) :
     (branch w lo hi).restrict v bit = if w = v then (if bit then hi.restrict v bit

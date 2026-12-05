@@ -34,23 +34,29 @@ variable {R A B : Type*} [CommRing R] [Ring A] [Ring B] [Algebra R A] [Algebra R
   {𝒜 : ℤ → Submodule R A} {ℬ : ℤ → Submodule R B} [GradedAlgebra 𝒜] [GradedAlgebra ℬ]
 private lemma gradedTensor_smul_mul (r : R) (x y : 𝒜 ᵍ⊗[R] ℬ) : (r • x) * y = r • (x * y) := by
   rw [Algebra.smul_def r x, mul_assoc, ← Algebra.smul_def r (x * y)]
+
 private lemma zunits_smul_mul {S : Type*} [Ring S] (u : ℤˣ) (x y : S) : (u • x) * y = u • (x * y) :=
   by rw [Units.smul_def, smul_mul_assoc, ← Units.smul_def]
+
 private lemma zunits_mul_smul {S : Type*} [Ring S] (u : ℤˣ) (x y : S) : x * (u • y) = u • (x * y) :=
   by rw [Units.smul_def, mul_smul_comm, ← Units.smul_def]
+
 variable (𝒜 ℬ) in
 private noncomputable def tateDerivSpan {X : Type*} [AddCommGroup X] [Module R X]
     (z : X →ₗ[R] A) (q s : ℤ) : Submodule R (𝒜 ᵍ⊗[R] ℬ) :=
   Submodule.span R {w | ∃ (x : X) (y : B), y ∈ ℬ (s - q) ∧ w = z x ᵍ⊗ₜ[R] y}
+
 private lemma tmul_mem_tateDerivSpan {X : Type*} [AddCommGroup X] [Module R X] {z : X →ₗ[R] A}
     {q s : ℤ} (x : X) {y : B} (hy : y ∈ ℬ (s - q)) : (z x ᵍ⊗ₜ[R] y) ∈ tateDerivSpan 𝒜 ℬ z q s :=
   Submodule.subset_span (s := {w | ∃ (x' : X) (y' : B), y' ∈ ℬ (s - q) ∧ w = z x' ᵍ⊗ₜ[R] y'})
     ⟨x, y, hy, rfl⟩
+
 private lemma tateDerivSpan_le_gradedTensorGrading {X : Type*} [AddCommGroup X] [Module R X]
     {z : X →ₗ[R] A} {q : ℤ} (hz_mem : ∀ x, z x ∈ 𝒜 (q + 1)) (s : ℤ) :
     tateDerivSpan 𝒜 ℬ z q s ≤ gradedTensorGrading 𝒜 ℬ (s + 1) := by
   refine Submodule.span_le.mpr ?_; rintro _ ⟨x, y, hy, rfl⟩
   exact (show (q + 1) + (s - q) = s + 1 by ring) ▸ tmul_mem_gradedTensorGrading 𝒜 ℬ (hz_mem x) hy
+
 private lemma mul_tmul_one_of_mem_tateDerivSpan {X : Type*} [AddCommGroup X] [Module R X]
     {z : X →ₗ[R] A} {q s p' : ℤ} (hz_mem : ∀ x, z x ∈ 𝒜 (q + 1)) {a' : A} (ha' : a' ∈ 𝒜 p')
     (hz_comm : ∀ x, z x * a' = ((q + 1) * p').negOnePow • (a' * z x))
@@ -72,6 +78,7 @@ private lemma mul_tmul_one_of_mem_tateDerivSpan {X : Type*} [AddCommGroup X] [Mo
       show (s - q) * p' + (q + 1) * p' = (s + 1) * p' by ring]
   simpa only [f, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.flip_apply, LinearMap.smul_apply,
     ← GradedTensorProduct.mul_def, ← Units.smul_def, sub_eq_zero] using hker
+
 private lemma coarsen_mem_tateDerivSpan {ℳ : ℕ → Submodule R B} {X : Type*} [AddCommGroup X]
     [Module R X] {z : X →ₗ[R] A} {δ : B →ₗ[R] (𝒜 ᵍ⊗[R] ℬ)} {q s : ℤ}
     (hhom : ∀ ⦃n : ℕ⦄ ⦃u : B⦄, u ∈ ℳ n → δ u ∈ tateDerivSpan 𝒜 ℬ z q ((n : ℤ) * q))
@@ -80,6 +87,7 @@ private lemma coarsen_mem_tateDerivSpan {ℳ : ℕ → Submodule R B} {X : Type*
   coarsenGrading_induction (motive := fun u' ↦ δ u' ∈ tateDerivSpan 𝒜 ℬ z q s) hu
     (fun n hn _ hu' ↦ (natScaleAddMonoidHom_apply q n).symm.trans hn ▸ hhom hu')
     (by rw [map_zero]; exact zero_mem _) (fun _ _ hx hy ↦ by rw [map_add]; exact add_mem hx hy)
+
 variable (𝒜 ℬ) in
 private noncomputable def twistedTateDifferential (dA : A →ₗ[R] A)
     (δ : B →ₗ[R] (𝒜 ᵍ⊗[R] ℬ)) : (𝒜 ᵍ⊗[R] ℬ) →ₗ[R] (𝒜 ᵍ⊗[R] ℬ) :=
@@ -88,6 +96,7 @@ private noncomputable def twistedTateDifferential (dA : A →ₗ[R] A)
         ((gradedTensorIncludeLeft 𝒜 ℬ).toAlgHom.toLinearMap ∘ₗ
           (InternalGrading.ofDecomposition 𝒜).koszulTwist 1)).compl₂ δ)) ∘ₗ
     (GradedTensorProduct.of R 𝒜 ℬ).symm.toLinearMap
+
 private lemma twistedTateDifferential_tmul (dA : A →ₗ[R] A) (δ : B →ₗ[R] (𝒜 ᵍ⊗[R] ℬ))
     (a : A) (u : B) : twistedTateDifferential 𝒜 ℬ dA δ (a ᵍ⊗ₜ[R] u) =
       dA a ᵍ⊗ₜ[R] u + ((InternalGrading.ofDecomposition 𝒜).koszulTwist 1 a ᵍ⊗ₜ[R] 1) * δ u := by
@@ -95,21 +104,25 @@ private lemma twistedTateDifferential_tmul (dA : A →ₗ[R] A) (δ : B →ₗ[R
     LinearEquiv.coe_coe, GradedTensorProduct.of_symm_of, TensorProduct.map_tmul,
     LinearMap.id_apply, TensorProduct.lift.tmul, LinearMap.compl₂_apply, AlgHom.toLinearMap_apply,
     GradedAlgHom.coe_toAlgHom, gradedTensorIncludeLeft_apply, ← GradedTensorProduct.mul_def]
+
 private lemma twistedTateDifferential_tmul_of_mem (dA : A →ₗ[R] A) (δ : B →ₗ[R] (𝒜 ᵍ⊗[R] ℬ))
     {p : ℤ} {a : A} (ha : a ∈ 𝒜 p) (u : B) : twistedTateDifferential 𝒜 ℬ dA δ (a ᵍ⊗ₜ[R] u) =
       dA a ᵍ⊗ₜ[R] u + p.negOnePow • ((a ᵍ⊗ₜ[R] (1 : B)) * δ u) := by
   rw [twistedTateDifferential_tmul, InternalGrading.koszulTwist_ofDecomposition_apply_of_mem 𝒜 ha 1,
     one_mul, gradedTensor_smul_tmul, gradedTensor_smul_mul, Int.cast_smul_eq_zsmul R,
     ← Units.smul_def]
+
 private lemma twistedTateDifferential_tmul_one (dA : A →ₗ[R] A) {δ : B →ₗ[R] (𝒜 ᵍ⊗[R] ℬ)}
     (hδ_one : δ 1 = 0) (a : A) :
     twistedTateDifferential 𝒜 ℬ dA δ (a ᵍ⊗ₜ[R] (1 : B)) = dA a ᵍ⊗ₜ[R] (1 : B) := by
   rw [twistedTateDifferential_tmul, hδ_one, mul_zero, add_zero]
+
 private lemma twistedTateDifferential_one_tmul {dA : A →ₗ[R] A} (hA : IsDGAlgebra 𝒜 dA)
     (δ : B →ₗ[R] (𝒜 ᵍ⊗[R] ℬ)) (u : B) :
     twistedTateDifferential 𝒜 ℬ dA δ ((1 : A) ᵍ⊗ₜ[R] u) = δ u := by
   rw [twistedTateDifferential_tmul_of_mem dA δ (SetLike.one_mem_graded 𝒜) u, hA.map_one_eq_zero,
     gradedTensor_zero_tmul, zero_add, Int.negOnePow_zero, one_smul]; exact one_mul (δ u)
+
 private lemma twistedTateDifferential_leibniz {dA : A →ₗ[R] A} (hA : IsDGAlgebra 𝒜 dA)
     {δ : B →ₗ[R] (𝒜 ᵍ⊗[R] ℬ)}
     (hδ_mul : ∀ ⦃s : ℤ⦄ ⦃u : B⦄, u ∈ ℬ s → ∀ v : B,
@@ -187,6 +200,7 @@ private lemma twistedTateDifferential_leibniz {dA : A →ₗ[R] A} (hA : IsDGAlg
   simpa only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.add_apply,
     LinearMap.smul_apply, LinearMap.flip_apply, ← GradedTensorProduct.mul_def, ← Units.smul_def,
     sub_eq_zero] using hmem
+
 private lemma isDGAlgebra_twistedTateDifferential {X : Type*} [AddCommGroup X] [Module R X]
     {dA : A →ₗ[R] A} (hA : IsDGAlgebra 𝒜 dA) {z : X →ₗ[R] A} {q : ℤ}
     (hz_mem : ∀ x, z x ∈ 𝒜 (q + 1)) {δ : B →ₗ[R] (𝒜 ᵍ⊗[R] ℬ)} (hδ_one : δ 1 = 0)
@@ -249,6 +263,7 @@ private noncomputable def exteriorTateMatrixGen (z : M →ₗ[R] A) :
     Matrix.add_apply, map_add, gradedTensor_tmul_add, gradedTensor_add_tmul] <;> abel
   map_smul' _ _ := by ext i j; fin_cases i <;> fin_cases j <;>
     simp [map_smul, gradedTensor_tmul_smul, gradedTensor_smul_tmul]
+
 private lemma exteriorTateMatrixGen_sq_zero (hq : Odd q) {z : M →ₗ[R] A}
     (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) (m : M) :
     exteriorTateMatrixGen 𝒜 q z m * exteriorTateMatrixGen 𝒜 q z m = 0 := by
@@ -271,12 +286,14 @@ private lemma exteriorTateMatrixGen_sq_zero (hq : Odd q) {z : M →ₗ[R] A}
   · change x * 0 + 0 * (-x) = 0; rw [mul_zero, zero_mul, add_zero]
   · change y * x + (-x) * y = 0; rw [neg_mul x y, hxy, add_neg_cancel]
   · change y * 0 + (-x) * (-x) = 0; rw [mul_zero, neg_mul_neg x x, hx_sq, add_zero]
+
 variable (𝒜) in
 private noncomputable def exteriorTateMatrixLift (hq : Odd q) (z : M →ₗ[R] A)
     (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) :
     _root_.ExteriorAlgebra R M →ₐ[R] Matrix (Fin 2) (Fin 2) (𝒜 ᵍ⊗[R] exteriorScaledGrading R M q) :=
   _root_.ExteriorAlgebra.lift R
     ⟨exteriorTateMatrixGen 𝒜 q z, exteriorTateMatrixGen_sq_zero hq hz_mem⟩
+
 private lemma exteriorTateMatrixLift_zero_one (hq : Odd q) {z : M →ₗ[R] A}
     (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) (u : _root_.ExteriorAlgebra R M) :
     exteriorTateMatrixLift 𝒜 hq z hz_mem u 0 1 = 0 := by
@@ -287,6 +304,7 @@ private lemma exteriorTateMatrixLift_zero_one (hq : Odd q) {z : M →ₗ[R] A}
   | mul _ _ hx hy =>
     rw [map_mul, Matrix.mul_apply, Fin.sum_univ_two, hx, hy, mul_zero, zero_mul, add_zero]
   | add _ _ hx hy => rw [map_add, Matrix.add_apply, hx, hy, add_zero]
+
 private def matrixDiagAlgHom {S : Type*} [Ring S] [Algebra R S]
     (Φ : _root_.ExteriorAlgebra R M →ₐ[R] Matrix (Fin 2) (Fin 2) S) (h01 : ∀ u, Φ u 0 1 = 0)
     (i : Fin 2) : _root_.ExteriorAlgebra R M →ₐ[R] S where
@@ -297,6 +315,7 @@ private def matrixDiagAlgHom {S : Type*} [Ring S] [Algebra R S]
   map_add' x y := by rw [map_add, Matrix.add_apply]
   commutes' r := by rw [Algebra.algebraMap_eq_smul_one, map_smul, map_one, Matrix.smul_apply,
     Matrix.one_apply_eq, Algebra.algebraMap_eq_smul_one]
+
 private lemma exteriorTateMatrixLift_zero_zero (hq : Odd q) {z : M →ₗ[R] A}
     (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) (u : _root_.ExteriorAlgebra R M) :
     exteriorTateMatrixLift 𝒜 hq z hz_mem u 0 0 = (1 : A) ᵍ⊗ₜ[R] u := by
@@ -309,6 +328,7 @@ private lemma exteriorTateMatrixLift_zero_zero (hq : Odd q) {z : M →ₗ[R] A}
       gradedTensorIncludeRight_apply]; rfl
   exact (AlgHom.congr_fun hφ u).trans
     (gradedTensorIncludeRight_apply 𝒜 (exteriorScaledGrading R M q) u)
+
 private lemma exteriorTateMatrixLift_one_one (hq : Odd q) {z : M →ₗ[R] A}
     (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) (u : _root_.ExteriorAlgebra R M) :
     exteriorTateMatrixLift 𝒜 hq z hz_mem u 1 1 = (InternalGrading.ofDecomposition
@@ -337,6 +357,7 @@ private lemma exteriorTateMatrixLift_one_one (hq : Odd q) {z : M →ₗ[R] A}
       neg_one_smul]; rfl
   exact (AlgHom.congr_fun hφψ u).trans
     (congrArg _ (gradedTensorIncludeRight_apply 𝒜 (exteriorScaledGrading R M q) u))
+
 variable (𝒜) in
 /-- The `R`-linear graded derivation `⋀_R M → 𝒜 ᵍ⊗[R] exteriorScaledGrading R M q` attached to
 an odd integer `q` and a degree-`(q + 1)` linear map `z : M →ₗ[R] A`, obtained as the
@@ -347,15 +368,18 @@ noncomputable def exteriorTateDerivation (hq : Odd q) (z : M →ₗ[R] A)
   toFun u := exteriorTateMatrixLift 𝒜 hq z hz_mem u 1 0
   map_add' u v := by rw [map_add, Matrix.add_apply]
   map_smul' r u := by rw [map_smul, Matrix.smul_apply, RingHom.id_apply]
+
 /-- `exteriorTateDerivation` vanishes on `1`. -/
 @[simp, grind =] theorem exteriorTateDerivation_one (hq : Odd q) {z : M →ₗ[R] A}
     (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) : exteriorTateDerivation 𝒜 hq z hz_mem 1 = 0 := by
   change exteriorTateMatrixLift 𝒜 hq z hz_mem 1 1 0 = 0; rw [map_one]; rfl
+
 /-- `exteriorTateDerivation` vanishes on scalars `algebraMap R _ r`. -/
 @[simp, grind =] theorem exteriorTateDerivation_algebraMap (hq : Odd q) {z : M →ₗ[R] A}
     (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) (r : R) :
     exteriorTateDerivation 𝒜 hq z hz_mem (algebraMap R (_root_.ExteriorAlgebra R M) r) = 0 := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, exteriorTateDerivation_one, smul_zero]
+
 /-- `exteriorTateDerivation` sends an exterior generator `ι R m` to `z m ᵍ⊗ₜ[R] 1`. -/
 @[simp, grind =] theorem exteriorTateDerivation_ι (hq : Odd q) {z : M →ₗ[R] A}
     (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) (m : M) :
@@ -363,6 +387,7 @@ noncomputable def exteriorTateDerivation (hq : Odd q) (z : M →ₗ[R] A)
       z m ᵍ⊗ₜ[R] (1 : _root_.ExteriorAlgebra R M) := by
   change exteriorTateMatrixLift 𝒜 hq z hz_mem (_root_.ExteriorAlgebra.ι R m) 1 0 = _
   rw [exteriorTateMatrixLift, _root_.ExteriorAlgebra.lift_ι_apply]; rfl
+
 /-- Twisted derivation law for `exteriorTateDerivation` on `ExteriorAlgebra R M`. -/
 theorem exteriorTateDerivation_mul (hq : Odd q) {z : M →ₗ[R] A} (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1))
     (u v : _root_.ExteriorAlgebra R M) : exteriorTateDerivation 𝒜 hq z hz_mem (u * v) =
@@ -372,6 +397,7 @@ theorem exteriorTateDerivation_mul (hq : Odd q) {z : M →ₗ[R] A} (hz_mem : �
   change exteriorTateMatrixLift 𝒜 hq z hz_mem (u * v) 1 0 = _
   rw [map_mul, Matrix.mul_apply, Fin.sum_univ_two, exteriorTateMatrixLift_zero_zero,
     exteriorTateMatrixLift_one_one]; rfl
+
 /-- Homogeneous graded derivation law for `exteriorTateDerivation` when `u ∈ ⋀[R]^n M`. -/
 theorem exteriorTateDerivation_mul_of_mem (hq : Odd q) {z : M →ₗ[R] A}
     (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) {n : ℕ} {u : _root_.ExteriorAlgebra R M} (hu : u ∈ ⋀[R]^n M)
@@ -385,6 +411,7 @@ theorem exteriorTateDerivation_mul_of_mem (hq : Odd q) {z : M →ₗ[R] A}
   rw [exteriorTateDerivation_mul,
     InternalGrading.koszulTwist_ofDecomposition_apply_of_mem _ hu_mem 1, one_mul,
     gradedTensor_smul_mul, Int.cast_smul_eq_zsmul R, ← Units.smul_def]
+
 private lemma exteriorTateDerivation_mem_span (hq : Odd q) {z : M →ₗ[R] A}
     (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) {n : ℕ} {u : _root_.ExteriorAlgebra R M} (hu : u ∈ ⋀[R]^n M) :
     exteriorTateDerivation 𝒜 hq z hz_mem u ∈
@@ -410,6 +437,7 @@ private lemma exteriorTateDerivation_mem_span (hq : Odd q) {z : M →ₗ[R] A}
       one_mul]
     exact tmul_mem_tateDerivSpan m' ((show q + ((k : ℤ) * q - q) = ((k + 1 : ℕ) : ℤ) * q - q by
       push_cast; ring) ▸ SetLike.mul_mem_graded (ι_mem_exteriorScaledGrading q v) hy)
+
 /-- `exteriorTateDerivation` maps `⋀[R]^n M` into total degree `n * q + 1`. -/
 theorem exteriorTateDerivation_mem (hq : Odd q) {z : M →ₗ[R] A} (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1))
     {n : ℕ} {u : _root_.ExteriorAlgebra R M} (hu : u ∈ ⋀[R]^n M) :
@@ -434,6 +462,7 @@ variable {𝒜 : ℤ → Submodule R A} [GradedAlgebra 𝒜] {M : Type*} [AddCom
       dA a ᵍ⊗ₜ[R] u + ((InternalGrading.ofDecomposition 𝒜).koszulTwist 1 a ᵍ⊗ₜ[R] 1) *
         exteriorTateDerivation 𝒜 hq z hz_mem u :=
   twistedTateDifferential_tmul dA (exteriorTateDerivation 𝒜 hq z hz_mem) a u
+
 /-- Action of `exteriorTateDifferential` on a pure tensor with left factor in `𝒜 p`. -/
 theorem exteriorTateDifferential_tmul_of_mem (dA : A →ₗ[R] A) (hq : Odd q) {z : M →ₗ[R] A}
     (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) {p : ℤ} {a : A} (ha : a ∈ 𝒜 p)
@@ -442,12 +471,14 @@ theorem exteriorTateDifferential_tmul_of_mem (dA : A →ₗ[R] A) (hq : Odd q) {
       p.negOnePow • ((a ᵍ⊗ₜ[R] (1 : _root_.ExteriorAlgebra R M)) *
         exteriorTateDerivation 𝒜 hq z hz_mem u) :=
   twistedTateDifferential_tmul_of_mem dA (exteriorTateDerivation 𝒜 hq z hz_mem) ha u
+
 /-- Action of `exteriorTateDifferential` on `a ᵍ⊗ₜ[R] 1`. -/
 @[simp, grind =] theorem exteriorTateDifferential_tmul_one (dA : A →ₗ[R] A) (hq : Odd q)
     {z : M →ₗ[R] A} (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) (a : A) :
     exteriorTateDifferential 𝒜 dA hq z hz_mem (a ᵍ⊗ₜ[R] (1 : _root_.ExteriorAlgebra R M)) =
       dA a ᵍ⊗ₜ[R] (1 : _root_.ExteriorAlgebra R M) :=
   twistedTateDifferential_tmul_one dA (exteriorTateDerivation_one hq hz_mem) a
+
 /-- On a degree-`q` exterior generator, `exteriorTateDifferential` evaluates to `z m ᵍ⊗ₜ 1`. -/
 @[simp, grind =] theorem exteriorTateDifferential_one_tmul_ι {dA : A →ₗ[R] A}
     (hA : IsDGAlgebra 𝒜 dA) (hq : Odd q) {z : M →ₗ[R] A} (hz_mem : ∀ m, z m ∈ 𝒜 (q + 1)) (m : M) :
@@ -456,6 +487,7 @@ theorem exteriorTateDifferential_tmul_of_mem (dA : A →ₗ[R] A) (hq : Odd q) {
   change twistedTateDifferential 𝒜 (exteriorScaledGrading R M q) dA
     (exteriorTateDerivation 𝒜 hq z hz_mem) ((1 : A) ᵍ⊗ₜ[R] _root_.ExteriorAlgebra.ι R m) = _
   rw [twistedTateDifferential_one_tmul hA, exteriorTateDerivation_ι]
+
 /-- Differential graded `R`-algebra structure on `𝒜 ᵍ⊗[R] exteriorScaledGrading R M q` when `z`
 lands in central degree-`(q + 1)` cocycles of `A`. -/
 theorem isDGAlgebra_exteriorTate {dA : A →ₗ[R] A} (hA : IsDGAlgebra 𝒜 dA) (hq : Odd q)
@@ -493,11 +525,13 @@ noncomputable def exteriorTateIncludeLeft :
   toGradedAlgHom := gradedTensorIncludeLeft 𝒜 (exteriorScaledGrading R M q)
   map_d' a := by rw [gradedTensorIncludeLeft_apply, gradedTensorIncludeLeft_apply,
     exteriorTateDifferential_tmul_one]
+
 /-- Evaluation of `exteriorTateIncludeLeft` on `a : A`. -/
 @[simp, grind =] theorem exteriorTateIncludeLeft_apply (a : A) :
     exteriorTateIncludeLeft hA hq hz_mem hz_ker hz_central a =
       a ᵍ⊗ₜ[R] (1 : _root_.ExteriorAlgebra R M) :=
   gradedTensorIncludeLeft_apply 𝒜 (exteriorScaledGrading R M q) a
+
 /-- The canonical left-factor inclusion `exteriorTateIncludeLeft` is injective. -/
 theorem injective_exteriorTateIncludeLeft :
     Function.Injective (exteriorTateIncludeLeft hA hq hz_mem hz_ker hz_central) := fun _ _ h ↦ by
@@ -520,12 +554,14 @@ theorem isDGAlgebra_exteriorTate_of_gradedCommutative {dA : A →ₗ[R] A} (hA :
     obtain ⟨a', ha'⟩ := x; change z m * a' = a' * z m
     rw [hgc.mul_comm_koszul (hz_mem m) ha',
       Int.negOnePow_even _ ((hq.add_odd odd_one).mul_right p), one_smul]
+
 /-- Strict graded-commutativity of the exterior Tate extension when `𝒜` is strictly
 graded-commutative and `q` is odd. -/
 theorem isStrictlyGradedCommutative_exteriorTate (hstrict : IsStrictlyGradedCommutative 𝒜)
     (hq : Odd q) :
     IsStrictlyGradedCommutative (gradedTensorGrading 𝒜 (exteriorScaledGrading R M q)) :=
   hstrict.gradedTensor (isStrictlyGradedCommutative_exteriorScaledGrading R M hq)
+
 /-- Nonpositive grading of the exterior Tate extension when `𝒜` is nonpositively graded and
 `q ≤ 0`. -/
 theorem isNonpositivelyGraded_exteriorTate (hnp : IsNonpositivelyGraded 𝒜) (hq : q ≤ 0) :
@@ -546,42 +582,50 @@ noncomputable def dpTateDerivation (q : ℤ) (z : V →ₗ[R] A) :
   TensorProduct.lift ((((TensorProduct.mk R A (DividedPowerAlgebra R V)).compr₂
     (GradedTensorProduct.of R 𝒜 (dividedPowerScaledGrading R V q)).toLinearMap).comp z).flip) ∘ₗ
     (DividedPowerAlgebra.kaehlerDP R V).toLinearMap
+
 variable (𝒜) in
 /-- Definitional unfolding of `dpTateDerivation`. -/
 theorem dpTateDerivation_def (q : ℤ) (z : V →ₗ[R] A) : dpTateDerivation 𝒜 q z =
     TensorProduct.lift ((((TensorProduct.mk R A (DividedPowerAlgebra R V)).compr₂
       (GradedTensorProduct.of R 𝒜 (dividedPowerScaledGrading R V q)).toLinearMap).comp z).flip) ∘ₗ
       (DividedPowerAlgebra.kaehlerDP R V).toLinearMap := by rfl
+
 /-- `dpTateDerivation` vanishes on `1`. -/
 @[simp, grind =] theorem dpTateDerivation_one (q : ℤ) (z : V →ₗ[R] A) :
     dpTateDerivation 𝒜 q z 1 = 0 := by
   rw [dpTateDerivation_def, LinearMap.comp_apply, Derivation.coeFn_coe,
     Derivation.map_one_eq_zero, map_zero]
+
 /-- `dpTateDerivation` vanishes on scalars `algebraMap R _ r`. -/
 @[simp, grind =] theorem dpTateDerivation_algebraMap (q : ℤ) (z : V →ₗ[R] A) (r : R) :
     dpTateDerivation 𝒜 q z (algebraMap R (DividedPowerAlgebra R V) r) = 0 := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, dpTateDerivation_one, smul_zero]
+
 /-- `dpTateDerivation` vanishes on `DividedPowerAlgebra.dp R 0 v = 1`. -/
 @[simp, grind =] theorem dpTateDerivation_dp_zero (q : ℤ) (z : V →ₗ[R] A) (v : V) :
     dpTateDerivation 𝒜 q z (DividedPowerAlgebra.dp R 0 v) = 0 := by
   rw [dpTateDerivation_def, LinearMap.comp_apply, Derivation.coeFn_coe,
     DividedPowerAlgebra.kaehlerDP_dp_zero, map_zero]
+
 /-- `dpTateDerivation` sends `dp R (k + 1) v` to `z v ᵍ⊗ₜ[R] dp R k v`. -/
 @[simp, grind =] theorem dpTateDerivation_dp_succ {q : ℤ} {z : V →ₗ[R] A} (k : ℕ) (v : V) :
     dpTateDerivation 𝒜 q z (DividedPowerAlgebra.dp R (k + 1) v) =
       z v ᵍ⊗ₜ[R] DividedPowerAlgebra.dp R k v := by
   rw [dpTateDerivation_def, LinearMap.comp_apply, Derivation.coeFn_coe,
     DividedPowerAlgebra.kaehlerDP_dp_succ, TensorProduct.lift.tmul]; rfl
+
 /-- `dpTateDerivation` sends `dp R 1 v` to `z v ᵍ⊗ₜ[R] 1`. -/
 @[simp high, grind =] theorem dpTateDerivation_dp_one {q : ℤ} {z : V →ₗ[R] A} (v : V) :
     dpTateDerivation 𝒜 q z (DividedPowerAlgebra.dp R 1 v) =
       z v ᵍ⊗ₜ[R] (1 : DividedPowerAlgebra R V) := by
   simpa only [Nat.zero_add, DividedPowerAlgebra.dp_zero] using dpTateDerivation_dp_succ (𝒜 := 𝒜) 0 v
+
 private lemma dividedPowerScaledGrading_eq_bot_of_odd {q s : ℤ} (hq : Even q) (hs : Odd s) :
     dividedPowerScaledGrading R V q s = ⊥ :=
   dividedPowerScaledGrading_eq_bot_of_not_dvd fun ⟨k, hk⟩ ↦ by
     obtain ⟨r, rfl⟩ := hq; obtain ⟨m, hm⟩ := hs
     have : 2 * m + 1 = 2 * (r * k) := hm.symm.trans (hk.trans (by ring)); omega
+
 private lemma one_tmul_mul_tmul_dpScaled {q : ℤ} (hq : Even q) (u : DividedPowerAlgebra R V)
     (a : A) (w : DividedPowerAlgebra R V) :
     ((1 : A) ᵍ⊗ₜ[R] u : 𝒜 ᵍ⊗[R] dividedPowerScaledGrading R V q) * (a ᵍ⊗ₜ[R] w) =
@@ -606,6 +650,7 @@ private lemma one_tmul_mul_tmul_dpScaled {q : ℤ} (hq : Even q) (u : DividedPow
           one_smul, one_mul]
     · rw [dividedPowerScaledGrading_eq_bot_of_odd hq hs, Submodule.mem_bot] at hu'
       rw [hu', gradedTensor_tmul_zero, zero_mul, zero_mul, gradedTensor_tmul_zero]
+
 /-- Unsigned graded Leibniz rule for `dpTateDerivation` when `q` is even. -/
 theorem dpTateDerivation_mul {q : ℤ} {z : V →ₗ[R] A} (hq : Even q)
     (u v : DividedPowerAlgebra R V) :
@@ -635,6 +680,7 @@ theorem dpTateDerivation_mul {q : ℤ} {z : V →ₗ[R] A} (hq : Even q)
     μ (DividedPowerAlgebra.kaehlerDP R V u) * ((1 : A) ᵍ⊗ₜ[R] v) +
       ((1 : A) ᵍ⊗ₜ[R] u) * μ (DividedPowerAlgebra.kaehlerDP R V v)
   rw [Derivation.leibniz, map_add, hsmul_left u, hsmul_right v, add_comm]
+
 private lemma dpTateDerivation_mem_span {q : ℤ} {z : V →ₗ[R] A} {n : ℕ}
     {w : DividedPowerAlgebra R V}
     (hw : w ∈ DividedPowerAlgebra.homogeneousSubmodule (R := R) (M := V) n) :
@@ -654,6 +700,7 @@ private lemma dpTateDerivation_mem_span {q : ℤ} {z : V →ₗ[R] A} {n : ℕ}
         TensorProduct.lift.tmul]
       exact tmul_mem_tateDerivSpan v ((show (k : ℤ) * q = ((k + 1 : ℕ) : ℤ) * q - q by
         push_cast; ring) ▸ homogeneousSubmodule_le_dividedPowerScaledGrading q k y.2)
+
 /-- `dpTateDerivation` maps `DividedPowerAlgebra.homogeneousSubmodule n` into total degree
 `n * q + 1` whenever `z` takes values in `𝒜 (q + 1)`. -/
 theorem dpTateDerivation_mem {q : ℤ} {z : V →ₗ[R] A} (hz_mem : ∀ v, z v ∈ 𝒜 (q + 1)) {n : ℕ}
@@ -678,17 +725,20 @@ variable {𝒜 : ℤ → Submodule R A} [GradedAlgebra 𝒜] {V : Type*} [AddCom
       dA a ᵍ⊗ₜ[R] w + ((InternalGrading.ofDecomposition 𝒜).koszulTwist 1 a ᵍ⊗ₜ[R] 1) *
         dpTateDerivation 𝒜 q z w :=
   twistedTateDifferential_tmul dA (dpTateDerivation 𝒜 q z) a w
+
 /-- Action of `dpTateDifferential` on a pure tensor with left factor in `𝒜 p`. -/
 theorem dpTateDifferential_tmul_of_mem (dA : A →ₗ[R] A) (q : ℤ) (z : V →ₗ[R] A)
     {p : ℤ} {a : A} (ha : a ∈ 𝒜 p) (w : DividedPowerAlgebra R V) :
     dpTateDifferential 𝒜 dA q z (a ᵍ⊗ₜ[R] w) = dA a ᵍ⊗ₜ[R] w +
       p.negOnePow • ((a ᵍ⊗ₜ[R] (1 : DividedPowerAlgebra R V)) * dpTateDerivation 𝒜 q z w) :=
   twistedTateDifferential_tmul_of_mem dA (dpTateDerivation 𝒜 q z) ha w
+
 /-- Action of `dpTateDifferential` on `a ᵍ⊗ₜ[R] 1`. -/
 @[simp, grind =] theorem dpTateDifferential_tmul_one (dA : A →ₗ[R] A) (q : ℤ) (z : V →ₗ[R] A)
     (a : A) : dpTateDifferential 𝒜 dA q z (a ᵍ⊗ₜ[R] (1 : DividedPowerAlgebra R V)) =
       dA a ᵍ⊗ₜ[R] (1 : DividedPowerAlgebra R V) :=
   twistedTateDifferential_tmul_one dA (dpTateDerivation_one q z) a
+
 /-- On `dp R (k + 1) v`, `dpTateDifferential` evaluates to `z v ᵍ⊗ₜ dp R k v`. -/
 @[simp, grind =] theorem dpTateDifferential_one_tmul_dp_succ {dA : A →ₗ[R] A}
     (hA : IsDGAlgebra 𝒜 dA) (q : ℤ) (z : V →ₗ[R] A) (k : ℕ) (v : V) :
@@ -697,6 +747,7 @@ theorem dpTateDifferential_tmul_of_mem (dA : A →ₗ[R] A) (q : ℤ) (z : V →
   change twistedTateDifferential 𝒜 (dividedPowerScaledGrading R V q) dA (dpTateDerivation 𝒜 q z)
     ((1 : A) ᵍ⊗ₜ[R] DividedPowerAlgebra.dp R (k + 1) v) = _
   rw [twistedTateDifferential_one_tmul hA, dpTateDerivation_dp_succ]
+
 /-- On `dp R 1 v`, `dpTateDifferential` evaluates to `z v ᵍ⊗ₜ 1`. -/
 @[simp high, grind =] theorem dpTateDifferential_one_tmul_dp_one {dA : A →ₗ[R] A}
     (hA : IsDGAlgebra 𝒜 dA) (q : ℤ) (z : V →ₗ[R] A) (v : V) :
@@ -704,6 +755,7 @@ theorem dpTateDifferential_tmul_of_mem (dA : A →ₗ[R] A) (q : ℤ) (z : V →
       z v ᵍ⊗ₜ[R] (1 : DividedPowerAlgebra R V) := by
   simpa only [Nat.zero_add, DividedPowerAlgebra.dp_zero] using
     dpTateDifferential_one_tmul_dp_succ hA q z 0 v
+
 /-- Differential graded `R`-algebra structure on `𝒜 ᵍ⊗[R] dividedPowerScaledGrading R V q` when `z`
 lands in square-zero graded-central degree-`(q + 1)` cocycles of `A`. -/
 theorem isDGAlgebra_dpTate {dA : A →ₗ[R] A} (hA : IsDGAlgebra 𝒜 dA) {q : ℤ} (hq : Even q)
@@ -749,11 +801,13 @@ noncomputable def dpTateIncludeLeft :
   toGradedAlgHom := gradedTensorIncludeLeft 𝒜 (dividedPowerScaledGrading R V q)
   map_d' a := by rw [gradedTensorIncludeLeft_apply, gradedTensorIncludeLeft_apply,
     dpTateDifferential_tmul_one]
+
 /-- Evaluation of `dpTateIncludeLeft` on `a : A`. -/
 @[simp, grind =] theorem dpTateIncludeLeft_apply (a : A) :
     dpTateIncludeLeft hA hq hz_mem hz_ker hz_sq hz_central a =
       a ᵍ⊗ₜ[R] (1 : DividedPowerAlgebra R V) :=
   gradedTensorIncludeLeft_apply 𝒜 (dividedPowerScaledGrading R V q) a
+
 /-- The canonical left-factor inclusion `dpTateIncludeLeft` is injective. -/
 theorem injective_dpTateIncludeLeft :
     Function.Injective (dpTateIncludeLeft hA hq hz_mem hz_ker hz_sq hz_central) := fun _ _ h ↦ by
@@ -771,12 +825,14 @@ theorem isDGAlgebra_dpTate_of_strict {dA : A →ₗ[R] A} (hA : IsDGAlgebra 𝒜
     (fun v ↦ hstrict.mul_self_eq_zero_of_odd hq.add_one (hz_mem v)) fun v p a ha ↦ ?_
   obtain ⟨k, rfl⟩ := hq
   rw [hstrict.mul_comm_of_mem (hz_mem v) ha, (Int.negOnePow_eq_iff _ p).mpr ⟨k * p, by ring⟩]
+
 /-- Strict graded-commutativity of the divided-power Tate extension when `𝒜` is strictly
 graded-commutative and `q` is even. -/
 theorem isStrictlyGradedCommutative_dpTate (hstrict : IsStrictlyGradedCommutative 𝒜)
     {q : ℤ} (hq : Even q) :
     IsStrictlyGradedCommutative (gradedTensorGrading 𝒜 (dividedPowerScaledGrading R V q)) :=
   hstrict.gradedTensor (isStrictlyGradedCommutative_dividedPowerScaledGrading R V hq)
+
 /-- Nonpositive grading of the divided-power Tate extension when `𝒜` is nonpositively graded and
 `q ≤ 0`. -/
 theorem isNonpositivelyGraded_dpTate (hnp : IsNonpositivelyGraded 𝒜) {q : ℤ} (hq : q ≤ 0) :
@@ -811,6 +867,7 @@ theorem exists_nontrivial_exteriorTate_int :
     isStrictlyGradedCommutative_exteriorTate (isStrictlyGradedCommutative_trivialGrading ℤ ℤ) hq,
     isNonpositivelyGraded_exteriorTate (isNonpositivelyGraded_trivialGrading ℤ ℤ) (by decide), ?_⟩
   rw [exteriorTateDifferential_one_tmul_ι (isDGAlgebra_trivialGrading ℤ)]; simpa [z] using hne
+
 /-- Nontrivial `ℤ`-witness for the divided-power Tate extension at `q = -2` killing `ι ℤ 1`. -/
 theorem exists_nontrivial_dpTate_int : ∃ (z : ℤ →ₗ[ℤ] _root_.ExteriorAlgebra ℤ ℤ),
     (∀ v, z v ∈ exteriorScaledGrading ℤ ℤ (-1) (-2 + 1)) ∧

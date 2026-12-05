@@ -115,8 +115,10 @@ theorem strongWeihrauchLe_prod_finParallel (P : Problem X Y) :
 (`P × P ≤_W P*`). -/
 theorem weihrauchLe_prod_finParallel (P : Problem X Y) : (P.prod P).WeihrauchLe P.finParallel :=
   (strongWeihrauchLe_prod_finParallel P).weihrauchLe
+
 private def mapFinPre (K : (ℕ → ℕ) → (ℕ → ℕ)) (w : ℕ → ℕ) : ℕ → ℕ :=
   prependNat (w 0) (pairSeq fun i ↦ if i < w 0 then K (unpairSeq (tailSeq w) i) else fun _ ↦ 0)
+
 private lemma continuousOn_dispatch_finTuple {D : Set (ℕ → ℕ)} {c : (ℕ → ℕ) → ℕ} (hc : Continuous c)
     {g : ℕ → (ℕ → ℕ) → (ℕ → ℕ)}
     (hg : ∀ n i, i < n → ContinuousOn (g i) {u : ℕ → ℕ | u ∈ D ∧ c u = n}) :
@@ -127,17 +129,20 @@ private lemma continuousOn_dispatch_finTuple {D : Set (ℕ → ℕ)} {c : (ℕ �
     (continuous_prependNat n).comp_continuousOn
       (continuous_pairSeq.comp_continuousOn (continuousOn_pi.mpr fun i ↦ by
         by_cases hi : i < n <;> simp [hi, hg, continuousOn_const]))
+
 private lemma continuousOn_mapFinPre {Q : Problem X Y} {K : (ℕ → ℕ) → (ℕ → ℕ)}
     (hK_c : ContinuousOn K Q.realizerDom) : ContinuousOn (mapFinPre K) Q.finParallel.realizerDom :=
   continuousOn_dispatch_finTuple (continuous_apply 0) fun _ i hi ↦ hK_c.comp
     (((continuous_apply i).comp continuous_unpairSeq).comp continuous_tailSeq).continuousOn
       fun _ ⟨hw, hlen⟩ ↦ mem_finParallel_realizerDom_iff.mp hw ⟨i, hlen ▸ hi⟩
+
 private lemma mapFinPre_mem_realizerDom {Q : Problem X Y} {P : Problem Z W}
     {K : (ℕ → ℕ) → (ℕ → ℕ)} (hK_d : ∀ u ∈ Q.realizerDom, K u ∈ P.realizerDom) :
     ∀ w ∈ Q.finParallel.realizerDom, mapFinPre K w ∈ P.finParallel.realizerDom := fun w hw ↦
   mem_finParallel_realizerDom_iff.mpr fun i ↦ by
     have hi : i.1 < w 0 := i.2
     simpa [mapFinPre, hi] using hK_d _ (mem_finParallel_realizerDom_iff.mp hw ⟨i.1, hi⟩)
+
 private lemma finTuple_step_unpack {P : Problem Z W} {K : (ℕ → ℕ) → (ℕ → ℕ)}
     {w v : ℕ → ℕ} {z : Σ n : ℕ, Fin n → Z} {q : Σ n : ℕ, Fin n → W}
     (hz : P.finParallel.ρX.IsName (mapFinPre K w) z) (hv : P.finParallel.ρY.IsName v q)
@@ -260,26 +265,32 @@ theorem strongWeihrauchLe_prod_self {P : Problem X Y} (hP : P.dom.Nonempty) :
 (`P ≤_W P × P`). -/
 theorem weihrauchLe_prod_self {P : Problem X Y} (hP : P.dom.Nonempty) : P.WeihrauchLe (P.prod P) :=
   (strongWeihrauchLe_prod_self hP).weihrauchLe
+
 private def foldFinPre (K₂ : (ℕ → ℕ) → (ℕ → ℕ)) (u₀ : ℕ → ℕ) : ℕ → (ℕ → ℕ) → (ℕ → ℕ)
   | 0, _ => u₀
   | n + 1, w => K₂ (interleaveSeq (foldFinPre K₂ u₀ n w) (unpairSeq (tailSeq w) n))
+
 private def unpackFinPost (K₂ H₂ : (ℕ → ℕ) → (ℕ → ℕ)) (u₀ : ℕ → ℕ) :
     ℕ → (ℕ → ℕ) → (ℕ → ℕ) → ℕ → (ℕ → ℕ)
   | 0, _, _, _ => fun _ ↦ 0
   | n + 1, w, v, k =>
     let z := H₂ (interleaveSeq (interleaveSeq (foldFinPre K₂ u₀ n w) (unpairSeq (tailSeq w) n)) v)
     if k = n then oddSubseq z else unpackFinPost K₂ H₂ u₀ n w (evenSubseq z) k
+
 private def finParallelDomN (P : Problem X Y) (n : ℕ) : Set (ℕ → ℕ) :=
   {w : ℕ → ℕ | ∀ i < n, unpairSeq (tailSeq w) i ∈ P.realizerDom}
+
 private def finParallelPostDomN (P : Problem X Y) (K₂ : (ℕ → ℕ) → (ℕ → ℕ)) (u₀ : ℕ → ℕ) (n : ℕ) :
     Set (ℕ → ℕ) :=
   {p : ℕ → ℕ | evenSubseq p ∈ finParallelDomN P n ∧
     ∃ z w, P.ρX.IsName (foldFinPre K₂ u₀ n (evenSubseq p)) z ∧
       P.ρY.IsName (oddSubseq p) w ∧ w ∈ P.toMultifunction z}
+
 private lemma finParallelDomN_succ_sub (P : Problem X Y) (n : ℕ) {w : ℕ → ℕ}
     (hw : w ∈ finParallelDomN P (n + 1)) :
     w ∈ finParallelDomN P n ∧ unpairSeq (tailSeq w) n ∈ P.realizerDom :=
   ⟨fun i hi ↦ hw i (Nat.lt_succ_of_lt hi), hw n (Nat.lt_succ_self n)⟩
+
 private lemma foldFinPre_mem_realizerDom {P : Problem X Y} {K₂ : (ℕ → ℕ) → (ℕ → ℕ)} {u₀ : ℕ → ℕ}
     (hu₀ : u₀ ∈ P.realizerDom) (hK₂_d : ∀ w ∈ (P.prod P).realizerDom, K₂ w ∈ P.realizerDom) :
     ∀ n {w : ℕ → ℕ}, w ∈ finParallelDomN P n → foldFinPre K₂ u₀ n w ∈ P.realizerDom
@@ -288,6 +299,7 @@ private lemma foldFinPre_mem_realizerDom {P : Problem X Y} {K₂ : (ℕ → ℕ)
     let ⟨hw_n, hw_last⟩ := finParallelDomN_succ_sub P n hw
     hK₂_d _ (mem_prod_realizerDom_iff.mpr
       (by simpa using And.intro (foldFinPre_mem_realizerDom hu₀ hK₂_d n hw_n) hw_last))
+
 private lemma continuousOn_foldFinPre {P : Problem X Y} {K₂ : (ℕ → ℕ) → (ℕ → ℕ)} {u₀ : ℕ → ℕ}
     (hu₀ : u₀ ∈ P.realizerDom) (hK₂_c : ContinuousOn K₂ (P.prod P).realizerDom)
     (hK₂_d : ∀ w ∈ (P.prod P).realizerDom, K₂ w ∈ P.realizerDom) :
@@ -302,6 +314,7 @@ private lemma continuousOn_foldFinPre {P : Problem X Y} {K₂ : (ℕ → ℕ) �
         let ⟨hw_n, hw_last⟩ := finParallelDomN_succ_sub P n hw
         mem_prod_realizerDom_iff.mpr
           (by simpa using And.intro (foldFinPre_mem_realizerDom hu₀ hK₂_d n hw_n) hw_last)
+
 private lemma binary_step_unpack {P : Problem X Y} {K₂ H₂ : (ℕ → ℕ) → (ℕ → ℕ)} {u₀ : ℕ → ℕ}
     (hu₀ : u₀ ∈ P.realizerDom) (hK₂_d : ∀ w ∈ (P.prod P).realizerDom, K₂ w ∈ P.realizerDom)
     (h_pt : ∀ u x z v w, (P.prod P).ρX.IsName u x → x ∈ (P.prod P).dom → P.ρX.IsName (K₂ u) z →
@@ -324,6 +337,7 @@ private lemma binary_step_unpack {P : Problem X Y} {K₂ H₂ : (ℕ → ℕ) �
   simp only [prod_toMultifunction, Multifunction.prod_apply, Set.mem_prod] at hy_m
   simp only [prod_ρY, Representation.isName_prod_iff] at hy_n
   exact ⟨hw_n, x_p, x_l, y_p, y_l, hx_p_n, hx_l_n, hy_m.1, hy_m.2, hy_n.1, hy_n.2⟩
+
 private lemma unpackFinPost_spec {P : Problem X Y} {K₂ H₂ : (ℕ → ℕ) → (ℕ → ℕ)} {u₀ : ℕ → ℕ}
     (hu₀ : u₀ ∈ P.realizerDom) (hK₂_d : ∀ w ∈ (P.prod P).realizerDom, K₂ w ∈ P.realizerDom)
     (h_pt : ∀ u x z v w, (P.prod P).ρX.IsName u x → x ∈ (P.prod P).dom → P.ρX.IsName (K₂ u) z →
@@ -341,6 +355,7 @@ private lemma unpackFinPost_spec {P : Problem X Y} {K₂ H₂ : (ℕ → ℕ) �
     · subst hik; exact ⟨y_l, hx_l_n.unique hx_i ▸ hy_l_m, hy_l_n⟩
     · exact unpackFinPost_spec hu₀ hK₂_d h_pt n hw_n hx_p_n hy_p_n hy_p_m i
         (Nat.lt_of_le_of_ne (Nat.le_of_lt_succ hi) hik) x_i hx_i
+
 private lemma continuousOn_unpackFinPost {P : Problem X Y} {K₂ H₂ : (ℕ → ℕ) → (ℕ → ℕ)}
     {u₀ : ℕ → ℕ} (hu₀ : u₀ ∈ P.realizerDom) (hK₂_c : ContinuousOn K₂ (P.prod P).realizerDom)
     (hK₂_d : ∀ w ∈ (P.prod P).realizerDom, K₂ w ∈ P.realizerDom)
@@ -385,6 +400,7 @@ private lemma continuousOn_unpackFinPost {P : Problem X Y} {K₂ H₂ : (ℕ →
         ⟨hw_n, x_p, _, y_p, _, hx_p_n, -, hy_p_m, -, hy_p_n, -⟩
       exact ⟨by simpa [nextP] using hw_n, x_p, y_p, by simpa [nextP] using hx_p_n,
         by simpa [nextP, zMap] using hy_p_n, hy_p_m⟩
+
 /-- If `P.dom` is nonempty and `P.prod P ≤_W P`, then `P.finParallel ≤_W P` (`P* ≤_W P`). -/
 theorem finParallel_weihrauchLe_of_prod_weihrauchLe {P : Problem X Y} (hP : P.dom.Nonempty)
     (hprod : (P.prod P).WeihrauchLe P) : P.finParallel.WeihrauchLe P := by
@@ -448,6 +464,7 @@ theorem isFinitelyParallelizable_idBaire : idBaire.IsFinitelyParallelizable := b
   simp only [prod_ρX, idBaire_ρX, Representation.isName_prod_iff,
     Representation.isName_idBaire_iff] at hu
   exact ⟨x, by simp [prod_toMultifunction, Multifunction.prod_apply], by simp [hu.1, hu.2]⟩
+
 private lemma tendsto_spikeSeq : Filter.Tendsto (fun k : ℕ ↦ Function.update (fun _ : ℕ ↦ 0) k 1)
     Filter.atTop (nhds (fun _ : ℕ ↦ 0)) := tendsto_pi_nhds.mpr fun j ↦
   tendsto_const_nhds.congr' ((Filter.eventually_gt_atTop j).mono fun _ hk ↦ by
@@ -581,18 +598,22 @@ theorem strongWeihrauchLe_infParallel {P : Problem X Y} (hP : P.dom.Nonempty) :
 parallelization `P.infParallel` (`P ≤_W P̂`). -/
 theorem weihrauchLe_infParallel {P : Problem X Y} (hP : P.dom.Nonempty) :
     P.WeihrauchLe P.infParallel := (strongWeihrauchLe_infParallel hP).weihrauchLe
+
 private def mapInfSeq (F : (ℕ → ℕ) → (ℕ → ℕ)) (w : ℕ → ℕ) : ℕ → ℕ :=
   pairSeq fun n ↦ F (unpairSeq w n)
+
 private lemma continuousOn_mapInfPre {Q : Problem X Y} {K : (ℕ → ℕ) → (ℕ → ℕ)}
     (hK_c : ContinuousOn K Q.realizerDom) : ContinuousOn (mapInfSeq K) Q.infParallel.realizerDom :=
   continuous_pairSeq.comp_continuousOn (continuousOn_pi.mpr fun n ↦ hK_c.comp
     (((continuous_apply n).comp continuous_unpairSeq).continuousOn)
       fun _ hv ↦ mem_infParallel_realizerDom_iff.mp hv n)
+
 private lemma mapInfPre_mem_realizerDom {Q : Problem X Y} {P : Problem Z W}
     {K : (ℕ → ℕ) → (ℕ → ℕ)} (hK_d : ∀ u ∈ Q.realizerDom, K u ∈ P.realizerDom) :
     ∀ w ∈ Q.infParallel.realizerDom, mapInfSeq K w ∈ P.infParallel.realizerDom := fun w hw ↦
   mem_infParallel_realizerDom_iff.mpr fun n ↦ by
     simpa [mapInfSeq] using hK_d (unpairSeq w n) (mem_infParallel_realizerDom_iff.mp hw n)
+
 private lemma infSeq_step_unpack {P : Problem Z W} {K : (ℕ → ℕ) → (ℕ → ℕ)}
     {w v : ℕ → ℕ} {z : ℕ → Z} {q : ℕ → W}
     (hz : P.infParallel.ρX.IsName (mapInfSeq K w) z) (hv : P.infParallel.ρY.IsName v q)

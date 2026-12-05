@@ -319,6 +319,7 @@ public theorem finprod_infPlacePow (F : Type*) [Field F] [NumberField F] {R : �
   rw [← Real.rpow_sum_of_pos hR, ← Finset.sum_div,
     show (∑ w : InfinitePlace F, (w.mult : ℝ)) = (Module.finrank ℚ F : ℝ) by
       exact_mod_cast InfinitePlace.sum_mult_eq (K := F), div_self hDpos.ne', Real.rpow_one]
+
 private lemma finset_prod_rpow {α : Type*} (s : Finset α) (f : α → ℝ) (hf : ∀ a ∈ s, 0 ≤ f a)
     (r : ℝ) : (∏ a ∈ s, f a) ^ r = ∏ a ∈ s, (f a) ^ r := by
   classical
@@ -329,6 +330,7 @@ private lemma finset_prod_rpow {α : Type*} (s : Finset α) (f : α → ℝ) (hf
       (hf a (Finset.mem_insert_self _ _))
       (Finset.prod_nonneg fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)),
       ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)]
+
 private lemma normAbs_inl_intCast_le_one {F : Type*} [Field F] [NumberField F]
     (p : HeightOneSpectrum (𝓞 F)) (m : ℤ) : normAbs (Sum.inl p) (m : F) ≤ 1 := by
   let abv : AbsoluteValue F ℝ := HeightOneSpectrum.adicAbv F p
@@ -344,6 +346,7 @@ private lemma normAbs_inl_intCast_le_one {F : Type*} [Field F] [NumberField F]
     · rw [h, Int.cast_natCast]; exact hnat m.natAbs
     · rw [h, Int.cast_neg, Int.cast_natCast, abv.map_neg]; exact hnat m.natAbs
   rw [normAbs_inl]; exact Real.rpow_le_one (apply_nonneg abv _) hint (by positivity)
+
 /-- Local place bound for evaluating a multivariate integer polynomial `R` at `y : σ → E`,
 bounded by `infPlacePow E L1 u * M` whenever `∑ s, |R.coeff s| ≤ L1` and each monomial has local
 value at most `M`. -/
@@ -570,6 +573,7 @@ private lemma intL1_blockLinearSubst_hasseDeriv_le {m N H₀ : ℕ} (hN : 2 ≤ 
         pow_le_pow_left₀ (by positivity) (by
           have h48 : (4 : ℝ) ^ N ≤ (8 : ℝ) ^ N := pow_le_pow_left₀ (by norm_num) (by norm_num) N
           nlinarith [show 0 ≤ 2 * ((N : ℝ) ^ 2 * (H₀ : ℝ) ^ 2) by positivity]) Dsum
+
 private lemma finprod_exp_eq_exp_finsum {α : Type*} {f : α → ℝ} (hf : HasFiniteSupport f) :
     HasFiniteMulSupport (fun a ↦ Real.exp (f a)) ∧
       ∏ᶠ a : α, Real.exp (f a) = Real.exp (∑ᶠ a : α, f a) := by
@@ -579,9 +583,11 @@ private lemma finprod_exp_eq_exp_finsum {α : Type*} {f : α → ℝ} (hf : HasF
   refine ⟨by rw [HasFiniteMulSupport, hsupp]; exact hf, ?_⟩
   rw [finprod_eq_prod_of_mulSupport_subset _ (fun a ha ↦ hf.mem_toFinset.mpr (hsupp ▸ ha)),
     finsum_eq_sum_of_support_subset _ (fun a ha ↦ hf.mem_toFinset.mpr ha), Real.exp_sum]
+
 private lemma det_submatrix_perm_isUnit {N : ℕ} (G : Matrix (Fin N) (Fin N) ℤ)
     (hG : IsUnit G.det) (π : Equiv.Perm (Fin N)) : IsUnit (G.submatrix π id).det := by
   rw [Matrix.det_permute]; exact ((Equiv.Perm.sign π).isUnit.map (Int.castRingHom ℤ)).mul hG
+
 private lemma inv_submatrix_perm {N : ℕ} (G : Matrix (Fin N) (Fin N) ℤ)
     (hG : IsUnit G.det) (π : Equiv.Perm (Fin N)) : (G.submatrix π id)⁻¹ = G⁻¹.submatrix id π := by
   have hmul : G⁻¹.submatrix id π * G.submatrix π id = 1 := by

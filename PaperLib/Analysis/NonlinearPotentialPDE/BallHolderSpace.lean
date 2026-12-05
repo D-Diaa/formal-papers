@@ -469,16 +469,21 @@ def secondFDerivCLM :
     (by unfold BallC2HolderSpace; exact Submodule.subtypeL _)
 
 @[simp] theorem toBCFCLM_apply (u : BallC2HolderSpace α n) : toBCFCLM u = u.toBCF := by rfl
+
 @[simp] theorem fderivBCFCLM_apply (u : BallC2HolderSpace α n) : fderivBCFCLM u = u.fderivBCF := by
   rfl
+
 @[simp] theorem secondFDerivCLM_apply (u : BallC2HolderSpace α n) :
     secondFDerivCLM u = u.secondFDeriv := by rfl
 
 @[simp] theorem zero_apply (x : closedBall (0 : E) 1) : (0 : BallC2HolderSpace α n) x = 0 := by rfl
+
 @[simp] theorem add_apply (u v : BallC2HolderSpace α n) (x : closedBall (0 : E) 1) :
     (u + v) x = u x + v x := by rfl
+
 @[simp] theorem sub_apply (u v : BallC2HolderSpace α n) (x : closedBall (0 : E) 1) :
     (u - v) x = u x - v x := by rfl
+
 @[simp] theorem smul_apply (c : ℝ) (u : BallC2HolderSpace α n) (x : closedBall (0 : E) 1) :
     (c • u) x = c * u x := by rfl
 
@@ -563,10 +568,13 @@ def toBallC2CLM : BallC2ZeroHolderSpace α n →L[ℝ] BallC2HolderSpace α n :=
     toBallC2CLM u = u.toBallC2 := by rfl
 
 @[simp] theorem toBallC2_zero : (0 : BallC2ZeroHolderSpace α n).toBallC2 = 0 := by rfl
+
 @[simp] theorem toBallC2_add (u v : BallC2ZeroHolderSpace α n) :
     (u + v).toBallC2 = u.toBallC2 + v.toBallC2 := by rfl
+
 @[simp] theorem toBallC2_sub (u v : BallC2ZeroHolderSpace α n) :
     (u - v).toBallC2 = u.toBallC2 - v.toBallC2 := by rfl
+
 @[simp] theorem toBallC2_smul (c : ℝ) (u : BallC2ZeroHolderSpace α n) :
     (c • u).toBallC2 = c • u.toBallC2 := by rfl
 
@@ -575,10 +583,13 @@ instance instCoeFun : CoeFun (BallC2ZeroHolderSpace α n) fun _ => closedBall (0
 
 theorem zero_apply (x : closedBall (0 : E) 1) : (0 : BallC2ZeroHolderSpace α n) x = 0 := by
   rfl
+
 theorem add_apply (u v : BallC2ZeroHolderSpace α n) (x : closedBall (0 : E) 1) :
     (u + v) x = u x + v x := by rfl
+
 theorem sub_apply (u v : BallC2ZeroHolderSpace α n) (x : closedBall (0 : E) 1) :
     (u - v) x = u x - v x := by rfl
+
 theorem smul_apply (c : ℝ) (u : BallC2ZeroHolderSpace α n) (x : closedBall (0 : E) 1) :
     (c • u) x = c * u x := by rfl
 

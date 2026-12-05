@@ -1118,23 +1118,31 @@ variable {X : Type*} [PseudoMetricSpace X] {p : ℝ → X → X → ℝ} {α₁ 
 
 /-- Positivity of the small-scale volume exponent $\alpha_1$. -/
 lemma alpha_one_pos (h : HasTwoScaleSubGaussianHKE p α₁ α₂ β₁ β₂) : 0 < α₁ := h.1
+
 /-- Positivity of the large-scale volume exponent $\alpha_2$. -/
 lemma alpha_two_pos (h : HasTwoScaleSubGaussianHKE p α₁ α₂ β₁ β₂) : 0 < α₂ := h.2.1
+
 /-- Small-scale walk dimension bound $2 \le \beta_1$. -/
 lemma two_le_beta_one (h : HasTwoScaleSubGaussianHKE p α₁ α₂ β₁ β₂) : 2 ≤ β₁ := h.2.2.1
+
 /-- Small-scale resistance-dimension constraint $\beta_1 \le 1 + \alpha_1$. -/
 lemma beta_one_le_one_add (h : HasTwoScaleSubGaussianHKE p α₁ α₂ β₁ β₂) : β₁ ≤ 1 + α₁ := h.2.2.2.1
+
 /-- Large-scale walk dimension bound $2 \le \beta_2$. -/
 lemma two_le_beta_two (h : HasTwoScaleSubGaussianHKE p α₁ α₂ β₁ β₂) : 2 ≤ β₂ := h.2.2.2.2.1
+
 /-- Large-scale resistance-dimension constraint $\beta_2 \le 1 + \alpha_2$. -/
 lemma beta_two_le_one_add (h : HasTwoScaleSubGaussianHKE p α₁ α₂ β₁ β₂) : β₂ ≤ 1 + α₂ :=
   h.2.2.2.2.2.1
+
 /-- Strict positivity of $\beta_1 - 1$ (since $\beta_1 \ge 2$). -/
 lemma one_lt_beta_one (h : HasTwoScaleSubGaussianHKE p α₁ α₂ β₁ β₂) : 1 < β₁ := by
   linarith [h.two_le_beta_one]
+
 /-- Strict positivity of $\beta_2 - 1$ (since $\beta_2 \ge 2$). -/
 lemma one_lt_beta_two (h : HasTwoScaleSubGaussianHKE p α₁ α₂ β₁ β₂) : 1 < β₂ := by
   linarith [h.two_le_beta_two]
+
 /-- Every $p(t, x, y)$ satisfying `HasTwoScaleSubGaussianHKE` is strictly positive for $t > 0$. -/
 theorem pos (h : HasTwoScaleSubGaussianHKE p α₁ α₂ β₁ β₂) {t : ℝ} (ht : 0 < t) (x y : X) :
     0 < p t x y := by
@@ -1191,12 +1199,16 @@ variable {μ : Measure X} {p : ℝ → X → X → ℝ} {β₁ β₂ κ₁ κ₂
 
 /-- Positivity of the small-scale walk dimension $\beta_1$. -/
 lemma beta_one_pos (h : SatisfiesWeakBE μ p β₁ β₂ κ₁ κ₂) : 0 < β₁ := h.1
+
 /-- Positivity of the large-scale walk dimension $\beta_2$. -/
 lemma beta_two_pos (h : SatisfiesWeakBE μ p β₁ β₂ κ₁ κ₂) : 0 < β₂ := h.2.1
+
 /-- Positivity of the small-scale caloric Hölder exponent $\kappa_1$. -/
 lemma kappa_one_pos (h : SatisfiesWeakBE μ p β₁ β₂ κ₁ κ₂) : 0 < κ₁ := h.2.2.1
+
 /-- Positivity of the large-scale caloric Hölder exponent $\kappa_2$. -/
 lemma kappa_two_pos (h : SatisfiesWeakBE μ p β₁ β₂ κ₁ κ₂) : 0 < κ₂ := h.2.2.2.1
+
 /-- Extraction of the uniform constant $C > 0$ from `SatisfiesWeakBE`. -/
 lemma exists_const (h : SatisfiesWeakBE μ p β₁ β₂ κ₁ κ₂) :
     ∃ C > 0, ∀ f : X → ℝ, Measurable f → ∀ M : ℝ, 0 ≤ M → (∀ᵐ z ∂μ, |f z| ≤ M) →

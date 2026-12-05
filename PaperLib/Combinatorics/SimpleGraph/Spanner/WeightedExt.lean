@@ -79,6 +79,7 @@ theorem IsPosEdgeWeight.smul {G : SimpleGraph V} {w : V → V → ℝ}
 /-- Lift `w : V → V → ℝ` to unordered pairs `e : Sym2 V` via `Quot.out`; equals `w u v` on `s(u, v)`
 whenever `w` is symmetric. -/
 noncomputable def sym2EdgeWeight (w : V → V → ℝ) (e : Sym2 V) : ℝ := w e.out.1 e.out.2
+
 lemma sym2EdgeWeight_def (w : V → V → ℝ) (e : Sym2 V) : sym2EdgeWeight w e = w e.out.1 e.out.2 :=
   rfl
 
@@ -104,6 +105,7 @@ theorem IsPosEdgeWeight.sym2EdgeWeight_nonneg {G : SimpleGraph V} {w : V → V �
   (hw.sym2EdgeWeight_pos he).le
 
 @[simp] lemma sym2EdgeWeight_const (c : ℝ) (e : Sym2 V) : sym2EdgeWeight (fun _ _ ↦ c) e = c := rfl
+
 @[simp] lemma sym2EdgeWeight_smul (c : ℝ) (w : V → V → ℝ) (e : Sym2 V) :
     sym2EdgeWeight (fun x y ↦ c * w x y) e = c * sym2EdgeWeight w e := rfl
 
@@ -123,6 +125,7 @@ theorem Walk.IsTrail.sum_toFinset_edges_sym2EdgeWeight [DecidableEq V] {G : Simp
 /-- Total edge weight `∑ e ∈ E(G), w(e)` of a simple graph `G` on a finite vertex type `V`. -/
 noncomputable def sumEdgeWeights (G : SimpleGraph V) [Fintype V] (w : V → V → ℝ) : ℝ := by
   classical exact ∑ e ∈ G.edgeFinset, sym2EdgeWeight w e
+
 lemma sumEdgeWeights_def (G : SimpleGraph V) [Fintype V] (w : V → V → ℝ) :
     G.sumEdgeWeights w = ∑ e ∈ (by classical exact G.edgeFinset), sym2EdgeWeight w e := rfl
 
@@ -176,11 +179,13 @@ noncomputable def spanningForestFinsets (G : SimpleGraph V) [Fintype V] :
   classical
   exact G.edgeFinset.powerset.filter
     fun (T : Finset (Sym2 V)) ↦ G.IsSpanningForest (T : Set (Sym2 V))
+
 lemma spanningForestFinsets_def (G : SimpleGraph V) [Fintype V] :
     G.spanningForestFinsets = (by
       classical
       exact G.edgeFinset.powerset.filter
         fun (T : Finset (Sym2 V)) ↦ G.IsSpanningForest (T : Set (Sym2 V))) := rfl
+
 @[simp, grind =] theorem mem_spanningForestFinsets_iff {G : SimpleGraph V} [Fintype V]
     {T : Finset (Sym2 V)} :
     T ∈ G.spanningForestFinsets ↔ G.IsSpanningForest (T : Set (Sym2 V)) := by
@@ -200,6 +205,7 @@ a finite vertex type `V`, defined via `Finset.inf'` over `G.spanningForestFinset
 noncomputable def mstWeight (G : SimpleGraph V) [Fintype V] (w : V → V → ℝ) : ℝ :=
   G.spanningForestFinsets.inf' G.spanningForestFinsets_nonempty
     (fun T ↦ ∑ e ∈ T, sym2EdgeWeight w e)
+
 lemma mstWeight_def (G : SimpleGraph V) [Fintype V] (w : V → V → ℝ) :
     G.mstWeight w = G.spanningForestFinsets.inf' G.spanningForestFinsets_nonempty
       (fun T ↦ ∑ e ∈ T, sym2EdgeWeight w e) := rfl
@@ -306,12 +312,14 @@ theorem mstWeight_le_of_le_of_reachable_eq {H G : SimpleGraph V} [Fintype V] (hH
 /-- Lightness `H.sumEdgeWeights w / G.mstWeight w` of `H` relative to `G` under `w`. -/
 noncomputable def spannerLightness (G : SimpleGraph V) [Fintype V]
     (w : V → V → ℝ) (H : SimpleGraph V) : ℝ := H.sumEdgeWeights w / G.mstWeight w
+
 lemma spannerLightness_def (G : SimpleGraph V) [Fintype V] (w : V → V → ℝ) (H : SimpleGraph V) :
     G.spannerLightness w H = H.sumEdgeWeights w / G.mstWeight w := rfl
 
 /-- Self-lightness `H.sumEdgeWeights w / H.mstWeight w` of a finite weighted graph `H`. -/
 noncomputable abbrev selfLightness (H : SimpleGraph V) [Fintype V] (w : V → V → ℝ) : ℝ :=
   H.spannerLightness w H
+
 lemma selfLightness_def (H : SimpleGraph V) [Fintype V] (w : V → V → ℝ) :
     H.selfLightness w = H.sumEdgeWeights w / H.mstWeight w := rfl
 
@@ -342,12 +350,14 @@ variable {V : Type*}
 @[simp, grind =] lemma Walk.weight_mapLe {H G : SimpleGraph V} (hHG : H ≤ G) (w : V → V → ℝ)
     {u v : V} (p : H.Walk u v) : (p.mapLe hHG).weight w = p.weight w := by
   induction p with | nil => simp | cons _ p ih => simp [ih]
+
 @[simp] lemma Walk.weight_const {G : SimpleGraph V} (c : ℝ) {u v : V} (p : G.Walk u v) :
     p.weight (fun _ _ ↦ c) = p.length * c := by
   induction p with
   | nil => simp
   | cons _ p ih =>
     simp only [Walk.weight_cons, ih, Walk.length_cons, Nat.cast_add, Nat.cast_one]; ring
+
 @[simp] lemma Walk.weight_smul {G : SimpleGraph V} (c : ℝ) (w : V → V → ℝ)
     {u v : V} (p : G.Walk u v) : p.weight (fun x y ↦ c * w x y) = c * p.weight w := by
   induction p with | nil => simp | cons _ p ih => simp only [Walk.weight_cons, ih]; ring
@@ -406,17 +416,22 @@ every `G`-reachable pair `(u, v)` remains `H`-reachable with
 def IsWeightedSpanner (G : SimpleGraph V) (w : V → V → ℝ) (t : ℝ) (H : SimpleGraph V) : Prop :=
   H ≤ G ∧ ∀ u v : V, G.Reachable u v →
     H.Reachable u v ∧ H.weightedDist w u v ≤ t * G.weightedDist w u v
+
 lemma isWeightedSpanner_def (G : SimpleGraph V) (w : V → V → ℝ) (t : ℝ) (H : SimpleGraph V) :
     G.IsWeightedSpanner w t H = (H ≤ G ∧ ∀ u v : V, G.Reachable u v →
       H.Reachable u v ∧ H.weightedDist w u v ≤ t * G.weightedDist w u v) := rfl
+
 @[simp, grind =] lemma isWeightedSpanner_iff {G H : SimpleGraph V} {w : V → V → ℝ} {t : ℝ} :
     G.IsWeightedSpanner w t H ↔ H ≤ G ∧ ∀ u v : V, G.Reachable u v →
       H.Reachable u v ∧ H.weightedDist w u v ≤ t * G.weightedDist w u v := Iff.rfl
+
 lemma IsWeightedSpanner.le {G H : SimpleGraph V} {w : V → V → ℝ} {t : ℝ}
     (h : G.IsWeightedSpanner w t H) : H ≤ G := h.1
+
 lemma IsWeightedSpanner.reachable {G H : SimpleGraph V} {w : V → V → ℝ} {t : ℝ}
     (h : G.IsWeightedSpanner w t H) {u v : V} (hr : G.Reachable u v) : H.Reachable u v :=
   (h.2 u v hr).1
+
 lemma IsWeightedSpanner.weightedDist_le {G H : SimpleGraph V} {w : V → V → ℝ} {t : ℝ}
     (h : G.IsWeightedSpanner w t H) {u v : V} (hr : G.Reachable u v) :
     H.weightedDist w u v ≤ t * G.weightedDist w u v := (h.2 u v hr).2
@@ -489,20 +504,25 @@ variable {V : Type*}
 def Walk.maxEdgeWeight {G : SimpleGraph V} (w : V → V → ℝ) : ∀ {u v : V}, G.Walk u v → ℝ
   | _, _, .nil => 0
   | u, _, .cons (v := v) _ p => max (w u v) (Walk.maxEdgeWeight w p)
+
 @[simp, grind =] lemma Walk.maxEdgeWeight_nil {G : SimpleGraph V} (w : V → V → ℝ) (u : V) :
     Walk.maxEdgeWeight w (Walk.nil : G.Walk u u) = 0 := rfl
+
 @[simp, grind =] lemma Walk.maxEdgeWeight_cons {G : SimpleGraph V} (w : V → V → ℝ) {u v z : V}
     (h : G.Adj u v) (p : G.Walk v z) :
     Walk.maxEdgeWeight w (Walk.cons h p) = max (w u v) (Walk.maxEdgeWeight w p) := rfl
+
 lemma Walk.maxEdgeWeight_nonneg {G : SimpleGraph V} (w : V → V → ℝ) {u v : V} (p : G.Walk u v) :
     0 ≤ Walk.maxEdgeWeight w p := by
   induction p with | nil => exact le_rfl | cons _ _ ih => exact le_max_of_le_right ih
+
 @[simp, grind =] lemma Walk.maxEdgeWeight_append {G : SimpleGraph V} (w : V → V → ℝ) {u v z : V}
     (p : G.Walk u v) (q : G.Walk v z) :
     Walk.maxEdgeWeight w (p.append q) = max (Walk.maxEdgeWeight w p) (Walk.maxEdgeWeight w q) := by
   induction p with
   | nil => simp [max_eq_right (Walk.maxEdgeWeight_nonneg w q)]
   | cons _ _ ih => simp [ih, max_assoc]
+
 @[simp] lemma Walk.maxEdgeWeight_reverse {G : SimpleGraph V} {w : V → V → ℝ}
     (hw : ∀ x y, w x y = w y x) {u v : V} (p : G.Walk u v) :
     Walk.maxEdgeWeight w p.reverse = Walk.maxEdgeWeight w p := by
@@ -512,6 +532,7 @@ lemma Walk.maxEdgeWeight_nonneg {G : SimpleGraph V} (w : V → V → ℝ) {u v :
     rw [Walk.reverse_cons, Walk.maxEdgeWeight_append, ih, Walk.maxEdgeWeight_cons,
       Walk.maxEdgeWeight_nil, hw, max_comm (Walk.maxEdgeWeight w p), max_assoc,
       max_eq_right (Walk.maxEdgeWeight_nonneg w p), Walk.maxEdgeWeight_cons]
+
 @[simp, grind =] lemma Walk.maxEdgeWeight_mapLe {H G : SimpleGraph V} (hHG : H ≤ G) (w : V → V → ℝ)
     {u v : V} (p : H.Walk u v) : Walk.maxEdgeWeight w (p.mapLe hHG) = Walk.maxEdgeWeight w p := by
   induction p with | nil => simp | cons _ _ ih => simp [ih]
@@ -551,15 +572,18 @@ theorem Walk.maxEdgeWeight_pos {G : SimpleGraph V} {w : V → V → ℝ}
   cases p with
   | nil => exact absurd Walk.Nil.nil hp
   | cons h _ => exact (hw.pos h).trans_le (le_max_left _ _)
+
 lemma Walk.maxEdgeWeight_const_of_not_nil {G : SimpleGraph V} {c : ℝ} (hc : 0 ≤ c)
     {u v : V} {p : G.Walk u v} (hp : ¬ p.Nil) : Walk.maxEdgeWeight (fun _ _ ↦ c) p = c := by
   induction p with
   | nil => exact absurd Walk.Nil.nil hp
   | cons _ q ih => cases q with | nil => simp [hc] | cons _ _ => simp [ih (by simp)]
+
 lemma Walk.maxEdgeWeight_smul {G : SimpleGraph V} {α : ℝ} (hα : 0 ≤ α)
     (w : V → V → ℝ) {u v : V} (p : G.Walk u v) :
     Walk.maxEdgeWeight (fun x y ↦ α * w x y) p = α * Walk.maxEdgeWeight w p := by
   induction p with | nil => simp | cons _ _ ih => simp [ih, mul_max_of_nonneg _ _ hα]
+
 lemma Walk.weight_le_length_mul_maxEdgeWeight {G : SimpleGraph V} (w : V → V → ℝ)
     {u v : V} (p : G.Walk u v) : Walk.weight w p ≤ (p.length : ℝ) * Walk.maxEdgeWeight w p := by
   induction p with
@@ -574,10 +598,13 @@ lemma Walk.weight_le_length_mul_maxEdgeWeight {G : SimpleGraph V} (w : V → V �
 /-- Normalized walk weight `Walk.weight w p / Walk.maxEdgeWeight w p` (`w^*(C)`). -/
 noncomputable def Walk.normalizedWeight {G : SimpleGraph V} (w : V → V → ℝ)
     {u v : V} (p : G.Walk u v) : ℝ := Walk.weight w p / Walk.maxEdgeWeight w p
+
 lemma Walk.normalizedWeight_def {G : SimpleGraph V} (w : V → V → ℝ) {u v : V} (p : G.Walk u v) :
     Walk.normalizedWeight w p = Walk.weight w p / Walk.maxEdgeWeight w p := rfl
+
 @[simp, grind =] lemma Walk.normalizedWeight_nil {G : SimpleGraph V} (w : V → V → ℝ) (u : V) :
     Walk.normalizedWeight w (Walk.nil : G.Walk u u) = 0 := by simp [Walk.normalizedWeight_def]
+
 @[simp, grind =] lemma Walk.normalizedWeight_mapLe {H G : SimpleGraph V} (hHG : H ≤ G)
     (w : V → V → ℝ) {u v : V} (p : H.Walk u v) :
     Walk.normalizedWeight w (p.mapLe hHG) = Walk.normalizedWeight w p := by
@@ -651,6 +678,7 @@ theorem Walk.normalizedWeight_smul {G : SimpleGraph V} {α : ℝ} (hα : 0 < α)
 `Walk.normalizedWeight w c` over all simple cycles `c` in `G` (`⊤` when `G` is acyclic). -/
 noncomputable def weightedGirth (G : SimpleGraph V) (w : V → V → ℝ) : EReal :=
   ⨅ (u : V) (c : G.Walk u u) (_ : c.IsCycle), (Walk.normalizedWeight w c : EReal)
+
 lemma weightedGirth_def (G : SimpleGraph V) (w : V → V → ℝ) :
     G.weightedGirth w =
       ⨅ (u : V) (c : G.Walk u u) (_ : c.IsCycle), (Walk.normalizedWeight w c : EReal) := rfl
@@ -766,9 +794,11 @@ noncomputable def greedySpannerChain (G : SimpleGraph V) [Fintype G.edgeSet]
         t * sym2EdgeWeight w (σ i).val <
           (fromEdgeSet (F : Set (Sym2 V))).weightedDist w (σ i).val.out.1 (σ i).val.out.2
     then insert (σ i).val F else F
+
 @[simp, grind =] theorem greedySpannerChain_zero (G : SimpleGraph V) [Fintype G.edgeSet]
     (w : V → V → ℝ) (t : ℝ) (σ : Fin m ≃ ↥G.edgeFinset) :
     G.greedySpannerChain w t σ 0 = ∅ := by classical exact Fin.induction_zero _ _
+
 private lemma greedySpannerChain_succ_of_cond [DecidableEq V] {G : SimpleGraph V}
     [Fintype G.edgeSet] {w : V → V → ℝ} {t : ℝ} {σ : Fin m ≃ ↥G.edgeFinset} {i : Fin m}
     (hc : greedyStepCond w t (σ i).val (G.greedySpannerChain w t σ i.castSucc)) :
@@ -778,6 +808,7 @@ private lemma greedySpannerChain_succ_of_cond [DecidableEq V] {G : SimpleGraph V
   split_ifs with h
   · ext x; simp
   · exact (h hc).elim
+
 private lemma greedySpannerChain_succ_of_not_cond {G : SimpleGraph V} [Fintype G.edgeSet]
     {w : V → V → ℝ} {t : ℝ} {σ : Fin m ≃ ↥G.edgeFinset} {i : Fin m}
     (hnc : ¬ greedyStepCond w t (σ i).val (G.greedySpannerChain w t σ i.castSucc)) :
@@ -817,6 +848,7 @@ theorem greedySpannerChain_subset_edgeFinset (G : SimpleGraph V) [Fintype G.edge
   obtain ⟨x, -, rfl⟩ :=
     G.greedySpannerChain_subset_image_chainPrefix w t σ k (Finset.mem_coe.mpr he)
   exact x.prop
+
 private lemma notMem_greedySpannerChain_castSucc (G : SimpleGraph V) [Fintype G.edgeSet]
     (w : V → V → ℝ) (t : ℝ) (σ : Fin m ≃ ↥G.edgeFinset) (i : Fin m) :
     (σ i).val ∉ G.greedySpannerChain w t σ i.castSucc := fun hmem ↦ by
@@ -857,6 +889,7 @@ theorem mem_greedySpannerChain_succ_iff (G : SimpleGraph V) [Fintype G.edgeSet]
 noncomputable def greedySpannerFinset (G : SimpleGraph V) [Fintype G.edgeSet]
     (w : V → V → ℝ) (t : ℝ) (σ : Fin m ≃ ↥G.edgeFinset) : Finset (Sym2 V) :=
   G.greedySpannerChain w t σ (Fin.last m)
+
 lemma greedySpannerFinset_def (G : SimpleGraph V) [Fintype G.edgeSet]
     (w : V → V → ℝ) (t : ℝ) (σ : Fin m ≃ ↥G.edgeFinset) :
     G.greedySpannerFinset w t σ = G.greedySpannerChain w t σ (Fin.last m) := rfl
@@ -895,6 +928,7 @@ theorem mem_greedySpannerFinset_iff_mem_succ (G : SimpleGraph V) [Fintype G.edge
 noncomputable def greedySpanner (G : SimpleGraph V) [Fintype G.edgeSet]
     (w : V → V → ℝ) (t : ℝ) (σ : Fin m ≃ ↥G.edgeFinset) : SimpleGraph V :=
   fromEdgeSet (G.greedySpannerFinset w t σ : Set (Sym2 V))
+
 lemma greedySpanner_def (G : SimpleGraph V) [Fintype G.edgeSet]
     (w : V → V → ℝ) (t : ℝ) (σ : Fin m ≃ ↥G.edgeFinset) :
     G.greedySpanner w t σ = fromEdgeSet (G.greedySpannerFinset w t σ : Set (Sym2 V)) := rfl
@@ -905,6 +939,7 @@ theorem greedySpanner_le (G : SimpleGraph V) [Fintype G.edgeSet]
   rw [greedySpanner_def, fromEdgeSet_le]; exact Set.sdiff_subset.trans (by
     simpa only [← coe_edgeFinset] using
       Finset.coe_subset.mpr (G.greedySpannerFinset_subset_edgeFinset w t σ))
+
 private lemma edgeSet_fromEdgeSet_eq_of_subset {G : SimpleGraph V} {s : Set (Sym2 V)}
     (hs : s ⊆ G.edgeSet) : (fromEdgeSet s).edgeSet = s := by
   rw [edgeSet_fromEdgeSet, sdiff_eq_left]
@@ -1026,6 +1061,7 @@ private lemma reachable_sup_congr {H₁ H₂ K : SimpleGraph V} (h : H₁.Reacha
       · exact ((hAB ▸ hA.reachable : B.Reachable _ _).mono le_sup_left).trans ih
       · exact ((le_sup_right : K ≤ B ⊔ K) hK).reachable.trans ih
   ext u v; exact ⟨fun ⟨p⟩ ↦ htr h p, fun ⟨p⟩ ↦ htr h.symm p⟩
+
 private lemma reachable_kruskalChain_eq_prefix (G : SimpleGraph V) [Fintype G.edgeSet]
     (σ : Fin m ≃ ↥G.edgeFinset) (k : Fin (m + 1)) :
     (fromEdgeSet (G.kruskalChain σ k : Set (Sym2 V))).Reachable =
@@ -1161,8 +1197,10 @@ section Witnesses
 /-- Non-uniform positive symmetric weight on `Fin 4` assigning weight `1` to edges of `pathGraph 4`
 (`0-1-2-3`) and weight `2` to all other pairs. -/
 def pathFourWeight (u v : Fin 4) : ℝ := if (pathGraph 4).Adj u v then 1 else 2
+
 lemma pathFourWeight_def :
     pathFourWeight = fun u v : Fin 4 ↦ if (pathGraph 4).Adj u v then 1 else 2 := rfl
+
 @[grind =] lemma pathFourWeight_apply (u v : Fin 4) :
     pathFourWeight u v = if (pathGraph 4).Adj u v then 1 else 2 := rfl
 
@@ -1171,8 +1209,10 @@ theorem isPosEdgeWeight_pathFourWeight :
     (⊤ : SimpleGraph (Fin 4)).IsPosEdgeWeight pathFourWeight :=
   ⟨fun u v _ ↦ by rw [pathFourWeight_apply]; split_ifs <;> norm_num,
     fun u v ↦ by simp only [pathFourWeight_apply, adj_comm]⟩
+
 private lemma one_le_pathFourWeight (u v : Fin 4) : 1 ≤ pathFourWeight u v := by
   rw [pathFourWeight_apply]; split_ifs <;> norm_num
+
 private lemma isSpanningTree_top_pathGraph4 :
     (⊤ : SimpleGraph (Fin 4)).IsSpanningTree ((pathGraph 4).edgeFinset : Set (Sym2 (Fin 4))) := by
   refine ⟨fun e he ↦ ?_, ?_⟩

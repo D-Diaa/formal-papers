@@ -53,6 +53,7 @@ def Commutes [Mul G] (Φ : CocycleAction G) : Prop :=
 
 theorem commutes_def [Mul G] (Φ : CocycleAction G) : Φ.Commutes =
     (∀ x : ℝ, Φ.map₀ (x + Φ.step₁) * Φ.map₁ x = Φ.map₁ (x + Φ.step₀) * Φ.map₀ x) := by rfl
+
 theorem commutes_iff [Mul G] (Φ : CocycleAction G) : Φ.Commutes ↔
     ∀ x : ℝ, Φ.map₀ (x + Φ.step₁) * Φ.map₁ x = Φ.map₁ (x + Φ.step₀) * Φ.map₀ x := Iff.rfl
 
@@ -62,11 +63,17 @@ def ofPeriodic [Monoid G] (α : ℝ) (A : ℝ → G) : CocycleAction G := ⟨1, 
 section
 variable [Monoid G] (α : ℝ) (A : ℝ → G)
 theorem ofPeriodic_def : ofPeriodic α A = ⟨1, fun _ ↦ 1, α, A⟩ := by rfl
+
 @[simp, grind =] theorem ofPeriodic_step₀ : (ofPeriodic α A).step₀ = 1 := by rfl
+
 theorem ofPeriodic_map₀ : (ofPeriodic α A).map₀ = fun _ ↦ 1 := by rfl
+
 @[simp, grind =] theorem ofPeriodic_map₀_apply (x : ℝ) : (ofPeriodic α A).map₀ x = 1 := by rfl
+
 @[simp, grind =] theorem ofPeriodic_step₁ : (ofPeriodic α A).step₁ = α := by rfl
+
 theorem ofPeriodic_map₁ : (ofPeriodic α A).map₁ = A := by rfl
+
 @[simp, grind =] theorem ofPeriodic_map₁_apply (x : ℝ) : (ofPeriodic α A).map₁ x = A x := by rfl
 
 /-- `ofPeriodic α A` commutes if and only if `A` is `1`-periodic. -/
@@ -80,13 +87,21 @@ def swap (Φ : CocycleAction G) : CocycleAction G := ⟨Φ.step₁, Φ.map₁, �
 section
 variable (Φ : CocycleAction G)
 theorem swap_def : Φ.swap = ⟨Φ.step₁, Φ.map₁, Φ.step₀, Φ.map₀⟩ := by rfl
+
 @[simp, grind =] theorem swap_step₀ : Φ.swap.step₀ = Φ.step₁ := by rfl
+
 theorem swap_map₀ : Φ.swap.map₀ = Φ.map₁ := by rfl
+
 @[simp, grind =] theorem swap_map₀_apply (x : ℝ) : Φ.swap.map₀ x = Φ.map₁ x := by rfl
+
 @[simp, grind =] theorem swap_step₁ : Φ.swap.step₁ = Φ.step₀ := by rfl
+
 theorem swap_map₁ : Φ.swap.map₁ = Φ.map₀ := by rfl
+
 @[simp, grind =] theorem swap_map₁_apply (x : ℝ) : Φ.swap.map₁ x = Φ.map₀ x := by rfl
+
 @[simp, grind =] theorem swap_swap : Φ.swap.swap = Φ := by ext <;> simp [swap_def]
+
 theorem swap_commutes_iff [Mul G] : Φ.swap.Commutes ↔ Φ.Commutes := by
   simp only [commutes_iff, swap_step₀, swap_step₁, swap_map₀_apply, swap_map₁_apply, eq_comm]
 end
@@ -102,12 +117,18 @@ section
 variable [Group G] (a : ℤ) (Φ : CocycleAction G)
 theorem cfStep_def : Φ.cfStep a = ⟨Φ.step₁, Φ.map₁, Φ.step₀ - (a : ℝ) * Φ.step₁,
     fun x ↦ cocycleIterate Φ.step₁ Φ.map₁ (-a) (x + Φ.step₀) * Φ.map₀ x⟩ := by rfl
+
 @[simp, grind =] theorem cfStep_step₀ : (Φ.cfStep a).step₀ = Φ.step₁ := by rfl
+
 theorem cfStep_map₀ : (Φ.cfStep a).map₀ = Φ.map₁ := by rfl
+
 @[simp, grind =] theorem cfStep_map₀_apply (x : ℝ) : (Φ.cfStep a).map₀ x = Φ.map₁ x := by rfl
+
 @[simp, grind =] theorem cfStep_step₁ : (Φ.cfStep a).step₁ = Φ.step₀ - (a : ℝ) * Φ.step₁ := by rfl
+
 theorem cfStep_map₁ : (Φ.cfStep a).map₁ =
     fun x ↦ cocycleIterate Φ.step₁ Φ.map₁ (-a) (x + Φ.step₀) * Φ.map₀ x := by rfl
+
 @[simp, grind =] theorem cfStep_map₁_apply (x : ℝ) :
     (Φ.cfStep a).map₁ x = cocycleIterate Φ.step₁ Φ.map₁ (-a) (x + Φ.step₀) * Φ.map₀ x := by rfl
 
@@ -145,12 +166,18 @@ section
 variable (c : ℝ) (Φ : CocycleAction G)
 theorem rescale_def : Φ.rescale c =
     ⟨Φ.step₀ / c, fun x ↦ Φ.map₀ (c * x), Φ.step₁ / c, fun x ↦ Φ.map₁ (c * x)⟩ := by rfl
+
 @[simp, grind =] theorem rescale_step₀ : (Φ.rescale c).step₀ = Φ.step₀ / c := by rfl
+
 theorem rescale_map₀ : (Φ.rescale c).map₀ = fun x ↦ Φ.map₀ (c * x) := by rfl
+
 @[simp, grind =] theorem rescale_map₀_apply (x : ℝ) :
     (Φ.rescale c).map₀ x = Φ.map₀ (c * x) := by rfl
+
 @[simp, grind =] theorem rescale_step₁ : (Φ.rescale c).step₁ = Φ.step₁ / c := by rfl
+
 theorem rescale_map₁ : (Φ.rescale c).map₁ = fun x ↦ Φ.map₁ (c * x) := by rfl
+
 @[simp, grind =] theorem rescale_map₁_apply (x : ℝ) :
     (Φ.rescale c).map₁ x = Φ.map₁ (c * x) := by rfl
 
@@ -169,12 +196,18 @@ section
 variable [Group G] (B : ℝ → G) (Φ : CocycleAction G)
 theorem conjugate_def : Φ.conjugate B = ⟨Φ.step₀, conjugateCocycle Φ.step₀ B Φ.map₀,
     Φ.step₁, conjugateCocycle Φ.step₁ B Φ.map₁⟩ := by rfl
+
 @[simp, grind =] theorem conjugate_step₀ : (Φ.conjugate B).step₀ = Φ.step₀ := by rfl
+
 theorem conjugate_map₀ : (Φ.conjugate B).map₀ = conjugateCocycle Φ.step₀ B Φ.map₀ := by rfl
+
 @[simp, grind =] theorem conjugate_map₀_apply (x : ℝ) :
     (Φ.conjugate B).map₀ x = conjugateCocycle Φ.step₀ B Φ.map₀ x := by rfl
+
 @[simp, grind =] theorem conjugate_step₁ : (Φ.conjugate B).step₁ = Φ.step₁ := by rfl
+
 theorem conjugate_map₁ : (Φ.conjugate B).map₁ = conjugateCocycle Φ.step₁ B Φ.map₁ := by rfl
+
 @[simp, grind =] theorem conjugate_map₁_apply (x : ℝ) :
     (Φ.conjugate B).map₁ x = conjugateCocycle Φ.step₁ B Φ.map₁ x := by rfl
 
@@ -214,24 +247,35 @@ section
 variable (Φ : CocycleAction TauCeti.SU2)
 theorem toSO3_def : Φ.toSO3 =
     ⟨Φ.step₀, TauCeti.SU2.toSO3 ∘ Φ.map₀, Φ.step₁, TauCeti.SU2.toSO3 ∘ Φ.map₁⟩ := by rfl
+
 @[simp, grind =] theorem toSO3_step₀ : Φ.toSO3.step₀ = Φ.step₀ := by rfl
+
 theorem toSO3_map₀ : Φ.toSO3.map₀ = TauCeti.SU2.toSO3 ∘ Φ.map₀ := by rfl
+
 @[simp, grind =] theorem toSO3_map₀_apply (x : ℝ) :
     Φ.toSO3.map₀ x = TauCeti.SU2.toSO3 (Φ.map₀ x) := by rfl
+
 @[simp, grind =] theorem toSO3_step₁ : Φ.toSO3.step₁ = Φ.step₁ := by rfl
+
 theorem toSO3_map₁ : Φ.toSO3.map₁ = TauCeti.SU2.toSO3 ∘ Φ.map₁ := by rfl
+
 @[simp, grind =] theorem toSO3_map₁_apply (x : ℝ) :
     Φ.toSO3.map₁ x = TauCeti.SU2.toSO3 (Φ.map₁ x) := by rfl
+
 theorem toSO3_ofPeriodic (α : ℝ) (A : ℝ → TauCeti.SU2) :
     (ofPeriodic α A).toSO3 = ofPeriodic α (TauCeti.SU2.toSO3 ∘ A) :=
   CocycleAction.ext rfl (funext fun _ ↦ by simp) rfl rfl
+
 theorem toSO3_cfStep (a : ℤ) : (Φ.cfStep a).toSO3 = Φ.toSO3.cfStep a := by
   refine CocycleAction.ext rfl rfl rfl (funext fun x ↦ ?_)
   simp [map_mul, cocycleIterate_mul_toSO3, toSO3_map₁]
+
 theorem toSO3_rescale (c : ℝ) : (Φ.rescale c).toSO3 = Φ.toSO3.rescale c := by rfl
+
 theorem toSO3_conjugate (B : ℝ → TauCeti.SU2) :
     (Φ.conjugate B).toSO3 = Φ.toSO3.conjugate (TauCeti.SU2.toSO3 ∘ B) :=
   CocycleAction.ext rfl (funext fun _ ↦ by simp) rfl (funext fun _ ↦ by simp)
+
 theorem toSO3_commutes {Φ : CocycleAction TauCeti.SU2} (h : Φ.Commutes) :
     Φ.toSO3.Commutes := fun x ↦ by
   simp only [toSO3_step₀, toSO3_step₁, toSO3_map₀_apply, toSO3_map₁_apply, ← map_mul, h x]
@@ -255,16 +299,22 @@ private theorem neg_one_mem_su2 :
 def su2NegOne : TauCeti.SU2 := ⟨(-1 : Matrix (Fin 2) (Fin 2) ℂ), neg_one_mem_su2⟩
 
 @[simp, grind =] theorem coe_su2NegOne : (su2NegOne : Matrix (Fin 2) (Fin 2) ℂ) = -1 := by rfl
+
 @[simp, grind =] theorem su2NegOne_mul_self : su2NegOne * su2NegOne = 1 := Subtype.ext (by simp)
+
 @[simp, grind =] theorem su2NegOne_inv : su2NegOne⁻¹ = su2NegOne :=
   inv_eq_of_mul_eq_one_left su2NegOne_mul_self
+
 theorem su2NegOne_comm (g : TauCeti.SU2) : g * su2NegOne = su2NegOne * g := Subtype.ext (by simp)
+
 theorem mul_su2NegOne (g : TauCeti.SU2) :
     ((g * su2NegOne : TauCeti.SU2) : Matrix (Fin 2) (Fin 2) ℂ) =
       -(g : Matrix (Fin 2) (Fin 2) ℂ) := by simp
+
 theorem su2NegOne_mul (g : TauCeti.SU2) :
     ((su2NegOne * g : TauCeti.SU2) : Matrix (Fin 2) (Fin 2) ℂ) =
       -(g : Matrix (Fin 2) (Fin 2) ℂ) := by simp
+
 @[simp, grind =] theorem toSO3_su2NegOne : TauCeti.SU2.toSO3 su2NegOne = 1 :=
   (TauCeti.SU2.toSO3_eq_one_iff su2NegOne).mpr (Or.inr coe_su2NegOne)
 
@@ -280,6 +330,7 @@ theorem hasCommutatorSign_def (Φ : CocycleAction TauCeti.SU2) (σ : TauCeti.SU2
     Φ.HasCommutatorSign σ = ((σ = 1 ∨ σ = su2NegOne) ∧
       ∀ x : ℝ, Φ.map₀ (x + Φ.step₁) * Φ.map₁ x =
         σ * Φ.map₁ (x + Φ.step₀) * Φ.map₀ x) := by rfl
+
 theorem hasCommutatorSign_iff (Φ : CocycleAction TauCeti.SU2) (σ : TauCeti.SU2) :
     Φ.HasCommutatorSign σ ↔ (σ = 1 ∨ σ = su2NegOne) ∧
       ∀ x : ℝ, Φ.map₀ (x + Φ.step₁) * Φ.map₁ x = σ * Φ.map₁ (x + Φ.step₀) * Φ.map₀ x := Iff.rfl
@@ -771,7 +822,9 @@ theorem cfScaleQ_def (α : ℝ) (n : ℕ) : cfScaleQ α n = match n with
     | 0 => 1
     | k + 1 => |(GenContFract.cfDenSeq (GenContFract.cfDigit α) k : ℝ) * α -
         (GenContFract.cfNumSeq (GenContFract.cfDigit α) k : ℝ)| := by cases n <;> rfl
+
 @[simp, grind =] theorem cfScaleQ_zero (α : ℝ) : cfScaleQ α 0 = 1 := by rfl
+
 @[simp, grind =] theorem cfScaleQ_succ (α : ℝ) (n : ℕ) : cfScaleQ α (n + 1) =
     |(GenContFract.cfDenSeq (GenContFract.cfDigit α) n : ℝ) * α -
       (GenContFract.cfNumSeq (GenContFract.cfDigit α) n : ℝ)| := by rfl
@@ -938,19 +991,25 @@ theorem renormalizedAction_def : renormalizedAction α A n =
         (GenContFract.cfDenSeq (GenContFract.cfDigit α) (n - 1) : ℤ)) (cfScaleQ α n * x),
       GenContFract.gaussMap^[n] α, fun x ↦ cocycleIterate α A ((-1 : ℤ) ^ n *
         (GenContFract.cfDenSeq (GenContFract.cfDigit α) n : ℤ)) (cfScaleQ α n * x)⟩ := by rfl
+
 @[simp, grind =] theorem renormalizedAction_step₀ : (renormalizedAction α A n).step₀ = 1 := by rfl
+
 theorem renormalizedAction_map₀ : (renormalizedAction α A n).map₀ = fun x ↦ cocycleIterate α A
     (if n = 0 then 0 else (-1 : ℤ) ^ (n - 1) *
       (GenContFract.cfDenSeq (GenContFract.cfDigit α) (n - 1) : ℤ)) (cfScaleQ α n * x) := by rfl
+
 @[simp, grind =] theorem renormalizedAction_map₀_apply (x : ℝ) :
     (renormalizedAction α A n).map₀ x = cocycleIterate α A (if n = 0 then 0 else
       (-1 : ℤ) ^ (n - 1) * (GenContFract.cfDenSeq (GenContFract.cfDigit α) (n - 1) : ℤ))
       (cfScaleQ α n * x) := by rfl
+
 @[simp, grind =] theorem renormalizedAction_step₁ :
     (renormalizedAction α A n).step₁ = GenContFract.gaussMap^[n] α := by rfl
+
 theorem renormalizedAction_map₁ : (renormalizedAction α A n).map₁ = fun x ↦ cocycleIterate α A
     ((-1 : ℤ) ^ n * (GenContFract.cfDenSeq (GenContFract.cfDigit α) n : ℤ))
     (cfScaleQ α n * x) := by rfl
+
 @[simp, grind =] theorem renormalizedAction_map₁_apply (x : ℝ) :
     (renormalizedAction α A n).map₁ x = cocycleIterate α A ((-1 : ℤ) ^ n *
       (GenContFract.cfDenSeq (GenContFract.cfDigit α) n : ℤ)) (cfScaleQ α n * x) := by rfl

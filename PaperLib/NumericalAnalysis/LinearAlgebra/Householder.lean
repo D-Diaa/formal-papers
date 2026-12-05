@@ -119,6 +119,7 @@ theorem IsUnitaryCols.card_le [CommSemiring 𝕜] [StarRing 𝕜] [StrongRankCon
 /-- Positive witness for `Matrix.IsUnitaryCols` on `Matrix (Fin 2) (Fin 2) ℝ`. -/
 theorem exists_isUnitaryCols_fin_two : ∃ Q : Matrix (Fin 2) (Fin 2) ℝ, Q.IsUnitaryCols :=
   ⟨1, isUnitaryCols_one⟩
+
 /-- Negative witness for `Matrix.IsUnitaryCols` on `Matrix (Fin 2) (Fin 2) ℝ`. -/
 theorem exists_not_isUnitaryCols_fin_two : ∃ Q : Matrix (Fin 2) (Fin 2) ℝ, ¬ Q.IsUnitaryCols :=
   ⟨0, not_isUnitaryCols_zero⟩
@@ -150,6 +151,7 @@ theorem isUpperTrapezoidal_iff_isUpperTriangular [Zero R] {A : Matrix (Fin n) (F
 /-- The zero matrix is upper trapezoidal. -/
 theorem isUpperTrapezoidal_zero [Zero R] :
     (0 : Matrix (Fin m) (Fin n) R).IsUpperTrapezoidal := fun _ _ _ ↦ rfl
+
 /-- The identity matrix is upper trapezoidal. -/
 theorem isUpperTrapezoidal_one [Zero R] [One R] :
     (1 : Matrix (Fin n) (Fin n) R).IsUpperTrapezoidal :=
@@ -159,6 +161,7 @@ theorem isUpperTrapezoidal_one [Zero R] [One R] :
 theorem exists_isUpperTrapezoidal_fin_two :
     ∃ A : Matrix (Fin 2) (Fin 2) ℝ, A.IsUpperTrapezoidal ∧ A ≠ 0 :=
   ⟨1, isUpperTrapezoidal_one, one_ne_zero⟩
+
 /-- Negative witness for `Matrix.IsUpperTrapezoidal` on `Matrix (Fin 2) (Fin 2) ℝ`. -/
 theorem exists_not_isUpperTrapezoidal_fin_two :
     ∃ A : Matrix (Fin 2) (Fin 2) ℝ, ¬ A.IsUpperTrapezoidal :=
@@ -174,6 +177,7 @@ theorem isTridiagonal_iff_natAbs [Zero R] {A : Matrix (Fin n) (Fin n) R} :
 theorem exists_isTridiagonal_fin_three :
     ∃ A : Matrix (Fin 3) (Fin 3) ℝ, A.IsTridiagonal ∧ A ≠ 0 :=
   ⟨1, isTridiagonal_one, one_ne_zero⟩
+
 /-- Negative witness for `Matrix.IsTridiagonal` on `Matrix (Fin 3) (Fin 3) ℝ`. -/
 theorem exists_not_isTridiagonal_fin_three :
     ∃ A : Matrix (Fin 3) (Fin 3) ℝ, ¬ A.IsTridiagonal :=
@@ -657,10 +661,13 @@ private def liftUnitary {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜) :
 
 @[simp] private lemma liftUnitary_zero_zero {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜) :
     liftUnitary U 0 0 = 1 := rfl
+
 @[simp] private lemma liftUnitary_zero_succ {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜) (j : Fin m) :
     liftUnitary U 0 j.succ = 0 := rfl
+
 @[simp] private lemma liftUnitary_succ_zero {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜) (i : Fin m) :
     liftUnitary U i.succ 0 = 0 := rfl
+
 @[simp] private lemma liftUnitary_succ_succ {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜) (i j : Fin m) :
     liftUnitary U i.succ j.succ = U i j := rfl
 

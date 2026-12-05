@@ -651,8 +651,11 @@ def twoUnitQ : ℚˣ := ⟨2, 1 / 2, by norm_num, by norm_num⟩
 def threeUnitQ : ℚˣ := ⟨3, 1 / 3, by norm_num, by norm_num⟩
 
 @[simp] private lemma val_twoUnitQ : (twoUnitQ : ℚ) = 2 := rfl
+
 @[simp] private lemma val_inv_twoUnitQ : ((twoUnitQ⁻¹ : ℚˣ) : ℚ) = 1 / 2 := rfl
+
 @[simp] private lemma val_threeUnitQ : (threeUnitQ : ℚ) = 3 := rfl
+
 @[simp] private lemma val_inv_threeUnitQ : ((threeUnitQ⁻¹ : ℚˣ) : ℚ) = 1 / 3 := rfl
 
 private lemma trace_baseChangeGL_satakeCosection_two {C : Type*} [CommRing C] (u : Cˣ) :

@@ -84,6 +84,7 @@ private lemma Iso.isTraceable_imp {G : SimpleGraph V} {H : SimpleGraph W} (e : G
 /-- Graph isomorphism invariance of `SimpleGraph.IsTraceable`. -/
 theorem Iso.isTraceable_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.IsTraceable ↔ H.IsTraceable := ⟨e.isTraceable_imp, e.symm.isTraceable_imp⟩
+
 /-- No simple graph on an empty vertex type is traceable. -/
 theorem not_isTraceable_of_isEmpty [IsEmpty V] {G : SimpleGraph V} : ¬ G.IsTraceable :=
   fun h ↦ not_isEmpty_iff.mpr h.nonempty ‹IsEmpty V›
@@ -92,10 +93,12 @@ theorem not_isTraceable_of_isEmpty [IsEmpty V] {G : SimpleGraph V} : ¬ G.IsTrac
 `p.support.length` over all simple paths `p` in `G` (equal to `0` when `V` is empty). -/
 @[nolint unusedArguments] noncomputable def pathNumber [Finite V] (G : SimpleGraph V) : ℕ :=
   sSup {m : ℕ | ∃ (u v : V) (p : G.Walk u v), p.IsPath ∧ p.support.length = m}
+
 /-- Definitional unfolding of `SimpleGraph.pathNumber`. -/
 @[nolint unusedArguments] lemma pathNumber_def [Finite V] (G : SimpleGraph V) :
     G.pathNumber = sSup {m : ℕ | ∃ (u v : V) (p : G.Walk u v), p.IsPath ∧ p.support.length = m} :=
   Eq.symm rfl
+
 private lemma pathSupportLengths_bddAbove [Finite V] (G : SimpleGraph V) :
     BddAbove {m : ℕ | ∃ (u v : V) (p : G.Walk u v), p.IsPath ∧ p.support.length = m} := by
   let _ : Fintype V := Fintype.ofFinite V

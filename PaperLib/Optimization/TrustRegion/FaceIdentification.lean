@@ -90,6 +90,7 @@ theorem mem_normalCone_iff_of_mem_intrinsicInterior {Ω F : Set H} (hsub : F ⊆
     (hx : x ∈ intrinsicInterior ℝ F) (hy : y ∈ intrinsicInterior ℝ F) :
     v ∈ normalCone Ω y ↔ v ∈ normalCone Ω x := by
   rw [normalCone_eq_of_mem_intrinsicInterior hsub hy hx]
+
 /-- Displacements from `xStar ∈ intrinsicInterior ℝ F` to any `y ∈ F` (`F ⊆ Ω`) belong to
 `normalConeOrthogonal Ω xStar`. -/
 theorem sub_mem_normalConeOrthogonal_of_mem_intrinsicInterior {Ω F : Set H} (hsub : F ⊆ Ω)
@@ -105,6 +106,7 @@ theorem sub_mem_normalConeOrthogonal_of_mem_intrinsicInterior {Ω F : Set H} (hs
       (hsub (intrinsicInterior_subset hxStar))
   have hneg : ⟪w, xStar - y⟫_ℝ = -⟪w, y - xStar⟫_ℝ := by rw [← inner_neg_right, neg_sub]
   linarith
+
 /-- Displacements within `R.activeFace xStar` from `xStar ∈ R.carrier` belong to
 `normalConeOrthogonal R.carrier xStar`. -/
 theorem sub_mem_normalConeOrthogonal_of_mem_activeFace (R : PolyhedralRep H) {xStar y : H}
@@ -112,6 +114,7 @@ theorem sub_mem_normalConeOrthogonal_of_mem_activeFace (R : PolyhedralRep H) {xS
     y - xStar ∈ normalConeOrthogonal R.carrier xStar :=
   sub_mem_normalConeOrthogonal_of_mem_intrinsicInterior (R.activeFace_subset_carrier xStar)
     (R.mem_intrinsicInterior_activeFace hxStar) hy
+
 /-- Every active constraint normal at `xStar ∈ R.carrier` belongs to
 `normalCone R.carrier xStar`. -/
 theorem mem_normalCone_of_mem_activeConstraints (R : PolyhedralRep H) {xStar : H}
@@ -121,12 +124,14 @@ theorem mem_normalCone_of_mem_activeConstraints (R : PolyhedralRep H) {xStar : H
   refine mem_normalCone_iff.mpr ⟨hxStar, fun y hy ↦ ?_⟩
   rw [inner_sub_right, hceq, sub_nonpos]
   exact (R.mem_carrier_iff.mp hy) c hcR
+
 /-- Every vector in `normalConeOrthogonal R.carrier xStar` is orthogonal to every active constraint
 normal at `xStar ∈ R.carrier`. -/
 theorem inner_eq_zero_of_mem_normalConeOrthogonal (R : PolyhedralRep H) {xStar v : H}
     (hxStar : xStar ∈ R.carrier) (hv : v ∈ normalConeOrthogonal R.carrier xStar)
     {c : H × ℝ} (hc : c ∈ R.activeConstraints xStar) : ⟪c.1, v⟫_ℝ = 0 :=
   mem_normalConeOrthogonal_iff.mp hv c.1 (mem_normalCone_of_mem_activeConstraints R hxStar hc)
+
 /-- A point belongs to `intrinsicInterior ℝ (R.activeFace xStar)` iff it is feasible and
 activates the exact same constraints as `xStar`. -/
 theorem mem_intrinsicInterior_activeFace_iff (R : PolyhedralRep H) {xStar y : H}
@@ -137,6 +142,7 @@ theorem mem_intrinsicInterior_activeFace_iff (R : PolyhedralRep H) {xStar y : H}
     R.activeConstraints_eq_of_mem_intrinsicInterior hxStar hy⟩, fun ⟨hy, hact⟩ ↦ ?_⟩
   rw [← R.activeFace_eq_of_activeConstraints_eq hact]
   exact R.mem_intrinsicInterior_activeFace hy
+
 /-- Exact characterization of `R.activeFace xStar`: `y ∈ R.activeFace xStar` iff
 `y - xStar ∈ normalConeOrthogonal R.carrier xStar` and all inactive constraints at `xStar` remain
 satisfied (`≤`) at `y`. -/
@@ -155,6 +161,7 @@ theorem mem_activeFace_iff_sub_mem_normalConeOrthogonal_and_inactive (R : Polyhe
   by_cases hca : c ∈ R.activeConstraints xStar
   · exact (hact c hca).le
   · exact hinact c hc hca
+
 /-- Exact characterization of `intrinsicInterior ℝ (R.activeFace xStar)`: `y` lies in the
 relative interior of `R.activeFace xStar` iff `y - xStar ∈ normalConeOrthogonal R.carrier xStar`
 and every constraint inactive at `xStar` is strictly satisfied (`<`) at `y`. -/
@@ -179,6 +186,7 @@ theorem mem_intrinsicInterior_activeFace_iff_sub_mem_normalConeOrthogonal (R : P
         (R.activeConstraints_subset_of_mem_activeFace hyF)⟩
     obtain ⟨hcR, hcy⟩ := R.mem_activeConstraints_iff.mp hc
     by_contra hna; exact (hinact c hcR hna).ne hcy
+
 /-- Around any `xStar ∈ R.carrier`, there is `δ > 0` on which every inactive constraint at `xStar`
 remains strictly satisfied. -/
 theorem exists_pos_inactive_strict_of_norm_sub_lt (R : PolyhedralRep H) {xStar : H}
@@ -195,6 +203,7 @@ theorem exists_pos_inactive_strict_of_norm_sub_lt (R : PolyhedralRep H) {xStar :
   obtain ⟨δ, hδ_pos, hδ_sub⟩ := Metric.isOpen_iff.mp hU_open xStar hxU
   exact ⟨δ, hδ_pos, fun y hy c hc hna ↦ Set.mem_iInter₂.mp
     (hδ_sub (by simpa [Metric.mem_ball, dist_eq_norm] using hy)) c (Finset.mem_sdiff.mpr ⟨hc, hna⟩)⟩
+
 /-- Around any `xStar ∈ R.carrier`, there is `δ > 0` on which active constraints can only shrink:
 `R.activeConstraints y ⊆ R.activeConstraints xStar`. -/
 theorem exists_pos_activeConstraints_subset_of_norm_sub_lt (R : PolyhedralRep H) {xStar : H}
@@ -204,6 +213,7 @@ theorem exists_pos_activeConstraints_subset_of_norm_sub_lt (R : PolyhedralRep H)
   refine ⟨δ, hδ, fun y hy c hc ↦ ?_⟩
   obtain ⟨hcR, hcy⟩ := R.mem_activeConstraints_iff.mp hc
   by_contra hna; exact (hinact y hy c hcR hna).ne hcy
+
 /-- Nearby points in `R.activeFace xStar` lie in its intrinsic interior and share the exact active
 constraint set of `xStar`. -/
 theorem exists_pos_mem_intrinsicInterior_activeFace_of_mem (R : PolyhedralRep H) {xStar : H}
@@ -216,6 +226,7 @@ theorem exists_pos_mem_intrinsicInterior_activeFace_of_mem (R : PolyhedralRep H)
   have hact := Finset.Subset.antisymm (hsub y hy) (R.activeConstraints_subset_of_mem_activeFace hyF)
   exact ⟨(mem_intrinsicInterior_activeFace_iff R hxStar).mpr
     ⟨R.activeFace_subset_carrier xStar hyF, hact⟩, hact⟩
+
 /-- Nearby points of `xStar +ᵥ normalConeOrthogonal R.carrier xStar` belong to
 `intrinsicInterior ℝ (R.activeFace xStar)` and activate the exact constraints of `xStar`. -/
 theorem exists_pos_mem_intrinsicInterior_activeFace_of_sub_mem (R : PolyhedralRep H) {xStar : H}
@@ -236,6 +247,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDim
 theorem normalConeOrthogonal_orthogonal (Ω : Set H) (x : H) :
     (normalConeOrthogonal Ω x)ᗮ = Submodule.span ℝ (normalCone Ω x) := by
   rw [normalConeOrthogonal_def, Submodule.orthogonal_orthogonal]
+
 /-- In finite dimensions, the linear span of `normalCone R.carrier xStar` coincides with the span
 of the active constraint normals at `xStar ∈ R.carrier`. -/
 theorem span_normalCone_eq_span_activeNormals (R : PolyhedralRep H) {xStar : H}
@@ -249,6 +261,7 @@ theorem span_normalCone_eq_span_activeNormals (R : PolyhedralRep H) {xStar : H}
   · rintro _ ⟨c, hc, rfl⟩
     exact Submodule.subset_span
       (mem_normalCone_of_mem_activeConstraints R hxStar (Finset.mem_coe.mp hc))
+
 /-- In finite dimensions, `normalConeOrthogonal R.carrier xStar` is the orthogonal complement of
 the span of the active constraint normals at `xStar`. -/
 theorem normalConeOrthogonal_eq_active_orth (R : PolyhedralRep H) {xStar : H}
@@ -256,6 +269,7 @@ theorem normalConeOrthogonal_eq_active_orth (R : PolyhedralRep H) {xStar : H}
     normalConeOrthogonal R.carrier xStar =
       (Submodule.span ℝ (Prod.fst '' (R.activeConstraints xStar : Set (H × ℝ))))ᗮ := by
   rw [normalConeOrthogonal_def, span_normalCone_eq_span_activeNormals R hxStar]
+
 /-- In finite dimensions, `v ∈ normalConeOrthogonal R.carrier xStar` iff `v` is orthogonal to
 every active constraint normal at `xStar ∈ R.carrier`. -/
 theorem mem_normalConeOrthogonal_iff_forall_active (R : PolyhedralRep H) {xStar v : H}
@@ -267,6 +281,7 @@ theorem mem_normalConeOrthogonal_iff_forall_active (R : PolyhedralRep H) {xStar 
   obtain ⟨μ, _, rfl⟩ := (R.mem_normalCone_iff_exists_nonneg_sum hxStar).mp hw
   rw [sum_inner]
   exact Finset.sum_eq_zero fun c hc ↦ by rw [real_inner_smul_left, h c hc, mul_zero]
+
 /-- If the affine orthogonal projection `xStar + V.starProjection (z - xStar)` onto `xStar +ᵥ V`
 (`V = normalConeOrthogonal R.carrier xStar`) lies in `R.activeFace xStar`, then it equals
 `metricProj (R.activeFace xStar) z`. -/
@@ -288,6 +303,7 @@ theorem metricProj_activeFace_eq_add_starProjection_of_mem (R : PolyhedralRep H)
       V.sub_mem (sub_mem_normalConeOrthogonal_of_mem_activeFace R hxStar hy) h2
   rw [show z - p = (z - xStar) - V.starProjection (z - xStar) by simp [p]; abel,
     Submodule.starProjection_inner_eq_zero (z - xStar) (y - p) hy_sub]
+
 /-- Near `xStar ∈ R.carrier` (measured in `‖V.starProjection (z - xStar)‖`),
 `metricProj (R.activeFace xStar) z` equals `xStar + V.starProjection (z - xStar)` and lies in
 `intrinsicInterior ℝ (R.activeFace xStar)`. -/
@@ -332,6 +348,7 @@ theorem exists_pos_ball_span_subset_intrinsicInterior_normalCone {Ω : Set H} {g
   refine mem_intrinsicInterior.mpr ⟨⟨-gStar + v, hmem_aff⟩, hball ?_, rfl⟩
   rw [Metric.mem_ball]; change dist (-gStar + v) y₀.1 < ρ
   simpa [hy₀_eq, dist_eq_norm, add_sub_cancel_left] using hnorm
+
 /-- At any non-degenerate critical point `xStar` for `(Ω, gStar)`, there is `ρ > 0` such that
 `-gStar + v ∈ normalCone Ω xStar` for all `v ∈ Submodule.span ℝ (normalCone Ω xStar)` with
 `‖v‖ < ρ`. -/
@@ -364,6 +381,7 @@ theorem exists_pos_starProjection_orthogonal_mem_normalCone {Ω : Set H} {gStar 
       rw [← normalConeOrthogonal_orthogonal Ω xStar]
       exact Vᗮ.starProjection_apply_mem _)
     ((Submodule.norm_starProjection_apply_le Vᗮ (gStar - g)).trans_lt (by rwa [norm_sub_rev]))
+
 /-- On convex `Ω`, if `V := normalConeOrthogonal Ω x` satisfies
 `Vᗮ.starProjection (-g) ∈ normalCone Ω x`, then `projectedGradient Ω g x = -V.starProjection g`. -/
 theorem projectedGradient_eq_neg_starProjection_of_mem_normalCone {Ω : Set H}
@@ -379,6 +397,7 @@ theorem projectedGradient_eq_neg_starProjection_of_mem_normalCone {Ω : Set H}
       (V.mem_orthogonal _).mp (Vᗮ.starProjection_apply_mem (-g)) _ (V.starProjection_apply_mem _),
       (Submodule.starProjection_add_starProjection_orthogonal (-g)).symm⟩
   rw [projectedGradient_def, ← hmoreau.1]; exact map_neg V.starProjection g
+
 /-- At any `x ∈ intrinsicInterior ℝ (R.activeFace xStar)`, if
 `(normalConeOrthogonal R.carrier xStar)ᗮ.starProjection (-g) ∈ normalCone R.carrier xStar`, then
 `projectedGradient R.carrier g x = -(normalConeOrthogonal R.carrier xStar).starProjection g`. -/
@@ -396,6 +415,7 @@ theorem projectedGradient_eq_neg_starProjection_of_mem_intrinsicInterior (R : Po
   exact projectedGradient_eq_neg_starProjection_of_mem_normalCone R.convex_carrier
     (R.activeFace_subset_carrier xStar (intrinsicInterior_subset hx)) g
     (by simpa only [hV, hN] using hmem)
+
 /-- At a non-degenerate critical point `xStar` of `R : PolyhedralRep H`, there is `ρ > 0` such that
 for all `x ∈ intrinsicInterior ℝ (R.activeFace xStar)` and `g` with `‖g - gStar‖ < ρ`,
 `projectedGradient R.carrier g x = -(normalConeOrthogonal R.carrier xStar).starProjection g`. -/
@@ -502,6 +522,7 @@ theorem exists_eps_mem_intrinsicInterior_activeFace_of_norm_projectedGradient_lt
     _ = ‖g - gStar‖ + ‖projectedGradient R.carrier g x‖ := by rw [norm_sub_rev]
     _ < ε₀ / 2 + ε₀ / 2 := add_lt_add hg hpg
     _ = ε₀ := add_halves ε₀
+
 /-- Filter/sequence corollary of Burke–Moré active-face identification: if `x → xStar` in
 `R.carrier`, `g → gStar`, and `projectedGradient R.carrier (g i) (x i) → 0`, then eventually
 `x i ∈ intrinsicInterior ℝ (R.activeFace xStar)`. -/
@@ -519,6 +540,7 @@ theorem eventually_mem_intrinsicInterior_activeFace_of_tendsto_projectedGradient
   filter_upwards [hx_mem, eventually_norm_sub_lt_of_tendsto hx hε,
     eventually_norm_sub_lt_of_tendsto hg hε, hpg_lt] with i hi_mem hi_x hi_g hi_pg
   exact hid (x i) hi_mem (g i) hi_x hi_g hi_pg
+
 /-- Active-constraint identification along a converging filter with vanishing projected gradient. -/
 theorem eventually_activeConstraints_eq_of_tendsto_projectedGradient
     {ι : Type*} {l : Filter ι} (R : PolyhedralRep H) {gStar xStar : H}
@@ -565,6 +587,7 @@ theorem metricProj_sub_smul_eq_self_of_neg_mem_normalCone {Ω : Set H}
   refine (eq_metricProj_iff ⟨xStar, hx⟩ hclosed hconv).mpr ⟨hx, fun y hy ↦ ?_⟩
   rw [show (xStar - t • gStar) - xStar = t • (-gStar) by rw [sub_sub_cancel_left, smul_neg]]
   exact (mem_normalCone_iff.mp (smul_mem_normalCone ht hneg)).2 y hy
+
 /-- **Off-face projected-ray active-face identification**: at a non-degenerate critical point
 `(gStar, xStar)` of `R : PolyhedralRep H`, for step lengths in `[αMin, αMax]` (`0 < αMin ≤ αMax`),
 there exists `ε > 0` such that for all `x, g : H` and `t ∈ Set.Icc αMin αMax` with
@@ -628,6 +651,7 @@ theorem exists_eps_metricProj_mem_intrinsicInterior_of_mem_Icc (R : PolyhedralRe
     linarith
   have hp_int := hsep p hpC v hv_mem hp_lt hv_lt
   exact ⟨hp_int, R.activeConstraints_eq_of_mem_intrinsicInterior hnd.1 hp_int⟩
+
 /-- Filter/sequence corollary of off-face projected-ray identification for `t ∈ Set.Icc αMin αMax`
 (`0 < αMin ≤ αMax`). -/
 theorem eventually_metricProj_mem_intrinsicInterior_of_Icc {ι : Type*} {l : Filter ι}
@@ -713,6 +737,7 @@ theorem exists_eps_metricProj_mem_intrinsicInterior_of_mem_activeFace (R : Polyh
       (R.convex_activeFace xStar)).mpr
       ⟨hpF, fun y hy ↦ (mem_normalCone_iff.mp hres_N).2 y (R.activeFace_subset_carrier xStar hy)⟩
   exact ⟨hproj_car ▸ hp_int, hproj_car.trans hproj_face.symm, hproj_car⟩
+
 /-- Filter/sequence corollary of on-face projected-ray retention for `t ∈ Set.Icc 0 αMax`. -/
 theorem eventually_metricProj_mem_intrinsicInterior_of_mem_activeFace {ι : Type*} {l : Filter ι}
     (R : PolyhedralRep H) {gStar xStar : H}
@@ -743,6 +768,7 @@ namespace Optimization
 private lemma inner_fin2 (u v : EuclideanSpace ℝ (Fin 2)) :
     ⟪u, v⟫_ℝ = u 0 * v 0 + u 1 * v 1 := by
   simp only [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, conj_trivial]; ring
+
 private lemma normalCone_Icc_zero_one_at_zero :
     normalCone (Set.Icc (0 : ℝ) 1) 0 = Set.Iic (0 : ℝ) := by
   ext v
@@ -750,6 +776,7 @@ private lemma normalCone_Icc_zero_one_at_zero :
     Set.mem_Iic, sub_zero, RCLike.inner_apply, conj_trivial]
   exact ⟨fun h ↦ by simpa using h 1 ⟨zero_le_one, le_rfl⟩,
     fun hv y hy ↦ mul_nonpos_of_nonneg_of_nonpos hy.1 hv⟩
+
 private lemma intrinsicInterior_Iic_zero :
     intrinsicInterior ℝ (Set.Iic (0 : ℝ)) = Set.Iio (0 : ℝ) := by
   have haff : affineSpan ℝ (Set.Iic (0 : ℝ)) = ⊤ := by
@@ -765,6 +792,7 @@ private lemma intrinsicInterior_Iic_zero :
   rw [mem_interior_iff_mem_nhds]; obtain ⟨s, hs, hsub⟩ := hy
   exact mem_of_superset hs fun z hz ↦ hsub (show (⟨z, haff.symm ▸ AffineSubspace.mem_top ℝ ℝ z⟩ :
     affineSpan ℝ (Set.Iic (0 : ℝ))) ∈ Subtype.val ⁻¹' s from hz)
+
 private lemma exists_pos_mem_Icc_lt {ε : ℝ} (hε : 0 < ε) :
     ∃ x ∈ Set.Icc (0 : ℝ) 1, 0 < x ∧ ‖x - 0‖ < ε := by
   refine ⟨min (ε / 2) (1 / 2), ⟨(lt_min (half_pos hε) (by norm_num)).le,
@@ -840,6 +868,7 @@ theorem unitBox_edge_faceIdentification_witness :
     exists_eps_metricProj_mem_intrinsicInterior_of_mem_activeFace R hnd zero_le_one,
     exists_eps_metricProj_mem_intrinsicInterior_of_mem_Icc R hnd (by norm_num) (by norm_num),
     ⟨hx₀C, hx₀_not_face, hproj, R.mem_intrinsicInterior_activeFace hnd.1⟩⟩
+
 /-- **Negative witness (sharpness of non-degeneracy)**: on `R = intervalPolyhedralRep 0 1` at
 `xStar = 0`, `gStar = 0`, `0` is a degenerate critical point and `x n = 1 / (n + 2 : ℝ)` lies in
 `[0, 1]`, converges to `0`, and satisfies `projectedGradient R.carrier (x n) (x n) → 0`, yet
@@ -880,6 +909,7 @@ theorem degenerate_unitInterval_fails_faceIdentification_witness :
     have hyF : y ∈ R.activeFace 0 := intrinsicInterior_subset (hid y (hcar ▸ hy_mem) 0 hy_lt
       (by simpa using hε) (by rw [projectedGradient_zero, norm_zero]; exact hε))
     rw [hface0, Set.mem_singleton_iff] at hyF; exact hy_pos.ne' hyF
+
 /-- **Negative witness (necessity of `0 < αMin` off-face)**: on `R = intervalPolyhedralRep 0 1` at
 `xStar = 0` with `gStar = 1`, non-degeneracy holds, yet at `t = 0` every `ε`-neighborhood of `0`
 contains feasible points `x ∈ R.carrier` with

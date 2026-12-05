@@ -211,38 +211,58 @@ instance instContinuousMapClass : ContinuousMapClass SchwartzPosRealProd (ℝ≥
         (posRealLogEquiv.continuous.comp continuous_snd))
 
 noncomputable instance instZero : Zero SchwartzPosRealProd := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd : Add SchwartzPosRealProd :=
   ⟨fun f g ↦ ⟨f.toSchwartz + g.toSchwartz⟩⟩
+
 noncomputable instance instNeg : Neg SchwartzPosRealProd := ⟨fun f ↦ ⟨-f.toSchwartz⟩⟩
+
 noncomputable instance instSub : Sub SchwartzPosRealProd :=
   ⟨fun f g ↦ ⟨f.toSchwartz - g.toSchwartz⟩⟩
+
 noncomputable instance instNSMul : SMul ℕ SchwartzPosRealProd := ⟨fun n f ↦ ⟨n • f.toSchwartz⟩⟩
+
 noncomputable instance instZSMul : SMul ℤ SchwartzPosRealProd := ⟨fun n f ↦ ⟨n • f.toSchwartz⟩⟩
+
 noncomputable instance instSMulReal : SMul ℝ SchwartzPosRealProd := ⟨fun c f ↦ ⟨c • f.toSchwartz⟩⟩
+
 noncomputable instance instSMulComplex : SMul ℂ SchwartzPosRealProd :=
   ⟨fun c f ↦ ⟨c • f.toSchwartz⟩⟩
+
 instance : IsZeroApply SchwartzPosRealProd where
+
 instance : IsAddApply SchwartzPosRealProd where
+
 instance : IsNegApply SchwartzPosRealProd where
+
 instance : IsSubApply SchwartzPosRealProd where
+
 instance : IsSMulApply ℕ SchwartzPosRealProd where
+
 instance : IsSMulApply ℤ SchwartzPosRealProd where
+
 instance : IsSMulApply ℝ SchwartzPosRealProd where
+
 instance : IsSMulApply ℂ SchwartzPosRealProd where
 
 /-- `toSchwartz` preserves `0`. -/
 @[simp] theorem zero_toSchwartz : (0 : SchwartzPosRealProd).toSchwartz = 0 := rfl
+
 /-- `toSchwartz` preserves addition. -/
 @[simp] theorem add_toSchwartz (f g : SchwartzPosRealProd) :
     (f + g).toSchwartz = f.toSchwartz + g.toSchwartz := rfl
+
 /-- `toSchwartz` preserves negation. -/
 @[simp] theorem neg_toSchwartz (f : SchwartzPosRealProd) : (-f).toSchwartz = -f.toSchwartz := rfl
+
 /-- `toSchwartz` preserves subtraction. -/
 @[simp] theorem sub_toSchwartz (f g : SchwartzPosRealProd) :
     (f - g).toSchwartz = f.toSchwartz - g.toSchwartz := rfl
+
 /-- `toSchwartz` preserves real scalar multiplication. -/
 @[simp] theorem smul_real_toSchwartz (c : ℝ) (f : SchwartzPosRealProd) :
     (c • f).toSchwartz = c • f.toSchwartz := rfl
+
 /-- `toSchwartz` preserves complex scalar multiplication. -/
 @[simp] theorem smul_complex_toSchwartz (c : ℂ) (f : SchwartzPosRealProd) :
     (c • f).toSchwartz = c • f.toSchwartz := rfl
@@ -250,14 +270,18 @@ instance : IsSMulApply ℂ SchwartzPosRealProd where
 /-- Additive commutative group structure on `SchwartzPosRealProd`. -/
 noncomputable instance instAddCommGroup : AddCommGroup SchwartzPosRealProd :=
   fast_instance% FunLike.addCommGroup
+
 /-- Real vector space structure on `SchwartzPosRealProd`. -/
 noncomputable instance instModuleReal : Module ℝ SchwartzPosRealProd :=
   fast_instance% FunLike.module
+
 /-- Complex vector space structure on `SchwartzPosRealProd`. -/
 noncomputable instance instModuleComplex : Module ℂ SchwartzPosRealProd :=
   fast_instance% FunLike.module
+
 /-- Scalar tower compatibility between `ℝ` and `ℂ` on `SchwartzPosRealProd`. -/
 instance instIsScalarTower : IsScalarTower ℝ ℂ SchwartzPosRealProd := FunLike.isScalarTower
+
 /-- Uniform structure on `SchwartzPosRealProd` induced by `toSchwartz`. -/
 noncomputable instance instUniformSpace : UniformSpace SchwartzPosRealProd :=
   UniformSpace.comap SchwartzPosRealProd.toSchwartz inferInstance
@@ -298,12 +322,15 @@ noncomputable def seminormFamily : SeminormFamily ℝ SchwartzPosRealProd (ℕ �
 instance instIsUniformAddGroup : IsUniformAddGroup SchwartzPosRealProd :=
   ⟨toUniformEquiv.symm.uniformContinuous.comp (uniformContinuous_sub.comp
     (toUniformEquiv.uniformContinuous.prodMap toUniformEquiv.uniformContinuous))⟩
+
 /-- `SchwartzPosRealProd` is a topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup SchwartzPosRealProd := inferInstance
+
 /-- Scalar multiplication by `ℝ` is jointly continuous on `SchwartzPosRealProd`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ SchwartzPosRealProd :=
   ⟨toUniformEquiv.symm.continuous.comp
     (continuous_fst.smul (toUniformEquiv.continuous.comp continuous_snd))⟩
+
 /-- Scalar multiplication by `ℂ` is jointly continuous on `SchwartzPosRealProd`. -/
 instance instContinuousSMulComplex : ContinuousSMul ℂ SchwartzPosRealProd :=
   ⟨toUniformEquiv.symm.continuous.comp
@@ -323,9 +350,11 @@ theorem withSeminorms : WithSeminorms seminormFamily := by
 /-- `SchwartzPosRealProd` is a real locally convex topological vector space. -/
 instance instLocallyConvexSpace : LocallyConvexSpace ℝ SchwartzPosRealProd :=
   withSeminorms.toLocallyConvexSpace
+
 /-- `SchwartzPosRealProd` is Hausdorff. -/
 instance instT2Space : T2Space SchwartzPosRealProd :=
   toUniformEquiv.toHomeomorph.isEmbedding.t2Space
+
 /-- `SchwartzPosRealProd` is a complete uniform space. -/
 instance instCompleteSpace : CompleteSpace SchwartzPosRealProd :=
   toUniformEquiv.completeSpace_iff.mpr inferInstance

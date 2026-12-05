@@ -73,6 +73,7 @@ variable {𝕜 : Type u} [RCLike 𝕜]
     (h : ∀ {E : Type v} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
       (A B : E →L[𝕜] E), σ₁.op A B = σ₂.op A B) : σ₁ = σ₂ := by
   cases σ₁; cases σ₂; congr; funext E _ _ _ A B; exact h A B
+
 /-- Two Kubo–Ando operator means are equal if their underlying binary operations agree. -/
 @[ext] theorem KuboAndoMean.ext {σ₁ σ₂ : KuboAndoMean.{v, u} 𝕜}
     (h : ∀ {E : Type v} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
@@ -83,10 +84,12 @@ variable {𝕜 : Type u} [RCLike 𝕜]
 def KuboAndoConnection.IsSymmetric (σ : KuboAndoConnection.{v, u} 𝕜) : Prop :=
   ∀ {E : Type v} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
     {A B : E →L[𝕜] E}, 0 ≤ A → 0 ≤ B → σ.op A B = σ.op B A
+
 /-- Definitional characterization of `KuboAndoConnection.IsSymmetric`. -/
 theorem KuboAndoConnection.isSymmetric_def (σ : KuboAndoConnection.{v, u} 𝕜) :
     σ.IsSymmetric ↔ ∀ {E : Type v} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
       {A B : E →L[𝕜] E}, 0 ≤ A → 0 ≤ B → σ.op A B = σ.op B A := by rfl
+
 /-- Symmetry swaps positive arguments of a Kubo–Ando operator connection. -/
 theorem KuboAndoConnection.IsSymmetric.op_comm {σ : KuboAndoConnection.{v, u} 𝕜}
     (hσ : σ.IsSymmetric) {E : Type v} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
@@ -95,17 +98,21 @@ theorem KuboAndoConnection.IsSymmetric.op_comm {σ : KuboAndoConnection.{v, u} �
 /-- A Kubo–Ando operator mean is **symmetric** if its underlying connection is symmetric. -/
 def KuboAndoMean.IsSymmetric (σ : KuboAndoMean.{v, u} 𝕜) : Prop :=
   σ.toKuboAndoConnection.IsSymmetric
+
 /-- `KuboAndoMean.IsSymmetric` unfolds to symmetry of the underlying connection. -/
 @[simp] theorem KuboAndoMean.isSymmetric_iff (σ : KuboAndoMean.{v, u} 𝕜) :
     σ.IsSymmetric ↔ σ.toKuboAndoConnection.IsSymmetric := by rfl
+
 /-- Explicit quantifier characterization of `KuboAndoMean.IsSymmetric`. -/
 theorem KuboAndoMean.isSymmetric_def (σ : KuboAndoMean.{v, u} 𝕜) :
     σ.IsSymmetric ↔ ∀ {E : Type v} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
       {A B : E →L[𝕜] E}, 0 ≤ A → 0 ≤ B → σ.op A B = σ.op B A := by rfl
+
 /-- Symmetry swaps positive arguments of a Kubo–Ando operator mean. -/
 theorem KuboAndoMean.IsSymmetric.op_comm {σ : KuboAndoMean.{v, u} 𝕜}
     (hσ : σ.IsSymmetric) {E : Type v} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
     [CompleteSpace E] {A B : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) : σ.op A B = σ.op B A := hσ hA hB
+
 /-- For `0 ≤ A` and `0 ≤ B`, `σ.op A B` is self-adjoint. -/
 theorem KuboAndoConnection.isSelfAdjoint_op (σ : KuboAndoConnection.{v, u} 𝕜)
     {E : Type v} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
@@ -118,26 +125,32 @@ variable {𝕜 : Type u} [RCLike 𝕜]
 
 private lemma one_nonneg_clm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] :
     (0 : E →L[𝕜] E) ≤ 1 := nonneg_iff_isPositive.mpr isPositive_one
+
 private lemma adjoint_one_clm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
     [CompleteSpace E] : (1 : E →L[𝕜] E)† = 1 :=
   (isPositive_one (𝕜 := 𝕜) (E := E)).isSelfAdjoint.adjoint_eq
+
 private lemma conj_nonneg {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace 𝕜 E₁]
     [CompleteSpace E₁] [NormedAddCommGroup E₂] [InnerProductSpace 𝕜 E₂] [CompleteSpace E₂]
     (C : E₁ →L[𝕜] E₂) {A : E₂ →L[𝕜] E₂} (hA : 0 ≤ A) : 0 ≤ C† ∘L A ∘L C := by
   simpa only [comp_zero, zero_comp] using conj_le_conj_of_le hA C
+
 private lemma ofReal_smul_nonneg {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
     {c : ℝ} (hc : 0 ≤ c) {A : E →L[𝕜] E} (hA : 0 ≤ A) : 0 ≤ (c : 𝕜) • A :=
   nonneg_iff_isPositive.mpr
     ((nonneg_iff_isPositive.mp hA).smul_of_nonneg (RCLike.ofReal_nonneg.mpr hc))
+
 private lemma ofReal_smul_mono {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
     {c : ℝ} (hc : 0 ≤ c) {S T : E →L[𝕜] E} (hST : S ≤ T) : (c : 𝕜) • S ≤ (c : 𝕜) • T := by
   rw [le_def, ← smul_sub]; exact (le_def.mp hST).smul_of_nonneg (RCLike.ofReal_nonneg.mpr hc)
+
 private lemma ofReal_eq_of_smul_one_eq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
     [Nontrivial E] {a b : ℝ} (h : (a : 𝕜) • (1 : E →L[𝕜] E) = (b : 𝕜) • 1) : a = b := by
   obtain ⟨x, hx⟩ := exists_ne (0 : E)
   have hx_eq := DFunLike.congr_fun h x; simp only [smul_apply, one_apply_eq_self] at hx_eq
   have hsub : ((a - b : ℝ) : 𝕜) • x = 0 := by rw [RCLike.ofReal_sub, sub_smul, sub_eq_zero, hx_eq]
   exact sub_eq_zero.mp (RCLike.ofReal_eq_zero.mp ((smul_eq_zero.mp hsub).resolve_right hx))
+
 private lemma isStrictlyPositive_ofReal_smul_one {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace 𝕜 E] [CompleteSpace E] {ε : ℝ} (hε : 0 < ε) :
     IsStrictlyPositive ((ε : 𝕜) • (1 : E →L[𝕜] E)) := by
@@ -145,6 +158,7 @@ private lemma isStrictlyPositive_ofReal_smul_one {E : Type*} [NormedAddCommGroup
   refine isStrictlyPositive_iff_exists_coercive.mpr ⟨hpos.isSelfAdjoint, ε, hε, fun x ↦ ?_⟩
   rw [smul_apply, one_apply_eq_self, inner_smul_right, RCLike.re_ofReal_mul,
     inner_self_eq_norm_sq_to_K, ← RCLike.ofReal_pow, RCLike.ofReal_re]
+
 private lemma isStrictlyPositive_ofReal_smul {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace 𝕜 E] [CompleteSpace E] {c : ℝ} (hc : 0 < c) {A : E →L[𝕜] E}
     (hA : IsStrictlyPositive A) : IsStrictlyPositive ((c : 𝕜) • A) := by
@@ -153,6 +167,7 @@ private lemma isStrictlyPositive_ofReal_smul {E : Type*} [NormedAddCommGroup E]
   refine isStrictlyPositive_iff_exists_coercive.mpr ⟨hsa, c * δ, mul_pos hc hδ, fun x ↦ ?_⟩
   rw [smul_apply, inner_smul_right, RCLike.re_ofReal_mul, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hcoer x) hc.le
+
 private lemma ringInverse_ringInverse_of_isUnit {R : Type*} [Ring R] {a : R} (ha : IsUnit a) :
     Ring.inverse (Ring.inverse a) = a := by
   have hainv : IsUnit (Ring.inverse a) := by
@@ -161,6 +176,7 @@ private lemma ringInverse_ringInverse_of_isUnit {R : Type*} [Ring R] {a : R} (ha
       = (Ring.inverse (Ring.inverse a) * Ring.inverse a) * a := by
           rw [mul_assoc, Ring.inverse_mul_cancel a ha, mul_one]
     _ = a := by rw [Ring.inverse_mul_cancel _ hainv, one_mul]
+
 private lemma ringInverse_ofReal_smul_of_isUnit {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace 𝕜 E] {c : ℝ} (hc : c ≠ 0) {A : E →L[𝕜] E} (hA : IsUnit A) :
     Ring.inverse ((c : 𝕜) • A) = ((c⁻¹ : ℝ) : 𝕜) • Ring.inverse A := by
@@ -175,6 +191,7 @@ private lemma ringInverse_ofReal_smul_of_isUnit {E : Type*} [NormedAddCommGroup 
   calc Ring.inverse ((c : 𝕜) • A)
       = (Ring.inverse ((c : 𝕜) • A) * ((c : 𝕜) • A)) * Q := by rw [mul_assoc, hmul, mul_one]
     _ = Q := by rw [Ring.inverse_mul_cancel _ hunit, one_mul]
+
 private lemma perturbation_seq_props {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
     [CompleteSpace E] {A : E →L[𝕜] E} (hA : 0 ≤ A) :
     let seq : ℕ → E →L[𝕜] E := fun n ↦ A + (((n + 1 : ℝ)⁻¹ : ℝ) : 𝕜) • 1
@@ -198,6 +215,7 @@ private lemma perturbation_seq_props {E : Type*} [NormedAddCommGroup E] [InnerPr
         RCLike.continuous_ofReal.continuousAt.tendsto.comp hreal
     simpa only [seq, add_apply, smul_apply, one_apply_eq_self, zero_smul, add_zero] using
       tendsto_const_nhds.add (hc.smul_const x)
+
 private lemma comp_eq_zero_of_nonneg_of_adjoint_comp_eq_zero
     {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace 𝕜 E₁] [CompleteSpace E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace 𝕜 E₂] [CompleteSpace E₂]
@@ -213,6 +231,7 @@ private lemma comp_eq_zero_of_nonneg_of_adjoint_comp_eq_zero
     rw [← adjoint_inner_left Q x (W (Q x)), hx, inner_zero_left, map_zero]
   rw [hre0, mul_zero] at hsq
   exact norm_le_zero_iff.mp (by nlinarith [norm_nonneg (W (Q x))])
+
 private lemma blockOp_diag_nonneg {E₁ E₂ : Type*}
     [NormedAddCommGroup E₁] [InnerProductSpace 𝕜 E₁] [CompleteSpace E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace 𝕜 E₂] [CompleteSpace E₂]
@@ -224,6 +243,7 @@ private lemma blockOp_diag_nonneg {E₁ E₂ : Type*}
     not_false_eq_true, zero_pow]
   exact mul_nonneg ((nonneg_iff_isPositive.mp hA₁).re_inner_nonneg_left x)
     ((nonneg_iff_isPositive.mp hA₂).re_inner_nonneg_left y)
+
 private lemma eq_zero_of_neg_eq_self {F₁ F₂ : Type*}
     [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁] [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂]
     {T : F₁ →L[𝕜] F₂} (hT : -T = T) : T = 0 :=
@@ -265,6 +285,7 @@ theorem KuboAndoConnection.comp_op_comp_eq_of_continuousLinearEquiv
         ((e : E₁ →L[𝕜] E₂)† ∘L Y ∘L (e : E₁ →L[𝕜] E₂)) :=
   comp_op_comp_eq_of_left_right_inv σ (e : E₁ →L[𝕜] E₂) (e.symm : E₂ →L[𝕜] E₁)
     (by ext x; exact e.symm_apply_apply x) (by ext y; exact e.apply_symm_apply y) hX hY
+
 /-- **Unitary / isometric equivalence congruence invariance** for `e : E₁ ≃ₗᵢ[𝕜] E₂`. -/
 theorem KuboAndoConnection.comp_op_comp_eq_of_linearIsometryEquiv
     (σ : KuboAndoConnection.{v, u} 𝕜) (e : E₁ ≃ₗᵢ[𝕜] E₂) {X Y : E₂ →L[𝕜] E₂} (hX : 0 ≤ X)
@@ -275,12 +296,14 @@ theorem KuboAndoConnection.comp_op_comp_eq_of_linearIsometryEquiv
         ((e.toContinuousLinearEquiv : E₁ →L[𝕜] E₂)† ∘L Y ∘L
           (e.toContinuousLinearEquiv : E₁ →L[𝕜] E₂)) :=
   σ.comp_op_comp_eq_of_continuousLinearEquiv e.toContinuousLinearEquiv hX hY
+
 /-- **Endomorphism congruence invariance** for an invertible operator `C : E →L[𝕜] E`. -/
 theorem KuboAndoConnection.comp_op_comp_eq_of_isUnit (σ : KuboAndoConnection.{v, u} 𝕜)
     {C X Y : E →L[𝕜] E} (hC : IsUnit C) (hX : 0 ≤ X) (hY : 0 ≤ Y) :
     C† ∘L σ.op X Y ∘L C = σ.op (C† ∘L X ∘L C) (C† ∘L Y ∘L C) :=
   comp_op_comp_eq_of_left_right_inv σ C (↑hC.unit⁻¹)
     (Units.inv_mul hC.unit) (Units.mul_inv hC.unit) hX hY
+
 private lemma op_smul_ofReal_pos (σ : KuboAndoConnection.{v, u} 𝕜) {c : ℝ} (hc : 0 < c)
     {A B : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) :
     σ.op ((c : 𝕜) • A) ((c : 𝕜) • B) = (c : 𝕜) • σ.op A B := by
@@ -301,6 +324,7 @@ private lemma op_smul_ofReal_pos (σ : KuboAndoConnection.{v, u} 𝕜) {c : ℝ}
       Real.mul_self_sqrt hc.le]
   have heq := σ.comp_op_comp_eq_of_isUnit ⟨⟨C, D, hCD, hDC⟩, rfl⟩ hA hB
   rwa [hconj, hconj, hconj, eq_comm] at heq
+
 /-- **Zero preservation:** every Kubo–Ando operator connection satisfies `σ.op 0 0 = 0`. -/
 @[simp] theorem KuboAndoConnection.op_zero_zero (σ : KuboAndoConnection.{v, u} 𝕜) :
     σ.op (0 : E →L[𝕜] E) 0 = 0 := by
@@ -310,12 +334,14 @@ private lemma op_smul_ofReal_pos (σ : KuboAndoConnection.{v, u} 𝕜) {c : ℝ}
   calc σ.op (0 : E →L[𝕜] E) 0
       = (σ.op 0 0 + σ.op 0 0) - σ.op 0 0 := (add_sub_cancel_right _ _).symm
     _ = 0 := by rw [← h2, sub_self]
+
 /-- **Positive `RCLike`-cast homogeneity** of a Kubo–Ando operator connection. -/
 theorem KuboAndoConnection.op_smul_ofReal (σ : KuboAndoConnection.{v, u} 𝕜) {c : ℝ} (hc : 0 ≤ c)
     {A B : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) :
     σ.op ((c : 𝕜) • A) ((c : 𝕜) • B) = (c : 𝕜) • σ.op A B := by
   rcases hc.eq_or_lt with rfl | hcpos; · simp
   exact op_smul_ofReal_pos σ hcpos hA hB
+
 /-- **Positive real homogeneity** of a Kubo–Ando operator connection over an `ℝ`-algebra. -/
 theorem KuboAndoConnection.op_smul (σ : KuboAndoConnection.{v, u} 𝕜)
     [Algebra ℝ (E →L[𝕜] E)] [IsScalarTower ℝ 𝕜 (E →L[𝕜] E)] {c : ℝ} (hc : 0 ≤ c)
@@ -386,14 +412,17 @@ theorem KuboAndoMean.op_self (σ : KuboAndoMean.{v, u} 𝕜) {A : E →L[𝕜] E
   have hlim' : Filter.Tendsto (fun n ↦ σ.op (seq n) (seq n) x) Filter.atTop (nhds (A x)) := by
     simpa only [hstep] using hlim x
   exact tendsto_nhds_unique (htend x) hlim'
+
 /-- **Positive common lower bound:** if `0 ≤ X`, `X ≤ A`, and `X ≤ B`, then `X ≤ σ.op A B`. -/
 theorem KuboAndoMean.le_op_of_le (σ : KuboAndoMean.{v, u} 𝕜)
     {X A B : E →L[𝕜] E} (hX : 0 ≤ X) (hXA : X ≤ A) (hXB : X ≤ B) : X ≤ σ.op A B :=
   (σ.op_self hX).symm.trans_le (σ.mono hX hX hXA hXB)
+
 /-- **Common upper bound:** if `0 ≤ A`, `0 ≤ B`, `A ≤ Y`, and `B ≤ Y`, then `σ.op A B ≤ Y`. -/
 theorem KuboAndoMean.op_le_of_le (σ : KuboAndoMean.{v, u} 𝕜)
     {A B Y : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) (hAY : A ≤ Y) (hBY : B ≤ Y) : σ.op A B ≤ Y :=
   (σ.mono hA hB hAY hBY).trans_eq (σ.op_self (hA.trans hAY))
+
 /-- Every Kubo–Ando operator mean preserves strict positivity. -/
 theorem KuboAndoMean.isStrictlyPositive_op (σ : KuboAndoMean.{v, u} 𝕜)
     {A B : E →L[𝕜] E} (hA : IsStrictlyPositive A) (hB : IsStrictlyPositive B) :
@@ -488,6 +517,7 @@ theorem KuboAndoConnection.op_blockOp_diag (σ : KuboAndoConnection.{v, u} 𝕜)
     simpa only [ι₂, WithLp.adjoint_inrL, ← blockEntry22_def, ← hM_def, blockEntry22_blockOp] using
       conj_le_conj_of_le hblk_le ι₂
   rw [← blockOp_blockEntries M, le_antisymm hD₁_le hD₁_ge, h12, h21, le_antisymm hD₂_le hD₂_ge]
+
 /-- **Orthogonal direct-sum compatibility (`withLpProdMap` form).** -/
 theorem KuboAndoConnection.op_withLpProdMap (σ : KuboAndoConnection.{v, u} 𝕜)
     {A₁ B₁ : E₁ →L[𝕜] E₁} {A₂ B₂ : E₂ →L[𝕜] E₂}
@@ -498,6 +528,7 @@ theorem KuboAndoConnection.op_withLpProdMap (σ : KuboAndoConnection.{v, u} 𝕜
       T₁.withLpProdMap 2 T₂ = blockOp T₁ 0 0 T₂ := by
     ext x; exact WithLp.ofLp_injective 2 <| Prod.ext (by simp) (by simp)
   rw [heq, heq, heq]; exact σ.op_blockOp_diag hA₁ hB₁ hA₂ hB₂
+
 /-- **Joint superadditivity** of every Kubo–Ando operator connection. -/
 theorem KuboAndoConnection.op_add_op_le (σ : KuboAndoConnection.{v, u} 𝕜)
     {A₁ B₁ A₂ B₂ : E →L[𝕜] E} (hA₁ : 0 ≤ A₁) (hB₁ : 0 ≤ B₁) (hA₂ : 0 ≤ A₂) (hB₂ : 0 ≤ B₂) :
@@ -514,6 +545,7 @@ theorem KuboAndoConnection.op_add_op_le (σ : KuboAndoConnection.{v, u} 𝕜)
     _ ≤ σ.op (C† ∘L blockOp A₁ 0 0 A₂ ∘L C) (C† ∘L blockOp B₁ 0 0 B₂ ∘L C) :=
         σ.transformer_le C (blockOp_diag_nonneg hA₁ hA₂) (blockOp_diag_nonneg hB₁ hB₂)
     _ = σ.op (A₁ + A₂) (B₁ + B₂) := by rw [hCsum, hCsum]
+
 /-- **Joint operator concavity** of every Kubo–Ando operator connection on the positive cone. -/
 theorem KuboAndoConnection.concave_op (σ : KuboAndoConnection.{v, u} 𝕜)
     {w : ℝ} (hw : w ∈ Set.Icc (0 : ℝ) 1) {A₁ B₁ A₂ B₂ : E →L[𝕜] E}
@@ -537,36 +569,45 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
 /-- **Weighted operator arithmetic mean** `A ∇_t B := (1 - t) A + t B` over `RCLike 𝕜`. -/
 def weightedArithmeticMean (t : ℝ) (A B : E →L[𝕜] E) : E →L[𝕜] E :=
   ((1 - t : ℝ) : 𝕜) • A + (t : 𝕜) • B
+
 /-- Definitional equation for `weightedArithmeticMean`. -/
 theorem weightedArithmeticMean_def (t : ℝ) (A B : E →L[𝕜] E) :
     weightedArithmeticMean t A B = ((1 - t : ℝ) : 𝕜) • A + (t : 𝕜) • B := by rfl
+
 /-- At weight `t = 0`, `weightedArithmeticMean 0 A B = A`. -/
 @[simp] theorem weightedArithmeticMean_zero_weight (A B : E →L[𝕜] E) :
     weightedArithmeticMean 0 A B = A := by simp [weightedArithmeticMean]
+
 /-- At weight `t = 1`, `weightedArithmeticMean 1 A B = B`. -/
 @[simp] theorem weightedArithmeticMean_one_weight (A B : E →L[𝕜] E) :
     weightedArithmeticMean 1 A B = B := by simp [weightedArithmeticMean]
+
 /-- Idempotence of the weighted arithmetic mean: `weightedArithmeticMean t A A = A`. -/
 @[simp] theorem weightedArithmeticMean_self (t : ℝ) (A : E →L[𝕜] E) :
     weightedArithmeticMean t A A = A := by
   rw [weightedArithmeticMean_def, ← add_smul, ← RCLike.ofReal_add, sub_add_cancel,
     RCLike.ofReal_one, one_smul]
+
 /-- Weight-reflection symmetry `A ∇_{1 - t} B = B ∇_t A`. -/
 theorem weightedArithmeticMean_comm (t : ℝ) (A B : E →L[𝕜] E) :
     weightedArithmeticMean (1 - t) A B = weightedArithmeticMean t B A := by
   rw [weightedArithmeticMean_def, weightedArithmeticMean_def, sub_sub_cancel, add_comm]
+
 /-- Unweighted symmetry at `t = 2⁻¹`: `A ∇_{1/2} B = B ∇_{1/2} A`. -/
 theorem weightedArithmeticMean_half_comm (A B : E →L[𝕜] E) :
     weightedArithmeticMean (2⁻¹ : ℝ) A B = weightedArithmeticMean (2⁻¹ : ℝ) B A := by
   simpa [show (1 - 2⁻¹ : ℝ) = 2⁻¹ by norm_num] using weightedArithmeticMean_comm (2⁻¹ : ℝ) A B
+
 /-- For `t ∈ [0, 1]` and `0 ≤ A, B`, `0 ≤ weightedArithmeticMean t A B`. -/
 theorem weightedArithmeticMean_nonneg {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
     {A B : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) : 0 ≤ weightedArithmeticMean t A B :=
   add_nonneg (ofReal_smul_nonneg (sub_nonneg.mpr ht.2) hA) (ofReal_smul_nonneg ht.1 hB)
+
 /-- For `t ∈ [0, 1]` and `0 ≤ A, B`, `weightedArithmeticMean t A B` is self-adjoint. -/
 theorem isSelfAdjoint_weightedArithmeticMean [CompleteSpace E] {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
     {A B : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) : IsSelfAdjoint (weightedArithmeticMean t A B) :=
   (nonneg_iff_isPositive.mp (weightedArithmeticMean_nonneg ht hA hB)).isSelfAdjoint
+
 /-- On a nontrivial inner product space, `weightedArithmeticMean t` is symmetric iff `t = 2⁻¹`. -/
 theorem weightedArithmeticMean_comm_on_nonneg_iff [Nontrivial E] {t : ℝ} :
     (∀ A B : E →L[𝕜] E, 0 ≤ A → 0 ≤ B →
@@ -586,6 +627,7 @@ def weightedHarmonicMean (t : ℝ) (A B : E →L[𝕜] E) : E →L[𝕜] E :=
   @ite _ (0 ≤ A ∧ 0 ≤ B ∧ t ∈ Set.Icc (0 : ℝ) 1) (Classical.propDecidable _)
     (if t = 0 then A else if t = 1 then B else
       sotParallelSum ((((1 - t)⁻¹ : ℝ) : 𝕜) • A) (((t⁻¹ : ℝ) : 𝕜) • B)) 0
+
 /-- Definitional equation for `weightedHarmonicMean`. -/
 theorem weightedHarmonicMean_def (t : ℝ) (A B : E →L[𝕜] E) :
     weightedHarmonicMean t A B =
@@ -593,24 +635,29 @@ theorem weightedHarmonicMean_def (t : ℝ) (A B : E →L[𝕜] E) :
         (if t = 0 then A else if t = 1 then B else
           sotParallelSum ((((1 - t)⁻¹ : ℝ) : 𝕜) • A) (((t⁻¹ : ℝ) : 𝕜) • B)) 0 := by
   rw [weightedHarmonicMean]
+
 /-- Outside the left positive cone, `weightedHarmonicMean` vanishes. -/
 theorem weightedHarmonicMean_of_not_nonneg_left (t : ℝ) {A : E →L[𝕜] E} (hA : ¬ 0 ≤ A)
     (B : E →L[𝕜] E) : weightedHarmonicMean t A B = 0 := by
   rw [weightedHarmonicMean_def]; split_ifs with h <;> first | exact (hA h.1).elim | rfl
+
 /-- Outside the right positive cone, `weightedHarmonicMean` vanishes. -/
 theorem weightedHarmonicMean_of_not_nonneg_right (t : ℝ) (A : E →L[𝕜] E) {B : E →L[𝕜] E}
     (hB : ¬ 0 ≤ B) : weightedHarmonicMean t A B = 0 := by
   rw [weightedHarmonicMean_def]; split_ifs with h <;> first | exact (hB h.2.1).elim | rfl
+
 /-- Outside `t ∈ [0, 1]`, `weightedHarmonicMean` vanishes. -/
 theorem weightedHarmonicMean_of_not_mem_Icc {t : ℝ} (ht : t ∉ Set.Icc (0 : ℝ) 1)
     (A B : E →L[𝕜] E) : weightedHarmonicMean t A B = 0 := by
   rw [weightedHarmonicMean_def]; split_ifs with h <;> first | exact (ht h.2.2).elim | rfl
+
 /-- At `t = 0`, `weightedHarmonicMean 0 A B = A` for `0 ≤ A, B`. -/
 theorem weightedHarmonicMean_zero_weight {A B : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) :
     weightedHarmonicMean 0 A B = A := by
   rw [weightedHarmonicMean_def]
   split_ifs with h ht0 <;>
     first | rfl | exact (ht0 rfl).elim | exact (h ⟨hA, hB, ⟨le_rfl, zero_le_one⟩⟩).elim
+
 /-- At `t = 1`, `weightedHarmonicMean 1 A B = B` for `0 ≤ A, B`. -/
 theorem weightedHarmonicMean_one_weight {A B : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) :
     weightedHarmonicMean 1 A B = B := by
@@ -619,6 +666,7 @@ theorem weightedHarmonicMean_one_weight {A B : E →L[𝕜] E} (hA : 0 ≤ A) (h
   · rfl
   · exact (ht1 rfl).elim
   · exact (h ⟨hA, hB, ⟨zero_le_one, le_rfl⟩⟩).elim
+
 /-- For `t ∈ (0, 1)` and `0 ≤ A, B`, `weightedHarmonicMean t A B` is the rescaled parallel sum. -/
 theorem weightedHarmonicMean_of_mem_Ioo {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1)
     {A B : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) :
@@ -632,13 +680,16 @@ theorem weightedHarmonicMean_of_mem_Ioo {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 
 
 /-- **Operator harmonic mean** `A ! B := 2 (A : B)` over `RCLike 𝕜`. -/
 def harmonicMean (A B : E →L[𝕜] E) : E →L[𝕜] E := (2 : 𝕜) • sotParallelSum A B
+
 /-- Definitional equation for `harmonicMean`. -/
 theorem harmonicMean_def (A B : E →L[𝕜] E) :
     harmonicMean A B = (2 : 𝕜) • sotParallelSum A B := by rfl
+
 /-- Outside the left positive cone, `harmonicMean` vanishes. -/
 theorem harmonicMean_of_not_nonneg_left {A : E →L[𝕜] E} (hA : ¬ 0 ≤ A) (B : E →L[𝕜] E) :
     harmonicMean A B = 0 := by
   rw [harmonicMean_def, sotParallelSum_of_not_nonneg_left hA, smul_zero]
+
 /-- Outside the right positive cone, `harmonicMean` vanishes. -/
 theorem harmonicMean_of_not_nonneg_right (A : E →L[𝕜] E) {B : E →L[𝕜] E} (hB : ¬ 0 ≤ B) :
     harmonicMean A B = 0 := by
@@ -654,16 +705,19 @@ theorem sotParallelSum_one_one : sotParallelSum (1 : E →L[𝕜] E) 1 = ((2⁻�
     (sotParallelSum_self_ofReal (one_nonneg_clm : (0 : E →L[𝕜] E) ≤ 1))
   simpa only [smul_smul, ← RCLike.ofReal_ofNat (K := 𝕜) 2, ← RCLike.ofReal_mul,
     inv_mul_cancel₀ (two_ne_zero' ℝ), RCLike.ofReal_one, one_smul] using hmul
+
 /-- `weightedHarmonicMean` is unconditionally nonnegative on complete Hilbert spaces. -/
 @[simp] theorem weightedHarmonicMean_nonneg (t : ℝ) (A B : E →L[𝕜] E) :
     0 ≤ weightedHarmonicMean t A B := by
   rw [weightedHarmonicMean_def]
   split_ifs with h <;>
     first | exact h.1 | exact h.2.1 | exact sotParallelSum_nonneg _ _ | exact le_rfl
+
 /-- `weightedHarmonicMean` is unconditionally self-adjoint on complete Hilbert spaces. -/
 theorem isSelfAdjoint_weightedHarmonicMean (t : ℝ) (A B : E →L[𝕜] E) :
     IsSelfAdjoint (weightedHarmonicMean t A B) :=
   (nonneg_iff_isPositive.mp (weightedHarmonicMean_nonneg t A B)).isSelfAdjoint
+
 /-- Weight-reflection symmetry `A !_{1 - t} B = B !_t A`. -/
 theorem weightedHarmonicMean_comm (t : ℝ) (A B : E →L[𝕜] E) :
     weightedHarmonicMean (1 - t) A B = weightedHarmonicMean t B A := by
@@ -687,6 +741,7 @@ theorem weightedHarmonicMean_comm (t : ℝ) (A B : E →L[𝕜] E) :
       rw [weightedHarmonicMean_def]
       split_ifs with h <;> first | exact (hAB ⟨h.2.1, h.1, h.2.2⟩).elim | rfl
     rw [hl, hr]
+
 /-- Closed formula `weightedHarmonicMean t A B = ((1 - t) A⁻¹ + t B⁻¹)⁻¹` on strictly positive
 operators. -/
 theorem weightedHarmonicMean_eq_ringInverse_of_isStrictlyPositive
@@ -713,21 +768,26 @@ theorem weightedHarmonicMean_eq_ringInverse_of_isStrictlyPositive
 @[simp] theorem harmonicMean_nonneg (A B : E →L[𝕜] E) : 0 ≤ harmonicMean A B := by
   rw [harmonicMean_def, ← RCLike.ofReal_ofNat (K := 𝕜) 2]
   exact ofReal_smul_nonneg (by norm_num) (sotParallelSum_nonneg A B)
+
 /-- `harmonicMean` is unconditionally self-adjoint on complete Hilbert spaces. -/
 theorem isSelfAdjoint_harmonicMean (A B : E →L[𝕜] E) : IsSelfAdjoint (harmonicMean A B) :=
   (nonneg_iff_isPositive.mp (harmonicMean_nonneg A B)).isSelfAdjoint
+
 /-- Symmetry of the operator harmonic mean (`A ! B = B ! A`). -/
 theorem harmonicMean_comm (A B : E →L[𝕜] E) : harmonicMean A B = harmonicMean B A := by
   rw [harmonicMean_def, harmonicMean_def, sotParallelSum_comm]
+
 /-- Idempotence of the operator harmonic mean: `0 ≤ A → harmonicMean A A = A`. -/
 theorem harmonicMean_self {A : E →L[𝕜] E} (hA : 0 ≤ A) : harmonicMean A A = A :=
   sotParallelSum_self_ofReal hA
+
 /-- For `0 ≤ A` and `0 ≤ B`, `harmonicMean A B = weightedHarmonicMean (2⁻¹ : ℝ) A B`. -/
 theorem harmonicMean_eq_weightedHarmonicMean_half {A B : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) :
     harmonicMean A B = weightedHarmonicMean (2⁻¹ : ℝ) A B := by
   rw [weightedHarmonicMean_of_mem_Ioo (by norm_num) hA hB]; norm_num [harmonicMean_def]
   simpa only [RCLike.ofReal_ofNat] using
     (sotParallelSum_smul_ofReal (by norm_num : (0 : ℝ) ≤ 2) hA hB).symm
+
 /-- Closed formula `harmonicMean A B = ((A⁻¹ + B⁻¹) / 2)⁻¹` on strictly positive operators. -/
 theorem harmonicMean_eq_ringInverse_of_isStrictlyPositive {A B : E →L[𝕜] E}
     (hA : IsStrictlyPositive A) (hB : IsStrictlyPositive B) :
@@ -793,6 +853,7 @@ theorem weightedHarmonicMean_le_weightedArithmeticMean
           inner_smul_right, RCLike.conj_ofReal, mul_inv_cancel₀ hc, map_one, one_mul]
       rw [hsc h1t.ne' A, hsc ht_pos.ne' B] at hvar
       simpa only [weightedArithmeticMean_def, add_apply, inner_add_left, map_add] using hvar
+
 /-- Unweighted operator harmonic–arithmetic mean inequality `A ! B ≤ A ∇_{1/2} B`. -/
 theorem harmonicMean_le_weightedArithmeticMean_half {A B : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) :
     harmonicMean A B ≤ weightedArithmeticMean (2⁻¹ : ℝ) A B := by
@@ -811,12 +872,15 @@ def parallelSumConnection : KuboAndoConnection.{v, u} 𝕜 where
   transformer_le {_ _} _ _ _ _ _ _ C {_ _} hA hB := comp_sotParallelSum_comp_le hA hB C
   tendsto_of_antitone hAa hBa hA₀ hB₀ hAA₀ hBB₀ hAlim hBlim x :=
     sotParallelSum_tendsto_pointwise_of_antitone hAa hBa hA₀ hB₀ hAA₀ hBB₀ hAlim hBlim x
+
 /-- Definitional equation for `parallelSumConnection`. -/
 theorem parallelSumConnection_def :
     (parallelSumConnection.{v, u} (𝕜 := 𝕜)).op (E := E) = sotParallelSum := by rfl
+
 /-- Evaluation of `parallelSumConnection.op` is `sotParallelSum`. -/
 @[simp] theorem parallelSumConnection_op (A B : E →L[𝕜] E) :
     (parallelSumConnection.{v, u} (𝕜 := 𝕜)).op A B = sotParallelSum A B := by rfl
+
 /-- `parallelSumConnection` is a symmetric Kubo–Ando operator connection. -/
 theorem isSymmetric_parallelSumConnection :
     (parallelSumConnection.{v, u} (𝕜 := 𝕜)).IsSymmetric := fun _ _ ↦ by
@@ -835,25 +899,30 @@ def weightedArithmeticMeanOfIcc (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     simp only [weightedArithmeticMean_def, add_apply, smul_apply]
     exact ((hAlim x).const_smul _).add ((hBlim x).const_smul _)
   op_one := weightedArithmeticMean_self t 1
+
 /-- Definitional equation for `weightedArithmeticMeanOfIcc`. -/
 theorem weightedArithmeticMeanOfIcc_def (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     (weightedArithmeticMeanOfIcc.{v, u} (𝕜 := 𝕜) t ht).op (E := E) =
       weightedArithmeticMean t := by rfl
+
 /-- Evaluation of `weightedArithmeticMeanOfIcc.op` is `weightedArithmeticMean`. -/
 @[simp] theorem weightedArithmeticMeanOfIcc_op (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (A B : E →L[𝕜] E) :
     (weightedArithmeticMeanOfIcc.{v, u} (𝕜 := 𝕜) t ht).op A B =
       weightedArithmeticMean t A B := by rfl
+
 /-- At `t = 2⁻¹`, `weightedArithmeticMeanOfIcc` is a symmetric Kubo–Ando operator mean. -/
 theorem isSymmetric_weightedArithmeticMeanOfIcc_half :
     (weightedArithmeticMeanOfIcc.{v, u} (𝕜 := 𝕜) (2⁻¹ : ℝ) (by norm_num)).IsSymmetric :=
   fun _ _ ↦ by simp only [weightedArithmeticMeanOfIcc_op, weightedArithmeticMean_half_comm]
+
 /-- On a nontrivial `E`, `weightedArithmeticMeanOfIcc t ht` is symmetric iff `t = 2⁻¹`. -/
 theorem isSymmetric_weightedArithmeticMeanOfIcc_iff [Nontrivial E]
     {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     (weightedArithmeticMeanOfIcc.{v, u} (𝕜 := 𝕜) t ht).IsSymmetric ↔ t = 2⁻¹ :=
   ⟨fun hsym ↦ (weightedArithmeticMean_comm_on_nonneg_iff (E := E)).mp fun _ _ hA hB ↦ hsym hA hB,
     fun h ↦ h ▸ isSymmetric_weightedArithmeticMeanOfIcc_half⟩
+
 /-- For each `t ∈ [0, 1]`, the weighted harmonic mean bundled as a Kubo–Ando operator mean. -/
 def weightedHarmonicMeanOfIcc (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     KuboAndoMean.{v, u} 𝕜 where
@@ -907,17 +976,21 @@ def weightedHarmonicMeanOfIcc (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
       IsStrictlyPositive.iff_of_unital.mpr ⟨one_nonneg_clm, isUnit_one⟩
     rw [weightedHarmonicMean_eq_ringInverse_of_isStrictlyPositive ht h1 h1, Ring.inverse_one,
       weightedArithmeticMean_self, Ring.inverse_one]
+
 /-- Definitional equation for `weightedHarmonicMeanOfIcc`. -/
 theorem weightedHarmonicMeanOfIcc_def (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     (weightedHarmonicMeanOfIcc.{v, u} (𝕜 := 𝕜) t ht).op (E := E) = weightedHarmonicMean t := by rfl
+
 /-- Evaluation of `weightedHarmonicMeanOfIcc.op` is `weightedHarmonicMean`. -/
 @[simp] theorem weightedHarmonicMeanOfIcc_op (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (A B : E →L[𝕜] E) :
     (weightedHarmonicMeanOfIcc.{v, u} (𝕜 := 𝕜) t ht).op A B = weightedHarmonicMean t A B := by rfl
+
 /-- Idempotence of the weighted harmonic mean: `weightedHarmonicMean t A A = A`. -/
 theorem weightedHarmonicMean_self {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
     {A : E →L[𝕜] E} (hA : 0 ≤ A) : weightedHarmonicMean t A A = A :=
   (weightedHarmonicMeanOfIcc.{v, u} t ht).op_self hA
+
 /-- On a nontrivial `E`, `weightedHarmonicMeanOfIcc t ht` is symmetric iff `t = 2⁻¹`. -/
 theorem isSymmetric_weightedHarmonicMeanOfIcc_iff [Nontrivial E]
     {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
@@ -928,6 +1001,7 @@ theorem isSymmetric_weightedHarmonicMeanOfIcc_iff [Nontrivial E]
   rw [weightedHarmonicMeanOfIcc_op, weightedHarmonicMeanOfIcc_op,
     ← harmonicMean_eq_weightedHarmonicMean_half hA hB,
     ← harmonicMean_eq_weightedHarmonicMean_half hB hA, harmonicMean_comm]
+
 /-- The operator harmonic mean `harmonicMean` bundled as a symmetric Kubo–Ando operator mean. -/
 def harmonicMeanOfRCLike : KuboAndoMean.{v, u} 𝕜 where
   op A B := harmonicMean A B
@@ -942,12 +1016,15 @@ def harmonicMeanOfRCLike : KuboAndoMean.{v, u} 𝕜 where
     (sotParallelSum_tendsto_pointwise_of_antitone hAa hBa hA₀ hB₀ hAA₀ hBB₀
       hAlim hBlim x).const_smul (2 : 𝕜)
   op_one := harmonicMean_self one_nonneg_clm
+
 /-- Definitional equation for `harmonicMeanOfRCLike`. -/
 theorem harmonicMeanOfRCLike_def :
     (harmonicMeanOfRCLike.{v, u} (𝕜 := 𝕜)).op (E := E) = harmonicMean := by rfl
+
 /-- Evaluation of `harmonicMeanOfRCLike.op` is `harmonicMean`. -/
 @[simp] theorem harmonicMeanOfRCLike_op (A B : E →L[𝕜] E) :
     (harmonicMeanOfRCLike.{v, u} (𝕜 := 𝕜)).op A B = harmonicMean A B := by rfl
+
 /-- `harmonicMeanOfRCLike` is a symmetric Kubo–Ando operator mean. -/
 theorem isSymmetric_harmonicMeanOfRCLike :
     (harmonicMeanOfRCLike.{v, u} (𝕜 := 𝕜)).IsSymmetric := fun _ _ ↦ by
@@ -974,6 +1051,7 @@ private lemma isStrictlyPositive_comp_isometry {E₁ E₂ : Type*}
   calc c * ‖x‖ ^ 2 = c * ‖V x‖ ^ 2 := by rw [hnorm]
     _ ≤ RCLike.re ⟪V x, X (V x)⟫_𝕜 := hcoer (V x)
     _ = RCLike.re ⟪x, (V† ∘L X ∘L V) x⟫_𝕜 := by rw [comp_apply, comp_apply, adjoint_inner_right]
+
 private lemma isometry_comp_ringInverse_comp_le {E₁ E₂ : Type*}
     [NormedAddCommGroup E₁] [InnerProductSpace 𝕜 E₁] [CompleteSpace E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace 𝕜 E₂] [CompleteSpace E₂]
@@ -987,6 +1065,7 @@ private lemma isometry_comp_ringInverse_comp_le {E₁ E₂ : Type*}
       by rw [ringInverse_ringInverse_of_isUnit hX.isUnit]⟩
   exact ((blockOp_nonneg_iff_comp_ringInverse_comp_le_of_isStrictlyPositive_right
     (Ring.inverse X) hVXV V).mp hblk).2
+
 private lemma comp_ringInverse_comp_le_ringInverse {E₁ E₂ : Type*}
     [NormedAddCommGroup E₁] [InnerProductSpace 𝕜 E₁] [CompleteSpace E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace 𝕜 E₂] [CompleteSpace E₂]
@@ -1000,6 +1079,7 @@ private lemma comp_ringInverse_comp_le_ringInverse {E₁ E₂ : Type*}
       by rwa [ringInverse_ringInverse_of_isUnit hK.isUnit]⟩
   exact ((blockOp_nonneg_iff_comp_ringInverse_comp_le_of_isStrictlyPositive_left hM
     (Ring.inverse K) V).mp hblk).2
+
 private lemma isStrictlyPositive_blockOp_diag {E₁ E₂ : Type*}
     [NormedAddCommGroup E₁] [InnerProductSpace 𝕜 E₁] [CompleteSpace E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace 𝕜 E₂] [CompleteSpace E₂]
@@ -1034,6 +1114,7 @@ theorem KuboAndoMean.op_le_weightedArithmeticMean_half_of_isSymmetric
         rw [← weightedArithmeticMean_def, ← weightedArithmeticMean_def,
           weightedArithmeticMean_half_comm B A,
           σ.op_self (weightedArithmeticMean_nonneg (by norm_num) hA hB)]
+
 private lemma harmonicMean_le_op_of_isStrictlyPositive
     (σ : KuboAndoMean.{v, u} 𝕜) (hσ : σ.IsSymmetric)
     {A B : E →L[𝕜] E} (hA : IsStrictlyPositive A) (hB : IsStrictlyPositive B) :
@@ -1096,6 +1177,7 @@ private lemma harmonicMean_le_op_of_isStrictlyPositive
   have hfin := ringInverse_le_ringInverse (IsStrictlyPositive.ringInverse hS) hinv_le
   rwa [ringInverse_ringInverse_of_isUnit hS.isUnit,
     ← harmonicMean_eq_ringInverse_of_isStrictlyPositive hA hB] at hfin
+
 /-- **Harmonic lower bound for symmetric Kubo–Ando means:** `harmonicMean A B ≤ σ.op A B`. -/
 theorem KuboAndoMean.harmonicMean_le_op_of_isSymmetric
     (σ : KuboAndoMean.{v, u} 𝕜) (hσ : σ.IsSymmetric) {A B : E →L[𝕜] E} (hA : 0 ≤ A) (hB : 0 ≤ B) :
@@ -1241,6 +1323,7 @@ theorem indefinite_harmonicMean_counterexample_finTwo :
     have hnn := (le_def.mp hle).re_inner_nonneg_left v
     rw [hv_eval, RCLike.ofReal_re] at hnn; linarith
   exact ⟨hA, hB, hXsa, hX_not_nn, ⟨hnegXA, hXA⟩, ⟨hnegXB, hXB⟩, hharm, hv_eval, hnot_le⟩
+
 /-- Existential `2 × 2` indefinite counterexample on `EuclideanSpace 𝕜 (Fin 2)`. -/
 theorem exists_indefinite_two_sided_le_not_le_harmonicMean_finTwo :
     ∃ A B X : EuclideanSpace 𝕜 (Fin 2) →L[𝕜] EuclideanSpace 𝕜 (Fin 2),

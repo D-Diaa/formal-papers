@@ -42,30 +42,41 @@ section InertialGraphAndReducedSet
 variable {E F : Type*}
 /-- Inertial graph $\mathcal{M}_\Phi = \{(p, q) \in E \times F \mid q = \Phi(p)\}$ of $\Phi$. -/
 def inertialGraph (Φ : E → F) : Set (E × F) := {z : E × F | z.2 = Φ z.1}
+
 lemma inertialGraph_def (Φ : E → F) : inertialGraph Φ = {z : E × F | z.2 = Φ z.1} := rfl
+
 @[simp, grind =] lemma mem_inertialGraph_iff {Φ : E → F} {z : E × F} :
     z ∈ inertialGraph Φ ↔ z.2 = Φ z.1 := Iff.rfl
+
 lemma mk_mem_inertialGraph_self (Φ : E → F) (p : E) : (p, Φ p) ∈ inertialGraph Φ := rfl
+
 /-- Parameterized range characterization $\mathcal{M}_\Phi = \{(p, \Phi(p)) \mid p \in E\}$. -/
 theorem inertialGraph_eq_range (Φ : E → F) : inertialGraph Φ = range fun p ↦ (p, Φ p) :=
   Set.ext fun ⟨_, _⟩ ↦ by simp [eq_comm]
+
 @[simp] lemma inertialGraph_inj {Φ₁ Φ₂ : E → F} : inertialGraph Φ₁ = inertialGraph Φ₂ ↔ Φ₁ = Φ₂ :=
   ⟨fun h ↦ funext fun p ↦ mem_inertialGraph_iff.mp (h ▸ rfl : (p, Φ₁ p) ∈ inertialGraph Φ₂),
     fun h ↦ h ▸ rfl⟩
+
 @[simp] lemma inertialGraph_zero [Zero F] : inertialGraph (0 : E → F) = univ ×ˢ ({0} : Set F) :=
   Set.ext fun ⟨_, _⟩ ↦ by simp
+
 /-- The reduced inertial family $S_\Phi(t)(p) = \pi_E(S_t(p, \Phi(p)))$ on $E$. -/
 def reducedInertialFamily (S : ℝ → E × F → E × F) (Φ : E → F) (t : ℝ) (p : E) : E :=
   (S t (p, Φ p)).1
+
 lemma reducedInertialFamily_def (S : ℝ → E × F → E × F) (Φ : E → F) :
     reducedInertialFamily S Φ = fun t p ↦ (S t (p, Φ p)).1 := rfl
+
 @[simp, grind =] lemma reducedInertialFamily_apply (S : ℝ → E × F → E × F) (Φ : E → F) (t : ℝ)
     (p : E) : reducedInertialFamily S Φ t p = (S t (p, Φ p)).1 := rfl
+
 /-- Under forward invariance, $S_t(p, \Phi(p)) = (S_\Phi(t)(p), \Phi(S_\Phi(t)(p)))$ ($t \ge 0$). -/
 theorem map_graph_mk_eq_of_isForwardInvariant {S : ℝ → E × F → E × F} {Φ : E → F}
     (h_inv : IsForwardInvariant S (inertialGraph Φ)) {t : ℝ} (ht : 0 ≤ t) (p : E) :
     S t (p, Φ p) = (reducedInertialFamily S Φ t p, Φ (reducedInertialFamily S Φ t p)) :=
   Prod.ext rfl (h_inv ht rfl)
+
 private lemma image_graph_mk_reducedInertialFamily {S : ℝ → E × F → E × F} {Φ : E → F}
     (h_inv : IsForwardInvariant S (inertialGraph Φ)) {t : ℝ} (ht : 0 ≤ t) (B : Set E) :
     S t '' ((fun p ↦ (p, Φ p)) '' B) =
@@ -83,18 +94,23 @@ def inertialGraphHomeomorph {Φ : E → F} (hΦ : Continuous Φ) : E ≃ₜ iner
     right_inv := fun z ↦ Subtype.ext (Prod.ext rfl z.2.symm)
     continuous_toFun := (continuous_id.prodMk hΦ).subtype_mk fun _ ↦ rfl
     continuous_invFun := continuous_fst.comp continuous_subtype_val }
+
 lemma inertialGraphHomeomorph_def {Φ : E → F} (hΦ : Continuous Φ) : inertialGraphHomeomorph hΦ =
     { toFun := fun p ↦ ⟨(p, Φ p), rfl⟩, invFun := fun z ↦ z.1.1, left_inv := fun _ ↦ rfl
       right_inv := fun z ↦ Subtype.ext (Prod.ext rfl z.2.symm)
       continuous_toFun := (continuous_id.prodMk hΦ).subtype_mk fun _ ↦ rfl
       continuous_invFun := continuous_fst.comp continuous_subtype_val } := rfl
+
 @[simp, grind =] lemma coe_inertialGraphHomeomorph_apply {Φ : E → F} (hΦ : Continuous Φ) (p : E) :
     (inertialGraphHomeomorph hΦ p : E × F) = (p, Φ p) := rfl
+
 @[simp, grind =] lemma inertialGraphHomeomorph_symm_apply {Φ : E → F} (hΦ : Continuous Φ)
     (z : inertialGraph Φ) : (inertialGraphHomeomorph hΦ).symm z = z.1.1 := rfl
+
 /-- When $\Phi : E \to F$ is continuous and $F$ is Hausdorff, $\mathcal{M}_\Phi$ is closed. -/
 theorem isClosed_inertialGraph [T2Space F] {Φ : E → F} (hΦ : Continuous Φ) :
     IsClosed (inertialGraph Φ) := isClosed_eq continuous_snd (hΦ.comp continuous_fst)
+
 /-- Forward invariance of $\mathcal{M}_\Phi$ for continuous $\Phi$ gives `IsContinuousSemigroup`. -/
 theorem isContinuousSemigroup_reducedInertialFamily {S : ℝ → E × F → E × F} {Φ : E → F}
     (hS : IsContinuousSemigroup S) (hΦ : Continuous Φ)
@@ -114,32 +130,40 @@ private lemma dist_graph_mk_le {Φ : E → F} {L : ℝ}
   rw [Prod.dist_eq]; exact max_le ((one_mul (dist p₁ p₂)).symm.trans_le
     (mul_le_mul_of_nonneg_right (le_max_left 1 L) dist_nonneg))
     ((hΦ p₁ p₂).trans (mul_le_mul_of_nonneg_right (le_max_right 1 L) dist_nonneg))
+
 /-- If $\Phi$ is $L$-Lipschitz, then $p \mapsto (p, \Phi(p))$ is $\max(1, L)$-Lipschitz. -/
 theorem lipschitzWith_graph_mk {Φ : E → F} {L : ℝ≥0} (hΦ : LipschitzWith L Φ) :
     LipschitzWith (max 1 L) (fun p ↦ (p, Φ p)) := lipschitzWith_iff_dist_le_mul.mpr fun p₁ p₂ ↦ by
   simpa only [NNReal.coe_max, NNReal.coe_one] using dist_graph_mk_le hΦ.dist_le_mul p₁ p₂
+
 /-- Two-sided bi-Lipschitz distortion bounds on $\mathcal{M}_\Phi$. -/
 theorem dist_le_and_dist_graph_mk_le {Φ : E → F} {L : ℝ≥0} (hΦ : LipschitzWith L Φ) (p₁ p₂ : E) :
     dist p₁ p₂ ≤ dist (p₁, Φ p₁) (p₂, Φ p₂) ∧
       dist (p₁, Φ p₁) (p₂, Φ p₂) ≤ max 1 (L : ℝ) * dist p₁ p₂ :=
   ⟨by rw [Prod.dist_eq]; exact le_max_left _ _, dist_graph_mk_le hΦ.dist_le_mul p₁ p₂⟩
+
 private lemma hausdorffESemidist_fst_image_le (U V : Set (E × F)) :
     hausdorffESemidist (Prod.fst '' U) (Prod.fst '' V) ≤ hausdorffESemidist U V := by
   refine hausdorffESemidist_le_iff.mpr ?_; rintro _ ⟨x, hx, rfl⟩
   exact (le_iInf₂ fun y hy ↦ (infEDist_le_edist_of_mem (s := Prod.fst '' V) ⟨y, hy, rfl⟩).trans
     (by rw [Prod.edist_eq]; exact le_max_left _ _)).trans (infEDist_le_hausdorffESemidist hx)
+
 /-- The bounded $\ell$-Lipschitz graph space $\mathcal{G}_\ell \subseteq C_b(E, F)$. -/
 def boundedLipschitzGraphSet (ℓ : ℝ≥0) : Set (E →ᵇ F) := {Φ : E →ᵇ F | LipschitzWith ℓ Φ}
+
 lemma boundedLipschitzGraphSet_def (ℓ : ℝ≥0) :
     boundedLipschitzGraphSet (E := E) (F := F) ℓ = {Φ : E →ᵇ F | LipschitzWith ℓ Φ} := rfl
+
 @[simp, grind =] lemma mem_boundedLipschitzGraphSet_iff {ℓ : ℝ≥0} {Φ : E →ᵇ F} :
     Φ ∈ boundedLipschitzGraphSet ℓ ↔ LipschitzWith ℓ Φ := Iff.rfl
+
 /-- Constant maps witness nonemptiness of `Dynamics.Semigroup.boundedLipschitzGraphSet`. -/
 instance instNonemptyBoundedLipschitzGraphSet [Nonempty F] (ℓ : ℝ≥0) :
     Nonempty (boundedLipschitzGraphSet (E := E) (F := F) ℓ) :=
   let ⟨q⟩ := ‹Nonempty F›; ⟨⟨BoundedContinuousFunction.const E q,
     lipschitzWith_iff_dist_le_mul.mpr fun _ _ ↦ by
       simp only [BoundedContinuousFunction.const_apply, dist_self]; positivity⟩⟩
+
 /-- The bounded $\ell$-Lipschitz graph space $\mathcal{G}_\ell$ is closed in $C_b(E, F)$. -/
 theorem isClosed_boundedLipschitzGraphSet (ℓ : ℝ≥0) :
     IsClosed (boundedLipschitzGraphSet (E := E) (F := F) ℓ) := by
@@ -150,10 +174,12 @@ theorem isClosed_boundedLipschitzGraphSet (ℓ : ℝ≥0) :
   refine h_eq ▸ isClosed_iInter fun p₁ ↦ isClosed_iInter fun p₂ ↦ isClosed_le ?_ continuous_const
   exact (BoundedContinuousFunction.lipschitz_eval_const p₁).continuous.dist
     (BoundedContinuousFunction.lipschitz_eval_const p₂).continuous
+
 /-- When $F$ is complete, $\mathcal{G}_\ell \subseteq C_b(E, F)$ is complete. -/
 theorem isComplete_boundedLipschitzGraphSet [CompleteSpace F] (ℓ : ℝ≥0) :
     IsComplete (boundedLipschitzGraphSet (E := E) (F := F) ℓ) :=
   (isClosed_boundedLipschitzGraphSet ℓ).isComplete
+
 /-- Completeness instance on the subtype `Dynamics.Semigroup.boundedLipschitzGraphSet`. -/
 instance instCompleteSpaceBoundedLipschitzGraphSet [CompleteSpace F] (ℓ : ℝ≥0) :
     CompleteSpace (boundedLipschitzGraphSet (E := E) (F := F) ℓ) :=
@@ -215,14 +241,17 @@ $\Phi$ is Lipschitz, and $\mathcal{M}_\Phi$ is forward-invariant and exponential
 def IsInertialManifold (S : ℝ → E × F → E × F) (Φ : E → F) : Prop :=
   FiniteDimensional ℝ E ∧ (∃ L : ℝ≥0, LipschitzWith L Φ) ∧
     IsForwardInvariant S (inertialGraph Φ) ∧ IsExponentiallyAttractingSet S (inertialGraph Φ)
+
 lemma isInertialManifold_def : IsInertialManifold (E := E) (F := F) = fun S Φ ↦
     FiniteDimensional ℝ E ∧ (∃ L : ℝ≥0, LipschitzWith L Φ) ∧
       IsForwardInvariant S (inertialGraph Φ) ∧ IsExponentiallyAttractingSet S (inertialGraph Φ) :=
   rfl
+
 @[simp, grind =] lemma isInertialManifold_iff {S : ℝ → E × F → E × F} {Φ : E → F} :
     IsInertialManifold S Φ ↔ FiniteDimensional ℝ E ∧ (∃ L : ℝ≥0, LipschitzWith L Φ) ∧
       IsForwardInvariant S (inertialGraph Φ) ∧
       IsExponentiallyAttractingSet S (inertialGraph Φ) := Iff.rfl
+
 /-- Explicit real-constant characterization of `Dynamics.Semigroup.IsInertialManifold`. -/
 theorem isInertialManifold_iff_real {S : ℝ → E × F → E × F} {Φ : E → F} :
     IsInertialManifold S Φ ↔ FiniteDimensional ℝ E ∧
@@ -238,18 +267,24 @@ theorem isInertialManifold_iff_real {S : ℝ → E × F → E × F} {Φ : E → 
 namespace IsInertialManifold
 variable {S : ℝ → E × F → E × F} {Φ : E → F}
 lemma finiteDimensional (h : IsInertialManifold S Φ) : FiniteDimensional ℝ E := h.1
+
 lemma exists_lipschitzWith (h : IsInertialManifold S Φ) : ∃ L : ℝ≥0, LipschitzWith L Φ := h.2.1
+
 lemma continuous (h : IsInertialManifold S Φ) : Continuous Φ := h.2.1.choose_spec.continuous
+
 lemma isForwardInvariant (h : IsInertialManifold S Φ) :
     IsForwardInvariant S (inertialGraph Φ) := h.2.2.1
+
 lemma isExponentiallyAttractingSet (h : IsInertialManifold S Φ) :
     IsExponentiallyAttractingSet S (inertialGraph Φ) := h.2.2.2
+
 /-- Bounded subsets of an inertial manifold have finite upper box-counting dimension. -/
 theorem hasFiniteUpperBoxDim_of_subset (hΦ : IsInertialManifold S Φ) {K : Set (E × F)}
     (hK_sub : K ⊆ inertialGraph Φ) (hK_bdd : IsBounded K) : HasFiniteUpperBoxDim K :=
   let := hΦ.finiteDimensional
   (hasFiniteUpperBoxDim_and_le_finrank_of_subset_inertialGraph
     hΦ.exists_lipschitzWith.choose_spec hK_sub hK_bdd).1
+
 /-- Bounded $K \subseteq \mathcal{M}_\Phi$ satisfy $\overline{\dim}_{\mathrm{B}}(K) \le
 \dim_{\mathbb{R}} E$. -/
 theorem realUpperBoxDim_le_finrank_of_subset (hΦ : IsInertialManifold S Φ) {K : Set (E × F)}
@@ -267,11 +302,13 @@ namespace IsInertialManifold
 /-- The graph $\mathcal{M}_\Phi$ of an inertial manifold is closed in $E \times F$. -/
 lemma isClosed_inertialGraph (h : IsInertialManifold S Φ) : IsClosed (inertialGraph Φ) :=
   Dynamics.Semigroup.isClosed_inertialGraph h.continuous
+
 /-- Bounded complete trajectories of $S$ have range contained in $\mathcal{M}_\Phi$. -/
 theorem range_subset_of_isCompleteTrajectory (hΦ : IsInertialManifold S Φ) {γ : ℝ → E × F}
     (hγ : IsCompleteTrajectory S γ) (hbdd : IsBounded (range γ)) :
     range γ ⊆ inertialGraph Φ := hγ.range_subset_of_uniformlyAttracts hΦ.isClosed_inertialGraph
   (hΦ.isExponentiallyAttractingSet.uniformlyAttracts hbdd)
+
 /-- Bounded complete trajectories of $S$ project to bounded complete trajectories of $S_\Phi$. -/
 theorem reduced_isCompleteTrajectory_and_isBounded (hΦ : IsInertialManifold S Φ) {γ : ℝ → E × F}
     (hγ : IsCompleteTrajectory S γ) (hbdd : IsBounded (range γ)) :
@@ -282,11 +319,13 @@ theorem reduced_isCompleteTrajectory_and_isBounded (hΦ : IsInertialManifold S �
         Prod.ext rfl (hΦ.range_subset_of_isCompleteTrajectory hγ hbdd ⟨s, rfl⟩)
       dsimp only [Function.comp_def]; rw [hγ s ht, reducedInertialFamily_apply, ← hγs],
     Set.range_comp Prod.fst γ ▸ LipschitzWith.prod_fst.isBounded_image hbdd⟩
+
 /-- Every global attractor $A$ of $S$ is confined to $\mathcal{M}_\Phi$. -/
 theorem subset_inertialGraph_of_isGlobalAttractor (hΦ : IsInertialManifold S Φ) {A : Set (E × F)}
     (hA : IsGlobalAttractor S A) : A ⊆ inertialGraph Φ :=
   subset_of_isStrictlyInvariant_of_uniformlyAttracts hA.isStrictlyInvariant
     hΦ.isClosed_inertialGraph (hΦ.isExponentiallyAttractingSet.uniformlyAttracts hA.isBounded)
+
 /-- Every compact global attractor $A$ of $S$ equals $\{(p, \Phi(p)) \mid p \in \pi_E(A)\}$. -/
 theorem eq_image_graph_of_isCompactGlobalAttractor (hΦ : IsInertialManifold S Φ) {A : Set (E × F)}
     (hA : IsCompactGlobalAttractor S A) : A = (fun p ↦ (p, Φ p)) '' (Prod.fst '' A) := by
@@ -295,6 +334,7 @@ theorem eq_image_graph_of_isCompactGlobalAttractor (hΦ : IsInertialManifold S �
   exact ⟨fun hz ↦ ⟨p, ⟨(p, q), hz, rfl⟩, rfl, (hsub hz).symm⟩, by
     rintro ⟨_, ⟨⟨p', q'⟩, hz, rfl⟩, rfl, rfl⟩
     exact (Prod.ext rfl (hsub hz) : (p', q') = (p', Φ p')) ▸ hz⟩
+
 /-- Compact global attractors $A$ of $S$ project to compact global attractors of $S_\Phi$. -/
 theorem isCompactGlobalAttractor_fst_image (hΦ : IsInertialManifold S Φ) {A : Set (E × F)}
     (hA : IsCompactGlobalAttractor S A) :
@@ -328,18 +368,24 @@ variable {E F : Type*}
 /-- Split map $G(p, q) = (A_1 p + N_1(p, q), A_2 q + N_2(p, q))$ on $E \times F$. -/
 def splitNonlinearMap [Add E] [Add F] (A₁ : E → E) (A₂ : F → F) (N₁ : E × F → E) (N₂ : E × F → F)
     (z : E × F) : E × F := (A₁ z.1 + N₁ z, A₂ z.2 + N₂ z)
+
 lemma splitNonlinearMap_def [Add E] [Add F] (A₁ : E → E) (A₂ : F → F) (N₁ : E × F → E)
     (N₂ : E × F → F) : splitNonlinearMap A₁ A₂ N₁ N₂ = fun z ↦ (A₁ z.1 + N₁ z, A₂ z.2 + N₂ z) := rfl
+
 @[simp, grind =] lemma splitNonlinearMap_apply [Add E] [Add F] (A₁ : E → E) (A₂ : F → F)
     (N₁ : E × F → E) (N₂ : E × F → F) (z : E × F) :
     splitNonlinearMap A₁ A₂ N₁ N₂ z = (A₁ z.1 + N₁ z, A₂ z.2 + N₂ z) := rfl
+
 /-- Low-mode graph map $f_\Phi(p) = A_1 p + N_1(p, \Phi(p))$ on $E$. -/
 def lowModeGraphMap [Add E] (A₁ : E → E) (N₁ : E × F → E) (Φ : E → F) (p : E) : E :=
   A₁ p + N₁ (p, Φ p)
+
 lemma lowModeGraphMap_def [Add E] (A₁ : E → E) (N₁ : E × F → E) (Φ : E → F) :
     lowModeGraphMap A₁ N₁ Φ = fun p ↦ A₁ p + N₁ (p, Φ p) := rfl
+
 @[simp, grind =] lemma lowModeGraphMap_apply [Add E] (A₁ : E → E) (N₁ : E × F → E) (Φ : E → F)
     (p : E) : lowModeGraphMap A₁ N₁ Φ p = A₁ p + N₁ (p, Φ p) := rfl
+
 private lemma iterate_splitNonlinearMap_inertialGraph_eq [Add E] [Add F] {A₁ : E → E} {A₂ : F → F}
     {N₁ : E × F → E} {N₂ : E × F → F} {Φ : E → F}
     (hinv : splitNonlinearMap A₁ A₂ N₁ N₂ '' inertialGraph Φ ⊆ inertialGraph Φ) (p : E) (n : ℕ) :
@@ -350,16 +396,20 @@ private lemma iterate_splitNonlinearMap_inertialGraph_eq [Add E] [Add F] {A₁ :
   | succ n ih =>
     rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply']
     exact Prod.ext rfl (hinv ⟨_, rfl, rfl⟩)
+
 /-- Backward low-mode inverse $\psi_\Phi = f_\Phi^{-1} : E \to E$ via `Function.invFun`. -/
 noncomputable def lowModeGraphInv [Nonempty E] [Add E] (A₁ : E → E) (N₁ : E × F → E) (Φ : E → F) :
     E → E := Function.invFun (lowModeGraphMap A₁ N₁ Φ)
+
 lemma lowModeGraphInv_def [Nonempty E] [Add E] (A₁ : E → E) (N₁ : E × F → E) (Φ : E → F) :
     lowModeGraphInv A₁ N₁ Φ = Function.invFun (lowModeGraphMap A₁ N₁ Φ) := rfl
+
 /-- Asymptotic phase $p^* = \lim_{k \to \infty} \psi_\Phi^k(\pi_E(G^k(z_0)))$ in $E$. -/
 noncomputable def hadamardAsymptoticPhase [TopologicalSpace E] [Nonempty E] [Add E] [Add F]
     (A₁ : E → E) (A₂ : F → F) (N₁ : E × F → E) (N₂ : E × F → F) (Φ : E → F) (z₀ : E × F) : E :=
   limUnder atTop fun k : ℕ ↦
     (lowModeGraphInv A₁ N₁ Φ)^[k] ((splitNonlinearMap A₁ A₂ N₁ N₂)^[k] z₀).1
+
 lemma hadamardAsymptoticPhase_def [TopologicalSpace E] [Nonempty E] [Add E] [Add F] (A₁ : E → E)
     (A₂ : F → F) (N₁ : E × F → E) (N₂ : E × F → F) (Φ : E → F) :
     hadamardAsymptoticPhase A₁ A₂ N₁ N₂ Φ = fun z₀ ↦ limUnder atTop fun k : ℕ ↦
@@ -370,6 +420,7 @@ section NormedLowModeHelpers
 private lemma dist_mk_fst_apply {E F : Type*} [PseudoMetricSpace E] [NormedAddCommGroup F]
     (Φ : E → F) (z : E × F) : dist z (z.1, Φ z.1) = ‖z.2 - Φ z.1‖ := by
   rw [Prod.dist_eq, dist_self, dist_eq_norm, max_eq_right (norm_nonneg _)]
+
 private lemma norm_highMode_sub_le {Z F : Type*} [PseudoMetricSpace Z] [NormedAddCommGroup F]
     [NormedSpace ℝ F] {A₂ : F →L[ℝ] F} {N₂ : Z → F} {β : ℝ} {L₂ : ℝ≥0}
     (hA₂ : ‖A₂‖ ≤ β) (hN₂ : LipschitzWith L₂ N₂) (q₁ q₂ : F) (z₁ z₂ : Z) :
@@ -379,6 +430,7 @@ private lemma norm_highMode_sub_le {Z F : Type*} [PseudoMetricSpace Z] [NormedAd
   have h1 := (A₂.le_opNorm (q₁ - q₂)).trans (mul_le_mul_of_nonneg_right hA₂ (norm_nonneg _))
   have h2 : ‖N₂ z₁ - N₂ z₂‖ ≤ (L₂ : ℝ) * dist z₁ z₂ := dist_eq_norm (N₂ z₁) _ ▸ hN₂.dist_le_mul _ _
   exact hsplit ▸ (norm_add_le _ _).trans (add_le_add h1 h2)
+
 private lemma graph_pair_diff_bounds {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
     {ℓ : ℝ≥0} {Φ₁ Φ₂ : E →ᵇ F} (hΦ₁ : LipschitzWith ℓ Φ₁) (p₁ p₂ : E) :
     ‖Φ₁ p₁ - Φ₂ p₂‖ ≤ ‖Φ₁ - Φ₂‖ + (ℓ : ℝ) * ‖p₁ - p₂‖ ∧
@@ -400,6 +452,7 @@ private lemma mul_norm_le_apply_aut {A₁ : E ≃L[ℝ] E} {α : ℝ} (hα : 0 <
     (((A₁.symm : E →L[ℝ] E).le_opNorm (A₁ v)).trans
       (mul_le_mul_of_nonneg_right hA₁ (norm_nonneg _)))) hα.le).trans_eq
     (mul_inv_cancel_left₀ hα.ne' _)
+
 private lemma mul_norm_sub_le_norm_lowModeGraphMap_sub [PseudoMetricSpace F] {A₁ : E ≃L[ℝ] E}
     {N₁ : E × F → E} {α : ℝ} {L₁ ℓ : ℝ≥0} (hα : 0 < α) (hA₁ : ‖(A₁.symm : E →L[ℝ] E)‖ ≤ α⁻¹)
     (hN₁ : LipschitzWith L₁ N₁) {Φ : E → F} (hΦ : LipschitzWith ℓ Φ) (p₁ p₂ : E) :
@@ -412,6 +465,7 @@ private lemma mul_norm_sub_le_norm_lowModeGraphMap_sub [PseudoMetricSpace F] {A�
       (mul_le_mul_of_nonneg_left (dist_graph_mk_le hΦ.dist_le_mul p₁ p₂) L₁.coe_nonneg)
   linarith [(mul_norm_le_apply_aut hα hA₁ (p₁ - p₂)).trans
     (hA_eq ▸ (norm_sub_le _ _).trans (add_le_add_right hN_le _))]
+
 private lemma continuous_lowModeGraphMap [PseudoMetricSpace F] {A₁ : E ≃L[ℝ] E} {N₁ : E × F → E}
     {L₁ ℓ : ℝ≥0} (hN₁ : LipschitzWith L₁ N₁) {Φ : E → F} (hΦ : LipschitzWith ℓ Φ) :
     Continuous (lowModeGraphMap A₁ N₁ Φ) :=
@@ -478,14 +532,17 @@ theorem bijective_lowModeGraphMap {Φ : E → F} (hΦ : LipschitzWith ℓ Φ) :
     have hfp : A₁.symm (y - N₁ (p, Φ p)) = p := hH.fixedPoint_isFixedPt
     have hy : y - N₁ (p, Φ p) = A₁ p := by simpa using congr_arg A₁ hfp
     exact ⟨p, by rw [lowModeGraphMap_apply, ← hy, sub_add_cancel]⟩
+
 /-- Right-inverse identity $f_\Phi(\psi_\Phi(y)) = y$ under $L_1 \max(1, \ell) < \alpha$. -/
 theorem lowModeGraphMap_lowModeGraphInv {Φ : E → F} (hΦ : LipschitzWith ℓ Φ) :
     Function.RightInverse (lowModeGraphInv A₁ N₁ Φ) (lowModeGraphMap A₁ N₁ Φ) :=
   Function.rightInverse_invFun (bijective_lowModeGraphMap hα hA₁ hN₁ hgap₁ hΦ).2
+
 /-- Left-inverse identity $\psi_\Phi(f_\Phi(p)) = p$ under $L_1 \max(1, \ell) < \alpha$. -/
 theorem lowModeGraphInv_lowModeGraphMap {Φ : E → F} (hΦ : LipschitzWith ℓ Φ) :
     Function.LeftInverse (lowModeGraphInv A₁ N₁ Φ) (lowModeGraphMap A₁ N₁ Φ) :=
   Function.leftInverse_invFun (bijective_lowModeGraphMap hα hA₁ hN₁ hgap₁ hΦ).1
+
 /-- Norm Lipschitz bound for $\psi_\Phi$ with constant $(\alpha - L_1 \max(1, \ell))^{-1}$. -/
 theorem norm_lowModeGraphInv_sub_le_of_mem {Φ : E → F} (hΦ : LipschitzWith ℓ Φ) (y₁ y₂ : E) :
     ‖lowModeGraphInv A₁ N₁ Φ y₁ - lowModeGraphInv A₁ N₁ Φ y₂‖ ≤
@@ -497,6 +554,7 @@ theorem norm_lowModeGraphInv_sub_le_of_mem {Φ : E → F} (hΦ : LipschitzWith �
     lowModeGraphMap_lowModeGraphInv hα hA₁ hN₁ hgap₁ hΦ y₂] at hle
   exact (inv_mul_cancel_left₀ hpos.ne' _).symm.trans_le
     (mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr hpos.le))
+
 /-- `LipschitzWith` packaging of $\psi_\Phi$ with constant $(\alpha - L_1 \max(1, \ell))^{-1}$. -/
 theorem lipschitzWith_lowModeGraphInv {Φ : E → F} (hΦ : LipschitzWith ℓ Φ) :
     LipschitzWith ⟨(α - (L₁ : ℝ) * max 1 (ℓ : ℝ))⁻¹,
@@ -504,6 +562,7 @@ theorem lipschitzWith_lowModeGraphInv {Φ : E → F} (hΦ : LipschitzWith ℓ Φ
   lipschitzWith_iff_dist_le_mul.mpr fun y₁ y₂ ↦
     dist_eq_norm (lowModeGraphInv A₁ N₁ Φ y₁) _ ▸ dist_eq_norm y₁ y₂ ▸
       norm_lowModeGraphInv_sub_le_of_mem hα hA₁ hN₁ hgap₁ hΦ y₁ y₂
+
 private lemma dist_iterate_lowModeGraphInv_le {Φ : E → F} (hΦ : LipschitzWith ℓ Φ) (m : ℕ)
     (a b : E) : dist ((lowModeGraphInv A₁ N₁ Φ)^[m] a) ((lowModeGraphInv A₁ N₁ Φ)^[m] b) ≤
       ((α - (L₁ : ℝ) * max 1 (ℓ : ℝ))⁻¹) ^ m * dist a b :=
@@ -573,17 +632,20 @@ lemma lipschitzWith_hadamardTransformAux {Φ : E → F} (hΦ : LipschitzWith ℓ
   exact hp_sub.trans (((mul_le_mul_of_nonneg_left
     (norm_lowModeGraphInv_sub_le_of_mem hα hA₁ hN₁ hgap₁ hΦ y₁ y₂) (by positivity)).trans_eq
       (mul_assoc _ _ _).symm).trans (mul_le_mul_of_nonneg_right hdiv_le (norm_nonneg _)))
+
 /-- Bundled Hadamard graph transform $\mathcal{T} : \mathcal{G}_\ell \to \mathcal{G}_\ell$. -/
 noncomputable def hadamardGraphTransform (Φ : boundedLipschitzGraphSet (E := E) (F := F) ℓ) :
     boundedLipschitzGraphSet (E := E) (F := F) ℓ :=
   let hlip := lipschitzWith_hadamardTransformAux hα hA₁ hA₂ hN₁ hN₂ hgap₁ hgap₂ Φ.2
   ⟨BoundedContinuousFunction.ofNormedAddCommGroup _ hlip.continuous (β * ‖Φ.1‖ + M₂)
     (norm_hadamardTransformAux_le hA₂ hN₂_bdd Φ.1), hlip⟩
+
 lemma hadamardGraphTransform_def (Φ : boundedLipschitzGraphSet (E := E) (F := F) ℓ) :
     (hadamardGraphTransform hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ Φ : E →ᵇ F) =
       BoundedContinuousFunction.ofNormedAddCommGroup _
         (lipschitzWith_hadamardTransformAux hα hA₁ hA₂ hN₁ hN₂ hgap₁ hgap₂ Φ.2).continuous
         (β * ‖Φ.1‖ + M₂) (norm_hadamardTransformAux_le hA₂ hN₂_bdd Φ.1) := rfl
+
 @[simp, grind =] lemma hadamardGraphTransform_apply
     (Φ : boundedLipschitzGraphSet (E := E) (F := F) ℓ) (y : E) :
     (hadamardGraphTransform hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ Φ : E →ᵇ F) y =
@@ -618,13 +680,16 @@ variable [CompleteSpace F] (hκ : β + (L₂ : ℝ) + (ℓ : ℝ) * (L₁ : ℝ)
 noncomputable def hadamardFixedPoint : E →ᵇ F :=
   ((contractingWith_hadamardGraphTransform hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ hκ).fixedPoint
     (hadamardGraphTransform hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂)).1
+
 lemma hadamardFixedPoint_def : hadamardFixedPoint hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ hκ =
     ((contractingWith_hadamardGraphTransform hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ hκ).fixedPoint
       (hadamardGraphTransform hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂)).1 := rfl
+
 lemma hadamardFixedPoint_mem :
     hadamardFixedPoint hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ hκ ∈ boundedLipschitzGraphSet ℓ :=
   ((contractingWith_hadamardGraphTransform hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ hκ).fixedPoint
     (hadamardGraphTransform hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂)).2
+
 lemma lipschitzWith_hadamardFixedPoint :
     LipschitzWith ℓ (hadamardFixedPoint hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ hκ) :=
   hadamardFixedPoint_mem hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ hκ
@@ -648,6 +713,7 @@ theorem image_inertialGraph_subset_iff_eq_hadamardFixedPoint {Φ : E →ᵇ F}
         at hy⟩
   rw [hinv_iff]; exact ⟨fun hfp ↦ congr_arg Subtype.val (hcontr.fixedPoint_unique hfp),
     fun heq ↦ by subst heq; exact hcontr.fixedPoint_isFixedPt⟩
+
 private lemma image_inertialGraph_hadamardFixedPoint_subset : splitNonlinearMap A₁ A₂ N₁ N₂ ''
     inertialGraph (hadamardFixedPoint hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ hκ) ⊆
     inertialGraph (hadamardFixedPoint hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ hκ) :=
@@ -759,6 +825,7 @@ theorem hadamardAsymptoticPhase_spec
       (hΦ_lip.trans (mul_le_mul_of_nonneg_left (hp_bound n) ℓ.coe_nonneg))
       (norm_snd_iterate_sub_hadamardFixedPoint_le
         hα hA₁ hA₂ hN₁ hN₂ hN₂_bdd hgap₁ hgap₂ hκ z₀ n)).trans_eq (by ring))
+
 /-- Uniqueness of $p^* \in E$ with $\lim_{n \to \infty} \theta^n \|p_n' - p_n\| = 0$. -/
 theorem eq_hadamardAsymptoticPhase_of_tendsto
     (hgap₃ : β + (L₂ : ℝ) + (ℓ : ℝ) * (L₁ : ℝ) < α - (L₁ : ℝ) * max 1 (ℓ : ℝ)) {z₀ : E × F}
@@ -819,6 +886,7 @@ theorem zero_mem_boundedLipschitzGraphSet {E F : Type*} [PseudoMetricSpace E]
     [SeminormedAddCommGroup F] (ℓ : ℝ≥0) :
     (0 : E →ᵇ F) ∈ boundedLipschitzGraphSet (E := E) (F := F) ℓ :=
   lipschitzWith_iff_dist_le_mul.mpr fun _ _ ↦ by simp only [zero_apply, dist_self]; positivity
+
 /-- Non-tautology witness on nontrivial $E, F$: $\exists \Phi,\; \Phi \notin \mathcal{G}_\ell$. -/
 theorem exists_not_mem_boundedLipschitzGraphSet {E F : Type*} [MetricSpace E] [Nontrivial E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [Nontrivial F] (ℓ : ℝ≥0) :
@@ -839,16 +907,20 @@ theorem exists_not_mem_boundedLipschitzGraphSet {E F : Type*} [MetricSpace E] [N
   rw [show Φ p₁ = 0 by simp [Φ], show Φ p₂ = (c * dist p₂ p₁) • v by simp [Φ], dist_zero_right,
     norm_smul, hv, mul_one, Real.norm_of_nonneg (mul_nonneg hc.le hd_pos.le)] at hle
   dsimp [c] at hle; nlinarith
+
 /-- Product semigroup $S(t)(p, q) = (S_E(t)(p), e^{-\gamma t} q)$ on $E \times F$. -/
 noncomputable def splitExpContractionSemigroup {E F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] (S_E : ℝ → E → E) (γ : ℝ) (t : ℝ) (z : E × F) : E × F :=
   (S_E t z.1, expContractionFlow γ t z.2)
+
 lemma splitExpContractionSemigroup_def {E F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (S_E : ℝ → E → E) (γ : ℝ) : splitExpContractionSemigroup (F := F) S_E γ =
       fun t z ↦ (S_E t z.1, expContractionFlow γ t z.2) := rfl
+
 @[simp, grind =] lemma splitExpContractionSemigroup_apply {E F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] (S_E : ℝ → E → E) (γ t : ℝ) (z : E × F) :
     splitExpContractionSemigroup S_E γ t z = (S_E t z.1, Real.exp (-γ * t) • z.2) := rfl
+
 /-- `splitExpContractionSemigroup S_E γ` preserves `IsContinuousSemigroup`. -/
 theorem isContinuousSemigroup_splitExpContractionSemigroup {E F : Type*} [TopologicalSpace E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {S_E : ℝ → E → E} (hSE : IsContinuousSemigroup S_E)
@@ -858,6 +930,7 @@ theorem isContinuousSemigroup_splitExpContractionSemigroup {E F : Type*} [Topolo
     fun _ _ ht hs ⟨p, q⟩ ↦ Prod.ext (hSE.map_add ht hs p) (hF.map_add ht hs q),
     fun _ ht ↦ ((hSE.continuous_map ht).comp continuous_fst).prodMk
       ((hF.continuous_map ht).comp continuous_snd)⟩
+
 /-- Under `splitExpContractionSemigroup S_E γ`, $\mathcal{M}_0$ attracts bounded sets at rate
 $\gamma$. -/
 theorem exponentiallyAttractsAtRate_zero_splitExpContractionSemigroup {E F : Type*}
@@ -875,6 +948,7 @@ theorem exponentiallyAttractsAtRate_zero_splitExpContractionSemigroup {E F : Typ
       (Real.exp_pos _).le
   exact (infEDist_le_edist_of_mem (y := (S_E t p, (0 : F))) (by simp)).trans
     ((edist_dist _ _).trans_le (ENNReal.ofReal_le_ofReal hd))
+
 /-- For finite-dimensional $E$ and $\gamma > 0$, $0 : E \to F$ is an inertial manifold. -/
 theorem isInertialManifold_zero_splitExpContractionSemigroup {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -883,12 +957,14 @@ theorem isInertialManifold_zero_splitExpContractionSemigroup {E F : Type*} [Norm
   refine ⟨inferInstance, ⟨0, LipschitzWith.const 0⟩, ?_,
     ⟨γ, hγ, fun _ hD ↦ exponentiallyAttractsAtRate_zero_splitExpContractionSemigroup S_E γ hD⟩⟩
   intro t _ ⟨p, q⟩ hq; rw [mem_inertialGraph_iff, Pi.zero_apply] at hq; subst hq; simp
+
 /-- Positive witness on $\mathbb{R}^2$: $0$ is inertial for $S(t)(p, q) = (e^{-t}p, e^{-2t}q)$. -/
 theorem isInertialManifold_zero_real_split : IsInertialManifold
     (fun t (z : ℝ × ℝ) ↦ (Real.exp (-t) * z.1, Real.exp (-2 * t) * z.2)) (0 : ℝ → ℝ) := by
   have h_eq : (fun t (z : ℝ × ℝ) ↦ (Real.exp (-t) * z.1, Real.exp (-2 * t) * z.2)) =
       splitExpContractionSemigroup (expContractionFlow 1) 2 := by ext t ⟨p, q⟩ <;> simp
   exact h_eq ▸ isInertialManifold_zero_splitExpContractionSemigroup (expContractionFlow 1) two_pos
+
 private lemma hausdorffESemidist_singleton_inertialGraph_zero {E F : Type*} [PseudoMetricSpace E]
     [PseudoMetricSpace F] [Zero F] (p : E) (q : F) :
     hausdorffESemidist ({(p, q)} : Set (E × F)) (inertialGraph (0 : E → F)) = edist q 0 := by
@@ -898,10 +974,12 @@ private lemma hausdorffESemidist_singleton_inertialGraph_zero {E F : Type*} [Pse
   · rw [Prod.edist_eq, edist_self, max_eq_right zero_le]
   · rw [mem_inertialGraph_iff, Pi.zero_apply] at hq'; subst hq'
     rw [Prod.edist_eq]; exact le_max_right _ _
+
 /-- Explicit distance $d_H^{\mathrm{ext}}(\{(0, 1)\}, \mathbb{R} \times \{0\}) = 1$. -/
 theorem hausdorffESemidist_singleton_zero_one_inertialGraph_zero :
     hausdorffESemidist ({((0 : ℝ), (1 : ℝ))} : Set (ℝ × ℝ)) (inertialGraph (0 : ℝ → ℝ)) = 1 := by
   rw [hausdorffESemidist_singleton_inertialGraph_zero, edist_dist]; norm_num
+
 /-- Non-tautology witness on `[Nontrivial F]`: $0$ is not inertial for $S_{\mathrm{id}}$. -/
 theorem not_isInertialManifold_zero_id {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [Nontrivial F] :
@@ -915,9 +993,11 @@ theorem not_isInertialManifold_zero_id {E F : Type*} [NormedAddCommGroup E] [Nor
     exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hC (Real.exp_pos _).le)).mp ht_le
   exact (norm_pos_iff.mpr hq₀).not_ge <| ge_of_tendsto
     (tendsto_const_mul_exp_neg_mul_atTop_nhds_zero hω C) ((eventually_ge_atTop (0 : ℝ)).mono hconst)
+
 /-- Negative witness on $\mathbb{R}^2$: $0$ is not inertial for $S_{\mathrm{id}}$. -/
 theorem not_isInertialManifold_zero_real_id :
     ¬ IsInertialManifold (fun (_ : ℝ) (z : ℝ × ℝ) ↦ z) (0 : ℝ → ℝ) := not_isInertialManifold_zero_id
+
 /-- Active witness on Banach spaces $E, F$: $G(p, q) = (p, \frac{1}{4} q)$ satisfies all Hadamard
 spectral-gap conditions ($\alpha = 1$, $\beta = 1/4$, $\ell = 1$, $\kappa = 1/4 < 1$) with fixed
 point $\Phi^* = 0$ and asymptotic phase $p^*(0, 0) = 0$. -/

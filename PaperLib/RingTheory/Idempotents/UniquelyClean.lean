@@ -70,12 +70,15 @@ variable {R : Type*} [Ring R]
 such that `x - e` is a unit. -/
 def IsUniquelyCleanElem (x : R) : Prop :=
   ∃! e : R, IsIdempotentElem e ∧ IsUnit (x - e)
+
 /-- Definitional equality for `Ring.IsUniquelyCleanElem`. -/
 theorem isUniquelyCleanElem_def (x : R) :
     IsUniquelyCleanElem x = (∃! e : R, IsIdempotentElem e ∧ IsUnit (x - e)) := rfl
+
 /-- Unfolding equivalence for `Ring.IsUniquelyCleanElem`. -/
 @[simp, grind =] theorem isUniquelyCleanElem_iff {x : R} :
     IsUniquelyCleanElem x ↔ ∃! e : R, IsIdempotentElem e ∧ IsUnit (x - e) := Iff.rfl
+
 /-- An element `x : R` is uniquely clean if and only if there is a unique pair `(e, u)` consisting
 of an idempotent `e` and a unit `u : Rˣ` satisfying `(e : R) + u = x`. -/
 theorem isUniquelyCleanElem_iff_existsUnique_pair {x : R} :
@@ -102,10 +105,12 @@ theorem isUniquelyCleanElem_iff_existsUnique_pair {x : R} :
     · rintro e' ⟨he', hu'⟩
       have heq := huniq (⟨e', he'⟩, hu'.unit) (by simp only [IsUnit.unit_spec, add_sub_cancel])
       exact congrArg (fun p : {e : R // IsIdempotentElem e} × Rˣ ↦ (p.1 : R)) heq
+
 /-- Every uniquely clean element is clean. -/
 theorem IsUniquelyCleanElem.isCleanElem {x : R} (hx : IsUniquelyCleanElem x) : IsCleanElem x := by
   obtain ⟨e, ⟨he, hu⟩, _⟩ := isUniquelyCleanElem_iff.mp hx
   exact isCleanElem_iff.mpr ⟨e, x - e, he, hu, (add_sub_cancel e x).symm⟩
+
 /-- `Ring.IsUniquelyCleanElem` is preserved under `x ↦ 1 - x`. -/
 theorem IsUniquelyCleanElem.one_sub {x : R} (hx : IsUniquelyCleanElem x) :
     IsUniquelyCleanElem (1 - x) := by
@@ -117,10 +122,12 @@ theorem IsUniquelyCleanElem.one_sub {x : R} (hx : IsUniquelyCleanElem x) :
     have hsub : x - (1 - f) = -(1 - x - f) := by abel
     have h1f : 1 - f = e := huniq (1 - f) ⟨hf.one_sub, hsub ▸ huf.neg⟩
     exact (sub_sub_cancel 1 f).symm.trans (congrArg (1 - ·) h1f)
+
 /-- Equivalence of `Ring.IsUniquelyCleanElem` at `1 - x` and `x`. -/
 theorem isUniquelyCleanElem_one_sub_iff {x : R} :
     IsUniquelyCleanElem (1 - x) ↔ IsUniquelyCleanElem x :=
   ⟨fun h ↦ sub_sub_cancel 1 x ▸ h.one_sub, IsUniquelyCleanElem.one_sub⟩
+
 /-- Zero is uniquely clean in every ring `R` (with unique idempotent `1`). -/
 theorem isUniquelyCleanElem_zero : IsUniquelyCleanElem (0 : R) := by
   refine isUniquelyCleanElem_iff.mpr ⟨1, ⟨IsIdempotentElem.one, ?_⟩, ?_⟩
@@ -131,14 +138,17 @@ theorem isUniquelyCleanElem_zero : IsUniquelyCleanElem (0 : R) := by
       have hnegu : IsUnit (-e) := hneg ▸ hue
       exact (neg_neg e) ▸ hnegu.neg
     exact (IsIdempotentElem.iff_eq_one_of_isUnit hu).mp he
+
 /-- One is uniquely clean in every ring `R` (with unique idempotent `0`). -/
 theorem isUniquelyCleanElem_one : IsUniquelyCleanElem (1 : R) := by
   simpa only [sub_zero] using (isUniquelyCleanElem_zero (R := R)).one_sub
+
 variable (R) in
 /-- A ring `R` is *uniquely clean* (Nicholson–Zhou) if every element of `R` is uniquely clean. -/
 class IsUniquelyCleanRing : Prop where
   /-- Every element of `R` is uniquely the sum of an idempotent and a unit. -/
   isUniquelyCleanElem : ∀ x : R, IsUniquelyCleanElem x
+
 /-- Characterization of `Ring.IsUniquelyCleanRing`. -/
 @[grind =]
 theorem isUniquelyCleanRing_iff : IsUniquelyCleanRing R ↔ ∀ x : R, IsUniquelyCleanElem x :=
@@ -186,11 +196,13 @@ instance (priority := 100) IsUniquelyCleanRing.isIdempotentCentral [IsUniquelyCl
     IsIdempotentCentral R where
   mem_center_of_isIdempotentElem _ he :=
     he.mem_center_of_isUniquelyCleanElem_add_one (IsUniquelyCleanRing.isUniquelyCleanElem _)
+
 /-- In an abelian (`Ring.IsIdempotentCentral`) ring, every uniquely clean element is strongly
 clean. -/
 theorem IsUniquelyCleanElem.isStronglyCleanElem [IsIdempotentCentral R] {x : R}
     (hx : IsUniquelyCleanElem x) : IsStronglyCleanElem x :=
   (isExchangeElem_tfae x).out 2 1 |>.mp hx.isCleanElem
+
 /-- Every uniquely clean ring is strongly clean. -/
 instance (priority := 100) IsUniquelyCleanRing.toIsStronglyCleanRing [IsUniquelyCleanRing R] :
     IsStronglyCleanRing R where
@@ -219,6 +231,7 @@ theorem isUniquelyCleanElem_iff (σ : R ≃+* S) {x : R} :
     have hsub : x - σ.symm f = σ.symm (σ x - f) := by rw [map_sub, σ.symm_apply_apply]
     have hfe : σ.symm f = e := huniq (σ.symm f) ⟨hf.map σ.symm, hsub ▸ huf.map σ.symm⟩
     exact (σ.apply_symm_apply f).symm.trans (congrArg σ hfe)
+
 /-- Isomorphism invariance of `Ring.IsUniquelyCleanRing`. -/
 theorem isUniquelyCleanRing_iff (σ : R ≃+* S) :
     Ring.IsUniquelyCleanRing R ↔ Ring.IsUniquelyCleanRing S := by
@@ -282,6 +295,7 @@ private theorem pi_isUnit_iff {ι : Type*} {A : ι → Type*} [∀ i, Ring (A i)
   refine ⟨⟨x, fun i ↦ ((u i)⁻¹ : (A i)ˣ).1, funext fun i ↦ ?_, funext fun i ↦ ?_⟩, rfl⟩
   · simp only [Pi.mul_apply, Pi.one_apply, ← hu i, Units.mul_inv]
   · simp only [Pi.mul_apply, Pi.one_apply, ← hu i, Units.inv_mul]
+
 /-- An element `x : ∀ i, A i` of a direct product of rings is uniquely clean if and only if each
 coordinate `x i` is uniquely clean. -/
 theorem isUniquelyCleanElem_iff {ι : Type*} {A : ι → Type*} [∀ i, Ring (A i)]
@@ -421,6 +435,7 @@ theorem IsUniquelyCleanRing.sub_one_mem_jacobson_of_isUnit [IsUniquelyCleanRing 
     exact he'.trans h0.symm
   rw [he_zero, sub_zero] at hv_eq
   exact hv_eq ▸ v.isUnit
+
 /-- In any uniquely clean ring `R`, `(2 : R)` belongs to the Jacobson radical `Ring.jacobson R`. -/
 theorem two_mem_jacobson_of_isUniquelyCleanRing [IsUniquelyCleanRing R] :
     (2 : R) ∈ Ring.jacobson R := by
@@ -439,6 +454,7 @@ namespace BooleanRing
 @[instance_reducible]
 def ofIsIdempotentElem (R : Type*) [Ring R] (h : ∀ x : R, IsIdempotentElem x) : BooleanRing R :=
   { ‹Ring R› with isIdempotentElem := h }
+
 /-- Every Boolean ring has trivial Jacobson radical `Ring.jacobson B = ⊥`. -/
 theorem jacobson_eq_bot {B : Type*} [BooleanRing B] : Ring.jacobson B = ⊥ := by
   rw [eq_bot_iff]
@@ -446,6 +462,7 @@ theorem jacobson_eq_bot {B : Type*} [BooleanRing B] : Ring.jacobson B = ⊥ := b
   rw [Ideal.mem_bot]
   exact (BooleanRing.isIdempotentElem x).eq_zero_of_mem_jacobson_bot
     (by rwa [Ideal.jacobson_bot])
+
 /-- Every Boolean ring is uniquely clean. -/
 instance (priority := 100) toIsUniquelyCleanRing {B : Type*} [BooleanRing B] :
     Ring.IsUniquelyCleanRing B where
@@ -484,6 +501,7 @@ theorem isUniquelyCleanRing_and_jacobson_eq_bot_iff_forall_isIdempotentElem :
       _ = e + 1 := by rw [zero_mul, add_zero]
   · let _ : BooleanRing R := BooleanRing.ofIsIdempotentElem R h
     exact ⟨BooleanRing.toIsUniquelyCleanRing, BooleanRing.jacobson_eq_bot⟩
+
 /-- In an abelian (`Ring.IsIdempotentCentral`) ring, idempotents congruent modulo `Ring.jacobson R`
 are equal. -/
 theorem _root_.IsIdempotentElem.eq_of_sub_mem_jacobson [IsIdempotentCentral R] {e f : R}
@@ -506,6 +524,7 @@ theorem _root_.IsIdempotentElem.eq_of_sub_mem_jacobson [IsIdempotentCentral R] {
   have h2 : (1 - e) * f = 0 := h1ef_idem.eq_zero_of_mem_jacobson_bot (by rwa [Ideal.jacobson_bot])
   have hdiff : e - f = e * (1 - f) - (1 - e) * f := by noncomm_ring
   exact sub_eq_zero.mp (by rw [hdiff, h1, h2, sub_zero])
+
 /-- In an abelian (`Ring.IsIdempotentCentral`) ring `R`, `R` is uniquely clean if and only if
 every element differs from an idempotent by an element of `Ring.jacobson R`. -/
 theorem isUniquelyCleanRing_iff_exists_sub_mem_jacobson [IsIdempotentCentral R] :
@@ -567,6 +586,7 @@ theorem isUniquelyCleanRing_iff_exists_sub_mem_jacobson [IsIdempotentCentral R] 
       exact heq ▸ (Ring.jacobson R).sub_mem hxf1 hxe
     exact (he.eq_of_sub_mem_jacobson hf.one_sub he1f).symm |> fun h ↦ by
       rw [← sub_sub_cancel 1 f, ← h]
+
 /-- **Nicholson–Zhou Jacobson characterization** (existential form): `R` is uniquely clean if and
 only if `R` is abelian and every element differs from an idempotent by an element of
 `Ring.jacobson R`. -/
@@ -575,6 +595,7 @@ theorem isUniquelyCleanRing_iff_isIdempotentCentral_and_exists_sub_mem_jacobson 
       IsIdempotentCentral R ∧ ∀ x : R, ∃ e : R, IsIdempotentElem e ∧ x - e ∈ Ring.jacobson R :=
   ⟨fun _ ↦ ⟨inferInstance, isUniquelyCleanRing_iff_exists_sub_mem_jacobson.mp ‹_›⟩,
     fun ⟨_, h⟩ ↦ isUniquelyCleanRing_iff_exists_sub_mem_jacobson.mpr h⟩
+
 /-- **Nicholson–Zhou Jacobson characterization** (unique form): `R` is uniquely clean if and only
 if `R` is abelian and every element differs from a unique idempotent by an element of
 `Ring.jacobson R`. -/
@@ -628,6 +649,7 @@ theorem isIdempotentElem_snd_eq_zero_of_isUniquelyCleanRing [Ring.IsUniquelyClea
   calc e.snd = ((↑u⁻¹ : R) * (u : R)) • e.snd := by rw [u.inv_mul, one_smul]
     _ = (↑u⁻¹ : R) • ((1 - (2 : R) * e.fst) • e.snd) := by rw [mul_smul]; rfl
     _ = 0 := by rw [hact, smul_zero]
+
 /-- Descent to the base ring: if `TrivSqZeroExt R V` is uniquely clean, then `R` is uniquely clean
 (via `TrivSqZeroExt.fstHom ℕ R V`). -/
 theorem isUniquelyCleanRing_base_of_trivSqZeroExt
@@ -642,6 +664,7 @@ theorem isUniquelyCleanRing_base_of_trivSqZeroExt
   · have hfinl : (inl f : TrivSqZeroExt R V) = e :=
       huniq (inl f) ⟨hf.map (inlHom R V), by rw [← inl_sub, isUnit_inl_iff]; exact huf⟩
     exact (fst_inl V f).symm.trans (congrArg π hfinl)
+
 /-- **Nicholson–Zhou extension theorem**: `TrivSqZeroExt R V` is uniquely clean if and only if
 `R` is uniquely clean and every idempotent `e : R` acts centrally on `V`. -/
 theorem isUniquelyCleanRing_iff :
@@ -666,21 +689,25 @@ theorem isUniquelyCleanRing_iff :
         huniq f.fst ⟨hf.map (fstHom ℕ R V).toRingHom,
           by simpa only [fst_sub] using isUnit_iff_isUnit_fst.mp huf⟩
       exact TrivSqZeroExt.ext hffst hfsnd
+
 /-- Sufficiency form of the Nicholson–Zhou trivial square-zero extension theorem. -/
 theorem isUniquelyCleanRing_of_forall_op_smul_eq [Ring.IsUniquelyCleanRing R]
     (hcomm : ∀ e : R, IsIdempotentElem e → ∀ v : V, MulOpposite.op e • v = e • v) :
     Ring.IsUniquelyCleanRing (TrivSqZeroExt R V) :=
   isUniquelyCleanRing_iff.mpr ⟨‹_›, hcomm⟩
+
 /-- When `[IsCentralScalar R V]`, `TrivSqZeroExt R V` is uniquely clean whenever `R` is. -/
 theorem isUniquelyCleanRing_of_isCentralScalar [Ring.IsUniquelyCleanRing R] [IsCentralScalar R V] :
     Ring.IsUniquelyCleanRing (TrivSqZeroExt R V) :=
   isUniquelyCleanRing_of_forall_op_smul_eq fun e _ v ↦ op_smul_eq_smul e v
+
 /-- For any uniquely clean ring `R`, `TrivSqZeroExt R R` (in particular `DualNumber R`) is uniquely
 clean. -/
 instance isUniquelyCleanRing_self [Ring.IsUniquelyCleanRing R] :
     Ring.IsUniquelyCleanRing (TrivSqZeroExt R R) :=
   isUniquelyCleanRing_of_forall_op_smul_eq fun _ he v ↦
     (Ring.IsIdempotentCentral.commute_of_isIdempotentElem he v).symm.eq
+
 /-- If `R` is uniquely clean and has no idempotents other than `0` and `1`, then
 `TrivSqZeroExt R V` is uniquely clean for every `(R, R)`-bimodule `V`. -/
 theorem isUniquelyCleanRing_of_idempotent_eq_zero_or_one [Ring.IsUniquelyCleanRing R]
@@ -703,13 +730,21 @@ structure SkewZModTwo : Type where
   deriving DecidableEq
 namespace SkewZModTwo
 instance : Zero SkewZModTwo := ⟨⟨0⟩⟩
+
 instance : Add SkewZModTwo := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg SkewZModTwo := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub SkewZModTwo := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 @[simp, grind =] theorem val_zero : (0 : SkewZModTwo).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (x y : SkewZModTwo) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_neg (x : SkewZModTwo) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem val_sub (x y : SkewZModTwo) : (x - y).val = x.val - y.val := rfl
+
 instance : AddCommGroup SkewZModTwo where
   add_assoc a b c := by ext; exact add_assoc a.val b.val c.val
   zero_add a := by ext; exact zero_add a.val
@@ -719,6 +754,7 @@ instance : AddCommGroup SkewZModTwo where
   sub_eq_add_neg a b := by ext; exact sub_eq_add_neg a.val b.val
   neg_add_cancel a := by ext; exact neg_add_cancel a.val
   add_comm a b := by ext; exact add_comm a.val b.val
+
 instance : Module (ZMod 2 × ZMod 2) SkewZModTwo where
   smul r x := ⟨r.1 * x.val⟩
   one_smul x := by ext; exact one_mul x.val
@@ -727,6 +763,7 @@ instance : Module (ZMod 2 × ZMod 2) SkewZModTwo where
   smul_add r x y := by ext; exact mul_add r.1 x.val y.val
   add_smul r s x := by ext; exact add_mul r.1 s.1 x.val
   zero_smul x := by ext; exact zero_mul x.val
+
 instance : Module (ZMod 2 × ZMod 2)ᵐᵒᵖ SkewZModTwo where
   smul r x := ⟨r.unop.2 * x.val⟩
   one_smul x := by ext; exact one_mul x.val
@@ -740,13 +777,16 @@ instance : Module (ZMod 2 × ZMod 2)ᵐᵒᵖ SkewZModTwo where
   smul_add r x y := by ext; exact mul_add r.unop.2 x.val y.val
   add_smul r s x := by ext; exact add_mul r.unop.2 s.unop.2 x.val
   zero_smul x := by ext; exact zero_mul x.val
+
 instance : SMulCommClass (ZMod 2 × ZMod 2) (ZMod 2 × ZMod 2)ᵐᵒᵖ SkewZModTwo where
   smul_comm r s x := by
     ext
     change r.1 * (s.unop.2 * x.val) = s.unop.2 * (r.1 * x.val)
     ring
+
 @[simp, grind =]
 theorem val_smul (r : ZMod 2 × ZMod 2) (x : SkewZModTwo) : (r • x).val = r.1 * x.val := rfl
+
 @[simp, grind =]
 theorem val_op_smul (r : ZMod 2 × ZMod 2) (x : SkewZModTwo) :
     (MulOpposite.op r • x).val = r.2 * x.val := rfl
@@ -761,6 +801,7 @@ instance isUniquelyCleanRing_two : Ring.IsUniquelyCleanRing (ZMod 2) := by
   let _ : BooleanRing (ZMod 2) :=
     BooleanRing.ofIsIdempotentElem (ZMod 2) fun x ↦ show x * x = x by revert x; decide
   exact BooleanRing.toIsUniquelyCleanRing
+
 /-- `ZMod 4` is a non-Boolean uniquely clean ring (`2 ≠ 0`, `Ring.jacobson (ZMod 4) ≠ ⊥`). -/
 instance isUniquelyCleanRing_four : Ring.IsUniquelyCleanRing (ZMod 4) := by
   refine Ring.isUniquelyCleanRing_iff.mpr fun x ↦ Ring.isUniquelyCleanElem_iff.mpr ?_
@@ -800,6 +841,7 @@ instance isUniquelyCleanRing_four : Ring.IsUniquelyCleanRing (ZMod 4) := by
     · rfl
     · exact absurd (by
         simpa only [show (3 : ZMod 4) - 1 = 2 by decide] using hue) hnu2
+
 /-- `ZMod 3` is strongly clean yet *not* uniquely clean: `2 = 0 + 2 = 1 + 1` admits two distinct
 idempotent-unit decompositions. -/
 theorem not_isUniquelyCleanRing_three : ¬ Ring.IsUniquelyCleanRing (ZMod 3) := by
@@ -826,6 +868,7 @@ namespace TrivSqZeroExt
 is uniquely clean. -/
 theorem isUniquelyCleanRing_zmod_two_prod : Ring.IsUniquelyCleanRing (ZMod 2 × ZMod 2) :=
   inferInstance
+
 /-- Sharpness witness: the idempotent `inl (1, 0)` of `TrivSqZeroExt (ZMod 2 × ZMod 2) SkewZModTwo`
 does not lie in the center (`inl (1, 0) * inr ⟨1⟩ ≠ inr ⟨1⟩ * inl (1, 0)`). -/
 theorem not_mem_center_inl_one_zero_skewZModTwo :
@@ -837,6 +880,7 @@ theorem not_mem_center_inl_one_zero_skewZModTwo :
   have hsnd := congrArg (fun x : TrivSqZeroExt (ZMod 2 × ZMod 2) SkewZModTwo ↦ x.snd.val) hcomm
   simp only [snd_inr, SkewZModTwo.val_op_smul, SkewZModTwo.val_smul, zero_mul, one_mul] at hsnd
   exact (by decide : (0 : ZMod 2) ≠ 1) hsnd
+
 /-- Sharpness witness: even though `ZMod 2 × ZMod 2` is uniquely clean, the trivial square-zero
 extension `TrivSqZeroExt (ZMod 2 × ZMod 2) SkewZModTwo` is *not* uniquely clean. -/
 theorem not_isUniquelyCleanRing_skewZModTwo :

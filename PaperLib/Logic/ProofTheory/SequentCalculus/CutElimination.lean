@@ -420,32 +420,39 @@ theorem isEmpty_nil_nil : IsEmpty (LKDeriv ([] : List (PropForm α)) []) :=
 /-- Positive witness for `LKDeriv.IsCutFree` over `Bool`. -/
 theorem exists_isCutFree_bool : ∃ (Γ Δ : List (PropForm Bool)) (d : LKDeriv Γ Δ), d.IsCutFree :=
   ⟨[.var true], [.var true], .id (.var true), trivial⟩
+
 /-- Negative witness for `LKDeriv.IsCutFree` over `Bool`. -/
 theorem exists_not_isCutFree_bool :
     ∃ (Γ Δ : List (PropForm Bool)) (d : LKDeriv Γ Δ), ¬ d.IsCutFree :=
   ⟨[.var true], [.var true],
     .cut (.var true) (Δ₁ := []) (Δ₂ := [.var true]) (.id (.var true))
       (.weakL (.var true) (.id (.var true))), fun h ↦ h⟩
+
 /-- Modus ponens `(φ → ψ), φ ⇒ ψ` as an explicit minimal (`IsLM`) derivation tree. -/
 def modusPonensLM (φ ψ : PropForm α) : LKDeriv [φ.imp ψ, φ] [ψ] :=
   .impL φ ψ (Δ₁ := []) (Δ₂ := [ψ]) (.id φ)
     (.exchL [] [] φ ψ (.weakL φ (.id ψ)))
+
 /-- `LKDeriv.modusPonensLM` belongs to the minimal calculus `IsLM`. -/
 @[simp] theorem isLM_modusPonensLM (φ ψ : PropForm α) : (modusPonensLM φ ψ).IsLM :=
   ⟨rfl, Nat.le_refl 1, trivial, Nat.le_refl 1, Nat.le_refl 1, trivial⟩
+
 /-- Positive witness for `LKDeriv.IsLM` over `Bool` exercising `impL`, `exchL`, and `weakL`. -/
 theorem exists_isLM_bool : ∃ (Γ Δ : List (PropForm Bool)) (d : LKDeriv Γ Δ), d.IsLM :=
   ⟨[(PropForm.var true).imp (.var false), .var true], [.var false],
     modusPonensLM (.var true) (.var false), isLM_modusPonensLM _ _⟩
+
 /-- Negative witness for `LKDeriv.IsLM` over `Bool` (`botL` is intuitionistic, not minimal). -/
 theorem exists_not_isLM_bool : ∃ (Γ Δ : List (PropForm Bool)) (d : LKDeriv Γ Δ), ¬ d.IsLM :=
   ⟨[.bot], [], .botL, fun h ↦ h⟩
+
 /-- Positive witness for `LKDeriv.IsLI` over `Bool` exercising `impL` and `botL`. -/
 theorem exists_isLI_bool : ∃ (Γ Δ : List (PropForm Bool)) (d : LKDeriv Γ Δ), d.IsLI :=
   ⟨[(PropForm.var true).imp .bot, .var true], [],
     .impL (.var true) .bot (Δ₁ := []) (Δ₂ := []) (.id (.var true))
       (.exchL [] [] (.var true) .bot (.weakL (.var true) .botL)),
     ⟨rfl, Nat.zero_le 1, trivial, Nat.zero_le 1, Nat.zero_le 1, trivial⟩⟩
+
 /-- Negative witness for `LKDeriv.IsLI` over `Bool` (right contraction is classical-only). -/
 theorem exists_not_isLI_bool : ∃ (Γ Δ : List (PropForm Bool)) (d : LKDeriv Γ Δ), ¬ d.IsLI :=
   ⟨[.var true], [.var true], .contrR (.var true) (.weakR (.var true) (.id (.var true))), fun h ↦ h⟩
@@ -473,18 +480,23 @@ theorem lkProves_imp_iff (φ ψ : PropForm α) (Γ Δ : List (PropForm α)) :
 /-- The empty sequent `[] ⇒ []` is not cut-free provable in $\mathfrak{LK}$. -/
 theorem not_lkCutFreeProves_nil_nil : ¬ LKCutFreeProves ([] : List (PropForm α)) [] :=
   fun ⟨d, hcf⟩ ↦ d.not_isCutFree_nil_nil hcf
+
 /-- The empty sequent `[] ⇒ []` is not provable in $\mathfrak{LK}$. -/
 theorem not_lkProves_nil_nil : ¬ LKProves ([] : List (PropForm α)) [] :=
   fun ⟨d⟩ ↦ LKDeriv.isEmpty_nil_nil.false d
+
 /-- The empty sequent `[] ⇒ []` is not provable in $\mathfrak{LI}$. -/
 theorem not_liProves_nil_nil : ¬ LIProves ([] : List (PropForm α)) [] :=
   fun h ↦ not_lkProves_nil_nil h.lkProves
+
 /-- The empty sequent `[] ⇒ []` is not provable in $\mathfrak{LM}$. -/
 theorem not_lmProves_nil_nil : ¬ LMProves ([] : List (PropForm α)) [] :=
   fun h ↦ not_liProves_nil_nil h.liProves
+
 /-- Modus ponens `[φ.imp ψ, φ] ⇒ [ψ]` is provable in minimal logic $\mathfrak{LM}$. -/
 theorem lmProves_modus_ponens (φ ψ : PropForm α) : LMProves [φ.imp ψ, φ] [ψ] :=
   ⟨LKDeriv.modusPonensLM φ ψ, LKDeriv.isLM_modusPonensLM φ ψ⟩
+
 /-- Modus ponens `[φ.imp ψ, φ] ⇒ [ψ]` is provable in intuitionistic logic $\mathfrak{LI}$. -/
 theorem liProves_modus_ponens (φ ψ : PropForm α) : LIProves [φ.imp ψ, φ] [ψ] :=
   (lmProves_modus_ponens φ ψ).liProves
@@ -535,12 +547,15 @@ theorem not_g3Proves_var_true_var_false : ¬ G3Proves [.var true] [.var false] :
 /-- Positive witness for `PropForm.G3Proves` over `Bool`. -/
 theorem exists_g3Proves_bool : ∃ Γ Δ : List (PropForm Bool), G3Proves Γ Δ :=
   ⟨[.var true], [.var true], ⟨.ax true List.mem_cons_self List.mem_cons_self⟩⟩
+
 /-- Negative witness for `PropForm.G3Proves` over `Bool` separating distinct atomic variables. -/
 theorem exists_not_g3Proves_bool : ∃ Γ Δ : List (PropForm Bool), ¬ G3Proves Γ Δ :=
   ⟨[.var true], [.var false], not_g3Proves_var_true_var_false⟩
+
 /-- Positive witness for `PropForm.LKProves` over `Bool`. -/
 theorem exists_lkProves_bool : ∃ Γ Δ : List (PropForm Bool), LKProves Γ Δ :=
   ⟨[.var true], [.var true], ⟨.id (.var true)⟩⟩
+
 /-- Negative witness for `PropForm.LKProves` over `Bool` separating distinct atomic variables. -/
 theorem exists_not_lkProves_bool : ∃ Γ Δ : List (PropForm Bool), ¬ LKProves Γ Δ :=
   ⟨[.var true], [.var false], fun h ↦

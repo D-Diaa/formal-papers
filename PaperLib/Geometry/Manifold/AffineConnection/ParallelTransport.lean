@@ -102,6 +102,7 @@ private theorem differentiableWithinAt_sectionCoord_of_contMDiffOn
     {t : ℝ} (ht : t ∈ s) : DifferentiableWithinAt ℝ (sectionCoord ℝ (F := E) γ V (γ t)) s t :=
   differentiableWithinAt_sectionCoord γ V ((hV t ht).mdifferentiableWithinAt (by simp))
     (mem_baseSet_trivializationAt E (TangentSpace I) (γ t))
+
 private theorem differentiableAt_sectionCoord_of_contMDiffOn_open
     {γ : ℝ → M} {V : ∀ t, TangentSpace I (γ t)} {s : Set ℝ} (hs : IsOpen s)
     (hV : ContMDiffOn 𝓘(ℝ, ℝ) I.tangent ∞ (fun t ↦ TotalSpace.mk' E (γ t) (V t)) s)
@@ -109,6 +110,7 @@ private theorem differentiableAt_sectionCoord_of_contMDiffOn_open
   differentiableAt_sectionCoord γ V
     (((hV t ht).contMDiffAt (hs.mem_nhds ht)).mdifferentiableAt (by simp))
     (mem_baseSet_trivializationAt E (TangentSpace I) (γ t))
+
 private theorem exists_closedRadius_subset_baseSet {γ : ℝ → M} {s₀ : Set ℝ} {z : ℝ}
     (hs₀ : IsOpen s₀) (hγ : ContMDiffOn 𝓘(ℝ, ℝ) I ∞ γ s₀) (hz : z ∈ s₀) :
     ∃ r > 0, Icc (z - r) (z + r) ⊆ s₀ ∧
@@ -653,11 +655,13 @@ variable {γ : ℝ → M} {s₀ : Set ℝ} {a b t₀ t₁ t₂ : ℝ} (hs₀ : I
 def affineParallelSection (v₀ : TangentSpace I (γ t₀)) (t : ℝ) : TangentSpace I (γ t) :=
   (exists_contMDiffOn_parallelLinearMap_Ioo_of_Icc cov hs₀ hIcc hγ
     ht₀).choose_spec.choose_spec.2.2.2.choose t v₀
+
 /-- Unfolding identity for `affineParallelSection`. -/
 theorem affineParallelSection_def (v₀ : TangentSpace I (γ t₀)) (t : ℝ) :
     affineParallelSection cov hs₀ hIcc hγ ht₀ v₀ t =
       (exists_contMDiffOn_parallelLinearMap_Ioo_of_Icc cov hs₀ hIcc hγ
         ht₀).choose_spec.choose_spec.2.2.2.choose t v₀ := by rfl
+
 @[simp, grind =] theorem affineParallelSection_self (v₀ : TangentSpace I (γ t₀)) :
     affineParallelSection cov hs₀ hIcc hγ ht₀ v₀ t₀ = v₀ :=
   (exists_contMDiffOn_parallelLinearMap_Ioo_of_Icc cov hs₀ hIcc hγ
@@ -720,10 +724,12 @@ theorem affineParallelSection_add (v w : TangentSpace I (γ t₀)) (t : ℝ) :
     affineParallelSection cov hs₀ hIcc hγ ht₀ (v + w) t =
       affineParallelSection cov hs₀ hIcc hγ ht₀ v t +
         affineParallelSection cov hs₀ hIcc hγ ht₀ w t := map_add _ v w
+
 /-- Scalar homogeneity of `affineParallelSection` in the initial tangent vector. -/
 theorem affineParallelSection_smul (c : ℝ) (v : TangentSpace I (γ t₀)) (t : ℝ) :
     affineParallelSection cov hs₀ hIcc hγ ht₀ (c • v) t =
       c • affineParallelSection cov hs₀ hIcc hγ ht₀ v t := map_smul _ c v
+
 @[simp, grind =] theorem affineParallelSection_zero (t : ℝ) :
     affineParallelSection cov hs₀ hIcc hγ ht₀ 0 t = 0 := map_zero _
 
@@ -749,20 +755,25 @@ def affineParallelTransport (ht₁ : t₁ ∈ Icc a b) :
           (by simp)) (mem_baseSet_trivializationAt E _ (γ s)))
       (fun _ hr ↦ alongCurveWithin_affineParallelSection cov hs₀ hIcc hγ ht₁ w hr)
       rfl ht₁).symm.trans (affineParallelSection_self cov hs₀ hIcc hγ ht₁ w)
+
 /-- Unfolding identity for `affineParallelTransport`. -/
 theorem affineParallelTransport_def (ht₁ : t₁ ∈ Icc a b) :
     (affineParallelTransport cov hs₀ hIcc hγ ht₀ ht₁ :
       TangentSpace I (γ t₀) → TangentSpace I (γ t₁)) =
       fun v ↦ affineParallelSection cov hs₀ hIcc hγ ht₀ v t₁ := by rfl
+
 @[simp, grind =] theorem affineParallelTransport_apply (ht₁ : t₁ ∈ Icc a b)
     (v : TangentSpace I (γ t₀)) : affineParallelTransport cov hs₀ hIcc hγ ht₀ ht₁ v =
       affineParallelSection cov hs₀ hIcc hγ ht₀ v t₁ := by rfl
+
 @[simp, grind =] theorem affineParallelTransport_symm (ht₁ : t₁ ∈ Icc a b) :
     (affineParallelTransport cov hs₀ hIcc hγ ht₀ ht₁).symm =
       affineParallelTransport cov hs₀ hIcc hγ ht₁ ht₀ := by rfl
+
 @[simp, grind =] theorem affineParallelTransport_refl :
     affineParallelTransport cov hs₀ hIcc hγ ht₀ ht₀ =
       LinearEquiv.refl ℝ (TangentSpace I (γ t₀)) := by ext v; simp
+
 /-- Groupoid composition law for affine parallel transport `t₀ → t₁ → t₂`. -/
 theorem affineParallelTransport_trans (ht₁ : t₁ ∈ Icc a b) (ht₂ : t₂ ∈ Icc a b) :
     (affineParallelTransport cov hs₀ hIcc hγ ht₀ ht₁).trans
@@ -862,21 +873,25 @@ def metricAffineParallelTransport
     (ht₁ : t₁ ∈ Icc a b) : TangentSpace I (γ t₀) ≃ₗᵢ[ℝ] TangentSpace I (γ t₁) :=
   { affineParallelTransport cov hs₀ hIcc hγ ht₀ ht₁ with
     norm_map' := fun v ↦ norm_affineParallelSection hs₀ hIcc hγ ht₀ hcov v ht₁ }
+
 /-- Unfolding identity for `metricAffineParallelTransport`. -/
 theorem metricAffineParallelTransport_def
     (hcov : CovariantDerivative.IsMetricCompatible (V := fun x : M ↦ TangentSpace I x) cov)
     (ht₁ : t₁ ∈ Icc a b) : (metricAffineParallelTransport hs₀ hIcc hγ ht₀ hcov ht₁ :
       TangentSpace I (γ t₀) → TangentSpace I (γ t₁)) =
       affineParallelTransport cov hs₀ hIcc hγ ht₀ ht₁ := by rfl
+
 @[simp, grind =] theorem metricAffineParallelTransport_apply
     (hcov : CovariantDerivative.IsMetricCompatible (V := fun x : M ↦ TangentSpace I x) cov)
     (ht₁ : t₁ ∈ Icc a b) (v : TangentSpace I (γ t₀)) :
     metricAffineParallelTransport hs₀ hIcc hγ ht₀ hcov ht₁ v =
       affineParallelSection cov hs₀ hIcc hγ ht₀ v t₁ := by rfl
+
 @[simp, grind =] theorem metricAffineParallelTransport_symm
     (hcov : CovariantDerivative.IsMetricCompatible (V := fun x : M ↦ TangentSpace I x) cov)
     (ht₁ : t₁ ∈ Icc a b) : (metricAffineParallelTransport hs₀ hIcc hγ ht₀ hcov ht₁).symm =
       metricAffineParallelTransport hs₀ hIcc hγ ht₁ hcov ht₀ := by rfl
+
 @[simp, grind =] theorem metricAffineParallelTransport_refl
     (hcov : CovariantDerivative.IsMetricCompatible (V := fun x : M ↦ TangentSpace I x) cov) :
     metricAffineParallelTransport hs₀ hIcc hγ ht₀ hcov ht₀ =
@@ -893,9 +908,11 @@ private def dampedOneForm (x : ℝ) :
     TangentSpace 𝓘(ℝ, ℝ) x →L[ℝ] TangentSpace 𝓘(ℝ, ℝ) x →L[ℝ] TangentSpace 𝓘(ℝ, ℝ) x :=
   (tangentSpaceCastModel 𝓘(ℝ, ℝ) x).toContinuousLinearMap.smulRight
     (ContinuousLinearMap.id ℝ (TangentSpace 𝓘(ℝ, ℝ) x))
+
 private def dampedLineConnection :
     _root_.CovariantDerivative 𝓘(ℝ, ℝ) ℝ (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type _) :=
   (leviCivitaConnection 𝓘(ℝ, ℝ) ℝ).addOneForm dampedOneForm
+
 private theorem contMDiffOn_castSymmSection {f : ℝ → ℝ} {n : ℕ∞ω} (hf : ContDiff ℝ n f) :
     ContMDiffOn 𝓘(ℝ, ℝ) (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) n
       (T% (fun x : ℝ ↦ (tangentSpaceCastModel 𝓘(ℝ, ℝ) x).symm (f x))) univ := fun x _ ↦ by

@@ -123,28 +123,37 @@ private lemma getD_map_range {α : Type*} (N : ℕ) (f : ℕ → α) (d : α) {v
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp [hv])]; simp
 
 private def inMaskNat (m i : ℕ) : Bool := decide (0 < i) && m.testBit (i - 1)
+
 private def maskSet {G : Type*} {N : ℕ} (idx : G → Fin N) (m : ℕ) : Set G :=
   {g : G | inMaskNat m (idx g).val = true}
+
 private def maskCard (d m : ℕ) : ℕ :=
   (List.range d).foldl (fun acc b ↦ acc + if m.testBit b then 1 else 0) 0
+
 private def tblOutDeg (N : ℕ) (tbl : ℕ → ℕ → ℕ) (m : ℕ) : ℕ :=
   (List.range N).foldl (fun acc w ↦ acc + if inMaskNat m (tbl 0 w) then 1 else 0) 0
+
 private def tblWalkStep (N : ℕ) (tbl : ℕ → ℕ → ℕ) (m : ℕ) (prev : List ℕ) : List ℕ :=
   (List.range N).map fun w ↦ (List.range N).foldl
     (fun acc u ↦ acc + prev.getD u 0 * if inMaskNat m (tbl u w) then 1 else 0) 0
+
 private def tblWalkVec (N : ℕ) (tbl : ℕ → ℕ → ℕ) (m : ℕ) : ℕ → List ℕ
   | 0 => (List.range N).map fun w ↦ if w = 0 then 1 else 0
   | k + 1 => tblWalkStep N tbl m (tblWalkVec N tbl m k)
+
 private def tblSqSum (N : ℕ) (vec : List ℕ) : ℕ :=
   (List.range N).foldl (fun acc w ↦ acc + (vec.getD w 0) ^ 2) 0
+
 private def tblOutNbrDegSqSum (N : ℕ) (tbl : ℕ → ℕ → ℕ) (m : ℕ) : ℕ :=
   (List.range N).foldl (fun acc s ↦ acc + (if inMaskNat m (tbl 0 s) then 1 else 0) *
     ((List.range N).foldl
       (fun a2 t ↦ a2 + if inMaskNat m (tbl 0 t) && inMaskNat m (tbl s t) then 1 else 0) 0) ^ 2) 0
+
 private def tblAsymSum (N : ℕ) (tbl : ℕ → ℕ → ℕ) (m : ℕ) (v3 : List ℕ) : ℕ :=
   (List.range N).foldl (fun acc s ↦ acc + (List.range N).foldl (fun a2 t ↦ a2 +
     (if inMaskNat m (tbl 0 s) && inMaskNat m (tbl 0 t) && inMaskNat m (tbl s t) then 1 else 0) *
       (v3.getD s 0) ^ 2 * v3.getD t 0) 0) 0
+
 private def tblSig (N : ℕ) (tbl : ℕ → ℕ → ℕ) (m : ℕ) : ℕ :=
   let v1 := tblWalkStep N tbl m ((List.range N).map fun w ↦ if w = 0 then 1 else 0)
   let v2 := tblWalkStep N tbl m v1
@@ -431,6 +440,7 @@ private def idxD12 (g : ExtendedDihedralGroup 3) : Fin 12 :=
   ⟨g.rotExp.val + 3 * g.stepExp.val, by have := g.rotExp.val_lt; have := g.stepExp.val_lt; omega⟩
 
 private lemma idxD12_elemD12 (k : Fin 12) : idxD12 (elemD12 k) = k := by revert k; decide
+
 private lemma elemD12_idxD12 (g : ExtendedDihedralGroup 3) : elemD12 (idxD12 g) = g := by
   rcases g with ⟨i, j⟩; revert i j; decide
 
@@ -450,7 +460,9 @@ private def d12AutMap (u v : ZMod 3) (s : ZMod 4) (g : ExtendedDihedralGroup 3) 
   ⟨u * g.rotExp + v * (if g.stepExp = 0 ∨ g.stepExp = 2 then 0 else 1), s * g.stepExp⟩
 
 private def d12AutU (k : Fin 12) : ZMod 3 := if k.val % 2 = 0 then 1 else 2
+
 private def d12AutS (k : Fin 12) : ZMod 4 := if (k.val / 2) % 2 = 0 then 1 else 3
+
 private def d12AutV (k : Fin 12) : ZMod 3 := ((k.val / 4 : ℕ) : ZMod 3)
 
 private lemma d12AutMap_mul (k : Fin 12) (x y : ExtendedDihedralGroup 3) :
@@ -491,23 +503,30 @@ private lemma d12MaskPerm_spec (k : Fin 12) (b : Fin 11) :
 private def repsD12A : List ℕ :=
   [0, 64, 4, 1, 32, 68, 264, 12, 5, 66, 65, 96, 33, 36, 192, 260, 3, 328, 280, 28, 13, 70, 76, 69,
    265, 100, 37, 97, 296, 44, 98, 196, 324, 268]
+
 private def repsD12B : List ℕ :=
   [261, 7, 193, 67, 224, 35, 292, 29, 344, 78, 330, 329, 77, 281, 92, 360, 45, 101, 108, 312, 60,
    297, 102, 456, 788, 284, 326, 15, 340, 332, 325, 270, 269, 197]
+
 private def repsD12C : List ℕ :=
   [71, 204, 267, 228, 39, 356, 293, 300, 225, 99, 452, 780, 263, 195, 346, 94, 345, 93, 61, 376,
    361, 109, 313, 110, 362, 124, 31, 472, 852, 457, 285, 334, 342, 79]
+
 private def repsD12D : List ℕ :=
   [348, 341, 333, 205, 789, 331, 283, 220, 488, 47, 357, 236, 364, 372, 820, 316, 301, 302, 358,
    229, 299, 103, 796, 453, 327, 460, 844, 781, 271, 199, 484, 295, 812, 227]
+
 private def repsD12 : List ℕ := repsD12A ++ repsD12B ++ repsD12C ++ repsD12D
 
 private lemma sigD12_mono_A :
     isStrictMonoList ((repsD12A ++ [261]).map (tblSig 12 d12CayFun)) = true := by decide
+
 private lemma sigD12_mono_B :
     isStrictMonoList ((repsD12B ++ [71]).map (tblSig 12 d12CayFun)) = true := by decide
+
 private lemma sigD12_mono_C :
     isStrictMonoList ((repsD12C ++ [348]).map (tblSig 12 d12CayFun)) = true := by decide
+
 private lemma sigD12_mono_D :
     isStrictMonoList (repsD12D.map (tblSig 12 d12CayFun)) = true := by decide
 
@@ -534,34 +553,49 @@ private def checkD12Mask (m : ℕ) : Bool :=
 
 private lemma d12Cover_0 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 0)) = true := by decide
+
 private lemma d12Cover_1 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 1)) = true := by decide
+
 private lemma d12Cover_2 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 2)) = true := by decide
+
 private lemma d12Cover_3 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 3)) = true := by decide
+
 private lemma d12Cover_4 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 4)) = true := by decide
+
 private lemma d12Cover_5 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 5)) = true := by decide
+
 private lemma d12Cover_6 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 6)) = true := by decide
+
 private lemma d12Cover_7 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 7)) = true := by decide
+
 private lemma d12Cover_8 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 8)) = true := by decide
+
 private lemma d12Cover_9 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 9)) = true := by decide
+
 private lemma d12Cover_10 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 10)) = true := by decide
+
 private lemma d12Cover_11 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 11)) = true := by decide
+
 private lemma d12Cover_12 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 12)) = true := by decide
+
 private lemma d12Cover_13 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 13)) = true := by decide
+
 private lemma d12Cover_14 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 14)) = true := by decide
+
 private lemma d12Cover_15 :
     (List.range 128).all (fun i ↦ checkD12Mask (i + 128 * 15)) = true := by decide
 

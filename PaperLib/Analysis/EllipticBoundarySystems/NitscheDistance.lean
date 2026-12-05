@@ -71,6 +71,7 @@ private def verticalUnit (E : Type*) [Zero E] : ProdH E :=
   WithLp.toLp 2 ((1 : ℝ), (0 : E))
 
 private lemma fstL_apply (p : ProdH E) : fstL p = p.fst := rfl
+
 private lemma sndL_apply (p : ProdH E) : sndL p = p.snd := rfl
 
 private lemma norm_fstL_le : ‖(fstL (E := E))‖ ≤ 1 :=

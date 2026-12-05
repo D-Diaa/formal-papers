@@ -1015,7 +1015,9 @@ section Witnesses
 open scoped Matrix.Norms.L2Operator
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev sgfStabE0 : R2 := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private noncomputable abbrev sgfStabE1 : R2 := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 
 private lemma hasFDerivAt_coord_stab (i : Fin 2) (x : R2) :

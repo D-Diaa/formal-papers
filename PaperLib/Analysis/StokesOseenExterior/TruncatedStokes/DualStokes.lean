@@ -40,8 +40,11 @@ open scoped ContDiff ENNReal NNReal
 section DualStokesHelpers
 
 private abbrev pQ (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
+
 private abbrev qConj (q : ℝ) : ℝ := q / (q - 1)
+
 private abbrev e3 (k : Fin 3) : Euclid3 := EuclideanSpace.single k (1 : ℝ)
+
 private abbrev gradC1 (φ : Euclid3 → ℂ) (x : Euclid3) : Vec3C :=
   WithLp.toLp 2 fun k : Fin 3 ↦ fderiv ℝ φ x (e3 k)
 

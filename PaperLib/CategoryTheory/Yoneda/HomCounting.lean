@@ -384,10 +384,14 @@ section FiberCountingEngine
 variable {C : Type u} [Category.{v} C]
 
 private abbrev IsoClass (C : Type u) [Category.{v} C] : Type u := Quotient (isIsomorphicSetoid C)
+
 private def isoClassMk (X : C) : IsoClass C := Quotient.mk (isIsomorphicSetoid C) X
+
 private lemma isoClassMk_out (c : IsoClass C) : isoClassMk c.out = c := Quotient.out_eq c
+
 private lemma isoClassMk_eq_iff {X Y : C} : isoClassMk X = isoClassMk Y ↔ Nonempty (X ≅ Y) :=
   ⟨@Quotient.exact C (isIsomorphicSetoid C) X Y, @Quotient.sound C (isIsomorphicSetoid C) X Y⟩
+
 private lemma nonempty_iso_out_of_isoClassMk_eq {X : C} {c : IsoClass C} (h : isoClassMk X = c) :
     Nonempty (X ≅ c.out) := isoClassMk_eq_iff.mp (h.trans (isoClassMk_out c).symm)
 
@@ -1017,8 +1021,10 @@ end InclusionExclusionAndProperFactorization
 section Benchmarks
 
 private abbrev fgHom {G H : FiniteGrp.{u}} (f : G ⟶ H) : G →* H := f.hom.hom
+
 private lemma fgHom_ext {G H : FiniteGrp.{u}} {f g : G ⟶ H} (h : ∀ x : G, fgHom f x = fgHom g x) :
     f = g := ConcreteCategory.hom_ext _ _ h
+
 private lemma fgHom_congr {G H : FiniteGrp.{u}} {f g : G ⟶ H} (h : f = g) (x : G) :
     fgHom f x = fgHom g x := congrArg (fun k : G ⟶ H ↦ fgHom k x) h
 

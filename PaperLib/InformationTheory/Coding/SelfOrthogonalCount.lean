@@ -1096,6 +1096,7 @@ end EuclideanCodes
 section ConcreteWitnesses
 
 local instance instSelfOrthogonalCountFactPrimeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instSelfOrthogonalCountFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 /-- Over $\mathbb{F}_3$, there are $8$ Euclidean self-dual codes of length $4$. -/

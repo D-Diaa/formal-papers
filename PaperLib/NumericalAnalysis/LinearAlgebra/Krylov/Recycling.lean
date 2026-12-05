@@ -86,12 +86,15 @@ def IsRecycledPair (A : Matrix I I 𝕜) (U C : Matrix I J 𝕜) : Prop :=
 /-- Definitional expansion of `Matrix.IsRecycledPair`. -/
 theorem isRecycledPair_def (A : Matrix I I 𝕜) (U C : Matrix I J 𝕜) :
     A.IsRecycledPair U C ↔ A * U = C ∧ C.IsUnitaryCols := by rfl
+
 /-- Characterization of `Matrix.IsRecycledPair`. -/
 theorem isRecycledPair_iff {A : Matrix I I 𝕜} {U C : Matrix I J 𝕜} :
     A.IsRecycledPair U C ↔ A * U = C ∧ C.IsUnitaryCols := by rfl
+
 /-- First projection of `Matrix.IsRecycledPair`: `A * U = C`. -/
 theorem IsRecycledPair.mul_eq {A : Matrix I I 𝕜} {U C : Matrix I J 𝕜}
     (hUC : A.IsRecycledPair U C) : A * U = C := hUC.1
+
 /-- Second projection of `Matrix.IsRecycledPair`: `C.IsUnitaryCols`. -/
 theorem IsRecycledPair.isUnitaryCols {A : Matrix I I 𝕜} {U C : Matrix I J 𝕜}
     (hUC : A.IsRecycledPair U C) : C.IsUnitaryCols := hUC.2
@@ -110,11 +113,14 @@ variable {I J 𝕜 : Type*} [Fintype I] [DecidableEq I] [Fintype J] [RCLike 𝕜
 /-- The left-deflated matrix `(1 - C * Cᴴ) * A` annihilating the recycled image space spanned by the
 columns of `C`. -/
 def deflatedOperator (A : Matrix I I 𝕜) (C : Matrix I J 𝕜) : Matrix I I 𝕜 := (1 - C * Cᴴ) * A
+
 /-- Definitional formula for `Matrix.deflatedOperator`. -/
 theorem deflatedOperator_def (A : Matrix I I 𝕜) (C : Matrix I J 𝕜) :
     deflatedOperator A C = (1 - C * Cᴴ) * A := by rfl
+
 @[simp, grind =] theorem deflatedOperator_zero_left (C : Matrix I J 𝕜) :
     deflatedOperator (0 : Matrix I I 𝕜) C = 0 := by simp [deflatedOperator_def]
+
 @[simp, grind =] theorem deflatedOperator_zero_right (A : Matrix I I 𝕜) :
     deflatedOperator A (0 : Matrix I J 𝕜) = A := by simp [deflatedOperator_def]
 end DeflatedOperator
@@ -187,11 +193,14 @@ noncomputable def recycledUpdate (U C : Matrix I J 𝕜) (x₀ r₀ : EuclideanS
 /-- Definitional formula for `Matrix.recycledUpdate`. -/
 theorem recycledUpdate_def (U C : Matrix I J 𝕜) (x₀ r₀ : EuclideanSpace 𝕜 I) :
     recycledUpdate U C x₀ r₀ = x₀ + U.toEuclideanLin (Cᴴ.toEuclideanLin r₀) := by rfl
+
 @[simp, grind =] theorem recycledUpdate_zero_residual (U C : Matrix I J 𝕜)
     (x₀ : EuclideanSpace 𝕜 I) : recycledUpdate U C x₀ 0 = x₀ := by simp [recycledUpdate_def]
+
 @[simp, grind =] theorem recycledUpdate_zero_left (C : Matrix I J 𝕜)
     (x₀ r₀ : EuclideanSpace 𝕜 I) : recycledUpdate (0 : Matrix I J 𝕜) C x₀ r₀ = x₀ := by
   simp [recycledUpdate_def]
+
 @[simp, grind =] theorem recycledUpdate_zero_right (U : Matrix I J 𝕜)
     (x₀ r₀ : EuclideanSpace 𝕜 I) : recycledUpdate U (0 : Matrix I J 𝕜) x₀ r₀ = x₀ := by
   simp [recycledUpdate_def]
@@ -201,11 +210,14 @@ space of `C`. -/
 noncomputable def recycledResidual (C : Matrix I J 𝕜) (r₀ : EuclideanSpace 𝕜 I) :
     EuclideanSpace 𝕜 I :=
   r₀ - C.toEuclideanLin (Cᴴ.toEuclideanLin r₀)
+
 /-- Definitional formula for `Matrix.recycledResidual`. -/
 theorem recycledResidual_def (C : Matrix I J 𝕜) (r₀ : EuclideanSpace 𝕜 I) :
     recycledResidual C r₀ = r₀ - C.toEuclideanLin (Cᴴ.toEuclideanLin r₀) := by rfl
+
 @[simp, grind =] theorem recycledResidual_zero (C : Matrix I J 𝕜) :
     recycledResidual C 0 = 0 := by simp [recycledResidual_def]
+
 @[simp, grind =] theorem recycledResidual_zero_matrix (r₀ : EuclideanSpace 𝕜 I) :
     recycledResidual (0 : Matrix I J 𝕜) r₀ = r₀ := by simp [recycledResidual_def]
 
@@ -396,9 +408,11 @@ def gcrodrVHat [RCLike 𝕜] {k d : ℕ} (U : Matrix I (Fin k) 𝕜) (D : Matrix
 theorem gcrodrVHat_def [RCLike 𝕜] {k d : ℕ} (U : Matrix I (Fin k) 𝕜)
     (D : Matrix (Fin k) (Fin k) 𝕜) (V : Matrix I (Fin (d + 1)) 𝕜) :
     gcrodrVHat U D V = Matrix.fromCols (U * D) V.firstCols := by rfl
+
 @[simp, grind =] theorem gcrodrVHat_apply_inl [RCLike 𝕜] {k d : ℕ} (U : Matrix I (Fin k) 𝕜)
     (D : Matrix (Fin k) (Fin k) 𝕜) (V : Matrix I (Fin (d + 1)) 𝕜) (i : I) (j : Fin k) :
     gcrodrVHat U D V i (Sum.inl j) = (U * D) i j := by rfl
+
 @[simp, grind =] theorem gcrodrVHat_apply_inr [RCLike 𝕜] {k d : ℕ} (U : Matrix I (Fin k) 𝕜)
     (D : Matrix (Fin k) (Fin k) 𝕜) (V : Matrix I (Fin (d + 1)) 𝕜) (i : I) (j : Fin d) :
     gcrodrVHat U D V i (Sum.inr j) = V i j.castSucc := by simp [gcrodrVHat_def]
@@ -407,12 +421,15 @@ theorem gcrodrVHat_def [RCLike 𝕜] {k d : ℕ} (U : Matrix I (Fin k) 𝕜)
 def gcrodrWHat {k d : ℕ} (C : Matrix I (Fin k) 𝕜) (V : Matrix I (Fin (d + 1)) 𝕜) :
     Matrix I (Fin k ⊕ Fin (d + 1)) 𝕜 :=
   Matrix.fromCols C V
+
 /-- Definitional expansion of `Matrix.gcrodrWHat`. -/
 theorem gcrodrWHat_def {k d : ℕ} (C : Matrix I (Fin k) 𝕜) (V : Matrix I (Fin (d + 1)) 𝕜) :
     gcrodrWHat C V = Matrix.fromCols C V := by rfl
+
 @[simp, grind =] theorem gcrodrWHat_apply_inl {k d : ℕ} (C : Matrix I (Fin k) 𝕜)
     (V : Matrix I (Fin (d + 1)) 𝕜) (i : I) (j : Fin k) :
     gcrodrWHat C V i (Sum.inl j) = C i j := by rfl
+
 @[simp, grind =] theorem gcrodrWHat_apply_inr {k d : ℕ} (C : Matrix I (Fin k) 𝕜)
     (V : Matrix I (Fin (d + 1)) 𝕜) (i : I) (j : Fin (d + 1)) :
     gcrodrWHat C V i (Sum.inr j) = V i j := by rfl
@@ -423,22 +440,27 @@ def gcrodrGHat [Zero 𝕜] {k d : ℕ} (D : Matrix (Fin k) (Fin k) 𝕜) (B : Ma
     (H : Matrix (Fin (d + 1)) (Fin d) 𝕜) :
     Matrix (Fin k ⊕ Fin (d + 1)) (Fin k ⊕ Fin d) 𝕜 :=
   Matrix.fromBlocks D B 0 H
+
 /-- Definitional expansion of `Matrix.gcrodrGHat`. -/
 theorem gcrodrGHat_def [Zero 𝕜] {k d : ℕ} (D : Matrix (Fin k) (Fin k) 𝕜)
     (B : Matrix (Fin k) (Fin d) 𝕜) (H : Matrix (Fin (d + 1)) (Fin d) 𝕜) :
     gcrodrGHat D B H = Matrix.fromBlocks D B 0 H := by rfl
+
 @[simp, grind =] theorem gcrodrGHat_apply_inl_inl [Zero 𝕜] {k d : ℕ}
     (D : Matrix (Fin k) (Fin k) 𝕜) (B : Matrix (Fin k) (Fin d) 𝕜)
     (H : Matrix (Fin (d + 1)) (Fin d) 𝕜) (i j : Fin k) :
     gcrodrGHat D B H (Sum.inl i) (Sum.inl j) = D i j := by rfl
+
 @[simp, grind =] theorem gcrodrGHat_apply_inl_inr [Zero 𝕜] {k d : ℕ}
     (D : Matrix (Fin k) (Fin k) 𝕜) (B : Matrix (Fin k) (Fin d) 𝕜)
     (H : Matrix (Fin (d + 1)) (Fin d) 𝕜) (i : Fin k) (j : Fin d) :
     gcrodrGHat D B H (Sum.inl i) (Sum.inr j) = B i j := by rfl
+
 @[simp, grind =] theorem gcrodrGHat_apply_inr_inl [Zero 𝕜] {k d : ℕ}
     (D : Matrix (Fin k) (Fin k) 𝕜) (B : Matrix (Fin k) (Fin d) 𝕜)
     (H : Matrix (Fin (d + 1)) (Fin d) 𝕜) (i : Fin (d + 1)) (j : Fin k) :
     gcrodrGHat D B H (Sum.inr i) (Sum.inl j) = 0 := by rfl
+
 @[simp, grind =] theorem gcrodrGHat_apply_inr_inr [Zero 𝕜] {k d : ℕ}
     (D : Matrix (Fin k) (Fin k) 𝕜) (B : Matrix (Fin k) (Fin d) 𝕜)
     (H : Matrix (Fin (d + 1)) (Fin d) 𝕜) (i : Fin (d + 1)) (j : Fin d) :
@@ -585,16 +607,19 @@ every `w ∈ S`. -/
 def IsHarmonicRitzPair (A : Matrix I I 𝕜) (S : Submodule 𝕜 (EuclideanSpace 𝕜 I))
     (θ : 𝕜) (u : EuclideanSpace 𝕜 I) : Prop :=
   u ∈ S ∧ u ≠ 0 ∧ ∀ w ∈ S, ⟪A.toEuclideanLin w, A.toEuclideanLin u - θ • u⟫_𝕜 = 0
+
 /-- Definitional expansion of `Matrix.IsHarmonicRitzPair`. -/
 theorem isHarmonicRitzPair_def (A : Matrix I I 𝕜) (S : Submodule 𝕜 (EuclideanSpace 𝕜 I))
     (θ : 𝕜) (u : EuclideanSpace 𝕜 I) :
     A.IsHarmonicRitzPair S θ u ↔
       u ∈ S ∧ u ≠ 0 ∧ ∀ w ∈ S, ⟪A.toEuclideanLin w, A.toEuclideanLin u - θ • u⟫_𝕜 = 0 := by rfl
+
 /-- Simplification characterization of `Matrix.IsHarmonicRitzPair`. -/
 @[simp, grind =] theorem isHarmonicRitzPair_iff {A : Matrix I I 𝕜}
     {S : Submodule 𝕜 (EuclideanSpace 𝕜 I)} {θ : 𝕜} {u : EuclideanSpace 𝕜 I} :
     A.IsHarmonicRitzPair S θ u ↔
       u ∈ S ∧ u ≠ 0 ∧ ∀ w ∈ S, ⟪A.toEuclideanLin w, A.toEuclideanLin u - θ • u⟫_𝕜 = 0 := by rfl
+
 /-- Every nonzero exact eigenvector `u ∈ S` with `A u = θ • u` is a harmonic Ritz pair on `S`. -/
 theorem isHarmonicRitzPair_of_toEuclideanLin_eq_smul {A : Matrix I I 𝕜}
     {S : Submodule 𝕜 (EuclideanSpace 𝕜 I)} {θ : 𝕜} {u : EuclideanSpace 𝕜 I}

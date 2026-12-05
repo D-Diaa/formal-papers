@@ -78,14 +78,18 @@ theorem isTransversalAt_iff {i ξ : V → E} {x : V} :
 /-- At a transversal point, `fderiv ℝ i x` is injective. -/
 theorem IsTransversalAt.injective_fderiv {i ξ : V → E} {x : V} (h : IsTransversalAt i ξ x) :
     Injective (fderiv ℝ i x) := h.1
+
 /-- At a transversal point, the transversal vector `ξ x` is nonzero. -/
 theorem IsTransversalAt.ne_zero {i ξ : V → E} {x : V} (h : IsTransversalAt i ξ x) : ξ x ≠ 0 := h.2.1
+
 /-- At a transversal point, `im(Di(x))` and `ℝ ∙ ξ(x)` are complementary subspaces of `E`. -/
 theorem IsTransversalAt.isCompl {i ξ : V → E} {x : V} (h : IsTransversalAt i ξ x) :
     IsCompl (LinearMap.range (fderiv ℝ i x : V →ₗ[ℝ] E)) (ℝ ∙ ξ x) := h.2.2
+
 /-- At a transversal point, `im(Di(x))` and `ℝ ∙ ξ(x)` are disjoint. -/
 theorem IsTransversalAt.disjoint {i ξ : V → E} {x : V} (h : IsTransversalAt i ξ x) :
     Disjoint (LinearMap.range (fderiv ℝ i x : V →ₗ[ℝ] E)) (ℝ ∙ ξ x) := h.isCompl.disjoint
+
 /-- At a transversal point, `im(Di(x))` and `ℝ ∙ ξ(x)` are codisjoint. -/
 theorem IsTransversalAt.codisjoint {i ξ : V → E} {x : V} (h : IsTransversalAt i ξ x) :
     Codisjoint (LinearMap.range (fderiv ℝ i x : V →ₗ[ℝ] E)) (ℝ ∙ ξ x) := h.isCompl.codisjoint
@@ -180,6 +184,7 @@ def affineConnectionForm (i ξ : V → E) (x : V) : V →L[ℝ] V →L[ℝ] V :=
 /-- Definitional equality for `affineConnectionForm`. -/
 theorem affineConnectionForm_def (i ξ : V → E) (x : V) : affineConnectionForm i ξ x =
     ContinuousLinearMap.compL ℝ V E V (tangentialProj i ξ x) ∘L fderiv ℝ (fderiv ℝ i) x := (rfl)
+
 /-- Pointwise evaluation of `affineConnectionForm` on tangent directions `v, w`. -/
 @[simp, grind =] theorem affineConnectionForm_apply (i ξ : V → E) (x v w : V) :
     affineConnectionForm i ξ x v w = tangentialProj i ξ x (fderiv ℝ (fderiv ℝ i) x v w) := (rfl)
@@ -191,6 +196,7 @@ def affineCovDeriv (i ξ : V → E) (v : V) (Y : V → V) (x : V) : V :=
 /-- Definitional equality for `affineCovDeriv`. -/
 theorem affineCovDeriv_def (i ξ : V → E) (v : V) (Y : V → V) (x : V) :
     affineCovDeriv i ξ v Y x = fderiv ℝ Y x v + affineConnectionForm i ξ x v (Y x) := (rfl)
+
 /-- Evaluation of `affineCovDeriv` in terms of `tangentialProj`. -/
 @[simp, grind =] theorem affineCovDeriv_apply (i ξ : V → E) (v : V) (Y : V → V) (x : V) :
     affineCovDeriv i ξ v Y x =
@@ -203,6 +209,7 @@ def affineFundamentalForm (i ξ : V → E) (x : V) : V →L[ℝ] V →L[ℝ] ℝ
 /-- Definitional equality for `affineFundamentalForm`. -/
 theorem affineFundamentalForm_def (i ξ : V → E) (x : V) : affineFundamentalForm i ξ x =
     ContinuousLinearMap.compL ℝ V E ℝ (conormalForm i ξ x) ∘L fderiv ℝ (fderiv ℝ i) x := (rfl)
+
 /-- Pointwise evaluation of `affineFundamentalForm` on tangent directions `v, w`. -/
 @[simp, grind =] theorem affineFundamentalForm_apply (i ξ : V → E) (x v w : V) :
     affineFundamentalForm i ξ x v w = conormalForm i ξ x (fderiv ℝ (fderiv ℝ i) x v w) := (rfl)
@@ -214,6 +221,7 @@ def affineShapeOperator (i ξ : V → E) (x : V) : V →L[ℝ] V :=
 /-- Definitional equality for `affineShapeOperator`. -/
 theorem affineShapeOperator_def (i ξ : V → E) (x : V) :
     affineShapeOperator i ξ x = -(tangentialProj i ξ x).comp (fderiv ℝ ξ x) := (rfl)
+
 /-- Pointwise evaluation of `affineShapeOperator` on a tangent direction `v`. -/
 @[simp, grind =] theorem affineShapeOperator_apply (i ξ : V → E) (x v : V) :
     affineShapeOperator i ξ x v = -tangentialProj i ξ x (fderiv ℝ ξ x v) := (rfl)
@@ -225,6 +233,7 @@ def transversalOneForm (i ξ : V → E) (x : V) : V →L[ℝ] ℝ :=
 /-- Definitional equality for `transversalOneForm`. -/
 theorem transversalOneForm_def (i ξ : V → E) (x : V) :
     transversalOneForm i ξ x = (conormalForm i ξ x).comp (fderiv ℝ ξ x) := (rfl)
+
 /-- Pointwise evaluation of `transversalOneForm` on a tangent direction `v`. -/
 @[simp, grind =] theorem transversalOneForm_apply (i ξ : V → E) (x v : V) :
     transversalOneForm i ξ x v = conormalForm i ξ x (fderiv ℝ ξ x v) := (rfl)
@@ -236,12 +245,15 @@ def IsEquiaffineAt (i ξ : V → E) (x : V) : Prop :=
 /-- Definitional equality for `IsEquiaffineAt`. -/
 theorem isEquiaffineAt_def (i ξ : V → E) (x : V) :
     IsEquiaffineAt i ξ x = (IsTransversalAt i ξ x ∧ transversalOneForm i ξ x = 0) := (rfl)
+
 /-- Characterization of `IsEquiaffineAt` as transversality together with `θ_{i,ξ}(x) = 0`. -/
 @[simp, grind =] theorem isEquiaffineAt_iff {i ξ : V → E} {x : V} :
     IsEquiaffineAt i ξ x ↔ IsTransversalAt i ξ x ∧ transversalOneForm i ξ x = 0 := Iff.rfl
+
 /-- An equiaffine pair `(i, ξ)` at `x` is transversal at `x`. -/
 theorem IsEquiaffineAt.isTransversalAt {i ξ : V → E} {x : V} (h : IsEquiaffineAt i ξ x) :
     IsTransversalAt i ξ x := h.1
+
 /-- An equiaffine pair `(i, ξ)` at `x` has vanishing transversal `1`-form at `x`. -/
 theorem IsEquiaffineAt.transversalOneForm_eq_zero {i ξ : V → E} {x : V}
     (h : IsEquiaffineAt i ξ x) : transversalOneForm i ξ x = 0 := h.2
@@ -389,14 +401,17 @@ theorem IsTransversalAt.eq_tangentialProj_and_conormalForm_of_decomp {i ξ : V �
 @[grind =] theorem IsTransversalAt.tangentialProj_fderiv {i ξ : V → E} {x : V}
     (h : IsTransversalAt i ξ x) (v : V) : tangentialProj i ξ x (fderiv ℝ i x v) = v :=
   h.tangentialProj_eq_of_decomp (c := 0) (by simp)
+
 /-- Tangential projection annihilates the transversal vector: `τ(ξ(x)) = 0`. -/
 @[grind =] theorem IsTransversalAt.tangentialProj_normal {i ξ : V → E} {x : V}
     (h : IsTransversalAt i ξ x) : tangentialProj i ξ x (ξ x) = 0 :=
   h.tangentialProj_eq_of_decomp (v := 0) (c := 1) (by simp)
+
 /-- Conormal `1`-form annihilates tangent vectors: `ν(Di(x) v) = 0`. -/
 @[grind =] theorem IsTransversalAt.conormalForm_fderiv {i ξ : V → E} {x : V}
     (h : IsTransversalAt i ξ x) (v : V) : conormalForm i ξ x (fderiv ℝ i x v) = 0 :=
   h.conormalForm_eq_of_decomp (v := v) (c := 0) (by simp)
+
 /-- Conormal `1`-form normalizes the transversal vector to `1`: `ν(ξ(x)) = 1`. -/
 @[grind =] theorem IsTransversalAt.conormalForm_normal {i ξ : V → E} {x : V}
     (h : IsTransversalAt i ξ x) : conormalForm i ξ x (ξ x) = 1 :=

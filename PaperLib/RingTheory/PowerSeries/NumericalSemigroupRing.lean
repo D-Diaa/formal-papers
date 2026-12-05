@@ -140,14 +140,20 @@ instance instCommRingSemigroupRing : CommRing (SemigroupRing R H) :=
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
 
 @[simp] lemma SemigroupRing.val_zero : (0 : SemigroupRing R H).val = 0 := by rfl
+
 @[simp] lemma SemigroupRing.val_one : (1 : SemigroupRing R H).val = 1 := by rfl
+
 @[simp] lemma SemigroupRing.val_add (a b : SemigroupRing R H) :
     (a + b).val = a.val + b.val := by rfl
+
 @[simp] lemma SemigroupRing.val_neg (a : SemigroupRing R H) : (-a).val = -a.val := by rfl
+
 @[simp] lemma SemigroupRing.val_sub (a b : SemigroupRing R H) :
     (a - b).val = a.val - b.val := by rfl
+
 @[simp] lemma SemigroupRing.val_mul (a b : SemigroupRing R H) :
     (a * b).val = a.val * b.val := by rfl
+
 @[simp] lemma SemigroupRing.val_pow (a : SemigroupRing R H) (n : ℕ) :
     (a ^ n).val = a.val ^ n := by rfl
 
@@ -165,6 +171,7 @@ instance instAlgebraSemigroupRing : Algebra R (SemigroupRing R H) where
 
 @[simp] lemma SemigroupRing.val_smul (r : R) (a : SemigroupRing R H) :
     (r • a).val = r • a.val := by rfl
+
 @[simp] lemma SemigroupRing.val_algebraMap (r : R) :
     (algebraMap R (SemigroupRing R H) r).val = C r := by rfl
 
@@ -270,6 +277,7 @@ def semigroupRingEquivTop : SemigroupRing R ⊤ ≃ₐ[R] R⟦X⟧ where
 
 @[simp] lemma coe_semigroupRingEquivTop (f : SemigroupRing R ⊤) :
     semigroupRingEquivTop R f = f.val := by rfl
+
 @[simp] lemma coe_semigroupRingEquivTop_symm (f : R⟦X⟧) :
     ((semigroupRingEquivTop R).symm f).val = f := by rfl
 

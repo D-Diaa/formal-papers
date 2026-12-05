@@ -72,9 +72,11 @@ section CMTorsionReflection
 /-- The relative class number $h^-(K) = h(K) / h(K^+)$ of a number field $K$. -/
 @[expose] def relativeClassNumber (K : Type*) [Field K] [NumberField K] : ℕ :=
   classNumber K / classNumber (maximalRealSubfield K)
+
 /-- Definitional unfolding of `relativeClassNumber`. -/
 theorem relativeClassNumber_def (K : Type*) [Field K] [NumberField K] : relativeClassNumber K =
   classNumber K / classNumber (maximalRealSubfield K) := rfl
+
 private theorem ideal_pow_inj {R : Type*} [CommRing R] [IsDedekindDomain R]
     {n : ℕ} (hn : n ≠ 0) {J₁ J₂ : Ideal R} (h : J₁ ^ n = J₂ ^ n) : J₁ = J₂ := by
   have hbot (J : Ideal R) (hJ : J ^ n = 0) : J = 0 := by_contra fun hne ↦ Nat.rec one_ne_zero (fun _
@@ -86,6 +88,7 @@ private theorem ideal_pow_inj {R : Type*} [CommRing R] [IsDedekindDomain R]
    (Nat.pos_of_ne_zero hn) (by simpa [Multiset.count_nsmul] using congrArg (Multiset.count P) hnf);
    obtain ⟨u, hu⟩ := (prod_normalizedFactors h1).symm.trans (hnf_eq ▸ prod_normalizedFactors h2);
    rwa [(Ideal.isUnit_iff.mp u.isUnit).trans Ideal.one_eq_top.symm, mul_one] at hu
+
 private theorem card_ker_ext_le_two (K : Type*) [Field K] [NumberField K] [IsCMField K] : Nat.card
   (extendedHom (𝓞 (maximalRealSubfield K)) (𝓞 K)).ker ≤ 2 := by
   let Kp := maximalRealSubfield K; let τ := complexConj K; let τO := RingOfIntegers.mapRingEquiv
@@ -150,6 +153,7 @@ private theorem card_ker_ext_le_two (K : Type*) [Field K] [NumberField K] [IsCMF
    relNorm_algebraMap] at hnorm; exact Subtype.ext (by
    dsimp only; rw [← hI c₁ hc₁, ← hI c₂ hc₂, mk0_eq_mk0_iff]; exact ⟨r, den, hr0, hden0,
     ideal_pow_inj (finrank_pos (R := 𝓞 Kp) (M := 𝓞 K)).ne' hnorm⟩)
+
 private theorem surj_res_cm {Kp K H E : Type*} [Field Kp] [NumberField Kp] [Field K] [NumberField K]
   [IsTotallyComplex K] [Algebra Kp K] [IsQuadraticExtension Kp K] [Field H] [NumberField H]
   [IsTotallyReal H] [Algebra Kp H] [IsGalois Kp H] [Field E] [Algebra K E] [FiniteDimensional K E]
@@ -194,6 +198,7 @@ private theorem surj_res_cm {Kp K H E : Type*} [Field Kp] [NumberField Kp] [Fiel
   intro g; change g ∈ resH.range; rw [Subgroup.eq_top_of_card_eq resH.range (by
    have h2 := finrank_mul_finrank Kp F0 H; rwa [hdeg1, one_mul, finrank_fixedField_eq_card
     resH.range, ← card_aut_eq_finrank Kp H] at h2)]; exact mem_top g
+
 private theorem frob_hilbertArtin (E0 : Type) [Field E0] [NumberField E0] (P0 : HeightOneSpectrum (𝓞
   E0)) (QH : Ideal (𝓞 ↥(hilbertClassField E0))) [QH.IsPrime] [QH.LiesOver P0.asIdeal] :
   IsArithFrobAt (𝓞 E0) (hilbertClassArtinEquiv E0 P0.classGroupMk) QH := by
@@ -206,6 +211,7 @@ private theorem frob_hilbertArtin (E0 : Type) [Field E0] [NumberField E0] (P0 : 
     ← hilbertClassArtinEquiv_mk]; congr 2; exact Units.ext
     (by rw [val_mk0, NumberFieldArithmetic.coe_integralIdealsAwayHom])); exact hmk_eq.symm ▸
    isArithFrobAt_rayClassArtinMap_idealClass (isAdmissibleModulus_rayClassField _) I QH
+
 private theorem artin_comp_relNorm {Kp K : Type} [Field Kp] [NumberField Kp] [Field K] [NumberField
   K] [Algebra Kp K] [Algebra Kp ↥(hilbertClassField K)] [IsScalarTower Kp K ↥(hilbertClassField K)]
   (jHK : ↥(hilbertClassField Kp) →ₐ[Kp] ↥(hilbertClassField K)) (c : ClassGroup (𝓞 K)) :
@@ -261,6 +267,7 @@ private theorem artin_comp_relNorm {Kp K : Type} [Field Kp] [NumberField Kp] [Fi
     (Subtype.ext (by
     rw [Ideal.coe_relNorm0, SubmonoidClass.coe_pow]; exact Ideal.relNorm_eq_pow_of_isMaximal
      P.asIdeal v.asIdeal))); simp [rhs, hrel, σ1]
+
 private theorem norm_real_eq_conj (E : Type*) [Field E] [NumberField E] [IsCMField E] (y : E) :
   ((Algebra.norm (maximalRealSubfield E) y : maximalRealSubfield E) : E) = y * complexConj E y := by
   classical
@@ -293,28 +300,34 @@ theorem surjective_relNorm_classGroup_maximalRealSubfield : Function.Surjective 
     x, ιM.commutes])⟩; intro c; obtain ⟨σ, hσ⟩ := surj_res_cm (K := K) jHK (hilbertClassArtinEquiv
    Kp c); refine ⟨(hilbertClassArtinEquiv K).symm σ, (hilbertClassArtinEquiv Kp).injective ?_⟩
   rw [← artin_comp_relNorm (Kp := Kp) (K := K) jHK, apply_symm_apply, hσ]
+
 private theorem classNum_eq_mul_ker : classNumber K = classNumber (maximalRealSubfield K) * Nat.card
   (relNorm (𝓞 (maximalRealSubfield K)) (S := 𝓞 K)).ker := by
   let N := relNorm (𝓞 (maximalRealSubfield K)) (S := 𝓞 K); have hlag := (index_mul_card N.ker).symm;
    rw [index_eq_card, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective N
    (surjective_relNorm_classGroup_maximalRealSubfield K)).toEquiv] at hlag; simpa [classNumber,
    Nat.card_eq_fintype_card] using hlag
+
 /-- **Divisibility $h(K^+) \mid h(K)$ for every CM number field $K$.** -/
 theorem classNumber_maximalRealSubfield_dvd_classNumber : classNumber (maximalRealSubfield K) ∣
   classNumber K := (classNum_eq_mul_ker K).symm ▸ dvd_mul_right _ _
+
 /-- The kernel of $\mathrm{Cl}(\mathcal{O}_K) \to \mathrm{Cl}(\mathcal{O}_{K^+})$ has
 cardinality $h^-(K)$. -/
 theorem natCard_ker_relNorm_eq_relativeClassNumber : Nat.card (relNorm (𝓞 (maximalRealSubfield K))
   (S := 𝓞 K)).ker = relativeClassNumber K := by
   rw [relativeClassNumber_def, classNum_eq_mul_ker K, Nat.mul_div_cancel_left _ (classNumber_pos _)]
+
 private theorem card_le_ker_mul {A B : Type*} [Group A] [Group B] [Finite B] (f : A →* B) : Nat.card
   A ≤ Nat.card f.ker * Nat.card B := by
   have hlag := (index_mul_card f.ker).symm; rw [index_eq_card, Nat.card_congr
    (QuotientGroup.quotientKerEquivRange f).toEquiv, mul_comm] at hlag; rw [hlag]; exact
    Nat.mul_le_mul_left _ (Nat.le_of_dvd Nat.card_pos (card_subgroup_dvd_card f.range))
+
 private theorem card_subPowKer {G : Type*} [CommGroup G] (H : Subgroup G) (p : ℕ) : Nat.card
   (powMonoidHom p : H →* H).ker = Nat.card {c : H // c.1 ^ p = 1} := Nat.card_congr ⟨fun x ↦ ⟨x.1,
   congrArg Subtype.val x.2⟩, fun x ↦ ⟨x.1, Subtype.ext x.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private theorem pval_torsion_le (p : ℕ) [hp : Fact p.Prime] (hKp_le : Nat.card {c : ClassGroup (𝓞
   (maximalRealSubfield K)) // c ^ p = 1} ≤
       p * Nat.card {c : (relNorm (𝓞 (maximalRealSubfield K)) (S := 𝓞 K)).ker // c.1 ^ p = 1}) :
@@ -342,6 +355,7 @@ private theorem pval_torsion_le (p : ℕ) [hp : Fact p.Prime] (hKp_le : Nat.card
     (natCard_ker_relNorm_eq_relativeClassNumber K ▸ Nat.card_pos.ne')).mp (hb ▸
     natCard_ker_relNorm_eq_relativeClassNumber K ▸ card_subgroup_dvd_card Np)); change padicValNat p
    (Nat.card TK) ≤ _; rw [ha, Nat.padicValNat_def, Nat.multiplicity_prime_pow a]; omega
+
 /-- **Dyadic CM $2$-torsion bound**: for every CM number field $K$,
 $v_2(|\mathrm{Cl}(\mathcal{O}_K)[2]|) \le 2 v_2(h^-(K)) + 1$. -/
 theorem padicValNat_card_two_torsion_le_of_isCMField : padicValNat 2 (Nat.card {c : ClassGroup (𝓞 K)
@@ -411,12 +425,14 @@ private theorem exists_ideal_pow {p : ℕ} [_hp : Fact p.Prime] {K L : Type*} [F
     Multiset.prod (Multiset.toFinset_sum_count_nsmul_eq S), hps]; simp [Multiset.prod_nsmul]); rw [←
    prod_pow, ← hS_fin.trans hS_prod]; exact prod_congr rfl fun P hP ↦
    (by rw [← pow_mul, Nat.div_mul_cancel (hdvd_cnt P (Multiset.mem_toFinset.mp hP))])
+
 private theorem card_quot_pow {G : Type*} [CommGroup G] [Finite G] (p : ℕ) : Nat.card (G ⧸
   (powMonoidHom p : G →* G).range) = Nat.card (powMonoidHom p : G →* G).ker := by
   let f : G →* G := powMonoidHom p; have h1 := (index_mul_card f.range).symm; have h2 :=
    (index_mul_card f.ker).symm; rw [index_eq_card] at h1; rw [index_eq_card, Nat.card_congr
    (QuotientGroup.quotientKerEquivRange f).toEquiv, mul_comm] at h2; exact
    Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := f.range)) (h1.symm.trans h2)
+
 private theorem card_hom_roots (p : ℕ) [hp : Fact p.Prime]
     {G K : Type*} [CommGroup G] [Finite G] [Field K] {ζ : K} (hζ : IsPrimitiveRoot ζ p) :
     Nat.card (G →* rootsOfUnity p K) = Nat.card {g : G // g ^ p = 1} := by
@@ -437,6 +453,7 @@ private theorem card_hom_roots (p : ℕ) [hp : Fact p.Prime]
    (by obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q; rfl), fun _ ↦ MonoidHom.ext fun _ ↦
    Subtype.ext rfl⟩; rw [← Nat.card_congr e, CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity Q K,
    card_quot_pow p]; rfl
+
 private structure KummerDatum (p : ℕ) (K M : Type) [Field K] [NumberField K] [IsCMField K]
     [Field M] [NumberField M] [Algebra K M] (τM : M ≃+* M) (χ : Gal(M/K) →* rootsOfUnity p K) where
   γ : Mˣ
@@ -449,6 +466,7 @@ private structure KummerDatum (p : ℕ) (K M : Type) [Field K] [NumberField K] [
   hγp : (algebraMap (𝓞 K) M b * (γ : M)) ^ p = algebraMap (𝓞 K) M x'
   hIp : I.1 ^ p = Ideal.span {x'}
   hrel : relNorm (𝓞 (maximalRealSubfield K)) (mk0 I) = 1
+
 private theorem card_hom_roots_le (p : ℕ) [hp : Fact p.Prime] (hp2 : p ≠ 2) (K M : Type) [Field K]
     [NumberField K] [IsCMField K] [Field M] [NumberField M] [Algebra K M] [IsAbelianGalois K M]
     (hurM : ∀ w : HeightOneSpectrum (𝓞 M), IsUnramifiedAt (𝓞 K) w.asIdeal)
@@ -617,6 +635,7 @@ private theorem card_hom_roots_le (p : ℕ) [hp : Fact p.Prime] (hp2 : p ≠ 2) 
   rw [← card_subPowKer N.ker p, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, ← card_univ,
     ← card_univ, card_eq_sum_card_fiberwise (f := fFun) (t := univ) fun _ _ ↦ mem_univ _]
   exact (sum_le_sum fun y _ ↦ hfib y).trans (by rw [sum_const, smul_eq_mul, mul_comm])
+
 private theorem cm_lift_aut {Kp K H M : Type} [Field Kp] [NumberField Kp]
     [Field K] [NumberField K] [IsTotallyComplex K] [Algebra Kp K] [IsQuadraticExtension Kp K]
     [Field H] [NumberField H] [IsTotallyReal H] [Algebra Kp H] [IsGalois Kp H] [Field M]
@@ -687,6 +706,7 @@ private theorem cm_lift_aut {Kp K H M : Type} [Field Kp] [NumberField Kp]
      _).trans hsy.symm))
   have h1 := AlgEquiv.ext_iff.mp (hresH_bij.1 hres_eq) (τM z)
   change τM (σ (τM (τM z))) = σ (τM z) at h1; rwa [hτM_sq] at h1
+
 /-- **Odd-prime CM $p$-torsion reflection bound**: for odd prime $p$ and CM field $K$ containing a
 primitive $p$-th root of unity, $v_p(|\mathrm{Cl}(\mathcal{O}_K)[p]|) \le 2 v_p(h^-(K)) + 1$. -/
 theorem padicValNat_card_p_torsion_le_of_isCMField_of_zeta (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2)
@@ -736,6 +756,7 @@ private theorem norm_L1_odd {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N}
    Complex.norm_natCast, hprim.norm_gaussSum (ZMod.isPrimitive_stdAddChar N), hB_norm]; congr 1;
    field_simp [(Real.sqrt_pos.mpr (Nat.cast_pos.mpr (NeZero.pos N))).ne', (Nat.cast_ne_zero.mpr
    (NeZero.ne N) : (N : ℝ) ≠ 0)]; rw [Real.sq_sqrt (Nat.cast_nonneg N)]
+
 private theorem normCoeff_ratDir {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hprim :
   χ.IsPrimitive) {n : ℕ} (hn : n ≠ 0) : normCoeff ℚ ((PrimitiveRayClassCharacter.of
   ((ratDirichletEquiv q (NeZero.ne q)).symm χ)).character.toUnitaryIdealWeight
@@ -783,12 +804,14 @@ private theorem normCoeff_ratDir {q : ℕ} [NeZero q] {χ : DirichletCharacter �
      [η, rm, hI_norm]
   · rw [RayClassCharacter.toMultiplicativeIdealWeight_apply_of_not_isPrimeTo _ (mt hcop_iff.mp hu),
      hI_norm, MulChar.map_nonunit _ hu]
+
 private theorem artinHecke_cyc {N : ℕ} [NeZero N] {K : Type} [Field K] [NumberField K]
   [IsCyclotomicExtension {N} ℚ K] [IsAbelianGalois ℚ K] (χ : Gal(K/ℚ) →* ℂˣ) : artinHeckeCharacter ℚ
   K χ = HeckeCharacter.ofRayClassCharacter (ratModulus N (NeZero.ne N)) (χ.comp (ratModulusEquivGal
   N K).toMonoidHom) := by
   ext c; rw [artinHeckeCharacter_apply, HeckeCharacter.ofRayClassCharacter_apply]; exact congrArg
    (fun g ↦ (χ g : ℂ)) (ideleClassArtinMap_eq_ratModulusEquivGal_rayClassQuotient N K c)
+
 private theorem contL_ratDir_one {N : ℕ} [NeZero N] {K : Type} [Field K] [NumberField K]
     [IsCyclotomicExtension {N} ℚ K] [IsAbelianGalois ℚ K] (χ : Gal(K/ℚ) →* ℂˣ) (hχ1 : χ ≠ 1) :
     let ψ : DirichletCharacter ℂ N := ratDirichletEquiv N (NeZero.ne N) (χ.comp (ratModulusEquivGal
@@ -817,6 +840,7 @@ private theorem contL_ratDir_one {N : ℕ} [NeZero N] {K : Type} [Field K] [Numb
     hψp1).differentiableOn (fun s hs ↦ by
       rw [DirichletCharacter.LFunction_eq_LSeries _ hs, hprim_eq]; exact (LSeries_congr (fun hn ↦
        normCoeff_ratDir (primitiveCharacter_isPrimitive ψ) hn) s).symm) (by simp)).symm
+
 private theorem absNorm_discr_rat (K : Type*) [Field K] [NumberField K] : Ideal.absNorm
   (TauCeti.relDiscr (𝓞 ℚ) (𝓞 K)) = (discr K).natAbs := by
   have ht := TauCeti.relDiscr_tower (A := ℤ) (B := 𝓞 ℚ) (C := 𝓞 K); rw
@@ -825,11 +849,14 @@ private theorem absNorm_discr_rat (K : Type*) [Field K] [NumberField K] : Ideal.
    ← Ideal.one_eq_top, one_pow, one_mul, Ideal.relNorm_int] at ht; have hnorm := congrArg
    Ideal.absNorm ht; rw [absNorm_span_singleton, absNorm_span_singleton] at hnorm; simpa
    using hnorm.symm
+
 private abbrev pBern {R : Type*} [Field R] [CharZero R] {N : ℕ} [NeZero N] (χ : DirichletCharacter R
   N) : R :=
   have : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩; χ.primitiveCharacter.generalizedBernoulli 1
+
 private abbrev pL1 {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) : ℂ :=
   have : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩; χ.primitiveCharacter.LFunction 1
+
 /-- **Kummer's Analytic Relative Class Number Formula** (Washington, Thm. 4.17) for CM
 $K = \mathbb{Q}(\zeta_N)$: $h^-(K) = Q_K w_K \prod_{\chi\ \text{odd}} |-B_{1,\chi}/2|$. -/
 theorem relativeClassNumber_eq_of_isCyclotomicExtension (N : ℕ) [NeZero N] (K : Type) [Field K]
@@ -994,6 +1021,7 @@ theorem relativeClassNumber_eq_of_isCyclotomicExtension (N : ℕ) [NeZero N] (K 
    (classNumber_pos Kp).ne' : (classNumber Kp : ℝ) ≠ 0), hRKp_ne, (Real.sqrt_pos.mpr hdK_pos).ne',
    (Real.sqrt_pos.mpr hdKp_pos).ne'] at hnorm_res ⊢
   linear_combination hnorm_res - (relativeClassNumber K : ℝ) * h2pow
+
 private theorem map_primBern {N : ℕ} [NeZero N] {R S : Type*} [Field R] [CharZero R] [Field S]
   [CharZero S] (f : R →ₐ[ℚ] S) (χ : DirichletCharacter R N) : f (pBern χ) = pBern (χ.ringHomComp
   f.toRingHom : DirichletCharacter S N) := by
@@ -1011,6 +1039,7 @@ private theorem map_primBern {N : ℕ} [NeZero N] {R S : Type*} [Field R] [CharZ
        (changeLevel_primitiveCharacter χ) (u : ZMod N); rw [changeLevel_eq_cast_of_dvd] at h2; exact
        congrArg f h2
   rw [changeLevel_injective χ.conductor_dvd_level (hch.trans hψ.symm)]
+
 private def compOddEquiv {N : ℕ} [NeZero N] {R S : Type*} [Field R] [Field S] [HasEnoughRootsOfUnity
   R (Fintype.card (ZMod N)ˣ)] (f : R →+* S) :
     {χ : DirichletCharacter R N // χ.Odd} ≃ {χ : DirichletCharacter S N // χ.Odd} := by
@@ -1034,6 +1063,7 @@ private def compOddEquiv {N : ℕ} [NeZero N] {R S : Type*} [Field R] [Field S] 
    have hcomp : (χ.ringHomComp f : DirichletCharacter S N) = ψ.1 := MulChar.ext fun u ↦
    (by rw [MulChar.ringHomComp_apply, MulChar.ofUnitHom_coe]; exact hr u); exact ⟨⟨χ, (hodd_iff
    χ).mp (hcomp.symm ▸ ψ.2)⟩, Subtype.ext hcomp⟩
+
 /-- **$p$-adic Kummer relative class number formula** for CM $K = \mathbb{Q}(\zeta_N)$:
 $|h^-(K)|_p = |Q_K|_p |w_K|_p \prod_{\chi\ \text{odd}} |-B_{1,\chi^{\mathrm{prim}}}/2|_p$. -/
 theorem norm_relativeClassNumber_padicAlgCl_of_isCyclotomicExtension (p : ℕ) [Fact p.Prime]
@@ -1075,8 +1105,11 @@ end KummerAnalyticClassNumber
 /-! ### 3. $p$-Adic Weierstrass Product Bounds and Generalized Bernoulli Reductions -/
 section PAdicWeierstrassAndBernoulli
 private abbrev Cp (p : ℕ) [Fact p.Prime] := PadicAlgCl p
+
 private abbrev MZ (p n : ℕ) := Multiplicative (ZMod (p ^ n))
+
 private abbrev ZModPowChar (p : ℕ) [Fact p.Prime] (n : ℕ) := MZ p n →* (Cp p)ˣ
+
 private theorem norm_sum_le {p : ℕ} [Fact p.Prime] {ι : Type*} (s : Finset ι) (f : ι → Cp p) {B : ℝ}
   (hB : 0 ≤ B) (hf : ∀ i ∈ s, ‖f i‖ ≤ B) : ‖∑ i ∈ s, f i‖ ≤ B := by
   classical
@@ -1094,6 +1127,7 @@ for $j$ and $\psi$. -/
     MonoidAlgebra 𝒪[M] (Multiplicative (ZMod (p ^ n))) →+* PadicAlgCl p :=
   MonoidAlgebra.liftNCRingHom (j.toRingHom.comp (algebraMap 𝒪[M] M)) ((Units.coeHom (PadicAlgCl
    p)).comp ψ) (fun _ _ ↦ Commute.all _ _)
+
 /-- Evaluation of a single monomial under `evalLevelRingHom`. -/
 theorem evalLevelRingHom_single (j : M →ₐ[ℚ_[p]] PadicAlgCl p) (n : ℕ) (ψ : Multiplicative (ZMod (p
   ^ n)) →* (PadicAlgCl p)ˣ) (g : Multiplicative (ZMod (p ^ n))) (a : 𝒪[M]) : evalLevelRingHom j n ψ
@@ -1101,6 +1135,7 @@ theorem evalLevelRingHom_single (j : M →ₐ[ℚ_[p]] PadicAlgCl p) (n : ℕ) (
 end EvalAndLocalField
 private theorem norm_eq_one_of_pow {p k : ℕ} [Fact p.Prime] (hk : k ≠ 0) {z : Cp p} (h : z ^ k = 1)
   : ‖z‖ = 1 := (pow_eq_one_iff_of_nonneg (norm_nonneg z) hk).mp (by rw [← norm_pow, h, norm_one])
+
 private theorem norm_sub_one_pow (p : ℕ) [hp : Fact p.Prime] (k : ℕ) (hk : 1 ≤ k) {ζ : Cp p} (hζ :
   IsPrimitiveRoot ζ (p ^ k)) : ‖ζ - 1‖ ^ Nat.totient (p ^ k) = (p : ℝ)⁻¹ := by
   have hle_sub {a b : Cp p} (ha : IsPrimitiveRoot a (p ^ k)) (hb : IsPrimitiveRoot b (p ^ k)) : ‖1 -
@@ -1135,6 +1170,7 @@ private theorem mem_int_iff (x : M) : x ∈ 𝒪[M] ↔ ‖j x‖ ≤ 1 := by
    [Valuation.mem_integer_iff, ← map_one (ValuativeRel.valuation M), ← (ValuativeRel.valuation
    M).vle_iff_le, hvle, TauCeti.algebraicExtensionNormedField_norm_le_one_iff hw x]; change
    (Valued.v (j x) : NNReal) ≤ 1 ↔ _; rw [← NNReal.coe_le_coe, valuation_coe, NNReal.coe_one]
+
 /-- $x \in \mathcal{O}_M$ lies in the maximal ideal of $\mathcal{O}_M$ iff $|j(x)|_p < 1$. -/
 theorem padicAlgCl_mem_maximalIdeal_iff_norm_lt_one (x : 𝒪[M]) : x ∈ maximalIdeal 𝒪[M] ↔ ‖j x.1‖ < 1
   := by
@@ -1148,8 +1184,10 @@ theorem padicAlgCl_mem_maximalIdeal_iff_norm_lt_one (x : 𝒪[M]) : x ∈ maxima
 end MemInt
 private theorem mz_eq_pow {m : ℕ} [NeZero m] (g : Multiplicative (ZMod m)) : g =
   (Multiplicative.ofAdd (1 : ZMod m)) ^ g.toAdd.val := Multiplicative.toAdd.injective (by simp)
+
 private theorem mz_pow_one {m : ℕ} (g : Multiplicative (ZMod m)) : g ^ m = 1 :=
   Multiplicative.toAdd.injective (by simp [nsmul_eq_mul])
+
 private def homEquivRoots (p : ℕ) [hp : Fact p.Prime] (n : ℕ) : ZModPowChar p n ≃ nthRootsFinset (p
   ^ n) (1 : Cp p) := by
   have : NeZero (p ^ n) := ⟨pow_ne_zero n hp.out.ne_zero⟩; refine Equiv.ofBijective (fun ψ ↦ ⟨(ψ
@@ -1169,6 +1207,7 @@ private def homEquivRoots (p : ℕ) [hp : Fact p.Prime] (n : ℕ) : ZModPowChar 
       · subst hn; rw [pow_zero, pow_one] at hζ_pow; change (uζ ^ (Multiplicative.toAdd (.ofAdd (1 :
          ZMod (p ^ 0)))).val : Cp p) = ζ; simp [uζ, hζ_pow]
       · have : Fact (1 < p ^ n) := ⟨one_lt_pow₀ hp.out.one_lt hn⟩; simp [uζ, ZMod.val_one])⟩
+
 /-- The group of $\overline{\mathbb{Q}}_p^\times$-valued characters of
 $\mathbb{Z}/p^n\mathbb{Z}$ is finite. -/
 theorem finite_hom_zmodPow_padicAlgCl (p : ℕ) [Fact p.Prime] (n : ℕ) : Finite (Multiplicative (ZMod
@@ -1183,6 +1222,7 @@ private theorem norm_eval_le_one (n : ℕ) (ψ : ZModPowChar p n) (z : MonoidAlg
   have hψ1 : ‖(ψ g : Cp p)‖ = 1 := norm_eq_one_of_pow (pow_ne_zero n hp.out.ne_zero)
    (by rw [← val_pow_eq_pow_val, ← map_pow, mz_pow_one, map_one, val_one]); rw
    [evalLevelRingHom_single, norm_mul, hψ1, mul_one]; exact (mem_int_iff p j a.1).mp a.2
+
 /-- Every unit $u \in \mathcal{O}_M\llbracket X\rrbracket^\times$ evaluates to a $p$-adic unit
 under `evalLevelRingHom` composed with `levelCoordinate`. -/
 theorem norm_evalLevelRingHom_levelCoordinate_eq_one_of_isUnit [TopologicalSpace M]
@@ -1313,6 +1353,7 @@ theorem exists_prod_norm_evalLevelRingHom_levelCoordinate_ge (p : ℕ) [hp : Fac
       dsimp only [q]; rw [eval₂_eq_sum_range]; exact norm_sum_le _ _ zero_le_one fun i _ ↦ by
         rw [norm_mul, norm_pow]; exact (mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀
          (norm_nonneg _) ht)).trans (hι_le _))
+
 /-- If every prime divisor of $M$ divides the conductor of nontrivial $\eta \bmod M$, then
 $B_{1, \eta} = B_{1, \eta^{\mathrm{prim}}}$. -/
 theorem generalizedBernoulli_one_eq_primitiveCharacter_of_prime_support {p M : ℕ} [Fact p.Prime]
@@ -1338,6 +1379,7 @@ theorem generalizedBernoulli_one_eq_primitiveCharacter_of_prime_support {p M : �
   · rw [MulChar.map_nonunit _ fun hu ↦ ha ((isUnit_iff_coprime a.val M).mp
      (by rwa [natCast_zmod_val])), MulChar.map_nonunit _ fun hu ↦ ha (hcop_iff.mpr
      ((isUnit_iff_coprime a.val _).mp hu))]
+
 /-- $B_{1, \eta^{\mathrm{prim}}}$ is invariant under `changeLevel`. -/
 theorem primitiveCharacter_generalizedBernoulli_changeLevel {p N M : ℕ} [Fact p.Prime]
     [NeZero N] [NeZero M] (hNM : N ∣ M) (η₀ : DirichletCharacter (PadicAlgCl p) N) :
@@ -1361,6 +1403,7 @@ theorem primitiveCharacter_generalizedBernoulli_changeLevel {p N M : ℕ} [Fact 
    (by rw [← changeLevel_trans, changeLevel_primitiveCharacter])); rintro f _ rfl ψ hψ; rw
    [changeLevel_injective η₀.conductor_dvd_level (hψ.trans (changeLevel_primitiveCharacter
    η₀).symm)]
+
 /-- Regularized linear character sum: for $\gcd(c, N) = 1$, $\eta \neq 1$, and $b$,
 $\sum_{a \bmod N} \eta(a) ((c a \bmod N) - c a + b) = (\eta(c)^{-1} - c) N B_{1, \eta}$. -/
 theorem sum_reg_linear_eq_generalizedBernoulli {N c : ℕ} [NeZero N] {R : Type*} [Field R] [CharZero
@@ -1382,6 +1425,7 @@ theorem sum_reg_linear_eq_generalizedBernoulli {N c : ℕ} [NeZero N] {R : Type*
   simp only [mul_add, mul_sub, sum_add_distrib, sum_sub_distrib, ← sum_mul, mul_left_comm _ (c : R),
    ← mul_sum]; rw [hmod, ← natCast_mul_generalizedBernoulli_one_of_ne_one hη,
    MulChar.sum_eq_zero_of_ne_one hη]; ring
+
 /-- The $p$-adic norm in $\overline{\mathbb{Q}}_p$ of a nonzero natural $m$ is $p^{-v_p(m)}$. -/
 theorem norm_natCast_padicAlgCl (p : ℕ) [hp : Fact p.Prime] {m : ℕ} (hm : m ≠ 0) : ‖(m : PadicAlgCl
   p)‖ = ((p : ℝ)⁻¹) ^ (padicValNat p m) := by
@@ -1392,11 +1436,13 @@ theorem norm_natCast_padicAlgCl (p : ℕ) [hp : Fact p.Prime] {m : ℕ} (hm : m 
   conv_lhs => rw [(Nat.ordProj_mul_ordCompl_eq_self m p).symm]
   rw [Nat.cast_mul, Nat.cast_pow, norm_mul, norm_pow, Padic.norm_p, hu_norm, mul_one,
    Nat.factorization_def m hp.out, ← Nat.padicValNat_def]
+
 /-- Every Dirichlet character value $\eta(c)$ at a coprime residue has $p$-adic norm $1$. -/
 theorem norm_dirichletChar_unit_eq_one {p N c : ℕ} [Fact p.Prime] [NeZero N] (hc : Nat.Coprime c N)
   (η : DirichletCharacter (PadicAlgCl p) N) : ‖η (c : ZMod N)‖ = 1 := norm_eq_one_of_pow
   (Fintype.card_pos (α := (ZMod N)ˣ)).ne' (by
   rw [← coe_unitOfCoprime c hc, ← map_pow, ← val_pow_eq_pow_val, pow_card_eq_one, val_one, map_one])
+
 /-- Lifting $\theta_0 \bmod K_{\mathrm{mod}}$ to $\mathcal{O}_M$ over the $m$-th cyclotomic
 extension $M / \mathbb{Q}_p$ with $|(\mathbb{Z}/K_{\mathrm{mod}}\mathbb{Z})^\times| \mid m$. -/
 theorem exists_mulChar_lift_to_localInt (p m K_mod : ℕ) [Fact p.Prime] [NeZero m] [NeZero K_mod]
@@ -1426,6 +1472,7 @@ theorem exists_mulChar_lift_to_localInt (p m K_mod : ℕ) [Fact p.Prime] [NeZero
   by_cases hx : IsUnit x
   · obtain ⟨u, rfl⟩ := hx; simpa [ι] using (hlift u).choose_spec
   · rw [MulChar.map_nonunit _ hx, MulChar.map_nonunit _ hx, map_zero, map_zero]
+
 /-- For every odd $\overline{\mathbb{Q}}_p$-valued Dirichlet character $\chi \bmod N$ ($N > 2$),
 $B_{1, \chi^{\mathrm{prim}}} \neq 0$. -/
 theorem odd_primitiveCharacter_generalizedBernoulli_ne_zero (p N : ℕ) [Fact p.Prime] [NeZero N]

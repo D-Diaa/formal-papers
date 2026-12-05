@@ -59,14 +59,23 @@ open Matrix Polynomial
 /-! ### Internal `Fin 4` and `Fin 6` indexing / determinant helpers -/
 
 private theorem v4_0 {α : Type*} (a b c d : α) : (![a, b, c, d] : Fin 4 → α) 0 = a := rfl
+
 private theorem v4_1 {α : Type*} (a b c d : α) : (![a, b, c, d] : Fin 4 → α) 1 = b := rfl
+
 private theorem v4_2 {α : Type*} (a b c d : α) : (![a, b, c, d] : Fin 4 → α) 2 = c := rfl
+
 private theorem v4_3 {α : Type*} (a b c d : α) : (![a, b, c, d] : Fin 4 → α) 3 = d := rfl
+
 private theorem v6_0 {α : Type*} (a b c d e f : α) : (![a, b, c, d, e, f] : Fin 6 → α) 0 = a := rfl
+
 private theorem v6_1 {α : Type*} (a b c d e f : α) : (![a, b, c, d, e, f] : Fin 6 → α) 1 = b := rfl
+
 private theorem v6_2 {α : Type*} (a b c d e f : α) : (![a, b, c, d, e, f] : Fin 6 → α) 2 = c := rfl
+
 private theorem v6_3 {α : Type*} (a b c d e f : α) : (![a, b, c, d, e, f] : Fin 6 → α) 3 = d := rfl
+
 private theorem v6_4 {α : Type*} (a b c d e f : α) : (![a, b, c, d, e, f] : Fin 6 → α) 4 = e := rfl
+
 private theorem v6_5 {α : Type*} (a b c d e f : α) : (![a, b, c, d, e, f] : Fin 6 → α) 5 = f := rfl
 
 private theorem vec4_eq {α : Type*} {u v : Fin 4 → α}
@@ -77,6 +86,7 @@ private theorem vec4_eq {α : Type*} {u v : Fin 4 → α}
   · exact h.2.1
   · exact h.2.2.1
   · exact h.2.2.2
+
 private theorem mat4_eq {α : Type*} {A B : Matrix (Fin 4) (Fin 4) α}
     (h0 : A 0 0 = B 0 0 ∧ A 0 1 = B 0 1 ∧ A 0 2 = B 0 2 ∧ A 0 3 = B 0 3)
     (h1 : A 1 0 = B 1 0 ∧ A 1 1 = B 1 1 ∧ A 1 2 = B 1 2 ∧ A 1 3 = B 1 3)
@@ -88,6 +98,7 @@ private theorem mat4_eq {α : Type*} {A B : Matrix (Fin 4) (Fin 4) α}
   · exact congrFun (vec4_eq h1) j
   · exact congrFun (vec4_eq h2) j
   · exact congrFun (vec4_eq h3) j
+
 private theorem det_fin4_expand {R : Type*} [CommRing R] (M : Matrix (Fin 4) (Fin 4) R) :
     M.det =
       M 0 0 * (M 1 1 * M 2 2 * M 3 3 - M 1 1 * M 2 3 * M 3 2 - M 1 2 * M 2 1 * M 3 3 +
@@ -113,12 +124,14 @@ private theorem det_fin4_expand {R : Type*} [CommRing R] (M : Matrix (Fin 4) (Fi
   have hf2 : Fin.succ (2 : Fin 3) = (3 : Fin 4) := rfl
   rw [h3, hs1.1, hs1.2.1, hs1.2.2, hs2.1, hs2.2.1, hs2.2.2, hs3.1, hs3.2.1, hs3.2.2, hf2]
   ring
+
 private theorem sum_fin6_eq {M : Type*} [AddCommMonoid M] (f : Fin 6 → M) :
     (∑ p : Fin 6, f p) = f 0 + f 1 + f 2 + f 3 + f 4 + f 5 := by
   rw [Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_two]
   simp only [Fin.isValue, Fin.succ_zero_eq_one, Fin.succ_one_eq_two]
   change f 0 + (f 1 + (f 2 + (f 3 + (f 4 + f 5)))) = f 0 + f 1 + f 2 + f 3 + f 4 + f 5
   abel
+
 private theorem scalar_fin4_smul {R : Type*} [CommRing R] (c : R) :
     Matrix.scalar (Fin 4) c = c • (1 : Matrix (Fin 4) (Fin 4) R) := by
   ext i j
@@ -126,6 +139,7 @@ private theorem scalar_fin4_smul {R : Type*} [CommRing R] (c : R) :
   · subst hij
     simp
   · simp [hij]
+
 private theorem det_scalar_sub_transpose {R : Type*} [CommRing R] (x : R)
     (A : Matrix (Fin 4) (Fin 4) R) :
     (Matrix.scalar (Fin 4) x - A.transpose).det = (Matrix.scalar (Fin 4) x - A).det := by

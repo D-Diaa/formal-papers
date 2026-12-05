@@ -562,7 +562,9 @@ private lemma finThree_eq_cases (x : Fin 3) : x = 0 ∨ x = 1 ∨ x = 2 := by
   fin_cases x <;> decide
 
 private def finThreeDart01 : (⊤ : SimpleGraph (Fin 3)).Dart := ⟨(0, 1), by decide⟩
+
 private def finThreeDart12 : (⊤ : SimpleGraph (Fin 3)).Dart := ⟨(1, 2), by decide⟩
+
 private def finThreeDart20 : (⊤ : SimpleGraph (Fin 3)).Dart := ⟨(2, 0), by decide⟩
 
 private lemma finThree_dart_cases (d : (⊤ : SimpleGraph (Fin 3)).Dart) :

@@ -551,9 +551,13 @@ instance instModule : Module 𝕜 (KoetheDualSpace ι) where
   add_smul _ _ _ := ext (add_smul _ _ _); zero_smul x := ext (zero_smul 𝕜 x.toSeq)
 
 @[simp] theorem toSeq_zero : (0 : KoetheDualSpace ι).toSeq = 0 := (rfl)
+
 @[simp] theorem toSeq_add (x y : KoetheDualSpace ι) : (x + y).toSeq = x.toSeq + y.toSeq := (rfl)
+
 @[simp] theorem toSeq_neg (x : KoetheDualSpace ι) : (-x).toSeq = -x.toSeq := (rfl)
+
 @[simp] theorem toSeq_sub (x y : KoetheDualSpace ι) : (x - y).toSeq = x.toSeq - y.toSeq := (rfl)
+
 @[simp] theorem toSeq_smul (c : 𝕜) (x : KoetheDualSpace ι) :
     (c • x).toSeq = c • x.toSeq := (rfl)
 

@@ -1223,21 +1223,31 @@ instance compactSpace_sIdeleClassNormOne (S : Finset (HeightOneSpectrum (𝓞 F)
 section TopologyInstanceChecks
 
 example (S : Finset (HeightOneSpectrum (𝓞 F))) : T2Space (SAdeleRing F S) := inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 F))) : LocallyCompactSpace (SAdeleRing F S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 F))) : SecondCountableTopology (SAdeleRing F S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 F))) : T2Space (SIdeleGroup F S) := inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 F))) : LocallyCompactSpace (SIdeleGroup F S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 F))) : SecondCountableTopology (SIdeleGroup F S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 F))) : T2Space (SIdeleClassGroup F S) := inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 F))) : LocallyCompactSpace (SIdeleClassGroup F S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 F))) : SecondCountableTopology (SIdeleClassGroup F S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 F))) : T2Space (sIdeleClassNormOne F S) := inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 F))) : CompactSpace (sIdeleClassNormOne F S) :=
   inferInstance
 

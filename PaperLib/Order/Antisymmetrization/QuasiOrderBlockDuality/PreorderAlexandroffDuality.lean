@@ -87,6 +87,7 @@ section PosetReflection
 
 lemma antisymQuotHom_def (P : Type*) [Preorder P] :
     antisymQuotHom P = ⟨toAntisymmetrization (· ≤ ·), toAntisymmetrization_mono⟩ := rfl
+
 @[simp] theorem antisymQuotHom_apply {P : Type*} [Preorder P] (a : P) :
     antisymQuotHom P a = toAntisymmetrization (· ≤ ·) a := rfl
 
@@ -112,6 +113,7 @@ lemma antisymQuotHom_def (P : Type*) [Preorder P] :
     [∀ i, Preorder (P i)] (x : ∀ i, P i) :
     antisymmetrizationPiOrderIso P (toAntisymmetrization (· ≤ ·) x) =
       fun i ↦ toAntisymmetrization (· ≤ ·) (x i) := rfl
+
 @[simp] theorem antisymmetrizationPiOrderIso_symm_apply {ι : Type w} (P : ι → Type u)
     [∀ i, Preorder (P i)] (q : ∀ i, Antisymmetrization (P i) (· ≤ ·)) :
     (antisymmetrizationPiOrderIso P).symm q =
@@ -338,46 +340,60 @@ attribute [instance] AlexandrovTop.str AlexandrovTop.isAlexandrov
 namespace AlexandrovTop
 /-- Coercion from an object of `AlexandrovTop.{u}` to its underlying type. -/
 instance : CoeSort AlexandrovTop.{u} (Type u) := ⟨AlexandrovTop.carrier⟩
+
 /-- Morphisms in `AlexandrovTop.{u}` are continuous maps. -/
 @[ext] structure Hom (X Y : AlexandrovTop.{u}) where
   /-- Constructor for morphisms in `AlexandrovTop`. -/
   _mkInternal ::
   /-- Underlying continuous map. -/
   hom' : C(X, Y)
+
 /-- Category structure on `AlexandrovTop.{u}` with continuous maps as morphisms. -/
 instance : Category AlexandrovTop.{u} where
   Hom X Y := Hom X Y; id _ := ⟨ContinuousMap.id _⟩; comp f g := ⟨g.hom'.comp f.hom'⟩
+
 /-- Concrete category instance on `AlexandrovTop.{u}` via continuous maps. -/
 instance : ConcreteCategory.{u} AlexandrovTop (fun X Y ↦ C(X, Y)) where
   hom := Hom.hom'; ofHom := Hom._mkInternal
+
 /-- Underlying continuous map of an `AlexandrovTop` morphism. -/
 abbrev Hom.hom {X Y : AlexandrovTop.{u}} (f : Hom X Y) :=
   ConcreteCategory.hom (C := AlexandrovTop) f
+
 /-- Package a continuous map as a morphism in `AlexandrovTop`. -/
 abbrev ofHom {X Y : Type u} [TopologicalSpace X] [AlexandrovDiscrete X]
     [TopologicalSpace Y] [AlexandrovDiscrete Y] (f : C(X, Y)) : of X ⟶ of Y :=
   ConcreteCategory.ofHom (C := AlexandrovTop) f
+
 @[ext] theorem hom_ext {X Y : AlexandrovTop.{u}} {f g : X ⟶ Y} (hf : f.hom = g.hom) : f = g :=
   Hom.ext hf
+
 @[ext] theorem ext {X Y : AlexandrovTop.{u}} {f g : X ⟶ Y} (w : ∀ x : X, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ w
+
 @[simp] theorem hom_id {X : AlexandrovTop.{u}} : (𝟙 X : X ⟶ X).hom = ContinuousMap.id X := rfl
+
 @[simp] theorem hom_comp {X Y Z : AlexandrovTop.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 @[simp] theorem hom_ofHom {X Y : Type u} [TopologicalSpace X] [AlexandrovDiscrete X]
     [TopologicalSpace Y] [AlexandrovDiscrete Y] (f : C(X, Y)) : (ofHom f).hom = f := rfl
+
 @[simp] theorem ofHom_hom {X Y : AlexandrovTop.{u}} (f : X ⟶ Y) : ofHom (Hom.hom f) = f := rfl
+
 /-- Constructs an isomorphism in `AlexandrovTop` from a homeomorphism. -/
 @[expose] def Iso.mk {X Y : AlexandrovTop.{u}} (e : X ≃ₜ Y) : X ≅ Y where
   hom := ofHom e; inv := ofHom e.symm
   hom_inv_id := ext fun x ↦ e.symm_apply_apply x
   inv_hom_id := ext fun y ↦ e.apply_symm_apply y
+
 /-- Extracts a homeomorphism from an isomorphism in `AlexandrovTop`. -/
 @[expose] def homeoOfIso {X Y : AlexandrovTop.{u}} (e : X ≅ Y) : X ≃ₜ Y where
   toFun := e.hom; invFun := e.inv
   left_inv x := ConcreteCategory.congr_hom e.hom_inv_id x
   right_inv y := ConcreteCategory.congr_hom e.inv_hom_id y
   continuous_toFun := e.hom.hom.continuous; continuous_invFun := e.inv.hom.continuous
+
 /-- Forgetful embedding `AlexandrovTop.{u} ⥤ TopCat.{u}`. -/
 @[expose] def toTopCat : AlexandrovTop.{u} ⥤ TopCat.{u} where
   obj X := TopCat.of X; map f := TopCat.ofHom f.hom
@@ -398,41 +414,54 @@ attribute [instance] T0AlexandrovTop.str T0AlexandrovTop.isAlexandrov T0Alexandr
 namespace T0AlexandrovTop
 /-- Coercion from an object of `T0AlexandrovTop.{u}` to its underlying type. -/
 instance : CoeSort T0AlexandrovTop.{u} (Type u) := ⟨T0AlexandrovTop.carrier⟩
+
 /-- Morphisms in `T0AlexandrovTop.{u}` are continuous maps. -/
 @[ext] structure Hom (X Y : T0AlexandrovTop.{u}) where
   /-- Constructor for morphisms in `T0AlexandrovTop`. -/
   _mkInternal ::
   /-- Underlying continuous map. -/
   hom' : C(X, Y)
+
 /-- Category structure on `T0AlexandrovTop.{u}` with continuous maps as morphisms. -/
 instance : Category T0AlexandrovTop.{u} where
   Hom X Y := Hom X Y; id _ := ⟨ContinuousMap.id _⟩; comp f g := ⟨g.hom'.comp f.hom'⟩
+
 /-- Concrete category instance on `T0AlexandrovTop.{u}` via continuous maps. -/
 instance : ConcreteCategory.{u} T0AlexandrovTop (fun X Y ↦ C(X, Y)) where
   hom := Hom.hom'; ofHom := Hom._mkInternal
+
 /-- Underlying continuous map of a `T0AlexandrovTop` morphism. -/
 abbrev Hom.hom {X Y : T0AlexandrovTop.{u}} (f : Hom X Y) :=
   ConcreteCategory.hom (C := T0AlexandrovTop) f
+
 /-- Package a continuous map as a morphism in `T0AlexandrovTop`. -/
 abbrev ofHom {X Y : Type u} [TopologicalSpace X] [AlexandrovDiscrete X] [T0Space X]
     [TopologicalSpace Y] [AlexandrovDiscrete Y] [T0Space Y] (f : C(X, Y)) : of X ⟶ of Y :=
   ConcreteCategory.ofHom (C := T0AlexandrovTop) f
+
 @[ext] theorem hom_ext {X Y : T0AlexandrovTop.{u}} {f g : X ⟶ Y} (hf : f.hom = g.hom) : f = g :=
   Hom.ext hf
+
 @[ext] theorem ext {X Y : T0AlexandrovTop.{u}} {f g : X ⟶ Y} (w : ∀ x : X, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ w
+
 @[simp] theorem hom_id {X : T0AlexandrovTop.{u}} : (𝟙 X : X ⟶ X).hom = ContinuousMap.id X := rfl
+
 @[simp] theorem hom_comp {X Y Z : T0AlexandrovTop.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 @[simp] theorem hom_ofHom {X Y : Type u} [TopologicalSpace X] [AlexandrovDiscrete X] [T0Space X]
     [TopologicalSpace Y] [AlexandrovDiscrete Y] [T0Space Y] (f : C(X, Y)) :
     (ofHom f).hom = f := rfl
+
 @[simp] theorem ofHom_hom {X Y : T0AlexandrovTop.{u}} (f : X ⟶ Y) : ofHom (Hom.hom f) = f := rfl
+
 /-- Constructs an isomorphism in `T0AlexandrovTop` from a homeomorphism. -/
 @[expose] def Iso.mk {X Y : T0AlexandrovTop.{u}} (e : X ≃ₜ Y) : X ≅ Y where
   hom := ofHom e; inv := ofHom e.symm
   hom_inv_id := ext fun x ↦ e.symm_apply_apply x
   inv_hom_id := ext fun y ↦ e.apply_symm_apply y
+
 /-- Forgetful embedding `T0AlexandrovTop.{u} ⥤ AlexandrovTop.{u}`. -/
 @[expose] def toAlexandrovTop : T0AlexandrovTop.{u} ⥤ AlexandrovTop.{u} where
   obj X := AlexandrovTop.of X; map f := AlexandrovTop.ofHom f.hom
@@ -442,9 +471,11 @@ end T0AlexandrovTop
 @[expose] def preordToAlexandrovTop : Preord.{u} ⥤ AlexandrovTop.{u} where
   obj P := AlexandrovTop.of (Topology.WithUpperSet P)
   map f := AlexandrovTop.ofHom (Topology.WithUpperSet.map f.hom)
+
 /-- Specialization preorder functor `AlexandrovTop.{u} ⥤ Preord.{u}`. -/
 @[expose] def alexandrovTopToPreord : AlexandrovTop.{u} ⥤ Preord.{u} where
   obj X := Preord.of (Specialization X); map f := Preord.ofHom (Specialization.map f.hom)
+
 /-- Categorical equivalence `Preord.{u} ≌ AlexandrovTop.{u}`. -/
 def preordEquivAlexandrovTop : Preord.{u} ≌ AlexandrovTop.{u} where
   functor := preordToAlexandrovTop; inverse := alexandrovTopToPreord
@@ -472,9 +503,11 @@ def partOrdToT0AlexandrovTop : PartOrd.{u} ⥤ T0AlexandrovTop.{u} where
   map {P Q} f := @T0AlexandrovTop.ofHom (Topology.WithUpperSet P) (Topology.WithUpperSet Q)
     inferInstance inferInstance (t0Space_withUpperSet P)
     inferInstance inferInstance (t0Space_withUpperSet Q) (Topology.WithUpperSet.map f.hom)
+
 /-- Specialization poset functor `T0AlexandrovTop.{u} ⥤ PartOrd.{u}`. -/
 @[expose] def t0AlexandrovTopToPartOrd : T0AlexandrovTop.{u} ⥤ PartOrd.{u} where
   obj X := PartOrd.of (Specialization X); map f := PartOrd.ofHom (Specialization.map f.hom)
+
 /-- Categorical equivalence `PartOrd.{u} ≌ T0AlexandrovTop.{u}`. -/
 def partOrdEquivT0AlexandrovTop : PartOrd.{u} ≌ T0AlexandrovTop.{u} where
   functor := partOrdToT0AlexandrovTop; inverse := t0AlexandrovTopToPartOrd
@@ -530,12 +563,14 @@ def separationQuotientWithUpperSetHomeomorph (α : Type u) [Preorder α] :
         (SeparationQuotient.mk (Topology.WithUpperSet.toUpperSet a)) =
       Topology.WithUpperSet.toUpperSet (toAntisymmetrization (· ≤ ·) a) := by
   unfold separationQuotientWithUpperSetHomeomorph; rfl
+
 @[simp] theorem separationQuotientWithUpperSetHomeomorph_symm_apply_mk {α : Type u} [Preorder α]
     (a : α) :
     (separationQuotientWithUpperSetHomeomorph α).symm
         (Topology.WithUpperSet.toUpperSet (toAntisymmetrization (· ≤ ·) a)) =
       SeparationQuotient.mk (Topology.WithUpperSet.toUpperSet a) := by
   unfold separationQuotientWithUpperSetHomeomorph; rfl
+
 /-- The Kolmogorov quotient homeomorphism intertwines `SeparationQuotient.mk` with
 `Topology.WithUpperSet.map (antisymQuotHom α)`. -/
 theorem separationQuotientWithUpperSetHomeomorph_comp_mk (α : Type u) [Preorder α] :
@@ -670,12 +705,16 @@ section LawvereCondensationSection
 
 lemma preorderLawvereDist_def (α : Type*) [Preorder α] (a b : α) :
     preorderLawvereDist a b = by classical exact if a ≤ b then 0 else ⊤ := rfl
+
 @[simp] theorem preorderLawvereDist_of_le {α : Type*} [Preorder α] {a b : α} (hab : a ≤ b) :
     preorderLawvereDist a b = 0 := by classical simp [preorderLawvereDist, hab]
+
 @[simp] theorem preorderLawvereDist_of_not_le {α : Type*} [Preorder α] {a b : α}
     (hab : ¬ a ≤ b) : preorderLawvereDist a b = ⊤ := by classical simp [preorderLawvereDist, hab]
+
 @[simp] theorem preorderLawvereDist_eq_zero_iff {α : Type*} [Preorder α] (a b : α) :
     preorderLawvereDist a b = 0 ↔ a ≤ b := by classical by_cases hab : a ≤ b <;> simp [hab]
+
 @[simp] theorem preorderLawvereDist_eq_top_iff {α : Type*} [Preorder α] (a b : α) :
     preorderLawvereDist a b = ⊤ ↔ ¬ a ≤ b := by classical by_cases hab : a ≤ b <;> simp [hab]
 
@@ -737,20 +776,24 @@ theorem specializationPreorder_preorderLawvereDist_eq (α : Type*) [p : Preorder
 @[expose] def LawvereCondensation {X : Type*} (d : X → X → ℝ≥0∞)
     [hd : LawvereMetric.IsLawvereMetric d] : Type _ :=
   Quotient (lawvereCondensationSetoid d hd)
+
 /-- Canonical projection from `X` to `LawvereCondensation d`. -/
 @[expose] def toLawvereCondensation {X : Type*} (d : X → X → ℝ≥0∞)
     [hd : LawvereMetric.IsLawvereMetric d] : X → LawvereCondensation d :=
   Quotient.mk _
+
 /-- Induction principle on `LawvereCondensation d` along the quotient map. -/
 @[elab_as_elim, induction_eliminator]
 protected theorem LawvereCondensation.induction_on {X : Type*} {d : X → X → ℝ≥0∞}
     [hd : LawvereMetric.IsLawvereMetric d] {p : LawvereCondensation d → Prop}
     (q : LawvereCondensation d) (h : ∀ x : X, p (toLawvereCondensation d x)) : p q :=
   Quotient.inductionOn' q h
+
 /-- The quotient map `toLawvereCondensation d` is surjective. -/
 theorem toLawvereCondensation_surjective {X : Type*} (d : X → X → ℝ≥0∞)
     [hd : LawvereMetric.IsLawvereMetric d] : Function.Surjective (toLawvereCondensation d) :=
   Quotient.mk_surjective
+
 @[simp] theorem toLawvereCondensation_eq_iff {X : Type*} (d : X → X → ℝ≥0∞)
     [hd : LawvereMetric.IsLawvereMetric d] (x y : X) :
     toLawvereCondensation d x = toLawvereCondensation d y ↔ d x y = 0 ∧ d y x = 0 :=
@@ -770,6 +813,7 @@ private lemma lawvereCondensation_dist_congr {X : Type*} {d : X → X → ℝ≥
 def condensationDist {X : Type*} (d : X → X → ℝ≥0∞) [hd : LawvereMetric.IsLawvereMetric d] :
     LawvereCondensation d → LawvereCondensation d → ℝ≥0∞ :=
   Quotient.lift₂ d fun _ _ _ _ hx hy ↦ lawvereCondensation_dist_congr hd hx hy
+
 @[simp] theorem condensationDist_mk {X : Type*} (d : X → X → ℝ≥0∞)
     [hd : LawvereMetric.IsLawvereMetric d] (x y : X) :
     condensationDist d (toLawvereCondensation d x) (toLawvereCondensation d y) = d x y := by
@@ -803,6 +847,7 @@ theorem isIsometry_toLawvereCondensation {X : Type*} (d : X → X → ℝ≥0∞
     [hd : LawvereMetric.IsLawvereMetric d] :
     LawvereMetric.IsIsometry d (condensationDist d) (toLawvereCondensation d) := fun x y ↦
   (condensationDist_mk d x y).symm
+
 /-- The quotient projection `toLawvereCondensation d` is non-expansive. -/
 theorem isNonExpansive_toLawvereCondensation {X : Type*} (d : X → X → ℝ≥0∞)
     [hd : LawvereMetric.IsLawvereMetric d] :
@@ -818,11 +863,13 @@ space `(Y, dY)` through `LawvereCondensation dX`. -/
   Quotient.lift f fun x₁ x₂ ⟨h12, h21⟩ ↦
     hsep (nonpos_iff_eq_zero.mp ((hf x₁ x₂).trans_eq h12))
       (nonpos_iff_eq_zero.mp ((hf x₂ x₁).trans_eq h21))
+
 @[simp] theorem lawvereCondensationLift_mk {X Y : Type*} {dX : X → X → ℝ≥0∞} {dY : Y → Y → ℝ≥0∞}
     [hdX : LawvereMetric.IsLawvereMetric dX] (hdY : LawvereMetric.IsLawvereMetric dY)
     (hsep : LawvereMetric.IsSeparated dY) (f : X → Y)
     (hf : LawvereMetric.IsNonExpansive dX dY f) (x : X) :
     lawvereCondensationLift hdY hsep f hf (toLawvereCondensation dX x) = f x := rfl
+
 /-- The lifted map `lawvereCondensationLift` out of `LawvereCondensation dX` is non-expansive. -/
 theorem isNonExpansive_lawvereCondensationLift {X Y : Type*} {dX : X → X → ℝ≥0∞}
     {dY : Y → Y → ℝ≥0∞} [hdX : LawvereMetric.IsLawvereMetric dX]
@@ -861,10 +908,12 @@ theorem lawvereCondensation_universal_factorization {X Y : Type*} {dX : X → X 
          (preorderLawvereDist_eq_zero_iff b a).mpr hba⟩
   left_inv q := LawvereCondensation.induction_on q fun _ ↦ rfl
   right_inv q := Quotient.inductionOn' q fun _ ↦ rfl
+
 @[simp] theorem lawvereCondensationPreorderEquiv_mk (α : Type*) [Preorder α] (a : α) :
     lawvereCondensationPreorderEquiv α
         (toLawvereCondensation (preorderLawvereDist (α := α)) a) =
       toAntisymmetrization (· ≤ ·) a := rfl
+
 @[simp] theorem lawvereCondensationPreorderEquiv_symm_mk (α : Type*) [Preorder α] (a : α) :
     (lawvereCondensationPreorderEquiv α).symm (toAntisymmetrization (· ≤ ·) a) =
       toLawvereCondensation (preorderLawvereDist (α := α)) a := rfl

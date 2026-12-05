@@ -153,6 +153,7 @@ theorem readingWord_def (T : BoundedSSYT n μ) : readingWord T = rowsReadingWord
 theorem readingWord_injective : Function.Injective (readingWord (n := n) (μ := μ)) := fun T U h ↦
   toRows_injective ((rowsReadingWord_eq_iff_of_map_length_eq
     ((map_length_toRows T).trans (map_length_toRows U).symm)).mp h)
+
 private lemma map_val_finRange (m : ℕ) : (List.finRange m).map Fin.val = List.range m :=
   List.ext_getElem (by simp) fun _ _ _ ↦ by simp
 
@@ -167,6 +168,7 @@ theorem map_val_readingWord (T : BoundedSSYT n μ) :
   congr 1; congr 1; funext i; congr 1
   rw [List.ofFn_eq_map, ← List.range_eq_range', ← map_val_finRange (μ.rowLen i),
     List.map_map, List.map_map, Function.comp_def]; congr 1; funext j; simp
+
 private lemma count_map_val {m : ℕ} (l : List (Fin m)) (a : Fin m) :
     (l.map Fin.val).count a.val = l.count a := by
   induction l with
@@ -210,6 +212,7 @@ theorem mem_range_readingWord_of_adj {u' v' : List (Fin (n + 1))}
   obtain ⟨p, hp | hp⟩ := (standardCrystal.{u} n).wordCrystal.graph_adj_iff.mp hadj
   · exact key p v' (Or.inl hp)
   · exact key p v' (Or.inr ((standardCrystal.{u} n).wordCrystal.f_eq_some_iff.mpr hp))
+
 private noncomputable def readingWordRangeEquiv (n : ℕ) (μ : YoungDiagram) :
     BoundedSSYT (n + 1) μ ≃ Set.range (readingWord (n := n + 1) (μ := μ)) :=
   Equiv.ofInjective (readingWord (n := n + 1) (μ := μ)) readingWord_injective
@@ -309,6 +312,7 @@ theorem nonempty_iff : Nonempty (BoundedSSYT n μ) ↔ μ.colLen 0 ≤ n :=
 /-- The content weight of `BoundedSSYT.highestWeight hμ` equals `rowLenWeight n μ`. -/
 @[simp, grind =] theorem weight_highestWeight (hμ : μ.colLen 0 ≤ n) :
     BoundedSSYT.weight (highestWeight hμ) = rowLenWeight n μ := by ext; simp
+
 private lemma eq_highestWeight_of_isLatticeWord_readingWord (T : BoundedSSYT n μ)
     (hlat : (((BoundedSkewSSYT.botEquiv n μ).symm T).1.readingWord).IsLatticeWord) :
     T.1 = _root_.SemistandardYoungTableau.highestWeight μ := by
@@ -343,6 +347,7 @@ private lemma eq_highestWeight_of_isLatticeWord_readingWord (T : BoundedSSYT n �
   · rw [hrow r (μ.lt_colLen_zero_of_mem hij) j (YoungDiagram.mem_iff_lt_rowLen.mp hij),
       _root_.SemistandardYoungTableau.highestWeight_apply, ite_eq_left hij]
   · rw [T.1.zeros hij, _root_.SemistandardYoungTableau.highestWeight_apply, ite_eq_right hij]
+
 private lemma isHighestWeight_readingWord_highestWeight (hμ : μ.colLen 0 ≤ n + 1) :
     (standardCrystal.{u} n).wordCrystal.IsHighestWeight (readingWord (highestWeight hμ)) := by
   rw [NormalCrystal.isHighestWeight_iff_forall_ε_eq_zero]; intro p
@@ -440,6 +445,7 @@ theorem exists_fWord_highestWeight (hμ : μ.colLen 0 ≤ n + 1) (T : BoundedSSY
   (crystal.{u} n μ).exists_fWord_eq_some_of_unique_highest
     (fun U hU ↦ (isHighestWeight_crystal_iff hμ U).mp
       ((crystal.{u} n μ).isHighestWeight_iff.mpr hU)) T
+
 private lemma reachable_of_fWord_eq_some {ι X Y B : Type*} [AddCommGroup X] [AddCommGroup Y]
     {P : RootDatum ι X Y} {b : P.Base} (c : NormalCrystal P b B)
     {w : List b.support} {x y : B} (h : c.fWord w x = some y) : c.graph.Reachable x y := by
@@ -497,6 +503,7 @@ open GeneralLinear
 /-- The single-box Young diagram `(1)` (`rowLens = [1]`). -/
 def singleBoxDiagram : YoungDiagram :=
   YoungDiagram.ofRowLens [1] (List.sortedGE_cons.mpr ⟨by simp, List.sortedGE_nil⟩)
+
 private lemma mem_singleBoxDiagram_iff {i j : ℕ} :
     (i, j) ∈ singleBoxDiagram ↔ i = 0 ∧ j = 0 := by
   simp [singleBoxDiagram, YoungDiagram.mem_ofRowLens]
@@ -513,6 +520,7 @@ def singleBoxOne : BoundedSSYT 2 singleBoxDiagram :=
      col_strict' {_ _ _} hi h₂ := by obtain ⟨rfl, rfl⟩ := mem_singleBoxDiagram_iff.mp h₂; omega
      zeros' h := ite_eq_right (mt mem_singleBoxDiagram_iff.mpr h) },
    fun _ _ h ↦ by obtain ⟨rfl, rfl⟩ := mem_singleBoxDiagram_iff.mp h; decide⟩
+
 private lemma highestWeight_ne_singleBoxOne :
     highestWeight colLen_zero_singleBoxDiagram_le ≠ singleBoxOne := fun h ↦
   Nat.zero_ne_one <| (by simp [_root_.SemistandardYoungTableau.highestWeight_apply,

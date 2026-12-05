@@ -91,16 +91,21 @@ theorem tensorCompletion_coe_tmul (T : H₁ →L[ℂ] K₁) (S : H₂ →L[ℂ] 
 
 @[simp, grind =] theorem tensorCompletion_zero_left (S : H₂ →L[ℂ] K₂) :
     tensorCompletion (0 : H₁ →L[ℂ] K₁) S = 0 := HilbertTensor.mapL_zero_left S
+
 @[simp, grind =] theorem tensorCompletion_zero_right (T : H₁ →L[ℂ] K₁) :
     tensorCompletion T (0 : H₂ →L[ℂ] K₂) = 0 := HilbertTensor.mapL_zero_right T
+
 theorem tensorCompletion_add_left (T₁ T₂ : H₁ →L[ℂ] K₁) (S : H₂ →L[ℂ] K₂) :
     tensorCompletion (T₁ + T₂) S = tensorCompletion T₁ S + tensorCompletion T₂ S :=
   HilbertTensor.mapL_add_left T₁ T₂ S
+
 theorem tensorCompletion_add_right (T : H₁ →L[ℂ] K₁) (S₁ S₂ : H₂ →L[ℂ] K₂) :
     tensorCompletion T (S₁ + S₂) = tensorCompletion T S₁ + tensorCompletion T S₂ :=
   HilbertTensor.mapL_add_right T S₁ S₂
+
 theorem tensorCompletion_smul_left (c : ℂ) (T : H₁ →L[ℂ] K₁) (S : H₂ →L[ℂ] K₂) :
     tensorCompletion (c • T) S = c • tensorCompletion T S := HilbertTensor.mapL_smul_left c T S
+
 theorem tensorCompletion_smul_right (c : ℂ) (T : H₁ →L[ℂ] K₁) (S : H₂ →L[ℂ] K₂) :
     tensorCompletion T (c • S) = c • tensorCompletion T S := HilbertTensor.mapL_smul_right c T S
 
@@ -150,8 +155,10 @@ theorem tensorCompletion_comp (T₁ : K₁ →L[ℂ] L₁) (T₂ : H₁ →L[ℂ
 @[simp, grind =] theorem tensorCompletion_id_id :
     tensorCompletion (_root_.ContinuousLinearMap.id ℂ H₁) (_root_.ContinuousLinearMap.id ℂ H₂) =
       _root_.ContinuousLinearMap.id ℂ (HilbertTensor ℂ H₁ H₂) := HilbertTensor.mapL_id_id
+
 @[simp] theorem tensorCompletion_one_one :
     tensorCompletion (1 : H₁ →L[ℂ] H₁) (1 : H₂ →L[ℂ] H₂) = 1 := HilbertTensor.mapL_one_one
+
 /-- Multiplicativity of `tensorCompletion` on operator endomorphisms. -/
 theorem tensorCompletion_mul (T₁ T₂ : H₁ →L[ℂ] H₁) (S₁ S₂ : H₂ →L[ℂ] H₂) :
     tensorCompletion (T₁ * T₂) (S₁ * S₂) = tensorCompletion T₁ S₁ * tensorCompletion T₂ S₂ :=
@@ -162,6 +169,7 @@ variable [CompleteSpace H₁] [CompleteSpace H₂] [CompleteSpace K₁] [Complet
 @[simp, grind =] theorem adjoint_tensorCompletion (T : H₁ →L[ℂ] K₁) (S : H₂ →L[ℂ] K₂) :
     (tensorCompletion T S).adjoint = tensorCompletion T.adjoint S.adjoint :=
   HilbertTensor.adjoint_mapL T S
+
 @[simp, grind =] theorem star_tensorCompletion (T : H₁ →L[ℂ] H₁) (S : H₂ →L[ℂ] H₂) :
     star (tensorCompletion T S) = tensorCompletion (star T) (star S) := HilbertTensor.star_mapL T S
 end Adjoint
@@ -786,22 +794,31 @@ private lemma minimalNorm_laws :
         hπ₁.norm_map_of_map_zero (map_zero _), hπ₂.norm_map_of_map_zero (map_zero _)]⟩
 
 @[simp] theorem minimalNorm_nonneg (u : A ⊗[ℂ] B) : 0 ≤ minimalNorm u := minimalNorm_laws.1 u
+
 @[simp] theorem minimalNorm_zero : minimalNorm (0 : A ⊗[ℂ] B) = 0 := minimalNorm_laws.2.1
+
 /-- Definiteness: `CStarAlgebra.minimalNorm u = 0` iff `u = 0`. -/
 @[simp] theorem minimalNorm_eq_zero_iff (u : A ⊗[ℂ] B) : minimalNorm u = 0 ↔ u = 0 :=
   minimalNorm_laws.2.2.1 u
+
 @[simp] theorem minimalNorm_neg (u : A ⊗[ℂ] B) : minimalNorm (-u) = minimalNorm u :=
   minimalNorm_laws.2.2.2.1 u
+
 theorem minimalNorm_add_le (u v : A ⊗[ℂ] B) :
     minimalNorm (u + v) ≤ minimalNorm u + minimalNorm v := minimalNorm_laws.2.2.2.2.1 u v
+
 @[simp] theorem minimalNorm_smul (c : ℂ) (u : A ⊗[ℂ] B) :
     minimalNorm (c • u) = ‖c‖ * minimalNorm u := minimalNorm_laws.2.2.2.2.2.1 c u
+
 theorem minimalNorm_mul_le (u v : A ⊗[ℂ] B) :
     minimalNorm (u * v) ≤ minimalNorm u * minimalNorm v := minimalNorm_laws.2.2.2.2.2.2.1 u v
+
 @[simp] theorem minimalNorm_star (u : A ⊗[ℂ] B) : minimalNorm (star u) = minimalNorm u :=
   minimalNorm_laws.2.2.2.2.2.2.2.1 u
+
 @[simp] theorem minimalNorm_star_mul_self (u : A ⊗[ℂ] B) :
     minimalNorm (star u * u) = minimalNorm u ^ 2 := minimalNorm_laws.2.2.2.2.2.2.2.2.1 u
+
 /-- **Cross-norm property**: `minimalNorm (a ⊗ₜ[ℂ] b) = ‖a‖ * ‖b‖`. -/
 @[simp] theorem minimalNorm_tmul (a : A) (b : B) : minimalNorm (a ⊗ₜ[ℂ] b) = ‖a‖ * ‖b‖ :=
   minimalNorm_laws.2.2.2.2.2.2.2.2.2 a b
@@ -904,16 +921,22 @@ variable {A B : Type*} [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
 
 /-- Zero element of `MinimalPreCStarTensor A B`. -/
 instance : Zero (MinimalPreCStarTensor A B) := ⟨⟨0⟩⟩
+
 /-- Addition on `MinimalPreCStarTensor A B`. -/
 instance : Add (MinimalPreCStarTensor A B) := ⟨fun x y ↦ ⟨x.toTensor + y.toTensor⟩⟩
+
 /-- Negation on `MinimalPreCStarTensor A B`. -/
 instance : Neg (MinimalPreCStarTensor A B) := ⟨fun x ↦ ⟨-x.toTensor⟩⟩
+
 /-- Subtraction on `MinimalPreCStarTensor A B`. -/
 instance : Sub (MinimalPreCStarTensor A B) := ⟨fun x y ↦ ⟨x.toTensor - y.toTensor⟩⟩
+
 /-- Complex scalar action on `MinimalPreCStarTensor A B`. -/
 instance : SMul ℂ (MinimalPreCStarTensor A B) := ⟨fun c x ↦ ⟨c • x.toTensor⟩⟩
+
 /-- Multiplication on `MinimalPreCStarTensor A B`. -/
 instance : Mul (MinimalPreCStarTensor A B) := ⟨fun x y ↦ ⟨x.toTensor * y.toTensor⟩⟩
+
 /-- Involution (`star`) on `MinimalPreCStarTensor A B`. -/
 instance : Star (MinimalPreCStarTensor A B) := ⟨fun x ↦ ⟨star x.toTensor⟩⟩
 
@@ -990,15 +1013,21 @@ instance : NormedStarGroup (MinimalPreCStarTensor A B) where
   norm_star_le x := (CStarAlgebra.minimalNorm_star x.toTensor).le
 
 @[simp] theorem toTensor_zero : (0 : MinimalPreCStarTensor A B).toTensor = 0 := rfl
+
 @[simp] theorem toTensor_add (x y : MinimalPreCStarTensor A B) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 @[simp] theorem toTensor_neg (x : MinimalPreCStarTensor A B) : (-x).toTensor = -x.toTensor := rfl
+
 @[simp] theorem toTensor_sub (x y : MinimalPreCStarTensor A B) :
     (x - y).toTensor = x.toTensor - y.toTensor := rfl
+
 @[simp] theorem toTensor_smul (c : ℂ) (x : MinimalPreCStarTensor A B) :
     (c • x).toTensor = c • x.toTensor := rfl
+
 @[simp] theorem toTensor_mul (x y : MinimalPreCStarTensor A B) :
     (x * y).toTensor = x.toTensor * y.toTensor := rfl
+
 @[simp] theorem toTensor_star (x : MinimalPreCStarTensor A B) :
     (star x).toTensor = star x.toTensor := rfl
 
@@ -1014,8 +1043,10 @@ variable {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
 
 /-- Unit element `1 ⊗ₜ 1` of `MinimalPreCStarTensor A B`. -/
 instance : One (MinimalPreCStarTensor A B) := ⟨⟨1⟩⟩
+
 /-- Natural number cast on `MinimalPreCStarTensor A B`. -/
 instance : NatCast (MinimalPreCStarTensor A B) := ⟨fun n ↦ ⟨(n : A ⊗[ℂ] B)⟩⟩
+
 /-- Integer cast on `MinimalPreCStarTensor A B`. -/
 instance : IntCast (MinimalPreCStarTensor A B) := ⟨fun n ↦ ⟨(n : A ⊗[ℂ] B)⟩⟩
 
@@ -1122,16 +1153,21 @@ private lemma coe_mk_smul (c : ℂ) (v : A ⊗[ℂ] B) :
 
 theorem tmul_add (a : A) (b₁ b₂ : B) : tmul a (b₁ + b₂) = tmul a b₁ + tmul a b₂ := by
   rw [tmul_def, TensorProduct.tmul_add, coe_mk_add, ← tmul_def, ← tmul_def]
+
 theorem add_tmul (a₁ a₂ : A) (b : B) : tmul (a₁ + a₂) b = tmul a₁ b + tmul a₂ b := by
   rw [tmul_def, TensorProduct.add_tmul, coe_mk_add, ← tmul_def, ← tmul_def]
+
 @[simp, grind =] theorem tmul_smul (c : ℂ) (a : A) (b : B) : tmul a (c • b) = c • tmul a b := by
   rw [tmul_def, TensorProduct.tmul_smul, coe_mk_smul, ← tmul_def]
+
 @[simp, grind =] theorem smul_tmul (c : ℂ) (a : A) (b : B) : tmul (c • a) b = c • tmul a b := by
   rw [tmul_def, ← TensorProduct.smul_tmul', coe_mk_smul, ← tmul_def]
+
 @[simp, grind =] theorem tmul_mul_tmul (a₁ a₂ : A) (b₁ b₂ : B) :
     tmul a₁ b₁ * tmul a₂ b₂ = tmul (a₁ * a₂) (b₁ * b₂) := by
   rw [tmul_def, tmul_def, tmul_def, ← Completion.coe_mul']; congr 1; ext
   simp [Algebra.TensorProduct.tmul_mul_tmul]
+
 @[simp, grind =] theorem star_tmul (a : A) (b : B) : star (tmul a b) = tmul (star a) (star b) := by
   rw [tmul_def, tmul_def, ← Completion.coe_star]; congr 1
 

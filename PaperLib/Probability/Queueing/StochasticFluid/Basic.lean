@@ -46,26 +46,33 @@ variable {S : Type*} (z : ℝ) (r : S → ℝ) (φ : ℝ → S)
 
 /-- Unbounded fluid trajectory $\widetilde{X}(t) = z + \int_0^t r(\varphi(u))\,\mathrm{d}u$. -/
 noncomputable def sfmUnboundedLevel (t : ℝ) : ℝ := z + ∫ u in (0 : ℝ)..t, r (φ u)
+
 lemma sfmUnboundedLevel_def (t : ℝ) :
     sfmUnboundedLevel z r φ t = z + ∫ u in (0 : ℝ)..t, r (φ u) := rfl
+
 @[simp, grind =] lemma sfmUnboundedLevel_zero : sfmUnboundedLevel z r φ 0 = z := by
   simp [sfmUnboundedLevel_def]
 
 /-- Running infimum $\underline{X}(t) = \inf_{u \in [0, t]} \widetilde{X}(u)$. -/
 noncomputable def sfmRunningInf (t : ℝ) : ℝ := sInf ((sfmUnboundedLevel z r φ) '' Set.Icc 0 t)
+
 lemma sfmRunningInf_def (t : ℝ) :
     sfmRunningInf z r φ t = sInf ((sfmUnboundedLevel z r φ) '' Set.Icc 0 t) := rfl
+
 @[simp, grind =] lemma sfmRunningInf_zero : sfmRunningInf z r φ 0 = z := by
   simp [sfmRunningInf_def, Set.Icc_self]
 
 /-- Skorokhod zero-reflected level $X(t) = \widetilde{X}(t) - \min(0, \underline{X}(t))$. -/
 noncomputable def sfmReflectedLevel (t : ℝ) : ℝ :=
   sfmUnboundedLevel z r φ t - min 0 (sfmRunningInf z r φ t)
+
 lemma sfmReflectedLevel_def (t : ℝ) :
     sfmReflectedLevel z r φ t = sfmUnboundedLevel z r φ t - min 0 (sfmRunningInf z r φ t) := rfl
+
 @[simp, grind =] lemma sfmReflectedLevel_zero : sfmReflectedLevel z r φ 0 = max z 0 := by
   rw [sfmReflectedLevel_def, sfmUnboundedLevel_zero, sfmRunningInf_zero]
   rcases le_total z 0 with hz | hz <;> simp [hz]
+
 lemma sfmReflectedLevel_zero_of_nonneg {z : ℝ} (hz : 0 ≤ z) :
     sfmReflectedLevel z r φ 0 = z := by rw [sfmReflectedLevel_zero, max_eq_left hz]
 
@@ -253,14 +260,19 @@ variable {S : Type*} [Fintype S]
 
 /-- Stationary mean fluid drift $\mu(r, \nu) = \sum_{i \in S} r(i)\,\nu(i)$. -/
 def sfmDrift (r ν : S → ℝ) : ℝ := ∑ i : S, r i * ν i
+
 lemma sfmDrift_def (r ν : S → ℝ) : sfmDrift r ν = ∑ i : S, r i * ν i := rfl
+
 @[simp, grind =] lemma sfmDrift_zero_left (ν : S → ℝ) : sfmDrift (0 : S → ℝ) ν = 0 := by
   simp [sfmDrift_def]
+
 @[simp, grind =] lemma sfmDrift_zero_right (r : S → ℝ) : sfmDrift r (0 : S → ℝ) = 0 := by
   simp [sfmDrift_def]
+
 lemma sfmDrift_add_right (r ν₁ ν₂ : S → ℝ) :
     sfmDrift r (ν₁ + ν₂) = sfmDrift r ν₁ + sfmDrift r ν₂ := by
   simp only [sfmDrift_def, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 lemma sfmDrift_smul_right (r : S → ℝ) (c : ℝ) (ν : S → ℝ) :
     sfmDrift r (c • ν) = c * sfmDrift r ν := by
   simp only [sfmDrift_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
@@ -296,8 +308,10 @@ noncomputable def sfmUnifStochastic : Matrix.rowStochastic ℝ≥0 S :=
 
 lemma sfmUnifStochastic_def : (sfmUnifStochastic hT hq hbound).val =
     Matrix.of fun i j ↦ Real.toNNReal (T.uniformizedChain q i j) := rfl
+
 lemma sfmUnifStochastic_coe_apply (i j : S) :
     (sfmUnifStochastic hT hq hbound).val i j = Real.toNNReal (T.uniformizedChain q i j) := rfl
+
 @[simp, grind =] lemma sfmUnifStochastic_toReal_apply (i j : S) :
     ((sfmUnifStochastic hT hq hbound).val i j : ℝ) = T.uniformizedChain q i j :=
   Real.coe_toNNReal _ ((Matrix.isStochasticMatrix_uniformizedChain hT hq hbound).nonneg i j)
@@ -314,12 +328,15 @@ private lemma sfmUnifStochastic_pow_toReal (n : ℕ) (i j : S) :
 /-- Markov kernel on $S$ induced by the uniformized stochastic matrix $P_q$. -/
 noncomputable def sfmUnifKernel [MeasurableSpace S] [MeasurableSingletonClass S] : Kernel S S :=
   Matrix.rowStochastic.toKernel (sfmUnifStochastic hT hq hbound)
+
 lemma sfmUnifKernel_def [MeasurableSpace S] [MeasurableSingletonClass S] :
     sfmUnifKernel hT hq hbound
       = Matrix.rowStochastic.toKernel (sfmUnifStochastic hT hq hbound) := rfl
+
 instance [MeasurableSpace S] [MeasurableSingletonClass S] :
     IsMarkovKernel (sfmUnifKernel hT hq hbound) :=
   inferInstanceAs (IsMarkovKernel (Matrix.rowStochastic.toKernel (sfmUnifStochastic hT hq hbound)))
+
 @[simp, grind =] lemma sfmUnifKernel_apply_singleton [MeasurableSpace S]
     [MeasurableSingletonClass S] (i j : S) :
     sfmUnifKernel hT hq hbound i {j} = ENNReal.ofReal (T.uniformizedChain q i j) := by
@@ -330,6 +347,7 @@ instance [MeasurableSpace S] [MeasurableSingletonClass S] :
   q}_{\nu_0}$ on $S^{\mathbb{N}}$. -/
 noncomputable def sfmUnifPathLaw [MeasurableSpace S] [MeasurableSingletonClass S] (ν₀ : Measure S) :
     Measure (ℕ → S) := markovChainLaw ν₀ (sfmUnifKernel hT hq hbound)
+
 lemma sfmUnifPathLaw_def [MeasurableSpace S] [MeasurableSingletonClass S] (ν₀ : Measure S) :
     sfmUnifPathLaw hT hq hbound ν₀ = markovChainLaw ν₀ (sfmUnifKernel hT hq hbound) := rfl
 
@@ -387,13 +405,17 @@ variable {Spos Sneg Szero : Type*}
 /-- Signed fluid-rate vector on $(\mathcal{S}_+ \oplus \mathcal{S}_-) \oplus \mathcal{S}_0$. -/
 def sfmRateVec (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) : (Spos ⊕ Sneg) ⊕ Szero → ℝ
   | .inl (.inl i) => cPos i | .inl (.inr j) => cNeg j | .inr _ => 0
+
 lemma sfmRateVec_def (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (x : (Spos ⊕ Sneg) ⊕ Szero) :
     sfmRateVec cPos cNeg x = match x with
       | .inl (.inl i) => cPos i | .inl (.inr j) => cNeg j | .inr _ => 0 := rfl
+
 @[simp, grind =] lemma sfmRateVec_pos (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (i : Spos) :
     (@sfmRateVec Spos Sneg Szero cPos cNeg (.inl (.inl i))) = cPos i := rfl
+
 @[simp, grind =] lemma sfmRateVec_neg (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (j : Sneg) :
     (@sfmRateVec Spos Sneg Szero cPos cNeg (.inl (.inr j))) = cNeg j := rfl
+
 @[simp, grind =] lemma sfmRateVec_zero (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (k : Szero) :
     sfmRateVec cPos cNeg (.inr k) = 0 := rfl
 
@@ -408,10 +430,13 @@ theorem sfmDrift_sfmRateVec [Fintype Spos] [Fintype Sneg] [Fintype Szero] (cPos 
   $\mathcal{S}_-$. -/
 def IsFluidRateSplit (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) : Prop :=
   (∀ i, 0 < cPos i) ∧ (∀ j, cNeg j < 0)
+
 @[simp, grind =] lemma isFluidRateSplit_iff {cPos : Spos → ℝ} {cNeg : Sneg → ℝ} :
     IsFluidRateSplit cPos cNeg ↔ (∀ i, 0 < cPos i) ∧ (∀ j, cNeg j < 0) := Iff.rfl
+
 lemma IsFluidRateSplit.pos {cPos : Spos → ℝ} {cNeg : Sneg → ℝ} (h : IsFluidRateSplit cPos cNeg)
     (i : Spos) : 0 < cPos i := h.1 i
+
 lemma IsFluidRateSplit.neg {cPos : Spos → ℝ} {cNeg : Sneg → ℝ} (h : IsFluidRateSplit cPos cNeg)
     (j : Sneg) : cNeg j < 0 := h.2 j
 
@@ -420,31 +445,40 @@ section PosRate
 variable [DecidableEq Spos] (cPos : Spos → ℝ)
 /-- Diagonal positive-rate matrix $C_+ = \mathrm{diag}(c_+)$ on $\mathcal{S}_+$. -/
 def fluidCPos : Matrix Spos Spos ℝ := Matrix.diagonal cPos
+
 lemma fluidCPos_def : fluidCPos cPos = Matrix.diagonal cPos := rfl
+
 @[simp, grind =] lemma fluidCPos_diag (i : Spos) : fluidCPos cPos i i = cPos i
   := by simp [fluidCPos_def]
+
 @[simp, grind =] lemma fluidCPos_of_ne {i₁ i₂ : Spos} (h : i₁ ≠ i₂) :
     fluidCPos cPos i₁ i₂ = 0 := by simp [fluidCPos_def, h]
+
 @[simp, grind =] lemma fluidCPos_map_ofReal :
     (fluidCPos cPos).map Complex.ofRealHom = Matrix.diagonal (fun i ↦ (cPos i : ℂ)) := by
   rw [fluidCPos_def, Matrix.diagonal_map (RingHom.map_zero _)]; rfl
+
 /-- Invertibility of $C_+$ whenever $c_+(i) \ne 0$ for all $i$. -/
 theorem isUnit_fluidCPos [Fintype Spos] {cPos : Spos → ℝ} (hc : ∀ i, cPos i ≠ 0) :
     IsUnit (fluidCPos cPos) := by
   rw [fluidCPos_def, Matrix.isUnit_diagonal];
     exact Pi.isUnit_iff.mpr fun i ↦ isUnit_iff_ne_zero.mpr (hc i)
+
 theorem isUnit_map_ofReal_fluidCPos [Fintype Spos] {cPos : Spos → ℝ} (hc : ∀ i, cPos i ≠ 0) :
     IsUnit ((fluidCPos cPos).map Complex.ofRealHom) := by
   rw [fluidCPos_map_ofReal, Matrix.isUnit_diagonal]
   exact Pi.isUnit_iff.mpr fun i ↦ isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr (hc i))
+
 lemma inv_fluidCPos [Fintype Spos] {cPos : Spos → ℝ} (hc : ∀ i, cPos i ≠ 0) :
     (fluidCPos cPos)⁻¹ = Matrix.diagonal (fun i ↦ (cPos i)⁻¹) := by
   refine Matrix.inv_eq_right_inv ?_; rw [fluidCPos_def, Matrix.diagonal_mul_diagonal]
   ext i j; by_cases hij : i = j <;> simp [hij, Matrix.one_apply, hc]
+
 @[simp, grind =] lemma inv_fluidCPos_mul_apply [Fintype Spos] {p : Type*} {cPos : Spos → ℝ}
     (hc : ∀ i, cPos i ≠ 0) (A : Matrix Spos p ℝ) (i : Spos) (k : p) :
     ((fluidCPos cPos)⁻¹ * A) i k = (cPos i)⁻¹ * A i k := by
   rw [inv_fluidCPos hc, Matrix.diagonal_mul]
+
 @[grind =] lemma map_ofReal_inv_fluidCPos_mul_apply [Fintype Spos] {p : Type*}
     {cPos : Spos → ℝ} (hc : ∀ i, cPos i ≠ 0) (A : Matrix Spos p ℂ) (i : Spos) (k : p) :
     (((fluidCPos cPos).map Complex.ofRealHom)⁻¹ * A) i k = ((cPos i : ℂ))⁻¹ * A i k := by
@@ -455,6 +489,7 @@ lemma inv_fluidCPos [Fintype Spos] {cPos : Spos → ℝ} (hc : ∀ i, cPos i ≠
     ext a b; by_cases hab : a = b <;>
       simp [hab, Matrix.one_apply, Complex.ofReal_ne_zero.mpr (hc _)]
   rw [hinv, Matrix.diagonal_mul]
+
 /-- Entrywise nonnegativity of $C_+^{-1}$ under `IsFluidRateSplit`. -/
 theorem isEntrywiseNonneg_inv_fluidCPos [Fintype Spos] {cPos : Spos → ℝ} {cNeg : Sneg → ℝ}
     (hc : IsFluidRateSplit cPos cNeg) : ((fluidCPos cPos)⁻¹).IsEntrywiseNonneg := by
@@ -466,32 +501,41 @@ section NegRate
 variable [DecidableEq Sneg] (cNeg : Sneg → ℝ)
 /-- Diagonal negative-rate magnitude matrix $|C_-| = \mathrm{diag}(|c_-|)$ on $\mathcal{S}_-$. -/
 def fluidAbsCNeg : Matrix Sneg Sneg ℝ := Matrix.diagonal (fun j ↦ |cNeg j|)
+
 lemma fluidAbsCNeg_def : fluidAbsCNeg cNeg = Matrix.diagonal (fun j ↦ |cNeg j|) := rfl
+
 @[simp, grind =] lemma fluidAbsCNeg_diag (j : Sneg) : fluidAbsCNeg cNeg j j = |cNeg j| := by
   simp [fluidAbsCNeg_def]
+
 @[simp, grind =] lemma fluidAbsCNeg_of_ne {j₁ j₂ : Sneg} (h : j₁ ≠ j₂) :
     fluidAbsCNeg cNeg j₁ j₂ = 0 := by simp [fluidAbsCNeg_def, h]
+
 @[simp, grind =] lemma fluidAbsCNeg_map_ofReal : (fluidAbsCNeg cNeg).map Complex.ofRealHom =
     Matrix.diagonal (fun j ↦ ((|cNeg j| : ℝ) : ℂ)) := by
   rw [fluidAbsCNeg_def, Matrix.diagonal_map (RingHom.map_zero _)]; rfl
+
 /-- Invertibility of $|C_-|$ whenever $c_-(j) \ne 0$ for all $j$. -/
 theorem isUnit_fluidAbsCNeg [Fintype Sneg] {cNeg : Sneg → ℝ} (hc : ∀ j, cNeg j ≠ 0) :
     IsUnit (fluidAbsCNeg cNeg) := by
   rw [fluidAbsCNeg_def, Matrix.isUnit_diagonal]
   exact Pi.isUnit_iff.mpr fun j ↦ isUnit_iff_ne_zero.mpr (abs_ne_zero.mpr (hc j))
+
 theorem isUnit_map_ofReal_fluidAbsCNeg [Fintype Sneg] {cNeg : Sneg → ℝ} (hc : ∀ j, cNeg j ≠ 0) :
     IsUnit ((fluidAbsCNeg cNeg).map Complex.ofRealHom) := by
   rw [fluidAbsCNeg_map_ofReal, Matrix.isUnit_diagonal]
   exact Pi.isUnit_iff.mpr fun j ↦
     isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr (abs_ne_zero.mpr (hc j)))
+
 lemma inv_fluidAbsCNeg [Fintype Sneg] {cNeg : Sneg → ℝ} (hc : ∀ j, cNeg j ≠ 0) :
     (fluidAbsCNeg cNeg)⁻¹ = Matrix.diagonal (fun j ↦ |cNeg j|⁻¹) := by
   refine Matrix.inv_eq_right_inv ?_; rw [fluidAbsCNeg_def, Matrix.diagonal_mul_diagonal]
   ext j₁ j₂; by_cases hj : j₁ = j₂ <;> simp [hj, Matrix.one_apply, hc]
+
 @[simp, grind =] lemma inv_fluidAbsCNeg_mul_apply [Fintype Sneg] {p : Type*} {cNeg : Sneg → ℝ}
     (hc : ∀ j, cNeg j ≠ 0) (A : Matrix Sneg p ℝ) (j : Sneg) (k : p) :
     ((fluidAbsCNeg cNeg)⁻¹ * A) j k = |cNeg j|⁻¹ * A j k := by
   rw [inv_fluidAbsCNeg hc, Matrix.diagonal_mul]
+
 @[grind =] lemma map_ofReal_inv_fluidAbsCNeg_mul_apply [Fintype Sneg] {p : Type*}
     {cNeg : Sneg → ℝ} (hc : ∀ j, cNeg j ≠ 0) (A : Matrix Sneg p ℂ) (j : Sneg) (k : p) :
     (((fluidAbsCNeg cNeg).map Complex.ofRealHom)⁻¹ * A) j k = (((|cNeg j| : ℝ) : ℂ))⁻¹ * A j k := by
@@ -502,6 +546,7 @@ lemma inv_fluidAbsCNeg [Fintype Sneg] {cNeg : Sneg → ℝ} (hc : ∀ j, cNeg j 
     ext a b; by_cases hab : a = b <;>
       simp [hab, Matrix.one_apply, Complex.ofReal_ne_zero.mpr (abs_ne_zero.mpr (hc _))]
   rw [hinv, Matrix.diagonal_mul]
+
 /-- Entrywise nonnegativity of $|C_-|^{-1}$. -/
 theorem isEntrywiseNonneg_inv_fluidAbsCNeg [Fintype Sneg] :
     ((fluidAbsCNeg cNeg)⁻¹).IsEntrywiseNonneg := by
@@ -520,45 +565,61 @@ section NineBlocks
 variable {R R' : Type*} (M : Matrix ((Spos ⊕ Sneg) ⊕ Szero) ((Spos ⊕ Sneg) ⊕ Szero) R)
 /-- $\mathcal{S}_+ \times \mathcal{S}_+$ block $M_{++}$. -/
 def sfmBlockPP : Matrix Spos Spos R := Matrix.of fun i j ↦ M (.inl (.inl i)) (.inl (.inl j))
+
 /-- $\mathcal{S}_+ \times \mathcal{S}_-$ block $M_{+-}$. -/
 def sfmBlockPM : Matrix Spos Sneg R := Matrix.of fun i j ↦ M (.inl (.inl i)) (.inl (.inr j))
+
 /-- $\mathcal{S}_+ \times \mathcal{S}_0$ block $M_{+0}$. -/
 def sfmBlockP0 : Matrix Spos Szero R := Matrix.of fun i j ↦ M (.inl (.inl i)) (.inr j)
+
 /-- $\mathcal{S}_- \times \mathcal{S}_+$ block $M_{-+}$. -/
 def sfmBlockMP : Matrix Sneg Spos R := Matrix.of fun i j ↦ M (.inl (.inr i)) (.inl (.inl j))
+
 /-- $\mathcal{S}_- \times \mathcal{S}_-$ block $M_{--}$. -/
 def sfmBlockMM : Matrix Sneg Sneg R := Matrix.of fun i j ↦ M (.inl (.inr i)) (.inl (.inr j))
+
 /-- $\mathcal{S}_- \times \mathcal{S}_0$ block $M_{-0}$. -/
 def sfmBlockM0 : Matrix Sneg Szero R := Matrix.of fun i j ↦ M (.inl (.inr i)) (.inr j)
+
 /-- $\mathcal{S}_0 \times \mathcal{S}_+$ block $M_{0+}$. -/
 def sfmBlock0P : Matrix Szero Spos R := Matrix.of fun i j ↦ M (.inr i) (.inl (.inl j))
+
 /-- $\mathcal{S}_0 \times \mathcal{S}_-$ block $M_{0-}$. -/
 def sfmBlock0M : Matrix Szero Sneg R := Matrix.of fun i j ↦ M (.inr i) (.inl (.inr j))
+
 /-- $\mathcal{S}_0 \times \mathcal{S}_0$ block $M_{00}$. -/
 def sfmBlock00 : Matrix Szero Szero R := Matrix.of fun i j ↦ M (.inr i) (.inr j)
+
 /-- Nonpositive-phase square block $M_{\le 0, \le 0}$ on $\mathcal{S}_- \oplus \mathcal{S}_0$. -/
 def sfmBlockNonpos : Matrix (Sneg ⊕ Szero) (Sneg ⊕ Szero) R :=
   Matrix.fromBlocks (sfmBlockMM M) (sfmBlockM0 M) (sfmBlock0M M) (sfmBlock00 M)
+
 /-- Column block $M_{\le 0, +}$ from $\mathcal{S}_- \oplus \mathcal{S}_0$ to $\mathcal{S}_+$. -/
 def sfmBlockNonposToPos : Matrix (Sneg ⊕ Szero) Spos R
   := Matrix.fromRows (sfmBlockMP M) (sfmBlock0P M)
+
 /-- Row block $M_{+, \le 0}$ from $\mathcal{S}_+$ to $\mathcal{S}_- \oplus \mathcal{S}_0$. -/
 def sfmBlockPosToNonpos : Matrix Spos (Sneg ⊕ Szero) R
   := Matrix.fromCols (sfmBlockPM M) (sfmBlockP0 M)
+
 /-- Active-phase square block $M_{\pm, \pm}$ on $\mathcal{S}_+ \oplus \mathcal{S}_-$. -/
 def sfmBlockActive : Matrix (Spos ⊕ Sneg) (Spos ⊕ Sneg) R :=
   Matrix.fromBlocks (sfmBlockPP M) (sfmBlockPM M) (sfmBlockMP M) (sfmBlockMM M)
+
 /-- Active-to-zero block $M_{\pm, 0}$. -/
 def sfmBlockActiveToZero : Matrix (Spos ⊕ Sneg) Szero R
   := Matrix.fromRows (sfmBlockP0 M) (sfmBlockM0 M)
+
 /-- Zero-to-active block $M_{0, \pm}$. -/
 def sfmBlockZeroToActive : Matrix Szero (Spos ⊕ Sneg) R
   := Matrix.fromCols (sfmBlock0P M) (sfmBlock0M M)
+
 /-- Reassemble a matrix from its active/zero $2 \times 2$ block partition. -/
 def sfmFromActiveBlocks (A : Matrix (Spos ⊕ Sneg) (Spos ⊕ Sneg) R)
     (B : Matrix (Spos ⊕ Sneg) Szero R) (C : Matrix Szero (Spos ⊕ Sneg) R)
     (D : Matrix Szero Szero R) : Matrix ((Spos ⊕ Sneg) ⊕ Szero) ((Spos ⊕ Sneg) ⊕ Szero) R :=
   Matrix.fromBlocks A B C D
+
 /-- Reassemble a matrix on $(\mathcal{S}_+ \oplus \mathcal{S}_-) \oplus \mathcal{S}_0$ from its
 nine individual blocks. -/
 def sfmFromBlocks (Mpp : Matrix Spos Spos R) (Mpm : Matrix Spos Sneg R) (Mp0 : Matrix Spos Szero R)
@@ -571,105 +632,162 @@ def sfmFromBlocks (Mpp : Matrix Spos Spos R) (Mpm : Matrix Spos Sneg R) (Mp0 : M
 section BlockAPI
 variable (f : R → R')
 lemma sfmBlockPP_def : sfmBlockPP M = Matrix.of fun i j ↦ M (.inl (.inl i)) (.inl (.inl j)) := rfl
+
 lemma sfmBlockPM_def : sfmBlockPM M = Matrix.of fun i j ↦ M (.inl (.inl i)) (.inl (.inr j)) := rfl
+
 lemma sfmBlockP0_def : sfmBlockP0 M = Matrix.of fun i j ↦ M (.inl (.inl i)) (.inr j) := rfl
+
 lemma sfmBlockMP_def : sfmBlockMP M = Matrix.of fun i j ↦ M (.inl (.inr i)) (.inl (.inl j)) := rfl
+
 lemma sfmBlockMM_def : sfmBlockMM M = Matrix.of fun i j ↦ M (.inl (.inr i)) (.inl (.inr j)) := rfl
+
 lemma sfmBlockM0_def : sfmBlockM0 M = Matrix.of fun i j ↦ M (.inl (.inr i)) (.inr j) := rfl
+
 lemma sfmBlock0P_def : sfmBlock0P M = Matrix.of fun i j ↦ M (.inr i) (.inl (.inl j)) := rfl
+
 lemma sfmBlock0M_def : sfmBlock0M M = Matrix.of fun i j ↦ M (.inr i) (.inl (.inr j)) := rfl
+
 lemma sfmBlock00_def : sfmBlock00 M = Matrix.of fun i j ↦ M (.inr i) (.inr j) := rfl
+
 lemma sfmBlockNonpos_def : sfmBlockNonpos M =
     Matrix.fromBlocks (sfmBlockMM M) (sfmBlockM0 M) (sfmBlock0M M) (sfmBlock00 M) := rfl
+
 lemma sfmBlockNonposToPos_def :
     sfmBlockNonposToPos M = Matrix.fromRows (sfmBlockMP M) (sfmBlock0P M) := rfl
+
 lemma sfmBlockPosToNonpos_def :
     sfmBlockPosToNonpos M = Matrix.fromCols (sfmBlockPM M) (sfmBlockP0 M) := rfl
+
 lemma sfmBlockActive_def : sfmBlockActive M =
     Matrix.fromBlocks (sfmBlockPP M) (sfmBlockPM M) (sfmBlockMP M) (sfmBlockMM M) := rfl
+
 lemma sfmBlockActiveToZero_def :
     sfmBlockActiveToZero M = Matrix.fromRows (sfmBlockP0 M) (sfmBlockM0 M) := rfl
+
 lemma sfmBlockZeroToActive_def :
     sfmBlockZeroToActive M = Matrix.fromCols (sfmBlock0P M) (sfmBlock0M M) := rfl
+
 lemma sfmFromActiveBlocks_def (A : Matrix (Spos ⊕ Sneg) (Spos ⊕ Sneg) R)
     (B : Matrix (Spos ⊕ Sneg) Szero R) (C : Matrix Szero (Spos ⊕ Sneg) R) (D : Matrix Szero Szero
       R) :
     sfmFromActiveBlocks A B C D = Matrix.fromBlocks A B C D := rfl
+
 @[simp, grind =] lemma sfmBlockPP_apply (i j : Spos) :
     sfmBlockPP M i j = M (.inl (.inl i)) (.inl (.inl j)) := rfl
+
 @[simp, grind =] lemma sfmBlockPM_apply (i : Spos) (j : Sneg) :
     sfmBlockPM M i j = M (.inl (.inl i)) (.inl (.inr j)) := rfl
+
 @[simp, grind =] lemma sfmBlockP0_apply (i : Spos) (k : Szero) :
     sfmBlockP0 M i k = M (.inl (.inl i)) (.inr k) := rfl
+
 @[simp, grind =] lemma sfmBlockMP_apply (i : Sneg) (j : Spos) :
     sfmBlockMP M i j = M (.inl (.inr i)) (.inl (.inl j)) := rfl
+
 @[simp, grind =] lemma sfmBlockMM_apply (i j : Sneg) :
     sfmBlockMM M i j = M (.inl (.inr i)) (.inl (.inr j)) := rfl
+
 @[simp, grind =] lemma sfmBlockM0_apply (i : Sneg) (k : Szero) :
     sfmBlockM0 M i k = M (.inl (.inr i)) (.inr k) := rfl
+
 @[simp, grind =] lemma sfmBlock0P_apply (k : Szero) (j : Spos) :
     sfmBlock0P M k j = M (.inr k) (.inl (.inl j)) := rfl
+
 @[simp, grind =] lemma sfmBlock0M_apply (k : Szero) (j : Sneg) :
     sfmBlock0M M k j = M (.inr k) (.inl (.inr j)) := rfl
+
 @[simp, grind =] lemma sfmBlock00_apply (k l : Szero) : sfmBlock00 M k l
   = M (.inr k) (.inr l) := rfl
+
 @[simp, grind =] lemma sfmBlockNonpos_apply_inl_inl (j₁ j₂ : Sneg) :
     sfmBlockNonpos M (.inl j₁) (.inl j₂) = M (.inl (.inr j₁)) (.inl (.inr j₂)) := rfl
+
 @[simp, grind =] lemma sfmBlockNonpos_apply_inl_inr (j : Sneg) (k : Szero) :
     sfmBlockNonpos M (.inl j) (.inr k) = M (.inl (.inr j)) (.inr k) := rfl
+
 @[simp, grind =] lemma sfmBlockNonpos_apply_inr_inl (k : Szero) (j : Sneg) :
     sfmBlockNonpos M (.inr k) (.inl j) = M (.inr k) (.inl (.inr j)) := rfl
+
 @[simp, grind =] lemma sfmBlockNonpos_apply_inr_inr (k l : Szero) :
     sfmBlockNonpos M (.inr k) (.inr l) = M (.inr k) (.inr l) := rfl
+
 @[simp, grind =] lemma sfmBlockNonposToPos_apply_inl (j : Sneg) (i : Spos) :
     sfmBlockNonposToPos M (.inl j) i = M (.inl (.inr j)) (.inl (.inl i)) := rfl
+
 @[simp, grind =] lemma sfmBlockNonposToPos_apply_inr (k : Szero) (i : Spos) :
     sfmBlockNonposToPos M (.inr k) i = M (.inr k) (.inl (.inl i)) := rfl
+
 @[simp, grind =] lemma sfmBlockPosToNonpos_apply_inl (i : Spos) (j : Sneg) :
     sfmBlockPosToNonpos M i (.inl j) = M (.inl (.inl i)) (.inl (.inr j)) := rfl
+
 @[simp, grind =] lemma sfmBlockPosToNonpos_apply_inr (i : Spos) (k : Szero) :
     sfmBlockPosToNonpos M i (.inr k) = M (.inl (.inl i)) (.inr k) := rfl
+
 @[simp, grind =] lemma sfmBlockActive_apply_inl_inl (i₁ i₂ : Spos) :
     sfmBlockActive M (.inl i₁) (.inl i₂) = M (.inl (.inl i₁)) (.inl (.inl i₂)) := rfl
+
 @[simp, grind =] lemma sfmBlockActive_apply_inl_inr (i : Spos) (j : Sneg) :
     sfmBlockActive M (.inl i) (.inr j) = M (.inl (.inl i)) (.inl (.inr j)) := rfl
+
 @[simp, grind =] lemma sfmBlockActive_apply_inr_inl (j : Sneg) (i : Spos) :
     sfmBlockActive M (.inr j) (.inl i) = M (.inl (.inr j)) (.inl (.inl i)) := rfl
+
 @[simp, grind =] lemma sfmBlockActive_apply_inr_inr (j₁ j₂ : Sneg) :
     sfmBlockActive M (.inr j₁) (.inr j₂) = M (.inl (.inr j₁)) (.inl (.inr j₂)) := rfl
+
 @[simp, grind =] lemma sfmBlockActiveToZero_apply_inl (i : Spos) (k : Szero) :
     sfmBlockActiveToZero M (.inl i) k = M (.inl (.inl i)) (.inr k) := rfl
+
 @[simp, grind =] lemma sfmBlockActiveToZero_apply_inr (j : Sneg) (k : Szero) :
     sfmBlockActiveToZero M (.inr j) k = M (.inl (.inr j)) (.inr k) := rfl
+
 @[simp, grind =] lemma sfmBlockZeroToActive_apply_inl (k : Szero) (i : Spos) :
     sfmBlockZeroToActive M k (.inl i) = M (.inr k) (.inl (.inl i)) := rfl
+
 @[simp, grind =] lemma sfmBlockZeroToActive_apply_inr (k : Szero) (j : Sneg) :
     sfmBlockZeroToActive M k (.inr j) = M (.inr k) (.inl (.inr j)) := rfl
+
 @[simp, grind =] lemma sfmBlockPP_map : sfmBlockPP (M.map f) = (sfmBlockPP M).map f := rfl
+
 @[simp, grind =] lemma sfmBlockPM_map : sfmBlockPM (M.map f) = (sfmBlockPM M).map f := rfl
+
 @[simp, grind =] lemma sfmBlockP0_map : sfmBlockP0 (M.map f) = (sfmBlockP0 M).map f := rfl
+
 @[simp, grind =] lemma sfmBlockMP_map : sfmBlockMP (M.map f) = (sfmBlockMP M).map f := rfl
+
 @[simp, grind =] lemma sfmBlockMM_map : sfmBlockMM (M.map f) = (sfmBlockMM M).map f := rfl
+
 @[simp, grind =] lemma sfmBlockM0_map : sfmBlockM0 (M.map f) = (sfmBlockM0 M).map f := rfl
+
 @[simp, grind =] lemma sfmBlock0P_map : sfmBlock0P (M.map f) = (sfmBlock0P M).map f := rfl
+
 @[simp, grind =] lemma sfmBlock0M_map : sfmBlock0M (M.map f) = (sfmBlock0M M).map f := rfl
+
 @[simp, grind =] lemma sfmBlock00_map : sfmBlock00 (M.map f) = (sfmBlock00 M).map f := rfl
+
 @[simp, grind =] lemma sfmBlockNonpos_map :
     sfmBlockNonpos (M.map f) = (sfmBlockNonpos M).map f := by ext (_ | _) (_ | _) <;> rfl
+
 @[simp, grind =] lemma sfmBlockNonposToPos_map :
     sfmBlockNonposToPos (M.map f) = (sfmBlockNonposToPos M).map f := by ext (_ | _) _ <;> rfl
+
 @[simp, grind =] lemma sfmBlockPosToNonpos_map :
     sfmBlockPosToNonpos (M.map f) = (sfmBlockPosToNonpos M).map f := by ext _ (_ | _) <;> rfl
+
 @[simp, grind =] lemma sfmBlockActive_map :
     sfmBlockActive (M.map f) = (sfmBlockActive M).map f := by ext (_ | _) (_ | _) <;> rfl
+
 @[simp, grind =] lemma sfmBlockActiveToZero_map :
     sfmBlockActiveToZero (M.map f) = (sfmBlockActiveToZero M).map f := by ext (_ | _) _ <;> rfl
+
 @[simp, grind =] lemma sfmBlockZeroToActive_map :
     sfmBlockZeroToActive (M.map f) = (sfmBlockZeroToActive M).map f := by ext _ (_ | _) <;> rfl
+
 @[simp, grind =] lemma sfmFromBlocks_sfmBlocks :
     sfmFromBlocks (sfmBlockPP M) (sfmBlockPM M) (sfmBlockP0 M) (sfmBlockMP M) (sfmBlockMM M)
       (sfmBlockM0 M) (sfmBlock0P M) (sfmBlock0M M) (sfmBlock00 M) = M := by
   ext ((_ | _) | _) ((_ | _) | _) <;> rfl
+
 @[simp, grind =] lemma sfmFromActiveBlocks_blocks :
     sfmFromActiveBlocks (sfmBlockActive M) (sfmBlockActiveToZero M) (sfmBlockZeroToActive M)
       (sfmBlock00 M) = M := by ext ((_ | _) | _) ((_ | _) | _) <;> rfl
@@ -683,37 +801,52 @@ variable (A : Matrix (Spos ⊕ Sneg) (Spos ⊕ Sneg) R) (B : Matrix (Spos ⊕ Sn
 lemma sfmFromBlocks_def : sfmFromBlocks Mpp Mpm Mp0 Mmp Mmm Mm0 M0p M0m M00 =
     sfmFromActiveBlocks (Matrix.fromBlocks Mpp Mpm Mmp Mmm) (Matrix.fromRows Mp0 Mm0)
       (Matrix.fromCols M0p M0m) M00 := rfl
+
 @[simp, grind =] lemma sfmFromActiveBlocks_map :
     (sfmFromActiveBlocks A B C D).map f =
       sfmFromActiveBlocks (A.map f) (B.map f) (C.map f) (D.map f) := by ext (_ | _) (_ | _) <;> rfl
+
 @[simp, grind =] lemma sfmFromBlocks_map :
     (sfmFromBlocks Mpp Mpm Mp0 Mmp Mmm Mm0 M0p M0m M00).map f =
       sfmFromBlocks (Mpp.map f) (Mpm.map f) (Mp0.map f) (Mmp.map f) (Mmm.map f) (Mm0.map f)
         (M0p.map f) (M0m.map f) (M00.map f) := by ext ((_ | _) | _) ((_ | _) | _) <;> rfl
+
 @[simp, grind =] lemma sfmBlockActive_sfmFromActiveBlocks :
     sfmBlockActive (sfmFromActiveBlocks A B C D) = A := by ext (_ | _) (_ | _) <;> rfl
+
 @[simp, grind =] lemma sfmBlockActiveToZero_sfmFromActiveBlocks :
     sfmBlockActiveToZero (sfmFromActiveBlocks A B C D) = B := by ext (_ | _) _ <;> rfl
+
 @[simp, grind =] lemma sfmBlockZeroToActive_sfmFromActiveBlocks :
     sfmBlockZeroToActive (sfmFromActiveBlocks A B C D) = C := by ext _ (_ | _) <;> rfl
+
 @[simp, grind =] lemma sfmBlock00_sfmFromActiveBlocks :
     sfmBlock00 (sfmFromActiveBlocks A B C D) = D := rfl
+
 @[simp, grind =] lemma sfmBlockPP_sfmFromBlocks :
     sfmBlockPP (sfmFromBlocks Mpp Mpm Mp0 Mmp Mmm Mm0 M0p M0m M00) = Mpp := rfl
+
 @[simp, grind =] lemma sfmBlockPM_sfmFromBlocks :
     sfmBlockPM (sfmFromBlocks Mpp Mpm Mp0 Mmp Mmm Mm0 M0p M0m M00) = Mpm := rfl
+
 @[simp, grind =] lemma sfmBlockP0_sfmFromBlocks :
     sfmBlockP0 (sfmFromBlocks Mpp Mpm Mp0 Mmp Mmm Mm0 M0p M0m M00) = Mp0 := rfl
+
 @[simp, grind =] lemma sfmBlockMP_sfmFromBlocks :
     sfmBlockMP (sfmFromBlocks Mpp Mpm Mp0 Mmp Mmm Mm0 M0p M0m M00) = Mmp := rfl
+
 @[simp, grind =] lemma sfmBlockMM_sfmFromBlocks :
     sfmBlockMM (sfmFromBlocks Mpp Mpm Mp0 Mmp Mmm Mm0 M0p M0m M00) = Mmm := rfl
+
 @[simp, grind =] lemma sfmBlockM0_sfmFromBlocks :
     sfmBlockM0 (sfmFromBlocks Mpp Mpm Mp0 Mmp Mmm Mm0 M0p M0m M00) = Mm0 := rfl
+
 @[simp, grind =] lemma sfmBlock0P_sfmFromBlocks :
     sfmBlock0P (sfmFromBlocks Mpp Mpm Mp0 Mmp Mmm Mm0 M0p M0m M00) = M0p := rfl
+
 @[simp, grind =] lemma sfmBlock0M_sfmFromBlocks :
     sfmBlock0M (sfmFromBlocks Mpp Mpm Mp0 Mmp Mmm Mm0 M0p M0m M00) = M0m := rfl
+
 @[simp, grind =] lemma sfmBlock00_sfmFromBlocks :
     sfmBlock00 (sfmFromBlocks Mpp Mpm Mp0 Mmp Mmm Mm0 M0p M0m M00) = M00 := rfl
 end FromBlocksExtract
@@ -724,42 +857,58 @@ variable [Fintype Spos] [Fintype Sneg] [Fintype Szero]
   {T : Matrix ((Spos ⊕ Sneg) ⊕ Szero) ((Spos ⊕ Sneg) ⊕ Szero) ℝ}
 lemma sfmBlockPM_isEntrywiseNonneg (hT : T.IsMarkovGenerator) : (sfmBlockPM T).IsEntrywiseNonneg :=
   fun _ _ ↦ hT.offDiag (by simp)
+
 lemma sfmBlockP0_isEntrywiseNonneg (hT : T.IsMarkovGenerator) : (sfmBlockP0 T).IsEntrywiseNonneg :=
   fun _ _ ↦ hT.offDiag (by simp)
+
 lemma sfmBlockMP_isEntrywiseNonneg (hT : T.IsMarkovGenerator) : (sfmBlockMP T).IsEntrywiseNonneg :=
   fun _ _ ↦ hT.offDiag (by simp)
+
 lemma sfmBlockM0_isEntrywiseNonneg (hT : T.IsMarkovGenerator) : (sfmBlockM0 T).IsEntrywiseNonneg :=
   fun _ _ ↦ hT.offDiag (by simp)
+
 lemma sfmBlock0P_isEntrywiseNonneg (hT : T.IsMarkovGenerator) : (sfmBlock0P T).IsEntrywiseNonneg :=
   fun _ _ ↦ hT.offDiag (by simp)
+
 lemma sfmBlock0M_isEntrywiseNonneg (hT : T.IsMarkovGenerator) : (sfmBlock0M T).IsEntrywiseNonneg :=
   fun _ _ ↦ hT.offDiag (by simp)
+
 lemma sfmBlockPP_isMetzler (hT : T.IsMarkovGenerator) : (sfmBlockPP T).IsMetzler :=
   fun _ _ h ↦ hT.offDiag (by simp [h])
+
 lemma sfmBlockMM_isMetzler (hT : T.IsMarkovGenerator) : (sfmBlockMM T).IsMetzler :=
   fun _ _ h ↦ hT.offDiag (by simp [h])
+
 lemma sfmBlock00_isMetzler (hT : T.IsMarkovGenerator) : (sfmBlock00 T).IsMetzler :=
   fun _ _ h ↦ hT.offDiag (by simp [h])
+
 lemma sfmBlockNonpos_isMetzler (hT : T.IsMarkovGenerator) : (sfmBlockNonpos T).IsMetzler := by
   rintro (_ | _) (_ | _) h <;> exact hT.offDiag (by simp_all)
+
 lemma sfmBlockActive_isMetzler (hT : T.IsMarkovGenerator) : (sfmBlockActive T).IsMetzler := by
   rintro (_ | _) (_ | _) h <;> exact hT.offDiag (by simp_all)
+
 lemma sfmBlockPP_diag_nonpos (hT : T.IsMarkovGenerator) (i : Spos) : sfmBlockPP T i i ≤ 0 :=
   hT.diag_nonpos (.inl (.inl i))
+
 lemma sfmBlockMM_diag_nonpos (hT : T.IsMarkovGenerator) (j : Sneg) : sfmBlockMM T j j ≤ 0 :=
   hT.diag_nonpos (.inl (.inr j))
+
 lemma sfmBlock00_diag_nonpos (hT : T.IsMarkovGenerator) (k : Szero) : sfmBlock00 T k k ≤ 0 :=
   hT.diag_nonpos (.inr k)
+
 /-- Conservative row-sum identity on $\mathcal{S}_+$. -/
 theorem sfmBlockPP_mulVec_one_add (hT : T.IsMarkovGenerator) :
     sfmBlockPP T *ᵥ 1 + sfmBlockPM T *ᵥ 1 + sfmBlockP0 T *ᵥ 1 = 0 := by
   ext i; simpa [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, add_assoc] using
     hT.row_sum (.inl (.inl i))
+
 /-- Conservative row-sum identity on $\mathcal{S}_-$. -/
 theorem sfmBlockMP_mulVec_one_add (hT : T.IsMarkovGenerator) :
     sfmBlockMP T *ᵥ 1 + sfmBlockMM T *ᵥ 1 + sfmBlockM0 T *ᵥ 1 = 0 := by
   ext j; simpa [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, add_assoc] using
     hT.row_sum (.inl (.inr j))
+
 /-- Conservative row-sum identity on $\mathcal{S}_0$. -/
 theorem sfmBlock0P_mulVec_one_add (hT : T.IsMarkovGenerator) :
     sfmBlock0P T *ᵥ 1 + sfmBlock0M T *ᵥ 1 + sfmBlock00 T *ᵥ 1 = 0 := by
@@ -775,18 +924,25 @@ def sfmDualEquiv (Spos Sneg Szero : Type*) : (Sneg ⊕ Spos) ⊕ Szero ≃ (Spos
   invFun := Sum.elim (Sum.elim (fun i ↦ .inl (.inr i)) (fun j ↦ .inl (.inl j))) Sum.inr
   left_inv x := by rcases x with (_ | _) | _ <;> rfl
   right_inv x := by rcases x with (_ | _) | _ <;> rfl
+
 lemma sfmDualEquiv_def (Spos Sneg Szero : Type*) : ⇑(sfmDualEquiv Spos Sneg Szero) =
     Sum.elim (Sum.elim (fun j ↦ .inl (.inr j)) (fun i ↦ .inl (.inl i))) Sum.inr := rfl
+
 @[simp, grind =] lemma sfmDualEquiv_pos (Spos Sneg Szero : Type*) (j : Sneg) :
     sfmDualEquiv Spos Sneg Szero (.inl (.inl j)) = .inl (.inr j) := rfl
+
 @[simp, grind =] lemma sfmDualEquiv_neg (Spos Sneg Szero : Type*) (i : Spos) :
     sfmDualEquiv Spos Sneg Szero (.inl (.inr i)) = .inl (.inl i) := rfl
+
 @[simp, grind =] lemma sfmDualEquiv_zero (Spos Sneg Szero : Type*) (k : Szero) :
     sfmDualEquiv Spos Sneg Szero (.inr k) = .inr k := rfl
+
 @[simp, grind =] lemma sfmDualEquiv_symm_pos (Spos Sneg Szero : Type*) (i : Spos) :
     (sfmDualEquiv Spos Sneg Szero).symm (.inl (.inl i)) = .inl (.inr i) := rfl
+
 @[simp, grind =] lemma sfmDualEquiv_symm_neg (Spos Sneg Szero : Type*) (j : Sneg) :
     (sfmDualEquiv Spos Sneg Szero).symm (.inl (.inr j)) = .inl (.inl j) := rfl
+
 @[simp, grind =] lemma sfmDualEquiv_symm_zero (Spos Sneg Szero : Type*) (k : Szero) :
     (sfmDualEquiv Spos Sneg Szero).symm (.inr k) = .inr k := rfl
 
@@ -795,16 +951,20 @@ def sfmDualGen {Spos Sneg Szero R : Type*}
     (M : Matrix ((Spos ⊕ Sneg) ⊕ Szero) ((Spos ⊕ Sneg) ⊕ Szero) R) :
     Matrix ((Sneg ⊕ Spos) ⊕ Szero) ((Sneg ⊕ Spos) ⊕ Szero) R :=
   M.submatrix (sfmDualEquiv Spos Sneg Szero) (sfmDualEquiv Spos Sneg Szero)
+
 lemma sfmDualGen_def {Spos Sneg Szero R : Type*}
     (M : Matrix ((Spos ⊕ Sneg) ⊕ Szero) ((Spos ⊕ Sneg) ⊕ Szero) R) : sfmDualGen M =
       M.submatrix (sfmDualEquiv Spos Sneg Szero) (sfmDualEquiv Spos Sneg Szero) := rfl
+
 @[simp, grind =] lemma sfmDualGen_apply {Spos Sneg Szero R : Type*}
     (M : Matrix ((Spos ⊕ Sneg) ⊕ Szero) ((Spos ⊕ Sneg) ⊕ Szero) R) (x y : (Sneg ⊕ Spos) ⊕ Szero) :
     sfmDualGen M x y = M (sfmDualEquiv Spos Sneg Szero x) (sfmDualEquiv Spos Sneg Szero y) := rfl
+
 @[simp, grind =] lemma sfmDualGen_sfmDualGen {Spos Sneg Szero R : Type*}
     (M : Matrix ((Spos ⊕ Sneg) ⊕ Szero) ((Spos ⊕ Sneg) ⊕ Szero) R) :
     sfmDualGen (sfmDualGen M) = M := by
   ext ((_ | _) | _) ((_ | _) | _) <;> rfl
+
 @[simp, grind =] lemma sfmDualGen_map {Spos Sneg Szero R R' : Type*}
     (M : Matrix ((Spos ⊕ Sneg) ⊕ Szero) ((Spos ⊕ Sneg) ⊕ Szero) R) (f : R → R') :
     sfmDualGen (M.map f) = (sfmDualGen M).map f := rfl
@@ -812,13 +972,21 @@ lemma sfmDualGen_def {Spos Sneg Szero R : Type*}
 section DualBlocks
 variable {R : Type*} (M : Matrix ((Spos ⊕ Sneg) ⊕ Szero) ((Spos ⊕ Sneg) ⊕ Szero) R)
 @[simp, grind =] lemma sfmBlockPP_sfmDualGen : sfmBlockPP (sfmDualGen M) = sfmBlockMM M := rfl
+
 @[simp, grind =] lemma sfmBlockPM_sfmDualGen : sfmBlockPM (sfmDualGen M) = sfmBlockMP M := rfl
+
 @[simp, grind =] lemma sfmBlockP0_sfmDualGen : sfmBlockP0 (sfmDualGen M) = sfmBlockM0 M := rfl
+
 @[simp, grind =] lemma sfmBlockMP_sfmDualGen : sfmBlockMP (sfmDualGen M) = sfmBlockPM M := rfl
+
 @[simp, grind =] lemma sfmBlockMM_sfmDualGen : sfmBlockMM (sfmDualGen M) = sfmBlockPP M := rfl
+
 @[simp, grind =] lemma sfmBlockM0_sfmDualGen : sfmBlockM0 (sfmDualGen M) = sfmBlockP0 M := rfl
+
 @[simp, grind =] lemma sfmBlock0P_sfmDualGen : sfmBlock0P (sfmDualGen M) = sfmBlock0M M := rfl
+
 @[simp, grind =] lemma sfmBlock0M_sfmDualGen : sfmBlock0M (sfmDualGen M) = sfmBlock0P M := rfl
+
 @[simp, grind =] lemma sfmBlock00_sfmDualGen : sfmBlock00 (sfmDualGen M) = sfmBlock00 M := rfl
 end DualBlocks
 
@@ -840,22 +1008,31 @@ theorem isMarkovGenerator_sfmDualGen_iff [Fintype Spos] [Fintype Sneg] [Fintype 
 
 /-- Sign-reversed positive fluid rate $c_+^\sharp(j) = |c_-(j)|$ on $\mathcal{S}_-$. -/
 def sfmDualCPos (cNeg : Sneg → ℝ) : Sneg → ℝ := fun j ↦ |cNeg j|
+
 /-- Sign-reversed negative fluid rate $c_-^\sharp(i) = -c_+(i)$ on $\mathcal{S}_+$. -/
 def sfmDualCNeg (cPos : Spos → ℝ) : Spos → ℝ := fun i ↦ -cPos i
+
 lemma sfmDualCPos_def (cNeg : Sneg → ℝ) : sfmDualCPos cNeg = fun j ↦ |cNeg j| := rfl
+
 lemma sfmDualCNeg_def (cPos : Spos → ℝ) : sfmDualCNeg cPos = fun i ↦ -cPos i := rfl
+
 @[simp, grind =] lemma sfmDualCPos_apply (cNeg : Sneg → ℝ) (j : Sneg) :
     sfmDualCPos cNeg j = |cNeg j| := rfl
+
 @[simp, grind =] lemma sfmDualCNeg_apply (cPos : Spos → ℝ) (i : Spos) :
     sfmDualCNeg cPos i = -cPos i := rfl
+
 lemma fluidCPos_sfmDualCPos [DecidableEq Sneg] (cNeg : Sneg → ℝ) :
     fluidCPos (sfmDualCPos cNeg) = fluidAbsCNeg cNeg := rfl
+
 lemma fluidAbsCNeg_sfmDualCNeg [DecidableEq Spos] {cPos : Spos → ℝ} (hc : ∀ i, 0 ≤ cPos i) :
     fluidAbsCNeg (sfmDualCNeg cPos) = fluidCPos cPos := by
   ext i₁ i₂; by_cases hi : i₁ = i₂ <;> simp [hi, abs_of_nonneg (hc _)]
+
 lemma IsFluidRateSplit.dual {cPos : Spos → ℝ} {cNeg : Sneg → ℝ} (h : IsFluidRateSplit cPos cNeg) :
     IsFluidRateSplit (sfmDualCPos cNeg) (sfmDualCNeg cPos) :=
   isFluidRateSplit_iff.mpr ⟨fun j ↦ abs_pos.mpr (h.neg j).ne, fun i ↦ neg_lt_zero.mpr (h.pos i)⟩
+
 lemma sfmRateVec_dual {cPos : Spos → ℝ} {cNeg : Sneg → ℝ} (h : IsFluidRateSplit cPos cNeg)
     (x : (Sneg ⊕ Spos) ⊕ Szero) : sfmRateVec (sfmDualCPos cNeg) (sfmDualCNeg cPos) x =
       -sfmRateVec cPos cNeg (sfmDualEquiv Spos Sneg Szero x) := by

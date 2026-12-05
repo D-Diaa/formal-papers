@@ -113,10 +113,12 @@ namespace DiscountedMarkovDecisionProcess
 
 /-- The discount gap `1 - γ` is strictly positive. -/
 theorem one_sub_discount_pos : 0 < 1 - M.discount := sub_pos.mpr M.discount_lt_one
+
 /-- Every individual transition probability is at most `1`. -/
 theorem transition_le_one (s : S) (a : A) (s' : S) : M.transition s a s' ≤ 1 :=
   (Finset.single_le_sum (fun t _ => M.transition_nonneg s a t) (Finset.mem_univ s')).trans_eq
     (M.transition_sum_one s a)
+
 /-- Transport a discounted MDP along equivalences of state and action spaces. -/
 def mapEquiv (eS : S ≃ S') (eA : A ≃ A') : DiscountedMarkovDecisionProcess S' A' where
   transition s' a' t' := M.transition (eS.symm s') (eA.symm a') (eS.symm t')
@@ -128,18 +130,23 @@ def mapEquiv (eS : S ≃ S') (eA : A ≃ A') : DiscountedMarkovDecisionProcess S
   discount := M.discount
   discount_nonneg := M.discount_nonneg
   discount_lt_one := M.discount_lt_one
+
 /-- Evaluating the transition kernel of `mapEquiv`. -/
 @[simp] theorem mapEquiv_transition (eS : S ≃ S') (eA : A ≃ A') (s' : S') (a' : A') (t' : S') :
     (M.mapEquiv eS eA).transition s' a' t' =
       M.transition (eS.symm s') (eA.symm a') (eS.symm t') := by rfl
+
 /-- Evaluating the reward of `mapEquiv`. -/
 @[simp] theorem mapEquiv_reward (eS : S ≃ S') (eA : A ≃ A') (s' : S') (a' : A') :
     (M.mapEquiv eS eA).reward s' a' = M.reward (eS.symm s') (eA.symm a') := by rfl
+
 /-- The discount factor is invariant under `mapEquiv`. -/
 @[simp] theorem mapEquiv_discount (eS : S ≃ S') (eA : A ≃ A') :
     (M.mapEquiv eS eA).discount = M.discount := by rfl
+
 /-- Transport along identity equivalences is the identity on MDPs. -/
 @[simp] theorem mapEquiv_refl : M.mapEquiv (Equiv.refl S) (Equiv.refl A) = M := by ext <;> rfl
+
 /-- Transport along composed equivalences is functorial. -/
 theorem mapEquiv_trans {S'' : Type*} {A'' : Type*} [Fintype S''] [Fintype A'']
     (eS₁ : S ≃ S') (eA₁ : A ≃ A') (eS₂ : S' ≃ S'') (eA₂ : A' ≃ A'') :
@@ -151,39 +158,50 @@ end DiscountedMarkovDecisionProcess
 /-- One-step Bellman action-value (Q-value) for `V`, state `s`, and action `a`. -/
 def bellmanActionValue (V : S → ℝ) (s : S) (a : A) : ℝ :=
   M.reward s a + M.discount * ∑ s', M.transition s a s' * V s'
+
 /-- Unapplied definitional equation for `bellmanActionValue`. -/
 theorem bellmanActionValue_def : bellmanActionValue M =
     fun V s a => M.reward s a + M.discount * ∑ s', M.transition s a s' * V s' := by rfl
+
 /-- Applied evaluation rule for `bellmanActionValue`. -/
 @[simp] theorem bellmanActionValue_apply (V : S → ℝ) (s : S) (a : A) :
     bellmanActionValue M V s a =
       M.reward s a + M.discount * ∑ s', M.transition s a s' * V s' := by rfl
+
 /-- The Bellman policy evaluation operator `T_π` associated to policy `π : S → A`. -/
 def bellmanPolicyOp (π : S → A) (V : S → ℝ) (s : S) : ℝ := bellmanActionValue M V s (π s)
+
 /-- Unapplied definitional equation for `bellmanPolicyOp`. -/
 theorem bellmanPolicyOp_def (π : S → A) :
     bellmanPolicyOp M π = fun V s => bellmanActionValue M V s (π s) := by rfl
+
 /-- Applied evaluation rule for `bellmanPolicyOp`. -/
 @[simp] theorem bellmanPolicyOp_apply (π : S → A) (V : S → ℝ) (s : S) :
     bellmanPolicyOp M π V s = bellmanActionValue M V s (π s) := by rfl
+
 /-- The Bellman optimality operator `T*` maximizing `bellmanActionValue` over all actions. -/
 def bellmanOptOp [Nonempty A] (V : S → ℝ) (s : S) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun a => bellmanActionValue M V s a)
+
 /-- Unapplied definitional equation for `bellmanOptOp`. -/
 theorem bellmanOptOp_def [Nonempty A] : bellmanOptOp M =
     fun V s => Finset.univ.sup' Finset.univ_nonempty (fun a => bellmanActionValue M V s a) := by rfl
+
 /-- Applied evaluation rule for `bellmanOptOp`. -/
 @[simp] theorem bellmanOptOp_apply [Nonempty A] (V : S → ℝ) (s : S) :
     bellmanOptOp M V s =
       Finset.univ.sup' Finset.univ_nonempty (fun a => bellmanActionValue M V s a) := by rfl
+
 /-- Every action value is bounded above by the Bellman optimality operator. -/
 theorem bellmanActionValue_le_bellmanOptOp [Nonempty A] (V : S → ℝ) (s : S) (a : A) :
     bellmanActionValue M V s a ≤ bellmanOptOp M V s :=
   Finset.le_sup' (f := fun b => bellmanActionValue M V s b) (Finset.mem_univ a)
+
 /-- Every policy evaluation operator is pointwise bounded above by `bellmanOptOp`. -/
 theorem bellmanPolicyOp_le_bellmanOptOp [Nonempty A] (π : S → A) (V : S → ℝ) :
     bellmanPolicyOp M π V ≤ bellmanOptOp M V :=
       fun s => bellmanActionValue_le_bellmanOptOp M V s (π s)
+
 /-- Monotonicity of `bellmanActionValue` in the value function. -/
 theorem bellmanActionValue_mono {V W : S → ℝ} (hVW : V ≤ W) (s : S) (a : A) :
     bellmanActionValue M V s a ≤ bellmanActionValue M W s a := by
@@ -192,14 +210,17 @@ theorem bellmanActionValue_mono {V W : S → ℝ} (hVW : V ≤ W) (s : S) (a : A
   · exact M.discount_nonneg
   · exact M.transition_nonneg s a s'
   · exact hVW s'
+
 /-- Monotonicity of the Bellman policy evaluation operator. -/
 theorem bellmanPolicyOp_mono (π : S → A) : Monotone (bellmanPolicyOp M π) :=
   fun _ _ hVW s => bellmanActionValue_mono M hVW s (π s)
+
 /-- Monotonicity of the Bellman optimality operator. -/
 theorem bellmanOptOp_mono [Nonempty A] : Monotone (bellmanOptOp M) := fun _ W hVW s => by
   simp only [bellmanOptOp_apply]
   exact Finset.sup'_le _ _ fun a _ => (bellmanActionValue_mono M hVW s a).trans
     (Finset.le_sup' (f := fun b => bellmanActionValue M W s b) (Finset.mem_univ a))
+
 /-- Constant-shift equivariance of `bellmanActionValue`. -/
 theorem bellmanActionValue_add_const (V : S → ℝ) (c : ℝ) (s : S) (a : A) :
     bellmanActionValue M (V + Function.const S c) s a =
@@ -209,11 +230,13 @@ theorem bellmanActionValue_add_const (V : S → ℝ) (c : ℝ) (s : S) (a : A) :
     rw [Finset.sum_congr rfl fun _ _ => mul_add _ _ _, Finset.sum_add_distrib, ← Finset.sum_mul,
       M.transition_sum_one s a, one_mul]
   rw [hsum]; ring
+
 /-- Constant-shift equivariance of `bellmanPolicyOp`. -/
 theorem bellmanPolicyOp_add_const (π : S → A) (V : S → ℝ) (c : ℝ) :
     bellmanPolicyOp M π (V + Function.const S c) =
       bellmanPolicyOp M π V + Function.const S (M.discount * c) :=
   funext fun s => bellmanActionValue_add_const M V c s (π s)
+
 /-- Constant-shift equivariance of `bellmanOptOp`. -/
 theorem bellmanOptOp_add_const [Nonempty A] (V : S → ℝ) (c : ℝ) :
     bellmanOptOp M (V + Function.const S c) =
@@ -231,6 +254,7 @@ theorem bellmanOptOp_add_const [Nonempty A] (V : S → ℝ) (c : ℝ) :
     have ha := Finset.le_sup'
       (f := fun b => bellmanActionValue M (V + Function.const S c) s b) (Finset.mem_univ a)
     rw [bellmanActionValue_add_const] at ha; linarith
+
 /-- Functorial transport of `bellmanActionValue` along `mapEquiv`. -/
 theorem bellmanActionValue_mapEquiv (eS : S ≃ S') (eA : A ≃ A') (V : S' → ℝ) (s' : S') (a' : A') :
     bellmanActionValue (M.mapEquiv eS eA) V s' a' =
@@ -241,12 +265,14 @@ theorem bellmanActionValue_mapEquiv (eS : S ≃ S') (eA : A ≃ A') (V : S' → 
   congr 2
   rw [← eS.symm.sum_comp (fun t => M.transition (eS.symm s') (eA.symm a') t * (V ∘ eS) t)]
   exact Finset.sum_congr rfl fun _ _ => by simp
+
 /-- Functorial transport of `bellmanPolicyOp` along `mapEquiv`. -/
 theorem bellmanPolicyOp_mapEquiv (eS : S ≃ S') (eA : A ≃ A') (π : S' → A') (V : S' → ℝ) (s' : S') :
     bellmanPolicyOp (M.mapEquiv eS eA) π V s' =
       bellmanPolicyOp M (eA.symm ∘ π ∘ eS) (V ∘ eS) (eS.symm s') := by
   simp only [bellmanPolicyOp_apply, bellmanActionValue_mapEquiv, Function.comp_apply,
     Equiv.apply_symm_apply]
+
 /-- Functorial transport of `bellmanOptOp` along `mapEquiv`. -/
 theorem bellmanOptOp_mapEquiv [Nonempty A] [Nonempty A'] (eS : S ≃ S') (eA : A ≃ A')
     (V : S' → ℝ) (s' : S') :
@@ -288,6 +314,7 @@ private lemma abs_bellmanActionValue_sub_le (V W : S → ℝ) (s : S) (a : A) :
           mul_le_mul_of_nonneg_left (by simpa [Real.dist_eq] using dist_le_pi_dist V W s')
             (M.transition_nonneg s a s')
     _ = dist V W := by rw [← Finset.sum_mul, M.transition_sum_one s a, one_mul]
+
 /-- The Bellman policy evaluation operator is a `γ`-contraction on `S → ℝ`. -/
 theorem contractingWith_bellmanPolicyOp (π : S → A) :
     ContractingWith ⟨M.discount, M.discount_nonneg⟩ (bellmanPolicyOp M π) := by
@@ -296,6 +323,7 @@ theorem contractingWith_bellmanPolicyOp (π : S → A) :
   rw [dist_pi_le_iff (mul_nonneg M.discount_nonneg dist_nonneg)]
   exact fun s => by simpa [Real.dist_eq, bellmanPolicyOp_apply] using
     abs_bellmanActionValue_sub_le M V W s (π s)
+
 /-- The Bellman optimality operator is a `γ`-contraction on `S → ℝ`. -/
 theorem contractingWith_bellmanOptOp [Nonempty A] :
     ContractingWith ⟨M.discount, M.discount_nonneg⟩ (bellmanOptOp M) := by
@@ -312,32 +340,41 @@ theorem contractingWith_bellmanOptOp [Nonempty A] :
     linarith [Finset.le_sup' (f := fun b => bellmanActionValue M Y s b) (Finset.mem_univ a)]
   rw [Real.dist_eq, abs_le]
   exact ⟨by have := hone W V; rw [dist_comm] at this; linarith, hone V W⟩
+
 /-- The unique discounted value function `V_π` of a stationary deterministic policy `π`. -/
 noncomputable def policyValue (π : S → A) : S → ℝ :=
   (contractingWith_bellmanPolicyOp M π).fixedPoint (bellmanPolicyOp M π)
+
 /-- Unapplied definitional equation for `policyValue`. -/
 theorem policyValue_def (π : S → A) :
     policyValue M π = (contractingWith_bellmanPolicyOp M π).fixedPoint (bellmanPolicyOp M π) := by
   rfl
+
 /-- `policyValue M π` is a fixed point of `bellmanPolicyOp M π`. -/
 @[simp] theorem bellmanPolicyOp_policyValue (π : S → A) :
     bellmanPolicyOp M π (policyValue M π) = policyValue M π :=
   (contractingWith_bellmanPolicyOp M π).fixedPoint_isFixedPt
+
 /-- Uniqueness of the fixed point of `bellmanPolicyOp M π`. -/
 theorem policyValue_unique (π : S → A) {V : S → ℝ} (hV : bellmanPolicyOp M π V = V) :
     V = policyValue M π := (contractingWith_bellmanPolicyOp M π).fixedPoint_unique hV
+
 /-- The unique optimal discounted value function `V*` solving the Bellman optimality equation. -/
 noncomputable def optValue [Nonempty A] : S → ℝ :=
   (contractingWith_bellmanOptOp M).fixedPoint (bellmanOptOp M)
+
 /-- Unapplied definitional equation for `optValue`. -/
 theorem optValue_def [Nonempty A] :
     optValue M = (contractingWith_bellmanOptOp M).fixedPoint (bellmanOptOp M) := by rfl
+
 /-- `optValue M` is a fixed point of `bellmanOptOp M`. -/
 @[simp] theorem bellmanOptOp_optValue [Nonempty A] : bellmanOptOp M (optValue M) = optValue M :=
   (contractingWith_bellmanOptOp M).fixedPoint_isFixedPt
+
 /-- Uniqueness of the fixed point of `bellmanOptOp M`. -/
 theorem optValue_unique [Nonempty A] {V : S → ℝ} (hV : bellmanOptOp M V = V) : V = optValue M :=
   (contractingWith_bellmanOptOp M).fixedPoint_unique hV
+
 /-- Geometric convergence of value iteration `(T*)^[k] V₀` to `optValue M`. -/
 theorem valueIteration_dist_le [Nonempty A] (V₀ : S → ℝ) (k : ℕ) :
     ‖(bellmanOptOp M)^[k] V₀ - optValue M‖ ≤ M.discount ^ k * ‖V₀ - optValue M‖ := by
@@ -354,6 +391,7 @@ theorem valueIteration_dist_le [Nonempty A] (V₀ : S → ℝ) (k : ℕ) :
       _ ≤ M.discount * (M.discount ^ k * ‖V₀ - optValue M‖) :=
             mul_le_mul_of_nonneg_left ih M.discount_nonneg
       _ = M.discount ^ (k + 1) * ‖V₀ - optValue M‖ := by rw [pow_succ']; ring
+
 /-- Functorial transport of `policyValue` along `mapEquiv`. -/
 theorem policyValue_mapEquiv {S' : Type u'} {A' : Type v'} [Fintype S'] [Fintype A']
     (eS : S ≃ S') (eA : A ≃ A') (π : S' → A') :
@@ -361,19 +399,23 @@ theorem policyValue_mapEquiv {S' : Type u'} {A' : Type v'} [Fintype S'] [Fintype
   apply policyValue_unique; funext s
   have h := congr_fun (bellmanPolicyOp_policyValue (M.mapEquiv eS eA) π) (eS s)
   rw [bellmanPolicyOp_mapEquiv] at h; simpa using h
+
 /-- Functorial transport of `optValue` along `mapEquiv`. -/
 theorem optValue_mapEquiv [Nonempty A] {S' : Type u'} {A' : Type v'} [Fintype S'] [Fintype A']
     [Nonempty A'] (eS : S ≃ S') (eA : A ≃ A') : optValue (M.mapEquiv eS eA) ∘ eS = optValue M := by
   apply optValue_unique; funext s
   have h := congr_fun (bellmanOptOp_optValue (M.mapEquiv eS eA)) (eS s)
   rw [bellmanOptOp_mapEquiv] at h; simpa using h
+
 /-- A stationary policy `π` is greedy for `V` if it attains the Bellman maximum at every state. -/
 def IsGreedyPolicy [Nonempty A] (V : S → ℝ) (π : S → A) : Prop :=
   ∀ s, bellmanActionValue M V s (π s) = bellmanOptOp M V s
+
 /-- Characterization of greedy policies as attaining `bellmanOptOp M V`. -/
 theorem isGreedyPolicy_iff [Nonempty A] (V : S → ℝ) (π : S → A) :
     IsGreedyPolicy M V π ↔ bellmanPolicyOp M π V = bellmanOptOp M V :=
   ⟨fun h => funext h, fun h s => congr_fun h s⟩
+
 /-- Existence of a stationary deterministic greedy policy for any value function `V`. -/
 theorem exists_isGreedyPolicy [Nonempty A] (V : S → ℝ) : ∃ π : S → A, IsGreedyPolicy M V π := by
   have hstate : ∀ s : S, ∃ a : A, bellmanActionValue M V s a = bellmanOptOp M V s := fun s => by
@@ -381,16 +423,20 @@ theorem exists_isGreedyPolicy [Nonempty A] (V : S → ℝ) : ∃ π : S → A, I
       Finset.univ_nonempty (fun a => bellmanActionValue M V s a)
     exact ⟨a, ha.symm⟩
   exact ⟨fun s => (hstate s).choose, fun s => (hstate s).choose_spec⟩
+
 /-- A chosen stationary deterministic greedy policy with respect to `V`. -/
 noncomputable def greedyPolicy [Nonempty A] (V : S → ℝ) : S → A :=
   (exists_isGreedyPolicy M V).choose
+
 /-- `greedyPolicy M V` is greedy with respect to `V`. -/
 theorem isGreedyPolicy_greedyPolicy [Nonempty A] (V : S → ℝ) :
     IsGreedyPolicy M V (greedyPolicy M V) := (exists_isGreedyPolicy M V).choose_spec
+
 /-- `bellmanPolicyOp` of a greedy policy equals `bellmanOptOp`. -/
 @[simp] theorem bellmanPolicyOp_greedyPolicy [Nonempty A] (V : S → ℝ) :
     bellmanPolicyOp M (greedyPolicy M V) V = bellmanOptOp M V :=
   (isGreedyPolicy_iff M V (greedyPolicy M V)).mp (isGreedyPolicy_greedyPolicy M V)
+
 private lemma le_of_bellmanPolicyOp_le_self (π : S → A) {V W : S → ℝ}
     (hV : V ≤ bellmanPolicyOp M π V) (hW : bellmanPolicyOp M π W ≤ W) : V ≤ W := by
   by_contra hnot
@@ -411,23 +457,28 @@ private lemma le_of_bellmanPolicyOp_le_self (π : S → A) {V W : S → ℝ}
     _ = M.discount * (V s₀ - W s₀) := by
       rw [← Finset.sum_mul, M.transition_sum_one s₀ (π s₀), one_mul]
   nlinarith [M.discount_lt_one]
+
 /-- Any sub-fixed point of `bellmanPolicyOp M π` is bounded above by `policyValue M π`. -/
 theorem le_policyValue_of_le_bellmanPolicyOp (π : S → A) {V : S → ℝ}
     (hV : V ≤ bellmanPolicyOp M π V) : V ≤ policyValue M π :=
   le_of_bellmanPolicyOp_le_self M π hV (bellmanPolicyOp_policyValue M π).le
+
 /-- Any super-fixed point of `bellmanPolicyOp M π` bounds `policyValue M π` from above. -/
 theorem policyValue_le_of_bellmanPolicyOp_le (π : S → A) {V : S → ℝ}
     (hV : bellmanPolicyOp M π V ≤ V) : policyValue M π ≤ V :=
   le_of_bellmanPolicyOp_le_self M π (bellmanPolicyOp_policyValue M π).ge hV
+
 /-- Every stationary policy value is pointwise bounded above by `optValue M`. -/
 theorem policyValue_le_optValue [Nonempty A] (π : S → A) : policyValue M π ≤ optValue M :=
   policyValue_le_of_bellmanPolicyOp_le M π
     ((bellmanPolicyOp_le_bellmanOptOp M π (optValue M)).trans (bellmanOptOp_optValue M).le)
+
 /-- Any policy greedy with respect to `optValue M` attains `optValue M`. -/
 theorem policyValue_eq_optValue_of_isGreedyPolicy [Nonempty A] {π : S → A}
     (hπ : IsGreedyPolicy M (optValue M) π) : policyValue M π = optValue M :=
   (policyValue_unique M π
     (by rw [(isGreedyPolicy_iff M (optValue M) π).mp hπ, bellmanOptOp_optValue])).symm
+
 /-- Any super-fixed point of `bellmanOptOp M` bounds `optValue M` from above. -/
 theorem optValue_le_of_bellmanOptOp_le [Nonempty A] {V : S → ℝ} (hV : bellmanOptOp M V ≤ V) :
     optValue M ≤ V := by
@@ -435,6 +486,7 @@ theorem optValue_le_of_bellmanOptOp_le [Nonempty A] {V : S → ℝ} (hV : bellma
   rw [← policyValue_eq_optValue_of_isGreedyPolicy M (isGreedyPolicy_greedyPolicy M (optValue M))]
   exact policyValue_le_of_bellmanPolicyOp_le M πStar
     ((bellmanPolicyOp_le_bellmanOptOp M πStar V).trans hV)
+
 /-- Bellman contraction, unique optimal value function, and Blackwell simultaneous optimality of a
 stationary deterministic greedy policy across all initial states. -/
 theorem bellmanOperator_gammaContraction_uniqueOpt [Nonempty A] :
@@ -463,20 +515,26 @@ variable (M : DiscountedMarkovDecisionProcess S A)
 /-- The Markov transition matrix `P_π` induced by a stationary deterministic policy `π`. -/
 def policyTransitionMatrix (π : S → A) : Matrix S S ℝ :=
   Matrix.of fun s s' => M.transition s (π s) s'
+
 /-- Unapplied definitional equation for `policyTransitionMatrix`. -/
 theorem policyTransitionMatrix_def (π : S → A) :
     policyTransitionMatrix M π = Matrix.of fun s s' => M.transition s (π s) s' := by rfl
+
 /-- Applied entry formula for `policyTransitionMatrix`. -/
 @[simp] theorem policyTransitionMatrix_apply (π : S → A) (s s' : S) :
     policyTransitionMatrix M π s s' = M.transition s (π s) s' := by rfl
+
 /-- The immediate reward vector `r_π` induced by a stationary deterministic policy `π`. -/
 def policyRewardVec (π : S → A) : S → ℝ := fun s => M.reward s (π s)
+
 /-- Unapplied definitional equation for `policyRewardVec`. -/
 theorem policyRewardVec_def (π : S → A) :
     policyRewardVec M π = fun s => M.reward s (π s) := by rfl
+
 /-- Applied coordinate formula for `policyRewardVec`. -/
 @[simp] theorem policyRewardVec_apply (π : S → A) (s : S) :
     policyRewardVec M π s = M.reward s (π s) := by rfl
+
 /-- Matrix-vector form of the Bellman policy evaluation operator. -/
 theorem bellmanPolicyOp_eq_reward_add_smul_mulVec (π : S → A) (V : S → ℝ) :
     bellmanPolicyOp M π V =
@@ -484,17 +542,21 @@ theorem bellmanPolicyOp_eq_reward_add_smul_mulVec (π : S → A) (V : S → ℝ)
   funext fun s => by
     simp [bellmanPolicyOp_apply, bellmanActionValue_apply, policyRewardVec_apply,
       policyTransitionMatrix_apply, Matrix.mulVec, dotProduct]
+
 /-- The discounted resolvent matrix `(I - γ P_π)⁻¹` of policy `π`. -/
 noncomputable def discountResolventMatrix [DecidableEq S] (π : S → A) : Matrix S S ℝ :=
   (1 - M.discount • policyTransitionMatrix M π)⁻¹
+
 /-- Unapplied definitional equation for `discountResolventMatrix`. -/
 theorem discountResolventMatrix_def [DecidableEq S] (π : S → A) :
     discountResolventMatrix M π = (1 - M.discount • policyTransitionMatrix M π)⁻¹ := by rfl
+
 private lemma one_sub_discount_mulVec_apply [DecidableEq S] (π : S → A) (v : S → ℝ) (s : S) :
     ((1 - M.discount • policyTransitionMatrix M π).mulVec v) s =
       v s - M.discount * ∑ s', M.transition s (π s) s' * v s' := by
   rw [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec]
   simp [Matrix.mulVec, dotProduct, policyTransitionMatrix_apply]
+
 private lemma one_sub_discount_mulVec_eq_zero_imp [DecidableEq S] (π : S → A) {v : S → ℝ}
     (hv : (1 - M.discount • policyTransitionMatrix M π).mulVec v = 0) : v = 0 := by
   by_contra hne
@@ -519,6 +581,7 @@ private lemma one_sub_discount_mulVec_eq_zero_imp [DecidableEq S] (π : S → A)
               (M.transition_nonneg s₀ (π s₀) s')) M.discount_nonneg
     _ = M.discount * |v s₀| := by rw [← Finset.sum_mul, M.transition_sum_one s₀ (π s₀), one_mul]
   nlinarith [M.discount_lt_one]
+
 /-- The matrix `I - γ P_π` is invertible (a unit in `Matrix S S ℝ`). -/
 theorem isUnit_one_sub_discount_mul_policyTransitionMatrix [DecidableEq S] (π : S → A) :
     IsUnit (1 - M.discount • policyTransitionMatrix M π) := by
@@ -549,16 +612,19 @@ theorem isUnit_one_sub_discount_mul_policyTransitionMatrix [DecidableEq S] (π :
       rw [← Matrix.mulVec_mulVec, hCmul]; exact congr_fun (e.symm_apply_apply ej) i
     simpa [ej, Matrix.mulVec_single, Matrix.one_apply, Pi.single_apply, eq_comm] using h1
   exact isUnit_iff_exists.mpr ⟨C, hBC, hCB⟩
+
 /-- Right-inverse identity `(I - γ P_π) (I - γ P_π)⁻¹ = I`. -/
 theorem one_sub_discount_mul_discountResolventMatrix [DecidableEq S] (π : S → A) :
     (1 - M.discount • policyTransitionMatrix M π) * discountResolventMatrix M π = 1 :=
   Matrix.mul_nonsing_inv _
     ((Matrix.isUnit_iff_isUnit_det _).mp (isUnit_one_sub_discount_mul_policyTransitionMatrix M π))
+
 /-- Left-inverse identity `(I - γ P_π)⁻¹ (I - γ P_π) = I`. -/
 theorem discountResolventMatrix_mul_one_sub_discount [DecidableEq S] (π : S → A) :
     discountResolventMatrix M π * (1 - M.discount • policyTransitionMatrix M π) = 1 :=
   Matrix.nonsing_inv_mul _
     ((Matrix.isUnit_iff_isUnit_det _).mp (isUnit_one_sub_discount_mul_policyTransitionMatrix M π))
+
 /-- Uniqueness characterization of `discountResolventMatrix`. -/
 theorem discountResolventMatrix_unique [DecidableEq S] (π : S → A) {X : Matrix S S ℝ}
     (hX : (1 - M.discount • policyTransitionMatrix M π) * X = 1) :
@@ -568,6 +634,7 @@ theorem discountResolventMatrix_unique [DecidableEq S] (π : S → A) {X : Matri
   _ = discountResolventMatrix M π * ((1 - M.discount • policyTransitionMatrix M π) * X) :=
         Matrix.mul_assoc _ _ _
   _ = discountResolventMatrix M π := by rw [hX, mul_one]
+
 /-- The discounted resolvent preserves nonnegativity of vectors (discrete minimum principle). -/
 theorem discountResolventMatrix_mulVec_nonneg [DecidableEq S] (π : S → A)
     {w : S → ℝ} (hw : 0 ≤ w) : 0 ≤ (discountResolventMatrix M π).mulVec w := by
@@ -590,11 +657,13 @@ theorem discountResolventMatrix_mulVec_nonneg [DecidableEq S] (π : S → A)
               (M.transition_nonneg s₀ (π s₀) s')) M.discount_nonneg
     _ ≤ u s₀ := by linarith
   nlinarith [M.discount_lt_one]
+
 /-- Every entry of the discounted resolvent matrix is nonnegative. -/
 theorem discountResolventMatrix_nonneg [DecidableEq S] (π : S → A) (i j : S) :
     0 ≤ discountResolventMatrix M π i j := by
   have hsingle : (0 : S → ℝ) ≤ Pi.single j (1 : ℝ) := fun k => by by_cases hk : k = j <;> simp [hk]
   simpa [Matrix.mulVec_single] using discountResolventMatrix_mulVec_nonneg M π hsingle i
+
 /-- For any nonnegative vector `w`, the resolvent satisfies `w ≤ (I - γ P_π)⁻¹ w` entrywise. -/
 theorem le_discountResolventMatrix_mulVec [DecidableEq S] (π : S → A)
     {w : S → ℝ} (hw : 0 ≤ w) (i : S) : w i ≤ (discountResolventMatrix M π).mulVec w i := by
@@ -606,11 +675,13 @@ theorem le_discountResolventMatrix_mulVec [DecidableEq S] (π : S → A)
   have hsum : 0 ≤ M.discount * ∑ s', M.transition i (π i) s' * u s' := mul_nonneg M.discount_nonneg
     (Finset.sum_nonneg fun s' _ => mul_nonneg (M.transition_nonneg i (π i) s') (hu_nonneg s'))
   linarith
+
 /-- Every diagonal entry of the discounted resolvent matrix is at least `1`. -/
 theorem one_le_discountResolventMatrix_diag [DecidableEq S] (π : S → A) (i : S) :
     1 ≤ discountResolventMatrix M π i i := by
   have hsingle : (0 : S → ℝ) ≤ Pi.single i (1 : ℝ) := fun k => by by_cases hk : k = i <;> simp [hk]
   simpa [Matrix.mulVec_single] using le_discountResolventMatrix_mulVec M π hsingle i
+
 /-- Every row of the discounted resolvent sums to `(1 - γ)⁻¹`. -/
 theorem discountResolventMatrix_rowSum [DecidableEq S] (π : S → A) (i : S) :
     ∑ j, discountResolventMatrix M π i j = (1 - M.discount)⁻¹ := by
@@ -624,6 +695,7 @@ theorem discountResolventMatrix_rowSum [DecidableEq S] (π : S → A) (i : S) :
   rw [Matrix.mulVec_smul] at hR
   have hi := congr_fun hR i; simp only [ones, Pi.smul_apply, smul_eq_mul] at hi
   simpa [Matrix.mulVec, dotProduct, ones] using eq_inv_of_mul_eq_one_right hi
+
 /-- Exact resolvent formula `V_π = (I - γ P_π)⁻¹ r_π`. -/
 theorem policyValue_eq_discountResolventMatrix_mulVec [DecidableEq S] (π : S → A) :
     policyValue M π = (discountResolventMatrix M π).mulVec (policyRewardVec M π) := by
@@ -634,6 +706,7 @@ theorem policyValue_eq_discountResolventMatrix_mulVec [DecidableEq S] (π : S �
     simp only [bellmanPolicyOp_apply, bellmanActionValue_apply] at h
     simp only [policyRewardVec_apply]; linarith
   rw [← hfix, Matrix.mulVec_mulVec, discountResolventMatrix_mul_one_sub_discount, Matrix.one_mulVec]
+
 /-- Exact performance-difference identity:
 `V_π - V_{π'} = (I - γ P_π)⁻¹ (T_π V_{π'} - V_{π'})`. -/
 theorem performanceDifference_eq [DecidableEq S] (π π' : S → A) :
@@ -648,10 +721,12 @@ theorem performanceDifference_eq [DecidableEq S] (π π' : S → A) :
     simp only [Pi.sub_apply, bellmanPolicyOp_apply, bellmanActionValue_apply] at hπ ⊢
     rw [Finset.sum_congr rfl fun _ _ => mul_sub _ _ _, Finset.sum_sub_distrib]; linarith
   rw [← hlin, Matrix.mulVec_mulVec, discountResolventMatrix_mul_one_sub_discount, Matrix.one_mulVec]
+
 /-- Monotone policy improvement: `V_{π'} ≤ T_π V_{π'}` implies `V_{π'} ≤ V_π`. -/
 theorem policyValue_le_of_le_bellmanPolicyOp {π π' : S → A}
     (h : policyValue M π' ≤ bellmanPolicyOp M π (policyValue M π')) :
     policyValue M π' ≤ policyValue M π := le_policyValue_of_le_bellmanPolicyOp M π h
+
 /-- Strict monotone policy improvement: if `V_{π'} ≤ T_π V_{π'}` with strict inequality at some
 state, then `V_{π'} < V_π`. -/
 theorem policyValue_lt_of_lt_bellmanPolicyOp {π π' : S → A}
@@ -685,12 +760,14 @@ noncomputable def howardImprovePolicy [Nonempty A] (π : S → A) : S → A :=
     @ite A (bellmanActionValue M (policyValue M π) s (π s) =
       bellmanOptOp M (policyValue M π) s) (Classical.propDecidable _)
       (π s) (greedyPolicy M (policyValue M π) s)
+
 /-- Unapplied definitional equation for `howardImprovePolicy`. -/
 theorem howardImprovePolicy_def [Nonempty A] (π : S → A) :
     howardImprovePolicy M π = fun s =>
       @ite A (bellmanActionValue M (policyValue M π) s (π s) =
         bellmanOptOp M (policyValue M π) s) (Classical.propDecidable _)
         (π s) (greedyPolicy M (policyValue M π) s) := by rfl
+
 /-- `howardImprovePolicy M π` is greedy with respect to `policyValue M π`. -/
 theorem isGreedyPolicy_howardImprovePolicy [Nonempty A] (π : S → A) :
     IsGreedyPolicy M (policyValue M π) (howardImprovePolicy M π) := fun s => by
@@ -698,6 +775,7 @@ theorem isGreedyPolicy_howardImprovePolicy [Nonempty A] (π : S → A) :
   split_ifs with h
   · exact h
   · exact isGreedyPolicy_greedyPolicy M (policyValue M π) s
+
 /-- `howardImprovePolicy M π` leaves any optimal policy unchanged. -/
 theorem howardImprovePolicy_eq_self_of_policyValue_eq_optValue [Nonempty A] {π : S → A}
     (hπ : policyValue M π = optValue M) : howardImprovePolicy M π = π := funext fun s => by
@@ -708,21 +786,26 @@ theorem howardImprovePolicy_eq_self_of_policyValue_eq_optValue [Nonempty A] {π 
     have h2 := congr_fun (bellmanOptOp_optValue M) s
     rw [bellmanPolicyOp_apply] at h1; rw [hπ, h2]; simpa [hπ] using h1
   exact ite_eq_left_iff.mpr fun hne => (hne hcond).elim
+
 /-- Howard's policy iteration sequence starting from `π₀`. -/
 noncomputable def howardPolicyIter [Nonempty A] (π₀ : S → A) : ℕ → (S → A) :=
   Nat.rec π₀ (fun _ π => howardImprovePolicy M π)
+
 /-- Base step of Howard's policy iteration. -/
 @[simp] theorem howardPolicyIter_zero [Nonempty A] (π₀ : S → A) :
     howardPolicyIter M π₀ 0 = π₀ := by rfl
+
 /-- Recursive step of Howard's policy iteration. -/
 @[simp] theorem howardPolicyIter_succ [Nonempty A] (π₀ : S → A) (k : ℕ) :
     howardPolicyIter M π₀ (k + 1) = howardImprovePolicy M (howardPolicyIter M π₀ k) := by rfl
+
 /-- Semigroup property of Howard's policy iteration. -/
 theorem howardPolicyIter_add [Nonempty A] (π₀ : S → A) (k d : ℕ) :
     howardPolicyIter M π₀ (k + d) = howardPolicyIter M (howardPolicyIter M π₀ k) d := by
   induction d with
   | zero => simp
   | succ d ih => rw [← Nat.add_assoc, howardPolicyIter_succ, howardPolicyIter_succ, ih]
+
 private lemma howard_step_le [Nonempty A] (π : S → A) :
     policyValue M π ≤ policyValue M (howardImprovePolicy M π) := by
   apply policyValue_le_of_le_bellmanPolicyOp
@@ -730,6 +813,7 @@ private lemma howard_step_le [Nonempty A] (π : S → A) :
     (isGreedyPolicy_howardImprovePolicy M π)]
   exact (bellmanPolicyOp_policyValue M π).ge.trans
     (bellmanPolicyOp_le_bellmanOptOp M π (policyValue M π))
+
 private lemma howard_step_lt [Nonempty A] {π : S → A} (hne : policyValue M π ≠ optValue M) :
     policyValue M π < policyValue M (howardImprovePolicy M π) := by
   have hgreedy := (isGreedyPolicy_iff M (policyValue M π) (howardImprovePolicy M π)).mp
@@ -742,6 +826,7 @@ private lemma howard_step_lt [Nonempty A] {π : S → A} (hne : policyValue M π
   by_contra hall; push Not at hall
   exact hne (optValue_unique M (funext fun s => by
     have h1 := hle s; have h2 := hall s; rw [hgreedy] at h1 h2; exact le_antisymm h2 h1))
+
 private lemma howard_step_norm_le [Nonempty A] (π : S → A) :
     ‖optValue M - policyValue M (howardImprovePolicy M π)‖ ≤
       M.discount * ‖optValue M - policyValue M π‖ := by
@@ -772,10 +857,12 @@ private lemma howard_step_norm_le [Nonempty A] (π : S → A) :
     rwa [Real.dist_eq, dist_eq_norm] at h3
   rw [Pi.sub_apply, Real.norm_eq_abs, abs_of_nonneg hnonneg]
   exact hupper.trans ((le_abs_self _).trans hcontr)
+
 /-- Monotonicity of values along Howard's policy iteration. -/
 theorem howardPolicyIter_mono [Nonempty A] (π₀ : S → A) :
     Monotone (fun k => policyValue M (howardPolicyIter M π₀ k)) :=
   monotone_nat_of_le_succ fun k => howard_step_le M (howardPolicyIter M π₀ k)
+
 /-- Geometric contraction of optimality gap under Howard's policy iteration. -/
 theorem howardPolicyIter_norm_le [Nonempty A] (π₀ : S → A) (k : ℕ) :
     ‖optValue M - policyValue M (howardPolicyIter M π₀ k)‖ ≤
@@ -790,6 +877,7 @@ theorem howardPolicyIter_norm_le [Nonempty A] (π₀ : S → A) (k : ℕ) :
       _ ≤ M.discount * (M.discount ^ k * ‖optValue M - policyValue M π₀‖) :=
           mul_le_mul_of_nonneg_left ih M.discount_nonneg
       _ = M.discount ^ (k + 1) * ‖optValue M - policyValue M π₀‖ := by rw [pow_succ']; ring
+
 /-- Exponential decay bound `γ^k ≤ exp(-(1 - γ) k)` for the discount factor. -/
 theorem discount_pow_le_exp (k : ℕ) : M.discount ^ k ≤ Real.exp (-(1 - M.discount) * k) := by
   have h1 : M.discount ≤ Real.exp (-(1 - M.discount)) := by
@@ -798,6 +886,7 @@ theorem discount_pow_le_exp (k : ℕ) : M.discount ^ k ≤ Real.exp (-(1 - M.dis
         pow_le_pow_left₀ M.discount_nonneg h1 k
     _ = Real.exp (k * -(1 - M.discount)) := (Real.exp_nat_mul _ k).symm
     _ = Real.exp (-(1 - M.discount) * k) := by ring_nf
+
 /-- Howard's policy iteration theorem: monotone improvement, strict improvement prior to
 optimality, geometric and exponential decay to `optValue`, and exact finite termination within
 `Fintype.card A ^ Fintype.card S` iterations. -/
@@ -838,6 +927,7 @@ theorem howardPolicyIteration_monotone_finiteExact [Nonempty A] (π₀ : S → A
   obtain ⟨k, hkN, hkOpt⟩ := hex
   exact ⟨k, hkN, fun n hn =>
     le_antisymm (policyValue_le_optValue M _) (hkOpt ▸ howardPolicyIter_mono M π₀ hn)⟩
+
 /-- Explicit logarithmic threshold guaranteeing `γ^m < 1 - γ`. -/
 theorem discount_pow_lt_one_sub_of_log_lt {m : ℕ}
     (hm : (1 - M.discount)⁻¹ * Real.log (1 - M.discount)⁻¹ < m) :
@@ -851,10 +941,12 @@ theorem discount_pow_lt_one_sub_of_log_lt {m : ℕ}
   calc M.discount ^ m ≤ Real.exp (-(1 - M.discount) * m) := discount_pow_le_exp M m
     _ < Real.exp (Real.log (1 - M.discount)) := Real.exp_lt_exp.mpr hneg
     _ = 1 - M.discount := Real.exp_log hpos
+
 /-- For every discounted MDP, there exists `m : ℕ` with `γ^m < 1 - γ`. -/
 theorem exists_discount_pow_lt_one_sub : ∃ m : ℕ, M.discount ^ m < 1 - M.discount := by
   obtain ⟨m, hm⟩ := exists_nat_gt ((1 - M.discount)⁻¹ * Real.log (1 - M.discount)⁻¹)
   exact ⟨m, discount_pow_lt_one_sub_of_log_lt M hm⟩
+
 private lemma optValue_sub_policyValue_eq_resolvent_gap [Nonempty A] [DecidableEq S] (π : S → A) :
     optValue M - policyValue M π = (discountResolventMatrix M π).mulVec
       (fun s => optValue M s - bellmanActionValue M (optValue M) s (π s)) := by
@@ -865,6 +957,7 @@ private lemma optValue_sub_policyValue_eq_resolvent_gap [Nonempty A] [DecidableE
     simp only [Pi.sub_apply, bellmanPolicyOp_apply, bellmanActionValue_apply] at hπ ⊢
     rw [Finset.sum_congr rfl fun _ _ => mul_sub _ _ _, Finset.sum_sub_distrib]; linarith
   rw [← hlin, Matrix.mulVec_mulVec, discountResolventMatrix_mul_one_sub_discount, Matrix.one_mulVec]
+
 /-- Ye's strongly polynomial action-elimination theorem: for any `m` satisfying `γ^m < 1 - γ`,
 Howard's policy iteration reaches the exact optimal value function within
 `|S| * (|A| - 1) * m` iterations. -/
@@ -999,31 +1092,38 @@ variable (M : DiscountedMarkovDecisionProcess S A)
 /-- Primal LP feasibility: `V` satisfies all Bellman inequalities
 `r(s, a) + γ ∑_{s'} P(s, a, s') V(s') ≤ V(s)`. -/
 def IsPrimalBellmanFeasible (V : S → ℝ) : Prop := ∀ s a, bellmanActionValue M V s a ≤ V s
+
 /-- Unapplied definitional equation for `IsPrimalBellmanFeasible`. -/
 theorem isPrimalBellmanFeasible_def :
     IsPrimalBellmanFeasible M = fun V => ∀ s a, bellmanActionValue M V s a ≤ V s := by rfl
+
 /-- Primal LP feasibility is equivalent to `T* V ≤ V`. -/
 theorem isPrimalBellmanFeasible_iff [Nonempty A] (V : S → ℝ) :
     IsPrimalBellmanFeasible M V ↔ bellmanOptOp M V ≤ V :=
   ⟨fun h s => by simp only [bellmanOptOp_apply]; exact Finset.sup'_le _ _ fun a _ => h s a,
    fun h s a => (bellmanActionValue_le_bellmanOptOp M V s a).trans (h s)⟩
+
 /-- Dual LP (occupancy measure) feasibility for nonnegative state weights `c`:
 `x ≥ 0` and `∑_a x(s', a) - γ ∑_{s, a} P(s, a, s') x(s, a) = c(s')`. -/
 def IsDualOccupancyFeasible (c : S → ℝ) (x : S × A → ℝ) : Prop :=
   (∀ sa, 0 ≤ x sa) ∧
     ∀ s', ∑ a, x (s', a) - M.discount * ∑ s, ∑ a, M.transition s a s' * x (s, a) = c s'
+
 /-- Unapplied definitional equation for `IsDualOccupancyFeasible`. -/
 theorem isDualOccupancyFeasible_def (c : S → ℝ) :
     IsDualOccupancyFeasible M c = fun x => (∀ sa, 0 ≤ x sa) ∧
       ∀ s', ∑ a, x (s', a) - M.discount * ∑ s, ∑ a, M.transition s a s' * x (s, a) = c s' := by rfl
+
 /-- `optValue M` is primal Bellman feasible. -/
 theorem isPrimalBellmanFeasible_optValue [Nonempty A] :
     IsPrimalBellmanFeasible M (optValue M) :=
   (isPrimalBellmanFeasible_iff M (optValue M)).mpr (bellmanOptOp_optValue M).le
+
 /-- Every primal Bellman-feasible vector dominates `optValue M` pointwise. -/
 theorem optValue_le_of_isPrimalBellmanFeasible [Nonempty A] {V : S → ℝ}
     (hV : IsPrimalBellmanFeasible M V) : optValue M ≤ V :=
   optValue_le_of_bellmanOptOp_le M ((isPrimalBellmanFeasible_iff M V).mp hV)
+
 /-- Primal LP optimality: for any nonnegative weights `c`, `optValue M` minimizes `∑_s c_s V_s`
 over all primal Bellman-feasible `V`. -/
 theorem sum_mul_optValue_le_of_isPrimalBellmanFeasible [Nonempty A] {c V : S → ℝ}
@@ -1031,6 +1131,7 @@ theorem sum_mul_optValue_le_of_isPrimalBellmanFeasible [Nonempty A] {c V : S →
     ∑ s, c s * optValue M s ≤ ∑ s, c s * V s :=
   Finset.sum_le_sum fun s _ =>
     mul_le_mul_of_nonneg_left (optValue_le_of_isPrimalBellmanFeasible M hV s) (hc s)
+
 /-- Strict uniqueness of the primal LP minimizer for strictly positive weights `c > 0`. -/
 theorem sum_mul_optValue_eq_iff_of_isPrimalBellmanFeasible [Nonempty A] {c V : S → ℝ}
     (hc : ∀ s, 0 < c s) (hV : IsPrimalBellmanFeasible M V) :
@@ -1045,6 +1146,7 @@ theorem sum_mul_optValue_eq_iff_of_isPrimalBellmanFeasible [Nonempty A] {c V : S
   rcases mul_eq_zero.mp (hterm s (Finset.mem_univ s)) with hcs | hsub
   · exact absurd hcs (ne_of_gt (hc s))
   · exact sub_eq_zero.mp hsub
+
 /-- Weak LP duality: any dual-feasible occupancy measure `x` yields a lower bound on the primal
 objective of any primal Bellman-feasible value function `V`. -/
 theorem mdp_lp_weakDuality {c V : S → ℝ} {x : S × A → ℝ}
@@ -1076,6 +1178,7 @@ theorem mdp_lp_weakDuality {c V : S → ℝ} {x : S × A → ℝ}
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => (Finset.mul_sum _ _ _).symm
   rw [hsplit, hswap, Finset.mul_sum, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun s' _ => by rw [← hx.2 s']; ring
+
 /-- Exact strong LP duality: for every nonnegative weight vector `c`, there exists a dual-feasible
 occupancy measure `x*` achieving `∑_{s, a} r(s, a) x*(s, a) = ∑_s c(s) V*(s)`. -/
 theorem mdp_lp_strongDuality [Nonempty A] {c : S → ℝ} (hc : ∀ s, 0 ≤ c s) :
@@ -1157,8 +1260,10 @@ noncomputable def twoStateWitnessMDP : DiscountedMarkovDecisionProcess (Fin 2) (
   discount := 1 / 2
   discount_nonneg := by norm_num
   discount_lt_one := by norm_num
+
 /-- Discount factor of `twoStateWitnessMDP`. -/
 @[simp] theorem twoStateWitnessMDP_discount : twoStateWitnessMDP.discount = 1 / 2 := by rfl
+
 private lemma sup'_fin2 (f : Fin 2 → ℝ) :
     Finset.univ.sup' Finset.univ_nonempty f = max (f 0) (f 1) := by
   refine le_antisymm (Finset.sup'_le _ _ fun i _ => ?_)
@@ -1166,35 +1271,44 @@ private lemma sup'_fin2 (f : Fin 2 → ℝ) :
   fin_cases i
   · exact le_max_left _ _
   · exact le_max_right _ _
+
 private lemma twoStateWitnessMDP_q00 (V : Fin 2 → ℝ) :
     bellmanActionValue twoStateWitnessMDP V 0 0 = 1 + (1 / 2) * V 0 := by
   simp [bellmanActionValue_apply, twoStateWitnessMDP, Fin.sum_univ_two]
+
 private lemma twoStateWitnessMDP_q01 (V : Fin 2 → ℝ) :
     bellmanActionValue twoStateWitnessMDP V 0 1 = (1 / 2) * V 1 := by
   simp [bellmanActionValue_apply, twoStateWitnessMDP, Fin.sum_univ_two]
+
 private lemma twoStateWitnessMDP_q10 (V : Fin 2 → ℝ) :
     bellmanActionValue twoStateWitnessMDP V 1 0 = 2 + (1 / 4) * V 0 + (1 / 4) * V 1 := by
   simp [bellmanActionValue_apply, twoStateWitnessMDP, Fin.sum_univ_two]; ring
+
 private lemma twoStateWitnessMDP_q11 (V : Fin 2 → ℝ) :
     bellmanActionValue twoStateWitnessMDP V 1 1 = 3 + (1 / 2) * V 1 := by
   simp [bellmanActionValue_apply, twoStateWitnessMDP, Fin.sum_univ_two]
+
 private lemma twoStateWitnessMDP_opt0 (V : Fin 2 → ℝ) :
     bellmanOptOp twoStateWitnessMDP V 0 = max (1 + (1 / 2) * V 0) ((1 / 2) * V 1) := by
   rw [bellmanOptOp_apply, sup'_fin2, twoStateWitnessMDP_q00, twoStateWitnessMDP_q01]
+
 private lemma twoStateWitnessMDP_opt1 (V : Fin 2 → ℝ) :
     bellmanOptOp twoStateWitnessMDP V 1 =
       max (2 + (1 / 4) * V 0 + (1 / 4) * V 1) (3 + (1 / 2) * V 1) := by
   rw [bellmanOptOp_apply, sup'_fin2, twoStateWitnessMDP_q10, twoStateWitnessMDP_q11]
+
 private lemma greedy_fin2_eq (V : Fin 2 → ℝ) {s a c : Fin 2}
     (hg : bellmanActionValue twoStateWitnessMDP V s a = bellmanOptOp twoStateWitnessMDP V s)
     (hstrict : ∀ b : Fin 2, b ≠ c →
       bellmanActionValue twoStateWitnessMDP V s b < bellmanOptOp twoStateWitnessMDP V s) :
     a = c := by_contra fun hne => ne_of_lt (hstrict a hne) hg
+
 /-- Exact optimal value function of `twoStateWitnessMDP`: `V*(0) = 3`, `V*(1) = 6`. -/
 theorem twoStateWitnessMDP_optValue : optValue twoStateWitnessMDP = ![3, 6] := by
   symm; apply optValue_unique; funext s; fin_cases s
   · change bellmanOptOp twoStateWitnessMDP ![3, 6] 0 = 3; rw [twoStateWitnessMDP_opt0]; norm_num
   · change bellmanOptOp twoStateWitnessMDP ![3, 6] 1 = 6; rw [twoStateWitnessMDP_opt1]; norm_num
+
 /-- Exact value function of the all-`0` policy on `twoStateWitnessMDP`: `V₀ = ![2, 10/3]`. -/
 theorem twoStateWitnessMDP_policyValue_zero :
     policyValue twoStateWitnessMDP (fun _ => 0) = ![2, 10 / 3] := by
@@ -1203,6 +1317,7 @@ theorem twoStateWitnessMDP_policyValue_zero :
     rw [twoStateWitnessMDP_q00]; norm_num
   · change bellmanActionValue twoStateWitnessMDP ![2, 10 / 3] 1 0 = 10 / 3
     rw [twoStateWitnessMDP_q10]; norm_num
+
 /-- Exact value function of the intermediate policy `![0, 1]` on `twoStateWitnessMDP`. -/
 theorem twoStateWitnessMDP_policyValue_mid : policyValue twoStateWitnessMDP ![0, 1] = ![2, 6] := by
   symm; apply policyValue_unique; funext s; fin_cases s
@@ -1210,6 +1325,7 @@ theorem twoStateWitnessMDP_policyValue_mid : policyValue twoStateWitnessMDP ![0,
     rw [twoStateWitnessMDP_q00]; norm_num
   · change bellmanActionValue twoStateWitnessMDP ![2, 6] 1 1 = 6
     rw [twoStateWitnessMDP_q11]; norm_num
+
 /-- Exact value function of the all-`1` policy on `twoStateWitnessMDP`: `V* = ![3, 6]`. -/
 theorem twoStateWitnessMDP_policyValue_one :
     policyValue twoStateWitnessMDP (fun _ => 1) = ![3, 6] := by
@@ -1218,6 +1334,7 @@ theorem twoStateWitnessMDP_policyValue_one :
     rw [twoStateWitnessMDP_q01]; norm_num
   · change bellmanActionValue twoStateWitnessMDP ![3, 6] 1 1 = 6
     rw [twoStateWitnessMDP_q11]; norm_num
+
 /-- The constant all-`1` policy is greedy for `optValue twoStateWitnessMDP`. -/
 theorem twoStateWitnessMDP_isGreedyPolicy_one :
     IsGreedyPolicy twoStateWitnessMDP (optValue twoStateWitnessMDP) (fun _ => 1) := by
@@ -1228,6 +1345,7 @@ theorem twoStateWitnessMDP_isGreedyPolicy_one :
   · change bellmanActionValue twoStateWitnessMDP ![3, 6] 1 1 =
       bellmanOptOp twoStateWitnessMDP ![3, 6] 1
     rw [twoStateWitnessMDP_q11, twoStateWitnessMDP_opt1]; norm_num
+
 private lemma twoStateWitnessMDP_step (k : ℕ) (π : Fin 2 → Fin 2) (V : Fin 2 → ℝ)
     (hk : howardPolicyIter twoStateWitnessMDP (fun _ => 0) k = π)
     (hV : policyValue twoStateWitnessMDP π = V) (c0 c1 : Fin 2)
@@ -1244,6 +1362,7 @@ private lemma twoStateWitnessMDP_step (k : ℕ) (π : Fin 2 → Fin 2) (V : Fin 
   · exact greedy_fin2_eq V
       (by have hg := isGreedyPolicy_howardImprovePolicy twoStateWitnessMDP π 1; rwa [hV] at hg)
       (fun b hb => by rwa [hne b c1 hb])
+
 /-- Howard policy iteration from `π₀ ≡ 0` takes step 1 to `![0, 1]`, step 2 to `fun _ => 1`,
 and attains exact optimality in 2 steps while still suboptimal at step 1. -/
 theorem twoStateWitnessMDP_howard_twoSteps :
@@ -1273,6 +1392,7 @@ theorem twoStateWitnessMDP_howard_twoSteps :
     refine lt_of_le_of_ne (fun s => by fin_cases s <;> norm_num) fun heq => ?_
     have h0 := congr_fun heq 0; norm_num at h0
   · rw [hstep2, twoStateWitnessMDP_policyValue_one, twoStateWitnessMDP_optValue]
+
 /-- Joint non-vacuity witness for primal and dual LP feasibility and strong duality on
 `twoStateWitnessMDP` with uniform state weights `c ≡ 1`. -/
 theorem twoStateWitnessMDP_lp_witness :

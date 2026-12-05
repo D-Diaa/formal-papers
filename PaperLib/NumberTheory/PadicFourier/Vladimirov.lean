@@ -24,11 +24,6 @@ over `PaperLib.NumberTheory.PadicFourier.Distribution`:
 3. **Lizorkin invariance and topological automorphism**: invariance of $\Phi(\mathbb{Q}_p^n)$
    under $D^{\alpha, n}$, two-sided inverse `vladimirovInvTestFun`, and topological linear
    automorphism `vladimirovLizorkinCLE : LizorkinTestFunction p n ≃L[ℂ] LizorkinTestFunction p n`.
-4. **$L^2$-symmetry, distributional operator, and Kochubei's coincidence lemma**: symmetry
-   `integral_vladimirovTestFun_mul`, continuous linear operator
-   `vladimirovDistrib : LizorkinDistribution p n →L[ℂ] LizorkinDistribution p n`, Fourier
-   intertwining with `lizorkinToPuncturedDistribInvFourier`, and Kochubei's coincidence lemma
-   `vladimirovDistrib_regularLizorkinDistrib` for bounded locally constant functions.
 
 ## Main declarations
 
@@ -44,13 +39,6 @@ over `PaperLib.NumberTheory.PadicFourier.Distribution`:
 * `PadicAnalysis.vladimirovTestFun_mem_lizorkinSubmodule`, `PadicAnalysis.vladimirovInvTestFun`,
   `PadicAnalysis.vladimirovLizorkinCLE`: invariance of $\Phi(\mathbb{Q}_p^n)$ and topological
   automorphism.
-* `PadicAnalysis.integral_vladimirovTestFun_mul`, `PadicAnalysis.vladimirovDistrib`,
-  `PadicAnalysis.lizorkinToPuncturedDistribInvFourier_vladimirovDistrib`,
-  `PadicAnalysis.locallyIntegrable_vladimirovPointwise`,
-  `PadicAnalysis.vladimirovDistrib_regularLizorkinDistrib`: symmetry, distributional operator on
-  $\Phi'(\mathbb{Q}_p^n)$, Fourier intertwining, and Kochubei's coincidence lemma.
-* `PadicAnalysis.vladimirovPointwise_const_zero_witness`,
-  `PadicAnalysis.vladimirovTestFun_unitBall_two_witness`: concrete $2$-adic witnesses.
 -/
 
 @[expose] public section

@@ -90,8 +90,10 @@ lemma wordPow_def (u : List α) (k : ℕ) :
   cases k <;> rfl
 
 @[simp, grind =] lemma wordPow_zero (u : List α) : u.wordPow 0 = [] := rfl
+
 @[simp, grind =] lemma wordPow_succ (u : List α) (k : ℕ) :
     u.wordPow (k + 1) = u ++ u.wordPow k := rfl
+
 @[grind =] lemma wordPow_one (u : List α) : u.wordPow 1 = u := append_nil u
 
 /-- Right-associative recursion for `wordPow`: `u^(k + 1) = u^k ++ u`. -/

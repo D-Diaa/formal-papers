@@ -54,6 +54,7 @@ private lemma re_lf_ray_sq {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X
     simp only [map_zero, zero_add, ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul] at h2
     linarith [h1.symm.trans (congrArg (fun k ↦ iteratedDeriv 2 k 0) hcomp |>.trans h2)]
   rw [TauCeti.re_leviForm_apply, hdir U, hdir (I • U)]; ring
+
 private lemma ray_quotient_props (a b c e : ℝ) (z₀ z₁ : ℂ) :
     let p : ℝ → ℝ := fun s ↦ 1 - s * a + s ^ 2 * b; let q : ℝ → ℂ := fun s ↦ z₀ - (s : ℂ) * z₁
     let Φ : ℝ → ℝ := fun s ↦ (p s)⁻¹ * (c - s * e) + s * (((p s) ^ 2)⁻¹ * ‖q s‖ ^ 2)
@@ -76,6 +77,7 @@ private lemma ray_quotient_props (a b c e : ℝ) (z₀ z₁ : ℂ) :
     ℂ).differentiableAt (by norm_num)).hasDerivAt)) using 1
   · ext s; simp only [Φ, Pi.add_apply, Pi.mul_apply, Pi.inv_apply, Pi.pow_apply, id_eq]
   · simp [p, q]; ring
+
 private lemma ext_fd_nsq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (z w : E) :
     StrongDual.extendRCLike (𝕜 := ℂ) (fderiv ℝ (fun y : E ↦ ‖y‖ ^ 2) z) w = 2 * inner ℂ z w := by
   let _ : InnerProductSpace ℝ E := InnerProductSpace.complexToReal
@@ -103,13 +105,17 @@ noncomputable def toMatrixTwo : Mat2 ≃ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ wher
   map_smul' _ _ := by ext i j; simp
   left_inv _ := by ext ⟨i, j⟩; simp
   right_inv _ := by ext i j; simp
+
 @[simp] theorem toMatrixTwo_apply (Z : Mat2) (i j : Fin 2) :
     toMatrixTwo Z i j = Z.ofLp (i, j) := by rfl
+
 @[simp] theorem ofLp_toMatrixTwo_symm (M : SqMat2) (p : Fin 2 × Fin 2) :
     (toMatrixTwo.symm M).ofLp p = M p.1 p.2 := by rfl
+
 /-- Left-inverse identity `toMatrixTwo.symm (toMatrixTwo Z) = Z`. -/
 theorem toMatrixTwo_symm_toMatrixTwo (Z : Mat2) : toMatrixTwo.symm (toMatrixTwo Z) = Z :=
   toMatrixTwo.symm_apply_apply Z
+
 /-- Right-inverse identity `toMatrixTwo (toMatrixTwo.symm M) = M`. -/
 theorem toMatrixTwo_toMatrixTwo_symm (M : SqMat2) : toMatrixTwo (toMatrixTwo.symm M) = M :=
   toMatrixTwo.apply_symm_apply M
@@ -125,11 +131,14 @@ theorem inner_eq_trace_conjTranspose_mul_toMatrixTwo (A B : Mat2) : inner ℂ A 
 local notation "tr_m2" => inner_eq_trace_conjTranspose_mul_toMatrixTwo
 private lemma tr_conj_mul_self (Z : Mat2) : ((m2 Z)ᴴ * m2 Z).trace = ((‖Z‖ ^ 2 : ℝ) : ℂ) := by
   rw [← tr_m2, inner_self_eq_norm_sq_to_K]; push_cast; rfl
+
 private lemma tr_mul_conj_self (Z : Mat2) : (m2 Z * (m2 Z)ᴴ).trace = ((‖Z‖ ^ 2 : ℝ) : ℂ) := by
   rw [trace_mul_comm, tr_conj_mul_self]
+
 /-- Generic norm polynomial `N(Z, W) = det(1 - Z Wᴴ)` on `EuclideanSpace ℂ (Fin 2 × Fin 2)`. -/
 noncomputable def matrixTwoGenericNorm (Z W : Mat2) : ℂ := (1 - toMatrixTwo Z * (toMatrixTwo
     W)ᴴ).det
+
 /-- Unfolding equation for `matrixTwoGenericNorm`. -/
 theorem matrixTwoGenericNorm_def (Z W : Mat2) :
     matrixTwoGenericNorm Z W = (1 - toMatrixTwo Z * (toMatrixTwo W)ᴴ).det := by rfl
@@ -139,23 +148,29 @@ theorem matrixTwoGenericNorm_eq (Z W : Mat2) : matrixTwoGenericNorm Z W = 1 - in
     (toMatrixTwo Z).det * star ((toMatrixTwo W).det) := by
   rw [matrixTwoGenericNorm_def, det_one_sub_fin_two, trace_mul_comm, ← tr_m2, det_mul,
     det_conjTranspose]
+
 /-- Diagonal generic norm identity `matrixTwoGenericNorm Z Z = 1 - ‖Z‖ ^ 2 + ‖det Z‖ ^ 2`. -/
 theorem matrixTwoGenericNorm_self (Z : Mat2) : matrixTwoGenericNorm Z Z = ((1 - ‖Z‖ ^ 2 +
     ‖(toMatrixTwo Z).det‖ ^ 2 : ℝ) : ℂ) := by
   rw [matrixTwoGenericNorm_eq, inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal,
     Complex.star_def, mul_conj, normSq_eq_norm_sq]; push_cast; ring
+
 @[simp] theorem re_matrixTwoGenericNorm_self (Z : Mat2) : (matrixTwoGenericNorm Z Z).re = 1 - ‖Z‖ ^
     2 + ‖(toMatrixTwo Z).det‖ ^ 2 := by rw [matrixTwoGenericNorm_self, ofReal_re]
+
 /-- Rank-`2` classical matrix domain $I_{2,2}$ on `EuclideanSpace ℂ (Fin 2 × Fin 2)`. -/
 def matrixTwoBall : Set Mat2 := {Z | ‖Z‖ ^ 2 < 2 ∧ 0 < 1 - ‖Z‖ ^ 2 + ‖(toMatrixTwo Z).det‖ ^ 2}
+
 /-- Unfolding equation for `matrixTwoBall`. -/
 theorem matrixTwoBall_def :
     matrixTwoBall = {Z : Mat2 | ‖Z‖ ^ 2 < 2 ∧ 0 < 1 - ‖Z‖ ^ 2 + ‖(toMatrixTwo Z).det‖ ^ 2} := by rfl
 local notation "B2" => matrixTwoBall
 @[simp] theorem mem_matrixTwoBall_iff {Z : Mat2} :
     Z ∈ matrixTwoBall ↔ ‖Z‖ ^ 2 < 2 ∧ 0 < 1 - ‖Z‖ ^ 2 + ‖(toMatrixTwo Z).det‖ ^ 2 := by rfl
+
 /-- The origin `0` belongs to `matrixTwoBall`. -/
 theorem zero_mem_matrixTwoBall : (0 : Mat2) ∈ matrixTwoBall := by simp
+
 private lemma herm2_parts {P : SqMat2} (hP : P.IsHermitian) : (P 0 0).im = 0 ∧ (P 1 1).im = 0 ∧ P 1
     0 = conj (P 0 1) ∧ (P.trace.re : ℂ) = P.trace ∧ (P.det.re : ℂ) = P.det := by
   have hd (i : Fin 2) : (P i i).im = 0 := by
@@ -163,6 +178,7 @@ private lemma herm2_parts {P : SqMat2} (hP : P.IsHermitian) : (P 0 0).im = 0 ∧
   have h10 : P 1 0 = conj (P 0 1) := by simpa [Complex.star_def] using (hP.apply 1 0).symm
   refine ⟨hd 0, hd 1, h10, by apply Complex.ext <;> simp [trace_fin_two, hd], ?_⟩
   apply Complex.ext <;> simp [det_fin_two, h10, mul_conj, hd]
+
 private lemma herm2_qform {P : SqMat2} (hP : P.IsHermitian) (x : Vec2) : (star x.ofLp ⬝ᵥ (P *ᵥ
     x.ofLp)).re = (P 0 0).re * ‖x.ofLp 0‖ ^ 2 + 2 * (star (x.ofLp 0) * P 0 1 * x.ofLp 1).re + (P 1
     1).re * ‖x.ofLp 1‖ ^ 2 := by
@@ -170,6 +186,7 @@ private lemma herm2_qform {P : SqMat2} (hP : P.IsHermitian) (x : Vec2) : (star x
   simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, Pi.star_apply, Complex.star_def, h10, ←
     normSq_eq_norm_sq, normSq_apply, add_re, mul_re, conj_re, conj_im, add_im, mul_im, h00, h11,
     zero_mul, sub_zero, add_zero]; ring
+
 private lemma norm_sub_lin_sq (M : SqMat2) (x : Vec2) : ‖x‖ ^ 2 - ‖M.toEuclideanLin x‖ ^ 2 = (star
     x.ofLp ⬝ᵥ ((1 - Mᴴ * M) *ᵥ x.ofLp)).re := by
   have hid : ‖x‖ ^ 2 = (star x.ofLp ⬝ᵥ x.ofLp).re := by
@@ -180,6 +197,7 @@ private lemma norm_sub_lin_sq (M : SqMat2) (x : Vec2) : ‖x‖ ^ 2 - ‖M.toEuc
       EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
     simp [toLpLin_apply, star_mulVec, dotProduct_mulVec]
   rw [hid, hMx, sub_mulVec, one_mulVec, dotProduct_sub, sub_re]
+
 private lemma defect_tr_det (Z : Mat2) : ((1 : SqMat2) - (m2 Z)ᴴ * m2 Z).IsHermitian ∧ ((1 : SqMat2)
     - (m2 Z)ᴴ * m2 Z).trace = ((2 - ‖Z‖ ^ 2 : ℝ) : ℂ) ∧ ((1 : SqMat2) - (m2 Z)ᴴ * m2 Z).det = ((1 -
     ‖Z‖ ^ 2 + ‖(m2 Z).det‖ ^ 2 : ℝ) : ℂ) := by
@@ -187,6 +205,7 @@ private lemma defect_tr_det (Z : Mat2) : ((1 : SqMat2) - (m2 Z)ᴴ * m2 Z).IsHer
   · rw [trace_sub, trace_one, Fintype.card_fin, tr_conj_mul_self]; push_cast; ring
   · rw [det_one_sub_fin_two, tr_conj_mul_self, det_mul, det_conjTranspose, Complex.star_def,
       mul_comm, mul_conj, normSq_eq_norm_sq]; push_cast; ring
+
 /-- Contractive operator-norm characterization of `matrixTwoBall`. -/
 theorem mem_matrixTwoBall_iff_norm_toEuclideanLin_lt_one {Z : Mat2} : Z ∈ matrixTwoBall ↔ ∀ x :
     EuclideanSpace ℂ (Fin 2), ‖x‖ = 1 → ‖(toMatrixTwo Z).toEuclideanLin x‖ < 1 := by
@@ -239,6 +258,7 @@ theorem mem_matrixTwoBall_iff_norm_toEuclideanLin_lt_one {Z : Mat2} : Z ∈ matr
       norm_zero, zero_pow two_ne_zero, zero_add] at hv_pos
     have : 0 < a * d - ‖b‖ ^ 2 := by nlinarith [sq_pos_of_pos ha_pos]
     exact ⟨by linarith, by linarith⟩
+
 private lemma norm_lin_lt {Z : Mat2} (hZ : Z ∈ B2) {x : Vec2} (hx : x ≠ 0) : ‖(m2 Z).toEuclideanLin
     x‖ < ‖x‖ := by
   have hx_pos : 0 < ‖x‖ := norm_pos_iff.mpr hx
@@ -247,35 +267,45 @@ private lemma norm_lin_lt {Z : Mat2} (hZ : Z ∈ B2) {x : Vec2} (hx : x ≠ 0) :
   have h1 := mem_matrixTwoBall_iff_norm_toEuclideanLin_lt_one.mp hZ _ hu
   rwa [← coe_smul, map_smul, norm_smul, norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hx_pos.le),
     inv_mul_lt_iff₀ hx_pos, mul_one] at h1
+
 /-- Contractive `mulVec` characterization of `matrixTwoBall`. -/
 theorem mem_matrixTwoBall_iff_norm_mulVec_lt_one {Z : Mat2} : Z ∈ matrixTwoBall ↔ ∀ x :
     EuclideanSpace ℂ (Fin 2), ‖x‖ = 1 → ‖WithLp.toLp 2 ((toMatrixTwo Z).mulVec x.ofLp)‖ < 1 :=
     mem_matrixTwoBall_iff_norm_toEuclideanLin_lt_one
+
 private noncomputable def mat2Proj (p : Fin 2 × Fin 2) : Mat2 →L[ℂ] ℂ := PiLp.proj 2 (fun _ ↦ ℂ) p
+
 private noncomputable def detBilin : Mat2 →L[ℂ] Mat2 →L[ℂ] ℂ := (ContinuousLinearMap.mul ℂ
     ℂ).bilinearComp (mat2Proj (0, 0)) (mat2Proj (1, 1)) - (ContinuousLinearMap.mul ℂ ℂ).bilinearComp
     (mat2Proj (0, 1)) (mat2Proj (1, 0))
+
 private lemma detBilin_apply (Z W : Mat2) : detBilin Z W = Z.ofLp (0, 0) * W.ofLp (1, 1) - Z.ofLp
     (0, 1) * W.ofLp (1, 0) := by simp [detBilin, mat2Proj]
+
 private lemma detBilin_self (Z : Mat2) : detBilin Z Z = (m2 Z).det := by
   simp [detBilin_apply, det_fin_two]
+
 private lemma cd_det {n : WithTop ℕ∞} : ContDiff ℂ n (fun Z : Mat2 ↦ (m2 Z).det) := by
   simpa only [detBilin_self] using detBilin.contDiff_apply_self
+
 /-- `matrixTwoBall` is open in `EuclideanSpace ℂ (Fin 2 × Fin 2)`. -/
 theorem isOpen_matrixTwoBall : IsOpen matrixTwoBall := by
   have hd := (cd_det (n := ⊤)).continuous
   exact (isOpen_lt (continuous_norm.pow 2) continuous_const).inter (isOpen_lt continuous_const
     ((continuous_const.sub (continuous_norm.pow 2)).add (hd.norm.pow 2)))
+
 /-- `matrixTwoBall` is bounded. -/
 theorem isBounded_matrixTwoBall : Bornology.IsBounded matrixTwoBall := by
   refine (isBounded_ball (x := (0 : Mat2)) (r := 2)).subset fun Z hZ ↦ ?_
   rw [mem_ball_zero_iff]; have hsq : ‖Z‖ ^ 2 < 2 := hZ.1; by_contra hge; push Not at hge; nlinarith
+
 /-- `matrixTwoBall` is balanced over `ℂ`. -/
 theorem balanced_matrixTwoBall : Balanced ℂ matrixTwoBall := by
   rintro c hc _ ⟨Z, hZ, rfl⟩
   rw [mem_matrixTwoBall_iff_norm_toEuclideanLin_lt_one] at hZ ⊢; intro x hx
   rw [show (m2 (c • Z)).toEuclideanLin x = c • (m2 Z).toEuclideanLin x by simp, norm_smul]
   exact (mul_le_mul_of_nonneg_right hc (norm_nonneg _)).trans_lt (by linarith [hZ x hx])
+
 /-- `matrixTwoBall` is convex over `ℝ`. -/
 theorem convex_matrixTwoBall : Convex ℝ matrixTwoBall := by
   intro Z₁ hZ₁ Z₂ hZ₂ s t hs ht hst
@@ -289,6 +319,7 @@ theorem convex_matrixTwoBall : Convex ℝ matrixTwoBall := by
   have h1 := hZ₁ x hx; have h2 := hZ₂ x hx
   rcases hs.eq_or_lt with rfl | hs_pos; · rw [zero_add] at hst; subst hst; linarith
   · nlinarith
+
 /-- Compactness of `{Z ∈ matrixTwoBall | ε ≤ (matrixTwoGenericNorm Z Z).re}` for `0 < ε`. -/
 theorem isCompact_matrixTwoBall_sublevel {ε : ℝ} (hε : 0 < ε) : IsCompact {Z ∈ matrixTwoBall | ε ≤
     (matrixTwoGenericNorm Z Z).re} := by
@@ -314,9 +345,12 @@ theorem isCompact_matrixTwoBall_sublevel {ε : ℝ} (hε : 0 < ε) : IsCompact {
       ((continuous_const.sub (continuous_norm.pow 2)).add (hd.norm.pow 2)))
   · rw [mem_closedBall_zero_iff]; have : ‖Z‖ ^ 2 ≤ 2 := hZ.1
     by_contra hgt; push Not at hgt; nlinarith
+
 /-! ### Part B.3: Bergman–Kähler Potential and Origin Curvature on $I_{2,2}$ -/
+
 /-- Kähler potential `-log Re N(Z, Z)` of `matrixTwoBall`. -/
 noncomputable def matrixTwoPotential (Z : Mat2) : ℝ := -Real.log (matrixTwoGenericNorm Z Z).re
+
 /-- Unfolding equation for `matrixTwoPotential`. -/
 theorem matrixTwoPotential_def (Z : Mat2) :
     matrixTwoPotential Z = -Real.log (matrixTwoGenericNorm Z Z).re := by rfl
@@ -325,12 +359,15 @@ private lemma contDiff_re_genNorm {n : WithTop ℕ∞} : ContDiff ℝ n (fun Z :
   simp only [re_matrixTwoGenericNorm_self]
   exact (contDiff_const.sub (contDiff_norm_sq ℂ)).add (((cd_det (n := n)).restrict_scalars
     ℝ).norm_sq ℂ)
+
 /-- `matrixTwoPotential` is `C^∞` on `matrixTwoBall`. -/
 theorem contDiffOn_matrixTwoPotential : ContDiffOn ℝ ⊤ matrixTwoPotential matrixTwoBall := by
   intro Z hZ; have hpos : 0 < (N2 Z Z).re := by rw [re_matrixTwoGenericNorm_self]; exact hZ.2
   exact ((contDiff_re_genNorm.contDiffAt.log hpos.ne').neg).contDiffWithinAt
+
 private lemma fd_det (Z : Mat2) : fderiv ℂ (fun W : Mat2 ↦ (m2 W).det) Z = detBilin.flip Z +
     detBilin Z := by simpa only [detBilin_self] using detBilin.fderiv_apply_self Z
+
 private lemma lf_one_sub_nsq (Z : Mat2) : LF (fun W : Mat2 ↦ 1 - ‖W‖ ^ 2) Z = -innerₛₗ ℂ := by
   have hconst : LF (fun _ : Mat2 ↦ (1 : ℝ)) Z = 0 := TauCeti.leviForm_re_eq_zero (g := fun _ : Mat2
     ↦ (1 : ℂ)) contDiffAt_const
@@ -339,6 +376,7 @@ private lemma lf_one_sub_nsq (Z : Mat2) : LF (fun W : Mat2 ↦ 1 - ‖W‖ ^ 2) 
     TauCeti.leviForm_add contDiffAt_const (contDiff_norm_sq ℂ).contDiffAt.neg, hconst, zero_add]
   exact (TauCeti.leviForm_neg (f := fun W : Mat2 ↦ ‖W‖ ^ 2) (x := Z)).trans (congrArg Neg.neg
     (TauCeti.leviForm_norm_sq Z))
+
 private lemma ext_fderiv_re (Z V : Mat2) : StrongDual.extendRCLike (𝕜 := ℂ) (fderiv ℝ (fun W : Mat2
     ↦ (N2 W W).re) Z) V = -2 * conj (inner ℂ V Z - (m2 Z).det * conj ((detBilin.flip + detBilin) Z
     V)) := by
@@ -374,6 +412,7 @@ private lemma ext_fderiv_re (Z V : Mat2) : StrongDual.extendRCLike (𝕜 := ℂ)
       (fun W : Mat2 ↦ 1 - ‖W‖ ^ 2) + fun W ↦ ‖(m2 W).det‖ ^ 2 by ext W; simp,
     fderiv_add hd1 hd2, fderiv_const_sub, hext_lin, ext_fd_nsq, hdet_ext]
   simp only [map_sub, map_mul, conj_conj, inner_conj_symm]; ring
+
 /-- At `0`, the Levi form of `matrixTwoPotential` is `⟪U, V⟫_ℂ`. -/
 @[simp] theorem leviForm_matrixTwoPotential_zero (U V : Mat2) : TauCeti.leviForm matrixTwoPotential
     0 U V = inner ℂ U V := by
@@ -399,6 +438,7 @@ private lemma ext_fderiv_re (Z V : Mat2) : StrongDual.extendRCLike (𝕜 := ℂ)
   rw [hcomp, TauCeti.leviForm_scalar_comp_apply (f := f) (hf0 ▸ hψ_cd)
     contDiff_re_genNorm.contDiffAt U V, hf0,
     hψ_d.deriv, hLf0, ext_fderiv_re 0 U, ext_fderiv_re 0 V]; simp
+
 /-- Fourth-order origin Levi curvature of `matrixTwoPotential`. -/
 theorem re_leviForm_leviForm_matrixTwoPotential_zero (U V : Mat2) : (TauCeti.leviForm (fun Z ↦
     (TauCeti.leviForm matrixTwoPotential Z V V).re) 0 U U).re = (inner ℂ V (toMatrixTwo.symm
@@ -489,10 +529,13 @@ theorem re_leviForm_leviForm_matrixTwoPotential_zero (U V : Mat2) : (TauCeti.lev
   have hδIU : ‖δV (I • U)‖ = ‖(detBilin.flip + detBilin) U V‖ := by simp [δV]
   simp only [norm_smul, norm_I, one_mul, inner_smul_right, norm_mul, norm_inner_symm, hδU, hδIU, ←
     hjordan]; ring
+
 /-! ### Part B.4: Potapov–Hua Involutive Möbius Automorphisms on $I_{2,2}$ -/
+
 /-- Explicit Cayley–Hamilton positive Hermitian square root of a `2 × 2` matrix. -/
 noncomputable def posHermSqrt2 (P : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
     (Real.sqrt (P.trace.re + 2 * Real.sqrt P.det.re))⁻¹ • (P + (Real.sqrt P.det.re : ℂ) • 1)
+
 /-- Unfolding equation for `posHermSqrt2`. -/
 theorem posHermSqrt2_def (P : SqMat2) : posHermSqrt2 P = (Real.sqrt (P.trace.re + 2 * Real.sqrt
     P.det.re))⁻¹ • (P + (Real.sqrt P.det.re : ℂ) • 1) := by rfl
@@ -524,10 +567,12 @@ private lemma posHermSqrt2_props {P : SqMat2} (hP : P.IsHermitian) (htr : 0 < P.
   refine ⟨hHerm, hsq, Ne.isUnit fun h0 ↦ ?_⟩
   have hd : P.det = 0 := by rw [← hsq, det_mul, h0, zero_mul]
   rw [hd, zero_re] at hdet; exact lt_irrefl 0 hdet
+
 /-- Potapov–Hua involutive Möbius transformation on `matrixTwoBall`. -/
 noncomputable def matrixTwoMobius (A Z : Mat2) : Mat2 := toMatrixTwo.symm ((posHermSqrt2 (1 -
     toMatrixTwo A * (toMatrixTwo A)ᴴ))⁻¹ * (toMatrixTwo A - toMatrixTwo Z) * (1 - (toMatrixTwo A)ᴴ *
     toMatrixTwo Z)⁻¹ * posHermSqrt2 (1 - (toMatrixTwo A)ᴴ * toMatrixTwo A))
+
 /-- Unfolding equation for `matrixTwoMobius`. -/
 theorem matrixTwoMobius_def (A Z : Mat2) : matrixTwoMobius A Z = toMatrixTwo.symm ((posHermSqrt2 (1
     - toMatrixTwo A * (toMatrixTwo A)ᴴ))⁻¹ * (toMatrixTwo A - toMatrixTwo Z) * (1 - (toMatrixTwo A)ᴴ
@@ -535,6 +580,7 @@ theorem matrixTwoMobius_def (A Z : Mat2) : matrixTwoMobius A Z = toMatrixTwo.sym
 local notation "μ2" => matrixTwoMobius
 @[simp] theorem matrixTwoMobius_self (A : Mat2) : matrixTwoMobius A A = 0 := by
   simp [matrixTwoMobius_def]
+
 private lemma defect_props {A : Mat2} (hA : A ∈ B2) :
     let a := m2 A; let PL : SqMat2 := 1 - a * aᴴ; let PR : SqMat2 := 1 - aᴴ * a
     let DL := psqrt PL; let DR := psqrt PR
@@ -564,6 +610,7 @@ private lemma defect_props {A : Mat2} (hA : A ∈ B2) :
   exact ⟨hDL_H, hDR_H, hDL_sq, hDR_sq, hDL_u, hDR_u,
     by rw [← hDL_sq, det_mul]; exact hDL_u.mul hDL_u,
     by rw [← hDR_sq, det_mul]; exact hDR_u.mul hDR_u, hinter⟩
+
 /-- For `A ∈ matrixTwoBall`, `matrixTwoMobius A 0 = A`. -/
 @[simp] theorem matrixTwoMobius_zero_right {A : Mat2} (hA : A ∈ matrixTwoBall) : matrixTwoMobius A 0
     = A := by
@@ -571,6 +618,7 @@ private lemma defect_props {A : Mat2} (hA : A ∈ B2) :
   rw [matrixTwoMobius_def]; simp only [map_zero, sub_zero, mul_zero, inv_one, mul_one]
   rw [Matrix.mul_assoc, ← hinter, ← Matrix.mul_assoc, nonsing_inv_mul _ hDL_u, one_mul,
     toMatrixTwo_symm_toMatrixTwo]
+
 private lemma exists_ker_fin2 {M : SqMat2} (hdet : M.det = 0) : ∃ v : Fin 2 → ℂ, v ≠ 0 ∧ M *ᵥ v = 0
     := by
   by_cases hM : M = 0
@@ -592,6 +640,7 @@ private lemma exists_ker_fin2 {M : SqMat2} (hdet : M.det = 0) : ∃ v : Fin 2 �
       · simpa [Matrix.mulVec, dotProduct, Matrix.mul_apply] using congrFun (congrFun hmul i) 1
     · refine ⟨fun i ↦ M.adjugate i 0, hc0, funext fun i ↦ ?_⟩
       simpa [Matrix.mulVec, dotProduct, Matrix.mul_apply] using congrFun (congrFun hmul i) 0
+
 /-- For `A, Z ∈ matrixTwoBall`, `det(1 - Aᴴ Z)` lies in `Complex.slitPlane`. -/
 theorem det_one_sub_conjTranspose_mul_mem_slitPlane {A Z : Mat2} (hA : A ∈ matrixTwoBall) (hZ : Z ∈
     matrixTwoBall) : (1 - (toMatrixTwo A)ᴴ * toMatrixTwo Z).det ∈ slitPlane := by
@@ -636,8 +685,10 @@ theorem det_one_sub_conjTranspose_mul_mem_slitPlane {A Z : Mat2} (hA : A ∈ mat
     have hpos : 0 < ((1 - r₁).re ^ 2 + (1 - r₁).im ^ 2) * (1 - r₂).re := by positivity
     rw [him, mul_zero, sub_zero] at hid; nlinarith
   · exact Or.inr him
+
 private lemma isUnit_det_one_sub {A Z : Mat2} (hA : A ∈ B2) (hZ : Z ∈ B2) : IsUnit (1 - (m2 A)ᴴ * m2
     Z).det := (slitPlane_ne_zero (det_one_sub_conjTranspose_mul_mem_slitPlane hA hZ)).isUnit
+
 private lemma mobius_gram_identity {A Z : Mat2} (hA : A ∈ B2) (hZ : Z ∈ B2) :
     let a := m2 A; let z := m2 Z; let w := m2 (μ2 A Z); let Q := (1 - aᴴ * z)⁻¹ * psqrt (1 - aᴴ * a)
     IsUnit Q.det ∧ 1 - wᴴ * w = Qᴴ * (1 - zᴴ * z) * Q := by
@@ -700,6 +751,7 @@ private lemma mobius_gram_identity {A Z : Mat2} (hA : A ∈ B2) (hZ : Z ∈ B2) 
   calc 1 - wᴴ * w = Qᴴ * (Mᴴ * PR⁻¹ * M) * Q - (Qᴴ * (aᴴ - zᴴ) * DL⁻¹) * (DL⁻¹ * (a - z) * Q) := by
         rw [← h1_eq, hwH, hw_eq, show Q = M⁻¹ * DR from rfl]; simp only [Matrix.mul_assoc]
     _ = Qᴴ * (1 - zᴴ * z) * Q := by rw [hmul, ← sub_mul, ← mul_sub, hmid]
+
 /-- Fundamental Potapov–Hua determinant generic-norm identity on `matrixTwoBall`. -/
 theorem matrixTwoGenericNorm_matrixTwoMobius {A Z : Mat2} (hA : A ∈ matrixTwoBall) (hZ : Z ∈
     matrixTwoBall) : matrixTwoGenericNorm (matrixTwoMobius A Z) (matrixTwoMobius A Z) =
@@ -723,6 +775,7 @@ theorem matrixTwoGenericNorm_matrixTwoMobius {A Z : Mat2} (hA : A ∈ matrixTwoB
           rw [hDR2, ← mul_inv, mul_conj, normSq_eq_norm_sq, ofReal_pow, div_eq_mul_inv]
   rw [matrixTwoGenericNorm_def, matrixTwoGenericNorm_def, matrixTwoGenericNorm_def, hsym, hgram,
     det_mul, det_mul, mul_right_comm _ _ Q.det, hQdet, hsym z]; ring
+
 /-- For `A ∈ matrixTwoBall`, `matrixTwoMobius A` maps `matrixTwoBall` into itself. -/
 theorem mapsTo_matrixTwoMobius {A : Mat2} (hA : A ∈ matrixTwoBall) : MapsTo (matrixTwoMobius A)
     matrixTwoBall matrixTwoBall := by
@@ -742,6 +795,7 @@ theorem mapsTo_matrixTwoMobius {A : Mat2} (hA : A ∈ matrixTwoBall) : MapsTo (m
     simp [y, toLpLin_apply, star_mulVec, dotProduct_mulVec, Matrix.mul_assoc]
   rw [hx, one_pow] at hquad
   by_contra hge; push Not at hge; nlinarith [norm_nonneg (w.toEuclideanLin x)]
+
 /-- For `A, Z ∈ matrixTwoBall`, `matrixTwoMobius A` is `C^n` over `ℂ` at `Z`. -/
 theorem contDiffAt_matrixTwoMobius {A Z : Mat2} (hA : A ∈ matrixTwoBall) (hZ : Z ∈ matrixTwoBall) {n
     : WithTop ℕ∞} : ContDiffAt ℂ n (matrixTwoMobius A) Z := by
@@ -776,10 +830,12 @@ theorem contDiffAt_matrixTwoMobius {A Z : Mat2} (hA : A ∈ matrixTwoBall) (hZ :
     rw [hsum]; exact ContDiff.sum fun p _ ↦ (hN p.1 p.2).smul contDiff_const
   exact (hdet.contDiffAt.inv (slitPlane_ne_zero (det_one_sub_conjTranspose_mul_mem_slitPlane hA
     hZ))).smul hN_cd.contDiffAt
+
 /-- For `A ∈ matrixTwoBall`, `matrixTwoMobius A` is holomorphic on `matrixTwoBall`. -/
 theorem differentiableOn_matrixTwoMobius {A : Mat2} (hA : A ∈ matrixTwoBall) : DifferentiableOn ℂ
     (matrixTwoMobius A) matrixTwoBall := fun _ hZ ↦ ((contDiffAt_matrixTwoMobius hA hZ (n :=
     1)).differentiableAt one_ne_zero).differentiableWithinAt
+
 /-- Involution law `matrixTwoMobius A (matrixTwoMobius A Z) = Z` on `matrixTwoBall`. -/
 @[simp] theorem matrixTwoMobius_matrixTwoMobius {A Z : Mat2} (hA : A ∈ matrixTwoBall) (hZ : Z ∈
     matrixTwoBall) : matrixTwoMobius A (matrixTwoMobius A Z) = Z := by
@@ -827,12 +883,14 @@ theorem differentiableOn_matrixTwoMobius {A : Mat2} (hA : A ∈ matrixTwoBall) :
     rw [← Matrix.mul_assoc DR DR⁻¹, mul_nonsing_inv _ hDR_u, one_mul, ← Matrix.mul_assoc M⁻¹ M,
       nonsing_inv_mul _ hM_u, one_mul, nonsing_inv_mul _ hDR_u, mul_one, ← Matrix.mul_assoc DL⁻¹,
       nonsing_inv_mul _ hDL_u, one_mul], toMatrixTwo_symm_toMatrixTwo]
+
 /-- For every `A ∈ matrixTwoBall`, `matrixTwoMobius A` is a biholomorphic automorphism. -/
 theorem isBiholomorphicOn_matrixTwoMobius {A : Mat2} (hA : A ∈ matrixTwoBall) : IsBiholomorphicOn
     (matrixTwoMobius A) matrixTwoBall matrixTwoBall := IsBiholomorphicOn.of_inv
     (differentiableOn_matrixTwoMobius hA) (differentiableOn_matrixTwoMobius hA)
     (mapsTo_matrixTwoMobius hA) (mapsTo_matrixTwoMobius hA) (fun _ hZ ↦
     matrixTwoMobius_matrixTwoMobius hA hZ) (fun _ hZ ↦ matrixTwoMobius_matrixTwoMobius hA hZ)
+
 /-- Kähler–Bergman metric invariance under Potapov–Hua Möbius automorphisms on `matrixTwoBall`. -/
 theorem leviForm_matrixTwoPotential_matrixTwoMobius {A Z : Mat2} (hA : A ∈ matrixTwoBall) (hZ : Z ∈
     matrixTwoBall) (U V : Mat2) : TauCeti.leviForm matrixTwoPotential (matrixTwoMobius A Z) (fderiv
@@ -870,6 +928,7 @@ theorem leviForm_matrixTwoPotential_matrixTwoMobius {A Z : Mat2} (hA : A ∈ mat
     ((contDiffOn_matrixTwoPotential.contDiffAt
     (isOpen_matrixTwoBall.mem_nhds hZ)).of_le (by simp)) hgre, TauCeti.leviForm_re_eq_zero hg_cd];
       simp
+
 /-- Strict plurisubharmonicity (Kähler positivity) of `matrixTwoPotential` on `matrixTwoBall`. -/
 theorem re_leviForm_matrixTwoPotential_pos {Z V : Mat2} (hZ : Z ∈ matrixTwoBall) (hV : V ≠ 0) : 0 <
     (TauCeti.leviForm matrixTwoPotential Z V V).re := by

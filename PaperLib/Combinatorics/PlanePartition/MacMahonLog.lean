@@ -762,17 +762,25 @@ private lemma continuous_macPsiD (k : ℕ) : Continuous (macPsiD k) :=
   continuous_iff_continuousAt.mpr fun x ↦ (hasDerivAt_macPsiD k x).continuousAt
 
 private noncomputable def macPhi (x : ℝ) : ℝ := -x * Real.log (macPsiD 0 x)
+
 private noncomputable def macQ (x : ℝ) : ℝ := macPsiD 1 x / macPsiD 0 x
+
 private noncomputable def macPhiNum (x : ℝ) : ℝ :=
   macPsiD 2 x * macPsiD 0 x - (macPsiD 1 x) ^ 2
+
 private noncomputable def macPhiNum1 (x : ℝ) : ℝ :=
   macPsiD 3 x * macPsiD 0 x - macPsiD 1 x * macPsiD 2 x
+
 private noncomputable def macQ1 (x : ℝ) : ℝ := macPhiNum x / (macPsiD 0 x) ^ 2
+
 private noncomputable def macQ2 (x : ℝ) : ℝ :=
   (macPhiNum1 x * (macPsiD 0 x) ^ 2 - macPhiNum x * (2 * macPsiD 0 x * macPsiD 1 x)) /
     ((macPsiD 0 x) ^ 2) ^ 2
+
 private noncomputable def macPhi1 (x : ℝ) : ℝ := -Real.log (macPsiD 0 x) - x * macQ x
+
 private noncomputable def macPhi2 (x : ℝ) : ℝ := -2 * macQ x - x * macQ1 x
+
 private noncomputable def macPhi3 (x : ℝ) : ℝ := -3 * macQ1 x - x * macQ2 x
 
 private lemma hasDerivAt_macQ (x : ℝ) : HasDerivAt macQ (macQ1 x) x := by
@@ -823,11 +831,16 @@ private lemma macPhi_eq_macF_add_mul_log {x : ℝ} (hx : 0 < x) :
   simp only [macF]; ring
 
 private noncomputable def macR (x : ℝ) : ℝ := Real.exp (-x) / (1 - Real.exp (-x))
+
 private noncomputable def macR1 (x : ℝ) : ℝ := -Real.exp (-x) / (1 - Real.exp (-x)) ^ 2
+
 private noncomputable def macR2 (x : ℝ) : ℝ :=
   Real.exp (-x) * (1 + Real.exp (-x)) / (1 - Real.exp (-x)) ^ 3
+
 private noncomputable def macF1 (x : ℝ) : ℝ := -Real.log (1 - Real.exp (-x)) - x * macR x
+
 private noncomputable def macF2 (x : ℝ) : ℝ := -2 * macR x - x * macR1 x
+
 private noncomputable def macF3 (x : ℝ) : ℝ := -3 * macR1 x - x * macR2 x
 
 private lemma hasDerivAt_one_sub_exp_neg (x : ℝ) :

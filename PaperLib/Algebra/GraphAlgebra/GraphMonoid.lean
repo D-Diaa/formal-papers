@@ -53,11 +53,13 @@ private lemma finsupp_add_eq_zero_iff {α : Type*} {x y : α →₀ ℕ} :
   refine ⟨fun h ↦ ⟨?_, ?_⟩, fun ⟨hx, hy⟩ ↦ by rw [hx, hy, add_zero]⟩
   · ext a; exact (Nat.add_eq_zero_iff.mp (DFunLike.congr_fun h a)).1
   · ext a; exact (Nat.add_eq_zero_iff.mp (DFunLike.congr_fun h a)).2
+
 private lemma finsupp_single_nsmul {α : Type*} (a : α) (n : ℕ) :
     Finsupp.single a n = n • Finsupp.single a 1 := by
   induction n with
   | zero => simp
   | succ n ih => rw [succ_nsmul, ← ih, ← Finsupp.single_add]
+
 private lemma finsupp_support_subset_add {α : Type*} {x y : α →₀ ℕ} {S : Set α} :
     (↑(x + y).support : Set α) ⊆ S ↔
       (↑x.support : Set α) ⊆ S ∧ (↑y.support : Set α) ⊆ S := by
@@ -67,6 +69,7 @@ private lemma finsupp_support_subset_add {α : Type*} {x y : α →₀ ℕ} {S :
     simp only [Finset.mem_union, Finsupp.mem_support_iff, Finsupp.add_apply, ne_eq,
       Nat.add_eq_zero_iff, not_and_or]
   rw [hsup, Finset.coe_union, Set.union_subset_iff]
+
 private lemma finsupp_support_finsum_single_subset {α ι : Type*} [Finite ι] (f : ι → α)
     {S : Set α} :
     (↑(∑ᶠ i : ι, Finsupp.single (f i) (1 : ℕ)).support : Set α) ⊆ S ↔ ∀ i : ι, f i ∈ S := by
@@ -83,6 +86,7 @@ private lemma finsupp_support_finsum_single_subset {α ι : Type*} [Finite ι] (
         ∑ j : ι, Finsupp.single (f j) (1 : ℕ) a := map_sum (ev a) _ _
     obtain ⟨i, _, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hev ▸ Finsupp.mem_support_iff.mp ha)
     exact (Classical.byContradiction fun hne ↦ hi (Finsupp.single_eq_of_ne (Ne.symm hne))) ▸ h i
+
 private lemma finsum_single_ne_zero_of_nonempty {α ι : Type*} [Finite ι] [Nonempty ι]
     (f : ι → α) : (∑ᶠ i : ι, Finsupp.single (f i) (1 : ℕ)) ≠ 0 := by
   obtain ⟨i₀⟩ := ‹Nonempty ι›
@@ -104,6 +108,7 @@ variable (V) in
 noncomputable def graphMonoidAddCon : AddCon (V →₀ ℕ) :=
   addConGen fun x y ↦ ∃ u : V, IsRegularVertex u ∧ x = Finsupp.single u 1 ∧
     y = ∑ᶠ s : Star u, Finsupp.single s.1 1
+
 /-- Definitional unfolding of `Quiver.graphMonoidAddCon`. -/
 lemma graphMonoidAddCon_def (V : Type u) [Quiver.{v} V] :
     graphMonoidAddCon V = addConGen fun x y ↦ ∃ u : V, IsRegularVertex u ∧
@@ -210,6 +215,7 @@ noncomputable def homEquiv {N : Type*} [AddCommMonoid N] :
 @[simp, grind =] theorem homEquiv_symm_apply {N : Type*} [AddCommMonoid N]
     (f : {f : V → N // ∀ u : V, IsRegularVertex u → f u = ∑ᶠ s : Star u, f s.1}) :
     homEquiv.symm f = lift f.1 f.2 := (rfl)
+
 private lemma eq_zero_congr {x y : V →₀ ℕ} (hxy : graphMonoidAddCon V x y) :
     x = 0 ↔ y = 0 := by
   induction hxy with
@@ -258,6 +264,7 @@ variable (V) in
 noncomputable def talentedMonoidAddCon : AddCon ((V × ℤ) →₀ ℕ) :=
   addConGen fun x y ↦ ∃ (u : V) (n : ℤ), IsRegularVertex u ∧
     x = Finsupp.single (u, n) 1 ∧ y = ∑ᶠ s : Star u, Finsupp.single (s.1, n + 1) 1
+
 /-- Definitional unfolding of `Quiver.talentedMonoidAddCon`. -/
 lemma talentedMonoidAddCon_def (V : Type u) [Quiver.{v} V] :
     talentedMonoidAddCon V = addConGen fun x y ↦ ∃ (u : V) (n : ℤ), IsRegularVertex u ∧
@@ -321,6 +328,7 @@ theorem of_eq_sum_star_succ {u : V} (hu : IsRegularVertex u) (n : ℤ) :
 @[ext] theorem hom_ext {N : Type*} [AddCommMonoid N] {φ ψ : TalentedMonoid V →+ N}
     (h : ∀ (v : V) (n : ℤ), φ (of v n) = ψ (of v n)) : φ = ψ :=
   AddCon.hom_ext <| Finsupp.addHom_ext' fun ⟨v, n⟩ ↦ AddMonoidHom.ext_nat <| h v n
+
 private noncomputable def shiftHom (m : ℤ) : TalentedMonoid V →+ TalentedMonoid V :=
   (talentedMonoidAddCon V).lift
     (Finsupp.liftAddHom fun p ↦ multiplesHom (TalentedMonoid V) (of p.1 (p.2 + m))) <|
@@ -334,6 +342,7 @@ private noncomputable def shiftHom (m : ℤ) : TalentedMonoid V →+ TalentedMon
       simp only [F, Finsupp.liftAddHom_apply_single, multiplesHom_apply, one_smul]
       rw [of_eq_sum_star_succ hu (n + m)]
       exact finsum_congr fun s ↦ congrArg (of s.1) (by omega)
+
 private lemma shiftHom_of (m : ℤ) (v : V) (n : ℤ) :
     shiftHom m (of v n) = of v (n + m) := by
   change Finsupp.liftAddHom (fun p : V × ℤ ↦ multiplesHom (TalentedMonoid V) (of p.1 (p.2 + m)))
@@ -460,6 +469,7 @@ noncomputable def equivariantHomEquiv {N : Type*} [AddCommMonoid N] (τ : ℤ �
     (hτadd : ∀ m₁ m₂ : ℤ, τ (m₁ + m₂) = (τ m₁).trans (τ m₂))
     (g : {g : V → N // ∀ u : V, IsRegularVertex u → g u = ∑ᶠ s : Star u, τ 1 (g s.1)}) :
     ((equivariantHomEquiv τ hτ0 hτadd).symm g).1 = liftEquivariant τ hτadd g.1 g.2 := (rfl)
+
 private lemma eq_zero_congr {x y : (V × ℤ) →₀ ℕ} (hxy : talentedMonoidAddCon V x y) :
     x = 0 ↔ y = 0 := by
   induction hxy with
@@ -546,6 +556,7 @@ namespace ZInvariantOrderIdeal
 /-- `SetLike` instance identifying each `ZInvariantOrderIdeal V` with its underlying set. -/
 instance instSetLike : SetLike (ZInvariantOrderIdeal V) (TalentedMonoid V) :=
   ⟨Subtype.val, Subtype.val_injective⟩
+
 /-- Partial order on `ZInvariantOrderIdeal V` by set inclusion. -/
 instance instPartialOrder : PartialOrder (ZInvariantOrderIdeal V) :=
   .ofSetLike (ZInvariantOrderIdeal V)
@@ -590,6 +601,7 @@ theorem shift_mem (J : ZInvariantOrderIdeal V) (m : ℤ) {x : TalentedMonoid V} 
 
 /-- Top $\mathbb{Z}$-invariant order-ideal `⊤ = Set.univ`. -/
 instance instTop : Top (ZInvariantOrderIdeal V) := ⟨⟨Set.univ, isZInvariantOrderIdeal_univ⟩⟩
+
 /-- Arbitrary infimum `sInf 𝒜` of $\mathbb{Z}$-invariant order-ideals, given by set intersection. -/
 instance instInfSet : InfSet (ZInvariantOrderIdeal V) :=
   ⟨fun 𝒜 ↦ ⟨⋂ J ∈ 𝒜, (J : Set (TalentedMonoid V)),
@@ -597,14 +609,18 @@ instance instInfSet : InfSet (ZInvariantOrderIdeal V) :=
 
 /-- Bottom $\mathbb{Z}$-invariant order-ideal `⊥ = {0}` (by universal conicality of $T_Q$). -/
 instance instBot : Bot (ZInvariantOrderIdeal V) := ⟨sInf Set.univ⟩
+
 /-- `ZInvariantOrderIdeal V` is inhabited by `⊤`. -/
 instance instInhabited : Inhabited (ZInvariantOrderIdeal V) := ⟨⊤⟩
+
 /-- Binary intersection `J₁ ⊓ J₂` of $\mathbb{Z}$-invariant order-ideals. -/
 instance instMin : Min (ZInvariantOrderIdeal V) :=
   ⟨fun J₁ J₂ ↦ ⟨(J₁ : Set (TalentedMonoid V)) ∩ J₂, J₁.2.inter J₂.2⟩⟩
+
 /-- Binary supremum `J₁ ⊔ J₂` of $\mathbb{Z}$-invariant order-ideals. -/
 instance instMax : Max (ZInvariantOrderIdeal V) :=
   ⟨fun J₁ J₂ ↦ sInf {K : ZInvariantOrderIdeal V | J₁ ≤ K ∧ J₂ ≤ K}⟩
+
 /-- Arbitrary supremum `sSup 𝒜` of $\mathbb{Z}$-invariant order-ideals. -/
 instance instSupSet : SupSet (ZInvariantOrderIdeal V) :=
   ⟨fun 𝒜 ↦ sInf {K : ZInvariantOrderIdeal V | ∀ J ∈ 𝒜, J ≤ K}⟩
@@ -694,13 +710,17 @@ private lemma support_subset_congr_graphMonoid (H : HereditarySaturatedSet V) {x
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
   | add _ _ ih₁ ih₂ =>
     rw [finsupp_support_subset_add, finsupp_support_subset_add]; exact and_congr ih₁ ih₂
+
 private def graphSupportPred (H : HereditarySaturatedSet V) (q : GraphMonoid V) : Prop :=
   AddCon.liftOn q (fun x : V →₀ ℕ ↦ (↑x.support : Set V) ⊆ H)
     fun _ _ h ↦ propext (support_subset_congr_graphMonoid H h)
+
 private lemma graphSupportPred_mk (H : HereditarySaturatedSet V) (x : V →₀ ℕ) :
     graphSupportPred H (GraphMonoid.mk x) ↔ (↑x.support : Set V) ⊆ H := Iff.rfl
+
 private lemma graphSupportPred_zero (H : HereditarySaturatedSet V) : graphSupportPred H 0 := by
   rw [← map_zero (GraphMonoid.mk (V := V)), graphSupportPred_mk]; simp
+
 private lemma graphSupportPred_add {H : HereditarySaturatedSet V} {q₁ q₂ : GraphMonoid V} :
     graphSupportPred H (q₁ + q₂) ↔ graphSupportPred H q₁ ∧ graphSupportPred H q₂ := by
   obtain ⟨x, rfl⟩ := GraphMonoid.mk_surjective q₁; obtain ⟨y, rfl⟩ := GraphMonoid.mk_surjective q₂
@@ -731,6 +751,7 @@ def HereditarySaturatedSet.toOrderIdeal (H : HereditarySaturatedSet V) :
 theorem HereditarySaturatedSet.setOf_of_mem_toOrderIdeal (H : HereditarySaturatedSet V) :
     {v : V | GraphMonoid.of v ∈ H.toOrderIdeal} = (H : Set V) :=
   Set.ext H.of_mem_toOrderIdeal_iff
+
 private lemma support_subset_congr_talentedMonoid (H : HereditarySaturatedSet V)
     {x y : (V × ℤ) →₀ ℕ} (hxy : talentedMonoidAddCon V x y) :
     ((↑x.support : Set (V × ℤ)) ⊆ (H : Set V) ×ˢ Set.univ) ↔
@@ -747,17 +768,21 @@ private lemma support_subset_congr_talentedMonoid (H : HereditarySaturatedSet V)
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
   | add _ _ ih₁ ih₂ =>
     rw [finsupp_support_subset_add, finsupp_support_subset_add]; exact and_congr ih₁ ih₂
+
 private def talentedSupportPred (H : HereditarySaturatedSet V) (q : TalentedMonoid V) : Prop :=
   AddCon.liftOn q (fun x : (V × ℤ) →₀ ℕ ↦
     (↑x.support : Set (V × ℤ)) ⊆ (H : Set V) ×ˢ Set.univ)
     fun _ _ h ↦ propext (support_subset_congr_talentedMonoid H h)
+
 private lemma talentedSupportPred_mk (H : HereditarySaturatedSet V)
     (x : (V × ℤ) →₀ ℕ) :
     talentedSupportPred H (TalentedMonoid.mk x) ↔
       (↑x.support : Set (V × ℤ)) ⊆ (H : Set V) ×ˢ Set.univ := Iff.rfl
+
 private lemma talentedSupportPred_zero (H : HereditarySaturatedSet V) :
     talentedSupportPred H 0 := by
   rw [← map_zero (TalentedMonoid.mk (V := V)), talentedSupportPred_mk]; simp
+
 private lemma talentedSupportPred_add {H : HereditarySaturatedSet V} {q₁ q₂ : TalentedMonoid V} :
     talentedSupportPred H (q₁ + q₂) ↔
       talentedSupportPred H q₁ ∧ talentedSupportPred H q₂ := by
@@ -826,6 +851,7 @@ theorem IsRowFinite.isHereditarySaturated_trace (hrow : IsRowFinite V)
     rw [GraphMonoid.of_eq_sum_star ⟨⟨⟨v, e⟩⟩, hrow u⟩] at hu'
     exact I.mem_of_finsum_mem hu' ⟨v, e⟩
   · change GraphMonoid.of u ∈ I; rw [GraphMonoid.of_eq_sum_star hu]; exact I.finsum_mem _ hs
+
 private lemma mk_mem_orderIdeal_iff_support_subset (I : AddCommMonoid.OrderIdeal (GraphMonoid V))
     (x : V →₀ ℕ) :
     GraphMonoid.mk x ∈ I ↔ (↑x.support : Set V) ⊆ {v : V | GraphMonoid.of v ∈ I} := by
@@ -883,6 +909,7 @@ theorem IsRowFinite.isHereditarySaturated_zInvariantTrace (hrow : IsRowFinite V)
   · change TalentedMonoid.of u 0 ∈ J
     rw [TalentedMonoid.of_eq_sum_star_succ hu 0]
     exact J.toOrderIdeal.finsum_mem _ fun s ↦ (J.of_mem_iff_of_zero_mem s.1 1).mpr (hs s)
+
 private lemma mk_mem_zInvariantOrderIdeal_iff_support_subset
     (J : TalentedMonoid.ZInvariantOrderIdeal V) (x : (V × ℤ) →₀ ℕ) :
     TalentedMonoid.mk x ∈ J ↔
@@ -947,8 +974,10 @@ theorem not_isRowFinite_infiniteEmitterTwoQuiver : ¬ IsRowFinite InfiniteEmitte
   intro h; let u : InfiniteEmitterTwoQuiver := false
   exact @not_finite (@Star InfiniteEmitterTwoQuiver _ u)
     isInfiniteEmitter_infiniteEmitterTwoQuiver_false (h u)
+
 private def trueCoordInfiniteEmitter (v : InfiniteEmitterTwoQuiver) : ℕ :=
   @Bool.rec (fun _ ↦ ℕ) 0 1 v
+
 private lemma trueCoordInfiniteEmitter_eq_zero_iff (v : InfiniteEmitterTwoQuiver) :
     let u₀ : InfiniteEmitterTwoQuiver := false
     trueCoordInfiniteEmitter v = 0 ↔ v = u₀ := by
@@ -956,16 +985,20 @@ private lemma trueCoordInfiniteEmitter_eq_zero_iff (v : InfiniteEmitterTwoQuiver
   change Bool at v; cases v
   · rfl
   · exact False.elim (Nat.one_ne_zero h)
+
 private noncomputable def evalTrueHomInfiniteEmitter :
     GraphMonoid InfiniteEmitterTwoQuiver →+ ℕ :=
   GraphMonoid.lift trueCoordInfiniteEmitter
     fun u hu ↦ False.elim (isSingularVertex_infiniteEmitterTwoQuiver u hu)
+
 private lemma isOrderIdeal_singleton_zero_nat : AddCommMonoid.IsOrderIdeal ({0} : Set ℕ) :=
   ⟨rfl,
    fun _ _ hx hy ↦ by simp [Set.mem_singleton_iff.mp hx, Set.mem_singleton_iff.mp hy],
    fun _ _ hxy ↦ (Nat.add_eq_zero_iff.mp (Set.mem_singleton_iff.mp hxy)).1⟩
+
 private def zeroNatOrderIdeal : AddCommMonoid.OrderIdeal ℕ :=
   AddCommMonoid.OrderIdeal.ofSet {0} isOrderIdeal_singleton_zero_nat
+
 private lemma mem_zeroNatOrderIdeal_iff {n : ℕ} : n ∈ zeroNatOrderIdeal ↔ n = 0 :=
   (AddCommMonoid.OrderIdeal.mem_ofSet).trans Set.mem_singleton_iff
 
@@ -1024,21 +1057,26 @@ private lemma card_path_regular [Finite V] [∀ a b : V, Finite (a ⟶ b)]
   have hcard := Nat.card_congr ((TauCeti.pathFirstArrowEquiv u s.1).trans (eqv₁.trans eqv₂))
   cases nonempty_fintype (Star u)
   rw [hcard, Nat.card_sigma, finsum_eq_sum_of_fintype]
+
 private lemma card_path_sink_self (s : {s : V // TauCeti.Quiver.IsSink s}) :
     Nat.card (Path s.1 s.1) = 1 :=
   have _ : Unique (Path s.1 s.1) := ⟨⟨Path.nil⟩, fun p ↦ s.2.path_self_eq_nil p⟩
   Nat.card_unique
+
 private lemma card_path_sink_of_ne {s s' : {s : V // TauCeti.Quiver.IsSink s}} (h : s ≠ s') :
     Nat.card (Path s.1 s'.1) = 0 :=
   have _ : IsEmpty (Path s.1 s'.1) := ⟨fun p ↦ h (Subtype.ext (s.2.eq_of_path p))⟩
   Nat.card_of_isEmpty
+
 private noncomputable def sinkPathFinsupp [Finite V] (u : V) :
     {s : V // TauCeti.Quiver.IsSink s} →₀ ℕ :=
   have _ : Finite {s : V // TauCeti.Quiver.IsSink s} := Subtype.finite
   Finsupp.equivFunOnFinite.symm fun s ↦ Nat.card (Path u s.1)
+
 private lemma sinkPathFinsupp_apply [Finite V] (u : V)
     (s : {s : V // TauCeti.Quiver.IsSink s}) :
     sinkPathFinsupp u s = Nat.card (Path u s.1) := rfl
+
 private lemma sinkPathFinsupp_of_isSink [Finite V] (s : {s : V // TauCeti.Quiver.IsSink s}) :
     sinkPathFinsupp s.1 = Finsupp.single s 1 := by
   ext s'; classical
@@ -1046,6 +1084,7 @@ private lemma sinkPathFinsupp_of_isSink [Finite V] (s : {s : V // TauCeti.Quiver
   rcases eq_or_ne s s' with rfl | h
   · rw [Finsupp.single_eq_same, card_path_sink_self]
   · rw [Finsupp.single_eq_of_ne h.symm, card_path_sink_of_ne h]
+
 private lemma sinkPathFinsupp_regular [Finite V] [∀ a b : V, Finite (a ⟶ b)]
     (hacyc : TauCeti.Quiver.IsAcyclic V) {u : V} (hu : IsRegularVertex u) :
     sinkPathFinsupp u = ∑ᶠ e : Star u, sinkPathFinsupp e.1 := by
@@ -1055,10 +1094,12 @@ private lemma sinkPathFinsupp_regular [Finite V] [∀ a b : V, Finite (a ⟶ b)]
     ⟨⟨fun g ↦ g s, Finsupp.zero_apply⟩, fun g₁ g₂ ↦ Finsupp.add_apply g₁ g₂ s⟩
   have hev := ev.map_finsum (f := fun e : Star u ↦ sinkPathFinsupp e.1) (Set.toFinite _)
   exact (sinkPathFinsupp_apply u s).trans ((card_path_regular hacyc hu s).trans hev.symm)
+
 private noncomputable def acyclicSinkToFinsupp [Finite V] [∀ a b : V, Finite (a ⟶ b)]
     (hacyc : TauCeti.Quiver.IsAcyclic V) :
     GraphMonoid V →+ ({s : V // TauCeti.Quiver.IsSink s} →₀ ℕ) :=
   lift sinkPathFinsupp (fun _ hu ↦ sinkPathFinsupp_regular hacyc hu)
+
 private noncomputable def acyclicSinkFromFinsupp :
     ({s : V // TauCeti.Quiver.IsSink s} →₀ ℕ) →+ GraphMonoid V :=
   Finsupp.liftAddHom fun s ↦ multiplesHom (GraphMonoid V) (of s.1)

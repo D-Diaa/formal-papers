@@ -209,17 +209,22 @@ theorem IsSurfaceAEquivAt.contDiffAt_left {f g : ℝ² → ℝ³} {p₁ p₂ : �
 
 /-- Canonical normal form $(u, v) \mapsto (u, v^2)$ of a planar fold singularity. -/
 def planarFoldModel (q : ℝ²) : ℝ² := toLp 2 ![q 0, q 1 ^ 2]
+
 /-- Canonical normal form $(u, v) \mapsto (u, v^3 + u v)$ of a planar cusp singularity. -/
 def planarCuspModel (q : ℝ²) : ℝ² := toLp 2 ![q 0, q 1 ^ 3 + q 0 * q 1]
+
 /-- Canonical normal form $(u, v) \mapsto (u, v^4 + u v)$ of a planar swallowtail singularity. -/
 def planarSwallowtailModel (q : ℝ²) : ℝ² := toLp 2 ![q 0, q 1 ^ 4 + q 0 * q 1]
+
 /-- Canonical normal form $(u, v) \mapsto (u, v^3 + u^2 v)$ of a planar lips singularity. -/
 def planarLipsModel (q : ℝ²) : ℝ² := toLp 2 ![q 0, q 1 ^ 3 + q 0 ^ 2 * q 1]
+
 /-- Canonical normal form $(u, v) \mapsto (u, v^3 - u^2 v)$ of a planar beaks singularity. -/
 def planarBeaksModel (q : ℝ²) : ℝ² := toLp 2 ![q 0, q 1 ^ 3 - q 0 ^ 2 * q 1]
 
 /-- Canonical normal form $(u, v) \mapsto (u, v^2, v^3)$ of a cuspidal edge front. -/
 def cuspidalEdgeModel (q : ℝ²) : ℝ³ := toLp 2 ![q 0, q 1 ^ 2, q 1 ^ 3]
+
 /-- Canonical normal form $(u, v) \mapsto (u, 3 v^4 + u v^2, 4 v^3 + 2 u v)$ of a swallowtail
 front. -/
 def swallowtailFrontModel (q : ℝ²) : ℝ³ :=
@@ -228,21 +233,27 @@ def swallowtailFrontModel (q : ℝ²) : ℝ³ :=
 /-- Coordinate evaluation of `WaveFront.planarFoldModel`. -/
 @[simp, grind =] theorem planarFoldModel_apply (q : ℝ²) :
     planarFoldModel q = toLp 2 ![q 0, q 1 ^ 2] := rfl
+
 /-- Coordinate evaluation of `WaveFront.planarCuspModel`. -/
 @[simp, grind =] theorem planarCuspModel_apply (q : ℝ²) :
     planarCuspModel q = toLp 2 ![q 0, q 1 ^ 3 + q 0 * q 1] := rfl
+
 /-- Coordinate evaluation of `WaveFront.planarSwallowtailModel`. -/
 @[simp, grind =] theorem planarSwallowtailModel_apply (q : ℝ²) :
     planarSwallowtailModel q = toLp 2 ![q 0, q 1 ^ 4 + q 0 * q 1] := rfl
+
 /-- Coordinate evaluation of `WaveFront.planarLipsModel`. -/
 @[simp, grind =] theorem planarLipsModel_apply (q : ℝ²) :
     planarLipsModel q = toLp 2 ![q 0, q 1 ^ 3 + q 0 ^ 2 * q 1] := rfl
+
 /-- Coordinate evaluation of `WaveFront.planarBeaksModel`. -/
 @[simp, grind =] theorem planarBeaksModel_apply (q : ℝ²) :
     planarBeaksModel q = toLp 2 ![q 0, q 1 ^ 3 - q 0 ^ 2 * q 1] := rfl
+
 /-- Coordinate evaluation of `WaveFront.cuspidalEdgeModel`. -/
 @[simp, grind =] theorem cuspidalEdgeModel_apply (q : ℝ²) :
     cuspidalEdgeModel q = toLp 2 ![q 0, q 1 ^ 2, q 1 ^ 3] := rfl
+
 /-- Coordinate evaluation of `WaveFront.swallowtailFrontModel`. -/
 @[simp, grind =] theorem swallowtailFrontModel_apply (q : ℝ²) :
     swallowtailFrontModel q =
@@ -251,16 +262,20 @@ def swallowtailFrontModel (q : ℝ²) : ℝ³ :=
 /-- A planar map germ `g : ℝ² → ℝ²` at `p` is a **fold** if `(g, p)` is locally $C^\infty$
 $\mathcal{A}$-equivalent to `planarFoldModel` `(u, v) ↦ (u, v^2)` at `0`. -/
 def IsPlanarFoldAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop := IsPlanarAEquivAt g planarFoldModel p 0
+
 /-- A planar map germ `g : ℝ² → ℝ²` at `p` is a **cusp** if `(g, p)` is locally $C^\infty$
 $\mathcal{A}$-equivalent to `planarCuspModel` `(u, v) ↦ (u, v^3 + u v)` at `0`. -/
 def IsPlanarCuspAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop := IsPlanarAEquivAt g planarCuspModel p 0
+
 /-- A planar map germ `g : ℝ² → ℝ²` at `p` is a **swallowtail** if `(g, p)` is locally $C^\infty$
 $\mathcal{A}$-equivalent to `planarSwallowtailModel` `(u, v) ↦ (u, v^4 + u v)` at `0`. -/
 def IsPlanarSwallowtailAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop :=
   IsPlanarAEquivAt g planarSwallowtailModel p 0
+
 /-- A planar map germ `g : ℝ² → ℝ²` at `p` is a **lips** singularity if `(g, p)` is locally
 $C^\infty$ $\mathcal{A}$-equivalent to `planarLipsModel` `(u, v) ↦ (u, v^3 + u^2 v)` at `0`. -/
 def IsPlanarLipsAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop := IsPlanarAEquivAt g planarLipsModel p 0
+
 /-- A planar map germ `g : ℝ² → ℝ²` at `p` is a **beaks** singularity if `(g, p)` is locally
 $C^\infty$ $\mathcal{A}$-equivalent to `planarBeaksModel` `(u, v) ↦ (u, v^3 - u^2 v)` at `0`. -/
 def IsPlanarBeaksAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop := IsPlanarAEquivAt g planarBeaksModel p 0
@@ -268,6 +283,7 @@ def IsPlanarBeaksAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop := IsPlanarAEquivAt
 /-- A surface map germ `f : ℝ² → ℝ³` at `p` is a **cuspidal edge** if `(f, p)` is locally
 $C^\infty$ $\mathcal{A}$-equivalent to `cuspidalEdgeModel` `(u, v) ↦ (u, v^2, v^3)` at `0`. -/
 def IsCuspidalEdgeAt (f : ℝ² → ℝ³) (p : ℝ²) : Prop := IsSurfaceAEquivAt f cuspidalEdgeModel p 0
+
 /-- A surface map germ `f : ℝ² → ℝ³` at `p` is a **swallowtail** if `(f, p)` is locally $C^\infty$
 $\mathcal{A}$-equivalent to `swallowtailFrontModel` `(u, v) ↦ (u, 3 v^4 + u v^2, 4 v^3 + 2 u v)`
 at `0`. -/
@@ -277,38 +293,50 @@ def IsSwallowtailFrontAt (f : ℝ² → ℝ³) (p : ℝ²) : Prop :=
 /-- Definitional unfolding of `WaveFront.IsPlanarFoldAt`. -/
 theorem isPlanarFoldAt_def (g : ℝ² → ℝ²) (p : ℝ²) :
     IsPlanarFoldAt g p ↔ IsPlanarAEquivAt g planarFoldModel p 0 := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.IsPlanarCuspAt`. -/
 theorem isPlanarCuspAt_def (g : ℝ² → ℝ²) (p : ℝ²) :
     IsPlanarCuspAt g p ↔ IsPlanarAEquivAt g planarCuspModel p 0 := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.IsPlanarSwallowtailAt`. -/
 theorem isPlanarSwallowtailAt_def (g : ℝ² → ℝ²) (p : ℝ²) :
     IsPlanarSwallowtailAt g p ↔ IsPlanarAEquivAt g planarSwallowtailModel p 0 := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.IsPlanarLipsAt`. -/
 theorem isPlanarLipsAt_def (g : ℝ² → ℝ²) (p : ℝ²) :
     IsPlanarLipsAt g p ↔ IsPlanarAEquivAt g planarLipsModel p 0 := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.IsPlanarBeaksAt`. -/
 theorem isPlanarBeaksAt_def (g : ℝ² → ℝ²) (p : ℝ²) :
     IsPlanarBeaksAt g p ↔ IsPlanarAEquivAt g planarBeaksModel p 0 := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.IsCuspidalEdgeAt`. -/
 theorem isCuspidalEdgeAt_def (f : ℝ² → ℝ³) (p : ℝ²) :
     IsCuspidalEdgeAt f p ↔ IsSurfaceAEquivAt f cuspidalEdgeModel p 0 := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.IsSwallowtailFrontAt`. -/
 theorem isSwallowtailFrontAt_def (f : ℝ² → ℝ³) (p : ℝ²) :
     IsSwallowtailFrontAt f p ↔ IsSurfaceAEquivAt f swallowtailFrontModel p 0 := Iff.rfl
 
 /-- Positive witness: `planarFoldModel` is a planar fold at `0`. -/
 theorem isPlanarFoldAt_planarFoldModel_zero : IsPlanarFoldAt planarFoldModel 0 := .refl _ 0
+
 /-- Positive witness: `planarCuspModel` is a planar cusp at `0`. -/
 theorem isPlanarCuspAt_planarCuspModel_zero : IsPlanarCuspAt planarCuspModel 0 := .refl _ 0
+
 /-- Positive witness: `planarSwallowtailModel` is a planar swallowtail at `0`. -/
 theorem isPlanarSwallowtailAt_planarSwallowtailModel_zero :
     IsPlanarSwallowtailAt planarSwallowtailModel 0 := .refl _ 0
+
 /-- Positive witness: `planarLipsModel` is a planar lips singularity at `0`. -/
 theorem isPlanarLipsAt_planarLipsModel_zero : IsPlanarLipsAt planarLipsModel 0 := .refl _ 0
+
 /-- Positive witness: `planarBeaksModel` is a planar beaks singularity at `0`. -/
 theorem isPlanarBeaksAt_planarBeaksModel_zero : IsPlanarBeaksAt planarBeaksModel 0 := .refl _ 0
+
 /-- Positive witness: `cuspidalEdgeModel` is a cuspidal edge at `0`. -/
 theorem isCuspidalEdgeAt_cuspidalEdgeModel_zero : IsCuspidalEdgeAt cuspidalEdgeModel 0 := .refl _ 0
+
 /-- Positive witness: `swallowtailFrontModel` is a swallowtail front at `0`. -/
 theorem isSwallowtailFrontAt_swallowtailFrontModel_zero :
     IsSwallowtailFrontAt swallowtailFrontModel 0 := .refl _ 0
@@ -444,15 +472,19 @@ theorem hasPlanarBeaksWith_def (g : ℝ² → ℝ²) (Λ : ℝ² → ℝ) (η : 
 /-- Intrinsic Whitney–Rieger–Saji **fold** differential criterion predicate. -/
 def SatisfiesPlanarFoldCriterionAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop :=
   ∃ Λ η, HasPlanarFoldWith g Λ η p
+
 /-- Intrinsic Whitney–Rieger–Saji **cusp** differential criterion predicate. -/
 def SatisfiesPlanarCuspCriterionAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop :=
   ∃ Λ η, HasPlanarCuspWith g Λ η p
+
 /-- Intrinsic Whitney–Rieger–Saji **swallowtail** differential criterion predicate. -/
 def SatisfiesPlanarSwallowtailCriterionAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop :=
   ∃ Λ η, HasPlanarSwallowtailWith g Λ η p
+
 /-- Intrinsic Whitney–Rieger–Saji **lips** differential criterion predicate. -/
 def SatisfiesPlanarLipsCriterionAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop :=
   ∃ Λ, HasPlanarLipsWith g Λ p
+
 /-- Intrinsic Whitney–Rieger–Saji **beaks** differential criterion predicate. -/
 def SatisfiesPlanarBeaksCriterionAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop :=
   ∃ Λ η, HasPlanarBeaksWith g Λ η p
@@ -460,15 +492,19 @@ def SatisfiesPlanarBeaksCriterionAt (g : ℝ² → ℝ²) (p : ℝ²) : Prop :=
 /-- Definitional unfolding of `WaveFront.SatisfiesPlanarFoldCriterionAt`. -/
 theorem satisfiesPlanarFoldCriterionAt_def (g : ℝ² → ℝ²) (p : ℝ²) :
     SatisfiesPlanarFoldCriterionAt g p ↔ ∃ Λ η, HasPlanarFoldWith g Λ η p := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.SatisfiesPlanarCuspCriterionAt`. -/
 theorem satisfiesPlanarCuspCriterionAt_def (g : ℝ² → ℝ²) (p : ℝ²) :
     SatisfiesPlanarCuspCriterionAt g p ↔ ∃ Λ η, HasPlanarCuspWith g Λ η p := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.SatisfiesPlanarSwallowtailCriterionAt`. -/
 theorem satisfiesPlanarSwallowtailCriterionAt_def (g : ℝ² → ℝ²) (p : ℝ²) :
     SatisfiesPlanarSwallowtailCriterionAt g p ↔ ∃ Λ η, HasPlanarSwallowtailWith g Λ η p := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.SatisfiesPlanarLipsCriterionAt`. -/
 theorem satisfiesPlanarLipsCriterionAt_def (g : ℝ² → ℝ²) (p : ℝ²) :
     SatisfiesPlanarLipsCriterionAt g p ↔ ∃ Λ, HasPlanarLipsWith g Λ p := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.SatisfiesPlanarBeaksCriterionAt`. -/
 theorem satisfiesPlanarBeaksCriterionAt_def (g : ℝ² → ℝ²) (p : ℝ²) :
     SatisfiesPlanarBeaksCriterionAt g p ↔ ∃ Λ η, HasPlanarBeaksWith g Λ η p := Iff.rfl
@@ -1016,33 +1052,42 @@ theorem isFirstKindAdapted_def (f ν h : ℝ² → ℝ³) (U : Set ℝ²) (p : �
 /-- Underlying wave front condition of a first-kind adapted system. -/
 theorem IsFirstKindAdapted.isFrontOn {f ν h : ℝ² → ℝ³} {U : Set ℝ²} {p : ℝ²}
     (ha : IsFirstKindAdapted f ν h U p) : IsFrontOn f ν U := ha.1
+
 /-- Openness of the domain of a first-kind adapted system. -/
 theorem IsFirstKindAdapted.isOpen {f ν h : ℝ² → ℝ³} {U : Set ℝ²} {p : ℝ²}
     (ha : IsFirstKindAdapted f ν h U p) : IsOpen U := ha.1.1.1
+
 /-- Membership of the basepoint `p ∈ U`. -/
 theorem IsFirstKindAdapted.mem_domain {f ν h : ℝ² → ℝ³} {U : Set ℝ²} {p : ℝ²}
     (ha : IsFirstKindAdapted f ν h U p) : p ∈ U := ha.2.1
+
 /-- Smoothness of `f` on `U`. -/
 theorem IsFirstKindAdapted.contDiffOn_front {f ν h : ℝ² → ℝ³} {U : Set ℝ²} {p : ℝ²}
     (ha : IsFirstKindAdapted f ν h U p) : ContDiffOn ℝ ∞ f U := ha.1.1.2.1
+
 /-- Smoothness of `ν` on `U`. -/
 theorem IsFirstKindAdapted.contDiffOn_normal {f ν h : ℝ² → ℝ³} {U : Set ℝ²} {p : ℝ²}
     (ha : IsFirstKindAdapted f ν h U p) : ContDiffOn ℝ ∞ ν U := ha.1.1.2.2.1
+
 /-- Smoothness of the adapted factor `h` on `U`. -/
 theorem IsFirstKindAdapted.contDiffOn_h {f ν h : ℝ² → ℝ³} {U : Set ℝ²} {p : ℝ²}
     (ha : IsFirstKindAdapted f ν h U p) : ContDiffOn ℝ ∞ h U := ha.2.2.1
+
 /-- Unit-normal property `‖ν q‖ = 1` on `U`. -/
 theorem IsFirstKindAdapted.norm_normal_eq_one {f ν h : ℝ² → ℝ³} {U : Set ℝ²} {p : ℝ²}
     (ha : IsFirstKindAdapted f ν h U p) {q : ℝ²} (hq : q ∈ U) : ‖ν q‖ = 1 :=
   ha.1.1.norm_normal_eq_one hq
+
 /-- First-kind factorization `∂_v f q = (q 1 - p 1) • h q` on `U`. -/
 theorem IsFirstKindAdapted.partialV_eq {f ν h : ℝ² → ℝ³} {U : Set ℝ²} {p : ℝ²}
     (ha : IsFirstKindAdapted f ν h U p) {q : ℝ²} (hq : q ∈ U) :
     partialV f q = (q 1 - p 1) • h q := ha.2.2.2.1 q hq
+
 /-- Orthogonality `⟨h q, ν q⟩ = 0` on `U`. -/
 theorem IsFirstKindAdapted.inner_h_normal {f ν h : ℝ² → ℝ³} {U : Set ℝ²} {p : ℝ²}
     (ha : IsFirstKindAdapted f ν h U p) {q : ℝ²} (hq : q ∈ U) :
     inner ℝ (h q) (ν q) = 0 := ha.2.2.2.2.1 q hq
+
 /-- Positive frame orientation `det(∂_u f q, h q, ν q) > 0` on `U`. -/
 theorem IsFirstKindAdapted.tripleProduct3_pos {f ν h : ℝ² → ℝ³} {U : Set ℝ²} {p : ℝ²}
     (ha : IsFirstKindAdapted f ν h U p) {q : ℝ²} (hq : q ∈ U) :
@@ -1073,40 +1118,51 @@ theorem isSecondKindAdapted_def (f ν h : ℝ² → ℝ³) (ε : ℝ → ℝ) (U
 /-- Underlying wave front condition of a second-kind adapted system. -/
 theorem IsSecondKindAdapted.isFrontOn {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) : IsFrontOn f ν U := ha.1
+
 /-- Openness of the domain of a second-kind adapted system. -/
 theorem IsSecondKindAdapted.isOpen {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) : IsOpen U := ha.1.1.1
+
 /-- Membership of the basepoint `p ∈ U`. -/
 theorem IsSecondKindAdapted.mem_domain {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) : p ∈ U := ha.2.1
+
 /-- Smoothness of `f` on `U`. -/
 theorem IsSecondKindAdapted.contDiffOn_front {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) : ContDiffOn ℝ ∞ f U := ha.1.1.2.1
+
 /-- Smoothness of `ν` on `U`. -/
 theorem IsSecondKindAdapted.contDiffOn_normal {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) : ContDiffOn ℝ ∞ ν U := ha.1.1.2.2.1
+
 /-- Smoothness of the adapted factor `h` on `U`. -/
 theorem IsSecondKindAdapted.contDiffOn_h {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) : ContDiffOn ℝ ∞ h U := ha.2.2.1
+
 /-- Smoothness of `q ↦ ε (q 0)` on `U`. -/
 theorem IsSecondKindAdapted.contDiffOn_eps {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) : ContDiffOn ℝ ∞ (fun q : ℝ² ↦ ε (q 0)) U :=
   ha.2.2.2.1
+
 /-- Vanishing of `ε` at `p 0`. -/
 theorem IsSecondKindAdapted.eps_at_p {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) : ε (p 0) = 0 := ha.2.2.2.2.1
+
 /-- Unit-normal property `‖ν q‖ = 1` on `U`. -/
 theorem IsSecondKindAdapted.norm_normal_eq_one {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) {q : ℝ²} (hq : q ∈ U) : ‖ν q‖ = 1 :=
   ha.1.1.norm_normal_eq_one hq
+
 /-- Second-kind factorization `∂_u f q + ε(q 0) • ∂_v f q = (q 1 - p 1) • h q` on `U`. -/
 theorem IsSecondKindAdapted.partialU_add_eq {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) {q : ℝ²} (hq : q ∈ U) :
     partialU f q + ε (q 0) • partialV f q = (q 1 - p 1) • h q := ha.2.2.2.2.2.1 q hq
+
 /-- Orthogonality `⟨h q, ν q⟩ = 0` on `U`. -/
 theorem IsSecondKindAdapted.inner_h_normal {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) {q : ℝ²} (hq : q ∈ U) :
     inner ℝ (h q) (ν q) = 0 := ha.2.2.2.2.2.2.1 q hq
+
 /-- Positive frame orientation `det(h q, ∂_v f q, ν q) > 0` on `U`. -/
 theorem IsSecondKindAdapted.tripleProduct3_pos {f ν h : ℝ² → ℝ³} {ε : ℝ → ℝ} {U : Set ℝ²} {p : ℝ²}
     (ha : IsSecondKindAdapted f ν h ε U p) {q : ℝ²} (hq : q ∈ U) :

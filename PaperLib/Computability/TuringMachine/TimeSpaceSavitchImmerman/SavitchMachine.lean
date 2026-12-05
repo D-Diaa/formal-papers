@@ -101,13 +101,21 @@ private structure SavTapes (k : ℕ) : Type where
   inj : Function.Injective idx
 
 private abbrev SavTapes.nT {k : ℕ} (T : SavTapes k) : Fin k := T.idx 0
+
 private abbrev SavTapes.tmpT {k : ℕ} (T : SavTapes k) : Fin k := T.idx 1
+
 private abbrev SavTapes.zeroT {k : ℕ} (T : SavTapes k) : Fin k := T.idx 2
+
 private abbrev SavTapes.uT {k : ℕ} (T : SavTapes k) : Fin k := T.idx 3
+
 private abbrev SavTapes.vT {k : ℕ} (T : SavTapes k) : Fin k := T.idx 4
+
 private abbrev SavTapes.wT {k : ℕ} (T : SavTapes k) : Fin k := T.idx 5
+
 private abbrev SavTapes.dT {k : ℕ} (T : SavTapes k) : Fin k := T.idx 6
+
 private abbrev SavTapes.stkT {k : ℕ} (T : SavTapes k) : Fin k := T.idx 7
+
 private abbrev SavTapes.phT {k : ℕ} (T : SavTapes k) : Fin k := T.idx 8
 
 private def PreservesOutside {M : SpaceTM Bool} {k : ℕ} (T : SavTapes k) {input : List Bool}

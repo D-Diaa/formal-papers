@@ -61,9 +61,11 @@ namespace BoundedFormula
 /-- Relabels free variables of `φ : L.BoundedFormula β 0` along `g : β → α`. -/
 def relabelFree {α β : Type*} (g : β → α) (φ : L.BoundedFormula β 0) : L.BoundedFormula α 0 :=
   relabelVars (Sum.inl ∘ g) φ
+
 /-- Definitional unfolding of `BoundedFormula.relabelFree`. -/
 lemma relabelFree_def {α β : Type*} (g : β → α) (φ : L.BoundedFormula β 0) :
     relabelFree g φ = relabelVars (Sum.inl ∘ g) φ := rfl
+
 /-- Realization of `relabelFree g φ` at `(v, default)` reduces to `φ` at `(v ∘ g, default)`. -/
 @[simp, grind =]
 theorem realize_relabelFree {α β : Type*} (g : β → α) (φ : L.BoundedFormula β 0) (v : α → M) :
@@ -74,9 +76,11 @@ theorem realize_relabelFree {α β : Type*} (g : β → α) (φ : L.BoundedFormu
 `L.BoundedFormula (α ⊕ Fin d) 0`. -/
 def existsTuple {α : Type*} (d : ℕ) (φ : L.BoundedFormula (α ⊕ Fin d) 0) :
     L.BoundedFormula α 0 := (relabelVars _root_.id φ).exs
+
 /-- Definitional unfolding of `BoundedFormula.existsTuple`. -/
 lemma existsTuple_def {α : Type*} (d : ℕ) (φ : L.BoundedFormula (α ⊕ Fin d) 0) :
     existsTuple d φ = (relabelVars _root_.id φ).exs := rfl
+
 /-- Realization of `existsTuple d φ` quantifies existentially over `x : Fin d → M`. -/
 @[simp, grind =]
 theorem realize_existsTuple_iff {α : Type*} (d : ℕ) (φ : L.BoundedFormula (α ⊕ Fin d) 0)
@@ -89,9 +93,11 @@ theorem realize_existsTuple_iff {α : Type*} (d : ℕ) (φ : L.BoundedFormula (�
 `L.BoundedFormula (α ⊕ Fin d) 0`. -/
 def forallTuple {α : Type*} (d : ℕ) (φ : L.BoundedFormula (α ⊕ Fin d) 0) :
     L.BoundedFormula α 0 := (relabelVars _root_.id φ).alls
+
 /-- Definitional unfolding of `BoundedFormula.forallTuple`. -/
 lemma forallTuple_def {α : Type*} (d : ℕ) (φ : L.BoundedFormula (α ⊕ Fin d) 0) :
     forallTuple d φ = (relabelVars _root_.id φ).alls := rfl
+
 /-- Realization of `forallTuple d φ` quantifies universally over `x : Fin d → M`. -/
 @[simp, grind =]
 theorem realize_forallTuple_iff {α : Type*} (d : ℕ) (φ : L.BoundedFormula (α ⊕ Fin d) 0)
@@ -104,8 +110,10 @@ theorem realize_forallTuple_iff {α : Type*} (d : ℕ) (φ : L.BoundedFormula (�
 def sumFin : ∀ {m : ℕ}, (Fin m → ℕ) → ℕ
   | 0, _ => 0
   | _ + 1, ds => ds 0 + sumFin (Fin.tail ds)
+
 /-- Definitional unfolding of `sumFin` at `m = 0`. -/
 @[simp, grind =] lemma sumFin_zero (ds : Fin 0 → ℕ) : sumFin ds = 0 := rfl
+
 /-- Definitional unfolding of `sumFin` at `m + 1`. -/
 @[simp, grind =] lemma sumFin_succ {m : ℕ} (ds : Fin (m + 1) → ℕ) :
     sumFin ds = ds 0 + sumFin (Fin.tail ds) := rfl
@@ -132,11 +140,13 @@ def sigmaDimEquiv : ∀ {m : ℕ} (ds : Fin m → ℕ), (Σ i : Fin m, Fin (ds i
 def existsSigma {α : Type*} {m : ℕ} (ds : Fin m → ℕ)
     (φ : L.BoundedFormula (α ⊕ (Σ i : Fin m, Fin (ds i))) 0) : L.BoundedFormula α 0 :=
   existsTuple (sumFin ds) (relabelFree (Sum.map _root_.id ⇑(sigmaDimEquiv ds)) φ)
+
 /-- Definitional unfolding of `BoundedFormula.existsSigma`. -/
 lemma existsSigma_def {α : Type*} {m : ℕ} (ds : Fin m → ℕ)
     (φ : L.BoundedFormula (α ⊕ (Σ i : Fin m, Fin (ds i))) 0) :
     existsSigma ds φ =
       existsTuple (sumFin ds) (relabelFree (Sum.map _root_.id ⇑(sigmaDimEquiv ds)) φ) := rfl
+
 /-- Realization of `existsSigma ds φ` quantifies existentially over
 `u : (Σ i : Fin m, Fin (ds i)) → M`. -/
 @[simp, grind =]
@@ -154,11 +164,13 @@ theorem realize_existsSigma_iff {α : Type*} {m : ℕ} (ds : Fin m → ℕ)
 def forallSigma {α : Type*} {m : ℕ} (ds : Fin m → ℕ)
     (φ : L.BoundedFormula (α ⊕ (Σ i : Fin m, Fin (ds i))) 0) : L.BoundedFormula α 0 :=
   forallTuple (sumFin ds) (relabelFree (Sum.map _root_.id ⇑(sigmaDimEquiv ds)) φ)
+
 /-- Definitional unfolding of `BoundedFormula.forallSigma`. -/
 lemma forallSigma_def {α : Type*} {m : ℕ} (ds : Fin m → ℕ)
     (φ : L.BoundedFormula (α ⊕ (Σ i : Fin m, Fin (ds i))) 0) :
     forallSigma ds φ =
       forallTuple (sumFin ds) (relabelFree (Sum.map _root_.id ⇑(sigmaDimEquiv ds)) φ) := rfl
+
 /-- Realization of `forallSigma ds φ` quantifies universally over
 `u : (Σ i : Fin m, Fin (ds i)) → M`. -/
 @[simp, grind =]
@@ -249,12 +261,16 @@ def id (L : Language.{u, v}) : L.PiecewiseInterpretation L where
 
 /-- Number of pieces of `PiecewiseInterpretation.id L` is `1`. -/
 @[simp, grind =] lemma id_numPieces : (PiecewiseInterpretation.id L).numPieces = 1 := rfl
+
 /-- Every piece of `PiecewiseInterpretation.id L` has dimension `1`. -/
 @[simp, grind =] lemma id_dim (p : Fin 1) : (PiecewiseInterpretation.id L).dim p = 1 := rfl
+
 /-- Parameter dimension of `PiecewiseInterpretation.id L` is `0`. -/
 @[simp, grind =] lemma id_paramDim : (PiecewiseInterpretation.id L).paramDim = 0 := rfl
+
 /-- Parameter formula of `PiecewiseInterpretation.id L` is `⊤`. -/
 @[simp, grind =] lemma id_paramFormula : (PiecewiseInterpretation.id L).paramFormula = ⊤ := rfl
+
 /-- Domain formula of `PiecewiseInterpretation.id L` is `⊤`. -/
 @[simp, grind =] lemma id_domFormula (p : Fin 1) :
     (PiecewiseInterpretation.id L).domFormula p = ⊤ := rfl
@@ -269,10 +285,12 @@ abbrev PieceTuple (M : Type w) : Type w := Σ p : Fin I.numPieces, Fin (I.dim p)
 /-- The interpreted domain subset $D_I(M, w)$ of `I.PieceTuple M` at parameter tuple `w`. -/
 def domSet (M : Type w) [L.Structure M] (w : Fin I.paramDim → M) : Set (I.PieceTuple M) :=
   {x : I.PieceTuple M | (I.domFormula x.1).Realize (Sum.elim w x.2) default}
+
 /-- Definitional unfolding of `I.domSet M w`. -/
 lemma domSet_def (M : Type w) [L.Structure M] (w : Fin I.paramDim → M) :
     I.domSet M w = {x : I.PieceTuple M | (I.domFormula x.1).Realize (Sum.elim w x.2) default} :=
   rfl
+
 /-- Membership `x ∈ I.domSet M w` holds iff `I.domFormula x.1` holds at `(w, x.2)`. -/
 @[simp, grind =]
 lemma mem_domSet_iff [L.Structure M] {w : Fin I.paramDim → M} {x : I.PieceTuple M} :
@@ -286,6 +304,7 @@ abbrev InterpretedDomain (M : Type w) [L.Structure M] (w : Fin I.paramDim → M)
 def EquivRel (M : Type w) [L.Structure M] (w : Fin I.paramDim → M)
     (x y : I.InterpretedDomain M w) : Prop :=
   (I.eqFormula x.1.1 y.1.1).Realize (Sum.elim w (Sum.elim x.1.2 y.1.2)) default
+
 /-- Characterization of `I.EquivRel M w x y`. -/
 @[simp, grind =]
 lemma equivRel_iff [L.Structure M] {w : Fin I.paramDim → M} (x y : I.InterpretedDomain M w) :
@@ -297,10 +316,12 @@ lemma equivRel_iff [L.Structure M] {w : Fin I.paramDim → M} (x y : I.Interpret
 def interpretedSetoid (M : Type w) [L.Structure M] (w : Fin I.paramDim → M)
     (heq : Equivalence (I.EquivRel M w)) : Setoid (I.InterpretedDomain M w) :=
   ⟨I.EquivRel M w, heq⟩
+
 /-- Definitional unfolding of `I.interpretedSetoid M w heq`. -/
 lemma interpretedSetoid_def (M : Type w) [L.Structure M] (w : Fin I.paramDim → M)
     (heq : Equivalence (I.EquivRel M w)) :
     I.interpretedSetoid M w heq = ⟨I.EquivRel M w, heq⟩ := rfl
+
 /-- The underlying relation of `I.interpretedSetoid M w heq` is `I.EquivRel M w`. -/
 @[simp] lemma interpretedSetoid_r (M : Type w) [L.Structure M] (w : Fin I.paramDim → M)
     (heq : Equivalence (I.EquivRel M w)) :
@@ -316,10 +337,12 @@ def quotientMk {M : Type w} [L.Structure M] {w : Fin I.paramDim → M}
     (heq : Equivalence (I.EquivRel M w)) (x : I.InterpretedDomain M w) :
     I.InterpretedQuotient M w heq :=
   Quotient.mk (I.interpretedSetoid M w heq) x
+
 /-- Definitional unfolding of `I.quotientMk heq x`. -/
 lemma quotientMk_def {M : Type w} [L.Structure M] {w : Fin I.paramDim → M}
     (heq : Equivalence (I.EquivRel M w)) (x : I.InterpretedDomain M w) :
     I.quotientMk heq x = Quotient.mk (I.interpretedSetoid M w heq) x := rfl
+
 /-- Two domain elements have equal quotient classes iff they satisfy `I.EquivRel M w`. -/
 @[simp, grind =]
 lemma quotientMk_eq_iff {M : Type w} [L.Structure M] {w : Fin I.paramDim → M}
@@ -397,6 +420,7 @@ pointwise validity at every admissible parameter tuple. -/
 def ValidIn (M : Type w) [L.Structure M] : Prop :=
   (∃ w : Fin I.paramDim → M, I.paramFormula.Realize w default) ∧
   ∀ w : Fin I.paramDim → M, I.paramFormula.Realize w default → I.ValidAt M w
+
 /-- Definitional unfolding of `I.ValidIn M`. -/
 @[grind =]
 lemma validIn_iff (M : Type w) [L.Structure M] :
@@ -419,6 +443,7 @@ def InterpretsAt (M : Type w) [L.Structure M] (N : Type w') [L'.Structure N]
   (∀ {m : ℕ} (R : L'.Relations m) (zs : Fin m → I.PieceTuple M), (∀ i, zs i ∈ I.domSet M w) →
     ((I.relFormula R (fun i ↦ (zs i).1)).Realize
       (Sum.elim w (fun a ↦ (zs a.1).2 a.2)) default ↔ Structure.RelMap R (π ∘ zs)))
+
 /-- Unfolds `I.InterpretsAt M N w π`. -/
 @[grind =]
 lemma interpretsAt_iff (M : Type w) [L.Structure M] (N : Type w') [L'.Structure N]
@@ -447,12 +472,15 @@ variable {I : L.PiecewiseInterpretation L'} {M : Type w} [L.Structure M]
 /-- Domain nonemptiness extracted from `I.ValidAt M w`. -/
 theorem ValidAt.nonempty {w : Fin I.paramDim → M} (hV : I.ValidAt M w) :
     (I.domSet M w).Nonempty := hV.1
+
 /-- Equivalence of `I.EquivRel M w` extracted from `I.ValidAt M w`. -/
 theorem ValidAt.equivalence {w : Fin I.paramDim → M} (hV : I.ValidAt M w) :
     Equivalence (I.EquivRel M w) := hV.2.1
+
 /-- Existence of an admissible parameter tuple extracted from `I.ValidIn M`. -/
 theorem ValidIn.nonempty_param (hV : I.ValidIn M) :
     ∃ w : Fin I.paramDim → M, I.paramFormula.Realize w default := hV.1
+
 /-- Pointwise validity extracted from `I.ValidIn M` at an admissible parameter tuple. -/
 theorem ValidIn.validAt (hV : I.ValidIn M) {w : Fin I.paramDim → M}
     (hw : I.paramFormula.Realize w default) : I.ValidAt M w := hV.2 w hw
@@ -463,11 +491,13 @@ noncomputable def ValidAt.proj {w : Fin I.paramDim → M} (hV : I.ValidAt M w)
   classical
   exact if hx : x ∈ I.domSet M w then I.quotientMk hV.equivalence ⟨x, hx⟩
     else I.quotientMk hV.equivalence ⟨hV.nonempty.some, hV.nonempty.some_mem⟩
+
 /-- On elements in `I.domSet M w`, `hV.proj` equals `I.quotientMk`. -/
 @[simp, grind =]
 theorem ValidAt.proj_of_mem {w : Fin I.paramDim → M} (hV : I.ValidAt M w)
     {x : I.PieceTuple M} (hx : x ∈ I.domSet M w) :
     hV.proj x = I.quotientMk hV.equivalence ⟨x, hx⟩ := by simp [ValidAt.proj, hx]
+
 /-- On domain elements `x : I.InterpretedDomain M w`, `hV.proj x.1` equals `I.quotientMk`. -/
 @[grind =]
 theorem ValidAt.proj_coe {w : Fin I.paramDim → M} (hV : I.ValidAt M w)
@@ -524,12 +554,14 @@ variable [L'.Structure N]
 /-- Surjectivity of `π` on `I.domSet M w` from `I.InterpretsAt M N w π`. -/
 lemma InterpretsAt.surjOn_dom {w : Fin I.paramDim → M} {π : I.PieceTuple M → N}
     (hI : I.InterpretsAt M N w π) (b : N) : ∃ a ∈ I.domSet M w, π a = b := hI.1 b
+
 /-- Equality-kernel equivalence on `I.domSet M w` from `I.InterpretsAt M N w π`. -/
 lemma InterpretsAt.eqFormula_iff {w : Fin I.paramDim → M} {π : I.PieceTuple M → N}
     (hI : I.InterpretsAt M N w π) {a₁ a₂ : I.PieceTuple M}
     (ha₁ : a₁ ∈ I.domSet M w) (ha₂ : a₂ ∈ I.domSet M w) :
     (I.eqFormula a₁.1 a₂.1).Realize (Sum.elim w (Sum.elim a₁.2 a₂.2)) default ↔ π a₁ = π a₂ :=
   hI.2.1 ha₁ ha₂
+
 /-- Function-graph equivalence on `I.domSet M w` from `I.InterpretsAt M N w π`. -/
 lemma InterpretsAt.funFormula_iff {w : Fin I.paramDim → M} {π : I.PieceTuple M → N}
     (hI : I.InterpretsAt M N w π) {m : ℕ} (f : L'.Functions m) (zs : Fin m → I.PieceTuple M)
@@ -537,12 +569,14 @@ lemma InterpretsAt.funFormula_iff {w : Fin I.paramDim → M} {π : I.PieceTuple 
     (I.funFormula f (fun i ↦ (zs i).1) y.1).Realize
         (Sum.elim w (Sum.elim (fun a ↦ (zs a.1).2 a.2) y.2)) default ↔
       Structure.funMap f (π ∘ zs) = π y := hI.2.2.1 f zs y hzs hy
+
 /-- Relation equivalence on `I.domSet M w` from `I.InterpretsAt M N w π`. -/
 lemma InterpretsAt.relFormula_iff {w : Fin I.paramDim → M} {π : I.PieceTuple M → N}
     (hI : I.InterpretsAt M N w π) {m : ℕ} (R : L'.Relations m) (zs : Fin m → I.PieceTuple M)
     (hzs : ∀ i, zs i ∈ I.domSet M w) :
     (I.relFormula R (fun i ↦ (zs i).1)).Realize (Sum.elim w (fun a ↦ (zs a.1).2 a.2)) default ↔
       Structure.RelMap R (π ∘ zs) := hI.2.2.2 R zs hzs
+
 /-- Under `hI : I.InterpretsAt M N w π`, `I.EquivRel M w x y` holds iff `π x.1 = π y.1`. -/
 lemma InterpretsAt.equivRel_iff {w : Fin I.paramDim → M} {π : I.PieceTuple M → N}
     (hI : I.InterpretsAt M N w π) (x y : I.InterpretedDomain M w) :
@@ -577,6 +611,7 @@ noncomputable def InterpretsAt.quotientEquiv {w : Fin I.paramDim → M} {π : I.
 lemma InterpretsAt.quotientEquiv_mk {w : Fin I.paramDim → M} {π : I.PieceTuple M → N}
     (hI : I.InterpretsAt M N w π) (x : I.InterpretedDomain M w) :
     hI.quotientEquiv (I.quotientMk hI.equivalence_equivRel x) = π x.1 := rfl
+
 /-- The inverse of `hI.quotientEquiv` sends `π x.1` to the equivalence class of `x`. -/
 @[simp]
 lemma InterpretsAt.quotientEquiv_symm_apply {w : Fin I.paramDim → M} {π : I.PieceTuple M → N}
@@ -602,6 +637,7 @@ noncomputable def InterpretsAt.quotientIso {w : Fin I.paramDim → M} {π : I.Pi
   let : L'.Structure (I.InterpretedQuotient M w hI.equivalence_equivRel) := hI.quotientStructure
   { toEquiv := hI.quotientEquiv, map_fun' := fun _ _ ↦ hI.quotientEquiv.apply_symm_apply _,
     map_rel' := fun _ _ ↦ Iff.rfl }
+
 /-- `hI.quotientIso` maps the equivalence class of `x` to `π x.1`. -/
 @[simp, grind =]
 lemma InterpretsAt.quotientIso_apply {w : Fin I.paramDim → M} {π : I.PieceTuple M → N}
@@ -660,35 +696,42 @@ variable (I : L.PiecewiseInterpretation L')
 def domAt {γ : Type*} (pw : Fin I.paramDim → γ) (p : Fin I.numPieces)
     (px : Fin (I.dim p) → γ) : L.BoundedFormula γ 0 :=
   relabelFree (Sum.elim pw px) (I.domFormula p)
+
 /-- Definitional unfolding of `I.domAt`. -/
 lemma domAt_def {γ : Type*} (pw : Fin I.paramDim → γ) (p : Fin I.numPieces)
     (px : Fin (I.dim p) → γ) :
     I.domAt pw p px = relabelFree (Sum.elim pw px) (I.domFormula p) := rfl
+
 /-- Embeds `I.eqFormula p q` into context `γ` via `pw`, `px`, and `qy`. -/
 def eqAt {γ : Type*} (pw : Fin I.paramDim → γ) (p q : Fin I.numPieces)
     (px : Fin (I.dim p) → γ) (qy : Fin (I.dim q) → γ) : L.BoundedFormula γ 0 :=
   relabelFree (Sum.elim pw (Sum.elim px qy)) (I.eqFormula p q)
+
 /-- Definitional unfolding of `I.eqAt`. -/
 lemma eqAt_def {γ : Type*} (pw : Fin I.paramDim → γ) (p q : Fin I.numPieces)
     (px : Fin (I.dim p) → γ) (qy : Fin (I.dim q) → γ) :
     I.eqAt pw p q px qy = relabelFree (Sum.elim pw (Sum.elim px qy)) (I.eqFormula p q) := rfl
+
 /-- Embeds `I.funFormula f ps q` into context `γ` via `pw`, `px`, and `qy`. -/
 def funAt {γ : Type*} (pw : Fin I.paramDim → γ) {m : ℕ} (f : L'.Functions m)
     (ps : Fin m → Fin I.numPieces) (q : Fin I.numPieces)
     (px : ∀ i : Fin m, Fin (I.dim (ps i)) → γ) (qy : Fin (I.dim q) → γ) :
     L.BoundedFormula γ 0 :=
   relabelFree (Sum.elim pw (Sum.elim (fun a ↦ px a.1 a.2) qy)) (I.funFormula f ps q)
+
 /-- Definitional unfolding of `I.funAt`. -/
 lemma funAt_def {γ : Type*} (pw : Fin I.paramDim → γ) {m : ℕ} (f : L'.Functions m)
     (ps : Fin m → Fin I.numPieces) (q : Fin I.numPieces)
     (px : ∀ i : Fin m, Fin (I.dim (ps i)) → γ) (qy : Fin (I.dim q) → γ) :
     I.funAt pw f ps q px qy =
       relabelFree (Sum.elim pw (Sum.elim (fun a ↦ px a.1 a.2) qy)) (I.funFormula f ps q) := rfl
+
 /-- Embeds `I.relFormula R ps` into context `γ` via `pw` and `px`. -/
 def relAt {γ : Type*} (pw : Fin I.paramDim → γ) {m : ℕ} (R : L'.Relations m)
     (ps : Fin m → Fin I.numPieces) (px : ∀ i : Fin m, Fin (I.dim (ps i)) → γ) :
     L.BoundedFormula γ 0 :=
   relabelFree (Sum.elim pw (fun a ↦ px a.1 a.2)) (I.relFormula R ps)
+
 /-- Definitional unfolding of `I.relAt`. -/
 lemma relAt_def {γ : Type*} (pw : Fin I.paramDim → γ) {m : ℕ} (R : L'.Relations m)
     (ps : Fin m → Fin I.numPieces) (px : ∀ i : Fin m, Fin (I.dim (ps i)) → γ) :
@@ -702,6 +745,7 @@ lemma realize_domAt {M : Type w} [L.Structure M] {γ : Type*} (pw : Fin I.paramD
       (⟨p, fun j ↦ v (px j)⟩ : I.PieceTuple M) ∈ I.domSet M (v ∘ pw) := by
   rw [domAt, realize_relabelFree, mem_domSet_iff]
   exact iff_of_eq (congrArg (fun u ↦ (I.domFormula p).Realize u default) (by ext (_ | _) <;> rfl))
+
 /-- Realization characterization of `I.eqAt`. -/
 lemma realize_eqAt {M : Type w} [L.Structure M] {γ : Type*} (pw : Fin I.paramDim → γ)
     (p q : Fin I.numPieces) (px : Fin (I.dim p) → γ) (qy : Fin (I.dim q) → γ) (v : γ → M) :
@@ -710,6 +754,7 @@ lemma realize_eqAt {M : Type w} [L.Structure M] {γ : Type*} (pw : Fin I.paramDi
   rw [eqAt, realize_relabelFree]
   exact iff_of_eq (congrArg (fun u ↦ (I.eqFormula p q).Realize u default)
     (by ext (_ | (_ | _)) <;> rfl))
+
 /-- Realization characterization of `I.funAt`. -/
 lemma realize_funAt {M : Type w} [L.Structure M] {γ : Type*} (pw : Fin I.paramDim → γ)
     {m : ℕ} (f : L'.Functions m) (ps : Fin m → Fin I.numPieces) (q : Fin I.numPieces)
@@ -719,6 +764,7 @@ lemma realize_funAt {M : Type w} [L.Structure M] {γ : Type*} (pw : Fin I.paramD
   rw [funAt, realize_relabelFree]
   exact iff_of_eq (congrArg (fun u ↦ (I.funFormula f ps q).Realize u default)
     (by ext (_ | (_ | _)) <;> rfl))
+
 /-- Realization characterization of `I.relAt`. -/
 lemma realize_relAt {M : Type w} [L.Structure M] {γ : Type*} (pw : Fin I.paramDim → γ)
     {m : ℕ} (R : L'.Relations m) (ps : Fin m → Fin I.numPieces)
@@ -732,6 +778,7 @@ lemma realize_relAt {M : Type w} [L.Structure M] {γ : Type*} (pw : Fin I.paramD
 /-- Constructive sentence asserting existence of a parameter tuple satisfying `I.paramFormula`. -/
 def existsParam : L.Sentence :=
   existsTuple I.paramDim (relabelFree Sum.inr I.paramFormula)
+
 /-- Definitional unfolding of `I.existsParam`. -/
 lemma existsParam_def :
     I.existsParam = existsTuple I.paramDim (relabelFree Sum.inr I.paramFormula) := rfl
@@ -748,6 +795,7 @@ theorem realize_existsParam_iff (M : Type w) [L.Structure M] :
 /-- Constructive universal parameter wrapper `∀ w, I.paramFormula w → φ w`. -/
 def forallParam (φ : L.BoundedFormula (Fin I.paramDim) 0) : L.Sentence :=
   forallTuple I.paramDim (relabelFree Sum.inr (I.paramFormula ⟹ φ))
+
 /-- Definitional unfolding of `I.forallParam`. -/
 lemma forallParam_def (φ : L.BoundedFormula (Fin I.paramDim) 0) :
     I.forallParam φ = forallTuple I.paramDim (relabelFree Sum.inr (I.paramFormula ⟹ φ)) := rfl
@@ -767,6 +815,7 @@ theorem realize_forallParam_iff (M : Type w) [L.Structure M]
 def domNonemptySentence : L.Sentence :=
   I.forallParam (listSup
     (List.ofFn fun p : Fin I.numPieces ↦ existsTuple (I.dim p) (I.domFormula p)))
+
 /-- Definitional unfolding of `I.domNonemptySentence`. -/
 lemma domNonemptySentence_def :
     I.domNonemptySentence = I.forallParam (listSup
@@ -776,6 +825,7 @@ lemma domNonemptySentence_def :
 def reflSentence (p : Fin I.numPieces) : L.Sentence :=
   I.forallParam (forallTuple (I.dim p)
     (I.domFormula p ⟹ I.eqAt Sum.inl p p Sum.inr Sum.inr))
+
 /-- Definitional unfolding of `I.reflSentence`. -/
 lemma reflSentence_def (p : Fin I.numPieces) :
     I.reflSentence p = I.forallParam (forallTuple (I.dim p)
@@ -788,6 +838,7 @@ def symmSentence (p q : Fin I.numPieces) : L.Sentence :=
         I.domAt (Sum.inl ∘ Sum.inl) q Sum.inr ⊓
         I.eqAt (Sum.inl ∘ Sum.inl) p q (Sum.inl ∘ Sum.inr) Sum.inr) ⟹
       I.eqAt (Sum.inl ∘ Sum.inl) q p Sum.inr (Sum.inl ∘ Sum.inr))))
+
 /-- Definitional unfolding of `I.symmSentence`. -/
 lemma symmSentence_def (p q : Fin I.numPieces) :
     I.symmSentence p q = I.forallParam (forallTuple (I.dim p) (forallTuple (I.dim q)
@@ -806,6 +857,7 @@ def transSentence (p q r : Fin I.numPieces) : L.Sentence :=
     ((I.domAt pw p px ⊓ I.domAt pw q py ⊓ I.domAt pw r pz ⊓
         I.eqAt pw p q px py ⊓ I.eqAt pw q r py pz) ⟹
       I.eqAt pw p r px pz))))
+
 /-- Definitional unfolding of `I.transSentence`. -/
 lemma transSentence_def (p q r : Fin I.numPieces) :
     I.transSentence p q r =
@@ -825,6 +877,7 @@ def funTotSentence {m : ℕ} (f : L'.Functions m) (ps : Fin m → Fin I.numPiece
       listSup (List.ofFn fun q : Fin I.numPieces ↦ existsTuple (I.dim q)
         (I.domAt (Sum.inl ∘ Sum.inl) q Sum.inr ⊓
           I.funAt (Sum.inl ∘ Sum.inl) f ps q (fun i j ↦ Sum.inl (Sum.inr ⟨i, j⟩)) Sum.inr))))
+
 /-- Definitional unfolding of `I.funTotSentence`. -/
 lemma funTotSentence_def {m : ℕ} (f : L'.Functions m) (ps : Fin m → Fin I.numPieces) :
     I.funTotSentence f ps = I.forallParam (forallSigma (fun i ↦ I.dim (ps i))
@@ -847,6 +900,7 @@ def funFunSentence {m : ℕ} (f : L'.Functions m) (ps : Fin m → Fin I.numPiece
         I.domAt pw q₁ py₁ ⊓ I.domAt pw q₂ py₂ ⊓
         I.funAt pw f ps q₁ pzs py₁ ⊓ I.funAt pw f ps q₂ pzs py₂) ⟹
       I.eqAt pw q₁ q₂ py₁ py₂))))
+
 /-- Definitional unfolding of `I.funFunSentence`. -/
 lemma funFunSentence_def {m : ℕ} (f : L'.Functions m) (ps : Fin m → Fin I.numPieces)
     (q₁ q₂ : Fin I.numPieces) :
@@ -879,6 +933,7 @@ def funCongSentence {m : ℕ} (f : L'.Functions m) (ps₁ ps₂ : Fin m → Fin 
           listInf (List.ofFn fun i : Fin m ↦ I.eqAt pw (ps₁ i) (ps₂ i) (pzs₁ i) (pzs₂ i)) ⊓
           I.eqAt pw q₁ q₂ py₁ py₂ ⊓ I.funAt pw f ps₁ q₁ pzs₁ py₁) ⟹
         I.funAt pw f ps₂ q₂ pzs₂ py₂)))))
+
 /-- Definitional unfolding of `I.funCongSentence`. -/
 lemma funCongSentence_def {m : ℕ} (f : L'.Functions m) (ps₁ ps₂ : Fin m → Fin I.numPieces)
     (q₁ q₂ : Fin I.numPieces) :
@@ -909,6 +964,7 @@ def relCongSentence {m : ℕ} (R : L'.Relations m) (ps₁ ps₂ : Fin m → Fin 
         listInf (List.ofFn fun i : Fin m ↦ I.eqAt pw (ps₁ i) (ps₂ i) (pzs₁ i) (pzs₂ i)) ⊓
         I.relAt pw R ps₁ pzs₁) ⟹
       I.relAt pw R ps₂ pzs₂)))
+
 /-- Definitional unfolding of `I.relCongSentence`. -/
 lemma relCongSentence_def {m : ℕ} (R : L'.Relations m) (ps₁ ps₂ : Fin m → Fin I.numPieces) :
     I.relCongSentence R ps₁ ps₂ =
@@ -941,6 +997,7 @@ def validityTheory : L.Theory :=
   Set.range (fun sr : Σ s : (Σ m, L'.Relations m),
       (Fin s.1 → Fin I.numPieces) × (Fin s.1 → Fin I.numPieces) ↦
     I.relCongSentence sr.1.2 sr.2.1 sr.2.2)
+
 /-- Definitional unfolding of `I.validityTheory`. -/
 lemma validityTheory_def :
     I.validityTheory =

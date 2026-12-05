@@ -30,9 +30,10 @@ transitive permutation group `Γ_i ≤ Sym(A_i)` on each color class.
   binary graph signature and its abelian-colored extension.
 * `PaperLib.FiniteModelTheory.HasAbelianColors`: the abelian coloring axiom bundle on a
   two-sorted structure.
-* `PaperLib.FiniteModelTheory.colorClass`, `PaperLib.FiniteModelTheory.colorGroup`,
-  `PaperLib.FiniteModelTheory.globalColorGroup`, `PaperLib.FiniteModelTheory.localMap`:
-  color classes, local/global abelian color groups, and local canonical orderings `map^i_a`.
+* `PaperLib.FiniteModelTheory.colorClass`,
+  `PaperLib.FiniteModelTheory.HasAbelianColors.colorGroup`,
+  `PaperLib.FiniteModelTheory.HasAbelianColors.localMap`: color classes, abelian color groups
+  `Γ_i`, and local canonical orderings `map^i_a`.
 * `PaperLib.FiniteModelTheory.relEncoding`, `PaperLib.FiniteModelTheory.LabelingCoset`:
   relative encodings `R^σ` of relations and labeling cosets `σ Λ`.
 
@@ -40,12 +41,13 @@ transitive permutation group `Γ_i ≤ Sym(A_i)` on each color class.
 
 * `PaperLib.FiniteModelTheory.regular_of_commGroup_faithful_transitive`: every faithful
   transitive action of an abelian group is regular (`g • x = x ↔ g = 1`), yielding a bijection
-  `G ≃ X`.
-* `PaperLib.FiniteModelTheory.localMap_coset`: `O(A_i) = map^i_a · Γ_i`.
-* `PaperLib.FiniteModelTheory.localMap_canonizes_phi`: `O(A_i)` canonizes `Φ(i, ·)`.
-* `PaperLib.FiniteModelTheory.initialCoset_eq_mul_globalGroup`: `C_0 = π Γ`.
-* `PaperLib.FiniteModelTheory.labelingCoset_inter`: the intersection of two labeling cosets is
-  either empty or a labeling coset of `Λ ∩ Λ'`.
+  `G ≃ X` (`PaperLib.FiniteModelTheory.orbitEquivOfCommGroup`).
+* `PaperLib.FiniteModelTheory.HasAbelianColors.localMap_comp_colorGroup`: precomposing
+  `localMap a` by `γ ∈ Γ_i` yields `localMap (γ⁻¹ a)`.
+* `PaperLib.FiniteModelTheory.HasAbelianColors.localMap_canonizes_phi`: `localMap a` and
+  `localMap b` induce the same conjugation action on `Γ_i`.
+* `PaperLib.FiniteModelTheory.labelingCoset_inter`: any nonempty intersection of two labeling
+  cosets `σ Λ` and `τ Λ'` equals `ρ (Λ ⊓ Λ')` for any `ρ ∈ σ Λ ∩ τ Λ'`.
 
 ## References
 

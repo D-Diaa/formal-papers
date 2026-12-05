@@ -27,7 +27,7 @@ This module develops scalar functors and componentwise binary products for grade
 3. **Flatness-free scalar extension (`PaperLib.GradedCorrespondence.baseChange`)**: over any
    commutative semiring `R` and arbitrary commutative `R`-algebra `S` (without flatness), extending
    total lifts along `S ⊗[R] -` defines a base-changed graded correspondence `baseChange C S`
-   commuting with `symm`, `liftLeftTotal`, `totalTransfer`, and pure-tensor piece transfers, with a
+   commuting with `liftLeftTotal`, `totalTransfer`, and pure-tensor piece transfers, with a
    canonical scalar-extension morphism `PaperLib.GradedCorrespondence.toBaseChangeHom` from `C` to
    `(baseChange C S).restrictScalars R`.
 4. **Componentwise product correspondences (`PaperLib.GradedCorrespondence.prod`)**: binary
@@ -59,18 +59,15 @@ All results are proved unconditionally under standard Lean axioms.
   `PaperLib.GradedCorrespondence.Hom.restrictScalars_id`,
   `PaperLib.GradedCorrespondence.Hom.restrictScalars_comp`: compatibility of scalar restriction
   with total lifts, total transfers, identity morphisms, and composition.
-* `PaperLib.GradedCorrespondence.baseChange_symm`,
-  `PaperLib.GradedCorrespondence.baseChange_liftLeftTotal`,
+* `PaperLib.GradedCorrespondence.baseChange_liftLeftTotal`,
   `PaperLib.GradedCorrespondence.baseChange_totalTransfer`,
   `PaperLib.GradedCorrespondence.baseChange_transfer_toBaseChange_tmul`: compatibility of
-  flatness-free base change with leg reversal, total lifts, total transfers, and pure-tensor piece
-  transfers.
-* `PaperLib.GradedCorrespondence.prod_symm`,
-  `PaperLib.GradedCorrespondence.prod_liftLeftTotal`,
+  flatness-free base change with total lifts, total transfers, and pure-tensor piece transfers.
+* `PaperLib.GradedCorrespondence.prod_liftLeftTotal`,
   `PaperLib.GradedCorrespondence.prod_totalTransfer`,
   `PaperLib.GradedCorrespondence.coe_prod_transfer_apply`,
-  `PaperLib.GradedCorrespondence.prod_transfer_apply`: leg reversal, total lift, total transfer,
-  and homogeneous piece transfer formulas for product correspondences.
+  `PaperLib.GradedCorrespondence.prod_transfer_apply`: total lift, total transfer, and homogeneous
+  piece transfer formulas for product correspondences.
 * `PaperLib.GradedCorrespondence.exists_nontrivial_prod_decomposition_int`,
   `PaperLib.GradedCorrespondence.exists_nontrivial_prod_and_baseChange_totalTransfer_int`:
   nontrivial `ℤ`-module existence results exercising `Decomposition.prod`, `prod`, `baseChange`,

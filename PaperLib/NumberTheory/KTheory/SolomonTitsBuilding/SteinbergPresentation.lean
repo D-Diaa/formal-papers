@@ -68,6 +68,7 @@ theorem mem_standardSubspace_iff_high_zero {n k : ℕ} (x : Fin n → F) :
     refine Submodule.sum_mem _ fun i hi ↦ Submodule.smul_mem _ _ ?_
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
     exact Submodule.subset_span ⟨i, hi, rfl⟩
+
 theorem finrank_standardSubspace_eq {n k : ℕ} (hk : k ≤ n) :
     Module.finrank F (standardSubspace F n k) = k := by
   have heq : standardSubspace F n k =
@@ -86,6 +87,7 @@ theorem finrank_standardSubspace_eq {n k : ℕ} (hk : k ≤ n) :
       (fun i _ ↦ ⟨⟨i.val, Nat.lt_of_lt_of_le i.isLt hk⟩,
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, i.isLt⟩, rfl⟩)
   rw [hcard, Finset.card_fin]
+
 theorem strictMono_nat_add_le {m : ℕ} {g : Fin m → ℕ} (hg : StrictMono g) {a b : Fin m}
     (hab : a ≤ b) : g a + (b.val - a.val) ≤ g b := by
   suffices h : ∀ d : ℕ, ∀ x y : Fin m, x ≤ y → y.val - x.val = d → g x + d ≤ g y from
@@ -107,6 +109,7 @@ theorem strictMono_nat_add_le {m : ℕ} {g : Fin m → ℕ} (hg : StrictMono g) 
     have h1 := ih x y' hle_y' (show y.val - 1 - x.val = d by omega)
     have h2 := hg hlt_y'
     omega
+
 theorem isEmpty_chainSimplex_properSubspacePoset {n q : ℕ} (hq : n ≤ q + 1) :
     IsEmpty (ChainSimplex (ProperSubspacePoset F n) q) := by
   refine ⟨fun c ↦ ?_⟩
@@ -119,6 +122,7 @@ theorem isEmpty_chainSimplex_properSubspacePoset {n q : ℕ} (hq : n ≤ q + 1) 
     simpa [g, Module.finrank_eq_card_basis (Pi.basisFun F (Fin n))] using
       (c (Fin.last q)).subspaceRank_lt_finrank
   omega
+
 /-- Equivalence between `CompleteFlag F (Fin n → F) n` and top `(n - 2)`-simplices. -/
 noncomputable def completeFlagEquivChainSimplex {n : ℕ} (hn : 2 ≤ n) :
     CompleteFlag F (Fin n → F) n ≃ ChainSimplex (ProperSubspacePoset F n) (n - 2) where
@@ -145,14 +149,17 @@ noncomputable def completeFlagEquivChainSimplex {n : ℕ} (hn : 2 ≤ n) :
         omega }
   left_inv C := CompleteFlag.ext (funext fun _ ↦ rfl)
   right_inv c := ChainSimplex.ext (funext fun _ ↦ rfl)
+
 @[simp]
 theorem completeFlagEquivChainSimplex_apply {n : ℕ} (hn : 2 ≤ n)
     (C : CompleteFlag F (Fin n → F) n) (k : Fin ((n - 2) + 1)) :
     completeFlagEquivChainSimplex hn C k = C.flag ⟨k.val, by omega⟩ := rfl
+
 @[simp]
 theorem completeFlagEquivChainSimplex_symm_flag {n : ℕ} (hn : 2 ≤ n)
     (c : ChainSimplex (ProperSubspacePoset F n) (n - 2)) (j : Fin (n - 1)) :
     ((completeFlagEquivChainSimplex hn).symm c).flag j = c ⟨j.val, by omega⟩ := rfl
+
 /-- Identification of `SteinbergModuleStd F n` (`2 ≤ n`) with top cycles `Z_{n-2}(T_n(F))`. -/
 noncomputable def steinbergStdCycleEquiv {n : ℕ} (hn : 2 ≤ n) :
     SteinbergModuleStd F n ≃ₗ[ℤ] posetCycles (ProperSubspacePoset F n) (n - 2) :=
@@ -165,12 +172,14 @@ noncomputable def steinbergStdCycleEquiv {n : ℕ} (hn : 2 ≤ n) :
           (by omega)).false d |>.elim
       rw [hy, map_zero] at hyz
       exact Subtype.ext hyz.symm))
+
 theorem steinbergStdCycleEquiv_apartmentClass {n : ℕ} (hn : 2 ≤ n)
     (b : Module.Basis (Fin n) F (Fin n → F)) :
     steinbergStdCycleEquiv hn (apartmentClass hn b) =
       ⟨apartmentCycle hn b, apartmentCycle_mem_posetCycles hn b⟩ := by
   rw [steinbergStdCycleEquiv, LinearEquiv.trans_apply, equivReducedHomology_apartmentClass,
     Submodule.quotEquivOfEqBot_apply_mk]
+
 theorem opposite_sup_eq_top {n : ℕ} (hn : 2 ≤ n) (C : OppositeChamber F n) {r : ℕ}
     (hr : r < n - 1) :
     standardSubspace F n (n - 1 - r) ⊔ (C.1.flag ⟨r, hr⟩).toSubmodule = ⊤ := by
@@ -184,12 +193,14 @@ theorem opposite_sup_eq_top {n : ℕ} (hn : 2 ≤ n) (C : OppositeChamber F n) {
   dsimp only at hsum
   rw [hsum, finrank_top, Module.finrank_eq_card_basis (Pi.basisFun F (Fin n)), Fintype.card_fin]
   omega
+
 theorem opposite_single_mem_sup {n : ℕ} (hn : 2 ≤ n) (C : OppositeChamber F n) {r : ℕ}
     (hr : r < n - 1) :
     Pi.single (⟨n - 1 - r, by omega⟩ : Fin n) (1 : F) ∈
       standardSubspace F n (n - 1 - r) ⊔ (C.1.flag ⟨r, hr⟩).toSubmodule := by
   rw [opposite_sup_eq_top hn C hr]
   exact Submodule.mem_top
+
 /-- `r`-th unitriangular vector in `W_r ∩ (e_{n-1-r} + U_{n-1-r})` adapted to `C`. -/
 noncomputable def oppositeAdaptedVec {n : ℕ} (hn : 2 ≤ n) (C : OppositeChamber F n) (r : Fin n) :
     Fin n → F :=
@@ -286,6 +297,7 @@ theorem basisFlagSimplex_oppositeAdaptedBasis_one {n : ℕ} (hn : 2 ≤ n) (C : 
       ((oppositeAdaptedVec_diag_and_above hn C a).2.2 (by omega))
   · rw [finrank_basisSpanSubspace_card, card_prefixFinset 1 (by omega),
       C.1.finrank_flag ⟨k.val, by omega⟩]
+
 theorem eq_one_of_isOpposite_oppositeAdaptedBasis {n : ℕ} (hn : 2 ≤ n) (C : OppositeChamber F n)
     {σ : Equiv.Perm (Fin n)}
     (hopp : IsOppositeToStandard F n
@@ -333,6 +345,7 @@ theorem eq_one_of_isOpposite_oppositeAdaptedBasis {n : ℕ} (hn : 2 ≤ n) (C : 
       have hsk : σ k = k := Fin.ext (ih k.val hlt_m k.isLt)
       have hkval : k.val = m := congrArg Fin.val (σ.injective hsk)
       omega
+
 /-- Restriction of `(n - 2)`-chains to coefficients on `OppositeChamber F n`. -/
 noncomputable def oppositeChamberChainCoord {n : ℕ} (hn : 2 ≤ n) :
     PosetChain (ProperSubspacePoset F n) (n - 2) →ₗ[ℤ] (OppositeChamber F n →₀ ℤ) := by
@@ -341,6 +354,7 @@ noncomputable def oppositeChamberChainCoord {n : ℕ} (hn : 2 ≤ n) :
     if hopp : IsOppositeToStandard F n ((completeFlagEquivChainSimplex hn).symm c) then
       Finsupp.single (⟨(completeFlagEquivChainSimplex hn).symm c, hopp⟩ : OppositeChamber F n) 1
     else 0
+
 theorem oppositeChamberChainCoord_apply {n : ℕ} (hn : 2 ≤ n)
     (z : PosetChain (ProperSubspacePoset F n) (n - 2)) (C : OppositeChamber F n) :
     oppositeChamberChainCoord hn z C = z (completeFlagEquivChainSimplex hn C.1) := by
@@ -369,6 +383,7 @@ theorem oppositeChamberChainCoord_apply {n : ℕ} (hn : 2 ≤ n)
         rw [Finsupp.coe_smul, Pi.smul_apply]
         exact smul_eq_zero_of_right a (Finsupp.single_eq_of_ne (Ne.symm hne))
       · simp
+
 /-- Coordinate linear map `SteinbergModuleStd F n →ₗ[ℤ] (OppositeChamber F n →₀ ℤ)`. -/
 noncomputable def oppositeChamberCoord {n : ℕ} (hn : 2 ≤ n) :
     SteinbergModuleStd F n →ₗ[ℤ] (OppositeChamber F n →₀ ℤ) :=
@@ -418,9 +433,11 @@ end AdaptedBasis
 /-- Subposet of `ProperSubspacePoset F n` of subspaces not complementary to `U_1 = F e_0`. -/
 abbrev NonOppSubposet (F : Type u) [DivisionRing F] (n : ℕ) : Type u :=
   {W : ProperSubspacePoset F n // ¬ IsCompl (standardSubspace F n 1) W.toSubmodule}
+
 /-- Hyperplanes in `ProperSubspacePoset F n` complementary to `U_1 = F e_0`. -/
 abbrev OppHyperplane (F : Type u) [DivisionRing F] (n : ℕ) : Type u :=
   {H : ProperSubspacePoset F n // IsCompl (standardSubspace F n 1) H.toSubmodule}
+
 /-- Tail coordinate projection `(Fin (m + 1) → F) →ₗ[F] (Fin m → F)` forgetting index `0`. -/
 def tailProj (F : Type u) [DivisionRing F] (m : ℕ) : (Fin (m + 1) → F) →ₗ[F] (Fin m → F) where
   toFun x i := x i.succ
@@ -440,9 +457,11 @@ noncomputable def stdLineProper {n : ℕ} (hn : 2 ≤ n) : ProperSubspacePoset F
     · rw [htop, finrank_top, Module.finrank_eq_card_basis (Pi.basisFun F (Fin n)),
         Fintype.card_fin] at hfr
       omega⟩
+
 @[simp]
 theorem stdLineProper_toSubmodule {n : ℕ} (hn : 2 ≤ n) :
     (stdLineProper (F := F) hn).toSubmodule = standardSubspace F n 1 := rfl
+
 theorem eq_of_le_stdLine_of_ne_bot {n : ℕ} (hn : 2 ≤ n) {U : Submodule F (Fin n → F)}
     (hle : U ≤ standardSubspace F n 1) (hne : U ≠ ⊥) :
     U = standardSubspace F n 1 := by
@@ -459,6 +478,7 @@ theorem eq_of_le_stdLine_of_ne_bot {n : ℕ} (hn : 2 ≤ n) {U : Submodule F (Fi
   have hle_fr := Submodule.finrank_mono hle
   have hfr1 := finrank_standardSubspace_eq (F := F) (n := n) (k := 1) (by omega)
   exact Submodule.eq_of_le_of_finrank_eq hle (by omega)
+
 theorem not_isCompl_stdLine_iff {n : ℕ} (hn : 2 ≤ n) (W : ProperSubspacePoset F n) :
     ¬ IsCompl (standardSubspace F n 1) W.toSubmodule ↔
       standardSubspace F n 1 ⊔ W.toSubmodule ≠ ⊤ := by
@@ -472,6 +492,7 @@ theorem not_isCompl_stdLine_iff {n : ℕ} (hn : 2 ≤ n) (W : ProperSubspacePose
   have hwt : W.toSubmodule = ⊤ := (sup_eq_right.mpr hsub).symm.trans hsup
   rw [properSubspace_toSubmodule_eq] at hwt
   exact W.ne_top hwt
+
 theorem subsingleton_reducedPosetHomology_nonOppSubposet {n : ℕ} (hn : 2 ≤ n) (q : ℕ) :
     Subsingleton (ReducedPosetHomology (NonOppSubposet F n) q) := by
   let q₀ : NonOppSubposet F n := ⟨stdLineProper hn,
@@ -491,6 +512,7 @@ theorem subsingleton_reducedPosetHomology_nonOppSubposet {n : ℕ} (hn : 2 ≤ n
   exact subsingleton_reducedPosetHomology_of_conical q₀ f
     (fun W ↦ ⟨Subtype.mk_le_mk.mpr (ProperSubspace.le_iff.mpr le_sup_right),
       Subtype.mk_le_mk.mpr (ProperSubspace.le_iff.mpr le_sup_left)⟩) q
+
 theorem not_lt_of_oppHyperplane {n : ℕ} (hn : 2 ≤ n) (H : OppHyperplane F n)
     (W : ProperSubspacePoset F n) : ¬ H.1 < W := by
   intro hlt
@@ -504,6 +526,7 @@ theorem not_lt_of_oppHyperplane {n : ℕ} (hn : 2 ≤ n) (H : OppHyperplane F n)
     simpa [Module.finrank_eq_card_basis (Pi.basisFun F (Fin n))] using W.subspaceRank_lt_finrank
   rw [ProperSubspace.subspaceRank_def, ← properSubspace_toSubmodule_eq] at hlt_fr
   omega
+
 /-- Order isomorphism between the lower link `{W // W < H}` and `ProperSubspace F H`. -/
 def lowerLinkSubspaceOrderIso {V : Type v} [AddCommGroup V] [Module F V]
     (H : ProperSubspace F V) :
@@ -545,6 +568,7 @@ def lowerLinkSubspaceOrderIso {V : Type v} [AddCommGroup V] [Module F V]
     refine ⟨fun hle ↦ ProperSubspace.le_iff.mpr fun x hx ↦ ?_,
       fun hle ↦ ProperSubspace.le_iff.mpr (Submodule.comap_mono (ProperSubspace.le_iff.mp hle))⟩
     exact ProperSubspace.le_iff.mp hle (x := ⟨x, (ProperSubspace.lt_iff.mp W₁.2).le hx⟩) hx
+
 theorem ker_tailProj (m : ℕ) :
     LinearMap.ker (tailProj F m) = standardSubspace F (m + 1) 1 := by
   ext x
@@ -554,6 +578,7 @@ theorem ker_tailProj (m : ℕ) :
   · simp only [Fin.val_zero] at hi
     omega
   · exact congrFun hx j
+
 /-- `F`-linear equivalence `H ≃ₗ[F] (Fin m → F)` given by restricting `tailProj` to `H`. -/
 noncomputable def hyperplaneEquiv {m : ℕ} (H : OppHyperplane F (m + 1)) :
     H.1.1 ≃ₗ[F] (Fin m → F) :=
@@ -578,10 +603,12 @@ noncomputable def hyperplaneEquiv {m : ℕ} (H : OppHyperplane F (m + 1)) :
             rw [map_add, add_sub_cancel_left]
           _ = tailProj F m (Fin.cons 0 y) := by rw [huh, hu0, sub_zero]
           _ = y := funext fun j ↦ @Fin.cons_succ m (fun _ ↦ F) 0 y j⟩
+
 /-- Order isomorphism identifying `{W // W < H.1}` with `ProperSubspacePoset F m`. -/
 noncomputable def lowerLinkOrderIso {m : ℕ} (H : OppHyperplane F (m + 1)) :
     {W : ProperSubspacePoset F (m + 1) // W < H.1} ≃o ProperSubspacePoset F m :=
   (lowerLinkSubspaceOrderIso H.1).trans (properSubspaceOrderIso (hyperplaneEquiv H))
+
 theorem mem_lowerLinkOrderIso_iff {m : ℕ} (H : OppHyperplane F (m + 1))
     (W : {W : ProperSubspacePoset F (m + 1) // W < H.1}) (y : Fin m → F) :
     y ∈ (lowerLinkOrderIso H W).toSubmodule ↔ ∃ x ∈ W.1.toSubmodule, tailProj F m x = y := by
@@ -593,6 +620,7 @@ theorem mem_lowerLinkOrderIso_iff {m : ℕ} (H : OppHyperplane F (m + 1))
   simp only [Submodule.mem_map, Submodule.mem_comap, Submodule.coe_subtype]
   exact ⟨fun ⟨x, hx, hxy⟩ ↦ ⟨x.1, hx, hxy⟩,
     fun ⟨x, hx, hxy⟩ ↦ ⟨⟨x, (ProperSubspace.lt_iff.mp W.2).le hx⟩, hx, hxy⟩⟩
+
 /-- Cone of an `r`-simplex `d` of `ProperSubspacePoset F m` with top vertex `H.1`. -/
 noncomputable def coneLinkSimplex {m r : ℕ} (H : OppHyperplane F (m + 1))
     (d : ChainSimplex (ProperSubspacePoset F m) r) :
@@ -604,21 +632,25 @@ noncomputable def coneLinkSimplex {m r : ℕ} (H : OppHyperplane F (m + 1))
       exact (lowerLinkOrderIso H).symm.strictMono (d.strictMono' Fin.castSucc_lt_succ)
     · simp only [Fin.succ_last, Fin.snoc_last, Fin.snoc_castSucc]
       exact ((lowerLinkOrderIso H).symm (d (Fin.last r))).2
+
 @[simp]
 theorem coneLinkSimplex_castSucc {m r : ℕ} (H : OppHyperplane F (m + 1))
     (d : ChainSimplex (ProperSubspacePoset F m) r) (k : Fin (r + 1)) :
     coneLinkSimplex H d k.castSucc = ((lowerLinkOrderIso H).symm (d k)).1 := by
   simp [coneLinkSimplex]
+
 @[simp]
 theorem coneLinkSimplex_last {m r : ℕ} (H : OppHyperplane F (m + 1))
     (d : ChainSimplex (ProperSubspacePoset F m) r) :
     coneLinkSimplex H d (Fin.last (r + 1)) = H.1 := by
   simp [coneLinkSimplex]
+
 /-- `ℤ`-linear coning map lifting `r`-chains of `ProperSubspacePoset F m` to top vertex `H.1`. -/
 noncomputable def liftLinkChain {m : ℕ} (H : OppHyperplane F (m + 1)) (r : ℕ) :
     PosetChain (ProperSubspacePoset F m) r →ₗ[ℤ]
       PosetChain (ProperSubspacePoset F (m + 1)) (r + 1) :=
   Finsupp.linearCombination ℤ (fun d ↦ Finsupp.single (coneLinkSimplex H d) 1)
+
 /-- Lower-link truncation of an `(r + 1)`-simplex ending at `H.1`. -/
 noncomputable def truncLinkSimplex {m r : ℕ} (H : OppHyperplane F (m + 1))
     (c : ChainSimplex (ProperSubspacePoset F (m + 1)) (r + 1))
@@ -627,23 +659,27 @@ noncomputable def truncLinkSimplex {m r : ℕ} (H : OppHyperplane F (m + 1))
   toFun k := lowerLinkOrderIso H ⟨c k.castSucc, hc ▸ c.strictMono' (Fin.castSucc_lt_last k)⟩
   strictMono' _ _ hab := (lowerLinkOrderIso H).strictMono
     (c.strictMono' (Fin.castSucc_lt_castSucc_iff.mpr hab))
+
 @[simp]
 theorem truncLinkSimplex_apply {m r : ℕ} (H : OppHyperplane F (m + 1))
     (c : ChainSimplex (ProperSubspacePoset F (m + 1)) (r + 1))
     (hc : c (Fin.last (r + 1)) = H.1) (k : Fin (r + 1)) :
     truncLinkSimplex H c hc k =
       lowerLinkOrderIso H ⟨c k.castSucc, hc ▸ c.strictMono' (Fin.castSucc_lt_last k)⟩ := rfl
+
 /-- Projection of a single `(r + 1)`-simplex onto the lower link of `H` (`0` if top `≠ H.1`). -/
 noncomputable def projLinkSimplex {m r : ℕ} (H : OppHyperplane F (m + 1))
     (c : ChainSimplex (ProperSubspacePoset F (m + 1)) (r + 1)) :
     PosetChain (ProperSubspacePoset F m) r := by
   classical
   exact if hc : c (Fin.last (r + 1)) = H.1 then Finsupp.single (truncLinkSimplex H c hc) 1 else 0
+
 /-- `ℤ`-linear projection of `(r + 1)`-chains onto the lower link of `H`. -/
 noncomputable def projLinkChain {m : ℕ} (H : OppHyperplane F (m + 1)) (r : ℕ) :
     PosetChain (ProperSubspacePoset F (m + 1)) (r + 1) →ₗ[ℤ]
       PosetChain (ProperSubspacePoset F m) r :=
   Finsupp.linearCombination ℤ (projLinkSimplex H)
+
 theorem projLinkChain_apply {m r : ℕ} (H : OppHyperplane F (m + 1))
     (z : PosetChain (ProperSubspacePoset F (m + 1)) (r + 1))
     (d : ChainSimplex (ProperSubspacePoset F m) r) :
@@ -675,6 +711,7 @@ theorem projLinkChain_apply {m r : ℕ} (H : OppHyperplane F (m + 1))
     · simp only [hc, ↓reduceDIte, smul_zero, Finsupp.coe_zero, Pi.zero_apply]
       have hcd : c ≠ coneLinkSimplex H d := fun heq ↦ hc (by rw [heq, coneLinkSimplex_last])
       rw [Finsupp.single_eq_of_ne (Ne.symm hcd)]
+
 theorem projLinkChain_liftLinkChain {m r : ℕ} [DecidableEq (OppHyperplane F (m + 1))]
     (H H' : OppHyperplane F (m + 1)) (w : PosetChain (ProperSubspacePoset F m) r) :
     projLinkChain H r (liftLinkChain H' r w) = if H = H' then w else 0 := by
@@ -711,6 +748,7 @@ theorem castSucc_succAbove_last {m : ℕ} (j : Fin (m + 1)) :
   have hnot : ¬ (Fin.last m).castSucc < j.castSucc :=
     not_lt.mpr (Fin.castSucc_le_castSucc_iff.mpr (Fin.le_last j))
   simp [Fin.succAbove, hnot]
+
 theorem projLinkChain_posetBoundary {m : ℕ} (hm : 1 ≤ m) (H : OppHyperplane F (m + 1)) (r : ℕ)
     (u : PosetChain (ProperSubspacePoset F (m + 1)) (r + 2)) :
     projLinkChain H r (posetBoundary (ProperSubspacePoset F (m + 1)) (r + 1) u) =
@@ -749,6 +787,7 @@ theorem projLinkChain_posetBoundary {m : ℕ} (hm : 1 ≤ m) (H : OppHyperplane 
         simpa only [ChainSimplex.face_apply, castSucc_succAbove_last] using hc
       simp only [hjlast, ↓reduceDIte, smul_zero]
   exact LinearMap.congr_fun hcomp u
+
 theorem posetBoundary_zero_apply_oppHyperplane {m : ℕ} (hm : 1 ≤ m) (H : OppHyperplane F (m + 1))
     (z : PosetChain (ProperSubspacePoset F (m + 1)) 1) :
     posetBoundary (ProperSubspacePoset F (m + 1)) 0 z
@@ -1220,6 +1259,7 @@ def revPerm (n : ℕ) : Equiv.Perm (Fin n) where
   right_inv i := Fin.ext (by
     dsimp only
     omega)
+
 theorem stdApartmentClass_ne_zero {F : Type u} [DivisionRing F] {n : ℕ} (hn : 2 ≤ n) :
     apartmentClass hn (Pi.basisFun F (Fin n)) ≠ 0 := by
   let bRev := (Pi.basisFun F (Fin n)).reindex (revPerm n)

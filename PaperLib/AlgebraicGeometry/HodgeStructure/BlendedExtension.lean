@@ -138,6 +138,7 @@ noncomputable def blendedProjectionHom : MixedHodgeStructure.Hom mhs (tateMixed 
       simpa using (weightGradedComplex_mk_eq_zero_iff mhs.WC 0 ⟨x, hxW0⟩).mp hmk
     rwa [Submodule.mem_bot, ← LinearMap.mem_ker, ker_rationalMapToComplex, ← hWneg1,
       ← MixedHodgeStructure.WC_def]
+
 @[simp, grind =] theorem blendedProjectionHom_toRatLinearMap :
     (blendedProjectionHom mhs pℚ hp hWneg1 hW0).toRatLinearMap = pℚ := by rw [blendedProjectionHom]
 
@@ -171,12 +172,15 @@ theorem existsUnique_deligneZeroZero_lift :
 /-- The canonical Deligne `(0, 0)`-section `e₀₀ ∈ mhs.deligneSplitting 0 0` lifting `1 : ℂ`. -/
 noncomputable def blendedDeligneSection : Vℂ :=
   (existsUnique_deligneZeroZero_lift mhs pℚ hp hWneg1 hW0).choose
+
 theorem blendedDeligneSection_mem_deligneSplitting :
     blendedDeligneSection mhs pℚ hp hWneg1 hW0 ∈ mhs.deligneSplitting 0 0 :=
   (existsUnique_deligneZeroZero_lift mhs pℚ hp hWneg1 hW0).choose_spec.1.1
+
 @[simp] theorem blendedDeligneSection_map_proj :
     rationalMapToComplex hℚ hℂ hℚ0 hℂ0 pℚ (blendedDeligneSection mhs pℚ hp hWneg1 hW0) = 1 :=
   (existsUnique_deligneZeroZero_lift mhs pℚ hp hWneg1 hW0).choose_spec.1.2
+
 /-- Uniqueness characterization of `blendedDeligneSection`. -/
 theorem blendedDeligneSection_eq_of_mem {e : Vℂ} (heI : e ∈ mhs.deligneSplitting 0 0)
     (hep : rationalMapToComplex hℚ hℂ hℚ0 hℂ0 pℚ e = 1) :
@@ -237,6 +241,7 @@ noncomputable def blendedInclusionHom (mhs : MixedHodgeStructure hℚ hℂ) (i�
         sub_eq_zero] at hdiff
       exact hdiff ▸ mhs.F_antitone hp1 (mhs.deligneSplitting_le_F (-1) (-1) hyI)
     · rw [Submodule.mem_bot] at hz; subst hz; simp
+
 @[simp, grind =] theorem blendedInclusionHom_toRatLinearMap (mhs : MixedHodgeStructure hℚ hℂ)
     (iℚ : ℚ →ₗ[ℚ] Vℚ) (hi : Function.Injective iℚ) (hWneg3 : mhs.WQ (-3) = ⊥)
     (hWneg2 : mhs.WQ (-2) = LinearMap.range iℚ) :
@@ -263,12 +268,14 @@ theorem existsUnique_blendedExtensionDefect :
 /-- Unique complex coordinate `c : ℂ` along `iℂ` of `e₀₀ - latticeConj hℂ e₀₀`. -/
 noncomputable def blendedExtensionDefect : ℂ :=
   (existsUnique_blendedExtensionDefect mhs iℚ hi pℚ hp hWneg2 hWneg1 hW0).choose
+
 theorem blendedExtensionDefect_spec :
     rationalMapToComplex hℚ0 hℂ0 hℚ hℂ iℚ
         (blendedExtensionDefect mhs iℚ hi pℚ hp hWneg2 hWneg1 hW0) =
       blendedDeligneSection mhs pℚ hp hWneg1 hW0 -
         latticeConj hℂ (blendedDeligneSection mhs pℚ hp hWneg1 hW0) :=
   (existsUnique_blendedExtensionDefect mhs iℚ hi pℚ hp hWneg2 hWneg1 hW0).choose_spec.1
+
 theorem blendedExtensionDefect_eq_of_eq {c : ℂ}
     (hc : rationalMapToComplex hℚ0 hℂ0 hℚ hℂ iℚ c = blendedDeligneSection mhs pℚ hp hWneg1 hW0 -
         latticeConj hℂ (blendedDeligneSection mhs pℚ hp hWneg1 hW0)) :
@@ -294,6 +301,7 @@ theorem blendedExtensionDefect_eq_of_eq {c : ℂ}
 $\pi \cdot \mathrm{Im}(c)$ where $i_{\mathbb{C}}(c) = e_{0, 0} - \overline{e_{0, 0}}$. -/
 noncomputable def blendedExtensionHeight : ℝ :=
   Real.pi * (blendedExtensionDefect mhs iℚ hi pℚ hp hWneg2 hWneg1 hW0).im
+
 theorem blendedExtensionHeight_def :
     blendedExtensionHeight mhs iℚ hi pℚ hp hWneg2 hWneg1 hW0 =
       Real.pi * (blendedExtensionDefect mhs iℚ hi pℚ hp hWneg2 hWneg1 hW0).im := by
@@ -387,14 +395,17 @@ def IsBlendedMonodromySplitting (i : K →ₗ[K] V) (p : V →ₗ[K] K) (T : Mod
     (v₀ : V) (U : Submodule K V) : Prop :=
   U ⊔ LinearMap.range i = LinearMap.ker p ∧ Disjoint U (LinearMap.range i) ∧
     (∀ u ∈ U, T u - u ∈ U) ∧ T v₀ - v₀ ∈ LinearMap.range i ∧ p v₀ = 1
+
 @[simp, grind =] theorem isBlendedMonodromySplitting_iff (i : K →ₗ[K] V) (p : V →ₗ[K] K)
     (T : Module.End K V) (v₀ : V) (U : Submodule K V) :
     IsBlendedMonodromySplitting i p T v₀ U ↔
       U ⊔ LinearMap.range i = LinearMap.ker p ∧ Disjoint U (LinearMap.range i) ∧
       (∀ u ∈ U, T u - u ∈ U) ∧ T v₀ - v₀ ∈ LinearMap.range i ∧ p v₀ = 1 := Iff.rfl
+
 theorem IsBlendedMonodromySplitting.le_ker {i : K →ₗ[K] V} {p : V →ₗ[K] K} {T : Module.End K V}
     {v₀ : V} {U : Submodule K V} (h : IsBlendedMonodromySplitting i p T v₀ U) :
     U ≤ LinearMap.ker p := le_sup_left.trans_eq h.1
+
 theorem IsBlendedMonodromySplitting.range_le_ker {i : K →ₗ[K] V} {p : V →ₗ[K] K}
     {T : Module.End K V} {v₀ : V} {U : Submodule K V}
     (h : IsBlendedMonodromySplitting i p T v₀ U) : LinearMap.range i ≤ LinearMap.ker p :=
@@ -477,9 +488,11 @@ theorem pow_sub_self_apply_eq_nsmul {i : K →ₗ[K] V} {T : Module.End K V} {v�
 $\sum_{k = 1}^{r} \frac{(-1)^{k - 1}}{k} (T - 1)^k$ of `T : Module.End K V`. -/
 def nilpotentLog (T : Module.End K V) (r : ℕ) : Module.End K V :=
   ∑ k ∈ Finset.Icc 1 r, ((-1 : K) ^ (k - 1) / (k : K)) • (T - 1) ^ k
+
 theorem nilpotentLog_def (T : Module.End K V) (r : ℕ) :
     nilpotentLog T r = ∑ k ∈ Finset.Icc 1 r, ((-1 : K) ^ (k - 1) / (k : K)) • (T - 1) ^ k := by
   rw [nilpotentLog]
+
 theorem nilpotentLog_apply_of_mem_range {i : K →ₗ[K] V} {T : Module.End K V}
     (hTi : T (i 1) = i 1) (r : ℕ) {x : V} (hx : x ∈ LinearMap.range i) :
     nilpotentLog T r x = 0 := by
@@ -503,6 +516,7 @@ theorem nilpotentLog_apply_eq_sub {i : K →ₗ[K] V} {T : Module.End K V} {v₀
     rw [LinearMap.smul_apply, show k = (k - 2) + 2 by omega, pow_add, mul_apply_eq_comp,
       hD2, map_zero, smul_zero]
   · exact fun hnot ↦ absurd (Finset.mem_Icc.mpr ⟨le_rfl, hr⟩) hnot
+
 theorem IsBlendedMonodromySplitting.nilpotentLog_apply {i : K →ₗ[K] V} {p : V →ₗ[K] K}
     {T : Module.End K V} {v₀ : V} {U : Submodule K V}
     (hTi : T (i 1) = i 1) (h : IsBlendedMonodromySplitting i p T v₀ U) {r : ℕ} (hr : 1 ≤ r) :
@@ -519,6 +533,7 @@ at `0`. -/
 def HasContinuousLogAsymptotic (h : ℂ → ℝ) (μ : ℝ) : Prop :=
   ∃ g : ℂ → ℝ, ContinuousAt g 0 ∧ ∃ r > 0,
     ∀ t : ℂ, 0 < ‖t‖ → ‖t‖ < r → g t = h t - μ * Real.log ‖t‖
+
 theorem hasContinuousLogAsymptotic_def (h : ℂ → ℝ) (μ : ℝ) :
     HasContinuousLogAsymptotic h μ ↔
       ∃ g : ℂ → ℝ, ContinuousAt g 0 ∧ ∃ r > 0,
@@ -540,6 +555,7 @@ theorem hasContinuousLogAsymptotic_iff_tendsto (h : ℂ → ℝ) (μ : ℝ) :
     refine ⟨δ, hδ, fun t ht ↦ ?_⟩
     by_cases ht0 : t = 0; · subst ht0; simpa using hε
     · simpa [ht0] using hdist ht0 ht
+
 theorem HasContinuousLogAsymptotic.congr_eventually {h₁ h₂ : ℂ → ℝ} {μ : ℝ}
     (h : HasContinuousLogAsymptotic h₁ μ) (heq : h₁ =ᶠ[nhdsWithin 0 {0}ᶜ] h₂) :
     HasContinuousLogAsymptotic h₂ μ := by
@@ -671,17 +687,21 @@ noncomputable def kummerBiextension (τ : ℂ) :
       (IsBaseChange.prodMap (Algebra.linearMap ℤ ℚ) (Algebra.linearMap ℤ ℚ) hℚ0 hℚ0)
       (IsBaseChange.prodMap tateLatticeMap tateLatticeMap hℂ0 hℂ0) :=
   carlsonExtension hℚ0 hℂ0 (tate 1) (by decide) (-τ)
+
 theorem kummerBiextension_def (τ : ℂ) :
     kummerBiextension τ = carlsonExtension hℚ0 hℂ0 (tate 1) (by decide) (-τ) := by
   rw [kummerBiextension]
+
 theorem kummerBiextension_WQ_neg2 (τ : ℂ) :
     (kummerBiextension τ).WQ (-2) = LinearMap.range (LinearMap.inl ℚ ℚ ℚ) := by
   rw [kummerBiextension_def, carlsonExtension_WQ,
     carlsonWeightFiltration_of_ge_of_neg (by omega) (by omega)]; ext ⟨_, _⟩; simp [eq_comm]
+
 theorem kummerBiextension_WQ_neg1 (τ : ℂ) :
     (kummerBiextension τ).WQ (-1) = LinearMap.ker (LinearMap.snd ℚ ℚ ℚ) := by
   rw [kummerBiextension_def, carlsonExtension_WQ,
     carlsonWeightFiltration_of_ge_of_neg (by omega) (by omega)]; ext ⟨_, _⟩; simp
+
 theorem kummerBiextension_WQ_zero (τ : ℂ) : (kummerBiextension τ).WQ 0 = ⊤ := by
   rw [kummerBiextension_def, carlsonExtension_WQ,
     carlsonWeightFiltration_of_nonneg (by omega) le_rfl]
@@ -747,27 +767,36 @@ theorem not_hasContinuousLogAsymptotic_kummerBiextension_of_ne (cInf : ℂ) (lam
 
 private theorem rankTwoRatBC : IsBaseChange ℚ
     ((Algebra.linearMap ℤ ℚ).prodMap (Algebra.linearMap ℤ ℚ)) := IsBaseChange.prodMap _ _ hℚ0 hℚ0
+
 private theorem rankTwoComplexBC : IsBaseChange ℂ (tateLatticeMap.prodMap tateLatticeMap) :=
   IsBaseChange.prodMap _ _ hℂ0 hℂ0
+
 /-- Rational base-change proof for `ℤ × (ℤ × ℤ) × ℤ → ℚ × (ℚ × ℚ) × ℚ`. -/
 theorem rankFourRatBC : IsBaseChange ℚ ((Algebra.linearMap ℤ ℚ).prodMap
     (((Algebra.linearMap ℤ ℚ).prodMap (Algebra.linearMap ℤ ℚ)).prodMap (Algebra.linearMap ℤ ℚ))) :=
   IsBaseChange.prodMap _ _ hℚ0 (IsBaseChange.prodMap _ _ rankTwoRatBC hℚ0)
+
 /-- Complex base-change proof for `ℤ × (ℤ × ℤ) × ℤ → ℂ × (ℂ × ℂ) × ℂ`. -/
 theorem rankFourComplexBC : IsBaseChange ℂ
     (tateLatticeMap.prodMap ((tateLatticeMap.prodMap tateLatticeMap).prodMap tateLatticeMap)) :=
   IsBaseChange.prodMap _ _ hℂ0 (IsBaseChange.prodMap _ _ rankTwoComplexBC hℂ0)
+
 /-- Framing inclusion `ℚ →ₗ[ℚ] ℚ × (ℚ × ℚ) × ℚ` sending `q ↦ (q, (0, 0), 0)`. -/
 def rankFourIncl : ℚ →ₗ[ℚ] ℚ × (ℚ × ℚ) × ℚ := LinearMap.inl ℚ ℚ ((ℚ × ℚ) × ℚ)
+
 /-- Framing projection `ℚ × (ℚ × ℚ) × ℚ →ₗ[ℚ] ℚ` sending `(x, (y₁, y₂), z) ↦ z`. -/
 def rankFourProj : ℚ × (ℚ × ℚ) × ℚ →ₗ[ℚ] ℚ :=
   (LinearMap.snd ℚ (ℚ × ℚ) ℚ).comp (LinearMap.snd ℚ ℚ ((ℚ × ℚ) × ℚ))
+
 @[simp, grind =] theorem rankFourIncl_apply (q : ℚ) : rankFourIncl q = (q, (0, 0), 0) := by
   rw [rankFourIncl]; rfl
+
 @[simp, grind =] theorem rankFourProj_apply (x : ℚ × (ℚ × ℚ) × ℚ) : rankFourProj x = x.2.2 := by
   rw [rankFourProj]; rfl
+
 theorem rankFourIncl_injective : Function.Injective rankFourIncl := by
   rw [rankFourIncl]; exact LinearMap.inl_injective
+
 theorem rankFourProj_surjective : Function.Surjective rankFourProj :=
   fun q ↦ ⟨(0, (0, 0), q), by simp⟩
 
@@ -974,15 +1003,19 @@ noncomputable def rankFourBiextension (τ_E : ℂ) (hτ : τ_E.im ≠ 0) (α β�
       exact (rankFourShearEquiv α β₁ β₂ γ).surjective⟩
     ⟨1, by simp [MixedHodgeStructure.prod_F, tateMixed_F, tate_F, MixedHodgeStructure.ofPure_F,
       ellipticWeightNegOne]⟩
+
 theorem rankFourBiextension_WQ_neg3 (τ_E : ℂ) (hτ : τ_E.im ≠ 0) (α β₁ β₂ γ : ℂ) :
     (rankFourBiextension τ_E hτ α β₁ β₂ γ).WQ (-3) = ⊥ := by
   simp [rankFourBiextension, rankFourWeightFiltration]
+
 theorem rankFourBiextension_WQ_neg2 (τ_E : ℂ) (hτ : τ_E.im ≠ 0) (α β₁ β₂ γ : ℂ) :
     (rankFourBiextension τ_E hτ α β₁ β₂ γ).WQ (-2) = LinearMap.range rankFourIncl := by
   simp [rankFourBiextension, rankFourWeightFiltration]
+
 theorem rankFourBiextension_WQ_neg1 (τ_E : ℂ) (hτ : τ_E.im ≠ 0) (α β₁ β₂ γ : ℂ) :
     (rankFourBiextension τ_E hτ α β₁ β₂ γ).WQ (-1) = LinearMap.ker rankFourProj := by
   simp [rankFourBiextension, rankFourWeightFiltration]
+
 theorem rankFourBiextension_WQ_zero (τ_E : ℂ) (hτ : τ_E.im ≠ 0) (α β₁ β₂ γ : ℂ) :
     (rankFourBiextension τ_E hτ α β₁ β₂ γ).WQ 0 = ⊤ := by
   simp [rankFourBiextension, rankFourWeightFiltration]
@@ -1045,6 +1078,7 @@ def degeneratingEllipticMonodromy (a b lam : ℚ) : Module.End ℚ (ℚ × (ℚ 
     (v.2.1.1, v.2.1.2 + v.2.1.1 + a * v.2.2), v.2.2)
   map_add' _ _ := by ext <;> dsimp <;> ring
   map_smul' _ _ := by ext <;> dsimp <;> ring
+
 @[simp, grind =] theorem degeneratingEllipticMonodromy_apply (a b lam : ℚ)
     (v : ℚ × (ℚ × ℚ) × ℚ) :
     degeneratingEllipticMonodromy a b lam v =

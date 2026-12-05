@@ -622,9 +622,13 @@ lemma isGeneralBelief_iff {L : Type*} [Lattice L] (f : L → ℝ) :
 namespace IsGeneralBelief
 variable {L : Type*} [Lattice L] {f : L → ℝ}
 lemma mem_Icc (hf : IsGeneralBelief f) (x : L) : f x ∈ Set.Icc (0 : ℝ) 1 := hf.1 x
+
 lemma nonneg (hf : IsGeneralBelief f) (x : L) : 0 ≤ f x := (hf.1 x).1
+
 lemma le_one (hf : IsGeneralBelief f) (x : L) : f x ≤ 1 := (hf.1 x).2
+
 lemma monotone (hf : IsGeneralBelief f) : Monotone f := hf.2.1
+
 lemma isKMonotone (hf : IsGeneralBelief f) {k : ℕ} (hk : 1 ≤ k) : IsKMonotone k f := hf.2.2 k hk
 end IsGeneralBelief
 
@@ -648,7 +652,9 @@ lemma isBelief_iff {L : Type*} [Lattice L] [BoundedOrder L] (f : L → ℝ) :
 namespace IsBelief
 variable {L : Type*} [Lattice L] [BoundedOrder L] {f : L → ℝ}
 lemma isGeneralBelief (hf : IsBelief f) : IsGeneralBelief f := hf.1
+
 lemma map_bot (hf : IsBelief f) : f ⊥ = 0 := hf.2.1
+
 lemma map_top (hf : IsBelief f) : f ⊤ = 1 := hf.2.2
 end IsBelief
 
@@ -674,9 +680,13 @@ lemma isGeneralPlausibility_iff {L : Type*} [Lattice L] (f : L → ℝ) :
 namespace IsGeneralPlausibility
 variable {L : Type*} [Lattice L] {f : L → ℝ}
 lemma mem_Icc (hf : IsGeneralPlausibility f) (x : L) : f x ∈ Set.Icc (0 : ℝ) 1 := hf.1 x
+
 lemma nonneg (hf : IsGeneralPlausibility f) (x : L) : 0 ≤ f x := (hf.1 x).1
+
 lemma le_one (hf : IsGeneralPlausibility f) (x : L) : f x ≤ 1 := (hf.1 x).2
+
 lemma monotone (hf : IsGeneralPlausibility f) : Monotone f := hf.2.1
+
 lemma isKAlternating (hf : IsGeneralPlausibility f) {k : ℕ} (hk : 1 ≤ k) :
     IsKAlternating k f := hf.2.2 k hk
 end IsGeneralPlausibility
@@ -702,7 +712,9 @@ lemma isPlausibility_iff {L : Type*} [Lattice L] [BoundedOrder L] (f : L → ℝ
 namespace IsPlausibility
 variable {L : Type*} [Lattice L] [BoundedOrder L] {f : L → ℝ}
 lemma isGeneralPlausibility (hf : IsPlausibility f) : IsGeneralPlausibility f := hf.1
+
 lemma map_bot (hf : IsPlausibility f) : f ⊥ = 0 := hf.2.1
+
 lemma map_top (hf : IsPlausibility f) : f ⊤ = 1 := hf.2.2
 end IsPlausibility
 
@@ -726,9 +738,12 @@ lemma isGeneralMass_iff {S : Type*} [Fintype S] (m : S → ℝ) :
 namespace IsGeneralMass
 variable {S : Type*} [Fintype S] {m : S → ℝ}
 lemma nonneg (hm : IsGeneralMass m) (x : S) : 0 ≤ m x := hm.1 x
+
 lemma sum_le_one (hm : IsGeneralMass m) : ∑ x, m x ≤ 1 := hm.2
+
 lemma le_one (hm : IsGeneralMass m) (x : S) : m x ≤ 1 :=
   (Finset.single_le_sum (fun y _ ↦ hm.nonneg y) (Finset.mem_univ x)).trans hm.sum_le_one
+
 lemma mem_Icc (hm : IsGeneralMass m) (x : S) : m x ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨hm.nonneg x, hm.le_one x⟩
 end IsGeneralMass
@@ -752,10 +767,15 @@ lemma isMass_iff {S : Type*} [Fintype S] (m : S → ℝ) :
 namespace IsMass
 variable {S : Type*} [Fintype S] {m : S → ℝ}
 lemma isGeneralMass (hm : IsMass m) : IsGeneralMass m := ⟨hm.1, hm.2.le⟩
+
 lemma nonneg (hm : IsMass m) (x : S) : 0 ≤ m x := hm.1 x
+
 lemma sum_eq_one (hm : IsMass m) : ∑ x, m x = 1 := hm.2
+
 lemma le_one (hm : IsMass m) (x : S) : m x ≤ 1 := hm.isGeneralMass.le_one x
+
 lemma mem_Icc (hm : IsMass m) (x : S) : m x ∈ Set.Icc (0 : ℝ) 1 := hm.isGeneralMass.mem_Icc x
+
 lemma nonempty (hm : IsMass m) : Nonempty S := by
   by_contra h; rw [not_nonempty_iff] at h; have h0 := hm.2; simp at h0
 end IsMass
@@ -779,6 +799,7 @@ lemma isNormalizedMass_iff {L : Type*} [Fintype L] [Bot L] (m : L → ℝ) :
 namespace IsNormalizedMass
 variable {L : Type*} [Fintype L] [Bot L] {m : L → ℝ}
 lemma isMass (hm : IsNormalizedMass m) : IsMass m := hm.1
+
 lemma map_bot (hm : IsNormalizedMass m) : m ⊥ = 0 := hm.2
 end IsNormalizedMass
 
@@ -805,9 +826,13 @@ lemma isModularValuation_iff {L : Type*} [Lattice L] (p : L → ℝ) :
 namespace IsModularValuation
 variable {L : Type*} [Lattice L] {p : L → ℝ}
 lemma mem_Icc (hp : IsModularValuation p) (x : L) : p x ∈ Set.Icc (0 : ℝ) 1 := hp.1 x
+
 lemma nonneg (hp : IsModularValuation p) (x : L) : 0 ≤ p x := (hp.1 x).1
+
 lemma le_one (hp : IsModularValuation p) (x : L) : p x ≤ 1 := (hp.1 x).2
+
 lemma monotone (hp : IsModularValuation p) : Monotone p := hp.2.1
+
 lemma map_sup_add_map_inf (hp : IsModularValuation p) (x y : L) :
     p (x ⊔ y) + p (x ⊓ y) = p x + p y := hp.2.2 x y
 end IsModularValuation

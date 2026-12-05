@@ -69,7 +69,9 @@ section CoreDefs
 /-- The *positivity set* `U(f) = {x : X | 0 < f x}` of a real-valued function `f : X → ℝ`. -/
 @[expose]
 def posSet {X : Type u} (f : X → ℝ) : Set X := {x : X | 0 < f x}
+
 theorem posSet_def {X : Type u} (f : X → ℝ) : posSet f = {x : X | 0 < f x} := rfl
+
 @[simp, grind =] theorem mem_posSet_iff {X : Type u} {f : X → ℝ} {x : X} :
     x ∈ posSet f ↔ 0 < f x := Iff.rfl
 
@@ -108,7 +110,9 @@ theorem compl_posSet_eq {X : Type u} (f : X → ℝ) : (posSet f)ᶜ = {x : X | 
 /-- The *zero set* `ζ(f) = {x : X | f x = 0}` of a real-valued function `f : X → ℝ`. -/
 @[expose]
 def zeroSet {X : Type u} (f : X → ℝ) : Set X := {x : X | f x = 0}
+
 theorem zeroSet_def {X : Type u} (f : X → ℝ) : zeroSet f = {x : X | f x = 0} := rfl
+
 @[simp, grind =] theorem mem_zeroSet_iff {X : Type u} {f : X → ℝ} {x : X} :
     x ∈ zeroSet f ↔ f x = 0 := Iff.rfl
 
@@ -136,8 +140,10 @@ theorem zeroSet_eq_compl_posSet_inter_compl_posSet_neg {X : Type u} (f : X → �
 @[expose]
 def IsOpen {X : Type u} (F : BishopTopology X) (O : Set X) : Prop :=
   ∀ x ∈ O, ∃ f ∈ F, 0 < f x ∧ posSet f ⊆ O
+
 theorem isOpen_def {X : Type u} (F : BishopTopology X) (O : Set X) :
     F.IsOpen O = (∀ x ∈ O, ∃ f ∈ F, 0 < f x ∧ posSet f ⊆ O) := rfl
+
 theorem isOpen_iff {X : Type u} {F : BishopTopology X} {O : Set X} :
     F.IsOpen O ↔ ∀ x ∈ O, ∃ f ∈ F, 0 < f x ∧ posSet f ⊆ O := Iff.rfl
 
@@ -146,16 +152,20 @@ positive at some point of `C`. -/
 @[expose]
 def closure {X : Type u} (F : BishopTopology X) (C : Set X) : Set X :=
   {x : X | ∀ f ∈ F, 0 < f x → ∃ c ∈ C, 0 < f c}
+
 theorem closure_def {X : Type u} (F : BishopTopology X) (C : Set X) :
     F.closure C = {x : X | ∀ f ∈ F, 0 < f x → ∃ c ∈ C, 0 < f c} := rfl
+
 @[grind =] theorem mem_closure_iff {X : Type u} {F : BishopTopology X} {C : Set X} {x : X} :
     x ∈ F.closure C ↔ ∀ f ∈ F, 0 < f x → ∃ c ∈ C, 0 < f c := Iff.rfl
 
 /-- A subset `C ⊆ X` is *`F`-closed* if `F.closure C ⊆ C`. -/
 @[expose]
 def IsClosed {X : Type u} (F : BishopTopology X) (C : Set X) : Prop := F.closure C ⊆ C
+
 theorem isClosed_def {X : Type u} (F : BishopTopology X) (C : Set X) :
     F.IsClosed C = (F.closure C ⊆ C) := rfl
+
 theorem isClosed_iff {X : Type u} {F : BishopTopology X} {C : Set X} :
     F.IsClosed C ↔ F.closure C ⊆ C := Iff.rfl
 
@@ -164,8 +174,10 @@ theorem isClosed_iff {X : Type u} {F : BishopTopology X} {C : Set X} :
 @[expose]
 def FNotMemWitness {X : Type u} (f : X → ℝ) (x : X) (C : Set X) : Prop :=
   0 < f x ∧ ∀ c ∈ C, f c = 0
+
 theorem fNotMemWitness_def {X : Type u} (f : X → ℝ) (x : X) (C : Set X) :
     FNotMemWitness f x C = (0 < f x ∧ ∀ c ∈ C, f c = 0) := rfl
+
 theorem fNotMemWitness_iff {X : Type u} {f : X → ℝ} {x : X} {C : Set X} :
     FNotMemWitness f x C ↔ 0 < f x ∧ ∀ c ∈ C, f c = 0 := Iff.rfl
 
@@ -174,16 +186,20 @@ with `0 < f x` and `∀ c ∈ C, f c = 0`. -/
 @[expose]
 def fCompl {X : Type u} (F : BishopTopology X) (C : Set X) : Set X :=
   {x : X | ∃ f ∈ F, FNotMemWitness f x C}
+
 theorem fCompl_def {X : Type u} (F : BishopTopology X) (C : Set X) :
     F.fCompl C = {x : X | ∃ f ∈ F, FNotMemWitness f x C} := rfl
+
 @[grind =] theorem mem_fCompl_iff {X : Type u} {F : BishopTopology X} {C : Set X} {x : X} :
     x ∈ F.fCompl C ↔ ∃ f ∈ F, 0 < f x ∧ ∀ c ∈ C, f c = 0 := Iff.rfl
 
 /-- Canonical *`F`-apartness* `x ≠_F y`: there exists `f ∈ F` with `f x ≠ f y`. -/
 @[expose]
 def Apart {X : Type u} (F : BishopTopology X) (x y : X) : Prop := ∃ f ∈ F, f x ≠ f y
+
 theorem apart_def {X : Type u} (F : BishopTopology X) (x y : X) :
     F.Apart x y = (∃ f ∈ F, f x ≠ f y) := rfl
+
 theorem apart_iff {X : Type u} {F : BishopTopology X} {x y : X} :
     F.Apart x y ↔ ∃ f ∈ F, f x ≠ f y := Iff.rfl
 
@@ -216,8 +232,10 @@ implies `x = y`. -/
 @[expose]
 def IsSeparating {X : Type u} (F : BishopTopology X) : Prop :=
   ∀ ⦃x y : X⦄, (∀ f ∈ F, f x = f y) → x = y
+
 theorem isSeparating_def {X : Type u} (F : BishopTopology X) :
     F.IsSeparating = (∀ ⦃x y : X⦄, (∀ f ∈ F, f x = f y) → x = y) := rfl
+
 theorem isSeparating_iff {X : Type u} {F : BishopTopology X} :
     F.IsSeparating ↔ ∀ ⦃x y : X⦄, (∀ f ∈ F, f x = f y) → x = y := Iff.rfl
 
@@ -274,6 +292,7 @@ definition). -/
 @[expose, instance_reducible]
 def toTopologicalSpace (F : BishopTopology X) : TopologicalSpace X :=
   F.toNeighborhoodSpace.toTopologicalSpace
+
 @[simp high] theorem toTopologicalSpace_isOpen_iff {O : Set X} :
     @_root_.IsOpen X F.toTopologicalSpace O ↔ F.IsOpen O :=
   F.toNeighborhoodSpace.toTopologicalSpace_isOpen_iff.trans F.toNeighborhoodSpace_isOpen_iff
@@ -295,14 +314,17 @@ theorem isClosed_iff_isOpen_compl {C : Set X} : F.IsClosed C ↔ F.IsOpen Cᶜ :
 
 theorem IsClosed.isOpen_compl {C : Set X} (hC : F.IsClosed C) : F.IsOpen Cᶜ :=
   isClosed_iff_isOpen_compl.mp hC
+
 theorem IsOpen.isClosed_compl {O : Set X} (hO : F.IsOpen O) : F.IsClosed Oᶜ := by
   rw [isClosed_iff_isOpen_compl, compl_compl]; exact hO
 
 /-- Every positivity set `posSet f` of `f ∈ F` is `F`-open. -/
 theorem isOpen_posSet {f : X → ℝ} (hf : f ∈ F) : F.IsOpen (posSet f) :=
   toNeighborhoodSpace_isOpen_iff.mp (F.toNeighborhoodSpace.isOpen_nbhd ⟨f, hf⟩)
+
 @[simp] theorem isOpen_empty (F : BishopTopology X) : F.IsOpen ∅ :=
   toNeighborhoodSpace_isOpen_iff.mp F.toNeighborhoodSpace.isOpen_empty
+
 @[simp] theorem isOpen_univ (F : BishopTopology X) : F.IsOpen Set.univ :=
   toNeighborhoodSpace_isOpen_iff.mp F.toNeighborhoodSpace.isOpen_univ
 
@@ -311,20 +333,24 @@ theorem IsOpen.union {O₁ O₂ : Set X} (h₁ : F.IsOpen O₁) (h₂ : F.IsOpen
     F.IsOpen (O₁ ∪ O₂) :=
   toNeighborhoodSpace_isOpen_iff.mp
     ((toNeighborhoodSpace_isOpen_iff.mpr h₁).union (toNeighborhoodSpace_isOpen_iff.mpr h₂))
+
 /-- Binary intersections of `F`-open sets are `F`-open. -/
 theorem IsOpen.inter {O₁ O₂ : Set X} (h₁ : F.IsOpen O₁) (h₂ : F.IsOpen O₂) :
     F.IsOpen (O₁ ∩ O₂) :=
   toNeighborhoodSpace_isOpen_iff.mp
     ((toNeighborhoodSpace_isOpen_iff.mpr h₁).inter (toNeighborhoodSpace_isOpen_iff.mpr h₂))
+
 /-- Arbitrary unions of `F`-open sets are `F`-open. -/
 theorem IsOpen.sUnion {𝒮 : Set (Set X)} (h : ∀ O ∈ 𝒮, F.IsOpen O) : F.IsOpen (⋃₀ 𝒮) :=
   toNeighborhoodSpace_isOpen_iff.mp
     (BishopNeighborhoodSpace.IsOpen.sUnion fun O hO ↦ toNeighborhoodSpace_isOpen_iff.mpr (h O hO))
+
 /-- Indexed unions of `F`-open sets are `F`-open. -/
 theorem IsOpen.iUnion {α : Sort*} {O : α → Set X} (h : ∀ a, F.IsOpen (O a)) :
     F.IsOpen (⋃ a, O a) :=
   toNeighborhoodSpace_isOpen_iff.mp
     (BishopNeighborhoodSpace.IsOpen.iUnion fun a ↦ toNeighborhoodSpace_isOpen_iff.mpr (h a))
+
 /-- Monotonicity of openness along `F₁ ≤ F₂`. -/
 theorem IsOpen.mono {F₁ F₂ : BishopTopology X} (hF : F₁ ≤ F₂) {O : Set X} (hO : F₁.IsOpen O) :
     F₂.IsOpen O := by
@@ -334,22 +360,27 @@ theorem IsOpen.mono {F₁ F₂ : BishopTopology X} (hF : F₁ ≤ F₂) {O : Set
 /-- Every subset `C ⊆ X` is contained in its `F`-closure `F.closure C`. -/
 theorem subset_closure (F : BishopTopology X) (C : Set X) : C ⊆ F.closure C := by
   rw [← toNeighborhoodSpace_closure_eq]; exact F.toNeighborhoodSpace.subset_closure C
+
 /-- `F`-closure is monotone with respect to subset inclusion. -/
 theorem closure_mono {A B : Set X} (h : A ⊆ B) : F.closure A ⊆ F.closure B := by
   rw [← toNeighborhoodSpace_closure_eq, ← toNeighborhoodSpace_closure_eq]
   exact F.toNeighborhoodSpace.closure_mono h
+
 /-- Antitonicity of closure along `F₁ ≤ F₂`: finer Bishop topologies have smaller closures. -/
 theorem closure_anti {F₁ F₂ : BishopTopology X} (hF : F₁ ≤ F₂) (C : Set X) :
     F₂.closure C ⊆ F₁.closure C :=
   fun _ hx f hf hfx ↦ mem_closure_iff.mp hx f (hF hf) hfx
+
 /-- `F`-closure is idempotent: `F.closure (F.closure C) = F.closure C`. -/
 @[simp] theorem closure_closure (F : BishopTopology X) (C : Set X) :
     F.closure (F.closure C) = F.closure C := by
   simpa only [toNeighborhoodSpace_closure_eq] using F.toNeighborhoodSpace.closure_closure C
+
 /-- Constructive inclusion `F.closure A ∪ F.closure B ⊆ F.closure (A ∪ B)`. -/
 theorem closure_union_subset (F : BishopTopology X) (A B : Set X) :
     F.closure A ∪ F.closure B ⊆ F.closure (A ∪ B) := by
   simpa only [toNeighborhoodSpace_closure_eq] using F.toNeighborhoodSpace.closure_union_subset A B
+
 /-- Classical preservation of binary unions by `F.closure`. -/
 @[simp] theorem closure_union (F : BishopTopology X) (A B : Set X) :
     F.closure (A ∪ B) = F.closure A ∪ F.closure B := by
@@ -359,38 +390,48 @@ theorem closure_union_subset (F : BishopTopology X) (A B : Set X) :
 theorem isClosed_iff_closure_eq {C : Set X} : F.IsClosed C ↔ F.closure C = C := by
   rw [← toNeighborhoodSpace_isClosed_iff, BishopNeighborhoodSpace.isClosed_iff_closure_eq,
     toNeighborhoodSpace_closure_eq]
+
 @[simp] theorem isClosed_closure (F : BishopTopology X) (C : Set X) :
     F.IsClosed (F.closure C) :=
   toNeighborhoodSpace_isClosed_iff.mp
     (by simpa only [toNeighborhoodSpace_closure_eq] using F.toNeighborhoodSpace.isClosed_closure C)
+
 @[simp] theorem closure_empty (F : BishopTopology X) : F.closure ∅ = ∅ := by
   simpa only [toNeighborhoodSpace_closure_eq] using F.toNeighborhoodSpace.closure_empty
+
 @[simp] theorem closure_univ (F : BishopTopology X) : F.closure Set.univ = Set.univ := by
   simpa only [toNeighborhoodSpace_closure_eq] using F.toNeighborhoodSpace.closure_univ
+
 @[simp] theorem isClosed_empty (F : BishopTopology X) : F.IsClosed ∅ :=
   toNeighborhoodSpace_isClosed_iff.mp F.toNeighborhoodSpace.isClosed_empty
+
 @[simp] theorem isClosed_univ (F : BishopTopology X) : F.IsClosed Set.univ :=
   toNeighborhoodSpace_isClosed_iff.mp F.toNeighborhoodSpace.isClosed_univ
+
 /-- Binary intersections of `F`-closed sets are `F`-closed. -/
 theorem IsClosed.inter {C₁ C₂ : Set X} (h₁ : F.IsClosed C₁) (h₂ : F.IsClosed C₂) :
     F.IsClosed (C₁ ∩ C₂) :=
   toNeighborhoodSpace_isClosed_iff.mp
     ((toNeighborhoodSpace_isClosed_iff.mpr h₁).inter (toNeighborhoodSpace_isClosed_iff.mpr h₂))
+
 /-- Classical closure of `F`-closed sets under binary unions. -/
 theorem IsClosed.union {C₁ C₂ : Set X} (h₁ : F.IsClosed C₁) (h₂ : F.IsClosed C₂) :
     F.IsClosed (C₁ ∪ C₂) := by
   rw [isClosed_iff, closure_union]
   exact union_subset_union (isClosed_iff.mp h₁) (isClosed_iff.mp h₂)
+
 /-- Arbitrary intersections of `F`-closed sets are `F`-closed. -/
 theorem isClosed_sInter {𝒞 : Set (Set X)} (h : ∀ C ∈ 𝒞, F.IsClosed C) : F.IsClosed (⋂₀ 𝒞) :=
   toNeighborhoodSpace_isClosed_iff.mp
     (BishopNeighborhoodSpace.isClosed_sInter fun C hC ↦
       toNeighborhoodSpace_isClosed_iff.mpr (h C hC))
+
 /-- Indexed intersections of `F`-closed sets are `F`-closed. -/
 theorem isClosed_iInter {α : Sort*} {C : α → Set X} (h : ∀ a, F.IsClosed (C a)) :
     F.IsClosed (⋂ a, C a) :=
   toNeighborhoodSpace_isClosed_iff.mp
     (BishopNeighborhoodSpace.isClosed_iInter fun a ↦ toNeighborhoodSpace_isClosed_iff.mpr (h a))
+
 /-- Monotonicity of closedness along `F₁ ≤ F₂`. -/
 theorem IsClosed.mono {F₁ F₂ : BishopTopology X} (hF : F₁ ≤ F₂) {C : Set X} (hC : F₁.IsClosed C) :
     F₂.IsClosed C :=
@@ -950,16 +991,20 @@ theorem preimage_closure_eq (e : BishopEquiv F G) (B : Set Y) :
     F.IsOpen (e ⁻¹' V) ↔ G.IsOpen V :=
   ⟨fun hV ↦ e.symm_preimage_preimage V ▸ e.symm.isMor.isOpen_preimage hV,
     e.isMor.isOpen_preimage⟩
+
 @[simp] theorem isOpen_image_iff (e : BishopEquiv F G) {O : Set X} :
     G.IsOpen (e '' O) ↔ F.IsOpen O := by
   rw [e.image_eq_symm_preimage, e.symm.isOpen_preimage_iff]
+
 @[simp] theorem isClosed_preimage_iff (e : BishopEquiv F G) {D : Set Y} :
     F.IsClosed (e ⁻¹' D) ↔ G.IsClosed D :=
   ⟨fun hD ↦ e.symm_preimage_preimage D ▸ e.symm.isMor.isClosed_preimage hD,
     e.isMor.isClosed_preimage⟩
+
 @[simp] theorem isClosed_image_iff (e : BishopEquiv F G) {C : Set X} :
     G.IsClosed (e '' C) ↔ F.IsClosed C := by
   rw [e.image_eq_symm_preimage, e.symm.isClosed_preimage_iff]
+
 @[simp] theorem apart_iff (e : BishopEquiv F G) {x₁ x₂ : X} :
     G.Apart (e x₁) (e x₂) ↔ F.Apart x₁ x₂ :=
   ⟨e.isMor.apart_of_apart, fun h ↦

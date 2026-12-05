@@ -86,6 +86,7 @@ def IsSeparabilityIdempotent (e : S ⊗[R] S) : Prop :=
 theorem isSeparabilityIdempotent_def (e : S ⊗[R] S) :
     IsSeparabilityIdempotent R e = (Algebra.TensorProduct.lmul' R e = 1 ∧
       ∀ s : S, (s ⊗ₜ[R] (1 : S)) * e = ((1 : S) ⊗ₜ[R] s) * e) := by rfl
+
 @[simp, grind =]
 theorem isSeparabilityIdempotent_iff (e : S ⊗[R] S) :
     IsSeparabilityIdempotent R e ↔ Algebra.TensorProduct.lmul' R e = 1 ∧
@@ -707,14 +708,17 @@ noncomputable def projectiveTraceDualEquiv [Algebra.Etale R S] : S ≃ₗ[R] Mod
 
 theorem projectiveTraceDualEquiv_def [Algebra.Etale R S] (x : S) :
     projectiveTraceDualEquiv R S x = Algebra.projectiveTraceForm R S x := by rfl
+
 @[simp, grind =]
 theorem projectiveTraceDualEquiv_apply [Algebra.Etale R S] (x y : S) :
     projectiveTraceDualEquiv R S x y = Algebra.projectiveTrace R S (x * y) := by
   rw [projectiveTraceDualEquiv_def, Algebra.projectiveTraceForm_apply]
+
 @[simp, grind =]
 theorem projectiveTraceDualEquiv_symm_projectiveTraceForm [Algebra.Etale R S] (x : S) :
     (projectiveTraceDualEquiv R S).symm (Algebra.projectiveTraceForm R S x) = x :=
   (projectiveTraceDualEquiv R S).symm_apply_apply x
+
 @[simp, grind =]
 theorem projectiveTrace_projectiveTraceDualEquiv_symm_mul [Algebra.Etale R S]
     (f : Module.Dual R S) (y : S) :
@@ -765,10 +769,12 @@ theorem trace_mul_etaleTraceDualBasis [DecidableEq ι] (i j : ι) :
 theorem trace_mul_etaleTraceDualBasis_self (i : ι) :
     Algebra.trace R S (b i * b.etaleTraceDualBasis i) = 1 := by
   classical rw [trace_mul_etaleTraceDualBasis, Pi.single_eq_same]
+
 @[simp, grind =]
 theorem trace_mul_etaleTraceDualBasis_of_ne {i j : ι} (h : i ≠ j) :
     Algebra.trace R S (b i * b.etaleTraceDualBasis j) = 0 := by
   classical rw [trace_mul_etaleTraceDualBasis, Pi.single_eq_of_ne h.symm]
+
 @[simp, grind =]
 theorem trace_etaleTraceDualBasis_mul [DecidableEq ι] (i j : ι) :
     Algebra.trace R S (b.etaleTraceDualBasis i * b j) = (Pi.single j (1 : R) : ι → R) i := by
@@ -815,6 +821,7 @@ theorem etaleTraceDualBasis_etaleTraceDualBasis :
 
 /-- The **étale Casimir element** `∑ i, b i ⊗ₜ[R] b.etaleTraceDualBasis i` in `S ⊗[R] S`. -/
 noncomputable def etaleCasimir : S ⊗[R] S := ∑ i : ι, b i ⊗ₜ[R] b.etaleTraceDualBasis i
+
 theorem etaleCasimir_def : b.etaleCasimir = ∑ i : ι, b i ⊗ₜ[R] b.etaleTraceDualBasis i := by rfl
 
 /-- **Characteristic-free Casimir contraction**: `∑ i, b i * b.etaleTraceDualBasis i = 1`. -/
@@ -882,11 +889,13 @@ private def intBasisEquiv (d : ℤ) : ℤ√d ≃ₗ[ℤ] (Fin 2 → ℤ) where
   invFun v := ⟨v 0, v 1⟩
   left_inv _ := by ext <;> rfl
   right_inv _ := by ext i; fin_cases i <;> rfl
+
 private noncomputable def intBasis (d : ℤ) : Module.Basis (Fin 2) ℤ (ℤ√d) :=
   Module.Basis.ofEquivFun (intBasisEquiv d)
 
 /-- `ℤ√d` is free as a `ℤ`-module. -/
 instance instModuleFreeInt (d : ℤ) : Module.Free ℤ (ℤ√d) := Module.Free.of_basis (intBasis d)
+
 /-- `ℤ√d` is finitely generated as a `ℤ`-module. -/
 instance instModuleFiniteInt (d : ℤ) : Module.Finite ℤ (ℤ√d) := Module.Finite.of_basis (intBasis d)
 

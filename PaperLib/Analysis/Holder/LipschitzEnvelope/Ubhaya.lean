@@ -104,18 +104,25 @@ noncomputable def ubhayaBoxMean (A B : ℝ) (G : ℝ → ℝ) (x : ℝ) : ℝ :=
   max (min (ubhayaMean G x) B) A
 
 theorem ubhayaUpper_def (G : ℝ → ℝ) : ubhayaUpper G = fun x ↦ sSup (G '' Set.Icc x 1) := by rfl
+
 theorem ubhayaUpper_apply (G : ℝ → ℝ) (x : ℝ) :
     ubhayaUpper G x = sSup (G '' Set.Icc x 1) := by rfl
+
 theorem ubhayaLower_def (G : ℝ → ℝ) : ubhayaLower G = fun x ↦ sInf (G '' Set.Icc 0 x) := by rfl
+
 theorem ubhayaLower_apply (G : ℝ → ℝ) (x : ℝ) :
     ubhayaLower G x = sInf (G '' Set.Icc 0 x) := by rfl
+
 theorem ubhayaMean_def (G : ℝ → ℝ) :
     ubhayaMean G = fun x ↦ (ubhayaLower G x + ubhayaUpper G x) / 2 := by rfl
+
 @[grind =]
 theorem ubhayaMean_apply (G : ℝ → ℝ) (x : ℝ) :
     ubhayaMean G x = (ubhayaLower G x + ubhayaUpper G x) / 2 := by rfl
+
 theorem ubhayaBoxMean_def (A B : ℝ) (G : ℝ → ℝ) :
     ubhayaBoxMean A B G = fun x ↦ max (min (ubhayaMean G x) B) A := by rfl
+
 @[grind =]
 theorem ubhayaBoxMean_apply (A B : ℝ) (G : ℝ → ℝ) (x : ℝ) :
     ubhayaBoxMean A B G x = max (min (ubhayaMean G x) B) A := by rfl
@@ -169,15 +176,19 @@ private theorem bddBelow_Icc_left {G : ℝ → ℝ}
 theorem ubhayaLower_le_apply {G : ℝ → ℝ} (hG : BddBelow (G '' Set.Icc 0 1))
     {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc 0 x) :
     ubhayaLower G x ≤ G y := csInf_le (bddBelow_Icc_left hG hx) ⟨y, hy, rfl⟩
+
 theorem apply_le_ubhayaUpper {G : ℝ → ℝ} (hG : BddAbove (G '' Set.Icc 0 1))
     {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc x 1) :
     G y ≤ ubhayaUpper G x := le_csSup (bddAbove_Icc_right hG hx) ⟨y, hy, rfl⟩
+
 theorem ubhayaLower_le_self {G : ℝ → ℝ} (hG : BddBelow (G '' Set.Icc 0 1))
     {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) : ubhayaLower G x ≤ G x :=
   ubhayaLower_le_apply hG hx ⟨hx.1, le_rfl⟩
+
 theorem self_le_ubhayaUpper {G : ℝ → ℝ} (hG : BddAbove (G '' Set.Icc 0 1))
     {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) : G x ≤ ubhayaUpper G x :=
   apply_le_ubhayaUpper hG hx ⟨le_rfl, hx.2⟩
+
 theorem ubhayaLower_le_ubhayaUpper {G : ℝ → ℝ}
     (hGl : BddBelow (G '' Set.Icc 0 1)) (hGu : BddAbove (G '' Set.Icc 0 1))
     {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) : ubhayaLower G x ≤ ubhayaUpper G x :=

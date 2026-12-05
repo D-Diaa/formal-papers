@@ -31,6 +31,7 @@ namespace RepresentationTheory.RealReductive.HechtMinimalType
 
 /-- Standard decreasing Weyl half-sum `ρ_std(r) = (n - 1 - 2r) / 2` on `Fin n`. -/
 def stdHalfRho (n : ℕ) : Fin n → ℚ := fun r => ((n : ℚ) - 1 - 2 * (r.1 : ℚ)) * 2⁻¹
+
 private theorem two_mul_stdHalfRho (n : ℕ) (r : Fin n) :
     2 * stdHalfRho n r = (n : ℚ) - 1 - 2 * (r.1 : ℚ) := by
   unfold stdHalfRho
@@ -65,6 +66,7 @@ theorem card_chamberSubsets (p q : ℕ) : (chamberSubsets p q).card = Nat.choose
 /-- Block-ordered target index sending `S` to `{0, ..., |S|-1}` and `Sᶜ` to `{|S|, ..., n-1}`. -/
 def shuffleRank {n : ℕ} (S : Finset (Fin n)) (r : Fin n) : ℕ :=
   if r ∈ S then (S.filter (· < r)).card else S.card + ((Finset.univ \ S).filter (· < r)).card
+
 private theorem card_filter_lt_self {n : ℕ} {S : Finset (Fin n)} {r : Fin n} (hr : r ∈ S) :
     (S.filter (· < r)).card < S.card := by
   refine Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.filter_subset _ S, ?_⟩)
@@ -91,12 +93,14 @@ theorem shuffleRank_lt {n : ℕ} (S : Finset (Fin n)) (r : Fin n) : shuffleRank 
     have her : (Finset.univ.erase r).card < n := by
       simpa using Finset.card_erase_lt_of_mem (Finset.mem_univ r)
     omega
+
 private theorem shuffleRank_lt_card_iff {n : ℕ} (S : Finset (Fin n)) (r : Fin n) :
     shuffleRank S r < S.card ↔ r ∈ S := by
   unfold shuffleRank
   split_ifs with hr
   · exact ⟨fun _ => hr, fun _ => card_filter_lt_self hr⟩
   · exact ⟨fun hlt => by omega, fun hmem => False.elim (hr hmem)⟩
+
 private theorem card_filter_lt_strictMono {n : ℕ} (A : Finset (Fin n)) {a b : Fin n}
     (ha : a ∈ A) (hab : a < b) : (A.filter (· < a)).card < (A.filter (· < b)).card := by
   refine Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨fun _ hx => Finset.mem_filter.mpr
@@ -104,6 +108,7 @@ private theorem card_filter_lt_strictMono {n : ℕ} (A : Finset (Fin n)) {a b : 
   have ha_in : a ∈ A.filter (· < b) := Finset.mem_filter.mpr ⟨ha, hab⟩
   rw [← heq, Finset.mem_filter] at ha_in
   exact lt_irrefl a ha_in.2
+
 private theorem shuffleRank_strictMono {n : ℕ} (S : Finset (Fin n)) {x y : Fin n}
     (hxy : x < y) (hmem : x ∈ S ↔ y ∈ S) : shuffleRank S x < shuffleRank S y := by
   by_cases hx : x ∈ S
@@ -136,6 +141,7 @@ def shufflePerm {n : ℕ} (S : Finset (Fin n)) : Equiv.Perm (Fin n) where
 /-- `shufflePerm S` maps `S` precisely onto `{0, ..., S.card - 1}`. -/
 theorem shufflePerm_lt_card_iff {n : ℕ} (S : Finset (Fin n)) (r : Fin n) :
     (shufflePerm S r).1 < S.card ↔ r ∈ S := shuffleRank_lt_card_iff S r
+
 private theorem symm_shufflePerm_mem_iff {p q : ℕ} {S : Finset (Fin (p + q))}
     (hS : S ∈ chamberSubsets p q) (i : Fin (p + q)) : (shufflePerm S).symm i ∈ S ↔ i.1 < p := by
   have h1 := shufflePerm_lt_card_iff S ((shufflePerm S).symm i)
@@ -206,12 +212,14 @@ theorem compact_union_noncompact_eq (p q : ℕ) {Λ₀ : Fin (p + q) → ℚ} (h
       · unfold chamberWeight at hpos
         linarith [hΛ (shufflePerm_symm_strictMono hS hgt hsame.symm)]
     · exact Or.inr ⟨hne, hsame, hpos⟩
+
 private theorem two_mul_choose_two_add (k : ℕ) : 2 * Nat.choose k 2 + k = k * k := by
   induction k with
   | zero => simp
   | succ m ih =>
     rw [Nat.choose_succ_succ, Nat.choose_one_right]
     linarith
+
 private theorem card_orderedPairs_finset {n : ℕ} (A : Finset (Fin n)) :
     ((A ×ˢ A).filter (fun r => r.1 < r.2)).card = Nat.choose A.card 2 := by
   have h1 := Finset.card_filter_add_card_filter_not (s := A ×ˢ A) (fun r => r.1 < r.2)
@@ -237,6 +245,7 @@ private theorem card_orderedPairs_finset {n : ℕ} (A : Finset (Fin n)) :
   rw [← h2, Finset.card_product] at h1
   have hc := two_mul_choose_two_add A.card
   omega
+
 private theorem card_leftBlock (p q : ℕ) :
     ((Finset.univ : Finset (Fin (p + q))).filter (fun x => x.1 < p)).card = p := by
   have heq : (Finset.univ : Finset (Fin (p + q))).filter (fun x => x.1 < p) =
@@ -245,6 +254,7 @@ private theorem card_leftBlock (p q : ℕ) :
     exact ⟨fun hx => ⟨⟨x.1, hx⟩, Fin.ext rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩
   rw [heq, Finset.card_image_of_injective _ (Fin.castAdd_injective p q),
     Finset.card_univ, Fintype.card_fin]
+
 private theorem card_rightBlock (p q : ℕ) :
     ((Finset.univ : Finset (Fin (p + q))).filter (fun x => p ≤ x.1)).card = q := by
   have hc := Finset.card_filter_add_card_filter_not
@@ -253,6 +263,7 @@ private theorem card_rightBlock (p q : ℕ) :
       (Finset.univ : Finset (Fin (p + q))).filter (fun x => p ≤ x.1) := Finset.ext fun _ => by simp
   rw [card_leftBlock p q, heq, Finset.card_univ, Fintype.card_fin] at hc
   omega
+
 private theorem compactPosRoots_decomp (p q : ℕ) :
     let L := (Finset.univ : Finset (Fin (p + q))).filter (fun x => x.1 < p)
     let R := (Finset.univ : Finset (Fin (p + q))).filter (fun x => p ≤ x.1)
@@ -276,6 +287,7 @@ theorem card_compactPosRoots (p q : ℕ) :
   obtain ⟨hdisj, hunion⟩ := compactPosRoots_decomp p q
   rw [hunion, Finset.card_union_of_disjoint hdisj, card_orderedPairs_finset,
     card_orderedPairs_finset, card_leftBlock p q, card_rightBlock p q]
+
 private theorem chamberPosRoots_eq_map {n : ℕ} {Λ₀ : Fin n → ℚ} (hΛ : StrictAnti Λ₀)
     (S : Finset (Fin n)) : chamberPosRoots (chamberWeight Λ₀ S) =
       (((Finset.univ : Finset (Fin n)) ×ˢ Finset.univ).filter (fun r => r.1 < r.2)).map
@@ -329,6 +341,7 @@ theorem halfRootSum_chamber_decomp (p q : ℕ) {Λ₀ : Fin (p + q) → ℚ} (h�
       halfRootSum (noncompactPosRoots p q (chamberWeight Λ₀ S)) := funext fun i => by
   simp only [Pi.add_apply, halfRootSum, ← compact_union_noncompact_eq p q hΛ hS,
     Finset.sum_union (disjoint_compact_noncompact p q (chamberWeight Λ₀ S)), mul_add]
+
 private theorem sum_orderedPairs_rootVec {n : ℕ} (A : Finset (Fin n)) (i : Fin n) :
     (∑ r ∈ (A ×ˢ A).filter (fun r => r.1 < r.2), rootVec r i) =
       if i ∈ A then (A.card : ℚ) - 1 - 2 * ((A.filter (· < i)).card : ℚ) else 0 := by
@@ -366,6 +379,7 @@ private theorem sum_orderedPairs_rootVec {n : ℕ} (A : Finset (Fin n)) (i : Fin
     unfold rootVec
     rw [ite_eq_right (fun h : i = r.1 => hi (h ▸ hr.1.1)),
       ite_eq_right (fun h : i = r.2 => hi (h ▸ hr.1.2)), sub_zero]
+
 private theorem two_mul_compactHalfRho (p q : ℕ) (i : Fin (p + q)) :
     2 * halfRootSum (compactPosRoots p q) i =
       if i.1 < p then (p : ℚ) - 1 - 2 * (i.1 : ℚ)
@@ -500,6 +514,7 @@ def weightNormSq {n : ℕ} (u : Fin n → ℚ) : ℚ := innerWeight u u
 /-- Squared weight norm `weightNormSq u` is always nonnegative. -/
 theorem weightNormSq_nonneg {n : ℕ} (u : Fin n → ℚ) : 0 ≤ weightNormSq u :=
   Finset.sum_nonneg fun i _ => mul_self_nonneg (u i)
+
 private theorem weightNormSq_eq_zero_iff {n : ℕ} (u : Fin n → ℚ) :
     weightNormSq u = 0 ↔ u = 0 := by
   unfold weightNormSq innerWeight
@@ -515,6 +530,7 @@ def kostantSolutions (p q : ℕ) (Λ ν : Fin (p + q) → ℚ) :
   let B := Nat.floor ((D : ℚ) * innerWeight Λ ν)
   (Fintype.piFinset fun r => if r ∈ R then Finset.range (B + 1) else {0}).filter
     fun m => (∑ r ∈ R, (m r : ℚ) • rootVec r) = ν
+
 private theorem innerWeight_sum_smul_rootVec {n : ℕ} (u : Fin n → ℚ)
     (R : Finset (Fin n × Fin n)) (m : Fin n × Fin n → ℕ) :
     innerWeight u (∑ r ∈ R, (m r : ℚ) • rootVec r) =
@@ -566,6 +582,7 @@ theorem mem_kostantSolutions_iff (p q : ℕ) (Λ ν : Fin (p + q) → ℚ)
       omega
     · rw [ite_eq_right hr, Finset.mem_singleton]
       exact hsupp r hr
+
 private theorem pos_inner_of_mem_noncompact (p q : ℕ) (Λ : Fin (p + q) → ℚ)
     {m : Fin (p + q) × Fin (p + q) → ℕ} {r : Fin (p + q) × Fin (p + q)}
     (hr : r ∈ noncompactPosRoots p q Λ) (hmr : m r ≠ 0) :
@@ -634,6 +651,7 @@ def weylAct {n : ℕ} (w : Equiv.Perm (Fin n)) (μ : Fin n → ℚ) : Fin n → 
 /-- Orthogonal invariance `‖w · μ‖² = ‖μ‖²` of `weightNormSq` under `weylAct`. -/
 theorem weightNormSq_weylAct {n : ℕ} (w : Equiv.Perm (Fin n)) (μ : Fin n → ℚ) :
     weightNormSq (weylAct w μ) = weightNormSq μ := Equiv.sum_comp w.symm (fun i => μ i * μ i)
+
 private theorem eq_one_of_strictMono_perm {n : ℕ} {σ : Equiv.Perm (Fin n)}
     (hσ : StrictMono σ) : σ = 1 := Equiv.Perm.ext fun x => by
   have himg : (Finset.Iio x).image σ = Finset.Iio (σ x) := Finset.ext fun z => by
@@ -644,6 +662,7 @@ private theorem eq_one_of_strictMono_perm {n : ℕ} {σ : Equiv.Perm (Fin n)}
   have hc := congrArg Finset.card himg
   rw [Finset.card_image_of_injective _ σ.injective, Fin.card_Iio, Fin.card_Iio] at hc
   exact Fin.ext hc.symm
+
 private theorem swap_mem_compactWeylGroup {p q : ℕ} {σ : Equiv.Perm (Fin (p + q))}
     (hσ : σ ∈ compactWeylGroup p q) {a b : Fin (p + q)} (hsame : a.1 < p ↔ b.1 < p) :
     σ * Equiv.swap a b ∈ compactWeylGroup p q := by
@@ -657,6 +676,7 @@ private theorem swap_mem_compactWeylGroup {p q : ℕ} {σ : Equiv.Perm (Fin (p +
       exact hsame.symm
     · rw [Equiv.swap_apply_of_ne_of_ne hia hib]
       exact hσ.2 i
+
 private theorem innerWeight_comp_swap_sub {n : ℕ} (u v : Fin n → ℚ) (σ : Equiv.Perm (Fin n))
     {a b : Fin n} (hab : a ≠ b) :
     (∑ i : Fin n, u i * v ((σ * Equiv.swap a b) i)) - (∑ i : Fin n, u i * v (σ i)) =
@@ -706,6 +726,7 @@ theorem innerWeight_weylAct_lt_of_ne_one (p q : ℕ) {u v : Fin (p + q) → ℚ}
   rcases hstep hsymm_mem (fun h => hne (Equiv.Perm.ext fun x => by
     simpa using (Equiv.Perm.ext_iff.mp h (w x)).symm)) with ⟨τ, hτ_mem, hτ_gt⟩
   exact lt_of_lt_of_le hτ_gt (hσ₀_max τ hτ_mem)
+
 private theorem strictBlockAnti_add_compactHalfRho (p q : ℕ) {μ : Fin (p + q) → ℚ}
     (hdom : IsBlockDominant p μ) : ∀ i j : Fin (p + q), i < j → (i.1 < p ↔ j.1 < p) →
       (μ + halfRootSum (compactPosRoots p q)) j < (μ + halfRootSum (compactPosRoots p q)) i :=
@@ -791,6 +812,7 @@ def voganNormSq (p q : ℕ) (μ : Fin (p + q) → ℚ) : ℚ :=
 /-- Hecht-Schmid's shifted squared `K`-type norm `‖μ + ρ_c‖²` on `U(p) × U(q)`. -/
 def shiftedNormSq (p q : ℕ) (μ : Fin (p + q) → ℚ) : ℚ :=
   weightNormSq (μ + halfRootSum (compactPosRoots p q))
+
 private theorem weightNormSq_add {n : ℕ} (u v : Fin n → ℚ) :
     weightNormSq (u + v) = weightNormSq u + 2 * innerWeight u v + weightNormSq v := by
   unfold weightNormSq innerWeight
@@ -798,6 +820,7 @@ private theorem weightNormSq_add {n : ℕ} (u v : Fin n → ℚ) :
   have hpt : ∀ i : Fin n, (u i + v i) * (u i + v i) =
       u i * u i + 2 * (u i * v i) + v i * v i := fun _ => by ring
   simp_rw [hpt, Finset.sum_add_distrib, ← Finset.mul_sum]
+
 private theorem inner_vogan_shift_pos (p q : ℕ) {Λ₀ : Fin (p + q) → ℚ} (hΛ : StrictAnti Λ₀)
     {S : Finset (Fin (p + q))} (hS : S ∈ chamberSubsets p q) {r : Fin (p + q) × Fin (p + q)}
     (hr : r ∈ noncompactPosRoots p q (chamberWeight Λ₀ S)) :
@@ -917,6 +940,7 @@ theorem blattnerMult_zero_of_shiftedNorm_lt (p q : ℕ) (Λ₀ : Fin (p + q) →
     exact Finset.sum_nonneg fun r hr =>
       mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr (hpos r hr))
   linarith [weightNormSq_nonneg ν]
+
 private theorem blattnerParam_ne_of_min_mem (p q : ℕ) {Λ₀ : Fin (p + q) → ℚ}
     (hΛ : StrictAnti Λ₀) {S T : Finset (Fin (p + q))}
     (hS : S ∈ chamberSubsets p q) (hT : T ∈ chamberSubsets p q) {r : Fin (p + q)}
@@ -1148,11 +1172,13 @@ def u21TrivialPacket : VoganPacket 2 1 := mkVoganPacket 2 1 (stdHalfRho 3)
 /-- Standalone regularity witness for `u21TrivialPacket` on `U(2, 1)`. -/
 theorem isRegularPacket_u21Trivial : IsRegularPacket u21TrivialPacket :=
   ⟨isRegularGap_stdHalfRho 3, rfl⟩
+
 private theorem vec2_ext {f g : Fin 2 → ℚ} (h0 : f 0 = g 0) (h1 : f 1 = g 1) : f = g := by
   ext i
   fin_cases i
   · exact h0
   · exact h1
+
 private theorem vec3_ext {f g : Fin 3 → ℚ} (h0 : f 0 = g 0) (h1 : f 1 = g 1)
     (h2 : f 2 = g 2) : f = g := by
   ext i
@@ -1160,6 +1186,7 @@ private theorem vec3_ext {f g : Fin 3 → ℚ} (h0 : f 0 = g 0) (h1 : f 1 = g 1)
   · exact h0
   · exact h1
   · exact h2
+
 private theorem blattner_std_eq {p q : ℕ} {S : Finset (Fin (p + q))}
     (hS : S ∈ chamberSubsets p q) {i r : Fin (p + q)} (hr : shufflePerm S r = i) {v : ℚ}
     (hv : (if i.1 < p then (q : ℚ) else -(p : ℚ)) - 2 * (r.1 : ℚ) + 2 * (i.1 : ℚ) = v) :
@@ -1175,6 +1202,7 @@ private theorem blattner_std_eq {p q : ℕ} {S : Finset (Fin (p + q))}
     linarith
   · rw [ite_eq_right hi] at hc ⊢
     linarith
+
 private theorem mkChamber_std_spec {p q : ℕ} {S : Finset (Fin (p + q))}
     (hS : S ∈ chamberSubsets p q) {μ : Fin (p + q) → ℚ} {ε : ℤ}
     (hμ : (mkDiscreteChamber p q (stdHalfRho (p + q)) S).minimalKType = μ)

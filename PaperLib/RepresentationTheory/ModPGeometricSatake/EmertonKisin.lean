@@ -63,18 +63,22 @@ def frobeniusFixedSubmodule [Algebra (ZMod p) R] [Module (ZMod p) M] [IsScalarTo
   smul_mem' c {m} hm := by
     change φ (c • m) = c • m
     rw [← algebraMap_smul R c m, map_smulₛₗ, TauCeti.powRingHom_apply, ← map_pow, ZMod.pow_card, hm]
+
 @[simp, grind =] lemma mem_frobeniusFixedSubmodule_iff [Algebra (ZMod p) R] [Module (ZMod p) M]
     [IsScalarTower (ZMod p) R M] (φ : M →ₛₗ[TauCeti.powRingHom R p hR] M) (m : M) :
     m ∈ frobeniusFixedSubmodule φ ↔ φ m = m := Iff.rfl
+
 /-- A Frobenius-semilinear endomorphism `φ` is *unit* if its linearization
 `R^{(1)} ⊗_R M →ₗ[R] M` is bijective, expressed universally via unique `R`-linear descent. -/
 @[expose] def IsUnitFrobeniusEnd (φ : M →ₛₗ[TauCeti.powRingHom R p hR] M) : Prop :=
   ∀ (N : Type v) [AddCommGroup N] [Module R N] (ψ : M →ₛₗ[TauCeti.powRingHom R p hR] N),
     ∃! g : M →ₗ[R] N, ∀ m : M, g (φ m) = ψ m
+
 @[simp, grind =] lemma isUnitFrobeniusEnd_iff (φ : M →ₛₗ[TauCeti.powRingHom R p hR] M) :
     IsUnitFrobeniusEnd φ ↔
       ∀ (N : Type v) [AddCommGroup N] [Module R N] (ψ : M →ₛₗ[TauCeti.powRingHom R p hR] N),
         ∃! g : M →ₗ[R] N, ∀ m : M, g (φ m) = ψ m := Iff.rfl
+
 /-- Over a perfect ring `R` of char `p`, any bijective Frobenius-semilinear map is unit. -/
 theorem isUnitFrobeniusEnd_of_bijective [PerfectRing R p]
     {φ : M →ₛₗ[TauCeti.powRingHom R p hR] M} (hφ : Function.Bijective φ) :
@@ -153,18 +157,22 @@ def subobjectOrderIsoOfEquivalence (E : C ≌ D) (X : C) :
             = E.unitIso.hom.app A ≫ (E.inverse.map (Subobject.ofMkLEMk _ _ h) ≫
                 E.inverse.map (E.functor.map g)) ≫ E.unitIso.inv.app X := by simp [Category.assoc]
           _ = f := by rw [hc]; simp) a b }
+
 /-- Contravariant equivalence induces quotient–subobject order isomorphism. -/
 def quotientSubobjectOrderIsoOfAntiEquiv (E : Cᵒᵖ ≌ D) (X : C) :
     Subobject (Opposite.op X) ≃o Subobject (E.functor.obj (Opposite.op X)) :=
   subobjectOrderIsoOfEquivalence E (Opposite.op X)
+
 /-- Contravariant equivalence of abelian categories reverses subobject inclusion. -/
 def subobjectOrderIsoDualOfAntiEquiv [Abelian C] (E : Cᵒᵖ ≌ D) (X : C) :
     Subobject X ≃o (Subobject (E.functor.obj (Opposite.op X)))ᵒᵈ :=
   (Abelian.subobjectIsoSubobjectOp X).trans (quotientSubobjectOrderIsoOfAntiEquiv E X).dual
+
 /-- Any contravariant equivalence of abelian categories preserves and reflects simplicity. -/
 theorem simple_antiEquiv_iff [Abelian C] [Abelian D] (E : Cᵒᵖ ≌ D) (X : C) :
     Simple (E.functor.obj (Opposite.op X)) ↔ Simple X :=
   (simple_obj_iff E.functor (Opposite.op X)).trans (simple_op_iff X)
+
 /-- Contravariant equivalence of abelian categories preserves and reflects finite length. -/
 theorem isArtinianNoetherianObject_antiEquiv_iff [Abelian C] (E : Cᵒᵖ ≌ D) (X : C) :
     IsArtinianNoetherianObject (E.functor.obj (Opposite.op X)) ↔ IsArtinianNoetherianObject X := by
@@ -190,6 +198,7 @@ anti-equivalence `(tC.heart.FullSubcategory)ᵒᵖ ≌ tD.heart.FullSubcategory`
 def antiEquivHeartEquivalence : (tC.heart.FullSubcategory)ᵒᵖ ≌ tD.heart.FullSubcategory :=
   tC.heartOpEquivalence.trans
     (Functor.mapHeartEquivalence E.functor E.inverse tC.op tD E.unitIso E.counitIso)
+
 /-- The forward heart functor of `antiEquivHeartEquivalence` preserves short exact sequences. -/
 theorem antiEquivHeartEquivalence_shortExact [IsTriangulated C] [IsTriangulated D]
     {S : ShortComplex tC.heart.FullSubcategory} (hS : S.ShortExact) :
@@ -220,12 +229,15 @@ instance instPreadditive : Preadditive (Endofunctor.Algebra F) where
       sub_eq_add_neg := fun _ _ ↦ ext (sub_eq_add_neg _ _) }
   add_comp _ _ _ _ _ _ := ext (Preadditive.add_comp _ _ _ _ _ _)
   comp_add _ _ _ _ _ _ := ext (Preadditive.comp_add _ _ _ _ _ _)
+
 /-- The forgetful functor `Endofunctor.Algebra F ⥤ C` is additive when `F` is additive. -/
 instance instAdditiveForget : (Endofunctor.Algebra.forget F).Additive where map_add := rfl
+
 /-- Endofunctor algebras of an additive endofunctor admit a zero object `(0, 0)`. -/
 instance instHasZeroObject [HasZeroObject C] : HasZeroObject (Endofunctor.Algebra F) :=
   ⟨⟨(0 : C), 0⟩, fun _ ↦ ⟨⟨⟨⟨0, by simp⟩⟩, fun _ ↦ ext ((isZero_zero C).eq_of_src _ _)⟩⟩,
     fun _ ↦ ⟨⟨⟨⟨0, by simp⟩⟩, fun _ ↦ ext ((isZero_zero C).eq_of_tgt _ _)⟩⟩⟩
+
 /-- Endofunctor algebras of an additive endofunctor have binary biproducts. -/
 instance instHasBinaryBiproducts [HasBinaryBiproducts C] :
     HasBinaryBiproducts (Endofunctor.Algebra F) :=
@@ -239,16 +251,20 @@ instance instHasBinaryBiproducts [HasBinaryBiproducts C] :
         inl_fst := ext biprod.inl_fst, inl_snd := ext biprod.inl_snd
         inr_fst := ext biprod.inr_fst, inr_snd := ext biprod.inr_snd }
     ⟨⟨b, isBinaryBilimitOfTotal b (ext biprod.total)⟩⟩⟩
+
 private lemma comp_f_eq_zero {A B D : Endofunctor.Algebra F} {g : A ⟶ B} {h : B ⟶ D}
     (hgh : g ≫ h = 0) : g.f ≫ h.f = 0 := by
   rw [← Endofunctor.Algebra.comp_f, hgh]; exact (Endofunctor.Algebra.forget F).map_zero A D
+
 private abbrev kernelObj [HasKernels C] {A B : Endofunctor.Algebra F} (α : A ⟶ B) :
     Endofunctor.Algebra F :=
   ⟨kernel α.f, kernel.lift α.f (F.map (kernel.ι α.f) ≫ A.str)
     (by rw [Category.assoc, ← α.h, ← Category.assoc, ← F.map_comp,
       kernel.condition, F.map_zero, zero_comp])⟩
+
 private abbrev kernelι [HasKernels C] {A B : Endofunctor.Algebra F} (α : A ⟶ B) :
     kernelObj F α ⟶ A := ⟨kernel.ι α.f, (kernel.lift_ι _ _ _).symm⟩
+
 private def kernelIsLimit [HasKernels C] {A B : Endofunctor.Algebra F} (α : A ⟶ B) :
     IsLimit (KernelFork.ofι (kernelι F α) (ext (kernel.condition α.f))) :=
   KernelFork.IsLimit.ofι (kernelι F α) (ext (kernel.condition α.f))
@@ -261,18 +277,23 @@ private def kernelIsLimit [HasKernels C] {A B : Endofunctor.Algebra F} (α : A �
     (fun _ _ m hm ↦ ext ((cancel_mono (kernel.ι α.f)).1 (by
       change m.f ≫ (kernelι F α).f = _
       rw [← Endofunctor.Algebra.comp_f, hm]; exact (kernel.lift_ι _ _ _).symm)))
+
 /-- Endofunctor algebras of an additive endofunctor have all kernels. -/
 instance instHasKernels [HasKernels C] : HasKernels (Endofunctor.Algebra F) :=
   ⟨fun α ↦ ⟨⟨_, kernelIsLimit F α⟩⟩⟩
+
 private def cokernelStr [HasCokernels C] [F.IsLeftAdjoint] {A B : Endofunctor.Algebra F}
     (α : A ⟶ B) :=
   CokernelCofork.IsColimit.desc' (isColimitOfHasCokernelOfPreservesColimit F α.f)
     (B.str ≫ cokernel.π α.f)
     (by rw [← Category.assoc, α.h, Category.assoc, cokernel.condition, comp_zero])
+
 private abbrev cokernelObj [HasCokernels C] [F.IsLeftAdjoint] {A B : Endofunctor.Algebra F}
     (α : A ⟶ B) : Endofunctor.Algebra F := ⟨cokernel α.f, (cokernelStr F α).1⟩
+
 private abbrev cokernelπ [HasCokernels C] [F.IsLeftAdjoint] {A B : Endofunctor.Algebra F}
     (α : A ⟶ B) : B ⟶ cokernelObj F α := ⟨cokernel.π α.f, (cokernelStr F α).2⟩
+
 private def cokernelIsColimit [HasCokernels C] [F.IsLeftAdjoint] {A B : Endofunctor.Algebra F}
     (α : A ⟶ B) : IsColimit (CokernelCofork.ofπ (cokernelπ F α) (ext (cokernel.condition α.f))) :=
   CokernelCofork.IsColimit.ofπ (cokernelπ F α) (ext (cokernel.condition α.f))
@@ -284,9 +305,11 @@ private def cokernelIsColimit [HasCokernels C] [F.IsLeftAdjoint] {A B : Endofunc
     (fun _ _ m hm ↦ ext ((cancel_epi (cokernel.π α.f)).1 (by
       change (cokernelπ F α).f ≫ m.f = _
       rw [← Endofunctor.Algebra.comp_f, hm]; exact (cokernel.π_desc _ _ _).symm)))
+
 /-- Endofunctor algebras of an additive left adjoint endofunctor have all cokernels. -/
 instance instHasCokernels [HasCokernels C] [F.IsLeftAdjoint] :
     HasCokernels (Endofunctor.Algebra F) := ⟨fun α ↦ ⟨⟨_, cokernelIsColimit F α⟩⟩⟩
+
 /-- For an abelian category `C` and an additive left adjoint `F : C ⥤ C`, `Endofunctor.Algebra F`
 is an abelian category. -/
 instance instAbelian {C : Type u} [Category.{v} C] [Abelian C] (F : C ⥤ C)
@@ -340,9 +363,11 @@ theorem natCast_eq_zero_of_over_field {k : Type u} [Field k] (p : ℕ) [CharP k 
     (X : Scheme.{u}) [Scheme.Over X (Spec (.of k))] : (p : Γ(X, ⊤)) = 0 :=
   natCast_eq_zero_of_hom (X ↘ Spec (.of k)) <| by
     rw [← map_natCast (ΓSpecIso (.of k)).inv.hom p, CharP.cast_eq_zero k p, map_zero]
+
 /-- Category of left `𝒪_{F,X}`-modules on a scheme `X` over `𝔽_p`. -/
 abbrev FModuleCat (X : Scheme.{u}) (p : ℕ) [Fact p.Prime] (hX : (p : Γ(X, ⊤)) = 0) :=
   Endofunctor.Algebra (Scheme.Modules.pullback (X.frobenius p hX))
+
 /-- For any scheme `X` over `𝔽_p`, `FModuleCat X p hX` is an abelian category. -/
 instance instAbelianFModuleCat (X : Scheme.{u}) (p : ℕ) [Fact p.Prime] (hX : (p : Γ(X, ⊤)) = 0) :
     Abelian (FModuleCat X p hX) :=
@@ -371,6 +396,7 @@ def pullback {Y X : Scheme.{u}} (f : Y ⟶ X) {p : ℕ} [Fact p.Prime]
     simp only [Category.assoc]⟩
   map_id M := Endofunctor.Algebra.ext ((Scheme.Modules.pullback f).map_id M.a)
   map_comp α β := Endofunctor.Algebra.ext ((Scheme.Modules.pullback f).map_comp α.f β.f)
+
 /-- Pullback of `𝒪_{F,X}`-modules is additive. -/
 instance instAdditivePullback {Y X : Scheme.{u}} (f : Y ⟶ X) {p : ℕ} [Fact p.Prime]
     {hY : (p : Γ(Y, ⊤)) = 0} {hX : (p : Γ(X, ⊤)) = 0} :
@@ -381,8 +407,10 @@ section UnitAndLFGU
 variable {X : Scheme.{u}} {p : ℕ} [Fact p.Prime] {hX : (p : Γ(X, ⊤)) = 0}
 /-- A left `𝒪_{F,X}`-module `M` is *unit* if `M.a` is quasi-coherent and `IsIso M.str`. -/
 @[expose] def IsUnitFModule (M : FModuleCat X p hX) : Prop := M.a.IsQuasicoherent ∧ IsIso M.str
+
 @[simp, grind =] lemma isUnitFModule_iff (M : FModuleCat X p hX) :
     IsUnitFModule M ↔ M.a.IsQuasicoherent ∧ IsIso M.str := Iff.rfl
+
 /-- Being a unit `𝒪_{F,X}`-module is invariant under isomorphism. -/
 theorem IsUnitFModule.of_iso {M N : FModuleCat X p hX} (e : M ≅ N) (hM : IsUnitFModule M) :
     IsUnitFModule N := by
@@ -394,6 +422,7 @@ theorem IsUnitFModule.of_iso {M N : FModuleCat X p hX} (e : M ≅ N) (hM : IsUni
       Endofunctor.Algebra.id_f, Category.comp_id]
   exact ⟨(SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
     ((Endofunctor.Algebra.forget _).mapIso e) hM.1, hstr ▸ inferInstance⟩
+
 /-- Pullback preserves unit `𝒪_{F,X}`-modules. -/
 theorem IsUnitFModule.pullback {Y : Scheme.{u}} (f : Y ⟶ X) {hY : (p : Γ(Y, ⊤)) = 0}
     {M : FModuleCat X p hX} (hM : IsUnitFModule M) :
@@ -401,16 +430,19 @@ theorem IsUnitFModule.pullback {Y : Scheme.{u}} (f : Y ⟶ X) {hY : (p : Γ(Y, �
   have : M.a.IsQuasicoherent := hM.1; have : IsIso M.str := hM.2
   exact ⟨Scheme.Modules.isQuasicoherent_pullback f M.a,
     by dsimp only [FModuleCat.pullback]; infer_instance⟩
+
 /-- A unit `𝒪_{F,X}`-module `M` is *locally finitely generated unit* (lfgu) if generated over
 `𝒪_{F,X}` by a quasi-coherent finite-type `𝒪_X`-module `M₀ ⟶ M` (Emerton–Kisin, Def. 6.1.1). -/
 @[expose] def IsLocallyFinitelyGeneratedUnit (M : FModuleCat X p hX) : Prop :=
   IsUnitFModule M ∧ ∃ (M₀ : X.Modules) (i : M₀ ⟶ M.a), M₀.IsQuasicoherent ∧ M₀.IsFiniteType ∧
     ∀ (N : FModuleCat X p hX) (j : N ⟶ M), Mono j.f → (∃ α : M₀ ⟶ N.a, α ≫ j.f = i) → IsIso j
+
 @[simp, grind =] lemma isLocallyFinitelyGeneratedUnit_iff (M : FModuleCat X p hX) :
     IsLocallyFinitelyGeneratedUnit M ↔
       IsUnitFModule M ∧ ∃ (M₀ : X.Modules) (i : M₀ ⟶ M.a), M₀.IsQuasicoherent ∧ M₀.IsFiniteType ∧
         ∀ (N : FModuleCat X p hX) (j : N ⟶ M), Mono j.f →
           (∃ α : M₀ ⟶ N.a, α ≫ j.f = i) → IsIso j := Iff.rfl
+
 /-- `IsLocallyFinitelyGeneratedUnit` is invariant under isomorphism. -/
 theorem IsLocallyFinitelyGeneratedUnit.of_iso {M N : FModuleCat X p hX} (e : M ≅ N)
     (hM : IsLocallyFinitelyGeneratedUnit M) : IsLocallyFinitelyGeneratedUnit N := by
@@ -427,6 +459,7 @@ end UnitAndLFGU
 @[expose] def lfguObjectProperty (X : Scheme.{u}) (p : ℕ) [Fact p.Prime]
     (hX : (p : Γ(X, ⊤)) = 0) : ObjectProperty (FModuleCat X p hX) :=
   fun M ↦ IsLocallyFinitelyGeneratedUnit M
+
 /-- Full subcategory `Mod_lfgu(𝒪_{F,X})` of locally finitely generated unit `𝒪_{F,X}`-modules. -/
 abbrev LFGUModCat (X : Scheme.{u}) (p : ℕ) [Fact p.Prime] (hX : (p : Γ(X, ⊤)) = 0) :=
   (lfguObjectProperty X p hX).FullSubcategory
@@ -440,6 +473,7 @@ variable {X : Scheme.{u}} {p : ℕ} [Fact p.Prime] {hX : (p : Γ(X, ⊤)) = 0}
       IsZero ((FModuleCat.pullback (hY := hU) (hX := hX) j).obj S.obj) → IsZero S) ∧
     (∀ (Q : LFGUModCat X p hX) (e : N ⟶ Q), Epi e →
       IsZero ((FModuleCat.pullback (hY := hU) (hX := hX) j).obj Q.obj) → IsZero Q)
+
 @[simp, grind =] lemma isMinimalExtLFGU_iff {U : Scheme.{u}} (j : U ⟶ X)
     {hU : (p : Γ(U, ⊤)) = 0} (M_U : FModuleCat U p hU) (N : LFGUModCat X p hX) :
     IsMinimalExtLFGU j M_U N ↔
@@ -448,10 +482,12 @@ variable {X : Scheme.{u}} {p : ℕ} [Fact p.Prime] {hX : (p : Γ(X, ⊤)) = 0}
           IsZero ((FModuleCat.pullback (hY := hU) (hX := hX) j).obj S.obj) → IsZero S) ∧
         (∀ (Q : LFGUModCat X p hX) (e : N ⟶ Q), Epi e →
           IsZero ((FModuleCat.pullback (hY := hU) (hX := hX) j).obj Q.obj) → IsZero Q) := Iff.rfl
+
 /-- An lfgu `𝒪_{F,X}`-module `M` has dense support if nonzero on every nonempty open `U ⊆ X`. -/
 @[expose] def HasDenseSupportLFGU (M : LFGUModCat X p hX) : Prop :=
   ∀ (U : Scheme.{u}) (j : U ⟶ X) [IsOpenImmersion j] [Nonempty U],
     ¬ IsZero ((FModuleCat.pullback (hY := natCast_eq_zero_of_hom j hX) (hX := hX) j).obj M.obj)
+
 @[simp, grind =] lemma hasDenseSupportLFGU_iff (M : LFGUModCat X p hX) :
     HasDenseSupportLFGU M ↔
       ∀ (U : Scheme.{u}) (j : U ⟶ X) [IsOpenImmersion j] [Nonempty U], ¬ IsZero
@@ -462,14 +498,17 @@ end LFGUPredicates
 theorem isFiniteType_unit (X : Scheme.{u}) : (𝟙_ X.Modules).IsFiniteType :=
   SheafOfModules.IsFiniteType.of_iso.{u, u, u}
     (TauCeti.SheafOfModules.freePUnitIsoUnit.{u} X.ringCatSheaf)
+
 /-- The structure sheaf `𝒪_X` with its canonical unit Frobenius `F_X^* 𝒪_X ≅ 𝒪_X`. -/
 def structureSheafFModule (X : Scheme.{u}) (p : ℕ) [Fact p.Prime] (hX : (p : Γ(X, ⊤)) = 0) :
     FModuleCat X p hX := ⟨𝟙_ X.Modules, (Scheme.Modules.pullbackObjUnitIso (X.frobenius p hX)).hom⟩
+
 /-- The structure sheaf `𝒪_X` is a unit `𝒪_{F,X}`-module. -/
 theorem isUnitFModule_structureSheafFModule (X : Scheme.{u}) (p : ℕ) [Fact p.Prime]
     (hX : (p : Γ(X, ⊤)) = 0) : IsUnitFModule (structureSheafFModule X p hX) :=
   ⟨TauCeti.AlgebraicGeometry.isQuasicoherent_unit X,
     by dsimp only [structureSheafFModule]; infer_instance⟩
+
 /-- The structure sheaf `𝒪_X` is a locally finitely generated unit `𝒪_{F,X}`-module. -/
 theorem isLocallyFinitelyGeneratedUnit_structureSheafFModule (X : Scheme.{u}) (p : ℕ)
     [Fact p.Prime] (hX : (p : Γ(X, ⊤)) = 0) :
@@ -478,6 +517,7 @@ theorem isLocallyFinitelyGeneratedUnit_structureSheafFModule (X : Scheme.{u}) (p
     TauCeti.AlgebraicGeometry.isQuasicoherent_unit X, isFiniteType_unit X, fun N j _ ⟨α, hα⟩ ↦ ?_⟩
   have : IsSplitEpi j.f := ⟨⟨α, hα⟩⟩; have : IsIso j.f := isIso_of_mono_of_epi j.f
   exact Endofunctor.Algebra.iso_of_iso j
+
 /-- Any zero `𝒪_{F,X}`-module is locally finitely generated unit. -/
 theorem isLocallyFinitelyGeneratedUnit_of_isZero {X : Scheme.{u}} {p : ℕ} [Fact p.Prime]
     {hX : (p : Γ(X, ⊤)) = 0} {M : FModuleCat X p hX} (hM : IsZero M) :
@@ -495,6 +535,7 @@ theorem isLocallyFinitelyGeneratedUnit_of_isZero {X : Scheme.{u}} {p : ℕ} [Fac
   refine ⟨⟨hqc, hiso⟩, M.a, 𝟙 M.a, hqc, hft, fun N j _ ⟨α, hα⟩ ↦ ?_⟩
   have : IsSplitEpi j.f := ⟨⟨α, hα⟩⟩; have : IsIso j.f := isIso_of_mono_of_epi j.f
   exact Endofunctor.Algebra.iso_of_iso j
+
 /-- The zero `𝒪_{F,X}`-module is locally finitely generated unit. -/
 theorem isLocallyFinitelyGeneratedUnit_zero (X : Scheme.{u}) (p : ℕ) [Fact p.Prime]
     (hX : (p : Γ(X, ⊤)) = 0) : IsLocallyFinitelyGeneratedUnit (0 : FModuleCat X p hX) :=
@@ -507,6 +548,7 @@ theorem isFiniteConstantEtaleModPSheaf_zero :
   ⟨ModuleCat.of (ZMod p) PUnit.{u + 1}, inferInstanceAs (Finite PUnit.{u + 1}),
     ⟨((constantSheaf X.smallEtaleTopology (ModuleCat.{u} (ZMod p))).map_isZero
       (ModuleCat.isZero_iff_subsingleton.2 inferInstance)).iso (isZero_zero _) |>.symm⟩⟩
+
 /-- Finite constant étale `ZMod p`-sheaves are closed under binary biproducts. -/
 theorem IsFiniteConstantEtaleModPSheaf.biprod {F G : EtaleModPSheaf X p}
     (hF : IsFiniteConstantEtaleModPSheaf F) (hG : IsFiniteConstantEtaleModPSheaf G) :
@@ -516,6 +558,7 @@ theorem IsFiniteConstantEtaleModPSheaf.biprod {F G : EtaleModPSheaf X p}
   have : PreservesBinaryBiproducts C := preservesBinaryBiproducts_of_preservesBinaryCoproducts C
   exact ⟨M ⊞ N, Finite.of_equiv (M × N) (ModuleCat.biprodIsoProd M N).symm.toLinearEquiv.toEquiv,
     ⟨biprod.mapIso eM eN ≪≫ (C.mapBiprod M N).symm⟩⟩
+
 /-- Étale `ZMod p`-local systems are closed under binary biproducts. -/
 theorem IsLocalSystemEtaleModP.biprod {F G : EtaleModPSheaf X p}
     (hF : IsLocalSystemEtaleModP F) (hG : IsLocalSystemEtaleModP G) :
@@ -538,6 +581,7 @@ theorem IsLocalSystemEtaleModP.biprod {F G : EtaleModPSheaf X p}
     ⟨w, by change u (Limits.pullback.fst u v w) = x; rw [hwu, hy]⟩,
     (IsFiniteConstantEtaleModPSheaf.biprod _ p h1 h2).of_iso
       ((f.smallEtalePullback A).mapBiprod F G).symm⟩
+
 private def stalkConstantSheafIso {X : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (g : Spec (.of Ω) ⟶ X) (p : ℕ) :
     constantSheaf X.smallEtaleTopology (ModuleCat.{u} (ZMod p)) ⋙
@@ -562,6 +606,7 @@ private def stalkConstantSheafIso {X : Scheme.{u}} {Ω : Type u} [Field Ω] [IsS
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight e1 _ ≪≫
     Functor.isoWhiskerLeft (constantSheaf K A) e3 ≪≫ e4.symm
+
 private lemma preservesFiniteLimits_constantSheaf_zmod (X : Scheme.{u}) (p : ℕ) :
     PreservesFiniteLimits (constantSheaf X.smallEtaleTopology (ModuleCat.{u} (ZMod p))) := by
   let A := ModuleCat.{u} (ZMod p)
@@ -577,6 +622,7 @@ private lemma preservesFiniteLimits_constantSheaf_zmod (X : Scheme.{u}) (p : ℕ
     rw [← hs]; exact preservesLimit_of_natIso D (stalkConstantSheafIso _ p).symm
   exact hjri.jointlyReflectsLimit
     (fun Φ ↦ isLimitOfPreserves (constantSheaf X.smallEtaleTopology A ⋙ Φ.obj.sheafFiber) hc)
+
 private lemma exists_etale_pullback_constantSheaf_map {X : Scheme.{u}} {p : ℕ}
     {M N : ModuleCat.{u} (ZMod p)} [Finite M]
     (φ : (constantSheaf X.smallEtaleTopology (ModuleCat.{u} (ZMod p))).obj M ⟶
@@ -685,6 +731,7 @@ private lemma exists_etale_pullback_constantSheaf_map {X : Scheme.{u}} {p : ℕ}
           ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hun).trans
             (Category.assoc _ _ _).symm))))))
     exact (hnat φ).trans (by rw [hVeq]; exact (hnat φ₂).symm)
+
 private lemma exists_etale_pullback_hom {X : Scheme.{u}} {p : ℕ} {F G : EtaleModPSheaf X p}
     (hF : IsLocalSystemEtaleModP F) (hG : IsLocalSystemEtaleModP G) (φ : F ⟶ G) (x : X) :
     ∃ (U : Scheme.{u}) (u : U ⟶ X) (M N : ModuleCat.{u} (ZMod p)) (ψ : M ⟶ N)
@@ -759,6 +806,7 @@ private lemma exists_etale_pullback_hom {X : Scheme.{u}} {p : ℕ} {F G : EtaleM
     _ = eF.hom ≫ (constantSheaf V.smallEtaleTopology A).map ψ := by
             rw [hqφ, hnat]
             simp only [eF, Iso.trans_hom, Functor.mapIso_hom, Category.assoc]; rfl
+
 /-- Étale `ZMod p`-local systems are closed under kernels of morphisms between local systems. -/
 theorem IsLocalSystemEtaleModP.kernel {F G : EtaleModPSheaf X p} (φ : F ⟶ G)
     (hF : IsLocalSystemEtaleModP F) (hG : IsLocalSystemEtaleModP G) :
@@ -776,6 +824,7 @@ theorem IsLocalSystemEtaleModP.kernel {F G : EtaleModPSheaf X p} (φ : F ⟶ G)
     ⟨PreservesKernel.iso (u.smallEtalePullback A) φ ≪≫
       kernel.mapIso _ _ eF eG hcomm ≪≫
       (PreservesKernel.iso (constantSheaf U.smallEtaleTopology A) ψ).symm⟩⟩
+
 /-- Étale `ZMod p`-local systems are closed under cokernels of morphisms between local systems. -/
 theorem IsLocalSystemEtaleModP.cokernel {F G : EtaleModPSheaf X p} (φ : F ⟶ G)
     (hF : IsLocalSystemEtaleModP F) (hG : IsLocalSystemEtaleModP G) :
@@ -793,29 +842,36 @@ theorem IsLocalSystemEtaleModP.cokernel {F G : EtaleModPSheaf X p} (φ : F ⟶ G
     ⟨PreservesCokernel.iso (u.smallEtalePullback A) φ ≪≫
       cokernel.mapIso _ _ eF eG hcomm ≪≫
       (PreservesCokernel.iso (constantSheaf U.smallEtaleTopology A) ψ).symm⟩⟩
+
 /-- Object property of étale `ZMod p`-local systems inside `EtaleModPSheaf X p`. -/
 @[expose] def localSystemEtaleModPProperty : ObjectProperty (EtaleModPSheaf X p) :=
   fun F ↦ IsLocalSystemEtaleModP F
+
 /-- Abelian full subcategory of étale `ZMod p`-local systems on `X`. -/
 abbrev LocalSystemEtaleModPCat := (localSystemEtaleModPProperty X p).FullSubcategory
+
 instance instIsClosedUnderIsomorphismsLocalSystemEtaleModP :
     (localSystemEtaleModPProperty X p).IsClosedUnderIsomorphisms where
   of_iso e hF := hF.of_iso e
+
 instance instContainsZeroLocalSystemEtaleModP :
     (localSystemEtaleModPProperty X p).ContainsZero :=
   ⟨0, isZero_zero _, (isFiniteConstantEtaleModPSheaf_zero X p).isLocalSystem⟩
+
 instance instIsClosedUnderKernelsLocalSystemEtaleModP :
     (localSystemEtaleModPProperty X p).IsClosedUnderKernels where
   kernels_le := by
     rintro _ ⟨φ, k, hk, hF, hG⟩
     exact (IsLocalSystemEtaleModP.kernel X p φ hF hG).of_iso
       (IsLimit.conePointUniqueUpToIso hk (kernelIsKernel φ)).symm
+
 instance instIsClosedUnderCokernelsLocalSystemEtaleModP :
     (localSystemEtaleModPProperty X p).IsClosedUnderCokernels where
   cokernels_le := by
     rintro _ ⟨φ, c, hc, hF, hG⟩
     exact (IsLocalSystemEtaleModP.cokernel X p φ hF hG).of_iso
       (IsColimit.coconePointUniqueUpToIso hc (cokernelIsCokernel φ)).symm
+
 instance instIsClosedUnderFiniteProductsLocalSystemEtaleModP :
     (localSystemEtaleModPProperty X p).IsClosedUnderFiniteProducts := by
   have : (localSystemEtaleModPProperty X p).IsClosedUnderBinaryProducts := ⟨by
@@ -826,6 +882,7 @@ instance instIsClosedUnderFiniteProductsLocalSystemEtaleModP :
     exact (IsLocalSystemEtaleModP.biprod X p (c.prop_diag_obj ⟨WalkingPair.left⟩)
       (c.prop_diag_obj ⟨WalkingPair.right⟩)).of_iso e.symm⟩
   exact .mk'
+
 /-- Simplicity in `LocalSystemEtaleModPCat X p` means nonzero with no proper nonzero sub-local
 system in `EtaleModPSheaf X p`. -/
 theorem simple_localSystemEtaleModPCat_iff (L : LocalSystemEtaleModPCat X p) :
@@ -852,6 +909,7 @@ theorem simple_localSystemEtaleModPCat_iff (L : LocalSystemEtaleModPCat X p) :
     · rcases hsub L'.obj f.hom L'.property (show Mono (P.ι.map f) from inferInstance) with h0 | hi
       · exact (hf0 (ObjectProperty.hom_ext _ h0)).elim
       · have : IsIso (P.ι.map f) := hi; exact isIso_of_reflects_iso f P.ι
+
 /-- Constructible étale `ZMod p`-sheaves are closed under binary biproducts. -/
 theorem IsConstructibleEtaleModP.biprod {F G : EtaleModPSheaf X p}
     (hF : IsConstructibleEtaleModP F) (hG : IsConstructibleEtaleModP G) :
@@ -887,21 +945,26 @@ theorem IsConstructibleEtaleModP.biprod {F G : EtaleModPSheaf X p}
       preservesBinaryBiproducts_of_preservesBinaryCoproducts _
     exact (IsLocalSystemEtaleModP.biprod _ p h1 h2).of_iso
       (((πp q).smallEtalePullback A).mapBiprod F G).symm
+
 /-- Object property and full subcategory `D^b_c(X, 𝔽_p)` of bounded constructible complexes. -/
 @[expose] def boundedConstructibleObjectProperty [HasDerivedCategory.{w} (EtaleModPSheaf X p)] :
     ObjectProperty (DerivedCategory (EtaleModPSheaf X p)) :=
   fun C ↦ IsBoundedConstructibleEtaleModP X p C
+
 /-- Full subcategory `D^b_c(X, 𝔽_p)` of bounded constructible complexes. -/
 abbrev BoundedConstructibleDerived [HasDerivedCategory.{w} (EtaleModPSheaf X p)] :=
   (boundedConstructibleObjectProperty X p).FullSubcategory
+
 /-- Object property and full subcategory `P^b_c(X, 𝔽_p)` of constructible perverse sheaves. -/
 @[expose] def constructiblePerverseProperty [HasDerivedCategory.{w} (EtaleModPSheaf X p)]
     (t : TStructure (DerivedCategory (EtaleModPSheaf X p))) :
     ObjectProperty t.heart.FullSubcategory := fun A ↦ IsBoundedConstructibleEtaleModP X p A.obj
+
 /-- Full subcategory `P^b_c(X, 𝔽_p)` of constructible perverse sheaves in `t.heart`. -/
 abbrev ConstructiblePerverseHeart [HasDerivedCategory.{w} (EtaleModPSheaf X p)]
     (t : TStructure (DerivedCategory (EtaleModPSheaf X p))) :=
   (constructiblePerverseProperty X p t).FullSubcategory
+
 /-- The zero complex in `DerivedCategory (EtaleModPSheaf X p)` is bounded constructible. -/
 theorem isBoundedConstructibleEtaleModP_zero [HasDerivedCategory.{w} (EtaleModPSheaf X p)] :
     IsBoundedConstructibleEtaleModP X p (0 : DerivedCategory (EtaleModPSheaf X p)) :=
@@ -909,6 +972,7 @@ theorem isBoundedConstructibleEtaleModP_zero [HasDerivedCategory.{w} (EtaleModPS
     ((isFiniteConstantEtaleModPSheaf_zero X p).isLocalSystem.isConstructible).of_iso
       (((DerivedCategory.homologyFunctor (EtaleModPSheaf X p) i).map_isZero
         (isZero_zero _)).iso (isZero_zero _)).symm⟩
+
 /-- Bounded constructible complexes are closed under cohomological shifts `C⟦n⟧`. -/
 theorem IsBoundedConstructibleEtaleModP.shift [HasDerivedCategory.{w} (EtaleModPSheaf X p)]
     {C : DerivedCategory (EtaleModPSheaf X p)} (hC : IsBoundedConstructibleEtaleModP X p C)
@@ -919,6 +983,7 @@ theorem IsBoundedConstructibleEtaleModP.shift [HasDerivedCategory.{w} (EtaleModP
     (ts.isLE_shift_iff C b n (b - n)).2 inferInstance, fun i ↦
       (hH (n + i)).of_iso
         (((DerivedCategory.homologyFunctor _ 0).shiftIso n i (n + i) rfl).app C).symm⟩
+
 /-- Bounded constructible complexes are closed under binary biproducts. -/
 theorem IsBoundedConstructibleEtaleModP.biprod [HasDerivedCategory.{w} (EtaleModPSheaf X p)]
     {C D : DerivedCategory (EtaleModPSheaf X p)}
@@ -939,6 +1004,7 @@ theorem IsBoundedConstructibleEtaleModP.biprod [HasDerivedCategory.{w} (EtaleMod
     preservesBinaryBiproduct_of_additive _ C D
   exact (IsConstructibleEtaleModP.biprod X p (hHC i) (hHD i)).of_iso
     ((DerivedCategory.homologyFunctor (EtaleModPSheaf X p) i).mapBiprod C D).symm
+
 private lemma constructiblePerverseProperty_base [Fact p.Prime]
     [HasDerivedCategory.{w} (EtaleModPSheaf X p)]
     (t : TStructure (DerivedCategory (EtaleModPSheaf X p)))
@@ -950,6 +1016,7 @@ private lemma constructiblePerverseProperty_base [Fact p.Prime]
     ⟨⟨0, t.heart_zero⟩, IsZero.of_full_of_faithful_of_isZero t.heart.ι _ (isZero_zero _),
       isBoundedConstructibleEtaleModP_zero X p⟩,
     ⟨fun f _ hB ↦ ht.isBoundedConstructible_subquotient hB (IsSubquotient.of_mono f)⟩⟩
+
 /-- Under a Gabber perverse `t`-structure `t`, `ConstructiblePerverseHeart X p t` is abelian. -/
 @[instance_reducible]
 def abelianConstructiblePerverseHeart [Fact p.Prime] [HasDerivedCategory.{w} (EtaleModPSheaf X p)]
@@ -969,6 +1036,7 @@ def abelianConstructiblePerverseHeart [Fact p.Prime] [HasDerivedCategory.{w} (Et
       (c.prop_diag_obj ⟨WalkingPair.left⟩) (c.prop_diag_obj ⟨WalkingPair.right⟩)).of_iso
       (t.heart.ι.mapBiprod L R).symm)⟩
   have : P.IsClosedUnderFiniteProducts := .mk'; exact inferInstanceAs (Abelian P.FullSubcategory)
+
 /-- Every object of `ConstructiblePerverseHeart X p t` is Artinian and Noetherian inside it. -/
 theorem isArtinianNoetherianObject_constructiblePerverseHeart [Fact p.Prime]
     [HasDerivedCategory.{w} (EtaleModPSheaf X p)]
@@ -997,6 +1065,7 @@ theorem isArtinianNoetherianObject_constructiblePerverseHeart [Fact p.Prime]
   obtain ⟨hA, hN⟩ := ht.isArtinianNoetherian_of_isBoundedConstructible A.property
   exact ⟨@OrderEmbedding.wellFoundedLT _ _ _ _ hA emb,
     @OrderEmbedding.wellFoundedLT _ _ _ _ hN emb.dual⟩
+
 /-- Transfer the abelian structure from `(ConstructiblePerverseHeart X p t)ᵒᵖ` to `LFGUModCat`. -/
 @[instance_reducible]
 def abelianLFGUOfAntiEquiv [Fact p.Prime] {hX : (p : Γ(X, ⊤)) = 0}
@@ -1010,6 +1079,7 @@ def abelianLFGUOfAntiEquiv [Fact p.Prime] {hX : (p : Γ(X, ⊤)) = 0}
   have : HasFiniteProducts (LFGUModCat X p hX) :=
     ⟨fun n ↦ let _ := hfp.out n; Adjunction.hasLimitsOfShape_of_equivalence E.inverse⟩
   exact CategoryTheory.abelianOfEquivalence E.inverse
+
 /-- Object property `D^b_lfgu(𝒪_{F,X}) ⊂ D^b(Mod(𝒪_{F,X}))` of bounded complexes with lfgu
 cohomology sheaves. -/
 @[expose] def boundedDerivedLFGUProperty [Fact p.Prime] (hX : (p : Γ(X, ⊤)) = 0)
@@ -1018,10 +1088,12 @@ cohomology sheaves. -/
   fun C ↦ (∃ a b : ℤ, C.IsGE a ∧ C.IsLE b) ∧
     ∀ i : ℤ, IsLocallyFinitelyGeneratedUnit
       ((DerivedCategory.homologyFunctor (FModuleCat X p hX) i).obj C)
+
 /-- Full subcategory `D^b_lfgu(𝒪_{F,X}) ⊂ D^b(Mod(𝒪_{F,X}))` of bounded lfgu complexes. -/
 abbrev BoundedDerivedLFGU [Fact p.Prime] (hX : (p : Γ(X, ⊤)) = 0)
     [HasDerivedCategory.{w} (FModuleCat X p hX)] :=
   (boundedDerivedLFGUProperty X p hX).FullSubcategory
+
 /-- Any lfgu `𝒪_{F,X}`-module placed in degree `0` lies in `boundedDerivedLFGUProperty`. -/
 theorem singleFunctor_mem_boundedDerivedLFGU [Fact p.Prime] (hX : (p : Γ(X, ⊤)) = 0)
     [HasDerivedCategory.{w} (FModuleCat X p hX)] (M : LFGUModCat X p hX) :
@@ -1035,6 +1107,7 @@ theorem singleFunctor_mem_boundedDerivedLFGU [Fact p.Prime] (hX : (p : Γ(X, ⊤
       ((DerivedCategory.singleFunctorCompHomologyFunctorIso (FModuleCat X p hX) 0).app M.obj).symm
   · exact isLocallyFinitelyGeneratedUnit_of_isZero
       ((DerivedCategory.isLE_iff _ 0).1 inferInstance i hi)
+
 /-- `boundedDerivedLFGUProperty` is closed under cohomological shifts `C⟦n⟧`. -/
 theorem boundedDerivedLFGUProperty_shift [Fact p.Prime] (hX : (p : Γ(X, ⊤)) = 0)
     [HasDerivedCategory.{w} (FModuleCat X p hX)] {C : DerivedCategory (FModuleCat X p hX)}
@@ -1049,11 +1122,11 @@ theorem boundedDerivedLFGUProperty_shift [Fact p.Prime] (hX : (p : Γ(X, ⊤)) =
 end ConstructiblePerverseCategory
 end AlgebraicGeometry.Scheme
 
-/-! ### 4. Canonical `megatheorem` — Emerton–Kisin Mod-`p` Riemann–Hilbert Correspondence -/
+/-! ### 4. `AlgebraicGeometry` Namespace Setup -/
 namespace AlgebraicGeometry
 open CategoryTheory Limits Opposite Scheme TauCeti.AlgebraicGeometry Triangulated
 
-/-! ### 5. Proved `@[megatheorem_corollary]` Consequences -/
+/-! ### 5. `t`-Structure Context Variables -/
 section EmertonKisinCorollaries
 variable {k : Type u} [Field k] (p : ℕ) [Fact p.Prime] [CharP k p]
   (X : Scheme.{u}) [Scheme.Over X (Spec (.of k))] [Smooth (X ↘ Spec (.of k))]
@@ -1100,22 +1173,26 @@ theorem frobeniusFixedSubmodule_powRingHom_eq_range [Algebra (ZMod p) k] :
   have hmem : a ∈ f.roots.toFinset := by
     rw [Multiset.mem_toFinset, Polynomial.mem_roots hfne, Polynomial.IsRoot.def]; simp [f, ha]
   obtain ⟨c, -, hc⟩ := Finset.mem_image.mp (hEq.symm ▸ hmem); exact ⟨c, hc⟩
+
 /-- Explicit `ZMod p`-linear isomorphism between Frobenius-fixed points and `ZMod p`. -/
 def frobeniusFixedSubmodulePowRingHomLinearEquiv [Algebra (ZMod p) k] :
     frobeniusFixedSubmodule (powRingHom k p hk).toSemilinearMap ≃ₗ[ZMod p] ZMod p :=
   (LinearEquiv.ofEq _ _ (frobeniusFixedSubmodule_powRingHom_eq_range k p hk)).trans
     (LinearEquiv.ofInjective (Algebra.linearMap (ZMod p) k)
       (RingHom.injective (algebraMap (ZMod p) k))).symm
+
 /-- The Frobenius-fixed `ZMod p`-vector space of `(k, a ↦ a ^ p)` has `finrank = 1`. -/
 theorem finrank_frobeniusFixedSubmodule_powRingHom [Algebra (ZMod p) k] :
     Module.finrank (ZMod p) (frobeniusFixedSubmodule (powRingHom k p hk).toSemilinearMap) = 1 := by
   rw [(frobeniusFixedSubmodulePowRingHomLinearEquiv k p hk).finrank_eq, Module.finrank_self]
+
 /-- **Sharpness (under standard Lean axioms) Counterexample 1 (ring level)**: the zero Frobenius
 endomorphism on a field `k` of char `p` fails `IsUnitFrobeniusEnd`. -/
 theorem not_isUnitFrobeniusEnd_zero_field :
     ¬ IsUnitFrobeniusEnd (0 : k →ₛₗ[powRingHom k p hk] k) := fun hu ↦ by
   obtain ⟨g, hg, _⟩ := hu k (powRingHom k p hk).toSemilinearMap
   have h1 := hg (1 : k); simp [one_pow] at h1
+
 /-- The zero Frobenius endomorphism on `k` has trivial fixed-point space of `finrank = 0`. -/
 theorem finrank_frobeniusFixedSubmodule_zero_field [Algebra (ZMod p) k] :
     frobeniusFixedSubmodule (0 : k →ₛₗ[powRingHom k p hk] k) = ⊥ ∧
@@ -1138,6 +1215,7 @@ theorem structureSheafFModule_spec_field_witness (k : Type u) [Field k] (p : ℕ
   ⟨(isPerfect_Spec_iff (p := p) k).2 ⟨CharP.cast_eq_zero k p, inferInstance⟩,
     isUnitFModule_structureSheafFModule (Spec (.of k)) p _,
     isLocallyFinitelyGeneratedUnit_structureSheafFModule (Spec (.of k)) p _⟩
+
 /-- **Sharpness (under standard Lean axioms) Counterexample 1 (scheme level)**: `𝒪_{Spec k}` with
   the
 zero Frobenius map fails both `IsUnitFModule` and `IsLocallyFinitelyGeneratedUnit`. -/
@@ -1155,6 +1233,7 @@ theorem not_isUnitFModule_zero_structureSheaf (k : Type u) [Field k] (p : ℕ) [
         f.val.app (Opposite.op ⊤) (1 : Γ(Spec (.of k), ⊤))) hinv
     have := congrArg (ΓSpecIso (.of k)).hom h10; simp at this
   exact ⟨hnot, fun h ↦ hnot h.1⟩
+
 /-- **Base Case (under standard Lean axioms) 2b (simple local system)**: on any nonempty
   preconnected
 scheme `X`, the rank-1 constant étale `ZMod p`-sheaf is `Simple` in `LocalSystemEtaleModPCat X p`.
@@ -1247,8 +1326,10 @@ open Limits Opposite
 /-- Object property and full subcategory of finite-dimensional `ZMod p`-vector spaces. -/
 @[expose] def finDimZModProperty (p : ℕ) : ObjectProperty (ModuleCat.{u} (ZMod p)) :=
   fun M ↦ Module.Finite (ZMod p) M
+
 /-- Full subcategory of finite-dimensional `ZMod p`-vector spaces. -/
 abbrev FinDimZModCat (p : ℕ) := (finDimZModProperty.{u} p).FullSubcategory
+
 /-- **Base Case (under standard Lean axioms) 3**: linear duality `V ↦ (V →ₗ[ZMod p] ZMod p)` defines
 an explicit contravariant equivalence `(FinDimZModCat.{u} p)ᵒᵖ ≌ FinDimZModCat.{u} p`. -/
 def finDimZModDualEquiv (p : ℕ) [Fact p.Prime] :
@@ -1276,6 +1357,7 @@ def finDimZModDualEquiv (p : ℕ) [Fact p.Prime] :
         refine (Module.evalEquiv (ZMod p) (Module.Dual (ZMod p) X.unop.obj)).symm_apply_eq.2 ?_
         ext ψ; exact congrArg (fun f : Module.Dual (ZMod p) (Module.Dual (ZMod p) X.unop.obj) ↦
           f φ) ((Module.evalEquiv (ZMod p) X.unop.obj).apply_symm_apply ψ) }
+
 /-- Explicit quotient–submodule order isomorphism for finite-dimensional `ZMod p`-vector spaces. -/
 def finDimZModQuotientSubmoduleDuality (p : ℕ) [Fact p.Prime] (V : FinDimZModCat.{u} p) :
     Subobject (Opposite.op V) ≃o

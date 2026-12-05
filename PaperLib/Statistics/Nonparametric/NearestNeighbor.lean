@@ -51,25 +51,30 @@ closer to $z$ than any selected point $x_{\sigma(l)}$. -/
 def IsNearestNeighborEmbedding (x : ι → α) (z : α) (σ : Fin m ↪ ι) : Prop :=
   Monotone (fun l : Fin m ↦ dist (x (σ l)) z) ∧
     ∀ (l : Fin m) (j : ι), j ∉ Set.range σ → dist (x (σ l)) z ≤ dist (x j) z
+
 /-- Unfolding lemma for `IsNearestNeighborEmbedding`. -/
 lemma isNearestNeighborEmbedding_def (x : ι → α) (z : α) (σ : Fin m ↪ ι) :
     IsNearestNeighborEmbedding x z σ =
       (Monotone (fun l : Fin m ↦ dist (x (σ l)) z) ∧
         ∀ (l : Fin m) (j : ι), j ∉ Set.range σ → dist (x (σ l)) z ≤ dist (x j) z) := rfl
+
 /-- Logical characterization of `IsNearestNeighborEmbedding`. -/
 @[simp, grind =] lemma isNearestNeighborEmbedding_iff {x : ι → α} {z : α} {σ : Fin m ↪ ι} :
     IsNearestNeighborEmbedding x z σ ↔
       Monotone (fun l : Fin m ↦ dist (x (σ l)) z) ∧
         ∀ (l : Fin m) (j : ι), j ∉ Set.range σ → dist (x (σ l)) z ≤ dist (x j) z := Iff.rfl
+
 /-- Distance monotonicity along an ordered $m$-nearest-neighbor embedding. -/
 lemma IsNearestNeighborEmbedding.monotone_dist {x : ι → α} {z : α} {σ : Fin m ↪ ι}
     (hσ : IsNearestNeighborEmbedding x z σ) :
     Monotone (fun l : Fin m ↦ dist (x (σ l)) z) := hσ.1
+
 /-- Every selected point in an ordered $m$-nearest-neighbor embedding is at least as close to $z$
 as every unselected point $j \notin \mathrm{range}(\sigma)$. -/
 lemma IsNearestNeighborEmbedding.dist_le_of_notMem_range {x : ι → α} {z : α} {σ : Fin m ↪ ι}
     (hσ : IsNearestNeighborEmbedding x z σ) (l : Fin m) {j : ι} (hj : j ∉ Set.range σ) :
     dist (x (σ l)) z ≤ dist (x j) z := hσ.2 l j hj
+
 /-- Every embedding $\mathrm{Fin}\,0 \hookrightarrow \iota$ is vacuously a $0$-nearest-neighbor
 embedding. -/
 theorem isNearestNeighborEmbedding_zero (x : ι → α) (z : α) (σ : Fin 0 ↪ ι) :
@@ -93,6 +98,7 @@ theorem IsNearestNeighborEmbedding.trans_equiv {ι' : Type*} (e : ι' ≃ ι)
   refine ⟨hσ.monotone_dist, fun l j hj ↦ ?_⟩
   have hj' : e.symm j ∉ Set.range σ := fun ⟨r, hr⟩ ↦ hj ⟨r, by simp [hr]⟩
   simpa using hσ.dist_le_of_notMem_range l hj'
+
 /-- Reindexing invariance of `IsNearestNeighborEmbedding` along an equivalence $e : \iota' \simeq
 \iota$. -/
 theorem isNearestNeighborEmbedding_trans_equiv_iff {ι' : Type*} (e : ι' ≃ ι)
@@ -102,6 +108,7 @@ theorem isNearestNeighborEmbedding_trans_equiv_iff {ι' : Type*} (e : ι' ≃ ι
   refine ⟨fun h ↦ ?_, IsNearestNeighborEmbedding.trans_equiv e⟩
   have hx : x = (x ∘ e) ∘ e.symm := by ext i; simp
   rw [hx] at h; convert h.trans_equiv e.symm using 1; ext l; simp
+
 /-- Restricting an ordered $m$-nearest-neighbor embedding to its initial $k$ ranks ($k \le m$)
 produces an ordered $k$-nearest-neighbor embedding. -/
 theorem IsNearestNeighborEmbedding.castLE {k : ℕ} (hkm : k ≤ m) {x : ι → α} {z : α}
@@ -143,12 +150,14 @@ theorem IsNearestNeighborEmbedding.dist_eq_dist {x : ι → α} {z : α} {σ₁ 
     (l : Fin m) : dist (x (σ₁ l)) z = dist (x (σ₂ l)) z :=
   le_antisymm (isNearestNeighborEmbedding_dist_le_dist h₂ h₁ l)
     (isNearestNeighborEmbedding_dist_le_dist h₁ h₂ l)
+
 /-- When the distances $i \mapsto d(x_i, z)$ are pairwise distinct, the ordered
 $m$-nearest-neighbor embedding for $(x, z)$ is unique whenever it exists. -/
 theorem IsNearestNeighborEmbedding.eq_of_injective_dist {x : ι → α} {z : α}
     (hinj : Function.Injective (fun i ↦ dist (x i) z)) {σ₁ σ₂ : Fin m ↪ ι}
     (h₁ : IsNearestNeighborEmbedding x z σ₁) (h₂ : IsNearestNeighborEmbedding x z σ₂) :
     σ₁ = σ₂ := by ext l; exact hinj (h₁.dist_eq_dist h₂ l)
+
 /-- Under injective distances $i \mapsto d(x_i, z)$, any ordered $k$-nearest-neighbor embedding
 ($k \le m$) equals the initial $k$-rank prefix of any ordered $m$-nearest-neighbor embedding. -/
 theorem IsNearestNeighborEmbedding.eq_castLE_of_injective_dist {k : ℕ} (hkm : k ≤ m)
@@ -156,6 +165,7 @@ theorem IsNearestNeighborEmbedding.eq_castLE_of_injective_dist {k : ℕ} (hkm : 
     {τ : Fin k ↪ ι} {σ : Fin m ↪ ι} (hτ : IsNearestNeighborEmbedding x z τ)
     (hσ : IsNearestNeighborEmbedding x z σ) : τ = (Fin.castLEEmb hkm).trans σ :=
   hτ.eq_of_injective_dist hinj (hσ.castLE hkm)
+
 /-- Pointwise nestedness of ordered nearest-neighbor embeddings as $m$ increases when
 $i \mapsto d(x_i, z)$ is injective. -/
 theorem IsNearestNeighborEmbedding.apply_eq_castLE_of_injective_dist {k : ℕ} (hkm : k ≤ m)
@@ -163,6 +173,7 @@ theorem IsNearestNeighborEmbedding.apply_eq_castLE_of_injective_dist {k : ℕ} (
     {τ : Fin k ↪ ι} {σ : Fin m ↪ ι} (hτ : IsNearestNeighborEmbedding x z τ)
     (hσ : IsNearestNeighborEmbedding x z σ) (l : Fin k) : τ l = σ (Fin.castLE hkm l) := by
   rw [hτ.eq_castLE_of_injective_dist hkm hinj hσ]; rfl
+
 /-- Range nestedness $\mathrm{range}(\tau) \subseteq \mathrm{range}(\sigma)$ for $k \le m$ when
 $i \mapsto d(x_i, z)$ is injective. -/
 theorem IsNearestNeighborEmbedding.range_subset_of_injective_dist {k : ℕ} (hkm : k ≤ m)
@@ -223,11 +234,13 @@ noncomputable def nearestNeighborEmbedding (hm : m ≤ Fintype.card ι) (x : ι 
     (Tuple.sort (fun k ↦ dist (x ((Fintype.equivFin ι).symm k)) z) (Fin.castLE hm l))
   inj' := ((Fintype.equivFin ι).symm.injective.comp (Tuple.sort _).injective).comp
     (Fin.castLE_injective hm)
+
 /-- Unfolding lemma for `nearestNeighborEmbedding`. -/
 lemma nearestNeighborEmbedding_def (hm : m ≤ Fintype.card ι) (x : ι → α) (z : α) (l : Fin m) :
     nearestNeighborEmbedding hm x z l =
       (Fintype.equivFin ι).symm
         (Tuple.sort (fun k ↦ dist (x ((Fintype.equivFin ι).symm k)) z) (Fin.castLE hm l)) := rfl
+
 /-- Prefix nestedness of the canonical `nearestNeighborEmbedding` across $k \le m \le |\iota|$. -/
 lemma nearestNeighborEmbedding_castLE {k : ℕ} (hkm : k ≤ m) (hm : m ≤ Fintype.card ι)
     (x : ι → α) (z : α) (l : Fin k) :
@@ -258,6 +271,7 @@ theorem isNearestNeighborEmbedding_nearestNeighborEmbedding (hm : m ≤ Fintype.
 theorem exists_isNearestNeighborEmbedding (hm : m ≤ Fintype.card ι) (x : ι → α) (z : α) :
     ∃ σ : Fin m ↪ ι, IsNearestNeighborEmbedding x z σ :=
   ⟨nearestNeighborEmbedding hm x z, isNearestNeighborEmbedding_nearestNeighborEmbedding hm x z⟩
+
 /-- An ordered $m$-nearest-neighbor embedding for $(x, z)$ exists if and only if $m \le |\iota|$. -/
 theorem exists_isNearestNeighborEmbedding_iff (x : ι → α) (z : α) :
     (∃ σ : Fin m ↪ ι, IsNearestNeighborEmbedding x z σ) ↔ m ≤ Fintype.card ι :=
@@ -324,6 +338,7 @@ theorem isNearestNeighborEmbedding_iff_dist_eq_orderStatistic (x : ι → α) (z
     (l : Fin m) : dist (x (nearestNeighborEmbedding hm x z l)) z =
       Fintype.orderStatistic (l.castLE hm) (fun i ↦ dist (x i) z) :=
   (isNearestNeighborEmbedding_nearestNeighborEmbedding hm x z).dist_eq_orderStatistic l
+
 /-- Under injective distances $i \mapsto d(x_i, z)$, every ordered $m$-nearest-neighbor embedding
 coincides with `nearestNeighborEmbedding`. -/
 theorem IsNearestNeighborEmbedding.eq_nearestNeighborEmbedding_of_injective_dist
@@ -331,6 +346,7 @@ theorem IsNearestNeighborEmbedding.eq_nearestNeighborEmbedding_of_injective_dist
     {σ : Fin m ↪ ι} (hσ : IsNearestNeighborEmbedding x z σ) :
     σ = nearestNeighborEmbedding hσ.le_card x z :=
   hσ.eq_of_injective_dist hinj (isNearestNeighborEmbedding_nearestNeighborEmbedding hσ.le_card x z)
+
 /-- On a finite index type, the initial selected distance $d(x_{\sigma(0)}, z)$ ($m \ge 1$) equals
 the minimum distance $\min_{i \in \iota} d(x_i, z)$. -/
 theorem IsNearestNeighborEmbedding.dist_zero_eq_inf' {x : ι → α} {z : α}
@@ -388,40 +404,50 @@ variable {ι E : Type*} [AddCommMonoid E] [Module ℝ E] {m : ℕ}
 /-- Vector-valued weighted $m$-nearest-neighbor smoother
 $\hat{m}_{\mathrm{NN}}(w, y, \sigma) = \sum_{l \in \mathrm{Fin}\,m} w_l \cdot y_{\sigma(l)}$. -/
 def knnSmoother (w : Fin m → ℝ) (y : ι → E) (σ : Fin m ↪ ι) : E := ∑ l : Fin m, w l • y (σ l)
+
 /-- Unfolding lemma for `knnSmoother`. -/
 lemma knnSmoother_def (w : Fin m → ℝ) (y : ι → E) :
     knnSmoother w y = fun σ ↦ ∑ l : Fin m, w l • y (σ l) := rfl
+
 /-- Pointwise evaluation of `knnSmoother`. -/
 @[simp, grind =] lemma knnSmoother_apply (w : Fin m → ℝ) (y : ι → E) (σ : Fin m ↪ ι) :
     knnSmoother w y σ = ∑ l : Fin m, w l • y (σ l) := rfl
+
 /-- At $m = 0$, `knnSmoother` evaluates to $0$. -/
 @[grind =] theorem knnSmoother_zero (w : Fin 0 → ℝ) (y : ι → E) (σ : Fin 0 ↪ ι) :
     knnSmoother w y σ = 0 := by simp
+
 /-- Composing the selection embedding $\sigma$ with an embedding $f : \iota' \hookrightarrow \iota$
 evaluates `knnSmoother` against $y \circ f$. -/
 theorem knnSmoother_trans {ι' : Type*} (f : ι' ↪ ι) (w : Fin m → ℝ) (y : ι → E)
     (σ : Fin m ↪ ι') : knnSmoother w y (σ.trans f) = knnSmoother w (y ∘ f) σ := rfl
+
 /-- Reindexing targets and the selection embedding along an equivalence $e : \iota' \simeq \iota$
 preserves `knnSmoother`. -/
 theorem knnSmoother_trans_equiv {ι' : Type*} (e : ι' ≃ ι) (w : Fin m → ℝ) (y : ι → E)
     (σ : Fin m ↪ ι') : knnSmoother w y (σ.trans e.toEmbedding) = knnSmoother w (y ∘ e) σ := rfl
+
 /-- `knnSmoother` applied to a constant target $c \in E$ scales $c$ by $\sum_l w_l$. -/
 theorem knnSmoother_const (w : Fin m → ℝ) (c : E) (σ : Fin m ↪ ι) :
     knnSmoother w (fun _ ↦ c) σ = (∑ l : Fin m, w l) • c := by
   rw [knnSmoother_apply, Finset.sum_smul]
+
 /-- When $\sum_l w_l = 1$, `knnSmoother` reproduces every constant target $c \in E$. -/
 theorem knnSmoother_const_of_sum_eq_one {w : Fin m → ℝ} (hw : ∑ l : Fin m, w l = 1)
     (c : E) (σ : Fin m ↪ ι) : knnSmoother w (fun _ ↦ c) σ = c := by
   rw [knnSmoother_const, hw, one_smul]
+
 /-- Additivity of `knnSmoother` in the target vector $y$. -/
 theorem knnSmoother_add (w : Fin m → ℝ) (y₁ y₂ : ι → E) (σ : Fin m ↪ ι) :
     knnSmoother w (fun i ↦ y₁ i + y₂ i) σ = knnSmoother w y₁ σ + knnSmoother w y₂ σ := by
   simp only [knnSmoother_apply, smul_add, Finset.sum_add_distrib]
+
 /-- Real scalar homogeneity of `knnSmoother` in the target vector $y$. -/
 theorem knnSmoother_smul (w : Fin m → ℝ) (a : ℝ) (y : ι → E) (σ : Fin m ↪ ι) :
     knnSmoother w (fun i ↦ a • y i) σ = a • knnSmoother w y σ := by
   rw [knnSmoother_apply, knnSmoother_apply, Finset.smul_sum]
   exact Finset.sum_congr rfl fun l _ ↦ smul_comm (w l) a (y (σ l))
+
 /-- Constant-shift equivariance of `knnSmoother` whenever $\sum_l w_l = 1$. -/
 theorem knnSmoother_add_const {w : Fin m → ℝ} (hw : ∑ l : Fin m, w l = 1)
     (y : ι → E) (c : E) (σ : Fin m ↪ ι) :
@@ -449,15 +475,19 @@ $\bar{m}_{\mathrm{NN}}(y, \sigma) = m^{-1} \sum_{l \in \mathrm{Fin}\,m} y_{\sigm
 (totalized to $0 \in E$ when $m = 0$). -/
 noncomputable def uniformKnnSmoother (y : ι → E) (σ : Fin m ↪ ι) : E :=
   (m : ℝ)⁻¹ • ∑ l : Fin m, y (σ l)
+
 /-- Unfolding lemma for `uniformKnnSmoother`. -/
 lemma uniformKnnSmoother_def (y : ι → E) :
     uniformKnnSmoother (m := m) y = fun σ ↦ (m : ℝ)⁻¹ • ∑ l : Fin m, y (σ l) := rfl
+
 /-- Pointwise evaluation of `uniformKnnSmoother`. -/
 @[simp, grind =] lemma uniformKnnSmoother_apply (y : ι → E) (σ : Fin m ↪ ι) :
     uniformKnnSmoother y σ = (m : ℝ)⁻¹ • ∑ l : Fin m, y (σ l) := rfl
+
 /-- Explicit boundary guard: at $m = 0$, `uniformKnnSmoother` evaluates to $0$. -/
 @[grind =] theorem uniformKnnSmoother_zero (y : ι → E) (σ : Fin 0 ↪ ι) :
     uniformKnnSmoother y σ = 0 := by simp
+
 /-- `uniformKnnSmoother` agrees with `knnSmoother` under constant weight $m^{-1}$ for every
 $m \in \mathbb{N}$ (including $m = 0$). -/
 theorem uniformKnnSmoother_eq_knnSmoother (y : ι → E) (σ : Fin m ↪ ι) :
@@ -472,6 +502,7 @@ private lemma sum_const_inv_eq_one {m : ℕ} (hm : 0 < m) : ∑ _ : Fin m, (m : 
 evaluates `uniformKnnSmoother` against $y \circ f$. -/
 theorem uniformKnnSmoother_trans {ι' : Type*} (f : ι' ↪ ι) (y : ι → E) (σ : Fin m ↪ ι') :
     uniformKnnSmoother y (σ.trans f) = uniformKnnSmoother (y ∘ f) σ := rfl
+
 /-- Reindexing targets and the selection embedding along an equivalence $e : \iota' \simeq \iota$
 preserves `uniformKnnSmoother`. -/
 theorem uniformKnnSmoother_trans_equiv {ι' : Type*} (e : ι' ≃ ι) (y : ι → E) (σ : Fin m ↪ ι') :
@@ -497,26 +528,32 @@ variable {ι E : Type*} [AddCommMonoid E] [Module ℝ E] {m : ℕ}
 theorem uniformKnnSmoother_const (hm : 0 < m) (c : E) (σ : Fin m ↪ ι) :
     uniformKnnSmoother (fun _ ↦ c) σ = c := by
   rw [uniformKnnSmoother_eq_knnSmoother, knnSmoother_const_of_sum_eq_one (sum_const_inv_eq_one hm)]
+
 /-- For $0 < m$, `uniformKnnSmoother` is equivariant under constant target shifts $y_i + c$. -/
 theorem uniformKnnSmoother_add_const (hm : 0 < m) (y : ι → E) (c : E) (σ : Fin m ↪ ι) :
     uniformKnnSmoother (fun i ↦ y i + c) σ = uniformKnnSmoother y σ + c := by
   rw [uniformKnnSmoother_eq_knnSmoother, uniformKnnSmoother_eq_knnSmoother,
     knnSmoother_add_const (sum_const_inv_eq_one hm)]
+
 /-- At $m = 0$, shift equivariance of `uniformKnnSmoother` fails for every $c \ne 0$. -/
 theorem uniformKnnSmoother_zero_add_const_ne (y : ι → E) {c : E} (hc : c ≠ 0) (σ : Fin 0 ↪ ι) :
     uniformKnnSmoother (fun i ↦ y i + c) σ ≠ uniformKnnSmoother y σ + c := by
   rw [uniformKnnSmoother_zero, uniformKnnSmoother_zero, zero_add]; exact hc.symm
+
 /-- Special case $m = 1$: `knnSmoother` evaluates to $w_0 \cdot y_{\sigma(0)}$. -/
 theorem knnSmoother_fin_one (w : Fin 1 → ℝ) (y : ι → E) (σ : Fin 1 ↪ ι) :
     knnSmoother w y σ = w 0 • y (σ 0) := by simp
+
 /-- Special case $m = 1$ with unit weight sum: `knnSmoother` evaluates to $y_{\sigma(0)}$. -/
 theorem knnSmoother_fin_one_of_sum_eq_one {w : Fin 1 → ℝ} (hw : ∑ l : Fin 1, w l = 1)
     (y : ι → E) (σ : Fin 1 ↪ ι) : knnSmoother w y σ = y (σ 0) := by
   have hw0 : w 0 = 1 := by simpa using hw
   rw [knnSmoother_fin_one, hw0, one_smul]
+
 /-- Special case $m = 1$: `uniformKnnSmoother` evaluates directly to $y_{\sigma(0)}$. -/
 theorem uniformKnnSmoother_fin_one (y : ι → E) (σ : Fin 1 ↪ ι) :
     uniformKnnSmoother y σ = y (σ 0) := by simp
+
 /-- For a $1$-nearest-neighbor embedding $\sigma : \mathrm{Fin}\,1 \hookrightarrow \iota$,
 `uniformKnnSmoother y σ` equals $y_{\sigma(0)}$, where $x_{\sigma(0)}$ globally minimizes
 $d(x_i, z)$ over all $i \in \iota$. -/
@@ -533,17 +570,20 @@ variable {ι : Type*} {m : ℕ}
 to the selected response tuple $y \circ \sigma$. -/
 theorem knnSmoother_eq_linearSmoother (w : Fin m → ℝ) (y : ι → ℝ) (σ : Fin m ↪ ι) :
     knnSmoother w y σ = linearSmoother w (y ∘ σ) := by simp [smul_eq_mul]
+
 /-- When $E = \mathbb{R}$, `uniformKnnSmoother` coincides with `ProbabilityTheory.linearSmoother`
 with constant weight $m^{-1}$ applied to $y \circ \sigma$. -/
 theorem uniformKnnSmoother_eq_linearSmoother (y : ι → ℝ) (σ : Fin m ↪ ι) :
     uniformKnnSmoother y σ = linearSmoother (fun _ ↦ (m : ℝ)⁻¹) (y ∘ σ) := by
   rw [uniformKnnSmoother_eq_knnSmoother, knnSmoother_eq_linearSmoother]
+
 /-- Lower range bound for `knnSmoother` under convex weights ($w_l \ge 0, \sum_l w_l = 1$). -/
 theorem le_knnSmoother {w : Fin m → ℝ} {y : ι → ℝ} {σ : Fin m ↪ ι} {a : ℝ}
     (hw_nonneg : ∀ l, 0 ≤ w l) (hw_sum : ∑ l, w l = 1) (ha : ∀ l, a ≤ y (σ l)) :
     a ≤ knnSmoother w y σ := by
   rw [← knnSmoother_const_of_sum_eq_one hw_sum a σ, knnSmoother_apply, knnSmoother_apply]
   exact Finset.sum_le_sum fun l _ ↦ mul_le_mul_of_nonneg_left (ha l) (hw_nonneg l)
+
 /-- Upper range bound for `knnSmoother` under convex weights ($w_l \ge 0, \sum_l w_l = 1$). -/
 theorem knnSmoother_le {w : Fin m → ℝ} {y : ι → ℝ} {σ : Fin m ↪ ι} {b : ℝ}
     (hw_nonneg : ∀ l, 0 ≤ w l) (hw_sum : ∑ l, w l = 1) (hb : ∀ l, y (σ l) ≤ b) :
@@ -576,6 +616,7 @@ theorem norm_knnSmoother_sub_le_of_lipschitz {x : ι → α} {z : α} (σ : Fin 
   rw [norm_smul, Real.norm_eq_abs]
   exact (mul_le_mul_of_nonneg_left (hf (x (σ l))) (abs_nonneg (w l))).trans_eq
     (mul_left_comm |w l| L (dist (x (σ l)) z))
+
 /-- Nonnegative-weight specialization of `norm_knnSmoother_sub_le_of_lipschitz`. -/
 theorem norm_knnSmoother_sub_le_of_lipschitz_nonneg {x : ι → α} {z : α} (σ : Fin m ↪ ι)
     {w : Fin m → ℝ} (hw_nonneg : ∀ l : Fin m, 0 ≤ w l) (hw_sum : ∑ l : Fin m, w l = 1)
@@ -584,6 +625,7 @@ theorem norm_knnSmoother_sub_le_of_lipschitz_nonneg {x : ι → α} {z : α} (σ
     ‖knnSmoother w y σ - f z‖ ≤ L * ∑ l : Fin m, w l * dist (x (σ l)) z := by
   refine (norm_knnSmoother_sub_le_of_lipschitz σ hw_sum hf hy).trans_eq ?_
   congr 1; exact Finset.sum_congr rfl fun l _ ↦ by rw [abs_of_nonneg (hw_nonneg l)]
+
 /-- **Order-statistic Lipschitz error bound for convex-weight $m$-NN smoothers.**
 On a finite index type $\iota$, for $0 < m$, an ordered $m$-nearest-neighbor embedding $\sigma$,
 and weights satisfying $w_l \ge 0$ and $\sum_l w_l = 1$, $\|\hat{m}_{\mathrm{NN}}(w, y, \sigma) -
@@ -615,6 +657,7 @@ theorem norm_knnSmoother_sub_le_orderStatistic_of_lipschitz [Fintype ι]
       have hpos : 0 < dist u z := lt_of_le_of_ne dist_nonneg (Ne.symm hne)
       linarith [norm_nonneg (f u - f z), hf u, mul_neg_of_neg_of_pos hL hpos]
     exact hbase.trans (by simp [hdist_zero])
+
 /-- **Order-statistic Lipschitz error bound for `uniformKnnSmoother`.**
 For $0 < m$ and an ordered $m$-nearest-neighbor embedding $\sigma$,
 $\|\bar{m}_{\mathrm{NN}}(y, \sigma) - f(z)\|$ is bounded by $L$ times the $(m - 1)$-th order
@@ -644,6 +687,7 @@ theorem isNearestNeighborEmbedding_fin3_witness :
     · fin_cases l <;> norm_num
     · exact absurd ⟨0, rfl⟩ hj
     · exact absurd ⟨1, rfl⟩ hj
+
 /-- Concrete negative witness violating unselected separation: for $x = (4, 0, 1)$ around $z = 0$,
 $0 \mapsto 1, 1 \mapsto 0$ omits the closer index $2$ ($|1 - 0| = 1 < 4 = |4 - 0|$). -/
 theorem not_isNearestNeighborEmbedding_fin3_unselected :
@@ -654,6 +698,7 @@ theorem not_isNearestNeighborEmbedding_fin3_unselected :
       (Equiv.swap (0 : Fin 3) 1).toEmbedding) := by
     rintro ⟨l, hl⟩; fin_cases l <;> revert hl <;> decide
   have hle := h.dist_le_of_notMem_range 1 hj; norm_num [Real.dist_eq] at hle
+
 /-- Concrete negative witness violating distance monotonicity while satisfying unselected
 separation: for $x = (4, 0, 1)$ around $z = 0$, $0 \mapsto 2, 1 \mapsto 1$ selects $\{1, 2\}$ in
 strictly decreasing distance order ($1 > 0$). -/
@@ -662,15 +707,18 @@ theorem not_isNearestNeighborEmbedding_fin3_unsorted :
       ((Equiv.swap (0 : Fin 2) 1).toEmbedding.trans (Fin.succEmb 2)) := by
   intro h
   have hle := h.monotone_dist (show (0 : Fin 2) ≤ 1 by decide); norm_num [Real.dist_eq] at hle
+
 /-- Positive witness for `IsNearestNeighborEmbedding` on $\mathrm{Fin}\,3 \to \mathbb{R}$. -/
 theorem exists_nontrivial_isNearestNeighborEmbedding :
     ∃ (x : Fin 3 → ℝ) (z : ℝ) (σ : Fin 2 ↪ Fin 3), IsNearestNeighborEmbedding x z σ :=
   ⟨![4, 0, 1], 0, Fin.succEmb 2, isNearestNeighborEmbedding_fin3_witness⟩
+
 /-- Negative witness for `IsNearestNeighborEmbedding` on $\mathrm{Fin}\,3 \to \mathbb{R}$. -/
 theorem exists_nontrivial_not_isNearestNeighborEmbedding :
     ∃ (x : Fin 3 → ℝ) (z : ℝ) (σ : Fin 2 ↪ Fin 3), ¬ IsNearestNeighborEmbedding x z σ :=
   ⟨![4, 0, 1], 0, (Fin.castLEEmb (by decide : 2 ≤ 3)).trans (Equiv.swap (0 : Fin 3) 1).toEmbedding,
     not_isNearestNeighborEmbedding_fin3_unselected⟩
+
 /-- **Explicit local-smoothing degradation witness on $\mathbb{R}$.**
 For $f = \mathrm{id}$ on $x = (0, 1, 4)$ around $z = 0$, the canonical $1$-NN and $3$-NN embeddings
 $\sigma_1, \sigma_3$ satisfy $|\bar{m}_{\mathrm{NN}}(f \circ x, \sigma_1) - f(0)| = 0 < 5 / 3 =
@@ -710,6 +758,7 @@ theorem uniformKnnSmoother_degradation_witness :
   have herr₃ : |uniformKnnSmoother (f ∘ x) σ₃ - f z| = 5 / 3 := by
     rw [hσ₃_eq, uniformKnnSmoother_apply, Fin.sum_univ_three]; norm_num [x, z, f]
   exact ⟨herr₁, herr₃, by linarith⟩
+
 /-- Existential witness that increasing neighborhood size $m$ from $1$ to $3$ can strictly degrade
 uniform-weight $m$-nearest-neighbor regression accuracy on $\mathbb{R}$. -/
 theorem exists_uniformKnnSmoother_degradation :

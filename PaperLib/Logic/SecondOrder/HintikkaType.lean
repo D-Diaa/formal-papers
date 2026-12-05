@@ -11,11 +11,10 @@ import Mathlib.Dynamics.PeriodicPts.Lemmas
 /-!
 # Compositional `MSO1` Hintikka Types
 
-This module develops finite compositional Hintikka types for pure-set `MSO1` formulas and proves
-that the `MSO1` Hintikka type of any finite functional digraph `D_f = (Fin N, {(x, f x)})` can be
-computed bottom-up from its rooted trees, periodic cycles, and disjoint components via five
-constant-time operations (`emptyType`, `singletonType`, `disjointUnion`, `addEdges`, `relabel`) on
-the finite type `HintikkaType q 3`.
+This module develops finite compositional Hintikka types for pure-set `MSO1` formulas on finite
+colored digraphs. It defines `HintikkaType q p` together with formula evaluation (`evalMSO1`) and
+five compositional operations (`emptyType`, `singletonType`, `disjointUnion`, `addEdges`,
+`relabel`), and proves semantic soundness and exact compositionality laws for these operations.
 
 ## Main definitions
 
@@ -24,16 +23,12 @@ the finite type `HintikkaType q 3`.
 * `PaperLib.FunctionalMSO.typeOf`: the `MSO1` Hintikka type of a finite colored digraph.
 * `PaperLib.FunctionalMSO.emptyType`, `singletonType`, `disjointUnion`, `addEdges`, `relabel`,
   `evalMSO1`: compositional operations and formula evaluation on `HintikkaType`.
-* `PaperLib.FunctionalMSO.assembleFunctionalType`: explicit finite-table bottom-up computation of
-  the `MSO1` Hintikka type of `f : Fin N → Fin N`.
 
 ## Main results
 
 * `PaperLib.FunctionalMSO.evalMSO1_typeOf`: semantic soundness of `evalMSO1`.
 * `PaperLib.FunctionalMSO.typeOf_iso`, `typeOf_empty`, `typeOf_singleton`,
   `typeOf_disjointUnion`, `typeOf_addEdges`, `typeOf_relabel`: exact compositionality laws.
-* `PaperLib.FunctionalMSO.typeOf_functional_eq_assemble`: for every `f : Fin N → Fin N`,
-  `assembleFunctionalType q N f = typeOf q 0 (fun x y ↦ f x = y) Fin.elim0`.
 
 ## References
 

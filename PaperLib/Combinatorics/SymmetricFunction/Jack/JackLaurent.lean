@@ -832,6 +832,7 @@ theorem coe_stableSymmetricProj_stableJackP {θ : ℝ} (hθ : 0 < θ) {n : ℕ} 
 @[expose] noncomputable def SymmetricFunction.stableJackP {θ : ℝ} (hθ : 0 < θ) {n : ℕ}
     (lam : n.Partition) : SymmetricFunction ℝ :=
   DirectSum.of _ n (TauCeti.stableJackP hθ lam)
+
 /-- Definitional expansion of `TauCeti.SymmetricFunction.stableJackP`. -/
 theorem SymmetricFunction.stableJackP_def {θ : ℝ} (hθ : 0 < θ) {n : ℕ} (lam : n.Partition) :
     SymmetricFunction.stableJackP hθ lam = DirectSum.of _ n (TauCeti.stableJackP hθ lam) :=

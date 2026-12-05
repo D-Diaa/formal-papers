@@ -61,6 +61,7 @@ private lemma lineDerivOp_compSubConstCLM (φ : 𝓢(E, ℂ)) (a v : E) : ∂_{v
   change fderiv ℝ (fun y : E ↦ φ (y - a)) x v = fderiv ℝ (φ : E → ℂ) (x - a) v
   rw [show (fun y : E ↦ φ (y - a)) = fun y : E ↦ (φ : E → ℂ) (y + -a) from funext fun y ↦ congrArg φ
       (sub_eq_add_neg y a), fderiv_comp_add_right (-a), ← sub_eq_add_neg]
+
 omit [MeasurableSpace E] [BorelSpace E] in
 private lemma laplacian_compSubConstCLM (φ : 𝓢(E, ℂ)) (a : E) : Δ (φ.compSubConstCLM ℂ a) = (Δ
     φ).compSubConstCLM ℂ a := by
@@ -68,6 +69,7 @@ private lemma laplacian_compSubConstCLM (φ : 𝓢(E, ℂ)) (a : E) : Δ (φ.com
       (stdOrthonormalBasis ℝ E), map_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by
     rw [lineDerivOp_compSubConstCLM, lineDerivOp_compSubConstCLM]
+
 private lemma lp_toTempered_compSubConstCLM (g : Lp ℂ 2 (volume : Measure E)) (y₀ : E) (ψ : 𝓢(E, ℂ))
     : (g : 𝓢'(E, ℂ)) (ψ.compSubConstCLM ℂ y₀) = ((Lp.compMeasurePreserving (· + y₀)
     (measurePreserving_add_right volume y₀) g : Lp ℂ 2 (volume : Measure E)) : 𝓢'(E, ℂ)) ψ := by
@@ -76,10 +78,12 @@ private lemma lp_toTempered_compSubConstCLM (g : Lp ℂ 2 (volume : Measure E)) 
   refine integral_congr_ae ((Lp.coeFn_compMeasurePreserving g (measurePreserving_add_right volume
       y₀)).mono fun z hz ↦ ?_)
   dsimp only at hz ⊢; rw [SchwartzMap.compSubConstCLM_apply, add_sub_cancel_right, hz]; rfl
+
 private lemma integral_compSubConstCLM_mul (u : E → ℂ) (y₀ : E) (ψ : 𝓢(E, ℂ)) : (∫ x : E, ψ x * u (x
     + y₀)) = ∫ z : E, (ψ.compSubConstCLM ℂ y₀) z * u z := by
   simpa [SchwartzMap.compSubConstCLM_apply, add_sub_cancel_right] using integral_add_right_eq_self
       (μ := (volume : Measure E)) (fun z : E ↦ ψ (z - y₀) * u z) y₀
+
 /-- `\dot{H}^2(E)` is invariant under right-addition translation `x ↦ u (x + y₀)`. -/
 theorem IsHomogeneousH2.comp_add_right {u : E → ℂ} (hu : IsHomogeneousH2 u) (y₀ : E) :
     IsHomogeneousH2 (fun x : E ↦ u (x + y₀)) := by
@@ -99,10 +103,12 @@ theorem IsHomogeneousH2.comp_add_right {u : E → ℂ} (hu : IsHomogeneousH2 u) 
     refine ⟨Lp.compMeasurePreserving (· + y₀) (measurePreserving_add_right volume y₀) h, ?_⟩
     ext φ; rw [laplacian_apply_apply, hpair, ← laplacian_compSubConstCLM, ← laplacian_apply_apply,
         hh, lp_toTempered_compSubConstCLM]
+
 /-- `\dot{H}^2(E)` is invariant under translation `x ↦ u (x - y₀)`. -/
 theorem IsHomogeneousH2.comp_sub_right {u : E → ℂ} (hu : IsHomogeneousH2 u) (y₀ : E) :
     IsHomogeneousH2 (fun x : E ↦ u (x - y₀)) := by
   simpa only [sub_eq_add_neg] using hu.comp_add_right (-y₀)
+
 /-- `homogLaplacian` commutes with right-addition translation `x ↦ u (x + y₀)`. -/
 theorem homogLaplacian_comp_add_right {u : E → ℂ} (hu : IsHomogeneousH2 u) (y₀ : E) : homogLaplacian
     (fun x : E ↦ u (x + y₀)) (hu.comp_add_right y₀) = Lp.compMeasurePreserving (· + y₀)
@@ -112,6 +118,7 @@ theorem homogLaplacian_comp_add_right {u : E → ℂ} (hu : IsHomogeneousH2 u) (
       integral_compSubConstCLM_mul, ← boundedContToTemperedDistribution_apply u hu.boundedCont, ←
       laplacian_compSubConstCLM, ← laplacian_apply_apply, ← toTemperedDistribution_homogLaplacian u
       hu, lp_toTempered_compSubConstCLM]
+
 /-- `homogLaplacian` commutes with translation `x ↦ u (x - y₀)`. -/
 theorem homogLaplacian_comp_sub_right {u : E → ℂ} (hu : IsHomogeneousH2 u) (y₀ : E) : homogLaplacian
     (fun x : E ↦ u (x - y₀)) (hu.comp_sub_right y₀) = Lp.compMeasurePreserving (· - y₀)
@@ -124,59 +131,77 @@ section YukawaGreenKernel
 
 private lemma re_neg_mul_ofReal (w : ℂ) (r : ℝ) : (-w * (r : ℂ)).re = -w.re * r := by
   simp [Complex.mul_re]
+
 private lemma four_pi_ne_zero : (4 * (Real.pi : ℂ)) ≠ 0 := mul_ne_zero (by norm_num)
     (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
+
 private lemma norm_four_pi_mul_pow {r : ℝ} (hr : 0 ≤ r) (k : ℕ) : ‖(4 : ℂ) * ↑Real.pi * (r : ℂ) ^ k‖
     = 4 * Real.pi * r ^ k := by
   rw [show (4 : ℂ) * ↑Real.pi * (r : ℂ) ^ k = ((4 * Real.pi * r ^ k : ℝ) : ℂ) by push_cast; ring,
     Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+
 private lemma norm_four_pi_mul_of_nonneg {r : ℝ} (hr : 0 ≤ r) :
     ‖(4 : ℂ) * ↑Real.pi * ↑r‖ = 4 * Real.pi * r := by simpa using norm_four_pi_mul_pow hr 1
+
 private lemma hasDerivAt_cexp_neg_mul (w : ℂ) (r : ℝ) : HasDerivAt (fun s : ℝ ↦ Complex.exp (-w * (s
     : ℂ))) (-w * Complex.exp (-w * (r : ℂ))) r := by
   have h1 : HasDerivAt (fun s : ℝ ↦ -w * (s : ℂ)) (-w) r := by
     simpa using (Complex.ofRealCLM.hasDerivAt (x := r)).const_mul (-w)
   exact h1.cexp.congr_deriv (by ring)
+
 /-- The **3D complex Yukawa Green kernel** `G_w(x) = exp(-w ‖x‖) / (4π ‖x‖)` (`0` at `x = 0`). -/
 def yukawaGreen3D (w : ℂ) (x : EuclideanSpace ℝ (Fin 3)) : ℂ := if x = 0 then 0 else Complex.exp (-w
     * ‖x‖) / (4 * Real.pi * ‖x‖)
+
 /-- Definitional unfolding of `MeasureTheory.yukawaGreen3D`. -/
 theorem yukawaGreen3D_def (w : ℂ) (x : EuclideanSpace ℝ (Fin 3)) : yukawaGreen3D w x = if x = 0 then
     0 else Complex.exp (-w * ‖x‖) / (4 * Real.pi * ‖x‖) := by
   rw [yukawaGreen3D]
+
 /-- `yukawaGreen3D` vanishes at the origin by totalization. -/
 @[simp] theorem yukawaGreen3D_zero (w : ℂ) : yukawaGreen3D w 0 = 0 := by simp [yukawaGreen3D]
+
 /-- Evaluation of `yukawaGreen3D w x` away from the origin. -/
 theorem yukawaGreen3D_of_ne_zero {w : ℂ} {x : EuclideanSpace ℝ (Fin 3)} (hx : x ≠ 0) :
     yukawaGreen3D w x = Complex.exp (-w * ‖x‖) / (4 * Real.pi * ‖x‖) := by simp [yukawaGreen3D, hx]
+
 /-- `yukawaGreen3D` is radially symmetric under negation. -/
 @[simp] theorem yukawaGreen3D_neg (w : ℂ) (x : EuclideanSpace ℝ (Fin 3)) :
     yukawaGreen3D w (-x) = yukawaGreen3D w x := by simp [yukawaGreen3D]
+
 /-- `yukawaGreen3D` is symmetric in differences `x - y` and `y - x`. -/
 theorem yukawaGreen3D_sub_comm (w : ℂ) (x y : EuclideanSpace ℝ (Fin 3)) :
     yukawaGreen3D w (x - y) = yukawaGreen3D w (y - x) := by rw [← neg_sub y x, yukawaGreen3D_neg]
+
 /-- The **3D Coulomb Green kernel** `G_0(x) = (4π ‖x‖)⁻¹` (`0` at `x = 0`), as `yukawaGreen3D 0`. -/
 def coulombGreen3D (x : EuclideanSpace ℝ (Fin 3)) : ℂ := yukawaGreen3D 0 x
+
 /-- Definitional unfolding of `MeasureTheory.coulombGreen3D`. -/
 theorem coulombGreen3D_def (x : EuclideanSpace ℝ (Fin 3)) :
     coulombGreen3D x = yukawaGreen3D 0 x := by rw [coulombGreen3D]
+
 /-- `coulombGreen3D` vanishes at the origin by totalization. -/
 @[simp] theorem coulombGreen3D_zero : coulombGreen3D 0 = 0 := by simp [coulombGreen3D]
+
 /-- Evaluation of `coulombGreen3D x` away from the origin: `((4π ‖x‖ : ℝ) : ℂ)⁻¹`. -/
 theorem coulombGreen3D_of_ne_zero {x : EuclideanSpace ℝ (Fin 3)} (hx : x ≠ 0) : coulombGreen3D x =
     ((4 * Real.pi * ‖x‖ : ℝ) : ℂ)⁻¹ := by
   rw [coulombGreen3D, yukawaGreen3D_of_ne_zero hx]; simp [div_eq_mul_inv]
+
 /-- `coulombGreen3D` is radially symmetric under negation. -/
 @[simp] theorem coulombGreen3D_neg (x : EuclideanSpace ℝ (Fin 3)) :
     coulombGreen3D (-x) = coulombGreen3D x := by simp [coulombGreen3D]
+
 private lemma measurable_yukawaGreen3D (w : ℂ) : Measurable (yukawaGreen3D w) := Measurable.ite
     (measurableSet_singleton 0) measurable_const (by fun_prop)
+
 private lemma norm_yukawaGreen3D_eq (w : ℂ) (x : E3) : ‖yukawaGreen3D w x‖ = if ‖x‖ = 0 then 0 else
     Real.exp (-w.re * ‖x‖) / (4 * Real.pi * ‖x‖) := by
   by_cases hx : x = 0
   · simp [hx]
   · simp only [yukawaGreen3D_of_ne_zero hx, norm_ne_zero_iff.mpr hx, ↓reduceIte, norm_div,
       Complex.norm_exp, norm_four_pi_mul_of_nonneg (norm_nonneg x), re_neg_mul_ofReal]
+
 /-- For `0 < Re w`, the 3D Yukawa Green kernel `yukawaGreen3D w` is globally integrable on `ℝ³`. -/
 theorem integrable_yukawaGreen3D {w : ℂ} (hw : 0 < w.re) : Integrable (yukawaGreen3D w) (volume :
     Measure (EuclideanSpace ℝ (Fin 3))) := by
@@ -198,6 +223,7 @@ theorem integrable_yukawaGreen3D {w : ℂ} (hw : 0 < w.re) : Integrable (yukawaG
         (by linarith [Real.add_one_le_exp (w.re / 2 * r)]) (by positivity)
     _ = (2 / w.re) * Real.exp (-(w.re / 2) * r) := by
         rw [mul_left_comm, ← Real.exp_add]; congr 2; ring
+
 /-- For `0 < Re w`, the 3D Yukawa Green kernel `yukawaGreen3D w` belongs to `L²(ℝ³)`. -/
 theorem memLp_two_yukawaGreen3D {w : ℂ} (hw : 0 < w.re) : MemLp (yukawaGreen3D w) 2 (volume :
     Measure (EuclideanSpace ℝ (Fin 3))) := by
@@ -211,6 +237,7 @@ theorem memLp_two_yukawaGreen3D {w : ℂ} (hw : 0 < w.re) : MemLp (yukawaGreen3D
             Real.exp_nat_mul]; field_simp [(mem_Ioi.mp hr).ne', Real.pi_ne_zero]; congr 2; ring)
       measurableSet_Ioi)]
   exact (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr (by positivity : 0 < 2 * w.re)) 0).const_mul _
+
 /-- The 3D Coulomb Green kernel `coulombGreen3D` belongs to `L²` on every closed ball in `ℝ³`. -/
 theorem memLp_two_coulombGreen3D_closedBall (x₀ : EuclideanSpace ℝ (Fin 3)) (R : ℝ) : MemLp
     coulombGreen3D 2 ((volume : Measure (EuclideanSpace ℝ (Fin 3))).restrict (closedBall x₀ R)) :=
@@ -232,6 +259,7 @@ theorem memLp_two_coulombGreen3D_closedBall (x₀ : EuclideanSpace ℝ (Fin 3)) 
         field_simp [hr.1.ne', Real.pi_ne_zero]) measurableSet_Ioo)]
     exact integrableOn_const measure_Ioo_lt_top.ne
   exact hball.mono_measure (Measure.restrict_mono hsub le_rfl)
+
 /-- The 3D Coulomb Green kernel `coulombGreen3D` is integrable on every closed ball in `ℝ³`. -/
 theorem integrableOn_coulombGreen3D_closedBall (x₀ : EuclideanSpace ℝ (Fin 3)) (R : ℝ) :
     IntegrableOn coulombGreen3D (closedBall x₀ R) (volume : Measure (EuclideanSpace ℝ (Fin 3))) :=
@@ -252,12 +280,14 @@ private lemma norm_inv_toSphere_integral_le {g : sphere (0 : E3) 1 → ℂ} {B :
       ((integral_mono_of_nonneg (ae_of_all _ fun _ ↦ norm_nonneg _) (integrable_const B) (ae_of_all
       _ hB)).trans_eq ?_)) (by positivity)).trans_eq (inv_mul_cancel_left₀ (by positivity) B)
   rw [integral_const, hv, smul_eq_mul]
+
 private lemma norm_sphericalMean_schwartz_le (η : 𝓢(E3, ℂ)) (k : ℕ) {r : ℝ} (hr : 0 < r) :
     ‖TauCeti.sphericalMean (η : E3 → ℂ) r 0‖ ≤ (SchwartzMap.seminorm ℂ k 0 η) / r ^ k := by
   rw [TauCeti.sphericalMean_eq_integral]; refine norm_inv_toSphere_integral_le fun θ ↦ ?_
   rw [zero_add, le_div_iff₀ (pow_pos hr k), mul_comm]
   have h := SchwartzMap.norm_pow_mul_le_seminorm ℂ η k (r • (θ : E3))
   rwa [norm_smul, norm_eq_of_mem_sphere θ, mul_one, Real.norm_of_nonneg hr.le] at h
+
 private lemma integrable_yukawaGreen3D_mul_schwartz {w : ℂ} (hw : 0 ≤ w.re) (ψ : 𝓢(E3, ℂ)) :
     Integrable (fun x : E3 ↦ yukawaGreen3D w x * ψ x) volume := by
   let C₀ : ℝ := (SchwartzMap.seminorm ℂ 0 0) ψ
@@ -286,6 +316,7 @@ private lemma integrable_yukawaGreen3D_mul_schwartz {w : ℂ} (hw : 0 ≤ w.re) 
       rw [coulombGreen3D_of_ne_zero hx0, norm_inv, Complex.norm_real, Real.norm_of_nonneg
           (by positivity)]
       exact inv_anti₀ (by positivity) (by nlinarith [Real.pi_pos])
+
 /-- **Distributional fundamental solution identity for `0 ≤ Re w`**: `∫_{ℝ³} G_w(x) (-Δ φ(x) + w²
 φ(x)) dx = φ(0)` for every Schwartz function `φ : 𝓢(ℝ³, ℂ)`. -/
 theorem integral_yukawaGreen3D_mul_neg_laplacian_add_of_re_nonneg {w : ℂ} (hw : 0 ≤ w.re) (φ :
@@ -392,11 +423,13 @@ theorem integral_yukawaGreen3D_mul_neg_laplacian_add_of_re_nonneg {w : ℂ} (hw 
         (tendsto_const_nhds (x := C₀ + C₁ + ‖w‖ * C₀)).mul tendsto_inv_atTop_zero
   rw [integral_Ioi_of_hasDerivAt_of_tendsto' hH_deriv hH_int hH_tendsto, hH0, sub_neg_eq_add,
       zero_add]
+
 /-- **Distributional fundamental solution for `0 < Re w`**: `∫_{ℝ³} G_w(x) (-Δ φ(x) + w² φ(x)) dx =
 φ(0)` for every `φ : 𝓢(ℝ³, ℂ)`. -/
 theorem integral_yukawaGreen3D_mul_neg_laplacian_add {w : ℂ} (hw : 0 < w.re) (φ : 𝓢(EuclideanSpace ℝ
     (Fin 3), ℂ)) : ∫ x : EuclideanSpace ℝ (Fin 3), yukawaGreen3D w x * (-Δ φ x + w ^ 2 * φ x) = φ 0
     := integral_yukawaGreen3D_mul_neg_laplacian_add_of_re_nonneg hw.le φ
+
 /-- **Distributional fundamental solution for the 3D Coulomb kernel**: `∫_{ℝ³} G_0(x) (-Δ φ(x)) dx =
 φ(0)` for every `φ : 𝓢(ℝ³, ℂ)`. -/
 theorem integral_coulombGreen3D_mul_neg_laplacian (φ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) : ∫ x :
@@ -412,30 +445,38 @@ section YukawaDiff
 `x = 0`). -/
 def yukawaDiff3D (w : ℂ) (x : EuclideanSpace ℝ (Fin 3)) : ℂ := if x = 0 then w / (4 * Real.pi) else
     (1 - Complex.exp (-w * ‖x‖)) / (4 * Real.pi * ‖x‖)
+
 /-- Definitional unfolding of `MeasureTheory.yukawaDiff3D`. -/
 theorem yukawaDiff3D_def (w : ℂ) (x : EuclideanSpace ℝ (Fin 3)) : yukawaDiff3D w x = if x = 0 then w
     / (4 * Real.pi) else (1 - Complex.exp (-w * ‖x‖)) / (4 * Real.pi * ‖x‖) := by
   rw [yukawaDiff3D]
+
 /-- Origin value of `yukawaDiff3D`: `yukawaDiff3D w 0 = w / (4π)`. -/
 @[simp] theorem yukawaDiff3D_zero (w : ℂ) : yukawaDiff3D w 0 = w / (4 * Real.pi) := by
   simp [yukawaDiff3D]
+
 /-- Evaluation of `yukawaDiff3D w x` away from the origin. -/
 theorem yukawaDiff3D_of_ne_zero {w : ℂ} {x : EuclideanSpace ℝ (Fin 3)} (hx : x ≠ 0) : yukawaDiff3D w
     x = (1 - Complex.exp (-w * ‖x‖)) / (4 * Real.pi * ‖x‖) := by
   simp [yukawaDiff3D, hx]
+
 /-- `yukawaDiff3D` is even under negation. -/
 @[simp] theorem yukawaDiff3D_neg (w : ℂ) (x : EuclideanSpace ℝ (Fin 3)) :
     yukawaDiff3D w (-x) = yukawaDiff3D w x := by simp [yukawaDiff3D]
+
 /-- Away from `0`, `coulombGreen3D x - yukawaGreen3D w x = yukawaDiff3D w x`. -/
 theorem coulombGreen3D_sub_yukawaGreen3D_of_ne_zero {w : ℂ} {x : EuclideanSpace ℝ (Fin 3)} (hx : x ≠
     0) : coulombGreen3D x - yukawaGreen3D w x = yukawaDiff3D w x := by
   rw [coulombGreen3D, yukawaGreen3D_of_ne_zero hx, yukawaGreen3D_of_ne_zero hx,
       yukawaDiff3D_of_ne_zero hx, ← sub_div]; simp
+
 private def yukawaDiffProfile (w : ℂ) (r : ℝ) : ℂ := if r = 0 then w / (4 * Real.pi) else (1 -
     Complex.exp (-w * r)) / (4 * Real.pi * r)
+
 private lemma yukawaDiff3D_eq_profile (w : ℂ) (x : E3) : yukawaDiff3D w x = yukawaDiffProfile w ‖x‖
     := by
   by_cases hx : x = 0 <;> simp [yukawaDiff3D, yukawaDiffProfile, hx]
+
 private lemma continuous_yukawaDiffProfile (w : ℂ) : Continuous (yukawaDiffProfile w) := by
   rw [continuous_iff_continuousAt]; intro r₀; by_cases hr₀ : r₀ = 0
   · subst hr₀; rw [continuousAt_iff_punctured_nhds, show yukawaDiffProfile w 0 = w / (4 * Real.pi)
@@ -454,10 +495,12 @@ private lemma continuous_yukawaDiffProfile (w : ℂ) : Continuous (yukawaDiffPro
           (mul_ne_zero four_pi_ne_zero (Complex.ofReal_ne_zero.mpr hr₀))
     exact hc.congr (Filter.mem_of_superset (isOpen_compl_singleton.mem_nhds hr₀) fun r hr ↦ by
       simp only [mem_ofPred_eq, yukawaDiffProfile, mem_compl_singleton_iff.mp hr, ↓reduceIte])
+
 /-- `yukawaDiff3D w` is continuous on all of `ℝ³` for every `w : ℂ`. -/
 theorem continuous_yukawaDiff3D (w : ℂ) : Continuous (yukawaDiff3D w) := by
   rw [funext (yukawaDiff3D_eq_profile w)]
   exact (continuous_yukawaDiffProfile w).comp continuous_norm
+
 /-- **Punctured limit of `G_0(x - y₀) - G_w(x - y₀)`**: as `x → y₀` with `x ≠ y₀`, `coulombGreen3D
 (x - y₀) - yukawaGreen3D w (x - y₀) → w / (4π)`. -/
 theorem tendsto_coulombGreen3D_sub_yukawaGreen3D_nhdsNE (w : ℂ) (y₀ : EuclideanSpace ℝ (Fin 3)) :
@@ -469,6 +512,7 @@ theorem tendsto_coulombGreen3D_sub_yukawaGreen3D_nhdsNE (w : ℂ) (y₀ : Euclid
   rw [sub_self, yukawaDiff3D_zero] at h1'
   exact h1'.congr' (eventually_mem_nhdsWithin.mono fun x (hx : x ≠ y₀) ↦
       (coulombGreen3D_sub_yukawaGreen3D_of_ne_zero (sub_ne_zero.mpr hx)).symm)
+
 private lemma norm_yukawaDiffProfile_le {w : ℂ} (hw : 0 ≤ w.re) {r : ℝ} (hr : 0 ≤ r) :
     ‖yukawaDiffProfile w r‖ ≤ ‖w‖ / (4 * Real.pi) := by
   by_cases hr0 : r = 0
@@ -488,12 +532,15 @@ private lemma norm_yukawaDiffProfile_le {w : ℂ} (hw : 0 ≤ w.re) {r : ℝ} (h
     simp only [yukawaDiffProfile, hr0, ↓reduceIte, norm_div, norm_four_pi_mul_of_nonneg hr]
     exact (div_le_div_of_nonneg_right hmvt (by positivity)).trans_eq
         (by field_simp [hr0, Real.pi_ne_zero])
+
 /-- Uniform `L^∞` bound `‖yukawaDiff3D w x‖ ≤ ‖w‖ / (4π)` when `0 ≤ Re w`. -/
 theorem norm_yukawaDiff3D_le {w : ℂ} (hw : 0 ≤ w.re) (x : EuclideanSpace ℝ (Fin 3)) : ‖yukawaDiff3D
     w x‖ ≤ ‖w‖ / (4 * Real.pi) := by
   rw [yukawaDiff3D_eq_profile]; exact norm_yukawaDiffProfile_le hw (norm_nonneg x)
+
 private def yukawaDiffRadialDeriv (w : ℂ) (r : ℝ) : ℂ := ((1 + w * r) * Complex.exp (-w * r) - 1) /
     (4 * Real.pi * r ^ 2)
+
 private lemma hasDerivAt_yukawaDiffRadial (w : ℂ) {r : ℝ} (hr : 0 < r) : HasDerivAt
     (yukawaDiffProfile w) (yukawaDiffRadialDeriv w r) r := by
   have hr_c : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
@@ -506,6 +553,7 @@ private lemma hasDerivAt_yukawaDiffRadial (w : ℂ) {r : ℝ} (hr : 0 < r) : Has
       (Filter.mem_of_superset (isOpen_compl_singleton.mem_nhds hr.ne')
     fun s hs ↦ by simp [yukawaDiffProfile, mem_compl_singleton_iff.mp hs])
   dsimp only [yukawaDiffRadialDeriv]; field_simp [hr_c, hpi_c]; ring
+
 private lemma norm_yukawaDiffRadialDeriv_le_const {w : ℂ} (hw : 0 ≤ w.re) {r : ℝ} (hr : 0 < r) :
     ‖yukawaDiffRadialDeriv w r‖ ≤ ‖w‖ ^ 2 / (4 * Real.pi) := by
   let q : ℝ → ℂ := fun t ↦ (1 + w * (t : ℂ)) * Complex.exp (-w * (t : ℂ)) - 1
@@ -529,6 +577,7 @@ private lemma norm_yukawaDiffRadialDeriv_le_const {w : ℂ} (hw : 0 ≤ w.re) {r
   rw [yukawaDiffRadialDeriv, norm_div, norm_four_pi_mul_pow hr.le 2]
   exact (div_le_div_of_nonneg_right hqr (by positivity)).trans_eq
       (by field_simp [hr.ne', Real.pi_ne_zero])
+
 private lemma norm_yukawaDiffRadialDeriv_le_inv_sq {w : ℂ} (hw : 0 < w.re) {r : ℝ} (hr : 0 < r) :
     ‖yukawaDiffRadialDeriv w r‖ ≤ (2 + ‖w‖ / w.re) / (4 * Real.pi * r ^ 2) := by
   have hnum : ‖(1 + w * (r : ℂ)) * Complex.exp (-w * (r : ℂ)) - 1‖ ≤ 2 + ‖w‖ / w.re := by
@@ -547,8 +596,10 @@ private lemma norm_yukawaDiffRadialDeriv_le_inv_sq {w : ℂ} (hw : 0 < w.re) {r 
     have hw_exp := mul_le_mul_of_nonneg_left hexp2 (norm_nonneg w); rw [div_eq_mul_inv]; linarith
   rw [yukawaDiffRadialDeriv, norm_div, norm_four_pi_mul_pow hr.le 2]
   exact div_le_div_of_nonneg_right hnum (by positivity)
+
 private def yukawaDiffGrad3D (w : ℂ) (v x : E3) : ℂ := if x = 0 then 0 else yukawaDiffRadialDeriv w
     ‖x‖ * ((inner ℝ x v / ‖x‖ : ℝ) : ℂ)
+
 private lemma memLp_two_yukawaDiffGrad3D {w : ℂ} (hw : 0 < w.re) (v : E3) : MemLp (yukawaDiffGrad3D
     w v) 2 μ3 := by
   have hmeas : Measurable (yukawaDiffGrad3D w v) := Measurable.ite (measurableSet_singleton 0)
@@ -588,6 +639,7 @@ private lemma memLp_two_yukawaDiffGrad3D {w : ℂ} (hw : 0 < w.re) (v : E3) : Me
           ((mul_le_mul_of_nonneg_right (norm_yukawaDiffRadialDeriv_le_inv_sq hw hnx) (norm_nonneg
           v)).trans_eq (by dsimp only [C₂]; ring))
       exact (pow_le_pow_left₀ (norm_nonneg _) hb 2).trans_eq (by ring)
+
 private lemma dist_laplacian_yukawaDiff3D {w : ℂ} (hw : 0 < w.re) (hcb : Continuous (yukawaDiff3D w)
     ∧ ∃ C : ℝ, ∀ x : E3, ‖yukawaDiff3D w x‖ ≤ C) : Δ (boundedContToTemperedDistribution
     (yukawaDiff3D w) hcb) = ((-(w ^ 2) • (memLp_two_yukawaGreen3D hw).toLp (yukawaGreen3D w) : Lp ℂ
@@ -614,6 +666,7 @@ private lemma dist_laplacian_yukawaDiff3D {w : ℂ} (hw : 0 < w.re) (hcb : Conti
     integral_congr_ae (((memLp_two_yukawaGreen3D hw).coeFn_toLp).mono fun x hx ↦ by
       dsimp only; rw [hx, smul_eq_mul, mul_comm])
   rw [h1, h2, h3, sub_self, zero_sub, neg_smul, smul_eq_mul]
+
 /-- **Regularized Yukawa–Coulomb difference belongs to `\dot{H}^2(ℝ³)`**: for every `w : ℂ` with `0
 < Re w`, `yukawaDiff3D w ∈ \dot{H}^2(ℝ³)`. -/
 theorem isHomogeneousH2_yukawaDiff3D {w : ℂ} (hw : 0 < w.re) : IsHomogeneousH2 (yukawaDiff3D w) :=
@@ -711,6 +764,7 @@ theorem isHomogeneousH2_yukawaDiff3D {w : ℂ} (hw : 0 < w.re) : IsHomogeneousH2
         ((Complex.continuous_ofReal.continuousAt.comp (continuousAt_const.div continuousAt_id
         hnx)).tendsto.comp (hrε_lim x)))
   exact tendsto_nhds_unique hlhs_lim (by simpa only [hibp] using hrhs_lim)
+
 /-- **Homogeneous Laplacian of `yukawaDiff3D`**: for `0 < Re w`, `Δ_{\dot{H}^2} (yukawaDiff3D w) =
 -w² G_w` in `L²(ℝ³)`. -/
 theorem homogLaplacian_yukawaDiff3D {w : ℂ} (hw : 0 < w.re) : homogLaplacian (yukawaDiff3D w)
@@ -728,6 +782,7 @@ theorem sq_csqrt (ζ : ℂ) : (Complex.sqrt ζ) ^ 2 = ζ := by
   · simp [hζ]
   · rw [Complex.sqrt, Complex.cpow_def_of_ne_zero hζ, sq, ← Complex.exp_add,
       show Complex.log ζ * 2⁻¹ + Complex.log ζ * 2⁻¹ = Complex.log ζ by ring, Complex.exp_log hζ]
+
 /-- **Principal-branch positivity outside `(-∞, 0]`**: for every `ζ ∉ (-∞, 0]`, `0 < (Complex.sqrt
 ζ).re`. -/
 theorem re_csqrt_pos_of_notMem_Iic {ζ : ℂ} (hζ : ζ ∉ Complex.ofReal '' Set.Iic (0 : ℝ)) : 0 <
@@ -740,15 +795,18 @@ theorem re_csqrt_pos_of_notMem_Iic {ζ : ℂ} (hζ : ζ ∉ Complex.ofReal '' Se
   have hsq : ‖ζ‖ ^ 2 = ζ.re ^ 2 + ζ.im ^ 2 := by rw [Complex.sq_norm, Complex.normSq_apply]; ring
   have him_zero : ζ.im = 0 := sq_eq_zero_iff.mp (le_antisymm (by linarith) (sq_nonneg _))
   exact hζ ⟨ζ.re, mem_Iic.mpr (by linarith [norm_nonneg ζ]), Complex.ext rfl him_zero.symm⟩
+
 /-- **3D Yukawa resolvent convolution operator**: `yukawaResolventConv ζ f x = ∫ y, yukawaGreen3D
 (Complex.sqrt ζ) (x - y) * f y`. -/
 def yukawaResolventConv (ζ : ℂ) (f : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))) (x :
     EuclideanSpace ℝ (Fin 3)) : ℂ := ∫ y : E3, yukawaGreen3D (Complex.sqrt ζ) (x - y) * f y
+
 /-- Definitional unfolding of `MeasureTheory.yukawaResolventConv`. -/
 theorem yukawaResolventConv_def (ζ : ℂ) (f : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3))))
     (x : EuclideanSpace ℝ (Fin 3)) : yukawaResolventConv ζ f x = ∫ y : EuclideanSpace ℝ (Fin 3),
     yukawaGreen3D (Complex.sqrt ζ) (x - y) * f y := by
   rw [yukawaResolventConv]
+
 private lemma yukawaResolventConv_eq_lpPairing {ζ : ℂ} (hζ : ζ ∉ Complex.ofReal '' Set.Iic (0 : ℝ))
     (f : Lp ℂ 2 μ3) (x : E3) : yukawaResolventConv ζ f x = (ContinuousLinearMap.lsmul ℂ ℂ).lpPairing
     volume 2 2 (μ3.translateLp 2 (-x) ((memLp_two_yukawaGreen3D (re_csqrt_pos_of_notMem_Iic
@@ -758,6 +816,7 @@ private lemma yukawaResolventConv_eq_lpPairing {ζ : ℂ} (hζ : ζ ∉ Complex.
       hζ)).coeFn_translateLp_toLp (-x)).mono fun y hy ↦ ?_)
   dsimp only at hy ⊢
   rw [ContinuousLinearMap.lsmul_apply, smul_eq_mul, hy, ← sub_eq_add_neg, yukawaGreen3D_sub_comm]
+
 /-- For `ζ ∉ (-∞, 0]` and `f ∈ L²(ℝ³)`, `yukawaResolventConv ζ f` is continuous on `ℝ³`. -/
 theorem continuous_yukawaResolventConv {ζ : ℂ} (hζ : ζ ∉ Complex.ofReal '' Set.Iic (0 : ℝ)) (f : Lp
     ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))) : Continuous (yukawaResolventConv ζ f) := by
@@ -765,6 +824,7 @@ theorem continuous_yukawaResolventConv {ζ : ℂ} (hζ : ζ ∉ Complex.ofReal '
   exact (ContinuousLinearMap.apply ℂ ℂ f).continuous.comp (((ContinuousLinearMap.lsmul ℂ
       ℂ).lpPairing volume 2 2).continuous.comp ((Measure.continuous_translateLp
       (by norm_num : (2 : ℝ≥0∞) ≠ ∞) _).comp continuous_neg))
+
 /-- For `ζ ∉ (-∞, 0]` and `f ∈ L²(ℝ³)`, `yukawaResolventConv ζ f` belongs to `L²(ℝ³)`. -/
 theorem memLp_two_yukawaResolventConv {ζ : ℂ} (hζ : ζ ∉ Complex.ofReal '' Set.Iic (0 : ℝ)) (f : Lp ℂ
     2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))) : MemLp (yukawaResolventConv ζ f) 2 (volume :
@@ -779,6 +839,7 @@ theorem memLp_two_yukawaResolventConv {ζ : ℂ} (hζ : ζ ∉ Complex.ofReal ''
       one_le_two).trans_lt (ENNReal.mul_lt_top (ENNReal.mul_lt_top eNorm_lt_top
       (memLp_one_iff_integrable.mpr (integrable_yukawaGreen3D (re_csqrt_pos_of_notMem_Iic
       hζ))).eLpNorm_lt_top) (Lp.memLp f).eLpNorm_lt_top)
+
 private lemma dist_eq_yukawaResolventConv {ζ : ℂ} (hζ : ζ ∉ Complex.ofReal '' Set.Iic (0 : ℝ)) (f :
     Lp ℂ 2 μ3) :
     let uLp := (memLp_two_yukawaResolventConv hζ f).toLp (yukawaResolventConv ζ f)
@@ -849,9 +910,11 @@ private lemma dist_eq_yukawaResolventConv {ζ : ℂ} (hζ : ζ ∉ Complex.ofRea
       Lp.toTemperedDistribution_smul, sub_apply, smul_apply, smul_eq_mul]
   change (uLp : 𝓢'(E3, ℂ)) (Δ ψ) = ζ * (uLp : 𝓢'(E3, ℂ)) ψ - (f : 𝓢'(E3, ℂ)) ψ
   linear_combination hug - hug_int.trans (hswap.trans hf_int.symm)
+
 private lemma mem_resolventSet_fin3 {ζ : ℂ} (hζ : ζ ∉ Complex.ofReal '' Set.Iic (0 : ℝ)) : ζ ∈
     (freeLaplacian E3).resolventSet := (mem_resolventSet_freeLaplacian_iff_of_finrank_pos E3
     (by rw [finrank_euclideanSpace_fin]; norm_num) ζ).mpr hζ
+
 /-- **3D Free Laplacian Resolvent Integral Representation**: for every `ζ ∉ (-∞, 0]` and `f ∈
 L²(ℝ³)`, `(freeLaplacian ℝ³).resolvent ζ f` agrees almost everywhere with the Yukawa convolution
 integral `yukawaResolventConv ζ f`. -/
@@ -877,6 +940,7 @@ theorem coeFn_resolvent_freeLaplacian_fin3 {ζ : ℂ} (hζ : ζ ∉ Complex.ofRe
     rw [← show ζ • uLp - freeLaplacian E3 ⟨uLp, hdom⟩ = f by rw [hfl]; abel]
     exact LinearPMap.resolvent_smul_sub_apply (mem_resolventSet_fin3 hζ) ⟨uLp, hdom⟩]
   exact (memLp_two_yukawaResolventConv hζ f).coeFn_toLp
+
 /-- For `ζ ∉ (-∞, 0]` and `f ∈ L²(ℝ³)`, `yukawaResolventConv ζ f` belongs to `\dot{H}^2(ℝ³)`. -/
 theorem isHomogeneousH2_yukawaResolventConv {ζ : ℂ} (hζ : ζ ∉ Complex.ofReal '' Set.Iic (0 : ℝ)) (f
     : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))) : IsHomogeneousH2 (yukawaResolventConv ζ
@@ -884,6 +948,7 @@ theorem isHomogeneousH2_yukawaResolventConv {ζ : ℂ} (hζ : ζ ∉ Complex.ofR
     (by rw [finrank_euclideanSpace_fin]; norm_num) (continuous_yukawaResolventConv hζ f)).mpr
     ⟨⟨(freeLaplacian E3).resolvent ζ f, LinearPMap.resolvent_mem_domain (mem_resolventSet_fin3 hζ)
     f⟩, coeFn_resolvent_freeLaplacian_fin3 hζ f⟩).1
+
 /-- **Pointwise resolvent reproducing formula on `(freeLaplacian ℝ³).domain`**: for every `ζ ∉ (-∞,
 0]` and `u ∈ D(freeLaplacian ℝ³)` with continuous representative `u_rep`, `yukawaResolventConv ζ (ζ
 • u - freeLaplacian ℝ³ u) x = u_rep x` at **every** point `x ∈ ℝ³`. -/
@@ -898,6 +963,7 @@ theorem yukawaResolventConv_eq_rep {ζ : ℂ} (hζ : ζ ∉ Complex.ofReal '' Se
       g).symm.trans ((LinearPMap.resolvent_smul_sub_apply (mem_resolventSet_fin3 hζ) u) ▸ hu_ae)
   exact congrFun ((Continuous.ae_eq_iff_eq μ3 (continuous_yukawaResolventConv hζ g) hu_cont).mp hae)
       x
+
 /-- **Pointwise resolvent reproducing formula on `\dot{H}^2(ℝ³) ∩ L²(ℝ³)`**: for `ζ ∉ (-∞, 0]` and
 `u ∈ \dot{H}^2(ℝ³) ∩ L²(ℝ³)`, `yukawaResolventConv ζ (ζ • u - homogLaplacian u hu) x = u x` for
 every `x ∈ ℝ³`. -/
@@ -908,6 +974,7 @@ theorem yukawaResolventConv_neg_laplacian_add_of_isHomogeneousH2 {ζ : ℂ} (hζ
   rw [← freeLaplacian_toLp_eq_homogLaplacian hu hu2]
   exact yukawaResolventConv_eq_rep hζ ⟨hu2.toLp u, toLp_mem_freeLaplacian_domain_of_isHomogeneousH2
       hu hu2⟩ hu.continuous hu2.coeFn_toLp x
+
 /-- **Non-vacuity witness on `ℝ³` at non-real spectral parameter `ζ = i`**: exhibits `ζ = i ∉ (-∞,
 0]` and the Gaussian `u(x) = exp(-‖x‖²)` simultaneously verifying `0 < Re(√i)`, `yukawaDiff3D (√i) ∈
 \dot{H}^2(ℝ³)` with nonzero origin value, and exact pointwise recovery `yukawaResolventConv i (i • u

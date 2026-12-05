@@ -66,19 +66,23 @@ section DualityAndCoincidentalNumerology
 /-- Fundamental invariant degrees $d_i = e_i + 1$ associated to an exponent tuple
 $e : \mathrm{Fin}\, n \to \mathbb{N}$. -/
 def degreeFromExponent {n : ℕ} (e : Fin n → ℕ) (i : Fin n) : ℕ := e i + 1
+
 theorem degreeFromExponent_def {n : ℕ} (e : Fin n → ℕ) :
     degreeFromExponent e = fun i ↦ e i + 1 := rfl
+
 @[simp, grind =] theorem degreeFromExponent_apply {n : ℕ} (e : Fin n → ℕ) (i : Fin n) :
     degreeFromExponent e i = e i + 1 := rfl
 
 /-- Sum $N = \sum_{i=0}^{n-1} e_i$ of an exponent tuple $e : \mathrm{Fin}\, n \to \mathbb{N}$. -/
 def reflectionCountFromExponent {n : ℕ} (e : Fin n → ℕ) : ℕ := ∑ i : Fin n, e i
+
 @[simp, grind =] theorem reflectionCountFromExponent_eq_sum {n : ℕ} (e : Fin n → ℕ) :
     reflectionCountFromExponent e = ∑ i : Fin n, e i := rfl
 
 /-- Sum $N^* = \sum_{i=0}^{n-1} e^*_i$ of a coexponent tuple
 $e^* : \mathrm{Fin}\, n \to \mathbb{N}$. -/
 def hyperplaneCountFromCoexponent {n : ℕ} (eStar : Fin n → ℕ) : ℕ := ∑ i : Fin n, eStar i
+
 @[simp, grind =] theorem hyperplaneCountFromCoexponent_eq_sum {n : ℕ} (eStar : Fin n → ℕ) :
     hyperplaneCountFromCoexponent eStar = ∑ i : Fin n, eStar i := rfl
 
@@ -87,6 +91,7 @@ $n \ge 1$ and $e_i + e^*_{n - 1 - i} = e_{n - 1} + 1$ for all $0 \le i < n$. -/
 def IsDualityData {n : ℕ} (e eStar : Fin n → ℕ) : Prop :=
   ∃ hn : 0 < n, ∀ i : Fin n,
     e i + eStar ⟨n - 1 - i.1, by omega⟩ = e ⟨n - 1, Nat.sub_lt hn Nat.one_pos⟩ + 1
+
 @[simp, grind =] theorem isDualityData_iff {n : ℕ} (e eStar : Fin n → ℕ) :
     IsDualityData e eStar ↔
       ∃ hn : 0 < n, ∀ i : Fin n,
@@ -100,6 +105,7 @@ instance instDecidableIsDualityData {n : ℕ} (e eStar : Fin n → ℕ) :
 there exists $a \in \mathbb{N}$ with $e_i = e_0 + a i$ for all $0 \le i < n$. -/
 def IsArithProgData {n : ℕ} (e : Fin n → ℕ) : Prop :=
   ∀ hn : 0 < n, ∃ a : ℕ, ∀ i : Fin n, e i = e ⟨0, hn⟩ + a * i.1
+
 @[simp, grind =] theorem isArithProgData_iff {n : ℕ} (e : Fin n → ℕ) :
     IsArithProgData e ↔ ∀ hn : 0 < n, ∃ a : ℕ, ∀ i : Fin n, e i = e ⟨0, hn⟩ + a * i.1 := Iff.rfl
 
@@ -126,6 +132,7 @@ instance instDecidableIsArithProgData {n : ℕ} (e : Fin n → ℕ) :
 $e^*_0 = 1$ whenever $n \ge 1$, and $e$ forms an arithmetic progression. -/
 def IsCoincidentalData {n : ℕ} (e eStar : Fin n → ℕ) : Prop :=
   IsDualityData e eStar ∧ (∀ hn : 0 < n, eStar ⟨0, hn⟩ = 1) ∧ IsArithProgData e
+
 @[simp, grind =] theorem isCoincidentalData_iff {n : ℕ} (e eStar : Fin n → ℕ) :
     IsCoincidentalData e eStar ↔
       IsDualityData e eStar ∧ (∀ hn : 0 < n, eStar ⟨0, hn⟩ = 1) ∧ IsArithProgData e := Iff.rfl
@@ -248,13 +255,17 @@ section TypeAAndImprimitiveNumerology
 
 /-- Exponents $e_i(A_m) = i + 1$ ($0 \le i < m$) of the Type $A_m$ reflection group. -/
 def typeAExponent (m : ℕ) (i : Fin m) : ℕ := i.1 + 1
+
 theorem typeAExponent_def (m : ℕ) : typeAExponent m = fun i ↦ i.1 + 1 := rfl
+
 @[simp, grind =] theorem typeAExponent_apply (m : ℕ) (i : Fin m) :
     typeAExponent m i = i.1 + 1 := rfl
 
 /-- Coexponents $e^*_i(A_m) = i + 1$ ($0 \le i < m$) of the Type $A_m$ reflection group. -/
 def typeACoexponent (m : ℕ) (i : Fin m) : ℕ := i.1 + 1
+
 theorem typeACoexponent_def (m : ℕ) : typeACoexponent m = fun i ↦ i.1 + 1 := rfl
+
 @[simp, grind =] theorem typeACoexponent_apply (m : ℕ) (i : Fin m) :
     typeACoexponent m i = i.1 + 1 := rfl
 
@@ -274,12 +285,14 @@ def imprimitiveDegree (d e n : ℕ) (i : Fin n) : ℕ :=
   if i.1 < p then (i.1 + 1) * (d * e)
   else if i.1 = p then d * n
   else i.1 * (d * e)
+
 theorem imprimitiveDegree_def (d e n : ℕ) :
     imprimitiveDegree d e n = fun i ↦
       let p := (n - 1) / e
       if i.1 < p then (i.1 + 1) * (d * e)
       else if i.1 = p then d * n
       else i.1 * (d * e) := rfl
+
 @[simp, grind =] theorem imprimitiveDegree_apply (d e n : ℕ) (i : Fin n) :
     imprimitiveDegree d e n i =
       if i.1 < (n - 1) / e then (i.1 + 1) * (d * e)
@@ -299,8 +312,10 @@ theorem one_le_imprimitiveDegree {d e n : ℕ} (hd : 1 ≤ d) (he : 1 ≤ e) (i 
 /-- Nondecreasingly sorted exponents $e_i(d, e, n) = d_i(d, e, n) - 1$ of the monomial group
 $G(de, e, n)$ ($0 \le i < n$). -/
 def imprimitiveExponent (d e n : ℕ) (i : Fin n) : ℕ := imprimitiveDegree d e n i - 1
+
 theorem imprimitiveExponent_def (d e n : ℕ) :
     imprimitiveExponent d e n = fun i ↦ imprimitiveDegree d e n i - 1 := rfl
+
 @[simp, grind =] theorem imprimitiveExponent_apply (d e n : ℕ) (i : Fin n) :
     imprimitiveExponent d e n i = imprimitiveDegree d e n i - 1 := rfl
 
@@ -327,6 +342,7 @@ def imprimitiveCoexponent (d e n : ℕ) (i : Fin n) : ℕ :=
     if i.1 < q then 1 + i.1 * e
     else if i.1 = q then (n - 1) * (e - 1)
     else 1 + (i.1 - 1) * e
+
 theorem imprimitiveCoexponent_def (d e n : ℕ) :
     imprimitiveCoexponent d e n = fun i ↦
       if 2 ≤ d then 1 + i.1 * (d * e)
@@ -335,8 +351,10 @@ theorem imprimitiveCoexponent_def (d e n : ℕ) :
         if i.1 < q then 1 + i.1 * e
         else if i.1 = q then (n - 1) * (e - 1)
         else 1 + (i.1 - 1) * e := rfl
+
 @[simp, grind =] theorem imprimitiveCoexponent_of_two_le {d e n : ℕ} (hd : 2 ≤ d) (i : Fin n) :
     imprimitiveCoexponent d e n i = 1 + i.1 * (d * e) := by simp [imprimitiveCoexponent, hd]
+
 @[simp, grind =] theorem imprimitiveCoexponent_of_lt_two {d e n : ℕ} (hd : d < 2) (i : Fin n) :
     imprimitiveCoexponent d e n i =
       if i.1 < (n - 1) - (n - 1) / e then 1 + i.1 * e
@@ -615,6 +633,7 @@ variable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
 for some linear reflection $s \in \mathcal{R}(G)$. -/
 def IsReflectingHyperplane (G : Subgroup (V ≃ₗ[K] V)) (W : Submodule K V) : Prop :=
   ∃ s ∈ G.reflections, (s : V →ₗ[K] V).fixedSubmodule = W
+
 @[simp, grind =] theorem isReflectingHyperplane_iff {G : Subgroup (V ≃ₗ[K] V)}
     {W : Submodule K V} :
     G.IsReflectingHyperplane W ↔ ∃ s ∈ G.reflections, (s : V →ₗ[K] V).fixedSubmodule = W := Iff.rfl
@@ -622,8 +641,10 @@ def IsReflectingHyperplane (G : Subgroup (V ≃ₗ[K] V)) (W : Submodule K V) : 
 /-- The set $\mathcal{A}(G)$ of reflecting hyperplanes of $G \le \mathrm{GL}_K(V)$. -/
 def reflectingHyperplanes (G : Subgroup (V ≃ₗ[K] V)) : Set (Submodule K V) :=
   {W | G.IsReflectingHyperplane W}
+
 theorem reflectingHyperplanes_def (G : Subgroup (V ≃ₗ[K] V)) :
     G.reflectingHyperplanes = {W | G.IsReflectingHyperplane W} := rfl
+
 @[simp, grind =] theorem mem_reflectingHyperplanes_iff {G : Subgroup (V ≃ₗ[K] V)}
     {W : Submodule K V} :
     W ∈ G.reflectingHyperplanes ↔ G.IsReflectingHyperplane W := Iff.rfl
@@ -769,6 +790,7 @@ variable {R V : Type*} [Semiring R] [AddCommMonoid V] [Module R V]
 submodule $W \le V$ if $\ell \neq 0$ and $\ker(\ell) = W$. -/
 def IsDefiningLinearForm (W : Submodule R V) (ℓ : Module.Dual R V) : Prop :=
   ℓ ≠ 0 ∧ LinearMap.ker ℓ = W
+
 @[simp, grind =] theorem isDefiningLinearForm_iff {W : Submodule R V} {ℓ : Module.Dual R V} :
     IsDefiningLinearForm W ℓ ↔ ℓ ≠ 0 ∧ LinearMap.ker ℓ = W := Iff.rfl
 
@@ -796,10 +818,13 @@ variable {R V ι : Type*} [CommRing R] [AddCommGroup V] [Module R V]
 each indeterminate $X_i$ to the $i$-th $b$-coordinate `(b.repr v) i` of $v \in V$. -/
 noncomputable def evalBasis (b : Module.Basis ι R V) (v : V) : MvPolynomial ι R →ₐ[R] R :=
   MvPolynomial.aeval (b.repr v)
+
 theorem evalBasis_def (b : Module.Basis ι R V) (v : V) :
     evalBasis b v = MvPolynomial.aeval (b.repr v) := rfl
+
 @[simp, grind =] theorem evalBasis_X (b : Module.Basis ι R V) (v : V) (i : ι) :
     evalBasis b v (MvPolynomial.X i) = b.repr v i := MvPolynomial.aeval_X (b.repr v) i
+
 /-- Evaluating a constant polynomial `MvPolynomial.C r` via `evalBasis b v` returns `r`. -/
 @[grind =] theorem evalBasis_C (b : Module.Basis ι R V) (v : V) (r : R) :
     evalBasis b v (MvPolynomial.C r) = r := MvPolynomial.aeval_C (b.repr v) r
@@ -809,8 +834,10 @@ representing $\ell \in V^*$ in a finite $R$-basis $b$ of $V$. -/
 noncomputable def linearFormToPoly [Fintype ι] (b : Module.Basis ι R V)
     (ℓ : Module.Dual R V) : MvPolynomial ι R :=
   ∑ i : ι, MvPolynomial.C (ℓ (b i)) * MvPolynomial.X i
+
 theorem linearFormToPoly_def [Fintype ι] (b : Module.Basis ι R V) (ℓ : Module.Dual R V) :
     linearFormToPoly b ℓ = ∑ i : ι, MvPolynomial.C (ℓ (b i)) * MvPolynomial.X i := rfl
+
 @[simp] theorem linearFormToPoly_zero [Fintype ι] (b : Module.Basis ι R V) :
     linearFormToPoly b 0 = 0 := by simp [linearFormToPoly]
 
@@ -835,6 +862,7 @@ R[X_i]_{i \in \iota}$ associated to a finite family of linear forms $\ell : H \t
 noncomputable def hyperplaneProductPoly {H : Type*} [Fintype ι] [Fintype H]
     (b : Module.Basis ι R V) (ℓ : H → Module.Dual R V) : MvPolynomial ι R :=
   ∏ h : H, linearFormToPoly b (ℓ h)
+
 theorem hyperplaneProductPoly_def {H : Type*} [Fintype ι] [Fintype H]
     (b : Module.Basis ι R V) (ℓ : H → Module.Dual R V) :
     hyperplaneProductPoly b ℓ = ∏ h : H, linearFormToPoly b (ℓ h) := rfl

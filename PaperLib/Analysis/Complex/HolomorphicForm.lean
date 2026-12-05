@@ -96,28 +96,37 @@ abbrev inChartAt (η : HolomorphicOneForm E Y) (y₀ : Y) : E → E →L[ℂ] �
 
 instance : Zero (HolomorphicOneForm E Y) :=
   ⟨⟨0, fun y₀ ↦ (show chartExpr (E := E) (Y := Y) 0 y₀ = 0 by ext _ _; rfl) ▸ contDiffOn_const⟩⟩
+
 instance : Inhabited (HolomorphicOneForm E Y) := ⟨0⟩
+
 instance : Add (HolomorphicOneForm E Y) :=
   ⟨fun η₁ η₂ ↦ ⟨η₁.toFun + η₂.toFun, fun y₀ ↦
     (show chartExpr (η₁.toFun + η₂.toFun) y₀ = η₁.inChartAt y₀ + η₂.inChartAt y₀ by
       ext _ _; rfl) ▸ (η₁.contDiffOn_chartExpr y₀).add (η₂.contDiffOn_chartExpr y₀)⟩⟩
+
 instance : Neg (HolomorphicOneForm E Y) :=
   ⟨fun η ↦ ⟨-η.toFun, fun y₀ ↦ (show chartExpr (-η.toFun) y₀ = -η.inChartAt y₀ by
     ext _ _; rfl) ▸ (η.contDiffOn_chartExpr y₀).neg⟩⟩
+
 instance : Sub (HolomorphicOneForm E Y) :=
   ⟨fun η₁ η₂ ↦ ⟨η₁.toFun - η₂.toFun, fun y₀ ↦
     (show chartExpr (η₁.toFun - η₂.toFun) y₀ = η₁.inChartAt y₀ - η₂.inChartAt y₀ by
       ext _ _; rfl) ▸ (η₁.contDiffOn_chartExpr y₀).sub (η₂.contDiffOn_chartExpr y₀)⟩⟩
+
 instance : SMul ℂ (HolomorphicOneForm E Y) :=
   ⟨fun c η ↦ ⟨c • η.toFun, fun y₀ ↦ (show chartExpr (c • η.toFun) y₀ = c • η.inChartAt y₀ by
     ext _ _; rfl) ▸ (η.contDiffOn_chartExpr y₀).const_smul c⟩⟩
 
 @[simp, grind =] theorem zero_apply (y : Y) : (0 : HolomorphicOneForm E Y) y = 0 := rfl
+
 @[simp, grind =] theorem add_apply (η₁ η₂ : HolomorphicOneForm E Y) (y : Y) :
     (η₁ + η₂) y = η₁ y + η₂ y := rfl
+
 @[simp, grind =] theorem neg_apply (η : HolomorphicOneForm E Y) (y : Y) : (-η) y = -η y := rfl
+
 @[simp, grind =] theorem sub_apply (η₁ η₂ : HolomorphicOneForm E Y) (y : Y) :
     (η₁ - η₂) y = η₁ y - η₂ y := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (η : HolomorphicOneForm E Y) (y : Y) :
     (c • η) y = c • η y := rfl
 
@@ -750,12 +759,15 @@ def pathPullback (γ : ℝ → Y) (η : HolomorphicOneForm E Y) (t : ℝ) : ℂ 
 
 @[simp] theorem pathPullback_zero (γ : ℝ → Y) (t : ℝ) :
     pathPullback γ (0 : HolomorphicOneForm E Y) t = 0 := by simp [pathPullback]
+
 @[simp] theorem pathPullback_add (γ : ℝ → Y) (η₁ η₂ : HolomorphicOneForm E Y) (t : ℝ) :
     pathPullback γ (η₁ + η₂) t = pathPullback γ η₁ t + pathPullback γ η₂ t := by
   simp [pathPullback]
+
 @[simp] theorem pathPullback_sub (γ : ℝ → Y) (η₁ η₂ : HolomorphicOneForm E Y) (t : ℝ) :
     pathPullback γ (η₁ - η₂) t = pathPullback γ η₁ t - pathPullback γ η₂ t := by
   simp [pathPullback]
+
 @[simp] theorem pathPullback_smul (γ : ℝ → Y) (c : ℂ) (η : HolomorphicOneForm E Y) (t : ℝ) :
     pathPullback γ (c • η) t = c * pathPullback γ η t := by simp [pathPullback, smul_eq_mul]
 
@@ -894,10 +906,12 @@ noncomputable def iteratedIntegralList (γ : ℝ → Y) : List (HolomorphicOneFo
 
 @[simp] theorem iteratedIntegralList_nil (γ : ℝ → Y) (t : ℝ) :
     iteratedIntegralList (E := E) γ [] t = 1 := rfl
+
 @[simp] theorem iteratedIntegralList_cons (γ : ℝ → Y) (η : HolomorphicOneForm E Y)
     (rest : List (HolomorphicOneForm E Y)) (t : ℝ) :
     iteratedIntegralList γ (η :: rest) t =
       ∫ s in (0 : ℝ)..t, pathPullback γ η s * iteratedIntegralList γ rest s := rfl
+
 @[simp] theorem iteratedIntegralList_zero (γ : ℝ → Y) (ws : List (HolomorphicOneForm E Y)) :
     iteratedIntegralList γ ws 0 = if ws = [] then 1 else 0 := by
   cases ws <;> simp [iteratedIntegralList_nil (E := E)]

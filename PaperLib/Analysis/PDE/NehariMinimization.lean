@@ -77,11 +77,13 @@ private lemma inner_eq_of_norm_sq_eq {H H₁ H₂ : Type*}
 private lemma norm_smul_sq_of_pos {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     {t : ℝ} (ht : 0 < t) (u : H) : ‖t • u‖ ^ 2 = t ^ 2 * ‖u‖ ^ 2 := by
   rw [norm_smul, Real.norm_of_nonneg ht.le, mul_pow]
+
 private lemma eq_of_inner_eq_all {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {x y : H} (h : ∀ z : H, ⟪z, x⟫_ℝ = ⟪z, y⟫_ℝ) : x = y := by
   have hsq : ‖x - y‖ ^ 2 = 0 := by
     rw [← real_inner_self_eq_norm_sq, inner_sub_right, h (x - y), sub_self]
   exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hsq))
+
 private lemma hasDerivAt_quad_zero (a b c : ℝ) :
     HasDerivAt (fun ε : ℝ ↦ a + 2 * b * ε + c * ε ^ 2) (2 * b) 0 := by
   have h1 : HasDerivAt (fun ε : ℝ ↦ a + 2 * b * ε) (2 * b) 0 := by
@@ -89,26 +91,33 @@ private lemma hasDerivAt_quad_zero (a b c : ℝ) :
   have h2 : HasDerivAt (fun ε : ℝ ↦ c * ε ^ 2) 0 0 := by
     simpa using ((hasDerivAt_pow 2 (0 : ℝ)).const_mul c)
   exact (h1.add h2).congr_deriv (add_zero _)
+
 private lemma tendsto_sub_sq_of_real {a b : ℕ → ℝ} {m c : ℝ}
     (ha : Tendsto a atTop (𝓝 m)) (hb : Tendsto b atTop (𝓝 c)) :
     Tendsto (fun k ↦ a k - 2 * b k + c) atTop (𝓝 (m - c)) := by
   have h1 := (ha.sub (hb.const_mul 2)).add (tendsto_const_nhds (x := c))
   rwa [show m - 2 * c + c = m - c by ring] at h1
+
 private lemma w1p0_value_add {N : ℕ} (u v : H₀¹(⊤Ω[N])) :
     W1p.value ((u + v : H₀¹(⊤Ω[N])) : H¹(⊤Ω[N])) =
       W1p.value (u : H¹(⊤Ω[N])) + W1p.value (v : H¹(⊤Ω[N])) := W1p.value_add _ _
+
 private lemma w1p0_value_sub {N : ℕ} (u v : H₀¹(⊤Ω[N])) :
     W1p.value ((u - v : H₀¹(⊤Ω[N])) : H¹(⊤Ω[N])) =
       W1p.value (u : H¹(⊤Ω[N])) - W1p.value (v : H¹(⊤Ω[N])) := W1p.value_sub _ _
+
 private lemma w1p0_gradient_add {N : ℕ} (u v : H₀¹(⊤Ω[N])) :
     W1p.gradient ((u + v : H₀¹(⊤Ω[N])) : H¹(⊤Ω[N])) =
       W1p.gradient (u : H¹(⊤Ω[N])) + W1p.gradient (v : H¹(⊤Ω[N])) := W1p.gradient_add _ _
+
 private lemma w1p0_gradient_sub {N : ℕ} (u v : H₀¹(⊤Ω[N])) :
     W1p.gradient ((u - v : H₀¹(⊤Ω[N])) : H¹(⊤Ω[N])) =
       W1p.gradient (u : H¹(⊤Ω[N])) - W1p.gradient (v : H¹(⊤Ω[N])) := W1p.gradient_sub _ _
+
 private lemma w1p0_value_smul {N : ℕ} (c : ℝ) (u : H₀¹(⊤Ω[N])) :
     W1p.value ((c • u : H₀¹(⊤Ω[N])) : H¹(⊤Ω[N])) = c • W1p.value (u : H¹(⊤Ω[N])) :=
   W1p.value_smul _ _
+
 private lemma w1p0_gradient_smul {N : ℕ} (c : ℝ) (u : H₀¹(⊤Ω[N])) :
     W1p.gradient ((c • u : H₀¹(⊤Ω[N])) : H¹(⊤Ω[N])) = c • W1p.gradient (u : H¹(⊤Ω[N])) :=
   W1p.gradient_smul _ _
@@ -120,6 +129,7 @@ private lemma w1p0_value_smul_ae {N : ℕ} (c : ℝ) (u : H₀¹(⊤Ω[N])) :
       =ᵐ[volume.restrict ⊤Ω[N]] fun x ↦ c * W1p.value (u : H¹(⊤Ω[N])) x := by
     rw [w1p0_value_smul]; exact (Lp.coeFn_smul c (W1p.value (u : H¹(⊤Ω[N])))).mono fun _ hx ↦ hx
   exact h1.filter_mono (ae_mono (by rw [Opens.coe_top, Measure.restrict_univ]))
+
 private lemma w1p0_value_add_smul_ae {N : ℕ} (u φ : H₀¹(⊤Ω[N])) (ε : ℝ) :
     (W1p.value ((u + ε • φ : H₀¹(⊤Ω[N])) : H¹(⊤Ω[N])) : ℝ^[N] → ℝ) =ᵐ[volume]
       fun x ↦ W1p.value (u : H¹(⊤Ω[N])) x + ε * W1p.value (φ : H¹(⊤Ω[N])) x := by
@@ -132,12 +142,14 @@ private lemma w1p0_value_add_smul_ae {N : ℕ} (u φ : H₀¹(⊤Ω[N])) (ε : �
   have h2 := h1.filter_mono (ae_mono (by rw [Opens.coe_top, Measure.restrict_univ]))
   filter_upwards [h2, w1p0_value_smul_ae ε φ] with x hx1 hx2
   rw [hx1, hx2]
+
 private lemma w1p0_integral_abs_rpow_smul {N : ℕ} {p c : ℝ} (hc : 0 < c) (u : H₀¹(⊤Ω[N])) :
     (∫ x : ℝ^[N], |W1p.value ((c • u : H₀¹(⊤Ω[N])) : H¹(⊤Ω[N])) x| ^ p) =
       c ^ p * ∫ x : ℝ^[N], |W1p.value (u : H¹(⊤Ω[N])) x| ^ p := by
   rw [← integral_const_mul]
   exact integral_congr_ae ((w1p0_value_smul_ae c u).mono fun _ hx ↦ by
     dsimp only; rw [hx, abs_mul, abs_of_pos hc, Real.mul_rpow hc.le (abs_nonneg _)])
+
 private lemma w1p0_value_zero_lp_zero {N : ℕ} {p : ℝ} (hp : 0 < p) :
     (∫ x : ℝ^[N], |W1p.value ((0 : H₀¹(⊤Ω[N])) : H¹(⊤Ω[N])) x| ^ p) = 0 := by
   have hae : (fun x : ℝ^[N] ↦ |W1p.value ((0 : H₀¹(⊤Ω[N])) : H¹(⊤Ω[N])) x| ^ p) =ᵐ[volume] 0 :=
@@ -146,6 +158,7 @@ private lemma w1p0_value_zero_lp_zero {N : ℕ} {p : ℝ} (hp : 0 < p) :
       change |W1p.value ((0 : H₀¹(⊤Ω[N])) : H¹(⊤Ω[N])) x| ^ p = 0
       rw [Submodule.coe_zero, W1p.value_zero, hx, Pi.zero_apply, abs_zero, Real.zero_rpow hp.ne']
   rw [integral_congr_ae hae, Pi.zero_def, integral_zero]
+
 private lemma w1p0_integral_abs_rpow_pos {N : ℕ} {p : ℝ} (hp : 0 < p) {u : H₀¹(⊤Ω[N])}
     (hu : u ≠ 0)
     (hint : Integrable (fun x : ℝ^[N] ↦ |W1p.value (u : H¹(⊤Ω[N])) x| ^ p) volume) :
@@ -642,15 +655,19 @@ private lemma rpow_sub_one_mul {x q : ℝ} (hx : 0 < x) : x ^ (q - 1) * x = x ^ 
   calc x ^ (q - 1) * x = x ^ (q - 1) * x ^ (1 : ℝ) := by rw [Real.rpow_one]
     _ = x ^ (q - 1 + 1) := (Real.rpow_add hx _ _).symm
     _ = x ^ q := by ring_nf
+
 private lemma rpow_sub_two_mul {x q : ℝ} (hx : 0 < x) : x ^ (q - 2) * x = x ^ (q - 1) := by
   have h := rpow_sub_one_mul (q := q - 1) hx; rwa [show q - 1 - 1 = q - 2 by ring] at h
+
 private lemma rpow_neg_inv_cancel {x p : ℝ} (hx : 0 < x) (hp : p ≠ 0) :
     (x ^ (-(1 / p))) ^ p * x = 1 := by
   rw [← Real.rpow_mul hx.le, neg_mul, one_div_mul_cancel hp, Real.rpow_neg_one,
     inv_mul_cancel₀ hx.ne']
+
 private lemma rpow_neg_inv_sq {x p : ℝ} (hx : 0 < x) :
     (x ^ (-(1 / p))) ^ 2 = (x ^ (2 / p))⁻¹ := by
   rw [← Real.rpow_two, ← Real.rpow_mul hx.le, ← Real.rpow_neg hx.le]; congr 1; ring
+
 private lemma scale_nehari_alg {p a I : ℝ} (hp2 : 2 < p) (ha : 0 < a) (hI : 0 < I) :
     let t : ℝ := (a / I) ^ (1 / (p - 2))
     t ^ p * I = t ^ 2 * a ∧ t ^ 2 * a = (a / I ^ (2 / p)) ^ (p / (p - 2)) := by
@@ -675,6 +692,7 @@ private lemma scale_nehari_alg {p a I : ℝ} (hp2 : 2 < p) (ha : 0 < a) (hI : 0 
       _ = a ^ (2 / (p - 2) + 1) := (Real.rpow_add ha _ _).symm
       _ = a ^ (p / (p - 2)) := by congr 1; field_simp [hp2ne]; ring
   rw [div_mul_eq_mul_div, hnum]
+
 private lemma nehari_opt_alg {p m : ℝ} (hp2 : 2 < p) (hm : 0 < m) :
     let c : ℝ := m ^ (1 / (p - 2))
     c ^ 2 * m = m ^ (p / (p - 2)) ∧ c ^ p = m ^ (p / (p - 2)) := by
@@ -855,9 +873,11 @@ public theorem hasDerivAt_integral_abs_rpow {N : ℕ} {p : ℝ} (hp : IsEnergySu
 
 private def weightedNormSq {N : ℕ} (lam : ℝ) (u : H₀¹(⊤Ω[N])) : ℝ :=
   ‖W1p.gradient (u : H¹(⊤Ω[N]))‖ ^ 2 + lam * ‖W1p.value (u : H¹(⊤Ω[N]))‖ ^ 2
+
 private def weightedInner {N : ℕ} (lam : ℝ) (u v : H₀¹(⊤Ω[N])) : ℝ :=
   ⟪W1p.gradient (u : H¹(⊤Ω[N])), W1p.gradient (v : H¹(⊤Ω[N]))⟫_ℝ +
     lam * ⟪W1p.value (u : H¹(⊤Ω[N])), W1p.value (v : H¹(⊤Ω[N]))⟫_ℝ
+
 private lemma min_mul_norm_sq_le_weightedNormSq {N : ℕ} (lam : ℝ) (u : H₀¹(⊤Ω[N])) :
     min 1 lam * ‖u‖ ^ 2 ≤ weightedNormSq lam u := by
   rw [W1p0.norm_sq_eq, weightedNormSq]
@@ -865,15 +885,19 @@ private lemma min_mul_norm_sq_le_weightedNormSq {N : ℕ} (lam : ℝ) (u : H₀�
       (sq_nonneg ‖W1p.gradient (u : H¹(⊤Ω[N]))‖),
     mul_le_mul_of_nonneg_right (min_le_right 1 lam)
       (sq_nonneg ‖W1p.value (u : H¹(⊤Ω[N]))‖)]
+
 private lemma weightedNormSq_nonneg {N : ℕ} {lam : ℝ} (hlam : 0 < lam) (u : H₀¹(⊤Ω[N])) :
     0 ≤ weightedNormSq lam u := add_nonneg (sq_nonneg _) (mul_nonneg hlam.le (sq_nonneg _))
+
 private lemma weightedNormSq_pos {N : ℕ} {lam : ℝ} (hlam : 0 < lam) {u : H₀¹(⊤Ω[N])}
     (hu : u ≠ 0) : 0 < weightedNormSq lam u :=
   lt_of_lt_of_le (mul_pos (lt_min zero_lt_one hlam) (sq_pos_of_pos (norm_pos_iff.mpr hu)))
     (min_mul_norm_sq_le_weightedNormSq lam u)
+
 private lemma weightedNormSq_smul_of_pos {N : ℕ} (lam : ℝ) {t : ℝ} (ht : 0 < t)
     (u : H₀¹(⊤Ω[N])) : weightedNormSq lam (t • u) = t ^ 2 * weightedNormSq lam u := by
   simp only [weightedNormSq, w1p0_gradient_smul, w1p0_value_smul, norm_smul_sq_of_pos ht]; ring
+
 private lemma weightedNormSq_add_smul {N : ℕ} (lam : ℝ) (u φ : H₀¹(⊤Ω[N])) (ε : ℝ) :
     weightedNormSq lam (u + ε • φ) =
       weightedNormSq lam u + 2 * weightedInner lam u φ * ε + weightedNormSq lam φ * ε ^ 2 := by
@@ -884,6 +908,7 @@ private lemma weightedNormSq_add_smul {N : ℕ} (lam : ℝ) (u φ : H₀¹(⊤Ω
       (congrArg (W1p.gradient (u : H¹(⊤Ω[N])) + ·) (w1p0_gradient_smul ε φ)))).trans
     (hilbert_norm_add_smul_sq (W1p.gradient (u : H¹(⊤Ω[N]))) (W1p.gradient (φ : H¹(⊤Ω[N]))) ε)
   simp only [weightedNormSq, weightedInner, hg, hv]; ring
+
 private lemma weightedNormSq_sub {N : ℕ} (lam : ℝ) (u v : H₀¹(⊤Ω[N])) :
     weightedNormSq lam (u - v) =
       weightedNormSq lam u - 2 * weightedInner lam v u + weightedNormSq lam v := by
@@ -892,12 +917,15 @@ private lemma weightedNormSq_sub {N : ℕ} (lam : ℝ) (u v : H₀¹(⊤Ω[N])) 
   have hg := (congrArg (‖·‖ ^ 2) (w1p0_gradient_sub u v)).trans
     (hilbert_norm_sub_sq (W1p.gradient (u : H¹(⊤Ω[N]))) (W1p.gradient (v : H¹(⊤Ω[N]))))
   simp only [weightedNormSq, weightedInner, hg, hv]; ring
+
 private lemma weightedNormSq_self_eq_weightedInner {N : ℕ} (lam : ℝ) (u : H₀¹(⊤Ω[N])) :
     weightedInner lam u u = weightedNormSq lam u := by
   simp only [weightedInner, weightedNormSq, real_inner_self_eq_norm_sq]
+
 private lemma weightedNormSq_w1p0Abs {N : ℕ} (lam : ℝ) (u : H₀¹(⊤Ω[N])) :
     weightedNormSq lam (w1p0Abs ENNReal.ofNat_ne_top u) = weightedNormSq lam u := by
   simp only [weightedNormSq, norm_gradient_w1p0Abs, norm_value_w1p0Abs]
+
 private lemma weightedNormSq_translateUniv {N : ℕ} (lam : ℝ) (y : ℝ^[N]) (u : H₀¹(⊤Ω[N])) :
     weightedNormSq lam (W1p0.translateUniv y u) = weightedNormSq lam u := by
   simp only [weightedNormSq, W1p0.norm_gradient_translateUniv, W1p0.norm_value_translateUniv]

@@ -60,17 +60,23 @@ variable {b : ℕ} {E : Type*} (T : MultiscaleBallTree b E)
 
 /-- Scale radius $r_k := r_0 / b^k$ of a $b$-ary multi-scale closed-ball tree at depth $k$. -/
 noncomputable def scaleRadius (k : ℕ) : ℝ := T.r0 / (b : ℝ) ^ k
+
 lemma scaleRadius_def (k : ℕ) : T.scaleRadius k = T.r0 / (b : ℝ) ^ k := rfl
+
 @[simp, grind =] theorem scaleRadius_zero : T.scaleRadius 0 = T.r0 := by simp [scaleRadius]
+
 @[simp, grind =]
 theorem scaleRadius_succ (k : ℕ) : T.scaleRadius (k + 1) = T.scaleRadius k / b := by
   rw [scaleRadius, scaleRadius, pow_succ, div_div]
 
 /-- Center-independent $1$-Frostman constant $C_T := \max(2 b / \gamma, 1)$ of $T$. -/
 noncomputable def frostmanConstant : ℝ := max (2 * (b : ℝ) / T.gap) 1
+
 lemma frostmanConstant_def : T.frostmanConstant = max (2 * (b : ℝ) / T.gap) 1 := rfl
+
 /-- `T.frostmanConstant` is always at least $1$. -/
 theorem one_le_frostmanConstant : 1 ≤ T.frostmanConstant := le_max_right _ _
+
 /-- `T.frostmanConstant` is strictly positive. -/
 theorem frostmanConstant_pos : 0 < T.frostmanConstant := zero_lt_one.trans_le (le_max_right _ _)
 end Definitions
@@ -81,56 +87,73 @@ variable {b : ℕ} {E : Type*} [PseudoMetricSpace E]
 /-- Closed-ball piece $P_{k, w} := \overline{B}(c_{k, w}, r_k)$ at depth $k$ and word $w$. -/
 noncomputable def piece (T : MultiscaleBallTree b E) (k : ℕ) (w : Fin k → Fin b) : Set E :=
   Metric.closedBall (T.center k w) (T.scaleRadius k)
+
 lemma piece_def (T : MultiscaleBallTree b E) (k : ℕ) (w : Fin k → Fin b) :
     T.piece k w = Metric.closedBall (T.center k w) (T.scaleRadius k) := rfl
+
 /-- Every piece $P_{k, w}$ is closed. -/
 theorem isClosed_piece (T : MultiscaleBallTree b E) (k : ℕ) (w : Fin k → Fin b) :
     IsClosed (T.piece k w) := Metric.isClosed_closedBall
+
 /-- Depth-$k$ level union $U_k := \bigcup_{w \in \{0, \dots, b - 1\}^k} P_{k, w}$. -/
 noncomputable def levelUnion (T : MultiscaleBallTree b E) (k : ℕ) : Set E :=
   ⋃ w : Fin k → Fin b, T.piece k w
+
 lemma levelUnion_def (T : MultiscaleBallTree b E) (k : ℕ) :
     T.levelUnion k = ⋃ w : Fin k → Fin b, T.piece k w := rfl
+
 /-- Every depth-$k$ piece is contained in `T.levelUnion k`. -/
 theorem piece_subset_levelUnion (T : MultiscaleBallTree b E) (k : ℕ) (w : Fin k → Fin b) :
     T.piece k w ⊆ T.levelUnion k := subset_iUnion (T.piece k) w
+
 /-- Every finite level union $U_k$ is closed. -/
 theorem isClosed_levelUnion (T : MultiscaleBallTree b E) (k : ℕ) : IsClosed (T.levelUnion k) :=
   isClosed_iUnion_of_finite fun w ↦ T.isClosed_piece k w
+
 /-- In a proper pseudometric space, every finite level union $U_k$ is compact. -/
 theorem isCompact_levelUnion [ProperSpace E] (T : MultiscaleBallTree b E) (k : ℕ) :
     IsCompact (T.levelUnion k) := isCompact_iUnion fun _ ↦ isCompact_closedBall _ _
+
 /-- Limit set $K_T := \bigcap_{k = 0}^\infty U_k$ of a $b$-ary multi-scale closed-ball tree. -/
 noncomputable def limitSet (T : MultiscaleBallTree b E) : Set E := ⋂ k : ℕ, T.levelUnion k
+
 lemma limitSet_def (T : MultiscaleBallTree b E) : T.limitSet = ⋂ k : ℕ, T.levelUnion k := rfl
+
 /-- `T.limitSet` is contained in every level union `T.levelUnion k`. -/
 theorem limitSet_subset_levelUnion (T : MultiscaleBallTree b E) (k : ℕ) :
     T.limitSet ⊆ T.levelUnion k := iInter_subset T.levelUnion k
+
 /-- The limit set $K_T$ is closed. -/
 theorem isClosed_limitSet (T : MultiscaleBallTree b E) : IsClosed T.limitSet :=
   isClosed_iInter T.isClosed_levelUnion
+
 /-- At depth $0$, `T.levelUnion 0` is the root closed ball $\overline{B}(c_{0, \emptyset}, r_0)$. -/
 @[simp] theorem levelUnion_zero (T : MultiscaleBallTree b E) :
     T.levelUnion 0 = Metric.closedBall (T.center 0 Fin.elim0) T.r0 := by
   ext x; simp only [levelUnion_def, mem_iUnion, piece_def, Metric.mem_closedBall, scaleRadius_zero]
   exact ⟨fun ⟨w, hw⟩ ↦ Subsingleton.elim w Fin.elim0 ▸ hw, fun hx ↦ ⟨Fin.elim0, hx⟩⟩
+
 /-- `T.limitSet` is contained in the initial closed ball $\overline{B}(c_{0, \emptyset}, r_0)$. -/
 theorem limitSet_subset_closedBall_zero (T : MultiscaleBallTree b E) :
     T.limitSet ⊆ Metric.closedBall (T.center 0 Fin.elim0) T.r0 :=
   T.levelUnion_zero ▸ T.limitSet_subset_levelUnion 0
+
 /-- A $b$-ary multi-scale closed-ball tree is *nested* if $b \ge 2$, $r_0 > 0$, and every child
 piece $P_{k+1, w i}$ is contained in its parent piece $P_{k, w}$. -/
 def IsNested (T : MultiscaleBallTree b E) : Prop :=
   2 ≤ b ∧ 0 < T.r0 ∧
     ∀ (k : ℕ) (w : Fin k → Fin b) (i : Fin b), T.piece (k + 1) (Fin.snoc w i) ⊆ T.piece k w
+
 lemma isNested_def (T : MultiscaleBallTree b E) : T.IsNested = (2 ≤ b ∧ 0 < T.r0 ∧
     ∀ (k : ℕ) (w : Fin k → Fin b) (i : Fin b), T.piece (k + 1) (Fin.snoc w i) ⊆ T.piece k w) := rfl
+
 /-- A $b$-ary multi-scale closed-ball tree is *annular-separated* if it is nested, has $\gamma > 0$,
 and sibling centers at depth $k + 1$ have distance at least $(2 r_0 + \gamma) / b^{k+1}$. -/
 def IsAnnularSeparated (T : MultiscaleBallTree b E) : Prop :=
   T.IsNested ∧ 0 < T.gap ∧ ∀ (k : ℕ) (w : Fin k → Fin b) {i j : Fin b}, i ≠ j →
     (2 * T.r0 + T.gap) / (b : ℝ) ^ (k + 1) ≤
       dist (T.center (k + 1) (Fin.snoc w i)) (T.center (k + 1) (Fin.snoc w j))
+
 lemma isAnnularSeparated_def (T : MultiscaleBallTree b E) :
     T.IsAnnularSeparated = (T.IsNested ∧ 0 < T.gap ∧
       ∀ (k : ℕ) (w : Fin k → Fin b) {i j : Fin b}, i ≠ j →
@@ -141,22 +164,29 @@ variable {T : MultiscaleBallTree b E}
 
 @[simp, grind =] theorem mem_piece_iff {k : ℕ} {w : Fin k → Fin b} {x : E} :
     x ∈ T.piece k w ↔ dist x (T.center k w) ≤ T.scaleRadius k := Metric.mem_closedBall
+
 @[grind =] theorem mem_levelUnion_iff {k : ℕ} {x : E} :
     x ∈ T.levelUnion k ↔ ∃ w : Fin k → Fin b, x ∈ T.piece k w := mem_iUnion
+
 @[grind =] theorem mem_limitSet_iff {x : E} :
     x ∈ T.limitSet ↔ ∀ k : ℕ, x ∈ T.levelUnion k := mem_iInter
+
 @[grind =] theorem isNested_iff : T.IsNested ↔ 2 ≤ b ∧ 0 < T.r0 ∧
     ∀ (k : ℕ) (w : Fin k → Fin b) (i : Fin b), T.piece (k + 1) (Fin.snoc w i) ⊆ T.piece k w :=
   Iff.rfl
+
 @[grind =] theorem isAnnularSeparated_iff : T.IsAnnularSeparated ↔ T.IsNested ∧ 0 < T.gap ∧
     ∀ (k : ℕ) (w : Fin k → Fin b) {i j : Fin b}, i ≠ j →
       (2 * T.r0 + T.gap) / (b : ℝ) ^ (k + 1) ≤
         dist (T.center (k + 1) (Fin.snoc w i)) (T.center (k + 1) (Fin.snoc w j)) := Iff.rfl
+
 /-- Nonzero branching factor of a nested tree. -/
 theorem IsNested.neZero (hT : T.IsNested) : NeZero b := ⟨by have := hT.1; omega⟩
+
 /-- Every scale radius $r_k$ of a nested tree is strictly positive. -/
 theorem IsNested.scaleRadius_pos (hT : T.IsNested) (k : ℕ) : 0 < T.scaleRadius k :=
   div_pos hT.2.1 (pow_pos (by exact_mod_cast (Nat.zero_lt_two.trans_le hT.1)) k)
+
 /-- For a nested tree, the scale radii $r_k = r_0 / b^k$ converge to $0$ as $k \to \infty$. -/
 theorem IsNested.tendsto_scaleRadius (hT : T.IsNested) : Tendsto T.scaleRadius atTop (𝓝 0) := by
   rw [show T.scaleRadius = fun k ↦ T.r0 / (b : ℝ) ^ k from funext T.scaleRadius_def]
@@ -168,16 +198,20 @@ private lemma antitone_piece_prefix (hT : T.IsNested) (α : ℕ → Fin b) :
     have hsnoc : Fin.snoc (fun j : Fin k ↦ α j) (α k) = fun j : Fin (k + 1) ↦ α j := by
       ext j; exact Fin.lastCases (by simp) (fun i ↦ by simp [Fin.val_castSucc]) j
     exact hsnoc ▸ hT.2.2 k (fun j ↦ α j) (α k)
+
 /-- If $T$ is nested, the sequence of level unions $(U_k)_{k \ge 0}$ is antitone. -/
 theorem antitone_levelUnion (hT : T.IsNested) : Antitone T.levelUnion :=
   antitone_nat_of_succ_le fun k _ hx ↦ by
     obtain ⟨w, hw⟩ := mem_levelUnion_iff.mp hx
     have hsub := hT.2.2 k (Fin.init w) (w (Fin.last k))
     rw [Fin.snoc_init_self w] at hsub; exact mem_levelUnion_iff.mpr ⟨Fin.init w, hsub hw⟩
+
 /-- Every annular-separated tree is nested. -/
 theorem IsAnnularSeparated.isNested (hT : T.IsAnnularSeparated) : T.IsNested := hT.1
+
 /-- Positivity $\gamma > 0$ of the gap parameter of an annular-separated tree. -/
 theorem IsAnnularSeparated.gap_pos (hT : T.IsAnnularSeparated) : 0 < T.gap := hT.2.1
+
 /-- Distinct depth-$k$ pieces of an annular-separated tree have distance at least $\gamma / b^k$. -/
 theorem le_dist_of_mem_piece_of_ne (hT : T.IsAnnularSeparated) {k : ℕ}
     {w₁ w₂ : Fin k → Fin b} (hne : w₁ ≠ w₂) {x₁ x₂ : E}
@@ -239,6 +273,7 @@ theorem hausdorffMeasure_one_limitSet_le (hT : T.IsNested) :
         _ = ENNReal.ofReal (2 * T.r0) := by congr 1; rw [scaleRadius_def]; field_simp
   exact hlim.trans ((Filter.liminf_le_liminf (Eventually.of_forall hsum_le)).trans_eq
     (liminf_const (ENNReal.ofReal (2 * T.r0))))
+
 /-- For a nested tree in a Borel metric space, $\mathcal{H}^1(K_T) < \infty$. -/
 theorem hausdorffMeasure_one_limitSet_lt_top (hT : T.IsNested) : μH[1] T.limitSet < ⊤ :=
   (T.hausdorffMeasure_one_limitSet_le hT).trans_lt ENNReal.ofReal_lt_top
@@ -248,6 +283,7 @@ $c_{k, \alpha\upharpoonright k}$. -/
 noncomputable def codingMap {b : ℕ} {E : Type*} [TopologicalSpace E]
     (T : MultiscaleBallTree b E) (α : ℕ → Fin b) : E :=
   @limUnder E _ ℕ ⟨T.center 0 Fin.elim0⟩ atTop fun k ↦ T.center k (fun j : Fin k ↦ α j)
+
 lemma codingMap_def {b : ℕ} {E : Type*} [TopologicalSpace E] (T : MultiscaleBallTree b E)
     (α : ℕ → Fin b) : T.codingMap α =
       @limUnder E _ ℕ ⟨T.center 0 Fin.elim0⟩ atTop fun k ↦ T.center k (fun j : Fin k ↦ α j) := rfl
@@ -270,15 +306,18 @@ theorem tendsto_center_codingMap (hT : T.IsNested) (α : ℕ → Fin b) :
     rw [dist_comm (T.center N _) (T.center m _)] at htri; linarith
   obtain ⟨x, hx⟩ := cauchySeq_tendsto_of_complete hcauchy
   let _ : Nonempty E := ⟨T.center 0 Fin.elim0⟩; rw [codingMap_def, hx.limUnder_eq]; exact hx
+
 /-- For every depth $k$, `T.codingMap α` lies in the prefix piece at $\alpha\upharpoonright k$. -/
 theorem codingMap_mem_piece (hT : T.IsNested) (α : ℕ → Fin b) (k : ℕ) :
     T.codingMap α ∈ T.piece k (fun j : Fin k ↦ α j) := by
   refine (T.isClosed_piece k _).mem_of_tendsto (T.tendsto_center_codingMap hT α) ?_
   filter_upwards [eventually_ge_atTop k] with m hm
   exact antitone_piece_prefix hT α hm (Metric.mem_closedBall_self (hT.scaleRadius_pos m).le)
+
 /-- For a nested tree, `T.codingMap α` lies in the limit set $K_T$. -/
 theorem codingMap_mem_limitSet (hT : T.IsNested) (α : ℕ → Fin b) : T.codingMap α ∈ T.limitSet :=
   mem_limitSet_iff.mpr fun k ↦ mem_levelUnion_iff.mpr ⟨fun j ↦ α j, T.codingMap_mem_piece hT α k⟩
+
 /-- For a nested tree, the symbolic coding map $\Phi_T$ is continuous. -/
 theorem continuous_codingMap (hT : T.IsNested) : Continuous T.codingMap := by
   rw [continuous_iff_continuousAt]; intro α; rw [Metric.continuousAt_iff']; intro ε hε
@@ -294,6 +333,7 @@ theorem continuous_codingMap (hT : T.IsNested) : Continuous T.codingMap := by
   have hαp := mem_piece_iff.mp (T.codingMap_mem_piece hT α k)
   have htri := dist_triangle (T.codingMap β) (T.center k (fun j ↦ α j)) (T.codingMap α)
   rw [dist_comm (T.center k _) (T.codingMap α)] at htri; linarith
+
 /-- For a nested tree in a complete metric space, `Set.range T.codingMap = T.limitSet`. -/
 theorem range_codingMap (hT : T.IsNested) : Set.range T.codingMap = T.limitSet := by
   refine Subset.antisymm (range_subset_iff.mpr (T.codingMap_mem_limitSet hT)) fun x hx ↦ ?_
@@ -318,13 +358,16 @@ theorem range_codingMap (hT : T.IsNested) : Set.range T.codingMap = T.limitSet :
   have hα_k := mem_piece_iff.mp (T.codingMap_mem_piece hT α k)
   have htri := dist_triangle (T.codingMap α) (T.center k (fun j ↦ α j)) x
   rw [dist_comm (T.center k _) x] at htri; linarith
+
 /-- Restricting the codomain of `T.codingMap` to `T.limitSet` yields a surjection onto $K_T$. -/
 theorem surjective_codingMap (hT : T.IsNested) :
     Function.Surjective (Set.codRestrict T.codingMap T.limitSet (T.codingMap_mem_limitSet hT)) := by
   rintro ⟨x, hx⟩; obtain ⟨α, rfl⟩ := T.range_codingMap hT ▸ hx; exact ⟨α, rfl⟩
+
 /-- For a nested tree in a complete metric space, the limit set $K_T$ is compact. -/
 theorem isCompact_limitSet (hT : T.IsNested) : IsCompact T.limitSet :=
   T.range_codingMap hT ▸ isCompact_range (T.continuous_codingMap hT)
+
 /-- For an annular-separated tree in a complete metric space, `T.codingMap` is injective. -/
 theorem injective_codingMap (hT : T.IsAnnularSeparated) : Function.Injective T.codingMap := by
   intro α₁ α₂ heq; by_contra hne; obtain ⟨k, hk⟩ := Function.ne_iff.mp hne
@@ -334,27 +377,33 @@ theorem injective_codingMap (hT : T.IsAnnularSeparated) : Function.Injective T.c
   rw [heq, dist_self] at hd
   have hb : (0 : ℝ) < b := by exact_mod_cast (Nat.zero_lt_two.trans_le hT.1.1)
   linarith [div_pos hT.gap_pos (pow_pos hb (k + 1))]
+
 /-- Symbolic coding homeomorphism from `ℕ → Fin b` onto `T.limitSet`. -/
 noncomputable def codingHomeomorph (hT : T.IsAnnularSeparated) : (ℕ → Fin b) ≃ₜ T.limitSet :=
   Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective
     (Set.codRestrict T.codingMap T.limitSet (T.codingMap_mem_limitSet hT.isNested))
     ⟨fun _ _ h ↦ T.injective_codingMap hT (congr_arg Subtype.val h),
       T.surjective_codingMap hT.isNested⟩) ((T.continuous_codingMap hT.isNested).subtype_mk _)
+
 lemma codingHomeomorph_def (hT : T.IsAnnularSeparated) :
     T.codingHomeomorph hT = Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective
       (Set.codRestrict T.codingMap T.limitSet (T.codingMap_mem_limitSet hT.isNested))
       ⟨fun _ _ h ↦ T.injective_codingMap hT (congr_arg Subtype.val h),
         T.surjective_codingMap hT.isNested⟩)
       ((T.continuous_codingMap hT.isNested).subtype_mk _) := rfl
+
 @[simp, grind =] theorem coe_codingHomeomorph_apply (hT : T.IsAnnularSeparated) (α : ℕ → Fin b) :
     (T.codingHomeomorph hT α : E) = T.codingMap α := rfl
+
 @[simp, grind =] theorem codingHomeomorph_symm_apply_codingMap (hT : T.IsAnnularSeparated)
     (α : ℕ → Fin b) :
     (T.codingHomeomorph hT).symm ⟨T.codingMap α, T.codingMap_mem_limitSet hT.isNested α⟩ = α :=
   (T.codingHomeomorph hT).symm_apply_apply α
+
 @[simp] theorem codingMap_codingHomeomorph_symm (hT : T.IsAnnularSeparated) (x : T.limitSet) :
     T.codingMap ((T.codingHomeomorph hT).symm x) = x :=
   congr_arg Subtype.val ((T.codingHomeomorph hT).apply_symm_apply x)
+
 /-- For an annular-separated tree, `T.limitSet` contains at least two distinct points. -/
 theorem nontrivial_limitSet (hT : T.IsAnnularSeparated) : T.limitSet.Nontrivial := by
   have hb := hT.1.1
@@ -363,6 +412,7 @@ theorem nontrivial_limitSet (hT : T.IsAnnularSeparated) : T.limitSet.Nontrivial 
   exact ⟨T.codingMap α₀, T.codingMap_mem_limitSet hT.isNested α₀,
     T.codingMap α₁, T.codingMap_mem_limitSet hT.isNested α₁,
     fun heq ↦ hne (T.injective_codingMap hT heq)⟩
+
 /-- If $\mathrm{ediam}(A) < \gamma / b^k$ and $\alpha_0 \in \Phi_T^{-1}(A)$, then $\Phi_T^{-1}(A)$
 lies in the depth-$k$ cylinder at $\alpha_0$. -/
 theorem preimage_codingMap_subset_cylinder_of_ediam_lt (hT : T.IsAnnularSeparated)
@@ -374,6 +424,7 @@ theorem preimage_codingMap_subset_cylinder_of_ediam_lt (hT : T.IsAnnularSeparate
     (T.codingMap_mem_piece hT.isNested β k) (T.codingMap_mem_piece hT.isNested α₀ k)
   exact not_lt_of_ge ((ENNReal.ofReal_le_ofReal hd).trans
     (edist_dist (T.codingMap β) (T.codingMap α₀) ▸ Metric.edist_le_ediam_of_mem hβ hα₀)) hdiam
+
 /-- If $A$ is bounded with $\mathrm{diam}(A) < \gamma / b^k$ and $\alpha_0 \in \Phi_T^{-1}(A)$, then
 $\Phi_T^{-1}(A)$ lies in the depth-$k$ cylinder at $\alpha_0$. -/
 theorem preimage_codingMap_subset_cylinder_of_diam_lt (hT : T.IsAnnularSeparated)
@@ -390,8 +441,10 @@ section CantorMeasure
 /-- Infinite product $\nu_b$ of uniform probability measures on $\{0, \dots, b - 1\}$. -/
 noncomputable def cantorUniformMeasure (b : ℕ) : Measure (ℕ → Fin b) :=
   Measure.infinitePi fun _ ↦ Measure.uniformOfFinset (Finset.univ : Finset (Fin b))
+
 lemma cantorUniformMeasure_def (b : ℕ) : cantorUniformMeasure b =
     Measure.infinitePi fun _ ↦ Measure.uniformOfFinset (Finset.univ : Finset (Fin b)) := rfl
+
 /-- For $b \neq 0$, `cantorUniformMeasure b` is a probability measure on `ℕ → Fin b`. -/
 theorem isProbabilityMeasure_cantorUniformMeasure (b : ℕ) [NeZero b] :
     IsProbabilityMeasure (cantorUniformMeasure b) := by
@@ -399,6 +452,7 @@ theorem isProbabilityMeasure_cantorUniformMeasure (b : ℕ) [NeZero b] :
   have huniv : (univ : Set (ℕ → Fin b)) = ((∅ : Finset ℕ) : Set ℕ).pi fun _ ↦ univ := by simp
   rw [cantorUniformMeasure_def, huniv, Measure.infinitePi_pi _ (by simp)]
   simp
+
 /-- Every depth-$k$ cylinder in `ℕ → Fin b` has `cantorUniformMeasure b` equal to $b^{-k}$. -/
 theorem cantorUniformMeasure_cylinder (b : ℕ) [NeZero b] (k : ℕ) (α₀ : ℕ → Fin b) :
     cantorUniformMeasure b {β : ℕ → Fin b | ∀ j : Fin k, β j = α₀ j} = ((b : ℝ≥0∞) ^ k)⁻¹ := by
@@ -408,9 +462,11 @@ theorem cantorUniformMeasure_cylinder (b : ℕ) [NeZero b] (k : ℕ) (α₀ : �
     exact ⟨fun h m hm ↦ h ⟨m, hm⟩, fun h j ↦ h j.1 j.2⟩
   rw [cantorUniformMeasure_def, hset, Measure.infinitePi_pi _ (fun _ _ ↦ MeasurableSet.singleton _)]
   simp [ENNReal.inv_pow]
+
 /-- Pushforward Cantor measure $\mu_T := (\Phi_T)_\# \nu_b$ on $E$. -/
 noncomputable def frostmanMeasure {b : ℕ} {E : Type*} [TopologicalSpace E] [MeasurableSpace E]
     (T : MultiscaleBallTree b E) : Measure E := (cantorUniformMeasure b).map T.codingMap
+
 lemma frostmanMeasure_def {b : ℕ} {E : Type*} [TopologicalSpace E] [MeasurableSpace E]
     (T : MultiscaleBallTree b E) : T.frostmanMeasure = (cantorUniformMeasure b).map T.codingMap :=
   rfl
@@ -425,6 +481,7 @@ theorem isProbabilityMeasure_frostmanMeasure (hT : T.IsNested) :
   have _ : NeZero b := hT.neZero; refine ⟨?_⟩
   rw [frostmanMeasure_def, Measure.map_apply (T.continuous_codingMap hT).measurable .univ,
     preimage_univ, (isProbabilityMeasure_cantorUniformMeasure b).measure_univ]
+
 /-- `T.frostmanMeasure` assigns total mass $1$ to `T.limitSet`. -/
 theorem frostmanMeasure_limitSet (hT : T.IsNested) : T.frostmanMeasure T.limitSet = 1 := by
   have _ : NeZero b := hT.neZero
@@ -432,6 +489,7 @@ theorem frostmanMeasure_limitSet (hT : T.IsNested) : T.frostmanMeasure T.limitSe
   rw [frostmanMeasure_def,
     Measure.map_apply (T.continuous_codingMap hT).measurable T.isClosed_limitSet.measurableSet,
     hpre, (isProbabilityMeasure_cantorUniformMeasure b).measure_univ]
+
 /-- `T.frostmanMeasure` vanishes outside `T.limitSet`. -/
 theorem frostmanMeasure_compl_limitSet (hT : T.IsNested) : T.frostmanMeasure T.limitSetᶜ = 0 := by
   have hpre : T.codingMap ⁻¹' T.limitSetᶜ = ∅ :=
@@ -439,6 +497,7 @@ theorem frostmanMeasure_compl_limitSet (hT : T.IsNested) : T.frostmanMeasure T.l
       hα (T.codingMap_mem_limitSet hT α)
   rw [frostmanMeasure_def, Measure.map_apply (T.continuous_codingMap hT).measurable
     T.isClosed_limitSet.measurableSet.compl, hpre, measure_empty]
+
 /-- **Center-independent $1$-Frostman ball bound**: $\mu_T(B(z, \rho)) \le C_T \rho$ for all $z$
 and $\rho > 0$. -/
 theorem frostmanMeasure_ball_le (hT : T.IsAnnularSeparated) (z : E) {ρ : ℝ} (hρ : 0 < ρ) :
@@ -491,16 +550,19 @@ theorem frostmanMeasure_ball_le (hT : T.IsAnnularSeparated) (z : E) {ρ : ℝ} (
         (mul_le_mul_of_nonneg_right (le_max_left _ _) hρ.le)
     exact (measure_mono hsub).trans (((cantorUniformMeasure_cylinder b k α₀).trans hbk_eq).trans_le
       (ENNReal.ofReal_le_ofReal hreal_le))
+
 /-- Restricted $1$-Frostman bound on `T.limitSet ∩ Metric.ball z ρ`. -/
 theorem frostmanMeasure_inter_limitSet_ball_le (hT : T.IsAnnularSeparated) (z : E) {ρ : ℝ}
     (hρ : 0 < ρ) :
     T.frostmanMeasure (T.limitSet ∩ Metric.ball z ρ) ≤ ENNReal.ofReal (T.frostmanConstant * ρ) :=
   (measure_mono inter_subset_right).trans (T.frostmanMeasure_ball_le hT z hρ)
+
 /-- Restricted $1$-Frostman bound on `Metric.ball z ρ ∩ T.limitSet`. -/
 theorem frostmanMeasure_ball_inter_limitSet_le (hT : T.IsAnnularSeparated) (z : E) {ρ : ℝ}
     (hρ : 0 < ρ) :
     T.frostmanMeasure (Metric.ball z ρ ∩ T.limitSet) ≤ ENNReal.ofReal (T.frostmanConstant * ρ) :=
   (measure_mono inter_subset_left).trans (T.frostmanMeasure_ball_le hT z hρ)
+
 /-- Quantitative Hausdorff lower bound $\mathcal{H}^1(K_T) \ge C_T^{-1}$ for an annular-separated
 tree in a complete Borel metric space. -/
 theorem inv_frostmanConstant_le_hausdorffMeasure_one_limitSet (hT : T.IsAnnularSeparated) :
@@ -534,6 +596,7 @@ theorem inv_frostmanConstant_le_hausdorffMeasure_one_limitSet (hT : T.IsAnnularS
         (tendsto_const_nhds (x := d)).add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
     exact ge_of_tendsto (hofReal_d ▸ ENNReal.tendsto_ofReal htend0) (Eventually.of_forall hbound)
   simpa [smul_apply, smul_eq_mul, T.frostmanMeasure_limitSet hT.isNested] using hle T.limitSet
+
 /-- For an annular-separated tree in a complete Borel metric space, $\mathcal{H}^1(K_T) > 0$. -/
 theorem hausdorffMeasure_one_limitSet_pos (hT : T.IsAnnularSeparated) : 0 < μH[1] T.limitSet :=
   (ENNReal.inv_pos.mpr ENNReal.ofReal_ne_top).trans_le
@@ -706,6 +769,7 @@ private lemma volume_inter_scale_interval_le
         rw [Real.volume_Icc, add_sub_cancel_left, Real.volume_Icc,
           ENNReal.ofReal_sub δ (sub_nonneg.mpr ha_le_b)]
     _ ≤ ENNReal.ofReal (q * δ) := hδ_sub_L ▸ ENNReal.ofReal_le_ofReal (by linarith)
+
 /-- In a finite-dimensional real normed Borel space, the limit set $K_T$ of every annular-separated
 tree $T$ is purely $1$-unrectifiable. -/
 theorem purelyUnrectifiable_one_limitSet
@@ -775,41 +839,53 @@ noncomputable def planarThreeDiskDisp : Fin 3 → ℂ
   | 0 => 3 / 5
   | 1 => -2 / 5 + (2 / 5) * Complex.I
   | 2 => -2 / 5 - (2 / 5) * Complex.I
+
 lemma planarThreeDiskDisp_def : planarThreeDiskDisp = fun i : Fin 3 ↦
     match i with
     | 0 => 3 / 5
     | 1 => -2 / 5 + (2 / 5) * Complex.I
     | 2 => -2 / 5 - (2 / 5) * Complex.I := rfl
+
 @[simp, grind =] theorem planarThreeDiskDisp_zero : planarThreeDiskDisp 0 = 3 / 5 := rfl
+
 @[simp, grind =]
 theorem planarThreeDiskDisp_one : planarThreeDiskDisp 1 = -2 / 5 + (2 / 5) * Complex.I := rfl
+
 @[simp, grind =]
 theorem planarThreeDiskDisp_two : planarThreeDiskDisp 2 = -2 / 5 - (2 / 5) * Complex.I := rfl
 
 private lemma norm_planarThreeDiskDisp_le (i : Fin 3) : ‖planarThreeDiskDisp i‖ ≤ 3 / 5 := by
   rw [← sq_le_sq₀ (norm_nonneg _) (by positivity), ← Complex.normSq_eq_norm_sq]
   fin_cases i <;> simp [planarThreeDiskDisp, Complex.normSq_apply] <;> norm_num
+
 private lemma le_norm_sub_planarThreeDiskDisp {i j : Fin 3} (hij : i ≠ j) :
     4 / 5 ≤ ‖planarThreeDiskDisp i - planarThreeDiskDisp j‖ := by
   rw [← sq_le_sq₀ (by positivity) (norm_nonneg _), ← Complex.normSq_eq_norm_sq]
   fin_cases i <;> fin_cases j <;> simp_all [planarThreeDiskDisp, Complex.normSq_apply] <;> norm_num
+
 /-- The planar $3$-ary similarity closed-disk tree $T_3$ in $\mathbb{C}$ with $r_0 = 1$,
 $\gamma = \frac{1}{5}$, and displacements `planarThreeDiskDisp`. -/
 noncomputable def planarThreeDiskTree : MultiscaleBallTree 3 ℂ where
   r0 := 1
   gap := 1 / 5
   center k w := ∑ j : Fin k, planarThreeDiskDisp (w j) / (3 : ℂ) ^ (j : ℕ)
+
 lemma planarThreeDiskTree_def : planarThreeDiskTree =
     { r0 := 1, gap := 1 / 5,
       center := fun k w ↦ ∑ j : Fin k, planarThreeDiskDisp (w j) / (3 : ℂ) ^ (j : ℕ) } := rfl
+
 @[simp, grind =] theorem planarThreeDiskTree_r0 : planarThreeDiskTree.r0 = 1 := rfl
+
 @[simp, grind =] theorem planarThreeDiskTree_gap : planarThreeDiskTree.gap = 1 / 5 := rfl
+
 @[simp, grind =] theorem planarThreeDiskTree_center_zero (w : Fin 0 → Fin 3) :
     planarThreeDiskTree.center 0 w = 0 := by simp [planarThreeDiskTree]
+
 @[simp, grind =] theorem planarThreeDiskTree_center_snoc (k : ℕ) (w : Fin k → Fin 3) (i : Fin 3) :
     planarThreeDiskTree.center (k + 1) (Fin.snoc w i) =
       planarThreeDiskTree.center k w + planarThreeDiskDisp i / (3 : ℂ) ^ k := by
   simp [planarThreeDiskTree, Fin.sum_univ_castSucc, Fin.val_castSucc]
+
 /-- `planarThreeDiskTree` is nested. -/
 theorem isNested_planarThreeDiskTree : planarThreeDiskTree.IsNested := by
   refine ⟨by decide, zero_lt_one, fun k w i z hz ↦ ?_⟩
@@ -851,13 +927,19 @@ theorem isAnnularSeparated_planarThreeDiskTree : planarThreeDiskTree.IsAnnularSe
 with negative gap parameter $\gamma = -1$. -/
 noncomputable def planarNegGapTree : MultiscaleBallTree 3 ℂ :=
   { planarThreeDiskTree with gap := -1 }
+
 lemma planarNegGapTree_def : planarNegGapTree = { planarThreeDiskTree with gap := -1 } := rfl
+
 @[simp, grind =] theorem planarNegGapTree_r0 : planarNegGapTree.r0 = 1 := rfl
+
 @[simp, grind =] theorem planarNegGapTree_gap : planarNegGapTree.gap = -1 := rfl
+
 @[simp, grind =]
 theorem planarNegGapTree_center : planarNegGapTree.center = planarThreeDiskTree.center := rfl
+
 /-- `planarNegGapTree` is nested (nestedness is independent of `gap`). -/
 theorem isNested_planarNegGapTree : planarNegGapTree.IsNested := isNested_planarThreeDiskTree
+
 /-- Negative witness: `planarNegGapTree` ($\gamma = -1$) is not annular-separated. -/
 theorem not_isAnnularSeparated_planarNegGapTree : ¬ planarNegGapTree.IsAnnularSeparated := by
   intro h; have hpos := h.gap_pos; norm_num [planarNegGapTree_gap] at hpos

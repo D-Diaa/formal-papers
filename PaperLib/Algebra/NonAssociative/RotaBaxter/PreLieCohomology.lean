@@ -90,28 +90,46 @@ section RingOps
 variable {R A : Type*} [CommRing R] [LeftPreLieRing A] [LeftPreLieAlgebra R A]
 
 private instance : Zero (SemiDirectPreLie A) := ⟨⟨0, 0⟩⟩
+
 private instance : Add (SemiDirectPreLie A) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 private instance : Neg (SemiDirectPreLie A) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 private instance : Sub (SemiDirectPreLie A) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 private instance : SMul ℕ (SemiDirectPreLie A) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
+
 private instance : SMul ℤ (SemiDirectPreLie A) := ⟨fun z x ↦ ⟨z • x.fst, z • x.snd⟩⟩
+
 private instance : SMul R (SemiDirectPreLie A) := ⟨fun r x ↦ ⟨r • x.fst, r • x.snd⟩⟩
+
 private instance : Bracket (SemiDirectPreLie A) (SemiDirectPreLie A) :=
   ⟨fun x y ↦ ⟨⁅x.fst, y.fst⁆, x.fst * y.snd - y.fst * x.snd⟩⟩
 
 @[simp] private theorem zero_fst : (0 : SemiDirectPreLie A).fst = 0 := rfl
+
 @[simp] private theorem zero_snd : (0 : SemiDirectPreLie A).snd = 0 := rfl
+
 @[simp] private theorem add_fst (x y : SemiDirectPreLie A) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] private theorem add_snd (x y : SemiDirectPreLie A) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp] private theorem neg_fst (x : SemiDirectPreLie A) : (-x).fst = -x.fst := rfl
+
 @[simp] private theorem neg_snd (x : SemiDirectPreLie A) : (-x).snd = -x.snd := rfl
+
 @[simp] private theorem zsmul_fst (z : ℤ) (x : SemiDirectPreLie A) :
     (z • x).fst = z • x.fst := rfl
+
 @[simp] private theorem zsmul_snd (z : ℤ) (x : SemiDirectPreLie A) :
     (z • x).snd = z • x.snd := rfl
+
 @[simp] private theorem smul_fst (r : R) (x : SemiDirectPreLie A) : (r • x).fst = r • x.fst := rfl
+
 @[simp] private theorem smul_snd (r : R) (x : SemiDirectPreLie A) : (r • x).snd = r • x.snd := rfl
+
 @[simp] private theorem lie_fst (x y : SemiDirectPreLie A) : ⁅x, y⁆.fst = ⁅x.fst, y.fst⁆ := rfl
+
 @[simp] private theorem lie_snd (x y : SemiDirectPreLie A) :
     ⁅x, y⁆.snd = x.fst * y.snd - y.fst * x.snd := rfl
 
@@ -166,12 +184,15 @@ private instance : LieAlgebra R (SemiDirectPreLie A) where
 
 private def fstLM : SemiDirectPreLie A →ₗ[R] A :=
   { toFun := fst, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp] private theorem fstLM_apply (x : SemiDirectPreLie A) : fstLM (R := R) x = x.fst := rfl
+
 private def diagLieHom : A →ₗ⁅R⁆ SemiDirectPreLie A where
   toFun x := ⟨x, x⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   map_lie' {x y} := by ext <;> simp [Ring.lie_def]
+
 @[simp] private theorem diagLieHom_apply (x : A) : diagLieHom (R := R) x = ⟨x, x⟩ := rfl
 end RingOps
 
@@ -197,33 +218,51 @@ variable {R A W : Type*} [CommRing R] [LeftPreLieRing A] [LeftPreLieAlgebra R A]
   [AddCommGroup W] [Module R W] {theta vartheta : A →ₗ[R] Module.End R W}
 
 private instance : Zero (SemiDirectMod theta vartheta) := ⟨⟨0, 0⟩⟩
+
 private instance : Add (SemiDirectMod theta vartheta) :=
   ⟨fun m n ↦ ⟨m.fst + n.fst, m.snd + n.snd⟩⟩
+
 private instance : Neg (SemiDirectMod theta vartheta) := ⟨fun m ↦ ⟨-m.fst, -m.snd⟩⟩
+
 private instance : Sub (SemiDirectMod theta vartheta) :=
   ⟨fun m n ↦ ⟨m.fst - n.fst, m.snd - n.snd⟩⟩
+
 private instance : SMul ℕ (SemiDirectMod theta vartheta) := ⟨fun n m ↦ ⟨n • m.fst, n • m.snd⟩⟩
+
 private instance : SMul ℤ (SemiDirectMod theta vartheta) := ⟨fun z m ↦ ⟨z • m.fst, z • m.snd⟩⟩
+
 private instance : SMul R (SemiDirectMod theta vartheta) := ⟨fun r m ↦ ⟨r • m.fst, r • m.snd⟩⟩
+
 private instance : Bracket (SemiDirectPreLie A) (SemiDirectMod theta vartheta) :=
   ⟨fun x m ↦ ⟨theta x.fst m.fst - vartheta x.fst m.fst, theta x.fst m.snd - vartheta x.snd m.fst⟩⟩
+
 @[simp] private theorem zero_snd : (0 : SemiDirectMod theta vartheta).snd = 0 := rfl
+
 @[simp] private theorem add_fst (m n : SemiDirectMod theta vartheta) :
     (m + n).fst = m.fst + n.fst := rfl
+
 @[simp] private theorem add_snd (m n : SemiDirectMod theta vartheta) :
     (m + n).snd = m.snd + n.snd := rfl
+
 @[simp] private theorem neg_fst (m : SemiDirectMod theta vartheta) : (-m).fst = -m.fst := rfl
+
 @[simp] private theorem neg_snd (m : SemiDirectMod theta vartheta) : (-m).snd = -m.snd := rfl
+
 @[simp] private theorem zsmul_fst (z : ℤ) (m : SemiDirectMod theta vartheta) :
     (z • m).fst = z • m.fst := rfl
+
 @[simp] private theorem zsmul_snd (z : ℤ) (m : SemiDirectMod theta vartheta) :
     (z • m).snd = z • m.snd := rfl
+
 @[simp] private theorem smul_fst (r : R) (m : SemiDirectMod theta vartheta) :
     (r • m).fst = r • m.fst := rfl
+
 @[simp] private theorem smul_snd (r : R) (m : SemiDirectMod theta vartheta) :
     (r • m).snd = r • m.snd := rfl
+
 @[simp] private theorem lie_fst (x : SemiDirectPreLie A) (m : SemiDirectMod theta vartheta) :
     ⁅x, m⁆.fst = theta x.fst m.fst - vartheta x.fst m.fst := rfl
+
 @[simp] private theorem lie_snd (x : SemiDirectPreLie A) (m : SemiDirectMod theta vartheta) :
     ⁅x, m⁆.snd = theta x.fst m.snd - vartheta x.snd m.fst := rfl
 
@@ -458,10 +497,13 @@ variable {R A W : Type*} [CommRing R] [LeftPreLieRing A] [LeftPreLieAlgebra R A]
 private def snocZero {A : Type*} [Zero A] {n : ℕ} (x : Fin (n + 1) → A) (y : A) :
     Fin (n + 2) → SemiDirectPreLie A :=
   Fin.snoc (α := fun _ ↦ SemiDirectPreLie A) (fun i ↦ ⟨x i, 0⟩) ⟨0, y⟩
+
 private lemma snocZero_castSucc {A : Type*} [Zero A] {n : ℕ} (x : Fin (n + 1) → A) (y : A)
     (i : Fin (n + 1)) : snocZero x y i.castSucc = ⟨x i, 0⟩ := Fin.snoc_castSucc _ _ i
+
 private lemma snocZero_last {A : Type*} [Zero A] {n : ℕ} (x : Fin (n + 1) → A) (y : A) :
     snocZero x y (Fin.last (n + 1)) = ⟨0, y⟩ := Fin.snoc_last _ _
+
 private lemma snocZero_update {A : Type*} [Zero A] {n : ℕ} (x : Fin (n + 1) → A)
     (i : Fin (n + 1)) (a y : A) :
     snocZero (Function.update x i a) y = Function.update (snocZero x y) i.castSucc ⟨a, 0⟩ := by

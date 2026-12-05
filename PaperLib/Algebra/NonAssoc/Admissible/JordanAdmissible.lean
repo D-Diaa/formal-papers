@@ -78,38 +78,49 @@ variable {R A : Type*}
 
 /-- Canonical bijection from `A` to `AntiCommutator A`. -/
 @[expose] def toAntiComm : A ≃ AntiCommutator A := Equiv.refl A
+
 /-- Canonical bijection from `AntiCommutator A` to `A`. -/
 @[expose] def ofAntiComm : AntiCommutator A ≃ A := Equiv.refl _
 
 /-- Unwrapping after wrapping in `AntiCommutator A` is the identity. -/
 @[simp, grind =] theorem ofAntiComm_toAntiComm (a : A) : ofAntiComm (toAntiComm a) = a := rfl
+
 /-- Wrapping after unwrapping in `AntiCommutator A` is the identity. -/
 @[simp, grind =] theorem toAntiComm_ofAntiComm (a : AntiCommutator A) :
     toAntiComm (ofAntiComm a) = a := rfl
+
 /-- Extensionality for `AntiCommutator A` via `ofAntiComm`. -/
 @[ext] theorem ext {a b : AntiCommutator A} (h : ofAntiComm a = ofAntiComm b) : a = b := h
 
 /-- `Nontrivial` transfers to `AntiCommutator A`. -/
 instance instNontrivial [Nontrivial A] : Nontrivial (AntiCommutator A) := ‹Nontrivial A›
+
 /-- `Subsingleton` transfers to `AntiCommutator A`. -/
 instance instSubsingleton [Subsingleton A] :
     Subsingleton (AntiCommutator A) := ‹Subsingleton A›
+
 /-- Default inhabited witness on `AntiCommutator A`. -/
 instance instInhabited [Inhabited A] : Inhabited (AntiCommutator A) := ‹Inhabited A›
+
 /-- Zero element of `AntiCommutator A` inherited from `A`. -/
 instance instZero [Zero A] : Zero (AntiCommutator A) := ⟨toAntiComm 0⟩
+
 /-- Addition on `AntiCommutator A` inherited from `A`. -/
 instance instAdd [Add A] : Add (AntiCommutator A) :=
   ⟨fun a b ↦ toAntiComm (ofAntiComm a + ofAntiComm b)⟩
+
 /-- Negation on `AntiCommutator A` inherited from `A`. -/
 instance instNeg [Neg A] : Neg (AntiCommutator A) :=
   ⟨fun a ↦ toAntiComm (-ofAntiComm a)⟩
+
 /-- Subtraction on `AntiCommutator A` inherited from `A`. -/
 instance instSub [Sub A] : Sub (AntiCommutator A) :=
   ⟨fun a b ↦ toAntiComm (ofAntiComm a - ofAntiComm b)⟩
+
 /-- Scalar action on `AntiCommutator A` inherited from `A`. -/
 instance instSMul {S : Type*} [SMul S A] : SMul S (AntiCommutator A) :=
   ⟨fun s a ↦ toAntiComm (s • ofAntiComm a)⟩
+
 /-- Additive commutative group structure on `AntiCommutator A` inherited from `A`. -/
 instance instAddCommGroup [AddCommGroup A] : AddCommGroup (AntiCommutator A) where
   zero := 0
@@ -133,6 +144,7 @@ instance instAddCommGroup [AddCommGroup A] : AddCommGroup (AntiCommutator A) whe
     rw [Int.negSucc_eq, neg_smul, Nat.cast_add, Nat.cast_one]
   neg_add_cancel a := ext <| neg_add_cancel (ofAntiComm a)
   add_comm a b := ext <| add_comm (ofAntiComm a) (ofAntiComm b)
+
 /-- `Module` structure on `AntiCommutator A` inherited from `A`. -/
 instance instModule [Semiring R] [AddCommGroup A] [Module R A] :
     Module R (AntiCommutator A) where
@@ -143,36 +155,46 @@ instance instModule [Semiring R] [AddCommGroup A] [Module R A] :
   smul_add r a b := ext <| smul_add r (ofAntiComm a) (ofAntiComm b)
   add_smul r s a := ext <| add_smul r s (ofAntiComm a)
   zero_smul a := ext <| zero_smul R (ofAntiComm a)
+
 /-- Anticommutator multiplication `x • y = x * y + y * x` on `AntiCommutator A`. -/
 instance instMul [Add A] [Mul A] : Mul (AntiCommutator A) :=
   ⟨fun a b ↦ toAntiComm (ofAntiComm a * ofAntiComm b + ofAntiComm b * ofAntiComm a)⟩
 
 /-- Wrapping `0` into `AntiCommutator A`. -/
 @[simp, grind =] theorem toAntiComm_zero [Zero A] : toAntiComm (0 : A) = 0 := rfl
+
 /-- Unwrapping `0` from `AntiCommutator A`. -/
 @[simp, grind =] theorem ofAntiComm_zero [Zero A] :
     ofAntiComm (0 : AntiCommutator A) = 0 := rfl
+
 /-- Wrapping addition into `AntiCommutator A`. -/
 @[simp, grind =] theorem toAntiComm_add [Add A] (a b : A) :
     toAntiComm (a + b) = toAntiComm a + toAntiComm b := rfl
+
 /-- Unwrapping addition from `AntiCommutator A`. -/
 @[simp, grind =] theorem ofAntiComm_add [Add A] (a b : AntiCommutator A) :
     ofAntiComm (a + b) = ofAntiComm a + ofAntiComm b := rfl
+
 /-- Wrapping negation into `AntiCommutator A`. -/
 @[simp, grind =] theorem toAntiComm_neg [Neg A] (a : A) :
     toAntiComm (-a) = -toAntiComm a := rfl
+
 /-- Unwrapping negation from `AntiCommutator A`. -/
 @[simp, grind =] theorem ofAntiComm_neg [Neg A] (a : AntiCommutator A) :
     ofAntiComm (-a) = -ofAntiComm a := rfl
+
 /-- Wrapping subtraction into `AntiCommutator A`. -/
 @[simp, grind =] theorem toAntiComm_sub [Sub A] (a b : A) :
     toAntiComm (a - b) = toAntiComm a - toAntiComm b := rfl
+
 /-- Unwrapping subtraction from `AntiCommutator A`. -/
 @[simp, grind =] theorem ofAntiComm_sub [Sub A] (a b : AntiCommutator A) :
     ofAntiComm (a - b) = ofAntiComm a - ofAntiComm b := rfl
+
 /-- Wrapping scalar multiplication into `AntiCommutator A`. -/
 @[simp, grind =] theorem toAntiComm_smul [SMul R A] (r : R) (a : A) :
     toAntiComm (r • a) = r • toAntiComm a := rfl
+
 /-- Unwrapping scalar multiplication from `AntiCommutator A`. -/
 @[simp, grind =] theorem ofAntiComm_smul [SMul R A] (r : R) (a : AntiCommutator A) :
     ofAntiComm (r • a) = r • ofAntiComm a := rfl
@@ -180,9 +202,11 @@ instance instMul [Add A] [Mul A] : Mul (AntiCommutator A) :=
 /-- Explicit formula for the multiplication on `AntiCommutator A`. -/
 theorem mul_def [Add A] [Mul A] (a b : AntiCommutator A) :
     a * b = toAntiComm (ofAntiComm a * ofAntiComm b + ofAntiComm b * ofAntiComm a) := rfl
+
 /-- Unwrapping a product in `AntiCommutator A` into the anticommutator `a * b + b * a` in `A`. -/
 @[simp, grind =] theorem ofAntiComm_mul [Add A] [Mul A] (a b : AntiCommutator A) :
     ofAntiComm (a * b) = ofAntiComm a * ofAntiComm b + ofAntiComm b * ofAntiComm a := rfl
+
 /-- Multiplying wrapped elements in `AntiCommutator A` yields the wrapped anticommutator. -/
 @[simp, grind =] theorem toAntiComm_mul_toAntiComm [Add A] [Mul A] (a b : A) :
     toAntiComm a * toAntiComm b = toAntiComm (a * b + b * a) := rfl
@@ -213,9 +237,11 @@ instance instSMulCommClass [NonUnitalNonAssocRing A] [DistribSMul R A]
 /-- Additive equivalence `A ≃+ AntiCommutator A`. -/
 @[expose] def addEquiv [AddCommGroup A] : A ≃+ AntiCommutator A :=
   ⟨toAntiComm, fun _ _ ↦ rfl⟩
+
 /-- Evaluation of `AntiCommutator.addEquiv`. -/
 @[simp, grind =] theorem addEquiv_apply [AddCommGroup A] (a : A) :
     addEquiv a = toAntiComm a := rfl
+
 /-- Evaluation of the inverse of `AntiCommutator.addEquiv`. -/
 @[simp, grind =] theorem addEquiv_symm_apply [AddCommGroup A] (a : AntiCommutator A) :
     addEquiv.symm a = ofAntiComm a := rfl
@@ -224,9 +250,11 @@ instance instSMulCommClass [NonUnitalNonAssocRing A] [DistribSMul R A]
 @[expose] def linearEquiv (R : Type*) [Semiring R] [AddCommGroup A] [Module R A] :
     A ≃ₗ[R] AntiCommutator A :=
   { toAntiComm with map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 /-- Evaluation of `AntiCommutator.linearEquiv R`. -/
 @[simp, grind =] theorem linearEquiv_apply [Semiring R] [AddCommGroup A] [Module R A] (a : A) :
     linearEquiv R a = toAntiComm a := rfl
+
 /-- Evaluation of the inverse of `AntiCommutator.linearEquiv R`. -/
 @[simp, grind =] theorem linearEquiv_symm_apply [Semiring R] [AddCommGroup A] [Module R A]
     (a : AntiCommutator A) : (linearEquiv R).symm a = ofAntiComm a := rfl
@@ -244,39 +272,51 @@ variable {R A : Type*}
 
 /-- Canonical bijection from `A` to `NormSymAlg R A`. -/
 @[expose] def toNormSym (R : Type*) {A : Type*} : A ≃ NormSymAlg R A := Equiv.refl A
+
 /-- Canonical bijection from `NormSymAlg R A` to `A`. -/
 @[expose] def ofNormSym {R A : Type*} : NormSymAlg R A ≃ A := Equiv.refl _
 
 /-- Unwrapping after wrapping in `NormSymAlg R A` is the identity. -/
 @[simp, grind =] theorem ofNormSym_toNormSym (a : A) : ofNormSym (toNormSym R a) = a := rfl
+
 /-- Wrapping after unwrapping in `NormSymAlg R A` is the identity. -/
 @[simp, grind =] theorem toNormSym_ofNormSym (a : NormSymAlg R A) :
     toNormSym R (ofNormSym a) = a := rfl
+
 /-- Extensionality for `NormSymAlg R A` via `ofNormSym`. -/
 @[ext] theorem ext {a b : NormSymAlg R A} (h : ofNormSym a = ofNormSym b) : a = b := h
 
 /-- `Nontrivial` transfers to `NormSymAlg R A`. -/
 instance instNontrivial [Nontrivial A] : Nontrivial (NormSymAlg R A) := ‹Nontrivial A›
+
 /-- `Subsingleton` transfers to `NormSymAlg R A`. -/
 instance instSubsingleton [Subsingleton A] :
     Subsingleton (NormSymAlg R A) := ‹Subsingleton A›
+
 /-- Multiplicative unit of `NormSymAlg R A` when `A` has `One`. -/
 instance instOne [One A] : One (NormSymAlg R A) := ‹One A›
+
 /-- Default inhabited witness on `NormSymAlg R A`. -/
 instance instInhabited [Inhabited A] : Inhabited (NormSymAlg R A) := ‹Inhabited A›
+
 /-- Zero element of `NormSymAlg R A` inherited from `A`. -/
 instance instZero [Zero A] : Zero (NormSymAlg R A) := ⟨toNormSym R 0⟩
+
 /-- Addition on `NormSymAlg R A` inherited from `A`. -/
 instance instAdd [Add A] : Add (NormSymAlg R A) :=
   ⟨fun a b ↦ toNormSym R (ofNormSym a + ofNormSym b)⟩
+
 /-- Negation on `NormSymAlg R A` inherited from `A`. -/
 instance instNeg [Neg A] : Neg (NormSymAlg R A) := ⟨fun a ↦ toNormSym R (-ofNormSym a)⟩
+
 /-- Subtraction on `NormSymAlg R A` inherited from `A`. -/
 instance instSub [Sub A] : Sub (NormSymAlg R A) :=
   ⟨fun a b ↦ toNormSym R (ofNormSym a - ofNormSym b)⟩
+
 /-- Scalar action on `NormSymAlg R A` inherited from `A`. -/
 instance instSMul {S : Type*} [SMul S A] : SMul S (NormSymAlg R A) :=
   ⟨fun s a ↦ toNormSym R (s • ofNormSym a)⟩
+
 /-- Additive commutative group structure on `NormSymAlg R A` inherited from `A`. -/
 instance instAddCommGroup [AddCommGroup A] : AddCommGroup (NormSymAlg R A) where
   zero := 0
@@ -300,6 +340,7 @@ instance instAddCommGroup [AddCommGroup A] : AddCommGroup (NormSymAlg R A) where
     rw [Int.negSucc_eq, neg_smul, Nat.cast_add, Nat.cast_one]
   neg_add_cancel a := ext <| neg_add_cancel (ofNormSym a)
   add_comm a b := ext <| add_comm (ofNormSym a) (ofNormSym b)
+
 /-- `Module` structure on `NormSymAlg R A` inherited from `A`. -/
 instance instModule {S : Type*} [Semiring S] [AddCommGroup A] [Module S A] :
     Module S (NormSymAlg R A) where
@@ -310,6 +351,7 @@ instance instModule {S : Type*} [Semiring S] [AddCommGroup A] [Module S A] :
   smul_add s a b := ext <| smul_add s (ofNormSym a) (ofNormSym b)
   add_smul r s a := ext <| add_smul r s (ofNormSym a)
   zero_smul a := ext <| zero_smul S (ofNormSym a)
+
 /-- Normalized symmetrized product `x ∘ y = ⅟(2 : R) • (x * y + y * x)` on `NormSymAlg R A`. -/
 instance instMul [CommRing R] [Invertible (2 : R)] [Add A] [Mul A] [SMul R A] :
     Mul (NormSymAlg R A) :=
@@ -317,34 +359,45 @@ instance instMul [CommRing R] [Invertible (2 : R)] [Add A] [Mul A] [SMul R A] :
 
 /-- Wrapping `0` into `NormSymAlg R A`. -/
 @[simp, grind =] theorem toNormSym_zero [Zero A] : toNormSym R (0 : A) = 0 := rfl
+
 /-- Unwrapping `0` from `NormSymAlg R A`. -/
 @[simp, grind =] theorem ofNormSym_zero [Zero A] : ofNormSym (0 : NormSymAlg R A) = 0 :=
   rfl
+
 /-- Wrapping `1` into `NormSymAlg R A`. -/
 @[simp, grind =] theorem toNormSym_one [One A] : toNormSym R (1 : A) = 1 := rfl
+
 /-- Unwrapping `1` from `NormSymAlg R A`. -/
 @[simp, grind =] theorem ofNormSym_one [One A] : ofNormSym (1 : NormSymAlg R A) = 1 := rfl
+
 /-- Wrapping addition into `NormSymAlg R A`. -/
 @[simp, grind =] theorem toNormSym_add [Add A] (a b : A) :
     toNormSym R (a + b) = toNormSym R a + toNormSym R b := rfl
+
 /-- Unwrapping addition from `NormSymAlg R A`. -/
 @[simp, grind =] theorem ofNormSym_add [Add A] (a b : NormSymAlg R A) :
     ofNormSym (a + b) = ofNormSym a + ofNormSym b := rfl
+
 /-- Wrapping negation into `NormSymAlg R A`. -/
 @[simp, grind =] theorem toNormSym_neg [Neg A] (a : A) :
     toNormSym R (-a) = -toNormSym R a := rfl
+
 /-- Unwrapping negation from `NormSymAlg R A`. -/
 @[simp, grind =] theorem ofNormSym_neg [Neg A] (a : NormSymAlg R A) :
     ofNormSym (-a) = -ofNormSym a := rfl
+
 /-- Wrapping subtraction into `NormSymAlg R A`. -/
 @[simp, grind =] theorem toNormSym_sub [Sub A] (a b : A) :
     toNormSym R (a - b) = toNormSym R a - toNormSym R b := rfl
+
 /-- Unwrapping subtraction from `NormSymAlg R A`. -/
 @[simp, grind =] theorem ofNormSym_sub [Sub A] (a b : NormSymAlg R A) :
     ofNormSym (a - b) = ofNormSym a - ofNormSym b := rfl
+
 /-- Wrapping scalar multiplication into `NormSymAlg R A`. -/
 @[simp, grind =] theorem toNormSym_smul {S : Type*} [SMul S A] (s : S) (a : A) :
     toNormSym R (s • a) = s • toNormSym R a := rfl
+
 /-- Unwrapping scalar multiplication from `NormSymAlg R A`. -/
 @[simp, grind =] theorem ofNormSym_smul {S : Type*} [SMul S A] (s : S) (a : NormSymAlg R A) :
     ofNormSym (s • a) = s • ofNormSym a := rfl
@@ -353,10 +406,12 @@ instance instMul [CommRing R] [Invertible (2 : R)] [Add A] [Mul A] [SMul R A] :
 theorem mul_def [CommRing R] [Invertible (2 : R)] [Add A] [Mul A] [SMul R A]
     (a b : NormSymAlg R A) :
     a * b = toNormSym R (⅟(2 : R) • (ofNormSym a * ofNormSym b + ofNormSym b * ofNormSym a)) := rfl
+
 /-- Unwrapping a product in `NormSymAlg R A` into the normalized symmetrized product in `A`. -/
 @[simp, grind =] theorem ofNormSym_mul [CommRing R] [Invertible (2 : R)] [Add A] [Mul A] [SMul R A]
     (a b : NormSymAlg R A) :
     ofNormSym (a * b) = ⅟(2 : R) • (ofNormSym a * ofNormSym b + ofNormSym b * ofNormSym a) := rfl
+
 /-- Multiplying wrapped elements in `NormSymAlg R A` yields the wrapped normalized symmetrized
 product. -/
 @[simp, grind =] theorem toNormSym_mul_toNormSym [CommRing R] [Invertible (2 : R)] [Add A] [Mul A]
@@ -402,9 +457,11 @@ theorem ofNormSym_mul_self [CommRing R] [Invertible (2 : R)]
 @[expose] def linearEquiv (R : Type*) [Semiring R] [AddCommGroup A] [Module R A] :
     A ≃ₗ[R] NormSymAlg R A :=
   { toNormSym R with map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 /-- Evaluation of `NormSymAlg.linearEquiv R`. -/
 @[simp, grind =] theorem linearEquiv_apply [Semiring R] [AddCommGroup A] [Module R A] (a : A) :
     linearEquiv R a = toNormSym R a := rfl
+
 /-- Evaluation of the inverse of `NormSymAlg.linearEquiv R`. -/
 @[simp, grind =] theorem linearEquiv_symm_apply [Semiring R] [AddCommGroup A] [Module R A]
     (a : NormSymAlg R A) : (linearEquiv R).symm a = ofNormSym a := rfl
@@ -434,6 +491,7 @@ equivalence `NormSymAlg R A ≃* Aˢʸᵐ` (upgraded to `RingEquiv` by `ringEqui
 @[simp, grind =] theorem mulEquivSymAlg_apply [CommRing R] [Invertible (2 : R)] [NonAssocRing A]
     [Invertible (2 : A)] [Module R A] (x : NormSymAlg R A) :
     mulEquivSymAlg R x = SymAlg.sym (ofNormSym x) := rfl
+
 /-- Evaluation of the inverse of `NormSymAlg.mulEquivSymAlg R`. -/
 @[simp, grind =] theorem mulEquivSymAlg_symm_apply [CommRing R] [Invertible (2 : R)]
     [NonAssocRing A] [Invertible (2 : A)] [Module R A] (x : Aˢʸᵐ) :
@@ -443,10 +501,12 @@ equivalence `NormSymAlg R A ≃* Aˢʸᵐ` (upgraded to `RingEquiv` by `ringEqui
 @[expose] def ringEquivSymAlg (R : Type*) [CommRing R] [Invertible (2 : R)] [NonAssocRing A]
     [Invertible (2 : A)] [Module R A] : NormSymAlg R A ≃+* Aˢʸᵐ :=
   { mulEquivSymAlg R with map_add' := fun _ _ ↦ rfl }
+
 /-- Evaluation of `NormSymAlg.ringEquivSymAlg R`. -/
 @[simp, grind =] theorem ringEquivSymAlg_apply [CommRing R] [Invertible (2 : R)] [NonAssocRing A]
     [Invertible (2 : A)] [Module R A] (x : NormSymAlg R A) :
     ringEquivSymAlg R x = SymAlg.sym (ofNormSym x) := rfl
+
 /-- Evaluation of the inverse of `NormSymAlg.ringEquivSymAlg R`. -/
 @[simp, grind =] theorem ringEquivSymAlg_symm_apply [CommRing R] [Invertible (2 : R)]
     [NonAssocRing A] [Invertible (2 : A)] [Module R A] (x : Aˢʸᵐ) :
@@ -807,6 +867,7 @@ def adAntiCommLieHom : A →ₗ⁅R⁆ NonAssocAlg.derivationLieAlgebra R (AntiC
       (y * (x * AntiCommutator.ofAntiComm w - AntiCommutator.ofAntiComm w * x) -
         (x * AntiCommutator.ofAntiComm w - AntiCommutator.ofAntiComm w * x) * y)
     rw [hlei]; abel
+
 /-- Evaluation of `PaperLib.IsFlexible.adAntiCommLieHom R x` after unwrapping via
 `ofAntiComm`. -/
 @[simp, grind =] theorem ofAntiComm_adAntiCommLieHom_apply (x : A) (w : AntiCommutator A) :
@@ -837,6 +898,7 @@ def adNormSymLieHom [Invertible (2 : R)] :
       (y * (x * NormSymAlg.ofNormSym w - NormSymAlg.ofNormSym w * x) -
         (x * NormSymAlg.ofNormSym w - NormSymAlg.ofNormSym w * x) * y)
     rw [hlei]; abel
+
 /-- Evaluation of `PaperLib.IsFlexible.adNormSymLieHom R x` after unwrapping via
 `ofNormSym`. -/
 @[simp, grind =] theorem ofNormSym_adNormSymLieHom_apply [Invertible (2 : R)] (x : A)

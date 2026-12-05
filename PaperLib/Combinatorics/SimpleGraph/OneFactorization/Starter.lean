@@ -54,24 +54,30 @@ open _root_.ZMod
 private lemma mul_left_inv_cancel_units {n : ℕ} (u : (ZMod n)ˣ) (x : ZMod n) :
     ((u⁻¹ : (ZMod n)ˣ) : ZMod n) * ((u : ZMod n) * x) = x := by
   rw [← mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mul]
+
 private lemma mul_right_inv_cancel_units {n : ℕ} (u : (ZMod n)ˣ) (x : ZMod n) :
     (u : ZMod n) * (((u⁻¹ : (ZMod n)ˣ) : ZMod n) * x) = x := by
   rw [← mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mul]
+
 private lemma isUnit_two_of_odd' {n : ℕ} (hodd : Odd n) : IsUnit (2 : ZMod n) := by
   simpa using (ZMod.isUnit_iff_coprime 2 n).mpr <| (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
     fun h ↦ (Nat.not_odd_iff_even.mpr (even_iff_two_dvd.mpr h)) hodd
+
 private lemma isHamiltonian_congr' {V W : Type*} [Fintype V] [DecidableEq V]
     [Fintype W] [DecidableEq W] {G : SimpleGraph V} {G' : SimpleGraph W}
     (hG : G.IsHamiltonian) (e : G ≃g G') : G'.IsHamiltonian := fun hW ↦ by
   obtain ⟨a, p, hp⟩ := hG (by rwa [Fintype.card_congr e.toEquiv])
   exact ⟨e a, p.map e.toHom, hp.map e.bijective⟩
+
 private lemma map_adj_equiv' {V W : Type*} (G : SimpleGraph V) (e : V ≃ W) (u v : V) :
     (G.map e.toEmbedding).Adj (e u) (e v) ↔ G.Adj u v :=
   _root_.SimpleGraph.map_adj_apply (f := e.toEmbedding) (G := G) (a := u) (b := v)
+
 private lemma card_toFinset_of_not_isDiag {α : Type*} [DecidableEq α] {e : Sym2 α}
     (he : ¬ e.IsDiag) : e.toFinset.card = 2 := by
   induction e using Sym2.ind with
   | _ a b => rw [Sym2.mk_isDiag_iff] at he; rw [Sym2.toFinset_mk_eq, Finset.card_pair he]
+
 private lemma biUnion_pairDiffs_pairOrbit_eq_of_mem {n : ℕ} [NeZero n] {U : Subgroup (ZMod n)ˣ}
     {e p : Sym2 (ZMod n)} {d : ZMod n} (hp : p ∈ pairOrbit U e) (hd : d ∈ pairDiffs p) :
     (pairOrbit U e).biUnion pairDiffs = elemOrbit (negOneSubgroup U) d := by
@@ -100,6 +106,7 @@ theorem isStarter_def {n : ℕ} (S : Finset (Sym2 (ZMod n))) :
       (∀ e₁ ∈ S, ∀ e₂ ∈ S, e₁ ≠ e₂ → ∀ x : ZMod n, x ∈ e₁ → x ∉ e₂) ∧
       (∀ x : ZMod n, x ≠ 0 → ∃ e ∈ S, x ∈ e) ∧
       (∀ d : ZMod n, d ≠ 0 → ∃! e : Sym2 (ZMod n), e ∈ S ∧ d ∈ pairDiffs e)) := by rfl
+
 /-- Logical characterization of `PaperLib.ZMod.IsStarter`. -/
 @[grind =] theorem isStarter_iff {n : ℕ} {S : Finset (Sym2 (ZMod n))} :
     IsStarter S ↔ (∀ e ∈ S, ¬ e.IsDiag ∧ (0 : ZMod n) ∉ e) ∧
@@ -112,19 +119,23 @@ variable {n : ℕ} {S : Finset (Sym2 (ZMod n))}
 /-- Every pair in a starter is non-diagonal. -/
 theorem IsStarter.not_isDiag (hS : IsStarter S) {e : Sym2 (ZMod n)} (he : e ∈ S) :
     ¬ e.IsDiag := by exact (hS.1 e he).1
+
 /-- No pair in a starter contains `0`. -/
 theorem IsStarter.zero_notMem (hS : IsStarter S) {e : Sym2 (ZMod n)} (he : e ∈ S) :
     (0 : ZMod n) ∉ e := by exact (hS.1 e he).2
+
 /-- Distinct pairs in a starter are vertex-disjoint. -/
 theorem IsStarter.disjoint_of_ne (hS : IsStarter S) {e₁ e₂ : Sym2 (ZMod n)}
     (he₁ : e₁ ∈ S) (he₂ : e₂ ∈ S) (hne : e₁ ≠ e₂) {x : ZMod n} (hx : x ∈ e₁) : x ∉ e₂ := by
   exact hS.2.1 e₁ he₁ e₂ he₂ hne x hx
+
 /-- Every nonzero element of `ZMod n` lies in a unique pair of a starter `S`. -/
 theorem IsStarter.existsUnique_mem (hS : IsStarter S) {x : ZMod n} (hx : x ≠ 0) :
     ∃! e : Sym2 (ZMod n), e ∈ S ∧ x ∈ e := by
   obtain ⟨e, he, hxe⟩ := hS.2.2.1 x hx
   exact ⟨e, ⟨he, hxe⟩, fun e' ⟨he', hxe'⟩ ↦ by
     by_contra hne; exact hS.disjoint_of_ne he' he hne hxe' hxe⟩
+
 /-- Every nonzero difference in `ZMod n` arises from a unique pair in a starter `S`. -/
 theorem IsStarter.existsUnique_diff (hS : IsStarter S) {d : ZMod n} (hd : d ≠ 0) :
     ∃! e : Sym2 (ZMod n), e ∈ S ∧ d ∈ pairDiffs e := by exact hS.2.2.2 d hd
@@ -172,9 +183,11 @@ theorem IsStarter.card_eq (hS : IsStarter S) : 2 * S.card = n - 1 := by
   have herase : (Finset.univ.erase (0 : ZMod n)).card = n - 1 := by
     rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ZMod.card]
   omega
+
 /-- The cardinality of a starter in `ZMod n` is `(n - 1) / 2`. -/
 theorem IsStarter.card_eq_div_two (hS : IsStarter S) : S.card = (n - 1) / 2 := by
   have := hS.card_eq; omega
+
 /-- If `ZMod n` admits a starter (with `n ≠ 0`), then `n` is odd. -/
 theorem IsStarter.odd (hS : IsStarter S) : Odd n := by
   have hpos : 1 ≤ n := Nat.pos_of_ne_zero (NeZero.ne n)
@@ -190,14 +203,17 @@ variable {n : ℕ} {S : Finset (Sym2 (ZMod n))}
 the unique `y` with `s(x, y) ∈ S`. -/
 noncomputable def IsStarter.partner (hS : IsStarter S) (x : ZMod n) : ZMod n :=
   if hx : x = 0 then 0 else Sym2.Mem.other (hS.2.2.1 x hx).choose_spec.2
+
 /-- The starter partner of `0` is `0`. -/
 @[simp] theorem IsStarter.partner_zero (hS : IsStarter S) : hS.partner 0 = 0 := by
   simp [IsStarter.partner]
+
 /-- For nonzero `x`, the unordered pair `s(x, hS.partner x)` belongs to `S`. -/
 theorem IsStarter.mk_partner_mem (hS : IsStarter S) {x : ZMod n} (hx : x ≠ 0) :
     s(x, hS.partner x) ∈ S := by
   simp only [IsStarter.partner, hx, ↓reduceDIte]
   rw [Sym2.other_spec]; exact (hS.2.2.1 x hx).choose_spec.1
+
 /-- For nonzero `x`, `hS.partner x = y` if and only if `s(x, y) ∈ S`. -/
 theorem IsStarter.partner_eq_iff (hS : IsStarter S) {x y : ZMod n} (hx : x ≠ 0) :
     hS.partner x = y ↔ s(x, y) ∈ S := by
@@ -205,14 +221,17 @@ theorem IsStarter.partner_eq_iff (hS : IsStarter S) {x y : ZMod n} (hx : x ≠ 0
   have huniq := (hS.existsUnique_mem hx).unique
     ⟨hS.mk_partner_mem hx, Sym2.mem_mk_left _ _⟩ ⟨hxy, Sym2.mem_mk_left _ _⟩
   rw [Sym2.eq_iff] at huniq; exact huniq.elim And.right fun ⟨h1, h2⟩ ↦ h2.trans h1
+
 /-- For nonzero `x`, `hS.partner x` is nonzero. -/
 theorem IsStarter.partner_ne_zero (hS : IsStarter S) {x : ZMod n} (hx : x ≠ 0) :
     hS.partner x ≠ 0 := fun h0 ↦
   hS.zero_notMem (hS.mk_partner_mem hx) (h0 ▸ Sym2.mem_mk_right x (hS.partner x))
+
 /-- For nonzero `x`, `hS.partner x ≠ x`. -/
 theorem IsStarter.partner_ne_self (hS : IsStarter S) {x : ZMod n} (hx : x ≠ 0) :
     hS.partner x ≠ x := fun hEq ↦
   hS.not_isDiag (hS.mk_partner_mem hx) (Sym2.mk_isDiag_iff.mpr hEq.symm)
+
 /-- The starter partner map is an involution on `ZMod n`. -/
 @[simp] theorem IsStarter.partner_partner (hS : IsStarter S) (x : ZMod n) :
     hS.partner (hS.partner x) = x := by
@@ -243,12 +262,15 @@ noncomputable def IsStarter.factorPartner (hS : IsStarter S) (i : ZMod n) :
     Option (ZMod n) → Option (ZMod n)
   | none => some i
   | some x => if x = i then none else some (hS.partner (x - i) + i)
+
 /-- `factorPartner i` maps `none` to `some i`. -/
 @[simp] theorem IsStarter.factorPartner_none (hS : IsStarter S) (i : ZMod n) :
     hS.factorPartner i none = some i := by rfl
+
 /-- `factorPartner i` maps `some i` to `none`. -/
 @[simp] theorem IsStarter.factorPartner_some_self (hS : IsStarter S) (i : ZMod n) :
     hS.factorPartner i (some i) = none := by simp [IsStarter.factorPartner]
+
 /-- For `x ≠ i`, `factorPartner i (some x) = some (hS.partner (x - i) + i)`. -/
 theorem IsStarter.factorPartner_some_of_ne (hS : IsStarter S) {i x : ZMod n} (hxi : x ≠ i) :
     hS.factorPartner i (some x) = some (hS.partner (x - i) + i) := by
@@ -278,6 +300,7 @@ theorem IsStarter.isOneFactor_factorPartner (hS : IsStarter S) (i : ZMod n) :
 /-- The `i`-th `1`-factor `F_i` of `⊤ : SimpleGraph (Option (ZMod n))` induced by a starter `S`. -/
 noncomputable def IsStarter.factor (hS : IsStarter S) (i : ZMod n) :
     SimpleGraph (Option (ZMod n)) := (hS.isOneFactor_factorPartner i).toSimpleGraph
+
 /-- Adjacency in `hS.factor i` between `some x` and `some y` holds iff `s(x - i, y - i) ∈ S`. -/
 @[simp] theorem IsStarter.factor_adj_some_some (hS : IsStarter S) (i x y : ZMod n) :
     (hS.factor i).Adj (some x) (some y) ↔ s(x - i, y - i) ∈ S := by
@@ -287,17 +310,21 @@ noncomputable def IsStarter.factor (hS : IsStarter S) (i : ZMod n) :
     exact fun h ↦ hS.zero_notMem h (Sym2.mem_mk_left _ _)
   · rw [hS.factorPartner_some_of_ne hxi, Option.some.injEq, ← eq_sub_iff_add_eq,
       hS.partner_eq_iff (sub_ne_zero.mpr hxi)]
+
 /-- Adjacency in `hS.factor i` between `none` and `some x` holds iff `x = i`. -/
 @[simp] theorem IsStarter.factor_adj_none_some (hS : IsStarter S) (i x : ZMod n) :
     (hS.factor i).Adj none (some x) ↔ x = i := by
   change hS.factorPartner i none = some x ↔ x = i; simp [eq_comm]
+
 /-- Adjacency in `hS.factor i` between `some x` and `none` holds iff `x = i`. -/
 @[simp] theorem IsStarter.factor_adj_some_none (hS : IsStarter S) (i x : ZMod n) :
     (hS.factor i).Adj (some x) none ↔ x = i := by
   rw [SimpleGraph.adj_comm, hS.factor_adj_none_some]
+
 /-- `none` is never adjacent to `none` in `hS.factor i`. -/
 theorem IsStarter.not_factor_adj_none_none (hS : IsStarter S) (i : ZMod n) :
     ¬ (hS.factor i).Adj none none := (hS.factor i).loopless.irrefl none
+
 /-- Complete case-split characterization of adjacency in `hS.factor i`. -/
 theorem IsStarter.factor_adj (hS : IsStarter S) (i : ZMod n) (u v : Option (ZMod n)) :
     (hS.factor i).Adj u v ↔
@@ -346,18 +373,23 @@ variable {n : ℕ}
 `some x ↦ some (x + a)`. -/
 def optionAddEquiv (a : ZMod n) : Option (ZMod n) ≃ Option (ZMod n) :=
   Equiv.optionCongr (Equiv.addRight a)
+
 /-- `optionAddEquiv a` fixes `none`. -/
 @[simp, grind =] theorem optionAddEquiv_none (a : ZMod n) : optionAddEquiv a none = none := by rfl
+
 /-- `optionAddEquiv a` maps `some x` to `some (x + a)`. -/
 @[simp, grind =] theorem optionAddEquiv_some (a x : ZMod n) :
     optionAddEquiv a (some x) = some (x + a) := by rfl
+
 /-- `optionAddEquiv 0` is the identity equivalence. -/
 @[simp] theorem optionAddEquiv_zero : optionAddEquiv (0 : ZMod n) = Equiv.refl _ := by
   ext v; rcases v with _ | x <;> simp
+
 /-- Composition of `optionAddEquiv` adds translation offsets. -/
 @[simp] theorem optionAddEquiv_trans (a b : ZMod n) :
     (optionAddEquiv a).trans (optionAddEquiv b) = optionAddEquiv (a + b) := by
   ext v; rcases v with _ | x <;> simp [add_assoc]
+
 /-- The inverse of `optionAddEquiv a` is `optionAddEquiv (-a)`. -/
 @[simp] theorem optionAddEquiv_symm (a : ZMod n) :
     (optionAddEquiv a).symm = optionAddEquiv (-a) := by
@@ -430,23 +462,29 @@ variable {n : ℕ}
 `some x ↦ some ((u : ZMod n) * x)`. -/
 def optionMulEquiv (u : (ZMod n)ˣ) : Option (ZMod n) ≃ Option (ZMod n) :=
   Equiv.optionCongr (Units.mulLeft u)
+
 /-- `optionMulEquiv u` fixes `none`. -/
 @[simp, grind =] theorem optionMulEquiv_none (u : (ZMod n)ˣ) :
     optionMulEquiv u none = none := by rfl
+
 /-- `optionMulEquiv u` maps `some x` to `some ((u : ZMod n) * x)`. -/
 @[simp, grind =] theorem optionMulEquiv_some (u : (ZMod n)ˣ) (x : ZMod n) :
     optionMulEquiv u (some x) = some ((u : ZMod n) * x) := by rfl
+
 /-- `optionMulEquiv 1` is the identity equivalence. -/
 @[simp] theorem optionMulEquiv_one : optionMulEquiv (1 : (ZMod n)ˣ) = Equiv.refl _ := by
   ext v; rcases v with _ | x <;> simp
+
 /-- Composition of `optionMulEquiv` multiplies the units. -/
 @[simp] theorem optionMulEquiv_trans (u v : (ZMod n)ˣ) :
     (optionMulEquiv u).trans (optionMulEquiv v) = optionMulEquiv (v * u) := by
   ext w; rcases w with _ | x <;> simp [mul_assoc]
+
 /-- Product of `optionMulEquiv` in `Equiv.Perm` multiplies the units. -/
 @[simp] theorem optionMulEquiv_mul (u v : (ZMod n)ˣ) :
     optionMulEquiv (u * v) = optionMulEquiv u * optionMulEquiv v := by
   ext w; rcases w with _ | x <;> simp [Equiv.Perm.mul_apply, mul_assoc]
+
 /-- The inverse of `optionMulEquiv u` is `optionMulEquiv u⁻¹`. -/
 @[simp] theorem optionMulEquiv_symm (u : (ZMod n)ˣ) :
     (optionMulEquiv u).symm = optionMulEquiv u⁻¹ := by
@@ -456,9 +494,11 @@ def optionMulEquiv (u : (ZMod n)ˣ) : Option (ZMod n) ≃ Option (ZMod n) :=
 `U ≤ (ZMod n)ˣ`) if `PaperLib.ZMod.scalePairFinset u S = S` for all `u ∈ U`. -/
 def IsMultiplierInvariant (U : Subgroup (ZMod n)ˣ) (S : Finset (Sym2 (ZMod n))) : Prop :=
   ∀ u ∈ U, PaperLib.ZMod.scalePairFinset u S = S
+
 /-- Definitional expansion of `PaperLib.ZMod.IsMultiplierInvariant`. -/
 theorem isMultiplierInvariant_def (U : Subgroup (ZMod n)ˣ) (S : Finset (Sym2 (ZMod n))) :
     IsMultiplierInvariant U S = (∀ u ∈ U, PaperLib.ZMod.scalePairFinset u S = S) := by rfl
+
 /-- Logical characterization of `PaperLib.ZMod.IsMultiplierInvariant`. -/
 @[grind =] theorem isMultiplierInvariant_iff {U : Subgroup (ZMod n)ˣ}
     {S : Finset (Sym2 (ZMod n))} :
@@ -559,10 +599,12 @@ section PatternedAndNecessity
 /-- The **patterned starter** in `ZMod n`: `{{x, -x} | x ∈ ZMod n \ {0}}`. -/
 def patternedStarter (n : ℕ) [NeZero n] : Finset (Sym2 (ZMod n)) :=
   (Finset.univ.erase (0 : ZMod n)).image (fun x : ZMod n ↦ s(x, -x))
+
 /-- Unfolding identity for `PaperLib.ZMod.patternedStarter`. -/
 theorem patternedStarter_def (n : ℕ) [NeZero n] :
     patternedStarter n =
       (Finset.univ.erase (0 : ZMod n)).image (fun x : ZMod n ↦ s(x, -x)) := by rfl
+
 /-- Membership characterization for `PaperLib.ZMod.patternedStarter`. -/
 @[grind =] theorem mem_patternedStarter_iff {n : ℕ} [NeZero n] {e : Sym2 (ZMod n)} :
     e ∈ patternedStarter n ↔ ∃ x : ZMod n, x ≠ 0 ∧ s(x, -x) = e := by simp [patternedStarter]

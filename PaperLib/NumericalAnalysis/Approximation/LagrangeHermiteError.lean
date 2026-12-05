@@ -46,27 +46,34 @@ noncomputable section
 
 private def centeredCubic (c₀ c₁ c₂ c₃ m x : ℝ) : ℝ :=
   c₀ + c₁ * (x - m) + c₂ * (x - m) ^ 2 + c₃ * (x - m) ^ 3
+
 private lemma contDiff_centeredCubic (c₀ c₁ c₂ c₃ m : ℝ) {n : WithTop ℕ∞} :
     ContDiff ℝ n (centeredCubic c₀ c₁ c₂ c₃ m) := by unfold centeredCubic; fun_prop
+
 private lemma contDiff_ite_rad {I : RealInterval} {c : ℝ} {f : ℝ → ℝ} {n : WithTop ℕ∞}
     (hf : ContDiff ℝ n f) : ContDiff ℝ n (fun x ↦ if I.rad = 0 then c else f x) := by
   by_cases hr : I.rad = 0 <;> simp only [hr, ↓reduceIte]; exacts [contDiff_const, hf]
+
 private lemma hasDerivAt_centeredCubic (c₀ c₁ c₂ c₃ m x : ℝ) :
     HasDerivAt (centeredCubic c₀ c₁ c₂ c₃ m) (centeredCubic c₁ (2 * c₂) (3 * c₃) 0 m x) x := by
   unfold centeredCubic; have hs : HasDerivAt (fun t ↦ t - m) 1 x := (hasDerivAt_id x).sub_const m
   convert ((hasDerivAt_const x c₀).add (hs.const_mul c₁) |>.add
     ((hs.pow 2).const_mul c₂) |>.add ((hs.pow 3).const_mul c₃)) using 1; ring
+
 private lemma deriv_centeredCubic (c₀ c₁ c₂ c₃ m : ℝ) :
     deriv (centeredCubic c₀ c₁ c₂ c₃ m) = centeredCubic c₁ (2 * c₂) (3 * c₃) 0 m :=
   funext fun x ↦ (hasDerivAt_centeredCubic c₀ c₁ c₂ c₃ m x).deriv
+
 private lemma iteratedDeriv_two_centeredCubic (c₀ c₁ c₂ c₃ m : ℝ) :
     iteratedDeriv 2 (centeredCubic c₀ c₁ c₂ c₃ m) = centeredCubic (2 * c₂) (6 * c₃) 0 0 m := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one,
     deriv_centeredCubic, deriv_centeredCubic]; ext x; unfold centeredCubic; ring
+
 private lemma iteratedDeriv_three_centeredCubic (c₀ c₁ c₂ c₃ m : ℝ) :
     iteratedDeriv 3 (centeredCubic c₀ c₁ c₂ c₃ m) = fun _ ↦ 6 * c₃ := by
   rw [show (3 : ℕ) = 2 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_two_centeredCubic,
     deriv_centeredCubic]; ext x; unfold centeredCubic; ring
+
 private lemma iteratedDeriv_eq_zero_centeredCubic {k : ℕ} (hk : 4 ≤ k) (c₀ c₁ c₂ c₃ m x : ℝ) :
     iteratedDeriv k (centeredCubic c₀ c₁ c₂ c₃ m) x = 0 := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 4 := ⟨k - 4, by omega⟩; clear hk
@@ -76,6 +83,7 @@ private lemma iteratedDeriv_eq_zero_centeredCubic {k : ℕ} (hk : 4 ≤ k) (c₀
         iteratedDeriv_three_centeredCubic]; ext y; exact deriv_const y _
     | succ j ih => rw [Nat.succ_add, iteratedDeriv_succ, ih]; ext y; exact deriv_const y 0
   exact congrFun hfn x
+
 private lemma iteratedDeriv_eq_zero_centeredQuad {k : ℕ} (hk : 3 ≤ k) (c₀ c₁ c₂ m x : ℝ) :
     iteratedDeriv k (centeredCubic c₀ c₁ c₂ 0 m) x = 0 := by
   rcases eq_or_lt_of_le hk with rfl | hgt
@@ -96,23 +104,29 @@ private lemma abs_iteratedDeriv_err_eq {k : ℕ} {g P Q : ℝ → ℝ} {c₃ x :
 private lemma rad_eq_zero_imp_lo_hi {I : RealInterval} (h : I.rad = 0) :
     I.lo = I.mid ∧ I.hi = I.mid := by
   rw [I.lo_eq_mid_sub_rad, I.hi_eq_mid_add_rad, h]; exact ⟨by ring, by ring⟩
+
 private lemma sq_sub_mid_le_sq_rad {I : RealInterval} {x : ℝ} (hx : x ∈ I.toSet) :
     (x - I.mid) ^ 2 ≤ I.rad ^ 2 := sq_le_sq.mpr (by
   rw [abs_of_nonneg I.rad_nonneg]; exact I.abs_sub_mid_le_rad ((I.mem_toSet_iff x).mp hx))
+
 private lemma abs_sub_le_wid {I : RealInterval} {x t : ℝ} (hx : x ∈ I.toSet) (ht : t ∈ I.toSet) :
     |t - x| ≤ I.wid := by
   rw [RealInterval.mem_toSet_iff, RealInterval.mem_def] at hx ht
   rw [RealInterval.wid_def, abs_sub_le_iff]; exact ⟨by linarith, by linarith⟩
+
 private lemma abs_div_le_of_pos {a b c : ℝ} (hb : 0 < b) (h : |a| ≤ c * b) : |a / b| ≤ c := by
   rw [abs_div, abs_of_pos hb, div_le_iff₀ hb]; exact h
+
 private lemma abs_div_mul_le {a b d A B : ℝ} (ha : |a| ≤ A) (hb : |b| ≤ B) (hd : 0 < d)
     (hA : 0 ≤ A) : |(a / d) * b| ≤ A * B / d := by
   rw [abs_mul, abs_div, abs_of_pos hd, div_mul_eq_mul_div]
   exact div_le_div_of_nonneg_right (mul_le_mul ha hb (abs_nonneg _) hA) hd.le
+
 private lemma uIcc_subset_toSet {I : RealInterval} {x t : ℝ} (hx : x ∈ I.toSet)
     (ht : t ∈ I.toSet) : Set.uIcc x t ⊆ I.toSet := fun y hy ↦ by
   rw [RealInterval.toSet_def, Set.mem_Icc] at hx ht ⊢; rw [Set.uIcc, Set.mem_Icc] at hy
   exact ⟨le_trans (le_min hx.1 ht.1) hy.1, le_trans hy.2 (max_le hx.2 ht.2)⟩
+
 private lemma rolle_on_open {f : ℝ → ℝ} {Ω : Set ℝ} {a b : ℝ} (hsub : Set.Icc a b ⊆ Ω)
     (hf : ContDiffOn ℝ 1 f Ω) (hab : a < b) (ha : f a = 0) (hb : f b = 0) :
     ∃ ξ ∈ Set.Ioo a b, deriv f ξ = 0 :=
@@ -185,6 +199,7 @@ private lemma abs_taylor_two_wid_le {g : ℝ → ℝ} {I : RealInterval} {Ω : S
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
     Nat.factorial, Nat.cast_one, Nat.cast_mul, iteratedDeriv_zero, iteratedDeriv_one] at h
   exact (by unfold centeredCubic; ring_nf : |g t - _| = _).trans_le (h.trans_eq (by norm_num))
+
 private lemma abs_taylor_three_wid_le {g : ℝ → ℝ} {I : RealInterval} {Ω : Set ℝ} {M₄ : ℝ}
     (hΩ : IsOpen Ω) (hsub : I.toSet ⊆ Ω) (hg : ContDiffOn ℝ 4 g Ω) (hM₄_0 : 0 ≤ M₄)
     (hM₄ : ∀ ξ ∈ I.toSet, |iteratedDeriv 4 g ξ| ≤ M₄) {x t : ℝ}
@@ -204,10 +219,12 @@ def quadLagrange1D (g : ℝ → ℝ) (I : RealInterval) (x : ℝ) : ℝ :=
   if I.rad = 0 then g I.mid
   else g I.mid + ((g I.hi - g I.lo) / (2 * I.rad)) * (x - I.mid) +
     ((g I.hi - 2 * g I.mid + g I.lo) / (2 * I.rad ^ 2)) * (x - I.mid) ^ 2
+
 theorem quadLagrange1D_def (g : ℝ → ℝ) (I : RealInterval) (x : ℝ) :
     quadLagrange1D g I x = if I.rad = 0 then g I.mid
       else g I.mid + ((g I.hi - g I.lo) / (2 * I.rad)) * (x - I.mid) +
         ((g I.hi - 2 * g I.mid + g I.lo) / (2 * I.rad ^ 2)) * (x - I.mid) ^ 2 := by rfl
+
 private lemma quadLagrange1D_eq_centeredCubic (g : ℝ → ℝ) (I : RealInterval) :
     quadLagrange1D g I = if I.rad = 0 then centeredCubic (g I.mid) 0 0 0 I.mid
       else centeredCubic (g I.mid) ((g I.hi - g I.lo) / (2 * I.rad))
@@ -217,16 +234,21 @@ private lemma quadLagrange1D_eq_centeredCubic (g : ℝ → ℝ) (I : RealInterva
 /-- Left-endpoint quadratic Lagrange cardinal basis polynomial on `I` (`0` at `I.rad = 0`). -/
 def quadLagrangeBasis0 (I : RealInterval) (x : ℝ) : ℝ :=
   if I.rad = 0 then 0 else ((x - I.mid) * (x - I.hi)) / (2 * I.rad ^ 2)
+
 /-- Midpoint quadratic Lagrange cardinal basis polynomial on `I` (`1` at `I.rad = 0`). -/
 def quadLagrangeBasis1 (I : RealInterval) (x : ℝ) : ℝ :=
   if I.rad = 0 then 1 else 1 - (x - I.mid) ^ 2 / I.rad ^ 2
+
 /-- Right-endpoint quadratic Lagrange cardinal basis polynomial on `I` (`0` at `I.rad = 0`). -/
 def quadLagrangeBasis2 (I : RealInterval) (x : ℝ) : ℝ :=
   if I.rad = 0 then 0 else ((x - I.lo) * (x - I.mid)) / (2 * I.rad ^ 2)
+
 theorem quadLagrangeBasis0_def (I : RealInterval) (x : ℝ) : quadLagrangeBasis0 I x =
     if I.rad = 0 then 0 else ((x - I.mid) * (x - I.hi)) / (2 * I.rad ^ 2) := by rfl
+
 theorem quadLagrangeBasis1_def (I : RealInterval) (x : ℝ) : quadLagrangeBasis1 I x =
     if I.rad = 0 then 1 else 1 - (x - I.mid) ^ 2 / I.rad ^ 2 := by rfl
+
 theorem quadLagrangeBasis2_def (I : RealInterval) (x : ℝ) : quadLagrangeBasis2 I x =
     if I.rad = 0 then 0 else ((x - I.lo) * (x - I.mid)) / (2 * I.rad ^ 2) := by rfl
 
@@ -238,52 +260,65 @@ theorem quadLagrange1D_eq_basis_sum (g : ℝ → ℝ) (I : RealInterval) (x : �
   split_ifs with hr; · ring
   rw [show x - I.lo = (x - I.mid) + I.rad by linarith [I.lo_eq_mid_sub_rad],
     show x - I.hi = (x - I.mid) - I.rad by linarith [I.hi_eq_mid_add_rad]]; field_simp [hr]; ring
+
 /-- Constant reproduction of `quadLagrange1D` for every `I : RealInterval`. -/
 theorem quadLagrange1D_const (c : ℝ) (I : RealInterval) (x : ℝ) :
     quadLagrange1D (fun _ ↦ c) I x = c := by unfold quadLagrange1D; split_ifs <;> ring
+
 /-- Partition of unity for the three quadratic Lagrange cardinal basis functions. -/
 theorem quadLagrangeBasis_sum_eq_one (I : RealInterval) (x : ℝ) :
     quadLagrangeBasis0 I x + quadLagrangeBasis1 I x + quadLagrangeBasis2 I x = 1 := by
   have h := quadLagrange1D_eq_basis_sum (fun _ ↦ 1) I x; rw [quadLagrange1D_const] at h; linarith
+
 /-- Smoothness of `quadLagrangeBasis0 I` on `ℝ`. -/
 theorem contDiff_quadLagrangeBasis0 (I : RealInterval) {n : WithTop ℕ∞} :
     ContDiff ℝ n (quadLagrangeBasis0 I) := contDiff_ite_rad (by fun_prop)
+
 /-- Smoothness of `quadLagrangeBasis1 I` on `ℝ`. -/
 theorem contDiff_quadLagrangeBasis1 (I : RealInterval) {n : WithTop ℕ∞} :
     ContDiff ℝ n (quadLagrangeBasis1 I) := contDiff_ite_rad (by fun_prop)
+
 /-- Smoothness of `quadLagrangeBasis2 I` on `ℝ`. -/
 theorem contDiff_quadLagrangeBasis2 (I : RealInterval) {n : WithTop ℕ∞} :
     ContDiff ℝ n (quadLagrangeBasis2 I) := contDiff_ite_rad (by fun_prop)
+
 /-- Smoothness of `quadLagrange1D g I` on `ℝ`. -/
 theorem contDiff_quadLagrange1D (g : ℝ → ℝ) (I : RealInterval) {n : WithTop ℕ∞} :
     ContDiff ℝ n (quadLagrange1D g I) := by
   rw [quadLagrange1D_eq_centeredCubic]
   by_cases hr : I.rad = 0 <;> simp only [hr, ↓reduceIte] <;> exact contDiff_centeredCubic _ _ _ _ _
+
 /-- Nodal interpolation of `quadLagrange1D` at `I.lo` (all `I : RealInterval`). -/
 @[simp] theorem quadLagrange1D_lo (g : ℝ → ℝ) (I : RealInterval) :
     quadLagrange1D g I I.lo = g I.lo := by
   unfold quadLagrange1D; split_ifs with hr; · exact congrArg g (rad_eq_zero_imp_lo_hi hr).1.symm
   rw [show I.lo - I.mid = -I.rad by linarith [I.lo_eq_mid_sub_rad]]; field_simp [hr]; ring
+
 /-- Nodal interpolation of `quadLagrange1D` at `I.mid` (all `I : RealInterval`). -/
 @[simp] theorem quadLagrange1D_mid (g : ℝ → ℝ) (I : RealInterval) :
     quadLagrange1D g I I.mid = g I.mid := by unfold quadLagrange1D; split_ifs <;> ring
+
 /-- Nodal interpolation of `quadLagrange1D` at `I.hi` (all `I : RealInterval`). -/
 @[simp] theorem quadLagrange1D_hi (g : ℝ → ℝ) (I : RealInterval) :
     quadLagrange1D g I I.hi = g I.hi := by
   unfold quadLagrange1D; split_ifs with hr; · exact congrArg g (rad_eq_zero_imp_lo_hi hr).2.symm
   rw [show I.hi - I.mid = I.rad by linarith [I.hi_eq_mid_add_rad]]; field_simp [hr]; ring
+
 /-- Additivity of `quadLagrange1D` in the interpolated function. -/
 theorem quadLagrange1D_add (g₁ g₂ : ℝ → ℝ) (I : RealInterval) (x : ℝ) :
     quadLagrange1D (fun t ↦ g₁ t + g₂ t) I x = quadLagrange1D g₁ I x + quadLagrange1D g₂ I x := by
   rw [quadLagrange1D_eq_basis_sum, quadLagrange1D_eq_basis_sum, quadLagrange1D_eq_basis_sum]; ring
+
 /-- Subtractivity of `quadLagrange1D` in the interpolated function. -/
 theorem quadLagrange1D_sub (g₁ g₂ : ℝ → ℝ) (I : RealInterval) (x : ℝ) :
     quadLagrange1D (fun t ↦ g₁ t - g₂ t) I x = quadLagrange1D g₁ I x - quadLagrange1D g₂ I x := by
   rw [quadLagrange1D_eq_basis_sum, quadLagrange1D_eq_basis_sum, quadLagrange1D_eq_basis_sum]; ring
+
 /-- Homogeneous scalar linearity of `quadLagrange1D` in the interpolated function. -/
 theorem quadLagrange1D_const_mul (c : ℝ) (g : ℝ → ℝ) (I : RealInterval) (x : ℝ) :
     quadLagrange1D (fun t ↦ c * g t) I x = c * quadLagrange1D g I x := by
   rw [quadLagrange1D_eq_basis_sum, quadLagrange1D_eq_basis_sum]; ring
+
 /-- Commutation of `iteratedDeriv k` with the cardinal basis expansion of `quadLagrange1D`. -/
 theorem iteratedDeriv_quadLagrange1D_eq_basis_sum (g : ℝ → ℝ) (I : RealInterval) (k : ℕ) (x : ℝ) :
     iteratedDeriv k (quadLagrange1D g I) x = g I.lo * iteratedDeriv k (quadLagrangeBasis0 I) x +
@@ -297,17 +332,20 @@ theorem iteratedDeriv_quadLagrange1D_eq_basis_sum (g : ℝ → ℝ) (I : RealInt
     iteratedDeriv_fun_add (h0.add h1) (hc (g I.hi) (contDiff_quadLagrangeBasis2 I)),
     iteratedDeriv_fun_add h0 h1, iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field,
     iteratedDeriv_const_mul_field]
+
 private lemma quadLagrange1D_centeredQuad_eq {I : RealInterval} (hr : 0 < I.rad)
     (c₀ c₁ c₂ a : ℝ) : quadLagrange1D (centeredCubic c₀ c₁ c₂ 0 a) I =
       centeredCubic c₀ c₁ c₂ 0 a := by
   ext x; unfold quadLagrange1D centeredCubic; simp only [hr.ne', ↓reduceIte]
   rw [I.lo_eq_mid_sub_rad, I.hi_eq_mid_add_rad]; field_simp [hr.ne']; ring
+
 /-- Exact reproduction of quadratic polynomials `c₀ + c₁ * t + c₂ * t ^ 2` for `0 < I.rad`. -/
 theorem quadLagrange1D_quadratic_eq {I : RealInterval} (hr : 0 < I.rad) (c₀ c₁ c₂ x : ℝ) :
     quadLagrange1D (fun t ↦ c₀ + c₁ * t + c₂ * t ^ 2) I x = c₀ + c₁ * x + c₂ * x ^ 2 := by
   rw [show (fun t : ℝ ↦ c₀ + c₁ * t + c₂ * t ^ 2) = centeredCubic c₀ c₁ c₂ 0 0 by
     ext t; unfold centeredCubic; ring, quadLagrange1D_centeredQuad_eq hr]
   unfold centeredCubic; ring
+
 /-- Vanishing of `iteratedDeriv k (quadLagrange1D g I)` for every derivative order `3 ≤ k`. -/
 theorem iteratedDeriv_quadLagrange1D_eq_zero {k : ℕ} (hk : 3 ≤ k) (g : ℝ → ℝ) (I : RealInterval)
     (x : ℝ) : iteratedDeriv k (quadLagrange1D g I) x = 0 := by
@@ -391,8 +429,10 @@ theorem abs_sub_quadLagrange1D_le {g : ℝ → ℝ} {I : RealInterval} {Ω : Set
 `8 / 3`. -/
 def quadLagrangeDerivConst (k : ℕ) : ℝ :=
   if k = 0 then Real.sqrt 3 / 216 else if k = 1 then 5 / 3 else 8 / 3
+
 theorem quadLagrangeDerivConst_def (k : ℕ) : quadLagrangeDerivConst k =
     if k = 0 then Real.sqrt 3 / 216 else if k = 1 then 5 / 3 else 8 / 3 := by rfl
+
 /-- Strict positivity of `quadLagrangeDerivConst k` for every `k : ℕ`. -/
 theorem quadLagrangeDerivConst_pos (k : ℕ) : 0 < quadLagrangeDerivConst k := by
   unfold quadLagrangeDerivConst; split_ifs
@@ -472,6 +512,7 @@ def cubicHermite1D (g g' : ℝ → ℝ) (I : RealInterval) (x : ℝ) : ℝ :=
       (3 * (g I.hi - g I.lo) / (4 * r) - (g' I.hi + g' I.lo) / 4) * u +
       ((g' I.hi - g' I.lo) / (4 * r)) * u ^ 2 +
       (-(g I.hi - g I.lo) / (4 * r ^ 3) + (g' I.hi + g' I.lo) / (4 * r ^ 2)) * u ^ 3
+
 theorem cubicHermite1D_def (g g' : ℝ → ℝ) (I : RealInterval) (x : ℝ) :
     cubicHermite1D g g' I x = if I.rad = 0 then g I.mid
       else let u := x - I.mid; let r := I.rad
@@ -479,6 +520,7 @@ theorem cubicHermite1D_def (g g' : ℝ → ℝ) (I : RealInterval) (x : ℝ) :
           (3 * (g I.hi - g I.lo) / (4 * r) - (g' I.hi + g' I.lo) / 4) * u +
           ((g' I.hi - g' I.lo) / (4 * r)) * u ^ 2 +
           (-(g I.hi - g I.lo) / (4 * r ^ 3) + (g' I.hi + g' I.lo) / (4 * r ^ 2)) * u ^ 3 := by rfl
+
 private lemma cubicHermite1D_eq_centeredCubic (g g' : ℝ → ℝ) (I : RealInterval) :
     cubicHermite1D g g' I = if I.rad = 0 then centeredCubic (g I.mid) 0 0 0 I.mid
       else centeredCubic ((g I.hi + g I.lo) / 2 - (I.rad / 4) * (g' I.hi - g' I.lo))
@@ -490,24 +532,31 @@ private lemma cubicHermite1D_eq_centeredCubic (g g' : ℝ → ℝ) (I : RealInte
 /-- Left-endpoint value Hermite cardinal basis polynomial on `I` (`1 / 2` at `I.rad = 0`). -/
 def cubicHermiteBasisVal0 (I : RealInterval) (x : ℝ) : ℝ := if I.rad = 0 then 1 / 2
   else ((I.rad - (x - I.mid)) ^ 2 * (2 * I.rad + (x - I.mid))) / (4 * I.rad ^ 3)
+
 /-- Right-endpoint value Hermite cardinal basis polynomial on `I` (`1 / 2` at `I.rad = 0`). -/
 def cubicHermiteBasisVal1 (I : RealInterval) (x : ℝ) : ℝ := if I.rad = 0 then 1 / 2
   else ((I.rad + (x - I.mid)) ^ 2 * (2 * I.rad - (x - I.mid))) / (4 * I.rad ^ 3)
+
 /-- Left-endpoint derivative Hermite cardinal basis polynomial on `I` (`0` at `I.rad = 0`). -/
 def cubicHermiteBasisDer0 (I : RealInterval) (x : ℝ) : ℝ :=
   if I.rad = 0 then 0 else ((I.rad - (x - I.mid)) ^ 2 * (I.rad + (x - I.mid))) / (4 * I.rad ^ 2)
+
 /-- Right-endpoint derivative Hermite cardinal basis polynomial on `I` (`0` at `I.rad = 0`). -/
 def cubicHermiteBasisDer1 (I : RealInterval) (x : ℝ) : ℝ :=
   if I.rad = 0 then 0 else (((x - I.mid) - I.rad) * (I.rad + (x - I.mid)) ^ 2) / (4 * I.rad ^ 2)
+
 theorem cubicHermiteBasisVal0_def (I : RealInterval) (x : ℝ) : cubicHermiteBasisVal0 I x =
     if I.rad = 0 then 1 / 2
     else ((I.rad - (x - I.mid)) ^ 2 * (2 * I.rad + (x - I.mid))) / (4 * I.rad ^ 3) := by rfl
+
 theorem cubicHermiteBasisVal1_def (I : RealInterval) (x : ℝ) : cubicHermiteBasisVal1 I x =
     if I.rad = 0 then 1 / 2
     else ((I.rad + (x - I.mid)) ^ 2 * (2 * I.rad - (x - I.mid))) / (4 * I.rad ^ 3) := by rfl
+
 theorem cubicHermiteBasisDer0_def (I : RealInterval) (x : ℝ) : cubicHermiteBasisDer0 I x =
     if I.rad = 0 then 0
     else ((I.rad - (x - I.mid)) ^ 2 * (I.rad + (x - I.mid))) / (4 * I.rad ^ 2) := by rfl
+
 theorem cubicHermiteBasisDer1_def (I : RealInterval) (x : ℝ) : cubicHermiteBasisDer1 I x =
     if I.rad = 0 then 0
     else (((x - I.mid) - I.rad) * (I.rad + (x - I.mid)) ^ 2) / (4 * I.rad ^ 2) := by rfl
@@ -522,67 +571,82 @@ theorem cubicHermite1D_eq_basis_sum (g g' : ℝ → ℝ) (I : RealInterval) (x :
   split_ifs with hr
   · obtain ⟨hlo, hhi⟩ := rad_eq_zero_imp_lo_hi hr; rw [hlo, hhi]; ring
   · field_simp [hr]; ring
+
 /-- Smoothness of `cubicHermiteBasisVal0 I` on `ℝ`. -/
 theorem contDiff_cubicHermiteBasisVal0 (I : RealInterval) {n : WithTop ℕ∞} :
     ContDiff ℝ n (cubicHermiteBasisVal0 I) := contDiff_ite_rad (by fun_prop)
+
 /-- Smoothness of `cubicHermiteBasisVal1 I` on `ℝ`. -/
 theorem contDiff_cubicHermiteBasisVal1 (I : RealInterval) {n : WithTop ℕ∞} :
     ContDiff ℝ n (cubicHermiteBasisVal1 I) := contDiff_ite_rad (by fun_prop)
+
 /-- Smoothness of `cubicHermiteBasisDer0 I` on `ℝ`. -/
 theorem contDiff_cubicHermiteBasisDer0 (I : RealInterval) {n : WithTop ℕ∞} :
     ContDiff ℝ n (cubicHermiteBasisDer0 I) := contDiff_ite_rad (by fun_prop)
+
 /-- Smoothness of `cubicHermiteBasisDer1 I` on `ℝ`. -/
 theorem contDiff_cubicHermiteBasisDer1 (I : RealInterval) {n : WithTop ℕ∞} :
     ContDiff ℝ n (cubicHermiteBasisDer1 I) := contDiff_ite_rad (by fun_prop)
+
 /-- Smoothness of `cubicHermite1D g g' I` on `ℝ`. -/
 theorem contDiff_cubicHermite1D (g g' : ℝ → ℝ) (I : RealInterval) {n : WithTop ℕ∞} :
     ContDiff ℝ n (cubicHermite1D g g' I) := by
   rw [cubicHermite1D_eq_centeredCubic]
   by_cases hr : I.rad = 0 <;> simp only [hr, ↓reduceIte] <;> exact contDiff_centeredCubic _ _ _ _ _
+
 /-- Endpoint value interpolation of `cubicHermite1D` at `I.lo` (all `I : RealInterval`). -/
 @[simp] theorem cubicHermite1D_lo (g g' : ℝ → ℝ) (I : RealInterval) :
     cubicHermite1D g g' I I.lo = g I.lo := by
   unfold cubicHermite1D; split_ifs with hr; · exact congrArg g (rad_eq_zero_imp_lo_hi hr).1.symm
   simp only [show I.lo - I.mid = -I.rad by linarith [I.lo_eq_mid_sub_rad]]; field_simp [hr]; ring
+
 /-- Endpoint value interpolation of `cubicHermite1D` at `I.hi` (all `I : RealInterval`). -/
 @[simp] theorem cubicHermite1D_hi (g g' : ℝ → ℝ) (I : RealInterval) :
     cubicHermite1D g g' I I.hi = g I.hi := by
   unfold cubicHermite1D; split_ifs with hr; · exact congrArg g (rad_eq_zero_imp_lo_hi hr).2.symm
   simp only [show I.hi - I.mid = I.rad by linarith [I.hi_eq_mid_add_rad]]; field_simp [hr]; ring
+
 /-- Endpoint derivative interpolation of `cubicHermite1D` at `I.lo` for `0 < I.rad`. -/
 theorem deriv_cubicHermite1D_lo {I : RealInterval} (hr : 0 < I.rad) (g g' : ℝ → ℝ) :
     deriv (cubicHermite1D g g' I) I.lo = g' I.lo := by
   rw [cubicHermite1D_eq_centeredCubic]; simp only [hr.ne', ↓reduceIte]; rw [deriv_centeredCubic]
   unfold centeredCubic; rw [show I.lo - I.mid = -I.rad by linarith [I.lo_eq_mid_sub_rad]]
   field_simp [hr.ne']; ring
+
 /-- Endpoint derivative interpolation of `cubicHermite1D` at `I.hi` for `0 < I.rad`. -/
 theorem deriv_cubicHermite1D_hi {I : RealInterval} (hr : 0 < I.rad) (g g' : ℝ → ℝ) :
     deriv (cubicHermite1D g g' I) I.hi = g' I.hi := by
   rw [cubicHermite1D_eq_centeredCubic]; simp only [hr.ne', ↓reduceIte]; rw [deriv_centeredCubic]
   unfold centeredCubic; rw [show I.hi - I.mid = I.rad by linarith [I.hi_eq_mid_add_rad]]
   field_simp [hr.ne']; ring
+
 /-- Constant reproduction of `cubicHermite1D` for every `I : RealInterval`. -/
 theorem cubicHermite1D_const (c : ℝ) (I : RealInterval) (x : ℝ) :
     cubicHermite1D (fun _ ↦ c) (fun _ ↦ 0) I x = c := by unfold cubicHermite1D; split_ifs <;> ring
+
 /-- Partition of unity for the two value Hermite cardinal basis functions. -/
 theorem cubicHermiteBasisVal_sum_eq_one (I : RealInterval) (x : ℝ) :
     cubicHermiteBasisVal0 I x + cubicHermiteBasisVal1 I x = 1 := by
   have h := cubicHermite1D_eq_basis_sum (fun _ ↦ 1) (fun _ ↦ 0) I x
   rw [cubicHermite1D_const] at h; linarith
+
 /-- Joint additivity of `cubicHermite1D` in `(g, g')`. -/
 theorem cubicHermite1D_add (g₁ g₁' g₂ g₂' : ℝ → ℝ) (I : RealInterval) (x : ℝ) :
     cubicHermite1D (fun t ↦ g₁ t + g₂ t) (fun t ↦ g₁' t + g₂' t) I x =
       cubicHermite1D g₁ g₁' I x + cubicHermite1D g₂ g₂' I x := by
   rw [cubicHermite1D_eq_basis_sum, cubicHermite1D_eq_basis_sum, cubicHermite1D_eq_basis_sum]; ring
+
 /-- Joint subtractivity of `cubicHermite1D` in `(g, g')`. -/
 theorem cubicHermite1D_sub (g₁ g₁' g₂ g₂' : ℝ → ℝ) (I : RealInterval) (x : ℝ) :
     cubicHermite1D (fun t ↦ g₁ t - g₂ t) (fun t ↦ g₁' t - g₂' t) I x =
       cubicHermite1D g₁ g₁' I x - cubicHermite1D g₂ g₂' I x := by
   rw [cubicHermite1D_eq_basis_sum, cubicHermite1D_eq_basis_sum, cubicHermite1D_eq_basis_sum]; ring
+
 /-- Joint scalar homogeneity of `cubicHermite1D` in `(g, g')`. -/
 theorem cubicHermite1D_const_mul (c : ℝ) (g g' : ℝ → ℝ) (I : RealInterval) (x : ℝ) :
     cubicHermite1D (fun t ↦ c * g t) (fun t ↦ c * g' t) I x = c * cubicHermite1D g g' I x := by
   rw [cubicHermite1D_eq_basis_sum, cubicHermite1D_eq_basis_sum]; ring
+
 /-- Commutation of `iteratedDeriv k` with the cardinal basis expansion of `cubicHermite1D`. -/
 theorem iteratedDeriv_cubicHermite1D_eq_basis_sum (g g' : ℝ → ℝ) (I : RealInterval) (k : ℕ)
     (x : ℝ) : iteratedDeriv k (cubicHermite1D g g' I) x =
@@ -608,6 +672,7 @@ private lemma cubicHermite1D_centeredCubic_eq {I : RealInterval} (hr : 0 < I.rad
   rw [deriv_centeredCubic]; ext x; unfold cubicHermite1D centeredCubic
   simp only [hr.ne', ↓reduceIte]; rw [I.lo_eq_mid_sub_rad, I.hi_eq_mid_add_rad]
   field_simp [hr.ne']; ring
+
 /-- Exact reproduction of cubic polynomials `c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3`. -/
 theorem cubicHermite1D_cubic_eq {I : RealInterval} (hr : 0 < I.rad) (c₀ c₁ c₂ c₃ x : ℝ) :
     cubicHermite1D (fun t ↦ c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3)
@@ -615,6 +680,7 @@ theorem cubicHermite1D_cubic_eq {I : RealInterval} (hr : 0 < I.rad) (c₀ c₁ c
       c₀ + c₁ * x + c₂ * x ^ 2 + c₃ * x ^ 3 := by
   unfold cubicHermite1D; simp only [hr.ne', ↓reduceIte]
   rw [I.lo_eq_mid_sub_rad, I.hi_eq_mid_add_rad]; field_simp [hr.ne']; ring
+
 /-- Exact reproduction of cubic polynomials when passing `deriv` as the second argument. -/
 theorem cubicHermite1D_deriv_cubic_eq {I : RealInterval} (hr : 0 < I.rad) (c₀ c₁ c₂ c₃ x : ℝ) :
     cubicHermite1D (fun t ↦ c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3)
@@ -623,6 +689,7 @@ theorem cubicHermite1D_deriv_cubic_eq {I : RealInterval} (hr : 0 < I.rad) (c₀ 
   rw [show (fun t : ℝ ↦ c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3) = centeredCubic c₀ c₁ c₂ c₃ 0 by
     ext t; unfold centeredCubic; ring, cubicHermite1D_centeredCubic_eq hr]
   unfold centeredCubic; ring
+
 /-- Vanishing of `iteratedDeriv k (cubicHermite1D g g' I)` for every derivative order `4 ≤ k`. -/
 theorem iteratedDeriv_cubicHermite1D_eq_zero {k : ℕ} (hk : 4 ≤ k) (g g' : ℝ → ℝ)
     (I : RealInterval) (x : ℝ) : iteratedDeriv k (cubicHermite1D g g' I) x = 0 := by
@@ -638,6 +705,7 @@ private lemma hasDerivAt_hermite_nodal_quartic (I : RealInterval) (t : ℝ) :
     ((hasDerivAt_id t).sub_const I.hi).pow 2
   convert h1.fun_mul h2 using 1
   unfold centeredCubic; rw [I.lo_eq_mid_sub_rad, I.hi_eq_mid_add_rad]; ring
+
 private lemma hermite_nodal_quartic_le {I : RealInterval} {x : ℝ} (hx : x ∈ I.toSet) :
     (x - I.lo) ^ 2 * (x - I.hi) ^ 2 ≤ I.rad ^ 4 := by
   rw [show (x - I.lo) ^ 2 * (x - I.hi) ^ 2 = (I.rad ^ 2 - (x - I.mid) ^ 2) ^ 2 by
@@ -722,8 +790,10 @@ theorem abs_sub_cubicHermite1D_le {g : ℝ → ℝ} {I : RealInterval} {Ω : Set
 `11 / 6`, `3`. -/
 def cubicHermiteDerivConst (k : ℕ) : ℝ :=
   if k = 0 then 1 / 384 else if k = 1 then 3 / 4 else if k = 2 then 11 / 6 else 3
+
 theorem cubicHermiteDerivConst_def (k : ℕ) : cubicHermiteDerivConst k =
     if k = 0 then 1 / 384 else if k = 1 then 3 / 4 else if k = 2 then 11 / 6 else 3 := by rfl
+
 /-- Strict positivity of `cubicHermiteDerivConst k` for every `k : ℕ`. -/
 theorem cubicHermiteDerivConst_pos (k : ℕ) : 0 < cubicHermiteDerivConst k := by
   unfold cubicHermiteDerivConst; split_ifs <;> norm_num

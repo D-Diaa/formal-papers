@@ -187,16 +187,22 @@ lemma r2Phi₃_def (x : ℤ × ℤ × ℤ) :
 
 @[simp, grind =] theorem r2Phi₁_fst (x : ℤ × ℤ × ℤ) :
     (r2Phi₁ x).1 = 6 * x.2.1 * x.2.2 - x.1 := rfl
+
 @[simp, grind =] theorem r2Phi₁_snd_fst (x : ℤ × ℤ × ℤ) : (r2Phi₁ x).2.1 = x.2.1 := rfl
+
 @[simp, grind =] theorem r2Phi₁_snd_snd (x : ℤ × ℤ × ℤ) : (r2Phi₁ x).2.2 = x.2.2 := rfl
 
 @[simp, grind =] theorem r2Phi₂_fst (x : ℤ × ℤ × ℤ) : (r2Phi₂ x).1 = x.1 := rfl
+
 @[simp, grind =] theorem r2Phi₂_snd_fst (x : ℤ × ℤ × ℤ) :
     (r2Phi₂ x).2.1 = 2 * x.1 * x.2.2 - x.2.1 := rfl
+
 @[simp, grind =] theorem r2Phi₂_snd_snd (x : ℤ × ℤ × ℤ) : (r2Phi₂ x).2.2 = x.2.2 := rfl
 
 @[simp, grind =] theorem r2Phi₃_fst (x : ℤ × ℤ × ℤ) : (r2Phi₃ x).1 = x.1 := rfl
+
 @[simp, grind =] theorem r2Phi₃_snd_fst (x : ℤ × ℤ × ℤ) : (r2Phi₃ x).2.1 = x.2.1 := rfl
+
 @[simp, grind =] theorem r2Phi₃_snd_snd (x : ℤ × ℤ × ℤ) :
     (r2Phi₃ x).2.2 = 3 * x.1 * x.2.1 - x.2.2 := rfl
 

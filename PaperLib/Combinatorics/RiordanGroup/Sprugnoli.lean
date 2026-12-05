@@ -75,22 +75,29 @@ variable {R : Type*} [CommRing R]
 /-- The constant coefficient of `A.g` is a unit in `R`. -/
 theorem isUnit_constantCoeff_g (A : SprugnoliGroup R) : IsUnit (constantCoeff A.g) :=
   mem_orderSet_zero_iff.mp A.mem_orderSet_zero_g
+
 /-- The multiplier series `A.g` is a multiplicative unit in `R⟦X⟧`. -/
 theorem isUnit_g (A : SprugnoliGroup R) : IsUnit A.g :=
   mem_orderSet_zero_iff_isUnit.mp A.mem_orderSet_zero_g
+
 @[simp] theorem constantCoeff_f₁ (A : SprugnoliGroup R) : constantCoeff A.f₁ = 0 :=
   (mem_orderSet_one_iff.mp A.mem_orderSet_one_f₁).1
+
 /-- Invertibility of the linear coefficient `[x^1]A.f₁(x) ∈ Rˣ`. -/
 theorem isUnit_coeff_one_f₁ (A : SprugnoliGroup R) : IsUnit (coeff 1 A.f₁) :=
   (mem_orderSet_one_iff.mp A.mem_orderSet_one_f₁).2
+
 /-- Forgetful membership `A.f₂ ∈ orderSet R 1`. -/
 theorem mem_orderSet_one_f₂ (A : SprugnoliGroup R) : A.f₂ ∈ orderSet R 1 :=
   (mem_oddOrderOneSet_iff.mp A.mem_oddOrderOneSet_f₂).1
+
 @[simp] theorem constantCoeff_f₂ (A : SprugnoliGroup R) : constantCoeff A.f₂ = 0 :=
   (mem_orderSet_one_iff.mp A.mem_orderSet_one_f₂).1
+
 /-- Invertibility of the linear coefficient `[x^1]A.f₂(x) ∈ Rˣ`. -/
 theorem isUnit_coeff_one_f₂ (A : SprugnoliGroup R) : IsUnit (coeff 1 A.f₂) :=
   (mem_orderSet_one_iff.mp A.mem_orderSet_one_f₂).2
+
 /-- Odd parity of `A.f₂`. -/
 theorem isOdd_f₂ (A : SprugnoliGroup R) : A.f₂.IsOdd :=
   (mem_oddOrderOneSet_iff.mp A.mem_oddOrderOneSet_f₂).2
@@ -103,28 +110,36 @@ variable {R : Type*} [Zero R]
 
 /-- Even-column horizontal aeration `\mathcal{H}_{\mathrm{e}}(A)` of an `ℕ × ℕ` array `A`. -/
 def horizAerateEven (A : ℕ → ℕ → R) (n k : ℕ) : R := if k % 2 = 0 then A n (k / 2) else 0
+
 /-- Definitional expansion of `PowerSeries.horizAerateEven`. -/
 theorem horizAerateEven_def (A : ℕ → ℕ → R) :
     horizAerateEven A = fun n k ↦ if k % 2 = 0 then A n (k / 2) else 0 := by rfl
+
 theorem horizAerateEven_apply (A : ℕ → ℕ → R) (n k : ℕ) :
     horizAerateEven A n k = if k % 2 = 0 then A n (k / 2) else 0 := by rfl
+
 @[simp, grind =] theorem horizAerateEven_two_mul (A : ℕ → ℕ → R) (n m : ℕ) :
     horizAerateEven A n (2 * m) = A n m := by
   rw [horizAerateEven_apply, Nat.mul_mod_right, ite_eq_left rfl, Nat.mul_div_right _ two_pos]
+
 @[simp, grind =] theorem horizAerateEven_two_mul_add_one (A : ℕ → ℕ → R) (n m : ℕ) :
     horizAerateEven A n (2 * m + 1) = 0 := by
   rw [horizAerateEven_apply, show (2 * m + 1) % 2 = 1 by omega, ite_eq_right one_ne_zero]
 
 /-- Odd-column horizontal aeration `\mathcal{H}_{\mathrm{o}}(A)` of an `ℕ × ℕ` array `A`. -/
 def horizAerateOdd (A : ℕ → ℕ → R) (n k : ℕ) : R := if k % 2 = 1 then A n (k / 2) else 0
+
 /-- Definitional expansion of `PowerSeries.horizAerateOdd`. -/
 theorem horizAerateOdd_def (A : ℕ → ℕ → R) :
     horizAerateOdd A = fun n k ↦ if k % 2 = 1 then A n (k / 2) else 0 := by rfl
+
 theorem horizAerateOdd_apply (A : ℕ → ℕ → R) (n k : ℕ) :
     horizAerateOdd A n k = if k % 2 = 1 then A n (k / 2) else 0 := by rfl
+
 @[simp, grind =] theorem horizAerateOdd_two_mul (A : ℕ → ℕ → R) (n m : ℕ) :
     horizAerateOdd A n (2 * m) = 0 := by
   rw [horizAerateOdd_apply, Nat.mul_mod_right, ite_eq_right zero_ne_one]
+
 @[simp, grind =] theorem horizAerateOdd_two_mul_add_one (A : ℕ → ℕ → R) (n m : ℕ) :
     horizAerateOdd A n (2 * m + 1) = A n m := by
   rw [horizAerateOdd_apply, show (2 * m + 1) % 2 = 1 by omega, ite_eq_left rfl,
@@ -133,11 +148,14 @@ theorem horizAerateOdd_apply (A : ℕ → ℕ → R) (n k : ℕ) :
 /-- Principal `N × N` matrix truncation of `PowerSeries.horizAerateEven A`. -/
 def horizAerateEvenTrunc (N : ℕ) (A : ℕ → ℕ → R) : Matrix (Fin N) (Fin N) R :=
   Matrix.of fun i j ↦ horizAerateEven A i.1 j.1
+
 @[simp] theorem horizAerateEvenTrunc_apply (N : ℕ) (A : ℕ → ℕ → R) (i j : Fin N) :
     horizAerateEvenTrunc N A i j = horizAerateEven A i.1 j.1 := by rfl
+
 /-- Principal `N × N` matrix truncation of `PowerSeries.horizAerateOdd A`. -/
 def horizAerateOddTrunc (N : ℕ) (A : ℕ → ℕ → R) : Matrix (Fin N) (Fin N) R :=
   Matrix.of fun i j ↦ horizAerateOdd A i.1 j.1
+
 @[simp] theorem horizAerateOddTrunc_apply (N : ℕ) (A : ℕ → ℕ → R) (i j : Fin N) :
     horizAerateOddTrunc N A i j = horizAerateOdd A i.1 j.1 := by rfl
 
@@ -150,17 +168,21 @@ variable {R : Type*} [Semiring R]
 `[x^n](g(x) f₁(x)^{k % 2} (x f₂(x))^{k / 2})`. -/
 def sprugnoliArray (g f₁ f₂ : R⟦X⟧) (n k : ℕ) : R :=
   coeff n (g * f₁ ^ (k % 2) * (X * f₂) ^ (k / 2))
+
 /-- Definitional expansion of `PowerSeries.sprugnoliArray`. -/
 theorem sprugnoliArray_def (g f₁ f₂ : R⟦X⟧) :
     sprugnoliArray g f₁ f₂ = fun n k ↦ coeff n (g * f₁ ^ (k % 2) * (X * f₂) ^ (k / 2)) := by rfl
+
 @[simp, grind =] theorem sprugnoliArray_apply (g f₁ f₂ : R⟦X⟧) (n k : ℕ) :
     sprugnoliArray g f₁ f₂ n k = coeff n (g * f₁ ^ (k % 2) * (X * f₂) ^ (k / 2)) := by rfl
 
 /-- Principal `N × N` matrix truncation `S_N(g, f₁, f₂)` of a Sprugnoli array. -/
 def sprugnoliTrunc (N : ℕ) (g f₁ f₂ : R⟦X⟧) : Matrix (Fin N) (Fin N) R :=
   Matrix.of fun i j ↦ sprugnoliArray g f₁ f₂ i.1 j.1
+
 theorem sprugnoliTrunc_def (N : ℕ) (g f₁ f₂ : R⟦X⟧) :
     sprugnoliTrunc N g f₁ f₂ = Matrix.of fun i j ↦ sprugnoliArray g f₁ f₂ i.1 j.1 := by rfl
+
 @[simp, grind =] theorem sprugnoliTrunc_apply (N : ℕ) (g f₁ f₂ : R⟦X⟧) (i j : Fin N) :
     sprugnoliTrunc N g f₁ f₂ i j = coeff i.1 (g * f₁ ^ (j.1 % 2) * (X * f₂) ^ (j.1 / 2)) := by
   rfl
@@ -169,6 +191,7 @@ theorem sprugnoliTrunc_def (N : ℕ) (g f₁ f₂ : R⟦X⟧) :
 theorem sprugnoliArray_two_mul (g f₁ f₂ : R⟦X⟧) (n m : ℕ) :
     sprugnoliArray g f₁ f₂ n (2 * m) = coeff n (g * (X * f₂) ^ m) := by
   rw [sprugnoliArray_apply, Nat.mul_mod_right, pow_zero, mul_one, Nat.mul_div_right _ two_pos]
+
 /-- Odd-column formula `t_{n, 2m+1} = [x^n](g(x) f₁(x) (x f₂(x))^m)`. -/
 theorem sprugnoliArray_two_mul_add_one (g f₁ f₂ : R⟦X⟧) (n m : ℕ) :
     sprugnoliArray g f₁ f₂ n (2 * m + 1) = coeff n (g * f₁ * (X * f₂) ^ m) := by
@@ -179,6 +202,7 @@ private lemma sprugnoliArray_one_X_X (n k : ℕ) :
     sprugnoliArray (1 : R⟦X⟧) X X n k = if n = k then 1 else 0 := by
   rw [sprugnoliArray_apply, one_mul, ← sq X, ← pow_mul, ← pow_add,
     show k % 2 + 2 * (k / 2) = k by omega, coeff_X_pow]
+
 /-- Principal `N × N` truncation of `(1, X, X)` is the identity matrix. -/
 @[simp] theorem sprugnoliTrunc_one_X_X (N : ℕ) : sprugnoliTrunc N (1 : R⟦X⟧) X X = 1 := by
   ext i j; rw [sprugnoliTrunc_apply, ← sprugnoliArray_apply, sprugnoliArray_one_X_X]
@@ -207,6 +231,7 @@ theorem isStretchedRiordanPair_even (A : SprugnoliGroup R) :
     IsStretchedRiordanPair A.g (X * A.f₂) :=
   isStretchedRiordanPair_iff.mpr
     ⟨A.mem_orderSet_zero_g, X_mul_mem_orderSet_succ A.mem_orderSet_one_f₂⟩
+
 /-- For `A : SprugnoliGroup R`, `(A.g * shiftX A.f₁, X * A.f₂)` is a stretched Riordan pair. -/
 theorem isStretchedRiordanPair_odd_shift (A : SprugnoliGroup R) :
     IsStretchedRiordanPair (A.g * shiftX A.f₁) (X * A.f₂) :=
@@ -214,11 +239,13 @@ theorem isStretchedRiordanPair_odd_shift (A : SprugnoliGroup R) :
     ⟨mul_mem_orderSet A.mem_orderSet_zero_g
       (mem_orderSet_zero_iff.mpr (by rw [constantCoeff_shiftX]; exact A.isUnit_coeff_one_f₁)),
      X_mul_mem_orderSet_succ A.mem_orderSet_one_f₂⟩
+
 /-- Initial zero row of `T(A.g * A.f₁, X * A.f₂)` for `A : SprugnoliGroup R`. -/
 theorem riordanCoeff_mul_f₁_zero (A : SprugnoliGroup R) (m : ℕ) :
     riordanCoeff (A.g * A.f₁) (X * A.f₂) 0 m = 0 := by
   rw [riordanCoeff_eq, coeff_zero_eq_constantCoeff_apply, map_mul, map_mul, A.constantCoeff_f₁,
     mul_zero, zero_mul]
+
 /-- Row-shifted relation `T(A.g * A.f₁, X * A.f₂)_{n+1, m} =
 T(A.g * shiftX A.f₁, X * A.f₂)_{n, m}` for `A : SprugnoliGroup R`. -/
 theorem riordanCoeff_mul_f₁_succ (A : SprugnoliGroup R) (n m : ℕ) :
@@ -265,6 +292,7 @@ theorem sprugnoliArray_diag_two_mul (g : R⟦X⟧) {f₁ f₂ : R⟦X⟧}
     sprugnoliArray g f₁ f₂ (2 * m) (2 * m) = constantCoeff g * coeff 1 f₂ ^ m := by
   rw [sprugnoliArray_diag g hf₁ hf₂ (2 * m), Nat.mul_mod_right, pow_zero, mul_one,
     Nat.mul_div_right _ two_pos]
+
 /-- Odd-index diagonal formula `t_{2m+1, 2m+1} = g(0) ([x^1]f₁) ([x^1]f₂)^m` when `f₁(0) = 0` and
 `f₂(0) = 0`. -/
 theorem sprugnoliArray_diag_two_mul_add_one (g : R⟦X⟧) {f₁ f₂ : R⟦X⟧}
@@ -280,6 +308,7 @@ theorem isUnit_sprugnoliArray_diag_two_mul (A : SprugnoliGroup R) (m : ℕ) :
     IsUnit (sprugnoliArray A.g A.f₁ A.f₂ (2 * m) (2 * m)) := by
   rw [sprugnoliArray_diag_two_mul A.g A.constantCoeff_f₁ A.constantCoeff_f₂ m]
   exact A.isUnit_constantCoeff_g.mul (A.isUnit_coeff_one_f₂.pow m)
+
 /-- Every odd diagonal entry `t_{2m+1, 2m+1}` of `A : SprugnoliGroup R` is a unit in `R`. -/
 theorem isUnit_sprugnoliArray_diag_two_mul_add_one (A : SprugnoliGroup R) (m : ℕ) :
     IsUnit (sprugnoliArray A.g A.f₁ A.f₂ (2 * m + 1) (2 * m + 1)) := by
@@ -292,10 +321,12 @@ def sprugnoliLowerTriangular (g f₁ f₂ : R⟦X⟧)
     (hf₁ : constantCoeff f₁ = 0) (hf₂ : constantCoeff f₂ = 0) : Matrix.LowerTriangularInf R where
   entry := sprugnoliArray g f₁ f₂
   entry_eq_zero_of_lt hnk := sprugnoliArray_eq_zero_of_lt g hf₁ hf₂ hnk
+
 @[simp] theorem sprugnoliLowerTriangular_entry (g f₁ f₂ : R⟦X⟧)
     (hf₁ : constantCoeff f₁ = 0) (hf₂ : constantCoeff f₂ = 0) (n k : ℕ) :
     (sprugnoliLowerTriangular g f₁ f₂ hf₁ hf₂).entry n k =
       coeff n (g * f₁ ^ (k % 2) * (X * f₂) ^ (k / 2)) := by rfl
+
 @[simp] theorem truncAlgHom_sprugnoliLowerTriangular (N : ℕ) (g f₁ f₂ : R⟦X⟧)
     (hf₁ : constantCoeff f₁ = 0) (hf₂ : constantCoeff f₂ = 0) :
     Matrix.LowerTriangularInf.truncAlgHom R N (sprugnoliLowerTriangular g f₁ f₂ hf₁ hf₂) =
@@ -341,11 +372,13 @@ theorem bivGenFun_sprugnoliArray (g f₁ f₂ : R⟦X⟧) :
   exact hu.mul_left_cancel (by
     rw [one_sub_bivY_sq_mul_bivX_mul_bivGenFun_sprugnoliArray, mul_left_comm,
       Ring.mul_inverse_cancel _ hu, mul_one])
+
 /-- Specialization of `bivGenFun_sprugnoliArray` at `f₂ = X`. -/
 theorem bivGenFun_sprugnoliArray_X (g f₁ : R⟦X⟧) :
     bivGenFun (sprugnoliArray g f₁ X) =
       bivX g * (1 + bivY * bivX f₁) * Ring.inverse (1 - bivY ^ 2 * bivX X ^ 2) := by
   rw [bivGenFun_sprugnoliArray, ← sq X, map_pow]
+
 /-- For every `f₂ : R⟦X⟧`, `1 - X * f₂` belongs to `orderSet R 0` (hence is a unit in `R⟦X⟧`). -/
 theorem one_sub_X_mul_mem_orderSet_zero (f₂ : R⟦X⟧) : (1 - X * f₂) ∈ orderSet R 0 :=
   mem_orderSet_zero_iff_isUnit.mpr (isUnit_one_sub_of_constantCoeff_eq_zero (by simp))
@@ -380,6 +413,7 @@ theorem one_sub_X_mul_mul_rowSumSeries_sprugnoliArray (g : R⟦X⟧) {f₁ f₂ 
     simp only [sprugnoliArray_two_mul, sprugnoliArray_two_mul_add_one, riordanCoeff_eq]
   rw [hadd, mul_add, one_sub_mul_rowSumSeries_riordanCoeff g h0,
     one_sub_mul_rowSumSeries_riordanCoeff (g * f₁) h0, mul_add, mul_one]
+
 /-- Rational row-sum generating function `rowSumSeries (sprugnoliArray g f₁ f₂) =
 g * (1 + f₁) * Ring.inverse (1 - X * f₂)` when `f₁(0) = 0` and `f₂(0) = 0`. -/
 theorem rowSumSeries_sprugnoliArray (g : R⟦X⟧) {f₁ f₂ : R⟦X⟧}
@@ -400,6 +434,7 @@ variable {R : Type*} [CommRing R]
 /-- Weighted bisection-composition operator `(g, f₁, f₂) · h` on `R⟦X⟧`. -/
 def sprugnoliAct (g f₁ f₂ h : R⟦X⟧) : R⟦X⟧ :=
   g * (evenBisect h).subst (X * f₂) + g * f₁ * (oddBisect h).subst (X * f₂)
+
 /-- Definitional expansion of `PowerSeries.sprugnoliAct`. -/
 theorem sprugnoliAct_def (g f₁ f₂ h : R⟦X⟧) :
     sprugnoliAct g f₁ f₂ h =
@@ -434,6 +469,7 @@ def sprugnoliActLinearMap (g f₁ f₂ : R⟦X⟧) : R⟦X⟧ →ₗ[R] R⟦X⟧
         coe_substAlgHom]
     rw [RingHom.id_apply, sprugnoliAct_def, sprugnoliAct_def, he, ho, mul_smul_comm,
       mul_smul_comm, smul_add]
+
 @[simp] theorem sprugnoliActLinearMap_apply (g f₁ f₂ h : R⟦X⟧) :
     sprugnoliActLinearMap g f₁ f₂ h = sprugnoliAct g f₁ f₂ h := by rfl
 
@@ -445,22 +481,27 @@ theorem sprugnoliAct_mul_expand_two (g f₁ f₂ p a : R⟦X⟧) :
   have hXf₂ : HasSubst (X * f₂) := .of_constantCoeff_zero' (by simp)
   rw [sprugnoliAct_def, sprugnoliAct_def, evenBisect_mul_expand_two, oddBisect_mul_expand_two,
     subst_mul hXf₂, subst_mul hXf₂]; ring
+
 /-- Identity series evaluation `sprugnoliAct g f₁ f₂ 1 = g`. -/
 @[simp] theorem sprugnoliAct_one (g f₁ f₂ : R⟦X⟧) : sprugnoliAct g f₁ f₂ 1 = g := by
   rw [sprugnoliAct_def, evenBisect_one, oddBisect_one, subst_one, subst_zero, mul_one, mul_zero,
     add_zero]
+
 /-- Indeterminate evaluation `sprugnoliAct g f₁ f₂ X = g * f₁`. -/
 @[simp] theorem sprugnoliAct_X (g f₁ f₂ : R⟦X⟧) : sprugnoliAct g f₁ f₂ X = g * f₁ := by
   rw [sprugnoliAct_def, evenBisect_X, oddBisect_X, subst_zero, subst_one, mul_zero, mul_one,
     zero_add]
+
 /-- Even parity specialization `sprugnoliAct g f₁ f₂ (expand 2 u) = g * u.subst (X * f₂)`. -/
 theorem sprugnoliAct_expand_two (g f₁ f₂ u : R⟦X⟧) :
     sprugnoliAct g f₁ f₂ (expand 2 two_ne_zero u) = g * u.subst (X * f₂) := by
   simpa only [one_mul, sprugnoliAct_one] using sprugnoliAct_mul_expand_two g f₁ f₂ 1 u
+
 /-- Odd parity specialization for `sprugnoliAct g f₁ f₂ (X * expand 2 two_ne_zero v)`. -/
 theorem sprugnoliAct_X_mul_expand_two (g f₁ f₂ v : R⟦X⟧) :
     sprugnoliAct g f₁ f₂ (X * expand 2 two_ne_zero v) = g * f₁ * v.subst (X * f₂) := by
   simpa only [sprugnoliAct_X] using sprugnoliAct_mul_expand_two g f₁ f₂ X v
+
 @[simp] theorem sprugnoliAct_X_X (g h : R⟦X⟧) : sprugnoliAct g X X h = g * h := by
   rw [sprugnoliAct_def, ← sq X, subst_X_sq_eq_expand_two, subst_X_sq_eq_expand_two,
     show g * expand 2 two_ne_zero (evenBisect h) + g * X * expand 2 two_ne_zero (oddBisect h) =
@@ -479,10 +520,12 @@ theorem oddOrderOneSet_evenBisect_X_mul_mem_orderSet_one {f₂ : R⟦X⟧} (hf�
     evenBisect (X * f₂) ∈ orderSet R 1 := by
   rw [evenBisect_X_mul]
   exact X_mul_mem_orderSet_succ (mem_oddOrderOneSet_iff_oddBisect_mem_orderSet_zero.mp hf₂).2
+
 /-- For `f₂ ∈ oddOrderOneSet R`, `coeff 1 (evenBisect (X * f₂))` is a unit. -/
 theorem oddOrderOneSet_isUnit_coeff_one_evenBisect_X_mul {f₂ : R⟦X⟧} (hf₂ : f₂ ∈ oddOrderOneSet R) :
     IsUnit (coeff 1 (evenBisect (X * f₂))) :=
   (mem_orderSet_one_iff.mp (oddOrderOneSet_evenBisect_X_mul_mem_orderSet_one hf₂)).2
+
 /-- For `ψ ∈ oddOrderOneSet R`, `coeff 1 ψ` is a unit. -/
 theorem oddOrderOneSet_isUnit_coeff_one {ψ : R⟦X⟧} (hψ : ψ ∈ oddOrderOneSet R) :
     IsUnit (coeff 1 ψ) :=
@@ -537,8 +580,11 @@ namespace SprugnoliGroup
 /-- Identity element `(1, X, X)` of `SprugnoliGroup R`. -/
 instance instOne : One (SprugnoliGroup R) :=
   ⟨⟨1, X, X, one_mem_orderSet_zero, X_mem_orderSet_one, X_mem_oddOrderOneSet⟩⟩
+
 @[simp] theorem one_g : (1 : SprugnoliGroup R).g = 1 := by rfl
+
 @[simp] theorem one_f₁ : (1 : SprugnoliGroup R).f₁ = X := by rfl
+
 @[simp] theorem one_f₂ : (1 : SprugnoliGroup R).f₂ = X := by rfl
 
 private lemma mul_f₂_inner_eq (A B : SprugnoliGroup R) :
@@ -580,9 +626,11 @@ instance instMul : Mul (SprugnoliGroup R) where
 
 @[simp] theorem mul_g (A B : SprugnoliGroup R) :
     (A * B).g = sprugnoliAct A.g A.f₁ A.f₂ B.g := by rfl
+
 theorem mul_f₁ (A B : SprugnoliGroup R) :
     (A * B).f₁ = sprugnoliAct A.g A.f₁ A.f₂ (B.g * B.f₁) *
       Ring.inverse (sprugnoliAct A.g A.f₁ A.f₂ B.g) := by rfl
+
 theorem mul_f₂ (A B : SprugnoliGroup R) :
     (A * B).f₂ = shiftX (sprugnoliAct A.g A.f₁ A.f₂ (B.g * X * B.f₂) *
       Ring.inverse (sprugnoliAct A.g A.f₁ A.f₂ B.g)) := by rfl
@@ -592,6 +640,7 @@ theorem mul_f₂ (A B : SprugnoliGroup R) :
 theorem mul_f₂_eq_shiftX_subst (A B : SprugnoliGroup R) :
     (A * B).f₂ = shiftX ((evenBisect (X * B.f₂)).subst (X * A.f₂)) := by
   rw [mul_f₂, mul_f₂_inner_eq]
+
 /-- Closure of `f₂ = X` under the Sprugnoli product. -/
 theorem mul_f₂_of_eq_X {A B : SprugnoliGroup R} (hA : A.f₂ = X) (hB : B.f₂ = X) :
     (A * B).f₂ = X := by
@@ -603,13 +652,16 @@ theorem mul_f₂_of_eq_X {A B : SprugnoliGroup R} (hA : A.f₂ = X) (hB : B.f₂
 /-- Infinite lower-triangular matrix representation `S(A) ∈ Matrix.LowerTriangularInf R`. -/
 def toLowerTriangular (A : SprugnoliGroup R) : Matrix.LowerTriangularInf R :=
   sprugnoliLowerTriangular A.g A.f₁ A.f₂ A.constantCoeff_f₁ A.constantCoeff_f₂
+
 @[simp] theorem toLowerTriangular_entry (A : SprugnoliGroup R) (n k : ℕ) :
     A.toLowerTriangular.entry n k = coeff n (A.g * A.f₁ ^ (k % 2) * (X * A.f₂) ^ (k / 2)) := by rfl
+
 @[simp] theorem truncAlgHom_toLowerTriangular (N : ℕ) (A : SprugnoliGroup R) :
     Matrix.LowerTriangularInf.truncAlgHom R N A.toLowerTriangular =
       sprugnoliTrunc N A.g A.f₁ A.f₂ := by
   ext i j
   rw [Matrix.LowerTriangularInf.truncAlgHom_apply, toLowerTriangular_entry, sprugnoliTrunc_apply]
+
 /-- The identity Sprugnoli triple `(1, X, X)` maps to `1 : Matrix.LowerTriangularInf R`. -/
 @[simp] theorem toLowerTriangular_one : (1 : SprugnoliGroup R).toLowerTriangular = 1 := by
   ext n k; rw [toLowerTriangular_entry, one_g, one_f₁, one_f₂, ← sprugnoliArray_apply,
@@ -679,11 +731,16 @@ instance instMonoid : Monoid (SprugnoliGroup R) where
 /-- Appell triple `(g, X, X) ∈ SprugnoliGroup R` associated to `g ∈ orderSet R 0`. -/
 def appell (g : R⟦X⟧) (hg : g ∈ orderSet R 0) : SprugnoliGroup R :=
   ⟨g, X, X, hg, X_mem_orderSet_one, X_mem_oddOrderOneSet⟩
+
 @[simp] theorem appell_g (g : R⟦X⟧) (hg : g ∈ orderSet R 0) : (appell g hg).g = g := by rfl
+
 @[simp] theorem appell_f₁ (g : R⟦X⟧) (hg : g ∈ orderSet R 0) : (appell g hg).f₁ = X := by rfl
+
 @[simp] theorem appell_f₂ (g : R⟦X⟧) (hg : g ∈ orderSet R 0) : (appell g hg).f₂ = X := by rfl
+
 /-- The identity Appell triple `appell 1 ...` equals `1`. -/
 @[simp] theorem appell_one : appell (1 : R⟦X⟧) one_mem_orderSet_zero = 1 := by rfl
+
 /-- Multiplicativity of `SprugnoliGroup.appell`. -/
 theorem appell_mul {g u : R⟦X⟧} (hg : g ∈ orderSet R 0) (hu : u ∈ orderSet R 0) :
     appell g hg * appell u hu = appell (g * u) (mul_mem_orderSet hg hu) := by
@@ -699,6 +756,7 @@ theorem appell_mul {g u : R⟦X⟧} (hg : g ∈ orderSet R 0) (hu : u ∈ orderS
 theorem mem_orderSet_one_evenBisect_X_mul_f₂ (A : SprugnoliGroup R) :
     evenBisect (X * A.f₂) ∈ orderSet R 1 :=
   oddOrderOneSet_evenBisect_X_mul_mem_orderSet_one A.mem_oddOrderOneSet_f₂
+
 /-- For `A : SprugnoliGroup R`, `coeff 1 (evenBisect (X * A.f₂))` is a unit in `R`. -/
 theorem isUnit_coeff_one_evenBisect_X_mul_f₂ (A : SprugnoliGroup R) :
     IsUnit (coeff 1 (evenBisect (X * A.f₂))) :=
@@ -751,13 +809,16 @@ def invCore (A : SprugnoliGroup R) : SprugnoliGroup R :=
     mem_oddOrderOneSet_f₂ := by
       exact shiftX_expand_two_mem_oddOrderOneSet
         A.substInv_evenBisect_X_mul_f₂_mem_orderSet_one }
+
 @[simp] theorem invCore_g (A : SprugnoliGroup R) : A.invCore.g = 1 := by rfl
+
 theorem invCore_f₁ (A : SprugnoliGroup R) :
     A.invCore.f₁ = (X - (evenBisect A.f₁).subst (expand 2 two_ne_zero
       ((evenBisect (X * A.f₂)).substInvOfIsUnit A.isUnit_coeff_one_evenBisect_X_mul_f₂))) *
       Ring.inverse ((oddBisect A.f₁).subst (expand 2 two_ne_zero
         ((evenBisect (X * A.f₂)).substInvOfIsUnit A.isUnit_coeff_one_evenBisect_X_mul_f₂))) := by
   rfl
+
 theorem invCore_f₂ (A : SprugnoliGroup R) :
     A.invCore.f₂ = shiftX (expand 2 two_ne_zero
       ((evenBisect (X * A.f₂)).substInvOfIsUnit A.isUnit_coeff_one_evenBisect_X_mul_f₂)) := by
@@ -767,6 +828,7 @@ theorem invCore_f₂ (A : SprugnoliGroup R) :
 instance instInv : Inv (SprugnoliGroup R) where
   inv A := A.invCore *
     appell (Ring.inverse A.g) (ringInverse_mem_orderSet_zero A.mem_orderSet_zero_g)
+
 /-- Explicit two-sided inverse factorization `A⁻¹ = A.invCore * appell (Ring.inverse A.g) ...`. -/
 theorem inv_eq_invCore_mul_appell (A : SprugnoliGroup R) :
     A⁻¹ = A.invCore *
@@ -832,6 +894,7 @@ theorem inv_f₂ (A : SprugnoliGroup R) :
     rw [← sq X, ← expand_X 2 two_ne_zero, evenBisect_expand_two]
   rw [inv_eq_invCore_mul_appell, mul_f₂_eq_shiftX_subst, appell_f₂, hev,
     X_subst_of_constantCoeff_eq_zero (by simp), shiftX_X_mul, invCore_f₂]
+
 /-- Inversion of Appell triples: `(appell g hg)⁻¹ = appell (Ring.inverse g) ...`. -/
 theorem appell_inv {g : R⟦X⟧} (hg : g ∈ orderSet R 0) :
     (appell g hg)⁻¹ = appell (Ring.inverse g) (ringInverse_mem_orderSet_zero hg) :=
@@ -843,11 +906,14 @@ def toLowerTriangularHom : SprugnoliGroup R →* Matrix.LowerTriangularInf R whe
   toFun := toLowerTriangular
   map_one' := toLowerTriangular_one
   map_mul' := toLowerTriangular_mul
+
 @[simp] theorem toLowerTriangularHom_apply (A : SprugnoliGroup R) :
     toLowerTriangularHom A = A.toLowerTriangular := by rfl
+
 /-- Principal `N × N` group homomorphism `SprugnoliGroup R →* GL (Fin N) R`. -/
 def truncGLHom (N : ℕ) : SprugnoliGroup R →* Matrix.GeneralLinearGroup (Fin N) R :=
   ((Matrix.LowerTriangularInf.truncAlgHom R N).toMonoidHom.comp toLowerTriangularHom).toHomUnits
+
 @[simp] theorem coe_truncGLHom (N : ℕ) (A : SprugnoliGroup R) :
     (truncGLHom N A : Matrix (Fin N) (Fin N) R) = sprugnoliTrunc N A.g A.f₁ A.f₂ := by
   change Matrix.LowerTriangularInf.truncAlgHom R N A.toLowerTriangular = _
@@ -855,6 +921,7 @@ def truncGLHom (N : ℕ) : SprugnoliGroup R →* Matrix.GeneralLinearGroup (Fin 
 
 /-- Scalar action of `SprugnoliGroup R` on `R⟦X⟧` via `PowerSeries.sprugnoliAct`. -/
 instance instSMul : SMul (SprugnoliGroup R) R⟦X⟧ := ⟨fun A h ↦ sprugnoliAct A.g A.f₁ A.f₂ h⟩
+
 theorem smul_def (A : SprugnoliGroup R) (h : R⟦X⟧) :
     A • h = sprugnoliAct A.g A.f₁ A.f₂ h := by rfl
 
@@ -886,12 +953,15 @@ instance instDistribMulAction : DistribMulAction (SprugnoliGroup R) R⟦X⟧ whe
 instance instSMulCommClass : SMulCommClass (SprugnoliGroup R) R R⟦X⟧ where
   smul_comm A r h := by
     rw [smul_def, smul_def, ← sprugnoliActLinearMap_apply, map_smul, sprugnoliActLinearMap_apply]
+
 /-- Symmetric `SMulCommClass R (SprugnoliGroup R) R⟦X⟧` instance. -/
 instance instSMulCommClassSymm : SMulCommClass R (SprugnoliGroup R) R⟦X⟧ :=
   SMulCommClass.symm (SprugnoliGroup R) R R⟦X⟧
+
 /-- Each `A : SprugnoliGroup R` acts on `R⟦X⟧` as an `R`-linear automorphism. -/
 def actLinearEquiv (A : SprugnoliGroup R) : R⟦X⟧ ≃ₗ[R] R⟦X⟧ :=
   DistribMulAction.toLinearEquiv R R⟦X⟧ A
+
 @[simp] theorem actLinearEquiv_apply (A : SprugnoliGroup R) (h : R⟦X⟧) :
     A.actLinearEquiv h = sprugnoliAct A.g A.f₁ A.f₂ h := by rfl
 
@@ -901,9 +971,11 @@ def unitsToSprugnoliHom : R⟦X⟧ˣ →* SprugnoliGroup R where
   map_one' := by rfl
   map_mul' u v := (appell_mul (mem_orderSet_zero_iff_isUnit.mpr u.isUnit)
     (mem_orderSet_zero_iff_isUnit.mpr v.isUnit)).symm
+
 @[simp] theorem unitsToSprugnoliHom_apply (u : R⟦X⟧ˣ) :
     unitsToSprugnoliHom u = appell (u : R⟦X⟧) (mem_orderSet_zero_iff_isUnit.mpr u.isUnit) := by
   rfl
+
 /-- Injectivity of the Appell group homomorphism `unitsToSprugnoliHom`. -/
 theorem unitsToSprugnoliHom_injective : Function.Injective (unitsToSprugnoliHom (R := R)) :=
   fun _ _ h ↦ Units.ext (congrArg SprugnoliGroup.g h)
@@ -942,12 +1014,14 @@ end SprugnoliGroup
 @[simp] theorem sprugnoliArray_X_X (g : R⟦X⟧) : sprugnoliArray g X X = riordanCoeff g X := by
   ext n k; rw [sprugnoliArray_apply, riordanCoeff_eq, mul_assoc, ← sq X, ← pow_mul, ← pow_add,
     show k % 2 + 2 * (k / 2) = k by omega]
+
 /-- Principal `N × N` Appell specialization `S_N(g, X, X) = T_N(g, X)`. -/
 @[simp] theorem sprugnoliTrunc_X_X (N : ℕ) (g : R⟦X⟧) :
     sprugnoliTrunc N g X X = riordanTrunc N g X := by
   ext i j
   rw [sprugnoliTrunc_apply, ← sprugnoliArray_apply, sprugnoliArray_X_X, riordanCoeff_eq,
     riordanTrunc_apply]
+
 /-- Bivariate generating function of an Appell-type Sprugnoli array `S(g, X, X)`. -/
 theorem bivGenFun_sprugnoliArray_X_X (g : R⟦X⟧) :
     bivGenFun (sprugnoliArray g X X) = bivX g * Ring.inverse (1 - bivY * bivX X) := by

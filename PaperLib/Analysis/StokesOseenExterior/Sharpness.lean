@@ -51,43 +51,53 @@ section PrivateHelpers
 private lemma isSmoothCompactSupportedOn_zero (Ω : Set Euclid3) :
     IsSmoothCompactSupportedOn Ω (fun _ : Euclid3 ↦ (0 : ℝ)) :=
   ⟨HasCompactSupport.zero, contDiff_const, by simp⟩
+
 private lemma isSmoothCompactComplexTestOn_ofReal {Ω : Set Euclid3} {χ : Euclid3 → ℝ}
     (hχ : IsSmoothCompactSupportedOn Ω χ) :
     IsSmoothCompactComplexTestOn Ω (fun x ↦ (χ x : ℂ)) :=
   ⟨by simpa using hχ, by simpa using isSmoothCompactSupportedOn_zero Ω⟩
+
 private lemma integrable_ofReal_smooth {Ω : Set Euclid3} {f : Euclid3 → ℝ}
     (hf : IsSmoothCompactSupportedOn Ω f) :
     Integrable (fun x ↦ (f x : ℂ)) (volume.restrict Ω) :=
   ((Complex.continuous_ofReal.comp hf.2.1.continuous).integrable_of_hasCompactSupport
     (hf.1.comp_left Complex.ofReal_zero)).integrableOn
+
 private lemma memLp_ofReal_smooth {Ω : Set Euclid3} {f : Euclid3 → ℝ}
     (hf : IsSmoothCompactSupportedOn Ω f) (q : ℝ) :
     MemLp (fun x ↦ (f x : ℂ)) (ENNReal.ofReal q) (volume.restrict Ω) :=
   ((Complex.continuous_ofReal.comp hf.2.1.continuous).memLp_of_hasCompactSupport
     (hf.1.comp_left Complex.ofReal_zero)).restrict Ω
+
 private lemma curlBumpVec3_not_ae_zero {Ω : Set Euclid3} {χ : Euclid3 → ℝ}
     (hd2 : ¬ (partialDerivReal 2 χ =ᵐ[volume.restrict Ω] 0)) :
     ¬ (curlBumpVec3 χ =ᵐ[volume.restrict Ω] 0) :=
   fun hae ↦ hd2 (hae.mono fun _ hx ↦ Complex.ofReal_eq_zero.mp
     (by simpa using congrArg (fun v : Vec3C ↦ v 1) hx))
+
 private lemma single_zero_one_ne_zero :
     (EuclideanSpace.single (0 : Fin 3) (1 : ℂ) : Vec3C) ≠ 0 := fun h0 ↦
   one_ne_zero (show (1 : ℂ) = 0 by simpa using congrArg (fun w : Vec3C ↦ w 0) h0)
+
 private lemma truncatedDomain_compl_closedBall_eq_shell {r₁ r₂ : ℝ} :
     truncatedDomain (closedBall (0 : Euclid3) r₁)ᶜ r₂ = sphericalShell 3 r₁ r₂ := by
   ext x; simp only [mem_truncatedDomain, mem_compl_iff, mem_closedBall, dist_zero_right, not_le,
     mem_sphericalShell]
+
 private lemma shell_trunc_props {r : ℝ} (hr : 1 < r) :
     let ΩR := truncatedDomain (closedBall (0 : Euclid3) 1)ᶜ r
     IsOpen ΩR ∧ ΩR.Nonempty ∧ 0 < volume ΩR := by
   intro ΩR; dsimp [ΩR]; rw [truncatedDomain_compl_closedBall_eq_shell]
   exact ⟨isOpen_sphericalShell 3 1 r, sphericalShell_nonempty_of_lt (by omega) zero_le_one hr,
     volume_sphericalShell_pos (by omega) zero_le_one hr⟩
+
 private lemma unitMultiIndex_ne_zero (k : Fin 3) : unitMultiIndex k ≠ 0 := fun h0 ↦ by
   have hk := congrFun h0 k; simp at hk
+
 private lemma unitMultiIndex_add_ne_zero (k l : Fin 3) :
     unitMultiIndex k + unitMultiIndex l ≠ 0 := fun h0 ↦ by
   have hk := congrFun h0 k; simp at hk
+
 private lemma setIntegral_multiIndexPartialDeriv_eq_zero {Ω : Set Euclid3} {α : Fin 3 → ℕ}
     (hα : α ≠ 0) {φ : Euclid3 → ℝ} (hφ : IsSmoothCompactSupportedOn Ω φ) :
     ∫ x in Ω, multiIndexPartialDeriv α φ x = 0 := by
@@ -102,6 +112,7 @@ private lemma setIntegral_multiIndexPartialDeriv_eq_zero {Ω : Set Euclid3} {α 
     multiIndexPartialDeriv_unitMultiIndex]
   exact setIntegral_partialDeriv_eq_zero_of_isSmoothCompactSupportedOn
     (hφ.multiIndexPartialDeriv β) k
+
 private lemma setIntegral_ofReal_multiIndexPartialDeriv_eq_zero {Ω : Set Euclid3}
     {α : Fin 3 → ℕ} (hα : α ≠ 0) {φ : Euclid3 → ℝ}
     (hφ : IsSmoothCompactSupportedOn Ω φ) :
@@ -109,11 +120,13 @@ private lemma setIntegral_ofReal_multiIndexPartialDeriv_eq_zero {Ω : Set Euclid
   rw [show ∫ x in Ω, (multiIndexPartialDeriv α φ x : ℂ) =
       ((∫ x in Ω, multiIndexPartialDeriv α φ x : ℝ) : ℂ) from integral_ofReal,
     setIntegral_multiIndexPartialDeriv_eq_zero hα hφ, Complex.ofReal_zero]
+
 private lemma setIntegral_ofReal_partialDeriv_eq_zero {Ω : Set Euclid3} (k : Fin 3)
     {φ : Euclid3 → ℝ} (hφ : IsSmoothCompactSupportedOn Ω φ) :
     ∫ x in Ω, (partialDerivReal k φ x : ℂ) = 0 := by
   simpa only [multiIndexPartialDeriv_unitMultiIndex] using
     setIntegral_ofReal_multiIndexPartialDeriv_eq_zero (unitMultiIndex_ne_zero k) hφ
+
 private lemma isZeroMeanOn_ofReal_partialDeriv {Ω : Set Euclid3} (k : Fin 3) {χ : Euclid3 → ℝ}
     (hχ : IsSmoothCompactSupportedOn Ω χ) :
     IsZeroMeanOn Ω (fun x ↦ (partialDerivReal k χ x : ℂ)) :=
@@ -125,10 +138,12 @@ private lemma hasMultiIndexWeakDeriv_const_zero (Ω : Set Euclid3) {α : Fin 3 �
   ⟨locallyIntegrableOn_const c, locallyIntegrableOn_const 0, fun φ hφ ↦ by
     simp only [Pi.zero_apply, zero_mul, integral_zero, mul_zero, integral_const_mul,
       setIntegral_multiIndexPartialDeriv_eq_zero hα hφ]⟩
+
 private lemma hasWeakGradScalarOn_const (Ω : Set Euclid3) (c : ℂ) :
     HasWeakGradScalarOn Ω (fun _ ↦ c) 0 := fun k ↦
   ⟨hasMultiIndexWeakDeriv_const_zero Ω (unitMultiIndex_ne_zero k) c.re,
     hasMultiIndexWeakDeriv_const_zero Ω (unitMultiIndex_ne_zero k) c.im⟩
+
 private lemma hasWeakSpatialHessVec_const (Ω : Set Euclid3) (v : Vec3C) :
     HasWeakSpatialHessVec Ω (fun _ ↦ v) 0 0 :=
   ⟨fun j k ↦ ⟨hasMultiIndexWeakDeriv_const_zero Ω (unitMultiIndex_ne_zero k) (v j).re,
@@ -146,6 +161,7 @@ private lemma lpNorm_pos_of_memLp_not_ae_zero {E : Type*} [NormedAddCommGroup E]
   lt_of_le_of_ne lpNorm_nonneg (Ne.symm fun h0 ↦ hnz
     ((eLpNorm_eq_zero_iff (ENNReal.ofReal_pos.mpr hq).ne').mp
       ((ENNReal.toReal_eq_zero_iff _).mp h0 |>.resolve_right hf.eLpNorm_lt_top.ne)))
+
 private lemma lpNorm_const_pos_of_pos_lt_top {E : Type*} [NormedAddCommGroup E] {U : Set Euclid3}
     {c : E} (hc : c ≠ 0) (hpos : 0 < volume U) (hfin : volume U < ⊤) {q : ℝ} (hq : 0 < q) :
     0 < lpNorm (fun _ : Euclid3 ↦ c) (ENNReal.ofReal q) (volume.restrict U) := by
@@ -155,6 +171,7 @@ private lemma lpNorm_const_pos_of_pos_lt_top {E : Type*} [NormedAddCommGroup E] 
   rw [show {a : Euclid3 | ¬ c = 0} = Set.univ by ext; simp [hc],
     Measure.restrict_apply_univ] at hae
   exact hpos.ne' hae
+
 private lemma not_ae_zero_const_of_open_nonempty {E : Type*} [NormedAddCommGroup E]
     {Ω : Set Euclid3} (hΩ : IsOpen Ω) (hne : Ω.Nonempty) {c : E} (hc : c ≠ 0) :
     ¬ ((fun _ : Euclid3 ↦ c) =ᵐ[volume.restrict Ω] 0) := by
@@ -189,6 +206,7 @@ private lemma continuous_hasCompactSupport_of_coord {ι : Type*} [Finite ι] {Ω
     HasCompactSupport.of_support_subset_isCompact hK hsub,
     (closure_minimal hsub hK.isClosed).trans (iUnion_subset fun i ↦
       union_subset (hf i).2.2 (hg i).2.2)⟩
+
 private lemma continuous_hasCompactSupport_of_isSmoothCompactVec3TestOn {Ω : Set Euclid3}
     {v : Euclid3 → Vec3C} (hv : IsSmoothCompactVec3TestOn Ω v) :
     (Continuous v ∧ HasCompactSupport v ∧ tsupport v ⊆ Ω) ∧
@@ -214,6 +232,7 @@ private lemma partialDerivReal_comp_sub (a : Euclid3) (k : Fin 3) {f : Euclid3 �
       ((fderiv ℝ f (x - a)).comp (ContinuousLinearMap.id ℝ Euclid3)) x :=
     (hf.differentiable (by simp) (x - a)).hasFDerivAt.comp x ((hasFDerivAt_id x).sub_const a)
   rw [hfd.fderiv]; rfl
+
 private lemma multiIndexPartialDeriv_comp_sub (a : Euclid3) (α : Fin 3 → ℕ)
     {f : Euclid3 → ℝ} (hf : ContDiff ℝ ∞ f) (x : Euclid3) :
     multiIndexPartialDeriv α (fun y ↦ f (y - a)) x = multiIndexPartialDeriv α f (x - a) := by
@@ -233,6 +252,7 @@ private lemma multiIndexPartialDeriv_comp_sub (a : Euclid3) (α : Fin 3 → ℕ)
     (fun y ↦ f (y - a)))) x = _
   rw [funext (hit 2 (α 2) f hf), funext (hit 1 (α 1) _ (hcd 2 (α 2) f hf)),
     hit 0 (α 0) _ (hcd 1 (α 1) _ (hcd 2 (α 2) f hf)) x]; rfl
+
 private lemma lpNorm_comp_sub_exterior {E : Type} [NormedAddCommGroup E] {Ω : Set Euclid3}
     (hΩm : MeasurableSet Ω) {g : Euclid3 → E} {a : Euclid3} {q : ℝ}
     (hg_ae : AEStronglyMeasurable g volume) (hsupp : ∀ x, x ∉ Ω → g (x - a) = 0) :
@@ -245,6 +265,7 @@ private lemma lpNorm_comp_sub_exterior {E : Type} [NormedAddCommGroup E] {Ω : S
   rw [lpNorm, ← eLpNorm_indicator_eq_eLpNorm_restrict hΩm.nullMeasurableSet, hind]
   change (eLpNorm (g ∘ fun x ↦ x - a) (ENNReal.ofReal q) volume).toReal = _
   rw [eLpNorm_comp_measurePreserving hg_ae (measurePreserving_sub_right volume a)]; rfl
+
 private lemma setIntegral_divOfGrad_classicalGrad_eq_zero {U : Set Euclid3} {Φ : Euclid3 → Vec3C}
     (hΦ : IsSmoothCompactVec3TestOn U Φ) :
     ∫ x in U, divOfGrad (classicalGradVec3C Φ x) = 0 := by
@@ -262,6 +283,7 @@ private lemma setIntegral_divOfGrad_classicalGrad_eq_zero {U : Set Euclid3} {Φ 
       ((integrable_ofReal_smooth ((hΦ k).2.partialDerivReal k)).const_mul Complex.I),
     integral_const_mul, setIntegral_ofReal_partialDeriv_eq_zero k (hΦ k).1,
     setIntegral_ofReal_partialDeriv_eq_zero k (hΦ k).2]; simp
+
 private lemma memLp_continuous_hasCompactSupport_torusSpace {E : Type*} [NormedAddCommGroup E]
     (T : ℝ) [Fact (0 < T)] {f : Euclid3 → E} (hf_c : Continuous f) (hf_s : HasCompactSupport f)
     (q : ℝ) :
@@ -273,9 +295,11 @@ private lemma memLp_continuous_hasCompactSupport_torusSpace {E : Type*} [NormedA
 private noncomputable abbrev lTest (T : ℝ) (φ : ℝ × Euclid3 → ℝ)
     (hφ : IsPeriodicSpaceTimeTest T φ) (q : AddCircle T × Euclid3) : ℂ :=
   (liftPeriodicSpaceTime T φ hφ.2.1 q : ℂ)
+
 private noncomputable abbrev lTime (T : ℝ) (φ : ℝ × Euclid3 → ℝ)
     (hφ : IsPeriodicSpaceTimeTest T φ) (q : AddCircle T × Euclid3) : ℂ :=
   (liftPeriodicSpaceTime T _ (timePartialSpaceTime_periodic hφ.2.1) q : ℂ)
+
 private noncomputable abbrev lSpace (T : ℝ) (α : Fin 3 → ℕ) (φ : ℝ × Euclid3 → ℝ)
     (hφ : IsPeriodicSpaceTimeTest T φ) (q : AddCircle T × Euclid3) : ℂ :=
   (liftPeriodicSpaceTime T _ (spaceMultiPartialSpaceTime_periodic α hφ.2.1) q : ℂ)
@@ -288,6 +312,7 @@ private lemma integrable_stationary_mul_lift_test (T : ℝ) [Fact (0 < T)] {g : 
   exact ((hg.comp continuous_snd).mul (Complex.continuous_ofReal.comp
     (continuous_liftPeriodicSpaceTime T hψ.1.continuous hψ.2.1))).integrable_of_hasCompactSupport
     (((hasCompactSupport_liftPeriodicSpaceTime hψ.2.1 hR).comp_left Complex.ofReal_zero).mul_left)
+
 private lemma integral_torusSpace_timePartial_eq_zero (T : ℝ) [Fact (0 < T)]
     {φ : ℝ × Euclid3 → ℝ} (hφ : IsPeriodicSpaceTimeTest T φ) :
     ∫ q, lTime T φ hφ q ∂(torusSpaceMeasure T) = 0 := by
@@ -304,6 +329,7 @@ private lemma integral_torusSpace_timePartial_eq_zero (T : ℝ) [Fact (0 < T)]
         (timePartialSpaceTime_periodic hφ.2.1) (t, x)
         ∂(@AddCircle.haarAddCircle T _) : ℝ) : ℂ) from integral_ofReal,
     integral_haarAddCircle_timePartialSpaceTime_eq_zero T hφ x, Complex.ofReal_zero]; rfl
+
 private lemma integral_torusSpace_spacePartial_eq_zero (T : ℝ) [Fact (0 < T)] {α : Fin 3 → ℕ}
     (hα : α ≠ 0) {φ : ℝ × Euclid3 → ℝ} (hφ : IsPeriodicSpaceTimeTest T φ) :
     ∫ q, lSpace T α φ hφ q ∂(torusSpaceMeasure T) = 0 := by
@@ -320,12 +346,14 @@ private lemma integral_torusSpace_spacePartial_eq_zero (T : ℝ) [Fact (0 < T)] 
         (spaceMultiPartialSpaceTime_periodic α hφ.2.1) ((τ : AddCircle T), x) : ℂ)) =
       fun x ↦ (multiIndexPartialDeriv α (fun y ↦ φ (τ, y)) x : ℂ) by
     ext x; rw [liftPeriodicSpaceTime_coe, spaceMultiPartialSpaceTime_apply], h0]; rfl
+
 private lemma hasSpaceTimeSpatialWeakDeriv_const (T : ℝ) [Fact (0 < T)] {α : Fin 3 → ℕ}
     (hα : α ≠ 0) (c : ℂ) :
     HasSpaceTimeSpatialWeakDeriv T α (fun _ : AddCircle T × Euclid3 ↦ c) 0 :=
   ⟨locallyIntegrable_const c, locallyIntegrable_const 0, fun φ hφ ↦ by
     simp only [Pi.zero_apply]
     rw [integral_const_mul, integral_torusSpace_spacePartial_eq_zero T hα hφ, mul_zero]; simp⟩
+
 private lemma integral_sub_add_sub {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {a b c d : α → ℂ} (ha : Integrable a μ) (hb : Integrable b μ) (hc : Integrable c μ)
     (hd : Integrable d μ) : ∫ q, (a q - b q + c q - d q) ∂μ =
@@ -333,6 +361,7 @@ private lemma integral_sub_add_sub {α : Type*} [MeasurableSpace α] {μ : Measu
   have hab : Integrable (fun q ↦ a q - b q) μ := ha.sub hb
   have habc : Integrable (fun q ↦ a q - b q + c q) μ := hab.add hc
   rw [integral_sub habc hd, integral_add hab hc, integral_sub ha hb]
+
 private lemma integral_finsetSum_stationary_spaceDeriv {ι : Type*} [Fintype ι] {T : ℝ}
     [Fact (0 < T)] {α : ι → Fin 3 → ℕ} {u₀ w₀ : ι → Euclid3 → ℂ}
     (hu : ∀ i, Continuous (u₀ i)) (hw : ∀ i, Continuous (w₀ i))
@@ -349,6 +378,7 @@ private lemma integral_finsetSum_stationary_spaceDeriv {ι : Type*} [Fintype ι]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [(hd i).2.2 (ψ i) (hψ i), ← integral_const_mul]
   exact integral_congr_ae (Eventually.of_forall fun _ ↦ by ring)
+
 private lemma oseen_test_rearrange (lam : ℂ) {a b c d : Fin 3 → ℂ}
     {f : Fin 3 → Fin 3 → ℂ} (p : ℂ) :
     (∑ j : Fin 3, a j * (b j - (∑ k : Fin 3, f j k) + lam * c j)) - p * ∑ k : Fin 3, d k =
@@ -356,6 +386,7 @@ private lemma oseen_test_rearrange (lam : ℂ) {a b c d : Fin 3 → ℂ}
       (∑ j : Fin 3, (lam * a j) * c j) - ∑ k : Fin 3, p * d k := by
   simp only [mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.mul_sum,
     Fintype.sum_prod_type]; congr 2; exact Finset.sum_congr rfl fun j _ ↦ by ring
+
 private lemma oseen_rhs_rearrange (lam s : ℂ) {v Dv Dp φ : Fin 3 → ℂ}
     {D2v : Fin 3 → Fin 3 → ℂ} :
     (∑ j : Fin 3, (Complex.I * s * v j) * φ j) -
@@ -367,6 +398,7 @@ private lemma oseen_rhs_rearrange (lam s : ℂ) {v Dv Dp φ : Fin 3 → ℂ}
   simp only [neg_one_sq, pow_one, one_mul, neg_mul, Fintype.sum_prod_type, ← Finset.sum_mul,
     ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
+
 private lemma isDistributionalModifiedTimePeriodicOseen_of_stationary
     (T lam s : ℝ) [Fact (0 < T)] {v₀ : Euclid3 → Vec3C} {Dv₀ : Euclid3 → Mat3C}
     {D2v₀ : Euclid3 → Hess3C} {p₀ : Euclid3 → ℂ} {Dp₀ : Euclid3 → Vec3C}

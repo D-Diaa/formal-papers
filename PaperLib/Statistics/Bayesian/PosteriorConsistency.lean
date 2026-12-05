@@ -45,23 +45,29 @@ variable {Ξ Θ : Type*}
 
 /-- Product likelihood $L_N(\theta; s) := \prod_{i \in \mathrm{Fin}\,N} f(s_i, \theta)$. -/
 def sampleLikelihood (f : Ξ → Θ → ℝ) (N : ℕ) (s : Fin N → Ξ) (θ : Θ) : ℝ := ∏ i : Fin N, f (s i) θ
+
 /-- Function-level unfolding for `ProbabilityTheory.sampleLikelihood`. -/
 lemma sampleLikelihood_def (f : Ξ → Θ → ℝ) (N : ℕ) (s : Fin N → Ξ) :
     sampleLikelihood f N s = fun θ ↦ ∏ i : Fin N, f (s i) θ := by rfl
+
 /-- Pointwise evaluation for `ProbabilityTheory.sampleLikelihood`. -/
 @[simp, grind =] lemma sampleLikelihood_apply (f : Ξ → Θ → ℝ) (N : ℕ) (s : Fin N → Ξ) (θ : Θ) :
     sampleLikelihood f N s θ = ∏ i : Fin N, f (s i) θ := by rfl
+
 /-- Empty-sample normalization $L_0(\theta; s) = 1$ for `sampleLikelihood`. -/
 @[grind =] lemma sampleLikelihood_zero (f : Ξ → Θ → ℝ) (s : Fin 0 → Ξ) (θ : Θ) :
     sampleLikelihood f 0 s θ = 1 := by simp [sampleLikelihood_apply]
+
 /-- One-step product recursion for `sampleLikelihood` on `Fin (N + 1)`. -/
 lemma sampleLikelihood_succ (f : Ξ → Θ → ℝ) (N : ℕ) (s : Fin (N + 1) → Ξ) (θ : Θ) :
     sampleLikelihood f (N + 1) s θ =
       sampleLikelihood f N (fun i ↦ s i.castSucc) θ * f (s (Fin.last N)) θ := by
   simp [sampleLikelihood_apply, Fin.prod_univ_castSucc]
+
 /-- Nonnegative component densities yield nonnegative `sampleLikelihood`. -/
 theorem sampleLikelihood_nonneg {f : Ξ → Θ → ℝ} {N : ℕ} {s : Fin N → Ξ} {θ : Θ}
     (hf : ∀ i, 0 ≤ f (s i) θ) : 0 ≤ sampleLikelihood f N s θ := Finset.prod_nonneg fun i _ ↦ hf i
+
 /-- Positive component densities yield positive `sampleLikelihood`. -/
 theorem sampleLikelihood_pos {f : Ξ → Θ → ℝ} {N : ℕ} {s : Fin N → Ξ} {θ : Θ}
     (hf : ∀ i, 0 < f (s i) θ) : 0 < sampleLikelihood f N s θ := Finset.prod_pos fun i _ ↦ hf i
@@ -69,20 +75,25 @@ theorem sampleLikelihood_pos {f : Ξ → Θ → ℝ} {N : ℕ} {s : Fin N → Ξ
 /-- Additive log-likelihood $\sum_{i \in \mathrm{Fin}\,N} \log f(s_i, \theta)$. -/
 noncomputable def sampleLogLikelihood (f : Ξ → Θ → ℝ) (N : ℕ) (s : Fin N → Ξ) (θ : Θ) : ℝ :=
   ∑ i : Fin N, Real.log (f (s i) θ)
+
 /-- Function-level unfolding for `ProbabilityTheory.sampleLogLikelihood`. -/
 lemma sampleLogLikelihood_def (f : Ξ → Θ → ℝ) (N : ℕ) (s : Fin N → Ξ) :
     sampleLogLikelihood f N s = fun θ ↦ ∑ i : Fin N, Real.log (f (s i) θ) := by rfl
+
 /-- Pointwise evaluation for `ProbabilityTheory.sampleLogLikelihood`. -/
 @[simp, grind =] lemma sampleLogLikelihood_apply (f : Ξ → Θ → ℝ) (N : ℕ) (s : Fin N → Ξ) (θ : Θ) :
     sampleLogLikelihood f N s θ = ∑ i : Fin N, Real.log (f (s i) θ) := by rfl
+
 /-- Empty-sample normalization $\ell_0(\theta; s) = 0$ for `sampleLogLikelihood`. -/
 @[grind =] lemma sampleLogLikelihood_zero (f : Ξ → Θ → ℝ) (s : Fin 0 → Ξ) (θ : Θ) :
     sampleLogLikelihood f 0 s θ = 0 := by simp [sampleLogLikelihood_apply]
+
 /-- One-step additive recursion for `sampleLogLikelihood` on `Fin (N + 1)`. -/
 lemma sampleLogLikelihood_succ (f : Ξ → Θ → ℝ) (N : ℕ) (s : Fin (N + 1) → Ξ) (θ : Θ) :
     sampleLogLikelihood f (N + 1) s θ =
       sampleLogLikelihood f N (fun i ↦ s i.castSucc) θ + Real.log (f (s (Fin.last N)) θ) := by
   simp [sampleLogLikelihood_apply, Fin.sum_univ_castSucc]
+
 /-- When every $f(s_i, \theta) > 0$, $\exp(\ell_N(\theta; s)) = L_N(\theta; s)$. -/
 theorem exp_sampleLogLikelihood {f : Ξ → Θ → ℝ} {N : ℕ} {s : Fin N → Ξ} {θ : Θ}
     (hf : ∀ i, 0 < f (s i) θ) :
@@ -102,6 +113,7 @@ noncomputable def posteriorDensityMeasure (π₀ : Measure Θ) (f : Ξ → Θ �
   let _ := Classical.propDecidable (Z ≠ 0 ∧ Z ≠ ⊤)
   if Z ≠ 0 ∧ Z ≠ ⊤ then Z⁻¹ • π₀.withDensity (fun θ ↦ ENNReal.ofReal (sampleLikelihood f N s θ))
   else π₀
+
 /-- Unfolding equation for `ProbabilityTheory.posteriorDensityMeasure`. -/
 lemma posteriorDensityMeasure_def (π₀ : Measure Θ) (f : Ξ → Θ → ℝ) (N : ℕ) (s : Fin N → Ξ) :
     posteriorDensityMeasure π₀ f N s =
@@ -546,6 +558,7 @@ $S \subseteq \Theta$ carries real posterior mass at least $1 - \alpha$. -/
 noncomputable def minimalCredibleRadius {Θ : Type*} [PseudoMetricSpace Θ] [MeasurableSpace Θ]
     (μ : Measure Θ) (S : Set Θ) (θ_c : Θ) (α : ℝ) : ℝ :=
   sInf {r : ℝ | 0 ≤ r ∧ 1 - α ≤ μ.real (Metric.closedBall θ_c r ∩ S)}
+
 /-- Unfolding equation for `ProbabilityTheory.minimalCredibleRadius`. -/
 lemma minimalCredibleRadius_def {Θ : Type*} [PseudoMetricSpace Θ] [MeasurableSpace Θ]
     (μ : Measure Θ) (S : Set Θ) (θ_c : Θ) (α : ℝ) :

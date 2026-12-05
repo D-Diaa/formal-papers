@@ -50,8 +50,10 @@ namespace ProbabilityTheory
 local instance instSecondCountableUnitaryGroupFinLimit (L : ℕ) :
     SecondCountableTopology (Matrix.unitaryGroup (Fin L) ℂ) :=
   TopologicalSpace.secondCountableTopology_induced _ (Matrix (Fin L) (Fin L) ℂ) Subtype.val
+
 local instance instBorelSpaceUnitaryGroupFinLimit (L : ℕ) :
     BorelSpace (Matrix.unitaryGroup (Fin L) ℂ) := Subtype.borelSpace _
+
 local instance instMeasurableMul₂UnitaryGroupFinLimit (L : ℕ) :
     MeasurableMul₂ (Matrix.unitaryGroup (Fin L) ℂ) := ContinuousMul.measurableMul₂
 
@@ -75,6 +77,7 @@ section PolarAndWeakLimit
 open scoped MatrixOrder Matrix.Norms.L2Operator
 private def polarFactor {L n : ℕ} (Z : Matrix (Fin L) (Fin n) ℂ) : Matrix (Fin L) (Fin n) ℂ :=
   Z * (CFC.sqrt (Zᴴ * Z))⁻¹
+
 private lemma measurable_matrix_nonsing_inv (n : ℕ) :
     Measurable (Inv.inv : Matrix (Fin n) (Fin n) ℂ → Matrix (Fin n) (Fin n) ℂ) :=
   Measurable.of_eval_matrix _ fun i j ↦ by
@@ -82,11 +85,13 @@ private lemma measurable_matrix_nonsing_inv (n : ℕ) :
       ext M; simp [Matrix.inv_def, Ring.inverse_eq_inv']]
     exact (continuous_id.matrix_det.measurable.inv).mul
       ((continuous_apply_apply i j).comp continuous_id.matrix_adjugate).measurable
+
 private lemma measurable_polarFactor (L n : ℕ) : Measurable (polarFactor (L := L) (n := n)) :=
   (continuous_fst.matrix_mul continuous_snd).measurable.comp (measurable_id.prodMk
     ((measurable_matrix_nonsing_inv n).comp (CFC.continuousOn_sqrt.comp_continuous
       (continuous_id.matrix_conjTranspose.matrix_mul continuous_id) fun Z ↦
         Matrix.nonneg_iff_posSemidef.mpr (Matrix.posSemidef_conjTranspose_mul_self Z)).measurable))
+
 private lemma polarFactor_unitary_mul {L n : ℕ} (U : Matrix.unitaryGroup (Fin L) ℂ)
     (Z : Matrix (Fin L) (Fin n) ℂ) : polarFactor ((U : Matrix (Fin L) (Fin L) ℂ) * Z) =
       (U : Matrix (Fin L) (Fin L) ℂ) * polarFactor Z := by
@@ -95,6 +100,7 @@ private lemma polarFactor_unitary_mul {L n : ℕ} (U : Matrix.unitaryGroup (Fin 
     rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc _ _ Z,
       ← Matrix.star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff'.mp U.2, Matrix.one_mul]
   simp only [polarFactor, hg, Matrix.mul_assoc]
+
 private lemma polarFactor_conjTranspose_mul_self {L n : ℕ} {Z : Matrix (Fin L) (Fin n) ℂ}
     (hZ : (Zᴴ * Z).PosDef) : (polarFactor Z)ᴴ * polarFactor Z = 1 := by
   set H := CFC.sqrt (Zᴴ * Z)
@@ -108,6 +114,7 @@ private lemma polarFactor_conjTranspose_mul_self {L n : ℕ} {Z : Matrix (Fin L)
     _ = (H⁻¹ * H) * (H * H⁻¹) := by
         rw [Matrix.conjTranspose_nonsing_inv, hpsd.isHermitian.eq, ← hsq]; simp [Matrix.mul_assoc]
     _ = 1 := by rw [Matrix.nonsing_inv_mul H hdet, Matrix.mul_nonsing_inv H hdet, Matrix.one_mul]
+
 private lemma map_polarFactor_stdComplexGaussianMatrix {n L : ℕ} (hn : n ≤ L) :
     (stdComplexGaussianMatrix L n).map polarFactor = unitaryCornerMeasure L n L le_rfl hn := by
   let μH := unitaryHaarProbMeasure L; let γ := stdComplexGaussianMatrix L n; ext s hs
@@ -149,13 +156,17 @@ private lemma map_polarFactor_stdComplexGaussianMatrix {n L : ℕ} (hn : n ≤ L
         unitaryCornerMeasure_def, Measure.map_apply hsub hs]
     rw [lintegral_congr_ae hae, lintegral_const, measure_univ, mul_one]
   exact hlhs.symm.trans hrhs
+
 private def normalizedGram {L n : ℕ} (Z : Matrix (Fin L) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   (L : ℝ)⁻¹ • (Zᴴ * Z)
+
 private lemma nonneg_normalizedGram {L n : ℕ} (Z : Matrix (Fin L) (Fin n) ℂ) :
     0 ≤ normalizedGram Z := smul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg L))
   (Matrix.nonneg_iff_posSemidef.mpr (Matrix.posSemidef_conjTranspose_mul_self Z))
+
 private lemma real_smul_eq_complex_smul {n : ℕ} (r : ℝ) (M : Matrix (Fin n) (Fin n) ℂ) :
     r • M = (r : ℂ) • M := by ext; simp [Complex.real_smul]
+
 private lemma nonsing_inv_real_smul {n : ℕ} {c : ℝ} (hc : c ≠ 0) (M : Matrix (Fin n) (Fin n) ℂ) :
     (c • M)⁻¹ = c⁻¹ • M⁻¹ := by
   have hc' : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc
@@ -167,6 +178,7 @@ private lemma nonsing_inv_real_smul {n : ℕ} {c : ℝ} (hc : c ≠ 0) (M : Matr
     have hcM : ¬ IsUnit ((c : ℂ) • M).det := by rw [Matrix.det_smul, hdet0, mul_zero]; simp
     rw [Matrix.nonsing_inv_apply_not_isUnit _ hM, Matrix.nonsing_inv_apply_not_isUnit _ hcM,
       smul_zero]
+
 private lemma map_scaled_coupled_stdComplexGaussianMatrix {n L : ℕ} (hn : n ≤ L) (hL : 0 < L) :
     (stdComplexGaussianMatrix L n).map (fun Z ↦ Z.submatrix (Fin.castLE hn) id *
       (CFC.sqrt (normalizedGram Z))⁻¹) = scaledTruncatedUnitaryMeasure n L hn := by
@@ -192,6 +204,7 @@ private lemma map_scaled_coupled_stdComplexGaussianMatrix {n L : ℕ} (hn : n �
         ext i j; simp [polarFactor, Matrix.mul_apply],
     hscale, nonsing_inv_real_smul hs.ne', ← real_smul_eq_complex_smul, Algebra.mul_smul_comm,
     smul_smul, mul_inv_cancel₀ hs.ne', one_smul]
+
 private lemma l2OpNorm_sq_le_sum_entry_sq {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
     ‖A‖ ^ 2 ≤ ∑ i : Fin n, ∑ j : Fin n, ‖A i j‖ ^ 2 := by
   let S : ℝ := ∑ i : Fin n, ∑ j : Fin n, ‖A i j‖ ^ 2
@@ -213,6 +226,7 @@ private lemma l2OpNorm_sq_le_sum_entry_sq {n : ℕ} (A : Matrix (Fin n) (Fin n) 
         ((norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ ↦ by rw [norm_mul]))).trans
           (Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j ↦ ‖A i j‖) (fun j ↦ ‖x.ofLp j‖))
   exact ((sq_le_sq₀ (norm_nonneg A) (Real.sqrt_nonneg S)).mpr hop).trans_eq (Real.sq_sqrt hS)
+
 private lemma integrable_l2OpNorm_sq_of_entries {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {n : ℕ} {F : Ω → Matrix (Fin n) (Fin n) ℂ} (hF : Measurable F) {B : ℝ}
     (h : ∀ i j, Integrable (fun ω ↦ ‖F ω i j‖ ^ 2) μ ∧ ∫ ω, ‖F ω i j‖ ^ 2 ∂μ ≤ B) :
@@ -226,8 +240,10 @@ private lemma integrable_l2OpNorm_sq_of_entries {Ω : Type*} [MeasurableSpace Ω
   rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ (h i j).1]
   exact (Finset.sum_le_sum fun i _ ↦ (integral_finsetSum _ fun j _ ↦ (h i j).1).trans_le
     (Finset.sum_le_sum fun j _ ↦ (h i j).2)).trans_eq (by simp [sq, mul_assoc])
+
 private def rowCenteredGramEntry {n : ℕ} (i j : Fin n) (v : Fin n → ℂ) : ℂ :=
   star (v i) * v j - (1 : Matrix (Fin n) (Fin n) ℂ) i j
+
 private lemma integral_row_gram_entry_eq_zero {n L : ℕ} (r : Fin L) (i j : Fin n) :
     ∫ Z, rowCenteredGramEntry i j (fun k ↦ Z r k) ∂stdComplexGaussianMatrix L n = 0 := by
   have hrow : Measurable fun Z : Matrix (Fin L) (Fin n) ℂ ↦ fun k ↦ Z r k :=
@@ -242,6 +258,7 @@ private lemma integral_row_gram_entry_eq_zero {n L : ℕ} (r : Fin L) (i j : Fin
   dsimp only [rowCenteredGramEntry]; rw [integral_sub hint (integrable_const _), hval,
     show (1 : Matrix (Fin n) (Fin n) ℂ) j i = (1 : Matrix _ _ ℂ) i j by simp [Matrix.one_apply,
       eq_comm], integral_const, probReal_univ, one_smul, sub_self]
+
 private lemma integrable_and_integral_norm_sq_normalizedGram_sub_one_le {n L : ℕ} (hL : 0 < L) :
     Integrable (fun Z ↦ ‖normalizedGram Z - 1‖ ^ 2) (stdComplexGaussianMatrix L n) ∧
       ∫ Z, ‖normalizedGram Z - 1‖ ^ 2 ∂stdComplexGaussianMatrix L n ≤ (15 * (n : ℝ) ^ 2) / L := by
@@ -314,11 +331,13 @@ private lemma integrable_and_integral_norm_sq_normalizedGram_sub_one_le {n L : �
         have hL_ne : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'; simp; field_simp [hL_ne])
   have hr := integrable_l2OpNorm_sq_of_entries (hG.sub continuous_const).measurable hentry_int
   exact ⟨hr.1, hr.2.trans_eq (by ring)⟩
+
 private lemma continuousWithinAt_inv_cfc_sqrt_one (n : ℕ) :
     ContinuousWithinAt (fun M : Matrix (Fin n) (Fin n) ℂ ↦ (CFC.sqrt M)⁻¹) {M | 0 ≤ M} 1 :=
   (continuousAt_id.matrix_inv (by simp [CFC.sqrt_one] :
     (CFC.sqrt (1 : Matrix (Fin n) (Fin n) ℂ)).det ≠ 0)).comp_continuousWithinAt
     (CFC.continuousOn_sqrt 1 (Set.mem_ofPred.mpr zero_le_one))
+
 private lemma tendsto_scaledTruncatedUnitaryMeasure_pos {n : ℕ} (hn_pos : 0 < n) : Filter.Tendsto
     (fun L : {L : ℕ // n ≤ L} ↦ (scaledTruncatedUnitaryMeasure n L.1 L.2).toProbabilityMeasure)
     Filter.atTop (nhds (stdComplexGaussianMatrix n n).toProbabilityMeasure) := by
@@ -425,6 +444,7 @@ theorem tendsto_scaledTruncatedUnitaryMeasure (n : ℕ) : Filter.Tendsto
     · simp
     · rw [Set.eq_univ_of_forall (s := s) fun y ↦ Subsingleton.elim x y ▸ hx]; simp
   · exact tendsto_scaledTruncatedUnitaryMeasure_pos hn_pos
+
 /-- Any `ℕ`-indexed sequence equal to `scaledTruncatedUnitaryMeasure n L` for `L ≥ n` tends to
 `stdComplexGaussianMatrix n n`. -/
 theorem tendsto_of_eq_scaledTruncatedUnitaryMeasure {n : ℕ}
@@ -438,6 +458,7 @@ theorem tendsto_of_eq_scaledTruncatedUnitaryMeasure {n : ℕ}
   refine ((tendsto_scaledTruncatedUnitaryMeasure n).comp hlift).congr' ?_
   filter_upwards [Filter.eventually_ge_atTop n] with L hnL
   exact ProbabilityMeasure.toMeasure_injective (by simp [liftL, hnL, hμ L hnL])
+
 /-- `Measure`-valued convenience wrapper for `tendsto_of_eq_scaledTruncatedUnitaryMeasure`. -/
 theorem tendsto_toProbabilityMeasure_of_eq_scaledTruncatedUnitaryMeasure {n : ℕ}
     {μ : ℕ → Measure (Matrix (Fin n) (Fin n) ℂ)} [∀ L, IsProbabilityMeasure (μ L)]
@@ -446,6 +467,7 @@ theorem tendsto_toProbabilityMeasure_of_eq_scaledTruncatedUnitaryMeasure {n : �
       (nhds (stdComplexGaussianMatrix n n).toProbabilityMeasure) :=
   tendsto_of_eq_scaledTruncatedUnitaryMeasure fun L hn ↦ by
     rw [Measure.coe_toProbabilityMeasure, hμ L hn]
+
 /-- Convergence in distribution of `id` under `scaledTruncatedUnitaryMeasure` to Ginibre. -/
 theorem tendstoInDistribution_scaledTruncatedUnitaryMeasure (n : ℕ) : TendstoInDistribution
     (fun _ : {L : ℕ // n ≤ L} ↦ (id : Matrix (Fin n) (Fin n) ℂ → Matrix (Fin n) (Fin n) ℂ))
@@ -466,6 +488,7 @@ theorem tendsto_pi_of_tendsto_probabilityMeasure {γ ι : Type*} [Fintype ι] {�
     (h : ∀ i, Filter.Tendsto (fun k ↦ μ k i) l (nhds (ν i))) :
     Filter.Tendsto (fun k ↦ ProbabilityMeasure.pi (μ k)) l (nhds (ProbabilityMeasure.pi ν)) :=
   (ProbabilityMeasure.continuous_pi.tendsto ν).comp (tendsto_pi_nhds.mpr h)
+
 /-- Coordinatewise weak convergence of matrix laws implies weak convergence of `Measure.pi`. -/
 theorem tendsto_pi_toProbabilityMeasure_of_tendsto {γ ι : Type*} [Fintype ι] {n : ℕ} {l : Filter γ}
     {ν : γ → ι → Measure (Matrix (Fin n) (Fin n) ℂ)}
@@ -480,6 +503,7 @@ theorem tendsto_pi_toProbabilityMeasure_of_tendsto {γ ι : Type*} [Fintype ι] 
         ProbabilityMeasure.pi (fun τ ↦ (μ τ).toProbabilityMeasure) :=
     ProbabilityMeasure.toMeasure_injective (by simp)
   simp_rw [heq]; exact tendsto_pi_of_tendsto_probabilityMeasure h
+
 /-- `T`-fold products of `scaledTruncatedUnitaryMeasure` converge weakly to Ginibre products. -/
 theorem tendsto_pi_scaledTruncatedUnitaryMeasure (T n : ℕ) : Filter.Tendsto
     (fun L : {L : ℕ // n ≤ L} ↦
@@ -503,13 +527,16 @@ private lemma one_add_sum_pow_le {α : Type*} [Fintype α] (f : α → ℝ) (hf 
     ((mul_pow _ _ _).trans_le (mul_le_mul_of_nonneg_left
       (Finset.single_le_sum (fun x _ ↦ pow_nonneg (hg_nn x) q) (Finset.mem_univ x₀))
       (pow_nonneg (Nat.cast_nonneg _) q)))
+
 private def piEnergy {T n : ℕ} (X : Fin T → Matrix (Fin n) (Fin n) ℂ) : ℝ :=
   1 + ∑ τ : Fin T, ∑ i : Fin n, ∑ j : Fin n, ‖X τ i j‖ ^ 2
+
 private lemma one_le_piEnergy {T n : ℕ} (X : Fin T → Matrix (Fin n) (Fin n) ℂ) :
     1 ≤ piEnergy X := by
   have := Finset.sum_nonneg fun τ (_ : τ ∈ Finset.univ) ↦ Finset.sum_nonneg fun i
     (_ : i ∈ Finset.univ) ↦ Finset.sum_nonneg fun j (_ : j ∈ Finset.univ) ↦ sq_nonneg ‖X τ i j‖
   dsimp only [piEnergy]; linarith
+
 private lemma piEnergy_pow_le_dom {T n : ℕ} (q : ℕ) (X : Fin T → Matrix (Fin n) (Fin n) ℂ) :
     (piEnergy X) ^ q ≤ ((T * n ^ 2 : ℝ) + 1) ^ q *
       (1 + ∑ τ : Fin T, ∑ i : Fin n, ∑ j : Fin n, (‖X τ i j‖ ^ 2) ^ q) := by
@@ -517,6 +544,7 @@ private lemma piEnergy_pow_le_dom {T n : ℕ} (q : ℕ) (X : Fin T → Matrix (F
     (by simp [sq] : (Fintype.card (Fin T × Fin n × Fin n) : ℝ) = (T * n ^ 2 : ℝ))] using
     one_add_sum_pow_le (fun p : Fin T × Fin n × Fin n ↦ ‖X p.1 p.2.1 p.2.2‖ ^ 2)
       (fun _ ↦ sq_nonneg _) q
+
 private lemma integrable_coord_pow_pi {T n : ℕ}
     {ν : Fin T → Measure (Matrix (Fin n) (Fin n) ℂ)} [∀ τ, IsProbabilityMeasure (ν τ)] {q : ℕ}
     (τ : Fin T) (i j : Fin n) (h : Integrable (fun A ↦ (‖A i j‖ ^ 2) ^ q) (ν τ)) :
@@ -528,6 +556,7 @@ private lemma integrable_coord_pow_pi {T n : ℕ}
   exact ⟨(integrable_map_measure hm.aestronglyMeasurable (measurable_pi_apply τ).aemeasurable).mp
     (hmp.map_eq.symm ▸ h), (integral_map (measurable_pi_apply τ).aemeasurable
       hm.aestronglyMeasurable).symm.trans (by rw [hmp.map_eq])⟩
+
 private lemma integrable_and_integral_piEnergy_pow_le {T n : ℕ}
     {ν : Fin T → Measure (Matrix (Fin n) (Fin n) ℂ)} [∀ τ, IsProbabilityMeasure (ν τ)] {M : ℝ}
     (q : ℕ) (hν : ∀ τ i j, Integrable (fun A ↦ (‖A i j‖ ^ 2) ^ q) (ν τ) ∧
@@ -554,6 +583,7 @@ private lemma integrable_and_integral_piEnergy_pow_le {T n : ℕ}
     integrable_finsetSum _ fun j _ ↦ (hcoord τ i j).1).trans_le (Finset.sum_le_sum fun i _ ↦
       (integral_finsetSum _ fun j _ ↦ (hcoord τ i j).1).trans_le (Finset.sum_le_sum fun j _ ↦
         ((hcoord τ i j).2).trans_le (hν τ i j).2))) 1).trans_eq (by simp [sq, mul_assoc])
+
 private lemma entryMoment_scaledTruncatedUnitary_or_ginibre {n : ℕ}
     {μ : Measure (Matrix (Fin n) (Fin n) ℂ)}
     (hμ : (∃ (L : ℕ) (hn : n ≤ L), μ = scaledTruncatedUnitaryMeasure n L hn) ∨
@@ -565,6 +595,7 @@ private lemma entryMoment_scaledTruncatedUnitary_or_ginibre {n : ℕ}
       integral_norm_sq_pow_entry_scaledTruncatedUnitaryMeasure_le hn i j q⟩
   · exact ⟨integrable_norm_sq_pow_entry_stdComplexGaussianMatrix i j q,
       (integral_norm_sq_pow_entry_stdComplexGaussianMatrix i j q).le⟩
+
 /-- Polynomial-growth observables are integrable under finite products with finite entry moments. -/
 theorem integrable_pi_of_entryMomentBound {T n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     {ν : Fin T → Measure (Matrix (Fin n) (Fin n) ℂ)} [∀ τ, IsProbabilityMeasure (ν τ)] {p : ℕ}
@@ -579,6 +610,7 @@ theorem integrable_pi_of_entryMomentBound {T n : ℕ} {𝕜 : Type*} [RCLike �
     (C * ((T * n ^ 2 : ℝ) + 1) ^ p)).mono' hg_meas (Filter.Eventually.of_forall fun X ↦
       (hg_bound X).trans ((mul_le_mul_of_nonneg_left (piEnergy_pow_le_dom p X) hC).trans_eq
         (mul_assoc _ _ _).symm))
+
 /-- Integrability of polynomial-growth observables on truncated-unitary/Ginibre products. -/
 theorem integrable_pi_scaledTruncatedUnitary_or_ginibre {T n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     {ν : Fin T → Measure (Matrix (Fin n) (Fin n) ℂ)} [∀ τ, IsProbabilityMeasure (ν τ)]
@@ -591,7 +623,9 @@ theorem integrable_pi_scaledTruncatedUnitary_or_ginibre {T n : ℕ} {𝕜 : Type
   exact integrable_pi_of_entryMomentBound
     (fun τ i j ↦ (entryMoment_scaledTruncatedUnitary_or_ginibre (hν τ) i j p).1)
     hg_cont.aestronglyMeasurable hC hbound
+
 private def cutoffChi (R t : ℝ) : ℝ := max 0 (min 1 (2 - t / R))
+
 /-- Uniform-integrability moment convergence on matrix products under uniform entry moments. -/
 theorem tendsto_pi_integral_of_entryMomentBound {ι_seq : Type*} {l : Filter ι_seq} {T n : ℕ}
     {𝕜 : Type*} [RCLike 𝕜] {ν : ι_seq → Fin T → Measure (Matrix (Fin n) (Fin n) ℂ)}
@@ -671,6 +705,7 @@ theorem tendsto_pi_integral_of_entryMomentBound {ι_seq : Type*} {l : Filter ι_
     (∫ X, gR X ∂Measure.pi ν_lim) (∫ X, g X ∂Measure.pi ν_lim)
   rw [dist_comm (∫ X, gR X ∂Measure.pi ν_lim)] at htri
   linarith [htail_int (hg_int_m m) (hS_m m).1 (hS_m m).2, htail_int hg_int_lim hS_lim.1 hS_lim.2]
+
 /-- Moment convergence for mixed products of truncated unitary and Ginibre matrices along `l`. -/
 theorem tendsto_pi_integral_scaledTruncatedUnitary_or_ginibre {ι_seq : Type*} {l : Filter ι_seq}
     {T n : ℕ} {𝕜 : Type*} [RCLike 𝕜] {ν : ι_seq → Fin T → Measure (Matrix (Fin n) (Fin n) ℂ)}
@@ -689,6 +724,7 @@ theorem tendsto_pi_integral_scaledTruncatedUnitary_or_ginibre {ι_seq : Type*} {
   tendsto_pi_integral_of_entryMomentBound htend
     (fun m τ i j q ↦ entryMoment_scaledTruncatedUnitary_or_ginibre (hν m τ) i j q)
     (fun τ i j q ↦ entryMoment_scaledTruncatedUnitary_or_ginibre (hν_lim τ) i j q) hg_cont hg_bound
+
 /-- Single-matrix expectation convergence for continuous observables of polynomial growth. -/
 theorem tendsto_integral_scaledTruncatedUnitaryMeasure_of_polynomialGrowth {n : ℕ} {𝕜 : Type*}
     [RCLike 𝕜] {g : Matrix (Fin n) (Fin n) ℂ → 𝕜} (hg_cont : Continuous g)
@@ -707,6 +743,7 @@ theorem tendsto_integral_scaledTruncatedUnitaryMeasure_of_polynomialGrowth {n : 
     (fun L _ ↦ Or.inl ⟨L.1, L.2, rfl⟩) (fun _ ↦ Or.inr rfl)
     (fun _ ↦ tendsto_scaledTruncatedUnitaryMeasure n) (hg_cont.comp (continuous_apply 0))
     ⟨C, p, hC, fun X ↦ by simpa using hbound (X 0)⟩
+
 /-- Fourth entry-modulus moment under `scaledTruncatedUnitaryMeasure 1 L` tends to `2! = 2`. -/
 theorem scaledTruncatedUnitaryLimit_one_witness : Filter.Tendsto
     (fun L : {L : ℕ // 1 ≤ L} ↦ ∫ A : Matrix (Fin 1) (Fin 1) ℂ, ((‖A 0 0‖ ^ 2) ^ 2 : ℂ)

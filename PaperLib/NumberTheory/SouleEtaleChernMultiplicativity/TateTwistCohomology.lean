@@ -72,29 +72,41 @@ namespace ModMTateTwist
 variable {F}
 
 noncomputable instance instZero (m n : ℕ) : Zero (ModMTateTwist F m n) := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd (m n : ℕ) : Add (ModMTateTwist F m n) :=
   ⟨fun x y ↦ ⟨x.toTensor + y.toTensor⟩⟩
+
 noncomputable instance instNeg (m n : ℕ) : Neg (ModMTateTwist F m n) := ⟨fun x ↦ ⟨-x.toTensor⟩⟩
+
 noncomputable instance instSub (m n : ℕ) : Sub (ModMTateTwist F m n) :=
   ⟨fun x y ↦ ⟨x.toTensor - y.toTensor⟩⟩
+
 noncomputable instance instSMulNat (m n : ℕ) : SMul ℕ (ModMTateTwist F m n) :=
   ⟨fun k x ↦ ⟨k • x.toTensor⟩⟩
+
 noncomputable instance instSMulInt (m n : ℕ) : SMul ℤ (ModMTateTwist F m n) :=
   ⟨fun k x ↦ ⟨k • x.toTensor⟩⟩
+
 noncomputable instance instSMulZMod (m n : ℕ) : SMul (ZMod m) (ModMTateTwist F m n) :=
   ⟨fun r x ↦ ⟨r • x.toTensor⟩⟩
 
 @[simp, grind =] theorem toTensor_zero (m n : ℕ) : (0 : ModMTateTwist F m n).toTensor = 0 := rfl
+
 @[simp, grind =] theorem toTensor_add {m n : ℕ} (x y : ModMTateTwist F m n) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_neg {m n : ℕ} (x : ModMTateTwist F m n) :
     (-x).toTensor = -x.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_sub {m n : ℕ} (x y : ModMTateTwist F m n) :
     (x - y).toTensor = x.toTensor - y.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_nsmul {m n : ℕ} (k : ℕ) (x : ModMTateTwist F m n) :
     (k • x).toTensor = k • x.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_zsmul {m n : ℕ} (k : ℤ) (x : ModMTateTwist F m n) :
     (k • x).toTensor = k • x.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_smul {m n : ℕ} (r : ZMod m) (x : ModMTateTwist F m n) :
     (r • x).toTensor = r • x.toTensor := rfl
 

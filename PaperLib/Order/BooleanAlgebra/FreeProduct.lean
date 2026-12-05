@@ -218,9 +218,13 @@ lemma clopensOrderIso_rect (a : A) (b : B) :
   tauto
 
 @[simp, grind =] lemma rect_bot_left (b : B) : rect (⊥ : A) b = ⊥ := by simp [rect_def]
+
 @[simp, grind =] lemma rect_bot_right (a : A) : rect a (⊥ : B) = ⊥ := by simp [rect_def]
+
 @[simp, grind =] lemma rect_top_left (b : B) : rect (⊤ : A) b = inrHom b := by simp [rect_def]
+
 @[simp, grind =] lemma rect_top_right (a : A) : rect a (⊤ : B) = inlHom a := by simp [rect_def]
+
 @[grind =] lemma rect_top_top : rect (⊤ : A) (⊤ : B) = ⊤ := by simp [rect_def]
 
 /-- Intersection of two rectangles in `FreeProduct A B` is a rectangle. -/
@@ -405,10 +409,13 @@ lemma comm_def : (comm : FreeProduct A B → FreeProduct B A) = lift inrHom inlH
 
 @[simp, grind =] lemma comm_inl (a : A) : comm (inlHom (B := B) a) = inrHom a := by
   rw [comm_def, lift_inl]
+
 @[simp, grind =] lemma comm_inr (b : B) : comm (inrHom (A := A) b) = inlHom b := by
   rw [comm_def, lift_inr]
+
 @[simp, grind =] lemma comm_rect (a : A) (b : B) : comm (rect a b) = rect b a := by
   rw [comm_def, lift_rect, rect_def, inf_comm]
+
 @[simp, grind =] lemma comm_symm : (comm (A := A) (B := B)).symm = comm := by ext x; rfl
 
 /-- Functoriality of `FreeProduct` on order isomorphisms. -/
@@ -437,13 +444,16 @@ lemma orderIso_def {A' B' : Type*} [BooleanAlgebra A'] [BooleanAlgebra B']
 @[simp, grind =] lemma orderIso_inl {A' B' : Type*} [BooleanAlgebra A'] [BooleanAlgebra B']
     (eA : A ≃o A') (eB : B ≃o B') (a : A) :
     orderIso eA eB (inlHom a) = inlHom (eA a) := by rw [orderIso_def, lift_inl]; rfl
+
 @[simp, grind =] lemma orderIso_inr {A' B' : Type*} [BooleanAlgebra A'] [BooleanAlgebra B']
     (eA : A ≃o A') (eB : B ≃o B') (b : B) :
     orderIso eA eB (inrHom b) = inrHom (eB b) := by rw [orderIso_def, lift_inr]; rfl
+
 @[simp, grind =] lemma orderIso_rect {A' B' : Type*} [BooleanAlgebra A'] [BooleanAlgebra B']
     (eA : A ≃o A') (eB : B ≃o B') (a : A) (b : B) :
     orderIso eA eB (rect a b) = rect (eA a) (eB b) := by
   rw [orderIso_def, lift_rect, rect_def]; rfl
+
 @[simp, grind =] lemma orderIso_symm {A' B' : Type*} [BooleanAlgebra A'] [BooleanAlgebra B']
     (eA : A ≃o A') (eB : B ≃o B') :
     (orderIso eA eB).symm = orderIso eA.symm eB.symm := by ext x; rfl

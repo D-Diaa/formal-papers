@@ -98,24 +98,31 @@ variable {U V : Set ℝ} {f : ℝ → ℝ} {c : ℝ} {w : ℝ → ℝ}
 /-- Restriction of a local Ermakov–Pinney solution to a subset `U ⊆ V`. -/
 theorem mono (hw : IsErmakovPinneySolOn V f c w) (hUV : U ⊆ V) :
     IsErmakovPinneySolOn U f c w := fun t ht ↦ hw t (hUV ht)
+
 /-- Pointwise `C²` regularity of a local Ermakov–Pinney solution at `t ∈ U`. -/
 theorem contDiffAt (hw : IsErmakovPinneySolOn U f c w) {t : ℝ} (ht : t ∈ U) :
     ContDiffAt ℝ 2 w t := (hw t ht).1
+
 /-- Strict positivity of a local Ermakov–Pinney solution at `t ∈ U`. -/
 theorem pos (hw : IsErmakovPinneySolOn U f c w) {t : ℝ} (ht : t ∈ U) : 0 < w t := (hw t ht).2.1
+
 /-- Nonvanishing of a local Ermakov–Pinney solution at `t ∈ U`. -/
 theorem ne_zero (hw : IsErmakovPinneySolOn U f c w) {t : ℝ} (ht : t ∈ U) :
     w t ≠ 0 := (hw.pos ht).ne'
+
 /-- Pointwise Ermakov–Pinney differential equation at `t ∈ U`. -/
 theorem ode (hw : IsErmakovPinneySolOn U f c w) {t : ℝ} (ht : t ∈ U) :
     deriv (deriv w) t + f t * w t = c / (w t) ^ 3 := (hw t ht).2.2
+
 /-- First derivative relation for a local Ermakov–Pinney solution at `t ∈ U`. -/
 theorem hasDerivAt (hw : IsErmakovPinneySolOn U f c w) {t : ℝ} (ht : t ∈ U) :
     HasDerivAt w (deriv w t) t := hasDerivAt_of_contDiffAt_two (hw.contDiffAt ht)
+
 /-- Second derivative relation for a local Ermakov–Pinney solution at `t ∈ U`. -/
 theorem hasDerivAt_deriv (hw : IsErmakovPinneySolOn U f c w) {t : ℝ} (ht : t ∈ U) :
     HasDerivAt (deriv w) (deriv (deriv w) t) t :=
   hasDerivAt_deriv_of_contDiffAt_two (hw.contDiffAt ht)
+
 /-- Continuity on `U` of a local Ermakov–Pinney solution. -/
 theorem continuousOn (hw : IsErmakovPinneySolOn U f c w) : ContinuousOn w U :=
   fun _ ht ↦ (hw.contDiffAt ht).continuousAt.continuousWithinAt
@@ -154,27 +161,36 @@ variable {f : ℝ → ℝ} {c : ℝ} {w : ℝ → ℝ}
 /-- Restriction of a global Ermakov–Pinney solution to an arbitrary set `U ⊆ ℝ`. -/
 theorem «on» (hw : IsErmakovPinneySol f c w) (U : Set ℝ) : IsErmakovPinneySolOn U f c w :=
   (isErmakovPinneySolOn_univ_iff.mpr hw).mono (subset_univ U)
+
 /-- Global `C²` regularity of a global Ermakov–Pinney solution. -/
 theorem contDiff (hw : IsErmakovPinneySol f c w) : ContDiff ℝ 2 w := hw.1
+
 /-- Pointwise `C²` regularity of a global Ermakov–Pinney solution at `t`. -/
 theorem contDiffAt (hw : IsErmakovPinneySol f c w) (t : ℝ) : ContDiffAt ℝ 2 w t :=
   hw.contDiff.contDiffAt
+
 /-- Strict positivity of a global Ermakov–Pinney solution at `t`. -/
 theorem pos (hw : IsErmakovPinneySol f c w) (t : ℝ) : 0 < w t := (hw.2 t).1
+
 /-- Nonvanishing of a global Ermakov–Pinney solution at `t`. -/
 theorem ne_zero (hw : IsErmakovPinneySol f c w) (t : ℝ) : w t ≠ 0 := (hw.pos t).ne'
+
 /-- Pointwise Ermakov–Pinney differential equation at `t`. -/
 theorem ode (hw : IsErmakovPinneySol f c w) (t : ℝ) :
     deriv (deriv w) t + f t * w t = c / (w t) ^ 3 := (hw.2 t).2
+
 /-- First derivative relation for a global Ermakov–Pinney solution at `t`. -/
 theorem hasDerivAt (hw : IsErmakovPinneySol f c w) (t : ℝ) :
     HasDerivAt w (deriv w t) t := hasDerivAt_of_contDiffAt_two (hw.contDiffAt t)
+
 /-- Second derivative relation for a global Ermakov–Pinney solution at `t`. -/
 theorem hasDerivAt_deriv (hw : IsErmakovPinneySol f c w) (t : ℝ) :
     HasDerivAt (deriv w) (deriv (deriv w) t) t :=
   hasDerivAt_deriv_of_contDiffAt_two (hw.contDiffAt t)
+
 /-- Global continuity of a global Ermakov–Pinney solution. -/
 theorem continuous (hw : IsErmakovPinneySol f c w) : Continuous w := hw.contDiff.continuous
+
 /-- Global continuity of the first derivative of a global Ermakov–Pinney solution. -/
 theorem continuous_deriv (hw : IsErmakovPinneySol f c w) : Continuous (deriv w) :=
   hw.contDiff.continuous_deriv (by decide)

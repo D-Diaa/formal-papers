@@ -82,8 +82,11 @@ theorem complexBlock_def (z : ℂ) :
   rfl
 
 @[simp] theorem complexBlock_apply_00 (z : ℂ) : complexBlock z 0 0 = z.re := rfl
+
 @[simp] theorem complexBlock_apply_01 (z : ℂ) : complexBlock z 0 1 = z.im := rfl
+
 @[simp] theorem complexBlock_apply_10 (z : ℂ) : complexBlock z 1 0 = -z.im := rfl
+
 @[simp] theorem complexBlock_apply_11 (z : ℂ) : complexBlock z 1 1 = z.re := rfl
 
 @[simp]

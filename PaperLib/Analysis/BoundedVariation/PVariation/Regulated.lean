@@ -134,6 +134,7 @@ theorem HasFinitePVariationOn.finite_oscillation_ge {E : Type*} [PseudoMetricSpa
     _ ≤ ePVariationOn p f s := (Finset.sum_le_sum_of_subset hsub).trans
       (ePVariationOn.sum_le_of_monotoneOn_Iic hu_mono hu_s)
   linarith [(ENNReal.ofReal_le_iff_le_toReal (hasFinitePVariationOn_iff.mp hf)).mp hlow]
+
 /-- For `0 < p`, a function `f : ℝ → E` into a pseudometric space `E` of finite $p$-variation on
 `s ⊆ ℝ` has at most countably many relative discontinuities on `s`. -/
 theorem HasFinitePVariationOn.countable_not_continuousWithinAt {E : Type*} [PseudoMetricSpace E]
@@ -151,6 +152,7 @@ theorem HasFinitePVariationOn.countable_not_continuousWithinAt {E : Type*} [Pseu
     exact ⟨y, ⟨hyr, hys⟩, hinv_le.trans hyd⟩
   exact (countable_iUnion fun k : ℕ ↦
     (hf.finite_oscillation_ge hp (inv_pos.mpr (Nat.cast_add_one_pos k))).countable).mono hsub
+
 /-- For `0 < p`, a function `f : ℝ → E` of finite global $p$-variation on `Set.univ` has at most
 countably many points of discontinuity. -/
 theorem HasFinitePVariationOn.countable_not_continuousAt {E : Type*} [PseudoMetricSpace E] {p : ℝ}
@@ -158,6 +160,7 @@ theorem HasFinitePVariationOn.countable_not_continuousAt {E : Type*} [PseudoMetr
     {x : ℝ | ¬ ContinuousAt f x}.Countable := by
   simpa only [mem_univ, true_and, continuousWithinAt_univ] using
     hf.countable_not_continuousWithinAt hp
+
 /-- For any normed additive commutative group `E` (without separability assumptions), `0 < p`, and
 any measurable `s ⊆ ℝ` with `μ s ≠ ⊤` and countable frontier, `HasFinitePVariationOn p f s` implies
 `IntegrableOn f s μ`. -/
@@ -204,6 +207,7 @@ private lemma countable_frontier_of_Ioo_subset {s : Set ℝ} {a b : ℝ} (h1 : I
     exact hx.2 (mem_interior_iff_mem_nhds.mpr (Filter.mem_of_superset
       (Ioo_mem_nhds (lt_of_le_of_ne hxicc.1 hne.1.symm) (lt_of_le_of_ne hxicc.2 hne.2)) h1))
   exact ((countable_singleton b).insert a).mono hsub
+
 /-- Bochner integrability on compact intervals: for any normed additive commutative group `E`
 (without separability hypotheses on `E`), `0 < p`, locally finite `μ`, and `Icc a b ⊆ s`,
 `HasFinitePVariationOn p f s` implies `IntegrableOn f (Icc a b) μ`. -/
@@ -214,6 +218,7 @@ theorem HasFinitePVariationOn.integrableOn_Icc {E : Type*} [NormedAddCommGroup E
   (hf.mono hs).integrableOn_of_countable_frontier hp measurableSet_Icc
     isCompact_Icc.measure_lt_top.ne
     (countable_frontier_of_Ioo_subset Ioo_subset_Icc_self Subset.rfl)
+
 /-- Bochner integrability on `Ico a b` for any normed additive commutative group `E`, `0 < p`,
 locally finite `μ`, and `Ico a b ⊆ s`. -/
 theorem HasFinitePVariationOn.integrableOn_Ico {E : Type*} [NormedAddCommGroup E] {p : ℝ}
@@ -227,8 +232,10 @@ theorem HasFinitePVariationOn.integrableOn_Ico {E : Type*} [NormedAddCommGroup E
 
 private noncomputable def tentFn (r : ℝ≥0) (a b x : ℝ) : ℝ :=
   (max (min (x - a) (b - x)) 0) ^ (r : ℝ)
+
 private lemma tentFn_nonneg (r : ℝ≥0) (a b x : ℝ) : 0 ≤ tentFn r a b x :=
   Real.rpow_nonneg (le_max_right _ _) _
+
 private lemma tentFn_eq_zero_of_notMem_Ioo {r : ℝ≥0} (hr : 0 < r) {a b x : ℝ}
     (hx : x ∉ Ioo a b) : tentFn r a b x = 0 := by
   have hmin : min (x - a) (b - x) ≤ 0 := by
@@ -236,11 +243,13 @@ private lemma tentFn_eq_zero_of_notMem_Ioo {r : ℝ≥0} (hr : 0 < r) {a b x : �
     · exact (min_le_right _ _).trans (sub_nonpos.mpr (le_of_not_gt fun hxb ↦ hx ⟨hax, hxb⟩))
     · exact (min_le_left _ _).trans (sub_nonpos.mpr (not_lt.mp hax))
   rw [tentFn, max_eq_right hmin, Real.zero_rpow (NNReal.coe_ne_zero.mpr hr.ne')]
+
 private lemma tentFn_midpoint (r : ℝ≥0) {a b : ℝ} (hab : a ≤ b) :
     tentFn r a b ((a + b) / 2) = ((b - a) / 2) ^ (r : ℝ) := by
   rw [tentFn, show (a + b) / 2 - a = (b - a) / 2 by ring,
     show b - (a + b) / 2 = (b - a) / 2 by ring, min_self,
     max_eq_left (div_nonneg (sub_nonneg.mpr hab) zero_le_two)]
+
 private lemma abs_nnreal_rpow_sub_le {r : ℝ≥0} (hr : r ≤ 1) (u v : ℝ≥0) :
     |(u : ℝ) ^ (r : ℝ) - (v : ℝ) ^ (r : ℝ)| ≤ |(u : ℝ) - (v : ℝ)| ^ (r : ℝ) := by
   wlog hvu : v ≤ u generalizing u v
@@ -255,6 +264,7 @@ private lemma abs_nnreal_rpow_sub_le {r : ℝ≥0} (hr : r ≤ 1) (u v : ℝ≥0
   rw [abs_of_nonneg (sub_nonneg.mpr hge),
     abs_of_nonneg (sub_nonneg.mpr (NNReal.coe_le_coe.mpr hvu)), ← NNReal.coe_sub hvu]
   linarith
+
 private lemma abs_tentFn_sub_le {r : ℝ≥0} (hr : r ≤ 1) (a b x y : ℝ) :
     |tentFn r a b x - tentFn r a b y| ≤ |x - y| ^ (r : ℝ) := by
   let u : ℝ≥0 := ⟨max (min (x - a) (b - x)) 0, le_max_right _ _⟩
@@ -267,6 +277,7 @@ private lemma abs_tentFn_sub_le {r : ℝ≥0} (hr : r ≤ 1) (a b x y : ℝ) :
     · rw [abs_of_nonneg (sub_nonneg.mpr hyx)]; constructor <;> grind
   exact (abs_nnreal_rpow_sub_le hr u v).trans
     (Real.rpow_le_rpow (abs_nonneg _) huv_dist r.coe_nonneg)
+
 private lemma holderWith_of_disjoint_tents {ι : Type*} {r : ℝ≥0} (hr0 : 0 < r) (hr1 : r ≤ 1)
     {a b : ι → ℝ} {f : ℝ → ℝ} (hf0 : ∀ x, 0 ≤ f x)
     (hfon : ∀ i, ∀ x ∈ Ioo (a i) (b i), f x = tentFn r (a i) (b i) x)

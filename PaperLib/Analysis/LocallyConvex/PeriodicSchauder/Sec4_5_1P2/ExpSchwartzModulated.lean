@@ -416,15 +416,22 @@ instance : SMul ℂ (ExpSchwartzModulated M) where
               mul_le_mul_of_nonneg_left ((hC k u).trans (le_max_left C 0)) (norm_nonneg c)⟩
 
 instance : SMul ℝ (ExpSchwartzModulated M) where smul r φ := (r : ℂ) • φ
+
 instance : SMul ℕ (ExpSchwartzModulated M) where smul n φ := (n : ℂ) • φ
+
 instance : SMul ℤ (ExpSchwartzModulated M) where smul z φ := (z : ℂ) • φ
 
 @[simp] theorem coe_zero : ⇑(0 : ExpSchwartzModulated M) = 0 := rfl
+
 @[simp] theorem coe_add (φ ψ : ExpSchwartzModulated M) : ⇑(φ + ψ) = ⇑φ + ⇑ψ := rfl
+
 @[simp] theorem coe_neg (φ : ExpSchwartzModulated M) : ⇑(-φ) = -⇑φ := rfl
+
 @[simp] theorem coe_sub (φ ψ : ExpSchwartzModulated M) : ⇑(φ - ψ) = ⇑φ - ⇑ψ := rfl
+
 @[simp] theorem coe_smul (c : ℂ) (φ : ExpSchwartzModulated M) :
     ⇑(c • φ) = fun g ↦ c * φ g := rfl
+
 @[simp] theorem coe_real_smul (r : ℝ) (φ : ExpSchwartzModulated M) :
     ⇑(r • φ) = fun g ↦ (r : ℂ) * φ g := rfl
 

@@ -60,6 +60,7 @@ noncomputable def bParamTerm (k : ℕ) (α : Type*) :
     Language.group[[({b k} : Set (BaumslagSolitarOne k))]].Term α :=
   (Language.group.con (⟨b k, Set.mem_singleton (b k)⟩ :
     ({b k} : Set (BaumslagSolitarOne k)))).term
+
 /-- Definitional characterization of `BaumslagSolitarOne.bParamTerm`. -/
 lemma bParamTerm_def (k : ℕ) (α : Type*) :
     bParamTerm k α =
@@ -308,6 +309,7 @@ noncomputable def bs1MulFormula (k : ℕ) :
     bs1OblongFormula k tx' (tw 1) ⊓
     bs1OblongFormula k ty' (tw 2) ⊓
     Term.equal (tw 0) (tw 1 * tw 2 * tz' * tz')).iExs (Fin 3)
+
 /-- Definitional characterization of `BaumslagSolitarOne.bs1MulFormula`. -/
 lemma bs1MulFormula_def (k : ℕ) :
     bs1MulFormula k =
@@ -401,6 +403,7 @@ noncomputable def intInBS1RingFunFormula (k : ℕ) :
   | _, .neg => Term.equal (Term.var (Sum.inl (0, 0)))⁻¹ (Term.var (Sum.inr 0))
   | _, .zero => Term.equal 1 (Term.var (Sum.inr 0))
   | _, .one => Term.equal (bParamTerm k _) (Term.var (Sum.inr 0))
+
 /-- Graph formula of `intInBS1RingFunFormula k` for integer addition. -/
 @[simp, grind =] lemma intInBS1RingFunFormula_add (k : ℕ) :
     intInBS1RingFunFormula k ringFunc.add =
@@ -508,6 +511,7 @@ noncomputable def intInBS1Interpretation {k : ℕ} (hk : 1 < k) :
     (realize_intInBS1RingFunFormula_iff hk)
     (fun R ↦ Empty.elim R)
     (fun R ↦ Empty.elim R)
+
 /-- Definitional characterization of `BaumslagSolitarOne.intInBS1Interpretation`. -/
 lemma intInBS1Interpretation_def {k : ℕ} (hk : 1 < k) :
     intInBS1Interpretation hk =

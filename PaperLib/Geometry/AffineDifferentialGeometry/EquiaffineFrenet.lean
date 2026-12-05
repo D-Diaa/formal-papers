@@ -105,22 +105,28 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- The *equiaffine tangent vector* $T_{\mathrm{aff}}(\gamma)(t) := \gamma'(t)$. -/
 noncomputable def equiaffineTangent (γ : ℝ → V) (t : ℝ) : V := deriv γ t
+
 /-- Definitional equality for `Affine.equiaffineTangent`. -/
 lemma equiaffineTangent_def (γ : ℝ → V) : equiaffineTangent γ = deriv γ := by rfl
+
 /-- Pointwise evaluation of `Affine.equiaffineTangent` at parameter `t`. -/
 @[grind =] lemma equiaffineTangent_apply (γ : ℝ → V) (t : ℝ) :
     equiaffineTangent γ t = deriv γ t := by rfl
+
 /-- A constant curve has vanishing equiaffine tangent vector everywhere. -/
 @[simp] lemma equiaffineTangent_const (c : V) (t : ℝ) :
     equiaffineTangent (fun _ ↦ c) t = 0 := deriv_const t c
 
 /-- The *equiaffine normal vector* $N_{\mathrm{aff}}(\gamma)(t) := \gamma''(t)$. -/
 noncomputable def equiaffineNormal (γ : ℝ → V) (t : ℝ) : V := deriv (deriv γ) t
+
 /-- Definitional equality for `Affine.equiaffineNormal`. -/
 lemma equiaffineNormal_def (γ : ℝ → V) : equiaffineNormal γ = deriv (deriv γ) := by rfl
+
 /-- Pointwise evaluation of `Affine.equiaffineNormal` at parameter `t`. -/
 @[grind =] lemma equiaffineNormal_apply (γ : ℝ → V) (t : ℝ) :
     equiaffineNormal γ t = deriv (deriv γ) t := by rfl
+
 /-- A constant curve has vanishing equiaffine normal vector everywhere. -/
 @[simp] lemma equiaffineNormal_const (c : V) (t : ℝ) : equiaffineNormal (fun _ ↦ c) t = 0 := by
   have hd : deriv (fun _ : ℝ ↦ c) = fun _ ↦ 0 := funext fun _ ↦ deriv_const _ c
@@ -130,13 +136,16 @@ lemma equiaffineNormal_def (γ : ℝ → V) : equiaffineNormal γ = deriv (deriv
 \omega(\gamma''(t), \gamma'''(t))$. -/
 noncomputable def equiaffineCurvature (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (t : ℝ) : ℝ :=
   ω ![deriv (deriv γ) t, deriv (deriv (deriv γ)) t]
+
 /-- Definitional equality for `Affine.equiaffineCurvature`. -/
 lemma equiaffineCurvature_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) :
     equiaffineCurvature ω γ = fun t ↦ ω ![deriv (deriv γ) t, deriv (deriv (deriv γ)) t] := by rfl
+
 /-- Pointwise evaluation of `Affine.equiaffineCurvature` at parameter `t`. -/
 @[grind =] lemma equiaffineCurvature_apply (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V)
     (t : ℝ) :
     equiaffineCurvature ω γ t = ω ![deriv (deriv γ) t, deriv (deriv (deriv γ)) t] := by rfl
+
 /-- A constant curve has vanishing equiaffine curvature everywhere. -/
 @[simp] lemma equiaffineCurvature_const (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (c : V) (t : ℝ) :
     equiaffineCurvature ω (fun _ ↦ c) t = 0 := by
@@ -211,6 +220,7 @@ theorem hasDerivAt_equiaffineTangent {γ : ℝ → V} {t : ℝ} (hγ : ContDiffA
     HasDerivAt (equiaffineTangent γ) (equiaffineNormal γ t) t := by
   rw [equiaffineTangent_def, equiaffineNormal_apply]
   exact ((hγ.derivWithin (m := 1) (by norm_num)).differentiableAt one_ne_zero).hasDerivAt
+
 /-- **First equiaffine Frenet equation (`deriv` form)**. -/
 theorem deriv_equiaffineTangent {γ : ℝ → V} {t : ℝ} (hγ : ContDiffAt ℝ 2 γ t) :
     deriv (equiaffineTangent γ) t = equiaffineNormal γ t := (hasDerivAt_equiaffineTangent hγ).deriv
@@ -237,6 +247,7 @@ theorem hasDerivAt_equiaffineNormal (hV : Module.finrank ℝ V = 2) {ω : V [⋀
   have h3 := eq_neg_of_add_eq_zero_left
     (iteratedDeriv_three_add_equiaffineCurvature_smul_deriv hV hγ hW)
   rw [equiaffineNormal_def, equiaffineTangent_apply, neg_smul, ← h3]; exact hd2
+
 /-- **Second equiaffine Frenet equation (`deriv` form)**. -/
 theorem deriv_equiaffineNormal (hV : Module.finrank ℝ V = 2) {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V}
     {t : ℝ} (hγ : ContDiffAt ℝ 3 γ t) (hW : ∀ᶠ s in 𝓝 t, affineWronskian ω γ s = 1) :
@@ -517,6 +528,7 @@ section PlanarModelsAndWitnesses
 
 private lemma finrank_plane : Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) = 2 :=
   finrank_euclideanSpace_fin
+
 private lemma vec2_eq_smul_std (x y : ℝ) :
     (!₂[x, y] : EuclideanSpace ℝ (Fin 2)) =
       x • (!₂[(1 : ℝ), 0] : EuclideanSpace ℝ (Fin 2)) + y • !₂[0, 1] := by
@@ -531,10 +543,13 @@ private lemma contDiff_vec2 {n : WithTop ℕ∞} {f g : ℝ → ℝ} (hf : ContD
 
 /-- The standard planar parabola $\gamma(t) = (t, \frac{1}{2} t^2)$. -/
 noncomputable def planarParabola (t : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[t, t ^ 2 / 2]
+
 /-- Definitional equality for `Affine.planarParabola`. -/
 lemma planarParabola_def (t : ℝ) : planarParabola t = !₂[t, t ^ 2 / 2] := by rfl
+
 /-- First coordinate of `Affine.planarParabola`. -/
 @[simp, grind =] lemma planarParabola_apply_zero (t : ℝ) : planarParabola t 0 = t := by rfl
+
 /-- Second coordinate of `Affine.planarParabola`. -/
 @[simp, grind =] lemma planarParabola_apply_one (t : ℝ) : planarParabola t 1 = t ^ 2 / 2 := by rfl
 
@@ -551,25 +566,31 @@ private lemma planarParabola_spec :
 /-- `Affine.planarParabola` is parametrized by equiaffine arc length on $\mathbb{R}$. -/
 theorem isEquiaffineArcLengthOn_planarParabola :
     IsEquiaffineArcLengthOn planarDetForm planarParabola univ := planarParabola_spec.1
+
 /-- `Affine.planarParabola` has constant affine Wronskian `1` with respect to `planarDetForm`. -/
 @[simp] theorem affineWronskian_planarParabola (t : ℝ) :
     affineWronskian planarDetForm planarParabola t = 1 :=
   isEquiaffineArcLengthOn_planarParabola.affineWronskian_eq_one (mem_univ t)
+
 /-- `Affine.planarParabola` has constant equiaffine speed `1` with respect to `planarDetForm`. -/
 @[simp] theorem equiaffineSpeed_planarParabola (t : ℝ) :
     equiaffineSpeed planarDetForm planarParabola t = 1 :=
   isEquiaffineArcLengthOn_planarParabola.equiaffineSpeed_eq_one (mem_univ t)
+
 /-- `Affine.planarParabola` has vanishing equiaffine curvature everywhere. -/
 @[simp] theorem equiaffineCurvature_planarParabola (t : ℝ) :
     equiaffineCurvature planarDetForm planarParabola t = 0 := planarParabola_spec.2 t (mem_univ t)
 
 /-- The standard unit circle $\gamma(t) = (\cos t, \sin t)$ in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarUnitCircle (t : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[Real.cos t, Real.sin t]
+
 /-- Definitional equality for `Affine.planarUnitCircle`. -/
 lemma planarUnitCircle_def (t : ℝ) : planarUnitCircle t = !₂[Real.cos t, Real.sin t] := by rfl
+
 /-- First coordinate of `Affine.planarUnitCircle`. -/
 @[simp, grind =] lemma planarUnitCircle_apply_zero (t : ℝ) :
     planarUnitCircle t 0 = Real.cos t := by rfl
+
 /-- Second coordinate of `Affine.planarUnitCircle`. -/
 @[simp, grind =] lemma planarUnitCircle_apply_one (t : ℝ) :
     planarUnitCircle t 1 = Real.sin t := by rfl
@@ -586,14 +607,17 @@ private lemma planarUnitCircle_spec :
 /-- `Affine.planarUnitCircle` is parametrized by equiaffine arc length on $\mathbb{R}$. -/
 theorem isEquiaffineArcLengthOn_planarUnitCircle :
     IsEquiaffineArcLengthOn planarDetForm planarUnitCircle univ := planarUnitCircle_spec.1
+
 /-- `Affine.planarUnitCircle` has constant affine Wronskian `1` with respect to `planarDetForm`. -/
 @[simp] theorem affineWronskian_planarUnitCircle (t : ℝ) :
     affineWronskian planarDetForm planarUnitCircle t = 1 :=
   isEquiaffineArcLengthOn_planarUnitCircle.affineWronskian_eq_one (mem_univ t)
+
 /-- `Affine.planarUnitCircle` has constant equiaffine speed `1` with respect to `planarDetForm`. -/
 @[simp] theorem equiaffineSpeed_planarUnitCircle (t : ℝ) :
     equiaffineSpeed planarDetForm planarUnitCircle t = 1 :=
   isEquiaffineArcLengthOn_planarUnitCircle.equiaffineSpeed_eq_one (mem_univ t)
+
 /-- `Affine.planarUnitCircle` has constant equiaffine curvature $1$ everywhere. -/
 @[simp] theorem equiaffineCurvature_planarUnitCircle (t : ℝ) :
     equiaffineCurvature planarDetForm planarUnitCircle t = 1 := by
@@ -602,12 +626,15 @@ theorem isEquiaffineArcLengthOn_planarUnitCircle :
 /-- The standard unit hyperbola branch $\gamma(t) = (\sinh t, \cosh t)$. -/
 noncomputable def planarUnitHyperbola (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   !₂[Real.sinh t, Real.cosh t]
+
 /-- Definitional equality for `Affine.planarUnitHyperbola`. -/
 lemma planarUnitHyperbola_def (t : ℝ) :
     planarUnitHyperbola t = !₂[Real.sinh t, Real.cosh t] := by rfl
+
 /-- First coordinate of `Affine.planarUnitHyperbola`. -/
 @[simp, grind =] lemma planarUnitHyperbola_apply_zero (t : ℝ) :
     planarUnitHyperbola t 0 = Real.sinh t := by rfl
+
 /-- Second coordinate of `Affine.planarUnitHyperbola`. -/
 @[simp, grind =] lemma planarUnitHyperbola_apply_one (t : ℝ) :
     planarUnitHyperbola t 1 = Real.cosh t := by rfl
@@ -625,16 +652,19 @@ private lemma planarUnitHyperbola_spec :
 /-- `Affine.planarUnitHyperbola` is parametrized by equiaffine arc length on $\mathbb{R}$. -/
 theorem isEquiaffineArcLengthOn_planarUnitHyperbola :
     IsEquiaffineArcLengthOn planarDetForm planarUnitHyperbola univ := planarUnitHyperbola_spec.1
+
 /-- `Affine.planarUnitHyperbola` has constant affine Wronskian `1` with respect to
 `planarDetForm`. -/
 @[simp] theorem affineWronskian_planarUnitHyperbola (t : ℝ) :
     affineWronskian planarDetForm planarUnitHyperbola t = 1 :=
   isEquiaffineArcLengthOn_planarUnitHyperbola.affineWronskian_eq_one (mem_univ t)
+
 /-- `Affine.planarUnitHyperbola` has constant equiaffine speed `1` with respect to
 `planarDetForm`. -/
 @[simp] theorem equiaffineSpeed_planarUnitHyperbola (t : ℝ) :
     equiaffineSpeed planarDetForm planarUnitHyperbola t = 1 :=
   isEquiaffineArcLengthOn_planarUnitHyperbola.equiaffineSpeed_eq_one (mem_univ t)
+
 /-- `Affine.planarUnitHyperbola` has constant equiaffine curvature $-1$ everywhere. -/
 @[simp] theorem equiaffineCurvature_planarUnitHyperbola (t : ℝ) :
     equiaffineCurvature planarDetForm planarUnitHyperbola t = -1 := by
@@ -649,11 +679,13 @@ theorem affineWronskian_affine_line {V : Type*} [NormedAddCommGroup V] [NormedSp
       (hasDerivAt_affine_comb2 (hasDerivAt_id' s) (hasDerivAt_const s (0 : ℝ)) p₀ v₀ 0).deriv
   rw [affineWronskian_apply, hd1, deriv_const]
   simpa using alternatingTwoForm_linear_comb ω 1 0 0 0 v₀ 0
+
 /-- Every parametrized affine straight line $t \mapsto p_0 + t v_0$ has zero equiaffine speed. -/
 lemma equiaffineSpeed_affine_line {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (p₀ v₀ : V) (t : ℝ) :
     equiaffineSpeed ω (fun s ↦ p₀ + s • v₀) t = 0 := by
   rw [equiaffineSpeed_apply, affineWronskian_affine_line, abs_zero, Real.zero_rpow (by positivity)]
+
 /-- No parametrized affine straight line $t \mapsto p_0 + t v_0$ is non-inflectional. -/
 theorem not_isNonInflectionalAt_affine_line {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (p₀ v₀ : V) (t : ℝ) :
@@ -663,12 +695,15 @@ theorem not_isNonInflectionalAt_affine_line {V : Type*} [NormedAddCommGroup V] [
 /-- The exponential hyperbola $\gamma_{\mathrm{exp}}(t) = (e^t, e^{-t})$. -/
 noncomputable def planarExpHyperbola (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   !₂[Real.exp t, Real.exp (-t)]
+
 /-- Definitional equality for `Affine.planarExpHyperbola`. -/
 lemma planarExpHyperbola_def (t : ℝ) :
     planarExpHyperbola t = !₂[Real.exp t, Real.exp (-t)] := by rfl
+
 /-- First coordinate of `Affine.planarExpHyperbola`. -/
 @[simp, grind =] lemma planarExpHyperbola_apply_zero (t : ℝ) :
     planarExpHyperbola t 0 = Real.exp t := by rfl
+
 /-- Second coordinate of `Affine.planarExpHyperbola`. -/
 @[simp, grind =] lemma planarExpHyperbola_apply_one (t : ℝ) :
     planarExpHyperbola t 1 = Real.exp (-t) := by rfl
@@ -683,6 +718,7 @@ private lemma deriv_planarExpHyperbola :
     exact (hasDerivAt_affine_comb2 (Real.hasDerivAt_exp t)
       (((Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_neg t)).congr_deriv (by ring))
       (0 : EuclideanSpace ℝ (Fin 2)) !₂[1, 0] !₂[0, 1]).deriv
+
 private lemma deriv2_planarExpHyperbola : deriv (deriv planarExpHyperbola) = planarExpHyperbola :=
   funext fun t ↦ by
     have hfun : deriv planarExpHyperbola = fun s ↦
@@ -705,22 +741,26 @@ private lemma deriv2_planarExpHyperbola : deriv (deriv planarExpHyperbola) = pla
   have hexp' : -Real.exp (-t) * Real.exp t = -1 := by linarith
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, hexp, hexp']
   norm_num
+
 /-- `Affine.planarExpHyperbola` has constant equiaffine speed $2^{1/3}$ with respect to
 `planarDetForm`. -/
 @[simp] theorem equiaffineSpeed_planarExpHyperbola (t : ℝ) :
     equiaffineSpeed planarDetForm planarExpHyperbola t = (2 : ℝ) ^ ((1 : ℝ) / 3) := by
   rw [equiaffineSpeed_apply, affineWronskian_planarExpHyperbola, abs_of_pos (by positivity)]
+
 /-- `Affine.planarExpHyperbola` has non-unit equiaffine speed $2^{1/3} \neq 1$ everywhere. -/
 theorem equiaffineSpeed_planarExpHyperbola_ne_one (t : ℝ) :
     equiaffineSpeed planarDetForm planarExpHyperbola t ≠ 1 := by
   rw [equiaffineSpeed_planarExpHyperbola]
   exact (Real.one_lt_rpow (by norm_num) (by positivity)).ne'
+
 /-- `Affine.planarExpHyperbola` is non-inflectional at every parameter $t \in \mathbb{R}$. -/
 theorem isNonInflectionalAt_planarExpHyperbola (t : ℝ) :
     IsNonInflectionalAt planarDetForm planarExpHyperbola t :=
   isNonInflectionalAt_iff.mpr
     ⟨(contDiff_vec2 Real.contDiff_exp (Real.contDiff_exp.comp contDiff_neg) (n := 2)).contDiffAt,
       by simp⟩
+
 /-- `Affine.planarExpHyperbola` is not parametrized by equiaffine arc length on any nonempty set. -/
 theorem not_isEquiaffineArcLengthOn_planarExpHyperbola {s : Set ℝ} (hs : s.Nonempty) :
     ¬ IsEquiaffineArcLengthOn planarDetForm planarExpHyperbola s := by

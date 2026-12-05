@@ -140,6 +140,7 @@ private noncomputable def toWUnitHom :
     map_add' := fun x y ↦ congrArg WeightedUnitWrap.val (map_add φ x y),
     map_mul' := fun x y ↦ congrArg WeightedUnitWrap.val (map_mul φ x y),
     map_smul' := fun r x ↦ congrArg WeightedUnitWrap.val (map_smul φ r x) }
+
 private noncomputable def fromWUnitHom :
     WeightedLeavittPathAlgebra k V (unitWeight V) →ₙₐ[k] LeavittPathAlgebra k V :=
   WeightedLeavittPathAlgebra.lift (k := k) (V := V) (w := unitWeight V)
@@ -162,15 +163,18 @@ private noncomputable def fromWUnitHom :
         ↓reduceDIte]
       rw [vertex_eq_sum_star k hu]
       exact Finset.sum_congr (Finset.ext fun _ ↦ by simp) fun _ _ ↦ rfl)
+
 private lemma toWUnitHom_vertex (u : V) :
     toWUnitHom k V (vertex k u) = WeightedLeavittPathAlgebra.vertex u := by
   let _ := Fintype.ofFinite V
   exact congrArg WeightedUnitWrap.val (liftAlgHom_vertex k _ _ _ (isUnitalCK_weightedUnit k V) u)
+
 private lemma toWUnitHom_arrow {a b : V} (e : a ⟶ b) :
     toWUnitHom k V (arrow k e) =
       WeightedLeavittPathAlgebra.ghost (w := unitWeight V) e ⟨0, by simp⟩ := by
   let _ := Fintype.ofFinite V
   exact congrArg WeightedUnitWrap.val (liftAlgHom_arrow k _ _ _ (isUnitalCK_weightedUnit k V) e)
+
 private lemma toWUnitHom_ghost {a b : V} (e : a ⟶ b) :
     toWUnitHom k V (ghostArrow k e) =
       WeightedLeavittPathAlgebra.arrow (w := unitWeight V) e ⟨0, by simp⟩ := by
@@ -218,21 +222,26 @@ noncomputable def equivWeightedUnit :
 @[simp, grind =] theorem equivWeightedUnit_vertex (u : V) :
     equivWeightedUnit k V (vertex k u) = WeightedLeavittPathAlgebra.vertex u :=
   toWUnitHom_vertex k V u
+
 @[simp, grind =] theorem equivWeightedUnit_arrow {a b : V} (e : a ⟶ b) :
     equivWeightedUnit k V (arrow k e) =
       WeightedLeavittPathAlgebra.ghost (w := unitWeight V) e ⟨0, by simp⟩ :=
   toWUnitHom_arrow k V e
+
 @[simp, grind =] theorem equivWeightedUnit_ghostArrow {a b : V} (e : a ⟶ b) :
     equivWeightedUnit k V (ghostArrow k e) =
       WeightedLeavittPathAlgebra.arrow (w := unitWeight V) e ⟨0, by simp⟩ :=
   toWUnitHom_ghost k V e
+
 @[simp, grind =] theorem equivWeightedUnit_symm_vertex (u : V) :
     (equivWeightedUnit k V).symm (WeightedLeavittPathAlgebra.vertex u) = vertex k u :=
   WeightedLeavittPathAlgebra.lift_vertex ..
+
 @[simp, grind =] theorem equivWeightedUnit_symm_arrow {a b : V} (e : a ⟶ b)
     (i : Fin (unitWeight V e : ℕ)) :
     (equivWeightedUnit k V).symm (WeightedLeavittPathAlgebra.arrow e i) = ghostArrow k e :=
   WeightedLeavittPathAlgebra.lift_arrow ..
+
 @[simp, grind =] theorem equivWeightedUnit_symm_ghost {a b : V} (e : a ⟶ b)
     (i : Fin (unitWeight V e : ℕ)) :
     (equivWeightedUnit k V).symm (WeightedLeavittPathAlgebra.ghost e i) = arrow k e :=
@@ -247,10 +256,12 @@ noncomputable def equivRowFinite :
 @[simp, grind =] theorem equivRowFinite_vertex (u : V) :
     equivRowFinite k V (vertex k u) = RowFiniteLeavittPathAlgebra.vertex u := by
   simp [equivRowFinite]
+
 @[simp, grind =] theorem equivRowFinite_arrow {a b : V} (e : a ⟶ b) :
     equivRowFinite k V (arrow k e) = RowFiniteLeavittPathAlgebra.ghost e := by
   change weightedUnitWeightEquiv k V (equivWeightedUnit k V (arrow k e)) = _
   rw [equivWeightedUnit_arrow, weightedUnitWeightEquiv_ghost]
+
 @[simp, grind =] theorem equivRowFinite_ghostArrow {a b : V} (e : a ⟶ b) :
     equivRowFinite k V (ghostArrow k e) = RowFiniteLeavittPathAlgebra.arrow e := by
   change weightedUnitWeightEquiv k V (equivWeightedUnit k V (ghostArrow k e)) = _
@@ -277,26 +288,33 @@ section MonomialDPathEmbed
 variable {V : Type u} [Quiver.{v} V]
 private abbrev unitArr {a b : V} (e : a ⟶ b) : DLetter V (unitWeight V) :=
   .arrow (w := unitWeight V) e ⟨0, Nat.zero_lt_one⟩
+
 private abbrev unitGhost {a b : V} (e : a ⟶ b) : DLetter V (unitWeight V) :=
   .ghost (w := unitWeight V) e ⟨0, Nat.zero_lt_one⟩
+
 private lemma isLetterChain_unitArr {u : V} : ∀ {w : V} (p : Path u w),
     IsLetterChain (w := unitWeight V) u w (p.toTotalList.map fun t ↦ unitArr t.hom)
   | _, .nil => by simp
   | _, .cons p' e => by
     rw [Path.toTotalList_cons, List.map_append, List.map_singleton, isLetterChain_append]
     exact ⟨_, isLetterChain_unitArr p', ⟨rfl, rfl⟩⟩
+
 private def pathToRealDPath {u w : V} (p : Path u w) : DPath V (unitWeight V) :=
   ⟨u, w, p.toTotalList.map fun t ↦ unitArr t.hom, isLetterChain_unitArr p⟩
+
 private lemma pathToRealDPath_tgt {u w : V} (p : Path u w) : (pathToRealDPath p).tgt = w := rfl
+
 private lemma pathToRealDPath_cons {u x w : V} (p : Path u x) (e : x ⟶ w) :
     pathToRealDPath (p.cons e) = (pathToRealDPath p).comp (DPath.single (unitArr e))
       ((pathToRealDPath_tgt p).trans
         ((DPath.single_src (unitArr e)).trans (DLetter.src_arrow e _)).symm) :=
   DPath.ext_of_src_letters rfl (by simp [pathToRealDPath])
+
 /-- Double-path encoding of the normal-form monomial `τ(β) σ(α)` in `DPath V (unitWeight V)`. -/
 def monomialDPath {u v w : V} (α : Path u w) (β : Path v w) : DPath V (unitWeight V) :=
   (pathToRealDPath β).comp (pathToRealDPath α).invol
     ((pathToRealDPath_tgt β).trans ((DPath.invol_src _).trans (pathToRealDPath_tgt α)).symm)
+
 private lemma invol_pathToRealDPath_cons {u x w : V} (p : Path u x) (e : x ⟶ w) :
     (pathToRealDPath (p.cons e)).invol =
       (DPath.single (unitGhost e)).comp (pathToRealDPath p).invol
@@ -306,6 +324,7 @@ private lemma invol_pathToRealDPath_cons {u x w : V} (p : Path u x) (e : x ⟶ w
     rw [DPath.invol_letters, pathToRealDPath_cons, DPath.comp_letters, DPath.comp_letters,
       DPath.single_letters, DPath.single_letters, List.reverse_append, List.reverse_singleton,
       List.map_append, List.map_singleton, List.singleton_append, DPath.invol_letters]; rfl)
+
 private lemma eval_monomialDPath {k : Type w} [CommRing k] [Finite V] {u v w : V}
     (α : Path u w) (β : Path v w) :
     (equivWeightedUnit k V).symm ((monomialDPath α β).eval k) = normalFormMonomial k α β := by
@@ -330,8 +349,10 @@ private lemma eval_monomialDPath {k : Type w} [CommRing k] [Finite V] {u v w : V
       rw [invol_pathToRealDPath_cons, DPath.eval_comp, DPath.eval_single, unitGhost,
         DLetter.eval_ghost, map_mul, equivWeightedUnit_symm_ghost, ih, realPath_cons]
   rw [monomialDPath, DPath.eval_comp, map_mul, hr β, hi α, normalFormMonomial_def]
+
 private def isArrowLetter : DLetter V (unitWeight V) → Bool
   | .arrow _ _ => true | .ghost _ _ => false
+
 private lemma isNodPath_of_all_kind (spec : ∀ u : V, IsRegularVertex u → Star u) (b : Bool) :
     ∀ {ls : List (DLetter V (unitWeight V))}, (∀ l ∈ ls, isArrowLetter l = b) →
       ls.IsChain (fun l₁ l₂ ↦ ¬ IsForbiddenPair spec l₁ l₂)
@@ -342,13 +363,16 @@ private lemma isNodPath_of_all_kind (spec : ∀ u : V, IsRegularVertex u → Sta
     have h1 := h l (List.mem_cons_self ..)
     have h2 := h l' (List.mem_cons_of_mem _ (List.mem_cons_self ..))
     cases l <;> cases l' <;> cases b <;> simp [isArrowLetter] at h1 h2 ⊢
+
 private lemma pathToRealDPath_letters_arrow {u w : V} (p : Path u w) :
     ∀ l ∈ (pathToRealDPath p).letters, isArrowLetter l = true := fun _ hl ↦ by
   rcases List.mem_map.mp hl with ⟨_, _, rfl⟩; rfl
+
 private lemma invol_pathToRealDPath_letters_ghost {u w : V} (p : Path u w) :
     ∀ l ∈ (pathToRealDPath p).invol.letters, isArrowLetter l = false := fun _ hl ↦ by
   rw [DPath.invol_letters, List.mem_map] at hl; rcases hl with ⟨_, hl', rfl⟩
   rw [List.mem_reverse] at hl'; rcases List.mem_map.mp hl' with ⟨_, _, rfl⟩; rfl
+
 /-- Any monomial `σ(α)` (`β = nil`) has no forbidden pairs and embeds into `NodPath`. -/
 theorem isNodPath_monomial_nil (spec : ∀ u : V, IsRegularVertex u → Star u)
     {u w : V} (α : Path u w) : IsNodPath spec (monomialDPath α Path.nil) := by
@@ -357,6 +381,7 @@ theorem isNodPath_monomial_nil (spec : ∀ u : V, IsRegularVertex u → Star u)
       (pathToRealDPath_letters_arrow _)), (isNodPath_iff spec _).mpr (isNodPath_of_all_kind spec
       false (invol_pathToRealDPath_letters_ghost _)),
     fun hne _ ↦ absurd (by simp [pathToRealDPath]) hne⟩
+
 private lemma isNodPath_monomial_cons_of (spec : ∀ u : V, IsRegularVertex u → Star u)
     {u v x₁ x₂ w : V} (α' : Path u x₁) (e : x₁ ⟶ w) (β' : Path v x₂) (f : x₂ ⟶ w)
     (hpair : ¬ IsForbiddenPair spec (unitArr f) (unitGhost e)) :
@@ -373,6 +398,7 @@ private lemma isNodPath_monomial_cons_of (spec : ∀ u : V, IsRegularVertex u �
   have h2 : (pathToRealDPath (α'.cons e)).invol.letters.head hα = unitGhost e := by
     simp only [hm, List.head_cons]
   rwa [h1, h2] at hforb
+
 /-- A monomial ending in distinct arrows `e ≠ f` has no forbidden pairs in `NodPath`. -/
 theorem isNodPath_monomial_cons_ne (spec : ∀ u : V, IsRegularVertex u → Star u)
     {u v x₁ x₂ w : V} (α' : Path u x₁) (e : x₁ ⟶ w) (β' : Path v x₂) (f : x₂ ⟶ w)
@@ -383,6 +409,7 @@ theorem isNodPath_monomial_cons_ne (spec : ∀ u : V, IsRegularVertex u → Star
       ⟨_, _, _, _, ha, hb⟩ | ⟨_, _, _, _, _, _, _, _, hbad, _⟩
     · cases ha; cases hb; exact hne rfl
     · cases hbad
+
 /-- A monomial ending in a shared non-special arrow `e` has no forbidden pairs in `NodPath`. -/
 theorem isNodPath_monomial_cons_ne_spec (spec : ∀ u : V, IsRegularVertex u → Star u)
     {u v x w : V} (α' : Path u x) (β' : Path v x) (e : x ⟶ w)
@@ -390,10 +417,12 @@ theorem isNodPath_monomial_cons_ne_spec (spec : ∀ u : V, IsRegularVertex u →
     IsNodPath spec (monomialDPath (α'.cons e) (β'.cons e)) :=
   isNodPath_monomial_cons_of spec α' e β' e fun hforb ↦ by
     rw [unitArr, unitGhost, isForbiddenPair_arrow_ghost_iff] at hforb; exact hne hforb.1 hforb.2.1
+
 private lemma pathToRealDPath_injective {a b : V} :
     Function.Injective (pathToRealDPath : Path a b → DPath V (unitWeight V)) := fun p₁ p₂ h ↦
   Path.toTotalList_injective a b (List.map_injective_iff.mpr (by
     rintro ⟨_, _, _⟩ ⟨_, _, _⟩ heq; cases heq; rfl) (congrArg DPath.letters h))
+
 private lemma monomialDPath_injective {u v w : V} :
     Function.Injective (fun pq : Path u w × Path v w ↦ monomialDPath pq.1 pq.2) := by
   rintro ⟨α₁, β₁⟩ ⟨α₂, β₂⟩ h
@@ -416,6 +445,7 @@ private lemma monomialDPath_injective {u v w : V} :
     DPath.ext_of_src_letters rfl
       (h1.2.symm.trans ((congrArg (List.dropWhile isArrowLetter) hlet).trans h2.2))
   exact Prod.ext (pathToRealDPath_injective (by simpa using congrArg DPath.invol hα_inv)) hβ
+
 /-- Any injective family of reduced normal-form monomials is `k`-linearly independent. -/
 theorem linearIndependent_monomials {k : Type w} [CommRing k] [Finite V] {ι : Type*}
     (spec : ∀ u : V, IsRegularVertex u → Star u) {u v w : V} (P : ι → Path u w) (Q : ι → Path v w)
@@ -466,6 +496,7 @@ theorem one_mem_generatorSubspace : (1 : LeavittPathAlgebra k V) ∈ generatorSu
   let _ := Fintype.ofFinite V
   rw [← (isUnitalCuntzKriegerFamily_universal k V).sum_vertex_eq_one, generatorSubspace_def]
   exact Submodule.sum_mem _ fun u _ ↦ Submodule.subset_span (Or.inl (Or.inl ⟨u, rfl⟩))
+
 /-- Over a finite quiver `V`, `generatorSubspace k V` is finitely generated over `k`. -/
 theorem finite_generatorSubspace [∀ a b : V, Finite (a ⟶ b)] :
     Module.Finite k (generatorSubspace k V) := by
@@ -476,6 +507,7 @@ theorem finite_generatorSubspace [∀ a b : V, Finite (a ⟶ b)] :
         obtain ⟨rfl, h2⟩ := Sigma.mk.inj (eq_of_heq h1); obtain rfl := eq_of_heq h2; rfl
   exact Module.Finite.span_of_finite k
     (((Set.finite_range _).union (Set.finite_range _)).union (Set.finite_range _))
+
 private lemma realPath_mem_gen_pow {u w : V} (α : Path u w) :
     realPath k α ∈ generatorSubspace k V ^ max 1 α.length := by
   rw [generatorSubspace_def]; induction α with
@@ -489,6 +521,7 @@ private lemma realPath_mem_gen_pow {u w : V} (α : Path u w) :
       rw [Path.length_cons, max_eq_right (by simp), pow_succ', realPath_cons]
       rw [max_eq_right (by simp)] at ih
       exact Submodule.mul_mem_mul (Submodule.subset_span (Or.inl (Or.inr ⟨⟨_, _, e⟩, rfl⟩))) ih
+
 private lemma ghostPath_mem_gen_pow {u w : V} (β : Path u w) :
     ghostPath k β ∈ generatorSubspace k V ^ max 1 β.length := by
   rw [generatorSubspace_def]; induction β with
@@ -502,6 +535,7 @@ private lemma ghostPath_mem_gen_pow {u w : V} (β : Path u w) :
       rw [Path.length_cons, max_eq_right (by simp), pow_succ, ghostPath_cons]
       rw [max_eq_right (by simp)] at ih
       exact Submodule.mul_mem_mul ih (Submodule.subset_span (Or.inr ⟨⟨_, _, e⟩, rfl⟩))
+
 /-- `normalFormMonomial k α β` lies in `(generatorSubspace k V) ^ N` for
 `N ≥ max 1 (α.length + β.length)`. -/
 theorem normalFormMonomial_mem_gen_pow {u v w : V} (α : Path u w) (β : Path v w)
@@ -526,6 +560,7 @@ theorem normalFormMonomial_mem_gen_pow {u v w : V} (α : Path u w) (β : Path v 
       rw [max_eq_right (by simp : 1 ≤ (α'.cons e).length)] at h1'
       rw [max_eq_right (by simp : 1 ≤ (β'.cons f).length)] at h2'
       rw [max_eq_right (by simp; omega), add_comm, pow_add]; exact Submodule.mul_mem_mul h2' h1'
+
 /-- `normalFormFilt k V` forms a ring filtration of `LeavittPathAlgebra k V`. -/
 theorem normalFormFilt_isRingFiltration :
     IsRingFiltration (normalFormFilt k V) (Algebra.Filtration.prev (normalFormFilt k V)) := by
@@ -578,6 +613,7 @@ theorem normalFormFilt_isRingFiltration :
   have _ : SetLike.GradedMonoid (normalFormFilt k V) :=
     { one_mem := h1, mul_mem := fun {_ _ _ _} hx hy ↦ hmul hx hy }
   exact Algebra.Filtration.isRingFiltration hmono
+
 /-- `normalFormFilt k V` is an exhaustive filtration of `LeavittPathAlgebra k V`. -/
 theorem normalFormFilt_isExhaustive :
     Algebra.Filtration.IsExhaustive (normalFormFilt k V) := by
@@ -585,6 +621,7 @@ theorem normalFormFilt_isExhaustive :
   intro x hx; obtain ⟨u, v, w, α, β, rfl⟩ := (mem_normalFormSet_iff k).mp hx
   exact Submodule.mem_iSup_of_mem (α.length + β.length)
     (Submodule.subset_span ⟨u, v, w, α, β, le_rfl, rfl⟩)
+
 /-- Each filtration piece `normalFormFilt k V n` is finitely generated over `k`. -/
 theorem normalFormFilt_finite [∀ a b : V, Finite (a ⟶ b)] (n : ℕ) :
     Module.Finite k (normalFormFilt k V n) := by

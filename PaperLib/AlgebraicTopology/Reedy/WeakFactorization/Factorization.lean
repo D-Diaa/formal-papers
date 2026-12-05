@@ -23,27 +23,34 @@ sets of object degrees and deduces the induced Reedy weak factorization system o
 open CategoryTheory Limits
 private lemma dite_pos_aux {α : Sort*} {p : Prop} [Decidable p] (hp : p) {a : p → α}
     {b : ¬ p → α} : dite p a b = a hp := dite_eq_left_of_eq_true (eq_true hp)
+
 private lemma dite_neg_aux {α : Sort*} {p : Prop} [Decidable p] (hp : ¬ p) {a : p → α}
     {b : ¬ p → α} : dite p a b = b hp := dite_eq_right_of_eq_false (eq_false hp)
+
 private lemma isLowerSet_insert_of_lt {α : Type*} [PartialOrder α] {S : Set α}
     (hS : IsLowerSet S) {d : α} (hd : ∀ b < d, b ∈ S) : IsLowerSet (insert d S) := fun _ b hab ha ↦
   (Set.mem_insert_iff.mp ha).elim
     (fun h ↦ (h ▸ hab).eq_or_lt.elim (fun e ↦ e ▸ Set.mem_insert _ S)
       fun l ↦ Set.mem_insert_of_mem _ (hd b l))
     fun haS ↦ Set.mem_insert_of_mem d (hS hab haS)
+
 private lemma eq_of_identities_hom {C : Type*} [Category* C] {x y : C} {f : x ⟶ y}
     (hf : MorphismProperty.identities C f) : ∃ h : x = y, f = eqToHom h := by
   obtain ⟨_⟩ := hf; exact ⟨rfl, rfl⟩
+
 private lemma comp_eqToHom_cancel {D : Type*} [Category* D] {A B C' : D} {f : A ⟶ B}
     (h₁ : C' = B) (h₂ : C' = B) : (f ≫ eqToHom h₁.symm) ≫ eqToHom h₂ = f := by subst h₁; simp
+
 private lemma eqToHom_comp_cancel {D : Type*} [Category* D] {A B A' : D} {f : A ⟶ B}
     (h₁ : A' = A) (h₂ : A' = A) : eqToHom h₁.symm ≫ (eqToHom h₂ ≫ f) = f := by subst h₁; simp
+
 private lemma mem_iff_of_arrow_mk_eq {D : Type*} [Category* D] (P : MorphismProperty D)
     {A₁ B₁ A₂ B₂ : D} {f₁ : A₁ ⟶ B₁} {f₂ : A₂ ⟶ B₂} (h : Arrow.mk f₁ = Arrow.mk f₂) :
     P f₁ ↔ P f₂ := by
   obtain ⟨rfl, rfl, hhom⟩ := (Arrow.mk_eq_mk_iff f₁ f₂).mp h
   obtain rfl : f₁ = f₂ := by simpa using hhom
   rfl
+
 private lemma arrow_pushout_desc_eq {C D : Type*} [Category* C] [Category* D]
     {W₂ : MorphismProperty C}
     [∀ x : C, HasColimitsOfShape (HomotopicalAlgebra.LatchingCategory W₂ x) D] [HasPushouts D]
@@ -61,6 +68,7 @@ private lemma arrow_pushout_desc_eq {C D : Type*} [Category* C] [Category* D]
   obtain rfl : β₁ = β₂ := by simpa using hβ
   obtain rfl : γ₁ = γ₂ := colimit.hom_ext fun u ↦ by simpa using hγ u
   rfl
+
 private lemma arrow_pullback_lift_eq {C D : Type*} [Category* C] [Category* D]
     {W₁ : MorphismProperty C}
     [∀ x : C, HasLimitsOfShape (HomotopicalAlgebra.MatchingCategory W₁ x) D] [HasPullbacks D]
@@ -121,44 +129,52 @@ private lemma deg_fac_lt_of_ne_id {r : ReedyStructure W₁ W₂ α} {y₁ y₂ :
   have hi_id := r.identities_of_prop₁_of_eq fac.hi ((le_antisymm hy₁ (heq ▸ hle₁)).trans heq.symm)
   have hp_id := r.identities_of_prop₂_of_eq fac.hp (heq.trans (le_antisymm hy₂ (heq ▸ hle₂)).symm)
   exact fac.fac ▸ (MorphismProperty.identities C).comp_mem _ _ hi_id hp_id
+
 private lemma deg_le_of_mem_insert {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y}
     (P : PartialFacCore r τ) {d : α} (hd_not : d ∉ P.S) {y : C} (hy : r.deg y ∈ insert d P.S) :
     r.deg y ≤ d :=
   (Set.mem_insert_iff.mp hy).elim le_of_eq fun hyS ↦
     le_of_lt (by_contra fun hge ↦ hd_not (P.lower (le_of_not_gt hge) hyS))
+
 @[reducible] private def pfacLatchingDiag {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y}
     (P : PartialFacCore r τ) {x : C}
     (hx : ∀ u : LatchingCategory W₂ x, r.deg u.obj.left ∈ P.S) : LatchingCategory W₂ x ⥤ D where
   obj u := P.Z_obj (hx u); map k := P.Z_map k.hom.left (hx _) (hx _); map_id u := P.Z_map_id (hx u)
   map_comp k₁ k₂ := P.Z_map_comp k₁.hom.left k₂.hom.left (hx _) (hx _) (hx _)
+
 private noncomputable def pfacLatchingObjMap
     [∀ x : C, HasColimitsOfShape (LatchingCategory W₂ x) D]
     {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y} (P : PartialFacCore r τ) {x : C}
     (hx : ∀ u : LatchingCategory W₂ x, r.deg u.obj.left ∈ P.S) :
     latchingObj W₂ X x ⟶ colimit (pfacLatchingDiag P hx) :=
   colimMap { app := fun u ↦ P.i_app (hx u), naturality := fun _ _ k ↦ P.i_nat k.hom.left _ _ }
+
 @[reassoc (attr := simp)]
 private lemma ι_pfacLatchingObjMap [∀ x : C, HasColimitsOfShape (LatchingCategory W₂ x) D]
     {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y} (P : PartialFacCore r τ) {x : C}
     (hx : ∀ u : LatchingCategory W₂ x, r.deg u.obj.left ∈ P.S) (u : LatchingCategory W₂ x) :
     colimit.ι (latchingDiagram W₂ X x) u ≫ pfacLatchingObjMap P hx =
       P.i_app (hx u) ≫ colimit.ι (pfacLatchingDiag P hx) u := ι_colimMap _ u
+
 @[reducible] private def pfacMatchingDiag {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y}
     (P : PartialFacCore r τ) {x : C}
     (hx : ∀ v : MatchingCategory W₁ x, r.deg v.obj.right ∈ P.S) : MatchingCategory W₁ x ⥤ D where
   obj v := P.Z_obj (hx v); map k := P.Z_map k.hom.right (hx _) (hx _); map_id v := P.Z_map_id (hx v)
   map_comp k₁ k₂ := P.Z_map_comp k₁.hom.right k₂.hom.right (hx _) (hx _) (hx _)
+
 private noncomputable def pfacMatchingObjMap [∀ x : C, HasLimitsOfShape (MatchingCategory W₁ x) D]
     {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y} (P : PartialFacCore r τ) {x : C}
     (hx : ∀ v : MatchingCategory W₁ x, r.deg v.obj.right ∈ P.S) :
     limit (pfacMatchingDiag P hx) ⟶ matchingObj W₁ Y x :=
   limMap { app := fun v ↦ P.p_app (hx v), naturality := fun _ _ k ↦ P.p_nat k.hom.right _ _ }
+
 @[reassoc (attr := simp)]
 private lemma pfacMatchingObjMap_π [∀ x : C, HasLimitsOfShape (MatchingCategory W₁ x) D]
     {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y} (P : PartialFacCore r τ) {x : C}
     (hx : ∀ v : MatchingCategory W₁ x, r.deg v.obj.right ∈ P.S) (v : MatchingCategory W₁ x) :
     pfacMatchingObjMap P hx ≫ limit.π (matchingDiagram W₁ Y x) v =
       limit.π (pfacMatchingDiag P hx) v ≫ P.p_app (hx v) := limMap_π _ v
+
 private noncomputable def pfacRelLatchingMap
     [∀ x : C, HasColimitsOfShape (LatchingCategory W₂ x) D] [HasPushouts D]
     {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y}
@@ -172,6 +188,7 @@ private noncomputable def pfacRelLatchingMap
     (latchingObj_hom_ext _ _ _ fun u ↦ by
       simp only [ι_latchingMap_assoc, ι_pfacLatchingObjMap_assoc, colimit.ι_desc]
       exact P.i_nat u.obj.hom _ hx)
+
 private noncomputable def pfacRelMatchingMap
     [∀ x : C, HasLimitsOfShape (MatchingCategory W₁ x) D] [HasPullbacks D]
     {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y}
@@ -186,6 +203,7 @@ private noncomputable def pfacRelMatchingMap
       rw [Category.assoc, pfacMatchingObjMap_π, ← Category.assoc, limit.lift_π,
         Category.assoc, matchingMap_π]
       exact P.p_nat v.obj.hom hx _)
+
 private lemma arrow_pfacRelLatchingMap_mk_eq
     [∀ x : C, HasColimitsOfShape (LatchingCategory W₂ x) D] [HasPushouts D]
     {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y}
@@ -211,6 +229,7 @@ private lemma arrow_pfacRelLatchingMap_mk_eq
   rw [pfacRelLatchingMap, hu₀]; refine arrow_pushout_desc_eq hdiag hW ?_ hinl ?_ _ _
   · intro u; dsimp; rw [hi_u u]; exact comp_eqToHom_cancel (hZ_u u) (congrArg (·.obj u) hdiag)
   · intro u; rw [colimit.ι_desc]; dsimp; simpa [hdiag] using hinr u
+
 private lemma arrow_pfacRelMatchingMap_mk_eq
     [∀ x : C, HasLimitsOfShape (MatchingCategory W₁ x) D] [HasPullbacks D]
     {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y}
@@ -237,6 +256,7 @@ private lemma arrow_pfacRelMatchingMap_mk_eq
   rw [pfacRelMatchingMap, hp₀]; refine arrow_pullback_lift_eq hdiag hW ?_ hsnd ?_ _ _
   · intro v; dsimp; rw [hp_v v]; exact eqToHom_comp_cancel (congrArg (·.obj v) hdiag) (hZ_v v)
   · intro v; rw [limit.lift_π]; dsimp; simpa [hdiag] using hfst v
+
 private lemma arrow_pfacRelLatchingMap_eq
     [∀ x : C, HasColimitsOfShape (LatchingCategory W₂ x) D] [HasPushouts D]
     {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y} {P Q : PartialFacCore r τ}
@@ -254,6 +274,7 @@ private lemma arrow_pfacRelLatchingMap_eq
     exact comp_eqToHom_cancel (hZ_obj hx) (hZ_obj hx)
   · intro u; rw [hZ_map u.obj.hom (hu u) hx, pfacRelLatchingMap, pushout.inr_desc, colimit.ι_desc]
     simp
+
 private lemma arrow_pfacRelMatchingMap_eq
     [∀ x : C, HasLimitsOfShape (MatchingCategory W₁ x) D] [HasPullbacks D]
     {r : ReedyStructure W₁ W₂ α} {X Y : C ⥤ D} {τ : X ⟶ Y} {P Q : PartialFacCore r τ}
@@ -322,10 +343,12 @@ private noncomputable def pfacComparisonMap {r : ReedyStructure W₁ W₂ α} {X
         simp only [Category.assoc, pullback.lift_snd, ι_latchingMap_assoc,
           ι_pfacLatchingObjMap_assoc, lzToY, colimit.ι_desc]
         rw [τ.naturality, ← Category.assoc, P.fac]))
+
 private structure PartialReedyFac (r : ReedyStructure W₁ W₂ α)
     (L R : MorphismProperty D) {X Y : C ⥤ D} (τ : X ⟶ Y) extends PartialFacCore r τ where
   hi {y : C} (hy : r.deg y ∈ S) : L (pfacRelLatchingMap toPartialFacCore hy)
   hp {y : C} (hy : r.deg y ∈ S) : R (pfacRelMatchingMap toPartialFacCore hy)
+
 private local instance instPreorderPartialReedyFac (r : ReedyStructure W₁ W₂ α)
     (L R : MorphismProperty D) {X Y : C ⥤ D} {τ : X ⟶ Y} : Preorder (PartialReedyFac r L R τ) where
   le P Q := ∃ (hS : P.S ⊆ Q.S) (hZ : ∀ {y} (hy : r.deg y ∈ P.S), Q.Z_obj (hS hy) = P.Z_obj hy),
@@ -342,24 +365,32 @@ private local instance instPreorderPartialReedyFac (r : ReedyStructure W₁ W₂
 section ChainBound
 variable {r : ReedyStructure W₁ W₂ α} {L R : MorphismProperty D} {X Y : C ⥤ D} {τ : X ⟶ Y}
 private lemma pfac_le_S {P Q : PartialReedyFac r L R τ} (h : P ≤ Q) : P.S ⊆ Q.S := h.1
+
 private lemma pfac_le_Z {P Q : PartialReedyFac r L R τ} (h : P ≤ Q) {y : C} (hy : r.deg y ∈ P.S) :
     Q.Z_obj (pfac_le_S h hy) = P.Z_obj hy := h.2.choose hy
+
 private lemma pfac_le_map {P Q : PartialReedyFac r L R τ} (h : P ≤ Q) {y₁ y₂ : C} (φ : y₁ ⟶ y₂)
     (hy₁ : r.deg y₁ ∈ P.S) (hy₂ : r.deg y₂ ∈ P.S) :
     Q.Z_map φ (pfac_le_S h hy₁) (pfac_le_S h hy₂) =
       eqToHom (pfac_le_Z h hy₁) ≫ P.Z_map φ hy₁ hy₂ ≫ eqToHom (pfac_le_Z h hy₂).symm :=
   h.2.choose_spec.1 φ hy₁ hy₂
+
 private lemma pfac_le_i {P Q : PartialReedyFac r L R τ} (h : P ≤ Q) {y : C} (hy : r.deg y ∈ P.S) :
     Q.i_app (pfac_le_S h hy) = P.i_app hy ≫ eqToHom (pfac_le_Z h hy).symm := h.2.choose_spec.2.1 hy
+
 private lemma pfac_le_p {P Q : PartialReedyFac r L R τ} (h : P ≤ Q) {y : C} (hy : r.deg y ∈ P.S) :
     Q.p_app (pfac_le_S h hy) = eqToHom (pfac_le_Z h hy) ≫ P.p_app hy := h.2.choose_spec.2.2 hy
+
 private noncomputable def chainPick {c : Set (PartialReedyFac r L R τ)} {y : C}
     (hy : r.deg y ∈ ⋃ P ∈ c, P.S) : PartialReedyFac r L R τ := (Set.mem_iUnion₂.mp hy).choose
+
 private lemma chainPick_mem {c : Set (PartialReedyFac r L R τ)} {y : C}
     (hy : r.deg y ∈ ⋃ P ∈ c, P.S) : chainPick hy ∈ c := (Set.mem_iUnion₂.mp hy).choose_spec.choose
+
 private lemma chainPick_deg {c : Set (PartialReedyFac r L R τ)} {y : C}
     (hy : r.deg y ∈ ⋃ P ∈ c, P.S) : r.deg y ∈ (chainPick hy).S :=
   (Set.mem_iUnion₂.mp hy).choose_spec.choose_spec
+
 private noncomputable def chainZMap {c : Set (PartialReedyFac r L R τ)} (hc : IsChain (· ≤ ·) c)
     {y₁ y₂ : C} (φ : y₁ ⟶ y₂) (hy₁ : r.deg y₁ ∈ ⋃ P ∈ c, P.S) (hy₂ : r.deg y₂ ∈ ⋃ P ∈ c, P.S) :
     (chainPick hy₁).Z_obj (chainPick_deg hy₁) ⟶ (chainPick hy₂).Z_obj (chainPick_deg hy₂) := by
@@ -371,6 +402,7 @@ private noncomputable def chainZMap {c : Set (PartialReedyFac r L R τ)} (hc : I
       let h21 := (hc.total (chainPick_mem hy₁) (chainPick_mem hy₂)).resolve_left h
       (chainPick hy₁).Z_map φ (chainPick_deg hy₁) (pfac_le_S h21 (chainPick_deg hy₂)) ≫
         eqToHom (pfac_le_Z h21 (chainPick_deg hy₂))
+
 private lemma chainZMap_eq {c : Set (PartialReedyFac r L R τ)} (hc : IsChain (· ≤ ·) c)
     {z₁ z₂ : C} (φ : z₁ ⟶ z₂) (hz₁ : r.deg z₁ ∈ ⋃ P ∈ c, P.S) (hz₂ : r.deg z₂ ∈ ⋃ P ∈ c, P.S)
     {Q : PartialReedyFac r L R τ} (hQ₁ : chainPick hz₁ ≤ Q) (hQ₂ : chainPick hz₂ ≤ Q) :
@@ -382,9 +414,11 @@ private lemma chainZMap_eq {c : Set (PartialReedyFac r L R τ)} (hc : IsChain (�
   · rw [pfac_le_map hQ₂ φ (pfac_le_S h12 (chainPick_deg hz₁)) (chainPick_deg hz₂)]; simp
   · let h21 := (hc.total (chainPick_mem hz₁) (chainPick_mem hz₂)).resolve_left h12
     rw [pfac_le_map hQ₁ φ (chainPick_deg hz₁) (pfac_le_S h21 (chainPick_deg hz₂))]; simp
+
 private lemma chain_exists_upper₂ {c : Set (PartialReedyFac r L R τ)} (hc : IsChain (· ≤ ·) c)
     {P₁ P₂ : PartialReedyFac r L R τ} (h₁ : P₁ ∈ c) (h₂ : P₂ ∈ c) : ∃ Q ∈ c, P₁ ≤ Q ∧ P₂ ≤ Q :=
   (hc.total h₁ h₂).elim (fun h ↦ ⟨P₂, h₂, h, le_rfl⟩) fun h ↦ ⟨P₁, h₁, le_rfl, h⟩
+
 @[reducible] private noncomputable def chainBoundCore (c : Set (PartialReedyFac r L R τ))
     (hc : IsChain (· ≤ ·) c) : PartialFacCore r τ where
   S := ⋃ P ∈ c, P.S; lower := isLowerSet_iUnion₂ fun P _ ↦ P.lower
@@ -422,6 +456,7 @@ private lemma chain_exists_upper₂ {c : Set (PartialReedyFac r L R τ)} (hc : I
       rw [pfac_le_p hQ₂ (chainPick_deg hy₂)]; simp
     rw [hp₁, hp₂, chainZMap_eq hc φ hy₁ hy₂ hQ₁ hQ₂]; simp [Q.p_nat]
   fac hy := (chainPick hy).fac (chainPick_deg hy)
+
 private lemma chainBoundCore_compat {c : Set (PartialReedyFac r L R τ)} (hc : IsChain (· ≤ ·) c)
     {P : PartialReedyFac r L R τ} (hPc : P ∈ c) :
     ∃ (hS : P.S ⊆ (chainBoundCore c hc).S)
@@ -458,6 +493,7 @@ private lemma chainBoundCore_compat {c : Set (PartialReedyFac r L R τ)} (hc : I
     · have hp := pfac_le_p hQP (chainPick_deg (hS hy))
       have heq : pfac_le_S hQP (chainPick_deg (hS hy)) = hy := rfl
       conv_rhs => rw [← heq]; rw [hp]; simp
+
 private noncomputable def chainBoundFac (c : Set (PartialReedyFac r L R τ))
     (hc : IsChain (· ≤ ·) c) : PartialReedyFac r L R τ where
   toPartialFacCore := chainBoundCore c hc
@@ -476,21 +512,25 @@ variable {r : ReedyStructure W₁ W₂ α} (L R : MorphismProperty D) [L.HasFact
 private noncomputable def extFacAt (P : PartialFacCore r τ) {d : α}
     (hd_min : ∀ b < d, b ∈ P.S) (x : C) (hx : r.deg x = d) :=
   MorphismProperty.factorizationData L R (pfacComparisonMap P hd_min x hx)
+
 private noncomputable def extZObj (P : PartialFacCore r τ) {d : α}
     (hd_min : ∀ b < d, b ∈ P.S) {y : C} (hy : r.deg y ∈ insert d P.S) : D := by
   classical
   exact if hyS : r.deg y ∈ P.S then P.Z_obj hyS
     else (extFacAt L R P hd_min y ((Set.mem_insert_iff.mp hy).resolve_right hyS)).Z
+
 private lemma extZObj_of_mem (P : PartialFacCore r τ) {d : α}
     (hd_min : ∀ b < d, b ∈ P.S) {y : C} (hy : r.deg y ∈ insert d P.S) (hyS : r.deg y ∈ P.S) :
     extZObj L R P hd_min hy = P.Z_obj hyS := by
   classical
   dsimp only [extZObj]; exact dite_pos_aux hyS
+
 private lemma extZObj_of_eq (P : PartialFacCore r τ) {d : α}
     (hd_not : d ∉ P.S) (hd_min : ∀ b < d, b ∈ P.S) {y : C} (hy : r.deg y ∈ insert d P.S)
     (hyd : r.deg y = d) : extZObj L R P hd_min hy = (extFacAt L R P hd_min y hyd).Z := by
   classical
   dsimp only [extZObj]; exact dite_neg_aux (hyd ▸ hd_not)
+
 private noncomputable def extMap₁ (P : PartialFacCore r τ) {d : α}
     (hd_not : d ∉ P.S) (hd_min : ∀ b < d, b ∈ P.S) {y₁ z : C} (e : y₁ ⟶ z) (he : W₁ e)
     (hy₁ : r.deg y₁ ∈ insert d P.S) (hz : r.deg z ∈ P.S) :
@@ -506,6 +546,7 @@ private noncomputable def extMap₁ (P : PartialFacCore r τ) {d : α}
         (extFacAt L R P hd_min y₁ hyd).p ≫ pullback.fst _ _ ≫
         limit.π (pfacMatchingDiag P fun v ↦ hd_min _ (hyd ▸ r.matching_deg_lt v))
           ⟨Under.mk e, he, he_nid⟩
+
 private noncomputable def extMap₂ (P : PartialFacCore r τ) {d : α}
     (hd_not : d ∉ P.S) (hd_min : ∀ b < d, b ∈ P.S) {z y₂ : C} (m : z ⟶ y₂) (hm : W₂ m)
     (hz : r.deg z ∈ P.S) (hy₂ : r.deg y₂ ∈ insert d P.S) :
@@ -521,6 +562,7 @@ private noncomputable def extMap₂ (P : PartialFacCore r τ) {d : α}
           ⟨Over.mk m, hm, hm_nid⟩ ≫
         pushout.inr _ _ ≫ (extFacAt L R P hd_min y₂ hyd).i ≫
         eqToHom (extZObj_of_eq L R P hd_not hd_min hy₂ hyd).symm
+
 private lemma extMap₁_comp (P : PartialFacCore r τ) {d : α}
     (hd_not : d ∉ P.S) (hd_min : ∀ b < d, b ∈ P.S) {y₁ z z' : C} (e : y₁ ⟶ z) (k : z ⟶ z')
     (he : W₁ e) (hk : W₁ k) (hy₁ : r.deg y₁ ∈ insert d P.S) (hz : r.deg z ∈ P.S)
@@ -539,6 +581,7 @@ private lemma extMap₁_comp (P : PartialFacCore r τ) {d : α}
     have hw := limit.w (pfacMatchingDiag P fun v ↦ hd_min _ (hyd ▸ r.matching_deg_lt v))
       (ObjectProperty.homMk (Under.homMk k rfl) : v₁ ⟶ v₂)
     dsimp at hw; simp only [Category.assoc]; rw [← hw]; rfl
+
 private lemma extMap₂_comp (P : PartialFacCore r τ) {d : α}
     (hd_not : d ∉ P.S) (hd_min : ∀ b < d, b ∈ P.S) {z' z y₂ : C} (k : z' ⟶ z) (m : z ⟶ y₂)
     (hk : W₂ k) (hm : W₂ m) (hz' : r.deg z' ∈ P.S) (hz : r.deg z ∈ P.S)
@@ -557,6 +600,7 @@ private lemma extMap₂_comp (P : PartialFacCore r τ) {d : α}
     let u₂ : LatchingCategory W₂ y₂ := ⟨Over.mk m, hm, hm_nid⟩
     exact (colimit.w_assoc (pfacLatchingDiag P fun u ↦ hd_min _ (hyd ▸ r.latching_deg_lt u))
       (ObjectProperty.homMk (Over.homMk k rfl) : u₁ ⟶ u₂) _).symm
+
 private lemma extMap₂_extMap₁ (P : PartialFacCore r τ) {d : α}
     (hd_not : d ∉ P.S) (hd_min : ∀ b < d, b ∈ P.S) {z₁ y z₂ : C} (m : z₁ ⟶ y) (e : y ⟶ z₂)
     (hm : W₂ m) (he : W₁ e) (hz₁ : r.deg z₁ ∈ P.S) (hy : r.deg y ∈ insert d P.S)
@@ -576,6 +620,7 @@ private lemma extMap₂_extMap₁ (P : PartialFacCore r τ) {d : α}
       limit.π _ v) (extFacAt L R P hd_min y hyd).fac
     dsimp only [pfacComparisonMap] at h; rw [pushout.inr_desc_assoc, pullback.lift_fst_assoc,
       colimit.ι_desc_assoc, limit.lift_π] at h; simpa [u, v, Category.assoc] using h
+
 private noncomputable def extZMap (P : PartialFacCore r τ) {d : α}
     (hd_not : d ∉ P.S) (hd_min : ∀ b < d, b ∈ P.S) {y₁ y₂ : C} (φ : y₁ ⟶ y₂)
     (hy₁ : r.deg y₁ ∈ insert d P.S) (hy₂ : r.deg y₂ ∈ insert d P.S) :
@@ -589,6 +634,7 @@ private noncomputable def extZMap (P : PartialFacCore r τ) {d : α}
         (deg_le_of_mem_insert P hd_not hy₁) (deg_le_of_mem_insert P hd_not hy₂) hid)
       extMap₁ L R P hd_not hd_min fac.i fac.hi hy₁ hw ≫
         extMap₂ L R P hd_not hd_min fac.p fac.hp hw hy₂
+
 private lemma extZMap_of_fac (P : PartialFacCore r τ) {d : α}
     (hd_not : d ∉ P.S) (hd_min : ∀ b < d, b ∈ P.S) {y₁ w y₂ : C} (e : y₁ ⟶ w) (m : w ⟶ y₂)
     (he : W₁ e) (hm : W₂ m) (hw : r.deg w ∈ P.S) (hy₁ : r.deg y₁ ∈ insert d P.S)
@@ -618,6 +664,7 @@ private lemma extZMap_of_fac (P : PartialFacCore r τ) {d : α}
     let fac := r.mapFactorizationData (e ≫ m)
     obtain ⟨hZ, hi_eq, hp_eq⟩ := r.unique fac ⟨w, e, m, rfl, he, hm⟩
     exact hgen fac.Z w fac.i e fac.p m fac.hi he fac.hp hm _ hw hZ hi_eq hp_eq
+
 private lemma extZMap_of_mem (P : PartialFacCore r τ) {d : α}
     (hd_not : d ∉ P.S) (hd_min : ∀ b < d, b ∈ P.S) {y₁ y₂ : C} (φ : y₁ ⟶ y₂)
     (hy₁ : r.deg y₁ ∈ insert d P.S) (hy₂ : r.deg y₂ ∈ insert d P.S)
@@ -631,6 +678,7 @@ private lemma extZMap_of_mem (P : PartialFacCore r τ) {d : α}
   rw [extZMap_of_fac L R P hd_not hd_min fac.i fac.p fac.hi fac.hp hw hy₁ hy₂]
   dsimp only [extMap₁, extMap₂]; rw [dite_pos_aux hy₁S, dite_pos_aux hy₂S]
   simp only [Category.assoc]; congr 1; rw [← Category.assoc, ← P.Z_map_comp, fac.fac]
+
 @[reducible] private noncomputable def extendFacCore (P : PartialFacCore r τ) {d : α}
     (hd_not : d ∉ P.S) (hd_min : ∀ b < d, b ∈ P.S) : PartialFacCore r τ := by
   classical

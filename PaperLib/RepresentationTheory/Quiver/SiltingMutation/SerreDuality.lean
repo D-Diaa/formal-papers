@@ -93,6 +93,7 @@ theorem finite_modHom_of_finite (P Q : ModuleCat.{u} Aᵐᵒᵖ) [Module.Finite 
         (fun r x ↦ f.hom.map_smul (algebraMap K Aᵐᵒᵖ r) x), fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl :
       (P ⟶ Q) →ₗ[K] (P →ₗ[K] Q))
     fun _ _ h ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ LinearMap.congr_fun h x)
+
 private def rightOrbitDual {Q : ModuleCat.{u} Aᵐᵒᵖ} (μ : Module.Dual K Q) (q : Q) :
     Module.Dual K A where
   toFun c := μ (MulOpposite.op c • q)
@@ -168,6 +169,7 @@ private lemma unop_sum_finset {R ι : Type*} [AddCommMonoid R] (s : Finset ι) (
   classical
   exact Finset.induction_on s rfl fun a t hat ih ↦ by
     rw [Finset.sum_insert hat, Finset.sum_insert hat, MulOpposite.unop_add, ih]
+
 private lemma trace_sum_comm_of_dual_coord {φ : A →ₗ[K] K}
     (hsym : ∀ a b : A, φ (a * b) = φ (b * a)) {P₁ P₂ : ModuleCat.{u} Aᵐᵒᵖ} {m r : ℕ}
     {x : Fin m → P₁} {ξ : Fin m → (P₁ →ₗ[Aᵐᵒᵖ] Aᵐᵒᵖ)} (hx : ∀ p : P₁, ∑ j, ξ j p • x j = p)
@@ -475,6 +477,7 @@ theorem cochainSupertrace_eq_zero_of_homotopy_left {φ : A →ₗ[K] K}
         P.d (N + (r : ℤ) - 1) (N + (r : ℤ)) = 0 := (isZero_of_notMem_Icc P a b hr).eq_of_src _ 0
     rw [he0, map_zero, smul_zero]
   rw [hg0 0 (by rw [Finset.mem_Icc]; omega), hg0 k (by rw [Finset.mem_Icc]; omega), sub_self]
+
 private noncomputable def liftBilinAlongSurjective {M₁ N₁ M₂ N₂ : Type*}
     [AddCommMonoid M₁] [AddCommMonoid N₁] [AddCommMonoid M₂] [AddCommMonoid N₂]
     [Module K M₁] [Module K N₁] [Module K M₂] [Module K N₂] {π₁ : M₁ →ₗ[K] N₁} {π₂ : M₂ →ₗ[K] N₂}
@@ -577,8 +580,10 @@ theorem IsSymmetricFrobeniusFunctional.homotopySupertraceToDual_map (α : P ⟶ 
 end HomotopySupertrace
 private lemma negOnePow_mul_self_int (m : ℤ) : (m.negOnePow : ℤ) * (m.negOnePow : ℤ) = 1 := by
   rw [← Units.val_mul, Int.units_mul_self, Units.val_one]
+
 private lemma eqToHom_comp_d {C : Type*} [Category* C] [Preadditive C] (X : CochainComplex C ℤ)
     {i i' j : ℤ} (h : i = i') : eqToHom (congrArg X.X h) ≫ X.d i' j = X.d i j := by subst h; simp
+
 private noncomputable def boundedCoboundaryLinearMap
     (I : Finset ℤ) (P X : CochainComplex (ModuleCat.{u} Aᵐᵒᵖ) ℤ) :
     (∀ i : I, (P.X i.1 ⟶ X.X (i.1 - 1))) →ₗ[K] (∀ i : I, (P.X i.1 ⟶ X.X i.1)) where
@@ -592,6 +597,7 @@ private noncomputable def boundedCoboundaryLinearMap
   map_smul' r s := funext fun i ↦ by
     dsimp; split_ifs <;>
       simp [CategoryTheory.Linear.comp_smul, CategoryTheory.Linear.smul_comp, smul_add]
+
 private lemma boundedCoboundaryLinearMap_single
     (I : Finset ℤ) (P X : CochainComplex (ModuleCat.{u} Aᵐᵒᵖ) ℤ)
     {i : ℤ} (hi : i ∈ I) (hj : i + 1 ∈ I) (s₀ : P.X (i + 1) ⟶ X.X i) :
@@ -614,6 +620,7 @@ private lemma boundedCoboundaryLinearMap_single
     · injection hk1 with hval; subst hval; rw [Pi.single_eq_same, Pi.single_eq_same,
         Category.assoc, eqToHom_comp_d X (by omega : i = i + 1 - 1)]
     · rw [Pi.single_eq_of_ne hk1, Pi.single_eq_of_ne hk1, Limits.zero_comp]
+
 private lemma nonempty_homotopy_of_mem_range_boundedCoboundary
     (a b : ℤ) (I : Finset ℤ) (hsubP : Finset.Icc a b ⊆ I)
     (P X : CochainComplex (ModuleCat.{u} Aᵐᵒᵖ) ℤ) [P.IsStrictlyGE a] [P.IsStrictlyLE b] {α : P ⟶ X}

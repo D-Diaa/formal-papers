@@ -95,8 +95,10 @@ theorem matrixPairing_repType_matrixApply {k ℓ : ℕ} (π : A →⋆ₐ[ℂ] (
 /-- The set of `k`-tuples in `H^{\oplus_2 k}` whose representation type lies in `O`. -/
 def typicalTuples {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (O : Set (WeakMatrixMap A k)) :
     Set (PiLp 2 (fun _ : Fin k ↦ H)) := {v | repType π v ∈ O}
+
 theorem typicalTuples_def {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (O : Set (WeakMatrixMap A k)) :
     typicalTuples π O = {v | repType π v ∈ O} := by rfl
+
 @[simp] theorem mem_typicalTuples_iff {k : ℕ} (π : A →⋆ₐ[ℂ] (H →L[ℂ] H))
     (O : Set (WeakMatrixMap A k)) {v : PiLp 2 (fun _ : Fin k ↦ H)} :
     v ∈ typicalTuples π O ↔ repType π v ∈ O := by rfl
@@ -179,9 +181,11 @@ theorem uniformContinuousOn_repType_of_isBounded (π : A →⋆ₐ[ℂ] (H →L[
 ranges over orthonormal `k`-tuples in `H`. -/
 def repTypeSet (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (k : ℕ) : Set (WeakMatrixMap A k) :=
   {φ | ∃ v : PiLp 2 (fun _ : Fin k ↦ H), Orthonormal ℂ v.ofLp ∧ repType π v = φ}
+
 theorem repTypeSet_def (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (k : ℕ) :
     repTypeSet π k =
       {φ | ∃ v : PiLp 2 (fun _ : Fin k ↦ H), Orthonormal ℂ v.ofLp ∧ repType π v = φ} := by rfl
+
 @[simp] theorem mem_repTypeSet_iff (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) {k : ℕ} {φ : WeakMatrixMap A k} :
     φ ∈ repTypeSet π k ↔
       ∃ v : PiLp 2 (fun _ : Fin k ↦ H), Orthonormal ℂ v.ofLp ∧ repType π v = φ := by rfl
@@ -223,8 +227,10 @@ section TracialBasic
 `a, b : B`. -/
 def IsTracialFunctional {B : Type*} [Mul B] [AddCommMonoid B] [Module ℂ B]
     (τ : B →ₗ[ℂ] ℂ) : Prop := ∀ a b : B, τ (a * b) = τ (b * a)
+
 theorem isTracialFunctional_def {B : Type*} [Mul B] [AddCommMonoid B] [Module ℂ B]
     (τ : B →ₗ[ℂ] ℂ) : IsTracialFunctional τ = ∀ a b : B, τ (a * b) = τ (b * a) := by rfl
+
 @[simp] theorem isTracialFunctional_iff {B : Type*} [Mul B] [AddCommMonoid B] [Module ℂ B]
     {τ : B →ₗ[ℂ] ℂ} : IsTracialFunctional τ ↔ ∀ a b : B, τ (a * b) = τ (b * a) := by rfl
 
@@ -233,9 +239,11 @@ associated vector functional `a ↦ ⟪ξ, π a ξ⟫_ℂ` is tracial. -/
 def IsTracialVector {A : Type u} [CStarAlgebra A] {H : Type v} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (ξ : H) : Prop :=
   ∀ a b : A, ⟪ξ, π (a * b) ξ⟫_ℂ = ⟪ξ, π (b * a) ξ⟫_ℂ
+
 theorem isTracialVector_def {A : Type u} [CStarAlgebra A] {H : Type v} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (ξ : H) :
     IsTracialVector π ξ = ∀ a b : A, ⟪ξ, π (a * b) ξ⟫_ℂ = ⟪ξ, π (b * a) ξ⟫_ℂ := by rfl
+
 @[simp] theorem isTracialVector_iff {A : Type u} [CStarAlgebra A] {H : Type v}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} {ξ : H} :
@@ -255,6 +263,7 @@ theorem normalizedMatrixTraceFunctional_def {B : Type*} [AddCommMonoid B] [Modul
     (k : ℕ) (τ : B →ₗ[ℂ] ℂ) :
     (normalizedMatrixTraceFunctional k τ : CStarMatrix (Fin k) (Fin k) B → ℂ) =
       fun a ↦ ((k : ℂ)⁻¹) * ∑ i : Fin k, τ (CStarMatrix.ofMatrix.symm a i i) := by rfl
+
 @[simp] theorem normalizedMatrixTraceFunctional_apply {B : Type*} [AddCommMonoid B] [Module ℂ B]
     (k : ℕ) (τ : B →ₗ[ℂ] ℂ) (a : CStarMatrix (Fin k) (Fin k) B) :
     normalizedMatrixTraceFunctional k τ a =
@@ -326,6 +335,7 @@ noncomputable def unnormalizedMatrixTraceFunctional (k : ℕ) (τ : A →ₚ[ℂ
 theorem unnormalizedMatrixTraceFunctional_def (k : ℕ) (τ : A →ₚ[ℂ] ℂ) :
     (unnormalizedMatrixTraceFunctional k τ : CStarMatrix (Fin k) (Fin k) A → ℂ) =
       fun a ↦ ∑ i : Fin k, τ (CStarMatrix.ofMatrix.symm a i i) := by rfl
+
 @[simp] theorem unnormalizedMatrixTraceFunctional_apply (k : ℕ) (τ : A →ₚ[ℂ] ℂ)
     (a : CStarMatrix (Fin k) (Fin k) A) :
     unnormalizedMatrixTraceFunctional k τ a =
@@ -388,10 +398,12 @@ subset `s : Finset Γ` and coefficient family `c : Fin k → Γ → ℂ`. -/
 def IsMatrixPosDef {Γ : Type*} [Group Γ] (k : ℕ) (φ : Γ → Matrix (Fin k) (Fin k) ℂ) : Prop :=
   ∀ (s : Finset Γ) (c : Fin k → Γ → ℂ),
     0 ≤ ∑ i : Fin k, ∑ j : Fin k, ∑ g ∈ s, ∑ h ∈ s, star (c i h) * c j g * φ (h⁻¹ * g) i j
+
 theorem isMatrixPosDef_def {Γ : Type*} [Group Γ] (k : ℕ) (φ : Γ → Matrix (Fin k) (Fin k) ℂ) :
     IsMatrixPosDef k φ = ∀ (s : Finset Γ) (c : Fin k → Γ → ℂ),
       0 ≤ ∑ i : Fin k, ∑ j : Fin k, ∑ g ∈ s, ∑ h ∈ s, star (c i h) * c j g * φ (h⁻¹ * g) i j := by
   rfl
+
 @[simp] theorem isMatrixPosDef_iff {Γ : Type*} [Group Γ] {k : ℕ}
     {φ : Γ → Matrix (Fin k) (Fin k) ℂ} :
     IsMatrixPosDef k φ ↔ ∀ (s : Finset Γ) (c : Fin k → Γ → ℂ),
@@ -402,9 +414,11 @@ theorem isMatrixPosDef_def {Γ : Type*} [Group Γ] (k : ℕ) (φ : Γ → Matrix
 is positive definite and satisfies `φ 1 = 1`. -/
 def IsUnitalMatrixPosDef {Γ : Type*} [Group Γ] (k : ℕ) (φ : Γ → Matrix (Fin k) (Fin k) ℂ) :
     Prop := IsMatrixPosDef k φ ∧ φ 1 = 1
+
 theorem isUnitalMatrixPosDef_def {Γ : Type*} [Group Γ] (k : ℕ)
     (φ : Γ → Matrix (Fin k) (Fin k) ℂ) :
     IsUnitalMatrixPosDef k φ = (IsMatrixPosDef k φ ∧ φ 1 = 1) := by rfl
+
 @[simp] theorem isUnitalMatrixPosDef_iff {Γ : Type*} [Group Γ] {k : ℕ}
     {φ : Γ → Matrix (Fin k) (Fin k) ℂ} :
     IsUnitalMatrixPosDef k φ ↔ IsMatrixPosDef k φ ∧ φ 1 = 1 := by rfl
@@ -413,19 +427,24 @@ theorem isUnitalMatrixPosDef_def {Γ : Type*} [Group Γ] (k : ℕ)
 function) if `φ (g⁻¹ * h * g) = φ h` for all `g, h : Γ`. -/
 def IsGroupCharacter {Γ : Type*} [Group Γ] {α : Type*} (φ : Γ → α) : Prop :=
   ∀ g h : Γ, φ (g⁻¹ * h * g) = φ h
+
 theorem isGroupCharacter_def {Γ : Type*} [Group Γ] {α : Type*} (φ : Γ → α) :
     IsGroupCharacter φ = ∀ g h : Γ, φ (g⁻¹ * h * g) = φ h := by rfl
+
 @[simp] theorem isGroupCharacter_iff {Γ : Type*} [Group Γ] {α : Type*} {φ : Γ → α} :
     IsGroupCharacter φ ↔ ∀ g h : Γ, φ (g⁻¹ * h * g) = φ h := by rfl
 
 /-- The matrix-valued subgroup indicator function `1_H ⊗ I_k` for a subgroup `H ≤ Γ`. -/
 noncomputable def subgroupIndicatorMatrix {Γ : Type*} [Group Γ] (H : Subgroup Γ) (k : ℕ) :
     Γ → Matrix (Fin k) (Fin k) ℂ := by classical exact fun g ↦ if g ∈ H then 1 else 0
+
 theorem subgroupIndicatorMatrix_def {Γ : Type*} [Group Γ] (H : Subgroup Γ) (k : ℕ) :
     subgroupIndicatorMatrix H k = by classical exact fun g ↦ if g ∈ H then 1 else 0 := by rfl
+
 theorem subgroupIndicatorMatrix_apply_of_mem {Γ : Type*} [Group Γ] (H : Subgroup Γ) (k : ℕ)
     {g : Γ} (hg : g ∈ H) : subgroupIndicatorMatrix H k g = 1 := by
   classical simp [subgroupIndicatorMatrix, hg]
+
 theorem subgroupIndicatorMatrix_apply_of_not_mem {Γ : Type*} [Group Γ] (H : Subgroup Γ) (k : ℕ)
     {g : Γ} (hg : g ∉ H) : subgroupIndicatorMatrix H k g = 0 := by
   classical simp [subgroupIndicatorMatrix, hg]
@@ -487,10 +506,13 @@ theorem isGroupCharacter_subgroupIndicatorMatrix_iff {Γ : Type*} [Group Γ]
 /-- The regular matrix-valued positive definite function `1_e ⊗ I_k` on a discrete group `Γ`. -/
 noncomputable def regularMatrixPosDef (Γ : Type*) [Group Γ] (k : ℕ) :
     Γ → Matrix (Fin k) (Fin k) ℂ := by classical exact fun g ↦ if g = 1 then 1 else 0
+
 theorem regularMatrixPosDef_def (Γ : Type*) [Group Γ] (k : ℕ) :
     regularMatrixPosDef Γ k = by classical exact fun g ↦ if g = 1 then 1 else 0 := by rfl
+
 @[simp] theorem regularMatrixPosDef_apply_one (Γ : Type*) [Group Γ] (k : ℕ) :
     regularMatrixPosDef Γ k 1 = 1 := by classical simp [regularMatrixPosDef]
+
 theorem regularMatrixPosDef_apply_ne_one {Γ : Type*} [Group Γ] (k : ℕ) {g : Γ} (hg : g ≠ 1) :
     regularMatrixPosDef Γ k g = 0 := by classical simp [regularMatrixPosDef, hg]
 
@@ -517,10 +539,13 @@ theorem isGroupCharacter_regularMatrixPosDef (Γ : Type*) [Group Γ] (k : ℕ) :
 /-- The scalar subgroup indicator function `1_H : Γ → ℂ` for a subgroup `H ≤ Γ`. -/
 noncomputable def subgroupIndicator {Γ : Type*} [Group Γ] (H : Subgroup Γ) : Γ → ℂ := by
   classical exact fun g ↦ if g ∈ H then 1 else 0
+
 theorem subgroupIndicator_def {Γ : Type*} [Group Γ] (H : Subgroup Γ) :
     subgroupIndicator H = by classical exact fun g ↦ if g ∈ H then 1 else 0 := by rfl
+
 theorem subgroupIndicator_apply_of_mem {Γ : Type*} [Group Γ] (H : Subgroup Γ)
     {g : Γ} (hg : g ∈ H) : subgroupIndicator H g = 1 := by classical simp [subgroupIndicator, hg]
+
 theorem subgroupIndicator_apply_of_not_mem {Γ : Type*} [Group Γ] (H : Subgroup Γ)
     {g : Γ} (hg : g ∉ H) : subgroupIndicator H g = 0 := by classical simp [subgroupIndicator, hg]
 

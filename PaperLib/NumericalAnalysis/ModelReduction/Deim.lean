@@ -62,20 +62,25 @@ variable {m n r : Type*}
 /-- Canonical selection matrix $E_p \in M_{n \times m}(\mathbb{R})$ with columns $e_{p(j)}$. -/
 def deimSelectionMatrix [DecidableEq n] (p : m → n) : Matrix n m ℝ :=
   Matrix.of fun i j ↦ if i = p j then 1 else 0
+
 /-- Unfolded definition of `Matrix.deimSelectionMatrix`. -/
 theorem deimSelectionMatrix_def [DecidableEq n] (p : m → n) :
     deimSelectionMatrix p = Matrix.of fun i j ↦ if i = p j then 1 else 0 := by rfl
+
 @[simp, grind =] theorem deimSelectionMatrix_apply [DecidableEq n] (p : m → n) (i : n) (j : m) :
     deimSelectionMatrix p i j = if i = p j then 1 else 0 := by rfl
+
 /-- Applying $E_p^{\mathsf{T}}$ extracts the selected coordinates:
 $E_p^{\mathsf{T}} v = v \circ p$. -/
 theorem transpose_deimSelectionMatrix_mulVec [Fintype n] [DecidableEq n] (p : m → n) (v : n → ℝ) :
     (deimSelectionMatrix p)ᵀ *ᵥ v = v ∘ p := by
   ext j; simp [mulVec, dotProduct, deimSelectionMatrix_apply]
+
 /-- Left-multiplying by $E_p^{\mathsf{T}}$ selects the rows indexed by `p`. -/
 theorem transpose_deimSelectionMatrix_mul [Fintype n] [DecidableEq n] (p : m → n)
     (A : Matrix n r ℝ) : (deimSelectionMatrix p)ᵀ * A = A.submatrix p id := by
   ext j k; simp [Matrix.mul_apply, deimSelectionMatrix_apply]
+
 /-- For injective `p : m → n`, the selection columns are orthonormal:
 $E_p^{\mathsf{T}} E_p = I_m$. -/
 theorem deimSelectionMatrix_transpose_mul_self [Fintype n] [DecidableEq n] [DecidableEq m]
@@ -83,6 +88,7 @@ theorem deimSelectionMatrix_transpose_mul_self [Fintype n] [DecidableEq n] [Deci
     (deimSelectionMatrix p)ᵀ * deimSelectionMatrix p = 1 := by
   rw [transpose_deimSelectionMatrix_mul]; ext j k
   simp only [submatrix_apply, id_eq, deimSelectionMatrix_apply, Matrix.one_apply, hp.eq_iff]
+
 /-- For injective `p : m → n`, coordinate selection does not increase squared Euclidean norm. -/
 theorem deimSelectionMatrix_dotProduct_le [Fintype m] [Fintype n] [DecidableEq n]
     {p : m → n} (hp : Function.Injective p) (v : n → ℝ) :
@@ -102,21 +108,26 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
 /-- The DEIM oblique projector $\mathbb{P}_{U, E} = U (E^{\mathsf{T}} U)^{-1} E^{\mathsf{T}}$ onto
 $\mathrm{range}(U)$ along $\ker(E^{\mathsf{T}})$. -/
 noncomputable def deimProj (U E : Matrix n m ℝ) : Matrix n n ℝ := U * (Eᵀ * U)⁻¹ * Eᵀ
+
 /-- Unfolded definition of `Matrix.deimProj`. -/
 theorem deimProj_def (U E : Matrix n m ℝ) : deimProj U E = U * (Eᵀ * U)⁻¹ * Eᵀ := by rfl
+
 /-- When $E^{\mathsf{T}} U$ is invertible, $(U (E^{\mathsf{T}} U)^{-1}, E)$ is biorthogonal. -/
 theorem isBiorthogonalPair_mul_inv_of_isUnit {U E : Matrix n m ℝ} (hInv : IsUnit (Eᵀ * U)) :
     IsBiorthogonalPair (U * (Eᵀ * U)⁻¹) E := by
   rw [isBiorthogonalPair_real_iff, ← Matrix.mul_assoc]
   exact Matrix.mul_nonsing_inv (Eᵀ * U) ((Matrix.isUnit_iff_isUnit_det _).mp hInv)
+
 /-- The DEIM projector coincides with `Matrix.obliqueProj (U * (Eᵀ * U)⁻¹) E`. -/
 theorem deimProj_eq_obliqueProj (U E : Matrix n m ℝ) :
     deimProj U E = obliqueProj (U * (Eᵀ * U)⁻¹) E := by rw [deimProj_def, obliqueProj_def]
+
 /-- Idempotence of the DEIM oblique projector whenever $E^{\mathsf{T}} U$ is invertible. -/
 theorem deimProj_mul_self {U E : Matrix n m ℝ} (hInv : IsUnit (Eᵀ * U)) :
     deimProj U E * deimProj U E = deimProj U E := by
   rw [deimProj_eq_obliqueProj]
   exact obliqueProj_mul_self (isBiorthogonalPair_mul_inv_of_isUnit hInv)
+
 /-- Exactness of the DEIM projector on the basis matrix $U$: $\mathbb{P} U = U$. -/
 theorem deimProj_mul_left {U E : Matrix n m ℝ} (hInv : IsUnit (Eᵀ * U)) :
     deimProj U E * U = U := by
@@ -124,17 +135,21 @@ theorem deimProj_mul_left {U E : Matrix n m ℝ} (hInv : IsUnit (Eᵀ * U)) :
         simp only [deimProj_def, Matrix.mul_assoc]
     _ = U := by
         rw [Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hInv), Matrix.mul_one]
+
 /-- Left-transpose invariance on $E$: $E^{\mathsf{T}} \mathbb{P} = E^{\mathsf{T}}$. -/
 theorem transpose_mul_deimProj {U E : Matrix n m ℝ} (hInv : IsUnit (Eᵀ * U)) :
     Eᵀ * deimProj U E = Eᵀ := by
   rw [deimProj_eq_obliqueProj]
   exact transpose_mul_obliqueProj (isBiorthogonalPair_mul_inv_of_isUnit hInv)
+
 /-- Exactness of the DEIM projector on $\mathrm{range}(U)$: $\mathbb{P}(U c) = U c$. -/
 theorem deimProj_mulVec_of_mem_range {U E : Matrix n m ℝ} (hInv : IsUnit (Eᵀ * U)) (c : m → ℝ) :
     deimProj U E *ᵥ (U *ᵥ c) = U *ᵥ c := by rw [mulVec_mulVec, deimProj_mul_left hInv]
+
 /-- Coordinate interpolation property: $E^{\mathsf{T}} (\mathbb{P} f) = E^{\mathsf{T}} f$. -/
 theorem deimProj_interp_eq {U E : Matrix n m ℝ} (hInv : IsUnit (Eᵀ * U)) (f : n → ℝ) :
     Eᵀ *ᵥ (deimProj U E *ᵥ f) = Eᵀ *ᵥ f := by rw [mulVec_mulVec, transpose_mul_deimProj hInv]
+
 /-- When `m` is nonempty and $E^{\mathsf{T}} U$ is invertible, `deimProj U E ≠ 0`. -/
 theorem deimProj_ne_zero [Nonempty m] {U E : Matrix n m ℝ} (hInv : IsUnit (Eᵀ * U)) :
     deimProj U E ≠ 0 := by
@@ -173,11 +188,13 @@ theorem one_sub_deimProj_mul_one_sub_qOrthProj [DecidableEq n] (Q : Matrix n n �
       ((Matrix.isUnit_iff_isUnit_det _).mp hInv), Matrix.mul_one]
   rw [deimProj_eq_obliqueProj]
   exact one_sub_obliqueProj_mul_one_sub_qOrthProj (isBiorthogonalPair_mul_inv_of_isUnit hInv) hUeq
+
 /-- Szyld inequality for the DEIM projector: $\|I - \mathbb{P}\|_Q \le \|\mathbb{P}\|_Q$. -/
 theorem qOpNorm_one_sub_deimProj_le_qOpNorm_deimProj [DecidableEq n] [Nonempty m]
     {Q : Matrix n n ℝ} (hQ : Q.PosDef) {U E : Matrix n m ℝ} (hInv : IsUnit (Eᵀ * U)) :
     qOpNorm Q (1 - deimProj U E) ≤ qOpNorm Q (deimProj U E) :=
   qOpNorm_one_sub_le_of_isIdempotentElem hQ (deimProj_mul_self hInv) (deimProj_ne_zero hInv)
+
 /-- Szyld equality for a nontrivial DEIM projector ($\mathbb{P} \ne I$):
 $\|I - \mathbb{P}\|_Q = \|\mathbb{P}\|_Q$. -/
 theorem qOpNorm_one_sub_deimProj_eq_qOpNorm_deimProj [DecidableEq n] [Nonempty m]
@@ -234,6 +251,7 @@ theorem qNorm_sub_deimProj_le [DecidableEq n] [Nonempty m] {Q : Matrix n n ℝ} 
   exact (qNorm_mulVec_le_qOpNorm hQ (1 - deimProj U E) _).trans
     (mul_le_mul_of_nonneg_right (qOpNorm_one_sub_deimProj_le_qOpNorm_deimProj hQ hInv)
       (qNorm_nonneg Q _))
+
 /-- Quasi-optimal weighted DEIM error bound against any $U a$ when `IsQOrthonormal Q U`. -/
 theorem qNorm_sub_deimProj_le_of_isQOrthonormal [Nonempty m] {Q : Matrix n n ℝ}
     (hQ : Q.PosDef) {U E : Matrix n m ℝ} (hU : IsQOrthonormal Q U) (hInv : IsUnit (Eᵀ * U))
@@ -243,6 +261,7 @@ theorem qNorm_sub_deimProj_le_of_isQOrthonormal [Nonempty m] {Q : Matrix n n ℝ
   have h1 := qNorm_sub_deimProj_le (Q := Q) hQ hInv f; rw [sub_mulVec, one_mulVec] at h1
   exact h1.trans (mul_le_mul_of_nonneg_left (hU.qNorm_sub_qOrthProj_le hQ.posSemidef f a)
     (qOpNorm_nonneg Q _))
+
 /-- **Unweighted Euclidean Chaturantabut--Sorensen DEIM error bound**:
 $\|f - \mathbb{P} f\|_2 \le \|(E_p^{\mathsf{T}} U)^{-1}\|_2 \|(I - U U^{\mathsf{T}}) f\|_2$. -/
 theorem qNorm_sub_deimProj_one_le [DecidableEq n] [Nonempty m] {U : Matrix n m ℝ}
@@ -265,23 +284,28 @@ variable {n : Type*}
 /-- Leading `j`-column prefix submatrix $U_{<j}$ of `U : Matrix n (Fin k) ℝ` (`hj : j ≤ k`). -/
 def deimPrefixMatrix {k : ℕ} (U : Matrix n (Fin k) ℝ) (j : ℕ) (hj : j ≤ k) :
     Matrix n (Fin j) ℝ := Matrix.of fun i l ↦ U i (Fin.castLE hj l)
+
 /-- Unfolded definition of `Matrix.deimPrefixMatrix`. -/
 theorem deimPrefixMatrix_def {k : ℕ} (U : Matrix n (Fin k) ℝ) (j : ℕ) (hj : j ≤ k) :
     deimPrefixMatrix U j hj = Matrix.of fun i l ↦ U i (Fin.castLE hj l) := by rfl
+
 @[simp, grind =] theorem deimPrefixMatrix_apply {k : ℕ} (U : Matrix n (Fin k) ℝ) (j : ℕ)
     (hj : j ≤ k) (i : n) (l : Fin j) :
     deimPrefixMatrix U j hj i l = U i (Fin.castLE hj l) := by rfl
+
 @[simp, grind =] theorem deimPrefixMatrix_self {k : ℕ} (U : Matrix n (Fin k) ℝ) :
     deimPrefixMatrix U k le_rfl = U := by ext i l; rfl
 
 /-- An index achieving $\max_{i \in n} |r_i|$ on a nonempty finite index type `n`. -/
 noncomputable def deimArgmax [Fintype n] [Nonempty n] (r : n → ℝ) : n :=
   (Finset.exists_max_image Finset.univ (fun i : n ↦ |r i|) Finset.univ_nonempty).choose
+
 /-- Maximality of `Matrix.deimArgmax`: $|r_i| \le |r_{\mathrm{argmax}(r)}|$ for all `i`. -/
 theorem le_abs_deimArgmax [Fintype n] [Nonempty n] (r : n → ℝ) (i : n) :
     |r i| ≤ |r (deimArgmax r)| :=
   (Finset.exists_max_image Finset.univ (fun i : n ↦ |r i|) Finset.univ_nonempty).choose_spec.2
     i (Finset.mem_univ i)
+
 /-- Every nonzero vector has a nonzero entry at `Matrix.deimArgmax r`. -/
 theorem deimArgmax_apply_ne_zero [Fintype n] [Nonempty n] {r : n → ℝ} (hr : r ≠ 0) :
     r (deimArgmax r) ≠ 0 := by
@@ -293,21 +317,25 @@ E_{\mathrm{prev}}^{\mathsf{T}} u$. -/
 noncomputable def deimResidual [Fintype n] [DecidableEq n] {j : ℕ}
     (U_prev : Matrix n (Fin j) ℝ) (p_prev : Fin j → n) (u : n → ℝ) : n → ℝ :=
   let E := deimSelectionMatrix p_prev; u - U_prev *ᵥ ((Eᵀ * U_prev)⁻¹ *ᵥ (Eᵀ *ᵥ u))
+
 /-- Unfolded definition of `Matrix.deimResidual`. -/
 theorem deimResidual_def [Fintype n] [DecidableEq n] {j : ℕ}
     (U_prev : Matrix n (Fin j) ℝ) (p_prev : Fin j → n) (u : n → ℝ) :
     deimResidual U_prev p_prev u =
       u - U_prev *ᵥ (((deimSelectionMatrix p_prev)ᵀ * U_prev)⁻¹ *ᵥ
         ((deimSelectionMatrix p_prev)ᵀ *ᵥ u)) := by rfl
+
 /-- One greedy DEIM selection step: appends `deimArgmax (deimResidual U_prev p_prev u)`. -/
 noncomputable def deimGreedyStep [Fintype n] [DecidableEq n] [Nonempty n] {j : ℕ}
     (U_prev : Matrix n (Fin j) ℝ) (p_prev : Fin j → n) (u : n → ℝ) : Fin (j + 1) → n :=
   Fin.snoc p_prev (deimArgmax (deimResidual U_prev p_prev u))
+
 /-- Unfolded definition of `Matrix.deimGreedyStep`. -/
 theorem deimGreedyStep_def [Fintype n] [DecidableEq n] [Nonempty n] {j : ℕ}
     (U_prev : Matrix n (Fin j) ℝ) (p_prev : Fin j → n) (u : n → ℝ) :
     deimGreedyStep U_prev p_prev u =
       Fin.snoc p_prev (deimArgmax (deimResidual U_prev p_prev u)) := by rfl
+
 /-- Recursive prefix of the first `j` greedy DEIM indices for `U : Matrix n (Fin k) ℝ`. -/
 noncomputable def deimIndicesPrefix [Fintype n] [DecidableEq n] [Nonempty n] {k : ℕ}
     (U : Matrix n (Fin k) ℝ) : (j : ℕ) → j ≤ k → (Fin j → n)
@@ -315,17 +343,21 @@ noncomputable def deimIndicesPrefix [Fintype n] [DecidableEq n] [Nonempty n] {k 
   | j + 1, hj =>
     deimGreedyStep (deimPrefixMatrix U j (Nat.le_of_succ_le hj))
       (deimIndicesPrefix U j (Nat.le_of_succ_le hj)) (fun i ↦ U i ⟨j, hj⟩)
+
 @[simp, grind =] theorem deimIndicesPrefix_zero [Fintype n] [DecidableEq n] [Nonempty n] {k : ℕ}
     (U : Matrix n (Fin k) ℝ) (h0 : 0 ≤ k) : deimIndicesPrefix U 0 h0 = Fin.elim0 := by rfl
+
 /-- Recursive step equation for `Matrix.deimIndicesPrefix`. -/
 theorem deimIndicesPrefix_succ [Fintype n] [DecidableEq n] [Nonempty n] {k : ℕ}
     (U : Matrix n (Fin k) ℝ) (j : ℕ) (hj : j + 1 ≤ k) :
     deimIndicesPrefix U (j + 1) hj =
       deimGreedyStep (deimPrefixMatrix U j (Nat.le_of_succ_le hj))
         (deimIndicesPrefix U j (Nat.le_of_succ_le hj)) (fun i ↦ U i ⟨j, hj⟩) := by rfl
+
 /-- Complete tuple of greedy DEIM interpolation indices for `U : Matrix n (Fin k) ℝ`. -/
 noncomputable def deimIndices [Fintype n] [DecidableEq n] [Nonempty n] {k : ℕ}
     (U : Matrix n (Fin k) ℝ) : Fin k → n := deimIndicesPrefix U k le_rfl
+
 /-- Unfolded definition of `Matrix.deimIndices`. -/
 theorem deimIndices_def [Fintype n] [DecidableEq n] [Nonempty n] {k : ℕ}
     (U : Matrix n (Fin k) ℝ) : deimIndices U = deimIndicesPrefix U k le_rfl := by rfl
@@ -462,6 +494,7 @@ theorem deimIndices_injective [Fintype n] [DecidableEq n] [Nonempty n] {k : ℕ}
     {U : Matrix n (Fin k) ℝ} (hU : LinearIndependent ℝ U.col) :
     Function.Injective (deimIndices U) :=
   (deimIndicesPrefix_injective_and_isUnit hU k le_rfl).1
+
 /-- **Unconditional invertibility of $E_m^{\mathsf{T}} U_m$ (Chaturantabut--Sorensen)**: for any
 `U : Matrix n (Fin k) ℝ` with linearly independent columns, greedy DEIM yields invertible
 $E^{\mathsf{T}} U$. -/
@@ -470,11 +503,13 @@ theorem isUnit_transpose_deimSelectionMatrix_mul_of_linearIndependent [Fintype n
     IsUnit ((deimSelectionMatrix (deimIndices U))ᵀ * U) := by
   simpa only [deimIndices_def, deimPrefixMatrix_self] using
     (deimIndicesPrefix_injective_and_isUnit hU k le_rfl).2
+
 /-- Unconditional invertibility of $E_m^{\mathsf{T}} U_m$ under `Function.Injective U.mulVec`. -/
 theorem isUnit_transpose_deimSelectionMatrix_mul_of_mulVec_injective [Fintype n] [DecidableEq n]
     [Nonempty n] {k : ℕ} {U : Matrix n (Fin k) ℝ} (hU : Function.Injective U.mulVec) :
     IsUnit ((deimSelectionMatrix (deimIndices U))ᵀ * U) :=
   isUnit_transpose_deimSelectionMatrix_mul_of_linearIndependent (Matrix.mulVec_injective_iff.mp hU)
+
 /-- Unconditional invertibility of $E_m^{\mathsf{T}} U_m$ for any `IsQOrthonormal Q U`. -/
 theorem isUnit_transpose_deimSelectionMatrix_mul_of_isQOrthonormal [Fintype n] [DecidableEq n]
     [Nonempty n] {k : ℕ} {Q : Matrix n n ℝ} {U : Matrix n (Fin k) ℝ} (hU : IsQOrthonormal Q U) :
@@ -493,13 +528,16 @@ variable {k m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
 U^{\mathsf{T}} x$, satisfying $\mathbb{P}^{\mathsf{T}} x = E \zeta_1(x)$. -/
 noncomputable def deimCoordZeta1 (U E : Matrix n m ℝ) (x : n → ℝ) : m → ℝ :=
   ((Eᵀ * U)⁻¹)ᵀ *ᵥ (Uᵀ *ᵥ x)
+
 /-- Unfolded definition of `Matrix.deimCoordZeta1`. -/
 theorem deimCoordZeta1_def (U E : Matrix n m ℝ) (x : n → ℝ) :
     deimCoordZeta1 U E x = ((Eᵀ * U)⁻¹)ᵀ *ᵥ (Uᵀ *ᵥ x) := by rfl
+
 /-- Second complementary DEIM coordinate $\zeta_2(x) = \widetilde{U}^{\mathsf{T}}
 (I - \mathbb{P}^{\mathsf{T}}) x$. -/
 noncomputable def deimCoordZeta2 [DecidableEq n] (U E : Matrix n m ℝ) (Utilde : Matrix n k ℝ)
     (x : n → ℝ) : k → ℝ := Utildeᵀ *ᵥ ((1 - (deimProj U E)ᵀ) *ᵥ x)
+
 /-- Unfolded definition of `Matrix.deimCoordZeta2`. -/
 theorem deimCoordZeta2_def [DecidableEq n] (U E : Matrix n m ℝ) (Utilde : Matrix n k ℝ)
     (x : n → ℝ) : deimCoordZeta2 U E Utilde x = Utildeᵀ *ᵥ ((1 - (deimProj U E)ᵀ) *ᵥ x) := by rfl
@@ -509,6 +547,7 @@ theorem transpose_deimProj_mulVec_eq (U E : Matrix n m ℝ) (x : n → ℝ) :
     (deimProj U E)ᵀ *ᵥ x = E *ᵥ deimCoordZeta1 U E x := by
   rw [deimProj_def, deimCoordZeta1_def, transpose_mul, transpose_mul, transpose_transpose,
     mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]
+
 /-- Complementary transpose-projector representation:
 $(I - \mathbb{P}^{\mathsf{T}}) x = (Q \widetilde{U}) \zeta_2(x)$. -/
 theorem one_sub_transpose_deimProj_mulVec_eq [Fintype k] [DecidableEq n]
@@ -524,6 +563,7 @@ theorem one_sub_transpose_deimProj_mulVec_eq [Fintype k] [DecidableEq n]
     rw [htr, qOrthProj_def, transpose_mul, transpose_mul, transpose_transpose, hQ.eq,
       Matrix.mul_assoc]
   rw [deimCoordZeta2_def, mulVec_mulVec, mulVec_mulVec, ← h2, h1]
+
 /-- **Complementary coordinate decomposition**:
 $x = E \zeta_1(x) + (Q \widetilde{U}) \zeta_2(x)$. -/
 theorem deim_complementary_coord_decomp [Fintype k] [DecidableEq n]
@@ -532,6 +572,7 @@ theorem deim_complementary_coord_decomp [Fintype k] [DecidableEq n]
     x = E *ᵥ deimCoordZeta1 U E x + (Q * Utilde) *ᵥ deimCoordZeta2 U E Utilde x := by
   rw [← transpose_deimProj_mulVec_eq U E x,
     ← one_sub_transpose_deimProj_mulVec_eq hQ hInv hComp x, sub_mulVec, one_mulVec]; abel
+
 /-- Action of the convex pencil in complementary DEIM coordinates:
 $(\theta I_n + (1 - \theta) \mathbb{P}^{\mathsf{T}}) x =
 E \zeta_1(x) + \theta (Q \widetilde{U}) \zeta_2(x)$. -/
@@ -545,6 +586,7 @@ theorem deim_convex_pencil_mulVec [Fintype k] [DecidableEq n]
     ← one_sub_transpose_deimProj_mulVec_eq hQ hInv hComp x,
     ← transpose_deimProj_mulVec_eq U E x, sub_mulVec, one_mulVec]
   ext i; simp only [Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]; ring
+
 /-- Dual $Q^{-1}$ squared norm of $(I - \mathbb{P}^{\mathsf{T}}) x$ equals
 $\|\zeta_2(x)\|_2^2$ when $\widetilde{U}$ is $Q$-orthonormal. -/
 theorem qNormSq_inv_one_sub_transpose_deimProj [Fintype k] [DecidableEq n] [DecidableEq k]
@@ -611,6 +653,7 @@ theorem det_smul_one_add_one_sub_smul_transpose_deimProj [DecidableEq n]
       ext k; exact hne _ (inv_ne_zero (by positivity))
     rw [heq] at hft; exact tendsto_nhds_unique hft (((continuous_pow _).tendsto 0).comp hseq)
   · exact hne θ hθ
+
 /-- Non-transposed convex pencil determinant identity:
 $\det(\theta I_n + (1 - \theta) \mathbb{P}) = \theta^{|n| - |m|}$. -/
 theorem det_smul_one_add_one_sub_smul_deimProj [DecidableEq n]
@@ -619,6 +662,7 @@ theorem det_smul_one_add_one_sub_smul_deimProj [DecidableEq n]
       θ ^ (Fintype.card n - Fintype.card m) := by
   rw [← det_transpose, transpose_add, transpose_smul, transpose_smul, transpose_one]
   exact det_smul_one_add_one_sub_smul_transpose_deimProj hInv θ
+
 /-- Complementary selection Gram identity: if $U^{\mathsf{T}} U = I_m$ and
 $E E^{\mathsf{T}} + E_\perp E_\perp^{\mathsf{T}} = I_n$, then
 $(E^{\mathsf{T}} U)^{\mathsf{T}} (E^{\mathsf{T}} U) +
@@ -644,14 +688,18 @@ variable {m n : Type*}
 
 /-- Separable scalar potential $h(x) = \sum_{i \in n} \phi_i(x_i)$ on `n → ℝ`. -/
 def separableScalar [Fintype n] (φ : n → ℝ → ℝ) (x : n → ℝ) : ℝ := ∑ i : n, φ i (x i)
+
 /-- Unfolded definition of `Matrix.separableScalar`. -/
 theorem separableScalar_def [Fintype n] (φ : n → ℝ → ℝ) (x : n → ℝ) :
     separableScalar φ x = ∑ i : n, φ i (x i) := by rfl
+
 /-- Componentwise gradient $\nabla h(x) = (\phi'_i(x_i))_{i \in n}$ of a separable potential. -/
 def separableGrad (φ' : n → ℝ → ℝ) (x : n → ℝ) : n → ℝ := fun i ↦ φ' i (x i)
+
 /-- Unfolded definition of `Matrix.separableGrad`. -/
 theorem separableGrad_def (φ' : n → ℝ → ℝ) (x : n → ℝ) :
     separableGrad φ' x = fun i ↦ φ' i (x i) := by rfl
+
 @[simp, grind =] theorem separableGrad_apply (φ' : n → ℝ → ℝ) (x : n → ℝ) (i : n) :
     separableGrad φ' x i = φ' i (x i) := by rfl
 
@@ -667,6 +715,7 @@ theorem hasFDerivAt_separableScalar [Fintype n] {φ φ' : n → ℝ → ℝ} {x 
   ext h
   simp only [Dynamics.dotProductCLM_apply, sum_apply, smul_apply, ContinuousLinearMap.proj_apply,
     smul_eq_mul, dotProduct, separableGrad_apply]
+
 /-- Exact Fréchet gradient of a reduced separable potential $z \mapsto h(V z)$ is
 $V^{\mathsf{T}} \nabla h(V z)$. -/
 theorem hasFDerivAt_separableScalar_comp_mulVec [Fintype m] [Fintype n] {φ φ' : n → ℝ → ℝ}
@@ -675,6 +724,7 @@ theorem hasFDerivAt_separableScalar_comp_mulVec [Fintype m] [Fintype n] {φ φ' 
     HasFDerivAt (fun w ↦ separableScalar φ (V *ᵥ w))
       (Dynamics.dotProductCLM (Vᵀ *ᵥ separableGrad φ' (V *ᵥ z))) z :=
   Dynamics.hasFDerivAt_comp_mulVec V z (hasFDerivAt_separableScalar hφ)
+
 /-- **Sparse $O(m)$ DEIM evaluation for separable gradients**: applying the DEIM projector to
 `separableGrad φ' z` evaluates $\phi'_{p(j)}(z_{p(j)})$ only at the $m$ selected indices. -/
 theorem deimProj_separableGrad_eq_compressed [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
@@ -682,6 +732,7 @@ theorem deimProj_separableGrad_eq_compressed [Fintype m] [Fintype n] [DecidableE
     deimProj U (deimSelectionMatrix p) *ᵥ separableGrad φ' z =
       (U * ((deimSelectionMatrix p)ᵀ * U)⁻¹) *ᵥ (fun j ↦ φ' (p j) (z (p j))) := by
   rw [deimProj_def, ← mulVec_mulVec, transpose_deimSelectionMatrix_mulVec]; rfl
+
 /-- **Fully compressed $O(m)$ evaluation of $\mathbb{P} \nabla h(\mathbb{P}^{\mathsf{T}} x)$**:
 for injective `p : m → n`, evaluating $\mathbb{P} \nabla h(\mathbb{P}^{\mathsf{T}} x)$ depends only
 on the $m$ selected coordinates $\zeta_1(x)_j$. -/
@@ -714,9 +765,11 @@ $K^\circ = \int g(x) g(x)^{\mathsf{T}} Q \, d\mu(x) \in M_{n \times n}(\mathbb{R
 noncomputable def podCovarianceOp (μ : MeasureTheory.Measure α) (g : α → n → ℝ)
     (Q : Matrix n n ℝ) : Matrix n n ℝ :=
   Matrix.of fun i j ↦ ∫ x, (vecMulVec (g x) (g x) * Q) i j ∂μ
+
 /-- Unfolded definition of `Matrix.podCovarianceOp`. -/
 theorem podCovarianceOp_def (μ : MeasureTheory.Measure α) (g : α → n → ℝ) (Q : Matrix n n ℝ) :
     podCovarianceOp μ g Q = Matrix.of fun i j ↦ ∫ x, (vecMulVec (g x) (g x) * Q) i j ∂μ := by rfl
+
 @[simp, grind =] theorem podCovarianceOp_apply (μ : MeasureTheory.Measure α) (g : α → n → ℝ)
     (Q : Matrix n n ℝ) (i j : n) :
     podCovarianceOp μ g Q i j = ∫ x, (vecMulVec (g x) (g x) * Q) i j ∂μ := by rfl

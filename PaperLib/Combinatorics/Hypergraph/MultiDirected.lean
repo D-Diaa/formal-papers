@@ -100,25 +100,33 @@ def empty : MultiDirectedHypergraph V A where
   src_subset_nodes _ h := False.elim (Finset.notMem_empty _ h)
   tgt_subset_nodes _ h := False.elim (Finset.notMem_empty _ h)
   src_eq_zero_of_notMem _ _ := rfl; tgt_eq_zero_of_notMem _ _ := rfl
+
 lemma empty_def :
     (empty : MultiDirectedHypergraph V A).nodes = ∅ ∧
       (empty : MultiDirectedHypergraph V A).arcs = ∅ ∧
       (∀ a : A, (empty : MultiDirectedHypergraph V A).src a = 0) ∧
       (∀ a : A, (empty : MultiDirectedHypergraph V A).tgt a = 0) :=
   ⟨rfl, rfl, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma empty_nodes : (empty : MultiDirectedHypergraph V A).nodes = ∅ := rfl
+
 @[simp, grind =] lemma empty_arcs : (empty : MultiDirectedHypergraph V A).arcs = ∅ := rfl
+
 @[simp, grind =] lemma empty_src (a : A) : (empty : MultiDirectedHypergraph V A).src a = 0 := rfl
+
 @[simp, grind =] lemma empty_tgt (a : A) : (empty : MultiDirectedHypergraph V A).tgt a = 0 := rfl
 
 lemma mem_arcs_of_mem_src {H : MultiDirectedHypergraph V A} {a : A} {v : V} (hv : v ∈ H.src a) :
     a ∈ H.arcs := by
   by_contra ha; rw [H.src_eq_zero_of_notMem ha] at hv; exact Multiset.notMem_zero v hv
+
 lemma mem_arcs_of_mem_tgt {H : MultiDirectedHypergraph V A} {a : A} {v : V} (hv : v ∈ H.tgt a) :
     a ∈ H.arcs := by
   by_contra ha; rw [H.tgt_eq_zero_of_notMem ha] at hv; exact Multiset.notMem_zero v hv
+
 lemma mem_nodes_of_mem_src {H : MultiDirectedHypergraph V A} {a : A} {v : V} (hv : v ∈ H.src a) :
     v ∈ H.nodes := H.src_subset_nodes (H.mem_arcs_of_mem_src hv) hv
+
 lemma mem_nodes_of_mem_tgt {H : MultiDirectedHypergraph V A} {a : A} {v : V} (hv : v ∈ H.tgt a) :
     v ∈ H.nodes := H.tgt_subset_nodes (H.mem_arcs_of_mem_tgt hv) hv
 
@@ -129,26 +137,33 @@ def reverse (H : MultiDirectedHypergraph V A) : MultiDirectedHypergraph V A wher
   src_ne_zero := H.tgt_ne_zero; tgt_ne_zero := H.src_ne_zero
   src_subset_nodes := H.tgt_subset_nodes; tgt_subset_nodes := H.src_subset_nodes
   src_eq_zero_of_notMem := H.tgt_eq_zero_of_notMem; tgt_eq_zero_of_notMem := H.src_eq_zero_of_notMem
+
 lemma reverse_def (H : MultiDirectedHypergraph V A) :
     H.reverse.nodes = H.nodes ∧ H.reverse.arcs = H.arcs ∧
       H.reverse.src = H.tgt ∧ H.reverse.tgt = H.src := ⟨rfl, rfl, rfl, rfl⟩
+
 @[simp, grind =] lemma reverse_nodes (H : MultiDirectedHypergraph V A) :
     H.reverse.nodes = H.nodes := rfl
+
 @[simp, grind =] lemma reverse_arcs (H : MultiDirectedHypergraph V A) :
     H.reverse.arcs = H.arcs := rfl
+
 @[simp, grind =] lemma reverse_src (H : MultiDirectedHypergraph V A) (a : A) :
     H.reverse.src a = H.tgt a := rfl
+
 @[simp, grind =] lemma reverse_tgt (H : MultiDirectedHypergraph V A) (a : A) :
     H.reverse.tgt a = H.src a := rfl
 
 /-- Arc reversal is a strict involution on `MultiDirectedHypergraph V A`. -/
 @[simp, grind =] theorem reverse_reverse (H : MultiDirectedHypergraph V A) :
     H.reverse.reverse = H := rfl
+
 @[simp, grind =] lemma reverse_empty : (empty : MultiDirectedHypergraph V A).reverse = empty := rfl
 
 /-- The finite source-support finset `supp(S_a) = {v ∈ V | v ∈ H.src a}` of a hyperarc index `a`. -/
 noncomputable def srcSupport (H : MultiDirectedHypergraph V A) (a : A) : Finset V :=
   @Multiset.toFinset V (Classical.decEq V) (H.src a)
+
 lemma srcSupport_def (H : MultiDirectedHypergraph V A) (a : A) :
     H.srcSupport a = @Multiset.toFinset V (Classical.decEq V) (H.src a) := rfl
 
@@ -159,6 +174,7 @@ lemma srcSupport_def (H : MultiDirectedHypergraph V A) (a : A) :
 /-- The finite target-support finset `supp(T_a) = {v ∈ V | v ∈ H.tgt a}` of a hyperarc index `a`. -/
 noncomputable def tgtSupport (H : MultiDirectedHypergraph V A) (a : A) : Finset V :=
   @Multiset.toFinset V (Classical.decEq V) (H.tgt a)
+
 lemma tgtSupport_def (H : MultiDirectedHypergraph V A) (a : A) :
     H.tgtSupport a = @Multiset.toFinset V (Classical.decEq V) (H.tgt a) := rfl
 
@@ -169,43 +185,55 @@ lemma tgtSupport_def (H : MultiDirectedHypergraph V A) (a : A) :
 /-- The finite set `𝒩(a) = supp(S_a) ∪ supp(T_a)` of all nodes incident to hyperarc index `a`. -/
 noncomputable def arcNodes (H : MultiDirectedHypergraph V A) (a : A) : Finset V :=
   @Finset.filter V (fun v ↦ v ∈ H.src a ∨ v ∈ H.tgt a) (Classical.decPred _) H.nodes
+
 lemma arcNodes_def (H : MultiDirectedHypergraph V A) (a : A) :
     H.arcNodes a =
       @Finset.filter V (fun v ↦ v ∈ H.src a ∨ v ∈ H.tgt a) (Classical.decPred _) H.nodes := rfl
+
 @[simp, grind =] lemma mem_arcNodes_iff {H : MultiDirectedHypergraph V A} {a : A} {v : V} :
     v ∈ H.arcNodes a ↔ v ∈ H.src a ∨ v ∈ H.tgt a := by
   rw [arcNodes_def, @Finset.mem_filter V _ (Classical.decPred _)]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.elim H.mem_nodes_of_mem_src H.mem_nodes_of_mem_tgt, h⟩⟩
+
 lemma arcNodes_eq_union [DecidableEq V] (H : MultiDirectedHypergraph V A) (a : A) :
     H.arcNodes a = H.srcSupport a ∪ H.tgtSupport a := by ext v; simp
+
 lemma srcSupport_subset_nodes (H : MultiDirectedHypergraph V A) (a : A) :
     H.srcSupport a ⊆ H.nodes := fun _ hv ↦ H.mem_nodes_of_mem_src (mem_srcSupport_iff.mp hv)
+
 lemma tgtSupport_subset_nodes (H : MultiDirectedHypergraph V A) (a : A) :
     H.tgtSupport a ⊆ H.nodes := fun _ hv ↦ H.mem_nodes_of_mem_tgt (mem_tgtSupport_iff.mp hv)
+
 lemma arcNodes_subset_nodes (H : MultiDirectedHypergraph V A) (a : A) :
     H.arcNodes a ⊆ H.nodes := @Finset.filter_subset V _ (Classical.decPred _) H.nodes
+
 @[simp, grind =] lemma srcSupport_reverse (H : MultiDirectedHypergraph V A) (a : A) :
     H.reverse.srcSupport a = H.tgtSupport a := rfl
+
 @[simp, grind =] lemma tgtSupport_reverse (H : MultiDirectedHypergraph V A) (a : A) :
     H.reverse.tgtSupport a = H.srcSupport a := rfl
+
 @[simp, grind =] lemma arcNodes_reverse (H : MultiDirectedHypergraph V A) (a : A) :
     H.reverse.arcNodes a = H.arcNodes a := by ext v; simp [or_comm]
 
 /-- The *input multiplicity* `𝕊_{v,a} = mult_{S_a}(v) ∈ ℕ` of node `v` in hyperarc `a`. -/
 noncomputable def inMult (H : MultiDirectedHypergraph V A) (v : V) (a : A) : ℕ :=
   @Multiset.count V (Classical.decEq V) v (H.src a)
+
 lemma inMult_def (H : MultiDirectedHypergraph V A) (v : V) (a : A) :
     H.inMult v a = @Multiset.count V (Classical.decEq V) v (H.src a) := rfl
 
 /-- The *output multiplicity* `𝕋_{v,a} = mult_{T_a}(v) ∈ ℕ` of node `v` in hyperarc `a`. -/
 noncomputable def outMult (H : MultiDirectedHypergraph V A) (v : V) (a : A) : ℕ :=
   @Multiset.count V (Classical.decEq V) v (H.tgt a)
+
 lemma outMult_def (H : MultiDirectedHypergraph V A) (v : V) (a : A) :
     H.outMult v a = @Multiset.count V (Classical.decEq V) v (H.tgt a) := rfl
 
 /-- The *net multiplicity* `ℚ_{v,a} = 𝕋_{v,a} - 𝕊_{v,a} ∈ ℤ` of node `v` in hyperarc `a`. -/
 noncomputable def netMult (H : MultiDirectedHypergraph V A) (v : V) (a : A) : ℤ :=
   (H.outMult v a : ℤ) - (H.inMult v a : ℤ)
+
 lemma netMult_def (H : MultiDirectedHypergraph V A) (v : V) (a : A) :
     H.netMult v a = (H.outMult v a : ℤ) - (H.inMult v a : ℤ) := rfl
 
@@ -220,6 +248,7 @@ lemma netMult_def (H : MultiDirectedHypergraph V A) (v : V) (a : A) :
 @[simp, grind =] lemma inMult_eq_zero_iff {H : MultiDirectedHypergraph V A} {v : V} {a : A} :
     H.inMult v a = 0 ↔ v ∉ H.src a := by
   rw [← not_iff_not, ← ne_eq, ← Nat.pos_iff_ne_zero, inMult_pos_iff, not_not]
+
 @[simp, grind =] lemma outMult_eq_zero_iff {H : MultiDirectedHypergraph V A} {v : V} {a : A} :
     H.outMult v a = 0 ↔ v ∉ H.tgt a := H.reverse.inMult_eq_zero_iff
 
@@ -255,14 +284,19 @@ theorem netMult_eq_zero_of_notMem_nodes {H : MultiDirectedHypergraph V A} {v : V
 
 @[simp, grind =] lemma empty_inMult (v : V) (a : A) :
     (empty : MultiDirectedHypergraph V A).inMult v a = 0 := by simp
+
 @[simp, grind =] lemma empty_outMult (v : V) (a : A) :
     (empty : MultiDirectedHypergraph V A).outMult v a = 0 := by simp
+
 @[simp, grind =] lemma empty_netMult (v : V) (a : A) :
     (empty : MultiDirectedHypergraph V A).netMult v a = 0 := by simp [netMult_def]
+
 @[simp, grind =] lemma inMult_reverse (H : MultiDirectedHypergraph V A) (v : V) (a : A) :
     H.reverse.inMult v a = H.outMult v a := rfl
+
 @[simp, grind =] lemma outMult_reverse (H : MultiDirectedHypergraph V A) (v : V) (a : A) :
     H.reverse.outMult v a = H.inMult v a := rfl
+
 @[simp, grind =] lemma netMult_reverse (H : MultiDirectedHypergraph V A) (v : V) (a : A) :
     H.reverse.netMult v a = -H.netMult v a := by
   rw [netMult_def, netMult_def, inMult_reverse, outMult_reverse, neg_sub]
@@ -294,12 +328,14 @@ theorem exists_outMult_pos_of_mem_arcs {H : MultiDirectedHypergraph V A} {a : A}
 /-- `H` is *incidence-simple* if every active hyperarc has source/target multiplicities `≤ 1`. -/
 def IsSimple (H : MultiDirectedHypergraph V A) : Prop :=
   ∀ a ∈ H.arcs, ∀ v : V, H.inMult v a ≤ 1 ∧ H.outMult v a ≤ 1
+
 @[simp, grind =] lemma isSimple_iff {H : MultiDirectedHypergraph V A} :
     H.IsSimple ↔ ∀ a ∈ H.arcs, ∀ v : V, H.inMult v a ≤ 1 ∧ H.outMult v a ≤ 1 := Iff.rfl
 
 /-- `H` is *digraph-like* if every `a ∈ H.arcs` has `card (src a) = 1` and `card (tgt a) = 1`. -/
 def IsDigraphLike (H : MultiDirectedHypergraph V A) : Prop :=
   ∀ a ∈ H.arcs, Multiset.card (H.src a) = 1 ∧ Multiset.card (H.tgt a) = 1
+
 @[simp, grind =] lemma isDigraphLike_iff {H : MultiDirectedHypergraph V A} :
     H.IsDigraphLike ↔ ∀ a ∈ H.arcs, Multiset.card (H.src a) = 1 ∧ Multiset.card (H.tgt a) = 1 :=
   Iff.rfl
@@ -315,6 +351,7 @@ theorem IsDigraphLike.isSimple {H : MultiDirectedHypergraph V A} (h : H.IsDigrap
     simpa [outMult_def, Subsingleton.elim (Classical.decEq V) inferInstance] using
       Multiset.count_le_card v (H.tgt a)
   exact ⟨hsrc.trans_eq (h a ha).1, htgt.trans_eq (h a ha).2⟩
+
 /-- Arc reversal preserves incidence-simplicity. -/
 @[grind =] lemma isSimple_reverse_iff (H : MultiDirectedHypergraph V A) :
     H.reverse.IsSimple ↔ H.IsSimple := by simp [IsSimple, and_comm]
@@ -327,8 +364,10 @@ theorem IsDigraphLike.isSimple {H : MultiDirectedHypergraph V A} (h : H.IsDigrap
 noncomputable def inMatrix (H : MultiDirectedHypergraph V A) (R : Type*) [NatCast R] :
     Matrix V A R :=
   Matrix.of fun v a ↦ (H.inMult v a : R)
+
 lemma inMatrix_def (H : MultiDirectedHypergraph V A) (R : Type*) [NatCast R] :
     H.inMatrix R = Matrix.of fun v a ↦ (H.inMult v a : R) := rfl
+
 @[simp, grind =] lemma inMatrix_apply (H : MultiDirectedHypergraph V A) (R : Type*) [NatCast R]
     (v : V) (a : A) : H.inMatrix R v a = (H.inMult v a : R) := rfl
 
@@ -336,8 +375,10 @@ lemma inMatrix_def (H : MultiDirectedHypergraph V A) (R : Type*) [NatCast R] :
 noncomputable def outMatrix (H : MultiDirectedHypergraph V A) (R : Type*) [NatCast R] :
     Matrix V A R :=
   Matrix.of fun v a ↦ (H.outMult v a : R)
+
 lemma outMatrix_def (H : MultiDirectedHypergraph V A) (R : Type*) [NatCast R] :
     H.outMatrix R = Matrix.of fun v a ↦ (H.outMult v a : R) := rfl
+
 @[simp, grind =] lemma outMatrix_apply (H : MultiDirectedHypergraph V A) (R : Type*) [NatCast R]
     (v : V) (a : A) : H.outMatrix R v a = (H.outMult v a : R) := rfl
 
@@ -345,36 +386,44 @@ lemma outMatrix_def (H : MultiDirectedHypergraph V A) (R : Type*) [NatCast R] :
 noncomputable def netMatrix (H : MultiDirectedHypergraph V A) (R : Type*) [IntCast R] :
     Matrix V A R :=
   Matrix.of fun v a ↦ (H.netMult v a : R)
+
 lemma netMatrix_def (H : MultiDirectedHypergraph V A) (R : Type*) [IntCast R] :
     H.netMatrix R = Matrix.of fun v a ↦ (H.netMult v a : R) := rfl
+
 @[simp, grind =] lemma netMatrix_apply (H : MultiDirectedHypergraph V A) (R : Type*) [IntCast R]
     (v : V) (a : A) : H.netMatrix R v a = (H.netMult v a : R) := rfl
 
 /-- Over any ring `R`, `H.netMatrix R = H.outMatrix R - H.inMatrix R`. -/
 theorem netMatrix_eq_outMatrix_sub_inMatrix (H : MultiDirectedHypergraph V A) (R : Type*) [Ring R] :
     H.netMatrix R = H.outMatrix R - H.inMatrix R := by ext v a; simp [netMult_def]
+
 @[simp, grind =] lemma inMatrix_reverse (H : MultiDirectedHypergraph V A) (R : Type*) [NatCast R] :
     H.reverse.inMatrix R = H.outMatrix R := rfl
+
 @[simp, grind =] lemma outMatrix_reverse (H : MultiDirectedHypergraph V A) (R : Type*) [NatCast R] :
     H.reverse.outMatrix R = H.inMatrix R := rfl
+
 @[simp, grind =] lemma netMatrix_reverse (H : MultiDirectedHypergraph V A) (R : Type*) [Ring R] :
     H.reverse.netMatrix R = -H.netMatrix R := by ext v a; simp
 
 /-- The *input node flow* `Φ^in_H(x)_v = ∑ a ∈ H.arcs, H.inMult v a * x a`. -/
 noncomputable def inFlow (H : MultiDirectedHypergraph V A) (x : A → ℝ) (v : V) : ℝ :=
   ∑ a ∈ H.arcs, (H.inMult v a : ℝ) * x a
+
 lemma inFlow_def (H : MultiDirectedHypergraph V A) (x : A → ℝ) (v : V) :
     H.inFlow x v = ∑ a ∈ H.arcs, (H.inMult v a : ℝ) * x a := rfl
 
 /-- The *output node flow* `Φ^out_H(x)_v = ∑ a ∈ H.arcs, H.outMult v a * x a`. -/
 noncomputable def outFlow (H : MultiDirectedHypergraph V A) (x : A → ℝ) (v : V) : ℝ :=
   ∑ a ∈ H.arcs, (H.outMult v a : ℝ) * x a
+
 lemma outFlow_def (H : MultiDirectedHypergraph V A) (x : A → ℝ) (v : V) :
     H.outFlow x v = ∑ a ∈ H.arcs, (H.outMult v a : ℝ) * x a := rfl
 
 /-- The *net node flow* `Φ^net_H(x)_v = ∑ a ∈ H.arcs, H.netMult v a * x a`. -/
 noncomputable def netFlow (H : MultiDirectedHypergraph V A) (x : A → ℝ) (v : V) : ℝ :=
   ∑ a ∈ H.arcs, (H.netMult v a : ℝ) * x a
+
 lemma netFlow_def (H : MultiDirectedHypergraph V A) (x : A → ℝ) (v : V) :
     H.netFlow x v = ∑ a ∈ H.arcs, (H.netMult v a : ℝ) * x a := rfl
 
@@ -387,9 +436,11 @@ theorem netFlow_eq_outFlow_sub_inFlow (H : MultiDirectedHypergraph V A) (x : A �
 theorem inFlow_congr (H : MultiDirectedHypergraph V A) {x y : A → ℝ}
     (hxy : ∀ a ∈ H.arcs, x a = y a) (v : V) : H.inFlow x v = H.inFlow y v :=
   Finset.sum_congr rfl fun a ha ↦ by rw [hxy a ha]
+
 theorem outFlow_congr (H : MultiDirectedHypergraph V A) {x y : A → ℝ}
     (hxy : ∀ a ∈ H.arcs, x a = y a) (v : V) : H.outFlow x v = H.outFlow y v :=
   Finset.sum_congr rfl fun a ha ↦ by rw [hxy a ha]
+
 theorem netFlow_congr (H : MultiDirectedHypergraph V A) {x y : A → ℝ}
     (hxy : ∀ a ∈ H.arcs, x a = y a) (v : V) : H.netFlow x v = H.netFlow y v :=
   Finset.sum_congr rfl fun a ha ↦ by rw [hxy a ha]
@@ -397,42 +448,55 @@ theorem netFlow_congr (H : MultiDirectedHypergraph V A) {x y : A → ℝ}
 @[simp, grind =] lemma inFlow_zero (H : MultiDirectedHypergraph V A) (v : V) :
     H.inFlow 0 v = 0 := by
   simp [inFlow_def]
+
 @[simp, grind =] lemma outFlow_zero (H : MultiDirectedHypergraph V A) (v : V) :
     H.outFlow 0 v = 0 := by
   simp [outFlow_def]
+
 @[simp, grind =] lemma netFlow_zero (H : MultiDirectedHypergraph V A) (v : V) :
     H.netFlow 0 v = 0 := by
   simp [netFlow_def]
+
 @[simp, grind =] lemma empty_inFlow (x : A → ℝ) (v : V) :
     (empty : MultiDirectedHypergraph V A).inFlow x v = 0 := by simp [inFlow_def]
+
 @[simp, grind =] lemma empty_outFlow (x : A → ℝ) (v : V) :
     (empty : MultiDirectedHypergraph V A).outFlow x v = 0 := by simp [outFlow_def]
+
 @[simp, grind =] lemma empty_netFlow (x : A → ℝ) (v : V) :
     (empty : MultiDirectedHypergraph V A).netFlow x v = 0 := by simp [netFlow_def]
+
 lemma inFlow_eq_zero_of_notMem_nodes {H : MultiDirectedHypergraph V A} {v : V} (hv : v ∉ H.nodes)
     (x : A → ℝ) : H.inFlow x v = 0 := by simp [inFlow_def, H.inMult_eq_zero_of_notMem_nodes hv]
+
 lemma outFlow_eq_zero_of_notMem_nodes {H : MultiDirectedHypergraph V A} {v : V} (hv : v ∉ H.nodes)
     (x : A → ℝ) : H.outFlow x v = 0 := by simp [outFlow_def, H.outMult_eq_zero_of_notMem_nodes hv]
+
 lemma netFlow_eq_zero_of_notMem_nodes {H : MultiDirectedHypergraph V A} {v : V} (hv : v ∉ H.nodes)
     (x : A → ℝ) : H.netFlow x v = 0 := by simp [netFlow_def, H.netMult_eq_zero_of_notMem_nodes hv]
 
 theorem inFlow_add (H : MultiDirectedHypergraph V A) (x y : A → ℝ) (v : V) :
     H.inFlow (x + y) v = H.inFlow x v + H.inFlow y v := by
   simp only [inFlow_def, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 theorem outFlow_add (H : MultiDirectedHypergraph V A) (x y : A → ℝ) (v : V) :
     H.outFlow (x + y) v = H.outFlow x v + H.outFlow y v := by
   simp only [outFlow_def, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 theorem netFlow_add (H : MultiDirectedHypergraph V A) (x y : A → ℝ) (v : V) :
     H.netFlow (x + y) v = H.netFlow x v + H.netFlow y v := by
   simp only [netFlow_def, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 theorem inFlow_smul (H : MultiDirectedHypergraph V A) (c : ℝ) (x : A → ℝ) (v : V) :
     H.inFlow (c • x) v = c * H.inFlow x v := by
   simp only [inFlow_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem outFlow_smul (H : MultiDirectedHypergraph V A) (c : ℝ) (x : A → ℝ) (v : V) :
     H.outFlow (c • x) v = c * H.outFlow x v := by
   simp only [outFlow_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem netFlow_smul (H : MultiDirectedHypergraph V A) (c : ℝ) (x : A → ℝ) (v : V) :
     H.netFlow (c • x) v = c * H.netFlow x v := by
   simp only [netFlow_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
@@ -441,13 +505,17 @@ theorem netFlow_smul (H : MultiDirectedHypergraph V A) (c : ℝ) (x : A → ℝ)
 theorem inFlow_nonneg (H : MultiDirectedHypergraph V A) {x : A → ℝ}
     (hx : ∀ a ∈ H.arcs, 0 ≤ x a) (v : V) : 0 ≤ H.inFlow x v :=
   Finset.sum_nonneg fun a ha ↦ mul_nonneg (Nat.cast_nonneg _) (hx a ha)
+
 theorem outFlow_nonneg (H : MultiDirectedHypergraph V A) {x : A → ℝ}
     (hx : ∀ a ∈ H.arcs, 0 ≤ x a) (v : V) : 0 ≤ H.outFlow x v :=
   Finset.sum_nonneg fun a ha ↦ mul_nonneg (Nat.cast_nonneg _) (hx a ha)
+
 @[simp, grind =] lemma inFlow_reverse (H : MultiDirectedHypergraph V A) (x : A → ℝ) (v : V) :
     H.reverse.inFlow x v = H.outFlow x v := rfl
+
 @[simp, grind =] lemma outFlow_reverse (H : MultiDirectedHypergraph V A) (x : A → ℝ) (v : V) :
     H.reverse.outFlow x v = H.inFlow x v := rfl
+
 @[simp, grind =] lemma netFlow_reverse (H : MultiDirectedHypergraph V A) (x : A → ℝ) (v : V) :
     H.reverse.netFlow x v = -H.netFlow x v := by simp [netFlow_def, Finset.sum_neg_distrib]
 
@@ -481,6 +549,7 @@ variable {V A : Type*}
 def IsSubhypergraph (H' H : MultiDirectedHypergraph V A) : Prop :=
   H'.nodes ⊆ H.nodes ∧ H'.arcs ⊆ H.arcs ∧
     ∀ ⦃a⦄, a ∈ H'.arcs → H'.src a = H.src a ∧ H'.tgt a = H.tgt a
+
 @[simp, grind =] lemma isSubhypergraph_iff {H' H : MultiDirectedHypergraph V A} :
     H'.IsSubhypergraph H ↔
       H'.nodes ⊆ H.nodes ∧ H'.arcs ⊆ H.arcs ∧
@@ -488,11 +557,13 @@ def IsSubhypergraph (H' H : MultiDirectedHypergraph V A) : Prop :=
 
 @[refl] theorem IsSubhypergraph.refl (H : MultiDirectedHypergraph V A) : H.IsSubhypergraph H :=
   ⟨Finset.Subset.refl _, Finset.Subset.refl _, fun _ _ ↦ ⟨rfl, rfl⟩⟩
+
 theorem IsSubhypergraph.trans {H₁ H₂ H₃ : MultiDirectedHypergraph V A}
     (h₁₂ : H₁.IsSubhypergraph H₂) (h₂₃ : H₂.IsSubhypergraph H₃) : H₁.IsSubhypergraph H₃ :=
   ⟨h₁₂.1.trans h₂₃.1, h₁₂.2.1.trans h₂₃.2.1, fun _ ha ↦
     ⟨(h₁₂.2.2 ha).1.trans (h₂₃.2.2 (h₁₂.2.1 ha)).1,
       (h₁₂.2.2 ha).2.trans (h₂₃.2.2 (h₁₂.2.1 ha)).2⟩⟩
+
 theorem IsSubhypergraph.antisymm {H₁ H₂ : MultiDirectedHypergraph V A}
     (h₁₂ : H₁.IsSubhypergraph H₂) (h₂₁ : H₂.IsSubhypergraph H₁) : H₁ = H₂ := by
   have harcs : H₁.arcs = H₂.arcs := Finset.Subset.antisymm h₁₂.2.1 h₂₁.2.1
@@ -511,6 +582,7 @@ instance instPartialOrder : PartialOrder (MultiDirectedHypergraph V A) where
   le_refl := IsSubhypergraph.refl
   le_trans _ _ _ := IsSubhypergraph.trans
   le_antisymm _ _ := IsSubhypergraph.antisymm
+
 lemma le_def {H' H : MultiDirectedHypergraph V A} : H' ≤ H ↔ H'.IsSubhypergraph H := Iff.rfl
 
 /-- `MultiDirectedHypergraph.empty` is the bottom element in the subhypergraph order. -/
@@ -518,14 +590,17 @@ instance instOrderBot : OrderBot (MultiDirectedHypergraph V A) where
   bot := empty
   bot_le _ := ⟨Finset.empty_subset _, Finset.empty_subset _,
     fun _ h ↦ False.elim (Finset.notMem_empty _ h)⟩
+
 @[simp, grind =] lemma bot_eq_empty : (⊥ : MultiDirectedHypergraph V A) = empty := rfl
 
 lemma IsSubhypergraph.inMult_eq {H' H : MultiDirectedHypergraph V A} (h : H' ≤ H) {a : A}
     (ha : a ∈ H'.arcs) (v : V) : H'.inMult v a = H.inMult v a := by
   rw [inMult_def, inMult_def, (h.2.2 ha).1]
+
 lemma IsSubhypergraph.outMult_eq {H' H : MultiDirectedHypergraph V A} (h : H' ≤ H) {a : A}
     (ha : a ∈ H'.arcs) (v : V) : H'.outMult v a = H.outMult v a := by
   rw [outMult_def, outMult_def, (h.2.2 ha).2]
+
 lemma IsSubhypergraph.netMult_eq {H' H : MultiDirectedHypergraph V A} (h : H' ≤ H) {a : A}
     (ha : a ∈ H'.arcs) (v : V) : H'.netMult v a = H.netMult v a := by
   rw [netMult_def, netMult_def, h.outMult_eq ha, h.inMult_eq ha]
@@ -558,16 +633,20 @@ noncomputable def subhypergraphOf (H : MultiDirectedHypergraph V A) (N' : Finset
   tgt_eq_zero_of_notMem a ha := by
     classical rw [Subsingleton.elim (Classical.dec (a ∈ A')) inferInstance,
       ite_eq_right_iff.mpr fun h ↦ False.elim (ha h)]
+
 lemma subhypergraphOf_def (H : MultiDirectedHypergraph V A) (N' : Finset V) (A' : Finset A)
     (hN : N' ⊆ H.nodes) (hA : A' ⊆ H.arcs) (hsupp : ∀ a ∈ A', H.arcNodes a ⊆ N') :
     (H.subhypergraphOf N' A' hN hA hsupp).nodes = N' ∧
       (H.subhypergraphOf N' A' hN hA hsupp).arcs = A' := ⟨rfl, rfl⟩
+
 @[simp, grind =] lemma subhypergraphOf_nodes (H : MultiDirectedHypergraph V A) (N' : Finset V)
     (A' : Finset A) (hN : N' ⊆ H.nodes) (hA : A' ⊆ H.arcs) (hsupp : ∀ a ∈ A', H.arcNodes a ⊆ N') :
     (H.subhypergraphOf N' A' hN hA hsupp).nodes = N' := rfl
+
 @[simp, grind =] lemma subhypergraphOf_arcs (H : MultiDirectedHypergraph V A) (N' : Finset V)
     (A' : Finset A) (hN : N' ⊆ H.nodes) (hA : A' ⊆ H.arcs) (hsupp : ∀ a ∈ A', H.arcNodes a ⊆ N') :
     (H.subhypergraphOf N' A' hN hA hsupp).arcs = A' := rfl
+
 lemma subhypergraphOf_src_of_mem (H : MultiDirectedHypergraph V A) {N' : Finset V} {A' : Finset A}
     {hN : N' ⊆ H.nodes} {hA : A' ⊆ H.arcs} {hsupp : ∀ a ∈ A', H.arcNodes a ⊆ N'} {a : A}
     (ha : a ∈ A') : (H.subhypergraphOf N' A' hN hA hsupp).src a = H.src a := by
@@ -575,6 +654,7 @@ lemma subhypergraphOf_src_of_mem (H : MultiDirectedHypergraph V A) {N' : Finset 
   change @ite _ (a ∈ A') (Classical.dec _) (H.src a) 0 = H.src a
   rw [Subsingleton.elim (Classical.dec (a ∈ A')) inferInstance]
   exact ite_eq_left_iff.mpr fun h ↦ False.elim (h ha)
+
 lemma subhypergraphOf_tgt_of_mem (H : MultiDirectedHypergraph V A) {N' : Finset V} {A' : Finset A}
     {hN : N' ⊆ H.nodes} {hA : A' ⊆ H.arcs} {hsupp : ∀ a ∈ A', H.arcNodes a ⊆ N'} {a : A}
     (ha : a ∈ A') : (H.subhypergraphOf N' A' hN hA hsupp).tgt a = H.tgt a := by
@@ -582,6 +662,7 @@ lemma subhypergraphOf_tgt_of_mem (H : MultiDirectedHypergraph V A) {N' : Finset 
   change @ite _ (a ∈ A') (Classical.dec _) (H.tgt a) 0 = H.tgt a
   rw [Subsingleton.elim (Classical.dec (a ∈ A')) inferInstance]
   exact ite_eq_left_iff.mpr fun h ↦ False.elim (h ha)
+
 theorem subhypergraphOf_le (H : MultiDirectedHypergraph V A) (N' : Finset V) (A' : Finset A)
     (hN : N' ⊆ H.nodes) (hA : A' ⊆ H.arcs) (hsupp : ∀ a ∈ A', H.arcNodes a ⊆ N') :
     H.subhypergraphOf N' A' hN hA hsupp ≤ H :=
@@ -601,16 +682,20 @@ noncomputable def induceNodes (H : MultiDirectedHypergraph V A) (M : Finset V) :
         H.arcs a).mp ha
       exact (@Finset.mem_filter V (· ∈ M) (Classical.decPred _) H.nodes v).mpr
         ⟨H.arcNodes_subset_nodes a hv, ha'.2 hv⟩)
+
 lemma induceNodes_def (H : MultiDirectedHypergraph V A) (M : Finset V) :
     (H.induceNodes M).nodes = @Finset.filter V (· ∈ M) (Classical.decPred _) H.nodes ∧
       (H.induceNodes M).arcs =
         @Finset.filter A (fun a ↦ H.arcNodes a ⊆ M) (Classical.decPred _) H.arcs := ⟨rfl, rfl⟩
+
 @[simp, grind =] lemma mem_induceNodes_nodes_iff {H : MultiDirectedHypergraph V A} {M : Finset V}
     {v : V} : v ∈ (H.induceNodes M).nodes ↔ v ∈ H.nodes ∧ v ∈ M :=
   @Finset.mem_filter V (· ∈ M) (Classical.decPred _) H.nodes v
+
 @[simp, grind =] lemma mem_induceNodes_arcs_iff {H : MultiDirectedHypergraph V A} {M : Finset V}
     {a : A} : a ∈ (H.induceNodes M).arcs ↔ a ∈ H.arcs ∧ H.arcNodes a ⊆ M :=
   @Finset.mem_filter A (fun a ↦ H.arcNodes a ⊆ M) (Classical.decPred _) H.arcs a
+
 theorem induceNodes_le (H : MultiDirectedHypergraph V A) (M : Finset V) : H.induceNodes M ≤ H :=
   H.subhypergraphOf_le _ _ _ _ _
 
@@ -627,6 +712,7 @@ theorem le_induceNodes_iff {H' H : MultiDirectedHypergraph V A} {M : Finset V} :
   exact ⟨fun v hv ↦ mem_induceNodes_nodes_iff.mpr ⟨h.1 hv, hM hv⟩, harcs, fun a ha ↦
     ⟨(h.2.2 ha).1.trans (((H.induceNodes_le M).2.2 (harcs ha)).1).symm,
       (h.2.2 ha).2.trans (((H.induceNodes_le M).2.2 (harcs ha)).2).symm⟩⟩
+
 @[gcongr, mono] theorem induceNodes_mono (H : MultiDirectedHypergraph V A) :
     Monotone H.induceNodes := fun _ _ hM ↦
   le_induceNodes_iff.mpr ⟨H.induceNodes_le _,
@@ -665,19 +751,23 @@ noncomputable def induceArcs (H : MultiDirectedHypergraph V A) (A' : Finset A) :
       let _ := Classical.decEq V
       have hmem : v ∈ A₀.biUnion H.arcNodes := Finset.mem_biUnion.mpr ⟨a, ha, hv⟩
       simpa [Subsingleton.elim (Classical.decEq V) inferInstance] using hmem)
+
 lemma induceArcs_def (H : MultiDirectedHypergraph V A) (A' : Finset A) :
     (H.induceArcs A').arcs = @Finset.filter A (· ∈ A') (Classical.decPred _) H.arcs ∧
       (H.induceArcs A').nodes =
         @Finset.biUnion A V (Classical.decEq V) (H.induceArcs A').arcs H.arcNodes := ⟨rfl, rfl⟩
+
 @[simp, grind =] lemma mem_induceArcs_arcs_iff {H : MultiDirectedHypergraph V A} {A' : Finset A}
     {a : A} : a ∈ (H.induceArcs A').arcs ↔ a ∈ H.arcs ∧ a ∈ A' :=
   @Finset.mem_filter A (· ∈ A') (Classical.decPred _) H.arcs a
+
 @[simp, grind =] lemma mem_induceArcs_nodes_iff {H : MultiDirectedHypergraph V A} {A' : Finset A}
     {v : V} : v ∈ (H.induceArcs A').nodes ↔ ∃ a ∈ H.arcs, a ∈ A' ∧ v ∈ H.arcNodes a := by
   let _ := Classical.decEq V
   have h : v ∈ (H.induceArcs A').nodes ↔ v ∈ (H.induceArcs A').arcs.biUnion H.arcNodes := by
     rw [(H.induceArcs_def A').2, Subsingleton.elim (Classical.decEq V) inferInstance]
   rw [h, Finset.mem_biUnion]; simp only [mem_induceArcs_arcs_iff, and_assoc]
+
 theorem induceArcs_le (H : MultiDirectedHypergraph V A) (A' : Finset A) : H.induceArcs A' ≤ H := by
   unfold induceArcs; exact H.subhypergraphOf_le _ _ _ _ _
 
@@ -697,6 +787,7 @@ theorem induceArcs_le_iff {H H' : MultiDirectedHypergraph V A} (hH' : H' ≤ H) 
   exact ⟨hnodes, harcs, fun a ha ↦
     ⟨(((H.induceArcs_le A').2.2 ha).1).trans (hH'.2.2 (harcs ha)).1.symm,
       (((H.induceArcs_le A').2.2 ha).2).trans (hH'.2.2 (harcs ha)).2.symm⟩⟩
+
 @[gcongr, mono] theorem induceArcs_mono (H : MultiDirectedHypergraph V A) :
     Monotone H.induceArcs := fun _ _ hA ↦
   (H.induceArcs_le_iff (H.induceArcs_le _)).mpr fun _ ha ha' ↦
@@ -772,18 +863,23 @@ def bipartiteDigraph (H : MultiDirectedHypergraph V A) : Digraph (V ⊕ A) where
     | Sum.inl v, Sum.inr a => 0 < H.inMult v a
     | Sum.inr a, Sum.inl v => 0 < H.outMult v a
     | _, _ => False
+
 lemma bipartiteDigraph_def (H : MultiDirectedHypergraph V A) :
     H.bipartiteDigraph.Adj = fun u w ↦ match u, w with
       | Sum.inl v, Sum.inr a => 0 < H.inMult v a | Sum.inr a, Sum.inl v => 0 < H.outMult v a
       | _, _ => False := rfl
+
 @[simp, grind =] lemma bipartiteDigraph_adj_inl_inr (H : MultiDirectedHypergraph V A)
     (v : V) (a : A) :
     H.bipartiteDigraph.Adj (Sum.inl v) (Sum.inr a) ↔ v ∈ H.src a := inMult_pos_iff
+
 @[simp, grind =] lemma bipartiteDigraph_adj_inr_inl (H : MultiDirectedHypergraph V A)
     (a : A) (v : V) :
     H.bipartiteDigraph.Adj (Sum.inr a) (Sum.inl v) ↔ v ∈ H.tgt a := outMult_pos_iff
+
 @[simp] lemma not_bipartiteDigraph_adj_inl_inl (H : MultiDirectedHypergraph V A) (v₁ v₂ : V) :
     ¬ H.bipartiteDigraph.Adj (Sum.inl v₁) (Sum.inl v₂) := id
+
 @[simp] lemma not_bipartiteDigraph_adj_inr_inr (H : MultiDirectedHypergraph V A) (a₁ a₂ : A) :
     ¬ H.bipartiteDigraph.Adj (Sum.inr a₁) (Sum.inr a₂) := id
 
@@ -802,16 +898,21 @@ def leviGraph (H : MultiDirectedHypergraph V A) : SimpleGraph (V ⊕ A) where
   Adj | Sum.inl v, Sum.inr a | Sum.inr a, Sum.inl v => v ∈ H.src a ∨ v ∈ H.tgt a | _, _ => False
   symm := ⟨fun u w ↦ by cases u <;> cases w <;> exact id⟩
   loopless := ⟨fun u ↦ by cases u <;> exact id⟩
+
 lemma leviGraph_def (H : MultiDirectedHypergraph V A) :
     H.leviGraph.Adj = fun u w ↦ match u, w with
       | Sum.inl v, Sum.inr a | Sum.inr a, Sum.inl v => v ∈ H.src a ∨ v ∈ H.tgt a
       | _, _ => False := rfl
+
 @[simp, grind =] lemma leviGraph_adj_inl_inr (H : MultiDirectedHypergraph V A) (v : V) (a : A) :
     H.leviGraph.Adj (Sum.inl v) (Sum.inr a) ↔ v ∈ H.src a ∨ v ∈ H.tgt a := Iff.rfl
+
 @[simp, grind =] lemma leviGraph_adj_inr_inl (H : MultiDirectedHypergraph V A) (a : A) (v : V) :
     H.leviGraph.Adj (Sum.inr a) (Sum.inl v) ↔ v ∈ H.src a ∨ v ∈ H.tgt a := Iff.rfl
+
 @[simp] lemma not_leviGraph_adj_inl_inl (H : MultiDirectedHypergraph V A) (v₁ v₂ : V) :
     ¬ H.leviGraph.Adj (Sum.inl v₁) (Sum.inl v₂) := id
+
 @[simp] lemma not_leviGraph_adj_inr_inr (H : MultiDirectedHypergraph V A) (a₁ a₂ : A) :
     ¬ H.leviGraph.Adj (Sum.inr a₁) (Sum.inr a₂) := id
 
@@ -828,6 +929,7 @@ theorem leviGraph_adj_iff_bipartiteDigraph (H : MultiDirectedHypergraph V A) (u 
   exact ⟨fun h ↦ h.2, fun h ↦
     ⟨h.elim H.isLoopless_bipartiteDigraph.ne_of_adj
       fun hwu ↦ (H.isLoopless_bipartiteDigraph.ne_of_adj hwu).symm, h⟩⟩
+
 @[simp, grind =] theorem leviGraph_reverse (H : MultiDirectedHypergraph V A) :
     H.reverse.leviGraph = H.leviGraph := by ext u w; cases u <;> cases w <;> simp [or_comm]
 
@@ -872,6 +974,7 @@ noncomputable def componentSubhypergraph (H : MultiDirectedHypergraph V A)
         (Classical.decPred _) H.nodes v).mpr
         ⟨H.arcNodes_subset_nodes a hv, (SimpleGraph.ConnectedComponent.eq.mpr
           hadj.reachable).trans ha'.2⟩)
+
 lemma componentSubhypergraph_def (H : MultiDirectedHypergraph V A)
     (c : H.leviGraph.ConnectedComponent) :
     (H.componentSubhypergraph c).nodes =
@@ -880,18 +983,21 @@ lemma componentSubhypergraph_def (H : MultiDirectedHypergraph V A)
       (H.componentSubhypergraph c).arcs =
         @Finset.filter A (fun a ↦ H.leviGraph.connectedComponentMk (Sum.inr a) = c)
           (Classical.decPred _) H.arcs := ⟨rfl, rfl⟩
+
 @[simp, grind =] lemma mem_componentSubhypergraph_nodes_iff {H : MultiDirectedHypergraph V A}
     {c : H.leviGraph.ConnectedComponent} {v : V} :
     v ∈ (H.componentSubhypergraph c).nodes ↔
       v ∈ H.nodes ∧ H.leviGraph.connectedComponentMk (Sum.inl v) = c :=
   @Finset.mem_filter V (fun v ↦ H.leviGraph.connectedComponentMk (Sum.inl v) = c)
     (Classical.decPred _) H.nodes v
+
 @[simp, grind =] lemma mem_componentSubhypergraph_arcs_iff {H : MultiDirectedHypergraph V A}
     {c : H.leviGraph.ConnectedComponent} {a : A} :
     a ∈ (H.componentSubhypergraph c).arcs ↔
       a ∈ H.arcs ∧ H.leviGraph.connectedComponentMk (Sum.inr a) = c :=
   @Finset.mem_filter A (fun a ↦ H.leviGraph.connectedComponentMk (Sum.inr a) = c)
     (Classical.decPred _) H.arcs a
+
 theorem componentSubhypergraph_le (H : MultiDirectedHypergraph V A)
     (c : H.leviGraph.ConnectedComponent) : H.componentSubhypergraph c ≤ H :=
   H.subhypergraphOf_le _ _ _ _ _
@@ -901,10 +1007,12 @@ noncomputable def activeComponents (H : MultiDirectedHypergraph V A) :
     Finset H.leviGraph.ConnectedComponent :=
   @Finset.image V H.leviGraph.ConnectedComponent (Classical.decEq _)
     (fun v ↦ H.leviGraph.connectedComponentMk (Sum.inl v)) H.nodes
+
 lemma activeComponents_def (H : MultiDirectedHypergraph V A) :
     H.activeComponents =
       @Finset.image V H.leviGraph.ConnectedComponent (Classical.decEq _)
         (fun v ↦ H.leviGraph.connectedComponentMk (Sum.inl v)) H.nodes := rfl
+
 @[simp, grind =] lemma mem_activeComponents_iff {H : MultiDirectedHypergraph V A}
     {c : H.leviGraph.ConnectedComponent} :
     c ∈ H.activeComponents ↔
@@ -1169,6 +1277,7 @@ def cycleWitness : MultiDirectedHypergraph (Fin 3) (Fin 3) where
   tgt_subset_nodes _ _ _ _ := Finset.mem_univ _
   src_eq_zero_of_notMem _ h := False.elim (h (Finset.mem_univ _))
   tgt_eq_zero_of_notMem _ h := False.elim (h (Finset.mem_univ _))
+
 lemma cycleWitness_def :
     cycleWitness.nodes = Finset.univ ∧ cycleWitness.arcs = Finset.univ ∧
       cycleWitness.src 0 = {0, 0, 0} ∧ cycleWitness.src 1 = {0, 1} ∧ cycleWitness.src 2 = {2} ∧
@@ -1178,6 +1287,7 @@ lemma cycleWitness_def :
 private lemma cycleWitness_inMult (v a : Fin 3) :
     cycleWitness.inMult v a = @Multiset.count (Fin 3) inferInstance v (cycleWitness.src a) := by
   rw [inMult_def, Subsingleton.elim (Classical.decEq (Fin 3)) inferInstance]
+
 private lemma cycleWitness_outMult (v a : Fin 3) :
     cycleWitness.outMult v a = @Multiset.count (Fin 3) inferInstance v (cycleWitness.tgt a) := by
   rw [outMult_def, Subsingleton.elim (Classical.decEq (Fin 3)) inferInstance]

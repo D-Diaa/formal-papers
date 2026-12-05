@@ -44,6 +44,7 @@ private lemma derivation_prod {R S ι : Type*} [CommRing R] [CommRing S] [Algebr
     refine congrArg₂ (· + ·) rfl (Finset.sum_congr rfl fun i hi ↦ ?_)
     have hia : i ≠ a := fun h ↦ ha (h ▸ hi)
     rw [Finset.erase_insert_of_ne hia.symm, Finset.prod_insert (by simp [ha])]; ring
+
 private lemma derivation_det {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Fintype ι] [DecidableEq ι] (D : Derivation R S S) (A : Matrix ι ι S) :
     D A.det = (A.adjugate * A.map D).trace := by
@@ -60,6 +61,7 @@ private lemma derivation_det {R S ι : Type*} [CommRing R] [CommRing S] [Algebra
         simp only [Matrix.updateCol_self]
         exact congrArg (D (A (σ j) j) * ·) (Finset.prod_congr rfl fun _ hk ↦
           (Matrix.updateCol_ne (Finset.ne_of_mem_erase hk)).symm)
+
 private lemma map_derivation_pow {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Fintype ι] [DecidableEq ι] (D : Derivation R S S) (B : Matrix ι ι S) :
     ∀ m : ℕ, (B ^ m).map D = ∑ j ∈ Finset.range m, B ^ j * B.map D * B ^ (m - 1 - j)
@@ -74,6 +76,7 @@ private lemma map_derivation_pow {R S ι : Type*} [CommRing R] [CommRing S] [Alg
     refine congrArg (· + _) (Finset.sum_congr rfl fun j hj ↦ ?_)
     have hjm : j < m := Finset.mem_range.mp hj
     rw [mul_assoc, mul_assoc, ← pow_succ, show m - 1 - j + 1 = m - j by omega, ← mul_assoc]
+
 private lemma derivation_trace_pow_succ {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Fintype ι] [DecidableEq ι] (D : Derivation R S S) (B : Matrix ι ι S) (N : ℕ) :
     D ((B ^ (N + 1)).trace) = ((N + 1 : ℕ) : S) * (B ^ N * B.map D).trace := by
@@ -83,6 +86,7 @@ private lemma derivation_trace_pow_succ {R S ι : Type*} [CommRing R] [CommRing 
       have hjN : j ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
       rw [Nat.add_sub_cancel, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← pow_add,
         Nat.sub_add_cancel hjN], Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+
 private lemma coeff_pow_eq_zero_of_lt {K ι : Type*} [CommSemiring K]
     [Fintype ι] [DecidableEq ι] {B : Matrix ι ι (PowerSeries K)}
     (hB : ∀ i j, constantCoeff (B i j) = 0) :
@@ -95,6 +99,7 @@ private lemma coeff_pow_eq_zero_of_lt {K ι : Type*} [CommSemiring K]
     by_cases hp2 : p.2 = 0
     · rw [hp2, coeff_zero_eq_constantCoeff, hB, mul_zero]
     · rw [coeff_pow_eq_zero_of_lt hB (by omega : p.1 < N) i k, zero_mul]
+
 private lemma coeff_trace_mul_eq_zero_of_lt {K ι : Type*} [CommSemiring K]
     [Fintype ι] [DecidableEq ι] {B : Matrix ι ι (PowerSeries K)}
     (hB : ∀ i j, constantCoeff (B i j) = 0) (C : Matrix ι ι (PowerSeries K))
@@ -202,6 +207,7 @@ private lemma finsupp_sum_apply {ι α M : Type*} [AddCommMonoid M]
   induction s using Finset.induction with
   | empty => simp
   | insert _ _ hx _ => simp [Finset.sum_insert hx]
+
 private lemma prod_X_eq_monomial_sum_single {σ R : Type*} [CommSemiring R] :
     ∀ {k : ℕ} (α : Fin k → σ), (∏ t : Fin k, (MvPolynomial.X (α t) : MvPolynomial σ R)) =
       MvPolynomial.monomial (∑ t : Fin k, Finsupp.single (α t) 1) 1
@@ -209,17 +215,20 @@ private lemma prod_X_eq_monomial_sum_single {σ R : Type*} [CommSemiring R] :
   | k + 1, α => by
     rw [Fin.prod_univ_succ, prod_X_eq_monomial_sum_single (fun t ↦ α t.succ), MvPolynomial.X,
       MvPolynomial.monomial_mul_monomial, one_mul, Fin.sum_univ_succ]
+
 /-- Homogeneous degree-`k` polynomial system associated to an order-`(k + 1)` hypermatrix `A` on
 `Fin n`: `(hypermatrixForm A i)(x) = ∑_{α : Fin k → Fin n} A(i, α) ∏ t, x_{α(t)}`. -/
 noncomputable def hypermatrixForm {n k : ℕ} {R : Type*} [CommSemiring R]
     (A : Hypermatrix (k + 1) (Fin n) R) : Fin n → MvPolynomial (Fin n) R :=
   fun i ↦ ∑ α : Fin k → Fin n,
     MvPolynomial.C (A (Fin.cons i α)) * ∏ t : Fin k, MvPolynomial.X (α t)
+
 /-- Definitional unfolding of `Hypermatrix.hypermatrixForm`. -/
 theorem hypermatrixForm_def {n k : ℕ} {R : Type*} [CommSemiring R]
     (A : Hypermatrix (k + 1) (Fin n) R) :
     hypermatrixForm A = fun i ↦ ∑ α : Fin k → Fin n,
       MvPolynomial.C (A (Fin.cons i α)) * ∏ t : Fin k, MvPolynomial.X (α t) := by rfl
+
 private lemma hypermatrixForm_eq_sum_monomial {n k : ℕ} {R : Type*} [CommSemiring R]
     (A : Hypermatrix (k + 1) (Fin n) R) (i : Fin n) :
     hypermatrixForm A i = ∑ α : Fin k → Fin n,
@@ -227,12 +236,14 @@ private lemma hypermatrixForm_eq_sum_monomial {n k : ℕ} {R : Type*} [CommSemir
   rw [hypermatrixForm_def]
   exact Finset.sum_congr rfl fun _ _ ↦ by
     rw [prod_X_eq_monomial_sum_single, MvPolynomial.C_mul_monomial, mul_one]
+
 /-- Every component of `hypermatrixForm A` is homogeneous of degree `k`. -/
 theorem isHomogeneous_hypermatrixForm {n k : ℕ} {R : Type*} [CommSemiring R]
     (A : Hypermatrix (k + 1) (Fin n) R) (i : Fin n) : (hypermatrixForm A i).IsHomogeneous k := by
   rw [hypermatrixForm_eq_sum_monomial]
   exact MvPolynomial.IsHomogeneous.sum _ _ _ fun _ _ ↦
     MvPolynomial.isHomogeneous_monomial _ (by rw [map_sum]; simp)
+
 /-- Evaluating `hypermatrixForm A i` at `x` recovers the contraction `contract A x i`. -/
 theorem eval_hypermatrixForm {n k : ℕ} {R : Type*} [CommSemiring R]
     (A : Hypermatrix (k + 1) (Fin n) R) (x : Fin n → R) (i : Fin n) :
@@ -252,6 +263,7 @@ private lemma hypermatrixForm_unitTensor {n k : ℕ} {R : Type*} [CommSemiring R
     show (Fin.cons i (fun _ : Fin k ↦ i) : Fin (k + 1) → Fin n) = fun _ ↦ i from
       funext fun j ↦ Fin.cases rfl (fun _ ↦ rfl) j,
     unitTensor_def, diagonalTensor_const (Nat.succ_pos k)]; simp
+
 private lemma hypermatrixForm_smul {n k : ℕ} {R : Type*} [CommSemiring R]
     (c : R) (A : Hypermatrix (k + 1) (Fin n) R) (i : Fin n) :
     hypermatrixForm (c • A) i = MvPolynomial.C c * hypermatrixForm A i := by
@@ -458,14 +470,17 @@ with entries `S i j = s_i * M_{ij}`. -/
 noncomputable def genericRowMat (n : ℕ) (K : Type*) [CommSemiring K] :
     Matrix (Fin n) (Fin n) (MvPowerSeries (Fin n) (MvPolynomial (Fin n × Fin n) K)) :=
   Matrix.of fun i j ↦ MvPowerSeries.X i * MvPowerSeries.C (MvPolynomial.X (i, j))
+
 /-- Definitional unfolding of `Hypermatrix.genericRowMat`. -/
 theorem genericRowMat_def (n : ℕ) (K : Type*) [CommSemiring K] :
     genericRowMat n K = Matrix.of fun i j ↦
       MvPowerSeries.X i * MvPowerSeries.C (MvPolynomial.X (i, j)) := by rfl
+
 /-- Generic multivariate log-determinant `-formalLog (1 - genericRowMat n K).det`. -/
 noncomputable def genericLogDet (n : ℕ) (K : Type*) [Field K] [CharZero K] :
     MvPowerSeries (Fin n) (MvPolynomial (Fin n × Fin n) K) :=
   -MvPowerSeries.formalLog (1 - genericRowMat n K).det
+
 /-- Definitional unfolding of `Hypermatrix.genericLogDet`. -/
 theorem genericLogDet_def (n : ℕ) (K : Type*) [Field K] [CharZero K] :
     genericLogDet n K = -MvPowerSeries.formalLog (1 - genericRowMat n K).det := by rfl
@@ -492,6 +507,7 @@ private lemma coeff_genericRowMat_pow_eq_zero_of_sum_ne {n : ℕ} {K : Type*} [C
     · rw [show MvPowerSeries.coeff p.2 (genericRowMat n K c b) = 0 by
         rw [genericRowMat_def, Matrix.of_apply, mul_comm, MvPowerSeries.coeff_C_mul,
           MvPowerSeries.coeff_X, ite_eq_right_iff.mpr (fun h ↦ absurd h hp2), mul_zero], mul_zero]
+
 private lemma coeff_eq_zero_of_unit_mul_eq_zero_le {n : ℕ} {R : Type*} [CommRing R]
     {u h : MvPowerSeries (Fin n) R} (hu : MvPowerSeries.constantCoeff u = 1) {L : ℕ}
     (huh : ∀ δ : Fin n →₀ ℕ, (∑ i : Fin n, δ i) ≤ L → MvPowerSeries.coeff δ (u * h) = 0) :
@@ -516,6 +532,7 @@ private lemma coeff_eq_zero_of_unit_mul_eq_zero_le {n : ℕ} {R : Type*} [CommRi
           Finset.sum_pos' (fun _ _ ↦ Nat.zero_le _) ⟨i₀, Finset.mem_univ _, Nat.pos_of_ne_zero hi₀⟩
         rw [ih (∑ i : Fin n, p.2 i) (by omega) (by omega) p.2 rfl, mul_zero]
     rwa [hrest, add_zero, MvPowerSeries.coeff_zero_eq_constantCoeff, hu, one_mul] at h0
+
 private lemma coeff_X_mul_pderiv {n : ℕ} {R : Type*} [CommSemiring R]
     (i : Fin n) (f : MvPowerSeries (Fin n) R) (γ : Fin n →₀ ℕ) :
     MvPowerSeries.coeff γ (MvPowerSeries.X i * MvPowerSeries.pderiv i f) =
@@ -635,17 +652,20 @@ theorem coeff_genericLogDet {K : Type*} [Field K] [CharZero K] {n : ℕ}
 private lemma eval_smul_eq {σ R : Type*} [CommSemiring R] (x : σ → R) (c : R)
     (p : MvPolynomial σ R) : MvPolynomial.eval x (c • p) = c * MvPolynomial.eval x p := by
   rw [Algebra.smul_def, MvPolynomial.algebraMap_eq, map_mul, MvPolynomial.eval_C]
+
 private lemma descFactorial_add_aux (n a : ℕ) :
     ∀ b : ℕ, n.descFactorial (a + b) = n.descFactorial a * (n - a).descFactorial b
   | 0 => by simp
   | b + 1 => by
     rw [← add_assoc, Nat.descFactorial_succ, Nat.descFactorial_succ, descFactorial_add_aux n a b,
       Nat.sub_sub]; ring
+
 /-- Pairwise commutativity of powers of partial derivatives on any `Finset`. -/
 theorem pderiv_pow_pairwise {σ A : Type*} [CommSemiring A] (α : σ →₀ ℕ) (s : Finset σ) :
     (↑s : Set σ).Pairwise
       (Function.onFun Commute fun p : σ ↦ (MvPolynomial.pderiv (R := A) p).toLinearMap ^ α p) :=
   fun _ _ _ _ _ ↦ (MvPowerSeries.pderiv_toLinearMap_commute _ _).pow_pow _ _
+
 /-- Constant-coefficient differential operator `P(∂)` on `MvPolynomial (Fin r) A` associated to
 `P : MvPolynomial (Fin r) K` for any commutative `K`-algebra `A`. -/
 noncomputable def polyDiffOp {r : ℕ} {K A : Type*} [CommRing K] [CommRing A] [Algebra K A]
@@ -653,12 +673,14 @@ noncomputable def polyDiffOp {r : ℕ} {K A : Type*} [CommRing K] [CommRing A] [
   ∑ α ∈ P.support, algebraMap K A (P.coeff α) • Finset.univ.noncommProd
     (fun l : Fin r ↦ (MvPolynomial.pderiv (R := A) l).toLinearMap ^ α l)
     (pderiv_pow_pairwise (A := A) α Finset.univ)
+
 /-- Definitional unfolding of `Hypermatrix.polyDiffOp`. -/
 theorem polyDiffOp_def {r : ℕ} {K A : Type*} [CommRing K] [CommRing A] [Algebra K A]
     (P : MvPolynomial (Fin r) K) :
     polyDiffOp (A := A) P = ∑ α ∈ P.support, algebraMap K A (P.coeff α) • Finset.univ.noncommProd
       (fun l : Fin r ↦ (MvPolynomial.pderiv (R := A) l).toLinearMap ^ α l)
       (pderiv_pow_pairwise (A := A) α Finset.univ) := by rfl
+
 private lemma pderiv_pow_linear_pow {r : ℕ} {A : Type*} [CommRing A] (y : Fin r → A) (l : Fin r) :
     ∀ k N : ℕ, ((MvPolynomial.pderiv (R := A) l).toLinearMap ^ k)
           ((∑ j : Fin r, MvPolynomial.C (y j) * MvPolynomial.X j) ^ (N + k)) =
@@ -679,6 +701,7 @@ private lemma pderiv_pow_linear_pow {r : ℕ} {A : Type*} [CommRing A] (y : Fin 
         rw [Nat.descFactorial_succ, show N + 1 + k - k = N + 1 by omega, mul_comm]]
     simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, pow_succ, map_mul, map_add, map_one,
       map_natCast, Algebra.smul_def, MvPolynomial.algebraMap_eq]; ring
+
 private lemma noncommProd_pderiv_linear_pow {r : ℕ} {A : Type*} [CommRing A]
     (y : Fin r → A) (α : Fin r →₀ ℕ) (s : Finset (Fin r)) :
     ∀ N : ℕ, (s.noncommProd (fun l : Fin r ↦ (MvPolynomial.pderiv (R := A) l).toLinearMap ^ α l)
@@ -728,12 +751,14 @@ private noncomputable def fullDiffOp {σ K : Type*} [Fintype σ] [CommSemiring K
   ∑ α ∈ P.support, P.coeff α • Finset.univ.noncommProd
     (fun p : σ ↦ (MvPolynomial.pderiv (R := K) p).toLinearMap ^ α p)
     (pderiv_pow_pairwise (A := K) α Finset.univ)
+
 private lemma fullDiffOp_monomial {σ K : Type*} [Fintype σ] [CommSemiring K]
     (α : σ →₀ ℕ) (c : K) : fullDiffOp (MvPolynomial.monomial α c) = c • Finset.univ.noncommProd
       (fun p : σ ↦ (MvPolynomial.pderiv (R := K) p).toLinearMap ^ α p)
       (pderiv_pow_pairwise (A := K) α Finset.univ) := by
   classical
   by_cases hc : c = 0 <;> simp [fullDiffOp, hc]
+
 private lemma fullDiffOp_add {σ K : Type*} [Fintype σ] [CommSemiring K]
     (P Q : MvPolynomial σ K) : fullDiffOp (P + Q) = fullDiffOp P + fullDiffOp Q := by
   classical
@@ -746,11 +771,13 @@ private lemma fullDiffOp_add {σ K : Type*} [Fintype σ] [CommSemiring K]
     hsum Q Finset.subset_union_right, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun α _ ↦ by
     rw [show (P + Q).coeff α = P.coeff α + Q.coeff α by simp [AddMonoidAlgebra.coeff_add], add_smul]
+
 private lemma fullDiffOp_smul {σ K : Type*} [Fintype σ] [CommSemiring K]
     (c : K) (P : MvPolynomial σ K) : fullDiffOp (c • P) = c • fullDiffOp P := by
   rw [fullDiffOp, fullDiffOp, Finset.smul_sum, Finset.sum_subset MvPolynomial.support_smul fun _ _
     hα ↦ by rw [MvPolynomial.notMem_support_iff.mp hα, zero_smul]]
   exact Finset.sum_congr rfl fun _ _ ↦ by rw [MvPolynomial.coeff_smul, smul_eq_mul, mul_smul]
+
 private lemma fullDiffOp_one {σ K : Type*} [Fintype σ] [CommSemiring K] :
     fullDiffOp (1 : MvPolynomial σ K) = 1 := by
   classical
@@ -764,6 +791,7 @@ private lemma fullDiffOp_one {σ K : Type*} [Fintype σ] [CommSemiring K] :
     | insert a s ha ih =>
       rw [Finset.noncommProd_insert_of_notMem s a _ (pderiv_pow_pairwise (A := K) 0 _) ha, ih]; simp
   exact hone Finset.univ
+
 private lemma fullDiffOp_mul {σ K : Type*} [Fintype σ] [CommSemiring K]
     (P Q : MvPolynomial σ K) : fullDiffOp (P * Q) = fullDiffOp P * fullDiffOp Q := by
   induction P using MvPolynomial.induction_on' with
@@ -780,6 +808,7 @@ private lemma fullDiffOp_mul {σ K : Type*} [Fintype σ] [CommSemiring K]
         (pderiv_pow_pairwise (A := K) α Finset.univ) (pderiv_pow_pairwise (A := K) β Finset.univ)
         (fun _ _ _ _ _ ↦ (MvPowerSeries.pderiv_toLinearMap_commute _ _).pow_pow _ _)]
       exact Finset.noncommProd_congr rfl (fun _ _ ↦ by simp [pow_add]) _
+
 private lemma fullDiffOp_sum {σ ι K : Type*} [Fintype σ] [CommSemiring K]
     (s : Finset ι) (f : ι → MvPolynomial σ K) :
     fullDiffOp (∑ i ∈ s, f i) = ∑ i ∈ s, fullDiffOp (f i) := by
@@ -787,6 +816,7 @@ private lemma fullDiffOp_sum {σ ι K : Type*} [Fintype σ] [CommSemiring K]
   induction s using Finset.induction with
   | empty => simp [fullDiffOp]
   | insert _ _ ha ih => rw [Finset.sum_insert ha, fullDiffOp_add, ih, Finset.sum_insert ha]
+
 private lemma fullDiffOp_pow {σ K : Type*} [Fintype σ] [CommSemiring K]
     (P : MvPolynomial σ K) (m : ℕ) : fullDiffOp (P ^ m) = fullDiffOp P ^ m := by
   induction m with
@@ -814,6 +844,7 @@ theorem sqRowDiffOp_def {n : ℕ} {K : Type*} [CommSemiring K]
     sqRowDiffOp i P = ∑ α ∈ P.support, P.coeff α • Finset.univ.noncommProd
       (fun l : Fin n ↦ (MvPolynomial.pderiv (R := K) (i, l)).toLinearMap ^ α l)
       (sqPderiv_pow_pairwise i α Finset.univ) := by rfl
+
 theorem sqRowDiffOp_monomial {n : ℕ} {K : Type*} [CommSemiring K]
     (i : Fin n) (α : Fin n →₀ ℕ) (c : K) :
     sqRowDiffOp i (MvPolynomial.monomial α c) = c • Finset.univ.noncommProd
@@ -821,6 +852,7 @@ theorem sqRowDiffOp_monomial {n : ℕ} {K : Type*} [CommSemiring K]
       (sqPderiv_pow_pairwise i α Finset.univ) := by
   classical
   by_cases hc : c = 0 <;> simp [sqRowDiffOp, hc]
+
 private lemma noncommProd_image_inj {α β M : Type*} [Monoid M] [DecidableEq β]
     (s : Finset α) (g : α → β) (hg : Function.Injective g) (f : β → M)
     (hcomm : (↑(s.image g) : Set β).Pairwise (Function.onFun Commute f)) :
@@ -870,26 +902,32 @@ private lemma sqRowDiffOp_eq_fullDiffOp_rename {n : ℕ} {K : Type*} [CommSemiri
 
 @[simp] theorem sqRowDiffOp_zero {n : ℕ} {K : Type*} [CommSemiring K] (i : Fin n) :
     sqRowDiffOp i (0 : MvPolynomial (Fin n) K) = 0 := by simp [sqRowDiffOp]
+
 @[simp] theorem sqRowDiffOp_add {n : ℕ} {K : Type*} [CommSemiring K]
     (i : Fin n) (P Q : MvPolynomial (Fin n) K) :
     sqRowDiffOp i (P + Q) = sqRowDiffOp i P + sqRowDiffOp i Q := by
   simp only [sqRowDiffOp_eq_fullDiffOp_rename, map_add, fullDiffOp_add]
+
 @[simp] theorem sqRowDiffOp_smul {n : ℕ} {K : Type*} [CommSemiring K]
     (i : Fin n) (c : K) (P : MvPolynomial (Fin n) K) :
     sqRowDiffOp i (c • P) = c • sqRowDiffOp i P := by
   simp only [sqRowDiffOp_eq_fullDiffOp_rename, map_smul, fullDiffOp_smul]
+
 @[simp] theorem sqRowDiffOp_one {n : ℕ} {K : Type*} [CommSemiring K] (i : Fin n) :
     sqRowDiffOp i (1 : MvPolynomial (Fin n) K) = 1 := by
   simp only [sqRowDiffOp_eq_fullDiffOp_rename, map_one, fullDiffOp_one]
+
 theorem sqRowDiffOp_comm {n : ℕ} {K : Type*} [CommSemiring K]
     (i₁ i₂ : Fin n) (P₁ P₂ : MvPolynomial (Fin n) K) :
     Commute (sqRowDiffOp i₁ P₁) (sqRowDiffOp i₂ P₂) := by
   simp only [sqRowDiffOp_eq_fullDiffOp_rename, Commute, SemiconjBy, ← fullDiffOp_mul, mul_comm]
+
 theorem sqRowDiffOp_mul {n : ℕ} {K : Type*} [CommSemiring K]
     (i : Fin n) (P Q : MvPolynomial (Fin n) K) :
     sqRowDiffOp i (P * Q) = (sqRowDiffOp i P).comp (sqRowDiffOp i Q) := by
   change sqRowDiffOp i (P * Q) = sqRowDiffOp i P * sqRowDiffOp i Q
   simp only [sqRowDiffOp_eq_fullDiffOp_rename, map_mul, fullDiffOp_mul]
+
 theorem sqRowDiffOp_pow {n : ℕ} {K : Type*} [CommSemiring K]
     (i : Fin n) (P : MvPolynomial (Fin n) K) (d : ℕ) :
     (sqRowDiffOp i P) ^ d = sqRowDiffOp i (P ^ d) := by
@@ -936,6 +974,7 @@ private lemma noncommProd_sqRowDiffOp_pow {n : ℕ} {K : Type*} [CommSemiring K]
         Finset.prod_insert ha, fullDiffOp_mul, ← ih, sqRowDiffOp_eq_fullDiffOp_rename,
         fullDiffOp_pow]
   exact hgen Finset.univ
+
 private lemma pderiv_pow_monomial {σ K : Type*} [CommSemiring K] (p : σ) (β : σ →₀ ℕ) (c : K) :
     ∀ k : ℕ, ((MvPolynomial.pderiv (R := K) p).toLinearMap ^ k) (MvPolynomial.monomial β c) =
       if k ≤ β p then
@@ -959,6 +998,7 @@ private lemma pderiv_pow_monomial {σ K : Type*} [CommSemiring K] (p : σ) (β :
         rw [MvPolynomial.pderiv_monomial, show (β - Finsupp.single p k) p = 0 by simp; omega,
           Nat.cast_zero, mul_zero, map_zero]
       · simp [hk', hk]
+
 private lemma noncommProd_pderiv_monomial {σ K : Type*} [CommSemiring K]
     (α β : σ →₀ ℕ) (c : K) (s : Finset σ) :
     (s.noncommProd (fun p : σ ↦ (MvPolynomial.pderiv (R := K) p).toLinearMap ^ α p)
@@ -988,6 +1028,7 @@ private lemma noncommProd_pderiv_monomial {σ K : Type*} [CommSemiring K]
     · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hs),
         ite_eq_right_iff.mpr fun h ↦ absurd (fun p hp ↦ h p (Finset.mem_insert_of_mem hp)) hs,
         map_zero]
+
 private lemma eval_zero_fullDiffOp_monomial {σ K : Type*} [Fintype σ] [DecidableEq σ]
     [CommSemiring K] (α β : σ →₀ ℕ) (c : K) :
     MvPolynomial.eval (0 : σ → K)
@@ -1009,6 +1050,7 @@ private lemma eval_zero_fullDiffOp_monomial {σ K : Type*} [Fintype σ] [Decidab
       mul_zero, mul_zero]
   · subst hab; exact absurd (fun _ _ ↦ le_rfl) hle
   · rw [map_zero, mul_zero]
+
 private lemma matrix_pow_eq_sum_walks {n : ℕ} {R : Type*} [CommSemiring R]
     (M : Matrix (Fin n) (Fin n) R) : ∀ (L : ℕ) (i j : Fin n),
       (M ^ L) i j = ∑ w : Fin (L + 1) → Fin n,
@@ -1053,15 +1095,19 @@ private lemma matrix_pow_eq_sum_walks {n : ℕ} {R : Type*} [CommSemiring R]
           (Fin.last L).castSucc) (Fin.snoc (α := fun _ ↦ Fin n) w j (Fin.last L).succ)
         rw [Fin.snoc_castSucc, Fin.succ_last, Fin.snoc_last]
     · simp [h0]
+
 private noncomputable def walkStartFinsupp {n L : ℕ} (w : Fin (L + 1) → Fin n) : Fin n →₀ ℕ :=
   ∑ t : Fin L, Finsupp.single (w t.castSucc) 1
+
 private noncomputable def walkArcFinsupp {n L : ℕ} (w : Fin (L + 1) → Fin n) :
     (Fin n × Fin n) →₀ ℕ := ∑ t : Fin L, Finsupp.single (w t.castSucc, w t.succ) 1
+
 private lemma walkArcFinsupp_apply {n L : ℕ} (w : Fin (L + 1) → Fin n) (u v : Fin n) :
     walkArcFinsupp w (u, v) =
       (Finset.univ.filter fun t : Fin L ↦ w t.castSucc = u ∧ w t.succ = v).card := by
   simp only [walkArcFinsupp, finsupp_sum_apply, Finsupp.single_apply, Prod.mk.injEq,
     Finset.card_filter]
+
 private lemma walkStartFinsupp_apply {n L : ℕ} (w : Fin (L + 1) → Fin n) (u : Fin n) :
     walkStartFinsupp w u = ∑ v : Fin n, walkArcFinsupp w (u, v) := by
   simp only [walkStartFinsupp, walkArcFinsupp, finsupp_sum_apply, Finsupp.single_apply,
@@ -1073,6 +1119,7 @@ private lemma walkStartFinsupp_apply {n L : ℕ} (w : Fin (L + 1) → Fin n) (u 
       (fun _ _ hv ↦ ite_eq_right_iff.mpr fun h ↦ absurd h.symm hv)
       (fun h ↦ absurd (Finset.mem_univ _) h)]; simp
   · simp [hu]
+
 private lemma prod_X_walkStart {n : ℕ} {K : Type*} [CommSemiring K] :
     ∀ {L : ℕ} (w : Fin (L + 1) → Fin n),
       (∏ t : Fin L, (MvPowerSeries.X (w t.castSucc) :
@@ -1087,6 +1134,7 @@ private lemma prod_X_walkStart {n : ℕ} {K : Type*} [CommSemiring K] :
         prod_X_walkStart (K := K) (fun t : Fin (L + 1) ↦ w t.succ),
       MvPowerSeries.X, MvPowerSeries.monomial_mul_monomial, one_mul]
     congr 1; simp [walkStartFinsupp, Fin.sum_univ_succ]
+
 private lemma coeff_genericRowMat_pow_trace {n L : ℕ} {K : Type*} [CommSemiring K]
     (γ : Fin n →₀ ℕ) : MvPowerSeries.coeff γ ((genericRowMat n K ^ L).trace) =
       ∑ w : Fin (L + 1) → Fin n,
@@ -1119,6 +1167,7 @@ private lemma coeff_genericRowMat_pow_trace {n L : ℕ} {K : Type*} [CommSemirin
     · simp [hγ]
     · simp [hγ, Ne.symm hγ]
   · simp [hc]
+
 private lemma prod_mvMonomial {ι σ R : Type*} [CommSemiring R] (s : Finset ι)
     (e : ι → σ →₀ ℕ) (c : ι → R) : ∏ i ∈ s, MvPolynomial.monomial (e i) (c i) =
       MvPolynomial.monomial (∑ i ∈ s, e i) (∏ i ∈ s, c i) := by
@@ -1128,6 +1177,7 @@ private lemma prod_mvMonomial {ι σ R : Type*} [CommSemiring R] (s : Finset ι)
   | insert _ _ ha ih =>
     rw [Finset.prod_insert ha, ih, MvPolynomial.monomial_mul_monomial, Finset.sum_insert ha,
       Finset.prod_insert ha]
+
 private lemma card_closed_walks_eq {n L : ℕ} {dec : DecidableEq (Fin n)} (m : Fin n → Fin n → ℕ)
     (hL : ∑ u : Fin n, ∑ v : Fin n, m u v = L) (hL0 : L ≠ 0)
     (P : (Fin (L + 1) → Fin n) → Prop) [DecidablePred P]
@@ -1138,6 +1188,7 @@ private lemma card_closed_walks_eq {n L : ℕ} {dec : DecidableEq (Fin n)} (m : 
   rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hL0), Fintype.card_subtype]
   exact congrArg Finset.card (Finset.ext fun w ↦ by
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, hP])
+
 private lemma sigma_ext_tupleFun {n d k : ℕ}
     {μ₁ μ₂ : { μ : Fin n → ℕ // μ ∈ Finset.Nat.antidiagonalTuple n d }}
     {G₁ : (i : Fin n) → Fin (μ₁.1 i) → (Fin k → Fin n)}

@@ -503,10 +503,13 @@ variable {n : ℕ}
 
 private local instance (priority := high) :
     MeasurableSpace (EuclideanSpace ℝ (Fin (n + 1))) := extChartAtMeasurableSpaceE
+
 private local instance (priority := high) : BorelSpace (EuclideanSpace ℝ (Fin (n + 1))) :=
   extChartAtBorelSpaceE
+
 private local instance (priority := high) : MeasurableSpace (EuclideanSpace ℝ (Fin n)) :=
   extChartAtMeasurableSpaceE
+
 private local instance (priority := high) : BorelSpace (EuclideanSpace ℝ (Fin n)) :=
   extChartAtBorelSpaceE
 

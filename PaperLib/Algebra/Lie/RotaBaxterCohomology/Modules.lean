@@ -62,11 +62,17 @@ def equiv : RepB rep ≃ₗ[R] B where
   map_smul' _ _ := rfl
 
 @[simp, grind =] theorem val_zero : (0 : RepB rep).val = 0 := by rfl
+
 @[simp, grind =] theorem val_add (a b : RepB rep) : (a + b).val = a.val + b.val := by rfl
+
 @[simp, grind =] theorem val_neg (a : RepB rep) : (-a).val = -a.val := by rfl
+
 @[simp, grind =] theorem val_sub (a b : RepB rep) : (a - b).val = a.val - b.val := by rfl
+
 @[simp, grind =] theorem val_smul (c : R) (a : RepB rep) : (c • a).val = c • a.val := by rfl
+
 @[simp] theorem equiv_apply (a : RepB rep) : equiv a = a.val := by rfl
+
 @[simp] theorem equiv_symm_apply (b : B) : (equiv (rep := rep)).symm b = ⟨b⟩ := by rfl
 
 attribute [local instance 100] LieRing.ofAssociativeRing in
@@ -232,12 +238,18 @@ def equiv : InducedRepB rep ≃ₗ[R] B where
   map_smul' _ _ := rfl
 
 @[simp, grind =] theorem val_zero : (0 : InducedRepB rep).val = 0 := by rfl
+
 @[simp, grind =] theorem val_add (a b : InducedRepB rep) : (a + b).val = a.val + b.val := by rfl
+
 @[simp, grind =] theorem val_neg (a : InducedRepB rep) : (-a).val = -a.val := by rfl
+
 @[simp, grind =] theorem val_sub (a b : InducedRepB rep) : (a - b).val = a.val - b.val := by rfl
+
 @[simp, grind =] theorem val_smul (c : R) (a : InducedRepB rep) :
     (c • a).val = c • a.val := by rfl
+
 @[simp] theorem equiv_apply (a : InducedRepB rep) : equiv a = a.val := by rfl
+
 @[simp] theorem equiv_symm_apply (b : B) : (equiv (rep := rep)).symm b = ⟨b⟩ := by rfl
 
 instance instBracket : Bracket (InducedLie T) (InducedRepB rep) where

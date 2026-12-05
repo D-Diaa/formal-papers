@@ -235,19 +235,26 @@ noncomputable instance instAddCommGroup : AddCommGroup (FormalStarSeries c) wher
   zsmul_neg' n f := FormalStarSeries.ext (SubNegMonoid.zsmul_neg' n f.toPowerSeries)
 
 @[simp, grind =] theorem toPowerSeries_zero : (0 : FormalStarSeries c).toPowerSeries = 0 := (rfl)
+
 @[simp, grind =] theorem toPowerSeries_add (f g : FormalStarSeries c) :
     (f + g).toPowerSeries = f.toPowerSeries + g.toPowerSeries := (rfl)
+
 @[simp, grind =] theorem toPowerSeries_neg (f : FormalStarSeries c) :
     (-f).toPowerSeries = -f.toPowerSeries := (rfl)
+
 @[simp, grind =] theorem toPowerSeries_sub (f g : FormalStarSeries c) :
     (f - g).toPowerSeries = f.toPowerSeries - g.toPowerSeries := (rfl)
+
 @[simp, grind =] theorem coeff_zero_val (n : ℕ) : (0 : FormalStarSeries c).coeff n = 0 :=
   map_zero (PowerSeries.coeff n)
+
 @[simp, grind =] theorem coeff_add (n : ℕ) (f g : FormalStarSeries c) :
     (f + g).coeff n = f.coeff n + g.coeff n :=
   map_add (PowerSeries.coeff n) f.toPowerSeries g.toPowerSeries
+
 @[simp, grind =] theorem coeff_neg (n : ℕ) (f : FormalStarSeries c) :
     (-f).coeff n = -f.coeff n := map_neg (PowerSeries.coeff n) f.toPowerSeries
+
 @[simp, grind =] theorem coeff_sub (n : ℕ) (f g : FormalStarSeries c) :
     (f - g).coeff n = f.coeff n - g.coeff n :=
   map_sub (PowerSeries.coeff n) f.toPowerSeries g.toPowerSeries
@@ -264,6 +271,7 @@ noncomputable instance instModule : Module R (FormalStarSeries c) where
 
 @[simp, grind =] theorem toPowerSeries_smul (r : R) (f : FormalStarSeries c) :
     (r • f).toPowerSeries = r • f.toPowerSeries := (rfl)
+
 @[simp, grind =] theorem coeff_smul (n : ℕ) (r : R) (f : FormalStarSeries c) :
     (r • f).coeff n = r • f.coeff n := (rfl)
 
@@ -279,6 +287,7 @@ noncomputable def toPowerSeriesEquiv : FormalStarSeries c ≃ₗ[R] PowerSeries 
 
 @[simp, grind =] theorem toPowerSeriesEquiv_apply (f : FormalStarSeries c) :
     toPowerSeriesEquiv c f = f.toPowerSeries := (rfl)
+
 @[simp, grind =] theorem toPowerSeriesEquiv_symm_apply (φ : PowerSeries P) :
     (toPowerSeriesEquiv c).symm φ = ⟨φ⟩ := (rfl)
 
@@ -289,11 +298,14 @@ noncomputable def formalParam : FormalStarSeries c := ⟨PowerSeries.X⟩
 
 @[simp, grind =] theorem toPowerSeries_formalParam :
     (formalParam c).toPowerSeries = PowerSeries.X := (rfl)
+
 /-- The `n`-th coefficient of `formalParam c` is `1` at `n = 1` and `0` otherwise. -/
 theorem coeff_formalParam (n : ℕ) : (formalParam c).coeff n = if n = 1 then 1 else 0 :=
   PowerSeries.coeff_X n
+
 @[simp, grind =] theorem coeff_zero_formalParam : (formalParam c).coeff 0 = 0 :=
   PowerSeries.coeff_zero_X
+
 @[simp, grind =] theorem coeff_one_formalParam : (formalParam c).coeff 1 = 1 :=
   PowerSeries.coeff_one_X
 
@@ -307,13 +319,17 @@ noncomputable def constLinear : P →ₗ[R] FormalStarSeries c where
 
 @[simp, grind =] theorem toPowerSeries_constLinear (a : P) :
     (constLinear c a).toPowerSeries = PowerSeries.C a := (rfl)
+
 /-- The `n`-th coefficient of `constLinear c a` is `a` at `n = 0` and `0` otherwise. -/
 theorem coeff_constLinear (n : ℕ) (a : P) :
     (constLinear c a).coeff n = if n = 0 then a else 0 := PowerSeries.coeff_C n a
+
 @[simp, grind =] theorem coeff_zero_constLinear (a : P) :
     (constLinear c a).coeff 0 = a := PowerSeries.coeff_zero_C a
+
 @[simp, grind =] theorem coeff_succ_constLinear (n : ℕ) (a : P) :
     (constLinear c a).coeff (n + 1) = 0 := PowerSeries.coeff_succ_C
+
 /-- The constant-series inclusion `constLinear c` is injective. -/
 theorem constLinear_injective : Function.Injective (constLinear c) :=
   fun _ _ h ↦ PowerSeries.C_injective (congrArg toPowerSeries h)
@@ -337,11 +353,14 @@ variable {R P : Type*} [CommRing R] [CommRing P] [Algebra R P]
 noncomputable instance instOne : One (FormalStarSeries c) := ⟨⟨1⟩⟩
 
 @[simp, grind =] theorem toPowerSeries_one : (1 : FormalStarSeries c).toPowerSeries = 1 := (rfl)
+
 /-- The `n`-th coefficient of `1 : FormalStarSeries c` is `1` at `n = 0` and `0` otherwise. -/
 theorem coeff_one (n : ℕ) : (1 : FormalStarSeries c).coeff n = if n = 0 then 1 else 0 :=
   PowerSeries.coeff_one n
+
 @[simp, grind =] theorem coeff_zero_one : (1 : FormalStarSeries c).coeff 0 = 1 :=
   PowerSeries.coeff_zero_one
+
 @[simp, grind =] theorem coeff_succ_one (n : ℕ) : (1 : FormalStarSeries c).coeff (n + 1) = 0 := by
   simp [coeff_one]
 
@@ -580,9 +599,11 @@ noncomputable instance instAlgebra : Algebra R (FormalStarSeries c) where
 @[simp, grind =] theorem toPowerSeries_algebraMap (r : R) :
     (algebraMap R (FormalStarSeries c) r).toPowerSeries = PowerSeries.C (algebraMap R P r) :=
   (rfl)
+
 @[simp, grind =] theorem coeff_zero_algebraMap (r : R) :
     (algebraMap R (FormalStarSeries c) r).coeff 0 = algebraMap R P r :=
   coeff_zero_constLinear (algebraMap R P r)
+
 @[simp, grind =] theorem coeff_succ_algebraMap (n : ℕ) (r : R) :
     (algebraMap R (FormalStarSeries c) r).coeff (n + 1) = 0 :=
   coeff_succ_constLinear n (algebraMap R P r)
@@ -639,6 +660,7 @@ theorem formalParam_mul_injective :
 @[grind =] theorem coeff_zero_formalParam_mul (f : FormalStarSeries c) :
     (formalParam c * f).coeff 0 = 0 := by
   rw [formalParam_mul_eq, coeff_mk, PowerSeries.coeff_zero_X_mul]
+
 @[simp, grind =] theorem coeff_succ_formalParam_mul (n : ℕ) (f : FormalStarSeries c) :
     (formalParam c * f).coeff (n + 1) = f.coeff n := by
   rw [formalParam_mul_eq, coeff_mk, PowerSeries.coeff_succ_X_mul, coeff_def]
@@ -667,6 +689,7 @@ noncomputable instance instIsScalarTowerPolynomial :
 @[simp, grind =] theorem algebraMap_polynomial_X :
     algebraMap R[X] (FormalStarSeries c) Polynomial.X = formalParam c :=
   Polynomial.aeval_X (formalParam c)
+
 @[simp, grind =] theorem algebraMap_polynomial_C (r : R) :
     algebraMap R[X] (FormalStarSeries c) (Polynomial.C r) = algebraMap R (FormalStarSeries c) r :=
   Polynomial.aeval_C (formalParam c) r
@@ -1048,6 +1071,7 @@ def classicalStarCoeffs (R P : Type*) [CommRing R] [CommRing P] [Algebra R P] :
 
 @[simp, grind =] theorem classicalStarCoeffs_zero (R P : Type*) [CommRing R] [CommRing P]
     [Algebra R P] : classicalStarCoeffs R P 0 = LinearMap.mul R P := (rfl)
+
 @[simp, grind =] theorem classicalStarCoeffs_succ (R P : Type*) [CommRing R] [CommRing P]
     [Algebra R P] (m : ℕ) : classicalStarCoeffs R P (m + 1) = 0 := (rfl)
 
@@ -1116,9 +1140,11 @@ def projectionStarCoeffs (R : Type*) [CommRing R] :
 
 @[simp, grind =] theorem projectionStarCoeffs_zero (R : Type*) [CommRing R] :
     projectionStarCoeffs R 0 = LinearMap.mul R (ℕ → R) := (rfl)
+
 @[simp, grind =] theorem projectionStarCoeffs_one_apply (R : Type*) [CommRing R]
     (a b : ℕ → R) (k : ℕ) :
     projectionStarCoeffs R 1 a b k = (a 0 - a k) * (b 0 - b k) := (rfl)
+
 @[simp, grind =] theorem projectionStarCoeffs_succ_succ (R : Type*) [CommRing R] (m : ℕ) :
     projectionStarCoeffs R (m + 2) = 0 := (rfl)
 

@@ -200,9 +200,11 @@ theorem isModuleFiltrationDominated_def (Γ Γ' : ℕ → Submodule R M) :
 @[grind =]
 theorem isModuleFiltrationDominated_iff (Γ Γ' : ℕ → Submodule R M) :
     IsModuleFiltrationDominated Γ Γ' ↔ ∃ d : ℕ, ∀ n : ℕ, Γ n ≤ Γ' (n + d) := Iff.rfl
+
 /-- Reflexivity of `IsModuleFiltrationDominated`. -/
 theorem IsModuleFiltrationDominated.refl (Γ : ℕ → Submodule R M) :
     IsModuleFiltrationDominated Γ Γ := ⟨0, fun n ↦ by simp⟩
+
 /-- Transitivity of `IsModuleFiltrationDominated`. -/
 theorem IsModuleFiltrationDominated.trans {Γ₁ Γ₂ Γ₃ : ℕ → Submodule R M}
     (h₁₂ : IsModuleFiltrationDominated Γ₁ Γ₂) (h₂₃ : IsModuleFiltrationDominated Γ₂ Γ₃) :
@@ -223,13 +225,16 @@ theorem areBoundedlyEquivalent_def (Γ Γ' : ℕ → Submodule R M) :
 @[grind =]
 theorem areBoundedlyEquivalent_iff (Γ Γ' : ℕ → Submodule R M) :
     AreBoundedlyEquivalent Γ Γ' ↔ ∃ d : ℕ, ∀ n : ℕ, Γ n ≤ Γ' (n + d) ∧ Γ' n ≤ Γ (n + d) := Iff.rfl
+
 /-- Reflexivity of `AreBoundedlyEquivalent`. -/
 theorem AreBoundedlyEquivalent.refl (Γ : ℕ → Submodule R M) : AreBoundedlyEquivalent Γ Γ :=
   ⟨0, fun n ↦ by simp⟩
+
 /-- Symmetry of `AreBoundedlyEquivalent`. -/
 theorem AreBoundedlyEquivalent.symm {Γ Γ' : ℕ → Submodule R M}
     (h : AreBoundedlyEquivalent Γ Γ') : AreBoundedlyEquivalent Γ' Γ :=
   let ⟨d, hd⟩ := h; ⟨d, fun n ↦ (hd n).symm⟩
+
 /-- Transitivity of `AreBoundedlyEquivalent`. -/
 theorem AreBoundedlyEquivalent.trans {Γ₁ Γ₂ Γ₃ : ℕ → Submodule R M}
     (h₁₂ : AreBoundedlyEquivalent Γ₁ Γ₂) (h₂₃ : AreBoundedlyEquivalent Γ₂ Γ₃) :
@@ -647,6 +652,7 @@ instance instGradedSMulPullbackModuleFiltration (F : ℕ → Submodule R A) (Γ 
     SetLike.GradedSMul F (pullbackModuleFiltration Γ ι) where
   smul_mem {_ _ a x} ha hx := by
     rw [mem_pullbackModuleFiltration_iff, ι.map_smul]; exact SetLike.GradedSMul.smul_mem ha hx
+
 /-- `IsModuleFiltration` instance on `pullbackModuleFiltration Γ ι`. -/
 instance instIsModuleFiltrationPullbackModuleFiltration (F : ℕ → Submodule R A)
     (Γ : ℕ → Submodule R M) [IsRingFiltration F (prev F)]
@@ -654,6 +660,7 @@ instance instIsModuleFiltrationPullbackModuleFiltration (F : ℕ → Submodule R
     IsModuleFiltration F (prev F) (pullbackModuleFiltration Γ ι)
       (modulePrev (pullbackModuleFiltration Γ ι)) :=
   isModuleFiltration fun _ _ hmn _ hx ↦ moduleMono Γ hmn hx
+
 /-- `IsExhaustiveModule` instance on `pullbackModuleFiltration Γ ι`. -/
 instance instIsExhaustiveModulePullbackModuleFiltration (Γ : ℕ → Submodule R M)
     [IsFiltration Γ (modulePrev Γ)] [IsExhaustiveModule Γ] (ι : N →ₗ[A] M) :
@@ -687,6 +694,7 @@ instance instGradedSMulPushforwardModuleFiltration (F : ℕ → Submodule R A) (
   smul_mem {_ _ a _} ha hq := by
     rw [mem_pushforwardModuleFiltration_iff] at hq ⊢
     rcases hq with ⟨m, hm, rfl⟩; exact ⟨a • m, SetLike.GradedSMul.smul_mem ha hm, π.map_smul a m⟩
+
 /-- `IsModuleFiltration` instance on `pushforwardModuleFiltration Γ π`. -/
 instance instIsModuleFiltrationPushforwardModuleFiltration (F : ℕ → Submodule R A)
     (Γ : ℕ → Submodule R M) [IsRingFiltration F (prev F)]

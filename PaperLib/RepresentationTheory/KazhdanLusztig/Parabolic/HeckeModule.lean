@@ -54,43 +54,59 @@ inductive ParabolicKLType where
 namespace ParabolicKLType
 /-- Duality involution exchanging Deodhar's two parabolic parameters $-1 \leftrightarrow q$. -/
 def dual : ParabolicKLType → ParabolicKLType | .negOne => .q | .q => .negOne
+
 @[simp, grind =] theorem dual_negOne : ParabolicKLType.negOne.dual = .q := (rfl)
+
 @[simp, grind =] theorem dual_q : ParabolicKLType.q.dual = .negOne := (rfl)
+
 @[simp, grind =] theorem dual_dual (x : ParabolicKLType) : x.dual.dual = x := by cases x <;> rfl
+
 /-- Soergel Hecke eigenvalue $e_x \in \mathbb{Z}[v, v^{-1}]$: $e_{-1} = v^{-1}$, $e_q = -v$. -/
 noncomputable def soergelEigenvalue : ParabolicKLType → LaurentPolynomial ℤ
   | .negOne => LaurentPolynomial.T (-1) | .q => -LaurentPolynomial.T 1
+
 @[simp, grind =] theorem soergelEigenvalue_negOne :
     ParabolicKLType.negOne.soergelEigenvalue = LaurentPolynomial.T (-1) := (rfl)
+
 @[simp, grind =] theorem soergelEigenvalue_q :
     ParabolicKLType.q.soergelEigenvalue = -LaurentPolynomial.T 1 := (rfl)
+
 /-- Quadratic Hecke relation $e_x^2 = (v^{-1} - v) e_x + 1$ for $x \in \{-1, q\}$. -/
 theorem soergelEigenvalue_mul_self (x : ParabolicKLType) :
     x.soergelEigenvalue * x.soergelEigenvalue =
       IwahoriHeckeAlgebra.soergelParam ℤ * x.soergelEigenvalue + 1 := by
   cases x <;> simp only [soergelEigenvalue, IwahoriHeckeAlgebra.soergelParam_def,
     sub_mul, mul_neg, neg_mul, neg_neg, ← LaurentPolynomial.T_add] <;> norm_num
+
 /-- Bar-inversion formula $\overline{e_x} = e_x - (v^{-1} - v)$ for $x \in \{-1, q\}$. -/
 theorem invert_soergelEigenvalue (x : ParabolicKLType) :
     invert x.soergelEigenvalue = x.soergelEigenvalue - IwahoriHeckeAlgebra.soergelParam ℤ := by
   cases x <;> simp [soergelEigenvalue, IwahoriHeckeAlgebra.soergelParam_def]; abel
+
 /-- Bar-inversion negates and dualizes the eigenvalue: $\overline{e_x} = -e_{x^\vee}$. -/
 theorem invert_soergelEigenvalue_eq_neg_dual (x : ParabolicKLType) :
     invert x.soergelEigenvalue = -x.dual.soergelEigenvalue := by
   cases x <;> simp [soergelEigenvalue, dual]
+
 /-- Polynomial weight $-x \in \mathbb{Z}[q]$ in $R^{J, x}_{u, v}$: $1$ or $-q$. -/
 noncomputable def rPolyWeight : ParabolicKLType → ℤ[X] | .negOne => 1 | .q => -Polynomial.X
+
 @[simp, grind =] theorem rPolyWeight_negOne : ParabolicKLType.negOne.rPolyWeight = 1 := (rfl)
+
 @[simp, grind =] theorem rPolyWeight_q : ParabolicKLType.q.rPolyWeight = -Polynomial.X := (rfl)
+
 /-- Substitution bridge $(-x)|_{q = v^2} = v \cdot e_x$ in $\mathbb{Z}[v, v^{-1}]$. -/
 theorem eval₂_T_two_rPolyWeight (x : ParabolicKLType) :
     Polynomial.eval₂ C (T 2 : LaurentPolynomial ℤ) x.rPolyWeight = T 1 * x.soergelEigenvalue := by
   cases x <;> simp only [rPolyWeight, soergelEigenvalue, Polynomial.eval₂_one, Polynomial.eval₂_neg,
     Polynomial.eval₂_X, mul_neg, ← T_add] <;> norm_num
+
 /-- Non-minimal recurrence factor $q - 1 - x \in \mathbb{Z}[q]$: $q$ or $-1$. -/
 noncomputable def recurrenceFactor : ParabolicKLType → ℤ[X] | .negOne => Polynomial.X | .q => -1
+
 @[simp, grind =] theorem recurrenceFactor_negOne :
     ParabolicKLType.negOne.recurrenceFactor = Polynomial.X := (rfl)
+
 @[simp, grind =] theorem recurrenceFactor_q : ParabolicKLType.q.recurrenceFactor = -1 := (rfl)
 end ParabolicKLType
 end ParabolicKLType
@@ -103,28 +119,35 @@ noncomputable def minCosetRepBruhatIic (J : Set B) (v : cs.MinCosetRep J) :
     Finset (cs.MinCosetRep J) :=
   @Finset.subtype W (cs.IsMinimalCosetRep J) (Classical.decPred _)
     (PaperLib.CoxeterSystem.bruhatIicFinset cs v.1)
+
 /-- Definitional expansion of `cs.minCosetRepBruhatIic`. -/
 lemma minCosetRepBruhatIic_def (J : Set B) [DecidablePred (cs.IsMinimalCosetRep J)]
     (v : cs.MinCosetRep J) : cs.minCosetRepBruhatIic J v =
       (PaperLib.CoxeterSystem.bruhatIicFinset cs v.1).subtype (cs.IsMinimalCosetRep J) := by
   ext; simp [minCosetRepBruhatIic]
+
 @[simp, grind =] theorem mem_minCosetRepBruhatIic_iff {J : Set B} {u v : cs.MinCosetRep J} :
     u ∈ cs.minCosetRepBruhatIic J v ↔ u ≤ v := by simp [minCosetRepBruhatIic]
+
 /-- Finite closed Bruhat interval $\{z \in W^J \mid u \le z \le v\}$ in `cs.MinCosetRep J`. -/
 noncomputable def minCosetRepBruhatIcc (J : Set B) (u v : cs.MinCosetRep J) :
     Finset (cs.MinCosetRep J) :=
   @Finset.subtype W (cs.IsMinimalCosetRep J) (Classical.decPred _) (cs.bruhatIccFinset u.1 v.1)
+
 /-- Definitional expansion of `cs.minCosetRepBruhatIcc`. -/
 lemma minCosetRepBruhatIcc_def (J : Set B) [DecidablePred (cs.IsMinimalCosetRep J)]
     (u v : cs.MinCosetRep J) : cs.minCosetRepBruhatIcc J u v =
       (cs.bruhatIccFinset u.1 v.1).subtype (cs.IsMinimalCosetRep J) := by
   ext; simp [minCosetRepBruhatIcc]
+
 @[simp, grind =] theorem mem_minCosetRepBruhatIcc_iff {J : Set B} {u v z : cs.MinCosetRep J} :
     z ∈ cs.minCosetRepBruhatIcc J u v ↔ u ≤ z ∧ z ≤ v := by simp [minCosetRepBruhatIcc]
+
 /-- `cs.minCosetRepOne J` is the bottom element of `cs.MinCosetRep J` (scoped in
 `CoxeterSystem.Parabolic`). -/
 @[instance_reducible] def instOrderBotMinCosetRep (J : Set B) : OrderBot (cs.MinCosetRep J) where
   bot := cs.minCosetRepOne J; bot_le := cs.minCosetRepOne_le
+
 /-- Unconditional local finiteness of the Bruhat order on `cs.MinCosetRep J` (scoped in
 `CoxeterSystem.Parabolic`). -/
 @[instance_reducible] noncomputable def instLocallyFiniteOrderMinCosetRep (J : Set B) :
@@ -139,6 +162,7 @@ section
 open scoped CoxeterSystem.Parabolic
 /-- The underlying Coxeter group element of `⊥ : cs.MinCosetRep J` is `1`. -/
 theorem coe_bot_minCosetRep (J : Set B) : ((⊥ : cs.MinCosetRep J) : W) = 1 := (rfl)
+
 /-- Closed interval `Finset.Icc` in `cs.MinCosetRep J` equals `cs.minCosetRepBruhatIcc J`. -/
 theorem Icc_minCosetRep {J : Set B} (u v : cs.MinCosetRep J) :
     Finset.Icc u v = cs.minCosetRepBruhatIcc J u v := (rfl)
@@ -179,9 +203,11 @@ open scoped CoxeterSystem.Parabolic
 /-- `ℕ`-grade of an element of `cs.MinCosetRep J` is its Coxeter length. -/
 theorem grade_nat_minCosetRep {J : Set B} (u : cs.MinCosetRep J) :
     grade ℕ u = cs.length u.1 := (rfl)
+
 /-- `ℤ`-grade of an element of `cs.MinCosetRep J` is its integer-cast Coxeter length. -/
 theorem grade_int_minCosetRep {J : Set B} (u : cs.MinCosetRep J) :
     grade ℤ u = (cs.length u.1 : ℤ) := (rfl)
+
 /-- Relative rank in `cs.MinCosetRep J` equals $\ell(v) - \ell(u)$. -/
 theorem relRank_minCosetRep {J : Set B} (u v : cs.MinCosetRep J) :
     IncidenceAlgebra.relRank u v = cs.length v.1 - cs.length u.1 := by
@@ -199,6 +225,7 @@ variable {B W : Type*} [Group W] {M : CoxeterMatrix B} (cs : CoxeterSystem M W)
 private lemma minimalCosetRep_mul_of_mem_parabolic {J : Set B} {u z : W}
     (hu : cs.IsMinimalCosetRep J u) (hz : z ∈ cs.parabolic J) : cs.minimalCosetRep J (u * z) = u :=
   (cs.eq_minimalCosetRep_iff.mpr ⟨hu, by simpa [mul_assoc] using inv_mem hz⟩).symm
+
 private lemma basisTw_sum_eq (h : SoergelHeckeAlgebra M ℤ) (s : Finset W)
     (hs : ∀ z, (basisTw (soergelParam ℤ) cs).repr h z ≠ 0 → z ∈ s) :
     h = ∑ z ∈ s, (basisTw (soergelParam ℤ) cs).repr h z • Tw (soergelParam ℤ) cs z := by
@@ -208,6 +235,7 @@ private lemma basisTw_sum_eq (h : SoergelHeckeAlgebra M ℤ) (s : Finset W)
   simp_rw [map_smul, ← coe_basisTw, Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul,
     mul_one, Finsupp.single_apply]
   rw [Finset.sum_ite_eq' s u]; split_ifs with hu <;> [rfl; exact not_imp_comm.mp (hs u) hu]
+
 /-- Parabolic Hecke projection $\pi_{J, x} : \mathcal{H}_{\mathbb{Z}[v, v^{-1}]}(W) \to
 \bigoplus_{u \in W^J} \mathbb{Z}[v, v^{-1}] N_u$ sending $T_{u z} \mapsto e_x^{\ell(z)} N_u$. -/
 noncomputable def parabolicHeckeProj (J : Set B) (x : ParabolicKLType) :
@@ -215,12 +243,14 @@ noncomputable def parabolicHeckeProj (J : Set B) (x : ParabolicKLType) :
   (basisTw (soergelParam ℤ) cs).constr ℤ fun w ↦
     x.soergelEigenvalue ^ (cs.length w - cs.length (cs.minimalCosetRep J w)) •
       Finsupp.single ⟨cs.minimalCosetRep J w, cs.isMinimalCosetRep_minimalCosetRep J w⟩ 1
+
 /-- Evaluation of `cs.parabolicHeckeProj` on a Matsumoto basis element $T_w$. -/
 theorem parabolicHeckeProj_Tw (J : Set B) (x : ParabolicKLType) (w : W) :
     cs.parabolicHeckeProj J x (Tw (soergelParam ℤ) cs w) =
       x.soergelEigenvalue ^ (cs.length w - cs.length (cs.minimalCosetRep J w)) •
         Finsupp.single ⟨cs.minimalCosetRep J w, cs.isMinimalCosetRep_minimalCosetRep J w⟩ 1 := by
   rw [parabolicHeckeProj, ← coe_basisTw, Module.Basis.constr_basis]
+
 /-- On a minimal coset representative $u \in W^J$, $\pi_{J, x}(T_u) = N_u$. -/
 theorem parabolicHeckeProj_Tw_of_isMinimalCosetRep {J : Set B} (x : ParabolicKLType) {u : W}
     (hu : cs.IsMinimalCosetRep J u) :
@@ -228,6 +258,7 @@ theorem parabolicHeckeProj_Tw_of_isMinimalCosetRep {J : Set B} (x : ParabolicKLT
   rw [cs.parabolicHeckeProj_Tw]; have hrep := hu.minimalCosetRep_eq cs
   rw [show (⟨cs.minimalCosetRep J u, cs.isMinimalCosetRep_minimalCosetRep J u⟩ :
     cs.MinCosetRep J) = ⟨u, hu⟩ from Subtype.ext hrep, hrep, Nat.sub_self, pow_zero, one_smul]
+
 /-- Factorization $\pi_{J, x}(T_{u z}) = e_x^{\ell(z)} N_u$ for $u \in W^J$ and $z \in W_J$. -/
 theorem parabolicHeckeProj_Tw_mul_of_mem_parabolic {J : Set B} (x : ParabolicKLType) {u : W}
     (hu : cs.IsMinimalCosetRep J u) {z : W} (hz : z ∈ cs.parabolic J) :
@@ -237,6 +268,7 @@ theorem parabolicHeckeProj_Tw_mul_of_mem_parabolic {J : Set B} (x : ParabolicKLT
   rw [show (⟨cs.minimalCosetRep J (u * z), cs.isMinimalCosetRep_minimalCosetRep J (u * z)⟩ :
       cs.MinCosetRep J) = ⟨u, hu⟩ from Subtype.ext hrep, hrep,
     cs.length_mul_of_isMinimalCosetRep hu hz, Nat.add_sub_cancel_left]
+
 /-- Right parabolic eigen-property: $\pi_{J, x}(h \cdot T_j) = e_x \cdot \pi_{J, x}(h)$ for
 $j \in J$. -/
 theorem parabolicHeckeProj_mul_T_of_mem {J : Set B} (x : ParabolicKLType)
@@ -268,6 +300,7 @@ theorem parabolicHeckeProj_mul_T_of_mem {J : Set B} (x : ParabolicKLType)
     rw [Tw_mul_T_of_not_isRightDescent cs hd, cs.parabolicHeckeProj_Tw, cs.parabolicHeckeProj_Tw,
       hsub, hrep, show cs.length (w * cs.simple j) - cs.length u.1 =
         cs.length w - cs.length u.1 + 1 by omega, smul_smul, pow_succ']
+
 /-- Right parabolic eigen-property for bar-inverted generators:
 $\pi_{J, x}(h \cdot \overline{T_j}) = \overline{e_x} \cdot \pi_{J, x}(h)$ for $j \in J$. -/
 theorem parabolicHeckeProj_mul_klHeckeBar_T_of_mem {J : Set B} (x : ParabolicKLType)
@@ -278,6 +311,7 @@ theorem parabolicHeckeProj_mul_klHeckeBar_T_of_mem {J : Set B} (x : ParabolicKLT
     cs.parabolicHeckeProj_mul_T_of_mem x h hj, ← add_smul,
     show (T 1 - T (-1) : LaurentPolynomial ℤ) = -soergelParam ℤ by rw [soergelParam_def, neg_sub],
     ← sub_eq_add_neg, ← x.invert_soergelEigenvalue]
+
 /-- Right parabolic eigen-property for bar-inverted parabolic basis elements:
 $\pi_{J, x}(h \cdot \overline{T_z}) = \overline{e_x}^{\ell(z)} \cdot \pi_{J, x}(h)$ for
 $z \in W_J$. -/
@@ -294,29 +328,35 @@ theorem parabolicHeckeProj_mul_klHeckeBar_Tw_of_mem_parabolic {J : Set B} (x : P
     rw [ih _ (fun a ha ↦ hωJ a (List.mem_cons_of_mem j ha)),
       cs.parabolicHeckeProj_mul_klHeckeBar_T_of_mem x h (hωJ j List.mem_cons_self), smul_smul,
       pow_succ]
+
 /-- Bar involution on `cs.MinCosetRep J →₀ LaurentPolynomial ℤ`, sending
 $c \cdot N_u \mapsto \overline{c} \cdot \pi_{J, x}(\overline{T_u})$. -/
 noncomputable def parabolicHeckeBar (J : Set B) (x : ParabolicKLType)
     (f : cs.MinCosetRep J →₀ LaurentPolynomial ℤ) : cs.MinCosetRep J →₀ LaurentPolynomial ℤ :=
   f.sum fun u c ↦
     invert c • cs.parabolicHeckeProj J x (klHeckeBar M ℤ (Tw (soergelParam ℤ) cs u.1))
+
 /-- Definitional expansion of `cs.parabolicHeckeBar`. -/
 lemma parabolicHeckeBar_def (J : Set B) (x : ParabolicKLType)
     (f : cs.MinCosetRep J →₀ LaurentPolynomial ℤ) :
     cs.parabolicHeckeBar J x f = f.sum fun u c ↦
       invert c • cs.parabolicHeckeProj J x (klHeckeBar M ℤ (Tw (soergelParam ℤ) cs u.1)) := (rfl)
+
 @[simp, grind =] theorem parabolicHeckeBar_single (J : Set B) (x : ParabolicKLType)
     (u : cs.MinCosetRep J) (c : LaurentPolynomial ℤ) :
     cs.parabolicHeckeBar J x (Finsupp.single u c) =
       invert c • cs.parabolicHeckeProj J x (klHeckeBar M ℤ (Tw (soergelParam ℤ) cs u.1)) :=
   Finsupp.sum_single_index (by simp)
+
 @[simp, grind =] theorem parabolicHeckeBar_zero (J : Set B) (x : ParabolicKLType) :
     cs.parabolicHeckeBar J x 0 = 0 := Finsupp.sum_zero_index
+
 /-- Additivity of `cs.parabolicHeckeBar`. -/
 theorem parabolicHeckeBar_add (J : Set B) (x : ParabolicKLType)
     (f g : cs.MinCosetRep J →₀ LaurentPolynomial ℤ) :
     cs.parabolicHeckeBar J x (f + g) = cs.parabolicHeckeBar J x f + cs.parabolicHeckeBar J x g :=
   Finsupp.sum_add_index' (fun _ ↦ by simp) fun _ _ _ ↦ by rw [map_add, add_smul]
+
 /-- Bar-semilinearity of `cs.parabolicHeckeBar`. -/
 theorem parabolicHeckeBar_smul (J : Set B) (x : ParabolicKLType) (r : LaurentPolynomial ℤ)
     (f : cs.MinCosetRep J →₀ LaurentPolynomial ℤ) :
@@ -328,6 +368,7 @@ theorem parabolicHeckeBar_smul (J : Set B) (x : ParabolicKLType) (r : LaurentPol
   | single u c =>
     rw [Finsupp.smul_single, smul_eq_mul, cs.parabolicHeckeBar_single, cs.parabolicHeckeBar_single,
       map_mul, smul_smul]
+
 /-- Intertwining $\overline{\pi_{J, x}(h)} = \pi_{J, x}(\overline{h})$ for all $h$. -/
 theorem parabolicHeckeBar_parabolicHeckeProj (J : Set B) (x : ParabolicKLType)
     (h : SoergelHeckeAlgebra M ℤ) :
@@ -349,6 +390,7 @@ theorem parabolicHeckeBar_parabolicHeckeProj (J : Set B) (x : ParabolicKLType)
   | zero => simp
   | add _ _ _ _ h₁ h₂ => rw [map_add, cs.parabolicHeckeBar_add, map_add, map_add, h₁, h₂]
   | smul _ _ _ h₁ => rw [map_smul, cs.parabolicHeckeBar_smul, klHeckeBar_smul, map_smul, h₁]
+
 /-- `cs.parabolicHeckeBar J x` is an involution. -/
 @[simp, grind =] theorem parabolicHeckeBar_involutive (J : Set B) (x : ParabolicKLType)
     (f : cs.MinCosetRep J →₀ LaurentPolynomial ℤ) :
@@ -362,13 +404,16 @@ theorem parabolicHeckeBar_parabolicHeckeProj (J : Set B) (x : ParabolicKLType)
         smul_eq_mul, mul_one]
     rw [hs, cs.parabolicHeckeBar_parabolicHeckeProj, cs.parabolicHeckeBar_parabolicHeckeProj,
       klHeckeBar_klHeckeBar]
+
 /-- Parabolic Soergel $R$-Laurent polynomial $r^{J, x}_{u, v}(v) := [N_u](\overline{N_v})$. -/
 noncomputable def parabolicSoergelRPoly (J : Set B) (x : ParabolicKLType)
     (u v : cs.MinCosetRep J) : LaurentPolynomial ℤ :=
   cs.parabolicHeckeBar J x (Finsupp.single v 1) u
+
 /-- Definitional expansion of `cs.parabolicSoergelRPoly`. -/
 lemma parabolicSoergelRPoly_def (J : Set B) (x : ParabolicKLType) (u v : cs.MinCosetRep J) :
     cs.parabolicSoergelRPoly J x u v = cs.parabolicHeckeBar J x (Finsupp.single v 1) u := (rfl)
+
 /-- Coset-sum expansion of `cs.parabolicHeckeProj J x (klHeckeBar M ℤ (Tw _ cs t)) u`. -/
 theorem parabolicHeckeProj_klHeckeBar_Tw_apply {J : Set B} (x : ParabolicKLType)
     [DecidablePred (· ∈ cs.parabolic J)] (u : cs.MinCosetRep J) (t : W) :
@@ -400,11 +445,13 @@ theorem parabolicHeckeProj_klHeckeBar_Tw_apply {J : Set B} (x : ParabolicKLType)
       simpa using inv_mem (cs.eq_minimalCosetRep_iff.mp (congrArg Subtype.val hst).symm).2
     exact Finset.mem_filter.mpr ⟨cs.mem_bruhatIccFinset_iff.mpr
       ⟨by simpa using u.2.bruhatLE_mul cs hmem, cs.mem_bruhatIicFinset_iff.mp hyt⟩, hmem⟩
+
 /-- Evaluation of `cs.parabolicSoergelRPoly J x u v` via `parabolicHeckeProj` and `klHeckeBar`. -/
 theorem parabolicSoergelRPoly_eq_proj_klHeckeBar_Tw {J : Set B} (x : ParabolicKLType)
     (u v : cs.MinCosetRep J) : cs.parabolicSoergelRPoly J x u v =
       cs.parabolicHeckeProj J x (klHeckeBar M ℤ (Tw (soergelParam ℤ) cs v.1)) u := by
   rw [parabolicSoergelRPoly_def, parabolicHeckeBar_single, map_one, one_smul]
+
 /-- Coset-sum expansion of `cs.parabolicSoergelRPoly` in terms of `cs.soergelRPoly`. -/
 theorem parabolicSoergelRPoly_eq_sum {J : Set B} (x : ParabolicKLType)
     [DecidablePred (· ∈ cs.parabolic J)] (u v : cs.MinCosetRep J) :
@@ -413,17 +460,20 @@ theorem parabolicSoergelRPoly_eq_sum {J : Set B} (x : ParabolicKLType)
         x.soergelEigenvalue ^ (cs.length y - cs.length u.1) * cs.soergelRPoly ℤ y v.1 := by
   rw [parabolicSoergelRPoly_eq_proj_klHeckeBar_Tw]
   exact cs.parabolicHeckeProj_klHeckeBar_Tw_apply x u v.1
+
 /-- Support vanishing $r^{J, x}_{u, v}(v) = 0$ whenever $u \not\le v$. -/
 theorem parabolicSoergelRPoly_eq_zero_of_not_le {J : Set B} (x : ParabolicKLType)
     {u v : cs.MinCosetRep J} (huv : ¬u ≤ v) : cs.parabolicSoergelRPoly J x u v = 0 := by
   classical
   rw [cs.parabolicSoergelRPoly_eq_sum,
     cs.bruhatIccFinset_eq_empty_of_not_bruhatLE ((cs.minCosetRep_le_iff).not.mp huv)]; simp
+
 @[simp, grind =] theorem parabolicSoergelRPoly_self {J : Set B} (x : ParabolicKLType)
     (v : cs.MinCosetRep J) : cs.parabolicSoergelRPoly J x v v = 1 := by
   classical
   rw [cs.parabolicSoergelRPoly_eq_sum, cs.bruhatIccFinset_self, Finset.filter_singleton,
     ite_eq_left (by simp), Finset.sum_singleton]; simp
+
 /-- Bar-inversion duality $\overline{r^{J, x}_{u, v}(v)} = (-1)^{\ell(v) - \ell(u)}
 r^{J, x^\vee}_{u, v}(v)$. -/
 theorem invert_parabolicSoergelRPoly {J : Set B} (x : ParabolicKLType) (u v : cs.MinCosetRep J) :
@@ -438,6 +488,7 @@ theorem invert_parabolicSoergelRPoly {J : Set B} (x : ParabolicKLType) (u v : cs
     neg_pow, zsmul_eq_mul, zsmul_eq_mul, show cs.length v.1 - cs.length u.1 =
       (cs.length y - cs.length u.1) + (cs.length v.1 - cs.length y) by omega, pow_add]
   push_cast; ring
+
 /-- **Parabolic Soergel bar-orthogonality**:
 $\sum_{u \le z \le v} r^{J, x}_{u, z}(v) \overline{r^{J, x}_{z, v}(v)} = \delta_{u, v}$. -/
 theorem sum_parabolicSoergelRPoly_mul_invert {J : Set B} (x : ParabolicKLType)

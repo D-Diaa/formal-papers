@@ -698,12 +698,15 @@ section SmoothFiberDerivVec
 private local instance instStrongDualTopAddGroup :
     ∀ x : N, IsTopologicalAddGroup (StrongDual ℝ (TangentSpace I x)) :=
   fun _ ↦ inferInstance
+
 private local instance instStrongDualContinuousSMul :
     ∀ x : N, ContinuousSMul ℝ (StrongDual ℝ (TangentSpace I x)) :=
   fun _ ↦ inferInstance
+
 private local instance instDoubleDualTopAddGroup :
     ∀ x : N, IsTopologicalAddGroup (StrongDual ℝ (StrongDual ℝ (TangentSpace I x))) :=
   fun _ ↦ inferInstance
+
 private local instance instDoubleDualContinuousSMul :
     ∀ x : N, ContinuousSMul ℝ (StrongDual ℝ (StrongDual ℝ (TangentSpace I x))) :=
   fun _ ↦ inferInstance

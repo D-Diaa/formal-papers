@@ -50,9 +50,12 @@ lemma ofNatChern_def (c₀ : ℕ → R) (k : ℤ) :
     ofNatChern c₀ k = match k with | Int.ofNat n => c₀ n | Int.negSucc _ => 0 := rfl
 
 @[simp, grind =] lemma ofNatChern_natCast (c₀ : ℕ → R) (k : ℕ) : ofNatChern c₀ (k : ℤ) = c₀ k := rfl
+
 @[simp, grind =] lemma ofNatChern_negSucc (c₀ : ℕ → R) (k : ℕ) :
     ofNatChern c₀ (Int.negSucc k) = 0 := rfl
+
 @[simp, grind =] lemma ofNatChern_zero (c₀ : ℕ → R) : ofNatChern c₀ 0 = c₀ 0 := rfl
+
 @[simp, grind =] lemma ofNatChern_one (c₀ : ℕ → R) : ofNatChern c₀ 1 = c₀ 1 := rfl
 
 @[simp, grind =] theorem ofNatChern_of_neg (c₀ : ℕ → R) {k : ℤ} (hk : k < 0) :
@@ -104,7 +107,9 @@ lemma lineChern_def (A : R) (k : ℤ) :
     lineChern A k = match k with | 0 => 1 | 1 => A | _ => 0 := rfl
 
 @[simp, grind =] lemma lineChern_zero (A : R) : lineChern A 0 = 1 := rfl
+
 @[simp, grind =] lemma lineChern_one (A : R) : lineChern A 1 = A := rfl
+
 @[simp, grind =] lemma lineChern_two (A : R) : lineChern A 2 = 0 := rfl
 
 /-- `lineChern A` vanishes on negative degrees. -/
@@ -144,8 +149,11 @@ lemma rankTwoChern_def (A B : R) (k : ℤ) :
     rankTwoChern A B k = match k with | 0 => 1 | 1 => A + B | 2 => A * B | _ => 0 := rfl
 
 @[simp, grind =] lemma rankTwoChern_zero (A B : R) : rankTwoChern A B 0 = 1 := rfl
+
 @[simp, grind =] lemma rankTwoChern_one (A B : R) : rankTwoChern A B 1 = A + B := rfl
+
 @[simp, grind =] lemma rankTwoChern_two (A B : R) : rankTwoChern A B 2 = A * B := rfl
+
 @[simp, grind =] lemma rankTwoChern_three (A B : R) : rankTwoChern A B 3 = 0 := rfl
 
 /-- `rankTwoChern A B` vanishes on negative degrees. -/

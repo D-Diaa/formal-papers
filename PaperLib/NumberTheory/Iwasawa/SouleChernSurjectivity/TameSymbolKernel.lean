@@ -61,26 +61,34 @@ variable {R F : Type*} [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F]
 /-- Normalized additive discrete valuation `ord_v : Fˣ → ℤ` attached to `v`. -/
 @[expose]
 def adicOrd (v : HeightOneSpectrum R) (a : Fˣ) : ℤ := -WithZero.log (v.valuation F (a : F))
+
 theorem adicOrd_def (v : HeightOneSpectrum R) (a : Fˣ) :
     adicOrd v a = -WithZero.log (v.valuation F (a : F)) := rfl
+
 private lemma tame_valuation_unit_ne_zero (v : HeightOneSpectrum R) (a : Fˣ) :
     v.valuation F (a : F) ≠ 0 := (Valuation.ne_zero_iff _).mpr a.ne_zero
+
 theorem valuation_eq_exp_neg_adicOrd (v : HeightOneSpectrum R) (a : Fˣ) :
     v.valuation F (a : F) = WithZero.exp (-adicOrd v a) := by
   rw [adicOrd, neg_neg, WithZero.exp_log (tame_valuation_unit_ne_zero v a)]
 
 @[simp] theorem adicOrd_one (v : HeightOneSpectrum R) : adicOrd (F := F) v 1 = 0 := by
   simp [adicOrd]
+
 @[simp] theorem adicOrd_neg_one (v : HeightOneSpectrum R) : adicOrd (F := F) v (-1) = 0 := by
   simp [adicOrd]
+
 theorem adicOrd_mul (v : HeightOneSpectrum R) (a b : Fˣ) :
     adicOrd v (a * b) = adicOrd v a + adicOrd v b := by
   simp only [adicOrd, Units.val_mul, map_mul]
   rw [WithZero.log_mul (tame_valuation_unit_ne_zero v a) (tame_valuation_unit_ne_zero v b), neg_add]
+
 theorem adicOrd_neg (v : HeightOneSpectrum R) (a : Fˣ) : adicOrd v (-a) = adicOrd v a := by
   rw [← neg_one_mul, adicOrd_mul, adicOrd_neg_one, zero_add]
+
 theorem adicOrd_inv (v : HeightOneSpectrum R) (a : Fˣ) : adicOrd v a⁻¹ = -adicOrd v a :=
   eq_neg_of_add_eq_zero_left (by rw [← adicOrd_mul, inv_mul_cancel, adicOrd_one])
+
 theorem adicOrd_div (v : HeightOneSpectrum R) (a b : Fˣ) :
     adicOrd v (a / b) = adicOrd v a - adicOrd v b := by
   rw [div_eq_mul_inv, adicOrd_mul, adicOrd_inv, sub_eq_add_neg]
@@ -100,24 +108,31 @@ variable {R F : Type*} [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F]
 
 @[simp] theorem adicOrdAddHom_apply (v : HeightOneSpectrum R) (a : Fˣ) :
     adicOrdAddHom R F v (Additive.ofMul a) = adicOrd v a := rfl
+
 theorem adicOrd_pow (v : HeightOneSpectrum R) (a : Fˣ) (n : ℕ) :
     adicOrd v (a ^ n) = (n : ℤ) * adicOrd v a := by
   simpa [← ofMul_pow, nsmul_eq_mul] using map_nsmul (adicOrdAddHom R F v) n (Additive.ofMul a)
+
 theorem adicOrd_zpow (v : HeightOneSpectrum R) (a : Fˣ) (n : ℤ) :
     adicOrd v (a ^ n) = n * adicOrd v a := by
   simpa [← ofMul_zpow, zsmul_eq_mul] using map_zsmul (adicOrdAddHom R F v) n (Additive.ofMul a)
+
 theorem adicOrd_pos_iff (v : HeightOneSpectrum R) (a : Fˣ) :
     0 < adicOrd v a ↔ v.valuation F (a : F) < 1 := by
   rw [valuation_eq_exp_neg_adicOrd, ← WithZero.exp_zero, WithZero.exp_lt_exp, neg_lt_zero]
+
 theorem adicOrd_nonneg_iff (v : HeightOneSpectrum R) (a : Fˣ) :
     0 ≤ adicOrd v a ↔ v.valuation F (a : F) ≤ 1 := by
   rw [valuation_eq_exp_neg_adicOrd, ← WithZero.exp_zero, WithZero.exp_le_exp, neg_nonpos]
+
 theorem adicOrd_eq_zero_iff (v : HeightOneSpectrum R) (a : Fˣ) :
     adicOrd v a = 0 ↔ v.valuation F (a : F) = 1 := by
   rw [valuation_eq_exp_neg_adicOrd, ← WithZero.exp_zero, WithZero.exp_inj, neg_eq_zero]
+
 theorem adicOrd_neg_iff (v : HeightOneSpectrum R) (a : Fˣ) :
     adicOrd v a < 0 ↔ 1 < v.valuation F (a : F) := by
   rw [valuation_eq_exp_neg_adicOrd, ← WithZero.exp_zero, WithZero.exp_lt_exp, Left.neg_pos_iff]
+
 theorem adicOrd_unitsMap_algebraMap (v : HeightOneSpectrum R) (u : Rˣ) :
     adicOrd v (Units.map (algebraMap R F).toMonoidHom u) = 0 := by
   rw [adicOrd_eq_zero_iff]
@@ -125,6 +140,7 @@ theorem adicOrd_unitsMap_algebraMap (v : HeightOneSpectrum R) (u : Rˣ) :
       v.valuation F (algebraMap R F ((u⁻¹ : Rˣ) : R)) = 1 := by
     rw [← map_mul, ← map_mul, Units.mul_inv, map_one, map_one]
   exact eq_one_of_one_le_mul_left (v.valuation_le_one _) (v.valuation_le_one _) hmul.ge
+
 theorem adicOrd_sUnit {S : Set (HeightOneSpectrum R)} {v : HeightOneSpectrum R} (hv : v ∉ S)
     (u : S.unit F) : adicOrd v (u : Fˣ) = 0 :=
   (adicOrd_eq_zero_iff v (u : Fˣ)).mpr (S.unit_valuation_eq_one F u hv)
@@ -135,9 +151,11 @@ private lemma tame_valuationSubringAtPrime_isEquiv (v : HeightOneSpectrum R) :
     rw [(v.valuationSubringAtPrime F).valuation_le_one_iff,
       v.valuationSubringAtPrime_eq_valuationSubring]
     rfl
+
 theorem mem_unitGroup_iff_valuation_eq_one (v : HeightOneSpectrum R) (u : Fˣ) :
     u ∈ (v.valuationSubringAtPrime F).unitGroup ↔ v.valuation F (u : F) = 1 :=
   (tame_valuationSubringAtPrime_isEquiv v).eq_one_iff_eq_one
+
 theorem mem_unitGroup_iff_adicOrd_eq_zero (v : HeightOneSpectrum R) (u : Fˣ) :
     u ∈ (v.valuationSubringAtPrime F).unitGroup ↔ adicOrd v u = 0 := by
   rw [mem_unitGroup_iff_valuation_eq_one, adicOrd_eq_zero_iff]
@@ -275,10 +293,12 @@ private lemma tame_tameUnit_mul_left (v : HeightOneSpectrum R) (a₁ a₂ b : F�
     tameUnit v (a₁ * a₂) b = tameUnit v a₁ b * tameUnit v a₂ b := Subtype.ext (by
   simp only [Subgroup.coe_mul, coe_tameUnit, adicOrd_mul]
   rw [mul_zpow, zpow_add, mul_inv, mul_mul_mul_comm])
+
 private lemma tame_tameUnit_mul_right (v : HeightOneSpectrum R) (a b₁ b₂ : Fˣ) :
     tameUnit v a (b₁ * b₂) = tameUnit v a b₁ * tameUnit v a b₂ := Subtype.ext (by
   simp only [Subgroup.coe_mul, coe_tameUnit, adicOrd_mul]
   rw [zpow_add, mul_zpow, mul_inv, mul_mul_mul_comm])
+
 private lemma tame_tameUnit_swap (v : HeightOneSpectrum R) (a b : Fˣ) :
     tameUnit v b a = (tameUnit v a b)⁻¹ := Subtype.ext (by
   simp only [Subgroup.coe_inv, coe_tameUnit]
@@ -288,30 +308,38 @@ private lemma tame_tameUnit_swap (v : HeightOneSpectrum R) (a b : Fˣ) :
 @[expose]
 def tameSymbol (v : HeightOneSpectrum R) (a b : Fˣ) : (R ⧸ v.asIdeal)ˣ :=
   (-1 : (R ⧸ v.asIdeal)ˣ) ^ (adicOrd v a * adicOrd v b) * adicUnitResidueHom v (tameUnit v a b)
+
 theorem tameSymbol_def (v : HeightOneSpectrum R) (a b : Fˣ) :
     tameSymbol v a b = (-1 : (R ⧸ v.asIdeal)ˣ) ^ (adicOrd v a * adicOrd v b) *
       adicUnitResidueHom v (tameUnit v a b) := rfl
+
 theorem tameSymbol_of_adicOrd_eq_zero (v : HeightOneSpectrum R) {a b : Fˣ}
     (ha : adicOrd v a = 0) (hb : adicOrd v b = 0) : tameSymbol v a b = 1 := by
   have htu : tameUnit v a b = 1 := Subtype.ext (by simp [tameUnit, ha, hb])
   simp [tameSymbol, ha, hb, htu]
+
 @[simp] theorem tameSymbol_one_left (v : HeightOneSpectrum R) (b : Fˣ) : tameSymbol v 1 b = 1 := by
   have htu : tameUnit v 1 b = 1 := Subtype.ext (by simp [tameUnit])
   simp [tameSymbol, htu]
+
 @[simp] theorem tameSymbol_one_right (v : HeightOneSpectrum R) (a : Fˣ) : tameSymbol v a 1 = 1 := by
   have htu : tameUnit v a 1 = 1 := Subtype.ext (by simp [tameUnit])
   simp [tameSymbol, htu]
+
 theorem tameSymbol_mul_left (v : HeightOneSpectrum R) (a₁ a₂ b : Fˣ) :
     tameSymbol v (a₁ * a₂) b = tameSymbol v a₁ b * tameSymbol v a₂ b := by
   simp only [tameSymbol, adicOrd_mul, add_mul, zpow_add, tame_tameUnit_mul_left, map_mul]
   exact mul_mul_mul_comm _ _ _ _
+
 theorem tameSymbol_mul_right (v : HeightOneSpectrum R) (a b₁ b₂ : Fˣ) :
     tameSymbol v a (b₁ * b₂) = tameSymbol v a b₁ * tameSymbol v a b₂ := by
   simp only [tameSymbol, adicOrd_mul, mul_add, zpow_add, tame_tameUnit_mul_right, map_mul]
   exact mul_mul_mul_comm _ _ _ _
+
 theorem tameSymbol_inv_left (v : HeightOneSpectrum R) (a b : Fˣ) :
     tameSymbol v a⁻¹ b = (tameSymbol v a b)⁻¹ :=
   eq_inv_of_mul_eq_one_left (by rw [← tameSymbol_mul_left, inv_mul_cancel, tameSymbol_one_left])
+
 theorem tameSymbol_inv_right (v : HeightOneSpectrum R) (a b : Fˣ) :
     tameSymbol v a b⁻¹ = (tameSymbol v a b)⁻¹ :=
   eq_inv_of_mul_eq_one_left (by rw [← tameSymbol_mul_right, inv_mul_cancel, tameSymbol_one_right])
@@ -323,11 +351,13 @@ theorem tameSymbol_swap (v : HeightOneSpectrum R) (a b : Fˣ) :
   congr 1
   have hsign : (-1 : (R ⧸ v.asIdeal)ˣ)⁻¹ = -1 := by simp
   rw [← inv_zpow, hsign, mul_comm (adicOrd v b) (adicOrd v a)]
+
 theorem tameSymbol_unitsMap_algebraMap (v : HeightOneSpectrum R) (u₁ u₂ : Rˣ) :
     tameSymbol v (Units.map (algebraMap R F).toMonoidHom u₁)
       (Units.map (algebraMap R F).toMonoidHom u₂) = 1 :=
   tameSymbol_of_adicOrd_eq_zero v (adicOrd_unitsMap_algebraMap v u₁)
     (adicOrd_unitsMap_algebraMap v u₂)
+
 theorem tameSymbol_sUnit {S : Set (HeightOneSpectrum R)} {v : HeightOneSpectrum R} (hv : v ∉ S)
     (u₁ u₂ : S.unit F) : tameSymbol v (u₁ : Fˣ) (u₂ : Fˣ) = 1 :=
   tameSymbol_of_adicOrd_eq_zero v (adicOrd_sUnit hv u₁) (adicOrd_sUnit hv u₂)
@@ -461,13 +491,16 @@ variable {R F : Type*} [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F]
 @[simp] theorem tameSymbolBiaddHom_apply (v : HeightOneSpectrum R) (a b : Fˣ) :
     tameSymbolBiaddHom R F v (Additive.ofMul a) (Additive.ofMul b) =
       Additive.ofMul (tameSymbol v a b) := rfl
+
 theorem tameSymbolBiaddHom_eq_zero_of_add_eq_one (v : HeightOneSpectrum R) {a b : Fˣ}
     (hab : (a : F) + (b : F) = 1) :
     tameSymbolBiaddHom R F v (Additive.ofMul a) (Additive.ofMul b) = 0 := by
   rw [tameSymbolBiaddHom_apply, tameSymbol_eq_one_of_add_eq_one v hab, ofMul_one]
+
 @[simp] theorem tameSymbol_neg_self (v : HeightOneSpectrum R) (a : Fˣ) : tameSymbol v a (-a) = 1 :=
   Additive.ofMul.injective (steinberg_neg_self (tameSymbolBiaddHom R F v)
     (fun _ _ h => tameSymbolBiaddHom_eq_zero_of_add_eq_one v h) a)
+
 theorem tameSymbol_self (v : HeightOneSpectrum R) (a : Fˣ) :
     tameSymbol v a a = tameSymbol v a (-1) :=
   Additive.ofMul.injective (steinberg_self_eq_neg_one (tameSymbolBiaddHom R F v)
@@ -563,9 +596,11 @@ variable {R F : Type*} [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F]
 @[simp] theorem globalTameBoundaryHom_apply (a b : Additive Fˣ) (v : HeightOneSpectrum R) :
     globalTameBoundaryHom R F a b v =
       Additive.ofMul (tameSymbol v (Additive.toMul a) (Additive.toMul b)) := rfl
+
 theorem globalTameBoundaryHom_eq_zero_of_add_eq_one {a b : Fˣ} (hab : (a : F) + (b : F) = 1) :
     globalTameBoundaryHom R F (Additive.ofMul a) (Additive.ofMul b) = 0 :=
   DFinsupp.ext fun v => by simp [tameSymbol_eq_one_of_add_eq_one v hab]
+
 theorem globalTameBoundaryHom_unitsMap_algebraMap (u₁ u₂ : Rˣ) :
     globalTameBoundaryHom R F
       (Additive.ofMul (Units.map (algebraMap R F).toMonoidHom u₁))
@@ -573,14 +608,17 @@ theorem globalTameBoundaryHom_unitsMap_algebraMap (u₁ u₂ : Rˣ) :
   DFinsupp.ext fun v => by
     rw [globalTameBoundaryHom_apply, DFinsupp.zero_apply, toMul_ofMul, toMul_ofMul,
       tameSymbol_unitsMap_algebraMap, ofMul_one]
+
 @[simp] theorem sTameBoundaryHom_apply (S : Set (HeightOneSpectrum R)) (a b : Additive Fˣ)
     (v : { v : HeightOneSpectrum R // v ∉ S }) :
     sTameBoundaryHom R F S a b v =
       Additive.ofMul (tameSymbol v.1 (Additive.toMul a) (Additive.toMul b)) := rfl
+
 theorem sTameBoundaryHom_eq_zero_of_add_eq_one (S : Set (HeightOneSpectrum R)) {a b : Fˣ}
     (hab : (a : F) + (b : F) = 1) :
     sTameBoundaryHom R F S (Additive.ofMul a) (Additive.ofMul b) = 0 :=
   DFinsupp.ext fun v => by simp [tameSymbol_eq_one_of_add_eq_one v.1 hab]
+
 theorem sTameBoundaryHom_sUnit (S : Set (HeightOneSpectrum R)) (u₁ u₂ : S.unit F) :
     sTameBoundaryHom R F S (Additive.ofMul (u₁ : Fˣ)) (Additive.ofMul (u₂ : Fˣ)) = 0 :=
   DFinsupp.ext fun v => by simp [tameSymbol_sUnit v.2 u₁ u₂]
@@ -596,12 +634,15 @@ def intPrimeSpectrum (p : ℕ) (hp : p.Prime) : HeightOneSpectrum ℤ where
   isPrime := (Ideal.span_singleton_prime (by exact_mod_cast hp.ne_zero)).mpr
     (Nat.prime_iff_prime_int.mp hp)
   ne_bot := mt Ideal.span_singleton_eq_bot.mp (by exact_mod_cast hp.ne_zero)
+
 @[simp] theorem intPrimeSpectrum_asIdeal (p : ℕ) (hp : p.Prime) :
     (intPrimeSpectrum p hp).asIdeal = Ideal.span {(p : ℤ)} := rfl
+
 theorem intPrimeSpectrum_injective {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     (h : intPrimeSpectrum p hp = intPrimeSpectrum q hq) : p = q := by
   have hspan : Ideal.span {(p : ℤ)} = Ideal.span {(q : ℤ)} := congrArg HeightOneSpectrum.asIdeal h
   simpa using Int.associated_iff_natAbs.mp (Ideal.span_singleton_eq_span_singleton.mp hspan)
+
 theorem exists_intPrimeSpectrum (v : HeightOneSpectrum ℤ) :
     ∃ (p : ℕ) (hp : p.Prime), v = intPrimeSpectrum p hp := by
   let g : ℤ := Submodule.IsPrincipal.generator v.asIdeal
@@ -617,8 +658,11 @@ theorem exists_intPrimeSpectrum (v : HeightOneSpectrum ℤ) :
 /-- Nonzero natural number `n` packaged as a unit of `ℚ`. -/
 @[expose]
 def natRatUnit (n : ℕ) (hn : n ≠ 0) : ℚˣ := Units.mk0 (n : ℚ) (Nat.cast_ne_zero.mpr hn)
+
 @[simp] theorem coe_natRatUnit (n : ℕ) (hn : n ≠ 0) : ((natRatUnit n hn : ℚˣ) : ℚ) = (n : ℚ) := rfl
+
 @[simp] theorem natRatUnit_one : natRatUnit 1 one_ne_zero = 1 := Units.ext (by simp)
+
 theorem natRatUnit_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
     natRatUnit (a * b) (mul_ne_zero ha hb) = natRatUnit a ha * natRatUnit b hb :=
   Units.ext (by simp)
@@ -636,6 +680,7 @@ theorem adicOrd_intPrimeSpectrum_self (p : ℕ) (hp : p.Prime) :
   simp only [adicOrd, coe_natRatUnit]
   have heq : ((p : ℕ) : ℚ) = algebraMap ℤ ℚ (p : ℤ) := by simp
   rw [heq, hv, WithZero.log_exp, neg_neg]
+
 theorem adicOrd_intPrimeSpectrum_of_not_dvd {p n : ℕ} (hp : p.Prime) (hn : n ≠ 0)
     (hndvd : ¬ p ∣ n) : adicOrd (intPrimeSpectrum p hp) (natRatUnit n hn) = 0 := by
   rw [adicOrd_eq_zero_iff]
@@ -649,10 +694,12 @@ theorem adicOrd_intPrimeSpectrum_of_not_dvd {p n : ℕ} (hp : p.Prime) (hn : n �
 def intPrimeResidueUnitsEquiv (p : ℕ) (hp : p.Prime) :
     (ℤ ⧸ (intPrimeSpectrum p hp).asIdeal)ˣ ≃* (ZMod p)ˣ :=
   Units.mapEquiv (Int.quotientSpanNatEquivZMod p).toMulEquiv
+
 theorem coe_intPrimeResidueUnitsEquiv_mk (p : ℕ) (hp : p.Prime)
     (u : (ℤ ⧸ (intPrimeSpectrum p hp).asIdeal)ˣ) :
     ((intPrimeResidueUnitsEquiv p hp u : (ZMod p)ˣ) : ZMod p) =
       Int.quotientSpanNatEquivZMod p (u : ℤ ⧸ (intPrimeSpectrum p hp).asIdeal) := rfl
+
 theorem intPrimeResidue_tameSymbol_nat_prime {p n : ℕ} (hp : p.Prime) (hn : n ≠ 0)
     (hndvd : ¬ p ∣ n) :
     ((intPrimeResidueUnitsEquiv p hp
@@ -665,6 +712,7 @@ theorem intPrimeResidue_tameSymbol_nat_prime {p n : ℕ} (hp : p.Prime) (hn : n 
   rw [coe_tameSymbol_algebraMap_uniformizer_right (intPrimeSpectrum p hp)
     (adicOrd_intPrimeSpectrum_self p hp) hmem (natRatUnit n hn) (by simp)]
   exact map_natCast (Int.quotientSpanNatEquivZMod p) n
+
 private lemma tame_prime_nat_ne_one {p n : ℕ} (hp : p.Prime) (hn : n ≠ 0) (hndvd : ¬ p ∣ n)
     (hne : (1 : ZMod p) ≠ (n : ZMod p)) :
     tameSymbol (intPrimeSpectrum p hp) (natRatUnit p hp.ne_zero) (natRatUnit n hn) ≠ 1 := by
@@ -678,19 +726,23 @@ theorem tameSymbol_three_two_ne_one :
     tameSymbol (intPrimeSpectrum 3 (by decide))
       (Units.mk0 (3 : ℚ) (by norm_num)) (Units.mk0 (2 : ℚ) (by norm_num)) ≠ 1 :=
   tame_prime_nat_ne_one (p := 3) (n := 2) (by decide) (by decide) (by decide) (by decide)
+
 /-- **Steinberg Partner at `p = 3`**: `3 + (-2) = 1` gives `tameSymbol v₃ 3 (-2) = 1`. -/
 theorem tameSymbol_three_neg_two_eq_one :
     tameSymbol (intPrimeSpectrum 3 (by decide))
       (Units.mk0 (3 : ℚ) (by norm_num)) (Units.mk0 (-2 : ℚ) (by norm_num)) = 1 :=
   tameSymbol_eq_one_of_add_eq_one _ (by norm_num)
+
 /-- **Concrete Witness 2 (`p = 5`)**: `tameSymbol v₅ 5 2 ≠ 1`. -/
 theorem tameSymbol_five_two_ne_one :
     tameSymbol (intPrimeSpectrum 5 (by decide))
       (Units.mk0 (5 : ℚ) (by norm_num)) (Units.mk0 (2 : ℚ) (by norm_num)) ≠ 1 :=
   tame_prime_nat_ne_one (p := 5) (n := 2) (by decide) (by decide) (by decide) (by decide)
+
 @[simp] theorem tameSymbol_int_neg_one_neg_one (v : HeightOneSpectrum ℤ) :
     tameSymbol v (-1 : ℚˣ) (-1 : ℚˣ) = 1 := by
   simpa using tameSymbol_unitsMap_algebraMap (F := ℚ) v (-1 : ℤˣ) (-1 : ℤˣ)
+
 @[simp] theorem globalTameBoundaryHom_int_neg_one_neg_one :
     globalTameBoundaryHom ℤ ℚ (Additive.ofMul (-1 : ℚˣ)) (Additive.ofMul (-1 : ℚˣ)) = 0 :=
   DFinsupp.ext fun v => by simp
@@ -735,12 +787,14 @@ def realSignSteinbergHom : Additive ℚˣ →+ Additive ℚˣ →+ ZMod 2 where
 
 @[simp] theorem realSignSteinbergHom_apply (a b : Additive ℚˣ) :
     realSignSteinbergHom a b = ratSignHom a * ratSignHom b := rfl
+
 theorem realSignSteinbergHom_eq_zero_of_add_eq_one {a b : ℚˣ} (hab : (a : ℚ) + (b : ℚ) = 1) :
     realSignSteinbergHom (Additive.ofMul a) (Additive.ofMul b) = 0 := by
   by_cases ha : (a : ℚ) < 0
   · have hb : ¬ (b : ℚ) < 0 := not_lt.mpr (by linarith : 0 < (b : ℚ)).le
     simp [realSignSteinbergHom, ratSignHom, hb]
   · simp [realSignSteinbergHom, ratSignHom, ha]
+
 theorem realSignSteinbergHom_neg_one_neg_one :
     realSignSteinbergHom (Additive.ofMul (-1 : ℚˣ)) (Additive.ofMul (-1 : ℚˣ)) = 1 := by simp
 end ConcreteRationalEvaluations
@@ -754,11 +808,14 @@ section MilnorPrimeFiltration
 def ratPrimeBoundedSubgroup (m : ℕ) : Subgroup ℚˣ :=
   Subgroup.closure
     ({-1} ∪ { u : ℚˣ | ∃ (q : ℕ) (hq : q.Prime), q ≤ m ∧ u = natRatUnit q hq.ne_zero })
+
 theorem neg_one_mem_ratPrimeBoundedSubgroup (m : ℕ) : (-1 : ℚˣ) ∈ ratPrimeBoundedSubgroup m :=
   Subgroup.subset_closure (Or.inl rfl)
+
 theorem prime_mem_ratPrimeBoundedSubgroup {m q : ℕ} (hq : q.Prime) (hqm : q ≤ m) :
     natRatUnit q hq.ne_zero ∈ ratPrimeBoundedSubgroup m :=
   Subgroup.subset_closure (Or.inr ⟨q, hq, hqm, rfl⟩)
+
 theorem ratPrimeBoundedSubgroup_mono {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) :
     ratPrimeBoundedSubgroup m₁ ≤ ratPrimeBoundedSubgroup m₂ :=
   Subgroup.closure_mono fun _ hu =>
@@ -833,14 +890,17 @@ variable {G : Type*} [AddCommGroup G]
 def ratPrimeFiltration (σ : Additive ℚˣ →+ Additive ℚˣ →+ G) (m : ℕ) : AddSubgroup G :=
   AddSubgroup.closure { g : G | ∃ u ∈ ratPrimeBoundedSubgroup m, ∃ w ∈ ratPrimeBoundedSubgroup m,
     σ (Additive.ofMul u) (Additive.ofMul w) = g }
+
 theorem symbol_mem_ratPrimeFiltration (σ : Additive ℚˣ →+ Additive ℚˣ →+ G) {m : ℕ} {u w : ℚˣ}
     (hu : u ∈ ratPrimeBoundedSubgroup m) (hw : w ∈ ratPrimeBoundedSubgroup m) :
     σ (Additive.ofMul u) (Additive.ofMul w) ∈ ratPrimeFiltration σ m :=
   AddSubgroup.subset_closure ⟨u, hu, w, hw, rfl⟩
+
 theorem ratPrimeFiltration_mono (σ : Additive ℚˣ →+ Additive ℚˣ →+ G) {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) :
     ratPrimeFiltration σ m₁ ≤ ratPrimeFiltration σ m₂ :=
   AddSubgroup.closure_mono fun _ ⟨u, hu, w, hw, h_eq⟩ =>
     ⟨u, ratPrimeBoundedSubgroup_mono h hu, w, ratPrimeBoundedSubgroup_mono h hw, h_eq⟩
+
 theorem exists_mem_ratPrimeFiltration (σ : Additive ℚˣ →+ Additive ℚˣ →+ G) {z : G}
     (hz : z ∈ AddSubgroup.closure { g : G | ∃ a b : Additive ℚˣ, σ a b = g }) :
     ∃ m : ℕ, z ∈ ratPrimeFiltration σ m := by
@@ -857,6 +917,7 @@ theorem exists_mem_ratPrimeFiltration (σ : Additive ℚˣ →+ Additive ℚˣ �
       (ratPrimeFiltration_mono σ (le_max_right _ _) hm₂)⟩
   · rintro x _ ⟨m, hm⟩
     exact ⟨m, AddSubgroup.neg_mem _ hm⟩
+
 private lemma tame_mem_ratPrimeBounded_one {u : ℚˣ} (hu : u ∈ ratPrimeBoundedSubgroup 1) :
     u = 1 ∨ u = -1 := by
   refine Subgroup.closure_induction ?_ (Or.inl rfl) ?_ ?_ hu
@@ -871,6 +932,7 @@ private lemma tame_mem_ratPrimeBounded_one {u : ℚˣ} (hu : u ∈ ratPrimeBound
   · rintro x _ (rfl | rfl)
     · exact Or.inl inv_one
     · exact Or.inr (by simp)
+
 theorem ratPrimeFiltration_one_eq_zmultiples (σ : Additive ℚˣ →+ Additive ℚˣ →+ G) :
     ratPrimeFiltration σ 1 =
       AddSubgroup.zmultiples (σ (Additive.ofMul (-1 : ℚˣ)) (Additive.ofMul (-1 : ℚˣ))) := by
@@ -887,6 +949,7 @@ theorem ratPrimeFiltration_one_eq_zmultiples (σ : Additive ℚˣ →+ Additive 
   · rw [AddSubgroup.zmultiples_le]
     exact symbol_mem_ratPrimeFiltration σ (neg_one_mem_ratPrimeBoundedSubgroup 1)
       (neg_one_mem_ratPrimeBoundedSubgroup 1)
+
 private lemma tame_ratPrimeFiltration_of_not_prime (σ : Additive ℚˣ →+ Additive ℚˣ →+ G)
     {m : ℕ} (hnp : ¬ m.Prime) : ratPrimeFiltration σ m = ratPrimeFiltration σ (m - 1) := by
   have hsub : ratPrimeBoundedSubgroup m = ratPrimeBoundedSubgroup (m - 1) := le_antisymm
@@ -894,6 +957,7 @@ private lemma tame_ratPrimeFiltration_of_not_prime (σ : Additive ℚˣ →+ Add
       ⟨q, hq, Nat.le_sub_one_of_lt (lt_of_le_of_ne hqm fun he => hnp (he ▸ hq)), h_eq⟩)
     (ratPrimeBoundedSubgroup_mono (Nat.sub_le m 1))
   simp only [ratPrimeFiltration, hsub]
+
 private lemma tame_decomp_ratPrimeBounded_prime {p : ℕ} (hp : p.Prime) {x : ℚˣ}
     (hx : x ∈ ratPrimeBoundedSubgroup p) :
     ∃ u ∈ ratPrimeBoundedSubgroup (p - 1), ∃ k : ℤ, x = u * (natRatUnit p hp.ne_zero) ^ k := by

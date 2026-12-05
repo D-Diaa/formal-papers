@@ -72,6 +72,7 @@ theorem probTvDist_map_le {f : E → F} (hf : Measurable f) (μ ν : Measure E) 
       ⟨⟨by simpa [Measure.map_apply hf MeasurableSet.univ] using h1.measure_univ_lt_top⟩,
        ⟨by simpa [Measure.map_apply hf MeasurableSet.univ] using h2.measure_univ_lt_top⟩⟩
     rw [tvDist_of_not_isFiniteMeasure hmap, tvDist_of_not_isFiniteMeasure hfin]
+
 /-- Exact invariance of normalized total-variation distance under a measurable equivalence
 $e : E \simeq^m F$. -/
 theorem probTvDist_map_eq_of_measurableEquiv (e : E ≃ᵐ F) (μ ν : Measure E) :
@@ -82,6 +83,7 @@ theorem probTvDist_map_eq_of_measurableEquiv (e : E ≃ᵐ F) (μ ν : Measure E
           rw [Measure.map_map e.symm.measurable e.measurable,
             Measure.map_map e.symm.measurable e.measurable]; simp
     _ ≤ probTvDist (μ.map e) (ν.map e) := probTvDist_map_le e.symm.measurable (μ.map e) (ν.map e)
+
 private lemma etvDist_withDensity_eq_two_mul_lintegral_sub (ρ : Measure E) {f g : E → ℝ≥0∞}
     (hf : Measurable f) (hg : Measurable g) (hfg : ∫⁻ x, f x ∂ρ = ∫⁻ x, g x ∂ρ)
     (hfin : ∫⁻ x, f x ∂ρ ≠ ∞) :
@@ -115,6 +117,7 @@ private lemma etvDist_withDensity_eq_two_mul_lintegral_sub (ρ : Measure E) {f g
         ENNReal.add_sub_cancel_left hfinS, hfull]
     exact hval ▸ le_iSup₂ (f := fun (B : Set E) (_ : MeasurableSet B) ↦
       (ρ.withDensity f) B - (ρ.withDensity g) B) S hS
+
 /-- Equal-finite-mass `ℝ≥0∞` density formula: if `∫⁻ x, f x ∂ρ = ∫⁻ x, g x ∂ρ < ∞`, then
 `probTvDist (ρ.withDensity f) (ρ.withDensity g) = (∫⁻ x, (f x - g x) ∂ρ).toReal`. -/
 theorem probTvDist_withDensity_eq_lintegral_sub_of_eq (ρ : Measure E) {f g : E → ℝ≥0∞}
@@ -128,6 +131,7 @@ theorem probTvDist_withDensity_eq_lintegral_sub_of_eq (ρ : Measure E) {f g : E 
     etvDist_withDensity_eq_two_mul_lintegral_sub ρ hf hg hfg hfin,
     ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h
   rw [probTvDist_def, h]; ring
+
 /-- For probability densities $f, g : E \to \mathbb{R}_{\ge 0}^\infty$ with respect to $\rho$,
 $d_{\mathrm{TV}}(f\rho, g\rho) = (\int (f - g)_+ \, d\rho)_{\mathbb{R}}$. -/
 theorem probTvDist_withDensity_eq_lintegral_sub (ρ : Measure E) {f g : E → ℝ≥0∞}
@@ -135,6 +139,7 @@ theorem probTvDist_withDensity_eq_lintegral_sub (ρ : Measure E) {f g : E → �
     (hf1 : ∫⁻ x, f x ∂ρ = 1) (hg1 : ∫⁻ x, g x ∂ρ = 1) :
     probTvDist (ρ.withDensity f) (ρ.withDensity g) = (∫⁻ x, (f x - g x) ∂ρ).toReal :=
   probTvDist_withDensity_eq_lintegral_sub_of_eq ρ hf hg (hf1.trans hg1.symm) (by simp [hf1])
+
 /-- Symmetric form of `probTvDist_withDensity_eq_lintegral_sub`:
 $d_{\mathrm{TV}}(f\rho, g\rho) = (\int (g - f)_+ \, d\rho)_{\mathbb{R}}$. -/
 theorem probTvDist_withDensity_eq_lintegral_sub_symm (ρ : Measure E) {f g : E → ℝ≥0∞}
@@ -142,6 +147,7 @@ theorem probTvDist_withDensity_eq_lintegral_sub_symm (ρ : Measure E) {f g : E �
     (hf1 : ∫⁻ x, f x ∂ρ = 1) (hg1 : ∫⁻ x, g x ∂ρ = 1) :
     probTvDist (ρ.withDensity f) (ρ.withDensity g) = (∫⁻ x, (g x - f x) ∂ρ).toReal := by
   rw [probTvDist_comm]; exact probTvDist_withDensity_eq_lintegral_sub ρ hg hf hg1 hf1
+
 /-- Overlap-complement identity for `ℝ≥0∞` probability densities:
 $d_{\mathrm{TV}}(f\rho, g\rho) = 1 - (\int \min(f, g) \, d\rho)_{\mathbb{R}}$. -/
 theorem probTvDist_withDensity_eq_one_sub_lintegral_min (ρ : Measure E) {f g : E → ℝ≥0∞}
@@ -161,6 +167,7 @@ theorem probTvDist_withDensity_eq_one_sub_lintegral_min (ρ : Measure E) {f g : 
   have hr := congrArg ENNReal.toReal hsum
   rw [ENNReal.toReal_add hmin_ne hsub_ne, ENNReal.toReal_one] at hr
   rw [probTvDist_withDensity_eq_lintegral_sub ρ hf hg hf1 hg1]; linarith
+
 /-- Real-valued density formula for `probTvDist` in terms of the positive part $\max(f - g, 0)$:
 $d_{\mathrm{TV}}(f\rho, g\rho) = \int \max(f(x) - g(x), 0)\, d\rho$. -/
 theorem probTvDist_withDensity_eq_integral_posPart (ρ : Measure E) {f g : E → ℝ}
@@ -191,6 +198,7 @@ theorem probTvDist_withDensity_eq_integral_posPart (ρ : Measure E) {f g : E →
     (ofReal_integral_eq_lintegral_ofReal hpos_int
       (Eventually.of_forall fun x ↦ le_max_right (f x - g x) (0 : ℝ))).symm
   rw [hpw, hli, ENNReal.toReal_ofReal (integral_nonneg fun x ↦ le_max_right (f x - g x) (0 : ℝ))]
+
 /-- Real-valued density formula for `probTvDist` as half the $L^1$ distance:
 $d_{\mathrm{TV}}(f\rho, g\rho) = \frac{1}{2} \int |f(x) - g(x)|\, d\rho$. -/
 theorem probTvDist_withDensity_eq_half_integral_abs_sub (ρ : Measure E) {f g : E → ℝ}
@@ -217,6 +225,7 @@ theorem probTvDist_withDensity_eq_half_integral_abs_sub (ρ : Measure E) {f g : 
     · rw [max_eq_left (sub_nonneg.mpr h), max_eq_right (sub_nonpos.mpr h), add_zero,
         abs_of_nonneg (sub_nonneg.mpr h)]
   linarith
+
 /-- Real-valued density formula for `probTvDist` via the overlap integral:
 $d_{\mathrm{TV}}(f\rho, g\rho) = 1 - \int \min(f(x), g(x))\, d\rho$. -/
 theorem probTvDist_withDensity_eq_one_sub_integral_min (ρ : Measure E) {f g : E → ℝ}
@@ -249,40 +258,50 @@ theorem updateCoord_mem_iff_of_isCoordUpdateClosed {A : Set (∀ k, Ξ k)}
     (i : I) (x : Ξ i) : updateCoord η i x ∈ A ↔ updateCoord ζ₀ i x ∈ A :=
   ⟨fun h ↦ by simpa [updateCoord_same] using hA.updateCoord_mem hζ₀ h i,
    fun h ↦ by simpa [updateCoord_same] using hA.updateCoord_mem hη h i⟩
+
 /-- Coordinatewise retraction of $\Xi_i$ onto the admissible slice
 $\{x \in \Xi_i \mid \zeta_0^{i \leftarrow x} \in A\}$, sending outside values to $\zeta_0(i)$. -/
 noncomputable def coordRetract (A : Set (∀ k, Ξ k)) (ζ₀ : ∀ k, Ξ k) (i : I) (x : Ξ i) : Ξ i :=
   @ite _ (updateCoord ζ₀ i x ∈ A) (Classical.propDecidable (updateCoord ζ₀ i x ∈ A)) x (ζ₀ i)
+
 /-- Definitional unfolding of the coordinate retraction `coordRetract`. -/
 theorem coordRetract_def (A : Set (∀ k, Ξ k)) (ζ₀ : ∀ k, Ξ k) (i : I) (x : Ξ i) :
     coordRetract A ζ₀ i x =
       @ite _ (updateCoord ζ₀ i x ∈ A) (Classical.propDecidable (updateCoord ζ₀ i x ∈ A))
         x (ζ₀ i) := rfl
+
 /-- When $\zeta_0^{i \leftarrow x} \in A$, `coordRetract A ζ₀ i` fixes $x$. -/
 @[simp, grind =] theorem coordRetract_eq_self {A : Set (∀ k, Ξ k)} {ζ₀ : ∀ k, Ξ k}
     {i : I} {x : Ξ i} (hx : updateCoord ζ₀ i x ∈ A) : coordRetract A ζ₀ i x = x := by
   simp [coordRetract_def, hx]
+
 /-- When $\zeta_0^{i \leftarrow x} \notin A$, `coordRetract A ζ₀ i` maps $x$ to $\zeta_0(i)$. -/
 @[simp, grind =] theorem coordRetract_eq_base {A : Set (∀ k, Ξ k)} {ζ₀ : ∀ k, Ξ k}
     {i : I} {x : Ξ i} (hx : updateCoord ζ₀ i x ∉ A) : coordRetract A ζ₀ i x = ζ₀ i := by
   simp [coordRetract_def, hx]
+
 /-- `coordRetract A ζ₀ i` unconditionally fixes the base coordinate $\zeta_0(i)$. -/
 @[simp, grind =] theorem coordRetract_base (A : Set (∀ k, Ξ k)) (ζ₀ : ∀ k, Ξ k) (i : I) :
     coordRetract A ζ₀ i (ζ₀ i) = ζ₀ i := by by_cases h : ζ₀ ∈ A <;> simp [h]
+
 /-- `coordRetract A ζ₀ i` is idempotent. -/
 @[simp, grind =] theorem coordRetract_idem (A : Set (∀ k, Ξ k)) (ζ₀ : ∀ k, Ξ k) (i : I)
     (x : Ξ i) : coordRetract A ζ₀ i (coordRetract A ζ₀ i x) = coordRetract A ζ₀ i x := by
   by_cases hx : updateCoord ζ₀ i x ∈ A <;> simp [hx]
+
 /-- On `Set.univ`, `coordRetract` is the identity map. -/
 @[grind =] theorem coordRetract_univ (ζ₀ : ∀ k, Ξ k) (i : I) (x : Ξ i) :
     coordRetract Set.univ ζ₀ i x = x := coordRetract_eq_self (mem_univ _)
+
 /-- On `∅`, `coordRetract` is the constant map to $\zeta_0(i)$. -/
 @[grind =] theorem coordRetract_empty (ζ₀ : ∀ k, Ξ k) (i : I) (x : Ξ i) :
     coordRetract ∅ ζ₀ i x = ζ₀ i := coordRetract_eq_base (notMem_empty _)
+
 /-- Updating $\zeta_0 \in A$ at site $i$ by `coordRetract A ζ₀ i x` always lands inside $A$. -/
 theorem updateCoord_base_coordRetract_mem {A : Set (∀ k, Ξ k)} {ζ₀ : ∀ k, Ξ k} (hζ₀ : ζ₀ ∈ A)
     (i : I) (x : Ξ i) : updateCoord ζ₀ i (coordRetract A ζ₀ i x) ∈ A := by
   by_cases hx : updateCoord ζ₀ i x ∈ A <;> [rwa [coordRetract_eq_self hx]; simpa [hx] using hζ₀]
+
 /-- For coordinate-update closed $A$ and $\zeta_0, \eta \in A$, updating $\eta$ at site $i$ by
 `coordRetract A ζ₀ i x` always lands inside $A$. -/
 theorem updateCoord_coordRetract_mem {A : Set (∀ k, Ξ k)} (hA : IsCoordUpdateClosed A)
@@ -305,6 +324,7 @@ theorem measurable_coordRetract {A : Set (∀ k, Ξ k)} (hA_meas : MeasurableSet
   have heq : (fun x : Ξ i ↦ if updateCoord ζ₀ i x ∈ A then x else ζ₀ i) = coordRetract A ζ₀ i := by
     ext x; by_cases hx : updateCoord ζ₀ i x ∈ A <;> simp [hx]
   exact heq ▸ Measurable.ite hS measurable_id measurable_const
+
 /-- If $Q$ is single-site DLR compatible with $\pi$ and assigns full measure $Q(A) = 1$ to a
 measurable coordinate-update closed subset $A$ containing $\zeta_0$, then $Q$ remains single-site
 DLR compatible with the retracted kernel family $i \mapsto (\pi_i)_* \mathrm{coordRetract}_i$. -/
@@ -336,6 +356,7 @@ theorem IsSiteDLRCompatible.map_coordRetract {π : ∀ i : I, Kernel (∀ k, Ξ 
   have hx0 : updateCoord ζ₀ i x ∈ A :=
     (updateCoord_mem_iff_of_isCoordUpdateClosed hA hζ₀ hξ i x).mp hx
   simp [coordRetract_eq_self hx0]
+
 /-- Complement-zero formulation of `IsSiteDLRCompatible.map_coordRetract`. -/
 theorem IsSiteDLRCompatible.map_coordRetract_of_compl_eq_zero
     {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} [∀ i, IsMarkovKernel (π i)]
@@ -359,6 +380,7 @@ theorem IsBoundaryOnlySiteKernel.map {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i
     IsBoundaryOnlySiteKernel (fun i ↦ (π i).map (f i)) :=
   isBoundaryOnlySiteKernel_iff.mpr fun i η ζ heq ↦ by
     rw [Kernel.map_apply (π i) (hf i), Kernel.map_apply (π i) (hf i), hπ i η ζ heq]
+
 /-- Coordinatewise measurable pushforward cannot increase Dobrushin matrix entries
 $C_{i, j}^A(\pi)$. -/
 theorem dobrushinEntryOn_map_le {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)}
@@ -369,6 +391,7 @@ theorem dobrushinEntryOn_map_le {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)}
   rw [Kernel.map_apply (π i) (hf i), Kernel.map_apply (π i) (hf i)]
   exact (probTvDist_map_le (hf i) (π i η) (π i ζ)).trans
     (probTvDist_le_dobrushinEntryOn π A i j hη hζ heq)
+
 /-- Coordinatewise measurable pushforward preserves total-variation quasilocality on $A$. -/
 theorem IsTVQuasilocalOn.map {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} {A : Set (∀ k, Ξ k)}
     (hql : IsTVQuasilocalOn π A) {f : ∀ i : I, Ξ i → Ξ i} (hf : ∀ i, Measurable (f i)) :
@@ -378,6 +401,7 @@ theorem IsTVQuasilocalOn.map {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} {A : 
     ⟨W, fun η hη ζ hζ heq ↦ by
       rw [Kernel.map_apply (π i) (hf i), Kernel.map_apply (π i) (hf i)]
       exact (probTvDist_map_le (hf i) (π i η) (π i ζ)).trans (hW η hη ζ hζ heq)⟩
+
 /-- Coordinatewise measurable pushforward preserves Dobrushin's uniqueness condition on $A$. -/
 theorem SatisfiesDobrushinOn.map {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)}
     [∀ i, IsMarkovKernel (π i)] {A : Set (∀ k, Ξ k)} (hdob : SatisfiesDobrushinOn π A)
@@ -390,6 +414,7 @@ theorem SatisfiesDobrushinOn.map {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)}
     Summable.of_nonneg_of_le (fun j ↦ dobrushinEntryOn_nonneg _ A i j) (hle i) (hsumm i)
   exact satisfiesDobrushinOn_iff.mpr ⟨hsumm', c, hc, fun i ↦
     ((hsumm' i).tsum_le_tsum (hle i) (hsumm i)).trans (hrow i)⟩
+
 /-- **Restricted Dobrushin uniqueness via coordinate retraction (without `hA_inv`)**: if $\pi$ is a
 boundary-only single-site Markov kernel family and $A \subseteq \Omega$ is a measurable
 coordinate-update closed subset on which $\pi$ is total-variation quasilocal and satisfies
@@ -420,6 +445,7 @@ theorem eq_of_isSiteDLRCompatible_of_satisfiesDobrushinOn_of_measurableSet
     (hql.map hm_ret) (hdob.map hm_ret)
     (hQ₁.map_coordRetract hA_meas hA hζ₀ hQ₁A)
     (hQ₂.map_coordRetract hA_meas hA hζ₀ hQ₂A) hQ₁A hQ₂A
+
 /-- **Finite-volume restricted Dobrushin uniqueness without `hA_inv`**: finite-volume specification
 corollary via `inducedSiteKernel γ`. -/
 theorem eq_of_isVolDLRCompatible_of_satisfiesDobrushinOn_of_measurableSet
@@ -434,6 +460,7 @@ theorem eq_of_isVolDLRCompatible_of_satisfiesDobrushinOn_of_measurableSet
   eq_of_isSiteDLRCompatible_of_satisfiesDobrushinOn_of_measurableSet hγ.inducedSiteKernel
     hA_meas hA hql hdob hQ₁.isSiteDLRCompatible_inducedSiteKernel
     hQ₂.isSiteDLRCompatible_inducedSiteKernel hQ₁A hQ₂A
+
 /-- **Product-subset Dobrushin uniqueness without `hS_inv`**: on any measurable product subset
 $A = \prod_{i \in I} S_i$ (`Set.univ.pi S`), quasilocality and Dobrushin's condition on $A$ suffice
 for uniqueness of compatible probability measures concentrated on $A$. -/
@@ -448,6 +475,7 @@ theorem eq_of_isSiteDLRCompatible_univ_pi_of_measurableSet
     (hQ₁S : Q₁ (Set.univ.pi S) = 1) (hQ₂S : Q₂ (Set.univ.pi S) = 1) : Q₁ = Q₂ :=
   eq_of_isSiteDLRCompatible_of_satisfiesDobrushinOn_of_measurableSet hπ hS_meas
     (isCoordUpdateClosed_univ_pi S) hql hdob hQ₁ hQ₂ hQ₁S hQ₂S
+
 /-- Extended-real characterization of `SatisfiesDobrushinOn π A`:
 `SatisfiesDobrushinOn π A ↔ (⨆ i : I, ∑' j : I, ENNReal.ofReal (dobrushinEntryOn π A i j)) < 1`.
 -/
@@ -477,6 +505,7 @@ theorem satisfiesDobrushinOn_iff_iSup_tsum_ofReal_lt_one
       rw [← ENNReal.ofReal_tsum_of_nonneg (fun j ↦ dobrushinEntryOn_nonneg π A i j) (hsumm i),
         ENNReal.toReal_ofReal (tsum_nonneg fun j ↦ dobrushinEntryOn_nonneg π A i j)]
     exact hts ▸ ENNReal.toReal_mono hM_top (hrow_le i)
+
 /-- Under boundary-only invariance, the $i$-th row sum in `ℝ≥0∞` equals the off-diagonal sum over
 `{j : I // j ≠ i}`. -/
 theorem tsum_ofReal_dobrushinEntryOn_eq_tsum_ne {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)}
@@ -488,6 +517,7 @@ theorem tsum_ofReal_dobrushinEntryOn_eq_tsum_ne {π : ∀ i : I, Kernel (∀ k, 
   · subst hji; rw [Function.mem_support, dobrushinEntryOn_self_eq_zero hπ A j,
       ENNReal.ofReal_zero] at hj; exact (hj rfl).elim
   · exact ⟨⟨j, hji⟩, rfl⟩
+
 /-- Off-diagonal `ℝ≥0∞` characterization of `SatisfiesDobrushinOn π A` for boundary-only kernels:
 `SatisfiesDobrushinOn π A ↔ (⨆ i, ∑' j ≠ i, ENNReal.ofReal (dobrushinEntryOn π A i j)) < 1`. -/
 theorem satisfiesDobrushinOn_iff_iSup_tsum_ne_ofReal_lt_one
@@ -497,6 +527,7 @@ theorem satisfiesDobrushinOn_iff_iSup_tsum_ne_ofReal_lt_one
       (⨆ i : I, ∑' j : {j : I // j ≠ i}, ENNReal.ofReal (dobrushinEntryOn π A i j.1)) < 1 := by
   rw [satisfiesDobrushinOn_iff_iSup_tsum_ofReal_lt_one]
   simp_rw [tsum_ofReal_dobrushinEntryOn_eq_tsum_ne hπ A]
+
 /-- Global extended-real characterization of `SatisfiesDobrushin π`. -/
 theorem satisfiesDobrushin_iff_iSup_tsum_ofReal_lt_one
     {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} :
@@ -504,6 +535,7 @@ theorem satisfiesDobrushin_iff_iSup_tsum_ofReal_lt_one
       (⨆ i : I, ∑' j : I, ENNReal.ofReal (dobrushinEntry π i j)) < 1 := by
   have hfun : ∀ i j, dobrushinEntryOn π Set.univ i j = dobrushinEntry π i j := fun _ _ ↦ rfl
   rw [satisfiesDobrushin_def, satisfiesDobrushinOn_iff_iSup_tsum_ofReal_lt_one]; simp_rw [hfun]
+
 /-- Global off-diagonal extended-real characterization of `SatisfiesDobrushin π` for boundary-only
 kernels. -/
 theorem satisfiesDobrushin_iff_iSup_tsum_ne_ofReal_lt_one
@@ -538,6 +570,7 @@ theorem exists_nontrivial_coordRetract_witness :
     · simp [S]
   exact ⟨inferInstance, A, ζ₀, hζ₀, isCoordUpdateClosed_univ_pi S,
     coordRetract_base A ζ₀ 0, coordRetract_eq_base h0f, coordRetract_eq_self h1f⟩
+
 /-- Concrete witness for `probTvDist_withDensity` on `Bool` with counting measure: the densities
 `(3/4, 1/4)` and `(1/4, 3/4)` have exact total-variation distance `1/2`, strictly contracting to `0`
 under pushforward along the constant map to `PUnit`. -/
@@ -580,6 +613,7 @@ theorem exists_nontrivial_probTvDist_withDensity_witness :
     · have hpre : (fun _ : Bool ↦ PUnit.unit) ⁻¹' s = ∅ := eq_empty_of_forall_notMem fun _ ↦ hp
       simp [hpre]
   exact ⟨inferInstance, f, g, hf_nn, hg_nn, hf1, hg1, htv, by rw [hmap_eq, probTvDist_self]⟩
+
 /-- **Sharp separation witness for retraction Dobrushin uniqueness**: on `Fin 2 → Fin 3`, we exhibit
 a measurable coordinate-update closed subset `A = {0, 1}²`, a boundary-only Markov kernel family `π`
 that genuinely **violates** pointwise kernel invariance `hA_inv` on `A` (at `η = (1, 1) ∈ A`,

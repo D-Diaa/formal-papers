@@ -13,10 +13,10 @@ import PaperLib.NumberTheory.Sieve.MultiplicativeUpperBound
 import PaperLib.NumberTheory.Sieve.ProgressionReciprocal
 
 /-!
-# Inclusion-Exclusion Sieve and Variance Bounds for Prime Divisors of Carmichael's Function
+# Bonferroni Inclusion-Exclusion Sieve and Sieve Bounds for Carmichael's Function
 
-This module develops the sieve-theoretic core of the Erdős–Pomerance–Schmutz (1991) two-term
-asymptotic for $\log(n / \lambda(n))$:
+This module develops two sieve-theoretic ingredients used in the Erdős–Pomerance–Schmutz (1991)
+study of prime divisors of Carmichael's function $\lambda(n)$:
 
 1. **Elementary Bonferroni inclusion-exclusion sieve**: for any finite set $\mathcal{P}$ of primes
    not exceeding $z \ge 1$, any $N \ge 1$, and any $k \in \mathbb{N}$ satisfying
@@ -30,11 +30,14 @@ asymptotic for $\log(n / \lambda(n))$:
    $C > 0$ such that for all $N > e^e$ and all primes $q \le \log N$,
    $$\frac{1}{N} \#\{1 \le n \le N : q \nmid \lambda(n)\}
      \le \frac{1}{\sqrt{N}} + C \exp\!\left(-\frac{\log \log N}{q - 1}\right).$$
-3. **Windowed mean, $L^1$-truncation, and $L^2$-variance bounds** on the indicator sum
-   $W_0(n) = \sum_{y_1 < q \le y_2} \mathbf{1}_{q \nmid \lambda(n)} \log q$ and its small-prime
-   sifted surrogate $\widetilde{W}(n) = \sum_{y_1 < q \le y_2} \mathbf{1}_{\forall p \in
-   \mathcal{P}_q(z),\, p \nmid n} \log q$, together with the $L^1$-negligibility of small primes
-   $q \le y_1 = L_2 / (4 \log L_3)$.
+
+## Main results
+
+- `PaperLib.Nat.abs_card_Icc_no_prime_dvd_div_sub_prod_le`: the elementary Bonferroni
+  inclusion-exclusion sieve bound.
+- `PaperLib.ArithmeticFunction.exists_card_Icc_not_dvd_carmichael_le`: the uniform
+  Halberstam–Richert upper bound for the density of integers $1 \le n \le N$ with
+  $q \nmid \lambda(n)$.
 
 ## References
 

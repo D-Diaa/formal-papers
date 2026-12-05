@@ -60,8 +60,11 @@ open TauCeti (HolderSpace)
 open scoped BigOperators ContDiff ENNReal NNReal RealInnerProductSpace
 
 private abbrev Rn (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev surfM {n : ℕ} (Ω : Set (Rn n)) := euclideanSurfaceMeasure Ω
+
 private abbrev HS {n : ℕ} (α : ℝ≥0) (Ω : Set (Rn n)) := HolderSpace α (frontier Ω) ℝ
+
 private abbrev Ck1 {n : ℕ} (α : ℝ≥0) (Ω : Set (Rn n)) := IsBoundedCkHolderDomain 1 (α : ℝ) Ω
 
 private lemma tri_nrm {E : Type*} [SeminormedAddCommGroup E] (a b c : E) :

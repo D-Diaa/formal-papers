@@ -632,13 +632,17 @@ section BoundaryCollar
 private theorem contMDiff_prodSwap :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ) ∞ (Prod.swap : ℝ × ℝ → ℝ × ℝ) :=
   (contDiff_snd.prodMk contDiff_fst).contMDiff
+
 private def planeSDr : SmoothForm 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) ℝ 1 :=
   ⟨_root_.Prod.realPlaneXDy,
     (isSmoothForm_modelSpace_iff.mpr _root_.Prod.contDiff_realPlaneXDy).mem_smoothBundleForms⟩
+
 private def planeRDs : SmoothForm 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) ℝ 1 :=
   SmoothForm.mpullback Prod.swap contMDiff_prodSwap planeSDr
+
 private theorem planeSDr_apply (p : ℝ × ℝ) (v : Fin 1 → TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :
     planeSDr.1 p v = p.1 * (v 0).2 := _root_.Prod.realPlaneXDy_apply p v
+
 private theorem planeRDs_apply (p : ℝ × ℝ) (v : Fin 1 → TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :
     planeRDs.1 p v = p.2 * (v 0).1 := by
   have hswap : mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ) Prod.swap p (v 0) = ((v 0).2, (v 0).1) := by

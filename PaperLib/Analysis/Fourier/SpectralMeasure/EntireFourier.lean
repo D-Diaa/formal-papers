@@ -15,20 +15,21 @@ import TauCeti.Analysis.Complex.Conformal.Hurwitz
 
 Holomorphic extension of Fourier transforms and Parseval series for finite Borel measures with
 bounded (equivalently compact) support on `EuclideanSpace ℝ (Fin d)`, together with the Hurwitz
-compact-set zero bound and the analytic Jorgensen–Pedersen spectrality criterion:
+closed-disk zero bound and the analytic Jorgensen–Pedersen spectrality criterion:
 
 1. **Entire Fourier transform (`fourierMeasureComplex`, `fourierMeasureComplex1D`)**: complexified
    Fourier integral $\widehat{\mu}_{\mathbb{C}}(z) = \int \exp(-2\pi i \sum_j z_j x_j)\,
    \mathrm{d}\mu(x)$ for $z \in \mathbb{C}^d$, agreement with `fourierMeasure` on $\mathbb{R}^d$,
    entire holomorphy under bounded support of $\mu$, finiteness of zeros in compact sets (and
-   closed disks) for nonzero finite Borel measures on $\mathbb{R}$, and locally uniform convergence
-   on $\mathbb{C}^d$ (and $\mathbb{C}$) under weak convergence of uniformly boundedly supported
+   closed disks) for Borel probability measures on $\mathbb{R}$, and locally uniform convergence on
+   $\mathbb{C}^d$ (and $\mathbb{C}$) under weak convergence of uniformly boundedly supported
    probability measures.
-2. **Hurwitz compact-set zero bound (`eq_zero_of_tendsto_encard_zeros_isCompact`,
-   `closedUnitDiskZeros`)**: if entire functions $f_n$ converge uniformly on compact subsets of
-   $\mathbb{C}$ to $g$ and the number of zeros of $f_n$ in a compact set $K \subseteq \mathbb{C}$
-   (in particular, the closed unit disk $\{z \in \mathbb{C} : |z| \le 1\}$) tends to infinity (in
-   either `Set.encard` or `Set.ncard`), then $g = 0$.
+2. **Hurwitz closed-disk zero bound (`closedUnitDiskZeros`,
+   `eq_zero_of_tendsto_encard_closedUnitDiskZeros`,
+   `eq_zero_of_tendsto_ncard_closedUnitDiskZeros`)**: if entire functions $f_n$ converge uniformly
+   on compact subsets of $\mathbb{C}$ to $g$ and the number of zeros of $f_n$ in the closed unit
+   disk $\{z \in \mathbb{C} : |z| \le 1\}$ tends to infinity (in either `Set.encard` or
+   `Set.ncard`), then $g = 0$.
 3. **Analytic Jorgensen–Pedersen criterion (`spectralSumComplex`)**: guarded Bessel
    characterizations of exponential orthonormality in $\mathbb{R}_{\ge 0}^\infty$ and via
    `Summable` + `spectralSum`, locally uniform convergence and entire holomorphy of
@@ -46,11 +47,11 @@ compact-set zero bound and the analytic Jorgensen–Pedersen spectrality criteri
   `fourierMeasureComplex1D_ofReal`, `fourierMeasureComplex_zero`,
   `differentiable_fourierMeasureComplex`, `differentiable_fourierMeasureComplex1D`,
   `differentiable_fourierMeasureComplex1D_neg`,
+  `finite_zeros_isCompact_fourierMeasureComplex1D`,
   `finite_zeros_closedBall_fourierMeasureComplex1D`,
   `tendstoUniformlyOn_fourierMeasureComplex`, `tendstoLocallyUniformly_fourierMeasureComplex`,
   `tendstoUniformlyOn_fourierMeasureComplex1D`, `tendstoLocallyUniformly_fourierMeasureComplex1D`
-* `eq_zero_of_tendsto_encard_zeros_isCompact`, `eq_zero_of_tendsto_ncard_zeros_isCompact`,
-  `closedUnitDiskZeros`, `eq_zero_of_tendsto_encard_closedUnitDiskZeros`,
+* `closedUnitDiskZeros`, `eq_zero_of_tendsto_encard_closedUnitDiskZeros`,
   `eq_zero_of_tendsto_ncard_closedUnitDiskZeros`
 * `orthonormal_expCharLp_iff_tsum_ennreal_le_one`,
   `orthonormal_expCharLp_iff_summable_and_spectralSum_le_one`,

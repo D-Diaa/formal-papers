@@ -84,18 +84,23 @@ variable (bracket : G →ₗ[R] G →ₗ[R] G)
 def nijenhuisTorsion (A : Module.End R G) : G →ₗ[R] G →ₗ[R] G :=
   bracket.compl₁₂ A A - (bracket.compl₁₂ A LinearMap.id).compr₂ A -
     (bracket.compl₁₂ LinearMap.id A).compr₂ A + bracket.compr₂ (A ∘ₗ A)
+
 /-- Definitional unfolding of `LinearMap.nijenhuisTorsion`. -/
 theorem nijenhuisTorsion_def (A : Module.End R G) :
     nijenhuisTorsion bracket A =
       bracket.compl₁₂ A A - (bracket.compl₁₂ A LinearMap.id).compr₂ A -
         (bracket.compl₁₂ LinearMap.id A).compr₂ A + bracket.compr₂ (A ∘ₗ A) := rfl
+
 @[simp, grind =] theorem nijenhuisTorsion_apply (A : Module.End R G) (u v : G) :
     nijenhuisTorsion bracket A u v =
       bracket (A u) (A v) - A (bracket (A u) v) - A (bracket u (A v)) + A (A (bracket u v)) := rfl
+
 @[simp, grind =] theorem nijenhuisTorsion_zero_bracket (A : Module.End R G) :
     nijenhuisTorsion (0 : G →ₗ[R] G →ₗ[R] G) A = 0 := by ext u v; simp
+
 @[simp, grind =] theorem nijenhuisTorsion_zero_end :
     nijenhuisTorsion bracket 0 = 0 := by ext u v; simp
+
 @[simp, grind =] theorem nijenhuisTorsion_id :
     nijenhuisTorsion bracket LinearMap.id = 0 := by
   ext u v; simp only [nijenhuisTorsion_apply, LinearMap.id_apply, LinearMap.zero_apply]; abel
@@ -139,10 +144,12 @@ theorem nijenhuisTorsion_of_comp_self_eq_id {A : Module.End R G}
 vanishing Nijenhuis torsion `nijenhuisTorsion bracket J = 0`. -/
 def IsComplexLieStructure (J : Module.End R G) : Prop :=
   J ∘ₗ J = -LinearMap.id ∧ nijenhuisTorsion bracket J = 0
+
 /-- Definitional unfolding of `LinearMap.IsComplexLieStructure`. -/
 theorem isComplexLieStructure_def (J : Module.End R G) :
     IsComplexLieStructure bracket J =
       (J ∘ₗ J = -LinearMap.id ∧ nijenhuisTorsion bracket J = 0) := rfl
+
 @[simp, grind =] theorem isComplexLieStructure_iff {bracket : G →ₗ[R] G →ₗ[R] G}
     {J : Module.End R G} :
     IsComplexLieStructure bracket J ↔
@@ -152,10 +159,12 @@ theorem isComplexLieStructure_def (J : Module.End R G) :
 `[J u, J v] = [u, v]` for all `u, v : G`. -/
 def IsAbelianComplexLieStructure (J : Module.End R G) : Prop :=
   IsComplexLieStructure bracket J ∧ ∀ u v : G, bracket (J u) (J v) = bracket u v
+
 /-- Definitional unfolding of `LinearMap.IsAbelianComplexLieStructure`. -/
 theorem isAbelianComplexLieStructure_def (J : Module.End R G) :
     IsAbelianComplexLieStructure bracket J =
       (IsComplexLieStructure bracket J ∧ ∀ u v : G, bracket (J u) (J v) = bracket u v) := rfl
+
 /-- Equivalence unfolding of `LinearMap.IsAbelianComplexLieStructure`. -/
 theorem isAbelianComplexLieStructure_iff {bracket : G →ₗ[R] G →ₗ[R] G}
     {J : Module.End R G} :
@@ -167,12 +176,14 @@ theorem isAbelianComplexLieStructure_iff {bracket : G →ₗ[R] G →ₗ[R] G}
 def IsParaComplexLieStructure (K : Module.End R G) : Prop :=
   K ∘ₗ K = LinearMap.id ∧ nijenhuisTorsion bracket K = 0 ∧
     Nonempty (LinearMap.ker (K + LinearMap.id) ≃ₗ[R] LinearMap.ker (K - LinearMap.id))
+
 /-- Definitional unfolding of `LinearMap.IsParaComplexLieStructure`. -/
 theorem isParaComplexLieStructure_def (K : Module.End R G) :
     IsParaComplexLieStructure bracket K =
       (K ∘ₗ K = LinearMap.id ∧ nijenhuisTorsion bracket K = 0 ∧
         Nonempty (LinearMap.ker (K + LinearMap.id) ≃ₗ[R] LinearMap.ker (K - LinearMap.id))) :=
   rfl
+
 @[simp, grind =] theorem isParaComplexLieStructure_iff {bracket : G →ₗ[R] G →ₗ[R] G}
     {K : Module.End R G} :
     IsParaComplexLieStructure bracket K ↔
@@ -184,11 +195,13 @@ theorem isParaComplexLieStructure_def (K : Module.End R G) :
 `[K u, K v] = -[u, v]` for all `u, v : G`. -/
 def IsAbelianParaComplexLieStructure (K : Module.End R G) : Prop :=
   IsParaComplexLieStructure bracket K ∧ ∀ u v : G, bracket (K u) (K v) = -bracket u v
+
 /-- Definitional unfolding of `LinearMap.IsAbelianParaComplexLieStructure`. -/
 theorem isAbelianParaComplexLieStructure_def (K : Module.End R G) :
     IsAbelianParaComplexLieStructure bracket K =
       (IsParaComplexLieStructure bracket K ∧
         ∀ u v : G, bracket (K u) (K v) = -bracket u v) := rfl
+
 /-- Equivalence unfolding of `LinearMap.IsAbelianParaComplexLieStructure`. -/
 theorem isAbelianParaComplexLieStructure_iff {bracket : G →ₗ[R] G →ₗ[R] G}
     {K : Module.End R G} :
@@ -201,11 +214,13 @@ structure `J` and a para-complex structure `K` (`K ∘ₗ J = -(J ∘ₗ K)`). -
 def IsComplexProductLieStructure (J K : Module.End R G) : Prop :=
   IsComplexLieStructure bracket J ∧ IsParaComplexLieStructure bracket K ∧
     K ∘ₗ J = -(J ∘ₗ K)
+
 /-- Definitional unfolding of `LinearMap.IsComplexProductLieStructure`. -/
 theorem isComplexProductLieStructure_def (J K : Module.End R G) :
     IsComplexProductLieStructure bracket J K =
       (IsComplexLieStructure bracket J ∧ IsParaComplexLieStructure bracket K ∧
         K ∘ₗ J = -(J ∘ₗ K)) := rfl
+
 /-- Equivalence unfolding of `LinearMap.IsComplexProductLieStructure`. -/
 theorem isComplexProductLieStructure_iff {bracket : G →ₗ[R] G →ₗ[R] G}
     {J K : Module.End R G} :
@@ -265,8 +280,10 @@ def IsComplexLieStructure.toLinearEquiv {J : Module.End R G}
   invFun := fun u ↦ -J u
   left_inv u := by simp [hJ.apply_apply u]
   right_inv u := by simp [hJ.apply_apply u]
+
 @[simp, grind =] theorem IsComplexLieStructure.toLinearEquiv_apply {J : Module.End R G}
     (hJ : IsComplexLieStructure bracket J) (u : G) : hJ.toLinearEquiv u = J u := rfl
+
 @[simp, grind =] theorem IsComplexLieStructure.toLinearEquiv_symm_apply {J : Module.End R G}
     (hJ : IsComplexLieStructure bracket J) (u : G) : hJ.toLinearEquiv.symm u = -J u := rfl
 
@@ -277,8 +294,10 @@ def IsParaComplexLieStructure.toLinearEquiv {K : Module.End R G}
   invFun := K
   left_inv u := hK.apply_apply u
   right_inv u := hK.apply_apply u
+
 @[simp, grind =] theorem IsParaComplexLieStructure.toLinearEquiv_apply {K : Module.End R G}
     (hK : IsParaComplexLieStructure bracket K) (u : G) : hK.toLinearEquiv u = K u := rfl
+
 @[simp, grind =] theorem IsParaComplexLieStructure.toLinearEquiv_symm_apply {K : Module.End R G}
     (hK : IsParaComplexLieStructure bracket K) (u : G) : hK.toLinearEquiv.symm u = K u := rfl
 
@@ -332,10 +351,12 @@ def eigenspaceEquivOfAnticomm {J K : Module.End R G} (hJ2 : J ∘ₗ J = -Linear
     have hJJ : J (J v.1) = -v.1 := by
       simpa [LinearMap.comp_apply] using LinearMap.congr_fun hJ2 v.1
     change J (-J v.1) = v.1; rw [map_neg, hJJ, neg_neg]
+
 @[simp, grind =] theorem eigenspaceEquivOfAnticomm_coe_apply {J K : Module.End R G}
     (hJ2 : J ∘ₗ J = -LinearMap.id) (hKJ : K ∘ₗ J = -(J ∘ₗ K))
     (u : LinearMap.ker (K - LinearMap.id)) :
     (eigenspaceEquivOfAnticomm hJ2 hKJ u : G) = J u.1 := rfl
+
 @[simp, grind =] theorem eigenspaceEquivOfAnticomm_symm_coe_apply {J K : Module.End R G}
     (hJ2 : J ∘ₗ J = -LinearMap.id) (hKJ : K ∘ₗ J = -(J ∘ₗ K))
     (v : LinearMap.ker (K + LinearMap.id)) :
@@ -347,6 +368,7 @@ def IsComplexProductLieStructure.eigenspaceEquiv {J K : Module.End R G}
     (hJK : IsComplexProductLieStructure bracket J K) :
     LinearMap.ker (K - LinearMap.id) ≃ₗ[R] LinearMap.ker (K + LinearMap.id) :=
   eigenspaceEquivOfAnticomm hJK.1.1 hJK.2.2
+
 @[simp, grind =] theorem IsComplexProductLieStructure.eigenspaceEquiv_coe_apply
     {J K : Module.End R G} (hJK : IsComplexProductLieStructure bracket J K)
     (u : LinearMap.ker (K - LinearMap.id)) : (hJK.eigenspaceEquiv u : G) = J u.1 := rfl
@@ -392,11 +414,13 @@ satisfies the cyclic Jacobi identity. -/
 def IsLieBracket : Prop :=
   (∀ u : G, bracket u u = 0) ∧
     ∀ u v w : G, cyclicSum (fun x y z ↦ bracket x (bracket y z)) u v w = 0
+
 /-- Definitional unfolding of `LinearMap.IsLieBracket`. -/
 theorem isLieBracket_def :
     IsLieBracket bracket =
       ((∀ u : G, bracket u u = 0) ∧
         ∀ u v w : G, cyclicSum (fun x y z ↦ bracket x (bracket y z)) u v w = 0) := rfl
+
 @[simp, grind =] theorem isLieBracket_iff {bracket : G →ₗ[R] G →ₗ[R] G} :
     IsLieBracket bracket ↔
       (∀ u : G, bracket u u = 0) ∧
@@ -415,10 +439,12 @@ theorem IsLieAdmissible.isLieBracket_commBracket {mul : G →ₗ[R] G →ₗ[R] 
 nondegenerate bilinear form `g` on `G`. -/
 def IsPseudoRiemannianLieAlgebra : Prop :=
   IsLieBracket bracket ∧ g.IsSymm ∧ g.Nondegenerate
+
 /-- Definitional unfolding of `LinearMap.IsPseudoRiemannianLieAlgebra`. -/
 theorem isPseudoRiemannianLieAlgebra_def :
     IsPseudoRiemannianLieAlgebra bracket g =
       (IsLieBracket bracket ∧ g.IsSymm ∧ g.Nondegenerate) := rfl
+
 /-- Equivalence unfolding of `LinearMap.IsPseudoRiemannianLieAlgebra`. -/
 theorem isPseudoRiemannianLieAlgebra_iff {bracket : G →ₗ[R] G →ₗ[R] G}
     {g : LinearMap.BilinForm R G} :
@@ -427,9 +453,11 @@ theorem isPseudoRiemannianLieAlgebra_iff {bracket : G →ₗ[R] G →ₗ[R] G}
 
 /-- The Koszul trilinear expression `g [u, v] w + g [w, u] v + g [w, v] u`. -/
 def koszulForm (u v w : G) : R := g (bracket u v) w + g (bracket w u) v + g (bracket w v) u
+
 /-- Definitional unfolding of `LinearMap.koszulForm`. -/
 theorem koszulForm_def (u v w : G) :
     koszulForm bracket g u v w = g (bracket u v) w + g (bracket w u) v + g (bracket w v) u := rfl
+
 @[simp, grind =] theorem koszulForm_apply (u v w : G) :
     koszulForm bracket g u v w = g (bracket u v) w + g (bracket w u) v + g (bracket w v) u := rfl
 
@@ -437,10 +465,12 @@ theorem koszulForm_def (u v w : G) :
 the `2`-scaled Koszul identity `2 • g (conn u v) w = koszulForm bracket g u v w`. -/
 def IsLeviCivitaProduct (conn : G →ₗ[R] G →ₗ[R] G) : Prop :=
   ∀ u v w : G, 2 • g (conn u v) w = koszulForm bracket g u v w
+
 /-- Definitional unfolding of `LinearMap.IsLeviCivitaProduct`. -/
 theorem isLeviCivitaProduct_def (conn : G →ₗ[R] G →ₗ[R] G) :
     IsLeviCivitaProduct bracket g conn =
       ∀ u v w : G, 2 • g (conn u v) w = koszulForm bracket g u v w := rfl
+
 @[simp, grind =] theorem isLeviCivitaProduct_iff {bracket : G →ₗ[R] G →ₗ[R] G}
     {g : LinearMap.BilinForm R G} {conn : G →ₗ[R] G →ₗ[R] G} :
     IsLeviCivitaProduct bracket g conn ↔
@@ -534,6 +564,7 @@ def koszulDual : G →ₗ[R] G →ₗ[R] Module.Dual R G where
   map_smul' _ _ := by
     ext v w; simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply, koszulForm_apply,
       map_smul, smul_eq_mul, RingHom.id_apply]; ring
+
 @[simp, grind =] theorem koszulDual_apply (u v w : G) :
     koszulDual bracket g u v w =
       g (bracket u v) w + g (bracket w u) v + g (bracket w v) u := rfl
@@ -543,10 +574,12 @@ def koszulDual : G →ₗ[R] G →ₗ[R] Module.Dual R G where
 def leviCivitaProduct [Invertible (2 : R)] (flatEquiv : G ≃ₗ[R] Module.Dual R G) :
     G →ₗ[R] G →ₗ[R] G :=
   ⅟(2 : R) • (koszulDual bracket g).compr₂ flatEquiv.symm.toLinearMap
+
 /-- Definitional unfolding of `LinearMap.leviCivitaProduct`. -/
 theorem leviCivitaProduct_def [Invertible (2 : R)] (flatEquiv : G ≃ₗ[R] Module.Dual R G) :
     leviCivitaProduct bracket g flatEquiv =
       ⅟(2 : R) • (koszulDual bracket g).compr₂ flatEquiv.symm.toLinearMap := rfl
+
 @[simp, grind =] theorem leviCivitaProduct_apply [Invertible (2 : R)]
     (flatEquiv : G ≃ₗ[R] Module.Dual R G) (u v : G) :
     leviCivitaProduct bracket g flatEquiv u v =
@@ -567,11 +600,13 @@ a left-symmetric Levi-Civita product `conn`. -/
 def IsFlatPseudoRiemannianLieAlgebra (conn : G →ₗ[R] G →ₗ[R] G) : Prop :=
   IsPseudoRiemannianLieAlgebra bracket g ∧
     IsLeviCivitaProduct bracket g conn ∧ IsLeftSymmetric conn
+
 /-- Definitional unfolding of `LinearMap.IsFlatPseudoRiemannianLieAlgebra`. -/
 theorem isFlatPseudoRiemannianLieAlgebra_def (conn : G →ₗ[R] G →ₗ[R] G) :
     IsFlatPseudoRiemannianLieAlgebra bracket g conn =
       (IsPseudoRiemannianLieAlgebra bracket g ∧ IsLeviCivitaProduct bracket g conn ∧
         IsLeftSymmetric conn) := rfl
+
 /-- Equivalence unfolding of `LinearMap.IsFlatPseudoRiemannianLieAlgebra`. -/
 theorem isFlatPseudoRiemannianLieAlgebra_iff {bracket : G →ₗ[R] G →ₗ[R] G}
     {g : LinearMap.BilinForm R G} {conn : G →ₗ[R] G →ₗ[R] G} :
@@ -620,10 +655,12 @@ variable (bracket : G →ₗ[R] G →ₗ[R] G) (ω : LinearMap.BilinForm R G)
 `ω [u, v] w + ω [v, w] u + ω [w, u] v = 0` for all `u, v, w : G`. -/
 def IsSymplecticCocycle : Prop :=
   ∀ u v w : G, cyclicSum (fun x y z ↦ ω (bracket x y) z) u v w = 0
+
 /-- Definitional unfolding of `LinearMap.IsSymplecticCocycle`. -/
 theorem isSymplecticCocycle_def :
     IsSymplecticCocycle bracket ω =
       ∀ u v w : G, cyclicSum (fun x y z ↦ ω (bracket x y) z) u v w = 0 := rfl
+
 @[simp, grind =] theorem isSymplecticCocycle_iff {bracket : G →ₗ[R] G →ₗ[R] G}
     {ω : LinearMap.BilinForm R G} :
     IsSymplecticCocycle bracket ω ↔
@@ -633,11 +670,13 @@ theorem isSymplecticCocycle_def :
 $2$-cocycle `ω`. -/
 def IsSymplecticLieAlgebra : Prop :=
   IsLieBracket bracket ∧ ω.IsAlt ∧ ω.Nondegenerate ∧ IsSymplecticCocycle bracket ω
+
 /-- Definitional unfolding of `LinearMap.IsSymplecticLieAlgebra`. -/
 theorem isSymplecticLieAlgebra_def :
     IsSymplecticLieAlgebra bracket ω =
       (IsLieBracket bracket ∧ ω.IsAlt ∧ ω.Nondegenerate ∧
         IsSymplecticCocycle bracket ω) := rfl
+
 /-- Equivalence unfolding of `LinearMap.IsSymplecticLieAlgebra`. -/
 theorem isSymplecticLieAlgebra_iff {bracket : G →ₗ[R] G →ₗ[R] G}
     {ω : LinearMap.BilinForm R G} :
@@ -649,9 +688,11 @@ theorem isSymplecticLieAlgebra_iff {bracket : G →ₗ[R] G →ₗ[R] G}
 `ω (mul u v) w = -ω v (bracket u w)` for all `u, v, w : G`. -/
 def IsChuProduct (mul : G →ₗ[R] G →ₗ[R] G) : Prop :=
   ∀ u v w : G, ω (mul u v) w = -ω v (bracket u w)
+
 /-- Definitional unfolding of `LinearMap.IsChuProduct`. -/
 theorem isChuProduct_def (mul : G →ₗ[R] G →ₗ[R] G) :
     IsChuProduct bracket ω mul = ∀ u v w : G, ω (mul u v) w = -ω v (bracket u w) := rfl
+
 @[simp, grind =] theorem isChuProduct_iff {bracket : G →ₗ[R] G →ₗ[R] G}
     {ω : LinearMap.BilinForm R G} {mul : G →ₗ[R] G →ₗ[R] G} :
     IsChuProduct bracket ω mul ↔ ∀ u v w : G, ω (mul u v) w = -ω v (bracket u w) := Iff.rfl
@@ -757,16 +798,19 @@ def chuDual : G →ₗ[R] G →ₗ[R] Module.Dual R G where
   map_smul' _ _ := by
     ext v w; simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply, map_smul,
       smul_eq_mul, RingHom.id_apply, mul_neg]
+
 @[simp, grind =] theorem chuDual_apply (u v w : G) :
     chuDual bracket ω u v w = -ω v (bracket u w) := rfl
 
 /-- Explicit Chu product from a flat isomorphism `flatEquiv : G ≃ₗ[R] Module.Dual R G`. -/
 def chuProduct (flatEquiv : G ≃ₗ[R] Module.Dual R G) : G →ₗ[R] G →ₗ[R] G :=
   (chuDual bracket ω).compr₂ flatEquiv.symm.toLinearMap
+
 /-- Definitional unfolding of `LinearMap.chuProduct`. -/
 theorem chuProduct_def (flatEquiv : G ≃ₗ[R] Module.Dual R G) :
     chuProduct bracket ω flatEquiv =
       (chuDual bracket ω).compr₂ flatEquiv.symm.toLinearMap := rfl
+
 @[simp, grind =] theorem chuProduct_apply (flatEquiv : G ≃ₗ[R] Module.Dual R G) (u v : G) :
     chuProduct bracket ω flatEquiv u v = flatEquiv.symm (chuDual bracket ω u v) := rfl
 
@@ -780,9 +824,11 @@ theorem isChuProduct_chuProduct (flatEquiv : G ≃ₗ[R] Module.Dual R G)
 /-- A bilinear form `B` is *invariant* for `mul` if `B (mul u v) w + B v (mul u w) = 0`. -/
 def IsInvariantBilinForm (mul : G →ₗ[R] G →ₗ[R] G) (B : LinearMap.BilinForm R G) : Prop :=
   ∀ u v w : G, B (mul u v) w + B v (mul u w) = 0
+
 /-- Definitional unfolding of `LinearMap.IsInvariantBilinForm`. -/
 theorem isInvariantBilinForm_def (mul : G →ₗ[R] G →ₗ[R] G) (B : LinearMap.BilinForm R G) :
     IsInvariantBilinForm mul B = ∀ u v w : G, B (mul u v) w + B v (mul u w) = 0 := rfl
+
 @[simp, grind =] theorem isInvariantBilinForm_iff {mul : G →ₗ[R] G →ₗ[R] G}
     {B : LinearMap.BilinForm R G} :
     IsInvariantBilinForm mul B ↔ ∀ u v w : G, B (mul u v) w + B v (mul u w) = 0 := Iff.rfl
@@ -792,11 +838,13 @@ alternating invariant bilinear form `ω`. -/
 def IsSymplecticLeftSymmetric (mul : G →ₗ[R] G →ₗ[R] G)
     (ω : LinearMap.BilinForm R G) : Prop :=
   IsLeftSymmetric mul ∧ ω.IsAlt ∧ ω.Nondegenerate ∧ IsInvariantBilinForm mul ω
+
 /-- Definitional unfolding of `LinearMap.IsSymplecticLeftSymmetric`. -/
 theorem isSymplecticLeftSymmetric_def (mul : G →ₗ[R] G →ₗ[R] G)
     (ω : LinearMap.BilinForm R G) :
     IsSymplecticLeftSymmetric mul ω =
       (IsLeftSymmetric mul ∧ ω.IsAlt ∧ ω.Nondegenerate ∧ IsInvariantBilinForm mul ω) := rfl
+
 /-- Equivalence unfolding of `LinearMap.IsSymplecticLeftSymmetric`. -/
 theorem isSymplecticLeftSymmetric_iff {mul : G →ₗ[R] G →ₗ[R] G}
     {ω : LinearMap.BilinForm R G} :
@@ -921,6 +969,7 @@ def stdComplexEnd : Module.End R (R × R) where
   toFun p := (-p.2, p.1)
   map_add' _ _ := by ext <;> simp [add_comm]
   map_smul' _ _ := by ext <;> simp
+
 @[simp, grind =] theorem stdComplexEnd_apply (p : R × R) : stdComplexEnd R p = (-p.2, p.1) := rfl
 
 /-- Standard para-complex involution `(x, y) ↦ (x, -y)` on `R × R`. -/
@@ -928,6 +977,7 @@ def stdParaComplexEnd : Module.End R (R × R) where
   toFun p := (p.1, -p.2)
   map_add' _ _ := by ext <;> simp [add_comm]
   map_smul' _ _ := by ext <;> simp
+
 @[simp, grind =]
 theorem stdParaComplexEnd_apply (p : R × R) : stdParaComplexEnd R p = (p.1, -p.2) := rfl
 
@@ -944,6 +994,7 @@ def stdHyperbolicForm : LinearMap.BilinForm R (R × R) where
   map_smul' _ _ := LinearMap.ext fun _ ↦ by
     simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply, Prod.smul_fst, Prod.smul_snd,
       smul_eq_mul, RingHom.id_apply]; ring
+
 @[simp, grind =] theorem stdHyperbolicForm_apply (p q : R × R) :
     stdHyperbolicForm R p q = p.1 * q.2 + p.2 * q.1 := rfl
 
@@ -961,6 +1012,7 @@ def stdSymplecticForm : LinearMap.BilinForm R (R × R) where
   map_smul' _ _ := LinearMap.ext fun _ ↦ by
     simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply, Prod.smul_fst, Prod.smul_snd,
       smul_eq_mul, RingHom.id_apply]; ring
+
 @[simp, grind =] theorem stdSymplecticForm_apply (p q : R × R) :
     stdSymplecticForm R p q = p.1 * q.2 - p.2 * q.1 := rfl
 
@@ -972,6 +1024,7 @@ def stdAbelianSympLSAMul : (R × R) →ₗ[R] (R × R) →ₗ[R] (R × R) where
       map_smul' := fun _ _ ↦ by ext <;> simp [mul_left_comm] }
   map_add' _ _ := LinearMap.ext fun _ ↦ by ext <;> simp [add_mul]
   map_smul' _ _ := LinearMap.ext fun _ ↦ by ext <;> simp [mul_assoc]
+
 @[simp, grind =] theorem stdAbelianSympLSAMul_apply (p q : R × R) :
     stdAbelianSympLSAMul R p q = (p.2 * q.2, 0) := rfl
 

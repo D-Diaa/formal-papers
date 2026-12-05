@@ -43,39 +43,46 @@ variable (R A : Type*) [CommRing R] [CommRing A] [Algebra R A]
 def derivationMulSubalgebra : Subalgebra R (Module.End R A) :=
   Algebra.adjoin R (Set.range (fun a : A ↦ Algebra.lsmul R R A a) ∪
     Set.range (fun D : Derivation R A A ↦ (D : Module.End R A)))
+
 /-- Defining equation for `DifferentialOperator.derivationMulSubalgebra`. -/
 theorem derivationMulSubalgebra_def :
     derivationMulSubalgebra R A = Algebra.adjoin R
       (Set.range (fun a : A ↦ Algebra.lsmul R R A a) ∪
         Set.range (fun D : Derivation R A A ↦ (D : Module.End R A))) := by rfl
+
 variable {R A} in
 /-- Left multiplication by `a : A` belongs to `derivationMulSubalgebra R A`. -/
 @[simp, grind ←]
 theorem lsmul_mem_derivationMulSubalgebra (a : A) :
     Algebra.lsmul R R A a ∈ derivationMulSubalgebra R A :=
   Algebra.subset_adjoin (Set.mem_union_left _ ⟨a, rfl⟩)
+
 variable {R A} in
 /-- Every `R`-derivation `D : Derivation R A A` belongs to `derivationMulSubalgebra R A`. -/
 @[simp, grind ←]
 theorem derivation_mem_derivationMulSubalgebra (D : Derivation R A A) :
     (D : Module.End R A) ∈ derivationMulSubalgebra R A :=
   Algebra.subset_adjoin (Set.mem_union_right _ ⟨D, rfl⟩)
+
 variable {R A} in
 /-- Left multiplication by `a : A` has differential order at most `0` on `A`. -/
 theorem lsmul_mem_differentialOperators_zero (a : A) :
     Algebra.lsmul R R A a ∈ TauCeti.differentialOperators R A A A 0 :=
   (LinearMap.lsmul A A a).restrictScalars_mem_differentialOperators_zero
+
 variable {R A} in
 /-- Left multiplication by `a : A` belongs to `endSubalgebra R A`. -/
 @[simp, grind ←]
 theorem lsmul_mem_endSubalgebra (a : A) : Algebra.lsmul R R A a ∈ endSubalgebra R A :=
   (mem_endSubalgebra_iff R A).mpr ⟨0, lsmul_mem_differentialOperators_zero a⟩
+
 variable {R A} in
 /-- Every `R`-derivation `D : Derivation R A A` belongs to `endSubalgebra R A`. -/
 @[simp, grind ←]
 theorem derivation_mem_endSubalgebra (D : Derivation R A A) :
     (D : Module.End R A) ∈ endSubalgebra R A :=
   (mem_endSubalgebra_iff R A).mpr ⟨1, D.mem_differentialOperators_one⟩
+
 /-- Inclusion `derivationMulSubalgebra R A ≤ endSubalgebra R A`. -/
 theorem derivationMulSubalgebra_le_endSubalgebra :
     derivationMulSubalgebra R A ≤ endSubalgebra R A := by
@@ -87,18 +94,22 @@ theorem derivationMulSubalgebra_le_endSubalgebra :
 /-- Canonical `R`-algebra homomorphism `A →ₐ[R] derivationMulSubalgebra R A` via `Algebra.lsmul`. -/
 def lsmulAlgHom : A →ₐ[R] derivationMulSubalgebra R A :=
   (Algebra.lsmul R R A).codRestrict (derivationMulSubalgebra R A) lsmul_mem_derivationMulSubalgebra
+
 /-- Defining equation for `DifferentialOperator.lsmulAlgHom`. -/
 theorem lsmulAlgHom_def : lsmulAlgHom R A = (Algebra.lsmul R R A).codRestrict
     (derivationMulSubalgebra R A) lsmul_mem_derivationMulSubalgebra := by rfl
+
 variable {R A} in
 /-- Coercing `lsmulAlgHom R A a` to `Module.End R A` yields `Algebra.lsmul R R A a`. -/
 @[simp, grind =]
 theorem coe_lsmulAlgHom_apply (a : A) :
     (lsmulAlgHom R A a : Module.End R A) = Algebra.lsmul R R A a := by rfl
+
 variable {R A} in
 /-- Applying `lsmulAlgHom R A a` to `b : A` multiplies `b` on the left by `a`. -/
 @[grind =]
 theorem lsmulAlgHom_apply_apply (a b : A) : (lsmulAlgHom R A a : Module.End R A) b = a * b := by rfl
+
 /-- `DifferentialOperator.lsmulAlgHom R A` is injective. -/
 theorem lsmulAlgHom_injective : Function.Injective (lsmulAlgHom R A) := fun _ _ h ↦ by
   simpa only [coe_lsmulAlgHom_apply, Algebra.lsmul_coe, smul_eq_mul, mul_one] using
@@ -107,32 +118,39 @@ theorem lsmulAlgHom_injective : Function.Injective (lsmulAlgHom R A) := fun _ _ 
 /-- Canonical `R`-algebra homomorphism `A →ₐ[R] endSubalgebra R A` via `Algebra.lsmul`. -/
 def lsmulEndSubalgebraAlgHom : A →ₐ[R] endSubalgebra R A :=
   (Algebra.lsmul R R A).codRestrict (endSubalgebra R A) lsmul_mem_endSubalgebra
+
 /-- Defining equation for `DifferentialOperator.lsmulEndSubalgebraAlgHom`. -/
 theorem lsmulEndSubalgebraAlgHom_def : lsmulEndSubalgebraAlgHom R A =
     (Algebra.lsmul R R A).codRestrict (endSubalgebra R A) lsmul_mem_endSubalgebra := by rfl
+
 variable {R A} in
 /-- Coercing `lsmulEndSubalgebraAlgHom R A a` to `Module.End R A` yields `Algebra.lsmul R R A a`. -/
 @[simp, grind =]
 theorem coe_lsmulEndSubalgebraAlgHom_apply (a : A) :
     (lsmulEndSubalgebraAlgHom R A a : Module.End R A) = Algebra.lsmul R R A a := by rfl
+
 variable {R A} in
 /-- Applying `lsmulEndSubalgebraAlgHom R A a` to `b : A` multiplies `b` on the left by `a`. -/
 @[grind =]
 theorem lsmulEndSubalgebraAlgHom_apply_apply (a b : A) :
     (lsmulEndSubalgebraAlgHom R A a : Module.End R A) b = a * b := by rfl
+
 /-- The subalgebra inclusion intertwines `lsmulAlgHom` and `lsmulEndSubalgebraAlgHom`. -/
 @[simp]
 theorem inclusion_comp_lsmulAlgHom :
     (Subalgebra.inclusion (derivationMulSubalgebra_le_endSubalgebra R A)).comp (lsmulAlgHom R A) =
       lsmulEndSubalgebraAlgHom R A := by rfl
+
 /-- `DifferentialOperator.lsmulEndSubalgebraAlgHom R A` is injective. -/
 theorem lsmulEndSubalgebraAlgHom_injective : Function.Injective (lsmulEndSubalgebraAlgHom R A) :=
   fun _ _ h ↦ by
     simpa only [coe_lsmulEndSubalgebraAlgHom_apply, Algebra.lsmul_coe, smul_eq_mul, mul_one] using
       LinearMap.congr_fun (congrArg Subtype.val h) 1
+
 /-- Whenever `A` is nontrivial, `derivationMulSubalgebra R A` is nontrivial. -/
 instance instNontrivialDerivationMulSubalgebra [Nontrivial A] :
     Nontrivial (derivationMulSubalgebra R A) := (lsmulAlgHom_injective R A).nontrivial
+
 /-- Whenever `A` is nontrivial, `endSubalgebra R A` is nontrivial. -/
 instance instNontrivialEndSubalgebra [Nontrivial A] : Nontrivial (endSubalgebra R A) :=
   (lsmulEndSubalgebraAlgHom_injective R A).nontrivial
@@ -142,6 +160,7 @@ class IsCompatibleModule (M : Type*) [AddCommMonoid M] [Module A M]
     [Module (derivationMulSubalgebra R A) M] : Prop where
   /-- Left multiplication operators act via the `A`-module structure on `M`. -/
   lsmulAlgHom_smul' : ∀ (a : A) (m : M), lsmulAlgHom R A a • m = a • m
+
 variable {R A} in
 /-- Logical characterization of `DifferentialOperator.IsCompatibleModule`. -/
 @[grind =]
@@ -149,6 +168,7 @@ theorem isCompatibleModule_iff {M : Type*} [AddCommMonoid M] [Module A M]
     [Module (derivationMulSubalgebra R A) M] :
     IsCompatibleModule R A M ↔ ∀ (a : A) (m : M), lsmulAlgHom R A a • m = a • m :=
   ⟨fun h ↦ h.lsmulAlgHom_smul', fun h ↦ ⟨h⟩⟩
+
 variable {R A} in
 /-- On a compatible `derivationMulSubalgebra R A`-module `M`, `lsmulAlgHom R A a` acts as
 `a • ·`. -/
@@ -156,20 +176,25 @@ variable {R A} in
 theorem lsmulAlgHom_smul {M : Type*} [AddCommMonoid M] [Module A M]
     [Module (derivationMulSubalgebra R A) M] [IsCompatibleModule R A M] (a : A) (m : M) :
     lsmulAlgHom R A a • m = a • m := IsCompatibleModule.lsmulAlgHom_smul' a m
+
 /-- `A` itself is a compatible left `derivationMulSubalgebra R A`-module under evaluation. -/
 instance instIsCompatibleModuleSelf : IsCompatibleModule R A A := ⟨fun _ _ ↦ rfl⟩
+
 /-- Restriction of scalars along `(lsmulAlgHom R A).toRingHom`. -/
 @[reducible]
 def restrictModule (M : Type*) [AddCommMonoid M] [Module (derivationMulSubalgebra R A) M] :
     Module A M := Module.compHom M (lsmulAlgHom R A).toRingHom
+
 /-- Defining equation for `DifferentialOperator.restrictModule`. -/
 theorem restrictModule_def (M : Type*) [AddCommMonoid M] [Module (derivationMulSubalgebra R A) M] :
     restrictModule R A M = Module.compHom M (lsmulAlgHom R A).toRingHom := by rfl
+
 /-- `DifferentialOperator.restrictModule R A M` is compatible with `derivationMulSubalgebra R A`. -/
 theorem isCompatibleModule_restrictModule (M : Type*) [AddCommMonoid M]
     [Module (derivationMulSubalgebra R A) M] :
     @IsCompatibleModule R A _ _ _ M _ (restrictModule R A M) _ :=
   @IsCompatibleModule.mk R A _ _ _ M _ (restrictModule R A M) _ fun _ _ ↦ rfl
+
 variable {R A} in
 /-- Compatible `derivationMulSubalgebra R A`-modules inherit `IsScalarTower R A M`. -/
 theorem isScalarTower_of_isCompatibleModule (M : Type*) [AddCommMonoid M] [Module R M]
@@ -183,6 +208,7 @@ class IsCompatibleEndModule (M : Type*) [AddCommMonoid M] [Module A M]
     [Module (endSubalgebra R A) M] : Prop where
   /-- Left multiplication operators in `endSubalgebra R A` act via the `A`-module structure. -/
   lsmulEndSubalgebraAlgHom_smul' : ∀ (a : A) (m : M), lsmulEndSubalgebraAlgHom R A a • m = a • m
+
 variable {R A} in
 /-- Logical characterization of `DifferentialOperator.IsCompatibleEndModule`. -/
 @[grind =]
@@ -191,6 +217,7 @@ theorem isCompatibleEndModule_iff {M : Type*} [AddCommMonoid M] [Module A M]
     IsCompatibleEndModule R A M ↔
       ∀ (a : A) (m : M), lsmulEndSubalgebraAlgHom R A a • m = a • m :=
   ⟨fun h ↦ h.lsmulEndSubalgebraAlgHom_smul', fun h ↦ ⟨h⟩⟩
+
 variable {R A} in
 /-- On a compatible `endSubalgebra R A`-module `M`, `lsmulEndSubalgebraAlgHom R A a` acts as
 `a • ·`. -/
@@ -199,20 +226,25 @@ theorem lsmulEndSubalgebraAlgHom_smul {M : Type*} [AddCommMonoid M] [Module A M]
     [Module (endSubalgebra R A) M] [IsCompatibleEndModule R A M] (a : A) (m : M) :
     lsmulEndSubalgebraAlgHom R A a • m = a • m :=
   IsCompatibleEndModule.lsmulEndSubalgebraAlgHom_smul' a m
+
 /-- `A` itself is a compatible left `endSubalgebra R A`-module under evaluation. -/
 instance instIsCompatibleEndModuleSelf : IsCompatibleEndModule R A A := ⟨fun _ _ ↦ rfl⟩
+
 /-- Restriction of scalars along `(lsmulEndSubalgebraAlgHom R A).toRingHom`. -/
 @[reducible]
 def restrictEndModule (M : Type*) [AddCommMonoid M] [Module (endSubalgebra R A) M] : Module A M :=
   Module.compHom M (lsmulEndSubalgebraAlgHom R A).toRingHom
+
 /-- Defining equation for `DifferentialOperator.restrictEndModule`. -/
 theorem restrictEndModule_def (M : Type*) [AddCommMonoid M] [Module (endSubalgebra R A) M] :
     restrictEndModule R A M = Module.compHom M (lsmulEndSubalgebraAlgHom R A).toRingHom := by rfl
+
 /-- `DifferentialOperator.restrictEndModule R A M` is compatible with `endSubalgebra R A`. -/
 theorem isCompatibleEndModule_restrictEndModule (M : Type*) [AddCommMonoid M]
     [Module (endSubalgebra R A) M] :
     @IsCompatibleEndModule R A _ _ _ M _ (restrictEndModule R A M) _ :=
   @IsCompatibleEndModule.mk R A _ _ _ M _ (restrictEndModule R A M) _ fun _ _ ↦ rfl
+
 variable {R A} in
 /-- Compatible `endSubalgebra R A`-modules inherit `IsScalarTower R A M`. -/
 theorem isScalarTower_of_isCompatibleEndModule (M : Type*) [AddCommMonoid M] [Module R M]
@@ -391,22 +423,26 @@ def iterSmulCommutatorX (R : Type*) [CommRing R] {σ : Type*} (d : σ →₀ ℕ
     Module.End R (Module.End R (MvPowerSeries σ R)) :=
   d.support.noncommProd (fun i : σ ↦ TauCeti.smulCommutator R (X i : MvPowerSeries σ R) ^ d i)
     (fun i _ j _ _ ↦ Commute.pow_pow (TauCeti.commute_smulCommutator (X i) (X j)) (d i) (d j))
+
 /-- Defining equation for `MvPowerSeries.iterSmulCommutatorX`. -/
 theorem iterSmulCommutatorX_def (R : Type*) [CommRing R] {σ : Type*} (d : σ →₀ ℕ) :
     iterSmulCommutatorX R d =
       d.support.noncommProd (fun i : σ ↦ TauCeti.smulCommutator R (X i : MvPowerSeries σ R) ^ d i)
         (fun i _ j _ _ ↦
           Commute.pow_pow (TauCeti.commute_smulCommutator (X i) (X j)) (d i) (d j)) := by rfl
+
 /-- At multi-index `0`, `iterSmulCommutatorX` is `1`. -/
 @[simp, grind =]
 theorem iterSmulCommutatorX_zero (R : Type*) [CommRing R] {σ : Type*} :
     iterSmulCommutatorX R (0 : σ →₀ ℕ) = 1 :=
   (Finset.noncommProd_congr Finsupp.support_zero (fun _ _ ↦ rfl) _).trans
     (Finset.noncommProd_empty _ _)
+
 /-- `iterSmulCommutatorX` converts multi-index addition into operator multiplication. -/
 theorem iterSmulCommutatorX_add (R : Type*) [CommRing R] {σ : Type*} (d e : σ →₀ ℕ) :
     iterSmulCommutatorX R (d + e) = iterSmulCommutatorX R d * iterSmulCommutatorX R e :=
   noncommProd_pow_add (fun i j ↦ TauCeti.commute_smulCommutator (X i) (X j)) d e
+
 /-- On `single i k`, `iterSmulCommutatorX` is `smulCommutator R (X i) ^ k`. -/
 @[simp, grind =]
 theorem iterSmulCommutatorX_single (R : Type*) [CommRing R] {σ : Type*} (i : σ) (k : ℕ) :
@@ -417,6 +453,7 @@ theorem iterSmulCommutatorX_single (R : Type*) [CommRing R] {σ : Type*} (i : σ
   · rw [iterSmulCommutatorX_def]
     refine (Finset.noncommProd_congr (Finsupp.support_single i hk) (fun _ _ ↦ rfl) _).trans ?_
     rw [Finset.noncommProd_singleton, single_eq_same]
+
 /-- On `single i 1`, `iterSmulCommutatorX` is `smulCommutator R (X i)`. -/
 theorem iterSmulCommutatorX_single_one (R : Type*) [CommRing R] {σ : Type*} (i : σ) :
     iterSmulCommutatorX R (single i 1) = TauCeti.smulCommutator R (X i : MvPowerSeries σ R) := by
@@ -493,33 +530,39 @@ def hasseDiffOp (R σ : Type*) [CommSemiring R] :
       LinearMap.toSpanSingleton (MvPowerSeries σ R) (Module.End R (MvPowerSeries σ R))
         (hasseDeriv d)).comp
     (AddMonoidAlgebra.coeffLinearEquiv (MvPowerSeries σ R)).toLinearMap
+
 /-- Defining equation for `MvPowerSeries.hasseDiffOp`. -/
 theorem hasseDiffOp_def (R σ : Type*) [CommSemiring R] :
     hasseDiffOp R σ = (Finsupp.lsum (MvPowerSeries σ R) fun d : σ →₀ ℕ ↦
         LinearMap.toSpanSingleton (MvPowerSeries σ R) (Module.End R (MvPowerSeries σ R))
           (hasseDeriv d)).comp
       (AddMonoidAlgebra.coeffLinearEquiv (MvPowerSeries σ R)).toLinearMap := by rfl
+
 /-- `hasseDiffOp` sends `MvPolynomial.monomial d g` to `g • hasseDeriv d`. -/
 @[simp, grind =]
 theorem hasseDiffOp_monomial [CommSemiring R] (d : σ →₀ ℕ) (g : MvPowerSeries σ R) :
     hasseDiffOp R σ (MvPolynomial.monomial d g) = g • hasseDeriv d :=
   lsum_coeffLinearEquiv_monomial hasseDeriv d g
+
 /-- `hasseDiffOp` sends `MvPolynomial.C g` to left multiplication `Algebra.lsmul R R _ g`. -/
 @[simp, grind =]
 theorem hasseDiffOp_C [CommSemiring R] (g : MvPowerSeries σ R) :
     hasseDiffOp R σ (MvPolynomial.C g) = Algebra.lsmul R R (MvPowerSeries σ R) g := by
   rw [MvPolynomial.C_apply, hasseDiffOp_monomial, hasseDeriv_zero]
   exact LinearMap.ext fun _ ↦ rfl
+
 /-- `hasseDiffOp` sends `MvPolynomial.X i` to `(pderiv i).toLinearMap`. -/
 @[simp, grind =]
 theorem hasseDiffOp_X [CommSemiring R] (i : σ) :
     hasseDiffOp R σ (MvPolynomial.X i) = (pderiv (R := R) i).toLinearMap := by
   rw [MvPolynomial.X, hasseDiffOp_monomial, one_smul]
   exact LinearMap.ext fun f ↦ hasseDeriv_single_one i f
+
 /-- `hasseDiffOp` sends `1` to `1`. -/
 @[simp, grind =]
 theorem hasseDiffOp_one [CommSemiring R] : hasseDiffOp R σ 1 = 1 := by
   rw [← MvPolynomial.C_1, hasseDiffOp_C, map_one]
+
 /-- Support-sum expansion of `MvPowerSeries.hasseDiffOp`. -/
 theorem hasseDiffOp_eq_sum [CommSemiring R] (c : MvPolynomial σ (MvPowerSeries σ R)) :
     hasseDiffOp R σ c = ∑ d ∈ c.support, c.coeff d • hasseDeriv d := by
@@ -733,15 +776,18 @@ def hasseDiffOpEquiv (R σ : Type*) [CommRing R] [Finite σ] :
       DifferentialOperator.endSubalgebra R (MvPowerSeries σ R) :=
   (LinearEquiv.ofInjective ((hasseDiffOp R σ).restrictScalars R)
     (hasseDiffOp_injective R σ)).trans (LinearEquiv.ofEq _ _ (range_hasseDiffOp R σ))
+
 /-- Defining equation for `MvPowerSeries.hasseDiffOpEquiv`. -/
 theorem hasseDiffOpEquiv_def (R σ : Type*) [CommRing R] [Finite σ] :
     hasseDiffOpEquiv R σ = (LinearEquiv.ofInjective ((hasseDiffOp R σ).restrictScalars R)
       (hasseDiffOp_injective R σ)).trans (LinearEquiv.ofEq _ _ (range_hasseDiffOp R σ)) := by rfl
+
 /-- Coercing `hasseDiffOpEquiv R σ c` to `Module.End R _` gives `hasseDiffOp R σ c`. -/
 @[simp, grind =]
 theorem coe_hasseDiffOpEquiv_apply [CommRing R] [Finite σ]
     (c : MvPolynomial σ (MvPowerSeries σ R)) :
     (hasseDiffOpEquiv R σ c : Module.End R (MvPowerSeries σ R)) = hasseDiffOp R σ c := by rfl
+
 /-- Applying `hasseDiffOp R σ` to `(hasseDiffOpEquiv R σ).symm T` recovers
 `(T : Module.End R _)`. -/
 @[simp, grind =]

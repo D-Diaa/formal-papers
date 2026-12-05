@@ -133,9 +133,11 @@ lemma isCartesianMonad_def (T : Monad C) : IsCartesianMonad T =
 /-- The underlying endofunctor of a cartesian monad preserves pullbacks. -/
 lemma IsCartesianMonad.preservesPullbacks {T : Monad C} (hT : IsCartesianMonad T) :
     PreservesLimitsOfShape WalkingCospan (T : C ⥤ C) := hT.1
+
 /-- The unit natural transformation of a cartesian monad is cartesian. -/
 lemma IsCartesianMonad.isCartesian_η {T : Monad C} (hT : IsCartesianMonad T) :
     IsCartesianNatTrans T.η := hT.2.1
+
 /-- The multiplication natural transformation of a cartesian monad is cartesian. -/
 lemma IsCartesianMonad.isCartesian_μ {T : Monad C} (hT : IsCartesianMonad T) :
     IsCartesianNatTrans T.μ := hT.2.2
@@ -241,15 +243,19 @@ lemma coprodComparisonArrowIso_def {T₁ T₂ : Monad C} (e : T₁ ≅ T₂) (X 
 
 /-- A monad `T` is essentially nullary if every `T.coprodComparison X` is a strong epimorphism. -/
 def IsEssentiallyNullary (T : Monad C) : Prop := ∀ X : C, StrongEpi (T.coprodComparison X)
+
 /-- Definitional unfolding of `CategoryTheory.Monad.IsEssentiallyNullary`. -/
 lemma isEssentiallyNullary_def (T : Monad C) :
     T.IsEssentiallyNullary = ∀ X : C, StrongEpi (T.coprodComparison X) := rfl
+
 /-- Characterization of `CategoryTheory.Monad.IsEssentiallyNullary`. -/
 @[simp, grind =] lemma isEssentiallyNullary_iff (T : Monad C) :
     T.IsEssentiallyNullary ↔ ∀ X : C, StrongEpi (T.coprodComparison X) := Iff.rfl
+
 /-- For an essentially nullary monad `T`, each comparison morphism is a strong epimorphism. -/
 lemma IsEssentiallyNullary.strongEpi {T : Monad C} (hT : T.IsEssentiallyNullary) (X : C) :
     StrongEpi (T.coprodComparison X) := hT X
+
 /-- Transfer of `IsEssentiallyNullary` along a monad isomorphism `e : T₁ ≅ T₂`. -/
 lemma IsEssentiallyNullary.of_iso {T₁ T₂ : Monad C} (h : T₁.IsEssentiallyNullary) (e : T₁ ≅ T₂) :
     T₂.IsEssentiallyNullary := fun X ↦
@@ -257,11 +263,14 @@ lemma IsEssentiallyNullary.of_iso {T₁ T₂ : Monad C} (h : T₁.IsEssentiallyN
 
 /-- A monad `T` is nullary if every `T.coprodComparison X` is an isomorphism. -/
 def IsNullary (T : Monad C) : Prop := ∀ X : C, IsIso (T.coprodComparison X)
+
 /-- Definitional unfolding of `CategoryTheory.Monad.IsNullary`. -/
 lemma isNullary_def (T : Monad C) : T.IsNullary = ∀ X : C, IsIso (T.coprodComparison X) := rfl
+
 /-- Characterization of `CategoryTheory.Monad.IsNullary`. -/
 @[simp, grind =] lemma isNullary_iff (T : Monad C) :
     T.IsNullary ↔ ∀ X : C, IsIso (T.coprodComparison X) := Iff.rfl
+
 /-- For a nullary monad `T`, each comparison morphism is an isomorphism. -/
 lemma IsNullary.isIso {T : Monad C} (hT : T.IsNullary) (X : C) :
     IsIso (T.coprodComparison X) := hT X
@@ -269,9 +278,11 @@ lemma IsNullary.isIso {T : Monad C} (hT : T.IsNullary) (X : C) :
 /-- The comparison isomorphism `T.obj (⊥_ C) ⨿ X ≅ T.obj X` for a nullary monad `T`. -/
 noncomputable def IsNullary.coprodComparisonIso {T : Monad C} (hT : T.IsNullary) (X : C) :
     T.obj (⊥_ C) ⨿ X ≅ T.obj X := @asIso _ _ _ _ (T.coprodComparison X) (hT X)
+
 /-- Definitional unfolding of `IsNullary.coprodComparisonIso`. -/
 lemma IsNullary.coprodComparisonIso_def {T : Monad C} (hT : T.IsNullary) (X : C) :
     hT.coprodComparisonIso X = @asIso _ _ _ _ (T.coprodComparison X) (hT X) := rfl
+
 /-- The forward morphism of `IsNullary.coprodComparisonIso` is `T.coprodComparison X`. -/
 @[simp, grind =] lemma IsNullary.coprodComparisonIso_hom {T : Monad C} (hT : T.IsNullary) (X : C) :
     (hT.coprodComparisonIso X).hom = T.coprodComparison X := rfl
@@ -353,6 +364,7 @@ lemma algebraToUnderInitCompForgetIso_def [HasInitial C] (T : Monad C) :
 /-- Forward component of `algebraToUnderInitCompForgetIso` at `A` is `𝟙 A.A`. -/
 @[simp, grind =] lemma algebraToUnderInitCompForgetIso_hom_app [HasInitial C] (T : Monad C)
     (A : T.Algebra) : T.algebraToUnderInitCompForgetIso.hom.app A = 𝟙 A.A := rfl
+
 /-- Inverse component of `algebraToUnderInitCompForgetIso` at `A` is `𝟙 A.A`. -/
 @[simp, grind =] lemma algebraToUnderInitCompForgetIso_inv_app [HasInitial C] (T : Monad C)
     (A : T.Algebra) : T.algebraToUnderInitCompForgetIso.inv.app A = 𝟙 A.A := rfl
@@ -417,9 +429,11 @@ noncomputable def underInitToAlgebra {T : Monad C} (hT : T.IsNullary) :
 /-- The underlying object of `(underInitToAlgebra hT).obj U` is `U.right`. -/
 @[simp, grind =] lemma underInitToAlgebra_obj_A {T : Monad C} (hT : T.IsNullary)
     (U : Under (T.obj (⊥_ C))) : ((underInitToAlgebra hT).obj U).A = U.right := rfl
+
 /-- The underlying morphism of `(underInitToAlgebra hT).map g` is `g.right`. -/
 @[simp, grind =] lemma underInitToAlgebra_map_f {T : Monad C} (hT : T.IsNullary)
     {U V : Under (T.obj (⊥_ C))} (g : U ⟶ V) : ((underInitToAlgebra hT).map g).f = g.right := rfl
+
 /-- Definitional unfolding of the structure morphism of `(underInitToAlgebra hT).obj U`. -/
 lemma underInitToAlgebra_def {T : Monad C} (hT : T.IsNullary) (U : Under (T.obj (⊥_ C))) :
     ((underInitToAlgebra hT).obj U).a =
@@ -456,9 +470,11 @@ noncomputable def algebraEquivUnderInitOfIsNullary {T : Monad C} (hT : T.IsNulla
 lemma algebraEquivUnderInitOfIsNullary_def {T : Monad C} (hT : T.IsNullary) :
     (algebraEquivUnderInitOfIsNullary hT).functor = T.algebraToUnderInit ∧
       (algebraEquivUnderInitOfIsNullary hT).inverse = underInitToAlgebra hT := ⟨rfl, rfl⟩
+
 /-- The forward functor of `algebraEquivUnderInitOfIsNullary` is `T.algebraToUnderInit`. -/
 @[simp, grind =] lemma algebraEquivUnderInitOfIsNullary_functor {T : Monad C} (hT : T.IsNullary) :
     (algebraEquivUnderInitOfIsNullary hT).functor = T.algebraToUnderInit := rfl
+
 /-- The inverse functor of `algebraEquivUnderInitOfIsNullary` is `underInitToAlgebra hT`. -/
 @[simp, grind =] lemma algebraEquivUnderInitOfIsNullary_inverse {T : Monad C} (hT : T.IsNullary) :
     (algebraEquivUnderInitOfIsNullary hT).inverse = underInitToAlgebra hT := rfl
@@ -1112,12 +1128,15 @@ attribute [grind =] diagPairMonad_obj diagPairMonad_map diagPairMonad_η_app dia
 /-- On morphisms, `diagPairMonad.map f` acts componentwise on pairs. -/
 lemma diagPairMonad_map_apply {X Y : Type 0} (f : X ⟶ Y) (p : X × X) :
     diagPairMonad.map f p = (f p.1, f p.2) := rfl
+
 /-- The unit of `diagPairMonad` is the diagonal map `x ↦ (x, x)`. -/
 lemma diagPairMonad_η_app_apply (X : Type 0) (x : X) :
     diagPairMonad.η.app X x = (x, x) := rfl
+
 /-- The multiplication of `diagPairMonad` maps `((a, _), (_, d))` to `(a, d)`. -/
 lemma diagPairMonad_μ_app_apply (X : Type 0) (p : (X × X) × (X × X)) :
     diagPairMonad.μ.app X p = (p.1.1, p.2.2) := rfl
+
 /-- Definitional characterization of `diagPairMonad` on objects and unit. -/
 lemma diagPairMonad_def (X : Type 0) :
     diagPairMonad.obj X = (X × X) ∧ (∀ x : X, diagPairMonad.η.app X x = (x, x)) :=

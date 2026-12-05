@@ -68,10 +68,12 @@ open Cardinal Order PaperLib.Order
 private lemma compl_mem_of_finite {U : Ultrafilter ℕ}
     (hcof : (U : Filter ℕ) ≤ Filter.cofinite) {S : Set ℕ} (hS : S.Finite) : Sᶜ ∈ U :=
   hcof (Filter.mem_cofinite.mpr (by simpa only [compl_compl] using hS))
+
 private lemma infinite_of_mem_of_le_cofinite {U : Ultrafilter ℕ}
     (hcof : (U : Filter ℕ) ≤ Filter.cofinite) {X : Set ℕ} (hX : X ∈ U) : X.Infinite :=
   fun hfin ↦ U.empty_notMem (Set.inter_compl_self X ▸
     Filter.inter_mem hX (compl_mem_of_finite hcof hfin))
+
 private lemma image_mem_map {α β : Type*} {V : Ultrafilter α} (π : α → β) {Y : Set α}
     (hY : Y ∈ V) : π '' Y ∈ V.map π :=
   Ultrafilter.mem_map.mpr (Filter.mem_of_superset hY (Set.subset_preimage_image π Y))
@@ -411,12 +413,14 @@ theorem isRapid_iff_isFree_and_forall {U : Ultrafilter ℕ} :
 /-- Principal negative witness: no principal ultrafilter `pure n` is rapid. -/
 theorem not_isRapid_pure (n : ℕ) : ¬ (pure n : Ultrafilter ℕ).IsRapid :=
   fun h ↦ not_isFree_pure n h.isFree
+
 private lemma ncard_inter_Iio_eq_count (X : Set ℕ) [DecidablePred (· ∈ X)] (n : ℕ) :
     (X ∩ Set.Iio n).ncard = Nat.count (· ∈ X) n := by
   have hEq : X ∩ Set.Iio n = ↑({x ∈ Finset.range n | x ∈ X}) := by
     ext x; simp only [Set.mem_inter_iff, Set.mem_Iio, Finset.mem_coe, Finset.mem_filter,
       Finset.mem_range]; exact and_comm
   rw [hEq, Set.ncard_coe_finset, ← Nat.count_eq_card_filter_range]
+
 private lemma ncard_biUnion_finset_le {ι α : Type*} (s : Finset ι) (t : ι → Set α)
     (ht : ∀ i ∈ s, (t i).Finite) : (⋃ i ∈ s, t i).ncard ≤ ∑ i ∈ s, (t i).ncard := by
   classical
@@ -428,9 +432,12 @@ private lemma ncard_biUnion_finset_le {ι α : Type*} (s : Finset ι) (t : ι �
   rw [hEq, Set.ncard_coe_finset]
   exact Finset.card_biUnion_le.trans (Finset.sum_le_sum fun i hi ↦ by
     simp only [f, dite_eq_left hi, ← Set.ncard_coe_finset, Set.Finite.coe_toFinset, le_rfl])
+
 private def prefixSup (g : ℕ → ℕ) (n : ℕ) : ℕ := (Finset.range (n + 1)).sup g
+
 private lemma le_prefixSup (g : ℕ → ℕ) (n : ℕ) : g n ≤ prefixSup g n :=
   Finset.le_sup (f := g) (Finset.mem_range.mpr (Nat.lt_succ_self n))
+
 private lemma monotone_prefixSup (g : ℕ → ℕ) : Monotone (prefixSup g) :=
   fun _ _ hmn ↦ Finset.sup_mono (Finset.range_mono (Nat.succ_le_succ hmn))
 
@@ -452,6 +459,7 @@ theorem isRapid_iff_forall_exists_ncard_inter_Iio_le {U : Ultrafilter ℕ} :
     have hcnt_lt := (Nat.lt_nth_iff_count_lt hXinf).mpr hlt
     have hle_k := ncard_inter_Iio_eq_count X (f k) ▸ hle k
     omega
+
 private lemma isFiniteNatPartition_Ico_of_strictMono {b : ℕ → ℕ}
     (hb : StrictMono b) (hb0 : 0 < b 0) :
     Filter.IsFiniteNatPartition (fun m : ℕ ↦ Set.Ico (if m = 0 then 0 else b (m - 1)) (b m)) := by
@@ -517,6 +525,7 @@ theorem IsQPoint.isRapid {U : Ultrafilter ℕ} (hU : U.IsQPoint) : U.IsRapid := 
 /-- Every selective ultrafilter on $\mathbb{N}$ is rapid. -/
 lemma IsSelective.isRapid {U : Ultrafilter ℕ} (hU : U.IsSelective) : U.IsRapid :=
   hU.isQPoint.isRapid
+
 private lemma sum_Icc_two_pow (M : ℕ) : ∑ m ∈ Finset.Icc 1 M, 2 ^ m = 2 ^ (M + 1) - 2 := by
   induction M with
   | zero => simp
@@ -726,6 +735,7 @@ theorem exists_isFree_and_not_isQPoint : ∃ U : Ultrafilter ℕ, U.IsFree ∧ �
 theorem exists_isFree_and_not_isSelective : ∃ U : Ultrafilter ℕ, U.IsFree ∧ ¬ U.IsSelective :=
   let ⟨U, hfree, hnotP⟩ := exists_isFree_and_not_isPPoint
   ⟨U, hfree, fun hsel ↦ hnotP hsel.isPPoint⟩
+
 private lemma sum_range_sub_le_two_pow (L : ℕ) (hL : 1 ≤ L) :
     ∑ i ∈ Finset.range L, (L - i) ≤ 2 ^ L := by
   have haux : ∀ d : ℕ, d + 2 ≤ 2 ^ (d + 1) ∧
@@ -802,8 +812,10 @@ theorem IsRapid.of_equiv_fubiniProd_right {U V W : Ultrafilter ℕ}
     (hW : W.RudinKeislerEquiv (U.fubiniProd V)) (hV : V.IsRapid) : W.IsRapid :=
   (hW.trans (RudinKeislerEquiv.of_equiv Nat.pairEquiv (U.fubiniProd V)).symm).isRapid_iff.mpr
     (isRapid_map_pairEquiv_fubiniProd U hV)
+
 private def IsLogSparse (E : Set ℕ) : Prop :=
   ∃ C : ℕ, ∀ m : ℕ, (E ∩ Set.Iio (2 ^ m)).ncard ≤ C * (m + 1)
+
 private lemma not_isLogSparse_univ : ¬ IsLogSparse Set.univ := by
   rintro ⟨C, hC⟩
   have hlin : ∀ d : ℕ, 2 * d + 15 < 2 ^ (d + 6) := fun d ↦ by
@@ -860,6 +872,7 @@ theorem IsRapid.exists_rudinKeislerLe_not_isRapid {V : Ultrafilter ℕ} (hV : V.
   exact ⟨U, Ultrafilter.map Nat.pairEquiv (U.fubiniProd V), hU_cof,
     isRapid_map_pairEquiv_fubiniProd U hV, (rudinKeislerLe_fubiniProd_left U V).trans
       (RudinKeislerEquiv.of_equiv Nat.pairEquiv (U.fubiniProd V)).rudinKeislerLe_symm, hU_nrap⟩
+
 private lemma exists_infinite_subset_const_or_injOn {X : Set ℕ} (hX : X.Infinite) (g : ℕ → ℕ) :
     ∃ Y ⊆ X, Y.Infinite ∧ ((∃ c : ℕ, ∀ y ∈ Y, g y = c) ∨ Set.InjOn g Y) := by
   classical
@@ -879,6 +892,7 @@ private lemma exists_infinite_subset_const_or_injOn {X : Set ℕ} (hX : X.Infini
     · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ hEq
       exact congrArg pick (Nat.nth_injective hinf_img
         ((hpick_eq i).symm.trans (hEq.trans (hpick_eq j))))
+
 private lemma exists_infinite_pseudointersection_of_countable {ι : Type*} [Countable ι]
     (A : ι → Set ℕ) (hfin_inter : ∀ F : Finset ι, (⋂ i ∈ F, A i).Infinite) :
     ∃ X : Set ℕ, X.Infinite ∧ ∀ i : ι, (X \ A i).Finite := by

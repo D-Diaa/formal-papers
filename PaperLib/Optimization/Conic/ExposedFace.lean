@@ -37,24 +37,32 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The inner dual pointed cone $\{y \in E : \forall x \in s,\; 0 \le \langle x, y \rangle\}$. -/
 noncomputable def innerDual (s : Set E) : PointedCone ℝ E := PointedCone.dual (innerₗ E) s
+
 lemma innerDual_def (s : Set E) :
     PointedCone.innerDual s = PointedCone.dual (innerₗ E) s := by rfl
+
 @[simp, grind =] lemma mem_innerDual_iff {s : Set E} {y : E} :
     y ∈ PointedCone.innerDual s ↔ ∀ ⦃x : E⦄, x ∈ s → 0 ≤ ⟪x, y⟫_ℝ := by rfl
+
 lemma mem_innerDual_iff_inner_right {s : Set E} {y : E} :
     y ∈ PointedCone.innerDual s ↔ ∀ ⦃x : E⦄, x ∈ s → 0 ≤ ⟪y, x⟫_ℝ := by
   simp_rw [mem_innerDual_iff, real_inner_comm]
+
 theorem innerDual_anti {s t : Set E} (h : t ⊆ s) :
     PointedCone.innerDual s ≤ PointedCone.innerDual t := PointedCone.dual_anti h
+
 theorem toPointedCone_properCone_innerDual [CompleteSpace E] (s : Set E) :
     (ProperCone.innerDual s : PointedCone ℝ E) = PointedCone.innerDual s := by rfl
+
 theorem coe_innerDual_eq_properCone_innerDual [CompleteSpace E] (s : Set E) :
     (PointedCone.innerDual s : Set E) = (ProperCone.innerDual s : Set E) := by rfl
 
 /-- The orthogonal complement submodule $(\mathrm{span}_{\mathbb{R}} s)^\perp$ of `s : Set E`. -/
 noncomputable def orthSubmodule (s : Set E) : Submodule ℝ E := (Submodule.span ℝ s)ᗮ
+
 lemma orthSubmodule_def (s : Set E) :
     PointedCone.orthSubmodule s = (Submodule.span ℝ s)ᗮ := by rfl
+
 @[simp, grind =] lemma mem_orthSubmodule_iff {s : Set E} {y : E} :
     y ∈ PointedCone.orthSubmodule s ↔ ∀ x ∈ s, ⟪x, y⟫_ℝ = 0 := by
   rw [orthSubmodule_def, Submodule.mem_orthogonal]
@@ -62,9 +70,11 @@ lemma orthSubmodule_def (s : Set E) :
     Submodule.span_induction (fun x hx ↦ h x hx) (inner_zero_left y)
       (fun _ _ _ _ ha hb ↦ by rw [inner_add_left, ha, hb, add_zero])
       (fun _ _ _ ha ↦ by rw [inner_smul_left, RCLike.conj_to_real, ha, mul_zero]) hu⟩
+
 lemma mem_orthSubmodule_iff_inner_right {s : Set E} {y : E} :
     y ∈ PointedCone.orthSubmodule s ↔ ∀ x ∈ s, ⟪y, x⟫_ℝ = 0 := by
   simp_rw [mem_orthSubmodule_iff, real_inner_comm]
+
 theorem orthSubmodule_anti {s t : Set E} (h : s ⊆ t) :
     PointedCone.orthSubmodule t ≤ PointedCone.orthSubmodule s :=
   Submodule.orthogonal_le (Submodule.span_mono h)
@@ -72,27 +82,35 @@ theorem orthSubmodule_anti {s t : Set E} (h : s ⊆ t) :
 /-- Intersection $K \cap v^\perp$ of a pointed cone `K` with the hyperplane orthogonal to `v`. -/
 noncomputable def exposeBy (K : PointedCone ℝ E) (v : E) : PointedCone ℝ E :=
   K ⊓ PointedCone.ofSubmodule (ℝ ∙ v)ᗮ
+
 lemma exposeBy_def (K : PointedCone ℝ E) (v : E) :
     K.exposeBy v = K ⊓ PointedCone.ofSubmodule (ℝ ∙ v)ᗮ := by rfl
+
 @[simp, grind =] lemma mem_exposeBy_iff {K : PointedCone ℝ E} {v x : E} :
     x ∈ K.exposeBy v ↔ x ∈ K ∧ ⟪x, v⟫_ℝ = 0 := by
   rw [exposeBy_def, Submodule.mem_inf, mem_ofSubmodule_iff,
     Submodule.mem_orthogonal_singleton_iff_inner_left]
+
 lemma mem_exposeBy_iff_inner_left {K : PointedCone ℝ E} {v x : E} :
     x ∈ K.exposeBy v ↔ x ∈ K ∧ ⟪v, x⟫_ℝ = 0 := by rw [mem_exposeBy_iff, real_inner_comm]
+
 @[simp] lemma exposeBy_zero (K : PointedCone ℝ E) : K.exposeBy 0 = K := by ext x; simp
+
 theorem exposeBy_le (K : PointedCone ℝ E) (v : E) : K.exposeBy v ≤ K := inf_le_left
+
 theorem isFaceOf_exposeBy {K : PointedCone ℝ E} {v : E}
     (hv : v ∈ PointedCone.innerDual (K : Set E)) : (K.exposeBy v).IsFaceOf K := by
   refine IsFaceOf.of_mem_of_add_mem_left (K.exposeBy_le v) fun {x y} hx hy hxy ↦ ?_
   rw [mem_exposeBy_iff] at hxy ⊢
   have hsum : ⟪x, v⟫_ℝ + ⟪y, v⟫_ℝ = 0 := by rw [← inner_add_left, hxy.2]
   exact ⟨hx, by linarith [mem_innerDual_iff.mp hv hx, mem_innerDual_iff.mp hv hy]⟩
+
 theorem exposeBy_eq_self_iff {K : PointedCone ℝ E} {v : E} :
     K.exposeBy v = K ↔ v ∈ PointedCone.orthSubmodule (K : Set E) := by
   rw [le_antisymm_iff, and_iff_right (K.exposeBy_le v), mem_orthSubmodule_iff]
   exact ⟨fun h x hx ↦ (mem_exposeBy_iff.mp (h hx)).2,
     fun h x hx ↦ mem_exposeBy_iff.mpr ⟨hx, h x hx⟩⟩
+
 theorem exposeBy_lt_iff {K : PointedCone ℝ E} {v : E} :
     K.exposeBy v < K ↔ v ∉ PointedCone.orthSubmodule (K : Set E) := by
   rw [lt_iff_le_and_ne, and_iff_right (K.exposeBy_le v), ne_eq, exposeBy_eq_self_iff]
@@ -100,28 +118,37 @@ theorem exposeBy_lt_iff {K : PointedCone ℝ E} {v : E} :
 /-- `v` *exposes* `F` in `K` if `v ∈ PointedCone.innerDual K` and `K.exposeBy v = F`. -/
 def Exposes (K F : PointedCone ℝ E) (v : E) : Prop :=
   v ∈ PointedCone.innerDual (K : Set E) ∧ K.exposeBy v = F
+
 lemma exposes_def (K F : PointedCone ℝ E) (v : E) :
     K.Exposes F v = (v ∈ PointedCone.innerDual (K : Set E) ∧ K.exposeBy v = F) := by rfl
+
 @[simp, grind =] lemma exposes_iff {K F : PointedCone ℝ E} {v : E} :
     K.Exposes F v ↔ v ∈ PointedCone.innerDual (K : Set E) ∧ K.exposeBy v = F := by rfl
+
 theorem Exposes.isFaceOf {K F : PointedCone ℝ E} {v : E} (h : K.Exposes F v) : F.IsFaceOf K :=
   h.2 ▸ isFaceOf_exposeBy h.1
 
 /-- A subcone `F` is an *exposed face* of `K` if some dual vector exposes `F` in `K`. -/
 def IsExposedFaceOf (F K : PointedCone ℝ E) : Prop := ∃ v : E, K.Exposes F v
+
 lemma isExposedFaceOf_def (F K : PointedCone ℝ E) :
     F.IsExposedFaceOf K = ∃ v : E, K.Exposes F v := by rfl
+
 @[simp, grind =] lemma isExposedFaceOf_iff {F K : PointedCone ℝ E} :
     F.IsExposedFaceOf K ↔ ∃ v : E, K.Exposes F v := by rfl
+
 theorem IsExposedFaceOf.isFaceOf {F K : PointedCone ℝ E}
     (h : F.IsExposedFaceOf K) : F.IsFaceOf K := let ⟨_, hv⟩ := h; hv.isFaceOf
+
 theorem isExposedFaceOf_self (K : PointedCone ℝ E) : K.IsExposedFaceOf K := ⟨0, by simp⟩
 
 /-- A pointed cone `K` is *facially exposed* if every face of `K` is an exposed face of `K`. -/
 def IsFaciallyExposed (K : PointedCone ℝ E) : Prop :=
   ∀ ⦃F : PointedCone ℝ E⦄, F.IsFaceOf K → F.IsExposedFaceOf K
+
 lemma isFaciallyExposed_def (K : PointedCone ℝ E) :
     K.IsFaciallyExposed = ∀ ⦃F : PointedCone ℝ E⦄, F.IsFaceOf K → F.IsExposedFaceOf K := by rfl
+
 @[simp, grind =] lemma isFaciallyExposed_iff {K : PointedCone ℝ E} :
     K.IsFaciallyExposed ↔ ∀ ⦃F : PointedCone ℝ E⦄, F.IsFaceOf K → F.IsExposedFaceOf K := by rfl
 end InnerDualAndExpose
@@ -234,17 +261,23 @@ theorem IsFaceOf.finrank_span_lt_of_lt [FiniteDimensional ℝ E] {F K : PointedC
 /-- The minimal face of `K` containing `S : Set E`. -/
 def minimalFace (K : PointedCone ℝ E) (S : Set E) : PointedCone ℝ E :=
   K ⊓ sInf {F : PointedCone ℝ E | F.IsFaceOf K ∧ S ⊆ (F : Set E)}
+
 lemma minimalFace_def (K : PointedCone ℝ E) (S : Set E) :
     K.minimalFace S = K ⊓ sInf {F : PointedCone ℝ E | F.IsFaceOf K ∧ S ⊆ (F : Set E)} := by rfl
+
 theorem isFaceOf_minimalFace (K : PointedCone ℝ E) (S : Set E) :
     (K.minimalFace S).IsFaceOf K := IsFaceOf.sInf _ fun _ hf ↦ hf.1
+
 theorem minimalFace_le_self (K : PointedCone ℝ E) (S : Set E) : K.minimalFace S ≤ K :=
   (K.isFaceOf_minimalFace S).le
+
 theorem subset_minimalFace {K : PointedCone ℝ E} {S : Set E} (hS : S ⊆ K) :
     S ⊆ (K.minimalFace S : Set E) := fun _ hx ↦
   Submodule.mem_inf.mpr ⟨hS hx, Submodule.mem_sInf.mpr fun _ hF ↦ hF.2 hx⟩
+
 theorem minimalFace_le {K F : PointedCone ℝ E} {S : Set E} (hF : F.IsFaceOf K) (hS : S ⊆ F) :
     K.minimalFace S ≤ F := inf_le_of_right_le (sInf_le ⟨hF, hS⟩)
+
 theorem minimalFace_mono {K : PointedCone ℝ E} {S₁ S₂ : Set E} (h : S₁ ⊆ S₂) :
     K.minimalFace S₁ ≤ K.minimalFace S₂ :=
   inf_le_inf_left K (sInf_le_sInf fun _ hF ↦ ⟨hF.1, h.trans hF.2⟩)
@@ -771,6 +804,7 @@ def teardropCone : ProperCone ℝ (EuclideanSpace ℝ (Fin 3)) where
 lemma teardropCone_def :
     (teardropCone : Set (EuclideanSpace ℝ (Fin 3))) =
       {x | 0 ≤ x.ofLp 0 ∧ 0 ≤ x.ofLp 2 ∧ max (-x.ofLp 1) 0 ^ 2 ≤ x.ofLp 0 * x.ofLp 2} := by rfl
+
 @[simp, grind =] lemma mem_teardropCone_iff {x : EuclideanSpace ℝ (Fin 3)} :
     x ∈ teardropCone ↔
       0 ≤ x.ofLp 0 ∧ 0 ≤ x.ofLp 2 ∧ max (-x.ofLp 1) 0 ^ 2 ≤ x.ofLp 0 * x.ofLp 2 := by rfl

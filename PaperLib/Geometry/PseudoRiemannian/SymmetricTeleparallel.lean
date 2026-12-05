@@ -115,9 +115,11 @@ private lemma sum_dualBasis_eq_mul {V : Type*} [AddCommGroup V] [Module ℝ V] {
 private def clm3Slot1 {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
     (T : V →L[ℝ] V →L[ℝ] V →L[ℝ] ℝ) (v w : V) : V →ₗ[ℝ] ℝ :=
   LinearMap.mk ⟨fun u ↦ T u v w, fun _ _ ↦ by simp⟩ (fun _ _ ↦ by simp)
+
 private def clm3Slot2 {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
     (T : V →L[ℝ] V →L[ℝ] V →L[ℝ] ℝ) (u w : V) : V →ₗ[ℝ] ℝ :=
   LinearMap.mk ⟨fun v ↦ T u v w, fun _ _ ↦ by simp⟩ (fun _ _ ↦ by simp)
+
 private def clm3Slot3 {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
     (T : V →L[ℝ] V →L[ℝ] V →L[ℝ] ℝ) (u v : V) : V →ₗ[ℝ] ℝ :=
   LinearMap.mk ⟨fun w ↦ T u v w, fun _ _ ↦ by simp⟩ (fun _ _ ↦ by simp)
@@ -130,6 +132,7 @@ private lemma triple_flip₁ {V : Type*} [AddCommGroup V] [Module ℝ V] {ι : T
   Finset.sum_comm.trans <| (Finset.sum_congr rfl fun j _ ↦ Finset.sum_comm.trans <|
     (Finset.sum_congr rfl fun k _ ↦ sum_dualBasis_mul hB hnd b (f j k) (g j k)).trans
       Finset.sum_comm).trans Finset.sum_comm
+
 private lemma triple_flip₂ {V : Type*} [AddCommGroup V] [Module ℝ V] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm) (hnd : B.Nondegenerate)
     (b : Module.Basis ι ℝ V) (f g : ι → ι → V →ₗ[ℝ] ℝ) :
@@ -1242,8 +1245,10 @@ local notation "M4" => EuclideanSpace ℝ (Fin 4)
 
 private def minkowski4Cvec (z : M4) : Π y : M4, TangentSpace 𝓘(ℝ, M4) y :=
   fun y ↦ (NormedSpace.fromTangentSpace y).symm z
+
 private lemma contMDiff_minkowski4Cvec (z : M4) : CMDiff ∞ (T% (minkowski4Cvec z)) :=
   (contMDiff_vectorSpace_iff_contDiff (n := ∞)).2 contDiff_const
+
 private lemma basisFun4_apply (i j : Fin 4) :
     (EuclideanSpace.basisFun (Fin 4) ℝ i : M4) j = if i = j then 1 else 0 := by
   fin_cases i <;> fin_cases j <;> simp
@@ -1258,11 +1263,13 @@ private lemma minkowski4_lc_eq_fderiv (W : Π y : M4, TangentSpace 𝓘(ℝ, M4)
   have hf := leviCivitaConnection_eq_fderiv_model_space (x := x) hW
     (tangentSpaceCastModel 𝓘(ℝ, M4) x u)
   rw [ContinuousLinearEquiv.symm_apply_apply] at hf; exact hf
+
 private lemma minkowski4_lc_const (y z : M4) :
     minkowskiMetric4.leviCivitaConnection (minkowski4Cvec z) y = 0 := by
   ext c; refine (NormedSpace.fromTangentSpace y).injective ?_
   rw [minkowski4_lc_eq_fderiv (minkowski4Cvec z) (differentiableAt_const z) c]
   change fderiv ℝ (fun _ : M4 ↦ z) y _ = _; simp
+
 private lemma minkowski4_lc_curvatureTensor (x : M4) :
     minkowskiMetric4.leviCivitaConnection.curvatureTensor x = 0 := by
   let lc := minkowskiMetric4.leviCivitaConnection; ext u v w
@@ -1278,6 +1285,7 @@ private lemma minkowski4_lc_curvatureTensor (x : M4) :
   have h0 (z₁ z₂ : M4) : (fun y ↦ lc (minkowski4Cvec z₁) y (minkowski4Cvec z₂ y)) = 0 :=
     funext fun y ↦ by rw [minkowski4_lc_const]; rfl
   rw [h0, h0, minkowski4_lc_const]; simp [lc.zero]
+
 private def minkowski4K (y : M4) :
     TangentSpace 𝓘(ℝ, M4) y →L[ℝ] TangentSpace 𝓘(ℝ, M4) y →L[ℝ] TangentSpace 𝓘(ℝ, M4) y :=
   let φ := (NormedSpace.fromTangentSpace y).toContinuousLinearMap

@@ -246,7 +246,9 @@ section PlaneCurveSemigroup
 open AnalyticBranch
 
 private noncomputable abbrev germ2 := analyticGerms ℂ (0 : Fin 2 → ℂ)
+
 private noncomputable abbrev x₀ : germ2 := planeCoordGerm 0
+
 private noncomputable abbrev y₀ : germ2 := planeCoordGerm 1
 
 private noncomputable def evalBivar {R : Type*} [CommRing R] [Algebra ℂ R] (x y : R)

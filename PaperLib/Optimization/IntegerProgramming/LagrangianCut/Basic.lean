@@ -649,10 +649,13 @@ private lemma fin2_isBinaryVec_cases {z : Fin 2 → ℝ} (hz : IsBinaryVec z) :
 
 private lemma fin2_isBinaryVec_00 : IsBinaryVec (![0, 0] : Fin 2 → ℝ) :=
   fun i ↦ by fin_cases i <;> simp [isBinary_iff]
+
 private lemma fin2_isBinaryVec_01 : IsBinaryVec (![0, 1] : Fin 2 → ℝ) :=
   fun i ↦ by fin_cases i <;> simp [isBinary_iff]
+
 private lemma fin2_isBinaryVec_10 : IsBinaryVec (![1, 0] : Fin 2 → ℝ) :=
   fun i ↦ by fin_cases i <;> simp [isBinary_iff]
+
 private lemma fin2_isBinaryVec_11 : IsBinaryVec (![1, 1] : Fin 2 → ℝ) :=
   fun i ↦ by fin_cases i <;> simp [isBinary_iff]
 

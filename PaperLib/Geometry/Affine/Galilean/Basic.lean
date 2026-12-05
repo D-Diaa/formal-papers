@@ -168,15 +168,21 @@ lemma e₃_def : e₃ = vec3 0 0 1 :=
   rfl
 
 @[simp, grind =] lemma e₁_zero : e₁ 0 = 1 := rfl
+
 @[simp, grind =] lemma e₁_one : e₁ 1 = 0 := rfl
+
 @[simp, grind =] lemma e₁_two : e₁ 2 = 0 := rfl
 
 @[simp, grind =] lemma e₂_zero : e₂ 0 = 0 := rfl
+
 @[simp, grind =] lemma e₂_one : e₂ 1 = 1 := rfl
+
 @[simp, grind =] lemma e₂_two : e₂ 2 = 0 := rfl
 
 @[simp, grind =] lemma e₃_zero : e₃ 0 = 0 := rfl
+
 @[simp, grind =] lemma e₃_one : e₃ 1 = 0 := rfl
+
 @[simp, grind =] lemma e₃_two : e₃ 2 = 1 := rfl
 
 /-- The first standard basis vector $e_1$ is nonzero. -/

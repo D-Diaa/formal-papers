@@ -804,6 +804,7 @@ private noncomputable def finTwoTwoEquiv : ((k : Fin 2) → Fin (![2, 2] k)) ≃
   right_inv _ := rfl
 
 private lemma finTwoTwoEquiv_symm_zero (a b : Fin 2) : finTwoTwoEquiv.symm (a, b) 0 = a := rfl
+
 private lemma finTwoTwoEquiv_symm_one (a b : Fin 2) : finTwoTwoEquiv.symm (a, b) 1 = b := rfl
 
 private lemma sq_frobeniusNorm_finTwoTwo (X : ((k : Fin 2) → Fin (![2, 2] k)) → ℝ) :

@@ -63,11 +63,14 @@ section Hypercontractivity
 
 private lemma uniformExpect_apply {α : Type*} [Fintype α] (f : α → ℝ) :
     uniformExpect f = (∑ a : α, f a) / (Fintype.card α : ℝ) := by rw [uniformExpect_def]
+
 private lemma uniformEnt_apply {α : Type*} [Fintype α] (g : α → ℝ) :
     uniformEnt g = uniformExpect (fun a ↦ g a * Real.log (g a)) -
       uniformExpect g * Real.log (uniformExpect g) := by rw [uniformEnt_def]
+
 private lemma uniformLpNorm_apply {α : Type*} [Fintype α] (p : ℝ) (f : α → ℂ) :
     uniformLpNorm p f = (uniformExpect (fun a ↦ ‖f a‖ ^ p)) ^ (1 / p) := by rw [uniformLpNorm_def]
+
 private lemma completeGraphDirichlet_apply {α : Type*} [Fintype α] (f g : α → ℝ) :
     completeGraphDirichlet f g = ((Fintype.card α : ℝ) / ((Fintype.card α : ℝ) - 1)) *
       (uniformExpect (fun a ↦ f a * g a) - uniformExpect f * uniformExpect g) := by

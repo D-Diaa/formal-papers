@@ -93,6 +93,7 @@ instance instTop : Top (MulSubhyperring H) where
   top := ⟨⊤, trivial, fun _ _ _ _ ↦ trivial⟩
 
 @[simp] theorem coe_top : ((⊤ : MulSubhyperring H) : Set H) = Set.univ := rfl
+
 @[simp, grind =] theorem mem_toAddSubgroup : x ∈ S.toAddSubgroup ↔ x ∈ S := Iff.rfl
 
 /-- Hyperproduct of elements of `S : MulSubhyperring H` stays inside `S`. -/
@@ -105,7 +106,9 @@ instance instAddCommGroup (S : MulSubhyperring H) : AddCommGroup S :=
 
 /-- Multiplicative hyperidentity `⟨1, S.one_mem'⟩` on `↥S`. -/
 instance instOne (S : MulSubhyperring H) : One S := ⟨⟨1, S.one_mem'⟩⟩
+
 @[simp] theorem coe_one (S : MulSubhyperring H) : ((1 : S) : H) = 1 := rfl
+
 @[simp] theorem coe_zero (S : MulSubhyperring H) : ((0 : S) : H) = 0 := rfl
 
 /-- Restricted hypermultiplication on `↥S` for `S : MulSubhyperring H`. -/
@@ -173,6 +176,7 @@ instance instCommMulHyperring {C : Type*} [AddCommGroup C] [One C] [CommMulHyper
   map_one' := rfl
 
 @[simp, grind =] theorem subtype_apply (S : MulSubhyperring H) (x : S) : S.subtype x = x.1 := rfl
+
 theorem subtype_injective (S : MulSubhyperring H) : Function.Injective S.subtype :=
   Subtype.val_injective
 
@@ -268,9 +272,12 @@ instance instAddSubgroupClass : AddSubgroupClass (MulHyperideal G) G where
   neg_mem {I} := I.neg_mem'
 
 @[grind =] theorem mem_carrier : x ∈ I.carrier ↔ x ∈ I := Iff.rfl
+
 @[simp, grind =] theorem mem_toAddSubgroup : x ∈ I.toAddSubgroup ↔ x ∈ I := Iff.rfl
+
 @[simp] theorem coe_toAddSubgroup (I : MulHyperideal G) :
     (I.toAddSubgroup : Set G) = (I : Set G) := rfl
+
 theorem toAddSubgroup_injective :
     Function.Injective (MulHyperideal.toAddSubgroup (G := G)) := fun _ _ h ↦
   SetLike.coe_injective (congrArg (SetLike.coe (A := AddSubgroup G)) h)
@@ -294,20 +301,26 @@ theorem toAddSubgroup_injective :
     (R.hmul_right_subset r (h.subset (show x ∈ (L : Set G) from hx))).trans h.symm.subset
 
 theorem zero_mem (I : MulHyperideal G) : (0 : G) ∈ I := I.zero_mem'
+
 theorem add_mem (I : MulHyperideal G) {a b : G} (ha : a ∈ I) (hb : b ∈ I) : a + b ∈ I :=
   I.add_mem' ha hb
+
 theorem neg_mem (I : MulHyperideal G) {a : G} (ha : a ∈ I) : -a ∈ I := I.neg_mem' ha
+
 theorem sub_mem (I : MulHyperideal G) {a b : G} (ha : a ∈ I) (hb : b ∈ I) : a - b ∈ I :=
   _root_.sub_mem ha hb
 
 /-- Left absorption `x ∈ I → r ∘ x ⊆ I`. -/
 theorem hmul_left_subset (I : MulHyperideal G) (r : G) (hx : x ∈ I) :
     HyperMul.hmul r x ⊆ (I : Set G) := I.hmul_left_subset' r hx
+
 /-- Right absorption `x ∈ I → x ∘ r ⊆ I`. -/
 theorem hmul_right_subset (I : MulHyperideal G) (r : G) (hx : x ∈ I) :
     HyperMul.hmul x r ⊆ (I : Set G) := I.hmul_right_subset' r hx
+
 theorem hmul_zero_right_subset (I : MulHyperideal G) (r : G) :
     HyperMul.hmul r 0 ⊆ (I : Set G) := I.hmul_left_subset r I.zero_mem
+
 theorem zero_hmul_left_subset (I : MulHyperideal G) (r : G) :
     HyperMul.hmul 0 r ⊆ (I : Set G) := I.hmul_right_subset r I.zero_mem
 
@@ -315,19 +328,23 @@ theorem zero_hmul_left_subset (I : MulHyperideal G) (r : G) :
 theorem hmulSet_left_subset (I : MulHyperideal G) (A : Set G) {B : Set G} (hB : B ⊆ I) :
     hmulSet A B ⊆ (I : Set G) := fun _ hz ↦
   let ⟨r, _, _, hb, hz⟩ := mem_hmulSet_iff.mp hz; I.hmul_left_subset r (hB hb) hz
+
 /-- Setwise right absorption `A ⊆ I → hmulSet A B ⊆ I`. -/
 theorem hmulSet_right_subset (I : MulHyperideal G) {A : Set G} (hA : A ⊆ I) (B : Set G) :
     hmulSet A B ⊆ (I : Set G) := fun _ hz ↦
   let ⟨_, ha, r, _, hz⟩ := mem_hmulSet_iff.mp hz; I.hmul_right_subset r (hA ha) hz
+
 theorem hmulLeft_subset (I : MulHyperideal G) (r : G) {B : Set G} (hB : B ⊆ I) :
     hmulLeft r B ⊆ (I : Set G) := by
   rw [← hmulSet_singleton_left]; exact I.hmulSet_left_subset {r} hB
+
 theorem hmulRight_subset (I : MulHyperideal G) {A : Set G} (hA : A ⊆ I) (r : G) :
     hmulRight A r ⊆ (I : Set G) := by
   rw [← hmulSet_singleton_right]; exact I.hmulSet_right_subset hA {r}
 
 theorem sub_self_subset (I : MulHyperideal G) : (I : Set G) - (I : Set G) ⊆ (I : Set G) := by
   rintro _ ⟨a, ha, b, hb, rfl⟩; exact I.sub_mem ha hb
+
 theorem add_self_subset (I : MulHyperideal G) : (I : Set G) + (I : Set G) ⊆ (I : Set G) := by
   rintro _ ⟨a, ha, b, hb, rfl⟩; exact I.add_mem ha hb
 
@@ -420,16 +437,23 @@ theorem hmul_left_of_add_subset {t a v : G} (ha : a ∈ I) (hIJ : I ≤ J)
     ((Set.sub_subset_sub h (J.hmul_right_subset t (hIJ ha))).trans J.sub_self_subset)
 
 @[simp] theorem coe_top : ((⊤ : MulHyperideal G) : Set G) = Set.univ := rfl
+
 @[simp] theorem mem_top (x : G) : x ∈ (⊤ : MulHyperideal G) := trivial
+
 @[simp] theorem coe_inf (I J : MulHyperideal G) :
     ((I ⊓ J : MulHyperideal G) : Set G) = (I : Set G) ∩ J := rfl
+
 @[simp, grind =] theorem mem_inf : x ∈ I ⊓ J ↔ x ∈ I ∧ x ∈ J := Iff.rfl
+
 @[simp] theorem coe_sInf (𝒮 : Set (MulHyperideal G)) :
     ((sInf 𝒮 : MulHyperideal G) : Set G) = ⋂ I ∈ 𝒮, (I : Set G) := rfl
+
 @[simp, grind =] theorem mem_sInf {𝒮 : Set (MulHyperideal G)} :
     x ∈ sInf 𝒮 ↔ ∀ I ∈ 𝒮, x ∈ I := by rw [← SetLike.mem_coe, coe_sInf]; simp
+
 @[simp] theorem coe_iInf {ι : Sort*} (I : ι → MulHyperideal G) :
     ((⨅ i, I i : MulHyperideal G) : Set G) = ⋂ i, (I i : Set G) := by ext y; simp [iInf]
+
 @[simp, grind =] theorem mem_iInf {ι : Sort*} {I : ι → MulHyperideal G} :
     x ∈ ⨅ i, I i ↔ ∀ i, x ∈ I i := by rw [← SetLike.mem_coe, coe_iInf, Set.mem_iInter]; rfl
 
@@ -500,13 +524,18 @@ variable {G : Type*} [AddCommGroup G] [NonUnitalMulHyperring G]
 
 /-- Hyperideal generated by an arbitrary subset `X ⊆ G`. -/
 @[expose] def span (X : Set G) : MulHyperideal G := sInf {I : MulHyperideal G | X ⊆ I}
+
 lemma span_def (X : Set G) : span X = sInf {I : MulHyperideal G | X ⊆ I} := rfl
+
 theorem mem_span_iff {X : Set G} : x ∈ span X ↔ ∀ I : MulHyperideal G, X ⊆ I → x ∈ I := by
   rw [span_def, mem_sInf]; rfl
+
 theorem subset_span {X : Set G} : X ⊆ (span X : Set G) := fun _ hx ↦
   mem_span_iff.mpr fun _ hI ↦ hI hx
+
 @[simp] theorem span_le {X : Set G} : span X ≤ I ↔ X ⊆ (I : Set G) :=
   ⟨subset_span.trans, fun h _ hx ↦ mem_span_iff.mp hx I h⟩
+
 theorem span_mono {X Y : Set G} (hXY : X ⊆ Y) : span X ≤ span Y :=
   span_le.mpr (hXY.trans subset_span)
 
@@ -515,9 +544,12 @@ theorem span_mono {X Y : Set G} (hXY : X ⊆ Y) : span X ≤ span Y :=
   ⟨fun X _ ↦ span X, fun _ _ ↦ span_le, fun _ ↦ subset_span, fun _ _ ↦ rfl⟩
 
 @[simp] theorem span_empty : span (∅ : Set G) = ⊥ := giSpan.gc.l_bot
+
 @[simp] theorem span_zero_eq_bot : span {(0 : G)} = ⊥ :=
   le_antisymm (span_le.mpr (Set.singleton_subset_iff.mpr (⊥ : MulHyperideal G).zero_mem)) bot_le
+
 @[simp] theorem span_coe (I : MulHyperideal G) : span (I : Set G) = I := giSpan.l_u_eq I
+
 theorem span_union (X Y : Set G) : span (X ∪ Y) = span X ⊔ span Y := giSpan.gc.l_sup
 
 /-- Left residual hyperideal `{x : G | hmulLeft x K ⊆ L}` in a `NonUnitalMulHyperring`. -/
@@ -577,11 +609,14 @@ instance instMul : Mul (MulHyperideal G) where
   mul I J := span (hmulSet (I : Set G) (J : Set G))
 
 lemma mul_def (I J : MulHyperideal G) : I * J = span (hmulSet (I : Set G) (J : Set G)) := rfl
+
 theorem hmulSet_subset_mul (I J : MulHyperideal G) :
     hmulSet (I : Set G) (J : Set G) ⊆ (I * J : Set G) := subset_span
+
 theorem hmul_subset_mul {a b : G} (ha : a ∈ I) (hb : b ∈ J) :
     HyperMul.hmul a b ⊆ (I * J : Set G) :=
   (hmul_subset_hmulSet ha hb).trans (hmulSet_subset_mul I J)
+
 @[simp] theorem mul_le_iff : I * J ≤ K ↔ hmulSet (I : Set G) (J : Set G) ⊆ (K : Set G) := span_le
 
 theorem le_lcolon_iff {I K L : MulHyperideal G} : I ≤ lcolon L K ↔ I * K ≤ L := by
@@ -599,8 +634,11 @@ theorem le_rcolon_iff {I K L : MulHyperideal G} : K ≤ rcolon L I ↔ I * K ≤
       h (mem_hmulSet_iff.mpr ⟨a, ha, k, hk, hzak⟩)⟩
 
 theorem mul_le_left : I * J ≤ I := mul_le_iff.mpr (I.hmulSet_right_subset Set.Subset.rfl _)
+
 theorem mul_le_right : I * J ≤ J := mul_le_iff.mpr (J.hmulSet_left_subset _ Set.Subset.rfl)
+
 theorem mul_le_inf : I * J ≤ I ⊓ J := le_inf mul_le_left mul_le_right
+
 theorem mul_mono {I₁ I₂ J₁ J₂ : MulHyperideal G} (hI : I₁ ≤ I₂) (hJ : J₁ ≤ J₂) :
     I₁ * J₁ ≤ I₂ * J₂ :=
   mul_le_iff.mpr ((hmulSet_mono hI hJ).trans (hmulSet_subset_mul I₂ J₂))
@@ -627,7 +665,9 @@ instance instSemigroup : Semigroup (MulHyperideal G) where
       exact hmul_subset_mul (hmul_subset_mul ha hb hu) hc hzu
 
 @[simp] theorem bot_mul (I : MulHyperideal G) : ⊥ * I = ⊥ := le_antisymm mul_le_left bot_le
+
 @[simp] theorem mul_bot (I : MulHyperideal G) : I * ⊥ = ⊥ := le_antisymm mul_le_right bot_le
+
 /-- Right distributivity `(I ⊔ J) * K = I * K ⊔ J * K` of hyperideal multiplication over `⊔`. -/
 theorem sup_mul (I J K : MulHyperideal G) : (I ⊔ J) * K = I * K ⊔ J * K := by
   refine le_antisymm (mul_le_iff.mpr ?_) (sup_le (mul_mono le_sup_left le_rfl)
@@ -635,6 +675,7 @@ theorem sup_mul (I J K : MulHyperideal G) : (I ⊔ J) * K = I * K ⊔ J * K := b
   rw [coe_sup, coe_sup]
   exact (NonUnitalMulHyperring.add_hmulSet_subset (I : Set G) (J : Set G) (K : Set G)).trans
     (Set.add_subset_add (hmulSet_subset_mul I K) (hmulSet_subset_mul J K))
+
 /-- Left distributivity `I * (J ⊔ K) = I * J ⊔ I * K` of hyperideal multiplication over `⊔`. -/
 theorem mul_sup (I J K : MulHyperideal G) : I * (J ⊔ K) = I * J ⊔ I * K := by
   refine le_antisymm (mul_le_iff.mpr ?_) (sup_le (mul_mono le_rfl le_sup_left)
@@ -654,18 +695,22 @@ theorem eq_top_iff_one_mem : I = ⊤ ↔ (1 : G) ∈ I :=
     ⟨fun _ ↦ mem_top x, fun _ ↦ I.hmul_left_subset x h1 (MulHyperring.mem_hmul_one x)⟩⟩
 
 theorem ne_top_iff_one_not_mem : I ≠ ⊤ ↔ (1 : G) ∉ I := eq_top_iff_one_mem.not
+
 @[simp] theorem span_singleton_one : span ({(1 : G)} : Set G) = ⊤ :=
   eq_top_iff_one_mem.mpr (subset_span rfl)
+
 theorem span_singleton_le_iff_mem {x : G} : span {x} ≤ I ↔ x ∈ I := by
   rw [span_le, Set.singleton_subset_iff, SetLike.mem_coe]
 
 /-- `1 : MulHyperideal G` is the top hyperideal `⊤`. -/
 instance instOne : One (MulHyperideal G) := ⟨⊤⟩
+
 theorem one_eq_top : (1 : MulHyperideal G) = ⊤ := rfl
 
 @[simp] theorem top_mul (I : MulHyperideal G) : ⊤ * I = I :=
   le_antisymm mul_le_right fun _ hx ↦
     hmulSet_subset_mul ⊤ I (mem_hmulSet_iff.mpr ⟨1, mem_top 1, _, hx, MulHyperring.mem_one_hmul _⟩)
+
 @[simp] theorem mul_top (I : MulHyperideal G) : I * ⊤ = I :=
   le_antisymm mul_le_left fun _ hx ↦
     hmulSet_subset_mul I ⊤ (mem_hmulSet_iff.mpr ⟨_, hx, 1, mem_top 1, MulHyperring.mem_hmul_one _⟩)
@@ -677,6 +722,7 @@ instance instMonoid : Monoid (MulHyperideal G) where
   mul_one := mul_top
 
 @[simp] theorem pow_zero_eq_top (I : MulHyperideal G) : I ^ 0 = ⊤ := rfl
+
 /-- Positive powers of a hyperideal satisfy `I ^ n ≤ I` (`0 < n`). -/
 theorem pow_le_self {n : ℕ} (hn : 0 < n) : I ^ n ≤ I := by
   cases n with
@@ -696,6 +742,7 @@ theorem hpowSet_subset_pow (I : MulHyperideal G) :
 theorem hpow_subset_pow {x : G} (hx : x ∈ I) (n : ℕ) :
     hpow x n ⊆ ((I ^ n : MulHyperideal G) : Set G) :=
   (hpow_subset_hpowSet hx n).trans (hpowSet_subset_pow I n)
+
 theorem hpow_subset {x : G} (hx : x ∈ I) {n : ℕ} (hn : 0 < n) : hpow x n ⊆ (I : Set G) :=
   (hpow_subset_pow hx n).trans (pow_le_self hn)
 
@@ -713,8 +760,10 @@ instance instCommMonoid : CommMonoid (MulHyperideal G) where
 
 @[simp, grind =] theorem mem_colon_iff {A B : MulHyperideal G} {x : G} :
     x ∈ colon A B ↔ hmulLeft x (B : Set G) ⊆ (A : Set G) := Iff.rfl
+
 /-- Galois residuation `C ≤ colon A B ↔ C * B ≤ A`. -/
 theorem le_colon_iff {A B C : MulHyperideal G} : C ≤ colon A B ↔ C * B ≤ A := le_lcolon_iff
+
 theorem self_le_colon (A B : MulHyperideal G) : A ≤ colon A B := le_colon_iff.mpr mul_le_left
 
 /-- Element colon hyperideal `(A : u) = {x : G | hmul x u ⊆ A}` in a `CommMulHyperring`. -/
@@ -731,8 +780,10 @@ theorem self_le_colon (A B : MulHyperideal G) : A ≤ colon A B := le_colon_iff.
 
 @[simp, grind =] theorem mem_colonElem_iff {A : MulHyperideal G} {u x : G} :
     x ∈ colonElem A u ↔ HyperMul.hmul x u ⊆ (A : Set G) := Iff.rfl
+
 theorem self_le_colonElem (A : MulHyperideal G) (u : G) : A ≤ colonElem A u :=
   fun _ hx ↦ A.hmul_right_subset u hx
+
 /-- `colonElem A u = ⊤` holds if and only if `u ∈ A`. -/
 theorem colonElem_eq_top_iff {A : MulHyperideal G} {u : G} : colonElem A u = ⊤ ↔ u ∈ A := by
   rw [eq_top_iff_one_mem, mem_colonElem_iff]
@@ -756,6 +807,7 @@ theorem hmulLeft_span_subset_iff {t : G} {X : Set G} {J : MulHyperideal G} :
 @[simp] theorem hmulLeft_span_singleton_subset_iff {t u : G} {J : MulHyperideal G} :
     hmulLeft t (span {u} : Set G) ⊆ (J : Set G) ↔ HyperMul.hmul t u ⊆ (J : Set G) := by
   rw [hmulLeft_span_subset_iff, hmulLeft_singleton]
+
 /-- `colon A (span {u})` coincides with `colonElem A u`. -/
 theorem colon_span_singleton_eq_colonElem (A : MulHyperideal G) (u : G) :
     colon A (span {u}) = colonElem A u := by ext x; simp
@@ -775,17 +827,21 @@ theorem span_mul_span (X Y : Set G) : span X * span Y = span (hmulSet X Y) := by
 theorem span_singleton_mul_span_singleton (u v : G) :
     span {u} * span {v} = span (HyperMul.hmul u v) := by
   rw [span_mul_span, hmulSet_singleton_singleton]
+
 theorem span_singleton_mul_span_singleton_le_iff {u v : G} {J : MulHyperideal G} :
     span {u} * span {v} ≤ J ↔ HyperMul.hmul u v ⊆ (J : Set G) := by
   rw [span_singleton_mul_span_singleton, span_le]
+
 /-- Powers of `span X` satisfy `(span X) ^ n = span (hpowSet X n)` for all `n : ℕ`. -/
 theorem span_pow (X : Set G) : ∀ n : ℕ, (span X) ^ n = span (hpowSet X n)
   | 0 => by rw [pow_zero_eq_top, hpowSet_zero, span_singleton_one]
   | 1 => by simp
   | n + 2 => by rw [pow_succ', span_pow X (n + 1), span_mul_span, hpowSet_succ_succ]
+
 /-- Powers of a principal hyperideal satisfy `(span {x}) ^ n = span (hpow x n)`. -/
 theorem span_singleton_pow (x : G) (n : ℕ) : (span {x}) ^ n = span (hpow x n) := by
   rw [span_pow, hpowSet_singleton]
+
 @[simp] theorem span_singleton_pow_le_iff {x : G} {n : ℕ} {J : MulHyperideal G} :
     (span {x}) ^ n ≤ J ↔ hpow x n ⊆ (J : Set G) := by rw [span_singleton_pow, span_le]
 
@@ -825,6 +881,7 @@ theorem coe_span_of_nonempty {X : Set G} (hX : X.Nonempty) :
       (mem_hmulSet_iff.mpr ⟨1, trivial, x, hx, MulHyperring.mem_one_hmul x⟩)
   · exact (AddSubgroup.closure_le (span X).toAddSubgroup).mpr
       ((span X).hmulSet_left_subset Set.univ subset_span)
+
 /-- Explicit additive-closure description of a principal hyperideal `span {x}`. -/
 theorem coe_span_singleton (x : G) :
     (span {x} : Set G) = (AddSubgroup.closure (hmulRight Set.univ x) : Set G) := by
@@ -846,6 +903,7 @@ lemma isCHyperideal_def (A : MulHyperideal G) :
     A.IsCHyperideal =
       ∀ (a : G) (l : List G),
         (hmulList1 a l ∩ (A : Set G)).Nonempty → hmulList1 a l ⊆ (A : Set G) := rfl
+
 @[grind =] theorem isCHyperideal_iff {A : MulHyperideal G} :
     A.IsCHyperideal ↔
       ∀ (a : G) (l : List G),
@@ -876,11 +934,13 @@ theorem IsCHyperideal.hmulLeft_hpow_subset_of_inter_nonempty {U : Type*} [AddCom
   exact hA t (x :: List.replicate k x) h
 
 theorem IsCHyperideal.top : (⊤ : MulHyperideal G).IsCHyperideal := fun _ _ _ x _ ↦ mem_top x
+
 theorem IsCHyperideal.inf {A B : MulHyperideal G} (hA : A.IsCHyperideal) (hB : B.IsCHyperideal) :
     (A ⊓ B).IsCHyperideal := fun a l ⟨z, hz, hzAB⟩ ↦ by
   rw [SetLike.mem_coe, mem_inf] at hzAB
   rw [coe_inf]
   exact Set.subset_inter (hA a l ⟨z, hz, hzAB.1⟩) (hB a l ⟨z, hz, hzAB.2⟩)
+
 theorem IsCHyperideal.sInf {𝒮 : Set (MulHyperideal G)} (h𝒮 : ∀ I ∈ 𝒮, I.IsCHyperideal) :
     (sInf 𝒮).IsCHyperideal := fun a l ⟨z, hz, hzS⟩ _ hw ↦
   mem_sInf.mpr fun I hI ↦ h𝒮 I hI a l ⟨z, hz, mem_sInf.mp hzS I hI⟩ hw
@@ -934,12 +994,14 @@ theorem IsStrongCHyperideal.isCHyperideal {A : MulHyperideal G} (hA : A.IsStrong
 
 theorem IsStrongCHyperideal.top : (⊤ : MulHyperideal G).IsStrongCHyperideal :=
   fun _ _ _ x _ ↦ mem_top x
+
 theorem IsStrongCHyperideal.inf {A B : MulHyperideal G} (hA : A.IsStrongCHyperideal)
     (hB : B.IsStrongCHyperideal) : (A ⊓ B).IsStrongCHyperideal :=
   fun terms hne ⟨z, hz, hzAB⟩ ↦ by
     rw [SetLike.mem_coe, mem_inf] at hzAB
     rw [coe_inf]
     exact Set.subset_inter (hA terms hne ⟨z, hz, hzAB.1⟩) (hB terms hne ⟨z, hz, hzAB.2⟩)
+
 theorem IsStrongCHyperideal.sInf {𝒮 : Set (MulHyperideal G)}
     (h𝒮 : ∀ I ∈ 𝒮, I.IsStrongCHyperideal) : (sInf 𝒮).IsStrongCHyperideal :=
   fun terms hne ⟨z, hz, hzS⟩ _ hw ↦
@@ -951,8 +1013,10 @@ theorem IsStrongCHyperideal.sInf {𝒮 : Set (MulHyperideal G)}
 
 lemma pureCore_def (A : MulHyperideal G) :
     A.pureCore = {x ∈ (A : Set G) | x ∈ hmulLeft x (A : Set G)} := rfl
+
 @[simp, grind =] theorem mem_pureCore_iff {A : MulHyperideal G} {x : G} :
     x ∈ A.pureCore ↔ x ∈ A ∧ x ∈ hmulLeft x (A : Set G) := Iff.rfl
+
 theorem pureCore_subset (A : MulHyperideal G) : A.pureCore ⊆ (A : Set G) := fun _ h ↦ h.1
 
 /-- A hyperideal `A` is pure if `(A : Set G) = A.pureCore` (equivalently
@@ -960,6 +1024,7 @@ theorem pureCore_subset (A : MulHyperideal G) : A.pureCore ⊆ (A : Set G) := fu
 @[expose] def IsPure (A : MulHyperideal G) : Prop := (A : Set G) = A.pureCore
 
 lemma isPure_def (A : MulHyperideal G) : A.IsPure = ((A : Set G) = A.pureCore) := rfl
+
 @[grind =] theorem isPure_iff {A : MulHyperideal G} :
     A.IsPure ↔ ∀ x ∈ A, x ∈ hmulLeft x (A : Set G) :=
   ⟨fun h x hx ↦ (h ▸ hx : x ∈ A.pureCore).2,
@@ -983,13 +1048,16 @@ variable {G G₁ G₂ : Type*} [AddCommGroup G] [One G] [MulHyperring G]
 lemma isMulClosedSubset_def (S : Set G) :
     IsMulClosedSubset S =
       ((1 : G) ∈ S ∧ ∀ ⦃s₁ s₂ : G⦄, s₁ ∈ S → s₂ ∈ S → (HyperMul.hmul s₁ s₂ ∩ S).Nonempty) := rfl
+
 @[grind =] theorem isMulClosedSubset_iff {S : Set G} :
     IsMulClosedSubset S ↔
       (1 : G) ∈ S ∧ ∀ ⦃s₁ s₂ : G⦄, s₁ ∈ S → s₂ ∈ S → (HyperMul.hmul s₁ s₂ ∩ S).Nonempty := Iff.rfl
 
 theorem IsMulClosedSubset.one_mem {S : Set G} (hS : IsMulClosedSubset S) : (1 : G) ∈ S := hS.1
+
 theorem IsMulClosedSubset.nonempty {S : Set G} (hS : IsMulClosedSubset S) : S.Nonempty :=
   ⟨1, hS.1⟩
+
 theorem IsMulClosedSubset.hmul_inter_nonempty {S : Set G} (hS : IsMulClosedSubset S)
     {s₁ s₂ : G} (h₁ : s₁ ∈ S) (h₂ : s₂ ∈ S) : (HyperMul.hmul s₁ s₂ ∩ S).Nonempty := hS.2 h₁ h₂
 
@@ -1057,8 +1125,10 @@ theorem IsMulClosedSubset.pi {ι : Type*} {H : ι → Type*}
 
 lemma mulClosedSaturation_def (S : Set G) :
     mulClosedSaturation S = {a : G | ∃ b : G, (HyperMul.hmul a b ∩ S).Nonempty} := rfl
+
 @[grind =] theorem mem_mulClosedSaturation_iff {S : Set G} {a : G} :
     a ∈ mulClosedSaturation S ↔ ∃ b : G, (HyperMul.hmul a b ∩ S).Nonempty := Iff.rfl
+
 theorem subset_mulClosedSaturation (S : Set G) : S ⊆ mulClosedSaturation S :=
   fun a ha ↦ ⟨1, a, MulHyperring.mem_hmul_one a, ha⟩
 

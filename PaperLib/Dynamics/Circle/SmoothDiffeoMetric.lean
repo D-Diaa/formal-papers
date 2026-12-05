@@ -73,14 +73,19 @@ lemma toDiff_apply (f : SmoothCircleDiff) (x : UnitAddCircle) : f.toDiff x = f x
 
 noncomputable instance instOne : One SmoothCircleDiff :=
   ⟨⟨1, orientationPreservingDiffSubgroup.one_mem⟩⟩
+
 noncomputable instance instMul : Mul SmoothCircleDiff :=
   ⟨fun f g ↦ ⟨f.toDiff * g.toDiff, orientationPreservingDiffSubgroup.mul_mem f.2 g.2⟩⟩
+
 noncomputable instance instInv : Inv SmoothCircleDiff :=
   ⟨fun f ↦ ⟨f.toDiff⁻¹, orientationPreservingDiffSubgroup.inv_mem f.2⟩⟩
+
 noncomputable instance instDiv : Div SmoothCircleDiff :=
   ⟨fun f g ↦ ⟨f.toDiff / g.toDiff, orientationPreservingDiffSubgroup.div_mem f.2 g.2⟩⟩
+
 noncomputable instance instPowNat : Pow SmoothCircleDiff ℕ :=
   ⟨fun f n ↦ ⟨f.toDiff ^ n, orientationPreservingDiffSubgroup.pow_mem f.2 n⟩⟩
+
 noncomputable instance instPowInt : Pow SmoothCircleDiff ℤ :=
   ⟨fun f n ↦ ⟨f.toDiff ^ n, orientationPreservingDiffSubgroup.zpow_mem f.2 n⟩⟩
 
@@ -90,32 +95,41 @@ noncomputable instance instGroup : Group SmoothCircleDiff :=
 
 /-- Coercion of `1 : SmoothCircleDiff` to `toDiff`. -/
 @[simp, grind =] lemma toDiff_one : (1 : SmoothCircleDiff).toDiff = 1 := rfl
+
 /-- Coercion of `f * g` to `toDiff`. -/
 @[simp, grind =] lemma toDiff_mul (f g : SmoothCircleDiff) :
     (f * g).toDiff = f.toDiff * g.toDiff := rfl
+
 /-- Coercion of `f⁻¹` to `toDiff`. -/
 @[simp, grind =] lemma toDiff_inv (f : SmoothCircleDiff) : f⁻¹.toDiff = f.toDiff⁻¹ := rfl
+
 /-- Pointwise evaluation of `1 : SmoothCircleDiff`. -/
 @[simp, grind =] lemma one_apply (x : UnitAddCircle) : (1 : SmoothCircleDiff) x = x := rfl
+
 /-- Pointwise evaluation of composition `f * g`. -/
 @[simp, grind =] lemma mul_apply (f g : SmoothCircleDiff) (x : UnitAddCircle) :
     (f * g) x = f (g x) := rfl
+
 /-- Pointwise evaluation of inverse `f⁻¹`. -/
 @[simp, grind =] lemma inv_apply (f : SmoothCircleDiff) (x : UnitAddCircle) :
     f⁻¹ x = f.toDiff.symm x := rfl
 
 /-- `SmoothCircleDiff` acts surjectively on `UnitAddCircle`. -/
 theorem surjective (f : SmoothCircleDiff) : Surjective f := f.toDiff.surjective
+
 /-- `SmoothCircleDiff` acts injectively on `UnitAddCircle`. -/
 theorem injective (f : SmoothCircleDiff) : Injective f := f.toDiff.injective
 
 /-- Underlying circle homeomorphism of `f : SmoothCircleDiff`. -/
 @[expose] noncomputable def toHomeomorph (f : SmoothCircleDiff) : UnitAddCircle ≃ₜ UnitAddCircle :=
   f.toDiff.toHomeomorph
+
 /-- Definitional equality for `SmoothCircleDiff.toHomeomorph`. -/
 lemma toHomeomorph_def (f : SmoothCircleDiff) : f.toHomeomorph = f.toDiff.toHomeomorph := rfl
+
 /-- Coercion of `f.toHomeomorph` to a function agrees with `f`. -/
 @[simp, grind =] lemma coe_toHomeomorph (f : SmoothCircleDiff) : ⇑f.toHomeomorph = f := rfl
+
 /-- Evaluation of `f.toHomeomorph.symm` agrees with `f⁻¹`. -/
 @[simp, grind =] lemma toHomeomorph_symm_apply (f : SmoothCircleDiff) (x : UnitAddCircle) :
     f.toHomeomorph.symm x = f⁻¹ x := rfl
@@ -135,17 +149,22 @@ theorem isOrientationPreserving (f : SmoothCircleDiff) :
 @[expose] noncomputable def rot (α : ℝ) : SmoothCircleDiff :=
   ⟨circleRotDiffeo (α : UnitAddCircle),
     circleRotDiffeo_mem_orientationPreservingDiffSubgroup (α : UnitAddCircle)⟩
+
 /-- Definitional equality for `SmoothCircleDiff.rot`. -/
 lemma rot_def (α : ℝ) : rot α = ⟨circleRotDiffeo (α : UnitAddCircle),
     circleRotDiffeo_mem_orientationPreservingDiffSubgroup (α : UnitAddCircle)⟩ := rfl
+
 /-- Evaluation of `rot α` on a real representative `(x : UnitAddCircle)`. -/
 @[simp, grind =] lemma rot_coe (α x : ℝ) :
     rot α (x : UnitAddCircle) = ((x + α : ℝ) : UnitAddCircle) := rfl
+
 /-- Zero rotation is the identity element `1`. -/
 @[simp] theorem rot_zero : rot 0 = 1 := by ext x; simp [rot_def]
+
 /-- Addition of angles corresponds to multiplication in `SmoothCircleDiff`. -/
 theorem rot_add (α β : ℝ) : rot (α + β) = rot α * rot β := by
   ext x; simp [rot_def, circleRotDiffeo_add]
+
 /-- Negating the angle inverts `rot α`. -/
 theorem rot_neg (α : ℝ) : rot (-α) = (rot α)⁻¹ := by ext x; simp [rot_def, circleRotDiffeo_neg]
 
@@ -156,11 +175,13 @@ lift. -/
     SmoothCircleDiff :=
   ⟨diffeomorphOfSmoothLift F hF hper hderiv,
     diffeomorphOfSmoothLift_mem_orientationPreservingDiffSubgroup F hF hper hderiv⟩
+
 /-- Definitional equality for `SmoothCircleDiff.ofSmoothLift`. -/
 lemma ofSmoothLift_def (F : ℝ → ℝ) (hF : ContDiff ℝ ∞ F)
     (hper : ∀ x : ℝ, F (x + 1) = F x + 1) (hderiv : ∀ x : ℝ, 0 < deriv F x) :
     ofSmoothLift F hF hper hderiv = ⟨diffeomorphOfSmoothLift F hF hper hderiv,
       diffeomorphOfSmoothLift_mem_orientationPreservingDiffSubgroup F hF hper hderiv⟩ := rfl
+
 /-- Evaluation of `SmoothCircleDiff.ofSmoothLift` on `(u : UnitAddCircle)`. -/
 @[simp, grind =] lemma ofSmoothLift_coe (F : ℝ → ℝ) (hF : ContDiff ℝ ∞ F)
     (hper : ∀ x : ℝ, F (x + 1) = F x + 1) (hderiv : ∀ x : ℝ, 0 < deriv F x) (u : ℝ) :
@@ -192,28 +213,35 @@ theorem exists_normalized_smooth_lift (f : SmoothCircleDiff) :
 $F_0(0) \in [0, 1)$. -/
 @[expose] noncomputable def normalizedLift (f : SmoothCircleDiff) : ℝ → ℝ :=
   Classical.choose (exists_normalized_smooth_lift f)
+
 /-- Definitional equality for `SmoothCircleDiff.normalizedLift`. -/
 lemma normalizedLift_def (f : SmoothCircleDiff) :
     normalizedLift f = Classical.choose (exists_normalized_smooth_lift f) := rfl
+
 /-- `f.normalizedLift` is $C^\infty$. -/
 theorem contDiff_normalizedLift (f : SmoothCircleDiff) : ContDiff ℝ ∞ f.normalizedLift :=
   (Classical.choose_spec (exists_normalized_smooth_lift f)).1
+
 /-- `f.normalizedLift` lifts `f` along $\mathbb{R} \to \mathbb{S}$. -/
 @[simp, grind =] theorem coe_normalizedLift (f : SmoothCircleDiff) (x : ℝ) :
     (f.normalizedLift x : UnitAddCircle) = f (x : UnitAddCircle) :=
   ((Classical.choose_spec (exists_normalized_smooth_lift f)).2.1 x).symm
+
 /-- `f.normalizedLift` satisfies $F_0(x + 1) = F_0(x) + 1$. -/
 theorem normalizedLift_add_one (f : SmoothCircleDiff) (x : ℝ) :
     f.normalizedLift (x + 1) = f.normalizedLift x + 1 :=
   (Classical.choose_spec (exists_normalized_smooth_lift f)).2.2.1 x
+
 /-- `f.normalizedLift` has strictly positive derivative everywhere. -/
 theorem deriv_normalizedLift_pos (f : SmoothCircleDiff) (x : ℝ) :
     0 < deriv f.normalizedLift x :=
   (Classical.choose_spec (exists_normalized_smooth_lift f)).2.2.2.1 x
+
 /-- `f.normalizedLift 0` lies in `[0, 1)`. -/
 theorem normalizedLift_zero_mem_Ico (f : SmoothCircleDiff) :
     f.normalizedLift 0 ∈ Ico (0 : ℝ) 1 :=
   (Classical.choose_spec (exists_normalized_smooth_lift f)).2.2.2.2
+
 /-- `f.normalizedLift` is a degree-one continuous lift of `f`. -/
 theorem isCircleDeg1MapLift_normalizedLift (f : SmoothCircleDiff) :
     IsCircleDeg1MapLift f.normalizedLift f :=
@@ -546,21 +574,27 @@ lemma ckDist_def (k : ℕ) (f g : SmoothCircleDiff) :
 /-- `ckDiffSeminorm k f g ≤ ckDist k f g`. -/
 theorem ckDiffSeminorm_le_ckDist (k : ℕ) (f g : SmoothCircleDiff) :
     ckDiffSeminorm k f g ≤ ckDist k f g := le_max_left _ _
+
 /-- `ckDiffSeminorm k f⁻¹ g⁻¹ ≤ ckDist k f g`. -/
 theorem ckDiffSeminorm_inv_le_ckDist (k : ℕ) (f g : SmoothCircleDiff) :
     ckDiffSeminorm k f⁻¹ g⁻¹ ≤ ckDist k f g := le_max_right _ _
+
 /-- `ckDist` is invariant under inversion. -/
 @[simp] theorem ckDist_inv (k : ℕ) (f g : SmoothCircleDiff) :
     ckDist k f⁻¹ g⁻¹ = ckDist k f g := by simp only [ckDist_def, inv_inv, max_comm]
+
 /-- `ckDist` is nonnegative. -/
 theorem ckDist_nonneg (k : ℕ) (f g : SmoothCircleDiff) : 0 ≤ ckDist k f g :=
   (ckDiffSeminorm_nonneg k f g).trans (ckDiffSeminorm_le_ckDist k f g)
+
 /-- `ckDist k f f = 0`. -/
 @[simp] theorem ckDist_self (k : ℕ) (f : SmoothCircleDiff) : ckDist k f f = 0 := by
   simp [ckDist_def]
+
 /-- `ckDist` is symmetric. -/
 theorem ckDist_comm (k : ℕ) (f g : SmoothCircleDiff) : ckDist k f g = ckDist k g f := by
   simp only [ckDist_def, ckDiffSeminorm_comm]
+
 /-- `ckDist` satisfies the triangle inequality. -/
 theorem ckDist_triangle (k : ℕ) (f g h : SmoothCircleDiff) :
     ckDist k f h ≤ ckDist k f g + ckDist k g h :=
@@ -568,12 +602,14 @@ theorem ckDist_triangle (k : ℕ) (f g h : SmoothCircleDiff) :
       (add_le_add (ckDiffSeminorm_le_ckDist k f g) (ckDiffSeminorm_le_ckDist k g h)))
     ((ckDiffSeminorm_triangle k f⁻¹ g⁻¹ h⁻¹).trans
       (add_le_add (ckDiffSeminorm_inv_le_ckDist k f g) (ckDiffSeminorm_inv_le_ckDist k g h)))
+
 /-- `ckDist k f g = 0` iff `f = g`. -/
 theorem ckDist_eq_zero_iff (k : ℕ) (f g : SmoothCircleDiff) : ckDist k f g = 0 ↔ f = g := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ ckDist_self k f⟩
   have h0 : c0Dist f g ≤ 0 :=
     (c0Dist_le_ckDiffSeminorm k f g).trans ((ckDiffSeminorm_le_ckDist k f g).trans h.le)
   exact (c0Dist_eq_zero_iff f g).mp (le_antisymm h0 (c0Dist_nonneg f g))
+
 /-- `ckDist` is monotone in `k`. -/
 theorem ckDist_mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (f g : SmoothCircleDiff) :
     ckDist k₁ f g ≤ ckDist k₂ f g := by

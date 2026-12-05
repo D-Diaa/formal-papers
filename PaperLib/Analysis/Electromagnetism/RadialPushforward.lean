@@ -54,7 +54,9 @@ section RadialAngularProjectors
 
 /-- Outer product $(u \otimes v)_{ij} = u_i v_j$ of two real vectors in $\mathbb{R}^3$. -/
 def vecOuter (u v : Vec3R) : Mat3R := Matrix.of fun i j ↦ u i * v j
+
 lemma vecOuter_def (u v : Vec3R) : vecOuter u v = Matrix.of fun i j ↦ u i * v j := rfl
+
 @[simp, grind =] lemma vecOuter_apply (u v : Vec3R) (i j : Fin 3) :
     vecOuter u v i j = u i * v j := rfl
 
@@ -80,14 +82,18 @@ theorem vecOuter_mul_vecOuter (u₁ v₁ u₂ v₂ : Vec3R) :
 /-- Radial orthogonal projection $P_r(x) = \hat{x} \otimes \hat{x}$. -/
 noncomputable def radialProj (x : Vec3R) : Mat3R :=
   vecOuter (unitRadialNormal x) (unitRadialNormal x)
+
 lemma radialProj_def (x : Vec3R) :
     radialProj x = vecOuter (unitRadialNormal x) (unitRadialNormal x) := rfl
+
 @[simp, grind =] lemma radialProj_apply (x : Vec3R) (i j : Fin 3) :
     radialProj x i j = unitRadialNormal x i * unitRadialNormal x j := rfl
 
 /-- Angular orthogonal projection $P_\theta(x) = I - P_r(x)$. -/
 noncomputable def angularProj (x : Vec3R) : Mat3R := 1 - radialProj x
+
 lemma angularProj_def (x : Vec3R) : angularProj x = 1 - radialProj x := rfl
+
 @[simp, grind =] lemma angularProj_apply (x : Vec3R) (i j : Fin 3) :
     angularProj x i j = (1 : Mat3R) i j - radialProj x i j := rfl
 
@@ -259,16 +265,20 @@ section RadialBlowUp
 /-- General affine radial blow-up $F_{a,b}(y) = (a + b |y|) \hat{y}$. -/
 noncomputable def radialBlowUpMap (a b : ℝ) (y : Vec3R) : Vec3R :=
   (a + b * euclidNormR y) • unitRadialNormal y
+
 lemma radialBlowUpMap_def (a b : ℝ) (y : Vec3R) :
     radialBlowUpMap a b y = (a + b * euclidNormR y) • unitRadialNormal y := rfl
+
 @[simp, grind =] lemma radialBlowUpMap_apply (a b : ℝ) (y : Vec3R) (i : Fin 3) :
     radialBlowUpMap a b y i = (a + b * euclidNormR y) * unitRadialNormal y i := rfl
 
 /-- General affine radial inverse $F_{a,b}^{-1}(x) = \frac{|x| - a}{b} \hat{x}$. -/
 noncomputable def radialBlowUpInv (a b : ℝ) (x : Vec3R) : Vec3R :=
   ((euclidNormR x - a) / b) • unitRadialNormal x
+
 lemma radialBlowUpInv_def (a b : ℝ) (x : Vec3R) :
     radialBlowUpInv a b x = ((euclidNormR x - a) / b) • unitRadialNormal x := rfl
+
 @[simp, grind =] lemma radialBlowUpInv_apply (a b : ℝ) (x : Vec3R) (i : Fin 3) :
     radialBlowUpInv a b x i = ((euclidNormR x - a) / b) * unitRadialNormal x i := rfl
 
@@ -276,9 +286,11 @@ lemma radialBlowUpInv_def (a b : ℝ) (x : Vec3R) :
 $DF_{a,b}(y) = b P_r(y) + \frac{a + b |y|}{|y|} P_\theta(y)$. -/
 noncomputable def radialBlowUpJacobian (a b : ℝ) (y : Vec3R) : Mat3R :=
   b • radialProj y + ((a + b * euclidNormR y) / euclidNormR y) • angularProj y
+
 lemma radialBlowUpJacobian_def (a b : ℝ) (y : Vec3R) :
     radialBlowUpJacobian a b y =
       b • radialProj y + ((a + b * euclidNormR y) / euclidNormR y) • angularProj y := rfl
+
 @[simp, grind =] lemma radialBlowUpJacobian_apply (a b : ℝ) (y : Vec3R) (i j : Fin 3) :
     radialBlowUpJacobian a b y i j =
       b * radialProj y i j + ((a + b * euclidNormR y) / euclidNormR y) * angularProj y i j := rfl
@@ -287,9 +299,11 @@ lemma radialBlowUpJacobian_def (a b : ℝ) (y : Vec3R) :
 $(DF_{a,b}(y))^{-1} = b^{-1} P_r(y) + \frac{|y|}{a + b |y|} P_\theta(y)$. -/
 noncomputable def radialBlowUpJacobianInv (a b : ℝ) (y : Vec3R) : Mat3R :=
   b⁻¹ • radialProj y + (euclidNormR y / (a + b * euclidNormR y)) • angularProj y
+
 lemma radialBlowUpJacobianInv_def (a b : ℝ) (y : Vec3R) :
     radialBlowUpJacobianInv a b y =
       b⁻¹ • radialProj y + (euclidNormR y / (a + b * euclidNormR y)) • angularProj y := rfl
+
 @[simp, grind =] lemma radialBlowUpJacobianInv_apply (a b : ℝ) (y : Vec3R) (i j : Fin 3) :
     radialBlowUpJacobianInv a b y i j =
       b⁻¹ * radialProj y i j +
@@ -558,8 +572,10 @@ theorem pushforward_one_radialBlowUp {a b : ℝ} {x : Vec3R} (hx : x ≠ 0) (hb 
 /-- Spherical annulus $\{y \in \mathbb{R}^3 \mid r_1 < |y| < r_2\}$. -/
 def sphericalAnnulus (r₁ r₂ : ℝ) : Set Vec3R :=
   {y : Vec3R | r₁ < euclidNormR y ∧ euclidNormR y < r₂}
+
 lemma sphericalAnnulus_def (r₁ r₂ : ℝ) :
     sphericalAnnulus r₁ r₂ = {y : Vec3R | r₁ < euclidNormR y ∧ euclidNormR y < r₂} := rfl
+
 @[simp, grind =] lemma mem_sphericalAnnulus_iff (r₁ r₂ : ℝ) (y : Vec3R) :
     y ∈ sphericalAnnulus r₁ r₂ ↔ r₁ < euclidNormR y ∧ euclidNormR y < r₂ := Iff.rfl
 
@@ -667,7 +683,9 @@ section LinearRescaling
 
 /-- General isotropic linear rescaling $F_s(y) = s y$ on $\mathbb{R}^3$. -/
 def linearRescaleMap (s : ℝ) (y : Vec3R) : Vec3R := s • y
+
 lemma linearRescaleMap_def (s : ℝ) (y : Vec3R) : linearRescaleMap s y = s • y := rfl
+
 @[simp, grind =] lemma linearRescaleMap_apply (s : ℝ) (y : Vec3R) (i : Fin 3) :
     linearRescaleMap s y i = s * y i := rfl
 

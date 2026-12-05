@@ -45,10 +45,12 @@ namespace MeasureTheory
 section QuasiIndepAverage
 private abbrev linFormDep {n : ℕ} (q₁ q₂ : Fin n → ℤ) : Prop :=
   ∀ i₁ i₂ : Fin n, q₁ i₁ * q₂ i₂ = q₁ i₂ * q₂ i₁
+
 private lemma sum_const_mul_mul_eq {α : Type*} (S : Finset α) (C : ℝ) (f : α → ℝ) :
     ∑ x ∈ S, ∑ y ∈ S, C * f x * f y = C * (∑ x ∈ S, f x) ^ 2 := by
   rw [sq, sum_mul, mul_sum]; refine sum_congr rfl fun _ _ ↦ ?_
   rw [mul_sum, mul_sum]; exact sum_congr rfl fun _ _ ↦ by ring
+
 private lemma card_primShellEq_two_le {d : ℕ} (hd : 1 ≤ d) :
     (((linFormShellEq 2 d).filter fun v ↦ linFormGcd v = 1).card : ℝ) ≤ 16 * (d.totient : ℝ) := by
   classical
@@ -97,6 +99,7 @@ private lemma card_primShellEq_two_le {d : ℕ} (hd : 1 ≤ d) :
       (Nat.add_le_add card_image_le card_image_le)
     rw [card_product, show signs.card = 4 by decide] at h1; omega
   exact_mod_cast hcard_nat
+
 private lemma sum_Icc_gcd_div_le_card_divisors {s : ℕ} (hs : 1 ≤ s) :
     ∑ t ∈ Finset.Icc 1 s, (Nat.gcd t s : ℝ) / (s : ℝ) ≤ (s.divisors.card : ℝ) := by
   rw [← Finset.sum_div, div_le_iff₀ (Nat.cast_pos.mpr hs),
@@ -109,9 +112,11 @@ private lemma sum_Icc_gcd_div_le_card_divisors {s : ℕ} (hs : 1 ≤ s) :
             (by exact_mod_cast Nat.totient_le _) (Nat.cast_nonneg _)
       _ = (s : ℝ) := by exact_mod_cast Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors hd)).trans_eq
     (by rw [sum_const, nsmul_eq_mul])
+
 private lemma sum_Icc_inv_sq_le_two (N : ℕ) : ∑ e ∈ Finset.Icc 1 N, (1 : ℝ) / (e : ℝ) ^ 2 ≤ 2 :=
   (hasSum_zeta_two.summable.sum_le_tsum (Finset.Icc 1 N) fun _ _ ↦ by positivity).trans
     (by rw [hasSum_zeta_two.tsum_eq]; nlinarith [Real.pi_lt_d2, Real.pi_pos])
+
 private lemma sum_divisors_totient_mul_gcd_sq_div_le {k : ℕ} (hk : 1 ≤ k) :
     ∑ s ∈ k.divisors, ((k / s).totient : ℝ) *
         (∑ t ∈ Finset.Icc 1 s, ((Nat.gcd t s : ℝ) / (s : ℝ)) ^ 2) ≤ 2 * (k : ℝ) := by
@@ -159,6 +164,7 @@ private lemma sum_divisors_totient_mul_gcd_sq_div_le {k : ℕ} (hk : 1 ≤ k) :
         exact mul_le_mul_of_nonneg_left ((sum_le_sum_of_subset_of_nonneg
           (fun e he ↦ Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors he, Nat.divisor_le he⟩)
           fun _ _ _ ↦ by positivity).trans (sum_Icc_inv_sq_le_two k)) (Nat.cast_nonneg k)
+
 private lemma sum_dep_overlap_symm_le {n m : ℕ} (r : ℕ → ℝ) (hr : ∀ k, 0 ≤ r k) (Q : ℕ) :
     ∑ q₁ ∈ linFormShellLe n Q, ∑ q₂ ∈ linFormShellLe n Q,
       (if linFormDep q₁ q₂ then (Nat.gcd (linFormGcd q₁) (linFormGcd q₂) : ℝ) ^ m *
@@ -891,6 +897,7 @@ theorem exists_quasiIndep_linFormBallSet_two_two_harmonic (c : ℕ → Fin 2 →
   have hinv : Summable (fun k : ℕ ↦ (1 / 4 : ℝ) * (k : ℝ)⁻¹) :=
     Summable.of_nonneg_of_le (fun _ ↦ by positivity) hle hsum
   exact Real.not_summable_natCast_inv (by simpa using hinv.const_smul (4 : ℝ))
+
 /-- Unconditional critical-scale instantiation of `exists_quasiIndep_linFormBallSet_two_one` in
 dimension $(n, m) = (1, 2)$ for $b_k = 1 / (4 \max(k, 1)^3)$. -/
 theorem exists_quasiIndep_linFormBallSet_two_one_inv_cube (c : ℕ → Fin 2 → ℝ) :
@@ -918,6 +925,7 @@ theorem exists_quasiIndep_linFormBallSet_two_one_inv_cube (c : ℕ → Fin 2 →
   have hinv : Summable (fun k : ℕ ↦ (1 / 4 : ℝ) * (k : ℝ)⁻¹) :=
     Summable.of_nonneg_of_le (fun _ ↦ by positivity) hle hsum
   exact Real.not_summable_natCast_inv (by simpa using hinv.const_smul (4 : ℝ))
+
 /-- Unconditional inhomogeneous primitive Khintchine theorem in dimension $(n, m) = (2, 1)$ at the
 critical harmonic radius $r_k = 1 / (2 \max(k, 1))$. -/
 theorem volume_limsup_primitive_one_two_harmonic_eq_one (c : ℕ → Fin 1 → ℝ) :

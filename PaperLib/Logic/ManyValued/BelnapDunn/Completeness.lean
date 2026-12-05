@@ -468,18 +468,25 @@ end
 
 @[simp, grind =] lemma posExtFinset_var (v : V) :
     posExtFinset (var v) = Finset.univ.filter (Lit.pos v ∈ ·) := rfl
+
 @[simp, grind =] lemma posExtFinset_neg (φ : BDFormula V) :
     posExtFinset φ.neg = negExtFinset φ := rfl
+
 @[simp, grind =] lemma posExtFinset_and (φ ψ : BDFormula V) :
     posExtFinset (φ.and ψ) = posExtFinset φ ∩ posExtFinset ψ := rfl
+
 @[simp, grind =] lemma posExtFinset_or (φ ψ : BDFormula V) :
     posExtFinset (φ.or ψ) = posExtFinset φ ∪ posExtFinset ψ := rfl
+
 @[simp, grind =] lemma negExtFinset_var (v : V) :
     negExtFinset (var v) = Finset.univ.filter (Lit.neg v ∈ ·) := rfl
+
 @[simp, grind =] lemma negExtFinset_neg (φ : BDFormula V) :
     negExtFinset φ.neg = posExtFinset φ := rfl
+
 @[simp, grind =] lemma negExtFinset_and (φ ψ : BDFormula V) :
     negExtFinset (φ.and ψ) = negExtFinset φ ∪ negExtFinset ψ := rfl
+
 @[simp, grind =] lemma negExtFinset_or (φ ψ : BDFormula V) :
     negExtFinset (φ.or ψ) = negExtFinset φ ∩ negExtFinset ψ := rfl
 
@@ -494,6 +501,7 @@ theorem mem_posExtFinset_and_negExtFinset (s : Finset (Lit V)) (φ : BDFormula V
 @[simp, grind =] lemma mem_posExtFinset_iff (s : Finset (Lit V)) (φ : BDFormula V) :
     s ∈ posExtFinset φ ↔ posSupport (canonicalBDModel V) s φ :=
   (mem_posExtFinset_and_negExtFinset s φ).1
+
 @[simp, grind =] lemma mem_negExtFinset_iff (s : Finset (Lit V)) (φ : BDFormula V) :
     s ∈ negExtFinset φ ↔ negSupport (canonicalBDModel V) s φ :=
   (mem_posExtFinset_and_negExtFinset s φ).2
@@ -516,6 +524,7 @@ theorem empty_notMem_and_univ_mem_extFinset (φ : BDFormula V) :
 
 theorem empty_notMem_posExtFinset (φ : BDFormula V) :
     (∅ : Finset (Lit V)) ∉ posExtFinset φ := (empty_notMem_and_univ_mem_extFinset φ).1.1
+
 theorem univ_mem_posExtFinset (φ : BDFormula V) :
     (Finset.univ : Finset (Lit V)) ∈ posExtFinset φ := (empty_notMem_and_univ_mem_extFinset φ).2.1
 
@@ -540,6 +549,7 @@ theorem isUpperSet_posExtFinset_and_negExtFinset (φ : BDFormula V) :
 theorem isUpperSet_posExtFinset (φ : BDFormula V) :
     IsUpperSet (posExtFinset φ : Set (Finset (Lit V))) :=
   (isUpperSet_posExtFinset_and_negExtFinset φ).1
+
 theorem isUpperSet_negExtFinset (φ : BDFormula V) :
     IsUpperSet (negExtFinset φ : Set (Finset (Lit V))) :=
   (isUpperSet_posExtFinset_and_negExtFinset φ).2
@@ -547,12 +557,14 @@ theorem isUpperSet_negExtFinset (φ : BDFormula V) :
 /-- Positive extension of `φ : BDFormula V` as an `UpperSet (Finset (Lit V))`. -/
 def posUpperSet (φ : BDFormula V) : UpperSet (Finset (Lit V)) :=
   ⟨posExtFinset φ, isUpperSet_posExtFinset φ⟩
+
 /-- Negative extension of `φ : BDFormula V` as an `UpperSet (Finset (Lit V))`. -/
 def negUpperSet (φ : BDFormula V) : UpperSet (Finset (Lit V)) :=
   ⟨negExtFinset φ, isUpperSet_negExtFinset φ⟩
 
 @[simp, grind =] lemma coe_posUpperSet (φ : BDFormula V) :
     (posUpperSet φ : Set (Finset (Lit V))) = posExtFinset φ := rfl
+
 @[simp, grind =] lemma coe_negUpperSet (φ : BDFormula V) :
     (negUpperSet φ : Set (Finset (Lit V))) = negExtFinset φ := rfl
 
@@ -644,24 +656,35 @@ end
 
 @[simp, grind =] lemma posExtFinset_var (v : V) :
     posExtFinset (var v) = Finset.univ.filter (Lit.pos v ∈ ·) := rfl
+
 @[simp, grind =] lemma posExtFinset_top :
     (posExtFinset (top : BDStarFormula V)) = Finset.univ := rfl
+
 @[simp, grind =] lemma posExtFinset_bot : (posExtFinset (bot : BDStarFormula V)) = ∅ := rfl
+
 @[simp, grind =] lemma posExtFinset_neg (φ : BDStarFormula V) :
     posExtFinset φ.neg = negExtFinset φ := rfl
+
 @[simp, grind =] lemma posExtFinset_and (φ ψ : BDStarFormula V) :
     posExtFinset (φ.and ψ) = posExtFinset φ ∩ posExtFinset ψ := rfl
+
 @[simp, grind =] lemma posExtFinset_or (φ ψ : BDStarFormula V) :
     posExtFinset (φ.or ψ) = posExtFinset φ ∪ posExtFinset ψ := rfl
+
 @[simp, grind =] lemma negExtFinset_var (v : V) :
     negExtFinset (var v) = Finset.univ.filter (Lit.neg v ∈ ·) := rfl
+
 @[simp, grind =] lemma negExtFinset_top : (negExtFinset (top : BDStarFormula V)) = ∅ := rfl
+
 @[simp, grind =] lemma negExtFinset_bot :
     (negExtFinset (bot : BDStarFormula V)) = Finset.univ := rfl
+
 @[simp, grind =] lemma negExtFinset_neg (φ : BDStarFormula V) :
     negExtFinset φ.neg = posExtFinset φ := rfl
+
 @[simp, grind =] lemma negExtFinset_and (φ ψ : BDStarFormula V) :
     negExtFinset (φ.and ψ) = negExtFinset φ ∪ negExtFinset ψ := rfl
+
 @[simp, grind =] lemma negExtFinset_or (φ ψ : BDStarFormula V) :
     negExtFinset (φ.or ψ) = negExtFinset φ ∩ negExtFinset ψ := rfl
 
@@ -676,12 +699,14 @@ theorem mem_posExtFinset_and_negExtFinset (s : Finset (Lit V)) (φ : BDStarFormu
 @[simp, grind =] lemma mem_posExtFinset_iff (s : Finset (Lit V)) (φ : BDStarFormula V) :
     s ∈ posExtFinset φ ↔ posSupport (canonicalBDModel V) s φ :=
   (mem_posExtFinset_and_negExtFinset s φ).1
+
 @[simp, grind =] lemma mem_negExtFinset_iff (s : Finset (Lit V)) (φ : BDStarFormula V) :
     s ∈ negExtFinset φ ↔ negSupport (canonicalBDModel V) s φ :=
   (mem_posExtFinset_and_negExtFinset s φ).2
 
 @[simp, grind =] lemma posExtFinset_toBDStar (φ : BDFormula V) :
     posExtFinset φ.toBDStar = φ.posExtFinset := by ext s; simp
+
 @[simp, grind =] lemma negExtFinset_toBDStar (φ : BDFormula V) :
     negExtFinset φ.toBDStar = φ.negExtFinset := by ext s; simp
 
@@ -708,6 +733,7 @@ theorem isUpperSet_posExtFinset_and_negExtFinset (φ : BDStarFormula V) :
 theorem isUpperSet_posExtFinset (φ : BDStarFormula V) :
     IsUpperSet (posExtFinset φ : Set (Finset (Lit V))) :=
   (isUpperSet_posExtFinset_and_negExtFinset φ).1
+
 theorem isUpperSet_negExtFinset (φ : BDStarFormula V) :
     IsUpperSet (negExtFinset φ : Set (Finset (Lit V))) :=
   (isUpperSet_posExtFinset_and_negExtFinset φ).2
@@ -715,16 +741,20 @@ theorem isUpperSet_negExtFinset (φ : BDStarFormula V) :
 /-- Positive extension of `φ : BDStarFormula V` as an `UpperSet (Finset (Lit V))`. -/
 def posUpperSet (φ : BDStarFormula V) : UpperSet (Finset (Lit V)) :=
   ⟨posExtFinset φ, isUpperSet_posExtFinset φ⟩
+
 /-- Negative extension of `φ : BDStarFormula V` as an `UpperSet (Finset (Lit V))`. -/
 def negUpperSet (φ : BDStarFormula V) : UpperSet (Finset (Lit V)) :=
   ⟨negExtFinset φ, isUpperSet_negExtFinset φ⟩
 
 @[simp, grind =] lemma coe_posUpperSet (φ : BDStarFormula V) :
     (posUpperSet φ : Set (Finset (Lit V))) = posExtFinset φ := rfl
+
 @[simp, grind =] lemma coe_negUpperSet (φ : BDStarFormula V) :
     (negUpperSet φ : Set (Finset (Lit V))) = negExtFinset φ := rfl
+
 @[simp, grind =] lemma posUpperSet_toBDStar (φ : BDFormula V) :
     posUpperSet φ.toBDStar = φ.posUpperSet := SetLike.coe_injective (by simp)
+
 @[simp, grind =] lemma negUpperSet_toBDStar (φ : BDFormula V) :
     negUpperSet φ.toBDStar = φ.negUpperSet := SetLike.coe_injective (by simp)
 
@@ -846,8 +876,11 @@ instance instInvolutionLattice : InvolutionLattice (LindenbaumBD V) where
       BDDeriv.dni (.hyp (Set.mem_singleton _))⟩)
 
 @[simp, grind =] theorem mk_le_mk {φ ψ : BDFormula V} : mk φ ≤ mk ψ ↔ BDDeriv {φ} ψ := Iff.rfl
+
 @[simp, grind =] theorem mk_inf_mk (φ ψ : BDFormula V) : mk φ ⊓ mk ψ = mk (φ.and ψ) := rfl
+
 @[simp, grind =] theorem mk_sup_mk (φ ψ : BDFormula V) : mk φ ⊔ mk ψ = mk (φ.or ψ) := rfl
+
 @[simp, grind =] theorem inv_mk (φ : BDFormula V) : InvolutionLattice.inv (mk φ) = mk φ.neg := rfl
 
 end Algebra
@@ -1084,8 +1117,11 @@ instance instDeMorganAlgebra : InvolutionLattice.DeMorganAlgebra (LindenbaumBDSt
 
 @[simp, grind =] theorem mk_le_mk {φ ψ : BDStarFormula V} : mk φ ≤ mk ψ ↔ BDStarDeriv {φ} ψ :=
   Iff.rfl
+
 @[simp, grind =] theorem mk_inf_mk (φ ψ : BDStarFormula V) : mk φ ⊓ mk ψ = mk (φ.and ψ) := rfl
+
 @[simp, grind =] theorem mk_sup_mk (φ ψ : BDStarFormula V) : mk φ ⊔ mk ψ = mk (φ.or ψ) := rfl
+
 @[simp, grind =] theorem inv_mk (φ : BDStarFormula V) :
     InvolutionLattice.inv (mk φ) = mk φ.neg := rfl
 
@@ -1272,8 +1308,11 @@ section OrderAndLattice
 variable [DecidableEq V]
 
 instance instLE : LE (CanonPowerset V) := ⟨fun A B ↦ A.elems ⊆ B.elems⟩
+
 instance instLT : LT (CanonPowerset V) := ⟨fun A B ↦ A.elems ⊂ B.elems⟩
+
 instance instMax : Max (CanonPowerset V) := ⟨fun A B ↦ ⟨A.elems ∪ B.elems⟩⟩
+
 instance instMin : Min (CanonPowerset V) := ⟨fun A B ↦ ⟨A.elems ∩ B.elems⟩⟩
 
 instance instDistribLattice : DistribLattice (CanonPowerset V) :=
@@ -1281,6 +1320,7 @@ instance instDistribLattice : DistribLattice (CanonPowerset V) :=
     (fun {_ _} ↦ Iff.rfl) (fun {_ _} ↦ Iff.rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 @[simp, grind =] lemma elems_inf (A B : CanonPowerset V) : (A ⊓ B).elems = A.elems ∩ B.elems := rfl
+
 @[simp, grind =] lemma elems_sup (A B : CanonPowerset V) : (A ⊔ B).elems = A.elems ∪ B.elems := rfl
 
 omit [DecidableEq V] in
@@ -1304,6 +1344,7 @@ instance instFintype : Fintype (CanonPowerset V) :=
 
 omit [DecidableEq V] in
 @[simp, grind =] lemma elems_top : (⊤ : CanonPowerset V).elems = Finset.univ := rfl
+
 omit [DecidableEq V] in
 @[simp, grind =] lemma elems_bot : (⊥ : CanonPowerset V).elems = ∅ := rfl
 

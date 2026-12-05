@@ -64,9 +64,11 @@ def extractTrailingCols (hr : r ≤ N) (M : Matrix (Fin m) (Fin N) R) :
 theorem extractTrailingCols_def (hr : r ≤ N) (M : Matrix (Fin m) (Fin N) R) :
     extractTrailingCols hr M =
       of fun (i : Fin m) (j : Fin (N - r)) ↦ M i ⟨r + j.1, by omega⟩ := by rfl
+
 @[simp, grind =] theorem extractTrailingCols_apply (hr : r ≤ N)
     (M : Matrix (Fin m) (Fin N) R) (i : Fin m) (j : Fin (N - r)) :
     extractTrailingCols hr M i j = M i ⟨r + j.1, by omega⟩ := by rfl
+
 @[simp, grind =] theorem extractTrailingCols_zero [Zero R] (hr : r ≤ N) :
     extractTrailingCols hr (0 : Matrix (Fin m) (Fin N) R) = 0 := by ext; simp
 
@@ -87,22 +89,27 @@ theorem padTopZero_def [Zero R] (hr : r ≤ N) (B : Matrix (Fin (N - r)) (Fin p)
     padTopZero hr B =
       of fun (i : Fin N) (j : Fin p) ↦
         if h : i.1 < r then 0 else B ⟨i.1 - r, by omega⟩ j := by rfl
+
 @[simp, grind =] theorem padTopZero_apply [Zero R] (hr : r ≤ N)
     (B : Matrix (Fin (N - r)) (Fin p) R) (i : Fin N) (j : Fin p) :
     padTopZero hr B i j = if h : i.1 < r then 0 else B ⟨i.1 - r, by omega⟩ j := by rfl
+
 /-- In the top `r` rows (`i < r`), `Matrix.padTopZero hr B` vanishes. -/
 theorem padTopZero_apply_of_lt [Zero R] (hr : r ≤ N)
     (B : Matrix (Fin (N - r)) (Fin p) R) {i : Fin N} (hi : i.1 < r) (j : Fin p) :
     padTopZero hr B i j = 0 := by simp [hi]
+
 /-- In the bottom `N - r` rows (`r ≤ i`), `Matrix.padTopZero hr B` recovers `B`. -/
 theorem padTopZero_apply_of_le [Zero R] (hr : r ≤ N)
     (B : Matrix (Fin (N - r)) (Fin p) R) {i : Fin N} (hi : r ≤ i.1) (j : Fin p) :
     padTopZero hr B i j = B ⟨i.1 - r, by omega⟩ j := by simp [Nat.not_lt.mpr hi]
+
 @[grind =] theorem padTopZero_apply_natAdd [Zero R] (hr : r ≤ N)
     (B : Matrix (Fin (N - r)) (Fin p) R) (j : Fin (N - r)) (l : Fin p) :
     padTopZero hr B ⟨r + j.1, by omega⟩ l = B j l := by
   have hlt : ¬ r + j.1 < r := by omega
   simp [hlt]
+
 @[simp, grind =] theorem padTopZero_zero [Zero R] (hr : r ≤ N) :
     padTopZero hr (0 : Matrix (Fin (N - r)) (Fin p) R) = 0 := by
   ext i j; by_cases hi : i.1 < r <;> simp [hi]
@@ -134,8 +141,10 @@ noncomputable def householderBeta (u : EuclideanSpace 𝕜 I) : ℝ :=
 /-- Definitional formula for `Matrix.householderBeta`. -/
 theorem householderBeta_def (u : EuclideanSpace 𝕜 I) :
     householderBeta u = if u = 0 then 0 else 2 / ‖u‖ ^ 2 := by rfl
+
 @[simp, grind =] theorem householderBeta_zero :
     householderBeta (0 : EuclideanSpace 𝕜 I) = 0 := by simp [householderBeta]
+
 /-- For `u ≠ 0`, `Matrix.householderBeta u = 2 / ‖u‖²`. -/
 theorem householderBeta_of_ne_zero {u : EuclideanSpace 𝕜 I} (hu : u ≠ 0) :
     householderBeta u = 2 / ‖u‖ ^ 2 := by simp [householderBeta, hu]
@@ -159,13 +168,16 @@ noncomputable def householderRightMul (A : Matrix m I 𝕜) (u : EuclideanSpace 
 theorem householderRightMul_def (A : Matrix m I 𝕜) (u : EuclideanSpace 𝕜 I) :
     householderRightMul A u =
       A - householderBeta u • vecMulVec (A *ᵥ u.ofLp) (star u.ofLp) := by rfl
+
 @[simp, grind =] theorem householderRightMul_apply (A : Matrix m I 𝕜)
     (u : EuclideanSpace 𝕜 I) (i : m) (j : I) :
     householderRightMul A u i j =
       A i j - householderBeta u • ((A *ᵥ u.ofLp) i * star (u.ofLp j)) := by
   simp [householderRightMul, vecMulVec_apply]
+
 @[simp, grind =] theorem householderRightMul_zero_right (A : Matrix m I 𝕜) :
     householderRightMul A 0 = A := by simp [householderRightMul]
+
 @[simp, grind =] theorem householderRightMul_zero_left (u : EuclideanSpace 𝕜 I) :
     householderRightMul (0 : Matrix m I 𝕜) u = 0 := by ext i j; simp [householderRightMul]
 
@@ -187,13 +199,16 @@ noncomputable def householderLeftMul (u : EuclideanSpace 𝕜 I) (B : Matrix I p
 theorem householderLeftMul_def (u : EuclideanSpace 𝕜 I) (B : Matrix I p 𝕜) :
     householderLeftMul u B =
       B - householderBeta u • vecMulVec u.ofLp (star (Bᴴ *ᵥ u.ofLp)) := by rfl
+
 @[simp, grind =] theorem householderLeftMul_apply (u : EuclideanSpace 𝕜 I)
     (B : Matrix I p 𝕜) (i : I) (j : p) :
     householderLeftMul u B i j =
       B i j - householderBeta u • (u.ofLp i * star ((Bᴴ *ᵥ u.ofLp) j)) := by
   simp [householderLeftMul, vecMulVec_apply]
+
 @[simp, grind =] theorem householderLeftMul_zero_left (B : Matrix I p 𝕜) :
     householderLeftMul 0 B = B := by simp [householderLeftMul]
+
 @[simp, grind =] theorem householderLeftMul_zero_right (u : EuclideanSpace 𝕜 I) :
     householderLeftMul u (0 : Matrix I p 𝕜) = 0 := by
   ext i j; simp [householderLeftMul]
@@ -219,6 +234,7 @@ noncomputable def householderSeqProd [DecidableEq I] :
 
 @[simp, grind =] theorem householderSeqProd_zero [DecidableEq I]
     (u : Fin 0 → EuclideanSpace 𝕜 I) : householderSeqProd u = 1 := by rfl
+
 /-- Head-tail recursion formula for `Matrix.householderSeqProd`. -/
 theorem householderSeqProd_succ [DecidableEq I] {r : ℕ}
     (u : Fin (r + 1) → EuclideanSpace 𝕜 I) :
@@ -289,11 +305,13 @@ noncomputable def applyHouseholderRightSeq :
 @[simp, grind =] theorem applyHouseholderRightSeq_zero
     (A : Matrix m I 𝕜) (u : Fin 0 → EuclideanSpace 𝕜 I) :
     applyHouseholderRightSeq A u = A := by rfl
+
 /-- Stepwise unfolding of `Matrix.applyHouseholderRightSeq` on `r + 1` vectors. -/
 theorem applyHouseholderRightSeq_succ {r : ℕ}
     (A : Matrix m I 𝕜) (u : Fin (r + 1) → EuclideanSpace 𝕜 I) :
     applyHouseholderRightSeq A u =
       applyHouseholderRightSeq (householderRightMul A (u 0)) (u ∘ Fin.succ) := by rfl
+
 /-- Fold characterization of `Matrix.applyHouseholderRightSeq`. -/
 theorem applyHouseholderRightSeq_def {r : ℕ}
     (A : Matrix m I 𝕜) (u : Fin r → EuclideanSpace 𝕜 I) :
@@ -322,11 +340,13 @@ noncomputable def applyHouseholderLeftSeq :
 @[simp, grind =] theorem applyHouseholderLeftSeq_zero
     (u : Fin 0 → EuclideanSpace 𝕜 I) (B : Matrix I p 𝕜) :
     applyHouseholderLeftSeq u B = B := by rfl
+
 /-- Stepwise unfolding of `Matrix.applyHouseholderLeftSeq` on `r + 1` vectors. -/
 theorem applyHouseholderLeftSeq_succ {r : ℕ}
     (u : Fin (r + 1) → EuclideanSpace 𝕜 I) (B : Matrix I p 𝕜) :
     applyHouseholderLeftSeq u B =
       householderLeftMul (u 0) (applyHouseholderLeftSeq (u ∘ Fin.succ) B) := by rfl
+
 /-- Right-fold characterization of `Matrix.applyHouseholderLeftSeq`. -/
 theorem applyHouseholderLeftSeq_def {r : ℕ}
     (u : Fin r → EuclideanSpace 𝕜 I) (B : Matrix I p 𝕜) :
@@ -354,9 +374,11 @@ section ComplexityCounts
 /-- Scalar arithmetic operation count `4 * m * N * r` for `r` sequential rank-one Householder
 updates on an `m × N` (or `N × m`) matrix. -/
 def householderRankOneSeqFlops (m N r : ℕ) : ℕ := 4 * m * N * r
+
 /-- Definitional formula for `Matrix.householderRankOneSeqFlops`. -/
 theorem householderRankOneSeqFlops_def (m N r : ℕ) :
     householderRankOneSeqFlops m N r = 4 * m * N * r := by rfl
+
 @[simp, grind =] theorem householderRankOneSeqFlops_zero_right (m N : ℕ) :
     householderRankOneSeqFlops m N 0 = 0 := by rfl
 
@@ -374,9 +396,11 @@ theorem qr_add_householderRankOneSeqFlops (N r : ℕ) :
 /-- Scalar arithmetic operation count `2 * m * N ^ 2 * r` for `r` naive dense `m × N` by `N × N`
 matrix multiplications. -/
 def denseSeqMulFlops (m N r : ℕ) : ℕ := 2 * m * N ^ 2 * r
+
 /-- Definitional formula for `Matrix.denseSeqMulFlops`. -/
 theorem denseSeqMulFlops_def (m N r : ℕ) :
     denseSeqMulFlops m N r = 2 * m * N ^ 2 * r := by rfl
+
 @[simp, grind =] theorem denseSeqMulFlops_zero_right (m N : ℕ) :
     denseSeqMulFlops m N 0 = 0 := by rfl
 
@@ -391,8 +415,10 @@ theorem householderRankOneSeqFlops_lt_denseSeqMulFlops {m N r : ℕ}
 
 /-- Scalar entry count `N * r` required to store `r` Householder vectors in `𝕜^N`. -/
 def householderVecStorage (N r : ℕ) : ℕ := N * r
+
 /-- Definitional formula for `Matrix.householderVecStorage`. -/
 theorem householderVecStorage_def (N r : ℕ) : householderVecStorage N r = N * r := by rfl
+
 @[simp, grind =] theorem householderVecStorage_zero_right (N : ℕ) :
     householderVecStorage N 0 = 0 := by rfl
 
@@ -455,12 +481,14 @@ def concatOrthonormalCols {r N : ℕ} {R : Type*} (hr : r ≤ N)
     (V₁ : Matrix (Fin N) (Fin r) R) (V₂ : Matrix (Fin N) (Fin (N - r)) R) :
     Matrix (Fin N) (Fin N) R :=
   of fun (i k : Fin N) ↦ if h : k.1 < r then V₁ i ⟨k.1, h⟩ else V₂ i ⟨k.1 - r, by omega⟩
+
 /-- Definitional formula for `Matrix.concatOrthonormalCols`. -/
 theorem concatOrthonormalCols_def {r N : ℕ} {R : Type*} (hr : r ≤ N)
     (V₁ : Matrix (Fin N) (Fin r) R) (V₂ : Matrix (Fin N) (Fin (N - r)) R) :
     concatOrthonormalCols hr V₁ V₂ =
       of fun (i k : Fin N) ↦
         if h : k.1 < r then V₁ i ⟨k.1, h⟩ else V₂ i ⟨k.1 - r, by omega⟩ := by rfl
+
 @[simp, grind =] theorem concatOrthonormalCols_apply {r N : ℕ} {R : Type*} (hr : r ≤ N)
     (V₁ : Matrix (Fin N) (Fin r) R) (V₂ : Matrix (Fin N) (Fin (N - r)) R) (i k : Fin N) :
     concatOrthonormalCols hr V₁ V₂ i k =
@@ -538,11 +566,14 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 noncomputable def prependZeroEuclidean {N : ℕ}
     (v : EuclideanSpace 𝕜 (Fin N)) : EuclideanSpace 𝕜 (Fin (N + 1)) :=
   WithLp.toLp 2 (Fin.cases 0 (fun i ↦ v.ofLp i))
+
 /-- Definitional formula for `Matrix.prependZeroEuclidean`. -/
 theorem prependZeroEuclidean_def {N : ℕ} (v : EuclideanSpace 𝕜 (Fin N)) :
     prependZeroEuclidean v = WithLp.toLp 2 (Fin.cases 0 (fun i ↦ v.ofLp i)) := by rfl
+
 @[simp, grind =] theorem prependZeroEuclidean_ofLp_zero {N : ℕ}
     (v : EuclideanSpace 𝕜 (Fin N)) : (prependZeroEuclidean v).ofLp 0 = 0 := by rfl
+
 @[simp, grind =] theorem prependZeroEuclidean_ofLp_succ {N : ℕ}
     (v : EuclideanSpace 𝕜 (Fin N)) (i : Fin N) :
     (prependZeroEuclidean v).ofLp i.succ = v.ofLp i := by rfl
@@ -570,10 +601,13 @@ private def liftUnitaryBlock {n : ℕ} (U : Matrix (Fin n) (Fin n) 𝕜) :
 
 @[simp] private lemma liftUnitaryBlock_zero_zero {n : ℕ} (U : Matrix (Fin n) (Fin n) 𝕜) :
     liftUnitaryBlock U 0 0 = 1 := rfl
+
 @[simp] private lemma liftUnitaryBlock_zero_succ {n : ℕ} (U : Matrix (Fin n) (Fin n) 𝕜)
     (j : Fin n) : liftUnitaryBlock U 0 j.succ = 0 := rfl
+
 @[simp] private lemma liftUnitaryBlock_succ_zero {n : ℕ} (U : Matrix (Fin n) (Fin n) 𝕜)
     (i : Fin n) : liftUnitaryBlock U i.succ 0 = 0 := rfl
+
 @[simp] private lemma liftUnitaryBlock_succ_succ {n : ℕ} (U : Matrix (Fin n) (Fin n) 𝕜)
     (i j : Fin n) : liftUnitaryBlock U i.succ j.succ = U i j := rfl
 
@@ -627,9 +661,11 @@ noncomputable def householderQRVecs :
 /-- At `r = 0`, `Matrix.householderQRVecs` is the empty tuple `Fin.elim0`. -/
 theorem householderQRVecs_def_zero {N : ℕ} (hr : 0 ≤ N) (V₁ : Matrix (Fin N) (Fin 0) 𝕜) :
     householderQRVecs hr V₁ = Fin.elim0 := by rfl
+
 @[simp, grind =] theorem householderQRVecs_succ_zero {r N : ℕ} (hr : r + 1 ≤ N + 1)
     (V₁ : Matrix (Fin (N + 1)) (Fin (r + 1)) 𝕜) :
     householderQRVecs hr V₁ 0 = householderElimVec 0 (WithLp.toLp 2 fun i ↦ V₁ i 0) := by rfl
+
 /-- Recursive step formula for `Matrix.householderQRVecs` at index `k.succ`. -/
 @[simp, grind =] theorem householderQRVecs_succ_succ {r N : ℕ} (hr : r + 1 ≤ N + 1)
     (V₁ : Matrix (Fin (N + 1)) (Fin (r + 1)) 𝕜) (k : Fin r) :
@@ -662,11 +698,13 @@ theorem householderQRVecs_ofLp_eq_zero_of_lt {r N : ℕ} (hr : r ≤ N)
 noncomputable def householderLeadingCols {r N : ℕ} (hr : r ≤ N)
     (V₁ : Matrix (Fin N) (Fin r) 𝕜) : Matrix (Fin N) (Fin r) 𝕜 :=
   of fun (i : Fin N) (j : Fin r) ↦ householderSeqProd (householderQRVecs hr V₁) i ⟨j.1, by omega⟩
+
 /-- Definitional formula for `Matrix.householderLeadingCols`. -/
 theorem householderLeadingCols_def {r N : ℕ} (hr : r ≤ N) (V₁ : Matrix (Fin N) (Fin r) 𝕜) :
     householderLeadingCols hr V₁ =
       of fun (i : Fin N) (j : Fin r) ↦
         householderSeqProd (householderQRVecs hr V₁) i ⟨j.1, by omega⟩ := by rfl
+
 @[simp, grind =] theorem householderLeadingCols_apply {r N : ℕ} (hr : r ≤ N)
     (V₁ : Matrix (Fin N) (Fin r) 𝕜) (i : Fin N) (j : Fin r) :
     householderLeadingCols hr V₁ i j =
@@ -677,10 +715,12 @@ from `householderSeqProd (householderQRVecs hr V₁)`. -/
 noncomputable def householderComplement {r N : ℕ} (hr : r ≤ N)
     (V₁ : Matrix (Fin N) (Fin r) 𝕜) : Matrix (Fin N) (Fin (N - r)) 𝕜 :=
   extractTrailingCols hr (householderSeqProd (householderQRVecs hr V₁))
+
 /-- Definitional formula for `Matrix.householderComplement`. -/
 theorem householderComplement_def {r N : ℕ} (hr : r ≤ N) (V₁ : Matrix (Fin N) (Fin r) 𝕜) :
     householderComplement hr V₁ =
       extractTrailingCols hr (householderSeqProd (householderQRVecs hr V₁)) := by rfl
+
 @[simp, grind =] theorem householderComplement_apply {r N : ℕ} (hr : r ≤ N)
     (V₁ : Matrix (Fin N) (Fin r) 𝕜) (i : Fin N) (j : Fin (N - r)) :
     householderComplement hr V₁ i j =
@@ -690,11 +730,13 @@ theorem householderComplement_def {r N : ℕ} (hr : r ≤ N) (V₁ : Matrix (Fin
 noncomputable def householderUpperFactor {r N : ℕ} (hr : r ≤ N)
     (V₁ : Matrix (Fin N) (Fin r) 𝕜) : Matrix (Fin r) (Fin r) 𝕜 :=
   of fun (i j : Fin r) ↦ ((householderSeqProd (householderQRVecs hr V₁))ᴴ * V₁) ⟨i.1, by omega⟩ j
+
 /-- Definitional formula for `Matrix.householderUpperFactor`. -/
 theorem householderUpperFactor_def {r N : ℕ} (hr : r ≤ N) (V₁ : Matrix (Fin N) (Fin r) 𝕜) :
     householderUpperFactor hr V₁ =
       of fun (i j : Fin r) ↦
         ((householderSeqProd (householderQRVecs hr V₁))ᴴ * V₁) ⟨i.1, by omega⟩ j := by rfl
+
 @[simp, grind =] theorem householderUpperFactor_apply {r N : ℕ} (hr : r ≤ N)
     (V₁ : Matrix (Fin N) (Fin r) 𝕜) (i j : Fin r) :
     householderUpperFactor hr V₁ i j =
@@ -706,11 +748,13 @@ noncomputable def matrixFreeMulComplement {m r N : ℕ} (hr : r ≤ N)
     (A : Matrix (Fin m) (Fin N) 𝕜) (V₁ : Matrix (Fin N) (Fin r) 𝕜) :
     Matrix (Fin m) (Fin (N - r)) 𝕜 :=
   extractTrailingCols hr (applyHouseholderRightSeq A (householderQRVecs hr V₁))
+
 /-- Definitional formula for `Matrix.matrixFreeMulComplement`. -/
 theorem matrixFreeMulComplement_def {m r N : ℕ} (hr : r ≤ N)
     (A : Matrix (Fin m) (Fin N) 𝕜) (V₁ : Matrix (Fin N) (Fin r) 𝕜) :
     matrixFreeMulComplement hr A V₁ =
       extractTrailingCols hr (applyHouseholderRightSeq A (householderQRVecs hr V₁)) := by rfl
+
 @[simp, grind =] theorem matrixFreeMulComplement_apply {m r N : ℕ} (hr : r ≤ N)
     (A : Matrix (Fin m) (Fin N) 𝕜) (V₁ : Matrix (Fin N) (Fin r) 𝕜)
     (i : Fin m) (j : Fin (N - r)) :
@@ -723,6 +767,7 @@ noncomputable def matrixFreeComplementMul {r N p : ℕ} (hr : r ≤ N)
     (V₁ : Matrix (Fin N) (Fin r) 𝕜) (B : Matrix (Fin (N - r)) (Fin p) 𝕜) :
     Matrix (Fin N) (Fin p) 𝕜 :=
   applyHouseholderLeftSeq (householderQRVecs hr V₁) (padTopZero hr B)
+
 /-- Definitional formula for `Matrix.matrixFreeComplementMul`. -/
 theorem matrixFreeComplementMul_def {r N p : ℕ} (hr : r ≤ N)
     (V₁ : Matrix (Fin N) (Fin r) 𝕜) (B : Matrix (Fin (N - r)) (Fin p) 𝕜) :

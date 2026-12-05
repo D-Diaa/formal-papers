@@ -65,12 +65,17 @@ namespace NeuralNetwork
 section ReluPow
 
 lemma reluPow_zero (x : ℝ) : reluPow 0 x = 1 := reluPow_zero_exp x
+
 @[simp, grind =] lemma reluPow_one_eq_relu : reluPow 1 = relu := funext reluPow_one
+
 lemma reluPow_one_apply (x : ℝ) : reluPow 1 x = relu x := reluPow_one x
+
 lemma reluPow_of_nonpos {p : ℕ} (hp : 1 ≤ p) {x : ℝ} (hx : x ≤ 0) : reluPow p x = 0 :=
   reluPow_eq_zero_of_nonpos (by omega) hx
+
 lemma reluPow_of_nonneg (p : ℕ) {x : ℝ} (hx : 0 ≤ x) : reluPow p x = x ^ p :=
   reluPow_eq_pow_of_nonneg p hx
+
 lemma reluPow_le_abs_pow (p : ℕ) (x : ℝ) : reluPow p x ≤ |x| ^ p := by
   rcases le_total 0 x with hx | hx
   · rw [reluPow_of_nonneg p hx, abs_of_nonneg hx]
@@ -115,10 +120,12 @@ section PseudoDimension
 def reluPowArchClass (p z : ℕ) (dims : List ℕ) : Set ((Fin z → ℝ) → ℝ) :=
   {f | ∃ (Φ : ANN) (hin : Φ.inDim = z) (hout : Φ.outDim = 1),
     Φ.dims = dims ∧ f = fun x ↦ Φ.realizeAt (reluPow p) hin hout x 0}
+
 lemma reluPowArchClass_def (p z : ℕ) (dims : List ℕ) :
     reluPowArchClass p z dims =
       {f | ∃ (Φ : ANN) (hin : Φ.inDim = z) (hout : Φ.outDim = 1),
         Φ.dims = dims ∧ f = fun x ↦ Φ.realizeAt (reluPow p) hin hout x 0} := rfl
+
 @[simp, grind =] theorem reluPowArchClass_one (z : ℕ) (dims : List ℕ) :
     reluPowArchClass 1 z dims = reluArchClass z dims := by
   ext f; simp [reluPowArchClass_def, reluArchClass_def]
@@ -128,10 +135,12 @@ lemma reluPowArchClass_def (p z : ℕ) (dims : List ℕ) :
 def reluPowEuclidArchClass (p z : ℕ) (dims : List ℕ) : Set (EuclideanSpace ℝ (Fin z) → ℝ) :=
   {f | ∃ (Φ : ANN) (hin : Φ.inDim = z) (hout : Φ.outDim = 1),
     Φ.dims = dims ∧ f = Φ.realizeEuclidScalar (reluPow p) hin hout}
+
 lemma reluPowEuclidArchClass_def (p z : ℕ) (dims : List ℕ) :
     reluPowEuclidArchClass p z dims =
       {f | ∃ (Φ : ANN) (hin : Φ.inDim = z) (hout : Φ.outDim = 1),
         Φ.dims = dims ∧ f = Φ.realizeEuclidScalar (reluPow p) hin hout} := rfl
+
 @[simp, grind =] theorem reluPowEuclidArchClass_one (z : ℕ) (dims : List ℕ) :
     reluPowEuclidArchClass 1 z dims = reluEuclidArchClass z dims := by
   ext f; simp [reluPowEuclidArchClass_def, reluEuclidArchClass_def]
@@ -142,6 +151,7 @@ def boundedReluPowArchClass (p z S_max L_max : ℕ) : Set ((Fin z → ℝ) → �
   {f | ∃ (Φ : ANN) (hin : Φ.inDim = z) (hout : Φ.outDim = 1),
     Φ.HasPosDims ∧ Φ.paramCount ≤ S_max ∧ Φ.length ≤ L_max ∧
       f = fun x ↦ Φ.realizeAt (reluPow p) hin hout x 0}
+
 lemma boundedReluPowArchClass_def (p z S_max L_max : ℕ) :
     boundedReluPowArchClass p z S_max L_max =
       {f | ∃ (Φ : ANN) (hin : Φ.inDim = z) (hout : Φ.outDim = 1),
@@ -154,6 +164,7 @@ def boundedReluPowEuclidClass (p z S_max L_max : ℕ) : Set (EuclideanSpace ℝ 
   {f | ∃ (Φ : ANN) (hin : Φ.inDim = z) (hout : Φ.outDim = 1),
     Φ.HasPosDims ∧ Φ.paramCount ≤ S_max ∧ Φ.length ≤ L_max ∧
       f = Φ.realizeEuclidScalar (reluPow p) hin hout}
+
 lemma boundedReluPowEuclidClass_def (p z S_max L_max : ℕ) :
     boundedReluPowEuclidClass p z S_max L_max =
       {f | ∃ (Φ : ANN) (hin : Φ.inDim = z) (hout : Φ.outDim = 1),
@@ -168,6 +179,7 @@ def maskedReluPowArchClass (p z S : ℕ) (Φ₀ : ANN) (hin₀ : Φ₀.inDim = z
     f = fun x ↦ castVec hout₀.symm
       ((Φ₀.chain.ofParams fun q ↦ (slot q).elim 0 θ).realize (reluPow p)
         (castVec hin₀ x)) 0}
+
 lemma maskedReluPowArchClass_def (p z S : ℕ) (Φ₀ : ANN) (hin₀ : Φ₀.inDim = z)
     (hout₀ : Φ₀.outDim = 1) (slot : Fin Φ₀.chain.paramCount → Option (Fin S)) :
     maskedReluPowArchClass p z S Φ₀ hin₀ hout₀ slot =
@@ -184,6 +196,7 @@ def maskedReluPowEuclidClass (p z S : ℕ) (Φ₀ : ANN) (hin₀ : Φ₀.inDim =
     f = (ANN.mk Φ₀.inDim Φ₀.outDim
       (Φ₀.chain.ofParams fun q ↦ (slot q).elim 0 θ)).realizeEuclidScalar
       (reluPow p) hin₀ hout₀}
+
 lemma maskedReluPowEuclidClass_def (p z S : ℕ) (Φ₀ : ANN) (hin₀ : Φ₀.inDim = z)
     (hout₀ : Φ₀.outDim = 1) (slot : Fin Φ₀.chain.paramCount → Option (Fin S)) :
     maskedReluPowEuclidClass p z S Φ₀ hin₀ hout₀ slot =
@@ -937,6 +950,7 @@ open scoped ENNReal NNReal ProbabilityTheory Topology
 def toLpSet {α : Type*} [MeasurableSpace α] (μ : Measure α) (ℱ : Set (α → ℝ)) :
     Set (MeasureTheory.Lp ℝ 2 μ) :=
   {u | ∃ (f : α → ℝ) (hf : MeasureTheory.MemLp f 2 μ), f ∈ ℱ ∧ hf.toLp f = u}
+
 lemma toLpSet_def {α : Type*} [MeasurableSpace α] (μ : Measure α) (ℱ : Set (α → ℝ)) :
     toLpSet μ ℱ =
       {u | ∃ (f : α → ℝ) (hf : MeasureTheory.MemLp f 2 μ), f ∈ ℱ ∧ hf.toLp f = u} := rfl

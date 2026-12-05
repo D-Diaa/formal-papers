@@ -638,20 +638,29 @@ instance instModuleThreeCochain : Module R (ThreeCochain p R L) where
 variable {p R L}
 
 @[simp] theorem ThreeCochain.zero_cochain : (0 : ThreeCochain p R L).cochain = 0 := (rfl)
+
 @[simp] theorem ThreeCochain.zero_map : (0 : ThreeCochain p R L).map = 0 := (rfl)
+
 @[simp] theorem ThreeCochain.add_cochain (x y : ThreeCochain p R L) :
     (x + y).cochain = x.cochain + y.cochain := (rfl)
+
 @[simp] theorem ThreeCochain.add_map (x y : ThreeCochain p R L) :
     (x + y).map = x.map + y.map := (rfl)
+
 @[simp] theorem ThreeCochain.neg_cochain (x : ThreeCochain p R L) :
     (-x).cochain = -x.cochain := (rfl)
+
 @[simp] theorem ThreeCochain.neg_map (x : ThreeCochain p R L) : (-x).map = -x.map := (rfl)
+
 @[simp] theorem ThreeCochain.sub_cochain (x y : ThreeCochain p R L) :
     (x - y).cochain = x.cochain - y.cochain := (rfl)
+
 @[simp] theorem ThreeCochain.sub_map (x y : ThreeCochain p R L) :
     (x - y).map = x.map - y.map := (rfl)
+
 @[simp] theorem ThreeCochain.smul_cochain (a : R) (x : ThreeCochain p R L) :
     (a • x).cochain = a • x.cochain := (rfl)
+
 @[simp] theorem ThreeCochain.smul_map (a : R) (x : ThreeCochain p R L) :
     (a • x).map = a • x.map := (rfl)
 

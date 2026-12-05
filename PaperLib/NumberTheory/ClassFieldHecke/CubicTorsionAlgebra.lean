@@ -76,13 +76,19 @@ instance : Neg (SymCubic R) := ⟨fun v ↦ ⟨-v.a, -v.b, -v.c, -v.d⟩⟩
 instance : SMul R (SymCubic R) := ⟨fun r v ↦ ⟨r * v.a, r * v.b, r * v.c, r * v.d⟩⟩
 
 @[simp] theorem neg_a (v : SymCubic R) : (-v).a = -v.a := by rfl
+
 @[simp] theorem neg_b (v : SymCubic R) : (-v).b = -v.b := by rfl
+
 @[simp] theorem neg_c (v : SymCubic R) : (-v).c = -v.c := by rfl
+
 @[simp] theorem neg_d (v : SymCubic R) : (-v).d = -v.d := by rfl
 
 @[simp] theorem smul_a (r : R) (v : SymCubic R) : (r • v).a = r * v.a := by rfl
+
 @[simp] theorem smul_b (r : R) (v : SymCubic R) : (r • v).b = r * v.b := by rfl
+
 @[simp] theorem smul_c (r : R) (v : SymCubic R) : (r • v).c = r * v.c := by rfl
+
 @[simp] theorem smul_d (r : R) (v : SymCubic R) : (r • v).d = r * v.d := by rfl
 
 /-- Base change of a symmetric binary cubic form along a ring homomorphism. -/
@@ -90,8 +96,11 @@ def map (φ : R →+* S) (v : SymCubic R) : SymCubic S :=
   ⟨φ v.a, φ v.b, φ v.c, φ v.d⟩
 
 @[simp] theorem map_a (φ : R →+* S) (v : SymCubic R) : (v.map φ).a = φ v.a := by rfl
+
 @[simp] theorem map_b (φ : R →+* S) (v : SymCubic R) : (v.map φ).b = φ v.b := by rfl
+
 @[simp] theorem map_c (φ : R →+* S) (v : SymCubic R) : (v.map φ).c = φ v.c := by rfl
+
 @[simp] theorem map_d (φ : R →+* S) (v : SymCubic R) : (v.map φ).d = φ v.d := by rfl
 
 /-- The quadratic Hessian covariant `Q(v) = (b² - a c, b c - a d, c² - b d)`. -/
@@ -102,7 +111,9 @@ theorem hessianForm_def (v : SymCubic R) :
     v.hessianForm = ⟨v.b ^ 2 - v.a * v.c, v.b * v.c - v.a * v.d, v.c ^ 2 - v.b * v.d⟩ := by rfl
 
 @[simp] theorem hessianForm_a (v : SymCubic R) : v.hessianForm.a = v.b ^ 2 - v.a * v.c := by rfl
+
 @[simp] theorem hessianForm_b (v : SymCubic R) : v.hessianForm.b = v.b * v.c - v.a * v.d := by rfl
+
 @[simp] theorem hessianForm_c (v : SymCubic R) : v.hessianForm.c = v.c ^ 2 - v.b * v.d := by rfl
 
 /-- The negated discriminant `Δ(v) = -(Q(v)).discrim = 4 A C - B²` of a symmetric binary cubic. -/

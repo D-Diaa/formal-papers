@@ -164,13 +164,16 @@ instance instSetLike : SetLike (MaxSizeAntichain P) P where
 
 /-- Extensionality for bundled maximum-sized antichains via element membership. -/
 @[ext] theorem ext {A B : MaxSizeAntichain P} (h : ∀ a, a ∈ A ↔ a ∈ B) : A = B := SetLike.ext h
+
 @[simp] lemma carrier_eq_coe (A : MaxSizeAntichain P) : A.carrier = (A : Set P) := rfl
 
 /-- Constructor for `Order.MaxSizeAntichain P` from `Order.IsMaxSizeAntichain P s`. -/
 def ofIsMaxSizeAntichain {s : Set P} (hs : IsMaxSizeAntichain P s) : MaxSizeAntichain P :=
   ⟨s, hs.1, hs.2⟩
+
 @[simp, norm_cast] lemma coe_ofIsMaxSizeAntichain {s : Set P} (hs : IsMaxSizeAntichain P s) :
     (ofIsMaxSizeAntichain hs : Set P) = s := rfl
+
 @[simp, grind =] lemma mem_ofIsMaxSizeAntichain {s : Set P} (hs : IsMaxSizeAntichain P s) {a : P} :
     a ∈ ofIsMaxSizeAntichain hs ↔ a ∈ s := Iff.rfl
 
@@ -188,10 +191,13 @@ protected theorem eq {A : MaxSizeAntichain P} {a b : P} (ha : a ∈ A) (hb : b �
 
 /-- Forgetful projection sending `A : Order.MaxSizeAntichain P` to `Order.Antichain P`. -/
 def toAntichain (A : MaxSizeAntichain P) : Antichain P := ⟨A.carrier, A.isAntichain'⟩
+
 /-- Definitional unfolding of `Order.MaxSizeAntichain.toAntichain`. -/
 lemma toAntichain_def (A : MaxSizeAntichain P) : A.toAntichain = ⟨A.carrier, A.isAntichain'⟩ := rfl
+
 @[simp, grind =] lemma coe_toAntichain (A : MaxSizeAntichain P) :
     (A.toAntichain : Set P) = (A : Set P) := rfl
+
 @[simp, grind =] lemma mem_toAntichain {A : MaxSizeAntichain P} {a : P} :
     a ∈ A.toAntichain ↔ a ∈ A := Iff.rfl
 
@@ -203,8 +209,10 @@ theorem toAntichain_injective :
 /-- Downward domination relation on `Order.MaxSizeAntichain P`: `A ≤ B ↔ ∀ a ∈ A, ∃ b ∈ B, a ≤ b`.
 -/
 instance instLE : LE (MaxSizeAntichain P) where le A B := ∀ a ∈ A, ∃ b ∈ B, a ≤ b
+
 /-- Definitional characterization of `≤` on `Order.MaxSizeAntichain P`. -/
 theorem le_def (A B : MaxSizeAntichain P) : (A ≤ B) ↔ ∀ a ∈ A, ∃ b ∈ B, a ≤ b := Iff.rfl
+
 @[simp, grind =] lemma le_iff {A B : MaxSizeAntichain P} : A ≤ B ↔ ∀ a ∈ A, ∃ b ∈ B, a ≤ b :=
   Iff.rfl
 
@@ -214,8 +222,10 @@ def map (e : P ≃o Q) : MaxSizeAntichain P ≃ MaxSizeAntichain Q where
   invFun B := ofIsMaxSizeAntichain (e.isMaxSizeAntichain_preimage.mpr B.isMaxSizeAntichain)
   left_inv A := SetLike.coe_injective (e.preimage_image A)
   right_inv B := SetLike.coe_injective (e.image_preimage B)
+
 @[simp, norm_cast, grind =] lemma coe_map (e : P ≃o Q) (A : MaxSizeAntichain P) :
     (map e A : Set Q) = e '' (A : Set P) := rfl
+
 @[simp, norm_cast, grind =] lemma coe_map_symm (e : P ≃o Q) (B : MaxSizeAntichain Q) :
     ((map e).symm B : Set P) = e ⁻¹' (B : Set Q) := rfl
 
@@ -261,8 +271,10 @@ def mapOrderIso (e : P ≃o Q) : MaxSizeAntichain P ≃o MaxSizeAntichain Q wher
      by
       rintro h _ ⟨a, ha, rfl⟩
       obtain ⟨b, hb, hab⟩ := h a ha; exact ⟨e b, ⟨b, hb, rfl⟩, e.map_rel_iff.mpr hab⟩⟩
+
 @[simp] lemma mapOrderIso_apply (e : P ≃o Q) (A : MaxSizeAntichain P) : mapOrderIso e A = map e A :=
   rfl
+
 @[simp] lemma mapOrderIso_symm_apply (e : P ≃o Q) (B : MaxSizeAntichain Q) :
     (mapOrderIso e).symm B = (map e).symm B := rfl
 
@@ -297,6 +309,7 @@ variable {P : Type*} [PartialOrder P] [Fintype P]
 def ofNcardEq {s : Set P} (hs : IsAntichain (· ≤ ·) s) (hcard : s.ncard = antichainWidth P) :
     MaxSizeAntichain P :=
   ofIsMaxSizeAntichain (isMaxSizeAntichain_iff_ncard_eq_antichainWidth.mpr ⟨hs, hcard⟩)
+
 @[simp, norm_cast] lemma coe_ofNcardEq {s : Set P} (hs : IsAntichain (· ≤ ·) s)
     (hcard : s.ncard = antichainWidth P) : (ofNcardEq hs hcard : Set P) = s := rfl
 
@@ -477,12 +490,16 @@ instance instMin : Min (MaxSizeAntichain P) where
 
 @[simp, norm_cast, grind =] theorem coe_sup (A B : MaxSizeAntichain P) :
     ((A ⊔ B : MaxSizeAntichain P) : Set P) = {x : P | Maximal (· ∈ (A : Set P) ∪ B) x} := rfl
+
 @[simp, norm_cast, grind =] theorem coe_inf (A B : MaxSizeAntichain P) :
     ((A ⊓ B : MaxSizeAntichain P) : Set P) = {x : P | Minimal (· ∈ (A : Set P) ∪ B) x} := rfl
+
 @[simp, grind =] lemma mem_sup_iff {A B : MaxSizeAntichain P} {x : P} :
     x ∈ A ⊔ B ↔ Maximal (· ∈ (A : Set P) ∪ B) x := Iff.rfl
+
 @[simp, grind =] lemma mem_inf_iff {A B : MaxSizeAntichain P} {x : P} :
     x ∈ A ⊓ B ↔ Minimal (· ∈ (A : Set P) ∪ B) x := Iff.rfl
+
 /-- `Order.MaxSizeAntichain.toAntichain` commutes with binary joins `⊔`. -/
 @[simp] theorem toAntichain_sup (A B : MaxSizeAntichain P) :
     (A ⊔ B).toAntichain = A.toAntichain ⊔ B.toAntichain := rfl
@@ -1062,33 +1079,41 @@ variable {L : Type*} [Lattice L]
 
 /-- **Markowsky Upper Irreducible Cone**: `{m : {m : L // InfIrred m} | x ≤ m.1}`. -/
 def markowskyUpper (x : L) : Set {m : L // InfIrred m} := {m | x ≤ m.1}
+
 /-- Definitional unfolding of `Order.markowskyUpper`. -/
 theorem markowskyUpper_def (x : L) : markowskyUpper x = {m | x ≤ m.1} := rfl
+
 @[simp, grind =] lemma mem_markowskyUpper_iff {x : L} {m : {m : L // InfIrred m}} :
     m ∈ markowskyUpper x ↔ x ≤ m.1 := Iff.rfl
 
 /-- **Markowsky Lower Irreducible Cone**: `{j : {j : L // SupIrred j} | j.1 ≤ x}`. -/
 def markowskyLower (x : L) : Set {j : L // SupIrred j} := {j | j.1 ≤ x}
+
 /-- Definitional unfolding of `Order.markowskyLower`. -/
 theorem markowskyLower_def (x : L) : markowskyLower x = {j | j.1 ≤ x} := rfl
+
 @[simp, grind =] lemma mem_markowskyLower_iff {x : L} {j : {j : L // SupIrred j}} :
     j ∈ markowskyLower x ↔ j.1 ≤ x := Iff.rfl
 
 /-- **Markowsky Upper Polar**: `{m : {m : L // InfIrred m} | ∀ j ∈ A, j.1 ≤ m.1}`. -/
 def markowskyPolar (A : Set {j : L // SupIrred j}) : Set {m : L // InfIrred m} :=
   {m | ∀ j ∈ A, j.1 ≤ m.1}
+
 /-- Definitional unfolding of `Order.markowskyPolar`. -/
 theorem markowskyPolar_def (A : Set {j : L // SupIrred j}) :
     markowskyPolar A = {m | ∀ j ∈ A, j.1 ≤ m.1} := rfl
+
 @[simp, grind =] lemma mem_markowskyPolar_iff {A : Set {j : L // SupIrred j}}
     {m : {m : L // InfIrred m}} : m ∈ markowskyPolar A ↔ ∀ j ∈ A, j.1 ≤ m.1 := Iff.rfl
 
 /-- **Markowsky Lower Polar**: `{j : {j : L // SupIrred j} | ∀ m ∈ B, j.1 ≤ m.1}`. -/
 def markowskyLowerPolar (B : Set {m : L // InfIrred m}) : Set {j : L // SupIrred j} :=
   {j | ∀ m ∈ B, j.1 ≤ m.1}
+
 /-- Definitional unfolding of `Order.markowskyLowerPolar`. -/
 theorem markowskyLowerPolar_def (B : Set {m : L // InfIrred m}) :
     markowskyLowerPolar B = {j | ∀ m ∈ B, j.1 ≤ m.1} := rfl
+
 @[simp, grind =] lemma mem_markowskyLowerPolar_iff {B : Set {m : L // InfIrred m}}
     {j : {j : L // SupIrred j}} : j ∈ markowskyLowerPolar B ↔ ∀ m ∈ B, j.1 ≤ m.1 := Iff.rfl
 
@@ -1191,9 +1216,11 @@ variable (L) in
 /-- Definitional unfolding of `Order.markowskyOrderIso`. -/
 lemma markowskyOrderIso_def (x : L) :
     (ofDual (markowskyOrderIso L x)).1 = markowskyUpper x := rfl
+
 variable (L) in
 @[simp, grind =] lemma coe_ofDual_markowskyOrderIso_apply (x : L) :
     ((ofDual (markowskyOrderIso L x)).1 : Set {m : L // InfIrred m}) = markowskyUpper x := rfl
+
 variable (L) in
 @[simp, grind =] lemma markowskyOrderIso_symm_apply
     (B : OrderDual {B : Set {m : L // InfIrred m} // IsMarkowskyClosed L B}) :

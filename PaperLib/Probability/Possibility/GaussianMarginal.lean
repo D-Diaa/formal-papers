@@ -51,10 +51,12 @@ and covariance matrix `S : Matrix d d ℝ`. -/
 noncomputable def gaussianQuadraticCost {d : Type*} [Fintype d] [DecidableEq d]
     (μ : d → ℝ) (S : Matrix d d ℝ) (x : d → ℝ) : ℝ :=
   ((x - μ) ⬝ᵥ (S⁻¹ *ᵥ (x - μ))) / 2
+
 /-- Definitional unfolding of `gaussianQuadraticCost`. -/
 theorem gaussianQuadraticCost_def {d : Type*} [Fintype d] [DecidableEq d]
     (μ : d → ℝ) (S : Matrix d d ℝ) (x : d → ℝ) :
     gaussianQuadraticCost μ S x = ((x - μ) ⬝ᵥ (S⁻¹ *ᵥ (x - μ))) / 2 := rfl
+
 /-- At the mean `x = μ`, `gaussianQuadraticCost μ S μ = 0`. -/
 @[simp, grind =] theorem gaussianQuadraticCost_self {d : Type*} [Fintype d] [DecidableEq d]
     (μ : d → ℝ) (S : Matrix d d ℝ) :
@@ -76,10 +78,12 @@ theorem gaussianQuadraticCost_nonneg {d : Type*} [Fintype d] [DecidableEq d]
 noncomputable def gaussianPossibilityProfile {d : Type*} [Fintype d] [DecidableEq d]
     (μ : d → ℝ) (S : Matrix d d ℝ) (x : d → ℝ) : ℝ :=
   Real.exp (-gaussianQuadraticCost μ S x)
+
 /-- Definitional unfolding of `gaussianPossibilityProfile`. -/
 theorem gaussianPossibilityProfile_def {d : Type*} [Fintype d] [DecidableEq d]
     (μ : d → ℝ) (S : Matrix d d ℝ) (x : d → ℝ) :
     gaussianPossibilityProfile μ S x = exp (-gaussianQuadraticCost μ S x) := rfl
+
 /-- At `x = μ`, `gaussianPossibilityProfile μ S μ = 1`. -/
 @[simp, grind =] theorem gaussianPossibilityProfile_self {d : Type*} [Fintype d] [DecidableEq d]
     (μ : d → ℝ) (S : Matrix d d ℝ) :
@@ -134,6 +138,7 @@ theorem posDef_mul_mul_transpose_of_surjective {d m : Type*} [Fintype d] [Finite
 noncomputable def gaussianLinearMaximizer {d m : Type*} [Fintype d] [Fintype m] [DecidableEq m]
     (μ : d → ℝ) (S : Matrix d d ℝ) (A : Matrix m d ℝ) (t : m → ℝ) : d → ℝ :=
   μ + S *ᵥ (Aᵀ *ᵥ ((A * S * Aᵀ)⁻¹ *ᵥ (t - A *ᵥ μ)))
+
 /-- Definitional unfolding of `gaussianLinearMaximizer`. -/
 theorem gaussianLinearMaximizer_def {d m : Type*} [Fintype d] [Fintype m] [DecidableEq m]
     (μ : d → ℝ) (S : Matrix d d ℝ) (A : Matrix m d ℝ) (t : m → ℝ) :

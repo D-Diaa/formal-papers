@@ -256,6 +256,7 @@ theorem toPureHodgeStructure_def (hL : IsPolarizedLimitingMHS hℚ hℂ w mhs Q 
 theorem ofPure_toPureHodgeStructure (hL : IsPolarizedLimitingMHS hℚ hℂ w mhs Q 0) :
     MixedHodgeStructure.ofPure hℚ hℂ hL.toPureHodgeStructure = mhs := by
   ext <;> simp [hL.WQ_eq_concentratedWeightFiltration]
+
 /-- When `N = 0`, the primitive subspace `P_w(0, W)` at central weight `w` is all of `Gr^W_w Vℚ`. -/
 theorem primitiveRationalSubstructure_zero_WQ (hL : IsPolarizedLimitingMHS hℚ hℂ w mhs Q 0) :
     let hW_N : ∀ k, (mhs.WQ k).map (0 : Module.End ℚ Vℚ) ≤ mhs.WQ (k - 2) :=
@@ -492,10 +493,12 @@ variable {N : Module.End ℚ Vℚ}
 theorem map_WQ_le (hL : IsPolarizedLimitingMHS hℚ hℂ w mhs Q N) (k : ℤ) :
     (mhs.WQ k).map N ≤ mhs.WQ (k - 2) :=
   hL.WQ_eq ▸ N.map_monodromyWeightFiltration_le w k
+
 /-- `Q` is weight-orthogonal of central weight `w` with respect to `mhs.WQ`. -/
 theorem isWeightOrthogonal (hL : IsPolarizedLimitingMHS hℚ hℂ w mhs Q N) :
     Q.IsWeightOrthogonal mhs.WQ w :=
   hL.WQ_eq ▸ hL.infinitesimal_isometry.isWeightOrthogonal_monodromyWeightFiltration w
+
 /-- The monodromy-twisted graded Weil form `Q_r` on `weightGradedRat mhs.WQ (w + r)`. -/
 def gradedWeilForm (hL : IsPolarizedLimitingMHS hℚ hℂ w mhs Q N) (r : ℕ) :
     LinearMap.BilinForm ℚ (weightGradedRat mhs.WQ (w + r)) :=
@@ -516,6 +519,7 @@ theorem gradedWeilForm_def (hL : IsPolarizedLimitingMHS hℚ hℂ w mhs Q N) (r 
 noncomputable abbrev primitiveSubstructure (hL : IsPolarizedLimitingMHS hℚ hℂ w mhs Q N) (r : ℕ) :
     RationalHodgeSubstructure (isBaseChange_ratId _) (mhs.gradedHodgeStructure (w + r)) :=
   mhs.primitiveRationalSubstructure N hL.map_WQ_le hL.map_F_le w r
+
 /-- `j`-th Lefschetz rational Hodge substructure `N^j(P_{w + r + 2j}(N, W))` in `Gr^W_{w + r} V`. -/
 noncomputable abbrev lefschetzSubstructure (hL : IsPolarizedLimitingMHS hℚ hℂ w mhs Q N)
     (r j : ℕ) :
@@ -888,6 +892,7 @@ variable {w : ℤ}
 noncomputable abbrev primitiveSubstructure (L : PolarizedLimitingMHS hℚ hℂ w) (r : ℕ) :
     RationalHodgeSubstructure (isBaseChange_ratId _) (L.mhs.gradedHodgeStructure (w + r)) :=
   L.isPolarizedLimitingMHS.primitiveSubstructure r
+
 /-- Bundled Lefschetz rational Hodge substructure `L.N ^ j (P_{w + r + 2j})`. -/
 noncomputable abbrev lefschetzSubstructure (L : PolarizedLimitingMHS hℚ hℂ w) (r j : ℕ) :
     RationalHodgeSubstructure (isBaseChange_ratId _) (L.mhs.gradedHodgeStructure (w + r)) :=
@@ -990,10 +995,12 @@ theorem isGradedRatPolarization_sub_nat (L : PolarizedLimitingMHS hℚ hℂ w) (
         (L.lefschetzGradedEquiv r).symm.toLinearMap) := by
   rw [lefschetzAlternatingForm_def, lefschetzGradedEquiv_def]
   exact L.isPolarizedLimitingMHS.isGradedRatPolarization_sub_nat r
+
 /-- Bundled rational polarizability of `L.mhs.gradedHodgeStructure k` for every `k : ℤ`. -/
 theorem isGradedRatPolarizable (L : PolarizedLimitingMHS hℚ hℂ w) (k : ℤ) :
     IsGradedRatPolarizable (L.mhs.gradedHodgeStructure k) :=
   L.isPolarizedLimitingMHS.isGradedRatPolarizable k
+
 /-- Bundled semisimplicity of `L.mhs.gradedHodgeStructure k` for every `k : ℤ`. -/
 theorem exists_finset_isAtom_sup_eq_top_gradedHodgeStructure [FiniteDimensional ℚ Vℚ]
     (L : PolarizedLimitingMHS hℚ hℂ w) (k : ℤ) :
@@ -1014,6 +1021,7 @@ theorem isPolarizedLimitingMHS_tateMixed (m : ℤ) :
       (MixedHodgeStructure.ofPure (IsBaseChange.linearMap ℤ ℚ) isBaseChange_tateLatticeMap (tate m))
       (LinearMap.mul ℚ ℚ) 0 :=
   (isRatPolarization_tate m).isPolarizedLimitingMHS_ofPure
+
 /-- Negative `[Nontrivial]` witness of `IsPolarizedLimitingMHS` on `(ℤ, ℚ, ℂ)`: replacing
 `LinearMap.mul ℚ ℚ` by `-LinearMap.mul ℚ ℚ` violates Hodge–Riemann positivity on `tate m`. -/
 theorem not_isPolarizedLimitingMHS_tateMixed_neg_mul (m : ℤ) :

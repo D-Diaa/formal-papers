@@ -994,6 +994,7 @@ theorem stdS3Mod2Rep_apply (σ : Equiv.Perm (Fin 3)) (v : stdS3Mod2Space) (i : F
   (rfl)
 
 private def stdS3E0 : stdS3Mod2Space := ⟨![1, 1, 0], (mem_stdS3Mod2Space _).mpr (by decide)⟩
+
 private def stdS3E1 : stdS3Mod2Space := ⟨![0, 1, 1], (mem_stdS3Mod2Space _).mpr (by decide)⟩
 
 private theorem stdS3_decomp (v : stdS3Mod2Space) :

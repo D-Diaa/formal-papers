@@ -69,11 +69,15 @@ $\|a_i\|_2 = \sqrt{\sum_r A_{r i}^2}$. -/
 def colNorm (A : Matrix m N ℝ) (i : N) : ℝ := Real.sqrt (∑ r, A r i ^ 2)
 
 theorem colNorm_def (A : Matrix m N ℝ) (i : N) : colNorm A i = Real.sqrt (∑ r, A r i ^ 2) := rfl
+
 theorem colNorm_nonneg (A : Matrix m N ℝ) (i : N) : 0 ≤ colNorm A i := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem colNorm_sq (A : Matrix m N ℝ) (i : N) :
     colNorm A i ^ 2 = ∑ r, A r i ^ 2 := Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 @[simp, grind =] theorem colNorm_zero (i : N) : colNorm (0 : Matrix m N ℝ) i = 0 := by
   simp [colNorm_def]
+
 @[simp, grind =] theorem colNorm_neg (A : Matrix m N ℝ) (i : N) :
     colNorm (-A) i = colNorm A i := by simp [colNorm_def]
 
@@ -88,14 +92,19 @@ by zero with explicit $a \ne 0$ or $0 < a$ hypotheses. -/
 def cel0Threshold (μ a : ℝ) : ℝ := Real.sqrt (2 * μ) / a
 
 theorem cel0Threshold_def (μ a : ℝ) : cel0Threshold μ a = Real.sqrt (2 * μ) / a := rfl
+
 @[simp, grind =] theorem cel0Threshold_zero_left (a : ℝ) : cel0Threshold 0 a = 0 := by
   simp [cel0Threshold_def]
+
 @[simp, grind =] theorem cel0Threshold_one_right (μ : ℝ) :
     cel0Threshold μ 1 = Real.sqrt (2 * μ) := by simp [cel0Threshold_def]
+
 theorem cel0Threshold_pos {μ a : ℝ} (hμ : 0 < μ) (ha : 0 < a) : 0 < cel0Threshold μ a :=
   div_pos (Real.sqrt_pos.mpr (by linarith)) ha
+
 theorem cel0Threshold_nonneg {μ a : ℝ} (ha : 0 < a) : 0 ≤ cel0Threshold μ a :=
   div_nonneg (Real.sqrt_nonneg _) ha.le
+
 theorem cel0Threshold_one_div (lam a : ℝ) :
     cel0Threshold (1 / lam) a = Real.sqrt (2 / lam) / a := by
   rw [cel0Threshold_def, show 2 * (1 / lam) = 2 / lam by ring]
@@ -108,15 +117,20 @@ def cel0Scalar (μ a t : ℝ) : ℝ :=
 theorem cel0Scalar_def (μ a t : ℝ) :
     cel0Scalar μ a t =
       if a = 0 then 0 else μ - (a ^ 2 / 2) * (max 0 (Real.sqrt (2 * μ) / a - |t|)) ^ 2 := rfl
+
 private lemma cel0Scalar_of_ne_zero {μ a : ℝ} (ha : a ≠ 0) (t : ℝ) :
     cel0Scalar μ a t = μ - (a ^ 2 / 2) * (max 0 (cel0Threshold μ a - |t|)) ^ 2 := by
   simp [cel0Scalar, ha]
+
 @[simp, grind =] theorem cel0Scalar_zero_col (μ t : ℝ) : cel0Scalar μ 0 t = 0 := by
   simp [cel0Scalar]
+
 @[simp, grind =] theorem cel0Scalar_zero_param (a t : ℝ) : cel0Scalar 0 a t = 0 := by
   by_cases ha : a = 0 <;> simp [cel0Scalar, ha]
+
 @[simp, grind =] theorem cel0Scalar_neg (μ a t : ℝ) : cel0Scalar μ a (-t) = cel0Scalar μ a t := by
   simp [cel0Scalar, abs_neg]
+
 @[simp, grind =] theorem cel0Scalar_abs (μ a t : ℝ) : cel0Scalar μ a |t| = cel0Scalar μ a t := by
   simp [cel0Scalar, abs_abs]
 
@@ -212,17 +226,23 @@ def cel0Penalty (μ : ℝ) (A : Matrix m N ℝ) (x : N → ℝ) : ℝ :=
 
 theorem cel0Penalty_def (μ : ℝ) (A : Matrix m N ℝ) (x : N → ℝ) :
     cel0Penalty μ A x = ∑ i, cel0Scalar μ (colNorm A i) (x i) := rfl
+
 @[simp, grind =] theorem cel0Penalty_zero_param (A : Matrix m N ℝ) (x : N → ℝ) :
     cel0Penalty 0 A x = 0 := by simp [cel0Penalty_def]
+
 @[simp, grind =] theorem cel0Penalty_zero_matrix (μ : ℝ) (x : N → ℝ) :
     cel0Penalty μ (0 : Matrix m N ℝ) x = 0 := by simp [cel0Penalty_def]
+
 @[simp, grind =] theorem cel0Penalty_neg (μ : ℝ) (A : Matrix m N ℝ) (x : N → ℝ) :
     cel0Penalty μ A (-x) = cel0Penalty μ A x := by simp [cel0Penalty_def]
+
 theorem cel0Penalty_zero {μ : ℝ} (hμ : 0 ≤ μ) (A : Matrix m N ℝ) : cel0Penalty μ A 0 = 0 :=
   Finset.sum_eq_zero fun i _ ↦ cel0Scalar_zero_of_nonneg hμ (colNorm_nonneg A i)
+
 theorem cel0Penalty_nonneg {μ : ℝ} (hμ : 0 ≤ μ) (A : Matrix m N ℝ) (x : N → ℝ) :
     0 ≤ cel0Penalty μ A x :=
   Finset.sum_nonneg fun i _ ↦ cel0Scalar_nonneg hμ (colNorm_nonneg A i) (x i)
+
 theorem cel0Penalty_le {μ : ℝ} (hμ : 0 ≤ μ) (A : Matrix m N ℝ) (x : N → ℝ) :
     cel0Penalty μ A x ≤ (Fintype.card N : ℝ) * μ :=
   (Finset.sum_le_sum fun _ _ ↦ cel0Scalar_le hμ _ _).trans_eq (by simp)
@@ -266,12 +286,15 @@ def cel0Objective (μ : ℝ) (A : Matrix m N ℝ) (b : m → ℝ) (x : N → ℝ
 theorem cel0Objective_def (μ : ℝ) (A : Matrix m N ℝ) (b : m → ℝ) (x : N → ℝ) :
     cel0Objective μ A b x =
       (1 / 2 : ℝ) * vecL2NormSq (A *ᵥ x - b) + cel0Penalty μ A x := rfl
+
 @[simp, grind =] theorem cel0Objective_zero_param (A : Matrix m N ℝ) (b : m → ℝ) (x : N → ℝ) :
     cel0Objective 0 A b x = (1 / 2 : ℝ) * vecL2NormSq (A *ᵥ x - b) := by
   simp [cel0Objective_def]
+
 @[simp, grind =] theorem cel0Objective_zero_matrix (μ : ℝ) (b : m → ℝ) (x : N → ℝ) :
     cel0Objective μ (0 : Matrix m N ℝ) b x = (1 / 2 : ℝ) * vecL2NormSq b := by
   simp [cel0Objective_def]
+
 theorem cel0Objective_nonneg {μ : ℝ} (hμ : 0 ≤ μ) (A : Matrix m N ℝ) (b : m → ℝ) (x : N → ℝ) :
     0 ≤ cel0Objective μ A b x :=
   add_nonneg (mul_nonneg (by positivity) (vecL2NormSq_nonneg _)) (cel0Penalty_nonneg hμ A x)
@@ -321,19 +344,26 @@ def cel0Weight (μ a t : ℝ) : ℝ :=
 theorem cel0Weight_def (μ a t : ℝ) :
     cel0Weight μ a t =
       if a = 0 then 0 else a ^ 2 * max 0 (Real.sqrt (2 * μ) / a - |t|) := rfl
+
 theorem cel0Weight_eq_mul_max (μ a t : ℝ) :
     cel0Weight μ a t = a ^ 2 * max 0 (cel0Threshold μ a - |t|) := by
   by_cases ha : a = 0 <;> simp [cel0Weight, ha]
+
 @[simp, grind =] theorem cel0Weight_zero_col (μ t : ℝ) : cel0Weight μ 0 t = 0 := by
   simp [cel0Weight]
+
 @[simp, grind =] theorem cel0Weight_zero_param (a t : ℝ) : cel0Weight 0 a t = 0 := by
   by_cases ha : a = 0 <;> simp [cel0Weight, ha]
+
 @[simp, grind =] theorem cel0Weight_neg (μ a t : ℝ) : cel0Weight μ a (-t) = cel0Weight μ a t := by
   simp [cel0Weight, abs_neg]
+
 @[simp, grind =] theorem cel0Weight_abs (μ a t : ℝ) : cel0Weight μ a |t| = cel0Weight μ a t := by
   simp [cel0Weight, abs_abs]
+
 theorem cel0Weight_nonneg (μ a t : ℝ) : 0 ≤ cel0Weight μ a t := by
   rw [cel0Weight_eq_mul_max]; exact mul_nonneg (sq_nonneg a) (le_max_left 0 _)
+
 theorem cel0Weight_of_ge_threshold {μ a t : ℝ} (ht : cel0Threshold μ a ≤ |t|) :
     cel0Weight μ a t = 0 := by
   rw [cel0Weight_eq_mul_max, max_eq_left (sub_nonpos.mpr ht), mul_zero]
@@ -444,14 +474,19 @@ def cel0WeightVec (μ : ℝ) (A : Matrix m N ℝ) (y : N → ℝ) : N → ℝ :=
 
 theorem cel0WeightVec_def (μ : ℝ) (A : Matrix m N ℝ) (y : N → ℝ) :
     cel0WeightVec μ A y = fun i ↦ cel0Weight μ (colNorm A i) (y i) := rfl
+
 @[simp, grind =] theorem cel0WeightVec_apply (μ : ℝ) (A : Matrix m N ℝ) (y : N → ℝ) (i : N) :
     cel0WeightVec μ A y i = cel0Weight μ (colNorm A i) (y i) := rfl
+
 @[simp, grind =] theorem cel0WeightVec_zero_param (A : Matrix m N ℝ) (y : N → ℝ) :
     cel0WeightVec 0 A y = 0 := funext fun _ ↦ cel0Weight_zero_param _ _
+
 @[simp, grind =] theorem cel0WeightVec_zero_matrix (μ : ℝ) (y : N → ℝ) :
     cel0WeightVec μ (0 : Matrix m N ℝ) y = 0 := funext fun _ ↦ by simp [cel0WeightVec_apply]
+
 theorem cel0WeightVec_nonneg (μ : ℝ) (A : Matrix m N ℝ) (y : N → ℝ) (i : N) :
     0 ≤ cel0WeightVec μ A y i := cel0Weight_nonneg μ (colNorm A i) (y i)
+
 theorem cel0WeightVec_eq_ite (μ : ℝ) {A : Matrix m N ℝ} (y : N → ℝ) {i : N}
     (hi : colNorm A i ≠ 0) :
     cel0WeightVec μ A y i =
@@ -476,6 +511,7 @@ theorem cel0Majorant_def (μ : ℝ) (A : Matrix m N ℝ) (b : m → ℝ) (y x : 
     cel0Majorant μ A b y x =
       (1 / 2 : ℝ) * vecL2NormSq (A *ᵥ x - b) + cel0Penalty μ A y +
         ∑ i, cel0WeightVec μ A y i * (|x i| - |y i|) := rfl
+
 @[simp, grind =] theorem cel0Majorant_self (μ : ℝ) (A : Matrix m N ℝ) (b : m → ℝ) (y : N → ℝ) :
     cel0Majorant μ A b y y = cel0Objective μ A b y := by simp [cel0Majorant_def, cel0Objective_def]
 
@@ -729,10 +765,13 @@ def proxNonnegWeightedL1 (w : N → ℝ) (β : ℝ) (q : N → ℝ) : N → ℝ 
 
 theorem proxNonnegWeightedL1_def (w : N → ℝ) (β : ℝ) (q : N → ℝ) :
     proxNonnegWeightedL1 w β q = fun i ↦ max 0 (q i - w i / β) := rfl
+
 @[simp, grind =] theorem proxNonnegWeightedL1_apply (w : N → ℝ) (β : ℝ) (q : N → ℝ) (i : N) :
     proxNonnegWeightedL1 w β q i = max 0 (q i - w i / β) := rfl
+
 theorem proxNonnegWeightedL1_mem_nonnegOrthant (w : N → ℝ) (β : ℝ) (q : N → ℝ) :
     proxNonnegWeightedL1 w β q ∈ nonnegOrthant N := fun _ ↦ le_max_left 0 _
+
 theorem proxNonnegWeightedL1_eq_zero_iff (w : N → ℝ) (β : ℝ) (q : N → ℝ) (i : N) :
     proxNonnegWeightedL1 w β q i = 0 ↔ q i ≤ w i / β := by
   rw [proxNonnegWeightedL1_apply, max_eq_left_iff, sub_nonpos]

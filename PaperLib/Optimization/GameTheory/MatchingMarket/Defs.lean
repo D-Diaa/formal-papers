@@ -71,67 +71,93 @@ variable (p : Preference β)
 
 /-- Weak preference relation: `p.le a b` means `b` is at least as preferred as `a`. -/
 @[expose] def le (a b : Option β) : Prop := (a, b) ∈ p.rel
+
 /-- Strict preference: `p.lt a b` means `b` is strictly preferred to `a`. -/
 @[expose] def lt (a b : Option β) : Prop := p.le a b ∧ ¬ p.le b a
+
 /-- Indifference: `p.indiff a b` means `a` and `b` are equally preferred under `p`. -/
 @[expose] def indiff (a b : Option β) : Prop := p.le a b ∧ p.le b a
+
 /-- A preference relation is strict if no two distinct options are indifferent. -/
 @[expose] def IsStrict : Prop := ∀ ⦃a b⦄, p.le a b → p.le b a → a = b
+
 /-- An option `some b` is acceptable under `p` if it is strictly preferred to `none`. -/
 @[expose] def Acceptable (b : β) : Prop := p.lt none (some b)
+
 /-- `p.PrefersOverSet a K` holds when `a` is strictly preferred to at least one element of `K`. -/
 @[expose] def PrefersOverSet (a : Option β) (K : Multiset (Option β)) : Prop :=
   ∃ τ ∈ K, p.lt τ a
+
 /-- Reflexivity of weak preference. -/
 @[simp] theorem le_refl (a : Option β) : p.le a a := p.refl a
+
 /-- Transitivity of weak preference. -/
 theorem le_trans {a b c : Option β} : p.le a b → p.le b c → p.le a c := p.trans
+
 /-- Completeness of weak preference. -/
 theorem le_total (a b : Option β) : p.le a b ∨ p.le b a := p.total a b
+
 /-- Characterization of strict preference in terms of weak preference. -/
 theorem lt_def (a b : Option β) : p.lt a b ↔ p.le a b ∧ ¬ p.le b a := Iff.rfl
+
 /-- Irreflexivity of strict preference. -/
 @[simp] theorem lt_irrefl (a : Option β) : ¬ p.lt a a := fun h ↦ h.2 (p.refl a)
+
 /-- Asymmetry of strict preference. -/
 theorem lt_asymm {a b : Option β} (hab : p.lt a b) : ¬ p.lt b a := fun hba ↦ hab.2 hba.1
+
 /-- Transitivity of strict preference. -/
 theorem lt_trans {a b c : Option β} (hab : p.lt a b) (hbc : p.lt b c) : p.lt a c :=
   ⟨p.trans hab.1 hbc.1, fun hca ↦ hab.2 (p.trans hbc.1 hca)⟩
+
 /-- Negation of strict preference is weak preference in the opposite direction. -/
 @[simp] theorem not_lt_iff_le (a b : Option β) : ¬ p.lt a b ↔ p.le b a := ⟨fun h
     ↦ (p.total a b).elim (fun hab ↦ by_contra fun hnba ↦ h ⟨hab, hnba⟩) id, fun hba hab ↦ hab.2 hba⟩
+
 /-- Mixed transitivity: strict followed by weak implies strict. -/
 theorem lt_of_lt_of_le {a b c : Option β} (hab : p.lt a b) (hbc : p.le b c) : p.lt a c :=
   ⟨p.trans hab.1 hbc, fun hca ↦ hab.2 (p.trans hbc hca)⟩
+
 /-- Mixed transitivity: weak followed by strict implies strict. -/
 theorem lt_of_le_of_lt {a b c : Option β} (hab : p.le a b) (hbc : p.lt b c) : p.lt a c :=
   ⟨p.trans hab hbc.1, fun hca ↦ hbc.2 (p.trans hca hab)⟩
+
 /-- Characterization of indifference in terms of weak preference. -/
 theorem indiff_def (a b : Option β) : p.indiff a b ↔ p.le a b ∧ p.le b a := Iff.rfl
+
 /-- Reflexivity of indifference. -/
 @[simp] theorem indiff_refl (a : Option β) : p.indiff a a := ⟨p.refl a, p.refl a⟩
+
 /-- Symmetry of indifference. -/
 theorem indiff_symm {a b : Option β} : p.indiff a b ↔ p.indiff b a := and_comm
+
 /-- Transitivity of indifference. -/
 theorem indiff_trans {a b c : Option β} (hab : p.indiff a b) (hbc : p.indiff b c) :
     p.indiff a c := ⟨p.trans hab.1 hbc.1, p.trans hbc.2 hab.2⟩
+
 /-- Characterization of strictness of a preference relation. -/
 theorem isStrict_def : p.IsStrict ↔ ∀ ⦃a b⦄, p.le a b → p.le b a → a = b := Iff.rfl
+
 /-- Characterization of acceptability. -/
 theorem acceptable_def (b : β) : p.Acceptable b ↔ p.lt none (some b) := Iff.rfl
+
 /-- Characterization of `PrefersOverSet`. -/
 theorem prefersOverSet_def (a : Option β) (K : Multiset (Option β)) :
     p.PrefersOverSet a K ↔ ∃ τ ∈ K, p.lt τ a := Iff.rfl
+
 /-- No option is strictly preferred over the empty multiset. -/
 @[simp] theorem prefersOverSet_zero (a : Option β) : ¬ p.PrefersOverSet a 0 := by
   simp [prefersOverSet_def]
+
 /-- `PrefersOverSet` on a cons multiset. -/
 @[simp] theorem prefersOverSet_cons (a τ : Option β) (K : Multiset (Option β)) :
     p.PrefersOverSet a (τ ::ₘ K) ↔ p.lt τ a ∨ p.PrefersOverSet a K := by simp [prefersOverSet_def]
+
 /-- `PrefersOverSet` on a sum of multisets. -/
 @[simp] theorem prefersOverSet_add (a : Option β) (K₁ K₂ : Multiset (Option β)) :
     p.PrefersOverSet a (K₁ + K₂) ↔ p.PrefersOverSet a K₁ ∨ p.PrefersOverSet a K₂ := by
   simp only [prefersOverSet_def, Multiset.mem_add, or_and_right, exists_or]
+
 /-- `PrefersOverSet` on a replicated multiset. -/
 @[simp] theorem prefersOverSet_replicate (a τ : Option β) (n : ℕ) :
     p.PrefersOverSet a (Multiset.replicate n τ) ↔ n ≠ 0 ∧ p.lt τ a := by
@@ -142,24 +168,31 @@ end WithPref
 
 /-- `p.Refines q` means `p` refines `q`, i.e., `p` preserves every strict preference of `q`. -/
 @[expose] def Refines (p q : Preference β) : Prop := ∀ ⦃a b⦄, q.lt a b → p.lt a b
+
 /-- Under a strict preference relation, strict preference is weak preference plus inequality. -/
 theorem IsStrict.lt_iff_le_and_ne {p : Preference β} (hp : p.IsStrict) {a b : Option β} :
     p.lt a b ↔ p.le a b ∧ a ≠ b :=
   ⟨fun h ↦ ⟨h.1, fun heq ↦ h.2 (heq ▸ p.refl a)⟩, fun h ↦ ⟨h.1, fun hba ↦ h.2 (hp h.1 hba)⟩⟩
+
 /-- Under a strict preference relation, indifferent options are equal. -/
 theorem IsStrict.eq_of_indiff {p : Preference β} (hp : p.IsStrict) {a b : Option β}
     (h : p.indiff a b) : a = b := hp h.1 h.2
+
 /-- Characterization of preference refinement. -/
 theorem refines_def (p q : Preference β) : p.Refines q ↔ ∀ ⦃a b⦄, q.lt a b → p.lt a b := Iff.rfl
+
 /-- Reflexivity of preference refinement. -/
 theorem Refines.refl (p : Preference β) : p.Refines p := fun _ _ h ↦ h
+
 /-- Transitivity of preference refinement. -/
 theorem Refines.trans {p q r : Preference β} (hpq : p.Refines q) (hqr : q.Refines r) :
     p.Refines r := fun _ _ h ↦ hpq (hqr h)
+
 /-- Preference refinement preserves `PrefersOverSet`. -/
 theorem Refines.prefersOverSet {p q : Preference β} (hpq : p.Refines q)
     {a : Option β} {K : Multiset (Option β)} (h : q.PrefersOverSet a K) :
     p.PrefersOverSet a K := let ⟨τ, hτ, hlt⟩ := h; ⟨τ, hτ, hpq hlt⟩
+
 /-- Construct a preference relation on `Option β` by pulling back a linear order `α` along a
 score function `score : Option β → α`. -/
 @[expose] def ofScore {β α : Type*} [LinearOrder α] (score : Option β → α) : Preference β :=
@@ -167,23 +200,28 @@ score function `score : Option β → α`. -/
     fun hab hbc ↦ Set.mem_ofPred_eq.mpr (_root_.le_trans (Set.mem_ofPred_eq.mp hab)
       (Set.mem_ofPred_eq.mp hbc)),
     fun a b ↦ (_root_.le_total (score a) (score b)).imp Set.mem_ofPred_eq.mpr Set.mem_ofPred_eq.mpr⟩
+
 /-- Weak preference for `ofScore` compares scores with `≤`. -/
 @[simp, grind =] theorem ofScore_le {β α : Type*} [LinearOrder α] (score : Option β → α)
     (a b : Option β) : (ofScore score).le a b ↔ score a ≤ score b := Set.mem_ofPred_eq.to_iff
+
 /-- Strict preference for `ofScore` compares scores with `<`. -/
 @[simp, grind =] theorem ofScore_lt {β α : Type*} [LinearOrder α] (score : Option β → α)
     (a b : Option β) : (ofScore score).lt a b ↔ score a < score b := by
   rw [lt_def, ofScore_le, ofScore_le, lt_iff_le_not_ge]
+
 /-- Decidability of weak preference for `Preference.ofScore`. -/
 instance instDecidableRelOfScore {β α : Type*} [LinearOrder α] [DecidableLE α]
     (score : Option β → α) : DecidableRel (ofScore score).le :=
   fun a b ↦ decidable_of_iff (score a ≤ score b) (ofScore_le score a b).symm
+
 /-- A score-induced preference `ofScore score` is strict if and only if `score` is injective. -/
 theorem isStrict_ofScore_iff {β α : Type*} [LinearOrder α] (score : Option β → α) :
     (ofScore score).IsStrict ↔ Function.Injective score :=
   ⟨fun h _ _ heq ↦ h ((ofScore_le score _ _).mpr heq.le) ((ofScore_le score _ _).mpr heq.symm.le),
     fun hinj _ _ hab hba ↦
       hinj (le_antisymm ((ofScore_le score _ _).mp hab) ((ofScore_le score _ _).mp hba))⟩
+
 /-- Lexicographic refinement of `base` by a tie-breaking preference `tie`. -/
 def lexRefine {β : Type*} (base tie : Preference β) : Preference β where
   rel := { x | base.lt x.1 x.2 ∨ (base.indiff x.1 x.2 ∧ tie.le x.1 x.2) }
@@ -201,10 +239,12 @@ def lexRefine {β : Type*} (base tie : Preference β) : Preference β where
     · exact Or.inl (Set.mem_ofPred_eq.mpr (Or.inl ⟨h1, h2⟩))
     · exact Or.inr (Set.mem_ofPred_eq.mpr (Or.inl ⟨h2, h1⟩))
     · exact (base.total a b).elim (fun h ↦ absurd h h1) (fun h ↦ absurd h h2)
+
 /-- Weak preference for `lexRefine`. -/
 @[simp, grind =] theorem lexRefine_le {β : Type*} (base tie : Preference β) (a b : Option β) :
     (lexRefine base tie).le a b ↔ base.lt a b ∨ (base.indiff a b ∧ tie.le a b) :=
   Set.mem_ofPred_eq.to_iff
+
 /-- Decidability of weak preference for `Preference.lexRefine`. -/
 instance instDecidableRelLexRefine {β : Type*} (base tie : Preference β)
     [DecidableRel base.le] [DecidableRel tie.le] :
@@ -212,13 +252,16 @@ instance instDecidableRelLexRefine {β : Type*} (base tie : Preference β)
   fun a b ↦ decidable_of_iff
     ((base.le a b ∧ ¬ base.le b a) ∨ ((base.le a b ∧ base.le b a) ∧ tie.le a b))
     (lexRefine_le base tie a b).symm
+
 /-- Strict preference for `lexRefine`. -/
 @[simp, grind =] theorem lexRefine_lt {β : Type*} (base tie : Preference β) (a b : Option β) :
     (lexRefine base tie).lt a b ↔ base.lt a b ∨ (base.indiff a b ∧ tie.lt a b) := by
   simp only [lt_def, lexRefine_le, indiff_def]; tauto
+
 /-- Lexicographic refinement refines the base preference. -/
 theorem lexRefine_refines {β : Type*} (base tie : Preference β) :
     (lexRefine base tie).Refines base := fun _ _ hab ↦ (lexRefine_lt base tie _ _).mpr (Or.inl hab)
+
 /-- Lexicographic refinement with a strict tie-breaker is strict. -/
 theorem IsStrict.lexRefine {β : Type*} {base tie : Preference β} (htie : tie.IsStrict) :
     (base.lexRefine tie).IsStrict := fun a b hab hba ↦ by
@@ -228,38 +271,47 @@ theorem IsStrict.lexRefine {β : Type*} {base tie : Preference β} (htie : tie.I
   · exact absurd hba.1 hab.2
   · exact absurd hab.1 hba.2
   · exact htie htab htba
+
 /-- Weak preference in `base.lexRefine tie` implies weak preference in `base`. -/
 theorem le_of_lexRefine_le {β : Type*} {base tie : Preference β} {a b : Option β} (h :
     (base.lexRefine tie).le a b) : base.le a b :=
   ((lexRefine_le base tie a b).mp h).elim (fun hlt ↦ hlt.1) (fun hind ↦ hind.1.1)
+
 /-- Canonical strict refinement of `p` via `WellOrderingRel`. -/
 noncomputable def tieBreak (p : Preference β) : Preference β := by
   classical
   exact p.lexRefine (@ofScore β (Option β) (linearOrderOfSTO WellOrderingRel) id)
+
 /-- `p.tieBreak` is strict. -/
 theorem isStrict_tieBreak (p : Preference β) : p.tieBreak.IsStrict := by
   classical
   exact ((@isStrict_ofScore_iff β (Option β) (linearOrderOfSTO WellOrderingRel) id).mpr
     Function.injective_id).lexRefine
+
 /-- Weak preference in `p.tieBreak` implies weak preference in `p`. -/
 theorem le_of_tieBreak_le {p : Preference β} {a b : Option β} (h : p.tieBreak.le a b) :
     p.le a b := le_of_lexRefine_le h
+
 /-- `p.tieBreak` refines `p`. -/
 theorem tieBreak_refines (p : Preference β) : p.tieBreak.Refines p := by
   classical exact lexRefine_refines _ _
+
 /-- Pull back a preference relation along a map `f : Option β → Option γ`. -/
 def comap {β γ : Type*} (p : Preference γ) (f : Option β → Option γ) : Preference β :=
   ⟨{ x | p.le (f x.1) (f x.2) }, fun a ↦ Set.mem_ofPred_eq.mpr (p.refl (f a)),
     fun hab hbc ↦ Set.mem_ofPred_eq.mpr
       (p.trans (Set.mem_ofPred_eq.mp hab) (Set.mem_ofPred_eq.mp hbc)),
     fun a b ↦ (p.total (f a) (f b)).imp Set.mem_ofPred_eq.mpr Set.mem_ofPred_eq.mpr⟩
+
 /-- Weak preference for `comap`. -/
 @[simp, grind =] theorem comap_le {β γ : Type*} (p : Preference γ) (f : Option β → Option γ)
     (a b : Option β) : (p.comap f).le a b ↔ p.le (f a) (f b) := Set.mem_ofPred_eq.to_iff
+
 /-- Decidability of weak preference for `Preference.comap`. -/
 instance instDecidableRelComap {β γ : Type*} (p : Preference γ) (f : Option β → Option γ)
     [DecidableRel p.le] : DecidableRel (p.comap f).le :=
   fun a b ↦ decidable_of_iff (p.le (f a) (f b)) (comap_le p f a b).symm
+
 /-- Strict preference for `comap`. -/
 @[simp, grind =] theorem comap_lt {β γ : Type*} (p : Preference γ) (f : Option β → Option γ)
     (a b : Option β) : (p.comap f).lt a b ↔ p.lt (f a) (f b) := by
@@ -275,35 +327,45 @@ variable {M W : Type*} [DecidableEq M] [DecidableEq W]
 
 /-- The finset of partners in `W` matched to `m : M` under `μ : Finset (M × W)`. -/
 def partnersM (μ : Finset (M × W)) (m : M) : Finset W := (μ.filter (fun p ↦ p.1 = m)).image Prod.snd
+
 /-- The finset of partners in `M` matched to `w : W` under `μ : Finset (M × W)`. -/
 def partnersW (μ : Finset (M × W)) (w : W) : Finset M := (μ.filter (fun p ↦ p.2 = w)).image Prod.fst
+
 /-- Definitional unfolding of `partnersM`. -/
 theorem partnersM_def (μ : Finset (M × W)) (m : M) :
     partnersM μ m = (μ.filter (fun p ↦ p.1 = m)).image Prod.snd := by rfl
+
 /-- Definitional unfolding of `partnersW`. -/
 theorem partnersW_def (μ : Finset (M × W)) (w : W) :
     partnersW μ w = (μ.filter (fun p ↦ p.2 = w)).image Prod.fst := by rfl
+
 /-- Membership in `partnersM μ m`. -/
 @[simp, grind =] theorem mem_partnersM (μ : Finset (M × W)) (m : M) (w : W) :
     w ∈ partnersM μ m ↔ (m, w) ∈ μ := by simp [partnersM_def]
+
 /-- Membership in `partnersW μ w`. -/
 @[simp, grind =] theorem mem_partnersW (μ : Finset (M × W)) (w : W) (m : M) :
     m ∈ partnersW μ w ↔ (m, w) ∈ μ := by simp [partnersW_def]
+
 /-- Symmetry between `partnersW` and `partnersM`. -/
 theorem mem_partnersW_iff_mem_partnersM (μ : Finset (M × W)) (m : M) (w : W) :
     m ∈ partnersW μ w ↔ w ∈ partnersM μ m := by rw [mem_partnersW, mem_partnersM]
+
 /-- The empty matching has no partners for any `m : M`. -/
 @[simp, grind =] theorem partnersM_empty (m : M) :
     partnersM (∅ : Finset (M × W)) m = ∅ := by ext; simp
+
 /-- The empty matching has no partners for any `w : W`. -/
 @[simp, grind =] theorem partnersW_empty (w : W) :
     partnersW (∅ : Finset (M × W)) w = ∅ := by ext; simp
+
 /-- Effect of inserting `(m', w)` on `partnersM μ m`. -/
 theorem partnersM_insert (μ : Finset (M × W)) (m m' : M) (w : W) : partnersM (insert (m', w) μ) m =
     if m' = m then insert w (partnersM μ m) else partnersM μ m := by
   ext w'; split_ifs with h
   · subst h; simp [mem_partnersM]
   · simp [mem_partnersM]; tauto
+
 /-- Effect of inserting `(m, w')` on `partnersW μ w`. -/
 theorem partnersW_insert (μ : Finset (M × W)) (w w' : W) (m : M) : partnersW (insert (m, w') μ) w =
     if w' = w then insert m (partnersW μ w) else partnersW μ w := by
@@ -325,6 +387,7 @@ private lemma sum_card_partners_aux {α β γ : Type*} [DecidableEq β] [Decidab
 /-- The sum of partner counts across all `m : M` equals the cardinality of `μ`. -/
 theorem sum_card_partnersM_eq [Fintype M] (μ : Finset (M × W)) : ∑ m : M, (partnersM μ m).card =
     μ.card := sum_card_partners_aux μ Prod.fst Prod.snd fun _ _ h1 h2 ↦ Prod.ext h1 h2
+
 /-- The sum of partner counts across all `w : W` equals the cardinality of `μ`. -/
 theorem sum_card_partnersW_eq [Fintype W] (μ : Finset (M × W)) : ∑ w : W, (partnersW μ w).card =
     μ.card := sum_card_partners_aux μ Prod.snd Prod.fst fun _ _ h1 h2 ↦ Prod.ext h2 h1
@@ -355,39 +418,49 @@ variable [DecidableEq M] [DecidableEq W]
 /-- A matching `μ` is feasible in `mkt` if no agent exceeds their quota. -/
 @[expose] def IsFeasible (mkt : QuotaMarket M W) (μ : Finset (M × W)) : Prop :=
   (∀ m, (partnersM μ m).card ≤ mkt.quotaM m) ∧ (∀ w, (partnersW μ w).card ≤ mkt.quotaW w)
+
 /-- Definitional unfolding of `IsFeasible`. -/
 theorem isFeasible_def (mkt : QuotaMarket M W) (μ : Finset (M × W)) : mkt.IsFeasible μ ↔ (∀ m,
     (partnersM μ m).card ≤ mkt.quotaM m) ∧ (∀ w, (partnersW μ w).card ≤ mkt.quotaW w) := Iff.rfl
+
 /-- The empty matching is always feasible. -/
 @[simp] theorem isFeasible_empty (mkt : QuotaMarket M W) : mkt.IsFeasible ∅ := by simp [IsFeasible]
+
 /-- The multiset of `Option W` slots held by `m` under `μ`, padded with `none` up to `quotaM m`. -/
 def filledM (mkt : QuotaMarket M W) (μ : Finset (M × W)) (m : M) : Multiset (Option W) :=
   (partnersM μ m).val.map some + Multiset.replicate (mkt.quotaM m - (partnersM μ m).card) none
+
 /-- The multiset of `Option M` slots held by `w` under `μ`, padded with `none` up to `quotaW w`. -/
 def filledW (mkt : QuotaMarket M W) (μ : Finset (M × W)) (w : W) : Multiset (Option M) :=
   (partnersW μ w).val.map some + Multiset.replicate (mkt.quotaW w - (partnersW μ w).card) none
+
 /-- Definitional unfolding of `filledM`. -/
 theorem filledM_def (mkt : QuotaMarket M W) (μ : Finset (M × W)) (m : M) : mkt.filledM μ m =
     (partnersM μ m).val.map some + Multiset.replicate (mkt.quotaM m - (partnersM μ m).card) none :=
   by rfl
+
 /-- Definitional unfolding of `filledW`. -/
 theorem filledW_def (mkt : QuotaMarket M W) (μ : Finset (M × W)) (w : W) : mkt.filledW μ w =
     (partnersW μ w).val.map some + Multiset.replicate (mkt.quotaW w - (partnersW μ w).card) none :=
   by rfl
+
 /-- Under a feasible matching, `filledM μ m` has cardinality `mkt.quotaM m`. -/
 theorem card_filledM (mkt : QuotaMarket M W) (μ : Finset (M × W)) (hμ : mkt.IsFeasible μ)
     (m : M) : (mkt.filledM μ m).card = mkt.quotaM m := by
   rw [filledM_def, Multiset.card_add, Multiset.card_map, Finset.card_val, Multiset.card_replicate,
     Nat.add_sub_cancel' (hμ.1 m)]
+
 /-- Under a feasible matching, `filledW μ w` has cardinality `mkt.quotaW w`. -/
 theorem card_filledW (mkt : QuotaMarket M W) (μ : Finset (M × W)) (hμ : mkt.IsFeasible μ)
     (w : W) : (mkt.filledW μ w).card = mkt.quotaW w := by
   rw [filledW_def, Multiset.card_add, Multiset.card_map, Finset.card_val, Multiset.card_replicate,
     Nat.add_sub_cancel' (hμ.2 w)]
+
 /-- Membership of `some w` in `filledM μ m`. -/
 @[simp, grind =] theorem mem_filledM_some (mkt : QuotaMarket M W) (μ : Finset (M × W))
     (m : M) (w : W) : some w ∈ mkt.filledM μ m ↔ (m, w) ∈ μ := by
   simp [filledM_def, Multiset.mem_replicate, eq_comm]
+
 /-- Membership of `some m` in `filledW μ w`. -/
 @[simp, grind =] theorem mem_filledW_some (mkt : QuotaMarket M W) (μ : Finset (M × W))
     (w : W) (m : M) : some m ∈ mkt.filledW μ w ↔ (m, w) ∈ μ := by
@@ -402,6 +475,7 @@ private lemma mem_filled_none_aux {α : Type*} (s : Finset α) (q : ℕ) :
 @[simp, grind =] theorem mem_filledM_none (mkt : QuotaMarket M W) (μ : Finset (M × W)) (m : M) :
     none ∈ mkt.filledM μ m ↔ (partnersM μ m).card < mkt.quotaM m :=
   mem_filled_none_aux (partnersM μ m) (mkt.quotaM m)
+
 /-- Membership of `none` in `filledW μ w`. -/
 @[simp, grind =] theorem mem_filledW_none (mkt : QuotaMarket M W) (μ : Finset (M × W)) (w : W) :
     none ∈ mkt.filledW μ w ↔ (partnersW μ w).card < mkt.quotaW w :=
@@ -421,29 +495,35 @@ private lemma count_filled_some_aux {α : Type*} [DecidableEq α] (s : Finset α
 theorem count_filledM_some (mkt : QuotaMarket M W) (μ : Finset (M × W)) (m : M) (w : W) :
     (mkt.filledM μ m).count (some w) = if (m, w) ∈ μ then 1 else 0 := by
   simpa [filledM_def] using count_filled_some_aux (partnersM μ m) (mkt.quotaM m) w
+
 /-- Multiplicity of `some m` in `filledW μ w`. -/
 theorem count_filledW_some (mkt : QuotaMarket M W) (μ : Finset (M × W)) (w : W) (m : M) :
     (mkt.filledW μ w).count (some m) = if (m, w) ∈ μ then 1 else 0 := by
   simpa [filledW_def] using count_filled_some_aux (partnersW μ w) (mkt.quotaW w) m
+
 /-- A pair `(m, w) ∉ μ` blocks `μ` if both `m` and `w` strictly prefer each other to at least
 one slot in their respective filled multisets. -/
 @[expose] def IsBlockingPair (mkt : QuotaMarket M W) (μ : Finset (M × W)) (m : M) (w : W) : Prop :=
   (m, w) ∉ μ ∧ (mkt.prefM m).PrefersOverSet (some w) (mkt.filledM μ m) ∧
     (mkt.prefW w).PrefersOverSet (some m) (mkt.filledW μ w)
+
 /-- Definitional unfolding of `IsBlockingPair`. -/
 theorem isBlockingPair_def (mkt : QuotaMarket M W) (μ : Finset (M × W)) (m : M) (w : W) :
     mkt.IsBlockingPair μ m w ↔ (m, w) ∉ μ ∧
       (mkt.prefM m).PrefersOverSet (some w) (mkt.filledM μ m) ∧
       (mkt.prefW w).PrefersOverSet (some m) (mkt.filledW μ w) := Iff.rfl
+
 /-- A matching `μ` is individually rational if no agent strictly prefers `none` over any slot
 in their filled multiset. -/
 @[expose] def IsIndividuallyRational (mkt : QuotaMarket M W) (μ : Finset (M × W)) : Prop :=
   (∀ m, ¬ (mkt.prefM m).PrefersOverSet none (mkt.filledM μ m)) ∧
   (∀ w, ¬ (mkt.prefW w).PrefersOverSet none (mkt.filledW μ w))
+
 /-- Definitional unfolding of `IsIndividuallyRational`. -/
 theorem isIndividuallyRational_def (mkt : QuotaMarket M W) (μ : Finset (M × W)) :
     mkt.IsIndividuallyRational μ ↔ (∀ m, ¬ (mkt.prefM m).PrefersOverSet none (mkt.filledM μ m)) ∧
       (∀ w, ¬ (mkt.prefW w).PrefersOverSet none (mkt.filledW μ w)) := Iff.rfl
+
 /-- Individual rationality holds iff every matched pair is weakly preferred to `none` by both
 agents. -/
 theorem isIndividuallyRational_iff (mkt : QuotaMarket M W) (μ : Finset (M × W)) :
@@ -465,26 +545,33 @@ theorem isIndividuallyRational_iff (mkt : QuotaMarket M W) (μ : Finset (M × W)
       · exact (mkt.prefW w).lt_irrefl none hlt
       · exact ((mkt.prefW w).not_lt_iff_le (some m) none).mpr
           (h m w ((mkt.mem_filledW_some μ w m).mp hτ)).2 hlt
+
 /-- The empty matching is always individually rational. -/
 @[simp] theorem isIndividuallyRational_empty (mkt : QuotaMarket M W) : mkt.IsIndividuallyRational ∅
     := by simp [isIndividuallyRational_def, filledM_def, filledW_def]
+
 /-- A matching `μ` is stable in `mkt` if it is feasible, individually rational, and admits no
 blocking pair. -/
 @[expose] def IsStable (mkt : QuotaMarket M W) (μ : Finset (M × W)) : Prop :=
   mkt.IsFeasible μ ∧ mkt.IsIndividuallyRational μ ∧ ∀ m w, ¬ mkt.IsBlockingPair μ m w
+
 /-- Definitional unfolding of `IsStable`. -/
 theorem isStable_def (mkt : QuotaMarket M W) (μ : Finset (M × W)) :
     mkt.IsStable μ ↔ mkt.IsFeasible μ ∧ mkt.IsIndividuallyRational μ ∧
       ∀ m w, ¬ mkt.IsBlockingPair μ m w := Iff.rfl
+
 /-- A stable matching is feasible. -/
 theorem IsStable.isFeasible {mkt : QuotaMarket M W} {μ : Finset (M × W)}
     (hμ : mkt.IsStable μ) : mkt.IsFeasible μ := hμ.1
+
 /-- A stable matching is individually rational. -/
 theorem IsStable.isIndividuallyRational {mkt : QuotaMarket M W} {μ : Finset (M × W)}
     (hμ : mkt.IsStable μ) : mkt.IsIndividuallyRational μ := hμ.2.1
+
 /-- A stable matching admits no blocking pair. -/
 theorem IsStable.not_isBlockingPair {mkt : QuotaMarket M W} {μ : Finset (M × W)}
     (hμ : mkt.IsStable μ) (m : M) (w : W) : ¬ mkt.IsBlockingPair μ m w := hμ.2.2 m w
+
 /-- Unified instability witness over `(M × W) ⊕ M ⊕ W`: a blocking pair `(m, w)`, or a proposer
 `m` or receiver `w` exceeding quota or preferring `none` over a slot in its filled multiset. -/
 @[expose] def IsUnstableUnified (mkt : QuotaMarket M W) (μ : Finset (M × W)) : Prop :=
@@ -494,6 +581,7 @@ theorem IsStable.not_isBlockingPair {mkt : QuotaMarket M W} {μ : Finset (M × W
         mkt.quotaM m < (partnersM μ m).card ∨ (mkt.prefM m).PrefersOverSet none (mkt.filledM μ m)
     | Sum.inr (Sum.inr w) =>
         mkt.quotaW w < (partnersW μ w).card ∨ (mkt.prefW w).PrefersOverSet none (mkt.filledW μ w)
+
 /-- Definitional unfolding of `IsUnstableUnified`. -/
 theorem isUnstableUnified_def (mkt : QuotaMarket M W) (μ : Finset (M × W)) :
     mkt.IsUnstableUnified μ ↔ ∃ x : (M × W) ⊕ M ⊕ W, match x with
@@ -504,6 +592,7 @@ theorem isUnstableUnified_def (mkt : QuotaMarket M W) (μ : Finset (M × W)) :
       | Sum.inr (Sum.inr w) =>
           mkt.quotaW w < (partnersW μ w).card ∨
             (mkt.prefW w).PrefersOverSet none (mkt.filledW μ w) := Iff.rfl
+
 /-- Stability is equivalent to the absence of a unified instability witness. -/
 theorem isStable_iff_not_isUnstableUnified (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) : mkt.IsStable μ ↔ ¬ mkt.IsUnstableUnified μ := by
@@ -520,10 +609,12 @@ theorem isStable_iff_not_isUnstableUnified (mkt : QuotaMarket M W)
       ⟨fun m hm ↦ h (Sum.inr (Sum.inl m)) (Or.inr hm),
         fun w hw ↦ h (Sum.inr (Sum.inr w)) (Or.inr hw)⟩,
       fun m w ↦ h (Sum.inl (m, w))⟩
+
 /-- Absence of a unified instability witness simplifies to `IsStable`. -/
 @[simp] theorem not_isUnstableUnified_iff (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) : ¬ mkt.IsUnstableUnified μ ↔ mkt.IsStable μ :=
   (mkt.isStable_iff_not_isUnstableUnified μ).symm
+
 /-- In a stable matching, every matched pair is weakly preferred to `none` by both agents. -/
 theorem IsStable.le_none_of_mem {mkt : QuotaMarket M W} {μ : Finset (M × W)}
     (hμ : mkt.IsStable μ) {m : M} {w : W} (hmw : (m, w) ∈ μ) :
@@ -537,24 +628,31 @@ section Specializations
 /-- A quota market is a college-admission market if every agent in `S` has quota `1`. -/
 @[expose] def IsCollegeAdmission {S C : Type*} (mkt : QuotaMarket S C) : Prop :=
   ∀ s, mkt.quotaM s = 1
+
 /-- Definitional unfolding of `IsCollegeAdmission`. -/
 theorem isCollegeAdmission_def {S C : Type*} (mkt : QuotaMarket S C) :
     mkt.IsCollegeAdmission ↔ ∀ s, mkt.quotaM s = 1 := Iff.rfl
+
 /-- A quota market is a marriage market if every agent on both sides has quota `1`. -/
 @[expose] def IsMarriage (mkt : QuotaMarket M W) : Prop :=
   (∀ m, mkt.quotaM m = 1) ∧ (∀ w, mkt.quotaW w = 1)
+
 /-- Definitional unfolding of `IsMarriage`. -/
 theorem isMarriage_def (mkt : QuotaMarket M W) :
     mkt.IsMarriage ↔ (∀ m, mkt.quotaM m = 1) ∧ (∀ w, mkt.quotaW w = 1) := Iff.rfl
+
 /-- Every marriage market is a college-admission market. -/
 theorem IsMarriage.isCollegeAdmission {mkt : QuotaMarket M W} (h : mkt.IsMarriage) :
     mkt.IsCollegeAdmission := h.1
+
 /-- A quota market is strict if every agent's preference relation is strict. -/
 @[expose] def IsStrict (mkt : QuotaMarket M W) : Prop :=
   (∀ m, (mkt.prefM m).IsStrict) ∧ (∀ w, (mkt.prefW w).IsStrict)
+
 /-- Definitional unfolding of `IsStrict`. -/
 theorem isStrict_def (mkt : QuotaMarket M W) :
     mkt.IsStrict ↔ (∀ m, (mkt.prefM m).IsStrict) ∧ (∀ w, (mkt.prefW w).IsStrict) := Iff.rfl
+
 /-- In a strict quota market, every matched pair in a stable matching is mutually acceptable. -/
 theorem IsStable.acceptable_of_mem [DecidableEq M] [DecidableEq W]
     {mkt : QuotaMarket M W} {μ : Finset (M × W)}
@@ -572,10 +670,12 @@ in `mkt'` refines their preference in `mkt`. -/
 @[expose] def Refines (mkt' mkt : QuotaMarket M W) : Prop :=
   mkt'.quotaM = mkt.quotaM ∧ mkt'.quotaW = mkt.quotaW ∧
     (∀ m, (mkt'.prefM m).Refines (mkt.prefM m)) ∧ (∀ w, (mkt'.prefW w).Refines (mkt.prefW w))
+
 /-- Definitional unfolding of `QuotaMarket.Refines`. -/
 theorem refines_def (mkt' mkt : QuotaMarket M W) : mkt'.Refines mkt ↔ mkt'.quotaM = mkt.quotaM ∧
     mkt'.quotaW = mkt.quotaW ∧ (∀ m, (mkt'.prefM m).Refines (mkt.prefM m)) ∧
     (∀ w, (mkt'.prefW w).Refines (mkt.prefW w)) := Iff.rfl
+
 /-- Stability is preserved when passing from a refined market `mkt'` to `mkt`. -/
 theorem IsStable.of_refines [DecidableEq M] [DecidableEq W]
     {mkt' mkt : QuotaMarket M W} {μ : Finset (M × W)}
@@ -588,23 +688,31 @@ theorem IsStable.of_refines [DecidableEq M] [DecidableEq W]
       fun w h ↦ hμ.2.1.2 w (hW w ▸ (hpW w).prefersOverSet h)⟩,
     fun m w ⟨h1, h2, h3⟩ ↦
       hμ.2.2 m w ⟨h1, hM m ▸ (hpM m).prefersOverSet h2, hW w ▸ (hpW w).prefersOverSet h3⟩⟩
+
 /-- Swap the two sides `M` and `W` of a quota market. -/
 def swap (mkt : QuotaMarket M W) : QuotaMarket W M := ⟨mkt.prefW, mkt.prefM, mkt.quotaW, mkt.quotaM⟩
+
 /-- `prefM` of `mkt.swap` is `mkt.prefW`. -/
 @[simp, grind =] theorem swap_prefM (mkt : QuotaMarket M W) : mkt.swap.prefM = mkt.prefW := by rfl
+
 /-- `prefW` of `mkt.swap` is `mkt.prefM`. -/
 @[simp, grind =] theorem swap_prefW (mkt : QuotaMarket M W) : mkt.swap.prefW = mkt.prefM := by rfl
+
 /-- `quotaM` of `mkt.swap` is `mkt.quotaW`. -/
 @[simp, grind =] theorem swap_quotaM (mkt : QuotaMarket M W) :
     mkt.swap.quotaM = mkt.quotaW := by rfl
+
 /-- `quotaW` of `mkt.swap` is `mkt.quotaM`. -/
 @[simp, grind =] theorem swap_quotaW (mkt : QuotaMarket M W) :
     mkt.swap.quotaW = mkt.quotaM := by rfl
+
 /-- Swapping twice returns the original quota market. -/
 @[simp] theorem swap_swap (mkt : QuotaMarket M W) : mkt.swap.swap = mkt := by rfl
+
 /-- Marriage market property is invariant under swapping sides. -/
 @[simp] theorem isMarriage_swap_iff (mkt : QuotaMarket M W) :
     mkt.swap.IsMarriage ↔ mkt.IsMarriage := by simp [IsMarriage, and_comm]
+
 /-- Strictness of a market is invariant under swapping sides. -/
 @[simp] theorem isStrict_swap_iff (mkt : QuotaMarket M W) :
     mkt.swap.IsStrict ↔ mkt.IsStrict := by simp [IsStrict, and_comm]
@@ -614,27 +722,34 @@ variable [DecidableEq M] [DecidableEq W]
 /-- Partner projection `partnersM` on `μ.image Prod.swap`. -/
 @[simp] theorem partnersM_swap (μ : Finset (M × W)) (w : W) :
     partnersM (μ.image Prod.swap) w = partnersW μ w := by ext; simp
+
 /-- Partner projection `partnersW` on `μ.image Prod.swap`. -/
 @[simp] theorem partnersW_swap (μ : Finset (M × W)) (m : M) :
     partnersW (μ.image Prod.swap) m = partnersM μ m := by ext; simp
+
 /-- Filled multiset `filledM` on `mkt.swap` and `μ.image Prod.swap`. -/
 @[simp] theorem filledM_swap (mkt : QuotaMarket M W) (μ : Finset (M × W)) (w : W) :
     mkt.swap.filledM (μ.image Prod.swap) w = mkt.filledW μ w := by simp [filledM_def, filledW_def]
+
 /-- Filled multiset `filledW` on `mkt.swap` and `μ.image Prod.swap`. -/
 @[simp] theorem filledW_swap (mkt : QuotaMarket M W) (μ : Finset (M × W)) (m : M) :
     mkt.swap.filledW (μ.image Prod.swap) m = mkt.filledM μ m := by simp [filledM_def, filledW_def]
+
 /-- Feasibility is invariant under swapping sides. -/
 @[simp] theorem isFeasible_swap_iff (mkt : QuotaMarket M W) (μ : Finset (M × W)) :
     mkt.swap.IsFeasible (μ.image Prod.swap) ↔ mkt.IsFeasible μ := by simp [IsFeasible, and_comm]
+
 /-- Blocking pairs correspond under swapping sides. -/
 @[simp] theorem isBlockingPair_swap_iff (mkt : QuotaMarket M W) (μ : Finset (M × W))
     (w : W) (m : M) :
     mkt.swap.IsBlockingPair (μ.image Prod.swap) w m ↔ mkt.IsBlockingPair μ m w := by
   simp [isBlockingPair_def, eq_comm]; tauto
+
 /-- Individual rationality is invariant under swapping sides. -/
 @[simp] theorem isIndividuallyRational_swap_iff (mkt : QuotaMarket M W) (μ : Finset (M × W)) :
     mkt.swap.IsIndividuallyRational (μ.image Prod.swap) ↔ mkt.IsIndividuallyRational μ := by
   simp [isIndividuallyRational_def, and_comm]
+
 /-- Stability is invariant under swapping sides. -/
 theorem isStable_swap_iff (mkt : QuotaMarket M W) (μ : Finset (M × W)) :
     mkt.swap.IsStable (μ.image Prod.swap) ↔ mkt.IsStable μ := by
@@ -726,18 +841,23 @@ variable {M W : Type*}
 /-- Multiset of partners in `W` matched to `m : M` under `μ : Multiset (M × W)`. -/
 def partnersMultisetM [DecidableEq M] (μ : Multiset (M × W)) (m : M) : Multiset W :=
   (μ.filter (fun p ↦ p.1 = m)).map Prod.snd
+
 /-- Multiset of partners in `M` matched to `w : W` under `μ : Multiset (M × W)`. -/
 def partnersMultisetW [DecidableEq W] (μ : Multiset (M × W)) (w : W) : Multiset M :=
   (μ.filter (fun p ↦ p.2 = w)).map Prod.fst
+
 /-- Definitional unfolding of `partnersMultisetM`. -/
 theorem partnersMultisetM_def [DecidableEq M] (μ : Multiset (M × W)) (m : M) :
     partnersMultisetM μ m = (μ.filter (fun p ↦ p.1 = m)).map Prod.snd := by rfl
+
 /-- Definitional unfolding of `partnersMultisetW`. -/
 theorem partnersMultisetW_def [DecidableEq W] (μ : Multiset (M × W)) (w : W) :
     partnersMultisetW μ w = (μ.filter (fun p ↦ p.2 = w)).map Prod.fst := by rfl
+
 /-- Membership in `partnersMultisetM`. -/
 @[simp, grind =] theorem mem_partnersMultisetM [DecidableEq M] (μ : Multiset (M × W))
     (m : M) (w : W) : w ∈ partnersMultisetM μ m ↔ (m, w) ∈ μ := by simp [partnersMultisetM_def]
+
 /-- Membership in `partnersMultisetW`. -/
 @[simp, grind =] theorem mem_partnersMultisetW [DecidableEq W] (μ : Multiset (M × W))
     (w : W) (m : M) : m ∈ partnersMultisetW μ w ↔ (m, w) ∈ μ := by simp [partnersMultisetW_def]
@@ -755,6 +875,7 @@ private lemma partnersMultiset_val_aux {α β : Type*} [DecidableEq β]
 @[simp] theorem partnersMultisetM_val [DecidableEq M] [DecidableEq W]
     (μ : Finset (M × W)) (m : M) : partnersMultisetM μ.val m = (partnersM μ m).val :=
   partnersMultiset_val_aux μ _ _ fun _ _ _ _ hp hq hpq ↦ Prod.ext (hp.trans hq.symm) hpq
+
 /-- For a finset matching `μ`, `partnersMultisetW μ.val w` coincides with `(partnersW μ w).val`. -/
 @[simp] theorem partnersMultisetW_val [DecidableEq M] [DecidableEq W]
     (μ : Finset (M × W)) (w : W) : partnersMultisetW μ.val w = (partnersW μ w).val :=
@@ -766,14 +887,17 @@ namespace QuotaMarket
 def filledMultisetM [DecidableEq M] (mkt : QuotaMarket M W) (μ : Multiset (M × W)) (m : M) :
     Multiset (Option W) := (partnersMultisetM μ m).map some +
       Multiset.replicate (mkt.quotaM m - (partnersMultisetM μ m).card) none
+
 /-- Quota-padded partner multiset for `w : W` under a multiset matching `μ`. -/
 def filledMultisetW [DecidableEq W] (mkt : QuotaMarket M W) (μ : Multiset (M × W)) (w : W) :
     Multiset (Option M) := (partnersMultisetW μ w).map some +
       Multiset.replicate (mkt.quotaW w - (partnersMultisetW μ w).card) none
+
 /-- Definitional unfolding of `filledMultisetM`. -/
 theorem filledMultisetM_def [DecidableEq M] (mkt : QuotaMarket M W) (μ : Multiset (M × W)) (m : M) :
     mkt.filledMultisetM μ m = (partnersMultisetM μ m).map some +
       Multiset.replicate (mkt.quotaM m - (partnersMultisetM μ m).card) none := by rfl
+
 /-- Definitional unfolding of `filledMultisetW`. -/
 theorem filledMultisetW_def [DecidableEq W] (mkt : QuotaMarket M W) (μ : Multiset (M × W)) (w : W) :
     mkt.filledMultisetW μ w = (partnersMultisetW μ w).map some +
@@ -785,63 +909,77 @@ variable [DecidableEq M] [DecidableEq W]
 @[expose] def IsFeasibleMultiset (mkt : QuotaMarket M W) (μ : Multiset (M × W)) : Prop :=
   (∀ m, (partnersMultisetM μ m).card ≤ mkt.quotaM m) ∧
   (∀ w, (partnersMultisetW μ w).card ≤ mkt.quotaW w)
+
 /-- Definitional unfolding of `IsFeasibleMultiset`. -/
 theorem isFeasibleMultiset_def (mkt : QuotaMarket M W) (μ : Multiset (M × W)) :
     mkt.IsFeasibleMultiset μ ↔ (∀ m, (partnersMultisetM μ m).card ≤ mkt.quotaM m) ∧
       (∀ w, (partnersMultisetW μ w).card ≤ mkt.quotaW w) := Iff.rfl
+
 /-- For a finset matching `μ`, `filledMultisetM μ.val m` equals `filledM μ m`. -/
 @[simp] theorem filledMultisetM_val (mkt : QuotaMarket M W) (μ : Finset (M × W)) (m : M) :
     mkt.filledMultisetM μ.val m = mkt.filledM μ m := by simp [filledMultisetM_def, filledM_def]
+
 /-- For a finset matching `μ`, `filledMultisetW μ.val w` equals `filledW μ w`. -/
 @[simp] theorem filledMultisetW_val (mkt : QuotaMarket M W) (μ : Finset (M × W)) (w : W) :
     mkt.filledMultisetW μ.val w = mkt.filledW μ w := by simp [filledMultisetW_def, filledW_def]
+
 /-- Blocking pair for a multiset matching `μ` (without a duplicate-free link guard, since
 multiset matchings allow repeated links up to capacity). -/
 @[expose] def IsBlockingPairMultiset (mkt : QuotaMarket M W) (μ : Multiset (M × W)) (m : M)
     (w : W) : Prop :=
   (mkt.prefM m).PrefersOverSet (some w) (mkt.filledMultisetM μ m) ∧
     (mkt.prefW w).PrefersOverSet (some m) (mkt.filledMultisetW μ w)
+
 /-- Definitional unfolding of `IsBlockingPairMultiset`. -/
 theorem isBlockingPairMultiset_def (mkt : QuotaMarket M W) (μ : Multiset (M × W)) (m : M) (w : W) :
     mkt.IsBlockingPairMultiset μ m w ↔
       (mkt.prefM m).PrefersOverSet (some w) (mkt.filledMultisetM μ m) ∧
       (mkt.prefW w).PrefersOverSet (some m) (mkt.filledMultisetW μ w) := Iff.rfl
+
 /-- Individual rationality for a multiset matching `μ`. -/
 @[expose] def IsIndividuallyRationalMultiset (mkt : QuotaMarket M W)
     (μ : Multiset (M × W)) : Prop :=
   (∀ m, ¬ (mkt.prefM m).PrefersOverSet none (mkt.filledMultisetM μ m)) ∧
   (∀ w, ¬ (mkt.prefW w).PrefersOverSet none (mkt.filledMultisetW μ w))
+
 /-- Definitional unfolding of `IsIndividuallyRationalMultiset`. -/
 theorem isIndividuallyRationalMultiset_def (mkt : QuotaMarket M W) (μ : Multiset (M × W)) :
     mkt.IsIndividuallyRationalMultiset μ ↔
       (∀ m, ¬ (mkt.prefM m).PrefersOverSet none (mkt.filledMultisetM μ m)) ∧
       (∀ w, ¬ (mkt.prefW w).PrefersOverSet none (mkt.filledMultisetW μ w)) := Iff.rfl
+
 /-- Stability for a multiset matching `μ`. -/
 @[expose] def IsStableMultiset (mkt : QuotaMarket M W) (μ : Multiset (M × W)) : Prop :=
   mkt.IsFeasibleMultiset μ ∧ mkt.IsIndividuallyRationalMultiset μ ∧
     ∀ m w, ¬ mkt.IsBlockingPairMultiset μ m w
+
 /-- Definitional unfolding of `IsStableMultiset`. -/
 theorem isStableMultiset_def (mkt : QuotaMarket M W) (μ : Multiset (M × W)) :
     mkt.IsStableMultiset μ ↔ mkt.IsFeasibleMultiset μ ∧ mkt.IsIndividuallyRationalMultiset μ ∧
       ∀ m w, ¬ mkt.IsBlockingPairMultiset μ m w := Iff.rfl
+
 /-- Feasibility of `μ.val` as a multiset matching is equivalent to feasibility of `μ`. -/
 @[simp] theorem isFeasibleMultiset_val_iff (mkt : QuotaMarket M W) (μ : Finset (M × W)) :
     mkt.IsFeasibleMultiset μ.val ↔ mkt.IsFeasible μ := by simp [IsFeasibleMultiset, IsFeasible]
+
 /-- Every finset blocking pair of `μ` is also a multiset blocking pair of `μ.val`. -/
 theorem IsBlockingPair.isBlockingPairMultiset_val {mkt : QuotaMarket M W} {μ : Finset (M × W)}
     {m : M} {w : W} (h : mkt.IsBlockingPair μ m w) : mkt.IsBlockingPairMultiset μ.val m w := by
   simpa [isBlockingPairMultiset_def] using h.2
+
 /-- Individual rationality of `μ.val` coincides with individual rationality of `μ`. -/
 @[simp] theorem isIndividuallyRationalMultiset_val_iff (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) :
     mkt.IsIndividuallyRationalMultiset μ.val ↔ mkt.IsIndividuallyRational μ := by
   simp [isIndividuallyRationalMultiset_def, isIndividuallyRational_def]
+
 /-- Multiset stability of a duplicate-free matching `μ.val` implies finset stability of `μ`. -/
 theorem IsStableMultiset.isStable_of_val {mkt : QuotaMarket M W} {μ : Finset (M × W)}
     (h : mkt.IsStableMultiset μ.val) : mkt.IsStable μ :=
   ⟨(mkt.isFeasibleMultiset_val_iff μ).mp h.1,
     (mkt.isIndividuallyRationalMultiset_val_iff μ).mp h.2.1,
     fun m w hbp ↦ h.2.2 m w hbp.isBlockingPairMultiset_val⟩
+
 /-- In a college-admission market, multiset blocking pairs on a feasible finset matching `μ`
 coincide with finset blocking pairs. -/
 theorem isBlockingPairMultiset_val_iff_of_isCollegeAdmission {mkt : QuotaMarket M W}
@@ -857,6 +995,7 @@ theorem isBlockingPairMultiset_val_iff_of_isCollegeAdmission {mkt : QuotaMarket 
   rw [filledMultisetM_val, hfill, Preference.prefersOverSet_def] at hM
   rcases hM with ⟨τ, hτ, hlt⟩
   exact (mkt.prefM m).lt_irrefl (some w) ((Multiset.mem_singleton.mp hτ) ▸ hlt)
+
 /-- In a college-admission market, multiset stability of `μ.val` for a feasible finset matching
 `μ` is equivalent to finset stability of `μ`. -/
 theorem isStableMultiset_val_iff_of_isCollegeAdmission {mkt : QuotaMarket M W}
@@ -887,6 +1026,7 @@ noncomputable def sortedPartnersM (mkt : QuotaMarket M W)
   exact @Multiset.sort (Option W) (mkt.filledM μ m) (fun a b ↦ q.le b a) (Classical.decRel _)
     ⟨fun _ _ _ hab hbc ↦ q.trans hbc hab⟩
     ⟨fun _ _ hab hba ↦ (mkt.prefM m).isStrict_tieBreak hba hab⟩ ⟨fun a b ↦ q.total b a⟩
+
 /-- The multiset `mkt.filledW μ w` sorted from most preferred to least preferred under
 `mkt.prefW w`. -/
 noncomputable def sortedPartnersW (mkt : QuotaMarket M W)
@@ -896,16 +1036,19 @@ noncomputable def sortedPartnersW (mkt : QuotaMarket M W)
   exact @Multiset.sort (Option M) (mkt.filledW μ w) (fun a b ↦ q.le b a) (Classical.decRel _)
     ⟨fun _ _ _ hab hbc ↦ q.trans hbc hab⟩
     ⟨fun _ _ hab hba ↦ (mkt.prefW w).isStrict_tieBreak hba hab⟩ ⟨fun a b ↦ q.total b a⟩
+
 /-- `sortedPartnersM` is pairwise weakly decreasing under `mkt.prefM m`. -/
 theorem pairwise_sortedPartnersM (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (m : M) :
     (mkt.sortedPartnersM μ m).Pairwise (fun a b ↦ (mkt.prefM m).le b a) := by
   dsimp [sortedPartnersM]; convert pairwise_sortByPref (mkt.prefM m) (mkt.filledM μ m)
+
 /-- `sortedPartnersW` is pairwise weakly decreasing under `mkt.prefW w`. -/
 theorem pairwise_sortedPartnersW (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (w : W) :
     (mkt.sortedPartnersW μ w).Pairwise (fun a b ↦ (mkt.prefW w).le b a) := by
   dsimp [sortedPartnersW]; convert pairwise_sortByPref (mkt.prefW w) (mkt.filledW μ w)
+
 /-- Entries of `sortedPartnersM` are weakly decreasing in preference as index increases. -/
 theorem sortedPartnersM_get_le (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (m : M)
@@ -914,6 +1057,7 @@ theorem sortedPartnersM_get_le (mkt : QuotaMarket M W)
     (mkt.prefM m).le (mkt.sortedPartnersM μ m)[j] (mkt.sortedPartnersM μ m)[i] := by
   rcases eq_or_lt_of_le hij with rfl | hlt; · exact (mkt.prefM m).refl _
   exact List.pairwise_iff_getElem.mp (mkt.pairwise_sortedPartnersM μ m) i j hi hj hlt
+
 /-- Entries of `sortedPartnersW` are weakly decreasing in preference as index increases. -/
 theorem sortedPartnersW_get_le (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (w : W)
@@ -922,6 +1066,7 @@ theorem sortedPartnersW_get_le (mkt : QuotaMarket M W)
     (mkt.prefW w).le (mkt.sortedPartnersW μ w)[j] (mkt.sortedPartnersW μ w)[i] := by
   rcases eq_or_lt_of_le hij with rfl | hlt; · exact (mkt.prefW w).refl _
   exact List.pairwise_iff_getElem.mp (mkt.pairwise_sortedPartnersW μ w) i j hi hj hlt
+
 private lemma two_le_multiset_count_of_getElem_eq {α : Type*} [DecidableEq α]
     {l : List α} {i j : ℕ} (hi : i < l.length) (hj : j < l.length) (hij : i < j)
     {x : α} (hxi : l[i] = x) (hxj : l[j] = x) : 2 ≤ (l : Multiset α).count x := by
@@ -939,6 +1084,7 @@ private lemma two_le_multiset_count_of_getElem_eq {α : Type*} [DecidableEq α]
       rw [← Multiset.cons_coe]
       exact (ih (by simpa using hi) (by simpa using hj) (Nat.succ_lt_succ_iff.mp hij) hxi hxj).trans
         (Multiset.count_le_count_cons _ _ _)
+
 private lemma sortedPartners_strict_lt_aux {α : Type*} [DecidableEq α]
     {p : Preference α} (hp : p.IsStrict) {l : List (Option α)}
     (hpair : l.Pairwise (fun a b ↦ p.le b a))
@@ -955,35 +1101,42 @@ variable [DecidableEq M] [DecidableEq W]
 @[simp] theorem coe_sortedPartnersM (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (m : M) : (mkt.sortedPartnersM μ m : Multiset (Option W)) =
     mkt.filledM μ m := by dsimp [sortedPartnersM]; rw [Multiset.sort_eq]; congr!
+
 /-- As a multiset, `sortedPartnersW mkt μ w` equals `mkt.filledW μ w`. -/
 @[simp] theorem coe_sortedPartnersW (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (w : W) : (mkt.sortedPartnersW μ w : Multiset (Option M)) =
     mkt.filledW μ w := by dsimp [sortedPartnersW]; rw [Multiset.sort_eq]; congr!
+
 /-- Length of `sortedPartnersM` equals the cardinality of `filledM`. -/
 @[simp] theorem length_sortedPartnersM (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (m : M) :
     (mkt.sortedPartnersM μ m).length = (mkt.filledM μ m).card := by
   rw [← Multiset.coe_card, coe_sortedPartnersM]
+
 /-- Length of `sortedPartnersW` equals the cardinality of `filledW`. -/
 @[simp] theorem length_sortedPartnersW (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (w : W) :
     (mkt.sortedPartnersW μ w).length = (mkt.filledW μ w).card := by
   rw [← Multiset.coe_card, coe_sortedPartnersW]
+
 /-- Under a feasible matching, `sortedPartnersM` has length `mkt.quotaM m`. -/
 theorem length_sortedPartnersM_of_isFeasible (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (hμ : mkt.IsFeasible μ) (m : M) :
     (mkt.sortedPartnersM μ m).length = mkt.quotaM m := by
   rw [length_sortedPartnersM, mkt.card_filledM μ hμ m]
+
 /-- Under a feasible matching, `sortedPartnersW` has length `mkt.quotaW w`. -/
 theorem length_sortedPartnersW_of_isFeasible (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (hμ : mkt.IsFeasible μ) (w : W) :
     (mkt.sortedPartnersW μ w).length = mkt.quotaW w := by
   rw [length_sortedPartnersW, mkt.card_filledW μ hμ w]
+
 /-- Membership in `sortedPartnersM` coincides with membership in `filledM`. -/
 @[simp] theorem mem_sortedPartnersM_iff (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (m : M) (x : Option W) :
     x ∈ mkt.sortedPartnersM μ m ↔ x ∈ mkt.filledM μ m := by
   rw [← Multiset.mem_coe, coe_sortedPartnersM]
+
 /-- Membership in `sortedPartnersW` coincides with membership in `filledW`. -/
 @[simp] theorem mem_sortedPartnersW_iff (mkt : QuotaMarket M W)
     (μ : Finset (M × W)) (w : W) (x : Option M) :
@@ -1000,6 +1153,7 @@ theorem sortedPartnersM_strict_lt (mkt : QuotaMarket M W)
   classical
   exact sortedPartners_strict_lt_aux hm (mkt.pairwise_sortedPartnersM μ m)
     (fun x ↦ by rw [coe_sortedPartnersM, count_filledM_some]; split_ifs <;> omega) hi hj hij hwi hwj
+
 /-- Under strict preferences for `w`, for `some m₁` at index `i` and `some m₂` at index `j` with
 `i < j`, `some m₁` is strictly preferred to `some m₂`. -/
 theorem sortedPartnersW_strict_lt (mkt : QuotaMarket M W)
@@ -1019,14 +1173,18 @@ section Witness
   prefM m := Preference.ofScore fun | none => (0 : ℤ) | some w => if w = m then 2 else 1
   prefW w := Preference.ofScore fun | none => (0 : ℤ) | some m => if m = w then 2 else 1
   quotaM _ := 1; quotaW _ := 1
+
 /-- Canonical matching `{(0, 0), (1, 1)}` in `witnessMarket`. -/
 @[expose] def witnessMatching : Finset (Fin 2 × Fin 2) := {(0, 0), (1, 1)}
+
 /-- Decidability of proposer preferences in `witnessMarket`. -/
 instance instDecidableRelWitnessMarketM (m : Fin 2) : DecidableRel (witnessMarket.prefM m).le :=
   Preference.instDecidableRelOfScore _
+
 /-- Decidability of receiver preferences in `witnessMarket`. -/
 instance instDecidableRelWitnessMarketW (w : Fin 2) : DecidableRel (witnessMarket.prefW w).le :=
   Preference.instDecidableRelOfScore _
+
 private lemma witnessScore_strict (k : Fin 2) : (Preference.ofScore fun
     | none => (0 : ℤ) | some j => if j = k then 2 else 1).IsStrict :=
   (Preference.isStrict_ofScore_iff _).mpr fun a b h ↦ by
@@ -1035,6 +1193,7 @@ private lemma witnessScore_strict (k : Fin 2) : (Preference.ofScore fun
     · split_ifs at h <;> omega
     · split_ifs at h <;> omega
     · fin_cases a <;> fin_cases b <;> fin_cases k <;> simp_all
+
 /-- `witnessMarket` is a strict marriage market and `witnessMatching` is feasible and stable. -/
 theorem witnessMarket_properties :
     witnessMarket.IsMarriage ∧ witnessMarket.IsStrict ∧

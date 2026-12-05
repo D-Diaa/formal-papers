@@ -8,24 +8,20 @@ import TauCeti.AlgebraicGeometry.EllipticCurve.Scheme.MulBy
 import TauCeti.AlgebraicGeometry.EllipticCurve.Scheme.OfWeierstrass
 
 /-!
-# Pointed Elliptic Curves, Tate Normal Form Classification, and Diamond Equivariance
+# Pointed Elliptic Curve Moduli Lemmas
 
-This module develops the field-theoretic moduli classification of pointed elliptic curves `(W, P)`
-of exact order `L ≥ 4` over characteristic-zero fields `K`:
+This module provides field-theoretic lemmas for pointed Weierstrass curves `(W, P)` and their
+Tate normal form coefficients, exact-order points, and Vélu quotients.
 
+## Main results
+
+* `pointed_eq_point_cast`: extracting cast point equality from equality of pointed curves.
 * `tateNormalFormCoeffs_mapAlong` and `mapAlong_mem_exactOrder`: functoriality of Tate normal form
   coefficients and exact-order-`L` points under field homomorphisms.
-* `y1CoordRingRatHomOfPointed`: attaches to any exact-order-`L` pointed elliptic curve `(W, P)`
-  over a characteristic-zero field `K` its classifying `ℚ`-algebra homomorphism
-  `Y1CoordRing ℚ L →ₐ[ℚ] K`, sending `y1CoordA`, `y1CoordB` to `tateNormalFormCoeffs` and
-  `y1JInvariant ℚ L` to `W.j`, natural under field homomorphisms and invariant under changes of
-  variables.
-* `y1CoordRingRatHomOfPointed_comp_diamond`: composing with the diamond automorphism
-  `y1CoordRingDiamondEquiv ℚ L h4 u` classifies `(W, u • P)`.
+* `addOrderOf_unit_smul`: scaling an exact-order-`L` point by a unit in `(ZMod L)ˣ` preserves its
+  exact order `L`.
 * `exists_variableChange_veluImagePoint`: pointed-curve covariance of Vélu quotients under variable
   changes.
-
-All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
 public noncomputable section

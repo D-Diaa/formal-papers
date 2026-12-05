@@ -78,15 +78,19 @@ include hJ
 
 /-- Fiberwise orthogonality `⟪J x u, J x v⟫ = ⟪u, v⟫`. -/
 theorem inner_apply (x : M) (u v : TangentSpace I x) : ⟪J x u, J x v⟫ = ⟪u, v⟫ := hJ x u v
+
 /-- Fiberwise norm preservation `‖J x u‖ = ‖u‖`. -/
 theorem norm_apply (x : M) (u : TangentSpace I x) : ‖J x u‖ = ‖u‖ := by
   rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, hJ x u u]
+
 /-- Fiberwise skew-adjointness `⟪J x u, v⟫ = -⟪u, J x v⟫`. -/
 theorem inner_apply_left (x : M) (u v : TangentSpace I x) : ⟪J x u, v⟫ = -⟪u, J x v⟫ := by
   have h := hJ x u (J x v); rw [J.apply_apply, inner_neg_right] at h; linarith
+
 /-- Symmetric skew-adjointness `⟪u, J x v⟫ = -⟪J x u, v⟫`. -/
 theorem inner_apply_right (x : M) (u v : TangentSpace I x) : ⟪u, J x v⟫ = -⟪J x u, v⟫ := by
   linarith [hJ.inner_apply_left x u v]
+
 /-- Every tangent vector `u` is orthogonal to `J x u`: `⟪J x u, u⟫ = 0`. -/
 theorem inner_apply_self (x : M) (u : TangentSpace I x) : ⟪J x u, u⟫ = 0 := by
   linarith [hJ.inner_apply_left x u u, real_inner_comm u (J x u)]

@@ -110,12 +110,15 @@ noncomputable def image (F : ZFASet.{u} U → ZFASet.{u} U) (x : ZFASet.{u} U) :
 theorem image_def (F : ZFASet.{u} U → ZFASet.{u} U) (x : ZFASet.{u} U) :
     image F x = Quotient.liftOn x (fun w ↦ range fun i : w.Idx ↦ F (mk (w.elem i)))
       (fun _ _ hw ↦ image_mk_elem_congr F hw) := by rfl
+
 @[simp] theorem image_mk (F : ZFASet.{u} U → ZFASet.{u} U) (w : PZFA.{u} U) :
     image F (mk w) = range fun i : w.Idx ↦ F (mk (w.elem i)) := by rfl
+
 @[simp] theorem isSet_image (F : ZFASet.{u} U → ZFASet.{u} U) (x : ZFASet.{u} U) :
     (image F x).IsSet := by
   induction x using ind with
   | h w => rw [image_mk]; exact isSet_range _
+
 @[simp] theorem not_isAtom_image (F : ZFASet.{u} U → ZFASet.{u} U) (x : ZFASet.{u} U) :
     ¬ (image F x).IsAtom := isSet_iff_not_isAtom.mp (isSet_image F x)
 
@@ -166,18 +169,24 @@ noncomputable def zfaFunGraph (A : ZFASet.{u} U) (F : ZFASet.{u} U → ZFASet.{u
 
 theorem zfaFunGraph_def (A : ZFASet.{u} U) (F : ZFASet.{u} U → ZFASet.{u} U) :
     zfaFunGraph A F = image (fun a ↦ pair a (F a)) A := by rfl
+
 @[simp] theorem isSet_zfaFunGraph (A : ZFASet.{u} U) (F : ZFASet.{u} U → ZFASet.{u} U) :
     (zfaFunGraph A F).IsSet := isSet_image _ A
+
 @[simp] theorem not_isAtom_zfaFunGraph (A : ZFASet.{u} U) (F : ZFASet.{u} U → ZFASet.{u} U) :
     ¬ (zfaFunGraph A F).IsAtom := isSet_iff_not_isAtom.mp (isSet_zfaFunGraph A F)
+
 @[grind =] theorem mem_zfaFunGraph_iff {A : ZFASet.{u} U}
     {F : ZFASet.{u} U → ZFASet.{u} U} {p : ZFASet.{u} U} :
     p ∈ zfaFunGraph A F ↔ ∃ a ∈ A, pair a (F a) = p := mem_image_iff
+
 @[grind =] theorem pair_mem_zfaFunGraph_iff {A a b : ZFASet.{u} U}
     {F : ZFASet.{u} U → ZFASet.{u} U} :
     pair a b ∈ zfaFunGraph A F ↔ a ∈ A ∧ F a = b := by simp [mem_zfaFunGraph_iff]
+
 @[simp] theorem zfaFunGraph_empty (F : ZFASet.{u} U → ZFASet.{u} U) :
     zfaFunGraph (∅ : ZFASet.{u} U) F = ∅ := image_empty _
+
 @[simp] theorem zfaFunGraph_atom (a : U) (F : ZFASet.{u} U → ZFASet.{u} U) :
     zfaFunGraph (atom a) F = ∅ := image_atom _ a
 
@@ -236,9 +245,12 @@ theorem isZFABijection_zfaFunGraph {A B : ZFASet.{u} U} {F : ZFASet.{u} U → ZF
 noncomputable def zfaId (A : ZFASet.{u} U) : ZFASet.{u} U := zfaFunGraph A id
 
 theorem zfaId_def (A : ZFASet.{u} U) : zfaId A = zfaFunGraph A id := by rfl
+
 @[simp] theorem isSet_zfaId (A : ZFASet.{u} U) : (zfaId A).IsSet := isSet_zfaFunGraph A id
+
 @[grind =] theorem mem_zfaId_iff {A p : ZFASet.{u} U} :
     p ∈ zfaId A ↔ ∃ a ∈ A, pair a a = p := mem_zfaFunGraph_iff
+
 @[grind =] theorem pair_mem_zfaId_iff {A a b : ZFASet.{u} U} :
     pair a b ∈ zfaId A ↔ a ∈ A ∧ a = b := pair_mem_zfaFunGraph_iff
 
@@ -256,6 +268,7 @@ def zfaInv (f : ZFASet.{u} U) : ZFASet.{u} U :=
 theorem zfaInv_def (f : ZFASet.{u} U) :
     zfaInv f = sep (prod (zfaRan f) (zfaDom f)) fun q ↦
       ∃ a b, q = pair b a ∧ pair a b ∈ f := by rfl
+
 @[simp] theorem isSet_zfaInv (f : ZFASet.{u} U) : (zfaInv f).IsSet := isSet_sep _ _
 
 @[grind =] theorem mem_zfaInv_iff {f q : ZFASet.{u} U} :
@@ -510,13 +523,17 @@ def transitiveClosure (x : ZFASet.{u} U) : ZFASet.{u} U :=
 theorem transitiveClosure_def (x : ZFASet.{u} U) :
     transitiveClosure x = Quotient.lift (fun a ↦ mk (PZFA.transitiveClosure a))
       (fun _ _ hab ↦ sound (PZFA.transitiveClosure_equiv hab)) x := by rfl
+
 @[simp] theorem transitiveClosure_mk (a : PZFA.{u} U) :
     transitiveClosure (mk a) = mk (PZFA.transitiveClosure a) := by rfl
+
 @[simp] theorem isSet_transitiveClosure (x : ZFASet.{u} U) : (transitiveClosure x).IsSet := by
   induction x using ind with
   | h a => rw [transitiveClosure_mk]; cases a <;> exact isSet_mk_set _ _
+
 @[simp] theorem not_isAtom_transitiveClosure (x : ZFASet.{u} U) :
     ¬ (transitiveClosure x).IsAtom := isSet_iff_not_isAtom.mp (isSet_transitiveClosure x)
+
 @[simp, grind =] theorem transitiveClosure_atom (a : U) :
     transitiveClosure (atom a) = ∅ := by
   rw [atom_def, transitiveClosure_mk, PZFA.transitiveClosure_atom, empty_def]

@@ -69,6 +69,7 @@ structure FilteredGramTruncation where
   trStep : ℕ → ℝ
   /-- Anchor log-covolume bound at step `0`. -/
   logCov0 : ℝ
+
 /-- Canonical alias matching the frozen public interface `FilteredGramTruncationDatum`. -/
 abbrev FilteredGramTruncationDatum := FilteredGramTruncation
 
@@ -103,6 +104,7 @@ namespace FilteredGramTruncation
 
 /-- Complementary good-locus rank `D - dBad` (truncated at `0` in `ℕ`). -/
 @[expose] def goodRank (datum : FilteredGramTruncationDatum) : ℕ := datum.D - datum.dBad
+
 /-- Unfolding identity for `goodRank`. -/
 theorem goodRank_def (datum : FilteredGramTruncationDatum) :
     datum.goodRank = datum.D - datum.dBad := rfl
@@ -110,6 +112,7 @@ theorem goodRank_def (datum : FilteredGramTruncationDatum) :
 /-- Relative bad-locus defect `dBad / D` (totalized to `0` when `D = 0`). -/
 @[expose] def badDefect (datum : FilteredGramTruncationDatum) : ℝ :=
   (datum.dBad : ℝ) / (datum.D : ℝ)
+
 /-- Unfolding identity for `badDefect`. -/
 theorem badDefect_def (datum : FilteredGramTruncationDatum) :
     datum.badDefect = (datum.dBad : ℝ) / (datum.D : ℝ) := rfl
@@ -117,6 +120,7 @@ theorem badDefect_def (datum : FilteredGramTruncationDatum) :
 /-- Relative good-locus share `(D - dBad) / D` (using `ℕ`-subtraction `max 0 (D - dBad)`). -/
 @[expose] def goodShare (datum : FilteredGramTruncationDatum) : ℝ :=
   ((datum.D - datum.dBad : ℕ) : ℝ) / (datum.D : ℝ)
+
 /-- Unfolding identity for `goodShare`. -/
 theorem goodShare_def (datum : FilteredGramTruncationDatum) :
     datum.goodShare = ((datum.D - datum.dBad : ℕ) : ℝ) / (datum.D : ℝ) := rfl
@@ -124,6 +128,7 @@ theorem goodShare_def (datum : FilteredGramTruncationDatum) :
 /-- Cumulative local Gram-trace budget `∑ k < m, trStep k` over the first `m` steps. -/
 @[expose] def totalTrace (datum : FilteredGramTruncationDatum) (m : ℕ) : ℝ :=
   ∑ k ∈ Finset.range m, datum.trStep k
+
 /-- Unfolding identity for `totalTrace`. -/
 theorem totalTrace_def (datum : FilteredGramTruncationDatum) (m : ℕ) :
     datum.totalTrace m = ∑ k ∈ Finset.range m, datum.trStep k := rfl
@@ -155,6 +160,7 @@ good-locus real dimension `dK * (D - dBad)`. -/
   datum.logCov0 +
     ((dK * datum.goodRank : ℕ) : ℝ) / 2 *
       Real.log (datum.totalTrace m / ((dK * datum.goodRank : ℕ) : ℝ))
+
 /-- Unfolding identity for `collapsedLogCovBound`. -/
 theorem collapsedLogCovBound_def (datum : FilteredGramTruncationDatum) (dK m : ℕ) :
     datum.collapsedLogCovBound dK m = datum.logCov0 +
@@ -889,6 +895,7 @@ private lemma rat_infinitePlace_isReal_local (w : InfinitePlace ℚ) : w.IsReal 
   rcases w.isReal_or_isComplex with hr | hc
   · exact hr
   · have hm : w.mult = 2 := InfinitePlace.mult_isComplex ⟨w, hc⟩; omega
+
 private lemma rat_globalNormSq_trivial (q : ℚ) :
     (HermitianLattice.trivial ℚ).globalNormSq q = (q : ℝ) ^ 2 := by
   rw [HermitianLattice.globalNormSq_def]
@@ -902,17 +909,20 @@ private lemma rat_globalNormSq_trivial (q : ℚ) :
       Real.norm_eq_abs, sq_abs]
   simp_rw [hterm, ← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq,
     Module.finrank_self, Nat.cast_one, one_mul]
+
 private lemma algMap_mem_trivial_lattice (K : Type*) [Field K] [NumberField K] (a : 𝓞 K) :
     (a : K) ∈ (HermitianLattice.trivial K).lattice := by
   rw [HermitianLattice.trivial_def, HermitianLattice.ofArakelovDivisor_lattice]
   change (a : K) ∈ (1 : FractionalIdeal (𝓞 K)⁰ K).coeToSubmodule
   rw [FractionalIdeal.mem_coeToSubmodule, FractionalIdeal.mem_one_iff]; exact ⟨a, rfl⟩
+
 private lemma mem_diagRankTwo_lattice {K : Type*} [Field K] [NumberField K]
     (r₁ r₂ : ℝ) (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (x : K × K) :
     x ∈ (diagRankTwo K r₁ r₂ hr₁ hr₂).lattice ↔
       x.1 ∈ (HermitianLattice.trivial K).lattice ∧ x.2 ∈ (HermitianLattice.trivial K).lattice := by
   rw [diagRankTwo_def, HermitianLattice.orthSum_lattice, Submodule.mem_prod,
     HermitianLattice.scaleMetric_lattice, HermitianLattice.scaleMetric_lattice]
+
 private lemma diagRankTwo_rat_globalNormSq (r₁ r₂ : ℝ) (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
     (x : ℚ × ℚ) :
     (diagRankTwo ℚ r₁ r₂ hr₁ hr₂).globalNormSq x =
@@ -928,6 +938,7 @@ private lemma diagRankTwo_rat_globalNormSq (r₁ r₂ : ℝ) (hr₁ : 0 < r₁) 
       HermitianLattice.placeNorm_scaleMetric]; ring
   simp_rw [hsplit, Finset.sum_add_distrib, ← Finset.mul_sum, ← HermitianLattice.globalNormSq_def,
     rat_globalNormSq_trivial]
+
 private lemma linearIndependent_fin_one_archEmbed {W : Type*} [AddCommGroup W] [Module ℚ W]
     [Module (𝓞 ℚ) W] [IsScalarTower (𝓞 ℚ) ℚ W] (Q : HermitianLattice ℚ W) (n : ℕ) (hn : n = 1)
     (q : W) (hq : q ≠ 0) :
@@ -936,8 +947,10 @@ private lemma linearIndependent_fin_one_archEmbed {W : Type*} [AddCommGroup W] [
   rw [show s = {j} by ext a; simp [Subsingleton.elim a j, hj], Finset.sum_singleton,
     smul_eq_zero] at hsum
   exact hsum.resolve_right fun h0 ↦ hq (Q.archEmbed_injective (h0.trans (map_zero _).symm))
+
 private def ratTwoStepFilt : ℕ → Submodule ℚ (ℚ × ℚ)
   | 0 => ⊥ | 1 => LinearMap.range (LinearMap.inl ℚ ℚ ℚ) | _ => ⊤
+
 private lemma ratTwoStepFilt_finrank :
     Module.finrank ℚ (ratTwoStepFilt 0) = 0 ∧ Module.finrank ℚ (ratTwoStepFilt 1) = 1 ∧
       Module.finrank ℚ (ratTwoStepFilt 2) = 2 :=
@@ -946,6 +959,7 @@ private lemma ratTwoStepFilt_finrank :
        rw [LinearMap.finrank_range_of_inj LinearMap.inl_injective, Module.finrank_self],
     by change Module.finrank ℚ (⊤ : Submodule ℚ (ℚ × ℚ)) = 2
        rw [finrank_top, Module.finrank_prod, Module.finrank_self]⟩
+
 private lemma rat_step_frame {U W : Submodule ℚ (ℚ × ℚ)} (E : HermitianLattice ℚ (ℚ × ℚ))
     (hrk : (E.subquotient U W).rank = 1) (w : W) (hw_mem : (w : ℚ × ℚ) ∈ E.lattice)
     (hq_ne : (U.comap W.subtype).mkQ w ≠ 0) {T : ℝ} (htr : E.globalNormSq (w : ℚ × ℚ) ≤ T) :
@@ -1250,6 +1264,7 @@ theorem gramCovolumeRecursion_gaussian_badLocus_tight :
     FilteredGramTruncation.badDefect], hrec_val, hcoll_val,
     by rw [← show (fun k ↦ Module.finrank K (G (k + 1)) - Module.finrank K (G k)) = rStep from
       funext fun k ↦ by dsimp only [rStep]; rw [hUeq]]; exact hmain.1, hmain.2⟩
+
 /-- **Ground Witness 3 (Closed `0`-Binder Non-Orthogonal Shear Lattice over `ℚ²`)**:
 on `E = diagRankTwo ℚ 1 1` with sheared frame `(1, 0), (1, 1)` (unprojected trace `3`), filtered
 Schur projection contracts `(1, 1)` to trace `1` and attains exact `Real.log E.covolume = 0`. -/

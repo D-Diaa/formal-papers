@@ -48,10 +48,13 @@ def Instr.reg {m r : ℕ} : Instr m r → Fin r
 
 @[simp, grind =] theorem Instr.reg_inc {m r : ℕ} (j : Fin r) (q' : Fin (m + 1)) :
     Instr.reg (Instr.inc j q') = j := (rfl)
+
 @[simp, grind =] theorem Instr.reg_jzdec {m r : ℕ} (j : Fin r) (q₀ q₁ : Fin (m + 1)) :
     Instr.reg (Instr.jzdec j q₀ q₁) = j := (rfl)
+
 @[simp, grind =] theorem Instr.reg_mapStates {m₁ m₂ r : ℕ} (φ : Fin (m₁ + 1) → Fin (m₂ + 1))
     (ins : Instr m₁ r) : Instr.reg (ins.mapStates φ) = Instr.reg ins := by cases ins <;> simp
+
 @[simp, grind =] theorem Instr.reg_mapRegs {m r₁ r₂ : ℕ} (ρ : Fin r₁ → Fin r₂)
     (ins : Instr m r₁) : Instr.reg (ins.mapRegs ρ) = ρ (Instr.reg ins) := by cases ins <;> simp
 
@@ -69,6 +72,7 @@ def TerminatesFromAll {m r : ℕ} (M : Program m r) : Prop :=
 /-- Definitional unfolding of `RegisterMachine.Program.TerminatesFromAll`. -/
 theorem terminatesFromAll_def {m r : ℕ} (M : Program m r) :
     TerminatesFromAll M = ∀ c : Config m r, ∃ k : ℕ, (M.run k c).1 = Fin.last m := (rfl)
+
 @[grind =] theorem terminatesFromAll_iff {m r : ℕ} (M : Program m r) :
     TerminatesFromAll M ↔ ∀ c : Config m r, ∃ k : ℕ, (M.run k c).1 = Fin.last m := Iff.rfl
 
@@ -151,9 +155,11 @@ theorem TerminatesFromAll.computablePred_haltsAtZero {m r : ℕ} {M : Program m 
 
 private theorem primrec_intEquiv : Primrec Equiv.intEquivNatSumNat :=
   Primrec.encode_iff.1 <| Primrec.encode.of_eq fun z ↦ by cases z <;> rfl
+
 private theorem primrec_int_toNat : Primrec Int.toNat :=
   (Primrec.sumCasesOn primrec_intEquiv Primrec.snd.to₂ (Primrec.const 0).to₂).of_eq fun z ↦ by
     cases z <;> rfl
+
 private theorem primrecPred_int_nonneg : PrimrecPred fun z : ℤ ↦ 0 ≤ z := by
   have h : Primrec fun z : ℤ ↦ Sum.isLeft (Equiv.intEquivNatSumNat z) :=
     (Primrec.sumCasesOn primrec_intEquiv (Primrec.const true).to₂
@@ -232,6 +238,7 @@ def PreservesReg {m r : ℕ} (M : Program m r) (j : Fin r) : Prop :=
 /-- Definitional unfolding of `RegisterMachine.Program.PreservesReg`. -/
 theorem preservesReg_def {m r : ℕ} (M : Program m r) (j : Fin r) :
     PreservesReg M j = ∀ c : Config m r, (M.stepOrStay c).2 j = c.2 j := (rfl)
+
 @[grind =] theorem preservesReg_iff {m r : ℕ} (M : Program m r) (j : Fin r) :
     PreservesReg M j ↔ ∀ c : Config m r, (M.stepOrStay c).2 j = c.2 j := Iff.rfl
 
@@ -263,23 +270,28 @@ theorem PreservesReg.run_eq {m r : ℕ} {M : Program m r} {j : Fin r}
 
 theorem preservesReg_empty (r : ℕ) (j : Fin r) : PreservesReg (empty r) j :=
   (preservesReg_iff_instr_reg_ne _ _).2 fun i ↦ Fin.elim0 i
+
 theorem terminatesFromAll_empty (r : ℕ) : TerminatesFromAll (empty r) := fun ⟨q, _⟩ ↦
   ⟨0, by rw [run_zero]; exact Fin.eq_last_of_not_lt (by omega)⟩
+
 theorem terminatesFromAll_incReg {r : ℕ} (j : Fin r) : TerminatesFromAll (incReg j) := by
   rintro ⟨q, reg⟩; refine Fin.lastCases ⟨0, by rw [run_zero]⟩ (fun i ↦ ?_) q
   rw [show i.castSucc = (0 : Fin 2) from Fin.ext (by simp)]
   obtain ⟨k, hk⟩ :=
     (terminates_iff _ _ _).1 (terminates_incReg j reg); exact ⟨k, congrArg Prod.fst hk⟩
+
 theorem terminatesFromAll_clearReg {r : ℕ} (j : Fin r) : TerminatesFromAll (clearReg j) := by
   rintro ⟨q, reg⟩; refine Fin.lastCases ⟨0, by rw [run_zero]⟩ (fun i ↦ ?_) q
   rw [show i.castSucc = (0 : Fin 2) from Fin.ext (by simp)]
   obtain ⟨k, hk⟩ := (terminates_iff _ _ _).1 (terminates_clearReg j reg)
   exact ⟨k, congrArg Prod.fst hk⟩
+
 theorem terminatesFromAll_mapRegs {m r₁ r₂ : ℕ} {ρ : Fin r₁ → Fin r₂}
     (hρ : Function.Injective ρ) {M : Program m r₁} (hM : TerminatesFromAll M) :
     TerminatesFromAll (M.mapRegs ρ) := by
   rintro ⟨q, reg₂⟩; obtain ⟨k, hk⟩ := hM (q, reg₂ ∘ ρ)
   obtain ⟨_, hrun, _, _⟩ := run_mapRegs hρ M k q reg₂; exact ⟨k, by rw [hrun, hk]⟩
+
 theorem preservesReg_mapRegs_of_not_mem_range {m r₁ r₂ : ℕ} {ρ : Fin r₁ → Fin r₂}
     (hρ : Function.Injective ρ) (M : Program m r₁) {k : Fin r₂} (hk : k ∉ Set.range ρ) :
     PreservesReg (M.mapRegs ρ) k := by
@@ -297,6 +309,7 @@ private theorem preservesReg_of_one_state_changes {r : ℕ} {M : Program 1 r} {j
 
 theorem preservesReg_incReg {r : ℕ} {j k : Fin r} (hjk : j ≠ k) : PreservesReg (incReg j) k :=
   preservesReg_of_one_state_changes hjk (terminates_incReg j (fun _ ↦ 0)) (by simp)
+
 theorem preservesReg_clearReg {r : ℕ} {j k : Fin r} (hjk : j ≠ k) : PreservesReg (clearReg j) k :=
   preservesReg_of_one_state_changes hjk
     (terminates_clearReg j (Function.update (fun _ ↦ 0) j 1)) (by simp)
@@ -347,11 +360,15 @@ private theorem run_of_embed {m₁ m₂ r : ℕ} {M₁ : Program m₁ r} {M₂ :
 /-- State embedding of `Fin (m₁ + 1)` into `Fin (m₁ + m₂ + 1)`. -/
 def embedLeft {m₁ : ℕ} (m₂ : ℕ) (q : Fin (m₁ + 1)) : Fin (m₁ + m₂ + 1) :=
   Fin.castLE (Nat.add_le_add_right (Nat.le_add_right m₁ m₂) 1) q
+
 @[simp] theorem embedLeft_val {m₁ : ℕ} (m₂ : ℕ) (q : Fin (m₁ + 1)) : (embedLeft m₂ q).1 = q.1 :=
   (rfl)
+
 @[simp] theorem embedLeft_zero (m₁ m₂ : ℕ) : embedLeft m₂ (0 : Fin (m₁ + 1)) = 0 := Fin.ext (rfl)
+
 @[simp] theorem embedLeft_last (m₁ m₂ : ℕ) :
     embedLeft m₂ (Fin.last m₁) = Fin.natAdd m₁ (0 : Fin (m₂ + 1)) := Fin.ext (by simp)
+
 @[simp] theorem embedLeft_castSucc {m₁ : ℕ} (m₂ : ℕ) (i : Fin m₁) :
     embedLeft m₂ i.castSucc = (Fin.castAdd m₂ i).castSucc := Fin.ext (rfl)
 
@@ -359,9 +376,11 @@ def embedLeft {m₁ : ℕ} (m₂ : ℕ) (q : Fin (m₁ + 1)) : Fin (m₁ + m₂ 
 def seqTotal {m₁ m₂ r : ℕ} (M₁ : Program m₁ r) (M₂ : Program m₂ r) : Program (m₁ + m₂) r :=
   Fin.addCases (fun i ↦ (M₁ i).mapStates (embedLeft m₂))
     (fun i ↦ (M₂ i).mapStates (Fin.natAdd m₁ : Fin (m₂ + 1) → Fin (m₁ + m₂ + 1)))
+
 @[simp] theorem seqTotal_castAdd {m₁ m₂ r : ℕ} (M₁ : Program m₁ r) (M₂ : Program m₂ r)
     (i : Fin m₁) : seqTotal M₁ M₂ (Fin.castAdd m₂ i) = (M₁ i).mapStates (embedLeft m₂) := by
   simp [seqTotal]
+
 @[simp] theorem seqTotal_natAdd {m₁ m₂ r : ℕ} (M₁ : Program m₁ r) (M₂ : Program m₂ r)
     (i : Fin m₂) : seqTotal M₁ M₂ (Fin.natAdd m₁ i) =
       (M₂ i).mapStates (Fin.natAdd m₁ : Fin (m₂ + 1) → Fin (m₁ + m₂ + 1)) := by simp [seqTotal]
@@ -406,7 +425,9 @@ theorem terminatesFromAll_seqTotal {m₁ m₂ r : ℕ} {M₁ : Program m₁ r} {
 `i.succ.castSucc`. -/
 def loopTarget {m : ℕ} (q : Fin (m + 1)) : Fin (m + 2) :=
     Fin.lastCases 0 (fun i ↦ i.succ.castSucc) q
+
 @[simp] theorem loopTarget_last (m : ℕ) : loopTarget (Fin.last m) = 0 := by simp [loopTarget]
+
 @[simp] theorem loopTarget_castSucc {m : ℕ} (i : Fin m) :
     loopTarget i.castSucc = i.succ.castSucc := by simp [loopTarget]
 
@@ -414,9 +435,11 @@ def loopTarget {m : ℕ} (q : Fin (m + 1)) : Fin (m + 2) :=
 def loopTotal {m r : ℕ} (j : Fin r) (body : Program m r) : Program (m + 1) r :=
   Fin.cases (.jzdec j (Fin.last (m + 1)) (loopTarget (0 : Fin (m + 1))))
     (fun i ↦ (body i).mapStates loopTarget)
+
 @[simp] theorem loopTotal_zero {m r : ℕ} (j : Fin r) (body : Program m r) :
     loopTotal j body 0 = .jzdec j (Fin.last (m + 1)) (loopTarget (0 : Fin (m + 1))) := by
   simp [loopTotal]
+
 @[simp] theorem loopTotal_succ {m r : ℕ} (j : Fin r) (body : Program m r) (i : Fin m) :
     loopTotal j body i.succ = (body i).mapStates loopTarget := by simp [loopTotal]
 
@@ -483,6 +506,7 @@ theorem terminatesFromAll_loopTotal {m r : ℕ} {j : Fin r} {body : Program m r}
 
 /-- Clear all `r` registers to `0` with exposed instruction-level API. -/
 def clearAllTotal (r : ℕ) : Program r r := fun i ↦ .jzdec i i.succ i.castSucc
+
 @[simp] theorem clearAllTotal_apply (r : ℕ) (i : Fin r) :
     clearAllTotal r i = .jzdec i i.succ i.castSucc := (rfl)
 
@@ -523,6 +547,7 @@ theorem terminates_clearAllTotal (r : ℕ) (reg : Fin r → ℕ) :
     (clearAllTotal r).Terminates reg (fun _ ↦ 0) := by
   rw [terminates_iff]; obtain ⟨k, hk⟩ := exists_run_clearAllTotal r le_rfl reg
   exact ⟨k, by simpa [show (⟨r - r, by omega⟩ : Fin (r + 1)) = 0 from Fin.ext (by simp)] using hk⟩
+
 theorem terminatesFromAll_clearAllTotal (r : ℕ) : TerminatesFromAll (clearAllTotal r) := by
   rintro ⟨q, reg⟩; obtain ⟨k, hk⟩ := exists_run_clearAllTotal (r - q.1) (by omega) reg
   rw [show (⟨r - (r - q.1), by omega⟩ : Fin (r + 1)) = q from Fin.ext (by dsimp; omega)] at hk
@@ -530,11 +555,14 @@ theorem terminatesFromAll_clearAllTotal (r : ℕ) : TerminatesFromAll (clearAllT
 
 /-- Add register `src` into `dst` while clearing `src` to `0` (`src ≠ dst`). -/
 def addMoveRegTotal {r : ℕ} (src dst : Fin r) : Program 2 r := loopTotal src (incReg dst)
+
 theorem preservesReg_addMoveRegTotal {r : ℕ} {src dst k : Fin r} (hs : src ≠ k) (hd : dst ≠ k) :
     PreservesReg (addMoveRegTotal src dst) k := preservesReg_loopTotal hs (preservesReg_incReg hd)
+
 theorem terminatesFromAll_addMoveRegTotal {r : ℕ} {src dst : Fin r} (hne : src ≠ dst) :
     TerminatesFromAll (addMoveRegTotal src dst) :=
   terminatesFromAll_loopTotal (terminatesFromAll_incReg dst) (preservesReg_incReg hne.symm)
+
 theorem terminates_addMoveRegTotal {r : ℕ} {src dst : Fin r} (hne : src ≠ dst) (reg : Fin r → ℕ) :
     (addMoveRegTotal src dst).Terminates reg
       (Function.update (Function.update reg dst (reg dst + reg src)) src 0) := by
@@ -562,13 +590,16 @@ theorem terminates_addMoveRegTotal {r : ℕ} {src dst : Fin r} (hne : src ≠ ds
 /-- Move register `src` into `dst`, overwriting `dst` and clearing `src` (`src ≠ dst`). -/
 def moveRegTotal {r : ℕ} (src dst : Fin r) : Program 3 r :=
   seqTotal (clearReg dst) (addMoveRegTotal src dst)
+
 theorem preservesReg_moveRegTotal {r : ℕ} {src dst k : Fin r} (hs : src ≠ k) (hd : dst ≠ k) :
     PreservesReg (moveRegTotal src dst) k :=
   preservesReg_seqTotal (preservesReg_clearReg hd) (preservesReg_addMoveRegTotal hs hd)
+
 theorem terminatesFromAll_moveRegTotal {r : ℕ} {src dst : Fin r} (hne : src ≠ dst) :
     TerminatesFromAll (moveRegTotal src dst) :=
   terminatesFromAll_seqTotal (terminatesFromAll_clearReg dst)
     (terminatesFromAll_addMoveRegTotal hne)
+
 theorem terminates_moveRegTotal {r : ℕ} {src dst : Fin r} (hne : src ≠ dst) (reg : Fin r → ℕ) :
     (moveRegTotal src dst).Terminates reg
       (Function.update (Function.update reg dst (reg src)) src 0) := by
@@ -587,6 +618,7 @@ theorem terminates_moveRegTotal {r : ℕ} {src dst : Fin r} (hne : src ≠ dst) 
 def copyRegTotal {r : ℕ} (src dst tmp : Fin r) : Program 7 r :=
   seqTotal (seqTotal (seqTotal (clearReg dst) (clearReg tmp))
       (loopTotal src (seqTotal (incReg dst) (incReg tmp)))) (addMoveRegTotal tmp src)
+
 theorem terminatesFromAll_copyRegTotal {r : ℕ} {src dst tmp : Fin r}
     (hsd : src ≠ dst) (hst : src ≠ tmp) (_hdt : dst ≠ tmp) :
     TerminatesFromAll (copyRegTotal src dst tmp) :=
@@ -596,6 +628,7 @@ theorem terminatesFromAll_copyRegTotal {r : ℕ} {src dst tmp : Fin r}
         (terminatesFromAll_seqTotal (terminatesFromAll_incReg dst) (terminatesFromAll_incReg tmp))
         (preservesReg_seqTotal (preservesReg_incReg hsd.symm) (preservesReg_incReg hst.symm))))
     (terminatesFromAll_addMoveRegTotal hst.symm)
+
 theorem terminates_copyRegTotal {r : ℕ} {src dst tmp : Fin r}
     (hsd : src ≠ dst) (hst : src ≠ tmp) (hdt : dst ≠ tmp) (reg : Fin r → ℕ) :
     (copyRegTotal src dst tmp).Terminates reg
@@ -645,11 +678,14 @@ theorem terminates_copyRegTotal {r : ℕ} {src dst tmp : Fin r}
 
 private def branchLeft {m₀ : ℕ} (m₁ : ℕ) (q : Fin (m₀ + 1)) : Fin (1 + m₀ + m₁ + 1) :=
   Fin.lastCases (Fin.last (1 + m₀ + m₁)) (fun i ↦ ⟨1 + i.1, by omega⟩) q
+
 private def branchRight (m₀ : ℕ) {m₁ : ℕ} (q : Fin (m₁ + 1)) : Fin (1 + m₀ + m₁ + 1) :=
   Fin.lastCases (Fin.last (1 + m₀ + m₁)) (fun i ↦ ⟨1 + m₀ + i.1, by omega⟩) q
+
 @[simp] private theorem branchLeft_castSucc {m₀ : ℕ} (m₁ : ℕ) (i : Fin m₀) :
     branchLeft m₁ i.castSucc = (⟨1 + i.1, by omega⟩ : Fin (1 + m₀ + m₁)).castSucc := by
   simp [branchLeft]
+
 @[simp] private theorem branchRight_castSucc (m₀ : ℕ) {m₁ : ℕ} (i : Fin m₁) :
     branchRight m₀ i.castSucc = (⟨1 + m₀ + i.1, by omega⟩ : Fin (1 + m₀ + m₁)).castSucc := by
   simp [branchRight]
@@ -760,14 +796,17 @@ private def compRegMapG {a b sgi S : ℕ} (i : Fin b) (hsg : sgi ≤ S) :
     Fin (a + sgi + 1) → Fin (a + (b + S) + 1) := fun j ↦
   ⟨if j.1 < a then j.1 else if j.1 = a then a + 1 + i.1 else a + 1 + b + (j.1 - (a + 1)),
     by have := j.2; have := i.2; split_ifs <;> omega⟩
+
 private theorem compRegMapG_inj {a b sgi S : ℕ} (i : Fin b) (hsg : sgi ≤ S) :
     Function.Injective (compRegMapG (a := a) i hsg) := fun j₁ j₂ h ↦ by
   have hv := congrArg Fin.val h; dsimp only [compRegMapG] at hv
   apply Fin.ext; have := j₁.2; have := j₂.2; have := i.2; split_ifs at hv <;> omega
+
 private def compRegMapF {a b sf S : ℕ} (hsf : sf ≤ S) :
     Fin (b + sf + 1) → Fin (a + (b + S) + 1) := fun j ↦
   ⟨if j.1 < b then a + 1 + j.1 else if j.1 = b then a else a + 1 + b + (j.1 - (b + 1)),
     by have := j.2; split_ifs <;> omega⟩
+
 private theorem compRegMapF_inj {a b sf S : ℕ} (hsf : sf ≤ S) :
     Function.Injective (compRegMapF (a := a) (b := b) hsf) := fun j₁ j₂ h ↦ by
   have hv := congrArg Fin.val h; dsimp only [compRegMapF] at hv
@@ -883,19 +922,23 @@ private def precRegMapF {n sf S : ℕ} (hsf : sf ≤ S) :
     Fin (n + sf + 1) → Fin (n + 1 + (3 + S) + 1) := fun j ↦
   ⟨if j.1 < n then j.1 + 1 else if j.1 = n then n + 1 else n + 5 + (j.1 - (n + 1)),
     by have := j.2; split_ifs <;> omega⟩
+
 private theorem precRegMapF_inj {n sf S : ℕ} (hsf : sf ≤ S) :
     Function.Injective (precRegMapF (n := n) hsf) := fun j₁ j₂ h ↦ by
   have hv := congrArg Fin.val h; dsimp only [precRegMapF] at hv
   apply Fin.ext; have := j₁.2; have := j₂.2; split_ifs at hv <;> omega
+
 private def precRegMapG {n sg S : ℕ} (hsg : sg ≤ S) :
     Fin (n + 2 + sg + 1) → Fin (n + 1 + (3 + S) + 1) := fun j ↦
   ⟨if j.1 = 0 then n + 3 else if j.1 = 1 then n + 1 else if j.1 < n + 2 then j.1 - 1
     else if j.1 = n + 2 then n + 4 else n + 5 + (j.1 - (n + 3)),
     by have := j.2; split_ifs <;> omega⟩
+
 private theorem precRegMapG_inj {n sg S : ℕ} (hsg : sg ≤ S) :
     Function.Injective (precRegMapG (n := n) hsg) := fun j₁ j₂ h ↦ by
   have hv := congrArg Fin.val h; dsimp only [precRegMapG] at hv
   apply Fin.ext; have := j₁.2; have := j₂.2; split_ifs at hv <;> omega
+
 private theorem precRegMapG_not_mem_rem {n sg S : ℕ} (hsg : sg ≤ S) :
     (⟨n + 2, by omega⟩ : Fin (n + 1 + (3 + S) + 1)) ∉ Set.range (precRegMapG (n := n) hsg) := by
   rintro ⟨j, hj⟩; have hv := congrArg Fin.val hj; dsimp only [precRegMapG] at hv
@@ -1121,9 +1164,11 @@ open Program
 
 private def clearTail (S : ℕ) : Program (S + 1) (2 + S + 1) :=
   (clearAllTotal (S + 1)).mapRegs fun j : Fin (S + 1) ↦ ⟨2 + j.1, by omega⟩
+
 private theorem clearTail_inj (S : ℕ) :
     Function.Injective (fun j : Fin (S + 1) ↦ (⟨2 + j.1, by omega⟩ : Fin (2 + S + 1))) :=
   fun j₁ j₂ h ↦ Fin.ext (by have := congrArg Fin.val h; simp at this; omega)
+
 private theorem terminates_clearTail (S : ℕ) (reg : Fin (2 + S + 1) → ℕ) :
     (clearTail S).Terminates reg
       (inputConfig S (reg ⟨0, by omega⟩ ::ᵥ reg ⟨1, by omega⟩ ::ᵥ List.Vector.nil)) := by
@@ -1141,13 +1186,16 @@ private def searchNonzero {mb S : ℕ} (B : Program mb (2 + S + 1)) :
     match j with
     | ⟨0, _⟩ => .jzdec ⟨2, by omega⟩ ⟨mb + 1, by omega⟩ (Fin.last (mb + 2))
     | ⟨1, _⟩ => .inc ⟨1, by omega⟩ 0
+
 private theorem searchNonzero_q0 {mb S : ℕ} (B : Program mb (2 + S + 1)) :
     searchNonzero B (Fin.natAdd mb ⟨0, by omega⟩) =
       .jzdec ⟨2, by omega⟩ ⟨mb + 1, by omega⟩ (Fin.last (mb + 2)) := by
   rw [searchNonzero, Fin.addCases_right]
+
 private theorem searchNonzero_q1 {mb S : ℕ} (B : Program mb (2 + S + 1)) :
     searchNonzero B (Fin.natAdd mb ⟨1, by omega⟩) = .inc ⟨1, by omega⟩ 0 := by
   rw [searchNonzero, Fin.addCases_right]
+
 private theorem run_searchNonzero_body {mb S : ℕ} {B : Program mb (2 + S + 1)}
     {k : ℕ} {q : Fin (mb + 1)} {reg : Fin (2 + S + 1) → ℕ}
     (hne : ∀ t < k, (B.run t (q, reg)).1 ≠ Fin.last mb) :
@@ -1406,6 +1454,7 @@ theorem isZeroProg_haltsAtZero_iff (n : ℕ) : isZeroProg.HaltsAtZero (0, ![n]) 
 /-- Positive non-vacuity witness: `isZeroProg` accepts `0`. -/
 theorem isZeroProg_haltsAtZero_zero : isZeroProg.HaltsAtZero (0, ![0]) :=
   (isZeroProg_haltsAtZero_iff 0).2 rfl
+
 /-- Negative non-vacuity witness: `isZeroProg` rejects `1` while still terminating. -/
 theorem isZeroProg_not_haltsAtZero_one : ¬ isZeroProg.HaltsAtZero (0, ![1]) := by
   simp [isZeroProg_haltsAtZero_iff]

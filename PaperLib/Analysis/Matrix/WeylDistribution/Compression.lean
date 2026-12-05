@@ -88,9 +88,12 @@ private lemma sum_sub_shift_le_of_antitone (τ : ℕ → ℝ) {M : ℝ}
     linarith [Finset.sum_nonneg (s := Finset.Ico (d - r) d) fun j _ ↦ hτ0 j]
 
 private def realClamp (R₀ t : ℝ) : ℝ := max (-R₀) (min t R₀)
+
 private lemma realClamp_mono (R₀ : ℝ) : Monotone (realClamp R₀) := fun _ _ h ↦
   max_le_max_left (-R₀) (min_le_min_right R₀ h)
+
 private lemma le_realClamp (R₀ t : ℝ) : -R₀ ≤ realClamp R₀ t := le_max_left _ _
+
 private lemma realClamp_le {R₀ : ℝ} (hR₀ : 0 ≤ R₀) (t : ℝ) : realClamp R₀ t ≤ R₀ :=
   max_le (by linarith) (min_le_right _ _)
 

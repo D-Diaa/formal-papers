@@ -302,12 +302,17 @@ instance instSMulReal : SMul ℝ (PeriodicSobolevVec d L m E) :=
   ⟨fun c u ↦ ⟨c • u.val, u.mem.smul hL.out c⟩⟩
 
 instance instSMulNat : SMul ℕ (PeriodicSobolevVec d L m E) := ⟨fun n u ↦ (n : ℝ) • u⟩
+
 instance instSMulInt : SMul ℤ (PeriodicSobolevVec d L m E) := ⟨fun n u ↦ (n : ℝ) • u⟩
 
 @[simp] theorem val_zero : (0 : PeriodicSobolevVec d L m E).val = 0 := by rfl
+
 @[simp] theorem val_add (u v : PeriodicSobolevVec d L m E) : (u + v).val = u.val + v.val := by rfl
+
 @[simp] theorem val_neg (u : PeriodicSobolevVec d L m E) : (-u).val = -u.val := by rfl
+
 @[simp] theorem val_sub (u v : PeriodicSobolevVec d L m E) : (u - v).val = u.val - v.val := by rfl
+
 @[simp] theorem val_smul (c : ℝ) (u : PeriodicSobolevVec d L m E) :
     (c • u).val = c • u.val := by rfl
 

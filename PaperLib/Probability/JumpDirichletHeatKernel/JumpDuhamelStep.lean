@@ -3,11 +3,24 @@ module
 public import PaperLib.Probability.JumpDirichletHeatKernel.JumpDuhamelPrep
 
 /-!
-# Ikeda–Watanabe Lower Bound via Duhamel Telescoping
+# Duhamel Telescoping Step and Compact-Restriction Estimates
 
-Proves Clause 4 of `ProbabilityTheory.IsJumpHuntHeatKernel` for `(pCan hadm, pDCan hadm)`
-by combining Duhamel telescoping in $L^2$, compact Lipschitz approximation, and the
-off-support generator bump bound from `JumpDuhamelPrep`.
+Helper lemmas for the $L^2$ Duhamel telescoping step comparing Dirichlet semigroups on nested
+open domains `U ⊆ D`, together with compact-thickening, Lipschitz majorant, and Riemann-sum
+partitioning estimates built on `JumpDuhamelPrep`.
+
+## Main results
+
+* `ProbabilityTheory.exists_thickening_subset_of_isOpen`: compact sets in open sets admit a
+  positive thickening contained in the open set.
+* `ProbabilityTheory.integral_jump_le_lipschitz`: jump-kernel integral bound over disjoint
+  compacts via compactly supported Lipschitz majorants.
+* `ProbabilityTheory.integral_diff_thickening_le`: quantitative error bound comparing heat-kernel
+  integrals via thickenings of disjoint compact sets.
+* `ProbabilityTheory.duhamel_telescope_sum`: discrete $L^2$ Duhamel telescoping lower bound for
+  nested Dirichlet semigroups on `U ⊆ D` restricted to disjoint compacts `K₁ ⊆ U` and `K₂ ⊆ D`.
+* `ProbabilityTheory.setIntegral_Icc_eq_sum_Ioc`, `ProbabilityTheory.sum_range_mul_eq`: interval
+  and finite-sum partitioning helpers.
 -/
 
 @[expose] public section

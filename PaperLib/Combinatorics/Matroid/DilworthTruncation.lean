@@ -67,17 +67,21 @@ lemma isSubmodularOn_of_tauCeti {f : Finset α → ℤ} (hf : TauCeti.IsSubmodul
 /-- Submodularity on `E` implies intersecting submodularity on `E`. -/
 lemma IsSubmodularOn.isIntersectingSubmodularOn {f : Finset α → ℤ} {E : Finset α}
     (hf : IsSubmodularOn f E) : IsIntersectingSubmodularOn f E := fun _ hX _ hY _ ↦ hf hX hY
+
 lemma IsSubmodularOn.add {f g : Finset α → ℤ} {E : Finset α} (hf : IsSubmodularOn f E)
     (hg : IsSubmodularOn g E) : IsSubmodularOn (fun X ↦ f X + g X) E := fun _ hX _ hY ↦ by
   have := hf hX hY; have := hg hX hY; dsimp only; omega
+
 lemma IsIntersectingSubmodularOn.add {f g : Finset α → ℤ} {E : Finset α}
     (hf : IsIntersectingSubmodularOn f E) (hg : IsIntersectingSubmodularOn g E) :
     IsIntersectingSubmodularOn (fun X ↦ f X + g X) E := fun _ hX _ hY hne ↦ by
   have := hf hX hY hne; have := hg hX hY hne; dsimp only; omega
+
 lemma IsIntersectingSubmodularOn.sub_const {f : Finset α → ℤ} {E : Finset α}
     (hf : IsIntersectingSubmodularOn f E) (c : ℤ) :
     IsIntersectingSubmodularOn (fun X ↦ f X - c) E := fun _ hX _ hY hne ↦ by
   have := hf hX hY hne; dsimp only; omega
+
 lemma IsIntersectingSubmodularOn.comp_map [DecidableEq β] {f : Finset β → ℤ} {E : Finset α}
     (e : α ↪ β) (hf : IsIntersectingSubmodularOn f (E.map e)) :
     IsIntersectingSubmodularOn (fun X ↦ f (X.map e)) E := fun _ hX _ hY hne ↦ by
@@ -96,12 +100,16 @@ lemma isSubpartition_def (P : Finset (Finset α)) (A : Finset α) :
 lemma IsSubpartition.subset_of_mem {P : Finset (Finset α)} {A X : Finset α}
     (hP : IsSubpartition P A) (hX : X ∈ P) : X ⊆ A :=
   (Finset.subset_biUnion_of_mem id hX).trans hP.2.2
+
 @[simp] lemma isSubpartition_empty (A : Finset α) : IsSubpartition ∅ A :=
   ⟨fun _ h ↦ (Finset.notMem_empty _ h).elim, by simp, by simp⟩
+
 lemma IsSubpartition.mono {P : Finset (Finset α)} {A B : Finset α} (hP : IsSubpartition P A)
     (hAB : A ⊆ B) : IsSubpartition P B := ⟨hP.1, hP.2.1, hP.2.2.trans hAB⟩
+
 lemma isSubpartition_singleton {X A : Finset α} (hX : X.Nonempty) (hXA : X ⊆ A) :
     IsSubpartition {X} A := ⟨fun _ hY ↦ (Finset.mem_singleton.mp hY) ▸ hX, by simp, by simpa⟩
+
 lemma IsSubpartition.card_biUnion {P : Finset (Finset α)} {A : Finset α}
     (hP : IsSubpartition P A) : (P.biUnion id).card = ∑ X ∈ P, X.card := Finset.card_biUnion hP.2.1
 
@@ -116,11 +124,13 @@ lemma isPartition_def (P : Finset (Finset α)) (A : Finset α) :
 
 lemma IsPartition.isSubpartition {P : Finset (Finset α)} {A : Finset α} (hP : IsPartition P A) :
     IsSubpartition P A := ⟨hP.1, hP.2.1, hP.2.2.subset⟩
+
 @[simp] lemma isPartition_empty_iff {P : Finset (Finset α)} : IsPartition P ∅ ↔ P = ∅ :=
   ⟨fun hP ↦ Finset.eq_empty_iff_forall_notMem.mpr fun X hX ↦ by
     obtain ⟨a, ha⟩ := hP.1 X hX
     exact Finset.notMem_empty a (hP.2.2 ▸ Finset.mem_biUnion.mpr ⟨X, hX, ha⟩),
    fun h ↦ h ▸ ⟨by simp, by simp, by simp⟩⟩
+
 @[simp] lemma isPartition_singleton_iff {P : Finset (Finset α)} {a : α} :
     IsPartition P {a} ↔ P = {{a}} := by
   refine ⟨fun hP ↦ ?_, fun h ↦ h ▸ ⟨by simp, by simp, by simp⟩⟩
@@ -132,11 +142,13 @@ lemma IsPartition.isSubpartition {P : Finset (Finset α)} {A : Finset α} (hP : 
   obtain ⟨X, hXP, _⟩ := Finset.mem_biUnion.mp (hP.2.2.symm ▸ Finset.mem_singleton_self a)
   ext Y; exact ⟨fun hY ↦ Finset.mem_singleton.mpr (hsub Y hY),
     fun hY ↦ Finset.mem_singleton.mp hY ▸ hsub X hXP ▸ hXP⟩
+
 lemma isPartition_singletons (A : Finset α) : IsPartition (A.image ({·})) A := by
   refine ⟨fun _ hX ↦ ?_, fun _ hX _ hY hXY ↦ ?_, by ext a; simp⟩
   · obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hX; exact Finset.singleton_nonempty a
   · obtain ⟨_, _, rfl⟩ := Finset.mem_image.mp hX; obtain ⟨_, _, rfl⟩ := Finset.mem_image.mp hY
     exact Finset.disjoint_singleton.mpr fun hab ↦ hXY (congrArg _ hab)
+
 lemma isPartition_of_nonempty {A : Finset α} (hA : A.Nonempty) : IsPartition {A} A :=
   ⟨fun _ hX ↦ (Finset.mem_singleton.mp hX) ▸ hA, by simp, by simp⟩
 end SubmodularPartition
@@ -204,6 +216,7 @@ private lemma finite_setOf_isSubpartition (A : Finset α) :
     {P : Finset (Finset α) | IsSubpartition P A}.Finite :=
   A.powerset.powerset.finite_toSet.subset fun _ hP ↦
     Finset.mem_powerset.mpr fun _ hX ↦ Finset.mem_powerset.mpr (hP.subset_of_mem hX)
+
 private lemma finite_setOf_isPartition (A : Finset α) :
     {P : Finset (Finset α) | IsPartition P A}.Finite :=
   (finite_setOf_isSubpartition A).subset fun _ hP ↦ hP.isSubpartition
@@ -236,10 +249,12 @@ theorem isLeast_partitionTrunc (f : Finset α → ℤ) (A : Finset α) :
 @[simp, grind =] lemma partitionTrunc_empty (f : Finset α → ℤ) : partitionTrunc f ∅ = 0 := by
   obtain ⟨P, hP, hEq⟩ := exists_isPartition_partitionTrunc_eq f ∅
   rw [isPartition_empty_iff] at hP; rw [hEq, hP, Finset.sum_empty]
+
 @[simp, grind =] lemma partitionTrunc_singleton (f : Finset α → ℤ) (a : α) :
     partitionTrunc f {a} = f {a} := by
   obtain ⟨P, hP, hEq⟩ := exists_isPartition_partitionTrunc_eq f {a}
   rw [isPartition_singleton_iff] at hP; rw [hEq, hP, Finset.sum_singleton]
+
 lemma partitionTrunc_le_self (f : Finset α → ℤ) {A : Finset α} (hA : A.Nonempty) :
     partitionTrunc f A ≤ f A := by
   simpa using partitionTrunc_le_sum_of_isPartition f (isPartition_of_nonempty hA)
@@ -594,14 +609,17 @@ theorem isLeast_subpartitionRank (f : Finset α → ℤ) (A : Finset α) :
   have hP0 : P = ∅ := Finset.eq_empty_iff_forall_notMem.mpr fun X hX ↦ by
     obtain ⟨a, ha⟩ := hP.1 X hX; exact Finset.notMem_empty a (hP.subset_of_mem hX ha)
   rw [hEq, hP0]; simp
+
 lemma subpartitionRank_le_card (f : Finset α → ℤ) (A : Finset α) :
     subpartitionRank f A ≤ (A.card : ℤ) := by
   simpa using subpartitionRank_le_of_isSubpartition f (isSubpartition_empty A)
+
 lemma subpartitionRank_le_card_sdiff_add_partitionTrunc (f : Finset α → ℤ) {A A₀ : Finset α}
     (hA₀ : A₀ ⊆ A) : subpartitionRank f A ≤ ((A \ A₀).card : ℤ) + partitionTrunc f A₀ := by
   obtain ⟨P, hP, hEq⟩ := exists_isPartition_partitionTrunc_eq f A₀
   have hle := subpartitionRank_le_of_isSubpartition f (hP.isSubpartition.mono hA₀)
   rwa [hP.2.2, ← hEq] at hle
+
 lemma exists_subset_subpartitionRank_eq_card_sdiff_add_partitionTrunc (f : Finset α → ℤ)
     (A : Finset α) :
     ∃ A₀ ⊆ A, subpartitionRank f A = ((A \ A₀).card : ℤ) + partitionTrunc f A₀ := by
@@ -609,6 +627,7 @@ lemma exists_subset_subpartitionRank_eq_card_sdiff_add_partitionTrunc (f : Finse
   refine ⟨P.biUnion id, hP.2.2,
     le_antisymm (subpartitionRank_le_card_sdiff_add_partitionTrunc f hP.2.2) ?_⟩
   have := partitionTrunc_le_sum_of_isPartition f (⟨hP.1, hP.2.1, rfl⟩ : IsPartition P _); omega
+
 lemma subpartitionRank_nonneg {f : Finset α → ℤ} {E A : Finset α}
     (hnonneg : ∀ ⦃X⦄, X ⊆ E → X.Nonempty → 0 ≤ f X) (hAE : A ⊆ E) :
     0 ≤ subpartitionRank f A := by

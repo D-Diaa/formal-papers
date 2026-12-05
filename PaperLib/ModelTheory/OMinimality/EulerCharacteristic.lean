@@ -47,9 +47,11 @@ section AdaptedAlgebra
 /-- Every cell collection is adapted to the empty set. -/
 theorem IsAdaptedCellDecomp.empty {α : Type*} (𝒟 : Set (Set α)) :
     IsAdaptedCellDecomp 𝒟 ∅ := fun _ _ ↦ Or.inr (Set.disjoint_empty _)
+
 /-- Every cell collection is adapted to `Set.univ`. -/
 theorem IsAdaptedCellDecomp.univ {α : Type*} (𝒟 : Set (Set α)) :
     IsAdaptedCellDecomp 𝒟 Set.univ := fun _ _ ↦ Or.inl (Set.subset_univ _)
+
 /-- Binary union closure for `FirstOrder.Language.IsAdaptedCellDecomp`. -/
 theorem IsAdaptedCellDecomp.union {α : Type*} {𝒟 : Set (Set α)} {S₁ S₂ : Set α}
     (h₁ : IsAdaptedCellDecomp 𝒟 S₁) (h₂ : IsAdaptedCellDecomp 𝒟 S₂) :
@@ -57,6 +59,7 @@ theorem IsAdaptedCellDecomp.union {α : Type*} {𝒟 : Set (Set α)} {S₁ S₂ 
   (h₁ E hE).elim (fun hs ↦ Or.inl (hs.trans Set.subset_union_left)) fun hd₁ ↦
     (h₂ E hE).elim (fun hs ↦ Or.inl (hs.trans Set.subset_union_right)) fun hd₂ ↦
       Or.inr (hd₁.union_right hd₂)
+
 /-- Binary intersection closure for `FirstOrder.Language.IsAdaptedCellDecomp`. -/
 theorem IsAdaptedCellDecomp.inter {α : Type*} {𝒟 : Set (Set α)} {S₁ S₂ : Set α}
     (h₁ : IsAdaptedCellDecomp 𝒟 S₁) (h₂ : IsAdaptedCellDecomp 𝒟 S₂) :
@@ -64,6 +67,7 @@ theorem IsAdaptedCellDecomp.inter {α : Type*} {𝒟 : Set (Set α)} {S₁ S₂ 
   (h₁ E hE).elim (fun hs₁ ↦ (h₂ E hE).elim (fun hs₂ ↦ Or.inl (Set.subset_inter hs₁ hs₂))
     fun hd₂ ↦ Or.inr (hd₂.mono_right Set.inter_subset_right))
     fun hd₁ ↦ Or.inr (hd₁.mono_right Set.inter_subset_left)
+
 /-- The Euler characteristic of `∅` with respect to any cylindrical o-minimal cell decomposition
 is `0`. -/
 theorem IsOMinimalCellDecomp.decompEulerChar_empty {L : Language} {M : Type*} [LinearOrder M]
@@ -83,9 +87,11 @@ variable {M : Type*} [LinearOrder M]
 
 private def fiberSector {k : ℕ} (c : Fin k → M) (j : Fin (k + 1)) : Set M :=
   {t : M | (∀ i : Fin k, i.castSucc < j → c i < t) ∧ ∀ i : Fin k, j ≤ i.castSucc → t < c i}
+
 private lemma mem_fiberSector_iff_sectorSet {k : ℕ} (c : Fin k → M) (j : Fin (k + 1)) (t : M) :
     t ∈ fiberSector c j ↔ ((), t) ∈ TauCeti.sectorSet (fun i (_ : Unit) ↦ c i) j := by
   rw [TauCeti.mem_sectorSet]; rfl
+
 private lemma fiberSector_infinite [Nonempty M] [DenselyOrdered M] [NoMinOrder M] [NoMaxOrder M]
     {k : ℕ} {c : Fin k → M} (hc : StrictMono c) (j : Fin (k + 1)) :
     (fiberSector c j).Infinite := by
@@ -112,15 +118,18 @@ private lemma fiberSector_infinite [Nonempty M] [DenselyOrdered M] [NoMinOrder M
         have heq : fiberSector c i.castSucc.succ = Set.Ioo (c i.castSucc) (c i.succ) := by
           ext t; rw [mem_fiberSector_iff_sectorSet, TauCeti.sectorSet_castSucc_succ hm i]; rfl
         exact heq ▸ Set.Ioo_infinite (hc i.castSucc_lt_succ)
+
 private lemma not_sub_of_disjoint [Nonempty M] [DenselyOrdered M] [NoMinOrder M] [NoMaxOrder M]
     {k : ℕ} {c : Fin k → M} (hc : StrictMono c) {j : Fin (k + 1)} {F : Set M}
     (hd : Disjoint (fiberSector c j) F) : ¬ fiberSector c j ⊆ F := fun hsub ↦
   let ⟨_, hu⟩ := (fiberSector_infinite hc j).nonempty
   Set.disjoint_left.mp hd hu (hsub hu)
+
 private lemma fiberSector_zero_succ {k : ℕ} {c : Fin (k + 1) → M} (hc : StrictMono c) :
     fiberSector c 0 = Set.Iio (c 0) := by
   have hm : ∀ _ : Unit, Monotone fun i : Fin (k + 1) ↦ c i := fun _ ↦ hc.monotone
   ext t; rw [mem_fiberSector_iff_sectorSet, TauCeti.sectorSet_zero hm]; rfl
+
 private lemma mem_fiberSector_succ_zero_iff {k : ℕ} (c : Fin (k + 1) → M) (t : M) :
     t ∈ fiberSector c (0 : Fin (k + 1)).succ ↔ c 0 < t ∧ t ∈ fiberSector (Fin.tail c) 0 := by
   simp only [fiberSector, mem_ofPred_eq, Fin.tail]
@@ -133,6 +142,7 @@ private lemma mem_fiberSector_succ_zero_iff {k : ℕ} (c : Fin (k + 1) → M) (t
   · cases i using Fin.cases with
     | zero => exact False.elim (by simp at hi)
     | succ j => exact h2 j (Fin.zero_le _)
+
 private lemma fiberSector_tail_zero_eq {k : ℕ} {c : Fin (k + 1) → M} (hc : StrictMono c) :
     fiberSector (Fin.tail c) 0 =
       fiberSector c 0 ∪ {c 0} ∪ fiberSector c (0 : Fin (k + 1)).succ := by
@@ -145,6 +155,7 @@ private lemma fiberSector_tail_zero_eq {k : ℕ} {c : Fin (k + 1) → M} (hc : S
   · exact ⟨fun _ h ↦ False.elim (Nat.not_lt_zero _ h), fun i _ ↦ hlt.trans (hc (Fin.succ_pos i))⟩
   · exact ⟨fun _ h ↦ False.elim (Nat.not_lt_zero _ h), fun i _ ↦ hc (Fin.succ_pos i)⟩
   · exact ht
+
 private lemma fiberSector_succ_succ_eq {k : ℕ} {c : Fin (k + 1) → M} (hc : StrictMono c)
     (r : Fin k) : fiberSector c r.succ.succ = fiberSector (Fin.tail c) r.succ := by
   let z0 : Fin k := ⟨0, r.pos⟩
@@ -158,11 +169,13 @@ private lemma fiberSector_succ_succ_eq {k : ℕ} {c : Fin (k + 1) → M} (hc : S
   · cases i using Fin.cases with
     | zero => exact False.elim (by simp at hi)
     | succ j => exact h2 j (Fin.succ_le_succ_iff.mp hi)
+
 private lemma c_zero_lt_of_mem_fiberSector_tail_succ {k : ℕ} {c : Fin (k + 1) → M}
     (hc : StrictMono c) {r : Fin k} {t : M} (ht : t ∈ fiberSector (Fin.tail c) r.succ) :
     c 0 < t :=
   let z0 : Fin k := ⟨0, r.pos⟩
   (hc (Fin.succ_pos z0)).trans (ht.1 z0 (by simp [Fin.lt_def, z0]))
+
 private lemma fiber_euler_singleton [Nonempty M] [DenselyOrdered M] [NoMinOrder M] [NoMaxOrder M]
     {k : ℕ} {c : Fin k → M} (hc : StrictMono c) (a : M)
     (hadap : ∀ j : Fin (k + 1), fiberSector c j ⊆ {a} ∨ Disjoint (fiberSector c j) {a})
@@ -188,8 +201,10 @@ private lemma fiber_euler_singleton [Nonempty M] [DenselyOrdered M] [NoMinOrder 
   have hsct : (∑ j : Fin (k + 1), if fiberSector c j ⊆ {a} then (1 : ℤ) else 0) = 0 :=
     Finset.sum_eq_zero fun j _ ↦ by simp [hnot_sub j]
   rw [hsec, hsct]; ring
+
 private def IsOpenOrdConnectedNoEndpoints (F : Set M) : Prop :=
   F.Nonempty ∧ F.OrdConnected ∧ ∀ t ∈ F, (∃ u ∈ F, u < t) ∧ (∃ v ∈ F, t < v)
+
 private lemma not_exists_le_and_ge_of_disjoint_one [Nonempty M] [DenselyOrdered M] [NoMinOrder M]
     [NoMaxOrder M] {k : ℕ} {c : Fin (k + 1) → M} (hc : StrictMono c) {F : Set M}
     (hF : IsOpenOrdConnectedNoEndpoints F)
@@ -211,6 +226,7 @@ private lemma not_exists_le_and_ge_of_disjoint_one [Nonempty M] [DenselyOrdered 
       (((mem_fiberSector_succ_zero_iff c w).mp hw1).2.2 i (Fin.zero_le _)).trans_le hci
     have hw_gt : x < w := hxc.trans_lt ((mem_fiberSector_succ_zero_iff c w).mp hw1).1
     exact Set.disjoint_left.mp hd1 hw1 (hF.2.1.out hxF hyF ⟨hw_gt.le, hw_lt.le⟩)
+
 private lemma fiber_euler_open_ordConnected [Nonempty M] [DenselyOrdered M] [NoMinOrder M]
     [NoMaxOrder M] : ∀ (k : ℕ) {c : Fin k → M} (_ : StrictMono c) {F : Set M}
       (_ : IsOpenOrdConnectedNoEndpoints F)
@@ -472,6 +488,7 @@ private lemma sum_stackCells_oMinimalCellEuler {n k : ℕ} {ιB : Fin n → Bool
   | true =>
     rw [fiber_euler_open_ordConnected k hc (fiber_open_ordConnected_of_cons_true hC (hBC hx₀B))
       hsct_adap]; simp
+
 /-- **Single-cell subdivision identity.** For every cylindrical o-minimal cell decomposition `𝒟`
 of `M^n` adapted to an `L`-definable cell `C ⊆ M^n`, the decomposition Euler characteristic
 `L.decompEulerChar 𝒟 C` equals the intrinsic cell Euler weight `L.oMinimalCellEuler C`. -/
@@ -535,6 +552,7 @@ theorem IsOMinimalCellDecomp.decompEulerChar_cell {n : ℕ} {𝒟 : Set (Set (Fi
       ← decompEulerChar_eq_sum_filter hℬ.finite BC, ih ⟨ι, hBC_typed⟩ hadap_base,
       hBC_typed.oMinimalCellEuler_eq, hC_typed.oMinimalCellEuler_eq, cellTypeEuler_cons]
     cases b <;> simp
+
 /-- Filtered finite-sum form of the single-cell subdivision identity for cylindrical o-minimal cell
 decompositions. -/
 theorem IsOMinimalCellDecomp.sum_oMinimalCellEuler_filter_subset_cell
@@ -544,6 +562,7 @@ theorem IsOMinimalCellDecomp.sum_oMinimalCellEuler_filter_subset_cell
     ∑ E ∈ h𝒟.finite.toFinset.filter (fun E ↦ E ⊆ C), L.oMinimalCellEuler E =
       L.oMinimalCellEuler C := by
   rw [← decompEulerChar_eq_sum_filter h𝒟.finite C, h𝒟.decompEulerChar_cell hC hadap]
+
 /-- The Euler characteristic of `Set.univ ⊆ M^n` with respect to every cylindrical o-minimal cell
 decomposition `𝒟` of `M^n` equals `(-1) ^ n`. -/
 @[simp, grind =]
@@ -552,6 +571,7 @@ theorem IsOMinimalCellDecomp.decompEulerChar_univ {n : ℕ} {𝒟 : Set (Set (Fi
   have huniv : L.IsTypedOMinimalCell (fun _ : Fin n ↦ true) (Set.univ : Set (Fin n → M)) :=
     isTypedOMinimalCell_univ_true n
   rw [h𝒟.decompEulerChar_cell ⟨_, huniv⟩ (.univ 𝒟), huniv.oMinimalCellEuler_eq, cellTypeEuler_true]
+
 /-- Total Euler-weight sum over all cells of any cylindrical o-minimal cell decomposition `𝒟` of
 `M^n`. -/
 theorem IsOMinimalCellDecomp.sum_oMinimalCellEuler_eq {n : ℕ} {𝒟 : Set (Set (Fin n → M))}
@@ -561,6 +581,7 @@ theorem IsOMinimalCellDecomp.sum_oMinimalCellEuler_eq {n : ℕ} {𝒟 : Set (Set
   have h := h𝒟.decompEulerChar_univ
   rwa [decompEulerChar_eq_sum_filter h𝒟.finite Set.univ,
     Finset.filter_true_of_mem fun _ _ ↦ Set.subset_univ _] at h
+
 /-- If a cylindrical o-minimal cell decomposition `𝒟` is adapted to every cell of `𝒟₁`, then
 `L.decompEulerChar 𝒟 S = L.decompEulerChar 𝒟₁ S` for every `S ⊆ M^n` to which `𝒟₁` is adapted. -/
 theorem IsOMinimalCellDecomp.decompEulerChar_eq_of_refinement {n : ℕ}
@@ -590,6 +611,7 @@ theorem IsOMinimalCellDecomp.decompEulerChar_eq_of_refinement {n : ℕ}
   exact Finset.sum_congr rfl fun E₁ hE₁filt ↦
     let hE₁ := h𝒟₁.finite.mem_toFinset.mp (Finset.mem_filter.mp hE₁filt).1
     h𝒟.sum_oMinimalCellEuler_filter_subset_cell (h𝒟₁.isOMinimalCell hE₁) (href E₁ hE₁)
+
 /-- **Refinement invariance of Euler characteristic.** Whenever two cylindrical o-minimal cell
 decompositions `𝒟₁, 𝒟₂` of `M^n` are adapted to `S ⊆ M^n` and admit a common cylindrical o-minimal
 cell decomposition `𝒟` adapted to every cell of `𝒟₁` and `𝒟₂`, their Euler characteristics agree. -/
@@ -601,6 +623,7 @@ theorem decompEulerChar_eq_of_common_adapted {n : ℕ} {𝒟₁ 𝒟₂ 𝒟 : S
     L.decompEulerChar 𝒟₁ S = L.decompEulerChar 𝒟₂ S :=
   (h𝒟₁.decompEulerChar_eq_of_refinement h𝒟 hS₁ href₁).symm.trans
     (h𝒟₂.decompEulerChar_eq_of_refinement h𝒟 hS₂ href₂)
+
 /-- **Unconditional 1D Euler-characteristic invariance.** In a nonempty densely ordered o-minimal
 structure without endpoints equipped with its order topology, any two cylindrical o-minimal cell
 decompositions of `M^1` adapted to `S ⊆ M^1` assign the same Euler characteristic to `S`. -/
@@ -699,6 +722,7 @@ private lemma definableFun_extend_section {m k : ℕ} {C : Set (Fin m → ℝ)} 
   rw [hgraph_eq]
   exact (((hθ.isSemialgebraic_sectionSet i).preimage_comp e).union
     ((hC.compl.preimage_comp some).inter (isSemialgebraic_eval_eq_zero (X none)))).definable
+
 /-- Every cylindrical algebraic decomposition `𝒞` of `ℝ^n` is a cylindrical o-minimal cell
 decomposition of `ℝ^n` in `Language.ring.sum Language.order`. -/
 theorem IsCAD.isOMinimalCellDecomp {n : ℕ} {𝒞 : Set (Set (Fin n → ℝ))} (h𝒞 : IsCAD n 𝒞) :
@@ -728,6 +752,7 @@ theorem IsCAD.isOMinimalCellDecomp {n : ℕ} {𝒞 : Set (Set (Fin n → ℝ))} 
     have hiUnion_eq : (⋃ B ∈ 𝒟, stackCells B (fun i (x : B) ↦ θ_ext B i x.1)) =
         ⋃ B ∈ 𝒟, stackCells B (θ B) := by simp only [hrestrict]
     exact hiUnion_eq ▸ hdecomp
+
 /-- For every cell `C` of a cylindrical algebraic decomposition `𝒞` of `ℝ^n`, its semialgebraic
 dimension coincides with its intrinsic o-minimal cell dimension. -/
 theorem IsCAD.semialgebraicDim_eq_oMinimalCellDim {n : ℕ} {𝒞 : Set (Set (Fin n → ℝ))}
@@ -742,6 +767,7 @@ theorem IsCAD.semialgebraicDim_eq_oMinimalCellDim {n : ℕ} {𝒞 : Set (Set (Fi
   rw [hC_typed.oMinimalCellDim_eq]
   exact semialgebraicDim_eq_of_isOpenEmbedding hC_typed.nonempty
     (hopen.isOpenEmbedding_subtypeVal.comp e.isOpenEmbedding)
+
 /-- Every finite `Finset` of semialgebraic subsets of `ℝ^n` admits a cylindrical algebraic
 decomposition `𝒞` of `ℝ^n` simultaneously adapted to all of its members. -/
 theorem exists_isCAD_adapted_finset {n : ℕ} (𝒮 : Finset (Set (Fin n → ℝ)))
@@ -758,12 +784,14 @@ theorem exists_isCAD_adapted_finset {n : ℕ} (𝒮 : Finset (Set (Fin n → ℝ
   exact subset_or_disjoint_setOf_sign (f := fun i x ↦ eval x (p ⟨S, hS⟩ i))
     (fun i ↦ hsign (p ⟨S, hS⟩ i) (Finset.mem_biUnion.mpr ⟨⟨S, hS⟩, Finset.mem_univ _,
       Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩) E hE) (Φ ⟨S, hS⟩)
+
 private lemma exists_isCAD_adapted_finite {n : ℕ} {𝒮 : Set (Set (Fin n → ℝ))} (hfin : 𝒮.Finite)
     (hsemi : ∀ S ∈ 𝒮, IsSemialgebraic S) :
     ∃ 𝒞 : Set (Set (Fin n → ℝ)), IsCAD n 𝒞 ∧ ∀ S ∈ 𝒮, IsAdaptedCellDecomp 𝒞 S := by
   obtain ⟨𝒞, h𝒞, hadap⟩ := exists_isCAD_adapted_finset hfin.toFinset
     fun S hS ↦ hsemi S (hfin.mem_toFinset.mp hS)
   exact ⟨𝒞, h𝒞, fun S hS ↦ hadap S (hfin.mem_toFinset.mpr hS)⟩
+
 /-- Any two cylindrical algebraic decompositions `𝒞₁, 𝒞₂` of `ℝ^n` admit a common refining
 cylindrical algebraic decomposition `𝒞` adapted to every cell of `𝒞₁` and `𝒞₂`. -/
 theorem IsCAD.exists_common_refinement {n : ℕ} {𝒞₁ 𝒞₂ : Set (Set (Fin n → ℝ))}
@@ -785,6 +813,7 @@ noncomputable def realSemialgebraicEulerChar {n : ℕ} (S : Set (Fin n → ℝ))
     (Language.ring.sum Language.order).decompEulerChar
       hS.exists_isCAD_subset_or_disjoint.choose S
   else 0
+
 /-- Definitional equality for `TauCeti.realSemialgebraicEulerChar`. -/
 lemma realSemialgebraicEulerChar_def {n : ℕ} (S : Set (Fin n → ℝ)) :
     realSemialgebraicEulerChar S =
@@ -793,10 +822,12 @@ lemma realSemialgebraicEulerChar_def {n : ℕ} (S : Set (Fin n → ℝ)) :
         (fun hS ↦ (Language.ring.sum Language.order).decompEulerChar
           hS.exists_isCAD_subset_or_disjoint.choose S)
         (fun _ ↦ 0) := rfl
+
 /-- Outside semialgebraic sets, `TauCeti.realSemialgebraicEulerChar` takes the guard value `0`. -/
 theorem realSemialgebraicEulerChar_of_not_isSemialgebraic {n : ℕ} {S : Set (Fin n → ℝ)}
     (hS : ¬ IsSemialgebraic S) : realSemialgebraicEulerChar S = 0 := by
   simp [realSemialgebraicEulerChar_def, hS]
+
 /-- **Decomposition independence over `ℝ^n`.** For every semialgebraic subset `S ⊆ ℝ^n` and every
 cylindrical o-minimal cell decomposition `𝒟` of `ℝ^n` adapted to `S`, `realSemialgebraicEulerChar S`
 agrees with `(Language.ring.sum Language.order).decompEulerChar 𝒟 S`. -/
@@ -820,6 +851,7 @@ theorem IsSemialgebraic.realSemialgebraicEulerChar_eq_decompEulerChar
   exact decompEulerChar_eq_of_common_adapted h𝒞₀.isOMinimalCellDecomp h𝒟 h𝒞.isOMinimalCellDecomp
     hadap₀ hadap (fun E₀ hE₀ ↦ hadap_common E₀ (Or.inl hE₀))
     (fun E hE ↦ hadap_common E (Or.inr hE))
+
 /-- For every semialgebraic subset `S ⊆ ℝ^n` and every cylindrical algebraic decomposition `𝒞` of
 `ℝ^n` adapted to `S`, `realSemialgebraicEulerChar S` equals `decompEulerChar 𝒞 S`. -/
 theorem IsSemialgebraic.realSemialgebraicEulerChar_eq_cad
@@ -829,6 +861,7 @@ theorem IsSemialgebraic.realSemialgebraicEulerChar_eq_cad
       let := Ring.compatibleRingOfRing ℝ; let := orderStructure ℝ
       (Language.ring.sum Language.order).decompEulerChar 𝒞 S :=
   hS.realSemialgebraicEulerChar_eq_decompEulerChar h𝒞.isOMinimalCellDecomp hadap
+
 /-- For every o-minimal cell `C ⊆ ℝ^n` in `Language.ring.sum Language.order`,
 `realSemialgebraicEulerChar C` equals the intrinsic cell Euler weight `oMinimalCellEuler C`. -/
 theorem realSemialgebraicEulerChar_eq_oMinimalCellEuler {n : ℕ} {C : Set (Fin n → ℝ)}
@@ -843,6 +876,7 @@ theorem realSemialgebraicEulerChar_eq_oMinimalCellEuler {n : ℕ} {C : Set (Fin 
   obtain ⟨𝒞, h𝒞, hadap⟩ := hsemi.exists_isCAD_subset_or_disjoint
   rw [hsemi.realSemialgebraicEulerChar_eq_cad h𝒞 hadap]
   exact h𝒞.isOMinimalCellDecomp.decompEulerChar_cell hC hadap
+
 /-- The Euler characteristic of the empty subset of `ℝ^n` is `0`. -/
 @[simp, grind =]
 theorem realSemialgebraicEulerChar_empty (n : ℕ) :
@@ -850,6 +884,7 @@ theorem realSemialgebraicEulerChar_empty (n : ℕ) :
   let := Ring.compatibleRingOfRing ℝ; let := orderStructure ℝ
   rw [isSemialgebraic_empty.realSemialgebraicEulerChar_eq_cad (isCAD_singleton_univ n) (.empty _)]
   exact (isCAD_singleton_univ n).isOMinimalCellDecomp.decompEulerChar_empty
+
 /-- The Euler characteristic of the ambient Euclidean space `Set.univ ⊆ ℝ^n` is `(-1) ^ n`. -/
 @[simp, grind =]
 theorem realSemialgebraicEulerChar_univ (n : ℕ) :
@@ -857,6 +892,7 @@ theorem realSemialgebraicEulerChar_univ (n : ℕ) :
   let := Ring.compatibleRingOfRing ℝ; let := orderStructure ℝ
   rw [isSemialgebraic_univ.realSemialgebraicEulerChar_eq_cad (isCAD_singleton_univ n) (.univ _)]
   exact (isCAD_singleton_univ n).isOMinimalCellDecomp.decompEulerChar_univ
+
 /-- **Inclusion-exclusion for real semialgebraic Euler characteristic.** For any two semialgebraic
 subsets `S₁, S₂ ⊆ ℝ^n`, `χ(S₁ ∪ S₂) + χ(S₁ ∩ S₂) = χ(S₁) + χ(S₂)`. -/
 theorem IsSemialgebraic.realSemialgebraicEulerChar_union_add_inter
@@ -877,6 +913,7 @@ theorem IsSemialgebraic.realSemialgebraicEulerChar_union_add_inter
     hS₁.realSemialgebraicEulerChar_eq_cad h𝒞 h₁,
     hS₂.realSemialgebraicEulerChar_eq_cad h𝒞 h₂]
   exact decompEulerChar_union_add_inter h𝒞.finite h₁ S₂
+
 /-- **Finite additivity across disjoint semialgebraic sets.** For disjoint semialgebraic subsets
 `S₁, S₂ ⊆ ℝ^n`, `χ(S₁ ∪ S₂) = χ(S₁) + χ(S₂)`. -/
 theorem IsSemialgebraic.realSemialgebraicEulerChar_union_of_disjoint
@@ -886,6 +923,7 @@ theorem IsSemialgebraic.realSemialgebraicEulerChar_union_of_disjoint
       realSemialgebraicEulerChar S₁ + realSemialgebraicEulerChar S₂ := by
   have h := hS₁.realSemialgebraicEulerChar_union_add_inter hS₂
   rwa [Set.disjoint_iff_inter_eq_empty.mp hdisj, realSemialgebraicEulerChar_empty, add_zero] at h
+
 /-- **Inclusion-exclusion across definable subsets of `ℝ^n`.** For any two subsets `S₁, S₂ ⊆ ℝ^n`
 definable with parameters in `Language.ring.sum Language.order`,
 `χ(S₁ ∪ S₂) + χ(S₁ ∩ S₂) = χ(S₁) + χ(S₂)`. -/
@@ -901,6 +939,7 @@ theorem realSemialgebraicEulerChar_union_add_inter_of_definable
       realSemialgebraicEulerChar S₁ + realSemialgebraicEulerChar S₂ := by
   let := Ring.compatibleRingOfRing ℝ; let := orderStructure ℝ
   exact hS₁.isSemialgebraic.realSemialgebraicEulerChar_union_add_inter hS₂.isSemialgebraic
+
 private lemma isTypedOMinimalCell_singleton_false :
     ∀ {n : ℕ} (x : Fin n → ℝ),
       let := Ring.compatibleRingOfRing ℝ; let := orderStructure ℝ
@@ -926,6 +965,7 @@ private lemma isTypedOMinimalCell_singleton_false :
       exact ⟨fun ⟨ht, h0⟩ ↦ by rw [← Fin.cons_self_tail y, ← Fin.cons_self_tail x, ht, h0],
         fun h ↦ by subst h; exact ⟨rfl, rfl⟩⟩
     rw [← hι, ← hset]; exact hcell
+
 /-- Every singleton `{x} ⊆ ℝ^n` has semialgebraic Euler characteristic `1`. -/
 @[simp, grind =]
 theorem realSemialgebraicEulerChar_singleton {n : ℕ} (x : Fin n → ℝ) :
@@ -934,9 +974,12 @@ theorem realSemialgebraicEulerChar_singleton {n : ℕ} (x : Fin n → ℝ) :
   have htyped := isTypedOMinimalCell_singleton_false x
   rw [realSemialgebraicEulerChar_eq_oMinimalCellEuler ⟨_, htyped⟩]; dsimp only
   rw [htyped.oMinimalCellEuler_eq]; simp [cellTypeEuler_def, cellTypeDim_def]
+
 private lemma fin_one_le_iff {a b : Fin 1 → ℝ} : a ≤ b ↔ a 0 ≤ b 0 := Unique.forall_iff
+
 private lemma fin_one_lt_iff {a b : Fin 1 → ℝ} : a < b ↔ a 0 < b 0 := by
   rw [lt_iff_le_not_ge, lt_iff_le_not_ge, fin_one_le_iff, fin_one_le_iff]
+
 private lemma isSemialgebraic_Ioo_fin_one (a b : Fin 1 → ℝ) :
     IsSemialgebraic (Set.Ioo a b) := by
   have heq : Set.Ioo a b =
@@ -945,6 +988,7 @@ private lemma isSemialgebraic_Ioo_fin_one (a b : Fin 1 → ℝ) :
     ext y; simp [Set.mem_Ioo, fin_one_lt_iff]
   rw [heq]
   exact (isSemialgebraic_eval_lt (C (a 0)) (X 0)).inter (isSemialgebraic_eval_lt (X 0) (C (b 0)))
+
 /-- Every nonempty bounded open interval `Set.Ioo a b ⊆ ℝ^1` (`a < b`) has Euler characteristic
 `-1`. -/
 @[grind =]
@@ -964,6 +1008,7 @@ theorem realSemialgebraicEulerChar_Ioo {a b : Fin 1 → ℝ} (hab : a < b) :
       (Set.Ioo a b) := heq ▸ hcell
   rw [realSemialgebraicEulerChar_eq_oMinimalCellEuler ⟨_, htyped⟩]; dsimp only
   rw [htyped.oMinimalCellEuler_eq, cellTypeEuler_cons, cellTypeEuler_zero]; rfl
+
 /-- Every nonempty closed interval `Set.Icc a b ⊆ ℝ^1` (`a ≤ b`) has Euler characteristic `1`. -/
 @[grind =]
 theorem realSemialgebraicEulerChar_Icc {a b : Fin 1 → ℝ} (hab : a ≤ b) :
@@ -1030,6 +1075,7 @@ theorem exists_nontrivial_realSemialgebraicEulerChar_values :
     (isSemialgebraic_singleton b) (Set.disjoint_singleton.mpr hab.ne),
     realSemialgebraicEulerChar_singleton, realSemialgebraicEulerChar_singleton]
   norm_num
+
 /-- Non-semialgebraic witness `{y : Fin 1 → ℝ | ∃ z : ℤ, y 0 = z}` verifying the guard branch
 `realSemialgebraicEulerChar S = 0`. -/
 theorem exists_not_isSemialgebraic_realSemialgebraicEulerChar_eq_zero :

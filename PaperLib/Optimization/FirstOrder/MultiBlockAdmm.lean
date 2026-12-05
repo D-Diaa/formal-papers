@@ -262,9 +262,11 @@ variable {C : ℕ} {E : Fin C → Type*}
 /-- Separable multi-block objective `∑ c, f c (x c)`. -/
 def multiBlockObj (f : ∀ c : Fin C, E c → EReal) (x : ∀ c : Fin C, E c) : EReal :=
   ∑ c : Fin C, f c (x c)
+
 /-- Definitional formula for `Optimization.multiBlockObj`. -/
 theorem multiBlockObj_def (f : ∀ c : Fin C, E c → EReal) (x : ∀ c : Fin C, E c) :
     multiBlockObj f x = ∑ c : Fin C, f c (x c) := rfl
+
 /-- Evaluating `multiBlockObj` on real-valued functions coerced to `EReal`. -/
 theorem multiBlockObj_coe (g : ∀ c : Fin C, E c → ℝ) (x : ∀ c : Fin C, E c) :
     multiBlockObj (fun c u ↦ (g c u : EReal)) x = ((∑ c : Fin C, g c (x c) : ℝ) : EReal) :=
@@ -278,34 +280,42 @@ variable {C : ℕ} {E : Fin C → Type*} {F : Type*}
 /-- Linear equality residual `(∑ c, A c (x c)) - b`. -/
 def multiBlockResidual (A : ∀ c : Fin C, E c →L[ℝ] F) (b : F) (x : ∀ c : Fin C, E c) : F :=
   (∑ c : Fin C, A c (x c)) - b
+
 /-- Definitional formula for `Optimization.multiBlockResidual`. -/
 theorem multiBlockResidual_def (A : ∀ c : Fin C, E c →L[ℝ] F) (b : F) (x : ∀ c : Fin C, E c) :
     multiBlockResidual A b x = (∑ c : Fin C, A c (x c)) - b := rfl
+
 /-- Feasibility predicate `∑ c, A c (x c) = b` for the multi-block linear constraint. -/
 def IsMultiBlockFeasible (A : ∀ c : Fin C, E c →L[ℝ] F) (b : F)
     (x : ∀ c : Fin C, E c) : Prop := ∑ c : Fin C, A c (x c) = b
+
 /-- Definitional formula for `Optimization.IsMultiBlockFeasible`. -/
 theorem isMultiBlockFeasible_def (A : ∀ c : Fin C, E c →L[ℝ] F) (b : F)
     (x : ∀ c : Fin C, E c) : IsMultiBlockFeasible A b x ↔ ∑ c : Fin C, A c (x c) = b := Iff.rfl
+
 /-- Equivalence characterization for `Optimization.IsMultiBlockFeasible`. -/
 @[simp, grind =]
 theorem isMultiBlockFeasible_iff {A : ∀ c : Fin C, E c →L[ℝ] F} {b : F} {x : ∀ c : Fin C, E c} :
     IsMultiBlockFeasible A b x ↔ ∑ c : Fin C, A c (x c) = b := Iff.rfl
+
 /-- Feasibility holds iff `multiBlockResidual A b x = 0`. -/
 theorem isMultiBlockFeasible_iff_residual_eq_zero {A : ∀ c : Fin C, E c →L[ℝ] F} {b : F}
     {x : ∀ c : Fin C, E c} : IsMultiBlockFeasible A b x ↔ multiBlockResidual A b x = 0 := by
   rw [isMultiBlockFeasible_def, multiBlockResidual_def, sub_eq_zero]
+
 /-- Primal global optimality for the linearly constrained multi-block problem. -/
 def IsMultiBlockMin (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F) (b : F)
     (x : ∀ c : Fin C, E c) : Prop :=
   IsMultiBlockFeasible A b x ∧
     ∀ y : ∀ c : Fin C, E c, IsMultiBlockFeasible A b y → multiBlockObj f x ≤ multiBlockObj f y
+
 /-- Definitional formula for `Optimization.IsMultiBlockMin`. -/
 theorem isMultiBlockMin_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (b : F) (x : ∀ c : Fin C, E c) :
     IsMultiBlockMin f A b x ↔ IsMultiBlockFeasible A b x ∧
       ∀ y : ∀ c : Fin C, E c, IsMultiBlockFeasible A b y →
         multiBlockObj f x ≤ multiBlockObj f y := Iff.rfl
+
 /-- Equivalence characterization for `Optimization.IsMultiBlockMin`. -/
 @[simp, grind =]
 theorem isMultiBlockMin_iff {f : ∀ c : Fin C, E c → EReal} {A : ∀ c : Fin C, E c →L[ℝ] F}
@@ -324,37 +334,44 @@ def multiBlockDualObj (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c
     (b : F) (lam : F) : EReal :=
   ((⟪b, lam⟫_ℝ : ℝ) : EReal) +
     ∑ c : Fin C, TauCeti.fenchelConjugate (innerₗ (E c)) (f c) (-(A c).adjoint lam)
+
 /-- Definitional formula for `Optimization.multiBlockDualObj`. -/
 theorem multiBlockDualObj_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (b : F) (lam : F) :
     multiBlockDualObj f A b lam = ((⟪b, lam⟫_ℝ : ℝ) : EReal) +
       ∑ c : Fin C, TauCeti.fenchelConjugate (innerₗ (E c)) (f c) (-(A c).adjoint lam) := rfl
+
 /-- Dual global optimality for `multiBlockDualObj`. -/
 def IsMultiBlockDualMin (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (b : F) (lam : F) : Prop :=
   ∀ lam' : F, multiBlockDualObj f A b lam ≤ multiBlockDualObj f A b lam'
+
 /-- Definitional formula for `Optimization.IsMultiBlockDualMin`. -/
 theorem isMultiBlockDualMin_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (b : F) (lam : F) :
     IsMultiBlockDualMin f A b lam ↔
       ∀ lam' : F, multiBlockDualObj f A b lam ≤ multiBlockDualObj f A b lam' := Iff.rfl
+
 /-- Equivalence characterization for `Optimization.IsMultiBlockDualMin`. -/
 @[simp, grind =]
 theorem isMultiBlockDualMin_iff {f : ∀ c : Fin C, E c → EReal}
     {A : ∀ c : Fin C, E c →L[ℝ] F} {b : F} {lam : F} :
     IsMultiBlockDualMin f A b lam ↔
       ∀ lam' : F, multiBlockDualObj f A b lam ≤ multiBlockDualObj f A b lam' := Iff.rfl
+
 /-- Karush–Kuhn–Tucker saddle-point condition for the multi-block linearly constrained problem. -/
 def IsMultiBlockKKT (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (b : F) (x : ∀ c : Fin C, E c) (lam : F) : Prop :=
   IsMultiBlockFeasible A b x ∧
     ∀ c : Fin C, -(A c).adjoint lam ∈ TauCeti.subdifferential (innerₗ (E c)) (f c) (x c)
+
 /-- Definitional formula for `Optimization.IsMultiBlockKKT`. -/
 theorem isMultiBlockKKT_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (b : F) (x : ∀ c : Fin C, E c) (lam : F) :
     IsMultiBlockKKT f A b x lam ↔ IsMultiBlockFeasible A b x ∧
       ∀ c : Fin C, -(A c).adjoint lam ∈ TauCeti.subdifferential (innerₗ (E c)) (f c) (x c) :=
   Iff.rfl
+
 /-- Equivalence characterization for `Optimization.IsMultiBlockKKT`. -/
 @[simp, grind =]
 theorem isMultiBlockKKT_iff {f : ∀ c : Fin C, E c → EReal} {A : ∀ c : Fin C, E c →L[ℝ] F}
@@ -362,10 +379,12 @@ theorem isMultiBlockKKT_iff {f : ∀ c : Fin C, E c → EReal} {A : ∀ c : Fin 
     IsMultiBlockKKT f A b x lam ↔ IsMultiBlockFeasible A b x ∧
       ∀ c : Fin C, -(A c).adjoint lam ∈ TauCeti.subdifferential (innerₗ (E c)) (f c) (x c) :=
   Iff.rfl
+
 /-- Any KKT pair satisfies primal feasibility. -/
 theorem IsMultiBlockKKT.feasible {f : ∀ c : Fin C, E c → EReal} {A : ∀ c : Fin C, E c →L[ℝ] F}
     {b : F} {x : ∀ c : Fin C, E c} {lam : F} (h : IsMultiBlockKKT f A b x lam) :
     IsMultiBlockFeasible A b x := h.1
+
 /-- Any KKT pair satisfies the blockwise subdifferential inclusion. -/
 theorem IsMultiBlockKKT.mem_subdifferential {f : ∀ c : Fin C, E c → EReal}
     {A : ∀ c : Fin C, E c →L[ℝ] F} {b : F} {x : ∀ c : Fin C, E c} {lam : F}
@@ -516,12 +535,14 @@ def multiBlockAugLag (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c 
     (ρ : ℝ) (x : ∀ c : Fin C, E c) (lam : F) : EReal :=
   multiBlockObj f x +
     ((⟪lam, multiBlockResidual A b x⟫_ℝ + (ρ / 2) * ‖multiBlockResidual A b x‖ ^ 2 : ℝ) : EReal)
+
 /-- Definitional formula for `Optimization.multiBlockAugLag`. -/
 theorem multiBlockAugLag_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (b : F) (ρ : ℝ) (x : ∀ c : Fin C, E c) (lam : F) :
     multiBlockAugLag f A b ρ x lam = multiBlockObj f x +
       ((⟪lam, multiBlockResidual A b x⟫_ℝ +
         (ρ / 2) * ‖multiBlockResidual A b x‖ ^ 2 : ℝ) : EReal) := rfl
+
 /-- At a feasible point, `multiBlockAugLag` collapses to `multiBlockObj`. -/
 theorem multiBlockAugLag_of_feasible {f : ∀ c : Fin C, E c → EReal}
     {A : ∀ c : Fin C, E c →L[ℝ] F} {b : F} {x : ∀ c : Fin C, E c}
@@ -540,11 +561,13 @@ variable {C : ℕ} {E : Fin C → Type*} {F : Type*}
 def multiBlockPartialResidual (A : ∀ c : Fin C, E c →L[ℝ] F) (b : F)
     (xOld xNew : ∀ c : Fin C, E c) (c : Fin C) : F :=
   (∑ j : Fin C, if j < c then A j (xNew j) else if c < j then A j (xOld j) else 0) - b
+
 /-- Definitional formula for `Optimization.multiBlockPartialResidual`. -/
 theorem multiBlockPartialResidual_def (A : ∀ c : Fin C, E c →L[ℝ] F) (b : F)
     (xOld xNew : ∀ c : Fin C, E c) (c : Fin C) :
     multiBlockPartialResidual A b xOld xNew c =
       (∑ j : Fin C, if j < c then A j (xNew j) else if c < j then A j (xOld j) else 0) - b := rfl
+
 /-- Decomposition of the block-`c` sweep residual into the full post-sweep residual plus the
 trailing block differences `∑ j > c, A j (xOld j - xNew j)`. -/
 theorem add_multiBlockPartialResidual_eq_residual_add (A : ∀ c : Fin C, E c →L[ℝ] F) (b : F)
@@ -559,19 +582,23 @@ theorem add_multiBlockPartialResidual_eq_residual_add (A : ∀ c : Fin C, E c �
   · simp [hlt, hlt.ne, not_lt_of_gt hlt]
   · simp
   · simp [hgt, hgt.ne', not_lt_of_gt hgt, map_sub]
+
 /-- Block-`c` ADMM subproblem objective. -/
 def multiBlockSubObj (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (ρ : ℝ) (r_other lam : F) (c : Fin C) (u : E c) : EReal :=
   f c u + ((⟪lam, A c u + r_other⟫_ℝ + (ρ / 2) * ‖A c u + r_other‖ ^ 2 : ℝ) : EReal)
+
 /-- Definitional formula for `Optimization.multiBlockSubObj`. -/
 theorem multiBlockSubObj_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (ρ : ℝ) (r_other lam : F) (c : Fin C) (u : E c) :
     multiBlockSubObj f A ρ r_other lam c u =
       f c u + ((⟪lam, A c u + r_other⟫_ℝ + (ρ / 2) * ‖A c u + r_other‖ ^ 2 : ℝ) : EReal) := rfl
+
 /-- Minimality predicate for the block-`c` ADMM subproblem. -/
 def IsMultiBlockSubMin (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (ρ : ℝ) (r_other lam : F) (c : Fin C) (u : E c) : Prop :=
   ∀ u' : E c, multiBlockSubObj f A ρ r_other lam c u ≤ multiBlockSubObj f A ρ r_other lam c u'
+
 /-- Definitional formula for `Optimization.IsMultiBlockSubMin`. -/
 theorem isMultiBlockSubMin_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (ρ : ℝ) (r_other lam : F) (c : Fin C) (u : E c) :
@@ -579,6 +606,7 @@ theorem isMultiBlockSubMin_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : F
       ∀ u' : E c,
         multiBlockSubObj f A ρ r_other lam c u ≤ multiBlockSubObj f A ρ r_other lam c u' :=
   Iff.rfl
+
 /-- Equivalence characterization for `Optimization.IsMultiBlockSubMin`. -/
 @[simp, grind =]
 theorem isMultiBlockSubMin_iff {f : ∀ c : Fin C, E c → EReal} {A : ∀ c : Fin C, E c →L[ℝ] F}
@@ -808,6 +836,7 @@ def IsMultiBlockAdmmSeq (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E
   ∀ k : ℕ, (∀ c : Fin C, IsMultiBlockSubMin f A ρ
       (multiBlockPartialResidual A b (x k) (x (k + 1)) c) (lam k) c (x (k + 1) c)) ∧
     lam (k + 1) = lam k + ρ • multiBlockResidual A b (x (k + 1))
+
 /-- Definitional formula for `Optimization.IsMultiBlockAdmmSeq`. -/
 theorem isMultiBlockAdmmSeq_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (b : F) (ρ : ℝ) (x : ℕ → ∀ c : Fin C, E c) (lam : ℕ → F) :
@@ -815,6 +844,7 @@ theorem isMultiBlockAdmmSeq_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : 
       (∀ c : Fin C, IsMultiBlockSubMin f A ρ
         (multiBlockPartialResidual A b (x k) (x (k + 1)) c) (lam k) c (x (k + 1) c)) ∧
       lam (k + 1) = lam k + ρ • multiBlockResidual A b (x (k + 1)) := Iff.rfl
+
 /-- Equivalence characterization for `Optimization.IsMultiBlockAdmmSeq`. -/
 @[simp, grind =]
 theorem isMultiBlockAdmmSeq_iff {f : ∀ c : Fin C, E c → EReal} {A : ∀ c : Fin C, E c →L[ℝ] F}
@@ -860,24 +890,29 @@ def multiBlockAdmmStep (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E 
     (ρ : ℝ) (s : (∀ c : Fin C, E c) × F) : (∀ c : Fin C, E c) × F :=
   let xNew := multiBlockAdmmSweep f A b ρ s.1 s.2 C
   (xNew, s.2 + ρ • multiBlockResidual A b xNew)
+
 /-- Definitional formula for `Optimization.multiBlockAdmmStep`. -/
 theorem multiBlockAdmmStep_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (b : F) (ρ : ℝ) (s : (∀ c : Fin C, E c) × F) :
     multiBlockAdmmStep f A b ρ s = let xNew := multiBlockAdmmSweep f A b ρ s.1 s.2 C
       (xNew, s.2 + ρ • multiBlockResidual A b xNew) := rfl
+
 /-- Sequence of multi-block ADMM iterates starting from `(x₀, lam₀)`. -/
 def multiBlockAdmmIter (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F) (b : F)
     (ρ : ℝ) (x₀ : ∀ c : Fin C, E c) (lam₀ : F) (k : ℕ) : (∀ c : Fin C, E c) × F :=
   (multiBlockAdmmStep f A b ρ)^[k] (x₀, lam₀)
+
 /-- Definitional formula for `Optimization.multiBlockAdmmIter`. -/
 theorem multiBlockAdmmIter_def (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (b : F) (ρ : ℝ) (x₀ : ∀ c : Fin C, E c) (lam₀ : F) (k : ℕ) :
     multiBlockAdmmIter f A b ρ x₀ lam₀ k = (multiBlockAdmmStep f A b ρ)^[k] (x₀, lam₀) := rfl
+
 /-- Base case (`k = 0`) of `Optimization.multiBlockAdmmIter`. -/
 @[simp, grind =]
 theorem multiBlockAdmmIter_zero (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
     (b : F) (ρ : ℝ) (x₀ : ∀ c : Fin C, E c) (lam₀ : F) :
     multiBlockAdmmIter f A b ρ x₀ lam₀ 0 = (x₀, lam₀) := rfl
+
 /-- Inductive step (`k + 1`) of `Optimization.multiBlockAdmmIter`. -/
 @[simp, grind =]
 theorem multiBlockAdmmIter_succ (f : ∀ c : Fin C, E c → EReal) (A : ∀ c : Fin C, E c →L[ℝ] F)
@@ -993,11 +1028,13 @@ for 2-block ADMM. -/
 def twoBlockAdmmLyapunov (A : ∀ c : Fin 2, E c →L[ℝ] F) (ρ : ℝ) (xStar : ∀ c : Fin 2, E c)
     (lamStar : F) (x_k : ∀ c : Fin 2, E c) (lam_k : F) : ℝ :=
   (1 / (2 * ρ)) * ‖lam_k - lamStar‖ ^ 2 + (ρ / 2) * ‖A 1 (x_k 1 - xStar 1)‖ ^ 2
+
 /-- Definitional formula for `Optimization.twoBlockAdmmLyapunov`. -/
 theorem twoBlockAdmmLyapunov_def (A : ∀ c : Fin 2, E c →L[ℝ] F) (ρ : ℝ)
     (xStar : ∀ c : Fin 2, E c) (lamStar : F) (x_k : ∀ c : Fin 2, E c) (lam_k : F) :
     twoBlockAdmmLyapunov A ρ xStar lamStar x_k lam_k =
       (1 / (2 * ρ)) * ‖lam_k - lamStar‖ ^ 2 + (ρ / 2) * ‖A 1 (x_k 1 - xStar 1)‖ ^ 2 := rfl
+
 /-- Nonnegativity of `Optimization.twoBlockAdmmLyapunov` whenever `0 < ρ`. -/
 theorem twoBlockAdmmLyapunov_nonneg (A : ∀ c : Fin 2, E c →L[ℝ] F) {ρ : ℝ} (hρ : 0 < ρ)
     (xStar : ∀ c : Fin 2, E c) (lamStar : F) (x_k : ∀ c : Fin 2, E c) (lam_k : F) :

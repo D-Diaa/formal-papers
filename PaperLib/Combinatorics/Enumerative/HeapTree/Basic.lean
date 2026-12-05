@@ -56,8 +56,10 @@ lemma isPrefixClosedTree_def (T : Finset (List α)) :
 
 lemma IsPrefixClosedTree.mem_of_isPrefix {T : Finset (List α)} (hT : IsPrefixClosedTree T)
     {x y : List α} (hxy : x <+: y) (hy : y ∈ T) : x ∈ T := hT hxy hy
+
 lemma IsPrefixClosedTree.mem_of_append_mem {T : Finset (List α)} (hT : IsPrefixClosedTree T)
     {x w : List α} (h : x ++ w ∈ T) : x ∈ T := hT (prefix_append x w) h
+
 lemma IsPrefixClosedTree.mem_of_append_singleton {T : Finset (List α)}
     (hT : IsPrefixClosedTree T) {x : List α} {a : α} (h : x ++ [a] ∈ T) : x ∈ T :=
   hT.mem_of_append_mem h
@@ -270,8 +272,10 @@ lemma IsKHeapParentMap.exists_parent_of_pos (hw : IsKHeapParentMap X w) {i : Fin
 
 lemma IsKHeapParentMap.parent_lt (hw : IsKHeapParentMap X w) {i p : Fin n} {c : Fin k}
     (h : w.parentOf i = some (p, c)) : p.val < i.val := (hw.2.1 h).1
+
 lemma IsKHeapParentMap.parent_le (hw : IsKHeapParentMap X w) {i p : Fin n} {c : Fin k}
     (h : w.parentOf i = some (p, c)) : X p ≤ X i := (hw.2.1 h).2
+
 lemma IsKHeapParentMap.inj_of_some (hw : IsKHeapParentMap X w) {i j : Fin n}
     {pc : Fin n × Fin k} (hi : w.parentOf i = some pc) (hj : w.parentOf j = some pc) :
     i = j := hw.2.2 hi hj
@@ -307,10 +311,13 @@ section EmbeddingAPI
 variable {α : Type*} [LE α] {k n : ℕ} {X : Fin n → α} {e : KHeapEmbedding k n}
 
 lemma IsKHeapEmbedding.injective (he : IsKHeapEmbedding X e) : Function.Injective e.addr := he.1
+
 lemma IsKHeapEmbedding.isPrefixClosedTree (he : IsKHeapEmbedding X e) :
     IsPrefixClosedTree (Finset.univ.image e.addr) := he.2.1
+
 lemma IsKHeapEmbedding.index_le_of_isPrefix (he : IsKHeapEmbedding X e) {i j : Fin n}
     (h : e.addr i <+: e.addr j) : i.val ≤ j.val := (he.2.2 h).1
+
 lemma IsKHeapEmbedding.le_of_isPrefix (he : IsKHeapEmbedding X e) {i j : Fin n}
     (h : e.addr i <+: e.addr j) : X i ≤ X j := (he.2.2 h).2
 
@@ -611,6 +618,7 @@ variable {α : Type*} [Preorder α] {k n : ℕ} {X : Fin n → α}
 @[simp] lemma kHeapParentMapEquivEmbedding_apply (X : Fin n → α)
     (w : {w : KHeapParentMap k n // IsKHeapParentMap X w}) :
     (kHeapParentMapEquivEmbedding X w).1 = w.1.toEmbedding := rfl
+
 @[simp] lemma kHeapParentMapEquivEmbedding_symm_apply (X : Fin n → α)
     (e : {e : KHeapEmbedding k n // IsKHeapEmbedding X e}) :
     ((kHeapParentMapEquivEmbedding X).symm e).1 = e.1.toParentMap := rfl
@@ -849,11 +857,14 @@ section HeapTreeWitnesses
 theorem isPrefixClosedTree_pair_nil_zero_nat :
     IsPrefixClosedTree ({[], [0]} : Finset (List ℕ)) :=
   isPrefixClosedTree_pair_nil_singleton (0 : ℕ)
+
 theorem not_isPrefixClosedTree_singleton_zero_nat :
     ¬ IsPrefixClosedTree ({[0]} : Finset (List ℕ)) :=
   not_isPrefixClosedTree_singleton_cons (0 : ℕ) []
+
 theorem isKAryTree_empty (k : ℕ) : IsKAryTree k ∅ :=
   fun _ _ _ hy ↦ absurd hy (Finset.notMem_empty _)
+
 theorem isKAryTree_singleton_nil (k : ℕ) : IsKAryTree k {[]} := fun _ _ hxy hy ↦ by
   rw [Finset.mem_singleton] at hy ⊢; subst hy; simpa using prefixPartialOrder_length_le hxy
 
@@ -872,6 +883,7 @@ theorem isKAryTree_pair_nil_zero {k : ℕ} (hk : 0 < k) :
 
 theorem isKAryTree_two_pair_nil_zero : IsKAryTree 2 {[], [(0 : Fin 2)]} :=
   isKAryTree_pair_nil_zero (k := 2) (by decide)
+
 theorem isPrefixClosedTree_pair_nil_one :
     IsPrefixClosedTree ({[], [(1 : Fin 2)]} : Finset (List (Fin 2))) :=
   isPrefixClosedTree_pair_nil_singleton (1 : Fin 2)
@@ -900,6 +912,7 @@ private theorem not_isKAryMinHeap_two_witness :
 
 theorem isKHeapable_one_one_two : IsKHeapable 1 ([1, 2] : List ℕ) :=
   isKHeapable_one_iff_pairwise.mpr (by decide)
+
 theorem not_isKHeapable_zero_one_two : ¬ IsKHeapable 0 ([1, 2] : List ℕ) := by
   rw [isKHeapable_zero_iff]; decide
 
@@ -925,6 +938,7 @@ theorem isKHeapable_two_two_four_three : IsKHeapable 2 ([2, 4, 3] : List ℕ) :=
 
 theorem not_isKHeapable_one_two_four_three : ¬ IsKHeapable 1 ([2, 4, 3] : List ℕ) := by
   rw [isKHeapable_one_iff_pairwise]; decide
+
 theorem not_isKHeapable_two_three_two_one : ¬ IsKHeapable 2 ([3, 2, 1] : List ℕ) := fun h ↦ by
   have hle := h.head_le 2 (by simp); omega
 

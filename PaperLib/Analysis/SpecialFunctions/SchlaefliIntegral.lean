@@ -526,13 +526,18 @@ theorem schlaefliIntegral_def (ν x : ℝ) :
         (sin (ν * π) / π) * ∫ t in Set.Ioi (0 : ℝ), exp (-x * sinh t - ν * t) := by rfl
 
 private def schlaefliOsc (ν x : ℝ) : ℝ := ∫ θ in (0 : ℝ)..π, cos (x * sin θ - ν * θ)
+
 private def schlaefliOscDeriv (ν x : ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..π, -(sin θ * sin (x * sin θ - ν * θ))
+
 private def schlaefliOscDeriv2 (ν x : ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..π, -(sin θ ^ 2 * cos (x * sin θ - ν * θ))
+
 private def schlaefliTail (ν x : ℝ) : ℝ := ∫ t in Set.Ioi (0 : ℝ), exp (-x * sinh t - ν * t)
+
 private def schlaefliTailDeriv (ν x : ℝ) : ℝ :=
   ∫ t in Set.Ioi (0 : ℝ), -sinh t * exp (-x * sinh t - ν * t)
+
 private def schlaefliTailDeriv2 (ν x : ℝ) : ℝ :=
   ∫ t in Set.Ioi (0 : ℝ), sinh t ^ 2 * exp (-x * sinh t - ν * t)
 

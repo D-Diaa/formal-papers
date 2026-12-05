@@ -9,18 +9,18 @@ import TauCeti.Analysis.Fourier.ChangeOfVariables
 import TauCeti.Analysis.Fourier.Decay
 
 /-!
-# Periodic Multiplier Kernels, Bernstein Bounds, and Besov–Hölder Embeddings on $\mathbb{T}^2$
+# Periodic Multiplier Kernels and Littlewood–Paley Bounds on $\mathbb{T}^2$
 
-Under standard Lean axioms, harmonic analysis primitives on the 2-torus $\mathbb{T}^2 =
-(\mathbb{R}/\mathbb{Z})^2$
-for the 2D parabolic Anderson model:
+Harmonic analysis primitives on the 2-torus $\mathbb{T}^2 = (\mathbb{R}/\mathbb{Z})^2$ for the
+2D parabolic Anderson model:
 * Exact Euclidean convolution representation of periodic Fourier multipliers on trigonometric
   polynomials via Schwartz inverse Fourier transforms (without needing periodization).
 * Dilation-invariant $L^1$ and weighted $\|z\|^\alpha$ kernel moment bounds and commutator bounds.
 * Exact Littlewood–Paley partial-sum identity $\sum_{i=-1}^{j-1} \phi_i(\xi) = \chi(2^{-j}\xi)$,
-  uniform $L^\infty$ bounds for $\Delta_j$ and $S_N$, and spectral disjointness.
-* Bernstein inequalities for $\partial_m$ and $\Delta$, Besov-to-Hölder regularity for
-  $0 < \alpha < 1$, and rapid Fourier decay of mollified distributions.
+  smooth radial cutoffs, uniform $L^\infty$ bounds for $\Delta_j$ and $S_N$, and spectral
+  disjointness.
+* Pointwise convergence of partial sums to `torusContinuousRep` for $u \in C^\alpha$
+  ($\alpha > 0$) and smoothness (rapid Fourier decay) of mollified distributions.
 -/
 
 @[expose] public section

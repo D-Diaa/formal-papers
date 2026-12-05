@@ -80,10 +80,12 @@ section OptionalIgnorance
 every constant response in `Set.range d` (`d ∈ V`) is realized by a signal-ignoring `d' ∈ V`. -/
 @[expose] def HasOptionalIgnorance {Z C : Type*} (V : Set (Option Z → C)) : Prop :=
   ∀ d ∈ V, ∀ c ∈ Set.range d, ∃ d' ∈ V, ∀ z : Z, d' (some z) = c ∧ d' none = c
+
 /-- Definitional unfolding of `HasOptionalIgnorance`. -/
 theorem hasOptionalIgnorance_def {Z C : Type*} (V : Set (Option Z → C)) :
     HasOptionalIgnorance V =
       (∀ d ∈ V, ∀ c ∈ Set.range d, ∃ d' ∈ V, ∀ z : Z, d' (some z) = c ∧ d' none = c) := rfl
+
 /-- Characterization of `HasOptionalIgnorance V`. -/
 @[grind =]
 theorem hasOptionalIgnorance_iff {Z C : Type*} {V : Set (Option Z → C)} :
@@ -129,11 +131,13 @@ ignorance** if for every `d ∈ V` and `w : Option Z`, some `d' ∈ V` matches `
 @[expose] def HasCondOptionalIgnorance {X Z C : Type*} (V : Set (X × Option Z → C)) : Prop :=
   ∀ d ∈ V, ∀ w : Option Z, ∃ d' ∈ V, ∀ x : X, ∀ z : Z,
     d' (x, some z) = d (x, w) ∧ d' (x, none) = d (x, w)
+
 /-- Definitional unfolding of `HasCondOptionalIgnorance`. -/
 theorem hasCondOptionalIgnorance_def {X Z C : Type*} (V : Set (X × Option Z → C)) :
     HasCondOptionalIgnorance V =
       (∀ d ∈ V, ∀ w : Option Z, ∃ d' ∈ V, ∀ x : X, ∀ z : Z,
         d' (x, some z) = d (x, w) ∧ d' (x, none) = d (x, w)) := rfl
+
 /-- Characterization of `HasCondOptionalIgnorance V`. -/
 @[grind =]
 theorem hasCondOptionalIgnorance_iff {X Z C : Type*} {V : Set (X × Option Z → C)} :
@@ -185,6 +189,7 @@ matches `d (x, some (g x))` regardless of whether `Z` is observed or absent. -/
   ∀ d ∈ V, ∀ g : X → Z, Measurable g →
     ∃ d' ∈ V, ∀ x : X, ∀ z : Z,
       d' (x, some z) = d (x, some (g x)) ∧ d' (x, none) = d (x, some (g x))
+
 /-- Definitional unfolding of `HasStrongCondOptionalIgnorance`. -/
 theorem hasStrongCondOptionalIgnorance_def {X Z C : Type*}
     [MeasurableSpace X] [MeasurableSpace Z] (V : Set (X × Option Z → C)) :
@@ -192,6 +197,7 @@ theorem hasStrongCondOptionalIgnorance_def {X Z C : Type*}
       (∀ d ∈ V, ∀ g : X → Z, Measurable g →
         ∃ d' ∈ V, ∀ x : X, ∀ z : Z,
           d' (x, some z) = d (x, some (g x)) ∧ d' (x, none) = d (x, some (g x))) := rfl
+
 /-- Characterization of `HasStrongCondOptionalIgnorance V`. -/
 @[grind =]
 theorem hasStrongCondOptionalIgnorance_iff {X Z C : Type*}
@@ -220,6 +226,7 @@ variable {X Y Z C Ω : Type*}
 /-- Expected utility of an unconditional decoder `d : Option Z → C` without access to `Z`. -/
 noncomputable def decoderUtilityBase (u : Y × C → ℝ) (μ : Measure (Y × Z)) (d : Option Z → C) :
     ℝ := ∫ p : Y × Z, u (p.1, d none) ∂μ
+
 /-- Definitional unfolding of `decoderUtilityBase`. -/
 theorem decoderUtilityBase_def (u : Y × C → ℝ) (μ : Measure (Y × Z)) (d : Option Z → C) :
     decoderUtilityBase u μ d = ∫ p : Y × Z, u (p.1, d none) ∂μ := by rfl
@@ -227,6 +234,7 @@ theorem decoderUtilityBase_def (u : Y × C → ℝ) (μ : Measure (Y × Z)) (d :
 /-- Expected utility of an unconditional decoder `d : Option Z → C` with access to `Z`. -/
 noncomputable def decoderUtility (u : Y × C → ℝ) (μ : Measure (Y × Z)) (d : Option Z → C) : ℝ :=
   ∫ p : Y × Z, u (p.1, d (some p.2)) ∂μ
+
 /-- Definitional unfolding of `decoderUtility`. -/
 theorem decoderUtility_def (u : Y × C → ℝ) (μ : Measure (Y × Z)) (d : Option Z → C) :
     decoderUtility u μ d = ∫ p : Y × Z, u (p.1, d (some p.2)) ∂μ := by rfl
@@ -234,6 +242,7 @@ theorem decoderUtility_def (u : Y × C → ℝ) (μ : Measure (Y × Z)) (d : Opt
 /-- Baseline generalized $\mathcal{V}$-utility $U^u_{\mathcal{V}}(Y \mid \varnothing)$. -/
 noncomputable def genVUtilityBase (u : Y × C → ℝ) (μ : Measure (Y × Z)) (V : Set (Option Z → C)) :
     ℝ := sSup (decoderUtilityBase u μ '' V)
+
 /-- Definitional unfolding of `genVUtilityBase`. -/
 theorem genVUtilityBase_def (u : Y × C → ℝ) (μ : Measure (Y × Z)) (V : Set (Option Z → C)) :
     genVUtilityBase u μ V = sSup (decoderUtilityBase u μ '' V) := by rfl
@@ -241,6 +250,7 @@ theorem genVUtilityBase_def (u : Y × C → ℝ) (μ : Measure (Y × Z)) (V : Se
 /-- Informed generalized $\mathcal{V}$-utility $U^u_{\mathcal{V}}(Y \mid Z)$. -/
 noncomputable def genVUtility (u : Y × C → ℝ) (μ : Measure (Y × Z)) (V : Set (Option Z → C)) : ℝ :=
   sSup (decoderUtility u μ '' V)
+
 /-- Definitional unfolding of `genVUtility`. -/
 theorem genVUtility_def (u : Y × C → ℝ) (μ : Measure (Y × Z)) (V : Set (Option Z → C)) :
     genVUtility u μ V = sSup (decoderUtility u μ '' V) := by rfl
@@ -249,6 +259,7 @@ theorem genVUtility_def (u : Y × C → ℝ) (μ : Measure (Y × Z)) (V : Set (O
 U^u_{\mathcal{V}}(Y \mid Z) - U^u_{\mathcal{V}}(Y \mid \varnothing)$. -/
 noncomputable def genVInfo (u : Y × C → ℝ) (μ : Measure (Y × Z)) (V : Set (Option Z → C)) : ℝ :=
   genVUtility u μ V - genVUtilityBase u μ V
+
 /-- Definitional unfolding of `genVInfo`. -/
 theorem genVInfo_def (u : Y × C → ℝ) (μ : Measure (Y × Z)) (V : Set (Option Z → C)) :
     genVInfo u μ V = genVUtility u μ V - genVUtilityBase u μ V := by rfl
@@ -257,6 +268,7 @@ theorem genVInfo_def (u : Y × C → ℝ) (μ : Measure (Y × Z)) (V : Set (Opti
 `Yrv : Ω → Y` and `Zrv : Ω → Z` under `P : Measure Ω`. -/
 noncomputable def genVInfoRV (u : Y × C → ℝ) (Yrv : Ω → Y) (Zrv : Ω → Z) (P : Measure Ω)
     (V : Set (Option Z → C)) : ℝ := genVInfo u (P.map fun ω ↦ (Yrv ω, Zrv ω)) V
+
 /-- Definitional unfolding of `genVInfoRV`. -/
 theorem genVInfoRV_def (u : Y × C → ℝ) (Yrv : Ω → Y) (Zrv : Ω → Z) (P : Measure Ω)
     (V : Set (Option Z → C)) :
@@ -265,6 +277,7 @@ theorem genVInfoRV_def (u : Y × C → ℝ) (Yrv : Ω → Y) (Zrv : Ω → Z) (P
 /-- Expected utility of a conditional decoder `d : X × Option Z → C` given only `X`. -/
 noncomputable def condDecoderUtilityBase (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)))
     (d : X × Option Z → C) : ℝ := ∫ p : X × (Y × Z), u (p.2.1, d (p.1, none)) ∂μ
+
 /-- Definitional unfolding of `condDecoderUtilityBase`. -/
 theorem condDecoderUtilityBase_def (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)))
     (d : X × Option Z → C) :
@@ -273,6 +286,7 @@ theorem condDecoderUtilityBase_def (u : Y × C → ℝ) (μ : Measure (X × (Y �
 /-- Expected utility of a conditional decoder `d : X × Option Z → C` given both `X` and `Z`. -/
 noncomputable def condDecoderUtility (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)))
     (d : X × Option Z → C) : ℝ := ∫ p : X × (Y × Z), u (p.2.1, d (p.1, some p.2.2)) ∂μ
+
 /-- Definitional unfolding of `condDecoderUtility`. -/
 theorem condDecoderUtility_def (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)))
     (d : X × Option Z → C) :
@@ -281,6 +295,7 @@ theorem condDecoderUtility_def (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)
 /-- Conditional baseline generalized $\mathcal{V}$-utility $U^u_{\mathcal{V}}(Y \mid X)$. -/
 noncomputable def condGenVUtilityBase (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)))
     (V : Set (X × Option Z → C)) : ℝ := sSup (condDecoderUtilityBase u μ '' V)
+
 /-- Definitional unfolding of `condGenVUtilityBase`. -/
 theorem condGenVUtilityBase_def (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)))
     (V : Set (X × Option Z → C)) :
@@ -289,6 +304,7 @@ theorem condGenVUtilityBase_def (u : Y × C → ℝ) (μ : Measure (X × (Y × Z
 /-- Conditional informed generalized $\mathcal{V}$-utility $U^u_{\mathcal{V}}(Y \mid X, Z)$. -/
 noncomputable def condGenVUtility (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)))
     (V : Set (X × Option Z → C)) : ℝ := sSup (condDecoderUtility u μ '' V)
+
 /-- Definitional unfolding of `condGenVUtility`. -/
 theorem condGenVUtility_def (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)))
     (V : Set (X × Option Z → C)) :
@@ -298,6 +314,7 @@ theorem condGenVUtility_def (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)))
 U^u_{\mathcal{V}}(Y \mid X, Z) - U^u_{\mathcal{V}}(Y \mid X)$. -/
 noncomputable def condGenVInfo (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)))
     (V : Set (X × Option Z → C)) : ℝ := condGenVUtility u μ V - condGenVUtilityBase u μ V
+
 /-- Definitional unfolding of `condGenVInfo`. -/
 theorem condGenVInfo_def (u : Y × C → ℝ) (μ : Measure (X × (Y × Z)))
     (V : Set (X × Option Z → C)) :
@@ -308,6 +325,7 @@ random variables `Xrv : Ω → X`, `Yrv : Ω → Y`, and `Zrv : Ω → Z` under 
 noncomputable def condGenVInfoRV (u : Y × C → ℝ) (Xrv : Ω → X) (Yrv : Ω → Y) (Zrv : Ω → Z)
     (P : Measure Ω) (V : Set (X × Option Z → C)) : ℝ :=
   condGenVInfo u (P.map fun ω ↦ (Xrv ω, Yrv ω, Zrv ω)) V
+
 /-- Definitional unfolding of `condGenVInfoRV`. -/
 theorem condGenVInfoRV_def (u : Y × C → ℝ) (Xrv : Ω → X) (Yrv : Ω → Y) (Zrv : Ω → Z)
     (P : Measure Ω) (V : Set (X × Option Z → C)) :
@@ -818,6 +836,7 @@ section BinaryClassification
 /-- Classification accuracy utility $u(y, c) = \mathbf{1}[y = c]$ on `Y × Y`. -/
 def accuracyUtility {Y : Type*} [DecidableEq Y] (p : Y × Y) : ℝ :=
   if p.1 = p.2 then 1 else 0
+
 /-- Definitional unfolding of `accuracyUtility`. -/
 theorem accuracyUtility_def {Y : Type*} [DecidableEq Y] (p : Y × Y) :
     accuracyUtility p = if p.1 = p.2 then 1 else 0 := by rfl
@@ -833,6 +852,7 @@ laws `P₀` and `P₁`. -/
 noncomputable def binaryJointMeasure {Z : Type*} [MeasurableSpace Z]
     (P₀ P₁ : Measure Z) : Measure (Bool × Z) :=
   ((2 : ℝ≥0∞)⁻¹) • ((Measure.dirac false).prod P₀ + (Measure.dirac true).prod P₁)
+
 /-- Definitional unfolding of `binaryJointMeasure`. -/
 theorem binaryJointMeasure_def {Z : Type*} [MeasurableSpace Z] (P₀ P₁ : Measure Z) :
     binaryJointMeasure P₀ P₁ =

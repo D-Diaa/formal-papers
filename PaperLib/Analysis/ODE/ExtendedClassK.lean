@@ -65,10 +65,15 @@ namespace IsExtendedClassKInf
 variable {α β : ℝ → ℝ}
 
 theorem continuous (h : IsExtendedClassKInf α) : Continuous α := h.1
+
 theorem map_zero (h : IsExtendedClassKInf α) : α 0 = 0 := h.2.1
+
 theorem strictMono (h : IsExtendedClassKInf α) : StrictMono α := h.2.2.1
+
 theorem monotone (h : IsExtendedClassKInf α) : Monotone α := h.strictMono.monotone
+
 theorem tendsto_atTop (h : IsExtendedClassKInf α) : Tendsto α atTop atTop := h.2.2.2.1
+
 theorem tendsto_atBot (h : IsExtendedClassKInf α) : Tendsto α atBot atBot := h.2.2.2.2
 
 theorem pos_of_pos (h : IsExtendedClassKInf α) {r : ℝ} (hr : 0 < r) : 0 < α r :=

@@ -63,24 +63,34 @@ variable {R : Type*} [CommSemiring R]
 /-- Scalar rescaling $P(X) \mapsto P(c X)$ over a commutative semiring $R$. -/
 noncomputable def scalePoly (c : R) (P : Polynomial R) : Polynomial R :=
   P.comp (Polynomial.C c * Polynomial.X)
+
 theorem scalePoly_def (c : R) (P : Polynomial R) :
     scalePoly c P = P.comp (Polynomial.C c * Polynomial.X) := rfl
+
 @[simp, grind =] theorem scalePoly_zero_poly (c : R) : scalePoly c (0 : Polynomial R) = 0 :=
   Polynomial.zero_comp
+
 @[simp, grind =] theorem scalePoly_one_poly (c : R) : scalePoly c (1 : Polynomial R) = 1 :=
   Polynomial.one_comp
+
 @[simp, grind =] theorem scalePoly_C (c a : R) : scalePoly c (Polynomial.C a) = Polynomial.C a :=
   Polynomial.C_comp
+
 @[simp, grind =] theorem scalePoly_X (c : R) :
     scalePoly c Polynomial.X = Polynomial.C c * Polynomial.X := Polynomial.X_comp
+
 @[simp, grind =] theorem scalePoly_one (P : Polynomial R) : scalePoly (1 : R) P = P := by
   simp [scalePoly_def]
+
 @[simp, grind =] theorem scalePoly_add (c : R) (P Q : Polynomial R) :
     scalePoly c (P + Q) = scalePoly c P + scalePoly c Q := Polynomial.add_comp
+
 @[simp, grind =] theorem scalePoly_mul (c : R) (P Q : Polynomial R) :
     scalePoly c (P * Q) = scalePoly c P * scalePoly c Q := Polynomial.mul_comp P Q _
+
 @[simp, grind =] theorem eval_scalePoly (c x : R) (P : Polynomial R) :
     (scalePoly c P).eval x = P.eval (c * x) := by simp [scalePoly_def, Polynomial.eval_comp]
+
 @[simp, grind =] theorem coeff_zero_scalePoly (c : R) (P : Polynomial R) :
     (scalePoly c P).coeff 0 = P.coeff 0 := by
   rw [Polynomial.coeff_zero_eq_eval_zero, eval_scalePoly, mul_zero,
@@ -117,8 +127,10 @@ variable {p : ℕ} {F K₀ K D : Type*}
 /-- The $F$-linear monodromy endomorphism obtained by restricting scalars on `M.monodromy`. -/
 def monodromyEndF (M : FilteredPhiNModule p K₀ σ K D) : Module.End F D :=
   M.monodromy.restrictScalars F
+
 theorem monodromyEndF_def (M : FilteredPhiNModule p K₀ σ K D) :
     M.monodromyEndF (F := F) = M.monodromy.restrictScalars F := rfl
+
 @[simp, grind =] theorem monodromyEndF_apply (M : FilteredPhiNModule p K₀ σ K D) (x : D) :
     M.monodromyEndF (F := F) x = M.monodromy x := rfl
 
@@ -134,20 +146,27 @@ def frobEndF : Module.End F D where
     rw [← algebraMap_smul K₀ a x, map_smulₛₗ, RingHom.id_apply]
     change σ (algebraMap F K₀ a) • M.frobenius x = a • M.frobenius x
     rw [hσ a, algebraMap_smul]
+
 @[simp, grind =] theorem frobEndF_apply (x : D) : M.frobEndF hσ x = M.frobenius x := rfl
 
 /-- Polynomial evaluation $P(\varphi) \in \mathrm{End}_F(D)$ at `M.frobEndF hσ`. -/
 noncomputable def evalFrob (P : Polynomial F) : Module.End F D :=
   Polynomial.aeval (M.frobEndF hσ) P
+
 theorem evalFrob_def (P : Polynomial F) :
     M.evalFrob hσ P = Polynomial.aeval (M.frobEndF hσ) P := rfl
+
 @[simp, grind =] theorem evalFrob_one : M.evalFrob hσ 1 = 1 := map_one _
+
 @[simp, grind =] theorem evalFrob_X : M.evalFrob hσ Polynomial.X = M.frobEndF hσ :=
   Polynomial.aeval_X _
+
 @[simp, grind =] theorem evalFrob_mul (P Q : Polynomial F) :
     M.evalFrob hσ (P * Q) = M.evalFrob hσ P ∘ₗ M.evalFrob hσ Q := map_mul _ P Q
+
 @[simp] theorem evalFrob_one_sub_X : M.evalFrob hσ (1 - Polynomial.X) = 1 - M.frobEndF hσ := by
   rw [evalFrob_def, map_sub, map_one, Polynomial.aeval_X]
+
 theorem evalFrob_scalePoly_one_sub_X (c : F) :
     M.evalFrob hσ (scalePoly c (1 - Polynomial.X)) = 1 - c • M.frobEndF hσ := by
   rw [evalFrob_def, aeval_scalePoly, map_sub, map_one, Polynomial.aeval_X]
@@ -156,6 +175,7 @@ theorem evalFrob_scalePoly_one_sub_X (c : F) :
 $y \mapsto R(p \varphi) y$. -/
 noncomputable def changePolyDeg2 (R : Polynomial F) : Module.End F D :=
   M.evalFrob hσ (scalePoly (p : F) R)
+
 @[simp, grind =] theorem changePolyDeg2_apply (R : Polynomial F) (y : D) :
     M.changePolyDeg2 hσ R y = M.evalFrob hσ (scalePoly (p : F) R) y := rfl
 
@@ -191,6 +211,7 @@ $1 - \varphi$ and $1 - p \varphi$ are bijective on $D$. -/
 def IsConvenient : Prop :=
   M.monodromy = 0 ∧ Function.Bijective ((1 : Module.End F D) - M.frobEndF hσ) ∧
     Function.Bijective ((1 : Module.End F D) - (p : F) • M.frobEndF hσ)
+
 theorem isConvenient_def :
     M.IsConvenient hσ =
       (M.monodromy = 0 ∧ Function.Bijective ((1 : Module.End F D) - M.frobEndF hσ) ∧
@@ -220,6 +241,7 @@ noncomputable def baseChangeEmbedF : D →ₗ[F] (K ⊗[K₀] D) where
   map_add' x y := TensorProduct.tmul_add 1 x y
   map_smul' a x := by
     rw [← algebraMap_smul K₀ a x, TensorProduct.tmul_smul, RingHom.id_apply, algebraMap_smul]
+
 @[simp, grind =] theorem baseChangeEmbedF_apply (x : D) :
     baseChangeEmbedF (F := F) (K₀ := K₀) (K := K) x = (1 : K) ⊗ₜ[K₀] x := rfl
 
@@ -227,6 +249,7 @@ noncomputable def baseChangeEmbedF : D →ₗ[F] (K ⊗[K₀] D) where
 noncomputable def toFilQuot (M : FilteredPhiNModule p K₀ σ K D) :
     D →ₗ[F] ((K ⊗[K₀] D) ⧸ M.filtration 0) :=
   ((M.filtration 0).mkQ.restrictScalars F).comp (baseChangeEmbedF (F := F) (K₀ := K₀) (K := K))
+
 @[simp, grind =] theorem toFilQuot_apply (M : FilteredPhiNModule p K₀ σ K D) (x : D) :
     M.toFilQuot (F := F) x = (M.filtration 0).mkQ ((1 : K) ⊗ₜ[K₀] x) := rfl
 
@@ -239,6 +262,7 @@ of $C_{\mathrm{st}, P}(M)$. -/
 noncomputable def stDiff0 (P : Polynomial F) :
     D →ₗ[F] D × D × ((K ⊗[K₀] D) ⧸ M.filtration 0) :=
   (M.evalFrob hσ P).prod ((M.monodromyEndF (F := F)).prod (M.toFilQuot (F := F)))
+
 @[simp, grind =] theorem stDiff0_apply (P : Polynomial F) (x : D) :
     M.stDiff0 hσ P x =
       (M.evalFrob hσ P x, M.monodromy x, (M.filtration 0).mkQ ((1 : K) ⊗ₜ[K₀] x)) := rfl
@@ -249,6 +273,7 @@ noncomputable def stDiff1 (P : Polynomial F) :
   (M.monodromyEndF (F := F)).comp (LinearMap.fst F D _) -
     (M.evalFrob hσ (scalePoly (p : F) P)).comp
       ((LinearMap.fst F D _).comp (LinearMap.snd F D _))
+
 @[simp, grind =] theorem stDiff1_apply (P : Polynomial F)
     (u v : D) (w : (K ⊗[K₀] D) ⧸ M.filtration 0) :
     M.stDiff1 hσ P (u, v, w) = M.monodromy u - M.evalFrob hσ (scalePoly (p : F) P) v := rfl
@@ -263,7 +288,9 @@ theorem stDiff1_comp_stDiff0 (P : Polynomial F) : M.stDiff1 hσ P ∘ₗ M.stDif
 
 /-- Zeroth cohomology $H^0_{\mathrm{st}, P}(M) = \ker(d^0_P)$. -/
 noncomputable def H0St (P : Polynomial F) : Submodule F D := LinearMap.ker (M.stDiff0 hσ P)
+
 theorem H0St_def (P : Polynomial F) : M.H0St hσ P = LinearMap.ker (M.stDiff0 hσ P) := rfl
+
 @[simp, grind =] theorem mem_H0St_iff (P : Polynomial F) (x : D) :
     x ∈ M.H0St hσ P ↔
       M.evalFrob hσ P x = 0 ∧ M.monodromy x = 0 ∧ (1 : K) ⊗ₜ[K₀] x ∈ M.filtration 0 := by
@@ -272,7 +299,9 @@ theorem H0St_def (P : Polynomial F) : M.H0St hσ P = LinearMap.ker (M.stDiff0 h�
 /-- Degree-$1$ cocycles $Z^1_{\mathrm{st}, P}(M) = \ker(d^1_P)$. -/
 noncomputable def Z1St (P : Polynomial F) :
     Submodule F (D × D × ((K ⊗[K₀] D) ⧸ M.filtration 0)) := LinearMap.ker (M.stDiff1 hσ P)
+
 theorem Z1St_def (P : Polynomial F) : M.Z1St hσ P = LinearMap.ker (M.stDiff1 hσ P) := rfl
+
 @[simp, grind =] theorem mem_Z1St_iff (P : Polynomial F)
     (z : D × D × ((K ⊗[K₀] D) ⧸ M.filtration 0)) :
     z ∈ M.Z1St hσ P ↔ M.monodromy z.1 = M.evalFrob hσ (scalePoly (p : F) P) z.2.1 := by
@@ -281,8 +310,10 @@ theorem Z1St_def (P : Polynomial F) : M.Z1St hσ P = LinearMap.ker (M.stDiff1 h�
 /-- Degree-$1$ coboundaries $B^1_{\mathrm{st}, P}(M) \le Z^1_{\mathrm{st}, P}(M)$. -/
 noncomputable def B1St (P : Polynomial F) : Submodule F (M.Z1St hσ P) :=
   (LinearMap.range (M.stDiff0 hσ P)).comap (M.Z1St hσ P).subtype
+
 theorem B1St_def (P : Polynomial F) :
     M.B1St hσ P = (LinearMap.range (M.stDiff0 hσ P)).comap (M.Z1St hσ P).subtype := rfl
+
 @[simp, grind =] theorem mem_B1St_iff (P : Polynomial F) (z : M.Z1St hσ P) :
     z ∈ M.B1St hσ P ↔ ∃ x : D, M.stDiff0 hσ P x = z.1 := Iff.rfl
 
@@ -301,6 +332,7 @@ noncomputable def filQuotToH1 (P : Polynomial F) :
   map_add' _ _ := by rw [← Submodule.Quotient.mk_add]; congr 1; ext <;> simp
   map_smul' _ _ := by
     rw [RingHom.id_apply, ← Submodule.Quotient.mk_smul]; congr 1; ext <;> simp
+
 theorem filQuotToH1_apply (P : Polynomial F) (w : (K ⊗[K₀] D) ⧸ M.filtration 0) :
     M.filQuotToH1 hσ P w = Submodule.Quotient.mk ⟨(0, 0, w), by simp⟩ := rfl
 
@@ -310,6 +342,7 @@ noncomputable def changePolyDeg1 (R : Polynomial F) :
     D × D × ((K ⊗[K₀] D) ⧸ M.filtration 0) →ₗ[F]
       D × D × ((K ⊗[K₀] D) ⧸ M.filtration 0) :=
   ((M.evalFrob hσ R).comp (LinearMap.fst F D _)).prod (LinearMap.snd F D _)
+
 @[simp, grind =] theorem changePolyDeg1_apply (R : Polynomial F)
     (u v : D) (w : (K ⊗[K₀] D) ⧸ M.filtration 0) :
     M.changePolyDeg1 hσ R (u, v, w) = (M.evalFrob hσ R u, v, w) := rfl
@@ -445,13 +478,16 @@ def sigmaEndF : Module.End F K₀ where
   toFun := σ
   map_add' := σ.map_add
   map_smul' a x := by simp only [Algebra.smul_def, map_mul, hσ a, RingHom.id_apply]
+
 @[simp, grind =] theorem sigmaEndF_apply (x : K₀) : sigmaEndF σ hσ x = σ x := rfl
 
 /-- Polynomial evaluation $P(\sigma) \in \mathrm{End}_F(K_0)$ of $P \in F[X]$ at $\sigma$. -/
 noncomputable def evalSigma (P : Polynomial F) : Module.End F K₀ :=
   Polynomial.aeval (sigmaEndF σ hσ) P
+
 theorem evalSigma_def (P : Polynomial F) :
     evalSigma σ hσ P = Polynomial.aeval (sigmaEndF σ hσ) P := rfl
+
 @[simp, grind =] theorem evalSigma_mul (P Q : Polynomial F) :
     evalSigma σ hσ (P * Q) = evalSigma σ hσ P ∘ₗ evalSigma σ hσ Q := map_mul _ P Q
 
@@ -460,10 +496,12 @@ and $P(p^{-1} \sigma)$ are bijective as $F$-linear endomorphisms of $K_0$. -/
 def HasNoBadRoots (p : ℕ) (P : Polynomial F) : Prop :=
   Function.Bijective (evalSigma σ hσ P) ∧
     Function.Bijective (evalSigma σ hσ (scalePoly (p : F)⁻¹ P))
+
 theorem hasNoBadRoots_def (p : ℕ) (P : Polynomial F) :
     HasNoBadRoots σ hσ p P =
       (Function.Bijective (evalSigma σ hσ P) ∧
         Function.Bijective (evalSigma σ hσ (scalePoly (p : F)⁻¹ P))) := rfl
+
 @[simp, grind =] theorem hasNoBadRoots_iff {p : ℕ} {σ : K₀ ≃+* K₀}
     {hσ : ∀ a : F, σ (algebraMap F K₀ a) = algebraMap F K₀ a} {P : Polynomial F} :
     HasNoBadRoots σ hσ p P ↔
@@ -510,9 +548,11 @@ noncomputable def tateTwistOne (p : ℕ) (K₀ : Type*) [Field K₀] (σ : K₀ 
 @[simp, grind =] theorem tateTwistOne_frobenius_apply {p : ℕ} {K₀ : Type*} [Field K₀]
     {σ : K₀ ≃+* K₀} {K : Type*} [Field K] [Algebra K₀ K] (hp : (p : K₀) ≠ 0) (x : K₀) :
     (tateTwistOne p K₀ σ K hp).frobenius x = (p : K₀)⁻¹ * σ x := rfl
+
 @[simp, grind =] theorem tateTwistOne_monodromy {p : ℕ} {K₀ : Type*} [Field K₀]
     {σ : K₀ ≃+* K₀} {K : Type*} [Field K] [Algebra K₀ K] (hp : (p : K₀) ≠ 0) :
     (tateTwistOne p K₀ σ K hp).monodromy = 0 := rfl
+
 @[simp, grind =] theorem tateTwistOne_filtration_zero {p : ℕ} {K₀ : Type*} [Field K₀]
     {σ : K₀ ≃+* K₀} {K : Type*} [Field K] [Algebra K₀ K] (hp : (p : K₀) ≠ 0) :
     (tateTwistOne p K₀ σ K hp).filtration 0 = ⊥ := by
@@ -531,12 +571,14 @@ noncomputable def tateTwistOneFilQuotEquiv :
     ((K ⊗[K₀] K₀) ⧸ (tateTwistOne p K₀ σ K hp).filtration 0) ≃ₗ[F] K :=
   ((Submodule.quotEquivOfEqBot _ (tateTwistOne_filtration_zero hp)).trans
     (TensorProduct.AlgebraTensorModule.rid K₀ K K)).restrictScalars F
+
 @[simp, grind =] theorem tateTwistOneFilQuotEquiv_mk (c : K) (a : K₀) :
     tateTwistOneFilQuotEquiv (F := F) (σ := σ) hp
       (Submodule.Quotient.mk (p := (tateTwistOne p K₀ σ K hp).filtration 0) (c ⊗ₜ[K₀] a)) =
         c * algebraMap K₀ K a := by
   change (TensorProduct.AlgebraTensorModule.rid K₀ K K) (c ⊗ₜ[K₀] a) = c * algebraMap K₀ K a
   simp [Algebra.smul_def, mul_comm]
+
 theorem tateTwistOneFilQuotEquiv_toFilQuot (a : K₀) :
     tateTwistOneFilQuotEquiv (F := F) (σ := σ) hp
       ((tateTwistOne p K₀ σ K hp).toFilQuot (F := F) a) = algebraMap K₀ K a := by
@@ -896,14 +938,19 @@ variable {R : Type*} [CommRing R]
 linear factor $1 - a X$ over a commutative ring $R$. -/
 noncomputable def polyConvLinear (a : R) (Q : Polynomial R) : Polynomial R :=
   Q.comp (Polynomial.C a * Polynomial.X)
+
 theorem polyConvLinear_def (a : R) (Q : Polynomial R) :
     polyConvLinear a Q = Q.comp (Polynomial.C a * Polynomial.X) := rfl
+
 theorem polyConvLinear_eq_scalePoly (a : R) (Q : Polynomial R) :
     polyConvLinear a Q = scalePoly a Q := rfl
+
 @[simp, grind =] theorem polyConvLinear_eval (a x : R) (Q : Polynomial R) :
     (polyConvLinear a Q).eval x = Q.eval (a * x) := eval_scalePoly a x Q
+
 @[simp, grind =] theorem polyConvLinear_one (Q : Polynomial R) :
     polyConvLinear (1 : R) Q = Q := scalePoly_one Q
+
 @[simp, grind =] theorem polyConvLinear_mul (a : R) (P Q : Polynomial R) :
     polyConvLinear a (P * Q) = polyConvLinear a P * polyConvLinear a Q := scalePoly_mul a P Q
 
@@ -912,6 +959,7 @@ $(Q \star (1 - a X))(x y) = (a y) Q(x) + b_Q(a, x, y) (1 - a y)$. -/
 def bezoutLinearCofactor (Q : Polynomial R) (a x y : R) : R :=
   Q.coeff 0 - Q.sum fun n c ↦
     if 2 ≤ n then c * a * y * x ^ n * (∑ k ∈ Finset.range (n - 1), (a * y) ^ k) else 0
+
 theorem bezoutLinearCofactor_def (Q : Polynomial R) (a x y : R) :
     bezoutLinearCofactor Q a x y = Q.coeff 0 - Q.sum fun n c ↦
       if 2 ≤ n then c * a * y * x ^ n * (∑ k ∈ Finset.range (n - 1), (a * y) ^ k) else 0 := rfl

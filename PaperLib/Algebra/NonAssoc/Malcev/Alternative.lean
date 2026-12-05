@@ -100,19 +100,25 @@ namespace AltMalcev
 
 /-- Wraps an element of `A` into `AltMalcev A`. -/
 def of {A : Type v} (x : A) : AltMalcev A := x
+
 /-- Extracts the underlying element of `A` from `AltMalcev A`. -/
 def toRing {A : Type v} (x : AltMalcev A) : A := x
+
 /-- Unwrapping after wrapping in `AltMalcev A` is the identity. -/
 @[simp] theorem toRing_of {A : Type v} (x : A) : toRing (of x) = x := rfl
+
 /-- Wrapping after unwrapping in `AltMalcev A` is the identity. -/
 @[simp] theorem of_toRing {A : Type v} (x : AltMalcev A) : of (toRing x) = x := rfl
 
 /-- `Nonempty` instance on `AltMalcev A`. -/
 instance instNonempty {A : Type v} [Nonempty A] : Nonempty (AltMalcev A) := ‹Nonempty A›
+
 /-- `Nontrivial` instance on `AltMalcev A`. -/
 instance instNontrivial {A : Type v} [Nontrivial A] : Nontrivial (AltMalcev A) := ‹Nontrivial A›
+
 /-- `Inhabited` instance on `AltMalcev A`. -/
 instance instInhabited {A : Type v} [Inhabited A] : Inhabited (AltMalcev A) := ‹Inhabited A›
+
 /-- Underlying `AddCommGroup` structure on `AltMalcev A`. -/
 instance instAddCommGroup {A : Type v} [AddCommGroup A] : AddCommGroup (AltMalcev A) :=
   inferInstanceAs (AddCommGroup A)
@@ -125,28 +131,38 @@ instance instBracket {A : Type v} [NonUnitalNonAssocRing A] :
 /-- Explicit formula for the commutator bracket on `AltMalcev A`. -/
 @[simp, grind =] theorem lie_def {A : Type v} [NonUnitalNonAssocRing A] (x y : AltMalcev A) :
     ⁅x, y⁆ = of (toRing x * toRing y - toRing y * toRing x) := rfl
+
 /-- Wrapping `0` into `AltMalcev A`. -/
 @[simp] theorem of_zero {A : Type v} [AddCommGroup A] : of (0 : A) = 0 := rfl
+
 /-- Unwrapping `0` from `AltMalcev A`. -/
 @[simp] theorem toRing_zero {A : Type v} [AddCommGroup A] : toRing (0 : AltMalcev A) = 0 := rfl
+
 /-- Wrapping addition into `AltMalcev A`. -/
 @[simp] theorem of_add {A : Type v} [AddCommGroup A] (x y : A) : of (x + y) = of x + of y := rfl
+
 /-- Unwrapping addition from `AltMalcev A`. -/
 @[simp] theorem toRing_add {A : Type v} [AddCommGroup A] (x y : AltMalcev A) :
     toRing (x + y) = toRing x + toRing y := rfl
+
 /-- Wrapping negation into `AltMalcev A`. -/
 @[simp] theorem of_neg {A : Type v} [AddCommGroup A] (x : A) : of (-x) = -of x := rfl
+
 /-- Unwrapping negation from `AltMalcev A`. -/
 @[simp] theorem toRing_neg {A : Type v} [AddCommGroup A] (x : AltMalcev A) :
     toRing (-x) = -toRing x := rfl
+
 /-- Wrapping subtraction into `AltMalcev A`. -/
 @[simp] theorem of_sub {A : Type v} [AddCommGroup A] (x y : A) : of (x - y) = of x - of y := rfl
+
 /-- Unwrapping subtraction from `AltMalcev A`. -/
 @[simp] theorem toRing_sub {A : Type v} [AddCommGroup A] (x y : AltMalcev A) :
     toRing (x - y) = toRing x - toRing y := rfl
+
 /-- Unwrapping natural-number scalar multiplication from `AltMalcev A`. -/
 @[simp] theorem toRing_nsmul {A : Type v} [AddCommGroup A] (n : ℕ) (x : AltMalcev A) :
     toRing (n • x) = n • toRing x := rfl
+
 /-- Wrapping natural-number scalar multiplication into `AltMalcev A`. -/
 @[simp] theorem of_nsmul {A : Type v} [AddCommGroup A] (n : ℕ) (x : A) :
     of (n • x) = n • of x := rfl
@@ -154,9 +170,11 @@ instance instBracket {A : Type v} [NonUnitalNonAssocRing A] :
 /-- Underlying `Module R` structure on `AltMalcev A`. -/
 instance instModule {R : Type u} {A : Type v} [Semiring R] [AddCommGroup A] [Module R A] :
     Module R (AltMalcev A) := inferInstanceAs (Module R A)
+
 /-- Wrapping scalar multiplication into `AltMalcev A`. -/
 @[simp] theorem of_smul {R : Type u} {A : Type v} [Semiring R] [AddCommGroup A] [Module R A]
     (r : R) (x : A) : of (r • x) = r • of x := rfl
+
 /-- Unwrapping scalar multiplication from `AltMalcev A`. -/
 @[simp] theorem toRing_smul {R : Type u} {A : Type v} [Semiring R] [AddCommGroup A] [Module R A]
     (r : R) (x : AltMalcev A) : toRing (r • x) = r • toRing x := rfl
@@ -396,28 +414,38 @@ variable {R : Type u}
 
 /-- Zero element of `NonMalcevWitness R`. -/
 instance instZero [Zero R] : Zero (NonMalcevWitness R) := ⟨⟨0⟩⟩
+
 /-- Coordinate `i` of `0` in `NonMalcevWitness R`. -/
 @[simp, grind =] theorem zero_coord [Zero R] (i : Fin 4) : (0 : NonMalcevWitness R).coord i = 0 :=
   rfl
+
 /-- Default inhabited witness `0` on `NonMalcevWitness R`. -/
 instance instInhabited [Zero R] : Inhabited (NonMalcevWitness R) := ⟨0⟩
+
 /-- Coordinatewise addition on `NonMalcevWitness R`. -/
 instance instAdd [Add R] : Add (NonMalcevWitness R) := ⟨fun x y ↦ ⟨x.coord + y.coord⟩⟩
+
 /-- Coordinate `i` of a sum in `NonMalcevWitness R`. -/
 @[simp, grind =] theorem add_coord [Add R] (x y : NonMalcevWitness R) (i : Fin 4) :
     (x + y).coord i = x.coord i + y.coord i := rfl
+
 /-- Coordinatewise negation on `NonMalcevWitness R`. -/
 instance instNeg [Neg R] : Neg (NonMalcevWitness R) := ⟨fun x ↦ ⟨-x.coord⟩⟩
+
 /-- Coordinate `i` of a negation in `NonMalcevWitness R`. -/
 @[simp, grind =] theorem neg_coord [Neg R] (x : NonMalcevWitness R) (i : Fin 4) :
     (-x).coord i = -x.coord i := rfl
+
 /-- Coordinatewise subtraction on `NonMalcevWitness R`. -/
 instance instSub [Sub R] : Sub (NonMalcevWitness R) := ⟨fun x y ↦ ⟨x.coord - y.coord⟩⟩
+
 /-- Coordinate `i` of a difference in `NonMalcevWitness R`. -/
 @[simp, grind =] theorem sub_coord [Sub R] (x y : NonMalcevWitness R) (i : Fin 4) :
     (x - y).coord i = x.coord i - y.coord i := rfl
+
 /-- Coordinatewise scalar action on `NonMalcevWitness R`. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (NonMalcevWitness R) := ⟨fun s x ↦ ⟨s • x.coord⟩⟩
+
 /-- Coordinate `i` of a scalar multiple in `NonMalcevWitness R`. -/
 @[simp, grind =] theorem smul_coord {S : Type*} [SMul S R] (s : S) (x : NonMalcevWitness R)
     (i : Fin 4) : (s • x).coord i = s • x.coord i := rfl
@@ -447,12 +475,15 @@ instance instBracket [CommRing R] : Bracket (NonMalcevWitness R) (NonMalcevWitne
 /-- Coordinate `0` of a bracket in `NonMalcevWitness R`. -/
 @[simp, grind =] theorem lie_coord_zero [CommRing R] (x y : NonMalcevWitness R) :
     ⁅x, y⁆.coord 0 = 0 := rfl
+
 /-- Coordinate `1` of a bracket in `NonMalcevWitness R`. -/
 @[simp, grind =] theorem lie_coord_one [CommRing R] (x y : NonMalcevWitness R) :
     ⁅x, y⁆.coord 1 = 0 := rfl
+
 /-- Coordinate `2` of a bracket in `NonMalcevWitness R`. -/
 @[simp, grind =] theorem lie_coord_two [CommRing R] (x y : NonMalcevWitness R) :
     ⁅x, y⁆.coord 2 = x.coord 0 * y.coord 2 - x.coord 2 * y.coord 0 := rfl
+
 /-- Coordinate `3` of a bracket in `NonMalcevWitness R`. -/
 @[simp, grind =] theorem lie_coord_three [CommRing R] (x y : NonMalcevWitness R) :
     ⁅x, y⁆.coord 3 = x.coord 1 * y.coord 2 - x.coord 2 * y.coord 1 := rfl
@@ -460,6 +491,7 @@ instance instBracket [CommRing R] : Bracket (NonMalcevWitness R) (NonMalcevWitne
 /-- Standard `i`-th basis vector `eᵢ` of `NonMalcevWitness R`. -/
 def basisVec (R : Type u) [Zero R] [One R] (i : Fin 4) : NonMalcevWitness R :=
   ⟨fun j ↦ if j = i then 1 else 0⟩
+
 /-- Coordinate `j` of the `i`-th basis vector `basisVec R i` in `NonMalcevWitness R`. -/
 @[simp, grind =] theorem basisVec_coord (R : Type u) [Zero R] [One R] (i j : Fin 4) :
     (basisVec R i).coord j = if j = i then 1 else 0 := rfl

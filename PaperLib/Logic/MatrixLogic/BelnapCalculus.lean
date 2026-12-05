@@ -181,51 +181,68 @@ variable {P : Type*}
 
 /-- Rule $\mathsf{r}_1$: $\varnothing \triangleright \{\top\}$. -/
 @[expose] def fdeRule1 : SetSetRule deMorganLang P := ⟨∅, {dmTop}⟩
+
 /-- Rule $\mathsf{r}_2$: $\{{\sim}\top\} \triangleright \varnothing$. -/
 @[expose] def fdeRule2 : SetSetRule deMorganLang P := ⟨{dmNeg dmTop}, ∅⟩
+
 /-- Rule $\mathsf{r}_3$: $\varnothing \triangleright \{{\sim}\bot\}$. -/
 @[expose] def fdeRule3 : SetSetRule deMorganLang P := ⟨∅, {dmNeg dmBot}⟩
+
 /-- Rule $\mathsf{r}_4$: $\{\bot\} \triangleright \varnothing$. -/
 @[expose] def fdeRule4 : SetSetRule deMorganLang P := ⟨{dmBot}, ∅⟩
+
 /-- Rule $\mathsf{r}_5$: $\{p\} \triangleright \{{\sim}{\sim}p\}$. -/
 @[expose] def fdeRule5 (p : P) : SetSetRule deMorganLang P :=
   ⟨{Term.var p}, {dmNeg (dmNeg (Term.var p))}⟩
+
 /-- Rule $\mathsf{r}_6$: $\{{\sim}{\sim}p\} \triangleright \{p\}$. -/
 @[expose] def fdeRule6 (p : P) : SetSetRule deMorganLang P :=
   ⟨{dmNeg (dmNeg (Term.var p))}, {Term.var p}⟩
+
 /-- Rule $\mathsf{r}_7$: $\{p \land q\} \triangleright \{p\}$. -/
 @[expose] def fdeRule7 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{dmAnd (Term.var p) (Term.var q)}, {Term.var p}⟩
+
 /-- Rule $\mathsf{r}_8$: $\{p \land q\} \triangleright \{q\}$. -/
 @[expose] def fdeRule8 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{dmAnd (Term.var p) (Term.var q)}, {Term.var q}⟩
+
 /-- Rule $\mathsf{r}_9$: $\{p, q\} \triangleright \{p \land q\}$. -/
 @[expose] def fdeRule9 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{Term.var p, Term.var q}, {dmAnd (Term.var p) (Term.var q)}⟩
+
 /-- Rule $\mathsf{r}_{10}$: $\{{\sim}p\} \triangleright \{{\sim}(p \land q)\}$. -/
 @[expose] def fdeRule10 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{dmNeg (Term.var p)}, {dmNeg (dmAnd (Term.var p) (Term.var q))}⟩
+
 /-- Rule $\mathsf{r}_{11}$: $\{{\sim}q\} \triangleright \{{\sim}(p \land q)\}$. -/
 @[expose] def fdeRule11 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{dmNeg (Term.var q)}, {dmNeg (dmAnd (Term.var p) (Term.var q))}⟩
+
 /-- Rule $\mathsf{r}_{12}$: $\{{\sim}(p \land q)\} \triangleright \{{\sim}p, {\sim}q\}$. -/
 @[expose] def fdeRule12 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{dmNeg (dmAnd (Term.var p) (Term.var q))}, {dmNeg (Term.var p), dmNeg (Term.var q)}⟩
+
 /-- Rule $\mathsf{r}_{13}$: $\{p\} \triangleright \{p \lor q\}$. -/
 @[expose] def fdeRule13 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{Term.var p}, {dmOr (Term.var p) (Term.var q)}⟩
+
 /-- Rule $\mathsf{r}_{14}$: $\{q\} \triangleright \{p \lor q\}$. -/
 @[expose] def fdeRule14 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{Term.var q}, {dmOr (Term.var p) (Term.var q)}⟩
+
 /-- Rule $\mathsf{r}_{15}$: $\{p \lor q\} \triangleright \{p, q\}$. -/
 @[expose] def fdeRule15 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{dmOr (Term.var p) (Term.var q)}, {Term.var p, Term.var q}⟩
+
 /-- Rule $\mathsf{r}_{16}$: $\{{\sim}p, {\sim}q\} \triangleright \{{\sim}(p \lor q)\}$. -/
 @[expose] def fdeRule16 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{dmNeg (Term.var p), dmNeg (Term.var q)}, {dmNeg (dmOr (Term.var p) (Term.var q))}⟩
+
 /-- Rule $\mathsf{r}_{17}$: $\{{\sim}(p \lor q)\} \triangleright \{{\sim}p\}$. -/
 @[expose] def fdeRule17 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{dmNeg (dmOr (Term.var p) (Term.var q))}, {dmNeg (Term.var p)}⟩
+
 /-- Rule $\mathsf{r}_{18}$: $\{{\sim}(p \lor q)\} \triangleright \{{\sim}q\}$. -/
 @[expose] def fdeRule18 (p q : P) : SetSetRule deMorganLang P :=
   ⟨{dmNeg (dmOr (Term.var p) (Term.var q))}, {dmNeg (Term.var q)}⟩

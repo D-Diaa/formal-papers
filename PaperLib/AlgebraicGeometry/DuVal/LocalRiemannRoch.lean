@@ -76,29 +76,36 @@ theorem duValLocalRR_of_pos {N : ℕ} (hN : 0 < N) (m : ℤ) :
 
 /-- Totalized value `duValLocalRR 0 m = 0`. -/
 @[simp, grind =] theorem duValLocalRR_zero_left (m : ℤ) : duValLocalRR 0 m = 0 := (rfl)
+
 /-- At a smooth point (`N = 1`), the local Riemann–Roch correction vanishes for every weight `m`. -/
 @[simp, grind =] theorem duValLocalRR_one_left (m : ℤ) : duValLocalRR 1 m = 0 := by
   rw [duValLocalRR_of_pos Nat.zero_lt_one]; simp
+
 /-- At trivial isotropy weight `m = 0` and `0 < N`, `duValLocalRR N 0 = (N^2 - 1) / (12 * N)`. -/
 @[simp, grind =] theorem duValLocalRR_zero_eq {N : ℕ} (hN : 0 < N) :
     duValLocalRR N 0 = ((N : ℚ) ^ 2 - 1) / (12 * (N : ℚ)) := by
   rw [duValLocalRR_of_pos hN, Int.zero_emod, Int.cast_zero, zero_mul, zero_div, sub_zero]
+
 /-- Reduction of the isotropy weight modulo `N`. -/
 @[simp, grind =] theorem duValLocalRR_emod (N : ℕ) (m : ℤ) :
     duValLocalRR N (m % (N : ℤ)) = duValLocalRR N m := by
   rw [duValLocalRR_def, duValLocalRR_def, Int.emod_emod]
+
 /-- Periodicity of `duValLocalRR N` under shifting the weight by `N`. -/
 @[simp, grind =] theorem duValLocalRR_add_natCast (N : ℕ) (m : ℤ) :
     duValLocalRR N (m + (N : ℤ)) = duValLocalRR N m := by
   rw [← duValLocalRR_emod N (m + (N : ℤ)), Int.add_emod_right, duValLocalRR_emod]
+
 /-- Periodicity of `duValLocalRR N` under subtracting `N` from the weight. -/
 @[simp, grind =] theorem duValLocalRR_sub_natCast (N : ℕ) (m : ℤ) :
     duValLocalRR N (m - (N : ℤ)) = duValLocalRR N m := by
   rw [← duValLocalRR_emod N (m - (N : ℤ)), Int.sub_emod_right, duValLocalRR_emod]
+
 /-- Periodicity of `duValLocalRR N` under adding any integer multiple of `N`. -/
 theorem duValLocalRR_add_mul (N : ℕ) (m k : ℤ) :
     duValLocalRR N (m + k * (N : ℤ)) = duValLocalRR N m := by
   rw [← duValLocalRR_emod N (m + k * (N : ℤ)), Int.add_mul_emod_self_right, duValLocalRR_emod]
+
 @[simp, grind =] theorem duValLocalRR_natCast_self (N : ℕ) :
     duValLocalRR N (N : ℤ) = duValLocalRR N 0 := by simpa using duValLocalRR_add_natCast N 0
 
@@ -121,10 +128,12 @@ theorem duValLocalRR_add_mul (N : ℕ) (m k : ℤ) :
       rw [hdecomp, Int.add_comm, Int.add_mul_emod_self_right,
         Int.emod_eq_of_lt (by omega) (by omega)]
     rw [hneg]; push_cast; ring
+
 /-- Reflection symmetry `duValLocalRR N (N - m) = duValLocalRR N m`. -/
 theorem duValLocalRR_natCast_sub (N : ℕ) (m : ℤ) :
     duValLocalRR N ((N : ℤ) - m) = duValLocalRR N m := by
   rw [sub_eq_neg_add, duValLocalRR_add_natCast, duValLocalRR_neg]
+
 /-- Exact deficit between the trivial-weight value `duValLocalRR N 0` and `duValLocalRR N m`. -/
 theorem duValLocalRR_zero_sub_eq {N : ℕ} (hN : 0 < N) (m : ℤ) :
     duValLocalRR N 0 - duValLocalRR N m =
@@ -142,6 +151,7 @@ theorem duValLocalRR_le_zero {N : ℕ} (hN : 0 < N) (m : ℤ) :
     rw [duValLocalRR_zero_sub_eq hN]
     exact div_nonneg (mul_nonneg hr0 (sub_nonneg.mpr hrN)) (by positivity)
   linarith
+
 /-- For `0 < N`, `duValLocalRR N m = duValLocalRR N 0` holds if and only if `(N : ℤ) ∣ m`. -/
 theorem duValLocalRR_eq_zero_iff {N : ℕ} (hN : 0 < N) (m : ℤ) :
     duValLocalRR N m = duValLocalRR N 0 ↔ (N : ℤ) ∣ m := by
@@ -153,6 +163,7 @@ theorem duValLocalRR_eq_zero_iff {N : ℕ} (hN : 0 < N) (m : ℤ) :
     ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
   rw [hiff, duValLocalRR_zero_sub_eq hN, div_eq_zero_iff, or_iff_left hN_rat, mul_eq_zero,
     or_iff_left hsub_ne, Int.cast_eq_zero, ← Int.dvd_iff_emod_eq_zero]
+
 /-- For `0 < N`, `duValLocalRR N m < duValLocalRR N 0` holds if and only if `¬ (N : ℤ) ∣ m`. -/
 theorem duValLocalRR_lt_zero_iff {N : ℕ} (hN : 0 < N) (m : ℤ) :
     duValLocalRR N m < duValLocalRR N 0 ↔ ¬ (N : ℤ) ∣ m := by
@@ -165,11 +176,13 @@ theorem duValLocalRR_zero_nonneg (N : ℕ) : 0 ≤ duValLocalRR N 0 := by
   · rw [duValLocalRR_zero_eq hN]
     have h1 : (1 : ℚ) ≤ (N : ℚ) := by exact_mod_cast hN
     exact div_nonneg (by nlinarith) (by positivity)
+
 /-- For every nontrivial group order `2 ≤ N`, `duValLocalRR N 0` is strictly positive. -/
 theorem duValLocalRR_zero_pos {N : ℕ} (hN : 2 ≤ N) : 0 < duValLocalRR N 0 := by
   rw [duValLocalRR_zero_eq (by omega)]
   have h2 : (2 : ℚ) ≤ (N : ℚ) := by exact_mod_cast hN
   exact div_pos (by nlinarith) (by positivity)
+
 /-- Strict monotonicity of `duValLocalRR N 0` for `1 ≤ M < N`. -/
 theorem duValLocalRR_zero_lt_zero_of_lt {M N : ℕ} (hM : 1 ≤ M) (hMN : M < N) :
     duValLocalRR M 0 < duValLocalRR N 0 := by
@@ -183,10 +196,12 @@ theorem duValLocalRR_zero_lt_zero_of_lt {M N : ℕ} (hM : 1 ≤ M) (hMN : M < N)
   have hpos : 0 < ((N : ℚ) - (M : ℚ)) * ((M : ℚ) * (N : ℚ) + 1) / (12 * (M : ℚ) * (N : ℚ)) :=
     div_pos (mul_pos (sub_pos.mpr hlt) (by positivity)) (by positivity)
   linarith
+
 /-- The trivial-character local Riemann–Roch correction `N ↦ duValLocalRR N 0` is strictly
 increasing on `N ≥ 1`. -/
 theorem duValLocalRR_zero_strictMono : StrictMonoOn (fun N : ℕ ↦ duValLocalRR N 0) (Set.Ici 1) :=
   fun _ hM _ _ hMN ↦ duValLocalRR_zero_lt_zero_of_lt hM hMN
+
 /-- Square-completion identity relating `duValLocalRR N m` to `-(N^2 + 2) / (24 * N)`. -/
 theorem duValLocalRR_add_sq_add_two_div {N : ℕ} (hN : 0 < N) (m : ℤ) :
     duValLocalRR N m + ((N : ℚ) ^ 2 + 2) / (24 * (N : ℚ)) =
@@ -194,6 +209,7 @@ theorem duValLocalRR_add_sq_add_two_div {N : ℕ} (hN : 0 < N) (m : ℤ) :
   rw [duValLocalRR_of_pos hN]
   have hNq : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
   field_simp; ring
+
 /-- Sharp universal lower bound `-(N^2 + 2) / (24 * N) ≤ duValLocalRR N m` for `0 < N`. -/
 theorem neg_sq_add_two_div_le_duValLocalRR {N : ℕ} (hN : 0 < N) (m : ℤ) :
     -(((N : ℚ) ^ 2 + 2) / (24 * (N : ℚ))) ≤ duValLocalRR N m := by
@@ -204,15 +220,19 @@ theorem neg_sq_add_two_div_le_duValLocalRR {N : ℕ} (hN : 0 < N) (m : ℤ) :
 /-- At an $A_1$ singularity (`N = 2`), the trivial-weight correction is `1 / 8`. -/
 theorem duValLocalRR_two_zero : duValLocalRR 2 0 = 1 / 8 := by
   rw [duValLocalRR_zero_eq (by decide)]; norm_num
+
 /-- At an $A_1$ singularity (`N = 2`), the nontrivial-weight correction is `-1 / 8`. -/
 theorem duValLocalRR_two_one : duValLocalRR 2 1 = -1 / 8 := by
   rw [duValLocalRR_of_pos (by decide)]; norm_num
+
 /-- At an $A_2$ singularity (`N = 3`), the trivial-weight correction is `2 / 9`. -/
 theorem duValLocalRR_three_zero : duValLocalRR 3 0 = 2 / 9 := by
   rw [duValLocalRR_zero_eq (by decide)]; norm_num
+
 /-- At an $A_2$ singularity (`N = 3`), the weight-`1` correction is `-1 / 9`. -/
 theorem duValLocalRR_three_one : duValLocalRR 3 1 = -1 / 9 := by
   rw [duValLocalRR_of_pos (by decide)]; norm_num
+
 /-- At an $A_2$ singularity (`N = 3`), the weight-`2` correction is `-1 / 9`. -/
 theorem duValLocalRR_three_two : duValLocalRR 3 2 = -1 / 9 := by
   rw [duValLocalRR_of_pos (by decide)]; norm_num
@@ -410,19 +430,25 @@ section OrbifoldEuler
 /-- The local orbifold Euler correction $1 - \frac{1}{n + 1} = \frac{n}{n + 1} \in \mathbb{Q}$ at
 an $A_n$ Du Val singularity $\mathbb{C}^2 / \mu_{n+1}$. -/
 def duValEulerDrop (n : ℕ) : ℚ := (n : ℚ) / ((n : ℚ) + 1)
+
 /-- Definitional unfolding of `AlgebraicGeometry.duValEulerDrop`. -/
 theorem duValEulerDrop_def (n : ℕ) : duValEulerDrop n = (n : ℚ) / ((n : ℚ) + 1) := (rfl)
+
 @[simp, grind =] theorem duValEulerDrop_zero : duValEulerDrop 0 = 0 := by simp [duValEulerDrop_def]
+
 /-- Geometric form $1 - \frac{1}{n + 1}$ of `duValEulerDrop n`. -/
 theorem duValEulerDrop_eq_one_sub (n : ℕ) : duValEulerDrop n = 1 - 1 / ((n : ℚ) + 1) := by
   rw [duValEulerDrop_def]; have hpos : ((n : ℚ) + 1) ≠ 0 := by positivity
   field_simp; ring
+
 /-- Nonnegativity of `duValEulerDrop n`. -/
 theorem duValEulerDrop_nonneg (n : ℕ) : 0 ≤ duValEulerDrop n := by
   rw [duValEulerDrop_def]; positivity
+
 /-- Strict positivity of `duValEulerDrop n` for `0 < n`. -/
 theorem duValEulerDrop_pos {n : ℕ} (hn : 0 < n) : 0 < duValEulerDrop n := by
   rw [duValEulerDrop_def]; have hnq : (0 : ℚ) < (n : ℚ) := Nat.cast_pos.mpr hn; positivity
+
 /-- Upper bound `duValEulerDrop n < 1` for every `n : ℕ`. -/
 theorem duValEulerDrop_lt_one (n : ℕ) : duValEulerDrop n < 1 := by
   rw [duValEulerDrop_eq_one_sub]
@@ -432,18 +458,23 @@ theorem duValEulerDrop_lt_one (n : ℕ) : duValEulerDrop n < 1 := by
 /-- Total Euler characteristic drop $n + \frac{n}{n + 1} = (n + 1) - \frac{1}{n + 1}$ from the
 minimal resolution $e(\widetilde{X}_{\min})$ to $e_{\mathrm{orb}}(X)$ at an $A_n$ Du Val point. -/
 def duValMinResEulerDrop (n : ℕ) : ℚ := (n : ℚ) + duValEulerDrop n
+
 /-- Definitional unfolding of `AlgebraicGeometry.duValMinResEulerDrop`. -/
 theorem duValMinResEulerDrop_def (n : ℕ) :
     duValMinResEulerDrop n = (n : ℚ) + duValEulerDrop n := (rfl)
+
 @[simp, grind =] theorem duValMinResEulerDrop_zero : duValMinResEulerDrop 0 = 0 := by
   simp [duValMinResEulerDrop_def]
+
 /-- Equivalent form $(n + 1) - \frac{1}{n + 1}$ of `duValMinResEulerDrop n`. -/
 theorem duValMinResEulerDrop_eq_sub_inv (n : ℕ) :
     duValMinResEulerDrop n = ((n : ℚ) + 1) - 1 / ((n : ℚ) + 1) := by
   rw [duValMinResEulerDrop_def, duValEulerDrop_eq_one_sub]; ring
+
 /-- Nonnegativity of `duValMinResEulerDrop n`. -/
 theorem duValMinResEulerDrop_nonneg (n : ℕ) : 0 ≤ duValMinResEulerDrop n := by
   rw [duValMinResEulerDrop_def]; exact add_nonneg (Nat.cast_nonneg n) (duValEulerDrop_nonneg n)
+
 /-- Strict positivity of `duValMinResEulerDrop n` for `0 < n`. -/
 theorem duValMinResEulerDrop_pos {n : ℕ} (hn : 0 < n) : 0 < duValMinResEulerDrop n := by
   rw [duValMinResEulerDrop_def]; exact add_pos (Nat.cast_pos.mpr hn) (duValEulerDrop_pos hn)
@@ -454,6 +485,7 @@ theorem twelve_mul_duValLocalRR_zero_eq (n : ℕ) :
   rw [duValLocalRR_zero_eq (Nat.succ_pos n), duValMinResEulerDrop_def, duValEulerDrop_def]
   push_cast; have hne : ((n : ℚ) + 1) ≠ 0 := by positivity
   field_simp; ring
+
 /-- Solved form `duValLocalRR (n + 1) 0 = duValMinResEulerDrop n / 12` of Blache–Euler. -/
 theorem duValLocalRR_succ_zero_eq_div (n : ℕ) :
     duValLocalRR (n + 1) 0 = duValMinResEulerDrop n / 12 := by
@@ -463,14 +495,18 @@ theorem duValLocalRR_succ_zero_eq_div (n : ℕ) :
 with minimal-resolution Euler characteristic `eMin` and $A_{n_i}$ singularities `sings`. -/
 def duValTopEuler (eMin : ℚ) (sings : Multiset ℕ) : ℚ :=
   eMin - (sings.map (fun n : ℕ ↦ (n : ℚ))).sum
+
 /-- Definitional unfolding of `AlgebraicGeometry.duValTopEuler`. -/
 theorem duValTopEuler_def (eMin : ℚ) (sings : Multiset ℕ) :
     duValTopEuler eMin sings = eMin - (sings.map (fun n : ℕ ↦ (n : ℚ))).sum := (rfl)
+
 @[simp, grind =] theorem duValTopEuler_zero (eMin : ℚ) : duValTopEuler eMin 0 = eMin := by
   simp [duValTopEuler_def]
+
 @[simp, grind =] theorem duValTopEuler_cons (eMin : ℚ) (n : ℕ) (sings : Multiset ℕ) :
     duValTopEuler eMin (n ::ₘ sings) = duValTopEuler eMin sings - (n : ℚ) := by
   rw [duValTopEuler_def, duValTopEuler_def, Multiset.map_cons, Multiset.sum_cons]; ring
+
 /-- The topological Euler characteristic `duValTopEuler eMin sings` never exceeds `eMin`. -/
 theorem duValTopEuler_le (eMin : ℚ) (sings : Multiset ℕ) : duValTopEuler eMin sings ≤ eMin := by
   rw [duValTopEuler_def]
@@ -482,21 +518,26 @@ theorem duValTopEuler_le (eMin : ℚ) (sings : Multiset ℕ) : duValTopEuler eMi
 with minimal-resolution Euler characteristic `eMin` and $A_{n_i}$ singularities `sings`. -/
 def duValOrbEuler (eMin : ℚ) (sings : Multiset ℕ) : ℚ :=
   duValTopEuler eMin sings - (sings.map duValEulerDrop).sum
+
 /-- Definitional unfolding of `AlgebraicGeometry.duValOrbEuler`. -/
 theorem duValOrbEuler_def (eMin : ℚ) (sings : Multiset ℕ) :
     duValOrbEuler eMin sings = duValTopEuler eMin sings - (sings.map duValEulerDrop).sum := (rfl)
+
 @[simp, grind =] theorem duValOrbEuler_zero (eMin : ℚ) : duValOrbEuler eMin 0 = eMin := by
   simp [duValOrbEuler_def]
+
 @[simp, grind =] theorem duValOrbEuler_cons (eMin : ℚ) (n : ℕ) (sings : Multiset ℕ) :
     duValOrbEuler eMin (n ::ₘ sings) = duValOrbEuler eMin sings - duValMinResEulerDrop n := by
   rw [duValOrbEuler_def, duValOrbEuler_def, duValTopEuler_cons, Multiset.map_cons,
     Multiset.sum_cons, duValMinResEulerDrop_def]; ring
+
 /-- Expression of `duValOrbEuler eMin sings` directly via `duValMinResEulerDrop`. -/
 theorem duValOrbEuler_eq_sub_minResEulerDrop (eMin : ℚ) (sings : Multiset ℕ) :
     duValOrbEuler eMin sings = eMin - (sings.map duValMinResEulerDrop).sum := by
   induction sings using Multiset.induction_on with
   | empty => simp
   | cons n rest ih => rw [duValOrbEuler_cons, ih, Multiset.map_cons, Multiset.sum_cons]; ring
+
 /-- `duValOrbEuler eMin sings` never exceeds `duValTopEuler eMin sings`. -/
 theorem duValOrbEuler_le_duValTopEuler (eMin : ℚ) (sings : Multiset ℕ) :
     duValOrbEuler eMin sings ≤ duValTopEuler eMin sings := by
@@ -504,6 +545,7 @@ theorem duValOrbEuler_le_duValTopEuler (eMin : ℚ) (sings : Multiset ℕ) :
   have hnn : (0 : ℚ) ≤ (sings.map duValEulerDrop).sum := Multiset.sum_nonneg fun x hx ↦ by
     obtain ⟨n, -, rfl⟩ := Multiset.mem_map.mp hx; exact duValEulerDrop_nonneg n
   linarith
+
 /-- **Global Blache–Euler identity**: `duValOrbEuler eMin sings` equals
 `eMin - 12 * (sings.map (fun n ↦ duValLocalRR (n + 1) 0)).sum`. -/
 theorem duValOrbEuler_eq_sub_twelve_localRR (eMin : ℚ) (sings : Multiset ℕ) :
@@ -518,23 +560,28 @@ theorem duValOrbEuler_eq_sub_twelve_localRR (eMin : ℚ) (sings : Multiset ℕ) 
 theorem duValTopEuler_resolve_A1 (eMin : ℚ) (rest : Multiset ℕ) :
     duValTopEuler eMin rest = duValTopEuler eMin (1 ::ₘ rest) + 1 := by
   rw [duValTopEuler_cons]; norm_num
+
 /-- Resolving $A_1$ (`1 ::ₘ rest` $\to$ `rest`) increases `duValOrbEuler` by `3 / 2`. -/
 theorem duValOrbEuler_resolve_A1 (eMin : ℚ) (rest : Multiset ℕ) :
     duValOrbEuler eMin rest = duValOrbEuler eMin (1 ::ₘ rest) + 3 / 2 := by
   rw [duValOrbEuler_cons, duValMinResEulerDrop_def, duValEulerDrop_def]; norm_num
+
 /-- Resolving $A_2$ (`2 ::ₘ rest` $\to$ `rest`) increases `duValTopEuler` by `2`. -/
 theorem duValTopEuler_resolve_A2 (eMin : ℚ) (rest : Multiset ℕ) :
     duValTopEuler eMin rest = duValTopEuler eMin (2 ::ₘ rest) + 2 := by
   rw [duValTopEuler_cons]; norm_num
+
 /-- Resolving $A_2$ (`2 ::ₘ rest` $\to$ `rest`) increases `duValOrbEuler` by `8 / 3`. -/
 theorem duValOrbEuler_resolve_A2 (eMin : ℚ) (rest : Multiset ℕ) :
     duValOrbEuler eMin rest = duValOrbEuler eMin (2 ::ₘ rest) + 8 / 3 := by
   rw [duValOrbEuler_cons, duValMinResEulerDrop_def, duValEulerDrop_def]; norm_num
+
 /-- Blowing up $A_n$ once (`n ::ₘ rest` $\to$ `(n - 2) ::ₘ rest`, $n \ge 2$) increases
 `duValTopEuler` by `2`. -/
 theorem duValTopEuler_blowup_step (eMin : ℚ) (rest : Multiset ℕ) {n : ℕ} (hn : 2 ≤ n) :
     duValTopEuler eMin ((n - 2) ::ₘ rest) = duValTopEuler eMin (n ::ₘ rest) + 2 := by
   rw [duValTopEuler_cons, duValTopEuler_cons, Nat.cast_sub hn, Nat.cast_ofNat]; ring
+
 /-- Blowing up $A_n$ once ($n \ge 2$) increases `duValOrbEuler` by
 `2 + n / (n + 1) - (n - 2) / (n - 1)`. -/
 theorem duValOrbEuler_blowup_step_sub_drop (eMin : ℚ) (rest : Multiset ℕ) {n : ℕ} (hn : 2 ≤ n) :
@@ -542,6 +589,7 @@ theorem duValOrbEuler_blowup_step_sub_drop (eMin : ℚ) (rest : Multiset ℕ) {n
         (2 + (n : ℚ) / ((n : ℚ) + 1) - ((n : ℚ) - 2) / ((n : ℚ) - 1)) := by
   rw [duValOrbEuler_cons, duValOrbEuler_cons, duValMinResEulerDrop_def, duValMinResEulerDrop_def,
     duValEulerDrop_def, duValEulerDrop_def, Nat.cast_sub hn, Nat.cast_ofNat]; ring
+
 /-- Closed form `2 + 2 / ((n + 1) * (n - 1))` for the `duValOrbEuler` jump under blowing up $A_n$
 ($n \ge 2$, partial blow-up $A_n \to A_{n-2}$ for $n \ge 3$). -/
 theorem duValOrbEuler_blowup_step (eMin : ℚ) (rest : Multiset ℕ) {n : ℕ} (hn : 2 ≤ n) :
@@ -581,11 +629,13 @@ Euler characteristic `eOrb`. -/
 def duValOrbRR (eOrb c1Sq c2Orb : ℚ) (r : ℕ) {ι : Type*} (s : Finset ι) (n : ι → ℕ)
     (m : ι → Fin r → ℤ) : ℚ :=
   (r : ℚ) * (eOrb / 12) + (c1Sq / 2 - c2Orb) + ∑ p ∈ s, ∑ j : Fin r, duValLocalRR (n p + 1) (m p j)
+
 /-- Definitional unfolding of `AlgebraicGeometry.duValOrbRR`. -/
 theorem duValOrbRR_def (eOrb c1Sq c2Orb : ℚ) (r : ℕ) {ι : Type*} (s : Finset ι) (n : ι → ℕ)
     (m : ι → Fin r → ℤ) :
     duValOrbRR eOrb c1Sq c2Orb r s n m = (r : ℚ) * (eOrb / 12) + (c1Sq / 2 - c2Orb) +
       ∑ p ∈ s, ∑ j : Fin r, duValLocalRR (n p + 1) (m p j) := (rfl)
+
 /-- Substituting `eOrb = duValOrbEuler eMin (s.val.map n)` expresses `duValOrbRR` via
 `r * (eMin / 12) + (c1Sq / 2 - c2Orb)` minus the nonnegative local deficits. -/
 theorem duValOrbRR_eq_of_duValOrbEuler (eMin c1Sq c2Orb : ℚ) (r : ℕ) {ι : Type*} (s : Finset ι)
@@ -603,6 +653,7 @@ theorem duValOrbRR_eq_of_duValOrbEuler (eMin c1Sq c2Orb : ℚ) (r : ℕ) {ι : T
       (∑ p ∈ s, ∑ _ ∈ (Finset.univ : Finset (Fin r)), duValLocalRR (n p + 1) 0) -
         ∑ p ∈ s, ∑ j : Fin r, duValLocalRR (n p + 1) (m p j) := by simp_rw [Finset.sum_sub_distrib]
   linarith
+
 /-- Upper bound on `duValOrbRR` attained at trivial isotropy weights (`m p j ≡ 0`). -/
 theorem duValOrbRR_le_trivial (eOrb c1Sq c2Orb : ℚ) (r : ℕ) {ι : Type*} (s : Finset ι)
     (n : ι → ℕ) (m : ι → Fin r → ℤ) :
@@ -610,6 +661,7 @@ theorem duValOrbRR_le_trivial (eOrb c1Sq c2Orb : ℚ) (r : ℕ) {ι : Type*} (s 
       (r : ℚ) * (eOrb / 12) + (c1Sq / 2 - c2Orb) +
         ∑ p ∈ s, (r : ℚ) * duValLocalRR (n p + 1) 0 := by
   rw [duValOrbRR_def]; linarith [sum_duValLocalRR_le_trivial r s n m]
+
 /-- Lower bound on `duValOrbRR` from the universal minimum of `duValLocalRR`. -/
 theorem le_duValOrbRR (eOrb c1Sq c2Orb : ℚ) (r : ℕ) {ι : Type*} (s : Finset ι)
     (n : ι → ℕ) (m : ι → Fin r → ℤ) :

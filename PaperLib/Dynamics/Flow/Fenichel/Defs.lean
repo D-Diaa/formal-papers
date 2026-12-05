@@ -182,38 +182,52 @@ def ofContDiffOn {k : ℕ∞} {A : Set E} {B : Set F} (e : A ≃ₜ B)
 
 @[simp] lemma toHomeomorph_refl (k : ℕ∞) (A : Set E) :
     (refl k A).toHomeomorph = Homeomorph.refl A := rfl
+
 @[simp] lemma toHomeomorph_symm {k : ℕ∞} {A : Set E} {B : Set F}
     (e : SubspaceCkDiffeomorph k A B) :
     e.symm.toHomeomorph = e.toHomeomorph.symm := rfl
+
 @[simp] lemma toHomeomorph_trans {k : ℕ∞} {A : Set E} {B : Set F} {C : Set G}
     (e₁ : SubspaceCkDiffeomorph k A B) (e₂ : SubspaceCkDiffeomorph k B C) :
     (e₁.trans e₂).toHomeomorph = e₁.toHomeomorph.trans e₂.toHomeomorph := rfl
+
 @[simp] lemma toHomeomorph_ofLe {k' k : ℕ∞} {A : Set E} {B : Set F}
     (e : SubspaceCkDiffeomorph k A B) (hk : k' ≤ k) :
     (e.ofLe hk).toHomeomorph = e.toHomeomorph := rfl
+
 @[simp] lemma toHomeomorph_toSubspaceC1Diffeomorph {k : ℕ∞} {A : Set E} {B : Set F}
     (e : SubspaceCkDiffeomorph k A B) (hk : 1 ≤ k) :
     (e.toSubspaceC1Diffeomorph hk).toHomeomorph = e.toHomeomorph := rfl
+
 @[simp] lemma toHomeomorph_ofSubspaceC1Diffeomorph {A : Set E} {B : Set F}
     (e : SubspaceC1Diffeomorph A B) :
     (ofSubspaceC1Diffeomorph e).toHomeomorph = e.toHomeomorph := rfl
+
 lemma refl_apply {k : ℕ∞} {A : Set E} (x : A) : refl k A x = x := rfl
+
 lemma symm_apply {k : ℕ∞} {A : Set E} {B : Set F} (e : SubspaceCkDiffeomorph k A B) (y : B) :
     e.symm y = e.toHomeomorph.symm y := rfl
+
 lemma trans_apply {k : ℕ∞} {A : Set E} {B : Set F} {C : Set G}
     (e₁ : SubspaceCkDiffeomorph k A B) (e₂ : SubspaceCkDiffeomorph k B C) (x : A) :
     (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 lemma ofLe_apply {k' k : ℕ∞} {A : Set E} {B : Set F} (e : SubspaceCkDiffeomorph k A B)
     (hk : k' ≤ k) (x : A) : e.ofLe hk x = e x := rfl
+
 lemma toSubspaceC1Diffeomorph_apply {k : ℕ∞} {A : Set E} {B : Set F}
     (e : SubspaceCkDiffeomorph k A B) (hk : 1 ≤ k) (x : A) :
     e.toSubspaceC1Diffeomorph hk x = e x := rfl
+
 lemma ofSubspaceC1Diffeomorph_apply {A : Set E} {B : Set F} (e : SubspaceC1Diffeomorph A B)
     (x : A) : ofSubspaceC1Diffeomorph e x = e x := rfl
+
 @[simp] lemma symm_symm {k : ℕ∞} {A : Set E} {B : Set F} (e : SubspaceCkDiffeomorph k A B) :
     e.symm.symm = e := rfl
+
 lemma symm_apply_apply {k : ℕ∞} {A : Set E} {B : Set F} (e : SubspaceCkDiffeomorph k A B)
     (x : A) : e.symm (e x) = x := e.toHomeomorph.symm_apply_apply x
+
 lemma apply_symm_apply {k : ℕ∞} {A : Set E} {B : Set F} (e : SubspaceCkDiffeomorph k A B)
     (y : B) : e (e.symm y) = y := e.toHomeomorph.apply_symm_apply y
 

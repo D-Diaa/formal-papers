@@ -44,20 +44,28 @@ variable {d : ℕ}
 def mk (x : Fin d → ℝ) : UnitAddTorus (Fin d) := fun i ↦ (x i : UnitAddCircle)
 
 lemma mk_def (x : Fin d → ℝ) : mk x = fun i ↦ (x i : UnitAddCircle) := rfl
+
 @[simp] lemma mk_apply (x : Fin d → ℝ) (i : Fin d) : mk x i = (x i : UnitAddCircle) := rfl
+
 @[simp] lemma mk_zero : mk (0 : Fin d → ℝ) = 0 := by ext i; simp
+
 @[simp] lemma mk_add (x y : Fin d → ℝ) : mk (x + y) = mk x + mk y := by
   ext i; simp [mk_def, QuotientAddGroup.mk_add]
+
 @[simp] lemma mk_neg (x : Fin d → ℝ) : mk (-x) = -mk x := by
   ext i; simp [mk_def, QuotientAddGroup.mk_neg]
+
 @[simp] lemma mk_sub (x y : Fin d → ℝ) : mk (x - y) = mk x - mk y := by
   ext i; simp [mk_def, QuotientAddGroup.mk_sub]
 
 /-- `UnitAddTorus.mk` is an open quotient map from `Fin d → ℝ` onto `UnitAddTorus (Fin d)`. -/
 lemma isOpenQuotientMap_mk : IsOpenQuotientMap (@mk d) :=
   IsOpenQuotientMap.piMap fun _ ↦ QuotientAddGroup.isOpenQuotientMap_mk
+
 @[continuity, fun_prop] lemma continuous_mk : Continuous (@mk d) := isOpenQuotientMap_mk.continuous
+
 lemma surjective_mk : Function.Surjective (@mk d) := isOpenQuotientMap_mk.surjective
+
 @[simp] lemma continuous_comp_mk_iff {α : Type*} [TopologicalSpace α]
     {f : UnitAddTorus (Fin d) → α} :
     Continuous (f ∘ mk) ↔ Continuous f := isOpenQuotientMap_mk.continuous_comp_iff
@@ -109,14 +117,18 @@ def coordTranslate (x : UnitAddTorus (Fin d)) (i : Fin d) (s : ℝ) : UnitAddTor
 
 lemma coordTranslate_def (x : UnitAddTorus (Fin d)) (i : Fin d) (s : ℝ) :
     coordTranslate x i s = x + Pi.single i (s : UnitAddCircle) := rfl
+
 @[simp] lemma coordTranslate_zero (x : UnitAddTorus (Fin d)) (i : Fin d) :
     coordTranslate x i 0 = x := by
   simp [coordTranslate_def]
+
 lemma coordTranslate_add (x : UnitAddTorus (Fin d)) (i : Fin d) (s₁ s₂ : ℝ) :
     coordTranslate (coordTranslate x i s₁) i s₂ = coordTranslate x i (s₁ + s₂) := by
   simp [coordTranslate_def, add_assoc, Pi.single_add, QuotientAddGroup.mk_add]
+
 @[simp] lemma coordTranslate_add_one (x : UnitAddTorus (Fin d)) (i : Fin d) (s : ℝ) :
     coordTranslate x i (s + 1) = coordTranslate x i s := by simp [coordTranslate_def]
+
 lemma coordTranslate_mk (y : Fin d → ℝ) (i : Fin d) (s : ℝ) :
     coordTranslate (mk y) i s = mk (y + Pi.single i s) := by
   ext j
@@ -238,6 +250,7 @@ noncomputable def grad (f : UnitAddTorus (Fin d) → ℝ) (x : UnitAddTorus (Fin
 
 lemma grad_def (f : UnitAddTorus (Fin d) → ℝ) (x : UnitAddTorus (Fin d)) :
     grad f x = fun i ↦ coordPartialDeriv i f x := rfl
+
 @[simp] lemma grad_apply (f : UnitAddTorus (Fin d) → ℝ) (x : UnitAddTorus (Fin d)) (i : Fin d) :
     grad f x i = coordPartialDeriv i f x := rfl
 
@@ -247,6 +260,7 @@ noncomputable def gradNormSq (f : UnitAddTorus (Fin d) → ℝ) (x : UnitAddToru
 
 lemma gradNormSq_def (f : UnitAddTorus (Fin d) → ℝ) (x : UnitAddTorus (Fin d)) :
     gradNormSq f x = ∑ i : Fin d, (coordPartialDeriv i f x) ^ 2 := rfl
+
 lemma gradNormSq_nonneg (f : UnitAddTorus (Fin d) → ℝ) (x : UnitAddTorus (Fin d)) :
     0 ≤ gradNormSq f x :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
@@ -259,6 +273,7 @@ noncomputable def dotGrad (u : UnitAddTorus (Fin d) → Fin d → ℝ) (f : Unit
 lemma dotGrad_def (u : UnitAddTorus (Fin d) → Fin d → ℝ) (f : UnitAddTorus (Fin d) → ℝ)
     (x : UnitAddTorus (Fin d)) :
     dotGrad u f x = ∑ i : Fin d, u x i * coordPartialDeriv i f x := rfl
+
 @[simp] lemma dotGrad_zero_left (f : UnitAddTorus (Fin d) → ℝ) (x : UnitAddTorus (Fin d)) :
     dotGrad 0 f x = 0 := by simp [dotGrad_def]
 
@@ -293,6 +308,7 @@ noncomputable def l2NormSq (f : UnitAddTorus (Fin d) → ℝ) : ℝ :=
 
 lemma l2NormSq_def (f : UnitAddTorus (Fin d) → ℝ) :
     l2NormSq f = ∫ x : UnitAddTorus (Fin d), (f x) ^ 2 := rfl
+
 lemma l2NormSq_nonneg (f : UnitAddTorus (Fin d) → ℝ) : 0 ≤ l2NormSq f :=
   integral_nonneg fun x ↦ sq_nonneg (f x)
 
@@ -302,21 +318,26 @@ noncomputable def dirichletEnergy (f : UnitAddTorus (Fin d) → ℝ) : ℝ :=
 
 lemma dirichletEnergy_def (f : UnitAddTorus (Fin d) → ℝ) :
     dirichletEnergy f = ∫ x : UnitAddTorus (Fin d), gradNormSq f x := rfl
+
 lemma dirichletEnergy_nonneg (f : UnitAddTorus (Fin d) → ℝ) : 0 ≤ dirichletEnergy f :=
   integral_nonneg fun x ↦ gradNormSq_nonneg f x
 
 @[simp] lemma coordPartialDeriv_const (i : Fin d) (c : ℝ) (x : UnitAddTorus (Fin d)) :
     coordPartialDeriv i (fun _ ↦ c) x = 0 := deriv_const 0 c
+
 @[simp] lemma gradNormSq_const (c : ℝ) (x : UnitAddTorus (Fin d)) :
     gradNormSq (fun _ ↦ c) x = 0 := by simp [gradNormSq_def]
+
 @[simp] lemma dotGrad_const_right (u : UnitAddTorus (Fin d) → Fin d → ℝ) (c : ℝ)
     (x : UnitAddTorus (Fin d)) : dotGrad u (fun _ ↦ c) x = 0 := by simp [dotGrad_def]
+
 @[simp] lemma laplacian_const (c : ℝ) (x : UnitAddTorus (Fin d)) :
     laplacian (fun _ ↦ c) x = 0 := by
   simp only [laplacian_def,
     show ∀ i : Fin d, coordPartialDeriv i (fun _ : UnitAddTorus (Fin d) ↦ c) = fun _ ↦ 0
       from fun i ↦ funext (coordPartialDeriv_const i c),
     coordPartialDeriv_const, Finset.sum_const_zero]
+
 @[simp] lemma dirichletEnergy_const (c : ℝ) :
     dirichletEnergy (fun _ : UnitAddTorus (Fin d) ↦ c) = 0 := by simp [dirichletEnergy_def]
 
@@ -324,13 +345,16 @@ lemma coordPartialDeriv_add {i : Fin d} {f g : UnitAddTorus (Fin d) → ℝ}
     (hf : DifferentiableCoord i f) (hg : DifferentiableCoord i g) (x : UnitAddTorus (Fin d)) :
     coordPartialDeriv i (fun y ↦ f y + g y) x = coordPartialDeriv i f x + coordPartialDeriv i g x :=
   deriv_add (hf x) (hg x)
+
 lemma coordPartialDeriv_sub {i : Fin d} {f g : UnitAddTorus (Fin d) → ℝ}
     (hf : DifferentiableCoord i f) (hg : DifferentiableCoord i g) (x : UnitAddTorus (Fin d)) :
     coordPartialDeriv i (fun y ↦ f y - g y) x = coordPartialDeriv i f x - coordPartialDeriv i g x :=
   deriv_sub (hf x) (hg x)
+
 @[simp] lemma coordPartialDeriv_smul (i : Fin d) (c : ℝ) (f : UnitAddTorus (Fin d) → ℝ)
     (x : UnitAddTorus (Fin d)) :
     coordPartialDeriv i (fun y ↦ c * f y) x = c * coordPartialDeriv i f x := deriv_const_mul_field c
+
 @[simp] lemma coordPartialDeriv_neg (i : Fin d) (f : UnitAddTorus (Fin d) → ℝ)
     (x : UnitAddTorus (Fin d)) :
     coordPartialDeriv i (fun y ↦ -f y) x = -coordPartialDeriv i f x := deriv.neg
@@ -544,6 +568,7 @@ noncomputable def sinMode (i : Fin d) (x : UnitAddTorus (Fin d)) : ℝ :=
 
 lemma cosMode_def (i : Fin d) (x : UnitAddTorus (Fin d)) :
     cosMode i x = (fourier (T := (1 : ℝ)) 1 (x i)).re := rfl
+
 lemma sinMode_def (i : Fin d) (x : UnitAddTorus (Fin d)) :
     sinMode i x = (fourier (T := (1 : ℝ)) 1 (x i)).im := rfl
 
@@ -555,13 +580,17 @@ private lemma fourier_one_coe (t : ℝ) :
 @[simp] lemma cosMode_mk (i : Fin d) (y : Fin d → ℝ) :
     cosMode i (mk y) = Real.cos (2 * Real.pi * y i) := by
   rw [cosMode_def, mk_apply, fourier_one_coe, Complex.exp_ofReal_mul_I_re]
+
 @[simp] lemma sinMode_mk (i : Fin d) (y : Fin d → ℝ) :
     sinMode i (mk y) = Real.sin (2 * Real.pi * y i) := by
   rw [sinMode_def, mk_apply, fourier_one_coe, Complex.exp_ofReal_mul_I_im]
+
 @[simp] lemma cosMode_zero (i : Fin d) : cosMode i (0 : UnitAddTorus (Fin d)) = 1 := by
   rw [← mk_zero, cosMode_mk]; simp
+
 @[simp] lemma sinMode_zero (i : Fin d) : sinMode i (0 : UnitAddTorus (Fin d)) = 0 := by
   rw [← mk_zero, sinMode_mk]; simp
+
 @[simp] lemma cosMode_neg (i : Fin d) (x : UnitAddTorus (Fin d)) :
     cosMode i (-x) = cosMode i x := by
   obtain ⟨y, rfl⟩ := surjective_mk x; rw [← mk_neg, cosMode_mk, cosMode_mk]; simp [Real.cos_neg]

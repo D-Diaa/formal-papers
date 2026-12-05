@@ -117,10 +117,12 @@ private lemma toDrinfeldDouble_rep_ρ (X : TdTriv k G) (x : G) (u : (toDrinfeldD
     ((toDrinfeldDouble k G).obj X).rep.ρ x u = (toObjEquiv X).symm (X.ρ x (toObjEquiv X u)) :=
   (toObjEquiv X).injective <| (shrinkEquiv_ρ X x u).trans
     (LinearEquiv.apply_symm_apply (toObjEquiv X) _).symm
+
 private lemma toDrinfeldDouble_proj_apply (X : TdTriv k G) (g : G)
     (u : (toDrinfeldDouble k G).obj X) :
     ((toDrinfeldDouble k G).obj X).proj g u = (toObjEquiv X).symm (X.proj g⁻¹ (toObjEquiv X u)) :=
   rfl
+
 private lemma toDrinfeldDouble_map_apply {X Y : TdTriv k G} (φ : X ⟶ Y)
     (u : (toDrinfeldDouble k G).obj X) :
     ((toDrinfeldDouble k G).map φ).f.hom.hom.hom u =
@@ -131,6 +133,7 @@ instance instAdditiveToDrinfeldDouble : (toDrinfeldDouble k G).Additive where
     rw [toDrinfeldDouble_map_apply,
       show (φ + ψ).hom.hom.hom = φ.hom.hom.hom + ψ.hom.hom.hom from rfl,
       LinearMap.add_apply, map_add]; rfl
+
 instance instLinearToDrinfeldDouble : (toDrinfeldDouble k G).Linear k where
   map_smul {X Y} φ c := FDRep.DrinfeldDoubleRep.hom_ext_apply fun v ↦ by
     rw [toDrinfeldDouble_map_apply, show (c • φ).hom.hom.hom = c • φ.hom.hom.hom from rfl,
@@ -138,13 +141,16 @@ instance instLinearToDrinfeldDouble : (toDrinfeldDouble k G).Linear k where
 
 private def twistMap (X Y : TdTriv k G) (f : G → X →ₗ[k] X) : (X ⊗[k] Y) →ₗ[k] (X ⊗[k] Y) :=
   ∑ b : G, TensorProduct.map (f b) (Y.proj b)
+
 private lemma twistMap_tmul_of_mem (X Y : TdTriv k G) (f : G → X →ₗ[k] X) {b : G} (v : X) {w : Y}
     (hw : w ∈ Y.gradeSubmodule b) : twistMap X Y f (v ⊗ₜ[k] w) = f b v ⊗ₜ[k] w := by
   rw [twistMap, LinearMap.sum_apply, Finset.sum_eq_single b]
   · simp [(Y.mem_gradeSubmodule_iff b w).mp hw]
   · intro c _ hcb; simp [Y.proj_apply_eq_zero_of_mem_gradeSubmodule hcb hw]
   · exact fun h ↦ absurd (Finset.mem_univ b) h
+
 private def twistHomLinear (X Y : TdTriv k G) : (X ⊗[k] Y) →ₗ[k] (X ⊗[k] Y) := twistMap X Y X.ρ
+
 private lemma twistHomLinear_tmul_of_mem (X Y : TdTriv k G) {b : G} (v : X) {w : Y}
     (hw : w ∈ Y.gradeSubmodule b) : twistHomLinear X Y (v ⊗ₜ[k] w) = X.ρ b v ⊗ₜ[k] w :=
   twistMap_tmul_of_mem X Y X.ρ v hw
@@ -173,22 +179,29 @@ private def unitToULift : (𝟙_ (FDRep.DrinfeldDoubleRep k G) : Type u) ≃ₗ[
 
 private def ddTmul {A B : FDRep.DrinfeldDoubleRep k G} (a : A) (b : B) :
     (A ⊗ B : FDRep.DrinfeldDoubleRep k G) := a ⊗ₜ[k] b
+
 private lemma ddComp_f_apply {A B C : FDRep.DrinfeldDoubleRep k G} (φ : A ⟶ B) (ψ : B ⟶ C)
     (a : A) : (φ ≫ ψ).f.hom.hom.hom a = ψ.f.hom.hom.hom (φ.f.hom.hom.hom a) := rfl
+
 private lemma ddWhiskerRight_tmul {A₁ A₂ : FDRep.DrinfeldDoubleRep k G} (φ : A₁ ⟶ A₂)
     (B : FDRep.DrinfeldDoubleRep k G) (a : A₁) (b : B) :
     (φ ▷ B).f.hom.hom.hom (ddTmul a b) = ddTmul (φ.f.hom.hom.hom a) b := rfl
+
 private lemma ddWhiskerLeft_tmul (A : FDRep.DrinfeldDoubleRep k G)
     {B₁ B₂ : FDRep.DrinfeldDoubleRep k G} (φ : B₁ ⟶ B₂) (a : A) (b : B₁) :
     (A ◁ φ).f.hom.hom.hom (ddTmul a b) = ddTmul a (φ.f.hom.hom.hom b) := rfl
+
 private lemma ddAssoc_hom_tmul (A B C : FDRep.DrinfeldDoubleRep k G) (a : A) (b : B) (c : C) :
     (α_ A B C).hom.f.hom.hom.hom (ddTmul (ddTmul a b) c) = ddTmul a (ddTmul b c) := rfl
+
 private lemma ddLeftUnitor_hom_tmul (A : FDRep.DrinfeldDoubleRep k G)
     (c : 𝟙_ (FDRep.DrinfeldDoubleRep k G)) (a : A) :
     (λ_ A).hom.f.hom.hom.hom (ddTmul c a) = (unitToULift (k := k) (G := G) c).down • a := rfl
+
 private lemma ddRightUnitor_hom_tmul (A : FDRep.DrinfeldDoubleRep k G) (a : A)
     (c : 𝟙_ (FDRep.DrinfeldDoubleRep k G)) :
     (ρ_ A).hom.f.hom.hom.hom (ddTmul a c) = (unitToULift (k := k) (G := G) c).down • a := rfl
+
 private lemma ddRep_ρ_tmul (A B : FDRep.DrinfeldDoubleRep k G) (x : G) (a : A) (b : B) :
     (A ⊗ B).rep.ρ x (ddTmul a b) = ddTmul (A.rep.ρ x a) (B.rep.ρ x b) := rfl
 
@@ -539,6 +552,7 @@ def fromDrinfeldDouble :
   map_comp {W₁ W₂ W₃} φ ψ := hom_ext_apply fun v ↦ congrArg (uLiftEq W₃).symm <|
     congrArg ψ.f.hom.hom.hom
       ((uLiftEq W₂).apply_symm_apply (φ.f.hom.hom.hom (uLiftEq W₁ v))).symm
+
 /-- Underlying $k$-linear equivalence identifying `(fromDrinfeldDouble k G).obj W` with `W`. -/
 def fromObjEquiv (W : FDRep.DrinfeldDoubleRep k G) :
     ((fromDrinfeldDouble k G).obj W : Type (max u v)) ≃ₗ[k] (W : Type u) := uLiftEq W
@@ -547,10 +561,12 @@ private lemma fromDrinfeldDouble_proj_apply (W : FDRep.DrinfeldDoubleRep k G) (g
     (v : (fromDrinfeldDouble k G).obj W) :
     ((fromDrinfeldDouble k G).obj W).proj g v =
       (fromObjEquiv W).symm (W.proj g⁻¹ (fromObjEquiv W v)) := rfl
+
 private lemma fromDrinfeldDouble_ρ_apply (W : FDRep.DrinfeldDoubleRep k G) (x : G)
     (v : (fromDrinfeldDouble k G).obj W) :
     ((fromDrinfeldDouble k G).obj W).ρ x v =
       (fromObjEquiv W).symm (W.rep.ρ x (fromObjEquiv W v)) := rfl
+
 private lemma fromDrinfeldDouble_map_apply {W₁ W₂ : FDRep.DrinfeldDoubleRep k G} (φ : W₁ ⟶ W₂)
     (v : (fromDrinfeldDouble k G).obj W₁) :
     ((fromDrinfeldDouble k G).map φ).hom.hom.hom v =
@@ -607,12 +623,15 @@ private lemma zmodTwo_cases (g : Multiplicative (ZMod 2)) :
   rcases (by decide : ∀ a : ZMod 2, a = 0 ∨ a = 1) (Multiplicative.toAdd g) with h | h
   · exact Or.inl (Multiplicative.toAdd.injective (by simpa using h))
   · exact Or.inr (Multiplicative.toAdd.injective (by simpa using h))
+
 private lemma zmodTwo_one_ne :
     (1 : Multiplicative (ZMod 2)) ≠ Multiplicative.ofAdd (1 : ZMod 2) :=
   fun h ↦ by have := congrArg Multiplicative.toAdd h; simp at this
+
 private lemma zmodTwo_mul_self :
     Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd (1 : ZMod 2) = 1 :=
   Multiplicative.toAdd.injective (by change (1 : ZMod 2) + 1 = 0; decide)
+
 private lemma zmodTwo_inv_self :
     (Multiplicative.ofAdd (1 : ZMod 2))⁻¹ = Multiplicative.ofAdd (1 : ZMod 2) :=
   inv_eq_of_mul_eq_one_right zmodTwo_mul_self
@@ -630,6 +649,7 @@ private def rot90 (k : Type u) [Field k] : (Fin 2 → k) →ₗ[k] (Fin 2 → k)
   toFun v i := if i = 0 then -v 1 else v 0
   map_add' _ _ := funext fun i ↦ by fin_cases i <;> simp [add_comm]
   map_smul' _ _ := funext fun i ↦ by fin_cases i <;> simp
+
 private lemma rot90_comp_rot90 (k : Type u) [Field k] :
     rot90 k ∘ₗ rot90 k = (-1 : k) • (LinearMap.id : (Fin 2 → k) →ₗ[k] (Fin 2 → k)) :=
   LinearMap.ext fun _ ↦ funext fun i ↦ by fin_cases i <;> simp [rot90]

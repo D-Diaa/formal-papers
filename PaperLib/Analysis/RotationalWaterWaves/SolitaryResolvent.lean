@@ -9,14 +9,15 @@ public import PaperLib.Analysis.RotationalWaterWaves.StripResolvent
 public import PaperLib.Analysis.RotationalWaterWaves.WeightedConvolution
 
 /-!
-# Lifted Weighted-Fourier Strip Resolvent and Phragmén--Lindelöf Weight Consistency
+# Lifted Weighted-Fourier Strip Resolvent and Flux Operators
 
 This module lifts the 1D vertical strip BVP resolvent `WaterWave.stripResolventCLM` and its
-$\lambda$-uniform flux operator $(n_1, m_2) \mapsto (u_p, i\zeta u)$ onto the weighted Fourier
-Banach spaces $W_3(\mathrm{StripSlice})$, proves their exact physical-space PDE, boundary
-conditions, orthogonality, Hermitian and parity symmetries, and establishes exponential weight
-consistency between $\sigma = 0$ and $\sigma = 3/2$ via the complex Picone--Poincaré spectral gap
-and Phragmén--Lindelöf uniqueness (`eq_zero_of_second_deriv_ge`).
+$\lambda$-uniform flux operator $(n_1, m_2) \mapsto (a^3 (w - n_1), i\zeta u)$ onto the weighted
+Fourier Banach spaces $W_m(\mathrm{StripSlice} \times \mathrm{StripSlice})$ and
+$W_3(\mathrm{StripSlice})$. It provides `StripSlice` continuous linear maps and vertical FTC
+through `wfInv`, bundles the near-critical laminar background (`StripBackground`), and establishes
+$\lambda$-uniform norm bounds, algebraic identities, and Hermitian and even/odd parity symmetries
+for the lifted resolvent and flux components.
 -/
 
 public section

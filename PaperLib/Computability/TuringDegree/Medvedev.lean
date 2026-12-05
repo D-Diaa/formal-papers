@@ -54,14 +54,18 @@ section CantorBridge
 
 /-- The subset `{n : ℕ | X n = true}` of `ℕ` associated with `X : ℕ → Bool`. -/
 def toSet (X : ℕ → Bool) : Set ℕ := {n : ℕ | X n = true}
+
 /-- Definitional unfolding of `Computability.toSet`. -/
 theorem toSet_def (X : ℕ → Bool) : toSet X = {n : ℕ | X n = true} := rfl
+
 /-- Membership in `toSet X` holds iff `X n = true`. -/
 @[simp, grind =] theorem mem_toSet {X : ℕ → Bool} {n : ℕ} : n ∈ toSet X ↔ X n = true := Iff.rfl
+
 /-- `Computability.toSet` is injective on `ℕ → Bool`. -/
 theorem toSet_injective : Function.Injective toSet := by
   intro X Y h; funext n; have hn := Set.ext_iff.mp h n; simp only [mem_toSet] at hn
   cases hX : X n <;> cases hY : Y n <;> simp_all
+
 /-- Two sequences have equal `toSet` images iff they are equal. -/
 @[simp, grind =] theorem toSet_inj {X Y : ℕ → Bool} : toSet X = toSet Y ↔ X = Y :=
   toSet_injective.eq_iff
@@ -69,22 +73,29 @@ theorem toSet_injective : Function.Injective toSet := by
 /-- The characteristic binary sequence `ℕ → Bool` associated with `A : Set ℕ`. -/
 noncomputable def ofSet (A : Set ℕ) : ℕ → Bool :=
   fun n ↦ @decide (n ∈ A) (Classical.propDecidable _)
+
 /-- Definitional unfolding of `Computability.ofSet`. -/
 theorem ofSet_def (A : Set ℕ) :
     ofSet A = fun n ↦ @decide (n ∈ A) (Classical.propDecidable _) := rfl
+
 /-- `ofSet A n = true` holds iff `n ∈ A`. -/
 @[simp, grind =] theorem ofSet_eq_true_iff {A : Set ℕ} {n : ℕ} : ofSet A n = true ↔ n ∈ A := by
   rw [ofSet_def]; exact (@decide_eq_true_eq (n ∈ A) (Classical.propDecidable _)).to_iff
+
 /-- `ofSet A n = false` holds iff `n ∉ A`. -/
 @[simp, grind =] theorem ofSet_eq_false_iff {A : Set ℕ} {n : ℕ} : ofSet A n = false ↔ n ∉ A := by
   rw [ofSet_def]; exact @decide_eq_false_iff_not (n ∈ A) (Classical.propDecidable _)
+
 /-- Converting `ofSet A` back to a set via `toSet` recovers `A`. -/
 @[simp, grind =] theorem toSet_ofSet (A : Set ℕ) : toSet (ofSet A) = A := by ext n; simp
+
 /-- Converting `toSet X` back to a sequence via `ofSet` recovers `X`. -/
 @[simp, grind =] theorem ofSet_toSet (X : ℕ → Bool) : ofSet (toSet X) = X := by
   funext n; cases h : X n <;> simp [h]
+
 /-- `Computability.ofSet` is injective on `Set ℕ`. -/
 theorem ofSet_injective : Function.Injective ofSet := fun _ _ h ↦ by simpa using congrArg toSet h
+
 /-- Two subsets of `ℕ` have equal `ofSet` sequences iff they are equal. -/
 @[simp, grind =] theorem ofSet_inj {A B : Set ℕ} : ofSet A = ofSet B ↔ A = B :=
   ofSet_injective.eq_iff
@@ -92,12 +103,15 @@ theorem ofSet_injective : Function.Injective ofSet := fun _ _ h ↦ by simpa usi
 /-- The partial characteristic oracle `ℕ →. ℕ` induced by `X : ℕ → Bool`, returning `1` when
 `X n = true` and `0` when `X n = false`. -/
 def boolOracle (X : ℕ → Bool) : ℕ →. ℕ := fun n ↦ Part.some (if X n then 1 else 0)
+
 /-- Definitional unfolding of `Computability.boolOracle`. -/
 theorem boolOracle_def (X : ℕ → Bool) :
     boolOracle X = fun n ↦ Part.some (if X n then 1 else 0) := rfl
+
 /-- Evaluating `boolOracle X` at `n` produces `Part.some (if X n then 1 else 0)`. -/
 @[simp, grind =] theorem boolOracle_apply (X : ℕ → Bool) (n : ℕ) :
     boolOracle X n = Part.some (if X n then 1 else 0) := rfl
+
 /-- The binary oracle `boolOracle X` coincides with the set oracle `(toSet X).oracle`. -/
 theorem boolOracle_eq_toSet_oracle (X : ℕ → Bool) : boolOracle X = (toSet X).oracle := by
   funext n; rw [boolOracle_apply, Set.oracle_apply]; cases h : X n <;> simp [h]
@@ -110,9 +124,11 @@ private theorem partAnswers_boolOracle (X : ℕ → Bool) :
 /-- Program `c` is total on `X : ℕ → Bool` (`IsTotalOn c X`) if `Code.eval (boolOracle X) c n`
 converges for every `n : ℕ`. -/
 def IsTotalOn (c : Code) (X : ℕ → Bool) : Prop := ∀ n : ℕ, (Code.eval (boolOracle X) c n).Dom
+
 /-- Definitional unfolding of `Computability.IsTotalOn`. -/
 theorem isTotalOn_def (c : Code) (X : ℕ → Bool) :
     IsTotalOn c X = ∀ n : ℕ, (Code.eval (boolOracle X) c n).Dom := rfl
+
 /-- Logical characterization of `Computability.IsTotalOn`. -/
 @[simp, grind =] theorem isTotalOn_iff {c : Code} {X : ℕ → Bool} :
     IsTotalOn c X ↔ ∀ n : ℕ, (Code.eval (boolOracle X) c n).Dom := Iff.rfl
@@ -121,14 +137,17 @@ theorem isTotalOn_def (c : Code) (X : ℕ → Bool) :
 at `0` (`true` for nonzero outputs, `false` for `0`). -/
 noncomputable def evalTotalSeq (c : Code) (X : ℕ → Bool) (h : IsTotalOn c X) : ℕ → Bool :=
   fun n ↦ decide (((Code.eval (boolOracle X) c n).get (h n)) ≠ 0)
+
 /-- Definitional unfolding of `Computability.evalTotalSeq`. -/
 theorem evalTotalSeq_def (c : Code) (X : ℕ → Bool) (h : IsTotalOn c X) :
     evalTotalSeq c X h = fun n ↦ decide (((Code.eval (boolOracle X) c n).get (h n)) ≠ 0) := rfl
+
 /-- `evalTotalSeq c X h n = true` iff the output of `c` on `boolOracle X` at `n` is nonzero. -/
 @[simp, grind =] theorem evalTotalSeq_eq_true_iff
     {c : Code} {X : ℕ → Bool} {h : IsTotalOn c X} {n : ℕ} :
     evalTotalSeq c X h n = true ↔ (Code.eval (boolOracle X) c n).get (h n) ≠ 0 := by
   rw [evalTotalSeq_def]; simp
+
 /-- `evalTotalSeq c X h n = false` iff the output of `c` on `boolOracle X` at `n` is `0`. -/
 @[simp, grind =] theorem evalTotalSeq_eq_false_iff
     {c : Code} {X : ℕ → Bool} {h : IsTotalOn c X} {n : ℕ} :
@@ -253,20 +272,25 @@ section MassProblems
 Turing-computes some `Y ∈ P`. -/
 def MuchnikReducible (P Q : Set (ℕ → Bool)) : Prop :=
   ∀ X ∈ Q, ∃ Y ∈ P, TuringReducible (toSet Y).oracle (toSet X).oracle
+
 /-- Definitional unfolding of `Computability.MuchnikReducible`. -/
 theorem muchnikReducible_def (P Q : Set (ℕ → Bool)) : MuchnikReducible P Q =
     ∀ X ∈ Q, ∃ Y ∈ P, TuringReducible (toSet Y).oracle (toSet X).oracle := rfl
+
 /-- Logical characterization of `Computability.MuchnikReducible`. -/
 @[simp, grind =] theorem muchnikReducible_iff {P Q : Set (ℕ → Bool)} : MuchnikReducible P Q ↔
     ∀ X ∈ Q, ∃ Y ∈ P, TuringReducible (toSet Y).oracle (toSet X).oracle := Iff.rfl
+
 /-- Muchnik reducibility is reflexive on mass problems. -/
 @[refl] theorem MuchnikReducible.refl (P : Set (ℕ → Bool)) : MuchnikReducible P P :=
   fun X hX ↦ ⟨X, hX, TuringReducible.refl _⟩
+
 /-- Muchnik reducibility is transitive on mass problems. -/
 theorem MuchnikReducible.trans {P Q R : Set (ℕ → Bool)}
     (h₁ : MuchnikReducible P Q) (h₂ : MuchnikReducible Q R) : MuchnikReducible P R := by
   intro X hX; obtain ⟨Y, hY, hYX⟩ := h₂ X hX; obtain ⟨Z, hZ, hZY⟩ := h₁ Y hY
   exact ⟨Z, hZ, hZY.trans hYX⟩
+
 /-- Inclusion of mass problems reverses Muchnik reducibility: `Q ⊆ P → MuchnikReducible P Q`. -/
 theorem MuchnikReducible.of_subset {P Q : Set (ℕ → Bool)} (h : Q ⊆ P) : MuchnikReducible P Q :=
   fun X hX ↦ ⟨X, h hX, TuringReducible.refl _⟩
@@ -275,9 +299,11 @@ theorem MuchnikReducible.of_subset {P Q : Set (ℕ → Bool)} (h : Q ⊆ P) : Mu
 single-oracle program `c` uniformly maps every `X ∈ Q` to `evalTotalSeq c X h ∈ P`. -/
 def MedvedevReducible (P Q : Set (ℕ → Bool)) : Prop :=
   ∃ c : Code, ∀ X ∈ Q, ∃ h : IsTotalOn c X, evalTotalSeq c X h ∈ P
+
 /-- Definitional unfolding of `Computability.MedvedevReducible`. -/
 theorem medvedevReducible_def (P Q : Set (ℕ → Bool)) : MedvedevReducible P Q =
     ∃ c : Code, ∀ X ∈ Q, ∃ h : IsTotalOn c X, evalTotalSeq c X h ∈ P := rfl
+
 /-- Logical characterization of `Computability.MedvedevReducible`. -/
 @[simp, grind =] theorem medvedevReducible_iff {P Q : Set (ℕ → Bool)} : MedvedevReducible P Q ↔
     ∃ c : Code, ∀ X ∈ Q, ∃ h : IsTotalOn c X, evalTotalSeq c X h ∈ P := Iff.rfl
@@ -448,15 +474,19 @@ section UseBoundsAndStrongReducibilities
 computable and every `u ∈ Code.evalUse (boolOracle X) c n` satisfies `u ≤ φ n`. -/
 def HasUseBound (c : Code) (φ : ℕ → ℕ) : Prop :=
   Computable φ ∧ ∀ (X : ℕ → Bool) (n u : ℕ), u ∈ Code.evalUse (boolOracle X) c n → u ≤ φ n
+
 /-- Definitional unfolding of `Computability.HasUseBound`. -/
 theorem hasUseBound_def (c : Code) (φ : ℕ → ℕ) : HasUseBound c φ = (Computable φ ∧
     ∀ (X : ℕ → Bool) (n u : ℕ), u ∈ Code.evalUse (boolOracle X) c n → u ≤ φ n) := rfl
+
 /-- Logical characterization of `Computability.HasUseBound`. -/
 @[simp, grind =] theorem hasUseBound_iff {c : Code} {φ : ℕ → ℕ} : HasUseBound c φ ↔
     Computable φ ∧ ∀ (X : ℕ → Bool) (n u : ℕ), u ∈ Code.evalUse (boolOracle X) c n → u ≤ φ n :=
   Iff.rfl
+
 /-- Extracting computability of `φ` from `HasUseBound c φ`. -/
 theorem HasUseBound.computable {c : Code} {φ : ℕ → ℕ} (h : HasUseBound c φ) : Computable φ := h.1
+
 /-- Extracting the pointwise use inequality from `HasUseBound c φ`. -/
 theorem HasUseBound.le {c : Code} {φ : ℕ → ℕ} (h : HasUseBound c φ) (X : ℕ → Bool) (n u : ℕ)
     (hu : u ∈ Code.evalUse (boolOracle X) c n) : u ≤ φ n := h.2 X n u hu
@@ -465,15 +495,19 @@ theorem HasUseBound.le {c : Code} {φ : ℕ → ℕ} (h : HasUseBound c φ) (X :
 if `HasUseBound c φ` holds and `c` is total on every `X : ℕ → Bool`. -/
 def IsTruthTableReduction (c : Code) (φ : ℕ → ℕ) : Prop :=
   HasUseBound c φ ∧ ∀ X : ℕ → Bool, IsTotalOn c X
+
 /-- Definitional unfolding of `Computability.IsTruthTableReduction`. -/
 theorem isTruthTableReduction_def (c : Code) (φ : ℕ → ℕ) :
     IsTruthTableReduction c φ = (HasUseBound c φ ∧ ∀ X : ℕ → Bool, IsTotalOn c X) := rfl
+
 /-- Logical characterization of `Computability.IsTruthTableReduction`. -/
 @[simp, grind =] theorem isTruthTableReduction_iff {c : Code} {φ : ℕ → ℕ} :
     IsTruthTableReduction c φ ↔ HasUseBound c φ ∧ ∀ X : ℕ → Bool, IsTotalOn c X := Iff.rfl
+
 /-- Every truth-table reduction satisfies `HasUseBound c φ`. -/
 theorem IsTruthTableReduction.hasUseBound {c : Code} {φ : ℕ → ℕ}
     (h : IsTruthTableReduction c φ) : HasUseBound c φ := h.1
+
 /-- Every truth-table reduction is total on every `X : ℕ → Bool`. -/
 theorem IsTruthTableReduction.isTotalOn {c : Code} {φ : ℕ → ℕ}
     (h : IsTruthTableReduction c φ) (X : ℕ → Bool) : IsTotalOn c X := h.2 X
@@ -483,14 +517,17 @@ single truth-table reduction `(c, φ)`. -/
 def TruthTableMedvedevReducible (P Q : Set (ℕ → Bool)) : Prop :=
   ∃ (c : Code) (φ : ℕ → ℕ),
     IsTruthTableReduction c φ ∧ ∀ X ∈ Q, ∃ h : IsTotalOn c X, evalTotalSeq c X h ∈ P
+
 /-- Definitional unfolding of `Computability.TruthTableMedvedevReducible`. -/
 theorem truthTableMedvedevReducible_def (P Q : Set (ℕ → Bool)) :
     TruthTableMedvedevReducible P Q = ∃ (c : Code) (φ : ℕ → ℕ),
       IsTruthTableReduction c φ ∧ ∀ X ∈ Q, ∃ h : IsTotalOn c X, evalTotalSeq c X h ∈ P := rfl
+
 /-- Logical characterization of `Computability.TruthTableMedvedevReducible`. -/
 @[simp, grind =] theorem truthTableMedvedevReducible_iff {P Q : Set (ℕ → Bool)} :
     TruthTableMedvedevReducible P Q ↔ ∃ (c : Code) (φ : ℕ → ℕ),
       IsTruthTableReduction c φ ∧ ∀ X ∈ Q, ∃ h : IsTotalOn c X, evalTotalSeq c X h ∈ P := Iff.rfl
+
 /-- Every truth-table Medvedev reduction induces a Medvedev reduction. -/
 theorem TruthTableMedvedevReducible.medvedevReducible {P Q : Set (ℕ → Bool)}
     (h : TruthTableMedvedevReducible P Q) : MedvedevReducible P Q := by
@@ -499,12 +536,15 @@ theorem TruthTableMedvedevReducible.medvedevReducible {P Q : Set (ℕ → Bool)}
 /-- A program `c` is a **weak truth-table (wtt) reduction** with use bound `f`
 (`IsWttReduction c f`) if `HasUseBound c f` holds. -/
 def IsWttReduction (c : Code) (f : ℕ → ℕ) : Prop := HasUseBound c f
+
 /-- Definitional unfolding of `Computability.IsWttReduction`. -/
 theorem isWttReduction_def (c : Code) (f : ℕ → ℕ) :
     IsWttReduction c f = HasUseBound c f := rfl
+
 /-- Logical characterization of `Computability.IsWttReduction`. -/
 @[simp, grind =] theorem isWttReduction_iff {c : Code} {f : ℕ → ℕ} :
     IsWttReduction c f ↔ HasUseBound c f := Iff.rfl
+
 /-- Every truth-table reduction is a weak truth-table reduction with the same use bound. -/
 theorem IsTruthTableReduction.isWttReduction {c : Code} {φ : ℕ → ℕ}
     (h : IsTruthTableReduction c φ) : IsWttReduction c φ := h.hasUseBound
@@ -513,9 +553,11 @@ theorem IsTruthTableReduction.isWttReduction {c : Code} {φ : ℕ → ℕ}
 and computable use bound `f` with `IsWttReduction c f` computing `A` from `B`. -/
 def WttReducible (A B : ℕ → Bool) : Prop :=
   ∃ (c : Code) (f : ℕ → ℕ), IsWttReduction c f ∧ ∃ h : IsTotalOn c B, evalTotalSeq c B h = A
+
 /-- Definitional unfolding of `Computability.WttReducible`. -/
 theorem wttReducible_def (A B : ℕ → Bool) : WttReducible A B = ∃ (c : Code) (f : ℕ → ℕ),
     IsWttReduction c f ∧ ∃ h : IsTotalOn c B, evalTotalSeq c B h = A := rfl
+
 /-- Logical characterization of `Computability.WttReducible`. -/
 @[simp, grind =] theorem wttReducible_iff {A B : ℕ → Bool} : WttReducible A B ↔
     ∃ (c : Code) (f : ℕ → ℕ), IsWttReduction c f ∧ ∃ h : IsTotalOn c B, evalTotalSeq c B h = A :=

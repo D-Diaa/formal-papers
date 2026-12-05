@@ -550,6 +550,7 @@ private def d1Intervals : List SmoothInterval :=
    (1, 0, 1, -1, 3, 0, 9, -1, 0), (-1, 3, 0, 1, 2, 0, 2, 2, 1), (1, 2, 0, 0, 3, 0, 2, 5, -1)]
 
 private lemma check_d1_intervals : d1Intervals.all checkD1IntervalQ = true := by decide
+
 private lemma d1_intervals_cover : coversInterval (6, 1) d1Intervals (27, 1) = true := by decide
 
 private lemma d1_interval_sound {iv : SmoothInterval} (hiv : iv ∈ d1Intervals) {T : ℝ} {m : ℕ}
@@ -891,6 +892,7 @@ private def d2Intervals : List SmoothInterval :=
    (2, 1, 0, 1, 2, 0, 5, 1, 0), (1, 2, 0, 0, 3, 0, 9, 0, -1)]
 
 private lemma check_d2_intervals : d2Intervals.all checkD2IntervalQ = true := by decide
+
 private lemma d2_intervals_cover : coversInterval (1, 1) d2Intervals (27, 1) = true := by decide
 
 private lemma d2_interval_sound {iv : SmoothInterval} (hiv : iv ∈ d2Intervals)

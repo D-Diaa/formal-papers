@@ -59,8 +59,10 @@ def map (φ : C(Q, R)) : C(TauCeti.ClosedUnitPath Q, TauCeti.ClosedUnitPath R) w
 /-- Underlying-path formula for `PaperLib.ClosedUnitPath.map φ`. -/
 theorem map_def (φ : C(Q, R)) :
     Subtype.val ∘ map φ = fun p : TauCeti.ClosedUnitPath Q ↦ φ.comp p.1 := by rfl
+
 @[simp, grind =] theorem coe_map (φ : C(Q, R)) (p : TauCeti.ClosedUnitPath Q) :
     (map φ p : C(I, R)) = φ.comp p.1 := by rfl
+
 /-- Pointwise evaluation formula for `PaperLib.ClosedUnitPath.map φ p`. -/
 @[grind =] theorem map_apply (φ : C(Q, R)) (p : TauCeti.ClosedUnitPath Q) (t : I) :
     (map φ p).1 t = φ (p.1 t) := by rfl
@@ -105,14 +107,19 @@ def symmHomeomorph : TauCeti.ClosedUnitPath Q ≃ₜ TauCeti.ClosedUnitPath Q wh
 /-- Underlying-path formula for `PaperLib.ClosedUnitPath.symmHomeomorph`. -/
 theorem symmHomeomorph_def (p : TauCeti.ClosedUnitPath Q) :
     (symmHomeomorph Q p : C(I, Q)) = p.1.comp ⟨σ, continuous_symm⟩ := by rfl
+
 @[simp, grind =] theorem symmHomeomorph_apply (p : TauCeti.ClosedUnitPath Q) (t : I) :
     (symmHomeomorph Q p).1 t = p.1 (σ t) := by rfl
+
 @[simp] theorem symmHomeomorph_symm : (symmHomeomorph Q).symm = symmHomeomorph Q := by rfl
+
 /-- Pointwise evaluation formula for `(PaperLib.ClosedUnitPath.symmHomeomorph Q).symm`. -/
 @[grind =] theorem symmHomeomorph_symm_apply (p : TauCeti.ClosedUnitPath Q) (t : I) :
     ((symmHomeomorph Q).symm p).1 t = p.1 (σ t) := by rfl
+
 @[simp, grind =] theorem symmHomeomorph_self (p : TauCeti.ClosedUnitPath Q) :
     symmHomeomorph Q (symmHomeomorph Q p) = p := (symmHomeomorph Q).left_inv p
+
 @[simp, grind =] theorem symmHomeomorph_const (q : Q) :
     symmHomeomorph Q ⟨_root_.ContinuousMap.const I q, rfl⟩ =
       ⟨_root_.ContinuousMap.const I q, rfl⟩ :=
@@ -167,16 +174,21 @@ def freeLoopSymmHomeomorph : C(Circle, Q) ≃ₜ C(Circle, Q) where
 /-- Definitional formula for `PaperLib.freeLoopSymmHomeomorph`. -/
 theorem freeLoopSymmHomeomorph_def (γ : C(Circle, Q)) :
     freeLoopSymmHomeomorph Q γ = γ.comp ⟨Inv.inv, continuous_inv⟩ := by rfl
+
 @[simp, grind =] theorem freeLoopSymmHomeomorph_apply (γ : C(Circle, Q)) (z : Circle) :
     freeLoopSymmHomeomorph Q γ z = γ z⁻¹ := by rfl
+
 @[simp] theorem freeLoopSymmHomeomorph_symm :
     (freeLoopSymmHomeomorph Q).symm = freeLoopSymmHomeomorph Q := by rfl
+
 /-- Pointwise evaluation formula for `(PaperLib.freeLoopSymmHomeomorph Q).symm`. -/
 @[grind =] theorem freeLoopSymmHomeomorph_symm_apply (γ : C(Circle, Q)) (z : Circle) :
     (freeLoopSymmHomeomorph Q).symm γ z = γ z⁻¹ := by rfl
+
 @[simp, grind =] theorem freeLoopSymmHomeomorph_self (γ : C(Circle, Q)) :
     freeLoopSymmHomeomorph Q (freeLoopSymmHomeomorph Q γ) = γ :=
   (freeLoopSymmHomeomorph Q).left_inv γ
+
 @[simp, grind =] theorem freeLoopSymmHomeomorph_const (q : Q) :
     freeLoopSymmHomeomorph Q (_root_.ContinuousMap.const Circle q) =
       _root_.ContinuousMap.const Circle q :=
@@ -224,10 +236,13 @@ def basedMapCircleOneSymmHomeomorph (x : Q) : BasedMap Circle Q 1 x ≃ₜ Based
 theorem basedMapCircleOneSymmHomeomorph_def (x : Q) :
     Subtype.val ∘ basedMapCircleOneSymmHomeomorph Q x =
       fun f : BasedMap Circle Q 1 x ↦ freeLoopSymmHomeomorph Q f.1 := by rfl
+
 @[simp, grind =] theorem coe_basedMapCircleOneSymmHomeomorph (x : Q) (f : BasedMap Circle Q 1 x) :
     (basedMapCircleOneSymmHomeomorph Q x f).1 = freeLoopSymmHomeomorph Q f.1 := by rfl
+
 @[simp] theorem basedMapCircleOneSymmHomeomorph_symm (x : Q) :
     (basedMapCircleOneSymmHomeomorph Q x).symm = basedMapCircleOneSymmHomeomorph Q x := by rfl
+
 @[simp, grind =] theorem basedMapCircleOneSymmHomeomorph_self (x : Q) (f : BasedMap Circle Q 1 x) :
     basedMapCircleOneSymmHomeomorph Q x (basedMapCircleOneSymmHomeomorph Q x f) = f :=
   (basedMapCircleOneSymmHomeomorph Q x).left_inv f
@@ -260,6 +275,7 @@ def circleRotateFreeLoop (w : Circle) : C(Circle, Q) ≃ₜ C(Circle, Q) where
 /-- Definitional formula for `PaperLib.circleRotateFreeLoop`. -/
 theorem circleRotateFreeLoop_def (w : Circle) (γ : C(Circle, Q)) :
     circleRotateFreeLoop w γ = γ.comp ⟨fun z ↦ w⁻¹ * z, by fun_prop⟩ := by rfl
+
 @[simp, grind =] theorem circleRotateFreeLoop_apply (w : Circle) (γ : C(Circle, Q)) (z : Circle) :
     circleRotateFreeLoop w γ z = γ (w⁻¹ * z) := by rfl
 
@@ -309,6 +325,7 @@ def circleRotateFreeLoopMap : C(Circle × C(Circle, Q), C(Circle, Q)) where
 theorem circleRotateFreeLoopMap_def :
     (circleRotateFreeLoopMap Q : Circle × C(Circle, Q) → C(Circle, Q)) =
       fun p ↦ circleRotateFreeLoop p.1 p.2 := by rfl
+
 @[simp, grind =] theorem circleRotateFreeLoopMap_apply (p : Circle × C(Circle, Q)) :
     circleRotateFreeLoopMap Q p = circleRotateFreeLoop p.1 p.2 := by rfl
 
@@ -372,6 +389,7 @@ def mapContractibleLoops (φ : C(Q, R)) : C(contractibleLoops Q, contractibleLoo
 /-- Underlying-map formula for `PaperLib.mapContractibleLoops`. -/
 theorem mapContractibleLoops_def (φ : C(Q, R)) :
     Subtype.val ∘ mapContractibleLoops φ = fun γ : contractibleLoops Q ↦ φ.comp γ.1 := by rfl
+
 @[simp, grind =] theorem coe_mapContractibleLoops (φ : C(Q, R)) (γ : contractibleLoops Q) :
     (mapContractibleLoops φ γ : C(Circle, R)) = φ.comp γ.1 := by rfl
 
@@ -427,14 +445,18 @@ def contractibleLoopsSymmHomeomorph : contractibleLoops Q ≃ₜ contractibleLoo
 theorem contractibleLoopsSymmHomeomorph_def :
     Subtype.val ∘ contractibleLoopsSymmHomeomorph Q =
       fun γ : contractibleLoops Q ↦ freeLoopSymmHomeomorph Q γ.1 := by rfl
+
 @[simp, grind =] theorem coe_contractibleLoopsSymmHomeomorph (γ : contractibleLoops Q) :
     (contractibleLoopsSymmHomeomorph Q γ : C(Circle, Q)) = freeLoopSymmHomeomorph Q γ.1 := by rfl
+
 @[simp] theorem contractibleLoopsSymmHomeomorph_symm :
     (contractibleLoopsSymmHomeomorph Q).symm = contractibleLoopsSymmHomeomorph Q := by rfl
+
 /-- Underlying circle map of `(PaperLib.contractibleLoopsSymmHomeomorph Q).symm γ`. -/
 @[grind =] theorem coe_contractibleLoopsSymmHomeomorph_symm (γ : contractibleLoops Q) :
     ((contractibleLoopsSymmHomeomorph Q).symm γ : C(Circle, Q)) =
       freeLoopSymmHomeomorph Q γ.1 := by rfl
+
 @[simp, grind =] theorem contractibleLoopsSymmHomeomorph_self (γ : contractibleLoops Q) :
     contractibleLoopsSymmHomeomorph Q (contractibleLoopsSymmHomeomorph Q γ) = γ :=
   (contractibleLoopsSymmHomeomorph Q).left_inv γ
@@ -444,9 +466,11 @@ theorem contractibleLoopsSymmHomeomorph_def :
     (γ : contractibleLoops Q) :
     basepointContractibleLoop (contractibleLoopsSymmHomeomorph Q γ) =
       basepointContractibleLoop γ := by simp
+
 @[simp, grind =] theorem contractibleLoopsSymmHomeomorph_constContractibleLoop (q : Q) :
     contractibleLoopsSymmHomeomorph Q (constContractibleLoop q) = constContractibleLoop q :=
   Subtype.ext (by simp)
+
 @[simp, grind =] theorem mapContractibleLoops_contractibleLoopsSymmHomeomorph
     (φ : C(Q, R)) (γ : contractibleLoops Q) :
     mapContractibleLoops φ (contractibleLoopsSymmHomeomorph Q γ) =
@@ -481,19 +505,24 @@ def circleRotateContractibleLoops (w : Circle) : contractibleLoops Q ≃ₜ cont
 theorem circleRotateContractibleLoops_def (w : Circle) :
     Subtype.val ∘ circleRotateContractibleLoops (Q := Q) w =
       fun γ : contractibleLoops Q ↦ circleRotateFreeLoop w γ.1 := by rfl
+
 @[simp, grind =] theorem coe_circleRotateContractibleLoops (w : Circle) (γ : contractibleLoops Q) :
     (circleRotateContractibleLoops w γ : C(Circle, Q)) = circleRotateFreeLoop w γ.1 := by rfl
+
 @[simp, grind =] theorem circleRotateContractibleLoops_one :
     circleRotateContractibleLoops (Q := Q) 1 = Homeomorph.refl (contractibleLoops Q) := by
   ext γ; simp
+
 /-- Group-action law `(w₁ * w₂) · γ = w₁ · (w₂ · γ)` on `TauCeti.contractibleLoops Q`. -/
 theorem circleRotateContractibleLoops_mul (w₁ w₂ : Circle) (γ : contractibleLoops Q) :
     circleRotateContractibleLoops (w₁ * w₂) γ =
       circleRotateContractibleLoops w₁ (circleRotateContractibleLoops w₂ γ) :=
   Subtype.ext (circleRotateFreeLoop_mul w₁ w₂ γ.1)
+
 @[simp, grind =] theorem circleRotateContractibleLoops_symm (w : Circle) :
     (circleRotateContractibleLoops (Q := Q) w).symm = circleRotateContractibleLoops w⁻¹ :=
   Homeomorph.ext fun _ ↦ rfl
+
 @[simp, grind =] theorem circleRotateContractibleLoops_constContractibleLoop (w : Circle) (q : Q) :
     circleRotateContractibleLoops w (constContractibleLoop q) = constContractibleLoop q :=
   Subtype.ext (by simp)
@@ -644,20 +673,26 @@ theorem polarReflect_def (u : TauCeti.Sphere2) :
     (polarReflect u : EuclideanSpace ℝ (Fin 3)) =
       !₂[-(u : EuclideanSpace ℝ (Fin 3)) 0, (u : EuclideanSpace ℝ (Fin 3)) 1,
         (u : EuclideanSpace ℝ (Fin 3)) 2] := by rfl
+
 @[simp, grind =] theorem polarReflect_apply_zero (u : TauCeti.Sphere2) :
     (polarReflect u : EuclideanSpace ℝ (Fin 3)) 0 = -(u : EuclideanSpace ℝ (Fin 3)) 0 := by rfl
+
 @[simp, grind =] theorem polarReflect_apply_one (u : TauCeti.Sphere2) :
     (polarReflect u : EuclideanSpace ℝ (Fin 3)) 1 = (u : EuclideanSpace ℝ (Fin 3)) 1 := by rfl
+
 @[simp, grind =] theorem polarReflect_apply_two (u : TauCeti.Sphere2) :
     (polarReflect u : EuclideanSpace ℝ (Fin 3)) 2 = (u : EuclideanSpace ℝ (Fin 3)) 2 := by rfl
+
 /-- `PaperLib.Sphere2.polarReflect` is self-inverse as a homeomorphism. -/
 @[simp] theorem polarReflect_symm : polarReflect.symm = polarReflect := by rfl
+
 @[simp, grind =] theorem polarReflect_polarReflect (u : TauCeti.Sphere2) :
     polarReflect (polarReflect u) = u := polarReflect.left_inv u
 
 /-- Polar reflection exchanges `TauCeti.Sphere2.north` and `TauCeti.Sphere2.south`. -/
 @[simp, grind =] theorem polarReflect_north : polarReflect north = south :=
   Subtype.ext (PiLp.ext fun i ↦ by fin_cases i <;> simp)
+
 /-- Polar reflection sends `TauCeti.Sphere2.south` to `TauCeti.Sphere2.north`. -/
 @[simp, grind =] theorem polarReflect_south : polarReflect south = north :=
   Subtype.ext (PiLp.ext fun i ↦ by fin_cases i <;> simp)
@@ -685,20 +720,26 @@ theorem equatorialConj_def (u : TauCeti.Sphere2) :
     (equatorialConj u : EuclideanSpace ℝ (Fin 3)) =
       !₂[(u : EuclideanSpace ℝ (Fin 3)) 0, (u : EuclideanSpace ℝ (Fin 3)) 1,
         -(u : EuclideanSpace ℝ (Fin 3)) 2] := by rfl
+
 @[simp, grind =] theorem equatorialConj_apply_zero (u : TauCeti.Sphere2) :
     (equatorialConj u : EuclideanSpace ℝ (Fin 3)) 0 = (u : EuclideanSpace ℝ (Fin 3)) 0 := by rfl
+
 @[simp, grind =] theorem equatorialConj_apply_one (u : TauCeti.Sphere2) :
     (equatorialConj u : EuclideanSpace ℝ (Fin 3)) 1 = (u : EuclideanSpace ℝ (Fin 3)) 1 := by rfl
+
 @[simp, grind =] theorem equatorialConj_apply_two (u : TauCeti.Sphere2) :
     (equatorialConj u : EuclideanSpace ℝ (Fin 3)) 2 = -(u : EuclideanSpace ℝ (Fin 3)) 2 := by rfl
+
 /-- `PaperLib.Sphere2.equatorialConj` is self-inverse as a homeomorphism. -/
 @[simp] theorem equatorialConj_symm : equatorialConj.symm = equatorialConj := by rfl
+
 @[simp, grind =] theorem equatorialConj_equatorialConj (u : TauCeti.Sphere2) :
     equatorialConj (equatorialConj u) = u := equatorialConj.left_inv u
 
 /-- Equatorial conjugation fixes both `TauCeti.Sphere2.north` and `TauCeti.Sphere2.south`. -/
 @[simp, grind =] theorem equatorialConj_north : equatorialConj north = north :=
   Subtype.ext (PiLp.ext fun i ↦ by fin_cases i <;> simp)
+
 /-- Equatorial conjugation fixes `TauCeti.Sphere2.south`. -/
 @[simp, grind =] theorem equatorialConj_south : equatorialConj south = south :=
   Subtype.ext (PiLp.ext fun i ↦ by fin_cases i <;> simp)
@@ -819,18 +860,22 @@ theorem basedMapSphere2EquatorialConjHomeomorph_def (x₀ : Q) :
     Subtype.val ∘ basedMapSphere2EquatorialConjHomeomorph Q x₀ =
       fun f : BasedMap TauCeti.Sphere2 Q TauCeti.Sphere2.north x₀ ↦
         f.1.comp (Sphere2.equatorialConj : C(TauCeti.Sphere2, TauCeti.Sphere2)) := by rfl
+
 @[simp, grind =] theorem coe_basedMapSphere2EquatorialConjHomeomorph (x₀ : Q)
     (f : BasedMap TauCeti.Sphere2 Q TauCeti.Sphere2.north x₀) :
     (basedMapSphere2EquatorialConjHomeomorph Q x₀ f).1 =
       f.1.comp (Sphere2.equatorialConj : C(TauCeti.Sphere2, TauCeti.Sphere2)) := by rfl
+
 @[simp] theorem basedMapSphere2EquatorialConjHomeomorph_symm (x₀ : Q) :
     (basedMapSphere2EquatorialConjHomeomorph Q x₀).symm =
       basedMapSphere2EquatorialConjHomeomorph Q x₀ := by rfl
+
 @[simp, grind =] theorem basedMapSphere2EquatorialConjHomeomorph_self (x₀ : Q)
     (f : BasedMap TauCeti.Sphere2 Q TauCeti.Sphere2.north x₀) :
     basedMapSphere2EquatorialConjHomeomorph Q x₀
       (basedMapSphere2EquatorialConjHomeomorph Q x₀ f) = f :=
   (basedMapSphere2EquatorialConjHomeomorph Q x₀).left_inv f
+
 /-- Under `TauCeti.basedMapSphere2HomeomorphBasedConstLoopPath`, `PaperLib.Sphere2.equatorialConj`
 reverses each loop. -/
 @[simp, grind =] theorem basedMapSphere2HomeomorphBasedConstLoopPath_equatorialConj
@@ -839,6 +884,7 @@ reverses each loop. -/
       (basedMapSphere2EquatorialConjHomeomorph Q x₀ f)).1.1 t =
       freeLoopSymmHomeomorph Q ((basedMapSphere2HomeomorphBasedConstLoopPath x₀ f).1.1 t) := by
   ext z; simp
+
 /-- Under `TauCeti.basedMapSphere2HomeomorphBasedContractibleConstLoopPath`,
 `PaperLib.Sphere2.equatorialConj` reverses each contractible loop. -/
 @[simp, grind =] theorem basedMapSphere2HomeomorphBasedContractibleConstLoopPath_equatorialConj

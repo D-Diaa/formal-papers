@@ -50,6 +50,7 @@ def IsHaarSubspace (V : Submodule ℝ C(X, ℝ)) (n : ℕ) : Prop :=
 theorem isHaarSubspace_def (V : Submodule ℝ C(X, ℝ)) (n : ℕ) :
     IsHaarSubspace V n ↔ Nonempty (V ≃ₗ[ℝ] (Fin n → ℝ)) ∧
       ∀ ⦃v : C(X, ℝ)⦄, v ∈ V → v ≠ 0 → ∀ ⦃x : Fin n → X⦄, Injective x → ∃ j, v (x j) ≠ 0 := Iff.rfl
+
 /-- Implicit-binder equivalence characterizing `ContinuousMap.IsHaarSubspace`. -/
 @[grind =] theorem isHaarSubspace_iff {V : Submodule ℝ C(X, ℝ)} {n : ℕ} :
     IsHaarSubspace V n ↔ Nonempty (V ≃ₗ[ℝ] (Fin n → ℝ)) ∧
@@ -76,6 +77,7 @@ theorem IsHaarSubspace.eq_of_isHaarSubspace {V : Submodule ℝ C(X, ℝ)} {m n :
   · rw [Submodule.eq_bot_iff]; exact fun v hv ↦
       congrArg Subtype.val (e.injective (Subsingleton.elim (e ⟨v, hv⟩) (e 0)))
   · rw [Submodule.mem_bot] at hv; exact (hv0 hv).elim
+
 /-- The zero subspace `⊥ : Submodule ℝ C(X, ℝ)` is a `0`-dimensional Haar subspace. -/
 @[grind .] theorem isHaarSubspace_bot : IsHaarSubspace (⊥ : Submodule ℝ C(X, ℝ)) 0 :=
   isHaarSubspace_zero_iff.mpr rfl
@@ -108,18 +110,22 @@ theorem IsHaarSubspace.le_card_of_fintype [Fintype X] {V : Submodule ℝ C(X, �
 /-- The **joint node evaluation linear map** `E_x : V →ₗ[ℝ] (Fin n → ℝ)` at `x : Fin n → X`. -/
 def haarEvalLinearMap (V : Submodule ℝ C(X, ℝ)) {n : ℕ} (x : Fin n → X) : V →ₗ[ℝ] (Fin n → ℝ) :=
   ⟨⟨fun v j ↦ v.1 (x j), fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 /-- Definitional equation for `ContinuousMap.haarEvalLinearMap`. -/
 theorem haarEvalLinearMap_def (V : Submodule ℝ C(X, ℝ)) {n : ℕ} (x : Fin n → X) :
     ⇑(haarEvalLinearMap V x) = fun (v : V) (j : Fin n) ↦ v.1 (x j) := rfl
+
 @[simp, grind =] theorem haarEvalLinearMap_apply (V : Submodule ℝ C(X, ℝ)) {n : ℕ} (x : Fin n → X)
     (v : V) (j : Fin n) : haarEvalLinearMap V x v j = v.1 (x j) := rfl
 
 /-- The **generalized Vandermonde (Haar) matrix** `M_b(x) = (b k (x j))_{j, k}`. -/
 def haarMatrix {n : ℕ} (b : Fin n → C(X, ℝ)) (x : Fin n → X) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun j k ↦ b k (x j)
+
 /-- Definitional equation for `ContinuousMap.haarMatrix`. -/
 theorem haarMatrix_def {n : ℕ} (b : Fin n → C(X, ℝ)) (x : Fin n → X) :
     haarMatrix b x = Matrix.of fun j k ↦ b k (x j) := rfl
+
 @[simp, grind =] theorem haarMatrix_apply {n : ℕ} (b : Fin n → C(X, ℝ)) (x : Fin n → X)
     (j k : Fin n) : haarMatrix b x j k = b k (x j) := rfl
 
@@ -176,11 +182,13 @@ theorem isHaarSubspace_iff_bijective_haarEvalLinearMap {V : Submodule ℝ C(X, �
     (b : Module.Basis (Fin n) ℝ V) :
     IsHaarSubspace V n ↔ ∀ x : Fin n → X, Injective x → Bijective (haarEvalLinearMap V x) :=
   (isHaarSubspace_tfae b).out 1 2
+
 /-- Lagrange interpolation characterization of Haar subspaces for a subspace with basis `b`. -/
 theorem isHaarSubspace_iff_existsUnique_eval {V : Submodule ℝ C(X, ℝ)} {n : ℕ}
     (b : Module.Basis (Fin n) ℝ V) : IsHaarSubspace V n ↔
       ∀ x : Fin n → X, Injective x → ∀ y : Fin n → ℝ, ∃! v : V, ∀ j : Fin n, v.1 (x j) = y j :=
   (isHaarSubspace_tfae b).out 1 3
+
 /-- Generalized Vandermonde determinant characterization of Haar subspaces with basis `b`. -/
 theorem isHaarSubspace_iff_det_haarMatrix_ne_zero {V : Submodule ℝ C(X, ℝ)} {n : ℕ}
     (b : Module.Basis (Fin n) ℝ V) : IsHaarSubspace V n ↔
@@ -331,6 +339,7 @@ private lemma zero_mem_convexHull_extremalEval {X : Type*} [TopologicalSpace X] 
         |f x_star - v₀ x_star| + |ε * w x_star| := by
       simpa [sub_add_eq_sub_sub] using abs_sub (f x_star - v₀ x_star) (ε * w x_star)
     linarith
+
 private lemma isChebyshev_of_isHaarSubspace_basis {X : Type*} [TopologicalSpace X] [CompactSpace X]
     {V : Submodule ℝ C(X, ℝ)} {n : ℕ} (b : Module.Basis (Fin n) ℝ V)
     (hHaar : IsHaarSubspace V n) : NormedSpace.IsChebyshev (V : Set C(X, ℝ)) := by
@@ -418,6 +427,7 @@ private lemma isChebyshev_of_isHaarSubspace_basis {X : Type*} [TopologicalSpace 
   obtain ⟨emb_n⟩ := Function.Embedding.nonempty_of_card_le hcard_le'
   exact hne <| sub_eq_zero.mp <| hHaar.eq_zero_of_forall_eval_eq_zero (V.sub_mem hv₁.1 hv₂.1)
     (hy_inj.comp emb_n.injective) fun j ↦ sub_eq_zero.mpr (hagree (emb_n j))
+
 private lemma isHaarSubspace_of_isChebyshev_basis {X : Type*} [TopologicalSpace X] [CompactSpace X]
     [T2Space X] {V : Submodule ℝ C(X, ℝ)} {n : ℕ} (b : Module.Basis (Fin n) ℝ V)
     (hCheb : NormedSpace.IsChebyshev (V : Set C(X, ℝ))) : IsHaarSubspace V n := by
@@ -551,9 +561,11 @@ private lemma not_isHaarSubspace_of_continuous_det_neg {X : Type*} [TopologicalS
 def planarTripod : Set (ℝ × ℝ) :=
   {(s, (0 : ℝ)) | s ∈ Set.Icc (0 : ℝ) 1} ∪
     {((0 : ℝ), s) | s ∈ Set.Icc (0 : ℝ) 1} ∪ {(-s, (0 : ℝ)) | s ∈ Set.Icc (0 : ℝ) 1}
+
 /-- Definitional equation for `ContinuousMap.planarTripod`. -/
 theorem planarTripod_def : planarTripod = {(s, (0 : ℝ)) | s ∈ Set.Icc (0 : ℝ) 1} ∪
     {((0 : ℝ), s) | s ∈ Set.Icc (0 : ℝ) 1} ∪ {(-s, (0 : ℝ)) | s ∈ Set.Icc (0 : ℝ) 1} := rfl
+
 @[simp, grind =] theorem mem_planarTripod_iff {p : ℝ × ℝ} : p ∈ planarTripod ↔
     (p.1 ∈ Set.Icc (-1 : ℝ) 1 ∧ p.2 = 0) ∨ (p.1 = 0 ∧ p.2 ∈ Set.Icc (0 : ℝ) 1) := by
   rcases p with ⟨u, v⟩
@@ -573,11 +585,14 @@ theorem isCompact_planarTripod : IsCompact planarTripod :=
   ((isCompact_Icc.image (continuous_id.prodMk continuous_const)).union
     (isCompact_Icc.image (continuous_const.prodMk continuous_id))).union
     (isCompact_Icc.image (continuous_neg.prodMk continuous_const))
+
 /-- Compactness of `planarTripod` as a subtype of `ℝ × ℝ`. -/
 instance instCompactSpacePlanarTripod : CompactSpace planarTripod :=
   isCompact_iff_compactSpace.mp isCompact_planarTripod
+
 /-- Nonemptiness of `planarTripod` witnessed by `(0, 0)`. -/
 instance instNonemptyPlanarTripod : Nonempty planarTripod := ⟨⟨(0, 0), by simp⟩⟩
+
 /-- Nontriviality of `planarTripod` witnessed by `(0, 0)` and `(1, 0)`. -/
 instance instNontrivialPlanarTripod : Nontrivial planarTripod :=
   ⟨⟨(0, 0), by simp⟩, ⟨(1, 0), by simp⟩, fun h ↦ by
@@ -603,12 +618,14 @@ private noncomputable def tripodPath0 (t : Set.Icc (0 : ℝ) 1) : planarTripod :
     have := t.2.1; have := t.2.2; rw [mem_planarTripod_iff]; split_ifs
     exacts [Or.inl ⟨⟨by linarith, by linarith⟩, rfl⟩, Or.inl ⟨⟨by norm_num, by norm_num⟩, rfl⟩,
       Or.inl ⟨⟨by linarith, by linarith⟩, rfl⟩, Or.inr ⟨rfl, by linarith, by linarith⟩]⟩
+
 private noncomputable def tripodPath1 (t : Set.Icc (0 : ℝ) 1) : planarTripod :=
   ⟨if t.1 ≤ 1 / 3 then (0, 1) else if t.1 ≤ 1 / 2 then (0, 3 - 6 * t.1)
     else if t.1 ≤ 2 / 3 then (6 * t.1 - 3, 0) else (1, 0), by
     have := t.2.1; have := t.2.2; rw [mem_planarTripod_iff]; split_ifs
     exacts [Or.inr ⟨rfl, by norm_num, by norm_num⟩, Or.inr ⟨rfl, by linarith, by linarith⟩,
       Or.inl ⟨⟨by linarith, by linarith⟩, rfl⟩, Or.inl ⟨⟨by norm_num, by norm_num⟩, rfl⟩]⟩
+
 private lemma continuous_tripodPath0 : Continuous tripodPath0 := by
   refine Continuous.subtype_mk (Continuous.if_le (by fun_prop)
     (Continuous.if_le (by fun_prop) (Continuous.if_le (by fun_prop) (by fun_prop)
@@ -617,6 +634,7 @@ private lemma continuous_tripodPath0 : Continuous tripodPath0 := by
         simp only [show t.1 ≤ 11 / 12 by linarith, ↓reduceIte]; ext <;> linarith)
     continuous_subtype_val continuous_const fun t _ ↦ by
       simp only [show t.1 ≤ 5 / 6 by linarith, ↓reduceIte]; ext <;> linarith) _
+
 private lemma continuous_tripodPath1 : Continuous tripodPath1 := by
   refine Continuous.subtype_mk (Continuous.if_le (by fun_prop)
     (Continuous.if_le (by fun_prop) (Continuous.if_le (by fun_prop) (by fun_prop)
@@ -778,18 +796,22 @@ theorem not_isChebyshev_even {T : ℝ} [Fact (0 < T)] {m : ℕ} (hm : 1 ≤ m)
 /-- The `k`-th real cosine Fourier mode `x ↦ (fourier k x).re` on `AddCircle T`. -/
 noncomputable def realFourierCos (T : ℝ) (k : ℕ) : C(AddCircle T, ℝ) :=
   ⟨fun x ↦ (@fourier T (k : ℤ) x).re, Complex.continuous_re.comp (@fourier T (k : ℤ)).continuous⟩
+
 /-- Definitional equation for `AddCircle.realFourierCos`. -/
 theorem realFourierCos_def (T : ℝ) (k : ℕ) :
     ⇑(realFourierCos T k) = fun x : AddCircle T ↦ (@fourier T (k : ℤ) x).re := rfl
+
 @[simp, grind =] theorem realFourierCos_apply (T : ℝ) (k : ℕ) (x : AddCircle T) :
     realFourierCos T k x = (@fourier T (k : ℤ) x).re := rfl
 
 /-- The `k`-th real sine Fourier mode `x ↦ (fourier k x).im` on `AddCircle T`. -/
 noncomputable def realFourierSin (T : ℝ) (k : ℕ) : C(AddCircle T, ℝ) :=
   ⟨fun x ↦ (@fourier T (k : ℤ) x).im, Complex.continuous_im.comp (@fourier T (k : ℤ)).continuous⟩
+
 /-- Definitional equation for `AddCircle.realFourierSin`. -/
 theorem realFourierSin_def (T : ℝ) (k : ℕ) :
     ⇑(realFourierSin T k) = fun x : AddCircle T ↦ (@fourier T (k : ℤ) x).im := rfl
+
 @[simp, grind =] theorem realFourierSin_apply (T : ℝ) (k : ℕ) (x : AddCircle T) :
     realFourierSin T k x = (@fourier T (k : ℤ) x).im := rfl
 
@@ -797,6 +819,7 @@ theorem realFourierSin_def (T : ℝ) (k : ℕ) :
 most `N`, spanned over `ℝ` by `realFourierCos T k` and `realFourierSin T k` for `0 ≤ k ≤ N`. -/
 noncomputable def realTrigPolySubspace (T : ℝ) (N : ℕ) : Submodule ℝ C(AddCircle T, ℝ) :=
   Submodule.span ℝ ((realFourierCos T '' Set.Iic N) ∪ (realFourierSin T '' Set.Iic N))
+
 /-- Definitional equation for `AddCircle.realTrigPolySubspace`. -/
 theorem realTrigPolySubspace_def (T : ℝ) (N : ℕ) : realTrigPolySubspace T N =
     Submodule.span ℝ ((realFourierCos T '' Set.Iic N) ∪ (realFourierSin T '' Set.Iic N)) := rfl
@@ -804,6 +827,7 @@ theorem realTrigPolySubspace_def (T : ℝ) (N : ℕ) : realTrigPolySubspace T N 
 private noncomputable def realTrigBasisFun (T : ℝ) (N : ℕ) (i : Fin (2 * N + 1)) :
     C(AddCircle T, ℝ) :=
   if i.1 ≤ N then realFourierCos T i.1 else realFourierSin T (i.1 - N)
+
 private lemma range_realTrigBasisFun_span_eq (T : ℝ) (N : ℕ) :
     Submodule.span ℝ (Set.range (realTrigBasisFun T N)) = realTrigPolySubspace T N := by
   refine le_antisymm (Submodule.span_le.mpr ?_) (Submodule.span_le.mpr ?_)
@@ -818,13 +842,16 @@ private lemma range_realTrigBasisFun_span_eq (T : ℝ) (N : ℕ) :
         exact Submodule.zero_mem _
       · exact Submodule.subset_span ⟨⟨k + N, by omega⟩,
           by simp [realTrigBasisFun, show ¬ (k + N ≤ N) by omega]⟩
+
 private noncomputable def trigModePoly (N : ℕ) (j : Fin (2 * N + 1)) : ℂ[X] :=
   if j.1 ≤ N then
     (2⁻¹ : ℂ) • ((Polynomial.X : ℂ[X]) ^ (N + j.1) + (Polynomial.X : ℂ[X]) ^ (N - j.1))
   else (-Complex.I / 2 : ℂ) •
     ((Polynomial.X : ℂ[X]) ^ (N + (j.1 - N)) - (Polynomial.X : ℂ[X]) ^ (N - (j.1 - N)))
+
 private noncomputable def trigLaurentPoly (N : ℕ) (g : Fin (2 * N + 1) → ℝ) : ℂ[X] :=
   ∑ j : Fin (2 * N + 1), (g j : ℂ) • trigModePoly N j
+
 private lemma trigLaurentPoly_degree_le (N : ℕ) (g : Fin (2 * N + 1) → ℝ) :
     (trigLaurentPoly N g).degree ≤ (2 * N : ℕ) := by
   refine (Polynomial.degree_sum_le _ _).trans (Finset.sup_le fun j _ ↦ ?_)
@@ -836,6 +863,7 @@ private lemma trigLaurentPoly_degree_le (N : ℕ) (g : Fin (2 * N + 1) → ℝ) 
       max_le (hpow (by omega)) (hpow (by omega))
   · exact (Polynomial.degree_smul_le _ _).trans <| (Polynomial.degree_sub_le _ _).trans <|
       max_le (hpow (by omega)) (hpow (by omega))
+
 private lemma trigLaurentPoly_eval (T : ℝ) (N : ℕ) (g : Fin (2 * N + 1) → ℝ) (x : AddCircle T) :
     (trigLaurentPoly N g).eval (AddCircle.toCircle x : ℂ) = ((AddCircle.toCircle x : ℂ)) ^ N *
       (((∑ j : Fin (2 * N + 1), g j • realTrigBasisFun T N j) x : ℝ) : ℂ) := by
@@ -869,6 +897,7 @@ private lemma trigLaurentPoly_eval (T : ℝ) (N : ℕ) (g : Fin (2 * N + 1) → 
       rw [fourier_neg, Complex.sub_conj]; push_cast
       linear_combination ((@fourier T (k : ℤ) x).im : ℂ) * Complex.I_sq
     rw [him, (hpow k).1, (hpow k).2, pow_add, ← hcancel hkN]; ring
+
 private lemma trigLaurentPoly_eq_zero_iff (N : ℕ) (g : Fin (2 * N + 1) → ℝ) :
     trigLaurentPoly N g = 0 ↔ g = 0 := by
   refine ⟨fun h0 ↦ funext fun i ↦ ?_, fun hg ↦ by simp [trigLaurentPoly, hg]⟩; change g i = 0

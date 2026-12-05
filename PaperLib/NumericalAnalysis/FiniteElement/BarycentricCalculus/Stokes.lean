@@ -1167,9 +1167,13 @@ theorem ext {p q : BubblePolySpace T m} (h : p.val = q.val) : p = q := by
   cases p; cases q; simp_all
 
 noncomputable instance : Zero (BubblePolySpace T m) := ⟨⟨0⟩⟩
+
 noncomputable instance : Add (BubblePolySpace T m) := ⟨fun p q ↦ ⟨p.val + q.val⟩⟩
+
 noncomputable instance : Neg (BubblePolySpace T m) := ⟨fun p ↦ ⟨-p.val⟩⟩
+
 noncomputable instance : Sub (BubblePolySpace T m) := ⟨fun p q ↦ ⟨p.val - q.val⟩⟩
+
 noncomputable instance : SMul ℝ (BubblePolySpace T m) := ⟨fun c p ↦ ⟨c • p.val⟩⟩
 
 noncomputable instance : AddCommGroup (BubblePolySpace T m) where

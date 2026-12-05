@@ -65,20 +65,26 @@ variable {α β γ : Type*}
 def map (f : α → β) : BinaryTreeShape α → BinaryTreeShape β
   | .leaf a => .leaf (f a)
   | .branch l r => .branch (map f l) (map f r)
+
 /-- Definitional unfolding of `PaperLib.BinaryTreeShape.map`. -/
 theorem map_def (f : α → β) (t : BinaryTreeShape α) :
     map f t = match t with | .leaf a => .leaf (f a) | .branch l r => .branch (map f l) (map f r) :=
   by cases t <;> rfl
+
 @[simp, grind =] theorem map_leaf (f : α → β) (a : α) :
     map f (.leaf a : BinaryTreeShape α) = .leaf (f a) := by rfl
+
 @[simp, grind =] theorem map_branch (f : α → β) (l r : BinaryTreeShape α) :
     map f (.branch l r : BinaryTreeShape α) = .branch (map f l) (map f r) := by rfl
+
 @[simp] theorem leafLabels_map (f : α → β) (t : BinaryTreeShape α) :
     (map f t).leafLabels = t.leafLabels.map f := by
   induction t with | leaf _ => simp | branch _ _ ihl ihr => simp [ihl, ihr]
+
 @[simp] theorem numBranches_map (f : α → β) (t : BinaryTreeShape α) :
     (map f t).numBranches = t.numBranches := by
   induction t with | leaf _ => rfl | branch _ _ ihl ihr => simp [ihl, ihr]
+
 private lemma map_congr {f g : α → β} {t : BinaryTreeShape α}
     (h : ∀ a ∈ t.leafLabels, f a = g a) : map f t = map g t := by
   induction t with
@@ -86,12 +92,15 @@ private lemma map_congr {f g : α → β} {t : BinaryTreeShape α}
   | branch _ _ ihl ihr =>
     exact congrArg₂ BinaryTreeShape.branch
       (ihl fun a ha ↦ h a (by simp [ha])) (ihr fun a ha ↦ h a (by simp [ha]))
+
 @[simp] theorem map_id (t : BinaryTreeShape α) : map id t = t := by
   induction t with | leaf _ => rfl | branch _ _ ihl ihr => simp [ihl, ihr]
+
 /-- Mapping two functions in succession composes them on leaf labels. -/
 theorem map_map (g : β → γ) (f : α → β) (t : BinaryTreeShape α) :
     map g (map f t) = map (g ∘ f) t := by
   induction t with | leaf _ => rfl | branch _ _ ihl ihr => simp [ihl, ihr]
+
 /-- `PaperLib.BinaryTreeShape.map f` is injective whenever `f` is injective. -/
 theorem map_injective {f : α → β} (hf : Function.Injective f) :
     Function.Injective (PaperLib.BinaryTreeShape.map f) := by
@@ -103,6 +112,7 @@ theorem map_injective {f : α → β} (hf : Function.Injective f) :
     | leaf _ => simp at h
     | branch _ _ =>
       exact congrArg₂ BinaryTreeShape.branch (ihl (branch.inj h).1) (ihr (branch.inj h).2)
+
 /-- Mapping leaf labels transports the cherry set via `Finset.image f`. -/
 @[simp] theorem cherries_map [DecidableEq α] [DecidableEq β] (f : α → β) (t : BinaryTreeShape α) :
     (map f t).cherries = t.cherries.image (Finset.image f) := by
@@ -117,6 +127,7 @@ theorem map_injective {f : α → β} (hf : Function.Injective f) :
         exact hch ⟨a, b, rfl, rfl⟩
       rw [map_branch, cherries_branch_of_not_leaves hch', cherries_branch_of_not_leaves hch,
         ihl, ihr, Finset.image_union]
+
 /-- Root-to-leaf path depth of the leftmost occurrence of `a` in `t`, defaulting to `0` at a
 single-leaf tree or when `a ∉ t.leafLabels`. -/
 def pathDepth [DecidableEq α] : BinaryTreeShape α → α → ℕ
@@ -124,18 +135,22 @@ def pathDepth [DecidableEq α] : BinaryTreeShape α → α → ℕ
   | .branch l r, a =>
     if a ∈ l.leafLabels then pathDepth l a + 1 else if a ∈ r.leafLabels then pathDepth r a + 1
     else 0
+
 /-- Definitional unfolding of `PaperLib.BinaryTreeShape.pathDepth`. -/
 theorem pathDepth_def [DecidableEq α] (t : BinaryTreeShape α) (a : α) :
     pathDepth t a = match t with
       | .leaf _ => 0
       | .branch l r => if a ∈ l.leafLabels then pathDepth l a + 1
           else if a ∈ r.leafLabels then pathDepth r a + 1 else 0 := by cases t <;> rfl
+
 @[simp, grind =] theorem pathDepth_leaf [DecidableEq α] (b a : α) :
     pathDepth (.leaf b : BinaryTreeShape α) a = 0 := by rfl
+
 /-- Evaluation of `pathDepth` on a branch node. -/
 theorem pathDepth_branch [DecidableEq α] (l r : BinaryTreeShape α) (a : α) :
     pathDepth (.branch l r : BinaryTreeShape α) a = if a ∈ l.leafLabels then pathDepth l a + 1
       else if a ∈ r.leafLabels then pathDepth r a + 1 else 0 := by rfl
+
 /-- Labels absent from `t.leafLabels` have `pathDepth` equal to `0`. -/
 theorem pathDepth_eq_zero_of_not_mem [DecidableEq α] {t : BinaryTreeShape α} {a : α}
     (ha : a ∉ t.leafLabels) : pathDepth t a = 0 := by
@@ -143,15 +158,18 @@ theorem pathDepth_eq_zero_of_not_mem [DecidableEq α] {t : BinaryTreeShape α} {
   | leaf _ => rfl
   | branch _ _ =>
     simp only [leafLabels_branch, List.mem_append, not_or] at ha; simp [pathDepth_branch, ha]
+
 /-- If `a` occurs in `l`, its depth in `.branch l r` is `pathDepth l a + 1`. -/
 theorem pathDepth_branch_left [DecidableEq α] {l r : BinaryTreeShape α} {a : α}
     (ha : a ∈ l.leafLabels) : pathDepth (.branch l r : BinaryTreeShape α) a = pathDepth l a + 1 :=
   by simp [pathDepth_branch, ha]
+
 /-- If `a ∉ l.leafLabels` and `a ∈ r.leafLabels`, its depth is `pathDepth r a + 1`. -/
 theorem pathDepth_branch_right [DecidableEq α] {l r : BinaryTreeShape α} {a : α}
     (hal : a ∉ l.leafLabels) (har : a ∈ r.leafLabels) :
     pathDepth (.branch l r : BinaryTreeShape α) a = pathDepth r a + 1 := by
   simp [pathDepth_branch, hal, har]
+
 /-- Injective leaf relabellings preserve `pathDepth`. -/
 theorem pathDepth_map [DecidableEq α] [DecidableEq β] {f : α → β} (hf : Function.Injective f)
     (t : BinaryTreeShape α) (a : α) : pathDepth (map f t) (f a) = pathDepth t a := by
@@ -160,6 +178,7 @@ theorem pathDepth_map [DecidableEq α] [DecidableEq β] {f : α → β} (hf : Fu
   | branch _ _ ihl ihr =>
     rw [map_branch, pathDepth_branch, pathDepth_branch]
     simp only [leafLabels_map, List.mem_map_of_injective hf, ihl, ihr]
+
 /-- Every leaf occurring in `.branch l r` has depth at least `1`. -/
 theorem one_le_pathDepth_of_mem_branch [DecidableEq α] {l r : BinaryTreeShape α} {a : α}
     (ha : a ∈ (.branch l r : BinaryTreeShape α).leafLabels) :
@@ -175,55 +194,70 @@ section Alphabetic
 /-- A binary tree shape over `[LT α]` is alphabetic when its left-to-right leaf labels are strictly
 increasing (`List.IsChain (· < ·)`). -/
 def IsAlphabetic {α : Type*} [LT α] (t : BinaryTreeShape α) : Prop := t.leafLabels.IsChain (· < ·)
+
 /-- Definitional unfolding of `PaperLib.BinaryTreeShape.IsAlphabetic`. -/
 theorem isAlphabetic_def {α : Type*} [LT α] (t : BinaryTreeShape α) :
     IsAlphabetic t = t.leafLabels.IsChain (· < ·) := by rfl
+
 @[simp, grind =] theorem isAlphabetic_iff {α : Type*} [LT α] {t : BinaryTreeShape α} :
     IsAlphabetic t ↔ t.leafLabels.IsChain (· < ·) := by exact Iff.rfl
+
 /-- A binary tree shape on `Fin n` is a standard alphabetic tree when its left-to-right leaf labels
 are `[0, 1, ..., n - 1]`, i.e., `List.ofFn id`. -/
 def IsAlphabeticFin (n : ℕ) (t : BinaryTreeShape (Fin n)) : Prop := t.leafLabels = List.ofFn id
+
 /-- Definitional unfolding of `PaperLib.BinaryTreeShape.IsAlphabeticFin`. -/
 theorem isAlphabeticFin_def (n : ℕ) (t : BinaryTreeShape (Fin n)) :
     IsAlphabeticFin n t = (t.leafLabels = List.ofFn id) := by rfl
+
 @[simp, grind =] theorem isAlphabeticFin_iff {n : ℕ} {t : BinaryTreeShape (Fin n)} :
     IsAlphabeticFin n t ↔ t.leafLabels = List.ofFn id := by exact Iff.rfl
+
 /-- Decidability of `IsAlphabeticFin n t`. -/
 instance instDecidableIsAlphabeticFin (n : ℕ) (t : BinaryTreeShape (Fin n)) :
     Decidable (IsAlphabeticFin n t) :=
   decidable_of_iff (t.leafLabels = List.ofFn id) isAlphabeticFin_iff.symm
+
 /-- An alphabetic tree on `Fin n` has duplicate-free leaf labels. -/
 theorem IsAlphabeticFin.nodup_leafLabels {n : ℕ} {t : BinaryTreeShape (Fin n)}
     (ht : IsAlphabeticFin n t) : t.leafLabels.Nodup :=
   ht ▸ List.nodup_ofFn.mpr Function.injective_id
+
 /-- Every index `i : Fin n` occurs as a leaf label of an alphabetic tree on `Fin n`. -/
 theorem IsAlphabeticFin.mem_leafLabels {n : ℕ} {t : BinaryTreeShape (Fin n)}
     (ht : IsAlphabeticFin n t) (i : Fin n) : i ∈ t.leafLabels := by
   rw [ht, List.mem_ofFn]; exact ⟨i, rfl⟩
+
 /-- An alphabetic tree on `Fin n` has exactly `n` leaves. -/
 theorem IsAlphabeticFin.length_leafLabels {n : ℕ} {t : BinaryTreeShape (Fin n)}
     (ht : IsAlphabeticFin n t) : t.leafLabels.length = n := by rw [ht, List.length_ofFn]
+
 private lemma IsAlphabeticFin.numBranches_eq {n : ℕ} {t : BinaryTreeShape (Fin n)}
     (ht : IsAlphabeticFin n t) : t.numBranches = n - 1 := by
   have h := ht.length_leafLabels; rw [length_leafLabels_eq_numBranches_add_one] at h; omega
+
 /-- Every standard alphabetic tree on `Fin n` forces `1 ≤ n`. -/
 theorem IsAlphabeticFin.one_le {n : ℕ} {t : BinaryTreeShape (Fin n)}
     (ht : IsAlphabeticFin n t) : 1 ≤ n := by
   have h := ht.length_leafLabels; rw [length_leafLabels_eq_numBranches_add_one] at h; omega
+
 /-- Every standard alphabetic tree on `Fin n` satisfies `IsAlphabetic`. -/
 theorem IsAlphabeticFin.isAlphabetic {n : ℕ} {t : BinaryTreeShape (Fin n)}
     (ht : IsAlphabeticFin n t) : IsAlphabetic t := by
   rw [isAlphabetic_iff, ht, List.isChain_iff_getElem]; intro i hi
   simp only [List.length_ofFn] at hi; simp only [List.getElem_ofFn, id_eq, Fin.lt_def]; omega
+
 /-- No binary tree shape on `Fin 0` is alphabetic. -/
 theorem not_isAlphabeticFin_zero (t : BinaryTreeShape (Fin 0)) : ¬ IsAlphabeticFin 0 t :=
   fun ht ↦ by have := ht.one_le; omega
+
 /-- On `Fin 1`, `.leaf 0` is the unique alphabetic binary tree shape. -/
 theorem isAlphabeticFin_one_iff {t : BinaryTreeShape (Fin 1)} :
     IsAlphabeticFin 1 t ↔ t = .leaf 0 := by
   refine ⟨fun ht ↦ ?_, fun h ↦ by subst h; simp [IsAlphabeticFin]⟩
   obtain ⟨a, rfl⟩ := (numBranches_eq_zero_iff t).mp ht.numBranches_eq
   exact congrArg BinaryTreeShape.leaf (Subsingleton.elim a 0)
+
 /-- On `Fin 2`, `.branch (.leaf 0) (.leaf 1)` is the unique alphabetic binary tree shape. -/
 theorem isAlphabeticFin_two_iff {t : BinaryTreeShape (Fin 2)} :
     IsAlphabeticFin 2 t ↔ t = .branch (.leaf 0) (.leaf 1) := by
@@ -239,6 +273,7 @@ theorem isAlphabeticFin_two_iff {t : BinaryTreeShape (Fin 2)} :
     have hlist : ([a, b] : List (Fin 2)) = [0, 1] := by
       simpa [IsAlphabeticFin, List.ofFn_succ] using ht
     simp only [List.cons.injEq, and_true] at hlist; rw [hlist.1, hlist.2]
+
 private lemma ofFn_castLE_append_shift {n k : ℕ} (hk : k ≤ n) :
     List.ofFn (Fin.castLE hk) ++
         List.ofFn (fun j : Fin (n - k) ↦ (⟨k + j.1, by omega⟩ : Fin n)) = List.ofFn id := by
@@ -247,9 +282,11 @@ private lemma ofFn_castLE_append_shift {n k : ℕ} (hk : k ≤ n) :
   · rw [List.getElem_append_left (by simp [hik])]; simp
   · rw [List.getElem_append_right (by simp; omega)]
     simp only [List.length_ofFn, List.getElem_ofFn, id_eq]; ext; dsimp; omega
+
 private lemma shiftFin_injective {n k : ℕ} (hk : k ≤ n) :
     Function.Injective (fun j : Fin (n - k) ↦ (⟨k + j.1, by omega⟩ : Fin n)) := by
   intro j₁ j₂ h; simp only [Fin.mk.injEq] at h; ext; omega
+
 /-- Gluing alphabetic trees on `Fin k` and `Fin (n - k)` produces an alphabetic tree on `Fin n`. -/
 theorem isAlphabeticFin_branch_map {n k : ℕ} (hk : k ≤ n)
     {l₀ : BinaryTreeShape (Fin k)} {r₀ : BinaryTreeShape (Fin (n - k))}
@@ -258,6 +295,7 @@ theorem isAlphabeticFin_branch_map {n k : ℕ} (hk : k ≤ n)
       (map (fun j : Fin (n - k) ↦ ⟨k + j.1, by omega⟩) r₀)) := by
   rw [isAlphabeticFin_iff, leafLabels_branch, leafLabels_map, leafLabels_map, hl₀, hr₀,
     List.map_ofFn, List.map_ofFn]; exact ofFn_castLE_append_shift hk
+
 /-- Depth of a left-block index `Fin.castLE hk a` in a glued alphabetic branch. -/
 theorem pathDepth_branch_map_left {n k : ℕ} (hk : k ≤ n)
     {l₀ : BinaryTreeShape (Fin k)} (r₀ : BinaryTreeShape (Fin (n - k)))
@@ -268,6 +306,7 @@ theorem pathDepth_branch_map_left {n k : ℕ} (hk : k ≤ n)
   rw [pathDepth_branch_left
       (by rw [leafLabels_map]; exact List.mem_map_of_mem (hl₀.mem_leafLabels a)),
     pathDepth_map (Fin.castLE_injective hk)]
+
 /-- Depth of a right-block index `⟨k + b.1, _⟩` in a glued alphabetic branch. -/
 theorem pathDepth_branch_map_right {n k : ℕ} (hk : k ≤ n)
     (l₀ : BinaryTreeShape (Fin k)) {r₀ : BinaryTreeShape (Fin (n - k))}
@@ -282,12 +321,14 @@ theorem pathDepth_branch_map_right {n k : ℕ} (hk : k ≤ n)
   rw [pathDepth_branch_right hnotL
     (by rw [leafLabels_map]; exact List.mem_map_of_mem (hr₀.mem_leafLabels b)),
     pathDepth_map (shiftFin_injective hk)]
+
 private lemma pathDepth_branch_map_right_eq {n k : ℕ} (hk : k ≤ n)
     (l₀ : BinaryTreeShape (Fin k)) {r₀ : BinaryTreeShape (Fin (n - k))}
     (hr₀ : IsAlphabeticFin (n - k) r₀) {i : Fin n} {b : Fin (n - k)} (hb : k + b.1 = i.1) :
     (pathDepth (branch (map (Fin.castLE hk) l₀)
       (map (fun j : Fin (n - k) ↦ ⟨k + j.1, by omega⟩) r₀))) i = pathDepth r₀ b + 1 :=
   (congrArg (pathDepth _) (Fin.ext hb.symm)).trans (pathDepth_branch_map_right hk l₀ hr₀ b)
+
 /-- Splitting an alphabetic branch `.branch l r` on `Fin n` at `k = l.leafLabels.length` recovers
 `1 ≤ k < n` and alphabetic trees `l₀` on `Fin k` and `r₀` on `Fin (n - k)`. -/
 theorem IsAlphabeticFin.exists_branch_eq_map {n : ℕ} {l r : BinaryTreeShape (Fin n)}
@@ -316,6 +357,7 @@ theorem IsAlphabeticFin.exists_branch_eq_map {n : ℕ} {l r : BinaryTreeShape (F
     rw [hl_lab, List.mem_ofFn] at hi; rcases hi with ⟨a, rfl⟩; simp [projL, a.2]
   · symm; refine (map_map _ _ _).trans ((map_congr fun i hi ↦ ?_).trans (map_id r))
     rw [hr_lab, List.mem_ofFn] at hi; rcases hi with ⟨b, rfl⟩; ext; simp [projR]
+
 /-- Complete split/glue characterization of `IsAlphabeticFin n (.branch l r)`. -/
 theorem isAlphabeticFin_branch_iff {n : ℕ} {l r : BinaryTreeShape (Fin n)} :
     IsAlphabeticFin n (.branch l r) ↔
@@ -327,6 +369,7 @@ theorem isAlphabeticFin_branch_iff {n : ℕ} {l r : BinaryTreeShape (Fin n)} :
     h1 ▸ h2 ▸ isAlphabeticFin_branch_map hk.le hl₀ hr₀⟩
   obtain ⟨k, hk, l₀, r₀, hk₁, _, hl₀, hr₀, hl, hr⟩ := ht.exists_branch_eq_map
   exact ⟨k, hk, l₀, r₀, hk₁, hl₀, hr₀, hl, hr⟩
+
 private lemma isAlphabeticFin_three_iff {t : BinaryTreeShape (Fin 3)} :
     IsAlphabeticFin 3 t ↔ t = .branch (.leaf 0) (.branch (.leaf 1) (.leaf 2)) ∨
         t = .branch (.branch (.leaf 0) (.leaf 1)) (.leaf 2) := by
@@ -338,6 +381,7 @@ private lemma isAlphabeticFin_three_iff {t : BinaryTreeShape (Fin 3)} :
     rcases (by omega : k = 1 ∨ k = 2) with rfl | rfl
     · rw [isAlphabeticFin_one_iff.mp hl₀, isAlphabeticFin_two_iff.mp hr₀]; exact Or.inl rfl
     · rw [isAlphabeticFin_two_iff.mp hl₀, isAlphabeticFin_one_iff.mp hr₀]; exact Or.inr rfl
+
 /-- Finite set of all alphabetic binary tree shapes on `Fin n`, constructed recursively by
 splitting at the left subtree leaf count `k ∈ Finset.Ioo 0 n`. -/
 def alphabeticTrees : (n : ℕ) → Finset (BinaryTreeShape (Fin n))
@@ -350,8 +394,11 @@ def alphabeticTrees : (n : ℕ) → Finset (BinaryTreeShape (Fin n))
         .branch (map (Fin.castLE hk_lt.le) p.1)
           (map (fun j : Fin (n + 2 - k) ↦ ⟨k + j.1, by omega⟩) p.2)
 termination_by n => n
+
 @[simp] theorem alphabeticTrees_zero : alphabeticTrees 0 = ∅ := by rw [alphabeticTrees]
+
 @[simp] theorem alphabeticTrees_one : alphabeticTrees 1 = {.leaf 0} := by rw [alphabeticTrees]
+
 @[simp] theorem mem_alphabeticTrees {n : ℕ} {t : BinaryTreeShape (Fin n)} :
     t ∈ alphabeticTrees n ↔ IsAlphabeticFin n t := by
   induction n using Nat.strong_induction_on with
@@ -369,6 +416,7 @@ termination_by n => n
         obtain ⟨k, hk, l₀, r₀, hk₁, _, hl₀, hr₀, rfl, rfl⟩ := ht.exists_branch_eq_map
         exact ⟨k, ⟨by omega, hk⟩, l₀, r₀,
           ⟨(ih k hk).mpr hl₀, (ih (m + 2 - k) (by omega)).mpr hr₀⟩, rfl⟩
+
 /-- The number of alphabetic binary trees on `Fin (n + 1)` equals `catalan n`. -/
 @[simp] theorem card_alphabeticTrees_succ (n : ℕ) :
     (alphabeticTrees (n + 1)).card = catalan n := by
@@ -400,28 +448,35 @@ termination_by n => n
         have hl₁ := (mem_alphabeticTrees.mp (Finset.mem_product.mp hp₁).1).length_leafLabels
         have hl₂ := (mem_alphabeticTrees.mp (Finset.mem_product.mp hp₂).1).length_leafLabels
         simpa [hl₁, hl₂] using (congrArg (fun x ↦ x.leafLabels.length) (branch.inj hb).1).symm
+
 /-- For `1 ≤ n`, the number of alphabetic binary trees on `Fin n` is `catalan (n - 1)`. -/
 theorem card_alphabeticTrees {n : ℕ} (hn : 1 ≤ n) :
     (alphabeticTrees n).card = catalan (n - 1) := by
   rw [← card_alphabeticTrees_succ, Nat.sub_add_cancel hn]
+
 /-- Central-binomial identity `(alphabeticTrees (n + 1)).card * (n + 1) = (2 * n).choose n`. -/
 theorem card_alphabeticTrees_succ_mul (n : ℕ) :
     (alphabeticTrees (n + 1)).card * (n + 1) = (2 * n).choose n := by
   rw [card_alphabeticTrees_succ, mul_comm, succ_mul_catalan_eq_centralBinom,
     Nat.centralBinom_eq_two_mul_choose]
+
 /-- For every `1 ≤ n`, `alphabeticTrees n` is nonempty. -/
 theorem alphabeticTrees_nonempty {n : ℕ} (hn : 1 ≤ n) : (alphabeticTrees n).Nonempty := by
   rw [← Finset.card_pos, card_alphabeticTrees hn]
   refine Nat.pos_of_ne_zero fun h0 ↦ (Nat.centralBinom_ne_zero (n - 1)) ?_
   have hc := succ_mul_catalan_eq_centralBinom (n - 1); rw [h0, mul_zero] at hc; exact hc.symm
+
 /-- Weighted external path length `∑ i, w i * pathDepth t i` of a binary tree shape on `Fin n`. -/
 def weightedPathLength {n : ℕ} (w : Fin n → ℝ) (t : BinaryTreeShape (Fin n)) : ℝ :=
   ∑ i : Fin n, w i * (pathDepth t i : ℝ)
+
 /-- Definitional unfolding of `PaperLib.BinaryTreeShape.weightedPathLength`. -/
 theorem weightedPathLength_def {n : ℕ} (w : Fin n → ℝ) (t : BinaryTreeShape (Fin n)) :
     weightedPathLength w t = ∑ i : Fin n, w i * (pathDepth t i : ℝ) := by rfl
+
 @[simp] theorem weightedPathLength_leaf_zero (w : Fin 1 → ℝ) :
     weightedPathLength w (.leaf 0) = 0 := by simp [weightedPathLength]
+
 private lemma sum_filter_lt_eq {M : Type*} [AddCommMonoid M] {n k : ℕ} (hk : k ≤ n)
     (f : Fin n → M) :
     (∑ i ∈ Finset.univ.filter (fun i : Fin n ↦ i.1 < k), f i) = ∑ a : Fin k, f (Fin.castLE hk a) :=
@@ -429,6 +484,7 @@ private lemma sum_filter_lt_eq {M : Type*} [AddCommMonoid M] {n k : ℕ} (hk : k
     (fun _ _ _ _ h ↦ Fin.castLE_injective hk h)
     (fun i hi ↦ ⟨⟨i.1, (Finset.mem_filter.mp hi).2⟩, Finset.mem_univ _, rfl⟩)
     (fun _ _ ↦ rfl)).symm
+
 private lemma sum_fin_split {M : Type*} [AddCommMonoid M] {n k : ℕ} (hk : k ≤ n) (f : Fin n → M) :
     (∑ i : Fin n, f i) =
       (∑ a : Fin k, f (Fin.castLE hk a)) + ∑ b : Fin (n - k), f ⟨k + b.1, by omega⟩ := by
@@ -438,6 +494,7 @@ private lemma sum_fin_split {M : Type*} [AddCommMonoid M] {n k : ℕ} (hk : k �
     (fun _ _ ↦ by simp) (fun _ _ _ _ h ↦ shiftFin_injective hk h) (fun i hi ↦ ?_) (fun _ _ ↦ rfl)
   have hik : k ≤ i.1 := not_lt.mp (Finset.mem_filter.mp hi).2
   exact ⟨⟨i.1 - k, by omega⟩, Finset.mem_univ _, by ext; dsimp; omega⟩
+
 /-- Branch split identity for `weightedPathLength` on a glued alphabetic tree: the root adds the
 total weight `∑ i, w i` to the left and right subtree path lengths. -/
 theorem weightedPathLength_branch_map {n k : ℕ} (hk : k ≤ n) (w : Fin n → ℝ)
@@ -451,25 +508,30 @@ theorem weightedPathLength_branch_map {n k : ℕ} (hk : k ≤ n) (w : Fin n → 
     weightedPathLength_def, weightedPathLength_def]
   simp_rw [pathDepth_branch_map_left hk r₀ hl₀, pathDepth_branch_map_right hk l₀ hr₀,
     Nat.cast_add, Nat.cast_one, mul_add, mul_one, Finset.sum_add_distrib]; ring
+
 /-- An alphabetic tree `t` on `Fin n` is optimal for weights `w : Fin n → ℝ` when it minimizes
 `weightedPathLength w` over all alphabetic trees on `Fin n`. -/
 def IsOptimalAlphabeticTree {n : ℕ} (w : Fin n → ℝ) (t : BinaryTreeShape (Fin n)) : Prop :=
   IsAlphabeticFin n t ∧ ∀ t' : BinaryTreeShape (Fin n), IsAlphabeticFin n t' →
     weightedPathLength w t ≤ weightedPathLength w t'
+
 /-- Definitional unfolding of `PaperLib.BinaryTreeShape.IsOptimalAlphabeticTree`. -/
 theorem isOptimalAlphabeticTree_def {n : ℕ} (w : Fin n → ℝ) (t : BinaryTreeShape (Fin n)) :
     IsOptimalAlphabeticTree w t = (IsAlphabeticFin n t ∧ ∀ t' : BinaryTreeShape (Fin n),
       IsAlphabeticFin n t' → weightedPathLength w t ≤ weightedPathLength w t') := by rfl
+
 @[grind =] theorem isOptimalAlphabeticTree_iff {n : ℕ} {w : Fin n → ℝ}
     {t : BinaryTreeShape (Fin n)} : IsOptimalAlphabeticTree w t ↔ IsAlphabeticFin n t ∧
       ∀ t' : BinaryTreeShape (Fin n), IsAlphabeticFin n t' →
         weightedPathLength w t ≤ weightedPathLength w t' := by exact Iff.rfl
+
 /-- For every `1 ≤ n` and weight vector `w : Fin n → ℝ`, there exists an optimal alphabetic tree. -/
 theorem exists_isOptimalAlphabeticTree {n : ℕ} (hn : 1 ≤ n) (w : Fin n → ℝ) :
     ∃ t : BinaryTreeShape (Fin n), IsOptimalAlphabeticTree w t := by
   obtain ⟨t, ht_mem, ht_min⟩ :=
     Finset.exists_min_image (alphabeticTrees n) (weightedPathLength w) (alphabeticTrees_nonempty hn)
   exact ⟨t, mem_alphabeticTrees.mp ht_mem, fun t' ht' ↦ ht_min t' (mem_alphabeticTrees.mpr ht')⟩
+
 /-- Relabelling leaves along an injective tuple `f : Fin n → α` restricts
 `PaperLib.BinaryTreeShape.map f` to an explicit equivalence between standard alphabetic binary
 trees on `Fin n` and binary tree shapes on `α` with `s.leafLabels = List.ofFn f`. -/
@@ -495,30 +557,36 @@ noncomputable def alphabeticMapEquiv {α : Type*} {n : ℕ} {f : Fin n → α}
     dsimp only; rw [map_map]; refine (map_congr fun a ha ↦ ?_).trans (map_id s.1)
     rw [s.2, List.mem_ofFn] at ha; rcases ha with ⟨i, rfl⟩
     exact congrArg f (Function.leftInverse_invFun hf i)
+
 @[simp, grind =] theorem alphabeticMapEquiv_apply {α : Type*} {n : ℕ} {f : Fin n → α}
     (hf : Function.Injective f) (t : {t : BinaryTreeShape (Fin n) // IsAlphabeticFin n t}) :
     (alphabeticMapEquiv hf t).1 = map f t.1 := by rfl
+
 @[simp] theorem map_alphabeticMapEquiv_symm_apply {α : Type*} {n : ℕ} {f : Fin n → α}
     (hf : Function.Injective f) (s : {s : BinaryTreeShape α // s.leafLabels = List.ofFn f}) :
     map f ((alphabeticMapEquiv hf).symm s).1 = s.1 :=
   (alphabeticMapEquiv_apply hf _).symm.trans
     (congrArg Subtype.val ((alphabeticMapEquiv hf).apply_symm_apply s))
+
 @[simp] theorem alphabeticMapEquiv_symm_apply {α : Type*} {n : ℕ} {f : Fin n → α}
     (hf : Function.Injective f) (t : BinaryTreeShape (Fin n))
     (hs : (map f t).leafLabels = List.ofFn f) :
     ((alphabeticMapEquiv hf).symm ⟨map f t, hs⟩).1 = t :=
   map_injective hf (map_alphabeticMapEquiv_symm_apply hf ⟨map f t, hs⟩)
+
 /-- `alphabeticMapEquiv` preserves root-to-leaf depths along `f`. -/
 theorem pathDepth_alphabeticMapEquiv {α : Type*} [DecidableEq α] {n : ℕ} {f : Fin n → α}
     (hf : Function.Injective f) (t : {t : BinaryTreeShape (Fin n) // IsAlphabeticFin n t})
     (i : Fin n) : pathDepth (alphabeticMapEquiv hf t).1 (f i) = pathDepth t.1 i :=
   pathDepth_map hf t.1 i
+
 /-- The inverse of `alphabeticMapEquiv` preserves root-to-leaf depths along `f`. -/
 @[simp] theorem pathDepth_alphabeticMapEquiv_symm {α : Type*} [DecidableEq α] {n : ℕ}
     {f : Fin n → α} (hf : Function.Injective f)
     (s : {s : BinaryTreeShape α // s.leafLabels = List.ofFn f}) (i : Fin n) :
     pathDepth ((alphabeticMapEquiv hf).symm s).1 i = pathDepth s.1 (f i) := by
   rw [← pathDepth_map hf ((alphabeticMapEquiv hf).symm s).1 i, map_alphabeticMapEquiv_symm_apply]
+
 /-- Relabelling via `alphabeticMapEquiv` identifies the general tuple path length
 `∑ i, w i * s.pathDepth (f i)` with `weightedPathLength w` on `Fin n`. -/
 theorem weightedPathLength_alphabeticMapEquiv_symm {α : Type*} [DecidableEq α] {n : ℕ}
@@ -550,11 +618,13 @@ theorem IsAlphabeticFin.sum_half_pow_pathDepth_eq_one {n : ℕ} (hn : 1 ≤ n)
         simp_rw [pathDepth_branch_map_left hk.le r₀ hl₀, pathDepth_branch_map_right hk.le l₀ hr₀,
           pow_succ', ← Finset.mul_sum, ih k hk hk₁ hl₀, ih (n - k) (by omega) (by omega) hr₀]
         norm_num
+
 private lemma two_pow_mul_half_pow {m a : ℕ} (ha : a ≤ m) :
     (2 : ℝ) ^ m * (1 / 2 : ℝ) ^ a = ((2 ^ (m - a) : ℕ) : ℝ) := by
   conv_lhs => rw [← Nat.sub_add_cancel ha]
   rw [pow_add, mul_assoc, ← mul_pow, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_pow, mul_one,
     Nat.cast_pow, Nat.cast_ofNat]
+
 /-- **Monotone Kraft converse for alphabetic binary trees**: any nondecreasing depth profile
 `ℓ : Fin n → ℕ` (`1 ≤ n`) satisfying `∑ i : Fin n, (1 / 2 : ℝ) ^ ℓ i = 1` is realized as the exact
 leaf-depth profile of an alphabetic binary tree on `Fin n`. -/
@@ -653,6 +723,7 @@ theorem exists_isAlphabeticFin_of_monotone_of_sum_eq_one {n : ℕ} (hn : 1 ≤ n
           (b := ⟨i.1 - k, by omega⟩) (by dsimp; omega), hdepthR]
         have hi_eq : (⟨k + (i.1 - k), by omega⟩ : Fin n) = i := by ext; dsimp; omega
         dsimp; rw [hi_eq]; have hp := hpos_all i; omega
+
 /-- **Necessity of monotonicity in the alphabetic Kraft converse**: the depth profile
 `![2, 1, 2] : Fin 3 → ℕ` satisfies `∑ i, (1 / 2) ^ ℓ i = 1` yet fails `Monotone` and is not
 realized as `pathDepth t` by any alphabetic binary tree on `Fin 3`. -/
@@ -666,6 +737,7 @@ theorem not_exists_isAlphabeticFin_three_two_one_two :
   rintro ⟨t, ht, hdepth⟩; rcases isAlphabeticFin_three_iff.mp ht with rfl | rfl
   · exact absurd (hdepth 0) (by decide)
   · exact absurd (hdepth 1) (by decide)
+
 private lemma sum_negMulLog_decomp {n : ℕ} (w : Fin n → ℝ) (t : BinaryTreeShape (Fin n)) :
     ∑ i : Fin n, Real.negMulLog (w i) = weightedPathLength w t * Real.log 2 +
         ∑ i : Fin n, (1 / 2 : ℝ) ^ pathDepth t i *
@@ -678,11 +750,13 @@ private lemma sum_negMulLog_decomp {n : ℕ} (w : Fin n → ℝ) (t : BinaryTree
   rw [show Real.negMulLog (w i) = Real.negMulLog (r * (w i / r)) by rw [mul_div_cancel₀ _ hr],
     Real.negMulLog_mul, hlog, show (w i / r) * (r * (pathDepth t i : ℝ) * Real.log 2) =
       (w i / r * r) * (pathDepth t i : ℝ) * Real.log 2 by ring, div_mul_cancel₀ _ hr]
+
 private lemma negMulLog_ratio_term_le {x : ℝ} (hx : 0 ≤ x) (d : ℕ) :
     (1 / 2 : ℝ) ^ d * Real.negMulLog (x / (1 / 2 : ℝ) ^ d) ≤ (1 / 2 : ℝ) ^ d - x := by
   have hr : 0 < (1 / 2 : ℝ) ^ d := pow_pos (by norm_num) d
   have h := mul_le_mul_of_nonneg_left (Real.negMulLog_le_one_sub_self (div_nonneg hx hr.le)) hr.le
   rwa [mul_sub, mul_one, mul_div_cancel₀ _ hr.ne'] at h
+
 /-- **Shannon–Gibbs lower bound for alphabetic tree path length**: for `1 ≤ n`,
 `IsAlphabeticFin n t`, and probability weights `w` (`0 ≤ w i`, `∑ i, w i = 1`), binary Shannon
 entropy is at most `weightedPathLength w t`. -/
@@ -695,6 +769,7 @@ theorem sum_negMulLog_div_log_two_le_weightedPathLength {n : ℕ} (hn : 1 ≤ n)
     negMulLog_ratio_term_le (hw_nonneg i) (pathDepth t i)
   rw [Finset.sum_sub_distrib, ht.sum_half_pow_pathDepth_eq_one hn, hw_sum, sub_self] at hsum
   linarith
+
 /-- **Equality case of the Shannon–Gibbs path-length bound**: for `1 ≤ n`, `IsAlphabeticFin n t`,
 and probability weights `w` (`0 ≤ w i`, `∑ i, w i = 1`), binary Shannon entropy equals
 `weightedPathLength w t` if and only if `w i = (1 / 2) ^ pathDepth t i` for every `i : Fin n`. -/
@@ -765,6 +840,7 @@ theorem IsOptimalAlphabeticTree.monotone_pathDepth_of_strictAnti {n : ℕ} {w : 
     have hwpl_id : cost (Equiv.refl (Fin n)) = weightedPathLength w t := by
       simp [cost, weightedPathLength_def]
     linarith [ht.2 t' ht'_alpha]
+
 private lemma split_length_le_sub_two_of_monotone_pathDepth {n : ℕ} (hn : 3 ≤ n)
     {l r : BinaryTreeShape (Fin n)} (ht : IsAlphabeticFin n (.branch l r))
     (hmono : Monotone (pathDepth (branch l r))) : l.leafLabels.length ≤ n - 2 := by
@@ -786,6 +862,7 @@ private lemma split_length_le_sub_two_of_monotone_pathDepth {n : ℕ} (hn : 3 �
       have := one_le_pathDepth_of_mem_branch (l := u) (r := v) (hl₀.mem_leafLabels a); omega
   have := hmono (show (⟨n - 2, by omega⟩ : Fin n) ≤ ⟨n - 1, by omega⟩ from
     Fin.le_iff_val_le_val.mpr (by dsimp; omega)); omega
+
 private lemma monotone_pathDepth_right_of_branch_map {n k : ℕ} (hk : k ≤ n)
     (l₀ : BinaryTreeShape (Fin k)) {r₀ : BinaryTreeShape (Fin (n - k))}
     (hr₀ : IsAlphabeticFin (n - k) r₀)
@@ -796,6 +873,7 @@ private lemma monotone_pathDepth_right_of_branch_map {n k : ℕ} (hk : k ≤ n)
     Fin.le_iff_val_le_val.mpr (by have := Fin.le_iff_val_le_val.mp hb; dsimp; omega))
   rw [pathDepth_branch_map_right hk l₀ hr₀ b₁, pathDepth_branch_map_right hk l₀ hr₀ b₂] at hle
   omega
+
 private lemma rightmost_cherry_mem_map_shift {n k : ℕ} (hk : k ≤ n - 2) (hn : 3 ≤ n)
     {r₀ : BinaryTreeShape (Fin (n - k))}
     (hch : ({⟨n - k - 2, by omega⟩, ⟨n - k - 1, by omega⟩} : Finset (Fin (n - k))) ∈
@@ -806,6 +884,7 @@ private lemma rightmost_cherry_mem_map_shift {n k : ℕ} (hk : k ≤ n - 2) (hn 
   simp only [Finset.image_insert, Finset.image_singleton]
   congr 1; · ext; dsimp; omega
   · congr 1; ext; dsimp; omega
+
 private lemma rightmost_cherry_and_contract {m : ℕ} (hm : 2 ≤ m) {u : BinaryTreeShape (Fin m)}
     (hu : IsAlphabeticFin m u) (hmono : Monotone (pathDepth u)) :
     ({⟨m - 2, by omega⟩, ⟨m - 1, by omega⟩} : Finset (Fin m)) ∈ u.cherries ∧
@@ -858,6 +937,7 @@ private lemma rightmost_cherry_and_contract {m : ℕ} (hm : 2 ≤ m) {u : Binary
               (b := castR' ⟨m - k - 2, by omega⟩) (by dsimp [castR']; omega),
             pathDepth_map hcastR'_inj r₀' ⟨m - k - 2, by omega⟩, hd_m2]
           exact congrArg (· + 1) hr₀'_contract
+
 /-- **Rightmost-cherry structure and contraction for optimal alphabetic trees under strictly
 antitone weights**: for `3 ≤ n` and `StrictAnti w`, every optimal alphabetic tree `t` for `w`
 splits at `1 ≤ k ≤ n - 2` with `{n - 2, n - 1} ∈ r.cherries`, equal depths `≥ 2` at `n - 2, n - 1`,
@@ -886,6 +966,7 @@ theorem IsOptimalAlphabeticTree.rightmost_cherry_of_strictAnti {n : ℕ} (hn : 3
     exact ⟨⟨_, _, rfl, hk_len.symm ▸ hk₁, hk_le_len,
       rightmost_cherry_mem_map_shift (hk_len ▸ hk_le_len) hn hch_r₀⟩,
       ⟨heq_d, by rw [hd_last]; omega⟩, hcontract⟩
+
 /-- Root branch split `1 ≤ k ≤ n - 2` with `{n - 2, n - 1} ∈ r.cherries` under `StrictAnti w`. -/
 theorem IsOptimalAlphabeticTree.exists_branch_rightmost_cherry_of_strictAnti {n : ℕ} (hn : 3 ≤ n)
     {w : Fin n → ℝ} (hw : StrictAnti w) {t : BinaryTreeShape (Fin n)}
@@ -893,17 +974,20 @@ theorem IsOptimalAlphabeticTree.exists_branch_rightmost_cherry_of_strictAnti {n 
       t = .branch l r ∧ 1 ≤ l.leafLabels.length ∧ l.leafLabels.length ≤ n - 2 ∧
         ({⟨n - 2, by omega⟩, ⟨n - 1, by omega⟩} : Finset (Fin n)) ∈ r.cherries :=
   (ht.rightmost_cherry_of_strictAnti hn hw).1
+
 /-- Equal leaf depths of leaves `n - 2` and `n - 1` under `StrictAnti w` (`3 ≤ n`). -/
 theorem IsOptimalAlphabeticTree.pathDepth_pred_eq_of_strictAnti {n : ℕ} (hn : 3 ≤ n)
     {w : Fin n → ℝ} (hw : StrictAnti w) {t : BinaryTreeShape (Fin n)}
     (ht : IsOptimalAlphabeticTree w t) :
     pathDepth t ⟨n - 2, by omega⟩ = pathDepth t ⟨n - 1, by omega⟩ :=
   (ht.rightmost_cherry_of_strictAnti hn hw).2.1.1
+
 /-- Depth lower bound `2 ≤ pathDepth t (n - 1)` under `StrictAnti w` (`3 ≤ n`). -/
 theorem IsOptimalAlphabeticTree.two_le_pathDepth_last_of_strictAnti {n : ℕ} (hn : 3 ≤ n)
     {w : Fin n → ℝ} (hw : StrictAnti w) {t : BinaryTreeShape (Fin n)}
     (ht : IsOptimalAlphabeticTree w t) : 2 ≤ pathDepth t ⟨n - 1, by omega⟩ :=
   (ht.rightmost_cherry_of_strictAnti hn hw).2.1.2
+
 /-- Existence of the contracted alphabetic tree on `Fin (n - 1)` under `StrictAnti w` (`3 ≤ n`). -/
 theorem IsOptimalAlphabeticTree.exists_contract_rightmost_cherry_of_strictAnti {n : ℕ} (hn : 3 ≤ n)
     {w : Fin n → ℝ} (hw : StrictAnti w) {t : BinaryTreeShape (Fin n)}
@@ -912,20 +996,25 @@ theorem IsOptimalAlphabeticTree.exists_contract_rightmost_cherry_of_strictAnti {
       (∀ j : Fin (n - 2), pathDepth t' ⟨j.1, by omega⟩ = pathDepth t ⟨j.1, by omega⟩) ∧
       pathDepth t' ⟨n - 2, by omega⟩ + 1 = pathDepth t ⟨n - 2, by omega⟩ :=
   (ht.rightmost_cherry_of_strictAnti hn hw).2.2
+
 /-- Merge the last two weights of `w : Fin n → ℝ` (`3 ≤ n`) into index `n - 2` of `Fin (n - 1)`,
 leaving the first `n - 2` coordinates unchanged. -/
 def mergeLastWeights {n : ℕ} (hn : 3 ≤ n) (w : Fin n → ℝ) : Fin (n - 1) → ℝ :=
   fun j ↦ if j.1 < n - 2 then w ⟨j.1, by omega⟩ else w ⟨n - 2, by omega⟩ + w ⟨n - 1, by omega⟩
+
 /-- Definitional unfolding of `PaperLib.BinaryTreeShape.mergeLastWeights`. -/
 theorem mergeLastWeights_def {n : ℕ} (hn : 3 ≤ n) (w : Fin n → ℝ) (j : Fin (n - 1)) :
     mergeLastWeights hn w j =
       if j.1 < n - 2 then w ⟨j.1, by omega⟩ else w ⟨n - 2, by omega⟩ + w ⟨n - 1, by omega⟩ := by rfl
+
 @[simp] theorem mergeLastWeights_of_lt {n : ℕ} (hn : 3 ≤ n) (w : Fin n → ℝ) {j : Fin (n - 1)}
     (hj : j.1 < n - 2) : mergeLastWeights hn w j = w ⟨j.1, by omega⟩ := by
   simp [mergeLastWeights, hj]
+
 @[simp] theorem mergeLastWeights_last {n : ℕ} (hn : 3 ≤ n) (w : Fin n → ℝ) :
     mergeLastWeights hn w ⟨n - 2, by omega⟩ = w ⟨n - 2, by omega⟩ + w ⟨n - 1, by omega⟩ := by
   simp [mergeLastWeights]
+
 private lemma weightedPathLength_mergeLastWeights_add {n : ℕ} (hn : 3 ≤ n) (w : Fin n → ℝ)
     {t : BinaryTreeShape (Fin n)} {t' : BinaryTreeShape (Fin (n - 1))}
     (hkeep : ∀ j : Fin (n - 2), pathDepth t' ⟨j.1, by omega⟩ = pathDepth t ⟨j.1, by omega⟩)
@@ -962,6 +1051,7 @@ private lemma weightedPathLength_mergeLastWeights_add {n : ℕ} (hn : 3 ≤ n) (
         ⟨n - 2, by omega⟩ := by ext; simp
     rw [e0, mergeLastWeights_last]
   rw [hL, hR1, hR2]; ring
+
 private lemma exists_expand_rightmost_leaf {m : ℕ} (hm : 1 ≤ m) {u : BinaryTreeShape (Fin m)}
     (hu : IsAlphabeticFin m u) :
     ∃ v : BinaryTreeShape (Fin (m + 1)), IsAlphabeticFin (m + 1) v ∧
@@ -1009,6 +1099,7 @@ private lemma exists_expand_rightmost_leaf {m : ℕ} (hm : 1 ≤ m) {u : BinaryT
         · rw [pathDepth_branch_map_right_eq hk_le l₀ hr₁
               (b := castR ⟨m - k, by omega⟩) (by dsimp [castR]; omega),
             pathDepth_map hinj r₀' ⟨m - k, by omega⟩, hr₀'_last2, hd_u]
+
 /-- **Optimality of rightmost-cherry contraction for merged rightmost weights**: for `3 ≤ n` and
 `StrictAnti w`, every optimal alphabetic tree `t` for `w` contracts along `{n - 2, n - 1}` to an
 optimal alphabetic tree `t'` on `Fin (n - 1)` for `mergeLastWeights hn w` satisfying
@@ -1051,18 +1142,21 @@ theorem IsOptimalAlphabeticTree.exists_contract_isOptimalAlphabeticTree_mergeLas
   linarith [weightedPathLength_mergeLastWeights_add hn w hd_keep hd1 hd2,
     ht.2 (map castN v) hs_alpha, weightedPathLength_mergeLastWeights_add hn w hkeep hlast
       (ht.pathDepth_pred_eq_of_strictAnti hn hw)]
+
 private lemma weightedPathLength_fin_three_right (w : Fin 3 → ℝ) :
     weightedPathLength w (.branch (.leaf 0) (.branch (.leaf 1) (.leaf 2))) =
       w 0 + 2 * w 1 + 2 * w 2 := by
   let t : BinaryTreeShape (Fin 3) := .branch (.leaf 0) (.branch (.leaf 1) (.leaf 2))
   rw [weightedPathLength_def, Fin.sum_univ_three, show pathDepth t 0 = 1 by decide,
     show pathDepth t 1 = 2 by decide, show pathDepth t 2 = 2 by decide]; push_cast; ring
+
 private lemma weightedPathLength_fin_three_left (w : Fin 3 → ℝ) :
     weightedPathLength w (.branch (.branch (.leaf 0) (.leaf 1)) (.leaf 2)) =
       2 * w 0 + 2 * w 1 + w 2 := by
   let t : BinaryTreeShape (Fin 3) := .branch (.branch (.leaf 0) (.leaf 1)) (.leaf 2)
   rw [weightedPathLength_def, Fin.sum_univ_three, show pathDepth t 0 = 2 by decide,
     show pathDepth t 1 = 2 by decide, show pathDepth t 2 = 1 by decide]; push_cast; ring
+
 /-- Joint non-vacuity witness on `Fin 3`: strictly antitone positive weights `![4, 2, 1]` admit
 `.branch (.leaf 0) (.branch (.leaf 1) (.leaf 2))` as optimal alphabetic tree. -/
 theorem exists_strictAnti_isOptimalAlphabeticTree_fin_three :
@@ -1076,6 +1170,7 @@ theorem exists_strictAnti_isOptimalAlphabeticTree_fin_three :
   rcases isAlphabeticFin_three_iff.mp ht' with rfl | rfl
   · exact le_rfl
   · rw [weightedPathLength_fin_three_right, weightedPathLength_fin_three_left]; norm_num [w]
+
 /-- **Sharpness of `StrictAnti w`**: on `Fin 3`, positive weights `w = ![1, 1, 10]` (failing
 `StrictAnti w`) make `t = .branch (.branch (.leaf 0) (.leaf 1)) (.leaf 2)` optimal, with
 `l.leafLabels.length = 2 > 3 - 2` and `¬ Monotone (pathDepth t)`. -/
@@ -1090,6 +1185,7 @@ theorem exists_optimalAlphabeticTree_not_split_le_sub_two_of_not_strictAnti :
   · rcases isAlphabeticFin_three_iff.mp ht' with rfl | rfl
     · rw [weightedPathLength_fin_three_left, weightedPathLength_fin_three_right]; norm_num [w]
     · exact le_rfl
+
 /-- **Weakly antitone tie witness on `Fin 3`**: for `w = ![1, 1, 1]`, `w` is positive and `Antitone`
 yet `.branch (.branch (.leaf 0) (.leaf 1)) (.leaf 2)` is optimal with left subtree leaf count
 `2 > 3 - 2`. -/

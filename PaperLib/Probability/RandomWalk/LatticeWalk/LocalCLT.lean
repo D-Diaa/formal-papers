@@ -119,10 +119,14 @@ end ConstAndParity
 section FourierRepresentation
 
 private def torusInterval : Set ℝ := Set.Icc (-Real.pi / 2) (3 * Real.pi / 2)
+
 private def fullCube (d : ℕ) : Set (Fin d → ℝ) := Set.univ.pi fun _ ↦ torusInterval
+
 private def unitCube (d : ℕ) : Set (Fin d → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (-1 : ℝ) 1
+
 private def piCube (d : ℕ) : Set (Fin d → ℝ) :=
   Set.univ.pi fun _ ↦ Set.Icc (Real.pi - 1) (Real.pi + 1)
+
 private def walkCharFun (d : ℕ) (θ : Fin d → ℝ) : ℝ :=
   ((d : ℝ))⁻¹ * ∑ j : Fin d, Real.cos (θ j)
 

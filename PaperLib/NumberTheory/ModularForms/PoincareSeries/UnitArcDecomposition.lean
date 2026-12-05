@@ -436,12 +436,19 @@ private lemma mkGammaSetPair_ext {v : EisensteinSeries.gammaSet 1 1 0} {c d : â„
   ext i; fin_cases i <;> simp [mkGammaSetPair, hc, hd]
 
 private def v01 := mkGammaSetPair 0 1 (isCoprime_zero_left.mpr isUnit_one)
+
 private def v0m1 := mkGammaSetPair 0 (-1) (isCoprime_zero_left.mpr isUnit_one.neg)
+
 private def v10 := mkGammaSetPair 1 0 (isCoprime_zero_right.mpr isUnit_one)
+
 private def vm10 := mkGammaSetPair (-1) 0 (isCoprime_zero_right.mpr isUnit_one.neg)
+
 private def v11 := mkGammaSetPair 1 1 isCoprime_one_left
+
 private def vm1m1 := mkGammaSetPair (-1) (-1) isCoprime_one_left.neg_left.neg_right
+
 private def v1m1 := mkGammaSetPair 1 (-1) isCoprime_one_left.neg_right
+
 private def vm11 := mkGammaSetPair (-1) 1 isCoprime_one_left.neg_left
 
 private def lowNormFinset : Finset (EisensteinSeries.gammaSet 1 1 0) :=

@@ -160,17 +160,22 @@ private lemma add_div_mod_right (a b : ℕ) : b / n + (a + b % n) / n = (a + b) 
 
 /-- Zero element of `CyclicOrder`. -/
 instance instZero : Zero (CyclicOrder S σ ϖ n hσ_pow hσ_ϖ) := ⟨⟨fun _ => 0⟩⟩
+
 /-- Multiplicative identity of `CyclicOrder`. -/
 instance instOne : One (CyclicOrder S σ ϖ n hσ_pow hσ_ϖ) :=
   ⟨⟨fun k => if k.val = 0 then 1 else 0⟩⟩
+
 /-- Addition on `CyclicOrder`. -/
 instance instAdd : Add (CyclicOrder S σ ϖ n hσ_pow hσ_ϖ) :=
   ⟨fun x y => ⟨fun k => x.coeff k + y.coeff k⟩⟩
+
 /-- Negation on `CyclicOrder`. -/
 instance instNeg : Neg (CyclicOrder S σ ϖ n hσ_pow hσ_ϖ) := ⟨fun x => ⟨fun k => -x.coeff k⟩⟩
+
 /-- Subtraction on `CyclicOrder`. -/
 instance instSub : Sub (CyclicOrder S σ ϖ n hσ_pow hσ_ϖ) :=
   ⟨fun x y => ⟨fun k => x.coeff k - y.coeff k⟩⟩
+
 /-- Twisted cyclic multiplication on `CyclicOrder`. -/
 instance instMul : Mul (CyclicOrder S σ ϖ n hσ_pow hσ_ϖ) :=
   ⟨fun x y => ⟨fun k => ∑ i : Fin n, ∑ j : Fin n,
@@ -180,18 +185,23 @@ instance instMul : Mul (CyclicOrder S σ ϖ n hσ_pow hσ_ϖ) :=
 /-- Coefficient of `0` in `CyclicOrder`. -/
 @[simp] theorem zero_coeff (k : Fin n) :
     (0 : CyclicOrder S σ ϖ n hσ_pow hσ_ϖ).coeff k = 0 := by rfl
+
 /-- Coefficient of `1` in `CyclicOrder`. -/
 @[simp] theorem one_coeff (k : Fin n) :
     (1 : CyclicOrder S σ ϖ n hσ_pow hσ_ϖ).coeff k = if k.val = 0 then 1 else 0 := by rfl
+
 /-- Coefficient of `x + y` in `CyclicOrder`. -/
 @[simp] theorem add_coeff (x y : CyclicOrder S σ ϖ n hσ_pow hσ_ϖ) (k : Fin n) :
     (x + y).coeff k = x.coeff k + y.coeff k := by rfl
+
 /-- Coefficient of `-x` in `CyclicOrder`. -/
 @[simp] theorem neg_coeff (x : CyclicOrder S σ ϖ n hσ_pow hσ_ϖ) (k : Fin n) :
     (-x).coeff k = -x.coeff k := by rfl
+
 /-- Coefficient of `x - y` in `CyclicOrder`. -/
 @[simp] theorem sub_coeff (x y : CyclicOrder S σ ϖ n hσ_pow hσ_ϖ) (k : Fin n) :
     (x - y).coeff k = x.coeff k - y.coeff k := by rfl
+
 /-- Coefficient formula for multiplication in `CyclicOrder`. -/
 theorem mul_coeff (x y : CyclicOrder S σ ϖ n hσ_pow hσ_ϖ) (k : Fin n) :
     (x * y).coeff k = ∑ i : Fin n, ∑ j : Fin n,

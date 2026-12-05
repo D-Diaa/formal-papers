@@ -149,28 +149,47 @@ section ZeroAPI
 variable [Zero R]
 theorem lowerLeftMat2_def (v : R) :
     lowerLeftMat2 v = Matrix.of fun i j ↦ match i, j with | 1, 0 => v | _, _ => 0 := rfl
+
 theorem upperRightMat2_def (v : R) :
     upperRightMat2 v = Matrix.of fun i j ↦ match i, j with | 0, 1 => v | _, _ => 0 := rfl
+
 @[simp, grind =] theorem lowerLeftMat2_apply_00 (v : R) : lowerLeftMat2 v 0 0 = 0 := rfl
+
 @[simp, grind =] theorem lowerLeftMat2_apply_01 (v : R) : lowerLeftMat2 v 0 1 = 0 := rfl
+
 @[simp, grind =] theorem lowerLeftMat2_apply_10 (v : R) : lowerLeftMat2 v 1 0 = v := rfl
+
 @[simp, grind =] theorem lowerLeftMat2_apply_11 (v : R) : lowerLeftMat2 v 1 1 = 0 := rfl
+
 @[simp, grind =] theorem upperRightMat2_apply_00 (v : R) : upperRightMat2 v 0 0 = 0 := rfl
+
 @[simp, grind =] theorem upperRightMat2_apply_01 (v : R) : upperRightMat2 v 0 1 = v := rfl
+
 @[simp, grind =] theorem upperRightMat2_apply_10 (v : R) : upperRightMat2 v 1 0 = 0 := rfl
+
 @[simp, grind =] theorem upperRightMat2_apply_11 (v : R) : upperRightMat2 v 1 1 = 0 := rfl
+
 theorem lowerLeftMat2_eq_lowerTriMat2 (v : R) : lowerLeftMat2 v = lowerTriMat2 0 v 0 := by m2ext
+
 theorem upperRightMat2_eq_upperTriMat2 (v : R) : upperRightMat2 v = upperTriMat2 0 v 0 := by m2ext
+
 theorem lowerLeftMat2_eq_antiDiagMat2 (v : R) : lowerLeftMat2 v = antiDiagMat2 0 v := by m2ext
+
 theorem upperRightMat2_eq_antiDiagMat2 (v : R) : upperRightMat2 v = antiDiagMat2 v 0 := by m2ext
+
 @[simp, grind =] theorem lowerLeftMat2_zero : lowerLeftMat2 (0 : R) = 0 := by m2ext
+
 @[simp, grind =] theorem upperRightMat2_zero : upperRightMat2 (0 : R) = 0 := by m2ext
+
 theorem lowerLeftMat2_injective : Function.Injective (lowerLeftMat2 (R := R)) :=
   fun _ _ h ↦ congr_fun (congr_fun h 1) 0
+
 theorem upperRightMat2_injective : Function.Injective (upperRightMat2 (R := R)) :=
   fun _ _ h ↦ congr_fun (congr_fun h 0) 1
+
 @[simp, grind =] theorem lowerLeftMat2_eq_zero_iff {v : R} : lowerLeftMat2 v = 0 ↔ v = 0 :=
   ⟨fun h ↦ lowerLeftMat2_injective (by simpa using h), fun h ↦ by simp [h]⟩
+
 @[simp, grind =] theorem upperRightMat2_eq_zero_iff {v : R} : upperRightMat2 v = 0 ↔ v = 0 :=
   ⟨fun h ↦ upperRightMat2_injective (by simpa using h), fun h ↦ by simp [h]⟩
 end ZeroAPI
@@ -179,14 +198,19 @@ section SemiringAPI
 variable [Semiring R]
 @[simp, grind =] theorem lowerLeftMat2_mul (u v : R) : lowerLeftMat2 u * lowerLeftMat2 v = 0 := by
   m2mul
+
 @[simp, grind =] theorem upperRightMat2_mul (u v : R) :
     upperRightMat2 u * upperRightMat2 v = 0 := by m2mul
+
 @[simp, grind =] theorem lowerLeftMat2_sq (v : R) : lowerLeftMat2 v ^ 2 = 0 := by
   rw [sq, lowerLeftMat2_mul]
+
 @[simp, grind =] theorem upperRightMat2_sq (v : R) : upperRightMat2 v ^ 2 = 0 := by
   rw [sq, upperRightMat2_mul]
+
 theorem isNilpotent_lowerLeftMat2 (v : R) : IsNilpotent (lowerLeftMat2 v) :=
   ⟨2, lowerLeftMat2_sq v⟩
+
 theorem isNilpotent_upperRightMat2 (v : R) : IsNilpotent (upperRightMat2 v) :=
   ⟨2, upperRightMat2_sq v⟩
 end SemiringAPI
@@ -197,10 +221,13 @@ section ShiftConstructors
 variable {f : ℕ} {E : Type*} [Zero E]
 @[simp, grind =] theorem mapMatrixFrobShift_lowerLeftMat2 (v : Fin f → E) :
     mapMatrixFrobShift (lowerLeftMat2 v) = lowerLeftMat2 (frobShift v) := by m2ext
+
 @[simp, grind =] theorem mapMatrixFrobShift_upperRightMat2 (v : Fin f → E) :
     mapMatrixFrobShift (upperRightMat2 v) = upperRightMat2 (frobShift v) := by m2ext
+
 @[simp, grind =] theorem evalCoordMatrix_lowerLeftMat2 (v : Fin f → E) (i : Fin f) :
     evalCoordMatrix (lowerLeftMat2 v) i = lowerLeftMat2 (v i) := by m2ext
+
 @[simp, grind =] theorem evalCoordMatrix_upperRightMat2 (v : Fin f → E) (i : Fin f) :
     evalCoordMatrix (upperRightMat2 v) i = upperRightMat2 (v i) := by m2ext
 end ShiftConstructors
@@ -218,24 +245,31 @@ def linearConjUnit (P : (Matrix (Fin n) (Fin n) R)ˣ) (N : Matrix (Fin n) (Fin n
 
 theorem linearConjUnit_def (P : (Matrix (Fin n) (Fin n) R)ˣ) (N : Matrix (Fin n) (Fin n) R) :
     linearConjUnit P N = P⁻¹.1 * N * P.1 := rfl
+
 @[simp, grind =] theorem linearConjUnit_one (N : Matrix (Fin n) (Fin n) R) :
     linearConjUnit 1 N = N := by simp [linearConjUnit_def]
+
 theorem linearConjUnit_mul (P₁ P₂ : (Matrix (Fin n) (Fin n) R)ˣ) (N : Matrix (Fin n) (Fin n) R) :
     linearConjUnit (P₁ * P₂) N = linearConjUnit P₂ (linearConjUnit P₁ N) := by
   simp only [linearConjUnit_def, Units.val_mul, mul_inv_rev, Matrix.mul_assoc]
+
 @[simp, grind =] theorem linearConjUnit_inv_linearConjUnit (P : (Matrix (Fin n) (Fin n) R)ˣ)
     (N : Matrix (Fin n) (Fin n) R) : linearConjUnit P⁻¹ (linearConjUnit P N) = N := by
   rw [← linearConjUnit_mul, mul_inv_cancel, linearConjUnit_one]
+
 @[simp, grind =] theorem linearConjUnit_linearConjUnit_inv (P : (Matrix (Fin n) (Fin n) R)ˣ)
     (N : Matrix (Fin n) (Fin n) R) : linearConjUnit P (linearConjUnit P⁻¹ N) = N := by
   rw [← linearConjUnit_mul, inv_mul_cancel, linearConjUnit_one]
+
 @[simp, grind =] theorem linearConjUnit_zero (P : (Matrix (Fin n) (Fin n) R)ˣ) :
     linearConjUnit P 0 = 0 := by simp [linearConjUnit_def]
+
 @[simp, grind =] theorem linearConjUnit_eq_zero_iff (P : (Matrix (Fin n) (Fin n) R)ˣ)
     (N : Matrix (Fin n) (Fin n) R) : linearConjUnit P N = 0 ↔ N = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, linearConjUnit_zero]⟩
   have h' := congrArg (linearConjUnit P⁻¹) h
   rwa [linearConjUnit_inv_linearConjUnit, linearConjUnit_zero] at h'
+
 theorem linearConjUnit_mul_matrix (P : (Matrix (Fin n) (Fin n) R)ˣ)
     (A B : Matrix (Fin n) (Fin n) R) :
     linearConjUnit P (A * B) = linearConjUnit P A * linearConjUnit P B := by
@@ -244,11 +278,13 @@ theorem linearConjUnit_mul_matrix (P : (Matrix (Fin n) (Fin n) R)ˣ)
       = P⁻¹.1 * A * (P.1 * P⁻¹.1) * B * P.1 := by
           rw [Units.mul_inv, Matrix.mul_one]; simp only [Matrix.mul_assoc]
     _ = (P⁻¹.1 * A * P.1) * (P⁻¹.1 * B * P.1) := by simp only [Matrix.mul_assoc]
+
 theorem linearConjUnit_pow (P : (Matrix (Fin n) (Fin n) R)ˣ) (N : Matrix (Fin n) (Fin n) R)
     (k : ℕ) : linearConjUnit P (N ^ k) = linearConjUnit P N ^ k := by
   induction k with
   | zero => simp [linearConjUnit_def]
   | succ k ih => rw [pow_succ, linearConjUnit_mul_matrix, ih, pow_succ]
+
 @[simp, grind =] theorem isNilpotent_linearConjUnit_iff (P : (Matrix (Fin n) (Fin n) R)ˣ)
     (N : Matrix (Fin n) (Fin n) R) : IsNilpotent (linearConjUnit P N) ↔ IsNilpotent N :=
   ⟨fun ⟨k, hk⟩ ↦ ⟨k, (linearConjUnit_eq_zero_iff P (N ^ k)).mp (by rw [linearConjUnit_pow, hk])⟩,

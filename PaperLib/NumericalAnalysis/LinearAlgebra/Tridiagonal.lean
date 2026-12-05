@@ -274,6 +274,7 @@ def thomasPivotAux {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K) : ℕ �
 
 @[simp] theorem thomasPivotAux_zero {n : ℕ} (h : 0 < n) (a : Fin n → K)
     (b c : Fin (n - 1) → K) : thomasPivotAux a b c 0 = a ⟨0, h⟩ := by simp [thomasPivotAux, h]
+
 @[simp] theorem thomasPivotAux_succ {n : ℕ} {k : ℕ} (hk : k + 1 < n) (a : Fin n → K)
     (b c : Fin (n - 1) → K) : thomasPivotAux a b c (k + 1) = a ⟨k + 1, hk⟩ -
       (b ⟨k, by omega⟩ * c ⟨k, by omega⟩) / thomasPivotAux a b c k := by simp [thomasPivotAux, hk]
@@ -285,9 +286,11 @@ def thomasPivots {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K) (i : Fin 
 
 theorem thomasPivots_def {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K) :
     thomasPivots a b c = fun i ↦ thomasPivotAux a b c i.1 := rfl
+
 @[simp, grind =] theorem thomasPivots_zero {n : ℕ} [NeZero n] (a : Fin n → K)
     (b c : Fin (n - 1) → K) : thomasPivots a b c 0 = a 0 := by
   rw [thomasPivots, Fin.val_zero, thomasPivotAux_zero (NeZero.pos n)]; rfl
+
 @[simp, grind =] theorem thomasPivots_succ {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K)
     (k : Fin (n - 1)) : thomasPivots a b c ⟨k.1 + 1, by omega⟩ =
       a ⟨k.1 + 1, by omega⟩ - (b k * c k) / thomasPivots a b c ⟨k.1, by omega⟩ := by
@@ -304,6 +307,7 @@ def thomasForwardRhsAux {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K)
 @[simp] theorem thomasForwardRhsAux_zero {n : ℕ} (h : 0 < n) (a : Fin n → K)
     (b c : Fin (n - 1) → K) (d : Fin n → K) : thomasForwardRhsAux a b c d 0 = d ⟨0, h⟩ := by
   simp [thomasForwardRhsAux, h]
+
 @[simp] theorem thomasForwardRhsAux_succ {n : ℕ} {k : ℕ} (hk : k + 1 < n) (a : Fin n → K)
     (b c : Fin (n - 1) → K) (d : Fin n → K) : thomasForwardRhsAux a b c d (k + 1) = d ⟨k + 1, hk⟩ -
       (b ⟨k, by omega⟩ / thomasPivotAux a b c k) * thomasForwardRhsAux a b c d k := by
@@ -316,9 +320,11 @@ def thomasForwardRhs {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K)
 
 theorem thomasForwardRhs_def {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K) (d : Fin n → K) :
     thomasForwardRhs a b c d = fun i ↦ thomasForwardRhsAux a b c d i.1 := rfl
+
 @[simp, grind =] theorem thomasForwardRhs_zero {n : ℕ} [NeZero n] (a : Fin n → K)
     (b c : Fin (n - 1) → K) (d : Fin n → K) : thomasForwardRhs a b c d 0 = d 0 := by
   rw [thomasForwardRhs, Fin.val_zero, thomasForwardRhsAux_zero (NeZero.pos n)]; rfl
+
 @[simp, grind =] theorem thomasForwardRhs_succ {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K)
     (d : Fin n → K) (k : Fin (n - 1)) : thomasForwardRhs a b c d ⟨k.1 + 1, by omega⟩ =
       d ⟨k.1 + 1, by omega⟩ -
@@ -339,6 +345,7 @@ def thomasBackSubstAux {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K)
     (b c : Fin (n - 1) → K) (y : Fin n → K) : thomasBackSubstAux a b c y 0 =
       y ⟨n - 1, Nat.sub_lt h Nat.one_pos⟩ /
         thomasPivots a b c ⟨n - 1, Nat.sub_lt h Nat.one_pos⟩ := by simp [thomasBackSubstAux, h]
+
 @[simp] theorem thomasBackSubstAux_succ {n : ℕ} {r : ℕ} (hr : r + 1 < n) (a : Fin n → K)
     (b c : Fin (n - 1) → K) (y : Fin n → K) : thomasBackSubstAux a b c y (r + 1) =
       (y ⟨n - 1 - (r + 1), by omega⟩ - c ⟨n - 1 - (r + 1), by omega⟩ *
@@ -352,12 +359,14 @@ def thomasBackSubst {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K)
 
 theorem thomasBackSubst_def {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K) (y : Fin n → K) :
     thomasBackSubst a b c y = fun i ↦ thomasBackSubstAux a b c y (n - 1 - i.1) := rfl
+
 @[simp, grind =] theorem thomasBackSubst_last {n : ℕ} [NeZero n] (a : Fin n → K)
     (b c : Fin (n - 1) → K) (y : Fin n → K) :
     thomasBackSubst a b c y ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩ =
       y ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩ /
         thomasPivots a b c ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩ := by
   rw [thomasBackSubst, Nat.sub_self, thomasBackSubstAux_zero (NeZero.pos n)]
+
 @[simp, grind =] theorem thomasBackSubst_step {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K)
     (y : Fin n → K) (k : Fin (n - 1)) : thomasBackSubst a b c y ⟨k.1, by omega⟩ =
       (y ⟨k.1, by omega⟩ - c k * thomasBackSubst a b c y ⟨k.1 + 1, by omega⟩) /
@@ -390,6 +399,7 @@ private lemma thomasLowerFactor_apply_eq {n : ℕ} (a : Fin n → K) (b c : Fin 
 @[simp, grind =] theorem thomasLowerFactor_apply_self {n : ℕ} (a : Fin n → K)
     (b c : Fin (n - 1) → K) (i : Fin n) : thomasLowerFactor a b c i i = 1 := by
   simp [thomasLowerFactor_apply_eq]
+
 @[simp, grind =] theorem thomasLowerFactor_subdiag {n : ℕ} (a : Fin n → K)
     (b c : Fin (n - 1) → K) (k : Fin (n - 1)) :
     thomasLowerFactor a b c ⟨k.1 + 1, by omega⟩ ⟨k.1, by omega⟩ =
@@ -398,6 +408,7 @@ private lemma thomasLowerFactor_apply_eq {n : ℕ} (a : Fin n → K) (b c : Fin 
   · exfalso; exact Fin.ne_of_val_ne (by dsimp; omega) h0
   · rfl
   · exact absurd rfl h1
+
 /-- Off-band entries of `Matrix.thomasLowerFactor` vanish. -/
 theorem thomasLowerFactor_apply_of_ne {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K)
     {i j : Fin n} (hij : i ≠ j) (h : j.1 + 1 ≠ i.1) : thomasLowerFactor a b c i j = 0 := by
@@ -422,6 +433,7 @@ private lemma thomasUpperFactor_apply_eq {n : ℕ} (a : Fin n → K) (b c : Fin 
 @[simp, grind =] theorem thomasUpperFactor_apply_self {n : ℕ} (a : Fin n → K)
     (b c : Fin (n - 1) → K) (i : Fin n) :
     thomasUpperFactor a b c i i = thomasPivots a b c i := by simp [thomasUpperFactor_apply_eq]
+
 @[simp, grind =] theorem thomasUpperFactor_superdiag {n : ℕ} (a : Fin n → K)
     (b c : Fin (n - 1) → K) (k : Fin (n - 1)) :
     thomasUpperFactor a b c ⟨k.1, by omega⟩ ⟨k.1 + 1, by omega⟩ = c k := by
@@ -429,6 +441,7 @@ private lemma thomasUpperFactor_apply_eq {n : ℕ} (a : Fin n → K) (b c : Fin 
   · exfalso; exact Fin.ne_of_val_ne (by dsimp; omega) h0
   · rfl
   · exact absurd rfl h1
+
 /-- Off-band entries of `Matrix.thomasUpperFactor` vanish. -/
 theorem thomasUpperFactor_apply_of_ne {n : ℕ} (a : Fin n → K) (b c : Fin (n - 1) → K)
     {i j : Fin n} (hij : i ≠ j) (h : i.1 + 1 ≠ j.1) : thomasUpperFactor a b c i j = 0 := by
@@ -444,12 +457,16 @@ def thomasFlopCount (n : ℕ) : ℕ := if n = 0 then 0 else 8 * (n - 1) + 1
 
 theorem thomasFlopCount_def (n : ℕ) :
     thomasFlopCount n = if n = 0 then 0 else 8 * (n - 1) + 1 := rfl
+
 @[simp] theorem thomasFlopCount_zero : thomasFlopCount 0 = 0 := rfl
+
 @[simp] theorem thomasFlopCount_one : thomasFlopCount 1 = 1 := rfl
+
 /-- Closed form `8 * (n - 1) + 1` for `Matrix.thomasFlopCount` when `2 ≤ n`. -/
 theorem thomasFlopCount_eq_of_two_le {n : ℕ} (hn : 2 ≤ n) :
     thomasFlopCount n = 8 * (n - 1) + 1 := by
   rw [thomasFlopCount_def]; simp [show n ≠ 0 by omega]
+
 /-- Linear complexity bound `thomasFlopCount n ≤ 8 * n` for all dimensions `n : ℕ`. -/
 theorem thomasFlopCount_le (n : ℕ) : thomasFlopCount n ≤ 8 * n := by
   rw [thomasFlopCount_def]; split_ifs <;> omega

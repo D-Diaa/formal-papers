@@ -10,11 +10,11 @@ public import PaperLib.Probability.RandomMatrixUniversality.BlockShiftPot
 import PaperLib.Probability.RandomMatrixUniversality.BGG.SemicircleCells
 
 /-!
-# Total-Variation Block-Shift Equivalence for Conditional GOE Gibbs Measures
+# Far-Match and Near-Wall Potential-Shift Bounds for Block Shifts
 
-Completes the potential-shift error bounds (`abs_farMatch_shift_sub_le`,
-`abs_near_shift_sub_le`, `exists_shifted_potential_const_bound`) and proves
-Link 2 (`exists_N0_goeCondBlock_shiftTV_le`).
+Establishes the far-match and near-wall potential-shift error bounds
+(`abs_farMatch_shift_sub_le` and `abs_near_shift_sub_le`) used in the
+block-shift comparison for conditional GOE Gibbs measures.
 -/
 
 public section
@@ -25,7 +25,7 @@ open scoped ENNReal NNReal BigOperators
 
 namespace ProbabilityTheory
 
-/-! ### 4b. Far-match, near-wall, and total potential shift bounds -/
+/-! ### 4b. Far-match and near-wall potential shift bounds -/
 
 private lemma blockExt_card_le {N a K : ℕ} :
     (Finset.univ : Finset (BlockExt N a K)).card ≤ N := by

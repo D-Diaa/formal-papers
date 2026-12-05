@@ -135,6 +135,7 @@ scoped instance instMonoidalCategoryStruct :
 
 @[simp, grind =] lemma tensorObj_of (X Y : _root_.CategoryTheory.Core C) :
     (X ⊗ Y).of = X.of ⊗ Y.of := rfl
+
 @[simp, grind =] lemma tensorUnit_of :
     (𝟙_ (_root_.CategoryTheory.Core C)).of = 𝟙_ C := rfl
 
@@ -142,25 +143,33 @@ scoped instance instMonoidalCategoryStruct :
 lemma whiskerLeft_iso (X : _root_.CategoryTheory.Core C)
     {Y₁ Y₂ : _root_.CategoryTheory.Core C} (f : Y₁ ⟶ Y₂) :
     (X ◁ f).iso = whiskerLeftIso X.of f.iso := rfl
+
 @[simp, grind =]
 lemma whiskerRight_iso {X₁ X₂ : _root_.CategoryTheory.Core C} (f : X₁ ⟶ X₂)
     (Y : _root_.CategoryTheory.Core C) :
     (f ▷ Y).iso = whiskerRightIso f.iso Y.of := rfl
+
 @[simp, grind =]
 lemma tensorHom_iso {X₁ Y₁ X₂ Y₂ : _root_.CategoryTheory.Core C} (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
     (f ⊗ₘ g).iso = f.iso ⊗ᵢ g.iso := rfl
+
 @[simp, grind =]
 lemma associator_hom_iso (X Y Z : _root_.CategoryTheory.Core C) :
     (α_ X Y Z).hom.iso = α_ X.of Y.of Z.of := rfl
+
 @[simp, grind =]
 lemma associator_inv_iso (X Y Z : _root_.CategoryTheory.Core C) :
     (α_ X Y Z).inv.iso = (α_ X.of Y.of Z.of).symm := rfl
+
 @[simp, grind =] lemma leftUnitor_hom_iso (X : _root_.CategoryTheory.Core C) :
     (λ_ X).hom.iso = λ_ X.of := rfl
+
 @[simp, grind =] lemma leftUnitor_inv_iso (X : _root_.CategoryTheory.Core C) :
     (λ_ X).inv.iso = (λ_ X.of).symm := rfl
+
 @[simp, grind =] lemma rightUnitor_hom_iso (X : _root_.CategoryTheory.Core C) :
     (ρ_ X).hom.iso = ρ_ X.of := rfl
+
 @[simp, grind =] lemma rightUnitor_inv_iso (X : _root_.CategoryTheory.Core C) :
     (ρ_ X).inv.iso = (ρ_ X.of).symm := rfl
 
@@ -180,11 +189,14 @@ scoped instance instMonoidalInclusion :
 
 @[simp] lemma inclusion_ε :
     Functor.LaxMonoidal.ε (_root_.CategoryTheory.Core.inclusion C) = 𝟙 (𝟙_ C) := rfl
+
 @[simp] lemma inclusion_η :
     Functor.OplaxMonoidal.η (_root_.CategoryTheory.Core.inclusion C) = 𝟙 (𝟙_ C) := rfl
+
 @[simp]
 lemma inclusion_μ (X Y : _root_.CategoryTheory.Core C) :
     Functor.LaxMonoidal.μ (_root_.CategoryTheory.Core.inclusion C) X Y = 𝟙 (X.of ⊗ Y.of) := rfl
+
 @[simp]
 lemma inclusion_δ (X Y : _root_.CategoryTheory.Core C) :
     Functor.OplaxMonoidal.δ (_root_.CategoryTheory.Core.inclusion C) X Y = 𝟙 (X.of ⊗ Y.of) := rfl
@@ -202,6 +214,7 @@ scoped instance instBraidedCategory : BraidedCategory (_root_.CategoryTheory.Cor
 
 @[simp, grind =] lemma braiding_hom_iso (X Y : _root_.CategoryTheory.Core C) :
     (β_ X Y).hom.iso = β_ X.of Y.of := rfl
+
 @[simp, grind =]
 lemma braiding_inv_iso (X Y : _root_.CategoryTheory.Core C) :
     (β_ X Y).inv.iso = (β_ X.of Y.of).symm := rfl
@@ -705,29 +718,39 @@ instance instMonoidalCategoryStruct : MonoidalCategoryStruct (CartesianLensCat C
   rightUnitor X := CartesianLensCat.ofIso (ρ_ X.as)
 
 @[simp, grind =] lemma tensorObj_as (X Y : CartesianLensCat C) : (X ⊗ Y).as = X.as ⊗ Y.as := rfl
+
 @[simp, grind =] lemma tensorUnit_as : (𝟙_ (CartesianLensCat C)).as = 𝟙_ C := rfl
+
 @[simp, grind =]
 lemma tensorHom_eq {X₁ Y₁ X₂ Y₂ : CartesianLensCat C} (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
     (f ⊗ₘ g) = f.tensor g := rfl
+
 @[simp, grind =]
 lemma whiskerLeft_eq (X : CartesianLensCat C) {Y₁ Y₂ : CartesianLensCat C} (f : Y₁ ⟶ Y₂) :
     (X ◁ f) = f.whiskerLeft X.as := rfl
+
 @[simp, grind =]
 lemma whiskerRight_eq {X₁ X₂ : CartesianLensCat C} (f : X₁ ⟶ X₂) (Y : CartesianLensCat C) :
     (f ▷ Y) = f.whiskerRight Y.as := rfl
+
 @[simp, grind =]
 lemma associator_hom (X Y Z : CartesianLensCat C) :
     (α_ X Y Z).hom = CartesianLens.ofIso (α_ X.as Y.as Z.as) := rfl
+
 @[simp, grind =]
 lemma associator_inv (X Y Z : CartesianLensCat C) :
     (α_ X Y Z).inv = CartesianLens.ofIso (α_ X.as Y.as Z.as).symm := rfl
+
 @[simp, grind =]
 lemma leftUnitor_hom (X : CartesianLensCat C) : (λ_ X).hom = CartesianLens.ofIso (λ_ X.as) := rfl
+
 @[simp, grind =]
 lemma leftUnitor_inv (X : CartesianLensCat C) :
     (λ_ X).inv = CartesianLens.ofIso (λ_ X.as).symm := rfl
+
 @[simp, grind =]
 lemma rightUnitor_hom (X : CartesianLensCat C) : (ρ_ X).hom = CartesianLens.ofIso (ρ_ X.as) := rfl
+
 @[simp, grind =]
 lemma rightUnitor_inv (X : CartesianLensCat C) :
     (ρ_ X).inv = CartesianLens.ofIso (ρ_ X.as).symm := rfl
@@ -954,10 +977,13 @@ instance instMonoidalGetFunctor : (getFunctor C).Monoidal :=
       right_unitality := fun X ↦ by dsimp; simp }
 
 @[simp] lemma getFunctor_ε : Functor.LaxMonoidal.ε (getFunctor C) = 𝟙 (op (𝟙_ C)) := rfl
+
 @[simp] lemma getFunctor_η : Functor.OplaxMonoidal.η (getFunctor C) = 𝟙 (op (𝟙_ C)) := rfl
+
 @[simp]
 lemma getFunctor_μ (X Y : CartesianLensCat C) :
     Functor.LaxMonoidal.μ (getFunctor C) X Y = 𝟙 (op (X.as ⊗ Y.as)) := rfl
+
 @[simp]
 lemma getFunctor_δ (X Y : CartesianLensCat C) :
     Functor.OplaxMonoidal.δ (getFunctor C) X Y = 𝟙 (op (X.as ⊗ Y.as)) := rfl

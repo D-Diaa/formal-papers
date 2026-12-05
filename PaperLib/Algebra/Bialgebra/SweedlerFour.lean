@@ -346,10 +346,13 @@ instance instSMul : SMul S (SweedlerFour R) :=
 
 /-- `c1`-coordinate of `s • u` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem smul_c1 (s : S) (u : SweedlerFour R) : (s • u).c1 = s • u.c1 := rfl
+
 /-- `cg`-coordinate of `s • u` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem smul_cg (s : S) (u : SweedlerFour R) : (s • u).cg = s • u.cg := rfl
+
 /-- `cx`-coordinate of `s • u` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem smul_cx (s : S) (u : SweedlerFour R) : (s • u).cx = s • u.cx := rfl
+
 /-- `cgx`-coordinate of `s • u` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem smul_cgx (s : S) (u : SweedlerFour R) : (s • u).cgx = s • u.cgx := rfl
 
@@ -394,46 +397,61 @@ instance instIntCast : IntCast (SweedlerFour R) := ⟨fun z ↦ ⟨z, 0, 0, 0⟩
 
 /-- `c1`-coordinate of `0 : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem zero_c1 : (0 : SweedlerFour R).c1 = 0 := rfl
+
 /-- `cg`-coordinate of `0 : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem zero_cg : (0 : SweedlerFour R).cg = 0 := rfl
+
 /-- `cx`-coordinate of `0 : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem zero_cx : (0 : SweedlerFour R).cx = 0 := rfl
+
 /-- `cgx`-coordinate of `0 : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem zero_cgx : (0 : SweedlerFour R).cgx = 0 := rfl
 
 /-- `c1`-coordinate of `1 : SweedlerFour R` is `1`. -/
 @[simp, grind =] theorem one_c1 : (1 : SweedlerFour R).c1 = 1 := rfl
+
 /-- `cg`-coordinate of `1 : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem one_cg : (1 : SweedlerFour R).cg = 0 := rfl
+
 /-- `cx`-coordinate of `1 : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem one_cx : (1 : SweedlerFour R).cx = 0 := rfl
+
 /-- `cgx`-coordinate of `1 : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem one_cgx : (1 : SweedlerFour R).cgx = 0 := rfl
 
 /-- `c1`-coordinate of `u + v` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem add_c1 (u v : SweedlerFour R) : (u + v).c1 = u.c1 + v.c1 := rfl
+
 /-- `cg`-coordinate of `u + v` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem add_cg (u v : SweedlerFour R) : (u + v).cg = u.cg + v.cg := rfl
+
 /-- `cx`-coordinate of `u + v` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem add_cx (u v : SweedlerFour R) : (u + v).cx = u.cx + v.cx := rfl
+
 /-- `cgx`-coordinate of `u + v` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem add_cgx (u v : SweedlerFour R) : (u + v).cgx = u.cgx + v.cgx := rfl
 
 /-- `c1`-coordinate of `-u` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem neg_c1 (u : SweedlerFour R) : (-u).c1 = -u.c1 := rfl
+
 /-- `cg`-coordinate of `-u` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem neg_cg (u : SweedlerFour R) : (-u).cg = -u.cg := rfl
+
 /-- `cx`-coordinate of `-u` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem neg_cx (u : SweedlerFour R) : (-u).cx = -u.cx := rfl
+
 /-- `cgx`-coordinate of `-u` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem neg_cgx (u : SweedlerFour R) : (-u).cgx = -u.cgx := rfl
 
 /-- `c1`-coordinate of `u - v` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem sub_c1 (u v : SweedlerFour R) : (u - v).c1 = u.c1 - v.c1 := rfl
+
 /-- `cg`-coordinate of `u - v` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem sub_cg (u v : SweedlerFour R) : (u - v).cg = u.cg - v.cg := rfl
+
 /-- `cx`-coordinate of `u - v` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem sub_cx (u v : SweedlerFour R) : (u - v).cx = u.cx - v.cx := rfl
+
 /-- `cgx`-coordinate of `u - v` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem sub_cgx (u v : SweedlerFour R) : (u - v).cgx = u.cgx - v.cgx := rfl
 
@@ -457,19 +475,25 @@ theorem mul_cgx (u v : SweedlerFour R) :
 
 /-- `c1`-coordinate of `(n : SweedlerFour R)` for `n : ℕ`. -/
 @[simp, grind =] theorem natCast_c1 (n : ℕ) : (n : SweedlerFour R).c1 = n := rfl
+
 /-- `cg`-coordinate of `(n : SweedlerFour R)` is `0`. -/
 @[simp, grind =] theorem natCast_cg (n : ℕ) : (n : SweedlerFour R).cg = 0 := rfl
+
 /-- `cx`-coordinate of `(n : SweedlerFour R)` is `0`. -/
 @[simp, grind =] theorem natCast_cx (n : ℕ) : (n : SweedlerFour R).cx = 0 := rfl
+
 /-- `cgx`-coordinate of `(n : SweedlerFour R)` is `0`. -/
 @[simp, grind =] theorem natCast_cgx (n : ℕ) : (n : SweedlerFour R).cgx = 0 := rfl
 
 /-- `c1`-coordinate of `(z : SweedlerFour R)` for `z : ℤ`. -/
 @[simp, grind =] theorem intCast_c1 (z : ℤ) : (z : SweedlerFour R).c1 = z := rfl
+
 /-- `cg`-coordinate of `(z : SweedlerFour R)` is `0`. -/
 @[simp, grind =] theorem intCast_cg (z : ℤ) : (z : SweedlerFour R).cg = 0 := rfl
+
 /-- `cx`-coordinate of `(z : SweedlerFour R)` is `0`. -/
 @[simp, grind =] theorem intCast_cx (z : ℤ) : (z : SweedlerFour R).cx = 0 := rfl
+
 /-- `cgx`-coordinate of `(z : SweedlerFour R)` is `0`. -/
 @[simp, grind =] theorem intCast_cgx (z : ℤ) : (z : SweedlerFour R).cgx = 0 := rfl
 
@@ -535,54 +559,73 @@ def gx : SweedlerFour R := ⟨0, 0, 0, 1⟩
 
 /-- Definitional coordinate representation of the generator `g` in `SweedlerFour R`. -/
 theorem g_def : (g : SweedlerFour R) = ⟨0, 1, 0, 0⟩ := rfl
+
 /-- Definitional coordinate representation of the generator `x` in `SweedlerFour R`. -/
 theorem x_def : (x : SweedlerFour R) = ⟨0, 0, 1, 0⟩ := rfl
+
 /-- Definitional coordinate representation of the basis product `gx` in `SweedlerFour R`. -/
 theorem gx_def : (gx : SweedlerFour R) = ⟨0, 0, 0, 1⟩ := rfl
 
 /-- `c1`-coordinate of `g : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem g_c1 : (g : SweedlerFour R).c1 = 0 := rfl
+
 /-- `cg`-coordinate of `g : SweedlerFour R` is `1`. -/
 @[simp, grind =] theorem g_cg : (g : SweedlerFour R).cg = 1 := rfl
+
 /-- `cx`-coordinate of `g : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem g_cx : (g : SweedlerFour R).cx = 0 := rfl
+
 /-- `cgx`-coordinate of `g : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem g_cgx : (g : SweedlerFour R).cgx = 0 := rfl
 
 /-- `c1`-coordinate of `x : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem x_c1 : (x : SweedlerFour R).c1 = 0 := rfl
+
 /-- `cg`-coordinate of `x : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem x_cg : (x : SweedlerFour R).cg = 0 := rfl
+
 /-- `cx`-coordinate of `x : SweedlerFour R` is `1`. -/
 @[simp, grind =] theorem x_cx : (x : SweedlerFour R).cx = 1 := rfl
+
 /-- `cgx`-coordinate of `x : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem x_cgx : (x : SweedlerFour R).cgx = 0 := rfl
 
 /-- `c1`-coordinate of `gx : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem gx_c1 : (gx : SweedlerFour R).c1 = 0 := rfl
+
 /-- `cg`-coordinate of `gx : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem gx_cg : (gx : SweedlerFour R).cg = 0 := rfl
+
 /-- `cx`-coordinate of `gx : SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem gx_cx : (gx : SweedlerFour R).cx = 0 := rfl
+
 /-- `cgx`-coordinate of `gx : SweedlerFour R` is `1`. -/
 @[simp, grind =] theorem gx_cgx : (gx : SweedlerFour R).cgx = 1 := rfl
 
 /-- Basis multiplication relation `g * g = 1` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem g_mul_g : (g : SweedlerFour R) * g = 1 := by ext <;> simp
+
 /-- Basis multiplication relation `x * x = 0` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem x_mul_x : (x : SweedlerFour R) * x = 0 := by ext <;> simp
+
 /-- Basis multiplication relation `g * x = gx` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem g_mul_x : (g : SweedlerFour R) * x = gx := by ext <;> simp
+
 /-- Basis multiplication relation `x * g = -gx` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem x_mul_g : (x : SweedlerFour R) * g = -gx := by ext <;> simp
+
 /-- Basis multiplication relation `g * gx = x` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem g_mul_gx : (g : SweedlerFour R) * gx = x := by ext <;> simp
+
 /-- Basis multiplication relation `gx * g = -x` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem gx_mul_g : (gx : SweedlerFour R) * g = -x := by ext <;> simp
+
 /-- Basis multiplication relation `x * gx = 0` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem x_mul_gx : (x : SweedlerFour R) * gx = 0 := by ext <;> simp
+
 /-- Basis multiplication relation `gx * x = 0` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem gx_mul_x : (gx : SweedlerFour R) * x = 0 := by ext <;> simp
+
 /-- Basis multiplication relation `gx * gx = 0` in `HopfAlgebra.SweedlerFour R`. -/
 @[simp, grind =] theorem gx_mul_gx : (gx : SweedlerFour R) * gx = 0 := by ext <;> simp
 
@@ -608,10 +651,13 @@ def cgxHom : SweedlerFour R →ₗ[R] R := ⟨⟨cgx, fun _ _ ↦ rfl⟩, fun _ 
 
 /-- Pointwise evaluation of `c1Hom` at `u` returns `u.c1`. -/
 @[simp, grind =] theorem c1Hom_apply (u : SweedlerFour R) : c1Hom u = u.c1 := rfl
+
 /-- Pointwise evaluation of `cgHom` at `u` returns `u.cg`. -/
 @[simp, grind =] theorem cgHom_apply (u : SweedlerFour R) : cgHom u = u.cg := rfl
+
 /-- Pointwise evaluation of `cxHom` at `u` returns `u.cx`. -/
 @[simp, grind =] theorem cxHom_apply (u : SweedlerFour R) : cxHom u = u.cx := rfl
+
 /-- Pointwise evaluation of `cgxHom` at `u` returns `u.cgx`. -/
 @[simp, grind =] theorem cgxHom_apply (u : SweedlerFour R) : cgxHom u = u.cgx := rfl
 
@@ -646,12 +692,15 @@ theorem basis_def :
 /-- Zeroth basis vector `basis 0` in `HopfAlgebra.SweedlerFour R` is `1`. -/
 @[simp, grind =] theorem basis_zero : (basis : Module.Basis (Fin 4) R (SweedlerFour R)) 0 = 1 := by
   ext <;> simp [basis_def]
+
 /-- First basis vector `basis 1` in `HopfAlgebra.SweedlerFour R` is `g`. -/
 @[simp, grind =] theorem basis_one : (basis : Module.Basis (Fin 4) R (SweedlerFour R)) 1 = g := by
   ext <;> simp [basis_def]
+
 /-- Second basis vector `basis 2` in `HopfAlgebra.SweedlerFour R` is `x`. -/
 @[simp, grind =] theorem basis_two : (basis : Module.Basis (Fin 4) R (SweedlerFour R)) 2 = x := by
   ext <;> simp [basis_def]
+
 /-- Third basis vector `basis 3` in `HopfAlgebra.SweedlerFour R` is `gx`. -/
 @[simp, grind =] theorem basis_three :
     (basis : Module.Basis (Fin 4) R (SweedlerFour R)) 3 = gx := by ext <;> simp [basis_def]
@@ -698,12 +747,15 @@ theorem liftLinearMap_def {A : Type*} [Ring A] [Algebra R A] (u v : A) :
 /-- `liftLinearMap u v` maps `1` to `1`. -/
 @[simp, grind =] theorem liftLinearMap_one {A : Type*} [Ring A] [Algebra R A] (u v : A) :
     liftLinearMap (R := R) u v 1 = 1 := by simp [liftLinearMap_def]
+
 /-- `liftLinearMap u v` maps `g` to `u`. -/
 @[simp, grind =] theorem liftLinearMap_g {A : Type*} [Ring A] [Algebra R A] (u v : A) :
     liftLinearMap (R := R) u v g = u := by simp [liftLinearMap_def]
+
 /-- `liftLinearMap u v` maps `x` to `v`. -/
 @[simp, grind =] theorem liftLinearMap_x {A : Type*} [Ring A] [Algebra R A] (u v : A) :
     liftLinearMap (R := R) u v x = v := by simp [liftLinearMap_def]
+
 /-- `liftLinearMap u v` maps `gx` to `u * v`. -/
 @[simp, grind =] theorem liftLinearMap_gx {A : Type*} [Ring A] [Algebra R A] (u v : A) :
     liftLinearMap (R := R) u v gx = u * v := by simp [liftLinearMap_def]
@@ -821,9 +873,11 @@ theorem comulAlgHom_gx : comulAlgHom (gx : SweedlerFour R) = 1 ⊗ₜ[R] gx + gx
 /-- `counitAlgHom` evaluates to `1` on `g`. -/
 @[simp, grind =] theorem counitAlgHom_g : counitAlgHom (g : SweedlerFour R) = 1 :=
   liftAlgHom_g _ _ _ _ _
+
 /-- `counitAlgHom` evaluates to `0` on `x`. -/
 @[simp, grind =] theorem counitAlgHom_x : counitAlgHom (x : SweedlerFour R) = 0 :=
   liftAlgHom_x _ _ _ _ _
+
 /-- `counitAlgHom` evaluates to `0` on `gx`. -/
 @[simp, grind =] theorem counitAlgHom_gx : counitAlgHom (gx : SweedlerFour R) = 0 := by
   rw [← g_mul_x, map_mul, counitAlgHom_g, counitAlgHom_x, mul_zero]
@@ -842,16 +896,21 @@ noncomputable instance instBialgebra : Bialgebra R (SweedlerFour R) :=
 /-- Comultiplication of `g` in `HopfAlgebra.SweedlerFour R` is `g ⊗ₜ[R] g`. -/
 @[simp, grind =] theorem comul_g : comul (R := R) (g : SweedlerFour R) = g ⊗ₜ[R] g :=
   comulAlgHom_g
+
 /-- Comultiplication of `x` in `HopfAlgebra.SweedlerFour R` is `g ⊗ₜ[R] x + x ⊗ₜ[R] 1`. -/
 @[simp, grind =] theorem comul_x : comul (R := R) (x : SweedlerFour R) = g ⊗ₜ[R] x + x ⊗ₜ[R] 1 :=
   comulAlgHom_x
+
 /-- Comultiplication of `gx` in `HopfAlgebra.SweedlerFour R` is `1 ⊗ₜ[R] gx + gx ⊗ₜ[R] g`. -/
 @[simp, grind =] theorem comul_gx :
     comul (R := R) (gx : SweedlerFour R) = 1 ⊗ₜ[R] gx + gx ⊗ₜ[R] g := comulAlgHom_gx
+
 /-- Counit of `g` in `HopfAlgebra.SweedlerFour R` is `1`. -/
 @[simp, grind =] theorem counit_g : counit (R := R) (g : SweedlerFour R) = 1 := counitAlgHom_g
+
 /-- Counit of `x` in `HopfAlgebra.SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem counit_x : counit (R := R) (x : SweedlerFour R) = 0 := counitAlgHom_x
+
 /-- Counit of `gx` in `HopfAlgebra.SweedlerFour R` is `0`. -/
 @[simp, grind =] theorem counit_gx : counit (R := R) (gx : SweedlerFour R) = 0 := counitAlgHom_gx
 
@@ -876,12 +935,15 @@ theorem antipodeLinearMap_def (u : SweedlerFour R) :
 /-- `antipodeLinearMap` fixes `1 : SweedlerFour R`. -/
 @[simp, grind =] theorem antipodeLinearMap_one : antipodeLinearMap (1 : SweedlerFour R) = 1 := by
   ext <;> simp [antipodeLinearMap_def]
+
 /-- `antipodeLinearMap` fixes `g : SweedlerFour R`. -/
 @[simp, grind =] theorem antipodeLinearMap_g : antipodeLinearMap (g : SweedlerFour R) = g := by
   ext <;> simp [antipodeLinearMap_def]
+
 /-- `antipodeLinearMap` maps `x : SweedlerFour R` to `-gx`. -/
 @[simp, grind =] theorem antipodeLinearMap_x : antipodeLinearMap (x : SweedlerFour R) = -gx := by
   ext <;> simp [antipodeLinearMap_def]
+
 /-- `antipodeLinearMap` maps `gx : SweedlerFour R` to `x`. -/
 @[simp, grind =] theorem antipodeLinearMap_gx : antipodeLinearMap (gx : SweedlerFour R) = x := by
   ext <;> simp [antipodeLinearMap_def]
@@ -912,9 +974,11 @@ noncomputable instance instHopfAlgebra : HopfAlgebra R (SweedlerFour R) where
 /-- Antipode of `g` in `HopfAlgebra.SweedlerFour R` is `g`. -/
 @[simp, grind =] theorem antipode_g : HopfAlgebra.antipode R (g : SweedlerFour R) = g :=
   antipodeLinearMap_g
+
 /-- Antipode of `x` in `HopfAlgebra.SweedlerFour R` is `-gx`. -/
 @[simp, grind =] theorem antipode_x : HopfAlgebra.antipode R (x : SweedlerFour R) = -gx :=
   antipodeLinearMap_x
+
 /-- Antipode of `gx` in `HopfAlgebra.SweedlerFour R` is `x`. -/
 @[simp, grind =] theorem antipode_gx : HopfAlgebra.antipode R (gx : SweedlerFour R) = x :=
   antipodeLinearMap_gx

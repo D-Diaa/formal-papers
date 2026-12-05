@@ -775,6 +775,7 @@ theorem permThreeLeftRightCayleySquare_def :
 
 @[simp] theorem permThreeLeftRightCayleySquare_A :
     permThreeLeftRightCayleySquare.A = permThreeTranspositions := by rfl
+
 @[simp] theorem permThreeLeftRightCayleySquare_B :
     permThreeLeftRightCayleySquare.B = permThreeThreeCycles := by rfl
 

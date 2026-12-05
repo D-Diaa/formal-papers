@@ -261,6 +261,7 @@ instance instPathConnectedSpace [Nonempty X] [PathConnectedSpace Y] :
 /-! #### Open Cover & Van Kampen Presentation of `MappingCone f` -/
 
 private def oneHalf : I := ⟨1 / 2, by norm_num, by norm_num⟩
+
 private def oneQuarter : I := ⟨1 / 4, by norm_num, by norm_num⟩
 
 private def puncturedCone (f : C(X, Y)) : Set (MappingCone f) := ({apex f} : Set (MappingCone f))ᶜ

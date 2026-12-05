@@ -115,10 +115,12 @@ private theorem exists_algEquiv_adjoin_root {k : Type u} {A₀ B₀ A₁ B₁ : 
       (congrArg Subtype.val (IntermediateField.adjoinRootEquivAdjoin_apply_root A₀ hx)).symm
     rw [heA, AdjoinRoot.coe_mapRingEquiv, AdjoinRoot.map_root]
     exact congrArg Subtype.val (IntermediateField.adjoinRootEquivAdjoin_apply_root B₀ hy)
+
 private theorem separable_map_X_pow_add_X_sub_C {A B : Type*} [CommRing A] [Field B]
     (f : A →+* B) {r : ℕ} (hr : (r : B) = 0) (u : A) : ((X ^ r + X - C u).map f).Separable := by
   simpa only [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X,
     Polynomial.map_C] using separable_X_pow_add_X_sub_C hr (f u)
+
 private theorem towerStep_ratio_mem_and_eval {k F L : Type*} [Field k] [Field F] [Field L]
     [Algebra k F] (P : Place k F) (f : P.ResidueField →+* L) {x : F} (hx : x ∈ P.integers) {r : ℕ}
     {c : L} (hfx : f (residue P.integers ⟨x, hx⟩) = c) (hc : c ^ (r - 1) + 1 ≠ 0) :
@@ -138,6 +140,7 @@ private theorem towerStep_ratio_mem_and_eval {k F L : Type*} [Field k] [Field F]
       P.integers) * ⟨x ^ (r - 1) + 1, hden_mem⟩ = ⟨x, hx⟩ ^ r)
   rw [map_mul, map_mul, hden_coe, map_pow, map_pow, hfx] at hmul
   exact ⟨hu, (eq_div_iff hc).mpr hmul⟩
+
 open UniqueFactorizationMonoid in
 private theorem exists_restrict_eq_relativeDegree_eq_and_valuation_lt_one {k : Type u}
     {F F' : Type v} [Field k] [Field F] [Field F'] [Algebra k F] [Algebra k F'] [Algebra F F']
@@ -174,6 +177,7 @@ private theorem exists_restrict_eq_relativeDegree_eq_and_valuation_lt_one {k : T
         let ⟨q, _, hq⟩ := Finset.mem_image.mp hP'; hq ▸ (hQ q).1))
   obtain ⟨hP', -, g', hg'm, hg'map, hv'⟩ := hQ ⟨γ, (hS γ).mpr ⟨hirr, hmonic, hdvd⟩⟩
   exact ⟨Q _, hP', (heq ⟨γ, _⟩ (Finset.mem_univ _)).symm, g', hg'm, hg'map, hv'⟩
+
 private theorem adjoin_simple_eq_top_of_finrank_eq {F E : Type*} [Field F] [Field E] [Algebra F E]
     [FiniteDimensional F E] {x : E} (hx : IsIntegral F x)
     (hdeg : (minpoly F x).natDegree = Module.finrank F E) : F⟮x⟯ = ⊤ :=
@@ -181,6 +185,7 @@ private theorem adjoin_simple_eq_top_of_finrank_eq {F E : Type*} [Field F] [Fiel
     (IntermediateField.topEquiv (F := F) (E := E)).symm.toLinearEquiv.finiteDimensional
   IntermediateField.eq_of_le_of_finrank_eq le_top
     (by rw [IntermediateField.adjoin.finrank hx, IntermediateField.finrank_top', hdeg])
+
 private theorem aeval_residue_eq_zero_of_valuation_integersEval_lt_one {k D D' : Type*}
     [Field k] [Field D] [Field D'] [Algebra k D] [Algebra k D'] [Algebra D D']
     [IsScalarTower k D D'] [Algebra.IsIntegral D D'] {P' : Place k D'} {y : D'}
@@ -197,6 +202,7 @@ private theorem aeval_residue_eq_zero_of_valuation_integersEval_lt_one {k D D' :
       (algebraMap P'.integers D').comp (algebraMap _ P'.integers) =
         (algebraMap D D').comp (algebraMap _ D)), ← eval₂_map, ← aeval_def,
     ← Place.integersEval_eq_aeval_map]
+
 /-- For any tower evaluation tuple `a : Fin (n + 1) → L` in an algebraic extension `L / k`,
 there exist a place `P` of `DescendedField k K r n` over `k` and a `k`-algebra equivalence
 `ψ : P.ResidueField ≃ₐ[k] k⟮Set.range a⟯` evaluating every `dgen k K r n j` to `a j`. -/
@@ -344,6 +350,7 @@ theorem exists_place_eval_dgen (k : Type u) {K : Type v} {L : Type w}
           algebraMap (P'.restrict k D).integers P'.integers ⟨dgen k K r n j', hmem'⟩),
       ← IsLocalRing.ResidueField.algebraMap_residue]
     exact (congrArg (fun v : E₁ ↦ (v : L)) (hψ'_map _)).trans heq'
+
 /-- For any tower evaluation tuple `a : Fin (n + 1) → K`, there exists a rational place `P`
 of `fullField K r n` evaluating every `gen K r n j` to `a j`. -/
 theorem exists_fullField_place_eval_gen (K : Type u) [Field K] [Fintype K] {r : ℕ}
@@ -375,6 +382,7 @@ theorem exists_fullField_place_eval_gen (K : Type u) [Field K] [Fintype K] {r : 
     AlgEquiv.commutes]
   exact Subtype.ext (by
     change (ψ (residue P₀.integers ⟨_, hmem₀⟩) : K) - a j = 0; rw [heq₀, sub_self])
+
 private theorem eq_of_evalAtRational_gen_zero (K : Type u) [Field K] {r : ℕ} (a : Fin 1 → K)
     {P Q : Place K (fullField K r 0)} (hP : P.degree = 1) (hQ : Q.degree = 1)
     (hPa : ∃ h : gen K r 0 0 ∈ P.integers, P.evalAtRational hP ⟨gen K r 0 0, h⟩ = a 0)
@@ -405,6 +413,7 @@ private theorem eq_of_evalAtRational_gen_zero (K : Type u) [Field K] {r : ℕ} (
   calc P = (P.map e).map e.symm := (Place.map_map_symm (e := e.symm) P).symm
     _ = (Q.map e).map e.symm := by rw [hid P hP hPa, hid Q hQ hQa]
     _ = Q := Place.map_map_symm (e := e.symm) Q
+
 private theorem restrict_evalAtRational_gen (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) {n : ℕ} (a : Fin (n + 2) → K)
     (R : Place K (fullField K r (n + 1))) (hR : R.degree = 1)
@@ -439,6 +448,7 @@ private theorem restrict_evalAtRational_gen (K : Type u) [Field K] [Fintype K] {
     exact (R.valuation_lt_one_iff_ord_pos fun h0' ↦ hne ((algebraMap (fullField K r n)
       (fullField K r (n + 1))).injective (by rw [hsub, h0', map_zero]))).mp
       ((R.evalAtRational_eq_iff_valuation_sub_lt_one hR ⟨_, hmem'⟩ _).mp heq')
+
 private theorem splits_X_pow_add_X_sub_pow_add_self {K : Type u} [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) (b : K) : (X ^ r + X - C (b ^ r + b) : K[X]).Splits := by
   classical
@@ -457,6 +467,7 @@ private theorem splits_X_pow_add_X_sub_pow_add_self {K : Type u} [Field K] [Fint
     ← Finset.card_image_of_injective (Finset.univ : Finset (traceKernel K hr))
       ((add_right_injective b).comp Subtype.coe_injective)]
   exact (Finset.card_le_card hroots).trans (Multiset.toFinset_card_le _)
+
 private theorem eq_of_evalAtRational_gen_step (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) {n : ℕ} (a : Fin (n + 2) → K)
     (ha : IsTowerEvalTuple r (n + 1) a) {P Q : Place K (fullField K r (n + 1))}
@@ -529,6 +540,7 @@ private theorem eq_of_evalAtRational_gen_step (K : Type u) [Field K] [Fintype K]
     rw [Finset.card_eq_sum_ones]; exact Finset.sum_le_sum fun T _ ↦
       Nat.mul_pos (Place.ramificationIdx_pos _ T) (Place.one_le_relativeDegree K _ T)
   rw [fullField_succ_finrank K hr n] at hsum; omega
+
 /-- A rational place of `fullField K r n` is uniquely determined by its evaluations on
 `gen K r n j` when those evaluations form a `IsTowerEvalTuple`. -/
 theorem eq_of_evalAtRational_gen_eq (K : Type u) [Field K] [Fintype K] {r : ℕ}
@@ -552,29 +564,34 @@ theorem eq_of_evalAtRational_gen_eq (K : Type u) [Field K] [Fintype K] {r : ℕ}
       (eq_of_evalAtRational_gen_eq K hr (fun j ↦ a j.castSucc) (isTowerEvalTuple_castSucc ha)
         (hdeg P hP) (hdeg Q hQ) (restrict_evalAtRational_gen K hr a P hP (hdeg P hP) hPa)
         (restrict_evalAtRational_gen K hr a Q hQ (hdeg Q hQ) hQa))
+
 /-- The unique rational place of `fullField K r n` attached to a tower evaluation tuple
 `a : Fin (n + 1) → K`. -/
 noncomputable def fullFieldEvalPlace (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) {n : ℕ} (a : Fin (n + 1) → K)
     (ha : IsTowerEvalTuple r n a) : TauCeti.Place K (fullField K r n) :=
   Classical.choose (exists_fullField_place_eval_gen K hr a ha)
+
 /-- Definitional formula for `fullFieldEvalPlace`. -/
 theorem fullFieldEvalPlace_def (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) {n : ℕ} (a : Fin (n + 1) → K) (ha : IsTowerEvalTuple r n a) :
     fullFieldEvalPlace K hr a ha =
       Classical.choose (exists_fullField_place_eval_gen K hr a ha) := by rw [fullFieldEvalPlace]
+
 /-- Every `fullFieldEvalPlace K hr a ha` is a rational place of degree `1`. -/
 theorem degree_fullFieldEvalPlace (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) {n : ℕ} (a : Fin (n + 1) → K) (ha : IsTowerEvalTuple r n a) :
     (fullFieldEvalPlace K hr a ha).degree = 1 :=
   fullFieldEvalPlace_def K hr a ha ▸
     (Classical.choose_spec (exists_fullField_place_eval_gen K hr a ha)).1
+
 /-- Every generator `gen K r n j` is regular at `fullFieldEvalPlace K hr a ha`. -/
 theorem gen_mem_integers_fullFieldEvalPlace (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) {n : ℕ} (a : Fin (n + 1) → K) (ha : IsTowerEvalTuple r n a)
     (j : Fin (n + 1)) : gen K r n j ∈ (fullFieldEvalPlace K hr a ha).integers :=
   fullFieldEvalPlace_def K hr a ha ▸
     ((Classical.choose_spec (exists_fullField_place_eval_gen K hr a ha)).2 j).1
+
 /-- Evaluating `gen K r n j` at `fullFieldEvalPlace K hr a ha` returns `a j`. -/
 @[simp] theorem evalAtRational_fullFieldEvalPlace_gen (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) {n : ℕ} (a : Fin (n + 1) → K)
@@ -586,6 +603,7 @@ theorem gen_mem_integers_fullFieldEvalPlace (K : Type u) [Field K] [Fintype K] {
   simpa only [fullFieldEvalPlace_def] using ((Classical.choose
     (exists_fullField_place_eval_gen K hr a ha)).evalAtRational_eq_iff_valuation_sub_lt_one
     (Classical.choose_spec (exists_fullField_place_eval_gen K hr a ha)).1 _ (a j)).mp h.2
+
 /-- Every `fullFieldEvalPlace K hr a ha` is finite (not `fullFieldInftyPlace K hr n`). -/
 @[simp] theorem fullFieldEvalPlace_ne_infty (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) {n : ℕ} (a : Fin (n + 1) → K) (ha : IsTowerEvalTuple r n a) :
@@ -594,6 +612,7 @@ theorem gen_mem_integers_fullFieldEvalPlace (K : Type u) [Field K] [Fintype K] {
   have hmem := gen_mem_integers_fullFieldEvalPlace K hr a ha 0
   rw [heq, Place.mem_integers_iff_ord_nonneg, ord_fullFieldInftyPlace_gen_zero K hr n] at hmem
   have : (0 : ℤ) < (r ^ n : ℤ) := mod_cast pow_pos (by omega : 0 < r) n; omega
+
 /-- Distinct tower evaluation tuples yield distinct rational places. -/
 theorem fullFieldEvalPlace_eq_iff (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) {n : ℕ} {a b : Fin (n + 1) → K}
@@ -607,12 +626,14 @@ theorem fullFieldEvalPlace_eq_iff (K : Type u) [Field K] [Fintype K] {r : ℕ}
       (degree_fullFieldEvalPlace K hr c hc) _ (c j)).mp
       (evalAtRational_fullFieldEvalPlace_gen K hr c hc j)
   exact Place.eq_of_valuation_sub_lt_one (P := fullFieldEvalPlace K hr a ha) (hv ha) (h ▸ hv hb)
+
 /-- Injectivity of `fullFieldEvalPlace` on `{a : Fin (n + 1) → K // IsTowerEvalTuple r n a}`. -/
 theorem fullFieldEvalPlace_injective (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) (n : ℕ) :
     Function.Injective (fun t : {a : Fin (n + 1) → K // IsTowerEvalTuple r n a} ↦
       fullFieldEvalPlace K hr t.1 t.2) := fun _ _ h ↦
   Subtype.ext ((fullFieldEvalPlace_eq_iff K hr _ _).mp h)
+
 /-- The finite set of full-tower splitting evaluation tuples `(a_0, ..., a_n) ∈ K^{n+1}` with
 `a_0 ^ r + a_0 ≠ 0` and `a_{j+1}^r + a_{j+1} = a_j^r / (a_j^{r-1} + 1)`. -/
 noncomputable def splittingTupleSet (K : Type u) [Field K] [Fintype K] {r : ℕ}
@@ -620,6 +641,7 @@ noncomputable def splittingTupleSet (K : Type u) [Field K] [Fintype K] {r : ℕ}
   @Finset.filter (Fin (n + 1) → K) (fun a ↦ a 0 ∉ traceKernel K hr ∧
     ∀ j : Fin n, a j.succ ^ r + a j.succ = a j.castSucc ^ r / (a j.castSucc ^ (r - 1) + 1))
     (Classical.decPred _) Finset.univ
+
 /-- Definitional formula for `splittingTupleSet`. -/
 theorem splittingTupleSet_def (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) (n : ℕ) :
@@ -627,15 +649,18 @@ theorem splittingTupleSet_def (K : Type u) [Field K] [Fintype K] {r : ℕ}
       (fun a ↦ a 0 ∉ traceKernel K hr ∧ ∀ j : Fin n,
         a j.succ ^ r + a j.succ = a j.castSucc ^ r / (a j.castSucc ^ (r - 1) + 1))
       (Classical.decPred _) Finset.univ := by rw [splittingTupleSet]
+
 @[simp] theorem mem_splittingTupleSet_iff (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) (n : ℕ) (a : Fin (n + 1) → K) :
     a ∈ splittingTupleSet K hr n ↔ a 0 ^ r + a 0 ≠ 0 ∧ ∀ j : Fin n,
       a j.succ ^ r + a j.succ = a j.castSucc ^ r / (a j.castSucc ^ (r - 1) + 1) := by
   rw [splittingTupleSet_def, @Finset.mem_filter _ _ (Classical.decPred _)]
   simp only [Finset.mem_univ, true_and, mem_traceKernel_iff]
+
 private theorem pow_add_self_factor {F : Type*} [CommRing F] {r : ℕ} (hr : 1 ≤ r) (x : F) :
     x ^ r + x = x * (x ^ (r - 1) + 1) := by
   nth_rw 1 [(Nat.sub_add_cancel hr).symm]; rw [pow_succ]; ring
+
 private theorem pow_add_self_ne_zero_of_mem_splittingTupleSet {K : Type u} [Field K] [Fintype K]
     {r : ℕ} (hr : Fintype.card K = r ^ 2) {n : ℕ} {a : Fin (n + 1) → K}
     (ha : a ∈ splittingTupleSet K hr n) (j : Fin (n + 1)) : a j ^ r + a j ≠ 0 := by
@@ -649,6 +674,7 @@ private theorem pow_add_self_ne_zero_of_mem_splittingTupleSet {K : Type u} [Fiel
     have hstep := hmem.2 ⟨k, Nat.lt_of_succ_lt_succ hk⟩
     simp only [Fin.succ_mk, Fin.castSucc_mk] at hstep
     rw [hstep]; exact div_ne_zero (pow_ne_zero r ihk.1) ihk.2
+
 /-- Every tuple in `splittingTupleSet K hr n` satisfies `IsTowerEvalTuple r n a`. -/
 theorem isTowerEvalTuple_of_mem_splittingTupleSet {K : Type u} [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) {n : ℕ} {a : Fin (n + 1) → K}
@@ -658,6 +684,7 @@ theorem isTowerEvalTuple_of_mem_splittingTupleSet {K : Type u} [Field K] [Fintyp
     ha).2 j⟩
   have hne := pow_add_self_ne_zero_of_mem_splittingTupleSet hr ha j.castSucc
   rw [pow_add_self_factor (by omega), mul_ne_zero_iff] at hne; exact hne.2
+
 /-- Exact cardinality of the full-tower splitting tuple set: `r ^ (n + 1) * (r - 1)`. -/
 theorem card_splittingTupleSet (K : Type u) [Field K] [Fintype K] {r : ℕ}
     (hr : Fintype.card K = r ^ 2) :

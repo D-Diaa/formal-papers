@@ -583,9 +583,12 @@ private lemma termEval_injective (k : EffectAlgebraHom F T) :
   fun x y h ↦ Quotient.inductionOn₂ x y (fun _ _ h' ↦ Quotient.sound h') h
 
 private def termZero (k : EffectAlgebraHom F T) : TermQuot k := Quotient.mk (termSetoid k) .zero
+
 private def termOne (k : EffectAlgebraHom F T) : TermQuot k := Quotient.mk (termSetoid k) .one
+
 private def termCompl (k : EffectAlgebraHom F T) : TermQuot k → TermQuot k :=
   Quotient.map .compl fun _ _ h ↦ congrArg EffectAlgebra.compl h
+
 private def termOaddTotal (k : EffectAlgebraHom F T) : TermQuot k → TermQuot k → TermQuot k :=
   Quotient.map₂ .oadd fun _ _ h₁ _ _ h₂ ↦ congrArg₂ GeneralizedEffectAlgebra.oadd h₁ h₂
 

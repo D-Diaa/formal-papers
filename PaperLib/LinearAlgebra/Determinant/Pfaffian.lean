@@ -119,73 +119,91 @@ variable {I J R S : Type*} [AddGroup R] [AddGroup S]
 all of its diagonal entries vanish (`∀ i, M i i = 0`). -/
 def IsAlternating (M : Matrix I I R) : Prop :=
   Mᵀ = -M ∧ ∀ i, M i i = 0
+
 /-- Definitional unfolding of `Matrix.IsAlternating`. -/
 theorem isAlternating_def (M : Matrix I I R) : M.IsAlternating = (Mᵀ = -M ∧ ∀ i, M i i = 0) := by
   rfl
+
 /-- Pointwise and transpose characterization of `Matrix.IsAlternating`: `M.IsAlternating` iff
 `Mᵀ = -M` and `∀ i, M i i = 0`. -/
 @[grind =]
 theorem isAlternating_iff {M : Matrix I I R} :
     M.IsAlternating ↔ Mᵀ = -M ∧ ∀ i, M i i = 0 := Iff.rfl
+
 /-- An alternating matrix equals the negative of its transpose. -/
 theorem IsAlternating.transpose_eq_neg {M : Matrix I I R} (hM : M.IsAlternating) :
     Mᵀ = -M := hM.1
+
 /-- Every diagonal entry of an alternating matrix vanishes. -/
 theorem IsAlternating.diag_eq_zero {M : Matrix I I R} (hM : M.IsAlternating) (i : I) :
     M i i = 0 := hM.2 i
+
 /-- Off-diagonal antisymmetry `M j i = -M i j` for an alternating matrix `M`. -/
 theorem IsAlternating.apply_symm {M : Matrix I I R} (hM : M.IsAlternating) (i j : I) :
     M j i = -M i j := by
   simpa only [transpose_apply, Matrix.neg_apply] using congrFun (congrFun hM.1 i) j
+
 /-- The zero matrix is alternating. -/
 theorem isAlternating_zero : (0 : Matrix I I R).IsAlternating := ⟨by simp, fun _ ↦ rfl⟩
+
 /-- Negating an alternating matrix preserves `Matrix.IsAlternating`. -/
 theorem IsAlternating.neg {M : Matrix I I R} (hM : M.IsAlternating) : (-M).IsAlternating :=
   ⟨by rw [transpose_neg, hM.1, neg_neg], fun i ↦ by simp [hM.2 i]⟩
+
 /-- Negation equivalence for `Matrix.IsAlternating`. -/
 theorem isAlternating_neg {M : Matrix I I R} : (-M).IsAlternating ↔ M.IsAlternating :=
   ⟨fun h ↦ neg_neg M ▸ h.neg, IsAlternating.neg⟩
+
 /-- Transposing an alternating matrix preserves `Matrix.IsAlternating`. -/
 theorem IsAlternating.transpose {M : Matrix I I R} (hM : M.IsAlternating) : Mᵀ.IsAlternating := by
   rw [hM.1]; exact hM.neg
+
 /-- Transpose equivalence for `Matrix.IsAlternating`. -/
 theorem isAlternating_transpose {M : Matrix I I R} : Mᵀ.IsAlternating ↔ M.IsAlternating :=
   ⟨fun h ↦ transpose_transpose M ▸ h.transpose, IsAlternating.transpose⟩
+
 /-- Principal submatrices of an alternating matrix along `f : J → I` are alternating. -/
 theorem IsAlternating.submatrix {M : Matrix I I R} (hM : M.IsAlternating) (f : J → I) :
     (M.submatrix f f).IsAlternating :=
   ⟨by ext i j; rw [transpose_apply, submatrix_apply, Matrix.neg_apply, submatrix_apply,
       hM.apply_symm],
     fun i ↦ hM.2 (f i)⟩
+
 /-- Reindexing both rows and columns along `e : I ≃ J` preserves `Matrix.IsAlternating`. -/
 theorem IsAlternating.reindex {M : Matrix I I R} (hM : M.IsAlternating) (e : I ≃ J) :
     (Matrix.reindex e e M).IsAlternating :=
   hM.submatrix e.symm
+
 /-- Reindexing equivalence for `Matrix.IsAlternating`. -/
 theorem isAlternating_reindex {M : Matrix I I R} (e : I ≃ J) :
     (Matrix.reindex e e M).IsAlternating ↔ M.IsAlternating :=
   ⟨fun h ↦ by simpa using h.reindex e.symm, fun h ↦ h.reindex e⟩
+
 /-- A `2 × 2` block-diagonal sum `fromBlocks M₁ 0 0 M₂` of alternating matrices is alternating. -/
 theorem IsAlternating.fromBlocks_zero {M₁ : Matrix I I R} {M₂ : Matrix J J R}
     (hM₁ : M₁.IsAlternating) (hM₂ : M₂.IsAlternating) :
     (fromBlocks M₁ 0 0 M₂).IsAlternating :=
   ⟨by simp [fromBlocks_transpose, fromBlocks_neg, hM₁.1, hM₂.1],
     by rintro (i | j) <;> simp [hM₁.2, hM₂.2]⟩
+
 /-- Entrywise application of an additive group homomorphism preserves `Matrix.IsAlternating`. -/
 theorem IsAlternating.map {F : Type*} [FunLike F R S] [AddMonoidHomClass F R S]
     {M : Matrix I I R} (hM : M.IsAlternating) (f : F) : (M.map f).IsAlternating :=
   ⟨transpose_map_of_transpose_eq_neg f hM.1, fun i ↦ by simp [hM.2 i]⟩
+
 /-- Every strict-upper completion `Matrix.ofStrictUpper b` on a linearly ordered index type is
 alternating. -/
 theorem isAlternating_ofStrictUpper [LinearOrder I] (b : {p : I × I // p.1 < p.2} → R) :
     (ofStrictUpper b).IsAlternating :=
   ⟨transpose_ofStrictUpper b, ofStrictUpper_apply_diag b⟩
+
 /-- Every alternating matrix on a linearly ordered index type is uniquely recovered as the
 strict-upper completion of its entries strictly above the diagonal. -/
 theorem IsAlternating.ofStrictUpper_eq [LinearOrder I] {M : Matrix I I R} (hM : M.IsAlternating) :
     ofStrictUpper (fun p ↦ M p.1.1 p.1.2) = M :=
   ext_of_lt_of_transpose_eq_neg (transpose_ofStrictUpper _) hM.1 (ofStrictUpper_apply_diag _) hM.2
     fun a b hab ↦ ofStrictUpper_apply_of_lt _ ⟨(a, b), hab⟩
+
 /-- When doubling has trivial kernel in `R` (`∀ x : R, x + x = 0 → x = 0`), a matrix is alternating
 if and only if it equals the negative of its transpose. -/
 theorem isAlternating_iff_transpose_eq_neg (h2 : ∀ x : R, x + x = 0 → x = 0)
@@ -202,6 +220,7 @@ variable {I R : Type*} [AddCommGroup R]
 theorem IsAlternating.add {M N : Matrix I I R} (hM : M.IsAlternating) (hN : N.IsAlternating) :
     (M + N).IsAlternating :=
   ⟨by rw [transpose_add, hM.1, hN.1, neg_add], fun i ↦ by simp [hM.2 i, hN.2 i]⟩
+
 /-- Alternating matrices are closed under subtraction. -/
 theorem IsAlternating.sub {M N : Matrix I I R} (hM : M.IsAlternating) (hN : N.IsAlternating) :
     (M - N).IsAlternating := by
@@ -217,6 +236,7 @@ variable {I : Type*}
 theorem IsAlternating.smul {γ G : Type*} [Monoid γ] [AddGroup G] [DistribMulAction γ G]
     {M : Matrix I I G} (hM : M.IsAlternating) (c : γ) : (c • M).IsAlternating :=
   ⟨by rw [transpose_smul, hM.1, smul_neg], fun i ↦ by simp [hM.2 i]⟩
+
 /-- Mapping a matrix along a ring homomorphism via `RingHom.mapMatrix` preserves
 `Matrix.IsAlternating`. -/
 theorem IsAlternating.ringHom_mapMatrix [Fintype I] [DecidableEq I] {R₁ R₂ : Type*}
@@ -248,12 +268,14 @@ theorem IsAlternating.congr [Fintype I] {M : Matrix I I R} (hM : M.IsAlternating
   · obtain ⟨a, b⟩ := p
     obtain rfl : a = b := congrArg Prod.fst hswap.symm
     simp [hM.2] at hp
+
 /-- Under a trivial star operation on `R`, conjugate-transpose congruence `Pᴴ * M * P` preserves
 `Matrix.IsAlternating`. -/
 theorem IsAlternating.conjTranspose_mul [Fintype I] [StarRing R] [TrivialStar R]
     {M : Matrix I I R} (hM : M.IsAlternating) (P : Matrix I J R) :
     (Pᴴ * M * P).IsAlternating := by
   rw [conjTranspose_eq_transpose_of_trivial]; exact hM.congr P
+
 /-- If `M : Matrix I I R` is alternating on a finite index set `I`, its bilinear form
 `Matrix.toBilin' M` is alternating (`x ⬝ᵥ M *ᵥ x = 0` for all `x : I → R`). -/
 theorem IsAlternating.isAlt_toBilin' [Fintype I] [DecidableEq I] {M : Matrix I I R}
@@ -266,6 +288,7 @@ theorem IsAlternating.isAlt_toBilin' [Fintype I] [DecidableEq I] {M : Matrix I I
   · obtain ⟨i, j⟩ := p
     obtain rfl : i = j := congrArg Prod.fst hswap.symm
     simp [hM.2] at hp
+
 /-- **Bilinear characterization of alternating matrices.** Over any commutative ring `R` and finite
 index set `I`, `M : Matrix I I R` is alternating if and only if `(Matrix.toBilin' M).IsAlt`. -/
 theorem isAlternating_iff_isAlt_toBilin' [Fintype I] [DecidableEq I] (M : Matrix I I R) :
@@ -278,6 +301,7 @@ theorem isAlternating_iff_isAlt_toBilin' [Fintype I] [DecidableEq I] (M : Matrix
     simpa [toBilin'_apply', transpose_apply, Matrix.neg_apply, eq_neg_iff_add_eq_zero,
       add_comm] using hij
   · simpa [toBilin'_apply'] using h (Pi.single i 1)
+
 /-- Characteristic-`2` separation witness: the `2 × 2` identity matrix over `ZMod 2` satisfies
 `1ᵀ = -1` and `det 1 = 1`, while failing `Matrix.IsAlternating`. -/
 theorem zmod_two_one_transpose_eq_neg_not_isAlternating :
@@ -286,6 +310,7 @@ theorem zmod_two_one_transpose_eq_neg_not_isAlternating :
   dsimp only
   refine ⟨by ext i j; fin_cases i <;> fin_cases j <;> decide, det_one,
     fun h ↦ one_ne_zero (h.diag_eq_zero 0)⟩
+
 /-- Positive non-vacuity witness: over any nontrivial ring `R₀`, there exists a nonzero alternating
 `2 × 2` matrix. -/
 theorem exists_isAlternating_ne_zero {R₀ : Type*} [Ring R₀] [Nontrivial R₀] :
@@ -295,6 +320,7 @@ theorem exists_isAlternating_ne_zero {R₀ : Type*} [Ring R₀] [Nontrivial R₀
   have h01 : M 0 1 = 0 := by rw [h0]; rfl
   exact one_ne_zero ((ofStrictUpper_apply_of_lt (fun _ ↦ (1 : R₀)) ⟨(0, 1), by decide⟩).symm.trans
     h01)
+
 /-- Negative non-tautology witness: over any nontrivial ring `R₀`, the `2 × 2` identity matrix is
 not alternating. -/
 theorem exists_not_isAlternating {R₀ : Type*} [Ring R₀] [Nontrivial R₀] :
@@ -315,12 +341,14 @@ to `u ⬝ᵥ M *ᵥ v`. -/
 def IsAlternating.toAlternatingMap [Fintype I] [DecidableEq I] {M : Matrix I I R}
     (hM : M.IsAlternating) : (I → R) [⋀^Fin 2]→ₗ[R] R :=
   LinearMap.IsAlt.toAlternatingMap (hM.isAlt_toBilin' : LinearMap.IsAlt (toBilin' M))
+
 /-- Definitional unfolding of `Matrix.IsAlternating.toAlternatingMap` via
 `LinearMap.IsAlt.toAlternatingMap`. -/
 theorem IsAlternating.toAlternatingMap_def [Fintype I] [DecidableEq I] {M : Matrix I I R}
     (hM : M.IsAlternating) :
     hM.toAlternatingMap =
       LinearMap.IsAlt.toAlternatingMap (hM.isAlt_toBilin' : LinearMap.IsAlt (toBilin' M)) := by rfl
+
 /-- Evaluation of `Matrix.IsAlternating.toAlternatingMap` on a pair of vectors `v` is
 `v 0 ⬝ᵥ M *ᵥ v 1`. -/
 @[simp, grind =]
@@ -330,6 +358,7 @@ theorem IsAlternating.toAlternatingMap_apply [Fintype I] [DecidableEq I] {M : Ma
   rw [toAlternatingMap_def,
     LinearMap.IsAlt.toAlternatingMap_apply (ω := toBilin' M) hM.isAlt_toBilin' v,
     toBilin'_apply']
+
 /-- **Universal divided-power Pfaffian** `Pf(M) ∈ R` of a `2m × 2m` alternating matrix `M` over an
 arbitrary commutative ring `R`, defined by evaluating the `m`-th characteristic-free divided
 exterior power `AlternatingMap.dividedPow hM.toAlternatingMap m` on the standard basis
@@ -337,10 +366,12 @@ exterior power `AlternatingMap.dividedPow hM.toAlternatingMap m` on the standard
 def IsAlternating.pfaffian {m : ℕ} {M : Matrix (Fin (2 * m)) (Fin (2 * m)) R}
     (hM : M.IsAlternating) : R :=
   AlternatingMap.dividedPow hM.toAlternatingMap m (fun i ↦ Pi.single i 1)
+
 /-- Definitional unfolding of `Matrix.IsAlternating.pfaffian` via `AlternatingMap.dividedPow`. -/
 theorem IsAlternating.pfaffian_def {m : ℕ} {M : Matrix (Fin (2 * m)) (Fin (2 * m)) R}
     (hM : M.IsAlternating) :
     hM.pfaffian = AlternatingMap.dividedPow hM.toAlternatingMap m (fun i ↦ Pi.single i 1) := by rfl
+
 /-- Equality transport for `Matrix.IsAlternating.pfaffian` across `m₁ = m₂` and entrywise matrix
 equality. -/
 theorem IsAlternating.pfaffian_eq_of_eq {m₁ m₂ : ℕ}
@@ -351,16 +382,19 @@ theorem IsAlternating.pfaffian_eq_of_eq {m₁ m₂ : ℕ}
       M₁ i j = M₂ (Fin.cast (by omega) i) (Fin.cast (by omega) j)) :
     hM₁.pfaffian = hM₂.pfaffian := by
   subst hm; obtain rfl : M₁ = M₂ := Matrix.ext hM; rfl
+
 /-- In degree `m = 0`, the Pfaffian of the empty `0 × 0` alternating matrix is `1`. -/
 @[simp]
 theorem IsAlternating.pfaffian_zero {M : Matrix (Fin (2 * 0)) (Fin (2 * 0)) R}
     (hM : M.IsAlternating) : hM.pfaffian = 1 := by
   simp [pfaffian_def]
+
 /-- In degree `m = 1`, the Pfaffian of a `2 × 2` alternating matrix `M` is `M 0 1`. -/
 @[simp]
 theorem IsAlternating.pfaffian_one {M : Matrix (Fin (2 * 1)) (Fin (2 * 1)) R}
     (hM : M.IsAlternating) : hM.pfaffian = M 0 1 := by
   rw [pfaffian_def, dividedPow_one, toAlternatingMap_apply]; simp
+
 /-- In degree `m = 2`, the Pfaffian of a `4 × 4` alternating matrix `M` is
 `M 0 1 * M 2 3 - M 0 2 * M 1 3 + M 0 3 * M 1 2`. -/
 theorem IsAlternating.pfaffian_two {M : Matrix (Fin (2 * 2)) (Fin (2 * 2)) R}
@@ -370,6 +404,7 @@ theorem IsAlternating.pfaffian_two {M : Matrix (Fin (2 * 2)) (Fin (2 * 2)) R}
       ![Pi.single 0 1, Pi.single 1 1, Pi.single 2 1, Pi.single 3 1] := by
     ext i j; fin_cases i <;> rfl
   rw [pfaffian_def, hv, dividedPow_two_apply]; simp [toAlternatingMap_apply]
+
 /-- **Scalar homogeneity of the Pfaffian**: `Pf(c • M) = c ^ m * Pf(M)` for every `c : R` and
 `2m × 2m` alternating matrix `M`. -/
 theorem IsAlternating.pfaffian_smul {m : ℕ} {M : Matrix (Fin (2 * m)) (Fin (2 * m)) R}
@@ -380,6 +415,7 @@ theorem IsAlternating.pfaffian_smul {m : ℕ} {M : Matrix (Fin (2 * m)) (Fin (2 
     simp only [toAlternatingMap_apply, smul_apply, smul_eq_mul]
     simp [mulVec, dotProduct, Finset.mul_sum, mul_assoc, mul_left_comm]
   rw [pfaffian_def, hω, dividedPow_smul, smul_apply, smul_eq_mul, ← pfaffian_def]
+
 /-- **First-row recursive expansion of the Pfaffian.** For any alternating `(2m + 2) × (2m + 2)`
 matrix `M`, `Pf(M)` expands along row `0` as the signed sum of `(-1)^k * M 0 (k + 1)` times the
 Pfaffian of the principal `2m × 2m` submatrix obtained by deleting rows and columns `0` and
@@ -431,6 +467,7 @@ theorem IsAlternating.pfaffian_succ {m : ℕ}
     rw [pfaffian_def, ← hdiv]
     refine congrArg (dividedPow hM.toAlternatingMap m) (funext fun j ↦ ?_)
     rw [hη_single]; exact congrArg e (Fin.ext rfl)
+
 /-- **Ring-homomorphism naturality (base change) of the Pfaffian**: for any ring homomorphism
 `φ : R →+* S` into a commutative ring `S`, `Pf(M.map φ) = φ (Pf(M))`. -/
 theorem IsAlternating.map_pfaffian {S : Type*} [CommRing S] (φ : R →+* S) {m : ℕ}
@@ -443,6 +480,7 @@ theorem IsAlternating.map_pfaffian {S : Type*} [CommRing S] (φ : R →+* S) {m 
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     simp only [map_mul, map_pow, map_neg, map_one, map_apply]
     exact congrArg _ (ih (hM.submatrix _))
+
 /-- `RingHom.mapMatrix` formulation of `Matrix.IsAlternating.map_pfaffian`. -/
 theorem IsAlternating.pfaffian_ringHom_mapMatrix {S : Type*} [CommRing S] (φ : R →+* S) {m : ℕ}
     {M : Matrix (Fin (2 * m)) (Fin (2 * m)) R} (hM : M.IsAlternating) :
@@ -466,6 +504,7 @@ theorem IsAlternating.pfaffian_congr {m : ℕ} {M : Matrix (Fin (2 * m)) (Fin (2
   have hdet : LinearMap.det P.mulVecLin = P.det := LinearMap.det_toLin' P
   rw [pfaffian_def, hpull, ← dividedPow_compLinearMap, htop, hdet, smul_apply, smul_eq_mul,
     ← pfaffian_def]
+
 /-- Conjugate-transpose congruence equivariance `Pf(Pᴴ M P) = det P * Pf(M)`. -/
 theorem IsAlternating.pfaffian_conjTranspose_mul [StarRing R] [TrivialStar R] {m : ℕ}
     {M : Matrix (Fin (2 * m)) (Fin (2 * m)) R} (hM : M.IsAlternating)
@@ -474,12 +513,14 @@ theorem IsAlternating.pfaffian_conjTranspose_mul [StarRing R] [TrivialStar R] {m
   have heq : Pᴴ * M * P = Pᵀ * M * P := by rw [conjTranspose_eq_transpose_of_trivial]
   exact (pfaffian_eq_of_eq _ (hM.congr P) rfl fun i j ↦ congrFun (congrFun heq i) j).trans
     (hM.pfaffian_congr P)
+
 /-- Negating a `2m × 2m` alternating matrix scales its Pfaffian by `(-1) ^ m`. -/
 theorem IsAlternating.pfaffian_neg {m : ℕ} {M : Matrix (Fin (2 * m)) (Fin (2 * m)) R}
     (hM : M.IsAlternating) : hM.neg.pfaffian = (-1 : R) ^ m * hM.pfaffian := by
   have heq : -M = (-1 : R) • M := (neg_one_smul R M).symm
   exact (pfaffian_eq_of_eq hM.neg (hM.smul (-1 : R)) rfl
     fun i j ↦ congrFun (congrFun heq i) j).trans (hM.pfaffian_smul (-1 : R))
+
 /-- Transposing a `2m × 2m` alternating matrix scales its Pfaffian by `(-1) ^ m`. -/
 theorem IsAlternating.pfaffian_transpose {m : ℕ} {M : Matrix (Fin (2 * m)) (Fin (2 * m)) R}
     (hM : M.IsAlternating) : hM.transpose.pfaffian = (-1 : R) ^ m * hM.pfaffian :=
@@ -502,6 +543,7 @@ def symplecticBlockDiag (m : ℕ) (R : Type*) [AddGroupWithOne R] :
     (Equiv.prodComm (Fin 2) (Fin m)).trans
       (finProdFinEquiv.trans (finCongr (Nat.mul_comm m 2)))
   reindex e e (blockDiagonal fun _ : Fin m ↦ J₁)
+
 /-- Definitional unfolding of `Matrix.symplecticBlockDiag` via `Matrix.blockDiagonal`. -/
 theorem symplecticBlockDiag_def (m : ℕ) (R : Type*) [AddGroupWithOne R] :
     symplecticBlockDiag m R =
@@ -511,6 +553,7 @@ theorem symplecticBlockDiag_def (m : ℕ) (R : Type*) [AddGroupWithOne R] :
         (Equiv.prodComm (Fin 2) (Fin m)).trans
           (finProdFinEquiv.trans (finCongr (Nat.mul_comm m 2)))
       reindex e e (blockDiagonal fun _ : Fin m ↦ J₁) := by rfl
+
 /-- Entrywise formula for `Matrix.symplecticBlockDiag m R`. -/
 @[simp, grind =]
 theorem symplecticBlockDiag_apply (m : ℕ) (R : Type*) [AddGroupWithOne R]
@@ -530,6 +573,7 @@ theorem symplecticBlockDiag_apply (m : ℕ) (R : Type*) [AddGroupWithOne R]
   · have hdiv_fin : (⟨(i : ℕ) / 2, by omega⟩ : Fin m) ≠ ⟨(j : ℕ) / 2, by omega⟩ :=
       fun h ↦ hdiv (congrArg Fin.val h)
     simp only [hdiv, hdiv_fin, ↓reduceIte]
+
 /-- The block-diagonal standard symplectic matrix `symplecticBlockDiag m R` is alternating. -/
 theorem isAlternating_symplecticBlockDiag (m : ℕ) (R : Type*) [AddGroupWithOne R] :
     (symplecticBlockDiag m R).IsAlternating := by
@@ -542,6 +586,7 @@ theorem isAlternating_symplecticBlockDiag (m : ℕ) (R : Type*) [AddGroupWithOne
         · simp [blockDiagonal_apply, hrs, Ne.symm hrs],
       fun ⟨i, _⟩ ↦ by fin_cases i <;> simp [J₁]⟩
   exact hB.submatrix _
+
 /-- The block-diagonal standard symplectic matrix has determinant `1`. -/
 @[simp]
 theorem det_symplecticBlockDiag (m : ℕ) (R : Type*) [CommRing R] :
@@ -551,6 +596,7 @@ theorem det_symplecticBlockDiag (m : ℕ) (R : Type*) [CommRing R] :
   have hdet2 : J₁.det = 1 := by simp [J₁, det_fin_two]
   rw [symplecticBlockDiag_def]; dsimp only
   rw [det_reindex_self, det_blockDiagonal, Finset.prod_const, hdet2, one_pow]
+
 /-- The block-diagonal standard symplectic matrix has Pfaffian `1`. -/
 @[simp]
 theorem pfaffian_symplecticBlockDiag (m : ℕ) (R : Type*) [CommRing R] :
@@ -579,6 +625,7 @@ theorem pfaffian_symplecticBlockDiag (m : ℕ) (R : Type*) [CommRing R] :
         split_ifs <;> first | rfl | omega
       rw [h0k, mul_zero, zero_mul]
     · intro h; exact (h (Finset.mem_univ 0)).elim
+
 /-- Block-diagonal direct sum `M₁ ⊕ M₂` of a `2m₁ × 2m₁` matrix `M₁` and a `2m₂ × 2m₂` matrix
 `M₂`, indexed on `Fin (2 * (m₁ + m₂))` in order. -/
 def blockDiagEven {R : Type*} [Zero R] {m₁ m₂ : ℕ}
@@ -587,6 +634,7 @@ def blockDiagEven {R : Type*} [Zero R] {m₁ m₂ : ℕ}
     Matrix (Fin (2 * (m₁ + m₂))) (Fin (2 * (m₁ + m₂))) R :=
   let e := finSumFinEquiv.trans (finCongr (Nat.mul_add 2 m₁ m₂).symm)
   reindex e e (fromBlocks M₁ 0 0 M₂)
+
 /-- Definitional unfolding of `Matrix.blockDiagEven` via `Matrix.fromBlocks`. -/
 theorem blockDiagEven_def {R : Type*} [Zero R] {m₁ m₂ : ℕ}
     (M₁ : Matrix (Fin (2 * m₁)) (Fin (2 * m₁)) R)
@@ -595,6 +643,7 @@ theorem blockDiagEven_def {R : Type*} [Zero R] {m₁ m₂ : ℕ}
       reindex (finSumFinEquiv.trans (finCongr (Nat.mul_add 2 m₁ m₂).symm))
         (finSumFinEquiv.trans (finCongr (Nat.mul_add 2 m₁ m₂).symm))
         (fromBlocks M₁ 0 0 M₂) := by rfl
+
 /-- Entrywise formula for the block-diagonal direct sum `Matrix.blockDiagEven M₁ M₂`. -/
 @[simp, grind =]
 theorem blockDiagEven_apply {R : Type*} [Zero R] {m₁ m₂ : ℕ}
@@ -619,6 +668,7 @@ theorem blockDiagEven_apply {R : Type*} [Zero R] {m₁ m₂ : ℕ}
       Fin.val_natAdd, fromBlocks_apply₂₂, show ¬ (2 * m₁ + (a : ℕ) < 2 * m₁) by omega,
       show ¬ (2 * m₁ + (b : ℕ) < 2 * m₁) by omega, ↓reduceDIte]
     congr 1 <;> exact Fin.ext (by simp)
+
 /-- The block-diagonal direct sum `Matrix.blockDiagEven M₁ M₂` of two alternating matrices is
 alternating. -/
 theorem IsAlternating.blockDiagEven {R : Type*} [AddGroup R] {m₁ m₂ : ℕ}
@@ -627,6 +677,7 @@ theorem IsAlternating.blockDiagEven {R : Type*} [AddGroup R] {m₁ m₂ : ℕ}
     (hM₁ : M₁.IsAlternating) (hM₂ : M₂.IsAlternating) :
     (Matrix.blockDiagEven M₁ M₂).IsAlternating :=
   (hM₁.fromBlocks_zero hM₂).submatrix _
+
 /-- **Block-diagonal multiplicativity of the Pfaffian**: `Pf(M₁ ⊕ M₂) = Pf(M₁) * Pf(M₂)` for all
 even-sized alternating matrices `M₁` and `M₂`. -/
 theorem IsAlternating.pfaffian_blockDiagEven {R : Type*} [CommRing R] {m₁ m₂ : ℕ}
@@ -729,9 +780,11 @@ private def sumFinTwoToProd (m : ℕ) : Fin m ⊕ Fin m ≃ Fin 2 × Fin m where
   invFun p := if p.1 = 0 then Sum.inr p.2 else Sum.inl p.2
   left_inv x := by rcases x with r | r <;> simp
   right_inv p := by rcases p with ⟨i, r⟩; fin_cases i <;> simp
+
 private def sumFinTwoPerm (m : ℕ) : Fin m ⊕ Fin m ≃ Fin (2 * m) :=
   (sumFinTwoToProd m).trans ((Equiv.prodComm (Fin 2) (Fin m)).trans
     (finProdFinEquiv.trans (finCongr (Nat.mul_comm m 2))))
+
 private theorem reindex_sumFinTwoPerm_J (m : ℕ) (R₀ : Type*) [CommRing R₀] :
     reindex (sumFinTwoPerm m) (sumFinTwoPerm m) (J (Fin m) R₀) = symplecticBlockDiag m R₀ := by
   have htrans : reindex (sumFinTwoPerm m) (sumFinTwoPerm m) (J (Fin m) R₀) =
@@ -745,6 +798,7 @@ private theorem reindex_sumFinTwoPerm_J (m : ℕ) (R₀ : Type*) [CommRing R₀]
   ext ⟨i, r⟩ ⟨j, s⟩
   fin_cases i <;> fin_cases j <;> by_cases hrs : r = s <;>
     simp [sumFinTwoToProd, J, blockDiagonal_apply, hrs]
+
 private theorem map_ofStrictUpper_X {Idx : Type*} [LinearOrder Idx] {R₀ : Type*} [CommRing R₀]
     {M : Matrix Idx Idx R₀} (hM : M.IsAlternating) :
     (ofStrictUpper (MvPolynomial.X : {p : Idx × Idx // p.1 < p.2} →
@@ -759,6 +813,7 @@ private theorem map_ofStrictUpper_X {Idx : Type*} [LinearOrder Idx] {R₀ : Type
         · simp
         · simp [ofStrictUpper_apply, hji, hji.not_gt]
     _ = M := hM.ofStrictUpper_eq
+
 /-- **Cayley's theorem.** Over every commutative ring `R` and for every `m : ℕ`, the square of the
 Pfaffian of a `2m × 2m` alternating matrix `M` equals its determinant: `Pf(M) ^ 2 = det M`. -/
 theorem IsAlternating.pfaffian_sq_eq_det {m : ℕ} {M : Matrix (Fin (2 * m)) (Fin (2 * m)) R}
@@ -816,6 +871,7 @@ theorem IsAlternating.pfaffian_sq_eq_det {m : ℕ} {M : Matrix (Fin (2 * m)) (Fi
   have h := congrArg ψ hA_sq
   rw [map_pow, ← hU.map_pfaffian ψ, hpf_psi, ψ.map_det, RingHom.mapMatrix_apply, hU_psi] at h
   exact h
+
 /-- For any finite index set `I` of even cardinality and any alternating matrix `M : Matrix I I R`
 over a commutative ring `R`, `M.det` is a square in `R`. -/
 theorem IsAlternating.isSquare_det_of_even [Fintype I] [DecidableEq I] {M : Matrix I I R}
@@ -825,6 +881,7 @@ theorem IsAlternating.isSquare_det_of_even [Fintype I] [DecidableEq I] {M : Matr
   have hdet : M.det = (Matrix.reindex e e M).det := (det_reindex_self e M).symm
   have hN : (Matrix.reindex e e M).IsAlternating := hM.reindex e
   exact ⟨hN.pfaffian, by rw [hdet, ← hN.pfaffian_sq_eq_det, sq]⟩
+
 /-- **Odd-dimensional vanishing of alternating determinants.** For any finite index set `I` of odd
 cardinality and any alternating matrix `M : Matrix I I R` over an arbitrary commutative ring `R`,
 `M.det = 0`. -/
@@ -856,6 +913,7 @@ theorem IsAlternating.det_eq_zero_of_odd [Fintype I] [DecidableEq I] {M : Matrix
   have h := congrArg ψ hU_zero
   rw [_root_.map_zero, ψ.map_det, hU_psi] at h
   exact h
+
 /-- Whenever doubling is injective at zero in `R` (`∀ x : R, x + x = 0 → x = 0`), every
 skew-symmetric matrix `M : Matrix I I R` (`Mᵀ = -M`) of odd size satisfies `M.det = 0`. -/
 theorem det_eq_zero_of_transpose_eq_neg_of_odd [Fintype I] [DecidableEq I] {M : Matrix I I R}

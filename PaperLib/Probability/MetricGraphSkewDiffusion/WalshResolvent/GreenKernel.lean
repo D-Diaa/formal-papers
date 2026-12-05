@@ -198,6 +198,7 @@ noncomputable def walshSpiderResolvent {ι : Type*} (p : ι → ℝ) (lam : ℝ)
     ((if i = j then rexp (-√(2 * lam) * |r - s|) - rexp (-√(2 * lam) * (r + s)) else 0) +
       2 * p j * rexp (-√(2 * lam) * (r + s)))
   else 0
+
 /-- Definitional unfolding of `walshSpiderResolvent`. -/
 lemma walshSpiderResolvent_def {ι : Type*} [DecidableEq ι] (p : ι → ℝ) (lam : ℝ)
     (i : ι) (r : ℝ) (j : ι) (s : ℝ) : walshSpiderResolvent p lam i r j s =
@@ -402,6 +403,7 @@ noncomputable def walshResolventKernel (G : MetricGraph V BEdge ι) (p : ι → 
     | .vertex _ => if 0 < lam then (1 / √(2 * lam)) * (2 * p j * rexp (-√(2 * lam) * s.1)) else 0
     | .edge e _ => (IsEmpty.false e).elim
     | .ray i r => walshSpiderResolvent p lam i r.1 j s.1
+
 /-- Casewise unfolding of `walshResolventKernel`. -/
 lemma walshResolventKernel_def (G : MetricGraph V BEdge ι) (p : ι → ℝ) (lam : ℝ) (x y : G.Point) :
     walshResolventKernel G p lam x y = match y with

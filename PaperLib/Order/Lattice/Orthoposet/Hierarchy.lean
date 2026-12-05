@@ -196,9 +196,11 @@ theorem exists_dynkinSystem_iff_univ_diff_monotone_iUnion {D : Set (Set P)} :
 /-- Every `MeasurableSpace.DynkinSystem P` is canonically a `ConcreteLogic P`. -/
 @[expose] def toConcreteLogic (d : _root_.MeasurableSpace.DynkinSystem P) : ConcreteLogic P :=
   ⟨{A : Set P | d.Has A}, d.has_univ, d.has_compl, d.has_union⟩
+
 /-- Definitional carrier formula for `PaperLib.MeasurableSpace.DynkinSystem.toConcreteLogic`. -/
 lemma toConcreteLogic_def (d : _root_.MeasurableSpace.DynkinSystem P) :
     (toConcreteLogic d).carrier = {A : Set P | d.Has A} := by rfl
+
 /-- Membership in `toConcreteLogic d` coincides with `d.Has`. -/
 @[simp, grind =] theorem mem_toConcreteLogic (d : _root_.MeasurableSpace.DynkinSystem P)
     {A : Set P} : A ∈ toConcreteLogic d ↔ d.Has A := by rfl
@@ -242,8 +244,10 @@ variable {P₁ P₂ : Type*}
 
 private lemma preimage_inl_union_image (A₁ : Set P₁) (A₂ : Set P₂) :
     Sum.inl ⁻¹' (Sum.inl '' A₁ ∪ Sum.inr '' A₂) = A₁ := by ext x; simp
+
 private lemma preimage_inr_union_image (A₁ : Set P₁) (A₂ : Set P₂) :
     Sum.inr ⁻¹' (Sum.inl '' A₁ ∪ Sum.inr '' A₂) = A₂ := by ext y; simp
+
 private lemma eq_union_image_preimage (C : Set (P₁ ⊕ P₂)) :
     C = Sum.inl '' (Sum.inl ⁻¹' C) ∪ Sum.inr '' (Sum.inr ⁻¹' C) := by ext (x | y) <;> simp
 
@@ -256,10 +260,12 @@ def sumProd (L₁ : ConcreteLogic P₁) (L₂ : ConcreteLogic P₂) : ConcreteLo
   union_mem_of_disjoint' hC hD h :=
     ⟨L₁.union_mem_of_disjoint hC.1 hD.1 (h.preimage Sum.inl),
       L₂.union_mem_of_disjoint hC.2 hD.2 (h.preimage Sum.inr)⟩
+
 /-- Definitional carrier formula for `ConcreteLogic.sumProd`. -/
 lemma sumProd_def (L₁ : ConcreteLogic P₁) (L₂ : ConcreteLogic P₂) :
     (L₁.sumProd L₂).carrier =
       {C : Set (P₁ ⊕ P₂) | Sum.inl ⁻¹' C ∈ L₁ ∧ Sum.inr ⁻¹' C ∈ L₂} := by rfl
+
 /-- Preimage characterization of membership in `L₁.sumProd L₂`. -/
 @[simp, grind =] theorem mem_sumProd_iff {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic P₂}
     {C : Set (P₁ ⊕ P₂)} :
@@ -280,6 +286,7 @@ theorem mem_sumProd_iff_exists {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic
 def sumPair {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic P₂} (A₁ : L₁) (A₂ : L₂) : L₁.sumProd L₂ :=
   ⟨Sum.inl '' (A₁ : Set P₁) ∪ Sum.inr '' (A₂ : Set P₂), by
     rw [mem_sumProd_iff, preimage_inl_union_image, preimage_inr_union_image]; exact ⟨A₁.2, A₂.2⟩⟩
+
 /-- Underlying set of `ConcreteLogic.sumPair A₁ A₂` in `Set (P₁ ⊕ P₂)`. -/
 @[simp, norm_cast, grind =] theorem coe_sumPair {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic P₂}
     (A₁ : L₁) (A₂ : L₂) :
@@ -306,15 +313,19 @@ def sumPair {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic P₂} (A₁ : L₁
   rw [le_antisymm_iff, sumPair_le_sumPair, sumPair_le_sumPair]
   exact ⟨fun ⟨⟨h₁, h₂⟩, ⟨h₃, h₄⟩⟩ ↦ ⟨le_antisymm h₁ h₃, le_antisymm h₂ h₄⟩,
     by rintro ⟨rfl, rfl⟩; exact ⟨⟨le_rfl, le_rfl⟩, ⟨le_rfl, le_rfl⟩⟩⟩
+
 /-- Pairing `⊥` and `⊥` produces `⊥` in `L₁.sumProd L₂`. -/
 @[simp, grind =] theorem sumPair_bot_bot {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic P₂} :
     sumPair (⊥ : L₁) (⊥ : L₂) = ⊥ := by ext (x | y) <;> simp
+
 /-- Pairing `⊤` and `⊤` produces `⊤` in `L₁.sumProd L₂`. -/
 @[simp, grind =] theorem sumPair_top_top {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic P₂} :
     sumPair (⊤ : L₁) (⊤ : L₂) = ⊤ := by ext (x | y) <;> simp
+
 /-- Complementation in `L₁.sumProd L₂` acts coordinatewise on `sumPair`. -/
 @[simp, grind =] theorem compl_sumPair {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic P₂}
     (A₁ : L₁) (A₂ : L₂) : (sumPair A₁ A₂)ᶜ = sumPair A₁ᶜ A₂ᶜ := by ext (x | y) <;> simp
+
 /-- Coordinatewise characterization of orthogonality on `sumPair`. -/
 @[grind =] theorem orthogonal_sumPair_iff {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic P₂}
     {A₁ B₁ : L₁} {A₂ B₂ : L₂} :
@@ -327,30 +338,36 @@ def sumPair {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic P₂} (A₁ : L₁
 def sumInlProj (L₁ : ConcreteLogic P₁) (L₂ : ConcreteLogic P₂) :
     ConcreteLogicHom (L₁.sumProd L₂) L₁ :=
   ConcreteLogicHom.comap Sum.inl fun _ hC ↦ (mem_sumProd_iff.mp hC).1
+
 /-- Second coordinate projection morphism `C ↦ Sum.inr ⁻¹' C` from `L₁.sumProd L₂` to `L₂`. -/
 def sumInrProj (L₁ : ConcreteLogic P₁) (L₂ : ConcreteLogic P₂) :
     ConcreteLogicHom (L₁.sumProd L₂) L₂ :=
   ConcreteLogicHom.comap Sum.inr fun _ hC ↦ (mem_sumProd_iff.mp hC).2
+
 /-- Set-level evaluation of `ConcreteLogic.sumInlProj`. -/
 @[simp, norm_cast, grind =] theorem coe_sumInlProj_apply (L₁ : ConcreteLogic P₁)
     (L₂ : ConcreteLogic P₂) (C : L₁.sumProd L₂) :
     (L₁.sumInlProj L₂ C : Set P₁) = Sum.inl ⁻¹' (C : Set (P₁ ⊕ P₂)) := by
   exact ConcreteLogicHom.coe_comap_apply Sum.inl (fun _ hC ↦ (mem_sumProd_iff.mp hC).1) C
+
 /-- Set-level evaluation of `ConcreteLogic.sumInrProj`. -/
 @[simp, norm_cast, grind =] theorem coe_sumInrProj_apply (L₁ : ConcreteLogic P₁)
     (L₂ : ConcreteLogic P₂) (C : L₁.sumProd L₂) :
     (L₁.sumInrProj L₂ C : Set P₂) = Sum.inr ⁻¹' (C : Set (P₁ ⊕ P₂)) := by
   exact ConcreteLogicHom.coe_comap_apply Sum.inr (fun _ hC ↦ (mem_sumProd_iff.mp hC).2) C
+
 /-- Projecting `sumPair A₁ A₂` onto the first coordinate recovers `A₁`. -/
 @[simp, grind =] theorem sumInlProj_sumPair {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic P₂}
     (A₁ : L₁) (A₂ : L₂) : L₁.sumInlProj L₂ (sumPair A₁ A₂) = A₁ := by
   apply Subtype.ext
   rw [coe_sumInlProj_apply, coe_sumPair, preimage_inl_union_image]
+
 /-- Projecting `sumPair A₁ A₂` onto the second coordinate recovers `A₂`. -/
 @[simp, grind =] theorem sumInrProj_sumPair {L₁ : ConcreteLogic P₁} {L₂ : ConcreteLogic P₂}
     (A₁ : L₁) (A₂ : L₂) : L₁.sumInrProj L₂ (sumPair A₁ A₂) = A₂ := by
   apply Subtype.ext
   rw [coe_sumInrProj_apply, coe_sumPair, preimage_inr_union_image]
+
 /-- Recombining the projections of `C : L₁.sumProd L₂` via `sumPair` recovers `C`. -/
 @[simp, grind =] theorem sumPair_sumInlProj_sumInrProj {L₁ : ConcreteLogic P₁}
     {L₂ : ConcreteLogic P₂} (C : L₁.sumProd L₂) :
@@ -370,10 +387,12 @@ def sumProdIso (L₁ : ConcreteLogic P₁) (L₂ : ConcreteLogic P₂) :
       right_inv := sumPair_sumInlProj_sumInrProj
       map_rel_iff' := sumPair_le_sumPair }
     fun p ↦ (compl_sumPair p.1 p.2).symm
+
 /-- Forward evaluation of `ConcreteLogic.sumProdIso`. -/
 @[simp, grind =] theorem sumProdIso_apply (L₁ : ConcreteLogic P₁) (L₂ : ConcreteLogic P₂)
     (p : L₁ × L₂) : L₁.sumProdIso L₂ p = sumPair p.1 p.2 := by
   exact OrthoposetIso.ofOrderIsoCompl_apply _ _ p
+
 /-- Inverse evaluation of `ConcreteLogic.sumProdIso`. -/
 @[simp, grind =] theorem sumProdIso_symm_apply (L₁ : ConcreteLogic P₁) (L₂ : ConcreteLogic P₂)
     (C : L₁.sumProd L₂) :
@@ -462,17 +481,21 @@ def sigmaProd {ι : Type*} {P : ι → Type*} (L : ∀ i, ConcreteLogic (P i)) :
   compl_mem' hC i := (L i).compl_mem (hC i)
   union_mem_of_disjoint' hC hD h i :=
     (L i).union_mem_of_disjoint (hC i) (hD i) (h.preimage (Sigma.mk i))
+
 /-- Definitional carrier formula for `ConcreteLogic.sigmaProd`. -/
 lemma sigmaProd_def {ι : Type*} {P : ι → Type*} (L : ∀ i, ConcreteLogic (P i)) :
     (sigmaProd L).carrier = {C : Set (Σ i, P i) | ∀ i, Sigma.mk i ⁻¹' C ∈ L i} := by rfl
+
 /-- Preimage characterization of membership in `ConcreteLogic.sigmaProd L`. -/
 @[grind =] theorem mem_sigmaProd_iff {ι : Type*} {P : ι → Type*}
     {L : ∀ i, ConcreteLogic (P i)} {C : Set (Σ i, P i)} :
     C ∈ sigmaProd L ↔ ∀ i, Sigma.mk i ⁻¹' C ∈ L i := by rfl
+
 /-- `i`-th coordinate projection morphism `C ↦ Sigma.mk i ⁻¹' C` from `sigmaProd L` to `L i`. -/
 def sigmaProj {ι : Type*} {P : ι → Type*} (L : ∀ i, ConcreteLogic (P i)) (i : ι) :
     ConcreteLogicHom (sigmaProd L) (L i) :=
   ConcreteLogicHom.comap (Sigma.mk i) fun _ hC ↦ mem_sigmaProd_iff.mp hC i
+
 /-- Set-level evaluation of `ConcreteLogic.sigmaProj`. -/
 @[simp, norm_cast, grind =] theorem coe_sigmaProj_apply {ι : Type*} {P : ι → Type*}
     (L : ∀ i, ConcreteLogic (P i)) (i : ι) (C : sigmaProd L) :
@@ -498,9 +521,11 @@ def evenCard (n : ℕ) : ConcreteLogic (Fin (2 * n)) where
     exact ⟨n - k, by omega⟩
   union_mem_of_disjoint' {A B} hA hB h := by
     rw [Set.mem_ofPred_eq, Set.ncard_union_eq h]; exact hA.add hB
+
 /-- Definitional carrier formula for `ConcreteLogic.evenCard`. -/
 lemma evenCard_def (n : ℕ) :
     (evenCard n).carrier = {A : Set (Fin (2 * n)) | Even A.ncard} := by rfl
+
 /-- Membership in `evenCard n` holds if and only if `Even A.ncard`. -/
 @[simp, grind =] theorem mem_evenCard_iff {n : ℕ} {A : Set (Fin (2 * n))} :
     A ∈ evenCard n ↔ Even A.ncard := by rfl
@@ -527,11 +552,13 @@ private lemma symmDiff_singleton_eq_insert_of_notMem {α : Type*} {A : Set α} {
   ext x; simp only [Set.mem_symmDiff, Set.mem_singleton_iff, Set.mem_insert_iff]
   exact ⟨by rintro (⟨hxA, _⟩ | ⟨rfl, _⟩); exacts [Or.inr hxA, Or.inl rfl],
     by rintro (rfl | hxA); exacts [Or.inr ⟨rfl, hp⟩, Or.inl ⟨hxA, fun hxp ↦ hp (hxp ▸ hxA)⟩]⟩
+
 private lemma symmDiff_singleton_eq_sdiff_of_mem {α : Type*} {A : Set α} {p : α}
     (hp : p ∈ A) : symmDiff A {p} = A \ {p} := by
   ext x; simp only [Set.mem_symmDiff, Set.mem_singleton_iff, Set.mem_sdiff]
   exact ⟨by rintro (⟨hxA, hxp⟩ | ⟨rfl, hxA⟩); exacts [⟨hxA, hxp⟩, (hxA hp).elim],
     fun ⟨hxA, hxp⟩ ↦ Or.inl ⟨hxA, hxp⟩⟩
+
 private lemma even_ncard_symmDiff_singleton_iff {n : ℕ} (A : Set (Fin (2 * n)))
     (p : Fin (2 * n)) : Even (symmDiff A {p}).ncard ↔ ¬ Even A.ncard := by
   by_cases hp : p ∈ A
@@ -576,6 +603,7 @@ theorem isBooleanSetAlgebra_evenCard_zero : (evenCard 0).IsBooleanSetAlgebra := 
   have hA : A = ∅ := by ext ⟨_, hx⟩; omega
   have hB : B = ∅ := by ext ⟨_, hx⟩; omega
   subst hA; subst hB; simp [(evenCard 0).empty_mem]
+
 /-- For `n = 0`, `evenCard 0` has cardinality `1` (`{∅}`). -/
 theorem natCard_evenCard_zero : Nat.card (evenCard 0) = 1 := by
   have : Subsingleton (evenCard 0) := ⟨fun A B ↦ Subtype.ext (by ext ⟨_, hx⟩; omega)⟩
@@ -593,9 +621,11 @@ theorem isBooleanSetAlgebra_evenCard_one : (evenCard 1).IsBooleanSetAlgebra := b
   intro A B hA hB
   rcases hcases hA with rfl | rfl <;> rcases hcases hB with rfl | rfl <;>
     simp [(evenCard 1).empty_mem, (evenCard 1).univ_mem]
+
 /-- For `n = 1`, `evenCard 1` has cardinality `2`. -/
 theorem natCard_evenCard_one : Nat.card (evenCard 1) = 2 := by
   simpa using natCard_evenCard (n := 1) le_rfl
+
 /-- For `n = 2`, `E_4` (`evenCard 2` on `Fin 4`) has cardinality `8`. -/
 theorem natCard_evenCard_two : Nat.card (evenCard 2) = 8 := by
   simpa using natCard_evenCard (n := 2) (by omega)
@@ -609,15 +639,19 @@ complementary pairs `{0, 1} ↔ {2, 3}`, `{0, 2} ↔ {1, 3}`, and `{0, 3} ↔ {1
 
 private lemma ncard_mo3AtomSet (s : Fin 3 ⊕ Fin 3) : (mo3AtomSet s).ncard = 2 := by
   rcases s with i | i <;> fin_cases i <;> exact Set.ncard_pair (by decide)
+
 /-- Every two-element atom subset `mo3AtomSet s` belongs to `evenCard 2`. -/
 theorem mo3AtomSet_mem_evenCard_two (s : Fin 3 ⊕ Fin 3) : mo3AtomSet s ∈ evenCard 2 := by
   rw [mem_evenCard_iff, ncard_mo3AtomSet]; exact ⟨1, rfl⟩
+
 private lemma compl_mo3AtomSet_inl (i : Fin 3) :
     (mo3AtomSet (.inl i))ᶜ = mo3AtomSet (.inr i) := by
   fin_cases i <;> (ext k; fin_cases k <;> simp [mo3AtomSet])
+
 private lemma compl_mo3AtomSet_inr (i : Fin 3) :
     (mo3AtomSet (.inr i))ᶜ = mo3AtomSet (.inl i) := by
   rw [← compl_mo3AtomSet_inl i, compl_compl]
+
 private lemma mo3AtomSet_injective : Function.Injective mo3AtomSet := by
   intro s t hst
   have hmem : ∀ k : Fin 4, k ∈ mo3AtomSet s ↔ k ∈ mo3AtomSet t := fun k ↦ by rw [hst]
@@ -691,13 +725,16 @@ noncomputable def evenCardTwoIsoMO3 :
     evenCardTwoIsoMO3.symm x = mo3ToEvenCardTwo x := by
   rw [evenCardTwoIsoMO3, OrthoposetIso.symm_symm, OrthoposetIso.ofOrderIsoCompl_apply]
   rfl
+
 /-- Underlying set of `mo3ToEvenCardTwo (.atom s)` is `mo3AtomSet s`. -/
 @[simp, norm_cast, grind =] theorem coe_mo3ToEvenCardTwo_atom (s : Fin 3 ⊕ Fin 3) :
     ((mo3ToEvenCardTwo (.atom s) : evenCard 2) : Set (Fin 4)) = mo3AtomSet s := by rfl
+
 /-- `evenCardTwoIsoMO3.symm` sends `atom s` to the paired two-element subset `mo3AtomSet s`. -/
 @[grind =] theorem coe_evenCardTwoIsoMO3_symm_atom (s : Fin 3 ⊕ Fin 3) :
     ((evenCardTwoIsoMO3.symm (.atom s) : evenCard 2) : Set (Fin 4)) = mo3AtomSet s := by
   rw [evenCardTwoIsoMO3_symm_apply, coe_mo3ToEvenCardTwo_atom]
+
 /-- Forward evaluation of `evenCardTwoIsoMO3` on `mo3ToEvenCardTwo x`. -/
 @[simp, grind =] theorem evenCardTwoIsoMO3_mo3ToEvenCardTwo (x : _root_.ModularM (Fin 3 ⊕ Fin 3)) :
     evenCardTwoIsoMO3 (mo3ToEvenCardTwo x) = x := by
@@ -762,13 +799,16 @@ theorem not_distrib_evenCard_two :
 theorem not_isBooleanSetAlgebra_evenCard_two : ¬ (evenCard 2).IsBooleanSetAlgebra :=
   fun h ↦ union_pair_notMem_evenCard_two.2.2
     (h union_pair_notMem_evenCard_two.1 union_pair_notMem_evenCard_two.2.1).1
+
 /-- For `n = 3`, `E_6` (`evenCard 3` on `Fin 6`) has cardinality `32`. -/
 theorem natCard_evenCard_three : Nat.card (evenCard 3) = 32 := by
   simpa using natCard_evenCard (n := 3) (by omega)
+
 /-- For `1 ≤ n`, the two-element subset `{0, 1}` belongs to `evenCard n`. -/
 theorem pair_zero_one_mem_evenCard {n : ℕ} (hn : 1 ≤ n) :
     ({⟨0, by omega⟩, ⟨1, by omega⟩} : Set (Fin (2 * n))) ∈ evenCard n := by
   rw [mem_evenCard_iff, Set.ncard_pair (by simp [Fin.ext_iff])]; exact ⟨1, rfl⟩
+
 /-- For `2 ≤ n`, the two-element subset `{1, 2}` belongs to `evenCard n`. -/
 theorem pair_one_two_mem_evenCard {n : ℕ} (hn : 2 ≤ n) :
     ({⟨1, by omega⟩, ⟨2, by omega⟩} : Set (Fin (2 * n))) ∈ evenCard n := by
@@ -848,6 +888,7 @@ lattice-ordered. -/
 theorem not_isLatticeOrdered_evenCard_of_three_le {n : ℕ} (hn : 3 ≤ n) :
     ¬ (evenCard n).IsLatticeOrdered :=
   fun h ↦ not_exists_isLUB_pair_evenCard hn (h _ _).1
+
 /-- `E_6` (`evenCard 3` on `Fin 6`) is a symmetric-difference-closed concrete orthomodular poset
 that is not lattice-ordered. -/
 theorem not_isLatticeOrdered_evenCard_three : ¬ (evenCard 3).IsLatticeOrdered :=

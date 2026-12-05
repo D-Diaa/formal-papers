@@ -248,8 +248,10 @@ theorem mk_mem_tripleEmb₃_range_iff (g₁ g₂ g₃ : G) :
 
 private def tripleProj₁ {n : ℕ} : FreeGroup (Fin n ⊕ Fin n ⊕ Fin n) →* FreeGroup (Fin n) :=
   FreeGroup.lift fun | Sum.inl i => FreeGroup.of i | Sum.inr _ => 1
+
 private def tripleProj₂ {n : ℕ} : FreeGroup (Fin n ⊕ Fin n ⊕ Fin n) →* FreeGroup (Fin n) :=
   FreeGroup.lift fun | Sum.inr (Sum.inl i) => FreeGroup.of i | _ => 1
+
 private def tripleProj₃ {n : ℕ} : FreeGroup (Fin n ⊕ Fin n ⊕ Fin n) →* FreeGroup (Fin n) :=
   FreeGroup.lift fun | Sum.inr (Sum.inr i) => FreeGroup.of i | _ => 1
 

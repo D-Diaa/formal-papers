@@ -77,6 +77,7 @@ def IsCurlFreeUnitDetMetric (a b c : EuclideanSpace ℝ (Fin 2) → ℝ) : Prop 
       fderiv ℝ b x (EuclideanSpace.single 0 1)) ∧
     (∀ x, fderiv ℝ b x (EuclideanSpace.single 1 1) =
       fderiv ℝ c x (EuclideanSpace.single 0 1))
+
 /-- Unfolding identity for `TauCeti.IsCurlFreeUnitDetMetric`. -/
 theorem isCurlFreeUnitDetMetric_def (a b c : EuclideanSpace ℝ (Fin 2) → ℝ) :
     IsCurlFreeUnitDetMetric a b c =
@@ -96,50 +97,62 @@ theorem isCurlFreeUnitDetMetric_def (a b c : EuclideanSpace ℝ (Fin 2) → ℝ)
           fderiv ℝ b x (EuclideanSpace.single 0 1)) ∧
         (∀ x, fderiv ℝ b x (EuclideanSpace.single 1 1) =
           fderiv ℝ c x (EuclideanSpace.single 0 1)) := by rfl
+
 /-- First-coefficient `C¹` regularity of a curl-free unit-determinant planar metric. -/
 theorem IsCurlFreeUnitDetMetric.contDiff_a {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) : ContDiff ℝ 1 a := h.1
+
 /-- Off-diagonal `C¹` regularity of a curl-free unit-determinant planar metric. -/
 theorem IsCurlFreeUnitDetMetric.contDiff_b {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) : ContDiff ℝ 1 b := h.2.1
+
 /-- Second-diagonal `C¹` regularity of a curl-free unit-determinant planar metric. -/
 theorem IsCurlFreeUnitDetMetric.contDiff_c {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) : ContDiff ℝ 1 c := h.2.2.1
+
 /-- Positivity `0 < a x` of the first diagonal entry. -/
 theorem IsCurlFreeUnitDetMetric.a_pos {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) (x : EuclideanSpace ℝ (Fin 2)) : 0 < a x := h.2.2.2.1 x
+
 /-- Unit-determinant identity `a x * c x - b x ^ 2 = 1`. -/
 theorem IsCurlFreeUnitDetMetric.det_eq_one {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) (x : EuclideanSpace ℝ (Fin 2)) :
     a x * c x - b x ^ 2 = 1 := h.2.2.2.2.1 x
+
 /-- First planar curl-free compatibility `∂₁ a = ∂₀ b`. -/
 theorem IsCurlFreeUnitDetMetric.curl_ab {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) (x : EuclideanSpace ℝ (Fin 2)) :
     fderiv ℝ a x (EuclideanSpace.single 1 1) = fderiv ℝ b x (EuclideanSpace.single 0 1) :=
   h.2.2.2.2.2.1 x
+
 /-- Second planar curl-free compatibility `∂₁ b = ∂₀ c`. -/
 theorem IsCurlFreeUnitDetMetric.curl_bc {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) (x : EuclideanSpace ℝ (Fin 2)) :
     fderiv ℝ b x (EuclideanSpace.single 1 1) = fderiv ℝ c x (EuclideanSpace.single 0 1) :=
   h.2.2.2.2.2.2 x
+
 /-- Positivity `0 < c x` of the second diagonal entry, forced by `0 < a x` and
 `a x * c x = 1 + b x ^ 2 ≥ 1`. -/
 theorem IsCurlFreeUnitDetMetric.c_pos {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) (x : EuclideanSpace ℝ (Fin 2)) : 0 < c x := by
   nlinarith [h.a_pos x, h.det_eq_one x, sq_nonneg (b x)]
+
 /-- Trace lower bound `2 ≤ a x + c x` for any unit-determinant positive-definite planar metric. -/
 theorem IsCurlFreeUnitDetMetric.two_le_add {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) (x : EuclideanSpace ℝ (Fin 2)) :
     2 ≤ a x + c x := by
   nlinarith [h.a_pos x, h.c_pos x, h.det_eq_one x, sq_nonneg (a x - c x), sq_nonneg (b x)]
+
 /-- Positivity `0 < 2 + a x + c x` of the Jacobian determinant of `TauCeti.lewyHeinzMap`. -/
 theorem IsCurlFreeUnitDetMetric.two_add_pos {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) (x : EuclideanSpace ℝ (Fin 2)) :
     0 < 2 + a x + c x := by linarith [h.two_le_add x]
+
 /-- Nonvanishing `2 + a x + c x ≠ 0` of the Jacobian determinant of `TauCeti.lewyHeinzMap`. -/
 theorem IsCurlFreeUnitDetMetric.two_add_ne_zero {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) (x : EuclideanSpace ℝ (Fin 2)) :
     2 + a x + c x ≠ 0 := (h.two_add_pos x).ne'
+
 /-- Nonnegativity of the quadratic form `a x * v₀² + 2 * b x * v₀ * v₁ + c x * v₁²`. -/
 theorem IsCurlFreeUnitDetMetric.quadForm_nonneg {a b c : EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCurlFreeUnitDetMetric a b c) (x v : EuclideanSpace ℝ (Fin 2)) :
@@ -147,6 +160,7 @@ theorem IsCurlFreeUnitDetMetric.quadForm_nonneg {a b c : EuclideanSpace ℝ (Fin
   have hid : a x * (a x * v 0 ^ 2 + 2 * b x * v 0 * v 1 + c x * v 1 ^ 2) =
       (a x * v 0 + b x * v 1) ^ 2 + (a x * c x - b x ^ 2) * v 1 ^ 2 := by ring
   nlinarith [h.a_pos x, h.det_eq_one x, sq_nonneg (a x * v 0 + b x * v 1), sq_nonneg (v 1)]
+
 /-- Every constant positive-definite unit-determinant matrix `(a₀, b₀, c₀)` defines a curl-free
 unit-determinant planar metric. -/
 theorem isCurlFreeUnitDetMetric_const {a₀ b₀ c₀ : ℝ} (ha₀ : 0 < a₀)
@@ -154,11 +168,13 @@ theorem isCurlFreeUnitDetMetric_const {a₀ b₀ c₀ : ℝ} (ha₀ : 0 < a₀)
     IsCurlFreeUnitDetMetric (fun _ ↦ a₀) (fun _ ↦ b₀) (fun _ ↦ c₀) := by
   refine ⟨contDiff_const, contDiff_const, contDiff_const, fun _ ↦ ha₀, fun _ ↦ hdet,
     fun x ↦ ?_, fun x ↦ ?_⟩ <;> simp
+
 /-- Non-vacuity witness: there exists a curl-free unit-determinant positive-definite planar metric
 on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem exists_isCurlFreeUnitDetMetric :
     ∃ a b c : EuclideanSpace ℝ (Fin 2) → ℝ, IsCurlFreeUnitDetMetric a b c :=
   ⟨fun _ ↦ 2, fun _ ↦ 1, fun _ ↦ 1, isCurlFreeUnitDetMetric_const (by positivity) (by norm_num)⟩
+
 /-- Non-tautology witness: there exist `C¹` positive planar coefficient fields on
 `EuclideanSpace ℝ (Fin 2)` failing `TauCeti.IsCurlFreeUnitDetMetric`. -/
 theorem exists_not_isCurlFreeUnitDetMetric :
@@ -166,6 +182,7 @@ theorem exists_not_isCurlFreeUnitDetMetric :
   refine ⟨fun x ↦ 1 + x 0 ^ 2, fun _ ↦ 0, fun _ ↦ 1, fun h ↦ ?_⟩
   have hdet := h.det_eq_one (EuclideanSpace.single 0 1)
   simp at hdet
+
 /-- The **Lewy–Heinz isothermal coordinate map** `Φ(x) = (x₀ + α(x), x₁ + β(x))` on
 `EuclideanSpace ℝ (Fin 2)` associated with scalar primitives `α, β`. -/
 def lewyHeinzMap (α β : EuclideanSpace ℝ (Fin 2) → ℝ)
@@ -184,10 +201,12 @@ theorem lewyHeinzMap_def (α β : EuclideanSpace ℝ (Fin 2) → ℝ)
 /-- Second coordinate evaluation of `TauCeti.lewyHeinzMap`. -/
 @[simp, grind =] theorem lewyHeinzMap_one (α β : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : lewyHeinzMap α β x 1 = x 1 + β x := by rfl
+
 /-- When `α 0 = 0` and `β 0 = 0`, `TauCeti.lewyHeinzMap α β` fixes the origin. -/
 theorem lewyHeinzMap_origin_of_eq_zero {α β : EuclideanSpace ℝ (Fin 2) → ℝ}
     (hα0 : α 0 = 0) (hβ0 : β 0 = 0) : lewyHeinzMap α β 0 = 0 := by
   ext i; fin_cases i <;> simp [hα0, hβ0]
+
 /-- The **Lewy–Heinz conjugate map** `Ψ(x) = (x₀ - α(x), β(x) - x₁)` on
 `EuclideanSpace ℝ (Fin 2)` associated with scalar primitives `α, β`. -/
 def lewyHeinzConjMap (α β : EuclideanSpace ℝ (Fin 2) → ℝ)
@@ -206,6 +225,7 @@ theorem lewyHeinzConjMap_def (α β : EuclideanSpace ℝ (Fin 2) → ℝ)
 /-- Second coordinate evaluation of `TauCeti.lewyHeinzConjMap`. -/
 @[simp, grind =] theorem lewyHeinzConjMap_one (α β : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : lewyHeinzConjMap α β x 1 = β x - x 1 := by rfl
+
 /-- When `α 0 = 0` and `β 0 = 0`, `TauCeti.lewyHeinzConjMap α β` fixes the origin. -/
 theorem lewyHeinzConjMap_origin_of_eq_zero {α β : EuclideanSpace ℝ (Fin 2) → ℝ}
     (hα0 : α 0 = 0) (hβ0 : β 0 = 0) : lewyHeinzConjMap α β 0 = 0 := by
@@ -215,9 +235,11 @@ theorem lewyHeinzConjMap_origin_of_eq_zero {α β : EuclideanSpace ℝ (Fin 2) �
 private lemma euclideanSpace2_eq_sum_single (v : EuclideanSpace ℝ (Fin 2)) :
     v = v 0 • EuclideanSpace.single 0 1 + v 1 • EuclideanSpace.single 1 1 := by
   ext i; fin_cases i <;> simp
+
 private lemma inner_toLp_pair (p q : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
     ⟪WithLp.toLp 2 ![p, q], v⟫_ℝ = p * v 0 + q * v 1 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [mul_comm]
+
 private lemma innerSL_toLp_pair_eq (p q : ℝ) :
     innerSL ℝ (WithLp.toLp 2 ![p, q]) =
       p • (EuclideanSpace.proj 0 : StrongDual ℝ (EuclideanSpace ℝ (Fin 2))) +
@@ -225,6 +247,7 @@ private lemma innerSL_toLp_pair_eq (p q : ℝ) :
   ext v
   rw [innerSL_apply_apply, inner_toLp_pair]
   simp only [add_apply, smul_apply, EuclideanSpace.coe_proj, smul_eq_mul]
+
 private lemma exists_centered_primitive_of_curl_free
     {p q : EuclideanSpace ℝ (Fin 2) → ℝ} (hp : ContDiff ℝ 1 p) (hq : ContDiff ℝ 1 q)
     (hcurl : ∀ x, fderiv ℝ p x (EuclideanSpace.single 1 1) =
@@ -262,6 +285,7 @@ private lemma exists_centered_primitive_of_curl_free
     have hfderiv_eq : fderiv ℝ (fun y ↦ f₀ y - f₀ 0) = η := funext fun x ↦ (hα_fderiv x).fderiv
     exact contDiff_succ_iff_fderiv.mpr ⟨hα_diff, by simp, hfderiv_eq ▸ hη_cd⟩
   · rw [← hη_eq x]; exact (hf₀ x (mem_univ x)).sub_const (f₀ 0)
+
 /-- **Existence of centered Poincaré primitives.** Every curl-free unit-determinant planar metric
 `(a, b, c)` admits `C²` primitives `α, β : EuclideanSpace ℝ (Fin 2) → ℝ` vanishing at the origin
 with `Dα(x) = ⟪(a x, b x), ·⟫` and `Dβ(x) = ⟪(b x, c x), ·⟫`. -/
@@ -276,6 +300,7 @@ theorem IsCurlFreeUnitDetMetric.exists_centered_primitives
   obtain ⟨β, hβ_cd, hβ0, hβ⟩ :=
     exists_centered_primitive_of_curl_free h.contDiff_b h.contDiff_c h.curl_bc
   exact ⟨α, β, hα_cd, hβ_cd, hα0, hβ0, hα, hβ⟩
+
 /-- **Chord monotonicity of Poincaré primitives.** Along every segment in `ℝ²`, the primitive pair
 `(α, β)` of a curl-free unit-determinant positive-definite metric is monotone:
 `0 ≤ (p 0 - q 0) * (α p - α q) + (p 1 - q 1) * (β p - β q)`. -/
@@ -306,6 +331,7 @@ theorem IsCurlFreeUnitDetMetric.chord_primitives_nonneg
   have hv0 : v 0 = p 0 - q 0 := rfl
   have hv1 : v 1 = p 1 - q 1 := rfl
   rw [hv0, hv1] at h01; linarith
+
 /-- Centered primitives satisfy `0 ≤ x 0 * α x + x 1 * β x` for all `x`. -/
 theorem IsCurlFreeUnitDetMetric.mul_primitives_nonneg
     {a b c α β : EuclideanSpace ℝ (Fin 2) → ℝ} (h : IsCurlFreeUnitDetMetric a b c)
@@ -314,6 +340,7 @@ theorem IsCurlFreeUnitDetMetric.mul_primitives_nonneg
     (hβ : ∀ x, HasFDerivAt β (innerSL ℝ (WithLp.toLp 2 ![b x, c x])) x)
     (x : EuclideanSpace ℝ (Fin 2)) : 0 ≤ x 0 * α x + x 1 * β x := by
   simpa [hα0, hβ0] using h.chord_primitives_nonneg hα hβ x 0
+
 /-- **Pointwise norm domination `‖Ψ(x)‖ ≤ ‖Φ(x)‖`.** For centered primitives `α, β` of a curl-free
 unit-determinant positive-definite metric, the Lewy–Heinz conjugate map is norm-dominated by the
 Lewy–Heinz isothermal map everywhere on `ℝ²`. -/
@@ -330,6 +357,7 @@ theorem IsCurlFreeUnitDetMetric.norm_lewyHeinzConjMap_le
     Fin.sum_univ_two, Fin.sum_univ_two]
   simp only [lewyHeinzConjMap_zero, lewyHeinzConjMap_one, lewyHeinzMap_zero, lewyHeinzMap_one]
   linarith
+
 /-- Strong monotonicity `‖p - q‖² ≤ ⟪Φ p - Φ q, p - q⟫` of `TauCeti.lewyHeinzMap`. -/
 theorem IsCurlFreeUnitDetMetric.norm_sub_sq_le_inner_lewyHeinzMap_sub
     {a b c α β : EuclideanSpace ℝ (Fin 2) → ℝ} (h : IsCurlFreeUnitDetMetric a b c)
@@ -341,6 +369,7 @@ theorem IsCurlFreeUnitDetMetric.norm_sub_sq_le_inner_lewyHeinzMap_sub
   rw [EuclideanSpace.real_norm_sq_eq, PiLp.inner_apply, Fin.sum_univ_two, Fin.sum_univ_two]
   simp only [PiLp.sub_apply, lewyHeinzMap_zero, lewyHeinzMap_one, RCLike.inner_apply,
     conj_trivial]; linarith
+
 /-- **Global `1`-antilipschitz expansion of `TauCeti.lewyHeinzMap`.** -/
 theorem IsCurlFreeUnitDetMetric.antilipschitzWith_lewyHeinzMap
     {a b c α β : EuclideanSpace ℝ (Fin 2) → ℝ} (h : IsCurlFreeUnitDetMetric a b c)
@@ -355,24 +384,28 @@ theorem IsCurlFreeUnitDetMetric.antilipschitzWith_lewyHeinzMap
     have hinner := (h.norm_sub_sq_le_inner_lewyHeinzMap_sub hα hβ p q).trans
       (real_inner_le_norm (lewyHeinzMap α β p - lewyHeinzMap α β q) (p - q))
     nlinarith
+
 private def planarMatrixCLM (m₀₀ m₀₁ m₁₀ m₁₁ : ℝ) :
     EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   let p₀ : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ := EuclideanSpace.proj 0
   let p₁ : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ := EuclideanSpace.proj 1
   (m₀₀ • p₀ + m₀₁ • p₁).smulRight (EuclideanSpace.single 0 1) +
     (m₁₀ • p₀ + m₁₁ • p₁).smulRight (EuclideanSpace.single 1 1)
+
 private lemma planarMatrixCLM_apply_zero (m₀₀ m₀₁ m₁₀ m₁₁ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
     planarMatrixCLM m₀₀ m₀₁ m₁₀ m₁₁ v 0 = m₀₀ * v 0 + m₀₁ * v 1 := by
   simp only [planarMatrixCLM, add_apply, ContinuousLinearMap.smulRight_apply, smul_apply,
     EuclideanSpace.coe_proj, smul_eq_mul, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply,
     zero_ne_one, ↓reduceIte]
   ring
+
 private lemma planarMatrixCLM_apply_one (m₀₀ m₀₁ m₁₀ m₁₁ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
     planarMatrixCLM m₀₀ m₀₁ m₁₀ m₁₁ v 1 = m₁₀ * v 0 + m₁₁ * v 1 := by
   simp only [planarMatrixCLM, add_apply, ContinuousLinearMap.smulRight_apply, smul_apply,
     EuclideanSpace.coe_proj, smul_eq_mul, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply,
     one_ne_zero, ↓reduceIte]
   ring
+
 /-- Explicit continuous linear equivalence `[[1 + a x, b x], [b x, 1 + c x]]` representing the
 Fréchet derivative of `TauCeti.lewyHeinzMap` at `x`, constructed directly with explicit inverse
 matrix `(2 + a x + c x)⁻¹ • [[1 + c x, -b x], [-b x, 1 + a x]]` and without choice. -/
@@ -400,6 +433,7 @@ def IsCurlFreeUnitDetMetric.lewyHeinzDerivEquiv
         field_simp [hne]; linear_combination w 0 * hdet
       · simp only [Fin.mk_one, planarMatrixCLM_apply_zero, planarMatrixCLM_apply_one]
         field_simp [hne]; linear_combination w 1 * hdet)
+
 /-- First coordinate of the Lewy–Heinz Jacobian equivalence `h.lewyHeinzDerivEquiv x`. -/
 @[simp, grind =]
 theorem IsCurlFreeUnitDetMetric.lewyHeinzDerivEquiv_apply_zero
@@ -439,10 +473,12 @@ theorem IsCurlFreeUnitDetMetric.lewyHeinzDerivEquiv_symm_apply_one
   change planarMatrixCLM ((1 + c x) / (2 + a x + c x)) (-b x / (2 + a x + c x))
     (-b x / (2 + a x + c x)) ((1 + a x) / (2 + a x + c x)) w 1 = _
   rw [planarMatrixCLM_apply_one]; ring
+
 private lemma lewyHeinzMap_eq_add_single (α β : EuclideanSpace ℝ (Fin 2) → ℝ) :
     lewyHeinzMap α β = fun x ↦
       x + α x • EuclideanSpace.single 0 1 + β x • EuclideanSpace.single 1 1 := by
   funext x; ext i; fin_cases i <;> simp
+
 /-- **Strict Fréchet derivative of `TauCeti.lewyHeinzMap`.** At every `x`, `lewyHeinzMap α β` has
 strict derivative `h.lewyHeinzDerivEquiv x`. -/
 theorem IsCurlFreeUnitDetMetric.hasStrictFDerivAt_lewyHeinzMap
@@ -473,6 +509,7 @@ theorem IsCurlFreeUnitDetMetric.hasStrictFDerivAt_lewyHeinzMap
         smul_eq_mul, ContinuousLinearEquiv.coe_coe, lewyHeinzDerivEquiv_apply_one]
       ring
   exact hΦ_cd.contDiffAt.hasStrictFDerivAt hΦ_fderiv one_ne_zero
+
 private lemma isClosed_range_of_antilipschitzWith_of_continuous
     {E F : Type*} [MetricSpace E] [CompleteSpace E] [MetricSpace F]
     {K : ℝ≥0} {f : E → F} (hf : AntilipschitzWith K f) (hfc : Continuous f) :
@@ -495,6 +532,7 @@ private lemma isClosed_range_of_antilipschitzWith_of_continuous
   obtain ⟨x₀, hx₀⟩ := cauchySeq_tendsto_of_complete hx_cauchy
   have hy : y = f x₀ := tendsto_nhds_unique hfx_lim ((hfc.tendsto x₀).comp hx₀)
   exact hy ▸ mem_range_self x₀
+
 /-- **Global bijectivity of `TauCeti.lewyHeinzMap` (Lewy–Heinz–Hadamard diffeomorphism).** -/
 theorem IsCurlFreeUnitDetMetric.bijective_lewyHeinzMap
     {a b c α β : EuclideanSpace ℝ (Fin 2) → ℝ} (h : IsCurlFreeUnitDetMetric a b c)
@@ -537,6 +575,7 @@ theorem complexEuclideanEquiv_def (z : ℂ) :
 @[simp, grind =] theorem complexEuclideanEquiv_symm_apply (v : EuclideanSpace ℝ (Fin 2)) :
     complexEuclideanEquiv.symm v = ⟨v 0, v 1⟩ := by
   apply Complex.ext <;> simp [complexEuclideanEquiv]
+
 /-- Complex derivative `((c x - a x) + 2 i b x) / (2 + a x + c x)` of the composite Lewy–Heinz
 map `Ψ ∘ Φ⁻¹` at `Φ(x)`. -/
 def lewyHeinzComplexCoeff (a b c : EuclideanSpace ℝ (Fin 2) → ℝ)
@@ -558,6 +597,7 @@ theorem lewyHeinzComplexCoeff_def (a b c : EuclideanSpace ℝ (Fin 2) → ℝ)
 @[simp, grind =] theorem lewyHeinzComplexCoeff_im (a b c : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     (lewyHeinzComplexCoeff a b c x).im = (2 * b x) / (2 + a x + c x) := by rfl
+
 /-- Complex-quotient representation `((c x - a x) + 2 i b x) / (2 + a x + c x)` of
 `TauCeti.lewyHeinzComplexCoeff`. -/
 theorem lewyHeinzComplexCoeff_eq_div (a b c : EuclideanSpace ℝ (Fin 2) → ℝ)
@@ -567,6 +607,7 @@ theorem lewyHeinzComplexCoeff_eq_div (a b c : EuclideanSpace ℝ (Fin 2) → ℝ
   apply Complex.ext
   · rw [Complex.div_ofReal_re]; simp
   · rw [Complex.div_ofReal_im]; simp [mul_comm]
+
 /-- Exact modulus-squared identity
 `Complex.normSq (lewyHeinzComplexCoeff a b c x) = (a x + c x - 2) / (a x + c x + 2)`. -/
 theorem IsCurlFreeUnitDetMetric.normSq_lewyHeinzComplexCoeff
@@ -580,10 +621,12 @@ theorem IsCurlFreeUnitDetMetric.normSq_lewyHeinzComplexCoeff
   rw [Complex.normSq_apply, lewyHeinzComplexCoeff_re, lewyHeinzComplexCoeff_im]
   field_simp [hne, hne']
   linear_combination -4 * (2 + a x + c x) * hdet
+
 private lemma lewyHeinzConjMap_eq_sub_single (α β : EuclideanSpace ℝ (Fin 2) → ℝ) :
     lewyHeinzConjMap α β = fun x ↦
       (x 0 - α x) • EuclideanSpace.single 0 1 + (β x - x 1) • EuclideanSpace.single 1 1 := by
   funext x; ext i; fin_cases i <;> simp
+
 private lemma hasFDerivAt_lewyHeinzConjMap
     {a b c α β : EuclideanSpace ℝ (Fin 2) → ℝ}
     (hα : ∀ x, HasFDerivAt α (innerSL ℝ (WithLp.toLp 2 ![a x, b x])) x)
@@ -609,6 +652,7 @@ private lemma hasFDerivAt_lewyHeinzConjMap
       PiLp.smul_apply, PiLp.single_apply, one_ne_zero, ↓reduceIte,
       smul_eq_mul, planarMatrixCLM_apply_one]
     ring
+
 private lemma hasDerivAt_lewyHeinzHolomorphic
     {a b c α β : EuclideanSpace ℝ (Fin 2) → ℝ} (h : IsCurlFreeUnitDetMetric a b c)
     (hα_cd : ContDiff ℝ 1 α) (hβ_cd : ContDiff ℝ 1 β)
@@ -673,6 +717,7 @@ private lemma hasDerivAt_lewyHeinzHolomorphic
       ((ContinuousLinearMap.id ℂ ℂ).smulRight (lewyHeinzComplexCoeff a b c x)) z := by
     rw [hasFDerivAt_iff_isLittleO] at hcomp_real ⊢; exact hcomp_real
   simpa using hcomp_complex.hasDerivAt
+
 /-- **Constancy of curl-free unit-determinant positive-definite planar metrics.** Every `C¹`
 curl-free positive-definite unit-determinant coefficient triple `(a, b, c)` on
 `EuclideanSpace ℝ (Fin 2)` is globally constant. -/
@@ -727,6 +772,7 @@ theorem IsCurlFreeUnitDetMetric.eq_origin
   have him := congrArg Complex.im hμ_eq
   rw [lewyHeinzComplexCoeff_im, lewyHeinzComplexCoeff_im, hD_eq, div_left_inj₀ hD_ne] at him
   exact ⟨by linarith, by linarith, by linarith⟩
+
 /-- Any two points have identical values under a curl-free unit-determinant positive-definite
 planar metric. -/
 theorem IsCurlFreeUnitDetMetric.apply_eq
@@ -743,6 +789,7 @@ theorem IsCurlFreeUnitDetMetric.apply_eq
 def hessianDet2D (Ω : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (Matrix.of fun i j : Fin 2 ↦
     fderiv ℝ (fderiv ℝ Ω) x (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)).det
+
 /-- Unfolding identity for `TauCeti.hessianDet2D` as a `2 × 2` matrix determinant. -/
 theorem hessianDet2D_def (Ω : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -760,6 +807,7 @@ theorem hessianDet2D_def (Ω : EuclideanSpace ℝ (Fin 2) → ℝ)
       fderiv ℝ (fderiv ℝ Ω) x (EuclideanSpace.single 0 1) (EuclideanSpace.single 1 1) *
         fderiv ℝ (fderiv ℝ Ω) x (EuclideanSpace.single 1 1) (EuclideanSpace.single 0 1) := by
   rw [hessianDet2D_def, Matrix.det_fin_two]; rfl
+
 /-- At a `C²` point `x`, Schwarz symmetry simplifies `TauCeti.hessianDet2D Ω x` to
 `Ω₀₀(x) Ω₁₁(x) - Ω₀₁(x)²`. -/
 theorem hessianDet2D_eq_of_contDiffAt {Ω : EuclideanSpace ℝ (Fin 2) → ℝ}
@@ -771,6 +819,7 @@ theorem hessianDet2D_eq_of_contDiffAt {Ω : EuclideanSpace ℝ (Fin 2) → ℝ}
   have hsymm := (hΩ.isSymmSndFDerivAt (by simp)).eq
     (EuclideanSpace.single 1 1) (EuclideanSpace.single 0 1)
   rw [hessianDet2D_apply, hsymm, sq]
+
 /-- For an entire `C³` solution of `det D²Ω = 1` on `ℝ²` with `Ω₀₀ > 0`, the second-partial
 triple `(Ω₀₀, Ω₀₁, Ω₁₁)` forms a curl-free unit-determinant positive-definite planar metric. -/
 theorem isCurlFreeUnitDetMetric_of_hessianDet2D_eq_one
@@ -816,6 +865,7 @@ theorem isCurlFreeUnitDetMetric_of_hessianDet2D_eq_one
       funext fun y ↦ fderiv_clm_apply_const_apply (hΩ1.differentiable (by norm_num) y) e₁ e₁
     have hcomm := fderiv_fderiv_apply_comm hg.contDiffAt (by simp) e₀ e₁ (x := x)
     rwa [h1, h2] at hcomm
+
 /-- **Jörgens' Theorem (1954), Hessian form.** Every entire `C³` function
 `Ω : EuclideanSpace ℝ (Fin 2) → ℝ` with `Ω₀₀ > 0` and `hessianDet2D Ω = 1` on `ℝ²` has constant
 second Fréchet derivative `D²Ω(x) = D²Ω(0)`. -/
@@ -837,6 +887,7 @@ theorem fderiv_fderiv_eq_origin_of_hessianDet2D_eq_one
   conv_lhs => rw [euclideanSpace2_eq_sum_single u, euclideanSpace2_eq_sum_single v]
   conv_rhs => rw [euclideanSpace2_eq_sum_single u, euclideanSpace2_eq_sum_single v]
   simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, h00, h01, h10, h11]
+
 /-- **Jörgens' Theorem (1954), quadratic polynomial form.** Every entire `C³` convex solution of
 `hessianDet2D Ω = 1` on `EuclideanSpace ℝ (Fin 2)` is a quadratic polynomial equal to its
 second-order Taylor polynomial at the origin. -/
@@ -885,6 +936,7 @@ theorem eq_quadratic_taylor_of_hessianDet2D_eq_one
     (fun z ↦ (hR_deriv z).differentiableAt) (fun z ↦ (hR_deriv z).fderiv) x 0
   simp only [R, map_zero, mul_zero, add_zero, sub_self] at hR0
   exact sub_eq_zero.mp hR0
+
 /-- Active positive witness for Jörgens' theorem: the standard rotational paraboloid
 `Ω(x) = (x₀² + x₁²) / 2` is `C³`, strictly convex (`Ω₀₀ = 1 > 0`), and satisfies
 `hessianDet2D Ω x = 1` everywhere on `ℝ²`. -/
@@ -909,12 +961,14 @@ theorem exists_contDiff_hessianDet2D_eq_one :
   refine ⟨Ω, hΩ_cd, fun x ↦ ?_, fun x ↦ ?_⟩
   · rw [hΩ_d2 x]; simp [L₀, L₁]
   · rw [hessianDet2D_apply, hΩ_d2 x]; simp [L₀, L₁]
+
 /-- Sharpness witness `Ω(x) = cosh(x₀) + x₁² / 2` on `EuclideanSpace ℝ (Fin 2)`: an entire `C³`
 strictly convex function whose Hessian determinant `cosh(x₀)` is strictly positive everywhere,
 demonstrating that positive-definiteness without unit determinant does not force a constant
 second derivative. -/
 def coshParaboloid2D (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.cosh (x 0) + (1 / 2) * x 1 ^ 2
+
 /-- Unfolding identity for `TauCeti.coshParaboloid2D`. -/
 theorem coshParaboloid2D_def :
     coshParaboloid2D = fun x ↦ Real.cosh (x 0) + (1 / 2) * x 1 ^ 2 := by rfl
@@ -922,6 +976,7 @@ theorem coshParaboloid2D_def :
 /-- Pointwise evaluation formula for `TauCeti.coshParaboloid2D`. -/
 @[simp, grind =] theorem coshParaboloid2D_apply (x : EuclideanSpace ℝ (Fin 2)) :
     coshParaboloid2D x = Real.cosh (x 0) + (1 / 2) * x 1 ^ 2 := by rfl
+
 /-- `TauCeti.coshParaboloid2D` is `C³`, satisfies `Ω₀₀(x) = cosh(x₀) > 0` and
 `hessianDet2D coshParaboloid2D x = cosh(x₀)` for all `x`, yet its second Fréchet derivative is not
 constant on `EuclideanSpace ℝ (Fin 2)`. -/

@@ -30,13 +30,16 @@ open scoped Matrix
 /-- The $(p, q)$ Hermitian signature matrix $\mathrm{diag}(I_p, -I_q)$ on `Fin p ⊕ Fin q`. -/
 def sigMat (p q : ℕ) : Matrix (Fin p ⊕ Fin q) (Fin p ⊕ Fin q) ℂ :=
   Matrix.fromBlocks (1 : Matrix (Fin p) (Fin p) ℂ) 0 0 (-1 : Matrix (Fin q) (Fin q) ℂ)
+
 /-- The $(p, q)$ signature matrix is Hermitian. -/
 @[scoped simp]
 theorem sigMat_conjTranspose (p q : ℕ) : (sigMat p q)ᴴ = sigMat p q := by
   simp [sigMat, Matrix.fromBlocks_conjTranspose]
+
 /-- Membership predicate $g^* J_{p,q} g = J_{p,q}$ for the indefinite unitary group $U(p, q)$. -/
 def IsIndefUnitary {p q : ℕ} (g : Matrix (Fin p ⊕ Fin q) (Fin p ⊕ Fin q) ℂ) : Prop :=
   gᴴ * sigMat p q * g = sigMat p q
+
 /-- Hyperbolic-unitary embedding of $GL_1(\mathbb{C})^k$ into $U(k, k)$ via Cayley blocks. -/
 noncomputable def glOneBlock {k : ℕ} (z : Fin k → ℂˣ) : Matrix (Fin k ⊕ Fin k) (Fin k ⊕ Fin k) ℂ :=
   Matrix.fromBlocks
@@ -44,6 +47,7 @@ noncomputable def glOneBlock {k : ℕ} (z : Fin k → ℂˣ) : Matrix (Fin k ⊕
     (Matrix.diagonal (fun j => ((z j : ℂ) - (star (z j : ℂ))⁻¹) / 2))
     (Matrix.diagonal (fun j => ((z j : ℂ) - (star (z j : ℂ))⁻¹) / 2))
     (Matrix.diagonal (fun j => ((z j : ℂ) + (star (z j : ℂ))⁻¹) / 2))
+
 /-- Multiplicativity of the hyperbolic-unitary torus embedding into $2k \times 2k$ matrices. -/
 theorem glOneBlock_mul {k : ℕ} (z₁ z₂ : Fin k → ℂˣ) :
     glOneBlock (z₁ * z₂) = glOneBlock z₁ * glOneBlock z₂ := by
@@ -66,6 +70,7 @@ theorem glOneBlock_mul {k : ℕ} (z₁ z₂ : Fin k → ℂˣ) :
     congrArg Matrix.diagonal (funext fun j => (hm j).symm),
     congrArg Matrix.diagonal (funext fun j => ((add_comm _ _).trans (hm j)).symm),
     congrArg Matrix.diagonal (funext fun j => ((add_comm _ _).trans (hp j)).symm)⟩
+
 /-- Every Cayley block matrix preserves the $(k, k)$ Hermitian signature. -/
 theorem isIndefUnitary_glOneBlock {k : ℕ} (z : Fin k → ℂˣ) : IsIndefUnitary (glOneBlock z) := by
   unfold IsIndefUnitary glOneBlock sigMat
@@ -95,6 +100,7 @@ theorem isIndefUnitary_glOneBlock {k : ℕ} (z : Fin k → ℂˣ) : IsIndefUnita
   · simpa [sub_eq_add_neg] using (h10 i).2
   · linear_combination -(h10 i).2
   · linear_combination -(h10 i).1
+
 /-- Index equivalence regrouping `Fin p ⊕ Fin q` into split `(Fin k ⊕ Fin k)` and core summands. -/
 def leviIdxEquiv {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) :
     (Fin p ⊕ Fin q) ≃ (Fin k ⊕ Fin k) ⊕ (Fin (p - k) ⊕ Fin (q - k)) :=
@@ -114,11 +120,13 @@ def leviIdxEquiv {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) :
             simp only [hn, ↓reduceDIte, Sum.inr.injEq]
             exact Fin.ext (Nat.add_sub_cancel_left k l.val) }
   ((sp p hkp).sumCongr (sp q hkq)).trans (Equiv.sumSumSumComm _ _ _ _)
+
 /-- Evaluation of `leviIdxEquiv.symm` on the positive split summand `Sum.inl (Sum.inl j)`. -/
 @[scoped simp]
 theorem leviIdxEquiv_symm_inl {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) (j : Fin k) :
     (leviIdxEquiv hkp hkq).symm (Sum.inl (Sum.inl j)) =
       Sum.inl ⟨j.val, Nat.lt_of_lt_of_le j.isLt hkp⟩ := rfl
+
 private theorem sigMat_submatrix_leviIdx {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) :
     (Matrix.fromBlocks (sigMat k k) 0 0 (sigMat (p - k) (q - k))).submatrix
       (leviIdxEquiv hkp hkq) (leviIdxEquiv hkp hkq) = sigMat p q := by
@@ -142,12 +150,14 @@ private theorem sigMat_submatrix_leviIdx {p q k : ℕ} (hkp : k ≤ p) (hkq : k 
   · by_cases hj : j.val < k
     · simp [leviIdxEquiv, hj]
     · simp [leviIdxEquiv, hj]
+
 /-- Block embedding of the cuspidal Levi $GL_1(\mathbb{C})^k \times U(p - k, q - k)$ into matrices
 on `Fin p ⊕ Fin q` for $k \le p$ and $k \le q$. -/
 noncomputable def leviEmbed {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) (z : Fin k → ℂˣ)
     (g₀ : Matrix (Fin (p - k) ⊕ Fin (q - k)) (Fin (p - k) ⊕ Fin (q - k)) ℂ) :
     Matrix (Fin p ⊕ Fin q) (Fin p ⊕ Fin q) ℂ :=
   (Matrix.fromBlocks (glOneBlock z) 0 0 g₀).submatrix (leviIdxEquiv hkp hkq) (leviIdxEquiv hkp hkq)
+
 /-- Multiplicativity of the cuspidal Levi block embedding in both factors. -/
 theorem leviEmbed_mul {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) (z₁ z₂ : Fin k → ℂˣ)
     (g₁ g₂ : Matrix (Fin (p - k) ⊕ Fin (q - k)) (Fin (p - k) ⊕ Fin (q - k)) ℂ) :
@@ -155,6 +165,7 @@ theorem leviEmbed_mul {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) (z₁ z₂ :
   unfold leviEmbed
   rw [Matrix.submatrix_mul_equiv _ _ _ (leviIdxEquiv hkp hkq) _]
   simp [Matrix.fromBlocks_multiply, glOneBlock_mul]
+
 /-- The embedded Levi element preserves `sigMat p q` iff its core block preserves
 `sigMat (p - k) (q - k)`. -/
 theorem isIndefUnitary_leviEmbed {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) (z : Fin k → ℂˣ)
@@ -182,10 +193,12 @@ theorem isIndefUnitary_leviEmbed {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) (
 noncomputable def polarUnit (t : ℝ) (u : Circle) : ℂˣ :=
   Units.mk0 ((Real.exp t : ℝ) : ℂ) (Complex.ofReal_ne_zero.mpr (Real.exp_ne_zero t)) *
     Units.mk0 (u : ℂ) (Circle.coe_ne_zero u)
+
 /-- Matrix embedding of the real split torus $\mathfrak{a}_M \simeq \mathbb{R}^k$ into $U(p, q)$. -/
 noncomputable def splitTorusMat {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q)
     (t : Fin k → ℝ) : Matrix (Fin p ⊕ Fin q) (Fin p ⊕ Fin q) ℂ :=
   leviEmbed hkp hkq (fun j => polarUnit (t j) 1) 1
+
 /-- The split torus embedding converts vector addition into matrix multiplication. -/
 theorem splitTorusMat_add {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) (s t : Fin k → ℝ) :
     splitTorusMat hkp hkq (s + t) = splitTorusMat hkp hkq s * splitTorusMat hkp hkq t := by
@@ -195,16 +208,19 @@ theorem splitTorusMat_add {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) (s t : F
     ext j
     simp [polarUnit, Real.exp_add]
   rw [hmul, ← leviEmbed_mul, mul_one]
+
 /-- Block-diagonal embedding of $(S^1)^k \times U(p - k) \times U(q - k)$ into $U(p, q)$. -/
 noncomputable def cptCentEmbed {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) (u : Fin k → Circle)
     (up : Matrix (Fin (p - k)) (Fin (p - k)) ℂ) (uq : Matrix (Fin (q - k)) (Fin (q - k)) ℂ) :
     Matrix (Fin p ⊕ Fin q) (Fin p ⊕ Fin q) ℂ :=
   leviEmbed hkp hkq (fun j => polarUnit 0 (u j)) (Matrix.fromBlocks up 0 0 uq)
+
 private theorem star_inv_circle (u : Circle) : (star (u : ℂ))⁻¹ = (u : ℂ) := by
   have hmul : (u : ℂ) * star (u : ℂ) = 1 := by
     rw [mul_comm]
     simpa using Circle.coe_inv_eq_conj u ▸ inv_mul_cancel₀ (Circle.coe_ne_zero u)
   exact inv_eq_of_mul_eq_one_left hmul
+
 private theorem glOneBlock_circle {k : ℕ} (u : Fin k → Circle) :
     glOneBlock (fun j => polarUnit 0 (u j)) =
       Matrix.fromBlocks (Matrix.diagonal (fun j => (u j : ℂ))) 0
@@ -226,6 +242,7 @@ private theorem glOneBlock_circle {k : ℕ} (u : Fin k → Circle) :
     exact congrArg Matrix.diagonal (funext hm)
   · rw [← Matrix.diagonal_zero]
     exact congrArg Matrix.diagonal (funext hm)
+
 private theorem offDiag_zero_of_cpt_indef {p q : ℕ}
     {m : Matrix (Fin p ⊕ Fin q) (Fin p ⊕ Fin q) ℂ}
     (hu : m ∈ Matrix.unitaryGroup (Fin p ⊕ Fin q) ℂ) (hi : IsIndefUnitary m) :
@@ -253,6 +270,7 @@ private theorem offDiag_zero_of_cpt_indef {p q : ℕ}
     change -m (Sum.inr j) (Sum.inl i) = m (Sum.inr j) (Sum.inl i) at he
     exact (mul_eq_zero.mp (by linear_combination -he :
       (2 : ℂ) * m (Sum.inr j) (Sum.inl i) = 0)).resolve_left two_ne_zero
+
 private theorem zero_of_comm_diag {I : Type*} [Fintype I] [DecidableEq I]
     {A : Matrix I I ℂ} {d : I → ℂ}
     (h : A * Matrix.diagonal d = Matrix.diagonal d * A) {r c : I} (hne : d r ≠ d c) :
@@ -261,6 +279,7 @@ private theorem zero_of_comm_diag {I : Type*} [Fintype I] [DecidableEq I]
   simp only [Matrix.mul_diagonal, Matrix.diagonal_mul] at hrc
   exact (mul_eq_zero.mp (by linear_combination hrc :
     (d c - d r) * A r c = 0)).resolve_left (sub_ne_zero.mpr hne.symm)
+
 private theorem real_sinh_cosh_ne :
     (((Real.exp 1 : ℝ) : ℂ) - (star ((Real.exp 1 : ℝ) : ℂ))⁻¹) / 2 ≠ 0 ∧
       (((Real.exp 1 : ℝ) : ℂ) + (star ((Real.exp 1 : ℝ) : ℂ))⁻¹) / 2 ≠ 1 := by
@@ -279,6 +298,7 @@ private theorem real_sinh_cosh_ne :
       field_simp
       ring
     nlinarith
+
 private theorem diag_circle_unitary {n : ℕ} (v : Fin n → Circle) :
     (Matrix.diagonal (fun i => (v i : ℂ)))ᴴ * Matrix.diagonal (fun i => (v i : ℂ)) = 1 := by
   ext i j
@@ -288,6 +308,7 @@ private theorem diag_circle_unitary {n : ℕ} (v : Fin n → Circle) :
       Matrix.diagonal_apply_eq, Pi.star_apply, Matrix.one_apply_eq]
     simpa using Circle.coe_inv_eq_conj (v i) ▸ inv_mul_cancel₀ (Circle.coe_ne_zero (v i))
   · simp [Matrix.diagonal_conjTranspose, hij]
+
 /-- Compact Cartan centralizer $Z_K(\mathfrak{h}) = Z_K(\mathfrak{a}_M \oplus \mathfrak{t}_M)$
 inside $K = U(p) \times U(q)$. -/
 def cartanCentSet {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) :
@@ -299,6 +320,7 @@ def cartanCentSet {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) :
             (Matrix.diagonal (fun i => (vq i : ℂ))) =
         cptCentEmbed hkp hkq 1 (Matrix.diagonal (fun i => (vp i : ℂ)))
           (Matrix.diagonal (fun i => (vq i : ℂ))) * m}
+
 /-- Exact torus parameterization of the compact Cartan centralizer $Z_K(\mathfrak{h})$. -/
 theorem mem_cartanCentSet_iff {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q)
     (m : Matrix (Fin p ⊕ Fin q) (Fin p ⊕ Fin q) ℂ) : m ∈ cartanCentSet hkp hkq ↔
@@ -520,6 +542,7 @@ theorem mem_cartanCentSet_iff {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q)
       congr 1
       rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
       simp [Matrix.diagonal_mul_diagonal, mul_comm]
+
 /-- Path-connectedness of the compact Cartan centralizer $Z_K(\mathfrak{h})$ in $U(p, q)$. -/
 theorem isPathConnected_cartanCent {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) :
     IsPathConnected (cartanCentSet hkp hkq) := by
@@ -555,15 +578,18 @@ theorem isPathConnected_cartanCent {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q)
     exact ⟨fun ⟨u, vp, vq, h⟩ => ⟨u, vp, vq, h.symm⟩, fun ⟨u, vp, vq, h⟩ => ⟨u, vp, vq, h.symm⟩⟩
   rw [← himg]
   exact isPathConnected_univ.image hcont
+
 /-- Triviality of the analytic component group of every cuspidal Levi subgroup of $U(p, q)$. -/
 theorem analyticCompCard_eq_one {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q) :
     Nat.card (ConnectedComponents (cartanCentSet hkp hkq)) = 1 := by
   have hconn : ConnectedSpace (cartanCentSet hkp hkq) :=
     isConnected_iff_connectedSpace.mp (isPathConnected_cartanCent hkp hkq).isConnected
   exact Nat.card_unique
+
 /-- Compact Weyl sign-reflection matrix in $U(k) \times U(k) \subset U(k, k)$. -/
 def glSignFlip {k : ℕ} (ε : Fin k → Bool) : Matrix (Fin k ⊕ Fin k) (Fin k ⊕ Fin k) ℂ :=
   Matrix.fromBlocks 1 0 0 (Matrix.diagonal (fun j => if ε j then (1 : ℂ) else -1))
+
 /-- Compact sign-reflection conjugation fixes $S^1$ characters and negates split coordinates. -/
 theorem glSignFlip_conj_polar {k : ℕ} (ε : Fin k → Bool) (t : Fin k → ℝ) (u : Fin k → Circle) :
     (glSignFlip ε)ᴴ * glOneBlock (fun j => polarUnit (t j) (u j)) * glSignFlip ε =
@@ -606,13 +632,16 @@ theorem glSignFlip_conj_polar {k : ℕ} (ε : Fin k → Bool) (t : Fin k → ℝ
     · simp only [Bool.false_eq_true, ↓reduceIte, star_neg, star_one]
       ring
     · simp
+
 /-! ### 3. Non-Degenerate Limits of Discrete Series on $U(p_0, q_0)$ -/
+
 /-- Pure-data Harish-Chandra / Hecht-Schmid limit of discrete series parameter for $U(p_0, q_0)$. -/
 structure LimitDSParam (p₀ q₀ : ℕ) where
   /-- Doubled Harish-Chandra integer weights $2\lambda_i$ on the core Cartan subalgebra. -/
   doubledLam : Fin (p₀ + q₀) → ℤ
   /-- Compact-root signature indicator (`true` on $U(p_0)$, `false` on $U(q_0)$). -/
   cptSign : Fin (p₀ + q₀) → Bool
+
 /-- Extensionality for limit of discrete series parameters. -/
 @[scoped ext]
 theorem limitDSParam_ext {p₀ q₀ : ℕ} {L₁ L₂ : LimitDSParam p₀ q₀}
@@ -620,11 +649,13 @@ theorem limitDSParam_ext {p₀ q₀ : ℕ} {L₁ L₂ : LimitDSParam p₀ q₀}
   cases L₁
   cases L₂
   congr
+
 /-- Hecht-Schmid non-degeneracy predicate for a limit of discrete series on $U(p_0, q_0)$. -/
 def IsNondegLimit {p₀ q₀ : ℕ} (L : LimitDSParam p₀ q₀) : Prop :=
   Antitone L.doubledLam ∧ (∀ i : Fin (p₀ + q₀), Odd (L.doubledLam i + (p₀ + q₀ : ℤ))) ∧
     (Finset.univ.filter (fun i => L.cptSign i = true)).card = p₀ ∧
     ∀ i j : Fin (p₀ + q₀), i ≠ j → L.doubledLam i = L.doubledLam j → L.cptSign i ≠ L.cptSign j
+
 /-- At most $2$ doubled Harish-Chandra coordinates can share any common value $m$. -/
 theorem card_wall_le_two {p₀ q₀ : ℕ} {L : LimitDSParam p₀ q₀} (hL : IsNondegLimit L) (m : ℤ) :
     (Finset.univ.filter (fun i => L.doubledLam i = m)).card ≤ 2 := by
@@ -636,9 +667,11 @@ theorem card_wall_le_two {p₀ q₀ : ℕ} {L : LimitDSParam p₀ q₀} (hL : Is
     exact hL.2.2.2 i j hij (hi.trans hj.symm) hsign
   simpa [S] using (Finset.card_image_of_injOn hinj).symm.trans_le
     (Finset.card_le_univ (S.image L.cptSign))
+
 /-- Genuine Harish-Chandra discrete series parameters on $U(p_0, q_0)$. -/
 def IsStrictDS {p₀ q₀ : ℕ} (L : LimitDSParam p₀ q₀) : Prop :=
   IsNondegLimit L ∧ StrictAnti L.doubledLam
+
 /-- Strict anti-monotonicity automatically discharges Hecht-Schmid wall non-degeneracy vacuously. -/
 theorem isStrictDS_iff {p₀ q₀ : ℕ} (L : LimitDSParam p₀ q₀) :
     IsStrictDS L ↔ StrictAnti L.doubledLam ∧
@@ -648,7 +681,9 @@ theorem isStrictDS_iff {p₀ q₀ : ℕ} (L : LimitDSParam p₀ q₀) :
     fun ⟨hs, ho, hc⟩ => ⟨⟨hs.antitone, ho, hc, ?_⟩, hs⟩⟩
   intro i j hij heq
   exact False.elim (hij (hs.injective heq))
+
 /-! ### 4. Standard Tempered Induction Parameters and Hyperoctahedral Weyl Uniqueness -/
+
 /-- Standard tempered induction parameter on $GL_1(\mathbb{C})^k \times U(p - k, q - k)$. -/
 structure TemperedIndParam (p q k : ℕ) where
   /-- Discrete integer character weights $m_j$ on the $k$ split-complex factors. -/
@@ -657,6 +692,7 @@ structure TemperedIndParam (p q k : ℕ) where
   leviNu : Fin k → ℝ
   /-- Core Hecht-Schmid limit of discrete series parameter on $U(p - k, q - k)$. -/
   coreLimit : LimitDSParam (p - k) (q - k)
+
 /-- Extensionality for standard tempered induction parameters. -/
 @[scoped ext]
 theorem temperedIndParam_ext {p q k : ℕ} {T₁ T₂ : TemperedIndParam p q k}
@@ -665,19 +701,23 @@ theorem temperedIndParam_ext {p q k : ℕ} {T₁ T₂ : TemperedIndParam p q k}
   cases T₁
   cases T₂
   congr
+
 /-- Knapp-Zuckerman basic tempered admissibility on $U(p, q)$. -/
 def IsBasicTempered {p q k : ℕ} (T : TemperedIndParam p q k) : Prop :=
   k ≤ p ∧ k ≤ q ∧ IsNondegLimit T.coreLimit ∧ ∀ j : Fin k,
       T.leviNu j ≠ 0 ∨ Even (T.leviChar j + (p + q : ℤ)) ∨
         ∃ l : Fin ((p - k) + (q - k)), T.leviChar j = T.coreLimit.doubledLam l
+
 /-- Hyperoctahedral Levi Weyl equivalence on standard tempered induction parameters. -/
 def TemperedWeylEquiv {p q k : ℕ} (T₁ T₂ : TemperedIndParam p q k) : Prop :=
   T₁.coreLimit = T₂.coreLimit ∧ ∃ (σ : Equiv.Perm (Fin k)) (ε : Fin k → Bool), ∀ j : Fin k,
         T₁.leviChar (σ j) = T₂.leviChar j ∧
           T₁.leviNu (σ j) = (if ε j then T₂.leviNu j else -T₂.leviNu j)
+
 /-- Reflexivity of hyperoctahedral Levi Weyl equivalence. -/
 theorem temperedWeylEquiv_refl {p q k : ℕ} (T : TemperedIndParam p q k) : TemperedWeylEquiv T T :=
   ⟨rfl, 1, fun _ => true, fun _ => ⟨rfl, rfl⟩⟩
+
 /-- Symmetry of hyperoctahedral Levi Weyl equivalence. -/
 theorem temperedWeylEquiv_symm {p q k : ℕ} {T₁ T₂ : TemperedIndParam p q k}
     (h : TemperedWeylEquiv T₁ T₂) : TemperedWeylEquiv T₂ T₁ := by
@@ -690,6 +730,7 @@ theorem temperedWeylEquiv_symm {p q k : ℕ} {T₁ T₂ : TemperedIndParam p q k
   · simp only [hε, Bool.false_eq_true, ↓reduceIte] at hn ⊢
     linarith
   · simp [hε, hn]
+
 /-- Transitivity of hyperoctahedral Levi Weyl equivalence. -/
 theorem temperedWeylEquiv_trans {p q k : ℕ} {T₁ T₂ T₃ : TemperedIndParam p q k}
     (h₁₂ : TemperedWeylEquiv T₁ T₂) (h₂₃ : TemperedWeylEquiv T₂ T₃) : TemperedWeylEquiv T₁ T₃ := by
@@ -708,6 +749,7 @@ theorem temperedWeylEquiv_trans {p q k : ℕ} {T₁ T₂ T₃ : TemperedIndParam
   · cases h2e : ε₂ j
     · simp [h1e, h2e]
     · simp [h1e, h2e]
+
 /-- Hyperoctahedral Levi Weyl equivalence preserves basic tempered admissibility. -/
 theorem isBasic_of_weylEquiv {p q k : ℕ} {T₁ T₂ : TemperedIndParam p q k}
     (h : TemperedWeylEquiv T₁ T₂) : IsBasicTempered T₁ ↔ IsBasicTempered T₂ := by
@@ -727,14 +769,17 @@ theorem isBasic_of_weylEquiv {p q k : ℕ} {T₁ T₂ : TemperedIndParam p q k}
     · exact Or.inr (Or.inl (hc ▸ hev))
     · exact Or.inr (Or.inr ⟨l, hc ▸ hcore ▸ hl⟩)
   exact ⟨imp h, imp (temperedWeylEquiv_symm h)⟩
+
 /-- Unordered multiset of folded Levi pairs $(m_j, |\nu_j|) \in \mathbb{Z} \times \mathbb{R}$. -/
 noncomputable def foldedMultiset {p q k : ℕ} (T : TemperedIndParam p q k) : Multiset (ℤ × ℝ) :=
   (List.ofFn (fun j => (T.leviChar j, |T.leviNu j|)) : Multiset (ℤ × ℝ))
+
 /-- Cardinality of the folded Levi multiset equals the split rank $k$. -/
 @[scoped simp]
 theorem card_foldedMultiset {p q k : ℕ} (T : TemperedIndParam p q k) :
     (foldedMultiset T).card = k := by
   simp [foldedMultiset]
+
 private theorem exists_perm_of_ofFn_eq : ∀ {k : ℕ} {α : Type*} {f₁ f₂ : Fin k → α},
       (List.ofFn f₁ : Multiset α) = (List.ofFn f₂ : Multiset α) →
         ∃ σ : Equiv.Perm (Fin k), ∀ j : Fin k, f₁ (σ j) = f₂ j
@@ -756,6 +801,7 @@ private theorem exists_perm_of_ofFn_eq : ∀ {k : ℕ} {α : Type*} {f₁ f₂ :
       let σ_ext : Equiv.Perm (Fin (k + 1)) := Equiv.Perm.decomposeFin.symm (0, σ')
       refine ⟨τ * σ_ext, Fin.cases (by simp [σ_ext, τ, hi₀]) fun j' => ?_⟩
       simpa [σ_ext] using hσ' j'
+
 /-- Exact converse uniqueness (Knapp-Zuckerman Theorem 14.2 uniqueness) via folded multisets. -/
 theorem weylEquiv_iff_folded {p q k : ℕ} (T₁ T₂ : TemperedIndParam p q k) :
     TemperedWeylEquiv T₁ T₂ ↔
@@ -794,6 +840,7 @@ noncomputable def infCharMultiset {p q k : ℕ} (T : TemperedIndParam p q k) : M
   (List.ofFn (fun j => (T.leviChar j, T.leviNu j)) : Multiset (ℤ × ℝ)) +
     (List.ofFn (fun j => (T.leviChar j, -T.leviNu j)) : Multiset (ℤ × ℝ)) +
     (List.ofFn (fun l => (T.coreLimit.doubledLam l, (0 : ℝ))) : Multiset (ℤ × ℝ))
+
 /-- Under $k \le p$ and $k \le q$, the infinitesimal character multiset has cardinality $p + q$. -/
 theorem card_infCharMultiset {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q)
     (T : TemperedIndParam p q k) : (infCharMultiset T).card = p + q := by
@@ -806,6 +853,7 @@ theorem card_infCharMultiset {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q)
       Multiset (ℤ × ℝ))).card = (p - k) + (q - k) := by simp
   rw [h1, h2, h3]
   omega
+
 /-- Hyperoctahedral Weyl equivalence preserves the infinitesimal character multiset. -/
 theorem infChar_of_weylEquiv {p q k : ℕ} {T₁ T₂ : TemperedIndParam p q k}
     (h : TemperedWeylEquiv T₁ T₂) : infCharMultiset T₁ = infCharMultiset T₂ := by
@@ -850,12 +898,14 @@ theorem infChar_of_weylEquiv {p q k : ℕ} {T₁ T₂ : TemperedIndParam p q k}
   · simp only [Bool.false_eq_true, ↓reduceIte, neg_neg]
     exact Multiset.pair_comm _ _
   · simp
+
 /-- Order $|R_T| = 2^r$ of the Knapp-Stein $R$-group on $U(p, q)$. -/
 noncomputable def rGroupCard {p q k : ℕ} (T : TemperedIndParam p q k) : ℕ :=
   2 ^ ((@Finset.filter (Fin k)
     (fun j => T.leviNu j = 0 ∧ Odd (T.leviChar j + (p + q : ℤ)) ∧
       ∀ l : Fin ((p - k) + (q - k)), T.leviChar j ≠ T.coreLimit.doubledLam l)
     (Classical.decPred _) Finset.univ).image T.leviChar).card
+
 /-- For $k \le p$, $k \le q$ and non-degenerate core, $|R_T| = 1$ iff basic tempered admissibility
 holds. -/
 theorem rGroupCard_eq_one_iff {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q)
@@ -881,6 +931,7 @@ theorem rGroupCard_eq_one_iff {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q)
     · exact hnz hnu
     · exact Int.not_odd_iff_even.mpr hev hodd
     · exact havoid l hl
+
 /-- Sorted Cayley insertion of a noncompact singular wall pair $(m, m)$ with opposite compact signs
 into a limit parameter on $U(p_0, q_0)$. -/
 def cayleyInsert {p₀ q₀ : ℕ} (L : LimitDSParam p₀ q₀) (m : ℤ) (posBranch : Bool) :
@@ -904,6 +955,7 @@ def cayleyInsert {p₀ q₀ : ℕ} (L : LimitDSParam p₀ q₀) (m : ℤ) (posBr
     else L.cptSign ⟨i.val - 2, by
       have hi := i.isLt
       omega⟩
+
 private theorem exists_cayleyEquiv {p₀ q₀ : ℕ} (L : LimitDSParam p₀ q₀) (m : ℤ)
     (posBranch : Bool) : ∃ e : Fin ((p₀ + 1) + (q₀ + 1)) ≃ Fin (p₀ + q₀) ⊕ Bool,
       (∀ i, (cayleyInsert L m posBranch).doubledLam i = Sum.elim L.doubledLam (fun _ => m) (e i)) ∧
@@ -962,6 +1014,7 @@ private theorem exists_cayleyEquiv {p₀ q₀ : ℕ} (L : LimitDSParam p₀ q₀
         · simp [h3, cut]
         · simp [h1, h2, h3, cut]
   exact ⟨e, fun i => (hboth i).1, fun i => (hboth i).2⟩
+
 /-- Cayley insertion of an unabsorbed discrete-series-parity weight preserves non-degeneracy. -/
 theorem isNondeg_cayleyInsert {p₀ q₀ : ℕ} {L : LimitDSParam p₀ q₀} (hL : IsNondegLimit L) {m : ℤ}
     (hodd : Odd (m + ((p₀ + 1) + (q₀ + 1) : ℤ))) (havoid : ∀ l : Fin (p₀ + q₀), m ≠ L.doubledLam l)
@@ -1074,6 +1127,7 @@ theorem isNondeg_cayleyInsert {p₀ q₀ : ℕ} {L : LimitDSParam p₀ q₀} (hL
       · rw [hi, hj] at hij_eq
         exact (by decide : ∀ x y z : Bool, x ≠ y → cond x z (!z) ≠ cond y z (!z))
           b₁ b₂ posBranch (fun h => hij_eq (congrArg Sum.inr h))
+
 /-- Single Cayley absorption step from split rank $k + 1$ to split rank $k$ ($k + 1 \le p$,
 $k + 1 \le q$). -/
 def absorbCayleyStep {p q k : ℕ} (hkp : k + 1 ≤ p) (hkq : k + 1 ≤ q)
@@ -1086,6 +1140,7 @@ def absorbCayleyStep {p q k : ℕ} (hkp : k + 1 ≤ p) (hkq : k + 1 ≤ q)
         (cayleyInsert T.coreLimit (T.leviChar j₀) posBranch).doubledLam (Fin.cast (by omega) i)
       cptSign := fun i =>
         (cayleyInsert T.coreLimit (T.leviChar j₀) posBranch).cptSign (Fin.cast (by omega) i) }
+
 private theorem ofFn_succAbove_add :
     ∀ {k : ℕ} {α : Type*} (f : Fin (k + 1) → α) (j₀ : Fin (k + 1)), (List.ofFn f : Multiset α) =
         {f j₀} + (List.ofFn (fun j => f (j₀.succAbove j)) : Multiset α)
@@ -1112,6 +1167,7 @@ private theorem ofFn_succAbove_add :
           congrArg List.ofFn (funext fun i => congrArg f (hzs i))
         rw [hz0, hfn, ofFn_succAbove_add (fun i => f i.succ) j₀']
         abel
+
 /-- Cayley absorption of an unabsorbed $\nu_{j_0} = 0$ weight preserves core non-degeneracy,
 conserves the infinitesimal character multiset, and halves the $R$-group order. -/
 theorem absorbCayley_valid {p q k : ℕ} (hkp : k + 1 ≤ p) (hkq : k + 1 ≤ q)
@@ -1246,6 +1302,7 @@ theorem absorbCayley_valid {p q k : ℕ} (hkp : k + 1 ≤ p) (hkq : k + 1 ≤ q)
           rcases (hcore_vals (T'.leviChar j')).mpr (Or.inr ⟨l, hl⟩) with ⟨l', hl'⟩
           exact havj l' hl'
     rw [hins, Finset.card_insert_of_notMem hnot_new, Nat.pow_succ, mul_comm]
+
 /-- Cayley absorption exhaustion (Knapp-Zuckerman Theorem 14.2 exhaustion). -/
 theorem exists_basicTempered {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q)
     (T : TemperedIndParam p q k) (hcore : IsNondegLimit T.coreLimit) :
@@ -1276,9 +1333,11 @@ theorem exists_basicTempered {p q k : ℕ} (hkp : k ≤ p) (hkq : k ≤ q)
               exact hex ⟨j, hnu, Int.not_even_iff_odd.mp hev, fun l hl => hno ⟨l, hl⟩⟩
           · exact Or.inl hnu
         exact ⟨k + 1, T, le_refl _, hbasic, rfl, (rGroupCard_eq_one_iff hkp hkq hcore).mpr hbasic⟩
+
 /-- Discrete series locus $L^2_d(U(p, q))$ inside basic tempered parameters. -/
 def IsDiscreteSeries {p q k : ℕ} (T : TemperedIndParam p q k) : Prop :=
   IsBasicTempered T ∧ k = 0 ∧ (infCharMultiset T).Nodup
+
 /-- Exact discrete-series isolation at split rank $k = 0$ and strictly decreasing core weights. -/
 theorem isDiscreteSeries_iff {p q k : ℕ} (T : TemperedIndParam p q k) : IsDiscreteSeries T ↔
       IsBasicTempered T ∧ k = 0 ∧ StrictAnti T.coreLimit.doubledLam := by
@@ -1309,35 +1368,42 @@ theorem isDiscreteSeries_iff {p q k : ℕ} (T : TemperedIndParam p q k) : IsDisc
 def singularWallLim : LimitDSParam 2 2 where
   doubledLam := ![3, 1, 1, -3]
   cptSign := ![true, true, false, false]
+
 /-- Closed strictly regular discrete-series limit parameter on $U(2, 2)$. -/
 def regularCoreLim : LimitDSParam 2 2 where
   doubledLam := ![5, 3, -1, -5]
   cptSign := ![true, false, true, false]
+
 /-- Non-degeneracy and singular root wall coincidence of the $U(2, 2)$ wall realization. -/
 theorem isNondeg_singularWallLim :
     IsNondegLimit singularWallLim ∧
       (singularWallLim.doubledLam 1 = singularWallLim.doubledLam 2) := by
   refine ⟨⟨by decide, by decide, by decide, by decide⟩, ?_⟩
   decide
+
 /-- Genuine discrete-series regularity of the $U(2, 2)$ regular core realization. -/
 theorem isStrictDS_regularCoreLim : IsStrictDS regularCoreLim :=
   (isStrictDS_iff regularCoreLim).mpr ⟨by decide, by decide, by decide⟩
+
 /-- Closed discrete-series tempered induction parameter on $U(2, 2)$ at split rank $k = 0$. -/
 noncomputable def regularCoreDS : TemperedIndParam 2 2 0 where
   leviChar j := absurd j.isLt (Nat.not_lt_zero j.val)
   leviNu j := absurd j.isLt (Nat.not_lt_zero j.val)
   coreLimit := regularCoreLim
+
 /-- Verification that the $k = 0$ regular $U(2, 2)$ parameter lies in the discrete series locus. -/
 theorem isDiscreteSeries_regularCore : IsDiscreteSeries regularCoreDS :=
   (isDiscreteSeries_iff regularCoreDS).mpr
     ⟨⟨by decide, by decide, isStrictDS_regularCoreLim.1,
       fun j => absurd j.isLt (Nat.not_lt_zero j.val)⟩, rfl, isStrictDS_regularCoreLim.2⟩
+
 /-- Compact simple root wall collision on $U(3, 1)$ violates Hecht-Schmid non-degeneracy. -/
 theorem not_nondeg_cptWallClash : let L : LimitDSParam 3 1 :=
       { doubledLam := ![3, 1, 1, -3], cptSign := ![true, true, true, false] }
     Antitone L.doubledLam ∧ (Finset.univ.filter (fun i => L.cptSign i = true)).card = 3 ∧
       ¬ IsNondegLimit L :=
   ⟨by decide, by decide, fun hnd => hnd.2.2.2 1 2 (by decide) rfl rfl⟩
+
 /-- Sharpness of binary wall multiplicity: no compact sign assignment makes `![1, 1, 1]` valid. -/
 theorem no_nondeg_triple_wall (s : Fin 3 → Bool) :
     ¬ IsNondegLimit ({ doubledLam := ![1, 1, 1], cptSign := s } : LimitDSParam 2 1) := by
@@ -1347,16 +1413,19 @@ theorem no_nondeg_triple_wall (s : Fin 3 → Bool) :
     decide
   change (Finset.univ.filter (fun i : Fin 3 => (![1, 1, 1] : Fin 3 → ℤ) i = 1)).card ≤ 2 at hle
   omega
+
 /-- Closed basic tempered parameter on odd-rank $U(4, 3)$ at split rank $k = 2$. -/
 noncomputable def oddRankBasic : TemperedIndParam 4 3 2 where
   leviChar := ![4, -2]
   leviNu := ![(2 : ℝ), (-5 : ℝ)]
   coreLimit := { doubledLam := ![2, 0, -4], cptSign := ![true, false, true] }
+
 /-- Closed basic tempered parameter on even-rank $U(4, 4)$ at split rank $k = 2$. -/
 noncomputable def evenWallBasic : TemperedIndParam 4 4 2 where
   leviChar := ![1, -2]
   leviNu := ![(0 : ℝ), (3 : ℝ)]
   coreLimit := singularWallLim
+
 /-- Both closed $k = 2$ realizations satisfy basic tempered admissibility with trivial $R$-group. -/
 theorem basic_realizations_valid : IsBasicTempered oddRankBasic ∧ rGroupCard oddRankBasic = 1 ∧
       IsBasicTempered evenWallBasic ∧ rGroupCard evenWallBasic = 1 := by

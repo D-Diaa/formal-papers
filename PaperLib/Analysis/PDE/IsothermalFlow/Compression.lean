@@ -111,6 +111,7 @@ noncomputable def isentropicExp (γ : ℝ) : ℝ := (γ - 1) / γ
 theorem isentropicExp_def (γ : ℝ) : isentropicExp γ = (γ - 1) / γ := by rfl
 
 @[simp, grind =] theorem isentropicExp_zero : isentropicExp 0 = 0 := by simp [isentropicExp]
+
 @[simp, grind =] theorem isentropicExp_one : isentropicExp 1 = 0 := by simp [isentropicExp]
 
 /-- For $\gamma \ne 0$, $m(\gamma) = 1 - \gamma^{-1}$. -/
@@ -151,8 +152,10 @@ theorem specificWork_def (R_s γ T_g α : ℝ) :
 
 @[simp, grind =] theorem specificWork_one (R_s γ T_g : ℝ) : specificWork R_s γ T_g 1 = 0 := by
   simp [specificWork]
+
 @[simp, grind =] theorem specificWork_zero_gasConst (γ T_g α : ℝ) :
     specificWork 0 γ T_g α = 0 := by simp [specificWork]
+
 @[simp, grind =] theorem specificWork_zero_temp (R_s γ α : ℝ) :
     specificWork R_s γ 0 α = 0 := by simp [specificWork]
 

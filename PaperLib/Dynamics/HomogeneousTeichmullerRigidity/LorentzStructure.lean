@@ -215,16 +215,21 @@ def lorentzBoostSO (t : ℝ) : SpecialOrthochronousLorentz (WithLp 2 (E × ℝ))
   ⟨lorentzBoost t, lorentzBoost_mem_SO t⟩
 
 @[simp] theorem coe_lorentzBoostSO (t : ℝ) : (lorentzBoostSO (E := E) t).1 = lorentzBoost t := rfl
+
 @[simp] theorem lorentzBoostSO_zero : lorentzBoostSO (E := E) 0 = 1 := Subtype.ext lorentzBoost_zero
+
 theorem lorentzBoostSO_add (s t : ℝ) :
     lorentzBoostSO (E := E) (s + t) = lorentzBoostSO s * lorentzBoostSO t :=
   Subtype.ext (lorentzBoost_add s t)
+
 @[simp] theorem lorentzBoostSO_inv (t : ℝ) :
     (lorentzBoostSO (E := E) t)⁻¹ = lorentzBoostSO (-t) := Subtype.ext (lorentzBoost_inv t)
+
 @[simp] theorem lorentzBoostSO_pow (t : ℝ) (n : ℕ) :
     lorentzBoostSO (E := E) t ^ n = lorentzBoostSO (n * t) :=
   Subtype.ext (by simpa only [SubmonoidClass.coe_pow, coe_lorentzBoostSO] using
     lorentzBoost_pow (E := E) t n)
+
 theorem continuous_lorentzBoostSO : Continuous (lorentzBoostSO (E := E)) :=
   continuous_lorentzBoost.subtype_mk _
 
@@ -234,15 +239,19 @@ def lorentzUpperHorocycleSO (b : E) : SpecialOrthochronousLorentz (WithLp 2 (E �
 
 @[simp] theorem coe_lorentzUpperHorocycleSO (b : E) :
     (lorentzUpperHorocycleSO b).1 = lorentzUpperHorocycle b := rfl
+
 @[simp] theorem lorentzUpperHorocycleSO_zero : lorentzUpperHorocycleSO (0 : E) = 1 :=
   Subtype.ext lorentzUpperHorocycle_zero
+
 theorem lorentzUpperHorocycleSO_add (b₁ b₂ : E) :
     lorentzUpperHorocycleSO (b₁ + b₂) =
       lorentzUpperHorocycleSO b₁ * lorentzUpperHorocycleSO b₂ :=
   Subtype.ext (lorentzUpperHorocycle_add b₁ b₂)
+
 @[simp] theorem lorentzUpperHorocycleSO_inv (b : E) :
     (lorentzUpperHorocycleSO b)⁻¹ = lorentzUpperHorocycleSO (-b) :=
   Subtype.ext (lorentzUpperHorocycle_inv b)
+
 theorem continuous_lorentzUpperHorocycleSO : Continuous (lorentzUpperHorocycleSO (E := E)) :=
   continuous_lorentzUpperHorocycle.subtype_mk _
 
@@ -252,15 +261,19 @@ def lorentzLowerHorocycleSO (b : E) : SpecialOrthochronousLorentz (WithLp 2 (E �
 
 @[simp] theorem coe_lorentzLowerHorocycleSO (b : E) :
     (lorentzLowerHorocycleSO b).1 = lorentzLowerHorocycle b := rfl
+
 @[simp] theorem lorentzLowerHorocycleSO_zero : lorentzLowerHorocycleSO (0 : E) = 1 :=
   Subtype.ext lorentzLowerHorocycle_zero
+
 theorem lorentzLowerHorocycleSO_add (b₁ b₂ : E) :
     lorentzLowerHorocycleSO (b₁ + b₂) =
       lorentzLowerHorocycleSO b₁ * lorentzLowerHorocycleSO b₂ :=
   Subtype.ext (lorentzLowerHorocycle_add b₁ b₂)
+
 @[simp] theorem lorentzLowerHorocycleSO_inv (b : E) :
     (lorentzLowerHorocycleSO b)⁻¹ = lorentzLowerHorocycleSO (-b) :=
   Subtype.ext (lorentzLowerHorocycle_inv b)
+
 theorem continuous_lorentzLowerHorocycleSO : Continuous (lorentzLowerHorocycleSO (E := E)) :=
   continuous_lorentzLowerHorocycle.subtype_mk _
 

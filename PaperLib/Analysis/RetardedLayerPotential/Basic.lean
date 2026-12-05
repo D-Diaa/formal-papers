@@ -84,6 +84,7 @@ namespace TauCeti
 section DomainsAndNewtonian
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
 
 private def splitThreeEquiv : E3 ≃ₗᵢ[ℝ] WithLp 2 (ℝ × E2) where

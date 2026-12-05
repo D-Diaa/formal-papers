@@ -58,11 +58,14 @@ variable {F : Type*} [Field F]
 /-- The `j`-th Lagrange fundamental polynomial `Lagrange.basis Finset.univ η j`. -/
 def christoffelBasisPoly {N : ℕ} (η : Fin N → F) (j : Fin N) : F[X] :=
   Lagrange.basis Finset.univ η j
+
 theorem christoffelBasisPoly_def {N : ℕ} (η : Fin N → F) (j : Fin N) :
     christoffelBasisPoly η j = Lagrange.basis Finset.univ η j := rfl
+
 @[simp] theorem eval_christoffelBasisPoly_self {N : ℕ} {η : Fin N → F}
     (hη : Function.Injective η) (j : Fin N) : (christoffelBasisPoly η j).eval (η j) = 1 :=
   Lagrange.eval_basis_self hη.injOn (mem_univ j)
+
 @[simp] theorem eval_christoffelBasisPoly_of_ne {N : ℕ} (η : Fin N → F) {i j : Fin N}
     (hij : i ≠ j) : (christoffelBasisPoly η j).eval (η i) = 0 :=
   Lagrange.eval_basis_of_ne hij.symm (mem_univ i)
@@ -91,6 +94,7 @@ theorem eval_christoffelBasisPoly_of_eval_ne {N : ℕ} {η : Fin N → F} {P : F
 /-- The `j`-th Christoffel number `I (Lagrange.basis Finset.univ η j)`. -/
 def christoffelNumber {N : ℕ} (I : F[X] →ₗ[F] F) (η : Fin N → F) (j : Fin N) : F :=
   I (Lagrange.basis Finset.univ η j)
+
 theorem christoffelNumber_def {N : ℕ} (I : F[X] →ₗ[F] F) (η : Fin N → F) (j : Fin N) :
     christoffelNumber I η j = I (Lagrange.basis Finset.univ η j) := rfl
 
@@ -320,23 +324,31 @@ private lemma splits_nodup_of_injective_roots {F : Type*} [Field F] [DecidableEq
 
 /-- The `n`-th physicists' Hermite polynomial viewed in `ℝ[X]`. -/
 def physicistsHermiteR (n : ℕ) : ℝ[X] := (physicistsHermite n).map (Int.castRingHom ℝ)
+
 theorem physicistsHermiteR_def (n : ℕ) :
     physicistsHermiteR n = (physicistsHermite n).map (Int.castRingHom ℝ) := rfl
+
 @[simp, grind =] theorem physicistsHermiteR_zero : physicistsHermiteR 0 = 1 := by
   simp [physicistsHermiteR_def]
+
 @[simp, grind =] theorem physicistsHermiteR_one : physicistsHermiteR 1 = 2 * X := by
   simp [physicistsHermiteR_def]
+
 @[simp] theorem degree_physicistsHermiteR (n : ℕ) : (physicistsHermiteR n).degree = n := by
   simpa [physicistsHermiteR_def] using
     degree_map_physicistsHermite (R := ℝ) (n := n) (by positivity)
+
 @[simp] theorem natDegree_physicistsHermiteR (n : ℕ) : (physicistsHermiteR n).natDegree = n :=
   natDegree_eq_of_degree_eq_some (degree_physicistsHermiteR n)
+
 @[simp] theorem leadingCoeff_physicistsHermiteR (n : ℕ) :
     (physicistsHermiteR n).leadingCoeff = 2 ^ n := by
   simpa [physicistsHermiteR_def] using
     leadingCoeff_map_physicistsHermite (R := ℝ) (n := n) (by positivity)
+
 theorem physicistsHermiteR_ne_zero (n : ℕ) : physicistsHermiteR n ≠ 0 :=
   (physicistsHermiteR n).degree_ne_bot.mp (by simp)
+
 @[simp] theorem eval_physicistsHermiteR (n : ℕ) (x : ℝ) :
     (physicistsHermiteR n).eval x = aeval x (physicistsHermite n) := by
   rw [physicistsHermiteR_def, aeval_def, eval₂_eq_eval_map]; rfl
@@ -476,27 +488,34 @@ private lemma hermite_splits_data (n : ℕ) :
 /-- Every real physicists' Hermite polynomial splits over `ℝ` with simple roots. -/
 theorem splits_physicistsHermiteR (n : ℕ) : (physicistsHermiteR n).Splits :=
   (hermite_splits_data n).1
+
 theorem nodup_roots_physicistsHermiteR (n : ℕ) : (physicistsHermiteR n).roots.Nodup :=
   (hermite_splits_data n).2.1
+
 theorem separable_physicistsHermiteR (n : ℕ) : (physicistsHermiteR n).Separable :=
   (nodup_roots_iff_of_splits (physicistsHermiteR_ne_zero n) (splits_physicistsHermiteR n)).mp
     (nodup_roots_physicistsHermiteR n)
+
 theorem card_roots_toFinset_physicistsHermiteR (n : ℕ) :
     (physicistsHermiteR n).roots.toFinset.card = n := (hermite_splits_data n).2.2
 
 /-- The `k`-th smallest real zero of `physicistsHermiteR n`, ordered strictly increasingly. -/
 def hermiteZero (n : ℕ) (k : Fin n) : ℝ :=
   (physicistsHermiteR n).roots.toFinset.orderEmbOfFin (card_roots_toFinset_physicistsHermiteR n) k
+
 theorem hermiteZero_def (n : ℕ) (k : Fin n) :
     hermiteZero n k = (physicistsHermiteR n).roots.toFinset.orderEmbOfFin
       (card_roots_toFinset_physicistsHermiteR n) k := rfl
+
 theorem strictMono_hermiteZero (n : ℕ) : StrictMono (hermiteZero n) :=
   ((physicistsHermiteR n).roots.toFinset.orderEmbOfFin
     (card_roots_toFinset_physicistsHermiteR n)).strictMono
+
 theorem eval_hermiteZero (n : ℕ) (k : Fin n) :
     (physicistsHermiteR n).eval (hermiteZero n k) = 0 :=
   (mem_roots (physicistsHermiteR_ne_zero n)).mp
     (Multiset.mem_toFinset.mp (orderEmbOfFin_mem _ (card_roots_toFinset_physicistsHermiteR n) k))
+
 theorem mem_roots_physicistsHermiteR_iff_exists_hermiteZero (n : ℕ) {x : ℝ} :
     x ∈ (physicistsHermiteR n).roots ↔ ∃ k : Fin n, hermiteZero n k = x :=
   ⟨fun hx ↦ by
@@ -543,6 +562,7 @@ def weightedIntegralLinearMap (w : ℝ → ℝ) (μ : Measure ℝ)
 /-- The Gaussian integral linear functional `p ↦ ∫ x, p.eval x * exp (-x ^ 2)` on `ℝ[X]`. -/
 def hermiteIntegralLinearMap : ℝ[X] →ₗ[ℝ] ℝ :=
   weightedIntegralLinearMap (fun x ↦ Real.exp (-x ^ 2)) volume integrable_eval_mul_exp_neg_sq
+
 @[simp, grind =] theorem hermiteIntegralLinearMap_apply (p : ℝ[X]) :
     hermiteIntegralLinearMap p = ∫ x : ℝ, p.eval x * Real.exp (-x ^ 2) := rfl
 
@@ -732,12 +752,14 @@ private lemma hermite_sl (N : ℕ) :
     (fun a _ b _ hab heq ↦ hab (Nat.cast_injective (mul_left_cancel₀ (two_ne_zero' ℝ) heq)))
     (fun n _ hn0 ↦ by
       simpa [Nat.ne_of_lt hn0] using integral_physicistsHermiteR_mul_exp_neg_sq 0 n)
+
 /-- Discrete orthogonality of physicists' Hermite polynomials at the zeros of `H_N`. -/
 theorem sum_hermite_discrete_orthogonality {N m n : ℕ} (hm : m < N) (hn : n < N) (hmn : m ≠ n) :
     ∑ j : Fin N, (physicistsHermiteR m).eval (hermiteZero N j) *
         (physicistsHermiteR n).eval (hermiteZero N j) /
         ((physicistsHermiteR N).derivative.eval (hermiteZero N j)) ^ 2 = 0 := by
   simpa using (hermite_sl N).1 m hm n hn hmn
+
 /-- Derivative-form Christoffel weight formula for physicists' Hermite quadrature. -/
 theorem hermite_christoffelNumber_eq_const_div_sq {N : ℕ} (j : Fin N) :
     christoffelNumber hermiteIntegralLinearMap (hermiteZero N) j =
@@ -753,9 +775,11 @@ theorem hermite_christoffelNumber_eq_const_div_sq {N : ℕ} (j : Fin N) :
 def genLaguerreIntegralLinearMap {α : ℝ} (hα : -1 < α) : ℝ[X] →ₗ[ℝ] ℝ :=
   weightedIntegralLinearMap (fun x ↦ x ^ α * Real.exp (-x)) (volume.restrict (Set.Ioi 0))
     (by exact integrableOn_poly_mul_laguerreWeight hα)
+
 @[simp, grind =] theorem genLaguerreIntegralLinearMap_apply {α : ℝ} (hα : -1 < α) (p : ℝ[X]) :
     genLaguerreIntegralLinearMap hα p =
       ∫ x in Set.Ioi (0 : ℝ), p.eval x * (x ^ α * Real.exp (-x)) := rfl
+
 private lemma genLaguerre_sl {α : ℝ} (hα : -1 < α) (N : ℕ) :
     SLConclusion (genLaguerreIntegralLinearMap hα) X (genLaguerre ℝ α) (genLaguerreZero α N) :=
   sturmLiouville_real_package (c₁ := C (α + 1) - X) (E := fun k ↦ (k : ℝ))
@@ -764,6 +788,7 @@ private lemma genLaguerre_sl {α : ℝ} (hα : -1 < α) (N : ℕ) :
     (fun l ↦ by simpa using genLaguerreZero_pos hα N l)
     (fun a _ b _ hab heq ↦ hab (Nat.cast_injective heq))
     (fun n _ hn0 ↦ by simpa using integral_genLaguerre_mul_eq_zero hα (Nat.ne_of_lt hn0))
+
 /-- Discrete orthogonality of generalized Laguerre polynomials (`-1 < α`). -/
 theorem sum_genLaguerre_discrete_orthogonality {α : ℝ} (hα : -1 < α) {N m n : ℕ}
     (hm : m < N) (hn : n < N) (hmn : m ≠ n) :
@@ -772,6 +797,7 @@ theorem sum_genLaguerre_discrete_orthogonality {α : ℝ} (hα : -1 < α) {N m n
         (genLaguerreZero α N j *
           ((genLaguerre ℝ α N).derivative.eval (genLaguerreZero α N j)) ^ 2) = 0 := by
   simpa using (genLaguerre_sl hα N).1 m hm n hn hmn
+
 /-- Derivative-form Christoffel weight formula for generalized Laguerre quadrature (`-1 < α`). -/
 theorem genLaguerre_christoffelNumber_eq_const_div_sq {α : ℝ} (hα : -1 < α) {N : ℕ} (j : Fin N) :
     christoffelNumber (genLaguerreIntegralLinearMap hα) (genLaguerreZero α N) j =
@@ -793,9 +819,11 @@ def jacobiIntegralLinearMap {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) : ℝ[
       (intervalIntegrable_jacobiWeight_mul hα hβ p.continuous.continuousOn)
       (intervalIntegrable_jacobiWeight_mul hα hβ q.continuous.continuousOn)
   map_smul' r p := by simp [mul_left_comm]
+
 @[simp, grind =] theorem jacobiIntegralLinearMap_apply {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
     (p : ℝ[X]) : jacobiIntegralLinearMap hα hβ p =
       ∫ x in (-1 : ℝ)..1, (1 - x) ^ α * (1 + x) ^ β * p.eval x := rfl
+
 private lemma jacobi_sl {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) (N : ℕ) :
     SLConclusion (jacobiIntegralLinearMap hα hβ) (1 - X ^ 2) (jacobiPoly ℝ α β)
       (jacobiZero α β N) :=
@@ -813,6 +841,7 @@ private lemma jacobi_sl {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) (N : ℕ) 
       exact mul_ne_zero (sub_ne_zero.mpr (Nat.cast_injective.ne hab)) (by linarith)
         (by linear_combination heq : ((a : ℝ) - (b : ℝ)) * ((a : ℝ) + (b : ℝ) + α + β + 1) = 0))
     (fun n _ hn0 ↦ by simpa using integral_jacobiPoly_mul_eq_zero hα hβ (Nat.ne_of_lt hn0))
+
 /-- Discrete orthogonality of classical Jacobi polynomials (`-1 < α`, `-1 < β`). -/
 theorem sum_jacobi_discrete_orthogonality {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) {N m n : ℕ}
     (hm : m < N) (hn : n < N) (hmn : m ≠ n) :
@@ -821,6 +850,7 @@ theorem sum_jacobi_discrete_orthogonality {α β : ℝ} (hα : -1 < α) (hβ : -
         ((1 - (jacobiZero α β N j) ^ 2) *
           ((jacobiPoly ℝ α β N).derivative.eval (jacobiZero α β N j)) ^ 2) = 0 := by
   simpa using (jacobi_sl hα hβ N).1 m hm n hn hmn
+
 /-- Derivative-form Christoffel weight formula for Jacobi quadrature (`-1 < α`, `-1 < β`). -/
 theorem jacobi_christoffelNumber_eq_const_div_sq {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) {N : ℕ}
     (j : Fin N) :
@@ -839,8 +869,10 @@ theorem jacobi_christoffelNumber_eq_const_div_sq {α β : ℝ} (hα : -1 < α) (
 /-- The `j`-th Chebyshev–Gauss node `cos ((2 * j + 1) / (2 * N) * π)` for `j : Fin N`. -/
 def chebyshevTZero (N : ℕ) (j : Fin N) : ℝ :=
   Real.cos ((2 * (j : ℝ) + 1) / (2 * (N : ℝ)) * Real.pi)
+
 theorem chebyshevTZero_def (N : ℕ) (j : Fin N) :
     chebyshevTZero N j = Real.cos ((2 * (j : ℝ) + 1) / (2 * (N : ℝ)) * Real.pi) := rfl
+
 theorem strictAnti_chebyshevTZero (N : ℕ) : StrictAnti (chebyshevTZero N) := fun i j hij ↦ by
   have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr (Fin.pos i)
   have hmem : ∀ k : Fin N, (2 * (k : ℝ) + 1) / (2 * (N : ℝ)) * Real.pi ∈ Set.Icc 0 Real.pi := by
@@ -850,12 +882,14 @@ theorem strictAnti_chebyshevTZero (N : ℕ) : StrictAnti (chebyshevTZero N) := f
   exact Real.strictAntiOn_cos (hmem i) (hmem j) (mul_lt_mul_of_pos_right
     (div_lt_div_of_pos_right (by have : (i : ℝ) < (j : ℝ) := Nat.cast_lt.mpr hij; linarith)
       (by positivity)) Real.pi_pos)
+
 @[simp] theorem eval_chebyshevTZero (N : ℕ) (j : Fin N) :
     (Chebyshev.T ℝ N).eval (chebyshevTZero N j) = 0 := by
   rw [chebyshevTZero_def, Chebyshev.T_real_cos, show ((N : ℤ) : ℝ) = (N : ℝ) by norm_cast,
     show (N : ℝ) * ((2 * (j : ℝ) + 1) / (2 * (N : ℝ)) * Real.pi) =
       (j : ℝ) * Real.pi + Real.pi / 2 by field_simp [Nat.cast_ne_zero.mpr (Fin.pos j).ne'],
     Real.cos_add_pi_div_two, Real.sin_nat_mul_pi, neg_zero]
+
 /-- **Trigonometric derivative identity**: `sin^2 x * (T'_N(cos x))^2 = N^2 * sin^2 (N * x)`. -/
 theorem sin_sq_mul_chebyshevT_deriv_sq (N : ℕ) (x : ℝ) :
     Real.sin x ^ 2 * ((Chebyshev.T ℝ N).derivative.eval (Real.cos x)) ^ 2 =
@@ -866,6 +900,7 @@ theorem sin_sq_mul_chebyshevT_deriv_sq (N : ℕ) (x : ℝ) :
     push_cast; ring_nf
   rw [show Real.sin x ^ 2 * ((Chebyshev.T ℝ N).derivative.eval (Real.cos x)) ^ 2 =
       ((Chebyshev.T ℝ N).derivative.eval (Real.cos x) * Real.sin x) ^ 2 by ring, h1]; ring
+
 /-- At every Chebyshev–Gauss node, `(1 - η_j^2) * (T'_N(η_j))^2 = N^2` independently of `j`. -/
 theorem one_sub_sq_mul_chebyshevT_deriv_sq_at_zero (N : ℕ) (j : Fin N) :
     (1 - chebyshevTZero N j ^ 2) *
@@ -879,13 +914,16 @@ theorem one_sub_sq_mul_chebyshevT_deriv_sq_at_zero (N : ℕ) (j : Fin N) :
     Real.sin_add_pi_div_two, Real.cos_nat_mul_pi,
     show ((-1 : ℝ) ^ (j : ℕ)) ^ 2 = 1 by rw [← pow_mul, mul_comm, pow_mul, neg_one_sq, one_pow],
     mul_one]
+
 /-- The Chebyshev first-kind integral linear functional `p ↦ ∫ x, p.eval x ∂Chebyshev.measureT`. -/
 def chebyshevTIntegralLinearMap : ℝ[X] →ₗ[ℝ] ℝ :=
   weightedIntegralLinearMap (fun _ ↦ 1) Chebyshev.measureT
     (fun p ↦ by simpa using Chebyshev.integrable_measureT p.continuous.continuousOn)
+
 @[simp, grind =] theorem chebyshevTIntegralLinearMap_apply (p : ℝ[X]) :
     chebyshevTIntegralLinearMap p = ∫ x, p.eval x ∂Chebyshev.measureT := by
   simp [chebyshevTIntegralLinearMap, weightedIntegralLinearMap]
+
 private lemma chebyshevT_sl (N : ℕ) :
     SLConclusion chebyshevTIntegralLinearMap (1 - X ^ 2) (fun k ↦ Chebyshev.T ℝ k)
       (chebyshevTZero N) :=
@@ -906,6 +944,7 @@ private lemma chebyshevT_sl (N : ℕ) :
     (fun n _ hn0 ↦ by
       simpa using Chebyshev.integral_eval_T_real_measureT_of_ne_zero (n := (n : ℤ))
         (Int.natCast_ne_zero.mpr hn0.ne'))
+
 /-- Constant Christoffel weights for Chebyshev–Gauss quadrature: `π / N`. -/
 theorem chebyshevT_christoffelNumber_eq_pi_div {N : ℕ} (j : Fin N) :
     christoffelNumber chebyshevTIntegralLinearMap (chebyshevTZero N) j = Real.pi / N := by
@@ -915,6 +954,7 @@ theorem chebyshevT_christoffelNumber_eq_pi_div {N : ℕ} (j : Fin N) :
     show chebyshevTIntegralLinearMap 1 = Real.pi by
       simpa [Chebyshev.T_zero] using Chebyshev.integral_eval_T_real_measureT_zero] at hprop
   rw [hprop]; field_simp [Nat.cast_ne_zero.mpr (Fin.pos j).ne']
+
 /-- Derivative-form Christoffel weight formula for Chebyshev–Gauss quadrature. -/
 theorem chebyshevT_christoffelNumber_eq_const_div_sq {N : ℕ} (j : Fin N) :
     christoffelNumber chebyshevTIntegralLinearMap (chebyshevTZero N) j =
@@ -922,6 +962,7 @@ theorem chebyshevT_christoffelNumber_eq_const_div_sq {N : ℕ} (j : Fin N) :
           ((Chebyshev.T ℝ N).derivative.eval (chebyshevTZero N j)) ^ 2) := by
   rw [chebyshevT_christoffelNumber_eq_pi_div j, one_sub_sq_mul_chebyshevT_deriv_sq_at_zero N j]
   field_simp [Nat.cast_ne_zero.mpr (Fin.pos j).ne']
+
 /-- Discrete orthogonality of Chebyshev polynomials of the first kind at `chebyshevTZero N`. -/
 theorem sum_chebyshevT_discrete_orthogonality {N m n : ℕ} (hm : m < N) (hn : n < N) (hmn : m ≠ n) :
     ∑ j : Fin N, (Chebyshev.T ℝ m).eval (chebyshevTZero N j) *
@@ -931,6 +972,7 @@ theorem sum_chebyshevT_discrete_orthogonality {N m n : ℕ} (hm : m < N) (hn : n
     one_sub_sq_mul_chebyshevT_deriv_sq_at_zero, ← sum_div] at hdisc
   exact (div_eq_zero_iff.mp hdisc).resolve_right
     (pow_ne_zero 2 (Nat.cast_ne_zero.mpr (lt_of_le_of_lt (Nat.zero_le m) hm).ne'))
+
 /-- Exact match with `Polynomial.Chebyshev.integral_eq_sumZeroes`. -/
 theorem chebyshevT_sumZeroes_eq {N : ℕ} (hN : N ≠ 0) {f : ℝ[X]} (hf : f.degree < 2 * N) :
     Chebyshev.sumZeroes N f = (Real.pi / N) * ∑ j : Fin N, f.eval (chebyshevTZero N j) := by
@@ -962,6 +1004,7 @@ theorem christoffelNumber_hermite_one :
       christoffelNumber hermiteIntegralLinearMap (hermiteZero 1) 0 = Real.sqrt Real.pi :=
   ⟨by simpa [physicistsHermiteR_one] using eval_hermiteZero 1 0,
    by rw [hermite_christoffelNumber_eq_const_div_sq 0]; simp [physicistsHermiteR_one]⟩
+
 /-- Non-vacuity witness for `not_threeTermRecurrence_of_coprime_of_pos_natDegree`. -/
 theorem not_threeTermRecurrence_witness :
     let P : ℕ → ℝ[X] := fun n ↦ if n = 0 then X else X ^ (n + 1) + 1

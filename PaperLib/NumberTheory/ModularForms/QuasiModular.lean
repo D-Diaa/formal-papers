@@ -49,9 +49,11 @@ section ConnectionCocycle
 /-- The normalized connection factor
 $\Lambda_\gamma(\tau) = (2\pi i)^{-1} \gamma_{1,0} / (\gamma_{1,0}\tau + \gamma_{1,1})$. -/
 def slAutomorphicDefect (γ : SL(2, ℤ)) (τ : ℍ) : ℂ := (2 * π * I)⁻¹ * ((γ 1 0 : ℂ) / denom γ τ)
+
 /-- Explicit function-level definition of `ModularForm.slAutomorphicDefect`. -/
 theorem slAutomorphicDefect_def (γ : SL(2, ℤ)) :
     slAutomorphicDefect γ = fun τ : ℍ ↦ (2 * π * I)⁻¹ * ((γ 1 0 : ℂ) / denom γ τ) := (rfl)
+
 /-- Pointwise formula for `ModularForm.slAutomorphicDefect`. -/
 @[simp, grind =] theorem slAutomorphicDefect_apply (γ : SL(2, ℤ)) (τ : ℍ) :
     slAutomorphicDefect γ τ = (2 * π * I)⁻¹ * ((γ 1 0 : ℂ) / denom γ τ) := (rfl)
@@ -65,11 +67,13 @@ theorem D2_eq_neg_four_pi_sq_smul_slAutomorphicDefect (γ : SL(2, ℤ)) :
     (by rw [mul_assoc, inv_mul_cancel₀ h2piI, mul_one]; linear_combination -4 * (π : ℂ) ^ 2 * I_sq)
   simp only [D2, slAutomorphicDefect_apply, Pi.smul_apply, smul_eq_mul, ← neg_mul, ← mul_assoc,
     hsq, mul_div_assoc]
+
 /-- Inverse scalar relation $\Lambda_\gamma = -(4\pi^2)^{-1} D_2(\gamma)$. -/
 theorem slAutomorphicDefect_eq_smul_D2 (γ : SL(2, ℤ)) :
     slAutomorphicDefect γ = (-(4 * π ^ 2 : ℂ)⁻¹) • D2 γ := by
   rw [D2_eq_neg_four_pi_sq_smul_slAutomorphicDefect, smul_smul, neg_mul_neg, inv_mul_cancel₀
     (mul_ne_zero (by norm_num) (pow_ne_zero 2 (ofReal_ne_zero.mpr Real.pi_ne_zero))), one_smul]
+
 /-- Vanishing $\Lambda_1 = 0$ at the identity of $\mathrm{SL}_2(\mathbb{Z})$. -/
 @[simp] theorem slAutomorphicDefect_one : slAutomorphicDefect 1 = 0 := by
   rw [slAutomorphicDefect_eq_smul_D2, D2_one, smul_zero]
@@ -79,6 +83,7 @@ $\Lambda_{\gamma_1 \gamma_2} = (\Lambda_{\gamma_1} \mid_2 \gamma_2) + \Lambda_{\
 theorem slAutomorphicDefect_mul (γ₁ γ₂ : SL(2, ℤ)) : slAutomorphicDefect (γ₁ * γ₂) =
     (slAutomorphicDefect γ₁ ∣[(2 : ℤ)] γ₂) + slAutomorphicDefect γ₂ := by
   simp only [slAutomorphicDefect_eq_smul_D2, D2_mul, SL_smul_slash, smul_add]
+
 private lemma slAutomorphicDefect_mdiff (γ : SL(2, ℤ)) : MDiff (slAutomorphicDefect γ) := by
   have hD2 : MDiff (D2 γ) := mdifferentiable_const.div (mdifferentiable_denom _) (denom_ne_zero _)
   exact slAutomorphicDefect_eq_smul_D2 γ ▸ hD2.const_smul _
@@ -92,6 +97,7 @@ theorem normalizedDerivOfComplex_slAutomorphicDefect (γ : SL(2, ℤ)) :
   ext τ; rw [Pi.neg_apply, Pi.pow_apply, Pi.smul_apply, smul_eq_mul, slAutomorphicDefect_apply,
     mul_pow, div_pow, inv_pow, show (2 * (π : ℂ) * I) ^ 2 = -(4 * (π : ℂ) ^ 2) by
       linear_combination 4 * (π : ℂ) ^ 2 * I_sq, inv_neg]; ring
+
 private lemma deriv_slAutomorphicDefect_pow (γ : SL(2, ℤ)) (m : ℕ) :
     D (slAutomorphicDefect γ ^ m) = -(m : ℂ) • slAutomorphicDefect γ ^ (m + 1) := by
   induction m with
@@ -111,6 +117,7 @@ theorem E2_slash_eq_add_twelve_smul_slAutomorphicDefect (γ : SL(2, ℤ)) :
   rw [show (1 / (2 * riemannZeta 2) : ℂ) * -(4 * π ^ 2) = -12 by
     rw [riemannZeta_two]; field_simp; ring]
   ext τ; simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 private lemma isBoundedAtImInfty_slAutomorphicDefect (γ : SL(2, ℤ)) :
     IsBoundedAtImInfty (slAutomorphicDefect γ) :=
   slAutomorphicDefect_eq_smul_D2 γ ▸
@@ -122,14 +129,17 @@ section QuasiModularSpaces
 private lemma isCusp_SL2Z_of_map {Γ : Subgroup SL(2, ℤ)} {c : OnePoint ℝ}
     (hc : IsCusp c (Γ.map (mapGL ℝ))) : IsCusp c 𝒮ℒ :=
   hc.mono (by rintro _ ⟨γ, -, rfl⟩; exact ⟨γ, rfl⟩)
+
 private lemma isBoundedAt_const_zero {c : OnePoint ℝ} (x : ℂ) :
     c.IsBoundedAt (Function.const ℍ x) 0 := fun g _ ↦ by
   rw [show (Function.const ℍ x ∣[(0 : ℤ)] g) =
     Function.const ℍ (σ g x * |g.det.val| ^ ((0 : ℤ) - 1)) by ext τ; simp [slash_apply]]
   exact atImInfty.const_boundedAtFilter _
+
 private lemma isBoundedAt_mul {c : OnePoint ℝ} {f g : ℍ → ℂ} {k₁ k₂ : ℤ}
     (hf : c.IsBoundedAt f k₁) (hg : c.IsBoundedAt g k₂) : c.IsBoundedAt (f * g) (k₁ + k₂) :=
   fun γ hγ ↦ by rw [mul_slash]; exact ((hf γ hγ).mul (hg γ hγ)).const_smul_left _
+
 private lemma isBoundedAt_deriv {f : ℍ → ℂ} {k : ℤ} {c : OnePoint ℝ}
     (hc : IsCusp c 𝒮ℒ) (hf : MDiff f) (hb : c.IsBoundedAt f k) : c.IsBoundedAt (D f) (k + 2) := by
   rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc]; intro σ hσ
@@ -140,6 +150,7 @@ private lemma isBoundedAt_deriv {f : ℍ → ℂ} {k : ℤ} {c : OnePoint ℝ}
       slAutomorphicDefect_apply] at hτ ⊢; linear_combination -hτ]
   exact (isBoundedAtImInfty_normalizedDerivOfComplex (hf.slash k σ) hbσ).add
     (((isBoundedAtImInfty_slAutomorphicDefect σ).mul hbσ).const_smul_left (k : ℂ))
+
 private lemma isBoundedAt_serre {f : ℍ → ℂ} {k : ℤ} {c : OnePoint ℝ}
     (κ : ℂ) (hc : IsCusp c 𝒮ℒ) (hf : MDiff f) (hb : c.IsBoundedAt f k) :
     c.IsBoundedAt (serreDerivative κ f) (k + 2) := by
@@ -147,6 +158,7 @@ private lemma isBoundedAt_serre {f : ℍ → ℂ} {k : ℤ} {c : OnePoint ℝ}
     ext; simp [serreDerivative_apply]; ring]
   exact (isBoundedAt_deriv hc hf hb).add (OnePoint.IsBoundedAt.const_smul _
     (add_comm k 2 ▸ isBoundedAt_mul (TauCeti.EisensteinSeries.isBoundedAt_E2 hc) hb))
+
 private lemma deriv_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℍ → ℂ)
     (hf : ∀ i ∈ s, MDiff (f i)) : D (∑ i ∈ s, f i) = ∑ i ∈ s, D (f i) := by
   classical
@@ -167,12 +179,14 @@ def IsQuasiModularWitness (Γ : Subgroup SL(2, ℤ)) (k : ℤ) (p : ℕ)
   (∀ m, MDiff (F m)) ∧ (∀ (m) {c}, IsCusp c (Γ.map (mapGL ℝ)) →
     c.IsBoundedAt (F m) (k - 2 * (m : ℤ))) ∧
     (∀ γ ∈ Γ, ∀ τ, (f ∣[k] γ) τ = ∑ m, F m τ * slAutomorphicDefect γ τ ^ (m : ℕ))
+
 /-- Explicit definition of `ModularForm.IsQuasiModularWitness`. -/
 theorem isQuasiModularWitness_def (Γ : Subgroup SL(2, ℤ)) (k : ℤ) (p : ℕ)
     (f : ℍ → ℂ) (F : Fin (p + 1) → ℍ → ℂ) : IsQuasiModularWitness Γ k p f F =
       ((∀ m, MDiff (F m)) ∧ (∀ (m) {c}, IsCusp c (Γ.map (mapGL ℝ)) →
         c.IsBoundedAt (F m) (k - 2 * (m : ℤ))) ∧
         (∀ γ ∈ Γ, ∀ τ, (f ∣[k] γ) τ = ∑ m, F m τ * slAutomorphicDefect γ τ ^ (m : ℕ))) := (rfl)
+
 /-- Unfolded equivalence characterizing `ModularForm.IsQuasiModularWitness`. -/
 theorem isQuasiModularWitness_iff {Γ : Subgroup SL(2, ℤ)} {k : ℤ} {p : ℕ}
     {f : ℍ → ℂ} {F : Fin (p + 1) → ℍ → ℂ} : IsQuasiModularWitness Γ k p f F ↔
@@ -187,10 +201,12 @@ theorem IsQuasiModularWitness.apply_zero {Γ : Subgroup SL(2, ℤ)} {k : ℤ} {p
   simpa [Finset.sum_eq_zero fun i (_ : i ∈ Finset.univ) ↦
     show F (Fin.succ i) τ * slAutomorphicDefect 1 τ ^ ((Fin.succ i : Fin (p + 1)) : ℕ) = 0 by
       simp [slAutomorphicDefect_apply]] using h1.symm
+
 /-- The zero function admits the zero quasimodular component witness. -/
 theorem IsQuasiModularWitness.zero (Γ : Subgroup SL(2, ℤ)) (k : ℤ) (p : ℕ) :
     IsQuasiModularWitness Γ k p 0 0 := ⟨fun _ _ ↦ mdifferentiableAt_const,
   fun _ _ _ ↦ OnePoint.IsBoundedAt.zero, fun _ _ _ ↦ by simp⟩
+
 /-- Pointwise addition of quasimodular component witnesses. -/
 theorem IsQuasiModularWitness.add {Γ : Subgroup SL(2, ℤ)} {k : ℤ} {p : ℕ}
     {f₁ f₂ : ℍ → ℂ} {F₁ F₂ : Fin (p + 1) → ℍ → ℂ}
@@ -199,6 +215,7 @@ theorem IsQuasiModularWitness.add {Γ : Subgroup SL(2, ℤ)} {k : ℤ} {p : ℕ}
   ⟨fun m ↦ (h₁.1 m).add (h₂.1 m), fun m _ hc ↦ (h₁.2.1 m hc).add (h₂.2.1 m hc),
     fun γ hγ τ ↦ by simp [SlashAction.add_slash, h₁.2.2 γ hγ τ, h₂.2.2 γ hγ τ, add_mul,
       Finset.sum_add_distrib]⟩
+
 /-- Scalar multiplication of quasimodular component witnesses. -/
 theorem IsQuasiModularWitness.smul {Γ : Subgroup SL(2, ℤ)} {k : ℤ} {p : ℕ}
     (c : ℂ) {f : ℍ → ℂ} {F : Fin (p + 1) → ℍ → ℂ} (hF : IsQuasiModularWitness Γ k p f F) :
@@ -213,10 +230,12 @@ def quasiModularSubmodule (Γ : Subgroup SL(2, ℤ)) (k : ℤ) (p : ℕ) : Submo
   zero_mem' := ⟨0, IsQuasiModularWitness.zero Γ k p⟩
   add_mem' := fun ⟨_, h₁⟩ ⟨_, h₂⟩ ↦ ⟨_, h₁.add h₂⟩
   smul_mem' := fun c _ ⟨_, hF⟩ ↦ ⟨_, hF.smul c⟩
+
 /-- Underlying carrier set of `ModularForm.quasiModularSubmodule`. -/
 theorem quasiModularSubmodule_def (Γ : Subgroup SL(2, ℤ)) (k : ℤ) (p : ℕ) :
     (quasiModularSubmodule Γ k p : Set (ℍ → ℂ)) =
       {f | ∃ F, IsQuasiModularWitness Γ k p f F} := (rfl)
+
 /-- Membership in `ModularForm.quasiModularSubmodule` is existence of a quasimodular witness. -/
 theorem mem_quasiModularSubmodule_iff {Γ : Subgroup SL(2, ℤ)} {k : ℤ} {p : ℕ}
     {f : ℍ → ℂ} : f ∈ quasiModularSubmodule Γ k p ↔ ∃ F, IsQuasiModularWitness Γ k p f F := Iff.rfl
@@ -238,10 +257,12 @@ def quasiModularDepthZeroEquiv (Γ : Subgroup SL(2, ℤ)) (k : ℤ) :
   right_inv _ := by ext; rfl
   map_add' _ _ := by ext; rfl
   map_smul' _ _ := by ext; rfl
+
 /-- Underlying function of `ModularForm.quasiModularDepthZeroEquiv`. -/
 @[simp] theorem quasiModularDepthZeroEquiv_apply (Γ : Subgroup SL(2, ℤ)) (k : ℤ)
     (g : ModularForm (Γ.map (mapGL ℝ)) k) :
     (quasiModularDepthZeroEquiv Γ k g : ℍ → ℂ) = ⇑g := (rfl)
+
 /-- Underlying function of the inverse of `ModularForm.quasiModularDepthZeroEquiv`. -/
 @[simp] theorem quasiModularDepthZeroEquiv_symm_apply (Γ : Subgroup SL(2, ℤ)) (k : ℤ)
     (f : quasiModularSubmodule Γ k 0) :
@@ -252,6 +273,7 @@ theorem mem_quasiModularSubmodule_zero_iff {Γ : Subgroup SL(2, ℤ)} {k : ℤ} 
     f ∈ quasiModularSubmodule Γ k 0 ↔ ∃ g : ModularForm (Γ.map (mapGL ℝ)) k, ⇑g = f :=
   ⟨fun hf ↦ ⟨(quasiModularDepthZeroEquiv Γ k).symm ⟨f, hf⟩, rfl⟩,
     fun ⟨g, hg⟩ ↦ hg ▸ (quasiModularDepthZeroEquiv Γ k g).2⟩
+
 private lemma sum_dite_lt_eq {α : Type*} [AddCommMonoid α] {r s : ℕ} (hrs : r ≤ s)
     (g : Fin (r + 1) → α) :
     (∑ m : Fin (s + 1), if hm : (m : ℕ) < r + 1 then g ⟨m, hm⟩ else 0) = ∑ a, g a := by
@@ -299,6 +321,7 @@ theorem mul_mem_quasiModularSubmodule {Γ : Subgroup SL(2, ℤ)} {k₁ k₂ : �
       Finset.sum_mul]
     exact Finset.sum_congr rfl fun ab hab ↦ by
       rw [← congrArg Fin.val (Finset.mem_filter.mp hab).2, pow_add]; ring
+
 private lemma deriv_witness_slash {Γ : Subgroup SL(2, ℤ)} {k : ℤ} {p : ℕ} {f : ℍ → ℂ}
     {F : Fin (p + 1) → ℍ → ℂ} (hF : IsQuasiModularWitness Γ k p f F) {γ : SL(2, ℤ)} (hγ : γ ∈ Γ)
     (τ : ℍ) : (D f ∣[k + 2] γ) τ =
@@ -396,6 +419,7 @@ theorem isQuasiModularWitness_E2 (Γ : Subgroup SL(2, ℤ)) :
       fin_cases m; exacts [TauCeti.EisensteinSeries.isBoundedAt_E2 (isCusp_SL2Z_of_map hc),
         by simpa using isBoundedAt_const_zero (c := c) 12],
     fun γ _ τ ↦ by simp [E2_slash_eq_add_twelve_smul_slAutomorphicDefect, Fin.sum_univ_two]⟩
+
 /-- Weight-$2$, depth-$1$ quasimodularity $E_2 \in \widetilde{M}_2^{\le 1}(\Gamma)$. -/
 theorem E2_mem_quasiModularSubmodule (Γ : Subgroup SL(2, ℤ)) : E2 ∈ quasiModularSubmodule Γ 2 1 :=
   ⟨![E2, Function.const ℍ 12], isQuasiModularWitness_E2 Γ⟩
@@ -420,10 +444,12 @@ theorem exists_transvection_mem_of_finiteIndex (Γ : Subgroup SL(2, ℤ)) [Γ.Fi
 def lowerUpperProduct (N : ℕ) (c r : ℤ) : SL(2, ℤ) :=
   transvection (one_ne_zero : (1 : Fin 2) ≠ 0) (c * N) *
     transvection (zero_ne_one : (0 : Fin 2) ≠ 1) (r * N)
+
 /-- Explicit transvection-product formula for `ModularForm.lowerUpperProduct`. -/
 theorem lowerUpperProduct_def (N : ℕ) (c r : ℤ) : lowerUpperProduct N c r =
     transvection (one_ne_zero : (1 : Fin 2) ≠ 0) (c * N) *
       transvection (zero_ne_one : (0 : Fin 2) ≠ 1) (r * N) := (rfl)
+
 /-- Membership of $\gamma_{c, r}$ in $\Gamma$ from the step-$N$ upper and lower transvections. -/
 theorem lowerUpperProduct_mem {Γ : Subgroup SL(2, ℤ)} {N : ℕ}
     (hu : transvection (zero_ne_one : (0 : Fin 2) ≠ 1) (N : ℤ) ∈ Γ)
@@ -431,10 +457,12 @@ theorem lowerUpperProduct_mem {Γ : Subgroup SL(2, ℤ)} {N : ℕ}
     lowerUpperProduct N c r ∈ Γ := by
   exact Γ.mul_mem (by simpa [transvection_zpow, zsmul_eq_mul] using Γ.zpow_mem hl c)
     (by simpa [transvection_zpow, zsmul_eq_mul] using Γ.zpow_mem hu r)
+
 /-- The $(1, 0)$-entry of `ModularForm.lowerUpperProduct N c r` equals $c N$. -/
 @[simp] theorem lowerUpperProduct_apply_one_zero (N : ℕ) (c r : ℤ) :
     (lowerUpperProduct N c r : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = c * N := by
   simp [lowerUpperProduct, transvection_coe, Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- The $(1, 1)$-entry of `ModularForm.lowerUpperProduct N c r` equals $c r N^2 + 1$. -/
 @[simp] theorem lowerUpperProduct_apply_one_one (N : ℕ) (c r : ℤ) :
     (lowerUpperProduct N c r : Matrix (Fin 2) (Fin 2) ℤ) 1 1 = c * r * N ^ 2 + 1 := by
@@ -473,12 +501,14 @@ theorem E2_notMem_quasiModularSubmodule_zero (Γ : Subgroup SL(2, ℤ)) [Γ.Fini
     smul_eq_mul] at hsl
   exact Set.mem_singleton_iff.mpr
     ((mul_eq_zero.mp (by linear_combination hsl : (12 : ℂ) * _ = 0)).resolve_left (by norm_num))
+
 /-- Negative witness for `ModularForm.IsQuasiModularWitness`: on any finite-index subgroup
 $\Gamma \le \mathrm{SL}_2(\mathbb{Z})$, no depth-$0$ family $F$ witnesses weight-$2$
 quasimodularity of $E_2$. -/
 theorem not_isQuasiModularWitness_E2_zero (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]
     (F : Fin 1 → ℍ → ℂ) : ¬ IsQuasiModularWitness Γ 2 0 E2 F :=
   fun hF ↦ E2_notMem_quasiModularSubmodule_zero Γ ⟨F, hF⟩
+
 private lemma poly_eq_zero_of_injective_eval {P : ℂ[X]} {u : ℕ → ℂ}
     (hu : Function.Injective u) (h : ∀ m, P.eval (u m) = 0) : P = 0 :=
   Polynomial.eq_zero_of_infinite_isRoot P
@@ -517,6 +547,7 @@ theorem mvPolynomial_eq_zero_of_forall_mem_eval_denom (Γ : Subgroup SL(2, ℤ))
   exact (congrArg (fun v : Fin 1 → ℂ ↦ MvPolynomial.eval v (Q.coeff j))
     (by ext i; rw [Fin.eq_zero i]; rfl : (fun _ : Fin 1 ↦ u m) = ![u m])).trans
     (by simpa using congrArg (fun p : ℂ[X] ↦ p.coeff j) (hQm m))
+
 private lemma polynomial_eq_zero_of_forall_defect {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex]
     (τ : ℍ) (P : ℂ[X]) (hP : ∀ γ : Γ, P.eval (slAutomorphicDefect γ.1 τ) = 0) : P = 0 :=
   Polynomial.eq_zero_of_infinite_isRoot P
@@ -589,11 +620,13 @@ theorem IsQuasiModularWitness.top_slash_invariant {Γ : Subgroup SL(2, ℤ)} [Γ
   rw [hcoeff1 p, tsub_self, pow_zero, Nat.choose_self, Nat.cast_one, mul_one, mul_one, mul_pow,
     ← Polynomial.C_pow, Polynomial.coeff_C_mul_X_pow, ite_eq_left rfl, ← sub_mul] at hcp
   exact (sub_eq_zero.mp ((mul_eq_zero.mp hcp).resolve_right (pow_ne_zero p ha))).symm
+
 private def termWitness {Γ : Subgroup SL(2, ℤ)} {k : ℤ} {p : ℕ}
     (j : Fin (p + 1)) (gj : ModularForm (Γ.map (mapGL ℝ)) (k - 2 * (j : ℤ))) :
     Fin (p + 1) → ℍ → ℂ := fun m ↦ if (m : ℕ) < (j : ℕ) + 1 then
       (((j : ℕ).choose m : ℂ) * (12 : ℂ) ^ (m : ℕ)) • ((gj : ℍ → ℂ) * E2 ^ ((j : ℕ) - (m : ℕ)))
     else 0
+
 private lemma termWitness_isQuasiModularWitness {Γ : Subgroup SL(2, ℤ)} {k : ℤ} {p : ℕ}
     (j : Fin (p + 1)) (gj : ModularForm (Γ.map (mapGL ℝ)) (k - 2 * (j : ℤ))) :
     IsQuasiModularWitness Γ k p ((gj : ℍ → ℂ) * E2 ^ (j : ℕ)) (termWitness j gj) := by
@@ -624,6 +657,7 @@ private lemma termWitness_isQuasiModularWitness {Γ : Subgroup SL(2, ℤ)} {k : 
     refine Finset.sum_congr rfl fun m _ ↦ ?_; dsimp [termWitness]; split_ifs with hm
     · simp only [Pi.smul_apply, Pi.mul_apply, Pi.pow_apply, smul_eq_mul, mul_pow]; ring
     · simp
+
 private def kanekoZagierLinearMap (Γ : Subgroup SL(2, ℤ)) (k : ℤ) (p : ℕ) :
     (∀ j : Fin (p + 1), ModularForm (Γ.map (mapGL ℝ)) (k - 2 * (j : ℤ))) →ₗ[ℂ]
       quasiModularSubmodule Γ k p where
@@ -631,6 +665,7 @@ private def kanekoZagierLinearMap (Γ : Subgroup SL(2, ℤ)) (k : ℤ) (p : ℕ)
     Submodule.sum_mem _ fun j _ ↦ ⟨termWitness j (g j), termWitness_isQuasiModularWitness j (g j)⟩⟩
   map_add' _ _ := by ext τ; simp [Finset.sum_apply, add_mul, Finset.sum_add_distrib]
   map_smul' _ _ := by ext τ; simp [Finset.sum_apply, Finset.mul_sum]
+
 private lemma kanekoZagierLinearMap_bijective (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]
     (k : ℤ) (p : ℕ) : Function.Bijective (kanekoZagierLinearMap Γ k p) := by
   refine ⟨?_, ?_⟩
@@ -729,20 +764,24 @@ def kanekoZagierEquiv (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] (k : ℤ) (p :
     (∀ j : Fin (p + 1), ModularForm (Γ.map (mapGL ℝ)) (k - 2 * (j : ℤ))) ≃ₗ[ℂ]
       quasiModularSubmodule Γ k p :=
   LinearEquiv.ofBijective (kanekoZagierLinearMap Γ k p) (kanekoZagierLinearMap_bijective Γ k p)
+
 /-- Underlying function formula for `ModularForm.kanekoZagierEquiv`. -/
 @[simp] theorem kanekoZagierEquiv_apply (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] (k : ℤ) (p : ℕ)
     (g : ∀ j : Fin (p + 1), ModularForm (Γ.map (mapGL ℝ)) (k - 2 * (j : ℤ))) :
     (kanekoZagierEquiv Γ k p g : ℍ → ℂ) = ∑ j : Fin (p + 1), (g j : ℍ → ℂ) * E2 ^ (j : ℕ) := (rfl)
+
 /-- Finite-dimensionality of $\widetilde{M}_k^{\le p}(\Gamma)$ on finite-index subgroups. -/
 instance finiteDimensional_quasiModularSubmodule (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]
     (k : ℤ) (p : ℕ) : FiniteDimensional ℂ (quasiModularSubmodule Γ k p) :=
   (kanekoZagierEquiv Γ k p).finiteDimensional
+
 /-- Dimension formula $\dim_{\mathbb{C}} \widetilde{M}_k^{\le p}(\Gamma) =
 \sum_{j=0}^p \dim_{\mathbb{C}} M_{k - 2j}(\Gamma_{\mathbb{R}})$. -/
 theorem finrank_quasiModularSubmodule (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] (k : ℤ) (p : ℕ) :
     Module.finrank ℂ (quasiModularSubmodule Γ k p) =
       ∑ j : Fin (p + 1), Module.finrank ℂ (ModularForm (Γ.map (mapGL ℝ)) (k - 2 * (j : ℤ))) := by
   rw [(kanekoZagierEquiv Γ k p).symm.finrank_eq, Module.finrank_pi_fintype]
+
 /-- Vanishing $\widetilde{M}_k^{\le p}(\Gamma) = 0$ for $k < 0$ on finite-index subgroups. -/
 theorem eq_bot_quasiModularSubmodule_of_neg (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]
     {k : ℤ} (hk : k < 0) (p : ℕ) : quasiModularSubmodule Γ k p = ⊥ := by
@@ -805,21 +844,28 @@ theorem eq_zero_of_sum_mem_quasiModularSubmodule {Γ : Subgroup SL(2, ℤ)} [Γ.
 
 /-- Evaluation $\mathbb{C}$-algebra map $X_0 \mapsto E_2$, $X_1 \mapsto E_4$, $X_2 \mapsto E_6$. -/
 def evalE₂E₄E₆ : MvPolynomial (Fin 3) ℂ →ₐ[ℂ] (ℍ → ℂ) := MvPolynomial.aeval ![E2, ⇑E₄, ⇑E₆]
+
 /-- Explicit definition of `ModularForm.evalE₂E₄E₆`. -/
 theorem evalE₂E₄E₆_def : evalE₂E₄E₆ = MvPolynomial.aeval ![E2, ⇑E₄, ⇑E₆] := (rfl)
+
 /-- Pointwise evaluation formula for `ModularForm.evalE₂E₄E₆`. -/
 theorem evalE₂E₄E₆_apply (P : MvPolynomial (Fin 3) ℂ) :
     evalE₂E₄E₆ P = MvPolynomial.aeval ![E2, ⇑E₄, ⇑E₆] P := (rfl)
+
 /-- Image of the generator $X_0$ under `ModularForm.evalE₂E₄E₆` is $E_2$. -/
 @[simp, grind =] theorem evalE₂E₄E₆_X_zero : evalE₂E₄E₆ (.X 0) = E2 := MvPolynomial.aeval_X _ 0
+
 /-- Image of the generator $X_1$ under `ModularForm.evalE₂E₄E₆` is $E_4$. -/
 @[simp, grind =] theorem evalE₂E₄E₆_X_one : evalE₂E₄E₆ (.X 1) = ⇑E₄ := MvPolynomial.aeval_X _ 1
+
 /-- Image of the generator $X_2$ under `ModularForm.evalE₂E₄E₆` is $E_6$. -/
 @[simp, grind =] theorem evalE₂E₄E₆_X_two : evalE₂E₄E₆ (.X 2) = ⇑E₆ := MvPolynomial.aeval_X _ 2
+
 private lemma evalDirectSumAlgHom_comp_evalE₄E₆ :
     (evalDirectSumAlgHom (Γ := 𝒮ℒ)).comp evalE₄E₆ = MvPolynomial.aeval ![⇑E₄, ⇑E₆] :=
   MvPolynomial.algHom_ext fun i ↦ by
     fin_cases i <;> exact (by change evalDirectSumAlgHom (evalE₄E₆ _) = _; simp)
+
 private lemma evalE₂E₄E₆_eq_eval_finSuccEquiv (P : MvPolynomial (Fin 3) ℂ) : evalE₂E₄E₆ P =
     Polynomial.eval E2
       ((MvPolynomial.finSuccEquiv ℂ 2 P).map (MvPolynomial.aeval ![⇑E₄, ⇑E₆]).toRingHom) := by
@@ -900,9 +946,11 @@ theorem evalE₂E₄E₆_injective : Function.Injective evalE₂E₄E₆ := by
       rwa [show ((n.toNat + 2 * j : ℕ) : ℤ) - 2 * (jFin : ℤ) = n by dsimp [jFin]; omega] at hτ
     · exact DFinsupp.notMem_support_iff.mp hn
   · exact Polynomial.coeff_eq_zero_of_natDegree_lt (by dsimp [p] at hj; omega)
+
 private lemma mem_iSup_qm (k : ℤ) (p : ℕ) {f : ℍ → ℂ} (hf : f ∈ quasiModularSubmodule ⊤ k p) :
     f ∈ (⨆ (k' : ℤ) (p' : ℕ), quasiModularSubmodule ⊤ k' p' : Submodule ℂ (ℍ → ℂ)) :=
   (le_iSup₂ (f := fun (k' : ℤ) (p' : ℕ) ↦ quasiModularSubmodule ⊤ k' p') k p) hf
+
 private lemma mem_iSup_qm_mul {f₁ f₂ : ℍ → ℂ}
     (h₁ : f₁ ∈ (⨆ (k : ℤ) (p : ℕ), quasiModularSubmodule ⊤ k p : Submodule ℂ (ℍ → ℂ)))
     (h₂ : f₂ ∈ (⨆ (k : ℤ) (p : ℕ), quasiModularSubmodule ⊤ k p : Submodule ℂ (ℍ → ℂ))) :
@@ -949,10 +997,12 @@ theorem range_evalE₂E₄E₆_toSubmodule_eq_iSup :
       exact congrArg (fun v ↦ MvPolynomial.aeval v Q) (by ext i; fin_cases i <;> rfl)
     exact ⟨MvPolynomial.rename Fin.succ Q * MvPolynomial.X 0 ^ (j : ℕ),
       by simp [map_mul, map_pow, hQ3, hgj_eq]⟩
+
 /-- Set-level form of the level-one quasimodular structure theorem. -/
 theorem range_evalE₂E₄E₆ : Set.range evalE₂E₄E₆ =
     {f : ℍ → ℂ | f ∈ ⨆ (k : ℤ) (p : ℕ), quasiModularSubmodule ⊤ k p} :=
   congrArg SetLike.coe range_evalE₂E₄E₆_toSubmodule_eq_iSup
+
 private lemma evalE₂E₄E₆_mdiff (Q : MvPolynomial (Fin 3) ℂ) : MDiff (evalE₂E₄E₆ Q) := by
   induction Q using MvPolynomial.induction_on with
   | C _ => rw [evalE₂E₄E₆_apply, MvPolynomial.aeval_C]; exact fun _ ↦ mdifferentiableAt_const

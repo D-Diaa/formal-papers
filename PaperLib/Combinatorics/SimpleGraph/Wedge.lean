@@ -149,12 +149,15 @@ def wedgeSymmIso : wedge G H v₁ v₂ ≃g wedge H G v₂ v₁ where
 @[simp, grind =] theorem wedgeSymmIso_inl (a : V₁) :
     wedgeSymmIso G v₁ H v₂ (wedgeInl v₁ v₂ a) = wedgeInr v₂ v₁ a := by
   simp [wedgeSymmIso, wedgeSymmMap]
+
 @[simp, grind =] theorem wedgeSymmIso_inr (b : V₂) :
     wedgeSymmIso G v₁ H v₂ (wedgeInr v₁ v₂ b) = wedgeInl v₂ v₁ b := by
   simp [wedgeSymmIso, wedgeSymmMap]
+
 @[simp, grind =] theorem wedgeSymmIso_symm_inl (b : V₂) :
     (wedgeSymmIso G v₁ H v₂).symm (wedgeInl v₂ v₁ b) = wedgeInr v₁ v₂ b := by
   simp [wedgeSymmIso, wedgeSymmMap]
+
 @[simp, grind =] theorem wedgeSymmIso_symm_inr (a : V₁) :
     (wedgeSymmIso G v₁ H v₂).symm (wedgeInr v₂ v₁ a) = wedgeInl v₁ v₂ a := by
   simp [wedgeSymmIso, wedgeSymmMap]
@@ -164,17 +167,22 @@ noncomputable def wedgeVertexEquivSum : WedgeVertex v₁ v₂ ≃ V₁ ⊕ {b : 
   (gluingVertexEquivSum (wedgePointBotIso v₁ v₂)).trans
     (Equiv.sumCongr (Equiv.refl V₁)
       (Equiv.subtypeEquivRight fun _ ↦ Set.mem_singleton_iff.not))
+
 @[simp, grind =] theorem wedgeVertexEquivSum_inl (a : V₁) :
     wedgeVertexEquivSum v₁ v₂ (wedgeInl v₁ v₂ a) = .inl a := rfl
+
 @[simp, grind =] theorem wedgeVertexEquivSum_root_inr :
     wedgeVertexEquivSum v₁ v₂ (wedgeInr v₁ v₂ v₂) = .inl v₁ := by
   rw [← wedgeInl_base_eq_wedgeInr_base, wedgeVertexEquivSum_inl]
+
 @[simp, grind =] theorem wedgeVertexEquivSum_inr_of_ne {b : V₂} (hb : b ≠ v₂) :
     wedgeVertexEquivSum v₁ v₂ (wedgeInr v₁ v₂ b) = .inr ⟨b, hb⟩ := by
   rw [wedgeVertexEquivSum, Equiv.trans_apply, wedgeInr_def,
     gluingVertexEquivSum_inr_of_notMem _ (Set.mem_singleton_iff.not.mpr hb)]; rfl
+
 @[simp, grind =] theorem wedgeVertexEquivSum_symm_inl (a : V₁) :
     (wedgeVertexEquivSum v₁ v₂).symm (.inl a) = wedgeInl v₁ v₂ a := rfl
+
 @[simp, grind =] theorem wedgeVertexEquivSum_symm_inr (b : {b : V₂ // b ≠ v₂}) :
     (wedgeVertexEquivSum v₁ v₂).symm (.inr b) = wedgeInr v₁ v₂ b.1 := rfl
 
@@ -248,12 +256,15 @@ noncomputable def wedgeEdgeEquivSum : (wedge G H v₁ v₂).edgeSet ≃ G.edgeSe
 @[simp, grind =] theorem wedgeEdgeEquivSum_symm_inl (e : G.edgeSet) :
     (wedgeEdgeEquivSum G v₁ H v₂).symm (.inl e) =
       (Embedding.wedgeInl G H v₁ v₂).mapEdgeSet e := rfl
+
 @[simp, grind =] theorem wedgeEdgeEquivSum_symm_inr (e : H.edgeSet) :
     (wedgeEdgeEquivSum G v₁ H v₂).symm (.inr e) =
       (Embedding.wedgeInr G H v₁ v₂).mapEdgeSet e := rfl
+
 @[grind =] theorem wedgeEdgeEquivSum_mapEdgeSet_inl (e : G.edgeSet) :
     wedgeEdgeEquivSum G v₁ H v₂ ((Embedding.wedgeInl G H v₁ v₂).mapEdgeSet e) = .inl e :=
   (wedgeEdgeEquivSum G v₁ H v₂).apply_symm_apply (.inl e)
+
 @[grind =] theorem wedgeEdgeEquivSum_mapEdgeSet_inr (e : H.edgeSet) :
     wedgeEdgeEquivSum G v₁ H v₂ ((Embedding.wedgeInr G H v₁ v₂).mapEdgeSet e) = .inr e :=
   (wedgeEdgeEquivSum G v₁ H v₂).apply_symm_apply (.inr e)
@@ -369,10 +380,13 @@ def wedgeProjRight : WedgeVertex v₁ v₂ → V₂ :=
 
 @[simp, grind =] theorem wedgeProjLeft_inl (a : V₁) :
     wedgeProjLeft v₁ v₂ (wedgeInl v₁ v₂ a) = a := wedgeLift_inl _ _ _ a
+
 @[simp, grind =] theorem wedgeProjLeft_inr (b : V₂) :
     wedgeProjLeft v₁ v₂ (wedgeInr v₁ v₂ b) = v₁ := wedgeLift_inr _ _ _ b
+
 @[simp, grind =] theorem wedgeProjRight_inl (a : V₁) :
     wedgeProjRight v₁ v₂ (wedgeInl v₁ v₂ a) = v₂ := wedgeLift_inl _ _ _ a
+
 @[simp, grind =] theorem wedgeProjRight_inr (b : V₂) :
     wedgeProjRight v₁ v₂ (wedgeInr v₁ v₂ b) = b := wedgeLift_inr _ _ _ b
 
@@ -457,12 +471,15 @@ def wedgeSpanningTreeEquiv :
     (T : (wedge G H v₁ v₂).SpanningTree) :
     (wedgeSpanningTreeEquiv G v₁ H v₂ T).1.toSimpleGraph =
       T.toSimpleGraph.comap (wedgeInl v₁ v₂) := rfl
+
 @[simp] theorem wedgeSpanningTreeEquiv_apply_snd_toSimpleGraph
     (T : (wedge G H v₁ v₂).SpanningTree) :
     (wedgeSpanningTreeEquiv G v₁ H v₂ T).2.toSimpleGraph =
       T.toSimpleGraph.comap (wedgeInr v₁ v₂) := rfl
+
 @[simp] theorem wedgeSpanningTreeEquiv_symm_apply (p : G.SpanningTree × H.SpanningTree) :
     (wedgeSpanningTreeEquiv G v₁ H v₂).symm p = wedgeSpanningTree G v₁ H v₂ p.1 p.2 := rfl
+
 @[simp] theorem wedgeSpanningTreeEquiv_wedgeSpanningTree
     (T₁ : G.SpanningTree) (T₂ : H.SpanningTree) :
     wedgeSpanningTreeEquiv G v₁ H v₂ (wedgeSpanningTree G v₁ H v₂ T₁ T₂) = (T₁, T₂) :=
@@ -719,19 +736,23 @@ noncomputable def cycleThreeSpanningTreeEquivEdgeFinset :
 theorem card_spanningTree_cycleGraph_three :
     Fintype.card (cycleGraph 3).SpanningTree = 3 := by
   rw [Fintype.card_congr cycleThreeSpanningTreeEquivEdgeFinset, Fintype.card_coe]; decide
+
 /-- `pathGraph 2` has a unique spanning tree. -/
 theorem card_spanningTree_pathGraph_two : Fintype.card (pathGraph 2).SpanningTree = 1 :=
   (isTree_pathGraph_add_one 1).card_spanningTree
+
 /-- Concrete witness: wedging `cycleGraph 3` (at `0`) and `pathGraph 2` (at `0`) produces a
 `4`-vertex graph. -/
 theorem card_wedgeVertex_cycleThree_pathTwo :
     Fintype.card (WedgeVertex (0 : Fin 3) (0 : Fin 2)) = 4 := by
   have h := card_wedgeVertex_add (0 : Fin 3) (0 : Fin 2)
   rw [Fintype.card_fin, Fintype.card_fin] at h; omega
+
 /-- Concrete witness: wedging `cycleGraph 3` and `pathGraph 2` yields a connected graph. -/
 theorem connected_wedge_cycleThree_pathTwo :
     (wedge (cycleGraph 3) (pathGraph 2) (0 : Fin 3) (0 : Fin 2)).Connected :=
   connected_wedge_iff.mpr ⟨connected_cycleGraph_add_one (n := 2), connected_pathGraph_add_one 1⟩
+
 /-- Negative witness: `wedge (cycleGraph 3) (pathGraph 2) 0 0` is neither acyclic nor a tree. -/
 theorem not_isTree_wedge_cycleThree_pathTwo :
     ¬ (wedge (cycleGraph 3) (pathGraph 2) (0 : Fin 3) (0 : Fin 2)).IsAcyclic ∧
@@ -739,10 +760,12 @@ theorem not_isTree_wedge_cycleThree_pathTwo :
   have hcyc : ¬ (cycleGraph 3).IsAcyclic := fun h ↦ h (cycleGraph.cycle 0) cycleGraph.isCycle_cycle
   exact ⟨fun h ↦ hcyc (wedge_isAcyclic_iff.mp h).1,
     fun h ↦ hcyc (wedge_isTree_iff.mp h).1.isAcyclic⟩
+
 /-- Concrete witness: `wedge (cycleGraph 3) (pathGraph 2) 0 0` has `3` spanning trees. -/
 theorem card_spanningTree_wedge_cycleThree_pathTwo :
     Fintype.card (wedge (cycleGraph 3) (pathGraph 2) (0 : Fin 3) (0 : Fin 2)).SpanningTree = 3 := by
   rw [card_spanningTree_wedge, card_spanningTree_cycleGraph_three, card_spanningTree_pathGraph_two]
+
 /-- Positive tree-wedge witness on `[Nontrivial] Fin 2`: wedging two copies of `pathGraph 2`
 yields a `3`-vertex tree with `1` spanning tree and distance `2` between opposite endpoints. -/
 theorem isTree_wedge_pathGraph_two_pathGraph_two :
@@ -756,6 +779,7 @@ theorem isTree_wedge_pathGraph_two_pathGraph_two :
     have h := card_wedgeVertex_add (1 : Fin 2) (0 : Fin 2)
     rw [Fintype.card_fin] at h; omega
   exact ⟨hT, hcard, hT.card_spanningTree⟩
+
 /-- Distance check on `wedge (pathGraph 2) (pathGraph 2) 1 0`: the outer endpoints lie at
 distance `2`. -/
 theorem dist_wedge_pathGraph_two_endpoints :

@@ -143,12 +143,16 @@ noncomputable instance instModule : Module ℝ (MolecularSpace p d o) :=
   (toFinsuppEquiv p d o).addEquiv.module ℝ
 
 @[simp] theorem toFinsupp_zero : (0 : MolecularSpace p d o).toFinsupp = 0 := by rfl
+
 @[simp] theorem toFinsupp_add (μ ν : MolecularSpace p d o) :
     (μ + ν).toFinsupp = μ.toFinsupp + ν.toFinsupp := by rfl
+
 @[simp] theorem toFinsupp_neg (μ : MolecularSpace p d o) :
     (-μ).toFinsupp = -μ.toFinsupp := by rfl
+
 @[simp] theorem toFinsupp_sub (μ ν : MolecularSpace p d o) :
     (μ - ν).toFinsupp = μ.toFinsupp - ν.toFinsupp := by rfl
+
 @[simp] theorem toFinsupp_smul (c : ℝ) (μ : MolecularSpace p d o) :
     (c • μ).toFinsupp = c • μ.toFinsupp := by rfl
 
@@ -168,6 +172,7 @@ noncomputable def toFinsuppLinearEquiv (p : ℝ) {M : Type u} (d : M → M → �
 
 @[simp] theorem toFinsuppLinearEquiv_apply (μ : MolecularSpace p d o) :
     toFinsuppLinearEquiv p d o μ = μ.toFinsupp := by rfl
+
 @[simp] theorem toFinsuppLinearEquiv_symm_apply (f : {x : M // x ≠ o} →₀ ℝ) :
     (toFinsuppLinearEquiv p d o).symm f = ofFinsupp f := by rfl
 
@@ -180,22 +185,29 @@ theorem coeff_def (μ : MolecularSpace p d o) (x : M) :
 
 @[simp] theorem coeff_root (μ : MolecularSpace p d o) : μ.coeff o = 0 := by
   classical simp [coeff_def]
+
 @[simp] theorem coeff_of_ne (μ : MolecularSpace p d o) {x : M} (hx : x ≠ o) :
     μ.coeff x = μ.toFinsupp ⟨x, hx⟩ := by classical simp [coeff_def, hx]
+
 @[simp] theorem coeff_zero (x : M) : (0 : MolecularSpace p d o).coeff x = 0 := by
   rcases eq_or_ne x o with rfl | hx <;> simp [*]
+
 @[simp] theorem coeff_add (μ ν : MolecularSpace p d o) (x : M) :
     (μ + ν).coeff x = μ.coeff x + ν.coeff x := by
   rcases eq_or_ne x o with rfl | hx <;> simp [*]
+
 @[simp] theorem coeff_neg (μ : MolecularSpace p d o) (x : M) :
     (-μ).coeff x = -μ.coeff x := by
   rcases eq_or_ne x o with rfl | hx <;> simp [*]
+
 @[simp] theorem coeff_sub (μ ν : MolecularSpace p d o) (x : M) :
     (μ - ν).coeff x = μ.coeff x - ν.coeff x := by
   rcases eq_or_ne x o with rfl | hx <;> simp [*]
+
 @[simp] theorem coeff_smul (c : ℝ) (μ : MolecularSpace p d o) (x : M) :
     (c • μ).coeff x = c * μ.coeff x := by
   rcases eq_or_ne x o with rfl | hx <;> simp [*]
+
 @[simp] theorem coeff_sum {ι : Type*} (s : Finset ι) (g : ι → MolecularSpace p d o) (x : M) :
     (∑ i ∈ s, g i).coeff x = ∑ i ∈ s, (g i).coeff x :=
   map_sum (AddMonoidHom.mk' (fun μ : MolecularSpace p d o ↦ μ.coeff x)
@@ -214,10 +226,12 @@ theorem delta_def (x : M) :
       classical exact if hx : x = o then 0 else ofFinsupp (Finsupp.single ⟨x, hx⟩ 1) := by rfl
 
 @[simp] theorem delta_root : (delta o : MolecularSpace p d o) = 0 := by classical simp [delta_def]
+
 theorem delta_of_ne {x : M} (hx : x ≠ o) :
     (delta x : MolecularSpace p d o) = by
       classical exact ofFinsupp (Finsupp.single ⟨x, hx⟩ 1) := by
   classical simp [delta_def, hx]
+
 theorem coeff_delta_self {x : M} (hx : x ≠ o) :
     (delta x : MolecularSpace p d o).coeff x = 1 := by classical simp [delta_of_ne hx, hx]
 
@@ -242,6 +256,7 @@ theorem atom_def (x y : M) :
 
 @[simp] theorem atom_self (x : M) : (atom x x : MolecularSpace p d o) = 0 := by
   classical simp [atom_def]
+
 theorem atom_of_ne {x y : M} (hxy : x ≠ y) :
     (atom x y : MolecularSpace p d o) = (d x y)⁻¹ • (delta x - delta y) := by
   classical simp [atom_def, hxy]
@@ -298,10 +313,13 @@ theorem lift_atom {Y : Type v} [AddCommGroup Y] [Module ℝ Y] (f : M → Y) {x 
 noncomputable def eval (f : M → ℝ) : MolecularSpace p d o →ₗ[ℝ] ℝ := lift f
 
 theorem eval_def (f : M → ℝ) : eval (p := p) (d := d) (o := o) f = lift f := by rfl
+
 @[simp] theorem eval_delta (f : M → ℝ) (x : M) :
     eval (p := p) (d := d) (o := o) f (delta x) = f x - f o := lift_delta f x
+
 @[simp] theorem eval_delta_sub (f : M → ℝ) (x y : M) :
     eval (p := p) (d := d) (o := o) f (delta x - delta y) = f x - f y := lift_delta_sub f x y
+
 theorem eval_atom (f : M → ℝ) {x y : M} (hxy : x ≠ y) :
     eval (p := p) (d := d) (o := o) f (atom x y) = (d x y)⁻¹ * (f x - f y) := by
   rw [eval_def]; simpa only [smul_eq_mul] using lift_atom (p := p) (d := d) (o := o) f hxy
@@ -313,6 +331,7 @@ noncomputable def basisOfNe (p : ℝ) {M : Type u} (d : M → M → ℝ) (o : M)
 
 @[simp] theorem basisOfNe_apply (u : {x : M // x ≠ o}) :
     basisOfNe p d o u = delta u.1 := by simp [basisOfNe, delta_of_ne u.2]
+
 @[simp] theorem basisOfNe_repr_apply (μ : MolecularSpace p d o) (u : {x : M // x ≠ o}) :
     (basisOfNe p d o).repr μ u = μ.coeff u.1 := by simp [basisOfNe, coeff_of_ne _ u.2]
 

@@ -88,39 +88,50 @@ theorem isNonarchimedeanLattice_iff {L : Set E} :
 namespace IsNonarchimedeanLattice
 
 theorem zero_mem {L : Set E} (hL : IsNonarchimedeanLattice K L) : (0 : E) ∈ L := hL.1
+
 theorem add_mem {L : Set E} (hL : IsNonarchimedeanLattice K L) {x y : E}
     (hx : x ∈ L) (hy : y ∈ L) : x + y ∈ L := hL.2.1 x hx y hy
+
 theorem smul_mem {L : Set E} (hL : IsNonarchimedeanLattice K L) {a : K} (ha : ‖a‖ ≤ 1)
     {x : E} (hx : x ∈ L) : a • x ∈ L := hL.2.2 a ha x hx
+
 theorem neg_mem {L : Set E} (hL : IsNonarchimedeanLattice K L) {x : E} (hx : x ∈ L) :
     -x ∈ L := by
   simpa using hL.smul_mem (a := (-1 : K)) (by simp) hx
+
 theorem sub_mem {L : Set E} (hL : IsNonarchimedeanLattice K L) {x y : E}
     (hx : x ∈ L) (hy : y ∈ L) : x - y ∈ L := by
   rw [sub_eq_add_neg]; exact hL.add_mem hx (hL.neg_mem hy)
+
 theorem balanced {L : Set E} (hL : IsNonarchimedeanLattice K L) : Balanced K L :=
   fun _ ha _ ⟨_, hx, h⟩ ↦ h ▸ hL.smul_mem ha hx
+
 theorem add_subset {L : Set E} (hL : IsNonarchimedeanLattice K L) : L + L ⊆ L := by
   rintro _ ⟨x, hx, y, hy, rfl⟩; exact hL.add_mem hx hy
+
 theorem inter {L₁ L₂ : Set E} (h₁ : IsNonarchimedeanLattice K L₁)
     (h₂ : IsNonarchimedeanLattice K L₂) : IsNonarchimedeanLattice K (L₁ ∩ L₂) :=
   ⟨⟨h₁.zero_mem, h₂.zero_mem⟩,
     fun _ hx _ hy ↦ ⟨h₁.add_mem hx.1 hy.1, h₂.add_mem hx.2 hy.2⟩,
     fun _ ha _ hx ↦ ⟨h₁.smul_mem ha hx.1, h₂.smul_mem ha hx.2⟩⟩
+
 theorem preimage {L : Set F} (hL : IsNonarchimedeanLattice K L) (f : E →ₗ[K] F) :
     IsNonarchimedeanLattice K (f ⁻¹' L) :=
   ⟨by simpa using hL.zero_mem, fun _ hx _ hy ↦ by simpa using hL.add_mem hx hy,
     fun _ ha _ hx ↦ by simpa using hL.smul_mem ha hx⟩
+
 theorem image {L : Set E} (hL : IsNonarchimedeanLattice K L) (f : E →ₗ[K] F) :
     IsNonarchimedeanLattice K (f '' L) :=
   ⟨⟨0, hL.zero_mem, map_zero f⟩,
     by rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
        exact ⟨x + y, hL.add_mem hx hy, map_add f x y⟩,
     by rintro a ha _ ⟨x, hx, rfl⟩; exact ⟨a • x, hL.smul_mem ha hx, map_smul f a x⟩⟩
+
 theorem smul {L : Set E} (hL : IsNonarchimedeanLattice K L) (c : K) :
     IsNonarchimedeanLattice K (c • L) := by
   have heq : c • L = (c • (LinearMap.id : E →ₗ[K] E)) '' L := by ext x; simp
   rw [heq]; exact hL.image _
+
 theorem prod {L₁ : Set E} {L₂ : Set F} (h₁ : IsNonarchimedeanLattice K L₁)
     (h₂ : IsNonarchimedeanLattice K L₂) : IsNonarchimedeanLattice K (L₁ ×ˢ L₂) :=
   ⟨⟨h₁.zero_mem, h₂.zero_mem⟩,

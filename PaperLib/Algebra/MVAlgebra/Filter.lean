@@ -59,14 +59,19 @@ variable {A : Type*} [MVAlgebra A]
 /-- `SetLike` instance for `MVAlgebra.Filter A`. -/
 instance instSetLike : SetLike (Filter A) A :=
   ⟨Filter.carrier, fun F₁ F₂ h ↦ by cases F₁; cases F₂; congr⟩
+
 /-- Inclusion partial order on `MVAlgebra.Filter A`. -/
 instance instPartialOrder : PartialOrder (Filter A) := PartialOrder.ofSetLike (Filter A)
+
 @[ext] lemma ext {F₁ F₂ : Filter A} (h : ∀ x : A, x ∈ F₁ ↔ x ∈ F₂) : F₁ = F₂ := SetLike.ext h
+
 /-- Every `MVAlgebra.Filter A` contains `mvOne`. -/
 lemma mvOne_mem (F : Filter A) : mvOne ∈ F := F.mvOne_mem'
+
 /-- Every `MVAlgebra.Filter A` is closed under `mvMul`. -/
 lemma mvMul_mem (F : Filter A) {x y : A} (hx : x ∈ F) (hy : y ∈ F) : mvMul x y ∈ F :=
   F.mvMul_mem' hx hy
+
 /-- Every `MVAlgebra.Filter A` is upward closed under `mvLe`. -/
 lemma mem_of_mvLe (F : Filter A) {x y : A} (hxy : mvLe x y) (hx : x ∈ F) : y ∈ F :=
   F.mem_of_mvLe' hxy hx
@@ -78,17 +83,23 @@ instance instInfSet : InfSet (Filter A) where
       F.mvMul_mem (Set.mem_iInter₂.mp hx F hF) (Set.mem_iInter₂.mp hy F hF),
     fun hxy hx ↦ Set.mem_iInter₂.mpr fun F hF ↦
       F.mem_of_mvLe hxy (Set.mem_iInter₂.mp hx F hF)⟩
+
 @[simp, grind =] lemma mem_sInf {s : Set (Filter A)} {x : A} : x ∈ sInf s ↔ ∀ F ∈ s, x ∈ F :=
   Set.mem_iInter₂
+
 @[simp, norm_cast] lemma coe_sInf (s : Set (Filter A)) :
     ((sInf s : Filter A) : Set A) = ⋂ F ∈ s, (F : Set A) := rfl
+
 @[simp, grind =] lemma mem_iInf {ι : Sort*} {f : ι → Filter A} {x : A} :
     x ∈ (⨅ i, f i) ↔ ∀ i, x ∈ f i := by simp [iInf]
+
 /-- Arbitrary supremum of `MVAlgebra.Filter A`. -/
 instance instSupSet : SupSet (Filter A) where sSup s := sInf {G : Filter A | ∀ F ∈ s, F ≤ G}
+
 /-- Top filter `Set.univ` of an `MVAlgebra A`. -/
 instance instTop : Top (Filter A) where
   top := ⟨Set.univ, trivial, fun _ _ ↦ trivial, fun _ _ ↦ trivial⟩
+
 /-- Bottom filter `{mvOne}` of an `MVAlgebra A`. -/
 instance instBot : Bot (Filter A) where
   bot := ⟨{mvOne}, rfl,
@@ -115,69 +126,92 @@ instance instCompleteLattice : CompleteLattice (Filter A) where
     fun _ hG _ hx ↦ mem_sInf.mpr fun _ hF ↦ hG hF hx⟩
 
 @[simp] lemma mem_top (x : A) : x ∈ (⊤ : Filter A) := trivial
+
 @[simp, norm_cast] lemma coe_top : ((⊤ : Filter A) : Set A) = Set.univ := rfl
+
 @[simp, grind =] lemma mem_bot {x : A} : x ∈ (⊥ : Filter A) ↔ x = mvOne := Set.mem_singleton_iff
+
 @[simp, norm_cast] lemma coe_bot : ((⊥ : Filter A) : Set A) = {mvOne} := rfl
+
 @[simp, grind =] lemma mem_inf {F₁ F₂ : Filter A} {x : A} : x ∈ F₁ ⊓ F₂ ↔ x ∈ F₁ ∧ x ∈ F₂ := Iff.rfl
+
 @[simp, norm_cast] lemma coe_inf (F₁ F₂ : Filter A) :
     ((F₁ ⊓ F₂ : Filter A) : Set A) = (F₁ : Set A) ∩ (F₂ : Set A) := rfl
 
 /-- Every MV-filter is closed under iterated multiplicative powers `mvPow`. -/
 theorem mvPow_mem (F : Filter A) {x : A} (hx : x ∈ F) (n : ℕ) : mvPow x n ∈ F := by
   induction n with | zero => exact F.mvOne_mem | succ n ih => exact F.mvMul_mem ih hx
+
 /-- Left join closure: `x ∈ F → mvSup x y ∈ F`. -/
 theorem mvSup_mem_left (F : Filter A) {x : A} (hx : x ∈ F) (y : A) : mvSup x y ∈ F :=
   F.mem_of_mvLe (mvLe_mvSup_left x y) hx
+
 /-- Right join closure: `y ∈ F → mvSup x y ∈ F`. -/
 theorem mvSup_mem_right (F : Filter A) (x : A) {y : A} (hy : y ∈ F) : mvSup x y ∈ F :=
   F.mem_of_mvLe (mvLe_mvSup_right x y) hy
+
 /-- Left `mvAdd` closure: `x ∈ F → mvAdd x y ∈ F`. -/
 theorem mvAdd_mem_left (F : Filter A) {x : A} (hx : x ∈ F) (y : A) : mvAdd x y ∈ F :=
   F.mem_of_mvLe (mvLe_mvAdd_left x y) hx
+
 /-- Right `mvAdd` closure: `y ∈ F → mvAdd x y ∈ F`. -/
 theorem mvAdd_mem_right (F : Filter A) (x : A) {y : A} (hy : y ∈ F) : mvAdd x y ∈ F :=
   F.mem_of_mvLe (mvLe_mvAdd_right x y) hy
+
 @[simp, grind =] theorem mvInf_mem_iff (F : Filter A) {x y : A} :
     mvInf x y ∈ F ↔ x ∈ F ∧ y ∈ F :=
   ⟨fun h ↦ ⟨F.mem_of_mvLe (mvInf_le_left x y) h, F.mem_of_mvLe (mvInf_le_right x y) h⟩,
    fun ⟨hx, hy⟩ ↦ F.mem_of_mvLe (mvMul_le_mvInf x y) (F.mvMul_mem hx hy)⟩
+
 @[simp, grind =] theorem mvMul_mem_iff (F : Filter A) {x y : A} :
     mvMul x y ∈ F ↔ x ∈ F ∧ y ∈ F :=
   ⟨fun h ↦ ⟨F.mem_of_mvLe (mvMul_le_left x y) h, F.mem_of_mvLe (mvMul_le_right x y) h⟩,
    fun ⟨hx, hy⟩ ↦ F.mvMul_mem hx hy⟩
+
 /-- Modus ponens in an MV-filter: `x ∈ F → mvImp x y ∈ F → y ∈ F`. -/
 theorem mem_of_mvImp_mem (F : Filter A) {x y : A} (hx : x ∈ F) (hxy : mvImp x y ∈ F) : y ∈ F :=
   F.mem_of_mvLe (mvInf_le_right x y) ((mvInf_eq_mvMul_mvImp x y).symm ▸ F.mvMul_mem hx hxy)
+
 /-- Right weakening into an MV-filter: `y ∈ F → mvImp x y ∈ F`. -/
 theorem mvImp_mem_of_mem_right (F : Filter A) (x : A) {y : A} (hy : y ∈ F) : mvImp x y ∈ F := by
   rw [mvImp_def]; exact F.mvAdd_mem_right (mvNeg x) hy
+
 /-- Negative-antecedent implication in an MV-filter: `mvNeg x ∈ F → mvImp x y ∈ F`. -/
 theorem mvImp_mem_of_mvNeg_mem (F : Filter A) {x : A} (hx : mvNeg x ∈ F) (y : A) :
     mvImp x y ∈ F := by rw [mvImp_def]; exact F.mvAdd_mem_left hx y
+
 theorem mvImp_mem_iff_of_mem (F : Filter A) {x : A} (hx : x ∈ F) (y : A) :
     mvImp x y ∈ F ↔ y ∈ F := ⟨F.mem_of_mvImp_mem hx, F.mvImp_mem_of_mem_right x⟩
+
 /-- Syllogism closure: `mvImp x y ∈ F → mvImp y z ∈ F → mvImp x z ∈ F`. -/
 theorem mvImp_trans_mem (F : Filter A) {x y z : A} (hxy : mvImp x y ∈ F) (hyz : mvImp y z ∈ F) :
     mvImp x z ∈ F := by
   have hle := mvNeg_mvLe_mvNeg_iff.mpr (mvSub_triangle x y z)
   rw [mvNeg_mvAdd, mvNeg_mvSub, mvNeg_mvSub, mvNeg_mvSub] at hle
   exact F.mem_of_mvLe hle (F.mvMul_mem hxy hyz)
+
 /-- Reflexivity implication membership: `mvImp x x ∈ F`. -/
 theorem mvImp_self_mem (F : Filter A) (x : A) : mvImp x x ∈ F := by
   rw [mvImp_self]; exact F.mvOne_mem
+
 /-- Contravariant closure for `mvNeg`: `mvLe y x → mvNeg x ∈ F → mvNeg y ∈ F`. -/
 theorem mvNeg_mem_of_mvLe (F : Filter A) {x y : A} (hyx : mvLe y x) (hx : mvNeg x ∈ F) :
     mvNeg y ∈ F := F.mem_of_mvLe (mvNeg_mvLe_mvNeg_iff.mpr hyx) hx
+
 /-- Negation of `mvZero` always belongs to `F`. -/
 theorem mvNeg_mvZero_mem (F : Filter A) : mvNeg (mvZero : A) ∈ F := F.mvOne_mem
+
 theorem mvNeg_mvSub_mem_iff (F : Filter A) {x y : A} :
     mvNeg (mvSub x y) ∈ F ↔ mvImp x y ∈ F := by rw [mvNeg_mvSub]
+
 theorem mvNeg_mvDist_mem_iff (F : Filter A) {x y : A} :
     mvNeg (mvDist x y) ∈ F ↔ mvImp x y ∈ F ∧ mvImp y x ∈ F := by
   rw [mvDist_def, mvNeg_mvAdd, mvNeg_mvSub, mvNeg_mvSub, F.mvMul_mem_iff]
+
 theorem eq_top_iff_mvZero_mem (F : Filter A) : F = ⊤ ↔ mvZero ∈ F :=
   ⟨fun h ↦ h ▸ mem_top mvZero,
    fun h0 ↦ ext fun x ↦ ⟨fun _ ↦ trivial, fun _ ↦ F.mem_of_mvLe (zero_mvLe x) h0⟩⟩
+
 /-- If both `x` and `mvNeg x` belong to `F`, then `F = ⊤`. -/
 theorem eq_top_of_mem_of_mvNeg_mem (F : Filter A) {x : A} (hx : x ∈ F) (hnx : mvNeg x ∈ F) :
     F = ⊤ := F.eq_top_iff_mvZero_mem.mpr (mvMul_mvNeg_self x ▸ F.mvMul_mem hx hnx)
@@ -206,22 +240,30 @@ def negEquivIdeal : Filter A ≃o Ideal A where
     rwa [mvNeg_neg] at h', fun h _ hx ↦ h hx⟩
 
 lemma coe_negEquivIdeal (F : Filter A) : (negEquivIdeal F : Set A) = {x : A | mvNeg x ∈ F} := rfl
+
 @[simp, grind =] lemma mem_negEquivIdeal {F : Filter A} {x : A} :
     x ∈ negEquivIdeal F ↔ mvNeg x ∈ F := Iff.rfl
+
 @[simp, grind =] lemma mem_negEquivIdeal_symm {I : Ideal A} {x : A} :
     x ∈ negEquivIdeal.symm I ↔ mvNeg x ∈ I := Iff.rfl
+
 /-- Negated membership in `negEquivIdeal F` reduces to membership in `F`. -/
 @[grind =] theorem mvNeg_mem_negEquivIdeal {F : Filter A} {x : A} :
     mvNeg x ∈ negEquivIdeal F ↔ x ∈ F := by rw [mem_negEquivIdeal, mvNeg_neg]
+
 /-- Negated membership in `negEquivIdeal.symm I` reduces to membership in `I`. -/
 @[grind =] theorem mvNeg_mem_negEquivIdeal_symm {I : Ideal A} {x : A} :
     mvNeg x ∈ negEquivIdeal.symm I ↔ x ∈ I := by rw [mem_negEquivIdeal_symm, mvNeg_neg]
+
 lemma negEquivIdeal_top : negEquivIdeal (⊤ : Filter A) = ⊤ := Ideal.ext fun _ ↦ Iff.rfl
+
 lemma negEquivIdeal_bot : negEquivIdeal (⊥ : Filter A) = ⊥ := Ideal.ext fun x ↦ by
   rw [mem_negEquivIdeal, mem_bot, Ideal.mem_bot]
   exact ⟨fun h ↦ by have h' := congrArg mvNeg h; rwa [mvNeg_neg, mvNeg_one] at h',
     fun h ↦ by rw [h]; rfl⟩
+
 lemma negEquivIdeal_symm_top : negEquivIdeal.symm (⊤ : Ideal A) = ⊤ := ext fun _ ↦ Iff.rfl
+
 lemma negEquivIdeal_symm_bot : negEquivIdeal.symm (⊥ : Ideal A) = ⊥ :=
   negEquivIdeal.injective (by rw [negEquivIdeal.apply_symm_apply, negEquivIdeal_bot])
 
@@ -277,8 +319,10 @@ def setoid (F : Filter A) : Setoid A where
   r x y := mvImp x y ∈ F ∧ mvImp y x ∈ F
   iseqv := ⟨fun x ↦ ⟨F.mvImp_self_mem x, F.mvImp_self_mem x⟩, fun h ↦ ⟨h.2, h.1⟩,
     fun hxy hyz ↦ ⟨F.mvImp_trans_mem hxy.1 hyz.1, F.mvImp_trans_mem hyz.2 hxy.2⟩⟩
+
 @[simp] theorem setoid_rel_iff (F : Filter A) (x y : A) :
     F.setoid.r x y ↔ mvImp x y ∈ F ∧ mvImp y x ∈ F := Iff.rfl
+
 /-- `F.setoid` coincides pointwise with the dual ideal setoid `(negEquivIdeal F).setoid`. -/
 theorem setoid_rel_iff_negEquivIdeal (F : Filter A) (x y : A) :
     F.setoid.r x y ↔ (negEquivIdeal F).setoid.r x y := by
@@ -298,9 +342,11 @@ def toCongruence (F : Filter A) : MVCongruence A where
     have swap : ∀ a b : A, mvImp (mvNeg a) (mvNeg b) = mvImp b a := fun a b ↦ by
       rw [mvImp_def, mvNeg_neg, mvAdd_comm, ← mvImp_def]
     exact ⟨by rw [swap]; exact hxy.2, by rw [swap]; exact hxy.1⟩
+
 /-- Membership in `F.toCongruence` unfolds to `mvImp x y ∈ F ∧ mvImp y x ∈ F`. -/
 lemma mem_toCongruence {F : Filter A} {x y : A} :
     (x, y) ∈ F.toCongruence ↔ mvImp x y ∈ F ∧ mvImp y x ∈ F := Iff.rfl
+
 @[simp] lemma toFilter_toCongruence (F : Filter A) : F.toCongruence.toFilter = F :=
   ext fun x ↦ by
     change mvImp x mvOne ∈ F ∧ mvImp mvOne x ∈ F ↔ x ∈ F
@@ -333,8 +379,10 @@ def orderIsoFilter : MVCongruence A ≃o MVAlgebra.Filter A where
     refine ⟨fun h ⟨x, y⟩ hp ↦ ?_, fun h x hx ↦ h (x := (x, MVAlgebra.mvOne)) hx⟩
     rw [← toCongruence_toFilter c₂, MVAlgebra.Filter.mem_toCongruence]
     rw [← toCongruence_toFilter c₁, MVAlgebra.Filter.mem_toCongruence] at hp; exact ⟨h hp.1, h hp.2⟩
+
 @[simp, grind =] lemma orderIsoFilter_apply (c : MVCongruence A) :
     orderIsoFilter c = c.toFilter := rfl
+
 @[simp, grind =] lemma orderIsoFilter_symm_apply (F : MVAlgebra.Filter A) :
     orderIsoFilter.symm F = F.toCongruence := rfl
 
@@ -348,18 +396,26 @@ variable {A : Type*} [MVAlgebra A]
 
 /-- MV-filter generated by a subset `S : Set A`. -/
 def span (S : Set A) : Filter A := sInf {F : Filter A | S ⊆ F}
+
 lemma span_def (S : Set A) : span S = sInf {F : Filter A | S ⊆ F} := rfl
+
 /-- Every generating subset `S` is contained in `span S`. -/
 lemma subset_span (S : Set A) : S ⊆ span S := fun _ hx ↦ mem_sInf.mpr fun _ hF ↦ hF hx
+
 @[simp, grind =] lemma span_le {S : Set A} {F : Filter A} : span S ≤ F ↔ S ⊆ F :=
   ⟨fun h _ hx ↦ h (subset_span S hx), fun h _ hx ↦ mem_sInf.mp hx F h⟩
+
 /-- Galois insertion between `Filter.span` and carrier coercion `SetLike.coe`. -/
 def gi : GaloisInsertion (span : Set A → Filter A) SetLike.coe :=
   GaloisInsertion.monotoneIntro (fun _ _ h ↦ h) (fun _ _ h ↦ span_le.mpr (h.trans (subset_span _)))
     subset_span fun F ↦ le_antisymm (span_le.mpr Set.Subset.rfl) (subset_span (F : Set A))
+
 @[simp] lemma span_empty : span (∅ : Set A) = ⊥ := gi.gc.l_bot
+
 @[simp] lemma span_univ : span (Set.univ : Set A) = ⊤ := eq_top_iff.mpr (subset_span Set.univ)
+
 @[simp] lemma span_eq_self (F : Filter A) : span (F : Set A) = F := gi.l_u_eq F
+
 /-- `Filter.span` sends set unions to filter joins. -/
 lemma span_union (S T : Set A) : span (S ∪ T) = span S ⊔ span T := gi.gc.l_sup
 
@@ -403,25 +459,34 @@ def principal (a : A) : Filter A :=
   ⟨{x : A | ∃ n : ℕ, mvLe (mvPow a n) x}, ⟨0, mvLe_refl mvOne⟩,
    fun ⟨m, hm⟩ ⟨n, hn⟩ ↦ ⟨m + n, (mvPow_add a m n).symm ▸ mvMul_mono hm hn⟩,
    fun hxy ⟨n, hn⟩ ↦ ⟨n, mvLe_trans hn hxy⟩⟩
+
 lemma principal_def (a : A) :
     (principal a : Set A) = {x : A | ∃ n : ℕ, mvLe (mvPow a n) x} := rfl
+
 @[simp, grind =] theorem mem_principal_iff {a x : A} :
     x ∈ principal a ↔ ∃ n : ℕ, mvLe (mvPow a n) x := Iff.rfl
+
 /-- Every element belongs to the principal filter it generates. -/
 theorem mem_principal_self (a : A) : a ∈ principal a := ⟨1, (mvPow_one a).symm ▸ mvLe_refl a⟩
+
 @[simp, grind =] theorem principal_le_iff {a : A} {F : Filter A} : principal a ≤ F ↔ a ∈ F :=
   ⟨fun h ↦ h (mem_principal_self a), fun ha _ ⟨n, hx⟩ ↦ F.mem_of_mvLe hx (F.mvPow_mem ha n)⟩
+
 @[simp] theorem span_singleton (a : A) : span ({a} : Set A) = principal a :=
   le_antisymm (span_le.mpr (Set.singleton_subset_iff.mpr (mem_principal_self a)))
     (principal_le_iff.mpr (subset_span _ (Set.mem_singleton a)))
+
 @[simp] theorem principal_mvOne : principal (mvOne : A) = ⊥ :=
   le_antisymm (principal_le_iff.mpr (mvOne_mem ⊥)) bot_le
+
 @[simp] theorem principal_mvZero : principal (mvZero : A) = ⊤ :=
   eq_top_iff.mpr ((eq_top_iff_mvZero_mem _).mpr (mem_principal_self mvZero)).ge
+
 @[simp] theorem negEquivIdeal_principal (a : A) :
     negEquivIdeal (principal a) = Ideal.principal (mvNeg a) := by
   refine Ideal.ext fun x ↦ ?_; rw [mem_negEquivIdeal, mem_principal_iff, Ideal.mem_principal_iff]
   exact exists_congr fun n ↦ by rw [← mvNeg_mvLe_mvNeg_iff, mvNeg_neg, mvNeg_mvPow]
+
 @[simp] theorem negEquivIdeal_symm_principal (a : A) :
     negEquivIdeal.symm (Ideal.principal a) = principal (mvNeg a) :=
   negEquivIdeal.injective
@@ -434,6 +499,7 @@ theorem principal_sup (a b : A) : principal a ⊔ principal b = principal (mvInf
   (principal_le_iff.mpr ((principal a ⊔ principal b).mvInf_mem_iff.mpr
     ⟨(@le_sup_left (Filter A) _ _ _) (mem_principal_self a),
      (@le_sup_right (Filter A) _ _ _) (mem_principal_self b)⟩))
+
 /-- Join of principal filters via `mvMul`: `principal a ⊔ principal b = principal (mvMul a b)`. -/
 theorem principal_sup_eq_mvMul (a b : A) : principal a ⊔ principal b = principal (mvMul a b) :=
   le_antisymm
@@ -442,6 +508,7 @@ theorem principal_sup_eq_mvMul (a b : A) : principal a ⊔ principal b = princip
     (principal_le_iff.mpr ((principal a ⊔ principal b).mvMul_mem
       ((@le_sup_left (Filter A) _ _ _) (mem_principal_self a))
       ((@le_sup_right (Filter A) _ _ _) (mem_principal_self b))))
+
 /-- Meet of principal filters: `principal a ⊓ principal b = principal (mvSup a b)`. -/
 theorem principal_inf (a b : A) : principal a ⊓ principal b = principal (mvSup a b) := by
   apply negEquivIdeal.injective
@@ -501,17 +568,24 @@ def comap (f : MVHom A B) (G : Filter B) : Filter A :=
   ⟨f ⁻¹' G, by rw [Set.mem_preimage, f.map_mvOne]; exact G.mvOne_mem,
    fun hx hy ↦ by rw [Set.mem_preimage, f.map_mvMul]; exact G.mvMul_mem hx hy,
    fun hxy hx ↦ G.mem_of_mvLe (f.map_mvLe hxy) hx⟩
+
 @[simp, grind =] lemma mem_comap {f : MVHom A B} {G : Filter B} {x : A} :
     x ∈ G.comap f ↔ f x ∈ G := Iff.rfl
+
 lemma comap_def (f : MVHom A B) (G : Filter B) : (G.comap f : Set A) = f ⁻¹' G := rfl
+
 @[simp] lemma comap_id (F : Filter A) : F.comap (MVHom.id A) = F := rfl
+
 /-- Contravariant functoriality of `Filter.comap`. -/
 lemma comap_comp (g : MVHom B C) (f : MVHom A B) (H : Filter C) :
     H.comap (g.comp f) = (H.comap g).comap f := rfl
+
 @[simp] lemma comap_top (f : MVHom A B) : (⊤ : Filter B).comap f = ⊤ := rfl
+
 /-- Preimage preserves binary meets of filters. -/
 lemma comap_inf (f : MVHom A B) (G₁ G₂ : Filter B) :
     (G₁ ⊓ G₂).comap f = G₁.comap f ⊓ G₂.comap f := rfl
+
 /-- `negEquivIdeal` commutes with `comap`. -/
 theorem negEquivIdeal_comap (f : MVHom A B) (G : Filter B) :
     negEquivIdeal (G.comap f) = (negEquivIdeal G).comap f := Ideal.ext fun x ↦ by
@@ -519,18 +593,23 @@ theorem negEquivIdeal_comap (f : MVHom A B) (G : Filter B) :
 
 /-- Generated image filter `span (f '' F)` along an MV-homomorphism `f : MVHom A B`. -/
 def map (f : MVHom A B) (F : Filter A) : Filter B := span (f '' F)
+
 lemma map_def (f : MVHom A B) (F : Filter A) : F.map f = span (f '' F) := rfl
+
 /-- `(Filter.map f, Filter.comap f)` forms a Galois connection. -/
 theorem gc_map_comap (f : MVHom A B) : GaloisConnection (map f) (comap f) :=
   fun _ _ ↦ span_le.trans Set.image_subset_iff
+
 @[simp] lemma map_id (F : Filter A) : F.map (MVHom.id A) = F := by
   rw [map_def, MVHom.coe_id, Set.image_id, span_eq_self]
+
 /-- Covariant functoriality of `Filter.map`. -/
 lemma map_comp (g : MVHom B C) (f : MVHom A B) (F : Filter A) :
     F.map (g.comp f) = (F.map f).map g := by
   refine le_antisymm ?_ ?_
   · rw [gc_map_comap, comap_comp]; exact (gc_map_comap f _ _).mp ((gc_map_comap g _ _).mp le_rfl)
   · rw [gc_map_comap, gc_map_comap, ← comap_comp]; exact (gc_map_comap (g.comp f)).le_u_l F
+
 @[simp] lemma map_bot (f : MVHom A B) : (⊥ : Filter A).map f = ⊥ := (gc_map_comap f).l_bot
 
 /-- Membership characterization for `F.map f`: `y ∈ F.map f ↔ ∃ x ∈ F, mvLe (f x) y`. -/
@@ -558,14 +637,19 @@ theorem mem_map_iff_of_surjective {f : MVHom A B} (hf : Function.Surjective f)
 
 /-- Cokernel filter `coker f = {x | f x = mvOne}` of an MV-homomorphism `f : MVHom A B`. -/
 def coker (f : MVHom A B) : Filter A := (⊥ : Filter B).comap f
+
 lemma coker_def (f : MVHom A B) : coker f = (⊥ : Filter B).comap f := rfl
+
 @[simp, grind =] theorem mem_coker {f : MVHom A B} {x : A} : x ∈ coker f ↔ f x = mvOne := mem_bot
+
 @[simp] lemma coker_id : coker (MVHom.id A) = ⊥ := rfl
+
 @[simp] theorem negEquivIdeal_coker (f : MVHom A B) : negEquivIdeal (coker f) = Ideal.ker f :=
   Ideal.ext fun x ↦ by
     rw [mem_negEquivIdeal, mem_coker, Ideal.mem_ker, f.map_mvNeg]
     exact ⟨fun h ↦ by have h' := congrArg mvNeg h; rwa [mvNeg_neg, mvNeg_one] at h',
       fun h ↦ by rw [h]; rfl⟩
+
 /-- An `MVHom f` is injective if and only if `coker f = ⊥`. -/
 theorem coker_eq_bot_iff_injective (f : MVHom A B) : coker f = ⊥ ↔ Function.Injective f := by
   rw [← negEquivIdeal.injective.eq_iff, negEquivIdeal_coker, negEquivIdeal_bot,
@@ -578,28 +662,38 @@ variable {A : Type*} [MVAlgebra A]
 
 /-- Properness of an `MVAlgebra.Filter A` (`mvZero ∉ F`). -/
 def IsProper (F : Filter A) : Prop := mvZero ∉ F
+
 @[simp, grind =] lemma isProper_iff (F : Filter A) : F.IsProper ↔ mvZero ∉ F := Iff.rfl
+
 theorem isProper_iff_ne_top (F : Filter A) : F.IsProper ↔ F ≠ ⊤ :=
   not_congr F.eq_top_iff_mvZero_mem.symm
+
 /-- `⊤` is never proper. -/
 theorem not_isProper_top : ¬ (⊤ : Filter A).IsProper := fun h ↦ h (mem_top mvZero)
+
 theorem isProper_bot_iff_nontrivial : (⊥ : Filter A).IsProper ↔ Nontrivial A := by
   rw [isProper_iff, mem_bot, nontrivial_iff_mvOne_ne_mvZero, ne_comm]
+
 theorem negEquivIdeal_isProper_iff (F : Filter A) : (negEquivIdeal F).IsProper ↔ F.IsProper := by
   rw [Ideal.isProper_iff, mem_negEquivIdeal, mvNeg_one, isProper_iff]
 
 /-- Primality of an `MVAlgebra.Filter A`: `P ≠ ⊤` and `mvSup x y ∈ P → x ∈ P ∨ y ∈ P`. -/
 def IsPrime (P : Filter A) : Prop := P ≠ ⊤ ∧ ∀ ⦃x y : A⦄, mvSup x y ∈ P → x ∈ P ∨ y ∈ P
+
 @[simp, grind =] lemma isPrime_iff (P : Filter A) :
     P.IsPrime ↔ P ≠ ⊤ ∧ ∀ ⦃x y : A⦄, mvSup x y ∈ P → x ∈ P ∨ y ∈ P := Iff.rfl
+
 /-- Every prime filter is distinct from `⊤`. -/
 theorem IsPrime.ne_top {P : Filter A} (hP : P.IsPrime) : P ≠ ⊤ := hP.1
+
 /-- Every prime filter is proper. -/
 theorem IsPrime.isProper {P : Filter A} (hP : P.IsPrime) : P.IsProper :=
   P.isProper_iff_ne_top.mpr hP.1
+
 /-- Primality disjunction: `mvSup x y ∈ P → x ∈ P ∨ y ∈ P`. -/
 theorem IsPrime.mem_or_mem {P : Filter A} (hP : P.IsPrime) {x y : A} (h : mvSup x y ∈ P) :
     x ∈ P ∨ y ∈ P := hP.2 h
+
 /-- `⊤` is never prime. -/
 theorem not_isPrime_top : ¬ (⊤ : Filter A).IsPrime := fun h ↦ h.ne_top rfl
 
@@ -621,16 +715,21 @@ theorem comap_isPrime {B : Type*} [MVAlgebra B] (f : MVHom A B) {P : Filter B} (
 
 /-- Maximality of an `MVAlgebra.Filter A`: `M ≠ ⊤` and `M < G → G = ⊤`. -/
 def IsMaximal (M : Filter A) : Prop := M ≠ ⊤ ∧ ∀ ⦃G : Filter A⦄, M < G → G = ⊤
+
 @[simp, grind =] lemma isMaximal_iff (M : Filter A) :
     M.IsMaximal ↔ M ≠ ⊤ ∧ ∀ ⦃G : Filter A⦄, M < G → G = ⊤ := Iff.rfl
+
 /-- Every maximal filter is distinct from `⊤`. -/
 theorem IsMaximal.ne_top {M : Filter A} (hM : M.IsMaximal) : M ≠ ⊤ := hM.1
+
 /-- Every maximal filter is proper. -/
 theorem IsMaximal.isProper {M : Filter A} (hM : M.IsMaximal) : M.IsProper :=
   M.isProper_iff_ne_top.mpr hM.1
+
 /-- Any filter above a maximal filter `M` equals `M` or `⊤`. -/
 theorem IsMaximal.eq_or_eq_top {M : Filter A} (hM : M.IsMaximal) {G : Filter A} (hMG : M ≤ G) :
     G = M ∨ G = ⊤ := (eq_or_lt_of_le hMG).imp Eq.symm (fun h ↦ hM.2 h)
+
 /-- `⊤` is never maximal. -/
 theorem not_isMaximal_top : ¬ (⊤ : Filter A).IsMaximal := fun h ↦ h.ne_top rfl
 
@@ -647,6 +746,7 @@ theorem negEquivIdeal_isMaximal_iff (M : Filter A) :
 /-- Every maximal filter is prime. -/
 theorem IsMaximal.isPrime {M : Filter A} (hM : M.IsMaximal) : M.IsPrime :=
   (negEquivIdeal_isPrime_iff M).mp ((negEquivIdeal_isMaximal_iff M).mpr hM).isPrime
+
 /-- Every proper filter is contained in a maximal filter. -/
 theorem IsProper.exists_le_isMaximal {F : Filter A} (hF : F.IsProper) :
     ∃ M : Filter A, M.IsMaximal ∧ F ≤ M := by
@@ -669,6 +769,7 @@ theorem sInf_isPrime_ge_eq (F : Filter A) : sInf {P : Filter A | P.IsPrime ∧ F
   refine le_antisymm (fun x hx ↦ ?_) (le_sInf fun _ hP ↦ hP.2)
   by_contra hxF; obtain ⟨P, hP, hFP, hxP⟩ := F.exists_isPrime_le_and_notMem hxF
   exact hxP (mem_sInf.mp hx P ⟨hP, hFP⟩)
+
 /-- The intersection of all prime filters of `A` is `⊥ = {mvOne}`. -/
 theorem sInf_isPrime_eq_bot : sInf {P : Filter A | P.IsPrime} = (⊥ : Filter A) := by
   simpa using sInf_isPrime_ge_eq (⊥ : Filter A)
@@ -682,17 +783,22 @@ variable {A B : Type*} [MVAlgebra A] [MVAlgebra B]
 
 /-- Quotient carrier `A / F` modulo `F.setoid`. -/
 def Quotient (F : Filter A) : Type _ := _root_.Quotient F.setoid
+
 /-- Canonical projection `A → A / F`. -/
 def quotientMk (F : Filter A) (x : A) : F.Quotient := _root_.Quotient.mk F.setoid x
+
 lemma quotientMk_def (F : Filter A) (x : A) :
     F.quotientMk x = _root_.Quotient.mk F.setoid x := rfl
+
 /-- The canonical projection `Filter.quotientMk F` is surjective. -/
 theorem quotientMk_surjective (F : Filter A) : Function.Surjective F.quotientMk :=
   _root_.Quotient.mk_surjective
+
 /-- Induction principle on `F.Quotient`. -/
 @[elab_as_elim] theorem quotient_induction_on {F : Filter A} {motive : F.Quotient → Prop}
     (q : F.Quotient) (h : ∀ x : A, motive (F.quotientMk x)) : motive q :=
   _root_.Quotient.inductionOn q h
+
 @[simp, grind =] theorem quotientMk_eq_iff (F : Filter A) {x y : A} :
     F.quotientMk x = F.quotientMk y ↔ mvImp x y ∈ F ∧ mvImp y x ∈ F :=
   @_root_.Quotient.eq A F.setoid x y
@@ -719,34 +825,50 @@ variable (F : Filter A)
 
 /-- Canonical surjective quotient MV-homomorphism `A → F.Quotient`. -/
 def quotientMkHom : MVHom A F.Quotient := ⟨F.quotientMk, rfl, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] lemma quotientMkHom_apply (x : A) : F.quotientMkHom x = F.quotientMk x := rfl
+
 /-- The canonical quotient MV-homomorphism `F.quotientMkHom` is surjective. -/
 theorem quotientMkHom_surjective : Function.Surjective F.quotientMkHom := F.quotientMk_surjective
+
 @[simp, grind =] lemma quotientMk_mvZero : F.quotientMk mvZero = mvZero := rfl
+
 @[simp, grind =] lemma quotientMk_mvOne : F.quotientMk mvOne = mvOne := rfl
+
 @[simp, grind =] lemma quotientMk_mvNeg (x : A) :
     F.quotientMk (mvNeg x) = mvNeg (F.quotientMk x) := rfl
+
 @[simp, grind =] lemma quotientMk_mvAdd (x y : A) :
     F.quotientMk (mvAdd x y) = mvAdd (F.quotientMk x) (F.quotientMk y) := rfl
+
 @[simp, grind =] lemma quotientMk_mvMul (x y : A) :
     F.quotientMk (mvMul x y) = mvMul (F.quotientMk x) (F.quotientMk y) := rfl
+
 @[simp, grind =] lemma quotientMk_mvSub (x y : A) :
     F.quotientMk (mvSub x y) = mvSub (F.quotientMk x) (F.quotientMk y) := rfl
+
 @[simp, grind =] lemma quotientMk_mvImp (x y : A) :
     F.quotientMk (mvImp x y) = mvImp (F.quotientMk x) (F.quotientMk y) := rfl
+
 @[simp, grind =] lemma quotientMk_mvSup (x y : A) :
     F.quotientMk (mvSup x y) = mvSup (F.quotientMk x) (F.quotientMk y) := rfl
+
 @[simp, grind =] lemma quotientMk_mvInf (x y : A) :
     F.quotientMk (mvInf x y) = mvInf (F.quotientMk x) (F.quotientMk y) := rfl
+
 @[simp, grind =] lemma quotientMk_mvPow (x : A) (n : ℕ) :
     F.quotientMk (mvPow x n) = mvPow (F.quotientMk x) n := F.quotientMkHom.map_mvPow x n
+
 @[simp, grind =] theorem quotientMk_eq_one_iff {x : A} : F.quotientMk x = mvOne ↔ x ∈ F := by
   rw [← F.quotientMk_mvOne, F.quotientMk_eq_iff, mvImp_one, one_mvImp, and_iff_right F.mvOne_mem]
+
 @[simp] theorem coker_quotientMkHom : coker F.quotientMkHom = F :=
   ext fun _ ↦ F.quotientMk_eq_one_iff
+
 @[simp, grind =] theorem quotientMk_mvLe_iff {x y : A} :
     mvLe (F.quotientMk x) (F.quotientMk y) ↔ mvImp x y ∈ F := by
   rw [mvLe_iff_mvImp_eq_one, ← F.quotientMk_mvImp, F.quotientMk_eq_one_iff]
+
 /-- The quotient `F.Quotient` is nontrivial if and only if `F` is proper. -/
 theorem nontrivial_quotient_iff_isProper : Nontrivial F.Quotient ↔ F.IsProper := by
   rw [nontrivial_iff_mvOne_ne_mvZero, ← F.quotientMk_mvZero, ne_eq, eq_comm,
@@ -764,8 +886,10 @@ def quotientLift (f : MVHom A B) (hf : F ≤ coker f) : MVHom F.Quotient B where
 
 @[simp, grind =] lemma quotientLift_quotientMk (f : MVHom A B) (hf : F ≤ coker f) (x : A) :
     F.quotientLift f hf (F.quotientMk x) = f x := rfl
+
 @[simp] lemma quotientLift_comp_quotientMkHom (f : MVHom A B) (hf : F ≤ coker f) :
     (F.quotientLift f hf).comp F.quotientMkHom = f := MVHom.ext fun _ ↦ rfl
+
 /-- Uniqueness of the universal factorization out of `F.Quotient`. -/
 theorem quotientLift_unique {f : MVHom A B} (hf : F ≤ coker f) {g : MVHom F.Quotient B}
     (hg : g.comp F.quotientMkHom = f) : g = F.quotientLift f hf := by
@@ -781,8 +905,10 @@ def quotientLiftEquiv : {f : MVHom A B // F ≤ coker f} ≃ MVHom F.Quotient B 
        g.map_mvOne]⟩,
    fun f ↦ Subtype.ext (F.quotientLift_comp_quotientMkHom f.1 f.2),
    fun g ↦ (F.quotientLift_unique _ rfl).symm⟩
+
 @[simp, grind =] lemma quotientLiftEquiv_apply (f : {f : MVHom A B // F ≤ coker f}) :
     F.quotientLiftEquiv B f = F.quotientLift f.1 f.2 := rfl
+
 @[simp, grind =] lemma coe_quotientLiftEquiv_symm_apply (g : MVHom F.Quotient B) :
     ((F.quotientLiftEquiv B).symm g : MVHom A B) = g.comp F.quotientMkHom := rfl
 
@@ -799,8 +925,10 @@ def quotientEquivIdealQuotient : MVEquiv F.Quotient (negEquivIdeal F).Quotient :
     left_inv q := by induction q using F.quotient_induction_on with | _ x => rfl
     right_inv q := by induction q using Ideal.quotient_induction_on with | _ x => rfl
     map_mvZero' := fwd.map_mvZero, map_mvNeg' := fwd.map_mvNeg, map_mvAdd' := fwd.map_mvAdd }
+
 @[simp, grind =] lemma quotientEquivIdealQuotient_quotientMk (x : A) :
     F.quotientEquivIdealQuotient (F.quotientMk x) = (negEquivIdeal F).quotientMk x := rfl
+
 @[simp, grind =] lemma quotientEquivIdealQuotient_symm_quotientMk (x : A) :
     F.quotientEquivIdealQuotient.symm ((negEquivIdeal F).quotientMk x) = F.quotientMk x := rfl
 

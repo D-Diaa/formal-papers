@@ -9,9 +9,8 @@ public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.NarrowTiltNoise
 
 Combines `narrowWedge_tilt_init_sum_le`, `narrowWedge_tilt_drift_sum_le`, and
 `narrowWedge_tilt_noise_sum_le` with `gronwall_volterra_narrowWedge` to obtain uniform-in-`(N, R)`
-tilted $L^2$ envelopes, passes $R \to \infty$ to deduce microscopic exponential $L^2$ and
-uniform-in-$r$ exponential $L^1$ envelopes, and transfers them to any subsequential weak limit `ν`
-of `patchedNarrowTimeInterp`.
+tilted $L^2$ envelopes, and passes $R \to \infty$ to deduce microscopic exponential $L^2$ and
+uniform-in-$r$ exponential $L^1$ envelopes.
 -/
 
 @[expose] public section

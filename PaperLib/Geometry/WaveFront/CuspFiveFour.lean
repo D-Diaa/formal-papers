@@ -742,6 +742,7 @@ end InvariantAndNecessity
 section SmoothSufficiency
 
 private abbrev proj0 : ℝ² →L[ℝ] ℝ := EuclideanSpace.proj 0
+
 private abbrev proj1 : ℝ² →L[ℝ] ℝ := EuclideanSpace.proj 1
 
 private def linearEquivOfBasis2 (v₁ v₂ : ℝ²) (hdet : curveDet2 v₁ v₂ ≠ 0) : ℝ² ≃L[ℝ] ℝ² :=

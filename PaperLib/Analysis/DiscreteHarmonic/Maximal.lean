@@ -111,6 +111,7 @@ theorem discreteMaximal_eq_cube (x : ℤ → ℝ) (m : ℤ) :
 
 theorem discreteCubeMaximal_nonneg {d : ℕ} (x : (Fin d → ℤ) → ℝ) (m : Fin d → ℤ) :
     0 ≤ discreteCubeMaximal x m := ENNReal.toReal_nonneg
+
 theorem discreteMaximal_nonneg (x : ℤ → ℝ) (m : ℤ) : 0 ≤ discreteMaximal x m :=
   ENNReal.toReal_nonneg
 
@@ -125,11 +126,14 @@ theorem ofReal_cubeAvg_le_discreteCubeMaximalENorm {d : ℕ} (x : (Fin d → ℤ
 @[simp] theorem discreteCubeMaximalENorm_zero {d : ℕ} (m : Fin d → ℤ) :
     discreteCubeMaximalENorm (d := d) 0 m = 0 := by
   rw [discreteCubeMaximalENorm_def]; exact le_antisymm (iSup_le fun _ ↦ by simp) bot_le
+
 @[simp] theorem discreteCubeMaximal_zero {d : ℕ} (m : Fin d → ℤ) :
     discreteCubeMaximal (d := d) 0 m = 0 := by
   rw [discreteCubeMaximal_def, discreteCubeMaximalENorm_zero, ENNReal.toReal_zero]
+
 @[simp] theorem discreteMaximalENorm_zero (m : ℤ) : discreteMaximalENorm 0 m = 0 := by
   rw [discreteMaximalENorm_eq_cube]; exact discreteCubeMaximalENorm_zero (fun _ ↦ m)
+
 @[simp] theorem discreteMaximal_zero (m : ℤ) : discreteMaximal 0 m = 0 := by
   rw [discreteMaximal_def, discreteMaximalENorm_zero, ENNReal.toReal_zero]
 

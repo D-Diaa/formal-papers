@@ -1022,97 +1022,166 @@ end Bundle.AssociatedBundle
 namespace TauCeti.PrincipalBundle
 
 @[reducible] alias ExtensionFiber := Bundle.PrincipalBundle.ExtensionFiber
+
 @[reducible] alias ExtensionFiber.instMonoid := Bundle.PrincipalBundle.ExtensionFiber.instMonoid
+
 @[reducible] alias ExtensionFiber.instTopologicalSpace :=
   Bundle.PrincipalBundle.ExtensionFiber.instTopologicalSpace
+
 alias ExtensionFiber.instContinuousMul := Bundle.PrincipalBundle.ExtensionFiber.instContinuousMul
+
 @[reducible] alias ExtensionFiber.ofExtensionFiber :=
   Bundle.PrincipalBundle.ExtensionFiber.ofExtensionFiber
+
 @[reducible] alias ExtensionFiber.toExtensionFiber :=
   Bundle.PrincipalBundle.ExtensionFiber.toExtensionFiber
+
 @[reducible] alias ExtensionFiber.homeomorph := Bundle.PrincipalBundle.ExtensionFiber.homeomorph
+
 alias ExtensionFiber.toExtensionFiber_ofExtensionFiber :=
   Bundle.PrincipalBundle.ExtensionFiber.toExtensionFiber_ofExtensionFiber
+
 alias ExtensionFiber.ofExtensionFiber_toExtensionFiber :=
   Bundle.PrincipalBundle.ExtensionFiber.ofExtensionFiber_toExtensionFiber
+
 alias ExtensionFiber.homeomorph_apply := Bundle.PrincipalBundle.ExtensionFiber.homeomorph_apply
+
 alias ExtensionFiber.homeomorph_symm_apply :=
   Bundle.PrincipalBundle.ExtensionFiber.homeomorph_symm_apply
+
 @[reducible] alias ExtensionFiber.instMulActionLeft :=
   Bundle.PrincipalBundle.ExtensionFiber.instMulActionLeft
+
 alias ExtensionFiber.ofExtensionFiber_smul :=
   Bundle.PrincipalBundle.ExtensionFiber.ofExtensionFiber_smul
+
 alias ExtensionFiber.smul_toExtensionFiber :=
   Bundle.PrincipalBundle.ExtensionFiber.smul_toExtensionFiber
+
 alias ExtensionFiber.instContinuousSMulLeft :=
   Bundle.PrincipalBundle.ExtensionFiber.instContinuousSMulLeft
+
 @[reducible] alias ExtensionFiber.instMulActionRight :=
   Bundle.PrincipalBundle.ExtensionFiber.instMulActionRight
+
 alias ExtensionFiber.ofExtensionFiber_op_smul :=
   Bundle.PrincipalBundle.ExtensionFiber.ofExtensionFiber_op_smul
+
 alias ExtensionFiber.op_smul_toExtensionFiber :=
   Bundle.PrincipalBundle.ExtensionFiber.op_smul_toExtensionFiber
+
 alias ExtensionFiber.instSMulCommClass := Bundle.PrincipalBundle.ExtensionFiber.instSMulCommClass
+
 @[reducible] alias ExtensionFiber.mulRightHom := Bundle.PrincipalBundle.ExtensionFiber.mulRightHom
+
 alias ExtensionFiber.mulRightHom_apply := Bundle.PrincipalBundle.ExtensionFiber.mulRightHom_apply
+
 @[reducible] alias ExtensionFiber.instGroup := Bundle.PrincipalBundle.ExtensionFiber.instGroup
+
 alias ExtensionFiber.instIsTopologicalGroup :=
   Bundle.PrincipalBundle.ExtensionFiber.instIsTopologicalGroup
+
 @[reducible] alias ExtendStructureGroup := Bundle.PrincipalBundle.ExtendStructureGroup
+
 @[reducible] alias extendTotalEquiv := Bundle.PrincipalBundle.extendTotalEquiv
+
 alias extendTotalEquiv_apply := Bundle.PrincipalBundle.extendTotalEquiv_apply
+
 alias extendTotalEquiv_symm_apply := Bundle.PrincipalBundle.extendTotalEquiv_symm_apply
+
 @[reducible] alias instTopologicalSpaceExtendStructureGroupTotalSpace :=
   Bundle.PrincipalBundle.instTopologicalSpaceExtendStructureGroupTotalSpace
+
 @[reducible] alias extendTotalHomeomorph := Bundle.PrincipalBundle.extendTotalHomeomorph
+
 alias extendTotalHomeomorph_apply := Bundle.PrincipalBundle.extendTotalHomeomorph_apply
+
 alias extendTotalHomeomorph_symm_apply := Bundle.PrincipalBundle.extendTotalHomeomorph_symm_apply
+
 @[reducible] alias extendTriv := Bundle.PrincipalBundle.extendTriv
+
 alias extendTriv_baseSet := Bundle.PrincipalBundle.extendTriv_baseSet
+
 @[reducible] alias instFiberBundleExtendStructureGroup :=
   Bundle.PrincipalBundle.instFiberBundleExtendStructureGroup
+
 @[reducible] alias instMulActionExtendStructureGroup :=
   Bundle.PrincipalBundle.instMulActionExtendStructureGroup
+
 @[reducible] alias extendMk := Bundle.PrincipalBundle.extendMk
+
 alias extendMk_def := Bundle.PrincipalBundle.extendMk_def
+
 alias extendMk_op_smul_left := Bundle.PrincipalBundle.extendMk_op_smul_left
+
 alias op_smul_extendMk := Bundle.PrincipalBundle.op_smul_extendMk
+
 alias exists_extendMk := Bundle.PrincipalBundle.exists_extendMk
+
 alias instPrincipalBundleExtendStructureGroup :=
   Bundle.PrincipalBundle.instPrincipalBundleExtendStructureGroup
+
 @[reducible] alias etaExtension := Bundle.PrincipalBundle.etaExtension
+
 alias etaExtension_def := Bundle.PrincipalBundle.etaExtension_def
+
 alias op_smul_etaExtension := Bundle.PrincipalBundle.op_smul_etaExtension
+
 alias etaExtension_op_smul := Bundle.PrincipalBundle.etaExtension_op_smul
+
 alias continuous_totalSpace_etaExtension :=
   Bundle.PrincipalBundle.continuous_totalSpace_etaExtension
+
 alias isOpenQuotientMap_totalSpace_extendMk :=
   Bundle.PrincipalBundle.isOpenQuotientMap_totalSpace_extendMk
+
 @[reducible] alias extendLift := Bundle.PrincipalBundle.extendLift
+
 alias extendLift_def := Bundle.PrincipalBundle.extendLift_def
+
 alias extendLift_extendMk := Bundle.PrincipalBundle.extendLift_extendMk
+
 alias extendLift_etaExtension := Bundle.PrincipalBundle.extendLift_etaExtension
+
 alias extendLift_op_smul := Bundle.PrincipalBundle.extendLift_op_smul
+
 alias continuous_totalSpace_extendLift := Bundle.PrincipalBundle.continuous_totalSpace_extendLift
+
 @[reducible] alias equivExtendOfEquivariant := Bundle.PrincipalBundle.equivExtendOfEquivariant
+
 alias equivExtendOfEquivariant_def := Bundle.PrincipalBundle.equivExtendOfEquivariant_def
+
 alias equivAt_equivExtendOfEquivariant_extendMk :=
   Bundle.PrincipalBundle.equivAt_equivExtendOfEquivariant_extendMk
+
 alias equivAt_equivExtendOfEquivariant_etaExtension :=
   Bundle.PrincipalBundle.equivAt_equivExtendOfEquivariant_etaExtension
+
 @[reducible] alias extendEquivUniversal := Bundle.PrincipalBundle.extendEquivUniversal
+
 alias extendEquivUniversal_apply := Bundle.PrincipalBundle.extendEquivUniversal_apply
+
 alias extendEquivUniversal_symm_apply := Bundle.PrincipalBundle.extendEquivUniversal_symm_apply
+
 @[reducible] alias extendIdEquiv := Bundle.PrincipalBundle.extendIdEquiv
+
 alias equivAt_extendIdEquiv_extendMk := Bundle.PrincipalBundle.equivAt_extendIdEquiv_extendMk
+
 alias equivAt_extendIdEquiv_symm := Bundle.PrincipalBundle.equivAt_extendIdEquiv_symm
+
 @[reducible] alias extendHomMap := Bundle.PrincipalBundle.extendHomMap
+
 alias extendHomMap_extendMk := Bundle.PrincipalBundle.extendHomMap_extendMk
+
 alias extendHomMap_op_smul := Bundle.PrincipalBundle.extendHomMap_op_smul
+
 alias continuous_totalSpace_extendHomMap :=
   Bundle.PrincipalBundle.continuous_totalSpace_extendHomMap
+
 @[reducible] alias extendCompEquiv := Bundle.PrincipalBundle.extendCompEquiv
+
 alias equivAt_extendCompEquiv_extendMk := Bundle.PrincipalBundle.equivAt_extendCompEquiv_extendMk
+
 alias equivAt_extendCompEquiv_symm_extendMk :=
   Bundle.PrincipalBundle.equivAt_extendCompEquiv_symm_extendMk
 
@@ -1121,43 +1190,70 @@ end TauCeti.PrincipalBundle
 namespace TauCeti.AssociatedBundle
 
 @[reducible] alias PullbackAction := Bundle.AssociatedBundle.PullbackAction
+
 @[reducible] alias PullbackAction.instTopologicalSpace :=
   Bundle.AssociatedBundle.PullbackAction.instTopologicalSpace
+
 @[reducible] alias PullbackAction.ofPullback := Bundle.AssociatedBundle.PullbackAction.ofPullback
+
 @[reducible] alias PullbackAction.toPullback := Bundle.AssociatedBundle.PullbackAction.toPullback
+
 @[reducible] alias PullbackAction.homeomorph := Bundle.AssociatedBundle.PullbackAction.homeomorph
+
 alias PullbackAction.homeomorph_apply := Bundle.AssociatedBundle.PullbackAction.homeomorph_apply
+
 alias PullbackAction.homeomorph_symm_apply :=
   Bundle.AssociatedBundle.PullbackAction.homeomorph_symm_apply
+
 alias PullbackAction.toPullback_ofPullback :=
   Bundle.AssociatedBundle.PullbackAction.toPullback_ofPullback
+
 alias PullbackAction.ofPullback_toPullback :=
   Bundle.AssociatedBundle.PullbackAction.ofPullback_toPullback
+
 @[reducible] alias PullbackAction.instMulAction :=
   Bundle.AssociatedBundle.PullbackAction.instMulAction
+
 alias PullbackAction.ofPullback_smul := Bundle.AssociatedBundle.PullbackAction.ofPullback_smul
+
 alias PullbackAction.smul_toPullback := Bundle.AssociatedBundle.PullbackAction.smul_toPullback
+
 alias PullbackAction.instContinuousSMul :=
   Bundle.AssociatedBundle.PullbackAction.instContinuousSMul
+
 @[reducible] alias balancedAssocEquiv := Bundle.AssociatedBundle.balancedAssocEquiv
+
 alias balancedAssocEquiv_mk := Bundle.AssociatedBundle.balancedAssocEquiv_mk
+
 alias balancedAssocEquiv_symm_mk := Bundle.AssociatedBundle.balancedAssocEquiv_symm_mk
+
 @[reducible] alias pullbackActionTotalEquiv := Bundle.AssociatedBundle.pullbackActionTotalEquiv
+
 @[reducible] alias instTopologicalSpacePullbackActionTotal :=
   Bundle.AssociatedBundle.instTopologicalSpacePullbackActionTotal
+
 @[reducible] alias pullbackActionTotalHomeomorph :=
   Bundle.AssociatedBundle.pullbackActionTotalHomeomorph
+
 alias pullbackActionTotalEquiv_apply := Bundle.AssociatedBundle.pullbackActionTotalEquiv_apply
+
 alias pullbackActionTotalEquiv_symm_apply :=
   Bundle.AssociatedBundle.pullbackActionTotalEquiv_symm_apply
+
 alias pullbackActionTotalHomeomorph_apply :=
   Bundle.AssociatedBundle.pullbackActionTotalHomeomorph_apply
+
 alias pullbackActionTotalHomeomorph_symm_apply :=
   Bundle.AssociatedBundle.pullbackActionTotalHomeomorph_symm_apply
+
 @[reducible] alias balancedAssocHomeomorph := Bundle.AssociatedBundle.balancedAssocHomeomorph
+
 alias balancedAssocHomeomorph_proj := Bundle.AssociatedBundle.balancedAssocHomeomorph_proj
+
 alias balancedAssocHomeomorph_mk := Bundle.AssociatedBundle.balancedAssocHomeomorph_mk
+
 alias balancedAssocHomeomorph_symm_proj := Bundle.AssociatedBundle.balancedAssocHomeomorph_symm_proj
+
 alias balancedAssocHomeomorph_symm_mk := Bundle.AssociatedBundle.balancedAssocHomeomorph_symm_mk
 
 end TauCeti.AssociatedBundle

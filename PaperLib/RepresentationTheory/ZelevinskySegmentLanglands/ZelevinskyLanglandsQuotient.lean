@@ -71,8 +71,10 @@ variable {α : Type u}
 
 /-- Segment $[\rho]$. -/
 @[expose] def gl3Seg0 (ρ : α) : Segment α := Segment.singleton ρ
+
 /-- Segment $[\rho, \nu\rho]$. -/
 @[expose] def gl3Seg01 (ρ : α) : Segment α := ⟨ρ, 2, by omega⟩
+
 /-- Segment $[\rho, \nu\rho, \nu^2\rho]$. -/
 @[expose] def gl3Seg012 (ρ : α) : Segment α := ⟨ρ, 3, by omega⟩
 
@@ -92,8 +94,10 @@ variable {α : Type u} [CuspidalShift α]
 
 /-- Segment $[\nu\rho]$. -/
 @[expose] def gl3Seg1 (ρ : α) : Segment α := Segment.singleton (CuspidalShift.shift 1 ρ)
+
 /-- Segment $[\nu^2\rho]$. -/
 @[expose] def gl3Seg2 (ρ : α) : Segment α := Segment.singleton (CuspidalShift.shift 2 ρ)
+
 /-- Segment $[\nu\rho, \nu^2\rho]$. -/
 @[expose] def gl3Seg12 (ρ : α) : Segment α := ⟨CuspidalShift.shift 1 ρ, 2, by omega⟩
 

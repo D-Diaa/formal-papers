@@ -92,38 +92,54 @@ theorem effectiveFiltration_def (d : ℤ × ℤ × ℤ) : effectiveFiltration d 
 theorem diffDeg_def (r : ℤ) : diffDeg r = (-1, 2 * r + 1, 0) := rfl
 
 @[simp, grind =] theorem stem_mk (s f w : ℤ) : stem (s, f, w) = s := rfl
+
 @[simp, grind =] theorem stem_zero : stem 0 = 0 := rfl
+
 @[simp, grind =] theorem stem_add (d₁ d₂ : ℤ × ℤ × ℤ) : stem (d₁ + d₂) = stem d₁ + stem d₂ := rfl
+
 @[simp, grind =] theorem stem_neg (d : ℤ × ℤ × ℤ) : stem (-d) = -stem d := rfl
+
 @[simp, grind =] theorem stem_sub (d₁ d₂ : ℤ × ℤ × ℤ) : stem (d₁ - d₂) = stem d₁ - stem d₂ := rfl
+
 @[simp, grind =] theorem stem_smul (n : ℤ) (d : ℤ × ℤ × ℤ) : stem (n • d) = n * stem d := rfl
 
 @[simp, grind =] theorem adamsNovikovFiltration_mk (s f w : ℤ) :
     adamsNovikovFiltration (s, f, w) = f := rfl
+
 @[simp, grind =] theorem adamsNovikovFiltration_zero : adamsNovikovFiltration 0 = 0 := rfl
+
 @[simp, grind =] theorem adamsNovikovFiltration_add (d₁ d₂ : ℤ × ℤ × ℤ) :
     adamsNovikovFiltration (d₁ + d₂) =
       adamsNovikovFiltration d₁ + adamsNovikovFiltration d₂ := rfl
+
 @[simp, grind =] theorem adamsNovikovFiltration_neg (d : ℤ × ℤ × ℤ) :
     adamsNovikovFiltration (-d) = -adamsNovikovFiltration d := rfl
+
 @[simp, grind =] theorem adamsNovikovFiltration_sub (d₁ d₂ : ℤ × ℤ × ℤ) :
     adamsNovikovFiltration (d₁ - d₂) =
       adamsNovikovFiltration d₁ - adamsNovikovFiltration d₂ := rfl
+
 @[simp, grind =] theorem adamsNovikovFiltration_smul (n : ℤ) (d : ℤ × ℤ × ℤ) :
     adamsNovikovFiltration (n • d) = n * adamsNovikovFiltration d := rfl
 
 @[simp, grind =] theorem motivicWeight_mk (s f w : ℤ) : motivicWeight (s, f, w) = w := rfl
+
 @[simp, grind =] theorem motivicWeight_zero : motivicWeight 0 = 0 := rfl
+
 @[simp, grind =] theorem motivicWeight_add (d₁ d₂ : ℤ × ℤ × ℤ) :
     motivicWeight (d₁ + d₂) = motivicWeight d₁ + motivicWeight d₂ := rfl
+
 @[simp, grind =] theorem motivicWeight_neg (d : ℤ × ℤ × ℤ) :
     motivicWeight (-d) = -motivicWeight d := rfl
+
 @[simp, grind =] theorem motivicWeight_sub (d₁ d₂ : ℤ × ℤ × ℤ) :
     motivicWeight (d₁ - d₂) = motivicWeight d₁ - motivicWeight d₂ := rfl
+
 @[simp, grind =] theorem motivicWeight_smul (n : ℤ) (d : ℤ × ℤ × ℤ) :
     motivicWeight (n • d) = n * motivicWeight d := rfl
 
 @[simp, grind =] theorem coweight_mk (s f w : ℤ) : coweight (s, f, w) = s - w := rfl
+
 @[simp, grind =] theorem coweight_zero : coweight 0 = 0 := rfl
 
 /-- Coweight expressed as `stem d - motivicWeight d`. -/
@@ -150,6 +166,7 @@ theorem coweight_eq_stem_sub_motivicWeight (d : ℤ × ℤ × ℤ) :
 
 @[simp, grind =] theorem effectiveFiltration_mk (s f w : ℤ) :
     effectiveFiltration (s, f, w) = (s + f) / 2 := rfl
+
 @[simp, grind =] theorem effectiveFiltration_zero : effectiveFiltration 0 = 0 := rfl
 
 /-- Parity recovery: when `2 ∣ s + f`, `2 * effectiveFiltration d = s + f`. -/
@@ -178,9 +195,12 @@ theorem effectiveFiltration_add_of_dvd {d₁ d₂ : ℤ × ℤ × ℤ}
   exact mul_left_cancel₀ (by norm_num : (2 : ℤ) ≠ 0) hmul
 
 @[simp, grind =] theorem stem_diffDeg (r : ℤ) : stem (diffDeg r) = -1 := rfl
+
 @[simp, grind =] theorem adamsNovikovFiltration_diffDeg (r : ℤ) :
     adamsNovikovFiltration (diffDeg r) = 2 * r + 1 := rfl
+
 @[simp, grind =] theorem motivicWeight_diffDeg (r : ℤ) : motivicWeight (diffDeg r) = 0 := rfl
+
 @[simp, grind =] theorem coweight_diffDeg (r : ℤ) : coweight (diffDeg r) = -1 := rfl
 
 /-- Adding `diffDeg r` decreases coweight by `1`. -/

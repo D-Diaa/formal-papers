@@ -102,17 +102,21 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def IsTimesDifferentiableOn : ℕ → (ℝ → E) → Set ℝ → Prop
   | 0, _, _ => True
   | n + 1, x, I => DifferentiableOn ℝ x I ∧ IsTimesDifferentiableOn n (deriv x) I
+
 theorem isTimesDifferentiableOn_def (n : ℕ) (x : ℝ → E) (I : Set ℝ) :
     IsTimesDifferentiableOn n x I =
       match n with
       | 0 => True
       | m + 1 => DifferentiableOn ℝ x I ∧ IsTimesDifferentiableOn m (deriv x) I := by
   cases n <;> rfl
+
 @[simp, grind .] theorem isTimesDifferentiableOn_zero (x : ℝ → E) (I : Set ℝ) :
     IsTimesDifferentiableOn 0 x I := by trivial
+
 @[grind =] theorem isTimesDifferentiableOn_succ_iff {n : ℕ} {x : ℝ → E} {I : Set ℝ} :
     IsTimesDifferentiableOn (n + 1) x I ↔
       DifferentiableOn ℝ x I ∧ IsTimesDifferentiableOn n (deriv x) I := by rfl
+
 @[grind =] theorem isTimesDifferentiableOn_one_iff {x : ℝ → E} {I : Set ℝ} :
     IsTimesDifferentiableOn 1 x I ↔ DifferentiableOn ℝ x I := by
   simp [isTimesDifferentiableOn_succ_iff]
@@ -137,31 +141,37 @@ theorem isTimesDifferentiableOn_iff_forall_iterate_deriv {n : ℕ} {x : ℝ → 
 theorem isTimesDifferentiableOn_iff_forall_iteratedDeriv {n : ℕ} {x : ℝ → E} {I : Set ℝ} :
     IsTimesDifferentiableOn n x I ↔ ∀ k < n, DifferentiableOn ℝ (iteratedDeriv k x) I := by
   simp_rw [iteratedDeriv_eq_iterate]; exact isTimesDifferentiableOn_iff_forall_iterate_deriv
+
 /-- Monotonicity of `PaperLib.ODE.IsTimesDifferentiableOn` in the differentiation order
 `m ≤ n`. -/
 theorem IsTimesDifferentiableOn.of_le {m n : ℕ} {x : ℝ → E} {I : Set ℝ}
     (hx : IsTimesDifferentiableOn n x I) (hmn : m ≤ n) : IsTimesDifferentiableOn m x I := by
   rw [isTimesDifferentiableOn_iff_forall_iterate_deriv] at hx ⊢
   exact fun k hk ↦ hx k (lt_of_lt_of_le hk hmn)
+
 /-- Taking `k` derivatives lowers the `PaperLib.ODE.IsTimesDifferentiableOn` order from `n + k`
 to `n`. -/
 theorem IsTimesDifferentiableOn.iterate_deriv {n k : ℕ} {x : ℝ → E} {I : Set ℝ}
     (hx : IsTimesDifferentiableOn (n + k) x I) : IsTimesDifferentiableOn n (deriv^[k] x) I := by
   rw [isTimesDifferentiableOn_iff_forall_iterate_deriv] at hx ⊢
   intro j hj; rw [← Function.iterate_add_apply]; exact hx (j + k) (Nat.add_lt_add_right hj k)
+
 /-- Positive-order `PaperLib.ODE.IsTimesDifferentiableOn` implies `DifferentiableOn`. -/
 theorem IsTimesDifferentiableOn.differentiableOn {n : ℕ} {x : ℝ → E} {I : Set ℝ}
     (hx : IsTimesDifferentiableOn n x I) (hn : 0 < n) : DifferentiableOn ℝ x I :=
   isTimesDifferentiableOn_iff_forall_iterate_deriv.mp hx 0 hn
+
 /-- Positive-order `PaperLib.ODE.IsTimesDifferentiableOn` on open `I` implies `DifferentiableAt`
 on `I`. -/
 theorem IsTimesDifferentiableOn.differentiableAt {n : ℕ} {x : ℝ → E} {I : Set ℝ} {t : ℝ}
     (hx : IsTimesDifferentiableOn n x I) (hn : 0 < n) (hI : IsOpen I) (ht : t ∈ I) :
     DifferentiableAt ℝ x t := (hx.differentiableOn hn).differentiableAt (hI.mem_nhds ht)
+
 /-- Positive-order `PaperLib.ODE.IsTimesDifferentiableOn` implies `ContinuousOn`. -/
 theorem IsTimesDifferentiableOn.continuousOn {n : ℕ} {x : ℝ → E} {I : Set ℝ}
     (hx : IsTimesDifferentiableOn n x I) (hn : 0 < n) : ContinuousOn x I :=
   (hx.differentiableOn hn).continuousOn
+
 /-- Restriction of `PaperLib.ODE.IsTimesDifferentiableOn` to a subset `I ⊆ J`. -/
 theorem IsTimesDifferentiableOn.mono {n : ℕ} {x : ℝ → E} {I J : Set ℝ}
     (hx : IsTimesDifferentiableOn n x J) (hIJ : I ⊆ J) : IsTimesDifferentiableOn n x I := by
@@ -179,12 +189,14 @@ theorem IsTimesDifferentiableOn.congr_of_isOpen {n : ℕ} {x y : ℝ → E} {I :
   induction n generalizing x y with
   | zero => trivial
   | succ n ih => exact ⟨hx.1.congr hxy.symm, ih hx.2 (eqOn_deriv_of_isOpen hI hxy)⟩
+
 /-- Constant functions are `n`-times differentiable on every set `I`. -/
 theorem isTimesDifferentiableOn_const (n : ℕ) (c : E) (I : Set ℝ) :
     IsTimesDifferentiableOn n (fun _ ↦ c) I := by
   induction n generalizing c with
   | zero => trivial
   | succ n ih => refine ⟨differentiableOn_const c, ?_⟩; rw [deriv_const']; exact ih 0
+
 /-- The zero function is `n`-times differentiable on every set `I`. -/
 @[simp] theorem isTimesDifferentiableOn_zero_fun (n : ℕ) (I : Set ℝ) :
     IsTimesDifferentiableOn n (0 : ℝ → E) I := isTimesDifferentiableOn_const n 0 I
@@ -317,13 +329,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- First-order weighted derivation `(φ D)(y)(t) = φ(t) y'(t)` for `φ : ℝ → ℝ` and `y : ℝ → E`. -/
 noncomputable def weightedDeriv (φ : ℝ → ℝ) (y : ℝ → E) (t : ℝ) : E := φ t • deriv y t
+
 theorem weightedDeriv_def (φ : ℝ → ℝ) (y : ℝ → E) :
     weightedDeriv φ y = fun t ↦ φ t • deriv y t := by rfl
+
 @[grind =] theorem weightedDeriv_apply (φ : ℝ → ℝ) (y : ℝ → E) (t : ℝ) :
     weightedDeriv φ y t = φ t • deriv y t := by rfl
+
 /-- `PaperLib.ODE.weightedDeriv` vanishes on constant functions. -/
 theorem weightedDeriv_const (φ : ℝ → ℝ) (c : E) :
     weightedDeriv φ (fun _ ↦ c) = 0 := by ext t; simp [weightedDeriv_apply]
+
 @[simp] theorem weightedDeriv_zero_fun (φ : ℝ → ℝ) : weightedDeriv φ (0 : ℝ → E) = 0 :=
   weightedDeriv_const φ 0
 
@@ -333,12 +349,14 @@ theorem weightedDeriv_congr_of_isOpen {φ₁ φ₂ : ℝ → ℝ} {y₁ y₂ : �
     (hI : IsOpen I) (hφ : Set.EqOn φ₁ φ₂ I) (hy : Set.EqOn y₁ y₂ I) :
     Set.EqOn (weightedDeriv φ₁ y₁) (weightedDeriv φ₂ y₂) I := fun _ ht ↦ by
   simp only [weightedDeriv_apply, hφ ht, eqOn_deriv_of_isOpen hI hy ht]
+
 /-- Congruence of `PaperLib.ODE.weightedDeriv` on an open set `I` under `Set.EqOn` of the state
 function. -/
 theorem weightedDeriv_congr_fun_of_isOpen {φ : ℝ → ℝ} {y₁ y₂ : ℝ → E} {I : Set ℝ}
     (hI : IsOpen I) (hy : Set.EqOn y₁ y₂ I) :
     Set.EqOn (weightedDeriv φ y₁) (weightedDeriv φ y₂) I :=
   weightedDeriv_congr_of_isOpen hI (Set.eqOn_refl φ I) hy
+
 /-- Congruence of `PaperLib.ODE.weightedDeriv` under `Set.EqOn` of the weight on any set `I`. -/
 theorem weightedDeriv_congr_weight {φ₁ φ₂ : ℝ → ℝ} {I : Set ℝ}
     (hφ : Set.EqOn φ₁ φ₂ I) (y : ℝ → E) :
@@ -350,6 +368,7 @@ theorem weightedDeriv_add_apply (φ : ℝ → ℝ) {y₁ y₂ : ℝ → E} {t : 
     (hy₁ : DifferentiableAt ℝ y₁ t) (hy₂ : DifferentiableAt ℝ y₂ t) :
     weightedDeriv φ (fun s ↦ y₁ s + y₂ s) t = weightedDeriv φ y₁ t + weightedDeriv φ y₂ t := by
   simp only [weightedDeriv_apply, deriv_fun_add hy₁ hy₂, smul_add]
+
 /-- Additivity of `PaperLib.ODE.weightedDeriv` on an open set `I` for differentiable
 functions. -/
 theorem weightedDeriv_add_of_isOpen (φ : ℝ → ℝ) {y₁ y₂ : ℝ → E} {I : Set ℝ}
@@ -358,16 +377,19 @@ theorem weightedDeriv_add_of_isOpen (φ : ℝ → ℝ) {y₁ y₂ : ℝ → E} {
       (fun s ↦ weightedDeriv φ y₁ s + weightedDeriv φ y₂ s) I :=
   fun _ ht ↦ weightedDeriv_add_apply φ
     (hy₁.differentiableAt (hI.mem_nhds ht)) (hy₂.differentiableAt (hI.mem_nhds ht))
+
 /-- Global compatibility of `PaperLib.ODE.weightedDeriv` with negation. -/
 theorem weightedDeriv_neg (φ : ℝ → ℝ) (y : ℝ → E) :
     weightedDeriv φ (fun s ↦ -y s) = fun s ↦ -weightedDeriv φ y s := by
   ext t; simp [weightedDeriv_apply]
+
 /-- Pointwise compatibility of `PaperLib.ODE.weightedDeriv` with subtraction at a differentiable
 point. -/
 theorem weightedDeriv_sub_apply (φ : ℝ → ℝ) {y₁ y₂ : ℝ → E} {t : ℝ}
     (hy₁ : DifferentiableAt ℝ y₁ t) (hy₂ : DifferentiableAt ℝ y₂ t) :
     weightedDeriv φ (fun s ↦ y₁ s - y₂ s) t = weightedDeriv φ y₁ t - weightedDeriv φ y₂ t := by
   simp only [weightedDeriv_apply, deriv_fun_sub hy₁ hy₂, smul_sub]
+
 /-- Compatibility of `PaperLib.ODE.weightedDeriv` with subtraction on an open set `I`. -/
 theorem weightedDeriv_sub_of_isOpen (φ : ℝ → ℝ) {y₁ y₂ : ℝ → E} {I : Set ℝ}
     (hI : IsOpen I) (hy₁ : DifferentiableOn ℝ y₁ I) (hy₂ : DifferentiableOn ℝ y₂ I) :
@@ -375,6 +397,7 @@ theorem weightedDeriv_sub_of_isOpen (φ : ℝ → ℝ) {y₁ y₂ : ℝ → E} {
       (fun s ↦ weightedDeriv φ y₁ s - weightedDeriv φ y₂ s) I :=
   fun _ ht ↦ weightedDeriv_sub_apply φ
     (hy₁.differentiableAt (hI.mem_nhds ht)) (hy₂.differentiableAt (hI.mem_nhds ht))
+
 /-- Global homogeneity of `PaperLib.ODE.weightedDeriv` under scalar multiplication by a constant
 in a normed field commuting with `ℝ`. -/
 theorem weightedDeriv_const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E]
@@ -383,6 +406,7 @@ theorem weightedDeriv_const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 
   ext t
   simp only [weightedDeriv_apply, show deriv (fun s ↦ c • y s) t = c • deriv y t from
     deriv_fun_const_smul_field c y, smul_comm]
+
 /-- `PaperLib.ODE.weightedDeriv φ` lowers `PaperLib.ODE.IsTimesDifferentiableOn` order by `1` on
 open `I`. -/
 theorem IsTimesDifferentiableOn.weightedDeriv {n : ℕ} {φ : ℝ → ℝ} {y : ℝ → E} {I : Set ℝ}
@@ -393,25 +417,32 @@ theorem IsTimesDifferentiableOn.weightedDeriv {n : ℕ} {φ : ℝ → ℝ} {y : 
 /-- Iterated `k`-fold weighted derivation `(φ D)^k(y)` for `φ : ℝ → ℝ` and `y : ℝ → E`. -/
 noncomputable def iteratedWeightedDeriv (φ : ℝ → ℝ) (k : ℕ) (y : ℝ → E) : ℝ → E :=
   (weightedDeriv φ)^[k] y
+
 theorem iteratedWeightedDeriv_def (φ : ℝ → ℝ) (k : ℕ) (y : ℝ → E) :
     iteratedWeightedDeriv φ k y = (weightedDeriv φ)^[k] y := by rfl
+
 @[simp, grind =] theorem iteratedWeightedDeriv_zero (φ : ℝ → ℝ) (y : ℝ → E) :
     iteratedWeightedDeriv φ 0 y = y := by rfl
+
 @[simp, grind =] theorem iteratedWeightedDeriv_one (φ : ℝ → ℝ) (y : ℝ → E) :
     iteratedWeightedDeriv φ 1 y = weightedDeriv φ y := by rfl
+
 /-- Right-nested recursion `(φ D)^{k + 1} y = (φ D)^k (φ D y)`. -/
 theorem iteratedWeightedDeriv_succ (φ : ℝ → ℝ) (k : ℕ) (y : ℝ → E) :
     iteratedWeightedDeriv φ (k + 1) y = iteratedWeightedDeriv φ k (weightedDeriv φ y) :=
   Function.iterate_succ_apply (weightedDeriv φ) k y
+
 /-- Left-nested recursion `(φ D)^{k + 1} y = (φ D) ((φ D)^k y)`. -/
 theorem iteratedWeightedDeriv_succ' (φ : ℝ → ℝ) (k : ℕ) (y : ℝ → E) :
     iteratedWeightedDeriv φ (k + 1) y = weightedDeriv φ (iteratedWeightedDeriv φ k y) :=
   Function.iterate_succ_apply' (weightedDeriv φ) k y
+
 @[simp] theorem iteratedWeightedDeriv_zero_fun (φ : ℝ → ℝ) (k : ℕ) :
     iteratedWeightedDeriv φ k (0 : ℝ → E) = 0 := by
   induction k with
   | zero => rfl
   | succ k ih => simp [iteratedWeightedDeriv_succ', ih]
+
 /-- Global compatibility of `PaperLib.ODE.iteratedWeightedDeriv` with negation. -/
 theorem iteratedWeightedDeriv_neg (φ : ℝ → ℝ) (k : ℕ) (y : ℝ → E) :
     iteratedWeightedDeriv φ k (fun s ↦ -y s) = fun s ↦ -iteratedWeightedDeriv φ k y s := by
@@ -419,6 +450,7 @@ theorem iteratedWeightedDeriv_neg (φ : ℝ → ℝ) (k : ℕ) (y : ℝ → E) :
   | zero => rfl
   | succ k ih =>
     rw [iteratedWeightedDeriv_succ, weightedDeriv_neg, ih, ← iteratedWeightedDeriv_succ]
+
 /-- Global homogeneity of `PaperLib.ODE.iteratedWeightedDeriv` under scalar multiplication by a
 constant in a normed field commuting with `ℝ`. -/
 theorem iteratedWeightedDeriv_const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E]
@@ -440,12 +472,14 @@ theorem iteratedWeightedDeriv_congr_of_isOpen {φ₁ φ₂ : ℝ → ℝ} {y₁ 
   | succ k ih =>
     rw [iteratedWeightedDeriv_succ', iteratedWeightedDeriv_succ']
     exact weightedDeriv_congr_of_isOpen hI hφ ih
+
 /-- Congruence of `PaperLib.ODE.iteratedWeightedDeriv` on open `I` under `Set.EqOn` of the
 state. -/
 theorem iteratedWeightedDeriv_congr_fun_of_isOpen {φ : ℝ → ℝ} {y₁ y₂ : ℝ → E} {I : Set ℝ}
     (hI : IsOpen I) (k : ℕ) (hy : Set.EqOn y₁ y₂ I) :
     Set.EqOn (iteratedWeightedDeriv φ k y₁) (iteratedWeightedDeriv φ k y₂) I :=
   iteratedWeightedDeriv_congr_of_isOpen hI (Set.eqOn_refl φ I) k hy
+
 /-- `PaperLib.ODE.iteratedWeightedDeriv φ k` lowers `PaperLib.ODE.IsTimesDifferentiableOn` order
 from `n + k` to `n` on an open set `I` when `ContDiffOn ℝ ⊤ φ I`. -/
 theorem IsTimesDifferentiableOn.iteratedWeightedDeriv {n k : ℕ} {φ : ℝ → ℝ} {y : ℝ → E}
@@ -458,6 +492,7 @@ theorem IsTimesDifferentiableOn.iteratedWeightedDeriv {n k : ℕ} {φ : ℝ → 
     rw [iteratedWeightedDeriv_succ]
     have hy' : IsTimesDifferentiableOn ((n + k) + 1) y I := by simpa [Nat.add_assoc] using hy
     exact ih (hy'.weightedDeriv hI hφ)
+
 /-- Additivity of `PaperLib.ODE.iteratedWeightedDeriv φ k` on open `I` for `k`-times
 differentiable inputs when `ContDiffOn ℝ ⊤ φ I`. -/
 theorem iteratedWeightedDeriv_add_of_isOpen {φ : ℝ → ℝ} {y₁ y₂ : ℝ → E} {I : Set ℝ} {k : ℕ}
@@ -474,6 +509,7 @@ theorem iteratedWeightedDeriv_add_of_isOpen {φ : ℝ → ℝ} {y₁ y₂ : ℝ 
         (weightedDeriv_add_of_isOpen φ hI hy₁.1 hy₂.1) ht,
       ih (hy₁.weightedDeriv hI hφ) (hy₂.weightedDeriv hI hφ) ht,
       ← iteratedWeightedDeriv_succ, ← iteratedWeightedDeriv_succ]
+
 /-- Subtraction compatibility of `PaperLib.ODE.iteratedWeightedDeriv φ k` on open `I` when
 `ContDiffOn ℝ ⊤ φ I`. -/
 theorem iteratedWeightedDeriv_sub_of_isOpen {φ : ℝ → ℝ} {y₁ y₂ : ℝ → E} {I : Set ℝ} {k : ℕ}
@@ -488,6 +524,7 @@ theorem iteratedWeightedDeriv_sub_of_isOpen {φ : ℝ → ℝ} {y₁ y₂ : ℝ 
 
 @[simp] theorem weightedDeriv_const_one (y : ℝ → E) :
     weightedDeriv (fun _ ↦ 1) y = deriv y := by ext t; simp [weightedDeriv_apply]
+
 /-- For unit weight `φ ≡ 1`, `PaperLib.ODE.iteratedWeightedDeriv` coincides globally with
 `iteratedDeriv`. -/
 theorem iteratedWeightedDeriv_const_one_eq_iteratedDeriv (k : ℕ) (y : ℝ → E) (t : ℝ) :
@@ -495,6 +532,7 @@ theorem iteratedWeightedDeriv_const_one_eq_iteratedDeriv (k : ℕ) (y : ℝ → 
   have hw : weightedDeriv (fun _ ↦ (1 : ℝ)) = (deriv : (ℝ → E) → (ℝ → E)) :=
     funext weightedDeriv_const_one
   rw [iteratedWeightedDeriv_def, hw, ← iteratedDeriv_eq_iterate]
+
 /-- On an open set `I` where `φ` is identically `1`, `PaperLib.ODE.iteratedWeightedDeriv φ k y`
 agrees with `iteratedDeriv k y`. -/
 theorem iteratedWeightedDeriv_eq_iteratedDeriv_of_isOpen {φ : ℝ → ℝ} {I : Set ℝ}
@@ -513,20 +551,26 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ
 for `φ : ℝ → ℝ`, `z : ℂ`, and `y : ℝ → E`. -/
 noncomputable def firstOrderWeightOp (φ : ℝ → ℝ) (z : ℂ) (y : ℝ → E) (t : ℝ) : E :=
   φ t • deriv y t + z • y t
+
 theorem firstOrderWeightOp_def (φ : ℝ → ℝ) (z : ℂ) (y : ℝ → E) :
     firstOrderWeightOp φ z y = fun t ↦ φ t • deriv y t + z • y t := by rfl
+
 @[grind =] theorem firstOrderWeightOp_apply (φ : ℝ → ℝ) (z : ℂ) (y : ℝ → E) (t : ℝ) :
     firstOrderWeightOp φ z y t = φ t • deriv y t + z • y t := by rfl
+
 /-- Decomposition of `PaperLib.ODE.firstOrderWeightOp` into `PaperLib.ODE.weightedDeriv` plus
 `z • y t`. -/
 theorem firstOrderWeightOp_eq_weightedDeriv_add (φ : ℝ → ℝ) (z : ℂ) (y : ℝ → E) (t : ℝ) :
     firstOrderWeightOp φ z y t = weightedDeriv φ y t + z • y t := by rfl
+
 @[simp] theorem firstOrderWeightOp_zero_fun (φ : ℝ → ℝ) (z : ℂ) :
     firstOrderWeightOp φ z (0 : ℝ → E) = 0 := by ext t; simp [firstOrderWeightOp_apply]
+
 /-- Global compatibility of `PaperLib.ODE.firstOrderWeightOp` with negation. -/
 theorem firstOrderWeightOp_neg (φ : ℝ → ℝ) (z : ℂ) (y : ℝ → E) :
     firstOrderWeightOp φ z (fun s ↦ -y s) = fun s ↦ -firstOrderWeightOp φ z y s := by
   ext t; simp only [firstOrderWeightOp_apply, deriv.fun_neg, smul_neg, neg_add]
+
 /-- Global homogeneity of `PaperLib.ODE.firstOrderWeightOp` under complex scalar
 multiplication. -/
 theorem firstOrderWeightOp_const_smul [IsScalarTower ℝ ℂ E] (φ : ℝ → ℝ) (z c : ℂ) (y : ℝ → E) :
@@ -534,30 +578,35 @@ theorem firstOrderWeightOp_const_smul [IsScalarTower ℝ ℂ E] (φ : ℝ → �
   ext t
   simp only [firstOrderWeightOp_apply, show deriv (fun s ↦ c • y s) t = c • deriv y t from
     deriv_fun_const_smul_field c y, smul_add, smul_comm (φ t) c, smul_comm z c]
+
 /-- Congruence of `PaperLib.ODE.firstOrderWeightOp` on open `I` under `Set.EqOn` in weight and
 state. -/
 theorem firstOrderWeightOp_congr_of_isOpen {φ₁ φ₂ : ℝ → ℝ} {y₁ y₂ : ℝ → E} {I : Set ℝ}
     (z : ℂ) (hI : IsOpen I) (hφ : Set.EqOn φ₁ φ₂ I) (hy : Set.EqOn y₁ y₂ I) :
     Set.EqOn (firstOrderWeightOp φ₁ z y₁) (firstOrderWeightOp φ₂ z y₂) I := fun _ ht ↦ by
   simp only [firstOrderWeightOp_apply, hφ ht, hy ht, eqOn_deriv_of_isOpen hI hy ht]
+
 /-- Congruence of `PaperLib.ODE.firstOrderWeightOp` on open `I` under `Set.EqOn` of the state
 function. -/
 theorem firstOrderWeightOp_congr_fun_of_isOpen {φ : ℝ → ℝ} {y₁ y₂ : ℝ → E} {I : Set ℝ}
     (z : ℂ) (hI : IsOpen I) (hy : Set.EqOn y₁ y₂ I) :
     Set.EqOn (firstOrderWeightOp φ z y₁) (firstOrderWeightOp φ z y₂) I :=
   firstOrderWeightOp_congr_of_isOpen z hI (Set.eqOn_refl φ I) hy
+
 /-- Congruence of `PaperLib.ODE.firstOrderWeightOp` under `Set.EqOn` of the weight on any set
 `I`. -/
 theorem firstOrderWeightOp_congr_weight {φ₁ φ₂ : ℝ → ℝ} {I : Set ℝ}
     (hφ : Set.EqOn φ₁ φ₂ I) (z : ℂ) (y : ℝ → E) :
     Set.EqOn (firstOrderWeightOp φ₁ z y) (firstOrderWeightOp φ₂ z y) I :=
   fun _ ht ↦ by simp [firstOrderWeightOp_apply, hφ ht]
+
 /-- Pointwise additivity of `PaperLib.ODE.firstOrderWeightOp` at a point of differentiability. -/
 theorem firstOrderWeightOp_add_apply (φ : ℝ → ℝ) (z : ℂ) {y₁ y₂ : ℝ → E} {t : ℝ}
     (hy₁ : DifferentiableAt ℝ y₁ t) (hy₂ : DifferentiableAt ℝ y₂ t) :
     firstOrderWeightOp φ z (fun s ↦ y₁ s + y₂ s) t =
       firstOrderWeightOp φ z y₁ t + firstOrderWeightOp φ z y₂ t := by
   simp only [firstOrderWeightOp_apply, deriv_fun_add hy₁ hy₂, smul_add]; abel
+
 /-- Additivity of `PaperLib.ODE.firstOrderWeightOp` on an open set `I` for differentiable
 functions. -/
 theorem firstOrderWeightOp_add_of_isOpen (φ : ℝ → ℝ) (z : ℂ) {y₁ y₂ : ℝ → E} {I : Set ℝ}
@@ -566,6 +615,7 @@ theorem firstOrderWeightOp_add_of_isOpen (φ : ℝ → ℝ) (z : ℂ) {y₁ y₂
       (fun s ↦ firstOrderWeightOp φ z y₁ s + firstOrderWeightOp φ z y₂ s) I :=
   fun _ ht ↦ firstOrderWeightOp_add_apply φ z
     (hy₁.differentiableAt (hI.mem_nhds ht)) (hy₂.differentiableAt (hI.mem_nhds ht))
+
 /-- Pointwise subtraction compatibility of `PaperLib.ODE.firstOrderWeightOp` at a differentiable
 point. -/
 theorem firstOrderWeightOp_sub_apply (φ : ℝ → ℝ) (z : ℂ) {y₁ y₂ : ℝ → E} {t : ℝ}
@@ -573,6 +623,7 @@ theorem firstOrderWeightOp_sub_apply (φ : ℝ → ℝ) (z : ℂ) {y₁ y₂ : �
     firstOrderWeightOp φ z (fun s ↦ y₁ s - y₂ s) t =
       firstOrderWeightOp φ z y₁ t - firstOrderWeightOp φ z y₂ t := by
   simp only [firstOrderWeightOp_apply, deriv_fun_sub hy₁ hy₂, smul_sub]; abel
+
 /-- Compatibility of `PaperLib.ODE.firstOrderWeightOp` with subtraction on an open set `I`. -/
 theorem firstOrderWeightOp_sub_of_isOpen (φ : ℝ → ℝ) (z : ℂ) {y₁ y₂ : ℝ → E} {I : Set ℝ}
     (hI : IsOpen I) (hy₁ : DifferentiableOn ℝ y₁ I) (hy₂ : DifferentiableOn ℝ y₂ I) :
@@ -580,6 +631,7 @@ theorem firstOrderWeightOp_sub_of_isOpen (φ : ℝ → ℝ) (z : ℂ) {y₁ y₂
       (fun s ↦ firstOrderWeightOp φ z y₁ s - firstOrderWeightOp φ z y₂ s) I :=
   fun _ ht ↦ firstOrderWeightOp_sub_apply φ z
     (hy₁.differentiableAt (hI.mem_nhds ht)) (hy₂.differentiableAt (hI.mem_nhds ht))
+
 /-- `PaperLib.ODE.firstOrderWeightOp φ z` lowers `PaperLib.ODE.IsTimesDifferentiableOn` order by
 `1` on open `I`. -/
 theorem IsTimesDifferentiableOn.firstOrderWeightOp [IsScalarTower ℝ ℂ E] {n : ℕ} {φ : ℝ → ℝ}

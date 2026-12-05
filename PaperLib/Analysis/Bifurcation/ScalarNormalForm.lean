@@ -46,15 +46,19 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- The **Hadamard divided slope** `∫ t in (0 : ℝ)..1, deriv (fun y ↦ f (p.1, y)) (t * p.2)`. -/
 noncomputable def dividedSlope (f : ℝ × ℝ → F) (p : ℝ × ℝ) : F :=
   ∫ t in (0 : ℝ)..1, deriv (fun y ↦ f (p.1, y)) (t * p.2)
+
 /-- Defining integral formula for `Bifurcation.dividedSlope`. -/
 theorem dividedSlope_def (f : ℝ × ℝ → F) (p : ℝ × ℝ) :
     dividedSlope f p = ∫ t in (0 : ℝ)..1, deriv (fun y ↦ f (p.1, y)) (t * p.2) := by rfl
+
 /-- Evaluation of `Bifurcation.dividedSlope` at `(μ, u)`. -/
 theorem dividedSlope_apply (f : ℝ × ℝ → F) (μ u : ℝ) :
     dividedSlope f (μ, u) = ∫ t in (0 : ℝ)..1, deriv (fun y ↦ f (μ, y)) (t * u) := by rfl
+
 /-- Boundary trace of `Bifurcation.dividedSlope` at `u = 0` in a complete normed space. -/
 @[simp, grind =] theorem dividedSlope_zero_right [CompleteSpace F] (f : ℝ × ℝ → F) (μ : ℝ) :
     dividedSlope f (μ, 0) = deriv (fun y ↦ f (μ, y)) 0 := by simp [dividedSlope]
+
 /-- Bridge from `Bifurcation.dividedSlope` to `dslope` for `C¹` `f` when `{μ} × [0, u] ⊆ U`. -/
 theorem dividedSlope_eq_dslope [CompleteSpace F] {f : ℝ × ℝ → F} {U : Set (ℝ × ℝ)} {μ u : ℝ}
     (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f U) (hseg : ∀ t ∈ Icc (0 : ℝ) 1, (μ, t * u) ∈ U) :
@@ -64,26 +68,31 @@ theorem dividedSlope_eq_dslope [CompleteSpace F] {f : ℝ × ℝ → F} {U : Set
   have hseg' : segment ℝ (0 : ℝ) u ⊆ (fun y : ℝ ↦ (μ, y)) ⁻¹' U := by
     rw [segment_eq_image' ℝ (0 : ℝ) u]; rintro _ ⟨t, ht, rfl⟩; simpa using hseg t ht
   rw [TauCeti.dslope_eq_integral_deriv (hU.preimage (by fun_prop)) hslice hseg', dividedSlope]; simp
+
 /-- **Hadamard factorization:** `f (μ, u) = u • dividedSlope f (μ, u)` when `f (μ, 0) = 0`. -/
 theorem eq_smul_dividedSlope [CompleteSpace F] {f : ℝ × ℝ → F} {U : Set (ℝ × ℝ)} {μ u : ℝ}
     (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f U) (hseg : ∀ t ∈ Icc (0 : ℝ) 1, (μ, t * u) ∈ U)
     (hf0 : f (μ, 0) = 0) : f (μ, u) = u • dividedSlope f (μ, u) := by
   rw [dividedSlope_eq_dslope hU hf hseg]
   simpa [hf0] using (sub_smul_dslope (fun y ↦ f (μ, y)) 0 u).symm
+
 /-- Scalar specialization of Hadamard factorization: `f (μ, u) = u * dividedSlope f (μ, u)`. -/
 theorem eq_mul_dividedSlope {f : ℝ × ℝ → ℝ} {U : Set (ℝ × ℝ)} {μ u : ℝ} (hU : IsOpen U)
     (hf : ContDiffOn ℝ 1 f U) (hseg : ∀ t ∈ Icc (0 : ℝ) 1, (μ, t * u) ∈ U) (hf0 : f (μ, 0) = 0) :
     f (μ, u) = u * dividedSlope f (μ, u) := eq_smul_dividedSlope hU hf hseg hf0
+
 /-- Zero-set factorization (`f (μ, 0) = 0`): `f (μ, u) = 0 ↔ u = 0 ∨ dividedSlope f (μ, u) = 0`. -/
 theorem apply_eq_zero_iff_dividedSlope_eq_zero {f : ℝ × ℝ → ℝ} {U : Set (ℝ × ℝ)} {μ u : ℝ}
     (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f U) (hseg : ∀ t ∈ Icc (0 : ℝ) 1, (μ, t * u) ∈ U)
     (hf0 : f (μ, 0) = 0) : f (μ, u) = 0 ↔ u = 0 ∨ dividedSlope f (μ, u) = 0 := by
   rw [eq_mul_dividedSlope hU hf hseg hf0, mul_eq_zero]
+
 /-- Quotient formula (`u ≠ 0`, `f (μ, 0) = 0`): `dividedSlope f (μ, u) = f (μ, u) / u`. -/
 theorem dividedSlope_eq_div_of_ne_zero {f : ℝ × ℝ → ℝ} {U : Set (ℝ × ℝ)} {μ u : ℝ} (hU : IsOpen U)
     (hf : ContDiffOn ℝ 1 f U) (hseg : ∀ t ∈ Icc (0 : ℝ) 1, (μ, t * u) ∈ U) (hf0 : f (μ, 0) = 0)
     (hu : u ≠ 0) : dividedSlope f (μ, u) = f (μ, u) / u := by
   rw [eq_div_iff hu, mul_comm, ← eq_mul_dividedSlope hU hf hseg hf0]
+
 /-- **`C^k` regularity of `Bifurcation.dividedSlope`** on open sets star-shaped toward `u = 0`. -/
 theorem contDiffOn_dividedSlope {f : ℝ × ℝ → F} {U : Set (ℝ × ℝ)} {k : ℕ∞} (hU : IsOpen U)
     (hstar : ∀ p ∈ U, ∀ t ∈ Icc (0 : ℝ) 1, (p.1, t * p.2) ∈ U)
@@ -101,6 +110,7 @@ theorem contDiffOn_dividedSlope {f : ℝ × ℝ → F} {U : Set (ℝ × ℝ)} {k
   refine integral_congr_ae (ae_of_all _ fun t ↦ ?_); dsimp only
   have hdiff := (hf.contDiffAt (hU.mem_nhds (hstar p hp t.1 t.2))).differentiableAt (by simp)
   rw [one_smul, (TauCeti.hasDerivAt_timeSlice_uncurry (u := fun μ y ↦ f (μ, y)) hdiff).deriv]; rfl
+
 /-- Local open rectangle around `(μ₀, 0)` inside `Ω` with `C^k` regularity and factorization. -/
 theorem exists_rect_contDiffOn_dividedSlope [CompleteSpace F] {f : ℝ × ℝ → F} {Ω : Set (ℝ × ℝ)}
     {μ₀ : ℝ} {k : ℕ∞} (hΩ : IsOpen Ω) (hmem : (μ₀, (0 : ℝ)) ∈ Ω)
@@ -120,16 +130,19 @@ theorem exists_rect_contDiffOn_dividedSlope [CompleteSpace F] {f : ℝ × ℝ �
     (hf.mono hW_sub), fun μ hμ u hu ↦ eq_smul_dividedSlope (isOpen_Ioo.prod isOpen_Ioo)
     ((hf.mono hW_sub).of_le (WithTop.coe_le_coe.mpr le_add_self))
     (fun t ht ↦ hW_star (μ, u) ⟨hμ, hu⟩ t ht) (hf0 μ (hW_sub ⟨hμ, by linarith, by linarith⟩))⟩
+
 /-- Parameter derivative of `Bifurcation.dividedSlope` along `u = 0` at `μ₀`. -/
 theorem deriv_dividedSlope_fst_zero [CompleteSpace F] (f : ℝ × ℝ → F) (μ₀ : ℝ) :
     deriv (fun μ ↦ dividedSlope f (μ, 0)) μ₀ = deriv (fun μ ↦ deriv (fun y ↦ f (μ, y)) 0) μ₀ := by
   rw [funext (dividedSlope_zero_right f)]
+
 /-- Mixed-Fréchet-derivative form of `deriv (fun μ ↦ dividedSlope f (μ, 0)) μ₀` for `C²` maps. -/
 theorem deriv_dividedSlope_fst_zero_eq_fderiv [CompleteSpace F] {f : ℝ × ℝ → F} {μ₀ : ℝ}
     (hf : ContDiffAt ℝ 2 f (μ₀, 0)) :
     deriv (fun μ ↦ dividedSlope f (μ, 0)) μ₀ = fderiv ℝ (fderiv ℝ f) (μ₀, 0) (1, 0) (0, 1) := by
   rw [deriv_dividedSlope_fst_zero, deriv_deriv_comm (by simpa using hf)]
   exact TauCeti.deriv_deriv_slice_left hf (by simp)
+
 private lemma hasDerivAt_integral_weighted_dilation {h : ℝ → F} {V : Set ℝ} {w : ℝ → ℝ} {u : ℝ}
     (hV : IsOpen V) (hh : ContDiffOn ℝ 1 h V) (hw : ContDiff ℝ 1 w)
     (hseg : ∀ t ∈ Set.uIcc (0 : ℝ) 1, t * u ∈ V) :
@@ -150,6 +163,7 @@ private lemma hasDerivAt_integral_weighted_dilation {h : ℝ → F} {V : Set ℝ
   exact (TauCeti.hasDerivAt_parameterCurve_uncurry (u := fun v s ↦ G (v, s))
     ((hGW.contDiffAt (hW.mem_nhds (hsub (mk_mem_prod (mem_singleton u) ht)))).differentiableAt
       one_ne_zero)).unique (by simpa only [G, Pi.smul_def, smul_smul] using hcomp.const_smul (w t))
+
 private lemma iteratedDeriv_integral_dilation {h : ℝ → F} {V : Set ℝ} (hV : IsOpen V) (m : ℕ)
     (hh : ContDiffOn ℝ (m : ℕ) h V) (u : ℝ) (hseg : ∀ t ∈ Icc (0 : ℝ) 1, t * u ∈ V) :
     iteratedDeriv m (fun v ↦ ∫ t in (0 : ℝ)..1, h (t * v)) u =
@@ -173,6 +187,7 @@ private lemma iteratedDeriv_integral_dilation {h : ℝ → F} {V : Set ℝ} (hV 
       (by fun_prop : ContDiff ℝ 1 fun t : ℝ ↦ t ^ m) (u := u)
       fun t ht ↦ by rw [uIcc_of_le zero_le_one] at ht; exact hseg t ht).deriv]
     exact intervalIntegral.integral_congr fun t _ ↦ by simp [pow_succ, iteratedDeriv_succ]
+
 /-- **Higher spatial jet formula:** `(m + 1)⁻¹ • iteratedDeriv (m + 1) (fun y ↦ f (μ₀, y)) 0`. -/
 theorem iteratedDeriv_dividedSlope_snd_zero [CompleteSpace F] {f : ℝ × ℝ → F} {U : Set (ℝ × ℝ)}
     {μ₀ : ℝ} {m : ℕ} (hU : IsOpen U) (hf : ContDiffOn ℝ (m + 1 : ℕ) f U)
@@ -187,12 +202,14 @@ theorem iteratedDeriv_dividedSlope_snd_zero [CompleteSpace F] {f : ℝ × ℝ �
       (fun t _ ↦ by simpa [V] using hmem)]
   simp only [mul_zero, intervalIntegral.integral_smul_const, integral_pow, one_pow,
     zero_pow (Nat.succ_ne_zero m), sub_zero, one_div, ← iteratedDeriv_succ']
+
 /-- **First spatial jet formula for `Bifurcation.dividedSlope` (`m = 1`).** -/
 theorem deriv_dividedSlope_snd_zero [CompleteSpace F] {f : ℝ × ℝ → F} {U : Set (ℝ × ℝ)} {μ₀ : ℝ}
     (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) (hmem : (μ₀, (0 : ℝ)) ∈ U) :
     deriv (fun u ↦ dividedSlope f (μ₀, u)) 0 = (2 : ℝ)⁻¹ • deriv (deriv (fun y ↦ f (μ₀, y))) 0 := by
   simpa [iteratedDeriv_succ, iteratedDeriv_one, show (1 : ℝ) + 1 = 2 by norm_num] using
     iteratedDeriv_dividedSlope_snd_zero (m := 1) hU hf hmem
+
 /-- **Second spatial jet formula for `Bifurcation.dividedSlope` (`m = 2`).** -/
 theorem deriv_deriv_dividedSlope_snd_zero [CompleteSpace F] {f : ℝ × ℝ → F} {U : Set (ℝ × ℝ)}
     {μ₀ : ℝ} (hU : IsOpen U) (hf : ContDiffOn ℝ 3 f U) (hmem : (μ₀, (0 : ℝ)) ∈ U) :
@@ -200,6 +217,7 @@ theorem deriv_deriv_dividedSlope_snd_zero [CompleteSpace F] {f : ℝ × ℝ → 
       (3 : ℝ)⁻¹ • iteratedDeriv 3 (fun y ↦ f (μ₀, y)) 0 := by
   have h := iteratedDeriv_dividedSlope_snd_zero (m := 2) hU hf hmem
   rw [show ((2 : ℕ) : ℝ) + 1 = 3 by norm_num] at h; rwa [iteratedDeriv_succ, iteratedDeriv_one] at h
+
 /-- **Symmetry transport.** Globally odd `y ↦ f (μ, y)` gives even `u ↦ dividedSlope f (μ, u)`. -/
 theorem dividedSlope_neg_snd_of_odd {f : ℝ × ℝ → F} {μ u : ℝ} (hodd : ∀ y, f (μ, -y) = -f (μ, y)) :
     dividedSlope f (μ, -u) = dividedSlope f (μ, u) := by
@@ -207,6 +225,7 @@ theorem dividedSlope_neg_snd_of_odd {f : ℝ × ℝ → F} {μ u : ℝ} (hodd : 
   have hd := deriv_comp_neg (fun y ↦ f (μ, y)) (t * u)
   rw [show (fun y ↦ f (μ, -y)) = fun y ↦ -f (μ, y) from funext hodd, deriv.fun_neg] at hd
   simpa [mul_neg] using neg_inj.mp hd.symm
+
 /-- **Local symmetry transport** on open `U` containing `{μ} × [0, u]`. -/
 theorem dividedSlope_neg_snd_of_odd_on {f : ℝ × ℝ → F} {U : Set (ℝ × ℝ)} {μ u : ℝ} (hU : IsOpen U)
     (hseg : ∀ t ∈ Icc (0 : ℝ) 1, (μ, t * u) ∈ U) (hodd : ∀ y, (μ, y) ∈ U → f (μ, -y) = -f (μ, y)) :
@@ -218,6 +237,7 @@ theorem dividedSlope_neg_snd_of_odd_on {f : ℝ × ℝ → F} {U : Set (ℝ × �
       (hseg t ht)] with y hy using hodd y hy
   dsimp only; rw [mul_neg]; refine neg_inj.mp ((deriv_comp_neg (fun y ↦ f (μ, y)) _).symm.trans ?_)
   rw [hev.deriv_eq, deriv.fun_neg]
+
 /-- Local odd symmetry in the second variable forces `deriv (deriv (fun y ↦ f (μ₀, y))) 0 = 0`. -/
 theorem deriv_deriv_snd_zero_of_odd {f : ℝ × ℝ → F} {Ω : Set (ℝ × ℝ)} {μ₀ : ℝ} (hΩ : IsOpen Ω)
     (hmem : (μ₀, (0 : ℝ)) ∈ Ω) (hodd : ∀ y, (μ₀, y) ∈ Ω → f (μ₀, -y) = -f (μ₀, y)) :
@@ -248,12 +268,14 @@ private lemma hasDerivAt_comp_pair_at {g : ℝ × ℝ → ℝ} {α β : ℝ → 
     (TauCeti.hasDerivAt_timeSlice_uncurry (u := fun μ y ↦ g (μ, y)) hg).deriv.symm
   refine hc.congr_deriv (by rw [show ((a, b) : ℝ × ℝ) = a • ((1 : ℝ), (0 : ℝ)) +
     b • ((0 : ℝ), (1 : ℝ)) by simp, map_add, map_smul, map_smul, hg_μ, hg_y]; simp [mul_comm])
+
 private lemma deriv_snd_along_implicitCurve_at {f : ℝ × ℝ → ℝ} {μCurve : ℝ → ℝ} {x : ℝ}
     (hf : DifferentiableAt ℝ f (μCurve x, x)) (hμC : DifferentiableAt ℝ μCurve x)
     (hzero : ∀ᶠ y in 𝓝 x, f (μCurve y, y) = 0) :
     deriv (fun y ↦ f (μCurve x, y)) x = -deriv (fun μ ↦ f (μ, x)) (μCurve x) * deriv μCurve x := by
   have h := (hasDerivAt_comp_pair_at (β := fun y ↦ y) hf hμC.hasDerivAt (hasDerivAt_id x)).unique
     ((hasDerivAt_const x (0 : ℝ)).congr_of_eventuallyEq hzero); linarith
+
 private lemma exists_ift_first_coord {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} {μ₀ x₀ : ℝ} {k : ℕ∞}
     (hΩ : IsOpen Ω) (hmem : (μ₀, x₀) ∈ Ω) (hk : 1 ≤ k) (hf : ContDiffOn ℝ k f Ω)
     (hf0 : f (μ₀, x₀) = 0) (hμ : deriv (fun μ ↦ f (μ, x₀)) μ₀ ≠ 0) :
@@ -300,6 +322,7 @@ private lemma exists_ift_first_coord {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × 
       (hψ0.symm ▸ (hf.contDiffAt (hΩ.mem_nhds hmem)).differentiableAt hn)
       ((hgAt.contDiffAt_implicitFunction hn hinv).differentiableAt hn) hzero
     rw [hψ0] at hrel; rw [eq_div_iff hμ]; linarith
+
 private lemma deriv_deriv_implicitCurve_of_deriv_eq_zero {f : ℝ × ℝ → ℝ} {μCurve : ℝ → ℝ}
     {μ₀ x₀ : ℝ} (hf : ContDiffAt ℝ 2 f (μ₀, x₀)) (hμC : ContDiffAt ℝ 2 μCurve x₀)
     (hpt : μCurve x₀ = μ₀) (hzero : ∀ᶠ x in 𝓝 x₀, f (μCurve x, x) = 0)
@@ -334,6 +357,7 @@ private lemma deriv_deriv_implicitCurve_of_deriv_eq_zero {f : ℝ × ℝ → ℝ
   rw [hγ0, hdγ, hd2γ, hslice2, show ((deriv (deriv μCurve) x₀, (0 : ℝ)) : ℝ × ℝ) =
     deriv (deriv μCurve) x₀ • ((1 : ℝ), (0 : ℝ)) by simp, map_smul, hf_μ, smul_eq_mul] at hcomp2
   rw [eq_div_iff hμ]; linarith
+
 private lemma exists_turning_point_pos {ψ : ℝ → ℝ} {x₀ μ₀ ε : ℝ} (hε : 0 < ε)
     (hψ : ContDiffOn ℝ 2 ψ (Ioo (x₀ - ε) (x₀ + ε))) (hψ0 : ψ x₀ = μ₀) (hd0 : deriv ψ x₀ = 0)
     (hdd : 0 < deriv (deriv ψ) x₀) :
@@ -390,6 +414,7 @@ private lemma exists_turning_point_pos {ψ : ℝ → ℝ} {x₀ μ₀ ε : ℝ} 
     · exact Or.inr (hmono.injOn ⟨hgt'.le, hx_Ioo.2.le⟩ hx₂_Icc (hx_eq.trans hx₂_eq.symm))
   · rintro (rfl | rfl); exacts [⟨⟨hx₁_Ioo.1, by linarith [hx₁_Ioo.2]⟩, hx₁_eq⟩,
       ⟨⟨by linarith [hx₂_Ioo.1], hx₂_Ioo.2⟩, hx₂_eq⟩]
+
 private lemma real_sign_mul (a b : ℝ) : Real.sign (a * b) = Real.sign a * Real.sign b := by
   have hp {c : ℝ} (hc : 0 < c) : Real.sign (c * b) = Real.sign b := by
     rcases lt_trichotomy b 0 with hb | rfl | hb; · rw [Real.sign_of_neg hb, Real.sign_of_neg
@@ -400,10 +425,12 @@ private lemma real_sign_mul (a b : ℝ) : Real.sign (a * b) = Real.sign a * Real
     show a * b = -((-a) * b) by ring, Real.sign_neg, hp (neg_pos.mpr ha), neg_one_mul]
   · simp
   · rw [Real.sign_of_pos ha, hp ha, one_mul]
+
 private lemma neg_of_sign_eq_neg_one {r : ℝ} (h : Real.sign r = -1) : r < 0 := by
   rcases lt_trichotomy r 0 with hr | rfl | hr; · exact hr
   · simp at h
   · rw [Real.sign_of_pos hr] at h; norm_num at h
+
 private lemma shrink_saddleNode_sign {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} {μCurve : ℝ → ℝ}
     {μ₀ x₀ ε₀ : ℝ} {k : ℕ∞} (hΩ : IsOpen Ω) (hmem : (μ₀, x₀) ∈ Ω) (hk : 2 ≤ k)
     (hf : ContDiffOn ℝ k f Ω) (hμ : deriv (fun μ ↦ f (μ, x₀)) μ₀ ≠ 0)
@@ -447,6 +474,7 @@ private lemma shrink_saddleNode_sign {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × 
     (Real.sign_of_pos hq_pos))).trans (Real.inv_sign _)
   exact ⟨hfac ▸ mul_ne_zero (fun hz ↦ by simp [hz] at hq_pos) (sub_ne_zero.mpr hne),
     by rw [hfac, real_sign_mul, hq_sgn, hq0]⟩
+
 private lemma hasDerivAt_spatialDeriv_along_transcritical {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)}
     {uBranch : ℝ → ℝ} {μ₀ : ℝ} (hΩ : IsOpen Ω) (hmem : (μ₀, (0 : ℝ)) ∈ Ω)
     (hf2 : ContDiffOn ℝ 2 f Ω) (huu : deriv (deriv (fun u ↦ f (μ₀, u))) 0 ≠ 0)
@@ -505,6 +533,7 @@ theorem exists_saddleNode_branch {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)
         (by norm_num)) (((hμC.contDiffAt (isOpen_Ioo.mem_nhds hx)).of_le hk2).differentiableAt
         (by norm_num)) (eventually_of_mem (isOpen_Ioo.mem_nhds hx) fun y hy ↦
         (hiff (μCurve y) (hμC_mem y hy) y hy).mpr rfl)⟩
+
 /-- **Saddle-node linearized stability sign law across the fold.** -/
 theorem exists_saddleNode_sign_deriv {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} {μ₀ x₀ : ℝ} {k : ℕ∞}
     (hΩ : IsOpen Ω) (hmem : (μ₀, x₀) ∈ Ω) (hk : 2 ≤ k) (hf : ContDiffOn ℝ k f Ω)
@@ -524,6 +553,7 @@ theorem exists_saddleNode_sign_deriv {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × 
     fun x hx ↦ ⟨by linarith [hx.1], by linarith [hx.2]⟩
   exact ⟨ε, hε_pos, η, hη, (prod_mono Subset.rfl hsubε).trans hsub₀, μCurve, hμC.mono hsubε,
     hμC0, fun μ hμ' x hx ↦ hiff μ hμ' x (hsubε hx), hsign⟩
+
 /-- **Supercritical (right-opening) saddle-node turning point and stability exchange.** -/
 theorem exists_saddleNode_supercritical {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} {μ₀ x₀ : ℝ} {k : ℕ∞}
     (hΩ : IsOpen Ω) (hmem : (μ₀, x₀) ∈ Ω) (hk : 2 ≤ k) (hf : ContDiffOn ℝ k f Ω)
@@ -575,6 +605,7 @@ theorem exists_saddleNode_supercritical {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ 
       rw [real_sign_mul, h₁, h₂, Real.sign_of_neg (sub_neg.mpr hx₁.2),
         Real.sign_of_pos (sub_pos.mpr hx₂.1)]
       rcases Real.sign_apply_eq_of_ne_zero _ hxx with hs | hs <;> rw [hs] <;> ring)
+
 /-- **Subcritical (left-opening) saddle-node turning point and stability exchange.** -/
 theorem exists_saddleNode_subcritical {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} {μ₀ x₀ : ℝ} {k : ℕ∞}
     (hΩ : IsOpen Ω) (hmem : (μ₀, x₀) ∈ Ω) (hk : 2 ≤ k) (hf : ContDiffOn ℝ k f Ω)
@@ -649,6 +680,7 @@ theorem exists_secondary_branch_of_dividedSlope {f : ℝ × ℝ → ℝ} {Ω : S
     fun μ hμ u hu ↦ by rw [hfac_sub μ hμ u hu, mul_eq_zero, hG_iff μ hμ u hu], hd_μC⟩
   intro u hu; rw [hfac_sub (μCurve u) (hμC_mem u hu) u hu,
     (hG_iff (μCurve u) (hμC_mem u hu) u hu).mpr rfl, mul_zero]
+
 /-- **Bifurcation point criterion via Hadamard divided slope.** -/
 theorem isBifurcationPoint_of_dividedSlope {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} {μ₀ : ℝ} {k : ℕ∞}
     (hΩ : IsOpen Ω) (hmem : (μ₀, (0 : ℝ)) ∈ Ω) (hk : 1 ≤ k) (hf : ContDiffOn ℝ (k + 1 : ℕ∞) f Ω)
@@ -660,6 +692,7 @@ theorem isBifurcationPoint_of_dividedSlope {f : ℝ × ℝ → ℝ} {Ω : Set (�
   exact IsBifurcationPoint.of_real_curve (hf0 μ₀ hmem) (hμC.continuousOn.continuousAt hIoo)
     continuousAt_id hμC0 rfl
     (eventually_nhdsWithin_iff.mpr (eventually_of_mem hIoo fun s hs hs0 ↦ ⟨hsol s hs, hs0⟩))
+
 /-- **Transcritical bifurcation theorem:** `C^k` inverse branch and strict stability exchange. -/
 theorem exists_transcritical_branch {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} {μ₀ : ℝ} {k : ℕ∞}
     (hΩ : IsOpen Ω) (hmem : (μ₀, (0 : ℝ)) ∈ Ω) (hk : 1 ≤ k) (hf : ContDiffOn ℝ (k + 1 : ℕ∞) f Ω)
@@ -738,6 +771,7 @@ theorem exists_transcritical_branch {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × �
       (sub_smul_dslope φ₀ μ₀ μ).symm, show φ₁ μ = (μ - μ₀) * dslope φ₁ μ₀ μ by
       simpa [φ₁, hsymm0, hdu0] using (sub_smul_dslope φ₁ μ₀ μ).symm]
     nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr hne), (hη_mem μ hμ).2]
+
 /-- **Pitchfork second-derivative formula** along any `C²` curve solving `dividedSlope f = 0`. -/
 theorem deriv_deriv_secondary_branch_of_pitchfork {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)}
     {μCurve : ℝ → ℝ} {μ₀ : ℝ} (hΩ : IsOpen Ω) (hmem : (μ₀, (0 : ℝ)) ∈ Ω) (hf : ContDiffOn ℝ 3 f Ω)
@@ -764,6 +798,7 @@ theorem deriv_deriv_secondary_branch_of_pitchfork {f : ℝ × ℝ → ℝ} {Ω :
         deriv (fun μ ↦ deriv (fun u ↦ f (μ, u)) 0) μ₀ = -iteratedDeriv 3 (fun u ↦ f (μ₀, u)) 0 /
         (3 * deriv (fun μ ↦ deriv (fun u ↦ f (μ, u)) 0) μ₀) by field_simp] at hd2
   exact ⟨hd1, hd2, hd2 ▸ div_ne_zero (neg_ne_zero.mpr huuu) (mul_ne_zero (by norm_num) htrans)⟩
+
 /-- **Even symmetry of the secondary bifurcation branch under odd spatial symmetry.** -/
 theorem secondary_branch_even_of_odd {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} {μCurve : ℝ → ℝ}
     {μ₀ ε η : ℝ} (hΩ : IsOpen Ω) (hsub : Ioo (μ₀ - η) (μ₀ + η) ×ˢ Ioo (-ε) ε ⊆ Ω)
@@ -775,6 +810,7 @@ theorem secondary_branch_even_of_odd {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × 
     ⟨ht0, ht1⟩ ↦ hsub ⟨hμ_in, by nlinarith [hu.1, hu.2], by nlinarith [hu.1, hu.2]⟩) (hodd _)
   rw [(hG_iff (μCurve u) hμ_in u hu).mpr rfl] at heven
   exact ((hG_iff (μCurve u) hμ_in (-u) ⟨by linarith [hu.2], by linarith [hu.1]⟩).mp heven).symm
+
 /-- If an odd function `g` on `(-ε, ε)` has root set `{0, u₁, u₂}`, then `u₁ = -u₂`. -/
 theorem pitchfork_roots_neg_eq_of_odd {g : ℝ → ℝ} {ε u₁ u₂ : ℝ}
     (hodd : ∀ u ∈ Ioo (-ε) ε, g (-u) = -g u)
@@ -785,6 +821,7 @@ theorem pitchfork_roots_neg_eq_of_odd {g : ℝ → ℝ} {ε u₁ u₂ : ℝ}
   have h1 := hneg (Or.inr (Or.inl rfl)); have h2 := hneg (Or.inr (Or.inr rfl))
   simp only [mem_insert_iff, mem_singleton_iff] at h1 h2
   rcases h1 with h1 | h1 | h1 <;> rcases h2 with h2 | h2 | h2 <;> linarith
+
 /-- **Supercritical pitchfork bifurcation theorem:** curvature and `1`-to-`3` multiplicity. -/
 theorem exists_pitchfork_supercritical {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} {μ₀ : ℝ} {k : ℕ∞}
     (hΩ : IsOpen Ω) (hmem : (μ₀, (0 : ℝ)) ∈ Ω) (hk : 2 ≤ k) (hf : ContDiffOn ℝ (k + 1 : ℕ∞) f Ω)
@@ -840,6 +877,7 @@ theorem exists_pitchfork_supercritical {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ �
       · exact ⟨⟨by linarith, by linarith⟩, hf0 μ (hsub₀ ⟨hμ_Ioo, h00⟩)⟩
       · exact ⟨hu₁_mem.1, (hzero_iff μ hμ_Ioo _ (hIoo_sub₀ hu₁_mem.1)).mpr (Or.inr hu₁_mem.2.symm)⟩
       · exact ⟨hu₂_mem.1, (hzero_iff μ hμ_Ioo _ (hIoo_sub₀ hu₂_mem.1)).mpr (Or.inr hu₂_mem.2.symm)⟩
+
 /-- **Subcritical pitchfork bifurcation theorem:** curvature and `3`-to-`1` multiplicity. -/
 theorem exists_pitchfork_subcritical {f : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} {μ₀ : ℝ} {k : ℕ∞}
     (hΩ : IsOpen Ω) (hmem : (μ₀, (0 : ℝ)) ∈ Ω) (hk : 2 ≤ k) (hf : ContDiffOn ℝ (k + 1 : ℕ∞) f Ω)
@@ -910,6 +948,7 @@ private lemma cubic_normalForm_jets (m s a c : ℝ) :
   · have hd : HasDerivAt (fun y : ℝ ↦ 2 * a + 6 * c * y) (0 + 6 * c * 1) 0 :=
       (hasDerivAt_const (0 : ℝ) (2 * a)).add ((hasDerivAt_id (0 : ℝ)).const_mul (6 * c))
     rw [iteratedDeriv_succ, iteratedDeriv_succ, iteratedDeriv_one, hd2, hd.deriv]; ring
+
 /-- Smooth perturbed saddle-node witness `f(μ, x) = μ - x^2 - x^3` at `(0, 0)`. -/
 theorem exists_perturbed_saddleNode_witness : let f : ℝ × ℝ → ℝ := fun p ↦ p.1 - p.2 ^ 2 - p.2 ^ 3
     ∃ ε > (0 : ℝ), ∃ η > (0 : ℝ), ∃ μCurve : ℝ → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) μCurve (Ioo (-ε) ε) ∧
@@ -925,6 +964,7 @@ theorem exists_perturbed_saddleNode_witness : let f : ℝ × ℝ → ℝ := fun 
       (by rw [hxx, hμ_val]; norm_num)
   simp only [zero_sub, zero_add] at hμC hno htwo
   exact ⟨ε, hε, η, hη, μCurve, hμC, hμC0, hd1, hd2, hno, htwo⟩
+
 /-- Smooth perturbed transcritical witness `f(μ, u) = μ * u - u^2 + u^3` at `(0, 0)`. -/
 theorem exists_perturbed_transcritical_witness :
     let f : ℝ × ℝ → ℝ := fun p ↦ p.1 * p.2 - p.2 ^ 2 + p.2 ^ 3
@@ -942,6 +982,7 @@ theorem exists_perturbed_transcritical_witness :
   simp only [zero_sub, zero_add] at huB huB_ne huB_zero hstab; rw [htrans_val, huu_val] at hd_uB
   norm_num at hd_uB; exact ⟨ε, hε, η, hη, uBranch, huB, huB0, hd_uB,
     fun μ hμ hne ↦ ⟨huB_ne μ hμ hne, huB_zero μ hμ, hstab μ hμ hne⟩⟩
+
 /-- Smooth supercritical pitchfork witness `f(μ, u) = μ * u - u^3` at `(0, 0)`. -/
 theorem exists_supercritical_pitchfork_witness : let f : ℝ × ℝ → ℝ := fun p ↦ p.1 * p.2 - p.2 ^ 3
     ∃ ε > (0 : ℝ), ∃ η > (0 : ℝ), ∃ μCurve : ℝ → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) μCurve (Ioo (-ε) ε) ∧
@@ -957,6 +998,7 @@ theorem exists_supercritical_pitchfork_witness : let f : ℝ × ℝ → ℝ := f
       (by rw [huu]; ring) (by rw [huuu, htr]; norm_num)
   simp only [zero_sub, zero_add] at htriv htwo; rw [huuu, htr] at hd2; norm_num at hd2
   exact ⟨ε, hε, η, hη, μCurve, hμC, hμC0, hd1, hd2, htriv, htwo⟩
+
 /-- Smooth subcritical pitchfork witness `f(μ, u) = μ * u + u^3` at `(0, 0)`. -/
 theorem exists_subcritical_pitchfork_witness : let f : ℝ × ℝ → ℝ := fun p ↦ p.1 * p.2 + p.2 ^ 3
     ∃ ε > (0 : ℝ), ∃ η > (0 : ℝ), ∃ μCurve : ℝ → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) μCurve (Ioo (-ε) ε) ∧

@@ -55,11 +55,14 @@ variable (R : Type*) [Semiring R]
 elsewhere. -/
 def antiDiagMat (r : ℕ) : Matrix (Fin r) (Fin r) R :=
   Matrix.of fun i j ↦ if i.rev = j then 1 else 0
+
 /-- Defining formula for `PadicGL.antiDiagMat`. -/
 lemma antiDiagMat_def (r : ℕ) :
     antiDiagMat R r = Matrix.of fun i j ↦ if i.rev = j then 1 else 0 := rfl
+
 @[simp, grind =] lemma antiDiagMat_apply (r : ℕ) (i j : Fin r) :
     antiDiagMat R r i j = if i.rev = j then 1 else 0 := rfl
+
 /-- The anti-diagonal matrix $w_{0,r}$ is symmetric. -/
 @[simp, grind =] theorem antiDiagMat_transpose (r : ℕ) : (antiDiagMat R r)ᵀ = antiDiagMat R r := by
   ext i j; simp only [Matrix.transpose_apply, antiDiagMat_apply]
@@ -68,35 +71,42 @@ lemma antiDiagMat_def (r : ℕ) :
     simp [h, h']
   · have h' : i.rev ≠ j := fun heq ↦ h (by rw [← heq, Fin.rev_rev])
     simp [h, h']
+
 /-- The anti-diagonal matrix $w_{0,r}$ satisfies $w_{0,r}^2 = I_r$. -/
 @[simp, grind =] theorem antiDiagMat_mul_self (r : ℕ) : antiDiagMat R r * antiDiagMat R r = 1 := by
   ext i j; rw [Matrix.mul_apply, Finset.sum_eq_single i.rev]
   · simp [Matrix.one_apply]
   · intro _ _ hk; simp [hk.symm]
   · intro h; exact absurd (Finset.mem_univ _) h
+
 @[simp, grind =] lemma antiDiagMat_mul_apply {r m : ℕ} (M : Matrix (Fin r) (Fin m) R)
     (i : Fin r) (j : Fin m) : (antiDiagMat R r * M) i j = M i.rev j := by
   rw [Matrix.mul_apply, Finset.sum_eq_single i.rev]
   · simp
   · intro _ _ hk; simp [hk.symm]
   · intro h; exact absurd (Finset.mem_univ _) h
+
 @[simp, grind =] lemma mul_antiDiagMat_apply {m r : ℕ} (M : Matrix (Fin m) (Fin r) R)
     (i : Fin m) (j : Fin r) : (M * antiDiagMat R r) i j = M i j.rev := by
   rw [Matrix.mul_apply, Finset.sum_eq_single j.rev]
   · simp
   · intro k _ hk; have hne : k.rev ≠ j := fun h ↦ hk (by rw [← h, Fin.rev_rev]); simp [hne]
   · intro h; exact absurd (Finset.mem_univ _) h
+
 /-- The anti-diagonal matrix $w_{0,r}$ viewed as an element of $\mathrm{GL}_r(R)$. -/
 def antiDiagUnit (r : ℕ) : GL (Fin r) R where
   val := antiDiagMat R r
   inv := antiDiagMat R r
   val_inv := antiDiagMat_mul_self R r
   inv_val := antiDiagMat_mul_self R r
+
 /-- Defining matrix formula for `PadicGL.antiDiagUnit`. -/
 lemma antiDiagUnit_def (r : ℕ) :
     (antiDiagUnit R r : Matrix (Fin r) (Fin r) R) = antiDiagMat R r := rfl
+
 @[simp, grind =] lemma coe_antiDiagUnit (r : ℕ) :
     ((antiDiagUnit R r : GL (Fin r) R) : Matrix (Fin r) (Fin r) R) = antiDiagMat R r := rfl
+
 /-- The anti-diagonal unit $w_{0,r}$ is its own inverse in $\mathrm{GL}_r(R)$. -/
 @[simp, grind =] theorem antiDiagUnit_inv (r : ℕ) : (antiDiagUnit R r)⁻¹ = antiDiagUnit R r := rfl
 end AntiDiag
@@ -122,9 +132,11 @@ def antiDiagInvTransposeUnit {r : ℕ} (g : GL (Fin r) R) : GL (Fin r) R where
       _ = antiDiagMat R r * (g.valᵀ * g.invᵀ) * antiDiagMat R r := by
             rw [antiDiagMat_mul_self, Matrix.one_mul]
       _ = 1 := by rw [ht, Matrix.mul_one, antiDiagMat_mul_self]
+
 /-- Defining matrix formula for `PadicGL.antiDiagInvTransposeUnit`. -/
 lemma antiDiagInvTransposeUnit_def {r : ℕ} (g : GL (Fin r) R) :
     (antiDiagInvTransposeUnit g).val = antiDiagMat R r * g.invᵀ * antiDiagMat R r := rfl
+
 @[simp, grind =] lemma coe_antiDiagInvTransposeUnit {r : ℕ} (g : GL (Fin r) R) :
     (antiDiagInvTransposeUnit g).val = antiDiagMat R r * g.invᵀ * antiDiagMat R r := rfl
 
@@ -145,20 +157,26 @@ def antiDiagInvTranspose {r : ℕ} : GL (Fin r) R ≃* GL (Fin r) R where
       (antiDiagMat R r * g₁.invᵀ * antiDiagMat R r) * (antiDiagMat R r * g₂.invᵀ * antiDiagMat R r)
     simp [Matrix.transpose_mul, Matrix.mul_assoc,
       ← Matrix.mul_assoc (antiDiagMat R r) (antiDiagMat R r)]
+
 /-- Defining matrix formula for `PadicGL.antiDiagInvTranspose`. -/
 lemma antiDiagInvTranspose_def {r : ℕ} (g : GL (Fin r) R) :
     (antiDiagInvTranspose g).val = antiDiagMat R r * g.invᵀ * antiDiagMat R r := rfl
+
 @[simp, grind =] lemma coe_antiDiagInvTranspose {r : ℕ} (g : GL (Fin r) R) :
     (antiDiagInvTranspose g).val = antiDiagMat R r * g.invᵀ * antiDiagMat R r := rfl
+
 @[simp, grind =] lemma antiDiagInvTranspose_apply {r : ℕ} (g : GL (Fin r) R) (i j : Fin r) :
     (antiDiagInvTranspose g).val i j = g.inv j.rev i.rev := by
   rw [coe_antiDiagInvTranspose, mul_antiDiagMat_apply, antiDiagMat_mul_apply,
     Matrix.transpose_apply]
+
 @[simp, grind =] lemma antiDiagInvTranspose_symm {r : ℕ} :
     (antiDiagInvTranspose (R := R) (r := r)).symm = antiDiagInvTranspose := rfl
+
 /-- The automorphism $g \mapsto g^\#$ is an involution: $(g^\#)^\# = g$. -/
 @[simp, grind =] theorem antiDiagInvTranspose_involutive {r : ℕ} (g : GL (Fin r) R) :
     antiDiagInvTranspose (antiDiagInvTranspose g) = g := antiDiagInvTranspose.symm_apply_apply g
+
 /-- The determinant of $g^\#$ is the inverse of the determinant of $g$. -/
 @[simp, grind =] theorem det_antiDiagInvTranspose {r : ℕ} (g : GL (Fin r) R) :
     (antiDiagInvTranspose g).det = g.det⁻¹ := by
@@ -171,6 +189,7 @@ lemma antiDiagInvTranspose_def {r : ℕ} (g : GL (Fin r) R) :
   have hw : (antiDiagMat R r).det * (antiDiagMat R r).det = 1 := by
     rw [← Matrix.det_mul, antiDiagMat_mul_self, Matrix.det_one]
   rw [hinv, mul_right_comm, hw, one_mul]
+
 /-- The `#`-involution is continuous on $\mathrm{GL}_r(R)$ over any topological commutative ring. -/
 @[fun_prop] theorem continuous_antiDiagInvTranspose {r : ℕ} [TopologicalSpace R]
     [IsTopologicalRing R] : Continuous (antiDiagInvTranspose (R := R) (r := r)) := by
@@ -258,9 +277,11 @@ def sympPermEquiv (r : ℕ) : Fin (r + r) ≃ Fin (2 * r) where
   invFun i := ⟨if i.1 < r then i.1 else r + (2 * r - 1 - i.1), by split_ifs <;> omega⟩
   left_inv i := by ext; dsimp; split_ifs <;> omega
   right_inv i := by ext; dsimp; split_ifs <;> omega
+
 /-- Defining formula for `PadicGL.sympPermEquiv`. -/
 lemma sympPermEquiv_def (r : ℕ) (i : Fin (r + r)) :
     (sympPermEquiv r i).1 = if i.1 < r then i.1 else r + (2 * r - 1 - i.1) := rfl
+
 @[simp, grind =] lemma sympPermEquiv_val (r : ℕ) (i : Fin (r + r)) :
     (sympPermEquiv r i).1 = if i.1 < r then i.1 else r + (2 * r - 1 - i.1) := rfl
 
@@ -273,15 +294,18 @@ def antiDiagJ (r : ℕ) : Matrix (Fin (2 * r)) (Fin (2 * r)) R :=
   Matrix.of fun i j ↦
     if i.1 < r then (if i.1 + j.1 = 2 * r - 1 then 1 else 0)
     else (if i.1 + j.1 = 2 * r - 1 then -1 else 0)
+
 /-- Defining formula for `PadicGL.antiDiagJ`. -/
 lemma antiDiagJ_def (r : ℕ) :
     antiDiagJ R r = Matrix.of fun i j ↦
       if i.1 < r then (if i.1 + j.1 = 2 * r - 1 then 1 else 0)
       else (if i.1 + j.1 = 2 * r - 1 then -1 else 0) := rfl
+
 @[simp, grind =] lemma antiDiagJ_apply (r : ℕ) (i j : Fin (2 * r)) :
     antiDiagJ R r i j =
       if i.1 < r then (if i.1 + j.1 = 2 * r - 1 then 1 else 0)
       else (if i.1 + j.1 = 2 * r - 1 then -1 else 0) := rfl
+
 /-- The anti-diagonal symplectic form matrix is skew-symmetric: $J_{2r}^\top = -J_{2r}$. -/
 @[simp, grind =] theorem antiDiagJ_transpose (r : ℕ) : (antiDiagJ R r)ᵀ = -antiDiagJ R r := by
   ext i j; simp only [Matrix.transpose_apply, Matrix.neg_apply, antiDiagJ_apply]
@@ -294,6 +318,7 @@ lemma antiDiagJ_def (r : ℕ) :
       simp [hi, hj, hij, hji]
   · have hji : j.1 + i.1 ≠ 2 * r - 1 := by omega
     by_cases hi : i.1 < r <;> by_cases hj : j.1 < r <;> simp [hi, hj, hij, hji]
+
 /-- The anti-diagonal symplectic form matrix satisfies $J_{2r}^2 = -I_{2r}$. -/
 @[simp, grind =] theorem antiDiagJ_mul_self (r : ℕ) : antiDiagJ R r * antiDiagJ R r = -1 := by
   ext i j; rw [Matrix.mul_apply, Matrix.neg_apply, Matrix.one_apply, Finset.sum_eq_single i.rev]
@@ -322,12 +347,15 @@ variable (F : Type*) [Field F]
 $F^{2r}$. -/
 def symplecticBilinForm (r : ℕ) : LinearMap.BilinForm F (Fin (2 * r) → F) :=
   Matrix.toBilin' (antiDiagJ F r)
+
 /-- Defining formula for `PadicGL.symplecticBilinForm`. -/
 lemma symplecticBilinForm_def (r : ℕ) :
     symplecticBilinForm F r = Matrix.toBilin' (antiDiagJ F r) := rfl
+
 @[simp, grind =] lemma symplecticBilinForm_apply (r : ℕ) (v w : Fin (2 * r) → F) :
     symplecticBilinForm F r v w = v ⬝ᵥ (antiDiagJ F r).mulVec w :=
   Matrix.toBilin'_apply' (antiDiagJ F r) v w
+
 /-- The anti-diagonal symplectic bilinear form is alternating. -/
 theorem symplecticBilinForm_isAlt (r : ℕ) : (symplecticBilinForm F r).IsAlt := by
   intro v; rw [symplecticBilinForm_apply, Matrix.dotProduct_mulVec]
@@ -356,6 +384,7 @@ theorem symplecticBilinForm_isAlt (r : ℕ) : (symplecticBilinForm F r).IsAlt :=
     refine ⟨j.rev, ?_, Fin.rev_rev j⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.val_rev]; omega
   · intro _ _; simp [mul_comm]
+
 /-- The anti-diagonal symplectic bilinear form is nondegenerate. -/
 theorem symplecticBilinForm_nondegenerate (r : ℕ) : (symplecticBilinForm F r).Nondegenerate := by
   rw [symplecticBilinForm_def, LinearMap.BilinForm.nondegenerate_toBilin'_iff_det_ne_zero]
@@ -384,10 +413,12 @@ def sympSignUnit (r : ℕ) : GL (Fin (2 * r)) R where
     by_cases hij : i = j
     · subst hij; split_ifs <;> simp
     · simp [hij]
+
 /-- Defining matrix formula for `PadicGL.sympSignUnit`. -/
 lemma sympSignUnit_def (r : ℕ) :
     (sympSignUnit R r).val =
       Matrix.diagonal fun i : Fin (2 * r) ↦ if i.1 < r then 1 else -1 := rfl
+
 @[simp, grind =] lemma sympSignUnit_apply (r : ℕ) (i j : Fin (2 * r)) :
     (sympSignUnit R r).val i j = if i = j then (if i.1 < r then 1 else -1) else 0 := by
   simp [sympSignUnit_def, Matrix.diagonal_apply]
@@ -417,12 +448,14 @@ def sympConjGL (r : ℕ) : GL (Fin (2 * r)) R ≃* GL (Fin (r + r)) R :=
                   h₂ * sympSignUnit R r := by rw [hs, mul_one]; simp only [mul_assoc]
           _ = _ := by simp only [mul_assoc] }
     (Equiv.reindexGL (sympPermEquiv r).symm R)
+
 /-- Defining matrix formula for `PadicGL.sympConjGL`. -/
 lemma sympConjGL_def (r : ℕ) (h : GL (Fin (2 * r)) R) :
     (sympConjGL R r h).val =
       ((sympSignUnit R r).val * h.val * (sympSignUnit R r).val).submatrix
         (sympPermEquiv r) (sympPermEquiv r) := by
   simp [sympConjGL, Equiv.coe_reindexGL]
+
 @[simp, grind =] lemma coe_sympConjGL (r : ℕ) (h : GL (Fin (2 * r)) R) :
     (sympConjGL R r h).val =
       ((sympSignUnit R r).val * h.val * (sympSignUnit R r).val).submatrix
@@ -480,10 +513,12 @@ def antiDiagSymplectic (r : ℕ) : Subgroup (GL (Fin (2 * r)) R) where
           = h.invᵀ * (h.valᵀ * antiDiagJ R r * h.val) * h.inv := by rw [hh]
       _ = (h.invᵀ * h.valᵀ) * antiDiagJ R r * (h.val * h.inv) := by simp only [Matrix.mul_assoc]
       _ = antiDiagJ R r := by rw [ht, h.val_inv, Matrix.one_mul, Matrix.mul_one]
+
 /-- Underlying carrier set of `PadicGL.antiDiagSymplectic`. -/
 lemma antiDiagSymplectic_def (r : ℕ) :
     (antiDiagSymplectic R r : Set (GL (Fin (2 * r)) R)) =
       {h : GL (Fin (2 * r)) R | h.valᵀ * antiDiagJ R r * h.val = antiDiagJ R r} := rfl
+
 @[simp, grind =] lemma mem_antiDiagSymplectic_iff {r : ℕ} {h : GL (Fin (2 * r)) R} :
     h ∈ antiDiagSymplectic R r ↔ h.valᵀ * antiDiagJ R r * h.val = antiDiagJ R r := Iff.rfl
 
@@ -525,11 +560,13 @@ def antiDiagSymplecticEquivGLSymplecticFin (r : ℕ) :
   left_inv h := Subtype.ext ((sympConjGL R r).symm_apply_apply h.1)
   right_inv g := Subtype.ext ((sympConjGL R r).apply_symm_apply g.1)
   map_mul' h₁ h₂ := Subtype.ext (map_mul (sympConjGL R r) h₁.1 h₂.1)
+
 /-- Defining formula for `PadicGL.antiDiagSymplecticEquivGLSymplecticFin`. -/
 lemma antiDiagSymplecticEquivGLSymplecticFin_def (r : ℕ) (h : antiDiagSymplectic R r) :
     (antiDiagSymplecticEquivGLSymplecticFin R r h).1.val =
       ((sympSignUnit R r).val * h.1.val * (sympSignUnit R r).val).submatrix
         (sympPermEquiv r) (sympPermEquiv r) := coe_sympConjGL R r h.1
+
 @[simp, grind =] lemma coe_antiDiagSymplecticEquivGLSymplecticFin (r : ℕ)
     (h : antiDiagSymplectic R r) :
     (antiDiagSymplecticEquivGLSymplecticFin R r h : GL (Fin (r + r)) R) = sympConjGL R r h.1 := rfl
@@ -597,11 +634,13 @@ def mirabolicSubgroup (r : ℕ) : Subgroup (GL (Fin r) R) where
       simpa [Fin.ext_iff, eq_comm] using hmul
     · intro k _ hk; have hne : k.1 ≠ r - 1 := fun h ↦ hk (Fin.ext h); rw [hg hr k]; simp [hne]
     · intro h; exact absurd (Finset.mem_univ _) h
+
 /-- Underlying carrier set of `PadicGL.mirabolicSubgroup`. -/
 lemma mirabolicSubgroup_def (r : ℕ) :
     (mirabolicSubgroup R r : Set (GL (Fin r) R)) =
       {g : GL (Fin r) R | ∀ (hr : 0 < r) (j : Fin r),
         g.val ⟨r - 1, Nat.sub_lt hr Nat.one_pos⟩ j = if j.1 = r - 1 then 1 else 0} := rfl
+
 @[simp, grind =] lemma mem_mirabolicSubgroup_iff {r : ℕ} {g : GL (Fin r) R} :
     g ∈ mirabolicSubgroup R r ↔
       ∀ (hr : 0 < r) (j : Fin r),
@@ -686,17 +725,20 @@ def symplecticMirabolic (r : ℕ) : Subgroup (GL (Fin (2 * r)) R) where
           = h.inv *ᵥ (h.val *ᵥ Pi.single (⟨0, hr⟩ : Fin (2 * r)) 1) := by rw [hfix]
       _ = (h.inv * h.val) *ᵥ Pi.single (⟨0, hr⟩ : Fin (2 * r)) 1 := by rw [Matrix.mulVec_mulVec]
       _ = Pi.single (⟨0, hr⟩ : Fin (2 * r)) 1 := by rw [h.inv_val, Matrix.one_mulVec]
+
 /-- Underlying carrier set of `PadicGL.symplecticMirabolic`. -/
 lemma symplecticMirabolic_def (r : ℕ) :
     (symplecticMirabolic R r : Set (GL (Fin (2 * r)) R)) =
       {h : GL (Fin (2 * r)) R | h ∈ antiDiagSymplectic R r ∧
         ∀ (hr : 0 < 2 * r), h.val.mulVec (Pi.single (⟨0, hr⟩ : Fin (2 * r)) 1) =
           Pi.single (⟨0, hr⟩ : Fin (2 * r)) 1} := rfl
+
 @[simp, grind =] lemma mem_symplecticMirabolic_iff {r : ℕ} {h : GL (Fin (2 * r)) R} :
     h ∈ symplecticMirabolic R r ↔
       h ∈ antiDiagSymplectic R r ∧
         ∀ (hr : 0 < 2 * r), h.val.mulVec (Pi.single (⟨0, hr⟩ : Fin (2 * r)) 1) =
           Pi.single (⟨0, hr⟩ : Fin (2 * r)) 1 := Iff.rfl
+
 /-- Inclusion $P(\mathrm{Sp}_{2r}(R)) \le \mathrm{Sp}_{2r}(R)$. -/
 theorem symplecticMirabolic_le_antiDiagSymplectic (r : ℕ) :
     symplecticMirabolic R r ≤ antiDiagSymplectic R r := fun _ hh ↦ hh.1

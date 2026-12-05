@@ -125,7 +125,9 @@ noncomputable def uniformNorm (f : α → ℝ) : ℝ := uniformNormOn Set.univ f
 
 theorem uniformNormOn_def (S : Set α) (f : α → ℝ) :
     uniformNormOn S f = sSup ((fun x ↦ |f x|) '' S) := by rfl
+
 theorem uniformNorm_def (f : α → ℝ) : uniformNorm f = uniformNormOn Set.univ f := by rfl
+
 @[simp, grind =]
 theorem uniformNormOn_univ (f : α → ℝ) : uniformNormOn Set.univ f = uniformNorm f := by rfl
 
@@ -148,7 +150,9 @@ theorem bddAbove_abs_sub_of_bdd {S : Set α} {f g : α → ℝ}
 
 theorem uniformNormOn_nonneg (S : Set α) (f : α → ℝ) : 0 ≤ uniformNormOn S f :=
   Real.sSup_nonneg fun _ ⟨x, _, hx⟩ ↦ hx ▸ abs_nonneg (f x)
+
 theorem uniformNorm_nonneg (f : α → ℝ) : 0 ≤ uniformNorm f := uniformNormOn_nonneg Set.univ f
+
 theorem abs_le_uniformNormOn {S : Set α} {f : α → ℝ}
     (hbdd : BddAbove ((fun x ↦ |f x|) '' S)) {x : α} (hx : x ∈ S) : |f x| ≤ uniformNormOn S f :=
   le_csSup hbdd ⟨x, hx, rfl⟩
@@ -199,6 +203,7 @@ theorem abs_uniformNormOn_sub_le {S : Set α} {f g : α → ℝ} (hS : S.Nonempt
 theorem uniformNormOn_add_const_sub_add_const (S : Set α) (f g h : α → ℝ) :
     uniformNormOn S (fun x ↦ (f x + h x) - (g x + h x)) = uniformNormOn S (fun x ↦ f x - g x) := by
   simp only [add_sub_add_right_eq_sub]
+
 @[simp]
 theorem uniformNormOn_neg (S : Set α) (f : α → ℝ) :
     uniformNormOn S (fun x ↦ -f x) = uniformNormOn S f := by
@@ -242,13 +247,18 @@ noncomputable def lipSeminorm (f : α → ℝ) : ℝ := lipSeminormOn Set.univ f
 theorem lipQuotientSetOn_def (S : Set α) (f : α → ℝ) :
     lipQuotientSetOn S f =
       {r : ℝ | ∃ x ∈ S, ∃ y ∈ S, dist x y ≠ 0 ∧ r = |f x - f y| / dist x y} := by rfl
+
 theorem lipSeminormOn_def (S : Set α) (f : α → ℝ) :
     lipSeminormOn S f = sSup (insert 0 (lipQuotientSetOn S f)) := by rfl
+
 theorem lipSeminorm_def (f : α → ℝ) : lipSeminorm f = lipSeminormOn Set.univ f := by rfl
+
 @[simp, grind =]
 theorem lipSeminormOn_univ (f : α → ℝ) : lipSeminormOn Set.univ f = lipSeminorm f := by rfl
+
 theorem lipSeminormOn_nonneg (S : Set α) (f : α → ℝ) : 0 ≤ lipSeminormOn S f :=
   Real.sSup_nonneg <| by rintro r (rfl | ⟨_, _, _, _, _, rfl⟩); exacts [le_rfl, by positivity]
+
 theorem lipSeminorm_nonneg (f : α → ℝ) : 0 ≤ lipSeminorm f := lipSeminormOn_nonneg Set.univ f
 
 /-- Real-parameter characterization of `lipSeminormOn S f ≤ L` for `0 ≤ L` when `f` has bounded
@@ -310,6 +320,7 @@ theorem lipschitzWith_iff_lipSeminorm_le {f : α → ℝ} {K : ℝ≥0} :
 theorem lipSeminormOn_le_of_lipschitzOnWith {S : Set α} {f : α → ℝ} {K : ℝ≥0}
     (hf : LipschitzOnWith K f S) : lipSeminormOn S f ≤ K :=
   (lipschitzOnWith_iff_lipSeminormOn_le.mp hf).2.2
+
 theorem lipSeminorm_le_of_lipschitzWith {f : α → ℝ} {K : ℝ≥0}
     (hf : LipschitzWith K f) : lipSeminorm f ≤ K :=
   (lipschitzWith_iff_lipSeminorm_le.mp hf).2.2
@@ -358,6 +369,7 @@ theorem lipSeminorm_inf_le {f g : α → ℝ}
     (hf : BddAbove (lipQuotientSetOn Set.univ f)) (hg : BddAbove (lipQuotientSetOn Set.univ g)) :
     lipSeminorm (fun x ↦ f x ⊓ g x) ≤ max (lipSeminorm f) (lipSeminorm g) :=
   lipSeminormOn_inf_le hf hg
+
 theorem lipSeminorm_sup_le {f g : α → ℝ}
     (hf : BddAbove (lipQuotientSetOn Set.univ f)) (hg : BddAbove (lipQuotientSetOn Set.univ g)) :
     lipSeminorm (fun x ↦ f x ⊔ g x) ≤ max (lipSeminorm f) (lipSeminorm g) :=
@@ -399,31 +411,42 @@ noncomputable def paschHausdorffAvg (L : ℝ) (f : α → ℝ) (x : α) : ℝ :=
 
 theorem paschHausdorffLowerOn_def (L : ℝ) (S : Set α) (f : α → ℝ) :
     paschHausdorffLowerOn L S f = fun x ↦ sInf ((fun y ↦ f y + L * dist x y) '' S) := by rfl
+
 theorem paschHausdorffLowerOn_apply (L : ℝ) (S : Set α) (f : α → ℝ) (x : α) :
     paschHausdorffLowerOn L S f x = sInf ((fun y ↦ f y + L * dist x y) '' S) := by rfl
+
 theorem paschHausdorffUpperOn_def (L : ℝ) (S : Set α) (f : α → ℝ) :
     paschHausdorffUpperOn L S f = fun x ↦ sSup ((fun y ↦ f y - L * dist x y) '' S) := by rfl
+
 theorem paschHausdorffUpperOn_apply (L : ℝ) (S : Set α) (f : α → ℝ) (x : α) :
     paschHausdorffUpperOn L S f x = sSup ((fun y ↦ f y - L * dist x y) '' S) := by rfl
+
 theorem paschHausdorffAvgOn_def (L : ℝ) (S : Set α) (f : α → ℝ) :
     paschHausdorffAvgOn L S f =
       fun x ↦ (paschHausdorffLowerOn L S f x + paschHausdorffUpperOn L S f x) / 2 := by rfl
+
 @[grind =]
 theorem paschHausdorffAvgOn_apply (L : ℝ) (S : Set α) (f : α → ℝ) (x : α) :
     paschHausdorffAvgOn L S f x =
       (paschHausdorffLowerOn L S f x + paschHausdorffUpperOn L S f x) / 2 := by rfl
+
 theorem paschHausdorffLower_def (L : ℝ) (f : α → ℝ) :
     paschHausdorffLower L f = paschHausdorffLowerOn L Set.univ f := by rfl
+
 theorem paschHausdorffUpper_def (L : ℝ) (f : α → ℝ) :
     paschHausdorffUpper L f = paschHausdorffUpperOn L Set.univ f := by rfl
+
 theorem paschHausdorffAvg_def (L : ℝ) (f : α → ℝ) :
     paschHausdorffAvg L f = paschHausdorffAvgOn L Set.univ f := by rfl
+
 @[simp, grind =]
 theorem paschHausdorffLowerOn_univ (L : ℝ) (f : α → ℝ) (x : α) :
     paschHausdorffLowerOn L Set.univ f x = paschHausdorffLower L f x := by rfl
+
 @[simp, grind =]
 theorem paschHausdorffUpperOn_univ (L : ℝ) (f : α → ℝ) (x : α) :
     paschHausdorffUpperOn L Set.univ f x = paschHausdorffUpper L f x := by rfl
+
 theorem paschHausdorffAvgOn_univ (L : ℝ) (f : α → ℝ) (x : α) :
     paschHausdorffAvgOn L Set.univ f x = paschHausdorffAvg L f x := by rfl
 
@@ -442,31 +465,38 @@ theorem le_paschHausdorffLowerOn {L a : ℝ} {S : Set α} {f : α → ℝ}
     a ≤ paschHausdorffLowerOn L S f x :=
   le_csInf (hS.image _) <| by
     rintro _ ⟨y, hy, rfl⟩; linarith [ha y hy, mul_nonneg hL (dist_nonneg (x := x) (y := y))]
+
 theorem paschHausdorffLowerOn_le_add_mul_dist {L a : ℝ} {S : Set α} {f : α → ℝ}
     (hL : 0 ≤ L) (ha : ∀ y ∈ S, a ≤ f y) (x : α) {y : α} (hy : y ∈ S) :
     paschHausdorffLowerOn L S f x ≤ f y + L * dist x y :=
   csInf_le (bddBelow_paschHausdorffLower_image hL ha x) ⟨y, hy, rfl⟩
+
 theorem paschHausdorffLowerOn_le_self {L a : ℝ} {S : Set α} {f : α → ℝ}
     (hL : 0 ≤ L) (ha : ∀ y ∈ S, a ≤ f y) {x : α} (hx : x ∈ S) :
     paschHausdorffLowerOn L S f x ≤ f x := by
   simpa only [dist_self, mul_zero, add_zero] using paschHausdorffLowerOn_le_add_mul_dist hL ha x hx
+
 theorem paschHausdorffUpperOn_le {L b : ℝ} {S : Set α} {f : α → ℝ}
     (hL : 0 ≤ L) (hS : S.Nonempty) (hb : ∀ y ∈ S, f y ≤ b) (x : α) :
     paschHausdorffUpperOn L S f x ≤ b :=
   csSup_le (hS.image _) <| by
     rintro _ ⟨y, hy, rfl⟩; linarith [hb y hy, mul_nonneg hL (dist_nonneg (x := x) (y := y))]
+
 theorem sub_mul_dist_le_paschHausdorffUpperOn {L b : ℝ} {S : Set α} {f : α → ℝ}
     (hL : 0 ≤ L) (hb : ∀ y ∈ S, f y ≤ b) (x : α) {y : α} (hy : y ∈ S) :
     f y - L * dist x y ≤ paschHausdorffUpperOn L S f x :=
   le_csSup (bddAbove_paschHausdorffUpper_image hL hb x) ⟨y, hy, rfl⟩
+
 theorem self_le_paschHausdorffUpperOn {L b : ℝ} {S : Set α} {f : α → ℝ}
     (hL : 0 ≤ L) (hb : ∀ y ∈ S, f y ≤ b) {x : α} (hx : x ∈ S) :
     f x ≤ paschHausdorffUpperOn L S f x := by
   simpa only [dist_self, mul_zero, sub_zero] using sub_mul_dist_le_paschHausdorffUpperOn hL hb x hx
+
 theorem paschHausdorffLowerOn_le_upperOn {L a b : ℝ} {S : Set α} {f : α → ℝ}
     (hL : 0 ≤ L) (ha : ∀ y ∈ S, a ≤ f y) (hb : ∀ y ∈ S, f y ≤ b) {x : α} (hx : x ∈ S) :
     paschHausdorffLowerOn L S f x ≤ paschHausdorffUpperOn L S f x :=
   (paschHausdorffLowerOn_le_self hL ha hx).trans (self_le_paschHausdorffUpperOn hL hb hx)
+
 theorem paschHausdorffAvgOn_mem_Icc_of_mem_Icc {L a b : ℝ} {S : Set α} {f : α → ℝ}
     (hL : 0 ≤ L) (hS : S.Nonempty) (hf : ∀ y ∈ S, f y ∈ Set.Icc a b) {x : α} (hx : x ∈ S) :
     paschHausdorffAvgOn L S f x ∈ Set.Icc a b := by
@@ -516,10 +546,12 @@ theorem lipschitzOnWith_paschHausdorffLowerOn {L a : ℝ} {S : Set α} {f : α �
     (hL : 0 ≤ L) (hS : S.Nonempty) (ha : ∀ y ∈ S, a ≤ f y) :
     LipschitzOnWith L.toNNReal (paschHausdorffLowerOn L S f) S :=
   (lipschitzWith_paschHausdorffLowerOn hL hS ha).lipschitzOnWith
+
 theorem lipschitzOnWith_paschHausdorffUpperOn {L b : ℝ} {S : Set α} {f : α → ℝ}
     (hL : 0 ≤ L) (hS : S.Nonempty) (hb : ∀ y ∈ S, f y ≤ b) :
     LipschitzOnWith L.toNNReal (paschHausdorffUpperOn L S f) S :=
   (lipschitzWith_paschHausdorffUpperOn hL hS hb).lipschitzOnWith
+
 theorem lipschitzOnWith_paschHausdorffAvgOn {L a b : ℝ} {S : Set α} {f : α → ℝ}
     (hL : 0 ≤ L) (hS : S.Nonempty) (ha : ∀ y ∈ S, a ≤ f y) (hb : ∀ y ∈ S, f y ≤ b) :
     LipschitzOnWith L.toNNReal (paschHausdorffAvgOn L S f) S :=
@@ -530,11 +562,13 @@ theorem lipSeminormOn_paschHausdorffLowerOn_le {L a : ℝ} {S : Set α} {f : α 
     lipSeminormOn S (paschHausdorffLowerOn L S f) ≤ L := by
   simpa only [Real.coe_toNNReal L hL] using
     lipSeminormOn_le_of_lipschitzOnWith (lipschitzOnWith_paschHausdorffLowerOn hL hS ha)
+
 theorem lipSeminormOn_paschHausdorffUpperOn_le {L b : ℝ} {S : Set α} {f : α → ℝ}
     (hL : 0 ≤ L) (hS : S.Nonempty) (hb : ∀ y ∈ S, f y ≤ b) :
     lipSeminormOn S (paschHausdorffUpperOn L S f) ≤ L := by
   simpa only [Real.coe_toNNReal L hL] using
     lipSeminormOn_le_of_lipschitzOnWith (lipschitzOnWith_paschHausdorffUpperOn hL hS hb)
+
 theorem lipSeminormOn_paschHausdorffAvgOn_le {L a b : ℝ} {S : Set α} {f : α → ℝ}
     (hL : 0 ≤ L) (hS : S.Nonempty) (ha : ∀ y ∈ S, a ≤ f y) (hb : ∀ y ∈ S, f y ≤ b) :
     lipSeminormOn S (paschHausdorffAvgOn L S f) ≤ L := by
@@ -719,18 +753,23 @@ noncomputable def ubhayaTransformedAvg (L : ℝ) (S : Set ℝ) (f : ℝ → ℝ)
 theorem ubhayaTransformedLower_def (L : ℝ) (S : Set ℝ) (f : ℝ → ℝ) :
     ubhayaTransformedLower L S f =
       fun x ↦ sInf ((fun y ↦ f y - L * y) '' (S ∩ Set.Iic x)) := by rfl
+
 theorem ubhayaTransformedLower_apply (L : ℝ) (S : Set ℝ) (f : ℝ → ℝ) (x : ℝ) :
     ubhayaTransformedLower L S f x =
       sInf ((fun y ↦ f y - L * y) '' (S ∩ Set.Iic x)) := by rfl
+
 theorem ubhayaTransformedUpper_def (L : ℝ) (S : Set ℝ) (f : ℝ → ℝ) :
     ubhayaTransformedUpper L S f =
       fun x ↦ sSup ((fun y ↦ f y - L * y) '' (S ∩ Set.Ici x)) := by rfl
+
 theorem ubhayaTransformedUpper_apply (L : ℝ) (S : Set ℝ) (f : ℝ → ℝ) (x : ℝ) :
     ubhayaTransformedUpper L S f x =
       sSup ((fun y ↦ f y - L * y) '' (S ∩ Set.Ici x)) := by rfl
+
 theorem ubhayaTransformedAvg_def (L : ℝ) (S : Set ℝ) (f : ℝ → ℝ) :
     ubhayaTransformedAvg L S f =
       fun x ↦ (ubhayaTransformedLower L S f x + ubhayaTransformedUpper L S f x) / 2 := by rfl
+
 @[grind =]
 theorem ubhayaTransformedAvg_apply (L : ℝ) (S : Set ℝ) (f : ℝ → ℝ) (x : ℝ) :
     ubhayaTransformedAvg L S f x =
@@ -812,12 +851,14 @@ theorem antitoneOn_ubhayaTransformedLower {L a : ℝ} {S : Set ℝ} {f : ℝ →
   have hne : (S ∩ Set.Iic x₁).Nonempty := ⟨x₁, hx₁, le_rfl⟩
   exact csInf_le_csInf (bddBelow_transformedLower_image hL ha x₂) (hne.image _)
     (Set.image_mono (Set.inter_subset_inter_right S (Set.Iic_subset_Iic.mpr hle)))
+
 theorem antitoneOn_ubhayaTransformedUpper {L b : ℝ} {S : Set ℝ} {f : ℝ → ℝ}
     (hL : 0 ≤ L) (hb : ∀ y ∈ S, f y ≤ b) : AntitoneOn (ubhayaTransformedUpper L S f) S := by
   intro x₁ _ x₂ hx₂ hle
   have hne : (S ∩ Set.Ici x₂).Nonempty := ⟨x₂, hx₂, le_rfl⟩
   exact csSup_le_csSup (bddAbove_transformedUpper_image hL hb x₁) (hne.image _)
     (Set.image_mono (Set.inter_subset_inter_right S (Set.Ici_subset_Ici.mpr hle)))
+
 theorem antitoneOn_ubhayaTransformedAvg {L a b : ℝ} {S : Set ℝ} {f : ℝ → ℝ}
     (hL : 0 ≤ L) (ha : ∀ y ∈ S, a ≤ f y) (hb : ∀ y ∈ S, f y ≤ b) :
     AntitoneOn (ubhayaTransformedAvg L S f) S := fun _ hx₁ _ hx₂ hle ↦ by

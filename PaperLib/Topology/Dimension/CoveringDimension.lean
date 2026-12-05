@@ -436,12 +436,16 @@ namespace FinThreeWedge
 
 /-- Finite type instance on `FinThreeWedge`. -/
 instance instFintype : Fintype FinThreeWedge := inferInstanceAs (Fintype (Fin 3))
+
 /-- Decidable equality instance on `FinThreeWedge`. -/
 instance instDecidableEq : DecidableEq FinThreeWedge := inferInstanceAs (DecidableEq (Fin 3))
+
 /-- Nonemptiness instance on `FinThreeWedge`. -/
 instance instNonempty : Nonempty FinThreeWedge := inferInstanceAs (Nonempty (Fin 3))
+
 /-- Nontriviality instance on `FinThreeWedge`. -/
 instance instNontrivial : Nontrivial FinThreeWedge := inferInstanceAs (Nontrivial (Fin 3))
+
 /-- Numeric literal instance on `FinThreeWedge`. -/
 instance instOfNat (n : ℕ) : OfNat FinThreeWedge n := inferInstanceAs (OfNat (Fin 3) n)
 
@@ -457,8 +461,10 @@ instance instTopologicalSpace : TopologicalSpace FinThreeWedge where
 @[simp, grind =]
 theorem isOpen_iff {s : Set FinThreeWedge} : IsOpen s ↔ (0 ∈ s → 2 ∈ s) ∧ (1 ∈ s → 2 ∈ s) :=
   Iff.rfl
+
 /-- `FinThreeWedge` has cardinality $3$. -/
 @[simp] theorem card_eq : Fintype.card FinThreeWedge = 3 := rfl
+
 /-- The cardinal `Nat.card FinThreeWedge` equals $3$. -/
 theorem natCard_eq : Nat.card FinThreeWedge = 3 := Nat.card_fin 3
 
@@ -586,10 +592,13 @@ namespace ZeroPointNat
 
 /-- Decidable equality instance on `ZeroPointNat`. -/
 instance instDecidableEq : DecidableEq ZeroPointNat := inferInstanceAs (DecidableEq ℕ)
+
 /-- Nonemptiness instance on `ZeroPointNat`. -/
 instance instNonempty : Nonempty ZeroPointNat := inferInstanceAs (Nonempty ℕ)
+
 /-- Nontriviality instance on `ZeroPointNat`. -/
 instance instNontrivial : Nontrivial ZeroPointNat := inferInstanceAs (Nontrivial ℕ)
+
 /-- Numeric literal instance on `ZeroPointNat`. -/
 instance instOfNat (n : ℕ) : OfNat ZeroPointNat n := inferInstanceAs (OfNat ℕ n)
 

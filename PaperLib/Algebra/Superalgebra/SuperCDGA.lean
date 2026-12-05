@@ -47,8 +47,10 @@ variable {R A : Type*} [CommRing R] [Ring A] [Algebra R A] (𝒜 : ZMod 2 → Su
 /-- A `ZMod 2`-graded differential graded algebra structure on `(A, 𝒜)`: an odd (`ZMod 2`-degree
 `1`) superderivation `d : A →ₗ[R] A` with `d ∘ d = 0`. -/
 def IsSuperDGAlgebra (d : A →ₗ[R] A) : Prop := IsSuperderivation 𝒜 1 d ∧ d.comp d = 0
+
 theorem isSuperDGAlgebra_def (d : A →ₗ[R] A) :
     IsSuperDGAlgebra 𝒜 d = (IsSuperderivation 𝒜 1 d ∧ d.comp d = 0) := rfl
+
 @[simp, grind =] theorem isSuperDGAlgebra_iff {d : A →ₗ[R] A} :
     IsSuperDGAlgebra 𝒜 d ↔ IsSuperderivation 𝒜 1 d ∧ ∀ x : A, d (d x) = 0 :=
   ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, LinearMap.congr_fun h₂⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, LinearMap.ext h₂⟩⟩
@@ -56,23 +58,32 @@ theorem isSuperDGAlgebra_def (d : A →ₗ[R] A) :
 variable {𝒜}
 theorem IsSuperDGAlgebra.isSuperderivation {d : A →ₗ[R] A} (hd : IsSuperDGAlgebra 𝒜 d) :
     IsSuperderivation 𝒜 1 d := hd.1
+
 theorem IsSuperDGAlgebra.sq_zero {d : A →ₗ[R] A} (hd : IsSuperDGAlgebra 𝒜 d) (x : A) :
     d (d x) = 0 := LinearMap.congr_fun hd.2 x
+
 theorem isSuperDGAlgebra_zero (𝒜 : ZMod 2 → Submodule R A) :
     IsSuperDGAlgebra 𝒜 (0 : A →ₗ[R] A) := ⟨isSuperderivation_zero 𝒜 1, LinearMap.ext fun _ ↦ rfl⟩
+
 /-- The `R`-submodule of cycles `ker d` of a super-DG differential `d`. -/
 def superCycles (_𝒜 : ZMod 2 → Submodule R A) (d : A →ₗ[R] A) : Submodule R A := LinearMap.ker d
+
 theorem superCycles_def (𝒜 : ZMod 2 → Submodule R A) (d : A →ₗ[R] A) :
     superCycles 𝒜 d = LinearMap.ker d := rfl
+
 @[simp, grind =] theorem mem_superCycles_iff {d : A →ₗ[R] A} {x : A} :
     x ∈ superCycles 𝒜 d ↔ d x = 0 := Iff.rfl
+
 /-- The `R`-submodule of boundaries `range d` of a super-DG differential `d`. -/
 def superBoundaries (_𝒜 : ZMod 2 → Submodule R A) (d : A →ₗ[R] A) : Submodule R A :=
   LinearMap.range d
+
 theorem superBoundaries_def (𝒜 : ZMod 2 → Submodule R A) (d : A →ₗ[R] A) :
     superBoundaries 𝒜 d = LinearMap.range d := rfl
+
 @[simp, grind =] theorem mem_superBoundaries_iff {d : A →ₗ[R] A} {x : A} :
     x ∈ superBoundaries 𝒜 d ↔ ∃ y : A, d y = x := Iff.rfl
+
 /-- The cohomology `R`-module `ker d ⧸ (range d).comap (ker d).subtype` of `(A, 𝒜, d)`. -/
 abbrev SuperCohomology (𝒜 : ZMod 2 → Submodule R A) (d : A →ₗ[R] A) : Type _ :=
   ↥(superCycles 𝒜 d) ⧸ (superBoundaries 𝒜 d).comap (superCycles 𝒜 d).subtype
@@ -98,8 +109,10 @@ theorem subsingleton_superCohomology_iff_one_mem_range [GradedAlgebra 𝒜] {d :
 annihilates `𝒜 1` and `range d`. -/
 def IsSuperAugmentation (𝒜 : ZMod 2 → Submodule R A) (d : A →ₗ[R] A) (ε : A →ₐ[R] R) : Prop :=
   (∀ x ∈ 𝒜 1, ε x = 0) ∧ (∀ x : A, ε (d x) = 0)
+
 theorem isSuperAugmentation_def (𝒜 : ZMod 2 → Submodule R A) (d : A →ₗ[R] A) (ε : A →ₐ[R] R) :
     IsSuperAugmentation 𝒜 d ε = ((∀ x ∈ 𝒜 1, ε x = 0) ∧ (∀ x : A, ε (d x) = 0)) := rfl
+
 @[simp, grind =] theorem isSuperAugmentation_iff {d : A →ₗ[R] A} {ε : A →ₐ[R] R} :
     IsSuperAugmentation 𝒜 d ε ↔ (∀ x ∈ 𝒜 1, ε x = 0) ∧ (∀ x : A, ε (d x) = 0) := Iff.rfl
 
@@ -172,10 +185,12 @@ variable (R : Type*) [CommRing R] (ι₀ ι₁ : Type*)
 noncomputable def semiFreeGrading (i : ZMod 2) : Submodule R (SemiFreeAlgebra R ι₀ ι₁) :=
   ((CliffordAlgebra.evenOdd (0 : QuadraticForm R (ι₁ →₀ R)) i).baseChange
     (MvPolynomial ι₀ R)).restrictScalars R
+
 theorem semiFreeGrading_def (i : ZMod 2) :
     semiFreeGrading R ι₀ ι₁ i =
       ((CliffordAlgebra.evenOdd (0 : QuadraticForm R (ι₁ →₀ R)) i).baseChange
         (MvPolynomial ι₀ R)).restrictScalars R := rfl
+
 theorem tmul_mem_semiFreeGrading {i : ZMod 2} (p : MvPolynomial ι₀ R)
     {w : ExteriorAlgebra R (ι₁ →₀ R)}
     (hw : w ∈ CliffordAlgebra.evenOdd (0 : QuadraticForm R (ι₁ →₀ R)) i) :
@@ -218,19 +233,24 @@ variable {R ι₀ ι₁}
 /-- Even generator `X i ⊗ₜ 1` of `SemiFreeAlgebra R ι₀ ι₁`. -/
 noncomputable def evenGen (i : ι₀) : SemiFreeAlgebra R ι₀ ι₁ :=
   MvPolynomial.X i ⊗ₜ[R] (1 : ExteriorAlgebra R (ι₁ →₀ R))
+
 theorem evenGen_def (i : ι₀) :
     evenGen (R := R) (ι₁ := ι₁) i = MvPolynomial.X i ⊗ₜ[R] (1 : ExteriorAlgebra R (ι₁ →₀ R)) := rfl
+
 theorem evenGen_mem_zero (i : ι₀) : evenGen (R := R) (ι₁ := ι₁) i ∈ semiFreeGrading R ι₀ ι₁ 0 :=
   tmul_mem_semiFreeGrading R ι₀ ι₁ (MvPolynomial.X i) (SetLike.one_mem_graded _)
 
 /-- Odd generator `1 ⊗ₜ ι (single j 1)` of `SemiFreeAlgebra R ι₀ ι₁`. -/
 noncomputable def oddGen (j : ι₁) : SemiFreeAlgebra R ι₀ ι₁ :=
   (1 : MvPolynomial ι₀ R) ⊗ₜ[R] ExteriorAlgebra.ι R (Finsupp.single j (1 : R))
+
 theorem oddGen_def (j : ι₁) :
     oddGen (R := R) (ι₀ := ι₀) j =
       (1 : MvPolynomial ι₀ R) ⊗ₜ[R] ExteriorAlgebra.ι R (Finsupp.single j (1 : R)) := rfl
+
 theorem oddGen_mem_one (j : ι₁) : oddGen (R := R) (ι₀ := ι₀) j ∈ semiFreeGrading R ι₀ ι₁ 1 :=
   tmul_mem_semiFreeGrading R ι₀ ι₁ 1 (CliffordAlgebra.ι_mem_evenOdd_one _ _)
+
 @[simp, grind =] theorem oddGen_sq (j : ι₁) : oddGen (R := R) (ι₀ := ι₀) j ^ 2 = 0 := by
   rw [sq, oddGen_def, Algebra.TensorProduct.tmul_mul_tmul, one_mul, ExteriorAlgebra.ι_sq_zero,
     TensorProduct.tmul_zero]
@@ -252,11 +272,15 @@ variable (R ι₀ ι₁)
 /-- Canonical inclusion `MvPolynomial ι₀ R →ₐ[R] SemiFreeAlgebra R ι₀ ι₁` (`p ↦ p ⊗ₜ 1`). -/
 noncomputable def semiFreeEvenIncl : MvPolynomial ι₀ R →ₐ[R] SemiFreeAlgebra R ι₀ ι₁ :=
   Algebra.TensorProduct.includeLeft
+
 theorem semiFreeEvenIncl_def : semiFreeEvenIncl R ι₀ ι₁ = Algebra.TensorProduct.includeLeft := rfl
+
 @[simp, grind =] theorem semiFreeEvenIncl_apply (p : MvPolynomial ι₀ R) :
     semiFreeEvenIncl R ι₀ ι₁ p = p ⊗ₜ[R] (1 : ExteriorAlgebra R (ι₁ →₀ R)) := rfl
+
 @[grind =] theorem semiFreeEvenIncl_X (i : ι₀) :
     semiFreeEvenIncl R ι₀ ι₁ (MvPolynomial.X i) = evenGen i := rfl
+
 theorem semiFreeEvenIncl_mem_zero (p : MvPolynomial ι₀ R) :
     semiFreeEvenIncl R ι₀ ι₁ p ∈ semiFreeGrading R ι₀ ι₁ 0 :=
   tmul_mem_semiFreeGrading R ι₀ ι₁ p (SetLike.one_mem_graded _)
@@ -267,27 +291,34 @@ noncomputable def semiFreeBodyProj : SemiFreeAlgebra R ι₀ ι₁ →ₐ[R] MvP
   Algebra.TensorProduct.lift (AlgHom.id R (MvPolynomial ι₀ R))
     ((Algebra.ofId R (MvPolynomial ι₀ R)).comp (exteriorAugmentation R (ι₁ →₀ R)))
     fun _ _ ↦ Commute.all _ _
+
 theorem semiFreeBodyProj_def :
     semiFreeBodyProj R ι₀ ι₁ = Algebra.TensorProduct.lift (AlgHom.id R (MvPolynomial ι₀ R))
       ((Algebra.ofId R (MvPolynomial ι₀ R)).comp (exteriorAugmentation R (ι₁ →₀ R)))
       fun _ _ ↦ Commute.all _ _ := rfl
+
 @[simp, grind =] theorem semiFreeBodyProj_tmul (p : MvPolynomial ι₀ R)
     (w : ExteriorAlgebra R (ι₁ →₀ R)) :
     semiFreeBodyProj R ι₀ ι₁ (p ⊗ₜ[R] w) = (exteriorAugmentation R (ι₁ →₀ R) w) • p := by
   rw [semiFreeBodyProj_def, Algebra.TensorProduct.lift_tmul, AlgHom.id_apply, AlgHom.comp_apply,
     Algebra.ofId_apply, mul_comm, Algebra.smul_def]
+
 @[simp, grind =] theorem semiFreeBodyProj_evenGen (i : ι₀) :
     semiFreeBodyProj R ι₀ ι₁ (evenGen i) = MvPolynomial.X i := by
   rw [evenGen_def, semiFreeBodyProj_tmul, map_one, one_smul]
+
 @[simp, grind =] theorem semiFreeBodyProj_oddGen (j : ι₁) :
     semiFreeBodyProj R ι₀ ι₁ (oddGen j) = 0 := by
   rw [oddGen_def, semiFreeBodyProj_tmul, exteriorAugmentation_ι, zero_smul]
+
 @[simp, grind =] theorem semiFreeBodyProj_comp_semiFreeEvenIncl :
     (semiFreeBodyProj R ι₀ ι₁).comp (semiFreeEvenIncl R ι₀ ι₁) =
       AlgHom.id R (MvPolynomial ι₀ R) := by ext i; simp
+
 @[grind =] theorem semiFreeBodyProj_semiFreeEvenIncl (p : MvPolynomial ι₀ R) :
     semiFreeBodyProj R ι₀ ι₁ (semiFreeEvenIncl R ι₀ ι₁ p) = p :=
   AlgHom.congr_fun (semiFreeBodyProj_comp_semiFreeEvenIncl R ι₀ ι₁) p
+
 theorem semiFreeBodyProj_eq_zero_of_mem_one {x : SemiFreeAlgebra R ι₀ ι₁}
     (hx : x ∈ semiFreeGrading R ι₀ ι₁ 1) : semiFreeBodyProj R ι₀ ι₁ x = 0 :=
   semiFreeGrading_induction R ι₀ ι₁ (fun y ↦ semiFreeBodyProj R ι₀ ι₁ y = 0)
@@ -343,17 +374,22 @@ variable {R : Type*} [CommRing R] {ι₀ ι₁ : Type*}
 /-- Canonical evaluation `SemiFreeAlgebra R ι₀ ι₁ →ₐ[R] R` (`evenGen i ↦ a i`, `oddGen j ↦ 0`). -/
 noncomputable def semiFreeEval (a : ι₀ → R) : SemiFreeAlgebra R ι₀ ι₁ →ₐ[R] R :=
   (MvPolynomial.aeval a).comp (semiFreeBodyProj R ι₀ ι₁)
+
 theorem semiFreeEval_def (a : ι₀ → R) :
     semiFreeEval (ι₁ := ι₁) a = (MvPolynomial.aeval a).comp (semiFreeBodyProj R ι₀ ι₁) := rfl
+
 @[simp, grind =] theorem semiFreeEval_evenGen (a : ι₀ → R) (i : ι₀) :
     semiFreeEval (ι₁ := ι₁) a (evenGen i) = a i := by
   rw [semiFreeEval_def, AlgHom.comp_apply, semiFreeBodyProj_evenGen, MvPolynomial.aeval_X]
+
 @[simp, grind =] theorem semiFreeEval_oddGen (a : ι₀ → R) (j : ι₁) :
     semiFreeEval (ι₁ := ι₁) a (oddGen j) = 0 := by
   rw [semiFreeEval_def, AlgHom.comp_apply, semiFreeBodyProj_oddGen, map_zero]
+
 theorem semiFreeEval_eq_zero_of_mem_one (a : ι₀ → R) {x : SemiFreeAlgebra R ι₀ ι₁}
     (hx : x ∈ semiFreeGrading R ι₀ ι₁ 1) : semiFreeEval a x = 0 := by
   rw [semiFreeEval_def, AlgHom.comp_apply, semiFreeBodyProj_eq_zero_of_mem_one R ι₀ ι₁ hx, map_zero]
+
 /-- Every `ε : SemiFreeAlgebra R ι₀ ι₁ →ₐ[R] R` vanishing on odd elements is a `semiFreeEval`. -/
 theorem eq_semiFreeEval_of_map_one_eq_zero {ε : SemiFreeAlgebra R ι₀ ι₁ →ₐ[R] R}
     (hodd : ∀ x ∈ semiFreeGrading R ι₀ ι₁ 1, ε x = 0) :
@@ -366,16 +402,20 @@ theorem eq_semiFreeEval_of_map_one_eq_zero {ε : SemiFreeAlgebra R ι₀ ι₁ �
 noncomputable def augmentationIdeal
     (d : SemiFreeAlgebra R ι₀ ι₁ →ₗ[R] SemiFreeAlgebra R ι₀ ι₁) : Ideal (MvPolynomial ι₀ R) :=
   Ideal.span (Set.range fun j : ι₁ ↦ semiFreeBodyProj R ι₀ ι₁ (d (oddGen j)))
+
 theorem augmentationIdeal_def (d : SemiFreeAlgebra R ι₀ ι₁ →ₗ[R] SemiFreeAlgebra R ι₀ ι₁) :
     augmentationIdeal d =
       Ideal.span (Set.range fun j : ι₁ ↦ semiFreeBodyProj R ι₀ ι₁ (d (oddGen j))) := rfl
+
 theorem semiFreeBodyProj_map_oddGen_mem_augmentationIdeal
     (d : SemiFreeAlgebra R ι₀ ι₁ →ₗ[R] SemiFreeAlgebra R ι₀ ι₁) (j : ι₁) :
     semiFreeBodyProj R ι₀ ι₁ (d (oddGen j)) ∈ augmentationIdeal d := Ideal.subset_span ⟨j, rfl⟩
+
 /-- Augmentation locus `MvPolynomial.zeroLocus K (augmentationIdeal d) ⊆ (ι₀ → K)`. -/
 noncomputable def augmentationLocus {K : Type*} [Field K]
     (d : SemiFreeAlgebra K ι₀ ι₁ →ₗ[K] SemiFreeAlgebra K ι₀ ι₁) : Set (ι₀ → K) :=
   MvPolynomial.zeroLocus K (augmentationIdeal d)
+
 theorem augmentationLocus_def {K : Type*} [Field K]
     (d : SemiFreeAlgebra K ι₀ ι₁ →ₗ[K] SemiFreeAlgebra K ι₀ ι₁) :
     augmentationLocus d = MvPolynomial.zeroLocus K (augmentationIdeal d) := rfl
@@ -447,6 +487,7 @@ noncomputable def semiFreeShiftHom (a : ι₀ → R) :
     SemiFreeAlgebra R ι₀ ι₁ →ₐ[R] SemiFreeAlgebra R ι₀ ι₁ :=
   Algebra.TensorProduct.map
     (MvPolynomial.aeval fun i ↦ MvPolynomial.X i + MvPolynomial.C (a i)) (AlgHom.id R _)
+
 private theorem semiFreeShiftHom_comp (a b : ι₀ → R) :
     (semiFreeShiftHom (ι₁ := ι₁) a).comp (semiFreeShiftHom b) = semiFreeShiftHom (a + b) :=
   semiFree_algHom_ext (fun i ↦ by
@@ -455,6 +496,7 @@ private theorem semiFreeShiftHom_comp (a b : ι₀ → R) :
     rw [map_add, MvPolynomial.aeval_X, MvPolynomial.aeval_C, Algebra.algebraMap_eq_smul_one,
       add_assoc, ← MvPolynomial.C_eq_smul_one, ← map_add]) fun _ ↦ by
     simp [semiFreeShiftHom, oddGen_def]
+
 /-- Coordinate shift `R`-algebra automorphism `F_a` sending
 `evenGen i ↦ evenGen i + algebraMap R _ (a i)` and fixing `oddGen j`. -/
 noncomputable def semiFreeShift (a : ι₀ → R) :
@@ -466,34 +508,42 @@ noncomputable def semiFreeShift (a : ι₀ → R) :
     (by rw [semiFreeShiftHom_comp, neg_add_cancel]
         exact semiFree_algHom_ext (fun _ ↦ by simp [semiFreeShiftHom, evenGen_def]) fun _ ↦ by
           simp [semiFreeShiftHom, oddGen_def])
+
 theorem semiFreeShift_toAlgHom (a : ι₀ → R) :
     (semiFreeShift (ι₁ := ι₁) a).toAlgHom = semiFreeShiftHom a := rfl
+
 @[simp, grind =] theorem semiFreeShift_tmul (a : ι₀ → R) (p : MvPolynomial ι₀ R)
     (w : ExteriorAlgebra R (ι₁ →₀ R)) :
     semiFreeShift a (p ⊗ₜ[R] w) =
       MvPolynomial.aeval (fun i ↦ MvPolynomial.X i + MvPolynomial.C (a i)) p ⊗ₜ[R] w := rfl
+
 @[simp, grind =] theorem semiFreeShift_evenGen (a : ι₀ → R) (i : ι₀) :
     semiFreeShift (ι₁ := ι₁) a (evenGen i) =
       evenGen i + algebraMap R (SemiFreeAlgebra R ι₀ ι₁) (a i) := by
   rw [evenGen_def, semiFreeShift_tmul, MvPolynomial.aeval_X, TensorProduct.add_tmul,
     Algebra.algebraMap_eq_smul_one, MvPolynomial.C_eq_smul_one, ← TensorProduct.smul_tmul']; rfl
+
 @[simp, grind =] theorem semiFreeShift_oddGen (a : ι₀ → R) (j : ι₁) :
     semiFreeShift (ι₁ := ι₁) a (oddGen j) = oddGen j := by
   rw [oddGen_def, semiFreeShift_tmul, map_one]
+
 @[simp, grind =] theorem semiFreeShift_symm (a : ι₀ → R) :
     (semiFreeShift (ι₁ := ι₁) a).symm = semiFreeShift (-a) :=
   AlgEquiv.coe_toAlgHom_injective <| semiFree_algHom_ext (fun _ ↦ rfl) fun _ ↦ rfl
+
 theorem semiFreeShift_mem (a : ι₀ → R) {k : ZMod 2} {x : SemiFreeAlgebra R ι₀ ι₁}
     (hx : x ∈ semiFreeGrading R ι₀ ι₁ k) : semiFreeShift a x ∈ semiFreeGrading R ι₀ ι₁ k :=
   semiFreeGrading_induction R ι₀ ι₁ (fun y ↦ semiFreeShift a y ∈ semiFreeGrading R ι₀ ι₁ k)
     (fun _ _ hw ↦ tmul_mem_semiFreeGrading R ι₀ ι₁ _ hw)
     (fun _ _ hy₁ hy₂ ↦ by rw [map_add]; exact add_mem hy₁ hy₂) hx
+
 @[simp, grind =] theorem semiFreeEval_zero_comp_semiFreeShift (a : ι₀ → R) :
     (semiFreeEval (ι₁ := ι₁) 0).comp (semiFreeShift a).toAlgHom = semiFreeEval a :=
   semiFree_algHom_ext (fun i ↦ by
     rw [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, semiFreeShift_evenGen, map_add,
       semiFreeEval_evenGen, Pi.zero_apply, AlgHom.commutes, semiFreeEval_evenGen]
     exact zero_add (a i)) fun _ ↦ by simp
+
 @[simp, grind =] theorem semiFreeEval_comp_semiFreeShift_neg (a : ι₀ → R) :
     (semiFreeEval (ι₁ := ι₁) a).comp (semiFreeShift (-a)).toAlgHom = semiFreeEval 0 :=
   semiFree_algHom_ext (fun i ↦ by
@@ -505,13 +555,16 @@ theorem semiFreeShift_mem (a : ι₀ → R) {k : ZMod 2} {x : SemiFreeAlgebra R 
 noncomputable def shiftedDiff (d : SemiFreeAlgebra R ι₀ ι₁ →ₗ[R] SemiFreeAlgebra R ι₀ ι₁)
     (a : ι₀ → R) : SemiFreeAlgebra R ι₀ ι₁ →ₗ[R] SemiFreeAlgebra R ι₀ ι₁ :=
   (semiFreeShift a).toLinearMap.comp (d.comp (semiFreeShift (-a)).toLinearMap)
+
 theorem shiftedDiff_def (d : SemiFreeAlgebra R ι₀ ι₁ →ₗ[R] SemiFreeAlgebra R ι₀ ι₁) (a : ι₀ → R) :
     shiftedDiff d a =
       (semiFreeShift a).toLinearMap.comp (d.comp (semiFreeShift (-a)).toLinearMap) := rfl
+
 @[simp, grind =] theorem shiftedDiff_apply
     (d : SemiFreeAlgebra R ι₀ ι₁ →ₗ[R] SemiFreeAlgebra R ι₀ ι₁)
     (a : ι₀ → R) (x : SemiFreeAlgebra R ι₀ ι₁) :
     shiftedDiff d a x = semiFreeShift a (d (semiFreeShift (-a) x)) := rfl
+
 /-- Conjugating a super-DG differential by `semiFreeShift a` preserves `IsSuperDGAlgebra`. -/
 theorem isSuperDGAlgebra_shiftedDiff
     {d : SemiFreeAlgebra R ι₀ ι₁ →ₗ[R] SemiFreeAlgebra R ι₀ ι₁}
@@ -527,6 +580,7 @@ theorem isSuperDGAlgebra_shiftedDiff
       ← semiFreeShift_symm a, AlgEquiv.apply_symm_apply, AlgEquiv.apply_symm_apply]
   · simp only [shiftedDiff_apply, ← semiFreeShift_symm a, AlgEquiv.symm_apply_apply,
       hd.sq_zero, map_zero]
+
 /-- If `semiFreeEval a` is a super-augmentation of `d`, then
 `semiFreeEval 0 (shiftedDiff d a x) = 0`. -/
 theorem semiFreeEval_zero_shiftedDiff_eq_zero
@@ -542,13 +596,16 @@ variable (R ι₀ ι₁)
 /-- Augmentation ideal `ker (semiFreeEval 0)` at the origin of `SemiFreeAlgebra R ι₀ ι₁`. -/
 noncomputable def originAugIdeal : Ideal (SemiFreeAlgebra R ι₀ ι₁) :=
   RingHom.ker (semiFreeEval (R := R) (ι₀ := ι₀) (ι₁ := ι₁) 0).toRingHom
+
 theorem originAugIdeal_def :
     originAugIdeal R ι₀ ι₁ =
       RingHom.ker (semiFreeEval (R := R) (ι₀ := ι₀) (ι₁ := ι₁) 0).toRingHom := rfl
+
 /-- Square `I²` viewed as an `R`-submodule of `I = originAugIdeal R ι₀ ι₁`. -/
 noncomputable def originAugIdealSq : Submodule R ↥(originAugIdeal R ι₀ ι₁) :=
   (originAugIdeal R ι₀ ι₁ * originAugIdeal R ι₀ ι₁).restrictScalars R |>.comap
     ((originAugIdeal R ι₀ ι₁).restrictScalars R).subtype
+
 /-- The linearized complex space `I ⧸ I²` at the origin (`I = originAugIdeal R ι₀ ι₁`). -/
 abbrev SemiFreeCotangent : Type _ := ↥(originAugIdeal R ι₀ ι₁) ⧸ originAugIdealSq R ι₀ ι₁
 end OriginCotangent
@@ -586,6 +643,7 @@ theorem shiftedDiff_mem_originAugIdeal_sq (hd : IsSuperDGAlgebra (semiFreeGradin
     · simpa [h] using neg_mem hmul
   rw [← proj_zero_add_proj_one (semiFreeGrading R ι₀ ι₁) u, add_mul, map_add]
   exact add_mem (hpiece 0 (proj_mem _ 0 u) hu0) (hpiece 1 (proj_mem _ 1 u) hu1)
+
 /-- The **linearized differential** `∂_{a, 1}` on `SemiFreeCotangent R ι₀ ι₁ = I ⧸ I²`. -/
 noncomputable def linearizedDiff (hd : IsSuperDGAlgebra (semiFreeGrading R ι₀ ι₁) d)
     (haug : IsSuperAugmentation (semiFreeGrading R ι₀ ι₁) d (semiFreeEval a)) :
@@ -595,12 +653,14 @@ noncomputable def linearizedDiff (hd : IsSuperDGAlgebra (semiFreeGrading R ι₀
       ((originAugIdeal R ι₀ ι₁).restrictScalars R)
       fun x ↦ semiFreeEval_zero_shiftedDiff_eq_zero haug x.1)
     (fun _ hx ↦ shiftedDiff_mem_originAugIdeal_sq hd haug hx)
+
 @[simp, grind =] theorem linearizedDiff_mk (hd : IsSuperDGAlgebra (semiFreeGrading R ι₀ ι₁) d)
     (haug : IsSuperAugmentation (semiFreeGrading R ι₀ ι₁) d (semiFreeEval a))
     (x : ↥(originAugIdeal R ι₀ ι₁)) :
     linearizedDiff hd haug (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨shiftedDiff d a x.1,
         semiFreeEval_zero_shiftedDiff_eq_zero haug x.1⟩ := rfl
+
 /-- The linearized differential squares to zero: `∂_{a, 1} ∘ ∂_{a, 1} = 0`. -/
 @[simp, grind =] theorem linearizedDiff_comp_self
     (hd : IsSuperDGAlgebra (semiFreeGrading R ι₀ ι₁) d)
@@ -687,27 +747,34 @@ noncomputable def semiFreeMap (f₀ : ι₀ → ι₀') (f₁ : ι₁ → ι₁'
     SemiFreeAlgebra R ι₀ ι₁ →ₐ[R] SemiFreeAlgebra R ι₀' ι₁' :=
   Algebra.TensorProduct.map (MvPolynomial.rename f₀)
     (ExteriorAlgebra.map (Finsupp.lmapDomain R R f₁))
+
 theorem semiFreeMap_def (f₀ : ι₀ → ι₀') (f₁ : ι₁ → ι₁') :
     semiFreeMap (R := R) f₀ f₁ = Algebra.TensorProduct.map (MvPolynomial.rename f₀)
       (ExteriorAlgebra.map (Finsupp.lmapDomain R R f₁)) := rfl
+
 @[simp, grind =] theorem semiFreeMap_tmul (f₀ : ι₀ → ι₀') (f₁ : ι₁ → ι₁')
     (p : MvPolynomial ι₀ R) (w : ExteriorAlgebra R (ι₁ →₀ R)) :
     semiFreeMap f₀ f₁ (p ⊗ₜ[R] w) = MvPolynomial.rename f₀ p ⊗ₜ[R]
       ExteriorAlgebra.map (Finsupp.lmapDomain R R f₁) w := rfl
+
 @[simp, grind =] theorem semiFreeMap_evenGen (f₀ : ι₀ → ι₀') (f₁ : ι₁ → ι₁') (i : ι₀) :
     semiFreeMap (R := R) f₀ f₁ (evenGen i) = evenGen (f₀ i) := by
   rw [evenGen_def, semiFreeMap_tmul, MvPolynomial.rename_X, map_one, evenGen_def]
+
 @[simp, grind =] theorem semiFreeMap_oddGen (f₀ : ι₀ → ι₀') (f₁ : ι₁ → ι₁') (j : ι₁) :
     semiFreeMap (R := R) f₀ f₁ (oddGen j) = oddGen (f₁ j) := by
   rw [oddGen_def, semiFreeMap_tmul, map_one, ExteriorAlgebra.map_apply_ι,
     Finsupp.lmapDomain_apply, Finsupp.mapDomain_single, oddGen_def]
+
 @[simp, grind =] theorem semiFreeMap_id :
     semiFreeMap (R := R) (id : ι₀ → ι₀) (id : ι₁ → ι₁) = AlgHom.id R (SemiFreeAlgebra R ι₀ ι₁) :=
   semiFree_algHom_ext (fun _ ↦ by simp) fun _ ↦ by simp
+
 @[simp, grind =] theorem semiFreeMap_comp {ι₀'' ι₁'' : Type*} (g₀ : ι₀' → ι₀'') (g₁ : ι₁' → ι₁'')
     (f₀ : ι₀ → ι₀') (f₁ : ι₁ → ι₁') :
     (semiFreeMap (R := R) g₀ g₁).comp (semiFreeMap f₀ f₁) = semiFreeMap (g₀ ∘ f₀) (g₁ ∘ f₁) :=
   semiFree_algHom_ext (fun _ ↦ by simp) fun _ ↦ by simp
+
 /-- `semiFreeMap f₀ f₁` preserves the `ZMod 2`-grading `semiFreeGrading`. -/
 theorem semiFreeMap_mem (f₀ : ι₀ → ι₀') (f₁ : ι₁ → ι₁') {k : ZMod 2}
     {x : SemiFreeAlgebra R ι₀ ι₁} (hx : x ∈ semiFreeGrading R ι₀ ι₁ k) :
@@ -731,10 +798,12 @@ theorem semiFreeMap_mem (f₀ : ι₀ → ι₀') (f₁ : ι₁ → ι₁') {k :
     simpa using SetLike.mul_mem_graded
       (odd_mul_odd_mem_zero (CliffordAlgebra.ι_mem_evenOdd_one _ _)
         (CliffordAlgebra.ι_mem_evenOdd_one _ _)) ih
+
 @[simp, grind =] theorem semiFreeBodyProj_comp_semiFreeMap (f₀ : ι₀ → ι₀') (f₁ : ι₁ → ι₁') :
     (semiFreeBodyProj R ι₀' ι₁').comp (semiFreeMap f₀ f₁) =
       (MvPolynomial.rename f₀).comp (semiFreeBodyProj R ι₀ ι₁) :=
   semiFree_algHom_ext (fun _ ↦ by simp) fun _ ↦ by simp
+
 @[simp, grind =] theorem semiFreeEval_comp_semiFreeMap (f₀ : ι₀ → ι₀') (f₁ : ι₁ → ι₁')
     (a : ι₀' → R) : (semiFreeEval a).comp (semiFreeMap f₀ f₁) = semiFreeEval (a ∘ f₀) :=
   semiFree_algHom_ext (fun _ ↦ by simp) fun _ ↦ by simp
@@ -775,9 +844,11 @@ private theorem isSuperDGAlgebra_mulLeft_tensor_contractLeft {R ι₀ ι₁ : Ty
     | tmul _ _ =>
       simp only [D, TensorProduct.map_tmul, CliffordAlgebra.contractLeft_contractLeft,
         TensorProduct.tmul_zero]
+
 /-- `ℤ`-graded commutative algebra `R[y, z] ⊗_R Λ_R(x)` with `|y| = 2`, `|z| = -2`, `|x| = 1`. -/
 abbrev intGradedCounterexampleAlgebra (R : Type*) [CommRing R] : Type _ :=
   SemiFreeAlgebra R Bool Unit
+
 /-- Weight function on `Bool` for the `ℤ`-graded counterexample: `false ↦ 2`, `true ↦ -2`. -/
 def counterexampleWeight : Bool → ℤ | false => 2 | true => -2
 
@@ -792,24 +863,31 @@ noncomputable def intGradedCounterexampleGrading (n : ℤ) :
     ((MvPolynomial.weightedHomogeneousSubmodule R counterexampleWeight (n - 1)).map
       ((TensorProduct.mk R (MvPolynomial Bool R) (ExteriorAlgebra R (Unit →₀ R))).flip
         (ExteriorAlgebra.ι R (Finsupp.single () (1 : R)))))
+
 /-- The odd generator `x` (degree `1`) of `intGradedCounterexampleAlgebra R`. -/
 noncomputable def counterexampleX : intGradedCounterexampleAlgebra R := oddGen (ι₀ := Bool) ()
+
 /-- The even generator `y` (degree `2`) of `intGradedCounterexampleAlgebra R`. -/
 noncomputable def counterexampleY : intGradedCounterexampleAlgebra R := evenGen (ι₁ := Unit) false
+
 /-- The even generator `z` (degree `-2`) of `intGradedCounterexampleAlgebra R`. -/
 noncomputable def counterexampleZ : intGradedCounterexampleAlgebra R := evenGen (ι₁ := Unit) true
+
 theorem counterexampleX_mem_one : counterexampleX R ∈ intGradedCounterexampleGrading R 1 :=
   Submodule.mem_sup_right ⟨1, by
     rw [sub_self, SetLike.mem_coe, MvPolynomial.mem_weightedHomogeneousSubmodule]
     exact MvPolynomial.isWeightedHomogeneous_one R counterexampleWeight, rfl⟩
+
 theorem counterexampleY_mem_two : counterexampleY R ∈ intGradedCounterexampleGrading R 2 :=
   Submodule.mem_sup_left ⟨MvPolynomial.X false,
     (MvPolynomial.mem_weightedHomogeneousSubmodule R counterexampleWeight 2 _).mpr
       (MvPolynomial.isWeightedHomogeneous_X R counterexampleWeight false), rfl⟩
+
 theorem counterexampleZ_mem_neg_two : counterexampleZ R ∈ intGradedCounterexampleGrading R (-2) :=
   Submodule.mem_sup_left ⟨MvPolynomial.X true,
     (MvPolynomial.mem_weightedHomogeneousSubmodule R counterexampleWeight (-2) _).mpr
       (MvPolynomial.isWeightedHomogeneous_X R counterexampleWeight true), rfl⟩
+
 /-- Differential `∂` on `intGradedCounterexampleAlgebra R` (`∂ x = 1 + y * z`, `∂ y = ∂ z = 0`). -/
 noncomputable def intGradedCounterexampleDiff :
     intGradedCounterexampleAlgebra R →ₗ[R] intGradedCounterexampleAlgebra R :=
@@ -817,6 +895,7 @@ noncomputable def intGradedCounterexampleDiff :
     (LinearMap.mulLeft R (1 + MvPolynomial.X false * MvPolynomial.X true : MvPolynomial Bool R))
     (CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm R (Unit →₀ R)))
       (Finsupp.lapply (R := R) (M := R) ()))
+
 theorem intGradedCounterexampleDiff_def :
     intGradedCounterexampleDiff R =
       TensorProduct.map
@@ -824,11 +903,13 @@ theorem intGradedCounterexampleDiff_def :
           (1 + MvPolynomial.X false * MvPolynomial.X true : MvPolynomial Bool R))
         (CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm R (Unit →₀ R)))
           (Finsupp.lapply (R := R) (M := R) ())) := rfl
+
 private lemma contractLeft_lapply_one :
     CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm R (Unit →₀ R)))
       (Finsupp.lapply (R := R) (M := R) ()) (1 : ExteriorAlgebra R (Unit →₀ R)) = 0 :=
   (isSuperderivation_contractLeft (R := R) (M := Unit →₀ R)
     (Finsupp.lapply (R := R) (M := R) ())).map_one
+
 @[simp, grind =] theorem intGradedCounterexampleDiff_X :
     intGradedCounterexampleDiff R (counterexampleX R) =
       1 + counterexampleY R * counterexampleZ R := by
@@ -837,17 +918,21 @@ private lemma contractLeft_lapply_one :
     CliffordAlgebra.contractLeft_ι (0 : QuadraticForm R (Unit →₀ R)), Finsupp.lapply_apply,
     Finsupp.single_eq_same, map_one, TensorProduct.add_tmul, counterexampleY, counterexampleZ,
     evenGen_def, evenGen_def, Algebra.TensorProduct.tmul_mul_tmul, mul_one]; rfl
+
 @[simp, grind =] theorem intGradedCounterexampleDiff_Y :
     intGradedCounterexampleDiff R (counterexampleY R) = 0 := by
   rw [intGradedCounterexampleDiff_def, counterexampleY, evenGen_def, TensorProduct.map_tmul,
     contractLeft_lapply_one R, TensorProduct.tmul_zero]
+
 @[simp, grind =] theorem intGradedCounterexampleDiff_Z :
     intGradedCounterexampleDiff R (counterexampleZ R) = 0 := by
   rw [intGradedCounterexampleDiff_def, counterexampleZ, evenGen_def, TensorProduct.map_tmul,
     contractLeft_lapply_one R, TensorProduct.tmul_zero]
+
 theorem isSuperDGAlgebra_intGradedCounterexampleDiff :
     IsSuperDGAlgebra (semiFreeGrading R Bool Unit) (intGradedCounterexampleDiff R) :=
   isSuperDGAlgebra_mulLeft_tensor_contractLeft _ _
+
 /-- `intGradedCounterexampleDiff R` has homological degree `-1` on the `ℤ`-grading. -/
 theorem intGradedCounterexampleDiff_mem_sub_one (n : ℤ)
     {a : intGradedCounterexampleAlgebra R} (ha : a ∈ intGradedCounterexampleGrading R n) :
@@ -870,6 +955,7 @@ theorem intGradedCounterexampleDiff_mem_sub_one (n : ℤ)
       TensorProduct.map_tmul, LinearMap.mulLeft_apply,
       CliffordAlgebra.contractLeft_ι (0 : QuadraticForm R (Unit →₀ R)),
       Finsupp.lapply_apply, Finsupp.single_eq_same, map_one]
+
 /-- The `ZMod 2`-graded augmentation `y ↦ 1, z ↦ -1, x ↦ 0` on the counterexample CDGA. -/
 theorem isSuperAugmentation_intGradedCounterexample :
     IsSuperAugmentation (semiFreeGrading R Bool Unit) (intGradedCounterexampleDiff R)
@@ -883,10 +969,12 @@ theorem isSuperAugmentation_intGradedCounterexample :
         counterexampleZ, semiFreeBodyProj_evenGen, semiFreeBodyProj_evenGen]; simp)
     (by simp) (fun _ _ _ _ hu hv ↦ by rw [map_add, hu, hv, add_zero])
     (fun _ _ _ hu ↦ by rw [smul_eq_mul, map_mul, hu, mul_zero]) hp
+
 /-- Over any nontrivial `R`, `1` is not a boundary in `intGradedCounterexampleAlgebra R`. -/
 theorem one_notMem_range_intGradedCounterexampleDiff [Nontrivial R] :
     (1 : intGradedCounterexampleAlgebra R) ∉ LinearMap.range (intGradedCounterexampleDiff R) :=
   one_notMem_range_of_isSuperAugmentation (isSuperAugmentation_intGradedCounterexample R)
+
 /-- Over any nontrivial `R`, `intGradedCounterexampleAlgebra R` admits no `ℤ`-graded augmentation,
 even though its cohomology is nontrivial and it admits a `ZMod 2`-graded augmentation. -/
 theorem not_exists_intGraded_augmentation_counterexample [Nontrivial R] :

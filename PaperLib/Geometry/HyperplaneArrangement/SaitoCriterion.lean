@@ -693,6 +693,7 @@ def IsFreeCoord (A : Finset (ℙ K (Dual K (σ → K)))) : Prop :=
   ∃ (θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (d : σ → ℕ),
     (∀ j, θ j ∈ logDerSubmodule A ∧ IsHomogeneousDeriv (θ j) (d j)) ∧
       Associated (saitoMatrix θ).det (definingPoly A)
+
 lemma isFreeCoord_def (A : Finset (ℙ K (Dual K (σ → K)))) : IsFreeCoord A ↔
     ∃ (θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (d : σ → ℕ),
       (∀ j, θ j ∈ logDerSubmodule A ∧ IsHomogeneousDeriv (θ j) (d j)) ∧
@@ -722,6 +723,7 @@ theorem isFreeCoord_mapCentral_iff [Fintype τ] [DecidableEq τ]
 /-- The unique multiset of homogeneous basis degrees of a free coordinate arrangement (or `0`). -/
 noncomputable def coordExponents (A : Finset (ℙ K (Dual K (σ → K)))) : Multiset ℕ := by
   classical exact if h : IsFreeCoord A then Finset.univ.val.map h.choose_spec.choose else 0
+
 theorem coordExponents_of_not_isFreeCoord {A : Finset (ℙ K (Dual K (σ → K)))}
     (h : ¬ IsFreeCoord A) : coordExponents A = 0 := by classical simp [coordExponents, h]
 
@@ -779,6 +781,7 @@ private lemma det_saitoMatrix_pderiv : (saitoMatrix fun j : σ ↦ pderiv (R := 
 theorem isFreeCoord_empty : IsFreeCoord (∅ : Finset (ℙ K (Dual K (σ → K)))) :=
   ⟨fun j ↦ pderiv j, fun _ ↦ 0, fun j ↦ ⟨by simp, isHomogeneousDeriv_pderiv j⟩,
     by rw [det_saitoMatrix_pderiv, definingPoly_empty]⟩
+
 theorem coordExponents_empty :
     coordExponents (∅ : Finset (ℙ K (Dual K (σ → K)))) = Multiset.replicate (Fintype.card σ) 0 := by
   rw [coordExponents_eq_of_saito (θ := fun j : σ ↦ pderiv j) (d := fun _ ↦ 0)
@@ -795,6 +798,7 @@ variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
 /-- Coordinate-free freeness of a finite central hyperplane arrangement `A` in `V`. -/
 def IsFreeCentral (A : Finset (ℙ K (Dual K V))) : Prop :=
   ∃ e : V ≃ₗ[K] (Fin (finrank K V) → K), IsFreeCoord (mapCentral e A)
+
 lemma isFreeCentral_def (A : Finset (ℙ K (Dual K V))) :
     IsFreeCentral A ↔ ∃ e : V ≃ₗ[K] (Fin (finrank K V) → K), IsFreeCoord (mapCentral e A) := Iff.rfl
 
@@ -821,6 +825,7 @@ theorem isFreeCentral_iff_forall_equiv (A : Finset (ℙ K (Dual K V))) :
 /-- Coordinate-free exponents multiset of a finite central arrangement `A` (`0` if not free). -/
 noncomputable def exponents (A : Finset (ℙ K (Dual K V))) : Multiset ℕ :=
   coordExponents (mapCentral (Module.finBasis K V).equivFun A)
+
 lemma exponents_def (A : Finset (ℙ K (Dual K V))) :
     exponents A = coordExponents (mapCentral (Module.finBasis K V).equivFun A) := by rfl
 
@@ -836,6 +841,7 @@ theorem exponents_eq_coordExponents {σ : Type*} [Fintype σ] [DecidableEq σ]
 theorem exponents_coord {σ : Type*} [Fintype σ] [DecidableEq σ]
     (A : Finset (ℙ K (Dual K (σ → K)))) : exponents A = coordExponents A := by
   simpa using exponents_eq_coordExponents (LinearEquiv.refl K (σ → K)) A
+
 theorem isFreeCentral_coord_iff {σ : Type*} [Fintype σ] [DecidableEq σ]
     (A : Finset (ℙ K (Dual K (σ → K)))) : IsFreeCentral A ↔ IsFreeCoord A := by
   simpa using isFreeCentral_iff_of_equiv (LinearEquiv.refl K (σ → K)) A
@@ -845,6 +851,7 @@ theorem isFreeCentral_mapCentral_iff [Module.Finite K W] (e : V ≃ₗ[K] W)
     (A : Finset (ℙ K (Dual K V))) : IsFreeCentral (mapCentral e A) ↔ IsFreeCentral A := by
   let eW := (Module.finBasis K W).equivFun
   rw [isFreeCentral_iff_of_equiv eW, isFreeCentral_iff_of_equiv (e.trans eW), mapCentral_trans]
+
 theorem exponents_mapCentral [Module.Finite K W] (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V))) :
     exponents (mapCentral e A) = exponents A := by
   let eW := (Module.finBasis K W).equivFun
@@ -866,6 +873,7 @@ theorem IsFreeCentral.card_exponents {A : Finset (ℙ K (Dual K V))} (hA : IsFre
   let e := (Module.finBasis K V).equivFun
   obtain ⟨_, _, hθd, hdet⟩ := (isFreeCentral_iff_of_equiv e A).mp hA
   rw [exponents_eq_of_saitoBasis e hθd hdet, Multiset.card_map]; simp
+
 theorem IsFreeCentral.sum_exponents {A : Finset (ℙ K (Dual K V))} (hA : IsFreeCentral A) :
     (exponents A).sum = A.card := by
   let e := (Module.finBasis K V).equivFun
@@ -879,6 +887,7 @@ theorem IsFreeCentral.sum_exponents {A : Finset (ℙ K (Dual K V))} (hA : IsFree
 theorem isFreeCentral_empty : IsFreeCentral (∅ : Finset (ℙ K (Dual K V))) := by
   rw [isFreeCentral_iff_of_equiv (Module.finBasis K V).equivFun, mapCentral_empty]
   exact isFreeCoord_empty
+
 theorem exponents_empty :
     exponents (∅ : Finset (ℙ K (Dual K V))) = Multiset.replicate (finrank K V) 0 := by
   rw [exponents_def, mapCentral_empty, coordExponents_empty, Fintype.card_fin]

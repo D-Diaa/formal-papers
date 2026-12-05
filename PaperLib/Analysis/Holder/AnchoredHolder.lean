@@ -351,35 +351,49 @@ theorem ext {f g : AnchoredHolderSpace α x₀ Y} (h : ∀ x, f x = g x) : f = g
   DFunLike.ext f g h
 
 instance instZero : Zero (AnchoredHolderSpace α x₀ Y) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (AnchoredHolderSpace α x₀ Y) :=
   ⟨fun f g ↦ ⟨f.toGlobalHolderSubmodule + g.toGlobalHolderSubmodule⟩⟩
+
 instance instNeg : Neg (AnchoredHolderSpace α x₀ Y) :=
   ⟨fun f ↦ ⟨-f.toGlobalHolderSubmodule⟩⟩
+
 instance instSub : Sub (AnchoredHolderSpace α x₀ Y) :=
   ⟨fun f g ↦ ⟨f.toGlobalHolderSubmodule - g.toGlobalHolderSubmodule⟩⟩
+
 instance instSMulReal : SMul ℝ (AnchoredHolderSpace α x₀ Y) :=
   ⟨fun c f ↦ ⟨c • f.toGlobalHolderSubmodule⟩⟩
+
 instance instSMulNat : SMul ℕ (AnchoredHolderSpace α x₀ Y) :=
   ⟨fun n f ↦ ⟨n • f.toGlobalHolderSubmodule⟩⟩
+
 instance instSMulInt : SMul ℤ (AnchoredHolderSpace α x₀ Y) :=
   ⟨fun n f ↦ ⟨n • f.toGlobalHolderSubmodule⟩⟩
 
 theorem coe_zero : ((0 : AnchoredHolderSpace α x₀ Y) : X → Y) = 0 := by rfl
+
 theorem coe_add (f g : AnchoredHolderSpace α x₀ Y) :
     ((f + g : AnchoredHolderSpace α x₀ Y) : X → Y) = (f : X → Y) + g := by rfl
+
 theorem coe_neg (f : AnchoredHolderSpace α x₀ Y) :
     ((-f : AnchoredHolderSpace α x₀ Y) : X → Y) = -f := by rfl
+
 theorem coe_sub (f g : AnchoredHolderSpace α x₀ Y) :
     ((f - g : AnchoredHolderSpace α x₀ Y) : X → Y) = (f : X → Y) - g := by rfl
+
 theorem coe_smul (c : ℝ) (f : AnchoredHolderSpace α x₀ Y) :
     ((c • f : AnchoredHolderSpace α x₀ Y) : X → Y) = c • (f : X → Y) := by rfl
 
 @[simp] theorem zero_apply (x : X) : (0 : AnchoredHolderSpace α x₀ Y) x = 0 := by rfl
+
 @[simp] theorem add_apply (f g : AnchoredHolderSpace α x₀ Y) (x : X) :
     (f + g) x = f x + g x := by rfl
+
 @[simp] theorem neg_apply (f : AnchoredHolderSpace α x₀ Y) (x : X) : (-f) x = -f x := by rfl
+
 @[simp] theorem sub_apply (f g : AnchoredHolderSpace α x₀ Y) (x : X) :
     (f - g) x = f x - g x := by rfl
+
 @[simp] theorem smul_apply (c : ℝ) (f : AnchoredHolderSpace α x₀ Y) (x : X) :
     (c • f) x = c • f x := by rfl
 
@@ -601,8 +615,10 @@ theorem norm_const (c : Y) : ‖const (α := α) (x₀ := x₀) c‖ = ‖c‖ :
   rw [h, NNReal.coe_zero, add_zero]
 
 @[simp] theorem const_zero : const (α := α) (x₀ := x₀) (0 : Y) = 0 := by ext; rfl
+
 @[simp] theorem const_add (c d : Y) :
     const (α := α) (x₀ := x₀) (c + d) = const c + const d := by ext; rfl
+
 @[simp] theorem const_smul (c : ℝ) (d : Y) :
     const (α := α) (x₀ := x₀) (c • d) = c • const d := by ext; rfl
 

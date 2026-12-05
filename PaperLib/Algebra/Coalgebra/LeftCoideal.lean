@@ -396,6 +396,7 @@ noncomputable def convAnnihilatorLeftIdeal (hX : IsLeftCoideal K X) :
 @[simp, grind =] theorem mem_convAnnihilatorLeftIdeal (hX : IsLeftCoideal K X)
     {f : TauCeti.ConvolutionDual K C} :
     f ∈ hX.convAnnihilatorLeftIdeal ↔ ∀ x ∈ X, f.ofConv x = 0 := mem_convAnnihilator
+
 @[simp] theorem restrictScalars_convAnnihilatorLeftIdeal (hX : IsLeftCoideal K X) :
     hX.convAnnihilatorLeftIdeal.restrictScalars K = convAnnihilator (R := K) (X : Set C) := (rfl)
 
@@ -477,6 +478,7 @@ noncomputable def dualQuotientLinearEquivConvAnnihilator (hX : IsLeftCoideal K X
     (φ : Module.Dual K (C ⧸ X)) (c : C) :
     ((hX.dualQuotientLinearEquivConvAnnihilator φ : TauCeti.ConvolutionDual K C).ofConv c) =
       φ (Submodule.Quotient.mk c) := (rfl)
+
 @[simp, grind =] theorem dualQuotientLinearEquivConvAnnihilator_symm_apply_mk
     (hX : IsLeftCoideal K X) (f : hX.convAnnihilatorLeftIdeal) (c : C) :
     (hX.dualQuotientLinearEquivConvAnnihilator.symm f) (Submodule.Quotient.mk c) =
@@ -605,15 +607,19 @@ variable {R : Type u} {C : Type v} [CommSemiring R] [AddCommMonoid C] [Module R 
 
 @[simp, grind =] theorem dualAlgEquivLeftComodEnd_apply (f : TauCeti.ConvolutionDual R C) :
     dualAlgEquivLeftComodEnd R C f = leftComodEndOfDual f := (rfl)
+
 @[simp, grind =] theorem dualAlgEquivLeftComodEnd_symm_apply (φ : LeftComodEnd R C C) :
     (dualAlgEquivLeftComodEnd R C).symm φ =
       WithConv.toConv (Coalgebra.counit (R := R) (A := C) ∘ₗ φ.toLinearMap) := (rfl)
+
 @[simp] theorem leftComodEndOfDual_one :
     leftComodEndOfDual (1 : TauCeti.ConvolutionDual R C) = 1 :=
   map_one (dualAlgEquivLeftComodEnd R C)
+
 @[simp] theorem leftComodEndOfDual_mul (f g : TauCeti.ConvolutionDual R C) :
     leftComodEndOfDual (f * g) = leftComodEndOfDual f * leftComodEndOfDual g :=
   map_mul (dualAlgEquivLeftComodEnd R C) f g
+
 @[simp] theorem leftComodEndOfDual_pow (f : TauCeti.ConvolutionDual R C) (n : ℕ) :
     leftComodEndOfDual (f ^ n) = leftComodEndOfDual f ^ n :=
   map_pow (dualAlgEquivLeftComodEnd R C) f n

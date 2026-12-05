@@ -63,31 +63,42 @@ variable {V : Type*}
 
 /-- The spanning subgraph of negative edges `G.toSimpleGraph \ G.posGraph`. -/
 def negGraph (G : SignedSimpleGraph V) : SimpleGraph V := G.toSimpleGraph \ G.posGraph
+
 theorem negGraph_def (G : SignedSimpleGraph V) : G.negGraph = G.toSimpleGraph \ G.posGraph := rfl
+
 theorem negGraph_le (G : SignedSimpleGraph V) : G.negGraph ≤ G.toSimpleGraph := sdiff_le
+
 theorem disjoint_posGraph_negGraph (G : SignedSimpleGraph V) : Disjoint G.posGraph G.negGraph :=
   disjoint_sdiff_self_right
+
 @[simp] theorem posGraph_sup_negGraph (G : SignedSimpleGraph V) :
     G.posGraph ⊔ G.negGraph = G.toSimpleGraph := sup_sdiff_cancel_right G.posGraph_le
 
 /-- Underlying adjacency in `G`, coinciding with `G.toSimpleGraph.Adj`. -/
 def Adj (G : SignedSimpleGraph V) (u v : V) : Prop := G.toSimpleGraph.Adj u v
+
 theorem adj_def (G : SignedSimpleGraph V) (u v : V) : G.Adj u v = G.toSimpleGraph.Adj u v := rfl
+
 /-- Positive adjacency in `G`, coinciding with `G.posGraph.Adj`. -/
 def PosAdj (G : SignedSimpleGraph V) (u v : V) : Prop := G.posGraph.Adj u v
+
 theorem posAdj_def (G : SignedSimpleGraph V) (u v : V) : G.PosAdj u v = G.posGraph.Adj u v := rfl
+
 /-- Negative adjacency in `G`, coinciding with `G.negGraph.Adj`. -/
 def NegAdj (G : SignedSimpleGraph V) (u v : V) : Prop := G.negGraph.Adj u v
+
 theorem negAdj_def (G : SignedSimpleGraph V) (u v : V) : G.NegAdj u v = G.negGraph.Adj u v := rfl
 
 /-- Decidability of `G.Adj u v` inherited from `G.toSimpleGraph`. -/
 instance instDecidableAdj (G : SignedSimpleGraph V) (u v : V)
     [d : Decidable (G.toSimpleGraph.Adj u v)] :
     Decidable (G.Adj u v) := d
+
 /-- Decidability of `G.PosAdj u v` inherited from `G.posGraph`. -/
 instance instDecidablePosAdj (G : SignedSimpleGraph V) (u v : V)
     [d : Decidable (G.posGraph.Adj u v)] :
     Decidable (G.PosAdj u v) := d
+
 /-- Decidability of `G.NegAdj u v` inherited from `G.toSimpleGraph` and `G.posGraph`. -/
 instance instDecidableNegAdj (G : SignedSimpleGraph V) (u v : V)
     [Decidable (G.toSimpleGraph.Adj u v)] [Decidable (G.posGraph.Adj u v)] :
@@ -96,47 +107,64 @@ instance instDecidableNegAdj (G : SignedSimpleGraph V) (u v : V)
 
 @[simp, grind =] theorem mk_adj (H P : SimpleGraph V) (h : P ≤ H) (u v : V) :
     (SignedSimpleGraph.mk H P h).Adj u v ↔ H.Adj u v := Iff.rfl
+
 @[simp, grind =] theorem mk_posAdj (H P : SimpleGraph V) (h : P ≤ H) (u v : V) :
     (SignedSimpleGraph.mk H P h).PosAdj u v ↔ P.Adj u v := Iff.rfl
+
 @[simp, grind =] theorem mk_negAdj (H P : SimpleGraph V) (h : P ≤ H) (u v : V) :
     (SignedSimpleGraph.mk H P h).NegAdj u v ↔ H.Adj u v ∧ ¬ P.Adj u v := Iff.rfl
+
 @[grind =] theorem negAdj_iff {G : SignedSimpleGraph V} {u v : V} :
     G.NegAdj u v ↔ G.Adj u v ∧ ¬ G.PosAdj u v := Iff.rfl
+
 @[simp] theorem not_adj_self (G : SignedSimpleGraph V) (v : V) : ¬ G.Adj v v :=
   G.toSimpleGraph.loopless.irrefl v
+
 @[simp] theorem not_posAdj_self (G : SignedSimpleGraph V) (v : V) : ¬ G.PosAdj v v :=
   G.posGraph.loopless.irrefl v
+
 @[simp] theorem not_negAdj_self (G : SignedSimpleGraph V) (v : V) : ¬ G.NegAdj v v :=
   G.negGraph.loopless.irrefl v
 
 /-- Adjacency in a signed graph is symmetric. -/
 @[symm] theorem Adj.symm {G : SignedSimpleGraph V} {u v : V} (h : G.Adj u v) : G.Adj v u :=
   SimpleGraph.Adj.symm h
+
 /-- Positive adjacency in a signed graph is symmetric. -/
 @[symm] theorem PosAdj.symm {G : SignedSimpleGraph V} {u v : V} (h : G.PosAdj u v) : G.PosAdj v u :=
   SimpleGraph.Adj.symm h
+
 /-- Negative adjacency in a signed graph is symmetric. -/
 @[symm] theorem NegAdj.symm {G : SignedSimpleGraph V} {u v : V} (h : G.NegAdj u v) : G.NegAdj v u :=
   SimpleGraph.Adj.symm h
+
 theorem adj_comm (G : SignedSimpleGraph V) (u v : V) : G.Adj u v ↔ G.Adj v u := ⟨Adj.symm, Adj.symm⟩
+
 theorem posAdj_comm (G : SignedSimpleGraph V) (u v : V) : G.PosAdj u v ↔ G.PosAdj v u :=
   ⟨PosAdj.symm, PosAdj.symm⟩
+
 theorem negAdj_comm (G : SignedSimpleGraph V) (u v : V) : G.NegAdj u v ↔ G.NegAdj v u :=
   ⟨NegAdj.symm, NegAdj.symm⟩
 
 /-- Adjacent vertices in a signed graph are distinct. -/
 theorem Adj.ne {G : SignedSimpleGraph V} {u v : V} (h : G.Adj u v) : u ≠ v := SimpleGraph.Adj.ne h
+
 /-- Positive adjacency implies underlying adjacency. -/
 theorem PosAdj.adj {G : SignedSimpleGraph V} {u v : V} (h : G.PosAdj u v) : G.Adj u v :=
   G.posGraph_le h
+
 theorem PosAdj.ne {G : SignedSimpleGraph V} {u v : V} (h : G.PosAdj u v) : u ≠ v := h.adj.ne
+
 /-- Negative adjacency implies underlying adjacency. -/
 theorem NegAdj.adj {G : SignedSimpleGraph V} {u v : V} (h : G.NegAdj u v) : G.Adj u v :=
   G.negGraph_le h
+
 theorem NegAdj.ne {G : SignedSimpleGraph V} {u v : V} (h : G.NegAdj u v) : u ≠ v := h.adj.ne
+
 /-- Positive adjacency excludes negative adjacency on the same pair. -/
 theorem PosAdj.not_negAdj {G : SignedSimpleGraph V} {u v : V} (h : G.PosAdj u v) : ¬ G.NegAdj u v :=
   fun hneg ↦ hneg.2 h
+
 /-- Negative adjacency excludes positive adjacency on the same pair. -/
 theorem NegAdj.not_posAdj {G : SignedSimpleGraph V} {u v : V} (h : G.NegAdj u v) :
     ¬ G.PosAdj u v := h.2
@@ -155,43 +183,56 @@ theorem ext_adj {G H : SignedSimpleGraph V}
 
 /-- The edge set of `G` in `Sym2 V`, coinciding with `G.toSimpleGraph.edgeSet`. -/
 def edgeSet (G : SignedSimpleGraph V) : Set (Sym2 V) := G.toSimpleGraph.edgeSet
+
 theorem edgeSet_def (G : SignedSimpleGraph V) : G.edgeSet = G.toSimpleGraph.edgeSet := rfl
+
 @[simp, grind =] theorem mem_edgeSet {G : SignedSimpleGraph V} {u v : V} :
     s(u, v) ∈ G.edgeSet ↔ G.Adj u v := Iff.rfl
 
 /-- The neighborhood of `v` in `G`, coinciding with `G.toSimpleGraph.neighborSet v`. -/
 def neighborSet (G : SignedSimpleGraph V) (v : V) : Set V := G.toSimpleGraph.neighborSet v
+
 theorem neighborSet_def (G : SignedSimpleGraph V) (v : V) :
     G.neighborSet v = G.toSimpleGraph.neighborSet v := rfl
+
 @[simp, grind =] theorem mem_neighborSet {G : SignedSimpleGraph V} {v w : V} :
     w ∈ G.neighborSet v ↔ G.Adj v w := Iff.rfl
 
 /-- A signed graph is positive (all-positive) when every edge is positive. -/
 def IsPositive (G : SignedSimpleGraph V) : Prop := G.posGraph = G.toSimpleGraph
+
 theorem isPositive_def (G : SignedSimpleGraph V) :
     G.IsPositive = (G.posGraph = G.toSimpleGraph) := rfl
+
 @[grind =] theorem isPositive_iff {G : SignedSimpleGraph V} :
     G.IsPositive ↔ G.posGraph = G.toSimpleGraph := Iff.rfl
+
 /-- A signed graph is positive iff every adjacent pair is positively adjacent. -/
 theorem isPositive_iff_forall {G : SignedSimpleGraph V} :
     G.IsPositive ↔ ∀ u v, G.Adj u v → G.PosAdj u v :=
   ⟨fun h u v hadj ↦ by rw [posAdj_def, h]; exact hadj,
     fun h ↦ le_antisymm G.posGraph_le fun u v hadj ↦ h u v hadj⟩
+
 /-- A signed graph is positive iff its negative-edge subgraph is `⊥`. -/
 theorem isPositive_iff_negGraph_eq_bot {G : SignedSimpleGraph V} :
     G.IsPositive ↔ G.negGraph = ⊥ := by
   rw [isPositive_iff, negGraph_def, sdiff_eq_bot_iff]
   exact ⟨le_of_eq ∘ Eq.symm, le_antisymm G.posGraph_le⟩
+
 theorem IsPositive.posAdj_of_adj {G : SignedSimpleGraph V} (hG : G.IsPositive) {u v : V}
     (h : G.Adj u v) : G.PosAdj u v := isPositive_iff_forall.mp hG u v h
+
 theorem IsPositive.not_negAdj {G : SignedSimpleGraph V} (hG : G.IsPositive) {u v : V} :
     ¬ G.NegAdj u v := fun h ↦ h.not_posAdj (hG.posAdj_of_adj h.adj)
 
 /-- A signed graph is negative (all-negative) when it has no positive edges. -/
 def IsNegative (G : SignedSimpleGraph V) : Prop := G.posGraph = ⊥
+
 theorem isNegative_def (G : SignedSimpleGraph V) : G.IsNegative = (G.posGraph = ⊥) := rfl
+
 @[grind =] theorem isNegative_iff {G : SignedSimpleGraph V} :
     G.IsNegative ↔ G.posGraph = ⊥ := Iff.rfl
+
 /-- A signed graph is negative iff every adjacent pair is negatively adjacent. -/
 theorem isNegative_iff_forall {G : SignedSimpleGraph V} :
     G.IsNegative ↔ ∀ u v, G.Adj u v → G.NegAdj u v := by
@@ -201,56 +242,85 @@ theorem isNegative_iff_forall {G : SignedSimpleGraph V} :
 
 /-- The all-positive signed graph on an unsigned simple graph `H`. -/
 def allPos (H : SimpleGraph V) : SignedSimpleGraph V := ⟨H, H, le_rfl⟩
+
 @[simp] theorem allPos_toSimpleGraph (H : SimpleGraph V) : (allPos H).toSimpleGraph = H := rfl
+
 @[simp] theorem allPos_posGraph (H : SimpleGraph V) : (allPos H).posGraph = H := rfl
+
 @[simp] theorem allPos_negGraph (H : SimpleGraph V) : (allPos H).negGraph = ⊥ := sdiff_self
+
 @[simp, grind =] theorem allPos_adj (H : SimpleGraph V) (u v : V) :
     (allPos H).Adj u v ↔ H.Adj u v := Iff.rfl
+
 @[simp, grind =] theorem allPos_posAdj (H : SimpleGraph V) (u v : V) :
     (allPos H).PosAdj u v ↔ H.Adj u v := Iff.rfl
+
 @[simp] theorem allPos_negAdj (H : SimpleGraph V) (u v : V) : ¬ (allPos H).NegAdj u v :=
   fun h ↦ h.2 h.1
+
 @[simp] theorem allPos_isPositive (H : SimpleGraph V) : (allPos H).IsPositive :=
   isPositive_iff.mpr rfl
 
 /-- The all-negative signed graph on an unsigned simple graph `H`. -/
 def allNeg (H : SimpleGraph V) : SignedSimpleGraph V := ⟨H, ⊥, bot_le⟩
+
 @[simp] theorem allNeg_toSimpleGraph (H : SimpleGraph V) : (allNeg H).toSimpleGraph = H := rfl
+
 @[simp] theorem allNeg_posGraph (H : SimpleGraph V) : (allNeg H).posGraph = ⊥ := rfl
+
 @[simp] theorem allNeg_negGraph (H : SimpleGraph V) : (allNeg H).negGraph = H := sdiff_bot
+
 @[simp, grind =] theorem allNeg_adj (H : SimpleGraph V) (u v : V) :
     (allNeg H).Adj u v ↔ H.Adj u v := Iff.rfl
+
 @[simp] theorem allNeg_posAdj (H : SimpleGraph V) (u v : V) : ¬ (allNeg H).PosAdj u v := id
+
 @[simp, grind =] theorem allNeg_negAdj (H : SimpleGraph V) (u v : V) :
     (allNeg H).NegAdj u v ↔ H.Adj u v := and_iff_left id
+
 @[simp] theorem allNeg_isNegative (H : SimpleGraph V) : (allNeg H).IsNegative :=
   isNegative_iff.mpr rfl
 
 /-- The edgeless signed graph on `V`. -/
 def bot : SignedSimpleGraph V := ⟨⊥, ⊥, le_rfl⟩
+
 /-- `SignedSimpleGraph V` is inhabited by `SimpleGraph.SignedSimpleGraph.bot`. -/
 instance instInhabited : Inhabited (SignedSimpleGraph V) := ⟨bot⟩
+
 @[simp] theorem bot_toSimpleGraph : (bot : SignedSimpleGraph V).toSimpleGraph = ⊥ := rfl
+
 @[simp] theorem bot_posGraph : (bot : SignedSimpleGraph V).posGraph = ⊥ := rfl
+
 @[simp] theorem bot_negGraph : (bot : SignedSimpleGraph V).negGraph = ⊥ := sdiff_bot
+
 @[simp] theorem bot_adj (u v : V) : ¬ (bot : SignedSimpleGraph V).Adj u v := id
+
 @[simp] theorem bot_posAdj (u v : V) : ¬ (bot : SignedSimpleGraph V).PosAdj u v := id
+
 @[simp] theorem bot_negAdj (u v : V) : ¬ (bot : SignedSimpleGraph V).NegAdj u v := And.left
+
 @[simp] theorem bot_edgeSet : (bot : SignedSimpleGraph V).edgeSet = ∅ := SimpleGraph.edgeSet_bot
+
 @[simp] theorem bot_neighborSet (v : V) : (bot : SignedSimpleGraph V).neighborSet v = ∅ :=
   SimpleGraph.neighborSet_bot
+
 @[simp] theorem bot_isPositive : (bot : SignedSimpleGraph V).IsPositive := isPositive_iff.mpr rfl
+
 @[simp] theorem bot_isNegative : (bot : SignedSimpleGraph V).IsNegative := isNegative_iff.mpr rfl
 
 /-- A signed graph is nontrivial when it has at least one edge. -/
 def IsNontrivial (G : SignedSimpleGraph V) : Prop := G.toSimpleGraph.edgeSet.Nonempty
+
 theorem isNontrivial_def (G : SignedSimpleGraph V) :
     G.IsNontrivial = G.toSimpleGraph.edgeSet.Nonempty := rfl
+
 /-- A signed graph is nontrivial iff there exists a pair of adjacent vertices. -/
 theorem isNontrivial_iff {G : SignedSimpleGraph V} : G.IsNontrivial ↔ ∃ u v, G.Adj u v := by
   rw [isNontrivial_def, Set.Nonempty, Sym2.exists]; rfl
+
 theorem isNontrivial_iff_toSimpleGraph_ne_bot {G : SignedSimpleGraph V} :
     G.IsNontrivial ↔ G.toSimpleGraph ≠ ⊥ := SimpleGraph.edgeSet_nonempty
+
 @[simp] theorem not_bot_isNontrivial : ¬ (bot : SignedSimpleGraph V).IsNontrivial := by
   simp [isNontrivial_iff]
 end Basic
@@ -263,14 +333,20 @@ variable {V : Type*} (G : SignedSimpleGraph V)
 /-- The signed subgraph of `G` induced by a vertex subset `s : Set V`. -/
 def induce (s : Set V) : SignedSimpleGraph s :=
   ⟨G.toSimpleGraph.induce s, G.posGraph.induce s, fun _ _ h ↦ G.posGraph_le h⟩
+
 @[simp] theorem induce_toSimpleGraph (s : Set V) :
     (G.induce s).toSimpleGraph = G.toSimpleGraph.induce s := rfl
+
 @[simp] theorem induce_posGraph (s : Set V) : (G.induce s).posGraph = G.posGraph.induce s := rfl
+
 @[simp] theorem induce_negGraph (s : Set V) : (G.induce s).negGraph = G.negGraph.induce s := rfl
+
 @[simp, grind =] theorem induce_adj (s : Set V) (u v : s) : (G.induce s).Adj u v ↔ G.Adj u v :=
   Iff.rfl
+
 @[simp, grind =] theorem induce_posAdj (s : Set V) (u v : s) :
     (G.induce s).PosAdj u v ↔ G.PosAdj u v := Iff.rfl
+
 @[simp, grind =] theorem induce_negAdj (s : Set V) (u v : s) :
     (G.induce s).NegAdj u v ↔ G.NegAdj u v := Iff.rfl
 
@@ -278,29 +354,39 @@ def induce (s : Set V) : SignedSimpleGraph s :=
 def deleteEdges (s : Set (Sym2 V)) : SignedSimpleGraph V :=
   ⟨G.toSimpleGraph.deleteEdges s, G.posGraph.deleteEdges s,
     SimpleGraph.deleteEdges_mono G.posGraph_le⟩
+
 @[simp] theorem deleteEdges_toSimpleGraph (s : Set (Sym2 V)) :
     (G.deleteEdges s).toSimpleGraph = G.toSimpleGraph.deleteEdges s := rfl
+
 @[simp] theorem deleteEdges_posGraph (s : Set (Sym2 V)) :
     (G.deleteEdges s).posGraph = G.posGraph.deleteEdges s := rfl
+
 @[simp] theorem deleteEdges_negGraph (s : Set (Sym2 V)) :
     (G.deleteEdges s).negGraph = G.negGraph.deleteEdges s := by
   ext u v; simp only [negGraph_def, deleteEdges_toSimpleGraph, deleteEdges_posGraph,
     SimpleGraph.deleteEdges_adj, SimpleGraph.sdiff_adj]; tauto
+
 @[simp, grind =] theorem deleteEdges_adj (s : Set (Sym2 V)) (u v : V) :
     (G.deleteEdges s).Adj u v ↔ G.Adj u v ∧ s(u, v) ∉ s := SimpleGraph.deleteEdges_adj
+
 @[simp, grind =] theorem deleteEdges_posAdj (s : Set (Sym2 V)) (u v : V) :
     (G.deleteEdges s).PosAdj u v ↔ G.PosAdj u v ∧ s(u, v) ∉ s := SimpleGraph.deleteEdges_adj
+
 @[simp, grind =] theorem deleteEdges_negAdj (s : Set (Sym2 V)) (u v : V) :
     (G.deleteEdges s).NegAdj u v ↔ G.NegAdj u v ∧ s(u, v) ∉ s := by
   rw [negAdj_def, deleteEdges_negGraph, SimpleGraph.deleteEdges_adj, ← negAdj_def]
+
 @[simp] theorem deleteEdges_empty : G.deleteEdges ∅ = G :=
   SignedSimpleGraph.ext SimpleGraph.deleteEdges_empty SimpleGraph.deleteEdges_empty
+
 @[simp] theorem deleteEdges_deleteEdges (s t : Set (Sym2 V)) :
     (G.deleteEdges s).deleteEdges t = G.deleteEdges (s ∪ t) :=
   SignedSimpleGraph.ext (G.toSimpleGraph.deleteEdges_deleteEdges s t)
     (G.posGraph.deleteEdges_deleteEdges s t)
+
 @[simp] theorem deleteEdges_edgeSet (s : Set (Sym2 V)) :
     (G.deleteEdges s).edgeSet = G.edgeSet \ s := G.toSimpleGraph.edgeSet_deleteEdges s
+
 /-- Inducing on `s` commutes with deleting edge set `F` via `Sym2.map Subtype.val ⁻¹' F`. -/
 @[simp] theorem induce_deleteEdges (s : Set V) (F : Set (Sym2 V)) :
     (G.deleteEdges F).induce s = (G.induce s).deleteEdges (Sym2.map Subtype.val ⁻¹' F) := by
@@ -313,22 +399,29 @@ any new edges or altering edges outside `s`. -/
 def makePositiveOn (s : Set (Sym2 V)) : SignedSimpleGraph V :=
   ⟨G.toSimpleGraph, G.posGraph ⊔ (G.toSimpleGraph ⊓ SimpleGraph.fromEdgeSet s),
     sup_le G.posGraph_le inf_le_left⟩
+
 @[simp] theorem makePositiveOn_toSimpleGraph (s : Set (Sym2 V)) :
     (G.makePositiveOn s).toSimpleGraph = G.toSimpleGraph := rfl
+
 theorem makePositiveOn_posGraph (s : Set (Sym2 V)) :
     (G.makePositiveOn s).posGraph =
       G.posGraph ⊔ (G.toSimpleGraph ⊓ SimpleGraph.fromEdgeSet s) := rfl
+
 @[simp] theorem posGraph_le_makePositiveOn (s : Set (Sym2 V)) :
     G.posGraph ≤ (G.makePositiveOn s).posGraph := le_sup_left
+
 @[simp] theorem makePositiveOn_edgeSet (s : Set (Sym2 V)) :
     (G.makePositiveOn s).edgeSet = G.edgeSet := rfl
+
 @[simp, grind =] theorem makePositiveOn_adj (s : Set (Sym2 V)) (u v : V) :
     (G.makePositiveOn s).Adj u v ↔ G.Adj u v := Iff.rfl
+
 @[simp, grind =] theorem makePositiveOn_posAdj (s : Set (Sym2 V)) (u v : V) :
     (G.makePositiveOn s).PosAdj u v ↔ G.PosAdj u v ∨ G.Adj u v ∧ s(u, v) ∈ s := by
   change (G.posGraph ⊔ (G.toSimpleGraph ⊓ SimpleGraph.fromEdgeSet s)).Adj u v ↔ _
   simp only [SimpleGraph.sup_adj, SimpleGraph.inf_adj, SimpleGraph.fromEdgeSet_adj]
   exact or_congr_right (and_congr_right fun h : G.Adj u v ↦ and_iff_left h.ne)
+
 @[simp, grind =] theorem makePositiveOn_negAdj (s : Set (Sym2 V)) (u v : V) :
     (G.makePositiveOn s).NegAdj u v ↔ G.NegAdj u v ∧ s(u, v) ∉ s := by
   simp only [negAdj_iff, makePositiveOn_adj, makePositiveOn_posAdj]; tauto
@@ -343,19 +436,23 @@ def withEdge (u v : V) (isPos : Bool) : SignedSimpleGraph V where
     cases isPos
     · exact sdiff_le.trans (G.posGraph_le.trans le_sup_left)
     · exact sup_le_sup_right G.posGraph_le _
+
 @[simp] theorem withEdge_toSimpleGraph (u v : V) (isPos : Bool) :
     (G.withEdge u v isPos).toSimpleGraph =
       G.toSimpleGraph ⊔ SimpleGraph.fromEdgeSet {s(u, v)} := rfl
+
 /-- Adjacency in `G.withEdge u v isPos` holds iff already adjacent in `G` or `{x, y} = {u, v}`. -/
 @[grind =] theorem withEdge_adj (u v : V) (isPos : Bool) (x y : V) :
     (G.withEdge u v isPos).Adj x y ↔ G.Adj x y ∨ s(x, y) = s(u, v) ∧ x ≠ y := by
   change (G.toSimpleGraph ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).Adj x y ↔ _
   rw [SimpleGraph.sup_adj, SimpleGraph.fromEdgeSet_adj, Set.mem_singleton_iff]; rfl
+
 /-- Positive adjacency in `G.withEdge u v true` adds `{u, v}` (for `u ≠ v`) to `G.posGraph`. -/
 @[grind =] theorem withEdge_posAdj_true (u v : V) (x y : V) :
     (G.withEdge u v true).PosAdj x y ↔ G.PosAdj x y ∨ s(x, y) = s(u, v) ∧ x ≠ y := by
   change (G.posGraph ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).Adj x y ↔ _
   rw [SimpleGraph.sup_adj, SimpleGraph.fromEdgeSet_adj, Set.mem_singleton_iff]; rfl
+
 /-- Positive adjacency in `G.withEdge u v false` removes `{u, v}` from `G.posGraph`. -/
 @[grind =] theorem withEdge_posAdj_false (u v : V) (x y : V) :
     (G.withEdge u v false).PosAdj x y ↔ G.PosAdj x y ∧ s(x, y) ≠ s(u, v) := by
@@ -367,6 +464,7 @@ variable {G}
 
 theorem IsPositive.induce (h : G.IsPositive) (s : Set V) : (G.induce s).IsPositive := by
   rw [isPositive_iff, induce_posGraph, induce_toSimpleGraph, h]
+
 theorem IsNegative.induce (h : G.IsNegative) (s : Set V) : (G.induce s).IsNegative := by
   rw [isNegative_iff, induce_posGraph, h, SimpleGraph.induce_bot]
 
@@ -397,42 +495,54 @@ variable {V : Type*}
 every positive edge of `G` is positive in `G'`. -/
 def SignLE (G G' : SignedSimpleGraph V) : Prop :=
   G.toSimpleGraph = G'.toSimpleGraph ∧ G.posGraph ≤ G'.posGraph
+
 theorem signLE_def (G G' : SignedSimpleGraph V) :
     G.SignLE G' = (G.toSimpleGraph = G'.toSimpleGraph ∧ G.posGraph ≤ G'.posGraph) := rfl
+
 @[simp, grind =] theorem signLE_iff {G G' : SignedSimpleGraph V} :
     G.SignLE G' ↔ G.toSimpleGraph = G'.toSimpleGraph ∧ G.posGraph ≤ G'.posGraph := Iff.rfl
+
 /-- Sign strengthening is reflexive. -/
 @[refl] theorem SignLE.refl (G : SignedSimpleGraph V) : G.SignLE G := ⟨rfl, le_rfl⟩
+
 /-- Sign strengthening is antisymmetric. -/
 theorem SignLE.antisymm {G G' : SignedSimpleGraph V} (h₁ : G.SignLE G') (h₂ : G'.SignLE G) :
     G = G' :=
   SignedSimpleGraph.ext h₁.1 (le_antisymm h₁.2 h₂.2)
+
 /-- Sign strengthening is transitive. -/
 @[trans] theorem SignLE.trans {G₁ G₂ G₃ : SignedSimpleGraph V} (h₁ : G₁.SignLE G₂)
     (h₂ : G₂.SignLE G₃) :
     G₁.SignLE G₃ := ⟨h₁.1.trans h₂.1, h₁.2.trans h₂.2⟩
+
 /-- Sign strengthening reverses inclusion of negative-edge subgraphs. -/
 theorem SignLE.negGraph_ge {G G' : SignedSimpleGraph V} (h : G.SignLE G') :
     G'.negGraph ≤ G.negGraph := by
   rw [negGraph_def, negGraph_def, h.1]; exact sdiff_le_sdiff_left h.2
+
 /-- `allNeg G.toSimpleGraph` is the minimum signed graph with underlying graph `G.toSimpleGraph`. -/
 theorem allNeg_signLE (G : SignedSimpleGraph V) : (allNeg G.toSimpleGraph).SignLE G := ⟨rfl, bot_le⟩
+
 /-- `allPos G.toSimpleGraph` is the maximum signed graph with underlying graph `G.toSimpleGraph`. -/
 theorem signLE_allPos (G : SignedSimpleGraph V) : G.SignLE (allPos G.toSimpleGraph) :=
   ⟨rfl, G.posGraph_le⟩
+
 /-- Relabeling edges in `s` to positive sign yields a sign strengthening of `G`. -/
 theorem signLE_makePositiveOn (G : SignedSimpleGraph V) (s : Set (Sym2 V)) :
     G.SignLE (G.makePositiveOn s) := ⟨rfl, le_sup_left⟩
+
 /-- Switching an existing edge `{u, v}` of `G` to positive sign yields a sign strengthening. -/
 theorem signLE_withEdge_true {G : SignedSimpleGraph V} {u v : V} (h : G.Adj u v) :
     G.SignLE (G.withEdge u v true) :=
   ⟨by rw [withEdge_toSimpleGraph, eq_comm, sup_eq_left]; intro x y hxy
       rcases Sym2.eq_iff.mp (Set.mem_singleton_iff.mp hxy.1) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       exacts [h, h.symm], le_sup_left⟩
+
 /-- Sign strengthening is preserved by passing to induced signed subgraphs. -/
 theorem SignLE.induce {G G' : SignedSimpleGraph V} (h : G.SignLE G') (s : Set V) :
     (G.induce s).SignLE (G'.induce s) :=
   ⟨by rw [induce_toSimpleGraph, h.1, induce_toSimpleGraph], fun _ _ hp ↦ h.2 hp⟩
+
 /-- Sign strengthening is preserved by edge deletion. -/
 theorem SignLE.deleteEdges {G G' : SignedSimpleGraph V} (h : G.SignLE G') (s : Set (Sym2 V)) :
     (G.deleteEdges s).SignLE (G'.deleteEdges s) :=
@@ -462,41 +572,59 @@ variable {H : SignedSimpleGraph W} {G : SignedSimpleGraph V}
 instance instFunLike : FunLike (H ↪sg G) W V where
   coe f := f.toEmbedding
   coe_injective | ⟨_, _⟩, ⟨_, _⟩, h => by congr; exact DFunLike.coe_injective h
+
 @[ext] theorem ext {f g : H ↪sg G} (h : ∀ u, f u = g u) : f = g := DFunLike.ext f g h
+
 theorem coe_toEmbedding (f : H ↪sg G) : ⇑f.toEmbedding = f := rfl
+
 @[simp] theorem toEmbedding_apply (f : H ↪sg G) (u : W) : f.toEmbedding u = f u := rfl
+
 @[simp] theorem coe_mk (f : H.toSimpleGraph ↪g G.toSimpleGraph)
     (h : ∀ {u v : W}, G.PosAdj (f u) (f v) ↔ H.PosAdj u v) : ⇑(Embedding.mk f h) = f := rfl
+
 /-- The identity embedding of a signed graph into itself. -/
 protected def refl {G : SignedSimpleGraph V} : G ↪sg G := ⟨SimpleGraph.Embedding.refl, Iff.rfl⟩
+
 @[simp] theorem refl_apply {G : SignedSimpleGraph V} (u : V) :
     (Embedding.refl : G ↪sg G) u = u := rfl
+
 /-- Composition of signed-graph embeddings. -/
 def comp {G₁ : SignedSimpleGraph V} {G₂ : SignedSimpleGraph W} {G₃ : SignedSimpleGraph X}
     (g : G₂ ↪sg G₃) (f : G₁ ↪sg G₂) : G₁ ↪sg G₃ :=
   ⟨g.toEmbedding.comp f.toEmbedding, g.map_posAdj_iff'.trans f.map_posAdj_iff'⟩
+
 @[simp] theorem comp_apply {G₁ : SignedSimpleGraph V} {G₂ : SignedSimpleGraph W}
     {G₃ : SignedSimpleGraph X}
     (g : G₂ ↪sg G₃) (f : G₁ ↪sg G₂) (u : V) : (g.comp f) u = g (f u) := rfl
+
 /-- Canonical signed-graph embedding from `G.induce s` into `G`. -/
 protected def induce (G : SignedSimpleGraph V) (s : Set V) : G.induce s ↪sg G :=
   ⟨SimpleGraph.Embedding.induce s, Iff.rfl⟩
+
 @[simp] theorem induce_apply (G : SignedSimpleGraph V) (s : Set V) (u : s) :
     Embedding.induce G s u = u.val := rfl
+
 @[simp, grind =] theorem map_adj_iff (f : H ↪sg G) {u v : W} :
     G.Adj (f u) (f v) ↔ H.Adj u v := f.toEmbedding.map_adj_iff
+
 @[simp, grind =] theorem map_posAdj_iff (f : H ↪sg G) {u v : W} :
     G.PosAdj (f u) (f v) ↔ H.PosAdj u v := f.map_posAdj_iff'
+
 @[simp, grind =] theorem map_negAdj_iff (f : H ↪sg G) {u v : W} :
     G.NegAdj (f u) (f v) ↔ H.NegAdj u v := by
   simp only [negAdj_iff, f.map_adj_iff, f.map_posAdj_iff]
+
 theorem map_adj (f : H ↪sg G) {u v : W} (h : H.Adj u v) : G.Adj (f u) (f v) := f.map_adj_iff.mpr h
+
 theorem map_posAdj (f : H ↪sg G) {u v : W} (h : H.PosAdj u v) : G.PosAdj (f u) (f v) :=
   f.map_posAdj_iff.mpr h
+
 theorem map_negAdj (f : H ↪sg G) {u v : W} (h : H.NegAdj u v) : G.NegAdj (f u) (f v) :=
   f.map_negAdj_iff.mpr h
+
 /-- The underlying vertex map of a signed-graph embedding is injective. -/
 theorem injective (f : H ↪sg G) : Function.Injective f := f.toEmbedding.injective
+
 @[simp] theorem inj_iff (f : H ↪sg G) {u v : W} : f u = f v ↔ u = v := f.injective.eq_iff
 end Embedding
 
@@ -517,42 +645,62 @@ variable {H : SignedSimpleGraph W} {G : SignedSimpleGraph V}
 instance instFunLike : FunLike (H ≃sg G) W V where
   coe e := e.toIso
   coe_injective | ⟨_, _⟩, ⟨_, _⟩, h => by congr; exact DFunLike.coe_injective h
+
 @[ext] theorem ext {e₁ e₂ : H ≃sg G} (h : ∀ u, e₁ u = e₂ u) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 theorem coe_toIso (e : H ≃sg G) : ⇑e.toIso = e := rfl
+
 @[simp] theorem toIso_apply (e : H ≃sg G) (u : W) : e.toIso u = e u := rfl
+
 @[simp] theorem coe_mk (e : H.toSimpleGraph ≃g G.toSimpleGraph)
     (h : ∀ {u v : W}, G.PosAdj (e u) (e v) ↔ H.PosAdj u v) : ⇑(Iso.mk e h) = e := rfl
+
 /-- View a signed-graph isomorphism as an induced signed-graph embedding. -/
 def toEmbedding (e : H ≃sg G) : H ↪sg G := ⟨e.toIso.toEmbedding, e.map_posAdj_iff'⟩
+
 @[simp] theorem toEmbedding_apply (e : H ≃sg G) (u : W) : e.toEmbedding u = e u := rfl
+
 /-- The identity isomorphism on a signed graph. -/
 protected def refl {G : SignedSimpleGraph V} : G ≃sg G := ⟨SimpleGraph.Iso.refl, Iff.rfl⟩
+
 @[simp] theorem refl_apply {G : SignedSimpleGraph V} (u : V) : (Iso.refl : G ≃sg G) u = u := rfl
+
 /-- Inverse of a signed-graph isomorphism. -/
 @[symm] def symm (e : H ≃sg G) : G ≃sg H where
   toIso := e.toIso.symm
   map_posAdj_iff' := by intro u v; rw [← e.map_posAdj_iff']; simp only [RelIso.apply_symm_apply]
+
 @[simp] theorem symm_symm (e : H ≃sg G) : e.symm.symm = e := rfl
+
 @[simp] theorem apply_symm_apply (e : H ≃sg G) (v : V) : e (e.symm v) = v :=
   e.toIso.apply_symm_apply v
+
 @[simp] theorem symm_apply_apply (e : H ≃sg G) (u : W) : e.symm (e u) = u :=
   e.toIso.symm_apply_apply u
+
 /-- Transitive composition of signed-graph isomorphisms. -/
 @[trans] def trans {G₁ : SignedSimpleGraph V} {G₂ : SignedSimpleGraph W} {G₃ : SignedSimpleGraph X}
     (e₁ : G₁ ≃sg G₂) (e₂ : G₂ ≃sg G₃) : G₁ ≃sg G₃ :=
   ⟨e₁.toIso.trans e₂.toIso, e₂.map_posAdj_iff'.trans e₁.map_posAdj_iff'⟩
+
 @[simp] theorem trans_apply {G₁ : SignedSimpleGraph V} {G₂ : SignedSimpleGraph W}
     {G₃ : SignedSimpleGraph X}
     (e₁ : G₁ ≃sg G₂) (e₂ : G₂ ≃sg G₃) (u : V) : (e₁.trans e₂) u = e₂ (e₁ u) := rfl
+
 @[simp, grind =] theorem map_adj_iff (e : H ≃sg G) {u v : W} :
     G.Adj (e u) (e v) ↔ H.Adj u v := e.toEmbedding.map_adj_iff
+
 @[simp, grind =] theorem map_posAdj_iff (e : H ≃sg G) {u v : W} :
     G.PosAdj (e u) (e v) ↔ H.PosAdj u v := e.map_posAdj_iff'
+
 @[simp, grind =] theorem map_negAdj_iff (e : H ≃sg G) {u v : W} :
     G.NegAdj (e u) (e v) ↔ H.NegAdj u v := e.toEmbedding.map_negAdj_iff
+
 theorem bijective (e : H ≃sg G) : Function.Bijective e := e.toIso.bijective
+
 /-- A signed-graph isomorphism is injective on vertices. -/
 theorem injective (e : H ≃sg G) : Function.Injective e := e.toIso.injective
+
 theorem surjective (e : H ≃sg G) : Function.Surjective e := e.toIso.surjective
 end Iso
 
@@ -560,8 +708,10 @@ end Iso
 noncomputable def Embedding.isoInduceRange {H : SignedSimpleGraph W} {G : SignedSimpleGraph V}
     (f : H ↪sg G) : H ≃sg G.induce (Set.range f) :=
   ⟨f.toEmbedding.isoInduceRange, f.map_posAdj_iff⟩
+
 @[simp] theorem Embedding.isoInduceRange_apply {H : SignedSimpleGraph W} {G : SignedSimpleGraph V}
     (f : H ↪sg G) (u : W) : f.isoInduceRange u = ⟨f u, u, rfl⟩ := rfl
+
 @[simp] theorem Embedding.isoInduceRange_symm_apply {H : SignedSimpleGraph W}
     {G : SignedSimpleGraph V}
     (f : H ↪sg G) (u : W) : f.isoInduceRange.symm ⟨f u, u, rfl⟩ = u := by
@@ -572,30 +722,38 @@ def induceInduceIso (G : SignedSimpleGraph V) {s s' : Set V} (h : s' ⊆ s) :
     (G.induce s).induce (Subtype.val ⁻¹' s') ≃sg G.induce s' :=
   ⟨⟨⟨fun v ↦ ⟨v.1.1, v.2⟩, fun v ↦ ⟨⟨v.1, h v.2⟩, v.2⟩,
       fun ⟨⟨_, _⟩, _⟩ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩, Iff.rfl⟩, Iff.rfl⟩
+
 @[simp] theorem induceInduceIso_apply (G : SignedSimpleGraph V) {s s' : Set V} (h : s' ⊆ s)
     (v : (Subtype.val ⁻¹' s' : Set s)) : G.induceInduceIso h v = ⟨v.1.1, v.2⟩ := rfl
+
 @[simp] theorem induceInduceIso_symm_apply (G : SignedSimpleGraph V) {s s' : Set V} (h : s' ⊆ s)
     (v : s') : (G.induceInduceIso h).symm v = ⟨⟨v.1, h v.2⟩, v.2⟩ := rfl
 
 /-- `H.IsInducedSubgraph G` means that `H` embeds into `G` as an induced signed subgraph. -/
 def IsInducedSubgraph (H : SignedSimpleGraph W) (G : SignedSimpleGraph V) : Prop :=
   Nonempty (H ↪sg G)
+
 theorem isInducedSubgraph_def (H : SignedSimpleGraph W) (G : SignedSimpleGraph V) :
     H.IsInducedSubgraph G = Nonempty (H ↪sg G) := rfl
+
 @[simp, grind =] theorem isInducedSubgraph_iff {H : SignedSimpleGraph W} {G : SignedSimpleGraph V} :
     H.IsInducedSubgraph G ↔ Nonempty (H ↪sg G) := Iff.rfl
+
 /-- Every signed graph is an induced signed subgraph of itself. -/
 @[refl] theorem IsInducedSubgraph.refl (G : SignedSimpleGraph V) : G.IsInducedSubgraph G :=
   ⟨Embedding.refl⟩
+
 /-- The induced signed-subgraph relation is transitive. -/
 theorem IsInducedSubgraph.trans {G₁ : SignedSimpleGraph V} {G₂ : SignedSimpleGraph W}
     {G₃ : SignedSimpleGraph X}
     (h₁ : G₁.IsInducedSubgraph G₂) (h₂ : G₂.IsInducedSubgraph G₃) : G₁.IsInducedSubgraph G₃ := by
   obtain ⟨f⟩ := h₁; obtain ⟨g⟩ := h₂; exact ⟨g.comp f⟩
+
 /-- Any induced signed-graph embedding witnesses `IsInducedSubgraph`. -/
 theorem IsInducedSubgraph.of_embedding {H : SignedSimpleGraph W} {G : SignedSimpleGraph V}
     (f : H ↪sg G) :
     H.IsInducedSubgraph G := ⟨f⟩
+
 /-- For any vertex subset `s : Set V`, `G.induce s` is an induced signed subgraph of `G`. -/
 theorem IsInducedSubgraph.of_induce (G : SignedSimpleGraph V) (s : Set V) :
     (G.induce s).IsInducedSubgraph G := ⟨Embedding.induce G s⟩
@@ -628,16 +786,21 @@ structure Template (W : Type*) where
 positive in `S`, and every `T.reqNeg` edge is negative in `S`. -/
 def Realizes (S : SignedSimpleGraph W) (T : Template W) : Prop :=
   S.toSimpleGraph = T.toSimpleGraph ∧ T.reqPos ≤ S.posGraph ∧ T.reqNeg ≤ S.negGraph
+
 theorem realizes_def (S : SignedSimpleGraph W) (T : Template W) : S.Realizes T =
     (S.toSimpleGraph = T.toSimpleGraph ∧ T.reqPos ≤ S.posGraph ∧ T.reqNeg ≤ S.negGraph) := rfl
+
 @[grind =] theorem realizes_iff {S : SignedSimpleGraph W} {T : Template W} : S.Realizes T ↔
     S.toSimpleGraph = T.toSimpleGraph ∧ T.reqPos ≤ S.posGraph ∧ T.reqNeg ≤ S.negGraph := Iff.rfl
 
 /-- The spanning subgraph of sign-unrestricted (black) edges of `T`. -/
 def Template.blkGraph (T : Template W) : SimpleGraph W := T.toSimpleGraph \ (T.reqPos ⊔ T.reqNeg)
+
 theorem Template.blkGraph_def (T : Template W) :
     T.blkGraph = T.toSimpleGraph \ (T.reqPos ⊔ T.reqNeg) := rfl
+
 theorem Template.blkGraph_le (T : Template W) : T.blkGraph ≤ T.toSimpleGraph := sdiff_le
+
 @[simp, grind =] theorem Template.blkGraph_adj (T : Template W) (u v : W) : T.blkGraph.Adj u v ↔
     T.toSimpleGraph.Adj u v ∧ ¬ T.reqPos.Adj u v ∧ ¬ T.reqNeg.Adj u v := by
   simp [blkGraph_def, not_or]
@@ -645,11 +808,15 @@ theorem Template.blkGraph_le (T : Template W) : T.blkGraph ≤ T.toSimpleGraph :
 /-- Canonical realization of `T` assigning negative sign to every non-`reqPos` edge. -/
 def Template.minPos (T : Template W) : SignedSimpleGraph W :=
   ⟨T.toSimpleGraph, T.reqPos, T.reqPos_le⟩
+
 @[simp] theorem Template.minPos_toSimpleGraph (T : Template W) :
     T.minPos.toSimpleGraph = T.toSimpleGraph := rfl
+
 @[simp] theorem Template.minPos_posGraph (T : Template W) : T.minPos.posGraph = T.reqPos := rfl
+
 @[simp] theorem Template.minPos_negGraph (T : Template W) :
     T.minPos.negGraph = T.toSimpleGraph \ T.reqPos := rfl
+
 /-- Every template `T` is realized by `T.minPos`. -/
 theorem Template.minPos_realizes (T : Template W) : T.minPos.Realizes T :=
   ⟨rfl, le_rfl, fun u v hn ↦
@@ -658,12 +825,16 @@ theorem Template.minPos_realizes (T : Template W) : T.minPos.Realizes T :=
 /-- Canonical realization of `T` assigning positive sign to every non-`reqNeg` edge. -/
 def Template.maxPos (T : Template W) : SignedSimpleGraph W :=
   ⟨T.toSimpleGraph, T.toSimpleGraph \ T.reqNeg, sdiff_le⟩
+
 @[simp] theorem Template.maxPos_toSimpleGraph (T : Template W) :
     T.maxPos.toSimpleGraph = T.toSimpleGraph := rfl
+
 @[simp] theorem Template.maxPos_posGraph (T : Template W) :
     T.maxPos.posGraph = T.toSimpleGraph \ T.reqNeg := rfl
+
 @[simp] theorem Template.maxPos_negGraph (T : Template W) : T.maxPos.negGraph = T.reqNeg :=
   sdiff_sdiff_eq_self T.reqNeg_le
+
 /-- Every template `T` is realized by `T.maxPos`. -/
 theorem Template.maxPos_realizes (T : Template W) : T.maxPos.Realizes T :=
   ⟨rfl, fun u v hp ↦ ⟨T.reqPos_le hp, SimpleGraph.disjoint_left.mp T.disjoint_pos_neg u v hp⟩,
@@ -683,6 +854,7 @@ def MatchesTemplate (G : SignedSimpleGraph V) (T : Template W) (φ : W → V) : 
   Function.Injective φ ∧ (∀ u v, T.toSimpleGraph.Adj u v ↔ G.Adj (φ u) (φ v)) ∧
     (∀ u v, T.reqPos.Adj u v → G.PosAdj (φ u) (φ v)) ∧
     (∀ u v, T.reqNeg.Adj u v → G.NegAdj (φ u) (φ v))
+
 theorem matchesTemplate_def (G : SignedSimpleGraph V) (T : Template W) (φ : W → V) :
     G.MatchesTemplate T φ = (Function.Injective φ ∧ (∀ u v, T.toSimpleGraph.Adj u v ↔
       G.Adj (φ u) (φ v)) ∧ (∀ u v, T.reqPos.Adj u v → G.PosAdj (φ u) (φ v)) ∧
@@ -692,6 +864,7 @@ variable {G : SignedSimpleGraph V} {T : Template W} {φ : W → V}
 @[grind =] theorem matchesTemplate_iff : G.MatchesTemplate T φ ↔ Function.Injective φ ∧
     (∀ u v, T.toSimpleGraph.Adj u v ↔ G.Adj (φ u) (φ v)) ∧ (∀ u v, T.reqPos.Adj u v →
       G.PosAdj (φ u) (φ v)) ∧ (∀ u v, T.reqNeg.Adj u v → G.NegAdj (φ u) (φ v)) := Iff.rfl
+
 /-- `φ : W → V` matches `T` in `G` iff `φ` is injective and maps `T.reqPos` to positive edges,
 `T.reqNeg` to negative edges, `T.blkGraph` to edges, and distinct non-adjacent pairs to
 non-edges of `G`. -/
@@ -707,31 +880,40 @@ theorem matchesTemplate_iff_blkGraph : G.MatchesTemplate T φ ↔ Function.Injec
         (hneg u v hn).adj else hblk u v ((T.blkGraph_adj u v).mpr ⟨h, hp, hn⟩),
       fun h ↦ by_contra fun hna ↦ hnon u v (by rintro rfl; exact G.not_adj_self _ h) hna h⟩,
     hpos, hneg⟩⟩
+
 /-- The canonical pullback realization of `T` along a matching injection `φ : W → V`. -/
 def MatchesTemplate.pullback (h : G.MatchesTemplate T φ) : SignedSimpleGraph W :=
   ⟨T.toSimpleGraph, G.posGraph.comap φ, fun _ _ hp ↦ (h.2.1 _ _).mpr (G.posGraph_le hp)⟩
+
 @[simp] theorem MatchesTemplate.pullback_toSimpleGraph (h : G.MatchesTemplate T φ) :
     h.pullback.toSimpleGraph = T.toSimpleGraph := rfl
+
 @[simp] theorem MatchesTemplate.pullback_posGraph (h : G.MatchesTemplate T φ) :
     h.pullback.posGraph = G.posGraph.comap φ := rfl
+
 /-- The pullback realization along a matching injection realizes `T`. -/
 theorem MatchesTemplate.pullback_realizes (h : G.MatchesTemplate T φ) : h.pullback.Realizes T :=
   ⟨rfl, h.2.2.1, fun u v hn ↦ ⟨T.reqNeg_le hn, (h.2.2.2 u v hn).not_posAdj⟩⟩
+
 /-- The induced signed-graph embedding `h.pullback ↪sg G` whose underlying map is `φ`. -/
 def MatchesTemplate.pullbackEmbedding (h : G.MatchesTemplate T φ) : h.pullback ↪sg G :=
   ⟨⟨⟨φ, h.1⟩, fun {u v} ↦ (h.2.1 u v).symm⟩, Iff.rfl⟩
+
 @[simp] theorem MatchesTemplate.pullbackEmbedding_apply (h : G.MatchesTemplate T φ) (u : W) :
     h.pullbackEmbedding u = φ u := rfl
+
 /-- Any realization `S` of `T` embedding into `G` via `φ` coincides with `h.pullback`. -/
 theorem MatchesTemplate.eq_pullback (h : G.MatchesTemplate T φ) {S : SignedSimpleGraph W}
     (hS : S.Realizes T) {e : S ↪sg G} (he : ⇑e = φ) : S = h.pullback :=
   ext_adj (fun _ _ ↦ by rw [adj_def, adj_def, hS.1, pullback_toSimpleGraph])
     (fun _ _ ↦ by rw [← e.map_posAdj_iff, he]; rfl)
+
 /-- Any signed embedding from a realization `S` of `T` into `G` yields a matching injection. -/
 theorem Realizes.matchesTemplate {S : SignedSimpleGraph W} (hS : S.Realizes T) (e : S ↪sg G) :
     G.MatchesTemplate T e :=
   ⟨e.injective, fun u v ↦ by rw [← hS.1]; exact e.map_adj_iff.symm,
     fun u v hp ↦ e.map_posAdj (hS.2.1 hp), fun u v hn ↦ e.map_negAdj (hS.2.2 hn)⟩
+
 /-- An injection `φ : W → V` matches `T` in `G` iff there exists a unique realization `S` of `T`
 admitting a signed embedding `S ↪sg G` with underlying vertex map `φ`. -/
 theorem matchesTemplate_iff_existsUnique_realizes :
@@ -745,6 +927,7 @@ end Pullback
 signed subgraph. -/
 def ContainsTemplate (G : SignedSimpleGraph V) (T : Template W) : Prop :=
   ∃ S : SignedSimpleGraph W, S.Realizes T ∧ Nonempty (S ↪sg G)
+
 theorem containsTemplate_def (G : SignedSimpleGraph V) (T : Template W) :
     G.ContainsTemplate T = ∃ S : SignedSimpleGraph W, S.Realizes T ∧ Nonempty (S ↪sg G) := rfl
 
@@ -766,10 +949,12 @@ theorem ContainsTemplate.of_embedding {H : SignedSimpleGraph X} {G : SignedSimpl
     {T : Template W}
     (h : H.ContainsTemplate T) (f : H ↪sg G) : G.ContainsTemplate T := by
   obtain ⟨S, hS, ⟨e⟩⟩ := h; exact ⟨S, hS, ⟨f.comp e⟩⟩
+
 /-- Template containment in `G.induce s` implies template containment in `G`. -/
 theorem ContainsTemplate.of_induce {G : SignedSimpleGraph V} {s : Set V} {T : Template W}
     (h : (G.induce s).ContainsTemplate T) : G.ContainsTemplate T :=
   h.of_embedding (Embedding.induce G s)
+
 /-- Signed-graph isomorphisms preserve and reflect template containment. -/
 theorem Iso.containsTemplate_iff {H : SignedSimpleGraph X} {G : SignedSimpleGraph V}
     {T : Template W}

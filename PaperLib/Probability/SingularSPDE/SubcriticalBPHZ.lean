@@ -258,6 +258,7 @@ def TendstoInProbUniformTorus {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω
     (fEps : ℝ → Ω → ℝ × UnitAddTorus (Fin 1) → ℝ) (f : Ω → ℝ × UnitAddTorus (Fin 1) → ℝ) : Prop :=
   ∀ δ : ℝ, 0 < δ → Tendsto (fun ε : ℝ ↦ μ {om : Ω | ∃ t ∈ Icc (0 : ℝ) T,
     ∃ x : UnitAddTorus (Fin 1), δ ≤ |fEps ε om (t, x) - f om (t, x)|}) (𝓝[>] (0 : ℝ)) (𝓝 0)
+
 /-- Definitional characterization of `TendstoInProbUniformTorus`. -/
 @[simp, grind =] lemma tendstoInProbUniformTorus_iff {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (T : ℝ) (fEps : ℝ → Ω → ℝ × UnitAddTorus (Fin 1) → ℝ)
@@ -886,13 +887,13 @@ theorem not_isKpzRenormalizedLimit_const_one_of_zero {Ω : Type*} [MeasurableSpa
 
 end StandardAxiomsWitnesses
 
-/-! ### Megatheorem 1 — Renormalized Well-Posedness of Dynamical $\Phi^4_3$ -/
+/-! ### Dynamical $\Phi^4_3$ Section (empty) -/
 
 section PhiFourMegatheorem
 
 end PhiFourMegatheorem
 
-/-! ### Megatheorem 2 — 1D KPZ BPHZ Renormalization and Cole–Hopf Equivalence -/
+/-! ### 1D KPZ BPHZ Renormalization and Cole–Hopf Equivalence -/
 
 section KpzMegatheorem
 

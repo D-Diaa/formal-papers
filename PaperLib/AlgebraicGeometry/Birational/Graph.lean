@@ -341,9 +341,13 @@ section StrictInclusionCounterexample
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 private abbrev A2Ring (k : Type u) [Field k] := MvPolynomial (Fin 2) k
+
 private abbrev A2Grading (k : Type u) [Field k] := MvPolynomial.homogeneousSubmodule (Fin 2) k
+
 private noncomputable abbrev X0 (k : Type u) [Field k] : A2Ring k := MvPolynomial.X 0
+
 private noncomputable abbrev X1 (k : Type u) [Field k] : A2Ring k := MvPolynomial.X 1
+
 private abbrev AwayX0 (k : Type u) [Field k] := HomogeneousLocalization.Away (A2Grading k) (X0 k)
 
 private lemma X0_mem_grading (k : Type u) [Field k] : X0 k ∈ A2Grading k 1 :=

@@ -63,24 +63,36 @@ variable (d) in
 noncomputable def uMonomial (m : Fin d → ℤ) : LaurentPolynomialZ d := monomialZ d m 1
 
 lemma monomialZ_def (m : Fin d → ℤ) (c : ℤ) : monomialZ d m c = AddMonoidAlgebra.single m c := rfl
+
 lemma uMonomial_def (m : Fin d → ℤ) : uMonomial d m = monomialZ d m 1 := rfl
+
 lemma intCast_eq_monomialZ (n : ℤ) : (n : LaurentPolynomialZ d) = monomialZ d 0 n := rfl
+
 @[simp] lemma monomialZ_zero_right (m : Fin d → ℤ) : monomialZ d m 0 = 0 := by simp [monomialZ]
+
 @[simp] lemma monomialZ_add (m : Fin d → ℤ) (c₁ c₂ : ℤ) :
     monomialZ d m (c₁ + c₂) = monomialZ d m c₁ + monomialZ d m c₂ := by simp [monomialZ]
+
 @[simp] lemma monomialZ_neg (m : Fin d → ℤ) (c : ℤ) :
     monomialZ d m (-c) = -monomialZ d m c := by simp [monomialZ]
+
 @[simp] lemma monomialZ_mul (m₁ m₂ : Fin d → ℤ) (c₁ c₂ : ℤ) :
     monomialZ d m₁ c₁ * monomialZ d m₂ c₂ = monomialZ d (m₁ + m₂) (c₁ * c₂) := by simp [monomialZ]
+
 @[simp] lemma monomialZ_eq_zero_iff (m : Fin d → ℤ) (c : ℤ) :
     monomialZ d m c = 0 ↔ c = 0 := by simp [monomialZ]
+
 @[simp] lemma uMonomial_zero : uMonomial d 0 = 1 := AddMonoidAlgebra.one_def.symm
+
 @[simp] lemma uMonomial_mul (m₁ m₂ : Fin d → ℤ) :
     uMonomial d m₁ * uMonomial d m₂ = uMonomial d (m₁ + m₂) := by simp [uMonomial]
+
 lemma uMonomial_mul_neg (m : Fin d → ℤ) : uMonomial d m * uMonomial d (-m) = 1 := by
   rw [uMonomial_mul, add_neg_cancel, uMonomial_zero]
+
 lemma uMonomial_neg_mul (m : Fin d → ℤ) : uMonomial d (-m) * uMonomial d m = 1 := by
   rw [uMonomial_mul, neg_add_cancel, uMonomial_zero]
+
 @[simp] lemma uMonomial_ne_zero (m : Fin d → ℤ) : uMonomial d m ≠ 0 := by simp [uMonomial]
 
 variable (d) in
@@ -90,6 +102,7 @@ noncomputable def uMonomialUnit (m : Fin d → ℤ) : (LaurentPolynomialZ d)ˣ :
 
 @[simp] lemma coe_uMonomialUnit (m : Fin d → ℤ) :
     (uMonomialUnit d m : LaurentPolynomialZ d) = uMonomial d m := rfl
+
 @[simp] lemma coe_inv_uMonomialUnit (m : Fin d → ℤ) :
     (↑(uMonomialUnit d m)⁻¹ : LaurentPolynomialZ d) = uMonomial d (-m) := rfl
 
@@ -264,6 +277,7 @@ noncomputable def evalUnitsHom (c : Fin d → Rˣ) : LaurentPolynomialZ d →+* 
 @[simp] lemma evalUnitsHom_monomialZ (c : Fin d → Rˣ) (m : Fin d → ℤ) (a : ℤ) :
     evalUnitsHom c (monomialZ d m a) = (a : R) * ∏ i : Fin d, ↑(c i ^ m i) :=
   AddMonoidAlgebra.liftNCRingHom_single _ _ _ m a
+
 @[simp] lemma evalUnitsHom_uMonomial (c : Fin d → Rˣ) (m : Fin d → ℤ) :
     evalUnitsHom c (uMonomial d m) = ∏ i : Fin d, ↑(c i ^ m i) := by simp [uMonomial]
 
@@ -276,26 +290,35 @@ noncomputable def evalComplex (f : LaurentPolynomialZ d) (c : Fin d → ℂˣ) :
 
 lemma evalComplex_def (f : LaurentPolynomialZ d) (c : Fin d → ℂˣ) :
     evalComplex f c = evalComplexHom c f := rfl
+
 @[simp] lemma evalComplexHom_apply (c : Fin d → ℂˣ) (f : LaurentPolynomialZ d) :
     evalComplexHom c f = evalComplex f c := rfl
+
 @[simp] lemma evalComplex_monomialZ (m : Fin d → ℤ) (a : ℤ) (c : Fin d → ℂˣ) :
     evalComplex (monomialZ d m a) c = (a : ℂ) * ∏ i : Fin d, (c i : ℂ) ^ (m i) := by
   rw [evalComplex_def, evalComplexHom, evalUnitsHom_monomialZ]; simp
+
 @[simp] lemma evalComplex_uMonomial (m : Fin d → ℤ) (c : Fin d → ℂˣ) :
     evalComplex (uMonomial d m) c = ∏ i : Fin d, (c i : ℂ) ^ (m i) := by simp [uMonomial]
+
 @[simp] lemma evalComplex_zero (c : Fin d → ℂˣ) :
     evalComplex (0 : LaurentPolynomialZ d) c = 0 := map_zero (evalComplexHom c)
+
 @[simp] lemma evalComplex_one (c : Fin d → ℂˣ) :
     evalComplex (1 : LaurentPolynomialZ d) c = 1 := map_one (evalComplexHom c)
+
 @[simp] lemma evalComplex_add (f g : LaurentPolynomialZ d) (c : Fin d → ℂˣ) :
     evalComplex (f + g) c = evalComplex f c + evalComplex g c := map_add (evalComplexHom c) f g
+
 @[simp] lemma evalComplex_sub (f g : LaurentPolynomialZ d) (c : Fin d → ℂˣ) :
     evalComplex (f - g) c = evalComplex f c - evalComplex g c := map_sub (evalComplexHom c) f g
+
 @[simp] lemma evalComplex_mul (f g : LaurentPolynomialZ d) (c : Fin d → ℂˣ) :
     evalComplex (f * g) c = evalComplex f c * evalComplex g c := map_mul (evalComplexHom c) f g
 
 /-- The complex variety $V_{\mathbb{C}}(f) = \{c \in (\mathbb{C}^\times)^d : f(c) = 0\}$. -/
 def complexVariety (f : LaurentPolynomialZ d) : Set (Fin d → ℂˣ) := {c | evalComplex f c = 0}
+
 @[simp] lemma mem_complexVariety_iff {f : LaurentPolynomialZ d} {c : Fin d → ℂˣ} :
     c ∈ complexVariety f ↔ evalComplex f c = 0 := Iff.rfl
 
@@ -303,6 +326,7 @@ variable (d) in
 /-- The $d$-dimensional unit torus $U^d = \{c \in (\mathbb{C}^\times)^d : \forall i, \|c_i\| = 1\}$.
 -/
 def unitTorus : Set (Fin d → ℂˣ) := {c | ∀ i : Fin d, ‖(c i : ℂ)‖ = 1}
+
 @[simp] lemma mem_unitTorus_iff {c : Fin d → ℂˣ} :
     c ∈ unitTorus d ↔ ∀ i : Fin d, ‖(c i : ℂ)‖ = 1 := Iff.rfl
 
@@ -364,8 +388,10 @@ theorem mahlerMeasure_def {d : ℕ} (f : LaurentPolynomialZ d) :
 
 @[simp] lemma mahlerMeasure_zero (d : ℕ) : mahlerMeasure (0 : LaurentPolynomialZ d) = 0 := by
   simp [mahlerMeasure]
+
 lemma mahlerMeasure_pos_of_ne_zero {d : ℕ} {f : LaurentPolynomialZ d} (hf : f ≠ 0) :
     0 < mahlerMeasure f := by simp only [mahlerMeasure, hf, ↓reduceIte]; exact Real.exp_pos _
+
 lemma mahlerMeasure_nonneg {d : ℕ} (f : LaurentPolynomialZ d) : 0 ≤ mahlerMeasure f := by
   by_cases hf : f = 0 <;> [simp [hf]; exact (mahlerMeasure_pos_of_ne_zero hf).le]
 

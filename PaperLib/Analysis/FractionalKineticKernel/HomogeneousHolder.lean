@@ -43,36 +43,48 @@ variable {X Z V E : Type*}
 
 /-- Single-variable translation difference $(\delta_a u)(v) = u(v) - u(v - a)$. -/
 def transDiff [Sub V] [Sub E] (a : V) (u : V → E) (v : V) : E := u v - u (v - a)
+
 theorem transDiff_def [Sub V] [Sub E] (a : V) (u : V → E) :
     transDiff a u = fun v ↦ u v - u (v - a) := by rfl
+
 @[simp, grind =] theorem transDiff_apply [Sub V] [Sub E] (a : V) (u : V → E) (v : V) :
     transDiff a u v = u v - u (v - a) := by rfl
+
 @[simp, grind =] theorem transDiff_zero [AddGroup V] [AddGroup E] (u : V → E) :
     transDiff (0 : V) u = 0 := by ext v; simp
 
 /-- Spatial translation difference $(\delta_a^x f)(x, v) = f(x, v) - f(x - a, v)$. -/
 def transDiffFst [Sub X] [Sub E] (a : X) (f : X × V → E) (p : X × V) : E := f p - f (p.1 - a, p.2)
+
 theorem transDiffFst_def [Sub X] [Sub E] (a : X) (f : X × V → E) :
     transDiffFst a f = fun p ↦ f p - f (p.1 - a, p.2) := by rfl
+
 @[simp, grind =] theorem transDiffFst_apply [Sub X] [Sub E] (a : X) (f : X × V → E) (p : X × V) :
     transDiffFst a f p = f p - f (p.1 - a, p.2) := by rfl
 
 /-- Velocity translation difference $(\delta_b^v f)(x, v) = f(x, v) - f(x, v - b)$. -/
 def transDiffSnd [Sub V] [Sub E] (b : V) (f : X × V → E) (p : X × V) : E := f p - f (p.1, p.2 - b)
+
 theorem transDiffSnd_def [Sub V] [Sub E] (b : V) (f : X × V → E) :
     transDiffSnd b f = fun p ↦ f p - f (p.1, p.2 - b) := by rfl
+
 @[simp, grind =] theorem transDiffSnd_apply [Sub V] [Sub E] (b : V) (f : X × V → E) (p : X × V) :
     transDiffSnd b f p = f p - f (p.1, p.2 - b) := by rfl
 
 /-- Extended-nonnegative supremum norm $\|g\|_{\infty} = \sup_{z \in Z} \|g(z)\|_e$. -/
 def eSupNorm [ENorm E] (g : Z → E) : ℝ≥0∞ := ⨆ z : Z, ‖g z‖ₑ
+
 theorem eSupNorm_def [ENorm E] (g : Z → E) : eSupNorm g = ⨆ z : Z, ‖g z‖ₑ := by rfl
+
 theorem enorm_le_eSupNorm [ENorm E] (g : Z → E) (z : Z) : ‖g z‖ₑ ≤ eSupNorm g :=
   le_iSup (fun z ↦ ‖g z‖ₑ) z
+
 @[simp, grind =] theorem eSupNorm_le_iff [ENorm E] {g : Z → E} {C : ℝ≥0∞} :
     eSupNorm g ≤ C ↔ ∀ z : Z, ‖g z‖ₑ ≤ C := iSup_le_iff
+
 @[simp, grind =] theorem eSupNorm_zero [NormedAddCommGroup E] :
     eSupNorm (0 : Z → E) = 0 := by simp [eSupNorm]
+
 @[simp] theorem eSupNorm_const [Nonempty Z] [ENorm E] (c : E) :
     eSupNorm (fun _ : Z ↦ c) = ‖c‖ₑ := ciSup_const
 
@@ -83,7 +95,9 @@ theorem eSupNorm_transDiff_le [Sub V] [SeminormedAddCommGroup E] (a : V) (u : V 
 
 /-- Real-valued supremum norm `(eSupNorm g).toReal`, guarded by `eSupNorm g < ⊤`. -/
 def supNorm [ENorm E] (g : Z → E) : ℝ := (eSupNorm g).toReal
+
 theorem supNorm_def [ENorm E] (g : Z → E) : supNorm g = (eSupNorm g).toReal := by rfl
+
 theorem supNorm_nonneg [ENorm E] (g : Z → E) : 0 ≤ supNorm g := ENNReal.toReal_nonneg
 
 theorem norm_le_supNorm [SeminormedAddCommGroup E] {g : Z → E} (hg : eSupNorm g < ⊤) (z : Z) :
@@ -101,6 +115,7 @@ theorem eSupNorm_le_ofReal_iff [SeminormedAddCommGroup E] {g : Z → E} {M : ℝ
 $[u]_{\dot{C}^{\mu}} = \sup_{a \neq 0} \|\delta_a u\|_{\infty} / \|a\|^{\mu} \in [0, \infty]$. -/
 def eHomHolderSeminorm [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ : ℝ) (u : V → E) : ℝ≥0∞ := ⨆ (a : V) (_ : a ≠ 0), eSupNorm (transDiff a u) / ‖a‖ₑ ^ μ
+
 theorem eHomHolderSeminorm_def [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ : ℝ) (u : V → E) :
     eHomHolderSeminorm μ u = ⨆ (a : V) (_ : a ≠ 0), eSupNorm (transDiff a u) / ‖a‖ₑ ^ μ := by rfl
@@ -152,8 +167,10 @@ theorem holderWith_iff_eHomHolderSeminorm_le [NormedAddCommGroup V] [SeminormedA
 /-- Real-valued single-variable homogeneous $\mu$-Hölder seminorm. -/
 def homHolderSeminorm [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ : ℝ) (u : V → E) : ℝ := (eHomHolderSeminorm μ u).toReal
+
 theorem homHolderSeminorm_def [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ : ℝ) (u : V → E) : homHolderSeminorm μ u = (eHomHolderSeminorm μ u).toReal := by rfl
+
 theorem homHolderSeminorm_nonneg [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ : ℝ) (u : V → E) : 0 ≤ homHolderSeminorm μ u := ENNReal.toReal_nonneg
 
@@ -201,9 +218,11 @@ theorem continuous_of_eHomHolderSeminorm_lt_top [NormedAddCommGroup V] [Seminorm
 /-- Spatial homogeneous $\mu_x$-Hölder seminorm on $X \times V$. -/
 def eHomHolderFst [NormedAddCommGroup X] [SeminormedAddCommGroup E]
     (μ_x : ℝ) (f : X × V → E) : ℝ≥0∞ := ⨆ v : V, eHomHolderSeminorm μ_x (fun x ↦ f (x, v))
+
 theorem eHomHolderFst_def [NormedAddCommGroup X] [SeminormedAddCommGroup E]
     (μ_x : ℝ) (f : X × V → E) :
     eHomHolderFst μ_x f = ⨆ v : V, eHomHolderSeminorm μ_x (fun x ↦ f (x, v)) := by rfl
+
 @[simp, grind =] theorem eHomHolderFst_le_iff [NormedAddCommGroup X] [SeminormedAddCommGroup E]
     {μ_x : ℝ} {f : X × V → E} {C : ℝ≥0∞} :
     eHomHolderFst μ_x f ≤ C ↔
@@ -214,9 +233,11 @@ theorem eHomHolderFst_def [NormedAddCommGroup X] [SeminormedAddCommGroup E]
 /-- Velocity homogeneous $\mu_v$-Hölder seminorm on $X \times V$. -/
 def eHomHolderSnd [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ_v : ℝ) (f : X × V → E) : ℝ≥0∞ := ⨆ x : X, eHomHolderSeminorm μ_v (fun v ↦ f (x, v))
+
 theorem eHomHolderSnd_def [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ_v : ℝ) (f : X × V → E) :
     eHomHolderSnd μ_v f = ⨆ x : X, eHomHolderSeminorm μ_v (fun v ↦ f (x, v)) := by rfl
+
 @[simp, grind =] theorem eHomHolderSnd_le_iff [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     {μ_v : ℝ} {f : X × V → E} {C : ℝ≥0∞} :
     eHomHolderSnd μ_v f ≤ C ↔
@@ -227,6 +248,7 @@ theorem eHomHolderSnd_def [NormedAddCommGroup V] [SeminormedAddCommGroup E]
 /-- Extended-nonnegative anisotropic homogeneous $(\mu_x, \mu_v)$-Hölder seminorm. -/
 def eAnisoHomHolder [NormedAddCommGroup X] [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ_x μ_v : ℝ) (f : X × V → E) : ℝ≥0∞ := eHomHolderFst μ_x f + eHomHolderSnd μ_v f
+
 theorem eAnisoHomHolder_def [NormedAddCommGroup X] [NormedAddCommGroup V]
     [SeminormedAddCommGroup E] (μ_x μ_v : ℝ) (f : X × V → E) :
     eAnisoHomHolder μ_x μ_v f = eHomHolderFst μ_x f + eHomHolderSnd μ_v f := by rfl
@@ -234,18 +256,21 @@ theorem eAnisoHomHolder_def [NormedAddCommGroup X] [NormedAddCommGroup V]
 /-- Real-valued spatial homogeneous $\mu_x$-Hölder seminorm on $X \times V$. -/
 def homHolderFst [NormedAddCommGroup X] [SeminormedAddCommGroup E]
     (μ_x : ℝ) (f : X × V → E) : ℝ := (eHomHolderFst μ_x f).toReal
+
 theorem homHolderFst_def [NormedAddCommGroup X] [SeminormedAddCommGroup E]
     (μ_x : ℝ) (f : X × V → E) : homHolderFst μ_x f = (eHomHolderFst μ_x f).toReal := by rfl
 
 /-- Real-valued velocity homogeneous $\mu_v$-Hölder seminorm on $X \times V$. -/
 def homHolderSnd [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ_v : ℝ) (f : X × V → E) : ℝ := (eHomHolderSnd μ_v f).toReal
+
 theorem homHolderSnd_def [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ_v : ℝ) (f : X × V → E) : homHolderSnd μ_v f = (eHomHolderSnd μ_v f).toReal := by rfl
 
 /-- Real-valued anisotropic homogeneous $(\mu_x, \mu_v)$-Hölder seminorm on $X \times V$. -/
 def anisoHomHolder [NormedAddCommGroup X] [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ_x μ_v : ℝ) (f : X × V → E) : ℝ := homHolderFst μ_x f + homHolderSnd μ_v f
+
 theorem anisoHomHolder_def [NormedAddCommGroup X] [NormedAddCommGroup V]
     [SeminormedAddCommGroup E] (μ_x μ_v : ℝ) (f : X × V → E) :
     anisoHomHolder μ_x μ_v f = homHolderFst μ_x f + homHolderSnd μ_v f := by rfl
@@ -253,6 +278,7 @@ theorem anisoHomHolder_def [NormedAddCommGroup X] [NormedAddCommGroup V]
 /-- Predicate asserting finite anisotropic homogeneous $(\mu_x, \mu_v)$-Hölder seminorm. -/
 def MemAnisoHomHolder [NormedAddCommGroup X] [NormedAddCommGroup V] [SeminormedAddCommGroup E]
     (μ_x μ_v : ℝ) (f : X × V → E) : Prop := eAnisoHomHolder μ_x μ_v f < ⊤
+
 @[simp, grind =] theorem memAnisoHomHolder_iff [NormedAddCommGroup X] [NormedAddCommGroup V]
     [SeminormedAddCommGroup E] {μ_x μ_v : ℝ} {f : X × V → E} :
     MemAnisoHomHolder μ_x μ_v f ↔ eHomHolderFst μ_x f < ⊤ ∧ eHomHolderSnd μ_v f < ⊤ := by
@@ -452,9 +478,11 @@ variable {X V F : Type*}
 def iteratedPartialFDeriv (m n : ℕ) (f : X × V → F) (p : X × V) :
     X [×m]→L[ℝ] (V [×n]→L[ℝ] F) :=
   iteratedFDeriv ℝ m (fun x ↦ iteratedFDeriv ℝ n (fun v ↦ f (x, v)) p.2) p.1
+
 theorem iteratedPartialFDeriv_def (m n : ℕ) (f : X × V → F) :
     iteratedPartialFDeriv m n f =
       fun p ↦ iteratedFDeriv ℝ m (fun x ↦ iteratedFDeriv ℝ n (fun v ↦ f (x, v)) p.2) p.1 := by rfl
+
 @[simp, grind =] theorem iteratedPartialFDeriv_apply (m n : ℕ) (f : X × V → F) (p : X × V) :
     iteratedPartialFDeriv m n f p =
       iteratedFDeriv ℝ m (fun x ↦ iteratedFDeriv ℝ n (fun v ↦ f (x, v)) p.2) p.1 := by rfl
@@ -464,9 +492,12 @@ interpolation: $C_0(\mu) = 1$ and $C_{k+1}(\mu) = 2 (2 C_k(\mu))^{\mu / (1 + \mu
 def derivInterpConst (μ : ℝ) : ℕ → ℝ
   | 0 => 1
   | k + 1 => 2 * (2 * derivInterpConst μ k) ^ (μ / (1 + μ))
+
 @[simp, grind =] theorem derivInterpConst_zero (μ : ℝ) : derivInterpConst μ 0 = 1 := by rfl
+
 @[simp, grind =] theorem derivInterpConst_succ (μ : ℝ) (k : ℕ) :
     derivInterpConst μ (k + 1) = 2 * (2 * derivInterpConst μ k) ^ (μ / (1 + μ)) := by rfl
+
 theorem derivInterpConst_pos {μ : ℝ} (hμ : 0 ≤ μ) : ∀ k : ℕ, 0 < derivInterpConst μ k
   | 0 => one_pos
   | k + 1 => mul_pos two_pos (Real.rpow_pos_of_pos (mul_pos two_pos (derivInterpConst_pos hμ k)) _)

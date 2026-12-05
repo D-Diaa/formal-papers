@@ -51,9 +51,11 @@ variable {S₁ S₂ : Type*} [CircularOrder S₂]
   btw_antisymm h₁ h₂ := (btw_antisymm h₁ h₂).imp (fun h ↦ hf h)
     (fun h ↦ h.imp (fun h' ↦ hf h') (fun h' ↦ hf h'))
   btw_total a b c := btw_total (f a) (f b) (f c)
+
 /-- Characterization of `Btw.btw` for the pulled-back circular order `CircularOrder.comap hf`. -/
 @[simp] lemma comap_btw_iff {f : S₁ → S₂} (hf : Function.Injective f) {a b c : S₁} :
     @Btw.btw S₁ (comap hf).toBtw a b c ↔ btw (f a) (f b) (f c) := Iff.rfl
+
 /-- Characterization of `SBtw.sbtw` for the pulled-back circular order `CircularOrder.comap hf`. -/
 @[simp] lemma comap_sbtw_iff {f : S₁ → S₂} (hf : Function.Injective f) {a b c : S₁} :
     @SBtw.sbtw S₁ (comap hf).toSBtw a b c ↔ sbtw (f a) (f b) (f c) := Iff.rfl
@@ -65,19 +67,24 @@ section ClosedArcCombinatorics
 
 /-- A closed arc $I$ is a singleton when its leftmost and rightmost endpoints coincide. -/
 def ClosedArc.IsSingleton {S : Type*} (I : ClosedArc S) : Prop := I.leftEndpoint = I.rightEndpoint
+
 /-- Definitional equality for `ClosedArc.IsSingleton`. -/
 lemma ClosedArc.isSingleton_def {S : Type*} (I : ClosedArc S) :
     I.IsSingleton = (I.leftEndpoint = I.rightEndpoint) := rfl
+
 /-- Characterization of `ClosedArc.IsSingleton` by equality of endpoints. -/
 @[simp, grind =] lemma ClosedArc.isSingleton_iff {S : Type*} (I : ClosedArc S) :
     I.IsSingleton ↔ I.leftEndpoint = I.rightEndpoint := Iff.rfl
+
 /-- Every `ClosedArc.singleton x` is a singleton closed arc. -/
 lemma ClosedArc.isSingleton_singleton {S : Type*} (x : S) :
     (ClosedArc.singleton x).IsSingleton := by simp
+
 /-- A closed arc fails to be proper if and only if it is a singleton. -/
 lemma ClosedArc.not_isProper_iff_isSingleton {S : Type*} {I : ClosedArc S} :
     ¬ I.IsProper ↔ I.IsSingleton := by
   rw [ClosedArc.isProper_iff, ClosedArc.isSingleton_iff, not_ne_iff]
+
 /-- A closed arc fails to be a singleton if and only if it is proper. -/
 lemma ClosedArc.not_isSingleton_iff_isProper {S : Type*} {I : ClosedArc S} :
     ¬ I.IsSingleton ↔ I.IsProper := by rw [ClosedArc.isSingleton_iff, ClosedArc.isProper_iff]
@@ -90,23 +97,30 @@ lemma ClosedArc.not_isSingleton_iff_isProper {S : Type*} {I : ClosedArc S} :
 /-- Pushforward of a closed arc $I$ along $f : S_1 \to S_2$ by mapping its endpoints. -/
 def ClosedArc.map {S₁ S₂ : Type*} (f : S₁ → S₂) (I : ClosedArc S₁) : ClosedArc S₂ :=
   ⟨f I.leftEndpoint, f I.rightEndpoint⟩
+
 /-- Definitional equality for `ClosedArc.map`. -/
 lemma ClosedArc.map_def {S₁ S₂ : Type*} (f : S₁ → S₂) (I : ClosedArc S₁) :
     I.map f = ⟨f I.leftEndpoint, f I.rightEndpoint⟩ := rfl
+
 /-- Left endpoint of the pushed-forward closed arc `I.map f`. -/
 @[simp, grind =] lemma ClosedArc.map_leftEndpoint {S₁ S₂ : Type*} (f : S₁ → S₂)
     (I : ClosedArc S₁) : (I.map f).leftEndpoint = f I.leftEndpoint := rfl
+
 /-- Right endpoint of the pushed-forward closed arc `I.map f`. -/
 @[simp, grind =] lemma ClosedArc.map_rightEndpoint {S₁ S₂ : Type*} (f : S₁ → S₂)
     (I : ClosedArc S₁) : (I.map f).rightEndpoint = f I.rightEndpoint := rfl
+
 /-- Pushing forward a closed arc along `id` fixes it. -/
 @[simp, grind =] lemma ClosedArc.map_id {S : Type*} (I : ClosedArc S) : I.map id = I := rfl
+
 /-- Pushing forward a closed arc respects function composition. -/
 @[simp, grind =] lemma ClosedArc.map_comp {S₁ S₂ S₃ : Type*} (g : S₂ → S₃) (f : S₁ → S₂)
     (I : ClosedArc S₁) : (I.map f).map g = I.map (g ∘ f) := rfl
+
 /-- Pushforward of `ClosedArc.singleton x` along `f` is `ClosedArc.singleton (f x)`. -/
 @[simp, grind =] lemma ClosedArc.map_singleton {S₁ S₂ : Type*} (f : S₁ → S₂) (x : S₁) :
     (ClosedArc.singleton x).map f = ClosedArc.singleton (f x) := by ext <;> simp
+
 /-- Every singleton closed arc equals `ClosedArc.singleton I.leftEndpoint`. -/
 lemma ClosedArc.eq_singleton_leftEndpoint_of_isSingleton {S : Type*} {I : ClosedArc S}
     (h : I.IsSingleton) : I = ClosedArc.singleton I.leftEndpoint := by
@@ -236,12 +250,15 @@ def ofPreservesCyclicOrder (e : S₁ ≃ S₂) (he : PreservesCyclicOrder e) :
     CircleOrderEquiv S₁ S₂ where
   toEquiv := e
   map_btw' h := he h
+
 /-- Definitional unfolding of `CircleOrderEquiv.ofPreservesCyclicOrder`. -/
 lemma ofPreservesCyclicOrder_def (e : S₁ ≃ S₂) (he : PreservesCyclicOrder e) :
     ofPreservesCyclicOrder e he = ⟨e, fun h ↦ he h⟩ := rfl
+
 /-- Evaluating `CircleOrderEquiv.ofPreservesCyclicOrder e he` agrees with `e`. -/
 @[simp, grind =] lemma ofPreservesCyclicOrder_apply (e : S₁ ≃ S₂) (he : PreservesCyclicOrder e)
     (x : S₁) : ofPreservesCyclicOrder e he x = e x := rfl
+
 /-- Evaluating `(CircleOrderEquiv.ofPreservesCyclicOrder e he).symm` agrees with `e.symm`. -/
 @[simp, grind =] lemma ofPreservesCyclicOrder_symm_apply (e : S₁ ≃ S₂)
     (he : PreservesCyclicOrder e) (y : S₂) :
@@ -331,9 +348,11 @@ theorem fiberArc_eq_of_preimage_eq [Nontrivial S₂] (g : MonotoneCircleMap S₁
 /-- A closed arc $G$ on $S_1$ is a *gap* of $g$ if $G$ is proper and $G = V_\xi$ for some $\xi$. -/
 def IsGap (g : MonotoneCircleMap S₁ S₂) (G : ClosedArc S₁) : Prop :=
   G.IsProper ∧ ∃ ξ : S₂, g.fiberArc ξ = G
+
 /-- Definitional unfolding of `MonotoneCircleMap.IsGap`. -/
 lemma isGap_def (g : MonotoneCircleMap S₁ S₂) (G : ClosedArc S₁) :
     g.IsGap G = (G.IsProper ∧ ∃ ξ : S₂, g.fiberArc ξ = G) := rfl
+
 /-- Equivalence unfolding `MonotoneCircleMap.IsGap`. -/
 @[simp, grind =] lemma isGap_iff (g : MonotoneCircleMap S₁ S₂) {G : ClosedArc S₁} :
     g.IsGap G ↔ G.IsProper ∧ ∃ ξ : S₂, g.fiberArc ξ = G := Iff.rfl
@@ -341,9 +360,11 @@ lemma isGap_def (g : MonotoneCircleMap S₁ S₂) (G : ClosedArc S₁) :
 /-- The *core* of $g : S_1 \to S_2$ is the complement of the union of open interiors of all gaps. -/
 def core (g : MonotoneCircleMap S₁ S₂) : Set S₁ :=
   (⋃ (G : ClosedArc S₁) (_ : g.IsGap G), G.interiorSet)ᶜ
+
 /-- Definitional unfolding of `MonotoneCircleMap.core`. -/
 lemma core_def (g : MonotoneCircleMap S₁ S₂) :
     g.core = (⋃ (G : ClosedArc S₁) (_ : g.IsGap G), G.interiorSet)ᶜ := rfl
+
 /-- Membership characterization of `MonotoneCircleMap.core`. -/
 @[simp, grind =] lemma mem_core_iff (g : MonotoneCircleMap S₁ S₂) {x : S₁} :
     x ∈ g.core ↔ ∀ G : ClosedArc S₁, g.IsGap G → x ∉ G.interiorSet := by simp [core]
@@ -387,9 +408,11 @@ theorem rightEndpoint_mem_core_of_isGap (g : MonotoneCircleMap S₁ S₂) {G : C
 /-- The core-in-gap compatibility relation: `g₁.core` lies in the carrier of some gap of `g₂`. -/
 def CoreInGap (g₁ : MonotoneCircleMap S₁ S₂) (g₂ : MonotoneCircleMap S₁ S₃) : Prop :=
   ∃ G : ClosedArc S₁, g₂.IsGap G ∧ g₁.core ⊆ G.carrier
+
 /-- Definitional unfolding of `MonotoneCircleMap.CoreInGap`. -/
 lemma coreInGap_def (g₁ : MonotoneCircleMap S₁ S₂) (g₂ : MonotoneCircleMap S₁ S₃) :
     g₁.CoreInGap g₂ = (∃ G : ClosedArc S₁, g₂.IsGap G ∧ g₁.core ⊆ G.carrier) := rfl
+
 /-- Equivalence unfolding `MonotoneCircleMap.CoreInGap`. -/
 @[simp, grind =] lemma coreInGap_iff (g₁ : MonotoneCircleMap S₁ S₂)
     (g₂ : MonotoneCircleMap S₁ S₃) :
@@ -407,12 +430,14 @@ section ConcreteMonotoneCircleMaps
   decidable_of_iff (x = I.leftEndpoint ∨
     (I.leftEndpoint ≠ I.rightEndpoint ∧ btw I.leftEndpoint x I.rightEndpoint))
     (ClosedArc.mem_carrier_iff I).symm
+
 /-- Decidability of membership in `ClosedArc.interiorSet` on `Fin n`. -/
 @[instance_reducible] def decidableMemClosedArcInteriorSetFin {n : ℕ} (I : ClosedArc (Fin n))
     (x : Fin n) : Decidable (x ∈ I.interiorSet) :=
   have : Decidable (sbtw I.leftEndpoint x I.rightEndpoint) :=
     decidableSbtwFin I.leftEndpoint x I.rightEndpoint
   decidable_of_iff (sbtw I.leftEndpoint x I.rightEndpoint) (ClosedArc.mem_interiorSet_iff I).symm
+
 /-- Decidability of membership in `Set.cIcc a b` on `Fin n`. -/
 @[instance_reducible] def decidableMemCIccFin {n : ℕ} (a b x : Fin n) :
     Decidable (x ∈ Set.cIcc a b) :=
@@ -427,17 +452,21 @@ attribute [local instance] decidableBtwFin decidableSbtwFin ClosedArc.decidableI
 /-- Positive witness on `Fin 4`: `ClosedArc.singleton 0` satisfies `ClosedArc.IsSingleton`. -/
 theorem isSingleton_fin4_singleton_zero : (ClosedArc.singleton (0 : Fin 4)).IsSingleton :=
   ClosedArc.isSingleton_singleton 0
+
 /-- Negative witness on `Fin 4`: the proper closed arc `⟨0, 1⟩` is not a singleton arc. -/
 theorem not_isSingleton_fin4_01 : ¬ (⟨0, 1⟩ : ClosedArc (Fin 4)).IsSingleton := by
   rw [ClosedArc.isSingleton_iff]; decide
+
 /-- Negative witness on `Fin 4`: `Equiv.swap 0 1` fails to preserve the canonical circular order. -/
 theorem not_preservesCyclicOrder_fin4_swap :
     ¬ PreservesCyclicOrder (⇑(Equiv.swap (0 : Fin 4) 1)) := by
   rw [preservesCyclicOrder_iff]; exact fun h ↦ absurd (@h 0 1 2 (by decide)) (by decide)
+
 /-- Negative witness on `Fin 4`: `Equiv.swap 0 1` does not underlie any `CircleOrderEquiv`. -/
 theorem not_exists_circleOrderEquiv_fin4_swap :
     ¬ ∃ e : CircleOrderEquiv (Fin 4) (Fin 4), ⇑e = ⇑(Equiv.swap (0 : Fin 4) 1) :=
   fun ⟨e, he⟩ ↦ not_preservesCyclicOrder_fin4_swap (he ▸ e.preservesCyclicOrder)
+
 /-- Negative witness on `Fin 4`: `Equiv.swap 0 1` is not a monotone circle map. -/
 theorem not_isMonotoneCircleMap_fin4_swap :
     ¬ IsMonotoneCircleMap (⇑(Equiv.swap (0 : Fin 4) 1)) := by
@@ -450,9 +479,11 @@ def fin4Collapse01Map : MonotoneCircleMap (Fin 4) (Fin 3) where
   exists_fiberArc' ξ :=
     ⟨if ξ = 0 then ⟨0, 1⟩ else if ξ = 1 then ClosedArc.singleton 2 else ClosedArc.singleton 3, by
       ext x; simp only [Set.mem_preimage, Set.mem_singleton_iff]; revert ξ x; decide⟩
+
 /-- Pointwise evaluation of `fin4Collapse01Map` on `Fin 4`. -/
 @[simp, grind =] lemma fin4Collapse01Map_apply (i : Fin 4) :
     fin4Collapse01Map i = if i = 0 ∨ i = 1 then 0 else if i = 2 then 1 else 2 := rfl
+
 /-- Explicit fiber arcs of `fin4Collapse01Map` over `Fin 3`. -/
 @[simp, grind =] lemma fin4Collapse01Map_fiberArc (ξ : Fin 3) :
     fin4Collapse01Map.fiberArc ξ = if ξ = 0 then ⟨0, 1⟩
@@ -460,24 +491,30 @@ def fin4Collapse01Map : MonotoneCircleMap (Fin 4) (Fin 3) where
   refine fin4Collapse01Map.fiberArc_eq_of_preimage_eq ?_
   ext x; simp only [Set.mem_preimage, Set.mem_singleton_iff, fin4Collapse01Map_apply]
   revert ξ x; decide
+
 /-- `fin4Collapse01Map` preserves the cyclic order on `Fin 4`. -/
 theorem preservesCyclicOrder_fin4Collapse01Map : PreservesCyclicOrder fin4Collapse01Map :=
   fin4Collapse01Map.preservesCyclicOrder
+
 /-- `fin4Collapse01Map` satisfies `IsMonotoneCircleMap`. -/
 theorem isMonotoneCircleMap_fin4Collapse01Map : IsMonotoneCircleMap fin4Collapse01Map :=
   fin4Collapse01Map.isMonotoneCircleMap
+
 /-- The fiber of `fin4Collapse01Map` over `0` is not equal to `(ClosedArc.singleton 0).carrier`. -/
 theorem not_preimage_eq_singleton_zero_fin4Collapse01Map :
     fin4Collapse01Map ⁻¹' {(0 : Fin 3)} ≠ (ClosedArc.singleton (0 : Fin 4)).carrier := by
   intro h; have h1 : (1 : Fin 4) ∈ (ClosedArc.singleton (0 : Fin 4)).carrier :=
     h ▸ (by decide : fin4Collapse01Map 1 ∈ ({0} : Set (Fin 3)))
   simp at h1
+
 /-- Positive witness: `⟨0, 1⟩` is a gap of `fin4Collapse01Map`. -/
 theorem isGap_fin4Collapse01Map : fin4Collapse01Map.IsGap ⟨0, 1⟩ :=
   ⟨isProper_finFour_zero_one, 0, by simp⟩
+
 /-- Negative witness: `ClosedArc.singleton 2` is not a gap of `fin4Collapse01Map`. -/
 theorem not_isGap_fin4Collapse01Map_singleton_two :
     ¬ fin4Collapse01Map.IsGap (ClosedArc.singleton 2) := by simp
+
 /-- Negative witness: the core of `fin4Collapse01Map` lies in no gap of `fin4Collapse01Map`. -/
 theorem not_coreInGap_fin4Collapse01Map_self :
     ¬ fin4Collapse01Map.CoreInGap fin4Collapse01Map := by
@@ -496,9 +533,11 @@ def fin8Collapse16Map : MonotoneCircleMap (Fin 8) (Fin 3) where
     ⟨if ξ = 0 then ClosedArc.singleton 0
       else if ξ = 1 then ⟨1, 6⟩ else ClosedArc.singleton 7, by
       ext x; simp only [Set.mem_preimage, Set.mem_singleton_iff]; revert ξ x; decide⟩
+
 /-- Pointwise evaluation of `fin8Collapse16Map` on `Fin 8`. -/
 @[simp, grind =] lemma fin8Collapse16Map_apply (i : Fin 8) :
     fin8Collapse16Map i = if i = 0 then 0 else if i ≤ 6 then 1 else 2 := rfl
+
 /-- Explicit fiber arcs of `fin8Collapse16Map` over `Fin 3`. -/
 @[simp, grind =] lemma fin8Collapse16Map_fiberArc (ξ : Fin 3) :
     fin8Collapse16Map.fiberArc ξ = if ξ = 0 then ClosedArc.singleton 0
@@ -514,9 +553,11 @@ def fin8Collapse52Map : MonotoneCircleMap (Fin 8) (Fin 3) where
   exists_fiberArc' ξ :=
     ⟨if ξ = 0 then ⟨5, 2⟩ else if ξ = 1 then ClosedArc.singleton 3 else ClosedArc.singleton 4, by
       ext x; simp only [Set.mem_preimage, Set.mem_singleton_iff]; revert ξ x; decide⟩
+
 /-- Pointwise evaluation of `fin8Collapse52Map` on `Fin 8`. -/
 @[simp, grind =] lemma fin8Collapse52Map_apply (i : Fin 8) :
     fin8Collapse52Map i = if i = 3 then 1 else if i = 4 then 2 else 0 := rfl
+
 /-- Explicit fiber arcs of `fin8Collapse52Map` over `Fin 3`. -/
 @[simp, grind =] lemma fin8Collapse52Map_fiberArc (ξ : Fin 3) :
     fin8Collapse52Map.fiberArc ξ = if ξ = 0 then ⟨5, 2⟩
@@ -524,21 +565,27 @@ def fin8Collapse52Map : MonotoneCircleMap (Fin 8) (Fin 3) where
   refine fin8Collapse52Map.fiberArc_eq_of_preimage_eq ?_
   ext x; simp only [Set.mem_preimage, Set.mem_singleton_iff, fin8Collapse52Map_apply]
   revert ξ x; decide
+
 /-- `fin8Collapse16Map` satisfies `IsMonotoneCircleMap`. -/
 theorem isMonotoneCircleMap_fin8Collapse16Map : IsMonotoneCircleMap fin8Collapse16Map :=
   fin8Collapse16Map.isMonotoneCircleMap
+
 /-- `fin8Collapse52Map` satisfies `IsMonotoneCircleMap`. -/
 theorem isMonotoneCircleMap_fin8Collapse52Map : IsMonotoneCircleMap fin8Collapse52Map :=
   fin8Collapse52Map.isMonotoneCircleMap
+
 /-- The proper closed arc `⟨1, 6⟩` is a gap of `fin8Collapse16Map`. -/
 theorem isGap_fin8Collapse16Map : fin8Collapse16Map.IsGap ⟨1, 6⟩ := ⟨by decide, 1, by simp⟩
+
 /-- The proper closed arc `⟨5, 2⟩` is a gap of `fin8Collapse52Map`. -/
 theorem isGap_fin8Collapse52Map : fin8Collapse52Map.IsGap ⟨5, 2⟩ := ⟨by decide, 0, by simp⟩
+
 /-- The core of `fin8Collapse16Map` on `Fin 8` is `{0, 1, 6, 7}`. -/
 theorem core_fin8Collapse16Map : fin8Collapse16Map.core = ({0, 1, 6, 7} : Set (Fin 8)) := by
   ext x; rw [core_eq_compl_iUnion_fiberArc_interiorSet, Set.mem_compl_iff, Set.mem_iUnion,
     not_exists]; simp only [fin8Collapse16Map_fiberArc, Set.mem_insert_iff, Set.mem_singleton_iff]
   revert x; decide
+
 /-- Positive witness: `fin8Collapse16Map.core` lies in the gap `⟨5, 2⟩` of `fin8Collapse52Map`. -/
 theorem coreInGap_fin8Collapse16Map_fin8Collapse52Map :
     fin8Collapse16Map.CoreInGap fin8Collapse52Map := by
@@ -563,9 +610,11 @@ noncomputable def realCollapse01Map : MonotoneCircleMap ℝ ℝ where
         split_ifs <;> grind
       · rw [ClosedArc.carrier_singleton]
         ext x; simp only [Set.mem_preimage, Set.mem_singleton_iff]; split_ifs <;> grind⟩
+
 /-- Pointwise evaluation of `realCollapse01Map` on `ℝ`. -/
 @[simp, grind =] lemma realCollapse01Map_apply (x : ℝ) :
     realCollapse01Map x = if x < 0 then x else if x ≤ 1 then 0 else x - 1 := rfl
+
 /-- Explicit fiber arcs of `realCollapse01Map` over `ℝ`. -/
 @[simp, grind =] lemma realCollapse01Map_fiberArc (ξ : ℝ) :
     realCollapse01Map.fiberArc ξ = if ξ < 0 then ClosedArc.singleton ξ
@@ -579,9 +628,11 @@ noncomputable def realCollapse01Map : MonotoneCircleMap ℝ ℝ where
   · rw [ClosedArc.carrier_singleton]
     ext x; simp only [Set.mem_preimage, Set.mem_singleton_iff, realCollapse01Map_apply]
     split_ifs <;> grind
+
 /-- `realCollapse01Map` is monotone on `ℝ`. -/
 theorem monotone_realCollapse01Map : Monotone realCollapse01Map := by
   intro x y hxy; simp only [realCollapse01Map_apply]; split_ifs <;> linarith
+
 /-- `realCollapse01Map` satisfies `IsMonotoneCircleMap` on `ℝ`. -/
 theorem isMonotoneCircleMap_realCollapse01Map : IsMonotoneCircleMap realCollapse01Map :=
   realCollapse01Map.isMonotoneCircleMap

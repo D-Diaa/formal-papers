@@ -807,6 +807,7 @@ def boolMixedWeight : Bool → ℤ
   | true => -1
 
 @[simp, grind =] lemma boolMixedWeight_false : boolMixedWeight false = 3 := rfl
+
 @[simp, grind =] lemma boolMixedWeight_true : boolMixedWeight true = -1 := rfl
 
 /-- `boolMixedWeight` has exactly two positive obstruction modes (`(false, 1)` and `(false, 2)`). -/

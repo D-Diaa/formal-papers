@@ -708,9 +708,11 @@ theorem norm_mulLpL2OfBoundedContinuous_apply_le (a : ℝ →ᵇ ℝ)
 theorem norm_mulLpL2OfBoundedContinuous_le (a : ℝ →ᵇ ℝ) :
     ‖mulLpL2OfBoundedContinuous a‖ ≤ ‖a‖ :=
   opNorm_le_bound _ (norm_nonneg a) (norm_mulLpL2OfBoundedContinuous_apply_le a)
+
 @[simp, grind =] theorem mulLpL2OfBoundedContinuous_zero :
     mulLpL2OfBoundedContinuous (0 : ℝ →ᵇ ℝ) = 0 :=
   ContinuousLinearMap.ext fun _ ↦ by simp [mulLpL2OfBoundedContinuous_def]
+
 @[simp, grind =] theorem mulLpL2OfBoundedContinuous_const (c : ℝ) :
     mulLpL2OfBoundedContinuous (BoundedContinuousFunction.const ℝ c) =
       c • ContinuousLinearMap.id ℝ (Lp ℝ 2 (volume : Measure ℝ)) := by
@@ -719,17 +721,21 @@ theorem norm_mulLpL2OfBoundedContinuous_le (a : ℝ →ᵇ ℝ) :
     Lp.coeFn_smul c f] with x h1 h2
   simpa only [BoundedContinuousFunction.const_apply, smul_apply, id_apply, h2, Pi.smul_apply,
     smul_eq_mul] using h1
+
 @[simp, grind =] theorem mulLpL2OfBoundedContinuous_add (a b : ℝ →ᵇ ℝ) :
     mulLpL2OfBoundedContinuous (a + b) =
       mulLpL2OfBoundedContinuous a + mulLpL2OfBoundedContinuous b :=
   ContinuousLinearMap.ext fun _ ↦ by simp [mulLpL2OfBoundedContinuous_def]
+
 @[simp, grind =] theorem mulLpL2OfBoundedContinuous_neg (a : ℝ →ᵇ ℝ) :
     mulLpL2OfBoundedContinuous (-a) = -mulLpL2OfBoundedContinuous a :=
   ContinuousLinearMap.ext fun _ ↦ by simp [mulLpL2OfBoundedContinuous_def]
+
 @[simp, grind =] theorem mulLpL2OfBoundedContinuous_sub (a b : ℝ →ᵇ ℝ) :
     mulLpL2OfBoundedContinuous (a - b) =
       mulLpL2OfBoundedContinuous a - mulLpL2OfBoundedContinuous b :=
   ContinuousLinearMap.ext fun _ ↦ by simp [mulLpL2OfBoundedContinuous_def]
+
 @[simp, grind =] theorem mulLpL2OfBoundedContinuous_smul (c : ℝ) (a : ℝ →ᵇ ℝ) :
     mulLpL2OfBoundedContinuous (c • a) = c • mulLpL2OfBoundedContinuous a :=
   ContinuousLinearMap.ext fun _ ↦ by simp [mulLpL2OfBoundedContinuous_def]
@@ -743,6 +749,7 @@ def boundedContinuousOfHasCompactSupport : ℝ →ᵇ ℝ :=
   BoundedContinuousFunction.ofNormedAddCommGroup V hV
     (Classical.choose (hV.bounded_above_of_compact_support hVsupp))
     (Classical.choose_spec (hV.bounded_above_of_compact_support hVsupp))
+
 @[simp, grind =] theorem boundedContinuousOfHasCompactSupport_apply (x : ℝ) :
     boundedContinuousOfHasCompactSupport hV hVsupp x = V x := (rfl)
 
@@ -917,6 +924,7 @@ theorem schrodingerOpCLM_ae (a : ℝ →ᵇ ℝ) (u : Wkp (volume : Measure ℝ)
   filter_upwards [Lp.coeFn_sub (h2SecondDerivL u) (mulLpL2OfBoundedContinuous a (h2ValueL u)),
     mulLpL2OfBoundedContinuous_ae a (h2ValueL u)] with x hs hm
   rw [hs, Pi.sub_apply, hm]
+
 @[simp, grind =] theorem schrodingerOpCLM_const (c : ℝ) :
     schrodingerOpCLM (BoundedContinuousFunction.const ℝ c) = linEllipticConstCLM c := by
   refine ContinuousLinearMap.ext fun u ↦ ?_
@@ -1178,6 +1186,7 @@ def nemytskiiDerivBCF (u : W1p (volume : Measure ℝ) ⊤ 2) : ℝ →ᵇ ℝ :=
       simpa only [Real.norm_eq_abs] using
         (Classical.choose_spec (exists_bound_deriv_Icc hF ‖u‖)).2 (h1ContCLM u x)
           (abs_le.mp (abs_h1ContCLM_le_norm u x)))
+
 @[simp, grind =] theorem nemytskiiDerivBCF_apply (u : W1p (volume : Measure ℝ) ⊤ 2) (x : ℝ) :
     nemytskiiDerivBCF F hF u x = deriv F (h1ContCLM u x) := (rfl)
 
@@ -1268,6 +1277,7 @@ theorem nemytskiiH1_ae (u : W1p (volume : Measure ℝ) ⊤ 2) :
 theorem nemytskiiH1_value_ae (u : W1p (volume : Measure ℝ) ⊤ 2) :
     (nemytskiiH1 F hF hF0 u : ℝ → ℝ) =ᵐ[volume] fun x ↦ F (h1ValueL u x) :=
   (nemytskiiH1_ae F hF hF0 u).trans ((h1ContCLM_ae_eq u).mono fun _ hx ↦ congrArg F hx)
+
 @[simp, grind =] theorem nemytskiiH1_zero : nemytskiiH1 F hF hF0 0 = 0 := by
   refine Lp.ext ?_
   filter_upwards [nemytskiiH1_ae F hF hF0 0, Lp.coeFn_zero ℝ 2 (volume : Measure ℝ)] with x hx hz
@@ -1363,6 +1373,7 @@ theorem nemytskiiH2_ae (u : Wkp (volume : Measure ℝ) ⊤ 2 2) :
 theorem nemytskiiH2_value_ae (u : Wkp (volume : Measure ℝ) ⊤ 2 2) :
     (nemytskiiH2 F hF hF0 u : ℝ → ℝ) =ᵐ[volume] fun x ↦ F (h2ValueL u x) := by
   rw [nemytskiiH2_def, h2ValueL_apply]; exact nemytskiiH1_value_ae F hF hF0 (h2ToH1L u)
+
 @[simp, grind =] theorem nemytskiiH2_zero : nemytskiiH2 F hF hF0 0 = 0 := by
   simp [nemytskiiH2_def]
 
@@ -1406,6 +1417,7 @@ def gaussianShiftBCF : ℝ →ᵇ ℝ :=
     2 fun x ↦ by
       rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
       linarith [Real.exp_le_one_iff.mpr (show -x ^ 2 ≤ 0 by nlinarith [sq_nonneg x])]
+
 @[simp, grind =] theorem gaussianShiftBCF_apply (x : ℝ) :
     gaussianShiftBCF x = 1 + Real.exp (-x ^ 2) := (rfl)
 

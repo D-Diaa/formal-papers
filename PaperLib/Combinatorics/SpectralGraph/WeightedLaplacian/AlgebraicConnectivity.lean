@@ -116,18 +116,23 @@ noncomputable def ofSimpleGraph (G : SimpleGraph V) : WeightedGraph V where
 
 @[simp, grind =] theorem ofSimpleGraph_graph (G : SimpleGraph V) : (ofSimpleGraph G).graph = G := by
   rfl
+
 /-- Definitional evaluation of `(ofSimpleGraph G).weight` when `G.Adj` is decidable. -/
 theorem ofSimpleGraph_weight_def (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V) :
     (ofSimpleGraph G).weight u v = if G.Adj u v then 1 else 0 := by
   unfold ofSimpleGraph; dsimp only; split_ifs with h <;> simp
+
 @[simp] theorem ofSimpleGraph_weight_of_adj {G : SimpleGraph V} {u v : V} (h : G.Adj u v) :
     (ofSimpleGraph G).weight u v = 1 := by classical simp [ofSimpleGraph_weight_def, h]
+
 @[simp] theorem ofSimpleGraph_weight_of_not_adj {G : SimpleGraph V} {u v : V} (h : ¬ G.Adj u v) :
     (ofSimpleGraph G).weight u v = 0 := by classical simp [ofSimpleGraph_weight_def, h]
 
 /-- The symmetric nonnegative weight matrix `Matrix.of X.weight : Matrix V V ℝ`. -/
 def weightMatrix : Matrix V V ℝ := Matrix.of X.weight
+
 lemma weightMatrix_def : X.weightMatrix = Matrix.of X.weight := by rfl
+
 @[simp, grind =] theorem weightMatrix_apply (i j : V) : X.weightMatrix i j = X.weight i j := by rfl
 
 /-- `X.weightMatrix` is symmetric. -/
@@ -200,17 +205,21 @@ theorem laplacian_mulVec_apply [DecidableRel X.graph.Adj] (x : V → ℝ) (i : V
 /-- The all-ones vector lies in the right kernel of `X.laplacian`. -/
 @[simp] theorem laplacian_mulVec_one : X.laplacian *ᵥ (1 : V → ℝ) = 0 := by
   classical rw [X.laplacian_def]; exact X.weightMatrix.outLaplacian_mulVec_const 1
+
 /-- The all-ones vector lies in the left kernel of `X.laplacian`. -/
 @[simp] theorem vecMul_one_laplacian : (1 : V → ℝ) ᵥ* X.laplacian = 0 := by
   rw [← Matrix.mulVec_transpose, X.isSymm_laplacian.eq, X.laplacian_mulVec_one]
+
 /-- Every constant vector lies in the kernel of `X.laplacian`. -/
 @[simp] theorem laplacian_mulVec_const (c : ℝ) : X.laplacian *ᵥ (fun _ ↦ c) = 0 := by
   classical rw [X.laplacian_def]; exact X.weightMatrix.outLaplacian_mulVec_const c
+
 /-- Adding a constant shift to `x` leaves `X.laplacian *ᵥ x` unchanged. -/
 theorem laplacian_mulVec_add_const (x : V → ℝ) (c : ℝ) :
     X.laplacian *ᵥ (fun i ↦ x i + c) = X.laplacian *ᵥ x := by
   rw [show (fun i ↦ x i + c) = x + fun _ ↦ c from rfl, Matrix.mulVec_add,
     X.laplacian_mulVec_const, add_zero]
+
 /-- Subtracting a constant shift from `x` leaves `X.laplacian *ᵥ x` unchanged. -/
 theorem laplacian_mulVec_sub_const (x : V → ℝ) (c : ℝ) :
     X.laplacian *ᵥ (fun i ↦ x i - c) = X.laplacian *ᵥ x := by
@@ -322,6 +331,7 @@ theorem incidenceMatrix_apply_of_notMem {w : V} {e : X.graph.edgeSet} (hw : w �
 
 /-- Number of undirected edges in `X.graph`, defined as `Nat.card X.graph.edgeSet`. -/
 noncomputable def edgeCard : ℕ := Nat.card X.graph.edgeSet
+
 lemma edgeCard_def : X.edgeCard = Nat.card X.graph.edgeSet := by rfl
 
 /-- Identification of `X.edgeCard` with `X.graph.edgeFinset.card`. -/
@@ -519,14 +529,17 @@ over unit vectors `x : V → ℝ` orthogonal to `1` (`∑ i, x i ^ 2 = 1` and `�
 noncomputable def algebraicConnectivity (X : WeightedGraph V) : ℝ :=
   sInf {r : ℝ | ∃ x : V → ℝ, (∑ i, x i ^ 2) = 1 ∧ (∑ i, x i) = 0 ∧
     r = x ⬝ᵥ (X.laplacian *ᵥ x)}
+
 lemma algebraicConnectivity_def (X : WeightedGraph V) :
     X.algebraicConnectivity =
       sInf {r : ℝ | ∃ x : V → ℝ, (∑ i, x i ^ 2) = 1 ∧ (∑ i, x i) = 0 ∧
         r = x ⬝ᵥ (X.laplacian *ᵥ x)} := by rfl
+
 private lemma bddBelow_rayleighSet (X : WeightedGraph V) :
     BddBelow {r : ℝ | ∃ x : V → ℝ, (∑ i, x i ^ 2) = 1 ∧ (∑ i, x i) = 0 ∧
       r = x ⬝ᵥ (X.laplacian *ᵥ x)} :=
   ⟨0, fun _ ⟨x, _, _, hr⟩ ↦ hr ▸ X.dotProduct_laplacian_mulVec_nonneg x⟩
+
 /-- Weighted algebraic connectivity is always nonnegative. -/
 theorem algebraicConnectivity_nonneg (X : WeightedGraph V) : 0 ≤ X.algebraicConnectivity :=
   Real.sInf_nonneg fun _ ⟨x, _, _, hr⟩ ↦ hr ▸ X.dotProduct_laplacian_mulVec_nonneg x
@@ -660,9 +673,11 @@ theorem algebraicConnectivity_mul_quad_le_quad_sq (X : WeightedGraph V) (x : V �
 private lemma inner_euclideanSpace_eq_dotProduct (x y : EuclideanSpace ℝ V) :
     ⟪x, y⟫_ℝ = (WithLp.ofLp x) ⬝ᵥ (WithLp.ofLp y) := by
   rw [PiLp.inner_apply]; simp only [dotProduct, RCLike.inner_apply, conj_trivial, mul_comm]
+
 private lemma norm_sq_euclideanSpace_eq_sum_sq (x : EuclideanSpace ℝ V) :
     ‖x‖ ^ 2 = ∑ i : V, (WithLp.ofLp x i) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]; simp [Real.norm_eq_abs, sq_abs]
+
 private lemma exists_unit_eigenvector_algebraicConnectivity [Nontrivial V] (X : WeightedGraph V) :
     ∃ x : V → ℝ, (∑ i, x i ^ 2) = 1 ∧ (∑ i, x i) = 0 ∧
       X.laplacian *ᵥ x = X.algebraicConnectivity • x := by
@@ -879,8 +894,10 @@ def weightedK2 (w : ℝ) (hw : 0 < w) : WeightedGraph (Fin 2) where
 
 @[simp, grind =] theorem weightedK2_graph (w : ℝ) (hw : 0 < w) : (weightedK2 w hw).graph = ⊤ := by
   rfl
+
 @[simp, grind =] theorem weightedK2_weight_apply (w : ℝ) (hw : 0 < w) (i j : Fin 2) :
     (weightedK2 w hw).weight i j = if i = j then 0 else w := by rfl
+
 /-- `weightedK2 w hw` has connected underlying graph. -/
 theorem connected_weightedK2 (w : ℝ) (hw : 0 < w) : (weightedK2 w hw).graph.Connected :=
   SimpleGraph.connected_top

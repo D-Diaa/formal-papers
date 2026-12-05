@@ -1405,11 +1405,16 @@ private theorem computableInPolyTime_efStepUR :
         (snd _ _).snd')))
 
 private abbrev EFS3 := ((ℕ × ℕ) × Formula ℕ) ⊕ ((ℕ × ℕ) × Bool)
+
 private abbrev EFS2 := (ℕ × ℕ) ⊕ EFS3
+
 private abbrev EFS1 := FregeAxiomTag ⊕ EFS2
+
 private abbrev encEFS3 : EFS3 ↪ List Bool :=
   encSum (encPair (encPair encNat encNat) encFormula) (encPair (encPair encNat encNat) encBool)
+
 private abbrev encEFS2 : EFS2 ↪ List Bool := encSum (encPair encNat encNat) encEFS3
+
 private abbrev encEFS1 : EFS1 ↪ List Bool := encSum encFregeAxiomTag encEFS2
 
 private theorem computableInPolyTime_efStepS3 :

@@ -53,20 +53,28 @@ private def twoVec {β : Type*} (x₀ x₁ : β) : Fin 2 → β :=
   fun i ↦ if i.1 = 0 then x₀ else x₁
 
 private lemma twoVec_zero {β : Type*} (x₀ x₁ : β) : twoVec x₀ x₁ 0 = x₀ := rfl
+
 private lemma twoVec_one {β : Type*} (x₀ x₁ : β) : twoVec x₀ x₁ 1 = x₁ := rfl
+
 private lemma twoVec_mk0 {β : Type*} (x₀ x₁ : β) (h) : twoVec x₀ x₁ ⟨0, h⟩ = x₀ := rfl
+
 private lemma twoVec_mk1 {β : Type*} (x₀ x₁ : β) (h) : twoVec x₀ x₁ ⟨1, h⟩ = x₁ := rfl
 
 private def threeVec {β : Type*} (x₀ x₁ x₂ : β) : Fin 3 → β :=
   fun i ↦ if i.1 = 0 then x₀ else if i.1 = 1 then x₁ else x₂
 
 private lemma threeVec_zero {β : Type*} (x₀ x₁ x₂ : β) : threeVec x₀ x₁ x₂ 0 = x₀ := rfl
+
 private lemma threeVec_one {β : Type*} (x₀ x₁ x₂ : β) : threeVec x₀ x₁ x₂ 1 = x₁ := rfl
+
 private lemma threeVec_two {β : Type*} (x₀ x₁ x₂ : β) : threeVec x₀ x₁ x₂ 2 = x₂ := rfl
+
 private lemma threeVec_mk0 {β : Type*} (x₀ x₁ x₂ : β) (h) :
     threeVec x₀ x₁ x₂ ⟨0, h⟩ = x₀ := rfl
+
 private lemma threeVec_mk1 {β : Type*} (x₀ x₁ x₂ : β) (h) :
     threeVec x₀ x₁ x₂ ⟨1, h⟩ = x₁ := rfl
+
 private lemma threeVec_mk2 {β : Type*} (x₀ x₁ x₂ : β) (h) :
     threeVec x₀ x₁ x₂ ⟨2, h⟩ = x₂ := rfl
 

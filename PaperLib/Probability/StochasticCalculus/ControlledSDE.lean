@@ -123,14 +123,18 @@ section PrivateHelpers
 
 private lemma timeMeasure_eq_restrict_nnvolume (t : ℝ≥0) :
     timeMeasure t = nnvolume.restrict (Set.Ioc 0 t) := by rw [timeMeasure_def, nnvolume_def]
+
 private lemma ae_timeMeasure_le (t : ℝ≥0) : ∀ᵐ u ∂(timeMeasure t), u ≤ t := by
   rw [timeMeasure_def]; exact (ae_restrict_mem measurableSet_Ioc).mono fun _ hu ↦ hu.2
+
 private lemma abs_le_sSup_Icc {f : ℝ≥0 → ℝ} (hf : Continuous f) {t T : ℝ≥0} (ht : t ≤ T) :
     |f t| ≤ sSup ((fun r ↦ |f r|) '' Set.Icc 0 T) :=
   le_csSup (isCompact_Icc.image hf.abs).bddAbove ⟨t, ⟨zero_le, ht⟩, rfl⟩
+
 private lemma sq_le_sq_sSup_Icc {f : ℝ≥0 → ℝ} (hf : Continuous f) {t T : ℝ≥0} (ht : t ≤ T) :
     (f t) ^ 2 ≤ (sSup ((fun r ↦ |f r|) '' Set.Icc 0 T)) ^ 2 := by
   simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (abs_le_sSup_Icc hf ht) 2
+
 private lemma integrableOn_toNNReal_of_integrable_timeMeasure {T : ℝ≥0} {φ : ℝ≥0 → ℝ}
     (hφ : Integrable φ (timeMeasure T)) :
     IntegrableOn (fun s : ℝ ↦ φ s.toNNReal) (Set.Ioc (0 : ℝ) T) volume := by
@@ -170,6 +174,7 @@ private lemma monotone_integral_sq_sSup_Icc {hW : IsFilteredPreBrownianReal ℱ 
       refine pow_le_pow_left₀ ((abs_nonneg _).trans (abs_le_sSup_Icc hcω (zero_le : 0 ≤ s₁)))
         (csSup_le ⟨|X 0 ω|, 0, ⟨le_rfl, zero_le⟩, rfl⟩ ?_) 2
       rintro _ ⟨r, hr, rfl⟩; exact abs_le_sSup_Icc hcω (hr.2.trans hs12)
+
 private lemma integrableOn_integral_sq_sSup_Icc {hW : IsFilteredPreBrownianReal ℱ W P}
     {X₀ : Ω → ℝ} {b σ X : ℝ≥0 → Ω → ℝ} (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     (h : IsBrownianItoProcess hW X₀ b σ X) (T : ℝ≥0) :
@@ -178,6 +183,7 @@ private lemma integrableOn_integral_sq_sSup_Icc {hW : IsFilteredPreBrownianReal 
   ((Monotone.comp (monotone_integral_sq_sSup_Icc hc h)
     fun _ _ hle ↦ Real.toNNReal_le_toNNReal hle).monotoneOn _
       |>.integrableOn_isCompact isCompact_Icc).mono_set Set.Ioc_subset_Icc_self
+
 private lemma integral_sq_lip_sub_le {g : ℝ≥0 → Ω → ℝ → ℝ} {Y Z : ℝ≥0 → Ω → ℝ}
     {t T : ℝ≥0} (ht : t ≤ T) {L : ℝ}
     (hY : MemLp (Function.uncurry Y) 2 ((timeMeasure t).prod P))
@@ -219,6 +225,7 @@ private lemma itoProcess_zero_sup_sq_le_prod {hW : IsFilteredPreBrownianReal ℱ
   have hb_nn : 0 ≤ ∫ p, (((fun s ω ↦ b s ω (Y₁ s ω)) - fun s ω ↦ b s ω (Y₂ s ω)) p.1 p.2) ^ 2
       ∂((timeMeasure t).prod P) := integral_nonneg fun _ ↦ sq_nonneg _
   have htT : (t : ℝ) ≤ (T : ℝ) := NNReal.coe_le_coe.mpr ht; nlinarith [T.coe_nonneg]
+
 private lemma itoProcess_zero_sup_sq_step {hW : IsFilteredPreBrownianReal ℱ W P}
     (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     {b σ : ℝ≥0 → Ω → ℝ → ℝ} {Y₁ Y₂ U β η : ℝ≥0 → Ω → ℝ} {t T : ℝ≥0} (ht : t ≤ T) {L : ℝ}
@@ -382,15 +389,19 @@ variable {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} {b σ : ℝ≥0 → Ω 
 /-- Extract fixed-state strong predictability of `b`. -/
 theorem isStronglyPredictable_drift (h : IsLipschitzBrownianSDECoeff ℱ P b σ) (x : ℝ) :
     IsStronglyPredictable ℱ (fun t ω ↦ b t ω x) := h.1 x
+
 /-- Extract fixed-state strong predictability of `σ`. -/
 theorem isStronglyPredictable_diffusion (h : IsLipschitzBrownianSDECoeff ℱ P b σ) (x : ℝ) :
     IsStronglyPredictable ℱ (fun t ω ↦ σ t ω x) := h.2.1 x
+
 /-- Extract `BrownianIntegrable ℱ P` of `b` along `x = 0`. -/
 theorem brownianIntegrable_drift_zero (h : IsLipschitzBrownianSDECoeff ℱ P b σ) :
     BrownianIntegrable ℱ P (fun t ω ↦ b t ω 0) := h.2.2.1
+
 /-- Extract `BrownianIntegrable ℱ P` of `σ` along `x = 0`. -/
 theorem brownianIntegrable_diffusion_zero (h : IsLipschitzBrownianSDECoeff ℱ P b σ) :
     BrownianIntegrable ℱ P (fun t ω ↦ σ t ω 0) := h.2.2.2.1
+
 /-- Extract the finite-horizon uniform Lipschitz constant on `[0, T]`. -/
 theorem exists_lipschitz (h : IsLipschitzBrownianSDECoeff ℱ P b σ) (T : ℝ≥0) :
     ∃ L : ℝ, 0 ≤ L ∧ ∀ t ≤ T, ∀ ω x y,
@@ -408,14 +419,17 @@ theorem continuous_drift (h : IsLipschitzBrownianSDECoeff ℱ P b σ) (t : ℝ�
   obtain ⟨L, hL, hlip⟩ := h.exists_lipschitz t
   refine (LipschitzWith.of_dist_le_mul (K := L.toNNReal) fun x y ↦ ?_).continuous
   simpa [Real.dist_eq, Real.coe_toNNReal L hL] using (hlip t le_rfl ω x y).1
+
 /-- Pointwise state continuity of `x ↦ σ t ω x`. -/
 theorem continuous_diffusion (h : IsLipschitzBrownianSDECoeff ℱ P b σ) (t : ℝ≥0) (ω : Ω) :
     Continuous (σ t ω) := h.symm_coeff.continuous_drift t ω
+
 /-- Composing `b` with a strongly `ℱ`-predictable process preserves `IsStronglyPredictable ℱ`. -/
 theorem isStronglyPredictable_drift_comp (h : IsLipschitzBrownianSDECoeff ℱ P b σ)
     {X : ℝ≥0 → Ω → ℝ} (hX : IsStronglyPredictable ℱ X) :
     IsStronglyPredictable ℱ (fun t ω ↦ b t ω (X t ω)) :=
   hX.comp_caratheodory h.isStronglyPredictable_drift h.continuous_drift
+
 /-- Composing `σ` with a strongly `ℱ`-predictable process preserves `IsStronglyPredictable ℱ`. -/
 theorem isStronglyPredictable_diffusion_comp (h : IsLipschitzBrownianSDECoeff ℱ P b σ)
     {X : ℝ≥0 → Ω → ℝ} (hX : IsStronglyPredictable ℱ X) :
@@ -445,6 +459,7 @@ theorem brownianIntegrable_drift_comp (h : IsLipschitzBrownianSDECoeff ℱ P b �
   have hnn : 0 ≤ |b t ω 0| + L * |X t ω| := add_nonneg (abs_nonneg _) (mul_nonneg hL (abs_nonneg _))
   change ‖b t ω (X t ω)‖ ≤ ‖|b t ω 0| + L * |X t ω|‖
   rwa [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hnn]
+
 /-- Composing `σ` with a strongly `ℱ`-predictable locally `L²((timeMeasure T).prod P)` process
 yields a `BrownianIntegrable ℱ P` diffusion integrand. -/
 theorem brownianIntegrable_diffusion_comp (h : IsLipschitzBrownianSDECoeff ℱ P b σ)
@@ -452,6 +467,7 @@ theorem brownianIntegrable_diffusion_comp (h : IsLipschitzBrownianSDECoeff ℱ P
     (hX_lp : ∀ T : ℝ≥0, MemLp (Function.uncurry X) 2 ((timeMeasure T).prod P)) :
     BrownianIntegrable ℱ P (fun t ω ↦ σ t ω (X t ω)) :=
   h.symm_coeff.brownianIntegrable_drift_comp hX_pred hX_lp
+
 /-- Simultaneous `BrownianIntegrable ℱ P` closure for both `b(X)` and `σ(X)`. -/
 theorem brownianIntegrable_comp (h : IsLipschitzBrownianSDECoeff ℱ P b σ)
     {X : ℝ≥0 → Ω → ℝ} (hX_pred : IsStronglyPredictable ℱ X)
@@ -494,43 +510,54 @@ variable {hW : IsFilteredPreBrownianReal ℱ W P} {X₀ : Ω → ℝ}
 /-- View a strong `L²` Brownian SDE solution as an `IsBrownianItoProcess`. -/
 theorem isBrownianItoProcess (h : IsStrongBrownianSDESolution hW X₀ b σ X) :
     IsBrownianItoProcess hW X₀ (fun t ω ↦ b t ω (X t ω)) (fun t ω ↦ σ t ω (X t ω)) X := h
+
 /-- Extract `StronglyMeasurable[ℱ 0] X₀`. -/
 theorem stronglyMeasurable_init (h : IsStrongBrownianSDESolution hW X₀ b σ X) :
     StronglyMeasurable[ℱ 0] X₀ := h.isBrownianItoProcess.stronglyMeasurable_init
+
 /-- Extract `MemLp X₀ 2 P`. -/
 theorem memLp_init (h : IsStrongBrownianSDESolution hW X₀ b σ X) : MemLp X₀ 2 P :=
   h.isBrownianItoProcess.memLp_init
+
 /-- Extract `BrownianIntegrable ℱ P` of `b · · (X · ·)`. -/
 theorem brownianIntegrable_drift (h : IsStrongBrownianSDESolution hW X₀ b σ X) :
     BrownianIntegrable ℱ P (fun t ω ↦ b t ω (X t ω)) :=
   h.isBrownianItoProcess.brownianIntegrable_drift
+
 /-- Extract `BrownianIntegrable ℱ P` of `σ · · (X · ·)`. -/
 theorem brownianIntegrable_diffusion (h : IsStrongBrownianSDESolution hW X₀ b σ X) :
     BrownianIntegrable ℱ P (fun t ω ↦ σ t ω (X t ω)) :=
   h.isBrownianItoProcess.brownianIntegrable_diffusion
+
 /-- Extract strong `ℱ`-adaptedness of `X`. -/
 theorem stronglyAdapted (h : IsStrongBrownianSDESolution hW X₀ b σ X) : StronglyAdapted ℱ X :=
   h.isBrownianItoProcess.stronglyAdapted
+
 /-- Extract almost-sure path continuity of `X`. -/
 theorem ae_continuous (h : IsStrongBrownianSDESolution hW X₀ b σ X) :
     ∀ᵐ ω ∂P, Continuous (fun t ↦ X t ω) := h.isBrownianItoProcess.ae_continuous
+
 /-- Extract the fixed-time almost-sure integral SDE identity at `t : ℝ≥0`. -/
 theorem ae_eq (h : IsStrongBrownianSDESolution hW X₀ b σ X) (t : ℝ≥0) :
     X t =ᵐ[P] fun ω ↦ X₀ ω + (∫ s, b s ω (X s ω) ∂(timeMeasure t)) +
       hW.itoIntegral (fun s ω' ↦ σ s ω' (X s ω')) t ω := h.isBrownianItoProcess.ae_eq_decomp t
+
 /-- At time `0`, `X 0` agrees `P`-almost everywhere with `X₀`. -/
 theorem zero_ae_eq (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     (h : IsStrongBrownianSDESolution hW X₀ b σ X) : X 0 =ᵐ[P] X₀ :=
   h.isBrownianItoProcess.zero_ae_eq hc
+
 /-- Each marginal `X t` belongs to `L²(P)`. -/
 theorem memLp (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     (h : IsStrongBrownianSDESolution hW X₀ b σ X) (t : ℝ≥0) : MemLp (X t) 2 P :=
   h.isBrownianItoProcess.memLp hc t
+
 /-- The running maximum `sSup ((fun t ↦ |X t ω|) '' Set.Icc 0 T)` belongs to `L²(P)`. -/
 theorem memLp_sSup_abs_Icc (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     (h : IsStrongBrownianSDESolution hW X₀ b σ X) (T : ℝ≥0) :
     MemLp (fun ω ↦ sSup ((fun t ↦ |X t ω|) '' Set.Icc 0 T)) 2 P :=
   h.isBrownianItoProcess.memLp_sSup_abs_Icc hc T
+
 /-- Doob `L²` running-maximum bound on `[0, T]` for a strong `L²` Brownian SDE solution. -/
 theorem integral_sq_sSup_abs_Icc_le (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     (h : IsStrongBrownianSDESolution hW X₀ b σ X) (T : ℝ≥0) :
@@ -538,6 +565,7 @@ theorem integral_sq_sSup_abs_Icc_le (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ 
       3 * (T : ℝ) * ∫ p, b p.1 p.2 (X p.1 p.2) ^ 2 ∂((timeMeasure T).prod P) +
       12 * ∫ p, σ p.1 p.2 (X p.1 p.2) ^ 2 ∂((timeMeasure T).prod P) :=
   h.isBrownianItoProcess.integral_sq_sSup_abs_Icc_le hc T
+
 /-- Uncurried product `L²((timeMeasure T).prod P)` membership of a strong `L²` SDE solution. -/
 theorem memLp_uncurry_timeMeasure (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     (h : IsStrongBrownianSDESolution hW X₀ b σ X) (T : ℝ≥0) :
@@ -669,6 +697,7 @@ private lemma picardSeq_sup_sq_bound (hW : IsFilteredPreBrownianReal ℱ W P)
         (hW.isBrownianItoProcess_itoProcess hc hX₀_meas hX₀_lp hb_k hσ_k)
   obtain ⟨_, _, hΔ_k⟩ := picardSeq_diff_itoProcess hW hc hX₀_meas hX₀_lp hcoeff k
   exact itoProcess_zero_sup_sq_step hc ht hlip hΔ_k1 hΔ_k (hlp_k1 t) (hlp_k t)
+
 private lemma picardSeq_tsum_ne_top (hW : IsFilteredPreBrownianReal ℱ W P)
     (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     {X₀ : Ω → ℝ} (hX₀_meas : StronglyMeasurable[ℱ 0] X₀) (hX₀_lp : MemLp X₀ 2 P)
@@ -814,6 +843,7 @@ noncomputable def strongBrownianSDESolution (hW : IsFilteredPreBrownianReal ℱ 
   exact if h : (∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) ∧ StronglyMeasurable[ℱ 0] X₀ ∧
       MemLp X₀ 2 P ∧ IsLipschitzBrownianSDECoeff ℱ P b σ then
     (exists_isStrongBrownianSDESolution hW h.1 h.2.1 h.2.2.1 h.2.2.2).choose else 0
+
 /-- Definitional unfolding lemma for `strongBrownianSDESolution`. -/
 theorem strongBrownianSDESolution_def (hW : IsFilteredPreBrownianReal ℱ W P) (X₀ : Ω → ℝ)
     (b σ : ℝ≥0 → Ω → ℝ → ℝ) : strongBrownianSDESolution hW X₀ b σ = by
@@ -821,6 +851,7 @@ theorem strongBrownianSDESolution_def (hW : IsFilteredPreBrownianReal ℱ W P) (
       exact if h : (∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) ∧ StronglyMeasurable[ℱ 0] X₀ ∧
           MemLp X₀ 2 P ∧ IsLipschitzBrownianSDECoeff ℱ P b σ then
         (exists_isStrongBrownianSDESolution hW h.1 h.2.1 h.2.2.1 h.2.2.2).choose else 0 := by rfl
+
 /-- `strongBrownianSDESolution hW X₀ b σ` is unconditionally strongly `ℱ`-predictable. -/
 theorem isStronglyPredictable_strongBrownianSDESolution (hW : IsFilteredPreBrownianReal ℱ W P)
     (X₀ : Ω → ℝ) (b σ : ℝ≥0 → Ω → ℝ → ℝ) :
@@ -832,6 +863,7 @@ theorem isStronglyPredictable_strongBrownianSDESolution (hW : IsFilteredPreBrown
   · rw [dite_eq_left h]
     exact (exists_isStrongBrownianSDESolution hW h.1 h.2.1 h.2.2.1 h.2.2.2).choose_spec.1
   · rw [dite_eq_right h]; exact stronglyMeasurable_zero
+
 /-- Under the Lipschitz well-posedness hypotheses, `strongBrownianSDESolution hW X₀ b σ` satisfies
 `IsStrongBrownianSDESolution hW X₀ b σ`. -/
 theorem isStrongBrownianSDESolution_strongBrownianSDESolution
@@ -842,6 +874,7 @@ theorem isStrongBrownianSDESolution_strongBrownianSDESolution
   classical
   rw [strongBrownianSDESolution_def, dite_eq_left ⟨hc, hX₀_meas, hX₀_lp, hcoeff⟩]
   exact (exists_isStrongBrownianSDESolution hW hc hX₀_meas hX₀_lp hcoeff).choose_spec.2
+
 /-- Every strong `L²` solution under `IsLipschitzBrownianSDECoeff` is `P`-indistinguishable from
 `strongBrownianSDESolution hW X₀ b σ`. -/
 theorem IsStrongBrownianSDESolution.indist_strongBrownianSDESolution
@@ -868,6 +901,7 @@ private lemma exists_wiener_model :
       fun h ↦ zero_ne_one (congrArg (fun f : ℕ → C(unitInterval, ℝ) ↦ f 0 0) h)⟩,
     isPreBrownianReal_gluedWienerProcess.isFilteredPreBrownianReal_natural hm,
     continuous_gluedWienerProcess⟩
+
 private lemma isLipschitzBrownianSDECoeff_ornsteinUhlenbeck {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) [IsFiniteMeasure P] :
     IsLipschitzBrownianSDECoeff ℱ P (fun _ _ x ↦ -x) (fun _ _ _ ↦ 1) := by
@@ -877,6 +911,7 @@ private lemma isLipschitzBrownianSDECoeff_ornsteinUhlenbeck {Ω : Type*} {mΩ : 
     fun _ ↦ ⟨1, zero_le_one, fun _ _ _ x y ↦ ⟨?_, ?_⟩⟩⟩
   · rw [one_mul, show -x - -y = -(x - y) by ring, abs_neg]
   · rw [sub_self, abs_zero, one_mul]; exact abs_nonneg _
+
 private noncomputable abbrev ouSolution {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBrownianReal ℱ W P) :
     ℝ≥0 → Ω → ℝ := strongBrownianSDESolution hW 0 (fun _ _ x ↦ -x) (fun _ _ _ ↦ 1)

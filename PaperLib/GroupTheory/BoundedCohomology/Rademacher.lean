@@ -68,7 +68,9 @@ theorem psl2zCoprodEquivSU_def :
     psl2zCoprodEquivSU = psl2zCoprodEquiv.trans (MulAut.conj (S : PSL(2, ℤ))) := rfl
 
 private lemma zmod2_val_one_su : ZMod.val (1 : ZMod 2) = 1 := rfl
+
 private lemma zmod3_val_one_su : ZMod.val (1 : ZMod 3) = 1 := rfl
+
 private lemma zmod3_val_two_su : ZMod.val (2 : ZMod 3) = 2 := rfl
 
 /-- Evaluation of `ModularGroup.psl2zCoprodEquivSU` on `Monoid.Coprod.inl`. -/

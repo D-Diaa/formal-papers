@@ -140,6 +140,7 @@ end HilbertBasis
 namespace MeasureTheory
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev S1 := Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1
 
 /-- Weighted radial measure `r dr` on `(0, 1) ⊆ ℝ`. -/
@@ -173,6 +174,7 @@ instance instIsFiniteMeasureRadialDiskMeasure : IsFiniteMeasure radialDiskMeasur
 
 /-- `radialDiskMeasure` is σ-finite. -/
 instance instSigmaFiniteRadialDiskMeasure : SigmaFinite radialDiskMeasure := inferInstance
+
 /-- `radialDiskMeasure` is s-finite. -/
 instance instSFiniteRadialDiskMeasure : SFinite radialDiskMeasure := inferInstance
 
@@ -218,6 +220,7 @@ instance instIsFiniteMeasureUnitDiskMeasure : IsFiniteMeasure unitDiskMeasure :=
 
 /-- `unitDiskMeasure` is σ-finite. -/
 instance instSigmaFiniteUnitDiskMeasure : SigmaFinite unitDiskMeasure := inferInstance
+
 /-- `unitDiskMeasure` is s-finite. -/
 instance instSFiniteUnitDiskMeasure : SFinite unitDiskMeasure := inferInstance
 

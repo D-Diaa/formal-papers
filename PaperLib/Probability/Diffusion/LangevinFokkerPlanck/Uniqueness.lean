@@ -430,6 +430,7 @@ section ParabolicUniqueness
 variable {d : ℕ}
 
 private def katoSqrt (ε s : ℝ) : ℝ := √(s ^ 2 + ε ^ 2) - ε
+
 private def katoSign (ε s : ℝ) : ℝ := s / √(s ^ 2 + ε ^ 2)
 
 private lemma kato_denom_pos {ε : ℝ} (hε : 0 < ε) (s : ℝ) : 0 < √(s ^ 2 + ε ^ 2) :=

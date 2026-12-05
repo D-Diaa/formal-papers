@@ -151,9 +151,11 @@ variable (ℋ : ℕ → Submodule k H) [GradedAlgebra ℋ]
 /-- Canonical skew bialgebra pairing $\tau \colon H \to_k (H^g)^{\mathrm{cop}} \to_k k$. -/
 @[expose] def gradedDualSkewPairing : H →ₗ[k] Coalgebra.Coop (GradedDual k ℋ) →ₗ[k] k :=
   ((pairing k ℋ).flip).compl₂ (Coalgebra.Coop.coopLinearEquiv k).symm.toLinearMap
+
 /-- Unfolding equation for `HopfAlgebra.gradedDualSkewPairing`. -/
 theorem gradedDualSkewPairing_def : gradedDualSkewPairing k ℋ =
     ((pairing k ℋ).flip).compl₂ (Coalgebra.Coop.coopLinearEquiv k).symm.toLinearMap := rfl
+
 /-- Evaluating `gradedDualSkewPairing` at `(h, a)` yields `pairing k ℋ a.uncop h`. -/
 @[simp, grind =] theorem gradedDualSkewPairing_apply (h : H) (a : Coalgebra.Coop (GradedDual k ℋ)) :
     gradedDualSkewPairing k ℋ h a = pairing k ℋ a.uncop h := rfl
@@ -216,13 +218,16 @@ variable (k ℋ hS)
 noncomputable def toTensorLinearEquiv :
     GradedDrinfeldDouble k ℋ hS ≃ₗ[k] Coop (GradedDual k ℋ) ⊗[k] H :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.toTensorLinearEquiv _ _ _ _ _
+
 /-- Pure double element $a \bowtie h \in D(H)$ corresponding to $a \otimes_k h$. -/
 noncomputable def double (a : Coop (GradedDual k ℋ)) (h : H) : GradedDrinfeldDouble k ℋ hS :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.double _ _ _ a h
+
 /-- Canonical left bialgebra inclusion $(H^g)^{\mathrm{cop}} \to_{\mathrm{bialg}} D(H)$. -/
 noncomputable def includeLeftBialgHom : Coop (GradedDual k ℋ) →ₐc[k] GradedDrinfeldDouble k ℋ hS :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS
   SkewDrinfeldDouble.includeLeftBialgHom k _ (isSkewPairing_gradedDualSkewPairing k ℋ)
+
 /-- Canonical right bialgebra inclusion $H \to_{\mathrm{bialg}} D(H)$. -/
 noncomputable def includeRightBialgHom : H →ₐc[k] GradedDrinfeldDouble k ℋ hS :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS
@@ -232,55 +237,68 @@ end ExplicitDefs
 @[simp, grind =] theorem toTensorLinearEquiv_double (a : Coop (GradedDual k ℋ)) (h : H) :
     toTensorLinearEquiv k ℋ hS (double k ℋ hS a h) = a ⊗ₜ[k] h := by
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; simp [toTensorLinearEquiv, double]
+
 /-- Inverse evaluation of `toTensorLinearEquiv` on `a ⊗ₜ h`. -/
 @[simp, grind =] theorem toTensorLinearEquiv_symm_tmul (a : Coop (GradedDual k ℋ)) (h : H) :
     (toTensorLinearEquiv k ℋ hS).symm (a ⊗ₜ[k] h) = double k ℋ hS a h := by
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS
   simp [toTensorLinearEquiv, double, SkewDrinfeldDouble.double_def]
+
 /-- Pure-tensor and additive induction principle on `GradedDrinfeldDouble`. -/
 @[elab_as_elim] theorem inductionOn {motive : GradedDrinfeldDouble k ℋ hS → Prop}
     (z : GradedDrinfeldDouble k ℋ hS)
     (hdouble : ∀ (a : Coop (GradedDual k ℋ)) (h : H), motive (double k ℋ hS a h))
     (hadd : ∀ x y, motive x → motive y → motive (x + y)) : motive z :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.inductionOn z hdouble hadd
+
 /-- Two $k$-linear maps out of `GradedDrinfeldDouble` agree iff they agree on pure doubles. -/
 theorem linearMap_ext {M : Type*} [AddCommMonoid M] [Module k M]
     {F G : GradedDrinfeldDouble k ℋ hS →ₗ[k] M}
     (h : ∀ (a : Coop (GradedDual k ℋ)) (g : H), F (double k ℋ hS a g) = G (double k ℋ hS a g)) :
     F = G := LinearMap.ext fun z ↦ inductionOn z h fun _ _ hx hy ↦ by rw [map_add, map_add, hx, hy]
+
 /-- Additivity of `double` in its right argument. -/
 @[simp, grind =] theorem double_add (a : Coop (GradedDual k ℋ)) (h₁ h₂ : H) :
     double k ℋ hS a (h₁ + h₂) = double k ℋ hS a h₁ + double k ℋ hS a h₂ :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.double_add a h₁ h₂
+
 /-- Additivity of `double` in its left argument. -/
 @[simp, grind =] theorem add_double (a₁ a₂ : Coop (GradedDual k ℋ)) (h : H) :
     double k ℋ hS (a₁ + a₂) h = double k ℋ hS a₁ h + double k ℋ hS a₂ h :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.add_double a₁ a₂ h
+
 /-- `double` vanishes when its left argument is `0`. -/
 @[simp, grind =] theorem zero_double (h : H) : double k ℋ hS 0 h = 0 :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.zero_double h
+
 /-- `double` vanishes when its right argument is `0`. -/
 @[simp, grind =] theorem double_zero (a : Coop (GradedDual k ℋ)) : double k ℋ hS a 0 = 0 :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.double_zero a
+
 /-- Scalar multiplication pulls into the left argument of `double`. -/
 @[simp, grind =] theorem smul_double (c : k) (a : Coop (GradedDual k ℋ)) (h : H) :
     c • double k ℋ hS a h = double k ℋ hS (c • a) h :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.smul_double c a h
+
 /-- Scalar multiplication transfers from the right argument to the left argument of `double`. -/
 @[simp, grind =] theorem double_smul (a : Coop (GradedDual k ℋ)) (c : k) (h : H) :
     double k ℋ hS a (c • h) = double k ℋ hS (c • a) h :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.double_smul a c h
+
 /-- Finite sums distribute in the left argument of `double`. -/
 theorem sum_double {ι : Type*} (s : Finset ι) (f : ι → Coop (GradedDual k ℋ)) (h : H) :
     double k ℋ hS (∑ i ∈ s, f i) h = ∑ i ∈ s, double k ℋ hS (f i) h :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.sum_double s f h
+
 /-- Finite sums distribute in the right argument of `double`. -/
 theorem double_sum {ι : Type*} (a : Coop (GradedDual k ℋ)) (s : Finset ι) (f : ι → H) :
     double k ℋ hS a (∑ i ∈ s, f i) = ∑ i ∈ s, double k ℋ hS a (f i) :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.double_sum a s f
+
 /-- The multiplicative identity of `GradedDrinfeldDouble` is `double k ℋ hS 1 1`. -/
 theorem one_def : (1 : GradedDrinfeldDouble k ℋ hS) = double k ℋ hS 1 1 :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.one_def
+
 /-- Multiplication of two pure double tensors `double k ℋ hS a h * double k ℋ hS b g`. -/
 @[simp, grind =] theorem double_mul_double (a b : Coop (GradedDual k ℋ)) (h g : H) :
     double k ℋ hS a h * double k ℋ hS b g = (toTensorLinearEquiv k ℋ hS).symm
@@ -289,37 +307,46 @@ theorem one_def : (1 : GradedDrinfeldDouble k ℋ hS) = double k ℋ hS 1 1 :=
           drinfeldTwistMap k (gradedDualSkewPairing k ℋ) h b)) := by
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS
   simp [toTensorLinearEquiv, double]
+
 /-- Left multiplication by `double k ℋ hS a 1`. -/
 @[grind =] theorem double_mul_left_one (a b : Coop (GradedDual k ℋ)) (g : H) :
     double k ℋ hS a 1 * double k ℋ hS b g = double k ℋ hS (a * b) g :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.double_mul_left_one a b g
+
 /-- Right multiplication by `double k ℋ hS 1 g`. -/
 @[grind =] theorem double_mul_right_one (a : Coop (GradedDual k ℋ)) (h g : H) :
     double k ℋ hS a h * double k ℋ hS 1 g = double k ℋ hS a (h * g) :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.double_mul_right_one a h g
+
 /-- Factorization of a pure double element: `a ⋈ h = (a ⋈ 1)(1 ⋈ h)`. -/
 theorem double_eq_left_mul_right (a : Coop (GradedDual k ℋ)) (h : H) :
     double k ℋ hS a h = double k ℋ hS a 1 * double k ℋ hS 1 h := by
   rw [double_mul_left_one, mul_one]
+
 /-- Evaluation of `Coalgebra.counit` on `double k ℋ hS a h`. -/
 @[simp, grind =] theorem counit_double (a : Coop (GradedDual k ℋ)) (h : H) :
     Coalgebra.counit (R := k) (double k ℋ hS a h) =
       Coalgebra.counit (R := k) a * Coalgebra.counit (R := k) h :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.counit_double a h
+
 /-- Evaluation of `includeLeftBialgHom` at `a`. -/
 @[simp, grind =] theorem includeLeftBialgHom_apply (a : Coop (GradedDual k ℋ)) :
     includeLeftBialgHom k ℋ hS a = double k ℋ hS a 1 := by
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; simp [includeLeftBialgHom, double]
+
 /-- Evaluation of `includeRightBialgHom` at `h`. -/
 @[simp, grind =] theorem includeRightBialgHom_apply (h : H) :
     includeRightBialgHom k ℋ hS h = double k ℋ hS 1 h := by
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; simp [includeRightBialgHom, double]
+
 /-- Injectivity of `includeLeftBialgHom`. -/
 theorem injective_includeLeft : Function.Injective (includeLeftBialgHom k ℋ hS) :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.injective_includeLeft
+
 /-- Injectivity of `includeRightBialgHom`. -/
 theorem injective_includeRight : Function.Injective (includeRightBialgHom k ℋ hS) :=
   let _ := GradedDual.coopHopfAlgebra (ℋ := ℋ) hS; SkewDrinfeldDouble.injective_includeRight
+
 /-- Antipode of `double k ℋ hS a h`. -/
 @[simp, grind =] theorem antipode_double (a : Coop (GradedDual k ℋ)) (h : H) :
     HopfAlgebra.antipode k (double k ℋ hS a h) = double k ℋ hS 1 (HopfAlgebra.antipode k h) *
@@ -345,6 +372,7 @@ variable [Bialgebra.IsLocallyFiniteGraded k ℋ] [∀ n : ℕ, Module.Projective
   _root_.TensorProduct.map (ℋ n).subtype (lof k ℋ n)
     ((_root_.TensorProduct.comm k (Module.Dual k (ℋ n)) (ℋ n))
       ((_root_.dualTensorHomEquiv k (ℋ n) (ℋ n)).symm LinearMap.id))
+
 /-- Unfolding equation for `HopfAlgebra.gradedPieceCoev`. -/
 theorem gradedPieceCoev_def (n : ℕ) :
     gradedPieceCoev k ℋ n =
@@ -352,9 +380,11 @@ theorem gradedPieceCoev_def (n : ℕ) :
       _root_.TensorProduct.map (ℋ n).subtype (lof k ℋ n)
         ((_root_.TensorProduct.comm k (Module.Dual k (ℋ n)) (ℋ n))
           ((_root_.dualTensorHomEquiv k (ℋ n) (ℋ n)).symm LinearMap.id)) := rfl
+
 /-- Truncated canonical coevaluation tensor $\sum_{m=0}^n c_m \in H \otimes_k H^g$. -/
 @[expose] noncomputable def gradedCoev (n : ℕ) : H ⊗[k] GradedDual k ℋ :=
   ∑ m ∈ Finset.range (n + 1), gradedPieceCoev k ℋ m
+
 /-- Unfolding equation for `HopfAlgebra.gradedCoev`. -/
 theorem gradedCoev_def (n : ℕ) :
     gradedCoev k ℋ n = ∑ m ∈ Finset.range (n + 1), gradedPieceCoev k ℋ m := rfl
@@ -375,6 +405,7 @@ variable [GradedAlgebra ℋ]
   have hEq : Φ = Ψ := _root_.TensorProduct.ext' fun φ v ↦ by simp [Φ, Ψ, Bialgebra.gradedProj_apply]
   change Φ ((_root_.dualTensorHomEquiv k (ℋ n) (ℋ n)).symm LinearMap.id) = _
   rw [hEq]; simp [Ψ]
+
 /-- Contracting the left leg of `gradedPieceCoev k ℋ n` against `f`. -/
 @[simp] theorem lTensor_pairing_gradedPieceCoev (n : ℕ) (f : GradedDual k ℋ) :
     (_root_.TensorProduct.lid k (GradedDual k ℋ))
@@ -412,6 +443,7 @@ theorem gradedPieceCoev_eq_sum_coord {ι : Type*} [Fintype ι]
   rw [hbasis, map_sum, map_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hc : b.dualBasis i = b.coord i := LinearMap.ext fun v ↦ by simp
   simp [hc]
+
 /-- Expansion of `gradedPieceCoev k ℋ n` in terms of any finite basis `b` and `b.dualBasis`. -/
 theorem gradedPieceCoev_eq_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableEq ι]
     (n : ℕ) (b : Module.Basis ι k (ℋ n)) :
@@ -432,10 +464,12 @@ private noncomputable def toDoublePair :
   _root_.TensorProduct.map (GradedDrinfeldDouble.includeRightBialgHom k ℋ hS).toAlgHom.toLinearMap
     ((GradedDrinfeldDouble.includeLeftBialgHom k ℋ hS).toAlgHom.toLinearMap ∘ₗ
       (Coalgebra.Coop.coopLinearEquiv k).toLinearMap)
+
 /-- Degree-$n$ homogeneous component $R^{(n)} \in D(H) \otimes_k D(H)$ of the local $R$-matrix. -/
 noncomputable def gradedDrinfeldPieceR (n : ℕ) :
     GradedDrinfeldDouble k ℋ hS ⊗[k] GradedDrinfeldDouble k ℋ hS :=
   toDoublePair k ℋ hS (gradedPieceCoev k ℋ n)
+
 /-- Unfolding equation for `HopfAlgebra.gradedDrinfeldPieceR`. -/
 theorem gradedDrinfeldPieceR_def (n : ℕ) :
     gradedDrinfeldPieceR k ℋ hS n =
@@ -444,10 +478,12 @@ theorem gradedDrinfeldPieceR_def (n : ℕ) :
         ((GradedDrinfeldDouble.includeLeftBialgHom k ℋ hS).toAlgHom.toLinearMap ∘ₗ
           (Coalgebra.Coop.coopLinearEquiv k).toLinearMap) (gradedPieceCoev k ℋ n) := by
   rw [gradedDrinfeldPieceR, toDoublePair]
+
 /-- Truncated local $R$-matrix $R_n = \sum_{m=0}^n R^{(m)} \in D(H) \otimes_k D(H)$. -/
 noncomputable def gradedDrinfeldRMatrix (n : ℕ) :
     GradedDrinfeldDouble k ℋ hS ⊗[k] GradedDrinfeldDouble k ℋ hS :=
   toDoublePair k ℋ hS (gradedCoev k ℋ n)
+
 /-- Unfolding equation for `HopfAlgebra.gradedDrinfeldRMatrix`. -/
 theorem gradedDrinfeldRMatrix_def (n : ℕ) :
     gradedDrinfeldRMatrix k ℋ hS n =
@@ -456,6 +492,7 @@ theorem gradedDrinfeldRMatrix_def (n : ℕ) :
         ((GradedDrinfeldDouble.includeLeftBialgHom k ℋ hS).toAlgHom.toLinearMap ∘ₗ
           (Coalgebra.Coop.coopLinearEquiv k).toLinearMap) (gradedCoev k ℋ n) := by
   rw [gradedDrinfeldRMatrix, toDoublePair]
+
 /-- Expansion of `gradedDrinfeldRMatrix` as the partial sum of `gradedDrinfeldPieceR`. -/
 theorem gradedDrinfeldRMatrix_eq_sum (n : ℕ) : gradedDrinfeldRMatrix k ℋ hS n =
     ∑ m ∈ Finset.range (n + 1), gradedDrinfeldPieceR k ℋ hS m := by

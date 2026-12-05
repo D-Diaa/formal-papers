@@ -91,14 +91,18 @@ section WindowNodes
 
 /-- Centered integer offset `i - w ∈ {-w, …, w}` on a symmetric stencil window `Fin (2 * w + 1)`. -/
 @[expose] def sgOffset (w : ℕ) (i : Fin (2 * w + 1)) : ℤ := (i.val : ℤ) - (w : ℤ)
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.sgOffset`. -/
 theorem sgOffset_def (w : ℕ) (i : Fin (2 * w + 1)) : sgOffset w i = (i.val : ℤ) - (w : ℤ) := rfl
+
 /-- At the center index `w`, the symmetric offset vanishes. -/
 @[simp, grind =] theorem sgOffset_center (w : ℕ) : sgOffset w ⟨w, by omega⟩ = 0 := by
   simp [sgOffset]
+
 /-- On a single-point window `w = 0`, the unique offset vanishes. -/
 @[simp, grind =] theorem sgOffset_zero_left (i : Fin (2 * 0 + 1)) : sgOffset 0 i = 0 := by
   simp [sgOffset]
+
 /-- Reversing the window index negates `sgOffset`. -/
 @[simp, grind =] theorem sgOffset_rev (w : ℕ) (i : Fin (2 * w + 1)) :
     sgOffset w (Fin.rev i) = -sgOffset w i := by simp only [sgOffset, Fin.val_rev]; omega
@@ -174,24 +178,31 @@ theorem sum_sq_sgOffset (w : ℕ) :
 
 /-- Centered local grid node `(sgOffset w i : ℝ) * h` of step size `h` on `Fin (2 * w + 1)`. -/
 @[expose] def sgNode (h : ℝ) (w : ℕ) (i : Fin (2 * w + 1)) : ℝ := (sgOffset w i : ℝ) * h
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.sgNode`. -/
 theorem sgNode_def (h : ℝ) (w : ℕ) (i : Fin (2 * w + 1)) :
     sgNode h w i = (sgOffset w i : ℝ) * h := rfl
+
 /-- At zero grid spacing `h = 0`, all local stencil nodes collapse to `0`. -/
 @[simp, grind =] theorem sgNode_zero_step (w : ℕ) (i : Fin (2 * w + 1)) : sgNode 0 w i = 0 := by
   simp [sgNode]
+
 /-- The center node `i = w` of the local stencil is `0`. -/
 @[simp, grind =] theorem sgNode_center (h : ℝ) (w : ℕ) : sgNode h w ⟨w, by omega⟩ = 0 := by
   simp [sgNode]
+
 /-- Reversing the window index negates `sgNode h w`. -/
 @[simp, grind =] theorem sgNode_rev (h : ℝ) (w : ℕ) (i : Fin (2 * w + 1)) :
     sgNode h w (Fin.rev i) = -sgNode h w i := by simp [sgNode]
+
 /-- For positive grid spacing `0 < h`, `sgNode h w` is strictly monotone on `Fin (2 * w + 1)`. -/
 theorem strictMono_sgNode {h : ℝ} (hh : 0 < h) (w : ℕ) : StrictMono (sgNode h w) :=
   fun _ _ hij ↦ mul_lt_mul_of_pos_right (Int.cast_lt.mpr (strictMono_sgOffset w hij)) hh
+
 /-- For nonzero grid spacing `h ≠ 0`, `sgNode h w` is injective on `Fin (2 * w + 1)`. -/
 theorem sgNode_injective {h : ℝ} (hh : h ≠ 0) (w : ℕ) : Function.Injective (sgNode h w) :=
   fun _ _ hij ↦ sgOffset_injective w (Int.cast_injective (mul_right_cancel₀ hh hij))
+
 /-- The sum of the symmetric stencil nodes vanishes. -/
 @[simp, grind =] theorem sum_sgNode (h : ℝ) (w : ℕ) : ∑ i : Fin (2 * w + 1), sgNode h w i = 0 := by
   simp [sgNode, ← Finset.sum_mul]
@@ -205,9 +216,11 @@ section VandermondeAndGram
 /-- The `(2 * w + 1) × (d + 1)` local monomial Vandermonde matrix `((sgNode h w i) ^ j.val)`. -/
 @[expose] def sgVandermonde (h : ℝ) (w d : ℕ) : Matrix (Fin (2 * w + 1)) (Fin (d + 1)) ℝ :=
   Matrix.of fun i j ↦ (sgNode h w i) ^ j.val
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.sgVandermonde`. -/
 theorem sgVandermonde_def (h : ℝ) (w d : ℕ) :
     sgVandermonde h w d = Matrix.of fun i j ↦ (sgNode h w i) ^ j.val := rfl
+
 /-- Entrywise evaluation of `PaperLib.NumericalDifferentiation.sgVandermonde`. -/
 @[simp, grind =] theorem sgVandermonde_apply (h : ℝ) (w d : ℕ) (i : Fin (2 * w + 1))
     (j : Fin (d + 1)) : sgVandermonde h w d i j = (sgNode h w i) ^ j.val := rfl
@@ -262,9 +275,11 @@ theorem sgVandermonde_mulVec_injective {h : ℝ} (hh : h ≠ 0) {w d : ℕ} (hd 
 `(sgVandermonde h w d)ᵀ * sgVandermonde h w d`. -/
 @[expose] def sgGram (h : ℝ) (w d : ℕ) : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
   (sgVandermonde h w d)ᵀ * sgVandermonde h w d
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.sgGram`. -/
 theorem sgGram_def (h : ℝ) (w d : ℕ) :
     sgGram h w d = (sgVandermonde h w d)ᵀ * sgVandermonde h w d := rfl
+
 /-- Entrywise moment formula for `PaperLib.NumericalDifferentiation.sgGram`. -/
 @[simp, grind =] theorem sgGram_apply (h : ℝ) (w d : ℕ) (j₁ j₂ : Fin (d + 1)) :
     sgGram h w d j₁ j₂ = ∑ i : Fin (2 * w + 1), (sgNode h w i) ^ (j₁.val + j₂.val) := by
@@ -301,16 +316,20 @@ theorem isUnit_det_sgGram {h : ℝ} (hh : h ≠ 0) {w d : ℕ} (hd : d ≤ 2 * w
 @[expose] noncomputable def sgPolyCoeff (h : ℝ) (w d : ℕ) (u : Fin (2 * w + 1) → ℝ) :
     Fin (d + 1) → ℝ :=
   (sgGram h w d)⁻¹.mulVec ((sgVandermonde h w d)ᵀ.mulVec u)
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.sgPolyCoeff`. -/
 theorem sgPolyCoeff_def (h : ℝ) (w d : ℕ) (u : Fin (2 * w + 1) → ℝ) :
     sgPolyCoeff h w d u = (sgGram h w d)⁻¹.mulVec ((sgVandermonde h w d)ᵀ.mulVec u) := rfl
+
 /-- Fitting the zero sample vector yields the zero polynomial coefficient vector. -/
 @[simp, grind =] theorem sgPolyCoeff_zero (h : ℝ) (w d : ℕ) : sgPolyCoeff h w d 0 = 0 := by
   simp [sgPolyCoeff]
+
 /-- Additivity of `sgPolyCoeff` in the local sample vector `u`. -/
 theorem sgPolyCoeff_add (h : ℝ) (w d : ℕ) (u₁ u₂ : Fin (2 * w + 1) → ℝ) :
     sgPolyCoeff h w d (u₁ + u₂) = sgPolyCoeff h w d u₁ + sgPolyCoeff h w d u₂ := by
   simp [sgPolyCoeff, Matrix.mulVec_add]
+
 /-- Scalar homogeneity of `sgPolyCoeff` in the local sample vector `u`. -/
 theorem sgPolyCoeff_smul (h : ℝ) (w d : ℕ) (α : ℝ) (u : Fin (2 * w + 1) → ℝ) :
     sgPolyCoeff h w d (α • u) = α • sgPolyCoeff h w d u := by
@@ -422,18 +441,22 @@ section StencilsAndOperators
 @[expose] noncomputable def sgStencilWeight (h : ℝ) (w d s : ℕ) : Fin (2 * w + 1) → ℝ :=
   if hs : s ≤ d then fun i ↦ (s.factorial : ℝ) *
     ((sgGram h w d)⁻¹ * (sgVandermonde h w d)ᵀ) ⟨s, Nat.lt_succ_of_le hs⟩ i else 0
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.sgStencilWeight`. -/
 theorem sgStencilWeight_def (h : ℝ) (w d s : ℕ) :
     sgStencilWeight h w d s = if hs : s ≤ d then fun i ↦ (s.factorial : ℝ) *
       ((sgGram h w d)⁻¹ * (sgVandermonde h w d)ᵀ) ⟨s, Nat.lt_succ_of_le hs⟩ i else 0 := rfl
+
 /-- Evaluation of `sgStencilWeight h w d s i` when `s ≤ d`. -/
 theorem sgStencilWeight_apply_of_le (h : ℝ) (w : ℕ) {d s : ℕ} (hs : s ≤ d)
     (i : Fin (2 * w + 1)) : sgStencilWeight h w d s i = (s.factorial : ℝ) *
       ((sgGram h w d)⁻¹ * (sgVandermonde h w d)ᵀ) ⟨s, Nat.lt_succ_of_le hs⟩ i := by
   simp [sgStencilWeight, hs]
+
 /-- For derivative orders exceeding the polynomial degree (`d < s`), `sgStencilWeight` vanishes. -/
 @[simp, grind =] theorem sgStencilWeight_of_gt (h : ℝ) (w : ℕ) {d s : ℕ} (hs : d < s) :
     sgStencilWeight h w d s = 0 := by simp [sgStencilWeight, Nat.not_le_of_gt hs]
+
 /-- Inner product of `sgStencilWeight h w d s` (`s ≤ d`) with `u` extracts `s! * c_s(u)`. -/
 theorem sum_sgStencilWeight_mul_eq_sgPolyCoeff (h : ℝ) (w : ℕ) {d s : ℕ} (hs : s ≤ d)
     (u : Fin (2 * w + 1) → ℝ) : ∑ i, sgStencilWeight h w d s i * u i =
@@ -471,6 +494,7 @@ theorem sum_sgStencilWeight_mul_sgNode_pow {h : ℝ} (hh : h ≠ 0) {w d s : ℕ
 theorem sum_sgStencilWeight_zero {h : ℝ} (hh : h ≠ 0) {w d : ℕ} (hd : d ≤ 2 * w) :
     ∑ i, sgStencilWeight h w d 0 i = 1 := by
   simpa using sum_sgStencilWeight_mul_sgNode_pow hh (Nat.zero_le d) hd ⟨0, Nat.zero_lt_succ d⟩
+
 /-- Zero-sum property of every Savitzky–Golay derivative stencil (`1 ≤ s`) when `h ≠ 0` and
 `d ≤ 2 * w`. -/
 theorem sum_sgStencilWeight_eq_zero_of_pos {h : ℝ} (hh : h ≠ 0) {w d s : ℕ} (hs_pos : 1 ≤ s)
@@ -485,19 +509,23 @@ interior derivative or smoothing estimates. -/
 @[expose] noncomputable def savitzkyGolaySlide (h : ℝ) (w d s : ℕ) {m : ℕ}
     (y : Fin (m + 2 * w) → ℝ) : Fin m → ℝ :=
   fun k ↦ ∑ i : Fin (2 * w + 1), sgStencilWeight h w d s i * y ⟨k.val + i.val, by omega⟩
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.savitzkyGolaySlide`. -/
 theorem savitzkyGolaySlide_def (h : ℝ) (w d s : ℕ) {m : ℕ} (y : Fin (m + 2 * w) → ℝ) :
     savitzkyGolaySlide h w d s y =
       fun k ↦ ∑ i : Fin (2 * w + 1), sgStencilWeight h w d s i * y ⟨k.val + i.val, by omega⟩ := rfl
+
 /-- Pointwise evaluation of `PaperLib.NumericalDifferentiation.savitzkyGolaySlide`. -/
 @[grind =] theorem savitzkyGolaySlide_apply (h : ℝ) (w d s : ℕ) {m : ℕ}
     (y : Fin (m + 2 * w) → ℝ) (k : Fin m) : savitzkyGolaySlide h w d s y k =
       ∑ i : Fin (2 * w + 1), sgStencilWeight h w d s i * y ⟨k.val + i.val, by omega⟩ := rfl
+
 /-- Additivity of `savitzkyGolaySlide` in `y`. -/
 theorem savitzkyGolaySlide_add (h : ℝ) (w d s : ℕ) {m : ℕ} (y₁ y₂ : Fin (m + 2 * w) → ℝ) :
     savitzkyGolaySlide h w d s (y₁ + y₂) =
       savitzkyGolaySlide h w d s y₁ + savitzkyGolaySlide h w d s y₂ := by
   ext; simp only [savitzkyGolaySlide_apply, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `savitzkyGolaySlide` in `y`. -/
 theorem savitzkyGolaySlide_smul (h : ℝ) (w d s : ℕ) {m : ℕ} (α : ℝ) (y : Fin (m + 2 * w) → ℝ) :
     savitzkyGolaySlide h w d s (α • y) = α • savitzkyGolaySlide h w d s y := by
@@ -507,12 +535,15 @@ theorem savitzkyGolaySlide_smul (h : ℝ) (w d s : ℕ) {m : ℕ} (α : ℝ) (y 
 /-- Endpoint-clamped grid index clamping `k + i - w` onto `Fin (n + 1)`. -/
 @[expose] def clampGridIndex (n w k i : ℕ) : Fin (n + 1) :=
   ⟨if k + i ≤ w then 0 else min n (k + i - w), by split_ifs <;> omega⟩
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.clampGridIndex`. -/
 theorem clampGridIndex_def (n w k i : ℕ) : clampGridIndex n w k i =
     ⟨if k + i ≤ w then 0 else min n (k + i - w), by split_ifs <;> omega⟩ := rfl
+
 /-- Underlying natural-number value of `PaperLib.NumericalDifferentiation.clampGridIndex`. -/
 @[simp, grind =] theorem val_clampGridIndex (n w k i : ℕ) :
     (clampGridIndex n w k i).val = if k + i ≤ w then 0 else min n (k + i - w) := rfl
+
 /-- At interior indices `w ≤ k` and `k + w ≤ n`, `clampGridIndex` equals `k - w + i.val`. -/
 theorem clampGridIndex_eq_of_interior {n w k : ℕ} (hk₁ : w ≤ k) (hk₂ : k + w ≤ n)
     (i : Fin (2 * w + 1)) : clampGridIndex n w k i.val = ⟨k - w + i.val, by omega⟩ := by
@@ -522,19 +553,23 @@ theorem clampGridIndex_eq_of_interior {n w k : ℕ} (hk₁ : w ≤ k) (hk₂ : k
 @[expose] noncomputable def savitzkyGolayClamped (h : ℝ) (w d s : ℕ) {n : ℕ}
     (y : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ :=
   fun k ↦ ∑ i : Fin (2 * w + 1), sgStencilWeight h w d s i * y (clampGridIndex n w k.val i.val)
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.savitzkyGolayClamped`. -/
 theorem savitzkyGolayClamped_def (h : ℝ) (w d s : ℕ) {n : ℕ} (y : Fin (n + 1) → ℝ) :
     savitzkyGolayClamped h w d s y = fun k ↦ ∑ i : Fin (2 * w + 1),
       sgStencilWeight h w d s i * y (clampGridIndex n w k.val i.val) := rfl
+
 /-- Pointwise evaluation of `PaperLib.NumericalDifferentiation.savitzkyGolayClamped`. -/
 @[grind =] theorem savitzkyGolayClamped_apply (h : ℝ) (w d s : ℕ) {n : ℕ}
     (y : Fin (n + 1) → ℝ) (k : Fin (n + 1)) : savitzkyGolayClamped h w d s y k =
       ∑ i : Fin (2 * w + 1), sgStencilWeight h w d s i * y (clampGridIndex n w k.val i.val) := rfl
+
 /-- Additivity of `savitzkyGolayClamped` in `y`. -/
 theorem savitzkyGolayClamped_add (h : ℝ) (w d s : ℕ) {n : ℕ} (y₁ y₂ : Fin (n + 1) → ℝ) :
     savitzkyGolayClamped h w d s (y₁ + y₂) =
       savitzkyGolayClamped h w d s y₁ + savitzkyGolayClamped h w d s y₂ := by
   ext; simp only [savitzkyGolayClamped_apply, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `savitzkyGolayClamped` in `y`. -/
 theorem savitzkyGolayClamped_smul (h : ℝ) (w d s : ℕ) {n : ℕ} (α : ℝ) (y : Fin (n + 1) → ℝ) :
     savitzkyGolayClamped h w d s (α • y) = α • savitzkyGolayClamped h w d s y := by
@@ -771,30 +806,37 @@ section DiscreteGaussianSmoothing
 @[expose] noncomputable def gaussianKernelRaw (σ : ℝ) (wG : ℕ) (i : Fin (2 * wG + 1)) : ℝ :=
   if σ = 0 then (if i.val = wG then 1 else 0)
   else Real.exp (-((sgOffset wG i : ℝ) ^ 2) / (2 * σ ^ 2))
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.gaussianKernelRaw`. -/
 theorem gaussianKernelRaw_def (σ : ℝ) (wG : ℕ) (i : Fin (2 * wG + 1)) :
     gaussianKernelRaw σ wG i = if σ = 0 then (if i.val = wG then 1 else 0)
       else Real.exp (-((sgOffset wG i : ℝ) ^ 2) / (2 * σ ^ 2)) := rfl
+
 /-- At `σ = 0`, `gaussianKernelRaw` is the Kronecker delta at `wG`. -/
 @[simp, grind =] theorem gaussianKernelRaw_zero_sigma (wG : ℕ) (i : Fin (2 * wG + 1)) :
     gaussianKernelRaw 0 wG i = if i.val = wG then 1 else 0 := by simp [gaussianKernelRaw]
+
 /-- Formula for `gaussianKernelRaw σ wG i` when `σ ≠ 0`. -/
 theorem gaussianKernelRaw_of_ne_zero {σ : ℝ} (hσ : σ ≠ 0) (wG : ℕ) (i : Fin (2 * wG + 1)) :
     gaussianKernelRaw σ wG i = Real.exp (-((sgOffset wG i : ℝ) ^ 2) / (2 * σ ^ 2)) := by
   simp [gaussianKernelRaw, hσ]
+
 /-- At the center index `wG`, `gaussianKernelRaw σ wG` evaluates to `1`. -/
 @[simp, grind =] theorem gaussianKernelRaw_center (σ : ℝ) (wG : ℕ) :
     gaussianKernelRaw σ wG ⟨wG, by omega⟩ = 1 := by
   by_cases hσ : σ = 0 <;> simp [gaussianKernelRaw, hσ]
+
 /-- Nonnegativity of `gaussianKernelRaw` for all `σ`, `wG`, and `i`. -/
 theorem gaussianKernelRaw_nonneg (σ : ℝ) (wG : ℕ) (i : Fin (2 * wG + 1)) :
     0 ≤ gaussianKernelRaw σ wG i := by
   by_cases hσ : σ = 0
   · subst hσ; simp only [gaussianKernelRaw_zero_sigma]; split_ifs <;> positivity
   · rw [gaussianKernelRaw_of_ne_zero hσ]; exact Real.exp_nonneg _
+
 /-- Strict positivity of `gaussianKernelRaw` whenever `σ ≠ 0`. -/
 theorem gaussianKernelRaw_pos {σ : ℝ} (hσ : σ ≠ 0) (wG : ℕ) (i : Fin (2 * wG + 1)) :
     0 < gaussianKernelRaw σ wG i := by rw [gaussianKernelRaw_of_ne_zero hσ]; exact Real.exp_pos _
+
 /-- Reflection symmetry of `gaussianKernelRaw` under `Fin.rev`. -/
 @[simp, grind =] theorem gaussianKernelRaw_rev (σ : ℝ) (wG : ℕ) (i : Fin (2 * wG + 1)) :
     gaussianKernelRaw σ wG (Fin.rev i) = gaussianKernelRaw σ wG i := by
@@ -824,27 +866,33 @@ theorem sum_gaussianKernelRaw_pos (σ : ℝ) (wG : ℕ) :
 /-- Normalized discrete Gaussian kernel weight on `Fin (2 * wG + 1)`. -/
 @[expose] noncomputable def gaussianKernelWeight (σ : ℝ) (wG : ℕ) (i : Fin (2 * wG + 1)) : ℝ :=
   gaussianKernelRaw σ wG i / ∑ j : Fin (2 * wG + 1), gaussianKernelRaw σ wG j
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.gaussianKernelWeight`. -/
 theorem gaussianKernelWeight_def (σ : ℝ) (wG : ℕ) (i : Fin (2 * wG + 1)) :
     gaussianKernelWeight σ wG i =
       gaussianKernelRaw σ wG i / ∑ j : Fin (2 * wG + 1), gaussianKernelRaw σ wG j := rfl
+
 /-- Nonnegativity of `gaussianKernelWeight` for all `σ`, `wG`, and `i`. -/
 theorem gaussianKernelWeight_nonneg (σ : ℝ) (wG : ℕ) (i : Fin (2 * wG + 1)) :
     0 ≤ gaussianKernelWeight σ wG i :=
   div_nonneg (gaussianKernelRaw_nonneg σ wG i) (sum_gaussianKernelRaw_pos σ wG).le
+
 /-- Strict positivity of `gaussianKernelWeight` whenever `σ ≠ 0`. -/
 theorem gaussianKernelWeight_pos {σ : ℝ} (hσ : σ ≠ 0) (wG : ℕ) (i : Fin (2 * wG + 1)) :
     0 < gaussianKernelWeight σ wG i :=
   div_pos (gaussianKernelRaw_pos hσ wG i) (sum_gaussianKernelRaw_pos σ wG)
+
 /-- Partition of unity for `gaussianKernelWeight`. -/
 @[simp, grind =] theorem sum_gaussianKernelWeight (σ : ℝ) (wG : ℕ) :
     ∑ i : Fin (2 * wG + 1), gaussianKernelWeight σ wG i = 1 := by
   simp only [gaussianKernelWeight_def, div_eq_mul_inv, ← Finset.sum_mul]
   exact mul_inv_cancel₀ (sum_gaussianKernelRaw_pos σ wG).ne'
+
 /-- Reflection symmetry of `gaussianKernelWeight` under `Fin.rev`. -/
 @[simp, grind =] theorem gaussianKernelWeight_rev (σ : ℝ) (wG : ℕ) (i : Fin (2 * wG + 1)) :
     gaussianKernelWeight σ wG (Fin.rev i) = gaussianKernelWeight σ wG i := by
   simp [gaussianKernelWeight]
+
 /-- At `σ = 0`, `gaussianKernelWeight 0 wG` reduces to the Kronecker delta at center `wG`. -/
 @[simp, grind =] theorem gaussianKernelWeight_zero_sigma (wG : ℕ) (i : Fin (2 * wG + 1)) :
     gaussianKernelWeight 0 wG i = if i.val = wG then 1 else 0 := by
@@ -863,24 +911,29 @@ theorem gaussianKernelWeight_pos {σ : ℝ} (hσ : σ ≠ 0) (wG : ℕ) (i : Fin
 @[expose] noncomputable def gaussianSmoothSlide (σ : ℝ) (wG : ℕ) {m : ℕ}
     (v : Fin (m + 2 * wG) → ℝ) : Fin m → ℝ :=
   fun k ↦ ∑ i : Fin (2 * wG + 1), gaussianKernelWeight σ wG i * v ⟨k.val + i.val, by omega⟩
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.gaussianSmoothSlide`. -/
 theorem gaussianSmoothSlide_def (σ : ℝ) (wG : ℕ) {m : ℕ} (v : Fin (m + 2 * wG) → ℝ) :
     gaussianSmoothSlide σ wG v = fun k ↦ ∑ i : Fin (2 * wG + 1),
       gaussianKernelWeight σ wG i * v ⟨k.val + i.val, by omega⟩ := rfl
+
 /-- Pointwise evaluation of `PaperLib.NumericalDifferentiation.gaussianSmoothSlide`. -/
 @[grind =] theorem gaussianSmoothSlide_apply (σ : ℝ) (wG : ℕ) {m : ℕ}
     (v : Fin (m + 2 * wG) → ℝ) (k : Fin m) : gaussianSmoothSlide σ wG v k =
       ∑ i : Fin (2 * wG + 1), gaussianKernelWeight σ wG i * v ⟨k.val + i.val, by omega⟩ := rfl
+
 /-- Additivity of `gaussianSmoothSlide` in `v`. -/
 theorem gaussianSmoothSlide_add (σ : ℝ) (wG : ℕ) {m : ℕ} (v₁ v₂ : Fin (m + 2 * wG) → ℝ) :
     gaussianSmoothSlide σ wG (v₁ + v₂) =
       gaussianSmoothSlide σ wG v₁ + gaussianSmoothSlide σ wG v₂ := by
   ext; simp only [gaussianSmoothSlide_apply, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `gaussianSmoothSlide` in `v`. -/
 theorem gaussianSmoothSlide_smul (σ : ℝ) (wG : ℕ) {m : ℕ} (α : ℝ) (v : Fin (m + 2 * wG) → ℝ) :
     gaussianSmoothSlide σ wG (α • v) = α • gaussianSmoothSlide σ wG v := by
   ext k; simp only [gaussianSmoothSlide_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- At `σ = 0`, `gaussianSmoothSlide` evaluates `v` at the window center `k + wG`. -/
 @[grind =] theorem gaussianSmoothSlide_zero_sigma (wG : ℕ) {m : ℕ}
     (v : Fin (m + 2 * wG) → ℝ) (k : Fin m) :
@@ -890,6 +943,7 @@ theorem gaussianSmoothSlide_smul (σ : ℝ) (wG : ℕ) {m : ℕ} (α : ℝ) (v :
   · simp [c]
   · intro i _ hi; simp [show i.val ≠ wG from fun h ↦ hi (Fin.ext h)]
   · intro hmem; exact absurd (Finset.mem_univ c) hmem
+
 /-- Constant preservation for `gaussianSmoothSlide`. -/
 @[simp] theorem gaussianSmoothSlide_const (σ : ℝ) (wG : ℕ) {m : ℕ} (c : ℝ) :
     gaussianSmoothSlide σ wG (fun _ : Fin (m + 2 * wG) ↦ c) = fun _ ↦ c := by
@@ -920,25 +974,30 @@ theorem gaussianSmoothSlide_affine (σ : ℝ) (wG : ℕ) {m : ℕ} (a b : ℝ) (
 @[expose] noncomputable def gaussianSmoothClamped (σ : ℝ) (wG : ℕ) {n : ℕ}
     (v : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ :=
   fun k ↦ ∑ i : Fin (2 * wG + 1), gaussianKernelWeight σ wG i * v (clampGridIndex n wG k.val i.val)
+
 /-- Definitional formula for `PaperLib.NumericalDifferentiation.gaussianSmoothClamped`. -/
 theorem gaussianSmoothClamped_def (σ : ℝ) (wG : ℕ) {n : ℕ} (v : Fin (n + 1) → ℝ) :
     gaussianSmoothClamped σ wG v = fun k ↦ ∑ i : Fin (2 * wG + 1),
       gaussianKernelWeight σ wG i * v (clampGridIndex n wG k.val i.val) := rfl
+
 /-- Pointwise evaluation of `PaperLib.NumericalDifferentiation.gaussianSmoothClamped`. -/
 @[grind =] theorem gaussianSmoothClamped_apply (σ : ℝ) (wG : ℕ) {n : ℕ}
     (v : Fin (n + 1) → ℝ) (k : Fin (n + 1)) : gaussianSmoothClamped σ wG v k =
       ∑ i : Fin (2 * wG + 1),
         gaussianKernelWeight σ wG i * v (clampGridIndex n wG k.val i.val) := rfl
+
 /-- Additivity of `gaussianSmoothClamped` in `v`. -/
 theorem gaussianSmoothClamped_add (σ : ℝ) (wG : ℕ) {n : ℕ} (v₁ v₂ : Fin (n + 1) → ℝ) :
     gaussianSmoothClamped σ wG (v₁ + v₂) =
       gaussianSmoothClamped σ wG v₁ + gaussianSmoothClamped σ wG v₂ := by
   ext; simp only [gaussianSmoothClamped_apply, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `gaussianSmoothClamped` in `v`. -/
 theorem gaussianSmoothClamped_smul (σ : ℝ) (wG : ℕ) {n : ℕ} (α : ℝ) (v : Fin (n + 1) → ℝ) :
     gaussianSmoothClamped σ wG (α • v) = α • gaussianSmoothClamped σ wG v := by
   ext k; simp only [gaussianSmoothClamped_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- At `σ = 0`, `gaussianSmoothClamped 0 wG` is the identity operator on `Fin (n + 1) → ℝ`. -/
 @[simp, grind =] theorem gaussianSmoothClamped_zero_sigma (wG : ℕ) {n : ℕ}
     (v : Fin (n + 1) → ℝ) : gaussianSmoothClamped 0 wG v = v := by
@@ -949,10 +1008,12 @@ theorem gaussianSmoothClamped_smul (σ : ℝ) (wG : ℕ) {n : ℕ} (α : ℝ) (v
     simp [c, hclamp]
   · intro i _ hi; simp [show i.val ≠ wG from fun h ↦ hi (Fin.ext h)]
   · intro hmem; exact absurd (Finset.mem_univ c) hmem
+
 /-- Constant preservation for `gaussianSmoothClamped`. -/
 @[simp] theorem gaussianSmoothClamped_const (σ : ℝ) (wG : ℕ) {n : ℕ} (c : ℝ) :
     gaussianSmoothClamped σ wG (fun _ : Fin (n + 1) ↦ c) = fun _ ↦ c := by
   ext; simp [gaussianSmoothClamped_apply, ← Finset.sum_mul]
+
 /-- Monotonicity of `gaussianSmoothClamped` in the sample vector `v`. -/
 @[gcongr] theorem gaussianSmoothClamped_mono (σ : ℝ) (wG : ℕ) {n : ℕ}
     {v₁ v₂ : Fin (n + 1) → ℝ} (hv : v₁ ≤ v₂) :

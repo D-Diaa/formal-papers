@@ -68,14 +68,18 @@ variable {α : Type u} [LinearOrder α]
 
 private lemma stepsTo_refl (u : FreeMonoid α) : StepsTo α u u := by
   rw [stepsTo_def]; exact .refl u
+
 private lemma stepsTo_of_step {u v : FreeMonoid α} (h : Step α u v) : StepsTo α u v := by
   rw [stepsTo_def]; rw [step_def] at h; exact .single h
+
 private lemma stepsTo_trans {u v w : FreeMonoid α}
     (huv : StepsTo α u v) (hvw : StepsTo α v w) : StepsTo α u w := by
   rw [stepsTo_def] at huv hvw ⊢; exact huv.trans hvw
+
 private lemma stepsTo_mul_left (p : FreeMonoid α) {u v : FreeMonoid α}
     (h : StepsTo α u v) : StepsTo α (p * u) (p * v) := by
   rw [stepsTo_def] at h ⊢; exact h.mul_left p
+
 private lemma stepsTo_mul_right (q : FreeMonoid α) {u v : FreeMonoid α}
     (h : StepsTo α u v) : StepsTo α (u * q) (v * q) := by
   rw [stepsTo_def] at h ⊢; exact h.mul_right q
@@ -106,37 +110,49 @@ private lemma list_eq_of_pairwise_gt :
 `X : Finset α`, formed by sorting `X` in decreasing order `(· ≥ ·)`. -/
 @[expose]
 def idemWord (X : Finset α) : FreeMonoid α := FreeMonoid.ofList (X.sort (· ≥ ·))
+
 /-- Definitional unfolding of `KiselmanMonoid.idemWord`. -/
 theorem idemWord_def (X : Finset α) : idemWord X = FreeMonoid.ofList (X.sort (· ≥ ·)) := rfl
+
 /-- Subset idempotent `e_X = mk (idemWord X)` in `KiselmanMonoid α` associated to `X : Finset α`. -/
 @[expose]
 def idem (X : Finset α) : KiselmanMonoid α := mk (idemWord X)
+
 /-- Definitional unfolding of `KiselmanMonoid.idem`. -/
 theorem idem_def (X : Finset α) : idem X = mk (idemWord X) := rfl
+
 /-- Quotient projection `mk` maps `idemWord X` to `idem X`. -/
 @[simp, grind =] theorem mk_idemWord (X : Finset α) : mk (idemWord X) = idem X := rfl
+
 /-- Underlying letter list of `idemWord X` is `X.sort (· ≥ ·)`. -/
 theorem toList_idemWord (X : Finset α) : (idemWord X).toList = X.sort (· ≥ ·) :=
   FreeMonoid.toList_ofList _
+
 /-- A letter occurs in `(idemWord X).toList` if and only if it belongs to `X`. -/
 @[simp, grind =] theorem mem_toList_idemWord_iff {X : Finset α} {a : α} :
     a ∈ (idemWord X).toList ↔ a ∈ X := by rw [toList_idemWord, Finset.mem_sort]
+
 /-- The letters of `(idemWord X).toList` are strictly decreasing (`List.Pairwise (· > ·)`). -/
 theorem pairwise_gt_toList_idemWord (X : Finset α) :
     (idemWord X).toList.Pairwise (· > ·) := by
   rw [toList_idemWord]; exact X.sortedGT_sort.pairwise
+
 /-- The underlying list of `idemWord X` contains no duplicate letters. -/
 theorem nodup_toList_idemWord (X : Finset α) : (idemWord X).toList.Nodup := by
   rw [toList_idemWord]; exact X.sort_nodup (· ≥ ·)
+
 /-- `idemWord` of the empty subset `∅` is the empty word `1`. -/
 @[simp, grind =] theorem idemWord_empty : idemWord (∅ : Finset α) = 1 :=
   FreeMonoid.ext (by simp [toList_idemWord])
+
 /-- `idem` of the empty subset `∅` is `1 : KiselmanMonoid α`. -/
 @[simp, grind =] theorem idem_empty : idem (∅ : Finset α) = 1 := by
   rw [idem_def, idemWord_empty, map_one]
+
 /-- `idemWord` of a singleton `{i}` is `FreeMonoid.of i`. -/
 @[simp, grind =] theorem idemWord_singleton (i : α) : idemWord ({i} : Finset α) = FreeMonoid.of i :=
   FreeMonoid.ext <| list_eq_of_pairwise_gt (pairwise_gt_toList_idemWord {i}) (by simp) (by simp)
+
 /-- `idem` of a singleton `{i}` is the generator `of i`. -/
 @[simp, grind =] theorem idem_singleton (i : α) : idem ({i} : Finset α) = of i := by
   rw [idem_def, idemWord_singleton, mk_of]
@@ -151,6 +167,7 @@ theorem idemWord_insert_of_forall_gt {X : Finset α} {m : α} (hm : ∀ x ∈ X,
   refine ⟨pairwise_gt_toList_idemWord X, List.pairwise_singleton _ _, fun a ha b hb ↦ ?_⟩
   rw [List.mem_singleton] at hb; subst hb
   exact hm a (mem_toList_idemWord_iff.mp ha)
+
 /-- Inserting an element `m` strictly smaller than every element of `X` multiplies `idem X` on the
 right by `of m`. -/
 theorem idem_insert_of_forall_gt {X : Finset α} {m : α} (hm : ∀ x ∈ X, m < x) :
@@ -164,6 +181,7 @@ theorem idemWord_insert_of_forall_lt {X : Finset α} {M : α} (hM : ∀ x ∈ X,
   refine FreeMonoid.ext (list_eq_of_pairwise_gt (pairwise_gt_toList_idemWord _) ?_ fun x ↦ by simp)
   rw [FreeMonoid.toList_mul, FreeMonoid.toList_of, List.singleton_append, List.pairwise_cons]
   exact ⟨fun x hx ↦ hM x (mem_toList_idemWord_iff.mp hx), pairwise_gt_toList_idemWord X⟩
+
 /-- Inserting an element `M` strictly greater than every element of `X` multiplies `idem X` on the
 left by `of M`. -/
 theorem idem_insert_of_forall_lt {X : Finset α} {M : α} (hM : ∀ x ∈ X, x < M) :
@@ -173,24 +191,31 @@ theorem idem_insert_of_forall_lt {X : Finset α} {M : α} (hM : ∀ x ∈ X, x <
 /-- Every decreasing subset word `idemWord X` is canonical. -/
 theorem isCanonicalWord_idemWord (X : Finset α) : IsCanonicalWord (idemWord X) :=
   isCanonicalWord_of_nodup (nodup_toList_idemWord X)
+
 /-- `idemWord X` is fixed by canonical reduction `can`. -/
 @[simp, grind =] theorem can_idemWord (X : Finset α) : can (idemWord X) = idemWord X :=
   (isCanonicalWord_idemWord X).can_eq_self
+
 /-- The canonical word representative of `idem X` is `idemWord X`. -/
 @[simp, grind =] theorem toCanonicalWord_idem (X : Finset α) :
     (idem X).toCanonicalWord = idemWord X := by rw [idem_def, toCanonicalWord_mk, can_idemWord]
+
 /-- The content of `idem X` equals `X`. -/
 @[simp, grind =] theorem content_idem (X : Finset α) : (idem X).content = X := by
   ext a; rw [idem_def, content_mk, List.mem_toFinset, mem_toList_idemWord_iff]
+
 /-- Injectivity of `idem : Finset α → KiselmanMonoid α`. -/
 theorem idem_injective : Function.Injective (idem (α := α)) := fun _ _ h ↦ by
   simpa only [content_idem] using congr_arg content h
+
 /-- Injectivity of `idemWord : Finset α → FreeMonoid α`. -/
 theorem idemWord_injective : Function.Injective (idemWord (α := α)) := fun _ _ h ↦
   idem_injective (by rw [idem_def, idem_def, h])
+
 /-- Equality characterization for `idemWord`. -/
 @[simp, grind =] theorem idemWord_inj {X Y : Finset α} : idemWord X = idemWord Y ↔ X = Y :=
   idemWord_injective.eq_iff
+
 /-- Equality characterization for `idem`. -/
 @[simp, grind =] theorem idem_inj {X Y : Finset α} : idem X = idem Y ↔ X = Y :=
   idem_injective.eq_iff
@@ -216,11 +241,13 @@ theorem leftStep_of_mul_idemWord {Y : Finset α} {i : α} (hi : i ∈ Y) :
   obtain ⟨u, v, hY, hu, _⟩ := split_idemWord_of_mem hi
   exact leftStep_iff.mpr ⟨i, 1, u, v, hu, by rw [hY]; simp only [one_mul, mul_assoc],
     by rw [hY]; simp only [one_mul]⟩
+
 /-- Prepending `FreeMonoid.of i` (`i ∈ Y`) to `idemWord Y` reduces in a single deletion step to
 `idemWord Y`. -/
 theorem step_of_mul_idemWord {Y : Finset α} {i : α} (hi : i ∈ Y) :
     Step α (FreeMonoid.of i * idemWord Y) (idemWord Y) :=
   step_iff_rightStep_or_leftStep.mpr (.inr (leftStep_of_mul_idemWord hi))
+
 /-- Appending `FreeMonoid.of i` (`i ∈ Y`) to `idemWord Y` reduces in one right deletion step to
 `idemWord Y`. -/
 theorem rightStep_idemWord_mul_of {Y : Finset α} {i : α} (hi : i ∈ Y) :
@@ -228,14 +255,17 @@ theorem rightStep_idemWord_mul_of {Y : Finset α} {i : α} (hi : i ∈ Y) :
   obtain ⟨u, v, hY, _, hv⟩ := split_idemWord_of_mem hi
   exact rightStep_iff.mpr ⟨i, u, v, 1, hv, by rw [hY]; simp only [mul_one, mul_assoc],
     by rw [hY]; simp only [mul_one, mul_assoc]⟩
+
 /-- Appending `FreeMonoid.of i` (`i ∈ Y`) to `idemWord Y` reduces in a single deletion step to
 `idemWord Y`. -/
 theorem step_idemWord_mul_of {Y : Finset α} {i : α} (hi : i ∈ Y) :
     Step α (idemWord Y * FreeMonoid.of i) (idemWord Y) :=
   step_iff_rightStep_or_leftStep.mpr (.inl (rightStep_idemWord_mul_of hi))
+
 /-- Left generator absorption `of i * idem Y = idem Y` for `i ∈ Y`. -/
 theorem of_mul_idem_of_mem {Y : Finset α} {i : α} (hi : i ∈ Y) : of i * idem Y = idem Y := by
   rw [← mk_of, ← mk_idemWord, ← map_mul]; exact mk_eq_of_step (step_of_mul_idemWord hi)
+
 /-- Right generator absorption `idem Y * of i = idem Y` for `i ∈ Y`. -/
 theorem idem_mul_of_of_mem {Y : Finset α} {i : α} (hi : i ∈ Y) : idem Y * of i = idem Y := by
   rw [← mk_of, ← mk_idemWord, ← map_mul]; exact mk_eq_of_step (step_idemWord_mul_of hi)
@@ -269,6 +299,7 @@ theorem mk_mul_idem_of_subset {x : KiselmanMonoid α} {Y : Finset α}
     (hx : x.content ⊆ Y) : x * idem Y = idem Y := by
   rw [← mk_toCanonicalWord x, ← mk_idemWord, ← map_mul]
   exact mk_eq_of_stepsTo (stepsTo_mul_idemWord fun i hi ↦ hx (mem_content_iff.mpr hi))
+
 /-- Right element absorption `idem Y * x = idem Y` whenever `x.content ⊆ Y`. -/
 theorem idem_mul_of_subset {x : KiselmanMonoid α} {Y : Finset α}
     (hx : x.content ⊆ Y) : idem Y * x = idem Y := by
@@ -290,22 +321,27 @@ theorem isCanonicalWord_idemWord_mul_iff {Y : Finset α} {w : FreeMonoid α}
 /-- Left subset absorption `idem X * idem Y = idem Y` for `X ⊆ Y`. -/
 theorem idem_mul_idem_of_subset_left {X Y : Finset α} (h : X ⊆ Y) : idem X * idem Y = idem Y :=
   mk_mul_idem_of_subset (by simpa only [content_idem] using h)
+
 /-- Right subset absorption `idem Y * idem X = idem Y` for `X ⊆ Y`. -/
 theorem idem_mul_idem_of_subset_right {X Y : Finset α} (h : X ⊆ Y) : idem Y * idem X = idem Y :=
   idem_mul_of_subset (by simpa only [content_idem] using h)
+
 /-- `idem X * idem Y = idem Y` holds if and only if `X ⊆ Y`. -/
 theorem idem_mul_idem_eq_right_iff {X Y : Finset α} : idem X * idem Y = idem Y ↔ X ⊆ Y :=
   ⟨fun h ↦ Finset.union_eq_right.mp
       (by simpa only [content_mul, content_idem] using congr_arg content h),
     idem_mul_idem_of_subset_left⟩
+
 /-- `idem Y * idem X = idem Y` holds if and only if `X ⊆ Y`. -/
 theorem idem_mul_idem_eq_left_iff {X Y : Finset α} : idem Y * idem X = idem Y ↔ X ⊆ Y :=
   ⟨fun h ↦ Finset.union_eq_left.mp
       (by simpa only [content_mul, content_idem] using congr_arg content h),
     idem_mul_idem_of_subset_right⟩
+
 /-- Idempotence `idem X * idem X = idem X` of every subset element `idem X`. -/
 @[simp, grind =] theorem idem_mul_self (X : Finset α) : idem X * idem X = idem X :=
   idem_mul_idem_of_subset_left Finset.Subset.rfl
+
 /-- Every `idem X` (`X : Finset α`) is an idempotent element of `KiselmanMonoid α`. -/
 theorem isIdempotentElem_idem (X : Finset α) : IsIdempotentElem (idem X) := idem_mul_self X
 
@@ -319,13 +355,16 @@ section ZeroElement
 finite linearly ordered alphabet `α`. -/
 @[expose]
 def zeroWord (α : Type u) [LinearOrder α] [Fintype α] : FreeMonoid α := idemWord Finset.univ
+
 /-- Definitional unfolding of `KiselmanMonoid.zeroWord`. -/
 theorem zeroWord_def (α : Type u) [LinearOrder α] [Fintype α] :
     zeroWord α = idemWord Finset.univ := rfl
+
 /-- Two-sided absorbing zero element `f = idem Finset.univ` of `KiselmanMonoid α` over a finite
 linearly ordered alphabet `α`. -/
 @[expose]
 def zeroElem (α : Type u) [LinearOrder α] [Fintype α] : KiselmanMonoid α := idem Finset.univ
+
 /-- Definitional unfolding of `KiselmanMonoid.zeroElem`. -/
 theorem zeroElem_def (α : Type u) [LinearOrder α] [Fintype α] :
     zeroElem α = idem Finset.univ := rfl
@@ -334,35 +373,46 @@ variable {α : Type u} [LinearOrder α] [Fintype α]
 
 /-- Quotient projection `mk` sends `zeroWord α` to `zeroElem α`. -/
 @[simp, grind =] theorem mk_zeroWord : mk (zeroWord α) = zeroElem α := rfl
+
 /-- The full-alphabet word `zeroWord α` is canonical. -/
 theorem isCanonicalWord_zeroWord : IsCanonicalWord (zeroWord α) :=
   isCanonicalWord_idemWord Finset.univ
+
 /-- `zeroWord α` is fixed by canonical reduction `can`. -/
 @[simp, grind =] theorem can_zeroWord : can (zeroWord α) = zeroWord α := can_idemWord Finset.univ
+
 /-- The canonical word representative of `zeroElem α` is `zeroWord α`. -/
 @[simp, grind =] theorem toCanonicalWord_zeroElem : (zeroElem α).toCanonicalWord = zeroWord α :=
   toCanonicalWord_idem Finset.univ
+
 /-- The content of `zeroElem α` is `Finset.univ`. -/
 @[simp, grind =] theorem content_zeroElem : (zeroElem α).content = Finset.univ :=
   content_idem Finset.univ
+
 /-- Right word absorption: `zeroWord α * w` rewrites to `zeroWord α` for all `w : FreeMonoid α`. -/
 theorem stepsTo_zeroWord_mul (w : FreeMonoid α) : StepsTo α (zeroWord α * w) (zeroWord α) :=
   stepsTo_idemWord_mul fun i _ ↦ Finset.mem_univ i
+
 /-- Left word absorption: `w * zeroWord α` rewrites to `zeroWord α` for all `w : FreeMonoid α`. -/
 theorem stepsTo_mul_zeroWord (w : FreeMonoid α) : StepsTo α (w * zeroWord α) (zeroWord α) :=
   stepsTo_mul_idemWord fun i _ ↦ Finset.mem_univ i
+
 /-- `zeroWord α * w` is canonical if and only if `w = 1`. -/
 theorem isCanonicalWord_zeroWord_mul_iff (w : FreeMonoid α) :
     IsCanonicalWord (zeroWord α * w) ↔ w = 1 :=
   isCanonicalWord_idemWord_mul_iff fun i _ ↦ Finset.mem_univ i
+
 /-- Left multiplication by `zeroElem α` absorbs every element of `KiselmanMonoid α`. -/
 @[simp, grind =] theorem zeroElem_mul (x : KiselmanMonoid α) : zeroElem α * x = zeroElem α :=
   idem_mul_of_subset (Finset.subset_univ _)
+
 /-- Right multiplication by `zeroElem α` absorbs every element of `KiselmanMonoid α`. -/
 @[simp, grind =] theorem mul_zeroElem (x : KiselmanMonoid α) : x * zeroElem α = zeroElem α :=
   mk_mul_idem_of_subset (Finset.subset_univ _)
+
 /-- `zeroElem α` is an idempotent element of `KiselmanMonoid α`. -/
 theorem isIdempotentElem_zeroElem : IsIdempotentElem (zeroElem α) := zeroElem_mul (zeroElem α)
+
 /-- `zeroElem α` is the unique left-absorbing (and two-sided zero) element of `KiselmanMonoid α`. -/
 theorem eq_zeroElem_of_forall_mul_eq {z : KiselmanMonoid α}
     (hz : ∀ x : KiselmanMonoid α, z * x = z) : z = zeroElem α :=
@@ -402,6 +452,7 @@ theorem idemWord_univ_erase_zero_mul_of (n : ℕ) [NeZero n] :
       rw [Fin.val_zero]; exact Nat.pos_of_ne_zero fun h0 ↦ Finset.ne_of_mem_erase hx (Fin.ext h0))
   rw [← idemWord_insert_of_forall_gt hm, Finset.insert_erase (Finset.mem_univ (0 : Fin n)),
     zeroWord_def]
+
 /-- Decomposition `idem (Finset.univ.erase 0) * of 0 = zeroElem (Fin n)` (`n ≥ 1`). -/
 theorem idem_univ_erase_zero_mul_of (n : ℕ) [NeZero n] :
     idem (Finset.univ.erase (0 : Fin n)) * of 0 = zeroElem (Fin n) := by
@@ -664,6 +715,7 @@ theorem eq_idem_content_of_isIdempotentElem {x : KiselmanMonoid α}
 theorem isIdempotentElem_iff_eq_idem_content {x : KiselmanMonoid α} :
     IsIdempotentElem x ↔ x = idem x.content :=
   ⟨eq_idem_content_of_isIdempotentElem, fun h ↦ h ▸ isIdempotentElem_idem x.content⟩
+
 /-- An element `x : KiselmanMonoid α` is idempotent if and only if `x = idem X` for some
 `X : Finset α`. -/
 theorem isIdempotentElem_iff {x : KiselmanMonoid α} :
@@ -679,14 +731,18 @@ noncomputable def idemEquiv : Finset α ≃ {x : KiselmanMonoid α // IsIdempote
   invFun x := x.1.content
   left_inv X := content_idem X
   right_inv x := Subtype.ext (eq_idem_content_of_isIdempotentElem x.2).symm
+
 /-- Definitional unfolding of `KiselmanMonoid.idemEquiv`. -/
 theorem idemEquiv_def (X : Finset α) : idemEquiv X = ⟨idem X, isIdempotentElem_idem X⟩ := rfl
+
 /-- Underlying element of `idemEquiv X` is `idem X`. -/
 @[simp, grind =] theorem coe_idemEquiv_apply (X : Finset α) :
     (idemEquiv X : KiselmanMonoid α) = idem X := rfl
+
 /-- Inverse of `idemEquiv` sends an idempotent `x` to `x.1.content`. -/
 @[simp, grind =] theorem idemEquiv_symm_apply (x : {x : KiselmanMonoid α // IsIdempotentElem x}) :
     idemEquiv.symm x = x.1.content := rfl
+
 /-- Over a finite linearly ordered alphabet `α`, `KiselmanMonoid α` has `2 ^ Fintype.card α`
 idempotents. -/
 theorem natCard_idempotents [Fintype α] :
@@ -703,18 +759,23 @@ variable {α : Type u} [LinearOrder α]
 /-- The canonical generator map `of : α → KiselmanMonoid α` is injective. -/
 theorem of_injective : Function.Injective (of (α := α)) := fun _ _ h ↦
   Finset.singleton_injective (by simpa only [content_of] using congr_arg content h)
+
 /-- Equality characterization for generators `of i = of j ↔ i = j`. -/
 @[simp, grind =] theorem of_inj {i j : α} : of i = of j ↔ i = j := of_injective.eq_iff
+
 /-- Every generator `of i` is distinct from `1 : KiselmanMonoid α`. -/
 @[simp] theorem of_ne_one (i : α) : of i ≠ 1 := fun h ↦ by
   have hc := congr_arg content h; simp at hc
+
 /-- A product `x * y` in `KiselmanMonoid α` equals `1` if and only if `x = 1` and `y = 1`. -/
 theorem mul_eq_one_iff {x y : KiselmanMonoid α} : x * y = 1 ↔ x = 1 ∧ y = 1 := by
   rw [← content_eq_empty_iff, content_mul, Finset.union_eq_empty, content_eq_empty_iff,
     content_eq_empty_iff]
+
 /-- Left factor non-unit preservation: `x ≠ 1` implies `x * y ≠ 1` in `KiselmanMonoid α`. -/
 theorem mul_ne_one_of_left {x y : KiselmanMonoid α} (hx : x ≠ 1) : x * y ≠ 1 :=
   fun h ↦ hx (mul_eq_one_iff.mp h).1
+
 /-- Right factor non-unit preservation: `y ≠ 1` implies `x * y ≠ 1` in `KiselmanMonoid α`. -/
 theorem mul_ne_one_of_right {x y : KiselmanMonoid α} (hy : y ≠ 1) : x * y ≠ 1 :=
   fun h ↦ hy (mul_eq_one_iff.mp h).2
@@ -728,12 +789,15 @@ section NonunitsSubsemigroup
 def nonunitsSubsemigroup (α : Type u) [LinearOrder α] : Subsemigroup (KiselmanMonoid α) where
   carrier := {x | x ≠ 1}
   mul_mem' hx _ := mul_ne_one_of_left hx
+
 /-- Definitional unfolding of the carrier of `KiselmanMonoid.nonunitsSubsemigroup`. -/
 theorem nonunitsSubsemigroup_def (α : Type u) [LinearOrder α] :
     (nonunitsSubsemigroup α).carrier = {x | x ≠ 1} := rfl
+
 /-- Underlying set of `KiselmanMonoid.nonunitsSubsemigroup` is `{x | x ≠ 1}`. -/
 @[simp] theorem coe_nonunitsSubsemigroup (α : Type u) [LinearOrder α] :
     (nonunitsSubsemigroup α : Set (KiselmanMonoid α)) = {x | x ≠ 1} := rfl
+
 /-- Membership characterization for `KiselmanMonoid.nonunitsSubsemigroup`. -/
 @[simp, grind =] theorem mem_nonunitsSubsemigroup_iff {α : Type u} [LinearOrder α]
     {x : KiselmanMonoid α} : x ∈ nonunitsSubsemigroup α ↔ x ≠ 1 := Iff.rfl
@@ -936,6 +1000,7 @@ theorem eq_refl_of_mulEquiv [Finite α] (σ : KiselmanMonoid α ≃* KiselmanMon
     σ = MulEquiv.refl (KiselmanMonoid α) := by
   obtain ⟨π, rfl⟩ := exists_orderIso_eq_mapOrderIso σ
   rw [orderIso_eq_refl π, mapOrderIso_refl]
+
 /-- Over a finite linearly ordered alphabet `α`, the automorphism group
 `KiselmanMonoid α ≃* KiselmanMonoid α` is trivial (`Unique`). -/
 instance instUniqueMulEquiv [Finite α] : Unique (KiselmanMonoid α ≃* KiselmanMonoid α) where
@@ -955,6 +1020,7 @@ theorem eq_finAntiEquiv {n : ℕ}
   ext x
   have hx : τ.symm (finAntiEquiv n x) = x := DFunLike.congr_fun h x
   exact ((τ.apply_symm_apply (finAntiEquiv n x)).symm.trans (congr_arg τ hx)).symm
+
 /-- `KiselmanMonoid (Fin n)` admits a unique antiautomorphism, namely `finAntiEquiv n`. -/
 instance instUniqueFinAntiEquiv (n : ℕ) :
     Unique (KiselmanMonoid (Fin n) ≃* (KiselmanMonoid (Fin n))ᵐᵒᵖ) where

@@ -434,6 +434,7 @@ private lemma mergeFacesBwd_compat (C : PolygonalComplex.{0, 0, 0}) {f₁ f₂ :
       have hside : (C.mergeFaces h).side (some ⟨f, hf₁, hf₂⟩) ⟨j, hj_lt⟩ =
           ⟨C.side f ⟨j, hj_lt⟩, merge_side_ne_other h hf₁ hf₂ ⟨j, hj_lt⟩⟩ := rfl
       rw [hside, bwdSkelCast]; rfl
+
 private def mergeFacesBwd (C : PolygonalComplex.{0, 0, 0}) {f₁ f₂ : C.Face}
     (h : IsMergeableFacePair C f₁ f₂) : C(C.Realization, (C.mergeFaces h).Realization) :=
   C.realizationLift (mergeFacesBwdSkel C h) (mergeFacesBwdFace C h) (mergeFacesBwd_compat C h)

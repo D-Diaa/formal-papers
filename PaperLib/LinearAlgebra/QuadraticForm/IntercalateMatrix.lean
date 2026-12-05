@@ -563,6 +563,7 @@ private def yiuSignRectCheck : Bool :=
                 yiuIntercalateSign i' j * yiuIntercalateSign i' j' == -1)))
 
 private theorem yiuSignPmCheck_true : yiuSignPmCheck = true := by decide
+
 private theorem yiuSignRectCheck_true : yiuSignRectCheck = true := by decide
 
 /-- `Matrix.yiuIntercalateSign` is a consistent signing of `Matrix.yiuIntercalateMatrix`. -/

@@ -17,11 +17,9 @@ import TauCeti.RingTheory.Valuation.AlgebraicExtension
 Proves:
 1. `exists_integral_separating_pair`: given a top-dimensional special-fiber point `η` and two
    distinct Berkovich points `p ≠ q` reducing to `η`, produces a finite birational cover
-   `π : 𝒳' ⟶ 𝒳` preserving `isAmple` and separating the reduction centers of `p` and `q`.
+   `π : 𝒳' ⟶ 𝒳` preserving `IsAmple` and separating the reduction centers of `p` and `q`.
 2. `exists_branchSeparated_projectiveModel`: well-founded induction separating all branches over
    `topSpecialFiberPoints`.
-3. `evalNorm_const_on_punctured_component`: for any `u ∈ K(X)ˣ` and `η ∈ topSpecialFiberPoints`,
-   `q ↦ X.evalNorm K ... u q` is constant on `red⁻¹(V_η \ finite)`.
 -/
 
 public section

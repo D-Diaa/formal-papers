@@ -80,17 +80,23 @@ theorem ofComplex_injective : Function.Injective ofComplex := by
 
 /-- Geometric complex zero `(0_G, 0_G)`. -/
 instance : Zero GeomComplex := ⟨⟨0, 0⟩⟩
+
 /-- Geometric complex one `(1_G, 0_G)`. -/
 instance : One GeomComplex := ⟨⟨1, 0⟩⟩
+
 /-- Componentwise geometric addition on `GeomComplex`. -/
 instance : Add GeomComplex := ⟨fun z w ↦ ⟨z.re + w.re, z.im + w.im⟩⟩
+
 /-- Componentwise geometric negation on `GeomComplex`. -/
 instance : Neg GeomComplex := ⟨fun z ↦ ⟨-z.re, -z.im⟩⟩
+
 /-- Componentwise geometric subtraction on `GeomComplex`. -/
 instance : Sub GeomComplex := ⟨fun z w ↦ ⟨z.re - w.re, z.im - w.im⟩⟩
+
 /-- Geometric complex multiplication transferred from `ℂ`. -/
 instance : Mul GeomComplex :=
   ⟨fun z w ↦ ⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩⟩
+
 /-- Geometric complex multiplicative inverse transferred from `ℂ`. -/
 instance : Inv GeomComplex :=
   ⟨fun z ↦
@@ -98,34 +104,56 @@ instance : Inv GeomComplex :=
     ⟨z.re / d, -z.im / d⟩⟩
 
 @[simp] theorem re_zero : (0 : GeomComplex).re = 0 := rfl
+
 @[simp] theorem im_zero : (0 : GeomComplex).im = 0 := rfl
+
 @[simp] theorem re_one : (1 : GeomComplex).re = 1 := rfl
+
 @[simp] theorem im_one : (1 : GeomComplex).im = 0 := rfl
+
 @[simp] theorem re_add (z w : GeomComplex) : (z + w).re = z.re + w.re := rfl
+
 @[simp] theorem im_add (z w : GeomComplex) : (z + w).im = z.im + w.im := rfl
+
 @[simp] theorem re_neg (z : GeomComplex) : (-z).re = -z.re := rfl
+
 @[simp] theorem im_neg (z : GeomComplex) : (-z).im = -z.im := rfl
+
 @[simp] theorem re_sub (z w : GeomComplex) : (z - w).re = z.re - w.re := rfl
+
 @[simp] theorem im_sub (z w : GeomComplex) : (z - w).im = z.im - w.im := rfl
+
 @[simp] theorem re_mul (z w : GeomComplex) : (z * w).re = z.re * w.re - z.im * w.im := rfl
+
 @[simp] theorem im_mul (z w : GeomComplex) : (z * w).im = z.re * w.im + z.im * w.re := rfl
+
 @[simp] theorem re_I : I.re = 0 := rfl
+
 @[simp] theorem im_I : I.im = 1 := rfl
+
 @[simp] theorem re_ofGeomReal (x : GeomReal) : (ofGeomReal x).re = x := rfl
+
 @[simp] theorem im_ofGeomReal (x : GeomReal) : (ofGeomReal x).im = 0 := rfl
+
 @[simp] theorem re_ofComplex (z : ℂ) : (ofComplex z).re = GeomReal.ofReal z.re := rfl
+
 @[simp] theorem im_ofComplex (z : ℂ) : (ofComplex z).im = GeomReal.ofReal z.im := rfl
 
 @[simp] theorem toComplex_zero : (0 : GeomComplex).toComplex = 0 := by
   apply Complex.ext <;> simp [toComplex]
+
 @[simp] theorem toComplex_one : (1 : GeomComplex).toComplex = 1 := by
   apply Complex.ext <;> simp [toComplex]
+
 @[simp] theorem toComplex_add (z w : GeomComplex) :
     (z + w).toComplex = z.toComplex + w.toComplex := by apply Complex.ext <;> simp [toComplex]
+
 @[simp] theorem toComplex_neg (z : GeomComplex) : (-z).toComplex = -z.toComplex := by
   apply Complex.ext <;> simp [toComplex]
+
 @[simp] theorem toComplex_sub (z w : GeomComplex) :
     (z - w).toComplex = z.toComplex - w.toComplex := by apply Complex.ext <;> simp [toComplex]
+
 @[simp] theorem toComplex_mul (z w : GeomComplex) :
     (z * w).toComplex = z.toComplex * w.toComplex := by
   apply Complex.ext <;> simp [toComplex, Complex.mul_re, Complex.mul_im]
@@ -173,6 +201,7 @@ instance : Norm GeomComplex := ⟨fun z ↦ ‖z.toComplex‖⟩
 
 /-- Definitional formula `‖z‖ = ‖z.toComplex‖`. -/
 theorem norm_def (z : GeomComplex) : ‖z‖ = ‖z.toComplex‖ := rfl
+
 @[simp] theorem norm_ofComplex (z : ℂ) : ‖ofComplex z‖ = ‖z‖ := by simp [norm_def]
 
 @[simp]
@@ -215,7 +244,9 @@ instance : CompleteSpace GeomComplex := by
 
 /-- Real scalar multiplication on `GeomComplex`. -/
 instance : SMul ℝ GeomComplex := ⟨fun r z ↦ ⟨r • z.re, r • z.im⟩⟩
+
 @[simp] theorem re_smul_real (r : ℝ) (z : GeomComplex) : (r • z).re = r • z.re := rfl
+
 @[simp] theorem im_smul_real (r : ℝ) (z : GeomComplex) : (r • z).im = r • z.im := rfl
 
 @[simp]
@@ -224,7 +255,9 @@ theorem toComplex_smul_real (r : ℝ) (z : GeomComplex) : (r • z).toComplex = 
 
 /-- `GeomReal`-scalar multiplication on `GeomComplex`. -/
 instance : SMul GeomReal GeomComplex := ⟨fun x z ↦ ⟨x * z.re, x * z.im⟩⟩
+
 @[simp] theorem re_smul_geomReal (x : GeomReal) (z : GeomComplex) : (x • z).re = x * z.re := rfl
+
 @[simp] theorem im_smul_geomReal (x : GeomReal) (z : GeomComplex) : (x • z).im = x * z.im := rfl
 
 @[simp]
@@ -293,6 +326,7 @@ def expComplexEquiv : ℂ ≃+* GeomComplex where
   map_add' _ _ := toComplex_injective (by simp)
 
 @[simp] theorem expComplexEquiv_apply (z : ℂ) : expComplexEquiv z = ofComplex z := rfl
+
 @[simp] theorem expComplexEquiv_symm_apply (z : GeomComplex) :
     expComplexEquiv.symm z = z.toComplex := rfl
 
@@ -311,6 +345,7 @@ def expComplexHomeo : ℂ ≃ₜ GeomComplex where
     exact fun ε hε ↦ ⟨ε, hε, fun {w} h ↦ h⟩
 
 @[simp] theorem expComplexHomeo_apply (z : ℂ) : expComplexHomeo z = ofComplex z := rfl
+
 @[simp] theorem expComplexHomeo_symm_apply (z : GeomComplex) :
     expComplexHomeo.symm z = z.toComplex := rfl
 
@@ -333,6 +368,7 @@ theorem geomAbs_pos (z : GeomComplex) : 0 < z.geomAbs :=
   zero_lt_one.trans_le (one_le_geomAbs z)
 
 @[simp] theorem geomAbs_zero : (0 : GeomComplex).geomAbs = 1 := by simp [geomAbs_def]
+
 @[simp] theorem geomAbs_neg (z : GeomComplex) : (-z).geomAbs = z.geomAbs := by simp [geomAbs_def]
 
 /-- Geometric triangle inequality `|z ⊕ w|_G ≤ |z|_G * |w|_G` on `GeomComplex`. -/

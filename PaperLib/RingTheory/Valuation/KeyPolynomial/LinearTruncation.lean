@@ -84,8 +84,10 @@ variable {R Γ : Type*} [CommRing R] [AddCommGroup Γ] [LinearOrder Γ] [IsOrder
 
 /-- `v : AddValuation R (WithTop Γ)` has *rank at most one* if `v.valueGroup` is Archimedean. -/
 @[expose] def IsRankAtMostOne (v : AddValuation R (WithTop Γ)) : Prop := Archimedean v.valueGroup
+
 theorem isRankAtMostOne_def (v : AddValuation R (WithTop Γ)) :
     IsRankAtMostOne v = Archimedean v.valueGroup := rfl
+
 @[simp, grind =] theorem isRankAtMostOne_iff (v : AddValuation R (WithTop Γ)) :
     IsRankAtMostOne v ↔ Archimedean v.valueGroup := Iff.rfl
 
@@ -109,10 +111,13 @@ variable {K Γ : Type*} [Field K] [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedA
 /-- The exponential characteristic of the residue field `v₀.ResidueField`. -/
 @[expose] noncomputable def residueExpChar (v₀ : AddValuation K (WithTop Γ)) : ℕ :=
   ringExpChar v₀.ResidueField
+
 theorem residueExpChar_def (v₀ : AddValuation K (WithTop Γ)) :
     residueExpChar v₀ = ringExpChar v₀.ResidueField := rfl
+
 theorem residueExpChar_pos (v₀ : AddValuation K (WithTop Γ)) : 0 < residueExpChar v₀ := by
   rw [residueExpChar_def, ringExpChar]; exact Nat.lt_of_lt_of_le Nat.zero_lt_one (le_max_right _ _)
+
 theorem residueExpChar_prime_or_eq_one (v₀ : AddValuation K (WithTop Γ)) :
     (residueExpChar v₀).Prime ∨ residueExpChar v₀ = 1 :=
   expChar_is_prime_or_one v₀.ResidueField (ringExpChar v₀.ResidueField)
@@ -129,16 +134,21 @@ theorem residueExpChar_eq_of_charP (v₀ : AddValuation K (WithTop Γ)) {p : ℕ
 /-- The residue exponential characteristic of the base field valuation `ν.comap C`. -/
 @[expose] noncomputable def baseResidueExpChar (ν : AddValuation K[X] (WithTop Γ)) : ℕ :=
   residueExpChar (ν.comap C)
+
 theorem baseResidueExpChar_def (ν : AddValuation K[X] (WithTop Γ)) :
     baseResidueExpChar ν = residueExpChar (ν.comap C) := rfl
+
 theorem baseResidueExpChar_pos (ν : AddValuation K[X] (WithTop Γ)) : 0 < baseResidueExpChar ν :=
   residueExpChar_pos (ν.comap C)
+
 theorem baseResidueExpChar_prime_or_eq_one (ν : AddValuation K[X] (WithTop Γ)) :
     (baseResidueExpChar ν).Prime ∨ baseResidueExpChar ν = 1 :=
   residueExpChar_prime_or_eq_one (ν.comap C)
+
 theorem baseResidueExpChar_eq_of_comap_eq {ν : AddValuation K[X] (WithTop Γ)}
     {v₀ : AddValuation K (WithTop Γ)} (h : ν.comap C = v₀) :
     baseResidueExpChar ν = residueExpChar v₀ := by rw [baseResidueExpChar_def, h]
+
 theorem baseResidueExpChar_eq_of_charP (ν : AddValuation K[X] (WithTop Γ)) {p : ℕ}
     (hp : p.Prime) [CharP K p] : baseResidueExpChar ν = p :=
   residueExpChar_eq_of_charP (ν.comap C) hp
@@ -221,8 +231,10 @@ variable {K Γ : Type*} [Field K] [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedA
 /-- The linear truncation `ν_{X - b}` of `ν : AddValuation K[X] (WithTop Γ)` at `b : K`. -/
 @[expose] noncomputable def linearTruncation (ν : AddValuation K[X] (WithTop Γ)) (b : K) :
     K[X] → WithTop Γ := truncation ν (X - C b)
+
 theorem linearTruncation_def (ν : AddValuation K[X] (WithTop Γ)) (b : K) :
     linearTruncation ν b = truncation ν (X - C b) := rfl
+
 theorem linearTruncation_eq_truncation (ν : AddValuation K[X] (WithTop Γ)) (b : K) (f : K[X]) :
     linearTruncation ν b f = truncation ν (X - C b) f := rfl
 
@@ -247,14 +259,18 @@ theorem linearTruncation_eq_linearExtension (ν : AddValuation K[X] (WithTop Γ)
 
 theorem linearTruncation_le (ν : AddValuation K[X] (WithTop Γ)) (b : K) (f : K[X]) :
     linearTruncation ν b f ≤ ν f := truncation_le ν (Polynomial.monic_X_sub_C b) (by simp) f
+
 @[simp] theorem linearTruncation_zero (ν : AddValuation K[X] (WithTop Γ)) (b : K) :
     linearTruncation ν b 0 = ⊤ := Polynomial.weightedMin_zero ν (X - C b) (ν (X - C b))
+
 @[simp] theorem linearTruncation_C (ν : AddValuation K[X] (WithTop Γ)) (b c : K) :
     linearTruncation ν b (C c) = ν (C c) :=
   Polynomial.weightedMin_C (Polynomial.monic_X_sub_C b) (by simp) ν _ c
+
 theorem linearTruncation_eq_of_natDegree_eq_zero (ν : AddValuation K[X] (WithTop Γ)) (b : K)
     {f : K[X]} (hf : f.natDegree = 0) : linearTruncation ν b f = ν f := by
   rw [Polynomial.eq_C_of_natDegree_eq_zero hf, linearTruncation_C]
+
 @[simp] theorem linearTruncation_self (ν : AddValuation K[X] (WithTop Γ)) (b : K) :
     linearTruncation ν b (X - C b) = ν (X - C b) :=
   truncation_self ν (Polynomial.monic_X_sub_C b) (by simp)
@@ -359,20 +375,25 @@ variable {K Γ : Type*} [Field K] [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedA
 /-- The linear value set `Ψ₁(ν) = {ν(X - C b) | b ∈ K}` in `WithTop Γ`. -/
 @[expose] noncomputable def linearValueSet (ν : AddValuation K[X] (WithTop Γ)) : Set (WithTop Γ) :=
   Set.range fun b : K ↦ ν (X - C b)
+
 theorem linearValueSet_def (ν : AddValuation K[X] (WithTop Γ)) :
     linearValueSet ν = Set.range fun b : K ↦ ν (X - C b) := rfl
+
 @[grind =] theorem mem_linearValueSet_iff (ν : AddValuation K[X] (WithTop Γ))
     (γ : WithTop Γ) : γ ∈ linearValueSet ν ↔ ∃ b : K, ν (X - C b) = γ := Iff.rfl
 
 /-- `Ψ₁(ν)` is bounded above inside the value group `ν.valueGroup`. -/
 @[expose] def IsLinearValueSetBounded (ν : AddValuation K[X] (WithTop Γ)) : Prop :=
   ∃ γ ∈ ν.valueGroup, ∀ b : K, ν (X - C b) ≤ (γ : WithTop Γ)
+
 theorem isLinearValueSetBounded_def (ν : AddValuation K[X] (WithTop Γ)) :
     IsLinearValueSetBounded ν =
       (∃ γ ∈ ν.valueGroup, ∀ b : K, ν (X - C b) ≤ (γ : WithTop Γ)) := rfl
+
 @[grind =] theorem isLinearValueSetBounded_iff (ν : AddValuation K[X] (WithTop Γ)) :
     IsLinearValueSetBounded ν ↔
       ∃ γ ∈ ν.valueGroup, ∀ b : K, ν (X - C b) ≤ (γ : WithTop Γ) := Iff.rfl
+
 theorem map_X_sub_C_ne_top_of_isLinearValueSetBounded {ν : AddValuation K[X] (WithTop Γ)}
     (hbdd : IsLinearValueSetBounded ν) (b : K) : ν (X - C b) ≠ ⊤ := by
   obtain ⟨γ, -, hγ⟩ := hbdd; exact fun h ↦ (WithTop.coe_lt_top γ).not_ge (h ▸ hγ b)
@@ -380,10 +401,13 @@ theorem map_X_sub_C_ne_top_of_isLinearValueSetBounded {ν : AddValuation K[X] (W
 /-- `Ψ₁(ν)` has no largest element. -/
 @[expose] def HasNoMaxLinearValue (ν : AddValuation K[X] (WithTop Γ)) : Prop :=
   ∀ b : K, ∃ b' : K, ν (X - C b) < ν (X - C b')
+
 theorem hasNoMaxLinearValue_def (ν : AddValuation K[X] (WithTop Γ)) :
     HasNoMaxLinearValue ν = (∀ b : K, ∃ b' : K, ν (X - C b) < ν (X - C b')) := rfl
+
 @[grind =] theorem hasNoMaxLinearValue_iff (ν : AddValuation K[X] (WithTop Γ)) :
     HasNoMaxLinearValue ν ↔ ∀ b : K, ∃ b' : K, ν (X - C b) < ν (X - C b') := Iff.rfl
+
 theorem map_X_sub_C_ne_top_of_hasNoMaxLinearValue {ν : AddValuation K[X] (WithTop Γ)}
     (hmax : HasNoMaxLinearValue ν) (b : K) : ν (X - C b) ≠ ⊤ :=
   let ⟨_, hb'⟩ := hmax b; hb'.ne_top
@@ -410,8 +434,10 @@ theorem isLinearValueSetBounded_of_archimedean [Archimedean Γ]
 /-- Polynomials `G : K[X]` whose linear truncations remain strictly below `ν G`. -/
 @[expose] def strictLinearDeficitSet (ν : AddValuation K[X] (WithTop Γ)) : Set K[X] :=
   {G : K[X] | ∀ b : K, linearTruncation ν b G < ν G}
+
 theorem strictLinearDeficitSet_def (ν : AddValuation K[X] (WithTop Γ)) :
     strictLinearDeficitSet ν = {G : K[X] | ∀ b : K, linearTruncation ν b G < ν G} := rfl
+
 @[grind =] theorem mem_strictLinearDeficitSet_iff (ν : AddValuation K[X] (WithTop Γ))
     (G : K[X]) :
     G ∈ strictLinearDeficitSet ν ↔ ∀ b : K, linearTruncation ν b G < ν G := Iff.rfl

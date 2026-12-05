@@ -419,36 +419,46 @@ instance ParastropheOpLdiv.instQuasigroup : Quasigroup (ParastropheOpLdiv Q) whe
 
 @[simp] theorem parastropheLdiv_mul (x y : ParastropheLdiv Q) :
     (x * y).val = ldiv x.val y.val := rfl
+
 @[simp] theorem parastropheLdiv_ldiv (x y : ParastropheLdiv Q) :
     (ldiv x y).val = x.val * y.val := rfl
+
 @[simp] theorem parastropheLdiv_rdiv (x y : ParastropheLdiv Q) :
     (rdiv x y).val = rdiv y.val x.val := rfl
 
 @[simp] theorem parastropheRdiv_mul (x y : ParastropheRdiv Q) :
     (x * y).val = rdiv x.val y.val := rfl
+
 @[simp] theorem parastropheRdiv_ldiv (x y : ParastropheRdiv Q) :
     (ldiv x y).val = ldiv y.val x.val := rfl
+
 @[simp] theorem parastropheRdiv_rdiv (x y : ParastropheRdiv Q) :
     (rdiv x y).val = x.val * y.val := rfl
 
 @[simp] theorem parastropheOp_mul (x y : ParastropheOp Q) :
     (x * y).val = y.val * x.val := rfl
+
 @[simp] theorem parastropheOp_ldiv (x y : ParastropheOp Q) :
     (ldiv x y).val = rdiv y.val x.val := rfl
+
 @[simp] theorem parastropheOp_rdiv (x y : ParastropheOp Q) :
     (rdiv x y).val = ldiv y.val x.val := rfl
 
 @[simp] theorem parastropheOpRdiv_mul (x y : ParastropheOpRdiv Q) :
     (x * y).val = rdiv y.val x.val := rfl
+
 @[simp] theorem parastropheOpRdiv_ldiv (x y : ParastropheOpRdiv Q) :
     (ldiv x y).val = y.val * x.val := rfl
+
 @[simp] theorem parastropheOpRdiv_rdiv (x y : ParastropheOpRdiv Q) :
     (rdiv x y).val = ldiv x.val y.val := rfl
 
 @[simp] theorem parastropheOpLdiv_mul (x y : ParastropheOpLdiv Q) :
     (x * y).val = ldiv y.val x.val := rfl
+
 @[simp] theorem parastropheOpLdiv_ldiv (x y : ParastropheOpLdiv Q) :
     (ldiv x y).val = rdiv x.val y.val := rfl
+
 @[simp] theorem parastropheOpLdiv_rdiv (x y : ParastropheOpLdiv Q) :
     (rdiv x y).val = y.val * x.val := rfl
 
@@ -757,8 +767,11 @@ def rightMulEquiv (x : Q) : Q ≃* Q where
   map_mul' y z := hQ.2 x y z
 
 @[simp] theorem leftMulEquiv_apply (x y : Q) : leftMulEquiv hQ x y = x * y := rfl
+
 @[simp] theorem leftMulEquiv_symm_apply (x y : Q) : (leftMulEquiv hQ x).symm y = ldiv x y := rfl
+
 @[simp] theorem rightMulEquiv_apply (x y : Q) : rightMulEquiv hQ x y = y * x := rfl
+
 @[simp] theorem rightMulEquiv_symm_apply (x y : Q) : (rightMulEquiv hQ x).symm y = rdiv y x := rfl
 
 /-- Every distributive quasigroup is flexible: `x * (y * x) = (x * y) * x`. -/

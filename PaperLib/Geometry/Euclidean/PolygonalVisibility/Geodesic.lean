@@ -1124,9 +1124,13 @@ theorem linkBeerIndex_dartPolygon_one_lt_two :
   exact beerIndex_dartPolygon_lt_one
 
 private noncomputable def pvP : EuclideanSpace ℝ (Fin 2) := !₂[1 / 2, 3 / 2]
+
 private noncomputable def pvQ : EuclideanSpace ℝ (Fin 2) := !₂[5 / 2, 3 / 2]
+
 private noncomputable def pvV₁ : EuclideanSpace ℝ (Fin 2) := !₂[1, 2]
+
 private noncomputable def pvV₂ : EuclideanSpace ℝ (Fin 2) := !₂[2, 2]
+
 private noncomputable def pvW₂ : EuclideanSpace ℝ (Fin 2) := !₂[3 / 2, 3]
 
 private lemma segment_puncturedSquare_of {p q : EuclideanSpace ℝ (Fin 2)}

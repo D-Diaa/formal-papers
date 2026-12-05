@@ -622,8 +622,11 @@ instance instFunLike : FunLike (BiInvariantWeight G) G ℝ where
   DFunLike.ext w₁ w₂ h
 
 @[simp, grind =] theorem map_one (w : BiInvariantWeight G) : w 1 = 0 := w.map_one'
+
 theorem nonneg (w : BiInvariantWeight G) (x : G) : 0 ≤ w x := w.nonneg' x
+
 @[simp, grind =] theorem map_inv (w : BiInvariantWeight G) (x : G) : w x⁻¹ = w x := w.map_inv' x
+
 @[simp, grind =] theorem map_conj (w : BiInvariantWeight G) (g x : G) : w (g * x * g⁻¹) = w x :=
   w.map_conj' g x
 

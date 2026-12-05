@@ -115,18 +115,23 @@ variable {A E₀ : Type*} [NormedAddCommGroup E₀]
 
 /-- Zero element of `PaperLib.CStarModule.Completion A E₀`. -/
 noncomputable instance instZero : Zero (Completion A E₀) where zero := ofCompletion 0
+
 /-- Addition on `PaperLib.CStarModule.Completion A E₀`. -/
 noncomputable instance instAdd : Add (Completion A E₀) where
   add x y := ofCompletion (x.toUniformCompletion + y.toUniformCompletion)
+
 /-- Negation on `PaperLib.CStarModule.Completion A E₀`. -/
 noncomputable instance instNeg : Neg (Completion A E₀) where
   neg x := ofCompletion (-x.toUniformCompletion)
+
 /-- Subtraction on `PaperLib.CStarModule.Completion A E₀`. -/
 noncomputable instance instSub : Sub (Completion A E₀) where
   sub x y := ofCompletion (x.toUniformCompletion - y.toUniformCompletion)
+
 /-- Natural-number scalar multiplication on `PaperLib.CStarModule.Completion A E₀`. -/
 noncomputable instance instSMulNat : SMul ℕ (Completion A E₀) where
   smul n x := ofCompletion (n • x.toUniformCompletion)
+
 /-- Integer scalar multiplication on `PaperLib.CStarModule.Completion A E₀`. -/
 noncomputable instance instSMulInt : SMul ℤ (Completion A E₀) where
   smul n x := ofCompletion (n • x.toUniformCompletion)
@@ -150,8 +155,10 @@ noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (Completion A
     toUniformAddEquiv.toAddMonoidHom toUniformCompletion.injective
 
 lemma norm_def (x : Completion A E₀) : ‖x‖ = ‖x.toUniformCompletion‖ := rfl
+
 @[simp, grind =] lemma norm_toUniformCompletion (x : Completion A E₀) :
     ‖x.toUniformCompletion‖ = ‖x‖ := rfl
+
 @[simp, grind =] lemma norm_ofCompletion (x : UniformSpace.Completion E₀) :
     ‖(ofCompletion x : Completion A E₀)‖ = ‖x‖ := rfl
 

@@ -45,9 +45,11 @@ namespace CubicTensor
 
 private lemma exists_coord_ne_zero {n : ℕ} {x : Fin n → ℝ} (hx : x ≠ 0) : ∃ i : Fin n, x i ≠ 0 := by
   by_contra h; push Not at h; exact hx (funext h)
+
 private lemma single_one_nonneg {n : ℕ} (i j : Fin n) :
     0 ≤ (Pi.single i (1 : ℝ) : Fin n → ℝ) j := by
   by_cases hij : j = i <;> simp [hij]
+
 private lemma span_range_single_one_eq_top (n : ℕ) :
     Submodule.span ℝ (Set.range fun i : Fin n ↦ Pi.single i (1 : ℝ)) = ⊤ := by
   rw [eq_top_iff]; intro x _
@@ -105,11 +107,13 @@ theorem isSymmetric_sum {m n : ℕ} {R ι : Type*} [AddCommMonoid R] (s : Finset
     rw [Finset.sum_insert has]
     exact isSymmetric_add (hf a (Finset.mem_insert_self a s))
       (ih fun k hk ↦ hf k (Finset.mem_insert_of_mem hk))
+
 @[simp] theorem homogForm_sum {m n : ℕ} {R ι : Type*} [CommSemiring R] (s : Finset ι)
     (f : ι → CubicTensor m n R) (x : Fin n → R) :
     (∑ k ∈ s, f k).homogForm x = ∑ k ∈ s, (f k).homogForm x := by
   classical
   induction s using Finset.induction <;> simp_all
+
 @[simp] theorem vecContract_sum {m n : ℕ} {R ι : Type*} [CommSemiring R] (s : Finset ι)
     (f : ι → CubicTensor m n R) (x : Fin n → R) :
     (∑ k ∈ s, f k).vecContract x = ∑ k ∈ s, (f k).vecContract x := by
@@ -126,6 +130,7 @@ variable {m n : ℕ}
 theorem isPosSemidef_sum {ι : Type*} (s : Finset ι) {f : ι → CubicTensor m n ℝ}
     (hf : ∀ k ∈ s, (f k).IsPosSemidef) : (∑ k ∈ s, f k).IsPosSemidef :=
   fun x ↦ by rw [homogForm_sum]; exact Finset.sum_nonneg fun k hk ↦ hf k hk x
+
 /-- Simultaneous all-mode matrix congruence preserves positive semidefiniteness for any `B`. -/
 theorem isPosSemidef_allModeMatrixProd {A : CubicTensor m n ℝ} (hA : A.IsPosSemidef)
     (B : Matrix (Fin n) (Fin n) ℝ) : (A.allModeMatrixProd B).IsPosSemidef :=
@@ -147,6 +152,7 @@ theorem isPosSemidef_iff_minZEigenvalue_nonneg (hm_even : Even m) (hm : 2 ≤ m)
     {A : CubicTensor m n ℝ} (hA : A.IsSymmetric) :
     A.IsPosSemidef ↔ 0 ≤ A.minZEigenvalue := by
   rw [isPosSemidef_iff]; exact forall_homogForm_nonneg_iff_minZEigenvalue_nonneg hm_even hm hn hA
+
 /-- H-eigenvalue characterization of positive semidefiniteness for even-order (`m ≥ 2`) symmetric
 cubic tensors in dimension `n ≥ 1`. -/
 theorem isPosSemidef_iff_minHEigenvalue_nonneg (hm_even : Even m) (hm : 2 ≤ m) (hn : 0 < n)
@@ -164,8 +170,10 @@ section SymOuterPow
 `∏ k : Fin m, v (idx k)`. -/
 def symOuterPow (m : ℕ) {n : ℕ} {R : Type*} [CommSemiring R] (v : Fin n → R) :
     CubicTensor m n R := fun idx ↦ ∏ k : Fin m, v (idx k)
+
 theorem symOuterPow_def (m : ℕ) {n : ℕ} {R : Type*} [CommSemiring R] (v : Fin n → R) :
     symOuterPow m v = fun idx ↦ ∏ k : Fin m, v (idx k) := rfl
+
 @[simp, grind =] theorem symOuterPow_apply (m : ℕ) {n : ℕ} {R : Type*} [CommSemiring R]
     (v : Fin n → R) (idx : Fin m → Fin n) : symOuterPow m v idx = ∏ k : Fin m, v (idx k) := rfl
 
@@ -174,16 +182,20 @@ theorem isSymmetric_symOuterPow (m : ℕ) {n : ℕ} {R : Type*} [CommSemiring R]
     (symOuterPow m v).IsSymmetric := by
   rw [isSymmetric_iff]; intro π idx
   simp only [symOuterPow_apply, Function.comp_apply]; exact Equiv.prod_comp π (fun k ↦ v (idx k))
+
 /-- `symOuterPow m 0 = 0` whenever `1 ≤ m`. -/
 theorem symOuterPow_zero {m n : ℕ} {R : Type*} [CommSemiring R] (hm : 1 ≤ m) :
     symOuterPow m (0 : Fin n → R) = 0 := by
   funext idx; simp [symOuterPow_apply, zero_pow (by omega : m ≠ 0)]
+
 @[simp] theorem symOuterPow_one (m : ℕ) {n : ℕ} {R : Type*} [CommSemiring R] :
     symOuterPow m (fun _ : Fin n ↦ (1 : R)) = fun _ ↦ 1 := by funext idx; simp [symOuterPow_apply]
+
 /-- Scaling homogeneity of `symOuterPow`: `(c • v)^{⊗ m} = c ^ m • v^{⊗ m}`. -/
 theorem symOuterPow_smul (m : ℕ) {n : ℕ} {R : Type*} [CommSemiring R] (c : R) (v : Fin n → R) :
     symOuterPow m (c • v) = (c ^ m) • symOuterPow m v := by
   funext idx; simp [symOuterPow_apply, Finset.prod_mul_distrib]
+
 /-- Pointwise multiplicativity of `symOuterPow`: `(u * w)^{⊗ m} = u^{⊗ m} * w^{⊗ m}`. -/
 theorem symOuterPow_mul (m : ℕ) {n : ℕ} {R : Type*} [CommSemiring R] (u w : Fin n → R) :
     symOuterPow m (u * w) = symOuterPow m u * symOuterPow m w := by
@@ -268,9 +280,11 @@ sum `∑ k : Fin r, symOuterPow m (v k)` of symmetric outer powers of entrywise 
 `v k : Fin n → ℝ`. -/
 def IsCompletelyPositive (A : CubicTensor m n ℝ) : Prop :=
   ∃ (r : ℕ) (v : Fin r → Fin n → ℝ), (∀ k i, 0 ≤ v k i) ∧ A = ∑ k : Fin r, symOuterPow m (v k)
+
 theorem isCompletelyPositive_def (A : CubicTensor m n ℝ) :
     A.IsCompletelyPositive = (∃ (r : ℕ) (v : Fin r → Fin n → ℝ),
       (∀ k i, 0 ≤ v k i) ∧ A = ∑ k : Fin r, symOuterPow m (v k)) := rfl
+
 @[simp, grind =] theorem isCompletelyPositive_iff (A : CubicTensor m n ℝ) :
     A.IsCompletelyPositive ↔ ∃ (r : ℕ) (v : Fin r → Fin n → ℝ),
       (∀ k i, 0 ≤ v k i) ∧ A = ∑ k : Fin r, symOuterPow m (v k) := Iff.rfl
@@ -282,10 +296,12 @@ def IsStronglyCompletelyPositive (A : CubicTensor m n ℝ) : Prop :=
   ∃ (r : ℕ) (v : Fin r → Fin n → ℝ),
     (∀ k i, 0 ≤ v k i) ∧ Submodule.span ℝ (Set.range v) = ⊤ ∧
       A = ∑ k : Fin r, symOuterPow m (v k)
+
 theorem isStronglyCompletelyPositive_def (A : CubicTensor m n ℝ) :
     A.IsStronglyCompletelyPositive = (∃ (r : ℕ) (v : Fin r → Fin n → ℝ),
       (∀ k i, 0 ≤ v k i) ∧ Submodule.span ℝ (Set.range v) = ⊤ ∧
         A = ∑ k : Fin r, symOuterPow m (v k)) := rfl
+
 @[simp, grind =] theorem isStronglyCompletelyPositive_iff (A : CubicTensor m n ℝ) :
     A.IsStronglyCompletelyPositive ↔ ∃ (r : ℕ) (v : Fin r → Fin n → ℝ),
       (∀ k i, 0 ≤ v k i) ∧ Submodule.span ℝ (Set.range v) = ⊤ ∧
@@ -295,18 +311,22 @@ theorem isStronglyCompletelyPositive_def (A : CubicTensor m n ℝ) :
 theorem IsStronglyCompletelyPositive.isCompletelyPositive {A : CubicTensor m n ℝ}
     (hA : A.IsStronglyCompletelyPositive) : A.IsCompletelyPositive := by
   rcases hA with ⟨r, v, hv, _, hsum⟩; exact ⟨r, v, hv, hsum⟩
+
 /-- Every completely positive tensor is symmetric. -/
 theorem IsCompletelyPositive.isSymmetric {A : CubicTensor m n ℝ} (hA : A.IsCompletelyPositive) :
     A.IsSymmetric := by
   rcases hA with ⟨r, v, _, rfl⟩; exact isSymmetric_sum _ fun k _ ↦ isSymmetric_symOuterPow m (v k)
+
 /-- Every strongly completely positive tensor is symmetric. -/
 theorem IsStronglyCompletelyPositive.isSymmetric {A : CubicTensor m n ℝ}
     (hA : A.IsStronglyCompletelyPositive) : A.IsSymmetric := hA.isCompletelyPositive.isSymmetric
+
 /-- Every completely positive tensor is entrywise nonnegative. -/
 theorem IsCompletelyPositive.apply_nonneg {A : CubicTensor m n ℝ} (hA : A.IsCompletelyPositive)
     (idx : Fin m → Fin n) : 0 ≤ A idx := by
   rcases hA with ⟨r, v, hv, rfl⟩; simp only [Finset.sum_apply, symOuterPow_apply]
   exact Finset.sum_nonneg fun k _ ↦ Finset.prod_nonneg fun j _ ↦ hv k (idx j)
+
 /-- Every completely positive tensor is copositive. -/
 theorem IsCompletelyPositive.isCopositive {A : CubicTensor m n ℝ} (hA : A.IsCompletelyPositive) :
     A.IsCopositive := by
@@ -317,9 +337,11 @@ theorem IsCompletelyPositive.isCopositive {A : CubicTensor m n ℝ} (hA : A.IsCo
 /-- The zero cubic tensor is completely positive. -/
 theorem isCompletelyPositive_zero : (0 : CubicTensor m n ℝ).IsCompletelyPositive :=
   ⟨0, Fin.elim0, fun k ↦ k.elim0, by simp⟩
+
 /-- The outer power `symOuterPow m v` of a nonnegative vector `v` is completely positive. -/
 theorem isCompletelyPositive_symOuterPow {v : Fin n → ℝ} (hv : ∀ i, 0 ≤ v i) :
     (symOuterPow m v).IsCompletelyPositive := ⟨1, fun _ ↦ v, fun _ i ↦ hv i, by simp⟩
+
 /-- The all-ones tensor `fun _ ↦ 1` is completely positive for every order `m` and dimension `n`. -/
 theorem isCompletelyPositive_const_one :
     IsCompletelyPositive (fun _ : Fin m → Fin n ↦ (1 : ℝ)) := by
@@ -334,6 +356,7 @@ theorem IsCompletelyPositive.add {A B : CubicTensor m n ℝ} (hA : A.IsCompletel
     | left p => simpa using hv₁ p i
     | right q => simpa using hv₂ q i
   · rw [Fin.sum_univ_add]; simp
+
 /-- Adding a completely positive tensor to a strongly completely positive tensor yields a strongly
 completely positive tensor. -/
 theorem IsStronglyCompletelyPositive.add_of_isCompletelyPositive {A B : CubicTensor m n ℝ}
@@ -348,6 +371,7 @@ theorem IsStronglyCompletelyPositive.add_of_isCompletelyPositive {A B : CubicTen
   · rw [eq_top_iff, ← hspan₁]; refine Submodule.span_mono ?_
     rintro _ ⟨p, rfl⟩; exact ⟨Fin.castAdd r₂ p, by simp [v]⟩
   · rw [Fin.sum_univ_add]; simp [v]
+
 /-- Sum of two strongly completely positive tensors is strongly completely positive. -/
 theorem IsStronglyCompletelyPositive.add {A B : CubicTensor m n ℝ}
     (hA : A.IsStronglyCompletelyPositive) (hB : B.IsStronglyCompletelyPositive) :
@@ -387,6 +411,7 @@ theorem IsCompletelyPositive.smul (hm : 1 ≤ m) {c : ℝ} (hc : 0 ≤ c) {A : C
     (hA : A.IsCompletelyPositive) : (c • A).IsCompletelyPositive := by
   rcases hA with ⟨r, u, hu, rfl⟩
   exact isCompletelyPositive_of_sum_smul_symOuterPow hm (fun _ ↦ hc) hu Finset.smul_sum
+
 /-- Positive scalar multiplication preserves `IsStronglyCompletelyPositive` when `1 ≤ m`. -/
 theorem IsStronglyCompletelyPositive.smul (hm : 1 ≤ m) {c : ℝ} (hc : 0 < c)
     {A : CubicTensor m n ℝ} (hA : A.IsStronglyCompletelyPositive) :
@@ -394,6 +419,7 @@ theorem IsStronglyCompletelyPositive.smul (hm : 1 ≤ m) {c : ℝ} (hc : 0 < c)
   rcases hA with ⟨r, u, hu, hspan, rfl⟩
   exact isStronglyCompletelyPositive_of_sum_smul_symOuterPow hm (fun _ ↦ hc) hu hspan
     Finset.smul_sum
+
 /-- Nonnegative all-mode matrix multiplication preserves `IsCompletelyPositive`. -/
 theorem IsCompletelyPositive.allModeMatrixProd {A : CubicTensor m n ℝ}
     (hA : A.IsCompletelyPositive) {B : Matrix (Fin n) (Fin n) ℝ} (hB : ∀ i j, 0 ≤ B i j) :
@@ -412,6 +438,7 @@ theorem isCompletelyPositive_diagonal_iff (hm : 1 ≤ m) (d : Fin n → ℝ) :
   ⟨fun h i ↦ by rw [← diagonal_apply_const hm d i]; exact h.apply_nonneg (fun _ ↦ i),
     fun hd ↦ isCompletelyPositive_of_sum_smul_symOuterPow hm hd single_one_nonneg
       (diagonal_eq_sum_smul_symOuterPow hm d)⟩
+
 /-- Exact strong complete positivity criterion for diagonal cubic tensors (`1 ≤ m`). -/
 theorem isStronglyCompletelyPositive_diagonal_iff (hm : 1 ≤ m) (d : Fin n → ℝ) :
     (diagonal (m := m) d).IsStronglyCompletelyPositive ↔ ∀ i, 0 < d i := by
@@ -433,10 +460,12 @@ theorem isStronglyCompletelyPositive_diagonal_iff (hm : 1 ≤ m) (d : Fin n → 
     hspan ▸ Submodule.span_le.mpr (by rintro _ ⟨k, rfl⟩; exact hall k)
   have h1 : proj (Pi.single i (1 : ℝ)) = 0 := htop trivial
   simp [proj] at h1
+
 /-- The identity tensor `identity m n` is strongly completely positive for every `1 ≤ m`. -/
 theorem isStronglyCompletelyPositive_identity (hm : 1 ≤ m) :
     (identity m n : CubicTensor m n ℝ).IsStronglyCompletelyPositive := by
   rw [identity_def, isStronglyCompletelyPositive_diagonal_iff hm]; exact fun _ ↦ zero_lt_one
+
 /-- The identity tensor `identity m n` is completely positive for every `1 ≤ m`. -/
 theorem isCompletelyPositive_identity (hm : 1 ≤ m) :
     (identity m n : CubicTensor m n ℝ).IsCompletelyPositive :=
@@ -504,10 +533,13 @@ variable {m n : ℕ}
 /-- Entrywise application of a function `f : R → S` to a cubic tensor `A : CubicTensor m n R`. -/
 def entryMap {R S : Type*} (A : CubicTensor m n R) (f : R → S) : CubicTensor m n S :=
   fun idx ↦ f (A idx)
+
 theorem entryMap_def {R S : Type*} (A : CubicTensor m n R) (f : R → S) :
     A.entryMap f = fun idx ↦ f (A idx) := rfl
+
 @[simp, grind =] theorem entryMap_apply {R S : Type*} (A : CubicTensor m n R) (f : R → S)
     (idx : Fin m → Fin n) : A.entryMap f idx = f (A idx) := rfl
+
 /-- `entryMap` preserves symmetry of cubic tensors. -/
 theorem IsSymmetric.entryMap {R S : Type*} {A : CubicTensor m n R} (hA : A.IsSymmetric)
     (f : R → S) : (A.entryMap f).IsSymmetric := fun π idx ↦ congrArg f (hA π idx)
@@ -515,31 +547,39 @@ theorem IsSymmetric.entryMap {R S : Type*} {A : CubicTensor m n R} (hA : A.IsSym
 /-- Entrywise Schur / Hadamard product `(A ∘ B) idx = A idx * B idx` of two cubic tensors. -/
 def hadamardProd {R : Type*} [Mul R] (A B : CubicTensor m n R) : CubicTensor m n R :=
   fun idx ↦ A idx * B idx
+
 theorem hadamardProd_def {R : Type*} [Mul R] (A B : CubicTensor m n R) :
     A.hadamardProd B = fun idx ↦ A idx * B idx := rfl
+
 @[simp, grind =] theorem hadamardProd_apply {R : Type*} [Mul R] (A B : CubicTensor m n R)
     (idx : Fin m → Fin n) : (A.hadamardProd B) idx = A idx * B idx := rfl
+
 /-- Commutativity of `hadamardProd` over a commutative magma. -/
 theorem hadamardProd_comm {R : Type*} [CommMagma R] (A B : CubicTensor m n R) :
     A.hadamardProd B = B.hadamardProd A := funext fun idx ↦ mul_comm (A idx) (B idx)
+
 /-- Associativity of `hadamardProd` over a semigroup. -/
 theorem hadamardProd_assoc {R : Type*} [Semigroup R] (A B C : CubicTensor m n R) :
     (A.hadamardProd B).hadamardProd C = A.hadamardProd (B.hadamardProd C) :=
   funext fun idx ↦ mul_assoc (A idx) (B idx) (C idx)
+
 /-- Left distributivity of `hadamardProd` over finite sums. -/
 theorem hadamardProd_sum {R ι : Type*} [NonUnitalNonAssocSemiring R] (A : CubicTensor m n R)
     (s : Finset ι) (f : ι → CubicTensor m n R) :
     A.hadamardProd (∑ k ∈ s, f k) = ∑ k ∈ s, A.hadamardProd (f k) := by
   funext idx; simp [Finset.mul_sum]
+
 /-- Right distributivity of `hadamardProd` over finite sums. -/
 theorem sum_hadamardProd {R ι : Type*} [NonUnitalNonAssocSemiring R] (s : Finset ι)
     (f : ι → CubicTensor m n R) (B : CubicTensor m n R) :
     (∑ k ∈ s, f k).hadamardProd B = ∑ k ∈ s, (f k).hadamardProd B := by
   funext idx; simp [Finset.sum_mul]
+
 /-- `hadamardProd` preserves tensor symmetry. -/
 theorem IsSymmetric.hadamardProd {R : Type*} [Mul R] {A B : CubicTensor m n R}
     (hA : A.IsSymmetric) (hB : B.IsSymmetric) : (A.hadamardProd B).IsSymmetric :=
   fun π idx ↦ congrArg₂ (· * ·) (hA π idx) (hB π idx)
+
 /-- Hadamard product of two rank-1 outer powers equals the outer power of their pointwise
 product. -/
 theorem hadamardProd_symOuterPow {R : Type*} [CommSemiring R] (u w : Fin n → R) :
@@ -549,20 +589,27 @@ theorem hadamardProd_symOuterPow {R : Type*} [CommSemiring R] (u w : Fin n → R
 /-- Entrywise natural-number Hadamard power `(A.hadamardPow k) idx = (A idx) ^ k`. -/
 def hadamardPow {R : Type*} [Monoid R] (A : CubicTensor m n R) (k : ℕ) : CubicTensor m n R :=
   fun idx ↦ (A idx) ^ k
+
 theorem hadamardPow_def {R : Type*} [Monoid R] (A : CubicTensor m n R) (k : ℕ) :
     A.hadamardPow k = fun idx ↦ (A idx) ^ k := rfl
+
 @[simp, grind =] theorem hadamardPow_apply {R : Type*} [Monoid R] (A : CubicTensor m n R) (k : ℕ)
     (idx : Fin m → Fin n) : (A.hadamardPow k) idx = (A idx) ^ k := rfl
+
 @[simp] theorem hadamardPow_zero {R : Type*} [Monoid R] (A : CubicTensor m n R) :
     A.hadamardPow 0 = fun _ ↦ 1 := by funext idx; simp
+
 @[simp] theorem hadamardPow_one {R : Type*} [Monoid R] (A : CubicTensor m n R) :
     A.hadamardPow 1 = A := by funext idx; simp
+
 /-- Successor recurrence `A.hadamardPow (k + 1) = (A.hadamardPow k).hadamardProd A`. -/
 theorem hadamardPow_succ {R : Type*} [Monoid R] (A : CubicTensor m n R) (k : ℕ) :
     A.hadamardPow (k + 1) = (A.hadamardPow k).hadamardProd A := by funext idx; simp [pow_succ]
+
 /-- `hadamardPow` preserves tensor symmetry. -/
 theorem IsSymmetric.hadamardPow {R : Type*} [Monoid R] {A : CubicTensor m n R}
     (hA : A.IsSymmetric) (k : ℕ) : (A.hadamardPow k).IsSymmetric := hA.entryMap (· ^ k)
+
 /-- Hadamard power of `symOuterPow m v` equals `symOuterPow m (powVec k v)`. -/
 theorem hadamardPow_symOuterPow {R : Type*} [CommSemiring R] (v : Fin n → R) (k : ℕ) :
     (symOuterPow m v).hadamardPow k = symOuterPow m (powVec k v) := by
@@ -571,19 +618,26 @@ theorem hadamardPow_symOuterPow {R : Type*} [CommSemiring R] (v : Fin n → R) (
 /-- Entrywise real Hadamard power `(A.hadamardRpow r) idx = (A idx) ^ r` over `ℝ`. -/
 noncomputable def hadamardRpow (A : CubicTensor m n ℝ) (r : ℝ) : CubicTensor m n ℝ :=
   fun idx ↦ (A idx) ^ r
+
 theorem hadamardRpow_def (A : CubicTensor m n ℝ) (r : ℝ) :
     A.hadamardRpow r = fun idx ↦ (A idx) ^ r := rfl
+
 @[simp, grind =] theorem hadamardRpow_apply (A : CubicTensor m n ℝ) (r : ℝ)
     (idx : Fin m → Fin n) : (A.hadamardRpow r) idx = (A idx) ^ r := rfl
+
 @[simp] theorem hadamardRpow_zero (A : CubicTensor m n ℝ) :
     A.hadamardRpow 0 = fun _ ↦ 1 := by funext idx; simp
+
 @[simp] theorem hadamardRpow_one (A : CubicTensor m n ℝ) :
     A.hadamardRpow 1 = A := by funext idx; simp
+
 @[simp] theorem hadamardRpow_natCast (A : CubicTensor m n ℝ) (k : ℕ) :
     A.hadamardRpow (k : ℝ) = A.hadamardPow k := by funext idx; simp [Real.rpow_natCast]
+
 /-- `hadamardRpow` preserves tensor symmetry. -/
 theorem IsSymmetric.hadamardRpow {A : CubicTensor m n ℝ} (hA : A.IsSymmetric) (r : ℝ) :
     (A.hadamardRpow r).IsSymmetric := hA.entryMap (· ^ r)
+
 /-- Entrywise nonnegativity of `A.hadamardRpow r` for nonnegative `A`. -/
 theorem hadamardRpow_nonneg {A : CubicTensor m n ℝ} (hA : ∀ idx, 0 ≤ A idx) (r : ℝ)
     (idx : Fin m → Fin n) : 0 ≤ (A.hadamardRpow r) idx := Real.rpow_nonneg (hA idx) r
@@ -609,9 +663,11 @@ entrywise nonnegative, and `(A.hadamardRpow r).IsPosSemidef` holds for every rea
 def IsInfinitelyDivisible (A : CubicTensor m n ℝ) : Prop :=
   A.IsSymmetric ∧ A.IsPosSemidef ∧ (∀ idx, 0 ≤ A idx) ∧
     ∀ r : ℝ, 0 ≤ r → (A.hadamardRpow r).IsPosSemidef
+
 theorem isInfinitelyDivisible_def (A : CubicTensor m n ℝ) :
     A.IsInfinitelyDivisible = (A.IsSymmetric ∧ A.IsPosSemidef ∧ (∀ idx, 0 ≤ A idx) ∧
       ∀ r : ℝ, 0 ≤ r → (A.hadamardRpow r).IsPosSemidef) := rfl
+
 @[simp, grind =] theorem isInfinitelyDivisible_iff (A : CubicTensor m n ℝ) :
     A.IsInfinitelyDivisible ↔ A.IsSymmetric ∧ A.IsPosSemidef ∧ (∀ idx, 0 ≤ A idx) ∧
       ∀ r : ℝ, 0 ≤ r → (A.hadamardRpow r).IsPosSemidef := Iff.rfl
@@ -619,16 +675,20 @@ theorem isInfinitelyDivisible_def (A : CubicTensor m n ℝ) :
 /-- An infinitely divisible tensor is symmetric. -/
 theorem IsInfinitelyDivisible.isSymmetric {A : CubicTensor m n ℝ} (hA : A.IsInfinitelyDivisible) :
     A.IsSymmetric := hA.1
+
 /-- An infinitely divisible tensor is positive semidefinite. -/
 theorem IsInfinitelyDivisible.isPosSemidef {A : CubicTensor m n ℝ} (hA : A.IsInfinitelyDivisible) :
     A.IsPosSemidef := hA.2.1
+
 /-- An infinitely divisible tensor is entrywise nonnegative. -/
 theorem IsInfinitelyDivisible.apply_nonneg {A : CubicTensor m n ℝ} (hA : A.IsInfinitelyDivisible)
     (idx : Fin m → Fin n) : 0 ≤ A idx := hA.2.2.1 idx
+
 /-- Every nonnegative real Hadamard power of an infinitely divisible tensor is `IsPosSemidef`. -/
 theorem IsInfinitelyDivisible.isPosSemidef_hadamardRpow {A : CubicTensor m n ℝ}
     (hA : A.IsInfinitelyDivisible) {r : ℝ} (hr : 0 ≤ r) : (A.hadamardRpow r).IsPosSemidef :=
   hA.2.2.2 r hr
+
 /-- Every natural-number Hadamard power of an infinitely divisible tensor is `IsPosSemidef`. -/
 theorem IsInfinitelyDivisible.isPosSemidef_hadamardPow {A : CubicTensor m n ℝ}
     (hA : A.IsInfinitelyDivisible) (k : ℕ) : (A.hadamardPow k).IsPosSemidef := by
@@ -696,6 +756,7 @@ theorem IsCompletelyPositive.hadamardPow {A : CubicTensor m n ℝ} (hA : A.IsCom
   induction k with
   | zero => rw [hadamardPow_zero]; exact isCompletelyPositive_const_one
   | succ k ih => rw [hadamardPow_succ]; exact ih.hadamardProd hA
+
 /-- Positive natural-number Hadamard powers (`1 ≤ k`) preserve `IsStronglyCompletelyPositive`
 (Luo–Qi 2016). -/
 theorem IsStronglyCompletelyPositive.hadamardPow {A : CubicTensor m n ℝ}
@@ -725,6 +786,7 @@ theorem isInfinitelyDivisible_symOuterPow (he : Even m) {v : Fin n → ℝ} (hv 
     (isCompletelyPositive_symOuterPow hv).apply_nonneg fun r _ ↦ ?_
   rw [hadamardRpow_symOuterPow hv]; exact isCompletelyPositive_symOuterPow fun i ↦
     Real.rpow_nonneg (hv i) r
+
 /-- Every even-order (`1 ≤ m`) nonnegative diagonal tensor `diagonal d` is infinitely divisible. -/
 theorem isInfinitelyDivisible_diagonal (he : Even m) (hm : 1 ≤ m) {d : Fin n → ℝ}
     (hd : ∀ i, 0 ≤ d i) : (diagonal (m := m) d).IsInfinitelyDivisible := by
@@ -736,6 +798,7 @@ theorem isInfinitelyDivisible_diagonal (he : Even m) (hm : 1 ≤ m) {d : Fin n �
     · rfl
     · exact Real.zero_rpow hr.ne'
   rw [hrpow, isCompletelyPositive_diagonal_iff hm]; exact fun i ↦ Real.rpow_nonneg (hd i) r
+
 /-- The even-order (`1 ≤ m`) identity cubic tensor `identity m n` is infinitely divisible. -/
 theorem isInfinitelyDivisible_identity (he : Even m) (hm : 1 ≤ m) :
     (identity m n : CubicTensor m n ℝ).IsInfinitelyDivisible := by
@@ -849,8 +912,10 @@ be positive semidefinite: entries are `3` when `countModeIdx idx 0 = 4`, `-2` wh
 `countModeIdx idx 0 = 3`, and `1` otherwise. -/
 def posDefNotHadamardSqWitness : CubicTensor 4 2 ℝ :=
   fun idx ↦ if countModeIdx idx 0 = 4 then 3 else if countModeIdx idx 0 = 3 then -2 else 1
+
 theorem posDefNotHadamardSqWitness_def : posDefNotHadamardSqWitness =
     fun idx ↦ if countModeIdx idx 0 = 4 then 3 else if countModeIdx idx 0 = 3 then -2 else 1 := rfl
+
 @[simp, grind =] theorem posDefNotHadamardSqWitness_apply (idx : Fin 4 → Fin 2) :
     posDefNotHadamardSqWitness idx =
       if countModeIdx idx 0 = 4 then 3 else if countModeIdx idx 0 = 3 then -2 else 1 := rfl
@@ -858,6 +923,7 @@ theorem posDefNotHadamardSqWitness_def : posDefNotHadamardSqWitness =
 /-- `posDefNotHadamardSqWitness` is a symmetric order-4 cubic tensor. -/
 theorem isSymmetric_posDefNotHadamardSqWitness : posDefNotHadamardSqWitness.IsSymmetric := by
   rw [isSymmetric_iff]; intro π idx; simp [posDefNotHadamardSqWitness_apply]
+
 /-- Explicit quartic homogeneous form of `posDefNotHadamardSqWitness`:
 `3 * x 0 ^ 4 - 8 * x 0 ^ 3 * x 1 + 6 * x 0 ^ 2 * x 1 ^ 2 + 4 * x 0 * x 1 ^ 3 + x 1 ^ 4`. -/
 theorem homogForm_posDefNotHadamardSqWitness (x : Fin 2 → ℝ) :
@@ -905,19 +971,23 @@ theorem not_isCompletelyPositive_posDefNotHadamardSqWitness :
     ¬ posDefNotHadamardSqWitness.IsCompletelyPositive := fun hcp ↦
   not_isPosSemidef_hadamardPow_two_posDefNotHadamardSqWitness
     ((hcp.hadamardPow 2).isPosSemidef (by decide))
+
 /-- Non-vacuity and separation witnesses for `IsPosSemidef`, `IsCompletelyPositive`,
 `IsStronglyCompletelyPositive`, and `IsInfinitelyDivisible` on `CubicTensor 4 2 ℝ`. -/
 theorem exists_isPosSemidef_four_two : ∃ A : CubicTensor 4 2 ℝ, A.IsPosSemidef :=
   ⟨identity 4 2, (isCompletelyPositive_identity (by decide)).isPosSemidef (by decide)⟩
+
 /-- Negative witness for `IsPosSemidef` on `CubicTensor 4 2 ℝ`. -/
 theorem exists_not_isPosSemidef_four_two : ∃ A : CubicTensor 4 2 ℝ, ¬ A.IsPosSemidef :=
   ⟨posDefNotHadamardSqWitness.hadamardPow 2,
     not_isPosSemidef_hadamardPow_two_posDefNotHadamardSqWitness⟩
+
 /-- Strict separation: `fun _ ↦ 1` in `CubicTensor 4 2 ℝ` is CP yet not strongly CP. -/
 theorem exists_isCompletelyPositive_not_isStronglyCompletelyPositive_four_two :
     ∃ A : CubicTensor 4 2 ℝ, A.IsCompletelyPositive ∧ ¬ A.IsStronglyCompletelyPositive :=
   ⟨fun _ ↦ 1, isCompletelyPositive_const_one,
     not_isStronglyCompletelyPositive_const_one (by decide : 2 ≤ 4) (by decide : 2 ≤ 2)⟩
+
 /-- Strict separation: symmetric and `IsPosDef`, yet not CP and failing `IsPosSemidef` on its
 Hadamard square. -/
 theorem exists_isPosDef_not_isPosSemidef_hadamardPow_two :
@@ -926,6 +996,7 @@ theorem exists_isPosDef_not_isPosSemidef_hadamardPow_two :
   ⟨posDefNotHadamardSqWitness, isSymmetric_posDefNotHadamardSqWitness,
     isPosDef_posDefNotHadamardSqWitness, not_isCompletelyPositive_posDefNotHadamardSqWitness,
     not_isPosSemidef_hadamardPow_two_posDefNotHadamardSqWitness⟩
+
 /-- Positive and negative witnesses for `IsInfinitelyDivisible` on `CubicTensor 4 2 ℝ`. -/
 theorem exists_isInfinitelyDivisible_and_not_four_two :
     (∃ A : CubicTensor 4 2 ℝ, A.IsInfinitelyDivisible) ∧

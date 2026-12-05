@@ -74,12 +74,15 @@ variable {T : ℝ} {ξ : Ω → Euc(d)} {f₁ : Euc(d) → Euc(d)} {χ : ℝ →
       (∀ t ∈ Icc 0 T, ∀ ω,
         Y t ω = ξ ω + (∫ s in (0 : ℝ)..t, f₁ (Y (χ s) ω)) + Matrix.toEuclideanLin B (W t ω)) := by
   rfl
+
 theorem IsAdditiveNoiseProcess.continuousOn_path (hY : IsAdditiveNoiseProcess T ξ f₁ χ B W Y)
     (ω : Ω) : ContinuousOn (fun t ↦ Y t ω) (Icc 0 T) := hY.1 ω
+
 theorem IsAdditiveNoiseProcess.eq_add_integral (hY : IsAdditiveNoiseProcess T ξ f₁ χ B W Y)
     {t : ℝ} (ht : t ∈ Icc 0 T) (ω : Ω) :
     Y t ω = ξ ω + (∫ s in (0 : ℝ)..t, f₁ (Y (χ s) ω)) + Matrix.toEuclideanLin B (W t ω) :=
   hY.2 t ht ω
+
 theorem IsAdditiveNoiseProcess.eval_zero (hT : 0 ≤ T) (hY : IsAdditiveNoiseProcess T ξ f₁ χ B W Y)
     {ω : Ω} (hW0 : W 0 ω = 0) : Y 0 ω = ξ ω := by
   simpa [hW0] using hY.eq_add_integral ⟨le_rfl, hT⟩ ω
@@ -105,40 +108,53 @@ theorem exists_not_isAdditiveNoiseProcess (hd : 0 < d) {T : ℝ} (hT : 0 ≤ T) 
 
 /-- Left-endpoint uniform grid floor `χ_h(t) = h * ⌊t / h⌋₊` (`0` when `t < 0` or `h ≤ 0`). -/
 noncomputable def eulerGridFloor (h t : ℝ) : ℝ := if h ≤ 0 then 0 else h * (⌊t / h⌋₊ : ℝ)
+
 theorem eulerGridFloor_def (h t : ℝ) :
     eulerGridFloor h t = if h ≤ 0 then 0 else h * (⌊t / h⌋₊ : ℝ) := by rfl
+
 theorem eulerGridFloor_of_pos {h : ℝ} (hh : 0 < h) (t : ℝ) :
     eulerGridFloor h t = h * (⌊t / h⌋₊ : ℝ) := by
   rw [eulerGridFloor_def, ite_eq_right (not_le.mpr hh)]
+
 @[simp, grind =] theorem eulerGridFloor_of_nonpos {h : ℝ} (hh : h ≤ 0) (t : ℝ) :
     eulerGridFloor h t = 0 := by rw [eulerGridFloor_def, ite_eq_left hh]
+
 @[simp, grind =] theorem eulerGridFloor_zero (h : ℝ) : eulerGridFloor h 0 = 0 := by
   by_cases hh : h ≤ 0 <;> simp [eulerGridFloor_def, hh]
+
 theorem eulerGridFloor_of_nonpos_right (h : ℝ) {t : ℝ} (ht : t ≤ 0) : eulerGridFloor h t = 0 := by
   by_cases hh : h ≤ 0; · exact eulerGridFloor_of_nonpos hh t
   push Not at hh
   simp [eulerGridFloor_of_pos hh, Nat.floor_of_nonpos (div_nonpos_of_nonpos_of_nonneg ht hh.le)]
+
 theorem eulerGridFloor_nonneg (h t : ℝ) : 0 ≤ eulerGridFloor h t := by
   by_cases hh : h ≤ 0; · simp [hh]
   push Not at hh; rw [eulerGridFloor_of_pos hh]; positivity
+
 theorem eulerGridFloor_le (h : ℝ) {t : ℝ} (ht : 0 ≤ t) : eulerGridFloor h t ≤ t := by
   by_cases hh : h ≤ 0; · simpa [hh] using ht
   push Not at hh; rw [eulerGridFloor_of_pos hh, mul_comm]
   exact (le_div_iff₀ hh).mp (Nat.floor_le (div_nonneg ht hh.le))
+
 theorem eulerGridFloor_mem_Icc (h : ℝ) {t : ℝ} (ht : 0 ≤ t) : eulerGridFloor h t ∈ Icc 0 t :=
   ⟨eulerGridFloor_nonneg h t, eulerGridFloor_le h ht⟩
+
 theorem lt_eulerGridFloor_add {h : ℝ} (hh : 0 < h) (t : ℝ) : t < eulerGridFloor h t + h := by
   rw [eulerGridFloor_of_pos hh]; linarith [(div_lt_iff₀ hh).mp (Nat.lt_floor_add_one (t / h))]
+
 theorem sub_eulerGridFloor_le {h : ℝ} (hh : 0 < h) (t : ℝ) : t - eulerGridFloor h t ≤ h :=
   sub_le_iff_le_add'.mpr (lt_eulerGridFloor_add hh t).le
+
 @[simp, grind =] theorem eulerGridFloor_nat_mul {h : ℝ} (hh : 0 < h) (k : ℕ) :
     eulerGridFloor h ((k : ℝ) * h) = (k : ℝ) * h := by
   rw [eulerGridFloor_of_pos hh, mul_div_cancel_right₀ (k : ℝ) hh.ne', Nat.floor_natCast, mul_comm]
+
 theorem eulerGridFloor_eq_of_mem_Ico {h s : ℝ} (hh : 0 < h) (k : ℕ)
     (hs : s ∈ Ico ((k : ℝ) * h) (((k : ℝ) + 1) * h)) : eulerGridFloor h s = (k : ℝ) * h := by
   rw [eulerGridFloor_of_pos hh]; have h1 : (k : ℝ) ≤ s / h := (le_div_iff₀ hh).mpr hs.1
   rw [(Nat.floor_eq_iff ((Nat.cast_nonneg k).trans h1)).mpr ⟨h1, (div_lt_iff₀ hh).mpr hs.2⟩,
     mul_comm]
+
 @[fun_prop] theorem measurable_eulerGridFloor (h : ℝ) : Measurable (eulerGridFloor h) := by
   by_cases hh : h ≤ 0; · exact (funext (eulerGridFloor_of_nonpos hh)).symm ▸ measurable_const
   push Not at hh
@@ -158,6 +174,7 @@ structure IsAdditiveNoiseEuler (T h : ℝ) (ξ : Ω → Euc(d)) (f₁ : Euc(d) �
   exact_process : IsAdditiveNoiseProcess T ξ f₁ id B W X
   /-- `Y` solves the Euler–Maruyama integral equation (`χ = eulerGridFloor h`) on `[0, T]`. -/
   euler_process : IsAdditiveNoiseProcess T ξ f₁ (eulerGridFloor h) B W Y
+
 @[simp, grind =] theorem isAdditiveNoiseEuler_iff {T h : ℝ} {ξ : Ω → Euc(d)}
     {f₁ : Euc(d) → Euc(d)} {B : Matrix (Fin d) (Fin m) ℝ} {W : ℝ → Ω → Euc(m)}
     {X Y : ℝ → Ω → Euc(d)} :
@@ -206,17 +223,20 @@ private lemma intervalIntegrable_comp_Icc_of_norm_le {E F : Type*} [NormedAddCom
   calc ‖f₁ (g (χ s))‖ ≤ C₀ + C₁ * ‖g (χ s)‖ := hf₁_g _
     _ ≤ C₀ + |C₁| * ‖g (χ s)‖ := by gcongr; exact le_abs_self C₁
     _ ≤ C₀ + |C₁| * |M| := by gcongr; exact hgx.trans (le_abs_self M)
+
 private lemma intervalIntegrable_comp_Icc {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     [BorelSpace E] [SecondCountableTopology E] {T : ℝ} {g : ℝ → E} (hg : ContinuousOn g (Icc 0 T))
     {χ : ℝ → ℝ} (hχ : Measurable χ) (hχ_mem : ∀ s ∈ Icc 0 T, χ s ∈ Icc 0 T) {u : ℝ}
     (hu : u ∈ Icc 0 T) : IntervalIntegrable (fun s ↦ g (χ s)) volume 0 u :=
   intervalIntegrable_comp_Icc_of_norm_le hg hχ hχ_mem measurable_id (C₀ := 0) (C₁ := 1)
     (fun _ ↦ by simp) hu
+
 private lemma memLp_of_eLpNorm'_lt_top {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {f : Ω → ℝ} {q : ℝ} (hq : 0 < q) (hf_meas : Measurable f) (hlt : eLpNorm' f q P < ⊤) :
     MemLp f (ENNReal.ofReal q) P := memLp_iff.mpr <| by
   rwa [eLpNorm_eq_eLpNorm' (ENNReal.ofReal_pos.mpr hq).ne' ENNReal.ofReal_ne_top
     hf_meas.aestronglyMeasurable, ENNReal.toReal_ofReal hq.le]
+
 private lemma eLpNorm'_memLp_eq_rpow_integral {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {f : Ω → ℝ} {q : ℝ} (hq : 0 < q) (hf_nn : ∀ ω, 0 ≤ f ω) (hf : MemLp f (ENNReal.ofReal q) P) :
     eLpNorm' f q P = ENNReal.ofReal ((∫ ω, f ω ^ q ∂P) ^ (1 / q)) := by
@@ -234,6 +254,7 @@ private lemma eLpNorm'_memLp_eq_rpow_integral {Ω : Type*} [MeasurableSpace Ω] 
     (.of_forall fun ω ↦ Real.rpow_nonneg (hf_nn ω) q),
     ENNReal.ofReal_rpow_of_nonneg (integral_nonneg fun ω ↦ Real.rpow_nonneg (hf_nn ω) q)
       (by positivity)]
+
 private lemma rpow_integral_le_of_eLpNorm'_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {f : Ω → ℝ} {q b : ℝ} (hq : 0 < q) (hb : 0 ≤ b) (hf_nn : ∀ ω, 0 ≤ f ω)
     (hf_meas : Measurable f) (hle : eLpNorm' f q P ≤ ENNReal.ofReal b) :
@@ -241,11 +262,13 @@ private lemma rpow_integral_le_of_eLpNorm'_le {Ω : Type*} [MeasurableSpace Ω] 
   rw [eLpNorm'_memLp_eq_rpow_integral hq hf_nn
     (memLp_of_eLpNorm'_lt_top hq hf_meas (hle.trans_lt ENNReal.ofReal_lt_top))] at hle
   exact (ENNReal.ofReal_le_ofReal_iff hb).mp hle
+
 private lemma sSup_rpow_norm_nonneg {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     (P : Measure Ω) (Y : ℝ → Ω → E) (q : ℝ) (s : Set ℝ) :
     0 ≤ sSup ((fun r ↦ (∫ ω, ‖Y r ω‖ ^ q ∂P) ^ (1 / q)) '' s) :=
   Real.sSup_nonneg fun _ ⟨_, _, h⟩ ↦
     h ▸ Real.rpow_nonneg (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) q) _
+
 private lemma eLpNorm'_intervalIntegral_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [SFinite P] {u q : ℝ} (hu : 0 ≤ u) (hq : 1 ≤ q) {g : ℝ → Ω → ℝ} (hg_nn : ∀ s ω, 0 ≤ g s ω)
     (hg_meas : Measurable (Function.uncurry g))
@@ -264,6 +287,7 @@ private lemma eLpNorm'_intervalIntegral_le {Ω : Type*} [MeasurableSpace Ω] {P 
         (.of_forall fun s ↦ hg_nn s ω)]
     exact lintegral_congr fun s ↦ by rw [← ofReal_norm, Real.norm_of_nonneg (hg_nn s ω)]
   exact hlhs ▸ hmink.trans_eq (lintegral_congr fun s ↦ (eLpNorm'_eq_lintegral_eNorm (g s) q P).symm)
+
 private lemma measurable_intervalIntegral_nonneg {Ω : Type*} [MeasurableSpace Ω] {u : ℝ}
     (hu : 0 ≤ u) {g : ℝ → Ω → ℝ} (hg_nn : ∀ s ω, 0 ≤ g s ω)
     (hg_meas : Measurable (Function.uncurry g))
@@ -277,6 +301,7 @@ private lemma measurable_intervalIntegral_nonneg {Ω : Type*} [MeasurableSpace �
       (.of_forall fun s ↦ hg_nn s ω), ENNReal.toReal_ofReal (integral_nonneg fun s ↦ hg_nn s ω)]
   exact heq ▸ (((hg_meas.comp measurable_swap).ennreal_ofReal).lintegral_prod_right'
     (ν := ν)).ennreal_toReal
+
 private lemma eLpNorm'_le_of_add_four_nonneg {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {q c : ℝ} (hq : 1 ≤ q) (hc : 0 ≤ c) {f₀ f₁ f₂ f₃ : Ω → ℝ}
     (hf₀_nn : ∀ ω, 0 ≤ f₀ ω) (hf₁_m : AEStronglyMeasurable f₁ P) (hf₂_m : AEStronglyMeasurable f₂ P)
@@ -303,6 +328,7 @@ private lemma eLpNorm'_le_of_add_four_nonneg {Ω : Type*} [MeasurableSpace Ω] {
     (add_le_add (add_le_add (add_le_add hb₁ hc_eLp.le) hb₂) hb₃).trans_eq ?_
   rw [← ENNReal.ofReal_add hb₁_nn hc, ← ENNReal.ofReal_add (add_nonneg hb₁_nn hc) hb₂_nn,
     ← ENNReal.ofReal_add (add_nonneg (add_nonneg hb₁_nn hc) hb₂_nn) hb₃_nn]
+
 private lemma eLpNorm'_const_mul_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {q c b : ℝ}
     (hq : 0 < q) (hc : 0 ≤ c) {f : Ω → ℝ} (hf : eLpNorm' f q P ≤ ENNReal.ofReal b) :
     eLpNorm' (fun ω ↦ c * f ω) q P ≤ ENNReal.ofReal (c * b) := by
@@ -539,6 +565,7 @@ private lemma intervalIntegrable_and_integral_eulerGridFloor_Icc {E : Type*} [No
   exact ⟨intervalIntegrable_const.congr_ae ((ae_restrict_iff' measurableSet_uIoc).mpr
       (h_ae.mono fun s hs h_mem ↦ (hs h_mem).symm)),
     by rw [intervalIntegral.integral_congr_ae h_ae, intervalIntegral.integral_const]⟩
+
 private lemma intervalIntegrable_and_integral_eulerGridFloor_nat_mul {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {h : ℝ} (hh : 0 < h) (k : ℕ)
     (g : ℝ → E) :
@@ -554,6 +581,7 @@ private lemma intervalIntegrable_and_integral_eulerGridFloor_nat_mul {E : Type*}
     exact ⟨ih.1.trans h2i, by
       rw [← intervalIntegral.integral_add_adjacent_intervals ih.1 h2i, ih.2, h2v,
         Finset.sum_range_succ, show ((k : ℝ) + 1) * h - (k : ℝ) * h = h by ring]⟩
+
 private lemma intervalIntegrable_and_integral_eulerGridFloor_zero {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] {h t : ℝ} (hh : 0 < h) (ht : 0 ≤ t) (g : ℝ → E) :
     IntervalIntegrable (fun s ↦ g (eulerGridFloor h s)) volume 0 t ∧
@@ -800,7 +828,9 @@ noncomputable def eulerGridState : ℕ → Euc(d)
   | 0 => x
   | k + 1 => eulerGridState k + h • f₁ (eulerGridState k) +
       Matrix.toEuclideanLin B (w (((k : ℝ) + 1) * h) - w ((k : ℝ) * h))
+
 @[simp, grind =] theorem eulerGridState_zero : eulerGridState h f₁ B w x 0 = x := by rfl
+
 @[simp, grind =] theorem eulerGridState_succ (k : ℕ) :
     eulerGridState h f₁ B w x (k + 1) = eulerGridState h f₁ B w x k +
       h • f₁ (eulerGridState h f₁ B w x k) +
@@ -811,10 +841,12 @@ noncomputable def eulerProcessPath (t : ℝ) : Euc(d) :=
   eulerGridState h f₁ B w x ⌊t / h⌋₊ +
     (t - eulerGridFloor h t) • f₁ (eulerGridState h f₁ B w x ⌊t / h⌋₊) +
     Matrix.toEuclideanLin B (w t - w (eulerGridFloor h t))
+
 theorem eulerProcessPath_def (t : ℝ) :
     eulerProcessPath h f₁ B w x t = eulerGridState h f₁ B w x ⌊t / h⌋₊ +
       (t - eulerGridFloor h t) • f₁ (eulerGridState h f₁ B w x ⌊t / h⌋₊) +
       Matrix.toEuclideanLin B (w t - w (eulerGridFloor h t)) := by rfl
+
 private lemma eulerGridState_eq_add_sum (k : ℕ) :
     eulerGridState h f₁ B w x k = x + (∑ j ∈ Finset.range k, h • f₁ (eulerGridState h f₁ B w x j)) +
       Matrix.toEuclideanLin B (w ((k : ℝ) * h) - w 0) := by
@@ -829,6 +861,7 @@ end PathFunctional
 noncomputable def eulerProcess {Ω : Type*} (h : ℝ) (f₁ : Euc(d) → Euc(d))
     (B : Matrix (Fin d) (Fin m) ℝ) (W : ℝ → Ω → Euc(m)) (x : Euc(d)) (t : ℝ) (ω : Ω) : Euc(d) :=
   eulerProcessPath h f₁ B (fun s ↦ W s ω) x t
+
 @[simp, grind =] theorem eulerProcess_apply {Ω : Type*} (h : ℝ) (f₁ : Euc(d) → Euc(d))
     (B : Matrix (Fin d) (Fin m) ℝ) (W : ℝ → Ω → Euc(m)) (x : Euc(d)) (t : ℝ) (ω : Ω) :
     eulerProcess h f₁ B W x t ω = eulerProcessPath h f₁ B (fun s ↦ W s ω) x t := by rfl
@@ -840,9 +873,11 @@ include hh
     eulerProcessPath h f₁ B w x ((k : ℝ) * h) = eulerGridState h f₁ B w x k := by
   rw [eulerProcessPath_def, mul_div_cancel_right₀ _ hh.ne', Nat.floor_natCast,
     eulerGridFloor_nat_mul hh, sub_self, zero_smul, sub_self, map_zero, add_zero, add_zero]
+
 @[simp, grind =] theorem eulerProcessPath_eulerGridFloor (t : ℝ) :
     eulerProcessPath h f₁ B w x (eulerGridFloor h t) = eulerGridState h f₁ B w x ⌊t / h⌋₊ := by
   rw [eulerGridFloor_of_pos hh, mul_comm, eulerProcessPath_nat_mul hh]
+
 private lemma eulerProcessPath_eq_add_integral {t : ℝ} (ht : 0 ≤ t) (hw0 : w 0 = 0) :
     eulerProcessPath h f₁ B w x t =
       x + (∫ s in (0 : ℝ)..t, f₁ (eulerProcessPath h f₁ B w x (eulerGridFloor h s))) +

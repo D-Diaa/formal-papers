@@ -227,6 +227,7 @@ def equiv : RightAdjoint R H ≃ H where
 
 /-- Forward evaluation of `RightAdjoint.equiv`. -/
 @[simp, grind =] theorem equiv_apply (x : RightAdjoint R H) : equiv R H x = x.val := rfl
+
 /-- Inverse evaluation of `RightAdjoint.equiv`. -/
 @[simp, grind =] theorem equiv_symm_apply (h : H) : (equiv R H).symm h = ofVal h := rfl
 
@@ -254,9 +255,11 @@ instance instAddCommMonoid : AddCommMonoid (RightAdjoint R H) where
 
 /-- `val` of `0` in `RightAdjoint`. -/
 @[simp, grind =] theorem val_zero : (0 : RightAdjoint R H).val = 0 := rfl
+
 /-- `val` of `x + y` in `RightAdjoint`. -/
 @[simp, grind =] theorem val_add (x y : RightAdjoint R H) :
     (x + y).val = x.val + y.val := rfl
+
 /-- `val` of `n • x` in `RightAdjoint`. -/
 @[simp, grind =] theorem val_nsmul (n : ℕ) (x : RightAdjoint R H) :
     (n • x).val = n • x.val := rfl
@@ -294,6 +297,7 @@ def linearEquiv : RightAdjoint R H ≃ₗ[R] H where
 /-- Forward evaluation of `RightAdjoint.linearEquiv`. -/
 @[simp, grind =] theorem linearEquiv_apply (x : RightAdjoint R H) :
     linearEquiv R H x = x.val := rfl
+
 /-- Inverse evaluation of `RightAdjoint.linearEquiv`. -/
 @[simp, grind =] theorem linearEquiv_symm_apply (h : H) :
     (linearEquiv R H).symm h = ofVal h := rfl
@@ -325,6 +329,7 @@ noncomputable def coalgEquiv : RightAdjoint R H ≃ₗc[R] H where
 /-- Forward evaluation of `RightAdjoint.coalgEquiv`. -/
 @[simp, grind =] theorem coalgEquiv_apply (x : RightAdjoint R H) :
     coalgEquiv R H x = x.val := rfl
+
 /-- Inverse evaluation of `RightAdjoint.coalgEquiv`. -/
 @[simp, grind =] theorem coalgEquiv_symm_apply (h : H) :
     (coalgEquiv R H).symm h = ofVal h := rfl

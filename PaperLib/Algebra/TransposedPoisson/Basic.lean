@@ -56,33 +56,40 @@ variable {R A : Type*} [CommRing R] [NonUnitalCommRing A] [Module R A]
 /-- `B : A →ₗ[R] A →ₗ[R] A` satisfies `(2 : ℕ) • (z * B x y) = B (z * x) y + B x (z * y)`. -/
 def IsTransposedLeibniz (B : A →ₗ[R] A →ₗ[R] A) : Prop :=
   ∀ x y z : A, (2 : ℕ) • (z * B x y) = B (z * x) y + B x (z * y)
+
 /-- Definitional unfolding of `LinearMap.IsTransposedLeibniz`. -/
 theorem isTransposedLeibniz_def (B : A →ₗ[R] A →ₗ[R] A) :
     B.IsTransposedLeibniz = ∀ x y z : A, (2 : ℕ) • (z * B x y) = B (z * x) y + B x (z * y) := rfl
+
 /-- Characterization of `LinearMap.IsTransposedLeibniz`. -/
 @[simp, grind =] theorem isTransposedLeibniz_iff {B : A →ₗ[R] A →ₗ[R] A} :
     B.IsTransposedLeibniz ↔ ∀ x y z : A, (2 : ℕ) • (z * B x y) = B (z * x) y + B x (z * y) :=
   Iff.rfl
+
 /-- Equivalent `R`-scalar form of `LinearMap.IsTransposedLeibniz` using `(2 : R) •`. -/
 theorem isTransposedLeibniz_iff_smul_two {B : A →ₗ[R] A →ₗ[R] A} :
     B.IsTransposedLeibniz ↔ ∀ x y z : A, (2 : R) • (z * B x y) = B (z * x) y + B x (z * y) := by
   simp only [isTransposedLeibniz_iff]
   exact forall₃_congr fun _ _ _ ↦ by
     rw [← Nat.cast_ofNat (n := 2) (R := R), Nat.cast_smul_eq_nsmul]
+
 /-- Characterization of `LinearMap.IsTransposedLeibniz` when `2` is invertible in `R`. -/
 theorem isTransposedLeibniz_iff_invOf_two [Invertible (2 : R)] {B : A →ₗ[R] A →ₗ[R] A} :
     B.IsTransposedLeibniz ↔ ∀ x y z : A, z * B x y = ⅟(2 : R) • (B (z * x) y + B x (z * y)) := by
   rw [isTransposedLeibniz_iff_smul_two]
   exact forall₃_congr fun _ _ _ ↦ ⟨fun h ↦ by rw [← h, invOf_smul_smul],
     fun h ↦ by rw [h, smul_invOf_smul]⟩
+
 /-- The zero bilinear map satisfies the transposed Leibniz rule. -/
 theorem isTransposedLeibniz_zero : (0 : A →ₗ[R] A →ₗ[R] A).IsTransposedLeibniz :=
   fun _ _ _ ↦ by simp
+
 /-- Closure of `LinearMap.IsTransposedLeibniz` under addition. -/
 theorem IsTransposedLeibniz.add {B₁ B₂ : A →ₗ[R] A →ₗ[R] A}
     (h₁ : B₁.IsTransposedLeibniz) (h₂ : B₂.IsTransposedLeibniz) :
     (B₁ + B₂).IsTransposedLeibniz := fun x y z ↦ by
   simp only [LinearMap.add_apply, mul_add, smul_add, h₁ x y z, h₂ x y z]; abel
+
 /-- Closure of `LinearMap.IsTransposedLeibniz` under negation. -/
 theorem IsTransposedLeibniz.neg {B : A →ₗ[R] A →ₗ[R] A} (hB : B.IsTransposedLeibniz) :
     (-B).IsTransposedLeibniz := fun x y z ↦ by
@@ -91,43 +98,55 @@ theorem IsTransposedLeibniz.neg {B : A →ₗ[R] A →ₗ[R] A} (hB : B.IsTransp
 /-- A *transposed Poisson bracket* on `A` is a Lie bracket satisfying `IsTransposedLeibniz`. -/
 def IsTransposedPoissonBracket (B : A →ₗ[R] A →ₗ[R] A) : Prop :=
   B.IsLieBracket ∧ B.IsTransposedLeibniz
+
 /-- Definitional unfolding of `LinearMap.IsTransposedPoissonBracket`. -/
 theorem isTransposedPoissonBracket_def (B : A →ₗ[R] A →ₗ[R] A) :
     B.IsTransposedPoissonBracket = (B.IsLieBracket ∧ B.IsTransposedLeibniz) := rfl
+
 /-- Characterization of `LinearMap.IsTransposedPoissonBracket`. -/
 @[simp, grind =] theorem isTransposedPoissonBracket_iff {B : A →ₗ[R] A →ₗ[R] A} :
     B.IsTransposedPoissonBracket ↔ B.IsLieBracket ∧ B.IsTransposedLeibniz := Iff.rfl
+
 /-- Underlying Lie bracket property of a transposed Poisson bracket. -/
 theorem IsTransposedPoissonBracket.isLieBracket {B : A →ₗ[R] A →ₗ[R] A}
     (hB : B.IsTransposedPoissonBracket) : B.IsLieBracket := hB.1
+
 /-- Alternating property `B x x = 0` of a transposed Poisson bracket. -/
 theorem IsTransposedPoissonBracket.apply_self {B : A →ₗ[R] A →ₗ[R] A}
     (hB : B.IsTransposedPoissonBracket) (x : A) : B x x = 0 := hB.1.1 x
+
 /-- Skew-symmetry `B x y = -B y x` of a transposed Poisson bracket. -/
 theorem IsTransposedPoissonBracket.skew {B : A →ₗ[R] A →ₗ[R] A}
     (hB : B.IsTransposedPoissonBracket) (x y : A) : B x y = -B y x := hB.1.skew y x
+
 /-- Cyclic Jacobi identity of a transposed Poisson bracket. -/
 theorem IsTransposedPoissonBracket.jacobi {B : A →ₗ[R] A →ₗ[R] A}
     (hB : B.IsTransposedPoissonBracket) (x y z : A) :
     B x (B y z) + B y (B z x) + B z (B x y) = 0 := hB.1.2 x y z
+
 /-- Transposed Leibniz rule for a transposed Poisson bracket. -/
 theorem IsTransposedPoissonBracket.transposedLeibniz {B : A →ₗ[R] A →ₗ[R] A}
     (hB : B.IsTransposedPoissonBracket) (x y z : A) :
     (2 : ℕ) • (z * B x y) = B (z * x) y + B x (z * y) := hB.2 x y z
+
 /-- The zero `R`-bilinear map is a transposed Poisson bracket. -/
 theorem isTransposedPoissonBracket_zero : (0 : A →ₗ[R] A →ₗ[R] A).IsTransposedPoissonBracket :=
   ⟨⟨fun _ ↦ rfl, fun _ _ _ ↦ by simp⟩, isTransposedLeibniz_zero⟩
 
 /-- A *multiplicative derivation* on `A` satisfies `D (x * y) = x * D y + y * D x`. -/
 def IsMulDerivation (D : A →ₗ[R] A) : Prop := ∀ x y : A, D (x * y) = x * D y + y * D x
+
 /-- Definitional unfolding of `LinearMap.IsMulDerivation`. -/
 theorem isMulDerivation_def (D : A →ₗ[R] A) :
     D.IsMulDerivation = ∀ x y : A, D (x * y) = x * D y + y * D x := rfl
+
 /-- Characterization of `LinearMap.IsMulDerivation`. -/
 @[simp, grind =] theorem isMulDerivation_iff {D : A →ₗ[R] A} :
     D.IsMulDerivation ↔ ∀ x y : A, D (x * y) = x * D y + y * D x := Iff.rfl
+
 /-- The zero endomorphism is a multiplicative derivation. -/
 theorem isMulDerivation_zero : (0 : A →ₗ[R] A).IsMulDerivation := fun _ _ ↦ by simp
+
 /-- Closure of `LinearMap.IsMulDerivation` under addition. -/
 theorem IsMulDerivation.add {D₁ D₂ : A →ₗ[R] A}
     (h₁ : D₁.IsMulDerivation) (h₂ : D₂.IsMulDerivation) : (D₁ + D₂).IsMulDerivation :=
@@ -136,10 +155,12 @@ theorem IsMulDerivation.add {D₁ D₂ : A →ₗ[R] A}
 /-- A *(left) pre-Lie-com product* on `A` is left-symmetric with each `star x` a derivation. -/
 def IsPreLieCom (star : A →ₗ[R] A →ₗ[R] A) : Prop :=
   star.IsLeftSymmetric ∧ ∀ x y z : A, star x (y * z) = star x y * z + y * star x z
+
 /-- Definitional unfolding of `LinearMap.IsPreLieCom`. -/
 theorem isPreLieCom_def (star : A →ₗ[R] A →ₗ[R] A) :
     star.IsPreLieCom =
       (star.IsLeftSymmetric ∧ ∀ x y z : A, star x (y * z) = star x y * z + y * star x z) := rfl
+
 /-- Characterization of `LinearMap.IsPreLieCom`. -/
 @[simp, grind =] theorem isPreLieCom_iff {star : A →ₗ[R] A →ₗ[R] A} :
     star.IsPreLieCom ↔
@@ -148,16 +169,20 @@ theorem isPreLieCom_def (star : A →ₗ[R] A →ₗ[R] A) :
 /-- The *Hertling--Manin defect tensor* `P_x(y, z) = B x (y * z) - B x y * z - y * B x z`. -/
 def hertlingManinDefect (B : A →ₗ[R] A →ₗ[R] A) (x y z : A) : A :=
   B x (y * z) - B x y * z - y * B x z
+
 /-- Definitional unfolding of `LinearMap.hertlingManinDefect`. -/
 theorem hertlingManinDefect_def (B : A →ₗ[R] A →ₗ[R] A) (x y z : A) :
     B.hertlingManinDefect x y z = B x (y * z) - B x y * z - y * B x z := rfl
+
 /-- Pointwise evaluation of `LinearMap.hertlingManinDefect`. -/
 @[simp, grind =] theorem hertlingManinDefect_apply (B : A →ₗ[R] A →ₗ[R] A) (x y z : A) :
     B.hertlingManinDefect x y z = B x (y * z) - B x y * z - y * B x z := rfl
+
 /-- Symmetry of the Hertling--Manin defect tensor in its last two arguments. -/
 theorem hertlingManinDefect_comm (B : A →ₗ[R] A →ₗ[R] A) (x y z : A) :
     B.hertlingManinDefect x y z = B.hertlingManinDefect x z y := by
   simp only [hertlingManinDefect_apply, mul_comm y z, mul_comm (B x y) z, mul_comm (B x z) y]; abel
+
 /-- Vanishing of the Hertling--Manin defect tensor is equivalent to the right Leibniz rule. -/
 theorem hertlingManinDefect_eq_zero_iff (B : A →ₗ[R] A →ₗ[R] A) :
     (∀ x y z : A, B.hertlingManinDefect x y z = 0) ↔
@@ -169,14 +194,17 @@ derivation in its first argument. -/
 def IsFManifoldAlgebra (B : A →ₗ[R] A →ₗ[R] A) : Prop :=
   B.IsLieBracket ∧ ∀ x y z w : A, B.hertlingManinDefect (x * y) z w =
     x * B.hertlingManinDefect y z w + y * B.hertlingManinDefect x z w
+
 /-- Definitional unfolding of `LinearMap.IsFManifoldAlgebra`. -/
 theorem isFManifoldAlgebra_def (B : A →ₗ[R] A →ₗ[R] A) :
     B.IsFManifoldAlgebra = (B.IsLieBracket ∧ ∀ x y z w : A, B.hertlingManinDefect (x * y) z w =
       x * B.hertlingManinDefect y z w + y * B.hertlingManinDefect x z w) := rfl
+
 /-- Characterization of `LinearMap.IsFManifoldAlgebra`. -/
 @[simp, grind =] theorem isFManifoldAlgebra_iff {B : A →ₗ[R] A →ₗ[R] A} :
     B.IsFManifoldAlgebra ↔ B.IsLieBracket ∧ ∀ x y z w : A, B.hertlingManinDefect (x * y) z w =
       x * B.hertlingManinDefect y z w + y * B.hertlingManinDefect x z w := Iff.rfl
+
 /-- The zero `R`-bilinear map defines an $F$-manifold algebra structure on `A`. -/
 theorem isFManifoldAlgebra_zero : (0 : A →ₗ[R] A →ₗ[R] A).IsFManifoldAlgebra :=
   ⟨⟨fun _ ↦ rfl, fun _ _ _ ↦ by simp⟩, fun _ _ _ _ ↦ by simp⟩
@@ -189,16 +217,19 @@ variable {R A : Type*} [CommRing R] [NonUnitalCommRing A] [Module R A] [SMulComm
 theorem IsTransposedLeibniz.smul {B : A →ₗ[R] A →ₗ[R] A} (hB : B.IsTransposedLeibniz) (r : R) :
     (r • B).IsTransposedLeibniz := fun x y z ↦ by
   simp only [LinearMap.smul_apply, mul_smul_comm, smul_comm (2 : ℕ) r, hB x y z, smul_add]
+
 /-- Closure of `LinearMap.IsTransposedPoissonBracket` under scalar multiplication. -/
 theorem IsTransposedPoissonBracket.smul {B : A →ₗ[R] A →ₗ[R] A}
     (hB : B.IsTransposedPoissonBracket) (r : R) : (r • B).IsTransposedPoissonBracket := by
   refine ⟨⟨fun x ↦ by simp [hB.apply_self x], fun x y z ↦ ?_⟩, hB.2.smul r⟩
   simp only [cyclicSum_apply, LinearMap.smul_apply, map_smul]
   rw [← smul_add, ← smul_add, ← smul_add, ← smul_add, hB.jacobi x y z, smul_zero, smul_zero]
+
 /-- Closure of `LinearMap.IsTransposedPoissonBracket` under negation. -/
 theorem IsTransposedPoissonBracket.neg {B : A →ₗ[R] A →ₗ[R] A}
     (hB : B.IsTransposedPoissonBracket) : (-B).IsTransposedPoissonBracket := by
   simpa using hB.smul (-1 : R)
+
 /-- Closure of `LinearMap.IsMulDerivation` under scalar multiplication. -/
 theorem IsMulDerivation.smul {D : A →ₗ[R] A} (hD : D.IsMulDerivation) (r : R) :
     (r • D).IsMulDerivation := fun x y ↦ by
@@ -211,6 +242,7 @@ def rescaleBracket (h : A) (B : A →ₗ[R] A →ₗ[R] A) : A →ₗ[R] A →�
     (fun _ _ _ ↦ by simp only [map_smul, LinearMap.smul_apply, mul_smul_comm])
     (fun _ _ _ ↦ by simp only [map_add, mul_add])
     (fun _ _ _ ↦ by simp only [map_smul, mul_smul_comm])
+
 /-- Definitional unfolding of `LinearMap.rescaleBracket`. -/
 theorem rescaleBracket_def (h : A) (B : A →ₗ[R] A →ₗ[R] A) :
     rescaleBracket h B = LinearMap.mk₂ R (fun x y ↦ h * B x y)
@@ -218,6 +250,7 @@ theorem rescaleBracket_def (h : A) (B : A →ₗ[R] A →ₗ[R] A) :
       (fun _ _ _ ↦ by simp only [map_smul, LinearMap.smul_apply, mul_smul_comm])
       (fun _ _ _ ↦ by simp only [map_add, mul_add])
       (fun _ _ _ ↦ by simp only [map_smul, mul_smul_comm]) := rfl
+
 /-- Pointwise evaluation `rescaleBracket h B x y = h * B x y`. -/
 @[simp, grind =] theorem rescaleBracket_apply (h : A) (B : A →ₗ[R] A →ₗ[R] A) (x y : A) :
     rescaleBracket h B x y = h * B x y := rfl
@@ -233,24 +266,29 @@ def wronskianPreLie (D : A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] A :=
     (fun _ _ _ ↦ add_mul _ _ _) (fun _ _ _ ↦ smul_mul_assoc _ _ _)
     (fun _ _ _ ↦ by simp only [map_add, mul_add])
     (fun _ _ _ ↦ by simp only [map_smul, mul_smul_comm])
+
 /-- Definitional unfolding of `LinearMap.wronskianPreLie`. -/
 theorem wronskianPreLie_def (D : A →ₗ[R] A) :
     wronskianPreLie D = LinearMap.mk₂ R (fun x y ↦ x * D y)
       (fun _ _ _ ↦ add_mul _ _ _) (fun _ _ _ ↦ smul_mul_assoc _ _ _)
       (fun _ _ _ ↦ by simp only [map_add, mul_add])
       (fun _ _ _ ↦ by simp only [map_smul, mul_smul_comm]) := rfl
+
 /-- Pointwise evaluation `wronskianPreLie D x y = x * D y`. -/
 @[simp, grind =] theorem wronskianPreLie_apply (D : A →ₗ[R] A) (x y : A) :
     wronskianPreLie D x y = x * D y := rfl
 
 /-- The *Wronskian bracket* `[x, y]_D = x * D y - y * D x` attached to `D : A →ₗ[R] A`. -/
 def wronskianBracket (D : A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] A := commBracket (wronskianPreLie D)
+
 /-- Definitional unfolding of `LinearMap.wronskianBracket`. -/
 theorem wronskianBracket_def (D : A →ₗ[R] A) :
     wronskianBracket D = commBracket (wronskianPreLie D) := rfl
+
 /-- Pointwise evaluation `wronskianBracket D x y = x * D y - y * D x`. -/
 @[simp, grind =] theorem wronskianBracket_apply (D : A →ₗ[R] A) (x y : A) :
     wronskianBracket D x y = x * D y - y * D x := rfl
+
 /-- The commutator of `wronskianPreLie D` equals `wronskianBracket D`. -/
 @[simp, grind =] theorem commBracket_wronskianPreLie (D : A →ₗ[R] A) :
     commBracket (wronskianPreLie D) = wronskianBracket D := rfl
@@ -529,9 +567,11 @@ variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 theorem IsPoissonBracket.hertlingManinDefect_eq_zero {B : A →ₗ[R] A →ₗ[R] A}
     (hB : B.IsPoissonBracket) (x y z : A) : B.hertlingManinDefect x y z = 0 := by
   rw [hertlingManinDefect_apply, hB.leibniz_right x y z]; abel
+
 /-- Every Poisson bracket on a commutative `R`-algebra satisfies `LinearMap.IsLieBracket`. -/
 theorem IsPoissonBracket.isLieBracket {B : A →ₗ[R] A →ₗ[R] A} (hB : B.IsPoissonBracket) :
     B.IsLieBracket := ⟨hB.apply_self, hB.jacobi⟩
+
 /-- Every Poisson algebra is an $F$-manifold algebra (characteristic-free). -/
 theorem IsPoissonBracket.isFManifoldAlgebra {B : A →ₗ[R] A →ₗ[R] A} (hB : B.IsPoissonBracket) :
     B.IsFManifoldAlgebra :=
@@ -559,12 +599,15 @@ theorem isMulDerivation (D : Derivation R A A) : D.toLinearMap.IsMulDerivation :
 /-- The pre-Lie-com product `x * y = x * D y` attached to `D : Derivation R A A`. -/
 def transposedPreLie (D : Derivation R A A) : A →ₗ[R] A →ₗ[R] A :=
   LinearMap.wronskianPreLie D.toLinearMap
+
 /-- Definitional unfolding of `Derivation.transposedPreLie`. -/
 theorem transposedPreLie_def (D : Derivation R A A) :
     D.transposedPreLie = LinearMap.wronskianPreLie D.toLinearMap := rfl
+
 /-- Pointwise evaluation `D.transposedPreLie x y = x * D y`. -/
 @[simp, grind =] theorem transposedPreLie_apply (D : Derivation R A A) (x y : A) :
     D.transposedPreLie x y = x * D y := rfl
+
 /-- For every `D : Derivation R A A`, `D.transposedPreLie` is a pre-Lie-com product on `A`. -/
 theorem isPreLieCom_transposedPreLie (D : Derivation R A A) : D.transposedPreLie.IsPreLieCom :=
   D.isMulDerivation.isPreLieCom_wronskianPreLie
@@ -572,29 +615,37 @@ theorem isPreLieCom_transposedPreLie (D : Derivation R A A) : D.transposedPreLie
 /-- The Wronskian transposed Poisson bracket `[x, y]_D = x * D y - y * D x` attached to `D`. -/
 def transposedBracket (D : Derivation R A A) : A →ₗ[R] A →ₗ[R] A :=
   LinearMap.wronskianBracket D.toLinearMap
+
 /-- Definitional unfolding of `Derivation.transposedBracket`. -/
 theorem transposedBracket_def (D : Derivation R A A) :
     D.transposedBracket = LinearMap.wronskianBracket D.toLinearMap := rfl
+
 /-- Pointwise evaluation `D.transposedBracket x y = x * D y - y * D x`. -/
 @[simp, grind =] theorem transposedBracket_apply (D : Derivation R A A) (x y : A) :
     D.transposedBracket x y = x * D y - y * D x := rfl
+
 /-- The commutator of `D.transposedPreLie` equals `D.transposedBracket`. -/
 @[simp, grind =] theorem commBracket_transposedPreLie (D : Derivation R A A) :
     LinearMap.commBracket D.transposedPreLie = D.transposedBracket := rfl
+
 /-- Evaluating `D.transposedBracket` at `1` recovers `D`. -/
 @[grind =] theorem transposedBracket_one_left (D : Derivation R A A) (x : A) :
     D.transposedBracket 1 x = D x := by simp [transposedBracket_apply]
+
 /-- `D.transposedBracket` is a transposed Poisson bracket on `A` in arbitrary characteristic. -/
 theorem isTransposedPoissonBracket_transposedBracket (D : Derivation R A A) :
     D.transposedBracket.IsTransposedPoissonBracket :=
   D.isMulDerivation.isTransposedPoissonBracket_wronskianBracket
+
 /-- `Derivation.transposedBracket` preserves `0`. -/
 @[simp, grind =] theorem transposedBracket_zero : (0 : Derivation R A A).transposedBracket = 0 := by
   ext x y; simp
+
 /-- `Derivation.transposedBracket` preserves addition of derivations. -/
 theorem transposedBracket_add (D₁ D₂ : Derivation R A A) :
     (D₁ + D₂).transposedBracket = D₁.transposedBracket + D₂.transposedBracket := by
   ext x y; simp only [transposedBracket_apply, add_apply, LinearMap.add_apply, mul_add]; abel
+
 /-- `Derivation.transposedBracket` preserves `R`-scalar multiplication. -/
 theorem transposedBracket_smul (r : R) (D : Derivation R A A) :
     (r • D).transposedBracket = r • D.transposedBracket := by
@@ -622,10 +673,12 @@ def IsTransposedLeibniz.derivationAtOne {B : A →ₗ[R] A →ₗ[R] A} (hTL : B
     have hsum : (2 : ℕ) • (x * B 1 y + y * B 1 x - B 1 (x * y)) = 0 := by
       rw [smul_sub, smul_add, hxy, hyx, mul_comm y x, hskew y x, two_nsmul]; abel
     rw [← sub_eq_zero.mp (eq_zero_of_two_nsmul_eq_zero R hsum), add_comm]
+
 /-- Definitional characterization of `IsTransposedLeibniz.derivationAtOne`. -/
 theorem IsTransposedLeibniz.derivationAtOne_def {B : A →ₗ[R] A →ₗ[R] A}
     (hTL : B.IsTransposedLeibniz) (hskew : ∀ x y : A, B x y = -B y x) :
     (hTL.derivationAtOne hskew).toLinearMap = B 1 := rfl
+
 /-- Pointwise evaluation `hTL.derivationAtOne hskew x = B 1 x`. -/
 @[simp, grind =] theorem IsTransposedLeibniz.derivationAtOne_apply {B : A →ₗ[R] A →ₗ[R] A}
     (hTL : B.IsTransposedLeibniz) (hskew : ∀ x y : A, B x y = -B y x) (x : A) :
@@ -672,10 +725,12 @@ def transposedPoissonSubmodule : Submodule R (A →ₗ[R] A →ₗ[R] A) where
       h₂.2.eq_transposedBracket_derivationAtOne h₂.skew, ← Derivation.transposedBracket_add]
     exact Derivation.isTransposedPoissonBracket_transposedBracket _
   smul_mem' r _ hB := hB.smul r
+
 /-- Definitional carrier equality for `LinearMap.transposedPoissonSubmodule`. -/
 theorem transposedPoissonSubmodule_def :
     (transposedPoissonSubmodule R A : Set (A →ₗ[R] A →ₗ[R] A)) =
       {B | B.IsTransposedPoissonBracket} := rfl
+
 /-- Membership in `LinearMap.transposedPoissonSubmodule R A` iff `IsTransposedPoissonBracket`. -/
 @[simp, grind =] theorem mem_transposedPoissonSubmodule_iff {B : A →ₗ[R] A →ₗ[R] A} :
     B ∈ transposedPoissonSubmodule R A ↔ B.IsTransposedPoissonBracket := Iff.rfl
@@ -696,13 +751,16 @@ def transposedBracketEquiv : Derivation R A A ≃ₗ[R] LinearMap.transposedPois
   invFun B := B.2.2.derivationAtOne B.2.skew
   left_inv D := by ext x; simp
   right_inv B := Subtype.ext (B.2.2.eq_transposedBracket_derivationAtOne B.2.skew).symm
+
 /-- Definitional evaluation of `Derivation.transposedBracketEquiv`. -/
 theorem transposedBracketEquiv_def (D : Derivation R A A) :
     transposedBracketEquiv R A D =
       ⟨D.transposedBracket, D.isTransposedPoissonBracket_transposedBracket⟩ := rfl
+
 /-- Underlying bilinear map of `transposedBracketEquiv R A D`. -/
 @[simp, grind =] theorem coe_transposedBracketEquiv_apply (D : Derivation R A A) :
     (transposedBracketEquiv R A D : A →ₗ[R] A →ₗ[R] A) = D.transposedBracket := rfl
+
 /-- Pointwise evaluation of `(transposedBracketEquiv R A).symm B` recovers `B 1 x`. -/
 @[simp, grind =] theorem transposedBracketEquiv_symm_apply_apply
     (B : LinearMap.transposedPoissonSubmodule R A) (x : A) :
@@ -729,10 +787,12 @@ noncomputable def tensorAdd (D₁ : Derivation R A₁ A₁) (D₂ : Derivation R
     simp only [LinearMap.add_apply, TensorProduct.map_tmul, LinearMap.id_apply,
       Algebra.TensorProduct.tmul_mul_tmul, coeFn_coe, D₁.leibniz, D₂.leibniz, smul_eq_mul,
       mul_add, TensorProduct.add_tmul, TensorProduct.tmul_add, mul_comm y₂ x₂, mul_comm y₁ x₁]; abel
+
 /-- Definitional underlying linear map of `Derivation.tensorAdd`. -/
 theorem tensorAdd_def (D₁ : Derivation R A₁ A₁) (D₂ : Derivation R A₂ A₂) :
     (D₁.tensorAdd D₂).toLinearMap = TensorProduct.map D₁.toLinearMap LinearMap.id +
       TensorProduct.map LinearMap.id D₂.toLinearMap := rfl
+
 /-- Evaluation of `Derivation.tensorAdd` on a pure tensor `x₁ ⊗ₜ x₂`. -/
 @[simp, grind =] theorem tensorAdd_tmul (D₁ : Derivation R A₁ A₁) (D₂ : Derivation R A₂ A₂)
     (x₁ : A₁) (x₂ : A₂) :
@@ -753,6 +813,7 @@ noncomputable def tensorTransposedBracket
       ((TensorProduct.mapBilinear (RingHom.id R) A₁ A₂ A₁ A₂).compl₁₂ B₁ (LinearMap.mul R A₂)) +
     TensorProduct.lift
       ((TensorProduct.mapBilinear (RingHom.id R) A₁ A₂ A₁ A₂).compl₁₂ (LinearMap.mul R A₁) B₂)
+
 /-- Definitional unfolding of `LinearMap.tensorTransposedBracket`. -/
 theorem tensorTransposedBracket_def (B₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁) (B₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂) :
     tensorTransposedBracket B₁ B₂ =
@@ -761,6 +822,7 @@ theorem tensorTransposedBracket_def (B₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁) 
         TensorProduct.lift
           ((TensorProduct.mapBilinear (RingHom.id R) A₁ A₂ A₁ A₂).compl₁₂
             (LinearMap.mul R A₁) B₂) := rfl
+
 /-- Evaluation of `LinearMap.tensorTransposedBracket` on pure tensors. -/
 @[simp, grind =] theorem tensorTransposedBracket_tmul
     (B₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁) (B₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂) (x₁ y₁ : A₁) (x₂ y₂ : A₂) :
@@ -799,11 +861,13 @@ variable (R : Type*) [CommRing R]
 theorem isTransposedPoissonBracket_transposedBracket_derivative' :
     (Polynomial.derivative' (R := R)).transposedBracket.IsTransposedPoissonBracket :=
   Derivation.isTransposedPoissonBracket_transposedBracket _
+
 /-- On `R[X]` with `[Invertible (2 : R)]`, `(Polynomial.derivative').transposedBracket` defines an
 $F$-manifold algebra structure. -/
 theorem isFManifoldAlgebra_transposedBracket_derivative' [Invertible (2 : R)] :
     (Polynomial.derivative' (R := R)).transposedBracket.IsFManifoldAlgebra :=
   (isTransposedPoissonBracket_transposedBracket_derivative' R).isFManifoldAlgebra
+
 /-- On `R[X]`, `Polynomial.derivative'.transposedPreLie` is a pre-Lie-com product. -/
 theorem isPreLieCom_transposedPreLie_derivative' :
     (Polynomial.derivative' (R := R)).transposedPreLie.IsPreLieCom :=
@@ -815,18 +879,21 @@ variable [Nontrivial R]
 theorem derivative'_toLinearMap_ne_zero :
     (Polynomial.derivative' (R := R)).toLinearMap ≠ 0 := fun h ↦ by
   have hx := LinearMap.congr_fun h (Polynomial.X : R[X]); simp at hx
+
 /-- Positive witness: over `[Nontrivial R]`, `(Polynomial.derivative').transposedBracket ≠ 0`. -/
 theorem transposedBracket_derivative'_ne_zero :
     (Polynomial.derivative' (R := R)).transposedBracket ≠ 0 := fun h ↦ by
   have h1X : (Polynomial.derivative' (R := R)).transposedBracket 1 Polynomial.X = 0 := by
     rw [h]; rfl
   simp at h1X
+
 /-- Positive witness: over `[Nontrivial R]`, `(Polynomial.derivative').transposedPreLie ≠ 0`. -/
 theorem transposedPreLie_derivative'_ne_zero :
     (Polynomial.derivative' (R := R)).transposedPreLie ≠ 0 := fun h ↦ by
   have h1X : (Polynomial.derivative' (R := R)).transposedPreLie 1 Polynomial.X = 0 := by
     rw [h]; rfl
   simp at h1X
+
 /-- Over `[Nontrivial R]` with `[Invertible (2 : R)]`, `(Polynomial.derivative').transposedBracket`
 is not an ordinary Poisson bracket. -/
 theorem not_isPoissonBracket_transposedBracket_derivative' [Invertible (2 : R)] :
@@ -844,6 +911,7 @@ algebra structure. -/
 theorem isFManifoldAlgebra_liePoissonBracket_heisenberg :
     (liePoissonBracket R (TauCeti.heisenberg R)).IsFManifoldAlgebra :=
   isPoissonBracket_liePoissonBracket.isFManifoldAlgebra
+
 /-- Negative separation witness: over `[Nontrivial R]` with `[Invertible (2 : R)]`, the
 Lie--Poisson bracket on `SymmetricAlgebra R (TauCeti.heisenberg R)` fails
 `IsTransposedPoissonBracket`. -/
@@ -853,6 +921,7 @@ theorem not_isTransposedPoissonBracket_liePoissonBracket_heisenberg
   liePoissonBracket_heisenberg_ne_zero R
     ((LinearMap.isPoissonBracket_and_isTransposedPoissonBracket_iff _).mp
       ⟨isPoissonBracket_liePoissonBracket, hTP⟩)
+
 /-- Negative separation witness: over `[Nontrivial R]` with `[Invertible (2 : R)]`, the
 Lie--Poisson bracket on `SymmetricAlgebra R (TauCeti.heisenberg R)` fails `IsTransposedLeibniz`. -/
 theorem not_isTransposedLeibniz_liePoissonBracket_heisenberg
@@ -869,10 +938,12 @@ variable (R : Type*) [CommRing R] [Nontrivial R]
 theorem not_isMulDerivation_id : ¬ (LinearMap.id : R →ₗ[R] R).IsMulDerivation := by
   intro h; have h1 := h 1 1; simp only [LinearMap.id_apply, mul_one] at h1
   exact one_ne_zero (by linear_combination -h1)
+
 /-- Negative witness: over `[Nontrivial R]`, `LinearMap.mul R R` fails `IsPreLieCom`. -/
 theorem not_isPreLieCom_mul : ¬ (LinearMap.mul R R).IsPreLieCom := by
   intro h; have h1 := h.2 1 1 1; simp only [LinearMap.mul_apply', mul_one] at h1
   exact one_ne_zero (by linear_combination -h1)
+
 /-- Negative witness: over `[Nontrivial R]`, `LinearMap.mul R R` fails `IsFManifoldAlgebra`. -/
 theorem not_isFManifoldAlgebra_mul : ¬ (LinearMap.mul R R).IsFManifoldAlgebra := fun h ↦
   one_ne_zero (α := R) (by simpa using h.1.1 1)

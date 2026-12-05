@@ -64,7 +64,7 @@ and `PaperLib` carriers:
    functor `ν(P) = D(Hom_A(P, A))` and its quasi-inverse `ν⁻¹(I) = Hom_{Aᵐᵒᵖ}(D(I), A)`, prove
    functoriality, full faithfulness on finitely generated projectives, unit/counit isomorphisms
    `ν⁻¹(ν(P)) ≃ₗ[A] P` and `ν(ν⁻¹(I)) ≃ₗ[A] I`, preservation of indecomposability, and the
-   Nakayama Hom adjunction `D Hom_A(P, N) ≃ₗ Hom_A(N, ν(P))` over fields and Artin rings.
+   Nakayama Hom adjunction `D Hom_A(P, N) ≃ₗ Hom_A(N, ν(P))` over fields.
 3. **Auslander transpose and Auslander–Reiten translate (`auslanderTranspose_nonproj_duality`)**:
    From a minimal projective presentation `P₁ → P₀ → M → 0`, we establish the vanishing,
    uniqueness up to isomorphism, indecomposability, non-injectivity, double-transpose recovery
@@ -77,8 +77,8 @@ and `PaperLib` carriers:
    non-splitness, indecomposability and local endomorphism rings of both end terms, irreducibility
    of both structural morphisms, local-endomorphism-ring one-sided criteria, duality and
    equivalence transport, two-sided sharp uniqueness up to short-exact isomorphism determined by
-   either end term (`almostSplit_uniqueness_upToIso`), and existence over Artin algebras and
-   finite-dimensional algebras.
+   either end term (`almostSplit_uniqueness_upToIso`), and existence over finite-dimensional
+   `k`-algebras.
 5. **Concrete non-vacuity witnesses**:
    We exhibit concrete witnesses of `ArtinAlgebraDuality` on `DualNumber k` and `ZMod 4`, of
    `AlmostSplitShortExact` on `0 → ℤ/2ℤ → ℤ/4ℤ → ℤ/2ℤ → 0` and `0 → k → k[ε]/(ε²) → k → 0`,

@@ -201,6 +201,7 @@ theorem logNorm_add_smul_one (T : E →L[ℝ] E) (c : ℝ) :
 
 @[simp, grind =] theorem logNorm_smul_one (c : ℝ) : logNorm (c • (1 : E →L[ℝ] E)) = c := by
   simpa using logNorm_add_smul_one (0 : E →L[ℝ] E) c
+
 @[simp, grind =] theorem logNorm_one : logNorm (1 : E →L[ℝ] E) = 1 := by
   simpa using logNorm_smul_one (E := E) 1
 end NormedNontrivial
@@ -362,18 +363,25 @@ theorem toLpCLM_def (A : Matrix n n ℝ) :
 
 @[simp, grind =] theorem toLpCLM_apply (A : Matrix n n ℝ) (x : WithLp p (n → ℝ)) :
     toLpCLM p A x = WithLp.toLp p (A *ᵥ WithLp.ofLp x) := by rfl
+
 @[simp, grind =] theorem toLpCLM_zero : toLpCLM p (0 : Matrix n n ℝ) = 0 := by
   ext x i; simp [toLpCLM_apply]
+
 @[simp, grind =] theorem toLpCLM_one : toLpCLM p (1 : Matrix n n ℝ) = 1 := by
   ext x i; simp [toLpCLM_apply]
+
 @[simp, grind =] theorem toLpCLM_add (A B : Matrix n n ℝ) :
     toLpCLM p (A + B) = toLpCLM p A + toLpCLM p B := by ext x i; simp [toLpCLM_apply, add_mulVec]
+
 @[simp, grind =] theorem toLpCLM_neg (A : Matrix n n ℝ) : toLpCLM p (-A) = -toLpCLM p A := by
   ext x i; simp [toLpCLM_apply, neg_mulVec]
+
 @[simp, grind =] theorem toLpCLM_sub (A B : Matrix n n ℝ) :
     toLpCLM p (A - B) = toLpCLM p A - toLpCLM p B := by ext x i; simp [toLpCLM_apply, sub_mulVec]
+
 @[simp, grind =] theorem toLpCLM_smul (c : ℝ) (A : Matrix n n ℝ) :
     toLpCLM p (c • A) = c • toLpCLM p A := by ext x i; simp [toLpCLM_apply, smul_mulVec]
+
 @[simp, grind =] theorem toLpCLM_mul (A B : Matrix n n ℝ) :
     toLpCLM p (A * B) = toLpCLM p A ∘L toLpCLM p B := by
   ext x i; simp [toLpCLM_apply, mulVec_mulVec]
@@ -396,6 +404,7 @@ theorem lpLogNorm_def (A : Matrix n n ℝ) : lpLogNorm p A = (toLpCLM p A).logNo
 
 @[simp, grind =] theorem lpLogNorm_zero : lpLogNorm p (0 : Matrix n n ℝ) = 0 := by
   rw [lpLogNorm_def, toLpCLM_zero, ContinuousLinearMap.logNorm_zero]
+
 @[simp, grind =] theorem lpLogNorm_one [Nonempty n] : lpLogNorm p (1 : Matrix n n ℝ) = 1 := by
   obtain ⟨i₀⟩ := ‹Nonempty n›
   have : Nontrivial (WithLp p (n → ℝ)) := ⟨0, WithLp.toLp p (fun _ ↦ 1), fun h ↦

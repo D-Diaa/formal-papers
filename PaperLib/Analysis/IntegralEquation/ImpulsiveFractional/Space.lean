@@ -417,22 +417,37 @@ theorem eval_node (z : ImpulsiveCont g E) (j : Fin m) :
   z.eval_eq_piece_of_mem_subinterval (g.node_mem_subinterval j)
 
 instance instZero : Zero (ImpulsiveCont g E) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (ImpulsiveCont g E) := ⟨fun x y ↦ ⟨x.pieces + y.pieces⟩⟩
+
 instance instNeg : Neg (ImpulsiveCont g E) := ⟨fun x ↦ ⟨-x.pieces⟩⟩
+
 instance instSub : Sub (ImpulsiveCont g E) := ⟨fun x y ↦ ⟨x.pieces - y.pieces⟩⟩
+
 instance instSMulNat : SMul ℕ (ImpulsiveCont g E) := ⟨fun n x ↦ ⟨n • x.pieces⟩⟩
+
 instance instSMulInt : SMul ℤ (ImpulsiveCont g E) := ⟨fun n x ↦ ⟨n • x.pieces⟩⟩
+
 instance instNorm : Norm (ImpulsiveCont g E) := ⟨fun x ↦ ‖x.pieces‖⟩
+
 instance instDist : Dist (ImpulsiveCont g E) := ⟨fun x y ↦ dist x.pieces y.pieces⟩
+
 instance instEDist : EDist (ImpulsiveCont g E) := ⟨fun x y ↦ edist x.pieces y.pieces⟩
 
 @[simp] lemma pieces_zero : (0 : ImpulsiveCont g E).pieces = 0 := rfl
+
 @[simp] lemma pieces_add (x y : ImpulsiveCont g E) : (x + y).pieces = x.pieces + y.pieces := rfl
+
 @[simp] lemma pieces_neg (x : ImpulsiveCont g E) : (-x).pieces = -x.pieces := rfl
+
 @[simp] lemma pieces_sub (x y : ImpulsiveCont g E) : (x - y).pieces = x.pieces - y.pieces := rfl
+
 @[simp] lemma pieces_nsmul (n : ℕ) (x : ImpulsiveCont g E) : (n • x).pieces = n • x.pieces := rfl
+
 @[simp] lemma pieces_zsmul (n : ℤ) (x : ImpulsiveCont g E) : (n • x).pieces = n • x.pieces := rfl
+
 @[simp] lemma norm_pieces (x : ImpulsiveCont g E) : ‖x.pieces‖ = ‖x‖ := rfl
+
 @[simp] lemma dist_pieces (x y : ImpulsiveCont g E) : dist x.pieces y.pieces = dist x y := rfl
 
 instance instNormedAddCommGroup : NormedAddCommGroup (ImpulsiveCont g E) where

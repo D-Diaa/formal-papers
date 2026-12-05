@@ -54,6 +54,7 @@ theorem zinterhofWeight1D_def (k : ℤ) :
 
 @[simp, grind =] theorem zinterhofWeight1D_zero : zinterhofWeight1D 0 = 1 := by
   simp [zinterhofWeight1D]
+
 theorem zinterhofWeight1D_of_ne_zero {k : ℤ} (hk : k ≠ 0) :
     zinterhofWeight1D k = 2 * Real.pi * |(k : ℝ)| / Real.sqrt 6 := by simp [zinterhofWeight1D, hk]
 
@@ -75,11 +76,14 @@ noncomputable def zinterhofWeight {d : ℕ} (k : Fin d → ℤ) : ℝ :=
 
 theorem zinterhofWeight_def {d : ℕ} (k : Fin d → ℤ) :
     zinterhofWeight k = ∏ i : Fin d, zinterhofWeight1D (k i) := rfl
+
 @[simp, grind =] theorem zinterhofWeight_zero (d : ℕ) :
     zinterhofWeight (0 : Fin d → ℤ) = 1 := by simp [zinterhofWeight]
+
 /-- Every multidimensional Zinterhof weight is strictly positive. -/
 theorem zinterhofWeight_pos {d : ℕ} (k : Fin d → ℤ) : 0 < zinterhofWeight k :=
   Finset.prod_pos fun i _ ↦ zinterhofWeight1D_pos (k i)
+
 @[simp] theorem zinterhofWeight_neg {d : ℕ} (k : Fin d → ℤ) :
     zinterhofWeight (-k) = zinterhofWeight k := by simp [zinterhofWeight]
 
@@ -637,24 +641,34 @@ structure AnchoredSobolevSpace (d : ℕ) where
 namespace AnchoredSobolevSpace
 
 noncomputable instance instZero (d : ℕ) : Zero (AnchoredSobolevSpace d) := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd (d : ℕ) : Add (AnchoredSobolevSpace d) :=
   ⟨fun f g ↦ ⟨f.toLp + g.toLp⟩⟩
+
 noncomputable instance instNeg (d : ℕ) : Neg (AnchoredSobolevSpace d) := ⟨fun f ↦ ⟨-f.toLp⟩⟩
+
 noncomputable instance instSub (d : ℕ) : Sub (AnchoredSobolevSpace d) :=
   ⟨fun f g ↦ ⟨f.toLp - g.toLp⟩⟩
+
 noncomputable instance instSMulNat (d : ℕ) : SMul ℕ (AnchoredSobolevSpace d) :=
   ⟨fun n f ↦ ⟨n • f.toLp⟩⟩
+
 noncomputable instance instSMulInt (d : ℕ) : SMul ℤ (AnchoredSobolevSpace d) :=
   ⟨fun n f ↦ ⟨n • f.toLp⟩⟩
+
 noncomputable instance instSMulReal (d : ℕ) : SMul ℝ (AnchoredSobolevSpace d) :=
   ⟨fun c f ↦ ⟨c • f.toLp⟩⟩
 
 @[simp] theorem zero_toLp (d : ℕ) : (0 : AnchoredSobolevSpace d).toLp = 0 := rfl
+
 @[simp] theorem add_toLp {d : ℕ} (f g : AnchoredSobolevSpace d) :
     (f + g).toLp = f.toLp + g.toLp := rfl
+
 @[simp] theorem neg_toLp {d : ℕ} (f : AnchoredSobolevSpace d) : (-f).toLp = -f.toLp := rfl
+
 @[simp] theorem sub_toLp {d : ℕ} (f g : AnchoredSobolevSpace d) :
     (f - g).toLp = f.toLp - g.toLp := rfl
+
 @[simp] theorem smul_toLp {d : ℕ} (c : ℝ) (f : AnchoredSobolevSpace d) :
     (c • f).toLp = c • f.toLp := rfl
 
@@ -664,23 +678,30 @@ theorem toLp_injective (d : ℕ) : Function.Injective (@AnchoredSobolevSpace.toL
 noncomputable instance instAddCommGroup (d : ℕ) : AddCommGroup (AnchoredSobolevSpace d) :=
   fast_instance% (toLp_injective d).addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- `toLp` as an additive homomorphism. -/
 noncomputable def toLpAddHom (d : ℕ) :
     AnchoredSobolevSpace d →+ Lp ℝ 2 (volume.restrict (unitCube d)) :=
   { toFun := AnchoredSobolevSpace.toLp, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
+
 noncomputable instance instModule (d : ℕ) : Module ℝ (AnchoredSobolevSpace d) :=
   fast_instance% (toLp_injective d).module ℝ (toLpAddHom d) fun _ _ ↦ rfl
+
 /-- `toLp` as an $\mathbb{R}$-linear map. -/
 noncomputable def toLpLinear (d : ℕ) :
     AnchoredSobolevSpace d →ₗ[ℝ] Lp ℝ 2 (volume.restrict (unitCube d)) :=
   { toFun := AnchoredSobolevSpace.toLp, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 noncomputable instance instNormedAddCommGroup (d : ℕ) :
     NormedAddCommGroup (AnchoredSobolevSpace d) :=
   fast_instance% NormedAddCommGroup.induced (AnchoredSobolevSpace d)
     (Lp ℝ 2 (volume.restrict (unitCube d))) (toLpLinear d) (toLp_injective d)
+
 @[simp] theorem norm_eq_norm_toLp {d : ℕ} (f : AnchoredSobolevSpace d) : ‖f‖ = ‖f.toLp‖ := rfl
+
 noncomputable instance instNormedSpace (d : ℕ) : NormedSpace ℝ (AnchoredSobolevSpace d) :=
   ⟨fun c f ↦ norm_smul_le c f.toLp⟩
+
 noncomputable instance instInnerProductSpace (d : ℕ) :
     InnerProductSpace ℝ (AnchoredSobolevSpace d) :=
   { inner := fun f g ↦ ⟪f.toLp, g.toLp⟫_ℝ
@@ -688,6 +709,7 @@ noncomputable instance instInnerProductSpace (d : ℕ) :
     conj_inner_symm := fun f g ↦ InnerProductSpace.conj_inner_symm f.toLp g.toLp
     add_left := fun f g h ↦ InnerProductSpace.add_left f.toLp g.toLp h.toLp
     smul_left := fun f g c ↦ InnerProductSpace.smul_left f.toLp g.toLp c }
+
 @[simp] theorem inner_eq_inner_toLp {d : ℕ} (f g : AnchoredSobolevSpace d) :
     ⟪f, g⟫_ℝ = ⟪f.toLp, g.toLp⟫_ℝ := rfl
 
@@ -699,6 +721,7 @@ noncomputable def toLpEquiv (d : ℕ) :
 
 @[simp] theorem toLpEquiv_apply {d : ℕ} (f : AnchoredSobolevSpace d) :
     toLpEquiv d f = f.toLp := rfl
+
 @[simp] theorem toLpEquiv_symm_apply {d : ℕ} (g : Lp ℝ 2 (volume.restrict (unitCube d))) :
     (toLpEquiv d).symm g = ⟨g⟩ := rfl
 

@@ -14,11 +14,11 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
-# Local Chart and Away-from-Hypersurface Dyadic Cancellation Estimates
+# Dyadic Cancellation Kernels and Away-from-Hypersurface Estimates
 
 Definitions of dyadic Schwartz kernels and regularized / principal-value / surface-layer
 convolutions around a level hypersurface `M = F ⁻¹' {0}` in `EuclideanSpace ℝ (Fin N)`, together
-with sharp single-chart and away-from-`M` pointwise bounds and `ε → 0⁺` Sokhotski–Plemelj limits.
+with 1D cancellation helpers and away-from-`M` pointwise bounds and `ε → 0⁺` limits.
 
 ## Main declarations
 
@@ -30,8 +30,6 @@ with sharp single-chart and away-from-`M` pointwise bounds and `ε → 0⁺` Sok
   resolvent convolution into symmetric and imaginary parts.
 * `MeasureTheory.away_piece_bounds_and_limits`: uniform bounds and `ε → 0⁺` limits for weights
   supported strictly away from `F ⁻¹' {0}`.
-* `MeasureTheory.chart_piece_bounds_and_limits`: uniform sharp bounds and `ε → 0⁺` limits for
-  weights supported inside a single `LocalGraphChart F`.
 -/
 
 @[expose] public section

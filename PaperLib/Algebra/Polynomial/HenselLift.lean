@@ -45,6 +45,7 @@ private lemma sq_dvd_add_pow_sub_linear {S : Type*} [CommRing S] (φ δ : S) :
       simpa [Nat.add_sub_cancel] using eq_add_of_sub_eq' hr
     refine ⟨((n + 1 : ℕ) : S) * φ ^ n + r * (φ + δ), ?_⟩
     rw [pow_succ (φ + δ) (n + 1), hpow]; push_cast; ring
+
 private lemma sq_dvd_eval₂_add_sub {R S : Type*} [CommRing R] [CommRing S] (f : R[X] →+* S)
     (Q : R[X][Y]) (φ δ : S) :
     δ ^ 2 ∣ (Q.eval₂ f (φ + δ) - (Q.eval₂ f φ + (Polynomial.derivative Q).eval₂ f φ * δ)) := by
@@ -55,6 +56,7 @@ private lemma sq_dvd_eval₂_add_sub {R S : Type*} [CommRing R] [CommRing S] (f 
     obtain ⟨r, hr⟩ := sq_dvd_add_pow_sub_linear φ δ k; refine ⟨f c * r, ?_⟩
     rw [Polynomial.eval₂_monomial, Polynomial.eval₂_monomial, Polynomial.derivative_monomial,
       Polynomial.eval₂_monomial, map_mul, map_natCast]; linear_combination f c * hr
+
 private lemma pow_succ_dvd_sub_linear_const {S : Type*} [CommRing S] {π δ Q_add Q₀ D₀ c : S}
     {m : ℕ} (hm : 1 ≤ m) (hδ : π ^ m ∣ δ)
     (htaylor : δ ^ 2 ∣ (Q_add - (Q₀ + D₀ * δ))) (hderiv : π ∣ (D₀ - c)) :
@@ -63,6 +65,7 @@ private lemma pow_succ_dvd_sub_linear_const {S : Type*} [CommRing S] {π δ Q_ad
   have h1 := dvd_trans (pow_dvd_pow π (show m + 1 ≤ 2 * m by omega)) (dvd_trans h2m htaylor)
   have h2 : π ^ (m + 1) ∣ (D₀ - c) * δ := by rw [pow_succ']; exact mul_dvd_mul hderiv hδ
   convert dvd_add h1 h2 using 1; ring
+
 private lemma newton_eval_abstract {F S : Type*} [Field F] [CommRing S] (ι : F →+* S) {c : F}
     (hc : c ≠ 0) {π δ Q_add Q₀ D₀ : S} {m : ℕ} (hm : 1 ≤ m) (hδ : π ^ m ∣ δ)
     (htaylor : δ ^ 2 ∣ (Q_add - (Q₀ + D₀ * δ))) (hderiv : π ∣ (D₀ - ι c))
@@ -70,6 +73,7 @@ private lemma newton_eval_abstract {F S : Type*} [Field F] [CommRing S] (ι : F 
   have hstep := pow_succ_dvd_sub_linear_const hm hδ htaylor hderiv
   have hcc : ι c * ι c⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel₀ hc, map_one]
   convert dvd_add hstep (dvd_mul_of_dvd_right hraw (ι c)) using 1; linear_combination -Q₀ * hcc
+
 private lemma newton_unique_abstract {F S : Type*} [Field F] [CommRing S] (ι : F →+* S) {c : F}
     (hc : c ≠ 0) {π φ φ' φ'' Q_add Q₀ D₀ : S} {m : ℕ} (hm : 1 ≤ m) (hδ : π ^ m ∣ (φ'' - φ))
     (htaylor : (φ'' - φ) ^ 2 ∣ (Q_add - (Q₀ + D₀ * (φ'' - φ)))) (hderiv : π ∣ (D₀ - ι c))
@@ -87,35 +91,48 @@ variable {R : Type*} [CommRing R]
 `Polynomial.coeToPowerSeries.ringHom` and the outer indeterminate `Y` at `φ : PowerSeries R`. -/
 def evalPowerSeries (φ : PowerSeries R) (Q : R[X][Y]) : PowerSeries R :=
   Q.eval₂ Polynomial.coeToPowerSeries.ringHom φ
+
 theorem evalPowerSeries_def (φ : PowerSeries R) :
     evalPowerSeries φ = fun Q ↦ Q.eval₂ Polynomial.coeToPowerSeries.ringHom φ := by rfl
+
 theorem evalPowerSeries_apply (φ : PowerSeries R) (Q : R[X][Y]) :
     evalPowerSeries φ Q = Q.eval₂ Polynomial.coeToPowerSeries.ringHom φ := by rfl
+
 @[simp, grind =] theorem evalPowerSeries_zero (φ : PowerSeries R) :
     evalPowerSeries φ 0 = 0 := by simp [evalPowerSeries_apply]
+
 @[simp, grind =] theorem evalPowerSeries_one (φ : PowerSeries R) :
     evalPowerSeries φ 1 = 1 := by simp [evalPowerSeries_apply]
+
 @[simp, grind =] theorem evalPowerSeries_add (φ : PowerSeries R) (P Q : R[X][Y]) :
     evalPowerSeries φ (P + Q) = evalPowerSeries φ P + evalPowerSeries φ Q := by
   simp [evalPowerSeries_apply, Polynomial.eval₂_add]
+
 @[simp, grind =] theorem evalPowerSeries_neg (φ : PowerSeries R) (Q : R[X][Y]) :
     evalPowerSeries φ (-Q) = -evalPowerSeries φ Q := by
   simp [evalPowerSeries_apply, Polynomial.eval₂_neg]
+
 @[simp, grind =] theorem evalPowerSeries_sub (φ : PowerSeries R) (P Q : R[X][Y]) :
     evalPowerSeries φ (P - Q) = evalPowerSeries φ P - evalPowerSeries φ Q := by
   simp [evalPowerSeries_apply, Polynomial.eval₂_sub]
+
 @[simp, grind =] theorem evalPowerSeries_mul (φ : PowerSeries R) (P Q : R[X][Y]) :
     evalPowerSeries φ (P * Q) = evalPowerSeries φ P * evalPowerSeries φ Q := by
   simp [evalPowerSeries_apply, Polynomial.eval₂_mul]
+
 @[simp, grind =] theorem evalPowerSeries_pow (φ : PowerSeries R) (Q : R[X][Y]) (n : ℕ) :
     evalPowerSeries φ (Q ^ n) = (evalPowerSeries φ Q) ^ n := by
   simp [evalPowerSeries_apply, Polynomial.eval₂_pow]
+
 @[simp, grind =] theorem evalPowerSeries_C (φ : PowerSeries R) (f : R[X]) :
     evalPowerSeries φ (C f) = f.toPowerSeries := by simp [evalPowerSeries_apply]
+
 @[simp, grind =] theorem evalPowerSeries_Y (φ : PowerSeries R) :
     evalPowerSeries φ (Y : R[X][Y]) = φ := by simp [evalPowerSeries_apply]
+
 @[simp, grind =] theorem evalPowerSeries_bivarX (φ : PowerSeries R) :
     evalPowerSeries φ (bivarX : R[X][Y]) = PowerSeries.X := by simp [bivarX_def]
+
 @[simp, grind =] theorem constantCoeff_evalPowerSeries (φ : PowerSeries R) (Q : R[X][Y]) :
     PowerSeries.constantCoeff (evalPowerSeries φ Q) =
       Q.evalEval 0 (PowerSeries.constantCoeff φ) := by
@@ -127,11 +144,13 @@ theorem evalPowerSeries_apply (φ : PowerSeries R) (Q : R[X][Y]) :
       Polynomial.coeff_zero_eq_eval_zero, ← Polynomial.C_mul_X_pow_eq_monomial,
       Polynomial.evalEval_mul, Polynomial.evalEval_C, Polynomial.evalEval_pow,
       Polynomial.evalEval_X]
+
 /-- Taylor remainder divisibility by `δ ^ 2` for `evalPowerSeries` in `PowerSeries R`. -/
 theorem sq_dvd_evalPowerSeries_add_sub (Q : R[X][Y]) (φ δ : PowerSeries R) :
     δ ^ 2 ∣ (evalPowerSeries (φ + δ) Q -
       (evalPowerSeries φ Q + evalPowerSeries φ (Polynomial.derivative Q) * δ)) := by
   exact sq_dvd_eval₂_add_sub Polynomial.coeToPowerSeries.ringHom Q φ δ
+
 /-- If `X ^ m ∣ δ`, then `X ^ (2 * m)` divides the Taylor remainder of `evalPowerSeries`. -/
 theorem X_pow_two_mul_dvd_evalPowerSeries_add_sub {Q : R[X][Y]} {φ δ : PowerSeries R} {m : ℕ}
     (hδ : (PowerSeries.X : PowerSeries R) ^ m ∣ δ) :
@@ -139,6 +158,7 @@ theorem X_pow_two_mul_dvd_evalPowerSeries_add_sub {Q : R[X][Y]} {φ δ : PowerSe
       (evalPowerSeries φ Q + evalPowerSeries φ (Polynomial.derivative Q) * δ)) := by
   refine dvd_trans ?_ (sq_dvd_evalPowerSeries_add_sub Q φ δ)
   rw [Nat.two_mul, pow_add, sq]; exact mul_dvd_mul hδ hδ
+
 /-- For `1 ≤ m` and `X ^ m ∣ δ`, `X ^ (m + 1)` divides the Taylor remainder of `evalPowerSeries`. -/
 theorem X_pow_succ_dvd_evalPowerSeries_add_sub {Q : R[X][Y]} {φ δ : PowerSeries R} {m : ℕ}
     (hm : 1 ≤ m) (hδ : (PowerSeries.X : PowerSeries R) ^ m ∣ δ) :
@@ -154,10 +174,12 @@ variable {F : Type*} [Field F]
 def newtonStepPowerSeries (Q : F[X][Y]) (φ : PowerSeries F) : PowerSeries F :=
   φ - PowerSeries.C (((Polynomial.derivative Q).evalEval 0 (PowerSeries.constantCoeff φ))⁻¹) *
     evalPowerSeries φ Q
+
 theorem newtonStepPowerSeries_def (Q : F[X][Y]) :
     newtonStepPowerSeries Q = fun φ ↦
       φ - PowerSeries.C (((Polynomial.derivative Q).evalEval 0 (PowerSeries.constantCoeff φ))⁻¹) *
         evalPowerSeries φ Q := by rfl
+
 theorem newtonStepPowerSeries_apply (Q : F[X][Y]) (φ : PowerSeries F) :
     newtonStepPowerSeries Q φ =
       φ - PowerSeries.C (((Polynomial.derivative Q).evalEval 0 (PowerSeries.constantCoeff φ))⁻¹) *
@@ -168,6 +190,7 @@ theorem X_pow_dvd_newtonStepPowerSeries_sub {Q : F[X][Y]} {φ : PowerSeries F} {
     (hdvd : (PowerSeries.X : PowerSeries F) ^ m ∣ evalPowerSeries φ Q) :
     (PowerSeries.X : PowerSeries F) ^ m ∣ (newtonStepPowerSeries Q φ - φ) := by
   rw [newtonStepPowerSeries_apply, sub_sub_cancel_left, dvd_neg]; exact dvd_mul_of_dvd_right hdvd _
+
 /-- One power-series Newton step lifts `X ^ m ∣ evalPowerSeries φ Q` (`1 ≤ m`) to `X ^ (m + 1)`. -/
 theorem X_pow_succ_dvd_evalPowerSeries_newtonStep {Q : F[X][Y]} {φ : PowerSeries F} {m : ℕ}
     (hm : 1 ≤ m) (hdvd : (PowerSeries.X : PowerSeries F) ^ m ∣ evalPowerSeries φ Q)
@@ -181,6 +204,7 @@ theorem X_pow_succ_dvd_evalPowerSeries_newtonStep {Q : F[X][Y]} {φ : PowerSerie
   · rw [PowerSeries.X_dvd_iff, map_sub, constantCoeff_evalPowerSeries, PowerSeries.constantCoeff_C,
       sub_self]
   · rw [newtonStepPowerSeries_apply, sub_sub_cancel_left, neg_add_cancel]; exact dvd_zero _
+
 /-- Sharp uniqueness of the power-series Newton step modulo `X ^ (m + 1)`. -/
 theorem X_pow_succ_dvd_sub_newtonStepPowerSeries_of_lift {Q : F[X][Y]} {φ φ'' : PowerSeries F}
     {m : ℕ} (hm : 1 ≤ m)
@@ -193,6 +217,7 @@ theorem X_pow_succ_dvd_sub_newtonStepPowerSeries_of_lift {Q : F[X][Y]} {φ φ'' 
   · rw [PowerSeries.X_dvd_iff, map_sub, constantCoeff_evalPowerSeries, PowerSeries.constantCoeff_C,
       sub_self]
   · rw [newtonStepPowerSeries_apply, sub_self]; exact dvd_zero _
+
 /-- Uniqueness corollary modulo `X ^ m` for `newtonStepPowerSeries`. -/
 theorem X_pow_dvd_sub_newtonStepPowerSeries_of_lift {Q : F[X][Y]} {φ φ'' : PowerSeries F}
     {m : ℕ} (hm : 1 ≤ m)
@@ -212,6 +237,7 @@ private lemma eval_eval_eq_evalEval (P : F[X][Y]) (φ : F[X]) (α : F) :
     rw [Polynomial.eval_monomial, Polynomial.eval_mul, Polynomial.eval_pow,
       ← Polynomial.C_mul_X_pow_eq_monomial, Polynomial.evalEval_mul, Polynomial.evalEval_C,
       Polynomial.evalEval_pow, Polynomial.evalEval_X]
+
 private lemma sq_dvd_eval_add_sub (Q : F[X][Y]) (φ δ : F[X]) :
     δ ^ 2 ∣ (Q.eval (φ + δ) - (Q.eval φ + (Polynomial.derivative Q).eval φ * δ)) := by
   have hid : ∀ (P : F[X][Y]) (ψ : F[X]), P.eval ψ = P.eval₂ (RingHom.id F[X]) ψ := fun P ψ ↦ by
@@ -223,14 +249,17 @@ private lemma sq_dvd_eval_add_sub (Q : F[X][Y]) (φ δ : F[X]) :
 /-- Shifted univariate polynomial Newton step around `α : F` modulo `(X - C α) ^ (m + 1)`. -/
 def newtonStepPoly (Q : F[X][Y]) (α : F) (m : ℕ) (φ : F[X]) : F[X] :=
   (φ - C (((Polynomial.derivative Q).evalEval α (φ.eval α))⁻¹) * Q.eval φ) %ₘ ((X - C α) ^ (m + 1))
+
 theorem newtonStepPoly_def (Q : F[X][Y]) (α : F) (m : ℕ) :
     newtonStepPoly Q α m = fun φ ↦
       (φ - C (((Polynomial.derivative Q).evalEval α (φ.eval α))⁻¹) * Q.eval φ) %ₘ
         ((X - C α) ^ (m + 1)) := by rfl
+
 theorem newtonStepPoly_apply (Q : F[X][Y]) (α : F) (m : ℕ) (φ : F[X]) :
     newtonStepPoly Q α m φ =
       (φ - C (((Polynomial.derivative Q).evalEval α (φ.eval α))⁻¹) * Q.eval φ) %ₘ
         ((X - C α) ^ (m + 1)) := by rfl
+
 private lemma dvd_newtonStepPoly_sub_raw (Q : F[X][Y]) (α : F) (m : ℕ) (φ : F[X]) :
     (X - C α) ^ (m + 1) ∣ (newtonStepPoly Q α m φ -
       (φ - C (((Polynomial.derivative Q).evalEval α (φ.eval α))⁻¹) * Q.eval φ)) := by
@@ -239,6 +268,7 @@ private lemma dvd_newtonStepPoly_sub_raw (Q : F[X][Y]) (α : F) (m : ℕ) (φ : 
   have hdiv := Polynomial.modByMonic_add_div raw ((X - C α) ^ (m + 1))
   change raw %ₘ ((X - C α) ^ (m + 1)) - raw = ((X - C α) ^ (m + 1)) * -(raw /ₘ _)
   linear_combination hdiv
+
 /-- The truncated polynomial Newton step has `natDegree` strictly below `m + 1`. -/
 theorem natDegree_newtonStepPoly_lt (Q : F[X][Y]) (α : F) (m : ℕ) (φ : F[X]) :
     (newtonStepPoly Q α m φ).natDegree < m + 1 := by
@@ -249,10 +279,12 @@ theorem natDegree_newtonStepPoly_lt (Q : F[X][Y]) (α : F) (m : ℕ) (φ : F[X])
       rw [Polynomial.degree_pow, Polynomial.degree_X_sub_C, nsmul_one]
     rw [newtonStepPoly_apply, ← hdeg]
     exact Polynomial.degree_modByMonic_lt _ ((Polynomial.monic_X_sub_C α).pow (m + 1))
+
 /-- The truncated polynomial Newton step has `natDegree ≤ m`. -/
 theorem natDegree_newtonStepPoly_le (Q : F[X][Y]) (α : F) (m : ℕ) (φ : F[X]) :
     (newtonStepPoly Q α m φ).natDegree ≤ m :=
   Nat.lt_succ_iff.mp (natDegree_newtonStepPoly_lt Q α m φ)
+
 /-- If `(X - C α) ^ m ∣ Q.eval φ`, `newtonStepPoly Q α m φ` agrees with `φ` mod `(X - C α)^m`. -/
 theorem X_sub_C_pow_dvd_newtonStepPoly_sub {Q : F[X][Y]} {α : F} {m : ℕ} {φ : F[X]}
     (hdvd : (X - C α) ^ m ∣ Q.eval φ) :
@@ -260,6 +292,7 @@ theorem X_sub_C_pow_dvd_newtonStepPoly_sub {Q : F[X][Y]} {α : F} {m : ℕ} {φ 
   have hmod := dvd_trans (pow_dvd_pow _ (Nat.le_succ m)) (dvd_newtonStepPoly_sub_raw Q α m φ)
   convert dvd_sub hmod (dvd_mul_of_dvd_right hdvd
     (C ((Polynomial.derivative Q).evalEval α (φ.eval α))⁻¹)) using 1; ring
+
 /-- For `1 ≤ m` and `(X - C α) ^ m ∣ Q.eval φ`, `newtonStepPoly Q α m φ` preserves `φ.eval α`. -/
 theorem eval_newtonStepPoly {Q : F[X][Y]} {α : F} {m : ℕ} {φ : F[X]} (hm : 1 ≤ m)
     (hdvd : (X - C α) ^ m ∣ Q.eval φ) :
@@ -269,6 +302,7 @@ theorem eval_newtonStepPoly {Q : F[X][Y]} {α : F} {m : ℕ} {φ : F[X]} (hm : 1
       dvd_trans (pow_dvd_pow (X - C α) hm) (X_sub_C_pow_dvd_newtonStepPoly_sub hdvd)
   have hroot := Polynomial.dvd_iff_isRoot.mp hdvd1
   rw [Polynomial.IsRoot.def, Polynomial.eval_sub] at hroot; exact sub_eq_zero.mp hroot
+
 /-- One shifted polynomial Newton step lifts `(X - C α) ^ m ∣ Q.eval φ` (`1 ≤ m`) to `m + 1`. -/
 theorem X_sub_C_pow_succ_dvd_eval_newtonStepPoly {Q : F[X][Y]} {α : F} {m : ℕ} {φ : F[X]}
     (hm : 1 ≤ m) (hdvd : (X - C α) ^ m ∣ Q.eval φ)
@@ -279,6 +313,7 @@ theorem X_sub_C_pow_succ_dvd_eval_newtonStepPoly {Q : F[X][Y]} {α : F} {m : ℕ
   · rw [Polynomial.dvd_iff_isRoot, Polynomial.IsRoot.def, Polynomial.eval_sub,
       eval_eval_eq_evalEval, Polynomial.eval_C, sub_self]
   · convert dvd_newtonStepPoly_sub_raw Q α m φ using 1; ring
+
 /-- Uniqueness of the shifted polynomial Newton step modulo `(X - C α) ^ (m + 1)`. -/
 theorem X_sub_C_pow_succ_dvd_sub_newtonStepPoly {Q : F[X][Y]} {α : F} {m : ℕ} {φ f : F[X]}
     (hm : 1 ≤ m) (hderiv : (Polynomial.derivative Q).evalEval α (φ.eval α) ≠ 0)
@@ -293,19 +328,24 @@ theorem X_sub_C_pow_succ_dvd_sub_newtonStepPoly {Q : F[X][Y]} {α : F} {m : ℕ}
 def newtonIterPoly (Q : F[X][Y]) (α β : F) : ℕ → F[X]
   | 0 => C β
   | i + 1 => newtonStepPoly Q α (i + 1) (newtonIterPoly Q α β i)
+
 @[simp, grind =] theorem newtonIterPoly_zero (Q : F[X][Y]) (α β : F) :
     newtonIterPoly Q α β 0 = C β := by rfl
+
 @[simp, grind =] theorem newtonIterPoly_succ (Q : F[X][Y]) (α β : F) (i : ℕ) :
     newtonIterPoly Q α β (i + 1) = newtonStepPoly Q α (i + 1) (newtonIterPoly Q α β i) := by rfl
+
 /-- At step `i`, `newtonIterPoly Q α β i` has `natDegree` strictly below `i + 1`. -/
 theorem natDegree_newtonIterPoly_lt (Q : F[X][Y]) (α β : F) :
     ∀ i : ℕ, (newtonIterPoly Q α β i).natDegree < i + 1
   | 0 => by simp
   | i + 1 => natDegree_newtonStepPoly_lt Q α (i + 1) (newtonIterPoly Q α β i)
+
 /-- At step `i`, `newtonIterPoly Q α β i` has `natDegree ≤ i`. -/
 theorem natDegree_newtonIterPoly_le (Q : F[X][Y]) (α β : F) (i : ℕ) :
     (newtonIterPoly Q α β i).natDegree ≤ i :=
   Nat.lt_succ_iff.mp (natDegree_newtonIterPoly_lt Q α β i)
+
 private lemma newtonIterPoly_invariants {Q : F[X][Y]} {α β : F} (hQ : Q.evalEval α β = 0)
     (hderiv : (Polynomial.derivative Q).evalEval α β ≠ 0) :
     ∀ i : ℕ, (newtonIterPoly Q α β i).eval α = β ∧
@@ -318,6 +358,7 @@ private lemma newtonIterPoly_invariants {Q : F[X][Y]} {α β : F} (hQ : Q.evalEv
     exact ⟨by rw [newtonIterPoly_succ, eval_newtonStepPoly (Nat.succ_pos i) hdvd_i, heval_i],
       by rw [newtonIterPoly_succ]; exact
         X_sub_C_pow_succ_dvd_eval_newtonStepPoly (Nat.succ_pos i) hdvd_i (by rwa [heval_i])⟩
+
 /-- From a simple fiber root `(α, β)`, `(X - C α) ^ (i + 1) ∣ Q.eval (newtonIterPoly Q α β i)`. -/
 theorem X_sub_C_pow_dvd_eval_newtonIterPoly {Q : F[X][Y]} {α β : F} (hQ : Q.evalEval α β = 0)
     (hderiv : (Polynomial.derivative Q).evalEval α β ≠ 0) (i : ℕ) :
@@ -365,17 +406,22 @@ factors `(g, h) ↦ (g', h')` and Bézout multipliers `(a, b) ↦ (a', b')`. -/
 def henselQuadStep (P g h a b : R) : R × R × R × R :=
   let e := P - g * h; let g' := g + b * e; let h' := h + a * e; let q := a * g' + b * h' - 1
   (g', h', a - a * q, b - b * q)
+
 theorem henselQuadStep_def (P g h a b : R) :
     henselQuadStep P g h a b =
       let e := P - g * h; let g' := g + b * e; let h' := h + a * e; let q := a * g' + b * h' - 1
       (g', h', a - a * q, b - b * q) := by rfl
+
 @[simp, grind =] theorem henselQuadStep_fst (P g h a b : R) :
     (henselQuadStep P g h a b).1 = g + b * (P - g * h) := by rfl
+
 @[simp, grind =] theorem henselQuadStep_snd_fst (P g h a b : R) :
     (henselQuadStep P g h a b).2.1 = h + a * (P - g * h) := by rfl
+
 @[simp, grind =] theorem henselQuadStep_snd_snd_fst (P g h a b : R) :
     (henselQuadStep P g h a b).2.2.1 =
       a - a * (a * (g + b * (P - g * h)) + b * (h + a * (P - g * h)) - 1) := by rfl
+
 @[simp, grind =] theorem henselQuadStep_snd_snd_snd (P g h a b : R) :
     (henselQuadStep P g h a b).2.2.2 =
       b - b * (a * (g + b * (P - g * h)) + b * (h + a * (P - g * h)) - 1) := by rfl
@@ -383,6 +429,7 @@ theorem henselQuadStep_def (P g h a b : R) :
 private lemma mul_mem_pow_two_mul {I : Ideal R} {m : ℕ} {x y : R} (hx : x ∈ I ^ m)
     (hy : y ∈ I ^ m) : x * y ∈ I ^ (2 * m) := by
   rw [Nat.two_mul, pow_add]; exact Ideal.mul_mem_mul hx hy
+
 /-- Quadratic Hensel lifting modulo powers of an ideal `I : Ideal R`. -/
 theorem henselQuadStep_mem_pow {I : Ideal R} {m : ℕ} {P g h a b : R}
     (he : P - g * h ∈ I ^ m) (hbez : a * g + b * h - 1 ∈ I ^ m) :
@@ -398,6 +445,7 @@ theorem henselQuadStep_mem_pow {I : Ideal R} {m : ℕ} {P g h a b : R}
   · rw [add_sub_cancel_left]; exact Ideal.mul_mem_left _ b he
   · rw [add_sub_cancel_left]; exact Ideal.mul_mem_left _ a he
   · convert neg_mem (mul_mem_pow_two_mul hq hq) using 1; ring
+
 /-- Uniqueness of quadratic Hensel lifting up to `1 + I ^ m` units modulo `I ^ (2 * m)`. -/
 theorem henselQuadStep_unique {I : Ideal R} {m : ℕ} {P g h a b g_star h_star : R}
     (he : P - g * h ∈ I ^ m) (hbez : a * g + b * h - 1 ∈ I ^ m)
@@ -417,30 +465,39 @@ theorem henselQuadStep_unique {I : Ideal R} {m : ℕ} {P g h a b g_star h_star :
       (Ideal.mul_mem_right (g_star - t.1) _ hbez') using 1; ring
   · convert sub_mem (Ideal.mul_mem_left _ t.2.2.1 hs)
       (Ideal.mul_mem_right (h_star - t.2.1) _ hbez') using 1; ring
+
 /-- Principal bivariate ideal `⟨(bivarX - C (C α)) ^ m⟩` in `R[X][Y]`. -/
 def bivarXIdeal (α : R) (m : ℕ) : Ideal R[X][Y] := Ideal.span {(bivarX - C (C α)) ^ m}
+
 theorem bivarXIdeal_def (α : R) (m : ℕ) :
     bivarXIdeal α m = Ideal.span {(bivarX - C (C α)) ^ m} := by rfl
+
 @[simp, grind =] theorem mem_bivarXIdeal_iff {α : R} {m : ℕ} {Q : R[X][Y]} :
     Q ∈ bivarXIdeal α m ↔ C ((X - C α) ^ m) ∣ Q := by
   rw [bivarXIdeal_def, bivarX_def, ← map_sub, ← map_pow, Ideal.mem_span_singleton]
+
 @[simp, grind =] theorem bivarXIdeal_one_pow (α : R) (m : ℕ) :
     (bivarXIdeal α 1) ^ m = bivarXIdeal α m := by
   rw [bivarXIdeal_def, pow_one, Ideal.span_singleton_pow, ← bivarXIdeal_def]
+
 /-- Monotonicity of `bivarXIdeal α m` in the exponent `m`. -/
 theorem bivarXIdeal_antitone (α : R) {m n : ℕ} (hmn : m ≤ n) :
     bivarXIdeal α n ≤ bivarXIdeal α m := fun _ hQ ↦ by
   rw [mem_bivarXIdeal_iff] at hQ ⊢; obtain ⟨q, hq⟩ := pow_dvd_pow (X - C α) hmn
   exact dvd_trans ⟨C q, by rw [hq, map_mul]⟩ hQ
+
 /-- Iterated quadratic Hensel lifting on `R[X][Y]`. -/
 def henselQuadIter (P g₀ h₀ a₀ b₀ : R[X][Y]) : ℕ → R[X][Y] × R[X][Y] × R[X][Y] × R[X][Y]
   | 0 => (g₀, h₀, a₀, b₀)
   | i + 1 => let t := henselQuadIter P g₀ h₀ a₀ b₀ i; henselQuadStep P t.1 t.2.1 t.2.2.1 t.2.2.2
+
 @[simp, grind =] theorem henselQuadIter_zero (P g₀ h₀ a₀ b₀ : R[X][Y]) :
     henselQuadIter P g₀ h₀ a₀ b₀ 0 = (g₀, h₀, a₀, b₀) := by rfl
+
 @[simp, grind =] theorem henselQuadIter_succ (P g₀ h₀ a₀ b₀ : R[X][Y]) (i : ℕ) :
     henselQuadIter P g₀ h₀ a₀ b₀ (i + 1) =
       let t := henselQuadIter P g₀ h₀ a₀ b₀ i; henselQuadStep P t.1 t.2.1 t.2.2.1 t.2.2.2 := by rfl
+
 /-- Congruence invariants of `henselQuadIter` modulo `bivarXIdeal α (2 ^ i)`. -/
 theorem henselQuadIter_mem_bivarXIdeal {α : R} {P g₀ h₀ a₀ b₀ : R[X][Y]}
     (hP₀ : P - g₀ * h₀ ∈ bivarXIdeal α 1) (hbez₀ : a₀ * g₀ + b₀ * h₀ - 1 ∈ bivarXIdeal α 1) :
@@ -453,6 +510,7 @@ theorem henselQuadIter_mem_bivarXIdeal {α : R} {P g₀ h₀ a₀ b₀ : R[X][Y]
     rw [← bivarXIdeal_one_pow] at hPi hbezi
     obtain ⟨hP', _, _, hbez'⟩ := henselQuadStep_mem_pow hPi hbezi
     rw [bivarXIdeal_one_pow, ← pow_succ'] at hP' hbez'; exact ⟨hP', hbez'⟩
+
 /-- Stepwise Cauchy congruence of `henselQuadIter` modulo `bivarXIdeal α (2 ^ (i - 1))`. -/
 theorem henselQuadIter_sub_pred_mem_bivarXIdeal {α : R} {P g₀ h₀ a₀ b₀ : R[X][Y]}
     (hP₀ : P - g₀ * h₀ ∈ bivarXIdeal α 1) (hbez₀ : a₀ * g₀ + b₀ * h₀ - 1 ∈ bivarXIdeal α 1)
@@ -465,6 +523,7 @@ theorem henselQuadIter_sub_pred_mem_bivarXIdeal {α : R} {P g₀ h₀ a₀ b₀ 
   rw [← bivarXIdeal_one_pow] at hPk hbezk
   obtain ⟨_, hg', hh', _⟩ := henselQuadStep_mem_pow hPk hbezk
   rw [bivarXIdeal_one_pow] at hg' hh'; exact ⟨hg', hh'⟩
+
 /-- Base congruence of `henselQuadIter`: `g_i - g₀` and `h_i - h₀` lie in `bivarXIdeal α 1`. -/
 theorem henselQuadIter_sub_zero_mem_bivarXIdeal {α : R} {P g₀ h₀ a₀ b₀ : R[X][Y]}
     (hP₀ : P - g₀ * h₀ ∈ bivarXIdeal α 1) (hbez₀ : a₀ * g₀ + b₀ * h₀ - 1 ∈ bivarXIdeal α 1) :
@@ -481,6 +540,7 @@ theorem henselQuadIter_sub_zero_mem_bivarXIdeal {α : R} {P g₀ h₀ a₀ b₀ 
     have hle := bivarXIdeal_antitone α (Nat.one_le_pow i 2 (by decide))
     exact ⟨by convert add_mem (hle hdg) hgi using 1; ring,
       by convert add_mem (hle hdh) hhi using 1; ring⟩
+
 private lemma totDeg_henselQuadStep_le {P g h a b : R[X][Y]} {B : ℕ} (hP : totDeg P ≤ B)
     (hg : totDeg g ≤ B) (hh : totDeg h ≤ B) (ha : totDeg a ≤ B) (hb : totDeg b ≤ B) :
     let t := henselQuadStep P g h a b
@@ -499,6 +559,7 @@ private lemma totDeg_henselQuadStep_le {P g h a b : R[X][Y]} {B : ℕ} (hP : tot
   exact ⟨hg', hh',
     (totDeg_sub_le _ _).trans (max_le (by omega) ((totDeg_mul_le _ _).trans (by omega))),
     (totDeg_sub_le _ _).trans (max_le (by omega) ((totDeg_mul_le _ _).trans (by omega)))⟩
+
 /-- Explicit total-degree bound `d * 5 ^ i` for all four components of `henselQuadIter`. -/
 theorem totDeg_henselQuadIter_le {P g₀ h₀ a₀ b₀ : R[X][Y]} {d : ℕ}
     (hdP : totDeg P ≤ d) (hdg₀ : totDeg g₀ ≤ d) (hdh₀ : totDeg h₀ ≤ d)
@@ -514,10 +575,12 @@ theorem totDeg_henselQuadIter_le {P g₀ h₀ a₀ b₀ : R[X][Y]} {d : ℕ}
     have hpow : d * 5 ^ (i + 1) = 5 * (d * 5 ^ i) := by ring
     exact ⟨hg'.trans (by omega), hh'.trans (by omega), ha'.trans_eq hpow.symm,
       hb'.trans_eq hpow.symm⟩
+
 private def henselUnitStepU (P g₀ h₀ a₀ b₀ : R[X][Y]) (g' h' : ℕ → R[X][Y]) (i : ℕ)
     (W M : R[X][Y]) : R[X][Y] :=
   let t := henselQuadIter P g₀ h₀ a₀ b₀ (i + 1)
   t.2.2.1 * (g' (i + 1) * (M * (2 - W * M)) - t.1) - t.2.2.2 * (h' (i + 1) * W - t.2.1)
+
 private def henselUnitWM (P g₀ h₀ a₀ b₀ : R[X][Y]) (g' h' : ℕ → R[X][Y]) :
     ℕ → R[X][Y] × R[X][Y]
   | 0 => (1, 1)
@@ -525,6 +588,7 @@ private def henselUnitWM (P g₀ h₀ a₀ b₀ : R[X][Y]) (g' h' : ℕ → R[X]
     let wm := henselUnitWM P g₀ h₀ a₀ b₀ g' h' i
     let u := henselUnitStepU P g₀ h₀ a₀ b₀ g' h' i wm.1 wm.2
     (wm.1 * (1 + u), wm.2 * (2 - wm.1 * wm.2) * (1 - u))
+
 private lemma henselUnit_deg_arith {d D i nW nM nu nWu nMu : ℕ}
     (hu : nu ≤ d * 5 ^ (i + 1) + max (D + 2 * nM + nW) (d * 5 ^ (i + 1)))
     (hWu : nWu ≤ nW + nu) (hMu : nMu ≤ 2 * nM + nW + nu)

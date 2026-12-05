@@ -243,7 +243,9 @@ theorem exists_subseq_ae_slice_tendsto_l2 {E : Type*} [NormedAddCommGroup E]
 /-! ### Lifting bounded spatial $L^2$ operators to space-time $L^2$ -/
 
 private abbrev topVec3 : Opens Vec3 := ⊤
+
 private abbrev topReal : Opens ℝ := ⊤
+
 private abbrev topSpacetime3 : Opens Spacetime3 := ⊤
 
 private lemma topSpacetime3_eq_prod :

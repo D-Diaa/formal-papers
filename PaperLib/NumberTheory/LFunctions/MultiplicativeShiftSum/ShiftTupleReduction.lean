@@ -1159,6 +1159,7 @@ theorem orderOf_legendreComplexChar {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) :
       legendreComplexChar_ne_one hp⟩
 
 local instance factPrimeThree : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
 local instance factPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 /-- **Concrete Witness 1 (`p = 3, r = 1, n = 2`)**:

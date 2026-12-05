@@ -57,9 +57,12 @@ open Complex Filter Function MeasureTheory Metric Set Topology
 open scoped ComplexConjugate ENNReal NNReal Real
 
 private lemma one_add_sq_pos (x : ℝ) : 0 < 1 + x ^ 2 := by positivity
+
 private lemma one_le_one_add_sq (x : ℝ) : 1 ≤ 1 + x ^ 2 := by linarith [sq_nonneg x]
+
 private lemma one_add_sq_rpow_pos (x s : ℝ) : 0 < (1 + x ^ 2) ^ s :=
   Real.rpow_pos_of_pos (one_add_sq_pos x) s
+
 private lemma one_add_sq_rpow_nonneg (x s : ℝ) : 0 ≤ (1 + x ^ 2) ^ s :=
   (one_add_sq_rpow_pos x s).le
 

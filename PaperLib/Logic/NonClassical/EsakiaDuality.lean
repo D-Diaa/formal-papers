@@ -163,16 +163,21 @@ lemma ofIsClopen_def (s : Set X) (hs : IsClopen s) (hu : IsUpperSet s) :
 /-- Underlying set of `ClopenUpperSet.ofIsClopen s hs hu` is `s`. -/
 @[simp, grind =] lemma coe_ofIsClopen (s : Set X) (hs : IsClopen s) (hu : IsUpperSet s) :
     (ofIsClopen s hs hu : Set X) = s := rfl
+
 /-- Membership in `ClopenUpperSet.ofIsClopen s hs hu` coincides with membership in `s`. -/
 @[simp, grind =] lemma mem_ofIsClopen_iff {s : Set X} {hs : IsClopen s} {hu : IsUpperSet s}
     {x : X} : x ∈ ofIsClopen s hs hu ↔ x ∈ s := Iff.rfl
+
 /-- No point belongs to the bottom clopen upper set `⊥`. -/
 @[simp] lemma notMem_bot (x : X) : x ∉ (⊥ : ClopenUpperSet X) := id
+
 /-- Every point belongs to the top clopen upper set `⊤`. -/
 @[simp] lemma mem_top (x : X) : x ∈ (⊤ : ClopenUpperSet X) := trivial
+
 /-- Membership in a binary meet of clopen upper sets. -/
 @[simp, grind =] lemma mem_inf_iff {U V : ClopenUpperSet X} {x : X} :
     x ∈ U ⊓ V ↔ x ∈ U ∧ x ∈ V := Iff.rfl
+
 /-- Membership in a binary join of clopen upper sets. -/
 @[simp, grind =] lemma mem_sup_iff {U V : ClopenUpperSet X} {x : X} :
     x ∈ U ⊔ V ↔ x ∈ U ∨ x ∈ V := Iff.rfl
@@ -218,12 +223,15 @@ lemma comap_apply [FunLike F X Y] [ContinuousOrderHomClass F X Y] (f : F) (U : C
 /-- Underlying set of `ClopenUpperSet.comap f U` is `f ⁻¹' U`. -/
 @[simp, grind =] lemma coe_comap [FunLike F X Y] [ContinuousOrderHomClass F X Y] (f : F)
     (U : ClopenUpperSet Y) : (comap f U : Set X) = f ⁻¹' U := rfl
+
 /-- Membership characterization for `ClopenUpperSet.comap f U`. -/
 @[simp, grind =] lemma mem_comap_iff [FunLike F X Y] [ContinuousOrderHomClass F X Y] {f : F}
     {U : ClopenUpperSet Y} {x : X} : x ∈ comap f U ↔ f x ∈ U := Iff.rfl
+
 /-- Pullback along the identity continuous order map is the identity bounded lattice morphism. -/
 @[simp, grind =] lemma comap_id :
     comap (ContinuousOrderHom.id X) = BoundedLatticeHom.id (ClopenUpperSet X) := rfl
+
 /-- Contravariant functoriality of `ClopenUpperSet.comap` under composition. -/
 @[simp, grind =] lemma comap_comp (g : Y →Co Z) (f : X →Co Y) :
     comap (g.comp f) = (comap f).comp (comap g) := rfl
@@ -243,6 +251,7 @@ lemma comapOfContinuousMonotone_def (f : X → Y) (hf_cont : Continuous f) (hf_m
 @[simp, grind =] lemma coe_comapOfContinuousMonotone (f : X → Y) (hf_cont : Continuous f)
     (hf_mono : Monotone f) (U : ClopenUpperSet Y) :
     (comapOfContinuousMonotone f hf_cont hf_mono U : Set X) = f ⁻¹' U := rfl
+
 /-- Membership characterization for `ClopenUpperSet.comapOfContinuousMonotone`. -/
 @[simp, grind =] lemma mem_comapOfContinuousMonotone_iff {f : X → Y} {hf_cont : Continuous f}
     {hf_mono : Monotone f} {U : ClopenUpperSet Y} {x : X} :
@@ -337,12 +346,15 @@ lemma comapHeytingHom_def (f : EsakiaHom X Y) (U : ClopenUpperSet Y) :
 /-- Underlying set of `f.comapHeytingHom U` is `f ⁻¹' U`. -/
 @[simp, grind =] lemma coe_comapHeytingHom (f : EsakiaHom X Y) (U : ClopenUpperSet Y) :
     (f.comapHeytingHom U : Set X) = f ⁻¹' U := rfl
+
 /-- Membership characterization for `f.comapHeytingHom U`. -/
 @[simp, grind =] lemma mem_comapHeytingHom_iff {f : EsakiaHom X Y} {U : ClopenUpperSet Y}
     {x : X} : x ∈ f.comapHeytingHom U ↔ f x ∈ U := Iff.rfl
+
 /-- Pullback along the identity Esakia morphism is the identity Heyting homomorphism. -/
 @[simp, grind =] lemma comapHeytingHom_id :
     (EsakiaHom.id X).comapHeytingHom = HeytingHom.id (ClopenUpperSet X) := by ext U x; rfl
+
 /-- Contravariant functoriality of `EsakiaHom.comapHeytingHom` under composition. -/
 @[simp, grind =] lemma comapHeytingHom_comp (g : EsakiaHom Y Z) (f : EsakiaHom X Y) :
     (g.comp f).comapHeytingHom = f.comapHeytingHom.comp g.comapHeytingHom := by ext U x; rfl
@@ -383,19 +395,25 @@ instance instPartialOrder : PartialOrder (HeytingSpectrum H) :=
 /-- Membership in `⟨F, hF⟩ : HeytingSpectrum H` coincides with membership in `F`. -/
 @[simp, grind =] lemma mem_mk_iff {F : Order.PFilter H} {hF : F.IsPrime} {a : H} :
     a ∈ (⟨F, hF⟩ : HeytingSpectrum H) ↔ a ∈ F := Iff.rfl
+
 /-- Membership in `P.toPFilter` coincides with membership in `P`. -/
 @[simp, grind =] lemma mem_toPFilter_iff {P : HeytingSpectrum H} {a : H} :
     a ∈ P.toPFilter ↔ a ∈ P := Iff.rfl
+
 /-- Order comparison of underlying order filters coincides with the order on `HeytingSpectrum H`. -/
 @[simp, grind =] lemma toPFilter_le_iff {P Q : HeytingSpectrum H} :
     P.toPFilter ≤ Q.toPFilter ↔ P ≤ Q := Iff.rfl
+
 /-- Every point of `HeytingSpectrum H` contains `⊤`. -/
 @[simp] lemma top_mem (P : HeytingSpectrum H) : (⊤ : H) ∈ P := P.toPFilter.top_mem
+
 /-- No point of `HeytingSpectrum H` contains `⊥`. -/
 @[simp] lemma bot_notMem (P : HeytingSpectrum H) : (⊥ : H) ∉ P := P.toPFilter.bot_notMem
+
 /-- A point of `HeytingSpectrum H` contains `a ⊓ b` iff it contains both `a` and `b`. -/
 @[simp, grind =] lemma inf_mem_iff {P : HeytingSpectrum H} {a b : H} :
     a ⊓ b ∈ P ↔ a ∈ P ∧ b ∈ P := P.toPFilter.inf_mem_iff
+
 /-- A point of `HeytingSpectrum H` contains `a ⊔ b` iff it contains `a` or `b`. -/
 @[simp, grind =] lemma sup_mem_iff {P : HeytingSpectrum H} {a b : H} :
     a ⊔ b ∈ P ↔ a ∈ P ∨ b ∈ P := Order.PFilter.sup_mem_iff
@@ -438,6 +456,7 @@ lemma indicator_def (P : HeytingSpectrum H) (a : H) :
 /-- `P.indicator a = true` iff `a ∈ P`. -/
 @[simp, grind =] lemma indicator_eq_true_iff {P : HeytingSpectrum H} {a : H} :
     P.indicator a = true ↔ a ∈ P := by classical simp [indicator]
+
 /-- `P.indicator a = false` iff `a ∉ P`. -/
 @[simp, grind =] lemma indicator_eq_false_iff {P : HeytingSpectrum H} {a : H} :
     P.indicator a = false ↔ a ∉ P := by classical simp [indicator]
@@ -459,13 +478,17 @@ lemma basicOpen_def (a : H) : basicOpen a = {P : HeytingSpectrum H | a ∈ P} :=
 /-- Membership in `basicOpen a` is equivalent to `a ∈ P`. -/
 @[simp, grind =] lemma mem_basicOpen_iff {a : H} {P : HeytingSpectrum H} :
     P ∈ basicOpen a ↔ a ∈ P := Iff.rfl
+
 /-- `basicOpen ⊤` is the whole spectrum. -/
 @[simp, grind =] lemma basicOpen_top : basicOpen (⊤ : H) = Set.univ := by ext P; simp
+
 /-- `basicOpen ⊥` is the empty set. -/
 @[simp, grind =] lemma basicOpen_bot : basicOpen (⊥ : H) = ∅ := by ext P; simp
+
 /-- `basicOpen` converts binary meets into intersections. -/
 @[simp, grind =] lemma basicOpen_inf (a b : H) : basicOpen (a ⊓ b) = basicOpen a ∩ basicOpen b := by
   ext P; simp
+
 /-- `basicOpen` converts binary joins into unions. -/
 @[simp, grind =] lemma basicOpen_sup (a b : H) : basicOpen (a ⊔ b) = basicOpen a ∪ basicOpen b := by
   ext P; simp
@@ -651,6 +674,7 @@ lemma toClopenUpperSet_def (a : H) :
 /-- Underlying set of `toClopenUpperSet a` is `basicOpen a`. -/
 @[simp, grind =] lemma coe_toClopenUpperSet (a : H) :
     (toClopenUpperSet a : Set (HeytingSpectrum H)) = basicOpen a := rfl
+
 /-- Membership characterization for `HeytingSpectrum.toClopenUpperSet a`. -/
 @[simp, grind =] lemma mem_toClopenUpperSet_iff {a : H} {P : HeytingSpectrum H} :
     P ∈ toClopenUpperSet a ↔ a ∈ P := Iff.rfl
@@ -722,9 +746,11 @@ noncomputable def clopenUpperSetEquiv : H ≃o ClopenUpperSet (HeytingSpectrum H
 /-- Evaluation of `HeytingSpectrum.clopenUpperSetEquiv H` equals `toClopenUpperSet`. -/
 @[simp, grind =] lemma clopenUpperSetEquiv_apply (a : H) :
     clopenUpperSetEquiv H a = toClopenUpperSet a := rfl
+
 /-- Underlying set of `clopenUpperSetEquiv H a` is `basicOpen a`. -/
 @[simp, grind =] lemma coe_clopenUpperSetEquiv_apply (a : H) :
     (clopenUpperSetEquiv H a : Set (HeytingSpectrum H)) = basicOpen a := rfl
+
 /-- Membership characterization for `HeytingSpectrum.clopenUpperSetEquiv H a`. -/
 @[grind =] lemma mem_clopenUpperSetEquiv_iff {a : H} {P : HeytingSpectrum H} :
     P ∈ clopenUpperSetEquiv H a ↔ a ∈ P := Iff.rfl
@@ -853,8 +879,10 @@ noncomputable def evalHomeomorph : X ≃ₜ HeytingSpectrum (ClopenUpperSet X) w
 
 /-- Evaluation of `EsakiaSpace.evalOrderIso X` equals `evalSpectrum`. -/
 @[simp, grind =] lemma evalOrderIso_apply (x : X) : evalOrderIso X x = evalSpectrum x := rfl
+
 /-- Evaluation of `EsakiaSpace.evalHomeomorph X` equals `evalSpectrum`. -/
 @[simp, grind =] lemma evalHomeomorph_apply (x : X) : evalHomeomorph X x = evalSpectrum x := rfl
+
 /-- The inverse of `evalHomeomorph X` coincides pointwise with `(evalOrderIso X).symm`. -/
 @[simp, grind =] lemma evalHomeomorph_symm_eq_evalOrderIso_symm
     (P : HeytingSpectrum (ClopenUpperSet X)) :
@@ -881,13 +909,16 @@ noncomputable def evalSymmEsakiaHom : EsakiaHom (HeytingSpectrum (ClopenUpperSet
 
 /-- Evaluation of `EsakiaSpace.evalEsakiaHom X` equals `evalSpectrum`. -/
 @[simp, grind =] lemma evalEsakiaHom_apply (x : X) : evalEsakiaHom X x = evalSpectrum x := rfl
+
 /-- Evaluation of `EsakiaSpace.evalSymmEsakiaHom X` equals `(evalOrderIso X).symm`. -/
 @[simp, grind =] lemma evalSymmEsakiaHom_apply (P : HeytingSpectrum (ClopenUpperSet X)) :
     evalSymmEsakiaHom X P = (evalOrderIso X).symm P := rfl
+
 /-- Left inverse identity `evalSymmEsakiaHom X ∘ evalEsakiaHom X = id`. -/
 @[simp, grind =] lemma evalSymmEsakiaHom_comp_evalEsakiaHom :
     (evalSymmEsakiaHom X).comp (evalEsakiaHom X) = EsakiaHom.id X :=
   EsakiaHom.ext fun x ↦ (evalOrderIso X).symm_apply_apply x
+
 /-- Right inverse identity `evalEsakiaHom X ∘ evalSymmEsakiaHom X = id`. -/
 @[simp, grind =] lemma evalEsakiaHom_comp_evalSymmEsakiaHom :
     (evalEsakiaHom X).comp (evalSymmEsakiaHom X) =

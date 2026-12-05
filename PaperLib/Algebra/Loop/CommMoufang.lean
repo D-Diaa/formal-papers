@@ -481,13 +481,19 @@ instance instMul : Mul CommMoufang81 where
       x.x₃ + y.x₃ + (x.x₂ - y.x₂) * (x.x₀ * y.x₁ - x.x₁ * y.x₀)⟩
 
 @[simp, grind =] theorem one_x₀ : (1 : CommMoufang81).x₀ = 0 := rfl
+
 @[simp, grind =] theorem one_x₁ : (1 : CommMoufang81).x₁ = 0 := rfl
+
 @[simp, grind =] theorem one_x₂ : (1 : CommMoufang81).x₂ = 0 := rfl
+
 @[simp, grind =] theorem one_x₃ : (1 : CommMoufang81).x₃ = 0 := rfl
 
 @[simp, grind =] theorem mul_x₀ (x y : CommMoufang81) : (x * y).x₀ = x.x₀ + y.x₀ := rfl
+
 @[simp, grind =] theorem mul_x₁ (x y : CommMoufang81) : (x * y).x₁ = x.x₁ + y.x₁ := rfl
+
 @[simp, grind =] theorem mul_x₂ (x y : CommMoufang81) : (x * y).x₂ = x.x₂ + y.x₂ := rfl
+
 @[simp, grind =] theorem mul_x₃ (x y : CommMoufang81) :
     (x * y).x₃ = x.x₃ + y.x₃ + (x.x₂ - y.x₂) * (x.x₀ * y.x₁ - x.x₁ * y.x₀) := rfl
 
@@ -495,8 +501,11 @@ instance instMul : Mul CommMoufang81 where
 def inv (x : CommMoufang81) : CommMoufang81 := ⟨-x.x₀, -x.x₁, -x.x₂, -x.x₃⟩
 
 @[simp, grind =] theorem inv_x₀ (x : CommMoufang81) : (inv x).x₀ = -x.x₀ := rfl
+
 @[simp, grind =] theorem inv_x₁ (x : CommMoufang81) : (inv x).x₁ = -x.x₁ := rfl
+
 @[simp, grind =] theorem inv_x₂ (x : CommMoufang81) : (inv x).x₂ = -x.x₂ := rfl
+
 @[simp, grind =] theorem inv_x₃ (x : CommMoufang81) : (inv x).x₃ = -x.x₃ := rfl
 
 private lemma three_eq_zero_zmod3 : (3 : ZMod 3) = 0 := by decide

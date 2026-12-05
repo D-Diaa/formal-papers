@@ -81,6 +81,7 @@ theorem NewtonPolygon.ext {n : ℕ} {P Q : NewtonPolygon n}
 /-- The constant-slope (basic / isoclinic) Newton polygon of rank `n` with uniform slope `c`. -/
 def constPolygon (n : ℕ) (c : ℚ) : NewtonPolygon n where
   slope := fun _ ↦ c
+
 /-- Slope evaluation on `constPolygon n c`. -/
 @[scoped simp] theorem constPolygon_slope (n : ℕ) (c : ℚ) (j : Fin n) :
     (constPolygon n c).slope j = c := rfl
@@ -91,6 +92,7 @@ def partialSum {n : ℕ} (P : NewtonPolygon n) (k : ℕ) : ℚ :=
 
 /-- Total slope height $\sum_{j = 0}^{n - 1} \nu_j$ of a `NewtonPolygon n`. -/
 def totalSlope {n : ℕ} (P : NewtonPolygon n) : ℚ := ∑ j : Fin n, P.slope j
+
 /-- The empty partial sum at `k = 0` vanishes. -/
 @[scoped simp] theorem partialSum_zero {n : ℕ} (P : NewtonPolygon n) :
     partialSum P 0 = 0 := by simp [partialSum]
@@ -142,6 +144,7 @@ theorem partialSum_constPolygon (n : ℕ) (c : ℚ) {k : ℕ} (hk : k ≤ n) :
     rw [partialSum_succ_of_lt (constPolygon n c) hlt, ih (Nat.le_of_lt hlt), constPolygon_slope]
     push_cast
     ring
+
 /-- Total slope of `constPolygon n c` equals `n * c`. -/
 @[scoped simp] theorem totalSlope_constPolygon (n : ℕ) (c : ℚ) :
     totalSlope (constPolygon n c) = (n : ℚ) * c := by
@@ -335,18 +338,24 @@ scoped instance instAddCommMonoidVirtualFrobModule : AddCommMonoid VirtualFrobMo
   nsmul k A := ⟨k • A.posEig, k • A.negEig⟩
   nsmul_zero A := VirtualFrobModule.ext (zero_nsmul A.posEig) (zero_nsmul A.negEig)
   nsmul_succ k A := VirtualFrobModule.ext (succ_nsmul A.posEig k) (succ_nsmul A.negEig k)
+
 /-- Positive eigenvalues of `0 : VirtualFrobModule`. -/
 @[scoped simp] theorem zero_posEig : (0 : VirtualFrobModule).posEig = 0 := rfl
+
 /-- Negative eigenvalues of `0 : VirtualFrobModule`. -/
 @[scoped simp] theorem zero_negEig : (0 : VirtualFrobModule).negEig = 0 := rfl
+
 /-- Positive eigenvalues of `V + W`. -/
 @[scoped simp] theorem add_posEig (V W : VirtualFrobModule) :
     (V + W).posEig = V.posEig + W.posEig := rfl
+
 /-- Negative eigenvalues of `V + W`. -/
 @[scoped simp] theorem add_negEig (V W : VirtualFrobModule) :
     (V + W).negEig = V.negEig + W.negEig := rfl
+
 /-- Positive eigenvalues of `-V`. -/
 @[scoped simp] theorem neg_posEig (V : VirtualFrobModule) : (-V).posEig = V.negEig := rfl
+
 /-- Negative eigenvalues of `-V`. -/
 @[scoped simp] theorem neg_negEig (V : VirtualFrobModule) : (-V).negEig = V.posEig := rfl
 
@@ -394,6 +403,7 @@ def GrothendieckEquiv (V W : VirtualFrobModule) : Prop :=
 /-- Defining multiset-sum criterion for `GrothendieckEquiv`. -/
 theorem grothendieckEquiv_iff_add_eq (V W : VirtualFrobModule) :
     GrothendieckEquiv V W ↔ V.posEig + W.negEig = W.posEig + V.negEig := Iff.rfl
+
 /-- The zero virtual Frobenius module has trace `0` at every iterate `m`. -/
 @[scoped simp] theorem virtualTrace_zero (m : ℤ) :
     virtualTrace 0 m = 0 := by simp [virtualTrace]
@@ -575,6 +585,7 @@ theorem grothendieckEquiv_add_neg_self (V : VirtualFrobModule) :
     GrothendieckEquiv (V + -V) 0 := by
   unfold GrothendieckEquiv
   simp [add_comm]
+
 /-- Reduction of the zero virtual Frobenius module is `0`. -/
 @[scoped simp] theorem reducedModule_zero : reducedModule 0 = 0 := by
   classical
@@ -619,6 +630,7 @@ noncomputable def verdierDual (q : ℝ) (hq : 0 < q) (d : ℤ)
     (V : VirtualFrobModule) : VirtualFrobModule where
   posEig := V.posEig.map (verdierDualEig q hq d)
   negEig := V.negEig.map (verdierDualEig q hq d)
+
 /-- The identity unit `1 : ℂˣ` has Frobenius $q$-weight `0`. -/
 @[scoped simp] theorem frobWeight_one (q : ℝ) : frobWeight q 1 = 0 := by simp [frobWeight]
 
@@ -659,6 +671,7 @@ theorem frobWeight_zpow (q : ℝ) (α : ℂˣ) (k : ℤ) :
   unfold frobWeight
   rw [Units.val_zpow_eq_zpow_val, norm_zpow, Real.log_zpow]
   ring
+
 /-- Complex conjugation `conjUnit` is an involution on $\mathbb{C}^\times$. -/
 @[scoped simp] theorem conjUnit_involutive (α : ℂˣ) : conjUnit (conjUnit α) = α :=
   Units.ext (star_involutive (α : ℂ))
@@ -673,6 +686,7 @@ theorem frobWeight_conjUnit (q : ℝ) (α : ℂˣ) : frobWeight q (conjUnit α) 
 theorem conjUnit_qScalarUnit (q : ℝ) (hq : 0 < q) :
     conjUnit (qScalarUnit q hq) = qScalarUnit q hq :=
   Units.ext (Complex.conj_ofReal q)
+
 /-- Underlying complex value of `qRpowUnit q hq s`. -/
 @[scoped simp] theorem val_qRpowUnit (q : ℝ) (hq : 0 < q) (s : ℝ) :
     ((qRpowUnit q hq s : ℂˣ) : ℂ) = (q ^ s : ℝ) := rfl
@@ -723,6 +737,7 @@ theorem frobWeight_tateTwist {q : ℝ} (hq : 1 < q) (m : ℤ) (α : ℂˣ) :
       2 * (m : ℝ) + frobWeight q α := by
   rw [frobWeight_mul, frobWeight_zpow, frobWeight_qScalarUnit hq]
   ring
+
 /-- `verdierDualEig` is a genuine involution on $\mathbb{C}^\times$. -/
 @[scoped simp] theorem verdierDualEig_involutive (q : ℝ) (hq : 0 < q) (d : ℤ) (α : ℂˣ) :
     verdierDualEig q hq d (verdierDualEig q hq d α) = α := by
@@ -863,12 +878,16 @@ theorem caraiani_middle_degree_purity {q : ℝ} (hq : 1 < q) (n : ℕ)
 /-! ### 4. General-Rank Mazur Chain Realizations ($n = 2, 3$) -/
 /-- Closed ground producer: rank-2 basic Harris–Taylor Newton polygon $(1/2, 1/2)$. -/
 def basicPolygonRank2 : NewtonPolygon 2 := constPolygon 2 (1 / 2)
+
 /-- Closed ground producer: rank-2 ordinary Harris–Taylor Hodge/Newton polygon $(1, 0)$. -/
 def ordPolygonRank2 : NewtonPolygon 2 := ⟨![1, 0]⟩
+
 /-- Closed ground producer: rank-3 basic unitary Shimura Newton polygon $(1, 1, 1)$. -/
 def basicPolygonRank3 : NewtonPolygon 3 := constPolygon 3 1
+
 /-- Closed ground producer: rank-3 intermediate unitary Shimura Newton polygon $(3/2, 1, 1/2)$. -/
 def interPolygonRank3 : NewtonPolygon 3 := ⟨![3 / 2, 1, 1 / 2]⟩
+
 /-- Closed ground producer: rank-3 ordinary unitary Shimura Hodge/Newton polygon $(2, 1, 0)$. -/
 def ordPolygonRank3 : NewtonPolygon 3 := ⟨![2, 1, 0]⟩
 
@@ -986,31 +1005,41 @@ theorem mazur_chain_rank3 : IsAntitonePolygon interPolygonRank3 ∧
     mazurDominates_vec3 (by norm_num [interPolygonRank3, ordPolygonRank3])
       (by norm_num [interPolygonRank3, ordPolygonRank3])
       (by norm_num [interPolygonRank3, ordPolygonRank3])⟩
+
 /-- Explicit closed Frobenius unit $\sqrt{5} \in \mathbb{C}^\times$ (pure of weight $1$ at $q = 5$
 in rank $n = 2$). -/
 noncomputable def sqrtFiveUnit : ℂˣ := qRpowUnit 5 (by norm_num) (1 / 2)
+
 /-- Explicit closed Frobenius unit $-\sqrt{5} \in \mathbb{C}^\times$ (pure of weight $1$ at
 $q = 5$ in rank $n = 2$). -/
 noncomputable def negSqrtFiveUnit : ℂˣ := -sqrtFiveUnit
+
 /-- Explicit closed Frobenius unit $5 \in \mathbb{C}^\times$ (weight $2$ at $q = 5$). -/
 noncomputable def fiveUnit : ℂˣ := qScalarUnit 5 (by norm_num)
+
 /-- Explicit closed Frobenius unit $7 \in \mathbb{C}^\times$ (pure of weight $2$ at $q = 7$ in
 rank $n = 3$). -/
 noncomputable def sevenUnit : ℂˣ := qScalarUnit 7 (by norm_num)
+
 /-- Explicit closed Frobenius unit $-7 \in \mathbb{C}^\times$ (pure of weight $2$ at $q = 7$ in
 rank $n = 3$). -/
 noncomputable def negSevenUnit : ℂˣ := -sevenUnit
+
 /-- Explicit closed Frobenius unit $49 \in \mathbb{C}^\times$ (weight $4$ at $q = 7$). -/
 noncomputable def fortyNineUnit : ℂˣ := sevenUnit ^ (2 : ℕ)
+
 /-- Closed ground producer: rank-2 cuspidal virtual Frobenius module at $q = 5$ with pure weight-1
 eigenvalues $\{\sqrt{5}, -\sqrt{5}\}$. -/
 noncomputable def cuspidalModRank2 : VirtualFrobModule := ⟨{sqrtFiveUnit, negSqrtFiveUnit}, 0⟩
+
 /-- Closed ground producer: rank-2 boundary Eisenstein virtual Frobenius module at $q = 5$ with
 mixed eigenvalues $\{1, 5\}$ of weights $0$ and $2$. -/
 noncomputable def eisensteinModRank2 : VirtualFrobModule := ⟨{1, fiveUnit}, 0⟩
+
 /-- Closed ground producer: rank-3 cuspidal virtual Frobenius module at $q = 7$ with pure weight-2
 eigenvalues $\{7, -7\}$. -/
 noncomputable def cuspidalModRank3 : VirtualFrobModule := ⟨{sevenUnit, negSevenUnit}, 0⟩
+
 /-- Closed ground producer: rank-3 boundary virtual Frobenius module at $q = 7$ with mixed
 eigenvalues $\{1, 49\}$ of weights $0$ and $4$. -/
 noncomputable def boundaryModRank3 : VirtualFrobModule := ⟨{1, fortyNineUnit}, 0⟩

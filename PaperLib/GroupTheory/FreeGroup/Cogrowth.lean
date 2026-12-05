@@ -56,6 +56,7 @@ section StdSymmGenSet
 variable {α : Type*}
 private lemma mk_singleton_false (a : α) : mk [(a, false)] = (of a)⁻¹ :=
   (inv_mk_singleton (a, true)).symm
+
 private lemma mk_singleton_injective : Injective (fun p : α × Bool ↦ mk [p]) := by
   classical
   intro p q h; have hw := congrArg toWord h
@@ -92,6 +93,7 @@ theorem inv_mem_stdSymmGenSet_iff [Fintype α] {g : FreeGroup α} :
 /-- `FreeGroup.stdSymmGenSet α` is nonempty whenever `α` is nonempty. -/
 theorem stdSymmGenSet_nonempty [Fintype α] [Nonempty α] : (stdSymmGenSet α).Nonempty :=
   let ⟨a⟩ := ‹Nonempty α›; ⟨of a, mem_stdSymmGenSet_iff.mpr ⟨a, Or.inl rfl⟩⟩
+
 private lemma stdSymmGenSet_eq_image_mk [Fintype α] [DecidableEq α] :
     stdSymmGenSet α = Finset.univ.image fun p : α × Bool ↦ mk [p] := by
   ext g; simp only [mem_stdSymmGenSet_iff, Finset.mem_image, Finset.mem_univ, true_and]
@@ -165,12 +167,16 @@ theorem length_toWord_conj_of_mem_goodConjWords [Fintype α] [DecidableEq α] {w
     (g * w * g⁻¹).toWord.length = 2 * j + w.toWord.length := by
   rw [toWord_conj_of_mem_goodConjWords hw hg, List.length_append, List.length_append,
     invRev_length, (mem_goodConjWords_iff.mp hg).1]; omega
+
 private def optFinset : Option (α × Bool) → Finset (α × Bool)
   | none => ∅ | some p => {p}
+
 private lemma card_optFinset_le (o : Option (α × Bool)) :
     (optFinset o).card ≤ 1 := by cases o <;> simp [optFinset]
+
 private lemma mem_optFinset_iff {o : Option (α × Bool)} {p : α × Bool} :
     p ∈ optFinset o ↔ p ∈ o := by cases o <;> simp [optFinset, eq_comm]
+
 private lemma not_mem_of_not_mem_map_inv {o : Option (α × Bool)} {a : α × Bool}
     (h : a ∉ o.map fun x ↦ (x.1, !x.2)) : (a.1, !a.2) ∉ o := by
   cases o with
@@ -275,6 +281,7 @@ variable {α : Type*}
 /-- The number of elements of `H ≤ FreeGroup α` of reduced word length at most `n`. -/
 noncomputable def ballCard (H : Subgroup (FreeGroup α)) (n : ℕ) : ℕ := by
   classical exact Nat.card {h : FreeGroup α | h ∈ H ∧ h.toWord.length ≤ n}
+
 /-- Definitional unfolding of `Subgroup.ballCard`. -/
 theorem ballCard_def [DecidableEq α] (H : Subgroup (FreeGroup α)) (n : ℕ) :
     H.ballCard n = Nat.card {h : FreeGroup α | h ∈ H ∧ h.toWord.length ≤ n} := by
@@ -283,6 +290,7 @@ theorem ballCard_def [DecidableEq α] (H : Subgroup (FreeGroup α)) (n : ℕ) :
 /-- The number of elements of `H ≤ FreeGroup α` of reduced word length exactly `n`. -/
 noncomputable def sphereCard (H : Subgroup (FreeGroup α)) (n : ℕ) : ℕ := by
   classical exact Nat.card {h : FreeGroup α | h ∈ H ∧ h.toWord.length = n}
+
 /-- Definitional unfolding of `Subgroup.sphereCard`. -/
 theorem sphereCard_def [DecidableEq α] (H : Subgroup (FreeGroup α)) (n : ℕ) :
     H.sphereCard n = Nat.card {h : FreeGroup α | h ∈ H ∧ h.toWord.length = n} := by
@@ -295,6 +303,7 @@ theorem ballCard_eq_card_filter [Fintype α] [DecidableEq α] (H : Subgroup (Fre
   rw [ballCard_def, show ({h : FreeGroup α | h ∈ H ∧ h.toWord.length ≤ n} : Set _) =
       (((FreeGroup.wordBallFinset α n).filter (· ∈ H) : Finset _) : Set _) from by
     ext h; simp [and_comm], Nat.card_coe_set_eq, Set.ncard_coe_finset]
+
 /-- For finite `α`, `H.sphereCard n` equals the cardinality of the `H`-filtered word sphere. -/
 theorem sphereCard_eq_card_filter [Fintype α] [DecidableEq α] (H : Subgroup (FreeGroup α))
     [DecidablePred (· ∈ H)] (n : ℕ) :
@@ -310,6 +319,7 @@ theorem ballCard_zero (H : Subgroup (FreeGroup α)) : H.ballCard 0 = 1 := by
     ext h; simp only [Set.mem_ofPred_eq, Nat.le_zero, List.length_eq_zero_iff,
       FreeGroup.toWord_eq_nil_iff, Set.mem_singleton_iff]
     exact ⟨fun hh ↦ hh.2, fun hh ↦ ⟨hh ▸ H.one_mem, hh⟩⟩, Nat.card_unique]
+
 @[simp, grind =]
 theorem sphereCard_zero (H : Subgroup (FreeGroup α)) : H.sphereCard 0 = 1 := by
   classical
@@ -317,6 +327,7 @@ theorem sphereCard_zero (H : Subgroup (FreeGroup α)) : H.sphereCard 0 = 1 := by
     ext h; simp only [Set.mem_ofPred_eq, List.length_eq_zero_iff, FreeGroup.toWord_eq_nil_iff,
       Set.mem_singleton_iff]
     exact ⟨fun hh ↦ hh.2, fun hh ↦ ⟨hh ▸ H.one_mem, hh⟩⟩, Nat.card_unique]
+
 @[simp, grind =]
 theorem ballCard_bot (n : ℕ) : (⊥ : Subgroup (FreeGroup α)).ballCard n = 1 := by
   classical
@@ -324,6 +335,7 @@ theorem ballCard_bot (n : ℕ) : (⊥ : Subgroup (FreeGroup α)).ballCard n = 1 
       Set _) = {1} from by
     ext h; simp only [Set.mem_ofPred_eq, mem_bot, Set.mem_singleton_iff]
     exact ⟨fun hh ↦ hh.1, fun hh ↦ ⟨hh, by simp [hh]⟩⟩, Nat.card_unique]
+
 @[simp, grind =]
 theorem sphereCard_bot_succ (n : ℕ) : (⊥ : Subgroup (FreeGroup α)).sphereCard (n + 1) = 0 := by
   classical
@@ -869,6 +881,7 @@ private lemma frequently_finset_exists {β : Type*} {s : Finset β} {P : ℕ →
   | insert a s _ ih =>
     simp only [Finset.mem_insert, exists_eq_or_imp] at h ⊢
     exact (Filter.frequently_or_distrib.mp h).elim Or.inl (Or.inr ∘ ih)
+
 private lemma toWord_mul_of_last_head [DecidableEq α] {x y : FreeGroup α} {c a : α × Bool}
     (hx : x.toWord.getLast? = some (c.1, !c.2)) (hy : y.toWord.head? = some a) (hac : a ≠ c) :
     (x * y).toWord = x.toWord ++ y.toWord := by
@@ -883,6 +896,7 @@ private lemma toWord_mul_of_last_head [DecidableEq α] {x y : FreeGroup α} {c a
   have hmk : x * y = FreeGroup.mk (x.toWord ++ y.toWord) := by
     rw [← FreeGroup.mul_mk, FreeGroup.mk_toWord, FreeGroup.mk_toWord]
   rw [hmk, FreeGroup.toWord_mk, hred.reduce_eq]
+
 private lemma head_and_getLast_conj_goodConjWords [Fintype α] [DecidableEq α] {w : FreeGroup α}
     (hw : w ≠ 1) {m : ℕ} {t : FreeGroup α} (ht : t ∈ FreeGroup.goodConjWords α w m)
     {a : α × Bool} (ha : t.toWord.head? = some a) :
@@ -895,6 +909,7 @@ private lemma head_and_getLast_conj_goodConjWords [Fintype α] [DecidableEq α] 
   | nil => exact (hne htw).elim
   | cons x tl =>
     rw [htw, List.head?_cons, Option.some.injEq] at ha; subst x; simp [FreeGroup.invRev]
+
 private lemma exists_balanced_prefix_of_sphere_density [Fintype α] [DecidableEq α]
     (hα : 2 ≤ Fintype.card α) {w : FreeGroup α} {c : ℝ} (hc : 0 < c) {R j : ℕ} (hR1 : 1 ≤ R)
     (hRj : R < j) (hRc : 1 < c * ((2 * (Fintype.card α : ℝ) - 1) / 2) ^ R)
@@ -1391,12 +1406,14 @@ theorem criticalExponent_bot_fin_two :
 theorem criticalExponent_top_fin_two :
     (⊤ : Subgroup (FreeGroup (Fin 2))).criticalExponent = Real.log 3 := by
   rw [criticalExponent_top (by decide)]; norm_num
+
 private lemma freeGroupParityHom_mk_singleton (p : Fin 2 × Bool) :
     freeGroupParityHom (FreeGroup.mk [p]) = Multiplicative.ofAdd (1 : ZMod 2) := by
   rcases p with ⟨i, _ | _⟩
   · rw [show FreeGroup.mk [(i, false)] = (FreeGroup.of i)⁻¹ from
       (FreeGroup.inv_mk_singleton (i, true)).symm, map_inv, freeGroupParityHom_of, ← ofAdd_neg]; rfl
   · exact freeGroupParityHom_of i
+
 private lemma freeGroupParityHom_mk_list :
     ∀ l : List (Fin 2 × Bool),
       freeGroupParityHom (FreeGroup.mk l) = Multiplicative.ofAdd (l.length : ZMod 2)

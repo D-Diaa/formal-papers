@@ -53,19 +53,26 @@ noncomputable def absDecSort (x : Fin n → ℝ) : Fin n → ℝ := TauCeti.decS
 
 theorem absDecSort_def (x : Fin n → ℝ) :
     absDecSort x = TauCeti.decSort (fun i ↦ |x i|) := by rw [absDecSort]
+
 @[simp, grind =] theorem absDecSort_apply (x : Fin n → ℝ) (i : Fin n) :
     absDecSort x i = TauCeti.decSort (fun j ↦ |x j|) i := by rw [absDecSort_def]
+
 theorem absDecSort_antitone (x : Fin n → ℝ) : Antitone (absDecSort x) := by
   rw [absDecSort_def]; exact TauCeti.decSort_antitone _
+
 theorem absDecSort_nonneg (x : Fin n → ℝ) (i : Fin n) : 0 ≤ absDecSort x i := by
   rw [absDecSort_def, TauCeti.decSort_eq_comp_sortDesc]; exact abs_nonneg _
+
 @[simp, grind =] theorem absDecSort_comp_perm (x : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
     absDecSort (x ∘ σ) = absDecSort x := by
   rw [absDecSort_def, absDecSort_def]; exact TauCeti.decSort_comp_perm (fun i ↦ |x i|) σ
+
 @[simp, grind =] theorem absDecSort_neg (x : Fin n → ℝ) : absDecSort (-x) = absDecSort x := by
   rw [absDecSort_def, absDecSort_def]; congr 1; ext i; exact abs_neg (x i)
+
 theorem absDecSort_abs (x : Fin n → ℝ) : absDecSort (fun i ↦ |x i|) = absDecSort x := by
   rw [absDecSort_def, absDecSort_def]; congr 1; ext i; exact abs_abs (x i)
+
 theorem sum_absDecSort (x : Fin n → ℝ) : ∑ i, absDecSort x i = ∑ i, |x i| := by
   rw [absDecSort_def]; exact TauCeti.sum_decSort (fun i ↦ |x i|)
 
@@ -75,13 +82,16 @@ def WeaklyAbsMajorizedBy (x y : Fin n → ℝ) : Prop :=
 
 theorem weaklyAbsMajorizedBy_def {x y : Fin n → ℝ} : WeaklyAbsMajorizedBy x y ↔
     TauCeti.WeaklySubmajorizedBy (fun i ↦ |x i|) (fun i ↦ |y i|) := by rw [WeaklyAbsMajorizedBy]
+
 @[simp, grind =] theorem weaklyAbsMajorizedBy_iff {x y : Fin n → ℝ} : WeaklyAbsMajorizedBy x y ↔
     ∀ k : ℕ, TauCeti.prefixSum k (absDecSort x) ≤ TauCeti.prefixSum k (absDecSort y) := by
   rw [weaklyAbsMajorizedBy_def, TauCeti.weaklySubmajorizedBy_def, absDecSort_def, absDecSort_def]
+
 theorem WeaklyAbsMajorizedBy.iff_prefixSum {x y : Fin n → ℝ} : WeaklyAbsMajorizedBy x y ↔
     ∀ k : ℕ, ∑ i ∈ Finset.univ.filter (fun i : Fin n ↦ i.val < k), absDecSort x i ≤
       ∑ i ∈ Finset.univ.filter (fun i : Fin n ↦ i.val < k), absDecSort y i := by
   rw [weaklyAbsMajorizedBy_iff]; simp only [TauCeti.prefixSum_def]
+
 theorem WeaklyAbsMajorizedBy.iff_forall_fin {x y : Fin n → ℝ} : WeaklyAbsMajorizedBy x y ↔
     ∀ k : Fin n, ∑ i ∈ Finset.Iic k, absDecSort x i ≤ ∑ i ∈ Finset.Iic k, absDecSort y i := by
   rw [weaklyAbsMajorizedBy_def, TauCeti.weaklySubmajorizedBy_iff_forall_fin,
@@ -90,35 +100,44 @@ theorem WeaklyAbsMajorizedBy.iff_forall_fin {x y : Fin n → ℝ} : WeaklyAbsMaj
 namespace WeaklyAbsMajorizedBy
 theorem refl (x : Fin n → ℝ) : WeaklyAbsMajorizedBy x x :=
   weaklyAbsMajorizedBy_def.mpr (TauCeti.WeaklySubmajorizedBy.refl _)
+
 @[trans] theorem trans {x y z : Fin n → ℝ} (hxy : WeaklyAbsMajorizedBy x y)
     (hyz : WeaklyAbsMajorizedBy y z) : WeaklyAbsMajorizedBy x z :=
   weaklyAbsMajorizedBy_def.mpr
     ((weaklyAbsMajorizedBy_def.mp hxy).trans (weaklyAbsMajorizedBy_def.mp hyz))
+
 theorem of_weaklySubmajorizedBy_nonneg {x y : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i) (hy : ∀ i, 0 ≤ y i)
     (hxy : TauCeti.WeaklySubmajorizedBy x y) : WeaklyAbsMajorizedBy x y := by
   rw [weaklyAbsMajorizedBy_def]
   rwa [show (fun i ↦ |x i|) = x from funext fun i ↦ abs_of_nonneg (hx i),
     show (fun i ↦ |y i|) = y from funext fun i ↦ abs_of_nonneg (hy i)]
+
 theorem of_abs_le {x y : Fin n → ℝ} (h : ∀ i, |x i| ≤ |y i|) : WeaklyAbsMajorizedBy x y :=
   weaklyAbsMajorizedBy_def.mpr (TauCeti.WeaklySubmajorizedBy.of_le h)
+
 theorem comp_perm_left {x y : Fin n → ℝ} (h : WeaklyAbsMajorizedBy x y)
     (σ : Equiv.Perm (Fin n)) : WeaklyAbsMajorizedBy (x ∘ σ) y := by
   rw [weaklyAbsMajorizedBy_iff, absDecSort_comp_perm]; exact weaklyAbsMajorizedBy_iff.mp h
+
 theorem comp_perm_right {x y : Fin n → ℝ} (h : WeaklyAbsMajorizedBy x y)
     (σ : Equiv.Perm (Fin n)) : WeaklyAbsMajorizedBy x (y ∘ σ) := by
   rw [weaklyAbsMajorizedBy_iff, absDecSort_comp_perm]; exact weaklyAbsMajorizedBy_iff.mp h
+
 theorem neg_left {x y : Fin n → ℝ} (h : WeaklyAbsMajorizedBy x y) :
     WeaklyAbsMajorizedBy (-x) y := by
   rw [weaklyAbsMajorizedBy_iff, absDecSort_neg]; exact weaklyAbsMajorizedBy_iff.mp h
+
 theorem neg_right {x y : Fin n → ℝ} (h : WeaklyAbsMajorizedBy x y) :
     WeaklyAbsMajorizedBy x (-y) := by
   rw [weaklyAbsMajorizedBy_iff, absDecSort_neg]; exact weaklyAbsMajorizedBy_iff.mp h
+
 theorem smul {x y : Fin n → ℝ} (h : WeaklyAbsMajorizedBy x y) (c : ℝ) :
     WeaklyAbsMajorizedBy (c • x) (c • y) := by
   rw [weaklyAbsMajorizedBy_def]
   have hmul (z : Fin n → ℝ) : (fun i ↦ |(c • z) i|) = |c| • (fun i ↦ |z i|) := by
     ext i; simp [abs_mul]
   rw [hmul x, hmul y]; exact (weaklyAbsMajorizedBy_def.mp h).smul (abs_nonneg c)
+
 theorem sum_abs_le {x y : Fin n → ℝ} (h : WeaklyAbsMajorizedBy x y) :
     ∑ i, |x i| ≤ ∑ i, |y i| := (weaklyAbsMajorizedBy_def.mp h).sum_le
 end WeaklyAbsMajorizedBy
@@ -137,6 +156,7 @@ def IsSignEven (Φ : (Fin n → ℝ) → ℝ) : Prop :=
 
 theorem isSignEven_def {Φ : (Fin n → ℝ) → ℝ} : IsSignEven Φ ↔
     ∀ (x : Fin n → ℝ) (i : Fin n), Φ (Function.update x i (-x i)) = Φ x := by rw [IsSignEven]
+
 @[simp, grind =] theorem isSignEven_iff {Φ : (Fin n → ℝ) → ℝ} : IsSignEven Φ ↔
     ∀ (x : Fin n → ℝ) (i : Fin n), Φ (Function.update x i (-x i)) = Φ x := isSignEven_def
 
@@ -174,6 +194,7 @@ theorem isMonotonicallyEven_def {Φ : (Fin n → ℝ) → ℝ} : IsMonotonically
       0 < ε → x i ≤ 0 → Φ x ≤ Φ (Function.update x i (x i - ε))) ∧
     (∀ (x : Fin n → ℝ) (i : Fin n) (ε : ℝ),
       0 < ε → 0 ≤ x i → Φ x ≤ Φ (Function.update x i (x i + ε))) := by rw [IsMonotonicallyEven]
+
 @[simp, grind =] theorem isMonotonicallyEven_iff {Φ : (Fin n → ℝ) → ℝ} :
     IsMonotonicallyEven Φ ↔ IsSignEven Φ ∧
       (∀ (x : Fin n → ℝ) (i : Fin n) (ε : ℝ),
@@ -183,6 +204,7 @@ theorem isMonotonicallyEven_def {Φ : (Fin n → ℝ) → ℝ} : IsMonotonically
 
 namespace IsMonotonicallyEven
 theorem isSignEven {Φ : (Fin n → ℝ) → ℝ} (hΦ : IsMonotonicallyEven Φ) : IsSignEven Φ := hΦ.1
+
 theorem apply_abs_eq {Φ : (Fin n → ℝ) → ℝ} (hΦ : IsMonotonicallyEven Φ) (x : Fin n → ℝ) :
     Φ (fun i ↦ |x i|) = Φ x := hΦ.1.apply_abs_eq x
 
@@ -536,14 +558,17 @@ variable {E : Type*} [Fintype E]
 def ABMajorizedBy (a b x y : E → ℝ) : Prop := (∑ i, x i = ∑ i, y i) ∧
   ∀ φ : ℝ → ℝ, Continuous φ → ConvexOn ℝ Set.univ φ →
     ∑ i, a i * φ (x i / a i + b i) ≤ ∑ i, a i * φ (y i / a i + b i)
+
 /-- **Weak `(a, b)`-submajorization** on `E` (monotone continuous convex tests). -/
 def WeaklySubABMajorizedBy (a b x y : E → ℝ) : Prop :=
   ∀ φ : ℝ → ℝ, Monotone φ → Continuous φ → ConvexOn ℝ Set.univ φ →
     ∑ i, a i * φ (x i / a i + b i) ≤ ∑ i, a i * φ (y i / a i + b i)
+
 /-- **Weak `(a, b)`-supermajorization** on `E` (antitone continuous convex tests). -/
 def WeaklySuperABMajorizedBy (a b x y : E → ℝ) : Prop :=
   ∀ φ : ℝ → ℝ, Antitone φ → Continuous φ → ConvexOn ℝ Set.univ φ →
     ∑ i, a i * φ (x i / a i + b i) ≤ ∑ i, a i * φ (y i / a i + b i)
+
 /-- **Weak absolute `(a, b)`-majorization** on `E` (even continuous convex tests). -/
 def WeaklyAbsABMajorizedBy (a b x y : E → ℝ) : Prop :=
   ∀ φ : ℝ → ℝ, Function.Even φ → Continuous φ → ConvexOn ℝ Set.univ φ →
@@ -552,29 +577,36 @@ def WeaklyAbsABMajorizedBy (a b x y : E → ℝ) : Prop :=
 theorem abMajorizedBy_def {a b x y : E → ℝ} : ABMajorizedBy a b x y ↔ (∑ i, x i = ∑ i, y i) ∧
     ∀ φ : ℝ → ℝ, Continuous φ → ConvexOn ℝ Set.univ φ →
       ∑ i, a i * φ (x i / a i + b i) ≤ ∑ i, a i * φ (y i / a i + b i) := by rw [ABMajorizedBy]
+
 @[simp, grind =] theorem abMajorizedBy_iff {a b x y : E → ℝ} : ABMajorizedBy a b x y ↔
     (∑ i, x i = ∑ i, y i) ∧ ∀ φ : ℝ → ℝ, Continuous φ → ConvexOn ℝ Set.univ φ →
       ∑ i, a i * φ (x i / a i + b i) ≤ ∑ i, a i * φ (y i / a i + b i) := abMajorizedBy_def
+
 theorem weaklySubABMajorizedBy_def {a b x y : E → ℝ} : WeaklySubABMajorizedBy a b x y ↔
     ∀ φ : ℝ → ℝ, Monotone φ → Continuous φ → ConvexOn ℝ Set.univ φ →
       ∑ i, a i * φ (x i / a i + b i) ≤ ∑ i, a i * φ (y i / a i + b i) := by
   rw [WeaklySubABMajorizedBy]
+
 @[simp, grind =] theorem weaklySubABMajorizedBy_iff {a b x y : E → ℝ} :
     WeaklySubABMajorizedBy a b x y ↔ ∀ φ : ℝ → ℝ, Monotone φ → Continuous φ →
       ConvexOn ℝ Set.univ φ → ∑ i, a i * φ (x i / a i + b i) ≤ ∑ i, a i * φ (y i / a i + b i) :=
   weaklySubABMajorizedBy_def
+
 theorem weaklySuperABMajorizedBy_def {a b x y : E → ℝ} : WeaklySuperABMajorizedBy a b x y ↔
     ∀ φ : ℝ → ℝ, Antitone φ → Continuous φ → ConvexOn ℝ Set.univ φ →
       ∑ i, a i * φ (x i / a i + b i) ≤ ∑ i, a i * φ (y i / a i + b i) := by
   rw [WeaklySuperABMajorizedBy]
+
 @[simp, grind =] theorem weaklySuperABMajorizedBy_iff {a b x y : E → ℝ} :
     WeaklySuperABMajorizedBy a b x y ↔ ∀ φ : ℝ → ℝ, Antitone φ → Continuous φ →
       ConvexOn ℝ Set.univ φ → ∑ i, a i * φ (x i / a i + b i) ≤ ∑ i, a i * φ (y i / a i + b i) :=
   weaklySuperABMajorizedBy_def
+
 theorem weaklyAbsABMajorizedBy_def {a b x y : E → ℝ} : WeaklyAbsABMajorizedBy a b x y ↔
     ∀ φ : ℝ → ℝ, Function.Even φ → Continuous φ → ConvexOn ℝ Set.univ φ →
       ∑ i, a i * φ (x i / a i + b i) ≤ ∑ i, a i * φ (y i / a i + b i) := by
   rw [WeaklyAbsABMajorizedBy]
+
 @[simp, grind =] theorem weaklyAbsABMajorizedBy_iff {a b x y : E → ℝ} :
     WeaklyAbsABMajorizedBy a b x y ↔ ∀ φ : ℝ → ℝ, Function.Even φ → Continuous φ →
       ConvexOn ℝ Set.univ φ → ∑ i, a i * φ (x i / a i + b i) ≤ ∑ i, a i * φ (y i / a i + b i) :=
@@ -583,19 +615,24 @@ theorem weaklyAbsABMajorizedBy_def {a b x y : E → ℝ} : WeaklyAbsABMajorizedB
 namespace ABMajorizedBy
 theorem refl (a b x : E → ℝ) : ABMajorizedBy a b x x :=
   abMajorizedBy_def.mpr ⟨rfl, fun _ _ _ ↦ le_rfl⟩
+
 @[trans] theorem trans {a b x y z : E → ℝ} (hxy : ABMajorizedBy a b x y)
     (hyz : ABMajorizedBy a b y z) : ABMajorizedBy a b x z :=
   abMajorizedBy_def.mpr ⟨(abMajorizedBy_def.mp hxy).1.trans (abMajorizedBy_def.mp hyz).1,
     fun φ hc hv ↦
       ((abMajorizedBy_def.mp hxy).2 φ hc hv).trans ((abMajorizedBy_def.mp hyz).2 φ hc hv)⟩
+
 theorem sum_eq {a b x y : E → ℝ} (h : ABMajorizedBy a b x y) : ∑ i, x i = ∑ i, y i :=
   (abMajorizedBy_def.mp h).1
+
 theorem weaklySubABMajorizedBy {a b x y : E → ℝ} (h : ABMajorizedBy a b x y) :
     WeaklySubABMajorizedBy a b x y :=
   weaklySubABMajorizedBy_def.mpr fun φ _ hc hv ↦ (abMajorizedBy_def.mp h).2 φ hc hv
+
 theorem weaklySuperABMajorizedBy {a b x y : E → ℝ} (h : ABMajorizedBy a b x y) :
     WeaklySuperABMajorizedBy a b x y :=
   weaklySuperABMajorizedBy_def.mpr fun φ _ hc hv ↦ (abMajorizedBy_def.mp h).2 φ hc hv
+
 theorem weaklyAbsABMajorizedBy {a b x y : E → ℝ} (h : ABMajorizedBy a b x y) :
     WeaklyAbsABMajorizedBy a b x y :=
   weaklyAbsABMajorizedBy_def.mpr fun φ _ hc hv ↦ (abMajorizedBy_def.mp h).2 φ hc hv
@@ -604,11 +641,13 @@ end ABMajorizedBy
 namespace WeaklySubABMajorizedBy
 theorem refl (a b x : E → ℝ) : WeaklySubABMajorizedBy a b x x :=
   weaklySubABMajorizedBy_def.mpr fun _ _ _ _ ↦ le_rfl
+
 @[trans] theorem trans {a b x y z : E → ℝ} (hxy : WeaklySubABMajorizedBy a b x y)
     (hyz : WeaklySubABMajorizedBy a b y z) : WeaklySubABMajorizedBy a b x z :=
   weaklySubABMajorizedBy_def.mpr fun φ hm hc hv ↦
     ((weaklySubABMajorizedBy_def.mp hxy) φ hm hc hv).trans
       ((weaklySubABMajorizedBy_def.mp hyz) φ hm hc hv)
+
 theorem sum_le {a b x y : E → ℝ} (ha : ∀ i, 0 < a i) (h : WeaklySubABMajorizedBy a b x y) :
     ∑ i, x i ≤ ∑ i, y i := by
   have hid :=
@@ -622,11 +661,13 @@ end WeaklySubABMajorizedBy
 namespace WeaklySuperABMajorizedBy
 theorem refl (a b x : E → ℝ) : WeaklySuperABMajorizedBy a b x x :=
   weaklySuperABMajorizedBy_def.mpr fun _ _ _ _ ↦ le_rfl
+
 @[trans] theorem trans {a b x y z : E → ℝ} (hxy : WeaklySuperABMajorizedBy a b x y)
     (hyz : WeaklySuperABMajorizedBy a b y z) : WeaklySuperABMajorizedBy a b x z :=
   weaklySuperABMajorizedBy_def.mpr fun φ ha hc hv ↦
     ((weaklySuperABMajorizedBy_def.mp hxy) φ ha hc hv).trans
       ((weaklySuperABMajorizedBy_def.mp hyz) φ ha hc hv)
+
 theorem sum_ge {a b x y : E → ℝ} (ha : ∀ i, 0 < a i) (h : WeaklySuperABMajorizedBy a b x y) :
     ∑ i, y i ≤ ∑ i, x i := by
   have hneg := (weaklySuperABMajorizedBy_def.mp h) (fun z : ℝ ↦ -z) (fun _ _ huv ↦ neg_le_neg huv)
@@ -640,6 +681,7 @@ end WeaklySuperABMajorizedBy
 namespace WeaklyAbsABMajorizedBy
 theorem refl (a b x : E → ℝ) : WeaklyAbsABMajorizedBy a b x x :=
   weaklyAbsABMajorizedBy_def.mpr fun _ _ _ _ ↦ le_rfl
+
 @[trans] theorem trans {a b x y z : E → ℝ} (hxy : WeaklyAbsABMajorizedBy a b x y)
     (hyz : WeaklyAbsABMajorizedBy a b y z) : WeaklyAbsABMajorizedBy a b x z :=
   weaklyAbsABMajorizedBy_def.mpr fun φ he hc hv ↦
@@ -892,12 +934,15 @@ variable {E : Type*} [Fintype E]
 /-- `x ∈ C` is a **least `(a, b)`-majorized element** of `C`. -/
 def IsLeastABMajorized (a b : E → ℝ) (C : Set (E → ℝ)) (x : E → ℝ) : Prop :=
   x ∈ C ∧ ∀ y ∈ C, ABMajorizedBy a b x y
+
 /-- `x ∈ C` is a **least weakly `(a, b)`-submajorized element** of `C`. -/
 def IsLeastWeaklySubABMajorized (a b : E → ℝ) (C : Set (E → ℝ)) (x : E → ℝ) : Prop :=
   x ∈ C ∧ ∀ y ∈ C, WeaklySubABMajorizedBy a b x y
+
 /-- `x ∈ C` is a **least weakly `(a, b)`-supermajorized element** of `C`. -/
 def IsLeastWeaklySuperABMajorized (a b : E → ℝ) (C : Set (E → ℝ)) (x : E → ℝ) : Prop :=
   x ∈ C ∧ ∀ y ∈ C, WeaklySuperABMajorizedBy a b x y
+
 /-- `x ∈ C` is a **least weakly absolutely `(a, b)`-majorized element** of `C`. -/
 def IsLeastWeaklyAbsABMajorized (a b : E → ℝ) (C : Set (E → ℝ)) (x : E → ℝ) : Prop :=
   x ∈ C ∧ ∀ y ∈ C, WeaklyAbsABMajorizedBy a b x y
@@ -905,23 +950,30 @@ def IsLeastWeaklyAbsABMajorized (a b : E → ℝ) (C : Set (E → ℝ)) (x : E �
 theorem isLeastABMajorized_def {a b : E → ℝ} {C : Set (E → ℝ)} {x : E → ℝ} :
     IsLeastABMajorized a b C x ↔ x ∈ C ∧ ∀ y ∈ C, ABMajorizedBy a b x y := by
   rw [IsLeastABMajorized]
+
 @[simp, grind =] theorem isLeastABMajorized_iff {a b : E → ℝ} {C : Set (E → ℝ)} {x : E → ℝ} :
     IsLeastABMajorized a b C x ↔ x ∈ C ∧ ∀ y ∈ C, ABMajorizedBy a b x y := isLeastABMajorized_def
+
 theorem isLeastWeaklySubABMajorized_def {a b : E → ℝ} {C : Set (E → ℝ)} {x : E → ℝ} :
     IsLeastWeaklySubABMajorized a b C x ↔ x ∈ C ∧ ∀ y ∈ C, WeaklySubABMajorizedBy a b x y := by
   rw [IsLeastWeaklySubABMajorized]
+
 @[simp, grind =] theorem isLeastWeaklySubABMajorized_iff {a b : E → ℝ} {C : Set (E → ℝ)}
     {x : E → ℝ} : IsLeastWeaklySubABMajorized a b C x ↔
       x ∈ C ∧ ∀ y ∈ C, WeaklySubABMajorizedBy a b x y := isLeastWeaklySubABMajorized_def
+
 theorem isLeastWeaklySuperABMajorized_def {a b : E → ℝ} {C : Set (E → ℝ)} {x : E → ℝ} :
     IsLeastWeaklySuperABMajorized a b C x ↔
       x ∈ C ∧ ∀ y ∈ C, WeaklySuperABMajorizedBy a b x y := by rw [IsLeastWeaklySuperABMajorized]
+
 @[simp, grind =] theorem isLeastWeaklySuperABMajorized_iff {a b : E → ℝ} {C : Set (E → ℝ)}
     {x : E → ℝ} : IsLeastWeaklySuperABMajorized a b C x ↔
       x ∈ C ∧ ∀ y ∈ C, WeaklySuperABMajorizedBy a b x y := isLeastWeaklySuperABMajorized_def
+
 theorem isLeastWeaklyAbsABMajorized_def {a b : E → ℝ} {C : Set (E → ℝ)} {x : E → ℝ} :
     IsLeastWeaklyAbsABMajorized a b C x ↔
       x ∈ C ∧ ∀ y ∈ C, WeaklyAbsABMajorizedBy a b x y := by rw [IsLeastWeaklyAbsABMajorized]
+
 @[simp, grind =] theorem isLeastWeaklyAbsABMajorized_iff {a b : E → ℝ} {C : Set (E → ℝ)}
     {x : E → ℝ} : IsLeastWeaklyAbsABMajorized a b C x ↔
       x ∈ C ∧ ∀ y ∈ C, WeaklyAbsABMajorizedBy a b x y := isLeastWeaklyAbsABMajorized_def
@@ -929,14 +981,18 @@ theorem isLeastWeaklyAbsABMajorized_def {a b : E → ℝ} {C : Set (E → ℝ)} 
 namespace IsLeastABMajorized
 theorem mem {a b : E → ℝ} {C : Set (E → ℝ)} {x : E → ℝ} (h : IsLeastABMajorized a b C x) :
     x ∈ C := h.1
+
 theorem abMajorizedBy {a b : E → ℝ} {C : Set (E → ℝ)} {x y : E → ℝ}
     (h : IsLeastABMajorized a b C x) (hy : y ∈ C) : ABMajorizedBy a b x y := h.2 y hy
+
 theorem isLeastWeaklySubABMajorized {a b : E → ℝ} {C : Set (E → ℝ)} {x : E → ℝ}
     (h : IsLeastABMajorized a b C x) : IsLeastWeaklySubABMajorized a b C x :=
   ⟨h.1, fun y hy ↦ (h.2 y hy).weaklySubABMajorizedBy⟩
+
 theorem isLeastWeaklySuperABMajorized {a b : E → ℝ} {C : Set (E → ℝ)} {x : E → ℝ}
     (h : IsLeastABMajorized a b C x) : IsLeastWeaklySuperABMajorized a b C x :=
   ⟨h.1, fun y hy ↦ (h.2 y hy).weaklySuperABMajorizedBy⟩
+
 theorem isLeastWeaklyAbsABMajorized {a b : E → ℝ} {C : Set (E → ℝ)} {x : E → ℝ}
     (h : IsLeastABMajorized a b C x) : IsLeastWeaklyAbsABMajorized a b C x :=
   ⟨h.1, fun y hy ↦ (h.2 y hy).weaklyAbsABMajorizedBy⟩

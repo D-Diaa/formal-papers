@@ -279,12 +279,16 @@ theorem mirrorArrow_def {c : ℕ} (a : GaussArrow c) :
 
 @[simp, grind =] lemma tailComp_mirrorArrow {c : ℕ} (a : GaussArrow c) :
     (mirrorArrow a).tailComp = a.tailComp := (rfl)
+
 @[simp, grind =] lemma tailPos_mirrorArrow {c : ℕ} (a : GaussArrow c) :
     (mirrorArrow a).tailPos = a.tailPos := (rfl)
+
 @[simp, grind =] lemma headComp_mirrorArrow {c : ℕ} (a : GaussArrow c) :
     (mirrorArrow a).headComp = a.headComp := (rfl)
+
 @[simp, grind =] lemma headPos_mirrorArrow {c : ℕ} (a : GaussArrow c) :
     (mirrorArrow a).headPos = a.headPos := (rfl)
+
 @[simp, grind =] lemma isPositive_mirrorArrow {c : ℕ} (a : GaussArrow c) :
     (mirrorArrow a).isPositive = !a.isPositive := (rfl)
 

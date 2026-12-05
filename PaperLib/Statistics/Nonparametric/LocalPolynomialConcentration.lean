@@ -75,15 +75,19 @@ theorem HasUniformCondSubgaussianTail.integrable_snd {α : Type*} [MeasurableSpa
 
 /-- Canonical first-moment envelope `c₁ * √π / (2 * √c₂)` for tail `c₁ * exp (-c₂ * t ^ 2)`. -/
 def subgaussianTailMeanBound (c₁ c₂ : ℝ) : ℝ := c₁ * Real.sqrt Real.pi / (2 * Real.sqrt c₂)
+
 theorem subgaussianTailMeanBound_def (c₁ c₂ : ℝ) :
     subgaussianTailMeanBound c₁ c₂ = c₁ * Real.sqrt Real.pi / (2 * Real.sqrt c₂) := by rfl
+
 theorem subgaussianTailMeanBound_pos {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) :
     0 < subgaussianTailMeanBound c₁ c₂ := by rw [subgaussianTailMeanBound_def]; positivity
 
 /-- Canonical variance proxy `128 * (max 1 c₁) ^ 2 / c₂` as an `ℝ≥0` parameter. -/
 def subgaussianTailVarProxy (c₁ c₂ : ℝ) : ℝ≥0 := Real.toNNReal (128 * (max 1 c₁) ^ 2 / c₂)
+
 theorem subgaussianTailVarProxy_def (c₁ c₂ : ℝ) :
     subgaussianTailVarProxy c₁ c₂ = Real.toNNReal (128 * (max 1 c₁) ^ 2 / c₂) := by rfl
+
 theorem subgaussianTailVarProxy_pos (c₁ : ℝ) {c₂ : ℝ} (hc₂ : 0 < c₂) :
     0 < subgaussianTailVarProxy c₁ c₂ := by
   rw [subgaussianTailVarProxy_def, Real.toNNReal_pos]; have := le_max_left (1 : ℝ) c₁; positivity

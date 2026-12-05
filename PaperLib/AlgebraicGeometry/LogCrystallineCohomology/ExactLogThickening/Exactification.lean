@@ -37,8 +37,10 @@ namespace Algebra.GrothendieckGroup
 variable {M G : Type*} [CommMonoid M] [CommGroup G]
 @[to_additive] private lemma lift_apply_of_aux (f : M →* G) (m : M) : lift f (of m) = f m :=
   DFunLike.congr_fun (lift_symm_apply (lift f) ▸ lift.symm_apply_apply f) m
+
 @[to_additive] private lemma hom_ext_of_aux {F₁ F₂ : GrothendieckGroup M →* G}
     (h : ∀ m : M, F₁ (of m) = F₂ (of m)) : F₁ = F₂ := lift.symm.injective (MonoidHom.ext h)
+
 @[to_additive] private lemma exists_eq_div_of (x : GrothendieckGroup M) :
     ∃ a b : M, x = of a / of b := by
   obtain ⟨⟨a, s⟩, h⟩ := (Localization.monoidOf (⊤ : Submonoid M)).surj x
@@ -57,10 +59,12 @@ variable {M N S M' N' : Type*} [CommMonoid M] [CommMonoid N] [CommMonoid S]
 noncomputable def grothendieckMap (f : M →* N) :
     Algebra.GrothendieckGroup M →* Algebra.GrothendieckGroup N :=
   Algebra.GrothendieckGroup.lift (Algebra.GrothendieckGroup.of.comp f)
+
 /-- Definitional equation for `MonoidHom.grothendieckMap`. -/
 @[to_additive /-- Definitional equation for `AddMonoidHom.grothendieckMap`. -/]
 theorem grothendieckMap_def (f : M →* N) :
     f.grothendieckMap = Algebra.GrothendieckGroup.lift (Algebra.GrothendieckGroup.of.comp f) := rfl
+
 /-- Evaluating `f.grothendieckMap` on `Localization.monoidOf ⊤ m` yields
 `Localization.monoidOf ⊤ (f m)`. -/
 @[to_additive (attr := simp, grind =) /-- Evaluating `f.grothendieckMap` on
@@ -69,6 +73,7 @@ theorem grothendieckMap_monoidOf (f : M →* N) (m : M) :
     f.grothendieckMap (Localization.monoidOf (⊤ : Submonoid M) m) =
       Localization.monoidOf (⊤ : Submonoid N) (f m) :=
   Algebra.GrothendieckGroup.lift_apply_of_aux (Algebra.GrothendieckGroup.of.comp f) m
+
 /-- Evaluating `f.grothendieckMap` on `Algebra.GrothendieckGroup.of m` yields
 `Algebra.GrothendieckGroup.of (f m)`. -/
 @[to_additive (attr := grind =) /-- Evaluating `f.grothendieckMap` on
@@ -76,6 +81,7 @@ theorem grothendieckMap_monoidOf (f : M →* N) (m : M) :
 theorem grothendieckMap_of (f : M →* N) (m : M) :
     f.grothendieckMap (Algebra.GrothendieckGroup.of m) = Algebra.GrothendieckGroup.of (f m) :=
   f.grothendieckMap_monoidOf m
+
 variable (M) in
 /-- Functoriality on identities: `(MonoidHom.id M).grothendieckMap` is the identity on `M^gp`. -/
 @[to_additive (attr := simp, grind =) /-- Functoriality on identities:
@@ -83,6 +89,7 @@ variable (M) in
 theorem grothendieckMap_id :
     (MonoidHom.id M).grothendieckMap = MonoidHom.id (Algebra.GrothendieckGroup M) :=
   Algebra.GrothendieckGroup.hom_ext_of_aux fun m ↦ by simp
+
 /-- Functoriality on compositions: `(g.comp f).grothendieckMap` equals
 `g.grothendieckMap.comp f.grothendieckMap`. -/
 @[to_additive (attr := simp, grind =) /-- Functoriality on compositions:
@@ -90,6 +97,7 @@ theorem grothendieckMap_id :
 theorem grothendieckMap_comp (g : N →* S) (f : M →* N) :
     (g.comp f).grothendieckMap = g.grothendieckMap.comp f.grothendieckMap :=
   Algebra.GrothendieckGroup.hom_ext_of_aux fun m ↦ by simp
+
 /-- A homomorphism `f : M →* N` of commutative monoids is *exact* if `(f^gp)⁻¹(ι_N(N)) ⊆ ι_M(M)`. -/
 @[to_additive /-- An additive homomorphism `f : P →+ Q` is *exact* if
 `(f^gp)⁻¹(ι_Q(Q)) ⊆ ι_P(P)`. -/]
@@ -97,18 +105,21 @@ def IsExactHom (f : M →* N) : Prop :=
   ∀ ⦃x : Algebra.GrothendieckGroup M⦄,
     f.grothendieckMap x ∈ MonoidHom.mrange Algebra.GrothendieckGroup.of →
       x ∈ MonoidHom.mrange Algebra.GrothendieckGroup.of
+
 /-- Definitional equation for `MonoidHom.IsExactHom`. -/
 @[to_additive /-- Definitional equation for `AddMonoidHom.IsExactHom`. -/]
 theorem isExactHom_def (f : M →* N) : f.IsExactHom =
     (∀ ⦃x : Algebra.GrothendieckGroup M⦄,
       f.grothendieckMap x ∈ MonoidHom.mrange Algebra.GrothendieckGroup.of →
         x ∈ MonoidHom.mrange Algebra.GrothendieckGroup.of) := rfl
+
 /-- Unfolding characterization of `MonoidHom.IsExactHom`. -/
 @[to_additive (attr := grind =) /-- Unfolding characterization of `AddMonoidHom.IsExactHom`. -/]
 theorem isExactHom_iff {f : M →* N} : f.IsExactHom ↔
     ∀ ⦃x : Algebra.GrothendieckGroup M⦄,
       f.grothendieckMap x ∈ MonoidHom.mrange Algebra.GrothendieckGroup.of →
         x ∈ MonoidHom.mrange Algebra.GrothendieckGroup.of := Iff.rfl
+
 @[to_additive] private lemma isExactHom_iff_exists_mul {f : M →* N} : f.IsExactHom ↔
     ∀ a b : M, (∃ n t : N, t * (n * f b) = t * f a) → ∃ m s : M, s * (m * b) = s * a := by
   refine ⟨fun hf a b ⟨n, t, hnt⟩ ↦ ?_, fun h x ⟨n, hn⟩ ↦ ?_⟩
@@ -128,15 +139,18 @@ theorem isExactHom_iff {f : M →* N} : f.IsExactHom ↔
     exact ⟨m, mul_right_cancel (b := Algebra.GrothendieckGroup.of b) <| by
       rw [div_mul_cancel, ← map_mul]
       exact (Localization.monoidOf (⊤ : Submonoid M)).eq_iff_exists.mpr ⟨⟨s, trivial⟩, hms⟩⟩
+
 variable (M) in
 /-- Every identity monoid homomorphism is exact. -/
 @[to_additive /-- Every identity additive monoid homomorphism is exact. -/]
 theorem isExactHom_id : (MonoidHom.id M).IsExactHom := fun _ hx ↦ by simpa using hx
+
 /-- Compositions of exact monoid homomorphisms are exact. -/
 @[to_additive /-- Compositions of exact additive monoid homomorphisms are exact. -/]
 theorem IsExactHom.comp {g : N →* S} {f : M →* N} (hg : g.IsExactHom) (hf : f.IsExactHom) :
     (g.comp f).IsExactHom := fun _ hx ↦ by
   rw [grothendieckMap_comp, MonoidHom.comp_apply] at hx; exact hf (hg hx)
+
 /-- Every multiplicative equivalence `e : M ≃* N` is exact. -/
 @[to_additive /-- Every additive equivalence `e : P ≃+ Q` is exact. -/]
 theorem _root_.MulEquiv.isExactHom (e : M ≃* N) : e.toMonoidHom.IsExactHom := by
@@ -145,12 +159,14 @@ theorem _root_.MulEquiv.isExactHom (e : M ≃* N) : e.toMonoidHom.IsExactHom := 
     rw [← MonoidHom.comp_apply, ← grothendieckMap_comp, show e.symm.toMonoidHom.comp e.toMonoidHom =
       MonoidHom.id M from MonoidHom.ext e.symm_apply_apply, grothendieckMap_id, MonoidHom.id_apply]
   exact ⟨e.symm n, by rw [← hid, ← hn, grothendieckMap_of]; rfl⟩
+
 /-- Precomposing with a multiplicative equivalence preserves and reflects `IsExactHom`. -/
 @[to_additive /-- Precomposing with an additive equivalence preserves and reflects `IsExactHom`. -/]
 theorem isExactHom_comp_mulEquiv_iff (f : M →* N) (e : M' ≃* M) :
     (f.comp e.toMonoidHom).IsExactHom ↔ f.IsExactHom :=
   ⟨fun h ↦ (show f = (f.comp e.toMonoidHom).comp e.symm.toMonoidHom by ext; simp) ▸
     h.comp e.symm.isExactHom, fun h ↦ h.comp e.isExactHom⟩
+
 /-- Postcomposing with a multiplicative equivalence preserves and reflects `IsExactHom`. -/
 @[to_additive /-- Postcomposing with an additive equivalence preserves and reflects
 `IsExactHom`. -/]
@@ -158,6 +174,7 @@ theorem isExactHom_mulEquiv_comp_iff (e : N ≃* N') (f : M →* N) :
     (e.toMonoidHom.comp f).IsExactHom ↔ f.IsExactHom :=
   ⟨fun h ↦ (show f = e.symm.toMonoidHom.comp (e.toMonoidHom.comp f) by ext; simp) ▸
     e.symm.isExactHom.comp h, fun h ↦ e.isExactHom.comp h⟩
+
 /-- Any monoid homomorphism out of a commutative group `G` is automatically exact. -/
 @[to_additive /-- Any additive homomorphism out of an additive commutative group `G` is exact. -/]
 theorem isExactHom_of_commGroup {G : Type*} [CommGroup G] (f : G →* N) : f.IsExactHom := by
@@ -179,6 +196,7 @@ end MonoidHom
     fun h a b ⟨n, t, hnt⟩ ↦
       let ⟨m, s, hms⟩ := h a.toAdd b.toAdd ⟨n.toAdd, t.toAdd, congrArg Multiplicative.toAdd hnt⟩
       ⟨.ofAdd m, .ofAdd s, congrArg Multiplicative.ofAdd hms⟩⟩
+
 /-- `MonoidHom.toAdditive` preserves and reflects exactness. -/
 @[grind =] theorem MonoidHom.isExactHom_toAdditive_iff {M N : Type*}
     [CommMonoid M] [CommMonoid N] (f : M →* N) : f.toAdditive.IsExactHom ↔ f.IsExactHom := by
@@ -198,50 +216,59 @@ variable {M N S : Type*} [CommMonoid M] [CommMonoid N] [CommMonoid S]
 @[to_additive /-- *Kato's exactification submonoid* `P^ex = (f^gp)⁻¹(ι_Q(Q)) ≤ P^gp`. -/]
 noncomputable def exactification (f : M →* N) : Submonoid (Algebra.GrothendieckGroup M) :=
   (MonoidHom.mrange (Algebra.GrothendieckGroup.of (M := N))).comap f.grothendieckMap
+
 /-- Definitional equation for `MonoidHom.exactification`. -/
 @[to_additive /-- Definitional equation for `AddMonoidHom.exactification`. -/]
 theorem exactification_def (f : M →* N) : f.exactification =
     (MonoidHom.mrange (Algebra.GrothendieckGroup.of (M := N))).comap f.grothendieckMap := rfl
+
 /-- Membership in `f.exactification` holds iff `f.grothendieckMap x` lies in `ι_N(N)`. -/
 @[to_additive (attr := simp, grind =) /-- Membership in `f.exactification` holds iff
 `f.grothendieckMap x` lies in `ι_Q(Q)`. -/]
 theorem mem_exactification_iff {f : M →* N}
     {x : Algebra.GrothendieckGroup M} : x ∈ f.exactification ↔
       f.grothendieckMap x ∈ MonoidHom.mrange (Algebra.GrothendieckGroup.of (M := N)) := Iff.rfl
+
 /-- Kato's exactification `f.exactification` is always cancellative (integral). -/
 @[to_additive /-- Kato's additive exactification `f.exactification` is always cancellative
 (integral). -/]
 instance instIsCancelMulExactification (f : M →* N) : IsCancelMul f.exactification where
   mul_left_cancel := fun {_ _ _} h ↦ Subtype.ext (mul_left_cancel (congrArg Subtype.val h))
   mul_right_cancel := fun {_ _ _} h ↦ Subtype.ext (mul_right_cancel (congrArg Subtype.val h))
+
 /-- The canonical monoid homomorphism `j_f : M →* f.exactification` sending `m ↦ ι_M(m)`. -/
 @[to_additive /-- The canonical additive homomorphism `j_f : P →+ f.exactification` sending
 `p ↦ ι_P(p)`. -/]
 noncomputable def toExactification (f : M →* N) : M →* f.exactification :=
   ⟨⟨fun m ↦ ⟨Algebra.GrothendieckGroup.of m, ⟨f m, (f.grothendieckMap_of m).symm⟩⟩,
     Subtype.ext (map_one _)⟩, fun a b ↦ Subtype.ext (map_mul _ a b)⟩
+
 /-- Coercing `f.toExactification m` to `M^gp` gives `Algebra.GrothendieckGroup.of m`. -/
 @[to_additive /-- Coercing `f.toExactification p` to `P^gp` gives
 `Algebra.GrothendieckAddGroup.of p`. -/]
 theorem toExactification_def (f : M →* N) (m : M) :
     (f.toExactification m : Algebra.GrothendieckGroup M) = Algebra.GrothendieckGroup.of m := rfl
+
 /-- Coercing `f.toExactification m` to `M^gp` equals `Localization.monoidOf ⊤ m`. -/
 @[to_additive (attr := simp, grind =) /-- Coercing `f.toExactification p` to `P^gp` equals
 `Localization.addMonoidOf ⊤ p`. -/]
 theorem coe_toExactification (f : M →* N) (m : M) :
     (f.toExactification m : Algebra.GrothendieckGroup M) =
       Localization.monoidOf (⊤ : Submonoid M) m := rfl
+
 /-- When `M` is integral (`IsCancelMul M`), `f.toExactification` is injective. -/
 @[to_additive /-- When `P` is integral (`IsCancelAdd P`), `f.toExactification` is injective. -/]
 theorem toExactification_injective [IsCancelMul M] (f : M →* N) :
     Function.Injective f.toExactification :=
   fun _ _ h ↦ Algebra.GrothendieckGroup.of_injective (congrArg Subtype.val h)
+
 /-- `f : M →* N` is exact if and only if `f.toExactification` is surjective. -/
 @[to_additive /-- `f : P →+ Q` is exact if and only if `f.toExactification` is surjective. -/]
 theorem isExactHom_iff_surjective_toExactification (f : M →* N) :
     f.IsExactHom ↔ Function.Surjective f.toExactification :=
   ⟨fun hf x ↦ let ⟨m, hm⟩ := hf x.2; ⟨m, Subtype.ext hm⟩,
    fun hsurj x hx ↦ let ⟨m, hm⟩ := hsurj ⟨x, hx⟩; ⟨m, congrArg Subtype.val hm⟩⟩
+
 /-- Extensionality for monoid homomorphisms out of `f.exactification` into an integral monoid `S`:
 two homomorphisms agreeing along `f.toExactification` are equal. -/
 @[to_additive (attr := ext) /-- Extensionality for additive homomorphisms out of
@@ -294,12 +321,14 @@ noncomputable def exactificationGrothendieckEquiv (f : M →* N) :
     f.toExactification.grothendieckMap.comp
       (Algebra.GrothendieckGroup.lift f.exactification.subtype) = MonoidHom.id _) w
   map_mul' := map_mul f.toExactification.grothendieckMap
+
 /-- Applying `f.exactificationGrothendieckEquiv` agrees with
 `f.toExactification.grothendieckMap`. -/
 @[to_additive (attr := simp, grind =) /-- Applying `f.exactificationGrothendieckEquiv` agrees
 with `f.toExactification.grothendieckMap`. -/]
 theorem exactificationGrothendieckEquiv_apply (f : M →* N) (z : Algebra.GrothendieckGroup M) :
     f.exactificationGrothendieckEquiv z = f.toExactification.grothendieckMap z := rfl
+
 /-- Applying `f.exactificationGrothendieckEquiv.symm` to `Localization.monoidOf ⊤ x`
 recovers `x.1`. -/
 @[to_additive (attr := simp, grind =) /-- Applying `f.exactificationGrothendieckEquiv.symm`
@@ -308,6 +337,7 @@ theorem exactificationGrothendieckEquiv_symm_monoidOf (f : M →* N) (x : f.exac
     f.exactificationGrothendieckEquiv.symm
       (Localization.monoidOf (⊤ : Submonoid f.exactification) x) = x.1 :=
   Algebra.GrothendieckGroup.lift_apply_of_aux f.exactification.subtype x
+
 /-- Applying `f.exactificationGrothendieckEquiv.symm` to `Algebra.GrothendieckGroup.of x`
 recovers `x.1`. -/
 @[to_additive (attr := grind =) /-- Applying `f.exactificationGrothendieckEquiv.symm` to
@@ -331,6 +361,7 @@ noncomputable def exactifyLift [IsCancelMul S] (f : M →* N) (h : M →* S) {g 
     map_mul' := fun x y ↦ Algebra.GrothendieckGroup.of_injective <| by
       rw [map_mul, Classical.choose_spec (hmem (x * y)), Classical.choose_spec (hmem x),
         Classical.choose_spec (hmem y), Submonoid.coe_mul, map_mul] }
+
 /-- Embedding `f.exactifyLift h hg hgh x` into `S^gp` recovers `h.grothendieckMap x.1`. -/
 @[to_additive (attr := simp, grind =) /-- Embedding `f.exactifyLift h hg hgh x` into `S^gp`
 recovers `h.grothendieckMap x.1`. -/]
@@ -339,6 +370,7 @@ theorem monoidOf_exactifyLift [IsCancelMul S] (f : M →* N) (h : M →* S) {g :
     Localization.monoidOf (⊤ : Submonoid S) (f.exactifyLift h hg hgh x) = h.grothendieckMap x.1 :=
   Classical.choose_spec
     (hg (by rw [← MonoidHom.comp_apply, ← grothendieckMap_comp, hgh]; exact x.2))
+
 /-- Evaluating `f.exactifyLift h hg hgh` along `f.toExactification` recovers `h m`. -/
 @[to_additive (attr := simp, grind =) /-- Evaluating `f.exactifyLift h hg hgh` along
 `f.toExactification` recovers `h p`. -/]
@@ -348,6 +380,7 @@ theorem exactifyLift_toExactification [IsCancelMul S] (f : M →* N) (h : M →*
   Algebra.GrothendieckGroup.of_injective <| by
     change Localization.monoidOf (⊤ : Submonoid S) _ = Algebra.GrothendieckGroup.of (h m)
     rw [f.monoidOf_exactifyLift, f.toExactification_def, h.grothendieckMap_of]
+
 /-- Composing `f.exactifyLift h hg hgh` with `f.toExactification` recovers `h`. -/
 @[to_additive (attr := simp) /-- Composing `f.exactifyLift h hg hgh` with `f.toExactification`
 recovers `h`. -/]
@@ -361,29 +394,34 @@ theorem exactifyLift_comp_toExactification [IsCancelMul S] (f : M →* N) (h : M
 integral additive monoid `Q`. -/]
 noncomputable def exactify [IsCancelMul N] (f : M →* N) : f.exactification →* N :=
   f.exactifyLift f (isExactHom_id N) (MonoidHom.id_comp f)
+
 /-- Embedding `f.exactify x` into `N^gp` recovers `f.grothendieckMap x.1`. -/
 @[to_additive (attr := simp, grind =) /-- Embedding `f.exactify x` into `Q^gp` recovers
 `f.grothendieckMap x.1`. -/]
 theorem monoidOf_exactify [IsCancelMul N] (f : M →* N) (x : f.exactification) :
     Localization.monoidOf (⊤ : Submonoid N) (f.exactify x) = f.grothendieckMap x.1 :=
   f.monoidOf_exactifyLift f (isExactHom_id N) (MonoidHom.id_comp f) x
+
 /-- Applying `Algebra.GrothendieckGroup.of` to `f.exactify x` recovers
 `f.grothendieckMap x.1`. -/
 @[to_additive (attr := grind =) /-- Applying `Algebra.GrothendieckAddGroup.of` to
 `f.exactify x` recovers `f.grothendieckMap x.1`. -/]
 theorem of_exactify [IsCancelMul N] (f : M →* N) (x : f.exactification) :
     Algebra.GrothendieckGroup.of (f.exactify x) = f.grothendieckMap x.1 := f.monoidOf_exactify x
+
 /-- Evaluating `f.exactify` along `f.toExactification` recovers `f m`. -/
 @[to_additive (attr := simp, grind =) /-- Evaluating `f.exactify` along `f.toExactification`
 recovers `f p`. -/]
 theorem exactify_toExactification [IsCancelMul N] (f : M →* N) (m : M) :
     f.exactify (f.toExactification m) = f m :=
   f.exactifyLift_toExactification f (isExactHom_id N) (MonoidHom.id_comp f) m
+
 /-- Composing `f.exactify` with `f.toExactification` recovers `f`. -/
 @[to_additive (attr := simp) /-- Composing `f.exactify` with `f.toExactification` recovers
 `f`. -/]
 theorem exactify_comp_toExactification [IsCancelMul N] (f : M →* N) :
     f.exactify.comp f.toExactification = f := MonoidHom.ext f.exactify_toExactification
+
 /-- **Exactness of Kato's exactified homomorphism**: when `N` is integral, `f.exactify` is exact. -/
 @[to_additive /-- **Exactness of Kato's exactified homomorphism**: when `Q` is integral,
 `f.exactify` is exact. -/]
@@ -396,6 +434,7 @@ theorem isExactHom_exactify [IsCancelMul N] (f : M →* N) : f.exactify.IsExactH
   intro z hz; rw [hgp, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at hz
   exact ⟨⟨f.exactificationGrothendieckEquiv.symm z, hz⟩,
     f.exactificationGrothendieckEquiv.symm.injective (f.exactificationGrothendieckEquiv_symm_of _)⟩
+
 /-- Factoring `f.exactify` through `g`: `g.comp (f.exactifyLift h hg hgh) = f.exactify`. -/
 @[to_additive (attr := simp) /-- Factoring `f.exactify` through `g`:
 `g.comp (f.exactifyLift h hg hgh) = f.exactify`. -/]
@@ -404,6 +443,7 @@ theorem comp_exactifyLift [IsCancelMul N] [IsCancelMul S] (f : M →* N) (h : M 
   exactification_hom_ext <| by
     rw [MonoidHom.comp_assoc, f.exactifyLift_comp_toExactification,
       f.exactify_comp_toExactification, hgh]
+
 /-- **Universal factorization equivalence of Kato exactification** for factorizations of `f`
 through an exact homomorphism `g : S →* N` out of an integral monoid `S`. -/
 @[to_additive /-- **Universal factorization equivalence of Kato exactification** for
@@ -419,6 +459,7 @@ noncomputable def exactifyLiftEquiv [IsCancelMul N] [IsCancelMul S] (f : M →* 
     f.exactifyLift_comp_toExactification (hTilde.1.comp f.toExactification) hg
       (by rw [← MonoidHom.comp_assoc, hTilde.2, f.exactify_comp_toExactification])
   right_inv h := Subtype.ext <| f.exactifyLift_comp_toExactification h.1 hg h.2
+
 /-- Applying `f.exactifyLiftEquiv hg` restricts a lifted homomorphism along
 `f.toExactification`. -/
 @[to_additive (attr := simp, grind =) /-- Applying `f.exactifyLiftEquiv hg` restricts a lifted
@@ -427,6 +468,7 @@ theorem exactifyLiftEquiv_apply_coe [IsCancelMul N] [IsCancelMul S] (f : M →* 
     (hg : g.IsExactHom)
     (hTilde : { hTilde : f.exactification →* S // g.comp hTilde = f.exactify }) :
     ((f.exactifyLiftEquiv hg hTilde).1 : M →* S) = hTilde.1.comp f.toExactification := rfl
+
 /-- Applying `(f.exactifyLiftEquiv hg).symm` produces `f.exactifyLift h.1 hg h.2`. -/
 @[to_additive (attr := simp, grind =) /-- Applying `(f.exactifyLiftEquiv hg).symm` produces
 `f.exactifyLift h.1 hg h.2`. -/]

@@ -11,36 +11,25 @@ import TauCeti.Probability.Distributions.Relations
 import TauCeti.Probability.Independence.DisjointBlocks
 
 /-!
-# Discrete Anderson–Serfozo Gumbel Envelopes and Galambos Block-Maxima Foundations
+# Discrete Anderson–Serfozo Gumbel Envelopes and Block-Maxima Foundations
 
-Core discrete lattice extreme-value theory (Anderson 1970; Serfozo 1982) and Galambos (1978)
-Borel–Cantelli block-maxima foundations:
+Core discrete lattice extreme-value theory (Anderson 1970; Serfozo 1982) and prefix sample
+block-maxima foundations:
 
 1. **Prefix sample block maximum (`blockMax`)**: recursion, sublevel/exceedance characterizations,
    measurability, and i.i.d. cumulative distribution power formula.
-2. **Discrete Anderson–Serfozo Gumbel envelopes and convergence in probability**:
+2. **Lattice support constancy and Anderson–Serfozo Gumbel envelopes**:
    - Step-function constancy of `survivalFun` and `cdf` across unit intervals `[n, n + 1)` for
      probability measures supported on `Set.range ((↑) : ℕ → ℝ)`.
    - Anderson–Serfozo comparison predicate `HasLatticeTailComparison μ f q_lo q_hi r_lo r_hi`.
    - Shifted Gumbel lower envelope (`le_liminf_cdf_pow_genInvDecreasing_add_one`), unshifted Gumbel
      upper envelope (`limsup_cdf_pow_genInvDecreasing_le`), and positive-ratio unshifted Gumbel
      lower envelope (`le_liminf_cdf_pow_genInvDecreasing_of_pos`).
+3. **Log-linear lattice interpolation and Anderson affine sandwich**:
    - Lattice log-linear interpolation `latticeLogLinearFun`, Anderson's affine constants
      `latticeAndersonScale` and `latticeAndersonShift`, the two-sided Anderson Gumbel sandwich
      (`le_liminf_cdf_pow_latticeAnderson_and_limsup_le`), and relative quantile equivalence
      (`tendsto_genInvDecreasing_div_latticeAnderson`).
-   - Relative convergence in probability of discrete block maxima `M_k / b_k → 1` both on finite
-     product spaces `Measure.pi` (`tendsto_measureReal_pi_abs_sup_div_sub_one`) and for i.i.d.
-     sequences (`tendsto_measureReal_abs_blockMax_div_sub_one`).
-3. **Galambos Borel–Cantelli block-maxima criteria (Theorems 4.4.1 & 4.3.3)**:
-   - Deterministic infinitely-often exceedance equivalence `setOf_forall_exists_lt_blockMax_eq`.
-   - Galambos Theorem 4.4.1 zero–one law (`measure_frequently_lt_blockMax_eq_zero_iff`,
-     `measure_frequently_lt_blockMax_eq_one_iff`) and eventual upper bound
-     `ae_eventually_blockMax_le_of_summable`.
-   - Galambos lower exceedance criteria: direct CDF-power summability
-     (`ae_eventually_lt_blockMax_of_summable_cdf_pow`), exponential survival summability
-     (`ae_eventually_lt_blockMax_of_summable_exp`), and sharp weighted-exponential Theorem 4.3.3
-     (`ae_eventually_lt_blockMax_of_summable_mul_exp`).
 
 ## Main declarations
 
@@ -49,20 +38,11 @@ Borel–Cantelli block-maxima foundations:
 * `ProbabilityTheory.HasLatticeTailComparison`,
   `ProbabilityTheory.le_liminf_cdf_pow_genInvDecreasing_add_one`,
   `ProbabilityTheory.limsup_cdf_pow_genInvDecreasing_le`,
-  `ProbabilityTheory.le_liminf_cdf_pow_genInvDecreasing_of_pos`,
-  `ProbabilityTheory.latticeLogLinearFun`, `ProbabilityTheory.latticeAndersonScale`,
+  `ProbabilityTheory.le_liminf_cdf_pow_genInvDecreasing_of_pos`.
+* `ProbabilityTheory.latticeLogLinearFun`, `ProbabilityTheory.latticeAndersonScale`,
   `ProbabilityTheory.latticeAndersonShift`,
   `ProbabilityTheory.le_liminf_cdf_pow_latticeAnderson_and_limsup_le`,
-  `ProbabilityTheory.tendsto_genInvDecreasing_div_latticeAnderson`,
-  `ProbabilityTheory.tendsto_measureReal_pi_abs_sup_div_sub_one`,
-  `ProbabilityTheory.tendsto_measureReal_abs_blockMax_div_sub_one`.
-* `ProbabilityTheory.setOf_forall_exists_lt_blockMax_eq`,
-  `ProbabilityTheory.measure_frequently_lt_blockMax_eq_zero_iff`,
-  `ProbabilityTheory.measure_frequently_lt_blockMax_eq_one_iff`,
-  `ProbabilityTheory.ae_eventually_blockMax_le_of_summable`,
-  `ProbabilityTheory.ae_eventually_lt_blockMax_of_summable_cdf_pow`,
-  `ProbabilityTheory.ae_eventually_lt_blockMax_of_summable_exp`,
-  `ProbabilityTheory.ae_eventually_lt_blockMax_of_summable_mul_exp`.
+  `ProbabilityTheory.tendsto_genInvDecreasing_div_latticeAnderson`.
 -/
 
 @[expose] public section

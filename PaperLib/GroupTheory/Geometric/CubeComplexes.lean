@@ -76,15 +76,18 @@ theorem dist_catZeroGeodesic_le (x y x' y' : X) {t : ℝ} (ht : t ∈ Icc (0 : �
     dist (catZeroGeodesic x y t) (catZeroGeodesic x' y' t) ≤
       (1 - t) * dist x x' + t * dist y y' :=
   (isGeodesicSegment_catZeroGeodesic x y).dist_le_add (isGeodesicSegment_catZeroGeodesic x' y') ht
+
 /-- Reversal symmetry $\gamma_{y, x}(t) = \gamma_{x, y}(1 - t)$ on $[0, 1]$. -/
 theorem catZeroGeodesic_reverse (x y : X) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     catZeroGeodesic y x t = catZeroGeodesic x y (1 - t) :=
   ((isGeodesicSegment_catZeroGeodesic x y).reverse.eq_catZeroGeodesic ht).symm
+
 /-- Geodesic convexity of $t \mapsto d(\gamma_{x, y}(t), \gamma_{x', y'}(t))$ on $[0, 1]$. -/
 theorem convexOn_dist_catZeroGeodesic (x y x' y' : X) :
     ConvexOn ℝ (Icc 0 1) (fun t ↦ dist (catZeroGeodesic x y t) (catZeroGeodesic x' y' t)) :=
   (isGeodesicSegment_catZeroGeodesic x y).convexOn_dist
     (isGeodesicSegment_catZeroGeodesic x' y')
+
 /-- **Cartan's circumcenter theorem**: every nonempty bounded subset $B$ of a complete
 $\mathrm{CAT}(0)$ metric space $X$ has a unique circumcenter minimizing `sSup (dist · '' B)`. -/
 theorem existsUnique_circumcenter_catZero [CompleteSpace X] {B : Set X} (hB : B.Nonempty)
@@ -110,6 +113,7 @@ theorem circumcenter_eq_of_isometry_image {X : Type*} [MetricSpace X] [CompleteS
     rw [circumradius_def, circumradius_def, himg]
   refine eq_circumcenter_of_isCircumcenter hB hbdd (isCircumcenter_iff.mpr fun x ↦ ?_)
   rw [hrad]; exact isCircumcenter_iff.mp (isCircumcenter_circumcenter hB hbdd) x
+
 /-- **Cartan's fixed-point theorem for invariant bounded sets**: an isometric action of $H$ on a
 complete $\mathrm{CAT}(0)$ space preserving a nonempty bounded set $B$ fixes its circumcenter. -/
 theorem exists_fixedPoint_of_isBounded_invariant {H X : Type*} [Group H] [MetricSpace X]
@@ -120,6 +124,7 @@ theorem exists_fixedPoint_of_isBounded_invariant {H X : Type*} [Group H] [Metric
     circumcenter_eq_of_isometry_image hB hbdd (isometry_smul X h) <| Set.ext fun x ↦
       ⟨by rintro ⟨b, hb, rfl⟩; exact hinv h b hb,
        fun hx ↦ ⟨h⁻¹ • x, hinv h⁻¹ x hx, smul_inv_smul h x⟩⟩⟩
+
 /-- **Cartan's fixed-point theorem for finite groups**: every finite group $H$ acting by isometries
 on a nonempty complete $\mathrm{CAT}(0)$ metric space $X$ fixes at least one point of $X$. -/
 theorem exists_fixedPoint_of_finite {H X : Type*} [Group H] [MetricSpace X]
@@ -127,6 +132,7 @@ theorem exists_fixedPoint_of_finite {H X : Type*} [Group H] [MetricSpace X]
     [IsIsometricSMul H X] : ∃ c : X, ∀ h : H, h • c = c := let ⟨x₀⟩ := ‹Nonempty X›
   IsCATZeroSpace.exists_fixedPoint_of_isBounded_orbit
     (Set.finite_range fun h : H ↦ h • x₀).isBounded
+
 /-- Sharpness witness: `Multiplicative ℤ` acts by integer translations on $\mathbb{R}$ without fixed
 points. -/
 theorem not_exists_fixedPoint_intTranslation_real :
@@ -145,12 +151,16 @@ variable {X ι : Type*}
 /-- Oriented closed halfspace $H(i, b) \subseteq X$ (`left` for `false`, `right` for `true`). -/
 def halfspace (W : IndexedWallspace X ι) (i : ι) (b : Bool) : Set X := if b then (W.wall i).right
     else (W.wall i).left
+
 theorem halfspace_def (W : IndexedWallspace X ι) (i : ι) (b : Bool) : halfspace W i b = if b then
     (W.wall i).right else (W.wall i).left := by rfl
+
 @[simp, grind =] theorem halfspace_false (W : IndexedWallspace X ι) (i : ι) : halfspace W i false =
     (W.wall i).left := by rfl
+
 @[simp, grind =] theorem halfspace_true (W : IndexedWallspace X ι) (i : ι) : halfspace W i true =
     (W.wall i).right := by rfl
+
 /-- `W` is a **reduced bipartition wallspace** if it is a wallspace of proper disjoint nonempty
 bipartitions in which distinct indices determine distinct unordered halfspace pairs. -/
 def IsReducedBipartitionWallspace (W : IndexedWallspace X ι) : Prop := W.IsWallspace ∧ (∀ i : ι,
@@ -158,24 +168,30 @@ def IsReducedBipartitionWallspace (W : IndexedWallspace X ι) : Prop := W.IsWall
     i).right.Nonempty) ∧ ∀ ⦃i j : ι⦄, (((W.wall i).left = (W.wall j).left ∧ (W.wall i).right =
     (W.wall j).right) ∨ ((W.wall i).left = (W.wall j).right ∧ (W.wall i).right = (W.wall j).left)) →
     i = j
+
 theorem isReducedBipartitionWallspace_def (W : IndexedWallspace X ι) :
     IsReducedBipartitionWallspace W = (W.IsWallspace ∧ (∀ i : ι, Disjoint (W.wall i).left (W.wall
     i).right ∧ (W.wall i).left.Nonempty ∧ (W.wall i).right.Nonempty) ∧ ∀ ⦃i j : ι⦄, (((W.wall
     i).left = (W.wall j).left ∧ (W.wall i).right = (W.wall j).right) ∨ ((W.wall i).left = (W.wall
     j).right ∧ (W.wall i).right = (W.wall j).left)) → i = j) := by rfl
+
 @[grind =] theorem isReducedBipartitionWallspace_iff {W : IndexedWallspace X ι} :
     IsReducedBipartitionWallspace W ↔ W.IsWallspace ∧ (∀ i : ι, Disjoint (W.wall i).left (W.wall
     i).right ∧ (W.wall i).left.Nonempty ∧ (W.wall i).right.Nonempty) ∧ ∀ ⦃i j : ι⦄, (((W.wall
     i).left = (W.wall j).left ∧ (W.wall i).right = (W.wall j).right) ∨ ((W.wall i).left = (W.wall
     j).right ∧ (W.wall i).right = (W.wall j).left)) → i = j := by rfl
+
 theorem IsReducedBipartitionWallspace.isWallspace {W : IndexedWallspace X ι} (hW :
     IsReducedBipartitionWallspace W) : W.IsWallspace := hW.1
+
 theorem IsReducedBipartitionWallspace.isGenuinePartition {W : IndexedWallspace X ι} (hW :
     IsReducedBipartitionWallspace W) (i : ι) : (W.wall i).IsGenuinePartition := ⟨hW.1.isWall i,
     (hW.2.1 i).1⟩
+
 theorem IsReducedBipartitionWallspace.halfspace_nonempty {W : IndexedWallspace X ι} (hW :
     IsReducedBipartitionWallspace W) (i : ι) (b : Bool) : (halfspace W i b).Nonempty := by
   cases b; exacts [(hW.2.1 i).2.1, (hW.2.1 i).2.2]
+
 /-- In a genuine bipartition wall, flipping the Boolean orientation takes set complement. -/
 theorem halfspace_not_eq_compl {W : IndexedWallspace X ι} {i : ι} (hp : (W.wall
     i).IsGenuinePartition) (b : Bool) : halfspace W i (!b) = (halfspace W i b)ᶜ := by
@@ -184,12 +200,15 @@ theorem halfspace_not_eq_compl {W : IndexedWallspace X ι} {i : ι} (hp : (W.wal
     mem_compl_iff]
   exacts [⟨fun hR hL ↦ hdisj hL hR, fun hnL ↦ hcov.resolve_left hnL⟩,
     ⟨fun hL hR ↦ hdisj hL hR, fun hnR ↦ hcov.resolve_right hnR⟩]
+
 /-- In a genuine bipartition wall, `wallOpenHalfspace W (i, b) = halfspace W i (!b)`. -/
 theorem wallOpenHalfspace_eq_halfspace_not {W : IndexedWallspace X ι} {i : ι} (hp : (W.wall
     i).IsGenuinePartition) (b : Bool) : wallOpenHalfspace W (i, b) = halfspace W i (!b) := by
   cases b; exacts [(halfspace_not_eq_compl hp false).symm, (halfspace_not_eq_compl hp true).symm]
+
 private lemma eq_not_of_ne_bool {a b : Bool} (h : a ≠ b) : b = !a := by
   cases a <;> cases b <;> [exact (h rfl).elim; rfl; rfl; exact (h rfl).elim]
+
 /-- Injectivity of `(i, b) ↦ halfspace W i b` on `ι × Bool` for a reduced bipartition wallspace. -/
 theorem IsReducedBipartitionWallspace.halfspace_injective {W : IndexedWallspace X ι} (hW :
     IsReducedBipartitionWallspace W) {i j : ι} {b₁ b₂ : Bool} (heq : halfspace W i b₁ = halfspace W
@@ -205,28 +224,36 @@ theorem IsReducedBipartitionWallspace.halfspace_injective {W : IndexedWallspace 
   rw [eq_not_of_ne_bool hbne, halfspace_not_eq_compl (hW.isGenuinePartition i)] at heq
   obtain ⟨x, hx⟩ := hW.halfspace_nonempty i b₁
   exact (heq ▸ hx : x ∈ (halfspace W i b₁)ᶜ) hx
+
 /-- An orientation `σ : ι → Bool` is **consistent** if `H(i, σ i) ∩ H(j, σ j)` is nonempty for all
 `i, j`. -/
 def IsConsistentOrientation (W : IndexedWallspace X ι) (σ : ι → Bool) : Prop := ∀ i j : ι,
     (halfspace W i (σ i) ∩ halfspace W j (σ j)).Nonempty
+
 theorem isConsistentOrientation_def (W : IndexedWallspace X ι) (σ : ι → Bool) :
     IsConsistentOrientation W σ = ∀ i j : ι, (halfspace W i (σ i) ∩ halfspace W j (σ j)).Nonempty :=
     by rfl
+
 @[grind =] theorem isConsistentOrientation_iff {W : IndexedWallspace X ι} {σ : ι → Bool} :
     IsConsistentOrientation W σ ↔ ∀ i j : ι, (halfspace W i (σ i) ∩ halfspace W j (σ j)).Nonempty :=
     by rfl
+
 /-- The **principal orientation** $\sigma_x(i) = \mathrm{decide}(x \in R_i)$ at $x \in X$. -/
 noncomputable def principalOrientation (W : IndexedWallspace X ι) (x : X) (i : ι) : Bool := @decide
     (x ∈ (W.wall i).right) (Classical.propDecidable _)
+
 theorem principalOrientation_def (W : IndexedWallspace X ι) (x : X) (i : ι) : principalOrientation W
     x i = @decide (x ∈ (W.wall i).right) (Classical.propDecidable _) := by
   rfl
+
 @[simp, grind =] theorem principalOrientation_eq_true_iff {W : IndexedWallspace X ι} {x : X}
     {i : ι} : principalOrientation W x i = true ↔ x ∈ (W.wall i).right := by
   simp [principalOrientation]
+
 @[simp, grind =] theorem principalOrientation_eq_false_iff {W : IndexedWallspace X ι} {x : X}
     {i : ι} : principalOrientation W x i = false ↔ x ∉ (W.wall i).right := by
   simp [principalOrientation]
+
 /-- Every $x \in X$ belongs to all halfspaces chosen by `principalOrientation W x`. -/
 theorem mem_halfspace_principalOrientation {W : IndexedWallspace X ι} (hw : ∀ i : ι, (W.wall
     i).IsWall) (x : X) (i : ι) : x ∈ halfspace W i (principalOrientation W x i) := by
@@ -234,11 +261,13 @@ theorem mem_halfspace_principalOrientation {W : IndexedWallspace X ι} (hw : ∀
   · rw [principalOrientation_eq_true_iff.mpr hxR, halfspace_true]; exact hxR
   · rw [principalOrientation_eq_false_iff.mpr hxR, halfspace_false]
     exact ((hw i).mem_left_or_right x).resolve_right hxR
+
 /-- Every principal orientation `principalOrientation W x` is consistent when `W` consists of walls.
 -/
 theorem isConsistentOrientation_principalOrientation {W : IndexedWallspace X ι} (hw : ∀ i : ι,
     (W.wall i).IsWall) (x : X) : IsConsistentOrientation W (principalOrientation W x) := fun i j ↦
     ⟨x, mem_halfspace_principalOrientation hw x i, mem_halfspace_principalOrientation hw x j⟩
+
 /-- On genuine partitions, `diffSet` between principal orientations is the wall separation set. -/
 theorem diffSet_principalOrientation_eq_separatesPoints {W : IndexedWallspace X ι} (hp : ∀ i : ι,
     (W.wall i).IsGenuinePartition) (x y : X) :
@@ -254,24 +283,29 @@ theorem diffSet_principalOrientation_eq_separatesPoints {W : IndexedWallspace X 
     HalfspacePair.mem_openRight_iff, hxL, hyL, not_not]
   by_cases hx : x ∈ (W.wall i).right <;> by_cases hy : y ∈ (W.wall i).right <;>
     simp [principalOrientation, hx, hy]
+
 /-- **Sageev's dual cube set** $\Sigma(W, x_0)$: consistent orientations differing from
 `principalOrientation W x₀` at finitely many coordinates. -/
 def sageevCubeSet (W : IndexedWallspace X ι) (x₀ : X) : Set (ι → Bool) :=
   {σ : ι → Bool | IsConsistentOrientation W σ ∧
     (PaperLib.CubicalComplex.diffSet σ (principalOrientation W x₀)).Finite}
+
 theorem sageevCubeSet_def (W : IndexedWallspace X ι) (x₀ : X) :
     sageevCubeSet W x₀ = {σ : ι → Bool | IsConsistentOrientation W σ ∧
       (PaperLib.CubicalComplex.diffSet σ (principalOrientation W x₀)).Finite} :=
   by rfl
+
 @[simp, grind =] theorem mem_sageevCubeSet_iff {W : IndexedWallspace X ι} {x₀ : X}
     {σ : ι → Bool} : σ ∈ sageevCubeSet W x₀ ↔ IsConsistentOrientation W σ ∧
       (PaperLib.CubicalComplex.diffSet σ (principalOrientation W x₀)).Finite := by rfl
+
 /-- Every principal orientation `principalOrientation W x` lies in `sageevCubeSet W x₀`. -/
 theorem principalOrientation_mem_sageevCubeSet {W : IndexedWallspace X ι} (hW :
     IsReducedBipartitionWallspace W) (x₀ x : X) : principalOrientation W x ∈ sageevCubeSet W x₀ :=
     ⟨isConsistentOrientation_principalOrientation hW.isWallspace.isWall x,
     (diffSet_principalOrientation_eq_separatesPoints hW.isGenuinePartition x x₀).symm ▸
     hW.isWallspace.finite_separatesPoints x x₀⟩
+
 /-- Hamming distance between principal orientations equals `Wallspace.wallSeparationCount`. -/
 theorem ncard_diffSet_principalOrientation {W : IndexedWallspace X ι}
     (hW : IsReducedBipartitionWallspace W) (x y : X) :
@@ -279,6 +313,7 @@ theorem ncard_diffSet_principalOrientation {W : IndexedWallspace X ι}
       (principalOrientation W y)).ncard = wallSeparationCount W x y := by
   rw [diffSet_principalOrientation_eq_separatesPoints hW.isGenuinePartition,
     wallSeparationCount_def]
+
 /-- Basepoint independence of Sageev's dual cube set: `sageevCubeSet W x₀ = sageevCubeSet W x₁`. -/
 theorem sageevCubeSet_eq {W : IndexedWallspace X ι} (hW : IsReducedBipartitionWallspace W) (x₀ x₁ :
     X) : sageevCubeSet W x₀ = sageevCubeSet W x₁ := by
@@ -287,10 +322,12 @@ theorem sageevCubeSet_eq {W : IndexedWallspace X ι} (hW : IsReducedBipartitionW
       (PaperLib.CubicalComplex.diffSet_subset_union σ (principalOrientation W a)
         (principalOrientation W b))⟩
   exact Subset.antisymm (hsub x₀ x₁) (hsub x₁ x₀)
+
 private lemma median3_pair_pigeonhole (b₁ b₂ b₃ c₁ c₂ c₃ : Bool) : (Bool.median3 b₁ b₂ b₃ = b₁ ∧
     Bool.median3 c₁ c₂ c₃ = c₁) ∨ (Bool.median3 b₁ b₂ b₃ = b₂ ∧ Bool.median3 c₁ c₂ c₃ = c₂) ∨
     (Bool.median3 b₁ b₂ b₃ = b₃ ∧ Bool.median3 c₁ c₂ c₃ = c₃) := by
   cases b₁ <;> cases b₂ <;> cases b₃ <;> cases c₁ <;> cases c₂ <;> cases c₃ <;> decide
+
 /-- **Sageev's median cube theorem**: for any reduced bipartition wallspace `W` and basepoint
 `x₀ : X`, `sageevCubeSet W x₀` satisfies `PaperLib.CubicalComplex.IsMedianCubeSet`. -/
 theorem isMedianCubeSet_sageevCubeSet {W : IndexedWallspace X ι}
@@ -369,6 +406,7 @@ section EquivariantAction
 variable {Γ X ι : Type*} [Group Γ] [MulAction Γ X] [MulAction Γ (ι × Bool)]
 private lemma xor_true_of_not_eq {a b : Bool} (h : (!a) = b) : a = xor b true := by
   cases a <;> cases b <;> cases h <;> rfl
+
 private lemma equivariant_fiber_law {W : IndexedWallspace X ι} (hW :
     IsReducedBipartitionWallspace W) (heq : IsEquivariantWallspaceAction Γ W) (g : Γ) (i : ι) (b :
     Bool) : (g • (i, b)).1 = (g • (i, false)).1 ∧ (g • (i, b)).2 = xor (g • (i, false)).2 b := by
@@ -396,9 +434,11 @@ private lemma equivariant_fiber_law {W : IndexedWallspace X ι} (hW :
         Bool.not_not]
     obtain ⟨h1, h2⟩ := hW.halfspace_injective heq_hs
     exact ⟨h1, xor_true_of_not_eq h2⟩
+
 /-- Induced action of `g : Γ` on orientations `ι → Bool` of an equivariant wallspace. -/
 def sageevOrientSMul (g : Γ) (σ : ι → Bool) (k : ι) : Bool := xor (σ (g⁻¹ • (k, false)).1) (g⁻¹ •
     (k, false)).2
+
 private lemma halfspace_sageevOrientSMul {W : IndexedWallspace X ι} (hW :
     IsReducedBipartitionWallspace W) (heq : IsEquivariantWallspaceAction Γ W) (g : Γ) (σ : ι → Bool)
     (k : ι) : halfspace W k (sageevOrientSMul g σ k) = (g • ·) '' halfspace W (g⁻¹ • (k, false)).1
@@ -424,6 +464,7 @@ private lemma halfspace_sageevOrientSMul {W : IndexedWallspace X ι} (hW :
   dsimp only [sageevOrientSMul]
   change halfspace W k (xor (σ p.1) p.2) = (g • ·) '' halfspace W p.1 (σ p.1)
   cases σ p.1 <;> cases hp : p.2 <;> simp [hp, himg_true, himg_false]
+
 /-- Equivariance of `principalOrientation` under `sageevOrientSMul`. -/
 theorem sageevOrientSMul_principalOrientation {W : IndexedWallspace X ι} (hW :
     IsReducedBipartitionWallspace W) (heq : IsEquivariantWallspaceAction Γ W) (g : Γ) (x : X) :
@@ -437,6 +478,7 @@ theorem sageevOrientSMul_principalOrientation {W : IndexedWallspace X ι} (hW :
   by_contra hne
   rw [eq_not_of_ne_bool hne, halfspace_not_eq_compl (hW.isGenuinePartition k)] at hmem2
   exact hmem2 hmem1
+
 /-- Hamming-distance invariance of `sageevOrientSMul` on orientations `u, v : ι → Bool`. -/
 theorem ncard_diffSet_sageevOrientSMul {W : IndexedWallspace X ι}
     (hW : IsReducedBipartitionWallspace W) (heq : IsEquivariantWallspaceAction Γ W) (g : Γ)
@@ -461,6 +503,7 @@ theorem ncard_diffSet_sageevOrientSMul {W : IndexedWallspace X ι}
     rw [show (g⁻¹ • (e i, false)).1 = i from e.left_inv i]
     intro hxor; exact hne (Bool.xor_left_inj.mp hxor)
   rw [← himg, Set.ncard_image_of_injective _ e.injective]
+
 /-- Canonical `MulAction Γ (sageevCubeSet W x₀)` induced by an equivariant wallspace action. -/
 @[instance_reducible]
 def sageevCubeMulAction {W : IndexedWallspace X ι} (hW : IsReducedBipartitionWallspace W) (heq :
@@ -485,6 +528,7 @@ def sageevCubeMulAction {W : IndexedWallspace X ι} (hW : IsReducedBipartitionWa
     have hpair : g₂⁻¹ • (g₁⁻¹ • (k, false)) =
         g₂⁻¹ • ((g₁⁻¹ • (k, false)).1, (g₁⁻¹ • (k, false)).2) := rfl
     rw [hpair, h1, h2, Bool.xor_assoc]
+
 /-- `sageevCubeMulAction` acts by Hamming isometries on `sageevCubeSet W x₀`. -/
 theorem ncard_diffSet_sageevCubeMulAction {W : IndexedWallspace X ι}
     (hW : IsReducedBipartitionWallspace W) (heq : IsEquivariantWallspaceAction Γ W) (x₀ : X)
@@ -513,10 +557,12 @@ theorem isReducedBipartitionWallspace_intCutWallspace :
     have hmem : min i j ∈ (intCutWallspace.wall j).right := hLR ▸ (by simp [intCutWall_left])
     simp only [intCutWallspace_wall, intCutWall_right, mem_ofPred_eq] at hmem
     have := min_le_right i j; omega
+
 /-- Sageev's dual cube set on `Wallspace.intCutWallspace` is a median cube set. -/
 theorem isMedianCubeSet_intCutWallspace_sageevCubeSet :
     PaperLib.CubicalComplex.IsMedianCubeSet (IndexedWallspace.sageevCubeSet intCutWallspace 0) :=
   IndexedWallspace.isMedianCubeSet_sageevCubeSet isReducedBipartitionWallspace_intCutWallspace 0
+
 /-- `[Nontrivial]` negative witness: the improper wall `(∅, Set.univ)` fails
 `IsReducedBipartitionWallspace`. -/
 theorem not_isReducedBipartitionWallspace_emptyLeft :
@@ -533,13 +579,17 @@ section SpecialSquareComplex
 variable {V E : Type*} (X : SquareComplex V E)
 /-- Elementary oriented parallelism step $(e_1, \mathrm{opp}(e_3))$ across a square of `X`. -/
 def OrientedParallelStep (e f : E) : Prop := ∃ e₂ e₃ e₄ : E, X.isSquare e e₂ e₃ e₄ ∧ f = X.opp e₃
+
 /-- Oriented parallelism equivalence relation $\sim_{\mathrm{or}}$ generated by `(e₁, X.opp e₃)`
 over all `(e₁, e₂, e₃, e₄) ∈ X.squares`. -/
 def OrientedParallelRel : E → E → Prop := Relation.EqvGen X.OrientedParallelStep
+
 theorem orientedParallelRel_def : X.OrientedParallelRel = Relation.EqvGen X.OrientedParallelStep :=
     by rfl
+
 theorem equivalence_orientedParallelRel : Equivalence X.OrientedParallelRel :=
     Relation.EqvGen.is_equivalence X.OrientedParallelStep
+
 /-- Oriented-parallel edges project to the same unoriented hyperplane in `X.Hyperplane`. -/
 theorem OrientedParallelRel.hyperplaneOf_eq {X : SquareComplex V E} {e f : E} (h :
     X.OrientedParallelRel e f) : X.hyperplaneOf e = X.hyperplaneOf f := by
@@ -550,6 +600,7 @@ theorem OrientedParallelRel.hyperplaneOf_eq {X : SquareComplex V E} {e f : E} (h
   | refl _ => rfl
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
 /-- Edge reversal `X.opp` preserves `PaperLib.SquareComplex.OrientedParallelRel`. -/
 theorem OrientedParallelRel.opp {X : SquareComplex V E} {e f : E} (h : X.OrientedParallelRel e f) :
     X.OrientedParallelRel (X.opp e) (X.opp f) := by
@@ -561,12 +612,16 @@ theorem OrientedParallelRel.opp {X : SquareComplex V E} {e f : E} (h : X.Oriente
   | refl _ => exact Relation.EqvGen.refl _
   | symm _ _ _ ih => exact Relation.EqvGen.symm _ _ ih
   | trans _ _ _ _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
+
 /-- `X` has **two-sided hyperplanes** (`IsTwoSided`) if `¬ X.OrientedParallelRel e (X.opp e)` for
 all `e : E`. -/
 def IsTwoSided : Prop := ∀ e : E, ¬ X.OrientedParallelRel e (X.opp e)
+
 theorem isTwoSided_def : X.IsTwoSided = ∀ e : E, ¬ X.OrientedParallelRel e (X.opp e) := by rfl
+
 @[grind =] theorem isTwoSided_iff : X.IsTwoSided ↔ ∀ e : E, ¬ X.OrientedParallelRel e (X.opp
     e) := by rfl
+
 /-- `X.IsTwoSided` holds iff `X` admits a transverse orientation `ε : E → Bool` constant on
 `OrientedParallelRel` classes with `ε (X.opp e) = !ε e`. -/
 theorem isTwoSided_iff_exists_transverseOrientation : X.IsTwoSided ↔ ∃ ε : E → Bool, (∀ ⦃e f : E⦄,
@@ -613,6 +668,7 @@ theorem isTwoSided_iff_exists_transverseOrientation : X.IsTwoSided ↔ ∃ ε : 
     · rw [decide_eq_false (hr ▸ hτ_ne x), decide_eq_true hr.symm]; rfl
     · rw [decide_eq_true hr.symm, decide_eq_false fun h ↦ hτ_ne x (hr.symm.trans h.symm)]; rfl
   exact ⟨fun e ↦ c (mkO e), fun _ _ hef ↦ congrArg c (Quot.sound hef), fun e ↦ hc_τ (mkO e)⟩
+
 /-- Symmetric irreflexive **hyperplane crossing graph** $\Gamma_{\mathcal{H}}(X)$ on `X.Hyperplane`.
 -/
 def crossingGraph : _root_.SimpleGraph X.Hyperplane where
@@ -623,61 +679,82 @@ def crossingGraph : _root_.SimpleGraph X.Hyperplane where
       X.isSquare_rot_two (X.isSquare_rev hsq),
       (X.hyperplaneOf_opp e₂).trans h2, (X.hyperplaneOf_opp e₁).trans h1⟩⟩
   loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩
+
 theorem crossingGraph_def (U W : X.Hyperplane) : X.crossingGraph.Adj U W = (U ≠ W ∧ ∃ e₁ e₂ e₃ e₄ :
     E, X.isSquare e₁ e₂ e₃ e₄ ∧ X.hyperplaneOf e₁ = U ∧ X.hyperplaneOf e₂ = W) := by rfl
+
 @[simp, grind =] theorem crossingGraph_adj {U W : X.Hyperplane} : X.crossingGraph.Adj U W ↔ U ≠ W ∧
     ∃ e₁ e₂ e₃ e₄ : E, X.isSquare e₁ e₂ e₃ e₄ ∧ X.hyperplaneOf e₁ = U ∧ X.hyperplaneOf e₂ = W := by
     rfl
+
 /-- `X` has **no self-intersection** if `[e₁] ≠ [e₂]` for every square `(e₁, e₂, e₃, e₄)`. -/
 def HasNoSelfIntersection : Prop := ∀ ⦃e₁ e₂ e₃ e₄ : E⦄, X.isSquare e₁ e₂ e₃ e₄ → X.hyperplaneOf e₁
     ≠ X.hyperplaneOf e₂
+
 theorem hasNoSelfIntersection_def : X.HasNoSelfIntersection = ∀ ⦃e₁ e₂ e₃ e₄ : E⦄, X.isSquare e₁ e₂
     e₃ e₄ → X.hyperplaneOf e₁ ≠ X.hyperplaneOf e₂ := by
   rfl
+
 @[grind =] theorem hasNoSelfIntersection_iff : X.HasNoSelfIntersection ↔ ∀ ⦃e₁ e₂ e₃ e₄ : E⦄,
     X.isSquare e₁ e₂ e₃ e₄ → X.hyperplaneOf e₁ ≠ X.hyperplaneOf e₂ := by
   rfl
+
 /-- `X` has **no direct self-osculation** if oriented-parallel edges sharing source or target are
 equal. -/
 def HasNoDirectSelfOsculation : Prop := ∀ ⦃e e' : E⦄, X.OrientedParallelRel e e' → (X.src e = X.src
     e' ∨ X.tgt e = X.tgt e') → e = e'
+
 theorem hasNoDirectSelfOsculation_def : X.HasNoDirectSelfOsculation = (∀ ⦃e e' : E⦄,
     X.OrientedParallelRel e e' → (X.src e = X.src e' ∨ X.tgt e = X.tgt e') → e = e') := by rfl
+
 @[grind =] theorem hasNoDirectSelfOsculation_iff : X.HasNoDirectSelfOsculation ↔ ∀ ⦃e e' : E⦄,
     X.OrientedParallelRel e e' → (X.src e = X.src e' ∨ X.tgt e = X.tgt e') → e = e' := by rfl
+
 /-- `X` has **no inter-osculation** if crossing hyperplanes with `X.src e = X.src e'` span a square
 corner `(X.opp e', e, ...)`. -/
 def HasNoInterOsculation : Prop := ∀ ⦃e e' : E⦄, X.crossingGraph.Adj (X.hyperplaneOf e)
     (X.hyperplaneOf e') → X.src e = X.src e' → ∃ e₃ e₄ : E, X.isSquare (X.opp e') e e₃ e₄
+
 theorem hasNoInterOsculation_def : X.HasNoInterOsculation = (∀ ⦃e e' : E⦄, X.crossingGraph.Adj
     (X.hyperplaneOf e) (X.hyperplaneOf e') → X.src e = X.src e' → ∃ e₃ e₄ : E, X.isSquare (X.opp e')
     e e₃ e₄) := by rfl
+
 @[grind =] theorem hasNoInterOsculation_iff : X.HasNoInterOsculation ↔ ∀ ⦃e e' : E⦄,
     X.crossingGraph.Adj (X.hyperplaneOf e) (X.hyperplaneOf e') → X.src e = X.src e' → ∃ e₃ e₄ : E,
     X.isSquare (X.opp e') e e₃ e₄ := by rfl
+
 /-- `X` is a **Haglund–Wise special square complex** if its hyperplanes are two-sided and free of
 self-intersection, direct self-osculation, and inter-osculation. -/
 def IsSpecial : Prop := X.IsTwoSided ∧ X.HasNoSelfIntersection ∧ X.HasNoDirectSelfOsculation ∧
     X.HasNoInterOsculation
+
 theorem isSpecial_def : X.IsSpecial = (X.IsTwoSided ∧ X.HasNoSelfIntersection ∧
     X.HasNoDirectSelfOsculation ∧ X.HasNoInterOsculation) := by rfl
+
 @[grind =] theorem isSpecial_iff : X.IsSpecial ↔ X.IsTwoSided ∧ X.HasNoSelfIntersection ∧
     X.HasNoDirectSelfOsculation ∧ X.HasNoInterOsculation := by rfl
+
 /-- Signed generator $[e]^{\pm 1} \in A(\Gamma_{\mathcal{H}}(X))$ under `ε : E → Bool`. -/
 noncomputable def raagEdgeLabel (ε : E → Bool) (e : E) : X.crossingGraph.RightAngledArtinGroup := if
     ε e then X.crossingGraph.raagGen (X.hyperplaneOf e)
   else (X.crossingGraph.raagGen (X.hyperplaneOf e))⁻¹
+
 /-- Signed hyperplane-coloring word in `X.crossingGraph.RightAngledArtinGroup` along `w`. -/
 noncomputable def raagPathLabel (ε : E → Bool) (w : List E) : X.crossingGraph.RightAngledArtinGroup
     := (w.map (X.raagEdgeLabel ε)).prod
+
 theorem raagPathLabel_def (ε : E → Bool) (w : List E) : X.raagPathLabel ε w = (w.map
     (X.raagEdgeLabel ε)).prod := by rfl
+
 @[simp, grind =] theorem raagPathLabel_nil (ε : E → Bool) : X.raagPathLabel ε [] = 1 := by rfl
+
 @[simp, grind =] theorem raagPathLabel_cons (ε : E → Bool) (e : E) (w : List E) : X.raagPathLabel ε
     (e :: w) = X.raagEdgeLabel ε e * X.raagPathLabel ε w := by rfl
+
 @[simp, grind =] theorem raagPathLabel_append (ε : E → Bool) (w₁ w₂ : List E) : X.raagPathLabel ε
     (w₁ ++ w₂) = X.raagPathLabel ε w₁ * X.raagPathLabel ε w₂ := by
   simp [raagPathLabel]
+
 /-- **Haglund–Wise hyperplane-coloring homotopy invariance**: if `X` has no self-intersecting
 hyperplanes and `ε` is constant on `OrientedParallelRel` with `ε (X.opp e) = !ε e`, then
 `X.raagPathLabel ε` is invariant under `PaperLib.SquareComplex.Homotopic`. -/
@@ -716,6 +793,7 @@ theorem raagPathLabel_homotopic {X : SquareComplex V E} (hNoSI : X.HasNoSelfInte
           exacts [hcomm_gen.inv_left.inv_right, hcomm_gen.inv_left, hcomm_gen.inv_right, hcomm_gen]
         simp only [raagPathLabel_append, raagPathLabel_cons, hlbl3, hlbl4]
         rw [← mul_assoc (X.raagEdgeLabel ε e₁), hcomm_lbl.eq, mul_assoc]
+
 /-- Every square complex with two-sided, non-self-intersecting hyperplanes admits a transverse
 orientation whose `raagPathLabel` is homotopy invariant. -/
 theorem exists_raagPathLabel_homotopic (hTwo : X.IsTwoSided) (hNoSI : X.HasNoSelfIntersection) : ∃ ε
@@ -742,6 +820,7 @@ theorem HasNoDirectSelfOsculation.noSharedConsecutiveEdges {V E : Type*} {X : Sq
         (Relation.EqvGen.rel _ _ ⟨e₃', e₄', e₁, X.isSquare_rot hsq₂, rfl⟩))
   exact ⟨hNoOsc hrel₃ (Or.inl ((X.isSquare_tgt_two hsq₁).symm.trans (X.isSquare_tgt_two hsq₂))),
     hNoOsc hrel₄ (Or.inr ((X.isSquare_tgt_four hsq₁).trans (X.isSquare_tgt_four hsq₂).symm))⟩
+
 private lemma cubeSquareComplex_dir_sign_of_orientedParallel {n : ℕ}
     {e f : CubeEdge n Set.univ} (h : (cubeSquareComplex n).OrientedParallelRel e f) :
     e.dir = f.dir ∧ e.src e.dir = f.src f.dir := by
@@ -756,6 +835,7 @@ private lemma cubeSquareComplex_dir_sign_of_orientedParallel {n : ℕ}
   | refl _ => exact ⟨rfl, rfl⟩
   | symm _ _ _ ih => exact ⟨ih.1.symm, ih.2.symm⟩
   | trans _ _ _ _ _ ih₁ ih₂ => exact ⟨ih₁.1.trans ih₂.1, ih₁.2.trans ih₂.2⟩
+
 private lemma cubeSquareComplex_dir_of_hyperplaneOf_eq {n : ℕ} {e f : CubeEdge n Set.univ} (h :
     (cubeSquareComplex n).hyperplaneOf e = (cubeSquareComplex n).hyperplaneOf f) : e.dir = f.dir :=
     by
@@ -768,6 +848,7 @@ private lemma cubeSquareComplex_dir_of_hyperplaneOf_eq {n : ℕ} {e f : CubeEdge
   | refl _ => rfl
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
 /-- Every unit $n$-cube square complex `PaperLib.SquareComplex.cubeSquareComplex n` satisfies
 `IsSpecial`. -/
 theorem isSpecial_cubeSquareComplex (n : ℕ) : (cubeSquareComplex n).IsSpecial := by
@@ -797,10 +878,12 @@ theorem isSpecial_cubeSquareComplex (n : ℕ) : (cubeSquareComplex n).IsSpecial 
       rw [flipBit_flipBit, hx]
     · change flipBit (flipBit e.src e'.dir) e.dir = flipBit (flipBit e'.src e'.dir) e.dir
       rw [hx]
+
 /-- `PaperLib.SquareComplex.k23SquareComplex` fails `HasNoDirectSelfOsculation`. -/
 theorem not_hasNoDirectSelfOsculation_k23SquareComplex : ¬
     k23SquareComplex.HasNoDirectSelfOsculation := fun h ↦ not_noSharedConsecutiveEdges_k23.1
     h.noSharedConsecutiveEdges
+
 /-- Concrete square complex failing Haglund–Wise specialness (`¬ k23SquareComplex.IsSpecial`). -/
 theorem not_isSpecial_k23SquareComplex : ¬ k23SquareComplex.IsSpecial := fun h ↦
   not_hasNoDirectSelfOsculation_k23SquareComplex h.2.2.1
@@ -834,12 +917,15 @@ open _root_.Group
 `K ≤ G` embeds injectively into `Γ.RightAngledArtinGroup` for some `Γ : SimpleGraph (Fin m)`. -/
 def IsVirtuallySpecial (G : Type u) [Group G] : Prop := ∃ (m : ℕ) (Γ : _root_.SimpleGraph (Fin m))
     (K : Subgroup G), K.FiniteIndex ∧ ∃ φ : K →* Γ.RightAngledArtinGroup, Function.Injective φ
+
 theorem isVirtuallySpecial_def (G : Type u) [Group G] : IsVirtuallySpecial G = ∃ (m : ℕ) (Γ :
     _root_.SimpleGraph (Fin m)) (K : Subgroup G), K.FiniteIndex ∧ ∃ φ : K →*
     Γ.RightAngledArtinGroup, Function.Injective φ := by rfl
+
 @[grind =] theorem isVirtuallySpecial_iff {G : Type u} [Group G] : IsVirtuallySpecial G ↔ ∃ (m
     : ℕ) (Γ : _root_.SimpleGraph (Fin m)) (K : Subgroup G), K.FiniteIndex ∧ ∃ φ : K →*
     Γ.RightAngledArtinGroup, Function.Injective φ := by rfl
+
 /-- `PaperLib.Group.IsVirtuallySpecial` pulls back along injective group homomorphisms. -/
 theorem IsVirtuallySpecial.of_injective {G : Type u} {H : Type v} [Group G] [Group H] (hG :
     IsVirtuallySpecial G) (f : H →* G) (hf : Function.Injective f) : IsVirtuallySpecial H := by
@@ -855,11 +941,13 @@ theorem IsVirtuallySpecial.of_injective {G : Type u} {H : Type v} [Group G] [Gro
   have _ : Finite (H ⧸ K') := Finite.of_injective qMap hqInj
   exact ⟨m, Γ, K', Subgroup.finiteIndex_of_finite_quotient, φ.comp (f.restrict fun _ hx ↦ hx),
     hφ.comp fun _ _ hab ↦ Subtype.ext (hf (congrArg Subtype.val hab))⟩
+
 /-- Group isomorphism invariance of `PaperLib.Group.IsVirtuallySpecial`. -/
 theorem isVirtuallySpecial_congr {G : Type u} {H : Type v} [Group G] [Group H] (e : G ≃* H) :
     IsVirtuallySpecial G ↔ IsVirtuallySpecial H := ⟨fun h ↦ h.of_injective e.symm.toMonoidHom
     e.symm.injective,
    fun h ↦ h.of_injective e.toMonoidHom e.injective⟩
+
 /-- Every virtually special group is residually finite (`Group.ResiduallyFinite`). -/
 theorem IsVirtuallySpecial.residuallyFinite {G : Type u} [Group G] (hG : IsVirtuallySpecial G) :
     ResiduallyFinite G := by
@@ -873,6 +961,7 @@ theorem IsVirtuallySpecial.residuallyFinite {G : Type u} [Group G] (hG : IsVirtu
     rwa [heq, Subgroup.isSeparable_bot_iff]
   exact Subgroup.isSeparable_bot_iff.mp
     (@Subgroup.IsSeparable.of_subgroupOf_finiteIndex G _ ⊥ K hK_fi bot_le hsep_bot_K)
+
 /-- Every virtually special group admits a finite-index subgroup satisfying `IsMulTorsionFree`. -/
 theorem IsVirtuallySpecial.exists_finiteIndex_isMulTorsionFree {G : Type u} [Group G] (hG :
     IsVirtuallySpecial G) : ∃ K : Subgroup G, K.FiniteIndex ∧ IsMulTorsionFree K := by
@@ -882,6 +971,7 @@ theorem IsVirtuallySpecial.exists_finiteIndex_isMulTorsionFree {G : Type u} [Gro
   exact ⟨K, hK_fi, .of_not_isOfFinOrder fun x hx hfin ↦
     not_isOfFinOrder_of_isMulTorsionFree (fun h1 ↦ hx (hφ (h1.trans (map_one φ).symm)))
       (φ.isOfFinOrder hfin)⟩
+
 /-- Every finite group is virtually special. -/
 theorem isVirtuallySpecial_of_finite (G : Type u) [Group G] [Finite G] : IsVirtuallySpecial G := ⟨0,
     ⊥, ⊥, inferInstance, 1, fun a b _ ↦ Subsingleton.elim a b⟩
@@ -919,10 +1009,12 @@ theorem isVirtuallySpecial_multiplicative_int : IsVirtuallySpecial (Multiplicati
         map_mul' := fun _ _ ↦ by simp }
   exact (isVirtuallySpecial_congr e).mp
     (PaperLib.SimpleGraph.isVirtuallySpecial_rightAngledArtinGroup (⊤ : _root_.SimpleGraph (Fin 1)))
+
 /-- Every finitely generated free group `FreeGroup (Fin n)` is virtually special. -/
 theorem isVirtuallySpecial_freeGroup (n : ℕ) : IsVirtuallySpecial (FreeGroup (Fin n)) :=
     (isVirtuallySpecial_congr _root_.SimpleGraph.freeGroupEquivRightAngledArtinBot).mpr
     (PaperLib.SimpleGraph.isVirtuallySpecial_rightAngledArtinGroup (⊥ : _root_.SimpleGraph (Fin n)))
+
 /-- `FreeGroup (Fin 2) × FreeGroup (Fin 2)` embeds into the RAAG of $K_{2, 2}$ on `Fin 4` and is
 therefore special (`PaperLib.Group.IsVirtuallySpecial`). -/
 theorem isVirtuallySpecial_freeGroup_fin_two_prod : IsVirtuallySpecial (FreeGroup (Fin 2) ×
@@ -991,6 +1083,7 @@ theorem isVirtuallySpecial_freeGroup_fin_two_prod : IsVirtuallySpecial (FreeGrou
     change r (i₁ x * i₂ y) = (x, y); rw [map_mul, hr₁ x, hr₂ y, Prod.mk_mul_mk, mul_one, one_mul]
   exact (PaperLib.SimpleGraph.isVirtuallySpecial_rightAngledArtinGroup Γ).of_injective φ
     hleft.injective
+
 /-- **Mihailova's theorem for special groups**: `FreeGroup (Fin 2) × FreeGroup (Fin 2)` is virtually
 special (in fact special) yet fails `Group.IsLERF`. -/
 theorem isVirtuallySpecial_and_not_isLERF_freeGroup_fin_two_prod : IsVirtuallySpecial (FreeGroup
@@ -1001,12 +1094,15 @@ section ConjugacySeparable
 remain non-conjugate in `G ⧸ N.toSubgroup` for some `N : FiniteIndexNormalSubgroup G`. -/
 def IsConjugacySeparable (G : Type u) [Group G] : Prop := ∀ ⦃x y : G⦄, ¬ IsConj x y → ∃ N :
     FiniteIndexNormalSubgroup G, ¬ IsConj (x : G ⧸ N.toSubgroup) (y : G ⧸ N.toSubgroup)
+
 theorem isConjugacySeparable_def (G : Type u) [Group G] : IsConjugacySeparable G = (∀ ⦃x y : G⦄, ¬
     IsConj x y → ∃ N : FiniteIndexNormalSubgroup G, ¬ IsConj (x : G ⧸ N.toSubgroup) (y : G ⧸
     N.toSubgroup)) := by rfl
+
 @[grind =] theorem isConjugacySeparable_iff {G : Type u} [Group G] : IsConjugacySeparable G ↔
     ∀ ⦃x y : G⦄, ¬ IsConj x y → ∃ N : FiniteIndexNormalSubgroup G, ¬ IsConj (x : G ⧸ N.toSubgroup)
     (y : G ⧸ N.toSubgroup) := by rfl
+
 /-- Criterion for `PaperLib.Group.IsConjugacySeparable` via homomorphisms into finite groups. -/
 theorem IsConjugacySeparable.of_forall_exists_finite_monoidHom {G : Type u} [Group G] (h : ∀ ⦃x y :
     G⦄, ¬ IsConj x y → ∃ (Q : Type v) (_ : Group Q) (_ : Finite Q) (φ : G →* Q), ¬ IsConj (φ x) (φ
@@ -1014,6 +1110,7 @@ theorem IsConjugacySeparable.of_forall_exists_finite_monoidHom {G : Type u} [Gro
   obtain ⟨Q, _, _, φ, hφ⟩ := h hxy
   have : φ.ker.FiniteIndex := Subgroup.finiteIndex_ker φ
   exact ⟨.ofSubgroup φ.ker, fun hc ↦ hφ (by simpa using (QuotientGroup.kerLift φ).map_isConj hc)⟩
+
 /-- Surjective finite-quotient characterization of `PaperLib.Group.IsConjugacySeparable`. -/
 theorem isConjugacySeparable_iff_exists_finite_quotient (G : Type u) [Group G] :
     IsConjugacySeparable G ↔ ∀ ⦃x y : G⦄, ¬ IsConj x y → ∃ (Q : Type u) (_ : Group Q) (_ : Finite Q)
@@ -1023,6 +1120,7 @@ theorem isConjugacySeparable_iff_exists_finite_quotient (G : Type u) [Group G] :
       QuotientGroup.mk' N.toSubgroup, QuotientGroup.mk'_surjective N.toSubgroup, hN⟩,
    fun h ↦ IsConjugacySeparable.of_forall_exists_finite_monoidHom
     fun _ _ hxy ↦ let ⟨Q, gQ, fQ, φ, _, hφ⟩ := h hxy; ⟨Q, gQ, fQ, φ, hφ⟩⟩
+
 /-- Every conjugacy separable group is residually finite (`Group.ResiduallyFinite`). -/
 theorem IsConjugacySeparable.residuallyFinite {G : Type u} [Group G] (hG : IsConjugacySeparable G) :
     ResiduallyFinite G := by
@@ -1031,16 +1129,19 @@ theorem IsConjugacySeparable.residuallyFinite {G : Type u} [Group G] (hG : IsCon
     obtain ⟨c, hcg⟩ := isConj_iff.mp hc.symm; simpa using hcg.symm)
   obtain ⟨N, hN⟩ := hG hnc
   exact ⟨N, fun hgN ↦ hN ((QuotientGroup.eq_one_iff g).mpr hgN ▸ IsConj.refl 1)⟩
+
 /-- Every finite group is conjugacy separable. -/
 theorem isConjugacySeparable_of_finite (G : Type u) [Group G] [Finite G] : IsConjugacySeparable G :=
     IsConjugacySeparable.of_forall_exists_finite_monoidHom fun _ _ hxy ↦ ⟨G, inferInstance,
     inferInstance, MonoidHom.id G, hxy⟩
+
 /-- Every residually finite commutative group is conjugacy separable. -/
 theorem isConjugacySeparable_of_commGroup (G : Type u) [CommGroup G] [ResiduallyFinite G] :
     IsConjugacySeparable G := fun x y hxy ↦ by
   obtain ⟨N, hN⟩ := exists_finiteIndexNormalSubgroup_of_residuallyFinite x y
     fun heq ↦ hxy (heq ▸ IsConj.refl x)
   exact ⟨N, fun hc ↦ hN (isConj_iff_eq.mp hc)⟩
+
 /-- Direct products of conjugacy separable groups are conjugacy separable. -/
 theorem IsConjugacySeparable.prod {G : Type u} {H : Type v} [Group G] [Group H] (hG :
     IsConjugacySeparable G) (hH : IsConjugacySeparable H) : IsConjugacySeparable (G × H) := by
@@ -1062,6 +1163,7 @@ theorem IsConjugacySeparable.prod {G : Type u} {H : Type v} [Group G] [Group H] 
       MulEquiv.ulift.symm.toMonoidHom.comp
         ((QuotientGroup.mk' M.toSubgroup).comp (MonoidHom.snd G H)),
       fun hc ↦ hM (by simpa using MulEquiv.ulift.toMonoidHom.map_isConj hc)⟩
+
 /-- Group retractions preserve conjugacy separability (`r ∘ i = id_H`). -/
 theorem IsConjugacySeparable.of_retract {G : Type u} {H : Type v} [Group G] [Group H] (hG :
     IsConjugacySeparable G) {i : H →* G} {r : G →* H} (hri : Function.LeftInverse r i) :
@@ -1069,11 +1171,13 @@ theorem IsConjugacySeparable.of_retract {G : Type u} {H : Type v} [Group G] [Gro
     let ⟨N, hN⟩ := hG (fun hc ↦ hxy (by simpa [hri x, hri y] using r.map_isConj hc))
     have : Finite (G ⧸ N.toSubgroup) := Subgroup.finite_quotient_of_finiteIndex
     ⟨G ⧸ N.toSubgroup, inferInstance, inferInstance, (QuotientGroup.mk' N.toSubgroup).comp i, hN⟩
+
 /-- Group isomorphism invariance of `PaperLib.Group.IsConjugacySeparable`. -/
 theorem isConjugacySeparable_congr {G : Type u} {H : Type v} [Group G] [Group H] (e : G ≃* H) :
     IsConjugacySeparable G ↔ IsConjugacySeparable H := ⟨fun h ↦ h.of_retract (i :=
     e.symm.toMonoidHom) (r := e.toMonoidHom) e.apply_symm_apply,
    fun h ↦ h.of_retract (i := e.toMonoidHom) (r := e.symm.toMonoidHom) e.symm_apply_apply⟩
+
 /-- `Multiplicative ℤ` is conjugacy separable, while `Multiplicative ℚ` is not. -/
 theorem isConjugacySeparable_multiplicative_int_and_not_rat : IsConjugacySeparable (Multiplicative
     ℤ) ∧ ¬ IsConjugacySeparable (Multiplicative ℚ) := ⟨isConjugacySeparable_of_commGroup
@@ -1094,6 +1198,7 @@ megatheorem agol_isVirtuallySpecial_of_isWordHyperbolicGroup {G : Type u} [Group
     (diffSet (g • u).1 (g • v).1).ncard = (diffSet u.1 v.1).ncard) (hstab : ∀ v : V, {g : G | g • v
     = v}.Finite) (hcocmp : ∃ F : Set V, F.Finite ∧ ∀ v : V, ∃ g : G, g • v ∈ F) :
     PaperLib.Group.IsVirtuallySpecial G
+
 /-- Every word-hyperbolic group acting properly and cocompactly by Hamming isometries on a nonempty
 locally finite median cube set is residually finite. -/
 @[megatheorem_corollary]
@@ -1104,6 +1209,7 @@ theorem residuallyFinite_of_isWordHyperbolicGroup_medianCubeAction {G : Type u} 
     = v}.Finite) (hcocmp : ∃ F : Set V, F.Finite ∧ ∀ v : V, ∃ g : G, g • v ∈ F) :
     _root_.Group.ResiduallyFinite G :=
     (agol_isVirtuallySpecial_of_isWordHyperbolicGroup hHyp hV hiso hstab hcocmp).residuallyFinite
+
 /-- Every word-hyperbolic group acting properly and cocompactly by Hamming isometries on a nonempty
 locally finite median cube set is virtually torsion-free. -/
 @[megatheorem_corollary]
@@ -1145,6 +1251,7 @@ open _root_.Group
 special, since `Multiplicative ℚ` is not residually finite. -/
 theorem not_isVirtuallySpecial_multiplicative_rat : ¬ IsVirtuallySpecial (Multiplicative ℚ) := fun h
     ↦ not_residuallyFinite_multiplicative_rat h.residuallyFinite
+
 /-- Sharpness counterexample (under standard Lean axioms) refuting dropping
 `TauCeti.IsWordHyperbolicGroup`: no infinite simple group is virtually special (applicable to the
 Burger–Mozes 2000 finitely presented torsion-free infinite simple groups acting freely and

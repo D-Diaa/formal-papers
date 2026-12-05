@@ -58,17 +58,22 @@ variable {X E : Type*} [TopologicalSpace X] [MeasurableSpace X] [NormedAddCommGr
 
 /-- Squared $L^2(\mu)$-norm $\int_X \lVert u(x) \rVert^2 \, d\mu(x)$ of $u \in C(X, E)$. -/
 noncomputable def l2NormSq (μ : Measure X) (u : C(X, E)) : ℝ := ∫ x, ‖u x‖ ^ 2 ∂μ
+
 /-- Unfolding simp lemma for `l2NormSq`. -/
 @[simp]
 theorem l2NormSq_apply (μ : Measure X) (u : C(X, E)) : l2NormSq μ u = ∫ x, ‖u x‖ ^ 2 ∂μ := rfl
+
 /-- $L^2(\mu)$-seminorm $\bigl(\int_X \lVert u(x) \rVert^2 \, d\mu(x)\bigr)^{1/2}$ on $C(X, E)$. -/
 noncomputable def l2Norm (μ : Measure X) (u : C(X, E)) : ℝ := Real.sqrt (∫ x, ‖u x‖ ^ 2 ∂μ)
+
 /-- Unfolding simp lemma for `l2Norm`. -/
 @[simp]
 theorem l2Norm_apply (μ : Measure X) (u : C(X, E)) :
     l2Norm μ u = Real.sqrt (∫ x, ‖u x‖ ^ 2 ∂μ) := rfl
+
 /-- The $L^2(\mu)$-seminorm of a continuous map is nonnegative. -/
 theorem l2Norm_nonneg (μ : Measure X) (u : C(X, E)) : 0 ≤ l2Norm μ u := Real.sqrt_nonneg _
+
 /-- Squaring `l2Norm μ u` recovers `l2NormSq μ u`. -/
 theorem l2Norm_sq_eq (μ : Measure X) (u : C(X, E)) : l2Norm μ u ^ 2 = l2NormSq μ u :=
   Real.sq_sqrt (integral_nonneg fun x ↦ sq_nonneg ‖u x‖)
@@ -109,6 +114,7 @@ theorem integral_norm_sq_le_of_continuous
     (μ : Measure X) [IsFiniteMeasure μ] {f : X → E} (hf : Continuous f) :
     ∫ x, ‖f x‖ ^ 2 ∂μ ≤ (μ Set.univ).toReal * ‖ContinuousMap.mk f hf‖ ^ 2 :=
   integral_norm_sq_le_toReal_univ_mul_norm_sq μ (ContinuousMap.mk f hf)
+
 /-- `l2NormSq` form of the reverse $L^2$-vs-$\sup$ squared bound. -/
 theorem l2NormSq_le_toReal_univ_mul_norm_sq (μ : Measure X) [IsFiniteMeasure μ] (u : C(X, E)) :
     l2NormSq μ u ≤ (μ Set.univ).toReal * ‖u‖ ^ 2 :=
@@ -124,11 +130,13 @@ theorem sqrt_integral_norm_sq_le (μ : Measure X) [IsFiniteMeasure μ] (u : C(X,
     _ = Real.sqrt (μ Set.univ).toReal * Real.sqrt (‖u‖ ^ 2) :=
       Real.sqrt_mul ENNReal.toReal_nonneg (‖u‖ ^ 2)
     _ = Real.sqrt (μ Set.univ).toReal * ‖u‖ := by rw [Real.sqrt_sq (norm_nonneg u)]
+
 /-- Unbundled continuous-function square-root reverse $L^2$-vs-$\sup$ bound on compact $X$. -/
 theorem sqrt_integral_norm_sq_le_of_continuous
     (μ : Measure X) [IsFiniteMeasure μ] {f : X → E} (hf : Continuous f) :
     Real.sqrt (∫ x, ‖f x‖ ^ 2 ∂μ) ≤ Real.sqrt (μ Set.univ).toReal * ‖ContinuousMap.mk f hf‖ :=
   sqrt_integral_norm_sq_le μ (ContinuousMap.mk f hf)
+
 /-- `l2Norm` form of the reverse $L^2$-vs-$\sup$ bound. -/
 theorem l2Norm_le_sqrt_toReal_univ_mul_norm (μ : Measure X) [IsFiniteMeasure μ] (u : C(X, E)) :
     l2Norm μ u ≤ Real.sqrt (μ Set.univ).toReal * ‖u‖ :=
@@ -141,12 +149,14 @@ theorem integral_norm_sq_const [Nonempty X] (μ : Measure X) [IsFiniteMeasure μ
   apply le_antisymm (integral_norm_sq_le_toReal_univ_mul_norm_sq μ (ContinuousMap.const X c))
   rw [norm_const_continuousMap_eq c]
   simp only [ContinuousMap.const_apply, integral_const, measureReal_def, smul_eq_mul, le_rfl]
+
 /-- On nonempty compact $X$, constant maps achieve equality in the square-root bound. -/
 theorem sqrt_integral_norm_sq_const [Nonempty X] (μ : Measure X) [IsFiniteMeasure μ] (c : E) :
     Real.sqrt (∫ x, ‖(ContinuousMap.const X c) x‖ ^ 2 ∂μ) =
       Real.sqrt (μ Set.univ).toReal * ‖ContinuousMap.const X c‖ := by
   rw [integral_norm_sq_const μ c, Real.sqrt_mul ENNReal.toReal_nonneg]
   rw [Real.sqrt_sq (norm_nonneg (ContinuousMap.const X c))]
+
 /-- `l2Norm` equality on constant continuous maps over nonempty compact $X$. -/
 theorem l2Norm_const [Nonempty X] (μ : Measure X) [IsFiniteMeasure μ] (c : E) :
     l2Norm μ (ContinuousMap.const X c) =
@@ -158,16 +168,19 @@ theorem l2Norm_const [Nonempty X] (μ : Measure X) [IsFiniteMeasure μ] (c : E) 
 theorem integral_norm_sq_le_norm_sq_of_isProbabilityMeasure
     (μ : Measure X) [IsProbabilityMeasure μ] (u : C(X, E)) : ∫ x, ‖u x‖ ^ 2 ∂μ ≤ ‖u‖ ^ 2 := by
   simpa [measure_univ] using integral_norm_sq_le_toReal_univ_mul_norm_sq μ u
+
 /-- Under a probability measure $\mu(X) = 1$, $\lVert u \rVert_{L^2(\mu)} \le \lVert u \rVert$. -/
 theorem sqrt_integral_norm_sq_le_norm_of_isProbabilityMeasure
     (μ : Measure X) [IsProbabilityMeasure μ] (u : C(X, E)) :
     Real.sqrt (∫ x, ‖u x‖ ^ 2 ∂μ) ≤ ‖u‖ := by
   simpa [measure_univ] using sqrt_integral_norm_sq_le μ u
+
 /-- `l2Norm` contraction $\lVert u \rVert_{L^2(\mu)} \le \lVert u \rVert$ under a probability
 measure. -/
 theorem l2Norm_le_norm_of_isProbabilityMeasure
     (μ : Measure X) [IsProbabilityMeasure μ] (u : C(X, E)) : l2Norm μ u ≤ ‖u‖ :=
   sqrt_integral_norm_sq_le_norm_of_isProbabilityMeasure μ u
+
 /-- Zero reverse log-distortion under a probability measure when $0 < \lVert u \rVert_{L^2}$. -/
 theorem log_l2Norm_le_log_norm_of_isProbabilityMeasure
     (μ : Measure X) [IsProbabilityMeasure μ] (u : C(X, E)) (hu : 0 < l2Norm μ u) :
@@ -194,14 +207,17 @@ end ReverseBound
 /-- Polynomial $L^2$-to-$\sup$ distortion regime: $1 \le C$ and $1 \le D(m) \le C (m + 1)^n$. -/
 def HasPolySupDistortion (D : ℕ → ℝ) (C : ℝ) (n : ℕ) : Prop :=
   1 ≤ C ∧ ∀ m : ℕ, 1 ≤ D m ∧ D m ≤ C * ((m : ℝ) + 1) ^ n
+
 /-- Unfolding simp iff for `HasPolySupDistortion`. -/
 @[simp]
 theorem hasPolySupDistortion_iff (D : ℕ → ℝ) (C : ℝ) (n : ℕ) :
     HasPolySupDistortion D C n ↔
       1 ≤ C ∧ ∀ m : ℕ, 1 ≤ D m ∧ D m ≤ C * ((m : ℝ) + 1) ^ n := Iff.rfl
+
 /-- Subexponential Bernstein–Markov property: $1 \le D(m)$ and $\frac{\log D(m)}{m} \to 0$. -/
 def HasBernsteinMarkovProperty (D : ℕ → ℝ) : Prop :=
   (∀ m : ℕ, 1 ≤ D m) ∧ Tendsto (fun m : ℕ ↦ Real.log (D m) / (m : ℝ)) atTop (𝓝 0)
+
 /-- Unfolding simp iff for `HasBernsteinMarkovProperty`. -/
 @[simp]
 theorem hasBernsteinMarkovProperty_iff (D : ℕ → ℝ) :
@@ -211,15 +227,19 @@ theorem hasBernsteinMarkovProperty_iff (D : ℕ → ℝ) :
 /-- Constant lower bound $1 \le C$ from `HasPolySupDistortion D C n`. -/
 theorem HasPolySupDistortion.one_le_const {D : ℕ → ℝ} {C : ℝ} {n : ℕ}
     (hD : HasPolySupDistortion D C n) : 1 ≤ C := hD.1
+
 /-- Termwise lower bound $1 \le D(m)$ from `HasPolySupDistortion D C n`. -/
 theorem HasPolySupDistortion.one_le {D : ℕ → ℝ} {C : ℝ} {n : ℕ}
     (hD : HasPolySupDistortion D C n) (m : ℕ) : 1 ≤ D m := (hD.2 m).1
+
 /-- Strict positivity $0 < D(m)$ from `HasPolySupDistortion D C n`. -/
 theorem HasPolySupDistortion.pos {D : ℕ → ℝ} {C : ℝ} {n : ℕ}
     (hD : HasPolySupDistortion D C n) (m : ℕ) : 0 < D m := lt_of_lt_of_le zero_lt_one (hD.one_le m)
+
 /-- Polynomial upper bound $D(m) \le C (m + 1)^n$ from `HasPolySupDistortion D C n`. -/
 theorem HasPolySupDistortion.le_mul_pow {D : ℕ → ℝ} {C : ℝ} {n : ℕ}
     (hD : HasPolySupDistortion D C n) (m : ℕ) : D m ≤ C * ((m : ℝ) + 1) ^ n := (hD.2 m).2
+
 /-- Nonnegativity $0 \le \log D(m)$ under `HasPolySupDistortion`. -/
 theorem HasPolySupDistortion.log_nonneg {D : ℕ → ℝ} {C : ℝ} {n : ℕ}
     (hD : HasPolySupDistortion D C n) (m : ℕ) : 0 ≤ Real.log (D m) :=
@@ -242,14 +262,17 @@ theorem HasPolySupDistortion.log_le {D : ℕ → ℝ} {C : ℝ} {n : ℕ}
 /-- Termwise lower bound $1 \le D(m)$ from `HasBernsteinMarkovProperty D`. -/
 theorem HasBernsteinMarkovProperty.one_le {D : ℕ → ℝ}
     (hD : HasBernsteinMarkovProperty D) (m : ℕ) : 1 ≤ D m := hD.1 m
+
 /-- Strict positivity $0 < D(m)$ from `HasBernsteinMarkovProperty D`. -/
 theorem HasBernsteinMarkovProperty.pos {D : ℕ → ℝ}
     (hD : HasBernsteinMarkovProperty D) (m : ℕ) : 0 < D m :=
   lt_of_lt_of_le zero_lt_one (hD.one_le m)
+
 /-- Nonnegativity $0 \le \log D(m)$ from `HasBernsteinMarkovProperty D`. -/
 theorem HasBernsteinMarkovProperty.log_nonneg {D : ℕ → ℝ}
     (hD : HasBernsteinMarkovProperty D) (m : ℕ) : 0 ≤ Real.log (D m) :=
   Real.log_nonneg (hD.one_le m)
+
 /-- Subexponential limit $\frac{\log D(m)}{m} \to 0$ from `HasBernsteinMarkovProperty D`. -/
 theorem HasBernsteinMarkovProperty.tendsto_log_div {D : ℕ → ℝ}
     (hD : HasBernsteinMarkovProperty D) :
@@ -348,18 +371,22 @@ theorem HasPolySupDistortion.tendsto_log_div {D : ℕ → ℝ} {C : ℝ} {n : �
 /-- Pure rank-weighted logarithmic distortion $\mathrm{rk}(m) \log D(m)$. -/
 noncomputable def sectionLogDistortion (rk : ℕ → ℕ) (D : ℕ → ℝ) (m : ℕ) : ℝ :=
   (rk m : ℝ) * Real.log (D m)
+
 /-- Unfolding simp lemma for `sectionLogDistortion`. -/
 @[simp]
 theorem sectionLogDistortion_apply (rk : ℕ → ℕ) (D : ℕ → ℝ) (m : ℕ) :
     sectionLogDistortion rk D m = (rk m : ℝ) * Real.log (D m) := rfl
+
 /-- Total $N_m$-dimensional logarithmic ball-volume / covolume distortion
 $\mathrm{rk}(m) \log\bigl(D(m) + \sqrt{\mathrm{rk}(m)}\bigr)$. -/
 noncomputable def totalSpaceLogDistortion (rk : ℕ → ℕ) (D : ℕ → ℝ) (m : ℕ) : ℝ :=
   (rk m : ℝ) * Real.log (D m + (rk m : ℝ).sqrt)
+
 /-- Unfolding simp lemma for `totalSpaceLogDistortion`. -/
 @[simp]
 theorem totalSpaceLogDistortion_apply (rk : ℕ → ℕ) (D : ℕ → ℝ) (m : ℕ) :
     totalSpaceLogDistortion rk D m = (rk m : ℝ) * Real.log (D m + (rk m : ℝ).sqrt) := rfl
+
 /-- Whenever $1 \le D(m)$, $\mathrm{rk}(m)\log D(m) \le \mathrm{totalSpaceLogDistortion}(m)$. -/
 theorem sectionLogDistortion_le_totalSpaceLogDistortion
     (rk : ℕ → ℕ) {D : ℕ → ℝ} {m : ℕ} (h1 : 1 ≤ D m) :
@@ -367,9 +394,11 @@ theorem sectionLogDistortion_le_totalSpaceLogDistortion
   mul_le_mul_of_nonneg_left
     (Real.log_le_log (lt_of_lt_of_le zero_lt_one h1) (by linarith [Real.sqrt_nonneg (rk m : ℝ)]))
     (Nat.cast_nonneg (rk m))
+
 private lemma nonneg_of_rk_pow_bound {rk : ℕ → ℕ} {d : ℕ} {A : ℝ}
     (hrk : ∀ m : ℕ, (rk m : ℝ) ≤ A * ((m : ℝ) + 1) ^ d) : 0 ≤ A := by
   simpa using le_trans (Nat.cast_nonneg (rk 0)) (hrk 0)
+
 /-- Explicit $O(m^d \log m)$ upper bound on $\mathrm{rk}(m) \log D(m)$ under
 `HasPolySupDistortion D C n` and $\mathrm{rk}(m) \le A (m + 1)^d$. -/
 theorem HasPolySupDistortion.mul_log_le_pow {D : ℕ → ℝ} {C : ℝ} {n : ℕ}
@@ -379,6 +408,7 @@ theorem HasPolySupDistortion.mul_log_le_pow {D : ℕ → ℝ} {C : ℝ} {n : ℕ
       A * ((m : ℝ) + 1) ^ d * (Real.log C + (n : ℝ) * Real.log ((m : ℝ) + 1)) :=
   mul_le_mul (hrk m) (hD.log_le m) (hD.log_nonneg m)
     (mul_nonneg (nonneg_of_rk_pow_bound hrk) (by positivity))
+
 /-- Explicit linear-rank ($d = 1$) $O(m \log m)$ upper bound on $\mathrm{rk}(m) \log D(m)$. -/
 theorem HasPolySupDistortion.mul_log_le_linear {D : ℕ → ℝ} {C : ℝ} {n : ℕ}
     (hD : HasPolySupDistortion D C n) {rk : ℕ → ℕ} (A : ℝ)
@@ -539,6 +569,7 @@ private lemma eventually_le_add_of_tendsto_sub_zero {u v : ℕ → ℝ}
   filter_upwards [Metric.tendsto_nhds.mp huv ε hε, ha] with m hm hvm
   rw [Real.dist_eq, sub_zero] at hm
   linarith [le_of_lt (lt_of_le_of_lt (le_abs_self _) hm)]
+
 private lemma csInf_eventually_le_le_of_tendsto_sub_zero {u v : ℕ → ℝ}
     (huv : Tendsto (fun m : ℕ ↦ u m - v m) atTop (𝓝 0))
     (hbdd : BddBelow { a : ℝ | ∀ᶠ m in atTop, u m ≤ a })
@@ -557,6 +588,7 @@ private lemma csInf_eventually_le_le_of_tendsto_sub_zero {u v : ℕ → ℝ}
     linarith [csInf_le hbdd (eventually_le_add_of_tendsto_sub_zero huv hε hb)]
   dsimp only [ε] at hle_inf
   linarith
+
 private lemma bddBelow_eventually_le_of_tendsto_sub_zero {u v : ℕ → ℝ}
     (huv : Tendsto (fun m : ℕ ↦ u m - v m) atTop (𝓝 0))
     (hbdd : BddBelow { a : ℝ | ∀ᶠ m in atTop, u m ≤ a }) :
@@ -564,6 +596,7 @@ private lemma bddBelow_eventually_le_of_tendsto_sub_zero {u v : ℕ → ℝ}
   obtain ⟨L, hL⟩ := hbdd
   exact ⟨L - 1, fun b hb ↦ by
     linarith [hL (eventually_le_add_of_tendsto_sub_zero huv zero_lt_one hb)]⟩
+
 private lemma limsup_eq_of_tendsto_sub_zero {u v : ℕ → ℝ}
     (huv : Tendsto (fun m : ℕ ↦ u m - v m) atTop (𝓝 0)) : limsup u atTop = limsup v atTop := by
   have hvu : Tendsto (fun m : ℕ ↦ v m - u m) atTop (𝓝 0) := by simpa [neg_sub] using huv.neg
@@ -585,6 +618,7 @@ private lemma limsup_eq_of_tendsto_sub_zero {u v : ℕ → ℝ}
   · have hne_v : ¬ Sv.Nonempty := fun ⟨b₀, hb₀⟩ ↦
       hne_u ⟨b₀ + 1, eventually_le_add_of_tendsto_sub_zero huv zero_lt_one hb₀⟩
     rw [Set.not_nonempty_iff_eq_empty.mp hne_u, Set.not_nonempty_iff_eq_empty.mp hne_v]
+
 private lemma tendsto_sub_div_pow_succ_of_abs_le {E_seq hSup hL2 : ℕ → ℝ} {d : ℕ}
     (herr : Tendsto (fun m : ℕ ↦ E_seq m / ((m : ℝ) ^ (d + 1))) atTop (𝓝 0))
     (hdiff : ∀ m : ℕ, |hSup m - hL2 m| ≤ E_seq m) :
@@ -601,6 +635,7 @@ private lemma tendsto_sub_div_pow_succ_of_abs_le {E_seq hSup hL2 : ℕ → ℝ} 
   · filter_upwards [eventually_ge_atTop (1 : ℕ)] with m _
     rw [← sub_div]
     exact div_le_div_of_nonneg_right (le_of_abs_le (hdiff m)) (by positivity)
+
 private lemma tendsto_iff_of_tendsto_sub_zero {u v : ℕ → ℝ}
     (hsub : Tendsto (fun m : ℕ ↦ u m - v m) atTop (𝓝 0)) (L : ℝ) :
     Tendsto u atTop (𝓝 L) ↔ Tendsto v atTop (𝓝 L) := by
@@ -622,6 +657,7 @@ theorem HasBernsteinMarkovProperty.tendsto_sub_div_pow_succ_zero {D : ℕ → �
     Tendsto
       (fun m : ℕ ↦ hSup m / ((m : ℝ) ^ (d + 1)) - hL2 m / ((m : ℝ) ^ (d + 1))) atTop (𝓝 0) :=
   tendsto_sub_div_pow_succ_of_abs_le (hD.tendsto_mul_log_div_pow_succ d A hrk) hdiff
+
 /-- **Rescaled Euler-Characteristic / Volume Limit Transfer**: $h_{\sup}(m)/m^{d+1}$ and
 $h_{L^2}(m)/m^{d+1}$ share the exact same limit $L$. -/
 theorem HasBernsteinMarkovProperty.tendsto_rescaled_iff {D : ℕ → ℝ}
@@ -631,6 +667,7 @@ theorem HasBernsteinMarkovProperty.tendsto_rescaled_iff {D : ℕ → ℝ}
     Tendsto (fun m : ℕ ↦ hSup m / ((m : ℝ) ^ (d + 1))) atTop (𝓝 L) ↔
       Tendsto (fun m : ℕ ↦ hL2 m / ((m : ℝ) ^ (d + 1))) atTop (𝓝 L) :=
   tendsto_iff_of_tendsto_sub_zero (hD.tendsto_sub_div_pow_succ_zero d A hrk hdiff) L
+
 /-- **Rescaled Arithmetic Volume $\limsup$ Invariance**:
 $\limsup_{m \to \infty} \frac{h_{\sup}(m)}{m^{d+1}} =
 \limsup_{m \to \infty} \frac{h_{L^2}(m)}{m^{d+1}}$. -/
@@ -641,6 +678,7 @@ theorem HasBernsteinMarkovProperty.limsup_rescaled_eq {D : ℕ → ℝ}
     limsup (fun m : ℕ ↦ hSup m / ((m : ℝ) ^ (d + 1))) atTop =
       limsup (fun m : ℕ ↦ hL2 m / ((m : ℝ) ^ (d + 1))) atTop :=
   limsup_eq_of_tendsto_sub_zero (hD.tendsto_sub_div_pow_succ_zero d A hrk hdiff)
+
 /-- Rescaled limit transfer under the full `totalSpaceLogDistortion` ball-covolume bound. -/
 theorem HasBernsteinMarkovProperty.tendsto_rescaled_iff_of_totalSpaceLogDistortion {D : ℕ → ℝ}
     (hD : HasBernsteinMarkovProperty D) {rk : ℕ → ℕ} (d : ℕ) (A : ℝ)
@@ -651,6 +689,7 @@ theorem HasBernsteinMarkovProperty.tendsto_rescaled_iff_of_totalSpaceLogDistorti
   tendsto_iff_of_tendsto_sub_zero
     (tendsto_sub_div_pow_succ_of_abs_le
       (hD.tendsto_totalSpaceLogDistortion_div_pow_succ d A hrk) hdiff) L
+
 /-- Rescaled $\limsup$ equality under the full `totalSpaceLogDistortion` ball-covolume bound. -/
 theorem HasBernsteinMarkovProperty.limsup_rescaled_eq_of_totalSpaceLogDistortion {D : ℕ → ℝ}
     (hD : HasBernsteinMarkovProperty D) {rk : ℕ → ℕ} (d : ℕ) (A : ℝ)
@@ -666,20 +705,25 @@ theorem HasBernsteinMarkovProperty.limsup_rescaled_eq_of_totalSpaceLogDistortion
 
 /-- Classical $\mathbb{P}^1$ Fubini–Study Bergman peak distortion factor $D(m) = m + 1$. -/
 def fubiniStudyP1Distortion (m : ℕ) : ℝ := (m : ℝ) + 1
+
 /-- Unfolding simp lemma for `fubiniStudyP1Distortion`. -/
 @[simp]
 theorem fubiniStudyP1Distortion_apply (m : ℕ) : fubiniStudyP1Distortion m = (m : ℝ) + 1 := rfl
+
 /-- Classical $\mathbb{P}^n$ Fubini–Study Bergman peak distortion factor
 $D_n(m) = \binom{m + n}{n}$. -/
 def fubiniStudyPnDistortion (n m : ℕ) : ℝ := (Nat.choose (m + n) n : ℝ)
+
 /-- Unfolding simp lemma for `fubiniStudyPnDistortion`. -/
 @[simp]
 theorem fubiniStudyPnDistortion_apply (n m : ℕ) :
     fubiniStudyPnDistortion n m = (Nat.choose (m + n) n : ℝ) := rfl
+
 /-- Trivial zero-distortion sequence $D(m) = 1$ satisfies `HasPolySupDistortion` with $(1, 0)$. -/
 theorem hasPolySupDistortion_const_one : HasPolySupDistortion (fun _ ↦ (1 : ℝ)) 1 0 := by
   refine ⟨le_rfl, fun _ ↦ ⟨le_rfl, ?_⟩⟩
   norm_num
+
 /-- Concrete producer 1 for `HasPolySupDistortion`: $\mathbb{P}^1$ Fubini–Study distortion
 $D(m) = m + 1$ has parameters $(1, 1)$. -/
 theorem hasPolySupDistortion_fubiniStudyP1 : HasPolySupDistortion fubiniStudyP1Distortion 1 1 := by
@@ -687,6 +731,7 @@ theorem hasPolySupDistortion_fubiniStudyP1 : HasPolySupDistortion fubiniStudyP1D
   · rw [fubiniStudyP1Distortion_apply]
     linarith [Nat.cast_nonneg (α := ℝ) m]
   · rw [fubiniStudyP1Distortion_apply, pow_one, one_mul]
+
 /-- Concrete producer 1 for `HasBernsteinMarkovProperty`: $\mathbb{P}^1$ Fubini–Study distortion. -/
 theorem hasBernsteinMarkovProperty_fubiniStudyP1 :
     HasBernsteinMarkovProperty fubiniStudyP1Distortion :=
@@ -713,6 +758,7 @@ private lemma nat_choose_add_le_pow (n : ℕ) : ∀ m : ℕ, Nat.choose (m + n) 
         rw [pow_succ']
         ring
       omega
+
 /-- Concrete producer 2 for `HasPolySupDistortion`: $\mathbb{P}^n$ Fubini–Study distortion
 $D_n(m) = \binom{m + n}{n}$ has parameters $(1, n)$. -/
 theorem hasPolySupDistortion_fubiniStudyPn (n : ℕ) :
@@ -722,12 +768,15 @@ theorem hasPolySupDistortion_fubiniStudyPn (n : ℕ) :
     exact_mod_cast Nat.choose_pos (Nat.le_add_left n m)
   · rw [fubiniStudyPnDistortion_apply, one_mul]
     exact_mod_cast nat_choose_add_le_pow n m
+
 /-- Concrete producer 2 for `HasBernsteinMarkovProperty`: $\mathbb{P}^n$ Fubini–Study distortion. -/
 theorem hasBernsteinMarkovProperty_fubiniStudyPn (n : ℕ) :
     HasBernsteinMarkovProperty (fubiniStudyPnDistortion n) :=
   (hasPolySupDistortion_fubiniStudyPn n).hasBernsteinMarkovProperty
+
 /-- Strictly subexponential Bernstein–Markov witness $D(m) = \exp(\sqrt{m})$. -/
 noncomputable def subexpSqrtDistortion (m : ℕ) : ℝ := Real.exp (Real.sqrt (m : ℝ))
+
 /-- Unfolding simp lemma for `subexpSqrtDistortion`. -/
 @[simp]
 theorem subexpSqrtDistortion_apply (m : ℕ) :
@@ -791,10 +840,12 @@ theorem not_hasPolySupDistortion_subexpSqrt (C : ℝ) (n : ℕ) :
 
 /-- Exponential distortion sequence $D_{\mathrm{bad}}(m) = \exp(c m)$. -/
 noncomputable def expSupDistortion (c : ℝ) (m : ℕ) : ℝ := Real.exp (c * (m : ℝ))
+
 /-- Unfolding simp lemma for `expSupDistortion`. -/
 @[simp]
 theorem expSupDistortion_apply (c : ℝ) (m : ℕ) :
     expSupDistortion c m = Real.exp (c * (m : ℝ)) := rfl
+
 /-- For $c \ge 0$, `expSupDistortion c m` satisfies $1 \le D_{\mathrm{bad}}(m)$. -/
 theorem one_le_expSupDistortion_of_nonneg (c : ℝ) (hc : 0 ≤ c) (m : ℕ) :
     1 ≤ expSupDistortion c m := Real.one_le_exp (mul_nonneg hc (Nat.cast_nonneg m))

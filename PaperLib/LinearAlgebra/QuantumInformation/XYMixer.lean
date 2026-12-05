@@ -52,10 +52,12 @@ section XYExchangeAndGraphHamiltonians
 private lemma norm_of_inner_eq {H : Type*} [SeminormedAddCommGroup H] [InnerProductSpace ℂ H]
     {T : H →ₗ[ℂ] H} (hT : ∀ ψ φ, ⟪T ψ, T φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) (ψ : H) : ‖T ψ‖ = ‖ψ‖ := by
   rw [norm_eq_sqrt_re_inner (𝕜 := ℂ), hT ψ ψ, ← norm_eq_sqrt_re_inner (𝕜 := ℂ)]
+
 private lemma isSymmetric_comp_of_comm {H : Type*} [SeminormedAddCommGroup H]
     [InnerProductSpace ℂ H] {A B : H →ₗ[ℂ] H} (hA : A.IsSymmetric) (hB : B.IsSymmetric)
     (hcomm : A ∘ₗ B = B ∘ₗ A) : (A ∘ₗ B).IsSymmetric := fun ψ φ ↦ by
   rw [LinearMap.comp_apply, hA, hB, ← LinearMap.comp_apply, hcomm, LinearMap.comp_apply]
+
 private lemma isSymmetric_sum_finset {H ι : Type*} [SeminormedAddCommGroup H]
     [InnerProductSpace ℂ H] (s : Finset ι) (T : ι → H →ₗ[ℂ] H)
     (hT : ∀ i ∈ s, (T i).IsSymmetric) : (∑ i ∈ s, T i).IsSymmetric := by
@@ -65,6 +67,7 @@ private lemma isSymmetric_sum_finset {H ι : Type*} [SeminormedAddCommGroup H]
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha]
     exact (hT a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hT i (Finset.mem_insert_of_mem hi))
+
 private lemma isSymmetric_ofReal_smul {H : Type*} [SeminormedAddCommGroup H]
     [InnerProductSpace ℂ H] (c : ℝ) {T : H →ₗ[ℂ] H} (hT : T.IsSymmetric) :
     (((c : ℝ) : ℂ) • T).IsSymmetric := fun ψ φ ↦ by
@@ -74,16 +77,20 @@ private lemma isSymmetric_ofReal_smul {H : Type*} [SeminormedAddCommGroup H]
 /-- The two-qubit XY exchange operator $X_u X_v + Y_u Y_v$ acting on `QubitSpace n`. -/
 noncomputable def xyExchangeOp {n : ℕ} (u v : Fin n) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
   pauliXOp u ∘ₗ pauliXOp v + pauliYOp u ∘ₗ pauliYOp v
+
 /-- Definitional expansion of `xyExchangeOp`. -/
 lemma xyExchangeOp_def {n : ℕ} (u v : Fin n) :
     xyExchangeOp u v = pauliXOp u ∘ₗ pauliXOp v + pauliYOp u ∘ₗ pauliYOp v := by rfl
+
 /-- Evaluation of `xyExchangeOp u v` on a state vector $\psi$. -/
 @[simp, grind =] lemma xyExchangeOp_apply {n : ℕ} (u v : Fin n) (ψ : QubitSpace n) :
     xyExchangeOp u v ψ = pauliXOp u (pauliXOp v ψ) + pauliYOp u (pauliYOp v ψ) := by rfl
+
 /-- Site-exchange symmetry of `xyExchangeOp`: `xyExchangeOp u v = xyExchangeOp v u`. -/
 lemma xyExchangeOp_comm {n : ℕ} (u v : Fin n) : xyExchangeOp u v = xyExchangeOp v u := by
   rw [xyExchangeOp_def, xyExchangeOp_def, sub_eq_zero.mp (commutatorOp_pauliXOp u v),
     sub_eq_zero.mp (commutatorOp_pauliYOp u v)]
+
 /-- Every two-qubit XY exchange operator `xyExchangeOp u v` is symmetric (Hermitian). -/
 lemma isSymmetric_xyExchangeOp {n : ℕ} (u v : Fin n) : (xyExchangeOp u v).IsSymmetric :=
   (isSymmetric_comp_of_comm (isSymmetric_pauliXOp u) (isSymmetric_pauliXOp v)
@@ -105,11 +112,13 @@ private lemma xyExchangeOp_ket_aux {n : ℕ} {u v : Fin n} (huv : u ≠ v) (x : 
 lemma xyExchangeOp_ket_of_eq {n : ℕ} {u v : Fin n} (huv : u ≠ v) {x : Fin n → Bool}
     (hx : x u = x v) : xyExchangeOp u v (ket x) = 0 := by
   rw [xyExchangeOp_ket_aux huv x, hx, bitSpin_mul_self, sub_self, Complex.ofReal_zero, zero_smul]
+
 /-- When $x_u \ne x_v$, `xyExchangeOp u v` swaps bits $u, v$ of $|x\rangle$ and scales by $2$. -/
 lemma xyExchangeOp_ket_of_ne {n : ℕ} {u v : Fin n} {x : Fin n → Bool} (hx : x u ≠ x v) :
     xyExchangeOp u v (ket x) = (2 : ℂ) • ket (bitFlip u (bitFlip v x)) := by
   rw [xyExchangeOp_ket_aux (fun h : u = v ↦ hx (h ▸ rfl)) x]
   cases hu : x u <;> cases hv : x v <;> simp_all [bitSpin_true, bitSpin_false] <;> norm_num
+
 /-- For $u \ne v$, `xyExchangeOp u v` maps $|e_u\rangle$ to $2 |e_v\rangle$. -/
 lemma xyExchangeOp_qubitOneHotKet_left {n : ℕ} {u v : Fin n} (huv : u ≠ v) :
     xyExchangeOp u v (qubitOneHotKet u) = (2 : ℂ) • qubitOneHotKet v := by
@@ -120,10 +129,12 @@ lemma xyExchangeOp_qubitOneHotKet_left {n : ℕ} {u v : Fin n} (huv : u ≠ v) :
   · simp [hqu, bitFlip_ne _ huv, huv]
   · simp [hqv, bitFlip_ne _ huv.symm, huv.symm]
   · simp [bitFlip_ne _ hqu, bitFlip_ne _ hqv, hqu, hqv]
+
 /-- For $u \ne v$, `xyExchangeOp u v` maps $|e_v\rangle$ to $2 |e_u\rangle$. -/
 lemma xyExchangeOp_qubitOneHotKet_right {n : ℕ} {u v : Fin n} (huv : u ≠ v) :
     xyExchangeOp u v (qubitOneHotKet v) = (2 : ℂ) • qubitOneHotKet u := by
   rw [xyExchangeOp_comm, xyExchangeOp_qubitOneHotKet_left huv.symm]
+
 /-- For $u \ne v$ and $q \notin \{u, v\}$, `xyExchangeOp u v` annihilates $|e_q\rangle$. -/
 lemma xyExchangeOp_qubitOneHotKet_of_ne {n : ℕ} {u v q : Fin n} (huv : u ≠ v) (hqu : q ≠ u)
     (hqv : q ≠ v) : xyExchangeOp u v (qubitOneHotKet q) = 0 := by
@@ -152,16 +163,19 @@ noncomputable def xyGraphHamiltonian {n : ℕ} (G : SimpleGraph (Fin n)) :
     QubitSpace n →ₗ[ℂ] QubitSpace n :=
   ∑ e ∈ @SimpleGraph.edgeFinset (Fin n) G (Fintype.ofFinite _),
     Sym2.lift ⟨xyExchangeOp, xyExchangeOp_comm⟩ e
+
 /-- Definitional expansion of `xyGraphHamiltonian` over `G.edgeFinset`. -/
 lemma xyGraphHamiltonian_def {n : ℕ} (G : SimpleGraph (Fin n)) [Fintype G.edgeSet] :
     xyGraphHamiltonian G = ∑ e ∈ G.edgeFinset, Sym2.lift ⟨xyExchangeOp, xyExchangeOp_comm⟩ e := by
   dsimp only [xyGraphHamiltonian]; congr 1; ext e; simp
+
 /-- Every graph XY Hamiltonian `xyGraphHamiltonian G` is symmetric (Hermitian). -/
 lemma isSymmetric_xyGraphHamiltonian {n : ℕ} (G : SimpleGraph (Fin n)) :
     (xyGraphHamiltonian G).IsSymmetric := by
   classical
   rw [xyGraphHamiltonian_def G]; refine isSymmetric_sum_finset G.edgeFinset _ fun e _ ↦ ?_
   induction e using Sym2.ind with | _ u v => exact isSymmetric_xyExchangeOp u v
+
 /-- Every graph XY Hamiltonian `xyGraphHamiltonian G` preserves `fixedWeightSubspace n k`. -/
 lemma xyGraphHamiltonian_mapsTo_fixedWeightSubspace {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) :
     Set.MapsTo (xyGraphHamiltonian G) (fixedWeightSubspace n k) (fixedWeightSubspace n k) := by
@@ -201,6 +215,7 @@ theorem inner_qubitOneHotKet_xyGraphHamiltonian_of_adj {n : ℕ} (G : SimpleGrap
         inner_qubitOneHotKet_xyExchangeOp_of_adj (G.ne_of_adj (G.mem_edgeFinset.mp he)),
         ite_eq_right_iff.mpr fun h ↦ absurd h hne]
   · exact fun hnot ↦ absurd (G.mem_edgeFinset.mpr hadj) hnot
+
 /-- For non-adjacent $\neg G.\mathrm{Adj}\ r\ q$, $\langle e_r, H_{XY}(G) e_q \rangle = 0$. -/
 theorem inner_qubitOneHotKet_xyGraphHamiltonian_of_not_adj {n : ℕ} (G : SimpleGraph (Fin n))
     {r q : Fin n} (hadj : ¬ G.Adj r q) :
@@ -215,6 +230,7 @@ theorem inner_qubitOneHotKet_xyGraphHamiltonian_of_not_adj {n : ℕ} (G : Simple
     rw [Sym2.lift_mk,
       inner_qubitOneHotKet_xyExchangeOp_of_adj (G.ne_of_adj (G.mem_edgeFinset.mp he)),
       ite_eq_right_iff.mpr fun h ↦ absurd h hne]
+
 /-- One-hot matrix elements of `xyGraphHamiltonian G`: $2$ if $G.\mathrm{Adj}\ r\ q$, else $0$. -/
 theorem inner_qubitOneHotKet_xyGraphHamiltonian {n : ℕ} (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] (r q : Fin n) :
@@ -226,12 +242,15 @@ theorem inner_qubitOneHotKet_xyGraphHamiltonian {n : ℕ} (G : SimpleGraph (Fin 
 /-- The complete-graph XY Hamiltonian $H_{XY}(K_n)$ on `QubitSpace n`. -/
 noncomputable def completeXYHamiltonian (n : ℕ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
   xyGraphHamiltonian (⊤ : SimpleGraph (Fin n))
+
 /-- Definitional expansion of `completeXYHamiltonian`. -/
 lemma completeXYHamiltonian_def (n : ℕ) :
     completeXYHamiltonian n = xyGraphHamiltonian (⊤ : SimpleGraph (Fin n)) := by rfl
+
 /-- `completeXYHamiltonian n` is symmetric (Hermitian). -/
 lemma isSymmetric_completeXYHamiltonian (n : ℕ) : (completeXYHamiltonian n).IsSymmetric :=
   isSymmetric_xyGraphHamiltonian (⊤ : SimpleGraph (Fin n))
+
 /-- `completeXYHamiltonian n` preserves `fixedWeightSubspace n k`. -/
 lemma completeXYHamiltonian_mapsTo_fixedWeightSubspace (n k : ℕ) :
     Set.MapsTo (completeXYHamiltonian n) (fixedWeightSubspace n k) (fixedWeightSubspace n k) :=
@@ -240,13 +259,16 @@ lemma completeXYHamiltonian_mapsTo_fixedWeightSubspace (n k : ℕ) :
 /-- The normalized complete-graph XY Hamiltonian $\frac{1}{n - 1} H_{XY}(K_n)$ on `QubitSpace n`. -/
 noncomputable def normalizedCompleteXYHamiltonian (n : ℕ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
   ((1 / ((n : ℝ) - 1) : ℝ) : ℂ) • completeXYHamiltonian n
+
 /-- Definitional expansion of `normalizedCompleteXYHamiltonian`. -/
 lemma normalizedCompleteXYHamiltonian_def (n : ℕ) : normalizedCompleteXYHamiltonian n =
     ((1 / ((n : ℝ) - 1) : ℝ) : ℂ) • completeXYHamiltonian n := by rfl
+
 /-- `normalizedCompleteXYHamiltonian n` is symmetric (Hermitian). -/
 lemma isSymmetric_normalizedCompleteXYHamiltonian (n : ℕ) :
     (normalizedCompleteXYHamiltonian n).IsSymmetric :=
   isSymmetric_ofReal_smul _ (isSymmetric_completeXYHamiltonian n)
+
 /-- `normalizedCompleteXYHamiltonian n` preserves `fixedWeightSubspace n k`. -/
 lemma normalizedCompleteXYHamiltonian_mapsTo_fixedWeightSubspace (n k : ℕ) :
     Set.MapsTo (normalizedCompleteXYHamiltonian n)
@@ -334,6 +356,7 @@ private lemma mem_expSeries_eball {𝕂 A : Type*} [NontriviallyNormedField 𝕂
     [NormedRing A] [NormedAlgebra 𝕂 A] [CharZero 𝕂] [ContinuousSMul ℚ 𝕂] (x : A) :
     x ∈ Metric.eball (0 : A) (NormedSpace.expSeries 𝕂 A).radius := by
   rw [NormedSpace.expSeries_radius_eq_top]; exact edist_lt_top _ _
+
 private lemma exp_add_smul {n : ℕ} (H : QubitSpace n →ₗ[ℂ] QubitSpace n) (c₁ c₂ : ℂ) :
     NormedSpace.exp ((c₁ + c₂) • H.toContinuousLinearMap) =
       NormedSpace.exp (c₁ • H.toContinuousLinearMap) *
@@ -342,6 +365,7 @@ private lemma exp_add_smul {n : ℕ} (H : QubitSpace n →ₗ[ℂ] QubitSpace n)
     ((Commute.refl H.toContinuousLinearMap).smul_left _).smul_right _
   rw [add_smul, NormedSpace.exp_add_of_commute_of_mem_ball (𝕂 := ℂ) hcomm
     (mem_expSeries_eball _) (mem_expSeries_eball _)]
+
 private lemma continuousLinearMap_pow_apply {n : ℕ} (H : QubitSpace n →ₗ[ℂ] QubitSpace n)
     (c : ℂ) (k : ℕ) (ψ : QubitSpace n) :
     ((c • H.toContinuousLinearMap) ^ k) ψ = c ^ k • (H ^ k) ψ := by
@@ -351,6 +375,7 @@ private lemma continuousLinearMap_pow_apply {n : ℕ} (H : QubitSpace n →ₗ[�
     rw [pow_succ', mul_apply_eq_comp, smul_apply, LinearMap.coe_toContinuousLinearMap', ih,
       map_smul, smul_smul, ← pow_succ']
     congr 1; rw [pow_succ', mul_apply_eq_comp]
+
 private lemma hasSum_exp_smul_apply {n : ℕ} (H : QubitSpace n →ₗ[ℂ] QubitSpace n)
     (c : ℂ) (ψ : QubitSpace n) :
     HasSum (fun k : ℕ ↦ ((Nat.factorial k : ℂ)⁻¹ * c ^ k) • (H ^ k) ψ)
@@ -363,6 +388,7 @@ private lemma hasSum_exp_smul_apply {n : ℕ} (H : QubitSpace n →ₗ[ℂ] Qubi
     hexp.map (ContinuousLinearMap.apply ℂ (QubitSpace n) ψ)
       (ContinuousLinearMap.apply ℂ (QubitSpace n) ψ).continuous
   exact happly.congr_fun fun k ↦ by rw [smul_apply, continuousLinearMap_pow_apply, smul_smul]
+
 private lemma isSymmetric_pow {H : Type*} [SeminormedAddCommGroup H] [InnerProductSpace ℂ H]
     {T : H →ₗ[ℂ] H} (hT : T.IsSymmetric) (k : ℕ) : (T ^ k).IsSymmetric := by
   induction k with
@@ -375,14 +401,17 @@ private lemma isSymmetric_pow {H : Type*} [SeminormedAddCommGroup H] [InnerProdu
 noncomputable def unitaryEvolutionOp {n : ℕ} (H : QubitSpace n →ₗ[ℂ] QubitSpace n) (t : ℝ) :
     QubitSpace n →ₗ[ℂ] QubitSpace n :=
   (NormedSpace.exp ((-Complex.I * (t : ℂ)) • H.toContinuousLinearMap)).toLinearMap
+
 /-- Definitional expansion of `unitaryEvolutionOp`. -/
 lemma unitaryEvolutionOp_def {n : ℕ} (H : QubitSpace n →ₗ[ℂ] QubitSpace n) (t : ℝ) :
     unitaryEvolutionOp H t =
       (NormedSpace.exp ((-Complex.I * (t : ℂ)) • H.toContinuousLinearMap)).toLinearMap := by rfl
+
 /-- At $t = 0$, `unitaryEvolutionOp H 0` is the identity operator. -/
 @[simp] lemma unitaryEvolutionOp_zero {n : ℕ} (H : QubitSpace n →ₗ[ℂ] QubitSpace n) :
     unitaryEvolutionOp H 0 = LinearMap.id := by
   rw [unitaryEvolutionOp_def, Complex.ofReal_zero, mul_zero, zero_smul, NormedSpace.exp_zero]; rfl
+
 /-- One-parameter group law $U_H(t_1 + t_2) = U_H(t_1) \circ U_H(t_2)$. -/
 lemma unitaryEvolutionOp_add {n : ℕ} (H : QubitSpace n →ₗ[ℂ] QubitSpace n) (t₁ t₂ : ℝ) :
     unitaryEvolutionOp H (t₁ + t₂) = unitaryEvolutionOp H t₁ ∘ₗ unitaryEvolutionOp H t₂ := by
@@ -415,6 +444,7 @@ theorem inner_unitaryEvolutionOp {n : ℕ} {H : QubitSpace n →ₗ[ℂ] QubitSp
     (NormedSpace.exp (c • H.toContinuousLinearMap)) φ⟫_ℂ = ⟪ψ, φ⟫_ℂ
   rw [hadj ψ, ← mul_apply_eq_comp, ← exp_add_smul, neg_add_cancel, zero_smul, NormedSpace.exp_zero]
   rfl
+
 /-- For any symmetric Hamiltonian $H$, `unitaryEvolutionOp H t` preserves the $\ell^2$ norm. -/
 @[simp] lemma norm_unitaryEvolutionOp {n : ℕ} {H : QubitSpace n →ₗ[ℂ] QubitSpace n}
     (hH : H.IsSymmetric) (t : ℝ) (ψ : QubitSpace n) : ‖unitaryEvolutionOp H t ψ‖ = ‖ψ‖ :=
@@ -460,26 +490,32 @@ theorem unitaryEvolutionOp_eigenvector {n : ℕ} {H : QubitSpace n →ₗ[ℂ] Q
 /-- Continuous-time complete-graph XY mixer $\exp(-i \frac{\beta}{2} H_{\mathrm{norm}})$. -/
 noncomputable def completeXYBlockMixer (n : ℕ) (β : ℝ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
   unitaryEvolutionOp (normalizedCompleteXYHamiltonian n) (β / 2)
+
 /-- Definitional expansion of `completeXYBlockMixer`. -/
 lemma completeXYBlockMixer_def (n : ℕ) (β : ℝ) : completeXYBlockMixer n β =
     unitaryEvolutionOp (normalizedCompleteXYHamiltonian n) (β / 2) := by rfl
+
 /-- At $\beta = 0$, `completeXYBlockMixer n 0` is the identity operator. -/
 @[simp] lemma completeXYBlockMixer_zero (n : ℕ) : completeXYBlockMixer n 0 = LinearMap.id := by
   rw [completeXYBlockMixer_def, zero_div, unitaryEvolutionOp_zero]
+
 /-- Group law $U_{\mathrm{block}}(\beta_1 + \beta_2) = U_{\mathrm{block}}(\beta_1) \circ
 U_{\mathrm{block}}(\beta_2)$. -/
 lemma completeXYBlockMixer_add (n : ℕ) (β₁ β₂ : ℝ) : completeXYBlockMixer n (β₁ + β₂) =
     completeXYBlockMixer n β₁ ∘ₗ completeXYBlockMixer n β₂ := by
   rw [completeXYBlockMixer_def, completeXYBlockMixer_def, completeXYBlockMixer_def, add_div,
     unitaryEvolutionOp_add]
+
 /-- `completeXYBlockMixer n β` preserves inner products (is unitary). -/
 lemma inner_completeXYBlockMixer (n : ℕ) (β : ℝ) (ψ φ : QubitSpace n) :
     ⟪completeXYBlockMixer n β ψ, completeXYBlockMixer n β φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := by
   rw [completeXYBlockMixer_def]
   exact inner_unitaryEvolutionOp (isSymmetric_normalizedCompleteXYHamiltonian n) (β / 2) ψ φ
+
 /-- `completeXYBlockMixer n β` preserves the $\ell^2$ norm. -/
 @[simp] lemma norm_completeXYBlockMixer (n : ℕ) (β : ℝ) (ψ : QubitSpace n) :
     ‖completeXYBlockMixer n β ψ‖ = ‖ψ‖ := norm_of_inner_eq (inner_completeXYBlockMixer n β) ψ
+
 /-- `completeXYBlockMixer n β` preserves `fixedWeightSubspace n k`. -/
 lemma completeXYBlockMixer_mapsTo_fixedWeightSubspace (n : ℕ) (β : ℝ) (k : ℕ) :
     Set.MapsTo (completeXYBlockMixer n β) (fixedWeightSubspace n k) (fixedWeightSubspace n k) := by
@@ -495,19 +531,23 @@ section ProductMixerTrotterAndColumnBound
 noncomputable def completeXYProductMixer (m n : ℕ) (β : ℝ) :
     QubitSpace (m * n) →ₗ[ℂ] QubitSpace (m * n) :=
   productLiftOp (fun _ : Fin m ↦ completeXYBlockMixer n β)
+
 /-- Definitional expansion of `completeXYProductMixer`. -/
 lemma completeXYProductMixer_def (m n : ℕ) (β : ℝ) :
     completeXYProductMixer m n β = productLiftOp (fun _ : Fin m ↦ completeXYBlockMixer n β) := by
   rfl
+
 /-- `completeXYProductMixer m n β` preserves inner products (is unitary). -/
 lemma inner_completeXYProductMixer (m n : ℕ) (β : ℝ) (ψ φ : QubitSpace (m * n)) :
     ⟪completeXYProductMixer m n β ψ, completeXYProductMixer m n β φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := by
   rw [completeXYProductMixer_def]
   exact inner_productLiftOp (fun _ ↦ inner_completeXYBlockMixer n β) ψ φ
+
 /-- `completeXYProductMixer m n β` preserves the $\ell^2$ norm. -/
 @[simp] lemma norm_completeXYProductMixer (m n : ℕ) (β : ℝ) (ψ : QubitSpace (m * n)) :
     ‖completeXYProductMixer m n β ψ‖ = ‖ψ‖ :=
   norm_of_inner_eq (inner_completeXYProductMixer m n β) ψ
+
 /-- `completeXYProductMixer m n β` preserves `productOneHotSubspace m n`. -/
 lemma completeXYProductMixer_mapsTo_productOneHotSubspace (m n : ℕ) (β : ℝ) :
     Set.MapsTo (completeXYProductMixer m n β)
@@ -515,6 +555,7 @@ lemma completeXYProductMixer_mapsTo_productOneHotSubspace (m n : ℕ) (β : ℝ)
   rw [completeXYProductMixer_def]
   exact productLiftOp_mapsTo_productOneHotSubspace
     (fun _ ↦ completeXYBlockMixer_mapsTo_fixedWeightSubspace n β 1)
+
 /-- Multi-register one-hot matrix elements of `completeXYProductMixer` factor across blocks. -/
 lemma inner_productOneHotKet_completeXYProductMixer_eq_prod {m n : ℕ} (β : ℝ)
     (z x : Fin m → Fin n) :
@@ -526,21 +567,26 @@ lemma inner_productOneHotKet_completeXYProductMixer_eq_prod {m n : ℕ} (β : �
 noncomputable def xyEdgeUnitary {n : ℕ} (e : Sym2 (Fin n)) (θ : ℝ) :
     QubitSpace n →ₗ[ℂ] QubitSpace n :=
   unitaryEvolutionOp (Sym2.lift ⟨xyExchangeOp, xyExchangeOp_comm⟩ e) (θ / 2)
+
 /-- Definitional expansion of `xyEdgeUnitary`. -/
 lemma xyEdgeUnitary_def {n : ℕ} (e : Sym2 (Fin n)) (θ : ℝ) : xyEdgeUnitary e θ =
     unitaryEvolutionOp (Sym2.lift ⟨xyExchangeOp, xyExchangeOp_comm⟩ e) (θ / 2) := by rfl
+
 /-- At $\theta = 0$, `xyEdgeUnitary e 0` is the identity operator. -/
 @[simp] lemma xyEdgeUnitary_zero {n : ℕ} (e : Sym2 (Fin n)) : xyEdgeUnitary e 0 = LinearMap.id := by
   rw [xyEdgeUnitary_def, zero_div, unitaryEvolutionOp_zero]
+
 /-- Every single-edge XY unitary `xyEdgeUnitary e θ` preserves inner products (is unitary). -/
 lemma inner_xyEdgeUnitary {n : ℕ} (e : Sym2 (Fin n)) (θ : ℝ) (ψ φ : QubitSpace n) :
     ⟪xyEdgeUnitary e θ ψ, xyEdgeUnitary e θ φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := by
   rw [xyEdgeUnitary_def]
   induction e using Sym2.ind with
   | _ u v => exact inner_unitaryEvolutionOp (isSymmetric_xyExchangeOp u v) (θ / 2) ψ φ
+
 /-- Every single-edge XY unitary `xyEdgeUnitary e θ` preserves the $\ell^2$ norm. -/
 @[simp] lemma norm_xyEdgeUnitary {n : ℕ} (e : Sym2 (Fin n)) (θ : ℝ) (ψ : QubitSpace n) :
     ‖xyEdgeUnitary e θ ψ‖ = ‖ψ‖ := norm_of_inner_eq (inner_xyEdgeUnitary e θ) ψ
+
 /-- Every single-edge XY unitary `xyEdgeUnitary e θ` preserves `fixedWeightSubspace n k`. -/
 lemma xyEdgeUnitary_mapsTo_fixedWeightSubspace {n : ℕ} (e : Sym2 (Fin n)) (θ : ℝ) (k : ℕ) :
     Set.MapsTo (xyEdgeUnitary e θ) (fixedWeightSubspace n k) (fixedWeightSubspace n k) := by
@@ -557,6 +603,7 @@ noncomputable def completeXYTrotterBlockMixer (n : ℕ) (hn : 1 ≤ n)
   ((order.map fun c ↦
     ((completeGraphMatching n hn c).toList.map fun e ↦ xyEdgeUnitary e θ).foldr
       LinearMap.comp LinearMap.id).foldr LinearMap.comp LinearMap.id) ^ s
+
 /-- Definitional expansion of `completeXYTrotterBlockMixer`. -/
 lemma completeXYTrotterBlockMixer_def (n : ℕ) (hn : 1 ≤ n)
     (order : List (Fin (completeGraphChromaticIndex n))) (s : ℕ) (β : ℝ) :
@@ -565,6 +612,7 @@ lemma completeXYTrotterBlockMixer_def (n : ℕ) (hn : 1 ≤ n)
       ((order.map fun c ↦
         ((completeGraphMatching n hn c).toList.map fun e ↦ xyEdgeUnitary e θ).foldr
           LinearMap.comp LinearMap.id).foldr LinearMap.comp LinearMap.id) ^ s := by rfl
+
 /-- With $0$ Trotter steps, `completeXYTrotterBlockMixer` is the identity operator. -/
 @[simp] lemma completeXYTrotterBlockMixer_zero (n : ℕ) (hn : 1 ≤ n)
     (order : List (Fin (completeGraphChromaticIndex n))) (β : ℝ) :
@@ -579,6 +627,7 @@ private lemma inner_foldr_comp {n : ℕ} (L : List (QubitSpace n →ₗ[ℂ] Qub
   | cons T L ih =>
     rw [List.foldr_cons, LinearMap.comp_apply, LinearMap.comp_apply, hL T List.mem_cons_self]
     exact ih fun S hS ↦ hL S (List.mem_cons_of_mem T hS)
+
 private lemma mapsTo_foldr_comp {n : ℕ} (W : Set (QubitSpace n))
     (L : List (QubitSpace n →ₗ[ℂ] QubitSpace n)) (hL : ∀ T ∈ L, Set.MapsTo T W W) :
     Set.MapsTo ⇑(L.foldr LinearMap.comp LinearMap.id) W W := by
@@ -587,12 +636,14 @@ private lemma mapsTo_foldr_comp {n : ℕ} (W : Set (QubitSpace n))
   | cons T L ih =>
     intro ψ hψ; rw [List.foldr_cons, LinearMap.comp_apply]
     exact hL T List.mem_cons_self (ih (fun S hS ↦ hL S (List.mem_cons_of_mem T hS)) hψ)
+
 private lemma inner_pow {n : ℕ} (T : QubitSpace n →ₗ[ℂ] QubitSpace n)
     (hT : ∀ ψ φ, ⟪T ψ, T φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) (s : ℕ) (ψ φ : QubitSpace n) :
     ⟪(T ^ s) ψ, (T ^ s) φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := by
   induction s with
   | zero => simp
   | succ s ih => rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, hT, ih]
+
 private lemma mapsTo_pow {n : ℕ} (W : Set (QubitSpace n))
     (T : QubitSpace n →ₗ[ℂ] QubitSpace n) (hT : Set.MapsTo T W W) (s : ℕ) :
     Set.MapsTo ⇑(T ^ s) W W := by
@@ -610,11 +661,13 @@ lemma inner_completeXYTrotterBlockMixer (n : ℕ) (hn : 1 ≤ n)
   rcases List.mem_map.mp hT with ⟨c, _, rfl⟩
   refine inner_foldr_comp _ fun S hS ↦ ?_
   rcases List.mem_map.mp hS with ⟨e, _, rfl⟩; exact inner_xyEdgeUnitary e _
+
 /-- Every Trotterized complete-graph XY block mixer preserves the $\ell^2$ norm. -/
 @[simp] lemma norm_completeXYTrotterBlockMixer (n : ℕ) (hn : 1 ≤ n)
     (order : List (Fin (completeGraphChromaticIndex n))) (s : ℕ) (β : ℝ) (ψ : QubitSpace n) :
     ‖completeXYTrotterBlockMixer n hn order s β ψ‖ = ‖ψ‖ :=
   norm_of_inner_eq (inner_completeXYTrotterBlockMixer n hn order s β) ψ
+
 /-- Every Trotterized complete-graph XY block mixer preserves `fixedWeightSubspace n k`. -/
 lemma completeXYTrotterBlockMixer_mapsTo_fixedWeightSubspace (n : ℕ) (hn : 1 ≤ n)
     (order : List (Fin (completeGraphChromaticIndex n))) (s : ℕ) (β : ℝ) (k : ℕ) :
@@ -632,11 +685,13 @@ noncomputable def completeXYTrotterProductMixer (m n : ℕ) (hn : 1 ≤ n)
     (order : List (Fin (completeGraphChromaticIndex n))) (s : ℕ) (β : ℝ) :
     QubitSpace (m * n) →ₗ[ℂ] QubitSpace (m * n) :=
   productLiftOp (fun _ : Fin m ↦ completeXYTrotterBlockMixer n hn order s β)
+
 /-- Definitional expansion of `completeXYTrotterProductMixer`. -/
 lemma completeXYTrotterProductMixer_def (m n : ℕ) (hn : 1 ≤ n)
     (order : List (Fin (completeGraphChromaticIndex n))) (s : ℕ) (β : ℝ) :
     completeXYTrotterProductMixer m n hn order s β =
       productLiftOp (fun _ : Fin m ↦ completeXYTrotterBlockMixer n hn order s β) := by rfl
+
 /-- Every Trotterized complete-graph XY product mixer preserves inner products (is unitary). -/
 lemma inner_completeXYTrotterProductMixer (m n : ℕ) (hn : 1 ≤ n)
     (order : List (Fin (completeGraphChromaticIndex n))) (s : ℕ) (β : ℝ)
@@ -645,11 +700,13 @@ lemma inner_completeXYTrotterProductMixer (m n : ℕ) (hn : 1 ≤ n)
         completeXYTrotterProductMixer m n hn order s β φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := by
   rw [completeXYTrotterProductMixer_def]
   exact inner_productLiftOp (fun _ ↦ inner_completeXYTrotterBlockMixer n hn order s β) ψ φ
+
 /-- Every Trotterized complete-graph XY product mixer preserves the $\ell^2$ norm. -/
 @[simp] lemma norm_completeXYTrotterProductMixer (m n : ℕ) (hn : 1 ≤ n)
     (order : List (Fin (completeGraphChromaticIndex n))) (s : ℕ) (β : ℝ)
     (ψ : QubitSpace (m * n)) : ‖completeXYTrotterProductMixer m n hn order s β ψ‖ = ‖ψ‖ :=
   norm_of_inner_eq (inner_completeXYTrotterProductMixer m n hn order s β) ψ
+
 /-- Every Trotterized complete-graph XY product mixer preserves `productOneHotSubspace m n`. -/
 lemma completeXYTrotterProductMixer_mapsTo_productOneHotSubspace (m n : ℕ) (hn : 1 ≤ n)
     (order : List (Fin (completeGraphChromaticIndex n))) (s : ℕ) (β : ℝ) :
@@ -658,6 +715,7 @@ lemma completeXYTrotterProductMixer_mapsTo_productOneHotSubspace (m n : ℕ) (hn
   rw [completeXYTrotterProductMixer_def]
   exact productLiftOp_mapsTo_productOneHotSubspace
     (fun _ ↦ completeXYTrotterBlockMixer_mapsTo_fixedWeightSubspace n hn order s β 1)
+
 /-- Multi-register one-hot matrix elements of `completeXYTrotterProductMixer` factor blockwise. -/
 lemma inner_productOneHotKet_completeXYTrotterProductMixer (m n : ℕ) (hn : 1 ≤ n)
     (order : List (Fin (completeGraphChromaticIndex n))) (s : ℕ) (β : ℝ) (z x : Fin m → Fin n) :
@@ -688,6 +746,7 @@ theorem sum_norm_sq_inner_qubitOneHotKet_eq_one {n : ℕ} (U : QubitSpace n →�
     refine Finset.sum_congr rfl fun a _ ↦ ?_
     rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
   exact Complex.ofReal_injective (by simpa using hnormSq)
+
 /-- For inner-product-preserving $U$ on `QubitSpace n`, $\|\langle e_a, U e_c \rangle\| \le 1$. -/
 theorem norm_inner_qubitOneHotKet_le_one {n : ℕ} (U : QubitSpace n →ₗ[ℂ] QubitSpace n)
     (hU : ∀ ψ φ, ⟪U ψ, U φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) (a c : Fin n) :
@@ -695,6 +754,7 @@ theorem norm_inner_qubitOneHotKet_le_one {n : ℕ} (U : QubitSpace n →ₗ[ℂ]
   have hcs := norm_inner_le_norm (𝕜 := ℂ) (qubitOneHotKet a) (U (qubitOneHotKet c))
   have hnorm : ‖U (qubitOneHotKet c)‖ = 1 := by rw [norm_of_inner_eq hU, norm_qubitOneHotKet]
   simpa [norm_qubitOneHotKet, hnorm] using hcs
+
 /-- **General One-Hot Column $\ell^1$ Lower Bound**: for any inner-product-preserving operator $U$
 mapping `fixedWeightSubspace n 1` into itself, $1 \le \sum_a \|\langle e_a, U e_c \rangle\|$. -/
 theorem one_le_sum_norm_inner_qubitOneHotKet {n : ℕ} (U : QubitSpace n →ₗ[ℂ] QubitSpace n)

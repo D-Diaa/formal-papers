@@ -64,10 +64,15 @@ namespace FrobPushforward
 variable {p e : ℕ} {R : Type*}
 
 instance [Add R] : Add (FrobPushforward p e R) := ⟨fun x y => ⟨x.val + y.val⟩⟩
+
 instance [Zero R] : Zero (FrobPushforward p e R) := ⟨⟨0⟩⟩
+
 instance [Neg R] : Neg (FrobPushforward p e R) := ⟨fun x => ⟨-x.val⟩⟩
+
 instance [Sub R] : Sub (FrobPushforward p e R) := ⟨fun x y => ⟨x.val - y.val⟩⟩
+
 instance [SMul ℕ R] : SMul ℕ (FrobPushforward p e R) := ⟨fun n x => ⟨n • x.val⟩⟩
+
 instance [SMul ℤ R] : SMul ℤ (FrobPushforward p e R) := ⟨fun n x => ⟨n • x.val⟩⟩
 
 instance [AddCommGroup R] : AddCommGroup (FrobPushforward p e R) :=
@@ -75,9 +80,12 @@ instance [AddCommGroup R] : AddCommGroup (FrobPushforward p e R) :=
     rfl (fun _ _ => rfl) (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
 
 @[simp] lemma zero_val [AddCommGroup R] : (0 : FrobPushforward p e R).val = 0 := rfl
+
 @[simp] lemma add_val [AddCommGroup R] (x y : FrobPushforward p e R) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp] lemma neg_val [AddCommGroup R] (x : FrobPushforward p e R) : (-x).val = -x.val := rfl
+
 @[simp] lemma sub_val [AddCommGroup R] (x y : FrobPushforward p e R) :
     (x - y).val = x.val - y.val := rfl
 

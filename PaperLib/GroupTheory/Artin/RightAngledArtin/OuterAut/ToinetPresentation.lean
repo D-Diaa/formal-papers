@@ -135,6 +135,7 @@ private lemma commute_of_commutator_eq_one {G : Type*} [Group G] {a b : G}
     (h : a * b * a⁻¹ * b⁻¹ = 1) : Commute a b := by
   rw [Commute, SemiconjBy]; calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
     _ = b * a := by rw [h, one_mul]
+
 private lemma commutator_eq_one_of_commute {G : Type*} [Group G] {a b : G}
     (h : Commute a b) : a * b * a⁻¹ * b⁻¹ = 1 := by rw [h.eq]; group
 
@@ -168,9 +169,11 @@ private lemma disjoint_deletedStarComponentSet_of_ne {Γ : SimpleGraph V} {v : V
     {C₁ C₂ : (deletedStar Γ v).ConnectedComponent} (hne : C₁ ≠ C₂) :
     Disjoint (deletedStarComponentSet Γ v C₁) (deletedStarComponentSet Γ v C₂) :=
   Set.disjoint_left.mpr fun _ hu₁ hu₂ ↦ hne (hu₁.2.symm.trans hu₂.2)
+
 private lemma self_notMem_deletedStarComponentSet (Γ : SimpleGraph V) (v : V)
     (C : (deletedStar Γ v).ConnectedComponent) : v ∉ deletedStarComponentSet Γ v C :=
   fun hv ↦ notMem_closedStar_of_mem_deletedStarComponentSet hv (self_mem_closedStar Γ v)
+
 private lemma pconjSub_comm_of_disjoint {Γ : SimpleGraph V} {v w : V}
     {C : (deletedStar Γ v).ConnectedComponent} {D : (deletedStar Γ w).ConnectedComponent}
     (hdisj : Disjoint (deletedStarComponentSet Γ v C) (deletedStarComponentSet Γ w D))
@@ -181,6 +184,7 @@ private lemma pconjSub_comm_of_disjoint {Γ : SimpleGraph V} {v w : V}
   by_cases huC : u ∈ deletedStarComponentSet Γ v C
   · simp [huC, Set.disjoint_left.mp hdisj huC, hvD]
   · by_cases huD : u ∈ deletedStarComponentSet Γ w D <;> simp [huC, huD, hwC]
+
 private lemma pconjSub_comm_of_nested {Γ : SimpleGraph V} {v w : V}
     {C : (deletedStar Γ v).ConnectedComponent} {D : (deletedStar Γ w).ConnectedComponent}
     (hsub : deletedStarComponentSet Γ v C ⊆ deletedStarComponentSet Γ w D)
@@ -290,6 +294,7 @@ private lemma deletedStarComponentSet_disjoint_closedStar_of_notMem {Γ : Simple
   Set.disjoint_left.mpr fun _ hx hx_st ↦
     (mem_closedStar_iff.mp hx_st).elim (fun h ↦ hw (h ▸ hx)) fun hwx ↦
       hnadj (adj_deletedStarComponentSet_of_notMem hx hw hwx.symm)
+
 private lemma exists_deletedStarComponent_subset_of_notMem {Γ : SimpleGraph V} {v w : V}
     (hnadj : ¬ Γ.Adj v w) {C : (deletedStar Γ v).ConnectedComponent}
     (hw : w ∉ deletedStarComponentSet Γ v C) :
@@ -315,6 +320,7 @@ private lemma exists_deletedStarComponent_subset_of_notMem {Γ : SimpleGraph V} 
         Reachable.trans (show (deletedStar Γ w).Adj ⟨x.1, hx_w⟩ ⟨y.1,
           hy_w⟩ from hxy).reachable hreach⟩
   obtain ⟨_, _, hreach⟩ := lift_reach p hu; exact ConnectedComponent.sound hreach
+
 private lemma deletedStarComponentSet_eq_of_subset_notMem {Γ : SimpleGraph V} {v w : V}
     (hnadj : ¬ Γ.Adj v w) {C : (deletedStar Γ v).ConnectedComponent}
     {D : (deletedStar Γ w).ConnectedComponent}
@@ -378,6 +384,7 @@ private lemma commute_raagGen_zpow_of_mem_link {Γ : SimpleGraph V} {v : V}
   · subst hm; simp
   · exact (commute_raagGen_zpow_iff hm).mpr
       ((mem_parabolicSubgroup_iff_support_subset.mp hc).trans (Set.subset_insert v _))
+
 private lemma partialConj_zpow_raagGen_of_notMem (Γ : SimpleGraph V) (v : V)
     (C : (deletedStar Γ v).ConnectedComponent) (m : ℤ) {u : V}
     (hu : u ∉ deletedStarComponentSet Γ v C) :
@@ -390,6 +397,7 @@ private lemma partialConj_zpow_raagGen_of_notMem (Γ : SimpleGraph V) (v : V)
     rw [zpow_sub, zpow_one, MulAut.mul_apply,
       show (partialConj Γ v C)⁻¹ = (partialConj Γ v C).symm from rfl,
       partialConj_symm_raagGen_of_notMem Γ v C hu, ih]
+
 private lemma partialConj_zpow_raagGen_of_mem (Γ : SimpleGraph V) (v : V)
     (C : (deletedStar Γ v).ConnectedComponent) (m : ℤ) {u : V}
     (hu : u ∈ deletedStarComponentSet Γ v C) :
@@ -407,6 +415,7 @@ private lemma partialConj_zpow_raagGen_of_mem (Γ : SimpleGraph V) (v : V)
       show (partialConj Γ v C)⁻¹ = (partialConj Γ v C).symm from rfl,
       partialConj_symm_raagGen_of_mem Γ v C hu, map_mul, map_mul, map_inv, ih,
       partialConj_zpow_raagGen_of_notMem Γ v C _ hv, zpow_sub, zpow_one]; group
+
 private lemma minConj_mul_pconjSub_of_notMem (Γ : SimpleGraph V) (φ : pureSymmetricAutSubgroup Γ)
     (v : V) (C : (deletedStar Γ v).ConnectedComponent) (m : ℤ) {u : V}
     (hu : u ∉ deletedStarComponentSet Γ v C) :
@@ -414,6 +423,7 @@ private lemma minConj_mul_pconjSub_of_notMem (Γ : SimpleGraph V) (φ : pureSymm
   refine (eq_minConj_of_noRightDivIn ?_ (noRightDivIn_closedStar_minConj Γ φ u)).symm
   simp only [Subgroup.coe_mul, Subgroup.coe_zpow, coe_pconjSub, MulAut.mul_apply]
   rw [partialConj_zpow_raagGen_of_notMem Γ v C m hu, minConj_spec]
+
 private lemma apply_mul_pconjSub_of_mem (Γ : SimpleGraph V) (φ : pureSymmetricAutSubgroup Γ)
     (v : V) (C : (deletedStar Γ v).ConnectedComponent) (m : ℤ) {u : V}
     (hu : u ∈ deletedStarComponentSet Γ v C) :
@@ -423,6 +433,7 @@ private lemma apply_mul_pconjSub_of_mem (Γ : SimpleGraph V) (φ : pureSymmetric
   simp only [Subgroup.coe_mul, Subgroup.coe_zpow, coe_pconjSub, MulAut.mul_apply]
   rw [partialConj_zpow_raagGen_of_mem Γ v C m hu, map_mul, map_mul, map_inv, map_zpow,
     minConj_spec Γ φ v, minConj_spec Γ φ u, conj_zpow]; group
+
 private lemma leftVertexExp_of_reduced_link_vertex_tail {Γ : SimpleGraph V} {v : V}
     {Wl Wt : List (Syllable V)} {k : ℤ} (hk : k ≠ 0)
     (hred : IsReducedSyllableWord Γ (Wl ++ [(v, ⟨k, hk⟩)] ++ Wt))
@@ -465,6 +476,7 @@ private lemma leftVertexExp_of_reduced_link_vertex_tail {Γ : SimpleGraph V} {v 
   calc _ = evalSyllableWord Γ Wl * (Γ.raagGen v ^ k * c') * h' := by group
     _ = evalSyllableWord Γ Wl * (c' * Γ.raagGen v ^ k) * h' := by rw [hcomm.eq]
     _ = _ := by group
+
 private lemma exists_reduced_concat_of_leftVertexExp {Γ : SimpleGraph V} {v : V} {k : ℤ}
     (hk : k ≠ 0) {a b : Γ.RightAngledArtinGroup} (hnoA : NoRightDivIn Γ (closedStar Γ v) a)
     (hlv : leftVertexExp Γ v (a⁻¹ * b) = k) :
@@ -489,6 +501,7 @@ private lemma exists_reduced_concat_of_leftVertexExp {Γ : SimpleGraph V} {v : V
       (hevalH.symm ▸ hnoH), ?_⟩
   simp only [evalSyllableWord_append, evalSyllableWord_singleton, hevalA, hevalC, hevalH, hb,
     mul_assoc]
+
 private lemma syllableShuffleEquiv_reverse {Γ : SimpleGraph V} {W₁ W₂ : List (Syllable V)}
     (h : SyllableShuffleEquiv Γ W₁ W₂) : SyllableShuffleEquiv Γ W₁.reverse W₂.reverse := by
   rw [syllableShuffleEquiv_def] at h
@@ -497,6 +510,7 @@ private lemma syllableShuffleEquiv_reverse {Γ : SimpleGraph V} {W₁ W₂ : Lis
       simpa only [List.reverse_append, List.reverse_cons, List.append_assoc, List.cons_append,
         List.nil_append] using SyllableShuffleStep.swap suf.reverse pre.reverse b a hadj.symm))
     (fun _ ↦ .refl _) (fun _ _ _ ih ↦ ih.symm) fun _ _ _ _ _ ih₁ ih₂ ↦ ih₁.trans ih₂
+
 private lemma syllableShuffleEquiv_snoc_iff {Γ : SimpleGraph V} {W U : List (Syllable V)}
     {t : Syllable V} :
     SyllableShuffleEquiv Γ W (U ++ [t]) ↔
@@ -517,6 +531,7 @@ private lemma syllableShuffleEquiv_snoc_iff {Γ : SimpleGraph V} {W U : List (Sy
         fun s hs ↦ hsuf s (List.mem_reverse.mp hs), by
           simpa [List.reverse_append] using (syllableShuffleEquiv_reverse hsh).symm⟩
     simpa [List.reverse_append, List.append_assoc] using (syllableShuffleEquiv_reverse h1).symm
+
 private lemma peel_right_of_noRightDiv {Γ : SimpleGraph V} {v : V} {k : ℤ} {hk : k ≠ 0}
     {W_a W_b R : List (Syllable V)} (hW_a : IsReducedSyllableWord Γ W_a)
     (hnoA : NoRightDivIn Γ (closedStar Γ v) (evalSyllableWord Γ W_a))
@@ -575,6 +590,7 @@ private lemma peel_right_of_noRightDiv {Γ : SimpleGraph V} {v : V} {k : ℤ} {h
         exact (noRightDivIn_iff.mp hnoA t.1 hmem_st
           (hasRightDiv_iff.mpr ⟨(pre ++ E') ++ [t], hsh_a.isReducedSyllableWord_iff.mp hW_a,
             hsh_a.evalSyllableWord_eq.symm, pre ++ E', t.2.1, t.2.2, rfl⟩)).elim
+
 private lemma leftVertexExp_mul_right_of_noRightDivIn_disjoint {Γ : SimpleGraph V}
     {v : V} {S : Set V} (hvS : v ∉ S) {a b d : Γ.RightAngledArtinGroup}
     (hnoA : NoRightDivIn Γ (closedStar Γ v) a) (hnoB : NoRightDivIn Γ S b)
@@ -622,6 +638,7 @@ private lemma leftVertexExp_mul_right_of_noRightDivIn_disjoint {Γ : SimpleGraph
   by_cases hk : leftVertexExp Γ v (a⁻¹ * evalSyllableWord Γ Wb) = 0
   · rw [hk]; symm; by_contra hk'; exact hk' ((hbwd _ hk' rfl).symm.trans hk)
   · exact (hfwd _ hk rfl).symm
+
 private lemma toFinsuppInt_apply_eq_zero_of_notMem_support {Γ : SimpleGraph V} {u : V}
     {g : Γ.RightAngledArtinGroup} (hu : u ∉ support g) : (Γ.toFinsuppInt g).toAdd u = 0 := by
   obtain ⟨W, hW, rfl⟩ := exists_isReducedSyllableWord_evalSyllableWord_eq g
@@ -634,6 +651,7 @@ private lemma toFinsuppInt_apply_eq_zero_of_notMem_support {Γ : SimpleGraph V} 
       toAdd_ofAdd, Finsupp.add_apply, Finsupp.smul_apply,
       Finsupp.single_eq_of_ne (hno s List.mem_cons_self).symm, smul_zero, zero_add]
     exact ih fun t ht ↦ hno t (List.mem_cons_of_mem _ ht)
+
 private lemma conj_phi_raagGen_zpow_mem_link {Γ : SimpleGraph V} (φ : pureSymmetricAutSubgroup Γ)
     {u v : V} (hadj : Γ.Adj u v) (n : ℤ) :
     (minConj Γ φ u)⁻¹ * φ.1 (Γ.raagGen v ^ n) * minConj Γ φ u ∈
@@ -688,12 +706,14 @@ private lemma wordLength_minConj_lt_of_compLeftExp_ne_zero {Γ : SimpleGraph V}
     simpa [mul_assoc] using congrArg (minConj Γ φ v * ·) heq
   rw [hgw, wordLength_concat_closedStar (noRightDivIn_closedStar_minConj Γ φ v) hc hk hnoH]
   have := Int.natAbs_pos.mpr hk; omega
+
 private lemma pairProj_eq_nil_of_adj {Γ : SimpleGraph V} {v w : V} (hnadj : ¬ Γ.Adj v w)
     {W : List (Syllable V)} (hW : ∀ s ∈ W, Γ.Adj v s.1) : pairProj v w W = [] := by
   rw [pairProj_def, List.filter_eq_nil_iff]; intro s hs; simp only [decide_eq_true_eq]
   rintro (rfl | rfl)
   · exact Γ.loopless.irrefl _ (hW s hs)
   · exact hnadj (hW s hs)
+
 private lemma case5_ordering_side {Γ : SimpleGraph V} (φ : pureSymmetricAutSubgroup Γ)
     {v w : V} (hnadj : ¬ Γ.Adj v w) {W_gv W_gw W_c1 W_h1 R : List (Syllable V)}
     {k : ℤ} (hk : k ≠ 0) (hW_gv : IsReducedSyllableWord Γ W_gv)
@@ -719,6 +739,7 @@ private lemma case5_ordering_side {Γ : SimpleGraph V} (φ : pureSymmetricAutSub
     have h1 := hsh_gw.evalSyllableWord_eq
     simp only [evalSyllableWord_append, evalSyllableWord_singleton, heval_gv, heval_gw] at h1 ⊢
     rw [← h1]; group] at hres
+
 private lemma case5_ordering {Γ : SimpleGraph V} (φ : pureSymmetricAutSubgroup Γ)
     {v w : V} (hvw : v ≠ w) (hnadj : ¬ Γ.Adj v w)
     {L_v : (deletedStar Γ v).ConnectedComponent} {L_w : (deletedStar Γ w).ConnectedComponent}
@@ -769,6 +790,7 @@ private lemma case5_ordering {Γ : SimpleGraph V} (φ : pureSymmetricAutSubgroup
       simp only [pairProj_def]; congr 1; ext s; simp [or_comm]
     exact case5_ordering_side φ (fun h ↦ hnadj h.symm) hm hW_gw hW_gv heval_gw heval_gv hc2_adj
       (by simpa [List.append_assoc] using hsh.symm) (by rwa [hcomm_pp, hcomm_pp])
+
 private lemma exists_sil_seven_piece_decomp {Γ : SimpleGraph V} (φ : pureSymmetricAutSubgroup Γ)
     {v w u : V} {k m : ℤ} (hk : k ≠ 0) (hm : m ≠ 0)
     (hkv : leftVertexExp Γ v ((minConj Γ φ v)⁻¹ * minConj Γ φ w) = k)
@@ -819,6 +841,7 @@ private lemma exists_sil_seven_piece_decomp {Γ : SimpleGraph V} (φ : pureSymme
       wordLength_evalSyllableWord_of_isReducedSyllableWord hW_h2]
     simp only [syllableWordLength_append, syllableWordLength_singleton]; omega
   exact ⟨c₁, h₁, c₂, h₂, hc₁, hc₂, hgw_eq, hgu_eq, hlexp, hwl⟩
+
 private lemma compLeftExp_shared_of_sil_exps {Γ : SimpleGraph V} (φ : pureSymmetricAutSubgroup Γ)
     {v w : V} (hvw : v ≠ w) (hnadj : ¬ Γ.Adj v w)
     {L_v : (deletedStar Γ v).ConnectedComponent} {L_w : (deletedStar Γ w).ConnectedComponent}
@@ -834,6 +857,7 @@ private lemma compLeftExp_shared_of_sil_exps {Γ : SimpleGraph V} (φ : pureSymm
     (compLeftExp_eq_leftVertexExp Γ φ v (mem_deletedStarComponentSet_self Γ v hw_not_v)).symm
     (compLeftExp_eq_leftVertexExp Γ φ w (hL ▸ huLv)).symm
   rwa [compLeftExp_eq_leftVertexExp Γ φ v huLv]
+
 private lemma psaWordNorm_sil_common_lt [Finite V] {Γ : SimpleGraph V}
     (φ : pureSymmetricAutSubgroup Γ) {v w : V} (hvw : v ≠ w) (hnadj : ¬ Γ.Adj v w)
     {L_v : (deletedStar Γ v).ConnectedComponent} {L_w : (deletedStar Γ w).ConnectedComponent}
@@ -943,6 +967,7 @@ private lemma psaWordNorm_sil_common_lt [Finite V] {Γ : SimpleGraph V}
           partialConj_zpow_raagGen_of_notMem Γ v C_w _ huCw,
           partialConj_zpow_raagGen_of_notMem Γ v L_v _ huLv, minConj_spec]
       rw [heq_u]
+
 private lemma compLeftExp_mul_pconjSub_of_case1234a {Γ : SimpleGraph V}
     (φ : pureSymmetricAutSubgroup Γ) {v w : V}
     {C : (deletedStar Γ v).ConnectedComponent} {D : (deletedStar Γ w).ConnectedComponent}
@@ -1010,6 +1035,7 @@ private inductive ReducesTo [Finite V] (Γ : SimpleGraph V) :
         (φ * pconjSub Γ v C ^ (-(if 0 < compLeftExp Γ φ v C then (1 : ℤ) else -1))) g →
       ReducesTo Γ φ
         (g * PresentedGroup.of ⟨v, C⟩ ^ (if 0 < compLeftExp Γ φ v C then (1 : ℤ) else -1))
+
 private lemma exists_reducesTo [Finite V] (Γ : SimpleGraph V) (φ : pureSymmetricAutSubgroup Γ) :
     ∃ g : PresentedGroup (toinetRelators Γ), ReducesTo Γ φ g := by
   suffices ∀ n : ℕ, ∀ ψ : pureSymmetricAutSubgroup Γ, psaWordNorm Γ ψ = n →
@@ -1022,6 +1048,7 @@ private lemma exists_reducesTo [Finite V] (Γ : SimpleGraph V) (φ : pureSymmetr
     obtain ⟨g, hg⟩ := ih (psaWordNorm Γ (ψ * pconjSub Γ v C ^ (-s)))
       (hnorm ▸ psaWordNorm_mul_pconjSub_lt Γ ψ v C hk) _ rfl
     exact ⟨g * PresentedGroup.of ⟨v, C⟩ ^ s, .step hk hg⟩
+
 private lemma toinetHom_eq_of_reducesTo [Finite V] {Γ : SimpleGraph V}
     {φ : pureSymmetricAutSubgroup Γ} {g : PresentedGroup (toinetRelators Γ)}
     (h : ReducesTo Γ φ g) : toinetHom Γ g = φ := by
@@ -1030,12 +1057,14 @@ private lemma toinetHom_eq_of_reducesTo [Finite V] {Γ : SimpleGraph V}
   | @step _ v C _ _ _ ih =>
     rw [map_mul, map_zpow, toinetHom_of, ih, mul_assoc, ← zpow_add, neg_add_cancel, zpow_zero,
       mul_one]
+
 private lemma compLeftExp_one (Γ : SimpleGraph V) (v : V)
     (C : (deletedStar Γ v).ConnectedComponent) : compLeftExp Γ 1 v C = 0 := by
   obtain ⟨u, hu⟩ := deletedStarComponentSet_nonempty Γ v C
   rw [compLeftExp_eq_leftVertexExp Γ 1 v hu, minConj_eq_one_iff.mpr rfl,
     minConj_eq_one_iff.mpr rfl, inv_one, mul_one]
   exact leftVertexExp_eq_of_decomp (Subgroup.one_mem _) (noLeftDivIn_one _) (by simp)
+
 private lemma reducesTo_step_rel [Finite V] {Γ : SimpleGraph V} {M : ℕ}
     (huniq : ∀ ψ : pureSymmetricAutSubgroup Γ, psaWordNorm Γ ψ < M →
       ∀ a b, ReducesTo Γ ψ a → ReducesTo Γ ψ b → a = b)
@@ -1068,6 +1097,7 @@ private lemma reducesTo_step_rel [Finite V] {Γ : SimpleGraph V} {M : ℕ}
         (by simp only [hpos, ↓reduceIte, ← hinv]; exact hr₁)
       simp only [hpos, ↓reduceIte] at hstep
       rw [huniq ψ₂ hlt₂ a₂ _ hr₂ hstep, mul_assoc, ← zpow_add]; simp
+
 private lemma sil_diamond [Finite V] {Γ : SimpleGraph V} {M : ℕ}
     (huniq : ∀ ψ : pureSymmetricAutSubgroup Γ, psaWordNorm Γ ψ < M →
       ∀ a b, ReducesTo Γ ψ a → ReducesTo Γ ψ b → a = b)
@@ -1161,6 +1191,7 @@ private lemma sil_diamond [Finite V] {Γ : SimpleGraph V} {M : ℕ}
     have hC_eq_L : gC * PresentedGroup.of ⟨v, C_w⟩ ^ s_v = gL * PresentedGroup.of ⟨v, L_v⟩ ^ s_v :=
       by rw [heqC, heqL, mul_assoc, mul_assoc, (hcomm_LC_G.zpow_zpow s_v s_v).eq]
     exact hC_eq_L.trans hL_eq_w⟩
+
 private lemma comm_diamond [Finite V] {Γ : SimpleGraph V} {M : ℕ}
     (huniq : ∀ ψ : pureSymmetricAutSubgroup Γ, psaWordNorm Γ ψ < M →
       ∀ a b, ReducesTo Γ ψ a → ReducesTo Γ ψ b → a = b)
@@ -1205,6 +1236,7 @@ private lemma comm_diamond [Finite V] {Γ : SimpleGraph V} {M : ℕ}
   rw [reducesTo_step_rel huniq hs_w_pm hnorm₁ hnorm₁₂ rfl hr₁ hr₁₂,
     reducesTo_step_rel huniq hs_v_pm hnorm₂ hnorm₁₂ hφ₁₂_eq hr₂ hr₁₂, mul_assoc, mul_assoc,
     ((commute_of_isToinetCommPair hpair).zpow_zpow s_v s_w).eq]
+
 private lemma reducesTo_unique [Finite V] (Γ : SimpleGraph V) (φ : pureSymmetricAutSubgroup Γ)
     {g₁ g₂ : PresentedGroup (toinetRelators Γ)} (h₁ : ReducesTo Γ φ g₁) (h₂ : ReducesTo Γ φ g₂) :
     g₁ = g₂ := by
@@ -1273,10 +1305,13 @@ private lemma reducesTo_unique [Finite V] (Γ : SimpleGraph V) (φ : pureSymmetr
               hLw hk₂ hk₁ hrL hr₂ hr₁).2.symm
           · have h1 := wordLength_minConj_lt_of_compLeftExp_ne_zero ψ hwC hk₁
             have h2 := wordLength_minConj_lt_of_compLeftExp_ne_zero ψ hvD hk₂; omega
+
 private def reducesToVal [Finite V] (Γ : SimpleGraph V) (φ : pureSymmetricAutSubgroup Γ) :
     PresentedGroup (toinetRelators Γ) := (exists_reducesTo Γ φ).choose
+
 private lemma reducesToVal_spec [Finite V] (Γ : SimpleGraph V) (φ : pureSymmetricAutSubgroup Γ) :
     ReducesTo Γ φ (reducesToVal Γ φ) := (exists_reducesTo Γ φ).choose_spec
+
 private lemma reducesToVal_mul_pconjSub_zpow [Finite V] (Γ : SimpleGraph V)
     (φ : pureSymmetricAutSubgroup Γ) (p : PartialConjGen Γ) {ε : ℤ} (hε : ε = 1 ∨ ε = -1) :
     reducesToVal Γ (φ * pconjSub Γ p.1 p.2 ^ ε) =
@@ -1288,6 +1323,7 @@ private lemma reducesToVal_mul_pconjSub_zpow [Finite V] (Γ : SimpleGraph V)
     (by simp : φ * pconjSub Γ p.1 p.2 ^ ε = φ * pconjSub Γ p.1 p.2 ^ (-(-ε)))
     (reducesToVal_spec Γ φ) (reducesToVal_spec Γ (φ * pconjSub Γ p.1 p.2 ^ ε))
   rw [h1, mul_assoc, ← zpow_add, neg_add_cancel, zpow_zero, mul_one]
+
 private lemma reducesToVal_mul_toinetHom [Finite V] (Γ : SimpleGraph V)
     (g : PresentedGroup (toinetRelators Γ)) :
     ∀ φ : pureSymmetricAutSubgroup Γ,

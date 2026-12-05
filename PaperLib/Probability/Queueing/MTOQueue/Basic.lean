@@ -245,16 +245,22 @@ def withR (r' : ℝ) (hr' : 0 < r') : MTOQueue where
 
 /-- Service reward is preserved by `withR`. -/
 @[simp] lemma withR_R (r' : ℝ) (hr' : 0 < r') : (P.withR r' hr').R = P.R := by rfl
+
 /-- Entrance fee is preserved by `withR`. -/
 @[simp] lemma withR_p (r' : ℝ) (hr' : 0 < r') : (P.withR r' hr').p = P.p := by rfl
+
 /-- Waiting cost rate is preserved by `withR`. -/
 @[simp] lemma withR_c (r' : ℝ) (hr' : 0 < r') : (P.withR r' hr').c = P.c := by rfl
+
 /-- Compensation rate is preserved by `withR`. -/
 @[simp] lemma withR_l (r' : ℝ) (hr' : 0 < r') : (P.withR r' hr').l = P.l := by rfl
+
 /-- Arrival rate is preserved by `withR`. -/
 @[simp] lemma withR_lam (r' : ℝ) (hr' : 0 < r') : (P.withR r' hr').lam = P.lam := by rfl
+
 /-- Service rate is preserved by `withR`. -/
 @[simp] lemma withR_mu (r' : ℝ) (hr' : 0 < r') : (P.withR r' hr').mu = P.mu := by rfl
+
 /-- Risk-aversion parameter after `withR` equals $r'$. -/
 @[simp] lemma withR_r (r' : ℝ) (hr' : 0 < r') : (P.withR r' hr').r = r' := by rfl
 
@@ -284,21 +290,27 @@ def withL (l' : ℝ) (hl0 : 0 ≤ l') (hlc : l' ≤ P.c) : MTOQueue where
 /-- Service reward is preserved by `withL`. -/
 @[simp] lemma withL_R (l' : ℝ) (hl0 : 0 ≤ l') (hlc : l' ≤ P.c) :
     (P.withL l' hl0 hlc).R = P.R := by rfl
+
 /-- Entrance fee is preserved by `withL`. -/
 @[simp] lemma withL_p (l' : ℝ) (hl0 : 0 ≤ l') (hlc : l' ≤ P.c) :
     (P.withL l' hl0 hlc).p = P.p := by rfl
+
 /-- Waiting cost rate is preserved by `withL`. -/
 @[simp] lemma withL_c (l' : ℝ) (hl0 : 0 ≤ l') (hlc : l' ≤ P.c) :
     (P.withL l' hl0 hlc).c = P.c := by rfl
+
 /-- Compensation rate after `withL` equals $l'$. -/
 @[simp] lemma withL_l (l' : ℝ) (hl0 : 0 ≤ l') (hlc : l' ≤ P.c) :
     (P.withL l' hl0 hlc).l = l' := by rfl
+
 /-- Arrival rate is preserved by `withL`. -/
 @[simp] lemma withL_lam (l' : ℝ) (hl0 : 0 ≤ l') (hlc : l' ≤ P.c) :
     (P.withL l' hl0 hlc).lam = P.lam := by rfl
+
 /-- Service rate is preserved by `withL`. -/
 @[simp] lemma withL_mu (l' : ℝ) (hl0 : 0 ≤ l') (hlc : l' ≤ P.c) :
     (P.withL l' hl0 hlc).mu = P.mu := by rfl
+
 /-- Risk-aversion parameter is preserved by `withL`. -/
 @[simp] lemma withL_r (l' : ℝ) (hl0 : 0 ≤ l') (hlc : l' ≤ P.c) :
     (P.withL l' hl0 hlc).r = P.r := by rfl

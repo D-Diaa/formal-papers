@@ -93,11 +93,15 @@ instance : Module R (CompatibleLieSubalgebra.Elem S) where
   zero_smul _ := by ext; exact zero_smul R _
 
 @[simp] theorem zero_val : (0 : CompatibleLieSubalgebra.Elem S).val = 0 := rfl
+
 @[simp] theorem add_val (a b : CompatibleLieSubalgebra.Elem S) :
     (a + b).val = a.val + b.val := rfl
+
 @[simp] theorem neg_val (a : CompatibleLieSubalgebra.Elem S) : (-a).val = -a.val := rfl
+
 @[simp] theorem sub_val (a b : CompatibleLieSubalgebra.Elem S) :
     (a - b).val = a.val - b.val := rfl
+
 @[simp] theorem smul_val (r : R) (a : CompatibleLieSubalgebra.Elem S) :
     (r • a).val = r • a.val := rfl
 

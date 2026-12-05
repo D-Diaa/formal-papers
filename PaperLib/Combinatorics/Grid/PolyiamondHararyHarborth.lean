@@ -248,24 +248,30 @@ section StripProjectionBounds
 
 /-- Horizontal strip projection $S_1(P) = \{t.s_1 \mid t \in P\}$. -/
 def triProjS1 (P : Finset TriTile) : Finset ℤ := P.image TriTile.s1
+
 /-- Definitional unfolding of `Combinatorics.Grid.triProjS1`. -/
 lemma triProjS1_def (P : Finset TriTile) : triProjS1 P = P.image TriTile.s1 := rfl
+
 /-- Membership characterization for `Combinatorics.Grid.triProjS1`. -/
 @[simp] lemma mem_triProjS1 {P : Finset TriTile} {c : ℤ} :
     c ∈ triProjS1 P ↔ ∃ t ∈ P, t.s1 = c := Finset.mem_image
 
 /-- `/`-diagonal strip projection $S_2(P) = \{t.s_2 \mid t \in P\}$. -/
 def triProjS2 (P : Finset TriTile) : Finset ℤ := P.image TriTile.s2
+
 /-- Definitional unfolding of `Combinatorics.Grid.triProjS2`. -/
 lemma triProjS2_def (P : Finset TriTile) : triProjS2 P = P.image TriTile.s2 := rfl
+
 /-- Membership characterization for `Combinatorics.Grid.triProjS2`. -/
 @[simp] lemma mem_triProjS2 {P : Finset TriTile} {c : ℤ} :
     c ∈ triProjS2 P ↔ ∃ t ∈ P, t.s2 = c := Finset.mem_image
 
 /-- `\`-diagonal strip projection $S_3(P) = \{t.s_3 \mid t \in P\}$. -/
 def triProjS3 (P : Finset TriTile) : Finset ℤ := P.image TriTile.s3
+
 /-- Definitional unfolding of `Combinatorics.Grid.triProjS3`. -/
 lemma triProjS3_def (P : Finset TriTile) : triProjS3 P = P.image TriTile.s3 := rfl
+
 /-- Membership characterization for `Combinatorics.Grid.triProjS3`. -/
 @[simp] lemma mem_triProjS3 {P : Finset TriTile} {c : ℤ} :
     c ∈ triProjS3 P ↔ ∃ t ∈ P, t.s3 = c := Finset.mem_image
@@ -273,9 +279,11 @@ lemma triProjS3_def (P : Finset TriTile) : triProjS3 P = P.image TriTile.s3 := r
 /-- Exposed horizontal boundary edges $(u, v) \in \partial P$ with $u.s_1 \ne v.s_1$. -/
 def triHorizBoundary (P : Finset TriTile) : Finset (TriTile × TriTile) :=
   (polyiamondExposedBoundary P).filter fun e ↦ e.1.s1 ≠ e.2.s1
+
 /-- Definitional unfolding of `Combinatorics.Grid.triHorizBoundary`. -/
 lemma triHorizBoundary_def (P : Finset TriTile) :
     triHorizBoundary P = (polyiamondExposedBoundary P).filter fun e ↦ e.1.s1 ≠ e.2.s1 := rfl
+
 /-- Membership characterization for `Combinatorics.Grid.triHorizBoundary`. -/
 @[simp] lemma mem_triHorizBoundary {P : Finset TriTile} {e : TriTile × TriTile} :
     e ∈ triHorizBoundary P ↔ e ∈ polyiamondExposedBoundary P ∧ e.1.s1 ≠ e.2.s1 :=
@@ -284,9 +292,11 @@ lemma triHorizBoundary_def (P : Finset TriTile) :
 /-- Exposed `/`-diagonal boundary edges $(u, v) \in \partial P$ with $u.s_2 \ne v.s_2$. -/
 def triSlashBoundary (P : Finset TriTile) : Finset (TriTile × TriTile) :=
   (polyiamondExposedBoundary P).filter fun e ↦ e.1.s2 ≠ e.2.s2
+
 /-- Definitional unfolding of `Combinatorics.Grid.triSlashBoundary`. -/
 lemma triSlashBoundary_def (P : Finset TriTile) :
     triSlashBoundary P = (polyiamondExposedBoundary P).filter fun e ↦ e.1.s2 ≠ e.2.s2 := rfl
+
 /-- Membership characterization for `Combinatorics.Grid.triSlashBoundary`. -/
 @[simp] lemma mem_triSlashBoundary {P : Finset TriTile} {e : TriTile × TriTile} :
     e ∈ triSlashBoundary P ↔ e ∈ polyiamondExposedBoundary P ∧ e.1.s2 ≠ e.2.s2 :=
@@ -295,10 +305,12 @@ lemma triSlashBoundary_def (P : Finset TriTile) :
 /-- Exposed `\`-diagonal boundary edges $(u, v) \in \partial P$ with $u.s_3 \ne v.s_3$. -/
 def triBackslashBoundary (P : Finset TriTile) : Finset (TriTile × TriTile) :=
   (polyiamondExposedBoundary P).filter fun e ↦ e.1.s3 ≠ e.2.s3
+
 /-- Definitional unfolding of `Combinatorics.Grid.triBackslashBoundary`. -/
 lemma triBackslashBoundary_def (P : Finset TriTile) :
     triBackslashBoundary P =
       (polyiamondExposedBoundary P).filter fun e ↦ e.1.s3 ≠ e.2.s3 := rfl
+
 /-- Membership characterization for `Combinatorics.Grid.triBackslashBoundary`. -/
 @[simp] lemma mem_triBackslashBoundary {P : Finset TriTile} {e : TriTile × TriTile} :
     e ∈ triBackslashBoundary P ↔ e ∈ polyiamondExposedBoundary P ∧ e.1.s3 ≠ e.2.s3 :=
@@ -348,21 +360,28 @@ theorem polyiamondPerimeter_eq_triBoundaries (P : Finset TriTile) :
     Finset.card_union_of_disjoint hd12]
 
 private def s1Rank (t : TriTile) : ℤ := 2 * t.s2 + if t.isUp then 1 else 0
+
 private def s1LeftNb (t : TriTile) : TriTile :=
   if t.isUp then ⟨t.s1, t.s2, false⟩ else ⟨t.s1, t.s2 - 1, true⟩
+
 private def s1RightNb (t : TriTile) : TriTile :=
   if t.isUp then ⟨t.s1, t.s2 + 1, false⟩ else ⟨t.s1, t.s2, true⟩
 
 private lemma s1Rank_s1LeftNb (t : TriTile) : s1Rank (s1LeftNb t) = s1Rank t - 1 := by
   cases t with | mk a b u => cases u <;> simp [s1Rank, s1LeftNb]; omega
+
 private lemma s1Rank_s1RightNb (t : TriTile) : s1Rank (s1RightNb t) = s1Rank t + 1 := by
   cases t with | mk a b u => cases u <;> simp [s1Rank, s1RightNb]; omega
+
 private lemma s1LeftNb_s1 (t : TriTile) : (s1LeftNb t).s1 = t.s1 := by
   cases t with | mk a b u => cases u <;> rfl
+
 private lemma s1RightNb_s1 (t : TriTile) : (s1RightNb t).s1 = t.s1 := by
   cases t with | mk a b u => cases u <;> rfl
+
 private lemma adj_s1LeftNb (t : TriTile) : triTileGraph.Adj t (s1LeftNb t) := by
   cases t with | mk a b u => cases u <;> simp [s1LeftNb]
+
 private lemma adj_s1RightNb (t : TriTile) : triTileGraph.Adj t (s1RightNb t) := by
   cases t with | mk a b u => cases u <;> simp [s1RightNb]
 

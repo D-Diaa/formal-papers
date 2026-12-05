@@ -55,18 +55,25 @@ variable (R : Type*) [CommRing R]
 `X 0`. -/
 @[expose] public noncomputable def y0 : MvPolynomial ℕ R →ₗ[R] R :=
   MvPolynomial.lcoeff R (Finsupp.single 0 1)
+
 /-- Definitional unfolding of `y0`. -/
 public theorem y0_def : y0 R = MvPolynomial.lcoeff R (Finsupp.single 0 1) := rfl
+
 public theorem y0_apply (f : MvPolynomial ℕ R) : y0 R f = f.coeff (Finsupp.single 0 1) := rfl
+
 @[simp] public theorem y0_X_zero : y0 R (X 0) = 1 := by simp [y0_apply]
+
 @[simp] public theorem y0_X_succ (n : ℕ) : y0 R (X (n + 1)) = 0 := by
   rw [y0_apply, coeff_X]; split_ifs with h
   · exact absurd (congrArg (fun d : ℕ →₀ ℕ ↦ d 0) h) (by simp)
   · rfl
+
 @[simp] public theorem y0_one : y0 R 1 = 0 := by
   rw [y0_apply, coeff_one]; simp [(Finsupp.single_ne_zero.mpr one_ne_zero).symm]
+
 @[simp] public theorem y0_C (r : R) : y0 R (C r) = 0 := by
   rw [y0_apply, coeff_C]; simp [(Finsupp.single_ne_zero.mpr one_ne_zero).symm]
+
 /-- The functional `y0` is a derivation at `wittCounit R`. -/
 public theorem y0_mul (f g : MvPolynomial ℕ R) :
     y0 R (f * g) = y0 R f * wittCounit R g + wittCounit R f * y0 R g := by
@@ -83,6 +90,7 @@ variable (p : ℕ) [Fact p.Prime] (R : Type*) [CommRing R]
     MvPolynomial ℕ R →ₗ[R] MvPolynomial ℕ R :=
   (TensorProduct.rid R (MvPolynomial ℕ R)).toLinearMap ∘ₗ
     φ.lTensor (MvPolynomial ℕ R) ∘ₗ (wittComul p R).toLinearMap
+
 /-- Definitional unfolding of `leftInvOp`. -/
 public theorem leftInvOp_def (φ : MvPolynomial ℕ R →ₗ[R] R) : leftInvOp p R φ =
     (TensorProduct.rid R (MvPolynomial ℕ R)).toLinearMap ∘ₗ
@@ -128,16 +136,21 @@ private lemma leftInvOp_mul_of_deriv (φ : MvPolynomial ℕ R →ₗ[R] R)
 /-- The left-invariant Witt derivation `wittDeriv p R = (id ⊗ y0) ∘ wittComul`. -/
 @[expose] public noncomputable def wittDeriv : MvPolynomial ℕ R →ₗ[R] MvPolynomial ℕ R :=
   leftInvOp p R (y0 R)
+
 /-- Definitional unfolding of `wittDeriv`. -/
 public theorem wittDeriv_def : wittDeriv p R = leftInvOp p R (y0 R) := rfl
+
 /-- `wittDeriv p R` satisfies the Leibniz rule and is an `R`-derivation. -/
 public theorem wittDeriv_mul (f g : MvPolynomial ℕ R) :
     wittDeriv p R (f * g) = f * wittDeriv p R g + wittDeriv p R f * g :=
   leftInvOp_mul_of_deriv p R (y0 R) (y0_mul R) f g
+
 @[simp] public theorem wittDeriv_one : wittDeriv p R 1 = 0 := by
   have h := wittDeriv_mul p R 1 1; simp only [one_mul, mul_one] at h; linear_combination -h
+
 @[simp] public theorem wittDeriv_C (r : R) : wittDeriv p R (C r) = 0 := by
   rw [← mul_one (C r), ← smul_eq_C_mul, map_smul, wittDeriv_one, smul_zero]
+
 /-- Power rule for `wittDeriv`. -/
 public theorem wittDeriv_pow (f : MvPolynomial ℕ R) (n : ℕ) :
     wittDeriv p R (f ^ n) = (n : R) • (f ^ (n - 1) * wittDeriv p R f) := by
@@ -149,6 +162,7 @@ public theorem wittDeriv_pow (f : MvPolynomial ℕ R) (n : ℕ) :
     | succ k =>
       simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, add_smul, one_smul]
       rw [Algebra.smul_def, Algebra.smul_def, pow_succ]; ring
+
 @[simp] public theorem wittDeriv_X_zero : wittDeriv p R (X 0) = 1 := by
   rw [wittDeriv_def, leftInvOp_def, LinearMap.comp_apply, LinearMap.comp_apply,
     AlgHom.toLinearMap_apply, wittComul_X_zero, map_add, LinearMap.lTensor_tmul,
@@ -279,9 +293,11 @@ private lemma wittAdd_one_eq : wittAdd p 1 = X (0, 1) + X (1, 1) - X (0, 0) * X 
 /-- Convolution product `φ ★ ψ = mul ∘ (φ ⊗ ψ) ∘ wittComul` of linear functionals. -/
 noncomputable def convFuncMul (φ ψ : MvPolynomial ℕ R →ₗ[R] R) : MvPolynomial ℕ R →ₗ[R] R :=
   LinearMap.mul' R R ∘ₗ TensorProduct.map φ ψ ∘ₗ (wittComul p R).toLinearMap
+
 /-- Definitional unfolding of `convFuncMul`. -/
 theorem convFuncMul_def (φ ψ : MvPolynomial ℕ R →ₗ[R] R) : convFuncMul p R φ ψ =
     LinearMap.mul' R R ∘ₗ TensorProduct.map φ ψ ∘ₗ (wittComul p R).toLinearMap := rfl
+
 /-- Iterated convolution power `φ^{* m}` of a linear functional on `MvPolynomial ℕ R`. -/
 noncomputable def convFuncPow (φ : MvPolynomial ℕ R →ₗ[R] R) : ℕ → (MvPolynomial ℕ R →ₗ[R] R)
   | 0 => (wittCounit R).toLinearMap

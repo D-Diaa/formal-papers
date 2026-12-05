@@ -161,10 +161,14 @@ section NontrivialModule
 variable {V : Type*}
 
 private def symmNbhd (D : Digraph V) (v : V) : Set V := {y | y ≠ v ∧ D.Adj y v ∧ D.Adj v y}
+
 private def inOnlyNbhd (D : Digraph V) (v : V) : Set V := {y | D.Adj y v ∧ ¬ D.Adj v y}
+
 private def outOnlyNbhd (D : Digraph V) (v : V) : Set V := {y | D.Adj v y ∧ ¬ D.Adj y v}
+
 private def asymNbhd (D : Digraph V) (v : V) : Set V :=
   {y | (D.Adj y v ∧ ¬ D.Adj v y) ∨ (D.Adj v y ∧ ¬ D.Adj y v)}
+
 private def nbhdClosed (D : Digraph V) (v : V) : Set V := {y | y = v ∨ D.Adj y v ∨ D.Adj v y}
 
 private lemma symmNbhd_reverse (D : Digraph V) (v : V) : symmNbhd D.reverse v = symmNbhd D v := by

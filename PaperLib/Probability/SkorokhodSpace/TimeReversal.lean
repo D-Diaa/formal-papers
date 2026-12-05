@@ -1276,6 +1276,7 @@ theorem continuousAt_timeReversalAt_of_continuousAt {T : ℝ≥0} {x : Skorokhod
         (continuousAt_toSkorokhodD01_of_continuousAt hT hx))
 
 private noncomputable def shiftA (n : ℕ) : ℝ≥0 := Real.toNNReal (1 - 1 / ((n : ℝ) + 2))
+
 private noncomputable def shiftB (n : ℕ) : ℝ≥0 := Real.toNNReal (1 / ((n : ℝ) + 2))
 
 private lemma shiftB_coe (n : ℕ) : (shiftB n : ℝ) = 1 / ((n : ℝ) + 2) :=

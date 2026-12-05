@@ -53,6 +53,7 @@ def dividedSymBasisVal {m : ℕ} (a b : Fin m) : (Fin m → R) ⊗[R] (Fin m →
   else
     Pi.single a (1 : R) ⊗ₜ[R] Pi.single b (1 : R) +
       Pi.single b (1 : R) ⊗ₜ[R] Pi.single a (1 : R)
+
 /-- Definitional unfolding of `dividedSymBasisVal`. -/
 theorem dividedSymBasisVal_def {m : ℕ} (a b : Fin m) :
     dividedSymBasisVal (R := R) a b =
@@ -205,6 +206,7 @@ def krammerToSymmetricTensors (n : ℕ) (q : Rˣ) :
   toFun v := ∑ p : StrandPair n, v p • krammerToSymmetricTensorsVec q p
   map_add' u v := by simp [add_smul, Finset.sum_add_distrib]
   map_smul' c v := by simp [Finset.smul_sum, smul_smul]
+
 /-- Definitional unfolding of `krammerToSymmetricTensors`. -/
 theorem krammerToSymmetricTensors_def (n : ℕ) (q : Rˣ) (v : StrandPair n → R) :
     krammerToSymmetricTensors n q v =
@@ -310,10 +312,12 @@ def tensorCoordNat {m : ℕ} (a b : ℕ) :
   if ha : a < m then
     if hb : b < m then tensorCoordLinearMap ⟨a, ha⟩ ⟨b, hb⟩ else 0
   else 0
+
 private theorem tensorCoordNat_of_lt {m : ℕ} {a b : ℕ} (ha : a < m) (hb : b < m)
     (z : (Fin m → R) ⊗[R] (Fin m → R)) :
     tensorCoordNat a b z = tensorCoordLinearMap ⟨a, ha⟩ ⟨b, hb⟩ z := by
   simp [tensorCoordNat, ha, hb]
+
 private theorem tensorCoordNat_of_not_lt {m : ℕ} {a b : ℕ} (h : ¬ (a < m ∧ b < m))
     (z : (Fin m → R) ⊗[R] (Fin m → R)) :
     tensorCoordNat a b z = 0 := by
@@ -322,6 +326,7 @@ private theorem tensorCoordNat_of_not_lt {m : ℕ} {a b : ℕ} (h : ¬ (a < m �
   · exact absurd ⟨ha, hb⟩ h
   · rfl
   · rfl
+
 private theorem tensorCoordNat_coe_krammerToSymmetricTensorsVec {n : ℕ} (q : Rˣ) (p : StrandPair n)
     (a b : ℕ) :
     tensorCoordNat a b
@@ -354,6 +359,7 @@ def symmetricTensorsToKrammer (n : ℕ) (q : Rˣ) :
       (if 1 ≤ j then
         ((q : R) ^ k) • (tensorCoordNat (j - 1) k).comp (Submodule.subtype _)
        else 0)
+
 /-- Coordinatewise evaluation formula for `symmetricTensorsToKrammer n q z p`. -/
 theorem symmetricTensorsToKrammer_apply (n : ℕ) (q : Rˣ)
     (z : TauCeti.symmetricTensors R (Fin (n - 1) → R)) (p : StrandPair n) :
@@ -618,6 +624,7 @@ def krammerSymmetricTensorsLinearEquiv (n : ℕ) (q : Rˣ) :
   LinearEquiv.ofLinearMap (krammerToSymmetricTensors n q) (symmetricTensorsToKrammer n q)
     (LinearMap.ext (krammerToSymmetricTensors_symmetricTensorsToKrammer n q))
     (LinearMap.ext (symmetricTensorsToKrammer_krammerToSymmetricTensors n q))
+
 /-- Forward application of `krammerSymmetricTensorsLinearEquiv n q`. -/
 @[simp, grind =]
 theorem krammerSymmetricTensorsLinearEquiv_apply (n : ℕ) (q : Rˣ) (v : StrandPair n → R) :

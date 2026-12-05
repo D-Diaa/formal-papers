@@ -1061,7 +1061,9 @@ private noncomputable def mkFinTwo (a b : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![a, b]
 
 private theorem mkFinTwo_zero (a b : ℝ) : mkFinTwo a b 0 = a := rfl
+
 private theorem mkFinTwo_one (a b : ℝ) : mkFinTwo a b 1 = b := rfl
+
 private theorem fin_two_cases (i : Fin 2) : i = 0 ∨ i = 1 := by fin_cases i <;> simp
 
 /-- Non-vacuity witness on `[0, ∞) × ℝ` with rank-deficient `A(x₀, x₁) = x₀ + x₁` (admitting a

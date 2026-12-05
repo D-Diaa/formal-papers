@@ -68,8 +68,11 @@ private lemma primrec_encList2 {α : Type*} [Primcodable α] {a b : α → ℕ}
   Primrec.encode.comp (Primrec.list_cons.comp ha (Primrec.list_cons.comp hb (Primrec.const [])))
 
 private def bVarCode (i : ℕ) : ℕ := Language.varCode (2 * i + 1)
+
 private def bAddCode (x y : ℕ) : ℕ := Language.funcCode 2 2 (Encodable.encode [x, y])
+
 private def bVpCode (x : ℕ) : ℕ := Language.funcCode 1 3 (Encodable.encode [x])
+
 private def bLeCode (k x y : ℕ) : ℕ :=
   Language.exCode (Language.equalCode (bAddCode x (bVarCode k)) y)
 

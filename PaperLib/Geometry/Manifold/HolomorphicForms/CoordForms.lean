@@ -56,11 +56,13 @@ def coordDiffAlt (n : ℕ) {p : ℕ} (I : Fin p ↪o Fin n) : (Fin n → ℂ) [�
 
 theorem coordDiffAlt_def (n : ℕ) {p : ℕ} (I : Fin p ↪o Fin n) : coordDiffAlt n I =
     (ContinuousAlternatingMap.basisForm (Pi.basisFun ℂ (Fin n)) I).restrictScalars ℝ := by rfl
+
 @[grind =] theorem coordDiffAlt_apply (n : ℕ) {p : ℕ} (I : Fin p ↪o Fin n)
     (v : Fin p → (Fin n → ℂ)) :
     coordDiffAlt n I v = (Matrix.of fun i j : Fin p ↦ v j (I i)).det := by
   rw [coordDiffAlt_def, ContinuousAlternatingMap.coe_restrictScalars,
     ContinuousAlternatingMap.basisForm_apply]; rfl
+
 @[simp] theorem coordDiffAlt_apply_basis (n : ℕ) {p : ℕ} (I J : Fin p ↪o Fin n) :
     coordDiffAlt n I (fun j ↦ Pi.single (J j) (1 : ℂ)) = if I = J then 1 else 0 := by
   rw [coordDiffAlt_def, ContinuousAlternatingMap.coe_restrictScalars]
@@ -83,12 +85,15 @@ theorem coordDiffAlt_isOfType (n : ℕ) {p : ℕ} (I : Fin p ↪o Fin n) :
 def coordDiffForm (n : ℕ) {p : ℕ} (I : Fin p ↪o Fin n) :
     SmoothForm 𝓘(ℝ, Fin n → ℂ) (Fin n → ℂ) ℂ p :=
   ⟨fun _ ↦ coordDiffAlt n I, (isSmoothForm_modelSpace_iff.mpr contDiff_const).mem_smoothBundleForms⟩
+
 theorem coordDiffForm_def (n : ℕ) {p : ℕ} (I : Fin p ↪o Fin n) :
     (coordDiffForm n I).1 = fun _ ↦ coordDiffAlt n I := by rfl
+
 @[grind =] theorem coordDiffForm_apply (n : ℕ) {p : ℕ} (I : Fin p ↪o Fin n) (z : Fin n → ℂ)
     (v : Fin p → (Fin n → ℂ)) :
     (coordDiffForm n I).1 z v = (Matrix.of fun i j : Fin p ↦ v j (I i)).det := by
   rw [coordDiffForm_def]; exact coordDiffAlt_apply n I v
+
 private lemma roughForm_inChartAt_normedSpace {n p : ℕ}
     (η : SmoothForm 𝓘(ℝ, Fin n → ℂ) (Fin n → ℂ) ℂ p) (z : Fin n → ℂ) :
     RoughForm.inChartAt (I := 𝓘(ℝ, Fin n → ℂ)) η.1 z = η.1 := by funext w; ext v; simp
@@ -176,6 +181,7 @@ def holomorphicFormOfCoords {n p : ℕ} (g : (Fin p ↪o Fin n) → (Fin n → �
     · rw [show (fun z ↦ φ.1 z (fun j ↦ Pi.single (I j) (1 : ℂ))) = g I from funext fun z ↦ by
         exact sum_smul_coordDiffAlt_apply_basis n (fun J ↦ g J z) I]
       exact hg I⟩
+
 @[simp, grind =] theorem holomorphicFormOfCoords_apply {n p : ℕ}
     (g : (Fin p ↪o Fin n) → (Fin n → ℂ) → ℂ) (hg : ∀ I, Differentiable ℂ (g I)) (z : Fin n → ℂ) :
     (holomorphicFormOfCoords g hg).1.1 z =
@@ -183,7 +189,9 @@ def holomorphicFormOfCoords {n p : ℕ} (g : (Fin p ↪o Fin n) → (Fin n → �
 
 /-- The algebraic complex torus `(ℂ*)ⁿ` inside `ℂⁿ = (Fin n → ℂ)`. -/
 def complexTorus (n : ℕ) : Set (Fin n → ℂ) := {z | ∀ j : Fin n, z j ≠ 0}
+
 theorem complexTorus_def (n : ℕ) : complexTorus n = {z | ∀ j : Fin n, z j ≠ 0} := by rfl
+
 @[simp, grind =] theorem mem_complexTorus {n : ℕ} {z : Fin n → ℂ} :
     z ∈ complexTorus n ↔ ∀ j : Fin n, z j ≠ 0 := by rfl
 
@@ -195,8 +203,10 @@ theorem isOpen_complexTorus (n : ℕ) : IsOpen (complexTorus n) := by
 /-- Elementary logarithmic coordinate `p`-differential `dZ_I / Z_I` at `z : Fin n → ℂ`. -/
 def logCoordForm (n : ℕ) {p : ℕ} (I : Fin p ↪o Fin n) (z : Fin n → ℂ) :
     (Fin n → ℂ) [⋀^Fin p]→L[ℝ] ℂ := (∏ k : Fin p, z (I k))⁻¹ • coordDiffAlt n I
+
 theorem logCoordForm_def (n : ℕ) {p : ℕ} (I : Fin p ↪o Fin n) (z : Fin n → ℂ) :
     logCoordForm n I z = (∏ k : Fin p, z (I k))⁻¹ • coordDiffAlt n I := by rfl
+
 @[grind =] theorem logCoordForm_apply (n : ℕ) {p : ℕ} (I : Fin p ↪o Fin n) (z : Fin n → ℂ)
     (v : Fin p → (Fin n → ℂ)) :
     logCoordForm n I z v =

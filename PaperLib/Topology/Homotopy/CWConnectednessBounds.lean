@@ -1408,6 +1408,7 @@ theorem lsCategoryCount_le_of_isQConnected {Y : Type u} [TopologicalSpace Y] {q 
   obtain ⟨U, _, _, C, _, ⟨e⟩, hCd⟩ := hex
   rw [e.lsCategoryCount_univ_eq]
   exact    lsCategoryCount_le_of_isQConnected_of_cwComplex C ((e.isQConnected_iff q).mp hq) hCd
+
 /-- **Normalized Lusternik--Schnirelmann dimensional bound**: if `Y` is a $q$-connected space
 with `homotopicDim Y ≤ d`, then $\mathrm{cat}(Y) \le \lfloor d / (q + 1) \rfloor$. -/
 theorem normalizedLSCategory_le_of_isQConnected {Y : Type u} [TopologicalSpace Y] {q d : ℕ}
@@ -1415,6 +1416,7 @@ theorem normalizedLSCategory_le_of_isQConnected {Y : Type u} [TopologicalSpace Y
     normalizedLSCategory Y ≤ ((d / (q + 1) : ℕ) : ℕ∞) := by
   rw [normalizedLSCategory_def, tsub_le_iff_right]
   exact_mod_cast lsCategoryCount_le_of_isQConnected hq hd
+
 /-- **Connectedness and dimensional upper bound on Farber's topological complexity count**: for a
 $q$-connected finite CW complex `C` with `cwComplexDim C ≤ d`,
 $\mathrm{TC}_0(C) \le \lfloor 2d / (q + 1) \rfloor + 1$. -/
@@ -1430,6 +1432,7 @@ theorem topologicalComplexityCount_le_of_isQConnected_of_cwComplex {X : Type u}
   rw [hhomeo.lsCategoryCount_univ_eq]
   exact lsCategoryCount_le_of_isQConnected_of_cwComplex (C ×ˢ C)
     ((hhomeo.isQConnected_iff q).mp (hq.prod hq)) (by simpa [two_mul] using hd2)
+
 /-- **Connectedness and dimensional upper bound on reduced topological complexity**: for a
 $q$-connected finite CW complex `C` with `cwComplexDim C ≤ d`,
 $\mathrm{TC}(C) \le \lfloor 2d / (q + 1) \rfloor$. -/
@@ -1440,6 +1443,7 @@ theorem topologicalComplexity_le_of_isQConnected_of_cwComplex {X : Type u}
   rw [topologicalComplexity_def, sectionalCategory_def, ← topologicalComplexityCount_def,
     tsub_le_iff_right]
   exact_mod_cast topologicalComplexityCount_le_of_isQConnected_of_cwComplex C hq hd
+
 /-- Every Euclidean unit sphere $S^d$ ($d \ge 1$) has Farber topological complexity count
 $\mathrm{TC}_0(S^d) \le 3$. -/
 theorem topologicalComplexityCount_sphere_le (d : ℕ) (hd : 1 ≤ d) :
@@ -1451,6 +1455,7 @@ theorem topologicalComplexityCount_sphere_le (d : ℕ) (hd : 1 ≤ d) :
   simpa [hdiv] using topologicalComplexityCount_le_of_isQConnected_of_cwComplex
     (Metric.sphere (0 : EuclideanSpace ℝ (Fin (d + 1))) 1)
     (isQConnected_sphere d hd) (cwComplexDim_sphere d hd)
+
 /-- Every Euclidean unit sphere $S^d$ ($d \ge 1$) has reduced topological complexity
 $\mathrm{TC}(S^d) \le 2$. -/
 theorem topologicalComplexity_sphere_le (d : ℕ) (hd : 1 ≤ d) :

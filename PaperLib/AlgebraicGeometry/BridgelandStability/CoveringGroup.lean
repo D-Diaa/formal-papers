@@ -44,9 +44,11 @@ namespace Complex
 
 /-- Real determinant `(T 1).re * (T I).im - (T 1).im * (T I).re` of `T : ℂ →ₗ[ℝ] ℂ` in `{1, I}`. -/
 def realDet (T : ℂ →ₗ[ℝ] ℂ) : ℝ := (T 1).re * (T Complex.I).im - (T 1).im * (T Complex.I).re
+
 /-- Definitional expansion of `Complex.realDet`. -/
 theorem realDet_def (T : ℂ →ₗ[ℝ] ℂ) :
     realDet T = (T 1).re * (T Complex.I).im - (T 1).im * (T Complex.I).re := rfl
+
 /-- The identity `ℝ`-linear map on `ℂ` has real determinant `1`. -/
 @[simp, grind =] theorem realDet_id : realDet LinearMap.id = 1 := by simp [realDet]
 
@@ -129,6 +131,7 @@ theorem realDet_pos (g : UniversalCoverGL2Pos) : 0 < realDet g.linEquiv.toLinear
       mul_one, sub_zero, add_zero]
     rw [mul_sub Real.pi, Real.sin_sub]; ring
   rw [hdet]; exact mul_pos (mul_pos hr₀ hr₁) hsin
+
 /-- Every `g : UniversalCoverGL2Pos` has `0 < LinearMap.det g.linEquiv.toLinearMap`. -/
 theorem det_pos (g : UniversalCoverGL2Pos) : 0 < LinearMap.det g.linEquiv.toLinearMap := by
   rw [linearMap_det_eq_realDet]; exact g.realDet_pos
@@ -139,10 +142,12 @@ private lemma phaseMap_add_nat (g : UniversalCoverGL2Pos) (φ : ℝ) :
   | n + 1 => by
     rw [Nat.cast_add, Nat.cast_one, ← add_assoc, g.phaseMap_add_one, g.phaseMap_add_nat φ n,
       add_assoc]
+
 /-- Unit subtraction periodicity `g.phaseMap (φ - 1) = g.phaseMap φ - 1`. -/
 theorem phaseMap_sub_one (g : UniversalCoverGL2Pos) (φ : ℝ) :
     g.phaseMap (φ - 1) = g.phaseMap φ - 1 := by
   have h := g.phaseMap_add_one (φ - 1); rw [sub_add_cancel] at h; linarith
+
 /-- Integer shift equivariance `g.phaseMap (φ + n) = g.phaseMap φ + n` for all `n : ℤ`. -/
 theorem phaseMap_add_int (g : UniversalCoverGL2Pos) (φ : ℝ) (n : ℤ) :
     g.phaseMap (φ + n) = g.phaseMap φ + n := by
@@ -152,6 +157,7 @@ theorem phaseMap_add_int (g : UniversalCoverGL2Pos) (φ : ℝ) (n : ℤ) :
     have h := g.phaseMap_add_nat (φ + Int.negSucc m) (m + 1)
     have h1 : φ + (Int.negSucc m : ℝ) + ((m + 1 : ℕ) : ℝ) = φ := by push_cast; ring
     rw [h1] at h; push_cast at h ⊢; linarith
+
 /-- Integer subtraction equivariance `g.phaseMap (φ - n) = g.phaseMap φ - n` for all `n : ℤ`. -/
 theorem phaseMap_sub_int (g : UniversalCoverGL2Pos) (φ : ℝ) (n : ℤ) :
     g.phaseMap (φ - n) = g.phaseMap φ - n := by
@@ -203,21 +209,27 @@ theorem surjective_phaseMap (g : UniversalCoverGL2Pos) : Function.Surjective g.p
   obtain ⟨x, _, hx⟩ := intermediate_value_Icc (by linarith : (0 : ℝ) - n ≤ 0 + n)
     g.continuous_phaseMap.continuousOn ⟨h_low, h_high⟩
   exact ⟨x, hx⟩
+
 /-- Bijectivity of `g.phaseMap : ℝ → ℝ`. -/
 theorem bijective_phaseMap (g : UniversalCoverGL2Pos) : Function.Bijective g.phaseMap :=
   ⟨g.strictMono_phaseMap.injective, g.surjective_phaseMap⟩
+
 /-- Order-isomorphism `ℝ ≃o ℝ` induced by `g.phaseMap`. -/
 noncomputable def phaseOrderIso (g : UniversalCoverGL2Pos) : ℝ ≃o ℝ :=
   StrictMono.orderIsoOfSurjective g.phaseMap g.strictMono_phaseMap g.surjective_phaseMap
+
 /-- Evaluation of `g.phaseOrderIso` agrees with `g.phaseMap`. -/
 @[simp, grind =] theorem phaseOrderIso_apply (g : UniversalCoverGL2Pos) (φ : ℝ) :
     g.phaseOrderIso φ = g.phaseMap φ := rfl
+
 /-- Homeomorphism `ℝ ≃ₜ ℝ` induced by `g.phaseMap`. -/
 noncomputable def phaseHomeomorph (g : UniversalCoverGL2Pos) : ℝ ≃ₜ ℝ :=
   g.phaseOrderIso.toHomeomorph
+
 /-- Evaluation of `g.phaseHomeomorph` agrees with `g.phaseMap`. -/
 @[simp, grind =] theorem phaseHomeomorph_apply (g : UniversalCoverGL2Pos) (φ : ℝ) :
     g.phaseHomeomorph φ = g.phaseMap φ := rfl
+
 /-- Evaluation of `g.phaseHomeomorph.symm` agrees with `g.phaseOrderIso.symm`. -/
 @[simp, grind =] theorem phaseHomeomorph_symm_apply (g : UniversalCoverGL2Pos) (φ : ℝ) :
     g.phaseHomeomorph.symm φ = g.phaseOrderIso.symm φ := rfl
@@ -264,35 +276,46 @@ noncomputable instance instGroup : Group UniversalCoverGL2Pos where
   mul_one _ := by ext <;> rfl
   inv_mul_cancel g := by
     ext z; exacts [g.linEquiv.symm_apply_apply z, g.phaseOrderIso.symm_apply_apply z]
+
 /-- The identity element of `UniversalCoverGL2Pos` acts on `ℂ` as `LinearEquiv.refl ℝ ℂ`. -/
 @[simp, grind =] theorem one_linEquiv :
     (1 : UniversalCoverGL2Pos).linEquiv = LinearEquiv.refl ℝ ℂ := rfl
+
 /-- The identity element of `UniversalCoverGL2Pos` has identity phase map `id`. -/
 @[simp, grind =] theorem one_phaseMap : (1 : UniversalCoverGL2Pos).phaseMap = id := rfl
+
 /-- The linear equivalence of `g₁ * g₂` is the composition `g₂.linEquiv.trans g₁.linEquiv`. -/
 @[simp, grind =] theorem mul_linEquiv (g₁ g₂ : UniversalCoverGL2Pos) :
     (g₁ * g₂).linEquiv = g₂.linEquiv.trans g₁.linEquiv := rfl
+
 /-- Pointwise action of `(g₁ * g₂).linEquiv` by left composition on `ℂ`. -/
 @[grind =] theorem mul_linEquiv_apply (g₁ g₂ : UniversalCoverGL2Pos) (z : ℂ) :
     (g₁ * g₂).linEquiv z = g₁.linEquiv (g₂.linEquiv z) := rfl
+
 /-- Pointwise action of `(g₁ * g₂).phaseMap` by left composition on `ℝ`. -/
 @[simp, grind =] theorem mul_phaseMap_apply (g₁ g₂ : UniversalCoverGL2Pos) (φ : ℝ) :
     (g₁ * g₂).phaseMap φ = g₁.phaseMap (g₂.phaseMap φ) := rfl
+
 /-- The linear equivalence of `g⁻¹` is `g.linEquiv.symm`. -/
 @[simp, grind =] theorem inv_linEquiv (g : UniversalCoverGL2Pos) :
     g⁻¹.linEquiv = g.linEquiv.symm := rfl
+
 /-- The phase map of `g⁻¹` is the order-isomorphism inverse `g.phaseOrderIso.symm`. -/
 @[simp, grind =] theorem inv_phaseMap (g : UniversalCoverGL2Pos) :
     g⁻¹.phaseMap = g.phaseOrderIso.symm := rfl
+
 /-- Left cancellation of `g.phaseOrderIso.symm` with `g.phaseMap`. -/
 @[simp, grind =] theorem phaseOrderIso_symm_phaseMap (g : UniversalCoverGL2Pos) (φ : ℝ) :
     g.phaseOrderIso.symm (g.phaseMap φ) = φ := g.phaseOrderIso.symm_apply_apply φ
+
 /-- Right cancellation of `g.phaseMap` with `g.phaseOrderIso.symm`. -/
 @[simp, grind =] theorem phaseMap_phaseOrderIso_symm (g : UniversalCoverGL2Pos) (φ : ℝ) :
     g.phaseMap (g.phaseOrderIso.symm φ) = φ := g.phaseOrderIso.apply_symm_apply φ
+
 /-- Left cancellation `g⁻¹.phaseMap (g.phaseMap φ) = φ`. -/
 theorem inv_phaseMap_phaseMap (g : UniversalCoverGL2Pos) (φ : ℝ) :
     g⁻¹.phaseMap (g.phaseMap φ) = φ := g.phaseOrderIso.symm_apply_apply φ
+
 /-- Right cancellation `g.phaseMap (g⁻¹.phaseMap φ) = φ`. -/
 theorem phaseMap_inv_phaseMap (g : UniversalCoverGL2Pos) (φ : ℝ) :
     g.phaseMap (g⁻¹.phaseMap φ) = φ := g.phaseOrderIso.apply_symm_apply φ
@@ -329,15 +352,19 @@ noncomputable def scaledRotate (θ : ℝ) (c : ℝ) (hc : 0 < c) : UniversalCove
         Complex.exp (Real.pi * φ * Complex.I) =
       (c : ℂ) * Complex.exp (Real.pi * ((φ + θ : ℝ) : ℂ) * Complex.I)
     rw [mul_assoc, ← Complex.exp_add]; congr 2; push_cast; ring⟩
+
 /-- Pointwise `ℂ`-action of the scaled rotation lift `scaledRotate θ c hc`. -/
 @[simp, grind =] theorem scaledRotate_linEquiv_apply (θ : ℝ) {c : ℝ} (hc : 0 < c) (z : ℂ) :
     (scaledRotate θ c hc).linEquiv z = (c : ℂ) * Complex.exp (Real.pi * θ * Complex.I) * z := rfl
+
 /-- Pointwise phase translation of `scaledRotate θ c hc` on `ℝ`. -/
 @[simp, grind =] theorem scaledRotate_phaseMap_apply (θ : ℝ) {c : ℝ} (hc : 0 < c) (φ : ℝ) :
     (scaledRotate θ c hc).phaseMap φ = φ + θ := rfl
+
 /-- The zero-angle, unit-scale rotation `scaledRotate 0 1 zero_lt_one` is the identity. -/
 @[simp, grind =] theorem scaledRotate_zero_one : scaledRotate 0 1 zero_lt_one = 1 := by
   ext z <;> simp
+
 /-- Composition law for scaled rotation lifts. -/
 theorem scaledRotate_mul_scaledRotate (θ₁ θ₂ : ℝ) {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) :
     scaledRotate θ₁ c₁ hc₁ * scaledRotate θ₂ c₂ hc₂ =
@@ -353,6 +380,7 @@ theorem scaledRotate_mul_scaledRotate (θ₁ θ₂ : ℝ) {c₁ c₂ : ℝ} (hc�
           Complex.exp (Real.pi * ((θ₁ + θ₂ : ℝ) : ℂ) * Complex.I) * z := by
         rw [← Complex.exp_add]; congr 3; push_cast; ring
   · simp [add_assoc, add_comm θ₁ θ₂]
+
 /-- Inverse of a scaled rotation lift. -/
 @[simp, grind =] theorem scaledRotate_inv (θ : ℝ) {c : ℝ} (hc : 0 < c) :
     (scaledRotate θ c hc)⁻¹ = scaledRotate (-θ) c⁻¹ (inv_pos.mpr hc) := by
@@ -361,27 +389,35 @@ theorem scaledRotate_mul_scaledRotate (θ₁ θ₂ : ℝ) {c₁ c₂ : ℝ} (hc�
 
 /-- Pure rotation lift `R_θ = scaledRotate θ 1` sending `z ↦ exp(π θ I) * z` and `φ ↦ φ + θ`. -/
 noncomputable def rotate (θ : ℝ) : UniversalCoverGL2Pos := scaledRotate θ 1 zero_lt_one
+
 /-- Definitional expansion of `rotate θ` as `scaledRotate θ 1 zero_lt_one`. -/
 theorem rotate_def (θ : ℝ) : rotate θ = scaledRotate θ 1 zero_lt_one := rfl
+
 /-- Pointwise `ℂ`-action of the pure rotation lift `rotate θ`. -/
 @[simp, grind =] theorem rotate_linEquiv_apply (θ : ℝ) (z : ℂ) :
     (rotate θ).linEquiv z = Complex.exp (Real.pi * θ * Complex.I) * z := by simp [rotate]
+
 /-- Pointwise phase translation of the pure rotation lift `rotate θ`. -/
 @[simp, grind =] theorem rotate_phaseMap_apply (θ φ : ℝ) :
     (rotate θ).phaseMap φ = φ + θ := rfl
+
 /-- Zero-angle pure rotation `rotate 0` is the identity element. -/
 @[simp, grind =] theorem rotate_zero : rotate 0 = 1 := scaledRotate_zero_one
+
 /-- One-parameter subgroup law `rotate (θ₁ + θ₂) = rotate θ₁ * rotate θ₂`. -/
 theorem rotate_add (θ₁ θ₂ : ℝ) : rotate (θ₁ + θ₂) = rotate θ₁ * rotate θ₂ := by
   rw [rotate_def θ₁, rotate_def θ₂, scaledRotate_mul_scaledRotate]; simp [rotate]
+
 /-- Inverse of a pure rotation lift: `(rotate θ)⁻¹ = rotate (-θ)`. -/
 @[simp, grind =] theorem rotate_inv (θ : ℝ) : (rotate θ)⁻¹ = rotate (-θ) := by
   rw [rotate_def, scaledRotate_inv]; simp [rotate]
 
 /-- Central deck transformation `deck k = rotate (2 * k)` (`k : ℤ`) acting as `(id_ℂ, · + 2k)`. -/
 noncomputable def deck (k : ℤ) : UniversalCoverGL2Pos := rotate (2 * k)
+
 /-- Definitional expansion of the central deck lift `deck k` as `rotate (2 * k)`. -/
 theorem deck_def (k : ℤ) : deck k = rotate (2 * k) := rfl
+
 /-- Every deck transformation `deck k` projects to `LinearEquiv.refl ℝ ℂ`. -/
 @[simp, grind =] theorem deck_linEquiv (k : ℤ) :
     (deck k).linEquiv = LinearEquiv.refl ℝ ℂ := by
@@ -391,11 +427,14 @@ theorem deck_def (k : ℤ) : deck k = rotate (2 * k) := rfl
         (k : ℤ) * (2 * Real.pi * Complex.I) := by push_cast; ring
     rw [heq, Complex.exp_int_mul_two_pi_mul_I]
   rw [hexp, one_mul, LinearEquiv.refl_apply]
+
 /-- Pointwise phase shift of `deck k` by `2 * k`. -/
 @[simp, grind =] theorem deck_phaseMap_apply (k : ℤ) (φ : ℝ) :
     (deck k).phaseMap φ = φ + 2 * k := rfl
+
 /-- The trivial deck transformation `deck 0` is the identity element. -/
 @[simp, grind =] theorem deck_zero : deck 0 = 1 := by simp [deck]
+
 /-- Group homomorphism law `deck (k₁ + k₂) = deck k₁ * deck k₂` on `ℤ`. -/
 theorem deck_add (k₁ k₂ : ℤ) : deck (k₁ + k₂) = deck k₁ * deck k₂ := by
   rw [deck, deck, deck, ← rotate_add]; congr 1; push_cast; ring
@@ -508,6 +547,7 @@ noncomputable def ofUpperHalfPlanePreserving (T : ℂ ≃ₗ[ℝ] ℂ)
           ((‖w‖ : ℂ) * Complex.exp (Real.pi * w.bridgelandPhase * Complex.I)) := by rw [hw_polar]
       _ = (‖w‖ : ℂ) *
           ((-1 : ℂ) ^ (-⌊1 - φ⌋) * Complex.exp (Real.pi * w.bridgelandPhase * Complex.I)) := by ring
+
 /-- The underlying linear equivalence of `ofUpperHalfPlanePreserving T` is `T`. -/
 @[simp, grind =] theorem ofUpperHalfPlanePreserving_linEquiv (T : ℂ ≃ₗ[ℝ] ℂ)
     (hre1 : 0 < (T 1).re) (him1 : (T 1).im = 0) (himI : 0 < (T Complex.I).im) :
@@ -522,6 +562,7 @@ theorem ofUpperHalfPlanePreserving_phaseMap_of_mem_Ioc (T : ℂ ≃ₗ[ℝ] ℂ)
       (T (Complex.exp (Real.pi * φ * Complex.I))).bridgelandPhase := by
   have hfl : ⌊1 - φ⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simp [hφ.2], by norm_num; linarith [hφ.1]⟩
   change -(⌊1 - φ⌋ : ℝ) + _ = _; rw [hfl]; simp
+
 /-- Every integer phase `n : ℤ` is fixed by `ofUpperHalfPlanePreserving T`. -/
 @[simp, grind =] theorem ofUpperHalfPlanePreserving_phaseMap_int (T : ℂ ≃ₗ[ℝ] ℂ)
     (hre1 : 0 < (T 1).re) (him1 : (T 1).im = 0) (himI : 0 < (T Complex.I).im) (n : ℤ) :
@@ -549,6 +590,7 @@ noncomputable def shearLinEquiv (s : ℝ) : ℂ ≃ₗ[ℝ] ℂ :=
         simp only [RingHom.id_apply, Complex.real_smul, re_ofReal_mul, im_ofReal_mul]
         push_cast; ring }
     (by ext z; simp) (by ext z; simp)
+
 /-- Pointwise formula `x + i y ↦ (x + s y) + i y` for `shearLinEquiv s`. -/
 @[simp, grind =] theorem shearLinEquiv_apply (s : ℝ) (z : ℂ) :
     shearLinEquiv s z = ((z.re + s * z.im : ℝ) : ℂ) + (z.im : ℂ) * Complex.I := rfl
@@ -557,11 +599,14 @@ noncomputable def shearLinEquiv (s : ℝ) : ℂ ≃ₗ[ℝ] ℂ :=
 integer phases `n : ℤ`. -/
 noncomputable def shear (s : ℝ) : UniversalCoverGL2Pos :=
   ofUpperHalfPlanePreserving (shearLinEquiv s) (by simp) (by simp) (by simp)
+
 /-- The underlying linear equivalence of `shear s` is `shearLinEquiv s`. -/
 @[simp, grind =] theorem shear_linEquiv (s : ℝ) : (shear s).linEquiv = shearLinEquiv s := rfl
+
 /-- Pointwise formula `x + i y ↦ (x + s y) + i y` for `(shear s).linEquiv`. -/
 @[grind =] theorem shear_linEquiv_apply (s : ℝ) (z : ℂ) :
     (shear s).linEquiv z = ((z.re + s * z.im : ℝ) : ℂ) + (z.im : ℂ) * Complex.I := rfl
+
 /-- Every B-field shear `shear s` fixes all integer phases `n : ℤ`. -/
 @[simp, grind =] theorem shear_phaseMap_int (s : ℝ) (n : ℤ) : (shear s).phaseMap n = n :=
   ofUpperHalfPlanePreserving_phaseMap_int _ _ _ _ n
@@ -661,6 +706,7 @@ theorem linEquiv_eq_refl_iff_exists_deck (g : UniversalCoverGL2Pos) :
         ((g.continuous_phaseMap.sub continuous_id).div_const 2) hdiff φ 0
     rw [deck_phaseMap_apply]; linarith [hk₀, hconst]
   · rintro ⟨k, rfl⟩; exact deck_linEquiv k
+
 /-- Two lifts in `UniversalCoverGL2Pos` share the same `linEquiv` iff they differ by `deck k`. -/
 theorem linEquiv_eq_iff_exists_deck (g₁ g₂ : UniversalCoverGL2Pos) :
     g₁.linEquiv = g₂.linEquiv ↔ ∃ k : ℤ, g₁ = g₂ * deck k := by
@@ -668,16 +714,19 @@ theorem linEquiv_eq_iff_exists_deck (g₁ g₂ : UniversalCoverGL2Pos) :
   · obtain ⟨k, hk⟩ := (linEquiv_eq_refl_iff_exists_deck (g₂⁻¹ * g₁)).mp (by ext z; simp [h])
     exact ⟨k, eq_mul_of_inv_mul_eq hk⟩
   · rintro ⟨k, rfl⟩; ext z; simp
+
 /-- Injectivity of `deck : ℤ → UniversalCoverGL2Pos`. -/
 theorem injective_deck : Function.Injective deck := fun k₁ k₂ h ↦ by
   have h0 := congr_fun (congr_arg UniversalCoverGL2Pos.phaseMap h) 0
   simp only [deck_phaseMap_apply, zero_add] at h0
   exact_mod_cast (by linarith : (k₁ : ℝ) = k₂)
+
 /-- Every deck transformation `deck k` commutes with every `g : UniversalCoverGL2Pos`. -/
 theorem deck_mul_comm (k : ℤ) (g : UniversalCoverGL2Pos) : deck k * g = g * deck k := by
   ext x; · simp
   · simp only [mul_phaseMap_apply, deck_phaseMap_apply]
     have h := g.phaseMap_add_int x (2 * k); push_cast at h; exact h.symm
+
 /-- Every deck transformation `deck k` belongs to `Subgroup.center UniversalCoverGL2Pos`. -/
 theorem deck_mem_center (k : ℤ) : deck k ∈ Subgroup.center UniversalCoverGL2Pos :=
   Subgroup.mem_center_iff.mpr fun g ↦ (deck_mul_comm k g).symm
@@ -703,6 +752,7 @@ theorem shear_add (s₁ s₂ : ℝ) : shear (s₁ + s₂) = shear s₁ * shear s
       shear_phaseMap_int]
   have hk0 : k = 0 := by exact_mod_cast (by linarith [h0, hlhs, hrhs] : (k : ℝ) = 0)
   rw [hk, hk0, deck_zero, mul_one]
+
 /-- Inverse law `(shear s)⁻¹ = shear (-s)` for B-field shears. -/
 @[simp, grind =] theorem shear_inv (s : ℝ) : (shear s)⁻¹ = shear (-s) := by
   apply mul_left_cancel (a := shear s)
@@ -779,6 +829,7 @@ noncomputable instance instMulActionUniversalCoverGL2Pos :
     ext φ E
     change P.slice ((g₁ * g₂)⁻¹.phaseMap φ) E ↔ P.slice (g₂⁻¹.phaseMap (g₁⁻¹.phaseMap φ)) E
     rw [mul_inv_rev, Complex.UniversalCoverGL2Pos.mul_phaseMap_apply]
+
 /-- Slice reindexing formula `(g • P).slice φ = P.slice (g⁻¹.phaseMap φ)`. -/
 @[simp, grind =] theorem smul_slice (g : Complex.UniversalCoverGL2Pos) (P : Slicing D) (φ : ℝ) :
     (g • P).slice φ = P.slice (g⁻¹.phaseMap φ) := rfl
@@ -811,10 +862,12 @@ theorem edist_smul_self_le (g : Complex.UniversalCoverGL2Pos) (P : Slicing D) {�
 @[simp, grind =] theorem scaledRotate_smul (θ : ℝ) {c : ℝ} (hc : 0 < c) (P : Slicing D) :
     Complex.UniversalCoverGL2Pos.scaledRotate θ c hc • P = P.translate θ := by
   ext φ E; simp [sub_eq_add_neg]
+
 /-- Pure rotations act on slicings as `Slicing.translate θ`. -/
 @[simp, grind =] theorem rotate_smul (θ : ℝ) (P : Slicing D) :
     Complex.UniversalCoverGL2Pos.rotate θ • P = P.translate θ :=
   scaledRotate_smul θ zero_lt_one P
+
 /-- Deck transformations act on slicings as `Slicing.translate (2 * k)`. -/
 @[simp, grind =] theorem deck_smul (k : ℤ) (P : Slicing D) :
     Complex.UniversalCoverGL2Pos.deck k • P = P.translate (2 * k) :=
@@ -824,10 +877,12 @@ theorem edist_smul_self_le (g : Complex.UniversalCoverGL2Pos) (P : Slicing D) {�
 @[simp, grind =] theorem edist_translate (θ : ℝ) (P Q : Slicing D) :
     (P.translate θ).edist (Q.translate θ) = P.edist Q := by
   simp only [Slicing.edist_def, topPhase_translate, botPhase_translate, add_sub_add_right_eq_sub]
+
 /-- Scaled rotations act isometrically with respect to `Slicing.edist`. -/
 theorem edist_scaledRotate_smul (θ : ℝ) {c : ℝ} (hc : 0 < c) (P Q : Slicing D) :
     (Complex.UniversalCoverGL2Pos.scaledRotate θ c hc • P).edist
       (Complex.UniversalCoverGL2Pos.scaledRotate θ c hc • Q) = P.edist Q := by simp
+
 /-- Pure rotations act isometrically with respect to `Slicing.edist`. -/
 theorem edist_rotate_smul (θ : ℝ) (P Q : Slicing D) :
     (Complex.UniversalCoverGL2Pos.rotate θ • P).edist
@@ -864,10 +919,12 @@ noncomputable instance instMulActionUniversalCoverGL2Pos :
   one_smul σ := BridgelandPreStability.ext (AddMonoidHom.ext fun _ ↦ rfl) (one_smul _ σ.slicing)
   mul_smul g₁ g₂ σ :=
     BridgelandPreStability.ext (AddMonoidHom.ext fun _ ↦ rfl) (mul_smul g₁ g₂ σ.slicing)
+
 /-- Central charge evaluation `(g • σ).charge x = g.linEquiv (σ.charge x)`. -/
 @[simp, grind =] theorem smul_charge_apply (g : Complex.UniversalCoverGL2Pos)
     (σ : BridgelandPreStability D) (x : TauCeti.TriangulatedK0 D) :
     (g • σ).charge x = g.linEquiv (σ.charge x) := rfl
+
 /-- Slicing component of the left action: `(g • σ).slicing = g • σ.slicing`. -/
 @[simp, grind =] theorem smul_slicing (g : Complex.UniversalCoverGL2Pos)
     (σ : BridgelandPreStability D) :
@@ -876,17 +933,21 @@ noncomputable instance instMulActionUniversalCoverGL2Pos :
 /-- Bridgeland's right action `σ.actRight g = g⁻¹ • σ = (g.linEquiv.symm ∘ Z, P ∘ g.phaseMap)`. -/
 noncomputable def actRight (σ : BridgelandPreStability D) (g : Complex.UniversalCoverGL2Pos) :
     BridgelandPreStability D := g⁻¹ • σ
+
 /-- Definitional expansion of Bridgeland's right action `σ.actRight g = g⁻¹ • σ`. -/
 theorem actRight_def (σ : BridgelandPreStability D) (g : Complex.UniversalCoverGL2Pos) :
     σ.actRight g = g⁻¹ • σ := rfl
+
 /-- Central charge evaluation `(σ.actRight g).charge x = g.linEquiv.symm (σ.charge x)`. -/
 @[simp, grind =] theorem actRight_charge_apply (σ : BridgelandPreStability D)
     (g : Complex.UniversalCoverGL2Pos) (x : TauCeti.TriangulatedK0 D) :
     (σ.actRight g).charge x = g.linEquiv.symm (σ.charge x) := rfl
+
 /-- Slice reindexing `(σ.actRight g).slicing.slice φ = σ.slicing.slice (g.phaseMap φ)`. -/
 @[simp, grind =] theorem actRight_slicing_slice (σ : BridgelandPreStability D)
     (g : Complex.UniversalCoverGL2Pos) (φ : ℝ) :
     (σ.actRight g).slicing.slice φ = σ.slicing.slice (g.phaseMap φ) := by simp [actRight]
+
 /-- Identity law `σ.actRight 1 = σ` for Bridgeland's right action. -/
 @[simp, grind =] theorem actRight_one (σ : BridgelandPreStability D) : σ.actRight 1 = σ := by
   simp [actRight]

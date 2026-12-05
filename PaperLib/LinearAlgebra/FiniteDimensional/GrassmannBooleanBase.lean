@@ -143,9 +143,13 @@ private lemma natCast_qBinom (q n r : ℕ) :
   RingHom.map_qBinom (Nat.castRingHom ℝ) q n r
 
 private lemma qBinom_two_two_one : qBinom 2 2 1 = 3 := by decide
+
 private lemma qBinom_two_three_one : qBinom 2 3 1 = 7 := by decide
+
 private lemma qBinom_two_three_two : qBinom 2 3 2 = 7 := by decide
+
 private lemma qBinom_two_four_one : qBinom 2 4 1 = 15 := by decide
+
 private lemma qBinom_two_four_two : qBinom 2 4 2 = 35 := by decide
 
 private lemma card_lines_in_grassmannian {F V : Type*} [DivisionRing F] [Fintype F]

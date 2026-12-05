@@ -41,14 +41,18 @@ section Artin
 variable {E G V : Type*} [Semiring E] [Group G] [TopologicalSpace G] [AddCommMonoid V] [Module E V]
 /-- `ρ` is an *Artin representation* if its kernel `ρ.ker` is an open subset of `G`. -/
 def IsArtin (ρ : Representation E G V) : Prop := IsOpen (ρ.ker : Set G)
+
 /-- Definitional characterization of `Representation.IsArtin` as openness of `ρ.ker`. -/
 theorem isArtin_def (ρ : Representation E G V) : ρ.IsArtin ↔ IsOpen (ρ.ker : Set G) := Iff.rfl
+
 /-- `ρ` is an Artin representation if and only if its kernel `(ρ.ker : Set G)` is open in `G`. -/
 @[simp, grind =] theorem isArtin_iff {ρ : Representation E G V} :
     ρ.IsArtin ↔ IsOpen (ρ.ker : Set G) := Iff.rfl
+
 /-- Unpacks `ρ.IsArtin` to openness of `(ρ.ker : Set G)`. -/
 theorem IsArtin.isOpen_ker {ρ : Representation E G V} (hρ : ρ.IsArtin) :
     IsOpen (ρ.ker : Set G) := hρ
+
 /-- When multiplication in `G` is separately continuous, `ρ.ker` is closed for Artin `ρ`. -/
 theorem IsArtin.isClosed_ker [SeparatelyContinuousMul G] {ρ : Representation E G V}
     (hρ : ρ.IsArtin) : IsClosed (ρ.ker : Set G) := Subgroup.isClosed_of_isOpen ρ.ker hρ
@@ -57,36 +61,47 @@ section UnramifiedAndQuotient
 variable {E G V : Type*} [Semiring E] [Group G] [AddCommMonoid V] [Module E V]
 /-- A representation `ρ` of a group `G` is *unramified on* `H ≤ G` if `H ≤ ρ.ker`. -/
 def IsUnramifiedOn (H : Subgroup G) (ρ : Representation E G V) : Prop := H ≤ ρ.ker
+
 /-- Definitional characterization of `Representation.IsUnramifiedOn H ρ` as `H ≤ ρ.ker`. -/
 theorem isUnramifiedOn_def (H : Subgroup G) (ρ : Representation E G V) :
     ρ.IsUnramifiedOn H ↔ H ≤ ρ.ker := Iff.rfl
+
 /-- `ρ` is unramified on `H` if and only if `H ≤ ρ.ker`. -/
 @[simp, grind =] theorem isUnramifiedOn_iff {H : Subgroup G} {ρ : Representation E G V} :
     ρ.IsUnramifiedOn H ↔ H ≤ ρ.ker := Iff.rfl
+
 /-- `ρ` is unramified on `H` if and only if `ρ h = 1` for every `h ∈ H`. -/
 theorem isUnramifiedOn_iff_forall_apply_eq_one {H : Subgroup G} {ρ : Representation E G V} :
     ρ.IsUnramifiedOn H ↔ ∀ h ∈ H, ρ h = 1 := Iff.rfl
+
 /-- `ρ` is unramified on `H` if and only if every `h ∈ H` fixes every vector `v : V`. -/
 theorem isUnramifiedOn_iff_forall_apply_eq_self {H : Subgroup G} {ρ : Representation E G V} :
     ρ.IsUnramifiedOn H ↔ ∀ h ∈ H, ∀ v : V, ρ h v = v :=
   isUnramifiedOn_iff_forall_apply_eq_one.trans (forall₂_congr fun _ _ ↦ LinearMap.ext_iff)
+
 /-- Every representation is unramified on `⊥`. -/
 theorem isUnramifiedOn_bot (ρ : Representation E G V) : ρ.IsUnramifiedOn ⊥ := bot_le
+
 /-- Unramifiedness is downward closed along subgroup inclusions `H₁ ≤ H₂`. -/
 theorem IsUnramifiedOn.mono {H₁ H₂ : Subgroup G} {ρ : Representation E G V}
     (h : H₁ ≤ H₂) (hρ : ρ.IsUnramifiedOn H₂) : ρ.IsUnramifiedOn H₁ := h.trans hρ
+
 /-- Faithful quotient representation of `G ⧸ ρ.ker` on `V` obtained by descending `ρ`. -/
 def quotientKerRep (ρ : Representation E G V) : Representation E (G ⧸ ρ.ker) V :=
   QuotientGroup.lift ρ.ker ρ le_rfl
+
 /-- Definitional expansion of `Representation.quotientKerRep` as `QuotientGroup.lift`. -/
 theorem quotientKerRep_def (ρ : Representation E G V) :
     ρ.quotientKerRep = QuotientGroup.lift ρ.ker ρ le_rfl := by rfl
+
 /-- Evaluating `ρ.quotientKerRep` on the coset of `g : G` recovers `ρ g`. -/
 @[simp, grind =] theorem quotientKerRep_mk (ρ : Representation E G V) (g : G) :
     ρ.quotientKerRep (g : G ⧸ ρ.ker) = ρ g := by rfl
+
 private lemma quotientKerRep_injective (ρ : Representation E G V) :
     Function.Injective ρ.quotientKerRep := by
   rw [quotientKerRep_def]; exact (QuotientGroup.injective_lift_iff ρ.ker ρ le_rfl).mpr rfl
+
 /-- `ρ.quotientKerRep` on `G ⧸ ρ.ker` has trivial kernel `⊥`. -/
 @[simp] theorem quotientKerRep_ker_eq_bot (ρ : Representation E G V) :
     ρ.quotientKerRep.ker = ⊥ :=
@@ -98,9 +113,11 @@ variable {E K L V : Type*} [Semiring E] [Field K] [Field L] [Algebra K L]
 /-- Splitting intermediate field `L^{ker(ρ)}` of `ρ : Representation E Gal(L/K) V`. -/
 @[expose] def splittingField (ρ : Representation E Gal(L/K) V) : IntermediateField K L :=
   IntermediateField.fixedField ρ.ker
+
 /-- Definitional expansion of `Representation.splittingField` as the fixed field of `ρ.ker`. -/
 theorem splittingField_def (ρ : Representation E Gal(L/K) V) :
     ρ.splittingField = IntermediateField.fixedField ρ.ker := rfl
+
 /-- An element `x : L` belongs to `ρ.splittingField` if and only if every `σ ∈ ρ.ker` fixes `x`. -/
 @[simp, grind =] theorem mem_splittingField_iff {ρ : Representation E Gal(L/K) V} {x : L} :
     x ∈ ρ.splittingField ↔ ∀ σ ∈ ρ.ker, σ x = x := IntermediateField.mem_fixedField_iff ρ.ker x
@@ -115,10 +132,12 @@ variable {E G V : Type*} [Semiring E] [Group G] [TopologicalSpace G]
 theorem isArtin_iff_exists_isOpen_le_ker (ρ : Representation E G V) :
     ρ.IsArtin ↔ ∃ U : Subgroup G, IsOpen (U : Set G) ∧ U ≤ ρ.ker :=
   ⟨fun hρ ↦ ⟨ρ.ker, hρ, le_rfl⟩, fun ⟨_, hU, hle⟩ ↦ Subgroup.isOpen_mono hle hU⟩
+
 /-- `ρ` is Artin if and only if its kernel contains an open normal subgroup of `G`. -/
 theorem isArtin_iff_exists_normal_isOpen_le_ker (ρ : Representation E G V) :
     ρ.IsArtin ↔ ∃ U : Subgroup G, U.Normal ∧ IsOpen (U : Set G) ∧ U ≤ ρ.ker :=
   ⟨fun hρ ↦ ⟨ρ.ker, inferInstance, hρ, le_rfl⟩, fun ⟨_, _, hU, hle⟩ ↦ Subgroup.isOpen_mono hle hU⟩
+
 /-- Every point stabilizer `{g : G | ρ g v = v}` of an Artin representation is open in `G`. -/
 theorem IsArtin.isOpen_stabilizer {ρ : Representation E G V} (hρ : ρ.IsArtin) (v : V) :
     IsOpen {g : G | ρ g v = v} := by
@@ -140,6 +159,7 @@ variable {E G V : Type*} [Semiring E] [Group G] [TopologicalSpace G]
 /-- On a finitely generated module `V`, open point stabilizers imply `ρ.IsArtin`. -/
 theorem isArtin_of_forall_isOpen_stabilizer (ρ : Representation E G V)
     (hopen : ∀ v : V, IsOpen {g : G | ρ g v = v}) : ρ.IsArtin := ρ.isOpen_ker_of_finite hopen
+
 /-- On a finitely generated module `V`, `ρ` is Artin iff every point stabilizer is open in `G`. -/
 theorem isArtin_iff_forall_isOpen_stabilizer [SeparatelyContinuousMul G]
     (ρ : Representation E G V) : ρ.IsArtin ↔ ∀ v : V, IsOpen {g : G | ρ g v = v} :=
@@ -161,26 +181,33 @@ theorem continuous_action_iff_forall_isOpen_stabilizer (ρ : Representation E G 
       rw [← mul_inv_cancel_left g₀ g, map_mul, mul_apply_eq_comp, hstab]
     exact Set.mem_preimage.mpr (hcalc.symm ▸ Set.mem_preimage.mp hg₀)
   · change ρ (g₀⁻¹ * g₀) v = v; rw [inv_mul_cancel, map_one, one_apply_eq_self]
+
 /-- Every Artin representation on a discrete module `V` has jointly continuous action. -/
 theorem IsArtin.continuous_action {ρ : Representation E G V} (hρ : ρ.IsArtin) :
     Continuous (fun p : G × V ↦ ρ p.1 p.2) :=
   ρ.continuous_action_iff_forall_isOpen_stabilizer.mpr hρ.isOpen_stabilizer
+
 /-- Bundled `TauCeti.ContinuousRep G E V` attached to an Artin representation on discrete `V`. -/
 def IsArtin.toContinuousRep {ρ : Representation E G V} (hρ : ρ.IsArtin) :
     TauCeti.ContinuousRep G E V := ⟨ρ, hρ.continuous_action⟩
+
 /-- Definitional expansion of `IsArtin.toContinuousRep`. -/
 theorem IsArtin.toContinuousRep_def {ρ : Representation E G V} (hρ : ρ.IsArtin) :
     hρ.toContinuousRep = ⟨ρ, hρ.continuous_action⟩ := by rfl
+
 /-- The underlying representation of `hρ.toContinuousRep` is `ρ`. -/
 @[simp] theorem IsArtin.toRepresentation_toContinuousRep {ρ : Representation E G V}
     (hρ : ρ.IsArtin) : hρ.toContinuousRep.toRepresentation = ρ := by rfl
+
 /-- Evaluating `hρ.toContinuousRep` on `g : G` and `v : V` yields `ρ g v`. -/
 @[simp, grind =] theorem IsArtin.toContinuousRep_apply {ρ : Representation E G V}
     (hρ : ρ.IsArtin) (g : G) (v : V) : hρ.toContinuousRep g v = ρ g v := by rfl
+
 /-- On a finitely generated discrete module `V`, `ρ` is Artin iff `(g, v) ↦ ρ g v` is continuous. -/
 theorem isArtin_iff_continuous_action [Module.Finite E V] (ρ : Representation E G V) :
     ρ.IsArtin ↔ Continuous (fun p : G × V ↦ ρ p.1 p.2) :=
   ρ.isArtin_iff_forall_isOpen_stabilizer.trans ρ.continuous_action_iff_forall_isOpen_stabilizer.symm
+
 /-- Four-way characterization of Artin representations on finitely generated discrete modules. -/
 theorem isArtin_tfae [Module.Finite E V] (ρ : Representation E G V) :
     List.TFAE [ρ.IsArtin, ∃ U : Subgroup G, IsOpen (U : Set G) ∧ U ≤ ρ.ker,
@@ -196,9 +223,11 @@ variable {E G V : Type*} [Semiring E] [Group G] [TopologicalSpace G]
 /-- On a compact group `G`, the quotient `G ⧸ ρ.ker` of an Artin representation is finite. -/
 theorem IsArtin.finite_quotient_ker {ρ : Representation E G V} (hρ : ρ.IsArtin) :
     Finite (G ⧸ ρ.ker) := Subgroup.quotient_finite_of_isOpen ρ.ker hρ
+
 /-- On a compact group `G`, the kernel `ρ.ker` of an Artin representation has finite index. -/
 theorem IsArtin.finiteIndex_ker {ρ : Representation E G V} (hρ : ρ.IsArtin) :
     ρ.ker.FiniteIndex := @Subgroup.finiteIndex_of_finite_quotient _ _ _ hρ.finite_quotient_ker
+
 /-- On a compact group `G`, an Artin representation has finite operator image in `V →ₗ[E] V`. -/
 theorem IsArtin.finite_range {ρ : Representation E G V} (hρ : ρ.IsArtin) :
     (Set.range ρ).Finite := by
@@ -215,53 +244,65 @@ variable {E K L V : Type*} [Semiring E] [Field K] [Field L] [Algebra K L] [IsGal
 /-- When `L / K` is Galois, `ρ.splittingField` is Galois over `K`. -/
 instance instIsGaloisSplittingField (ρ : Representation E Gal(L/K) V) :
     IsGalois K ρ.splittingField := IsGalois.of_fixedField_normal_subgroup ρ.ker
+
 /-- When `L / K` is Galois, `ρ.splittingField` is normal over `K`. -/
 instance instNormalSplittingField (ρ : Representation E Gal(L/K) V) :
     Normal K ρ.splittingField := inferInstance
+
 /-- For Artin `ρ` on `Gal(L/K)` (`L / K` Galois), `ρ.splittingField.fixingSubgroup = ρ.ker`. -/
 theorem IsArtin.fixingSubgroup_splittingField {ρ : Representation E Gal(L/K) V}
     (hρ : ρ.IsArtin) : ρ.splittingField.fixingSubgroup = ρ.ker :=
   InfiniteGalois.fixingSubgroup_fixedField ⟨ρ.ker, hρ.isClosed_ker⟩
+
 /-- For Artin `ρ` on `Gal(L/K)` (`L / K` Galois), `ρ.splittingField` is finite over `K`. -/
 theorem IsArtin.finiteDimensional_splittingField {ρ : Representation E Gal(L/K) V}
     (hρ : ρ.IsArtin) : FiniteDimensional K ρ.splittingField :=
   (InfiniteGalois.isOpen_iff_finite ρ.splittingField).mp
     (hρ.fixingSubgroup_splittingField.symm ▸ hρ)
+
 /-- For Artin `ρ` on `Gal(L/K)` (`L / K` Galois), `ρ.splittingField` is Galois. -/
 theorem IsArtin.isGalois_splittingField {ρ : Representation E Gal(L/K) V} (hρ : ρ.IsArtin) :
     IsGalois K ρ.splittingField := (InfiniteGalois.normal_iff_isGalois ρ.splittingField).mp
   (hρ.fixingSubgroup_splittingField.symm ▸ inferInstance)
+
 /-- For Artin `ρ` on `Gal(L/K)` (`L / K` Galois), `ρ.splittingField` is normal. -/
 theorem IsArtin.normal_splittingField {ρ : Representation E Gal(L/K) V} (hρ : ρ.IsArtin) :
     Normal K ρ.splittingField := @IsGalois.to_normal _ _ _ _ _ hρ.isGalois_splittingField
+
 /-- Canonical isomorphism `(Gal(L/K) ⧸ ρ.ker) ≃* Gal(ρ.splittingField/K)` induced by restriction. -/
 noncomputable def IsArtin.quotientKerMulEquivGal {ρ : Representation E Gal(L/K) V}
     (hρ : ρ.IsArtin) : (Gal(L/K) ⧸ ρ.ker) ≃* Gal(ρ.splittingField/K) :=
   InfiniteGalois.normalAutEquivQuotient ⟨ρ.ker, hρ.isClosed_ker⟩
+
 /-- Definitional expansion of `IsArtin.quotientKerMulEquivGal`. -/
 theorem IsArtin.quotientKerMulEquivGal_def {ρ : Representation E Gal(L/K) V} (hρ : ρ.IsArtin) :
     hρ.quotientKerMulEquivGal =
       InfiniteGalois.normalAutEquivQuotient ⟨ρ.ker, hρ.isClosed_ker⟩ := by rfl
+
 /-- Evaluating `hρ.quotientKerMulEquivGal` on the coset of `σ : Gal(L/K)` restricts `σ` to
 `ρ.splittingField`. -/
 @[simp, grind =] theorem IsArtin.quotientKerMulEquivGal_mk {ρ : Representation E Gal(L/K) V}
     (hρ : ρ.IsArtin) (σ : Gal(L/K)) :
     hρ.quotientKerMulEquivGal (σ : Gal(L/K) ⧸ ρ.ker) =
       AlgEquiv.restrictNormalHom ρ.splittingField σ := by rfl
+
 /-- Faithful representation of `Gal(ρ.splittingField/K)` descended from an Artin representation. -/
 noncomputable def IsArtin.splittingFieldRep {ρ : Representation E Gal(L/K) V}
     (hρ : ρ.IsArtin) : Representation E Gal(ρ.splittingField/K) V :=
   ρ.quotientKerRep.comp hρ.quotientKerMulEquivGal.symm.toMonoidHom
+
 /-- Definitional expansion of `IsArtin.splittingFieldRep` via `quotientKerRep`. -/
 theorem IsArtin.splittingFieldRep_def {ρ : Representation E Gal(L/K) V} (hρ : ρ.IsArtin) :
     hρ.splittingFieldRep =
       ρ.quotientKerRep.comp hρ.quotientKerMulEquivGal.symm.toMonoidHom := by rfl
+
 /-- Evaluating `hρ.splittingFieldRep` on the restriction of `σ : Gal(L/K)` recovers `ρ σ`. -/
 @[simp, grind =] theorem IsArtin.splittingFieldRep_restrictNormalHom
     {ρ : Representation E Gal(L/K) V} (hρ : ρ.IsArtin) (σ : Gal(L/K)) :
     hρ.splittingFieldRep (AlgEquiv.restrictNormalHom ρ.splittingField σ) = ρ σ := by
   rw [← hρ.quotientKerMulEquivGal_mk σ, splittingFieldRep_def, MonoidHom.comp_apply,
     MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply, quotientKerRep_mk]
+
 /-- `hρ.splittingFieldRep` on `Gal(ρ.splittingField/K)` has trivial kernel `⊥`. -/
 @[simp] theorem IsArtin.splittingFieldRep_ker_eq_bot {ρ : Representation E Gal(L/K) V}
     (hρ : ρ.IsArtin) : hρ.splittingFieldRep.ker = ⊥ :=
@@ -283,39 +324,47 @@ theorem Equiv.ker_eq_ker {ρ₁ : Representation E G V₁} {ρ₂ : Representati
     ((IntertwiningMap.isIntertwining _ _ e.toIntertwiningMap g x).trans (h (e x)))⟩
   obtain ⟨x, rfl⟩ := e.surjective y
   exact (IntertwiningMap.isIntertwining _ _ e.toIntertwiningMap g x).symm.trans (congrArg e (h x))
+
 /-- Equivariantly isomorphic representations are unramified on the same subgroups. -/
 theorem Equiv.isUnramifiedOn_iff {ρ₁ : Representation E G V₁} {ρ₂ : Representation E G V₂}
     (e : ρ₁.Equiv ρ₂) (H : Subgroup G) : ρ₁.IsUnramifiedOn H ↔ ρ₂.IsUnramifiedOn H := by
   rw [_root_.Representation.isUnramifiedOn_iff, _root_.Representation.isUnramifiedOn_iff,
     e.ker_eq_ker]
+
 /-- Equivariantly isomorphic representations over a topological group are simultaneously Artin. -/
 theorem Equiv.isArtin_iff [TopologicalSpace G] {ρ₁ : Representation E G V₁}
     {ρ₂ : Representation E G V₂} (e : ρ₁.Equiv ρ₂) : ρ₁.IsArtin ↔ ρ₂.IsArtin := by
   rw [_root_.Representation.isArtin_iff, _root_.Representation.isArtin_iff, e.ker_eq_ker]
+
 private lemma ker_le_ker_subrepresentation (ρ : Representation E G V₁) (W : Submodule E V₁)
     (hW : ∀ g, W ≤ W.comap (ρ g)) : ρ.ker ≤ (ρ.subrepresentation W hW).ker :=
   fun g hg ↦ MonoidHom.mem_ker.mpr <| LinearMap.ext fun w ↦ Subtype.ext <| by
     change ρ g w.1 = w.1; rw [MonoidHom.mem_ker.mp hg, one_apply_eq_self]
+
 /-- Unramifiedness on `H` passes to every `G`-invariant subrepresentation. -/
 theorem IsUnramifiedOn.subrepresentation {H : Subgroup G} {ρ : Representation E G V₁}
     (hρ : ρ.IsUnramifiedOn H) (W : Submodule E V₁) (hW : ∀ g, W ≤ W.comap (ρ g)) :
     (ρ.subrepresentation W hW).IsUnramifiedOn H := hρ.trans (ker_le_ker_subrepresentation ρ W hW)
+
 /-- Every `G`-invariant subrepresentation of an Artin representation is Artin. -/
 theorem IsArtin.subrepresentation [TopologicalSpace G] [SeparatelyContinuousMul G]
     {ρ : Representation E G V₁} (hρ : ρ.IsArtin) (W : Submodule E V₁)
     (hW : ∀ g, W ≤ W.comap (ρ g)) : (ρ.subrepresentation W hW).IsArtin :=
   Subgroup.isOpen_mono (ker_le_ker_subrepresentation ρ W hW) hρ
+
 /-- The kernel of a binary product `ρ₁.prod ρ₂` is the intersection `ρ₁.ker ⊓ ρ₂.ker`. -/
 @[simp, grind =] theorem ker_prod (ρ₁ : Representation E G V₁) (ρ₂ : Representation E G V₂) :
     (ρ₁.prod ρ₂).ker = ρ₁.ker ⊓ ρ₂.ker := by
   ext g; simp only [MonoidHom.mem_ker, Subgroup.mem_inf, LinearMap.ext_iff, Prod.forall,
     prod_apply_apply, one_apply_eq_self, Prod.mk.injEq]
   exact ⟨fun h ↦ ⟨fun v₁ ↦ (h v₁ 0).1, fun v₂ ↦ (h 0 v₂).2⟩, fun ⟨h₁, h₂⟩ v₁ v₂ ↦ ⟨h₁ v₁, h₂ v₂⟩⟩
+
 /-- A binary product `ρ₁.prod ρ₂` is unramified on `H` if and only if both factors are. -/
 @[grind =] theorem isUnramifiedOn_prod_iff {H : Subgroup G} {ρ₁ : Representation E G V₁}
     {ρ₂ : Representation E G V₂} :
     (ρ₁.prod ρ₂).IsUnramifiedOn H ↔ ρ₁.IsUnramifiedOn H ∧ ρ₂.IsUnramifiedOn H := by
   rw [isUnramifiedOn_iff, isUnramifiedOn_iff, isUnramifiedOn_iff, ker_prod, le_inf_iff]
+
 /-- A binary product `ρ₁.prod ρ₂` is Artin if and only if both `ρ₁` and `ρ₂` are Artin. -/
 @[grind =] theorem isArtin_prod_iff [TopologicalSpace G] [SeparatelyContinuousMul G]
     {ρ₁ : Representation E G V₁} {ρ₂ : Representation E G V₂} :
@@ -331,10 +380,12 @@ private lemma ker_le_ker_quotient (ρ : Representation E G V) (W : Submodule E V
   MonoidHom.mem_ker.mpr <| LinearMap.ext fun q ↦ Quotient.inductionOn' q fun v ↦ by
     change Submodule.Quotient.mk (ρ g v) = Submodule.Quotient.mk v
     rw [MonoidHom.mem_ker.mp hg, one_apply_eq_self]
+
 /-- Unramifiedness on `H` passes to quotient representations `ρ.quotient W hW`. -/
 theorem IsUnramifiedOn.quotient {H : Subgroup G} {ρ : Representation E G V}
     (hρ : ρ.IsUnramifiedOn H) (W : Submodule E V) (hW : ∀ g, W ≤ W.comap (ρ g)) :
     (ρ.quotient W hW).IsUnramifiedOn H := hρ.trans (ker_le_ker_quotient ρ W hW)
+
 /-- Quotient representations of Artin representations are Artin. -/
 theorem IsArtin.quotient [TopologicalSpace G] [SeparatelyContinuousMul G]
     {ρ : Representation E G V} (hρ : ρ.IsArtin) (W : Submodule E V)
@@ -348,56 +399,69 @@ private lemma inf_ker_le_ker_tprod (ρ₁ : Representation E G V₁) (ρ₂ : Re
     ρ₁.ker ⊓ ρ₂.ker ≤ (ρ₁.tprod ρ₂).ker := fun g hg ↦ by
   rcases Subgroup.mem_inf.mp hg with ⟨hg₁, hg₂⟩; rw [MonoidHom.mem_ker] at hg₁ hg₂ ⊢
   ext v₁ v₂; simp [hg₁, hg₂]
+
 /-- Tensor products preserve unramifiedness on `H`. -/
 theorem IsUnramifiedOn.tprod {H : Subgroup G} {ρ₁ : Representation E G V₁}
     {ρ₂ : Representation E G V₂} (h₁ : ρ₁.IsUnramifiedOn H) (h₂ : ρ₂.IsUnramifiedOn H) :
     (ρ₁.tprod ρ₂).IsUnramifiedOn H := (le_inf h₁ h₂).trans (inf_ker_le_ker_tprod ρ₁ ρ₂)
+
 /-- Tensor products of Artin representations are Artin. -/
 theorem IsArtin.tprod [TopologicalSpace G] [SeparatelyContinuousMul G]
     {ρ₁ : Representation E G V₁} {ρ₂ : Representation E G V₂}
     (h₁ : ρ₁.IsArtin) (h₂ : ρ₂.IsArtin) : (ρ₁.tprod ρ₂).IsArtin :=
   Subgroup.isOpen_mono (inf_ker_le_ker_tprod ρ₁ ρ₂) (h₁.inter h₂)
+
 private lemma inf_ker_le_ker_linHom (ρ₁ : Representation E G V₁) (ρ₂ : Representation E G V₂) :
     ρ₁.ker ⊓ ρ₂.ker ≤ (ρ₁.linHom ρ₂).ker := fun g hg ↦ by
   rcases Subgroup.mem_inf.mp hg with ⟨hg₁, hg₂⟩; rw [MonoidHom.mem_ker]; ext f v
   simp [MonoidHom.mem_ker.mp (ρ₁.ker.inv_mem hg₁), MonoidHom.mem_ker.mp hg₂]
+
 /-- Internal Hom `ρ₁.linHom ρ₂` preserves unramifiedness on `H`. -/
 theorem IsUnramifiedOn.linHom {H : Subgroup G} {ρ₁ : Representation E G V₁}
     {ρ₂ : Representation E G V₂} (h₁ : ρ₁.IsUnramifiedOn H) (h₂ : ρ₂.IsUnramifiedOn H) :
     (ρ₁.linHom ρ₂).IsUnramifiedOn H := (le_inf h₁ h₂).trans (inf_ker_le_ker_linHom ρ₁ ρ₂)
+
 /-- Internal Hom `ρ₁.linHom ρ₂` of two Artin representations is Artin. -/
 theorem IsArtin.linHom [TopologicalSpace G] [SeparatelyContinuousMul G]
     {ρ₁ : Representation E G V₁} {ρ₂ : Representation E G V₂}
     (h₁ : ρ₁.IsArtin) (h₂ : ρ₂.IsArtin) : (ρ₁.linHom ρ₂).IsArtin :=
   Subgroup.isOpen_mono (inf_ker_le_ker_linHom ρ₁ ρ₂) (h₁.inter h₂)
+
 /-- Contragredient `ρ.dual` preserves unramifiedness on `H`. -/
 theorem IsUnramifiedOn.dual {H : Subgroup G} {ρ : Representation E G V₁}
     (hρ : ρ.IsUnramifiedOn H) : ρ.dual.IsUnramifiedOn H := hρ.trans ρ.ker_le_ker_dual
+
 /-- The contragredient `ρ.dual` of an Artin representation is Artin. -/
 theorem IsArtin.dual [TopologicalSpace G] [SeparatelyContinuousMul G]
     {ρ : Representation E G V₁} (hρ : ρ.IsArtin) : ρ.dual.IsArtin :=
   Subgroup.isOpen_mono ρ.ker_le_ker_dual hρ
+
 private lemma ker_le_ker_baseChange (B : Type*) [Semiring B] [Algebra E B]
     (ρ : Representation E G V₁) : ρ.ker ≤ (Representation.baseChange B ρ).ker := fun g hg ↦ by
   rw [MonoidHom.mem_ker] at hg ⊢
   rw [baseChange_apply, hg, Module.End.one_eq_id, LinearMap.baseChange_id, Module.End.one_eq_id]
+
 /-- Scalar extension `Representation.baseChange B ρ` preserves unramifiedness on `H`. -/
 theorem IsUnramifiedOn.baseChange (B : Type*) [Semiring B] [Algebra E B] {H : Subgroup G}
     {ρ : Representation E G V₁} (hρ : ρ.IsUnramifiedOn H) :
     (Representation.baseChange B ρ).IsUnramifiedOn H := hρ.trans (ker_le_ker_baseChange B ρ)
+
 /-- Scalar extension `Representation.baseChange B ρ` of an Artin representation is Artin. -/
 theorem IsArtin.baseChange (B : Type*) [Semiring B] [Algebra E B]
     [TopologicalSpace G] [SeparatelyContinuousMul G] {ρ : Representation E G V₁}
     (hρ : ρ.IsArtin) : (Representation.baseChange B ρ).IsArtin :=
   Subgroup.isOpen_mono (ker_le_ker_baseChange B ρ) hρ
+
 private lemma inf_ker_le_ker_charTwist (χ : G →* Eˣ) (ρ : Representation E G V₁) :
     χ.ker ⊓ ρ.ker ≤ (charTwist χ ρ).ker := fun g hg ↦ by
   rcases Subgroup.mem_inf.mp hg with ⟨hχ, hρ⟩; rw [MonoidHom.mem_ker] at hχ hρ ⊢
   rw [charTwist_apply, hχ, hρ, Units.val_one, one_smul]
+
 /-- If `H ≤ χ.ker` and `ρ` is unramified on `H`, then `charTwist χ ρ` is unramified on `H`. -/
 theorem IsUnramifiedOn.charTwist {H : Subgroup G} {χ : G →* Eˣ} {ρ : Representation E G V₁}
     (hχ : H ≤ χ.ker) (hρ : ρ.IsUnramifiedOn H) : (charTwist χ ρ).IsUnramifiedOn H :=
   (le_inf hχ hρ).trans (inf_ker_le_ker_charTwist χ ρ)
+
 /-- If `χ.ker` is open in `G` and `ρ` is Artin, then `charTwist χ ρ` is Artin. -/
 theorem IsArtin.charTwist [TopologicalSpace G] [SeparatelyContinuousMul G]
     {χ : G →* Eˣ} {ρ : Representation E G V₁}
@@ -410,6 +474,7 @@ variable {E G G' V : Type*} [Semiring E] [Group G] [Group G'] [AddCommMonoid V] 
 theorem IsUnramifiedOn.comp {H : Subgroup G} {ρ : Representation E G V}
     (hρ : ρ.IsUnramifiedOn H) (φ : G' →* G) : IsUnramifiedOn (H.comap φ) (ρ.comp φ) := by
   rw [isUnramifiedOn_iff, ← MonoidHom.comap_ker]; exact Subgroup.comap_mono hρ
+
 /-- Pulling back an Artin representation along a continuous homomorphism preserves `IsArtin`. -/
 theorem IsArtin.comp [TopologicalSpace G] [TopologicalSpace G'] {ρ : Representation E G V}
     (hρ : ρ.IsArtin) {φ : G' →* G} (hφ : Continuous φ) : IsArtin (ρ.comp φ) := by
@@ -426,9 +491,11 @@ def plusEigenspace (ρ : Representation E G V) (c : G) : Submodule E V where
   zero_mem' := map_zero (ρ c)
   add_mem' hx hy := by change ρ c (_ + _) = _ + _; rw [map_add, hx, hy]
   smul_mem' r _ hx := by change ρ c (r • _) = r • _; rw [map_smul, hx]
+
 /-- Definitional carrier equality for `plusEigenspace ρ c`. -/
 theorem plusEigenspace_def (ρ : Representation E G V) (c : G) :
     (plusEigenspace ρ c : Set V) = {v : V | ρ c v = v} := by rfl
+
 /-- A vector `v : V` lies in `plusEigenspace ρ c` if and only if `ρ c v = v`. -/
 @[simp, grind =] theorem mem_plusEigenspace_iff {ρ : Representation E G V} {c : G} {v : V} :
     v ∈ plusEigenspace ρ c ↔ ρ c v = v := by rfl
@@ -441,9 +508,11 @@ def minusEigenspace (ρ : Representation E G V) (c : G) : Submodule E V where
   zero_mem' := by simp
   add_mem' hx hy := by change ρ c (_ + _) = -(_ + _); rw [map_add, hx, hy, neg_add_rev, add_comm]
   smul_mem' r _ hx := by change ρ c (r • _) = -(r • _); rw [map_smul, hx, smul_neg]
+
 /-- Definitional carrier equality for `minusEigenspace ρ c`. -/
 theorem minusEigenspace_def (ρ : Representation E G V) (c : G) :
     (minusEigenspace ρ c : Set V) = {v : V | ρ c v = -v} := by rfl
+
 /-- A vector `v : V` lies in `minusEigenspace ρ c` if and only if `ρ c v = -v`. -/
 @[simp, grind =] theorem mem_minusEigenspace_iff {ρ : Representation E G V} {c : G} {v : V} :
     v ∈ minusEigenspace ρ c ↔ ρ c v = -v := by rfl
@@ -453,6 +522,7 @@ variable {E G V : Type*} [CommRing E] [Monoid G] [AddCommGroup V] [Module E V]
 private lemma apply_apply_of_sq_eq_one (ρ : Representation E G V) {c : G} (hc : c ^ 2 = 1)
     (v : V) : ρ c (ρ c v) = v := by
   rw [← mul_apply_eq_comp, ← map_mul, ← sq, hc, map_one, one_apply_eq_self]
+
 /-- Canonical decomposition `V ≃ₗ[E] plusEigenspace ρ c × minusEigenspace ρ c` (`c ^ 2 = 1`). -/
 noncomputable def involutionEigenEquiv (ρ : Representation E G V) {c : G}
     (hc : c ^ 2 = 1) (h2 : IsUnit (2 : E)) :
@@ -488,12 +558,14 @@ noncomputable def involutionEigenEquiv (ρ : Representation E G V) {c : G}
     · change ((h2.unit⁻¹ : Eˣ) : E) • ((x + y) - ρ c (x + y)) = y
       rw [map_add, hx, hy, show (x + y) - (x + -y) = y + y by abel, ← two_smul E y, smul_smul,
         h2.val_inv_mul, one_smul]
+
 /-- Componentwise defining formulas for `ρ.involutionEigenEquiv hc h2 v`. -/
 theorem involutionEigenEquiv_def (ρ : Representation E G V) {c : G} (hc : c ^ 2 = 1)
     (h2 : IsUnit (2 : E)) (v : V) :
     ((ρ.involutionEigenEquiv hc h2 v).1 : V) = ((h2.unit⁻¹ : Eˣ) : E) • (v + ρ c v) ∧
       ((ρ.involutionEigenEquiv hc h2 v).2 : V) = ((h2.unit⁻¹ : Eˣ) : E) • (v - ρ c v) :=
   ⟨by rfl, by rfl⟩
+
 /-- Forward evaluation formula for `ρ.involutionEigenEquiv hc h2` on `v : V`. -/
 @[simp, grind =] theorem involutionEigenEquiv_apply (ρ : Representation E G V) {c : G}
     (hc : c ^ 2 = 1) (h2 : IsUnit (2 : E)) (v : V) :
@@ -504,10 +576,12 @@ theorem involutionEigenEquiv_def (ρ : Representation E G V) {c : G} (hc : c ^ 2
        ⟨((h2.unit⁻¹ : Eˣ) : E) • (v - ρ c v), by
           rw [mem_minusEigenspace_iff, map_smul, map_sub, apply_apply_of_sq_eq_one ρ hc v,
             ← smul_neg, neg_sub]⟩) := by rfl
+
 /-- Inverse evaluation formula for `(ρ.involutionEigenEquiv hc h2).symm`, summing components. -/
 @[simp, grind =] theorem involutionEigenEquiv_symm_apply (ρ : Representation E G V) {c : G}
     (hc : c ^ 2 = 1) (h2 : IsUnit (2 : E)) (p : plusEigenspace ρ c × minusEigenspace ρ c) :
     (ρ.involutionEigenEquiv hc h2).symm p = (p.1 : V) + (p.2 : V) := by rfl
+
 /-- When `c ^ 2 = 1` and `IsUnit (2 : E)`, `plusEigenspace ρ c` and `minusEigenspace ρ c` are
 complementary. -/
 theorem isCompl_plusEigenspace_minusEigenspace (ρ : Representation E G V) {c : G}
@@ -521,6 +595,7 @@ theorem isCompl_plusEigenspace_minusEigenspace (ρ : Representation E G V) {c : 
      rw [involutionEigenEquiv_symm_apply] at hv
      exact hv ▸ Submodule.add_mem_sup (ρ.involutionEigenEquiv hc h2 v).1.2
        (ρ.involutionEigenEquiv hc h2 v).2.2⟩
+
 /-- `involutionEigenEquiv` intertwines `ρ c` with `(x, y) ↦ (x, -y)`. -/
 theorem involutionEigenEquiv_apply_self (ρ : Representation E G V) {c : G}
     (hc : c ^ 2 = 1) (h2 : IsUnit (2 : E)) (v : V) :
@@ -528,6 +603,7 @@ theorem involutionEigenEquiv_apply_self (ρ : Representation E G V) {c : G}
       ((ρ.involutionEigenEquiv hc h2 v).1, -(ρ.involutionEigenEquiv hc h2 v).2) :=
   Prod.ext (Subtype.ext <| by simp [apply_apply_of_sq_eq_one ρ hc v, add_comm])
     (Subtype.ext <| by simp [apply_apply_of_sq_eq_one ρ hc v, ← smul_neg, neg_sub])
+
 private lemma conj_involutionEigenEquiv (ρ : Representation E G V) {c : G}
     (hc : c ^ 2 = 1) (h2 : IsUnit (2 : E)) :
     (ρ.involutionEigenEquiv hc h2).conj (ρ c) = LinearMap.prodMap LinearMap.id (-LinearMap.id) := by
@@ -546,6 +622,7 @@ end Def
 theorem isOddAt_def [Module.Free E V] [Module.Finite E V] (c : G) (ρ : Representation E G V) :
     ρ.IsOddAt c ↔ LinearMap.det (ρ c) = -1 := by
   let _ := ‹Module.Free E V›; let _ := ‹Module.Finite E V›; rfl
+
 /-- `ρ` is odd at `c` if and only if `LinearMap.det (ρ c) = -1`. -/
 @[simp, grind =] theorem isOddAt_iff [Module.Free E V] [Module.Finite E V] {c : G}
     {ρ : Representation E G V} : ρ.IsOddAt c ↔ LinearMap.det (ρ c) = -1 := by
@@ -559,6 +636,7 @@ theorem finrank_eq_finrank_plus_add_finrank_minus (ρ : Representation E G V) {c
     Module.finrank E V =
       Module.finrank E (plusEigenspace ρ c) + Module.finrank E (minusEigenspace ρ c) := by
   rw [(ρ.involutionEigenEquiv hc h2.isUnit).finrank_eq, Module.finrank_prod]
+
 /-- Over a field with `(2 : E) ≠ 0`, `trace(ρ c) = finrank(V^{c=+1}) - finrank(V^{c=-1})`. -/
 theorem trace_apply_involution (ρ : Representation E G V) {c : G} (hc : c ^ 2 = 1)
     (h2 : (2 : E) ≠ 0) : LinearMap.trace E V (ρ c) =
@@ -569,6 +647,7 @@ theorem trace_apply_involution (ρ : Representation E G V) {c : G} (hc : c ^ 2 =
   simpa [LinearMap.trace_id, sub_eq_add_neg] using LinearMap.congr_fun
     (LinearMap.trace_prodMap E (plusEigenspace ρ c) (minusEigenspace ρ c))
     (LinearMap.id, -LinearMap.id)
+
 /-- Over a field with `(2 : E) ≠ 0`, `det(ρ c) = (-1) ^ finrank(V^{c=-1})` for `c ^ 2 = 1`. -/
 theorem det_apply_involution (ρ : Representation E G V) {c : G} (hc : c ^ 2 = 1)
     (h2 : (2 : E) ≠ 0) :
@@ -580,6 +659,7 @@ theorem det_apply_involution (ρ : Representation E G V) {c : G} (hc : c ^ 2 = 1
   have hneg : (-LinearMap.id : Module.End E (minusEigenspace ρ c)) = (-1 : E) • LinearMap.id :=
     LinearMap.ext fun _ ↦ by simp
   rw [hdet, hneg, LinearMap.det_smul, LinearMap.det_id, mul_one]
+
 /-- For `finrank V = 2` and `2 ≠ 0`, `ρ.IsOddAt c` (`c ^ 2 = 1`) iff both `±1` eigenspaces have
 dimension `1`. -/
 theorem isOddAt_iff_finrank_eigenspaces_eq_one (ρ : Representation E G V) {c : G}
@@ -597,6 +677,7 @@ theorem isOddAt_iff_finrank_eigenspaces_eq_one (ρ : Representation E G V) {c : 
   · exact (h1ne (by simpa using hdet)).elim
   · exact ⟨by omega, rfl⟩
   · exact (h1ne (by simpa [sq] using hdet)).elim
+
 /-- For `finrank V = 2` and `2 ≠ 0`, `ρ.IsOddAt c` (`c ^ 2 = 1`) implies `trace(ρ c) = 0`. -/
 theorem IsOddAt.trace_eq_zero {ρ : Representation E G V} {c : G}
     (hc : c ^ 2 = 1) (h2 : (2 : E) ≠ 0) (hdim : Module.finrank E V = 2)
@@ -621,19 +702,23 @@ theorem apply_mem_invariants_of_mem_normalizer (ρ : Representation E G V) {I : 
   rw [← mul_apply_eq_comp, ← map_mul, show τ * Φ = Φ * (Φ⁻¹ * τ * Φ) by group, map_mul,
     mul_apply_eq_comp]
   exact congrArg (ρ Φ) (hv ⟨Φ⁻¹ * τ * Φ, hconj⟩)
+
 /-- Restricted Frobenius endomorphism `ρ^I(Φ)` on `invariants (ρ.comp I.subtype)`. -/
 noncomputable def inertiaFrobeniusEndo (ρ : Representation E G V) {I : Subgroup G} {Φ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) : Module.End E (invariants (ρ.comp I.subtype)) :=
   (ρ Φ).restrict fun _ hv ↦ apply_mem_invariants_of_mem_normalizer ρ hΦ hv
+
 /-- Definitional expansion of `ρ.inertiaFrobeniusEndo hΦ` as the restriction of `ρ Φ`. -/
 theorem inertiaFrobeniusEndo_def (ρ : Representation E G V) {I : Subgroup G} {Φ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) :
     ρ.inertiaFrobeniusEndo hΦ =
       (ρ Φ).restrict (fun _ hv ↦ apply_mem_invariants_of_mem_normalizer ρ hΦ hv) := by rfl
+
 /-- The underlying ambient vector of `ρ.inertiaFrobeniusEndo hΦ v` is `ρ Φ v`. -/
 @[simp, grind =] theorem coe_inertiaFrobeniusEndo_apply (ρ : Representation E G V) {I : Subgroup G}
     {Φ : G} (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) (v : invariants (ρ.comp I.subtype)) :
     (ρ.inertiaFrobeniusEndo hΦ v : V) = ρ Φ v := by rfl
+
 /-- Right-multiplying `Φ` by `τ ∈ I` leaves `inertiaFrobeniusEndo` unchanged. -/
 theorem inertiaFrobeniusEndo_mul_right (ρ : Representation E G V) {I : Subgroup G} {Φ τ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) (hτ : τ ∈ I) :
@@ -642,6 +727,7 @@ theorem inertiaFrobeniusEndo_mul_right (ρ : Representation E G V) {I : Subgroup
       ρ.inertiaFrobeniusEndo hΦ := by
   ext v; simp only [coe_inertiaFrobeniusEndo_apply, map_mul, mul_apply_eq_comp]
   exact congrArg (ρ Φ) (v.2 ⟨τ, hτ⟩)
+
 /-- Left-multiplying `Φ` by `τ ∈ I` leaves `inertiaFrobeniusEndo` unchanged. -/
 theorem inertiaFrobeniusEndo_mul_left (ρ : Representation E G V) {I : Subgroup G} {Φ τ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) (hτ : τ ∈ I) :
@@ -650,6 +736,7 @@ theorem inertiaFrobeniusEndo_mul_left (ρ : Representation E G V) {I : Subgroup 
       ρ.inertiaFrobeniusEndo hΦ := by
   ext v; simp only [coe_inertiaFrobeniusEndo_apply, map_mul, mul_apply_eq_comp]
   exact (ρ.inertiaFrobeniusEndo hΦ v).2 ⟨τ, hτ⟩
+
 /-- Conjugating `Φ ∈ Subgroup.normalizer (I : Set G)` by `g` normalizes `g I g⁻¹`. -/
 theorem conj_mem_normalizer_map {I : Subgroup G} {Φ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) (g : G) :
@@ -664,6 +751,7 @@ theorem conj_mem_normalizer_map {I : Subgroup G} {Φ : G}
   exact ⟨Φ⁻¹ * τ * Φ, hconj, by
     calc g * (Φ⁻¹ * τ * Φ) * g⁻¹ = (g * Φ * g⁻¹)⁻¹ * (g * τ * g⁻¹) * (g * Φ * g⁻¹) := by group
       _ = h := by rw [hEq]; group⟩
+
 private lemma apply_mem_invariants_conj_map (ρ : Representation E G V) (I : Subgroup G) (g : G)
     (v : invariants (ρ.comp I.subtype)) :
     ρ g v.1 ∈ invariants (ρ.comp (I.map (MulAut.conj g : G →* G)).subtype) := by
@@ -672,6 +760,7 @@ private lemma apply_mem_invariants_conj_map (ρ : Representation E G V) (I : Sub
   rw [MulAut.conj_apply, ← mul_apply_eq_comp, ← map_mul, show g * τ * g⁻¹ * g = g * τ by group,
     map_mul, mul_apply_eq_comp]
   exact congrArg (ρ g) (v.2 ⟨τ, hτ⟩)
+
 private lemma apply_inv_mem_invariants_of_conj_map (ρ : Representation E G V) (I : Subgroup G)
     (g : G) (w : invariants (ρ.comp (I.map (MulAut.conj g : G →* G)).subtype)) :
     ρ g⁻¹ w.1 ∈ invariants (ρ.comp I.subtype) := by
@@ -681,6 +770,7 @@ private lemma apply_inv_mem_invariants_of_conj_map (ρ : Representation E G V) (
   rw [← mul_apply_eq_comp, ← map_mul, show τ * g⁻¹ = g⁻¹ * (g * τ * g⁻¹) by group, map_mul,
     mul_apply_eq_comp]
   exact congrArg (ρ g⁻¹) (w.2 ⟨g * τ * g⁻¹, hmem⟩)
+
 /-- Canonical `E`-linear isomorphism `V^I ≃ₗ[E] V^{g I g⁻¹}` induced by `ρ g`. -/
 noncomputable def conjInvariantsEquiv (ρ : Representation E G V) (I : Subgroup G) (g : G) :
     invariants (ρ.comp I.subtype) ≃ₗ[E]
@@ -693,15 +783,18 @@ noncomputable def conjInvariantsEquiv (ρ : Representation E G V) (I : Subgroup 
     change ρ g⁻¹ (ρ g x.1) = x.1; rw [← mul_apply_eq_comp, ← map_mul]; simp
   right_inv y := Subtype.ext <| by
     change ρ g (ρ g⁻¹ y.1) = y.1; rw [← mul_apply_eq_comp, ← map_mul]; simp
+
 /-- Underlying action of `conjInvariantsEquiv ρ I g` on `V^I`. -/
 @[simp, grind =] theorem coe_conjInvariantsEquiv_apply (ρ : Representation E G V) (I : Subgroup G)
     (g : G) (v : invariants (ρ.comp I.subtype)) :
     (ρ.conjInvariantsEquiv I g v : V) = ρ g v.1 := by rfl
+
 /-- Underlying inverse action of `(conjInvariantsEquiv ρ I g).symm` on `V^{g I g⁻¹}`. -/
 @[simp, grind =] theorem coe_conjInvariantsEquiv_symm_apply (ρ : Representation E G V)
     (I : Subgroup G) (g : G)
     (w : invariants (ρ.comp (I.map (MulAut.conj g : G →* G)).subtype)) :
     ((ρ.conjInvariantsEquiv I g).symm w : V) = ρ g⁻¹ w.1 := by rfl
+
 /-- `conjInvariantsEquiv ρ I g` intertwines `inertiaFrobeniusEndo` at `(I, Φ)` with
 `inertiaFrobeniusEndo` at `(g I g⁻¹, g Φ g⁻¹)`. -/
 theorem conjInvariantsEquiv_inertiaFrobeniusEndo (ρ : Representation E G V) {I : Subgroup G}
@@ -721,34 +814,41 @@ variable {E G V : Type*} [Field E] [Group G] [AddCommGroup V] [Module E V] [Fini
 noncomputable def localEulerPoly (ρ : Representation E G V) {I : Subgroup G} {Φ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) : E[X] :=
   LinearMap.projectiveCharpolyRev (ρ.inertiaFrobeniusEndo hΦ)
+
 /-- Definitional expansion of `ρ.localEulerPoly hΦ` as `projectiveCharpolyRev` of
 `ρ.inertiaFrobeniusEndo hΦ`. -/
 theorem localEulerPoly_def (ρ : Representation E G V) {I : Subgroup G} {Φ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) :
     ρ.localEulerPoly hΦ = LinearMap.projectiveCharpolyRev (ρ.inertiaFrobeniusEndo hΦ) := by rfl
+
 /-- Explicit determinant formula `det(1 - X • ρ^I(Φ))` on `E[X] ⊗[E] V^I` for `localEulerPoly`. -/
 theorem localEulerPoly_eq_det (ρ : Representation E G V) {I : Subgroup G} {Φ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) : ρ.localEulerPoly hΦ =
       LinearMap.det (1 - (X : E[X]) • (ρ.inertiaFrobeniusEndo hΦ).baseChange E[X]) := by
   rw [localEulerPoly_def, LinearMap.projectiveCharpolyRev_def, LinearMap.projectiveDet_eq_det]
+
 /-- The constant coefficient of `localEulerPoly` is `1`. -/
 @[simp] theorem coeff_localEulerPoly_zero (ρ : Representation E G V) {I : Subgroup G} {Φ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) : (ρ.localEulerPoly hΦ).coeff 0 = 1 := by
   rw [localEulerPoly_def]; exact (ρ.inertiaFrobeniusEndo hΦ).coeff_projectiveCharpolyRev_zero
+
 /-- Evaluating `localEulerPoly` at `X = 0` yields `1`. -/
 @[simp] theorem eval_zero_localEulerPoly (ρ : Representation E G V) {I : Subgroup G} {Φ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) : (ρ.localEulerPoly hΦ).eval 0 = 1 :=
   (Polynomial.coeff_zero_eq_eval_zero _).symm.trans (ρ.coeff_localEulerPoly_zero hΦ)
+
 /-- Right-multiplying `Φ` by `τ ∈ I` leaves `localEulerPoly` unchanged. -/
 theorem localEulerPoly_mul_right (ρ : Representation E G V) {I : Subgroup G} {Φ τ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) (hτ : τ ∈ I) : ρ.localEulerPoly
       ((Subgroup.normalizer (I : Set G)).mul_mem hΦ (Subgroup.le_normalizer hτ)) =
     ρ.localEulerPoly hΦ := congrArg _ (ρ.inertiaFrobeniusEndo_mul_right hΦ hτ)
+
 /-- Left-multiplying `Φ` by `τ ∈ I` leaves `localEulerPoly` unchanged. -/
 theorem localEulerPoly_mul_left (ρ : Representation E G V) {I : Subgroup G} {Φ τ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) (hτ : τ ∈ I) : ρ.localEulerPoly
       ((Subgroup.normalizer (I : Set G)).mul_mem (Subgroup.le_normalizer hτ) hΦ) =
     ρ.localEulerPoly hΦ := congrArg _ (ρ.inertiaFrobeniusEndo_mul_left hΦ hτ)
+
 /-- **Global conjugation invariance of local Artin inverse Euler polynomials.** -/
 theorem localEulerPoly_conj (ρ : Representation E G V) {I : Subgroup G} {Φ : G}
     (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) (g : G) :
@@ -758,6 +858,7 @@ theorem localEulerPoly_conj (ρ : Representation E G V) {I : Subgroup G} {Φ : G
       (ρ.conjInvariantsEquiv I g) (f := ρ.inertiaFrobeniusEndo hΦ)
       (g := ρ.inertiaFrobeniusEndo (conj_mem_normalizer_map hΦ g))
       (fun v ↦ (ρ.conjInvariantsEquiv_inertiaFrobeniusEndo hΦ g v).symm)
+
 /-- When `ρ` is unramified on `I`, `localEulerPoly` coincides with `projectiveCharpolyRev (ρ Φ)`. -/
 theorem IsUnramifiedOn.localEulerPoly_eq {ρ : Representation E G V} {I : Subgroup G}
     (hI : ρ.IsUnramifiedOn I) {Φ : G} (hΦ : Φ ∈ Subgroup.normalizer (I : Set G)) :
@@ -767,6 +868,7 @@ theorem IsUnramifiedOn.localEulerPoly_eq {ρ : Representation E G V} {I : Subgro
   simpa only [_root_.Representation.localEulerPoly_def, Polynomial.map_id] using
     (LinearMap.projectiveCharpolyRev_eq_map_of_comp_eq (θ := RingHom.id E) (θ' := RingHom.id E)
       eSub (f := ρ.inertiaFrobeniusEndo hΦ) (g := ρ Φ) (fun _ ↦ rfl)).symm
+
 /-- **Direct-sum multiplicativity of local Artin inverse Euler polynomials.** -/
 theorem localEulerPoly_prod {V₂ : Type*} [AddCommGroup V₂] [Module E V₂]
     [FiniteDimensional E V₂] (ρ₁ : Representation E G V) (ρ₂ : Representation E G V₂)
@@ -810,6 +912,7 @@ theorem exists_isArtin_and_ne_one :
   change (zmodTwoSignCharacterRat (Multiplicative.ofAdd (1 : ZMod 2)) : ℚ) = 1 at hval
   rw [zmodTwoSignCharacterRat_ofAdd_one] at hval
   norm_num at hval
+
 /-- Negative witness on `ℕ → Multiplicative ℤ` over `ℚ` whose kernel `{1}` is not open. -/
 theorem exists_not_isArtin :
     ∃ ρ : Representation ℚ (ℕ → Multiplicative ℤ) ((ℕ → ℚ) × ℚ), ¬ ρ.IsArtin := by
@@ -834,6 +937,7 @@ theorem exists_not_isArtin :
   have hval := congrArg (fun p : (ℕ → ℚ) × ℚ ↦ p.1 m)
     (LinearMap.congr_fun (MonoidHom.mem_ker.mp (hsub hf_mem)) (0, 1))
   simp [ρ, shear, f] at hval
+
 /-- Rank-two involution parity separation over `ℚ` on `Multiplicative (ZMod 2)`. -/
 theorem exists_isOddAt_and_not_isOddAt :
     ∃ (c : Multiplicative (ZMod 2))
@@ -854,6 +958,7 @@ theorem exists_isOddAt_and_not_isOddAt :
       Module.finrank_self, pow_one, LinearMap.det_id, mul_one]
   · rw [isOddAt_iff]; change LinearMap.det (LinearMap.id : Module.End ℚ (ℚ × ℚ)) ≠ -1
     rw [LinearMap.det_id]; norm_num
+
 /-- Ramified vs. unramified `localEulerPoly` degree separation over `ℚ`. -/
 theorem exists_isUnramifiedOn_and_not_isUnramifiedOn_localEulerPoly_degree_ne :
     ∃ (I : Subgroup (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)))

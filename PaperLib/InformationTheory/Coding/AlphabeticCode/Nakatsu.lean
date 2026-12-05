@@ -56,31 +56,39 @@ open _root_.InformationTheory
 section TruncationAndNakatsuSum
 /-- Rational `i`-bit binary truncation $\lfloor 2^i x \rfloor / 2^i$. -/
 @[expose] def dyadicTruncQ (i : ℕ) (x : ℚ) : ℚ := ((⌊(2 : ℚ) ^ i * x⌋ : ℤ) : ℚ) / (2 : ℚ) ^ i
+
 lemma dyadicTruncQ_def (i : ℕ) (x : ℚ) :
     dyadicTruncQ i x = ((⌊(2 : ℚ) ^ i * x⌋ : ℤ) : ℚ) / (2 : ℚ) ^ i := rfl
+
 @[simp, grind =] lemma dyadicTruncQ_zero_right (i : ℕ) : dyadicTruncQ i 0 = 0 := by
   simp [dyadicTruncQ_def]
+
 /-- Rational binary truncation never exceeds its argument: $\mathrm{trunc}(i, x) \le x$. -/
 lemma dyadicTruncQ_le (i : ℕ) (x : ℚ) : dyadicTruncQ i x ≤ x := by
   rw [dyadicTruncQ_def, div_le_iff₀ (by positivity), mul_comm x]; exact Int.floor_le _
+
 /-- Rational binary truncation satisfies $x < \mathrm{trunc}(i, x) + 2^{-i}$. -/
 lemma lt_dyadicTruncQ_add (i : ℕ) (x : ℚ) : x < dyadicTruncQ i x + (1 / 2 : ℚ) ^ i := by
   rw [dyadicTruncQ_def, one_div_pow, ← add_div, lt_div_iff₀ (by positivity), mul_comm x]
   exact Int.lt_floor_add_one _
+
 /-- Rational binary truncation is monotone in `x`. -/
 lemma dyadicTruncQ_mono (i : ℕ) {x y : ℚ} (hxy : x ≤ y) :
     dyadicTruncQ i x ≤ dyadicTruncQ i y := by
   rw [dyadicTruncQ_def, dyadicTruncQ_def]
   exact div_le_div_of_nonneg_right (Int.cast_le.mpr
     (Int.floor_mono (mul_le_mul_of_nonneg_left hxy (by positivity)))) (by positivity)
+
 lemma dyadicTruncQ_nonneg {i : ℕ} {x : ℚ} (hx : 0 ≤ x) : 0 ≤ dyadicTruncQ i x := by
   simpa using dyadicTruncQ_mono i hx
+
 /-- Characterization of fixed points of rational `i`-bit truncation:
 $\mathrm{trunc}(i, x) = x$ iff $2^i x \in \mathbb{Z}$. -/
 theorem dyadicTruncQ_eq_self_iff (i : ℕ) (x : ℚ) :
     dyadicTruncQ i x = x ↔ ∃ k : ℤ, (2 : ℚ) ^ i * x = k := by
   rw [dyadicTruncQ_def, div_eq_iff (by positivity), mul_comm x]
   exact ⟨fun h ↦ ⟨⌊(2 : ℚ) ^ i * x⌋, h.symm⟩, fun ⟨k, hk⟩ ↦ by rw [hk, Int.floor_intCast]⟩
+
 private lemma dyadicTruncQ_add_pow_le_of_lt {i : ℕ} {x y : ℚ} (hxy : x < y)
     (hy : ∃ k : ℤ, (2 : ℚ) ^ i * y = k) : dyadicTruncQ i x + (1 / 2 : ℚ) ^ i ≤ y := by
   rcases hy with ⟨k, hk⟩; have hpow : (0 : ℚ) < (2 : ℚ) ^ i := by positivity
@@ -92,8 +100,10 @@ private lemma dyadicTruncQ_add_pow_le_of_lt {i : ℕ} {x y : ℚ} (hxy : x < y)
 /-- Real `i`-bit binary truncation $\lfloor 2^i x \rfloor / 2^i$. -/
 @[expose] noncomputable def dyadicTrunc (i : ℕ) (x : ℝ) : ℝ :=
   ((⌊(2 : ℝ) ^ i * x⌋ : ℤ) : ℝ) / (2 : ℝ) ^ i
+
 lemma dyadicTrunc_def (i : ℕ) (x : ℝ) :
     dyadicTrunc i x = ((⌊(2 : ℝ) ^ i * x⌋ : ℤ) : ℝ) / (2 : ℝ) ^ i := rfl
+
 @[simp, grind =] lemma coe_dyadicTruncQ (i : ℕ) (x : ℚ) :
     (dyadicTruncQ i x : ℝ) = dyadicTrunc i (x : ℝ) := by
   rw [dyadicTruncQ_def, dyadicTrunc_def]
@@ -102,23 +112,29 @@ lemma dyadicTrunc_def (i : ℕ) (x : ℝ) :
     exact ⟨by exact_mod_cast Int.floor_le ((2 : ℚ) ^ i * x),
       by exact_mod_cast Int.lt_floor_add_one ((2 : ℚ) ^ i * x)⟩
   push_cast [hfl]; rfl
+
 @[simp, grind =] lemma dyadicTrunc_zero_right (i : ℕ) : dyadicTrunc i 0 = 0 := by
   simp [dyadicTrunc_def]
+
 /-- Real binary truncation never exceeds its argument: $\mathrm{trunc}(i, x) \le x$. -/
 lemma dyadicTrunc_le (i : ℕ) (x : ℝ) : dyadicTrunc i x ≤ x := by
   rw [dyadicTrunc_def, div_le_iff₀ (by positivity), mul_comm x]; exact Int.floor_le _
+
 /-- Real binary truncation satisfies $x < \mathrm{trunc}(i, x) + 2^{-i}$. -/
 lemma lt_dyadicTrunc_add (i : ℕ) (x : ℝ) : x < dyadicTrunc i x + (1 / 2 : ℝ) ^ i := by
   rw [dyadicTrunc_def, one_div_pow, ← add_div, lt_div_iff₀ (by positivity), mul_comm x]
   exact Int.lt_floor_add_one _
+
 /-- Real binary truncation is monotone in `x`. -/
 lemma dyadicTrunc_mono (i : ℕ) {x y : ℝ} (hxy : x ≤ y) :
     dyadicTrunc i x ≤ dyadicTrunc i y := by
   rw [dyadicTrunc_def, dyadicTrunc_def]
   exact div_le_div_of_nonneg_right (Int.cast_le.mpr
     (Int.floor_mono (mul_le_mul_of_nonneg_left hxy (by positivity)))) (by positivity)
+
 lemma dyadicTrunc_nonneg {i : ℕ} {x : ℝ} (hx : 0 ≤ x) : 0 ≤ dyadicTrunc i x := by
   simpa using dyadicTrunc_mono i hx
+
 /-- Characterization of fixed points of real `i`-bit truncation:
 $\mathrm{trunc}(i, x) = x$ iff $2^i x \in \mathbb{Z}$. -/
 theorem dyadicTrunc_eq_self_iff (i : ℕ) (x : ℝ) :
@@ -130,15 +146,20 @@ theorem dyadicTrunc_eq_self_iff (i : ℕ) (x : ℝ) :
 `dyadicTruncQ (min a b) s + (1 / 2 : ℚ) ^ min a b`. -/
 @[expose] def nakatsuSumStep (a b : ℕ) (s : ℚ) : ℚ :=
   dyadicTruncQ (min a b) s + (1 / 2 : ℚ) ^ min a b
+
 lemma nakatsuSumStep_def (a b : ℕ) (s : ℚ) :
     nakatsuSumStep a b s = dyadicTruncQ (min a b) s + (1 / 2 : ℚ) ^ min a b := rfl
+
 lemma lt_nakatsuSumStep (a b : ℕ) (s : ℚ) : s < nakatsuSumStep a b s :=
   lt_dyadicTruncQ_add (min a b) s
+
 lemma nakatsuSumStep_le (a b : ℕ) (s : ℚ) : nakatsuSumStep a b s ≤ s + (1 / 2 : ℚ) ^ min a b := by
   rw [nakatsuSumStep_def]; linarith [dyadicTruncQ_le (min a b) s]
+
 lemma nakatsuSumStep_mono (a b : ℕ) {s t : ℚ} (hst : s ≤ t) :
     nakatsuSumStep a b s ≤ nakatsuSumStep a b t := by
   rw [nakatsuSumStep_def, nakatsuSumStep_def]; linarith [dyadicTruncQ_mono (min a b) hst]
+
 private lemma exists_nat_two_pow_mul_nakatsuSumStep {a b : ℕ} {s : ℚ} (hs : 0 ≤ s) :
     ∃ N : ℕ, (2 : ℚ) ^ b * nakatsuSumStep a b s = N := by
   have hmin : min a b ≤ b := min_le_right a b
@@ -161,16 +182,21 @@ private lemma exists_nat_two_pow_mul_nakatsuSumStep {a b : ℕ} {s : ℚ} (hs : 
   Nat.rec (motive := fun k ↦ k < m → ℚ) (fun _ ↦ 0)
     (fun k ih hk ↦ nakatsuSumStep (L ⟨k, Nat.lt_of_succ_lt hk⟩) (L ⟨k + 1, hk⟩)
       (ih (Nat.lt_of_succ_lt hk))) i.1 i.2
+
 @[simp] lemma nakatsuSum_zero {m : ℕ} [NeZero m] (L : Fin m → ℕ) : nakatsuSum L 0 = 0 := by
   rw [show (0 : Fin m) = ⟨0, NeZero.pos m⟩ from Fin.ext (Fin.val_zero m)]; rfl
+
 lemma nakatsuSum_mk_zero {m : ℕ} (hm : 0 < m) (L : Fin m → ℕ) :
     nakatsuSum L ⟨0, hm⟩ = 0 := rfl
+
 lemma nakatsuSum_succ {m : ℕ} (L : Fin m → ℕ) (k : ℕ) (hk : k + 1 < m) :
     nakatsuSum L ⟨k + 1, hk⟩ = nakatsuSumStep (L ⟨k, Nat.lt_of_succ_lt hk⟩) (L ⟨k + 1, hk⟩)
       (nakatsuSum L ⟨k, Nat.lt_of_succ_lt hk⟩) := rfl
+
 private lemma nakatsuSum_lt_succ {m : ℕ} (L : Fin m → ℕ) (k : ℕ) (hk : k + 1 < m) :
     nakatsuSum L ⟨k, Nat.lt_of_succ_lt hk⟩ < nakatsuSum L ⟨k + 1, hk⟩ := by
   rw [nakatsuSum_succ]; exact lt_nakatsuSumStep _ _ _
+
 /-- Strict monotonicity of Nakatsu's cumulative sum: `0 = sm(L, 0) < sm(L, 1) < ...`. -/
 theorem nakatsuSum_strictMono {m : ℕ} (L : Fin m → ℕ) : StrictMono (nakatsuSum L) := by
   intro i j hij
@@ -182,16 +208,19 @@ theorem nakatsuSum_strictMono {m : ℕ} (L : Fin m → ℕ) : StrictMono (nakats
       · exact nakatsuSum_lt_succ L i.1 hb
       · exact (ih (Nat.lt_of_succ_lt hb) hib).trans (nakatsuSum_lt_succ L b hb)
   exact hind j.1 j.2 hij
+
 /-- Nakatsu's cumulative sum is nonnegative at every index `i : Fin m`. -/
 lemma nakatsuSum_nonneg {m : ℕ} (L : Fin m → ℕ) (i : Fin m) : 0 ≤ nakatsuSum L i := by
   rw [← nakatsuSum_mk_zero i.pos L]
   exact (nakatsuSum_strictMono L).monotone (Fin.mk_le_mk.mpr (Nat.zero_le i.1))
+
 /-- Single-step upper bound on Nakatsu's cumulative sum:
 $\mathrm{sm}(L, k + 2) \le \mathrm{sm}(L, k + 1) + 2^{-\min(\ell_k, \ell_{k+1})}$. -/
 lemma nakatsuSum_le_add_pow {m : ℕ} (L : Fin m → ℕ) (k : ℕ) (hk : k + 1 < m) :
     nakatsuSum L ⟨k + 1, hk⟩ ≤ nakatsuSum L ⟨k, Nat.lt_of_succ_lt hk⟩ +
       (1 / 2 : ℚ) ^ min (L ⟨k, Nat.lt_of_succ_lt hk⟩) (L ⟨k + 1, hk⟩) := by
   rw [nakatsuSum_succ]; exact nakatsuSumStep_le _ _ _
+
 /-- Dyadic integrality of Nakatsu's cumulative sum:
 $2^{\ell_i}\, \mathrm{sm}(L, i + 1) \in \mathbb{N}$ for every index `i : Fin m`. -/
 theorem exists_nat_two_pow_mul_nakatsuSum {m : ℕ} (L : Fin m → ℕ) (i : Fin m) :
@@ -201,6 +230,7 @@ theorem exists_nat_two_pow_mul_nakatsuSum {m : ℕ} (L : Fin m → ℕ) (i : Fin
   | succ k =>
     rw [nakatsuSum_succ]
     exact exists_nat_two_pow_mul_nakatsuSumStep (nakatsuSum_nonneg L ⟨k, Nat.lt_of_succ_lt hk⟩)
+
 /-- Fixed-point property of Nakatsu's cumulative sum under `L i`-bit truncation:
 $\mathrm{trunc}(\ell_i, \mathrm{sm}(L, i + 1)) = \mathrm{sm}(L, i + 1)$. -/
 theorem dyadicTruncQ_length_nakatsuSum {m : ℕ} (L : Fin m → ℕ) (i : Fin m) :
@@ -216,12 +246,16 @@ Returns `0` outside `[1, L.length]`. -/
   | k + 2 => if h : k + 1 < L.length then
       nakatsuSumStep (L[k]'(Nat.lt_of_succ_lt h)) (L[k + 1]'h) (nakatsuSumList L (k + 1))
     else 0
+
 @[simp] lemma nakatsuSumList_zero (L : List ℕ) : nakatsuSumList L 0 = 0 := rfl
+
 @[simp] lemma nakatsuSumList_one (L : List ℕ) : nakatsuSumList L 1 = 0 := rfl
+
 lemma nakatsuSumList_succ_of_lt (L : List ℕ) {k : ℕ} (hk : k + 1 < L.length) :
     nakatsuSumList L (k + 2) =
       nakatsuSumStep (L[k]'(Nat.lt_of_succ_lt hk)) (L[k + 1]'hk) (nakatsuSumList L (k + 1)) := by
   simp [nakatsuSumList, hk]
+
 /-- Bridge between the 1-based list interface `nakatsuSumList L k` (`1 ≤ k ≤ L.length`) and the
 0-based `Fin L.length` interface `nakatsuSum`. -/
 theorem nakatsuSumList_eq_nakatsuSum (L : List ℕ) {k : ℕ} (hk1 : 1 ≤ k) (hk2 : k ≤ L.length) :
@@ -234,6 +268,7 @@ theorem nakatsuSumList_eq_nakatsuSum (L : List ℕ) {k : ℕ} (hk1 : 1 ≤ k) (h
       have hk_lt : k + 1 < L.length := by omega
       rw [nakatsuSumList_succ_of_lt L hk_lt]; simp only [Nat.add_sub_cancel]
       rw [nakatsuSum_succ, ih (by omega) (by omega)]; simp
+
 /-- Specialization of `nakatsuSumList_eq_nakatsuSum` to `List.ofFn L`. -/
 theorem nakatsuSumList_ofFn_eq_nakatsuSum {m : ℕ} (L : Fin m → ℕ) (i : Fin m) :
     nakatsuSumList (List.ofFn L) (i.1 + 1) = nakatsuSum L i := by
@@ -258,9 +293,12 @@ section DyadicWordsAndSeparation
 /-- Rational dyadic value $\mathrm{val}_2(w) = \sum_{r=0}^{|w|-1} w_r 2^{-(r+1)} \in [0, 1)$. -/
 @[expose] def dyadicWordValQ (w : List Bool) : ℚ :=
   ∑ r : Fin w.length, if w[r] then (1 / 2 : ℚ) ^ (r.1 + 1) else 0
+
 lemma dyadicWordValQ_def (w : List Bool) :
     dyadicWordValQ w = ∑ r : Fin w.length, if w[r] then (1 / 2 : ℚ) ^ (r.1 + 1) else 0 := rfl
+
 @[simp, grind =] lemma dyadicWordValQ_nil : dyadicWordValQ [] = 0 := by simp [dyadicWordValQ_def]
+
 @[simp, grind =] lemma dyadicWordValQ_cons (b : Bool) (w : List Bool) :
     dyadicWordValQ (b :: w) = (if b then (1 / 2 : ℚ) else 0) + (1 / 2 : ℚ) * dyadicWordValQ w := by
   rw [dyadicWordValQ_def, dyadicWordValQ_def]; simp only [List.length_cons]
@@ -269,6 +307,7 @@ lemma dyadicWordValQ_def (w : List Bool) :
   · refine Finset.sum_congr rfl fun j _ ↦ ?_
     simp only [Fin.getElem_fin, Fin.val_succ, List.getElem_cons_succ]
     by_cases h : w[j.1] = true <;> simp [h, pow_succ', mul_comm]
+
 lemma dyadicWordValQ_append (u v : List Bool) :
     dyadicWordValQ (u ++ v) = dyadicWordValQ u + (1 / 2 : ℚ) ^ u.length * dyadicWordValQ v := by
   induction u with
@@ -276,9 +315,11 @@ lemma dyadicWordValQ_append (u v : List Bool) :
   | cons b u ih =>
     rw [List.cons_append, dyadicWordValQ_cons, dyadicWordValQ_cons, ih, List.length_cons,
       pow_succ']; ring
+
 /-- Every rational dyadic word value is nonnegative. -/
 lemma dyadicWordValQ_nonneg (w : List Bool) : 0 ≤ dyadicWordValQ w := by
   rw [dyadicWordValQ_def]; exact Finset.sum_nonneg fun r _ ↦ by split_ifs <;> positivity
+
 lemma dyadicWordValQ_add_pow_le_one (w : List Bool) :
     dyadicWordValQ w + (1 / 2 : ℚ) ^ w.length ≤ 1 := by
   induction w with
@@ -286,9 +327,11 @@ lemma dyadicWordValQ_add_pow_le_one (w : List Bool) :
   | cons b w ih =>
     rw [dyadicWordValQ_cons, List.length_cons, pow_succ']
     cases b <;> simp only [Bool.false_eq_true, ↓reduceIte, zero_add] <;> linarith
+
 /-- Every rational dyadic word value lies strictly below `1`. -/
 lemma dyadicWordValQ_lt_one (w : List Bool) : dyadicWordValQ w < 1 := by
   linarith [dyadicWordValQ_add_pow_le_one w, (by positivity : (0 : ℚ) < (1 / 2 : ℚ) ^ w.length)]
+
 /-- Multiplying `dyadicWordValQ w` by $2^{|w|}$ produces a natural number. -/
 lemma exists_nat_two_pow_mul_dyadicWordValQ (w : List Bool) :
     ∃ N : ℕ, (2 : ℚ) ^ w.length * dyadicWordValQ w = N := by
@@ -304,6 +347,7 @@ lemma exists_nat_two_pow_mul_dyadicWordValQ (w : List Bool) :
       calc (2 : ℚ) * (2 : ℚ) ^ w.length * ((1 / 2 : ℚ) + (1 / 2 : ℚ) * dyadicWordValQ w)
           = (2 : ℚ) ^ w.length + (2 : ℚ) ^ w.length * dyadicWordValQ w := by ring
         _ = ((2 ^ w.length + N : ℕ) : ℚ) := by rw [hN]; push_cast; ring
+
 /-- Prefix monotonicity of dyadic word values: if $u \preceq_{\mathrm{pref}} v$, then
 $\mathrm{val}_2(u) \le \mathrm{val}_2(v)$. -/
 lemma dyadicWordValQ_le_of_prefix {u v : List Bool} (h : u <+: v) :
@@ -311,6 +355,7 @@ lemma dyadicWordValQ_le_of_prefix {u v : List Bool} (h : u <+: v) :
   rcases h with ⟨t, rfl⟩; rw [dyadicWordValQ_append]
   linarith [mul_nonneg (by positivity : (0 : ℚ) ≤ (1 / 2 : ℚ) ^ u.length)
     (dyadicWordValQ_nonneg t)]
+
 /-- Prefix interval containment on upper endpoints: if $u \preceq_{\mathrm{pref}} v$, then
 $\mathrm{val}_2(v) + 2^{-|v|} \le \mathrm{val}_2(u) + 2^{-|u|}$. -/
 lemma dyadicWordValQ_add_pow_le_of_prefix {u v : List Bool} (h : u <+: v) :
@@ -348,6 +393,7 @@ private lemma dyadicWordValQ_sep_of_lex_not_prefix :
         · cases hlt
         · exact False.elim (hab rfl)
       | cons _ => exact False.elim (hab rfl)
+
 private lemma lex_trichotomy_of_not_prefix :
     ∀ (u v : List Bool), ¬ u <+: v → ¬ v <+: u → List.Lex (· < ·) u v ∨ List.Lex (· < ·) v u
   | [], _, h1, _ => False.elim (h1 List.nil_prefix)
@@ -362,6 +408,7 @@ private lemma lex_trichotomy_of_not_prefix :
     · cases a <;> cases b <;> first | exact False.elim (hab rfl) |
         exact Or.inl (List.Lex.rel Bool.false_lt_true) |
         exact Or.inr (List.Lex.rel Bool.false_lt_true)
+
 /-- Pairwise dyadic interval separation characterizes `IsOrderPreservingCode` over
 `[LinearOrder S]`. -/
 theorem isOrderPreservingCode_iff_dyadicWordValQ_forall_lt {S : Type*} [LinearOrder S]
@@ -387,6 +434,7 @@ theorem isOrderPreservingCode_iff_dyadicWordValQ_forall_lt {S : Type*} [LinearOr
     · linarith [hsep x y hxy, dyadicWordValQ_sep_of_lex_not_prefix hr hnp2,
         (by positivity : (0 : ℚ) < (1 / 2 : ℚ) ^ (c x).length),
         (by positivity : (0 : ℚ) < (1 / 2 : ℚ) ^ (c y).length)]
+
 /-- Adjacent rational dyadic interval separation characterizes `IsOrderPreservingCode` on `Fin m`:
 $\mathrm{val}_2(c(i)) + 2^{-|c(i)|} \le \mathrm{val}_2(c(i + 1))$ for all `i : Fin (m - 1)`. -/
 theorem isOrderPreservingCode_iff_dyadicWordValQ_sep {m : ℕ} (c : Fin m → List Bool) :
@@ -406,6 +454,7 @@ theorem isOrderPreservingCode_iff_dyadicWordValQ_sep {m : ℕ} (c : Fin m → Li
         · linarith [h ⟨b, by omega⟩, ih (Nat.lt_of_succ_lt hb) hib,
             (by positivity : (0 : ℚ) ≤ (1 / 2 : ℚ) ^ (c ⟨b, Nat.lt_of_succ_lt hb⟩).length)]
     exact hind j.1 j.2 hij
+
 /-- Adjacent real dyadic interval separation (via canonical `dyadicStart`) characterizes
 `IsOrderPreservingCode` on `Fin m`. -/
 theorem isOrderPreservingCode_iff_dyadicStart_sep {m : ℕ} (c : Fin m → List Bool) :
@@ -418,9 +467,11 @@ theorem isOrderPreservingCode_iff_dyadicStart_sep {m : ℕ} (c : Fin m → List 
       dyadicStart (c ⟨i.1, by omega⟩) + (1 / 2 : ℝ) ^ (c ⟨i.1, by omega⟩).length := by
     push_cast; rw [coe_dyadicWordValQ_eq_dyadicStart]
   rw [← hq, ← coe_dyadicWordValQ_eq_dyadicStart (c ⟨i.1 + 1, by omega⟩), Rat.cast_le]
+
 private lemma isOrderPreservingCode_comp_orderIso_iff {S' S : Type*} [Preorder S'] [Preorder S]
     (e : S' ≃o S) {c : S → List Bool} : IsOrderPreservingCode (c ∘ e) ↔ IsOrderPreservingCode c :=
   ⟨fun h ↦ by simpa [Function.comp_def] using h.comp_orderIso e.symm, fun h ↦ h.comp_orderIso e⟩
+
 /-- Adjacent rational dyadic interval separation characterizes `IsOrderPreservingCode` on any finite
 linearly ordered alphabet `S`. -/
 theorem isOrderPreservingCode_iff_dyadicWordValQ_sep_of_linearOrder {S : Type*} [Fintype S]
@@ -431,6 +482,7 @@ theorem isOrderPreservingCode_iff_dyadicWordValQ_sep_of_linearOrder {S : Type*} 
         dyadicWordValQ (c (e ⟨i.1 + 1, by omega⟩)) := by
   rw [← isOrderPreservingCode_comp_orderIso_iff (Fintype.orderIsoFinOfCardEq S rfl),
     isOrderPreservingCode_iff_dyadicWordValQ_sep]; rfl
+
 /-- Adjacent real dyadic interval separation (via canonical `dyadicStart`) characterizes
 `IsOrderPreservingCode` on any finite linearly ordered alphabet `S`. -/
 theorem isOrderPreservingCode_iff_dyadicStart_sep_of_linearOrder {S : Type*} [Fintype S]
@@ -456,11 +508,14 @@ theorem dyadicWordValQ_binWord {len n : ℕ} (hn : n < 2 ^ len) :
 /-- Canonical Nakatsu codeword of length `L i` representing `nakatsuSum L i` in binary. -/
 @[expose] def nakatsuCodeword {m : ℕ} (L : Fin m → ℕ) (i : Fin m) : List Bool :=
   PaperLib.Nat.binWord (L i) ⌊(2 : ℚ) ^ L i * nakatsuSum L i⌋₊
+
 lemma nakatsuCodeword_def {m : ℕ} (L : Fin m → ℕ) (i : Fin m) :
     nakatsuCodeword L i = PaperLib.Nat.binWord (L i) ⌊(2 : ℚ) ^ L i * nakatsuSum L i⌋₊ := rfl
+
 /-- Length of the canonical Nakatsu codeword `nakatsuCodeword L i` equals `L i`. -/
 @[simp, grind =] lemma length_nakatsuCodeword {m : ℕ} (L : Fin m → ℕ) (i : Fin m) :
     (nakatsuCodeword L i).length = L i := by simp [nakatsuCodeword_def]
+
 /-- Whenever $\mathrm{sm}(L, i + 1) < 1$, the dyadic value of `nakatsuCodeword L i` recovers
 $\mathrm{sm}(L, i + 1)$. -/
 theorem dyadicWordValQ_nakatsuCodeword {m : ℕ} (L : Fin m → ℕ) (i : Fin m)
@@ -473,6 +528,7 @@ theorem dyadicWordValQ_nakatsuCodeword {m : ℕ} (L : Fin m → ℕ) (i : Fin m)
     exact_mod_cast hq
   rw [nakatsuCodeword_def, hfl, dyadicWordValQ_binWord hlt, ← hN,
     mul_div_cancel_left₀ _ (by positivity)]
+
 private lemma nakatsuSum_sep_succ {m : ℕ} (L : Fin m → ℕ) (k : ℕ) (hk : k + 1 < m) :
     nakatsuSum L ⟨k, Nat.lt_of_succ_lt hk⟩ + (1 / 2 : ℚ) ^ L ⟨k, Nat.lt_of_succ_lt hk⟩ ≤
       nakatsuSum L ⟨k + 1, hk⟩ := by
@@ -495,6 +551,7 @@ private lemma nakatsuSum_sep_succ {m : ℕ} (L : Fin m → ℕ) (k : ℕ) (hk : 
       rw [mul_add, hN₁, one_div_pow, mul_one_div_cancel (by positivity), hpow_j]
       exact_mod_cast (Nat.succ_le_of_lt hN_lt : N₁ + 1 ≤ 2 ^ (L i - L j) * N₂)
     exact le_of_mul_le_mul_left hmul_le (by positivity)
+
 /-- Whenever $\mathrm{sm}(L, m) < 1$, `nakatsuCodeword L` is a binary alphabetic code on `Fin m`. -/
 theorem isOrderPreservingCode_nakatsuCodeword {m : ℕ} (hm : 0 < m) (L : Fin m → ℕ)
     (hsm : nakatsuSum L ⟨m - 1, by omega⟩ < 1) : IsOrderPreservingCode (nakatsuCodeword L) := by
@@ -504,6 +561,7 @@ theorem isOrderPreservingCode_nakatsuCodeword {m : ℕ} (hm : 0 < m) (L : Fin m 
   rw [length_nakatsuCodeword, dyadicWordValQ_nakatsuCodeword L _ (hle_last _),
     dyadicWordValQ_nakatsuCodeword L _ (hle_last _)]
   exact nakatsuSum_sep_succ L k.1 (by omega)
+
 /-- **Nakatsu–Yeung characterization**: for `0 < m` and `L : Fin m → ℕ`, there exists a binary
 alphabetic code realizing lengths `L` iff `nakatsuSum L ⟨m - 1, _⟩ < 1`. -/
 theorem exists_isOrderPreservingCode_length_eq_iff {m : ℕ} (hm : 0 < m) (L : Fin m → ℕ) :
@@ -536,6 +594,7 @@ theorem exists_isOrderPreservingCode_length_eq_iff {m : ℕ} (hm : 0 < m) (L : F
   · intro hsm
     exact ⟨nakatsuCodeword L, isOrderPreservingCode_nakatsuCodeword hm L hsm,
       length_nakatsuCodeword L⟩
+
 /-- **Nakatsu–Yeung characterization** for an arbitrary finite nonempty linearly ordered alphabet
 `S`, transported along `Fintype.orderIsoFinOfCardEq S rfl`. -/
 theorem exists_isOrderPreservingCode_length_eq_iff_of_linearOrder {S : Type*} [Fintype S]
@@ -549,6 +608,7 @@ theorem exists_isOrderPreservingCode_length_eq_iff_of_linearOrder {S : Type*} [F
   exact ⟨fun ⟨c, hc, hlen⟩ ↦ ⟨c ∘ e, hc.comp_orderIso e, fun i ↦ hlen (e i)⟩,
     fun ⟨c, hc, hlen⟩ ↦ ⟨c ∘ e.symm, hc.comp_orderIso e.symm, fun s ↦ by
       simpa [Function.comp_def] using hlen (e.symm s)⟩⟩
+
 /-- Nakatsu–Yeung realizability $\mathrm{sm}(L, m) < 1$ implies Kraft's inequality. -/
 theorem sum_one_div_pow_le_one_of_nakatsuSum_lt_one {m : ℕ} (hm : 0 < m) (L : Fin m → ℕ)
     (hsm : nakatsuSum L ⟨m - 1, by omega⟩ < 1) : ∑ i : Fin m, (1 / (2 : ℝ)) ^ L i ≤ 1 := by
@@ -559,14 +619,19 @@ theorem sum_one_div_pow_le_one_of_nakatsuSum_lt_one {m : ℕ} (hm : 0 < m) (L : 
 at interior indices `0 < i.1 < m - 1`. -/
 @[expose] def yeungLengths {m : ℕ} (k : Fin m → ℕ) (i : Fin m) : ℕ :=
   if 0 < i.1 ∧ i.1 < m - 1 then k i + 1 else k i
+
 lemma yeungLengths_def {m : ℕ} (k : Fin m → ℕ) (i : Fin m) :
     yeungLengths k i = if 0 < i.1 ∧ i.1 < m - 1 then k i + 1 else k i := rfl
+
 @[simp] lemma yeungLengths_zero {m : ℕ} [NeZero m] (k : Fin m → ℕ) :
     yeungLengths k 0 = k 0 := by simp [yeungLengths_def]
+
 lemma yeungLengths_last {m : ℕ} (hm : 0 < m) (k : Fin m → ℕ) :
     yeungLengths k ⟨m - 1, by omega⟩ = k ⟨m - 1, by omega⟩ := by simp [yeungLengths_def]
+
 lemma yeungLengths_interior {m : ℕ} (k : Fin m → ℕ) {i : Fin m} (hi0 : 0 < i.1)
     (him : i.1 < m - 1) : yeungLengths k i = k i + 1 := by simp [yeungLengths_def, hi0, him]
+
 private lemma fin_sum_split_endpoints {α : Type*} [AddCommMonoid α] {m : ℕ} (hm : 2 ≤ m)
     (g : Fin m → α) :
     ∑ i : Fin m, g i = g ⟨0, by omega⟩ + g ⟨m - 1, by omega⟩ +
@@ -595,6 +660,7 @@ private lemma fin_sum_split_endpoints {α : Type*} [AddCommMonoid α] {m : ℕ} 
     · intro i _ hi; have hi' : i.1 ≠ m - 1 := fun h ↦ hi (Fin.ext h); simp [g₁, hi']
     · simp
   rw [hsum, s0, sm]
+
 private lemma sum_adj_add_eq_endpoints_add_two_mul_interior {m : ℕ} (hm : 2 ≤ m)
     (f : Fin m → ℚ) :
     (∑ j : Fin (m - 1), (f ⟨j.1, by omega⟩ + f ⟨j.1 + 1, by omega⟩)) =
@@ -609,6 +675,7 @@ private lemma sum_adj_add_eq_endpoints_add_two_mul_interior {m : ℕ} (hm : 2 �
     (fun (n : ℕ) (hn : m = n + 1) (hfn : Fin m → ℚ) ↦ by
       subst hn; rw [Fin.sum_univ_succ]; rfl) (m - 1) hm1 f
   rw [Finset.sum_add_distrib]; linarith
+
 private lemma nakatsuSum_le_sum_adj_min {m : ℕ} (L : Fin m → ℕ) :
     ∀ k : ℕ, ∀ (hk : k < m), nakatsuSum L ⟨k, hk⟩ ≤
       ∑ j : Fin k, (1 / 2 : ℚ) ^ min (L ⟨j.1, by omega⟩) (L ⟨j.1 + 1, by omega⟩) := by
@@ -617,6 +684,7 @@ private lemma nakatsuSum_le_sum_adj_min {m : ℕ} (L : Fin m → ℕ) :
   | succ k ih =>
     intro hk; rw [Fin.sum_univ_castSucc]
     refine (nakatsuSum_le_add_pow L k hk).trans (add_le_add (ih (Nat.lt_of_succ_lt hk)) ?_); simp
+
 /-- **Yeung's sufficient alphabetic condition**: if `2 ≤ m` and `k : Fin m → ℕ` satisfies Kraft's
 inequality, incrementing all interior lengths yields `nakatsuSum (yeungLengths k) ⟨m - 1, _⟩ < 1`.
 -/
@@ -652,6 +720,7 @@ theorem nakatsuSum_yeungLengths_lt_one {m : ℕ} (hm : 2 ≤ m) (k : Fin m → �
       hint, ← fin_sum_split_endpoints hm (fun i ↦ (1 / 2 : ℚ) ^ k i)]
   exact h1.trans_lt (hsum_lt.trans_le (hsum_eq.le.trans (by
     exact_mod_cast (by push_cast; exact hKraft : ((∑ i : Fin m, (1 / 2 : ℚ) ^ k i : ℚ) : ℝ) ≤ 1))))
+
 /-- **Yeung's realizability corollary**: any `k : Fin m → ℕ` (`2 ≤ m`) satisfying Kraft's
 inequality yields an alphabetic code of lengths `yeungLengths k`. -/
 theorem exists_isOrderPreservingCode_yeung {m : ℕ} (hm : 2 ≤ m) (k : Fin m → ℕ)
@@ -669,15 +738,20 @@ section AlternatingAndNonDyadicBound
 -/
 @[expose] def altLengths {m : ℕ} (hm : 0 < m) (ℓ : Fin m → ℕ) (k : ℕ) (x : Fin (2 * m - 1)) : ℕ :=
   Sum.elim ℓ (fun _ ↦ k) ((altSumEquiv m hm).symm x)
+
 lemma altLengths_def {m : ℕ} (hm : 0 < m) (ℓ : Fin m → ℕ) (k : ℕ) (x : Fin (2 * m - 1)) :
     altLengths hm ℓ k x = Sum.elim ℓ (fun _ ↦ k) ((altSumEquiv m hm).symm x) := rfl
+
 @[simp, grind =] lemma altLengths_even {m : ℕ} (hm : 0 < m) (ℓ : Fin m → ℕ) (k : ℕ)
     (i : Fin m) : altLengths hm ℓ k ⟨2 * i.1, by omega⟩ = ℓ i := by simp [altLengths_def]
+
 @[simp, grind =] lemma altLengths_odd {m : ℕ} (hm : 0 < m) (ℓ : Fin m → ℕ) (k : ℕ)
     (j : Fin (m - 1)) : altLengths hm ℓ k ⟨2 * j.1 + 1, by omega⟩ = k := by simp [altLengths_def]
+
 @[simp, grind =] lemma altLengths_apply_altSumEquiv {m : ℕ} (hm : 0 < m) (ℓ : Fin m → ℕ) (k : ℕ)
     (x : Fin m ⊕ Fin (m - 1)) :
     altLengths hm ℓ k (altSumEquiv m hm x) = Sum.elim ℓ (fun _ ↦ k) x := by simp [altLengths_def]
+
 /-- **Alternating-list bound on Nakatsu's cumulative sum**: if $k \ge \ell_i$ for all `i`, then
 $\mathrm{sm}((\ell_0, k, \ell_1, \dots, \ell_{m-1}), 2m - 1) \le
 2^{-\ell_0} + 2^{-\ell_{m-1}} + 2 \sum_{0 < i < m - 1} 2^{-\ell_i}$. -/
@@ -720,19 +794,24 @@ theorem nakatsuSum_alternating_le {m : ℕ} (hm : 0 < m) (ℓ : Fin m → ℕ) (
 probability $2^{-k}$ for some $k \in \mathbb{N}$. -/
 @[expose] def IsDyadicPMF {α : Type*} (p : PMF α) : Prop :=
   ∀ x : α, p x ≠ 0 → ∃ k : ℕ, (p x).toReal = (1 / (2 : ℝ)) ^ k
+
 lemma isDyadicPMF_def {α : Type*} (p : PMF α) :
     IsDyadicPMF p = (∀ x : α, p x ≠ 0 → ∃ k : ℕ, (p x).toReal = (1 / (2 : ℝ)) ^ k) := rfl
+
 @[grind =] lemma isDyadicPMF_iff {α : Type*} {p : PMF α} :
     IsDyadicPMF p ↔ ∀ x : α, p x ≠ 0 → ∃ k : ℕ, (p x).toReal = (1 / (2 : ℝ)) ^ k := Iff.rfl
+
 /-- Every probability mass function on `Fin 1` is dyadic (with $k = 0$). -/
 lemma isDyadicPMF_fin_one (p : PMF (Fin 1)) : IsDyadicPMF p := by
   intro x _; refine ⟨0, ?_⟩
   have hsum : (p 0).toReal = 1 := by simpa using p.sum_toReal_eq_one
   rw [Subsingleton.elim x 0, hsum, pow_zero]
+
 /-- Characterization of non-dyadic `PMF`s by existence of a positive non-dyadic atom. -/
 theorem not_isDyadicPMF_iff {α : Type*} {p : PMF α} :
     ¬ IsDyadicPMF p ↔ ∃ x : α, p x ≠ 0 ∧ ∀ k : ℕ, (p x).toReal ≠ (1 / (2 : ℝ)) ^ k := by
   rw [isDyadicPMF_iff]; push Not; rfl
+
 /-- Equivalence between support positivity (`p x ≠ 0`) and real positivity (`0 < (p x).toReal`)
 in `IsDyadicPMF`. -/
 theorem forall_exists_pos_pow_half_iff {α : Type*} (p : PMF α) :
@@ -740,6 +819,7 @@ theorem forall_exists_pos_pow_half_iff {α : Type*} (p : PMF α) :
   rw [isDyadicPMF_iff]; refine forall_congr' fun x ↦ ?_
   rw [show (0 < (p x).toReal ↔ p x ≠ 0) from
     ⟨fun h h0 ↦ by simp [h0] at h, fun h ↦ ENNReal.toReal_pos h (p.apply_ne_top x)⟩]
+
 private lemma one_div_pow_shannonCodeLength_le {α : Type*} {p : PMF α} {x : α} (hx : p x ≠ 0) :
     (1 / (2 : ℝ)) ^ shannonCodeLength 2 p x ≤ (p x).toReal := by
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -752,6 +832,7 @@ private lemma one_div_pow_shannonCodeLength_le {α : Type*} {p : PMF α} {x : α
   rwa [show Real.exp (-(k : ℝ) * Real.log 2) = (1 / (2 : ℝ)) ^ k from by
     rw [← Real.exp_log (pow_pos (by norm_num : (0 : ℝ) < 1 / 2) k), Real.log_pow, one_div,
       Real.log_inv]; congr 1; ring] at hexp
+
 /-- For any non-dyadic `p : PMF α` on a finite type, the support sum of
 $2^{-\lceil -\log_2 p(x) \rceil}$ is strictly less than `1`. -/
 theorem sum_one_div_pow_ceil_lt_one_of_not_isDyadicPMF {α : Type*} [Fintype α] {p : PMF α}
@@ -769,6 +850,7 @@ theorem sum_one_div_pow_ceil_lt_one_of_not_isDyadicPMF {α : Type*} [Fintype α]
       hx₀_nd (shannonCodeLength 2 p x₀) h.symm
   exact (Finset.sum_lt_sum (fun x _ ↦ hle x) ⟨x₀, Finset.mem_univ x₀, hlt⟩).trans_eq
     p.sum_toReal_eq_one
+
 private lemma exists_nat_two_mul_mul_pow_half_lt {m : ℕ} {δ : ℝ} (hδ : 0 < δ) :
     ∃ k : ℕ, (2 * m : ℝ) * (1 / (2 : ℝ)) ^ k < δ := by
   by_cases hm0 : m = 0
@@ -785,6 +867,7 @@ private lemma exists_nat_two_mul_mul_pow_half_lt {m : ℕ} {δ : ℝ} (hδ : 0 <
       _ = δ * (K : ℝ) := mul_comm _ _
   refine ⟨K, ?_⟩
   rw [one_div_pow, mul_one_div]; exact hdiv1.trans hdiv2
+
 private lemma nonDyadic_altLengths_sm_lt_one {m : ℕ} (hm : 2 ≤ m) (φ : PMF (Fin m))
     (hnd : ¬ IsDyadicPMF φ) (hφ0 : φ ⟨0, by omega⟩ ≠ 0) (hφm : φ ⟨m - 1, by omega⟩ ≠ 0) :
     ∃ (k : ℕ), let ℓ : Fin m → ℕ := fun i ↦ if i.1 = 0 ∨ i.1 = m - 1 then shannonCodeLength 2 φ i
@@ -836,6 +919,7 @@ private lemma nonDyadic_altLengths_sm_lt_one {m : ℕ} (hm : 2 ≤ m) (φ : PMF 
   rw [ht0, htm, h2sum, ← add_assoc, ← fin_sum_split_endpoints hm gS] at hcast
   exact ⟨k, by exact_mod_cast (show (nakatsuSum (altLengths hm_pos ℓ k) ⟨2 * m - 2, by omega⟩ : ℝ) <
     1 by linarith)⟩
+
 private lemma shannonCodeLength_lt_add_one {m : ℕ} (φ : PMF (Fin m)) {i : Fin m}
     (hi : φ i ≠ 0) : (shannonCodeLength 2 φ i : ℝ) < -Real.log (φ i).toReal / Real.log 2 + 1 := by
   have hpx_pos : 0 < (φ i).toReal := ENNReal.toReal_pos hi (φ.apply_ne_top i)
@@ -843,6 +927,7 @@ private lemma shannonCodeLength_lt_add_one {m : ℕ} (φ : PMF (Fin m)) {i : Fin
   rw [shannonCodeLength_of_ne_zero 2 hi]
   exact Nat.ceil_lt_add_one (div_nonneg (neg_nonneg.mpr (Real.log_nonpos hpx_pos.le hpx_le))
     (Real.log_pos (by norm_num)).le)
+
 private lemma nonDyadic_sum_ell_le {m : ℕ} (hm : 2 ≤ m) (φ : PMF (Fin m))
     (hφ0 : φ ⟨0, by omega⟩ ≠ 0) (hφm : φ ⟨m - 1, by omega⟩ ≠ 0) (k : ℕ) :
     let ℓ : Fin m → ℕ := fun i ↦ if i.1 = 0 ∨ i.1 = m - 1 then shannonCodeLength 2 φ i
@@ -988,6 +1073,7 @@ theorem nakatsuSum_four_two_three_three :
   · rw [nakatsuCodeword_def, h1, show L 1 = 2 from rfl, hfl 2 1 _ (by norm_num)]; decide
   · rw [nakatsuCodeword_def, h2, show L 2 = 3 from rfl, hfl 3 4 _ (by norm_num)]; decide
   · rw [nakatsuCodeword_def, h3, show L 3 = 3 from rfl, hfl 3 5 _ (by norm_num)]; decide
+
 /-- Separation witness on `(2, 1, 2)`: Kraft's equality holds and a prefix-free code exists, yet
 `nakatsuSum = 1` and no binary alphabetic code realizes `(2, 1, 2)`. -/
 theorem not_exists_isOrderPreservingCode_two_one_two :
@@ -1011,6 +1097,7 @@ theorem not_exists_isOrderPreservingCode_two_one_two :
     fin_cases i <;> fin_cases j <;> simp [c] at ht ⊢
   · rw [exists_isOrderPreservingCode_length_eq_iff (by omega) L]
     change ¬ nakatsuSum L 2 < 1; rw [h2]; norm_num
+
 /-- Non-dyadic strict expected-length witness for the uniform law `(1/3, 1/3, 1/3)` on `Fin 3`. -/
 private theorem exists_fin_three_nonDyadic_orderPreservingCode_witness :
     ∃ (φ : PMF (Fin 3)) (t : LeafBinaryTree (Fin 3)),

@@ -107,13 +107,16 @@ namespace NeuralNetwork.KANLayer
 /-- Post-activation matrix `x̃_{j, i} = L.edgeAct j i (x i)` of a `KANLayer` at input `x`. -/
 @[expose] def postAct {m n : ℕ} (L : KANLayer m n) (x : Fin m → ℝ) (j : Fin n) (i : Fin m) : ℝ :=
   L.edgeAct j i (x i)
+
 lemma postAct_def {m n : ℕ} (L : KANLayer m n) (x : Fin m → ℝ) :
     L.postAct x = fun j i ↦ L.edgeAct j i (x i) := rfl
+
 @[grind =] lemma postAct_apply {m n : ℕ} (L : KANLayer m n) (x : Fin m → ℝ)
     (j : Fin n) (i : Fin m) : L.postAct x j i = L.edgeAct j i (x i) := rfl
 
 lemma eval_eq_sum_postAct {m n : ℕ} (L : KANLayer m n) (x : Fin m → ℝ) (j : Fin n) :
     L.eval x j = ∑ i : Fin m, L.postAct x j i := rfl
+
 @[simp, grind =] lemma eval_of_inDim_zero {n : ℕ} (L : KANLayer 0 n) (x : Fin 0 → ℝ) :
     L.eval x = 0 := by ext j; simp
 
@@ -123,20 +126,24 @@ lemma eval_eq_sum_postAct {m n : ℕ} (L : KANLayer m n) (x : Fin m → ℝ) (j 
 theorem continuous_eval {m n : ℕ} {L : KANLayer m n}
     (hL : ∀ j i, Continuous (L.edgeAct j i)) : Continuous L.eval :=
   HasContinuous.continuous_eval hL
+
 /-- If every edge activation `L.edgeAct j i` is continuous, then `L.evalEuclid` is continuous. -/
 theorem continuous_evalEuclid {m n : ℕ} {L : KANLayer m n}
     (hL : ∀ j i, Continuous (L.edgeAct j i)) : Continuous L.evalEuclid :=
   HasContinuous.continuous_evalEuclid hL
+
 /-- If every edge activation `L.edgeAct j i` is `ContDiff ℝ k`, then `L.eval` is
 `ContDiff ℝ k`. -/
 theorem contDiff_eval {m n : ℕ} {L : KANLayer m n} {k : WithTop ℕ∞}
     (hL : ∀ j i, ContDiff ℝ k (L.edgeAct j i)) : ContDiff ℝ k L.eval :=
   HasContDiff.contDiff_eval hL
+
 /-- If every edge activation `L.edgeAct j i` is `ContDiff ℝ k`, then `L.evalEuclid` is
 `ContDiff ℝ k`. -/
 theorem contDiff_evalEuclid {m n : ℕ} {L : KANLayer m n} {k : WithTop ℕ∞}
     (hL : ∀ j i, ContDiff ℝ k (L.edgeAct j i)) : ContDiff ℝ k L.evalEuclid :=
   HasContDiff.contDiff_evalEuclid hL
+
 /-- Explicit Fréchet derivative of `KANLayer.eval`: if each univariate edge `L.edgeAct j i` has
 scalar derivative `d j i` at `x i`, then `L.eval` has Fréchet derivative at `x` given by the
 continuous linear map associated to the Jacobian matrix `Matrix.of (fun j i ↦ d j i)`. -/
@@ -207,12 +214,15 @@ namespace KANChain
   | _, _, cons _ tail => tail.length + 1
 
 @[simp, grind =] lemma length_single {m n : ℕ} (L : KANLayer m n) : (single L).length = 1 := rfl
+
 @[simp, grind =] lemma length_cons {m k n : ℕ} (head : KANLayer m k) (tail : KANChain k n) :
     (cons head tail).length = tail.length + 1 := rfl
+
 lemma one_le_length {m n : ℕ} (c : KANChain m n) : 1 ≤ c.length := by
   cases c with
   | single _ => exact le_rfl
   | cons _ _ => exact Nat.succ_le_succ (Nat.zero_le _)
+
 lemma length_pos {m n : ℕ} (c : KANChain m n) : 0 < c.length := c.one_le_length
 
 /-- Layer width tuple `[n₀, n₁, ..., n_L]` of a `KANChain`. -/
@@ -221,11 +231,14 @@ lemma length_pos {m n : ℕ} (c : KANChain m n) : 0 < c.length := c.one_le_lengt
   | m, _, cons _ tail => m :: tail.dims
 
 @[simp, grind =] lemma dims_single {m n : ℕ} (L : KANLayer m n) : (single L).dims = [m, n] := rfl
+
 @[simp, grind =] lemma dims_cons {m k n : ℕ} (head : KANLayer m k) (tail : KANChain k n) :
     (cons head tail).dims = m :: tail.dims := rfl
+
 @[simp, grind =] lemma length_dims {m n : ℕ} (c : KANChain m n) :
     c.dims.length = c.length + 1 := by
   induction c with | single _ => rfl | cons _ _ ih => simp [ih]
+
 lemma dims_ne_nil {m n : ℕ} (c : KANChain m n) : c.dims ≠ [] := by cases c <;> simp
 
 /-- Width `n_k` at level `k` of a `KANChain`, returning `0` when `k > c.length`. -/
@@ -243,9 +256,12 @@ lemma dimAt_eq_getD {m n : ℕ} (c : KANChain m n) (k : ℕ) : c.dimAt k = c.dim
   | cons _ tail ih => cases k with | zero => rfl | succ k' => exact ih k'
 
 @[simp, grind =] lemma dimAt_zero {m n : ℕ} (c : KANChain m n) : c.dimAt 0 = m := rfl
+
 @[simp, grind =] lemma dimAt_single_one {m n : ℕ} (L : KANLayer m n) : (single L).dimAt 1 = n := rfl
+
 @[simp, grind =] lemma dimAt_cons_succ {m k n : ℕ} (head : KANLayer m k) (tail : KANChain k n)
     (i : ℕ) : (cons head tail).dimAt (i + 1) = tail.dimAt i := rfl
+
 @[simp, grind =] lemma dimAt_length {m n : ℕ} (c : KANChain m n) : c.dimAt c.length = n := by
   induction c with | single _ => rfl | cons _ _ ih => simpa using ih
 
@@ -263,6 +279,7 @@ theorem dims_eq_ofFn_dimAt {m n : ℕ} (c : KANChain m n) :
 
 @[simp, grind =] lemma edgeCount_single {m n : ℕ} (L : KANLayer m n) :
     (single L).edgeCount = n * m := rfl
+
 @[simp, grind =] lemma edgeCount_cons {m k n : ℕ} (head : KANLayer m k) (tail : KANChain k n) :
     (cons head tail).edgeCount = k * m + tail.edgeCount := rfl
 
@@ -281,14 +298,18 @@ theorem edgeCount_eq_sum_dimAt {m n : ℕ} (c : KANChain m n) :
 
 @[simp, grind =] lemma comp_single {m k n : ℕ} (c₁ : KANChain k n) (L₂ : KANLayer m k) :
     c₁.comp (single L₂) = cons L₂ c₁ := rfl
+
 @[simp, grind =] lemma comp_cons {m r k n : ℕ} (c₁ : KANChain k n) (head₂ : KANLayer m r)
     (tail₂ : KANChain r k) : c₁.comp (cons head₂ tail₂) = cons head₂ (c₁.comp tail₂) := rfl
+
 @[simp, grind =] lemma length_comp {m k n : ℕ} (c₁ : KANChain k n) (c₂ : KANChain m k) :
     (c₁.comp c₂).length = c₂.length + c₁.length := by
   induction c₂ with | single _ => simp [add_comm] | cons _ _ ih => simp [ih, add_right_comm]
+
 @[simp, grind =] lemma edgeCount_comp {m k n : ℕ} (c₁ : KANChain k n) (c₂ : KANChain m k) :
     (c₁.comp c₂).edgeCount = c₂.edgeCount + c₁.edgeCount := by
   induction c₂ with | single _ => rfl | cons _ _ ih => simp [ih, add_assoc]
+
 @[simp, grind =] lemma dims_comp {m k n : ℕ} (c₁ : KANChain k n) (c₂ : KANChain m k) :
     (c₁.comp c₂).dims = c₂.dims.dropLast ++ c₁.dims := by
   induction c₂ with
@@ -312,6 +333,7 @@ successive layer maps `KANLayer.eval`. -/
 
 @[simp, grind =] lemma realize_single {m n : ℕ} (L : KANLayer m n) (x : Fin m → ℝ) :
     (single L).realize x = L.eval x := rfl
+
 @[simp, grind =] lemma realize_cons {m k n : ℕ} (head : KANLayer m k) (tail : KANChain k n)
     (x : Fin m → ℝ) : (cons head tail).realize x = tail.realize (head.eval x) := rfl
 
@@ -325,32 +347,42 @@ successive layer maps `KANLayer.eval`. -/
 @[expose] def realizeEuclid {m n : ℕ} (c : KANChain m n)
     (x : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (c.realize x.ofLp)
+
 lemma realizeEuclid_def {m n : ℕ} (c : KANChain m n) (x : EuclideanSpace ℝ (Fin m)) :
     c.realizeEuclid x = WithLp.toLp 2 (c.realize x.ofLp) := rfl
+
 @[simp, grind =] lemma ofLp_realizeEuclid {m n : ℕ} (c : KANChain m n)
     (x : EuclideanSpace ℝ (Fin m)) : (c.realizeEuclid x).ofLp = c.realize x.ofLp := rfl
+
 @[simp, grind =] lemma realizeEuclid_comp {m k n : ℕ} (c₁ : KANChain k n) (c₂ : KANChain m k)
     (x : EuclideanSpace ℝ (Fin m)) :
     (c₁.comp c₂).realizeEuclid x = c₁.realizeEuclid (c₂.realizeEuclid x) := by ext j; simp
 
 /-- Scalar readout `(Fin m → ℝ) → ℝ` of a single-output chain `c : KANChain m 1`. -/
 @[expose] def realizeScalar {m : ℕ} (c : KANChain m 1) (x : Fin m → ℝ) : ℝ := c.realize x 0
+
 lemma realizeScalar_def {m : ℕ} (c : KANChain m 1) :
     c.realizeScalar = fun x ↦ c.realize x 0 := rfl
+
 @[grind =] lemma realizeScalar_apply {m : ℕ} (c : KANChain m 1) (x : Fin m → ℝ) :
     c.realizeScalar x = c.realize x 0 := rfl
 
 /-- Two-layer KAN chain constructor `cons inner (single outer)` of shape `[m, h, n]`. -/
 @[expose] def twoLayer {m h n : ℕ} (inner : KANLayer m h) (outer : KANLayer h n) : KANChain m n :=
   cons inner (single outer)
+
 lemma twoLayer_def {m h n : ℕ} (inner : KANLayer m h) (outer : KANLayer h n) :
     twoLayer inner outer = cons inner (single outer) := rfl
+
 @[simp, grind =] lemma length_twoLayer {m h n : ℕ} (inner : KANLayer m h) (outer : KANLayer h n) :
     (twoLayer inner outer).length = 2 := rfl
+
 @[simp, grind =] lemma dims_twoLayer {m h n : ℕ} (inner : KANLayer m h) (outer : KANLayer h n) :
     (twoLayer inner outer).dims = [m, h, n] := rfl
+
 @[simp, grind =] lemma edgeCount_twoLayer {m h n : ℕ} (inner : KANLayer m h)
     (outer : KANLayer h n) : (twoLayer inner outer).edgeCount = h * m + n * h := rfl
+
 @[simp, grind =] lemma realize_twoLayer {m h n : ℕ} (inner : KANLayer m h) (outer : KANLayer h n)
     (x : Fin m → ℝ) : (twoLayer inner outer).realize x = outer.eval (inner.eval x) := rfl
 
@@ -381,10 +413,12 @@ theorem realizeScalar_fourLayer {n₀ n₁ n₂ n₃ : ℕ}
 
 lemma allContinuous_single {m n : ℕ} (L : KANLayer m n) :
     (single L).AllContinuous ↔ ∀ j i, Continuous (L.edgeAct j i) := Iff.rfl
+
 lemma allContinuous_cons {m k n : ℕ} (head : KANLayer m k)
     (tail : KANChain k n) :
     (cons head tail).AllContinuous ↔
       (∀ j i, Continuous (head.edgeAct j i)) ∧ tail.AllContinuous := Iff.rfl
+
 lemma allContinuous_twoLayer {m h n : ℕ} (inner : KANLayer m h)
     (outer : KANLayer h n) :
     (twoLayer inner outer).AllContinuous ↔
@@ -419,10 +453,12 @@ theorem continuous_realizeScalar {m : ℕ} {c : KANChain m 1} (hc : c.AllContinu
 
 lemma allContDiff_single {m n : ℕ} (k : WithTop ℕ∞) (L : KANLayer m n) :
     (single L).AllContDiff k ↔ ∀ j i, ContDiff ℝ k (L.edgeAct j i) := Iff.rfl
+
 lemma allContDiff_cons {m r n : ℕ} (k : WithTop ℕ∞) (head : KANLayer m r)
     (tail : KANChain r n) :
     (cons head tail).AllContDiff k ↔
       (∀ j i, ContDiff ℝ k (head.edgeAct j i)) ∧ tail.AllContDiff k := Iff.rfl
+
 lemma allContDiff_twoLayer {m h n : ℕ} (k : WithTop ℕ∞)
     (inner : KANLayer m h) (outer : KANLayer h n) :
     (twoLayer inner outer).AllContDiff k ↔
@@ -459,10 +495,12 @@ theorem contDiff_realizeScalar {m : ℕ} {c : KANChain m 1} {k : WithTop ℕ∞}
 
 lemma allDifferentiable_single {m n : ℕ} (L : KANLayer m n) :
     (single L).AllDifferentiable ↔ ∀ j i, Differentiable ℝ (L.edgeAct j i) := Iff.rfl
+
 lemma allDifferentiable_cons {m k n : ℕ} (head : KANLayer m k)
     (tail : KANChain k n) :
     (cons head tail).AllDifferentiable ↔
       (∀ j i, Differentiable ℝ (head.edgeAct j i)) ∧ tail.AllDifferentiable := Iff.rfl
+
 lemma allDifferentiable_twoLayer {m h n : ℕ} (inner : KANLayer m h)
     (outer : KANLayer h n) :
     (twoLayer inner outer).AllDifferentiable ↔
@@ -517,19 +555,26 @@ namespace KAN
 
 /-- Single-layer bundled `KAN` built from `L : KANLayer m n`. -/
 @[expose] def single {m n : ℕ} (L : KANLayer m n) : KAN := ⟨m, n, KANChain.single L⟩
+
 /-- Two-layer bundled `KAN` of shape `[m, h, n]`. -/
 @[expose] def twoLayer {m h n : ℕ} (inner : KANLayer m h) (outer : KANLayer h n) : KAN :=
   ⟨m, n, KANChain.twoLayer inner outer⟩
+
 /-- Depth (number of `KANLayer`s `L ≥ 1`) of a bundled `KAN`. -/
 @[expose] def length (Φ : KAN) : ℕ := Φ.chain.length
+
 /-- Width tuple `[n₀, n₁, ..., n_L]` of a bundled `KAN`. -/
 @[expose] def dims (Φ : KAN) : List ℕ := Φ.chain.dims
+
 /-- Width `n_k` at level `k` of a bundled `KAN`. -/
 @[expose] def dimAt (Φ : KAN) (k : ℕ) : ℕ := Φ.chain.dimAt k
+
 /-- Total number of univariate edge activations in a bundled `KAN`. -/
 @[expose] def edgeCount (Φ : KAN) : ℕ := Φ.chain.edgeCount
+
 /-- Coordinatewise realization `(Fin Φ.inDim → ℝ) → (Fin Φ.outDim → ℝ)` of a bundled `KAN`. -/
 @[expose] def realize (Φ : KAN) (x : Fin Φ.inDim → ℝ) : Fin Φ.outDim → ℝ := Φ.chain.realize x
+
 /-- Euclidean realization `EuclideanSpace ℝ (Fin Φ.inDim) → EuclideanSpace ℝ (Fin Φ.outDim)` of a
 bundled `KAN`. -/
 @[expose] def realizeEuclid (Φ : KAN)
@@ -538,42 +583,56 @@ bundled `KAN`. -/
 
 @[simp, grind =] lemma length_mk (m n : ℕ) (c : KANChain m n) : (KAN.mk m n c).length = c.length :=
   rfl
+
 @[simp, grind =] lemma dims_mk (m n : ℕ) (c : KANChain m n) : (KAN.mk m n c).dims = c.dims := rfl
+
 @[simp, grind =] lemma dimAt_mk (m n : ℕ) (c : KANChain m n) (k : ℕ) :
     (KAN.mk m n c).dimAt k = c.dimAt k := rfl
+
 @[simp, grind =] lemma edgeCount_mk (m n : ℕ) (c : KANChain m n) :
     (KAN.mk m n c).edgeCount = c.edgeCount := rfl
+
 @[simp, grind =] lemma realize_mk (m n : ℕ) (c : KANChain m n) (x : Fin m → ℝ) :
     (KAN.mk m n c).realize x = c.realize x := rfl
+
 @[simp, grind =] lemma realizeEuclid_mk (m n : ℕ) (c : KANChain m n)
     (x : EuclideanSpace ℝ (Fin m)) : (KAN.mk m n c).realizeEuclid x = c.realizeEuclid x := rfl
+
 @[simp, grind =] lemma dims_twoLayer {m h n : ℕ} (inner : KANLayer m h) (outer : KANLayer h n) :
     (twoLayer inner outer).dims = [m, h, n] := rfl
+
 @[simp, grind =] lemma length_twoLayer {m h n : ℕ} (inner : KANLayer m h) (outer : KANLayer h n) :
     (twoLayer inner outer).length = 2 := rfl
 
 /-- Predicate asserting that all edge activations in `Φ : KAN` are continuous. -/
 @[expose] def AllContinuous (Φ : KAN) : Prop := Φ.chain.AllContinuous
+
 /-- Predicate asserting that all edge activations in `Φ : KAN` are `ContDiff ℝ k`. -/
 @[expose] def AllContDiff (k : WithTop ℕ∞) (Φ : KAN) : Prop := Φ.chain.AllContDiff k
+
 /-- Predicate asserting that all edge activations in `Φ : KAN` are differentiable on `ℝ`. -/
 @[expose] def AllDifferentiable (Φ : KAN) : Prop := Φ.chain.AllDifferentiable
 
 /-- Continuity of `Φ.realize` when all edge activations of `Φ` are continuous. -/
 theorem continuous_realize {Φ : KAN} (hΦ : Φ.AllContinuous) : Continuous Φ.realize :=
   Φ.chain.continuous_realize hΦ
+
 /-- Continuity of `Φ.realizeEuclid` when all edge activations of `Φ` are continuous. -/
 theorem continuous_realizeEuclid {Φ : KAN} (hΦ : Φ.AllContinuous) : Continuous Φ.realizeEuclid :=
   Φ.chain.continuous_realizeEuclid hΦ
+
 /-- `C^k` smoothness of `Φ.realize` when all edge activations of `Φ` are `ContDiff ℝ k`. -/
 theorem contDiff_realize {Φ : KAN} {k : WithTop ℕ∞} (hΦ : Φ.AllContDiff k) :
     ContDiff ℝ k Φ.realize := Φ.chain.contDiff_realize hΦ
+
 /-- `C^k` smoothness of `Φ.realizeEuclid` when all edge activations of `Φ` are `ContDiff ℝ k`. -/
 theorem contDiff_realizeEuclid {Φ : KAN} {k : WithTop ℕ∞} (hΦ : Φ.AllContDiff k) :
     ContDiff ℝ k Φ.realizeEuclid := Φ.chain.contDiff_realizeEuclid hΦ
+
 /-- Fréchet differentiability of `Φ.realize` when all edge activations of `Φ` are differentiable. -/
 theorem differentiable_realize {Φ : KAN} (hΦ : Φ.AllDifferentiable) :
     Differentiable ℝ Φ.realize := Φ.chain.differentiable_realize hΦ
+
 /-- Fréchet differentiability of `Φ.realizeEuclid` when all edge activations of `Φ` are
 differentiable. -/
 theorem differentiable_realizeEuclid {Φ : KAN} (hΦ : Φ.AllDifferentiable) :
@@ -597,6 +656,7 @@ lemma bsplineKANLayer_def (knots : ℕ → ℝ) (deg : ℕ) {m n B : ℕ}
     (coeff : Fin n → Fin m → Fin B → ℝ) :
     bsplineKANLayer knots deg coeff =
       ⟨fun j i t ↦ ∑ b : Fin B, coeff j i b * BSpline.basis knots deg b.1 t⟩ := rfl
+
 @[simp, grind =] lemma bsplineKANLayer_edgeAct (knots : ℕ → ℝ) (deg : ℕ) {m n B : ℕ}
     (coeff : Fin n → Fin m → Fin B → ℝ) (j : Fin n) (i : Fin m) (t : ℝ) :
     (bsplineKANLayer knots deg coeff).edgeAct j i t =
@@ -605,12 +665,14 @@ lemma bsplineKANLayer_def (knots : ℕ → ℝ) (deg : ℕ) {m n B : ℕ}
 /-- Zero control coefficients yield the zero `KANLayer` in `bsplineKANLayer`. -/
 @[simp, grind =] theorem bsplineKANLayer_zero (knots : ℕ → ℝ) (deg m n B : ℕ) :
     bsplineKANLayer knots deg (0 : Fin n → Fin m → Fin B → ℝ) = 0 := by ext j i t; simp
+
 /-- Additivity of `bsplineKANLayer` in the control-coefficient tensor. -/
 @[simp, grind =] theorem bsplineKANLayer_add (knots : ℕ → ℝ) (deg : ℕ) {m n B : ℕ}
     (c₁ c₂ : Fin n → Fin m → Fin B → ℝ) :
     bsplineKANLayer knots deg (c₁ + c₂) =
       bsplineKANLayer knots deg c₁ + bsplineKANLayer knots deg c₂ := by
   ext j i t; simp [add_mul, Finset.sum_add_distrib]
+
 /-- Scalar-multiplication homogeneity of `bsplineKANLayer` in the control-coefficient tensor. -/
 @[simp, grind =] theorem bsplineKANLayer_smul (knots : ℕ → ℝ) (deg : ℕ) {m n B : ℕ}
     (r : ℝ) (coeff : Fin n → Fin m → Fin B → ℝ) :
@@ -640,6 +702,7 @@ lemma bsplineClampedKANLayer_def (knots : ℕ → ℝ) (deg nCtrl : ℕ) {m n : 
     bsplineClampedKANLayer knots deg nCtrl coeff =
       ⟨fun j i t ↦
         ∑ b : Fin (nCtrl + 1), coeff j i b * BSpline.clampedBasis knots deg nCtrl b.1 t⟩ := rfl
+
 @[simp, grind =] lemma bsplineClampedKANLayer_edgeAct (knots : ℕ → ℝ) (deg nCtrl : ℕ) {m n : ℕ}
     (coeff : Fin n → Fin m → Fin (nCtrl + 1) → ℝ) (j : Fin n) (i : Fin m) (t : ℝ) :
     (bsplineClampedKANLayer knots deg nCtrl coeff).edgeAct j i t =
@@ -649,6 +712,7 @@ lemma bsplineClampedKANLayer_def (knots : ℕ → ℝ) (deg nCtrl : ℕ) {m n : 
 @[simp, grind =] theorem bsplineClampedKANLayer_zero (knots : ℕ → ℝ) (deg nCtrl m n : ℕ) :
     bsplineClampedKANLayer knots deg nCtrl (0 : Fin n → Fin m → Fin (nCtrl + 1) → ℝ) = 0 := by
   ext j i t; simp
+
 /-- Additivity of `bsplineClampedKANLayer` in the control-coefficient tensor. -/
 @[simp, grind =] theorem bsplineClampedKANLayer_add (knots : ℕ → ℝ) (deg nCtrl : ℕ) {m n : ℕ}
     (c₁ c₂ : Fin n → Fin m → Fin (nCtrl + 1) → ℝ) :
@@ -656,6 +720,7 @@ lemma bsplineClampedKANLayer_def (knots : ℕ → ℝ) (deg nCtrl : ℕ) {m n : 
       bsplineClampedKANLayer knots deg nCtrl c₁ +
         bsplineClampedKANLayer knots deg nCtrl c₂ := by
   ext j i t; simp [add_mul, Finset.sum_add_distrib]
+
 /-- Scalar-multiplication homogeneity of `bsplineClampedKANLayer` in the control-coefficient
 tensor. -/
 @[simp, grind =] theorem bsplineClampedKANLayer_smul (knots : ℕ → ℝ) (deg nCtrl : ℕ) {m n : ℕ}
@@ -712,6 +777,7 @@ flattened Euclidean parameter vector `θ : EuclideanSpace ℝ (Fin (n * m * B))`
 lemma paramLayer_def {m n B : ℕ} (basis : Fin B → ℝ → ℝ)
     (θ : EuclideanSpace ℝ (Fin (n * m * B))) :
     paramLayer basis θ = ⟨fun j i t ↦ ∑ b : Fin B, θ (paramLayerIdx j i b) * basis b t⟩ := rfl
+
 @[simp, grind =] lemma paramLayer_edgeAct {m n B : ℕ} (basis : Fin B → ℝ → ℝ)
     (θ : EuclideanSpace ℝ (Fin (n * m * B))) (j : Fin n) (i : Fin m) (t : ℝ) :
     (paramLayer basis θ).edgeAct j i t = ∑ b : Fin B, θ (paramLayerIdx j i b) * basis b t := rfl
@@ -727,6 +793,7 @@ theorem paramLayer_clampedBasis_eq (knots : ℕ → ℝ) (deg nCtrl : ℕ) {m n 
 @[expose] def splitParamLeft {P₁ P₂ : ℕ}
     (θ : EuclideanSpace ℝ (Fin (P₁ + P₂))) : EuclideanSpace ℝ (Fin P₁) :=
   WithLp.toLp 2 (fun p : Fin P₁ ↦ θ (Fin.castAdd P₂ p))
+
 /-- Extract the trailing `P₂`-parameter block from `θ : EuclideanSpace ℝ (Fin (P₁ + P₂))`. -/
 @[expose] def splitParamRight {P₁ P₂ : ℕ}
     (θ : EuclideanSpace ℝ (Fin (P₁ + P₂))) : EuclideanSpace ℝ (Fin P₂) :=
@@ -761,6 +828,7 @@ namespace BasisKANArch
 
 @[simp, grind =] lemma paramCount_single {m n B : ℕ} (basis : Fin B → ℝ → ℝ) :
     (single (m := m) (n := n) basis).paramCount = n * m * B := rfl
+
 @[simp, grind =] lemma paramCount_cons {m r n B : ℕ} (basis : Fin B → ℝ → ℝ)
     (tail : BasisKANArch r n) :
     (cons (m := m) basis tail).paramCount = r * m * B + tail.paramCount := rfl
@@ -772,6 +840,7 @@ namespace BasisKANArch
 
 @[simp, grind =] lemma length_single {m n B : ℕ} (basis : Fin B → ℝ → ℝ) :
     (single (m := m) (n := n) basis).length = 1 := rfl
+
 @[simp, grind =] lemma length_cons {m r n B : ℕ} (basis : Fin B → ℝ → ℝ)
     (tail : BasisKANArch r n) : (cons (m := m) basis tail).length = tail.length + 1 := rfl
 
@@ -786,6 +855,7 @@ parameter vector `θ : EuclideanSpace ℝ (Fin arch.paramCount)`. -/
 @[simp, grind =] lemma toKANChain_single {m n B : ℕ} (basis : Fin B → ℝ → ℝ)
     (θ : EuclideanSpace ℝ (Fin (n * m * B))) :
     (single (m := m) (n := n) basis).toKANChain θ = KANChain.single (paramLayer basis θ) := rfl
+
 @[simp, grind =] lemma length_toKANChain {m n : ℕ} (arch : BasisKANArch m n)
     (θ : EuclideanSpace ℝ (Fin arch.paramCount)) :
     (arch.toKANChain θ).length = arch.length := by
@@ -798,9 +868,11 @@ spatial input `x : Fin m → ℝ`. -/
 @[expose] def realize {m n : ℕ} (arch : BasisKANArch m n)
     (θ : EuclideanSpace ℝ (Fin arch.paramCount)) (x : Fin m → ℝ) : Fin n → ℝ :=
   (arch.toKANChain θ).realize x
+
 lemma realize_def {m n : ℕ} (arch : BasisKANArch m n)
     (θ : EuclideanSpace ℝ (Fin arch.paramCount)) (x : Fin m → ℝ) :
     arch.realize θ x = (arch.toKANChain θ).realize x := rfl
+
 @[simp, grind =] lemma realize_single {m n B : ℕ} (basis : Fin B → ℝ → ℝ)
     (θ : EuclideanSpace ℝ (Fin (n * m * B))) (x : Fin m → ℝ) :
     (single (m := m) (n := n) basis).realize θ x = (paramLayer basis θ).eval x := rfl
@@ -810,12 +882,15 @@ parameter vector `θ : EuclideanSpace ℝ (Fin arch.paramCount)` and input `x : 
 @[expose] def realizeEuclid {m n : ℕ} (arch : BasisKANArch m n)
     (θ : EuclideanSpace ℝ (Fin arch.paramCount)) (x : Fin m → ℝ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (arch.realize θ x)
+
 lemma realizeEuclid_def {m n : ℕ} (arch : BasisKANArch m n)
     (θ : EuclideanSpace ℝ (Fin arch.paramCount)) (x : Fin m → ℝ) :
     arch.realizeEuclid θ x = WithLp.toLp 2 (arch.realize θ x) := rfl
+
 @[simp, grind =] lemma ofLp_realizeEuclid {m n : ℕ} (arch : BasisKANArch m n)
     (θ : EuclideanSpace ℝ (Fin arch.paramCount)) (x : Fin m → ℝ) :
     (arch.realizeEuclid θ x).ofLp = arch.realize θ x := rfl
+
 lemma realizeEuclid_apply {m n : ℕ} (arch : BasisKANArch m n)
     (θ : EuclideanSpace ℝ (Fin arch.paramCount)) (x : Fin m → ℝ) (j : Fin n) :
     arch.realizeEuclid θ x j = arch.realize θ x j := rfl
@@ -833,6 +908,7 @@ lemma realizeEuclid_apply {m n : ℕ} (arch : BasisKANArch m n)
 
 lemma allContDiff_single {m n B : ℕ} (k : WithTop ℕ∞) (basis : Fin B → ℝ → ℝ) :
     (single (m := m) (n := n) basis).AllContDiff k ↔ ∀ b, ContDiff ℝ k (basis b) := Iff.rfl
+
 lemma allContDiff_cons {m r n B : ℕ} (k : WithTop ℕ∞)
     (basis : Fin B → ℝ → ℝ) (tail : BasisKANArch r n) :
     (cons (m := m) basis tail).AllContDiff k ↔
@@ -847,6 +923,7 @@ differentiable on `ℝ`. -/
 lemma allDifferentiable_single {m n B : ℕ} (basis : Fin B → ℝ → ℝ) :
     (single (m := m) (n := n) basis).AllDifferentiable ↔ ∀ b, Differentiable ℝ (basis b) :=
   Iff.rfl
+
 lemma allDifferentiable_cons {m r n B : ℕ}
     (basis : Fin B → ℝ → ℝ) (tail : BasisKANArch r n) :
     (cons (m := m) basis tail).AllDifferentiable ↔
@@ -1008,10 +1085,13 @@ namespace NeuralNetwork.KANLayer
 /-- Linear KAN layer `x ↦ W *ᵥ x` with univariate edge functions `edgeAct j i t = W j i * t`. -/
 @[expose] def ofMatrix {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ) : KANLayer m n :=
   ⟨fun j i t ↦ W j i * t⟩
+
 lemma ofMatrix_def {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ) :
     ofMatrix W = ⟨fun j i t ↦ W j i * t⟩ := rfl
+
 @[simp, grind =] lemma ofMatrix_edgeAct {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ)
     (j : Fin n) (i : Fin m) (t : ℝ) : (ofMatrix W).edgeAct j i t = W j i * t := rfl
+
 /-- Evaluating `KANLayer.ofMatrix W` equals matrix-vector multiplication `W.mulVec x`. -/
 @[simp, grind =] theorem eval_ofMatrix {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ) (x : Fin m → ℝ) :
     (ofMatrix W).eval x = W.mulVec x := by ext j; simp [Matrix.mulVec, dotProduct]
@@ -1020,12 +1100,16 @@ lemma ofMatrix_def {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ) :
 `edgeAct j i t = W j i * σ t`. -/
 @[expose] def ofLinearAct {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ) (σ : ℝ → ℝ) : KANLayer m n :=
   ⟨fun j i t ↦ W j i * σ t⟩
+
 lemma ofLinearAct_def {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ) (σ : ℝ → ℝ) :
     ofLinearAct W σ = ⟨fun j i t ↦ W j i * σ t⟩ := rfl
+
 @[simp, grind =] lemma ofLinearAct_edgeAct {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ) (σ : ℝ → ℝ)
     (j : Fin n) (i : Fin m) (t : ℝ) : (ofLinearAct W σ).edgeAct j i t = W j i * σ t := rfl
+
 @[simp, grind =] lemma ofLinearAct_id {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ) :
     ofLinearAct W id = ofMatrix W := rfl
+
 /-- Evaluating `KANLayer.ofLinearAct W σ` equals `W.mulVec (NeuralNetwork.multidimAct σ x)`. -/
 @[simp, grind =] theorem eval_ofLinearAct {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ)
     (σ : ℝ → ℝ) (x : Fin m → ℝ) :
@@ -1037,10 +1121,13 @@ lemma ofLinearAct_def {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ) (σ : ℝ →
 including `d = 0`. -/
 @[expose] def ofDiag {d : ℕ} (f : Fin d → ℝ → ℝ) : KANLayer d d :=
   ⟨fun j i t ↦ if j = i then f j t else 0⟩
+
 lemma ofDiag_def {d : ℕ} (f : Fin d → ℝ → ℝ) :
     ofDiag f = ⟨fun j i t ↦ if j = i then f j t else 0⟩ := rfl
+
 @[simp, grind =] lemma ofDiag_edgeAct {d : ℕ} (f : Fin d → ℝ → ℝ) (j i : Fin d) (t : ℝ) :
     (ofDiag f).edgeAct j i t = if j = i then f j t else 0 := rfl
+
 /-- Evaluating `KANLayer.ofDiag f` applies `f j` coordinatewise to `x j` for all `d : ℕ`. -/
 @[simp, grind =] theorem eval_ofDiag {d : ℕ} (f : Fin d → ℝ → ℝ) (x : Fin d → ℝ) :
     (ofDiag f).eval x = fun j ↦ f j (x j) := by ext j; simp
@@ -1065,10 +1152,12 @@ namespace MatrixChain
 @[expose] def length : {m n : ℕ} → MatrixChain m n → ℕ
   | _, _, single _ => 1
   | _, _, cons _ tail => tail.length + 1
+
 /-- Width tuple `[n₀, n₁, ..., n_L]` of a `MatrixChain`. -/
 @[expose] def dims : {m n : ℕ} → MatrixChain m n → List ℕ
   | m, n, single _ => [m, n]
   | m, _, cons _ tail => m :: tail.dims
+
 @[simp, grind =] lemma length_dims {m n : ℕ} (c : MatrixChain m n) :
     c.dims.length = c.length + 1 := by
   induction c with | single _ => rfl | cons _ _ ih => simp [dims, length, ih]
@@ -1082,6 +1171,7 @@ activation `σ : ℝ → ℝ`. -/
 
 @[simp, grind =] lemma realize_single {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ) (σ : ℝ → ℝ)
     (x : Fin m → ℝ) : (single W).realize σ x = W.mulVec x := rfl
+
 @[simp, grind =] lemma realize_cons {m k n : ℕ} (head : Matrix (Fin k) (Fin m) ℝ)
     (tail : MatrixChain k n) (σ : ℝ → ℝ) (x : Fin m → ℝ) :
     (cons head tail).realize σ x =
@@ -1144,6 +1234,7 @@ via `NeuralNetwork.KANLayer.ofMatrix L.weight` followed by the diagonal shift
     KANChain m n :=
   KANChain.twoLayer (NeuralNetwork.KANLayer.ofMatrix L.weight)
     (NeuralNetwork.KANLayer.ofDiag fun j t ↦ t + L.bias j)
+
 lemma kanOfAffineLayer_def {m n : ℕ} (L : _root_.NeuralNetwork.AffineLayer m n) :
     kanOfAffineLayer L =
       KANChain.twoLayer (NeuralNetwork.KANLayer.ofMatrix L.weight)
@@ -1182,12 +1273,16 @@ lemma kanOfAffineLayer_def {m n : ℕ} (L : _root_.NeuralNetwork.AffineLayer m n
 `a : ℝ → ℝ`. -/
 @[expose] def kanOfANN (Φ : _root_.NeuralNetwork.ANN) (a : ℝ → ℝ) : KAN :=
   ⟨Φ.inDim, Φ.outDim, kanOfANNChain Φ.chain a⟩
+
 lemma kanOfANN_def (Φ : _root_.NeuralNetwork.ANN) (a : ℝ → ℝ) :
     kanOfANN Φ a = ⟨Φ.inDim, Φ.outDim, kanOfANNChain Φ.chain a⟩ := rfl
+
 @[simp, grind =] lemma inDim_kanOfANN (Φ : _root_.NeuralNetwork.ANN) (a : ℝ → ℝ) :
     (kanOfANN Φ a).inDim = Φ.inDim := rfl
+
 @[simp, grind =] lemma outDim_kanOfANN (Φ : _root_.NeuralNetwork.ANN) (a : ℝ → ℝ) :
     (kanOfANN Φ a).outDim = Φ.outDim := rfl
+
 @[simp, grind =] lemma length_kanOfANN (Φ : _root_.NeuralNetwork.ANN) (a : ℝ → ℝ) :
     (kanOfANN Φ a).length = 2 * Φ.length := by
   rcases Φ with ⟨m, n, c⟩; exact length_kanOfANNChain c a
@@ -1246,6 +1341,7 @@ section NeuralKANBridge
 @[expose] def KANChain.hiddenDims : {m n : ℕ} → KANChain m n → List ℕ
   | _, _, .single _ => []
   | _, _, @KANChain.cons _ k _ _ tail => k :: tail.hiddenDims
+
 lemma KANChain.dims_eq_hiddenDims {m n : ℕ} (c : KANChain m n) :
     c.dims = m :: (c.hiddenDims ++ [n]) := by
   induction c with | single _ => rfl | cons _ _ ih => simp [KANChain.hiddenDims, ih]
@@ -1256,6 +1352,7 @@ lemma KANChain.dims_eq_hiddenDims {m n : ℕ} (c : KANChain m n) :
   | _, _, .single L => NeuralNetwork.KANChain.single L.toScaledKANLayer
   | _, _, .cons head tail =>
       NeuralNetwork.KANChain.cons head.toScaledKANLayer tail.toNeuralChain
+
 @[simp, grind =] theorem KANChain.eval_toNeuralChain {m n : ℕ} (c : KANChain m n)
     (σ : ℝ → ℝ) (x : Fin m → ℝ) : c.toNeuralChain.eval σ x = c.realize x := by
   induction c with
@@ -1263,19 +1360,24 @@ lemma KANChain.dims_eq_hiddenDims {m n : ℕ} (c : KANChain m n) :
   | cons head tail ih =>
     exact (ih (head.toScaledKANLayer.eval σ x)).trans
       (congrArg tail.realize (head.toScaledKANLayer_eval σ x))
+
 @[simp, grind =] theorem KANChain.evalEuclid_toNeuralChain {m n : ℕ} (c : KANChain m n)
     (σ : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     c.toNeuralChain.evalEuclid σ x = c.realizeEuclid x := by
   ext j; simp [NeuralNetwork.KANChain.evalEuclid_def, KANChain.realizeEuclid_def]
+
 @[simp, grind =] theorem KANChain.archDims_toNeuralChain {m n : ℕ} (c : KANChain m n) :
     c.toNeuralChain.archDims = c.dims := by
   simp [NeuralNetwork.KANChain.archDims_def, KANChain.dims_eq_hiddenDims]
+
 theorem KANChain.hasContinuous_toNeuralChain_iff {m n : ℕ} (c : KANChain m n) :
     c.toNeuralChain.HasContinuous ↔ c.AllContinuous := by
   induction c with | single _ => exact Iff.rfl | cons _ _ ih => exact Iff.and Iff.rfl ih
+
 theorem KANChain.hasContDiff_toNeuralChain_iff {m n : ℕ} (c : KANChain m n)
     (r : WithTop ℕ∞) : c.toNeuralChain.HasContDiff r ↔ c.AllContDiff r := by
   induction c with | single _ => exact Iff.rfl | cons _ _ ih => exact Iff.and Iff.rfl ih
+
 /-- A two-layer `[n, 2n + 1, 1]` KAN embeds onto
 `PaperLib.NeuralNetwork.kanSuperpositionChain`. -/
 theorem KANChain.toNeuralChain_twoLayer_kanSuperposition {n : ℕ}
@@ -1289,12 +1391,15 @@ theorem KANChain.toNeuralChain_twoLayer_kanSuperposition {n : ℕ}
     {hs : List ℕ} → NeuralNetwork.KANChain m n hs → KANChain m n
   | _, .single L => KANChain.single L.toKANLayer
   | _, .cons L rest => KANChain.cons L.toKANLayer (ofNeuralChain rest)
+
 @[simp, grind =] theorem KANChain.ofNeuralChain_toNeuralChain {m n : ℕ} (c : KANChain m n) :
     KANChain.ofNeuralChain c.toNeuralChain = c := by
   induction c with | single _ => rfl | cons _ _ ih => simp [toNeuralChain, ofNeuralChain, ih]
+
 @[simp, grind =] theorem KANChain.hiddenDims_ofNeuralChain {m n : ℕ} {hs : List ℕ}
     (C : NeuralNetwork.KANChain m n hs) : (KANChain.ofNeuralChain C).hiddenDims = hs := by
   induction C with | single _ => rfl | cons _ _ ih => simp [ofNeuralChain, hiddenDims, ih]
+
 @[simp, grind =] theorem KANChain.ofNeuralChain_comp {m k n : ℕ} {hs₁ hs₂ : List ℕ}
     (C₂ : NeuralNetwork.KANChain k n hs₂) (C₁ : NeuralNetwork.KANChain m k hs₁) :
     KANChain.ofNeuralChain (C₂.comp C₁) =
@@ -1308,9 +1413,11 @@ theorem KANChain.toNeuralChain_twoLayer_kanSuperposition {n : ℕ}
   | _, _, _, .single L => L.scale = Matrix.of (fun _ _ ↦ 1) ∧ L.baseWeight = 0
   | _, _, _, .cons L rest =>
       (L.scale = Matrix.of (fun _ _ ↦ 1) ∧ L.baseWeight = 0) ∧ IsUnscaledNeuralChain rest
+
 theorem KANChain.isUnscaled_toNeuralChain {m n : ℕ} (c : KANChain m n) :
     IsUnscaledNeuralChain c.toNeuralChain := by
   induction c with | single _ => exact ⟨rfl, rfl⟩ | cons _ _ ih => exact ⟨⟨rfl, rfl⟩, ih⟩
+
 theorem KANChain.realize_ofNeuralChain_of_isUnscaled {m n : ℕ} {hs : List ℕ}
     {C : NeuralNetwork.KANChain m n hs} (hC : IsUnscaledNeuralChain C)
     (σ : ℝ → ℝ) (x : Fin m → ℝ) : (KANChain.ofNeuralChain C).realize x = C.eval σ x := by
@@ -1321,11 +1428,13 @@ theorem KANChain.realize_ofNeuralChain_of_isUnscaled {m n : ℕ} {hs : List ℕ}
   | cons L rest ih =>
     have hL := NeuralNetwork.ScaledKANLayer.eval_eq_toKANLayer_eval σ L hC.1.1 hC.1.2 x
     simpa [ofNeuralChain, hL] using ih hC.2 (L.toKANLayer.eval x)
+
 private lemma neuralCons_heq {dIn dMid dOut : ℕ} {hs₁ hs₂ : List ℕ} (h : hs₁ = hs₂)
     (L : NeuralNetwork.ScaledKANLayer dIn dMid) {r₁ : NeuralNetwork.KANChain dMid dOut hs₁}
     {r₂ : NeuralNetwork.KANChain dMid dOut hs₂} (hr : HEq r₁ r₂) :
     HEq (NeuralNetwork.KANChain.cons L r₁) (NeuralNetwork.KANChain.cons L r₂) := by
   subst h; cases eq_of_heq hr; rfl
+
 private lemma toNeuralChain_ofNeuralChain_heq {m n : ℕ} {hs : List ℕ}
     {C : NeuralNetwork.KANChain m n hs} (hC : IsUnscaledNeuralChain C) :
     HEq (KANChain.ofNeuralChain C).toNeuralChain C := by
@@ -1334,19 +1443,23 @@ private lemma toNeuralChain_ofNeuralChain_heq {m n : ℕ} {hs : List ℕ}
   | cons L rest ih =>
     rcases L with ⟨_, _, _⟩; obtain ⟨⟨rfl, rfl⟩, hrest⟩ := hC
     exact neuralCons_heq (KANChain.hiddenDims_ofNeuralChain rest) _ (ih hrest)
+
 private lemma neuralCastHidden_heq {dIn dOut : ℕ} {hs hs' : List ℕ} (h : hs = hs')
     (C : NeuralNetwork.KANChain dIn dOut hs) : HEq (C.castHidden h) C := by subst h; rfl
+
 theorem KANChain.toNeuralChain_ofNeuralChain_of_isUnscaled {m n : ℕ} {hs : List ℕ}
     {C : NeuralNetwork.KANChain m n hs} (hC : IsUnscaledNeuralChain C) :
     (KANChain.ofNeuralChain C).toNeuralChain.castHidden (KANChain.hiddenDims_ofNeuralChain C) =
       C :=
   eq_of_heq ((neuralCastHidden_heq _ _).trans (toNeuralChain_ofNeuralChain_heq hC))
+
 private lemma neuralSubtype_heq {m n : ℕ} {hs₁ hs₂ : List ℕ} (h : hs₁ = hs₂)
     {C₁ : NeuralNetwork.KANChain m n hs₁} {C₂ : NeuralNetwork.KANChain m n hs₂}
     (hC : HEq C₁ C₂) {p₁ : IsUnscaledNeuralChain C₁} {p₂ : IsUnscaledNeuralChain C₂} :
     HEq (⟨C₁, p₁⟩ : { C : NeuralNetwork.KANChain m n hs₁ // IsUnscaledNeuralChain C })
       (⟨C₂, p₂⟩ : { C : NeuralNetwork.KANChain m n hs₂ // IsUnscaledNeuralChain C }) := by
   subst h; cases eq_of_heq hC; rfl
+
 /-- Bijection between `KANChain m n` and unscaled `PaperLib.NeuralNetwork.KANChain m n hs`
 bundles. -/
 @[expose] def KANChain.equivUnscaledNeuralChain {m n : ℕ} :
@@ -1359,6 +1472,7 @@ bundles. -/
     rcases p with ⟨hs, ⟨C, hC⟩⟩
     exact Sigma.ext (KANChain.hiddenDims_ofNeuralChain C)
       (neuralSubtype_heq (KANChain.hiddenDims_ofNeuralChain C) (toNeuralChain_ofNeuralChain_heq hC))
+
 /-- Strict expressivity separation: `PaperLib.NeuralNetwork.KANChain` carries scaling/residual
 structure forgotten by `KANChain.ofNeuralChain`. -/
 theorem exists_neuralKANChain_eval_ne_ofNeuralChain {m n : ℕ} (hm : 2 ≤ m) (hn : 1 ≤ n)

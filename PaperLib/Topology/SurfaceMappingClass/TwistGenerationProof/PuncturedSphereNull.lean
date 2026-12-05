@@ -488,6 +488,7 @@ private lemma collarCircleIsotopy_apply (Φ : TauCeti.AmbientIsotopy Circle) (t 
     (collarCircleIsotopy Φ).toContinuousMap (t, z) = collarCircleFun Φ (t, z) := rfl
 
 private def onePointDiskIn : Set (OnePoint ℂ) := ((↑) : ℂ → OnePoint ℂ) '' closedBall 0 1
+
 private def onePointDiskOut : Set (OnePoint ℂ) :=
   insert ∞ (((↑) : ℂ → OnePoint ℂ) '' {z : ℂ | 1 ≤ ‖z‖})
 

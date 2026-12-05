@@ -91,6 +91,7 @@ instance instSMulDifferentialOperators [Monoid S] [DistribMulAction S N]
     [SMulCommClass R S N] [SMulCommClass B S N] {m : ℕ} :
     SMul S (differentialOperators R B M N m) :=
   ⟨fun s D ↦ ⟨s • D.1, smul_mem_of_smulCommClass s D.2⟩⟩
+
 @[simp, norm_cast, grind =] theorem coe_smul_differentialOperators [Monoid S]
     [DistribMulAction S N] [SMulCommClass R S N] [SMulCommClass B S N] {m : ℕ}
     (s : S) (D : differentialOperators R B M N m) :
@@ -150,10 +151,13 @@ def zeroLinearEquiv : differentialOperators R A M N 0 ≃ₗ[A] (M →ₗ[A] N) 
   map_smul' _ _ := rfl
   left_inv _ := rfl
   right_inv _ := rfl
+
 @[simp, grind =] theorem zeroLinearEquiv_apply (D : differentialOperators R A M N 0) (x : M) :
     zeroLinearEquiv R A M N D x = (D : M →ₗ[R] N) x := by rfl
+
 theorem zeroLinearEquiv_def (D : differentialOperators R A M N 0) :
     zeroLinearEquiv R A M N D = zeroEquiv R A M N D := by ext x; simp
+
 @[simp, grind =] theorem coe_zeroLinearEquiv_symm_apply (f : M →ₗ[A] N) :
     ((zeroLinearEquiv R A M N).symm f : M →ₗ[R] N) = f.restrictScalars R := by rfl
 end ZeroLinearEquiv
@@ -213,16 +217,20 @@ def towerRestrict (m : ℕ) :
     ⟨(D : B →ₗ[R] N) ∘ₗ (IsScalarTower.toAlgHom R A B).toLinearMap, comp_algebraMap_mem D.2⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 theorem towerRestrict_def (m : ℕ) (D : differentialOperators R B B N m) :
     towerRestrict R A B N m D = ⟨(D : B →ₗ[R] N) ∘ₗ (IsScalarTower.toAlgHom R A B).toLinearMap,
       comp_algebraMap_mem D.2⟩ := by rfl
+
 /-- Underlying `R`-linear map of `towerRestrict R A B N m D`. -/
 @[grind =] theorem coe_towerRestrict_apply (m : ℕ) (D : differentialOperators R B B N m) :
     (towerRestrict R A B N m D : A →ₗ[R] N) =
       (D : B →ₗ[R] N) ∘ₗ (IsScalarTower.toAlgHom R A B).toLinearMap := by rfl
+
 @[simp, grind =] theorem towerRestrict_apply_apply (m : ℕ) (D : differentialOperators R B B N m)
     (a : A) : (towerRestrict R A B N m D : A →ₗ[R] N) a = (D : B →ₗ[R] N) (algebraMap A B a) := by
   rfl
+
 @[simp, grind =] theorem coe_towerRestrict_mono {m m' : ℕ} (h : m ≤ m')
     (D : differentialOperators R B B N m) :
     (towerRestrict R A B N m' ⟨D.1, differentialOperators_mono h D.2⟩ : A →ₗ[R] N) =
@@ -245,6 +253,7 @@ variable {R A B C N : Type*} [CommSemiring R] [CommSemiring A] [CommSemiring B] 
 theorem towerRestrict_comp_towerRestrict (m : ℕ) :
     (towerRestrict R A B N m).comp ((towerRestrict R B C N m).restrictScalars A) =
       towerRestrict R A C N m := by ext D a; simp [← IsScalarTower.algebraMap_apply A B C]
+
 @[simp] theorem towerRestrict_towerRestrict_apply (m : ℕ) (D : differentialOperators R C C N m) :
     towerRestrict R A B N m (towerRestrict R B C N m D) = towerRestrict R A C N m D :=
   DFunLike.congr_fun (towerRestrict_comp_towerRestrict m) D
@@ -271,10 +280,12 @@ def pointwiseDerivation {D : M →ₗ[A] N} (hD : D ∈ differentialOperators A 
       LinearMap.toSpanSingleton_apply, smul_sub]
     rw [← mul_smul b c (D x), ← mul_smul c b (D x), mul_comm c b]
     exact sub_eq_zero.1 (by rw [← h0]; abel)
+
 theorem pointwiseDerivation_def {D : M →ₗ[A] N} (hD : D ∈ differentialOperators A B M N 1)
     (x : M) : (pointwiseDerivation hD x : B →ₗ[A] N) =
       D ∘ₗ (LinearMap.toSpanSingleton B M x).restrictScalars A -
         (LinearMap.toSpanSingleton B N (D x)).restrictScalars A := by rfl
+
 @[simp, grind =] theorem pointwiseDerivation_apply {D : M →ₗ[A] N}
     (hD : D ∈ differentialOperators A B M N 1) (x : M) (b : B) :
     pointwiseDerivation hD x b = D (b • x) - b • D x := by rfl
@@ -315,11 +326,14 @@ def collapseEquiv (m : ℕ) : differentialOperators A B M N m ≃ₗ[B] (M →�
   map_smul' _ _ := rfl
   left_inv _ := by ext; rfl
   right_inv _ := by ext; rfl
+
 theorem collapseEquiv_def (m : ℕ) (D : differentialOperators A B M N m) :
     collapseEquiv A B M N m D = zeroLinearEquiv A B M N
       ⟨D.1, (differentialOperators_eq_zero_of_formallyUnramified m).le D.2⟩ := by rfl
+
 @[simp, grind =] theorem collapseEquiv_apply (m : ℕ) (D : differentialOperators A B M N m)
     (x : M) : collapseEquiv A B M N m D x = (D : M →ₗ[A] N) x := by rfl
+
 @[simp, grind =] theorem coe_collapseEquiv_symm_apply (m : ℕ) (f : M →ₗ[B] N) :
     ((collapseEquiv A B M N m).symm f : M →ₗ[A] N) = f.restrictScalars A := by rfl
 end OrderCollapse
@@ -439,6 +453,7 @@ noncomputable def restrictOfFormallyEtaleEquiv : Derivation R B N ≃ₗ[B] Deri
     left_inv := fun D ↦
       (eq_extendOfFormallyEtale (T := B) (D.compAlgebraMap A) (δ := D) fun _ ↦ rfl).symm
     right_inv := fun D ↦ ext fun a ↦ D.extendOfFormallyEtale_algebraMap a }
+
 theorem restrictOfFormallyEtaleEquiv_def :
     restrictOfFormallyEtaleEquiv R A B N =
       { compAlgebraMapL R A B N with
@@ -446,8 +461,10 @@ theorem restrictOfFormallyEtaleEquiv_def :
         left_inv := fun D ↦
           (eq_extendOfFormallyEtale (T := B) (D.compAlgebraMap A) (δ := D) fun _ ↦ rfl).symm
         right_inv := fun D ↦ ext fun a ↦ D.extendOfFormallyEtale_algebraMap a } := by rfl
+
 @[simp, grind =] theorem restrictOfFormallyEtaleEquiv_apply (D : Derivation R B N) :
     restrictOfFormallyEtaleEquiv R A B N D = D.compAlgebraMap A := by rfl
+
 @[simp, grind =] theorem restrictOfFormallyEtaleEquiv_symm_apply (D : Derivation R A N) :
     (restrictOfFormallyEtaleEquiv R A B N).symm D = D.extendOfFormallyEtale B := by rfl
 end FormallyEtaleEquiv
@@ -463,10 +480,13 @@ variable {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
 variable (R A B) in
 private def jetMulAlgHom : A ⊗[R] B →ₐ[A] B :=
   Algebra.TensorProduct.productLeftAlgHom (Algebra.ofId A B) (AlgHom.id R B)
+
 @[simp] private lemma jetMulAlgHom_tmul (a : A) (b : B) :
     jetMulAlgHom R A B (a ⊗ₜ[R] b) = algebraMap A B a * b := by simp [jetMulAlgHom]
+
 variable (R A B) in
 private abbrev jetKerIdeal : Ideal (A ⊗[R] B) := RingHom.ker (jetMulAlgHom R A B).toRingHom
+
 private lemma ker_jetMulAlgHom_le_span :
     jetKerIdeal R A B ≤ Ideal.span {a ⊗ₜ[R] (1 : B) - 1 ⊗ₜ[R] algebraMap A B a | a : A} := by
   intro z hz
@@ -482,15 +502,19 @@ private lemma ker_jetMulAlgHom_le_span :
         simp only [map_add, TensorProduct.tmul_add]; abel
       rw [hsplit]; exact add_mem hx hy
   have hz0 : jetMulAlgHom R A B z = 0 := hz; simpa [hz0] using hmem
+
 variable (R A B) in
 private def jetQuotAlgHom (m : ℕ) : (A ⊗[R] B) ⧸ (jetKerIdeal R A B) ^ (m + 1) →ₐ[A] B :=
   Ideal.Quotient.liftₐ ((jetKerIdeal R A B) ^ (m + 1)) (jetMulAlgHom R A B) fun _ hx ↦
     Ideal.pow_le_self (Nat.succ_ne_zero m) hx
+
 @[simp] private lemma jetQuotAlgHom_mk (m : ℕ) (z : A ⊗[R] B) :
     jetQuotAlgHom R A B m (Ideal.Quotient.mk ((jetKerIdeal R A B) ^ (m + 1)) z) =
       jetMulAlgHom R A B z := rfl
+
 private lemma jetQuotAlgHom_surjective (m : ℕ) : Function.Surjective (jetQuotAlgHom R A B m) :=
   fun b ↦ ⟨Ideal.Quotient.mk ((jetKerIdeal R A B) ^ (m + 1)) (1 ⊗ₜ[R] b), by simp⟩
+
 private lemma ker_jetQuotAlgHom_pow_eq_bot (m : ℕ) :
     (RingHom.ker (jetQuotAlgHom R A B m).toRingHom) ^ (m + 1) = ⊥ := by
   have hle : RingHom.ker (jetQuotAlgHom R A B m).toRingHom ≤
@@ -498,18 +522,22 @@ private lemma ker_jetQuotAlgHom_pow_eq_bot (m : ℕ) :
     obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective x; exact Ideal.mem_map_of_mem _ hx
   rw [eq_bot_iff]; refine (Ideal.pow_right_mono hle (m + 1)).trans ?_
   rw [← Ideal.map_pow, Ideal.map_quotient_self]
+
 private lemma isNilpotent_ker_jetQuotAlgHom (m : ℕ) :
     IsNilpotent (RingHom.ker (jetQuotAlgHom R A B m).toRingHom) :=
   ⟨m + 1, by rw [Submodule.zero_eq_bot]; exact ker_jetQuotAlgHom_pow_eq_bot m⟩
+
 variable (R A B) in
 private noncomputable def jetSectionAlgHom [Algebra.FormallyEtale A B] (m : ℕ) :
     B →ₐ[A] (A ⊗[R] B) ⧸ (jetKerIdeal R A B) ^ (m + 1) :=
   Algebra.FormallyEtale.surjectiveLift (jetQuotAlgHom R A B m)
     (jetQuotAlgHom_surjective m) (isNilpotent_ker_jetQuotAlgHom m) (AlgHom.id A B)
+
 private lemma jetSectionAlgHom_algebraMap [Algebra.FormallyEtale A B] (m : ℕ) (a : A) :
     jetSectionAlgHom R A B m (algebraMap A B a) =
       Ideal.Quotient.mk ((jetKerIdeal R A B) ^ (m + 1)) (a ⊗ₜ[R] 1) := by
   rw [(jetSectionAlgHom R A B m).commutes]; rfl
+
 private lemma jetSectionAlgHom_sub_mem_ker [Algebra.FormallyEtale A B] (m : ℕ) (b : B) :
     jetSectionAlgHom R A B m b -
         Ideal.Quotient.mk ((jetKerIdeal R A B) ^ (m + 1)) (1 ⊗ₜ[R] b) ∈
@@ -530,10 +558,13 @@ private def jetEvalLinearMap (E : A →ₗ[R] N) : A ⊗[R] B →ₗ[R] N :=
     { toFun := fun a ↦ (LinearMap.toSpanSingleton B N (E a)).restrictScalars R
       map_add' := fun a₁ a₂ ↦ by ext b; simp [smul_add]
       map_smul' := fun r a ↦ by ext b; simp [smul_comm b r] }
+
 @[simp] private lemma jetEvalLinearMap_tmul (E : A →ₗ[R] N) (a : A) (b : B) :
     jetEvalLinearMap B E (a ⊗ₜ[R] b) = b • E a := rfl
+
 @[simp] private lemma jetEvalLinearMap_zero : jetEvalLinearMap B (0 : A →ₗ[R] N) = 0 :=
   TensorProduct.ext' fun _ _ ↦ by simp
+
 private lemma jetEvalLinearMap_one_tmul_mul (E : A →ₗ[R] N) (b : B) (z : A ⊗[R] B) :
     jetEvalLinearMap B E ((1 ⊗ₜ[R] b) * z) = b • jetEvalLinearMap B E z :=
   TensorProduct.inductionOn z (fun _ _ ↦ by simp [mul_smul])
@@ -585,16 +616,19 @@ private lemma jetKerIdeal_pow_le_jetAnnIdeal {k : ℕ} {E : A →ₗ[R] N}
     rcases hu with ⟨a, rfl⟩; intro w; change jetEvalLinearMap B E ((_ * y) * w) = 0
     rw [mul_assoc, jetEvalLinearMap_gen_mul]
     exact ih (smulCommutator_mem_differentialOperators hE a) hy w
+
 variable (B) in
 private def jetDescLinearMap {m : ℕ} (D₀ : differentialOperators R A A N m) :
     ((A ⊗[R] B) ⧸ (jetKerIdeal R A B) ^ (m + 1)) →ₗ[R] N :=
   Submodule.liftQ (((jetKerIdeal R A B) ^ (m + 1)).restrictScalars R)
     (jetEvalLinearMap B (D₀ : A →ₗ[R] N)) fun z hz ↦ by
       simpa using jetKerIdeal_pow_le_jetAnnIdeal (B := B) D₀.2 hz 1
+
 @[simp] private lemma jetDescLinearMap_mk {m : ℕ} (D₀ : differentialOperators R A A N m)
     (z : A ⊗[R] B) :
     jetDescLinearMap B D₀ (Ideal.Quotient.mk ((jetKerIdeal R A B) ^ (m + 1)) z) =
       jetEvalLinearMap B (D₀ : A →ₗ[R] N) z := rfl
+
 private lemma jetDescLinearMap_one_tmul_mul {m : ℕ} (D₀ : differentialOperators R A A N m) (b : B)
     (v : (A ⊗[R] B) ⧸ (jetKerIdeal R A B) ^ (m + 1)) :
     jetDescLinearMap B D₀
@@ -608,6 +642,7 @@ private noncomputable def jetLeftMulOp {m : ℕ} (D₀ : differentialOperators R
     (u : (A ⊗[R] B) ⧸ (jetKerIdeal R A B) ^ (m + 1)) : B →ₗ[R] N :=
   jetDescLinearMap B D₀ ∘ₗ LinearMap.mulLeft R u ∘ₗ
     ((jetSectionAlgHom R A B m).restrictScalars R).toLinearMap
+
 private lemma smulCommutator_jetLeftMulOp {m : ℕ} (D₀ : differentialOperators R A A N m)
     (u : (A ⊗[R] B) ⧸ (jetKerIdeal R A B) ^ (m + 1)) (b : B) :
     smulCommutator R b (jetLeftMulOp B D₀ u) = jetLeftMulOp B D₀
@@ -618,6 +653,7 @@ private lemma smulCommutator_jetLeftMulOp {m : ℕ} (D₀ : differentialOperator
     AlgHom.toLinearMap_apply, AlgHom.restrictScalars_apply, LinearMap.mulLeft_apply, smul_eq_mul,
     map_mul]
   rw [← jetDescLinearMap_one_tmul_mul, ← map_sub]; congr 1; ring
+
 private lemma list_prod_smulCommutator_jetLeftMulOp {m k : ℕ}
     (D₀ : differentialOperators R A A N m)
     (u : (A ⊗[R] B) ⧸ (jetKerIdeal R A B) ^ (m + 1)) (b : Fin k → B) :
@@ -630,6 +666,7 @@ private lemma list_prod_smulCommutator_jetLeftMulOp {m k : ℕ}
     rw [List.ofFn_succ, List.prod_cons, (commute_smulCommutator_list_prod _ _).eq,
       mul_apply_eq_comp, smulCommutator_jetLeftMulOp, ih]
     congr 1; rw [List.ofFn_succ, List.prod_cons]; ring
+
 private lemma jetLeftMulOp_one_mem {m : ℕ} (D₀ : differentialOperators R A A N m) :
     jetLeftMulOp B D₀ 1 ∈ differentialOperators R B B N m := by
   rw [mem_differentialOperators_iff_forall_list_prod]; intro b
@@ -657,11 +694,13 @@ variable (B) in
 noncomputable def extendOfFormallyEtale {m : ℕ}
     (D₀ : differentialOperators R A A N m) : differentialOperators R B B N m :=
   ⟨jetLeftMulOp B D₀ 1, jetLeftMulOp_one_mem D₀⟩
+
 @[simp, grind =] theorem extendOfFormallyEtale_algebraMap {m : ℕ}
     (D₀ : differentialOperators R A A N m) (a : A) :
     (extendOfFormallyEtale B D₀ : B →ₗ[R] N) (algebraMap A B a) = (D₀ : A →ₗ[R] N) a := by
   change jetDescLinearMap B D₀ (1 * jetSectionAlgHom R A B m (algebraMap A B a)) = _
   rw [one_mul, jetSectionAlgHom_algebraMap, jetDescLinearMap_mk, jetEvalLinearMap_tmul, one_smul]
+
 @[simp, grind =] theorem towerRestrict_extendOfFormallyEtale {m : ℕ}
     (D₀ : differentialOperators R A A N m) :
     towerRestrict R A B N m (extendOfFormallyEtale B D₀) = D₀ := by ext a; simp
@@ -682,6 +721,7 @@ theorem eq_extendOfFormallyEtale_iff {m : ℕ} {D : differentialOperators R B B 
     D = extendOfFormallyEtale B D₀ ↔
       ∀ a : A, (D : B →ₗ[R] N) (algebraMap A B a) = (D₀ : A →ₗ[R] N) a :=
   ⟨fun h a ↦ h ▸ extendOfFormallyEtale_algebraMap D₀ a, eq_extendOfFormallyEtale D₀⟩
+
 @[simp, grind =] theorem extendOfFormallyEtale_towerRestrict {m : ℕ}
     (D : differentialOperators R B B N m) :
     extendOfFormallyEtale B (towerRestrict R A B N m D) = D :=
@@ -722,14 +762,17 @@ noncomputable def towerRestrictEquiv (m : ℕ) :
     invFun := extendOfFormallyEtale B
     left_inv := extendOfFormallyEtale_towerRestrict
     right_inv := towerRestrict_extendOfFormallyEtale }
+
 theorem towerRestrictEquiv_def (m : ℕ) :
     towerRestrictEquiv R A B N m =
       { towerRestrict R A B N m with
         invFun := extendOfFormallyEtale B
         left_inv := extendOfFormallyEtale_towerRestrict
         right_inv := towerRestrict_extendOfFormallyEtale } := by rfl
+
 @[simp, grind =] theorem towerRestrictEquiv_apply (m : ℕ) (D : differentialOperators R B B N m) :
     towerRestrictEquiv R A B N m D = towerRestrict R A B N m D := by rfl
+
 @[simp, grind =] theorem towerRestrictEquiv_symm_apply (m : ℕ)
     (D₀ : differentialOperators R A A N m) :
     (towerRestrictEquiv R A B N m).symm D₀ = extendOfFormallyEtale B D₀ := by rfl
@@ -759,10 +802,12 @@ noncomputable def liftEndOfFormallyEtale {m : ℕ}
   extendOfFormallyEtale B
     ⟨(Algebra.linearMap A B).restrictScalars R ∘ₗ (D₀ : A →ₗ[R] A),
       restrictScalars_comp_mem (Algebra.linearMap A B) D₀.2⟩
+
 theorem liftEndOfFormallyEtale_def {m : ℕ} (D₀ : differentialOperators R A A A m) :
     liftEndOfFormallyEtale B D₀ = extendOfFormallyEtale B
       ⟨(Algebra.linearMap A B).restrictScalars R ∘ₗ (D₀ : A →ₗ[R] A),
         restrictScalars_comp_mem (Algebra.linearMap A B) D₀.2⟩ := by rfl
+
 @[simp, grind =] theorem liftEndOfFormallyEtale_algebraMap {m : ℕ}
     (D₀ : differentialOperators R A A A m) (a : A) :
     (liftEndOfFormallyEtale B D₀ : B →ₗ[R] B) (algebraMap A B a) =
@@ -790,6 +835,7 @@ noncomputable def liftEndLinearMap (m : ℕ) :
   toFun := liftEndOfFormallyEtale B
   map_add' D₁ D₂ := (eq_liftEndOfFormallyEtale (D₁ + D₂) fun a ↦ by simp).symm
   map_smul' a₀ D₀ := (eq_liftEndOfFormallyEtale (a₀ • D₀) fun a ↦ by simp [Algebra.smul_def]).symm
+
 @[simp, grind =] theorem liftEndLinearMap_apply (m : ℕ) (D₀ : differentialOperators R A A A m) :
     liftEndLinearMap R A B m D₀ = liftEndOfFormallyEtale B D₀ := by rfl
 
@@ -800,6 +846,7 @@ noncomputable def liftEndLinearMap (m : ℕ) :
       ⟨LinearMap.id, differentialOperators_mono (Nat.zero_le m)
         (LinearMap.id : B →ₗ[B] B).restrictScalars_mem_differentialOperators_zero⟩ :=
   (eq_liftEndOfFormallyEtale ⟨LinearMap.id, hidA⟩ fun _ ↦ rfl).symm
+
 @[simp, grind =] theorem coe_liftEndOfFormallyEtale_mono {m m' : ℕ} (h : m ≤ m')
     (D₀ : differentialOperators R A A A m) :
     (liftEndOfFormallyEtale B (⟨D₀.1, differentialOperators_mono h D₀.2⟩ :

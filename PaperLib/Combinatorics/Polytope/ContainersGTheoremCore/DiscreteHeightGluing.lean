@@ -69,14 +69,19 @@ theorem discreteAsymGauge_add_le (p q : ℤ × ℤ) :
 
 @[simp, grind =] theorem discreteAsymGauge_one_zero : discreteAsymGauge (1, 0) = 1 := by
   simp [discreteAsymGauge_def]
+
 @[simp, grind =] theorem discreteAsymGauge_zero_neg_one : discreteAsymGauge (0, -1) = 1 := by
   simp [discreteAsymGauge_def]
+
 @[simp, grind =] theorem discreteAsymGauge_one_one : discreteAsymGauge (1, 1) = 1 := by
   simp [discreteAsymGauge_def]
+
 @[simp, grind =] theorem discreteAsymGauge_neg_one_zero : discreteAsymGauge (-1, 0) = 0 := by
   simp [discreteAsymGauge_def]
+
 @[simp, grind =] theorem discreteAsymGauge_zero_one : discreteAsymGauge (0, 1) = 0 := by
   simp [discreteAsymGauge_def]
+
 @[simp, grind =] theorem discreteAsymGauge_neg_one_neg_one : discreteAsymGauge (-1, -1) = 0 := by
   simp [discreteAsymGauge_def]
 

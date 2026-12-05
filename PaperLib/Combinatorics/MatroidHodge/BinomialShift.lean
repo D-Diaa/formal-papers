@@ -48,12 +48,14 @@ def IsTopHeavyFin {R : Type*} [Preorder R] {n : ℕ} (a : Fin (n + 1) → R) : P
   ∀ (i j : ℕ) (hij : i ≤ j) (hjn : j ≤ n - i),
     a ⟨i, Nat.lt_succ_of_le (hij.trans (hjn.trans (Nat.sub_le n i)))⟩ ≤
       a ⟨j, Nat.lt_succ_of_le (hjn.trans (Nat.sub_le n i))⟩
+
 /-- Definitional unfolding of `IsTopHeavyFin`. -/
 lemma isTopHeavyFin_def {R : Type*} [Preorder R] {n : ℕ} (a : Fin (n + 1) → R) :
     IsTopHeavyFin a =
       (∀ (i j : ℕ) (hij : i ≤ j) (hjn : j ≤ n - i),
         a ⟨i, Nat.lt_succ_of_le (hij.trans (hjn.trans (Nat.sub_le n i)))⟩ ≤
           a ⟨j, Nat.lt_succ_of_le (hjn.trans (Nat.sub_le n i))⟩) := rfl
+
 /-- Characterization of `IsTopHeavyFin` as a universal inequality on pairs $i \le j \le n - i$. -/
 @[simp, grind =]
 lemma isTopHeavyFin_iff {R : Type*} [Preorder R] {n : ℕ} {a : Fin (n + 1) → R} :
@@ -61,18 +63,21 @@ lemma isTopHeavyFin_iff {R : Type*} [Preorder R] {n : ℕ} {a : Fin (n + 1) → 
       ∀ (i j : ℕ) (hij : i ≤ j) (hjn : j ≤ n - i),
         a ⟨i, Nat.lt_succ_of_le (hij.trans (hjn.trans (Nat.sub_le n i)))⟩ ≤
           a ⟨j, Nat.lt_succ_of_le (hjn.trans (Nat.sub_le n i))⟩ := Iff.rfl
+
 /-- A finite sequence $a : \mathrm{Fin}\, (n + 1) \to R$ is flawless (weakly top-heavy) if
 $a_i \le a_{n - i}$ whenever $2 i \le n$. -/
 def IsFlawlessFin {R : Type*} [Preorder R] {n : ℕ} (a : Fin (n + 1) → R) : Prop :=
   ∀ (i : ℕ) (hi : 2 * i ≤ n),
     a ⟨i, Nat.lt_succ_of_le (le_trans (Nat.le_mul_of_pos_left i (by decide)) hi)⟩ ≤
       a ⟨n - i, Nat.lt_succ_of_le (Nat.sub_le n i)⟩
+
 /-- Definitional unfolding of `IsFlawlessFin`. -/
 lemma isFlawlessFin_def {R : Type*} [Preorder R] {n : ℕ} (a : Fin (n + 1) → R) :
     IsFlawlessFin a =
       (∀ (i : ℕ) (hi : 2 * i ≤ n),
         a ⟨i, Nat.lt_succ_of_le (le_trans (Nat.le_mul_of_pos_left i (by decide)) hi)⟩ ≤
           a ⟨n - i, Nat.lt_succ_of_le (Nat.sub_le n i)⟩) := rfl
+
 /-- Characterization of `IsFlawlessFin` as $a_i \le a_{n - i}$ for all $2 i \le n$. -/
 @[simp, grind =]
 lemma isFlawlessFin_iff {R : Type*} [Preorder R] {n : ℕ} {a : Fin (n + 1) → R} :
@@ -80,16 +85,20 @@ lemma isFlawlessFin_iff {R : Type*} [Preorder R] {n : ℕ} {a : Fin (n + 1) → 
       ∀ (i : ℕ) (hi : 2 * i ≤ n),
         a ⟨i, Nat.lt_succ_of_le (le_trans (Nat.le_mul_of_pos_left i (by decide)) hi)⟩ ≤
           a ⟨n - i, Nat.lt_succ_of_le (Nat.sub_le n i)⟩ := Iff.rfl
+
 /-- Every top-heavy finite sequence is flawless. -/
 theorem IsTopHeavyFin.isFlawlessFin {R : Type*} [Preorder R] {n : ℕ} {a : Fin (n + 1) → R}
     (ha : IsTopHeavyFin a) : IsFlawlessFin a := fun i hi ↦ ha i (n - i) (by omega) le_rfl
+
 /-- Every top-heavy sequence is non-decreasing on its first half ($0 \le i \le j$, $2 j \le n$). -/
 theorem IsTopHeavyFin.mono_left {R : Type*} [Preorder R] {n : ℕ} {a : Fin (n + 1) → R}
     (ha : IsTopHeavyFin a) {i j : ℕ} (hij : i ≤ j) (hj : 2 * j ≤ n) :
     a ⟨i, by omega⟩ ≤ a ⟨j, by omega⟩ := ha i j hij (by omega)
+
 /-- Every constant sequence on $\mathrm{Fin}\, (n + 1)$ is top-heavy. -/
 theorem isTopHeavyFin_const {R : Type*} [Preorder R] (n : ℕ) (c : R) :
     IsTopHeavyFin (fun _ : Fin (n + 1) ↦ c) := fun _ _ _ _ ↦ le_rfl
+
 /-- Every constant sequence on $\mathrm{Fin}\, (n + 1)$ is flawless. -/
 theorem isFlawlessFin_const {R : Type*} [Preorder R] (n : ℕ) (c : R) :
     IsFlawlessFin (fun _ : Fin (n + 1) ↦ c) := (isTopHeavyFin_const n c).isFlawlessFin
@@ -117,10 +126,12 @@ private lemma natCast_le_natCast {R : Type*} [Semiring R] [PartialOrder R] [IsOr
 theorem isTopHeavyFin_choose (R : Type*) [Semiring R] [PartialOrder R] [IsOrderedRing R]
     (n : ℕ) : IsTopHeavyFin (fun i : Fin (n + 1) ↦ (n.choose i : R)) :=
   fun _ _ hij hjn ↦ natCast_le_natCast (choose_le_choose_of_le_sub hij hjn)
+
 /-- The binomial sequence $i \mapsto \binom{n}{i}$ is flawless. -/
 theorem isFlawlessFin_choose (R : Type*) [Semiring R] [PartialOrder R] [IsOrderedRing R]
     (n : ℕ) : IsFlawlessFin (fun i : Fin (n + 1) ↦ (n.choose i : R)) :=
   (isTopHeavyFin_choose R n).isFlawlessFin
+
 /-- Positive witness for `IsTopHeavyFin` on a nontrivial carrier: $(1, 2, 2)$ on `Fin 3`. -/
 theorem exists_nontrivial_isTopHeavyFin :
     ∃ (n : ℕ) (a : Fin (n + 1) → ℤ), Nontrivial (Fin (n + 1)) ∧ IsTopHeavyFin a := by
@@ -129,6 +140,7 @@ theorem exists_nontrivial_isTopHeavyFin :
   · rcases show j = 0 ∨ j = 1 ∨ j = 2 by omega with rfl | rfl | rfl <;> norm_num
   · obtain rfl : j = 1 := by omega
     exact le_rfl
+
 /-- Separation witness: $(1, 0, 2)$ on `Fin 3` is flawless yet not top-heavy. -/
 theorem exists_isFlawlessFin_not_isTopHeavyFin :
     ∃ (n : ℕ) (a : Fin (n + 1) → ℤ),
@@ -136,14 +148,17 @@ theorem exists_isFlawlessFin_not_isTopHeavyFin :
   refine ⟨2, ![1, 0, 2], inferInstance, fun i hi ↦ ?_, fun h ↦ ?_⟩
   · rcases show i = 0 ∨ i = 1 by omega with rfl | rfl <;> norm_num
   · have h01 := h 0 1 (by omega) (by omega); norm_num at h01
+
 /-- Negative witness for `IsTopHeavyFin` on a nontrivial carrier. -/
 theorem exists_nontrivial_not_isTopHeavyFin :
     ∃ (n : ℕ) (a : Fin (n + 1) → ℤ), Nontrivial (Fin (n + 1)) ∧ ¬ IsTopHeavyFin a :=
   let ⟨n, a, hnt, _, hnot⟩ := exists_isFlawlessFin_not_isTopHeavyFin; ⟨n, a, hnt, hnot⟩
+
 /-- Positive witness for `IsFlawlessFin` on a nontrivial carrier. -/
 theorem exists_nontrivial_isFlawlessFin :
     ∃ (n : ℕ) (a : Fin (n + 1) → ℤ), Nontrivial (Fin (n + 1)) ∧ IsFlawlessFin a :=
   let ⟨n, a, hnt, hth⟩ := exists_nontrivial_isTopHeavyFin; ⟨n, a, hnt, hth.isFlawlessFin⟩
+
 /-- Negative witness for `IsFlawlessFin` on a nontrivial carrier: $(2, 1, 1)$ on `Fin 3`. -/
 theorem exists_nontrivial_not_isFlawlessFin :
     ∃ (n : ℕ) (a : Fin (n + 1) → ℤ), Nontrivial (Fin (n + 1)) ∧ ¬ IsFlawlessFin a := by
@@ -167,6 +182,7 @@ theorem IsLogConcaveFin.window {R : Type*} [Monoid R] [Preorder R] {N : ℕ} {a 
     show (⟨offset + (k + 2), by omega⟩ : Fin N) = ⟨offset + k + 2, by omega⟩ from
       Fin.ext (by simp only; omega)]
   exact hlc (offset + k) (by omega)
+
 /-- Restricting a sequence without internal zeros on $\mathrm{Fin}\, N$ to a contiguous window
 $i \mapsto a_{\mathrm{offset} + i}$ preserves `HasNoInternalZerosFin`. -/
 theorem HasNoInternalZerosFin.window {R : Type*} [Zero R] [Preorder R] {N : ℕ} {a : Fin N → R}
@@ -176,6 +192,7 @@ theorem HasNoInternalZerosFin.window {R : Type*} [Zero R] [Preorder R] {N : ℕ}
     hnz (i := ⟨offset + i.1, by omega⟩) (j := ⟨offset + j.1, by omega⟩)
       (k := ⟨offset + k.1, by omega⟩) (Fin.mk_le_mk.mpr (Nat.add_le_add_left hij offset))
       (Fin.mk_le_mk.mpr (Nat.add_le_add_left hjk offset)) hai hak
+
 /-- Appending a trailing zero via `Fin.snoc a 0` preserves `IsLogConcaveFin` for nonnegative
 sequences over an ordered semiring. -/
 theorem IsLogConcaveFin.snoc_zero {R : Type*} [Semiring R] [PartialOrder R] [IsOrderedRing R]
@@ -189,6 +206,7 @@ theorem IsLogConcaveFin.snoc_zero {R : Type*} [Semiring R] [PartialOrder R] [IsO
   · rw [h0, h1, show (⟨k + 2, hk⟩ : Fin _) = Fin.last n from Fin.ext hkeq,
       Fin.snoc_castSucc, Fin.snoc_castSucc, Fin.snoc_last, mul_zero]
     exact pow_nonneg (ha0 _) 2
+
 /-- Appending a trailing zero via `Fin.snoc a 0` preserves `HasNoInternalZerosFin`. -/
 theorem HasNoInternalZerosFin.snoc_zero {R : Type*} [Zero R] [Preorder R] {n : ℕ}
     {a : Fin n → R} (hnz : HasNoInternalZerosFin a) :
@@ -215,27 +233,33 @@ terms taken to be $0$. -/
 def adjacentSumSeq {R : Type*} [AddCommMonoid R] {n : ℕ} (a : Fin n → R) : Fin (n + 1) → R :=
   fun k ↦ (if hk : k.1 < n then a ⟨k.1, hk⟩ else 0) +
     (if hk : 0 < k.1 then a ⟨k.1 - 1, by omega⟩ else 0)
+
 /-- Definitional unfolding of `adjacentSumSeq`. -/
 lemma adjacentSumSeq_def {R : Type*} [AddCommMonoid R] {n : ℕ} (a : Fin n → R) :
     adjacentSumSeq a = fun k ↦ (if hk : k.1 < n then a ⟨k.1, hk⟩ else 0) +
       (if hk : 0 < k.1 then a ⟨k.1 - 1, by omega⟩ else 0) := rfl
+
 /-- Entrywise evaluation of `adjacentSumSeq`. -/
 lemma adjacentSumSeq_apply {R : Type*} [AddCommMonoid R] {n : ℕ} (a : Fin n → R)
     (k : Fin (n + 1)) :
     adjacentSumSeq a k = (if hk : k.1 < n then a ⟨k.1, hk⟩ else 0) +
       (if hk : 0 < k.1 then a ⟨k.1 - 1, by omega⟩ else 0) := rfl
+
 /-- The adjacent-sum sequence of an empty sequence vanishes. -/
 @[simp]
 lemma adjacentSumSeq_zero_length {R : Type*} [AddCommMonoid R] (a : Fin 0 → R) (k : Fin 1) :
     adjacentSumSeq a k = 0 := by fin_cases k; simp [adjacentSumSeq_apply]
+
 /-- The leading entry of `adjacentSumSeq a` agrees with `a 0`. -/
 @[simp]
 lemma adjacentSumSeq_zero {R : Type*} [AddCommMonoid R] {n : ℕ} (a : Fin (n + 1) → R) :
     adjacentSumSeq a 0 = a 0 := by simp [adjacentSumSeq_apply]
+
 /-- The final entry of `adjacentSumSeq a` agrees with `a (Fin.last n)`. -/
 @[simp]
 lemma adjacentSumSeq_last {R : Type*} [AddCommMonoid R] {n : ℕ} (a : Fin (n + 1) → R) :
     adjacentSumSeq a (Fin.last (n + 1)) = a (Fin.last n) := by simp [adjacentSumSeq_apply, Fin.last]
+
 /-- Expresses `adjacentSumSeq a k` as the sum of two adjacent entries of `zeroExtendFin a`. -/
 lemma adjacentSumSeq_eq_zeroExtendFin_add {R : Type*} [AddCommMonoid R] {n : ℕ} (a : Fin n → R)
     (k : Fin (n + 1)) :
@@ -249,6 +273,7 @@ lemma adjacentSumSeq_eq_zeroExtendFin_add {R : Type*} [AddCommMonoid R] {n : ℕ
     · rw [show ((k.1 : ℤ) - 1) = ((k.1 - 1 : ℕ) : ℤ) by omega,
         zeroExtendFin_natCast a (by omega)]
     · exact (zeroExtendFin_of_neg a (by omega)).symm
+
 /-- `adjacentSumSeq` matches the coefficients of $(1 + X) \sum_{i : \mathrm{Fin}\, n} a_i X^i$. -/
 theorem adjacentSumSeq_eq_coeff_one_add_X_mul {R : Type*} [CommSemiring R] {n : ℕ}
     (a : Fin n → R) (k : Fin (n + 1)) :
@@ -269,12 +294,14 @@ theorem adjacentSumSeq_eq_coeff_one_add_X_mul {R : Type*} [CommSemiring R] {n : 
       conv_lhs => rw [show k.1 = (k.1 - 1) + 1 by omega]
       rw [coeff_X_mul]
     rw [hkm, hcoeff]; simp [hkpos, show k.1 - 1 < n by omega]
+
 /-- Nonnegativity preservation under `adjacentSumSeq`. -/
 theorem adjacentSumSeq_nonneg {R : Type*} [AddCommMonoid R] [Preorder R] [IsOrderedAddMonoid R]
     {n : ℕ} {a : Fin n → R} (ha0 : ∀ i, 0 ≤ a i) (k : Fin (n + 1)) :
     0 ≤ adjacentSumSeq a k := by
   rw [adjacentSumSeq_eq_zeroExtendFin_add]
   exact add_nonneg (zeroExtendFin_nonneg ha0 _) (zeroExtendFin_nonneg ha0 _)
+
 /-- Internal zero-freeness preservation under `adjacentSumSeq` for nonnegative sequences. -/
 theorem HasNoInternalZerosFin.adjacentSumSeq {R : Type*} [AddCommMonoid R] [LinearOrder R]
     [IsOrderedCancelAddMonoid R] {n : ℕ} {a : Fin n → R} (hnoz : HasNoInternalZerosFin a)
@@ -294,6 +321,7 @@ theorem HasNoInternalZerosFin.adjacentSumSeq {R : Type*} [AddCommMonoid R] [Line
       (hnoz.zeroExtendFin hle (by rcases hx₃ with rfl | rfl <;> omega) hpos₁ hpos₃)
   · have hx₁_eq : x₁ = (j.1 : ℤ) := by rcases hx₁ with rfl | rfl <;> omega
     exact add_pos_of_pos_of_nonneg (hx₁_eq ▸ hpos₁) (zeroExtendFin_nonneg ha0 _)
+
 /-- Log-concavity preservation under `adjacentSumSeq` for nonnegative internal-zero-free
 log-concave sequences over a linearly ordered integral domain. -/
 theorem IsLogConcaveFin.adjacentSumSeq {R : Type*} [CommRing R] [LinearOrder R]
@@ -317,6 +345,7 @@ theorem IsLogConcaveFin.adjacentSumSeq {R : Type*} [CommRing R] [LinearOrder R]
   rw [← sub_nonneg, show (A1 + A0) ^ 2 - (A0 + A_1) * (A2 + A1) =
     (A1 * A1 - A0 * A2) + (A0 * A0 - A_1 * A1) + (A0 * A1 - A_1 * A2) by ring]
   exact add_nonneg (add_nonneg (sub_nonneg.mpr h2) (sub_nonneg.mpr h1)) (sub_nonneg.mpr h3)
+
 /-- Unimodality of `adjacentSumSeq a` for any nonnegative internal-zero-free log-concave sequence
 over a linearly ordered integral domain. -/
 theorem IsLogConcaveFin.isUnimodalFin_adjacentSumSeq {R : Type*} [CommRing R] [LinearOrder R]
@@ -338,20 +367,24 @@ $\sum_{k = 0}^r b_k X^{r - k} = \sum_{i = 0}^r a_i (X + 1)^{r - i}$. -/
 def binomialShiftSeq {R : Type*} [CommSemiring R] {r : ℕ} (a : Fin (r + 1) → R) :
     Fin (r + 1) → R :=
   fun k ↦ ∑ i : Fin (k.1 + 1), ((r - i.1).choose (k.1 - i.1) : R) * a ⟨i.1, by omega⟩
+
 /-- Definitional unfolding of `binomialShiftSeq`. -/
 lemma binomialShiftSeq_def {R : Type*} [CommSemiring R] {r : ℕ} (a : Fin (r + 1) → R) :
     binomialShiftSeq a = fun k ↦
       ∑ i : Fin (k.1 + 1), ((r - i.1).choose (k.1 - i.1) : R) * a ⟨i.1, by omega⟩ := rfl
+
 /-- Entrywise evaluation of `binomialShiftSeq`. -/
 lemma binomialShiftSeq_apply {R : Type*} [CommSemiring R] {r : ℕ} (a : Fin (r + 1) → R)
     (k : Fin (r + 1)) :
     binomialShiftSeq a k =
       ∑ i : Fin (k.1 + 1), ((r - i.1).choose (k.1 - i.1) : R) * a ⟨i.1, by omega⟩ := rfl
+
 /-- The leading entry of `binomialShiftSeq a` agrees with `a 0`. -/
 @[simp]
 lemma binomialShiftSeq_zero {R : Type*} [CommSemiring R] {r : ℕ} (a : Fin (r + 1) → R) :
     binomialShiftSeq a 0 = a 0 := by
   change ∑ i : Fin 1, _ = _; rw [Fin.sum_univ_one]; simp
+
 /-- The final entry of `binomialShiftSeq a` is the total sum $\sum_i a_i$. -/
 lemma binomialShiftSeq_last {R : Type*} [CommSemiring R] {r : ℕ} (a : Fin (r + 1) → R) :
     binomialShiftSeq a (Fin.last r) = ∑ i : Fin (r + 1), a i := by
@@ -383,11 +416,13 @@ theorem binomialShiftSeq_eq_coeff_sum_X_add_one_pow {R : Type*} [CommSemiring R]
       (∑ i : Fin (r + 1), C (a i) * (X + 1) ^ (r - i.1)).coeff (r - k.1) := by
   rw [binomialShiftSeq_eq_sum_univ_choose_sub, finsetSum_coeff]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [coeff_C_mul, coeff_X_add_one_pow, mul_comm]
+
 /-- Nonnegativity preservation under `binomialShiftSeq`. -/
 theorem binomialShiftSeq_nonneg {R : Type*} [CommSemiring R] [PartialOrder R] [IsOrderedRing R]
     {r : ℕ} {a : Fin (r + 1) → R} (ha0 : ∀ i, 0 ≤ a i) (k : Fin (r + 1)) :
     0 ≤ binomialShiftSeq a k :=
   Finset.sum_nonneg fun _ _ ↦ mul_nonneg (Nat.cast_nonneg _) (ha0 _)
+
 /-- Upward persistence of positivity under `binomialShiftSeq`: if $a \ge 0$ and $b_p > 0$, then
 $b_q > 0$ for every $p \le q$. -/
 theorem binomialShiftSeq_pos_of_pos_of_le {R : Type*} [CommSemiring R] [LinearOrder R]
@@ -403,11 +438,13 @@ theorem binomialShiftSeq_pos_of_pos_of_le {R : Type*} [CommSemiring R] [LinearOr
     ⟨⟨i.1, by omega⟩, Finset.mem_univ _, mul_pos
       (by exact_mod_cast Nat.choose_pos (by omega : q.1 - i.1 ≤ r - i.1))
       (pos_of_mul_pos_right hpos (Nat.cast_nonneg _))⟩
+
 /-- Absence of internal zeros in `binomialShiftSeq a` for any nonnegative sequence $a$. -/
 theorem binomialShiftSeq_hasNoInternalZerosFin {R : Type*} [CommSemiring R] [LinearOrder R]
     [IsStrictOrderedRing R] {r : ℕ} {a : Fin (r + 1) → R} (ha0 : ∀ i, 0 ≤ a i) :
     HasNoInternalZerosFin (binomialShiftSeq a) :=
   fun _ _ _ hij _ hai _ ↦ binomialShiftSeq_pos_of_pos_of_le ha0 hij hai
+
 /-- Top-heaviness of `binomialShiftSeq a` for any nonnegative sequence $a$. -/
 theorem binomialShiftSeq_isTopHeavyFin {R : Type*} [CommSemiring R] [PartialOrder R]
     [IsOrderedRing R] {r : ℕ} {a : Fin (r + 1) → R} (ha0 : ∀ i, 0 ≤ a i) :
@@ -420,6 +457,7 @@ theorem binomialShiftSeq_isTopHeavyFin {R : Type*} [CommSemiring R] [PartialOrde
       ← Nat.choose_symm (by omega : r - j ≤ r - t.1)]
     exact choose_le_choose_of_le_sub (by omega) (by omega)
   · rw [Nat.choose_eq_zero_of_lt (by omega : r - t.1 < r - i)]; exact Nat.zero_le _
+
 /-- Flawlessness of `binomialShiftSeq a` for any nonnegative sequence $a$. -/
 theorem binomialShiftSeq_isFlawlessFin {R : Type*} [CommSemiring R] [PartialOrder R]
     [IsOrderedRing R] {r : ℕ} {a : Fin (r + 1) → R} (ha0 : ∀ i, 0 ≤ a i) :
@@ -592,6 +630,7 @@ theorem binomialShiftSeq_isLogConcaveFin {R : Type*} [CommRing R] [LinearOrder R
   rw [hrev]
   exact isLogConcaveFin_comp_rev_iff.mpr (pascalTransform_isLogConcaveFin (fun i ↦ ha0 i.rev)
     (hasNoInternalZerosFin_comp_rev_iff.mpr hnoz) (isLogConcaveFin_comp_rev_iff.mpr hlc))
+
 /-- Unimodality of `binomialShiftSeq a` for any nonnegative internal-zero-free log-concave sequence
 over a linearly ordered integral domain. -/
 theorem binomialShiftSeq_isUnimodalFin {R : Type*} [CommRing R] [LinearOrder R]

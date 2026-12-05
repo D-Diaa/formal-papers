@@ -353,6 +353,7 @@ private lemma sum_fin2_bool (f : (Fin 2 → Bool) → ℝ) :
   have h10 : e (true, false) = ![true, false] := funext fun i ↦ by fin_cases i <;> rfl
   have h11 : e (true, true) = ![true, true] := funext fun i ↦ by fin_cases i <;> rfl
   rw [h00, h01, h10, h11]; ring
+
 private noncomputable def crrPutFiltration :
     Filtration ℕ (inferInstance : MeasurableSpace (Fin 2 → Bool)) where
   seq
@@ -365,11 +366,15 @@ private noncomputable def crrPutFiltration :
     | 1, 0 => omega | 1, 1 => exact le_rfl | 1, _ + 2 => exact le_top
     | _ + 2, 0 => omega | _ + 2, 1 => omega | _ + 2, _ + 2 => exact le_rfl
   le' := fun _ _ _ ↦ DiscreteMeasurableSpace.forall_measurableSet _
+
 private noncomputable def crrPutBond (k : ℕ) : (Fin 2 → Bool) → ℝ := fun _ ↦ (5 / 4 : ℝ) ^ k
+
 private noncomputable def crrPutStep (b : Bool) : ℝ := if b then 2 else 1 / 2
+
 private noncomputable def crrPutStock : ℕ → (Fin 2 → Bool) → ℝ
   | 0, _ => 100 | 1, ω => 100 * crrPutStep (ω 0)
   | k + 2, ω => 100 * crrPutStep (ω 0) * crrPutStep (ω 1) * (5 / 4 : ℝ) ^ k
+
 private noncomputable def crrPutPayoff (k : ℕ) (ω : Fin 2 → Bool) : ℝ :=
   max (100 - crrPutStock k ω) 0
 

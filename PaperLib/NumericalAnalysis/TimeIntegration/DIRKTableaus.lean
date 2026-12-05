@@ -84,18 +84,25 @@ lemma dirk2Tableau_def :
 
 @[simp, grind =] lemma dirk2Tableau_matrix_zero_zero :
     dirk2Tableau.matrix 0 0 = dirk2Nu := rfl
+
 @[simp, grind =] lemma dirk2Tableau_matrix_zero_one :
     dirk2Tableau.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma dirk2Tableau_matrix_one_zero :
     dirk2Tableau.matrix 1 0 = 1 - dirk2Nu := rfl
+
 @[simp, grind =] lemma dirk2Tableau_matrix_one_one :
     dirk2Tableau.matrix 1 1 = dirk2Nu := rfl
+
 @[simp, grind =] lemma dirk2Tableau_weights_zero :
     dirk2Tableau.weights 0 = 1 - dirk2Nu := rfl
+
 @[simp, grind =] lemma dirk2Tableau_weights_one :
     dirk2Tableau.weights 1 = dirk2Nu := rfl
+
 @[simp, grind =] lemma dirk2Tableau_nodes_zero :
     dirk2Tableau.nodes 0 = dirk2Nu := rfl
+
 @[simp, grind =] lemma dirk2Tableau_nodes_one :
     dirk2Tableau.nodes 1 = 1 := rfl
 
@@ -380,32 +387,46 @@ lemma dirk3Tableau_def :
 
 @[simp, grind =] lemma dirk3Tableau_matrix_zero_zero :
     dirk3Tableau.matrix 0 0 = dirk3Nu := rfl
+
 @[simp, grind =] lemma dirk3Tableau_matrix_zero_one :
     dirk3Tableau.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma dirk3Tableau_matrix_zero_two :
     dirk3Tableau.matrix 0 2 = 0 := rfl
+
 @[simp, grind =] lemma dirk3Tableau_matrix_one_zero :
     dirk3Tableau.matrix 1 0 = (1 - dirk3Nu) / 2 := rfl
+
 @[simp, grind =] lemma dirk3Tableau_matrix_one_one :
     dirk3Tableau.matrix 1 1 = dirk3Nu := rfl
+
 @[simp, grind =] lemma dirk3Tableau_matrix_one_two :
     dirk3Tableau.matrix 1 2 = 0 := rfl
+
 @[simp, grind =] lemma dirk3Tableau_matrix_two_zero :
     dirk3Tableau.matrix 2 0 = dirk3Beta1 := rfl
+
 @[simp, grind =] lemma dirk3Tableau_matrix_two_one :
     dirk3Tableau.matrix 2 1 = dirk3Beta2 := rfl
+
 @[simp, grind =] lemma dirk3Tableau_matrix_two_two :
     dirk3Tableau.matrix 2 2 = dirk3Nu := rfl
+
 @[simp, grind =] lemma dirk3Tableau_weights_zero :
     dirk3Tableau.weights 0 = dirk3Beta1 := rfl
+
 @[simp, grind =] lemma dirk3Tableau_weights_one :
     dirk3Tableau.weights 1 = dirk3Beta2 := rfl
+
 @[simp, grind =] lemma dirk3Tableau_weights_two :
     dirk3Tableau.weights 2 = dirk3Nu := rfl
+
 @[simp, grind =] lemma dirk3Tableau_nodes_zero :
     dirk3Tableau.nodes 0 = dirk3Nu := rfl
+
 @[simp, grind =] lemma dirk3Tableau_nodes_one :
     dirk3Tableau.nodes 1 = (1 + dirk3Nu) / 2 := rfl
+
 @[simp, grind =] lemma dirk3Tableau_nodes_two :
     dirk3Tableau.nodes 2 = 1 := rfl
 
@@ -514,63 +535,91 @@ lemma ars222Tableau_def :
 
 @[simp, grind =] lemma ars222Tableau_implicit_matrix_zero_zero :
     ars222Tableau.implicit.matrix 0 0 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_matrix_zero_one :
     ars222Tableau.implicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_matrix_zero_two :
     ars222Tableau.implicit.matrix 0 2 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_matrix_one_zero :
     ars222Tableau.implicit.matrix 1 0 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_matrix_one_one :
     ars222Tableau.implicit.matrix 1 1 = dirk2Nu := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_matrix_one_two :
     ars222Tableau.implicit.matrix 1 2 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_matrix_two_zero :
     ars222Tableau.implicit.matrix 2 0 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_matrix_two_one :
     ars222Tableau.implicit.matrix 2 1 = 1 - dirk2Nu := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_matrix_two_two :
     ars222Tableau.implicit.matrix 2 2 = dirk2Nu := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_weights_zero :
     ars222Tableau.implicit.weights 0 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_weights_one :
     ars222Tableau.implicit.weights 1 = 1 - dirk2Nu := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_weights_two :
     ars222Tableau.implicit.weights 2 = dirk2Nu := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_nodes_zero :
     ars222Tableau.implicit.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_nodes_one :
     ars222Tableau.implicit.nodes 1 = dirk2Nu := rfl
+
 @[simp, grind =] lemma ars222Tableau_implicit_nodes_two :
     ars222Tableau.implicit.nodes 2 = 1 := rfl
 
 @[simp, grind =] lemma ars222Tableau_explicit_matrix_zero_zero :
     ars222Tableau.explicit.matrix 0 0 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_matrix_zero_one :
     ars222Tableau.explicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_matrix_zero_two :
     ars222Tableau.explicit.matrix 0 2 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_matrix_one_zero :
     ars222Tableau.explicit.matrix 1 0 = dirk2Nu := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_matrix_one_one :
     ars222Tableau.explicit.matrix 1 1 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_matrix_one_two :
     ars222Tableau.explicit.matrix 1 2 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_matrix_two_zero :
     ars222Tableau.explicit.matrix 2 0 = ars222Delta := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_matrix_two_one :
     ars222Tableau.explicit.matrix 2 1 = 1 - ars222Delta := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_matrix_two_two :
     ars222Tableau.explicit.matrix 2 2 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_weights_zero :
     ars222Tableau.explicit.weights 0 = ars222Delta := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_weights_one :
     ars222Tableau.explicit.weights 1 = 1 - ars222Delta := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_weights_two :
     ars222Tableau.explicit.weights 2 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_nodes_zero :
     ars222Tableau.explicit.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_nodes_one :
     ars222Tableau.explicit.nodes 1 = dirk2Nu := rfl
+
 @[simp, grind =] lemma ars222Tableau_explicit_nodes_two :
     ars222Tableau.explicit.nodes 2 = 1 := rfl
 

@@ -152,43 +152,55 @@ include hfan
 
 /-- Breakpoint speeds of a self-similar Riemann fan are monotone nondecreasing. -/
 lemma IsSelfSimilarRiemannFan.monotone : Monotone ξ := hfan.1
+
 /-- Leftmost extended piece $\mathrm{piece}_0$ equals the constant left state $u_L$. -/
 lemma IsSelfSimilarRiemannFan.piece_zero (s : ℝ) : piece 0 s = uL := hfan.2.1.1 s
+
 /-- Rightmost extended piece $\mathrm{piece}_{m+1}$ equals the constant right state $u_R$. -/
 lemma IsSelfSimilarRiemannFan.piece_last (s : ℝ) : piece (Fin.last (m + 1)) s = uR :=
   hfan.2.1.2 s
+
 /-- Left of $\xi_0$, the fan profile $w$ equals $u_L$. -/
 lemma IsSelfSimilarRiemannFan.eq_uL_of_lt {s : ℝ} (hs : s < ξ 0) : w s = uL := hfan.2.2.1.1 s hs
+
 /-- Right of $\xi_m$, the fan profile $w$ equals $u_R$. -/
 lemma IsSelfSimilarRiemannFan.eq_uR_of_gt {s : ℝ} (hs : s > ξ (Fin.last m)) : w s = uR :=
   hfan.2.2.1.2.1 s hs
+
 /-- On each open interior sector $(\xi_k, \xi_{k+1})$, $w$ agrees with $\mathrm{piece}_{k+1}$. -/
 lemma IsSelfSimilarRiemannFan.eq_piece_of_mem_Ioo (k : Fin m) {s : ℝ}
     (hs : s ∈ Set.Ioo (ξ k.castSucc) (ξ k.succ)) : w s = piece k.castSucc.succ s :=
   hfan.2.2.1.2.2 k s hs
+
 /-- Measurability of the self-similar fan profile $w$. -/
 lemma IsSelfSimilarRiemannFan.measurable : Measurable w := hfan.2.2.2.1.1
+
 /-- Uniform norm bound on the self-similar fan profile $w$. -/
 lemma IsSelfSimilarRiemannFan.exists_norm_le : ∃ C : ℝ, ∀ s : ℝ, ‖w s‖ ≤ C := hfan.2.2.2.1.2
+
 /-- Continuity of each interior sector profile on the closed interval $[\xi_k, \xi_{k+1}]$. -/
 lemma IsSelfSimilarRiemannFan.continuousOn_piece (k : Fin m) :
     ContinuousOn (piece k.castSucc.succ) (Set.Icc (ξ k.castSucc) (ξ k.succ)) :=
   (hfan.2.2.2.2.1 k).1
+
 /-- Differentiability of each interior sector profile at every $s \in (\xi_k, \xi_{k+1})$. -/
 lemma IsSelfSimilarRiemannFan.differentiableAt_piece (k : Fin m) {s : ℝ}
     (hs : s ∈ Set.Ioo (ξ k.castSucc) (ξ k.succ)) : DifferentiableAt ℝ (piece k.castSucc.succ) s :=
   ((hfan.2.2.2.2.1 k).2 s hs).1
+
 /-- Differentiability of $F \circ \mathrm{piece}_{k+1}$ at every $s \in (\xi_k, \xi_{k+1})$. -/
 lemma IsSelfSimilarRiemannFan.differentiableAt_flux_comp_piece (k : Fin m) {s : ℝ}
     (hs : s ∈ Set.Ioo (ξ k.castSucc) (ξ k.succ)) :
     DifferentiableAt ℝ (F ∘ piece k.castSucc.succ) s :=
   ((hfan.2.2.2.2.1 k).2 s hs).2.1
+
 /-- Self-similar ODE $(F \circ \mathrm{piece}_{k+1})'(s) = s\,\mathrm{piece}_{k+1}'(s)$ on
 $(\xi_k, \xi_{k+1})$. -/
 lemma IsSelfSimilarRiemannFan.deriv_flux_comp_piece (k : Fin m) {s : ℝ}
     (hs : s ∈ Set.Ioo (ξ k.castSucc) (ξ k.succ)) :
     deriv (F ∘ piece k.castSucc.succ) s = s • deriv (piece k.castSucc.succ) s :=
   ((hfan.2.2.2.2.1 k).2 s hs).2.2
+
 /-- Rankine–Hugoniot jump condition across breakpoint $\xi_j$. -/
 lemma IsSelfSimilarRiemannFan.satisfiesRankineHugoniot (j : Fin (m + 1)) :
     MeasureTheory.SatisfiesRankineHugoniot F (ξ j)

@@ -344,10 +344,14 @@ private lemma abs_mul_sub_one_le {a b : ℝ} (hb : |b| ≤ 1) :
 noncomputable def gautschiPsi (x : ℝ) : ℝ := Real.sinc x
 
 lemma gautschiPsi_def : gautschiPsi = Real.sinc := rfl
+
 lemma gautschiPsi_apply (x : ℝ) : gautschiPsi x = Real.sinc x := rfl
+
 @[simp, grind =] lemma gautschiPsi_zero : gautschiPsi 0 = 1 := Real.sinc_zero
+
 @[simp, grind =] lemma gautschiPsi_neg (x : ℝ) :
     gautschiPsi (-x) = gautschiPsi x := Real.sinc_neg x
+
 @[fun_prop] lemma continuous_gautschiPsi : Continuous gautschiPsi := Real.continuous_sinc
 
 /-- Uniform unit bound $|\psi(x)| \le 1$ for `gautschiPsi`. -/
@@ -366,10 +370,14 @@ theorem abs_gautschiPsi_sub_one_le (x : ℝ) : |gautschiPsi x - 1| ≤ 2 * |x| ^
 noncomputable def trigFilterPhi (x : ℝ) : ℝ := Real.sinc (x / 2) ^ 2
 
 lemma trigFilterPhi_def : trigFilterPhi = fun x ↦ Real.sinc (x / 2) ^ 2 := rfl
+
 lemma trigFilterPhi_apply (x : ℝ) : trigFilterPhi x = Real.sinc (x / 2) ^ 2 := rfl
+
 @[simp, grind =] lemma trigFilterPhi_zero : trigFilterPhi 0 = 1 := by simp [trigFilterPhi]
+
 @[simp, grind =] lemma trigFilterPhi_neg (x : ℝ) : trigFilterPhi (-x) = trigFilterPhi x := by
   simp [trigFilterPhi, neg_div]
+
 @[fun_prop] lemma continuous_trigFilterPhi : Continuous trigFilterPhi := by
   unfold trigFilterPhi; have hsinc := Real.continuous_sinc; fun_prop
 
@@ -408,12 +416,16 @@ noncomputable def grimmHochbruckPsi1 (x : ℝ) : ℝ := Real.sinc x * Real.sinc 
 
 lemma grimmHochbruckPsi1_def :
     grimmHochbruckPsi1 = fun x ↦ Real.sinc x * Real.sinc (x / 2) ^ 2 := rfl
+
 lemma grimmHochbruckPsi1_apply (x : ℝ) :
     grimmHochbruckPsi1 x = Real.sinc x * Real.sinc (x / 2) ^ 2 := rfl
+
 @[simp, grind =] lemma grimmHochbruckPsi1_zero : grimmHochbruckPsi1 0 = 1 := by
   simp [grimmHochbruckPsi1]
+
 @[simp, grind =] lemma grimmHochbruckPsi1_neg (x : ℝ) :
     grimmHochbruckPsi1 (-x) = grimmHochbruckPsi1 x := by simp [grimmHochbruckPsi1, neg_div]
+
 @[fun_prop] lemma continuous_grimmHochbruckPsi1 : Continuous grimmHochbruckPsi1 := by
   unfold grimmHochbruckPsi1; have hsinc := Real.continuous_sinc; fun_prop
 
@@ -439,12 +451,16 @@ noncomputable def grimmHochbruckPsi0 (x : ℝ) : ℝ := Real.cos x * Real.sinc x
 
 lemma grimmHochbruckPsi0_def :
     grimmHochbruckPsi0 = fun x ↦ Real.cos x * Real.sinc x ^ 2 := rfl
+
 lemma grimmHochbruckPsi0_apply (x : ℝ) :
     grimmHochbruckPsi0 x = Real.cos x * Real.sinc x ^ 2 := rfl
+
 @[simp, grind =] lemma grimmHochbruckPsi0_zero : grimmHochbruckPsi0 0 = 1 := by
   simp [grimmHochbruckPsi0]
+
 @[simp, grind =] lemma grimmHochbruckPsi0_neg (x : ℝ) :
     grimmHochbruckPsi0 (-x) = grimmHochbruckPsi0 x := by simp [grimmHochbruckPsi0]
+
 @[fun_prop] lemma continuous_grimmHochbruckPsi0 : Continuous grimmHochbruckPsi0 := by
   unfold grimmHochbruckPsi0; have hsinc := Real.continuous_sinc; fun_prop
 
@@ -473,11 +489,15 @@ theorem abs_grimmHochbruckPsi0_sub_one_le (x : ℝ) : |grimmHochbruckPsi0 x - 1|
 noncomputable def grimmHochbruckPsi (x : ℝ) : ℝ := Real.sinc x ^ 3
 
 lemma grimmHochbruckPsi_def : grimmHochbruckPsi = fun x ↦ Real.sinc x ^ 3 := rfl
+
 lemma grimmHochbruckPsi_apply (x : ℝ) : grimmHochbruckPsi x = Real.sinc x ^ 3 := rfl
+
 @[simp, grind =] lemma grimmHochbruckPsi_zero : grimmHochbruckPsi 0 = 1 := by
   simp [grimmHochbruckPsi]
+
 @[simp, grind =] lemma grimmHochbruckPsi_neg (x : ℝ) :
     grimmHochbruckPsi (-x) = grimmHochbruckPsi x := by simp [grimmHochbruckPsi]
+
 @[fun_prop] lemma continuous_grimmHochbruckPsi : Continuous grimmHochbruckPsi := by
   unfold grimmHochbruckPsi; have hsinc := Real.continuous_sinc; fun_prop
 
@@ -560,6 +580,7 @@ noncomputable def harmonicEnergy (ω : ℝ) (z : ℝ × ℝ) : ℝ := (ω ^ 2 * 
 
 lemma harmonicEnergy_def (ω : ℝ) (z : ℝ × ℝ) :
     harmonicEnergy ω z = (ω ^ 2 * z.1 ^ 2 + z.2 ^ 2) / 2 := rfl
+
 @[simp, grind =] lemma harmonicEnergy_mk (ω u v : ℝ) :
     harmonicEnergy ω (u, v) = (ω ^ 2 * u ^ 2 + v ^ 2) / 2 := rfl
 
@@ -601,12 +622,16 @@ lemma trigOscillatorMatrix_def (k ω : ℝ) :
     trigOscillatorMatrix k ω = Matrix.of fun i j : Fin 2 ↦ match i, j with
       | 0, 0 => Real.cos (k * ω) | 0, 1 => k * Real.sinc (k * ω)
       | 1, 0 => -ω * Real.sin (k * ω) | 1, 1 => Real.cos (k * ω) := rfl
+
 @[simp, grind =] lemma trigOscillatorMatrix_00 (k ω : ℝ) :
     trigOscillatorMatrix k ω 0 0 = Real.cos (k * ω) := rfl
+
 @[simp, grind =] lemma trigOscillatorMatrix_01 (k ω : ℝ) :
     trigOscillatorMatrix k ω 0 1 = k * Real.sinc (k * ω) := rfl
+
 @[simp, grind =] lemma trigOscillatorMatrix_10 (k ω : ℝ) :
     trigOscillatorMatrix k ω 1 0 = -ω * Real.sin (k * ω) := rfl
+
 @[simp, grind =] lemma trigOscillatorMatrix_11 (k ω : ℝ) :
     trigOscillatorMatrix k ω 1 1 = Real.cos (k * ω) := rfl
 
@@ -619,8 +644,10 @@ lemma trigOscillatorStep_def (k ω : ℝ) (z : ℝ × ℝ) :
     trigOscillatorStep k ω z =
       (Real.cos (k * ω) * z.1 + k * Real.sinc (k * ω) * z.2,
         -ω * Real.sin (k * ω) * z.1 + Real.cos (k * ω) * z.2) := rfl
+
 @[simp, grind =] lemma trigOscillatorStep_fst (k ω : ℝ) (z : ℝ × ℝ) :
     (trigOscillatorStep k ω z).1 = Real.cos (k * ω) * z.1 + k * Real.sinc (k * ω) * z.2 := rfl
+
 @[simp, grind =] lemma trigOscillatorStep_snd (k ω : ℝ) (z : ℝ × ℝ) :
     (trigOscillatorStep k ω z).2 = -ω * Real.sin (k * ω) * z.1 + Real.cos (k * ω) * z.2 := rfl
 
@@ -744,12 +771,16 @@ def forwardEulerOscillatorMatrix (k ω : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 lemma forwardEulerOscillatorMatrix_def (k ω : ℝ) :
     forwardEulerOscillatorMatrix k ω = Matrix.of fun i j : Fin 2 ↦
       match i, j with | 0, 0 => 1 | 0, 1 => k | 1, 0 => -k * ω ^ 2 | 1, 1 => 1 := rfl
+
 @[simp, grind =] lemma forwardEulerOscillatorMatrix_00 (k ω : ℝ) :
     forwardEulerOscillatorMatrix k ω 0 0 = 1 := rfl
+
 @[simp, grind =] lemma forwardEulerOscillatorMatrix_01 (k ω : ℝ) :
     forwardEulerOscillatorMatrix k ω 0 1 = k := rfl
+
 @[simp, grind =] lemma forwardEulerOscillatorMatrix_10 (k ω : ℝ) :
     forwardEulerOscillatorMatrix k ω 1 0 = -k * ω ^ 2 := rfl
+
 @[simp, grind =] lemma forwardEulerOscillatorMatrix_11 (k ω : ℝ) :
     forwardEulerOscillatorMatrix k ω 1 1 = 1 := rfl
 
@@ -759,8 +790,10 @@ def forwardEulerOscillatorStep (k ω : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
 
 lemma forwardEulerOscillatorStep_def (k ω : ℝ) (z : ℝ × ℝ) :
     forwardEulerOscillatorStep k ω z = (z.1 + k * z.2, -k * ω ^ 2 * z.1 + z.2) := rfl
+
 @[simp, grind =] lemma forwardEulerOscillatorStep_fst (k ω : ℝ) (z : ℝ × ℝ) :
     (forwardEulerOscillatorStep k ω z).1 = z.1 + k * z.2 := rfl
+
 @[simp, grind =] lemma forwardEulerOscillatorStep_snd (k ω : ℝ) (z : ℝ × ℝ) :
     (forwardEulerOscillatorStep k ω z).2 = -k * ω ^ 2 * z.1 + z.2 := rfl
 
@@ -814,12 +847,16 @@ lemma backwardEulerOscillatorMatrix_def (k ω : ℝ) :
     backwardEulerOscillatorMatrix k ω = Matrix.of fun i j : Fin 2 ↦ match i, j with
       | 0, 0 => (1 + (k * ω) ^ 2)⁻¹ | 0, 1 => k * (1 + (k * ω) ^ 2)⁻¹
       | 1, 0 => -k * ω ^ 2 * (1 + (k * ω) ^ 2)⁻¹ | 1, 1 => (1 + (k * ω) ^ 2)⁻¹ := rfl
+
 @[simp, grind =] lemma backwardEulerOscillatorMatrix_00 (k ω : ℝ) :
     backwardEulerOscillatorMatrix k ω 0 0 = (1 + (k * ω) ^ 2)⁻¹ := rfl
+
 @[simp, grind =] lemma backwardEulerOscillatorMatrix_01 (k ω : ℝ) :
     backwardEulerOscillatorMatrix k ω 0 1 = k * (1 + (k * ω) ^ 2)⁻¹ := rfl
+
 @[simp, grind =] lemma backwardEulerOscillatorMatrix_10 (k ω : ℝ) :
     backwardEulerOscillatorMatrix k ω 1 0 = -k * ω ^ 2 * (1 + (k * ω) ^ 2)⁻¹ := rfl
+
 @[simp, grind =] lemma backwardEulerOscillatorMatrix_11 (k ω : ℝ) :
     backwardEulerOscillatorMatrix k ω 1 1 = (1 + (k * ω) ^ 2)⁻¹ := rfl
 
@@ -830,8 +867,10 @@ noncomputable def backwardEulerOscillatorStep (k ω : ℝ) (z : ℝ × ℝ) : �
 lemma backwardEulerOscillatorStep_def (k ω : ℝ) (z : ℝ × ℝ) :
     backwardEulerOscillatorStep k ω z =
       ((z.1 + k * z.2) / (1 + (k * ω) ^ 2), (-k * ω ^ 2 * z.1 + z.2) / (1 + (k * ω) ^ 2)) := rfl
+
 @[simp, grind =] lemma backwardEulerOscillatorStep_fst (k ω : ℝ) (z : ℝ × ℝ) :
     (backwardEulerOscillatorStep k ω z).1 = (z.1 + k * z.2) / (1 + (k * ω) ^ 2) := rfl
+
 @[simp, grind =] lemma backwardEulerOscillatorStep_snd (k ω : ℝ) (z : ℝ × ℝ) :
     (backwardEulerOscillatorStep k ω z).2 = (-k * ω ^ 2 * z.1 + z.2) / (1 + (k * ω) ^ 2) := rfl
 
@@ -899,12 +938,16 @@ lemma crankNicolsonOscillatorMatrix_def (k ω : ℝ) :
       | 0, 0 => (1 - (k * ω / 2) ^ 2) / (1 + (k * ω / 2) ^ 2) | 0, 1 => k / (1 + (k * ω / 2) ^ 2)
       | 1, 0 => (-k * ω ^ 2) / (1 + (k * ω / 2) ^ 2)
       | 1, 1 => (1 - (k * ω / 2) ^ 2) / (1 + (k * ω / 2) ^ 2) := rfl
+
 @[simp, grind =] lemma crankNicolsonOscillatorMatrix_00 (k ω : ℝ) :
     crankNicolsonOscillatorMatrix k ω 0 0 = (1 - (k * ω / 2) ^ 2) / (1 + (k * ω / 2) ^ 2) := rfl
+
 @[simp, grind =] lemma crankNicolsonOscillatorMatrix_01 (k ω : ℝ) :
     crankNicolsonOscillatorMatrix k ω 0 1 = k / (1 + (k * ω / 2) ^ 2) := rfl
+
 @[simp, grind =] lemma crankNicolsonOscillatorMatrix_10 (k ω : ℝ) :
     crankNicolsonOscillatorMatrix k ω 1 0 = (-k * ω ^ 2) / (1 + (k * ω / 2) ^ 2) := rfl
+
 @[simp, grind =] lemma crankNicolsonOscillatorMatrix_11 (k ω : ℝ) :
     crankNicolsonOscillatorMatrix k ω 1 1 = (1 - (k * ω / 2) ^ 2) / (1 + (k * ω / 2) ^ 2) := rfl
 
@@ -917,9 +960,11 @@ lemma crankNicolsonOscillatorStep_def (k ω : ℝ) (z : ℝ × ℝ) :
     crankNicolsonOscillatorStep k ω z =
       (((1 - (k * ω / 2) ^ 2) * z.1 + k * z.2) / (1 + (k * ω / 2) ^ 2),
         (-k * ω ^ 2 * z.1 + (1 - (k * ω / 2) ^ 2) * z.2) / (1 + (k * ω / 2) ^ 2)) := rfl
+
 @[simp, grind =] lemma crankNicolsonOscillatorStep_fst (k ω : ℝ) (z : ℝ × ℝ) :
     (crankNicolsonOscillatorStep k ω z).1 =
       ((1 - (k * ω / 2) ^ 2) * z.1 + k * z.2) / (1 + (k * ω / 2) ^ 2) := rfl
+
 @[simp, grind =] lemma crankNicolsonOscillatorStep_snd (k ω : ℝ) (z : ℝ × ℝ) :
     (crankNicolsonOscillatorStep k ω z).2 =
       (-k * ω ^ 2 * z.1 + (1 - (k * ω / 2) ^ 2) * z.2) / (1 + (k * ω / 2) ^ 2) := rfl
@@ -981,12 +1026,16 @@ lemma stormerVerletOscillatorMatrix_def (k ω : ℝ) :
     stormerVerletOscillatorMatrix k ω = Matrix.of fun i j : Fin 2 ↦ match i, j with
       | 0, 0 => 1 - (k * ω) ^ 2 / 2 | 0, 1 => k
       | 1, 0 => -k * ω ^ 2 * (1 - (k * ω / 2) ^ 2) | 1, 1 => 1 - (k * ω) ^ 2 / 2 := rfl
+
 @[simp, grind =] lemma stormerVerletOscillatorMatrix_00 (k ω : ℝ) :
     stormerVerletOscillatorMatrix k ω 0 0 = 1 - (k * ω) ^ 2 / 2 := rfl
+
 @[simp, grind =] lemma stormerVerletOscillatorMatrix_01 (k ω : ℝ) :
     stormerVerletOscillatorMatrix k ω 0 1 = k := rfl
+
 @[simp, grind =] lemma stormerVerletOscillatorMatrix_10 (k ω : ℝ) :
     stormerVerletOscillatorMatrix k ω 1 0 = -k * ω ^ 2 * (1 - (k * ω / 2) ^ 2) := rfl
+
 @[simp, grind =] lemma stormerVerletOscillatorMatrix_11 (k ω : ℝ) :
     stormerVerletOscillatorMatrix k ω 1 1 = 1 - (k * ω) ^ 2 / 2 := rfl
 
@@ -999,8 +1048,10 @@ lemma stormerVerletOscillatorStep_def (k ω : ℝ) (z : ℝ × ℝ) :
     stormerVerletOscillatorStep k ω z =
       ((1 - (k * ω) ^ 2 / 2) * z.1 + k * z.2,
         -k * ω ^ 2 * (1 - (k * ω / 2) ^ 2) * z.1 + (1 - (k * ω) ^ 2 / 2) * z.2) := rfl
+
 @[simp, grind =] lemma stormerVerletOscillatorStep_fst (k ω : ℝ) (z : ℝ × ℝ) :
     (stormerVerletOscillatorStep k ω z).1 = (1 - (k * ω) ^ 2 / 2) * z.1 + k * z.2 := rfl
+
 @[simp, grind =] lemma stormerVerletOscillatorStep_snd (k ω : ℝ) (z : ℝ × ℝ) :
     (stormerVerletOscillatorStep k ω z).2 =
       -k * ω ^ 2 * (1 - (k * ω / 2) ^ 2) * z.1 + (1 - (k * ω) ^ 2 / 2) * z.2 := rfl
@@ -1036,6 +1087,7 @@ noncomputable def stormerVerletModifiedEnergy (k ω : ℝ) (z : ℝ × ℝ) : �
 lemma stormerVerletModifiedEnergy_def (k ω : ℝ) (z : ℝ × ℝ) :
     stormerVerletModifiedEnergy k ω z =
       (ω ^ 2 * (1 - (k * ω / 2) ^ 2) * z.1 ^ 2 + z.2 ^ 2) / 2 := rfl
+
 @[simp, grind =] lemma stormerVerletModifiedEnergy_mk (k ω u v : ℝ) :
     stormerVerletModifiedEnergy k ω (u, v) =
       (ω ^ 2 * (1 - (k * ω / 2) ^ 2) * u ^ 2 + v ^ 2) / 2 := rfl

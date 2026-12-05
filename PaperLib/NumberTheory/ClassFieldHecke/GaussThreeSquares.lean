@@ -122,10 +122,13 @@ private noncomputable def embedQuat (m : ℕ) (t : ℤ × ℤ × ℤ)
 
 @[simp] private lemma embedQuat_re (m : ℕ) (t : ℤ × ℤ × ℤ) (ht) (z : QuadField m) :
     (embedQuat m t ht z).re = z.re := rfl
+
 @[simp] private lemma embedQuat_imI (m : ℕ) (t : ℤ × ℤ × ℤ) (ht) (z : QuadField m) :
     (embedQuat m t ht z).imI = scaleFactor m * z.im * t.1 := rfl
+
 @[simp] private lemma embedQuat_imJ (m : ℕ) (t : ℤ × ℤ × ℤ) (ht) (z : QuadField m) :
     (embedQuat m t ht z).imJ = scaleFactor m * z.im * t.2.1 := rfl
+
 @[simp] private lemma embedQuat_imK (m : ℕ) (t : ℤ × ℤ × ℤ) (ht) (z : QuadField m) :
     (embedQuat m t ht z).imK = scaleFactor m * z.im * t.2.2 := rfl
 

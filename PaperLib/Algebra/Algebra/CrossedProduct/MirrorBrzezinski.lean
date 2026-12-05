@@ -93,15 +93,19 @@ structure MirrorCrossedProduct {oneW : W} {P : B ⊗[k] W →ₗ[k] W ⊗[k] B}
 namespace MirrorCrossedProduct
 
 private def mulRightB (b : B) : W ⊗[k] B →ₗ[k] W ⊗[k] B := (LinearMap.mulRight k b).lTensor W
+
 private lemma mulRightB_tmul (w : W) (b b' : B) :
     mulRightB (k := k) (W := W) b' (w ⊗ₜ[k] b) = w ⊗ₜ[k] (b * b') := rfl
+
 private lemma mulRightB_one : mulRightB (k := k) (W := W) (1 : B) = LinearMap.id := by
   apply _root_.TensorProduct.ext'; intro w b; simp [mulRightB_tmul]
+
 private lemma mulRightB_mul (b₁ b₂ : B) (z : W ⊗[k] B) :
     mulRightB (k := k) b₂ (mulRightB (k := k) b₁ z) = mulRightB (k := k) (b₁ * b₂) z := by
   induction z using _root_.TensorProduct.inductionOn with
   | tmul w b => simp [mulRightB_tmul, mul_assoc]
   | add x y hx hy => simp [hx, hy]
+
 private lemma mulRightB_eq_comp (b' : B) (z : W ⊗[k] B) :
     ((LinearMap.mul' k B).lTensor W ∘ₗ (_root_.TensorProduct.assoc k W B B).toLinearMap)
       (z ⊗ₜ[k] b') = mulRightB (k := k) b' z := by
@@ -113,28 +117,35 @@ private def nuLeft (ν : W ⊗[k] W →ₗ[k] W ⊗[k] B) (w : W) : W ⊗[k] B �
   (LinearMap.mul' k B).lTensor W ∘ₗ (_root_.TensorProduct.assoc k W B B).toLinearMap ∘ₗ
     ν.rTensor B ∘ₗ (_root_.TensorProduct.assoc k W W B).symm.toLinearMap ∘ₗ
     _root_.TensorProduct.mk k W (W ⊗[k] B) w
+
 private def twistLeft (P : B ⊗[k] W →ₗ[k] W ⊗[k] B) (b : B) : W ⊗[k] B →ₗ[k] W ⊗[k] B :=
   (LinearMap.mul' k B).lTensor W ∘ₗ (_root_.TensorProduct.assoc k W B B).toLinearMap ∘ₗ
     P.rTensor B ∘ₗ (_root_.TensorProduct.assoc k B W B).symm.toLinearMap ∘ₗ
     _root_.TensorProduct.mk k B (W ⊗[k] B) b
+
 private def mulRightW (P : B ⊗[k] W →ₗ[k] W ⊗[k] B) (ν : W ⊗[k] W →ₗ[k] W ⊗[k] B) (w' : W) :
     W ⊗[k] B →ₗ[k] W ⊗[k] B :=
   (LinearMap.mul' k B).lTensor W ∘ₗ (_root_.TensorProduct.assoc k W B B).toLinearMap ∘ₗ
     ν.rTensor B ∘ₗ (_root_.TensorProduct.assoc k W W B).symm.toLinearMap ∘ₗ
     P.lTensor W ∘ₗ (_root_.TensorProduct.assoc k W B W).toLinearMap ∘ₗ
     (_root_.TensorProduct.mk k (W ⊗[k] B) W).flip w'
+
 private lemma nuLeft_tmul (ν : W ⊗[k] W →ₗ[k] W ⊗[k] B) (w x : W) (c : B) :
     nuLeft ν w (x ⊗ₜ[k] c) = mulRightB (k := k) c (ν (w ⊗ₜ[k] x)) := mulRightB_eq_comp c _
+
 private lemma twistLeft_tmul (P : B ⊗[k] W →ₗ[k] W ⊗[k] B) (b : B) (x : W) (c : B) :
     twistLeft P b (x ⊗ₜ[k] c) = mulRightB (k := k) c (P (b ⊗ₜ[k] x)) := mulRightB_eq_comp c _
+
 private lemma mulRightW_tmul (P : B ⊗[k] W →ₗ[k] W ⊗[k] B) (ν : W ⊗[k] W →ₗ[k] W ⊗[k] B)
     (w w' : W) (b : B) : mulRightW P ν w' (w ⊗ₜ[k] b) = nuLeft ν w (P (b ⊗ₜ[k] w')) := rfl
+
 private lemma nuLeft_mulRightB_comm (ν : W ⊗[k] W →ₗ[k] W ⊗[k] B) (w : W) (b' : B)
     (z : W ⊗[k] B) :
     nuLeft ν w (mulRightB (k := k) b' z) = mulRightB (k := k) b' (nuLeft ν w z) := by
   induction z using _root_.TensorProduct.inductionOn with
   | tmul x c => simp [mulRightB_tmul, nuLeft_tmul, mulRightB_mul]
   | add p q hp hq => simp [map_add, hp, hq]
+
 private lemma twistLeft_mulRightB_comm (P : B ⊗[k] W →ₗ[k] W ⊗[k] B) (b b' : B) (z : W ⊗[k] B) :
     twistLeft P b (mulRightB (k := k) b' z) = mulRightB (k := k) b' (twistLeft P b z) := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -169,6 +180,7 @@ private lemma mulMap_left_eq_mulRightW (P : B ⊗[k] W →ₗ[k] W ⊗[k] B)
   induction z using _root_.TensorProduct.inductionOn with
   | tmul w b => exact mulMap_tmul_tmul P ν w w' b b'
   | add u v hu hv => simp [_root_.TensorProduct.add_tmul, map_add, hu, hv]
+
 private lemma mulMap_right_eq_nuLeft_twistLeft (P : B ⊗[k] W →ₗ[k] W ⊗[k] B)
     (ν : W ⊗[k] W →ₗ[k] W ⊗[k] B) (w : W) (b : B) (z : W ⊗[k] B) :
     mulMap P ν ((w ⊗ₜ[k] b) ⊗ₜ[k] z) = nuLeft ν w (twistLeft P b z) := by
@@ -186,6 +198,7 @@ private lemma nuLeft_one (h : IsMirrorCrossedProduct k W B oneW P ν) (z : W ⊗
   induction z using _root_.TensorProduct.inductionOn with
   | tmul x c => simp [nuLeft_tmul, h.nu_one_tmul, mulRightB_tmul]
   | add p q hp hq => simp [map_add, hp, hq]
+
 private lemma twistLeft_one (h : IsMirrorCrossedProduct k W B oneW P ν) (z : W ⊗[k] B) :
     twistLeft P (1 : B) z = z := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -202,6 +215,7 @@ private lemma mulRightW_mulRightB (h : IsMirrorCrossedProduct k W B oneW P ν)
         LinearMap.congr_fun h.comp_rTensor_mul ((c ⊗ₜ[k] b) ⊗ₜ[k] w'),
       mulMap_right_eq_nuLeft_twistLeft]
   | add u v hu hv => simp [_root_.TensorProduct.add_tmul, map_add, hu, hv]
+
 private lemma mulRightW_twistLeft (h : IsMirrorCrossedProduct k W B oneW P ν)
     (b₁ : B) (w₃ : W) (z : W ⊗[k] B) :
     mulRightW P ν w₃ (twistLeft P b₁ z) = twistLeft P b₁ (mulRightW P ν w₃ z) := by
@@ -216,6 +230,7 @@ private lemma mulRightW_twistLeft (h : IsMirrorCrossedProduct k W B oneW P ν)
         show mulRightW P ν x (P (b₁ ⊗ₜ[k] w₂)) = twistLeft P b₁ (ν (w₂ ⊗ₜ[k] x)) from
           LinearMap.congr_fun h.cocycle_twist ((b₁ ⊗ₜ[k] w₂) ⊗ₜ[k] x),
         ← twistLeft_mulRightB_comm, nuLeft_tmul]
+
 private lemma mulRightW_nuLeft (h : IsMirrorCrossedProduct k W B oneW P ν)
     (w₁ w₃ : W) (z : W ⊗[k] B) :
     mulRightW P ν w₃ (nuLeft ν w₁ z) = nuLeft ν w₁ (mulRightW P ν w₃ z) := by
@@ -230,6 +245,7 @@ private lemma mulRightW_nuLeft (h : IsMirrorCrossedProduct k W B oneW P ν)
         show mulRightW P ν x (ν (w₁ ⊗ₜ[k] w₂)) = nuLeft ν w₁ (ν (w₂ ⊗ₜ[k] x)) from
           LinearMap.congr_fun h.cocycle_assoc ((w₁ ⊗ₜ[k] w₂) ⊗ₜ[k] x),
         ← nuLeft_mulRightB_comm, nuLeft_tmul]
+
 private lemma mulMap_assoc (h : IsMirrorCrossedProduct k W B oneW P ν) (x y z : W ⊗[k] B) :
     mulMap P ν (mulMap P ν (x ⊗ₜ[k] y) ⊗ₜ[k] z) =
       mulMap P ν (x ⊗ₜ[k] mulMap P ν (y ⊗ₜ[k] z)) := by
@@ -243,9 +259,11 @@ private lemma mulMap_assoc (h : IsMirrorCrossedProduct k W B oneW P ν) (x y z :
         mulMap_left_eq_mulRightW, mulMap_right_eq_nuLeft_twistLeft,
         mulRightW_nuLeft h, mulRightW_twistLeft h,
         ← nuLeft_mulRightB_comm, ← twistLeft_mulRightB_comm]
+
 private lemma mulMap_one_left (h : IsMirrorCrossedProduct k W B oneW P ν) (z : W ⊗[k] B) :
     mulMap P ν ((oneW ⊗ₜ[k] (1 : B)) ⊗ₜ[k] z) = z := by
   rw [mulMap_right_eq_nuLeft_twistLeft, twistLeft_one h, nuLeft_one h]
+
 private lemma mulMap_one_right (h : IsMirrorCrossedProduct k W B oneW P ν) (z : W ⊗[k] B) :
     mulMap P ν (z ⊗ₜ[k] (oneW ⊗ₜ[k] (1 : B))) = z := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -326,11 +344,15 @@ instance instSemiring : Semiring (MirrorCrossedProduct h) where
 
 @[simp, grind =] theorem toTensor_mul (x y : MirrorCrossedProduct h) :
     (x * y).toTensor = mulMap P ν (x.toTensor ⊗ₜ[k] y.toTensor) := rfl
+
 @[simp, grind =] theorem toTensor_one :
     (1 : MirrorCrossedProduct h).toTensor = oneW ⊗ₜ[k] (1 : B) := rfl
+
 @[simp, grind =] theorem toTensor_zero : (0 : MirrorCrossedProduct h).toTensor = 0 := rfl
+
 @[simp, grind =] theorem toTensor_add (x y : MirrorCrossedProduct h) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_smul (c : k) (x : MirrorCrossedProduct h) :
     (c • x).toTensor = c • x.toTensor := rfl
 
@@ -423,6 +445,7 @@ instance instRing : Ring (MirrorCrossedProduct h) :=
 
 @[simp, grind =] theorem toTensor_neg (x : MirrorCrossedProduct h) :
     (-x).toTensor = -x.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_sub (x y : MirrorCrossedProduct h) :
     (x - y).toTensor = x.toTensor - y.toTensor := rfl
 
@@ -467,9 +490,11 @@ private lemma e_mul_right (z : W ⊗[k] B) (b' : B) :
   induction z using _root_.TensorProduct.inductionOn with
   | tmul w b => exact he_right w b b'
   | add u v hu hv => simp [map_add, add_mul, hu, hv]
+
 private lemma e_symm_tmul_eq_mul (w : W) (b : B) :
     e.symm (w ⊗ₜ[k] b) = e.symm (w ⊗ₜ[k] (1 : B)) * e.symm (oneW ⊗ₜ[k] b) := by
   apply e.injective; rw [e.apply_symm_apply, he_right, one_mul]
+
 private lemma e_mul_left_w (w : W) (z : W ⊗[k] B) :
     e (e.symm (w ⊗ₜ[k] (1 : B)) * e.symm z) = nuLeft (extractedNu e) w z := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -478,6 +503,7 @@ private lemma e_mul_left_w (w : W) (z : W ⊗[k] B) :
     rw [e_symm_tmul_eq_mul he_right x c, ← mul_assoc,
       ← e.symm_apply_apply (e.symm (w ⊗ₜ[k] (1 : B)) * e.symm (x ⊗ₜ[k] (1 : B))),
       e_mul_right he_right, nuLeft_tmul, extractedNu_tmul]
+
 private lemma e_mul_left_b (b : B) (z : W ⊗[k] B) :
     e (e.symm (oneW ⊗ₜ[k] b) * e.symm z) = twistLeft (extractedP oneW e) b z := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -486,6 +512,7 @@ private lemma e_mul_left_b (b : B) (z : W ⊗[k] B) :
     rw [e_symm_tmul_eq_mul he_right x c, ← mul_assoc,
       ← e.symm_apply_apply (e.symm (oneW ⊗ₜ[k] b) * e.symm (x ⊗ₜ[k] (1 : B))),
       e_mul_right he_right, twistLeft_tmul, extractedP_tmul]
+
 private lemma e_mul_right_w (z : W ⊗[k] B) (w' : W) :
     e (e.symm z * e.symm (w' ⊗ₜ[k] (1 : B))) =
       mulRightW (extractedP oneW e) (extractedNu e) w' z := by
@@ -495,6 +522,7 @@ private lemma e_mul_right_w (z : W ⊗[k] B) (w' : W) :
     rw [e_symm_tmul_eq_mul he_right w b, mul_assoc,
       ← e.symm_apply_apply (e.symm (oneW ⊗ₜ[k] b) * e.symm (w' ⊗ₜ[k] (1 : B))),
       e_mul_left_w he_right, mulRightW_tmul, extractedP_tmul]
+
 private lemma e_mul_eq_mulMap (z₁ z₂ : W ⊗[k] B) :
     e (e.symm z₁ * e.symm z₂) = mulMap (extractedP oneW e) (extractedNu e) (z₁ ⊗ₜ[k] z₂) := by
   induction z₂ using _root_.TensorProduct.inductionOn with
@@ -557,6 +585,7 @@ constructed from `extractedP` and `extractedNu`, with underlying linear equivale
 
 @[simp, grind =] theorem equivOfLinearEquiv_toTensor (x : S) :
     (equivOfLinearEquiv oneW e he_one he_right x).toTensor = e x := rfl
+
 @[simp, grind =] theorem equivOfLinearEquiv_symm_apply
     (x : MirrorCrossedProduct (extracted_isMirrorCrossedProduct oneW e he_one he_right)) :
     (equivOfLinearEquiv oneW e he_one he_right).symm x = e.symm x.toTensor := rfl
@@ -684,11 +713,13 @@ the corresponding mirror Brzeziński crossed product. -/
 @[simp, grind =] theorem toMirrorAlgEquiv_toTensor (hR : _root_.Algebra.IsTwistingMap k A B R)
     (x : _root_.Algebra.TwistedTensorProduct hR) :
     (toMirrorAlgEquiv hR x).toTensor = x.toTensor := rfl
+
 @[simp, grind =] theorem toMirrorAlgEquiv_tmul (hR : _root_.Algebra.IsTwistingMap k A B R)
     (a : A) (b : B) :
     toMirrorAlgEquiv hR (_root_.Algebra.TwistedTensorProduct.tmul hR a b) =
       MirrorCrossedProduct.tmul (IsTwistingMap.isMirrorCrossedProduct hR) a b :=
   rfl
+
 @[simp, grind =] theorem toMirrorAlgEquiv_symm_tmul (hR : _root_.Algebra.IsTwistingMap k A B R)
     (a : A) (b : B) :
     (toMirrorAlgEquiv hR).symm

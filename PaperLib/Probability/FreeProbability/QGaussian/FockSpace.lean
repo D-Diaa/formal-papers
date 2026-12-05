@@ -111,6 +111,7 @@ def finInsertPerm {n : ℕ} (j : Fin (n + 1)) (τ : Equiv.Perm (Fin n)) :
 
 @[simp] lemma finInsertPerm_zero {n : ℕ} (j : Fin (n + 1)) (τ : Equiv.Perm (Fin n)) :
     finInsertPerm j τ 0 = j := by rfl
+
 @[simp] lemma finInsertPerm_succ {n : ℕ} (j : Fin (n + 1)) (τ : Equiv.Perm (Fin n)) (i : Fin n) :
     finInsertPerm j τ i.succ = j.succAbove (τ i) := by rfl
 
@@ -490,6 +491,7 @@ lemma qTensorPower_inner_tmul {E : Type u} [NormedAddCommGroup E] [InnerProductS
 
 @[simp] lemma qTensorTuple_zero {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (v : Fin 0 → E) : qTensorTuple v = ULift.up (1 : ℂ) := rfl
+
 @[simp] lemma qTensorTuple_succ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {n : ℕ} (v : Fin (n + 1) → E) :
     qTensorTuple v = v 0 ⊗ₜ[ℂ] qTensorTuple (fun i : Fin n ↦ v i.succ) := rfl
@@ -782,9 +784,13 @@ instance instModuleComplex : Module ℂ (QFockPre q H) :=
   inferInstanceAs (Module ℂ (⨁ n : ℕ, QTensorPower (WithLp 2 (TauCeti.Complexification H)) n))
 
 @[simp] lemma zero_vec : (0 : QFockPre q H).vec = 0 := rfl
+
 @[simp] lemma add_vec (x y : QFockPre q H) : (x + y).vec = x.vec + y.vec := rfl
+
 @[simp] lemma neg_vec (x : QFockPre q H) : (-x).vec = -x.vec := rfl
+
 @[simp] lemma sub_vec (x y : QFockPre q H) : (x - y).vec = x.vec - y.vec := rfl
+
 @[simp] lemma smul_vec (c : ℂ) (x : QFockPre q H) : (c • x).vec = c • x.vec := rfl
 
 /-- Degree-$n$ homogeneous inclusion into `QFockPre q H`. -/

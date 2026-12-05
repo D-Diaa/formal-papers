@@ -38,6 +38,7 @@ namespace Optimization.LatticeFree
 section PlanarQuadFacet
 
 private def det2 (u v : Fin 2 → ℝ) : ℝ := u 0 * v 1 - u 1 * v 0
+
 private def det2Int (u v : Fin 2 → ℤ) : ℤ := u 0 * v 1 - u 1 * v 0
 
 private lemma det2_intCastVec (u v : Fin 2 → ℤ) :

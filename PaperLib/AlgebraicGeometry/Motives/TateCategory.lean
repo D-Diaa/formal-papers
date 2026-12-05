@@ -82,21 +82,27 @@ variable (Λ : Type w) [CommRing Λ] {M : Type u} [Category.{v} M] [Preadditive 
 
 /-- The `r`-th Tate motive `Λ(r) := (tateShift r).functor.obj tateUnit`. -/
 def tateObj (r : ℤ) : M := (tateShift (Λ := Λ) r).functor.obj (tateUnit (Λ := Λ))
+
 /-- Definitional unfolding of `tateObj`. -/
 theorem tateObj_def (r : ℤ) :
     tateObj Λ (M := M) r = (tateShift (Λ := Λ) r).functor.obj (tateUnit (Λ := Λ)) := rfl
+
 /-- The `i`-th motivic Chow cohomology group `Ch^i(X) := (X ⟶ Λ(i))`. -/
 abbrev chowCohom (X : M) (i : ℤ) : Type v := X ⟶ tateObj Λ i
+
 /-- The `i`-th motivic Chow homology group `Ch_i(X) := (Λ(i) ⟶ X)`. -/
 abbrev chowHom (X : M) (i : ℤ) : Type v := tateObj Λ i ⟶ X
+
 /-- Canonical isomorphism `tateObj Λ 0 ≅ tateUnit`. -/
 def tateObjZeroIso : tateObj Λ (M := M) 0 ≅ tateUnit (Λ := Λ) :=
   (tateShiftZero (Λ := Λ) (M := M)).app (tateUnit (Λ := Λ))
+
 /-- Canonical isomorphism `(tateShift r).functor.obj (tateObj Λ m) ≅ tateObj Λ (m + r)`. -/
 def tateShiftTateObjIso (m r : ℤ) :
     (tateShift (Λ := Λ) (M := M) r).functor.obj (tateObj Λ (M := M) m) ≅
       tateObj Λ (M := M) (m + r) :=
   (tateShiftAdd (Λ := Λ) (M := M) m r).app (tateUnit (Λ := Λ))
+
 /-- `Λ`-linear isomorphism on Hom spaces induced by the autoequivalence `tateShift r`. -/
 noncomputable def tateShiftMapEquiv (r : ℤ) (X Y : M) : (X ⟶ Y) ≃ₗ[Λ]
     ((tateShift (Λ := Λ) (M := M) r).functor.obj X ⟶
@@ -104,10 +110,12 @@ noncomputable def tateShiftMapEquiv (r : ℤ) (X Y : M) : (X ⟶ Y) ≃ₗ[Λ]
   LinearEquiv.ofBijective ((tateShift (Λ := Λ) (M := M) r).functor.mapLinearMap Λ)
     ⟨fun _ _ h ↦ (tateShift (Λ := Λ) (M := M) r).functor.map_injective h,
      fun g ↦ (tateShift (Λ := Λ) (M := M) r).functor.map_surjective g⟩
+
 /-- Identification `(tateObj Λ m ⟶ tateObj Λ m) ≃ₗ[Λ] Λ`. -/
 noncomputable def tateObjEndLinearEquiv (m : ℤ) : (tateObj Λ (M := M) m ⟶ tateObj Λ m) ≃ₗ[Λ] Λ :=
   (tateShiftMapEquiv Λ m (tateUnit (Λ := Λ)) (tateUnit (Λ := Λ))).symm ≪≫ₗ
     endTateUnitLinearEquiv (Λ := Λ) (M := M)
+
 /-- The identity endomorphism of `tateObj Λ m` corresponds to `1 : Λ`. -/
 @[simp, grind =] theorem tateObjEndLinearEquiv_id (m : ℤ) :
     tateObjEndLinearEquiv Λ (M := M) m (𝟙 (tateObj Λ m)) = 1 := by
@@ -115,9 +123,11 @@ noncomputable def tateObjEndLinearEquiv (m : ℤ) : (tateObj Λ (M := M) m ⟶ t
   have hsymm : e.symm (𝟙 _) = 𝟙 (tateUnit (Λ := Λ)) := e.injective <| by
     rw [e.apply_symm_apply]; exact ((tateShift (Λ := Λ) (M := M) m).functor.map_id _).symm
   change endTateUnitLinearEquiv (e.symm (𝟙 _)) = 1; rw [hsymm, endTateUnit_id]
+
 /-- Identification `(tateObj Λ m ⟶ tateObj Λ n) ≃ₗ[Λ] Λ` whenever `m = n`. -/
 noncomputable def tateObjHomLinearEquiv {m n : ℤ} (h : m = n) :
     (tateObj Λ (M := M) m ⟶ tateObj Λ n) ≃ₗ[Λ] Λ := h ▸ tateObjEndLinearEquiv Λ (M := M) m
+
 /-- Off-diagonal Hom spaces between Tate objects are subsingletons. -/
 theorem subsingleton_hom_tateObj_of_ne {m n : ℤ} (h : m ≠ n) :
     Subsingleton (tateObj Λ (M := M) m ⟶ tateObj Λ n) := by
@@ -129,9 +139,11 @@ theorem subsingleton_hom_tateObj_of_ne {m n : ℤ} (h : m ≠ n) :
     hom_tateUnit_tateShift_eq_zero (sub_ne_zero.mpr h.symm)
   exact (tateShiftMapEquiv Λ (-m) (tateObj Λ m) (tateObj Λ n) ≪≫ₗ
     Linear.homCongr Λ isoL isoR).toEquiv.subsingleton
+
 /-- Every morphism `tateObj Λ m ⟶ tateObj Λ n` vanishes when `m ≠ n`. -/
 theorem hom_tateObj_eq_zero_of_ne {m n : ℤ} (h : m ≠ n) (f : tateObj Λ (M := M) m ⟶ tateObj Λ n) :
     f = 0 := @Subsingleton.elim _ (subsingleton_hom_tateObj_of_ne Λ h) f 0
+
 /-- Over a nontrivial coefficient ring `Λ`, no Tate object `tateObj Λ m` is zero. -/
 theorem not_isZero_tateObj [Nontrivial Λ] (m : ℤ) : ¬ IsZero (tateObj Λ (M := M) m) := fun hZ ↦ by
   have : Subsingleton (tateObj Λ (M := M) m ⟶ tateObj Λ m) := ⟨hZ.eq_of_src⟩
@@ -249,6 +261,7 @@ noncomputable def tateTwistEquivalence (r : ℤ) : AdditivePureMotive R C ≌ Ad
     ((tateTwistZeroIso R C).symm ≪≫ eqToIso (by rw [← add_neg_cancel r]) ≪≫
       (tateTwistCompIso R C r (-r)).symm)
     (tateTwistCompIso R C (-r) r ≪≫ eqToIso (by rw [neg_add_cancel r]) ≪≫ tateTwistZeroIso R C)
+
 /-- The forward functor of `tateTwistEquivalence R C r` is `tateTwist R C r`. -/
 @[simp, grind =] theorem tateTwistEquivalence_functor (r : ℤ) :
     (tateTwistEquivalence R C r).functor = tateTwist R C r := rfl
@@ -308,16 +321,20 @@ variable (Λ : Type w) [CommRing Λ] {M : Type u} [Category.{v} M] [Preadditive 
 objects `tateObj Λ (a i)`. -/
 def IsSplitTate (X : M) : Prop :=
   ∃ (ι : Type) (_ : Fintype ι) (a : ι → ℤ), Nonempty (X ≅ ⨁ fun i : ι ↦ tateObj Λ (a i))
+
 /-- Definitional characterization of `IsSplitTate`. -/
 @[simp, grind =] theorem isSplitTate_iff (X : M) : IsSplitTate Λ X ↔
     ∃ (ι : Type) (_ : Fintype ι) (a : ι → ℤ), Nonempty (X ≅ ⨁ fun i : ι ↦ tateObj Λ (a i)) :=
   Iff.rfl
+
 /-- Every zero object is a split Tate motive. -/
 theorem isSplitTate_of_isZero {Z : M} (hZ : IsZero Z) : IsSplitTate Λ Z :=
   ⟨Fin 0, inferInstance, fun i ↦ i.elim0,
     ⟨hZ.iso (TauCeti.isZero_biproduct_of_isEmpty fun i : Fin 0 ↦ tateObj Λ i.elim0)⟩⟩
+
 /-- The canonical zero object is a split Tate motive. -/
 theorem isSplitTate_zero : IsSplitTate Λ (0 : M) := isSplitTate_of_isZero Λ (isZero_zero M)
+
 /-- Every Tate object `tateObj Λ r` is a split Tate motive. -/
 theorem isSplitTate_tateObj (r : ℤ) : IsSplitTate Λ (tateObj Λ (M := M) r) :=
   ⟨Fin 1, inferInstance, fun _ ↦ r,
@@ -334,6 +351,7 @@ private noncomputable def biprodTateObjIso [HasBinaryBiproducts M] {ι κ : Type
     (X ⊞ Y) ≅ ⨁ fun k : ι ⊕ κ ↦ tateObj Λ (Sum.elim a b k) :=
   biprod.mapIso eX eY ≪≫ (TauCeti.biproductSumIso (fun i : ι ↦ tateObj Λ (a i))
     (fun j : κ ↦ tateObj Λ (b j))).symm ≪≫ biproduct.mapIso fun k ↦ by cases k <;> exact Iso.refl _
+
 /-- Binary biproducts of split Tate motives are split Tate. -/
 theorem IsSplitTate.biprod [HasBinaryBiproducts M] {X Y : M}
     (hX : IsSplitTate Λ X) (hY : IsSplitTate Λ Y) : IsSplitTate Λ (X ⊞ Y) := by
@@ -355,6 +373,7 @@ private noncomputable def biproductTateObjIso {A : Type} [Fintype A] {f : A → 
       fun i ↦ biproduct.ι (fun p : Σ a : A, ι a ↦ tateObj Λ (g p)) ⟨a, i⟩) ≫ inv =
       (e a).inv ≫ biproduct.ι f a := by apply biproduct.hom_ext'; intro i; simp [inv, g]
   rw [hmid, ← Category.assoc, Iso.hom_inv_id, Category.id_comp, Category.comp_id]
+
 /-- Finite biproducts of split Tate motives are split Tate. -/
 theorem IsSplitTate.biproduct {A : Type} [Finite A] {f : A → M} (hf : ∀ a, IsSplitTate Λ (f a)) :
     IsSplitTate Λ (⨁ f) := by
@@ -367,10 +386,12 @@ private noncomputable def tateShiftBiproductIso {ι : Type} [Fintype ι] {X : M}
     (tateShift (Λ := Λ) r).functor.obj X ≅ ⨁ fun i : ι ↦ tateObj Λ (a i + r) :=
   (tateShift (Λ := Λ) r).functor.mapIso e ≪≫ (tateShift (Λ := Λ) r).functor.mapBiproduct _ ≪≫
     biproduct.mapIso fun i ↦ tateShiftTateObjIso Λ (a i) r
+
 /-- Tate shifts of split Tate motives are split Tate. -/
 theorem IsSplitTate.tateShift {X : M} (hX : IsSplitTate Λ X) (r : ℤ) :
     IsSplitTate Λ ((tateShift (Λ := Λ) r).functor.obj X) := by
   rcases hX with ⟨ι, hι, a, ⟨e⟩⟩; exact ⟨ι, hι, fun i ↦ a i + r, ⟨tateShiftBiproductIso e r⟩⟩
+
 private theorem not_isSplitTate_tateShift {X : M} (hX : ¬ IsSplitTate Λ X) (r : ℤ) :
     ¬ IsSplitTate Λ ((tateShift (Λ := Λ) r).functor.obj X) := fun h ↦
   hX <| (h.tateShift (-r)).of_iso <| (tateShiftAdd (Λ := Λ) r (-r)).app X ≪≫
@@ -416,16 +437,19 @@ variable (Λ)
 /-- Split Tate rank of `X : M`: number of Tate summands when `IsSplitTate Λ X`, else `0`. -/
 noncomputable def tateRank (X : M) : ℕ := by
   classical exact if h : IsSplitTate Λ X then @Fintype.card h.choose h.choose_spec.choose else 0
+
 /-- Definitional unfolding of `tateRank`. -/
 theorem tateRank_def (X : M) : tateRank Λ X =
     @dite ℕ (IsSplitTate Λ X) (Classical.propDecidable _)
       (fun h ↦ @Fintype.card h.choose h.choose_spec.choose) (fun _ ↦ 0) := rfl
+
 /-- Multiplicity of twist `m : ℤ` in `X : M` when `IsSplitTate Λ X`, else `0`. -/
 noncomputable def tateMultiplicity (X : M) (m : ℤ) : ℕ := by
   classical
   exact if h : IsSplitTate Λ X then
     @Fintype.card {i : h.choose // h.choose_spec.choose_spec.choose i = m}
       (@Subtype.fintype _ _ (fun _ ↦ inferInstance) h.choose_spec.choose) else 0
+
 /-- Definitional unfolding of `tateMultiplicity`. -/
 theorem tateMultiplicity_def (X : M) (m : ℤ) : tateMultiplicity Λ X m =
     @dite ℕ (IsSplitTate Λ X) (Classical.propDecidable _)
@@ -445,6 +469,7 @@ theorem finite_hom_of_isSplitTate [Finite Λ] {X Y : M}
     TauCeti.homBiproductLinearEquiv Λ (fun i ↦ tateObj Λ (a i)) _ ≪≫ₗ
     LinearEquiv.piCongrRight fun i ↦
       TauCeti.homToBiproductLinearEquiv Λ (fun j ↦ tateObj Λ (b j)) (tateObj Λ (a i))).symm.toEquiv
+
 /-- Over a finite commutative ring `Λ`, the endomorphism ring of a split Tate motive is finite. -/
 theorem finite_end_of_isSplitTate [Finite Λ] {X : M} (hX : IsSplitTate Λ X) : Finite (End X) := by
   have : Finite (X ⟶ X) := finite_hom_of_isSplitTate hX hX
@@ -459,6 +484,7 @@ theorem tateRank_eq_card_of_iso {X : M} {ι : Type} [Fintype ι] {a : ι → ℤ
   simp only [tateRank, hX, ↓reduceDIte]; let : Fintype hX.choose := hX.choose_spec.choose
   exact card_eq_of_tateBiproduct_iso
     ((Classical.choice hX.choose_spec.choose_spec.choose_spec).symm ≪≫ e)
+
 /-- Any presentation `X ≅ ⨁ i, Λ(a i)` computes `tateMultiplicity Λ X m` as the `m`-fiber size. -/
 theorem tateMultiplicity_eq_card_of_iso {X : M} {ι : Type} [Fintype ι] {a : ι → ℤ}
     (e : X ≅ ⨁ fun i : ι ↦ tateObj Λ (a i)) (m : ℤ) :
@@ -467,19 +493,23 @@ theorem tateMultiplicity_eq_card_of_iso {X : M} {ι : Type} [Fintype ι] {a : ι
   simp only [tateMultiplicity, hX, ↓reduceDIte]; let : Fintype hX.choose := hX.choose_spec.choose
   exact card_fiber_eq_of_tateBiproduct_iso
     ((Classical.choice hX.choose_spec.choose_spec.choose_spec).symm ≪≫ e) m
+
 /-- The split Tate rank of `⨁ i, Λ(a i)` equals `Fintype.card ι`. -/
 @[simp] theorem tateRank_biproduct_tateObj {ι : Type} [Fintype ι] (a : ι → ℤ) :
     tateRank Λ (⨁ fun i : ι ↦ tateObj Λ (M := M) (a i)) = Fintype.card ι :=
   tateRank_eq_card_of_iso (Iso.refl _)
+
 /-- Every single Tate motive `Λ(r)` has split Tate rank `1`. -/
 @[simp] theorem tateRank_tateObj (r : ℤ) : tateRank Λ (tateObj Λ (M := M) r) = 1 := by
   simpa using tateRank_eq_card_of_iso (biproductUniqueIso (fun _ : Fin 1 ↦ tateObj Λ r)).symm
+
 /-- Isomorphic objects have equal split Tate rank. -/
 theorem tateRank_of_iso {X Y : M} (e : X ≅ Y) : tateRank Λ X = tateRank Λ Y := by
   by_cases hX : IsSplitTate Λ X
   · rcases hX with ⟨_, _, _, ⟨iso⟩⟩
     rw [tateRank_eq_card_of_iso iso, tateRank_eq_card_of_iso (e.symm ≪≫ iso)]
   · simp only [tateRank, hX, show ¬ IsSplitTate Λ Y from fun h ↦ hX (h.of_iso e.symm), ↓reduceDIte]
+
 /-- Split Tate rank is additive on binary biproducts of split Tate motives. -/
 theorem tateRank_biprod [HasBinaryBiproducts M] {X Y : M}
     (hX : IsSplitTate Λ X) (hY : IsSplitTate Λ Y) :
@@ -487,6 +517,7 @@ theorem tateRank_biprod [HasBinaryBiproducts M] {X Y : M}
   rcases hX with ⟨_, _, _, ⟨eX⟩⟩; rcases hY with ⟨_, _, _, ⟨eY⟩⟩
   rw [tateRank_eq_card_of_iso (biprodTateObjIso eX eY),
     tateRank_eq_card_of_iso eX, tateRank_eq_card_of_iso eY, Fintype.card_sum]
+
 /-- Tate shifts preserve split Tate rank. -/
 theorem tateRank_tateShift (r : ℤ) (X : M) :
     tateRank Λ ((tateShift (Λ := Λ) r).functor.obj X) = tateRank Λ X := by
@@ -494,6 +525,7 @@ theorem tateRank_tateShift (r : ℤ) (X : M) :
   · rcases hX with ⟨_, _, _, ⟨e⟩⟩
     rw [tateRank_eq_card_of_iso (tateShiftBiproductIso e r), tateRank_eq_card_of_iso e]
   · simp only [tateRank, not_isSplitTate_tateShift hX r, hX, ↓reduceDIte]
+
 /-- A split Tate motive has rank `0` if and only if it is a zero object. -/
 theorem tateRank_eq_zero_iff {X : M} (hX : IsSplitTate Λ X) : tateRank Λ X = 0 ↔ IsZero X := by
   rcases hX with ⟨ι, _, a, ⟨e⟩⟩; rw [tateRank_eq_card_of_iso e, Fintype.card_eq_zero_iff]
@@ -501,6 +533,7 @@ theorem tateRank_eq_zero_iff {X : M} (hX : IsSplitTate Λ X) : tateRank Λ X = 0
   exact not_isZero_tateObj Λ (M := M) (a i) <| (IsZero.iff_id_eq_zero _).mpr <| by
     rw [← biproduct.ι_π_self (fun j : ι ↦ tateObj Λ (M := M) (a j)) i,
       (hZ.of_iso e.symm).eq_of_src (biproduct.π _ i) 0, comp_zero]
+
 /-- Twist multiplicity of `m` in `Λ(n)` is `1` if `n = m` and `0` otherwise. -/
 theorem tateMultiplicity_tateObj (n m : ℤ) :
     tateMultiplicity Λ (tateObj Λ (M := M) n) m = if n = m then 1 else 0 := by
@@ -509,6 +542,7 @@ theorem tateMultiplicity_tateObj (n m : ℤ) :
   · simp only [h, ↓reduceIte]
     exact Fintype.card_eq_one_iff.mpr ⟨⟨0, trivial⟩, fun ⟨x, _⟩ ↦ Subtype.ext (Fin.eq_zero x)⟩
   · simp only [h, ↓reduceIte, Fintype.card_eq_zero_iff]; exact ⟨fun ⟨_, hx⟩ ↦ hx⟩
+
 /-- Isomorphic objects have equal twist multiplicities. -/
 theorem tateMultiplicity_of_iso {X Y : M} (e : X ≅ Y) (m : ℤ) :
     tateMultiplicity Λ X m = tateMultiplicity Λ Y m := by
@@ -517,6 +551,7 @@ theorem tateMultiplicity_of_iso {X Y : M} (e : X ≅ Y) (m : ℤ) :
     rw [tateMultiplicity_eq_card_of_iso iso m, tateMultiplicity_eq_card_of_iso (e.symm ≪≫ iso) m]
   · simp only [tateMultiplicity, hX,
       show ¬ IsSplitTate Λ Y from fun h ↦ hX (h.of_iso e.symm), ↓reduceDIte]
+
 /-- Twist multiplicity is additive on binary biproducts of split Tate motives. -/
 theorem tateMultiplicity_biprod [HasBinaryBiproducts M] {X Y : M}
     (hX : IsSplitTate Λ X) (hY : IsSplitTate Λ Y) (m : ℤ) :
@@ -528,6 +563,7 @@ theorem tateMultiplicity_biprod [HasBinaryBiproducts M] {X Y : M}
     ⟨fun ⟨k, hk⟩ ↦ k.casesOn (fun i hi ↦ Sum.inl ⟨i, hi⟩) (fun j hj ↦ Sum.inr ⟨j, hj⟩) hk,
      Sum.elim (fun ⟨i, hi⟩ ↦ ⟨Sum.inl i, hi⟩) (fun ⟨j, hj⟩ ↦ ⟨Sum.inr j, hj⟩),
      by rintro ⟨i | j, _⟩ <;> rfl, by rintro (⟨i, _⟩ | ⟨j, _⟩) <;> rfl⟩
+
 /-- Shifting by `r` translates twist multiplicities by `m ↦ m - r`. -/
 theorem tateMultiplicity_tateShift (r : ℤ) (X : M) (m : ℤ) :
     tateMultiplicity Λ ((tateShift (Λ := Λ) r).functor.obj X) m = tateMultiplicity Λ X (m - r) := by
@@ -549,15 +585,20 @@ variable (Λ : Type w) [CommRing Λ] {M : Type u} [Category.{v} M] [Preadditive 
 
 /-- An object `X : M` is *upper* if `Ch^0(X) = (X ⟶ Λ(0))` is nontrivial. -/
 def IsUpper (X : M) : Prop := Nontrivial (chowCohom Λ X 0)
+
 /-- Definitional characterization of `IsUpper`. -/
 @[simp, grind =] theorem isUpper_iff (X : M) : IsUpper Λ X ↔ Nontrivial (X ⟶ tateObj Λ 0) := Iff.rfl
+
 /-- An object `X : M` is *lower* in dimension `d` if `Ch_d(X) = (Λ(d) ⟶ X)` is nontrivial. -/
 def IsLower (d : ℤ) (X : M) : Prop := Nontrivial (chowHom Λ X d)
+
 /-- Definitional characterization of `IsLower`. -/
 @[simp, grind =] theorem isLower_iff (d : ℤ) (X : M) :
     IsLower Λ d X ↔ Nontrivial (tateObj Λ d ⟶ X) := Iff.rfl
+
 /-- An object `X : M` is *outer* in dimension `d` if it is both upper and lower in dimension `d`. -/
 def IsOuter (d : ℤ) (X : M) : Prop := IsUpper Λ X ∧ IsLower Λ d X
+
 /-- Definitional characterization of `IsOuter`. -/
 @[simp, grind =] theorem isOuter_iff (d : ℤ) (X : M) :
     IsOuter Λ d X ↔ IsUpper Λ X ∧ IsLower Λ d X := Iff.rfl
@@ -567,16 +608,20 @@ variable {Λ}
 def motiveMult {X Y : M} {i : ℤ} (eX : (X ⟶ tateObj Λ i) ≃ₗ[Λ] Λ)
     (eY : (Y ⟶ tateObj Λ i) ≃ₗ[Λ] Λ) : (X ⟶ Y) →ₗ[Λ] Λ :=
   eX.toLinearMap.comp (Linear.rightComp Λ X (eY.symm 1))
+
 /-- Evaluation formula for `motiveMult`. -/
 @[simp, grind =] theorem motiveMult_apply {X Y : M} {i : ℤ} (eX : (X ⟶ tateObj Λ i) ≃ₗ[Λ] Λ)
     (eY : (Y ⟶ tateObj Λ i) ≃ₗ[Λ] Λ) (α : X ⟶ Y) : motiveMult eX eY α = eX (α ≫ eY.symm 1) := rfl
+
 /-- Action of `α` on the canonical cohomology generator `eY.symm 1`. -/
 theorem motiveMult_comp_unit {X Y : M} {i : ℤ} (eX : (X ⟶ tateObj Λ i) ≃ₗ[Λ] Λ)
     (eY : (Y ⟶ tateObj Λ i) ≃ₗ[Λ] Λ) (α : X ⟶ Y) :
     α ≫ eY.symm 1 = motiveMult eX eY α • eX.symm 1 := by apply eX.injective; simp
+
 /-- The identity endomorphism has cohomological multiplicity `1`. -/
 @[grind =] theorem motiveMult_id {X : M} {i : ℤ} (eX : (X ⟶ tateObj Λ i) ≃ₗ[Λ] Λ) :
     motiveMult eX eX (𝟙 X) = 1 := by simp
+
 /-- Cohomological multiplicity is multiplicative under composition. -/
 theorem motiveMult_comp {X Y Z : M} {i : ℤ} (eX : (X ⟶ tateObj Λ i) ≃ₗ[Λ] Λ)
     (eY : (Y ⟶ tateObj Λ i) ≃ₗ[Λ] Λ) (eZ : (Z ⟶ tateObj Λ i) ≃ₗ[Λ] Λ) (α : X ⟶ Y) (β : Y ⟶ Z) :
@@ -588,17 +633,21 @@ theorem motiveMult_comp {X Y Z : M} {i : ℤ} (eX : (X ⟶ tateObj Λ i) ≃ₗ[
 def motiveComult {X Y : M} {d : ℤ} (eX' : (tateObj Λ d ⟶ X) ≃ₗ[Λ] Λ)
     (eY' : (tateObj Λ d ⟶ Y) ≃ₗ[Λ] Λ) : (X ⟶ Y) →ₗ[Λ] Λ :=
   eY'.toLinearMap.comp (Linear.leftComp Λ Y (eX'.symm 1))
+
 /-- Evaluation formula for `motiveComult`. -/
 @[simp, grind =] theorem motiveComult_apply {X Y : M} {d : ℤ} (eX' : (tateObj Λ d ⟶ X) ≃ₗ[Λ] Λ)
     (eY' : (tateObj Λ d ⟶ Y) ≃ₗ[Λ] Λ) (α : X ⟶ Y) :
     motiveComult eX' eY' α = eY' (eX'.symm 1 ≫ α) := rfl
+
 /-- Action of `α` on the canonical homology generator `eX'.symm 1`. -/
 theorem motiveComult_unit_comp {X Y : M} {d : ℤ} (eX' : (tateObj Λ d ⟶ X) ≃ₗ[Λ] Λ)
     (eY' : (tateObj Λ d ⟶ Y) ≃ₗ[Λ] Λ) (α : X ⟶ Y) :
     eX'.symm 1 ≫ α = motiveComult eX' eY' α • eY'.symm 1 := by apply eY'.injective; simp
+
 /-- The identity endomorphism has homological comultiplicity `1`. -/
 @[grind =] theorem motiveComult_id {X : M} {d : ℤ} (eX' : (tateObj Λ d ⟶ X) ≃ₗ[Λ] Λ) :
     motiveComult eX' eX' (𝟙 X) = 1 := by simp
+
 /-- Homological comultiplicity is multiplicative under composition. -/
 theorem motiveComult_comp {X Y Z : M} {d : ℤ} (eX' : (tateObj Λ d ⟶ X) ≃ₗ[Λ] Λ)
     (eY' : (tateObj Λ d ⟶ Y) ≃ₗ[Λ] Λ) (eZ' : (tateObj Λ d ⟶ Z) ≃ₗ[Λ] Λ) (α : X ⟶ Y) (β : Y ⟶ Z) :
@@ -680,6 +729,7 @@ theorem isLowerRetract_tfae (hΛ : IsIndecomposableRing Λ) {X N : M} {d : ℤ}
 noncomputable def degreeMap {X : M} {i : ℤ} (eX : (X ⟶ tateObj Λ i) ≃ₗ[Λ] Λ) :
     (tateObj Λ i ⟶ X) →ₗ[Λ] Λ :=
   (tateObjEndLinearEquiv Λ i).toLinearMap.comp (Linear.rightComp Λ (tateObj Λ i) (eX.symm 1))
+
 /-- Dual codegree map `(X ⟶ Λ(d)) →ₗ[Λ] Λ` induced by pairing with `eX'.symm 1`. -/
 noncomputable def codegreeMap {X : M} {d : ℤ} (eX' : (tateObj Λ d ⟶ X) ≃ₗ[Λ] Λ) :
     (X ⟶ tateObj Λ d) →ₗ[Λ] Λ :=
@@ -695,6 +745,7 @@ private theorem motiveMult_eq_motiveComult_of_pair {X : M} {i : ℤ}
   have h2 : eX'.symm 1 ≫ α ≫ eX.symm 1 = motiveComult eX' eX' α • 𝟙 (tateObj Λ i) := by
     rw [← Category.assoc, motiveComult_unit_comp eX' eX' α, Linear.smul_comp, hpair]
   simpa [tateObjEndLinearEquiv_id] using congrArg (tateObjEndLinearEquiv Λ i) (h1.symm.trans h2)
+
 /-- When `degreeMap eX` is bijective, upperness of a retract `N` of `X` is equivalent to
 surjectivity of `r.r ≫ r.i` on `Ch_0(X)` and to nontriviality of `Ch_0(N)`. -/
 theorem isUpperRetract_zeroCycles_tfae (hΛ : IsIndecomposableRing Λ) {X N : M}
@@ -740,6 +791,7 @@ private theorem pi_nontrivial_iff {ι : Type} {α : ι → Type v} [∀ i, Zero 
     exact ⟨i, nontrivial_of_ne (f i) 0 hi⟩
   · obtain ⟨x, hx⟩ := @exists_ne _ h 0
     exact nontrivial_of_ne (Pi.single i x) 0 fun h0 ↦ hx (by simpa using congrFun h0 i)
+
 private theorem nontrivial_hom_tateObj_iff [Nontrivial Λ] (m n : ℤ) :
     Nontrivial (tateObj Λ (M := M) m ⟶ tateObj Λ n) ↔ m = n :=
   ⟨fun ⟨⟨x, y, hxy⟩⟩ ↦ by_contra fun hne ↦
@@ -775,6 +827,7 @@ theorem isUpper_iff_tateMultiplicity_zero_pos [Nontrivial Λ] {N : M} (hN : IsSp
   rw [tateMultiplicity_eq_card_of_iso e 0, Fintype.card_pos_iff, isUpper_iff,
     nontrivial_chowCohom_iff_exists_eq e 0]
   exact ⟨fun ⟨i, hi⟩ ↦ ⟨⟨i, hi⟩⟩, fun ⟨⟨i, hi⟩⟩ ↦ ⟨i, hi⟩⟩
+
 /-- A split Tate motive `N` is lower in dimension `d` if and only if its `d`-twist multiplicity
 is positive. -/
 theorem isLower_iff_tateMultiplicity_dim_pos [Nontrivial Λ] {N : M}
@@ -794,6 +847,7 @@ variable {Λ : Type w} [CommRing Λ] {M : Type u} [Category.{v} M] [Preadditive 
 /-- The faithful functor `F.kerIdeal.Quotient ⥤ M'` factoring `F` through `F.kerIdeal`. -/
 abbrev reducedFunctor (F : M ⥤ M') [F.Additive] : F.kerIdeal.Quotient ⥤ M' :=
   F.kerIdeal.lift F le_rfl
+
 /-- `reducedFunctor F` is faithful because it quotients out precisely the kernel ideal of `F`. -/
 instance instFaithfulReducedFunctor (F : M ⥤ M') [F.Additive] : (reducedFunctor F).Faithful :=
   (TauCeti.MorphismIdeal.faithful_lift_iff (I := F.kerIdeal) (F := F) (hF := le_rfl)).mpr le_rfl

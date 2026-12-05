@@ -115,6 +115,24 @@ private def baselineOptions : Options :=
     |>.setBool `warningAsError false
     |>.setBool `warn.sorry false
 
+/-- True when `ind` is a multi-constructor inductive defined in `modIdx` itself. -/
+private def isLocalMultiCtorInd (env : Environment) (modIdx : ModuleIdx) (ind : Name) : Bool :=
+  env.getModuleIdxFor? ind == some modIdx &&
+    match env.checked.get.find? ind with
+    | some (.inductInfo iv) => iv.ctors.length >= 2
+    | _ => false
+
+/-- Recognizes the compiler-synthesized unsafe `T.ctorIdx._impl` helper for local `T`. -/
+private def isCompilerCtorIdxImpl (env : Environment) (modIdx : ModuleIdx) : Name → Bool
+  | .str (.str ind "ctorIdx") "_impl" => isLocalMultiCtorInd env modIdx ind
+  | _ => false
+
+/-- Recognizes the compiler-synthesized `@[implemented_by T.ctorIdx._impl]` on `T.ctorIdx`. -/
+private def isCompilerCtorIdx (env : Environment) (modIdx : ModuleIdx) (n target : Name) : Bool :=
+  match n with
+  | .str ind "ctorIdx" => target == .str n "_impl" && isLocalMultiCtorInd env modIdx ind
+  | _ => false
+
 private unsafe def checkModule
     (mod : Name) (hasBaseline : Bool) (baseEnv? : Option Environment) (forbidNewAxioms : Bool) :
     IO (Array String) := do
@@ -122,7 +140,11 @@ private unsafe def checkModule
   let note (msg : String) : String := s!"{mod}: {msg}"
   if hasBaseline && baseEnv?.isNone then
     issues := issues.push (note "baseline file failed to elaborate")
-  let pubEnv ← importModules #[{ module := mod }] {} (level := .exported)
+  let pubEnv? ←
+    if baseEnv?.isSome then
+      pure (some (← importModules #[{ module := mod }] {} (level := .exported)))
+    else
+      pure none
   let privEnv := (← importModules #[{ module := mod, importAll := true }] {}).setExporting false
   let some modIdx := privEnv.getModuleIdx? mod
     | return #[s!"{mod}: module not found in environment"]
@@ -135,7 +157,7 @@ private unsafe def checkModule
   let basePriv? : Option Environment := baseEnv?.map (·.setExporting false)
   for name in modData.constNames do
     if let some ci := privEnv.checked.get.find? name then
-      if ci.isUnsafe then
+      if ci.isUnsafe && !isCompilerCtorIdxImpl privEnv modIdx name then
         issues := issues.push (note s!"{name}: unsafe declaration")
       if forbidNewAxioms then
         if let .axiomInfo av := ci then
@@ -148,12 +170,13 @@ private unsafe def checkModule
             issues := issues.push (note s!"{name}: new axiom/megatheorem is forbidden")
     if isExtern privEnv name then
       issues := issues.push (note s!"{name}: @[extern] is forbidden")
-    if (Compiler.getImplementedBy? privEnv name).isSome then
-      issues := issues.push (note s!"{name}: @[implemented_by] is forbidden")
+    if let some impl := Compiler.getImplementedBy? privEnv name then
+      if !isCompilerCtorIdx privEnv modIdx name impl then
+        issues := issues.push (note s!"{name}: @[implemented_by] is forbidden")
     if hasInitAttr privEnv name || isIOUnitInitFn privEnv name
         || (getInitFnNameFor? privEnv name).isSome then
       issues := issues.push (note s!"{name}: initialize/@[init] is forbidden")
-  if let some baseEnv := baseEnv? then
+  if let (some baseEnv, some pubEnv) := (baseEnv?, pubEnv?) then
     let basePub := baseEnv.setExporting true
     let basePriv := baseEnv.setExporting false
     for (name, bci) in baseLocal.toList do

@@ -42,19 +42,23 @@ section ElemTrades
 private abbrev ElemTradeIdx {Ω : Type*} (ι : Type*) {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℕ mΩ) (N : ℕ) :=
   Σ k : Fin N, ι × {A : Finset Ω // MeasurableSet[ℱ k.1] (A : Set Ω)}
+
 private noncomputable def elemStrategy {Ω ι : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {N : ℕ} (j : ElemTradeIdx ι ℱ N) : ι → ℕ → Ω → ℝ :=
   singleStepStrategy j.2.1 j.1.1 ((j.2.2.1 : Set Ω).indicator fun _ ↦ 1)
+
 private noncomputable def elemGain {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {N : ℕ} (S₀ : ℕ → Ω → ℝ) (S : ι → ℕ → Ω → ℝ)
     (j : ElemTradeIdx ι ℱ N) (ω : Ω) : ℝ :=
   multiAssetGains (discountedAssetPrice S₀ S) (elemStrategy j) N ω
+
 private lemma elemGain_apply {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {N : ℕ} (S₀ : ℕ → Ω → ℝ) (S : ι → ℕ → Ω → ℝ)
     (j : ElemTradeIdx ι ℱ N) (ω : Ω) :
     elemGain S₀ S j ω = ((j.2.2.1 : Set Ω).indicator (fun _ ↦ (1 : ℝ)) ω) *
       (discountedAssetPrice S₀ S j.2.1 (j.1.1 + 1) ω - discountedAssetPrice S₀ S j.2.1 j.1.1 ω) :=
   multiAssetGains_singleStepStrategy (discountedAssetPrice S₀ S) j.2.1 j.1.2 _ ω
+
 private lemma isPredictableStrategy_sum_elemStrategy {Ω ι : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {N : ℕ}
     (s : Finset (ElemTradeIdx ι ℱ N)) (α : ElemTradeIdx ι ℱ N → ℝ) :
@@ -66,6 +70,7 @@ private lemma isPredictableStrategy_sum_elemStrategy {Ω ι : Type*} {mΩ : Meas
     rw [Finset.sum_insert hj₀]
     exact (isPredictableStrategy_single_indicator ℱ N j₀.2.1 j₀.1.1 j₀.2.2.2 1 |>.smul (α j₀)).add
       ih
+
 private lemma multiAssetGains_sum_elemStrategy {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {N : ℕ} (S₀ : ℕ → Ω → ℝ) (S : ι → ℕ → Ω → ℝ)
     (s : Finset (ElemTradeIdx ι ℱ N)) (α : ElemTradeIdx ι ℱ N → ℝ) (ω : Ω) :
@@ -77,6 +82,7 @@ private lemma multiAssetGains_sum_elemStrategy {Ω ι : Type*} [Fintype ι] {mΩ
   | @insert j₀ s hj₀ ih =>
     rw [Finset.sum_insert hj₀, Finset.sum_insert hj₀, multiAssetGains_add, multiAssetGains_smul, ih,
       elemGain]
+
 private lemma multiAssetGains_eq_sum_fin {Ω ι : Type*} [Fintype ι]
     (X : ι → ℕ → Ω → ℝ) (ϑ : ι → ℕ → Ω → ℝ) (N : ℕ) (ω : Ω) :
     multiAssetGains X ϑ N ω =
@@ -84,10 +90,12 @@ private lemma multiAssetGains_eq_sum_fin {Ω ι : Type*} [Fintype ι]
   induction N with
   | zero => simp
   | succ m ih => rw [multiAssetGains_succ, ih, Fin.sum_univ_castSucc]; rfl
+
 private noncomputable def superhedgeMatrix {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {N : ℕ} (S₀ : ℕ → Ω → ℝ) (S : ι → ℕ → Ω → ℝ) :
     Matrix Ω (Unit ⊕ ElemTradeIdx ι ℱ N) ℝ :=
   Matrix.of fun ω col ↦ match col with | Sum.inl () => -1 | Sum.inr j => -elemGain S₀ S j ω
+
 private lemma superhedgeMatrix_mulVec_apply {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {N : ℕ} (S₀ : ℕ → Ω → ℝ) (S : ι → ℕ → Ω → ℝ) (c : ℝ)
     (α : ElemTradeIdx ι ℱ N → ℝ) [Fintype (ElemTradeIdx ι ℱ N)] (ω : Ω) :
@@ -160,6 +168,7 @@ private lemma exists_elemGain_eq_of_isPredictableStrategy {ℱ : Filtration ℕ 
       rw [hα0, zero_mul]
     · rw [Set.indicator_of_notMem hωA, zero_mul, mul_zero]
   · exact fun hA₀ ↦ False.elim (hA₀ (mem_univ A₀))
+
 private lemma mem_superhedgingCosts_iff_exists_mulVec_le {ℱ : Filtration ℕ mΩ} {N : ℕ}
     {S₀ : ℕ → Ω → ℝ} {S : ι → ℕ → Ω → ℝ} {H : Ω → ℝ} {c : ℝ}
     [Fintype (ElemTradeIdx ι ℱ N)] :
@@ -201,6 +210,7 @@ private lemma isEquivalentMartingaleMeasure_finiteWeightMeasure_of_elemGain
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun ω _ ↦ by ring
     _ = 0 := Finset.sum_eq_zero fun j _ ↦ by rw [horth j, mul_zero]
+
 private lemma dotProduct_le_sSup_emm_of_martingale_weights
     {mΩ : MeasurableSpace Ω} [DiscreteMeasurableSpace Ω]
     {ℱ : Filtration ℕ mΩ} {P : Measure Ω} {N : ℕ} {S₀ : ℕ → Ω → ℝ} {S : ι → ℕ → Ω → ℝ}

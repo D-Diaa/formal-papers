@@ -442,10 +442,13 @@ variable {R S B : Type*}
 
 @[simp, grind =] theorem map_normFactor (d : GiventalAction R B) (φ : R → S) (p : B) :
     (d.map φ).normFactor p = φ (d.normFactor p) := rfl
+
 @[simp, grind =] theorem map_transCoeff (d : GiventalAction R B) (φ : R → S) (p : B) (i : ℕ) :
     (d.map φ).transCoeff p i = φ (d.transCoeff p i) := rfl
+
 @[simp, grind =] theorem map_edgeCoeff (d : GiventalAction R B) (φ : R → S) (p₁ p₂ : B)
     (b₁ b₂ : ℕ) : (d.map φ).edgeCoeff p₁ p₂ b₁ b₂ = φ (d.edgeCoeff p₁ p₂ b₁ b₂) := rfl
+
 @[simp, grind =] theorem map_legCoeff (d : GiventalAction R B) (φ : R → S) (c p : B) (a : ℕ) :
     (d.map φ).legCoeff c p a = φ (d.legCoeff c p a) := rfl
 
@@ -460,10 +463,13 @@ using `giventalEdgeCoeff Rinv` on edges and `PowerSeries.coeff a (Rinv p c)` on 
 
 @[simp, grind =] theorem ofRMatrix_normFactor (p : B) :
     (ofRMatrix nF tC Rinv).normFactor p = nF p := rfl
+
 @[simp, grind =] theorem ofRMatrix_transCoeff (p : B) (i : ℕ) :
     (ofRMatrix nF tC Rinv).transCoeff p i = tC p i := rfl
+
 @[simp, grind =] theorem ofRMatrix_edgeCoeff (p₁ p₂ : B) (b₁ b₂ : ℕ) :
     (ofRMatrix nF tC Rinv).edgeCoeff p₁ p₂ b₁ b₂ = giventalEdgeCoeff Rinv p₁ p₂ b₁ b₂ := rfl
+
 @[simp, grind =] theorem ofRMatrix_legCoeff (c p : B) (a : ℕ) :
     (ofRMatrix nF tC Rinv).legCoeff c p a = PowerSeries.coeff a (Rinv p c) := rfl
 

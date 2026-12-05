@@ -180,8 +180,10 @@ theorem id_def (T : GrothendieckPrekosmos.{u, v}) :
              instBraidedPullback := inferInstance } := rfl
 
 @[simp] theorem id_pullback (T : GrothendieckPrekosmos.{u, v}) : (id T).pullback = 𝟭 T.obj := rfl
+
 @[simp] theorem id_pushforward (T : GrothendieckPrekosmos.{u, v}) :
     (id T).pushforward = 𝟭 T.obj := rfl
+
 @[simp] theorem id_adj (T : GrothendieckPrekosmos.{u, v}) : (id T).adj = Adjunction.id := rfl
 
 /-- Composition of morphisms of Grothendieck prekosmoi: for `f' : T'' ⟶ T'` and `f : T' ⟶ T`,
@@ -204,9 +206,11 @@ theorem comp_def (f' : GrothendieckMorphism T'' T') (f : GrothendieckMorphism T'
 
 @[simp] theorem comp_pullback (f' : GrothendieckMorphism T'' T') (f : GrothendieckMorphism T' T) :
     (f'.comp f).pullback = f.pullback ⋙ f'.pullback := rfl
+
 @[simp] theorem comp_pushforward (f' : GrothendieckMorphism T'' T')
     (f : GrothendieckMorphism T' T) :
     (f'.comp f).pushforward = f'.pushforward ⋙ f.pushforward := rfl
+
 @[simp] theorem comp_adj (f' : GrothendieckMorphism T'' T') (f : GrothendieckMorphism T' T) :
     (f'.comp f).adj = f.adj.comp f'.adj := rfl
 
@@ -245,8 +249,10 @@ instance instCategoryGrothendieckMorphism :
 
 @[simp] theorem id_hom (f : GrothendieckMorphism T' T) :
     (𝟙 f : GrothendieckPrekosmosTrans f f).hom = 𝟙 f.pullback := rfl
+
 @[simp] theorem comp_hom {f g h : GrothendieckMorphism T' T} (α : f ⟶ g) (β : g ⟶ h) :
     (α ≫ β).hom = α.hom ≫ β.hom := rfl
+
 @[ext] theorem hom_ext {f g : GrothendieckMorphism T' T} {α β : f ⟶ g}
     (h : α.hom = β.hom) : α = β := GrothendieckPrekosmosTrans.ext h
 
@@ -270,6 +276,7 @@ def isoMk {f g : GrothendieckMorphism T' T} (e : f.pullback ≅ g.pullback)
 
 @[simp] theorem isoMk_hom_hom {f g : GrothendieckMorphism T' T} (e : f.pullback ≅ g.pullback)
     [NatTrans.IsMonoidal e.hom] : (isoMk e).hom.hom = e.hom := rfl
+
 @[simp] theorem isoMk_inv_hom {f g : GrothendieckMorphism T' T} (e : f.pullback ≅ g.pullback)
     [NatTrans.IsMonoidal e.hom] : (isoMk e).inv.hom = e.inv := rfl
 
@@ -329,6 +336,7 @@ def whiskerLeftIso (f : GrothendieckMorphism T'' T') {g h : GrothendieckMorphism
 @[simp] theorem whiskerLeftIso_hom (f : GrothendieckMorphism T'' T')
     {g h : GrothendieckMorphism T' T} (η : g ≅ h) :
     (whiskerLeftIso f η).hom = whiskerLeft f η.hom := rfl
+
 @[simp] theorem whiskerLeftIso_inv (f : GrothendieckMorphism T'' T')
     {g h : GrothendieckMorphism T' T} (η : g ≅ h) :
     (whiskerLeftIso f η).inv = whiskerLeft f η.inv := rfl
@@ -344,6 +352,7 @@ def whiskerRightIso {f g : GrothendieckMorphism T'' T'} (η : f ≅ g)
 
 @[simp] theorem whiskerRightIso_hom {f g : GrothendieckMorphism T'' T'} (η : f ≅ g)
     (h : GrothendieckMorphism T' T) : (whiskerRightIso η h).hom = whiskerRight η.hom h := rfl
+
 @[simp] theorem whiskerRightIso_inv {f g : GrothendieckMorphism T'' T'} (η : f ≅ g)
     (h : GrothendieckMorphism T' T) : (whiskerRightIso η h).inv = whiskerRight η.inv h := rfl
 
@@ -387,6 +396,7 @@ def associator (f : GrothendieckMorphism T''' T'') (g : GrothendieckMorphism T''
 @[simp] theorem associator_hom_hom (f : GrothendieckMorphism T''' T'')
     (g : GrothendieckMorphism T'' T') (h : GrothendieckMorphism T' T) :
     (associator f g h).hom.hom = (Functor.associator h.pullback g.pullback f.pullback).inv := rfl
+
 @[simp] theorem associator_inv_hom (f : GrothendieckMorphism T''' T'')
     (g : GrothendieckMorphism T'' T') (h : GrothendieckMorphism T' T) :
     (associator f g h).inv.hom = (Functor.associator h.pullback g.pullback f.pullback).hom := rfl
@@ -412,6 +422,7 @@ def leftUnitor (f : GrothendieckMorphism T' T) :
 
 @[simp] theorem leftUnitor_hom_hom (f : GrothendieckMorphism T' T) :
     (leftUnitor f).hom.hom = (Functor.rightUnitor f.pullback).hom := rfl
+
 @[simp] theorem leftUnitor_inv_hom (f : GrothendieckMorphism T' T) :
     (leftUnitor f).inv.hom = (Functor.rightUnitor f.pullback).inv := rfl
 
@@ -438,6 +449,7 @@ def rightUnitor (f : GrothendieckMorphism T' T) :
 
 @[simp] theorem rightUnitor_hom_hom (f : GrothendieckMorphism T' T) :
     (rightUnitor f).hom.hom = (Functor.leftUnitor f.pullback).hom := rfl
+
 @[simp] theorem rightUnitor_inv_hom (f : GrothendieckMorphism T' T) :
     (rightUnitor f).inv.hom = (Functor.leftUnitor f.pullback).inv := rfl
 
@@ -641,6 +653,7 @@ def id (K : GrothendieckPrekosmos.{u, v}) : GrothendieckOver.{u, v, u, v} K wher
   hom := GrothendieckMorphism.id K
 
 @[simp] theorem id_total (K : GrothendieckPrekosmos.{u, v}) : (id K).total = K := rfl
+
 @[simp] theorem id_hom (K : GrothendieckPrekosmos.{u, v}) :
     (id K).hom = GrothendieckMorphism.id K := rfl
 
@@ -685,6 +698,7 @@ instance instCategoryHom (t' : GrothendieckOver.{u, v, u'', v''} K)
   assoc α β γ := by ext1; exact Category.assoc α.hom β.hom γ.hom
 
 @[simp] theorem TwoHom.id_hom (f : Hom t' t) : (𝟙 f : f ⟶ f).hom = 𝟙 f.hom := rfl
+
 @[simp] theorem TwoHom.comp_hom {f g h : Hom t' t} (α : f ⟶ g) (β : g ⟶ h) :
     (α ≫ β).hom = α.hom ≫ β.hom := rfl
 
@@ -696,6 +710,7 @@ def Hom.id (t : GrothendieckOver.{u, v, u', v'} K) : Hom t t where
 
 @[simp] theorem Hom.id_hom (t : GrothendieckOver.{u, v, u', v'} K) :
     (Hom.id t).hom = GrothendieckMorphism.id t.total := rfl
+
 @[simp] theorem Hom.id_compat (t : GrothendieckOver.{u, v, u', v'} K) :
     (Hom.id t).compat = (GrothendieckPrekosmosTrans.leftUnitor t.hom).symm := rfl
 
@@ -710,6 +725,7 @@ def Hom.comp (f' : Hom t'' t') (f : Hom t' t) : Hom t'' t where
 
 @[simp] theorem Hom.comp_hom (f' : Hom t'' t') (f : Hom t' t) :
     (f'.comp f).hom = f'.hom.comp f.hom := rfl
+
 @[simp] theorem Hom.comp_compat (f' : Hom t'' t') (f : Hom t' t) :
     (f'.comp f).compat =
       f'.compat ≪≫
@@ -787,6 +803,7 @@ def trivial (K : GrothendieckPrekosmos.{u, v}) :
 
 @[simp] theorem trivial_over (K : GrothendieckPrekosmos.{u, v}) :
     (trivial K).over = GrothendieckOver.id K := rfl
+
 @[simp] theorem trivial_point (K : GrothendieckPrekosmos.{u, v}) :
     (trivial K).point = GrothendieckFiberPoint.id K := rfl
 

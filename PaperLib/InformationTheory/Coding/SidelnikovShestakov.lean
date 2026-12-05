@@ -717,6 +717,7 @@ end SidelnikovShestakovTheorem
 section ConcreteExamples
 
 local instance instFactPrimeFiveSidelnikov : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+
 local instance instFactPrimeSevenSidelnikov : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 /-- Over `ZMod 7`, the evaluation maps `![0, 1, 2, 3, 4]` and `![1, 4, 5, 2, 3]` are Möbius

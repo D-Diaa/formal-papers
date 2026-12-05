@@ -51,17 +51,21 @@ private lemma set_pow_subset_pow {G : Type*} [Group G] {A B : Set G} (hAB : A �
     ∀ n : ℕ, A ^ n ⊆ B ^ n
   | 0 => by simp
   | n + 1 => by rw [pow_succ, pow_succ]; exact Set.mul_subset_mul (set_pow_subset_pow hAB n) hAB
+
 private lemma set_pow_finite {G : Type*} [Group G] {S : Set G} (hS : S.Finite) :
     ∀ n : ℕ, (S ^ n).Finite
   | 0 => by rw [pow_zero]; exact Set.finite_one
   | n + 1 => by rw [pow_succ]; exact (set_pow_finite hS n).mul hS
 variable {G : Type*} [Group G] [DecidableEq G]
 private def symmUnitFinset (S : Finset G) : Finset G := S ∪ S⁻¹ ∪ {1}
+
 private lemma coe_symmUnitFinset (S : Finset G) :
     (symmUnitFinset S : Set G) = symmUnit (S : Set G) := by simp [symmUnitFinset, symmUnit_def]
+
 private def finsetWordBall (S : Finset G) : ℕ → Finset G
   | 0 => {1}
   | n + 1 => finsetWordBall S n * symmUnitFinset S
+
 private lemma coe_finsetWordBall (S : Finset G) :
     ∀ n : ℕ, (finsetWordBall S n : Set G) = symmUnit (S : Set G) ^ n
   | 0 => by rw [finsetWordBall, Finset.coe_singleton, Set.singleton_one, pow_zero]
@@ -80,6 +84,7 @@ private def hallBassWeightFinset (S : Finset G) : ℕ → Finset G
       (hallBassWeightFinset S p ×ˢ hallBassWeightFinset S (w + 2 - p)).biUnion fun xy ↦
         {⁅xy.1, xy.2⁆, ⁅xy.1, xy.2⁆⁻¹}
 termination_by w => w
+
 private lemma hallBassWeightFinset_add_two (S : Finset G) (w : ℕ) :
     hallBassWeightFinset S (w + 2) = (Finset.Icc 1 (w + 1)).biUnion fun p ↦
       (hallBassWeightFinset S p ×ˢ hallBassWeightFinset S (w + 2 - p)).biUnion fun xy ↦
@@ -87,6 +92,7 @@ private lemma hallBassWeightFinset_add_two (S : Finset G) (w : ℕ) :
   rw [hallBassWeightFinset]; ext x
   simp only [Finset.mem_biUnion, Finset.mem_attach, true_and, Subtype.exists]
   exact ⟨fun ⟨p, hp, h⟩ ↦ ⟨p, hp, h⟩, fun ⟨p, hp, h⟩ ↦ ⟨p, hp, h⟩⟩
+
 private lemma commutatorElement_mem_hallBassWeightFinset {S : Finset G} {p q : ℕ}
     (hp : 1 ≤ p) (hq : 1 ≤ q) {x y : G}
     (hx : x ∈ hallBassWeightFinset S p) (hy : y ∈ hallBassWeightFinset S q) :
@@ -95,6 +101,7 @@ private lemma commutatorElement_mem_hallBassWeightFinset {S : Finset G} {p q : �
   rw [hk, hallBassWeightFinset_add_two, Finset.mem_biUnion]
   refine ⟨p, Finset.mem_Icc.mpr ⟨hp, by omega⟩, Finset.mem_biUnion.mpr ⟨(x, y),
     Finset.mem_product.mpr ⟨hx, by rwa [show k + 2 - p = q by omega]⟩, by simp⟩⟩
+
 private lemma inv_mem_hallBassWeightFinset {S : Finset G} :
     ∀ {w : ℕ} {x : G}, x ∈ hallBassWeightFinset S w → x⁻¹ ∈ hallBassWeightFinset S w
   | 0, _, hx => by rw [hallBassWeightFinset] at hx; simp at hx
@@ -108,6 +115,7 @@ private lemma inv_mem_hallBassWeightFinset {S : Finset G} :
     refine Finset.mem_biUnion.mpr ⟨p, hp, Finset.mem_biUnion.mpr ⟨xy, hprod,
       (Finset.mem_insert.mp hpair).elim (fun h ↦ by simp [h])
         (fun hinv ↦ by rw [Finset.mem_singleton.mp hinv, inv_inv]; simp)⟩⟩
+
 private lemma mem_lowerCentralSeries_of_mem_hallBassWeightFinset {S : Finset G} :
     ∀ {w : ℕ}, 1 ≤ w → ∀ {x : G}, x ∈ hallBassWeightFinset S w →
       x ∈ (⊤ : Subgroup G).lowerCentralSeries (w - 1) := by
@@ -126,6 +134,7 @@ private lemma mem_lowerCentralSeries_of_mem_hallBassWeightFinset {S : Finset G} 
             (ih (w + 2 - p) (by omega) (by omega) hv))
     exact (Finset.mem_insert.mp hpair).elim (fun h ↦ h ▸ hcomm)
       (fun hinv ↦ Finset.mem_singleton.mp hinv ▸ Subgroup.inv_mem _ hcomm)
+
 private lemma commute_of_mem_hallBassWeightFinset_of_gt {S : Finset G} {c : ℕ}
     (hc : (⊤ : Subgroup G).lowerCentralSeries c = ⊥) {p q : ℕ}
     (hp : 1 ≤ p) (hq : 1 ≤ q) (hgt : c < p + q) {x y : G}
@@ -135,19 +144,23 @@ private lemma commute_of_mem_hallBassWeightFinset_of_gt {S : Finset G} {c : ℕ}
       (mem_lowerCentralSeries_of_mem_hallBassWeightFinset hq hy))
   exact commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp
     (hc ▸ Subgroup.lowerCentralSeries_antitone ⊤ (by omega) hcomm))
+
 private noncomputable def hallBassLetters (S : Finset G) (c : ℕ) : List (G × ℕ) :=
   (List.range c).flatMap fun k ↦ (hallBassWeightFinset S (k + 1)).toList.map fun g ↦ (g, k + 1)
+
 private lemma mem_hallBassLetters_iff {S : Finset G} {c : ℕ} {p : G × ℕ} :
     p ∈ hallBassLetters S c ↔ 1 ≤ p.2 ∧ p.2 ≤ c ∧ p.1 ∈ hallBassWeightFinset S p.2 := by
   rcases p with ⟨g, w⟩; simp only [hallBassLetters, List.mem_flatMap, List.mem_range,
     List.mem_map, Finset.mem_toList, Prod.mk.injEq]
   exact ⟨by rintro ⟨k, hkc, x, hx, rfl, rfl⟩; exact ⟨by omega, by omega, hx⟩,
     fun ⟨hw1, hwc, hg⟩ ↦ ⟨w - 1, by omega, g, by rwa [show w - 1 + 1 = w by omega], rfl, by omega⟩⟩
+
 private lemma hallBassLetters_weight_bounds {S : Finset G} {c : ℕ}
     (i : Fin (hallBassLetters S c).length) : 1 ≤ ((hallBassLetters S c).get i).2 ∧
     ((hallBassLetters S c).get i).2 ≤ c ∧
     ((hallBassLetters S c).get i).1 ∈ hallBassWeightFinset S ((hallBassLetters S c).get i).2 :=
   mem_hallBassLetters_iff.mp (List.get_mem (hallBassLetters S c) i)
+
 private lemma lt_of_weight_lt_hallBassLetters {S : Finset G} {c : ℕ}
     {i j : Fin (hallBassLetters S c).length}
     (hw : ((hallBassLetters S c).get i).2 < ((hallBassLetters S c).get j).2) : i < j := by
@@ -165,6 +178,7 @@ private lemma lt_of_weight_lt_hallBassLetters {S : Finset G} {c : ℕ}
   by_contra! hge
   exact (lt_or_eq_of_le hge).elim (fun hlt ↦ hw.not_ge (List.pairwise_iff_get.mp hpw j i hlt))
     (fun heq ↦ lt_irrefl _ (heq ▸ hw))
+
 private lemma exists_fin_hallBassLetters {S : Finset G} {c w : ℕ} {g : G}
     (hw1 : 1 ≤ w) (hwc : w ≤ c) (hg : g ∈ hallBassWeightFinset S w) :
     ∃ idx : Fin (hallBassLetters S c).length, (hallBassLetters S c).get idx = (g, w) :=
@@ -174,13 +188,16 @@ end DecidableHallBass
 section FormalWords
 private def weightCount {α : Type*} (L : List (α × ℕ)) (w : ℕ) (W : List (Fin L.length)) : ℕ :=
   W.countP fun idx ↦ (L.get idx).2 == w
+
 private lemma weightCount_cons {α : Type*} (L : List (α × ℕ)) (w : ℕ) (idx : Fin L.length)
     (W : List (Fin L.length)) : weightCount L w (idx :: W) =
     weightCount L w W + if (L.get idx).2 = w then 1 else 0 := by
   simp only [weightCount, List.countP_cons, beq_iff_eq]
+
 private lemma weightCount_append {α : Type*} (L : List (α × ℕ)) (w : ℕ)
     (W₁ W₂ : List (Fin L.length)) : weightCount L w (W₁ ++ W₂) =
     weightCount L w W₁ + weightCount L w W₂ := by simp [weightCount, List.countP_append]
+
 private lemma count_le_weightCount {α : Type*} (L : List (α × ℕ)) (t : Fin L.length)
     (W : List (Fin L.length)) : W.count t ≤ weightCount L (L.get t).2 W := by
   induction W with
@@ -189,6 +206,7 @@ private lemma count_le_weightCount {α : Type*} (L : List (α × ℕ)) (t : Fin 
     rw [List.count_cons, weightCount_cons]; by_cases h : idx = t
     · subst h; simp only [beq_self_eq_true, ↓reduceIte]; omega
     · rw [beq_false_of_ne h]; simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero]; omega
+
 private lemma split_at_first_occurrence {α : Type*} (t : α) :
     ∀ W : List α, t ∈ W → ∃ pref suff : List α, W = pref ++ t :: suff ∧ ∀ x ∈ pref, x ≠ t
   | [], h => (List.not_mem_nil h).elim
@@ -199,20 +217,25 @@ private lemma split_at_first_occurrence {α : Type*} (t : α) :
     · obtain ⟨pref, suff, rfl, hne⟩ :=
         split_at_first_occurrence t xs ((List.mem_cons.mp h).resolve_left (Ne.symm hxt))
       exact ⟨x :: pref, suff, rfl, fun y hy ↦ (List.mem_cons.mp hy).elim (fun h ↦ h ▸ hxt) (hne y)⟩
+
 private def evalFormalWord {G : Type*} [Group G] (L : List (G × ℕ))
     (W : List (Fin L.length)) : G := (W.map fun idx ↦ (L.get idx).1).prod
+
 private lemma evalFormalWord_cons {G : Type*} [Group G] (L : List (G × ℕ)) (idx : Fin L.length)
     (W : List (Fin L.length)) :
     evalFormalWord L (idx :: W) = (L.get idx).1 * evalFormalWord L W := by simp [evalFormalWord]
+
 private lemma evalFormalWord_append {G : Type*} [Group G] (L : List (G × ℕ))
     (W₁ W₂ : List (Fin L.length)) :
     evalFormalWord L (W₁ ++ W₂) = evalFormalWord L W₁ * evalFormalWord L W₂ := by
   simp [evalFormalWord]
+
 private def nextWeightBound (K : ℕ → ℕ) (wt : ℕ) : ℕ → ℕ
   | w => if hw : w ≤ wt ∨ wt = 0 then K w else
       have _hdec : w - wt < w := by omega
       K w + K wt * nextWeightBound K wt (w - wt)
 termination_by w => w
+
 private lemma weightCount_seq_le_nextWeightBound {α : Type*} (L : List (α × ℕ))
     {wt k n : ℕ} (hwt : 1 ≤ wt) {K : ℕ → ℕ} (hk : k ≤ K wt * n ^ wt)
     (seq : Fin (k + 1) → List (Fin L.length))
@@ -296,6 +319,7 @@ private lemma single_pull_prefix {S : Finset G} {c : ℕ}
         exact Nat.add_le_add_right (hle_low w hw) _
       · intro w hw; rw [weightCount_cons, weightCount_cons, weightCount_cons]
         have := hle_high w hw; split_ifs <;> omega
+
 private lemma single_pull_word {S : Finset G} {c : ℕ}
     (hc : (⊤ : Subgroup G).lowerCentralSeries c = ⊥) (t : Fin (hallBassLetters S c).length)
     (W : List (Fin (hallBassLetters S c).length)) (hge : ∀ idx ∈ W, t ≤ idx) (hmem : t ∈ W) :
@@ -322,6 +346,7 @@ private lemma single_pull_word {S : Finset G} {c : ℕ}
     have := hlow w hw; split_ifs <;> omega
   · intro w hw; rw [weightCount_append, weightCount_append, weightCount_append, weightCount_cons,
       weightCount_cons]; have := hhigh w hw; split_ifs <;> omega
+
 private lemma collect_index_aux {S : Finset G} {c : ℕ}
     (hc : (⊤ : Subgroup G).lowerCentralSeries c = ⊥) (t : Fin (hallBassLetters S c).length) :
     ∀ (k : ℕ) (W : List (Fin (hallBassLetters S c).length)),
@@ -352,6 +377,7 @@ private lemma collect_index_aux {S : Finset G} {c : ℕ}
     · simpa only [Fin.cons_succ, Fin.castSucc_succ] using hlow_k i w hw
     · simpa only [Fin.cons_succ, Fin.castSucc_zero, Fin.cons_zero, hseq0] using hhigh1 w hw
     · simpa only [Fin.cons_succ, Fin.castSucc_succ] using hhigh_k i w hw
+
 private lemma collect_from_step (S : Finset G) {c : ℕ}
     (hc : (⊤ : Subgroup G).lowerCentralSeries c = ⊥) :
     ∀ m : ℕ, m ≤ (hallBassLetters S c).length →
@@ -405,6 +431,7 @@ private lemma collect_from_step (S : Finset G) {c : ℕ}
         simp [e, hit]
       rw [heval_t, heval_tail, hdrop, List.map_cons, List.prod_cons, hmap_eq]
       simp only [e, ↓reduceIte]; rfl
+
 private lemma exists_formalWord_of_mem_finsetWordBall {S : Finset G} {c : ℕ} (hc1 : 1 ≤ c) :
     ∀ {n : ℕ} {g : G}, g ∈ finsetWordBall S n → ∃ W : List (Fin (hallBassLetters S c).length),
       evalFormalWord (hallBassLetters S c) W = g ∧ W.length = n ∧
@@ -617,6 +644,7 @@ private lemma prod_map_of_eq_mk {α : Type*} :
   | [] => rfl
   | _ :: l => by rw [List.map_cons, List.prod_cons, prod_map_of_eq_mk l, List.map_cons,
     FreeGroup.of, FreeGroup.mul_mk, List.singleton_append]
+
 private lemma reduce_map_true {α : Type*} [DecidableEq α] :
     ∀ l : List α, FreeGroup.reduce (l.map fun x ↦ (x, true)) = l.map fun x ↦ (x, true)
   | [] => rfl

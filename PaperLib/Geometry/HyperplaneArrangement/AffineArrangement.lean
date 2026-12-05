@@ -58,10 +58,12 @@ private lemma mu_congr_orderIso' {α β : Type*} [PartialOrder α] [LocallyFinit
       obtain ⟨hxz, hzy⟩ := Finset.mem_Ico.mp hz
       exact ih _ (hn ▸ Finset.card_lt_card
         (Finset.Icc_ssubset_Icc_right (hxz.trans hzy.le) le_rfl hzy)) z rfl
+
 private lemma mu_congr_decEq' {α : Type*} [PartialOrder α] [LocallyFiniteOrder α]
     (d₁ d₂ : DecidableEq α) (x y : α) :
     (@IncidenceAlgebra.mu ℤ α _ _ _ _ d₁) x y = (@IncidenceAlgebra.mu ℤ α _ _ _ _ d₂) x y :=
   @mu_congr_orderIso' α α _ _ d₂ _ _ d₁ (OrderIso.refl α) x y
+
 private lemma poly_X_sub_one_ne_zero : (Polynomial.X - 1 : Polynomial ℤ) ≠ 0 := fun h ↦ by
   have := congrArg (Polynomial.eval 0) h; simp at this
 /-! ### 1. Bundled affine hyperplanes on general affine spaces -/
@@ -70,8 +72,10 @@ variable {K V P : Type*} [Ring K] [AddCommGroup V] [Module K V] [AffineSpace V P
 /-- Predicate that an affine subspace `H` of `P` is a nonempty codimension-one hyperplane. -/
 def IsAffineHyperplane (H : AffineSubspace K P) : Prop :=
   (H : Set P).Nonempty ∧ IsCoatom H.direction
+
 lemma isAffineHyperplane_def (H : AffineSubspace K P) :
     IsAffineHyperplane H ↔ (H : Set P).Nonempty ∧ IsCoatom H.direction := by rfl
+
 @[simp, grind =] theorem isAffineHyperplane_iff {H : AffineSubspace K P} :
     IsAffineHyperplane H ↔ (H : Set P).Nonempty ∧ IsCoatom H.direction := by rfl
 end BundledRing
@@ -89,56 +93,82 @@ section
 variable (H : AffineHyperplane K P) {H₁ H₂ : AffineHyperplane K P}
 /-- Underlying `AffineSubspace K P` of a bundled `AffineHyperplane K P`. -/
 @[expose] def toAffineSubspace : AffineSubspace K P := H.1
+
 lemma toAffineSubspace_def : H.toAffineSubspace = H.1 := by rfl
+
 @[simp, grind =] theorem coe_toAffineSubspace : (H.toAffineSubspace : Set P) = (H : Set P) := by rfl
+
 @[simp, grind =] theorem mem_toAffineSubspace {p : P} : p ∈ H.toAffineSubspace ↔ p ∈ H := by rfl
+
 @[ext] theorem ext (h : ∀ p, p ∈ H₁ ↔ p ∈ H₂) : H₁ = H₂ := SetLike.ext h
+
 /-- Coercion to `AffineSubspace K P` is injective. -/
 theorem toAffineSubspace_injective : Function.Injective (toAffineSubspace (K := K) (P := P)) :=
   fun _ _ h ↦ Subtype.ext h
+
 @[simp] theorem toAffineSubspace_inj : H₁.toAffineSubspace = H₂.toAffineSubspace ↔ H₁ = H₂ :=
   toAffineSubspace_injective.eq_iff
+
 /-- Every affine hyperplane is nonempty as a subset of `P`. -/
 theorem nonempty_set : (H : Set P).Nonempty := H.2.1
+
 @[simp] theorem toAffineSubspace_ne_bot : H.toAffineSubspace ≠ ⊥ :=
   (AffineSubspace.nonempty_iff_ne_bot H.toAffineSubspace).mp H.nonempty_set
+
 /-- Every affine hyperplane `H` is nonempty as a coerced subtype `↥H`. -/
 instance instNonempty : Nonempty ↥H := H.nonempty_set.to_subtype
+
 /-- Direction submodule `H.direction ≤ V` of an affine hyperplane `H`. -/
 abbrev direction : Submodule K V := H.1.direction
+
 /-- The direction submodule of an affine hyperplane is a coatom in `Submodule K V`. -/
 theorem isCoatom_direction : IsCoatom H.direction := H.2.2
+
 @[simp] theorem direction_ne_top : H.direction ≠ ⊤ := H.isCoatom_direction.1
+
 /-- Canonical affine space structure on `↥H` over `H.direction` via `AffineSubspace.toAddTorsor`. -/
 instance instAddTorsor : AffineSpace H.direction ↥H :=
   @AffineSubspace.toAddTorsor K V P _ _ _ _ H.1 H.nonempty_set.to_subtype
+
 /-- Canonical affine inclusion `↥H →ᵃ[K] P` of an affine hyperplane into its ambient space. -/
 @[expose] def subtype : ↥H →ᵃ[K] P :=
   @AffineSubspace.subtype K V P _ _ _ _ H.1 H.nonempty_set.to_subtype
+
 lemma subtype_def :
     H.subtype = @AffineSubspace.subtype K V P _ _ _ _ H.1 H.nonempty_set.to_subtype := by rfl
+
 @[simp, grind =] theorem subtype_apply (x : ↥H) : H.subtype x = (x : P) := by rfl
+
 @[simp] theorem coe_subtype : (H.subtype : ↥H → P) = Subtype.val := by rfl
+
 @[simp] theorem subtype_linear : H.subtype.linear = H.direction.subtype := by rfl
+
 theorem subtype_injective : Function.Injective H.subtype := fun _ _ h ↦ Subtype.ext h
 end
 /-- Two affine hyperplanes are parallel if they have the same direction submodule. -/
 def Parallel (H₁ H₂ : AffineHyperplane K P) : Prop := H₁.direction = H₂.direction
+
 lemma parallel_def (H₁ H₂ : AffineHyperplane K P) :
     H₁.Parallel H₂ ↔ H₁.direction = H₂.direction := by rfl
+
 @[refl] theorem Parallel.refl (H : AffineHyperplane K P) : H.Parallel H := by rfl
+
 @[symm] theorem Parallel.symm {H₁ H₂ : AffineHyperplane K P} (h : H₁.Parallel H₂) :
     H₂.Parallel H₁ := Eq.symm h
+
 theorem Parallel.trans {H₁ H₂ H₃ : AffineHyperplane K P} (h₁₂ : H₁.Parallel H₂)
     (h₂₃ : H₂.Parallel H₃) : H₁.Parallel H₃ := Eq.trans h₁₂ h₂₃
+
 theorem parallel_comm {H₁ H₂ : AffineHyperplane K P} : H₁.Parallel H₂ ↔ H₂.Parallel H₁ :=
   ⟨Parallel.symm, Parallel.symm⟩
+
 /-- Parallel affine hyperplanes are either equal or have disjoint underlying point sets. -/
 theorem eq_or_disjoint_of_parallel {H₁ H₂ : AffineHyperplane K P} (h : H₁.Parallel H₂) :
     H₁ = H₂ ∨ Disjoint (H₁ : Set P) (H₂ : Set P) :=
   (Classical.em (Disjoint (H₁ : Set P) (H₂ : Set P))).elim Or.inr fun hdisj ↦
     Or.inl (Subtype.ext (AffineSubspace.ext_of_direction_eq h
       (Set.not_disjoint_iff_nonempty_inter.mp hdisj)))
+
 /-- Disjoint affine hyperplanes are necessarily parallel. -/
 theorem parallel_of_disjoint {H₁ H₂ : AffineHyperplane K P}
     (hdisj : Disjoint (H₁ : Set P) (H₂ : Set P)) : H₁.Parallel H₂ := by
@@ -159,6 +189,7 @@ section FieldAPI
 variable {K V P : Type*} [Field K] [AddCommGroup V] [Module K V]
 private lemma exists_ne_zero_apply {f : Dual K V} (hf : f ≠ 0) : ∃ v : V, f v ≠ 0 := by
   by_contra h; push Not at h; exact hf (LinearMap.ext h)
+
 private lemma isCoatom_ker_of_ne_zero {f : Dual K V} (hf : f ≠ 0) :
     IsCoatom (LinearMap.ker f) := by
   obtain ⟨v₀, hfv₀⟩ := exists_ne_zero_apply hf
@@ -169,6 +200,7 @@ private lemma isCoatom_ker_of_ne_zero {f : Dual K V} (hf : f ≠ 0) :
   have hx0' : x ≠ 0 := by simpa using hx0
   exact eq_top_iff.mpr fun y _ ↦ by
     simpa [smul_eq_mul, mul_assoc, inv_mul_cancel₀ hx0'] using I.smul_mem (y * x⁻¹) hx
+
 private lemma ker_eq_ker_iff_exists_unit_smul {f₁ f₂ : Dual K V} (hf₁ : f₁ ≠ 0) (hf₂ : f₂ ≠ 0) :
     LinearMap.ker f₁ = LinearMap.ker f₂ ↔ ∃ u : Kˣ, f₁ = (u : K) • f₂ := by
   refine ⟨fun hker ↦ ?_, fun ⟨u, hu⟩ ↦ by subst hu; ext x; simp [LinearMap.mem_ker, u.ne_zero]⟩
@@ -181,6 +213,7 @@ private lemma ker_eq_ker_iff_exists_unit_smul {f₁ f₂ : Dual K V} (hf₁ : f�
   have hy₁ := LinearMap.mem_ker.mp (hker.symm ▸ hy)
   simp only [map_sub, map_smul, smul_eq_mul, sub_eq_zero] at hy₁
   simp only [Units.val_mk0, LinearMap.smul_apply, smul_eq_mul, hy₁]; ring
+
 private lemma exists_dual_ker_eq_of_isCoatom {W : Submodule K V} (hW : IsCoatom W) :
     ∃ f : Dual K V, f ≠ 0 ∧ LinearMap.ker f = W := by
   obtain ⟨v₁, hv₁⟩ : ∃ v₁ : V, v₁ ∉ W := by
@@ -196,6 +229,7 @@ private lemma exists_dual_ker_eq_of_isCoatom {W : Submodule K V} (hW : IsCoatom 
     ((Submodule.quotientEquivOfIsCompl W (K ∙ v₁) hcompl).trans eSpan.symm).toLinearMap.comp W.mkQ
   have hker : LinearMap.ker f = W := by ext x; simp [f]
   exact ⟨f, fun h0 ↦ hW.1 (by rw [← hker, h0, LinearMap.ker_zero]), hker⟩
+
 /-- Affine hyperplane `{x : V | f x = c}` cut out by nonzero `f : Dual K V` and `c : K`. -/
 def mkOfDual {f : Dual K V} (hf : f ≠ 0) (c : K) : AffineHyperplane K V :=
   let S : AffineSubspace K V :=
@@ -212,11 +246,14 @@ def mkOfDual {f : Dual K V} (hf : f ≠ 0) (c : K) : AffineHyperplane K V :=
 section
 variable {f f₁ f₂ : Dual K V} (hf : f ≠ 0) (hf₁ : f₁ ≠ 0) (hf₂ : f₂ ≠ 0) (c c₁ c₂ : K)
 @[simp, grind =] theorem mem_mkOfDual_iff {x : V} : x ∈ mkOfDual hf c ↔ f x = c := by rfl
+
 @[simp] theorem coe_mkOfDual : (mkOfDual hf c : Set V) = {x : V | f x = c} := by rfl
+
 @[simp] theorem direction_mkOfDual : (mkOfDual hf c).direction = LinearMap.ker f := by
   obtain ⟨x₀, hx₀⟩ := (mkOfDual hf c).nonempty_set; ext v
   rw [← (mkOfDual hf c).1.vadd_mem_iff_mem_direction v hx₀]; change f (v + x₀) = c ↔ v ∈ _
   have hx₀' : f x₀ = c := hx₀; rw [map_add, hx₀', add_eq_right, LinearMap.mem_ker]
+
 /-- Two dual-functional hyperplanes are equal iff they differ by a common scalar unit `u : Kˣ`. -/
 theorem mkOfDual_eq_mkOfDual_iff :
     mkOfDual hf₁ c₁ = mkOfDual hf₂ c₂ ↔ ∃ u : Kˣ, f₁ = (u : K) • f₂ ∧ c₁ = (u : K) * c₂ := by
@@ -227,6 +264,7 @@ theorem mkOfDual_eq_mkOfDual_iff :
   obtain ⟨x₀, hx₀⟩ := (mkOfDual hf₂ c₂).nonempty_set; have hx₁ : x₀ ∈ mkOfDual hf₁ c₁ := h ▸ hx₀
   rw [SetLike.mem_coe, mem_mkOfDual_iff] at hx₀
   rw [mem_mkOfDual_iff, hu, LinearMap.smul_apply, smul_eq_mul, hx₀] at hx₁; exact ⟨u, hu, hx₁.symm⟩
+
 /-- Two dual-functional hyperplanes are parallel iff their forms differ by a scalar unit. -/
 theorem parallel_mkOfDual_iff :
     (mkOfDual hf₁ c₁).Parallel (mkOfDual hf₂ c₂) ↔ ∃ u : Kˣ, f₁ = (u : K) • f₂ := by
@@ -281,20 +319,27 @@ def map (e : P₁ ≃ᵃ[K] P₂) : AffineHyperplane K P₁ ≃ AffineHyperplane
     change q ∈ e '' (e.symm '' (H : Set P₂)) ↔ q ∈ H
     exact ⟨fun ⟨_, ⟨r, hr, hrp⟩, hpq⟩ ↦ by rwa [← hpq, ← hrp, e.apply_symm_apply],
       fun hq ↦ ⟨e.symm q, ⟨q, hq, rfl⟩, e.apply_symm_apply q⟩⟩
+
 @[simp, grind =] theorem mem_map_iff (e : P₁ ≃ᵃ[K] P₂) {H : AffineHyperplane K P₁} {q : P₂} :
     q ∈ H.map e ↔ e.symm q ∈ H :=
   ⟨fun ⟨_, hp, hpq⟩ ↦ by simpa [← hpq] using hp, fun h ↦ ⟨e.symm q, h, e.apply_symm_apply q⟩⟩
+
 @[simp] theorem coe_map (e : P₁ ≃ᵃ[K] P₂) (H : AffineHyperplane K P₁) :
     (H.map e : Set P₂) = e '' (H : Set P₁) := by rfl
+
 theorem direction_map (e : P₁ ≃ᵃ[K] P₂) (H : AffineHyperplane K P₁) :
     (H.map e).direction = H.direction.map e.linear.toLinearMap :=
   AffineSubspace.map_direction e.toAffineMap H.toAffineSubspace
+
 @[simp] theorem map_refl : map (AffineEquiv.refl K P₁) = Equiv.refl (AffineHyperplane K P₁) := by
   ext H p; simp
+
 theorem map_trans (e₁ : P₁ ≃ᵃ[K] P₂) (e₂ : P₂ ≃ᵃ[K] P₃) :
     map (e₁.trans e₂) = (map e₁).trans (map e₂) := by
   ext H r; simp only [Equiv.trans_apply, mem_map_iff]; rfl
+
 @[simp] theorem map_symm (e : P₁ ≃ᵃ[K] P₂) : (map e).symm = map e.symm := by rfl
+
 @[simp] theorem parallel_map_iff (e : P₁ ≃ᵃ[K] P₂) {H₁ H₂ : AffineHyperplane K P₁} :
     (H₁.map e).Parallel (H₂.map e) ↔ H₁.Parallel H₂ := by
   rw [parallel_def, parallel_def, direction_map, direction_map]
@@ -311,33 +356,42 @@ variable {K V₁ P₁ V₂ P₂ V₃ P₃ : Type*} [Ring K]
 /-- Pushforward of a finite affine arrangement along an affine equivalence `e : P₁ ≃ᵃ[K] P₂`. -/
 def mapAffine (e : P₁ ≃ᵃ[K] P₂) (A : Finset (AffineHyperplane K P₁)) :
     Finset (AffineHyperplane K P₂) := A.map (AffineHyperplane.map e).toEmbedding
+
 lemma mapAffine_def (e : P₁ ≃ᵃ[K] P₂) (A : Finset (AffineHyperplane K P₁)) :
     mapAffine e A = A.map (AffineHyperplane.map e).toEmbedding := by rfl
+
 @[simp, grind =] theorem mem_mapAffine_iff (e : P₁ ≃ᵃ[K] P₂)
     {A : Finset (AffineHyperplane K P₁)} {H' : AffineHyperplane K P₂} :
     H' ∈ mapAffine e A ↔ H'.map e.symm ∈ A := by
   simp [mapAffine_def, ← AffineHyperplane.map_symm]
+
 theorem mem_mapAffine_iff_exists (e : P₁ ≃ᵃ[K] P₂) {A : Finset (AffineHyperplane K P₁)}
     {H' : AffineHyperplane K P₂} : H' ∈ mapAffine e A ↔ ∃ H ∈ A, H.map e = H' := by
   rw [mapAffine_def, Finset.mem_map]; rfl
 section
 variable (e : P₁ ≃ᵃ[K] P₂) (A : Finset (AffineHyperplane K P₁))
 @[simp, grind =] theorem card_mapAffine : (mapAffine e A).card = A.card := Finset.card_map _
+
 @[simp, grind =] theorem mapAffine_empty :
     mapAffine e (∅ : Finset (AffineHyperplane K P₁)) = ∅ := by simp [mapAffine_def]
+
 @[simp, grind =] theorem mapAffine_insert [DecidableEq (AffineHyperplane K P₁)]
     [DecidableEq (AffineHyperplane K P₂)] (H : AffineHyperplane K P₁) :
     mapAffine e (insert H A) = insert (H.map e) (mapAffine e A) := by ext H'; simp [mapAffine_def]
+
 @[simp, grind =] theorem mapAffine_erase [DecidableEq (AffineHyperplane K P₁)]
     [DecidableEq (AffineHyperplane K P₂)] (H : AffineHyperplane K P₁) :
     mapAffine e (A.erase H) = (mapAffine e A).erase (H.map e) := by
   ext H'; simp only [Finset.mem_erase, mem_mapAffine_iff, ← AffineHyperplane.map_symm, ne_eq,
     Equiv.symm_apply_eq]
+
 @[simp, grind =] theorem mapAffine_refl : mapAffine (AffineEquiv.refl K P₁) A = A := by ext H; simp
+
 theorem mapAffine_trans (e₁ : P₁ ≃ᵃ[K] P₂) (e₂ : P₂ ≃ᵃ[K] P₃) :
     mapAffine (e₁.trans e₂) A = mapAffine e₂ (mapAffine e₁ A) := by
   rw [mapAffine_def, mapAffine_def, mapAffine_def, Finset.map_map]; congr 1
   ext H; simp [AffineHyperplane.map_trans]
+
 @[simp, grind =] theorem mapAffine_symm_mapAffine : mapAffine e.symm (mapAffine e A) = A := by
   ext H; simp [← AffineHyperplane.map_symm]
 end
@@ -374,8 +428,10 @@ variable {H₀ H : AffineHyperplane K P} (hne : H ≠ H₀)
   (hinter : ((H₀ : Set P) ∩ (H : Set P)).Nonempty)
 @[simp, grind =] theorem mem_restrictHyperplane_iff {x : ↥H₀} :
     x ∈ restrictHyperplane hne hinter ↔ (x : P) ∈ H := by rfl
+
 @[simp] theorem coe_restrictHyperplane :
     (restrictHyperplane hne hinter : Set ↥H₀) = Subtype.val ⁻¹' (H : Set P) := by rfl
+
 theorem direction_restrictHyperplane :
     (restrictHyperplane hne hinter).direction = H.direction.comap H₀.direction.subtype := by
   change (H.toAffineSubspace.comap H₀.subtype).direction = _
@@ -388,6 +444,7 @@ noncomputable def restrictAffine (A : Finset (AffineHyperplane K P))
   classical
   exact (A.filter fun H ↦ H ≠ H₀ ∧ ((H₀ : Set P) ∩ (H : Set P)).Nonempty).attach.image
     fun x ↦ restrictHyperplane (Finset.mem_filter.mp x.2).2.1 (Finset.mem_filter.mp x.2).2.2
+
 @[simp, grind =] theorem mem_restrictAffine_iff {A : Finset (AffineHyperplane K P)}
     {H₀ : AffineHyperplane K P} {K' : AffineHyperplane K ↥H₀} :
     K' ∈ restrictAffine A H₀ ↔ ∃ H ∈ A, ∃ (hne : H ≠ H₀)
@@ -397,17 +454,22 @@ noncomputable def restrictAffine (A : Finset (AffineHyperplane K P))
     Finset.mem_filter]
   exact ⟨fun ⟨H, ⟨hA, hne, hinter⟩, hEq⟩ ↦ ⟨H, hA, hne, hinter, hEq⟩,
     fun ⟨H, hA, hne, hinter, hEq⟩ ↦ ⟨H, ⟨hA, hne, hinter⟩, hEq⟩⟩
+
 @[simp] theorem restrictAffine_empty (H₀ : AffineHyperplane K P) :
     restrictAffine (∅ : Finset (AffineHyperplane K P)) H₀ = ∅ := by ext K'; simp
+
 /-- Transported restriction of `A` to `H₀` along an affine equivalence `e : ↥H₀ ≃ᵃ[K] Q`. -/
 noncomputable def restrictAlong (A : Finset (AffineHyperplane K P))
     (H₀ : AffineHyperplane K P) (e : ↥H₀ ≃ᵃ[K] Q) : Finset (AffineHyperplane K Q) :=
   mapAffine e (restrictAffine A H₀)
+
 lemma restrictAlong_def (A : Finset (AffineHyperplane K P)) (H₀ : AffineHyperplane K P)
     (e : ↥H₀ ≃ᵃ[K] Q) : restrictAlong A H₀ e = mapAffine e (restrictAffine A H₀) := by rfl
+
 @[simp, grind =] theorem mem_restrictAlong_iff {A : Finset (AffineHyperplane K P)}
     {H₀ : AffineHyperplane K P} {e : ↥H₀ ≃ᵃ[K] Q} {K' : AffineHyperplane K Q} :
     K' ∈ restrictAlong A H₀ e ↔ K'.map e.symm ∈ restrictAffine A H₀ := mem_mapAffine_iff e
+
 /-- Affine equivalence `↥H₀ ≃ᵃ[K] ↥(H₀.map e)` induced on hyperplane subtypes by `e : P ≃ᵃ[K] Q`. -/
 def mapSubtypeEquiv (e : P ≃ᵃ[K] Q) (H₀ : AffineHyperplane K P) : ↥H₀ ≃ᵃ[K] ↥(H₀.map e) where
   toFun x := ⟨e x.1, (AffineHyperplane.mem_map_iff e).mpr (by rw [e.symm_apply_apply]; exact x.2)⟩
@@ -430,8 +492,10 @@ section
 variable (e : P ≃ᵃ[K] Q) (H₀ : AffineHyperplane K P)
 @[simp, grind =] theorem mapSubtypeEquiv_apply (x : ↥H₀) :
     ((mapSubtypeEquiv e H₀ x : ↥(H₀.map e)) : Q) = e x.1 := by rfl
+
 @[simp, grind =] theorem mapSubtypeEquiv_symm_apply (y : ↥(H₀.map e)) :
     (((mapSubtypeEquiv e H₀).symm y : ↥H₀) : P) = e.symm y.1 := by rfl
+
 /-- Intrinsic affine restriction commutes with affine equivalence pushforward `mapAffine`. -/
 theorem restrictAffine_mapAffine (A : Finset (AffineHyperplane K P)) :
     restrictAffine (mapAffine e A) (H₀.map e) =
@@ -466,21 +530,25 @@ noncomputable def setAffineFlatFinset (A : Finset (AffineHyperplane K P)) : Fins
   classical
   exact (A.powerset.image fun S : Finset (AffineHyperplane K P) ↦
     ⋂ H ∈ S, (H : Set P)).filter Set.Nonempty
+
 lemma setAffineFlatFinset_def (A : Finset (AffineHyperplane K P)) [DecidableEq (Set P)]
     [DecidablePred (Set.Nonempty : Set P → Prop)] :
     setAffineFlatFinset A = (A.powerset.image fun S : Finset (AffineHyperplane K P) ↦
       ⋂ H ∈ S, (H : Set P)).filter Set.Nonempty := by
   classical
   ext X; simp [setAffineFlatFinset]
+
 @[simp, grind =] theorem mem_setAffineFlatFinset_iff {A : Finset (AffineHyperplane K P)}
     {X : Set P} :
     X ∈ setAffineFlatFinset A ↔ X.Nonempty ∧ ∃ S ⊆ A, (⋂ H ∈ S, (H : Set P)) = X := by
   classical
   simp only [setAffineFlatFinset, Finset.mem_filter, Finset.mem_image, Finset.mem_powerset]
   exact ⟨fun ⟨⟨S, hS, hX⟩, hne⟩ ↦ ⟨hne, S, hS, hX⟩, fun ⟨hne, S, hS, hX⟩ ↦ ⟨⟨S, hS, hX⟩, hne⟩⟩
+
 theorem univ_mem_setAffineFlatFinset (A : Finset (AffineHyperplane K P)) :
     (Set.univ : Set P) ∈ setAffineFlatFinset A :=
   mem_setAffineFlatFinset_iff.mpr ⟨Set.univ_nonempty, ∅, Finset.empty_subset A, by simp⟩
+
 /-- Set-based affine intersection poset `L(A)` ordered by reverse inclusion. -/
 @[expose] def SetAffineFlat (A : Finset (AffineHyperplane K P)) : Type _ :=
   {X : (Set P)ᵒᵈ // OrderDual.ofDual X ∈ setAffineFlatFinset A}
@@ -488,9 +556,12 @@ section
 variable {A : Finset (AffineHyperplane K P)}
 /-- Underlying point set `X.set ⊆ P` of an affine flat `X : SetAffineFlat A`. -/
 @[expose] def SetAffineFlat.set (X : SetAffineFlat A) : Set P := OrderDual.ofDual X.1
+
 lemma SetAffineFlat.set_def (X : SetAffineFlat A) : X.set = OrderDual.ofDual X.1 := by rfl
+
 @[ext] theorem SetAffineFlat.ext {X Y : SetAffineFlat A} (h : X.set = Y.set) : X = Y :=
   Subtype.ext (OrderDual.ofDual_inj.mp h)
+
 theorem SetAffineFlat.set_nonempty (X : SetAffineFlat A) : X.set.Nonempty :=
   (mem_setAffineFlatFinset_iff.mp X.2).1
 end
@@ -498,57 +569,72 @@ section
 variable (A : Finset (AffineHyperplane K P))
 theorem SetAffineFlat.set_injective : Function.Injective (SetAffineFlat.set (A := A)) :=
   fun _ _ h ↦ SetAffineFlat.ext h
+
 /-- Finite type instance on `SetAffineFlat A`. -/
 noncomputable instance instFintypeSetAffineFlat : Fintype (SetAffineFlat A) :=
   Fintype.ofEquiv {X : Set P // X ∈ setAffineFlatFinset A}
     { toFun := fun X ↦ ⟨OrderDual.toDual X.1, X.2⟩, invFun := fun X ↦ ⟨OrderDual.ofDual X.1, X.2⟩
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
+
 /-- Reverse-inclusion partial order on `SetAffineFlat A`. -/
 instance instPartialOrderSetAffineFlat : PartialOrder (SetAffineFlat A) := Subtype.partialOrder _
+
 /-- Bottom element of `SetAffineFlat A`, given by the ambient space `Set.univ`. -/
 instance instOrderBotSetAffineFlat : OrderBot (SetAffineFlat A) where
   bot := ⟨OrderDual.toDual Set.univ, univ_mem_setAffineFlatFinset A⟩
   bot_le _ := Set.subset_univ _
+
 @[simp, grind =] theorem SetAffineFlat.set_bot : (⊥ : SetAffineFlat A).set = Set.univ := by rfl
+
 /-- Locally finite order structure on `SetAffineFlat A`. -/
 noncomputable instance instLocallyFiniteOrderSetAffineFlat :
     LocallyFiniteOrder (SetAffineFlat A) := by
   classical
   exact Fintype.toLocallyFiniteOrder
+
 /-- Integer-valued Möbius function on `SetAffineFlat A`. -/
 noncomputable def setAffineMobius (X Y : SetAffineFlat A) : ℤ := by
   classical
   exact (IncidenceAlgebra.mu ℤ : IncidenceAlgebra ℤ (SetAffineFlat A)) X Y
+
 lemma setAffineMobius_def [DecidableEq (SetAffineFlat A)] (X Y : SetAffineFlat A) :
     setAffineMobius A X Y = (IncidenceAlgebra.mu ℤ : IncidenceAlgebra ℤ (SetAffineFlat A)) X Y :=
   mu_congr_decEq' _ _ X Y
+
 @[simp] theorem setAffineMobius_self (X : SetAffineFlat A) : setAffineMobius A X X = 1 := by
   classical
   rw [setAffineMobius_def]; exact IncidenceAlgebra.mu_self X
 end
 @[simp, grind =] theorem SetAffineFlat.le_iff {A : Finset (AffineHyperplane K P)}
     {X Y : SetAffineFlat A} : X ≤ Y ↔ Y.set ⊆ X.set := by rfl
+
 @[simp, grind =] theorem SetAffineFlat.lt_iff {A : Finset (AffineHyperplane K P)}
     {X Y : SetAffineFlat A} : X < Y ↔ Y.set ⊂ X.set := by rfl
+
 theorem setAffineMobius_of_not_le {A : Finset (AffineHyperplane K P)}
     {X Y : SetAffineFlat A} (h : ¬ X ≤ Y) : setAffineMobius A X Y = 0 := by
   classical
   rw [setAffineMobius_def]
   exact IncidenceAlgebra.apply_eq_zero_of_not_le
     (f := (IncidenceAlgebra.mu ℤ : IncidenceAlgebra ℤ (SetAffineFlat A))) h
+
 /-- Affine dimension `finrank K (vectorSpan K X.set)` of `X : SetAffineFlat A`. -/
 noncomputable def setAffineFlatDim
     {A : Finset (AffineHyperplane K P)} (X : SetAffineFlat A) : ℕ := finrank K (vectorSpan K X.set)
+
 lemma setAffineFlatDim_def {A : Finset (AffineHyperplane K P)}
     (X : SetAffineFlat A) : setAffineFlatDim X = finrank K (vectorSpan K X.set) := by rfl
+
 /-- Characteristic polynomial `χ(A, t) = ∑_{X ∈ L(A)} μ(⊥, X) t^{dim X}` of `A`. -/
 noncomputable def charPolySet
     (A : Finset (AffineHyperplane K P)) : Polynomial ℤ :=
   ∑ X : SetAffineFlat A, C (setAffineMobius A ⊥ X) * Polynomial.X ^ (setAffineFlatDim X)
+
 lemma charPolySet_def (A : Finset (AffineHyperplane K P)) :
     charPolySet A =
       ∑ X : SetAffineFlat A, C (setAffineMobius A ⊥ X) * Polynomial.X ^ (setAffineFlatDim X) := by
   rfl
+
 private lemma image_mem_setAffineFlatFinset (e : P ≃ᵃ[K] Q)
     {A : Finset (AffineHyperplane K P)} {X : Set P} (hX : X ∈ setAffineFlatFinset A) :
     e '' X ∈ setAffineFlatFinset (mapAffine e A) := by
@@ -563,6 +649,7 @@ private lemma image_mem_setAffineFlatFinset (e : P ≃ᵃ[K] Q)
     fun ⟨p, hp, hpq⟩ H' hH' ↦ ?_⟩
   subst hpq; obtain ⟨H, hH, rfl⟩ := (mem_mapAffine_iff_exists e).mp hH'
   exact ⟨p, Set.mem_iInter₂.mp hp H hH, rfl⟩
+
 /-- Order isomorphism `SetAffineFlat A ≃o SetAffineFlat (mapAffine e A)` induced by `e`. -/
 def setAffineFlatOrderIsoMapAffine (e : P ≃ᵃ[K] Q) (A : Finset (AffineHyperplane K P)) :
     SetAffineFlat A ≃o SetAffineFlat (mapAffine e A) where
@@ -582,9 +669,11 @@ section
 variable (e : P ≃ᵃ[K] Q) (A : Finset (AffineHyperplane K P))
 @[simp, grind =] theorem set_setAffineFlatOrderIsoMapAffine (X : SetAffineFlat A) :
     (setAffineFlatOrderIsoMapAffine e A X).set = e '' X.set := by rfl
+
 @[simp, grind =] theorem set_setAffineFlatOrderIsoMapAffine_symm
     (Y : SetAffineFlat (mapAffine e A)) :
     ((setAffineFlatOrderIsoMapAffine e A).symm Y).set = e.symm '' Y.set := by rfl
+
 /-- The characteristic polynomial `charPolySet` is invariant under affine equivalences. -/
 @[simp] theorem charPolySet_mapAffine :
     charPolySet (mapAffine e A) = charPolySet A := by
@@ -615,33 +704,40 @@ variable {K V ι : Type*} [Field K] [AddCommGroup V] [Module K V]
 noncomputable def AffineHyperplane.toDualPair (H : AffineHyperplane K V) : (V →ₗ[K] K) × K :=
   let h := exists_dual_eq_of_affineHyperplane H
   (Classical.choose h, Classical.choose (Classical.choose_spec (Classical.choose_spec h)))
+
 theorem AffineHyperplane.toDualPair_fst_ne_zero (H : AffineHyperplane K V) :
     H.toDualPair.1 ≠ 0 :=
   Classical.choose (Classical.choose_spec (exists_dual_eq_of_affineHyperplane H))
+
 @[simp] theorem AffineHyperplane.mkOfDual_toDualPair (H : AffineHyperplane K V) :
     AffineHyperplane.mkOfDual H.toDualPair_fst_ne_zero H.toDualPair.2 = H :=
   (Classical.choose_spec (Classical.choose_spec
     (Classical.choose_spec (exists_dual_eq_of_affineHyperplane H)))).symm
+
 @[simp, grind =] theorem AffineHyperplane.affineHyperplaneSet_toDualPair
     (H : AffineHyperplane K V) : affineHyperplaneSet H.toDualPair = (H : Set V) := by
   ext x; rw [mem_affineHyperplaneSet_iff,
     ← AffineHyperplane.mem_mkOfDual_iff H.toDualPair_fst_ne_zero, H.mkOfDual_toDualPair]; rfl
+
 /-- Set-based affine arrangement deduplicating `B : ι → (V →ₗ[K] K) × K` on `(B i).1 ≠ 0`. -/
 noncomputable def toSetArrangement [Fintype ι] (B : ι → (V →ₗ[K] K) × K) :
     Finset (AffineHyperplane K V) := by
   classical
   exact Finset.univ.image fun i : {i : ι // (B i).1 ≠ 0} ↦ AffineHyperplane.mkOfDual i.2 (B i.1).2
+
 @[simp, grind =] theorem mem_toSetArrangement_iff [Fintype ι] {B : ι → (V →ₗ[K] K) × K}
     {H : AffineHyperplane K V} : H ∈ toSetArrangement B ↔
       ∃ i : ι, ∃ (hi : (B i).1 ≠ 0), AffineHyperplane.mkOfDual hi (B i).2 = H := by
   classical
   simp [toSetArrangement, Subtype.exists]
+
 @[simp] theorem toSetArrangement_toDualPair (A : Finset (AffineHyperplane K V)) :
     toSetArrangement (fun H : ↥A ↦ H.1.toDualPair) = A := by
   ext H'; rw [mem_toSetArrangement_iff]
   refine ⟨fun ⟨H, _, hEq⟩ ↦ ?_, fun hH' ↦
     ⟨⟨H', hH'⟩, H'.toDualPair_fst_ne_zero, H'.mkOfDual_toDualPair⟩⟩
   rw [← hEq]; exact H.1.mkOfDual_toDualPair.symm ▸ H.2
+
 private lemma setAffineFlatFinset_toSetArrangement [Fintype ι] (B : ι → (V →ₗ[K] K) × K) :
     setAffineFlatFinset (toSetArrangement B) = affineFlatFinset B := by
   classical
@@ -663,6 +759,7 @@ private lemma setAffineFlatFinset_toSetArrangement [Fintype ι] (B : ι → (V �
     ext v; simp only [Set.mem_iInter, S, Finset.mem_image, Finset.mem_attach, true_and,
       Subtype.exists, mem_affineHyperplaneSet_iff]
     exact ⟨fun h i hi ↦ h _ ⟨i, hi, rfl⟩, fun h H ⟨i, hi, hEq⟩ ↦ hEq ▸ h i hi⟩
+
 /-- Deduplicating an indexed arrangement `B` via `toSetArrangement` preserves `charPolyAffine`. -/
 theorem charPolyAffine_eq_charPolySet [Fintype ι]
     (B : ι → (V →ₗ[K] K) × K) : charPolyAffine B = charPolySet (toSetArrangement B) := by
@@ -683,28 +780,36 @@ theorem charPolyAffine_eq_charPolySet [Fintype ι]
     C (setAffineMobius (toSetArrangement B) ⊥ (e.symm Y)) *
       Polynomial.X ^ setAffineFlatDim (e.symm Y)
   rw [hmu, hdim]
+
 /-- Bridge from set-based `charPolySet` on `V` to indexed `charPolyAffine` via `toDualPair`. -/
 theorem charPolySet_eq_charPolyAffine (A : Finset (AffineHyperplane K V)) :
     charPolySet A = charPolyAffine (fun H : ↥A ↦ H.1.toDualPair) := by
   rw [charPolyAffine_eq_charPolySet, toSetArrangement_toDualPair]
+
 private noncomputable def coneHyperplane (H : AffineHyperplane K V) : ℙ K (Dual K (V × K)) :=
   Projectivization.mk K (coneForm H.toDualPair) (coneForm_ne_zero H.toDualPair_fst_ne_zero)
+
 private lemma mem_hyperplane_coneHyperplane_iff (H : AffineHyperplane K V) (p : V × K) :
     p ∈ hyperplane (coneHyperplane H) ↔ H.toDualPair.1 p.1 = H.toDualPair.2 * p.2 := by
   rw [coneHyperplane, hyperplane_mk, LinearMap.mem_ker, coneForm_apply, sub_eq_zero]
+
 private lemma coneHyperplane_injective :
     Function.Injective (coneHyperplane (K := K) (V := V)) := fun H₁ H₂ h ↦ by
   ext v; have hmem := congrArg (fun P : ℙ K (Dual K (V × K)) ↦ (v, (1 : K)) ∈ hyperplane P) h
   simp only [mem_hyperplane_coneHyperplane_iff, mul_one, ← mem_affineHyperplaneSet_iff,
     AffineHyperplane.affineHyperplaneSet_toDualPair, SetLike.mem_coe] at hmem; exact iff_of_eq hmem
+
 private lemma coneHyperplane_ne_infHyperplane (H : AffineHyperplane K V) :
     coneHyperplane H ≠ infHyperplane K V := mk_coneForm_ne_infHyperplane H.toDualPair_fst_ne_zero
+
 private noncomputable def coneSet (A : Finset (AffineHyperplane K V)) :
     Finset (ℙ K (Dual K (V × K))) := cone (fun H : ↥A ↦ H.1.toDualPair)
+
 private lemma mem_coneSet_iff {A : Finset (AffineHyperplane K V)} {P : ℙ K (Dual K (V × K))} :
     P ∈ coneSet A ↔ P = infHyperplane K V ∨ ∃ H ∈ A, coneHyperplane H = P := by
   rw [coneSet, mem_cone_iff]; exact or_congr_right ⟨fun ⟨H, _, hP⟩ ↦ ⟨H.1, H.2, hP⟩,
     fun ⟨H, hH, hP⟩ ↦ ⟨⟨H, hH⟩, H.toDualPair_fst_ne_zero, hP⟩⟩
+
 private lemma charPolyCentral_coneSet [Module.Finite K V] (A : Finset (AffineHyperplane K V)) :
     charPolyCentral (coneSet A) = (Polynomial.X - 1) * charPolySet A := by
   rw [coneSet, charPolyCentral_cone, ← charPolySet_eq_charPolyAffine]
@@ -719,6 +824,7 @@ private lemma mul_charPolySet_eq_coneSet (A : Finset (AffineHyperplane K P)) :
   obtain ⟨p₀⟩ := (inferInstance : Nonempty P)
   let e : P ≃ᵃ[K] V := (AffineEquiv.vaddConst K p₀).symm
   exact ⟨mapAffine e A, by rw [← charPolySet_mapAffine e A, charPolyCentral_coneSet]⟩
+
 /-- The empty affine arrangement on `P` has characteristic polynomial `X ^ finrank K V`. -/
 @[simp] theorem charPolySet_empty :
     charPolySet (∅ : Finset (AffineHyperplane K P)) = Polynomial.X ^ (finrank K V) := by
@@ -726,6 +832,7 @@ private lemma mul_charPolySet_eq_coneSet (A : Finset (AffineHyperplane K P)) :
   let e : P ≃ᵃ[K] V := (AffineEquiv.vaddConst K p₀).symm
   rw [← charPolySet_mapAffine e ∅, mapAffine_empty, charPolySet_eq_charPolyAffine]
   exact charPolyAffine_empty _
+
 /-- For every finite affine arrangement `A`, `charPolySet A` is a monic polynomial. -/
 theorem monic_charPolySet (A : Finset (AffineHyperplane K P)) : (charPolySet A).Monic := by
   obtain ⟨A', hEq⟩ := mul_charPolySet_eq_coneSet A
@@ -734,9 +841,11 @@ theorem monic_charPolySet (A : Finset (AffineHyperplane K P)) : (charPolySet A).
   have hmon_X : (Polynomial.X - (1 : Polynomial ℤ)).Monic := Polynomial.monic_X_sub_C 1
   have hmul := Polynomial.leadingCoeff_mul (Polynomial.X - 1) (charPolySet A)
   rw [hmon_prod.leadingCoeff, hmon_X.leadingCoeff, one_mul] at hmul; exact hmul.symm
+
 /-- The characteristic polynomial `charPolySet A` is never zero. -/
 theorem charPolySet_ne_zero (A : Finset (AffineHyperplane K P)) : charPolySet A ≠ 0 :=
   (monic_charPolySet A).ne_zero
+
 /-- The degree of `charPolySet A` equals the ambient dimension `finrank K V`. -/
 @[simp] theorem natDegree_charPolySet (A : Finset (AffineHyperplane K P)) :
     (charPolySet A).natDegree = finrank K V := by
@@ -752,6 +861,7 @@ private lemma toDualPair_apply_eq_mul_iff {U : Type*} [AddCommGroup U] [Module K
   have hz' : H.toDualPair.1 (z⁻¹ • u) = H.toDualPair.2 ↔ H.toDualPair.1 u = H.toDualPair.2 * z := by
     rw [map_smul, smul_eq_mul, inv_mul_eq_iff_eq_mul₀ hz, mul_comm]
   rw [← hz', ← mem_affineHyperplaneSet_iff, H.affineHyperplaneSet_toDualPair, SetLike.mem_coe]
+
 private lemma cone_restrict_hyperplane_eq {U : Type*} [AddCommGroup U] [Module K U]
     {H₁ H : AffineHyperplane K U} {P₁ : ℙ K (Dual K (U × K))} (eW : ↥H₁ ≃ᵃ[K] ↥H₁.direction)
     (hew_val : ∀ x : ↥H₁.direction, (eW.symm x : U) = x.1)
@@ -779,6 +889,7 @@ private lemma cone_restrict_hyperplane_eq {U : Type*} [AddCommGroup U] [Module K
     exact ⟨fun hw ↦ ⟨w, hw, rfl⟩, fun ⟨u, hu, huw⟩ ↦ by simpa [← huw] using hu⟩
   · rw [toDualPair_apply_eq_mul_iff H hz, toDualPair_apply_eq_mul_iff K_aff hz,
       AffineHyperplane.mem_map_iff, mem_restrictHyperplane_iff, hew_val]; rfl
+
 private lemma charPolySet_eq_sub_of_zero_mem {A : Finset (AffineHyperplane K V)}
     [DecidableEq (AffineHyperplane K V)] {H₁ : AffineHyperplane K V} (hH₁ : H₁ ∈ A)
     (h0 : (0 : V) ∈ H₁) :
@@ -863,6 +974,7 @@ private lemma charPolySet_eq_sub_of_zero_mem {A : Finset (AffineHyperplane K V)}
     charPolyCentral_coneSet, charPolyCentral_coneSet, charPolyCentral_coneSet,
     show R' = mapAffine eW (restrictAffine A H₁) from rfl, charPolySet_mapAffine, ← mul_sub] at hsub
   exact mul_left_cancel₀ poly_X_sub_one_ne_zero hsub
+
 /-- Deletion–restriction theorem for finite set-based affine hyperplane arrangements on `P`. -/
 theorem charPolySet_eq_sub {A : Finset (AffineHyperplane K P)}
     [DecidableEq (AffineHyperplane K P)] {H₀ : AffineHyperplane K P} (hH₀ : H₀ ∈ A) :
@@ -903,43 +1015,56 @@ section Witnesses
 private lemma proj_rat_fin2_ne_zero (i : Fin 2) :
     (LinearMap.proj (R := ℚ) (φ := fun _ : Fin 2 ↦ ℚ) i : Dual ℚ (Fin 2 → ℚ)) ≠ 0 := fun h ↦ by
   have := LinearMap.congr_fun h (Pi.single i (1 : ℚ)); simp [Pi.single_eq_same] at this
+
 private lemma pair_erase_left {α : Type*} [DecidableEq α] {a b : α} (hne : a ≠ b) :
     ({a, b} : Finset α).erase a = {b} := by
   ext x; simp only [Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton]
   exact ⟨fun ⟨hn, h⟩ ↦ h.resolve_left hn, fun h ↦ ⟨h ▸ hne.symm, Or.inr h⟩⟩
+
 /-- Coordinate line `{x : Fin 2 → ℚ | x 0 = 0}` in `ℚ²`. -/
 def lineXZero : AffineHyperplane ℚ (Fin 2 → ℚ) := .mkOfDual (proj_rat_fin2_ne_zero 0) 0
+
 /-- Shifted coordinate line `{x : Fin 2 → ℚ | x 0 = 1}` in `ℚ²`, parallel to `lineXZero`. -/
 def lineXOne : AffineHyperplane ℚ (Fin 2 → ℚ) := .mkOfDual (proj_rat_fin2_ne_zero 0) 1
+
 /-- Second coordinate axis `{x : Fin 2 → ℚ | x 1 = 0}` in `ℚ²`, transverse to `lineXZero`. -/
 def lineYZero : AffineHyperplane ℚ (Fin 2 → ℚ) := .mkOfDual (proj_rat_fin2_ne_zero 1) 0
+
 theorem lineXZero_ne_lineXOne : lineXZero ≠ lineXOne := fun h ↦ by
   have h0 : (0 : Fin 2 → ℚ) ∈ lineXZero := by simp [lineXZero]
   rw [h] at h0; simp [lineXOne] at h0
+
 theorem lineXZero_ne_lineYZero : lineXZero ≠ lineYZero := fun h ↦ by
   have h1 : (Pi.single (1 : Fin 2) (1 : ℚ) : Fin 2 → ℚ) ∈ lineXZero := by simp [lineXZero]
   rw [h] at h1; simp [lineYZero] at h1
+
 private lemma finrank_direction_lineXZero : finrank ℚ lineXZero.direction = 1 := by
   have := lineXZero.finrank_direction_add_one; rw [Module.finrank_fin_fun] at this; omega
+
 /-- Positive parallelism witness: `{x₀ = 0}` and `{x₀ = 1}` in `ℚ²` are parallel. -/
 theorem parallel_lineXZero_lineXOne : lineXZero.Parallel lineXOne := by
   simp [lineXZero, lineXOne, AffineHyperplane.parallel_def]
+
 /-- Positive disjointness witness: `{x₀ = 0}` and `{x₀ = 1}` in `ℚ²` are disjoint. -/
 theorem disjoint_lineXZero_lineXOne :
     Disjoint (lineXZero : Set (Fin 2 → ℚ)) (lineXOne : Set (Fin 2 → ℚ)) := by
   rw [Set.disjoint_left]; intro x hx0 hx1
   simp only [SetLike.mem_coe, lineXZero, lineXOne, AffineHyperplane.mem_mkOfDual_iff,
     LinearMap.proj_apply] at hx0 hx1; exact zero_ne_one (hx0.symm.trans hx1)
+
 /-- Negative parallelism witness: `{x₀ = 0}` and `{x₁ = 0}` in `ℚ²` are not parallel. -/
 theorem not_parallel_lineXZero_lineYZero : ¬ lineXZero.Parallel lineYZero := by
   intro h; obtain ⟨u, hu⟩ := (AffineHyperplane.parallel_mkOfDual_iff _ _ _ _).mp h
   simpa [Pi.single_eq_same] using LinearMap.congr_fun hu (Pi.single (0 : Fin 2) (1 : ℚ))
+
 /-- Two-line arrangement `{x₀ = 0, x₀ = 1}` of parallel lines in `ℚ²`. -/
 noncomputable def parallelLinesRat : Finset (AffineHyperplane ℚ (Fin 2 → ℚ)) := by
   classical exact {lineXZero, lineXOne}
+
 /-- Two-line arrangement `{x₀ = 0, x₁ = 0}` of intersecting coordinate lines in `ℚ²`. -/
 noncomputable def intersectingLinesRat : Finset (AffineHyperplane ℚ (Fin 2 → ℚ)) := by
   classical exact {lineXZero, lineYZero}
+
 /-- Restricting `{x₀ = 0, x₀ = 1}` to `{x₀ = 0}` yields `∅`. -/
 theorem restrictAffine_parallelLinesRat : restrictAffine parallelLinesRat lineXZero = ∅ := by
   classical
@@ -948,6 +1073,7 @@ theorem restrictAffine_parallelLinesRat : restrictAffine parallelLinesRat lineXZ
   rintro H ⟨rfl | rfl, hne, ⟨x, hx0, hx1⟩, _⟩
   · exact hne rfl
   · exact Set.disjoint_left.mp disjoint_lineXZero_lineXOne hx0 hx1
+
 /-- Concrete witness: `{x₀ = 0, x₀ = 1}` in `ℚ²` has characteristic polynomial `X ^ 2 - 2 * X`. -/
 theorem charPolySet_parallelLinesRat :
     charPolySet parallelLinesRat = Polynomial.X ^ 2 - 2 * Polynomial.X := by
@@ -957,10 +1083,12 @@ theorem charPolySet_parallelLinesRat :
     pair_erase_left lineXZero_ne_lineXOne
   rw [charPolySet_eq_sub hmem, herase, restrictAffine_parallelLinesRat, charPolySet_singleton,
     charPolySet_empty, Module.finrank_fin_fun, finrank_direction_lineXZero]; ring
+
 /-- The two coordinate lines `{x₀ = 0}` and `{x₁ = 0}` in `ℚ²` intersect at the origin. -/
 theorem lineXZero_inter_lineYZero_nonempty :
     ((lineXZero : Set (Fin 2 → ℚ)) ∩ (lineYZero : Set (Fin 2 → ℚ))).Nonempty :=
   ⟨0, by simp [lineXZero], by simp [lineYZero]⟩
+
 /-- Restricting `{x₀ = 0, x₁ = 0}` to `{x₀ = 0}` yields the singleton origin restriction. -/
 theorem restrictAffine_intersectingLinesRat :
     restrictAffine intersectingLinesRat lineXZero =
@@ -972,10 +1100,12 @@ theorem restrictAffine_intersectingLinesRat :
       hH.elim (fun h ↦ (hne h).elim) fun h ↦ by subst h; exact hEq.symm,
     fun h ↦ ⟨lineYZero, Or.inr rfl, lineXZero_ne_lineYZero.symm, lineXZero_inter_lineYZero_nonempty,
       h.symm⟩⟩
+
 /-- Restricting `{x₀ = 0, x₁ = 0}` to `{x₀ = 0}` produces an arrangement of cardinality `1`. -/
 theorem card_restrictAffine_intersectingLinesRat :
     (restrictAffine intersectingLinesRat lineXZero).card = 1 := by
   rw [restrictAffine_intersectingLinesRat, Finset.card_singleton]
+
 /-- Concrete witness: `{x₀ = 0, x₁ = 0}` in `ℚ²` has characteristic polynomial `(X - 1) ^ 2`. -/
 theorem charPolySet_intersectingLinesRat :
     charPolySet intersectingLinesRat = (Polynomial.X - 1) ^ 2 := by

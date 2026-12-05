@@ -57,12 +57,15 @@ variable {n : ℕ}
 
 private noncomputable abbrev stdBasis (a : Fin n) : EuclideanSpace ℝ (Fin n) :=
   EuclideanSpace.single a (1 : ℝ)
+
 private lemma eq_sum_stdBasis (v : EuclideanSpace ℝ (Fin n)) :
     v = ∑ a : Fin n, v a • stdBasis a := by
   ext k; simp [stdBasis, EuclideanSpace.single, Pi.single_apply]
+
 private noncomputable def matrixEntryCLM (i j : Fin n) : Matrix (Fin n) (Fin n) ℝ →L[ℝ] ℝ :=
   ({ toFun := fun M ↦ M i j, map_add' := fun _ _ ↦ rfl,
      map_smul' := fun _ _ ↦ rfl } : Matrix (Fin n) (Fin n) ℝ →ₗ[ℝ] ℝ).toContinuousLinearMap
+
 private lemma contDiffOn_matrix_of_entries {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {s : Set E} {A : E → Matrix (Fin n) (Fin n) ℝ} {k : WithTop ℕ∞}
     (hA : ∀ i j, ContDiffOn ℝ k (fun x ↦ A x i j) s) : ContDiffOn ℝ k A s := by
@@ -70,6 +73,7 @@ private lemma contDiffOn_matrix_of_entries {E : Type*} [NormedAddCommGroup E] [N
     (Matrix.ofLinearEquiv ℝ).toLinearMap.toContinuousLinearMap
   have heq : A = e ∘ fun x i j ↦ A x i j := by ext x i j; rfl
   rw [heq]; exact e.contDiff.comp_contDiffOn (contDiffOn_pi.mpr fun i ↦ contDiffOn_pi.mpr (hA i))
+
 private lemma contDiffOn_g_inv {F : EuclideanSpace ℝ (Fin n) → ℝ} (hF : IsMinkowskiNorm F) :
     ContDiffOn ℝ ∞ (fun y ↦ (fundamentalMatrix F y)⁻¹)
       ({(0 : EuclideanSpace ℝ (Fin n))}ᶜ : Set _) := fun y hy ↦ by
@@ -81,6 +85,7 @@ private lemma contDiffOn_g_inv {F : EuclideanSpace ℝ (Fin n) → ℝ} (hF : Is
   exact ((contDiffAt_ringInverse ℝ hu.unit).comp y
     (hF.contDiffOn_fundamentalMatrix.contDiffAt
       (isOpen_compl_singleton.mem_nhds hy))).contDiffWithinAt
+
 private lemma fderiv_g_entry {F : EuclideanSpace ℝ (Fin n) → ℝ} (hF : IsMinkowskiNorm F)
     {y : EuclideanSpace ℝ (Fin n)} (hy : y ≠ 0) (a b : Fin n) (v : EuclideanSpace ℝ (Fin n)) :
     fderiv ℝ (fun z ↦ fundamentalMatrix F z a b) y v =
@@ -89,12 +94,14 @@ private lemma fderiv_g_entry {F : EuclideanSpace ℝ (Fin n) → ℝ} (hF : IsMi
     (ContinuousLinearMap.apply ℝ (EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) (stdBasis a))).hasFDerivAt.comp
     y ((hF.contDiffOn_fundamentalTensor.contDiffAt (isOpen_compl_singleton.mem_nhds hy)
       ).differentiableAt (by simp)).hasFDerivAt).fderiv v
+
 private lemma fderiv_g_apply_entry {F : EuclideanSpace ℝ (Fin n) → ℝ} (hF : IsMinkowskiNorm F)
     {y : EuclideanSpace ℝ (Fin n)} (hy : y ≠ 0) (a b : Fin n) (v : EuclideanSpace ℝ (Fin n)) :
     fderiv ℝ (fundamentalMatrix F) y v a b = fderiv ℝ (fun z ↦ fundamentalMatrix F z a b) y v :=
   (DFunLike.congr_fun ((matrixEntryCLM a b).hasFDerivAt.comp y
     ((hF.contDiffOn_fundamentalMatrix.contDiffAt (isOpen_compl_singleton.mem_nhds hy)
       ).differentiableAt (by simp)).hasFDerivAt).fderiv v).symm
+
 private lemma fderiv_g_inv_entry {F : EuclideanSpace ℝ (Fin n) → ℝ} (hF : IsMinkowskiNorm F)
     {y : EuclideanSpace ℝ (Fin n)} (hy : y ≠ 0) (p q : Fin n) (v : EuclideanSpace ℝ (Fin n)) :
     fderiv ℝ (fun z ↦ (fundamentalMatrix F z)⁻¹ p q) y v =
@@ -119,6 +126,7 @@ private lemma fderiv_g_inv_entry {F : EuclideanSpace ℝ (Fin n) → ℝ} (hF : 
   rw [hval, hu_inv]
   simp only [Matrix.neg_apply, Matrix.mul_apply, Finset.sum_mul, fderiv_g_apply_entry hF hy]
   rw [Finset.sum_comm]
+
 private lemma fderiv_g_det {F : EuclideanSpace ℝ (Fin n) → ℝ} (hF : IsMinkowskiNorm F)
     {y : EuclideanSpace ℝ (Fin n)} (hy : y ≠ 0) (v : EuclideanSpace ℝ (Fin n)) :
     fderiv ℝ (fun z ↦ (fundamentalMatrix F z).det) y v = (fundamentalMatrix F y).det *
@@ -133,6 +141,7 @@ private lemma fderiv_g_det {F : EuclideanSpace ℝ (Fin n) → ℝ} (hF : IsMink
   rw [hval, Matrix.trace]; congr 1
   refine Finset.sum_congr rfl fun p _ ↦ ?_; rw [Matrix.diag_apply, Matrix.mul_apply]
   exact Finset.sum_congr rfl fun q _ ↦ by rw [fderiv_g_apply_entry hF hy q p v]
+
 private lemma fderiv_g_symm_13 {F : EuclideanSpace ℝ (Fin n) → ℝ} (hF : IsMinkowskiNorm F)
     {y : EuclideanSpace ℝ (Fin n)} (hy : y ≠ 0) (a b c : Fin n) :
     fderiv ℝ (fun z ↦ fundamentalMatrix F z b c) y (stdBasis a) =

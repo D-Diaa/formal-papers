@@ -48,7 +48,9 @@ variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 
 /-- Expectation functional `X ↦ ∫ ω, X ω ∂P` on `Lp ℝ 2 P`. -/
 noncomputable def l2Expectation (X : Lp ℝ 2 P) : ℝ := ∫ ω, X ω ∂P
+
 theorem l2Expectation_def : l2Expectation P = fun X : Lp ℝ 2 P ↦ ∫ ω, X ω ∂P := by rfl
+
 @[simp, grind =]
 theorem l2Expectation_apply (X : Lp ℝ 2 P) : l2Expectation P X = ∫ ω, X ω ∂P := by rfl
 

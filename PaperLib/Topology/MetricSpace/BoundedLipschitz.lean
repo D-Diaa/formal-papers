@@ -76,12 +76,14 @@ variable (X)
 
 /-- The set $\mathrm{Lip}_\ell(X)$ of functions `f : X → ℝ` with `|f x - f y| ≤ ℓ * dist x y`. -/
 def lipschitzSet (ℓ : ℝ) : Set (X → ℝ) := {f | ∀ x y, |f x - f y| ≤ ℓ * dist x y}
+
 lemma lipschitzSet_def (ℓ : ℝ) :
     lipschitzSet X ℓ = {f | ∀ x y, |f x - f y| ≤ ℓ * dist x y} := rfl
 
 /-- The set $\mathrm{Lip}_\ell^\infty(X)$ of bounded $\ell$-Lipschitz functions `X → ℝ`. -/
 def lipschitzBoundedSet (ℓ : ℝ) : Set (X → ℝ) :=
   {f | BddAbove (Set.range fun x ↦ |f x|) ∧ ∀ x y, |f x - f y| ≤ ℓ * dist x y}
+
 lemma lipschitzBoundedSet_def (ℓ : ℝ) :
     lipschitzBoundedSet X ℓ =
       {f | BddAbove (Set.range fun x ↦ |f x|) ∧ ∀ x y, |f x - f y| ≤ ℓ * dist x y} := rfl
@@ -89,16 +91,19 @@ lemma lipschitzBoundedSet_def (ℓ : ℝ) :
 /-- The set $\mathrm{Lip}_\ell^r(X)$ of $\ell$-Lipschitz functions `X → ℝ` bounded by `r`. -/
 def lipschitzBoundedBySet (ℓ r : ℝ) : Set (X → ℝ) :=
   {f | (∀ x, |f x| ≤ r) ∧ ∀ x y, |f x - f y| ≤ ℓ * dist x y}
+
 lemma lipschitzBoundedBySet_def (ℓ r : ℝ) :
     lipschitzBoundedBySet X ℓ r = {f | (∀ x, |f x| ≤ r) ∧ ∀ x y, |f x - f y| ≤ ℓ * dist x y} := rfl
 
 /-- The unit bounded Lipschitz ball $\mathrm{Lip}_1^1(X)$. -/
 def lipschitzUnitSet : Set (X → ℝ) := lipschitzBoundedBySet X 1 1
+
 lemma lipschitzUnitSet_def : lipschitzUnitSet X = lipschitzBoundedBySet X 1 1 := rfl
 
 /-- The union $\mathrm{Lip}^\infty(X) := \bigcup_{\ell \ge 0} \mathrm{Lip}_\ell^\infty(X)$ of all
 bounded Lipschitz real-valued functions on `X`. -/
 def lipschitzUnionSet : Set (X → ℝ) := {f | ∃ ℓ : ℝ, 0 ≤ ℓ ∧ f ∈ lipschitzBoundedSet X ℓ}
+
 lemma lipschitzUnionSet_def :
     lipschitzUnionSet X = {f | ∃ ℓ : ℝ, 0 ≤ ℓ ∧ f ∈ lipschitzBoundedSet X ℓ} := rfl
 
@@ -106,15 +111,19 @@ end Defs
 
 @[simp, grind =] lemma mem_lipschitzSet_iff {ℓ : ℝ} {f : X → ℝ} :
     f ∈ lipschitzSet X ℓ ↔ ∀ x y, |f x - f y| ≤ ℓ * dist x y := Iff.rfl
+
 @[simp, grind =] lemma mem_lipschitzBoundedSet_iff {ℓ : ℝ} {f : X → ℝ} :
     f ∈ lipschitzBoundedSet X ℓ ↔
       BddAbove (Set.range fun x ↦ |f x|) ∧ ∀ x y, |f x - f y| ≤ ℓ * dist x y := Iff.rfl
+
 @[simp, grind =] lemma mem_lipschitzBoundedBySet_iff {ℓ r : ℝ} {f : X → ℝ} :
     f ∈ lipschitzBoundedBySet X ℓ r ↔ (∀ x, |f x| ≤ r) ∧ ∀ x y, |f x - f y| ≤ ℓ * dist x y :=
   Iff.rfl
+
 @[simp, grind =] lemma mem_lipschitzUnitSet_iff {f : X → ℝ} :
     f ∈ lipschitzUnitSet X ↔ (∀ x, |f x| ≤ 1) ∧ ∀ x y, |f x - f y| ≤ dist x y := by
   simp [lipschitzUnitSet_def]
+
 @[simp, grind =] lemma mem_lipschitzUnionSet_iff {f : X → ℝ} :
     f ∈ lipschitzUnionSet X ↔ ∃ ℓ : ℝ, 0 ≤ ℓ ∧ f ∈ lipschitzBoundedSet X ℓ := Iff.rfl
 
@@ -131,13 +140,17 @@ theorem lipschitzWith_of_mem_lipschitzSet {ℓ : ℝ} {f : X → ℝ} (hf : f �
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     rw [Real.dist_eq]
     exact (hf x y).trans (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal ℓ) dist_nonneg)
+
 theorem uniformContinuous_of_mem_lipschitzSet {ℓ : ℝ} {f : X → ℝ} (hf : f ∈ lipschitzSet X ℓ) :
     UniformContinuous f := (lipschitzWith_of_mem_lipschitzSet hf).uniformContinuous
+
 theorem continuous_of_mem_lipschitzSet {ℓ : ℝ} {f : X → ℝ} (hf : f ∈ lipschitzSet X ℓ) :
     Continuous f := (uniformContinuous_of_mem_lipschitzSet hf).continuous
+
 theorem lipschitzWith_of_mem_lipschitzBoundedBySet {ℓ r : ℝ} {f : X → ℝ}
     (hf : f ∈ lipschitzBoundedBySet X ℓ r) : LipschitzWith (Real.toNNReal ℓ) f :=
   lipschitzWith_of_mem_lipschitzSet hf.2
+
 theorem lipschitzWith_of_mem_lipschitzUnitSet {f : X → ℝ} (hf : f ∈ lipschitzUnitSet X) :
     LipschitzWith 1 f := by
   simpa using lipschitzWith_of_mem_lipschitzBoundedBySet (ℓ := 1) (r := 1)
@@ -148,10 +161,13 @@ theorem lipschitzWith_of_mem_lipschitzUnitSet {f : X → ℝ} (hf : f ∈ lipsch
 theorem lipschitzBoundedBySet_subset_lipschitzBoundedSet (ℓ r : ℝ) :
     lipschitzBoundedBySet X ℓ r ⊆ lipschitzBoundedSet X ℓ :=
   fun _ hf ↦ ⟨⟨r, by rintro _ ⟨x, rfl⟩; exact hf.1 x⟩, hf.2⟩
+
 theorem lipschitzBoundedSet_subset_lipschitzSet (ℓ : ℝ) :
     lipschitzBoundedSet X ℓ ⊆ lipschitzSet X ℓ := fun _ hf ↦ hf.2
+
 theorem lipschitzBoundedSet_subset_lipschitzUnionSet {ℓ : ℝ} (hℓ : 0 ≤ ℓ) :
     lipschitzBoundedSet X ℓ ⊆ lipschitzUnionSet X := fun _ hf ↦ ⟨ℓ, hℓ, hf⟩
+
 theorem lipschitzUnitSet_subset_lipschitzUnionSet :
     lipschitzUnitSet X ⊆ lipschitzUnionSet X :=
   (lipschitzBoundedBySet_subset_lipschitzBoundedSet 1 1).trans
@@ -161,9 +177,11 @@ theorem lipschitzUnitSet_subset_lipschitzUnionSet :
 theorem lipschitzSet_mono {ℓ₁ ℓ₂ : ℝ} (hℓ : ℓ₁ ≤ ℓ₂) :
     lipschitzSet X ℓ₁ ⊆ lipschitzSet X ℓ₂ :=
   fun _ hf x y ↦ (hf x y).trans (mul_le_mul_of_nonneg_right hℓ dist_nonneg)
+
 theorem lipschitzBoundedSet_mono {ℓ₁ ℓ₂ : ℝ} (hℓ : ℓ₁ ≤ ℓ₂) :
     lipschitzBoundedSet X ℓ₁ ⊆ lipschitzBoundedSet X ℓ₂ :=
   fun _ hf ↦ ⟨hf.1, lipschitzSet_mono hℓ hf.2⟩
+
 theorem lipschitzBoundedBySet_mono {ℓ₁ ℓ₂ r₁ r₂ : ℝ} (hℓ : ℓ₁ ≤ ℓ₂) (hr : r₁ ≤ r₂) :
     lipschitzBoundedBySet X ℓ₁ r₁ ⊆ lipschitzBoundedBySet X ℓ₂ r₂ :=
   fun _ hf ↦ ⟨fun x ↦ (hf.1 x).trans hr, lipschitzSet_mono hℓ hf.2⟩
@@ -172,9 +190,11 @@ theorem lipschitzBoundedBySet_mono {ℓ₁ ℓ₂ r₁ r₂ : ℝ} (hℓ : ℓ�
 theorem const_mem_lipschitzBoundedBySet {c ℓ r : ℝ} (hℓ : 0 ≤ ℓ) (hc : |c| ≤ r) :
     (fun _ : X ↦ c) ∈ lipschitzBoundedBySet X ℓ r :=
   ⟨fun _ ↦ hc, fun _ _ ↦ by simp [mul_nonneg hℓ dist_nonneg]⟩
+
 theorem zero_mem_lipschitzBoundedBySet {ℓ r : ℝ} (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
     (0 : X → ℝ) ∈ lipschitzBoundedBySet X ℓ r :=
   ⟨fun _ ↦ by simpa using hr, fun _ _ ↦ by simp [mul_nonneg hℓ dist_nonneg]⟩
+
 theorem zero_mem_lipschitzUnitSet : (0 : X → ℝ) ∈ lipschitzUnitSet X :=
   zero_mem_lipschitzBoundedBySet zero_le_one zero_le_one
 
@@ -184,6 +204,7 @@ theorem neg_mem_lipschitzBoundedBySet {ℓ r : ℝ} {f : X → ℝ}
   refine ⟨fun x ↦ by simpa using hf.1 x, fun x y ↦ ?_⟩
   rw [show (-f) x - (-f) y = -(f x - f y) by simp [sub_eq_add_neg, add_comm], abs_neg]
   exact hf.2 x y
+
 theorem smul_mem_lipschitzBoundedBySet {ℓ r : ℝ} {f : X → ℝ} (c : ℝ)
     (hf : f ∈ lipschitzBoundedBySet X ℓ r) :
     c • f ∈ lipschitzBoundedBySet X (|c| * ℓ) (|c| * r) := by
@@ -199,6 +220,7 @@ theorem comp_isometry_mem_lipschitzBoundedBySet {ℓ r : ℝ} {f : X → ℝ} {�
     (hι : Isometry ι) (hf : f ∈ lipschitzBoundedBySet X ℓ r) :
     f ∘ ι ∈ lipschitzBoundedBySet Y ℓ r :=
   ⟨fun y ↦ hf.1 (ι y), fun y₁ y₂ ↦ by simpa [hι.dist_eq] using hf.2 (ι y₁) (ι y₂)⟩
+
 theorem comp_isometry_mem_lipschitzUnitSet {f : X → ℝ} {ι : Y → X} (hι : Isometry ι)
     (hf : f ∈ lipschitzUnitSet X) : f ∘ ι ∈ lipschitzUnitSet Y := by
   rw [lipschitzUnitSet_def] at hf ⊢; exact comp_isometry_mem_lipschitzBoundedBySet hι hf
@@ -210,10 +232,12 @@ theorem uniformEquicontinuous_lipschitzSet (ℓ : ℝ) :
     (by simpa using (tendsto_id.const_mul (Real.toNNReal ℓ : ℝ) :
       Tendsto (fun t : ℝ ↦ (Real.toNNReal ℓ : ℝ) * t) (𝓝 0) (𝓝 ((Real.toNNReal ℓ : ℝ) * 0)))) _
     fun x y f ↦ (lipschitzWith_of_mem_lipschitzSet f.2).dist_le_mul x y
+
 theorem uniformEquicontinuous_lipschitzBoundedBySet (ℓ r : ℝ) :
     UniformEquicontinuous ((↑) : lipschitzBoundedBySet X ℓ r → X → ℝ) :=
   (uniformEquicontinuous_lipschitzSet (X := X) ℓ).comp
     fun (f : lipschitzBoundedBySet X ℓ r) ↦ ⟨f.1, f.2.2⟩
+
 theorem uniformEquicontinuous_lipschitzUnitSet :
     UniformEquicontinuous ((↑) : lipschitzUnitSet X → X → ℝ) :=
   uniformEquicontinuous_lipschitzBoundedBySet 1 1
@@ -362,12 +386,15 @@ and upper cap `r`. Evaluates to `min (sInf (Set.range fun s ↦ f s + ℓ * dist
 noncomputable def mcShaneApprox (φ : S → X) (ℓ r : ℝ) (f : S → ℝ) (x : X) : ℝ :=
   @ite ℝ (Nonempty S) (Classical.propDecidable (Nonempty S))
     (min (sInf (Set.range fun s ↦ f s + ℓ * dist (φ s) x)) r) 0
+
 lemma mcShaneApprox_def (φ : S → X) (ℓ r : ℝ) (f : S → ℝ) (x : X) :
     mcShaneApprox φ ℓ r f x =
       @ite ℝ (Nonempty S) (Classical.propDecidable (Nonempty S))
         (min (sInf (Set.range fun s ↦ f s + ℓ * dist (φ s) x)) r) 0 := rfl
+
 @[simp] theorem mcShaneApprox_of_isEmpty [IsEmpty S] (φ : S → X) (ℓ r : ℝ) (f : S → ℝ) (x : X) :
     mcShaneApprox φ ℓ r f x = 0 := ite_eq_right (not_nonempty_iff.mpr ‹IsEmpty S›)
+
 theorem mcShaneApprox_of_nonempty [Nonempty S] (φ : S → X) (ℓ r : ℝ) (f : S → ℝ) (x : X) :
     mcShaneApprox φ ℓ r f x = min (sInf (Set.range fun s ↦ f s + ℓ * dist (φ s) x)) r :=
   ite_eq_left ‹Nonempty S›
@@ -525,12 +552,15 @@ noncomputable def ofLipschitzBoundedBy {ℓ r : ℝ} (f : X → ℝ)
     (hf : f ∈ lipschitzBoundedBySet X ℓ r) : X →ᵇ ℝ :=
   BoundedContinuousFunction.ofNormedAddCommGroup f (continuous_of_mem_lipschitzSet hf.2)
     (max r 0) fun x ↦ (hf.1 x).trans (le_max_left r 0)
+
 lemma ofLipschitzBoundedBy_def {ℓ r : ℝ} (f : X → ℝ) (hf : f ∈ lipschitzBoundedBySet X ℓ r) :
     ofLipschitzBoundedBy f hf =
       BoundedContinuousFunction.ofNormedAddCommGroup f (continuous_of_mem_lipschitzSet hf.2)
         (max r 0) (fun x ↦ (hf.1 x).trans (le_max_left r 0)) := rfl
+
 @[simp, grind =] theorem coe_ofLipschitzBoundedBy {ℓ r : ℝ} (f : X → ℝ)
     (hf : f ∈ lipschitzBoundedBySet X ℓ r) : (ofLipschitzBoundedBy f hf : X → ℝ) = f := rfl
+
 @[simp, grind =] theorem ofLipschitzBoundedBy_apply {ℓ r : ℝ} (f : X → ℝ)
     (hf : f ∈ lipschitzBoundedBySet X ℓ r) (x : X) : ofLipschitzBoundedBy f hf x = f x := rfl
 
@@ -670,9 +700,13 @@ instance applyMulAction : MulAction (α ≃ᵢ α) α where
   smul e x := e x
   one_smul _ := rfl
   mul_smul _ _ _ := rfl
+
 @[simp, grind =] theorem smul_def (e : α ≃ᵢ α) (x : α) : e • x = e x := rfl
+
 instance applyFaithfulSMul : FaithfulSMul (α ≃ᵢ α) α := ⟨fun h ↦ ext h⟩
+
 instance instIsIsometricSMul : IsIsometricSMul (α ≃ᵢ α) α := ⟨fun e ↦ e.isometry⟩
+
 instance instContinuousSMul : ContinuousSMul (α ≃ᵢ α) α := ⟨continuous_eval⟩
 
 end EvaluationAction
@@ -687,6 +721,7 @@ def toIsometryEquivHom (G X : Type*) [Group G] [PseudoEMetricSpace X] [MulAction
   toFun := IsometryEquiv.constSMul
   map_one' := IsometryEquiv.ext fun x ↦ one_smul G x
   map_mul' g h := IsometryEquiv.ext fun x ↦ mul_smul g h x
+
 lemma toIsometryEquivHom_def (G X : Type*) [Group G] [PseudoEMetricSpace X] [MulAction G X]
     [IsIsometricSMul G X] :
     toIsometryEquivHom G X =
@@ -698,6 +733,7 @@ variable {G X : Type*} [Group G] [PseudoEMetricSpace X] [MulAction G X] [IsIsome
 
 @[simp, grind =] theorem toIsometryEquivHom_apply (g : G) :
     toIsometryEquivHom G X g = IsometryEquiv.constSMul g := rfl
+
 theorem toIsometryEquivHom_apply_apply (g : G) (x : X) :
     toIsometryEquivHom G X g x = g • x := rfl
 
@@ -706,6 +742,7 @@ theorem injective_toIsometryEquivHom_iff_faithfulSMul :
     Injective (toIsometryEquivHom G X) ↔ FaithfulSMul G X :=
   ⟨fun hinj ↦ ⟨fun h ↦ hinj (IsometryEquiv.ext h)⟩,
     fun hfaith _ _ h ↦ hfaith.eq_of_smul_eq_smul fun x ↦ congr($h x)⟩
+
 theorem toIsometryEquivHom_injective [FaithfulSMul G X] : Injective (toIsometryEquivHom G X) :=
   injective_toIsometryEquivHom_iff_faithfulSMul.mpr inferInstance
 
@@ -713,6 +750,7 @@ variable (X) in
 @[simp] theorem toIsometryEquivHom_self :
     toIsometryEquivHom (X ≃ᵢ X) X = MonoidHom.id (X ≃ᵢ X) :=
   MonoidHom.ext fun _ ↦ IsometryEquiv.ext fun _ ↦ rfl
+
 @[simp] theorem toIsometryEquivHom_subgroup (H : Subgroup (X ≃ᵢ X)) :
     toIsometryEquivHom H X = H.subtype :=
   MonoidHom.ext fun _ ↦ IsometryEquiv.ext fun _ ↦ rfl
@@ -723,9 +761,11 @@ theorem continuous_toIsometryEquivHom_iff_continuousSMul [TopologicalSpace G] :
     Continuous (toIsometryEquivHom G X) ↔ ContinuousSMul G X :=
   ⟨fun hc ↦ ⟨(hc.comp continuous_fst).eval continuous_snd⟩,
     fun _ ↦ IsometryEquiv.continuous_iff.mpr fun _ ↦ continuous_id.smul continuous_const⟩
+
 theorem continuous_toIsometryEquivHom [TopologicalSpace G] [ContinuousSMul G X] :
     Continuous (toIsometryEquivHom G X) :=
   continuous_toIsometryEquivHom_iff_continuousSMul.mpr inferInstance
+
 theorem continuousSMul_iff_forall_continuous_smul_right [TopologicalSpace G] :
     ContinuousSMul G X ↔ ∀ x : X, Continuous (fun g : G ↦ g • x) := by
   rw [← continuous_toIsometryEquivHom_iff_continuousSMul, IsometryEquiv.continuous_iff]; rfl
@@ -775,9 +815,12 @@ theorem exists_nonconst_mem_lipschitzUnitSet (X : Type*) [MetricSpace X] [Nontri
 
 /-- Clamped identity `x ↦ max (-1) (min 1 x)` on `ℝ`. -/
 def clampedIdReal (x : ℝ) : ℝ := max (-1) (min 1 x)
+
 lemma clampedIdReal_def (x : ℝ) : clampedIdReal x = max (-1) (min 1 x) := rfl
+
 @[simp, grind =] theorem clampedIdReal_neg_one : clampedIdReal (-1) = -1 := by
   norm_num [clampedIdReal_def]
+
 @[simp, grind =] theorem clampedIdReal_one : clampedIdReal 1 = 1 := by
   norm_num [clampedIdReal_def]
 
@@ -827,6 +870,7 @@ noncomputable def cappedSqrtReal : ℝ →ᵇ ℝ :=
     (Real.continuous_sqrt.comp (continuous_const.min continuous_abs)) 1 fun x ↦ by
       rw [Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
       exact Real.sqrt_le_one.mpr (min_le_left 1 |x|)
+
 @[simp, grind =] theorem cappedSqrtReal_apply (x : ℝ) :
     cappedSqrtReal x = Real.sqrt (min 1 |x|) := rfl
 

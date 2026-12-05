@@ -1070,7 +1070,7 @@ lemma basic_solution_entry_bound {m N R Bnd : ℕ} (A : Matrix (Fin m) (Fin N) �
     _ ≤ (k : ℚ) * (Bnd : ℚ) * (R : ℚ) ^ (k - 1) := hcram_q
     _ ≤ (m : ℚ) * (Bnd : ℚ) * (R : ℚ) ^ (m - 1) := by gcongr
 
-/-! ## Section 5: Orthant Kernel Cone Decomposition and Bounded Integer Solutions -/
+/-! ## Section 5: Orthant Kernel Cones -/
 
 /-- A rational vector `z` lies in the orthant kernel cone of `A` with sign pattern `s` if
 `A *ᵥ z = 0` and `s j * z j ≥ 0` for all coordinates `j`. -/

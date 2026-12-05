@@ -90,6 +90,7 @@ def iterateHalf (M : ℕ) : ℕ → ℕ
 
 /-- Base case `iterateHalf M 0 = M`. -/
 @[simp, grind =] theorem iterateHalf_zero (M : ℕ) : iterateHalf M 0 = M := rfl
+
 /-- Recursive step `iterateHalf M (d + 1) = iterateHalf M d / 2`. -/
 @[simp, grind =] theorem iterateHalf_succ (M d : ℕ) :
     iterateHalf M (d + 1) = iterateHalf M d / 2 := rfl
@@ -184,6 +185,7 @@ def IsVilenkinInterval (m : ℕ → ℕ) (I : Set (Group m)) : Prop :=
 theorem isVilenkinInterval_def (m : ℕ → ℕ) (I : Set (Group m)) :
     IsVilenkinInterval m I = (∃ (n : ℕ) (x : Group m) (a b : ℕ), IsDyadicSubinterval (m n) a b ∧
       I = interval m n x (Finset.Ico a b)) := rfl
+
 /-- Characterization of `Vilenkin.IsVilenkinInterval`. -/
 @[simp, grind =] theorem isVilenkinInterval_iff {m : ℕ → ℕ} {I : Set (Group m)} :
     IsVilenkinInterval m I ↔ ∃ (n : ℕ) (x : Group m) (a b : ℕ), IsDyadicSubinterval (m n) a b ∧
@@ -275,6 +277,7 @@ theorem isAtom_def (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) (a : Group m → �
         ∃ I, IsVilenkinInterval m I ∧ (∀ x ∉ I, a x = 0) ∧
           (∫ x in I, a x ∂haarMeasure m hm = 0) ∧
           eLpNorm a ∞ (haarMeasure m hm) ≤ (haarMeasure m hm I)⁻¹)) := rfl
+
 /-- Characterization of `Vilenkin.IsAtom`. -/
 @[simp, grind =] theorem isAtom_iff {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {a : Group m → ℂ} :
     IsAtom m hm a ↔ Integrable a (haarMeasure m hm) ∧
@@ -282,6 +285,7 @@ theorem isAtom_def (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) (a : Group m → �
         ∃ I, IsVilenkinInterval m I ∧ (∀ x ∉ I, a x = 0) ∧
           (∫ x in I, a x ∂haarMeasure m hm = 0) ∧
           eLpNorm a ∞ (haarMeasure m hm) ≤ (haarMeasure m hm I)⁻¹) := Iff.rfl
+
 /-- Every Vilenkin atom is `haarMeasure m hm`-integrable. -/
 theorem IsAtom.integrable {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {a : Group m → ℂ}
     (ha : IsAtom m hm a) : Integrable a (haarMeasure m hm) := ha.1
@@ -533,6 +537,7 @@ theorem isHardyDecomp_def (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) (f : Group m
     (lam : ℕ → ℂ) (a : ℕ → Group m → ℂ) :
     IsHardyDecomp m hm f lam a = (Summable (fun k ↦ ‖lam k‖) ∧ (∀ k, IsAtom m hm (a k)) ∧
       (f =ᵐ[haarMeasure m hm] fun x ↦ ∑' k, lam k * a k x)) := rfl
+
 /-- Characterization of `Vilenkin.IsHardyDecomp`. -/
 @[simp, grind =] theorem isHardyDecomp_iff {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {f : Group m → ℂ}
     {lam : ℕ → ℂ} {a : ℕ → Group m → ℂ} :
@@ -542,9 +547,11 @@ theorem isHardyDecomp_def (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) (f : Group m
 /-- Membership in the Vilenkin atomic Hardy space `H_1(G_m)`. -/
 def MemHardyOne (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) (f : Group m → ℂ) : Prop :=
   ∃ (lam : ℕ → ℂ) (a : ℕ → Group m → ℂ), IsHardyDecomp m hm f lam a
+
 /-- Definitional unfolding of `Vilenkin.MemHardyOne`. -/
 theorem memHardyOne_def (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) (f : Group m → ℂ) :
     MemHardyOne m hm f = ∃ lam a, IsHardyDecomp m hm f lam a := rfl
+
 /-- Characterization of `Vilenkin.MemHardyOne`. -/
 @[simp, grind =] theorem memHardyOne_iff {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {f : Group m → ℂ} :
     MemHardyOne m hm f ↔ ∃ lam a, IsHardyDecomp m hm f lam a := Iff.rfl
@@ -554,20 +561,24 @@ all complex atomic Hardy decompositions of `f` (`∞` when none exist). -/
 noncomputable def eHardyOneNorm (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) (f : Group m → ℂ) : ℝ≥0∞ :=
   sInf {S : ℝ≥0∞ | ∃ (lam : ℕ → ℂ) (a : ℕ → Group m → ℂ),
     IsHardyDecomp m hm f lam a ∧ S = ∑' k, ‖lam k‖ₑ}
+
 /-- Definitional unfolding of `Vilenkin.eHardyOneNorm`. -/
 theorem eHardyOneNorm_def (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) (f : Group m → ℂ) :
     eHardyOneNorm m hm f = sInf {S : ℝ≥0∞ | ∃ (lam : ℕ → ℂ) (a : ℕ → Group m → ℂ),
       IsHardyDecomp m hm f lam a ∧ S = ∑' k, ‖lam k‖ₑ} := rfl
+
 /-- Any complex atomic Hardy decomposition bounds `eHardyOneNorm` by its `ℓ¹` sum. -/
 theorem IsHardyDecomp.eHardyOneNorm_le {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {f : Group m → ℂ}
     {lam : ℕ → ℂ} {a : ℕ → Group m → ℂ} (h : IsHardyDecomp m hm f lam a) :
     eHardyOneNorm m hm f ≤ ∑' k, ‖lam k‖ₑ := sInf_le ⟨lam, a, h, rfl⟩
+
 /-- `eHardyOneNorm m hm f < ∞` holds if and only if `MemHardyOne m hm f`. -/
 theorem eHardyOneNorm_lt_top_iff {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {f : Group m → ℂ} :
     eHardyOneNorm m hm f < ∞ ↔ MemHardyOne m hm f := by
   rw [eHardyOneNorm_def, sInf_lt_iff]
   exact ⟨fun ⟨_, ⟨lam, a, h, _⟩, _⟩ ↦ ⟨lam, a, h⟩, fun ⟨lam, a, h⟩ ↦
     ⟨∑' k, ‖lam k‖ₑ, ⟨lam, a, h, rfl⟩, (tsum_enorm_ne_top_of_summable_norm h.1).lt_top⟩⟩
+
 /-- `eHardyOneNorm m hm f = ∞` holds if and only if `¬ MemHardyOne m hm f`. -/
 theorem eHardyOneNorm_eq_top_iff {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {f : Group m → ℂ} :
     eHardyOneNorm m hm f = ∞ ↔ ¬ MemHardyOne m hm f := by
@@ -666,10 +677,12 @@ theorem IsHardyDecomp.congr_ae {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {f g : 
     {lam : ℕ → ℂ} {a : ℕ → Group m → ℂ} (h : IsHardyDecomp m hm f lam a)
     (hfg : f =ᵐ[haarMeasure m hm] g) : IsHardyDecomp m hm g lam a :=
   ⟨h.1, h.2.1, hfg.symm.trans h.2.2⟩
+
 /-- Almost-everywhere congruence of `MemHardyOne`. -/
 theorem MemHardyOne.congr_ae {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {f g : Group m → ℂ}
     (hf : MemHardyOne m hm f) (hfg : f =ᵐ[haarMeasure m hm] g) : MemHardyOne m hm g :=
   let ⟨lam, a, h⟩ := hf; ⟨lam, a, h.congr_ae hfg⟩
+
 /-- Almost-everywhere invariance of `eHardyOneNorm`. -/
 theorem eHardyOneNorm_congr_ae {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {f g : Group m → ℂ}
     (hfg : f =ᵐ[haarMeasure m hm] g) : eHardyOneNorm m hm f = eHardyOneNorm m hm g :=
@@ -684,10 +697,12 @@ theorem IsHardyDecomp.const_smul {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {f : 
   filter_upwards [h.2.2, h.summable_ae] with x hx hsx
   simp only [Pi.smul_apply, smul_eq_mul, hx, mul_assoc]
   exact (hsx.tsum_mul_left c).symm
+
 /-- Closure of `MemHardyOne` under complex scalar multiplication. -/
 theorem MemHardyOne.const_smul {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {f : Group m → ℂ}
     (hf : MemHardyOne m hm f) (c : ℂ) : MemHardyOne m hm (c • f) :=
   let ⟨lam, a, h⟩ := hf; ⟨fun k ↦ c * lam k, a, h.const_smul c⟩
+
 /-- Closure of `MemHardyOne` under negation. -/
 theorem MemHardyOne.neg {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k} {f : Group m → ℂ}
     (hf : MemHardyOne m hm f) : MemHardyOne m hm (-f) := by
@@ -956,34 +971,47 @@ variable {m : ℕ → ℕ} {hm : ∀ k, 2 ≤ m k}
 noncomputable def ofMem {f : Group m → ℂ} (hf : MemHardyOne m hm f) : HardyOne m hm :=
   ⟨(memLp_one_iff_integrable.2 hf.integrable).toLp f,
     hf.congr_ae (MemLp.coeFn_toLp (memLp_one_iff_integrable.2 hf.integrable)).symm⟩
+
 /-- Almost-everywhere equality between `(ofMem hf).toLp` and `f`. -/
 theorem coeFn_ofMem {f : Group m → ℂ} (hf : MemHardyOne m hm f) :
     ((ofMem hf).toLp : Group m → ℂ) =ᵐ[haarMeasure m hm] f :=
   MemLp.coeFn_toLp (memLp_one_iff_integrable.2 hf.integrable)
+
 /-- Construct an element of `HardyOne m hm` from a Vilenkin atom. -/
 noncomputable def ofAtom {a : Group m → ℂ} (ha : IsAtom m hm a) : HardyOne m hm :=
   ofMem ha.memHardyOne
+
 /-- Almost-everywhere equality between `(ofAtom ha).toLp` and `a`. -/
 theorem coeFn_ofAtom {a : Group m → ℂ} (ha : IsAtom m hm a) :
     ((ofAtom ha).toLp : Group m → ℂ) =ᵐ[haarMeasure m hm] a := coeFn_ofMem ha.memHardyOne
 
 noncomputable instance : Zero (HardyOne m hm) :=
   ⟨⟨0, (memHardyOne_zero m hm).congr_ae (Lp.coeFn_zero ℂ 1 (haarMeasure m hm)).symm⟩⟩
+
 noncomputable instance : Add (HardyOne m hm) :=
   ⟨fun f g ↦ ⟨f.toLp + g.toLp, (f.mem.add g.mem).congr_ae (Lp.coeFn_add f.toLp g.toLp).symm⟩⟩
+
 noncomputable instance : Neg (HardyOne m hm) :=
   ⟨fun f ↦ ⟨-f.toLp, f.mem.neg.congr_ae (Lp.coeFn_neg f.toLp).symm⟩⟩
+
 noncomputable instance : Sub (HardyOne m hm) :=
   ⟨fun f g ↦ ⟨f.toLp - g.toLp, (f.mem.sub g.mem).congr_ae (Lp.coeFn_sub f.toLp g.toLp).symm⟩⟩
+
 noncomputable instance : SMul ℂ (HardyOne m hm) :=
   ⟨fun c f ↦ ⟨c • f.toLp, (f.mem.const_smul c).congr_ae (Lp.coeFn_smul c f.toLp).symm⟩⟩
+
 noncomputable instance : SMul ℝ (HardyOne m hm) := ⟨fun c f ↦ (c : ℂ) • f⟩
 
 @[simp] theorem toLp_zero : (0 : HardyOne m hm).toLp = 0 := rfl
+
 @[simp] theorem toLp_add (f g : HardyOne m hm) : (f + g).toLp = f.toLp + g.toLp := rfl
+
 @[simp] theorem toLp_neg (f : HardyOne m hm) : (-f).toLp = -f.toLp := rfl
+
 @[simp] theorem toLp_sub (f g : HardyOne m hm) : (f - g).toLp = f.toLp - g.toLp := rfl
+
 @[simp] theorem toLp_smul (c : ℂ) (f : HardyOne m hm) : (c • f).toLp = c • f.toLp := rfl
+
 @[simp] theorem toLp_real_smul (c : ℝ) (f : HardyOne m hm) : (c • f).toLp = c • f.toLp := by
   change ((c : ℂ) • f).toLp = c • f.toLp
   rw [toLp_smul, ← smul_one_smul ℂ c f.toLp, Complex.real_smul, mul_one]
@@ -1266,10 +1294,12 @@ private lemma norm_toLp_eq_one_of_ae_norm_eq_one {m : ℕ → ℕ} {hm : ∀ k, 
 /-- The constant function `1` as an element of `HardyOne m hm`. -/
 noncomputable def constOne (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) : HardyOne m hm :=
   ofAtom (IsAtom.const_one m hm)
+
 /-- Almost-everywhere evaluation of `HardyOne.constOne`. -/
 theorem coeFn_constOne (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) :
     ((constOne m hm).toLp : Group m → ℂ) =ᵐ[haarMeasure m hm] fun _ ↦ 1 :=
   coeFn_ofAtom (IsAtom.const_one m hm)
+
 /-- Exact Hardy norm `‖HardyOne.constOne m hm‖ = 1`. -/
 theorem norm_constOne (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) : ‖constOne m hm‖ = 1 := by
   refine le_antisymm (norm_ofAtom_le (IsAtom.const_one m hm)) ?_
@@ -1281,12 +1311,14 @@ theorem norm_constOne (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) : ‖constOne m 
 element of `HardyOne m hm`. -/
 noncomputable def rademacherZero (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) : HardyOne m hm :=
   ofAtom (isAtom_rademacher_mul_dirichletKernel_radix m hm 0)
+
 /-- Almost-everywhere evaluation of `HardyOne.rademacherZero` as `rademacher m 0`. -/
 theorem coeFn_rademacherZero (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) :
     ((rademacherZero m hm).toLp : Group m → ℂ) =ᵐ[haarMeasure m hm] rademacher m 0 := by
   have heq : (fun x ↦ rademacher m 0 x * dirichletKernel m (radix m 0) x) = rademacher m 0 := by
     ext x; simp
   exact heq ▸ coeFn_ofAtom (isAtom_rademacher_mul_dirichletKernel_radix m hm 0)
+
 /-- Non-triviality of `HardyOne.rademacherZero`: `rademacherZero m hm ≠ 0`. -/
 theorem rademacherZero_ne_zero (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) : rademacherZero m hm ≠ 0 := by
   intro h0
@@ -1295,6 +1327,7 @@ theorem rademacherZero_ne_zero (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) : radem
       ((coeFn_rademacherZero m hm).mono fun _ hx ↦ by rw [hx, norm_rademacher])
   rw [h0, toLp_zero, norm_zero] at hnorm
   exact zero_ne_one hnorm
+
 /-- Exact Hardy norm `‖HardyOne.rademacherZero m hm‖ = 1`. -/
 theorem norm_rademacherZero (m : ℕ → ℕ) (hm : ∀ k, 2 ≤ m k) : ‖rademacherZero m hm‖ = 1 := by
   refine le_antisymm (norm_ofAtom_le (isAtom_rademacher_mul_dirichletKernel_radix m hm 0)) ?_

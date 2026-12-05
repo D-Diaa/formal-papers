@@ -71,28 +71,33 @@ private lemma cayley_quad_qA (a0 b0 a1 b1 a2 c0 d0 c1 d1 c2 : ℝ) :
     (a0 * (a1 * a2) + c0 * (c1 * c2)) * (b0 * (b1 * a2) + d0 * (d1 * c2)) -
       (a0 * (b1 * a2) + c0 * (d1 * c2)) * (b0 * (a1 * a2) + d0 * (c1 * c2)) =
     a2 * c2 * ((a0 * d0 - b0 * c0) * (a1 * d1 - b1 * c1)) := by ring
+
 private lemma cayley_quad_qB (a0 b0 a1 b1 a2 b2 c0 d0 c1 d1 c2 d2 : ℝ) :
     (a0 * (a1 * a2) + c0 * (c1 * c2)) * (b0 * (b1 * b2) + d0 * (d1 * d2)) +
       (a0 * (a1 * b2) + c0 * (c1 * d2)) * (b0 * (b1 * a2) + d0 * (d1 * c2)) -
       (a0 * (b1 * a2) + c0 * (d1 * c2)) * (b0 * (a1 * b2) + d0 * (c1 * d2)) -
       (a0 * (b1 * b2) + c0 * (d1 * d2)) * (b0 * (a1 * a2) + d0 * (c1 * c2)) =
     (a2 * d2 + b2 * c2) * ((a0 * d0 - b0 * c0) * (a1 * d1 - b1 * c1)) := by ring
+
 private lemma cayley_quad_qC (a0 b0 a1 b1 b2 c0 d0 c1 d1 d2 : ℝ) :
     (a0 * (a1 * b2) + c0 * (c1 * d2)) * (b0 * (b1 * b2) + d0 * (d1 * d2)) -
       (a0 * (b1 * b2) + c0 * (d1 * d2)) * (b0 * (a1 * b2) + d0 * (c1 * d2)) =
     b2 * d2 * ((a0 * d0 - b0 * c0) * (a1 * d1 - b1 * c1)) := by ring
+
 private lemma cayley_branch_bilin (a0 b0 a1 b1 a2 b2 c0 d0 c1 d1 c2 d2 : ℝ) :
     (a0 * (a1 * a2)) * (d0 * (d1 * d2)) - (a0 * (a1 * b2)) * (d0 * (d1 * c2)) -
       (a0 * (b1 * a2)) * (d0 * (c1 * d2)) + (a0 * (b1 * b2)) * (d0 * (c1 * c2)) -
       (b0 * (a1 * a2)) * (c0 * (d1 * d2)) + (b0 * (a1 * b2)) * (c0 * (d1 * c2)) +
       (b0 * (b1 * a2)) * (c0 * (c1 * d2)) - (b0 * (b1 * b2)) * (c0 * (c1 * c2)) =
     (a2 * d2 - b2 * c2) * ((a0 * d0 - b0 * c0) * (a1 * d1 - b1 * c1)) := by ring
+
 private lemma cayley_quad_disc {a2 b2 c2 d2 D01 qA qB qC : ℝ}
     (hqA : qA = a2 * c2 * D01)
     (hqB : qB = (a2 * d2 + b2 * c2) * D01)
     (hqC : qC = b2 * d2 * D01) :
     qB ^ 2 - 4 * qA * qC = ((a2 * d2 - b2 * c2) * D01) ^ 2 := by
   rw [hqA, hqB, hqC]; ring
+
 private lemma cayley_decouple_left {a2 b2 c2 d2 D01 qA qB qS : ℝ}
     (hqA : qA = a2 * c2 * D01)
     (hqB : qB = (a2 * d2 + b2 * c2) * D01)
@@ -104,6 +109,7 @@ private lemma cayley_decouple_left {a2 b2 c2 d2 D01 qA qB qS : ℝ}
   have hd2 : d2 ≠ 0 := fun h0 ↦ hden (by rw [hsum, h0]; ring)
   have hD01 : D01 ≠ 0 := fun h0 ↦ hden (by rw [hsum, h0]; ring)
   rw [hqA, hsum]; field_simp; ring
+
 private lemma cayley_decouple_right {a2 b2 c2 d2 D01 qB qC qS : ℝ}
     (hqB : qB = (a2 * d2 + b2 * c2) * D01)
     (hqC : qC = b2 * d2 * D01)
@@ -115,6 +121,7 @@ private lemma cayley_decouple_right {a2 b2 c2 d2 D01 qB qC qS : ℝ}
   have hd2 : d2 ≠ 0 := fun h0 ↦ hden (by rw [hsum, h0]; ring)
   have hD01 : D01 ≠ 0 := fun h0 ↦ hden (by rw [hsum, h0]; ring)
   rw [hqC, hsum]; field_simp; ring
+
 private lemma sqrt_sq_eq_of_sgn_mul_pos {x sgn : ℝ} (hsgn : sgn = 1 ∨ sgn = -1)
     (hpos : 0 < sgn * x) :
     sgn * √(x ^ 2) = x := by
@@ -136,15 +143,18 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 `(∀ i, κ i) → ℝ`. -/
 def coordDualEval (ψ : ∀ i, (κ i → ℝ) →ₗ[ℝ] ℝ) : ((∀ i, κ i) → ℝ) →ₗ[ℝ] ℝ :=
   ∑ p : ∀ i, κ i, (∏ i : ι, ψ i (Pi.single (p i) (1 : ℝ))) • LinearMap.proj p
+
 /-- Application formula for `PiTensorProduct.coordDualEval`. -/
 @[simp, grind =]
 theorem coordDualEval_apply (ψ : ∀ i, (κ i → ℝ) →ₗ[ℝ] ℝ) (T : (∀ i, κ i) → ℝ) :
     coordDualEval ψ T = ∑ p : ∀ i, κ i, (∏ i : ι, ψ i (Pi.single (p i) (1 : ℝ))) * T p := by
   simp [coordDualEval]
+
 /-- Unfolding definition of `PiTensorProduct.coordDualEval`. -/
 theorem coordDualEval_def (ψ : ∀ i, (κ i → ℝ) →ₗ[ℝ] ℝ) :
     coordDualEval ψ =
       ∑ p : ∀ i, κ i, (∏ i : ι, ψ i (Pi.single (p i) (1 : ℝ))) • LinearMap.proj p := rfl
+
 /-- Evaluation of `PiTensorProduct.coordDualEval` on `PiTensorProduct.coordSegreMap`. -/
 theorem coordDualEval_coordSegreMap (ψ : ∀ i, (κ i → ℝ) →ₗ[ℝ] ℝ) (z : ∀ i, κ i → ℝ) :
     coordDualEval ψ (coordSegreMap ℝ κ z) = ∏ i, ψ i (z i) := by
@@ -155,22 +165,27 @@ theorem coordDualEval_coordSegreMap (ψ : ∀ i, (κ i → ℝ) →ₗ[ℝ] ℝ)
     ext c'; simp [Finset.sum_apply, Pi.single_apply]
   conv_rhs => rw [hz_eq, map_sum]
   exact Finset.sum_congr rfl fun c _ ↦ by rw [map_smul, smul_eq_mul, mul_comm]
+
 /-- Smoothness ($C^\infty$) of `PiTensorProduct.coordDualEval`. -/
 theorem contDiff_coordDualEval (ψ : ∀ i, (κ i → ℝ) →ₗ[ℝ] ℝ) :
     ContDiff ℝ ∞ (fun T : (∀ i, κ i) → ℝ ↦ coordDualEval ψ T) :=
   (LinearMap.toContinuousLinearMap (coordDualEval ψ)).contDiff
+
 /-- Single-slot coordinate contraction placing `ψ` at slot `j` and point evaluation `p i` at all
 other slots. -/
 def slotProjEval (j : ι) (ψ : (κ j → ℝ) →ₗ[ℝ] ℝ) (p : ∀ i, κ i) : ((∀ i, κ i) → ℝ) →ₗ[ℝ] ℝ :=
   coordDualEval (Function.update (fun i ↦ LinearMap.proj (p i)) j ψ)
+
 /-- Application formula for `PiTensorProduct.slotProjEval`. -/
 @[simp, grind =]
 theorem slotProjEval_apply (j : ι) (ψ : (κ j → ℝ) →ₗ[ℝ] ℝ) (p : ∀ i, κ i) (T : (∀ i, κ i) → ℝ) :
     slotProjEval j ψ p T = coordDualEval (Function.update (fun i ↦ LinearMap.proj (p i)) j ψ) T :=
   rfl
+
 /-- Unfolding definition of `PiTensorProduct.slotProjEval`. -/
 theorem slotProjEval_def (j : ι) (ψ : (κ j → ℝ) →ₗ[ℝ] ℝ) (p : ∀ i, κ i) :
     slotProjEval j ψ p = coordDualEval (Function.update (fun i ↦ LinearMap.proj (p i)) j ψ) := rfl
+
 /-- Evaluation of `PiTensorProduct.slotProjEval` on `PiTensorProduct.coordSegreMap`. -/
 theorem slotProjEval_coordSegreMap (j : ι) (ψ : (κ j → ℝ) →ₗ[ℝ] ℝ) (p : ∀ i, κ i)
     (z : ∀ i, κ i → ℝ) :
@@ -181,15 +196,18 @@ theorem slotProjEval_coordSegreMap (j : ι) (ψ : (κ j → ℝ) →ₗ[ℝ] ℝ
   congr 1
   exact Finset.prod_congr rfl fun i hi ↦ by
     rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]; rfl
+
 /-- Smoothness ($C^\infty$) of `PiTensorProduct.slotProjEval`. -/
 theorem contDiff_slotProjEval (j : ι) (ψ : (κ j → ℝ) →ₗ[ℝ] ℝ) (p : ∀ i, κ i) :
     ContDiff ℝ ∞ (fun T : (∀ i, κ i) → ℝ ↦ slotProjEval j ψ p T) :=
   contDiff_coordDualEval (κ := κ) _
+
 /-- Two-slot coordinate contraction placing `ψ₁, ψ₂` at slots `i₁, i₂` and point evaluation `p i`
 at all other slots. -/
 def twoSlotProjEval (i₁ i₂ : ι) (ψ₁ : (κ i₁ → ℝ) →ₗ[ℝ] ℝ) (ψ₂ : (κ i₂ → ℝ) →ₗ[ℝ] ℝ)
     (p : ∀ i, κ i) : ((∀ i, κ i) → ℝ) →ₗ[ℝ] ℝ :=
   coordDualEval (Function.update (Function.update (fun i ↦ LinearMap.proj (p i)) i₁ ψ₁) i₂ ψ₂)
+
 /-- Application formula for `PiTensorProduct.twoSlotProjEval`. -/
 @[simp, grind =]
 theorem twoSlotProjEval_apply (i₁ i₂ : ι) (ψ₁ : (κ i₁ → ℝ) →ₗ[ℝ] ℝ) (ψ₂ : (κ i₂ → ℝ) →ₗ[ℝ] ℝ)
@@ -197,12 +215,14 @@ theorem twoSlotProjEval_apply (i₁ i₂ : ι) (ψ₁ : (κ i₁ → ℝ) →ₗ
     twoSlotProjEval i₁ i₂ ψ₁ ψ₂ p T =
       coordDualEval
         (Function.update (Function.update (fun i ↦ LinearMap.proj (p i)) i₁ ψ₁) i₂ ψ₂) T := rfl
+
 /-- Unfolding definition of `PiTensorProduct.twoSlotProjEval`. -/
 theorem twoSlotProjEval_def (i₁ i₂ : ι) (ψ₁ : (κ i₁ → ℝ) →ₗ[ℝ] ℝ) (ψ₂ : (κ i₂ → ℝ) →ₗ[ℝ] ℝ)
     (p : ∀ i, κ i) :
     twoSlotProjEval i₁ i₂ ψ₁ ψ₂ p =
       coordDualEval
         (Function.update (Function.update (fun i ↦ LinearMap.proj (p i)) i₁ ψ₁) i₂ ψ₂) := rfl
+
 /-- Evaluation of `PiTensorProduct.twoSlotProjEval` on `PiTensorProduct.coordSegreMap` for
 `i₁ ≠ i₂`. -/
 theorem twoSlotProjEval_coordSegreMap {i₁ i₂ : ι} (h12 : i₁ ≠ i₂)
@@ -220,11 +240,13 @@ theorem twoSlotProjEval_coordSegreMap {i₁ i₂ : ι} (h12 : i₁ ≠ i₂)
     have hi1 : i ≠ i₁ := (Finset.mem_erase.mp hi).1
     have hi2 : i ≠ i₂ := (Finset.mem_erase.mp (Finset.mem_erase.mp hi).2).1
     rw [Function.update_of_ne hi2, Function.update_of_ne hi1]; rfl
+
 /-- Smoothness ($C^\infty$) of `PiTensorProduct.twoSlotProjEval`. -/
 theorem contDiff_twoSlotProjEval (i₁ i₂ : ι) (ψ₁ : (κ i₁ → ℝ) →ₗ[ℝ] ℝ)
     (ψ₂ : (κ i₂ → ℝ) →ₗ[ℝ] ℝ) (p : ∀ i, κ i) :
     ContDiff ℝ ∞ (fun T : (∀ i, κ i) → ℝ ↦ twoSlotProjEval i₁ i₂ ψ₁ ψ₂ p T) :=
   contDiff_coordDualEval (κ := κ) _
+
 /-- Three-slot coordinate contraction placing `φ₀, φ₁, φ₂` at slots `i₀, i₁, i₂` and `fn i` at all
 remaining slots. -/
 def cayleyDual {i₀ i₁ i₂ : ι} (fn : ∀ i, (κ i → ℝ) →ₗ[ℝ] ℝ)
@@ -235,6 +257,7 @@ def cayleyDual {i₀ i₁ i₂ : ι} (fn : ∀ i, (κ i → ℝ) →ₗ[ℝ] ℝ
     else if h_1 : i = i₁ then h_1 ▸ φ₁
     else if h_2 : i = i₂ then h_2 ▸ φ₂
     else fn i
+
 /-- Application formula for `PiTensorProduct.cayleyDual`. -/
 @[simp, grind =]
 theorem cayleyDual_apply {i₀ i₁ i₂ : ι} (fn : ∀ i, (κ i → ℝ) →ₗ[ℝ] ℝ)
@@ -246,6 +269,7 @@ theorem cayleyDual_apply {i₀ i₁ i₂ : ι} (fn : ∀ i, (κ i → ℝ) →�
         else if h_1 : i = i₁ then h_1 ▸ φ₁
         else if h_2 : i = i₂ then h_2 ▸ φ₂
         else fn i) T := rfl
+
 /-- Unfolding definition of `PiTensorProduct.cayleyDual`. -/
 theorem cayleyDual_def {i₀ i₁ i₂ : ι} (fn : ∀ i, (κ i → ℝ) →ₗ[ℝ] ℝ)
     (φ₀ : (κ i₀ → ℝ) →ₗ[ℝ] ℝ) (φ₁ : (κ i₁ → ℝ) →ₗ[ℝ] ℝ) (φ₂ : (κ i₂ → ℝ) →ₗ[ℝ] ℝ) :
@@ -255,6 +279,7 @@ theorem cayleyDual_def {i₀ i₁ i₂ : ι} (fn : ∀ i, (κ i → ℝ) →ₗ[
         else if h_1 : i = i₁ then h_1 ▸ φ₁
         else if h_2 : i = i₂ then h_2 ▸ φ₂
         else fn i := rfl
+
 /-- Evaluation of `PiTensorProduct.cayleyDual` on `PiTensorProduct.coordSegreMap` for pairwise
 distinct slots `i₀, i₁, i₂`. -/
 theorem cayleyDual_coordSegreMap {i₀ i₁ i₂ : ι} (h01 : i₀ ≠ i₁) (h02 : i₀ ≠ i₂)
@@ -277,6 +302,7 @@ theorem cayleyDual_coordSegreMap {i₀ i₁ i₂ : ι} (h01 : i₀ ≠ i₁) (h0
   have hi1 : i ≠ i₁ := (Finset.mem_erase.mp (Finset.mem_erase.mp hi).2).1
   have hi0 : i ≠ i₀ := (Finset.mem_erase.mp (Finset.mem_erase.mp (Finset.mem_erase.mp hi).2).2).1
   simp [hi0, hi1, hi2]
+
 /-- Smoothness ($C^\infty$) of `PiTensorProduct.cayleyDual`. -/
 theorem contDiff_cayleyDual {i₀ i₁ i₂ : ι} (fn : ∀ i, (κ i → ℝ) →ₗ[ℝ] ℝ)
     (φ₀ : (κ i₀ → ℝ) →ₗ[ℝ] ℝ) (φ₁ : (κ i₁ → ℝ) →ₗ[ℝ] ℝ) (φ₂ : (κ i₂ → ℝ) →ₗ[ℝ] ℝ) :
@@ -298,11 +324,13 @@ Cayley's $2 \times 2 \times 2$ hyperdeterminant pencil. -/
 def cayleyQuadA (T : (∀ i, κ i) → ℝ) : ℝ :=
   cayleyDual fn α₀ α₁ α₂ T * cayleyDual fn β₀ β₁ α₂ T -
     cayleyDual fn α₀ β₁ α₂ T * cayleyDual fn β₀ α₁ α₂ T
+
 /-- Unfolding definition of `PiTensorProduct.cayleyQuadA`. -/
 theorem cayleyQuadA_def (T : (∀ i, κ i) → ℝ) :
     cayleyQuadA fn α₀ β₀ α₁ β₁ α₂ T =
       cayleyDual fn α₀ α₁ α₂ T * cayleyDual fn β₀ β₁ α₂ T -
         cayleyDual fn α₀ β₁ α₂ T * cayleyDual fn β₀ α₁ α₂ T := rfl
+
 /-- Linear coefficient $q_B(T) = m_{000} m_{111} + m_{001} m_{110} - m_{010} m_{101} -
 m_{011} m_{100}$ of Cayley's $2 \times 2 \times 2$ hyperdeterminant pencil. -/
 def cayleyQuadB (T : (∀ i, κ i) → ℝ) : ℝ :=
@@ -310,6 +338,7 @@ def cayleyQuadB (T : (∀ i, κ i) → ℝ) : ℝ :=
     cayleyDual fn α₀ α₁ β₂ T * cayleyDual fn β₀ β₁ α₂ T -
     cayleyDual fn α₀ β₁ α₂ T * cayleyDual fn β₀ α₁ β₂ T -
     cayleyDual fn α₀ β₁ β₂ T * cayleyDual fn β₀ α₁ α₂ T
+
 /-- Unfolding definition of `PiTensorProduct.cayleyQuadB`. -/
 theorem cayleyQuadB_def (T : (∀ i, κ i) → ℝ) :
     cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂ T =
@@ -317,26 +346,31 @@ theorem cayleyQuadB_def (T : (∀ i, κ i) → ℝ) :
         cayleyDual fn α₀ α₁ β₂ T * cayleyDual fn β₀ β₁ α₂ T -
         cayleyDual fn α₀ β₁ α₂ T * cayleyDual fn β₀ α₁ β₂ T -
         cayleyDual fn α₀ β₁ β₂ T * cayleyDual fn β₀ α₁ α₂ T := rfl
+
 /-- Constant coefficient $q_C(T) = m_{001}(T) m_{111}(T) - m_{011}(T) m_{101}(T)$ of Cayley's
 $2 \times 2 \times 2$ hyperdeterminant pencil. -/
 def cayleyQuadC (T : (∀ i, κ i) → ℝ) : ℝ :=
   cayleyDual fn α₀ α₁ β₂ T * cayleyDual fn β₀ β₁ β₂ T -
     cayleyDual fn α₀ β₁ β₂ T * cayleyDual fn β₀ α₁ β₂ T
+
 /-- Unfolding definition of `PiTensorProduct.cayleyQuadC`. -/
 theorem cayleyQuadC_def (T : (∀ i, κ i) → ℝ) :
     cayleyQuadC fn α₀ β₀ α₁ β₁ β₂ T =
       cayleyDual fn α₀ α₁ β₂ T * cayleyDual fn β₀ β₁ β₂ T -
         cayleyDual fn α₀ β₁ β₂ T * cayleyDual fn β₀ α₁ β₂ T := rfl
+
 /-- Cayley's $2 \times 2 \times 2$ hyperdeterminant discriminant
 $\Delta(T) = q_B(T)^2 - 4 q_A(T) q_C(T)$. -/
 def cayleyDisc (T : (∀ i, κ i) → ℝ) : ℝ :=
   cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂ T ^ 2 -
     4 * cayleyQuadA fn α₀ β₀ α₁ β₁ α₂ T * cayleyQuadC fn α₀ β₀ α₁ β₁ β₂ T
+
 /-- Unfolding definition of `PiTensorProduct.cayleyDisc`. -/
 theorem cayleyDisc_def (T : (∀ i, κ i) → ℝ) :
     cayleyDisc fn α₀ β₀ α₁ β₁ α₂ β₂ T =
       cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂ T ^ 2 -
         4 * cayleyQuadA fn α₀ β₀ α₁ β₁ α₂ T * cayleyQuadC fn α₀ β₀ α₁ β₁ β₂ T := rfl
+
 /-- Alternating branch bilinear form $B(X, Y)$ whose square equals `cayleyDisc` on rank-two sums
 `P(x) + P(y)`. -/
 def cayleyBranchBilin (X Y : (∀ i, κ i) → ℝ) : ℝ :=
@@ -348,6 +382,7 @@ def cayleyBranchBilin (X Y : (∀ i, κ i) → ℝ) : ℝ :=
     cayleyDual fn β₀ α₁ β₂ X * cayleyDual fn α₀ β₁ α₂ Y +
     cayleyDual fn β₀ β₁ α₂ X * cayleyDual fn α₀ α₁ β₂ Y -
     cayleyDual fn β₀ β₁ β₂ X * cayleyDual fn α₀ α₁ α₂ Y
+
 /-- Unfolding definition of `PiTensorProduct.cayleyBranchBilin`. -/
 theorem cayleyBranchBilin_def (X Y : (∀ i, κ i) → ℝ) :
     cayleyBranchBilin fn α₀ β₀ α₁ β₁ α₂ β₂ X Y =
@@ -359,25 +394,30 @@ theorem cayleyBranchBilin_def (X Y : (∀ i, κ i) → ℝ) :
         cayleyDual fn β₀ α₁ β₂ X * cayleyDual fn α₀ β₁ α₂ Y +
         cayleyDual fn β₀ β₁ α₂ X * cayleyDual fn α₀ α₁ β₂ Y -
         cayleyDual fn β₀ β₁ β₂ X * cayleyDual fn α₀ α₁ α₂ Y := rfl
+
 /-- Smoothness ($C^\infty$) of `PiTensorProduct.cayleyQuadA`. -/
 theorem contDiff_cayleyQuadA : ContDiff ℝ ∞ (cayleyQuadA fn α₀ β₀ α₁ β₁ α₂) :=
   ((contDiff_cayleyDual _ _ _ _).mul (contDiff_cayleyDual _ _ _ _)).sub
     ((contDiff_cayleyDual _ _ _ _).mul (contDiff_cayleyDual _ _ _ _))
+
 /-- Smoothness ($C^\infty$) of `PiTensorProduct.cayleyQuadB`. -/
 theorem contDiff_cayleyQuadB : ContDiff ℝ ∞ (cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂) :=
   ((((contDiff_cayleyDual _ _ _ _).mul (contDiff_cayleyDual _ _ _ _)).add
     ((contDiff_cayleyDual _ _ _ _).mul (contDiff_cayleyDual _ _ _ _))).sub
     ((contDiff_cayleyDual _ _ _ _).mul (contDiff_cayleyDual _ _ _ _))).sub
     ((contDiff_cayleyDual _ _ _ _).mul (contDiff_cayleyDual _ _ _ _))
+
 /-- Smoothness ($C^\infty$) of `PiTensorProduct.cayleyQuadC`. -/
 theorem contDiff_cayleyQuadC : ContDiff ℝ ∞ (cayleyQuadC fn α₀ β₀ α₁ β₁ β₂) :=
   ((contDiff_cayleyDual _ _ _ _).mul (contDiff_cayleyDual _ _ _ _)).sub
     ((contDiff_cayleyDual _ _ _ _).mul (contDiff_cayleyDual _ _ _ _))
+
 /-- Smoothness ($C^\infty$) of `PiTensorProduct.cayleyDisc`. -/
 theorem contDiff_cayleyDisc : ContDiff ℝ ∞ (cayleyDisc fn α₀ β₀ α₁ β₁ α₂ β₂) :=
   ((contDiff_cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂).pow 2).sub
     ((contDiff_const.mul (contDiff_cayleyQuadA fn α₀ β₀ α₁ β₁ α₂)).mul
       (contDiff_cayleyQuadC fn α₀ β₀ α₁ β₁ β₂))
+
 /-- Domain-restricted smoothness ($C^\infty$) of `cayleyBranchBilin` composed with `ContDiffOn`
 maps. -/
 theorem contDiffOn_cayleyBranchBilin_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -395,17 +435,20 @@ theorem contDiffOn_cayleyBranchBilin_comp {E : Type*} [NormedAddCommGroup E] [No
     ((hmL _ _ _).mul (hmR _ _ _))).add ((hmL _ _ _).mul (hmR _ _ _))).sub
     ((hmL _ _ _).mul (hmR _ _ _))).add ((hmL _ _ _).mul (hmR _ _ _))).add
     ((hmL _ _ _).mul (hmR _ _ _))).sub ((hmL _ _ _).mul (hmR _ _ _))
+
 /-- Smoothness ($C^\infty$) of `cayleyBranchBilin` composed with smooth maps. -/
 theorem contDiff_cayleyBranchBilin_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : E → ((∀ i, κ i) → ℝ)} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) :
     ContDiff ℝ ∞ (fun x ↦ cayleyBranchBilin fn α₀ β₀ α₁ β₁ α₂ β₂ (f x) (g x)) :=
   contDiffOn_univ.mp
     (contDiffOn_cayleyBranchBilin_comp fn α₀ β₀ α₁ β₁ α₂ β₂ hf.contDiffOn hg.contDiffOn)
+
 /-- Smoothness ($C^\infty$) of `PiTensorProduct.cayleyBranchBilin` on the product space. -/
 theorem contDiff_cayleyBranchBilin :
     ContDiff ℝ ∞ (fun p : ((∀ i, κ i) → ℝ) × ((∀ i, κ i) → ℝ) ↦
       cayleyBranchBilin fn α₀ β₀ α₁ β₁ α₂ β₂ p.1 p.2) :=
   contDiff_cayleyBranchBilin_comp fn α₀ β₀ α₁ β₁ α₂ β₂ contDiff_fst contDiff_snd
+
 /-- Continuity of `cayleyBranchBilin` composed with `ContinuousOn` maps. -/
 theorem continuousOn_cayleyBranchBilin_comp {α : Type*} [TopologicalSpace α]
     {f g : α → ((∀ i, κ i) → ℝ)} {s : Set α}
@@ -420,11 +463,13 @@ theorem continuousOn_cayleyBranchBilin_comp {α : Type*} [TopologicalSpace α]
   exact (((((((hm _ _ _ _ _ _).sub (hm _ _ _ _ _ _)).sub (hm _ _ _ _ _ _)).add
     (hm _ _ _ _ _ _)).sub (hm _ _ _ _ _ _)).add (hm _ _ _ _ _ _)).add
     (hm _ _ _ _ _ _)).sub (hm _ _ _ _ _ _)
+
 /-- Skew-symmetry $B(Y, X) = -B(X, Y)$ of `PiTensorProduct.cayleyBranchBilin`. -/
 theorem cayleyBranchBilin_swap (X Y : (∀ i, κ i) → ℝ) :
     cayleyBranchBilin fn α₀ β₀ α₁ β₁ α₂ β₂ Y X =
       -cayleyBranchBilin fn α₀ β₀ α₁ β₁ α₂ β₂ X Y := by
   dsimp only [cayleyBranchBilin]; ring
+
 private lemma cayley_pencil_eval_add_coordSegreMap
     (h01 : i₀ ≠ i₁) (h02 : i₀ ≠ i₂) (h12 : i₁ ≠ i₂) (x y : ∀ i, κ i → ℝ) :
     let Cx := ∏ i ∈ ((Finset.univ.erase i₀).erase i₁).erase i₂, fn i (x i)
@@ -456,6 +501,7 @@ private lemma cayley_pencil_eval_add_coordSegreMap
   · dsimp only [cayleyBranchBilin]
     simp only [X, Y, cayleyDual_coordSegreMap h01 h02 h12]
     exact cayley_branch_bilin _ _ _ _ a2x b2x _ _ _ _ c2y d2y
+
 /-- Discriminant factorization $\Delta(P(x) + P(y)) = B(P(x), P(y))^2$ on sums of two pure
 coordinate tensors when `i₀, i₁, i₂` are pairwise distinct. -/
 theorem cayleyDisc_add_coordSegreMap (h01 : i₀ ≠ i₁) (h02 : i₀ ≠ i₂) (h12 : i₁ ≠ i₂)
@@ -467,77 +513,94 @@ theorem cayleyDisc_add_coordSegreMap (h01 : i₀ ≠ i₁) (h02 : i₀ ≠ i₂)
     cayley_pencil_eval_add_coordSegreMap fn α₀ β₀ α₁ β₁ α₂ β₂ h01 h02 h12 x y
   rw [cayleyDisc_def, hbr_eq]
   exact cayley_quad_disc hqA_eq hqB_eq hqC_eq
+
 /-- Signed square root $q_S(T) = \sigma_0 \sqrt{\Delta(T)}$ of Cayley's discriminant. -/
 noncomputable def cayleyQuadSqrt (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) : ℝ :=
   sgn₀ * √(cayleyDisc fn α₀ β₀ α₁ β₁ α₂ β₂ T)
+
 /-- Unfolding definition of `PiTensorProduct.cayleyQuadSqrt`. -/
 theorem cayleyQuadSqrt_def (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) :
     cayleyQuadSqrt fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T = sgn₀ * √(cayleyDisc fn α₀ β₀ α₁ β₁ α₂ β₂ T) := rfl
+
 /-- Left decoupling root $t_X(T) = -2 q_A(T) / (q_B(T) + q_S(T))$ annihilating $y_{i_2}$. -/
 noncomputable def cayleyRootLeft (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) : ℝ :=
   -2 * cayleyQuadA fn α₀ β₀ α₁ β₁ α₂ T /
     (cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂ T + cayleyQuadSqrt fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T)
+
 /-- Unfolding definition of `PiTensorProduct.cayleyRootLeft`. -/
 theorem cayleyRootLeft_def (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) :
     cayleyRootLeft fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T =
       -2 * cayleyQuadA fn α₀ β₀ α₁ β₁ α₂ T /
         (cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂ T + cayleyQuadSqrt fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T) := rfl
+
 /-- Right decoupling root $s_Y(T) = -2 q_C(T) / (q_B(T) + q_S(T))$ annihilating $x_{i_2}$. -/
 noncomputable def cayleyRootRight (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) : ℝ :=
   -2 * cayleyQuadC fn α₀ β₀ α₁ β₁ β₂ T /
     (cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂ T + cayleyQuadSqrt fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T)
+
 /-- Unfolding definition of `PiTensorProduct.cayleyRootRight`. -/
 theorem cayleyRootRight_def (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) :
     cayleyRootRight fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T =
       -2 * cayleyQuadC fn α₀ β₀ α₁ β₁ β₂ T /
         (cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂ T + cayleyQuadSqrt fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T) := rfl
+
 /-- Slot-`i₁` denominator contraction $N_{X,1}(T)$ at anchor `b` after annihilating $P(x)$ at
 slot `i₂`. -/
 noncomputable def cayleyNumX1 (b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) : ℝ :=
   cayleyRootRight fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T * twoSlotProjEval i₁ i₂ β₁ α₂ b T +
     twoSlotProjEval i₁ i₂ β₁ β₂ b T
+
 /-- Unfolding definition of `PiTensorProduct.cayleyNumX1`. -/
 theorem cayleyNumX1_def (b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) :
     cayleyNumX1 fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T =
       cayleyRootRight fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T * twoSlotProjEval i₁ i₂ β₁ α₂ b T +
         twoSlotProjEval i₁ i₂ β₁ β₂ b T := rfl
+
 /-- Slot-`i₁` numerator contraction $D_{X,1}(T)$ at anchor `b` after annihilating $P(x)$ at
 slot `i₂`. -/
 noncomputable def cayleyDenX1 (b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) : ℝ :=
   cayleyRootRight fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T * twoSlotProjEval i₁ i₂ α₁ α₂ b T +
     twoSlotProjEval i₁ i₂ α₁ β₂ b T
+
 /-- Unfolding definition of `PiTensorProduct.cayleyDenX1`. -/
 theorem cayleyDenX1_def (b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) :
     cayleyDenX1 fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T =
       cayleyRootRight fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T * twoSlotProjEval i₁ i₂ α₁ α₂ b T +
         twoSlotProjEval i₁ i₂ α₁ β₂ b T := rfl
+
 /-- Slot-`i₁` decoupling ratio $t_{X,1}(T) = -D_{X,1}(T) / N_{X,1}(T)$ annihilating $y_{i_1}$. -/
 noncomputable def cayleyRootSlotOne (b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) : ℝ :=
   -cayleyDenX1 fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T / cayleyNumX1 fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T
+
 /-- Unfolding definition of `PiTensorProduct.cayleyRootSlotOne`. -/
 theorem cayleyRootSlotOne_def (b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) :
     cayleyRootSlotOne fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T =
       -cayleyDenX1 fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T /
         cayleyNumX1 fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T := rfl
+
 /-- Single-slot `i₂` contraction $V_X(T)_p$ annihilating $P(y)$ via $\alpha_2 + t_X(T) \beta_2$. -/
 noncomputable def cayleySliceVX (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) (p : ∀ i, κ i) : ℝ :=
   slotProjEval i₂ α₂ p T + cayleyRootLeft fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T * slotProjEval i₂ β₂ p T
+
 /-- Unfolding definition of `PiTensorProduct.cayleySliceVX`. -/
 theorem cayleySliceVX_def (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) (p : ∀ i, κ i) :
     cayleySliceVX fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T p =
       slotProjEval i₂ α₂ p T +
         cayleyRootLeft fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T * slotProjEval i₂ β₂ p T := rfl
+
 /-- Single-slot `i₁` contraction $W_X(T)_p$ annihilating $P(y)$ via
 $\alpha_1 + t_{X,1}(T) \beta_1$. -/
 noncomputable def cayleySliceWX (b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ)
     (p : ∀ i, κ i) : ℝ :=
   slotProjEval i₁ α₁ p T +
     cayleyRootSlotOne fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T * slotProjEval i₁ β₁ p T
+
 /-- Unfolding definition of `PiTensorProduct.cayleySliceWX`. -/
 theorem cayleySliceWX_def (b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) (p : ∀ i, κ i) :
     cayleySliceWX fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T p =
       slotProjEval i₁ α₁ p T +
         cayleyRootSlotOne fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T * slotProjEval i₁ β₁ p T := rfl
+
 /-- Two-slot `(i₁, i₂)` normalizing scalar contraction $Z_X(T)$ at anchor `a`. -/
 noncomputable def cayleyNormZX (a b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) : ℝ :=
   (twoSlotProjEval i₁ i₂ α₁ α₂ a T +
@@ -545,6 +608,7 @@ noncomputable def cayleyNormZX (a b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, �
     cayleyRootSlotOne fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T *
       (twoSlotProjEval i₁ i₂ β₁ α₂ a T +
         cayleyRootLeft fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T * twoSlotProjEval i₁ i₂ β₁ β₂ a T)
+
 /-- Unfolding definition of `PiTensorProduct.cayleyNormZX`. -/
 theorem cayleyNormZX_def (a b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) :
     cayleyNormZX fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T =
@@ -553,6 +617,7 @@ theorem cayleyNormZX_def (a b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) �
         cayleyRootSlotOne fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T *
           (twoSlotProjEval i₁ i₂ β₁ α₂ a T +
             cayleyRootLeft fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T * twoSlotProjEval i₁ i₂ β₁ β₂ a T) := rfl
+
 /-- Recovered first rank-one summand
 $X_{\mathrm{rec}}(T)_p = V_X(T)_p \, W_X(T)_{a[i_2 \mapsto p_{i_2}]} / Z_X(T)$. -/
 noncomputable def cayleyRecLeft (a b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) : (∀ i, κ i) → ℝ :=
@@ -560,6 +625,7 @@ noncomputable def cayleyRecLeft (a b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, 
     cayleySliceVX fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T p *
       cayleySliceWX fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T (Function.update a i₂ (p i₂)) /
       cayleyNormZX fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T
+
 /-- Unfolding definition of `PiTensorProduct.cayleyRecLeft`. -/
 theorem cayleyRecLeft_def (a b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) :
     cayleyRecLeft fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T =
@@ -567,24 +633,29 @@ theorem cayleyRecLeft_def (a b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) 
         cayleySliceVX fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T p *
           cayleySliceWX fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T (Function.update a i₂ (p i₂)) /
           cayleyNormZX fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T := rfl
+
 /-- Recovered second rank-one summand $Y_{\mathrm{rec}}(T) = T - X_{\mathrm{rec}}(T)$. -/
 noncomputable def cayleyRecRight (a b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) :
     (∀ i, κ i) → ℝ := T - cayleyRecLeft fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T
+
 /-- Unfolding definition of `PiTensorProduct.cayleyRecRight`. -/
 theorem cayleyRecRight_def (a b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) :
     cayleyRecRight fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T =
       T - cayleyRecLeft fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T := rfl
+
 /-- Decomposition identity $X_{\mathrm{rec}}(T) + Y_{\mathrm{rec}}(T) = T$. -/
 @[simp, grind =]
 theorem cayleyRecLeft_add_cayleyRecRight (a b : ∀ i, κ i) (sgn₀ : ℝ) (T : (∀ i, κ i) → ℝ) :
     cayleyRecLeft fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T +
       cayleyRecRight fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T = T := add_sub_cancel _ _
+
 /-- Open validity set on which $\Delta(T) > 0$ and all decoupling denominators are nonzero. -/
 def cayleyValidSet (a b : ∀ i, κ i) (sgn₀ : ℝ) : Set ((∀ i, κ i) → ℝ) :=
   {T | 0 < cayleyDisc fn α₀ β₀ α₁ β₁ α₂ β₂ T ∧
     cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂ T + cayleyQuadSqrt fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T ≠ 0 ∧
     cayleyNumX1 fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T ≠ 0 ∧
     cayleyNormZX fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T ≠ 0}
+
 /-- Unfolding definition of `PiTensorProduct.cayleyValidSet`. -/
 theorem cayleyValidSet_def (a b : ∀ i, κ i) (sgn₀ : ℝ) :
     cayleyValidSet fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ =
@@ -592,6 +663,7 @@ theorem cayleyValidSet_def (a b : ∀ i, κ i) (sgn₀ : ℝ) :
         cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂ T + cayleyQuadSqrt fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T ≠ 0 ∧
         cayleyNumX1 fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T ≠ 0 ∧
         cayleyNormZX fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T ≠ 0} := rfl
+
 /-- Membership characterization of `PiTensorProduct.cayleyValidSet`. -/
 @[grind =]
 theorem mem_cayleyValidSet_iff {a b : ∀ i, κ i} {sgn₀ : ℝ} {T : (∀ i, κ i) → ℝ} :
@@ -600,6 +672,7 @@ theorem mem_cayleyValidSet_iff {a b : ∀ i, κ i} {sgn₀ : ℝ} {T : (∀ i, �
       cayleyQuadB fn α₀ β₀ α₁ β₁ α₂ β₂ T + cayleyQuadSqrt fn α₀ β₀ α₁ β₁ α₂ β₂ sgn₀ T ≠ 0 ∧
       cayleyNumX1 fn α₀ β₀ α₁ β₁ α₂ β₂ b sgn₀ T ≠ 0 ∧
       cayleyNormZX fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀ T ≠ 0 := Iff.rfl
+
 /-- Openness of `PiTensorProduct.cayleyValidSet` in `(∀ i, κ i) → ℝ`. -/
 theorem isOpen_cayleyValidSet (a b : ∀ i, κ i) (sgn₀ : ℝ) :
     IsOpen (cayleyValidSet fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀) := by
@@ -656,6 +729,7 @@ theorem isOpen_cayleyValidSet (a b : ∀ i, κ i) (sgn₀ : ℝ) :
     tauto
   rw [heq]
   exact h1.inter h4
+
 /-- Smoothness ($C^\infty$) of `PiTensorProduct.cayleyRecLeft` on
 `PiTensorProduct.cayleyValidSet`. -/
 theorem contDiffOn_cayleyRecLeft (a b : ∀ i, κ i) (sgn₀ : ℝ) :
@@ -691,12 +765,14 @@ theorem contDiffOn_cayleyRecLeft (a b : ∀ i, κ i) (sgn₀ : ℝ) :
       (htX1.mul ((contDiff_twoSlotProjEval _ _ _ _ _).contDiffOn.add
         (htX.mul (contDiff_twoSlotProjEval _ _ _ _ _).contDiffOn)))
   exact contDiffOn_pi.mpr fun p ↦ ((hVX p).mul (hWX _)).div hZX fun _ h ↦ h.2.2.2
+
 /-- Smoothness ($C^\infty$) of `PiTensorProduct.cayleyRecRight` on
 `PiTensorProduct.cayleyValidSet`. -/
 theorem contDiffOn_cayleyRecRight (a b : ∀ i, κ i) (sgn₀ : ℝ) :
     ContDiffOn ℝ ∞ (cayleyRecRight fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀)
       (cayleyValidSet fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀) :=
   contDiffOn_id.sub (contDiffOn_cayleyRecLeft fn α₀ β₀ α₁ β₁ α₂ β₂ a b sgn₀)
+
 /-- Exact algebraic summand recovery: whenever $T = P(x) + P(y)$ satisfies
 $\sigma_0 B(P(x), P(y)) > 0$ and has nonvanishing decoupling denominators, `cayleyRecLeft` and
 `cayleyRecRight` recover $P(x)$ and $P(y)$ respectively. -/
@@ -836,6 +912,7 @@ theorem cayleyRecover_coordSegreMap {a b : ∀ i, κ i} {sgn₀ : ℝ}
         ∏ i, x i (p i) := Finset.mul_prod_erase Finset.univ (fun i ↦ x i (p i)) (Finset.mem_univ _)
     rw [← hfull_prod]; ring
   exact ⟨hxRec_eq, by dsimp only [cayleyRecRight, T]; rw [hxRec_eq, add_sub_cancel_left]⟩
+
 /-- Basepoint validity and exact summand recovery at a biorthogonal rank-two basepoint
 $T_0 = P(h_0) + P(g_0)$. -/
 theorem cayleyBasepoint_valid {a b : ∀ i, κ i} {sgn₀ : ℝ}

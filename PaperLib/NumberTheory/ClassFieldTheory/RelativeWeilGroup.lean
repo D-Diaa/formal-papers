@@ -382,7 +382,7 @@ variable (K L : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarch
   [Field L] [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L] [Algebra K L]
   [ValuativeExtension K L] [FiniteDimensional K L] (ι : L →ₐ[K] SeparableClosure K)
 
-/-- **Norm compatibility of the local Weil Artin map**: `weilTransferAbelianization` maps
+/-- **Norm compatibility of the local Weil Artin map**: `weilTransferAbelianization K L ι` maps
 `weilArtinMap L y` to `weilArtinMap K (Algebra.normUnits K y)`. -/
 @[simp, grind =] theorem weilTransferAbelianization_weilArtinMap (y : Lˣ) :
     weilTransferAbelianization K L ι (weilArtinMap L y) =

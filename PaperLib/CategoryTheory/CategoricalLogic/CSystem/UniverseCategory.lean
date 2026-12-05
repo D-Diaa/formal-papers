@@ -110,14 +110,19 @@ noncomputable def ofPullbacks : CategoryUniverse C where
   isPullback f := IsPullback.of_hasPullback f p
 
 @[simp] lemma ofPullbacks_baseObj : (ofPullbacks p).baseObj = U := rfl
+
 @[simp] lemma ofPullbacks_totalObj : (ofPullbacks p).totalObj = U' := rfl
+
 @[simp] lemma ofPullbacks_proj : (ofPullbacks p).proj = p := rfl
+
 @[simp] lemma ofPullbacks_pt : (ofPullbacks p).pt = Limits.terminal C := rfl
 
 @[simp] lemma ofPullbacks_pullbackObj {X : C} (f : X ⟶ U) :
     (ofPullbacks p).pullbackObj f = Limits.pullback f p := rfl
+
 @[simp] lemma ofPullbacks_pullbackFst {X : C} (f : X ⟶ U) :
     (ofPullbacks p).pullbackFst f = Limits.pullback.fst f p := rfl
+
 @[simp] lemma ofPullbacks_pullbackSnd {X : C} (f : X ⟶ U) :
     (ofPullbacks p).pullbackSnd f = Limits.pullback.snd f p := rfl
 
@@ -298,7 +303,9 @@ def id : CategoryUniverseHom U U where
   isPullbackUniverse := IsPullback.id_vert U.proj
 
 @[simp] lemma id_toFunctor : (id U).toFunctor = 𝟭 C := rfl
+
 @[simp] lemma id_mapBase : (id U).mapBase = 𝟙 U.baseObj := rfl
+
 @[simp] lemma id_mapTotal : (id U).mapTotal = 𝟙 U.totalObj := rfl
 
 end Id
@@ -329,7 +336,9 @@ def comp : CategoryUniverseHom U W where
     (Ψ.preservesPullback_of_isPullback Φ.isPullbackUniverse).paste_vert Ψ.isPullbackUniverse
 
 @[simp] lemma comp_toFunctor : (Φ.comp Ψ).toFunctor = Φ.toFunctor ⋙ Ψ.toFunctor := rfl
+
 @[simp] lemma comp_mapBase : (Φ.comp Ψ).mapBase = Ψ.toFunctor.map Φ.mapBase ≫ Ψ.mapBase := rfl
+
 @[simp] lemma comp_mapTotal : (Φ.comp Ψ).mapTotal = Ψ.toFunctor.map Φ.mapTotal ≫ Ψ.mapTotal := rfl
 
 end Comp
@@ -355,8 +364,10 @@ noncomputable def ofPreservesFiniteLimits :
 
 @[simp] lemma ofPreservesFiniteLimits_toFunctor :
     (ofPreservesFiniteLimits Φ U).toFunctor = Φ := rfl
+
 @[simp] lemma ofPreservesFiniteLimits_mapBase :
     (ofPreservesFiniteLimits Φ U).mapBase = 𝟙 (Φ.obj U.baseObj) := rfl
+
 @[simp] lemma ofPreservesFiniteLimits_mapTotal :
     (ofPreservesFiniteLimits Φ U).mapTotal = 𝟙 (Φ.obj U.totalObj) := rfl
 
@@ -416,9 +427,12 @@ def snoc (Γ : GeneratedCCat U) (f : Γ.intObj ⟶ U.baseObj) : GeneratedCCat U 
   ⟨Γ.len + 1, ⟨Γ.obj, f⟩⟩
 
 @[simp] lemma nil_len : (nil U).len = 0 := rfl
+
 @[simp] lemma snoc_len (Γ : GeneratedCCat U) (f : Γ.intObj ⟶ U.baseObj) :
     (Γ.snoc f).len = Γ.len + 1 := rfl
+
 @[simp] lemma intObj_nil : (nil U).intObj = U.pt := rfl
+
 @[simp] lemma intObj_snoc (Γ : GeneratedCCat U) (f : Γ.intObj ⟶ U.baseObj) :
     (Γ.snoc f).intObj = U.pullbackObj f := rfl
 
@@ -451,6 +465,7 @@ def int (U : CategoryUniverse C) : GeneratedCCat U ⥤ C where
 
 @[simp]
 lemma int_obj (U : CategoryUniverse C) (Γ : GeneratedCCat U) : (int U).obj Γ = Γ.intObj := rfl
+
 @[simp] lemma int_map (U : CategoryUniverse C) {Γ Δ : GeneratedCCat U} (f : Γ ⟶ Δ) :
     (int U).map f = f := rfl
 
@@ -626,17 +641,25 @@ namespace GeneratedCCat
 variable {C : Type u} [Category.{v} C] {U : CategoryUniverse C}
 
 @[simp] lemma len_eq (Γ : GeneratedCCat U) : C0SystemCat.len Γ = Γ.len := rfl
+
 @[simp] lemma pt_eq_nil : (C0SystemCat.pt : GeneratedCCat U) = nil U := rfl
+
 @[simp] lemma ft_nil : C0SystemCat.ft (nil U) = nil U := rfl
+
 @[simp] lemma ft_snoc (Γ : GeneratedCCat U) (f : Γ.intObj ⟶ U.baseObj) :
     C0SystemCat.ft (Γ.snoc f) = Γ := rfl
+
 @[simp] lemma proj_nil : C0SystemCat.proj (nil U) = 𝟙 (nil U) := rfl
+
 @[simp] lemma proj_snoc (Γ : GeneratedCCat U) (f : Γ.intObj ⟶ U.baseObj) :
     C0SystemCat.proj (Γ.snoc f) = (U.pullbackFst f : (Γ.snoc f) ⟶ Γ) := rfl
+
 @[simp] lemma baseMap_snoc (Γ : GeneratedCCat U) (f : Γ.intObj ⟶ U.baseObj) :
     baseMap (X := Γ.snoc f) (Nat.succ_pos _) = f := rfl
+
 @[simp] lemma pullbackObj_snoc {Γ Y : GeneratedCCat U} (h : Γ.intObj ⟶ U.baseObj) (f : Y ⟶ Γ) :
     C0SystemCat.pullbackObj (X := Γ.snoc h) (Nat.succ_pos _) f = Y.snoc (f ≫ h) := rfl
+
 @[simp] lemma qHom_snoc {Γ Y : GeneratedCCat U} (h : Γ.intObj ⟶ U.baseObj) (f : Y ⟶ Γ) :
     C0SystemCat.qHom (X := Γ.snoc h) (Nat.succ_pos _) f =
       (U.pullbackMap f h : Y.snoc (f ≫ h) ⟶ Γ.snoc h) := rfl
@@ -799,15 +822,19 @@ noncomputable def generatedMapObjAndIso (Γ : GeneratedCCat U) :
 
 @[simp] lemma generatedMapObjAndIso_len (Γ : GeneratedCCat U) :
     (generatedMapObjAndIso Φ Γ).1.len = Γ.len := rfl
+
 @[simp] lemma generatedMapObjAndIso_nil_fst :
     (generatedMapObjAndIso Φ (GeneratedCCat.nil U)).1 = GeneratedCCat.nil V := rfl
+
 lemma generatedMapObjAndIso_nil_snd :
     (generatedMapObjAndIso Φ (GeneratedCCat.nil U)).2 =
       V.isTerminalPt.uniqueUpToIso Φ.isTerminalMapPt := rfl
+
 @[simp] lemma generatedMapObjAndIso_snoc_fst (Γ : GeneratedCCat U) (f : Γ.intObj ⟶ U.baseObj) :
     (generatedMapObjAndIso Φ (Γ.snoc f)).1 =
       (generatedMapObjAndIso Φ Γ).1.snoc
         ((generatedMapObjAndIso Φ Γ).2.hom ≫ Φ.toFunctor.map f ≫ Φ.mapBase) := rfl
+
 @[simp] lemma generatedMapObjAndIso_ft (Γ : GeneratedCCat U) :
     (generatedMapObjAndIso Φ (C0SystemCat.ft Γ)).1 =
       C0SystemCat.ft (generatedMapObjAndIso Φ Γ).1 := by
@@ -1083,6 +1110,7 @@ noncomputable def generatedMapHom : CSystemHom (GeneratedCCat U) (GeneratedCCat 
 
 @[simp] lemma generatedMapHom_obj (Γ : GeneratedCCat U) :
     (generatedMapHom Φ).toFunctor.obj Γ = (generatedMapObjAndIso Φ Γ).1 := rfl
+
 @[simp] lemma generatedMapHom_map {Γ Δ : GeneratedCCat U} (m : Γ ⟶ Δ) :
     (generatedMapHom Φ).toFunctor.map m =
       ((generatedMapObjAndIso Φ Γ).2.hom ≫ Φ.toFunctor.map m ≫
@@ -1102,6 +1130,7 @@ noncomputable def generatedMapNatIso :
 
 @[reassoc (attr := simp)] lemma generatedMapNatIso_hom_app (Γ : GeneratedCCat U) :
     (generatedMapNatIso Φ).hom.app Γ = (generatedMapObjAndIso Φ Γ).2.hom := rfl
+
 @[reassoc (attr := simp)] lemma generatedMapNatIso_inv_app (Γ : GeneratedCCat U) :
     (generatedMapNatIso Φ).inv.app Γ = (generatedMapObjAndIso Φ Γ).2.inv := rfl
 

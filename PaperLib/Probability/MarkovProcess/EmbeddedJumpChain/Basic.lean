@@ -179,11 +179,13 @@ otherwise. -/
 @[expose] noncomputable def ctmcStationaryDist (Q : Matrix S S ℝ) : S → ℝ :=
   @dite _ (∃! π : S → ℝ, IsProbDist π ∧ π ᵥ* Q = 0) (Classical.propDecidable _)
     (fun h ↦ h.choose) (fun _ ↦ 0)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.ctmcStationaryDist`. -/
 theorem ctmcStationaryDist_def (Q : Matrix S S ℝ) :
     ctmcStationaryDist Q =
       @dite _ (∃! π : S → ℝ, IsProbDist π ∧ π ᵥ* Q = 0) (Classical.propDecidable _)
         (fun h ↦ h.choose) (fun _ ↦ 0) := rfl
+
 /-- When `Q` does not admit a unique stationary probability distribution, `ctmcStationaryDist Q`
 is the zero vector. -/
 theorem ctmcStationaryDist_eq_zero_of_not_existsUnique {Q : Matrix S S ℝ}
@@ -199,18 +201,21 @@ theorem isProbDist_ctmcStationaryDist {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGener
     (hIrr : Q.offDiagPart.IsIrreducible) : IsProbDist (ctmcStationaryDist Q) := by
   have hex := hQ.existsUnique_stationary_isProbDist_of_isIrreducible hIrr
   rw [ctmcStationaryDist_def, dite_eq_left hex]; exact hex.choose_spec.1.1
+
 /-- For an irreducible finite-state Markov generator on a nonempty state space,
 `ctmcStationaryDist Q` is stationary (`ctmcStationaryDist Q ᵥ* Q = 0`). -/
 theorem ctmcStationaryDist_vecMul_eq_zero {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator)
     (hIrr : Q.offDiagPart.IsIrreducible) : ctmcStationaryDist Q ᵥ* Q = 0 := by
   have hex := hQ.existsUnique_stationary_isProbDist_of_isIrreducible hIrr
   rw [ctmcStationaryDist_def, dite_eq_left hex]; exact hex.choose_spec.1.2
+
 /-- Every coordinate of `ctmcStationaryDist Q` is strictly positive for an irreducible Markov
 generator on a nonempty finite state space. -/
 theorem ctmcStationaryDist_pos {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator)
     (hIrr : Q.offDiagPart.IsIrreducible) (i : S) : 0 < ctmcStationaryDist Q i :=
   hQ.pos_of_isStationary_isProbDist_of_isIrreducible hIrr
     (isProbDist_ctmcStationaryDist hQ hIrr) (ctmcStationaryDist_vecMul_eq_zero hQ hIrr) i
+
 /-- Any stationary probability distribution `π` of an irreducible Markov generator on a nonempty
 finite state space coincides with `ctmcStationaryDist Q`. -/
 theorem eq_ctmcStationaryDist_of_stationary {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator)
@@ -232,18 +237,23 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 off the diagonal). -/
 @[expose] noncomputable def embeddedJumpChain (Q : Matrix S S ℝ) : Matrix S S ℝ :=
   Matrix.of fun i j ↦ Q.offDiagPart i j / Q.departureRate i
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.embeddedJumpChain`. -/
 theorem embeddedJumpChain_def (Q : Matrix S S ℝ) :
     embeddedJumpChain Q = Matrix.of fun i j ↦ Q.offDiagPart i j / Q.departureRate i := rfl
+
 /-- Entrywise evaluation of `PaperLib.ProbabilityTheory.embeddedJumpChain`. -/
 @[simp, grind =] theorem embeddedJumpChain_apply (Q : Matrix S S ℝ) (i j : S) :
     embeddedJumpChain Q i j = Q.offDiagPart i j / Q.departureRate i := rfl
+
 /-- Every diagonal entry of `embeddedJumpChain Q` vanishes. -/
 @[grind =] theorem embeddedJumpChain_diag (Q : Matrix S S ℝ) (i : S) :
     embeddedJumpChain Q i i = 0 := by simp
+
 /-- Off-diagonal entry of `embeddedJumpChain Q`: `Q i j / Q.departureRate i` for `i ≠ j`. -/
 theorem embeddedJumpChain_of_ne (Q : Matrix S S ℝ) {i j : S} (hij : i ≠ j) :
     embeddedJumpChain Q i j = Q i j / Q.departureRate i := by simp [hij]
+
 /-- The embedded jump chain of the zero matrix is the zero matrix. -/
 @[simp, grind =] theorem embeddedJumpChain_zero : embeddedJumpChain (0 : Matrix S S ℝ) = 0 := by
   ext i j; by_cases hij : i = j <;> simp [hij]
@@ -387,11 +397,13 @@ returns the unique probability distribution `ψ : S → ℝ` satisfying
 @[expose] noncomputable def jumpChainStationaryDist (Q : Matrix S S ℝ) : S → ℝ :=
   @dite _ (∃! ψ : S → ℝ, IsProbDist ψ ∧ IsStationaryMeasure (embeddedJumpChain Q) ψ)
     (Classical.propDecidable _) (fun h ↦ h.choose) (fun _ ↦ 0)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.jumpChainStationaryDist`. -/
 theorem jumpChainStationaryDist_def (Q : Matrix S S ℝ) :
     jumpChainStationaryDist Q =
       @dite _ (∃! ψ : S → ℝ, IsProbDist ψ ∧ IsStationaryMeasure (embeddedJumpChain Q) ψ)
         (Classical.propDecidable _) (fun h ↦ h.choose) (fun _ ↦ 0) := rfl
+
 /-- When `embeddedJumpChain Q` does not admit a unique stationary probability distribution,
 `jumpChainStationaryDist Q` equals `0`. -/
 theorem jumpChainStationaryDist_eq_zero_of_not_existsUnique {Q : Matrix S S ℝ}
@@ -410,6 +422,7 @@ theorem isProbDist_jumpChainStationaryDist {Q : Matrix S S ℝ} (hQ : Q.IsMarkov
     (IsMarkovGenerator.isStochasticMatrix_embeddedJumpChain hQ hIrr)
     (IsMarkovGenerator.isIrreducible_embeddedJumpChain hQ hIrr)
   rw [jumpChainStationaryDist_def, dite_eq_left hex]; exact hex.choose_spec.1.1
+
 /-- For an irreducible finite-state Markov generator on a nonempty state space,
 `jumpChainStationaryDist Q` is a stationary measure for `embeddedJumpChain Q`. -/
 theorem isStationaryMeasure_jumpChainStationaryDist {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator)
@@ -419,6 +432,7 @@ theorem isStationaryMeasure_jumpChainStationaryDist {Q : Matrix S S ℝ} (hQ : Q
     (IsMarkovGenerator.isStochasticMatrix_embeddedJumpChain hQ hIrr)
     (IsMarkovGenerator.isIrreducible_embeddedJumpChain hQ hIrr)
   rw [jumpChainStationaryDist_def, dite_eq_left hex]; exact hex.choose_spec.1.2
+
 /-- Every coordinate of `jumpChainStationaryDist Q` is strictly positive for an irreducible Markov
 generator on a nonempty finite state space. -/
 theorem jumpChainStationaryDist_pos {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator)
@@ -428,6 +442,7 @@ theorem jumpChainStationaryDist_pos {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerat
     (IsMarkovGenerator.isIrreducible_embeddedJumpChain hQ hIrr)
     (isProbDist_jumpChainStationaryDist hQ hIrr)
     (isStationaryMeasure_jumpChainStationaryDist hQ hIrr) i
+
 /-- Any stationary probability distribution `ψ` of `embeddedJumpChain Q` for an irreducible Markov
 generator on a nonempty finite state space coincides with `jumpChainStationaryDist Q`. -/
 theorem eq_jumpChainStationaryDist_of_stationary {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator)
@@ -553,15 +568,19 @@ departure-rate vector `q : S → ℝ`, with diagonal `-q i` and off-diagonal `P 
 @[expose] noncomputable def ctmcGeneratorOfJumpChain (P : Matrix S S ℝ) (q : S → ℝ) :
     Matrix S S ℝ :=
   Matrix.of fun i j ↦ if i = j then -q i else P i j * q i
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.ctmcGeneratorOfJumpChain`. -/
 theorem ctmcGeneratorOfJumpChain_def (P : Matrix S S ℝ) (q : S → ℝ) :
     ctmcGeneratorOfJumpChain P q = Matrix.of fun i j ↦ if i = j then -q i else P i j * q i := rfl
+
 /-- Entrywise evaluation of `PaperLib.ProbabilityTheory.ctmcGeneratorOfJumpChain`. -/
 @[simp, grind =] theorem ctmcGeneratorOfJumpChain_apply (P : Matrix S S ℝ) (q : S → ℝ) (i j : S) :
     ctmcGeneratorOfJumpChain P q i j = if i = j then -q i else P i j * q i := rfl
+
 /-- Diagonal entry of `ctmcGeneratorOfJumpChain P q`. -/
 @[grind =] theorem ctmcGeneratorOfJumpChain_diag (P : Matrix S S ℝ) (q : S → ℝ) (i : S) :
     ctmcGeneratorOfJumpChain P q i i = -q i := by simp
+
 /-- Off-diagonal entry of `ctmcGeneratorOfJumpChain P q` (`i ≠ j`). -/
 theorem ctmcGeneratorOfJumpChain_of_ne (P : Matrix S S ℝ) (q : S → ℝ) {i j : S} (hij : i ≠ j) :
     ctmcGeneratorOfJumpChain P q i j = P i j * q i := by simp [hij]
@@ -663,6 +682,7 @@ section Witnesses
 /-- Asymmetric two-state Markov generator `Q = [[-1, 1], [2, -2]]` on `Fin 2`. -/
 @[expose] def asymFlipGeneratorFinTwo : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 then (if j = 0 then -1 else 1) else (if j = 0 then 2 else -2)
+
 /-- Entrywise evaluation of `PaperLib.ProbabilityTheory.asymFlipGeneratorFinTwo`. -/
 @[simp, grind =] theorem asymFlipGeneratorFinTwo_apply (i j : Fin 2) :
     asymFlipGeneratorFinTwo i j =
@@ -762,6 +782,7 @@ embedded jump chain is irreducible but not doubly stochastic. -/
     if i = 0 then (if j = 0 then -1 else if j = 1 then 1 else 0)
     else if i = 1 then (if j = 1 then -2 else 1)
     else (if j = 0 then 1 else if j = 2 then -1 else 0)
+
 /-- Entrywise evaluation of `PaperLib.ProbabilityTheory.asymmetricGeneratorFinThree`. -/
 @[simp, grind =] theorem asymmetricGeneratorFinThree_apply (i j : Fin 3) :
     asymmetricGeneratorFinThree i j =

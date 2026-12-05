@@ -695,11 +695,13 @@ theorem upperSemicontinuousWithinAt_mixedIntQuadVal_projSupersetDom [Finite κ]
 @[expose] def IsTwoPointProjSupersetDom (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (E' : Set ((ι → ℝ) × (κ → ℝ))) : Prop :=
   E' ⊆ mixedIntQuadDom Q A S ∧ ∀ p ∈ E', ∀ p₀ ∈ E', p.2 ∈ mixedIntProjSupersetDom A S p₀.2
+
 lemma isTwoPointProjSupersetDom_def (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (E' : Set ((ι → ℝ) × (κ → ℝ))) :
     IsTwoPointProjSupersetDom Q A S E' =
       (E' ⊆ mixedIntQuadDom Q A S ∧
         ∀ p ∈ E', ∀ p₀ ∈ E', p.2 ∈ mixedIntProjSupersetDom A S p₀.2) := rfl
+
 @[grind =] lemma isTwoPointProjSupersetDom_iff {Q : Matrix ι ι ℝ} {A : Matrix κ ι ℝ}
     {S : Set ι} {E' : Set ((ι → ℝ) × (κ → ℝ))} :
     IsTwoPointProjSupersetDom Q A S E' ↔
@@ -713,11 +715,13 @@ that every `p ∈ E'` with `p ∈ U` satisfies `p.2 ∈ mixedIntProjSupersetDom 
     (E' : Set ((ι → ℝ) × (κ → ℝ))) : Prop :=
   E' ⊆ mixedIntQuadDom Q A S ∧
     ∀ p₀ ∈ E', ∃ U ∈ 𝓝 p₀, ∀ p ∈ E', p ∈ U → p.2 ∈ mixedIntProjSupersetDom A S p₀.2
+
 lemma isLocallyProjSupersetDom_def (Q : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (S : Set ι)
     (E' : Set ((ι → ℝ) × (κ → ℝ))) :
     IsLocallyProjSupersetDom Q A S E' =
       (E' ⊆ mixedIntQuadDom Q A S ∧
         ∀ p₀ ∈ E', ∃ U ∈ 𝓝 p₀, ∀ p ∈ E', p ∈ U → p.2 ∈ mixedIntProjSupersetDom A S p₀.2) := rfl
+
 @[grind =] lemma isLocallyProjSupersetDom_iff {Q : Matrix ι ι ℝ}
     {A : Matrix κ ι ℝ} {S : Set ι} {E' : Set ((ι → ℝ) × (κ → ℝ))} :
     IsLocallyProjSupersetDom Q A S E' ↔

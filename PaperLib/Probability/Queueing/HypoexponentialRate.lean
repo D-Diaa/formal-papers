@@ -95,8 +95,10 @@ lemma linftyOpNorm_nonneg (M : Matrix m n ℝ) : 0 ≤ M.linftyOpNorm := by
 
 /-- Nonnegativity of `Matrix.l1OpNorm`. -/
 lemma l1OpNorm_nonneg (M : Matrix m n ℝ) : 0 ≤ M.l1OpNorm := Mᵀ.linftyOpNorm_nonneg
+
 private lemma abs_apply_le_l1OpNorm (M : Matrix m n ℝ) (i : m) (j : n) : |M i j| ≤ M.l1OpNorm := by
   exact (Real.norm_eq_abs (Mᵀ j i)).symm.trans_le (Matrix.norm_apply_le_linfty_opNorm Mᵀ j i)
+
 private lemma sum_abs_col_le_l1OpNorm (M : Matrix m n ℝ) (j : n) :
     (∑ i : m, |M i j|) ≤ M.l1OpNorm := by
   rw [l1OpNorm_def, linftyOpNorm_def]; have hs : (∑ i : m, |M i j|) = ↑(∑ i : m, ‖Mᵀ j i‖₊) := by
@@ -287,6 +289,7 @@ variable {J : ℕ}
 
 /-- Traffic utilization $\rho(\lambda, \mu) = \lambda \sum_{j : \mathrm{Fin}\,J} \mu_j^{-1}$. -/
 noncomputable def hypoQueueUtilization (lam : ℝ) (μ : Fin J → ℝ) : ℝ := lam * ∑ j : Fin J, (μ j)⁻¹
+
 /-- Definitional evaluation of `ProbabilityTheory.hypoQueueUtilization`. -/
 @[simp, grind =] lemma hypoQueueUtilization_apply (lam : ℝ) (μ : Fin J → ℝ) :
     hypoQueueUtilization lam μ = lam * ∑ j : Fin J, (μ j)⁻¹ := rfl
@@ -554,6 +557,7 @@ theorem one_sub_lam_mul_sum_hypoPhaseInv_zero {lam : ℝ} {μ : Fin J → ℝ}
       ite_eq_left (Fin.zero_le jm), hIcc, prod_insert hnot]
     have hden : 0 < lam + μ jm := by linarith [hμ jm]
     have := hden.ne'; have := (hμ jm).ne'; field_simp; ring
+
 private lemma shermanMorrison_hypoPhaseMatrix {lam₀ lam α : ℝ} {μ : Fin J → ℝ}
     (hlam₀ : 0 ≤ lam₀) (hμ : ∀ j, 0 < μ j)
     (hα_ne : α ≠ 0) (hα : 1 - lam * ∑ x : Fin J, hypoPhaseInv lam₀ μ x 0 = α) :
@@ -608,6 +612,7 @@ theorem hypoRateMatrix_mul_hypoPhaseMatrix_sub {lam : ℝ} {μ : Fin J → ℝ}
           (hypoPhaseMatrix lam μ - lam • hypoRankOneRowZero J)) := by
           rw [smul_mul_assoc, smul_smul, mul_inv_cancel₀ hlam.ne', one_smul]
     _ = lam • 1 := by rw [mul_eq_one_comm.mp h1]
+
 /-- Column-sum identity
 $\mathbf{1}^\top (B(\lambda, \mu) - \lambda E_0) = \mu_{J-1} e_{J-1}^\top$. -/
 lemma ones_vecMul_hypoPhaseMatrix_sub (lam : ℝ) (μ : Fin J → ℝ) (i : Fin J) :
@@ -653,6 +658,7 @@ theorem mu_last_mul_hypoRateMatrix_last {lam : ℝ} {μ : Fin J → ℝ}
   rw [hleft, hrhs] at h1
   simpa only [vecMul, dotProduct, ite_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte,
     jlast] using h1
+
 /-- Vector-form last-phase flux conservation identity
 $\mu_{J-1} (\mathbf{R}(\lambda, \mu) v)_{J-1} = \lambda \sum_i v_i$ for $\lambda, \mu_j > 0$. -/
 lemma mu_last_mul_hypoRateMatrix_mulVec {lam : ℝ} {μ : Fin J → ℝ}
@@ -699,6 +705,7 @@ theorem qbd_quadratic_hypoRateMatrix {lam : ℝ} {μ : Fin J → ℝ}
   rw [← Matrix.mul_assoc, hdown, neg_mul]
   have hsub := hypoPhaseMatrix_sub_mul_hypoRateMatrix hlam hμ
   rw [sub_mul] at hsub; rw [← hsub]; abel
+
 private lemma hypoPhaseMatrix_zero_sub_mul_hypoDriftResolvent {lam : ℝ} {μ : Fin J → ℝ}
     (h : IsHypoQueueUnderloaded lam μ) :
     (hypoPhaseMatrix 0 μ - lam • hypoRankOneRowZero J) * hypoDriftResolvent lam μ = 1 := by

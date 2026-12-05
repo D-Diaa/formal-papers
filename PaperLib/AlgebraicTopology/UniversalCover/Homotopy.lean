@@ -83,6 +83,7 @@ def homotopyGroupMulEquiv {x₀ : X} {N : Type*} [DecidableEq N] [Nontrivial N]
     (e : UniversalCover x₀) :
     HomotopyGroup N (UniversalCover x₀) e ≃* HomotopyGroup N X e.proj :=
   IsCoveringMap.homotopyGroupMulEquiv (isCoveringMap x₀) e
+
 /-- Defining formula for `UniversalCover.homotopyGroupMulEquiv`. -/
 theorem homotopyGroupMulEquiv_def {x₀ : X} {N : Type*} [DecidableEq N] [Nontrivial N]
     (e : UniversalCover x₀) :
@@ -319,6 +320,7 @@ def deckHomotopyAct {N : Type*} [Fintype N] (g : FundamentalGroup X x₀)
   homotopyGroupTransportQuotient (deckBasepointPathClass g)
     (HomotopyGroup.map ⟨deckHomeomorph g, (deckHomeomorph g).continuous⟩
       (deckHomeomorph_apply g (basepointLift x₀ : UniversalCover x₀)) α)
+
 /-- Defining formula for `UniversalCover.deckHomotopyAct`. -/
 theorem deckHomotopyAct_def {N : Type*} [Fintype N] (g : FundamentalGroup X x₀)
     (α : HomotopyGroup N (UniversalCover x₀) (basepointLift x₀ : UniversalCover x₀)) :
@@ -700,6 +702,7 @@ def sphereHomeomorphUniversalCover (hn : 2 ≤ n)
     sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 ≃ₜ UniversalCover (mk n v) :=
   have := simplyConnectedSpace_sphere_euclideanSpace hn
   UniversalCover.homeomorphOfSimplyConnected (isCoveringMap_mk n) v
+
 /-- Defining formula for `RealProjectiveSpace.sphereHomeomorphUniversalCover`. -/
 theorem sphereHomeomorphUniversalCover_def (hn : 2 ≤ n)
     (v : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) :
@@ -963,6 +966,7 @@ def sphereHomeomorphUniversalCover (hk : 1 ≤ k)
     sphere (0 : EuclideanSpace ℂ (Fin (k + 1))) 1 ≃ₜ UniversalCover (mk m ℓ w) :=
   have := simplyConnectedSpace_sphere_euclideanSpace_complex hk
   UniversalCover.homeomorphOfSimplyConnected (isCoveringMap_mk m ℓ) w
+
 /-- Defining formula for `LensSpace.sphereHomeomorphUniversalCover`. -/
 theorem sphereHomeomorphUniversalCover_def (hk : 1 ≤ k)
     (w : sphere (0 : EuclideanSpace ℂ (Fin (k + 1))) 1) :

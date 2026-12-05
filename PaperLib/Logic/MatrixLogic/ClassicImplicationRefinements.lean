@@ -47,17 +47,24 @@ variable {P : Type*}
   | .ef => {ppImpCons (Term.var ())} | .f => {ppImpNeg (Term.var ())} | .n => ∅
   | .b => {Term.var (), ppImpNeg (Term.var ())} | .t => {Term.var ()}
   | .et => {Term.var (), ppImpCons (Term.var ())}
+
 /-- Definitional expansion of `ppSixDiscPos`. -/
 theorem ppSixDiscPos_def (d : Order.ParadefiniteSix) :
     ppSixDiscPos d = match d with
       | .ef => {ppImpCons (Term.var ())} | .f => {ppImpNeg (Term.var ())} | .n => ∅
       | .b => {Term.var (), ppImpNeg (Term.var ())} | .t => {Term.var ()}
       | .et => {Term.var (), ppImpCons (Term.var ())} := by cases d <;> rfl
+
 @[simp] theorem ppSixDiscPos_ef : ppSixDiscPos .ef = {ppImpCons (Term.var ())} := rfl
+
 @[simp] theorem ppSixDiscPos_f : ppSixDiscPos .f = {ppImpNeg (Term.var ())} := rfl
+
 @[simp] theorem ppSixDiscPos_n : ppSixDiscPos .n = (∅ : Set (ppImpLang.Term Unit)) := rfl
+
 @[simp] theorem ppSixDiscPos_b : ppSixDiscPos .b = {Term.var (), ppImpNeg (Term.var ())} := rfl
+
 @[simp] theorem ppSixDiscPos_t : ppSixDiscPos .t = {Term.var ()} := rfl
+
 @[simp] theorem ppSixDiscPos_et :
     ppSixDiscPos .et = {Term.var (), ppImpCons (Term.var ())} := rfl
 
@@ -67,6 +74,7 @@ theorem ppSixDiscPos_def (d : Order.ParadefiniteSix) :
   | .n => {Term.var (), ppImpCons (Term.var ()), ppImpNeg (Term.var ())}
   | .b => {ppImpCons (Term.var ())} | .t => {ppImpCons (Term.var ()), ppImpNeg (Term.var ())}
   | .et => ∅
+
 /-- Definitional expansion of `ppSixDiscNeg`. -/
 theorem ppSixDiscNeg_def (d : Order.ParadefiniteSix) :
     ppSixDiscNeg d = match d with
@@ -74,13 +82,19 @@ theorem ppSixDiscNeg_def (d : Order.ParadefiniteSix) :
       | .n => {Term.var (), ppImpCons (Term.var ()), ppImpNeg (Term.var ())}
       | .b => {ppImpCons (Term.var ())} | .t => {ppImpCons (Term.var ()), ppImpNeg (Term.var ())}
       | .et => ∅ := by cases d <;> rfl
+
 @[simp] theorem ppSixDiscNeg_ef : ppSixDiscNeg .ef = {Term.var ()} := rfl
+
 @[simp] theorem ppSixDiscNeg_f : ppSixDiscNeg .f = {ppImpCons (Term.var ()), Term.var ()} := rfl
+
 @[simp] theorem ppSixDiscNeg_n :
     ppSixDiscNeg .n = {Term.var (), ppImpCons (Term.var ()), ppImpNeg (Term.var ())} := rfl
+
 @[simp] theorem ppSixDiscNeg_b : ppSixDiscNeg .b = {ppImpCons (Term.var ())} := rfl
+
 @[simp] theorem ppSixDiscNeg_t :
     ppSixDiscNeg .t = {ppImpCons (Term.var ()), ppImpNeg (Term.var ())} := rfl
+
 @[simp] theorem ppSixDiscNeg_et : ppSixDiscNeg .et = (∅ : Set (ppImpLang.Term Unit)) := rfl
 
 /-- Every formula in `ppSixDiscPos d ∪ ppSixDiscNeg d` lies in `{var (), ppImpNeg (var ()),
@@ -106,6 +120,7 @@ theorem ppSixDisc_subset (d : Order.ParadefiniteSix) :
     (fun θ ↦ θ.applyUnary (Term.var p)) '' ppSixDiscNeg a ∪
     (fun θ ↦ θ.applyUnary (Term.var q)) '' ppSixDiscNeg d ∪
     (fun θ ↦ θ.applyUnary (ppImpImp (Term.var p) (Term.var q))) '' ppSixDiscNeg c
+
 /-- Definitional expansion of `refinementRule`. -/
 theorem refinementRule_def (a d c : Order.ParadefiniteSix) (p q : P) :
     refinementRule a d c p q =
@@ -138,6 +153,7 @@ refinement rules for every triple `(a, d, c)` with `c ∈ fullClassicImpOp a d \
     (fullClassicImpCalc p q).schemas ∪
       {r | ∃ a d c : Order.ParadefiniteSix,
         c ∈ fullClassicImpOp a d ∧ c ∉ impOp a d ∧ r = refinementRule a d c p q}
+
 /-- Definitional expansion of `refinementCalc`. -/
 theorem refinementCalc_def
     (impOp : Order.ParadefiniteSix → Order.ParadefiniteSix → Set Order.ParadefiniteSix)
@@ -146,6 +162,7 @@ theorem refinementCalc_def
       ⟨(fullClassicImpCalc p q).schemas ∪
         {r | ∃ a d c : Order.ParadefiniteSix,
           c ∈ fullClassicImpOp a d ∧ c ∉ impOp a d ∧ r = refinementRule a d c p q}⟩ := rfl
+
 /-- Schemas of `refinementCalc`. -/
 @[simp, grind =]
 theorem refinementCalc_schemas

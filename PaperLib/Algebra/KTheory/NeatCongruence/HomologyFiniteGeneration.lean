@@ -55,12 +55,14 @@ def addEquivToIntLinearEquiv {X Y : Type*} [AddCommGroup X] [Module ℤ X]
     exact map_zsmul e n x
   left_inv := e.left_inv
   right_inv := e.right_inv
+
 /-- Explicit-hypothesis wrapper for `Module.Finite.equiv`. -/
 theorem module_finite_of_linearEquiv {R M N : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] (hM : Module.Finite R M) (e : M ≃ₗ[R] N) :
     Module.Finite R N := by
   have helper : ∀ [Module.Finite R M], Module.Finite R N := fun [_] => Module.Finite.equiv e
   exact @helper hM
+
 /-- Transports `Module.Finite ℤ` across `X ≃+ Y` regardless of `Module ℤ` instance diamonds. -/
 theorem module_finite_int_of_addEquiv {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
     {mX : Module ℤ X} {mY : Module ℤ Y} (hX : @Module.Finite ℤ X Int.instSemiring _ mX)
@@ -68,10 +70,12 @@ theorem module_finite_int_of_addEquiv {X Y : Type*} [AddCommGroup X] [AddCommGro
   obtain rfl : mX = AddCommGroup.toIntModule X := Subsingleton.elim _ _
   obtain rfl : mY = AddCommGroup.toIntModule Y := Subsingleton.elim _ _
   exact module_finite_of_linearEquiv hX e.toIntLinearEquiv
+
 /-- Canonical isomorphism `Res_H(Rep.trivial R G V) ≅ Rep.trivial R H V`. -/
 def resTrivialIso (R : Type) [CommRing R] {G H : Type} [Group G] [Group H] (f : H →* G)
     (V : Type) [AddCommGroup V] [Module R V] : Rep.res f (Rep.trivial R G V) ≅ Rep.trivial R H V :=
   Rep.mkIso (Representation.Equiv.mk (LinearEquiv.refl R V) fun _ => rfl)
+
 /-- Explicit-hypothesis wrapper for `Module.Finite.finsupp`. -/
 theorem module_finite_finsupp_of {R V ι : Type*} [Semiring R] [AddCommMonoid V] [Module R V]
     [Finite ι] (hV : Module.Finite R V) : Module.Finite R (ι →₀ V) := by
@@ -84,17 +88,20 @@ private theorem module_finite_of_surj {R M N : Type*} [Semiring R] [AddCommMonoi
   have helper : ∀ [Module.Finite R M], Module.Finite R N :=
     fun [_] => Module.Finite.of_surjective f hf
   exact @helper hM
+
 private theorem finrank_le_of_surj {R M N : Type*} [DivisionRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (hM : Module.Finite R M) (f : M →ₗ[R] N)
     (hf : Function.Surjective f) : Module.finrank R N ≤ Module.finrank R M := by
   have helper : ∀ [Module.Finite R M], Module.finrank R N ≤ Module.finrank R M :=
     fun [_] => LinearMap.finrank_le_finrank_of_surjective hf
   exact @helper hM
+
 private theorem finrank_eq_zero_of_subsingleton {F V : Type*} [DivisionRing F] [AddCommGroup V]
     [Module F V] (h : Subsingleton V) : Module.finrank F V = 0 := by
   have _ : Subsingleton V := h
   rw [Module.finrank, rank_subsingleton']
   simp
+
 private theorem subsingleton_tensorProduct_of_right {R A N : Type*} [CommSemiring R]
     [AddCommMonoid A] [Module R A] [AddCommMonoid N] [Module R N] (hN : Subsingleton N) :
     Subsingleton (A ⊗[R] N) := by
@@ -106,6 +113,7 @@ private theorem subsingleton_tensorProduct_of_right {R A N : Type*} [CommSemirin
 /-- Homological finite generation of `G` in degree `k` across finitely generated `ℤ[G]`-modules. -/
 def IsHomologyFinGenAt (G : Type) [Group G] (k : ℕ) : Prop :=
   ∀ (M : Rep ℤ G), Module.Finite ℤ M.V → Module.Finite ℤ (groupHomology M k)
+
 /-- Definitional characterization of `IsHomologyFinGenAt`. -/
 theorem isHomologyFinGenAt_iff (G : Type) [Group G] (k : ℕ) :
     IsHomologyFinGenAt G k ↔
@@ -113,6 +121,7 @@ theorem isHomologyFinGenAt_iff (G : Type) [Group G] (k : ℕ) :
 
 /-- Homological finite generation of `G` across all degrees `k : ℕ`. -/
 def IsHomologyFinGen (G : Type) [Group G] : Prop := ∀ k : ℕ, IsHomologyFinGenAt G k
+
 /-- Definitional characterization of `IsHomologyFinGen`. -/
 theorem isHomologyFinGen_iff (G : Type) [Group G] :
     IsHomologyFinGen G ↔ ∀ k : ℕ, IsHomologyFinGenAt G k := by exact Iff.rfl
@@ -121,6 +130,7 @@ theorem isHomologyFinGen_iff (G : Type) [Group G] :
 @[expose]
 def IsTrivialHomologyFinGenAt (G : Type) [Group G] (k : ℕ) : Prop :=
   Module.Finite ℤ (groupHomology (Rep.trivial ℤ G ℤ) k)
+
 @[scoped simp] theorem isTrivialHomologyFinGenAt_iff (G : Type) [Group G] (k : ℕ) :
     IsTrivialHomologyFinGenAt G k ↔ Module.Finite ℤ (groupHomology (Rep.trivial ℤ G ℤ) k) := by
   exact Iff.rfl
@@ -128,6 +138,7 @@ def IsTrivialHomologyFinGenAt (G : Type) [Group G] (k : ℕ) : Prop :=
 /-- Trivial-coefficient integral homology finiteness of `G` across all degrees `k : ℕ`. -/
 @[expose]
 def IsTrivialHomologyFinGen (G : Type) [Group G] : Prop := ∀ k : ℕ, IsTrivialHomologyFinGenAt G k
+
 /-- Definitional characterization of `IsTrivialHomologyFinGen`. -/
 theorem isTrivialHomologyFinGen_iff (G : Type) [Group G] :
     IsTrivialHomologyFinGen G ↔ ∀ k : ℕ, IsTrivialHomologyFinGenAt G k := by exact Iff.rfl
@@ -136,9 +147,11 @@ theorem isTrivialHomologyFinGen_iff (G : Type) [Group G] :
 theorem IsHomologyFinGenAt.isTrivialHomologyFinGenAt {G : Type} [Group G] {k : ℕ}
     (h : IsHomologyFinGenAt G k) : IsTrivialHomologyFinGenAt G k :=
   h (Rep.trivial ℤ G ℤ) (inferInstanceAs (Module.Finite ℤ ℤ))
+
 /-- Full homological finite generation implies trivial-coefficient finite generation. -/
 theorem IsHomologyFinGen.isTrivialHomologyFinGen {G : Type} [Group G] (h : IsHomologyFinGen G) :
     IsTrivialHomologyFinGen G := fun k => (h k).isTrivialHomologyFinGenAt
+
 /-- Rational base-change finiteness of `ℚ ⊗[ℤ] H_k(G, M)` from `IsHomologyFinGenAt G k`. -/
 theorem IsHomologyFinGenAt.module_finite_rat_tensor {G : Type} [Group G] {k : ℕ}
     (h : IsHomologyFinGenAt G k) (M : Rep ℤ G) (hM : Module.Finite ℤ M.V) :
@@ -154,13 +167,16 @@ theorem IsHomologyFinGenAt.of_mulEquiv {G H : Type} [Group G] [Group H] {k : ℕ
   let iso : groupHomology (Rep.res e.toMonoidHom M) k ≅ groupHomology M k :=
     groupHomology.mapIso e (LinearEquiv.refl ℤ M.V) (fun _ => rfl) k
   module_finite_of_linearEquiv (hG (Rep.res e.toMonoidHom M) hM) iso.toLinearEquiv
+
 /-- Invariance of `IsHomologyFinGenAt` under group isomorphisms. -/
 theorem isHomologyFinGenAt_congr {G H : Type} [Group G] [Group H] (e : G ≃* H) (k : ℕ) :
     IsHomologyFinGenAt G k ↔ IsHomologyFinGenAt H k :=
   ⟨fun h => h.of_mulEquiv e, fun h => h.of_mulEquiv e.symm⟩
+
 /-- Invariance of `IsHomologyFinGen` under group isomorphisms. -/
 theorem isHomologyFinGen_congr {G H : Type} [Group G] [Group H] (e : G ≃* H) :
     IsHomologyFinGen G ↔ IsHomologyFinGen H := forall_congr' (isHomologyFinGenAt_congr e)
+
 /-- Invariance of `IsTrivialHomologyFinGen` under group isomorphisms. -/
 theorem isTrivialHomologyFinGen_congr {G H : Type} [Group G] [Group H] (e : G ≃* H) :
     IsTrivialHomologyFinGen G ↔ IsTrivialHomologyFinGen H :=
@@ -179,6 +195,7 @@ theorem module_finite_noetherian_ker_mod_range {R A C B : Type*} [CommRing R] [I
       LinearMap.range (f.codRestrict (LinearMap.ker g) fun x => congr($hfg x))) :=
   module_finite_of_surj (inferInstanceAs (Module.Finite R (LinearMap.ker g)))
     (Submodule.mkQ _) (Submodule.mkQ_surjective _)
+
 /-- Homology finiteness for `ShortComplex (ModuleCat R)` over a Noetherian ring `R`. -/
 theorem module_finite_shortComplex_homology {R : Type*} [CommRing R] [IsNoetherianRing R]
     (S : ShortComplex (ModuleCat R)) (hX₂ : Module.Finite R S.X₂) :
@@ -189,10 +206,12 @@ theorem module_finite_shortComplex_homology {R : Type*} [CommRing R] [IsNoetheri
     module_finite_of_surj (@helper hX₂) (Submodule.mkQ (LinearMap.range S.moduleCatToCycles))
       (Submodule.mkQ_surjective _)
   exact module_finite_of_linearEquiv hQuot S.moduleCatHomologyIso.symm.toLinearEquiv
+
 /-- Degreewise homology finiteness for `ChainComplex (ModuleCat R) ℕ` over a Noetherian ring. -/
 theorem module_finite_chainComplex_homology {R : Type*} [CommRing R] [IsNoetherianRing R]
     (K : ChainComplex (ModuleCat R) ℕ) (k : ℕ) (hXk : Module.Finite R (K.X k)) :
     Module.Finite R (K.homology k) := module_finite_shortComplex_homology (K.sc k) hXk
+
 /-- Vanishing of `S.homology` for any `ShortComplex (ModuleCat R)` with subsingleton `S.X₂`. -/
 theorem subsingleton_shortComplex_homology {R : Type*} [Ring R]
     (S : ShortComplex (ModuleCat R)) (hX₂ : Subsingleton S.X₂) : Subsingleton S.homology := by
@@ -225,6 +244,7 @@ theorem finrank_baseChange_exact_add {R F K M Q : Type*}
     rw [hKerEq]
     exact (LinearEquiv.ofInjective fF hfF).symm.finrank_eq
   omega
+
 private theorem finrank_baseChange_submodule_quotient_add {R F M : Type*}
     [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F] [Module.IsTorsionFree R F]
     [AddCommGroup M] [Module R M] [Module.Finite R M] (S : Submodule R M) :
@@ -232,6 +252,7 @@ private theorem finrank_baseChange_submodule_quotient_add {R F M : Type*}
       Module.finrank F (F ⊗[R] S) + Module.finrank F (F ⊗[R] (M ⧸ S)) :=
   finrank_baseChange_exact_add S.subtype S.mkQ S.injective_subtype
     (Submodule.mkQ_surjective S) (LinearMap.exact_subtype_mkQ S)
+
 private theorem finrank_baseChange_ker_add_range {R F M N : Type*}
     [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F] [Module.IsTorsionFree R F]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module.Finite R M]
@@ -240,6 +261,7 @@ private theorem finrank_baseChange_ker_add_range {R F M N : Type*}
   finrank_baseChange_exact_add (LinearMap.ker g).subtype g.rangeRestrict
     (LinearMap.ker g).injective_subtype g.surjective_rangeRestrict
     fun x => ⟨fun hx => ⟨⟨x, Subtype.ext_iff.mp hx⟩, rfl⟩, fun ⟨⟨_, hy⟩, h⟩ => h ▸ Subtype.ext hy⟩
+
 /-- Subquotient Betti bound over a Dedekind domain `R` (in particular `R = ℤ`, `F = ℚ`). -/
 theorem finrank_baseChange_ker_mod_range_le {R F A C B : Type*}
     [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F] [Module.IsTorsionFree R F]
@@ -252,6 +274,7 @@ theorem finrank_baseChange_ker_mod_range_le {R F A C B : Type*}
     (LinearMap.range (f.codRestrict (LinearMap.ker g) fun x => congr($hfg x)))
   have h2 := finrank_baseChange_ker_add_range (F := F) g
   omega
+
 /-- Dimension decomposition of `S : ShortComplex (ModuleCat R)` under flat base change. -/
 theorem finrank_baseChange_shortComplex_eq {R F : Type*}
     [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F] [Module.IsTorsionFree R F]
@@ -285,12 +308,14 @@ theorem finrank_baseChange_shortComplex_eq {R F : Type*}
        fun ⟨_, ⟨x, hxy⟩⟩ => ⟨⟨S.moduleCatToCycles x, ⟨x, rfl⟩⟩, Subtype.ext hxy⟩⟩
   have hRangeIso := (eRange.baseChange R F _ _).finrank_eq
   omega
+
 private theorem finrank_baseChange_shortComplex_homology_le {R F : Type*}
     [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F] [Module.IsTorsionFree R F]
     (S : ShortComplex (ModuleCat R)) (hX₂ : Module.Finite R S.X₂) :
     Module.finrank F (F ⊗[R] S.homology) ≤ Module.finrank F (F ⊗[R] S.X₂) := by
   have h := finrank_baseChange_shortComplex_eq (F := F) S hX₂
   omega
+
 private theorem alternating_sum_upto {R F : Type}
     [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F] [Module.IsTorsionFree R F]
     (K : ChainComplex (ModuleCat R) ℕ) (hFin : ∀ k : ℕ, Module.Finite R (K.X k)) (n : ℕ) :
@@ -338,6 +363,7 @@ private theorem alternating_sum_upto {R F : Type}
     have hPow : (-1 : ℤ) ^ (m + 1) = -((-1 : ℤ) ^ m) := by rw [pow_succ, mul_neg_one]
     rw [hCast, hPow]
     ring
+
 private theorem eulerPoincare_of_subsingleton_top {R F : Type}
     [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F] [Module.IsTorsionFree R F]
     (K : ChainComplex (ModuleCat R) ℕ) (hFin : ∀ k : ℕ, Module.Finite R (K.X k)) (d : ℕ)
@@ -371,13 +397,16 @@ variable {d : ℕ} (C : BorelSerreCornerComplex d)
 /-- Every homology group of a `BorelSerreCornerComplex` is finitely generated over `ℤ`. -/
 theorem module_finite_homology (k : ℕ) : Module.Finite ℤ (C.complex.homology k) :=
   module_finite_chainComplex_homology C.complex k (C.finite_X k)
+
 /-- Above degree `d`, every homology group of `C` vanishes (`Subsingleton`). -/
 theorem subsingleton_homology_of_gt {k : ℕ} (hk : d < k) : Subsingleton (C.complex.homology k) :=
   subsingleton_shortComplex_homology (C.complex.sc k) (C.subsingleton_gt k hk)
+
 /-- Degreewise rational Betti bound: `finrank ℚ (ℚ ⊗[ℤ] H_k(C)) ≤ finrank ℚ (ℚ ⊗[ℤ] C_k)`. -/
 theorem finrank_rat_homology_le_chain (k : ℕ) :
     Module.finrank ℚ (ℚ ⊗[ℤ] C.complex.homology k) ≤ Module.finrank ℚ (ℚ ⊗[ℤ] (C.complex.X k)) :=
   finrank_baseChange_shortComplex_homology_le (R := ℤ) (F := ℚ) (C.complex.sc k) (C.finite_X k)
+
 /-- **Euler--Poincaré alternating sum identity** for bounded finite-rank `ℤ`-chain complexes. -/
 theorem eulerPoincare_alternating_sum :
     (∑ k : Fin (d + 1), (-1 : ℤ) ^ k.1 * (Module.finrank ℚ (ℚ ⊗[ℤ] C.complex.homology k.1) : ℤ)) =
@@ -391,21 +420,26 @@ end BorelSerreCornerComplex
 /-- The `k`-th rational Betti number of a group `G`, `dim_ℚ (ℚ ⊗[ℤ] H_k(G, ℤ))`. -/
 def groupBettiNumber (G : Type) [Group G] (k : ℕ) : ℕ :=
   Module.finrank ℚ (ℚ ⊗[ℤ] groupHomology (Rep.trivial ℤ G ℤ) k)
+
 /-- Defining equation for `groupBettiNumber`. -/
 theorem groupBettiNumber_def (G : Type) [Group G] (k : ℕ) :
     groupBettiNumber G k = Module.finrank ℚ (ℚ ⊗[ℤ] groupHomology (Rep.trivial ℤ G ℤ) k) := by rfl
+
 /-- Truncated homological Euler characteristic `∑_{k=0}^d (-1)^k b_k(G)` up to degree `d`. -/
 def homologicalEulerChar (G : Type) [Group G] (d : ℕ) : ℤ :=
   ∑ k : Fin (d + 1), (-1 : ℤ) ^ k.1 * (groupBettiNumber G k.1 : ℤ)
+
 /-- Defining equation for `homologicalEulerChar`. -/
 theorem homologicalEulerChar_def (G : Type) [Group G] (d : ℕ) :
     homologicalEulerChar G d =
       ∑ k : Fin (d + 1), (-1 : ℤ) ^ k.1 * (groupBettiNumber G k.1 : ℤ) := by rfl
+
 private theorem finrank_rat_tensor_finsupp_int (n : ℕ) :
     Module.finrank ℚ (ℚ ⊗[ℤ] (Fin n →₀ ℤ)) = n := by
   let bRat : Module.Basis (Fin n) ℚ (ℚ ⊗[ℤ] (Fin n →₀ ℤ)) :=
     (Finsupp.basisSingleOne : Module.Basis (Fin n) ℤ (Fin n →₀ ℤ)).baseChange ℚ
   rw [Module.finrank_eq_card_basis bRat, Fintype.card_fin]
+
 /-- **Coset Basis Decomposition of Free `ℤ[G]`-Modules** along `H ≤ G` of finite index. -/
 def resFreeIso {G : Type} [Group G] (H : Subgroup G) [H.FiniteIndex] (n : ℕ) :
     Rep.res H.subtype (Rep.free ℤ G (Fin n)) ≅ Rep.free ℤ H (Fin (H.index * n)) := by
@@ -456,9 +490,11 @@ namespace FiniteFreeResolution
 /-- Formal alternating-rank Euler characteristic `∑_{k=0}^d (-1)^k rank_k` of `P`. -/
 def eulerChar {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolution G d) : ℤ :=
   ∑ k : Fin (d + 1), (-1 : ℤ) ^ k.1 * (P.rank k : ℤ)
+
 /-- Defining equation for `FiniteFreeResolution.eulerChar`. -/
 theorem eulerChar_def {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolution G d) :
     P.eulerChar = ∑ k : Fin (d + 1), (-1 : ℤ) ^ k.1 * (P.rank k : ℤ) := by rfl
+
 /-- Additive equivalence identifying `(M ⊗ P_k)_G` (for `k ≤ d`) with `Fin (P.rank k) →₀ M.V`. -/
 def coinvariantsChainAddEquiv {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolution G d)
     (M : Rep ℤ G) (k : Fin (d + 1)) :
@@ -468,11 +504,13 @@ def coinvariantsChainAddEquiv {G : Type} [Group G] {d : ℕ} (P : FiniteFreeReso
   { toFun := fun x => e2 (e1 x), invFun := fun y => e1.symm (e2.symm y)
     left_inv := fun x => by simp, right_inv := fun y => by simp
     map_add' := fun x y => (congrArg e2 (e1.map_add' x y)).trans (e2.map_add' (e1 x) (e1 y)) }
+
 /-- Above degree `d`, the coinvariant chain module `(M ⊗ P_k)_G` is a categorical zero object. -/
 theorem isZero_coinvariantsChain_of_gt {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolution G d)
     (M : Rep ℤ G) {k : ℕ} (hk : d < k) :
     IsZero ((P.resolution.complex.coinvariantsTensorObj M).X k) :=
   ((Rep.coinvariantsTensor ℤ G).obj M).map_isZero (P.isZero_gt k hk)
+
 /-- Coinvariant chain complex `(M ⊗ P_•)_G` packaged as a `BorelSerreCornerComplex d`. -/
 def toBorelSerreCornerComplex {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolution G d)
     (M : Rep ℤ G) (hM : Module.Finite ℤ M.V) : BorelSerreCornerComplex d where
@@ -487,6 +525,7 @@ def toBorelSerreCornerComplex {G : Type} [Group G] {d : ℕ} (P : FiniteFreeReso
         @Finite.of_subsingleton _ hSub
       exact inferInstance
   subsingleton_gt k hk := ModuleCat.subsingleton_of_isZero (P.isZero_coinvariantsChain_of_gt M hk)
+
 /-- Any group `G` admitting a `FiniteFreeResolution G d` satisfies `IsHomologyFinGen G`. -/
 theorem isHomologyFinGen {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolution G d) :
     IsHomologyFinGen G := by
@@ -494,6 +533,7 @@ theorem isHomologyFinGen {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolutio
   intro k M hM
   exact module_finite_int_of_addEquiv ((P.toBorelSerreCornerComplex M hM).module_finite_homology k)
     (groupHomologyIso M k P.resolution).symm.toLinearEquiv.toAddEquiv
+
 /-- Homological dimension bound: `H_k(G, M) = 0` (`Subsingleton`) in all degrees `k > d`. -/
 theorem subsingleton_groupHomology_of_gt {G : Type} [Group G] {d : ℕ}
     (P : FiniteFreeResolution G d) (M : Rep ℤ G) {k : ℕ} (hk : d < k) :
@@ -503,6 +543,7 @@ theorem subsingleton_groupHomology_of_gt {G : Type} [Group G] {d : ℕ}
     subsingleton_shortComplex_homology ((P.resolution.complex.coinvariantsTensorObj M).sc k)
       (ModuleCat.subsingleton_of_isZero (P.isZero_coinvariantsChain_of_gt M hk))
   exact @Equiv.subsingleton _ _ (groupHomologyIso M k P.resolution).toLinearEquiv.toEquiv hSubHom
+
 /-- Degreewise Betti bound: for `k : Fin (d + 1)`, `groupBettiNumber G k.1 ≤ P.rank k`. -/
 theorem groupBettiNumber_le_rank {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolution G d)
     (k : Fin (d + 1)) : groupBettiNumber G k.1 ≤ P.rank k := by
@@ -517,6 +558,7 @@ theorem groupBettiNumber_le_rank {G : Type} [Group G] {d : ℕ} (P : FiniteFreeR
     rw [(eLin.baseChange ℤ ℚ _ _).finrank_eq, finrank_rat_tensor_finsupp_int]
   have hBound := C₀.finrank_rat_homology_le_chain k.1
   omega
+
 /-- **Group-homological Euler--Poincaré Theorem**: `homologicalEulerChar G d = P.eulerChar`. -/
 theorem homologicalEulerChar_eq_eulerChar {G : Type} [Group G] {d : ℕ}
     (P : FiniteFreeResolution G d) : homologicalEulerChar G d = P.eulerChar := by
@@ -546,6 +588,7 @@ def restrictedAugmentation {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolut
     (HomologicalComplex.singleMapHomologicalComplex (Rep.resFunctor H.subtype)
       (ComplexShape.down ℕ) 0).hom.app (Rep.trivial ℤ G ℤ) ≫
     (ChainComplex.single₀ (Rep ℤ H)).map (resTrivialIso ℤ H.subtype ℤ).hom
+
 /-- Quasi-isomorphism witness for `restrictedAugmentation`. -/
 theorem quasiIso_restrictedAugmentation {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolution G d)
     (H : Subgroup G) : QuasiIso (restrictedAugmentation P H) := by
@@ -598,6 +641,7 @@ def restrict {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolution G d) (H : 
       quasiIso := quasiIso_restrictedAugmentation P H }
   basisIso k := (Rep.resFunctor H.subtype).mapIso (P.basisIso k) ≪≫ resFreeIso H (P.rank k)
   isZero_gt k hk := (Rep.resFunctor H.subtype).map_isZero (P.isZero_gt k hk)
+
 @[scoped simp] theorem restrict_rank {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolution G d)
     (H : Subgroup G) [H.FiniteIndex] (k : Fin (d + 1)) :
     (P.restrict H).rank k = H.index * P.rank k := by rfl
@@ -609,6 +653,7 @@ theorem restrict_eulerChar {G : Type} [Group G] {d : ℕ} (P : FiniteFreeResolut
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [restrict_rank, Nat.cast_mul]
   ring
+
 /-- Homological Betti form of Serre's finite-index Euler characteristic formula. -/
 theorem homologicalEulerChar_subgroup_eq_index_mul {G : Type} [Group G] {d : ℕ}
     (P : FiniteFreeResolution G d) (H : Subgroup G) [H.FiniteIndex] :
@@ -626,15 +671,18 @@ open scoped FiniteFreeResolution
 theorem isHomologyFinGenAt_zero (G : Type) [Group G] : IsHomologyFinGenAt G 0 := fun M hM =>
   module_finite_of_surj hM (groupHomology.H0π M).hom
     ((ModuleCat.epi_iff_surjective (groupHomology.H0π M)).mp inferInstance)
+
 /-- Explicit `ℤ`-linear equivalence `H_0(G, M) ≃ₗ[ℤ] Coinvariants M.ρ`. -/
 def H0CoinvariantsLinearEquiv {G : Type} [Group G] (M : Rep ℤ G) :
     groupHomology M 0 ≃ₗ[ℤ] Representation.Coinvariants M.ρ :=
   addEquivToIntLinearEquiv (groupHomology.H0Iso M).toLinearEquiv.toAddEquiv
+
 /-- Explicit `ℤ`-linear isomorphism `H_1(G, ℤ) ≃ₗ[ℤ] Additive (Abelianization G)`. -/
 def H1TrivialIntLinearEquiv (G : Type) [Group G] :
     groupHomology (Rep.trivial ℤ G ℤ) 1 ≃ₗ[ℤ] Additive (Group.Abelianization G) :=
   addEquivToIntLinearEquiv ((groupHomology.H1AddEquivOfIsTrivial (Rep.trivial ℤ G ℤ)).trans
     (_root_.TensorProduct.rid ℤ (Additive (Group.Abelianization G))).toAddEquiv)
+
 /-- **Trivial-Coefficient `H_1(G, ℤ)` Finiteness** on any finitely generated group `G`. -/
 theorem module_finite_H1_trivial_of_fg (G : Type) [Group G] [Group.FG G] :
     Module.Finite ℤ (groupHomology (Rep.trivial ℤ G ℤ) 1) := by
@@ -643,12 +691,14 @@ theorem module_finite_H1_trivial_of_fg (G : Type) [Group G] [Group.FG G] :
   have hFinAb : Module.Finite ℤ (Additive (Group.Abelianization G)) :=
     Module.Finite.iff_addGroup_fg.mpr (GroupFG.iff_add_fg.mp hAbFG)
   exact module_finite_int_of_addEquiv hFinAb (H1TrivialIntLinearEquiv G).symm.toAddEquiv
+
 /-- **Schreier Descent for `H_1`** to any finite-index subgroup `H ≤ G`. -/
 theorem module_finite_H1_trivial_subgroup_of_fg_of_finiteIndex (G : Type) [Group G] [Group.FG G]
     (H : Subgroup G) [H.FiniteIndex] :
     Group.FG H ∧ Module.Finite ℤ (groupHomology (Rep.trivial ℤ H ℤ) 1) :=
   have hFG : Group.FG H := Subgroup.fg_of_index_ne_zero H
   ⟨hFG, @module_finite_H1_trivial_of_fg H _ hFG⟩
+
 /-- **Unconditional All-Degree Homology Finiteness for Finite Groups**. -/
 theorem isHomologyFinGen_of_finite (G : Type) [Group G] [Finite G] : IsHomologyFinGen G :=
   fun k M hM => module_finite_chainComplex_homology (groupHomology.inhomogeneousChains M) k
@@ -667,6 +717,7 @@ theorem surjective_rat_groupHomology_map_of_finiteIndex {G : Type} [Group G]
   change (groupHomology.map H.subtype (𝟙 (Rep.res H.subtype M)) k).hom
       (TauCeti.groupHomology.transfer M H k x) = H.index • x at hComp
   rw [hComp, ← Nat.cast_smul_eq_nsmul ℚ, smul_smul, inv_mul_cancel₀ hIdxNe, one_smul]
+
 /-- **Rational Transfer Injectivity** on `H_k(G, M) → H_k(H, Res_H M)`. -/
 theorem injective_rat_transfer_of_finiteIndex {G : Type} [Group G]
     (H : Subgroup G) [H.FiniteIndex] (M : Rep ℚ G) (k : ℕ) :
@@ -679,6 +730,7 @@ theorem injective_rat_transfer_of_finiteIndex {G : Type} [Group G]
   have hKill := TauCeti.groupHomology.index_nsmul_eq_zero_of_transfer_eq_zero hSub
   rw [← Nat.cast_smul_eq_nsmul ℚ] at hKill
   exact sub_eq_zero.mp ((smul_eq_zero.mp hKill).resolve_left hIdxNe)
+
 /-- Trivial-coefficient specialization of rational corestriction surjectivity. -/
 theorem surjective_rat_trivial_groupHomology_map_of_finiteIndex {G : Type} [Group G]
     (H : Subgroup G) [H.FiniteIndex] (k : ℕ) :
@@ -697,6 +749,7 @@ theorem surjective_rat_trivial_groupHomology_map_of_finiteIndex {G : Type} [Grou
   have _ : IsIso ψ := inferInstance
   exact (surjective_rat_groupHomology_map_of_finiteIndex H (Rep.trivial ℚ G ℚ) k).comp
     (ConcreteCategory.bijective_of_isIso f1).2
+
 /-- **Rational Finite-Dimensionality Descent from Finite-Index Subgroups**. -/
 theorem finrank_rat_groupHomology_le_of_finiteIndex {G : Type} [Group G]
     (H : Subgroup G) [H.FiniteIndex] (k : ℕ)
@@ -724,6 +777,7 @@ theorem isZero_rep_of_subsingleton {G : Type} [Group G] (X : Rep ℤ G) [Subsing
     apply Representation.IntertwiningMap.ext
     ext y
     exact Subsingleton.elim _ _
+
 /-- Representation isomorphism `Rep.free ℤ PUnit (Fin 1) ≅ Rep.trivial ℤ PUnit ℤ`. -/
 def punitFreeOneIsoTrivial : Rep.free ℤ PUnit (Fin 1) ≅ Rep.trivial ℤ PUnit ℤ :=
   Rep.mkIso (Representation.Equiv.mk
@@ -733,6 +787,7 @@ def punitFreeOneIsoTrivial : Rep.free ℤ PUnit (Fin 1) ≅ Rep.trivial ℤ PUni
       rw [Subsingleton.elim g 1, map_one, map_one]
       ext x
       rfl)
+
 /-- **Producer 1 (`d = 0`, Trivial Group `PUnit`)**: length-`0` `FiniteFreeResolution` of `ℤ`. -/
 def punitFiniteFreeResolution : FiniteFreeResolution PUnit 0 where
   rank := ![1]
@@ -747,6 +802,7 @@ def punitFiniteFreeResolution : FiniteFreeResolution PUnit 0 where
   basisIso | ⟨0, _⟩ => Iso.refl (Rep.free ℤ PUnit (Fin 1))
   isZero_gt k hk := HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0
     (Rep.free ℤ PUnit (Fin 1)) k (Nat.ne_of_gt hk)
+
 /-- Euler characteristic verification on `PUnit`: `χ(PUnit) = 1`. -/
 theorem punitFiniteFreeResolution_eulerChar :
     punitFiniteFreeResolution.eulerChar = 1 ∧ homologicalEulerChar PUnit 0 = 1 :=
@@ -862,6 +918,7 @@ def mkFiniteFreeResolution2 {G : Type} [Group G] (r₀ r₁ r₂ : ℕ)
     isZero_gt := fun k hk => by
       obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
       exact isZero_rep_of_subsingleton (Rep.trivial ℤ G PUnit) }
+
 /-- Length-`1` contracted free resolution constructor `0 → F₁ --d₁--> F₀ --ε--> ℤ → 0`. -/
 def mkFiniteFreeResolution1 {G : Type} [Group G] (r₀ r₁ : ℕ)
     (d₁ : Rep.free ℤ G (Fin r₁) ⟶ Rep.free ℤ G (Fin r₀))
@@ -880,13 +937,16 @@ def mkFiniteFreeResolution1 {G : Type} [Group G] (r₀ r₁ : ℕ)
       · subst hk2
         exact isZero_rep_of_subsingleton (Rep.free ℤ G (Fin 0))
       · exact P2.isZero_gt k (by omega) }
+
 private theorem one_smul_int_mod {V : Type*} [AddCommGroup V] {m : Module ℤ V} (x : V) :
     @HSMul.hSMul ℤ V V (@instHSMul ℤ V m.toDistribMulAction.toDistribSMul.toSMul) 1 x = x :=
   @one_smul ℤ V _ m.toDistribMulAction.toMulAction x
+
 private theorem rep_freeLift_single_one {G : Type} [Group G] {α : Type} (A : Rep ℤ G)
     (f : α → A) (i : α) (g : G) :
     (Rep.freeLift ℤ G A f).hom (Finsupp.single i (MonoidAlgebra.single g 1)) = A.ρ g (f i) :=
   (Representation.freeLift_single_single A.ρ i g (1 : ℤ) f).trans (one_smul_int_mod _)
+
 /-- Basis-element extensionality on `Fin r →₀ ℤ[G]` for `ℤ`-linear maps. -/
 theorem finsupp_groupRing_ext {G M : Type*} [Group G] [AddCommGroup M] [Module ℤ M] {r : ℕ}
     {f₁ f₂ : (Fin r →₀ ℤ[G]) →ₗ[ℤ] M}
@@ -901,7 +961,9 @@ def intGeomSum : ℤ → ℤ[Multiplicative ℤ]
   | Int.ofNat k => ∑ j ∈ Finset.range k, MonoidAlgebra.single (Multiplicative.ofAdd (j : ℤ)) 1
   | Int.negSucc k => - ∑ j ∈ Finset.range (k + 1),
       MonoidAlgebra.single (Multiplicative.ofAdd (Int.negSucc k + (j : ℤ))) 1
+
 @[scoped simp] theorem intGeomSum_zero : intGeomSum 0 = 0 := by simp [intGeomSum]
+
 /-- Fundamental difference equation `intGeomSum (n + 1) - intGeomSum n = t^n`. -/
 theorem intGeomSum_add_one_sub (n : ℤ) :
     intGeomSum (n + 1) - intGeomSum n = MonoidAlgebra.single (Multiplicative.ofAdd n) 1 := by
@@ -955,30 +1017,37 @@ theorem map_intGeomSum_telescoping {M : Type*} [AddCommGroup M]
 /-- Standard Laurent basis element `t^n` in `Fin 1 →₀ ℤ[Multiplicative ℤ]`. -/
 abbrev intBasis (n : ℤ) : Fin 1 →₀ ℤ[Multiplicative ℤ] :=
   Finsupp.single 0 (MonoidAlgebra.single (Multiplicative.ofAdd n) 1)
+
 /-- Multiplication by `t - 1` on `Rep.free ℤ (Multiplicative ℤ) (Fin 1)`. -/
 def intD1 : Rep.free ℤ (Multiplicative ℤ) (Fin 1) ⟶ Rep.free ℤ (Multiplicative ℤ) (Fin 1) :=
   Rep.freeLift ℤ (Multiplicative ℤ) (Rep.free ℤ (Multiplicative ℤ) (Fin 1)) fun _ =>
     intBasis 1 - intBasis 0
+
 /-- Augmentation `ℤ[t^{±1}] → ℤ` sending `t^n ↦ 1`. -/
 def intEps : Rep.free ℤ (Multiplicative ℤ) (Fin 1) ⟶ Rep.trivial ℤ (Multiplicative ℤ) ℤ :=
   Rep.freeLift ℤ (Multiplicative ℤ) (Rep.trivial ℤ (Multiplicative ℤ) ℤ) fun _ => (1 : ℤ)
+
 /-- `ℤ`-linear section `1 ↦ t^0` of `intEps`. -/
 def intEta : ℤ →ₗ[ℤ] (Fin 1 →₀ ℤ[Multiplicative ℤ]) := LinearMap.toSpanSingleton ℤ _ (intBasis 0)
+
 /-- `ℤ`-linear contracting homotopy `t^n ↦ S(n)` for `intD1`. -/
 def intS0 : (Fin 1 →₀ ℤ[Multiplicative ℤ]) →ₗ[ℤ] (Fin 1 →₀ ℤ[Multiplicative ℤ]) :=
   Finsupp.lsum ℤ fun _ : Fin 1 => Finsupp.lsingle (0 : Fin 1) ∘ₗ
     (Finsupp.lsum ℤ fun g : Multiplicative ℤ =>
       LinearMap.toSpanSingleton ℤ _ (intGeomSum (Multiplicative.toAdd g))) ∘ₗ
       (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap
+
 theorem intD1_single (n : ℤ) : intD1.hom (intBasis n) = intBasis (n + 1) - intBasis n := by
   rw [intD1, intBasis, rep_freeLift_single_one]
   change Representation.free ℤ (Multiplicative ℤ) (Fin 1) (Multiplicative.ofAdd n)
     (intBasis 1 - intBasis 0) = _
   rw [map_sub, intBasis, intBasis, Representation.free_single_single,
     Representation.free_single_single, ← ofAdd_add, ← ofAdd_add, add_zero]
+
 theorem intEps_single (n : ℤ) : intEps.hom (intBasis n) = 1 := by
   rw [intEps, intBasis, rep_freeLift_single_one]
   rfl
+
 theorem intD1_comp_intEps : intD1 ≫ intEps = 0 := by
   refine Rep.free_ext ℤ (Multiplicative ℤ) _ (intD1 ≫ intEps) 0 fun i => ?_
   fin_cases i
@@ -1016,8 +1085,10 @@ def intFiniteFreeResolution : FiniteFreeResolution (Multiplicative ℤ) 1 :=
         fun m => by simp [intS0, intBasis]
       change intS0 (intD1.hom (intBasis n)) = intBasis n
       rw [intD1_single, map_sub, hs, hs, ← Finsupp.single_sub, intGeomSum_add_one_sub])
+
 @[scoped simp] theorem intFiniteFreeResolution_rank : intFiniteFreeResolution.rank = ![1, 1] := by
   rfl
+
 /-- Euler characteristic of `Multiplicative ℤ`: `χ(ℤ) = 1 - 1 = 0`. -/
 theorem intFiniteFreeResolution_eulerChar :
     intFiniteFreeResolution.eulerChar = 0 ∧ homologicalEulerChar (Multiplicative ℤ) 1 = 0 :=
@@ -1028,6 +1099,7 @@ theorem intFiniteFreeResolution_eulerChar :
 /-- Subgroup `mℤ ≤ Multiplicative ℤ` of integer multiples of `m : ℕ`. -/
 def intMultiplesSubgroup (m : ℕ) : Subgroup (Multiplicative ℤ) :=
   (AddSubgroup.zmultiples (m : ℤ)).toSubgroup
+
 /-- Index `[ℤ : mℤ] = m` and coset-index scaling on `mℤ ≤ ℤ` (`rank = ![m, m]`, `χ(mℤ) = 0`). -/
 theorem intMultiplesSubgroup_index_and_restrict (m : ℕ) [NeZero m] :
     (intMultiplesSubgroup m).FiniteIndex ∧ (intMultiplesSubgroup m).index = m ∧
@@ -1065,39 +1137,48 @@ theorem intMultiplesSubgroup_index_and_restrict (m : ℕ) [NeZero m] :
 /-- Standard Koszul basis element `e_i · u^a v^b` in `Fin n →₀ ℤ[Multiplicative (ℤ × ℤ)]`. -/
 abbrev koszulBasis {n : ℕ} (i : Fin n) (a b : ℤ) : Fin n →₀ ℤ[Multiplicative (ℤ × ℤ)] :=
   Finsupp.single i (MonoidAlgebra.single (Multiplicative.ofAdd (a, b)) 1)
+
 /-- Second Koszul differential `(-(v - 1), u - 1)` on `ℤ[ℤ × ℤ]`. -/
 def koszulD2 :
     Rep.free ℤ (Multiplicative (ℤ × ℤ)) (Fin 1) ⟶ Rep.free ℤ (Multiplicative (ℤ × ℤ)) (Fin 2) :=
   Rep.freeLift ℤ (Multiplicative (ℤ × ℤ)) (Rep.free ℤ (Multiplicative (ℤ × ℤ)) (Fin 2)) fun _ =>
     -(koszulBasis 0 0 1 - koszulBasis 0 0 0) + (koszulBasis 1 1 0 - koszulBasis 1 0 0)
+
 /-- First Koszul differential `(u - 1, v - 1)` on `ℤ[ℤ × ℤ]⊕²`. -/
 def koszulD1 :
     Rep.free ℤ (Multiplicative (ℤ × ℤ)) (Fin 2) ⟶ Rep.free ℤ (Multiplicative (ℤ × ℤ)) (Fin 1) :=
   Rep.freeLift ℤ (Multiplicative (ℤ × ℤ)) (Rep.free ℤ (Multiplicative (ℤ × ℤ)) (Fin 1))
     ![koszulBasis 0 1 0 - koszulBasis 0 0 0, koszulBasis 0 0 1 - koszulBasis 0 0 0]
+
 /-- Koszul augmentation `ℤ[ℤ × ℤ] → ℤ`. -/
 def koszulEps :
     Rep.free ℤ (Multiplicative (ℤ × ℤ)) (Fin 1) ⟶ Rep.trivial ℤ (Multiplicative (ℤ × ℤ)) ℤ :=
   Rep.freeLift ℤ (Multiplicative (ℤ × ℤ)) (Rep.trivial ℤ (Multiplicative (ℤ × ℤ)) ℤ) fun _ => 1
+
 /-- Embedding `t^m ↦ u^m v^b` from `ℤ[ℤ]` into `ℤ[ℤ × ℤ]` at fixed second exponent `b`. -/
 def koszulLiftFst (b : ℤ) : ℤ[Multiplicative ℤ] →ₗ[ℤ] ℤ[Multiplicative (ℤ × ℤ)] :=
   (Finsupp.lsum ℤ fun x : Multiplicative ℤ => LinearMap.toSpanSingleton ℤ _
     (MonoidAlgebra.single (Multiplicative.ofAdd (Multiplicative.toAdd x, b)) 1)) ∘ₗ
     (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap
+
 /-- Embedding `t^m ↦ v^m` from `ℤ[ℤ]` into `ℤ[ℤ × ℤ]` along the second factor. -/
 def koszulLiftSnd : ℤ[Multiplicative ℤ] →ₗ[ℤ] ℤ[Multiplicative (ℤ × ℤ)] :=
   (Finsupp.lsum ℤ fun y : Multiplicative ℤ => LinearMap.toSpanSingleton ℤ _
     (MonoidAlgebra.single (Multiplicative.ofAdd (0, Multiplicative.toAdd y)) 1)) ∘ₗ
     (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap
+
 @[scoped simp] theorem koszulLiftFst_single (b m : ℤ) :
     koszulLiftFst b (MonoidAlgebra.single (Multiplicative.ofAdd m) 1) =
       MonoidAlgebra.single (Multiplicative.ofAdd (m, b)) 1 := by simp [koszulLiftFst]
+
 @[scoped simp] theorem koszulLiftSnd_single (m : ℤ) :
     koszulLiftSnd (MonoidAlgebra.single (Multiplicative.ofAdd m) 1) =
       MonoidAlgebra.single (Multiplicative.ofAdd (0, m)) 1 := by simp [koszulLiftSnd]
+
 /-- `ℤ`-linear section `1 ↦ u^0 v^0` of `koszulEps`. -/
 def koszulEta : ℤ →ₗ[ℤ] (Fin 1 →₀ ℤ[Multiplicative (ℤ × ℤ)]) :=
   LinearMap.toSpanSingleton ℤ _ (koszulBasis 0 0 0)
+
 /-- Degree-`0` Koszul contracting homotopy `u^a v^b ↦ (S(a) v^b, S(b))`. -/
 def koszulS0 :
     (Fin 1 →₀ ℤ[Multiplicative (ℤ × ℤ)]) →ₗ[ℤ] (Fin 2 →₀ ℤ[Multiplicative (ℤ × ℤ)]) :=
@@ -1107,6 +1188,7 @@ def koszulS0 :
           (intGeomSum (Multiplicative.toAdd g).1)) +
         Finsupp.single 1 (koszulLiftSnd (intGeomSum (Multiplicative.toAdd g).2)))) ∘ₗ
     (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap
+
 /-- Degree-`1` Koszul contracting homotopy `(0, u^a v^b ↦ S(a) v^b)`. -/
 def koszulS1 :
     (Fin 2 →₀ ℤ[Multiplicative (ℤ × ℤ)]) →ₗ[ℤ] (Fin 1 →₀ ℤ[Multiplicative (ℤ × ℤ)]) :=
@@ -1114,15 +1196,19 @@ def koszulS1 :
     LinearMap.toSpanSingleton ℤ _ (Finsupp.single 0
       (koszulLiftFst (Multiplicative.toAdd g).2 (intGeomSum (Multiplicative.toAdd g).1)))) ∘ₗ
     (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap]
+
 @[scoped simp] theorem koszulS0_zero (a b : ℤ) : koszulS0 (koszulBasis 0 a b) =
     Finsupp.single 0 (koszulLiftFst b (intGeomSum a)) +
       Finsupp.single 1 (koszulLiftSnd (intGeomSum b)) := by simp [koszulS0, koszulBasis]
+
 @[scoped simp] theorem koszulS1_zero (a b : ℤ) : koszulS1 (koszulBasis 0 a b) = 0 := by
   rw [koszulS1, koszulBasis, Finsupp.lsum_single, Matrix.cons_val_zero, LinearMap.zero_apply]
+
 @[scoped simp] theorem koszulS1_one (a b : ℤ) :
     koszulS1 (koszulBasis 1 a b) = Finsupp.single 0 (koszulLiftFst b (intGeomSum a)) := by
   rw [koszulS1, koszulBasis, Finsupp.lsum_single, Matrix.cons_val_one, Matrix.cons_val_zero]
   simp
+
 theorem koszulD1_0 (a b : ℤ) :
     koszulD1.hom (koszulBasis 0 a b) = koszulBasis 0 (a + 1) b - koszulBasis 0 a b := by
   rw [koszulD1, koszulBasis, rep_freeLift_single_one, Matrix.cons_val_zero]
@@ -1131,6 +1217,7 @@ theorem koszulD1_0 (a b : ℤ) :
   rw [map_sub, koszulBasis, koszulBasis, Representation.free_single_single,
     Representation.free_single_single, ← ofAdd_add, ← ofAdd_add]
   simp only [Prod.mk_add_mk, add_zero]
+
 theorem koszulD1_1 (a b : ℤ) :
     koszulD1.hom (koszulBasis 1 a b) = koszulBasis 0 a (b + 1) - koszulBasis 0 a b := by
   rw [koszulD1, koszulBasis, rep_freeLift_single_one, Matrix.cons_val_one, Matrix.cons_val_zero]
@@ -1139,6 +1226,7 @@ theorem koszulD1_1 (a b : ℤ) :
   rw [map_sub, koszulBasis, koszulBasis, Representation.free_single_single,
     Representation.free_single_single, ← ofAdd_add, ← ofAdd_add]
   simp only [Prod.mk_add_mk, add_zero]
+
 theorem koszulD2_0 (a b : ℤ) :
     koszulD2.hom (koszulBasis 0 a b) = -(koszulBasis 0 a (b + 1) - koszulBasis 0 a b) +
       (koszulBasis 1 (a + 1) b - koszulBasis 1 a b) := by
@@ -1150,9 +1238,11 @@ theorem koszulD2_0 (a b : ℤ) :
     Representation.free_single_single, Representation.free_single_single,
     ← ofAdd_add, ← ofAdd_add, ← ofAdd_add]
   simp only [Prod.mk_add_mk, add_zero]
+
 theorem koszulEps_0 (a b : ℤ) : koszulEps.hom (koszulBasis 0 a b) = 1 := by
   rw [koszulEps, koszulBasis, rep_freeLift_single_one]
   rfl
+
 theorem koszulD2_comp_D1 : koszulD2 ≫ koszulD1 = 0 := by
   refine Rep.free_ext ℤ (Multiplicative (ℤ × ℤ)) _ (koszulD2 ≫ koszulD1) 0 fun i => ?_
   fin_cases i
@@ -1160,6 +1250,7 @@ theorem koszulD2_comp_D1 : koszulD2 ≫ koszulD1 = 0 := by
   rw [koszulD2_0, map_add, map_neg, map_sub, map_sub, koszulD1_0, koszulD1_0, koszulD1_1,
     koszulD1_1]
   abel
+
 theorem koszulD1_comp_Eps : koszulD1 ≫ koszulEps = 0 := by
   refine Rep.free_ext ℤ (Multiplicative (ℤ × ℤ)) _ (koszulD1 ≫ koszulEps) 0 fun i => ?_
   fin_cases i
@@ -1267,6 +1358,7 @@ def intProdFiniteFreeResolution : FiniteFreeResolution (Multiplicative (ℤ × �
 @[scoped simp]
 theorem intProdFiniteFreeResolution_rank : intProdFiniteFreeResolution.rank = ![1, 2, 1] := by
   rfl
+
 /-- Euler characteristic of `Multiplicative (ℤ × ℤ)`: `1 - 2 + 1 = 0`. -/
 theorem intProdFiniteFreeResolution_eulerChar :
     intProdFiniteFreeResolution.eulerChar = 0 ∧
@@ -1274,6 +1366,7 @@ theorem intProdFiniteFreeResolution_eulerChar :
   have h0 : intProdFiniteFreeResolution.eulerChar = 0 := by
     simp [FiniteFreeResolution.eulerChar_def, Fin.sum_univ_three]
   ⟨h0, intProdFiniteFreeResolution.homologicalEulerChar_eq_eulerChar.trans h0⟩
+
 /-- **Sharpness Counterexample (a1)**: `ℚ` is not a finitely generated `ℤ`-module. -/
 theorem not_module_finite_int_rat : ¬ Module.Finite ℤ ℚ := by
   intro hFin
@@ -1304,6 +1397,7 @@ theorem not_module_finite_int_rat : ¬ Module.Finite ℤ ℚ := by
     linarith
   have hInt : (1 : ℤ) = 2 * m := by exact_mod_cast hHalf
   omega
+
 /-- **Sharpness Counterexample (a2)**: `Multiplicative ℚ` fails `Group.FG` and `H_1` finiteness. -/
 theorem not_module_finite_H1_trivial_multiplicative_rat :
     ¬ Group.FG (Multiplicative ℚ) ∧
@@ -1317,9 +1411,11 @@ theorem not_module_finite_H1_trivial_multiplicative_rat :
   have hNotH1 : ¬ Module.Finite ℤ (groupHomology (Rep.trivial ℤ (Multiplicative ℚ) ℤ) 1) :=
     fun hFin => not_module_finite_int_rat (module_finite_int_of_addEquiv hFin eH1)
   exact ⟨hNotFG, hNotH1, fun hAll => hNotH1 (hAll 1).isTrivialHomologyFinGenAt⟩
+
 /-- Transport of `ZMod` as a `ℤ`-module along equality of moduli. -/
 def zmodLinearEquivOfEq {a b : ℕ} (h : a = b) : ZMod a ≃ₗ[ℤ] ZMod b :=
   h ▸ LinearEquiv.refl ℤ (ZMod a)
+
 /-- **Sharpness Counterexample (b1)**: `H_k(ZMod m, ℤ) ≃ₗ[ℤ] ZMod m` in odd degrees `k`. -/
 def oddGroupHomologyZModEquiv (m : ℕ) [NeZero m] (k : ℕ) (hk : Odd k) :
     groupHomology (Rep.trivial ℤ (Multiplicative (ZMod m)) ℤ) k ≃ₗ[ℤ] ZMod m := by
@@ -1333,6 +1429,7 @@ def oddGroupHomologyZModEquiv (m : ℕ) [NeZero m] (k : ℕ) (hk : Odd k) :
     rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
   exact (Rep.FiniteCyclicGroup.groupHomologyTrivialIntLinearEquivOdd
     (Multiplicative.ofAdd (1 : ZMod m)) hGen k hk).trans (zmodLinearEquivOfEq hCard)
+
 /-- **Sharpness Counterexample (b2)**: `Multiplicative (ZMod m)` (`m ≥ 2`) satisfies
 `IsHomologyFinGen` and `H_{n+1}(ZMod m, ℚ) = 0`, yet admits no bounded `FiniteFreeResolution`. -/
 theorem cyclic_torsion_sharpness {m : ℕ} (hm : 2 ≤ m) :

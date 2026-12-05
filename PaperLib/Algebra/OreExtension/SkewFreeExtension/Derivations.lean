@@ -264,14 +264,19 @@ instance instSMulInt : SMul ℤ (MatrixRightSigmaDerivation σ) where
     simp only [map_mul_apply, smul_add, Finset.smul_sum, smul_mul_assoc, mul_smul_comm]⟩
 
 @[simp, grind =] theorem zero_apply (r : R) : (0 : MatrixRightSigmaDerivation σ) r = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (δ₁ δ₂ : MatrixRightSigmaDerivation σ) (r : R) :
     (δ₁ + δ₂) r = δ₁ r + δ₂ r := by rfl
+
 @[simp, grind =] theorem neg_apply (δ : MatrixRightSigmaDerivation σ) (r : R) : (-δ) r = -δ r := by
   rfl
+
 @[simp, grind =] theorem sub_apply (δ₁ δ₂ : MatrixRightSigmaDerivation σ) (r : R) :
     (δ₁ - δ₂) r = δ₁ r - δ₂ r := by rfl
+
 @[simp, grind =] theorem nsmul_apply (k : ℕ) (δ : MatrixRightSigmaDerivation σ) (r : R) :
     (k • δ) r = k • δ r := by rfl
+
 @[simp, grind =] theorem zsmul_apply (z : ℤ) (δ : MatrixRightSigmaDerivation σ) (r : R) :
     (z • δ) r = z • δ r := by rfl
 
@@ -416,14 +421,19 @@ instance instSMulInt : SMul ℤ (MatrixLeftSigmaDerivation σ) where
     simp only [map_mul_apply, smul_add, Finset.smul_sum, smul_mul_assoc, mul_smul_comm]⟩
 
 @[simp, grind =] theorem zero_apply (r : R) : (0 : MatrixLeftSigmaDerivation σ) r = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (δ₁ δ₂ : MatrixLeftSigmaDerivation σ) (r : R) :
     (δ₁ + δ₂) r = δ₁ r + δ₂ r := by rfl
+
 @[simp, grind =] theorem neg_apply (δ : MatrixLeftSigmaDerivation σ) (r : R) : (-δ) r = -δ r := by
   rfl
+
 @[simp, grind =] theorem sub_apply (δ₁ δ₂ : MatrixLeftSigmaDerivation σ) (r : R) :
     (δ₁ - δ₂) r = δ₁ r - δ₂ r := by rfl
+
 @[simp, grind =] theorem nsmul_apply (k : ℕ) (δ : MatrixLeftSigmaDerivation σ) (r : R) :
     (k • δ) r = k • δ r := by rfl
+
 @[simp, grind =] theorem zsmul_apply (z : ℤ) (δ : MatrixLeftSigmaDerivation σ) (r : R) :
     (z • δ) r = z • δ r := by rfl
 

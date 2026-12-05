@@ -90,6 +90,7 @@ theorem nabla_companionMatrix_eq_zero_iff {r : ℕ} (hr : 0 < r) (a : Fin r → 
 
 private def rowOp {r : ℕ} (M : Matrix (Fin r) (Fin r) ℂ⸨X⸩) (w : Fin r → ℂ⸨X⸩) :
     Fin r → ℂ⸨X⸩ := vecDeriv w - w ᵥ* M
+
 private def thetaOp {r : ℕ} (A : Matrix (Fin r) (Fin r) ℂ⸨X⸩) (w : Fin r → ℂ⸨X⸩) :
     Fin r → ℂ⸨X⸩ := single (1 : ℤ) (1 : ℂ) • vecDeriv w - w ᵥ* A
 
@@ -700,8 +701,11 @@ def mat2 (a b c d : ℂ⸨X⸩) : Matrix (Fin 2) (Fin 2) ℂ⸨X⸩ :=
     if i = 0 then (if j = 0 then a else b) else (if j = 0 then c else d)
 
 @[simp] lemma mat2_00 (a b c d : ℂ⸨X⸩) : mat2 a b c d 0 0 = a := rfl
+
 @[simp] lemma mat2_01 (a b c d : ℂ⸨X⸩) : mat2 a b c d 0 1 = b := rfl
+
 @[simp] lemma mat2_10 (a b c d : ℂ⸨X⸩) : mat2 a b c d 1 0 = c := rfl
+
 @[simp] lemma mat2_11 (a b c d : ℂ⸨X⸩) : mat2 a b c d 1 1 = d := rfl
 
 private lemma ext_fin_two {α : Type*} {A B : Matrix (Fin 2) (Fin 2) α}

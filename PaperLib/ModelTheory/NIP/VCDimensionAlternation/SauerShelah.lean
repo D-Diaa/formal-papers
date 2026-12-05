@@ -59,6 +59,7 @@ variable {L : Language.{u, v}} {α : Type u₁} {β : Type u₂}
 (transparent alias for `Formula.Shatters`). -/
 abbrev FormulaShatters (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β))
     (S : Finset (α → M)) : Prop := φ.Shatters M (S : Set (α → M))
+
 /-- Finset-level unfolding characterization for `FormulaShatters`. -/
 theorem formulaShatters_iff {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {S : Finset (α → M)} : FormulaShatters M φ S ↔
@@ -77,37 +78,47 @@ theorem formulaShatters_iff {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕
     refine ⟨fun ⟨haS, hφ⟩ ↦ (Finset.mem_filter.mp ((hb a haS).mp hφ)).2, fun haU ↦ ?_⟩
     have haS : a ∈ S := Finset.mem_coe.mp (hU haU)
     exact ⟨haS, (hb a haS).mpr (Finset.mem_filter.mpr ⟨haS, haU⟩)⟩
+
 /-- Downward monotonicity of `FormulaShatters` under subset inclusion. -/
 theorem FormulaShatters.mono {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {S₁ S₂ : Finset (α → M)} (hsub : S₁ ⊆ S₂) (h : FormulaShatters M φ S₂) :
     FormulaShatters M φ S₁ :=
   Formula.Shatters.mono (Finset.coe_subset.mpr hsub) h
+
 /-- Semantic equivalence preserves `FormulaShatters`. -/
 theorem formulaShatters_congr {M : Type w} [L.Structure M] {φ ψ : L.Formula (α ⊕ β)}
     (h : ∀ v : α ⊕ β → M, φ.Realize v ↔ ψ.Realize v) {S : Finset (α → M)} :
     FormulaShatters M φ S ↔ FormulaShatters M ψ S := by
   rw [formulaShatters_iff, formulaShatters_iff]
   exact forall₂_congr fun _ _ ↦ exists_congr fun _ ↦ forall₂_congr fun _ _ ↦ by rw [h]
+
 /-- `φ(x; y)` shatters some `d`-element set in `M` (alias for `Formula.HasShatteredSetOfCard`). -/
 abbrev HasShatteredFinsetOfCard (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β))
     (d : ℕ) : Prop := φ.HasShatteredSetOfCard M d
+
 /-- In any nonempty structure, every formula shatters the empty finset. -/
 theorem hasShatteredFinsetOfCard_zero (M : Type w) [L.Structure M] [Nonempty M]
     (φ : L.Formula (α ⊕ β)) : HasShatteredFinsetOfCard M φ 0 :=
   ⟨∅, Finset.card_empty, formulaShatters_iff.mpr fun _ _ ↦
     ⟨fun _ ↦ Classical.arbitrary M, fun a ha ↦ absurd ha (Finset.notMem_empty a)⟩⟩
+
 /-- `φ` shatters arbitrarily large finite sets in `M` (alias for `Formula.HasIPIn`). -/
 abbrev HasIndependencePropertyIn (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β)) : Prop :=
   φ.HasIPIn M
+
 /-- `φ` fails to shatter sets of some finite cardinality in `M` (alias for `Formula.IsNIPIn`). -/
 abbrev IsNIPFormulaIn (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β)) : Prop :=
   φ.IsNIPIn M
+
 /-- `T` has IP for `φ` across models in the Löwenheim–Skolem universe (alias for `Theory.HasIP`). -/
 abbrev HasIndependenceProperty := @FirstOrder.Language.Theory.HasIP
+
 /-- `φ(x; y)` is NIP in `T` when it does not have IP in `T` (alias for `Theory.IsNIPFormula`). -/
 abbrev IsNIPFormula := @FirstOrder.Language.Theory.IsNIPFormula
+
 /-- `T` is NIP if every partitioned formula in finite tuples is NIP (alias for `Theory.IsNIP`). -/
 abbrev IsNIPTheory := @FirstOrder.Language.Theory.IsNIP
+
 /-- Semantic equivalence over `T` preserves `IsNIPFormula`. -/
 theorem isNIPFormula_congr {T : L.Theory} {φ ψ : L.Formula (α ⊕ β)}
     (h : ∀ (M : Type (max u v u₁ u₂)) [L.Structure M] [Nonempty M] [M ⊨ T] (v : α ⊕ β → M),
@@ -116,6 +127,7 @@ theorem isNIPFormula_congr {T : L.Theory} {φ ψ : L.Formula (α ⊕ β)}
   let _ : L.Structure M := hStr; refine exists_congr fun hNe ↦ exists_congr fun hMod ↦ ?_
   have _ : Nonempty M := hNe; have _ : M ⊨ T := hMod
   exact exists_congr fun _ ↦ and_congr_right fun _ ↦ formulaShatters_congr (h M)
+
 private lemma realize_subst_con {L : Language.{u, v}} {γ C : Type*} {K : Type*}
     {sK : L.Structure K} [sC : L[[C]].Structure K]
     [@LHom.IsExpansionOn _ _ (L.lhomWithConstants C) K sK sC]
@@ -126,6 +138,7 @@ private lemma realize_subst_con {L : Language.{u, v}} {γ C : Type*} {K : Type*}
   simp only [Sentence.Realize, Formula.Realize, BoundedFormula.realize_subst, LHom.onFormula,
     LHom.realize_onBoundedFormula]
   exact iff_of_eq (congrArg (fun v ↦ BoundedFormula.Realize ψ v default) (funext fun _ ↦ by simp))
+
 private lemma hasShatteredFinsetOfCard_transfer {T : L.Theory} {φ : L.Formula (α ⊕ β)} {d : ℕ}
     {M : Type w} [L.Structure M] [Nonempty M] [M ⊨ T] (h : HasShatteredFinsetOfCard M φ d) :
     ∃ (N : Type (max u v u₁ u₂)) (_ : L.Structure N) (_ : Nonempty N) (_ : N ⊨ T),
@@ -194,16 +207,19 @@ noncomputable def formulaTraceFinset (M : Type w) [L.Structure M]
     (φ : L.Formula (α ⊕ β)) (X : Finset (α → M)) : Finset (Finset (α → M)) :=
   @Finset.filter _ (fun U ↦ ∃ b : β → M, ∀ a ∈ X, φ.Realize (Sum.elim a b) ↔ a ∈ U)
     (Classical.decPred _) X.powerset
+
 /-- Definitional equality for `formulaTraceFinset`. -/
 theorem formulaTraceFinset_def (M : Type w) [L.Structure M]
     (φ : L.Formula (α ⊕ β)) (X : Finset (α → M)) : formulaTraceFinset M φ X =
     @Finset.filter _ (fun U ↦ ∃ b : β → M, ∀ a ∈ X, φ.Realize (Sum.elim a b) ↔ a ∈ U)
       (Classical.decPred _) X.powerset := by rfl
+
 /-- Membership characterization for `formulaTraceFinset`. -/
 @[simp, grind =] theorem mem_formulaTraceFinset_iff {M : Type w} [L.Structure M]
     {φ : L.Formula (α ⊕ β)} {X U : Finset (α → M)} : U ∈ formulaTraceFinset M φ X ↔
     U ⊆ X ∧ ∃ b : β → M, ∀ a ∈ X, φ.Realize (Sum.elim a b) ↔ a ∈ U := by
   simp [formulaTraceFinset]
+
 /-- Alternative membership characterization via `Finset.filter`. -/
 theorem mem_formulaTraceFinset_iff_filter {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {X U : Finset (α → M)} : U ∈ formulaTraceFinset M φ X ↔ ∃ b : β → M,
@@ -214,10 +230,12 @@ theorem mem_formulaTraceFinset_iff_filter {M : Type w} [L.Structure M] {φ : L.F
     simp only [Finset.mem_filter]
     exact ⟨fun ⟨haX, hφ⟩ ↦ (hb a haX).mp hφ, fun haU ↦ ⟨hUX haU, (hb a (hUX haU)).mpr haU⟩⟩⟩,
     fun ⟨b, hb⟩ ↦ hb ▸ ⟨Finset.filter_subset _ _, b, fun a haX ↦ by simp [haX]⟩⟩
+
 /-- Every trace of `φ` on `X` is a subset of `X`. -/
 theorem formulaTraceFinset_subset_powerset (M : Type w) [L.Structure M]
     (φ : L.Formula (α ⊕ β)) (X : Finset (α → M)) : formulaTraceFinset M φ X ⊆ X.powerset := by
   classical rw [formulaTraceFinset_def]; exact Finset.filter_subset _ _
+
 /-- `φ` shatters `X` iff its trace family on `X` is `X.powerset`. -/
 theorem formulaShatters_iff_traceFinset_eq_powerset {M : Type w} [L.Structure M]
     {φ : L.Formula (α ⊕ β)} {X : Finset (α → M)} :
@@ -227,6 +245,7 @@ theorem formulaShatters_iff_traceFinset_eq_powerset {M : Type w} [L.Structure M]
       (mem_formulaTraceFinset_iff.mp ((h U).mpr (Finset.mem_powerset.mpr hU))).2⟩
   simp only [mem_formulaTraceFinset_iff, Finset.mem_powerset]
   exact ⟨And.left, fun hU ↦ ⟨hU, h U hU⟩⟩
+
 /-- `φ` shatters `X` iff its trace family on `X` has cardinality `2 ^ X.card`. -/
 theorem formulaShatters_iff_card_traceFinset_eq_two_pow {M : Type w} [L.Structure M]
     {φ : L.Formula (α ⊕ β)} {X : Finset (α → M)} :
@@ -234,14 +253,17 @@ theorem formulaShatters_iff_card_traceFinset_eq_two_pow {M : Type w} [L.Structur
   rw [formulaShatters_iff_traceFinset_eq_powerset, ← Finset.card_powerset]
   exact ⟨congrArg Finset.card,
     Finset.eq_of_subset_of_card_le (formulaTraceFinset_subset_powerset M φ X) ∘ le_of_eq ∘ Eq.symm⟩
+
 /-- Dual trace family of `φ(x; y)` on `B : Finset (β → M)` (complete `φ`-types over `B`). -/
 noncomputable def formulaDualTraceFinset (M : Type w) [L.Structure M]
     (φ : L.Formula (α ⊕ β)) (B : Finset (β → M)) : Finset (Finset (β → M)) :=
   formulaTraceFinset M (φ.relabel Sum.swap) B
+
 /-- Definitional equality for `formulaDualTraceFinset`. -/
 theorem formulaDualTraceFinset_def (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β))
     (B : Finset (β → M)) :
     formulaDualTraceFinset M φ B = formulaTraceFinset M (φ.relabel Sum.swap) B := by rfl
+
 /-- Membership characterization for `formulaDualTraceFinset`. -/
 @[simp, grind =] theorem mem_formulaDualTraceFinset_iff {M : Type w} [L.Structure M]
     {φ : L.Formula (α ⊕ β)} {B V : Finset (β → M)} : V ∈ formulaDualTraceFinset M φ B ↔
@@ -249,22 +271,28 @@ theorem formulaDualTraceFinset_def (M : Type w) [L.Structure M] (φ : L.Formula 
   simp only [formulaDualTraceFinset, mem_formulaTraceFinset_iff, Formula.realize_relabel]
   refine and_congr_right fun _ ↦ exists_congr fun a ↦ forall₂_congr fun b _ ↦ ?_
   rw [show Sum.elim b a ∘ Sum.swap = Sum.elim a b from funext fun z ↦ by cases z <;> rfl]
+
 /-- The Vapnik–Chervonenkis (VC) dimension of `φ(x; y)` in `M`, taking values in `ℕ∞`. -/
 noncomputable def formulaVCDim (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β)) : ℕ∞ :=
   ⨆ (d : ℕ) (_ : HasShatteredFinsetOfCard M φ d), (d : ℕ∞)
+
 /-- Definitional equality for `formulaVCDim`. -/
 theorem formulaVCDim_def (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β)) :
     formulaVCDim M φ = ⨆ (d : ℕ) (_ : HasShatteredFinsetOfCard M φ d), (d : ℕ∞) := by rfl
+
 /-- The dual VC-dimension of `φ(x; y)` in `M`, i.e., `formulaVCDim M (φ.relabel Sum.swap)`. -/
 noncomputable def formulaDualVCDim (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β)) : ℕ∞ :=
   formulaVCDim M (φ.relabel Sum.swap)
+
 /-- Definitional equality for `formulaDualVCDim`. -/
 theorem formulaDualVCDim_def (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β)) :
     formulaDualVCDim M φ = formulaVCDim M (φ.relabel Sum.swap) := by rfl
+
 /-- Shattering a `d`-element finset yields `d ≤ formulaVCDim M φ`. -/
 theorem coe_le_formulaVCDim_of_hasShatteredFinsetOfCard {M : Type w} [L.Structure M]
     {φ : L.Formula (α ⊕ β)} {d : ℕ} (h : HasShatteredFinsetOfCard M φ d) :
     (d : ℕ∞) ≤ formulaVCDim M φ := le_iSup₂_of_le d h le_rfl
+
 /-- `formulaVCDim M φ ≤ d` iff `φ` shatters no finset of cardinality `d + 1` in `M`. -/
 theorem formulaVCDim_le_coe_iff {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)} {d : ℕ} :
     formulaVCDim M φ ≤ (d : ℕ∞) ↔ ¬ HasShatteredFinsetOfCard M φ (d + 1) :=
@@ -273,15 +301,18 @@ theorem formulaVCDim_le_coe_iff {M : Type w} [L.Structure M] {φ : L.Formula (α
     fun hno ↦ iSup₂_le fun n hn ↦ by
       by_contra hlt; have : ¬ n ≤ d := fun h ↦ hlt (Nat.cast_le.mpr h)
       exact hno (Formula.HasShatteredSetOfCard.mono (by omega) hn)⟩
+
 /-- `formulaDualVCDim M φ ≤ d` iff `φ.relabel Sum.swap` shatters no `(d + 1)`-finset in `M`. -/
 theorem formulaDualVCDim_le_coe_iff {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)} {d : ℕ} :
     formulaDualVCDim M φ ≤ (d : ℕ∞) ↔ ¬ HasShatteredFinsetOfCard M (φ.relabel Sum.swap) (d + 1) :=
   formulaVCDim_le_coe_iff
+
 /-- Swapping variables exchanges `formulaDualVCDim` and `formulaVCDim`. -/
 theorem formulaDualVCDim_swap (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β)) :
     formulaDualVCDim M (φ.relabel Sum.swap) = formulaVCDim M φ := by
   have hswap : (φ.relabel Sum.swap).relabel Sum.swap = φ := Formula.opp_opp φ
   rw [formulaDualVCDim_def, hswap]
+
 /-- **Sauer–Shelah–Perles Shattering Bound**: if `formulaVCDim M φ ≤ d`, then for every finite set
 `X : Finset (α → M)`, `(formulaTraceFinset M φ X).card ≤ ∑ k ∈ Finset.Iic d, X.card.choose k`. -/
 theorem card_formulaTraceFinset_le_sum_choose {M : Type w} [L.Structure M]
@@ -318,6 +349,7 @@ theorem card_formulaTraceFinset_le_sum_choose {M : Type w} [L.Structure M]
   rw [← Finset.card_image_of_injOn hinj, ← Fintype.card_coe X]
   exact (Finset.card_le_card_shatterer 𝒜).trans (Finset.card_shatterer_le_sum_vcDim.trans
     (Finset.sum_le_sum_of_subset (Finset.Iic_subset_Iic.mpr h𝒜_vc)))
+
 /-- **Dual Sauer–Shelah–Perles Bound**: if `formulaDualVCDim M φ ≤ d`, then the number of distinct
 `φ`-types realized over `B : Finset (β → M)` is at most `∑ k ∈ Finset.Iic d, B.card.choose k`. -/
 theorem card_formulaDualTraceFinset_le_sum_choose {M : Type w} [L.Structure M]
@@ -325,6 +357,7 @@ theorem card_formulaDualTraceFinset_le_sum_choose {M : Type w} [L.Structure M]
     (B : Finset (β → M)) :
     (formulaDualTraceFinset M φ B).card ≤ ∑ k ∈ Finset.Iic d, B.card.choose k :=
   card_formulaTraceFinset_le_sum_choose hdvc B
+
 /-- Exact characterization of `formulaVCDim M φ ≤ d` by the polynomial trace bound of degree `d`. -/
 theorem formulaVCDim_le_coe_iff_polynomial_trace_bound {M : Type w} [L.Structure M]
     {φ : L.Formula (α ⊕ β)} {d : ℕ} : formulaVCDim M φ ≤ (d : ℕ∞) ↔
@@ -339,6 +372,7 @@ theorem formulaVCDim_le_coe_iff_polynomial_trace_bound {M : Type w} [L.Structure
   have hsum : ∑ k ∈ Finset.range (d + 1), (d + 1).choose k + (d + 1).choose (d + 1) =
       2 ^ (d + 1) := by rw [← Finset.sum_range_succ, Nat.sum_range_choose]
   rw [Nat.choose_self] at hsum; omega
+
 /-- Model-level NIP is equivalent to finite VC-dimension (`formulaVCDim M φ < ⊤`). -/
 theorem isNIPFormulaIn_iff_vcDim_lt_top {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)} :
     IsNIPFormulaIn M φ ↔ formulaVCDim M φ < ⊤ :=
@@ -346,10 +380,12 @@ theorem isNIPFormulaIn_iff_vcDim_lt_top {M : Type w} [L.Structure M] {φ : L.For
       hd (Formula.HasShatteredSetOfCard.mono (Nat.le_succ d) h)).trans_lt (ENat.natCast_lt_top d),
     fun hlt ↦ let ⟨d, hd⟩ := ENat.ne_top_iff_exists.mp hlt.ne
       ⟨d + 1, formulaVCDim_le_coe_iff.mp (hd ▸ le_rfl)⟩⟩
+
 /-- Model-level NIP is equivalent to finite dual VC-dimension (`formulaDualVCDim M φ < ⊤`). -/
 theorem isNIPFormulaIn_iff_dualVCDim_lt_top {M : Type w} [L.Structure M]
     {φ : L.Formula (α ⊕ β)} : IsNIPFormulaIn M φ ↔ formulaDualVCDim M φ < ⊤ :=
   Formula.isNIPIn_opp_iff.symm.trans isNIPFormulaIn_iff_vcDim_lt_top
+
 /-- Model-level NIP is equivalent to a uniform Sauer–Shelah–Perles polynomial trace bound. -/
 theorem isNIPFormulaIn_iff_polynomial_trace_bound {M : Type w} [L.Structure M]
     {φ : L.Formula (α ⊕ β)} : IsNIPFormulaIn M φ ↔ ∃ d : ℕ, ∀ X : Finset (α → M),
@@ -359,6 +395,7 @@ theorem isNIPFormulaIn_iff_polynomial_trace_bound {M : Type w} [L.Structure M]
       ⟨d, formulaVCDim_le_coe_iff_polynomial_trace_bound.mp (hd ▸ le_rfl)⟩,
     fun ⟨d, hd⟩ ↦ (formulaVCDim_le_coe_iff_polynomial_trace_bound.mpr hd).trans_lt
       (ENat.natCast_lt_top d)⟩
+
 /-- **Four-Way Characterization of Model-Level NIP**: NIP, finite VC-dimension, finite dual
 VC-dimension, and the Sauer–Shelah–Perles polynomial trace bound are equivalent. -/
 theorem isNIPFormulaIn_tfae (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β)) :
@@ -385,6 +422,7 @@ inductive BooleanCombination (S : Set (L.Formula γ)) : L.Formula γ → Prop
   | sup {φ ψ} : BooleanCombination S φ → BooleanCombination S ψ → BooleanCombination S (φ ⊔ ψ)
   | imp {φ ψ} : BooleanCombination S φ → BooleanCombination S ψ → BooleanCombination S (φ ⟹ ψ)
   | iff {φ ψ} : BooleanCombination S φ → BooleanCombination S ψ → BooleanCombination S (φ ⇔ ψ)
+
 /-- Every quantifier-free formula is a finite Boolean combination of atomic formulas. -/
 theorem BooleanCombination.of_isQF {φ : L.Formula γ} (hφ : φ.IsQF) :
     BooleanCombination {θ : L.Formula γ | θ.IsAtomic} φ := by
@@ -392,28 +430,33 @@ theorem BooleanCombination.of_isQF {φ : L.Formula γ} (hφ : φ.IsQF) :
   | falsum => exact BooleanCombination.bot
   | of_isAtomic h => exact BooleanCombination.mem h
   | imp _ _ ih₁ ih₂ => exact BooleanCombination.imp ih₁ ih₂
+
 /-- The false formula `⊥` is NIP in every structure `M`. -/
 theorem isNIPFormulaIn_bot (M : Type w) [L.Structure M] :
     IsNIPFormulaIn M (⊥ : L.Formula (α ⊕ β)) := ⟨1, fun ⟨S, _, hshat⟩ ↦ by
   obtain ⟨a, haS⟩ := Finset.card_pos.mp (by omega : 0 < S.card)
   obtain ⟨b, hb⟩ := (formulaShatters_iff.mp hshat) S Finset.Subset.rfl
   exact (Formula.realize_bot (L := L) (M := M)).mp ((hb a haS).mpr haS)⟩
+
 /-- The true formula `⊤` is NIP in every structure `M`. -/
 theorem isNIPFormulaIn_top (M : Type w) [L.Structure M] :
     IsNIPFormulaIn M (⊤ : L.Formula (α ⊕ β)) := ⟨1, fun ⟨S, _, hshat⟩ ↦ by
   obtain ⟨a, haS⟩ := Finset.card_pos.mp (by omega : 0 < S.card)
   obtain ⟨b, hb⟩ := (formulaShatters_iff.mp hshat) ∅ (Finset.empty_subset S)
   exact Finset.notMem_empty a ((hb a haS).mp ((Formula.realize_top (L := L) (M := M)).mpr trivial))⟩
+
 /-- Implication closure of model-level NIP. -/
 theorem isNIPFormulaIn_imp {M : Type w} [L.Structure M] {φ₁ φ₂ : L.Formula (α ⊕ β)}
     (h₁ : IsNIPFormulaIn M φ₁) (h₂ : IsNIPFormulaIn M φ₂) : IsNIPFormulaIn M (φ₁ ⟹ φ₂) := by
   obtain ⟨d, hd⟩ := (Formula.isNIPIn_not_iff.mpr h₁).sup h₂
   exact ⟨d, fun ⟨S, hcard, hshat⟩ ↦
     hd ⟨S, hcard, (formulaShatters_congr fun v ↦ by simp [imp_iff_not_or]).mp hshat⟩⟩
+
 /-- Bi-implication closure of model-level NIP. -/
 theorem isNIPFormulaIn_biimp {M : Type w} [L.Structure M] {φ₁ φ₂ : L.Formula (α ⊕ β)}
     (h₁ : IsNIPFormulaIn M φ₁) (h₂ : IsNIPFormulaIn M φ₂) : IsNIPFormulaIn M (φ₁ ⇔ φ₂) :=
   (isNIPFormulaIn_imp h₁ h₂).inf (isNIPFormulaIn_imp h₂ h₁)
+
 /-- Any finite Boolean combination of formulas that are NIP in `M` is NIP in `M`. -/
 theorem isNIPFormulaIn_booleanCombination {M : Type w} [L.Structure M]
     {S : Set (L.Formula (α ⊕ β))} (hS : ∀ ψ ∈ S, IsNIPFormulaIn M ψ)
@@ -427,25 +470,30 @@ theorem isNIPFormulaIn_booleanCombination {M : Type w} [L.Structure M]
   | sup _ _ ih₁ ih₂ => exact ih₁.sup ih₂
   | imp _ _ ih₁ ih₂ => exact isNIPFormulaIn_imp ih₁ ih₂
   | iff _ _ ih₁ ih₂ => exact isNIPFormulaIn_biimp ih₁ ih₂
+
 /-- The false formula `⊥` is NIP in every theory `T`. -/
 theorem isNIPFormula_bot (T : L.Theory) : IsNIPFormula T (⊥ : L.Formula (α ⊕ β)) := fun hip ↦ by
   obtain ⟨M, hStr, _, _, S, _, hshat⟩ := hip 1; let _ : L.Structure M := hStr
   obtain ⟨a, haS⟩ := Finset.card_pos.mp (by omega : 0 < S.card)
   obtain ⟨b, hb⟩ := (formulaShatters_iff.mp hshat) S Finset.Subset.rfl
   exact (Formula.realize_bot (L := L) (M := M)).mp ((hb a haS).mpr haS)
+
 /-- The true formula `⊤` is NIP in every theory `T`. -/
 theorem isNIPFormula_top (T : L.Theory) : IsNIPFormula T (⊤ : L.Formula (α ⊕ β)) :=
   (isNIPFormula_congr (ψ := ∼(⊥ : L.Formula (α ⊕ β))) fun _ _ _ _ _ ↦ by simp).mpr
     (Theory.isNIPFormula_not_iff.mpr (isNIPFormula_bot T))
+
 /-- Implication closure of theory-level NIP. -/
 theorem isNIPFormula_imp {T : L.Theory} {φ₁ φ₂ : L.Formula (α ⊕ β)}
     (h₁ : IsNIPFormula T φ₁) (h₂ : IsNIPFormula T φ₂) : IsNIPFormula T (φ₁ ⟹ φ₂) :=
   (isNIPFormula_congr fun _ _ _ _ v ↦ by simp [imp_iff_not_or]).mpr
     ((Theory.isNIPFormula_not_iff.mpr h₁).sup h₂)
+
 /-- Bi-implication closure of theory-level NIP. -/
 theorem isNIPFormula_biimp {T : L.Theory} {φ₁ φ₂ : L.Formula (α ⊕ β)}
     (h₁ : IsNIPFormula T φ₁) (h₂ : IsNIPFormula T φ₂) : IsNIPFormula T (φ₁ ⇔ φ₂) :=
   (isNIPFormula_imp h₁ h₂).inf (isNIPFormula_imp h₂ h₁)
+
 /-- **Boolean Combination Closure of NIP Formulas**: any finite Boolean combination of formulas
 that are NIP in a theory `T` is NIP in `T`. -/
 theorem isNIP_booleanCombination {T : L.Theory} {S : Set (L.Formula (α ⊕ β))}
@@ -471,23 +519,27 @@ variable {L : Language.{u, v}} {α : Type u₁} {β : Type u₂}
 tuples share `L[[A]]`-types (alias for `FirstOrder.Language.IsIndiscernibleSeq`). -/
 abbrev IsOrderIndiscernible (M : Type w) [L.Structure M] (A : Set M)
     {I : Type u₃} [LinearOrder I] (b : I → β → M) : Prop := L.IsIndiscernibleSeq A b
+
 /-- `φ(a; b_i)` has at least `k` truth-value alternations along `b : I → β → M`. -/
 def HasAlternationAt (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β))
     {I : Type u₃} [LinearOrder I] (b : I → β → M) (a : α → M) (k : ℕ) : Prop :=
   ∃ f : Fin (k + 1) → I, StrictMono f ∧ ∀ r : Fin k,
     φ.Realize (Sum.elim a (b (f r.castSucc))) ↔ ¬ φ.Realize (Sum.elim a (b (f r.succ)))
+
 /-- Definitional equality for `HasAlternationAt`. -/
 theorem hasAlternationAt_def (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β))
     {I : Type u₃} [LinearOrder I] (b : I → β → M) (a : α → M) (k : ℕ) :
     HasAlternationAt M φ b a k = (∃ f : Fin (k + 1) → I, StrictMono f ∧ ∀ r : Fin k,
       φ.Realize (Sum.elim a (b (f r.castSucc))) ↔ ¬ φ.Realize (Sum.elim a (b (f r.succ)))) := by
   rfl
+
 /-- Unfolding equivalence for `HasAlternationAt`. -/
 @[simp, grind =] theorem hasAlternationAt_iff {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {I : Type u₃} [LinearOrder I] {b : I → β → M} {a : α → M} {k : ℕ} :
     HasAlternationAt M φ b a k ↔ ∃ f : Fin (k + 1) → I, StrictMono f ∧ ∀ r : Fin k,
       φ.Realize (Sum.elim a (b (f r.castSucc))) ↔ ¬ φ.Realize (Sum.elim a (b (f r.succ))) := by
   rfl
+
 /-- Downward monotonicity of `HasAlternationAt` in the number of alternations. -/
 theorem HasAlternationAt.mono {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {I : Type u₃} [LinearOrder I] {b : I → β → M} {a : α → M} {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂)
@@ -495,6 +547,7 @@ theorem HasAlternationAt.mono {M : Type w} [L.Structure M] {φ : L.Formula (α �
   let ⟨f, hf_mono, hf_alt⟩ := h
   ⟨fun i ↦ f (Fin.castLE (Nat.succ_le_succ hk) i), fun _ _ hij ↦ hf_mono hij,
     fun r ↦ hf_alt (Fin.castLE hk r)⟩
+
 /-- **Dual-Side Indiscernible Alternation Bound**: if `α` is finite and `formulaDualVCDim M φ ≤ d`,
 then along any `∅`-order-indiscernible sequence `b : I → β → M` (for any linear order `I`) and for
 every `a : α → M`, `φ(a; b_i)` has at most `2 * d` alternations (hence not `2 * d + 1`). -/
@@ -557,6 +610,7 @@ theorem not_hasAlternationAt_of_dualVCDim_le [Finite α] {M : Type w} [L.Structu
   rw [Formula.realize_relabel, show Sum.elim (b₀ j) _ ∘ Sum.swap = Sum.elim _ (b₀ j) from
     funext fun z ↦ by cases z <;> rfl, ha_fam]
   exact decide_eq_true_iff
+
 /-- **Primal-Side Indiscernible Alternation Bound**: if `β` is finite and `formulaVCDim M φ ≤ d`,
 then along any `∅`-order-indiscernible sequence `a : I → α → M` (for any linear order `I`) and for
 every `b : β → M`, `φ(a_i; b)` has at most `2 * d` alternations (hence not `2 * d + 1`). -/
@@ -566,6 +620,7 @@ theorem not_hasAlternationAt_primal_of_vcDim_le [Finite β] {M : Type w} [L.Stru
     (ha : IsOrderIndiscernible (L := L) M ∅ a) (b : β → M) :
     ¬ HasAlternationAt M (φ.relabel Sum.swap) a b (2 * d + 1) :=
   not_hasAlternationAt_of_dualVCDim_le (by rwa [formulaDualVCDim_swap]) ha b
+
 /-- **Uniform Indiscernible Alternation Bound for NIP Formulas**: if `α` is finite and `φ(x; y)` is
 NIP in `T`, then there is a uniform `N : ℕ` bounding the alternations of `φ(a; b_i)` along every
 `∅`-order-indiscernible sequence `b` (for any linear order `I`) in every nonempty model `M ⊨ T`. -/
@@ -583,6 +638,7 @@ theorem indiscernibleAlternationBound_of_isNIP [Finite α] {T : L.Theory}
     hd (hasShatteredFinsetOfCard_transfer
       (Formula.HasShatteredSetOfCard.mono (Nat.le_succ d) hshat))
   exact not_hasAlternationAt_of_dualVCDim_le hdvc hb a
+
 private lemma exists_ramsey_homogeneous_seq (Ψ : List (Σ k : ℕ, L.Formula (Fin k × β))) (m : ℕ) :
     ∃ R : ℕ, ∀ (M : Type w) [L.Structure M] (c : Fin R → β → M),
       ∃ e : Fin m → Fin R, StrictMono e ∧
@@ -625,6 +681,7 @@ private lemma exists_ramsey_homogeneous_seq (Ψ : List (Σ k : ℕ, L.Formula (F
       by_cases h1 : ψ.Realize (fun q ↦ c (e (f q.1)) q.2) <;>
         by_cases h2 : ψ.Realize (fun q ↦ c (e (g q.1)) q.2) <;> simp [h1, h2] at hcol_eq ⊢
     · exact he'_hom p hptl f g hf hg
+
 private lemma formula_of_empty_constants_realize {M : Type w} [L.Structure M]
     {γ : Type*} (ψ : L[[(∅ : Set M)]].Formula γ) :
     ∃ ψ₀ : L.Formula γ, ∀ v : γ → M, ψ.Realize v ↔ ψ₀.Realize v := by
@@ -659,6 +716,7 @@ private lemma formula_of_empty_constants_realize {M : Type w} [L.Structure M]
     | all _ ih =>
       obtain ⟨χ₀, h₀⟩ := ih; exact ⟨χ₀.all, fun v xs ↦ forall_congr' fun a ↦ h₀ v (Fin.snoc xs a)⟩
   obtain ⟨ψ₀, hψ₀⟩ := hbf ψ; exact ⟨ψ₀, fun v ↦ hψ₀ v default⟩
+
 private lemma exists_alternating_indiscernible_of_hasIndependenceProperty
     {T : L.Theory} {φ : L.Formula (α ⊕ β)} (hip : HasIndependenceProperty T φ) :
     ∃ (M : Type (max u v u₁ u₂)) (_ : L.Structure M) (_ : Nonempty M) (_ : M ⊨ T)
@@ -785,6 +843,7 @@ private lemma exists_alternating_indiscernible_of_hasIndependenceProperty
   simp only [indiscSent, Sentence.Realize, Formula.Realize, BoundedFormula.realize_iff] at hmem
   change (N ⊨ evalAt ψ₀ f) ↔ (N ⊨ evalAt ψ₀ g) at hmem
   exact (realize_subst_con ψ₀ _).symm.trans (hmem.trans (realize_subst_con ψ₀ _))
+
 /-- **Shelah's Indiscernible Alternation Characterization of NIP**: for finite `α`, `φ(x; y)` is
 NIP in `T` iff there is a uniform bound `N : ℕ` on the alternations of `φ(a; b_i)` along every
 `∅`-order-indiscernible sequence `b : ℕ → β → M` in every nonempty model `M ⊨ T`. -/
@@ -812,36 +871,46 @@ variable {L : Language.{u, v}} {α : Type u₁} {β : Type u₂}
 /-- `φ(x; y)` has the `k`-order property in `M` (alias for `Formula.HasOrderPropertyAt`). -/
 abbrev HasOrderPropertyAt (M : Type w) [L.Structure M] (φ : L.Formula (α ⊕ β)) (k : ℕ) : Prop :=
   φ.HasOrderPropertyAt M k
+
 /-- Unfolding equivalence for `HasOrderPropertyAt`. -/
 theorem hasOrderPropertyAt_iff {M : Type w} [L.Structure M]
     {φ : L.Formula (α ⊕ β)} {k : ℕ} : HasOrderPropertyAt M φ k ↔ ∃ (a : Fin k → α → M)
       (b : Fin k → β → M), ∀ i j : Fin k, φ.Realize (Sum.elim (a i) (b j)) ↔ i < j :=
   Formula.hasOrderPropertyAt_iff φ M
+
 /-- `T` gives `φ` the infinite order property (alias for `Theory.HasOrderProperty`). -/
 abbrev HasOrderProperty := @FirstOrder.Language.Theory.HasOrderProperty
+
 /-- Compactness equivalence for `HasOrderProperty`. -/
 theorem hasOrderProperty_iff {T : L.Theory} {φ : L.Formula (α ⊕ β)} :
     HasOrderProperty T φ ↔ ∀ k : ℕ, ∃ (M : Type (max u v u₁ u₂)) (_ : L.Structure M)
       (_ : Nonempty M) (_ : M ⊨ T), HasOrderPropertyAt M φ k :=
   Theory.hasOrderProperty_iff_forall_nat
+
 /-- `φ(x; y)` is stable in `T` if it lacks the order property (`Theory.IsStableFormula`). -/
 abbrev IsStableFormula := @FirstOrder.Language.Theory.IsStableFormula
+
 /-- Unfolding equivalence for `IsStableFormula`. -/
 theorem isStableFormula_iff {T : L.Theory} {φ : L.Formula (α ⊕ β)} :
     IsStableFormula T φ ↔ ¬ HasOrderProperty T φ := Theory.isStableFormula_iff
+
 /-- `T` is stable if every formula in finite tuples is stable (`Theory.IsStable`). -/
 abbrev IsStableTheory := @FirstOrder.Language.Theory.IsStable
+
 /-- Unfolding equivalence for `IsStableTheory`. -/
 theorem isStableTheory_iff {T : L.Theory} :
     IsStableTheory T ↔ ∀ (m n : ℕ) (φ : L.Formula (Fin m ⊕ Fin n)), IsStableFormula T φ :=
   Theory.isStable_iff
+
 /-- Every stable first-order theory is NIP. -/
 theorem isNIPTheory_of_isStable {T : L.Theory} (h : IsStableTheory T) : IsNIPTheory T :=
   Theory.IsStable.isNIP h
+
 /-- `φ(x; y)` has uniform interval complexity in `M`
 (alias for `Formula.HasUniformIntervalComplexityIn`). -/
 abbrev HasUniformIntervalComplexity (M : Type w) [LinearOrder M] [L.Structure M]
     (φ : L.Formula (Fin 1 ⊕ β)) : Prop := (φ.relabel Sum.swap).HasUniformIntervalComplexityIn M
+
 private lemma exists_finset_ordConnected_of_hasIntervalComplexityLe {M : Type w}
     [LinearOrder M] {D : Set M} {k : ℕ} (hD : D.HasIntervalComplexityLe k) :
     ∃ ℐ : Finset (Set M), ℐ.card ≤ 2 * k ∧ (∀ I ∈ ℐ, I.OrdConnected) ∧
@@ -865,6 +934,7 @@ private lemma exists_finset_ordConnected_of_hasIntervalComplexityLe {M : Type w}
       fun ⟨I, hI, hxI⟩ ↦ hI.elim
         (fun ⟨p, hp, hEq⟩ ↦ Or.inl (Set.mem_singleton_iff.mp (hEq ▸ hxI) ▸ hp))
         (fun hI ↦ Or.inr ⟨I, hI, hxI⟩)⟩
+
 private lemma not_alternating_of_union_ordConnected {M : Type w} [LinearOrder M] {D : Set M}
     {k : ℕ} {ℐ : Finset (Set M)} (hcard : ℐ.card ≤ k) (hord : ∀ I ∈ ℐ, I.OrdConnected)
     (hD : D = ⋃₀ (ℐ : Set (Set M))) {x : Fin (2 * k + 1) → M} (hx : StrictMono x)
@@ -888,6 +958,7 @@ private lemma not_alternating_of_union_ordConnected {M : Type w} [LinearOrder M]
   exact (Nat.not_even_iff_odd.mpr ⟨i.val, rfl⟩) ((hmem ⟨2 * i.val + 1, by omega⟩).mp
     (hD ▸ Set.mem_sUnion.mpr ⟨f i, Finset.mem_coe.mpr (hf_mem i),
       (hord (f i) (hf_mem i)).out (hf_in i) (hfeq ▸ hf_in j) ⟨h1, h2⟩⟩))
+
 private lemma exists_strictMono_even_of_hasShatteredFinsetOfCard {M : Type w} [LinearOrder M]
     [L.Structure M] {φ : L.Formula (Fin 1 ⊕ β)} {m : ℕ} (h : HasShatteredFinsetOfCard M φ m) :
     ∃ (emb : Fin m ↪o M) (d : β → M),
@@ -907,6 +978,7 @@ private lemma exists_strictMono_even_of_hasShatteredFinsetOfCard {M : Type w} [L
   refine ⟨emb, d, fun r ↦ (hd ![emb r] (hmem_S r)).trans ?_⟩
   simp only [U, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
   exact ⟨fun ⟨r', hr', hEq⟩ ↦ emb.injective (congrFun hEq 0) ▸ hr', fun hr ↦ ⟨r, hr, rfl⟩⟩
+
 /-- A 1-variable formula whose fibers all have interval complexity `≤ k` has VC-dimension at most
 `4 * k`. -/
 theorem formulaVCDim_le_of_hasUniformIntervalComplexity {M : Type w} [LinearOrder M]
@@ -918,6 +990,7 @@ theorem formulaVCDim_le_of_hasUniformIntervalComplexity {M : Type w} [LinearOrde
   obtain ⟨ℐ, hℐcard, hℐord, hℐeq⟩ := exists_finset_ordConnected_of_hasIntervalComplexityLe (h b)
   exact not_alternating_of_union_ordConnected hℐcard hℐord hℐeq
     (fun _ _ hr ↦ emb.strictMono hr) fun r ↦ hb ⟨r.val, by omega⟩
+
 /-- Every 1-variable formula with uniform interval complexity in a linear order is NIP. -/
 theorem isNIPFormulaIn_of_hasUniformIntervalComplexity {M : Type w} [LinearOrder M]
     [L.Structure M] {φ : L.Formula (Fin 1 ⊕ β)}
@@ -931,6 +1004,7 @@ theorem isNIPFormulaIn_of_hasUniformIntervalComplexity {M : Type w} [LinearOrder
     exact hEq ▸ hk b
   exact isNIPFormulaIn_iff_vcDim_lt_top.mpr
     ((formulaVCDim_le_of_hasUniformIntervalComplexity hk').trans_lt (ENat.natCast_lt_top (4 * k)))
+
 /-- Every `L`-theory extending `L.linearOrderTheory` (with `[L.IsOrdered]`) whose linearly ordered
 `OrderedStructure` models in the canonical universe are all o-minimal (`L.IsOMinimal`) makes every
 1-variable formula `φ : L.Formula (Fin 1 ⊕ β)` NIP. -/
@@ -1031,6 +1105,7 @@ theorem isNIPFormula_of_isOMinimal [L.IsOrdered] {T : L.Theory}
   obtain ⟨ℐ, hℐcard, hℐord, hℐeq⟩ := exists_finset_ordConnected_of_hasIntervalComplexityLe hk
   exact not_alternating_of_union_ordConnected hℐcard hℐord hℐeq
     (fun _ _ hij ↦ hcN_mono hij) fun r ↦ haltN r.val
+
 /-- Every strongly o-minimal `L`-theory extending `L.linearOrderTheory` makes every 1-variable
 formula `φ : L.Formula (Fin 1 ⊕ β)` NIP. -/
 theorem isNIPFormula_of_isStronglyOMinimal [L.IsOrdered] {T : L.Theory}
@@ -1039,6 +1114,7 @@ theorem isNIPFormula_of_isStronglyOMinimal [L.IsOrdered] {T : L.Theory}
     (hOM : Theory.IsStronglyOMinimal.{u, v, u₂} T) (φ : L.Formula (Fin 1 ⊕ β)) :
     IsNIPFormula T φ :=
   isNIPFormula_of_isOMinimal hLO (fun M _ _ _ _ hM ↦ hOM M hM) φ
+
 private lemma not_hasShatteredFinsetOfCard_two_of_order_atomic
     {M : Type w} [LinearOrder M] [Language.order.Structure M] [Language.order.OrderedStructure M]
     {m n : ℕ} (θ : Language.order.Formula (Fin m ⊕ Fin n)) (hθ : θ.IsAtomic) :
@@ -1103,6 +1179,7 @@ private lemma not_hasShatteredFinsetOfCard_two_of_order_atomic
       change Structure.RelMap (leSymb : Language.order.Relations 2)
         (fun i : Fin 2 ↦ (ts i).realize (Sum.elim (Sum.elim a b) default)) ↔ _
       rw [hts]; exact OrderedStructure.relMap_leSymb _
+
 /-- Every atomic formula in `Language.order` has VC-dimension at most `1` in every model of
 `Language.order.linearOrderTheory`. -/
 theorem formulaVCDim_le_one_of_isAtomic_order {M : Type w} [LinearOrder M]
@@ -1110,6 +1187,7 @@ theorem formulaVCDim_le_one_of_isAtomic_order {M : Type w} [LinearOrder M]
     {m n : ℕ} {θ : Language.order.Formula (Fin m ⊕ Fin n)} (hθ : θ.IsAtomic) :
     formulaVCDim M θ ≤ (1 : ℕ∞) :=
   formulaVCDim_le_coe_iff.mpr (not_hasShatteredFinsetOfCard_two_of_order_atomic θ hθ)
+
 /-- **DLO is NIP**: `Language.order.dlo` is an NIP theory (via quantifier elimination, Boolean
 combination closure, and VC-dimension `≤ 1` of atomic order formulas). -/
 theorem isNIPTheory_dlo : IsNIPTheory Language.order.dlo := by
@@ -1127,16 +1205,20 @@ theorem isNIPTheory_dlo : IsNIPTheory Language.order.dlo := by
   let _ : LinearOrder M := Language.order.linearOrderOfModels M
   have _ : Language.order.OrderedStructure M := inferInstance
   exact not_hasShatteredFinsetOfCard_two_of_order_atomic θ hθ hshat
+
 /-- The binary graph adjacency formula `x ~ y` in `Language.graph`. -/
 def graphAdjFormula : Language.graph.Formula (Unit ⊕ Unit) := Relations.boundedFormula₂ Language.adj
   (Term.var (Sum.inl (Sum.inl ()))) (Term.var (Sum.inl (Sum.inr ())))
+
 /-- Definitional equality for `graphAdjFormula`. -/
 theorem graphAdjFormula_def : graphAdjFormula = Relations.boundedFormula₂ Language.adj
     (Term.var (Sum.inl (Sum.inl ()))) (Term.var (Sum.inl (Sum.inr ()))) := by rfl
+
 /-- Realization of `graphAdjFormula` in any simple graph structure. -/
 theorem realize_graphAdjFormula {V : Type w} (G : SimpleGraph V) (a b : Unit → V) :
     @Formula.Realize Language.graph V G.structure (Unit ⊕ Unit) graphAdjFormula (Sum.elim a b) ↔
       G.Adj (a ()) (b ()) := by let _ : Language.graph.Structure V := G.structure; rfl
+
 /-- For every `d : ℕ`, the adjacency formula shatters a `d`-element set in the Rado graph. -/
 theorem hasShatteredFinsetOfCard_radoGraph_adj (d : ℕ) :
     @HasShatteredFinsetOfCard Language.graph Unit Unit ℕ TauCeti.radoGraph.structure
@@ -1150,16 +1232,19 @@ theorem hasShatteredFinsetOfCard_radoGraph_adj (d : ℕ) :
   refine ⟨fun _ ↦ x, fun a ha ↦ ?_⟩; rcases Finset.mem_map.mp ha with ⟨i, hi, rfl⟩
   rw [realize_graphAdjFormula TauCeti.radoGraph (emb i) (fun _ ↦ x), TauCeti.radoGraph.adj_comm]
   exact hx ⟨i, Finset.mem_range.mp hi⟩
+
 /-- **The Rado Graph Has IP**: the adjacency formula has IP in `TauCeti.radoGraph`. -/
 theorem hasIndependencePropertyIn_radoGraph_adj :
     @HasIndependencePropertyIn Language.graph Unit Unit ℕ TauCeti.radoGraph.structure
       graphAdjFormula := hasShatteredFinsetOfCard_radoGraph_adj
+
 /-- The adjacency formula is not NIP in the Rado random graph. -/
 theorem not_isNIPFormulaIn_radoGraph_adj :
     ¬ @IsNIPFormulaIn Language.graph Unit Unit ℕ TauCeti.radoGraph.structure graphAdjFormula := by
   let _ : Language.graph.Structure ℕ := TauCeti.radoGraph.structure
   exact Formula.isNIPIn_iff_not_hasIPIn.not.mpr
     (not_not.mpr hasIndependencePropertyIn_radoGraph_adj)
+
 private lemma not_isNIPTheory_of_radoGraph_model {T : Language.graph.Theory}
     (hMod : @Theory.Model Language.graph ℕ TauCeti.radoGraph.structure T) : ¬ IsNIPTheory T := by
   classical
@@ -1181,11 +1266,13 @@ private lemma not_isNIPTheory_of_radoGraph_model {T : Language.graph.Theory}
     exact iff_of_eq (congrArg graphAdjFormula.Realize
       (funext fun z ↦ by rcases z with u | u <;> cases u <;> rfl))
   rw [hreal, hb a₀ ha₀S]; simp [ha₀S]
+
 /-- The complete theory of the Rado random graph is not NIP. -/
 theorem not_isNIPTheory_radoGraph :
     ¬ IsNIPTheory (@Language.completeTheory Language.graph ℕ TauCeti.radoGraph.structure) := by
   let _ : Language.graph.Structure ℕ := TauCeti.radoGraph.structure
   exact not_isNIPTheory_of_radoGraph_model ⟨fun _ h ↦ h⟩
+
 /-- The theory `Language.Theory.simpleGraph` of simple graphs is not NIP. -/
 theorem not_isNIPTheory_simpleGraph : ¬ IsNIPTheory Language.Theory.simpleGraph :=
   not_isNIPTheory_of_radoGraph_model (Language.simpleGraph_model TauCeti.radoGraph)
@@ -1244,6 +1331,7 @@ private lemma realize_eq_of_eqPattern_empty {M : Type w} [Language.empty.Structu
     have hzS : u z ∈ S := Finset.mem_image_of_mem _ (Finset.mem_univ z)
     change v z = toFun (u z); simp only [toFun, hzS, ↓reduceDIte]; exact (he₁ z).symm
   rw [hcomp]; exact (StrongHomClass.realize_formula (φ := φ) σ).symm
+
 private lemma not_hasOrderPropertyAt_empty (m n : ℕ) :
     ∃ K : ℕ, ∀ (M : Type w) [Language.empty.Structure M]
       (φ : Language.empty.Formula (Fin m ⊕ Fin n)), ¬ HasOrderPropertyAt M φ K := by
@@ -1311,22 +1399,26 @@ private lemma not_hasOrderPropertyAt_empty (m n : ℕ) :
   exact ((hab (idx 2) (idx 1)).not.mpr (idx.strictMono (by decide : (1 : Fin 4) < 2)).not_gt)
     ((realize_eq_of_eqPattern_empty φ hpat).mp
       ((hab (idx 1) (idx 2)).mpr (idx.strictMono (by decide : (1 : Fin 4) < 2))))
+
 /-- Every theory in `Language.empty` is stable. -/
 theorem isStableTheory_empty (T : Language.empty.Theory) : IsStableTheory T := by
   rw [isStableTheory_iff]; intro m n φ hop
   obtain ⟨K, hK⟩ := not_hasOrderPropertyAt_empty m n
   obtain ⟨M, hStr, _, _, hOP⟩ := (hasOrderProperty_iff.mp hop) K
   let _ : Language.empty.Structure M := hStr; exact hK M φ hOP
+
 /-- Positive infinite complete witness for `IsStableTheory`: `Language.empty.completeTheory ℤ`. -/
 theorem isStableTheory_completeTheory_empty_int :
     @IsStableTheory Language.empty
       (@Language.completeTheory Language.empty ℤ (@Language.emptyStructure ℤ)) :=
   isStableTheory_empty _
+
 /-- Positive infinite complete witness for `IsNIPTheory` via stability. -/
 theorem isNIPTheory_completeTheory_empty_int :
     @IsNIPTheory Language.empty
       (@Language.completeTheory Language.empty ℤ (@Language.emptyStructure ℤ)) :=
   isNIPTheory_of_isStable isStableTheory_completeTheory_empty_int
+
 /-- Positive `[Nontrivial]` witness for `IsOrderIndiscernible` on `ℤ` in `Language.empty`. -/
 theorem exists_nontrivial_isOrderIndiscernible :
     ∃ (L : Language.{0, 0}) (_ : L.Structure ℤ) (a : ℕ → Unit → ℤ),
@@ -1334,6 +1426,7 @@ theorem exists_nontrivial_isOrderIndiscernible :
   let _ : Language.empty.Structure ℤ := Language.emptyStructure
   exact ⟨Language.empty, Language.emptyStructure, fun n _ ↦ (n : ℤ), inferInstance,
     fun _ _ h ↦ Nat.cast_injective (congrFun h ()), isIndiscernibleSeq_empty_int_natCast⟩
+
 /-- Positive witness for `HasAlternationAt` of arbitrary length `k` on `TauCeti.radoGraph`. -/
 theorem exists_hasAlternationAt_radoGraph (k : ℕ) :
     ∃ a : Unit → ℕ,
@@ -1345,6 +1438,7 @@ theorem exists_hasAlternationAt_radoGraph (k : ℕ) :
   refine ⟨fun _ ↦ x, fun r ↦ r.val, fun _ _ h ↦ h, fun r ↦ ?_⟩
   rw [realize_graphAdjFormula TauCeti.radoGraph, realize_graphAdjFormula TauCeti.radoGraph]
   dsimp only; rw [hx r.castSucc, hx r.succ]; simp [Nat.even_add_one]
+
 /-- Positive witness for `HasOrderPropertyAt` on `(ℚ, ≤)` for every finite length `k`. -/
 theorem hasOrderPropertyAt_rat_leFormula (k : ℕ) :
     @HasOrderPropertyAt Language.order Unit Unit ℚ (Language.orderStructure ℚ) leFormula k := by
@@ -1358,12 +1452,14 @@ theorem hasOrderPropertyAt_rat_leFormula (k : ℕ) :
     linarith
   · have hij : (i.val : ℚ) + 1 ≤ (j.val : ℚ) := by exact_mod_cast (show i.val + 1 ≤ j.val from hlt)
     linarith
+
 /-- Positive witness for `HasOrderProperty` on `Language.order.dlo` via `leFormula`. -/
 theorem hasOrderProperty_dlo_leFormula : HasOrderProperty Language.order.dlo leFormula := by
   let _ := Language.orderStructure ℚ; have _ := Rat.model_dlo_order
   rw [hasOrderProperty_iff]
   exact fun k ↦ ⟨ℚ, Language.orderStructure ℚ, inferInstance, Rat.model_dlo_order,
     hasOrderPropertyAt_rat_leFormula k⟩
+
 /-- Positive witness for `HasUniformIntervalComplexity` on `(ℚ, ≤)` via `leFormula`. -/
 theorem hasUniformIntervalComplexity_rat_leFormula :
     let _ := Language.orderStructure ℚ
@@ -1377,6 +1473,7 @@ theorem hasUniformIntervalComplexity_rat_leFormula :
     simp only [Formula.realize_relabel]; exact OrderedStructure.relMap_leSymb _
   simp only [Set.mem_ofPred_eq, hreal, Set.mem_union, Set.mem_singleton_iff, Set.mem_sUnion,
     Set.mem_Iio, exists_eq_left, le_iff_eq_or_lt]
+
 /-- Witness for `FirstOrder.Language.IsOMinimal` on `(ℚ, Language.order)`. -/
 theorem exists_nontrivial_isOMinimal_rat_order :
     ∃ (L : Language.{0, 0}) (_ : L.IsOrdered) (M : Type) (_ : LinearOrder M)

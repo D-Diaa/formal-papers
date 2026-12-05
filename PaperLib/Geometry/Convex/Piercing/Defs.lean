@@ -50,12 +50,15 @@ variable {α : Type*}
 of `ℱ`, some `q` have nonempty common intersection. -/
 def HasPQProperty (p q : ℕ) (ℱ : Finset (Set α)) : Prop :=
   ∀ 𝒢 ⊆ ℱ, 𝒢.card = p → ∃ ℋ ⊆ 𝒢, ℋ.card = q ∧ (⋂₀ (ℋ : Set (Set α))).Nonempty
+
 theorem hasPQProperty_def (p q : ℕ) (ℱ : Finset (Set α)) :
     HasPQProperty p q ℱ =
       (∀ 𝒢 ⊆ ℱ, 𝒢.card = p → ∃ ℋ ⊆ 𝒢, ℋ.card = q ∧ (⋂₀ (ℋ : Set (Set α))).Nonempty) := by rfl
+
 @[grind =] theorem hasPQProperty_iff {p q : ℕ} {ℱ : Finset (Set α)} :
     HasPQProperty p q ℱ ↔
       ∀ 𝒢 ⊆ ℱ, 𝒢.card = p → ∃ ℋ ⊆ 𝒢, ℋ.card = q ∧ (⋂₀ (ℋ : Set (Set α))).Nonempty := by rfl
+
 @[simp] theorem hasPQProperty_empty {p q : ℕ} (hp : 1 ≤ p) :
     HasPQProperty p q (∅ : Finset (Set α)) := fun _ h𝒢 hcard ↦ by
   rw [Finset.subset_empty.mp h𝒢, Finset.card_empty] at hcard; omega
@@ -97,6 +100,7 @@ theorem HasPQProperty.mono_right {p q q' : ℕ} {ℱ : Finset (Set α)}
 a pairwise disjoint subfamily of `ℱ`. -/
 noncomputable def matchingNumber (ℱ : Finset (Set α)) : ℕ :=
   sSup { k : ℕ | ∃ ℳ ⊆ ℱ, (ℳ : Set (Set α)).Pairwise Disjoint ∧ ℳ.card = k }
+
 theorem matchingNumber_def (ℱ : Finset (Set α)) :
     matchingNumber ℱ =
       sSup { k : ℕ | ∃ ℳ ⊆ ℱ, (ℳ : Set (Set α)).Pairwise Disjoint ∧ ℳ.card = k } := by rfl
@@ -104,6 +108,7 @@ theorem matchingNumber_def (ℱ : Finset (Set α)) :
 private lemma bddAbove_matchingCardSet (ℱ : Finset (Set α)) :
     BddAbove { k : ℕ | ∃ ℳ ⊆ ℱ, (ℳ : Set (Set α)).Pairwise Disjoint ∧ ℳ.card = k } :=
   ⟨ℱ.card, fun _ ⟨_, hsub, _, hcard⟩ ↦ hcard ▸ Finset.card_le_card hsub⟩
+
 private lemma nonempty_matchingCardSet (ℱ : Finset (Set α)) :
     { k : ℕ | ∃ ℳ ⊆ ℱ, (ℳ : Set (Set α)).Pairwise Disjoint ∧ ℳ.card = k }.Nonempty :=
   ⟨0, ∅, Finset.empty_subset _, by simp, Finset.card_empty⟩
@@ -177,12 +182,15 @@ variable {α β γ : Type*}
 def IsPiercedByPoints (ℱ : Finset (Set α)) (k : ℕ) : Prop :=
   ∃ C : Finset α, (C : Set α) ⊆ ⋃₀ (ℱ : Set (Set α)) ∧ C.card = k ∧
     ∀ F ∈ ℱ, (F ∩ (C : Set α)).Nonempty
+
 theorem isPiercedByPoints_def (ℱ : Finset (Set α)) (k : ℕ) :
     IsPiercedByPoints ℱ k = (∃ C : Finset α, (C : Set α) ⊆ ⋃₀ (ℱ : Set (Set α)) ∧ C.card = k ∧
       ∀ F ∈ ℱ, (F ∩ (C : Set α)).Nonempty) := by rfl
+
 @[grind =] theorem isPiercedByPoints_iff {ℱ : Finset (Set α)} {k : ℕ} :
     IsPiercedByPoints ℱ k ↔ ∃ C : Finset α, (C : Set α) ⊆ ⋃₀ (ℱ : Set (Set α)) ∧ C.card = k ∧
       ∀ F ∈ ℱ, (F ∩ (C : Set α)).Nonempty := by rfl
+
 @[simp] theorem isPiercedByPoints_empty_iff {k : ℕ} :
     IsPiercedByPoints (∅ : Finset (Set α)) k ↔ k = 0 := by
   rw [isPiercedByPoints_iff]; refine ⟨?_, fun h ↦ h ▸ ⟨∅, by simp, rfl, by simp⟩⟩
@@ -198,21 +206,25 @@ theorem not_isPiercedByPoints_of_empty_mem {ℱ : Finset (Set α)} (hemp : ∅ �
 `k : ℕ` such that `ℱ` is pierced by `k` points, and `⊤` if no such `k` exists. -/
 noncomputable def piercingNumber (ℱ : Finset (Set α)) : ℕ∞ :=
   sInf { n : ℕ∞ | ∃ k : ℕ, n = k ∧ IsPiercedByPoints ℱ k }
+
 theorem piercingNumber_def (ℱ : Finset (Set α)) :
     piercingNumber ℱ = sInf { n : ℕ∞ | ∃ k : ℕ, n = k ∧ IsPiercedByPoints ℱ k } := by rfl
 
 /-- Natural-valued piercing number `ENat.toNat (piercingNumber ℱ)`. -/
 noncomputable def natPiercingNumber (ℱ : Finset (Set α)) : ℕ := ENat.toNat (piercingNumber ℱ)
+
 theorem natPiercingNumber_def (ℱ : Finset (Set α)) :
     natPiercingNumber ℱ = ENat.toNat (piercingNumber ℱ) := by rfl
 
 /-- Any valid `k`-point piercing bounds `piercingNumber ℱ` from above by `k`. -/
 theorem piercingNumber_le_of_isPiercedByPoints {ℱ : Finset (Set α)} {k : ℕ}
     (h : IsPiercedByPoints ℱ k) : piercingNumber ℱ ≤ k := sInf_le ⟨k, rfl, h⟩
+
 @[simp] theorem piercingNumber_empty : piercingNumber (∅ : Finset (Set α)) = 0 := by
   rw [← Nat.cast_zero]
   exact le_antisymm (piercingNumber_le_of_isPiercedByPoints (isPiercedByPoints_empty_iff.mpr rfl))
     bot_le
+
 @[simp] theorem natPiercingNumber_empty : natPiercingNumber (∅ : Finset (Set α)) = 0 := by
   simp [natPiercingNumber_def]
 
@@ -336,13 +348,17 @@ theorem matchingNumber_le_natPiercingNumber {ℱ : Finset (Set α)} (hemp : ∅ 
 /-- Pushforward of a finite set family along a map `f : α → β`, taking each `S ∈ ℱ` to `f '' S`. -/
 noncomputable def mapFamily (f : α → β) (ℱ : Finset (Set α)) : Finset (Set β) := by
   classical exact ℱ.image (Set.image f)
+
 theorem mapFamily_def (f : α → β) (ℱ : Finset (Set α)) :
     mapFamily f ℱ =
       @Finset.image (Set α) (Set β) (Classical.decEq (Set β)) (Set.image f) ℱ := by rfl
+
 @[simp, grind =] theorem mem_mapFamily_iff {f : α → β} {ℱ : Finset (Set α)} {T : Set β} :
     T ∈ mapFamily f ℱ ↔ ∃ S ∈ ℱ, f '' S = T := by classical simp [mapFamily_def]
+
 @[simp] theorem mapFamily_empty (f : α → β) : mapFamily f (∅ : Finset (Set α)) = ∅ := by
   ext T; simp
+
 @[simp] theorem mapFamily_id (ℱ : Finset (Set α)) : mapFamily id ℱ = ℱ := by ext S; simp
 
 @[simp] theorem mapFamily_comp (g : β → γ) (f : α → β) (ℱ : Finset (Set α)) :
@@ -471,13 +487,16 @@ variable {α : Type*}
 `ℱ`. -/
 def IsIsolatedIn (ℱ : Finset (Set α)) (S : Set α) : Prop :=
   S ∈ ℱ ∧ ∀ S' ∈ ℱ, S' ≠ S → Disjoint S S'
+
 theorem isIsolatedIn_def (ℱ : Finset (Set α)) (S : Set α) :
     IsIsolatedIn ℱ S = (S ∈ ℱ ∧ ∀ S' ∈ ℱ, S' ≠ S → Disjoint S S') := by rfl
+
 @[grind =] theorem isIsolatedIn_iff {ℱ : Finset (Set α)} {S : Set α} :
     IsIsolatedIn ℱ S ↔ S ∈ ℱ ∧ ∀ S' ∈ ℱ, S' ≠ S → Disjoint S S' := by rfl
 
 /-- A set family `ℱ` *has no isolated sets* if no member of `ℱ` is isolated in `ℱ`. -/
 def HasNoIsolatedSets (ℱ : Finset (Set α)) : Prop := ∀ S ∈ ℱ, ¬ IsIsolatedIn ℱ S
+
 theorem hasNoIsolatedSets_def (ℱ : Finset (Set α)) :
     HasNoIsolatedSets ℱ = (∀ S ∈ ℱ, ¬ IsIsolatedIn ℱ S) := by rfl
 
@@ -508,6 +527,7 @@ theorem HasNoIsolatedSets.nonempty_of_mem {ℱ : Finset (Set α)} (h : HasNoIsol
 `S, S' ∈ ℱ`. -/
 noncomputable def pairwiseIntersections (ℱ : Finset (Set α)) : Finset (Set α) := by
   classical exact (ℱ.offDiag.filter fun p ↦ (p.1 ∩ p.2).Nonempty).image fun p ↦ p.1 ∩ p.2
+
 theorem pairwiseIntersections_def [DecidableEq (Set α)] (ℱ : Finset (Set α)) :
     pairwiseIntersections ℱ =
       (ℱ.offDiag.filter fun p ↦ ¬ (p.1 ∩ p.2 = ∅)).image fun p ↦ p.1 ∩ p.2 := by
@@ -555,6 +575,7 @@ theorem convex_of_mem_pairwiseIntersections {𝕜 E : Type*} [Semiring 𝕜] [Pa
 `S = S'`). -/
 noncomputable def allNonemptyIntersections (ℱ : Finset (Set α)) : Finset (Set α) := by
   classical exact ((ℱ ×ˢ ℱ).filter fun p ↦ (p.1 ∩ p.2).Nonempty).image fun p ↦ p.1 ∩ p.2
+
 theorem allNonemptyIntersections_def [DecidableEq (Set α)] (ℱ : Finset (Set α)) :
     allNonemptyIntersections ℱ =
       ((ℱ ×ˢ ℱ).filter fun p ↦ ¬ (p.1 ∩ p.2 = ∅)).image fun p ↦ p.1 ∩ p.2 := by
@@ -666,9 +687,11 @@ theorem not_isPiercedByPoints_singleton_empty (α : Type*) (k : ℕ) :
 2-uniform hypergraph without isolated sets with `matchingNumber = 1` and `piercingNumber = 2`. -/
 noncomputable def finThreePairFamily : Finset (Set (Fin 3)) := by
   classical exact {{0, 1}, {1, 2}, {0, 2}}
+
 theorem finThreePairFamily_def [DecidableEq (Set (Fin 3))] :
     finThreePairFamily = {{0, 1}, {1, 2}, {0, 2}} := by
   classical ext S; simp [finThreePairFamily]
+
 @[simp, grind =] theorem mem_finThreePairFamily_iff {S : Set (Fin 3)} :
     S ∈ finThreePairFamily ↔ S = {0, 1} ∨ S = {1, 2} ∨ S = {0, 2} := by
   classical simp [finThreePairFamily]

@@ -20,16 +20,23 @@ universe u
 variable {V : Type u}
 
 private abbrev L1V (G : SimpleGraph V) := TreeSetVertex (nestedOneSeps G)
+
 private abbrev L1G (G : SimpleGraph V) := treeSetGraph (nestedOneSeps G)
+
 private abbrev L1B (G : SimpleGraph V) := treeSetBag (nestedOneSeps G)
+
 private abbrev BV (G : SimpleGraph V) (b : L1V G) :=
   TreeSetVertex (nestedTwoSeps (G.induce (L1B G b)))
+
 private abbrev BG (G : SimpleGraph V) (b : L1V G) :=
   treeSetGraph (nestedTwoSeps (G.induce (L1B G b)))
+
 private abbrev BB (G : SimpleGraph V) (b : L1V G) :=
   treeSetBag (nestedTwoSeps (G.induce (L1B G b)))
+
 private abbrev BF (G : SimpleGraph V) (b : L1V G) (x : L1B G b) : Set (BV G b) :=
   {t | x ∈ BB G b t}
+
 private noncomputable abbrev BC (G : SimpleGraph V) (b : L1V G) (x : L1B G b) :=
   finiteTreeCenter (BG G b) (BF G b x)
 
@@ -45,10 +52,15 @@ private def subSet {G : SimpleGraph V} {b : L1V G} : BV G b ⊕ SubE G b → Set
 
 private abbrev bAtt (G : SimpleGraph V) (b b' : L1V G) (v : BV G b ⊕ SubE G b) :=
   attSet G b b' (subSet v)
+
 private abbrev SG (G : SimpleGraph V) (b : L1V G) := subdivGraph (BG G b) (SubE G b)
+
 private abbrev SB (G : SimpleGraph V) (b : L1V G) := subdivBag (BB G b) (SubE G b)
+
 private abbrev TI (G : SimpleGraph V) := Σ b : L1V G, BV G b ⊕ SubE G b
+
 private abbrev TT (G : SimpleGraph V) := gluedGraph (L1G G) (SG G) (bAtt G)
+
 private abbrev TB (G : SimpleGraph V) (z : TI G) : Set V := Subtype.val '' SB G z.1 z.2
 
 section Helpers

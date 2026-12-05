@@ -120,26 +120,34 @@ variable (c : EuclideanSpace ℝ (Fin d)) (h : ℝ)
 /-- Scaled affine monomials of degree `≤ 1` on `EuclideanSpace ℝ (Fin d)`: `1` and `(x_j-c_j)/h`. -/
 def scaledMonomial (α : Fin (d + 1)) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Fin.cases 1 (fun j ↦ (x j - c j) / h) α
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.scaledMonomial`. -/
 theorem scaledMonomial_def (α : Fin (d + 1)) (x : EuclideanSpace ℝ (Fin d)) :
     scaledMonomial c h α x = Fin.cases 1 (fun j ↦ (x j - c j) / h) α := by rfl
+
 @[simp, grind =] theorem scaledMonomial_zero (x : EuclideanSpace ℝ (Fin d)) :
     scaledMonomial c h 0 x = 1 := by rfl
+
 @[simp, grind =] theorem scaledMonomial_succ (j : Fin d) (x : EuclideanSpace ℝ (Fin d)) :
     scaledMonomial c h j.succ x = (x j - c j) / h := by rfl
+
 /-- At the center `x = c`, the zeroth scaled monomial evaluates to `1`. -/
 theorem scaledMonomial_self_zero : scaledMonomial c h 0 c = 1 := by rfl
+
 /-- At the center `x = c`, every first-degree scaled monomial `j.succ` vanishes. -/
 theorem scaledMonomial_self_succ (j : Fin d) : scaledMonomial c h j.succ c = 0 := by simp
+
 /-- Real-analytic (`ContDiff ℝ ⊤`) regularity of `scaledMonomial c h α`. -/
 theorem contDiff_scaledMonomial (α : Fin (d + 1)) : ContDiff ℝ ⊤ (scaledMonomial c h α) :=
   Fin.cases contDiff_const
     (fun j ↦ ((EuclideanSpace.proj (𝕜 := ℝ) j).contDiff.sub contDiff_const).div_const h) α
+
 /-- The gradient of `scaledMonomial c h 0` vanishes identically. -/
 theorem gradient_scaledMonomial_zero (x : EuclideanSpace ℝ (Fin d)) :
     ∇ (scaledMonomial c h 0) x = 0 := by
   have heq : scaledMonomial c h 0 = fun _ : EuclideanSpace ℝ (Fin d) ↦ (1 : ℝ) := by rfl
   rw [heq, gradient_fun_const]
+
 /-- The gradient of `scaledMonomial c h j.succ` equals `h⁻¹ • EuclideanSpace.single j 1`. -/
 theorem gradient_scaledMonomial_succ (j : Fin d) (x : EuclideanSpace ℝ (Fin d)) :
     ∇ (scaledMonomial c h j.succ) x = h⁻¹ • EuclideanSpace.single j 1 := by
@@ -153,10 +161,12 @@ theorem gradient_scaledMonomial_succ (j : Fin d) (x : EuclideanSpace ℝ (Fin d)
     ext v; rw [smul_apply, toDual_apply_apply, real_inner_smul_left,
       EuclideanSpace.inner_single_left, map_one, one_mul, smul_eq_mul]; rfl
   exact (hasGradientAt_iff_hasFDerivAt.mpr (h1.congr_fderiv hdual.symm)).gradient
+
 private lemma gradient_scaledMonomial_eq_at_zero (α : Fin (d + 1))
     (x : EuclideanSpace ℝ (Fin d)) : ∇ (scaledMonomial c h α) x = ∇ (scaledMonomial c h α) 0 :=
   Fin.cases (by rw [gradient_scaledMonomial_zero, gradient_scaledMonomial_zero])
     (fun j ↦ by rw [gradient_scaledMonomial_succ, gradient_scaledMonomial_succ]) α
+
 /-- Every scaled affine monomial is harmonic: `Δ (scaledMonomial c h α) x = 0`. -/
 theorem laplacian_scaledMonomial (α : Fin (d + 1)) (x : EuclideanSpace ℝ (Fin d)) :
     Δ (scaledMonomial c h α) x = 0 := by
@@ -176,22 +186,27 @@ theorem affine_eq_sum_scaledMonomial {h : ℝ} (hh : h ≠ 0)
   rw [PiLp.inner_apply]; refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [Fin.cases_succ, scaledMonomial_succ, RCLike.inner_apply, conj_trivial, PiLp.sub_apply]
   field_simp [hh]
+
 /-- The `μ`-centroid `(μ.real E)⁻¹ • ∫ x in E, x ∂μ` of `E ⊆ EuclideanSpace ℝ (Fin d)`. -/
 def setCentroid (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (E : Set (EuclideanSpace ℝ (Fin d))) : EuclideanSpace ℝ (Fin d) := (μ.real E)⁻¹ • ∫ x in E, x ∂μ
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.setCentroid`. -/
 theorem setCentroid_def (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (E : Set (EuclideanSpace ℝ (Fin d))) : setCentroid μ E = (μ.real E)⁻¹ • ∫ x in E, x ∂μ := by rfl
+
 /-- Coordinate evaluation of `setCentroid` when `id` is `μ`-integrable on `E`. -/
 theorem setCentroid_apply {μ : Measure (EuclideanSpace ℝ (Fin d))}
     {E : Set (EuclideanSpace ℝ (Fin d))} (hint : IntegrableOn id E μ) (j : Fin d) :
     setCentroid μ E j = (μ.real E)⁻¹ * ∫ x in E, x j ∂μ := by
   rw [setCentroid_def, PiLp.smul_apply, smul_eq_mul]
   exact congrArg (_ * ·) ((EuclideanSpace.proj (𝕜 := ℝ) j).integral_comp_comm hint).symm
+
 /-- Integral of `scaledMonomial c h 0` over `E` equals `μ.real E`. -/
 theorem setIntegral_scaledMonomial_zero (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (E : Set (EuclideanSpace ℝ (Fin d))) (c : EuclideanSpace ℝ (Fin d)) (h : ℝ) :
     ∫ x in E, scaledMonomial c h 0 x ∂μ = μ.real E := by simp
+
 /-- **First-moment vanishing at the centroid** when `μ E ≠ 0`, `μ E ≠ ⊤`, and `IntegrableOn id`. -/
 theorem setIntegral_scaledMonomial_succ_setCentroid
     {μ : Measure (EuclideanSpace ℝ (Fin d))} {E : Set (EuclideanSpace ℝ (Fin d))}
@@ -213,18 +228,23 @@ variable (μ : Measure (EuclideanSpace ℝ (Fin d))) (E : Set (EuclideanSpace �
 /-- The `(d + 1) × (d + 1)` **monomial gradient Gram matrix** on `E` with respect to `μ`. -/
 def monomialGradGram : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
   Matrix.of fun α β ↦ ∫ x in E, ⟪∇ (scaledMonomial c h α) x, ∇ (scaledMonomial c h β) x⟫ ∂μ
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.monomialGradGram`. -/
 theorem monomialGradGram_def : monomialGradGram μ E c h = Matrix.of fun α β ↦
     ∫ x in E, ⟪∇ (scaledMonomial c h α) x, ∇ (scaledMonomial c h β) x⟫ ∂μ := by rfl
+
 @[simp, grind =] theorem monomialGradGram_apply (α β : Fin (d + 1)) :
     monomialGradGram μ E c h α β =
       ∫ x in E, ⟪∇ (scaledMonomial c h α) x, ∇ (scaledMonomial c h β) x⟫ ∂μ := by rfl
+
 /-- Row `0` of `monomialGradGram` vanishes identically. -/
 theorem monomialGradGram_zero_left (β : Fin (d + 1)) : monomialGradGram μ E c h 0 β = 0 := by
   rw [monomialGradGram_apply]; simp [gradient_scaledMonomial_zero]
+
 /-- Column `0` of `monomialGradGram` vanishes identically. -/
 theorem monomialGradGram_zero_right (α : Fin (d + 1)) : monomialGradGram μ E c h α 0 = 0 := by
   rw [monomialGradGram_apply]; simp [gradient_scaledMonomial_zero]
+
 /-- Explicit `(j.succ, l.succ)` block of `monomialGradGram`: diagonal with `μ.real E / h ^ 2`. -/
 theorem monomialGradGram_succ_succ (j l : Fin d) :
     monomialGradGram μ E c h j.succ l.succ = if j = l then μ.real E / h ^ 2 else 0 := by
@@ -234,19 +254,23 @@ theorem monomialGradGram_succ_succ (j l : Fin d) :
   split_ifs with hjl
   · subst hjl; simp only [setIntegral_const, smul_eq_mul]; ring
   · simp
+
 /-- Symmetry of `PaperLib.VirtualElement.monomialGradGram`. -/
 theorem isSymm_monomialGradGram : (monomialGradGram μ E c h).IsSymm :=
   IsSymm.ext fun _ _ ↦ by
     simp only [monomialGradGram_apply]
     exact integral_congr_ae (Filter.Eventually.of_forall fun _ ↦ real_inner_comm _ _)
+
 private lemma mulVec_monomialGradGram_zero (v : Fin (d + 1) → ℝ) :
     (monomialGradGram μ E c h *ᵥ v) 0 = 0 := by
   simp only [mulVec, dotProduct, monomialGradGram_zero_left, zero_mul, Finset.sum_const_zero]
+
 private lemma mulVec_monomialGradGram_succ (v : Fin (d + 1) → ℝ) (j : Fin d) :
     (monomialGradGram μ E c h *ᵥ v) j.succ = (μ.real E / h ^ 2) * v j.succ := by
   rw [mulVec, dotProduct, Fin.sum_univ_succ, monomialGradGram_zero_right, zero_mul, zero_add]
   simp only [monomialGradGram_succ_succ, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
     ↓reduceIte]
+
 /-- Quadratic form identity: `v ⬝ᵥ (G *ᵥ v) = (μ.real E / h ^ 2) * ∑ j : Fin d, (v j.succ) ^ 2`. -/
 theorem dotProduct_monomialGradGram_mulVec (v : Fin (d + 1) → ℝ) :
     v ⬝ᵥ (monomialGradGram μ E c h *ᵥ v) =
@@ -254,6 +278,7 @@ theorem dotProduct_monomialGradGram_mulVec (v : Fin (d + 1) → ℝ) :
   rw [dotProduct, Fin.sum_univ_succ, mulVec_monomialGradGram_zero, mul_zero, zero_add]
   simp only [mulVec_monomialGradGram_succ, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Positive semidefiniteness of `PaperLib.VirtualElement.monomialGradGram`. -/
 theorem posSemidef_monomialGradGram : (monomialGradGram μ E c h).PosSemidef := by
   refine PosSemidef.of_dotProduct_mulVec_nonneg
@@ -293,24 +318,31 @@ variable {I : Type*} [Fintype I]
 
 /-- Arithmetic **DOF average** `(|I|)⁻¹ * ∑ i : I, v i` of `v : I → ℝ`. -/
 def dofAverage (v : I → ℝ) : ℝ := (Fintype.card I : ℝ)⁻¹ * ∑ i : I, v i
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.dofAverage`. -/
 theorem dofAverage_def (v : I → ℝ) : dofAverage v = (Fintype.card I : ℝ)⁻¹ * ∑ i : I, v i := by rfl
+
 @[simp, grind =] theorem dofAverage_zero : dofAverage (0 : I → ℝ) = 0 := by simp [dofAverage]
+
 /-- On a nonempty finite DOF index set `I`, the DOF average of `(fun _ ↦ r)` equals `r`. -/
 @[simp] theorem dofAverage_const [Nonempty I] (r : ℝ) :
     dofAverage (I := I) (fun _ ↦ r) = r := by
   have hcard : (Fintype.card I : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [dofAverage_def, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← mul_assoc,
     inv_mul_cancel₀ hcard, one_mul]
+
 /-- Additivity of `PaperLib.VirtualElement.dofAverage`. -/
 theorem dofAverage_add (u v : I → ℝ) : dofAverage (u + v) = dofAverage u + dofAverage v := by
   simp only [dofAverage_def, Pi.add_apply, Finset.sum_add_distrib, mul_add]
+
 /-- Subtraction linearity of `PaperLib.VirtualElement.dofAverage`. -/
 theorem dofAverage_sub (u v : I → ℝ) : dofAverage (u - v) = dofAverage u - dofAverage v := by
   simp only [dofAverage_def, Pi.sub_apply, Finset.sum_sub_distrib, mul_sub]
+
 /-- Scalar homogeneity of `PaperLib.VirtualElement.dofAverage`. -/
 theorem dofAverage_smul (a : ℝ) (v : I → ℝ) : dofAverage (a • v) = a * dofAverage v := by
   simp only [dofAverage_def, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]; ring
+
 /-- Finite-sum linearity of `PaperLib.VirtualElement.dofAverage`. -/
 theorem dofAverage_sum {α : Type*} (s : Finset α) (f : α → I → ℝ) :
     dofAverage (fun i ↦ ∑ a ∈ s, f a i) = ∑ a ∈ s, dofAverage (f a) := by
@@ -324,16 +356,20 @@ variable {d : ℕ} {I : Type*}
 def vemTransitionMatrix (c : EuclideanSpace ℝ (Fin d)) (h : ℝ)
     (p : I → EuclideanSpace ℝ (Fin d)) : Matrix I (Fin (d + 1)) ℝ :=
   Matrix.of fun i α ↦ scaledMonomial c h α (p i)
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.vemTransitionMatrix`. -/
 theorem vemTransitionMatrix_def (c : EuclideanSpace ℝ (Fin d)) (h : ℝ)
     (p : I → EuclideanSpace ℝ (Fin d)) :
     vemTransitionMatrix c h p = Matrix.of fun i α ↦ scaledMonomial c h α (p i) := by rfl
+
 @[simp, grind =] theorem vemTransitionMatrix_apply (c : EuclideanSpace ℝ (Fin d)) (h : ℝ)
     (p : I → EuclideanSpace ℝ (Fin d)) (i : I) (α : Fin (d + 1)) :
     vemTransitionMatrix c h p i α = scaledMonomial c h α (p i) := by rfl
+
 /-- Column `0` of `vemTransitionMatrix` is identically `1`. -/
 theorem vemTransitionMatrix_col_zero (c : EuclideanSpace ℝ (Fin d)) (h : ℝ)
     (p : I → EuclideanSpace ℝ (Fin d)) (i : I) : vemTransitionMatrix c h p i 0 = 1 := by rfl
+
 private lemma transition_mulVec_single_zero
     (c : EuclideanSpace ℝ (Fin d)) (h : ℝ) (p : I → EuclideanSpace ℝ (Fin d)) (r : ℝ) :
     vemTransitionMatrix c h p *ᵥ Pi.single 0 r = fun _ ↦ r := by
@@ -344,22 +380,27 @@ private lemma transition_mulVec_single_zero
 /-- The **polynomial-basis VEM elliptic projector** `Π^∇_* = G̃⁻¹ * B̃`. -/
 def vemEllipticProjStar (Gtilde : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (Btilde : Matrix (Fin (d + 1)) I ℝ) : Matrix (Fin (d + 1)) I ℝ := Gtilde⁻¹ * Btilde
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.vemEllipticProjStar`. -/
 theorem vemEllipticProjStar_def (Gtilde : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (Btilde : Matrix (Fin (d + 1)) I ℝ) :
     vemEllipticProjStar Gtilde Btilde = Gtilde⁻¹ * Btilde := by rfl
+
 /-- The **DOF-basis VEM elliptic projector** `Π^∇ = D * Π^∇_* : Matrix I I ℝ`. -/
 def vemEllipticProj (D : Matrix I (Fin (d + 1)) ℝ) (Ps : Matrix (Fin (d + 1)) I ℝ) :
     Matrix I I ℝ := D * Ps
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.vemEllipticProj`. -/
 theorem vemEllipticProj_def (D : Matrix I (Fin (d + 1)) ℝ) (Ps : Matrix (Fin (d + 1)) I ℝ) :
     vemEllipticProj D Ps = D * Ps := by rfl
+
 /-- Column-submatrix naturality of `vemEllipticProjStar` along any map `f : I' → I`. -/
 theorem vemEllipticProjStar_submatrix_right {I' : Type*}
     (Gtilde : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) (Btilde : Matrix (Fin (d + 1)) I ℝ)
     (f : I' → I) : vemEllipticProjStar Gtilde (Btilde.submatrix id f) =
       (vemEllipticProjStar Gtilde Btilde).submatrix id f := by
   ext α i'; simp [vemEllipticProjStar_def, Matrix.mul_apply]
+
 /-- Row-and-column submatrix naturality of `vemEllipticProj` along any map `f : I' → I`. -/
 theorem vemEllipticProj_submatrix {I' : Type*}
     (D : Matrix I (Fin (d + 1)) ℝ) (Ps : Matrix (Fin (d + 1)) I ℝ) (f : I' → I) :
@@ -374,25 +415,31 @@ variable {d : ℕ} {I : Type*} [Fintype I]
 /-- Constant-constrained right-hand side `B̃` replacing row `0` of `B` with `i ↦ (|I|)⁻¹`. -/
 def withConstConstraint (B : Matrix (Fin (d + 1)) I ℝ) : Matrix (Fin (d + 1)) I ℝ :=
   Matrix.of fun α i ↦ Fin.cases ((Fintype.card I : ℝ)⁻¹) (fun j ↦ B j.succ i) α
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.withConstConstraint`. -/
 theorem withConstConstraint_def (B : Matrix (Fin (d + 1)) I ℝ) : withConstConstraint B =
     Matrix.of fun α i ↦ Fin.cases ((Fintype.card I : ℝ)⁻¹) (fun j ↦ B j.succ i) α := by rfl
+
 @[simp, grind =] theorem withConstConstraint_zero (B : Matrix (Fin (d + 1)) I ℝ) (i : I) :
     withConstConstraint B 0 i = (Fintype.card I : ℝ)⁻¹ := by rfl
+
 @[simp, grind =] theorem withConstConstraint_succ (B : Matrix (Fin (d + 1)) I ℝ) (j : Fin d)
     (i : I) : withConstConstraint B j.succ i = B j.succ i := by rfl
+
 private lemma withConstConstraint_mul_transition_zero_apply
     (B : Matrix (Fin (d + 1)) I ℝ) (c : EuclideanSpace ℝ (Fin d)) (h : ℝ)
     (p : I → EuclideanSpace ℝ (Fin d)) (β : Fin (d + 1)) :
     (withConstConstraint B * vemTransitionMatrix c h p) 0 β =
       dofAverage (fun i ↦ vemTransitionMatrix c h p i β) := by
   simp [Matrix.mul_apply, dofAverage_def, Finset.mul_sum]
+
 /-- Entry `(0, 0)` of `withConstConstraint B * D` equals `1` when `[Nonempty I]`. -/
 theorem withConstConstraint_mul_transition_zero_zero [Nonempty I]
     (B : Matrix (Fin (d + 1)) I ℝ) (c : EuclideanSpace ℝ (Fin d)) (h : ℝ)
     (p : I → EuclideanSpace ℝ (Fin d)) :
     (withConstConstraint B * vemTransitionMatrix c h p) 0 0 = 1 := by
   rw [withConstConstraint_mul_transition_zero_apply]; exact dofAverage_const 1
+
 /-- Entry `(0, j.succ)` of `withConstConstraint B * D` equals `dofAverage (D_{•, j.succ})`. -/
 theorem withConstConstraint_mul_transition_zero_succ
     (B : Matrix (Fin (d + 1)) I ℝ) (c : EuclideanSpace ℝ (Fin d)) (h : ℝ)
@@ -411,11 +458,13 @@ private lemma withConstConstraint_mul_transition_succ_eq
     (β : Fin (d + 1)) : (withConstConstraint B * vemTransitionMatrix c h p) j.succ β =
       monomialGradGram μ E c h j.succ β := by
   rw [← hBD]; simp only [Matrix.mul_apply, withConstConstraint_succ]
+
 /-- Entry `(j.succ, 0)` of `withConstConstraint B * D` vanishes under `B * D = G`. -/
 theorem withConstConstraint_mul_transition_succ_zero
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h) (j : Fin d) :
     (withConstConstraint B * vemTransitionMatrix c h p) j.succ 0 = 0 := by
   rw [withConstConstraint_mul_transition_succ_eq hBD, monomialGradGram_zero_right]
+
 /-- Entry `(j.succ, l.succ)` of `withConstConstraint B * D` equals `δ_{jl} * μ.real E / h ^ 2`
 under `B * D = G`. -/
 theorem withConstConstraint_mul_transition_succ_succ
@@ -435,18 +484,23 @@ def vemConstrainedGramInv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
     (Fin.cases 1 (fun k ↦ -(h ^ 2 / μ.real E) *
       dofAverage (fun i ↦ vemTransitionMatrix c h p i k.succ)) β)
     (fun j ↦ Fin.cases 0 (fun k ↦ if j = k then h ^ 2 / μ.real E else 0) β) α
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.vemConstrainedGramInv`. -/
 theorem vemConstrainedGramInv_def : vemConstrainedGramInv μ E c h p = Matrix.of fun α β ↦
     Fin.cases (Fin.cases 1 (fun k ↦ -(h ^ 2 / μ.real E) *
       dofAverage (fun i ↦ vemTransitionMatrix c h p i k.succ)) β)
     (fun j ↦ Fin.cases 0 (fun k ↦ if j = k then h ^ 2 / μ.real E else 0) β) α := by rfl
+
 @[simp, grind =] theorem vemConstrainedGramInv_zero_zero :
     vemConstrainedGramInv μ E c h p 0 0 = 1 := by rfl
+
 @[simp, grind =] theorem vemConstrainedGramInv_zero_succ (k : Fin d) :
     vemConstrainedGramInv μ E c h p 0 k.succ =
       -(h ^ 2 / μ.real E) * dofAverage (fun i ↦ vemTransitionMatrix c h p i k.succ) := by rfl
+
 @[simp, grind =] theorem vemConstrainedGramInv_succ_zero (j : Fin d) :
     vemConstrainedGramInv μ E c h p j.succ 0 = 0 := by rfl
+
 @[simp, grind =] theorem vemConstrainedGramInv_succ_succ (j k : Fin d) :
     vemConstrainedGramInv μ E c h p j.succ k.succ =
       if j = k then h ^ 2 / μ.real E else 0 := by rfl
@@ -456,6 +510,7 @@ private lemma withConstConstraint_submatrix_equiv {I' : Type*} [Fintype I']
     (B : Matrix (Fin (d + 1)) I ℝ) (σ : I' ≃ I) :
     withConstConstraint (B.submatrix id σ) = (withConstConstraint B).submatrix id σ := by
   ext α i'; refine Fin.cases ?_ (fun _ ↦ rfl) α; simp [Fintype.card_congr σ]
+
 private lemma withConstConstraint_mul_transition_comp_equiv {I' : Type*} [Fintype I']
     (B : Matrix (Fin (d + 1)) I ℝ) (c : EuclideanSpace ℝ (Fin d)) (h : ℝ)
     (p : I → EuclideanSpace ℝ (Fin d)) (σ : I' ≃ I) :
@@ -465,6 +520,7 @@ private lemma withConstConstraint_mul_transition_comp_equiv {I' : Type*} [Fintyp
   simp only [Matrix.mul_apply, Matrix.submatrix_apply, id_eq, vemTransitionMatrix_apply,
     Function.comp_apply]
   exact σ.sum_comp fun i ↦ withConstConstraint B α i * scaledMonomial c h β (p i)
+
 /-- **DOF-reindexing equivariance of `Π^∇_*`** under any bijection `σ : I' ≃ I`. -/
 theorem vemEllipticProjStar_comp_equiv {I' : Type*} [Fintype I']
     (B : Matrix (Fin (d + 1)) I ℝ) (c : EuclideanSpace ℝ (Fin d)) (h : ℝ)
@@ -476,6 +532,7 @@ theorem vemEllipticProjStar_comp_equiv {I' : Type*} [Fintype I']
         (withConstConstraint B)).submatrix id σ := by
   rw [withConstConstraint_mul_transition_comp_equiv B c h p σ,
     withConstConstraint_submatrix_equiv B σ, vemEllipticProjStar_submatrix_right]
+
 /-- **DOF-reindexing equivariance of `Π^∇`** under any bijection `σ : I' ≃ I`. -/
 theorem vemEllipticProj_comp_equiv {I' : Type*} [Fintype I']
     (B : Matrix (Fin (d + 1)) I ℝ) (c : EuclideanSpace ℝ (Fin d)) (h : ℝ)
@@ -522,6 +579,7 @@ private lemma mul_vemConstrainedGramInv
       by_cases hjl : j = l
       · subst hjl; simp [hjk]
       · simp [hjl]
+
 private lemma vemConstrainedGramInv_mul
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h)
     (hE : 0 < μ.real E) (hh : h ≠ 0) :
@@ -535,6 +593,7 @@ theorem isUnit_withConstConstraint_mul_transition
     (hh : h ≠ 0) : IsUnit (withConstConstraint B * vemTransitionMatrix c h p) :=
   ⟨⟨withConstConstraint B * vemTransitionMatrix c h p, vemConstrainedGramInv μ E c h p,
     mul_vemConstrainedGramInv hBD hE hh, vemConstrainedGramInv_mul hBD hE hh⟩, rfl⟩
+
 /-- **Explicit inverse formula** `(withConstConstraint B * D)⁻¹ = vemConstrainedGramInv μ E c h p`.
 -/
 theorem inv_withConstConstraint_mul_transition
@@ -542,6 +601,7 @@ theorem inv_withConstConstraint_mul_transition
     (hh : h ≠ 0) :
     (withConstConstraint B * vemTransitionMatrix c h p)⁻¹ = vemConstrainedGramInv μ E c h p :=
   Matrix.inv_eq_right_inv (mul_vemConstrainedGramInv hBD hE hh)
+
 /-- **Constrained elliptic system identity**: `(withConstConstraint B * D) * Π^∇_* = B̃`. -/
 theorem withConstConstraint_mul_transition_mul_vemEllipticProjStar
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h) (hE : 0 < μ.real E)
@@ -550,6 +610,7 @@ theorem withConstConstraint_mul_transition_mul_vemEllipticProjStar
         (withConstConstraint B) = withConstConstraint B := by
   rw [vemEllipticProjStar_def, inv_withConstConstraint_mul_transition hBD hE hh,
     ← Matrix.mul_assoc, mul_vemConstrainedGramInv hBD hE hh, Matrix.one_mul]
+
 /-- **Gradient Gram consistency** `G * Π^∇_* = B` under `∀ i, B 0 i = 0`, `B * D = G`,
 `0 < μ.real E`, and `h ≠ 0`. -/
 theorem monomialGradGram_mul_vemEllipticProjStar (hB0 : ∀ i : I, B 0 i = 0)
@@ -571,6 +632,7 @@ theorem monomialGradGram_mul_vemEllipticProjStar (hB0 : ∀ i : I, B 0 i = 0)
             vemEllipticProjStar (withConstConstraint B * vemTransitionMatrix c h p)
               (withConstConstraint B)) j.succ i := by simp only [Matrix.mul_apply, hrow]
       _ = B j.succ i := congrArg (fun M ↦ M j.succ i) hsys
+
 /-- **Zero-order DOF-average constraint row identity** for `Π^∇_*`. -/
 theorem sum_dofAverage_transition_mul_vemEllipticProjStar
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h) (hE : 0 < μ.real E)
@@ -581,6 +643,7 @@ theorem sum_dofAverage_transition_mul_vemEllipticProjStar
     (withConstConstraint_mul_transition_mul_vemEllipticProjStar hBD hE hh)
   rw [Matrix.mul_apply, withConstConstraint_zero] at h0
   simpa only [withConstConstraint_mul_transition_zero_apply] using h0
+
 /-- **Unique characterization of `Π^∇_*` by the two-part elliptic projection system**. -/
 theorem eq_vemEllipticProjStar_iff (hB0 : ∀ i : I, B 0 i = 0)
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h) (hE : 0 < μ.real E)
@@ -608,6 +671,7 @@ theorem eq_vemEllipticProjStar_iff (hB0 : ∀ i : I, B 0 i = 0)
       _ = vemEllipticProjStar (withConstConstraint B * vemTransitionMatrix c h p)
             (withConstConstraint B) := by
             rw [vemEllipticProjStar_def, inv_withConstConstraint_mul_transition hBD hE hh]
+
 /-- **Polynomial reproduction in monomial coordinates**: `Π^∇_* * D = 1`. -/
 theorem vemEllipticProjStar_mul_transition
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h) (hE : 0 < μ.real E)
@@ -615,6 +679,7 @@ theorem vemEllipticProjStar_mul_transition
         (withConstConstraint B) * vemTransitionMatrix c h p = 1 := by
   rw [vemEllipticProjStar_def, Matrix.mul_assoc,
     inv_withConstConstraint_mul_transition hBD hE hh, vemConstrainedGramInv_mul hBD hE hh]
+
 /-- **Polynomial reproduction in DOF coordinates**: `Π^∇ * D = D`. -/
 theorem vemEllipticProj_mul_transition
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h) (hE : 0 < μ.real E)
@@ -623,6 +688,7 @@ theorem vemEllipticProj_mul_transition
         (withConstConstraint B)) * vemTransitionMatrix c h p = vemTransitionMatrix c h p := by
   rw [vemEllipticProj_def, Matrix.mul_assoc, vemEllipticProjStar_mul_transition hBD hE hh,
     Matrix.mul_one]
+
 /-- **Idempotence of the DOF-basis elliptic projector**: `Π^∇ * Π^∇ = Π^∇`. -/
 theorem vemEllipticProj_mul_self
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h) (hE : 0 < μ.real E)
@@ -640,6 +706,7 @@ theorem vemEllipticProj_mul_self
   calc vemEllipticProj D Ps * vemEllipticProj D Ps
       = (vemEllipticProj D Ps * D) * Ps := by rw [vemEllipticProj_def, ← Matrix.mul_assoc]
     _ = vemEllipticProj D Ps := by rw [vemEllipticProj_mul_transition hBD hE hh]; rfl
+
 /-- Constant DOF vectors `(fun _ ↦ r)` are fixed by `Π^∇`. -/
 theorem vemEllipticProj_mulVec_const
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h) (hE : 0 < μ.real E)
@@ -648,6 +715,7 @@ theorem vemEllipticProj_mulVec_const
         (withConstConstraint B)) *ᵥ (fun _ ↦ r) = fun _ ↦ r := by
   rw [← transition_mulVec_single_zero c h p r, mulVec_mulVec,
     vemEllipticProj_mul_transition hBD hE hh]
+
 /-- **DOF-average preservation** of `Π^∇`: `dofAverage (Π^∇ *ᵥ v) = dofAverage v`. -/
 theorem dofAverage_vemEllipticProj_mulVec
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h) (hE : 0 < μ.real E)
@@ -684,17 +752,21 @@ variable {d : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
 def vemLocalStiffness (G : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (Ps : Matrix (Fin (d + 1)) I ℝ) (P : Matrix I I ℝ) (w : ℝ) : Matrix I I ℝ :=
   Psᵀ * G * Ps + w • ((1 - P)ᵀ * (1 - P))
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.vemLocalStiffness`. -/
 theorem vemLocalStiffness_def (G : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (Ps : Matrix (Fin (d + 1)) I ℝ) (P : Matrix I I ℝ) (w : ℝ) :
     vemLocalStiffness G Ps P w = Psᵀ * G * Ps + w • ((1 - P)ᵀ * (1 - P)) := by rfl
+
 @[simp, grind =] theorem vemLocalStiffness_apply (G : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (Ps : Matrix (Fin (d + 1)) I ℝ) (P : Matrix I I ℝ) (w : ℝ) (i j : I) :
     vemLocalStiffness G Ps P w i j =
       (Psᵀ * G * Ps) i j + w * (((1 : Matrix I I ℝ) - P)ᵀ * (1 - P)) i j := by rfl
+
 private lemma dotProduct_transpose_mulVec {m n : Type*} [Fintype m] [Fintype n]
     (M : Matrix m n ℝ) (x : n → ℝ) (y : m → ℝ) :
     x ⬝ᵥ (Mᵀ *ᵥ y) = (M *ᵥ x) ⬝ᵥ y := by rw [dotProduct_mulVec, vecMul_transpose]
+
 /-- Bilinear form identity for `PaperLib.VirtualElement.vemLocalStiffness`. -/
 theorem dotProduct_vemLocalStiffness_mulVec (G : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (Ps : Matrix (Fin (d + 1)) I ℝ) (P : Matrix I I ℝ) (w : ℝ) (u v : I → ℝ) :
@@ -735,6 +807,7 @@ theorem isSymm_vemLocalStiffness {G : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ} (h
     (vemLocalStiffness G Ps P w).IsSymm := by
   rw [IsSymm, vemLocalStiffness_def, transpose_add, transpose_smul, transpose_mul, transpose_mul,
     transpose_transpose, hG.eq, transpose_mul, transpose_transpose, Matrix.mul_assoc]
+
 /-- Positive semidefiniteness of `vemLocalStiffness` when `G` is PSD and `0 ≤ w`. -/
 theorem posSemidef_vemLocalStiffness {G : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ} (hG : G.PosSemidef)
     (Ps : Matrix (Fin (d + 1)) I ℝ) (P : Matrix I I ℝ) {w : ℝ} (hw : 0 ≤ w) :
@@ -776,6 +849,7 @@ theorem vemLocalStiffness_mul_transition (hB0 : ∀ i : I, B 0 i = 0)
       ← (isSymm_monomialGradGram μ E c h).eq, ← transpose_mul,
       monomialGradGram_mul_vemEllipticProjStar hB0 hBD hE hh]
   rw [hcons, hstab, smul_zero, add_zero]
+
 /-- **Two-sided polynomial consistency of `vemLocalStiffness`**: `Dᵀ * A_K * D = G`. -/
 theorem transition_transpose_mul_vemLocalStiffness_mul_transition (hB0 : ∀ i : I, B 0 i = 0)
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h) (hE : 0 < μ.real E)
@@ -789,6 +863,7 @@ theorem transition_transpose_mul_vemLocalStiffness_mul_transition (hB0 : ∀ i :
       monomialGradGram μ E c h := by
   rw [Matrix.mul_assoc, vemLocalStiffness_mul_transition hB0 hBD hE hh w, ← transpose_mul, hBD,
     (isSymm_monomialGradGram μ E c h).eq]
+
 private lemma vemLocalStiffness_mulVec_const
     (hBD : B * vemTransitionMatrix c h p = monomialGradGram μ E c h) (hE : 0 < μ.real E)
     (hh : h ≠ 0) (w c₀ : ℝ) : vemLocalStiffness (monomialGradGram μ E c h)
@@ -845,6 +920,7 @@ theorem dotProduct_vemLocalStiffness_mulVec_eq_zero_iff
     exact (congr_fun hvP i).trans (congr_fun hp i)
   rw [hvi, mulVec, dotProduct, Fin.sum_univ_succ, vemTransitionMatrix_col_zero, one_mul]
   simp [hsucc0]
+
 /-- Equivalence `A_K *ᵥ v = 0 ↔ v ⬝ᵥ (A_K *ᵥ v) = 0` under `[Nonempty I]`, `B * D = G`,
 `0 < μ.real E`, `h ≠ 0`, and `0 < w`. -/
 theorem vemLocalStiffness_mulVec_eq_zero_iff_dotProduct_eq_zero
@@ -865,6 +941,7 @@ theorem vemLocalStiffness_mulVec_eq_zero_iff_dotProduct_eq_zero
   refine ⟨fun hv ↦ by rw [hv, dotProduct_zero], fun hq ↦ ?_⟩
   obtain ⟨c₀, rfl⟩ := (dotProduct_vemLocalStiffness_mulVec_eq_zero_iff hBD hE hh hw v).mp hq
   exact vemLocalStiffness_mulVec_const hBD hE hh w c₀
+
 /-- **Exact kernel theorem for `vemLocalStiffness`**: when `[Nonempty I]`, `B * D = G`,
 `0 < μ.real E`, `h ≠ 0`, and `0 < w`, `A_K *ᵥ v = 0` iff `v` is constant. -/
 theorem vemLocalStiffness_mulVec_eq_zero_iff
@@ -887,9 +964,11 @@ section UnitSquareWitness
 /-- The open unit square `(0, 1)² ⊆ EuclideanSpace ℝ (Fin 2)` presented as an open polyhedron. -/
 def unitSquareDomain : Set (EuclideanSpace ℝ (Fin 2)) :=
   TauCeti.openPolyhedron (TauCeti.unitCubeNormal 2) (TauCeti.unitCubeThreshold 2)
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.unitSquareDomain`. -/
 theorem unitSquareDomain_def : unitSquareDomain =
     TauCeti.openPolyhedron (TauCeti.unitCubeNormal 2) (TauCeti.unitCubeThreshold 2) := by rfl
+
 /-- Real Lebesgue area of `unitSquareDomain` equals `1`. -/
 theorem volume_real_unitSquareDomain : volume.real unitSquareDomain = 1 := by
   have hvol : volume unitSquareDomain = 1 := by
@@ -901,53 +980,68 @@ theorem volume_real_unitSquareDomain : volume.real unitSquareDomain = 1 := by
     rw [hpi, (PiLp.volume_preserving_ofLp (Fin 2)).measure_preimage
       (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioo).nullMeasurableSet, volume_pi_pi]; simp
   rw [Measure.real, hvol, ENNReal.toReal_one]
+
 /-- Counterclockwise vertices `(0, 0), (1, 0), (1, 1), (0, 1)` of `(0, 1)²`. -/
 def unitSquareVertex : Fin 4 → EuclideanSpace ℝ (Fin 2)
   | 0 => WithLp.toLp 2 ![0, 0] | 1 => WithLp.toLp 2 ![1, 0]
   | 2 => WithLp.toLp 2 ![1, 1] | 3 => WithLp.toLp 2 ![0, 1]
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.unitSquareVertex`. -/
 theorem unitSquareVertex_def : unitSquareVertex = fun i : Fin 4 ↦ match i with
     | 0 => WithLp.toLp 2 ![0, 0] | 1 => WithLp.toLp 2 ![1, 0]
     | 2 => WithLp.toLp 2 ![1, 1] | 3 => WithLp.toLp 2 ![0, 1] := by rfl
+
 /-- Centroid `(1 / 2, 1 / 2)` of the unit square in `EuclideanSpace ℝ (Fin 2)`. -/
 def unitSquareCenter : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 2, 1 / 2]
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.unitSquareCenter`. -/
 theorem unitSquareCenter_def : unitSquareCenter = WithLp.toLp 2 ![1 / 2, 1 / 2] := by rfl
+
 /-- Lowest-order (`k = 1`) boundary matrix `B : Matrix (Fin 3) (Fin 4) ℝ` on `(0, 1)²` (`h = 1`). -/
 def unitSquareBoundaryMatrix : Matrix (Fin 3) (Fin 4) ℝ := Matrix.of fun α i ↦
   Fin.cases 0 (fun j ↦ scaledMonomial unitSquareCenter 1 j.succ (unitSquareVertex i)) α
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.unitSquareBoundaryMatrix`. -/
 theorem unitSquareBoundaryMatrix_def : unitSquareBoundaryMatrix = Matrix.of fun α i ↦
     Fin.cases 0 (fun j ↦ scaledMonomial unitSquareCenter 1 j.succ (unitSquareVertex i)) α := by rfl
+
 @[simp, grind =] theorem unitSquareBoundaryMatrix_zero (i : Fin 4) :
     unitSquareBoundaryMatrix 0 i = 0 := by rfl
+
 @[simp, grind =] theorem unitSquareBoundaryMatrix_succ (j : Fin 2) (i : Fin 4) :
     unitSquareBoundaryMatrix j.succ i =
       scaledMonomial unitSquareCenter 1 j.succ (unitSquareVertex i) := by rfl
+
 /-- Polynomial-basis elliptic projector `Π^∇_*` on the unit square `(0, 1)²`. -/
 def unitSquareEllipticProjStar : Matrix (Fin 3) (Fin 4) ℝ :=
   vemEllipticProjStar
     (withConstConstraint unitSquareBoundaryMatrix *
       vemTransitionMatrix unitSquareCenter 1 unitSquareVertex)
     (withConstConstraint unitSquareBoundaryMatrix)
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.unitSquareEllipticProjStar`. -/
 theorem unitSquareEllipticProjStar_def : unitSquareEllipticProjStar =
     vemEllipticProjStar
       (withConstConstraint unitSquareBoundaryMatrix *
         vemTransitionMatrix unitSquareCenter 1 unitSquareVertex)
       (withConstConstraint unitSquareBoundaryMatrix) := by rfl
+
 /-- DOF-basis elliptic projector `Π^∇` on the unit square `(0, 1)²`. -/
 def unitSquareEllipticProj : Matrix (Fin 4) (Fin 4) ℝ :=
   vemEllipticProj (vemTransitionMatrix unitSquareCenter 1 unitSquareVertex)
     unitSquareEllipticProjStar
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.unitSquareEllipticProj`. -/
 theorem unitSquareEllipticProj_def : unitSquareEllipticProj =
     vemEllipticProj (vemTransitionMatrix unitSquareCenter 1 unitSquareVertex)
       unitSquareEllipticProjStar := by rfl
+
 /-- Hourglass (checkerboard) DOF mode `![1, -1, 1, -1]` on `Fin 4`. -/
 def unitSquareHourglass : Fin 4 → ℝ := ![1, -1, 1, -1]
+
 /-- Definitional unfolding of `PaperLib.VirtualElement.unitSquareHourglass`. -/
 theorem unitSquareHourglass_def : unitSquareHourglass = ![1, -1, 1, -1] := by rfl
+
 /-- Consistency identity `B * D = G` for the lowest-order VEM on `(0, 1)²`. -/
 theorem unitSquareBoundaryMatrix_mul_transition :
     unitSquareBoundaryMatrix * vemTransitionMatrix unitSquareCenter 1 unitSquareVertex =
@@ -963,6 +1057,7 @@ theorem unitSquareBoundaryMatrix_mul_transition :
       simp only [unitSquareBoundaryMatrix_succ, vemTransitionMatrix_apply, scaledMonomial_succ,
         div_one]
       fin_cases j <;> fin_cases l <;> simp [unitSquareVertex, unitSquareCenter] <;> norm_num
+
 private lemma unitSquareEllipticProjStar_mulVec_hourglass :
     unitSquareEllipticProjStar *ᵥ unitSquareHourglass = 0 := by
   have hB : withConstConstraint unitSquareBoundaryMatrix *ᵥ unitSquareHourglass = 0 := by
@@ -972,17 +1067,20 @@ private lemma unitSquareEllipticProjStar_mulVec_hourglass :
         div_one]
       fin_cases j <;> simp [unitSquareVertex, unitSquareCenter, unitSquareHourglass]; ring
   rw [unitSquareEllipticProjStar_def, vemEllipticProjStar_def, ← mulVec_mulVec, hB, mulVec_zero]
+
 /-- The hourglass vector `![1, -1, 1, -1]` lies in `ker Π^∇` on `(0, 1)²`. -/
 theorem unitSquareEllipticProj_mulVec_hourglass :
     unitSquareEllipticProj *ᵥ unitSquareHourglass = 0 := by
   rw [unitSquareEllipticProj_def, vemEllipticProj_def, ← mulVec_mulVec,
     unitSquareEllipticProjStar_mulVec_hourglass, mulVec_zero]
+
 /-- On the 4-vertex unit square, `Π^∇ ≠ 1`. -/
 theorem unitSquareEllipticProj_ne_one : unitSquareEllipticProj ≠ 1 := by
   intro h1; have hhg := unitSquareEllipticProj_mulVec_hourglass
   rw [h1, one_mulVec] at hhg
   have h0 : unitSquareHourglass 0 = 0 := congr_fun hhg 0
   simp [unitSquareHourglass] at h0
+
 /-- Positive concrete witness (`w = 1`): exact constant-vector kernel on `(0, 1)²`. -/
 theorem unitSquareLocalStiffness_one_mulVec_eq_zero_iff (v : Fin 4 → ℝ) :
     vemLocalStiffness (monomialGradGram volume unitSquareDomain unitSquareCenter 1)
@@ -991,12 +1089,14 @@ theorem unitSquareLocalStiffness_one_mulVec_eq_zero_iff (v : Fin 4 → ℝ) :
   rw [unitSquareEllipticProj_def, unitSquareEllipticProjStar_def]
   exact vemLocalStiffness_mulVec_eq_zero_iff unitSquareBoundaryMatrix_mul_transition
     (by rw [volume_real_unitSquareDomain]; exact one_pos) one_ne_zero one_pos v
+
 /-- Sharpness witness at `w = 0`: the unstabilized matrix annihilates `![1, -1, 1, -1]`. -/
 theorem unitSquareLocalStiffness_zero_mulVec_hourglass :
     vemLocalStiffness (monomialGradGram volume unitSquareDomain unitSquareCenter 1)
       unitSquareEllipticProjStar unitSquareEllipticProj 0 *ᵥ unitSquareHourglass = 0 := by
   rw [vemLocalStiffness_def, zero_smul, add_zero, Matrix.mul_assoc, ← mulVec_mulVec,
     ← mulVec_mulVec, unitSquareEllipticProjStar_mulVec_hourglass, mulVec_zero, mulVec_zero]
+
 /-- `unitSquareHourglass` is nonconstant, witnessing failure of the constant-vector kernel at
 `w = 0`. -/
 theorem not_exists_const_eq_unitSquareHourglass :

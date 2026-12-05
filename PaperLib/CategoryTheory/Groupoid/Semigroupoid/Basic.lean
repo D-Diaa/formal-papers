@@ -218,6 +218,7 @@ lemma op_def (𝒮 : Semigroupoid S Obj) :
   ⟨rfl, rfl, fun _ _ _ ↦ rfl⟩
 
 @[simp, grind =] lemma op_dom (𝒮 : Semigroupoid S Obj) (s : S) : 𝒮.op.dom s = 𝒮.cod s := rfl
+
 @[simp, grind =] lemma op_cod (𝒮 : Semigroupoid S Obj) (s : S) : 𝒮.op.cod s = 𝒮.dom s := rfl
 
 @[simp, grind =]
@@ -285,6 +286,7 @@ lemma id_def (𝒮 : Semigroupoid S₁ Obj₁) :
     Hom.id 𝒮 = ⟨_root_.id, _root_.id, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
 
 @[simp, grind =] lemma id_toFun (𝒮 : Semigroupoid S₁ Obj₁) (s : S₁) : (Hom.id 𝒮).toFun s = s := rfl
+
 @[simp, grind =]
 lemma id_objMap (𝒮 : Semigroupoid S₁ Obj₁) (u : Obj₁) : (Hom.id 𝒮).objMap u = u := rfl
 
@@ -311,6 +313,7 @@ lemma comp_objMap (ψ : Hom 𝒯 𝒰) (φ : Hom 𝒮 𝒯) (u : Obj₁) :
     (ψ.comp φ).objMap u = ψ.objMap (φ.objMap u) := rfl
 
 @[simp, grind =] lemma comp_id (φ : Hom 𝒮 𝒯) : φ.comp (Hom.id 𝒮) = φ := by ext <;> rfl
+
 @[simp, grind =] lemma id_comp (φ : Hom 𝒮 𝒯) : (Hom.id 𝒯).comp φ = φ := by ext <;> rfl
 
 /-- Associativity of `Hom.comp`. -/
@@ -361,6 +364,7 @@ lemma toHom_def (e : Iso 𝒮 𝒯) :
     e.toHom = ⟨e.arrowEquiv, e.objEquiv, e.map_dom, e.map_cod, e.map_mul⟩ := rfl
 
 @[simp, grind =] lemma toHom_toFun (e : Iso 𝒮 𝒯) (s : S₁) : e.toHom.toFun s = e.arrowEquiv s := rfl
+
 @[simp, grind =] lemma toHom_objMap (e : Iso 𝒮 𝒯) (u : Obj₁) : e.toHom.objMap u = e.objEquiv u :=
   rfl
 
@@ -402,7 +406,9 @@ def symm (e : Iso 𝒮 𝒯) : Iso 𝒯 𝒮 where
         (e.arrowEquiv.apply_symm_apply t').symm h' _).trans (e.map_mul h).symm
 
 @[simp, grind =] lemma symm_arrowEquiv (e : Iso 𝒮 𝒯) : e.symm.arrowEquiv = e.arrowEquiv.symm := rfl
+
 @[simp, grind =] lemma symm_objEquiv (e : Iso 𝒮 𝒯) : e.symm.objEquiv = e.objEquiv.symm := rfl
+
 @[simp, grind =] lemma symm_symm (e : Iso 𝒮 𝒯) : e.symm.symm = e := by ext <;> rfl
 
 /-- Transitive composition of semigroupoid isomorphisms `e₁ : Iso 𝒮 𝒯` and `e₂ : Iso 𝒯 𝒰`. -/
@@ -1067,6 +1073,7 @@ lemma halfUnitalSemigroupoid_def :
 
 @[simp, grind =] lemma halfUnitalSemigroupoid_dom (b : Bool) : halfUnitalSemigroupoid.dom b = b :=
   rfl
+
 @[simp, grind =]
 lemma halfUnitalSemigroupoid_cod (b : Bool) : halfUnitalSemigroupoid.cod b = true := rfl
 

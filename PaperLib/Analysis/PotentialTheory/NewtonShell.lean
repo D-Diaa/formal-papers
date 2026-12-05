@@ -72,6 +72,7 @@ open scoped ENNReal NNReal Gradient Real ContDiff
 namespace PaperLib.PotentialTheory
 
 private abbrev R3 : Type := EuclideanSpace ℝ (Fin 3)
+
 private abbrev R2 : Type := EuclideanSpace ℝ (Fin 2)
 
 /-! ### 1. Coordinate Splitting and Newton's 3D Ball Potential -/

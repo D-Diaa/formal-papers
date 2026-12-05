@@ -75,6 +75,7 @@ def AlgStruct.toBilinMap (c : AlgStruct R n) :
 
 @[simp, grind =] theorem AlgStruct.toBilinMap_apply (c : AlgStruct R n) (x y : Fin n → R)
     (k : Fin n) : c.toBilinMap x y k = ∑ i, ∑ j, x i * y j * c (i, j, k) := rfl
+
 /-- Evaluating `c.toBilinMap` on standard basis vectors recovers `c (i, j, k)`. -/
 @[grind =] theorem AlgStruct.toBilinMap_single_single (c : AlgStruct R n) (i j k : Fin n) :
     c.toBilinMap (Pi.single i 1) (Pi.single j 1) k = c (i, j, k) := by
@@ -90,6 +91,7 @@ theorem AlgStruct.toBilinMap_ext_iff {c₁ c₂ : AlgStruct R n} :
 /-- The `R`-linear map `(Fin n → R) ⊗[R] (Fin n → R) →ₗ[R] (Fin n → R)` induced by `c`. -/
 noncomputable def AlgStruct.toTensorHom (c : AlgStruct R n) :
     ((Fin n → R) ⊗[R] (Fin n → R)) →ₗ[R] (Fin n → R) := TensorProduct.lift c.toBilinMap
+
 @[simp, grind =] theorem AlgStruct.toTensorHom_tmul (c : AlgStruct R n) (x y : Fin n → R) :
     c.toTensorHom (x ⊗ₜ[R] y) = c.toBilinMap x y := rfl
 
@@ -119,6 +121,7 @@ def algStructEquivBilinMap :
 
 @[simp, grind =] theorem algStructEquivBilinMap_apply (c : AlgStruct R n) :
     algStructEquivBilinMap R n c = c.toBilinMap := rfl
+
 @[simp, grind =] theorem algStructEquivBilinMap_symm_apply
     (B : (Fin n → R) →ₗ[R] (Fin n → R) →ₗ[R] (Fin n → R)) (p : Fin n × Fin n × Fin n) :
     (algStructEquivBilinMap R n).symm B p = B (Pi.single p.1 1) (Pi.single p.2.1 1) p.2.2 := rfl
@@ -130,8 +133,10 @@ noncomputable def algStructEquivTensorHom :
     AlgStruct R n ≃ₗ[R] (((Fin n → R) ⊗[R] (Fin n → R)) →ₗ[R] (Fin n → R)) :=
   (algStructEquivBilinMap R n).trans
     (TensorProduct.lift.equiv (RingHom.id R) (Fin n → R) (Fin n → R) (Fin n → R))
+
 @[simp, grind =] theorem algStructEquivTensorHom_apply (c : AlgStruct R n) :
     algStructEquivTensorHom R n c = c.toTensorHom := rfl
+
 @[simp, grind =] theorem algStructEquivTensorHom_symm_apply
     (f : ((Fin n → R) ⊗[R] (Fin n → R)) →ₗ[R] (Fin n → R)) (p : Fin n × Fin n × Fin n) :
     (algStructEquivTensorHom R n).symm f p =
@@ -146,6 +151,7 @@ noncomputable def tensorHomEquivDualTensor :
   (dualTensorHomEquiv R ((Fin n → R) ⊗[R] (Fin n → R)) (Fin n → R)).symm.trans
     (TensorProduct.congr (TensorProduct.dualDistribEquiv R (Fin n → R) (Fin n → R)).symm
       (LinearEquiv.refl R (Fin n → R)))
+
 @[simp] theorem tensorHomEquivDualTensor_symm_tmul
     (φ ψ : Module.Dual R (Fin n → R)) (v x y : Fin n → R) :
     (tensorHomEquivDualTensor R n).symm ((φ ⊗ₜ[R] ψ) ⊗ₜ[R] v) (x ⊗ₜ[R] y) =
@@ -176,6 +182,7 @@ abbrev AlgStruct.Alg (c : AlgStruct R n) : Type _ := LinearMap.BilinAlg c.toBili
 /-- The `i`-th standard basis element of `c.Alg`. -/
 def AlgStruct.basisElem (c : AlgStruct R n) (i : Fin n) : c.Alg :=
   LinearMap.toBilinAlg c.toBilinMap (Pi.single i 1)
+
 @[simp, grind =] theorem AlgStruct.basisElem_val (c : AlgStruct R n) (i : Fin n) :
     (c.basisElem i).val = Pi.single i 1 := rfl
 
@@ -192,6 +199,7 @@ theorem AlgStruct.basisElem_mul_basisElem (c : AlgStruct R n) (i j : Fin n) :
 /-- The standard `R`-basis of `c.Alg` indexed by `Fin n`. -/
 noncomputable def AlgStruct.basis (c : AlgStruct R n) : Module.Basis (Fin n) R c.Alg :=
   (Pi.basisFun R (Fin n)).map (LinearMap.toBilinAlg c.toBilinMap)
+
 @[simp, grind =] theorem AlgStruct.basis_apply (c : AlgStruct R n) (i : Fin n) :
     c.basis i = c.basisElem i := by simp [AlgStruct.basis, AlgStruct.basisElem]
 
@@ -299,13 +307,16 @@ theorem conjAction_apply (g : Matrix.GeneralLinearGroup (Fin n) R) (c : AlgStruc
 @[simp, grind =] theorem conjAction_one (c : AlgStruct R n) :
     conjAction (1 : Matrix.GeneralLinearGroup (Fin n) R) c = c := by
   rw [← AlgStruct.toBilinMap_ext_iff]; exact LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ by simp
+
 @[simp, grind =] theorem conjAction_mul (g₁ g₂ : Matrix.GeneralLinearGroup (Fin n) R)
     (c : AlgStruct R n) : conjAction (g₁ * g₂) c = conjAction g₁ (conjAction g₂ c) := by
   rw [← AlgStruct.toBilinMap_ext_iff]
   exact LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ by simp [Matrix.mulVec_mulVec]
+
 @[simp] theorem conjAction_inv_conjAction (g : Matrix.GeneralLinearGroup (Fin n) R)
     (c : AlgStruct R n) : conjAction g⁻¹ (conjAction g c) = c := by
   rw [← conjAction_mul, inv_mul_cancel, conjAction_one]
+
 @[simp] theorem conjAction_conjAction_inv (g : Matrix.GeneralLinearGroup (Fin n) R)
     (c : AlgStruct R n) : conjAction g (conjAction g⁻¹ c) = c := by
   rw [← conjAction_mul, mul_inv_cancel, conjAction_one]
@@ -325,8 +336,10 @@ def conjActionLinearEquiv (g : Matrix.GeneralLinearGroup (Fin n) R) :
     rw [← AlgStruct.toBilinMap_ext_iff]; refine LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ ?_
     have h := (algStructEquivBilinMap R n).map_smul
     simp only [algStructEquivBilinMap_apply] at h; simp [h, Matrix.mulVec_smul]
+
 @[simp, grind =] theorem conjActionLinearEquiv_apply (g : Matrix.GeneralLinearGroup (Fin n) R)
     (c : AlgStruct R n) : conjActionLinearEquiv g c = conjAction g c := rfl
+
 @[simp, grind =] theorem conjActionLinearEquiv_symm_apply
     (g : Matrix.GeneralLinearGroup (Fin n) R) (c : AlgStruct R n) :
     (conjActionLinearEquiv g).symm c = conjAction g⁻¹ c := rfl
@@ -345,26 +358,33 @@ def conjActionAlgEquiv (g : Matrix.GeneralLinearGroup (Fin n) R) (c : AlgStruct 
     change g.val.mulVec (c.toBilinMap x.val y.val) =
       (conjAction g c).toBilinMap (g.val.mulVec x.val) (g.val.mulVec y.val)
     rw [conjAction_toBilinMap]; simp [Matrix.mulVec_mulVec]
+
 @[simp, grind =] theorem conjActionAlgEquiv_val (g : Matrix.GeneralLinearGroup (Fin n) R)
     (c : AlgStruct R n) (x : c.Alg) : (conjActionAlgEquiv g c x).val = g.val.mulVec x.val := rfl
 
 /-- The `GL_n(R)`-orbit of a structure constant tensor `c`. -/
 def orbit (c : AlgStruct R n) : Set (AlgStruct R n) :=
   Set.range (fun g : Matrix.GeneralLinearGroup (Fin n) R ↦ conjAction g c)
+
 @[simp, grind =] theorem mem_orbit_iff {c₁ c₂ : AlgStruct R n} :
     c₂ ∈ orbit c₁ ↔ ∃ g : Matrix.GeneralLinearGroup (Fin n) R, conjAction g c₁ = c₂ := Iff.rfl
+
 /-- Every structure constant tensor lies in its own `GL_n(R)`-orbit. -/
 theorem self_mem_orbit (c : AlgStruct R n) : c ∈ orbit c := ⟨1, conjAction_one c⟩
 
 /-- Two structure constant tensors `c₁, c₂ : AlgStruct R n` are isomorphic if `c₂ ∈ orbit c₁`. -/
 def Isomorphic (c₁ c₂ : AlgStruct R n) : Prop := c₂ ∈ orbit c₁
+
 @[simp, grind =] theorem isomorphic_iff {c₁ c₂ : AlgStruct R n} :
     Isomorphic c₁ c₂ ↔ ∃ g : Matrix.GeneralLinearGroup (Fin n) R, conjAction g c₁ = c₂ := Iff.rfl
+
 /-- Reflexivity of `Isomorphic`. -/
 theorem Isomorphic.refl (c : AlgStruct R n) : Isomorphic c c := self_mem_orbit c
+
 /-- Symmetry of `Isomorphic`. -/
 theorem Isomorphic.symm {c₁ c₂ : AlgStruct R n} (h : Isomorphic c₁ c₂) : Isomorphic c₂ c₁ := by
   rcases h with ⟨g, rfl⟩; exact ⟨g⁻¹, conjAction_inv_conjAction g c₁⟩
+
 /-- Transitivity of `Isomorphic`. -/
 theorem Isomorphic.trans {c₁ c₂ c₃ : AlgStruct R n}
     (h₁₂ : Isomorphic c₁ c₂) (h₂₃ : Isomorphic c₂ c₃) : Isomorphic c₁ c₃ := by
@@ -419,9 +439,11 @@ theorem isZariskiClosed_iff_exists_ideal {S : Set (AlgStruct K n)} :
     IsZariskiClosed S ↔
       ∃ I : Ideal (MvPolynomial (Fin n × Fin n × Fin n) K), MvPolynomial.zeroLocus K I = S :=
   MvPolynomial.zariskiClosure_isClosed_iff
+
 /-- Every polynomial zero locus in `AlgStruct K n` is Zariski-closed. -/
 theorem isZariskiClosed_zeroLocus (I : Ideal (MvPolynomial (Fin n × Fin n × Fin n) K)) :
     IsZariskiClosed (MvPolynomial.zeroLocus K I) := MvPolynomial.zariskiClosure_isClosed_zeroLocus I
+
 /-- The empty set is Zariski-closed. -/
 theorem isZariskiClosed_empty : IsZariskiClosed (∅ : Set (AlgStruct K n)) :=
   isZariskiClosed_iff_exists_ideal.mpr ⟨⊤, by simp⟩
@@ -500,6 +522,7 @@ theorem zariskiClosure_image_conjAction (g : Matrix.GeneralLinearGroup (Fin n) K
     MvPolynomial.zariskiClosure K (conjAction g '' S) =
       conjAction g '' MvPolynomial.zariskiClosure K S :=
   MvPolynomial.zariskiClosure_image_linearEquiv (conjActionLinearEquiv g) S
+
 /-- Conjugation by `g ∈ GL_n(K)` preserves and reflects Zariski closedness. -/
 theorem isZariskiClosed_image_conjAction_iff (g : Matrix.GeneralLinearGroup (Fin n) K)
     {S : Set (AlgStruct K n)} : IsZariskiClosed (conjAction g '' S) ↔ IsZariskiClosed S :=
@@ -520,6 +543,7 @@ def conjActionHomeomorph (g : Matrix.GeneralLinearGroup (Fin n) K) :
     @Homeomorph (AlgStruct K n) (AlgStruct K n) (zariskiTopology K n) (zariskiTopology K n) :=
   @Homeomorph.mk _ _ (zariskiTopology K n) (zariskiTopology K n)
     (conjActionLinearEquiv g).toEquiv (continuous_conjAction g) (continuous_conjAction g⁻¹)
+
 @[simp] theorem conjActionHomeomorph_toEquiv (g : Matrix.GeneralLinearGroup (Fin n) K) :
     @Homeomorph.toEquiv _ _ (zariskiTopology K n) (zariskiTopology K n)
       (conjActionHomeomorph g) = (conjActionLinearEquiv g).toEquiv := rfl
@@ -563,10 +587,12 @@ theorem SatisfiesIdentity.of_algEquiv {id : AlgIdentity R} (e : A ≃ₙₐ[R] B
       FreeNonUnitalNonAssocAlgebra.lift R v := by
     apply FreeNonUnitalNonAssocAlgebra.hom_ext; intro i; simp
   rw [← hcomp, NonUnitalAlgHom.comp_apply, h (e.symm ∘ v), map_zero]
+
 /-- Satisfaction of a polynomial identity is invariant under non-unital algebra equivalences. -/
 theorem satisfiesIdentity_congr {id : AlgIdentity R} (e : A ≃ₙₐ[R] B) :
     SatisfiesIdentity id A ↔ SatisfiesIdentity id B :=
   ⟨fun h ↦ h.of_algEquiv e, fun h ↦ h.of_algEquiv e.symm⟩
+
 /-- Satisfaction of a set of identities is invariant under non-unital algebra equivalences. -/
 theorem satisfiesIdentities_congr {T : Set (AlgIdentity R)} (e : A ≃ₙₐ[R] B) :
     SatisfiesIdentities T A ↔ SatisfiesIdentities T B :=
@@ -576,6 +602,7 @@ end Transfer
 /-- The variety `L_n(T) ⊆ AlgStruct R n` of `n`-dimensional algebras satisfying `T`. -/
 def varietyOfIdentities (n : ℕ) (T : Set (AlgIdentity R)) : Set (AlgStruct R n) :=
   {c | SatisfiesIdentities T c.Alg}
+
 @[simp, grind =] theorem mem_varietyOfIdentities_iff {n : ℕ} {T : Set (AlgIdentity R)}
     {c : AlgStruct R n} : c ∈ varietyOfIdentities n T ↔ SatisfiesIdentities T c.Alg := Iff.rfl
 
@@ -600,24 +627,35 @@ end IdentitySat
 noncomputable section UnivAlgInstances
 variable {K : Type*} [Field K] {n : ℕ}
 private instance : Zero (UnivAlg K n) := ⟨⟨0⟩⟩
+
 private instance : Add (UnivAlg K n) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private instance : Neg (UnivAlg K n) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private instance : Sub (UnivAlg K n) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private instance : SMul K (UnivAlg K n) := ⟨fun r x ↦ ⟨fun k ↦ MvPolynomial.C r * x.val k⟩⟩
+
 private instance : Mul (UnivAlg K n) :=
   ⟨fun x y ↦ ⟨fun k ↦ ∑ i, ∑ j, x.val i * y.val j * MvPolynomial.X (i, j, k)⟩⟩
+
 private lemma UnivAlg.zero_val : (0 : UnivAlg K n).val = 0 := rfl
+
 private lemma UnivAlg.add_val (x y : UnivAlg K n) : (x + y).val = x.val + y.val := rfl
+
 private lemma UnivAlg.smul_val (r : K) (x : UnivAlg K n) (k : Fin n) :
     (r • x).val k = MvPolynomial.C r * x.val k := rfl
+
 private lemma UnivAlg.mul_val (x y : UnivAlg K n) (k : Fin n) :
     (x * y).val k = ∑ i, ∑ j, x.val i * y.val j * MvPolynomial.X (i, j, k) := rfl
+
 private instance : AddCommGroup (UnivAlg K n) where
   add_assoc _ _ _ := UnivAlg.ext (add_assoc _ _ _)
   zero_add _ := UnivAlg.ext (zero_add _); add_zero _ := UnivAlg.ext (add_zero _)
   nsmul := nsmulRec; zsmul := zsmulRec
   neg_add_cancel _ := UnivAlg.ext (neg_add_cancel _); add_comm _ _ := UnivAlg.ext (add_comm _ _)
   sub_eq_add_neg _ _ := UnivAlg.ext (sub_eq_add_neg _ _)
+
 private instance : Module K (UnivAlg K n) where
   one_smul _ := UnivAlg.ext (funext fun _ ↦ by simp [UnivAlg.smul_val])
   mul_smul _ _ _ := UnivAlg.ext (funext fun _ ↦ by simp [UnivAlg.smul_val, map_mul, mul_assoc])
@@ -627,6 +665,7 @@ private instance : Module K (UnivAlg K n) where
   add_smul _ _ _ := UnivAlg.ext (funext fun _ ↦ by
     simp [UnivAlg.smul_val, UnivAlg.add_val, map_add, add_mul])
   zero_smul _ := UnivAlg.ext (funext fun _ ↦ by simp [UnivAlg.smul_val, UnivAlg.zero_val])
+
 private instance : NonUnitalNonAssocRing (UnivAlg K n) where
   left_distrib _ _ _ := UnivAlg.ext (funext fun _ ↦ by
     simp only [UnivAlg.mul_val, UnivAlg.add_val, Pi.add_apply, mul_add, add_mul,
@@ -635,9 +674,11 @@ private instance : NonUnitalNonAssocRing (UnivAlg K n) where
     simp only [UnivAlg.mul_val, UnivAlg.add_val, Pi.add_apply, add_mul, Finset.sum_add_distrib])
   zero_mul _ := UnivAlg.ext (funext fun _ ↦ by simp [UnivAlg.mul_val, UnivAlg.zero_val])
   mul_zero _ := UnivAlg.ext (funext fun _ ↦ by simp [UnivAlg.mul_val, UnivAlg.zero_val])
+
 private instance : IsScalarTower K (UnivAlg K n) (UnivAlg K n) :=
   ⟨fun _ _ _ ↦ UnivAlg.ext (funext fun _ ↦ by
     simp only [smul_eq_mul, UnivAlg.mul_val, UnivAlg.smul_val, Finset.mul_sum, mul_assoc])⟩
+
 private instance : SMulCommClass K (UnivAlg K n) (UnivAlg K n) :=
   ⟨fun _ _ _ ↦ UnivAlg.ext (funext fun _ ↦ by
     simp only [smul_eq_mul, UnivAlg.mul_val, UnivAlg.smul_val, Finset.mul_sum]
@@ -689,20 +730,24 @@ variable (R : Type*) [CommRing R]
 /-- The anticommutative (alternating) identity `x₀ * x₀ = 0`. -/
 noncomputable def anticommIdentity : AlgIdentity R :=
   let x := FreeNonUnitalNonAssocAlgebra.of R (X := Fin 1); ⟨1, x 0 * x 0⟩
+
 /-- The cyclic Jacobi identity `(x₀ * x₁) * x₂ + (x₁ * x₂) * x₀ + (x₂ * x₀) * x₁ = 0`. -/
 noncomputable def lieIdentity : AlgIdentity R :=
   let x := FreeNonUnitalNonAssocAlgebra.of R (X := Fin 3)
   ⟨3, (x 0 * x 1) * x 2 + (x 1 * x 2) * x 0 + (x 2 * x 0) * x 1⟩
+
 /-- The Malcev identity `J(x₀, x₁, x₀ * x₂) - J(x₀, x₁, x₂) * x₀ = 0`. -/
 noncomputable def malcevIdentity : AlgIdentity R :=
   let x := FreeNonUnitalNonAssocAlgebra.of R (X := Fin 3)
   let J (a b c : FreeNonUnitalNonAssocAlgebra R (Fin 3)) := (a * b) * c + (b * c) * a + (c * a) * b
   ⟨3, J (x 0) (x 1) (x 0 * x 2) - J (x 0) (x 1) (x 2) * x 0⟩
+
 /-- The Tortkara identity `(x₀ * x₁) * (x₂ * x₁) - J(x₀, x₁, x₂) * x₁ = 0`. -/
 noncomputable def tortkaraIdentity : AlgIdentity R :=
   let x := FreeNonUnitalNonAssocAlgebra.of R (X := Fin 3)
   let J (a b c : FreeNonUnitalNonAssocAlgebra R (Fin 3)) := (a * b) * c + (b * c) * a + (c * a) * b
   ⟨3, (x 0 * x 1) * (x 2 * x 1) - J (x 0) (x 1) (x 2) * x 1⟩
+
 /-- The metabelian identity `(x₀ * x₁) * (x₂ * x₃) = 0`. -/
 noncomputable def metabelianIdentity : AlgIdentity R :=
   let x := FreeNonUnitalNonAssocAlgebra.of R (X := Fin 4); ⟨4, (x 0 * x 1) * (x 2 * x 3)⟩
@@ -711,8 +756,10 @@ noncomputable def metabelianIdentity : AlgIdentity R :=
 def magmaWeight {α : Type*} : FreeMagma α → ℕ
   | .of _ => 1
   | .mul w₁ w₂ => magmaWeight w₁ + magmaWeight w₂
+
 @[simp, grind =] theorem magmaWeight_of {α : Type*} (a : α) :
     magmaWeight (FreeMagma.of a) = 1 := rfl
+
 @[simp, grind =] theorem magmaWeight_mul {α : Type*} (w₁ w₂ : FreeMagma α) :
     magmaWeight (w₁ * w₂) = magmaWeight w₁ + magmaWeight w₂ := rfl
 
@@ -731,10 +778,12 @@ private lemma lift_mul {X : Type*} (v : X → A) (p q : FreeNonUnitalNonAssocAlg
     FreeNonUnitalNonAssocAlgebra.lift R v (p * q) =
       FreeNonUnitalNonAssocAlgebra.lift R v p * FreeNonUnitalNonAssocAlgebra.lift R v q :=
   map_mul _ p q
+
 private lemma lift_add {X : Type*} (v : X → A) (p q : FreeNonUnitalNonAssocAlgebra R X) :
     FreeNonUnitalNonAssocAlgebra.lift R v (p + q) =
       FreeNonUnitalNonAssocAlgebra.lift R v p + FreeNonUnitalNonAssocAlgebra.lift R v q :=
   map_add _ p q
+
 private lemma lift_sub {X : Type*} (v : X → A) (p q : FreeNonUnitalNonAssocAlgebra R X) :
     FreeNonUnitalNonAssocAlgebra.lift R v (p - q) =
       FreeNonUnitalNonAssocAlgebra.lift R v p - FreeNonUnitalNonAssocAlgebra.lift R v q :=
@@ -746,6 +795,7 @@ theorem satisfiesIdentity_anticommIdentity_iff :
   dsimp only [SatisfiesIdentity, anticommIdentity]
   simp only [lift_mul, FreeNonUnitalNonAssocAlgebra.lift_of_apply]
   exact ⟨fun h x ↦ h (fun _ ↦ x), fun h v ↦ h (v 0)⟩
+
 /-- An algebra satisfying `anticommIdentity` satisfies `x * y + y * x = 0`. -/
 theorem mul_add_mul_swap_eq_zero_of_anticomm (h : SatisfiesIdentity (anticommIdentity R) A)
     (x y : A) : x * y + y * x = 0 := by
@@ -753,6 +803,7 @@ theorem mul_add_mul_swap_eq_zero_of_anticomm (h : SatisfiesIdentity (anticommIde
   have hxy := hself (x + y)
   simp only [add_mul, mul_add, hself x, hself y, zero_add, add_zero] at hxy
   rw [add_comm] at hxy; exact hxy
+
 /-- Conversely, when `2 : R` is a unit, `x * y + y * x = 0` for all `x, y : A` implies
 `SatisfiesIdentity (anticommIdentity R) A`. -/
 theorem satisfiesIdentity_anticommIdentity_of_mul_add_mul_swap (h2 : IsUnit (2 : R))
@@ -761,6 +812,7 @@ theorem satisfiesIdentity_anticommIdentity_of_mul_add_mul_swap (h2 : IsUnit (2 :
   have hxx : (u : R) • (x * x) = 0 := by rw [hu, two_smul]; exact h x x
   calc x * x = ((u⁻¹ : Rˣ) : R) • ((u : R) • (x * x)) := by rw [smul_smul, Units.inv_mul, one_smul]
     _ = 0 := by rw [hxx, smul_zero]
+
 /-- Any algebra defined by `AlgStruct.mkSkewSymmetric` satisfies `anticommIdentity`. -/
 theorem satisfiesIdentity_anticommIdentity_mkSkewSymmetric {n : ℕ}
     (entries : List (Fin n × Fin n × Fin n × R)) :
@@ -775,6 +827,7 @@ theorem satisfiesIdentity_lieIdentity_iff :
   dsimp only [SatisfiesIdentity, lieIdentity]
   simp only [lift_add, lift_mul, FreeNonUnitalNonAssocAlgebra.lift_of_apply]
   exact ⟨fun h a b c ↦ by simpa using h ![a, b, c], fun h v ↦ h (v 0) (v 1) (v 2)⟩
+
 /-- Characterization of `malcevIdentity`: `J(a, b, a * c) = J(a, b, c) * a`. -/
 theorem satisfiesIdentity_malcevIdentity_iff :
     SatisfiesIdentity (malcevIdentity R) A ↔
@@ -783,6 +836,7 @@ theorem satisfiesIdentity_malcevIdentity_iff :
   dsimp only [SatisfiesIdentity, malcevIdentity]
   simp only [lift_sub, lift_add, lift_mul, FreeNonUnitalNonAssocAlgebra.lift_of_apply, sub_eq_zero]
   exact ⟨fun h a b c ↦ by simpa using h ![a, b, c], fun h v ↦ h (v 0) (v 1) (v 2)⟩
+
 /-- Every algebra satisfying `lieIdentity` satisfies `malcevIdentity`. -/
 theorem satisfiesIdentity_malcevIdentity_of_lie (h : SatisfiesIdentity (lieIdentity R) A) :
     SatisfiesIdentity (malcevIdentity R) A := by
@@ -796,12 +850,14 @@ theorem satisfiesIdentity_tortkaraIdentity_iff :
   dsimp only [SatisfiesIdentity, tortkaraIdentity]
   simp only [lift_sub, lift_add, lift_mul, FreeNonUnitalNonAssocAlgebra.lift_of_apply, sub_eq_zero]
   exact ⟨fun h a b c ↦ by simpa using h ![a, b, c], fun h v ↦ h (v 0) (v 1) (v 2)⟩
+
 /-- Characterization of `metabelianIdentity`: `(a * b) * (c * d) = 0`. -/
 theorem satisfiesIdentity_metabelianIdentity_iff :
     SatisfiesIdentity (metabelianIdentity R) A ↔ ∀ a b c d : A, (a * b) * (c * d) = 0 := by
   dsimp only [SatisfiesIdentity, metabelianIdentity]
   simp only [lift_mul, FreeNonUnitalNonAssocAlgebra.lift_of_apply]
   exact ⟨fun h a b c d ↦ by simpa using h ![a, b, c, d], fun h v ↦ h (v 0) (v 1) (v 2) (v 3)⟩
+
 /-- Every metabelian algebra satisfying the Jacobi identity satisfies the Tortkara identity. -/
 theorem satisfiesIdentity_tortkaraIdentity_of_lie_metabelian
     (hlie : SatisfiesIdentity (lieIdentity R) A)
@@ -816,10 +872,12 @@ private lemma lift_freeMagma_eq {α : Type*} (v : α → A) (w : FreeMagma α) :
       (FreeMagma.lift (FreeNonUnitalNonAssocAlgebra.of R) w) = FreeMagma.lift v w := by
   induction w using FreeMagma.recOnMul with
   | ih1 _ => simp | ih2 _ _ ih₁ ih₂ => simp [map_mul, ih₁, ih₂]
+
 private lemma magmaWeight_map {α β : Type*} (f : α → β) (w : FreeMagma α) :
     magmaWeight (FreeMagma.map f w) = magmaWeight w := by
   induction w using FreeMagma.recOnMul with
   | ih1 _ => rfl | ih2 _ _ ih₁ ih₂ => simp [map_mul, ih₁, ih₂]
+
 private lemma lift_map_eq {α β : Type*} (f : α → β) (v : β → A) (w : FreeMagma α) :
     FreeMagma.lift v (FreeMagma.map f w) = FreeMagma.lift (v ∘ f) w := by
   induction w using FreeMagma.recOnMul with
@@ -870,6 +928,7 @@ theorem freeMagma_lift_eq_zero_of_nilpotent {α : Type*} {m : ℕ}
 private lemma magmaWeight_pos {α : Type*} (w : FreeMagma α) : 1 ≤ magmaWeight w := by
   induction w using FreeMagma.recOnMul with
   | ih1 _ => simp | ih2 _ _ ih₁ ih₂ => simp; omega
+
 private lemma exists_contract_freeMagma {α : Type*} (v : α → A) :
     ∀ w : FreeMagma α, 2 ≤ magmaWeight w → ∃ (w' : FreeMagma (Option α)) (a₀ : A),
       magmaWeight w' + 1 = magmaWeight w ∧
@@ -889,6 +948,7 @@ private lemma exists_contract_freeMagma {α : Type*} (v : α → A) :
       · have hw1 : magmaWeight w₁ = 1 := by have := magmaWeight_pos w₁; omega
         have hw2 : magmaWeight w₂ = 1 := by have := magmaWeight_pos w₂; omega
         exact ⟨FreeMagma.of none, FreeMagma.lift v (w₁ * w₂), by simp [hw1, hw2], rfl⟩
+
 /-- Monotonicity of nilpotency class: if `m₁ ≤ m₂` and `A` satisfies `nilpotentIdentities R m₁`,
 then `A` satisfies `nilpotentIdentities R m₂`. -/
 theorem satisfiesIdentities_nilpotentIdentities_of_le {m₁ m₂ : ℕ} (hle : m₁ ≤ m₂)
@@ -908,6 +968,7 @@ section Witnesses
 /-- The 3-dimensional Heisenberg Lie algebra (`e₀ * e₁ = e₂`, `e₁ * e₀ = -e₂`) over `R`. -/
 def heisenbergStruct (R : Type*) [CommRing R] : AlgStruct R 3 :=
   AlgStruct.mkSkewSymmetric R 3 [(0, 1, 2, 1)]
+
 /-- The Heisenberg algebra satisfies the anticommutative, Jacobi, Malcev, Tortkara, metabelian,
 and 2-step nilpotent (`m = 2`) identities over any commutative ring `R`. -/
 theorem heisenbergStruct_mem_varieties (R : Type*) [CommRing R] :
@@ -947,6 +1008,7 @@ theorem heisenbergStruct_mem_varieties (R : Type*) [CommRing R] :
         | mul u₁ u₂ => exact (htriple (v a) (FreeMagma.lift v u₁) (FreeMagma.lift v u₂)).2
       | mul u₁ u₂ =>
         exact (htriple (FreeMagma.lift v u₁) (FreeMagma.lift v u₂) (FreeMagma.lift v w₂)).1
+
 /-- Over any nontrivial commutative ring `R`, the Heisenberg algebra is not 1-step nilpotent
 (not abelian) and is not isomorphic to the zero algebra `0 : AlgStruct R 3`. -/
 theorem heisenbergStruct_not_mem_nilpotent_one (R : Type*) [CommRing R] [Nontrivial R] :
@@ -964,6 +1026,7 @@ theorem heisenbergStruct_not_mem_nilpotent_one (R : Type*) [CommRing R] [Nontriv
   · rcases isomorphic_iff_nonempty_algEquiv.mp hiso with ⟨e⟩
     apply hprod; apply e.injective; rw [map_mul, map_zero]
     ext k; simp [LinearMap.BilinAlg.mul_val, AlgStruct.toBilinMap_apply]
+
 /-- Over an infinite field `K`, the singleton `{0}` is Zariski-closed while its complement
 `{c | c ≠ 0}` is not Zariski-closed in `AlgStruct K 1`. -/
 theorem zariskiClosed_witness_one {K : Type*} [Field K] [Infinite K] :

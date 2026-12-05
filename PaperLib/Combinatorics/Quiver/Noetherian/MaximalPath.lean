@@ -59,19 +59,25 @@ variable {V : Type u} [Quiver.{v} V]
 of `OutPath V x`. -/
 def prefixOutPath (γ : InfinitePath V) {x : V} (hγ : γ.head = x) (n : ℕ) : OutPath V x :=
   ⟨γ.vertex n, (γ.prefixPath n).cast hγ rfl⟩
+
 lemma prefixOutPath_def (γ : InfinitePath V) {x : V} (hγ : γ.head = x) (n : ℕ) :
     γ.prefixOutPath hγ n = ⟨γ.vertex n, (γ.prefixPath n).cast hγ rfl⟩ := rfl
+
 @[simp, grind =] lemma prefixOutPath_target (γ : InfinitePath V) {x : V} (hγ : γ.head = x)
     (n : ℕ) : (γ.prefixOutPath hγ n).target = γ.vertex n := rfl
+
 @[simp, grind =] lemma prefixOutPath_path (γ : InfinitePath V) {x : V} (hγ : γ.head = x) (n : ℕ) :
     (γ.prefixOutPath hγ n).path = (γ.prefixPath n).cast hγ rfl := rfl
+
 @[grind =] lemma length_prefixOutPath (γ : InfinitePath V) {x : V} (hγ : γ.head = x)
     (n : ℕ) : (γ.prefixOutPath hγ n).path.length = n := by
   have hv : γ.vertex 0 = x := hγ; subst hv; exact γ.length_prefixPath n
+
 @[simp] lemma prefixOutPath_zero (γ : InfinitePath V) {x : V} (hγ : γ.head = x) :
     γ.prefixOutPath hγ 0 = ⊤ := by
   have hv : γ.vertex 0 = x := hγ; ext; · exact hv
   · subst hv; rfl
+
 lemma prefixOutPath_succ (γ : InfinitePath V) {x : V} (hγ : γ.head = x) (n : ℕ) :
     γ.prefixOutPath hγ (n + 1) = (γ.prefixOutPath hγ n).cons (γ.arrow n) := by
   have hv : γ.vertex 0 = x := hγ; subst hv; ext <;> rfl
@@ -185,12 +191,15 @@ lemma hasPrefix_def (m : MaximalOutPath V x) (p : OutPath V x) :
     m.HasPrefix p = match m with
       | .ofSink q _ => q ≤ p
       | .ofRay γ hγ => γ.prefixOutPath hγ p.path.length = p := rfl
+
 @[simp, grind =] theorem hasPrefix_ofSink_iff {q : OutPath V x}
     {hq : TauCeti.Quiver.IsSink q.target} {p : OutPath V x} :
     (ofSink q hq).HasPrefix p ↔ q ≤ p := Iff.rfl
+
 @[simp, grind =] theorem hasPrefix_ofRay_iff {γ : InfinitePath V} {hγ : γ.head = x}
     {p : OutPath V x} :
     (ofRay γ hγ).HasPrefix p ↔ γ.prefixOutPath hγ p.path.length = p := Iff.rfl
+
 @[simp] theorem hasPrefix_top (m : MaximalOutPath V x) : m.HasPrefix ⊤ := by
   cases m with | ofSink _ _ => exact le_top | ofRay γ hγ => exact γ.prefixOutPath_zero hγ
 
@@ -547,8 +556,10 @@ end MaximalPathEquivalence
 positive length `0 < c.length`. -/
 def LiesOnOrientedCycle {V : Type u} [Quiver.{v} V] (y : V) : Prop :=
   ∃ c : Path y y, 0 < c.length
+
 lemma liesOnOrientedCycle_def {V : Type u} [Quiver.{v} V] (y : V) :
     LiesOnOrientedCycle y = ∃ c : Path y y, 0 < c.length := rfl
+
 @[simp, grind =] theorem liesOnOrientedCycle_iff {V : Type u} [Quiver.{v} V] {y : V} :
     LiesOnOrientedCycle y ↔ ∃ c : Path y y, 0 < c.length := Iff.rfl
 

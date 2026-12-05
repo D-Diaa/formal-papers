@@ -68,20 +68,26 @@ variable {𝕜 μ} {a : Ω → E} {bDual : Ω → StrongDual 𝕜 E} {S : E ≃L
 lemma isContApproxSchauderFrameWith_def : IsContApproxSchauderFrameWith 𝕜 μ a bDual S ↔
     ∀ (x : E) (φ : StrongDual 𝕜 E), Integrable (fun ω ↦ bDual ω x * φ (a ω)) μ ∧
       ∫ ω, bDual ω x * φ (a ω) ∂μ = φ (S x) := Iff.rfl
+
 @[simp, grind =] lemma isContApproxSchauderFrameWith_iff :
     IsContApproxSchauderFrameWith 𝕜 μ a bDual S ↔ ∀ (x : E) (φ : StrongDual 𝕜 E),
       Integrable (fun ω ↦ bDual ω x * φ (a ω)) μ ∧ ∫ ω, bDual ω x * φ (a ω) ∂μ = φ (S x) := Iff.rfl
+
 lemma IsContApproxSchauderFrameWith.integrable
     (hf : IsContApproxSchauderFrameWith 𝕜 μ a bDual S) (x : E) (φ : StrongDual 𝕜 E) :
     Integrable (fun ω ↦ bDual ω x * φ (a ω)) μ := (hf x φ).1
+
 lemma IsContApproxSchauderFrameWith.integral_eq
     (hf : IsContApproxSchauderFrameWith 𝕜 μ a bDual S) (x : E) (φ : StrongDual 𝕜 E) :
     ∫ ω, bDual ω x * φ (a ω) ∂μ = φ (S x) := (hf x φ).2
+
 lemma IsContApproxSchauderFrameWith.isContApproxSchauderFrame
     (hf : IsContApproxSchauderFrameWith 𝕜 μ a bDual S) :
     IsContApproxSchauderFrame 𝕜 μ a bDual := ⟨S, hf⟩
+
 lemma isContApproxSchauderFrame_def : IsContApproxSchauderFrame 𝕜 μ a bDual ↔
     ∃ S : E ≃L[𝕜] E, IsContApproxSchauderFrameWith 𝕜 μ a bDual S := Iff.rfl
+
 @[simp, grind =] lemma isContApproxSchauderFrame_iff : IsContApproxSchauderFrame 𝕜 μ a bDual ↔
     ∃ S : E ≃L[𝕜] E, IsContApproxSchauderFrameWith 𝕜 μ a bDual S := Iff.rfl
 
@@ -95,9 +101,11 @@ theorem IsContApproxSchauderFrameWith.unique {S₁ S₂ : E ≃L[𝕜] E}
 /-- The canonical frame operator `E ≃L[𝕜] E` of a continuous approximate Schauder frame. -/
 noncomputable def IsContApproxSchauderFrame.frameEquiv
     (hf : IsContApproxSchauderFrame 𝕜 μ a bDual) : E ≃L[𝕜] E := hf.choose
+
 /-- `frameEquiv` witnesses `IsContApproxSchauderFrameWith`. -/
 theorem IsContApproxSchauderFrame.frameEquiv_spec (hf : IsContApproxSchauderFrame 𝕜 μ a bDual) :
     IsContApproxSchauderFrameWith 𝕜 μ a bDual hf.frameEquiv := hf.choose_spec
+
 /-- Uniqueness characterization of `IsContApproxSchauderFrame.frameEquiv`. -/
 theorem IsContApproxSchauderFrame.frameEquiv_eq (hf : IsContApproxSchauderFrame 𝕜 μ a bDual)
     {S : E ≃L[𝕜] E} (hS : IsContApproxSchauderFrameWith 𝕜 μ a bDual S) :

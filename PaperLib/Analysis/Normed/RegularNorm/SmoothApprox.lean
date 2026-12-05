@@ -51,6 +51,7 @@ namespace PaperLib.NormedSpace
 section Helpers
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev EndEuc (n : ℕ) := Euc n →L[ℝ] Euc n
 
 /-- Triangle inequality for a finite sum under a seminorm. -/

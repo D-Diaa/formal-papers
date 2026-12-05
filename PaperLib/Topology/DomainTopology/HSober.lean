@@ -55,7 +55,9 @@ namespace TopologicalSpace
 
 /-- The object property on `TopCat.{u}` cutting out the $T_0$ topological spaces. -/
 def t0Property : ObjectProperty TopCat.{u} := fun X ↦ T0Space X
+
 lemma t0Property_def (X : TopCat.{u}) : t0Property X ↔ T0Space X := Iff.rfl
+
 @[simp, grind =] lemma t0Property_apply (X : TopCat.{u}) : t0Property X ↔ T0Space X := Iff.rfl
 
 /-- The full subcategory of `TopCat.{u}` consisting of $T_0$ topological spaces. -/
@@ -120,8 +122,10 @@ namespace SubsetSelection
 /-- Pointwise inclusion ordering on subset systems: $H_1 \le H_2$ iff $H_1(X) \subseteq H_2(X)$. -/
 instance instLE : LE SubsetSelection.{u} where
   le H₁ H₂ := ∀ (X : Type u) [TopologicalSpace X] [T0Space X], H₁.sets X ⊆ H₂.sets X
+
 lemma le_def {H₁ H₂ : SubsetSelection.{u}} :
     H₁ ≤ H₂ ↔ ∀ (X : Type u) [TopologicalSpace X] [T0Space X], H₁.sets X ⊆ H₂.sets X := Iff.rfl
+
 @[simp, grind =] lemma le_iff {H₁ H₂ : SubsetSelection.{u}} :
     H₁ ≤ H₂ ↔ ∀ (X : Type u) [TopologicalSpace X] [T0Space X], H₁.sets X ⊆ H₂.sets X := Iff.rfl
 
@@ -132,8 +136,10 @@ def toFunctor (H : SubsetSelection.{u}) : T0TopCat.{u} ⥤ Type u where
   map_id _ := ConcreteCategory.hom_ext _ _ fun A ↦ Subtype.ext (Set.image_id A.1)
   map_comp f g := ConcreteCategory.hom_ext _ _ fun A ↦ Subtype.ext (by
     dsimp; exact Set.image_comp g.hom f.hom A.1)
+
 @[simp, grind =] lemma toFunctor_obj (H : SubsetSelection.{u}) (X : T0TopCat.{u}) :
     H.toFunctor.obj X = {A : Set X.obj // A ∈ H.sets X.obj} := rfl
+
 @[grind =] lemma toFunctor_map_val (H : SubsetSelection.{u}) {X Y : T0TopCat.{u}}
     (f : X ⟶ Y) (A : {A : Set X.obj // A ∈ H.sets X.obj}) :
     (H.toFunctor.map f A).1 = f.hom '' A.1 := rfl
@@ -142,9 +148,11 @@ def toFunctor (H : SubsetSelection.{u}) : T0TopCat.{u} ⥤ Type u where
 subset of every $T_0$ space is topologically irreducible. -/
 def IsIrreducible (H : SubsetSelection.{u}) : Prop :=
   ∀ (X : Type u) [TopologicalSpace X] [T0Space X] {A : Set X}, A ∈ H.sets X → _root_.IsIrreducible A
+
 lemma isIrreducible_def (H : SubsetSelection.{u}) :
     H.IsIrreducible ↔ ∀ (X : Type u) [TopologicalSpace X] [T0Space X] {A : Set X},
       A ∈ H.sets X → _root_.IsIrreducible A := Iff.rfl
+
 @[simp, grind =] lemma isIrreducible_iff (H : SubsetSelection.{u}) :
     H.IsIrreducible ↔ ∀ (X : Type u) [TopologicalSpace X] [T0Space X] {A : Set X},
       A ∈ H.sets X → _root_.IsIrreducible A := Iff.rfl
@@ -232,8 +240,10 @@ theorem exists_not_isIrreducible : ∃ H : SubsetSelection.{u}, ¬ H.IsIrreducib
 closure $\overline{A}$ has a generic point $x \in X$ (i.e., $\overline{\{x\}} = \overline{A}$). -/
 def IsHSober (H : SubsetSelection.{u}) (X : Type u) [TopologicalSpace X] [T0Space X] : Prop :=
   ∀ ⦃A : Set X⦄, A ∈ H.sets X → ∃ x : X, IsGenericPoint x (closure A)
+
 lemma isHSober_def (H : SubsetSelection.{u}) (X : Type u) [TopologicalSpace X] [T0Space X] :
     H.IsHSober X ↔ ∀ ⦃A : Set X⦄, A ∈ H.sets X → ∃ x : X, IsGenericPoint x (closure A) := Iff.rfl
+
 /-- Characterization of $H$-sobriety: every $A \in H(X)$ has a generic point for $\overline{A}$. -/
 @[simp, grind =] lemma isHSober_iff (H : SubsetSelection.{u}) (X : Type u) [TopologicalSpace X]
     [T0Space X] :
@@ -397,8 +407,10 @@ theorem isHSober_pi_iff {H : SubsetSelection.{u}} (hH : H.IsIrreducible) {ι : T
 
 /-- The object property on `T0TopCat.{u}` cutting out the $H$-sober spaces. -/
 def sobProperty (H : SubsetSelection.{u}) : ObjectProperty T0TopCat.{u} := fun X ↦ H.IsHSober X.obj
+
 lemma sobProperty_def (H : SubsetSelection.{u}) (X : T0TopCat.{u}) :
     H.sobProperty X ↔ H.IsHSober X.obj := Iff.rfl
+
 @[simp, grind =] lemma sobProperty_apply (H : SubsetSelection.{u}) (X : T0TopCat.{u}) :
     H.sobProperty X ↔ H.IsHSober X.obj := Iff.rfl
 
@@ -498,9 +510,11 @@ and every continuous map $f : X \to Y$, the closure $\overline{f(A)}$ has a gene
 def IsHDetermined (H : SubsetSelection.{u}) (A : Set X) : Prop :=
   ∀ (Y : Type u) [TopologicalSpace Y] [T0Space Y], H.IsHSober Y →
     ∀ f : X → Y, Continuous f → ∃ y : Y, IsGenericPoint y (closure (f '' A))
+
 lemma isHDetermined_def (H : SubsetSelection.{u}) (A : Set X) :
     H.IsHDetermined A ↔ ∀ (Y : Type u) [TopologicalSpace Y] [T0Space Y], H.IsHSober Y →
       ∀ f : X → Y, Continuous f → ∃ y : Y, IsGenericPoint y (closure (f '' A)) := Iff.rfl
+
 @[simp, grind =] lemma isHDetermined_iff (H : SubsetSelection.{u}) (A : Set X) :
     H.IsHDetermined A ↔ ∀ (Y : Type u) [TopologicalSpace Y] [T0Space Y], H.IsHSober Y →
       ∀ f : X → Y, Continuous f → ∃ y : Y, IsGenericPoint y (closure (f '' A)) := Iff.rfl
@@ -611,6 +625,7 @@ variable {X : Type u} [TopologicalSpace X] [T0Space X]
 /-- The lower Vietoris basic open set $\Diamond U = \{A \mid A \cap U \neq \emptyset\}$. -/
 def diamond (H : SubsetSelection.{u}) (U : Set X) : Set (H.Completion X) :=
   {A : H.Completion X | (A.carrier ∩ U).Nonempty}
+
 lemma diamond_def (H : SubsetSelection.{u}) (U : Set X) :
     diamond H U = {A : H.Completion X | (A.carrier ∩ U).Nonempty} := rfl
 
@@ -618,8 +633,10 @@ lemma diamond_def (H : SubsetSelection.{u}) (U : Set X) :
 \overline{\{x\}}$. -/
 def unit (H : SubsetSelection.{u}) (x : X) : H.Completion X :=
   ⟨closure ({x} : Set X), isClosed_closure, isHDetermined_closure_singleton H x⟩
+
 lemma unit_def (H : SubsetSelection.{u}) (x : X) :
     unit H x = ⟨closure ({x} : Set X), isClosed_closure, isHDetermined_closure_singleton H x⟩ := rfl
+
 @[simp, grind =] lemma unit_carrier (H : SubsetSelection.{u}) (x : X) :
     (unit H x).carrier = closure ({x} : Set X) := rfl
 
@@ -768,6 +785,7 @@ variable {Z : Type u} [TopologicalSpace Z] [T0Space Z]
 space $Z$. -/
 noncomputable def lift (hZ : H.IsHSober Z) (f : X → Z) (hf : Continuous f)
     (A : H.Completion X) : Z := (A.isHDetermined Z hZ f hf).choose
+
 lemma lift_def (hZ : H.IsHSober Z) (f : X → Z) (hf : Continuous f) (A : H.Completion X) :
     lift hZ f hf A = (A.isHDetermined Z hZ f hf).choose := rfl
 

@@ -107,6 +107,7 @@ theorem isModuleRemainder_iff_withBotDegree_smul_le (hμ : IsModuleMonomialOrder
       simp [hg0]
   rw [linearCombination_apply, Finsupp.sum, Finset.sum_eq_zero fun b _ ↦ hgb b, zero_add] at hg
   exact hg.symm
+
 private lemma exists_deg_dvd_of_mem_span_lt {p : ι →₀ Poly σ R} (hp : p ∈ span (Poly σ R)
     (moduleLeadingTerm μ '' G)) {q : (σ →₀ ℕ) × ι} (hq : q ∈ moduleSupport p) : ∃ g ∈ G, ∃ hg : g ≠
     0, (moduleDegree μ hg).2 = q.2 ∧ (moduleDegree μ hg).1 ≤ q.1 := by
@@ -127,6 +128,7 @@ private lemma exists_deg_dvd_of_mem_span_lt {p : ι →₀ Poly σ R} (hp : p �
       hne)
     obtain ⟨g, hgG, hg0, hu, hα⟩ := hx hx_mem
     exact ⟨g, hgG, hg0, hu, hα.trans (hde ▸ le_add_left le_rfl)⟩
+
 private lemma coeff_mem_span_lc {p : ι →₀ Poly σ R} (hp : p ∈ span (Poly σ R) (moduleLeadingTerm μ
     '' G)) (D : (σ →₀ ℕ) × ι) : moduleCoeff p D ∈ Ideal.span (moduleLeadingCoeff μ '' {g ∈ G | ∃ hg
     : g ≠ 0, (moduleDegree μ hg).2 = D.2 ∧ (moduleDegree μ hg).1 ≤ D.1}) := by
@@ -182,6 +184,7 @@ variable {σ ι R Λ : Type*} [CommRing R] [LinearOrder Λ] {μ : ((σ →₀ �
 
 private lemma smul_as_sum (q : Poly σ R) (b : ι →₀ Poly σ R) : q • b = ∑ γ ∈ q.support, monomial γ
     (q.coeff γ) • b := by conv_lhs => rw [q.as_sum]; rw [Finset.sum_smul]
+
 private lemma monomial_smul_sub_eq_sVector {γ : σ →₀ ℕ} {b b₀ : ι →₀ Poly σ R} (hb : b ≠ 0) (hb₀ :
     b₀ ≠ 0) (hu : (moduleDegree μ hb).2 = (moduleDegree μ hb₀).2) (hb₀_le : (moduleDegree μ hb₀).1
     ≤ γ + (moduleDegree μ hb).1) (u₀ : Rˣ) (hu₀ : (u₀ : R) = moduleLeadingCoeff μ b₀) : monomial γ
@@ -294,9 +297,11 @@ private def bddModSpan (μ : ((σ →₀ ℕ) × ι) ≃ Λ) (B : Set (ι →₀
     rintro r _ ⟨g, rfl, hg⟩
     exact ⟨r • g, by rw [LinearMap.map_smul_of_tower], fun b γ hγ hb ↦
       hg b γ (MvPolynomial.support_smul hγ) hb⟩
+
 private def lcoeffModule (D : (σ →₀ ℕ) × ι) : (ι →₀ Poly σ R) →ₗ[R] R where
   toFun p := moduleCoeff p D; map_add' f g := moduleCoeff_add f g D
   map_smul' r f := moduleCoeff_smul_ring r f D
+
 private lemma span_lc_le_bddModSpan (D : (σ →₀ ℕ) × ι) : Ideal.span (moduleLeadingCoeff μ '' {g ∈ G
     | ∃ hg : g ≠ 0, (moduleDegree μ hg).2 = D.2 ∧ (moduleDegree μ hg).1 ≤ D.1}) ≤ (bddModSpan μ G
       (μ D : WithBot
@@ -315,6 +320,7 @@ private lemma span_lc_le_bddModSpan (D : (σ →₀ ℕ) × ι) : Ideal.span (mo
       moduleLeadingCoeff μ g
     conv_lhs => rw [hD]
     rw [moduleCoeff_monomial_smul_add, one_mul, ← moduleLeadingCoeff_of_ne_zero hg0]
+
 private lemma IsModuleGroebnerBasis.mem_bddModSpan [WellFoundedLT Λ] (hμ : IsModuleMonomialOrder μ)
     (h : IsModuleGroebnerBasis μ G M) (hf : f ∈ M) : f ∈ bddModSpan μ G (moduleWithBotDegree μ f)
     := by
@@ -368,11 +374,14 @@ theorem IsModuleGroebnerBasis.isModuleRemainder_sVector_zero [WellFoundedLT Λ] 
 private noncomputable abbrev modDegSpan (μ : ((σ →₀ ℕ) × ι) ≃ Λ) (G : Set (ι →₀ MvPolynomial σ R))
     (s : Set Λ) : Submodule R (ι →₀ Poly σ R) := span R {p | ∃ b ∈ G, ∃ hb : b ≠ 0, ∃ γ : σ →₀ ℕ, μ
     ((moduleDegree μ hb).1 + γ, (moduleDegree μ hb).2) ∈ s ∧ p = monomial γ (1 : R) • b}
+
 private lemma monomial_one_smul_mem_modDegSpan {s : Set Λ} {b : ι →₀ Poly σ R} (hbG : b ∈ G) (hb0 :
     b ≠ 0) {γ : σ →₀ ℕ} (hγ : μ ((moduleDegree μ hb0).1 + γ, (moduleDegree μ hb0).2) ∈ s) :
     monomial γ (1 : R) • b ∈ modDegSpan μ G s := subset_span ⟨b, hbG, hb0, γ, hγ, rfl⟩
+
 private lemma modDegSpan_mono {s t : Set Λ} (hst : s ⊆ t) : modDegSpan μ G s ≤ modDegSpan μ G t :=
     span_mono fun _ ⟨b, hbG, hb0, γ, hγ, hp⟩ ↦ ⟨b, hbG, hb0, γ, hst hγ, hp⟩
+
 private lemma monomial_smul_mem_modDegSpan (hμ : IsModuleMonomialOrder μ) {d : Λ} {p : ι →₀ Poly σ
     R} (hp : p ∈ modDegSpan μ G (Set.Iic d)) (c : σ →₀ ℕ) (r : R) : monomial c r • p ∈ modDegSpan μ
     G (Set.Iic (μ ((μ.symm d).1 + c, (μ.symm d).2))) := by
@@ -388,6 +397,7 @@ private lemma monomial_smul_mem_modDegSpan (hμ : IsModuleMonomialOrder μ) {d :
   | zero => simp
   | add _ _ _ _ hx hy => rw [smul_add]; exact add_mem hx hy
   | smul r' _ _ hx => rw [smul_comm]; exact smul_mem _ r' hx
+
 private lemma exists_mem_modDegSpan_of_mem_span (hμ : IsModuleMonomialOrder μ) [Nonempty Λ] {f : ι
     →₀ Poly σ R} (hf : f ∈ span (Poly σ R) G) : ∃ d : Λ, f ∈ modDegSpan μ G (Set.Iic d) := by
   classical
@@ -412,6 +422,7 @@ private lemma exists_mem_modDegSpan_of_mem_span (hμ : IsModuleMonomialOrder μ)
       exact Submodule.sum_mem _ fun c hc ↦ modDegSpan_mono (Set.Iic_subset_Iic.2 (Finset.le_sup'
         (fun c ↦ μ ((μ.symm d).1 + c, (μ.symm d).2)) hc)) (monomial_smul_mem_modDegSpan hμ hx c
         (q.coeff c))
+
 private lemma eq_zero_or_exists_mem_modDegSpan_Iic {d : Λ} {f : ι →₀ Poly σ R} (hf : f ∈ modDegSpan
     μ G (Set.Iio d)) : f = 0 ∨ ∃ d' < d, f ∈ modDegSpan μ G (Set.Iic d') := by
   induction hf using span_induction with
@@ -430,6 +441,7 @@ private lemma eq_zero_or_exists_mem_modDegSpan_Iic {d : Λ} {f : ι →₀ Poly 
     rcases hx with rfl | ⟨d', hd', hx⟩
     · exact .inl (smul_zero r)
     exact .inr ⟨d', hd', smul_mem _ r hx⟩
+
 private lemma mem_modDegSpan_Iio_of_coeff_eq_zero (hμ : IsModuleMonomialOrder μ) (hG : ∀ g ∈ G, g ≠
     0 → IsUnit (moduleLeadingCoeff μ g)) (hS : ∀ g₁ ∈ G, ∀ g₂ ∈ G, IsModuleRemainder μ
     (moduleSVector μ g₁ g₂) G 0) {D : (σ →₀ ℕ) × ι} {f : ι →₀ Poly σ R} (hf : f ∈ modDegSpan μ G

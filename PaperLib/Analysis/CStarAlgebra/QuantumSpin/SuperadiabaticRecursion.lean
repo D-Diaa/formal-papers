@@ -361,9 +361,13 @@ section BaseVTermProj
 variable {L S : Type*} {K : ℕ} (ΦV : Interaction ℂ L S)
 
 @[simp] theorem baseVTerm_epsDeg : (baseVTerm (K := K) ΦV).epsDeg = 1 := rfl
+
 @[simp] theorem baseVTerm_etaDeg : (baseVTerm (K := K) ΦV).etaDeg = 0 := rfl
+
 @[simp] theorem baseVTerm_coeff : (baseVTerm (K := K) ΦV).coeff = 1 := rfl
+
 @[simp] theorem baseVTerm_interaction : (baseVTerm (K := K) ΦV).interaction = ΦV := rfl
+
 @[simp] theorem baseVTerm_derivDeg (j : Fin (K + 1)) :
     (baseVTerm (K := K) ΦV).derivDeg j = if j = 0 then 1 else 0 := rfl
 

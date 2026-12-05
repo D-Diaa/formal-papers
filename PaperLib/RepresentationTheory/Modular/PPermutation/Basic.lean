@@ -43,17 +43,22 @@ variable (R G) in
 /-- Induced $R$-linear action of $G$ on $X \to_0 R$ via `Finsupp.lmapDomain`. -/
 noncomputable def permutationAction (X : Type*) [MulAction G X] (g : G) :
     (X →₀ R) →ₗ[R] (X →₀ R) := Finsupp.lmapDomain R R (g • ·)
+
 lemma permutationAction_def (X : Type*) [MulAction G X] (g : G) :
     permutationAction R G X g = Finsupp.lmapDomain R R (g • ·) := rfl
+
 @[simp, grind =] lemma permutationAction_single {X : Type*} [MulAction G X] (g : G) (x : X)
     (r : R) : permutationAction R G X g (Finsupp.single x r) = Finsupp.single (g • x) r := by
   simp [permutationAction]
+
 @[simp, grind =] lemma permutationAction_one (X : Type*) [MulAction G X] :
     permutationAction R G X (1 : G) = LinearMap.id := by ext x; simp [permutationAction]
+
 @[simp, grind =] lemma permutationAction_mul (X : Type*) [MulAction G X] (g h : G) :
     permutationAction R G X (g * h) =
       (permutationAction R G X g).comp (permutationAction R G X h) := by
   ext x; simp [permutationAction, mul_smul]
+
 variable (R G) in
 /-- `DistribMulAction` of $G$ on $X \to_0 R$ via `MulAction.permutationAction`. -/
 @[instance_reducible]
@@ -73,6 +78,7 @@ theorem instSMulCommClassPermFinsupp (X : Type*) [MulAction G X] : SMulCommClass
 scoped[MulAction.PermFinsupp] attribute [instance] instSMulCommClassPermFinsupp
 @[simp, grind =] lemma permFinsupp_smul_single {X : Type*} [MulAction G X] (g : G) (x : X) (r : R) :
     g • (Finsupp.single x r : X →₀ R) = Finsupp.single (g • x) r := permutationAction_single g x r
+
 variable (R G M) in
 /-- $M$ is a $p$-permutation (permutation-projective) $R[G]$-module if $M$ is a $G$-equivariant
 $R$-linear retract of $\mathrm{Fin}\,n \to_0 R$ for some $n \in \mathbb{N}$ and $G$-action. -/
@@ -81,11 +87,13 @@ def IsPPermutationModule : Prop :=
     (∀ (g : G) (m : M), i (g • m) = @permutationAction R G _ _ (Fin n) act g (i m)) ∧
     (∀ (g : G) (v : Fin n →₀ R), r (@permutationAction R G _ _ (Fin n) act g v) = g • r v) ∧
     r.comp i = LinearMap.id
+
 @[simp, grind =] lemma isPPermutationModule_iff : IsPPermutationModule R G M ↔
     ∃ (n : ℕ) (act : MulAction G (Fin n)) (i : M →ₗ[R] (Fin n →₀ R)) (r : (Fin n →₀ R) →ₗ[R] M),
       (∀ (g : G) (m : M), i (g • m) = @permutationAction R G _ _ (Fin n) act g (i m)) ∧
       (∀ (g : G) (v : Fin n →₀ R), r (@permutationAction R G _ _ (Fin n) act g v) = g • r v) ∧
       r.comp i = LinearMap.id := Iff.rfl
+
 /-- `MulAction.IsPPermutationModule` expressed via `MulAction.IsEquivariantRetract`. -/
 theorem isPPermutationModule_iff_exists_retract : IsPPermutationModule R G M ↔
     ∃ (n : ℕ) (act : MulAction G (Fin n)),
@@ -93,6 +101,7 @@ theorem isPPermutationModule_iff_exists_retract : IsPPermutationModule R G M ↔
         @instDistribMulActionPermFinsupp R G _ _ (Fin n) act
       IsEquivariantRetract R G M (Fin n →₀ R) := by
   simp [isPPermutationModule_iff, isEquivariantRetract_iff, isEquivariantLinearMap_iff]; rfl
+
 /-- Any $G$-equivariant $R$-linear retract of a $p$-permutation module is $p$-permutation. -/
 theorem IsPPermutationModule.of_retract (hN : IsPPermutationModule R G N)
     (hMN : IsEquivariantRetract R G M N) : IsPPermutationModule R G M := by
@@ -103,6 +112,7 @@ theorem IsPPermutationModule.of_retract (hN : IsPPermutationModule R G N)
     fun g v ↦ by simp [hrN g v, isEquivariantLinearMap_iff.mp hrM g (rN v)],
     LinearMap.ext fun x ↦ ?_⟩
   simpa using (congrArg rM (LinearMap.congr_fun hcompN (iM x))).trans (LinearMap.congr_fun hcompM x)
+
 /-- Any module intertwined with `permutationAction` on $\mathrm{Fin}\,n$ by an $R$-linear
 equivalence is $p$-permutation. -/
 theorem IsPPermutationModule.of_permutation (n : ℕ) (act : MulAction G (Fin n))
@@ -113,6 +123,7 @@ theorem IsPPermutationModule.of_permutation (n : ℕ) (act : MulAction G (Fin n)
   have he' : IsEquivariantLinearMap G e.toLinearMap := (isEquivariantLinearMap_iff (G := G)).mpr he
   exact ⟨n, act, e.toLinearMap, e.symm.toLinearMap, he,
     isEquivariantLinearMap_iff.mp he'.symm, e.symm_comp⟩
+
 /-- `Finsupp.domLCongr` along a $G$-equivariant bijection intertwines `permutationAction`. -/
 theorem domLCongr_permutationAction {X Y : Type*} [MulAction G X] [MulAction G Y]
     (e : X ≃ Y) (he : ∀ (g : G) (x : X), e (g • x) = g • e x) (g : G) (v : X →₀ R) :
@@ -120,6 +131,7 @@ theorem domLCongr_permutationAction {X Y : Type*} [MulAction G X] [MulAction G Y
       permutationAction R G Y g (Finsupp.domLCongr (R := R) (M := R) e v) :=
   Finsupp.induction_linear v (by simp) (fun _ _ hu hw ↦ by simp [map_add, hu, hw])
     fun x _ ↦ by simp [he g x]
+
 /-- The coproduct equivalence $R[X \oplus Y] \simeq_R R[X] \times R[Y]$ intertwines
 `MulAction.permutationAction`. -/
 theorem sumFinsuppLEquivProdFinsupp_permutationAction {X Y : Type*} [MulAction G X] [MulAction G Y]
@@ -137,6 +149,7 @@ theorem sumFinsuppLEquivProdFinsupp_permutationAction {X Y : Type*} [MulAction G
       (Finsupp.single (Sum.inr z : X ⊕ Y) r) = (0, Finsupp.single z r) := by
     ext a <;> simp [Finsupp.sumFinsuppLEquivProdFinsupp, Finsupp.sumFinsuppAddEquivProdFinsupp]
   rcases xy with x | y <;> simp [hinl, hinr]
+
 /-- Binary products $M \times N$ of $p$-permutation $R[G]$-modules are $p$-permutation. -/
 theorem IsPPermutationModule.prod (hM : IsPPermutationModule R G M)
     (hN : IsPPermutationModule R G N) : IsPPermutationModule R G (M × N) := by
@@ -163,6 +176,7 @@ theorem IsPPermutationModule.prod (hM : IsPPermutationModule R G M)
     isEquivariantLinearMap_iff.mp (hrProd.comp heSum.symm), LinearMap.ext fun x ↦ ?_⟩
   exact Prod.ext (by simpa using LinearMap.congr_fun hcompM x.1)
     (by simpa using LinearMap.congr_fun hcompN x.2)
+
 /-- Every finite permutation module $X \to_0 R$ over a finite $G$-set $X$ is $p$-permutation. -/
 theorem isPPermutationModule_finsupp_of_finite (X : Type*) [MulAction G X] [Finite X] :
     IsPPermutationModule R G (X →₀ R) := by
@@ -173,9 +187,11 @@ theorem isPPermutationModule_finsupp_of_finite (X : Type*) [MulAction G X] [Fini
   exact IsPPermutationModule.of_permutation (Fintype.card X) actFin (Finsupp.domLCongr eFin)
     (domLCongr_permutationAction eFin fun g x ↦ by
       rw [eFin.symm.smul_def, Equiv.symm_symm, eFin.symm_apply_apply])
+
 /-- Every standard finite permutation module $\mathrm{Fin}\,n \to_0 R$ is $p$-permutation. -/
 theorem isPPermutationModule_finsupp_fin (n : ℕ) [MulAction G (Fin n)] :
     IsPPermutationModule R G (Fin n →₀ R) := isPPermutationModule_finsupp_of_finite (Fin n)
+
 /-- Over any nontrivial semiring $R$, $\mathbb{N} \to_0 R$ is never a $p$-permutation module. -/
 theorem not_isPPermutationModule_nat_finsupp [Nontrivial R] [DistribMulAction G (ℕ →₀ R)] :
     ¬ IsPPermutationModule R G (ℕ →₀ R) := by
@@ -244,6 +260,7 @@ theorem instSMulCommClassTensorProduct [SMulCommClass G R M] [SMulCommClass G R 
 scoped[MulAction.TensorProduct] attribute [instance] instSMulCommClassTensorProduct
 @[simp, grind =] lemma tensorProduct_smul_tmul [SMulCommClass G R M] [SMulCommClass G R N]
     (g : G) (m : M) (n : N) : g • (m ⊗ₜ[R] n) = (g • m) ⊗ₜ[R] (g • n) := rfl
+
 /-- `finsuppTensorFinsupp'` intertwines `MulAction.permutationAction` with the diagonal action. -/
 theorem finsuppTensorFinsupp'_permutationAction {X Y : Type*} [MulAction G X] [MulAction G Y]
     (g : G) (t : (X →₀ R) ⊗[R] (Y →₀ R)) :
@@ -261,6 +278,7 @@ theorem finsuppTensorFinsupp'_permutationAction {X Y : Type*} [MulAction G X] [M
     (finsuppTensorFinsupp' R X Y).toLinearMap.comp
       (TensorProduct.map (permutationAction R G X g) (permutationAction R G Y g)) =
       (permutationAction R G (X × Y) g).comp (finsuppTensorFinsupp' R X Y).toLinearMap) t
+
 /-- `TensorProduct.map` of two $G$-equivariant $R$-linear maps is $G$-equivariant. -/
 theorem IsEquivariantLinearMap.tensorProductMap {M' N' : Type*}
     [AddCommMonoid M'] [Module R M'] [DistribMulAction G M'] [AddCommMonoid N'] [Module R N']
@@ -277,6 +295,7 @@ theorem IsEquivariantLinearMap.tensorProductMap {M' N' : Type*}
         (DistribMulAction.toModuleEnd R N g)) =
       (TensorProduct.map (DistribMulAction.toModuleEnd R M' g)
         (DistribMulAction.toModuleEnd R N' g)).comp (TensorProduct.map f k)) t
+
 /-- Tensor products $M \otimes_R N$ of $p$-permutation $R[G]$-modules are $p$-permutation. -/
 theorem IsPPermutationModule.tensorProduct [SMulCommClass G R M] [SMulCommClass G R N]
     (hM : IsPPermutationModule R G M) (hN : IsPPermutationModule R G N) :
@@ -326,6 +345,7 @@ theorem linearEquivFunOnFinite_permutationAction_apply (n : ℕ) [MulAction G (F
     (fun _ _ hv₁ hv₂ ↦ by rw [map_add, map_add, hv₁, hv₂, ← smul_add, ← map_add]) fun x r ↦ ?_
   ext y; rw [permutationAction_single, permFun_smul_apply]
   simp only [Finsupp.linearEquivFunOnFinite_apply, Finsupp.single_apply, eq_inv_smul_iff]
+
 /-- Every finite function module $X \to R$ equipped with `MulAction.PermFun` is $p$-permutation. -/
 theorem isPPermutationModule_pi_of_finite (X : Type*) [MulAction G X] [Finite X] :
     IsPPermutationModule R G (X → R) := by

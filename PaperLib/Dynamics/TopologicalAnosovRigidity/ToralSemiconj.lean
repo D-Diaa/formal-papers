@@ -6,14 +6,13 @@ public import PaperLib.Dynamics.TopologicalAnosovRigidity.GlobalProduct.LinearLi
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 
 /-!
-# Toral Anosov Semiconjugacy, Periodic Bijectivity, and Dense Foliations
+# Toral Anosov Semiconjugacy and Singleton Periodic Fibers
 
 This module constructs the canonical Franks semiconjugacy `h : 𝕋^n → 𝕋^n` from a toral
 topological Anosov homeomorphism `f : 𝕋^n ≃ₜ 𝕋^n` to its induced hyperbolic toral automorphism
-`F_A`, proves exact fixed-point counting for `F_C^m`, bijectivity and singleton fibers of `h_g`
-over periodic points of `F_C` on the finite cover iterate `g = fHat^(2 * k₀)`, and density of
-the stable and unstable manifolds `W^s(g, p₀)` and `W^u(g, p₀)` of the distinguished fixed point
-`p₀ ∈ Fix(g)` over `0`.
+`F_A`, establishes uniqueness of bounded-displacement semiconjugacy lifts and compatibility with
+the local bracket, and proves exact fixed-point counting for `F_C^m`, periodic lift
+surjectivity, and singleton fibers over periodic points.
 
 ## Main declarations
 
@@ -21,13 +20,16 @@ the stable and unstable manifolds `W^s(g, p₀)` and `W^u(g, p₀)` of the disti
   `h : 𝕋^n → 𝕋^n` with bounded-displacement `ℤ^n`-equivariant lift `hLift : ℝ^n → ℝ^n`.
 - `Dynamics.eq_of_bounded_displacement_semiconj`: uniqueness of bounded-displacement lifts
   semiconjugating `fLift` to `L_A`.
+- `Dynamics.semiconj_br_eq`: compatibility of a bounded-displacement semiconjugacy lift with
+  the canonical local bracket.
 - `Dynamics.exists_fixedPoint_shadowing_periodic`: periodic shadowing helper yielding a periodic
   point of period `r` shadowing any `r`-periodic pseudo-orbit.
 - `Dynamics.card_fixedPoints_toralAuto_eq_abs_det`: exact fixed-point cardinality
   `#Fix(F_C^m) = |det(I - C^m)|` for hyperbolic `C`.
-- `Dynamics.exists_toralSemiconj_periodic_and_dense_leaves`: full semiconjugacy package on the
-  finite-cover iterate `g` with bijectivity on `Fix(g^m)`, singleton fibers over periodic points
-  of `F_C`, and dense stable and unstable manifolds at the fixed point `p₀` over `0`.
+- `Dynamics.exists_fixedPoint_lift_over_periodic`: surjectivity on periodic points with exact
+  lift matching under `hLift`.
+- `Dynamics.eq_of_semiconj_eq_periodic`: singleton fibers over periodic points for a continuous
+  semiconjugacy injective on all periodic point sets.
 -/
 
 @[expose] public section

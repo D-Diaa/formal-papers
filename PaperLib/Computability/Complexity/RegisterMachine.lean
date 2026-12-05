@@ -223,38 +223,50 @@ lemma relocate_def (base : ℕ) (instr : RAMInstr) :
 
 /-- Relocating `RAMInstr.halt` leaves it unchanged. -/
 @[simp, grind =] lemma relocate_halt (b : ℕ) : RAMInstr.halt.relocate b = .halt := by rfl
+
 /-- Relocating `RAMInstr.loadConst` leaves it unchanged. -/
 @[simp, grind =] lemma relocate_loadConst (b d v : ℕ) :
     (RAMInstr.loadConst d v).relocate b = .loadConst d v := by rfl
+
 /-- Relocating `RAMInstr.mov` leaves it unchanged. -/
 @[simp, grind =] lemma relocate_mov (b d s : ℕ) :
     (RAMInstr.mov d s).relocate b = .mov d s := by rfl
+
 /-- Relocating `RAMInstr.add` leaves it unchanged. -/
 @[simp, grind =] lemma relocate_add (b d x y : ℕ) :
     (RAMInstr.add d x y).relocate b = .add d x y := by rfl
+
 /-- Relocating `RAMInstr.addConst` leaves it unchanged. -/
 @[simp, grind =] lemma relocate_addConst (b d x c : ℕ) :
     (RAMInstr.addConst d x c).relocate b = .addConst d x c := by rfl
+
 /-- Relocating `RAMInstr.sub` leaves it unchanged. -/
 @[simp, grind =] lemma relocate_sub (b d x y : ℕ) :
     (RAMInstr.sub d x y).relocate b = .sub d x y := by rfl
+
 /-- Relocating `RAMInstr.subConst` leaves it unchanged. -/
 @[simp, grind =] lemma relocate_subConst (b d x c : ℕ) :
     (RAMInstr.subConst d x c).relocate b = .subConst d x c := by rfl
+
 /-- Relocating `RAMInstr.loadMem` leaves it unchanged. -/
 @[simp, grind =] lemma relocate_loadMem (b d a : ℕ) :
     (RAMInstr.loadMem d a).relocate b = .loadMem d a := by rfl
+
 /-- Relocating `RAMInstr.storeMem` leaves it unchanged. -/
 @[simp, grind =] lemma relocate_storeMem (b a s : ℕ) :
     (RAMInstr.storeMem a s).relocate b = .storeMem a s := by rfl
+
 /-- Relocating `RAMInstr.jmp t` shifts its target to `b + t`. -/
 @[simp, grind =] lemma relocate_jmp (b t : ℕ) : (RAMInstr.jmp t).relocate b = .jmp (b + t) := by rfl
+
 /-- Relocating `RAMInstr.jz r t` shifts its target to `b + t`. -/
 @[simp, grind =] lemma relocate_jz (b r t : ℕ) :
     (RAMInstr.jz r t).relocate b = .jz r (b + t) := by rfl
+
 /-- Relocating `RAMInstr.jlt x y t` shifts its target to `b + t`. -/
 @[simp, grind =] lemma relocate_jlt (b x y t : ℕ) :
     (RAMInstr.jlt x y t).relocate b = .jlt x y (b + t) := by rfl
+
 /-- Relocating `RAMInstr.jeq x y t` shifts its target to `b + t`. -/
 @[simp, grind =] lemma relocate_jeq (b x y t : ℕ) :
     (RAMInstr.jeq x y t).relocate b = .jeq x y (b + t) := by rfl
@@ -310,10 +322,13 @@ lemma shiftPC_def (base : ℕ) (st : RAMState) :
 
 /-- Program counter of `st.shiftPC base` is `base + st.pc`. -/
 @[simp, grind =] lemma shiftPC_pc (b : ℕ) (st : RAMState) : (st.shiftPC b).pc = b + st.pc := by rfl
+
 /-- Registers of `st.shiftPC base` agree with `st.reg`. -/
 @[simp, grind =] lemma shiftPC_reg (b : ℕ) (st : RAMState) : (st.shiftPC b).reg = st.reg := by rfl
+
 /-- Memory of `st.shiftPC base` agrees with `st.mem`. -/
 @[simp, grind =] lemma shiftPC_mem (b : ℕ) (st : RAMState) : (st.shiftPC b).mem = st.mem := by rfl
+
 /-- Halting flag of `st.shiftPC base` agrees with `st.halted`. -/
 @[simp, grind =] lemma shiftPC_halted (b : ℕ) (st : RAMState) :
     (st.shiftPC b).halted = st.halted := by rfl
@@ -342,16 +357,21 @@ lemma ofList_def (xs : List ℕ) :
 
 /-- Initial program counter of `RAMState.ofList xs` is $0$. -/
 @[simp, grind =] lemma ofList_pc (xs : List ℕ) : (ofList xs).pc = 0 := by rfl
+
 /-- Initial halting flag of `RAMState.ofList xs` is `false`. -/
 @[simp, grind =] lemma ofList_halted (xs : List ℕ) : (ofList xs).halted = false := by rfl
+
 /-- Register evaluation formula for `RAMState.ofList xs`. -/
 @[simp, grind =] lemma ofList_reg (xs : List ℕ) (r : ℕ) :
     (ofList xs).reg r = if r = 0 then xs.length else 0 := by rfl
+
 /-- Register $0$ of `RAMState.ofList xs` holds `xs.length`. -/
 theorem ofList_reg_zero (xs : List ℕ) : (ofList xs).reg 0 = xs.length := by rfl
+
 /-- Every nonzero register $r \ne 0$ of `RAMState.ofList xs` starts at $0$. -/
 theorem ofList_reg_ne_zero (xs : List ℕ) {r : ℕ} (hr : r ≠ 0) :
     (ofList xs).reg r = 0 := by simp [hr]
+
 /-- Memory evaluation formula for `RAMState.ofList xs`. -/
 @[simp, grind =] lemma ofList_mem (xs : List ℕ) (i : ℕ) :
     (ofList xs).mem i = xs[i]?.getD 0 := by rfl
@@ -426,49 +446,61 @@ lemma exec_def (instr : RAMInstr) (st : RAMState) :
 /-- Executing `RAMInstr.halt` sets `halted := true`. -/
 @[simp, grind =] lemma exec_halt (st : RAMState) :
     RAMInstr.halt.exec st = { st with halted := true } := by rfl
+
 /-- Executing `RAMInstr.loadConst` stores `val` in register `dst` and advances `pc`. -/
 @[simp, grind =] lemma exec_loadConst (d v : ℕ) (st : RAMState) :
     (RAMInstr.loadConst d v).exec st =
       { st with pc := st.pc + 1, reg := Function.update st.reg d v } := by rfl
+
 /-- Executing `RAMInstr.mov` copies `reg src` to `dst` and advances `pc`. -/
 @[simp, grind =] lemma exec_mov (d s : ℕ) (st : RAMState) :
     (RAMInstr.mov d s).exec st =
       { st with pc := st.pc + 1, reg := Function.update st.reg d (st.reg s) } := by rfl
+
 /-- Executing `RAMInstr.add` stores `reg a + reg b` in `dst` and advances `pc`. -/
 @[simp, grind =] lemma exec_add (d a b : ℕ) (st : RAMState) :
     (RAMInstr.add d a b).exec st =
       { st with pc := st.pc + 1, reg := Function.update st.reg d (st.reg a + st.reg b) } := by rfl
+
 /-- Executing `RAMInstr.addConst` stores `reg a + c` in `dst` and advances `pc`. -/
 @[simp, grind =] lemma exec_addConst (d a c : ℕ) (st : RAMState) :
     (RAMInstr.addConst d a c).exec st =
       { st with pc := st.pc + 1, reg := Function.update st.reg d (st.reg a + c) } := by rfl
+
 /-- Executing `RAMInstr.sub` stores `reg a - reg b` in `dst` and advances `pc`. -/
 @[simp, grind =] lemma exec_sub (d a b : ℕ) (st : RAMState) :
     (RAMInstr.sub d a b).exec st =
       { st with pc := st.pc + 1, reg := Function.update st.reg d (st.reg a - st.reg b) } := by rfl
+
 /-- Executing `RAMInstr.subConst` stores `reg a - c` in `dst` and advances `pc`. -/
 @[simp, grind =] lemma exec_subConst (d a c : ℕ) (st : RAMState) :
     (RAMInstr.subConst d a c).exec st =
       { st with pc := st.pc + 1, reg := Function.update st.reg d (st.reg a - c) } := by rfl
+
 /-- Executing `RAMInstr.loadMem` reads `mem (reg addrReg)` into `dst` and advances `pc`. -/
 @[simp, grind =] lemma exec_loadMem (d a : ℕ) (st : RAMState) :
     (RAMInstr.loadMem d a).exec st =
       { st with pc := st.pc + 1, reg := Function.update st.reg d (st.mem (st.reg a)) } := by rfl
+
 /-- Executing `RAMInstr.storeMem` writes `reg src` to `mem (reg addrReg)` and advances `pc`. -/
 @[simp, grind =] lemma exec_storeMem (a s : ℕ) (st : RAMState) :
     (RAMInstr.storeMem a s).exec st =
       { st with pc := st.pc + 1, mem := Function.update st.mem (st.reg a) (st.reg s) } := by rfl
+
 /-- Executing `RAMInstr.jmp` sets `pc := target`. -/
 @[simp, grind =] lemma exec_jmp (t : ℕ) (st : RAMState) :
     (RAMInstr.jmp t).exec st = { st with pc := t } := by rfl
+
 /-- Executing `RAMInstr.jz` jumps to `target` when `reg r = 0` and advances `pc` otherwise. -/
 @[simp, grind =] lemma exec_jz (r t : ℕ) (st : RAMState) :
     (RAMInstr.jz r t).exec st =
       if st.reg r = 0 then { st with pc := t } else { st with pc := st.pc + 1 } := by rfl
+
 /-- Executing `RAMInstr.jlt` jumps to `target` when `reg a < reg b` and advances `pc` otherwise. -/
 @[simp, grind =] lemma exec_jlt (a b t : ℕ) (st : RAMState) :
     (RAMInstr.jlt a b t).exec st =
       if st.reg a < st.reg b then { st with pc := t } else { st with pc := st.pc + 1 } := by rfl
+
 /-- Executing `RAMInstr.jeq` jumps to `target` when `reg a = reg b` and advances `pc` otherwise. -/
 @[simp, grind =] lemma exec_jeq (a b t : ℕ) (st : RAMState) :
     (RAMInstr.jeq a b t).exec st =

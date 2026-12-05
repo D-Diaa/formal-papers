@@ -304,6 +304,7 @@ lemma mul_lowerNeighbor_one_discrete [IsDiscretelyOrdered G] (x : G) :
 end OrderedGroupNeighbors
 
 private lemma int_covBy_sub (n : ℤ) : n - 1 ⋖ n := ⟨by omega, fun _ h1 h2 ↦ by omega⟩
+
 private lemma int_covBy_add (n : ℤ) : n ⋖ n + 1 := ⟨by omega, fun _ h1 h2 ↦ by omega⟩
 
 /-- The integers with their standard linear order are discretely ordered. -/
@@ -524,9 +525,12 @@ variable {G : LayerGroupBunch.{u, v}} {s : G.Skeleton}
 @[expose] def isGrp : BunchFiber G s → Bool | .grp _ => true | .dot _ _ => false
 
 @[simp, grind =] lemma gamma_grp (x : G.Group s) : (grp x : BunchFiber G s).gamma = x := rfl
+
 @[simp, grind =] lemma gamma_dot (hs : G.isKappaI s) (a : G.subgroup s hs) :
     (dot hs a : BunchFiber G s).gamma = a.1 := rfl
+
 @[simp, grind =] lemma isGrp_grp (x : G.Group s) : (grp x : BunchFiber G s).isGrp = true := rfl
+
 @[simp, grind =] lemma isGrp_dot (hs : G.isKappaI s) (a : G.subgroup s hs) :
     (dot hs a : BunchFiber G s).isGrp = false := rfl
 
@@ -581,10 +585,13 @@ lemma gamma_mono {x y : BunchFiber G s} (h : x ≤ y) : x.gamma ≤ y.gamma := b
 
 lemma grp_le_grp {x y : G.Group s} : (grp x : BunchFiber G s) ≤ grp y ↔ x ≤ y := by
   rw [le_iff_gamma_lt_or_eq]; simp [← le_iff_lt_or_eq]
+
 lemma grp_lt_grp {x y : G.Group s} : (grp x : BunchFiber G s) < grp y ↔ x < y := by
   simp [lt_iff_gamma_lt_or_eq]
+
 @[simp, grind =] lemma le_grp_iff {x : BunchFiber G s} {y : G.Group s} :
     x ≤ grp y ↔ x.gamma ≤ y := by rw [le_iff_gamma_lt_or_eq]; simp [← le_iff_lt_or_eq]
+
 @[simp, grind =] lemma grp_lt_iff {x : G.Group s} {y : BunchFiber G s} :
     grp x < y ↔ x < y.gamma := by simp [lt_iff_gamma_lt_or_eq]
 
@@ -604,6 +611,7 @@ theorem dot_covBy_grp (hs : G.isKappaI s) (a : G.subgroup s hs) :
   toEquiv := Equiv.cast (congrArg (BunchFiber G) h); map_rel_iff' := by subst h; rfl
 
 @[simp] lemma cast_rfl (z : BunchFiber G s) : BunchFiber.cast rfl z = z := rfl
+
 @[simp] lemma gamma_cast {s t : G.Skeleton} (h : s = t) (z : BunchFiber G s) :
     (BunchFiber.cast h z).gamma = _root_.cast (congrArg G.Group h) z.gamma := by subst h; rfl
 
@@ -828,6 +836,7 @@ lemma rneg_strictAnti : StrictAnti (@BunchFiber.rneg G s) := by
 
 @[simp] lemma rneg_lt_rneg_iff {x y : BunchFiber G s} :
     BunchFiber.rneg x < BunchFiber.rneg y ↔ y < x := rneg_strictAnti.lt_iff_gt
+
 @[simp] lemma rneg_le_rneg_iff {x y : BunchFiber G s} :
     BunchFiber.rneg x ≤ BunchFiber.rneg y ↔ y ≤ x := rneg_strictAnti.le_iff_ge
 
@@ -1070,6 +1079,7 @@ noncomputable instance instLinearOrder : LinearOrder (ReconstructedChain G) wher
 @[expose] def one : ReconstructedChain G := ⟨⊥, .grp 1⟩
 
 noncomputable instance instMul : Mul (ReconstructedChain G) := ⟨mul⟩
+
 instance instOne : One (ReconstructedChain G) := ⟨one⟩
 
 /-- Definitional formula for multiplication on `ReconstructedChain G`. -/
@@ -1077,7 +1087,9 @@ theorem mul_def (x y : ReconstructedChain G) :
     x * y = ⟨max x.1 y.1, BunchFiber.mul (rho (max x.1 y.1) x) (rho (max x.1 y.1) y)⟩ := rfl
 
 @[simp, grind =] lemma fst_mul (x y : ReconstructedChain G) : (x * y).1 = max x.1 y.1 := rfl
+
 @[simp, grind =] lemma fst_one : (1 : ReconstructedChain G).1 = ⊥ := rfl
+
 @[simp, grind =] lemma snd_one : (1 : ReconstructedChain G).2 = .grp 1 := rfl
 
 lemma rho_mul {m : G.Skeleton} {x y : ReconstructedChain G} (hx : x.1 ≤ m) (hy : y.1 ≤ m) :
@@ -1158,6 +1170,7 @@ noncomputable instance instCommMonoid : CommMonoid (ReconstructedChain G) where
   ⟨x.1, BunchFiber.rneg x.2⟩
 
 @[simp, grind =] lemma fst_rneg (x : ReconstructedChain G) : (rneg x).1 = x.1 := rfl
+
 @[simp, grind =] lemma snd_rneg (x : ReconstructedChain G) : (rneg x).2 = BunchFiber.rneg x.2 := rfl
 
 @[simp] lemma rho_rneg_self (x : ReconstructedChain G) :
@@ -1267,6 +1280,7 @@ theorem rneg_strictAnti : StrictAnti (@rneg G) := by
 
 @[simp] theorem rneg_lt_rneg_iff {x y : ReconstructedChain G} : rneg x < rneg y ↔ y < x :=
   rneg_strictAnti.lt_iff_gt
+
 @[simp] theorem rneg_le_rneg_iff {x y : ReconstructedChain G} : rneg x ≤ rneg y ↔ y ≤ x :=
   rneg_strictAnti.le_iff_ge
 

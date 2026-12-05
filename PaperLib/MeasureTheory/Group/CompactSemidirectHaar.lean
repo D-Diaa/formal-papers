@@ -108,12 +108,16 @@ def measurableEquivProd [MeasurableSpace N] [MeasurableSpace G] : (N ⋊[φ] G) 
 
 theorem measurableEquivProd_def [MeasurableSpace N] [MeasurableSpace G] :
     (measurableEquivProd : (N ⋊[φ] G) ≃ᵐ (N × G)).toEquiv = equivProd := rfl
+
 @[simp, grind =] theorem measurableEquivProd_apply [MeasurableSpace N] [MeasurableSpace G]
     (x : N ⋊[φ] G) : measurableEquivProd x = (x.left, x.right) := rfl
+
 @[simp, grind =] theorem measurableEquivProd_symm_apply [MeasurableSpace N] [MeasurableSpace G]
     (p : N × G) : (measurableEquivProd (φ := φ)).symm p = ⟨p.1, p.2⟩ := rfl
+
 theorem coe_measurableEquivProd [MeasurableSpace N] [MeasurableSpace G] :
     ⇑(measurableEquivProd (φ := φ)) = toProd := coe_equivProd
+
 theorem coe_measurableEquivProd_symm [MeasurableSpace N] [MeasurableSpace G] :
     ⇑(measurableEquivProd (φ := φ)).symm = ofProd := coe_equivProd_symm
 
@@ -149,19 +153,25 @@ def continuousMulAut (φ : G →* MulAut N) [ContinuousAction φ] (g : G) : N �
 
 theorem continuousMulAut_def (φ : G →* MulAut N) [ContinuousAction φ] (g : G) :
     (continuousMulAut φ g).toMulEquiv = φ g := rfl
+
 @[simp, grind =] theorem continuousMulAut_apply (φ : G →* MulAut N) [ContinuousAction φ]
     (g : G) (n : N) : continuousMulAut φ g n = φ g n := rfl
+
 @[grind =] theorem continuousMulAut_symm_apply (φ : G →* MulAut N) [ContinuousAction φ]
     (g : G) (n : N) : (continuousMulAut φ g).symm n = φ g⁻¹ n := by
   change (φ g)⁻¹ n = φ g⁻¹ n; rw [map_inv]
+
 @[simp] theorem continuousMulAut_toHomeomorph (φ : G →* MulAut N) [ContinuousAction φ] (g : G) :
     (continuousMulAut φ g).toHomeomorph = homeomorphOfContinuousAction φ g := by
   ext n; rw [SemidirectProduct.homeomorphOfContinuousAction_apply]; rfl
+
 @[simp] theorem continuousMulAut_one (φ : G →* MulAut N) [ContinuousAction φ] :
     continuousMulAut φ 1 = ContinuousMulEquiv.refl N := by ext n; simp
+
 @[simp] theorem continuousMulAut_mul (φ : G →* MulAut N) [ContinuousAction φ] (g₁ g₂ : G) :
     continuousMulAut φ (g₁ * g₂) = (continuousMulAut φ g₂).trans (continuousMulAut φ g₁) := by
   ext n; simp
+
 @[simp] theorem continuousMulAut_symm (φ : G →* MulAut N) [ContinuousAction φ] (g : G) :
     (continuousMulAut φ g).symm = continuousMulAut φ g⁻¹ := by
   ext n; simp [continuousMulAut_symm_apply]
@@ -302,6 +312,7 @@ noncomputable def semidirectHaarCharHom : G →* ℝ≥0 where
 theorem semidirectHaarCharHom_def :
     ⇑(semidirectHaarCharHom φ) =
       fun g ↦ mulEquivHaarChar (SemidirectProduct.continuousMulAut φ g) := rfl
+
 @[simp, grind =] theorem semidirectHaarCharHom_apply (g : G) :
     semidirectHaarCharHom φ g = mulEquivHaarChar (SemidirectProduct.continuousMulAut φ g) := rfl
 
@@ -1081,15 +1092,18 @@ theorem internalContinuousMulEquiv_def [T2Space K] (N H : Subgroup K) [N.Normal]
     ⇑(internalContinuousMulEquiv N H hcomp) =
       fun x : N ⋊[(MulAut.conjNormal (G := K) (H := N)).comp H.subtype] H ↦
         (x.left : K) * (x.right : K) := rfl
+
 @[simp, grind =] theorem internalContinuousMulEquiv_apply [T2Space K] (N H : Subgroup K) [N.Normal]
     [CompactSpace N] [CompactSpace H] (hcomp : N.IsComplement' H)
     (x : N ⋊[(MulAut.conjNormal (G := K) (H := N)).comp H.subtype] H) :
     internalContinuousMulEquiv N H hcomp x = (x.left : K) * (x.right : K) := rfl
+
 @[simp, grind =] theorem internalContinuousMulEquiv_symm_mul [T2Space K] (N H : Subgroup K)
     [N.Normal] [CompactSpace N] [CompactSpace H] (hcomp : N.IsComplement' H) (n : N) (h : H) :
     (internalContinuousMulEquiv N H hcomp).symm ((n : K) * (h : K)) = ⟨n, h⟩ :=
   (internalContinuousMulEquiv N H hcomp).injective
     (by rw [ContinuousMulEquiv.apply_symm_apply]; rfl)
+
 theorem internalContinuousMulEquiv_symm_apply_mul [T2Space K] (N H : Subgroup K) [N.Normal]
     [CompactSpace N] [CompactSpace H] (hcomp : N.IsComplement' H) (k : K) :
     (((internalContinuousMulEquiv N H hcomp).symm k).left : K) *
@@ -1205,13 +1219,17 @@ private lemma isHaarMeasure_count_discrete {H : Type*} [Group H] [TopologicalSpa
     exact (hpos.trans_le (measure_mono (singleton_subset_iff.mpr hx))).ne'
 
 private noncomputable abbrev multRealVolume : Measure (Multiplicative ℝ) := (volume : Measure ℝ)
+
 private lemma isHaarMeasure_multRealVolume : multRealVolume.IsHaarMeasure :=
   TauCeti.instIsHaarMeasureMultiplicative (volume : Measure ℝ)
+
 private lemma regular_multRealVolume : multRealVolume.Regular := by
   have _ := isHaarMeasure_multRealVolume.toIsFiniteMeasureOnCompacts
   exact Measure.Regular.of_sigmaCompactSpace_of_isLocallyFiniteMeasure multRealVolume
+
 private lemma sigmaFinite_multRealVolume : SigmaFinite multRealVolume := by
   have _ := isHaarMeasure_multRealVolume; infer_instance
+
 private lemma modularCharacter_eq_one_of_commGroup {H : Type*} [CommGroup H]
     [TopologicalSpace H] [IsTopologicalGroup H] [LocallyCompactSpace H]
     [MeasurableSpace H] [BorelSpace H] (μ : Measure H) [μ.IsHaarMeasure] (h : H) :
@@ -1231,8 +1249,10 @@ def reflAction : Multiplicative (ZMod 2) →* MulAut (Multiplicative ℝ) where
 
 theorem reflAction_def (g : Multiplicative (ZMod 2)) : reflAction g =
     if Multiplicative.toAdd g = 0 then 1 else MulEquiv.inv (Multiplicative ℝ) := rfl
+
 @[grind =] theorem reflAction_ofAdd_zero (n : Multiplicative ℝ) :
     reflAction (Multiplicative.ofAdd (0 : ZMod 2)) n = n := rfl
+
 @[simp, grind =] theorem reflAction_ofAdd_one (n : Multiplicative ℝ) :
     reflAction (Multiplicative.ofAdd (1 : ZMod 2)) n = n⁻¹ := by
   have h10 : (1 : ZMod 2) ≠ 0 := by decide
@@ -1298,6 +1318,7 @@ noncomputable def dyadicScaleAction : Multiplicative ℤ →* MulAut (Multiplica
 theorem dyadicScaleAction_def (k : Multiplicative ℤ) (x : Multiplicative ℝ) :
     dyadicScaleAction k x =
       Multiplicative.ofAdd ((2 : ℝ) ^ (Multiplicative.toAdd k) * Multiplicative.toAdd x) := rfl
+
 @[simp, grind =] theorem dyadicScaleAction_apply (k : Multiplicative ℤ) (x : Multiplicative ℝ) :
     dyadicScaleAction k x =
       Multiplicative.ofAdd ((2 : ℝ) ^ (Multiplicative.toAdd k) * Multiplicative.toAdd x) := rfl

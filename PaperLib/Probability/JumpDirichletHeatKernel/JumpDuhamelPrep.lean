@@ -683,7 +683,7 @@ lemma exists_lipschitz_compact_approx
       rw [Real.dist_eq, abs_lt] at hdiff
       dsimp only [g]; rw [hmax0, mul_zero, add_zero]; linarith
 
-/-! ### 3. Duhamel Lower Bound on Compact Exhaustions -/
+/-! ### 3. Short-Time Disjoint-Support Limit for Lipschitz Functions -/
 
 /-- Natural inclusion `L²(U) → L²(D)` for `U ⊆ D` extending by zero outside `U`. -/
 noncomputable def embedL2Submodule

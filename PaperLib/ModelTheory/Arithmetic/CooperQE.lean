@@ -120,9 +120,13 @@ theorem constExpr_def (c : ℤ) : (constExpr c : IntAffExpr n) = ⟨c, 0⟩ := r
 theorem var_def (i : Fin n) : (var i : IntAffExpr n) = ⟨0, Pi.single i 1⟩ := rfl
 
 instance : Zero (IntAffExpr n) := ⟨⟨0, 0⟩⟩
+
 instance : Add (IntAffExpr n) := ⟨fun e₁ e₂ ↦ ⟨e₁.const + e₂.const, e₁.coeff + e₂.coeff⟩⟩
+
 instance : Neg (IntAffExpr n) := ⟨fun e ↦ ⟨-e.const, -e.coeff⟩⟩
+
 instance : Sub (IntAffExpr n) := ⟨fun e₁ e₂ ↦ ⟨e₁.const - e₂.const, e₁.coeff - e₂.coeff⟩⟩
+
 instance : SMul ℤ (IntAffExpr n) := ⟨fun c e ↦ ⟨c * e.const, fun i ↦ c * e.coeff i⟩⟩
 
 /-- Coefficient vector of a sum of integer affine expressions. -/

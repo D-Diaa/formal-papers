@@ -66,25 +66,32 @@ private abbrev Rn (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
 section KernelAndHolderBounds
 private def kernelConst (n : ℕ) : ℝ := ((n : ℝ) * volume.real (ball (0 : Rn n) 1))⁻¹
+
 private lemma kernelConst_pos {n : ℕ} (hn : 1 ≤ n) : 0 < kernelConst n :=
   inv_pos.mpr (mul_pos (by exact_mod_cast hn) (TauCeti.volume_real_unitBall_pos n))
+
 private def unitSphereConst (n : ℕ) : ℝ := (((n : ℝ) - 2) * unitSphereArea n)⁻¹
+
 private lemma unitSphereConst_pos {n : ℕ} (hn : 3 ≤ n) : 0 < unitSphereConst n :=
   inv_pos.mpr (mul_pos (by have : (3 : ℝ) ≤ n := Nat.cast_le.mpr hn; linarith)
     (unitSphereArea_pos (by omega : 1 ≤ n)))
+
 private lemma laplace_eq_neg_const {n : ℕ} (z : Rn n) :
     laplaceFundamentalSolution n z = -unitSphereConst n * ‖z‖ ^ (2 - (n : ℝ)) := by
   rw [laplaceFundamentalSolution_eq_rpow_div, div_eq_mul_inv, mul_comm, show ((2 - (n : ℝ)) *
     unitSphereArea n)⁻¹ = -unitSphereConst n by rw [show (2 - (n : ℝ)) * unitSphereArea n =
       -(((n : ℝ) - 2) * unitSphereArea n) by ring, inv_neg]; rfl]
+
 private lemma abs_laplace_eq {n : ℕ} (hn : 3 ≤ n) (z : Rn n) :
     |laplaceFundamentalSolution n z| = unitSphereConst n * ‖z‖ ^ (-((n : ℝ) - 2)) := by
   rw [laplace_eq_neg_const, abs_mul, abs_neg, abs_of_pos (unitSphereConst_pos hn),
     abs_of_nonneg (Real.rpow_nonneg (norm_nonneg z) _), show (2 : ℝ) - n = -((n : ℝ) - 2) by ring]
+
 private lemma measurable_laplace_sub (n : ℕ) (x : Rn n) :
     Measurable (fun y ↦ laplaceFundamentalSolution n (x - y)) := by
   simp_rw [laplace_eq_neg_const]
   exact ((continuous_const.sub continuous_id).norm.measurable.pow_const _).const_mul _
+
 private lemma nonneg_of_ae_abs_le {n : ℕ} {α : ℝ≥0} {Ω : Set (Rn n)}
     (hΩ : IsBoundedCkHolderDomain 1 (α : ℝ) Ω) {μ : Rn n → ℝ} {M : ℝ}
     (hM : ∀ᵐ y ∂(euclideanSurfaceMeasure Ω), |μ y| ≤ M) : 0 ≤ M := by
@@ -92,6 +99,7 @@ private lemma nonneg_of_ae_abs_le {n : ℕ} {α : ℝ≥0} {Ω : Set (Rn n)}
     hΩ.isBoundedLipschitzDomain hΩ.nonempty
   have : NeBot (ae (euclideanSurfaceMeasure Ω)) := ae_neBot.mpr fun h0 ↦ by simp [h0] at hpos
   obtain ⟨y, hy⟩ := hM.exists; exact (abs_nonneg (μ y)).trans hy
+
 private lemma ae_extFrontier_bd {n : ℕ} {α : ℝ≥0} {Ω : Set (Rn n)}
     (μ : HolderSpace α (frontier Ω) ℝ) :
     AEStronglyMeasurable (extFrontierFun Ω fun w ↦ μ w) (euclideanSurfaceMeasure Ω) ∧
@@ -100,6 +108,7 @@ private lemma ae_extFrontier_bd {n : ℕ} {α : ℝ≥0} {Ω : Set (Rn n)}
     fun y hy ↦ by
       rw [extFrontierFun_of_mem _ hy]
       simpa [Real.norm_eq_abs] using TauCeti.HolderSpace.norm_apply_le μ ⟨y, hy⟩⟩
+
 private lemma hasFDerivAt_laplace_sub {n : ℕ} {x y : Rn n} (hne : x - y ≠ 0) :
     HasFDerivAt (fun w ↦ laplaceFundamentalSolution n (w - y))
       (fderiv ℝ (laplaceFundamentalSolution n) (x - y)) x := by
@@ -107,6 +116,7 @@ private lemma hasFDerivAt_laplace_sub {n : ℕ} {x y : Rn n} (hne : x - y ≠ 0)
     (mem_compl_singleton_iff.mpr hne)).differentiableAt.hasFDerivAt).comp x
     ((hasFDerivAt_id x).sub_const y)
   rwa [ContinuousLinearMap.comp_id] at h
+
 private lemma abs_laplace_sub_le_of_two_mul_le {n : ℕ} (hn : 3 ≤ n)
     {x₁ x₂ y : Rn n} {γ : ℝ} (hγ₀ : 0 < γ) (hγ₁ : γ < 1) (h : 2 * ‖x₁ - x₂‖ ≤ ‖x₂ - y‖) :
     |laplaceFundamentalSolution n (x₁ - y) - laplaceFundamentalSolution n (x₂ - y)| ≤
@@ -163,6 +173,7 @@ theorem integrable_singleLayerKernel_mul {n : ℕ} {α : ℝ≥0}
   rw [Real.norm_eq_abs, abs_mul, abs_laplace_eq hn]
   exact (mul_le_mul_of_nonneg_left hy (mul_nonneg (unitSphereConst_pos hn).le
     (Real.rpow_nonneg (norm_nonneg _) _))).trans_eq (by ring)
+
 private lemma exists_singleLayerPotential_holder_of_lipschitz {n : ℕ} {Ω : Set (Rn n)}
     (hn : 3 ≤ n) (hΩ : IsBoundedLipschitzDomain Ω) {γ : ℝ} (hγ₀ : 0 < γ) (hγ₁ : γ < 1)
     {R : ℝ} (hR : 0 < R) :
@@ -298,6 +309,7 @@ private lemma dist_ge_half_of_mem_ball {n : ℕ} {Ω : Set (Rn n)} {x : Rn n} {r
   have hy_out : y ∉ ball x r := fun hmem ↦ hball hmem hy
   rw [mem_ball, not_lt, dist_eq_norm, norm_sub_rev] at hy_out; rw [mem_ball, dist_eq_norm] at hz
   have ht := norm_add_le (x - z) (z - y); rw [sub_add_sub_cancel, norm_sub_rev x z] at ht; linarith
+
 private lemma norm_fderiv_fderiv_laplace_le (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {w : Rn n}, w ≠ 0 →
       ‖fderiv ℝ (fderiv ℝ (laplaceFundamentalSolution n)) w‖ ≤ C * ‖w‖ ^ (-(n : ℝ)) := by
@@ -333,6 +345,7 @@ private lemma norm_fderiv_fderiv_laplace_le (n : ℕ) :
           (mul_le_mul_of_nonneg_right hit (mul_nonneg (norm_nonneg v) (norm_nonneg u)))
           (abs_nonneg _)
     _ = |cS| * |2 - (n : ℝ)| * (|-(n : ℝ)| + 1) * ‖w‖ ^ (-(n : ℝ)) * ‖v‖ * ‖u‖ := by ring
+
 private lemma aestronglyMeasurable_fderiv_laplace_sub {n : ℕ} (hn : 3 ≤ n) (x : Rn n)
     (σ : Measure (Rn n)) :
     AEStronglyMeasurable (fun y ↦ fderiv ℝ (laplaceFundamentalSolution n) (x - y)) σ := by
@@ -430,6 +443,7 @@ theorem fderiv_singleLayerPotential_apply {n : ℕ} {α : ℝ≥0}
   rw [(hasFDerivAt_singleLayerPotential hn hΩ hx hμ_m hM).fderiv,
     ContinuousLinearMap.integral_apply hint w₀]
   exact integral_congr_ae (Eventually.of_forall fun y ↦ by simp [smul_eq_mul, mul_comm])
+
 private lemma harmonicOnNhd_integral_laplace_sub {n : ℕ} {σ : Measure (Rn n)} [IsFiniteMeasure σ]
     {U S : Set (Rn n)} (hU : IsOpen U) (hS_meas : MeasurableSet S) (hS_ae : ∀ᵐ y ∂σ, y ∈ S)
     {c : Rn n → ℝ} (hc_m : AEStronglyMeasurable c σ) {p : Rn n → Rn n} (hp_c : ContinuousOn p S)
@@ -590,6 +604,7 @@ private lemma rpow_mul_laplace_inv_sq_smul_sub {n : ℕ} {a b : Rn n} (ha : a �
     ← Real.sqrt_sq (mul_nonneg (norm_nonneg a) (norm_nonneg _)), Real.sqrt_eq_rpow,
     mul_pow, hnorm_sq, ← Real.rpow_mul (by rw [← hnorm_sq]; positivity)]
   congr 2; ring
+
 private lemma rpow_mul_abs_mul_le {n : ℕ} {y z : Rn n} {R₀ q K μz M c : ℝ}
     (hz : z ≠ 0) (hzR : ‖z‖ ≤ R₀) (hq : q ≤ 0)
     (hk : 1 ≤ 2 - (n : ℝ) - q) (hK : 0 ≤ K) (hM : 0 ≤ M) (hμz : |μz| ≤ M)
@@ -766,10 +781,12 @@ theorem doubleLayerPotential_const_one_eq_zero {n : ℕ} {α : ℝ≥0}
     {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ (closure Ω)ᶜ) :
     doubleLayerPotential (by omega : 0 < n) Ω (extFrontierFun Ω fun _ ↦ 1) x = 0 :=
   (green_const_one hn hα₀ hα₁ hΩ x).2.2 hx
+
 private lemma coe_le_one_of_ckDomain {n : ℕ} {α : ℝ≥0} {Ω : Set (Rn n)}
     (hΩ : IsBoundedCkHolderDomain 1 (α : ℝ) Ω) : (α : ℝ) ≤ 1 :=
   let ⟨_, _, _, _, _, hck⟩ := TauCeti.PDE.isBoundedCkHolderDomain_iff.mp hΩ
   (MeasureTheory.hasCkHolderBoundary_iff.mp hck).2.2.2.1
+
 private def holderSpaceOfContDiffOne {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {α : ℝ≥0}
     (hα : (α : ℝ) ≤ 1) {K : Set E} (hK : IsCompact K) {f : E → F} (hf : ContDiff ℝ 1 f) :
@@ -795,11 +812,13 @@ private def holderSpaceOfContDiffOne {E F : Type*} [NormedAddCommGroup E] [Norme
     exact (hlip.holderWith.of_le hdiam (NNReal.coe_le_coe.mp hα)).memHolder
   · have : IsEmpty K := ⟨fun z ↦ hne ⟨z.1, z.2⟩⟩
     exact (HolderWith.of_isEmpty (C := 0) (r := α)).memHolder
+
 private lemma holderSpaceOfContDiffOne_apply {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {α : ℝ≥0}
     (hα : (α : ℝ) ≤ 1) {K : Set E} (hK : IsCompact K) {f : E → F} (hf : ContDiff ℝ 1 f)
     (z : K) : holderSpaceOfContDiffOne hα hK hf z = f z.1 := by
   rw [holderSpaceOfContDiffOne, TauCeti.HolderSpace.ofBoundedContinuousFunction_apply]; rfl
+
 private def boundaryC1HolderOfContDiffTwo {n : ℕ} {α : ℝ≥0} {Ω : Set (Rn n)}
     (hΩ : IsBoundedCkHolderDomain 1 (α : ℝ) Ω) {g : Rn n → ℝ} (hg : ContDiff ℝ 2 g) :
     BoundaryC1Holder α Ω :=
@@ -832,6 +851,7 @@ private def boundaryC1HolderOfContDiffTwo {n : ℕ} {α : ℝ≥0} {Ω : Set (Rn
           innerSL_apply_apply ℝ, holderSpaceOfContDiffOne_apply]
       rw [hL_eq] at hsub
       exact hsub.congr_of_eventuallyEq (Eventually.of_forall fun _ ↦ by simp) (by simp))
+
 private lemma contDiff_radialCutoff_mul_laplace_four {n : ℕ} (x : Rn n) {r : ℝ} (hr : 0 < r) :
     ContDiff ℝ 2 (fun y : Rn n ↦
       Real.smoothTransition (4 / r * ‖y - x‖ - 1) * laplaceFundamentalSolution n (x - y)) := by
@@ -849,6 +869,7 @@ private lemma contDiff_radialCutoff_mul_laplace_four {n : ℕ} (x : Rn n) {r : �
       (((analyticOnNhd_laplaceFundamentalSolution n (x - y)
         (mem_compl_singleton_iff.mpr (sub_ne_zero.mpr hyx.symm))).contDiffAt).comp y
         (contDiff_const.sub contDiff_id).contDiffAt)
+
 private lemma integrable_inner_mul_fderiv_laplace {n : ℕ} {α : ℝ≥0} {Ω : Set (Rn n)}
     (hn : 3 ≤ n) (hΩ : IsBoundedCkHolderDomain 1 (α : ℝ) Ω) {x : Rn n} (hx : x ∉ frontier Ω)
     {g : Rn n → Rn n} (hg_m : AEStronglyMeasurable g (euclideanSurfaceMeasure Ω)) {M : ℝ}

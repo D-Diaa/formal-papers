@@ -76,6 +76,7 @@ instance instDecidableMemVilenkinZeroInterval (m : ℕ → ℕ) (n : ℕ) (x : V
 /-- The $k$-th generalized Rademacher function $r_k(x) = \exp(2\pi i x_k / m_k)$ on $G_m$. -/
 noncomputable def vilenkinRademacher (m : ℕ → ℕ) (k : ℕ) (x : VilenkinGroup m) : ℂ :=
   Complex.exp (2 * ↑Real.pi * Complex.I * ↑(x k).val / ↑(m k))
+
 theorem vilenkinRademacher_def (m : ℕ → ℕ) (k : ℕ) (x : VilenkinGroup m) :
     vilenkinRademacher m k x = Complex.exp (2 * ↑Real.pi * Complex.I * ↑(x k).val / ↑(m k)) := by
   rfl
@@ -93,12 +94,14 @@ theorem vilenkinRademacher_def (m : ℕ → ℕ) (k : ℕ) (x : VilenkinGroup m)
 /-- Every generalized Rademacher value is nonzero. -/
 theorem vilenkinRademacher_ne_zero (m : ℕ → ℕ) (k : ℕ) (x : VilenkinGroup m) :
     vilenkinRademacher m k x ≠ 0 := Complex.exp_ne_zero _
+
 /-- Every generalized Rademacher function `vilenkinRademacher m k` is continuous on $G_m$. -/
 @[fun_prop] theorem continuous_vilenkinRademacher (m : ℕ → ℕ) (k : ℕ) :
     Continuous (vilenkinRademacher m k) := by
   change Continuous ((fun z : ZMod (m k) ↦
     Complex.exp (2 * ↑Real.pi * Complex.I * ↑z.val / ↑(m k))) ∘ fun x : VilenkinGroup m ↦ x k)
   exact continuous_of_discreteTopology.comp (continuous_apply k)
+
 /-- Every generalized Rademacher function `vilenkinRademacher m k` is Borel measurable. -/
 @[fun_prop] theorem measurable_vilenkinRademacher (m : ℕ → ℕ) (k : ℕ) :
     Measurable (vilenkinRademacher m k) := by
@@ -133,17 +136,20 @@ theorem vilenkinRademacher_add [IsVilenkinSeq m] (k : ℕ) (x y : VilenkinGroup 
     exp_zmod_val_eq_exp_intCast, Int.cast_add, Int.cast_natCast, Int.cast_natCast,
     ← Complex.exp_add]
   congr 1; ring
+
 /-- Negation on `VilenkinGroup m` conjugates `vilenkinRademacher m k`. -/
 theorem vilenkinRademacher_neg [IsVilenkinSeq m] (k : ℕ) (x : VilenkinGroup m) :
     vilenkinRademacher m k (-x) = star (vilenkinRademacher m k x) :=
   mul_right_cancel₀ (vilenkinRademacher_ne_zero m k x) <| by
     rw [← vilenkinRademacher_add, neg_add_cancel, vilenkinRademacher_zero,
       star_mul_eq_one_of_norm_eq_one (norm_vilenkinRademacher m k x)]
+
 /-- Subtraction formula $r_k(x - y) = r_k(x) \overline{r_k(y)}$ for Rademacher functions. -/
 theorem vilenkinRademacher_sub [IsVilenkinSeq m] (k : ℕ) (x y : VilenkinGroup m) :
     vilenkinRademacher m k (x - y) =
       vilenkinRademacher m k x * star (vilenkinRademacher m k y) := by
   rw [sub_eq_add_neg, vilenkinRademacher_add, vilenkinRademacher_neg]
+
 /-- Every value of `vilenkinRademacher m k` is an `m k`-th root of unity. -/
 theorem vilenkinRademacher_pow_modulus (m : ℕ → ℕ) [IsVilenkinSeq m] (k : ℕ)
     (x : VilenkinGroup m) : vilenkinRademacher m k x ^ m k = 1 := by
@@ -152,6 +158,7 @@ theorem vilenkinRademacher_pow_modulus (m : ℕ → ℕ) [IsVilenkinSeq m] (k : 
   have hmul : (m k : ℂ) * (2 * ↑Real.pi * Complex.I * ↑(x k).val / ↑(m k)) =
       ↑(x k).val * (2 * ↑Real.pi * Complex.I) := by field_simp [hm0]
   rw [hmul, Complex.exp_nat_mul_two_pi_mul_I]
+
 /-- Natural scalar multiples map to powers under `vilenkinRademacher m k`. -/
 theorem vilenkinRademacher_nsmul [IsVilenkinSeq m] (k d : ℕ) (x : VilenkinGroup m) :
     vilenkinRademacher m k (d • x) = vilenkinRademacher m k x ^ d := by
@@ -188,21 +195,28 @@ end RademacherGroupProps
 /-- The $n$-th Vilenkin character $\psi_n(x) = \prod_{k < n} r_k(x)^{n_k}$ on `VilenkinGroup m`. -/
 noncomputable def vilenkinChar (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) : ℂ :=
   ∏ k ∈ Finset.range n, vilenkinRademacher m k x ^ vilenkinDigit m n k
+
 theorem vilenkinChar_def (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     vilenkinChar m n x = ∏ k ∈ Finset.range n, vilenkinRademacher m k x ^ vilenkinDigit m n k := by
   rfl
+
 @[simp] theorem vilenkinChar_zero (m : ℕ → ℕ) (x : VilenkinGroup m) : vilenkinChar m 0 x = 1 := by
   simp [vilenkinChar_def]
+
 @[simp] theorem vilenkinChar_apply_zero (m : ℕ → ℕ) (n : ℕ) : vilenkinChar m n 0 = 1 := by
   simp [vilenkinChar_def]
+
 @[simp] theorem norm_vilenkinChar (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     ‖vilenkinChar m n x‖ = 1 := by rw [vilenkinChar_def, norm_prod]; simp
+
 /-- Every Vilenkin character value is nonzero. -/
 theorem vilenkinChar_ne_zero (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     vilenkinChar m n x ≠ 0 := by intro h; have hn := norm_vilenkinChar m n x; simp [h] at hn
+
 /-- Every Vilenkin character `vilenkinChar m n` is continuous on `VilenkinGroup m`. -/
 @[fun_prop] theorem continuous_vilenkinChar (m : ℕ → ℕ) (n : ℕ) : Continuous (vilenkinChar m n) :=
   by unfold vilenkinChar; fun_prop
+
 /-- Every Vilenkin character `vilenkinChar m n` is Borel measurable on `VilenkinGroup m`. -/
 @[fun_prop] theorem measurable_vilenkinChar (m : ℕ → ℕ) (n : ℕ) : Measurable (vilenkinChar m n) :=
   by unfold vilenkinChar; fun_prop
@@ -283,21 +297,25 @@ theorem vilenkinChar_add [IsVilenkinSeq m] (n : ℕ) (x y : VilenkinGroup m) :
     vilenkinChar m n (x + y) = vilenkinChar m n x * vilenkinChar m n y := by
   rw [vilenkinChar_def, vilenkinChar_def, vilenkinChar_def, ← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun k _ ↦ by rw [vilenkinRademacher_add, mul_pow]
+
 /-- Group negation maps $\psi_n(-x)$ to the complex conjugate $\overline{\psi_n(x)}$. -/
 theorem vilenkinChar_neg [IsVilenkinSeq m] (n : ℕ) (x : VilenkinGroup m) :
     vilenkinChar m n (-x) = star (vilenkinChar m n x) :=
   mul_right_cancel₀ (vilenkinChar_ne_zero m n x) <| by
     rw [← vilenkinChar_add, neg_add_cancel, vilenkinChar_apply_zero,
       star_mul_eq_one_of_norm_eq_one (norm_vilenkinChar m n x)]
+
 /-- Character subtraction identity $\psi_n(x - y) = \psi_n(x) \overline{\psi_n(y)}$. -/
 theorem vilenkinChar_sub [IsVilenkinSeq m] (n : ℕ) (x y : VilenkinGroup m) :
     vilenkinChar m n (x - y) = vilenkinChar m n x * star (vilenkinChar m n y) := by
   rw [sub_eq_add_neg, vilenkinChar_add, vilenkinChar_neg]
+
 /-- Every Vilenkin character belongs to $L^p(G_m, \mu_m)$ for all $p \in [0, \infty]$. -/
 theorem memLp_vilenkinChar [IsVilenkinSeq m] (n : ℕ) (p : ℝ≥0∞) :
     MemLp (vilenkinChar m n) p (vilenkinMeasure m) :=
   MemLp.of_bound (measurable_vilenkinChar m n).aestronglyMeasurable 1
     (Filter.Eventually.of_forall fun x ↦ (norm_vilenkinChar m n x).le)
+
 /-- Every Vilenkin character is Haar integrable on `VilenkinGroup m`. -/
 theorem integrable_vilenkinChar [IsVilenkinSeq m] (n : ℕ) :
     Integrable (vilenkinChar m n) (vilenkinMeasure m) :=
@@ -310,6 +328,7 @@ theorem vilenkinChar_eq_of_mem_vilenkinInterval [IsVilenkinSeq m] {n N : ℕ}
   rw [vilenkinChar_eq_prod_range_of_lt hn x, vilenkinChar_eq_prod_range_of_lt hn z]
   exact Finset.prod_congr rfl fun k hk ↦ by
     simp [vilenkinRademacher_def, mem_vilenkinInterval.1 hx k (Finset.mem_range.1 hk)]
+
 /-- Subgroup triviality: whenever $n < M_N$ and $x \in I_N(0)$, $\psi_n(x) = 1$. -/
 theorem vilenkinChar_eq_one_of_mem_vilenkinZeroInterval [IsVilenkinSeq m] {n N : ℕ}
     {x : VilenkinGroup m} (hn : n < vilenkinModulus m N) (hx : x ∈ vilenkinZeroInterval m N) :
@@ -382,6 +401,7 @@ end VilenkinCharProps
 /-- The $k$-th Vilenkin--Fourier coefficient $\widehat{f}(k) = \int f(x) \overline{\psi_k(x)}$. -/
 noncomputable def vilenkinFourierCoeff (m : ℕ → ℕ) (f : VilenkinGroup m → ℂ) (k : ℕ) : ℂ :=
   ∫ x, f x * star (vilenkinChar m k x) ∂vilenkinMeasure m
+
 theorem vilenkinFourierCoeff_def (m : ℕ → ℕ) (f : VilenkinGroup m → ℂ) (k : ℕ) :
     vilenkinFourierCoeff m f k = ∫ x, f x * star (vilenkinChar m k x) ∂vilenkinMeasure m := by rfl
 
@@ -389,6 +409,7 @@ theorem vilenkinFourierCoeff_def (m : ℕ → ℕ) (f : VilenkinGroup m → ℂ)
 noncomputable def vilenkinPartialSum (m : ℕ → ℕ) (n : ℕ) (f : VilenkinGroup m → ℂ)
     (x : VilenkinGroup m) : ℂ :=
   ∑ k ∈ Finset.range n, vilenkinFourierCoeff m f k * vilenkinChar m k x
+
 theorem vilenkinPartialSum_def (m : ℕ → ℕ) (n : ℕ) (f : VilenkinGroup m → ℂ)
     (x : VilenkinGroup m) : vilenkinPartialSum m n f x =
       ∑ k ∈ Finset.range n, vilenkinFourierCoeff m f k * vilenkinChar m k x := by rfl
@@ -396,6 +417,7 @@ theorem vilenkinPartialSum_def (m : ℕ → ℕ) (n : ℕ) (f : VilenkinGroup m 
 /-- The $n$-th Vilenkin--Dirichlet kernel $D_n(x) = \sum_{k=0}^{n-1} \psi_k(x)$. -/
 noncomputable def vilenkinDirichletKernel (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) : ℂ :=
   ∑ k ∈ Finset.range n, vilenkinChar m k x
+
 theorem vilenkinDirichletKernel_def (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     vilenkinDirichletKernel m n x = ∑ k ∈ Finset.range n, vilenkinChar m k x := by rfl
 
@@ -418,15 +440,18 @@ theorem vilenkinFourierCoeff_add {f g : VilenkinGroup m → ℂ}
     vilenkinFourierCoeff m (f + g) k = vilenkinFourierCoeff m f k + vilenkinFourierCoeff m g k := by
   simp only [vilenkinFourierCoeff_def, Pi.add_apply, add_mul]
   exact integral_add (integrable_mul_star_vilenkinChar hf k) (integrable_mul_star_vilenkinChar hg k)
+
 /-- Scalar linearity of Vilenkin--Fourier coefficients. -/
 theorem vilenkinFourierCoeff_smul (m : ℕ → ℕ) (c : ℂ) (f : VilenkinGroup m → ℂ) (k : ℕ) :
     vilenkinFourierCoeff m (c • f) k = c * vilenkinFourierCoeff m f k := by
   simp only [vilenkinFourierCoeff_def, Pi.smul_apply, smul_eq_mul, mul_assoc]
   exact integral_const_mul c _
+
 /-- Negation linearity of Vilenkin--Fourier coefficients. -/
 theorem vilenkinFourierCoeff_neg (m : ℕ → ℕ) (f : VilenkinGroup m → ℂ) (k : ℕ) :
     vilenkinFourierCoeff m (-f) k = -vilenkinFourierCoeff m f k := by
   simp only [vilenkinFourierCoeff_def, Pi.neg_apply, neg_mul]; exact integral_neg _
+
 /-- Subtraction linearity of Vilenkin--Fourier coefficients for integrable functions. -/
 theorem vilenkinFourierCoeff_sub {f g : VilenkinGroup m → ℂ}
     (hf : Integrable f (vilenkinMeasure m)) (hg : Integrable g (vilenkinMeasure m)) (k : ℕ) :
@@ -441,6 +466,7 @@ theorem norm_vilenkinFourierCoeff_le_integral_norm (m : ℕ → ℕ) (f : Vilenk
 
 @[simp] theorem vilenkinPartialSum_zero (m : ℕ → ℕ) (f : VilenkinGroup m → ℂ)
     (x : VilenkinGroup m) : vilenkinPartialSum m 0 f x = 0 := by simp [vilenkinPartialSum_def]
+
 @[simp] theorem vilenkinPartialSum_zero_fun (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     vilenkinPartialSum m n 0 x = 0 := by simp [vilenkinPartialSum_def]
 
@@ -449,21 +475,25 @@ theorem vilenkinPartialSum_succ (m : ℕ → ℕ) (n : ℕ) (f : VilenkinGroup m
     (x : VilenkinGroup m) : vilenkinPartialSum m (n + 1) f x =
       vilenkinPartialSum m n f x + vilenkinFourierCoeff m f n * vilenkinChar m n x :=
   Finset.sum_range_succ _ n
+
 /-- Additivity of Vilenkin partial sums for integrable functions. -/
 theorem vilenkinPartialSum_add {f g : VilenkinGroup m → ℂ}
     (hf : Integrable f (vilenkinMeasure m)) (hg : Integrable g (vilenkinMeasure m)) (n : ℕ)
     (x : VilenkinGroup m) :
     vilenkinPartialSum m n (f + g) x = vilenkinPartialSum m n f x + vilenkinPartialSum m n g x := by
   simp [vilenkinPartialSum_def, vilenkinFourierCoeff_add hf hg, add_mul, Finset.sum_add_distrib]
+
 /-- Scalar linearity of Vilenkin partial sums. -/
 theorem vilenkinPartialSum_smul (m : ℕ → ℕ) (c : ℂ) (n : ℕ) (f : VilenkinGroup m → ℂ)
     (x : VilenkinGroup m) :
     vilenkinPartialSum m n (c • f) x = c * vilenkinPartialSum m n f x := by
   simp only [vilenkinPartialSum_def, vilenkinFourierCoeff_smul, mul_assoc, ← Finset.mul_sum]
+
 /-- Negation linearity of Vilenkin partial sums. -/
 theorem vilenkinPartialSum_neg (m : ℕ → ℕ) (n : ℕ) (f : VilenkinGroup m → ℂ)
     (x : VilenkinGroup m) : vilenkinPartialSum m n (-f) x = -vilenkinPartialSum m n f x := by
   simp [vilenkinPartialSum_def, vilenkinFourierCoeff_neg]
+
 /-- Subtraction linearity of Vilenkin partial sums for integrable functions. -/
 theorem vilenkinPartialSum_sub {f g : VilenkinGroup m → ℂ}
     (hf : Integrable f (vilenkinMeasure m)) (hg : Integrable g (vilenkinMeasure m)) (n : ℕ)
@@ -474,13 +504,16 @@ theorem vilenkinPartialSum_sub {f g : VilenkinGroup m → ℂ}
 /-- Every Vilenkin partial sum $S_n f$ is continuous on `VilenkinGroup m`. -/
 @[fun_prop] theorem continuous_vilenkinPartialSum (m : ℕ → ℕ) (n : ℕ) (f : VilenkinGroup m → ℂ) :
     Continuous (vilenkinPartialSum m n f) := by unfold vilenkinPartialSum; fun_prop
+
 /-- Every Vilenkin partial sum $S_n f$ is Borel measurable on `VilenkinGroup m`. -/
 @[fun_prop] theorem measurable_vilenkinPartialSum (m : ℕ → ℕ) (n : ℕ) (f : VilenkinGroup m → ℂ) :
     Measurable (vilenkinPartialSum m n f) := by unfold vilenkinPartialSum; fun_prop
+
 /-- Every Vilenkin partial sum $S_n f$ belongs to $L^p(G_m, \mu_m)$ for all $p \in [0, \infty]$. -/
 theorem memLp_vilenkinPartialSum [IsVilenkinSeq m] (n : ℕ) (f : VilenkinGroup m → ℂ) (p : ℝ≥0∞) :
     MemLp (vilenkinPartialSum m n f) p (vilenkinMeasure m) :=
   memLp_finsetSum _ fun k _ ↦ (memLp_vilenkinChar k p).const_mul _
+
 /-- Every Vilenkin partial sum $S_n f$ is Haar integrable on `VilenkinGroup m`. -/
 theorem integrable_vilenkinPartialSum [IsVilenkinSeq m] (n : ℕ) (f : VilenkinGroup m → ℂ) :
     Integrable (vilenkinPartialSum m n f) (vilenkinMeasure m) :=
@@ -488,8 +521,10 @@ theorem integrable_vilenkinPartialSum [IsVilenkinSeq m] (n : ℕ) (f : VilenkinG
 
 @[simp] theorem vilenkinDirichletKernel_zero (m : ℕ → ℕ) (x : VilenkinGroup m) :
     vilenkinDirichletKernel m 0 x = 0 := by simp [vilenkinDirichletKernel_def]
+
 @[simp] theorem vilenkinDirichletKernel_one (m : ℕ → ℕ) (x : VilenkinGroup m) :
     vilenkinDirichletKernel m 1 x = 1 := by simp [vilenkinDirichletKernel_def]
+
 @[simp] theorem vilenkinDirichletKernel_apply_zero (m : ℕ → ℕ) (n : ℕ) :
     vilenkinDirichletKernel m n 0 = n := by simp [vilenkinDirichletKernel_def]
 
@@ -497,12 +532,15 @@ theorem integrable_vilenkinPartialSum [IsVilenkinSeq m] (n : ℕ) (f : VilenkinG
 theorem vilenkinDirichletKernel_succ (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     vilenkinDirichletKernel m (n + 1) x =
       vilenkinDirichletKernel m n x + vilenkinChar m n x := Finset.sum_range_succ _ n
+
 /-- Every Vilenkin--Dirichlet kernel $D_n$ is continuous on `VilenkinGroup m`. -/
 @[fun_prop] theorem continuous_vilenkinDirichletKernel (m : ℕ → ℕ) (n : ℕ) :
     Continuous (vilenkinDirichletKernel m n) := by unfold vilenkinDirichletKernel; fun_prop
+
 /-- Every Vilenkin--Dirichlet kernel $D_n$ is Borel measurable on `VilenkinGroup m`. -/
 @[fun_prop] theorem measurable_vilenkinDirichletKernel (m : ℕ → ℕ) (n : ℕ) :
     Measurable (vilenkinDirichletKernel m n) := by unfold vilenkinDirichletKernel; fun_prop
+
 /-- Every Vilenkin--Dirichlet kernel $D_n$ is Haar integrable on `VilenkinGroup m`. -/
 theorem integrable_vilenkinDirichletKernel [IsVilenkinSeq m] (n : ℕ) :
     Integrable (vilenkinDirichletKernel m n) (vilenkinMeasure m) :=
@@ -689,6 +727,7 @@ theorem norm_vilenkinDirichletKernel_le_vilenkinModulus_succ [IsVilenkinSeq m] (
       (vilenkinDigit m n j : ℝ) * (vilenkinModulus m j : ℝ)) ≤
       ((vilenkinModulus m (ℓ + 1) - 1 : ℕ) : ℝ) := by exact_mod_cast hnat
   rwa [Nat.cast_sub (vilenkinModulus_pos (ℓ + 1)), Nat.cast_one] at hcast
+
 /-- Bounded-radix shell bound: on $I_\ell(0) \setminus I_{\ell+1}(0)$,
 $\|D_n(x)\| \le (\sup_k m_k) M_\ell$. -/
 theorem norm_vilenkinDirichletKernel_le_supBound_mul [IsBoundedVilenkinSeq m] (n ℓ : ℕ)
@@ -738,6 +777,7 @@ theorem integral_norm_vilenkinDirichletKernel_le [IsBoundedVilenkinSeq m] {n N :
     exact hle.trans ((mul_le_mul_of_nonneg_right hmeas_le (by positivity)).trans_eq
       (by field_simp [hM0]))
   linarith
+
 /-- Order-indexed logarithmic $L^1$ bound for $n \ge 1$ on a bounded Vilenkin group:
 $\int_{G_m} \|D_n(x)\|\,d\mu_m(x) \le 1 + (\sup_k m_k)(|n| + 1)$. -/
 theorem integral_norm_vilenkinDirichletKernel_le_vilenkinOrder [IsBoundedVilenkinSeq m] {n : ℕ}
@@ -828,6 +868,7 @@ theorem integral_vilenkinChar_mul_star [IsVilenkinSeq m] (n ℓ : ℕ) :
 theorem integral_vilenkinChar [IsVilenkinSeq m] (n : ℕ) :
     ∫ x, vilenkinChar m n x ∂vilenkinMeasure m = if n = 0 then 1 else 0 := by
   simpa using integral_vilenkinChar_mul_star (m := m) n 0
+
 /-- Kronecker-delta formula for Vilenkin--Fourier coefficients of a Vilenkin character. -/
 @[simp] theorem vilenkinFourierCoeff_vilenkinChar [IsVilenkinSeq m] (n k : ℕ) :
     vilenkinFourierCoeff m (vilenkinChar m n) k = if n = k then 1 else 0 :=
@@ -894,11 +935,14 @@ theorem tendstoUniformly_vilenkinPartialSum_vilenkinModulus [IsVilenkinSeq m]
 /-- The $n$-th Vilenkin character realized in the Hilbert space $L^2(G_m, \mu_m)$. -/
 noncomputable def vilenkinCharLp (m : ℕ → ℕ) [IsVilenkinSeq m] (n : ℕ) :
     Lp ℂ 2 (vilenkinMeasure m) := (memLp_vilenkinChar n 2).toLp (vilenkinChar m n)
+
 theorem vilenkinCharLp_def (m : ℕ → ℕ) [IsVilenkinSeq m] (n : ℕ) :
     vilenkinCharLp m n = (memLp_vilenkinChar n 2).toLp (vilenkinChar m n) := by rfl
+
 /-- `vilenkinCharLp m n` agrees almost everywhere with `vilenkinChar m n`. -/
 theorem coeFn_vilenkinCharLp [IsVilenkinSeq m] (n : ℕ) :
     vilenkinCharLp m n =ᵐ[vilenkinMeasure m] vilenkinChar m n := (memLp_vilenkinChar n 2).coeFn_toLp
+
 /-- Inner product in $L^2(G_m, \mu_m)$ against `vilenkinCharLp m k` computes $\widehat{f}(k)$. -/
 theorem inner_vilenkinCharLp_toLp [IsVilenkinSeq m] {f : VilenkinGroup m → ℂ}
     (hf : MemLp f 2 (vilenkinMeasure m)) (k : ℕ) :
@@ -906,12 +950,14 @@ theorem inner_vilenkinCharLp_toLp [IsVilenkinSeq m] {f : VilenkinGroup m → ℂ
   rw [L2.inner_def, vilenkinFourierCoeff_def]; refine integral_congr_ae ?_
   filter_upwards [coeFn_vilenkinCharLp (m := m) k, hf.coeFn_toLp] with x hψ hf_eq
   rw [hψ, hf_eq, RCLike.inner_apply, ← Complex.star_def]
+
 /-- The Vilenkin character system `vilenkinCharLp m` is orthonormal in $L^2(G_m, \mu_m)$. -/
 theorem orthonormal_vilenkinCharLp [IsVilenkinSeq m] : Orthonormal ℂ (vilenkinCharLp m) := by
   rw [orthonormal_iff_ite]; intro i j
   rw [vilenkinCharLp_def m j, inner_vilenkinCharLp_toLp (memLp_vilenkinChar j 2) i,
     vilenkinFourierCoeff_vilenkinChar]
   split_ifs with h1 h2 <;> first | rfl | omega
+
 /-- Representation of `(memLp_vilenkinPartialSum n f 2).toLp` as a sum in $L^2(G_m, \mu_m)$. -/
 theorem toLp_vilenkinPartialSum [IsVilenkinSeq m] (n : ℕ) (f : VilenkinGroup m → ℂ) :
     (memLp_vilenkinPartialSum n f 2).toLp (vilenkinPartialSum m n f) =
@@ -965,6 +1011,7 @@ theorem topologicalClosure_span_vilenkinCharLp [IsVilenkinSeq m] :
 noncomputable def vilenkinHilbertBasis (m : ℕ → ℕ) [IsVilenkinSeq m] :
     HilbertBasis ℕ ℂ (Lp ℂ 2 (vilenkinMeasure m)) :=
   HilbertBasis.mk orthonormal_vilenkinCharLp (topologicalClosure_span_vilenkinCharLp (m := m)).ge
+
 @[simp] theorem coe_vilenkinHilbertBasis [IsVilenkinSeq m] :
     ⇑(vilenkinHilbertBasis m) = vilenkinCharLp m :=
   HilbertBasis.coe_mk orthonormal_vilenkinCharLp _
@@ -974,11 +1021,13 @@ theorem vilenkinHilbertBasis_repr_apply [IsVilenkinSeq m] {f : VilenkinGroup m �
     (hf : MemLp f 2 (vilenkinMeasure m)) (k : ℕ) :
     (vilenkinHilbertBasis m).repr (hf.toLp f) k = vilenkinFourierCoeff m f k := by
   rw [HilbertBasis.repr_apply_apply, coe_vilenkinHilbertBasis, inner_vilenkinCharLp_toLp]
+
 /-- Unconditional $L^2$ expansion $f = \sum_{k=0}^\infty \widehat{f}(k) \psi_k$ in $L^2(G_m)$. -/
 theorem hasSum_vilenkinFourierCoeff_smul [IsVilenkinSeq m] {f : VilenkinGroup m → ℂ}
     (hf : MemLp f 2 (vilenkinMeasure m)) :
     HasSum (fun k ↦ vilenkinFourierCoeff m f k • vilenkinCharLp m k) (hf.toLp f) := by
   simpa [vilenkinHilbertBasis_repr_apply hf] using (vilenkinHilbertBasis m).hasSum_repr (hf.toLp f)
+
 /-- $L^2(G_m, \mu_m)$ norm convergence $S_n f \to f$ as $n \to \infty$ for $f \in L^2(G_m)$. -/
 theorem tendsto_vilenkinPartialSum_Lp_two [IsVilenkinSeq m] {f : VilenkinGroup m → ℂ}
     (hf : MemLp f 2 (vilenkinMeasure m)) : Filter.Tendsto
@@ -1004,6 +1053,7 @@ theorem hasSum_norm_vilenkinFourierCoeff_sq [IsVilenkinSeq m] {f : VilenkinGroup
     rw [hx, RCLike.inner_apply, Complex.mul_conj, Complex.normSq_eq_norm_sq,
       Complex.reCLM_apply, Complex.ofReal_re]
   rwa [hterm, hrhs] at hre
+
 /-- Parseval's identity (`tsum` form): $\sum_{k=0}^\infty |\widehat{f}(k)|^2 = \int \|f\|^2$. -/
 theorem tsum_norm_vilenkinFourierCoeff_sq_eq [IsVilenkinSeq m] {f : VilenkinGroup m → ℂ}
     (hf : MemLp f 2 (vilenkinMeasure m)) :

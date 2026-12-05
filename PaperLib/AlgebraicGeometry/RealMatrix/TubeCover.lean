@@ -485,6 +485,7 @@ noncomputable instance instGroupSO2RhoCover (ρ : ℕ) [NeZero ρ] : Group (SO2R
     ring
 
 @[simp] theorem so2RhoCover_one_val (ρ : ℕ) [NeZero ρ] : (1 : SO2RhoCover ρ).val = 1 := rfl
+
 @[simp] theorem so2RhoCover_one_phase (ρ : ℕ) [NeZero ρ] : (1 : SO2RhoCover ρ).phase = 0 := rfl
 
 @[simp] theorem so2RhoCover_mul_val {ρ : ℕ} [NeZero ρ] (x y : SO2RhoCover ρ) :

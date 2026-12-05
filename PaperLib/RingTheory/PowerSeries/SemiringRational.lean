@@ -32,15 +32,20 @@ variable {R : Type*} [Semiring R]
 
 /-- A formal power series is *proper* (or *quasiregular*) if its constant coefficient is zero. -/
 def IsProper (f : PowerSeries R) : Prop := constantCoeff f = 0
+
 theorem isProper_def (f : PowerSeries R) : IsProper f ↔ constantCoeff f = 0 := Iff.rfl
+
 @[simp, grind =]
 theorem isProper_iff (f : PowerSeries R) : IsProper f ↔ constantCoeff f = 0 := Iff.rfl
+
 theorem isProper_iff_coeff_zero (f : PowerSeries R) : IsProper f ↔ coeff 0 f = 0 := by
   rw [isProper_iff, coeff_zero_eq_constantCoeff_apply]
+
 theorem IsProper.coeff_zero {f : PowerSeries R} (hf : IsProper f) : coeff 0 f = 0 :=
   (isProper_iff_coeff_zero f).mp hf
 
 theorem isProper_zero : IsProper (0 : PowerSeries R) := by simp [isProper_iff]
+
 theorem isProper_X : IsProper (X : PowerSeries R) := by simp [isProper_iff]
 
 /-- Proper formal power series are closed under addition. -/
@@ -90,14 +95,18 @@ theorem IsProper.coeff_pow_eq_zero_of_lt {f : PowerSeries R} (hf : IsProper f)
 /-- The proper part of a formal power series, obtained by zeroing out its constant term. -/
 noncomputable def properPart (f : PowerSeries R) : PowerSeries R :=
   mk fun n ↦ if n = 0 then 0 else coeff n f
+
 theorem properPart_def (f : PowerSeries R) :
     properPart f = mk fun n ↦ if n = 0 then 0 else coeff n f := rfl
+
 @[simp, grind =]
 theorem coeff_properPart (f : PowerSeries R) (n : ℕ) :
     coeff n (properPart f) = if n = 0 then 0 else coeff n f := coeff_mk n _
+
 @[simp]
 theorem constantCoeff_properPart (f : PowerSeries R) : constantCoeff (properPart f) = 0 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_properPart, ite_eq_left rfl]
+
 theorem isProper_properPart (f : PowerSeries R) : IsProper (properPart f) :=
   constantCoeff_properPart f
 
@@ -174,13 +183,17 @@ variable {R : Type*} [Semiring R]
 truncation `∑_{k ≤ n} coeff n (f^k)` at degree `n`. -/
 noncomputable def quasiInv (f : PowerSeries R) : PowerSeries R :=
   mk fun n ↦ ∑ k ∈ Finset.range (n + 1), coeff n (f ^ k)
+
 theorem quasiInv_def (f : PowerSeries R) :
     quasiInv f = mk fun n ↦ ∑ k ∈ Finset.range (n + 1), coeff n (f ^ k) := rfl
+
 @[simp, grind =]
 theorem coeff_quasiInv (f : PowerSeries R) (n : ℕ) :
     coeff n (quasiInv f) = ∑ k ∈ Finset.range (n + 1), coeff n (f ^ k) := coeff_mk n _
+
 @[simp] theorem constantCoeff_quasiInv (f : PowerSeries R) : constantCoeff (quasiInv f) = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_quasiInv]; simp
+
 @[simp] theorem quasiInv_zero : quasiInv (0 : PowerSeries R) = 1 := by
   ext (_ | n); · simp
   · rw [coeff_quasiInv, coeff_one, ite_eq_right (Nat.succ_ne_zero n)]
@@ -287,6 +300,7 @@ namespace AlgMonomial
 noncomputable def eval {R : Type*} [Semiring R] {n : ℕ} (m : AlgMonomial R n)
     (S : Fin n → PowerSeries R) : PowerSeries R :=
   C m.prefixCoeff * (m.factors.map fun p ↦ S p.1 * C p.2).prod * X ^ m.sDeg
+
 theorem eval_def {R : Type*} [Semiring R] {n : ℕ} (m : AlgMonomial R n)
     (S : Fin n → PowerSeries R) :
     m.eval S = C m.prefixCoeff * (m.factors.map fun p ↦ S p.1 * C p.2).prod * X ^ m.sDeg := rfl
@@ -295,9 +309,11 @@ theorem eval_def {R : Type*} [Semiring R] {n : ℕ} (m : AlgMonomial R n)
 `sDeg = 0`) nor an unguarded degree-1 term (`factors.length = 1`, `sDeg = 0`). -/
 def IsProperMonomial {R : Type*} {n : ℕ} (m : AlgMonomial R n) : Prop :=
   ¬ (m.factors = [] ∧ m.sDeg = 0) ∧ ¬ (m.factors.length = 1 ∧ m.sDeg = 0)
+
 theorem isProperMonomial_def {R : Type*} {n : ℕ} (m : AlgMonomial R n) :
     m.IsProperMonomial ↔ ¬ (m.factors = [] ∧ m.sDeg = 0) ∧ ¬ (m.factors.length = 1 ∧ m.sDeg = 0) :=
   Iff.rfl
+
 @[simp, grind =]
 theorem isProperMonomial_iff {R : Type*} {n : ℕ} (m : AlgMonomial R n) :
     m.IsProperMonomial ↔ 0 < m.sDeg ∨ 2 ≤ m.factors.length := by
@@ -309,9 +325,11 @@ theorem isProperMonomial_iff {R : Type*} {n : ℕ} (m : AlgMonomial R n) :
 right-monic indeterminate factor `X_j`. -/
 def IsLinearMonomial {R : Type*} [One R] {n : ℕ} (m : AlgMonomial R n) : Prop :=
   m.factors = [] ∨ (m.factors.length = 1 ∧ ∀ p ∈ m.factors, p.2 = 1)
+
 theorem isLinearMonomial_def {R : Type*} [One R] {n : ℕ} (m : AlgMonomial R n) :
     m.IsLinearMonomial ↔ m.factors = [] ∨ (m.factors.length = 1 ∧ ∀ p ∈ m.factors, p.2 = 1) :=
   Iff.rfl
+
 @[simp, grind =]
 theorem isLinearMonomial_iff {R : Type*} [One R] {n : ℕ} (m : AlgMonomial R n) :
     m.IsLinearMonomial ↔ m.factors = [] ∨ ∃ j : Fin n, m.factors = [(j, 1)] := by
@@ -324,10 +342,13 @@ theorem isLinearMonomial_iff {R : Type*} [One R] {n : ℕ} (m : AlgMonomial R n)
 /-- Push forward an algebraic monomial along a semiring homomorphism `φ : R →+* S`. -/
 def map {R S : Type*} [Semiring R] [Semiring S] {n : ℕ} (φ : R →+* S) (m : AlgMonomial R n) :
     AlgMonomial S n := ⟨φ m.prefixCoeff, m.factors.map fun p ↦ (p.1, φ p.2), m.sDeg⟩
+
 @[simp] theorem map_prefixCoeff {R S : Type*} [Semiring R] [Semiring S] {n : ℕ} (φ : R →+* S)
     (m : AlgMonomial R n) : (m.map φ).prefixCoeff = φ m.prefixCoeff := rfl
+
 @[simp] theorem map_factors {R S : Type*} [Semiring R] [Semiring S] {n : ℕ} (φ : R →+* S)
     (m : AlgMonomial R n) : (m.map φ).factors = m.factors.map fun p ↦ (p.1, φ p.2) := rfl
+
 @[simp] theorem map_sDeg {R S : Type*} [Semiring R] [Semiring S] {n : ℕ} (φ : R →+* S)
     (m : AlgMonomial R n) : (m.map φ).sDeg = m.sDeg := rfl
 
@@ -416,6 +437,7 @@ namespace ProperAlgEquations
 noncomputable def evalRow {R : Type*} [Semiring R] {n : ℕ} (E : ProperAlgEquations R n)
     (i : Fin n) (S : Fin n → PowerSeries R) : PowerSeries R :=
   ((E.rhs i).map fun m ↦ m.eval S).sum
+
 theorem evalRow_def {R : Type*} [Semiring R] {n : ℕ} (E : ProperAlgEquations R n)
     (i : Fin n) (S : Fin n → PowerSeries R) :
     E.evalRow i S = ((E.rhs i).map fun m ↦ m.eval S).sum := rfl
@@ -423,8 +445,10 @@ theorem evalRow_def {R : Type*} [Semiring R] {n : ℕ} (E : ProperAlgEquations R
 /-- A proper algebraic equation family is *left-linear* if all its monomials are left-linear. -/
 def IsLinear {R : Type*} [One R] {n : ℕ} (E : ProperAlgEquations R n) : Prop :=
   ∀ i, ∀ m ∈ E.rhs i, m.IsLinearMonomial
+
 theorem isLinear_def {R : Type*} [One R] {n : ℕ} (E : ProperAlgEquations R n) :
     E.IsLinear ↔ ∀ i, ∀ m ∈ E.rhs i, m.IsLinearMonomial := Iff.rfl
+
 @[simp, grind =]
 theorem isLinear_iff {R : Type*} [One R] {n : ℕ} (E : ProperAlgEquations R n) :
     E.IsLinear ↔ ∀ i, ∀ m ∈ E.rhs i, m.IsLinearMonomial := Iff.rfl
@@ -544,9 +568,11 @@ of the proper solution of a linear proper algebraic equation family over `R[X]`.
 def IsSemiringRational {R : Type*} [Semiring R] (f : PowerSeries R) : Prop :=
   ∃ n : ℕ, ∃ _ : NeZero n, ∃ E : ProperAlgEquations R n,
     E.IsLinear ∧ E.solution 0 = properPart f
+
 theorem isSemiringRational_def {R : Type*} [Semiring R] (f : PowerSeries R) :
     IsSemiringRational f ↔ ∃ n : ℕ, ∃ _ : NeZero n, ∃ E : ProperAlgEquations R n,
       E.IsLinear ∧ E.solution 0 = properPart f := Iff.rfl
+
 @[simp, grind =]
 theorem isSemiringRational_iff {R : Type*} [Semiring R] (f : PowerSeries R) :
     IsSemiringRational f ↔ ∃ n : ℕ, ∃ _ : NeZero n, ∃ E : ProperAlgEquations R n,
@@ -556,9 +582,11 @@ theorem isSemiringRational_iff {R : Type*} [Semiring R] (f : PowerSeries R) :
 of the proper solution of a proper algebraic equation family over `R[X]`. -/
 def IsSemiringAlgebraic {R : Type*} [Semiring R] (f : PowerSeries R) : Prop :=
   ∃ n : ℕ, ∃ _ : NeZero n, ∃ E : ProperAlgEquations R n, E.solution 0 = properPart f
+
 theorem isSemiringAlgebraic_def {R : Type*} [Semiring R] (f : PowerSeries R) :
     IsSemiringAlgebraic f ↔
       ∃ n : ℕ, ∃ _ : NeZero n, ∃ E : ProperAlgEquations R n, E.solution 0 = properPart f := Iff.rfl
+
 @[simp, grind =]
 theorem isSemiringAlgebraic_iff {R : Type*} [Semiring R] (f : PowerSeries R) :
     IsSemiringAlgebraic f ↔
@@ -975,6 +1003,7 @@ def rationalSubsemiring (R : Type*) [Semiring R] : Subsemiring (PowerSeries R) w
 
 theorem rationalSubsemiring_def (R : Type*) [Semiring R] :
     (rationalSubsemiring R : Set (PowerSeries R)) = {f | IsSemiringRational f} := rfl
+
 @[simp, grind =]
 theorem mem_rationalSubsemiring_iff {R : Type*} [Semiring R] (f : PowerSeries R) :
     f ∈ rationalSubsemiring R ↔ IsSemiringRational f := Iff.rfl
@@ -1050,9 +1079,12 @@ end RationalClosure
 section Witnesses
 
 example : IsProper (X : PowerSeries ℤ) := isProper_X
+
 example : ¬ IsProper (1 : PowerSeries ℤ) := by simp [isProper_iff]
+
 example : IsSemiringRational (quasiInv (X : PowerSeries ℤ)) :=
   isSemiringRational_X.quasiInv isProper_X
+
 example : IsSemiringAlgebraic (X : PowerSeries ℤ) :=
   isSemiringRational_X.isSemiringAlgebraic
 

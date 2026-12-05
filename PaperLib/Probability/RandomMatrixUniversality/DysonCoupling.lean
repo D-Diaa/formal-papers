@@ -333,16 +333,20 @@ theorem gaussEnsembleMeasure_l2_opNorm_moment (N p : ℕ) {b : ℝ} (hb : 0 < b)
 def ouVarianceMatrix {N : ℕ} (S₀ : Matrix (Fin N) (Fin N) ℝ) (t : ℝ) :
     Matrix (Fin N) (Fin N) ℝ :=
   Real.exp (-t) • S₀ + (1 - Real.exp (-t)) • goeVarianceMatrix N
+
 /-- Definitional expansion of `ouVarianceMatrix`. -/
 theorem ouVarianceMatrix_def {N : ℕ} (S₀ : Matrix (Fin N) (Fin N) ℝ) (t : ℝ) :
     ouVarianceMatrix S₀ t = Real.exp (-t) • S₀ + (1 - Real.exp (-t)) • goeVarianceMatrix N := (rfl)
+
 /-- At `t = 0`, `ouVarianceMatrix S₀ 0 = S₀`. -/
 @[simp] theorem ouVarianceMatrix_zero {N : ℕ} (S₀ : Matrix (Fin N) (Fin N) ℝ) :
     ouVarianceMatrix S₀ 0 = S₀ := by simp [ouVarianceMatrix_def]
+
 /-- For `S₀ = goeVarianceMatrix N`, `ouVarianceMatrix` is constant in `t`. -/
 @[simp] theorem ouVarianceMatrix_goe (N : ℕ) (t : ℝ) :
     ouVarianceMatrix (goeVarianceMatrix N) t = goeVarianceMatrix N := by
   rw [ouVarianceMatrix_def, ← add_smul, add_sub_cancel, one_smul]
+
 /-- Uniform entrywise bounds for `ouVarianceMatrix S₀ t` when `t ≥ 0` and `a ≤ S₀ i j ≤ b`. -/
 theorem ouVarianceMatrix_bounds {N : ℕ} {S₀ : Matrix (Fin N) (Fin N) ℝ}
     {a b t : ℝ} (ht : 0 ≤ t) (hS₀ : ∀ i j : Fin N, a ≤ S₀ i j ∧ S₀ i j ≤ b) (i j : Fin N) :
@@ -383,12 +387,14 @@ def coupledOUMeasure {N : ℕ} (S₀ : Matrix (Fin N) (Fin N) ℝ) (M : ℕ) :
     Measure (CoupledOUSpace N M) :=
   (gaussEnsembleMeasure S₀).prod
     ((gaussianMatrixMeasure N).prod (Measure.pi fun _ : Fin M ↦ gaussianMatrixMeasure N))
+
 /-- Definitional expansion of `coupledOUMeasure`. -/
 theorem coupledOUMeasure_def {N : ℕ} (S₀ : Matrix (Fin N) (Fin N) ℝ) (M : ℕ) :
     coupledOUMeasure S₀ M =
       (gaussEnsembleMeasure S₀).prod
         ((gaussianMatrixMeasure N).prod (Measure.pi fun _ : Fin M ↦ gaussianMatrixMeasure N)) :=
   (rfl)
+
 /-- `coupledOUMeasure S₀ M` is a probability measure. -/
 instance isProbabilityMeasure_coupledOUMeasure {N : ℕ} (S₀ : Matrix (Fin N) (Fin N) ℝ) (M : ℕ) :
     IsProbabilityMeasure (coupledOUMeasure S₀ M) := by
@@ -424,9 +430,11 @@ def coupledOUW {N : ℕ} (T : ℝ) (M : ℕ) :
 /-- Step-zero identity for `coupledOUH`. -/
 @[simp] theorem coupledOUH_zero {N : ℕ} (T : ℝ) (M : ℕ) (ω : CoupledOUSpace N M) :
     coupledOUH T M 0 ω = symmRealMatrixOfCoords ω.1 := (rfl)
+
 /-- Step-zero identity for `coupledOUW`. -/
 @[simp] theorem coupledOUW_zero {N : ℕ} (T : ℝ) (M : ℕ) (ω : CoupledOUSpace N M) :
     coupledOUW T M 0 ω = goeScaledMatrix N ω.2.1 := (rfl)
+
 /-- Recursive step identity for `coupledOUH` (`k < M`). -/
 theorem coupledOUH_succ {N : ℕ} (T : ℝ) {M k : ℕ} (hk : k < M) (ω : CoupledOUSpace N M) :
     coupledOUH T M (k + 1) ω =
@@ -435,6 +443,7 @@ theorem coupledOUH_succ {N : ℕ} (T : ℝ) {M k : ℕ} (hk : k < M) (ω : Coupl
       Real.exp (-h / 2) • coupledOUH T M k ω +
         Real.sqrt (1 - Real.exp (-h)) • (U * goeScaledMatrix N (ω.2.2 ⟨k, hk⟩) * Uᵀ) := by
   simp [coupledOUH, hk]
+
 /-- Recursive step identity for `coupledOUW` (`k < M`). -/
 theorem coupledOUW_succ {N : ℕ} (T : ℝ) {M k : ℕ} (hk : k < M) (ω : CoupledOUSpace N M) :
     coupledOUW T M (k + 1) ω =
@@ -443,6 +452,7 @@ theorem coupledOUW_succ {N : ℕ} (T : ℝ) {M k : ℕ} (hk : k < M) (ω : Coupl
       Real.exp (-h / 2) • coupledOUW T M k ω +
         Real.sqrt (1 - Real.exp (-h)) • (V * goeScaledMatrix N (ω.2.2 ⟨k, hk⟩) * Vᵀ) := by
   simp [coupledOUW, hk]
+
 /-- `coupledOUH T M k ω` is symmetric (`IsHermitian`) for all `k, ω`. -/
 theorem isHermitian_coupledOUH {N : ℕ} (T : ℝ) (M : ℕ) :
     ∀ k ω, (coupledOUH (N := N) T M k ω).IsHermitian
@@ -454,6 +464,7 @@ theorem isHermitian_coupledOUH {N : ℕ} (T : ℝ) (M : ℕ) :
         ((isHermitian_conj_orthogonal (isHermitian_goeScaledMatrix N _)).smul
           (by simp [IsSelfAdjoint]))
     · simpa [coupledOUH, hk] using isHermitian_coupledOUH T M k ω
+
 /-- `coupledOUW T M k ω` is symmetric (`IsHermitian`) for all `k, ω`. -/
 theorem isHermitian_coupledOUW {N : ℕ} (T : ℝ) (M : ℕ) :
     ∀ k ω, (coupledOUW (N := N) T M k ω).IsHermitian
@@ -833,6 +844,7 @@ end CoupledOULawHelpers
     · have heq : coupledOUH (N := N) T M (k + 1) = coupledOUH T M k := by
         funext ω; simp [coupledOUH, hk]
       rw [heq]; exact measurable_coupledOUH T M k
+
 /-- `coupledOUW T M k` is measurable for all `k`. -/
 @[fun_prop] theorem measurable_coupledOUW {N : ℕ} (T : ℝ) (M : ℕ) :
     ∀ k, Measurable (coupledOUW (N := N) T M k)

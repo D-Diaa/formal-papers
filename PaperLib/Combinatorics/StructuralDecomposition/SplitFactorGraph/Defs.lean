@@ -72,31 +72,41 @@ theorem isTwoSwitchQuad_iff {a b x y : V} :
 /-- The four vertices of a 2-switch quadruple are duplicate-free. -/
 theorem IsTwoSwitchQuad.nodup {a b x y : V} (h : G.IsTwoSwitchQuad a b x y) :
     [a, b, x, y].Nodup := h.1
+
 /-- The first pair `(a, b)` of a 2-switch quadruple is an edge of `G`. -/
 theorem IsTwoSwitchQuad.adj_ab {a b x y : V} (h : G.IsTwoSwitchQuad a b x y) : G.Adj a b := h.2.1
+
 /-- The second pair `(x, y)` of a 2-switch quadruple is an edge of `G`. -/
 theorem IsTwoSwitchQuad.adj_xy {a b x y : V} (h : G.IsTwoSwitchQuad a b x y) : G.Adj x y := h.2.2.1
+
 /-- The cross pair `(a, x)` of a 2-switch quadruple is a non-edge of `G`. -/
 theorem IsTwoSwitchQuad.not_adj_ax {a b x y : V} (h : G.IsTwoSwitchQuad a b x y) :
     ¬ G.Adj a x := h.2.2.2.1
+
 /-- The cross pair `(b, y)` of a 2-switch quadruple is a non-edge of `G`. -/
 theorem IsTwoSwitchQuad.not_adj_by {a b x y : V} (h : G.IsTwoSwitchQuad a b x y) :
     ¬ G.Adj b y := h.2.2.2.2
+
 /-- Distinctness of `a` and `b` in a 2-switch quadruple. -/
 theorem IsTwoSwitchQuad.ne_ab {a b x y : V} (h : G.IsTwoSwitchQuad a b x y) : a ≠ b :=
   (ne_of_nodup_four h.nodup).1
+
 /-- Distinctness of `a` and `x` in a 2-switch quadruple. -/
 theorem IsTwoSwitchQuad.ne_ax {a b x y : V} (h : G.IsTwoSwitchQuad a b x y) : a ≠ x :=
   (ne_of_nodup_four h.nodup).2.1
+
 /-- Distinctness of `a` and `y` in a 2-switch quadruple. -/
 theorem IsTwoSwitchQuad.ne_ay {a b x y : V} (h : G.IsTwoSwitchQuad a b x y) : a ≠ y :=
   (ne_of_nodup_four h.nodup).2.2.1
+
 /-- Distinctness of `b` and `x` in a 2-switch quadruple. -/
 theorem IsTwoSwitchQuad.ne_bx {a b x y : V} (h : G.IsTwoSwitchQuad a b x y) : b ≠ x :=
   (ne_of_nodup_four h.nodup).2.2.2.1
+
 /-- Distinctness of `b` and `y` in a 2-switch quadruple. -/
 theorem IsTwoSwitchQuad.ne_by {a b x y : V} (h : G.IsTwoSwitchQuad a b x y) : b ≠ y :=
   (ne_of_nodup_four h.nodup).2.2.2.2.1
+
 /-- Distinctness of `x` and `y` in a 2-switch quadruple. -/
 theorem IsTwoSwitchQuad.ne_xy {a b x y : V} (h : G.IsTwoSwitchQuad a b x y) : x ≠ y :=
   (ne_of_nodup_four h.nodup).2.2.2.2.2

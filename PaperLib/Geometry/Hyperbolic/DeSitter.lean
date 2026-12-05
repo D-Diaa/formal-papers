@@ -33,14 +33,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 private lemma lorentzForm_add_left (u v w : ℝ × E) :
     lorentzForm (u + v) w = lorentzForm u w + lorentzForm v w := by simp [lorentzForm_apply]
+
 private lemma lorentzForm_sub_left (u v w : ℝ × E) :
     lorentzForm (u - v) w = lorentzForm u w - lorentzForm v w := by simp [lorentzForm_apply]
+
 private lemma lorentzForm_smul_left (c : ℝ) (u v : ℝ × E) :
     lorentzForm (c • u) v = c * lorentzForm u v := by simp [lorentzForm_apply]
+
 private lemma lorentzForm_add_right (u v w : ℝ × E) :
     lorentzForm u (v + w) = lorentzForm u v + lorentzForm u w := map_add (lorentzForm u) v w
+
 private lemma lorentzForm_sub_right (u v w : ℝ × E) :
     lorentzForm u (v - w) = lorentzForm u v - lorentzForm u w := map_sub (lorentzForm u) v w
+
 private lemma lorentzForm_smul_right (c : ℝ) (u v : ℝ × E) :
     lorentzForm u (c • v) = c * lorentzForm u v := by simp [lorentzForm_apply]
 
@@ -55,6 +60,7 @@ variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- **De Sitter space** `{x ∈ ℝ × E | lorentzForm x x = 1}` of unit spacelike vectors in `ℝ × E`. -/
 @[expose]
 def deSitterSpace : Set (ℝ × E) := {x | lorentzForm x x = 1}
+
 lemma deSitterSpace_def : deSitterSpace E = {x : ℝ × E | lorentzForm x x = 1} := rfl
 
 variable {E}
@@ -133,24 +139,30 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Two vectors `x, y : ℝ × E` are **de Sitter spacelike separated** if `|lorentzForm x y| < 1`. -/
 @[expose]
 def AreDeSitterSpacelike (x y : ℝ × E) : Prop := |lorentzForm x y| < 1
+
 lemma areDeSitterSpacelike_def (x y : ℝ × E) :
     AreDeSitterSpacelike x y = (|lorentzForm x y| < 1) := rfl
+
 @[grind =] theorem areDeSitterSpacelike_iff {x y : ℝ × E} :
     AreDeSitterSpacelike x y ↔ |lorentzForm x y| < 1 := Iff.rfl
 
 /-- Two vectors `x, y : ℝ × E` are **de Sitter lightlike separated** if `lorentzForm x y = 1`. -/
 @[expose]
 def AreDeSitterLightlike (x y : ℝ × E) : Prop := lorentzForm x y = 1
+
 lemma areDeSitterLightlike_def (x y : ℝ × E) :
     AreDeSitterLightlike x y = (lorentzForm x y = 1) := rfl
+
 @[grind =] theorem areDeSitterLightlike_iff {x y : ℝ × E} :
     AreDeSitterLightlike x y ↔ lorentzForm x y = 1 := Iff.rfl
 
 /-- Two vectors `x, y : ℝ × E` are **de Sitter timelike separated** if `1 < |lorentzForm x y|`. -/
 @[expose]
 def AreDeSitterTimelike (x y : ℝ × E) : Prop := 1 < |lorentzForm x y|
+
 lemma areDeSitterTimelike_def (x y : ℝ × E) :
     AreDeSitterTimelike x y = (1 < |lorentzForm x y|) := rfl
+
 @[grind =] theorem areDeSitterTimelike_iff {x y : ℝ × E} :
     AreDeSitterTimelike x y ↔ 1 < |lorentzForm x y| := Iff.rfl
 
@@ -211,6 +223,7 @@ theorem deSitter_causal_trichotomy {x y : ℝ × E} (h : lorentzForm x y ≠ -1)
 /-- Intrinsic **de Sitter spacelike distance** `arccos (lorentzForm x y)`. -/
 @[expose]
 noncomputable def deSitterSpacelikeDist (x y : ℝ × E) : ℝ := Real.arccos (lorentzForm x y)
+
 lemma deSitterSpacelikeDist_def (x y : ℝ × E) :
     deSitterSpacelikeDist x y = Real.arccos (lorentzForm x y) := rfl
 
@@ -240,6 +253,7 @@ theorem cos_deSitterSpacelikeDist {x y : ℝ × E} (h : |lorentzForm x y| ≤ 1)
 /-- Intrinsic **de Sitter timelike separation** `arcosh |lorentzForm x y|`. -/
 @[expose]
 noncomputable def deSitterTimelikeDist (x y : ℝ × E) : ℝ := Real.arcosh |lorentzForm x y|
+
 lemma deSitterTimelikeDist_def (x y : ℝ × E) :
     deSitterTimelikeDist x y = Real.arcosh |lorentzForm x y| := rfl
 
@@ -276,8 +290,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 @[expose]
 noncomputable def deSitterRightHypotenuse (c a : ℝ) : ℝ :=
   Real.arccos (Real.cos c * Real.cosh a)
+
 lemma deSitterRightHypotenuse_def (c a : ℝ) :
     deSitterRightHypotenuse c a = Real.arccos (Real.cos c * Real.cosh a) := rfl
+
 @[simp] theorem deSitterRightHypotenuse_zero_right {c : ℝ} (hc0 : 0 ≤ c) (hcpi : c ≤ Real.pi) :
     deSitterRightHypotenuse c 0 = c := by
   rw [deSitterRightHypotenuse_def, Real.cosh_zero, mul_one, Real.arccos_cos hc0 hcpi]
@@ -434,21 +450,27 @@ def minkowskiReflect : (ℝ × E) ≃ₗ[ℝ] (ℝ × E) where
   map_smul' c x := Prod.ext (mul_neg c x.1).symm rfl
 
 lemma minkowskiReflect_def (x : ℝ × E) : minkowskiReflect x = (-x.1, x.2) := rfl
+
 @[simp, grind =] theorem minkowskiReflect_apply (x : ℝ × E) :
     minkowskiReflect x = (-x.1, x.2) := rfl
+
 /-- `minkowskiReflect` is an involution. -/
 theorem minkowskiReflect_involutive (x : ℝ × E) :
     minkowskiReflect (minkowskiReflect x) = x := minkowskiReflect.left_inv x
+
 /-- `minkowskiReflect` fixes `0`. -/
 theorem minkowskiReflect_zero :
     minkowskiReflect (0 : ℝ × E) = 0 := minkowskiReflect.map_zero
+
 /-- `minkowskiReflect` distributes over addition. -/
 theorem minkowskiReflect_add (x y : ℝ × E) :
     minkowskiReflect (x + y) = minkowskiReflect x + minkowskiReflect y :=
   minkowskiReflect.map_add x y
+
 /-- `minkowskiReflect` commutes with scalar multiplication. -/
 theorem minkowskiReflect_smul (c : ℝ) (x : ℝ × E) :
     minkowskiReflect (c • x) = c • minkowskiReflect x := minkowskiReflect.map_smul c x
+
 /-- `minkowskiReflect` commutes with negation. -/
 theorem minkowskiReflect_neg (x : ℝ × E) :
     minkowskiReflect (-x) = -minkowskiReflect x := minkowskiReflect.map_neg x
@@ -469,6 +491,7 @@ sphere in `ℝ × E`. -/
 @[expose]
 noncomputable def minkowskiToSphere (x : ℝ × E) : ℝ × E :=
   (Real.sqrt (x.1 ^ 2 + ‖x.2‖ ^ 2))⁻¹ • x
+
 lemma minkowskiToSphere_def (x : ℝ × E) :
     minkowskiToSphere x = (Real.sqrt (x.1 ^ 2 + ‖x.2‖ ^ 2))⁻¹ • x := rfl
 
@@ -609,8 +632,10 @@ theorem image_minkowskiToSphere_positiveLightCone :
 /-- The **Lorentzian polar dual** `{y ∈ ℝ × E | ∀ x ∈ S, lorentzForm x y ≤ 0}` of `S ⊆ ℝ × E`. -/
 @[expose]
 def lorentzPolar (S : Set (ℝ × E)) : Set (ℝ × E) := {y | ∀ x ∈ S, lorentzForm x y ≤ 0}
+
 lemma lorentzPolar_def (S : Set (ℝ × E)) :
     lorentzPolar S = {y : ℝ × E | ∀ x ∈ S, lorentzForm x y ≤ 0} := rfl
+
 @[grind =] theorem mem_lorentzPolar_iff {S : Set (ℝ × E)} {y : ℝ × E} :
     y ∈ lorentzPolar S ↔ ∀ x ∈ S, lorentzForm x y ≤ 0 := Iff.rfl
 

@@ -382,23 +382,27 @@ theorem isWeakHomotopyEquivalence_id (X : BasedTopologicalSpace.{u}) :
     (𝟙 X : X ⟶ X).toContinuousMap.IsWeakHomotopyEquivalence := by
   rw [id_eq_hom_id, TauCeti.BasedTopologicalSpace.Hom.toContinuousMap_id]
   exact ContinuousMap.IsWeakHomotopyEquivalence.id
+
 private theorem isWeakHomotopyEquivalence_comp {X Y Z : BasedTopologicalSpace.{u}} {f : X ⟶ Y}
     {g : Y ⟶ Z} (hf : f.toContinuousMap.IsWeakHomotopyEquivalence)
     (hg : g.toContinuousMap.IsWeakHomotopyEquivalence) :
     (f ≫ g).toContinuousMap.IsWeakHomotopyEquivalence := by
   rw [comp_eq_hom_comp, TauCeti.BasedTopologicalSpace.Hom.toContinuousMap_comp]; exact hg.comp hf
+
 private theorem isWeakHomotopyEquivalence_of_postcomp {X Y Z : BasedTopologicalSpace.{u}}
     {f : X ⟶ Y} {g : Y ⟶ Z} (hg : g.toContinuousMap.IsWeakHomotopyEquivalence)
     (hfg : (f ≫ g).toContinuousMap.IsWeakHomotopyEquivalence) :
     f.toContinuousMap.IsWeakHomotopyEquivalence := by
   rw [comp_eq_hom_comp, TauCeti.BasedTopologicalSpace.Hom.toContinuousMap_comp] at hfg
   exact hg.of_postcomp hfg
+
 private theorem isWeakHomotopyEquivalence_of_precomp {X Y Z : BasedTopologicalSpace.{u}}
     {f : X ⟶ Y} {g : Y ⟶ Z} (hf : f.toContinuousMap.IsWeakHomotopyEquivalence)
     (hfg : (f ≫ g).toContinuousMap.IsWeakHomotopyEquivalence) :
     g.toContinuousMap.IsWeakHomotopyEquivalence := by
   rw [comp_eq_hom_comp, TauCeti.BasedTopologicalSpace.Hom.toContinuousMap_comp] at hfg
   exact hf.of_precomp hfg
+
 private theorem isWeakHomotopyEquivalence_of_retractArrow {X Y Z W : BasedTopologicalSpace.{u}}
     {f : X ⟶ Y} {g : Z ⟶ W} (hr : RetractArrow f g)
     (hg : g.toContinuousMap.IsWeakHomotopyEquivalence) :
@@ -860,6 +864,7 @@ end IsPositiveOmegaSpectrum
 theorem levelWeakEquivalences_loopFunctor_map {E F : TopSequentialSpectrum.{u}} {f : E ⟶ F}
     (hf : levelWeakEquivalences f) : levelWeakEquivalences (loopFunctor.map f) :=
   fun n ↦ BasedTopologicalSpace.isWeakHomotopyEquivalence_loopFunctor_map (hf n)
+
 /-- `loopFunctor` preserves positive levelwise weak equivalences. -/
 theorem positiveLevelWeakEquivalences_loopFunctor_map {E F : TopSequentialSpectrum.{u}} {f : E ⟶ F}
     (hf : positiveLevelWeakEquivalences f) : positiveLevelWeakEquivalences (loopFunctor.map f) :=
@@ -869,11 +874,13 @@ theorem positiveLevelWeakEquivalences_loopFunctor_map {E F : TopSequentialSpectr
 theorem levelWeakEquivalences_shiftFunctor_map (d : ℕ) {E F : TopSequentialSpectrum.{u}} {f : E ⟶ F}
     (hf : levelWeakEquivalences f) : levelWeakEquivalences ((shiftFunctor d).map f) := by
   induction d generalizing E F with | zero => exact hf | succ _ ih => exact ih (fun n ↦ hf (n + 1))
+
 /-- `shiftFunctor (d + 1)` upgrades positive levelwise weak equivalences to levelwise ones. -/
 theorem levelWeakEquivalences_shiftFunctor_succ_of_positive (d : ℕ)
     {E F : TopSequentialSpectrum.{u}} {f : E ⟶ F} (hf : positiveLevelWeakEquivalences f) :
     levelWeakEquivalences ((shiftFunctor (d + 1)).map f) :=
   levelWeakEquivalences_shiftFunctor_map d (f := shiftOneFunctor.map f) hf
+
 /-- `shiftFunctor d` preserves positive levelwise weak equivalences. -/
 theorem positiveLevelWeakEquivalences_shiftFunctor_map (d : ℕ) {E F : TopSequentialSpectrum.{u}}
     {f : E ⟶ F} (hf : positiveLevelWeakEquivalences f) :
@@ -886,6 +893,7 @@ theorem positiveLevelWeakEquivalences_shiftFunctor_map (d : ℕ) {E F : TopSeque
 
 private def idxWeakEquiv (ι : ℕ → ℕ) : MorphismProperty TopSequentialSpectrum.{u} :=
   fun _ _ f ↦ ∀ k : ℕ, (f.app (ι k)).toContinuousMap.IsWeakHomotopyEquivalence
+
 private lemma idxWeakEquiv_closure (ι : ℕ → ℕ) :
     (idxWeakEquiv.{u} ι).HasTwoOutOfThreeProperty ∧ (idxWeakEquiv.{u} ι).IsMultiplicative ∧
       (idxWeakEquiv.{u} ι).IsStableUnderRetracts ∧

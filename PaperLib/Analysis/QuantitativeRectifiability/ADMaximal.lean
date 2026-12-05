@@ -11,20 +11,25 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Kernel Lift, Doubling Maximal Bound, and Auxiliary Smearing Lemmas
 
-This module provides the three analytic building blocks needed for the David–Semmes good-$\lambda$
+This module provides analytic building blocks used in the David–Semmes good-$\lambda$
 inequality on uniformly rectifiable sets:
 1. `MeasureTheory.liftSmoothCompactOddKernel`: lifting a smooth compactly supported odd wavelet
    kernel $\psi : \mathbb{R}^m \to \mathbb{R}$ to $\psi_{\mathrm{ext}} : \mathbb{R}^{m + d} \to
-   \mathbb{R}$ agreeing with $\psi$ on $\mathbb{R}^m \times \{0\}$.
-2. `MeasureTheory.IsADRegularSetWith.global_upper_bound` and
+   \mathbb{R}$ agreeing with $\psi$ on $\mathbb{R}^m \times \{0\}$, together with
+   `MeasureTheory.isSmoothCompactOddKernel_lift` and
+   `MeasureTheory.dyadicScaledKernel_lift_embedLeft`.
+2. `MeasureTheory.IsADRegularSetWith.global_upper_bound`,
+   `MeasureTheory.IsADRegularSetWith.isDoublingMeasureWith_comap`, and
    `MeasureTheory.IsADRegularSetWith.maximalFunction_L2_bound`: unconditional upper ball-measure
    bound for all radii $r > 0$ on $(d, C)$-ADR sets, doubling property of the restricted Hausdorff
    measure on `Subtype E`, and the strong-type $(2, 2)$ bound for
    `TauCeti.maximalFunction (μH[d].restrict E)`.
-3. `MeasureTheory.bilipschitz_piece_smearing_weak11`: smearing a locally supported $L^2(E)$
-   function $f_1$ onto a global bi-Lipschitz image $\Gamma = g(\mathbb{R}^d) \subseteq
-   \mathbb{R}^{m + d}$ containing `euclidEmbedLeft '' K` yields a weak-$(1, 1)$ square-function
-   bound on the compact piece $K$.
+3. Auxiliary smearing lemmas: a measurable quasi-nearest-point selector
+   (`MeasureTheory.exists_measurable_quasi_nearest`), a dyadic geometric sum bound
+   (`MeasureTheory.sum_zpow_neg_le_of_lower_bound`), Hausdorff measure pushforward under
+   `euclidEmbedLeft` (`MeasureTheory.map_euclidEmbedLeft_hausdorff`), and finite $\ell^2$
+   inequalities (`MeasureTheory.finset_sum_mul_le_sqrt_mul_sqrt`,
+   `MeasureTheory.sqrt_sum_sq_add_le`, `MeasureTheory.sqrt_sum_sq_le_sum_abs`).
 -/
 
 @[expose] public section

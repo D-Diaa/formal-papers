@@ -93,6 +93,7 @@ def SimpleAdj (δ : C → C → W) (i : B) (x y : C) : Prop := δ x y = cs.simpl
 /-- Definitional unfolding of `cs.SimpleAdj δ i x y`. -/
 theorem simpleAdj_def (δ : C → C → W) (i : B) (x y : C) :
     cs.SimpleAdj δ i x y = (δ x y = cs.simple i) := (rfl)
+
 /-- Strict `i`-adjacency `cs.SimpleAdj δ i x y` holds iff `δ x y = cs.simple i`. -/
 @[simp, grind =] theorem simpleAdj_iff {δ : C → C → W} {i : B} {x y : C} :
     cs.SimpleAdj δ i x y ↔ δ x y = cs.simple i := Iff.rfl
@@ -103,6 +104,7 @@ def PanelEquiv (δ : C → C → W) (i : B) (x y : C) : Prop := δ x y = 1 ∨ �
 /-- Definitional unfolding of `cs.PanelEquiv δ i x y`. -/
 theorem panelEquiv_def (δ : C → C → W) (i : B) (x y : C) :
     cs.PanelEquiv δ i x y = (δ x y = 1 ∨ δ x y = cs.simple i) := (rfl)
+
 /-- Panel `i`-equivalence `cs.PanelEquiv δ i x y` holds iff `δ x y = 1` or `δ x y = cs.simple i`. -/
 @[simp, grind =] theorem panelEquiv_iff {δ : C → C → W} {i : B} {x y : C} :
     cs.PanelEquiv δ i x y ↔ δ x y = 1 ∨ δ x y = cs.simple i := Iff.rfl
@@ -117,9 +119,11 @@ def panel (δ : C → C → W) (i : B) (x : C) : Set C := {y : C | cs.PanelEquiv
 /-- Definitional unfolding of `cs.panel δ i x`. -/
 theorem panel_def (δ : C → C → W) (i : B) (x : C) :
     cs.panel δ i x = {y : C | cs.PanelEquiv δ i x y} := (rfl)
+
 /-- Membership in the `i`-panel of `x` holds iff `δ x y = 1` or `δ x y = cs.simple i`. -/
 @[simp, grind =] theorem mem_panel_iff {δ : C → C → W} {i : B} {x y : C} :
     y ∈ cs.panel δ i x ↔ δ x y = 1 ∨ δ x y = cs.simple i := Iff.rfl
+
 /-- Every chamber `x` belongs to its own `i`-panel in a Weyl-distance building. -/
 theorem self_mem_panel (δ : C → C → W) [cs.IsWeylBuilding δ] (i : B) (x : C) :
     x ∈ cs.panel δ i x := Or.inl (cs.dist_self δ x)
@@ -130,6 +134,7 @@ def IsFirmBuilding (δ : C → C → W) : Prop := ∀ (i : B) (x : C), 2 ≤ (cs
 /-- Definitional unfolding of `cs.IsFirmBuilding δ`. -/
 theorem isFirmBuilding_def (δ : C → C → W) :
     cs.IsFirmBuilding δ = ∀ (i : B) (x : C), 2 ≤ (cs.panel δ i x).encard := (rfl)
+
 /-- Firmness characterization: every `i`-panel has `Set.encard` at least `2`. -/
 @[simp, grind =] theorem isFirmBuilding_iff {δ : C → C → W} :
     cs.IsFirmBuilding δ ↔ ∀ (i : B) (x : C), 2 ≤ (cs.panel δ i x).encard := Iff.rfl
@@ -140,6 +145,7 @@ def IsThinBuilding (δ : C → C → W) : Prop := ∀ (i : B) (x : C), (cs.panel
 /-- Definitional unfolding of `cs.IsThinBuilding δ`. -/
 theorem isThinBuilding_def (δ : C → C → W) :
     cs.IsThinBuilding δ = ∀ (i : B) (x : C), (cs.panel δ i x).encard = 2 := (rfl)
+
 /-- Thinness characterization: every `i`-panel has `Set.encard` equal to `2`. -/
 @[simp, grind =] theorem isThinBuilding_iff {δ : C → C → W} :
     cs.IsThinBuilding δ ↔ ∀ (i : B) (x : C), (cs.panel δ i x).encard = 2 := Iff.rfl
@@ -150,6 +156,7 @@ def IsThickBuilding (δ : C → C → W) : Prop := ∀ (i : B) (x : C), 3 ≤ (c
 /-- Definitional unfolding of `cs.IsThickBuilding δ`. -/
 theorem isThickBuilding_def (δ : C → C → W) :
     cs.IsThickBuilding δ = ∀ (i : B) (x : C), 3 ≤ (cs.panel δ i x).encard := (rfl)
+
 /-- Thickness characterization: every `i`-panel has `Set.encard` at least `3`. -/
 @[simp, grind =] theorem isThickBuilding_iff {δ : C → C → W} :
     cs.IsThickBuilding δ ↔ ∀ (i : B) (x : C), 3 ≤ (cs.panel δ i x).encard := Iff.rfl
@@ -175,9 +182,11 @@ noncomputable def chamberDist (δ : C → C → W) (x y : C) : ℕ := cs.length 
 /-- Definitional unfolding of `cs.chamberDist δ x y`. -/
 theorem chamberDist_def (δ : C → C → W) (x y : C) :
     cs.chamberDist δ x y = cs.length (δ x y) := (rfl)
+
 /-- The numerical chamber distance from a chamber to itself is `0`. -/
 @[simp, grind =] theorem chamberDist_self {δ : C → C → W} [cs.IsWeylBuilding δ] (x : C) :
     cs.chamberDist δ x x = 0 := by rw [chamberDist_def, cs.dist_self δ x, length_one]
+
 /-- Numerical chamber distance vanishes iff the two chambers are equal. -/
 @[simp, grind =] theorem chamberDist_eq_zero_iff {δ : C → C → W} [cs.IsWeylBuilding δ] {x y : C} :
     cs.chamberDist δ x y = 0 ↔ x = y := by
@@ -196,17 +205,21 @@ def IsStrictGalleryChain (δ : C → C → W) : List B → C → C → List C �
   | [], x, y, γ => γ = [x] ∧ x = y
   | i :: ω, x, y, γ =>
       ∃ z γ', γ = x :: γ' ∧ SimpleAdj cs δ i x z ∧ IsStrictGalleryChain δ ω z y γ'
+
 /-- Empty-word characterization of `cs.IsGalleryChain`. -/
 @[simp, grind =] theorem isGalleryChain_nil (δ : C → C → W) (x y : C) (γ : List C) :
     cs.IsGalleryChain δ [] x y γ ↔ γ = [x] ∧ x = y := Iff.rfl
+
 /-- Step-unfolding characterization of `cs.IsGalleryChain` on a nonempty word `i :: ω`. -/
 @[simp, grind =] theorem isGalleryChain_cons (δ : C → C → W) (i : B) (ω : List B)
     (x y : C) (γ : List C) :
     cs.IsGalleryChain δ (i :: ω) x y γ ↔
       ∃ z γ', γ = x :: γ' ∧ cs.PanelEquiv δ i x z ∧ cs.IsGalleryChain δ ω z y γ' := Iff.rfl
+
 /-- Empty-word characterization of `cs.IsStrictGalleryChain`. -/
 @[simp, grind =] theorem isStrictGalleryChain_nil (δ : C → C → W) (x y : C) (γ : List C) :
     cs.IsStrictGalleryChain δ [] x y γ ↔ γ = [x] ∧ x = y := Iff.rfl
+
 /-- Step-unfolding characterization of `cs.IsStrictGalleryChain` on a nonempty word `i :: ω`. -/
 @[simp, grind =] theorem isStrictGalleryChain_cons (δ : C → C → W) (i : B) (ω : List B)
     (x y : C) (γ : List C) :
@@ -304,6 +317,7 @@ def ResidueEquiv (δ : C → C → W) (J : Set B) (x y : C) : Prop := δ x y ∈
 /-- Definitional unfolding of `cs.ResidueEquiv δ J x y`. -/
 theorem residueEquiv_def (δ : C → C → W) (J : Set B) (x y : C) :
     cs.ResidueEquiv δ J x y = (δ x y ∈ cs.parabolic J) := (rfl)
+
 /-- `J`-residue equivalence `cs.ResidueEquiv δ J x y` holds iff `δ x y ∈ cs.parabolic J`. -/
 @[simp, grind =] theorem residueEquiv_iff {δ : C → C → W} {J : Set B} {x y : C} :
     cs.ResidueEquiv δ J x y ↔ δ x y ∈ cs.parabolic J := Iff.rfl
@@ -315,9 +329,11 @@ def buildingResidue (δ : C → C → W) (J : Set B) (x : C) : Set C :=
 /-- Definitional unfolding of `cs.buildingResidue δ J x`. -/
 theorem buildingResidue_def (δ : C → C → W) (J : Set B) (x : C) :
     cs.buildingResidue δ J x = {y : C | cs.ResidueEquiv δ J x y} := (rfl)
+
 /-- Membership in the `J`-residue of `x` holds iff `δ x y ∈ cs.parabolic J`. -/
 @[simp, grind =] theorem mem_buildingResidue_iff {δ : C → C → W} {J : Set B} {x y : C} :
     y ∈ cs.buildingResidue δ J x ↔ δ x y ∈ cs.parabolic J := Iff.rfl
+
 /-- Every chamber `x` belongs to its own `J`-residue in a Weyl-distance building. -/
 theorem self_mem_buildingResidue (δ : C → C → W) [cs.IsWeylBuilding δ] (J : Set B) (x : C) :
     x ∈ cs.buildingResidue δ J x := by
@@ -759,6 +775,7 @@ theorem existsUnique_strictGalleryChain_of_isReduced {δ : C → C → W} [cs.Is
   exact ⟨γ, hγ, fun γ' hγ' ↦
     (cs.eq_and_strict_of_isGalleryChain_of_isReduced hω hprod).2 hγ'.isGalleryChain
       hγ.isGalleryChain⟩
+
 /-- `cs.chamberDist δ x y` is the minimum length among all galleries in `(C, δ)` from `x` to `y`. -/
 theorem isLeast_chamberDist_galleryLength (δ : C → C → W) [cs.IsWeylBuilding δ] (x y : C) :
     IsLeast {n : ℕ | ∃ (ω : List B) (γ : List C), cs.IsGalleryChain δ ω x y γ ∧ ω.length = n}
@@ -772,8 +789,10 @@ theorem isLeast_chamberDist_galleryLength (δ : C → C → W) [cs.IsWeylBuildin
 
 /-- The canonical Weyl-distance function `δ_W(u, v) = u⁻¹ * v` on the Coxeter group `W` itself. -/
 def thinDist (_cs : CoxeterSystem M W) (u v : W) : W := u⁻¹ * v
+
 /-- Evaluation of the standard thin Weyl distance: `cs.thinDist u v = u⁻¹ * v`. -/
 @[simp, grind =] theorem thinDist_apply (u v : W) : cs.thinDist u v = u⁻¹ * v := (rfl)
+
 /-- `(W, cs.thinDist)` is a Weyl-distance building of type `cs`. -/
 instance instIsWeylBuildingThinDist : cs.IsWeylBuilding cs.thinDist where
   dist_eq_one_iff u v := by simp [thinDist_apply, inv_mul_eq_one]
@@ -858,6 +877,7 @@ chamber `c₀ : C`, `x ↦ δ c₀ x` is a canonical equivalence `C ≃ W` trans
 noncomputable def IsThinBuilding.equivGroup {cs : CoxeterSystem M W} {δ : C → C → W}
     [cs.IsWeylBuilding δ] (hthin : cs.IsThinBuilding δ) (c₀ : C) : C ≃ W :=
   Equiv.ofBijective (δ c₀) (hthin.bijective_dist c₀)
+
 /-- Evaluation of `hthin.equivGroup c₀` at `x : C` is `δ c₀ x`. -/
 @[simp, grind =] theorem IsThinBuilding.equivGroup_apply {cs : CoxeterSystem M W} {δ : C → C → W}
     [cs.IsWeylBuilding δ] (hthin : cs.IsThinBuilding δ) (c₀ x : C) :
@@ -896,12 +916,15 @@ section NonVacuity
 `δ(x, x) = 1` and `δ(x, y) = s₀` for `x ≠ y`. -/
 noncomputable def rankOneThickDist (x y : Fin 3) : Equiv.Perm (Fin 2) :=
   if x = y then 1 else (TauCeti.permCoxeterSystem 2).simple 0
+
 /-- Definitional unfolding of `rankOneThickDist x y`. -/
 theorem rankOneThickDist_def (x y : Fin 3) :
     rankOneThickDist x y = if x = y then 1 else (TauCeti.permCoxeterSystem 2).simple 0 := (rfl)
+
 /-- Diagonal evaluation of `rankOneThickDist`: `rankOneThickDist x x = 1`. -/
 @[simp] theorem rankOneThickDist_self (x : Fin 3) : rankOneThickDist x x = 1 := by
   simp [rankOneThickDist_def]
+
 /-- Off-diagonal evaluation of `rankOneThickDist`: distinct `x ≠ y` have distance `s₀`. -/
 @[simp] theorem rankOneThickDist_of_ne {x y : Fin 3} (h : x ≠ y) :
     rankOneThickDist x y = (TauCeti.permCoxeterSystem 2).simple 0 := by

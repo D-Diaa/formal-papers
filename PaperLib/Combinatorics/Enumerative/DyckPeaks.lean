@@ -56,7 +56,9 @@ namespace DyckWord
 section PeakAlgebra
 
 private theorem toList_add (p q : DyckWord) : (p + q).toList = p.toList ++ q.toList := rfl
+
 private theorem toList_nest (p : DyckWord) : p.nest.toList = [U] ++ p.toList ++ [D] := rfl
+
 private theorem semilength_eq_zero_iff (p : DyckWord) : p.semilength = 0 ↔ p = 0 :=
   ⟨fun h ↦ toList_eq_nil.mp (List.length_eq_zero_iff.mp
       (by rw [← p.two_mul_semilength_eq_length, h])),
@@ -676,6 +678,7 @@ def dyckRunCount : List DyckStep → ℕ
   | a :: b :: t => (if a = b then 0 else 1) + dyckRunCount (b :: t)
 
 @[simp] theorem dyckRunCount_nil : dyckRunCount [] = 0 := rfl
+
 @[simp] theorem dyckRunCount_singleton (a : DyckStep) : dyckRunCount [a] = 1 := rfl
 
 /-- Recurrence of `dyckRunCount` on a list of length at least `2`. -/

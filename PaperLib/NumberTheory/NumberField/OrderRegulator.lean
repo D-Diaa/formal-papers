@@ -249,11 +249,13 @@ private def prodIntUnitsToOrderUnits (O : NumberFieldOrder K) {n : ℕ}
   (MonoidHom.mk' (fun e ↦ ∏ i, v i ^ (Multiplicative.toAdd e : Fin n → ℤ) i) fun a b ↦ by
     simp only [toAdd_mul, Pi.add_apply, zpow_add, Finset.prod_mul_distrib]).coprod
     (Units.map (Int.castRingHom O.toSubalgebra).toMonoidHom)
+
 private theorem prodIntUnitsToOrderUnits_apply (O : NumberFieldOrder K) {n : ℕ}
     (v : Fin n → O.toSubalgebraˣ) (e : Multiplicative (Fin n → ℤ)) (ε : ℤˣ) :
     prodIntUnitsToOrderUnits O v (e, ε) = (∏ i, v i ^ (Multiplicative.toAdd e : Fin n → ℤ) i) *
       Units.map (Int.castRingHom O.toSubalgebra).toMonoidHom ε := by
   simp [prodIntUnitsToOrderUnits, MonoidHom.coprod_apply]
+
 private theorem neg_one_mem_torsion_units : (-1 : (𝓞 K)ˣ) ∈ torsion K :=
   (NumberField.Units.mem_torsion K).mpr fun w ↦ by rw [← norm_embedding_eq]; simp
 
@@ -661,6 +663,7 @@ private def realEmbeddingEquivInfinitePlace [IsTotallyReal K] :
     have heq : Complex.ofRealHom.comp (embedding_of_isReal (IsTotallyReal.isReal w)) =
         embedding w := RingHom.ext fun x ↦ embedding_of_isReal_apply (IsTotallyReal.isReal w) x
     rw [heq, mk_embedding]
+
 omit [NumberField K] in
 private theorem realEmbeddingEquivInfinitePlace_apply [IsTotallyReal K] (τ : K →+* ℝ) (x : K) :
     realEmbeddingEquivInfinitePlace τ x = |τ x| := by
@@ -735,6 +738,7 @@ private lemma abs_vandermonde_three_le_of_nonneg {s₁ s₂ s₃ : ℝ} (hs₁ :
     have h1 : (s₁ - s₃) * -(s₂ - s₃) ≤ (s₁ - -s₃) * (-s₂ + -s₃) := by
       nlinarith [mul_nonneg (by linarith : 0 ≤ -s₃) (by linarith : 0 ≤ s₁ - -s₂)]
     linarith [mul_le_mul_of_nonneg_left h1 (by linarith : 0 ≤ s₁ + -s₂)]
+
 private lemma abs_vandermonde_three_le_of_abs_ge {s₁ s₂ s₃ : ℝ}
     (h12 : |s₂| ≤ |s₁|) (h23 : |s₃| ≤ |s₂|) :
     |(s₁ - s₂) * (s₁ - s₃) * (s₂ - s₃)| ≤ (|s₁| + |s₂|) * (|s₁| - |s₃|) * (|s₂| + |s₃|) := by
@@ -744,6 +748,7 @@ private lemma abs_vandermonde_three_le_of_abs_ge {s₁ s₂ s₃ : ℝ}
       (by linarith) (by simpa using h12) (by simpa using h23)
     simpa only [abs_neg, show (-s₁ - -s₂) * (-s₁ - -s₃) * (-s₂ - -s₃) =
       -((s₁ - s₂) * (s₁ - s₃) * (s₂ - s₃)) by ring] using h
+
 private lemma vandermonde_sq_le_four_mul_exp_of_sorted (s₁ s₂ s₃ : ℝ)
     (hs₃ : 0 < |s₃|) (h12 : |s₂| ≤ |s₁|) (h23 : |s₃| ≤ |s₂|) (hprod : |s₁| * |s₂| * |s₃| = 1) :
     ∃ δ : ℝ, 0 ≤ δ ∧ ((s₁ - s₂) * (s₁ - s₃) * (s₂ - s₃)) ^ 2 ≤ 4 * Real.exp (2 * δ) ∧
@@ -770,6 +775,7 @@ private lemma vandermonde_sq_le_four_mul_exp_of_sorted (s₁ s₂ s₃ : ℝ)
   have hsq : ((s₁ - s₂) * (s₁ - s₃) * (s₂ - s₃)) ^ 2 ≤ (2 * Real.exp (y₁ - y₃)) ^ 2 := by
     rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) habs_le 2
   refine hsq.trans_eq ?_; rw [mul_pow, ← Real.exp_nat_mul, Nat.cast_ofNat]; ring
+
 private lemma vandermonde_sq_bound_of_prod_abs_eq_one {r₀ r₁ r₂ : ℝ}
     (h0 : r₀ ≠ 0) (h1 : r₁ ≠ 0) (h2 : r₂ ≠ 0) (hprod : |r₀| * |r₁| * |r₂| = 1) :
     ∃ δ : ℝ, 0 ≤ δ ∧ ((r₀ - r₁) * (r₀ - r₂) * (r₁ - r₂)) ^ 2 ≤ 4 * Real.exp (2 * δ) ∧
@@ -798,6 +804,7 @@ private lemma vandermonde_sq_bound_of_prod_abs_eq_one {r₀ r₁ r₂ : ℝ}
           (by linear_combination hprod)))
       · exact hs₁₂ (hs₂₃ (hs₁₂ (vandermonde_sq_le_four_mul_exp_of_sorted r₂ r₁ r₀ hp0 h12 h01
           (by linear_combination hprod))))
+
 /-- **Hermite's rank-`2` lattice minimum bound.** -/
 private theorem exists_nonzero_mem_rank_two_zlattice_norm_pow_four_le
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -899,6 +906,7 @@ private lemma nonempty_fin_three_equiv_realEmbedding (hK : Module.finrank ℚ K 
   have hcard' : Fintype.card (K →+* ℝ) = 3 := by
     rw [Fintype.card_congr (realEmbeddingEquivInfinitePlace (K := K)), hcard]
   exact ⟨(Fintype.equivFinOfCardEq hcard').symm⟩
+
 omit [Field K] [NumberField K] [IsTotallyReal K] in
 private lemma prod_fin_three_ioi_sq {m : ℕ} (hm : m = 3) (g : Fin 3 → ℂ) :
     (∏ i : Fin m, ∏ j ∈ Finset.Ioi i, (g (finCongr hm j) - g (finCongr hm i)) ^ 2) =

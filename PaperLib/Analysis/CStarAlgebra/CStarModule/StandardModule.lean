@@ -267,7 +267,9 @@ instance instSMulComplex : SMul ℂ (StandardModule A J) where
     exact heq ▸ a.summable_mul_star.const_smul (c * star c)⟩
 
 @[simp, grind =] lemma zero_apply (j : J) : (0 : StandardModule A J) j = 0 := rfl
+
 @[simp, grind =] lemma neg_apply (a : StandardModule A J) (j : J) : (-a) j = -a j := rfl
+
 @[simp, grind =]
 lemma smul_complex_apply (c : ℂ) (a : StandardModule A J) (j : J) : (c • a) j = c • a j := rfl
 
@@ -302,12 +304,15 @@ noncomputable instance instNorm : Norm (StandardModule A J) where
 
 @[simp, grind =]
 lemma nsmul_apply (n : ℕ) (a : StandardModule A J) (j : J) : (n • a) j = n • a j := rfl
+
 @[simp, grind =]
 lemma zsmul_apply (n : ℤ) (a : StandardModule A J) (j : J) : (n • a) j = n • a j := rfl
+
 @[simp, grind =]
 lemma smul_apply (c : A) (a : StandardModule A J) (j : J) : (c • a) j = c * a j := rfl
 
 lemma inner_def (a b : StandardModule A J) : ⟪a, b⟫_A = ∑' j, b j * star (a j) := rfl
+
 lemma norm_def (a : StandardModule A J) : ‖a‖ = √‖⟪a, a⟫_A‖ := rfl
 
 end Basic
@@ -336,6 +341,7 @@ instance instSub : Sub (StandardModule A J) where
 
 @[simp, grind =]
 lemma add_apply (a b : StandardModule A J) (j : J) : (a + b) j = a j + b j := rfl
+
 @[simp, grind =]
 lemma sub_apply (a b : StandardModule A J) (j : J) : (a - b) j = a j - b j := rfl
 
@@ -678,17 +684,22 @@ section ComplexWitness
 
 /-- Local partial order shortcut on `ℂ` for `StandardModule ℂ ℕ` shift synthesis. -/
 local instance instPartialOrderComplex : PartialOrder ℂ := Complex.partialOrder
+
 /-- Local star-ordered ring shortcut on `ℂ` for `StandardModule ℂ ℕ` shift synthesis. -/
 local instance instStarOrderedRingComplex : StarOrderedRing ℂ := RCLike.toStarOrderedRing
+
 /-- Local normed group shortcut on `StandardModule ℂ ℕ`. -/
 noncomputable local instance instNormedAddCommGroupComplexNat :
     NormedAddCommGroup (StandardModule ℂ ℕ) := StandardModule.instNormedAddCommGroup
+
 /-- Local normed space shortcut on `StandardModule ℂ ℕ`. -/
 noncomputable local instance instNormedSpaceComplexNat :
     NormedSpace ℂ (StandardModule ℂ ℕ) := StandardModule.instNormedSpaceComplex
+
 /-- Local multiplication shortcut on `AdjointableEnd ℂ (StandardModule ℂ ℕ)`. -/
 noncomputable local instance instMulComplexNat :
     Mul (AdjointableEnd ℂ (StandardModule ℂ ℕ)) := AdjointableMap.instMul
+
 /-- Local multiplicative identity shortcut on `AdjointableEnd ℂ (StandardModule ℂ ℕ)`. -/
 noncomputable local instance instOneComplexNat :
     One (AdjointableEnd ℂ (StandardModule ℂ ℕ)) := AdjointableMap.instOne

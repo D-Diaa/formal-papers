@@ -754,10 +754,14 @@ theorem pinchProj_def (a b c : ι) (x : ι ⊕ Fin 4) :
       | Sum.inr 3 => none := rfl
 
 @[simp, grind =] theorem pinchProj_inl (a b c v : ι) : pinchProj a b c (Sum.inl v) = some v := rfl
+
 @[simp, grind =] theorem pinchProj_inr_zero (a b c : ι) :
     pinchProj a b c (Sum.inr 0) = some a := rfl
+
 @[simp, grind =] theorem pinchProj_inr_one (a b c : ι) : pinchProj a b c (Sum.inr 1) = some b := rfl
+
 @[simp, grind =] theorem pinchProj_inr_two (a b c : ι) : pinchProj a b c (Sum.inr 2) = some c := rfl
+
 @[simp, grind =] theorem pinchProj_inr_three (a b c : ι) : pinchProj a b c (Sum.inr 3) = none := rfl
 
 /-- Cutting a closed surface triangulation along a non-separating nonfacial triangle `{a, b, c}`

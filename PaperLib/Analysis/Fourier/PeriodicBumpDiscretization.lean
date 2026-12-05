@@ -49,7 +49,9 @@ namespace AddCircle
 local instance instFactPosTwoPiPeriodicBump : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
 
 private def quinticHermite (u : ℝ) : ℝ := 6 * u ^ 5 - 15 * u ^ 4 + 10 * u ^ 3
+
 private def quinticHermiteDeriv (u : ℝ) : ℝ := 30 * u ^ 4 - 60 * u ^ 3 + 30 * u ^ 2
+
 private def quinticHermiteDeriv2 (u : ℝ) : ℝ := 120 * u ^ 3 - 180 * u ^ 2 + 60 * u
 
 private lemma hasDerivAt_quinticHermite (u : ℝ) :
@@ -118,27 +120,34 @@ private lemma hasDerivAt_if_le {f₀ f₁ d₀ d₁ : ℝ → ℝ} {c : ℝ}
 
 private def stepRamp (t : ℝ) : ℝ :=
   if t ≤ 1 / 4 then 0 else if t ≤ 3 / 8 then quinticHermite (8 * (t - 1 / 4)) else 1
+
 private def stepRampDeriv (t : ℝ) : ℝ :=
   if t ≤ 1 / 4 then 0 else if t ≤ 3 / 8 then 8 * quinticHermiteDeriv (8 * (t - 1 / 4)) else 0
+
 private def stepRampDeriv2 (t : ℝ) : ℝ :=
   if t ≤ 1 / 4 then 0 else if t ≤ 3 / 8 then 64 * quinticHermiteDeriv2 (8 * (t - 1 / 4)) else 0
 
 private lemma stepRamp_of_le {t : ℝ} (ht : t ≤ 1 / 4) : stepRamp t = 0 :=
   ite_eq_left_iff.mpr fun h ↦ False.elim (h ht)
+
 private lemma stepRamp_of_ge {t : ℝ} (ht : 3 / 8 ≤ t) : stepRamp t = 1 := by
   dsimp only [stepRamp]; split_ifs with h1 h2
   · linarith
   · rw [le_antisymm h2 ht]; dsimp only [quinticHermite]; norm_num
   · rfl
+
 private lemma stepRampDeriv_of_le {t : ℝ} (ht : t ≤ 1 / 4) : stepRampDeriv t = 0 :=
   ite_eq_left_iff.mpr fun h ↦ False.elim (h ht)
+
 private lemma stepRampDeriv_of_ge {t : ℝ} (ht : 3 / 8 ≤ t) : stepRampDeriv t = 0 := by
   dsimp only [stepRampDeriv]; split_ifs with h1 h2
   · linarith
   · rw [le_antisymm h2 ht]; dsimp only [quinticHermiteDeriv]; norm_num
   · rfl
+
 private lemma stepRampDeriv2_of_le {t : ℝ} (ht : t ≤ 1 / 4) : stepRampDeriv2 t = 0 :=
   ite_eq_left_iff.mpr fun h ↦ False.elim (h ht)
+
 private lemma stepRampDeriv2_of_ge {t : ℝ} (ht : 3 / 8 ≤ t) : stepRampDeriv2 t = 0 := by
   dsimp only [stepRampDeriv2]; split_ifs with h1 h2
   · linarith
@@ -302,6 +311,7 @@ theorem contDiff_unitBump : ContDiff ℝ 2 unitBump := by
 
 private def unitBumpDeriv (t : ℝ) : ℝ :=
   stepRampDeriv t * stepRamp (1 - t) - stepRamp t * stepRampDeriv (1 - t)
+
 private def unitBumpDeriv2 (t : ℝ) : ℝ :=
   stepRampDeriv2 t * stepRamp (1 - t) - 2 * stepRampDeriv t * stepRampDeriv (1 - t) +
     stepRamp t * stepRampDeriv2 (1 - t)

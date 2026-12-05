@@ -316,27 +316,37 @@ variable {G H : Type*} [AddGroup G] [AddGroup H]
 
 /-- Coordinatewise zero on `LexLatticeProd G H`. -/
 instance instZero : Zero (LexLatticeProd G H) := ⟨⟨0, 0⟩⟩
+
 /-- Coordinatewise addition on `LexLatticeProd G H`. -/
 instance instAdd : Add (LexLatticeProd G H) := ⟨fun p q ↦ ⟨p.fst + q.fst, p.snd + q.snd⟩⟩
+
 /-- Coordinatewise negation on `LexLatticeProd G H`. -/
 instance instNeg : Neg (LexLatticeProd G H) := ⟨fun p ↦ ⟨-p.fst, -p.snd⟩⟩
+
 /-- Coordinatewise subtraction on `LexLatticeProd G H`. -/
 instance instSub : Sub (LexLatticeProd G H) := ⟨fun p q ↦ ⟨p.fst - q.fst, p.snd - q.snd⟩⟩
 
 /-- First coordinate of `0` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma zero_fst : (0 : LexLatticeProd G H).fst = 0 := rfl
+
 /-- Second coordinate of `0` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma zero_snd : (0 : LexLatticeProd G H).snd = 0 := rfl
+
 /-- First coordinate of `p + q` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma add_fst (p q : LexLatticeProd G H) : (p + q).fst = p.fst + q.fst := rfl
+
 /-- Second coordinate of `p + q` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma add_snd (p q : LexLatticeProd G H) : (p + q).snd = p.snd + q.snd := rfl
+
 /-- First coordinate of `-p` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma neg_fst (p : LexLatticeProd G H) : (-p).fst = -p.fst := rfl
+
 /-- Second coordinate of `-p` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma neg_snd (p : LexLatticeProd G H) : (-p).snd = -p.snd := rfl
+
 /-- First coordinate of `p - q` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma sub_fst (p q : LexLatticeProd G H) : (p - q).fst = p.fst - q.fst := rfl
+
 /-- Second coordinate of `p - q` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma sub_snd (p q : LexLatticeProd G H) : (p - q).snd = p.snd - q.snd := rfl
 
@@ -349,10 +359,13 @@ instance instAddGroup : AddGroup (LexLatticeProd G H) :=
 
 /-- First coordinate of `n • p` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma nsmul_fst (n : ℕ) (p : LexLatticeProd G H) : (n • p).fst = n • p.fst := rfl
+
 /-- Second coordinate of `n • p` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma nsmul_snd (n : ℕ) (p : LexLatticeProd G H) : (n • p).snd = n • p.snd := rfl
+
 /-- First coordinate of `z • p` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma zsmul_fst (z : ℤ) (p : LexLatticeProd G H) : (z • p).fst = z • p.fst := rfl
+
 /-- Second coordinate of `z • p` in `LexLatticeProd G H`. -/
 @[simp, grind =] lemma zsmul_snd (z : ℤ) (p : LexLatticeProd G H) : (z • p).snd = z • p.snd := rfl
 

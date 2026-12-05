@@ -18,16 +18,14 @@ import TauCeti.AlgebraicGeometry.Morphisms.Smooth.StandardSmooth
 # Projective Hypersurface Base Change, Complements, and Finite-Field Bertini Slices
 
 Projective geometry infrastructure supporting scheme-level Bertini hyperplane lifting:
-1. Canonical product identification
-   `projSpaceProdSpecIso : ℙ^N_R ≅ ProjSpace (Fin (N + 1)) ⨯ Spec R`,
-   `hasProjEmbedding_projSpace`, and `exists_closedImmersion_projSpace_of_hasProjEmbedding`.
-2. Affine hypersurface complements `hypersurfaceSectionCompl`, `isAffine_hypersurfaceSectionCompl`,
-   set-theoretic complementarity and disjointness, and `smoothOfRelativeDimension_projSpace_ring`.
-3. General separated quasi-compact smooth `IsCharted` transfers
-   `isCharted_of_isSeparated_quasiCompact_smooth` and
-   `isCharted_self_of_isSeparated_quasiCompact_smooth`.
-4. Base-change compatibility `projHypersurfaceSection_baseChange_iso` and finite-field extension
+1. Affine hypersurface complements `hypersurfaceSectionCompl`,
+   `isAffine_hypersurfaceSectionCompl`, set-theoretic complementarity
+   (`range_hypersurfaceSection_union_compl`), and disjointness
+   (`disjoint_range_hypersurfaceSection_compl`).
+2. Base-change compatibility `projHypersurfaceSection_baseChange_iso` and finite-field extension
    quadric Bertini `exists_smooth_quadric_section_over_finiteFieldExt`.
+3. Smoothness of coordinate projective space over an arbitrary commutative ring
+   (`smoothOfRelativeDimension_projSpace_ring`).
 
 ## References
 * P. Deligne and N. M. Katz (eds.), *Groupes de monodromie en géométrie algébrique. II* (SGA 7 II),
@@ -50,7 +48,7 @@ namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 
 universe u
 
-/-! ### Section 1: Projective Embeddings, Complements, Base Change, and Charted Transfers -/
+/-! ### Section 1: Hypersurface Complements, Base Change, and Projective Space Smoothness -/
 
 section ProjectiveEmbeddingsComplements
 

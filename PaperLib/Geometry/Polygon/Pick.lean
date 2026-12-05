@@ -1392,11 +1392,14 @@ theorem halfUnitSquarePolygon_def :
 
 /-- Vertex `0` of `Polygon.halfUnitSquarePolygon` is `(0, 0)`. -/
 @[simp, grind =] theorem halfUnitSquarePolygon_zero : halfUnitSquarePolygon 0 = !₂[0, 0] := by rfl
+
 /-- Vertex `1` of `Polygon.halfUnitSquarePolygon` is `(1/2, 0)`. -/
 @[simp, grind =] theorem halfUnitSquarePolygon_one : halfUnitSquarePolygon 1 = !₂[2⁻¹, 0] := by rfl
+
 /-- Vertex `2` of `Polygon.halfUnitSquarePolygon` is `(1/2, 1/2)`. -/
 @[simp, grind =] theorem halfUnitSquarePolygon_two :
     halfUnitSquarePolygon 2 = !₂[2⁻¹, 2⁻¹] := by rfl
+
 /-- Vertex `3` of `Polygon.halfUnitSquarePolygon` is `(0, 1/2)`. -/
 @[simp, grind =] theorem halfUnitSquarePolygon_three :
     halfUnitSquarePolygon 3 = !₂[0, 2⁻¹] := by rfl

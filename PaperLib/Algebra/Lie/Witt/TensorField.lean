@@ -44,8 +44,10 @@ namespace Derivation
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 private abbrev LAlg (K : Type*) (n : ℕ) [CommSemiring K] := AddMonoidAlgebra K (Fin n → ℤ)
+
 private abbrev WDer (K : Type*) (n : ℕ) [CommRing K] :=
   Derivation K (AddMonoidAlgebra K (Fin n → ℤ)) (AddMonoidAlgebra K (Fin n → ℤ))
+
 /-- Larsson's tensor field module $F^\alpha(M) = M \otimes_K K[t_1^{\pm 1}, \dots, t_n^{\pm 1}]$
 over `wittSemiDirect K n` associated with a $\mathfrak{gl}_n(K)$-module `M` and shift
 `α : Fin n → K`. -/
@@ -65,11 +67,17 @@ variable {K : Type*} {n : ℕ} {M : Type*} {α : Fin n → K}
   [CommRing K] [AddCommGroup M] [Module K M]
 
 instance : Zero (LarssonTensorField K n M α) := ⟨⟨0⟩⟩
+
 instance : Add (LarssonTensorField K n M α) := ⟨fun x y ↦ ⟨x.toTensor + y.toTensor⟩⟩
+
 instance : Neg (LarssonTensorField K n M α) := ⟨fun x ↦ ⟨-x.toTensor⟩⟩
+
 instance : Sub (LarssonTensorField K n M α) := ⟨fun x y ↦ ⟨x.toTensor - y.toTensor⟩⟩
+
 instance : SMul ℕ (LarssonTensorField K n M α) := ⟨fun c x ↦ ⟨c • x.toTensor⟩⟩
+
 instance : SMul ℤ (LarssonTensorField K n M α) := ⟨fun c x ↦ ⟨c • x.toTensor⟩⟩
+
 instance : SMul K (LarssonTensorField K n M α) := ⟨fun c x ↦ ⟨c • x.toTensor⟩⟩
 
 instance : AddCommGroup (LarssonTensorField K n M α) where
@@ -101,12 +109,17 @@ noncomputable def tmul (v : M) (f : AddMonoidAlgebra K (Fin n → ℤ)) :
 
 @[simp] theorem toTensor_tmul (v : M) (f : AddMonoidAlgebra K (Fin n → ℤ)) :
     (tmul (α := α) v f).toTensor = v ⊗ₜ[K] f := by simp [tmul]
+
 @[simp] theorem toTensor_zero : (0 : LarssonTensorField K n M α).toTensor = 0 := rfl
+
 @[simp] theorem toTensor_add (x y : LarssonTensorField K n M α) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 @[simp] theorem toTensor_sub (x y : LarssonTensorField K n M α) :
     (x - y).toTensor = x.toTensor - y.toTensor := rfl
+
 @[simp] theorem toTensor_neg (x : LarssonTensorField K n M α) : (-x).toTensor = -x.toTensor := rfl
+
 @[simp] theorem toTensor_smul (c : K) (x : LarssonTensorField K n M α) :
     (c • x).toTensor = c • x.toTensor := rfl
 

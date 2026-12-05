@@ -63,29 +63,40 @@ section BinaryBasic
 def countTrue (w : List Bool) : ℕ := w.count true
 
 lemma countTrue_def (w : List Bool) : countTrue w = w.count true := rfl
+
 @[simp, grind =] lemma countTrue_nil : countTrue [] = 0 := rfl
+
 @[simp, grind =] lemma countTrue_cons (b : Bool) (w : List Bool) :
     countTrue (b :: w) = countTrue w + if b then 1 else 0 := by cases b <;> simp [countTrue]
+
 @[simp, grind =] lemma countTrue_append (u v : List Bool) :
     countTrue (u ++ v) = countTrue u + countTrue v := by simp only [countTrue, count_append]
+
 @[simp, grind =] lemma countTrue_reverse (w : List Bool) :
     countTrue w.reverse = countTrue w := by simp only [countTrue, count_reverse]
+
 @[simp, grind =] lemma countTrue_rotate (w : List Bool) (k : ℕ) :
     countTrue (w.rotate k) = countTrue w := (rotate_perm w k).count_eq true
+
 lemma countTrue_le_length (w : List Bool) : countTrue w ≤ w.length := count_le_length
 
 /-- The `k`-step left cyclic shift of a finite word `w : List α`. -/
 def cyclicShift {α : Type*} (w : List α) (k : ℕ) : List α := w.rotate k
 
 lemma cyclicShift_def {α : Type*} (w : List α) (k : ℕ) : cyclicShift w k = w.rotate k := rfl
+
 @[simp, grind =] lemma length_cyclicShift {α : Type*} (w : List α) (k : ℕ) :
     (cyclicShift w k).length = w.length := length_rotate w k
+
 @[simp, grind =] lemma countTrue_cyclicShift (w : List Bool) (k : ℕ) :
     countTrue (cyclicShift w k) = countTrue w := countTrue_rotate w k
+
 @[simp, grind =] lemma cyclicShift_zero {α : Type*} (w : List α) :
     cyclicShift w 0 = w := rotate_zero w
+
 @[simp, grind =] lemma cyclicShift_length {α : Type*} (w : List α) :
     cyclicShift w w.length = w := rotate_length w
+
 @[simp, grind =] lemma cyclicShift_add {α : Type*} (w : List α) (j k : ℕ) :
     cyclicShift (cyclicShift w j) k = cyclicShift w (j + k) := rotate_rotate w j k
 
@@ -96,6 +107,7 @@ def IsPrimitive {α : Type*} (w : List α) : Prop :=
 
 lemma isPrimitive_def {α : Type*} (w : List α) :
     IsPrimitive w = (w ≠ [] ∧ ∀ d, 0 < d → d < w.length → w.rotate d ≠ w) := rfl
+
 @[simp, grind =] lemma isPrimitive_iff {α : Type*} {w : List α} :
     IsPrimitive w ↔ w ≠ [] ∧ ∀ d, 0 < d → d < w.length → w.rotate d ≠ w := Iff.rfl
 
@@ -105,6 +117,7 @@ def periodicWord {α : Type*} (w : List α) (hw : w ≠ []) : ℕ → α :=
 
 lemma periodicWord_def {α : Type*} (w : List α) (hw : w ≠ []) (n : ℕ) :
     periodicWord w hw n = w[n % w.length]'(Nat.mod_lt _ (length_pos_of_ne_nil hw)) := rfl
+
 @[simp, grind =] lemma periodicWord_of_lt {α : Type*} (w : List α) (hw : w ≠ []) {n : ℕ}
     (hn : n < w.length) : periodicWord w hw n = w[n] := by
   simp only [periodicWord, Nat.mod_eq_of_lt hn]
@@ -130,7 +143,9 @@ def prefixCount (u : ℕ → Bool) (k : ℕ) : ℕ :=
 
 lemma prefixCount_def (u : ℕ → Bool) (k : ℕ) :
     prefixCount u k = (ofFn (fun i : Fin k ↦ u i)).count true := rfl
+
 @[simp, grind =] lemma prefixCount_zero (u : ℕ → Bool) : prefixCount u 0 = 0 := rfl
+
 @[simp, grind =] lemma prefixCount_succ (u : ℕ → Bool) (k : ℕ) :
     prefixCount u (k + 1) = prefixCount u k + if u k then 1 else 0 := by
   simp only [prefixCount, ofFn_succ', concat_eq_append, count_append, count_cons, count_nil,
@@ -249,6 +264,7 @@ section ChristoffelWords
 `true` (`1`) iff `((i + 1) * b) / (a + b) > (i * b) / (a + b)`. -/
 def lowerChristoffel (a b : ℕ) : List Bool :=
   ofFn fun i : Fin (a + b) ↦ decide (((i.1 + 1) * b) / (a + b) > (i.1 * b) / (a + b))
+
 lemma lowerChristoffel_def (a b : ℕ) :
     lowerChristoffel a b =
       ofFn fun i : Fin (a + b) ↦ decide (((i.1 + 1) * b) / (a + b) > (i.1 * b) / (a + b)) := rfl
@@ -256,6 +272,7 @@ lemma lowerChristoffel_def (a b : ℕ) :
 /-- The upper Christoffel word of parameters `(a, b)`, defined as the reversal of
 `lowerChristoffel a b`. -/
 def upperChristoffel (a b : ℕ) : List Bool := (lowerChristoffel a b).reverse
+
 lemma upperChristoffel_def (a b : ℕ) :
     upperChristoffel a b = (lowerChristoffel a b).reverse := rfl
 
@@ -264,6 +281,7 @@ initial and final letters of `lowerChristoffel a b`. -/
 def centralWord (a b : ℕ) : List Bool :=
   ofFn fun i : Fin (a + b - 2) ↦
     decide (((i.1 + 2) * b) / (a + b) > ((i.1 + 1) * b) / (a + b))
+
 lemma centralWord_def (a b : ℕ) :
     centralWord a b =
       ofFn fun i : Fin (a + b - 2) ↦
@@ -271,14 +289,18 @@ lemma centralWord_def (a b : ℕ) :
 
 @[simp, grind =] lemma length_lowerChristoffel (a b : ℕ) :
     (lowerChristoffel a b).length = a + b := by simp only [lowerChristoffel, length_ofFn]
+
 @[simp, grind =] lemma length_upperChristoffel (a b : ℕ) :
     (upperChristoffel a b).length = a + b := by
   simp only [upperChristoffel, length_reverse, length_lowerChristoffel]
+
 @[simp, grind =] lemma length_centralWord (a b : ℕ) :
     (centralWord a b).length = a + b - 2 := by simp only [centralWord, length_ofFn]
+
 lemma getElem_lowerChristoffel (a b : ℕ) {i : ℕ} (hi : i < a + b) :
     (lowerChristoffel a b)[i]'(by simpa [length_lowerChristoffel] using hi) =
       decide (((i + 1) * b) / (a + b) > (i * b) / (a + b)) := by simp [lowerChristoffel]
+
 lemma getElem_centralWord (a b : ℕ) {i : ℕ} (hi : i < a + b - 2) :
     (centralWord a b)[i]'(by simpa [length_centralWord] using hi) =
       decide (((i + 2) * b) / (a + b) > ((i + 1) * b) / (a + b)) := by simp [centralWord]
@@ -610,7 +632,9 @@ def prefixSurplusReal (u v : ℕ → Bool) (k : ℕ) : ℝ := (prefixSurplus u v
 
 lemma prefixSurplusReal_def (u v : ℕ → Bool) (k : ℕ) :
     prefixSurplusReal u v k = (prefixSurplus u v k : ℝ) := rfl
+
 @[simp, grind =] lemma prefixSurplus_zero (u v : ℕ → Bool) : prefixSurplus u v 0 = 0 := rfl
+
 @[simp, grind =] lemma prefixSurplusReal_zero (u v : ℕ → Bool) :
     prefixSurplusReal u v 0 = 0 := by simp [prefixSurplusReal]
 
@@ -792,6 +816,7 @@ section SturmianWords
 `⌊(n + 1) * α⌋ > ⌊n * α⌋`. -/
 noncomputable def lowerSturmian (α : ℝ) (n : ℕ) : Bool :=
   decide (⌊((n + 1 : ℕ) : ℝ) * α⌋ > ⌊(n : ℝ) * α⌋)
+
 lemma lowerSturmian_def (α : ℝ) (n : ℕ) :
     lowerSturmian α n = decide (⌊((n + 1 : ℕ) : ℝ) * α⌋ > ⌊(n : ℝ) * α⌋) := rfl
 
@@ -799,12 +824,14 @@ lemma lowerSturmian_def (α : ℝ) (n : ℕ) :
 `⌈(n + 1) * α⌉ > ⌈n * α⌉`. -/
 noncomputable def upperSturmian (α : ℝ) (n : ℕ) : Bool :=
   decide (⌈((n + 1 : ℕ) : ℝ) * α⌉ > ⌈(n : ℝ) * α⌉)
+
 lemma upperSturmian_def (α : ℝ) (n : ℕ) :
     upperSturmian α n = decide (⌈((n + 1 : ℕ) : ℝ) * α⌉ > ⌈(n : ℝ) * α⌉) := rfl
 
 /-- The characteristic Sturmian word of slope `α : ℝ`, obtained by deleting the initial letter of
 `lowerSturmian α`. -/
 noncomputable def characteristicSturmian (α : ℝ) (n : ℕ) : Bool := lowerSturmian α (n + 1)
+
 lemma characteristicSturmian_def (α : ℝ) (n : ℕ) :
     characteristicSturmian α n = lowerSturmian α (n + 1) := rfl
 
@@ -918,17 +945,22 @@ section Witnesses
 
 /-- Concrete witness: `lowerChristoffel 1 1 = [false, true]`. -/
 theorem lowerChristoffel_one_one : lowerChristoffel 1 1 = [false, true] := by decide
+
 /-- Concrete witness: `lowerChristoffel 2 3 = [false, true, false, true, true]`. -/
 theorem lowerChristoffel_two_three :
     lowerChristoffel 2 3 = [false, true, false, true, true] := by decide
+
 /-- Concrete witness: `centralWord 2 3 = [true, false, true]`. -/
 theorem centralWord_two_three : centralWord 2 3 = [true, false, true] := by decide
+
 /-- Non-palindrome witness on `List Bool`. -/
 theorem not_palindrome_false_true : ¬ Palindrome [false, true] := by
   rw [Palindrome.iff_reverse_eq]; decide
+
 /-- Positive witness for `IsPrimitive`: `lowerChristoffel 2 3` is primitive. -/
 theorem isPrimitive_lowerChristoffel_two_three : IsPrimitive (lowerChristoffel 2 3) :=
   isPrimitive_lowerChristoffel (by omega) (by omega) (by decide)
+
 /-- Negative witness for `IsPrimitive`: `[false, true, false, true]` is not primitive. -/
 theorem not_isPrimitive_false_true_false_true : ¬ IsPrimitive [false, true, false, true] :=
   fun h ↦ h.2 2 (by omega) (by decide) (by decide)

@@ -29,19 +29,25 @@ open scoped ContDiff Matrix.Norms.Elementwise NNReal ENNReal BoundedContinuousFu
 variable {n : ℕ}
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+
 private abbrev Jet4 (n : ℕ) := Euc n × ℝ × Euc n × Mat n
 
 private local instance : NormedAddCommGroup (EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ (EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) := inferInstance
+
 private local instance :
     NormedAddCommGroup (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=
   inferInstance
+
 private local instance :
     NormedSpace ℝ (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=
   inferInstance
 
 private def toJet4' (q : Jet4 n) : Jet4' n := (q.1, q.2.1, q.2.2.1, fun i j ↦ q.2.2.2 i j)
+
 private def ofJet4' (q : Jet4' n) : Jet4 n := (q.1, q.2.1, q.2.2.1, Matrix.of q.2.2.2)
 
 private lemma contDiff_ofJet4' (n : ℕ) : ContDiff ℝ ∞ (ofJet4' (n := n)) := by

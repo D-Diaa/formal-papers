@@ -69,6 +69,7 @@ instance instAddCommGroup (k : Type*) [Ring k] {n : ℕ}
   zsmul_neg' _ _ := TrivialHMod.ext (SubNegMonoid.zsmul_neg' _ _)
   neg_add_cancel _ := TrivialHMod.ext (neg_add_cancel _)
   add_comm _ _ := TrivialHMod.ext (add_comm _ _)
+
 /-- Left `k`-module structure on `TrivialHMod k H` via multiplication in `k`. -/
 instance instModule (k : Type*) [Ring k] {n : ℕ}
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)) :
@@ -80,6 +81,7 @@ instance instModule (k : Type*) [Ring k] {n : ℕ}
   smul_add _ _ _ := TrivialHMod.ext (mul_add _ _ _)
   add_smul _ _ _ := TrivialHMod.ext (add_mul _ _ _)
   zero_smul _ := TrivialHMod.ext (zero_mul _)
+
 /-- Trivial distributive action $h \cdot x = x$ of $H$ on `TrivialHMod k H`. -/
 instance instDistribMulAction (k : Type*) [Ring k] {n : ℕ}
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)) :
@@ -89,6 +91,7 @@ instance instDistribMulAction (k : Type*) [Ring k] {n : ℕ}
   mul_smul _ _ _ := rfl
   smul_zero _ := rfl
   smul_add _ _ _ := rfl
+
 /-- Commutativity of the trivial $H$-action and $k$-scalar multiplication on `TrivialHMod k H`. -/
 instance instSMulCommClass (k : Type*) [Ring k] {n : ℕ}
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)) :
@@ -96,12 +99,19 @@ instance instSMulCommClass (k : Type*) [Ring k] {n : ℕ}
 section Ring
 variable {k : Type*} [Ring k] {n : ℕ} {H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)}
 @[simp] theorem val_ofVal (c : k) : (ofVal (H := H) c).val = c := rfl
+
 @[simp] theorem ofVal_val (x : TrivialHMod k H) : ofVal x.val = x := rfl
+
 @[simp] theorem val_zero : (0 : TrivialHMod k H).val = 0 := rfl
+
 @[simp] theorem val_add (x y : TrivialHMod k H) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : TrivialHMod k H) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : TrivialHMod k H) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem val_smul (c : k) (x : TrivialHMod k H) : (c • x).val = c * x.val := rfl
+
 /-- Every element of $H$ acts trivially on `TrivialHMod k H`. -/
 @[simp] theorem smul_def (h : H) (x : TrivialHMod k H) : h • x = x := rfl
 end Ring
@@ -131,6 +141,7 @@ def equivTracelessSubtype (k : Type*) [CommRing k] (n : ℕ)
   invFun x := ⟨x.1, x.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Pointwise additive commutative group structure on `AdZeroHMod k n H`. -/
 instance instAddCommGroup (k : Type*) [CommRing k] (n : ℕ)
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)) :
@@ -152,6 +163,7 @@ instance instAddCommGroup (k : Type*) [CommRing k] (n : ℕ)
   zsmul_neg' _ _ := AdZeroHMod.ext (SubNegMonoid.zsmul_neg' _ _)
   neg_add_cancel _ := AdZeroHMod.ext (neg_add_cancel _)
   add_comm _ _ := AdZeroHMod.ext (add_comm _ _)
+
 /-- Entrywise `k`-module structure on `AdZeroHMod k n H`. -/
 instance instModule (k : Type*) [CommRing k] (n : ℕ)
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)) :
@@ -163,6 +175,7 @@ instance instModule (k : Type*) [CommRing k] (n : ℕ)
   smul_add _ _ _ := AdZeroHMod.ext (smul_add _ _ _)
   add_smul _ _ _ := AdZeroHMod.ext (add_smul _ _ _)
   zero_smul _ := AdZeroHMod.ext (zero_smul k _)
+
 /-- Distributive left conjugation action $h \cdot X = h X h^{-1}$ of $H$ on `AdZeroHMod k n H`. -/
 instance instDistribMulAction (k : Type*) [CommRing k] (n : ℕ)
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)) :
@@ -186,6 +199,7 @@ instance instDistribMulAction (k : Type*) [CommRing k] (n : ℕ)
     change h.1.val * (x.val + y.val) * h.1⁻¹.val =
       h.1.val * x.val * h.1⁻¹.val + h.1.val * y.val * h.1⁻¹.val
     rw [Matrix.mul_add, Matrix.add_mul]
+
 /-- Conjugation by $H$ on `AdZeroHMod k n H` commutes with $k$-scalar multiplication. -/
 instance instSMulCommClass (k : Type*) [CommRing k] (n : ℕ)
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)) :
@@ -197,14 +211,21 @@ section CommRing
 variable {k : Type*} [CommRing k] {n : ℕ} {H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)}
 /-- The underlying matrix of any element of `AdZeroHMod k n H` has trace zero. -/
 @[simp] theorem trace_val (x : AdZeroHMod k n H) : x.val.trace = 0 := x.trace_eq_zero
+
 @[simp] theorem equivTracelessSubtype_apply_coe (x : AdZeroHMod k n H) :
     (equivTracelessSubtype k n H x : Matrix (Fin n) (Fin n) k) = x.val := rfl
+
 @[simp] theorem val_zero : (0 : AdZeroHMod k n H).val = 0 := rfl
+
 @[simp] theorem val_add (x y : AdZeroHMod k n H) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : AdZeroHMod k n H) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : AdZeroHMod k n H) : (x - y).val = x.val - y.val := rfl
+
 /-- Underlying matrix of $k$-scalar multiplication on `AdZeroHMod k n H`. -/
 @[simp] theorem val_smul (c : k) (x : AdZeroHMod k n H) : (c • x).val = c • x.val := rfl
+
 /-- Underlying matrix of the conjugation $H$-action on `AdZeroHMod k n H`. -/
 @[simp] theorem val_conj_smul (h : H) (x : AdZeroHMod k n H) :
     (h • x).val = h.1.val * x.val * h.1⁻¹.val := rfl
@@ -217,10 +238,12 @@ endomorphism `Matrix.toLin' h.val` of $k^n$ is semisimple (`Module.End.IsSemisim
 def semisimpleSubgroupCarrier (k : Type*) [Field k] (n : ℕ)
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)) : Set (Matrix (Fin n) (Fin n) k) :=
   {A | ∃ h ∈ H, A = h.val ∧ Module.End.IsSemisimple (Matrix.toLin' A)}
+
 @[simp] theorem mem_semisimpleSubgroupCarrier_iff {k : Type*} [Field k] {n : ℕ}
     {H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)} {A : Matrix (Fin n) (Fin n) k} :
     A ∈ semisimpleSubgroupCarrier k n H ↔
       ∃ h ∈ H, A = h.val ∧ Module.End.IsSemisimple (Matrix.toLin' A) := Iff.rfl
+
 /-- The identity matrix always belongs to `semisimpleSubgroupCarrier k n H`. -/
 theorem one_mem_semisimpleSubgroupCarrier (k : Type*) [Field k] (n : ℕ)
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)) :
@@ -238,6 +261,7 @@ structure IsThorneAdequate (k : Type*) [Field k] {n : ℕ}
   h1_adZero : Subsingleton (NumberTheory.FirstCohomology H (AdZeroHMod k n H))
   /-- The semisimple elements of $H$ span the full matrix algebra $M_n(k)$ over $k$. -/
   span_semisimple_eq_top : Submodule.span k (semisimpleSubgroupCarrier k n H) = ⊤
+
 /-- Unfolding equivalence for `IsThorneAdequate`. -/
 theorem isThorneAdequate_iff {k : Type*} [Field k] {n : ℕ}
     {H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)} :
@@ -278,6 +302,7 @@ theorem subsingleton_firstCohomology_trivialHMod_iff_additiveHom_eq_zero :
       ∀ f : Additive H →+ k, f = 0 := by
   rw [Equiv.subsingleton_congr (firstCohomologyTrivialLinearEquiv H).toEquiv]
   exact ⟨fun _ f ↦ Subsingleton.elim f 0, fun h ↦ ⟨fun f g ↦ (h f).trans (h g).symm⟩⟩
+
 /-- Vanishing of $H^1(H, k)$ is equivalent to `∀ φ : H →* Multiplicative k, φ = 1`. -/
 theorem subsingleton_firstCohomology_trivialHMod_iff_monoidHom_eq_one :
     Subsingleton (NumberTheory.FirstCohomology H (TrivialHMod k H)) ↔
@@ -298,9 +323,11 @@ theorem subsingleton_firstCohomology_trivialHMod_iff_monoidHom_eq_one :
       rw [ofMul_mul, map_add, ofAdd_add]⟩
     ext x
     exact Multiplicative.ofAdd.injective (DFunLike.congr_fun (h φ) (Additive.toMul x))
+
 /-- If `IsThorneAdequate k H`, every additive character `Additive H →+ k` vanishes. -/
 theorem IsThorneAdequate.additiveHom_eq_zero (hH : IsThorneAdequate k H) (f : Additive H →+ k) :
     f = 0 := subsingleton_firstCohomology_trivialHMod_iff_additiveHom_eq_zero.mp hH.h1_trivial f
+
 /-- If `IsThorneAdequate k H`, every homomorphism `H →* Multiplicative k` is trivial. -/
 theorem IsThorneAdequate.monoidHom_eq_one (hH : IsThorneAdequate k H)
     (φ : H →* Multiplicative k) : φ = 1 :=
@@ -315,9 +342,11 @@ def matrixCentralizerSubmodule (R : Type*) [CommRing R] (m : ℕ)
   zero_mem' := by simp
   add_mem' {A B} hA hB := by rw [Set.mem_ofPred_eq, Matrix.add_mul, Matrix.mul_add, hA, hB]
   smul_mem' r {A} hA := by rw [Set.mem_ofPred_eq, Matrix.smul_mul, Matrix.mul_smul, hA]
+
 @[simp] theorem mem_matrixCentralizerSubmodule_iff {R : Type*} [CommRing R] {m : ℕ}
     {C A : Matrix (Fin m) (Fin m) R} : A ∈ matrixCentralizerSubmodule R m C ↔ A * C = C * A :=
   Iff.rfl
+
 /-- Every matrix $C \in M_m(R)$ commuting with all matrices in $M_m(R)$ is scalar. -/
 theorem eq_scalar_of_commute_all {R : Type*} [CommRing R] {m : ℕ} (C : Matrix (Fin m) (Fin m) R)
     (hC : ∀ A : Matrix (Fin m) (Fin m) R, A * C = C * A) :
@@ -342,6 +371,7 @@ theorem eq_scalar_of_commute_all {R : Type*} [CommRing R] {m : ℕ} (C : Matrix 
       · exact fun hi ↦ False.elim (hi (Finset.mem_univ i₀))
     rw [hLHS, hRHS] at hE
     rw [hE, Matrix.scalar_apply, Matrix.diagonal_apply]
+
 /-- If a subset $S \subseteq M_m(R)$ spans $M_m(R)$ over $R$, any matrix commuting with all of $S$
 is scalar. -/
 theorem eq_scalar_of_commute_of_span_eq_top {R : Type*} [CommRing R] {m : ℕ}
@@ -358,12 +388,14 @@ variable {k : Type*} [Field k] {n : ℕ}
 theorem semisimpleSubgroupCarrier_subset_subgroupCarrier
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)) :
     semisimpleSubgroupCarrier k n H ⊆ {A | ∃ h ∈ H, A = h.val} := fun _ ⟨h, hh, hA, _⟩ ↦ ⟨h, hh, hA⟩
+
 /-- If `IsThorneAdequate k H`, the $k$-linear span of all matrices in $H$ equals $M_n(k)$. -/
 theorem IsThorneAdequate.span_subgroup_eq_top
     {H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)} (hH : IsThorneAdequate k H) :
     Submodule.span k {A : Matrix (Fin n) (Fin n) k | ∃ h ∈ H, A = h.val} = ⊤ :=
   eq_top_iff.mpr <| hH.span_semisimple_eq_top ▸
     Submodule.span_mono (semisimpleSubgroupCarrier_subset_subgroupCarrier H)
+
 /-- **Irreducibility of the standard representation.** If `IsThorneAdequate k H`, every
 $H$-invariant $k$-subspace $W \le (Fin n → k)$ equals `⊥` or `⊤`. -/
 theorem IsThorneAdequate.irreducible_stdRep {H : Subgroup (Matrix.GeneralLinearGroup (Fin n) k)}
@@ -385,6 +417,7 @@ theorem IsThorneAdequate.irreducible_stdRep {H : Subgroup (Matrix.GeneralLinearG
     simp only [M, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul, zero_mul,
       Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, mul_assoc, inv_mul_cancel₀ hj₀, mul_one]
   exact hMw ▸ htop Submodule.mem_top
+
 /-- **Scalar centralizer rigidity for adequate subgroups.** If `IsThorneAdequate k H`, every matrix
 $C \in M_n(k)$ commuting with all $h \in H$ is a scalar matrix `Matrix.scalar (Fin n) c`. -/
 theorem IsThorneAdequate.commutant_eq_scalar
@@ -395,6 +428,7 @@ theorem IsThorneAdequate.commutant_eq_scalar
   eq_scalar_of_commute_of_span_eq_top hH.span_subgroup_eq_top C <| by
     rintro A ⟨h, hh, rfl⟩
     exact hC h hh
+
 /-- For any monoid homomorphism $\rho_0 : G \to \mathrm{GL}_n(k)$ whose set-theoretic image contains
 an adequate subgroup $H \le \mathrm{GL}_n(k)$, $\rho_0$ satisfies
 `GaloisDeformation.HasScalarCentralizer`. -/
@@ -408,6 +442,7 @@ theorem hasScalarCentralizer_of_subset_range {G : Type*} [Monoid G]
     hH.commutant_eq_scalar X fun h hh ↦ by
       obtain ⟨g, rfl⟩ := hsub hh
       exact hX g
+
 /-- For any group homomorphism $\rho_0 : G \to \mathrm{GL}_n(k)$ whose image subgroup `ρ₀.range`
 contains an adequate subgroup $H$, $\rho_0$ satisfies `GaloisDeformation.HasScalarCentralizer`. -/
 theorem hasScalarCentralizer_of_exists_isThorneAdequate_le_range {G : Type*} [Group G]
@@ -416,6 +451,7 @@ theorem hasScalarCentralizer_of_exists_isThorneAdequate_le_range {G : Type*} [Gr
     (hH : IsThorneAdequate k H) (hle : H ≤ ρ₀.range) :
     GaloisDeformation.HasScalarCentralizer ρ₀ :=
   hasScalarCentralizer_of_subset_range hH fun _ hh ↦ hle hh
+
 /-- For any group homomorphism $\rho_0 : G \to \mathrm{GL}_n(k)$ with adequate image `ρ₀.range`,
 $\rho_0$ satisfies `GaloisDeformation.HasScalarCentralizer`. -/
 theorem hasScalarCentralizer_of_isThorneAdequate_range {G : Type*} [Group G]
@@ -423,6 +459,7 @@ theorem hasScalarCentralizer_of_isThorneAdequate_range {G : Type*} [Group G]
     (hρ₀ : IsThorneAdequate k ρ₀.range) :
     GaloisDeformation.HasScalarCentralizer ρ₀ :=
   hasScalarCentralizer_of_exists_isThorneAdequate_le_range hρ₀ le_rfl
+
 /-- **Strong surjective pullback preservation from Thorne adequacy.** If `IsThorneAdequate k
 ρ₀.range`, the unframed Galois deformation functor `GaloisDeformation.deformationFunctor ρ₀`
 preserves all surjective Artinian local pullbacks. -/
@@ -434,6 +471,7 @@ theorem preservesSurjectivePullbacks_of_isThorneAdequate_range
       (GaloisDeformation.deformationFunctor (Λ := Λ) ρ₀) :=
   GaloisDeformation.preservesSurjectivePullbacks_deformationFunctor_of_hasScalarCentralizer
     (hasScalarCentralizer_of_isThorneAdequate_range hρ₀)
+
 /-- **Mazur–Schlessinger $(H_4)$ bridge for representations containing an adequate subgroup.** If
 `ρ₀.range` contains an adequate subgroup $H \le \mathrm{GL}_n(k)$, then
 `GaloisDeformation.deformationFunctor ρ₀` satisfies Schlessinger's Condition $(H_4)$. -/
@@ -445,6 +483,7 @@ theorem h4_deformationFunctor_of_exists_isThorneAdequate_le_range
     TauCeti.Deformation.SatisfiesH4 (GaloisDeformation.deformationFunctor (Λ := Λ) ρ₀) :=
   GaloisDeformation.satisfiesH4_deformationFunctor_of_hasScalarCentralizer
     (hasScalarCentralizer_of_exists_isThorneAdequate_le_range hH hle)
+
 /-- **Mazur–Schlessinger $(H_4)$ bridge for representations with adequate image.** If
 `IsThorneAdequate k ρ₀.range`, then `GaloisDeformation.deformationFunctor ρ₀` satisfies
 Schlessinger's Condition $(H_4)$. -/
@@ -454,6 +493,7 @@ theorem h4_deformationFunctor_of_isThorneAdequate_range
     (hρ₀ : IsThorneAdequate k ρ₀.range) :
     TauCeti.Deformation.SatisfiesH4 (GaloisDeformation.deformationFunctor (Λ := Λ) ρ₀) :=
   h4_deformationFunctor_of_exists_isThorneAdequate_le_range hρ₀ le_rfl
+
 /-- **Vanishing of $H^0(H, \mathrm{ad}^0_n(k))$.** When `IsThorneAdequate k H` and `(n : k) ≠ 0`,
 the submodule of $H$-invariants `NumberTheory.fixedPointsSubmodule k H (AdZeroHMod k n H)` is
 trivial (`⊥`). -/
@@ -478,6 +518,7 @@ theorem fixedPoints_adZero_eq_bot
     exact h0
   have hc0 : c = 0 := (mul_eq_zero.mp htr).resolve_left hn
   exact AdZeroHMod.ext (by rw [hc, hc0, map_zero, AdZeroHMod.val_zero])
+
 /-- Sharpness of `(n : k) ≠ 0` in `fixedPoints_adZero_eq_bot`: whenever `1 ≤ n` and `(n : k) = 0`,
 the identity matrix defines a nonzero $H$-fixed element of `AdZeroHMod k n H` for every subgroup
 $H \le \mathrm{GL}_n(k)$. -/
@@ -499,6 +540,7 @@ theorem fixedPoints_adZero_ne_bot_of_natCast_eq_zero
   have h10 : (1 : k) = 0 := by
     simpa [e] using congrFun (congrFun (congrArg AdZeroHMod.val he_mem) i₀) i₀
   exact one_ne_zero h10
+
 /-- **Unconditional vanishing of full adjoint $H^1$.** Even without assuming `(n : k) ≠ 0`,
 `IsThorneAdequate k H` forces `FirstCohomology H (GaloisDeformation.AdjointModule H.subtype)` to be
 a subsingleton. -/
@@ -557,6 +599,7 @@ theorem isOneCocycle_eq_principalOneCoboundary_of_card_ne_zero
       ← Nat.cast_smul_eq_nsmul k (Fintype.card G) (c g)]
   rw [NumberTheory.principalOneCoboundary_apply, smul_neg, smul_comm g _ s, neg_sub_neg,
     ← smul_sub, hgs, sub_sub_cancel, smul_smul, inv_mul_cancel₀ hcard, one_smul]
+
 /-- **Maschke vanishing of $H^1(G, M)$ in coprime characteristic.** For any finite group $G$ and
 $k[G]$-module $M$ over a field $k$ with `((Fintype.card G : ℕ) : k) ≠ 0`, the first cohomology group
 `NumberTheory.FirstCohomology G M` is a subsingleton. -/
@@ -573,17 +616,20 @@ theorem subsingleton_firstCohomology_of_card_ne_zero
   rw [NumberTheory.firstCohomologyMk_eq_zero_iff, NumberTheory.mem_oneCoboundaryAddSubgroup_iff]
   exact ⟨-(((Fintype.card G : ℕ) : k)⁻¹ • ∑ x : G, c.1 x),
     (isOneCocycle_eq_principalOneCoboundary_of_card_ne_zero hcard c.2).symm⟩
+
 /-- Over any field $k$ in which $(m : k) \ne 0$, the polynomial $X^m - 1 \in k[X]$ is separable. -/
 theorem separable_X_pow_sub_one_of_natCast_ne_zero {k : Type*} [Field k] {m : ℕ}
     (hm : (m : k) ≠ 0) :
     (X ^ m - 1 : k[X]).Separable := by
   simpa using Polynomial.separable_X_pow_sub_C (1 : k) hm one_ne_zero
+
 /-- Over any field $k$ in which $(m : k) \ne 0$, the polynomial $X^m - 1 \in k[X]$ is squarefree.
 -/
 theorem squarefree_X_pow_sub_one_of_natCast_ne_zero {k : Type*} [Field k] {m : ℕ}
     (hm : (m : k) ≠ 0) :
     Squarefree (X ^ m - 1 : k[X]) :=
   (separable_X_pow_sub_one_of_natCast_ne_zero hm).squarefree
+
 /-- **Coprime finite-order semisimplicity.** If $A \in M_n(k)$ satisfies $A^m = 1$ with
 `(m : k) ≠ 0`, then `Matrix.toLin' A` is a semisimple endomorphism of $k^n$. -/
 theorem isSemisimple_of_pow_eq_one_of_ne_zero {k : Type*} [Field k] {n m : ℕ}
@@ -593,6 +639,7 @@ theorem isSemisimple_of_pow_eq_one_of_ne_zero {k : Type*} [Field k] {n m : ℕ}
     (squarefree_X_pow_sub_one_of_natCast_ne_zero hm) ?_
   rw [map_sub, map_pow, Polynomial.aeval_X, map_one, ← Matrix.toLin'_pow, hA,
     Matrix.toLin'_one, Module.End.one_eq_id, sub_self]
+
 /-- When `((Fintype.card H : ℕ) : k) ≠ 0`, every element of $H$ acts semisimply on $k^n$, so
 `semisimpleSubgroupCarrier k n H` coincides with `{A | ∃ h ∈ H, A = h.val}`. -/
 theorem semisimpleSubgroupCarrier_eq_of_card_ne_zero {k : Type*} [Field k] {n : ℕ}
@@ -608,6 +655,7 @@ theorem semisimpleSubgroupCarrier_eq_of_card_ne_zero {k : Type*} [Field k] {n : 
   have hpowMat : h.val ^ Fintype.card H = 1 := by
     simpa only [Units.val_pow_eq_pow_val, Units.val_one] using congrArg Units.val hpowGL
   exact isSemisimple_of_pow_eq_one_of_ne_zero hpowMat hcard
+
 /-- **Thorne's coprime-order adequacy criterion** (J. Thorne, *J. Inst. Math. Jussieu* **11**
 (2012), Lemma 2.4): if $H \le \mathrm{GL}_n(k)$ is finite with $|H| \ne 0$ in $k$ and
 $\mathrm{span}_k(H) = M_n(k)$, then `IsThorneAdequate k H` holds. -/
@@ -642,6 +690,7 @@ theorem subsingleton_firstCohomology_of_subsingleton {G M : Type*} [Group G] [Su
   rw [NumberTheory.firstCohomologyMk_eq_zero_iff_exists]
   refine ⟨0, fun g ↦ ?_⟩
   rw [Subsingleton.elim g 1, c.2.map_one, smul_zero, sub_self]
+
 /-- In dimension $n = 1$, for every subgroup $H \le \mathrm{GL}_1(k)$ over any field $k$, the
 semisimple carrier of $H$ spans $M_1(k)$ because $1 \in H$ is semisimple and spans $M_1(k)$. -/
 theorem span_semisimpleSubgroupCarrier_fin_one_eq_top (k : Type*) [Field k]
@@ -656,17 +705,20 @@ theorem span_semisimpleSubgroupCarrier_fin_one_eq_top (k : Type*) [Field k]
   rw [hA]
   exact Submodule.smul_mem _ (A 0 0)
     (Submodule.subset_span (one_mem_semisimpleSubgroupCarrier k 1 H))
+
 /-- Over any field $k$, the trivial subgroup `⊥ ≤ GL (Fin 1) k` satisfies `IsThorneAdequate`. -/
 theorem isThorneAdequate_bot_fin_one (k : Type*) [Field k] :
     IsThorneAdequate k (⊥ : Subgroup (Matrix.GeneralLinearGroup (Fin 1) k)) where
   h1_trivial := subsingleton_firstCohomology_of_subsingleton
   h1_adZero := subsingleton_firstCohomology_of_subsingleton
   span_semisimple_eq_top := span_semisimpleSubgroupCarrier_fin_one_eq_top k ⊥
+
 private lemma span_subgroupCarrier_fin_one_eq_top (k : Type*) [Field k]
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin 1) k)) :
     Submodule.span k {A : Matrix (Fin 1) (Fin 1) k | ∃ h ∈ H, A = h.val} = ⊤ :=
   eq_top_iff.mpr <| span_semisimpleSubgroupCarrier_fin_one_eq_top k H ▸
     Submodule.span_mono (semisimpleSubgroupCarrier_subset_subgroupCarrier H)
+
 private def topGLFinOneEquivUnits (R : Type*) [CommRing R] :
     Rˣ ≃ (⊤ : Subgroup (Matrix.GeneralLinearGroup (Fin 1) R)) where
   toFun u := ⟨⟨Matrix.of fun _ _ ↦ u.val, Matrix.of fun _ _ ↦ u⁻¹.val,
@@ -683,6 +735,7 @@ private def topGLFinOneEquivUnits (R : Type*) [CommRing R] :
   right_inv g := Subtype.ext <| Units.ext <| Matrix.ext fun i j ↦ by
     rw [Subsingleton.elim i 0, Subsingleton.elim j 0]
     rfl
+
 private theorem isThorneAdequate_top_fin_one_of_card_ne_zero {k : Type*} [Field k] [Fintype kˣ]
     (hcard : ((Fintype.card kˣ : ℕ) : k) ≠ 0) :
     IsThorneAdequate k (⊤ : Subgroup (Matrix.GeneralLinearGroup (Fin 1) k)) := by
@@ -691,6 +744,7 @@ private theorem isThorneAdequate_top_fin_one_of_card_ne_zero {k : Type*} [Field 
     rwa [@Fintype.card_congr _ kˣ ft inferInstance (topGLFinOneEquivUnits k).symm]
   exact @isThorneAdequate_of_card_ne_zero_of_span_eq_top k _ 1 ⊤ ft hne
     (span_subgroupCarrier_fin_one_eq_top k ⊤)
+
 /-- Over $\mathbb{F}_3$, the full group `⊤ : Subgroup (GL (Fin 1) (ZMod 3))` (of order $2$)
 satisfies `IsThorneAdequate`. -/
 theorem isThorneAdequate_top_fin_one_zmod_three :
@@ -699,6 +753,7 @@ theorem isThorneAdequate_top_fin_one_zmod_three :
   have hc : Fintype.card (ZMod 3)ˣ = 2 := by decide
   rw [hc]
   exact fun h ↦ nomatch congrArg ZMod.val h
+
 /-- Over $\mathbb{F}_5$, the full group `⊤ : Subgroup (GL (Fin 1) (ZMod 5))` (of order $4$)
 satisfies `IsThorneAdequate`. -/
 theorem isThorneAdequate_top_fin_one_zmod_five :
@@ -714,26 +769,33 @@ private theorem matrix_fin_two_ext {α : Type*} {A B : Matrix (Fin 2) (Fin 2) α
     (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) : A = B := by
   ext ⟨i, hi⟩ ⟨j, hj⟩
   match i, j with | 0, 0 => exact h00 | 0, 1 => exact h01 | 1, 0 => exact h10 | 1, 1 => exact h11
+
 /-- Sign map `Bool → k` sending `false ↦ 1` and `true ↦ -1`. -/
 def signOfBool (k : Type*) [Ring k] (b : Bool) : k := if b then -1 else 1
+
 @[simp] theorem signOfBool_false (k : Type*) [Ring k] : signOfBool k false = 1 := rfl
+
 @[simp] theorem signOfBool_true (k : Type*) [Ring k] : signOfBool k true = -1 := rfl
+
 private lemma signOfBool_mul (k : Type*) [Ring k] :
     ∀ b₁ b₂ : Bool, signOfBool k b₁ * signOfBool k b₂ = signOfBool k (bne b₁ b₂)
   | false, false => by simp
   | false, true => by simp
   | true, false => by simp
   | true, true => by simp
+
 /-- Underlying $2 \times 2$ signed permutation matrix of $D_8 \le \mathrm{GL}_2(k)$ indexed by
 `(b, u, v) : Bool × Bool × Bool`. -/
 def dihedralEightMat (k : Type*) [Ring k] (b u v : Bool) : Matrix (Fin 2) (Fin 2) k :=
   Matrix.of fun i j : Fin 2 ↦
     if b then if i = 0 ∧ j = 1 then signOfBool k u else if i = 1 ∧ j = 0 then signOfBool k v else 0
     else if i = 0 ∧ j = 0 then signOfBool k u else if i = 1 ∧ j = 1 then signOfBool k v else 0
+
 @[simp] theorem dihedralEightMat_false_false_false (k : Type*) [Ring k] :
     dihedralEightMat k false false false = 1 :=
   matrix_fin_two_ext (by simp [dihedralEightMat]) (by simp [dihedralEightMat])
     (by simp [dihedralEightMat]) (by simp [dihedralEightMat])
+
 private theorem dihedralEightMat_mul (k : Type*) [Ring k] :
     ∀ b₁ u₁ v₁ b₂ u₂ v₂ : Bool,
       dihedralEightMat k b₁ u₁ v₁ * dihedralEightMat k b₂ u₂ v₂ =
@@ -755,6 +817,7 @@ private theorem dihedralEightMat_mul (k : Type*) [Ring k] :
       (by simp [dihedralEightMat, Matrix.mul_apply, signOfBool_mul])
       (by simp [dihedralEightMat, Matrix.mul_apply]) (by simp [dihedralEightMat, Matrix.mul_apply])
       (by simp [dihedralEightMat, Matrix.mul_apply, signOfBool_mul])
+
 /-- Invertible signed permutation matrix in $\mathrm{GL}_2(k)$ corresponding to `(b, u, v)`. -/
 def dihedralEightGL (k : Type*) [Field k] (b u v : Bool) :
     Matrix.GeneralLinearGroup (Fin 2) k where
@@ -764,24 +827,31 @@ def dihedralEightGL (k : Type*) [Field k] (b u v : Bool) :
     cases b with | false => simp [dihedralEightMat_mul] | true => simp [dihedralEightMat_mul]
   inv_val := by
     cases b with | false => simp [dihedralEightMat_mul] | true => simp [dihedralEightMat_mul]
+
 @[simp] theorem dihedralEightGL_val (k : Type*) [Field k] (b u v : Bool) :
     (dihedralEightGL k b u v).val = dihedralEightMat k b u v := rfl
+
 @[simp] theorem dihedralEightGL_false_false_false (k : Type*) [Field k] :
     dihedralEightGL k false false false = 1 := Units.ext (dihedralEightMat_false_false_false k)
+
 private lemma dihedralEightGL_mul (k : Type*) [Field k] (b₁ u₁ v₁ b₂ u₂ v₂ : Bool) :
     dihedralEightGL k b₁ u₁ v₁ * dihedralEightGL k b₂ u₂ v₂ =
       dihedralEightGL k (bne b₁ b₂) (bne u₁ (if b₁ then v₂ else u₂))
         (bne v₁ (if b₁ then u₂ else v₂)) :=
   Units.ext (dihedralEightMat_mul k b₁ u₁ v₁ b₂ u₂ v₂)
+
 private lemma dihedralEightGL_inv (k : Type*) [Field k] (b u v : Bool) :
     (dihedralEightGL k b u v)⁻¹ = dihedralEightGL k b (if b then v else u) (if b then u else v) :=
   Units.ext rfl
+
 /-- Swap matrix $S = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \in \mathrm{GL}_2(k)$. -/
 def swapGL (k : Type*) [Field k] : Matrix.GeneralLinearGroup (Fin 2) k :=
   dihedralEightGL k true false false
+
 /-- Reflection matrix $T = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} \in \mathrm{GL}_2(k)$. -/
 def reflGL (k : Type*) [Field k] : Matrix.GeneralLinearGroup (Fin 2) k :=
   dihedralEightGL k false false true
+
 /-- The $8$-element dihedral subgroup $D_8 = \langle S, T \rangle \le \mathrm{GL}_2(k)$ of signed
 $2 \times 2$ permutation matrices. -/
 def dihedralEightSubgroup (k : Type*) [Field k] :
@@ -795,12 +865,15 @@ def dihedralEightSubgroup (k : Type*) [Field k] :
   inv_mem' := by
     rintro _ ⟨⟨b, u, v⟩, rfl⟩
     exact ⟨(b, if b then v else u, if b then u else v), (dihedralEightGL_inv k b u v).symm⟩
+
 /-- `swapGL k` belongs to `dihedralEightSubgroup k`. -/
 theorem swapGL_mem_dihedralEightSubgroup (k : Type*) [Field k] :
     swapGL k ∈ dihedralEightSubgroup k := ⟨(true, false, false), rfl⟩
+
 /-- `reflGL k` belongs to `dihedralEightSubgroup k`. -/
 theorem reflGL_mem_dihedralEightSubgroup (k : Type*) [Field k] :
     reflGL k ∈ dihedralEightSubgroup k := ⟨(false, false, true), rfl⟩
+
 /-- `dihedralEightSubgroup k` coincides with the subgroup generated by `swapGL k` and `reflGL k`. -/
 theorem dihedralEightSubgroup_eq_closure (k : Type*) [Field k] :
     dihedralEightSubgroup k = Subgroup.closure {swapGL k, reflGL k} := by
@@ -838,6 +911,7 @@ theorem dihedralEightSubgroup_eq_closure (k : Type*) [Field k] :
   · rintro g (rfl | rfl)
     · exact swapGL_mem_dihedralEightSubgroup k
     · exact reflGL_mem_dihedralEightSubgroup k
+
 /-- When `(2 : k) ≠ 0`, `swapGL k` and `reflGL k` do not commute, witnessing that
 `dihedralEightSubgroup k` is non-abelian. -/
 theorem swapGL_mul_reflGL_ne_reflGL_mul_swapGL {k : Type*} [Field k] (h2 : (2 : k) ≠ 0) :
@@ -847,9 +921,11 @@ theorem swapGL_mul_reflGL_ne_reflGL_mul_swapGL {k : Type*} [Field k] (h2 : (2 : 
     simpa [swapGL, reflGL, dihedralEightGL_mul, dihedralEightMat] using
       congrArg (fun g : Matrix.GeneralLinearGroup (Fin 2) k ↦ g.val 0 1) heq
   exact h2 (by linear_combination -h01)
+
 private lemma signOfBool_ne_zero {k : Type*} [Field k] : ∀ u : Bool, signOfBool k u ≠ 0
   | false => one_ne_zero
   | true => neg_ne_zero.mpr one_ne_zero
+
 private lemma signOfBool_injective {k : Type*} [CommRing k] (h2 : (2 : k) ≠ 0) :
     Function.Injective (signOfBool k)
   | false, false, _ => rfl
@@ -860,6 +936,7 @@ private lemma signOfBool_injective {k : Type*} [CommRing k] (h2 : (2 : k) ≠ 0)
       have h' : (-1 : k) = 1 := h
       linear_combination -h'
   | true, true, _ => rfl
+
 /-- Explicit bijection `(Bool × Bool × Bool) ≃ dihedralEightSubgroup k` whenever `(2 : k) ≠ 0`. -/
 noncomputable def dihedralEightEquiv {k : Type*} [Field k] (h2 : (2 : k) ≠ 0) :
     (Bool × Bool × Bool) ≃ dihedralEightSubgroup k :=
@@ -894,11 +971,13 @@ noncomputable def dihedralEightEquiv {k : Type*} [Field k] (h2 : (2 : k) ≠ 0) 
         one_ne_zero, false_and] at h01 h10
       rw [signOfBool_injective h2 h01, signOfBool_injective h2 h10],
     fun ⟨_, ⟨p, hp⟩⟩ ↦ ⟨p, Subtype.ext hp⟩⟩
+
 /-- Over any field $k$ with `(2 : k) ≠ 0`, `dihedralEightSubgroup k` has cardinality $8$. -/
 theorem natCard_dihedralEightSubgroup {k : Type*} [Field k] (h2 : (2 : k) ≠ 0) :
     Nat.card (dihedralEightSubgroup k) = 8 := by
   rw [Nat.card_congr (dihedralEightEquiv h2).symm, Nat.card_eq_fintype_card]
   decide
+
 /-- Over any field $k$ with `(2 : k) ≠ 0`, the matrices $I_2, T, S, S T \in D_8$ span $M_2(k)$. -/
 theorem span_dihedralEightSubgroup_eq_top {k : Type*} [Field k] (h2 : (2 : k) ≠ 0) :
     Submodule.span k
@@ -939,6 +1018,7 @@ theorem span_dihedralEightSubgroup_eq_top {k : Type*} [Field k] (h2 : (2 : k) �
   rw [hdecomp]
   exact add_mem (add_mem (add_mem (Submodule.smul_mem _ cI hI) (Submodule.smul_mem _ cT hT))
     (Submodule.smul_mem _ cS hS)) (Submodule.smul_mem _ cST hST)
+
 /-- **Adequacy of the non-abelian dihedral group $D_8 \le \mathrm{GL}_2(k)$.** Over any field $k$
 with `(2 : k) ≠ 0`, `dihedralEightSubgroup k` satisfies `IsThorneAdequate k`. -/
 theorem isThorneAdequate_dihedralEight {k : Type*} [Field k] (h2 : (2 : k) ≠ 0) :
@@ -953,20 +1033,24 @@ theorem isThorneAdequate_dihedralEight {k : Type*} [Field k] (h2 : (2 : k) ≠ 0
     exact (show ((8 : ℕ) : k) = (2 : k) ^ 3 by norm_num) ▸ pow_ne_zero 3 h2
   exact @isThorneAdequate_of_card_ne_zero_of_span_eq_top k _ 2 (dihedralEightSubgroup k) ft h8
     (span_dihedralEightSubgroup_eq_top h2)
+
 /-- Over $\mathbb{F}_3$, the non-abelian dihedral subgroup $D_8 \le \mathrm{GL}_2(\mathbb{F}_3)$
 satisfies `IsThorneAdequate`. -/
 theorem isThorneAdequate_dihedralEight_zmod_three :
     IsThorneAdequate (ZMod 3) (dihedralEightSubgroup (ZMod 3)) :=
   isThorneAdequate_dihedralEight (fun h ↦ nomatch congrArg ZMod.val h)
+
 /-- Over $\mathbb{F}_5$, the non-abelian dihedral subgroup $D_8 \le \mathrm{GL}_2(\mathbb{F}_5)$
 satisfies `IsThorneAdequate`. -/
 theorem isThorneAdequate_dihedralEight_zmod_five :
     IsThorneAdequate (ZMod 5) (dihedralEightSubgroup (ZMod 5)) :=
   isThorneAdequate_dihedralEight (fun h ↦ nomatch congrArg ZMod.val h)
+
 /-- Over $\mathbb{Q}$, the non-abelian dihedral subgroup $D_8 \le \mathrm{GL}_2(\mathbb{Q})$
 satisfies `IsThorneAdequate`. -/
 theorem isThorneAdequate_dihedralEight_rat :
     IsThorneAdequate ℚ (dihedralEightSubgroup ℚ) := isThorneAdequate_dihedralEight two_ne_zero
+
 /-- Concrete rank-$2$ non-abelian Mazur $(H_4)$ consequence for `dihedralEightSubgroup (ZMod 3)`. -/
 theorem h4_deformationFunctor_dihedralEight_zmod_three
     {Λ : Type*} [CommRing Λ] [Algebra Λ (ZMod 3)] :
@@ -974,6 +1058,7 @@ theorem h4_deformationFunctor_dihedralEight_zmod_three
       (GaloisDeformation.deformationFunctor (Λ := Λ) (dihedralEightSubgroup (ZMod 3)).subtype) :=
   h4_deformationFunctor_of_exists_isThorneAdequate_le_range
     isThorneAdequate_dihedralEight_zmod_three (by rw [Subgroup.range_subtype])
+
 /-- The upper-triangular Borel subgroup $B_2(k) = \{g \in \mathrm{GL}_2(k) \mid g_{1,0} = 0\}$. -/
 def borelTwoSubgroup (k : Type*) [Field k] :
     Subgroup (Matrix.GeneralLinearGroup (Fin 2) k) where
@@ -992,8 +1077,10 @@ def borelTwoSubgroup (k : Type*) [Field k] :
       simp
     rw [Matrix.mul_apply, Fin.sum_univ_two, hg, zero_mul, zero_add] at h10
     exact (mul_eq_zero.mp h10).resolve_left hg11_ne
+
 @[simp] theorem mem_borelTwoSubgroup_iff {k : Type*} [Field k]
     {g : Matrix.GeneralLinearGroup (Fin 2) k} : g ∈ borelTwoSubgroup k ↔ g.val 1 0 = 0 := Iff.rfl
+
 /-- For any field $k$, the $k$-linear span of the semisimple elements of `borelTwoSubgroup k` is
 strictly smaller than $M_2(k)$ because `Matrix.single 1 0 1` lies outside it. -/
 theorem span_semisimple_borelTwoSubgroup_ne_top (k : Type*) [Field k] :
@@ -1008,11 +1095,13 @@ theorem span_semisimple_borelTwoSubgroup_ne_top (k : Type*) [Field k] :
     hle ▸ Submodule.mem_top
   change Matrix.single (1 : Fin 2) 0 (1 : k) 1 0 = 0 at hmem
   simp at hmem
+
 /-- **Borel sharpness counterexample.** Over every field $k$, `borelTwoSubgroup k` is not Thorne
 adequate. -/
 theorem not_isThorneAdequate_borelTwoSubgroup (k : Type*) [Field k] :
     ¬ IsThorneAdequate k (borelTwoSubgroup k) :=
   fun h ↦ span_semisimple_borelTwoSubgroup_ne_top k h.span_semisimple_eq_top
+
 /-- Elementary upper-triangular unipotent matrix
 $\begin{pmatrix} 1 & a \\ 0 & 1 \end{pmatrix} \in \mathrm{GL}_2(k)$. -/
 def unipotentUpperGL (k : Type*) [Field k] (a : k) :
@@ -1025,6 +1114,7 @@ def unipotentUpperGL (k : Type*) [Field k] (a : k) :
   inv_val := by
     exact matrix_fin_two_ext (by simp [Matrix.mul_apply]) (by simp [Matrix.mul_apply])
       (by simp [Matrix.mul_apply]) (by simp [Matrix.mul_apply])
+
 /-- The upper-triangular unipotent subgroup $U_2(k) \le \mathrm{GL}_2(k)$. -/
 def unipotentTwoSubgroup (k : Type*) [Field k] :
     Subgroup (Matrix.GeneralLinearGroup (Fin 2) k) where
@@ -1047,12 +1137,15 @@ def unipotentTwoSubgroup (k : Type*) [Field k] :
       rwa [Matrix.mul_apply, Fin.sum_univ_two, hg00, hinv10, one_mul, mul_zero, add_zero] at h00
     · have h11 : (g.val * g⁻¹.val) 1 1 = 1 := by rw [Units.mul_inv g, Matrix.one_apply_eq]
       rwa [Matrix.mul_apply, Fin.sum_univ_two, hg10, hg11, zero_mul, one_mul, zero_add] at h11
+
 @[simp] theorem mem_unipotentTwoSubgroup_iff {k : Type*} [Field k]
     {g : Matrix.GeneralLinearGroup (Fin 2) k} :
     g ∈ unipotentTwoSubgroup k ↔ g.val 0 0 = 1 ∧ g.val 1 1 = 1 ∧ g.val 1 0 = 0 := Iff.rfl
+
 /-- `unipotentTwoSubgroup k` is contained in `borelTwoSubgroup k`. -/
 theorem unipotentTwoSubgroup_le_borelTwoSubgroup (k : Type*) [Field k] :
     unipotentTwoSubgroup k ≤ borelTwoSubgroup k := fun _ hg ↦ hg.2.2
+
 /-- Upper-right coordinate homomorphism `Additive (unipotentTwoSubgroup k) →+ k` sending
 $\begin{pmatrix} 1 & a \\ 0 & 1 \end{pmatrix} \mapsto a$. -/
 def unipotentUpperCoordHom (k : Type*) [Field k] : Additive (unipotentTwoSubgroup k) →+ k where
@@ -1065,6 +1158,7 @@ def unipotentUpperCoordHom (k : Type*) [Field k] : Additive (unipotentTwoSubgrou
     let h := Additive.toMul y
     change (g.1.val * h.1.val) 0 1 = g.1.val 0 1 + h.1.val 0 1
     rw [Matrix.mul_apply, Fin.sum_univ_two, g.2.1, h.2.2.1, one_mul, mul_one, add_comm]
+
 /-- Over every field $k$, `unipotentTwoSubgroup k` fails `h1_trivial`. -/
 theorem not_subsingleton_firstCohomology_unipotentTwoSubgroup (k : Type*) [Field k] :
     ¬ Subsingleton (NumberTheory.FirstCohomology (unipotentTwoSubgroup k)
@@ -1077,6 +1171,7 @@ theorem not_subsingleton_firstCohomology_unipotentTwoSubgroup (k : Type*) [Field
   have h0 := DFunLike.congr_fun (hall (unipotentUpperCoordHom k))
     (Additive.ofMul ⟨unipotentUpperGL k 1, hmem⟩)
   exact one_ne_zero (hval.symm.trans h0)
+
 /-- The only semisimple matrix in `unipotentTwoSubgroup k` is the identity matrix `1`. -/
 theorem semisimpleSubgroupCarrier_unipotentTwoSubgroup_eq_singleton_one (k : Type*) [Field k] :
     semisimpleSubgroupCarrier k 2 (unipotentTwoSubgroup k) = {1} := by
@@ -1097,6 +1192,7 @@ theorem semisimpleSubgroupCarrier_unipotentTwoSubgroup_eq_singleton_one (k : Typ
   have hN0 := Module.End.eq_zero_of_isNilpotent_isSemisimple hN_nil hN_ss
   have hNmat0 : N = 0 := Matrix.toLin'.injective (hN0.trans (map_zero _).symm)
   exact Set.mem_singleton_iff.mpr (sub_eq_zero.mp hNmat0)
+
 /-- Over every field $k$, the semisimple elements of `unipotentTwoSubgroup k` fail to span
 $M_2(k)$. -/
 theorem span_semisimple_unipotentTwoSubgroup_ne_top (k : Type*) [Field k] :
@@ -1108,10 +1204,12 @@ theorem span_semisimple_unipotentTwoSubgroup_ne_top (k : Type*) [Field k] :
       ⟨h, unipotentTwoSubgroup_le_borelTwoSubgroup k hh, hA, hss⟩
   rw [htop, top_le_iff] at hle
   exact span_semisimple_borelTwoSubgroup_ne_top k hle
+
 /-- Over every field $k$, `unipotentTwoSubgroup k` is not Thorne adequate. -/
 theorem not_isThorneAdequate_unipotentTwoSubgroup (k : Type*) [Field k] :
     ¬ IsThorneAdequate k (unipotentTwoSubgroup k) :=
   fun h ↦ not_subsingleton_firstCohomology_unipotentTwoSubgroup k h.h1_trivial
+
 /-- **Unipotent characteristic-$p$ double failure** for `unipotentTwoSubgroup (ZMod p)`. -/
 theorem not_h1_trivial_and_span_ne_top_unipotentTwoSubgroup_zmod (p : ℕ) [Fact p.Prime] :
     ¬ Subsingleton (NumberTheory.FirstCohomology (unipotentTwoSubgroup (ZMod p))
@@ -1120,6 +1218,7 @@ theorem not_h1_trivial_and_span_ne_top_unipotentTwoSubgroup_zmod (p : ℕ) [Fact
         (semisimpleSubgroupCarrier (ZMod p) 2 (unipotentTwoSubgroup (ZMod p))) ≠ ⊤ :=
   ⟨not_subsingleton_firstCohomology_unipotentTwoSubgroup (ZMod p),
     span_semisimple_unipotentTwoSubgroup_ne_top (ZMod p)⟩
+
 /-- Concrete specialization at $p = 3$: `unipotentTwoSubgroup (ZMod 3)` fails both `h1_trivial` and
 `span_semisimple_eq_top`, hence is not Thorne adequate. -/
 theorem not_isThorneAdequate_unipotentTwoSubgroup_zmod_three :

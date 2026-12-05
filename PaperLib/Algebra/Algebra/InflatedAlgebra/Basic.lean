@@ -103,28 +103,37 @@ variable {γ : _root_.LinearMap.BilinForm R V}
 
 @[simp, grind =] theorem ofTensor_toTensor (x : InflatedAlgebra γ) :
     ofTensor x.toTensor = x := rfl
+
 @[simp] theorem toTensor_ofTensor (t : V ⊗[R] V) : (ofTensor (γ := γ) t).toTensor = t := rfl
 
 /-- Zero element of `PaperLib.LinearMap.BilinForm.InflatedAlgebra γ`. -/
 instance instZero : Zero (InflatedAlgebra γ) := ⟨⟨0⟩⟩
+
 /-- Addition on `PaperLib.LinearMap.BilinForm.InflatedAlgebra γ` induced from `V ⊗[R] V`. -/
 instance instAdd : Add (InflatedAlgebra γ) := ⟨fun x y ↦ ⟨x.toTensor + y.toTensor⟩⟩
+
 /-- Negation on `PaperLib.LinearMap.BilinForm.InflatedAlgebra γ` induced from `V ⊗[R] V`. -/
 instance instNeg : Neg (InflatedAlgebra γ) := ⟨fun x ↦ ⟨-x.toTensor⟩⟩
+
 /-- Subtraction on `PaperLib.LinearMap.BilinForm.InflatedAlgebra γ` induced from `V ⊗[R] V`. -/
 instance instSub : Sub (InflatedAlgebra γ) := ⟨fun x y ↦ ⟨x.toTensor - y.toTensor⟩⟩
+
 /-- Scalar multiplication on `PaperLib.LinearMap.BilinForm.InflatedAlgebra γ` induced from
 `V ⊗[R] V`. -/
 instance instSMul {S : Type*} [SMul S (V ⊗[R] V)] : SMul S (InflatedAlgebra γ) :=
   ⟨fun r x ↦ ⟨r • x.toTensor⟩⟩
 
 @[simp, grind =] theorem toTensor_zero : (0 : InflatedAlgebra γ).toTensor = 0 := rfl
+
 @[simp, grind =] theorem toTensor_add (x y : InflatedAlgebra γ) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_neg (x : InflatedAlgebra γ) :
     (-x).toTensor = -x.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_sub (x y : InflatedAlgebra γ) :
     (x - y).toTensor = x.toTensor - y.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_smul {S : Type*} [SMul S (V ⊗[R] V)] (r : S)
     (x : InflatedAlgebra γ) : (r • x).toTensor = r • x.toTensor := rfl
 
@@ -132,6 +141,7 @@ instance instSMul {S : Type*} [SMul S (V ⊗[R] V)] : SMul S (InflatedAlgebra γ
 instance instAddCommGroup : AddCommGroup (InflatedAlgebra γ) :=
   Function.Injective.addCommGroup toTensor (fun _ _ ↦ InflatedAlgebra.ext)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- `R`-module structure on `PaperLib.LinearMap.BilinForm.InflatedAlgebra γ`. -/
 instance instModule : Module R (InflatedAlgebra γ) :=
   Function.Injective.module R ⟨⟨toTensor, rfl⟩, fun _ _ ↦ rfl⟩
@@ -142,38 +152,49 @@ variable (γ) in
 with `V ⊗[R] V`. -/
 @[expose] def toTensorLinearEquiv : InflatedAlgebra γ ≃ₗ[R] V ⊗[R] V :=
   ⟨⟨⟨toTensor, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, ofTensor, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 variable (γ) in
 /-- Definitional unfolding of `PaperLib.LinearMap.BilinForm.InflatedAlgebra.toTensorLinearEquiv`.
 -/
 theorem toTensorLinearEquiv_def :
     toTensorLinearEquiv γ = ⟨⟨⟨toTensor, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩,
       ofTensor, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem toTensorLinearEquiv_apply (x : InflatedAlgebra γ) :
     toTensorLinearEquiv γ x = x.toTensor := rfl
+
 @[simp, grind =] theorem toTensorLinearEquiv_symm_apply (t : V ⊗[R] V) :
     (toTensorLinearEquiv γ).symm t = ⟨t⟩ := rfl
 
 variable (γ) in
 /-- Pure tensor element `v ⊗ₜ[R] w` inside `PaperLib.LinearMap.BilinForm.InflatedAlgebra γ`. -/
 @[expose] def tmul (v w : V) : InflatedAlgebra γ := ⟨v ⊗ₜ[R] w⟩
+
 variable (γ) in
 /-- Definitional unfolding of `PaperLib.LinearMap.BilinForm.InflatedAlgebra.tmul`. -/
 theorem tmul_def (v w : V) : tmul γ v w = ⟨v ⊗ₜ[R] w⟩ := rfl
+
 @[simp, grind =] theorem toTensor_tmul (v w : V) : (tmul γ v w).toTensor = v ⊗ₜ[R] w := rfl
+
 /-- Left additivity of `PaperLib.LinearMap.BilinForm.InflatedAlgebra.tmul`. -/
 theorem tmul_add_left (v₁ v₂ w : V) : tmul γ (v₁ + v₂) w = tmul γ v₁ w + tmul γ v₂ w :=
   InflatedAlgebra.ext (TensorProduct.add_tmul v₁ v₂ w)
+
 /-- Right additivity of `PaperLib.LinearMap.BilinForm.InflatedAlgebra.tmul`. -/
 theorem tmul_add_right (v w₁ w₂ : V) : tmul γ v (w₁ + w₂) = tmul γ v w₁ + tmul γ v w₂ :=
   InflatedAlgebra.ext (TensorProduct.tmul_add v w₁ w₂)
+
 /-- Left `R`-homogeneity of `PaperLib.LinearMap.BilinForm.InflatedAlgebra.tmul`. -/
 theorem tmul_smul_left (r : R) (v w : V) : tmul γ (r • v) w = r • tmul γ v w :=
   InflatedAlgebra.ext (TensorProduct.smul_tmul' r v w)
+
 /-- Right `R`-homogeneity of `PaperLib.LinearMap.BilinForm.InflatedAlgebra.tmul`. -/
 theorem tmul_smul_right (r : R) (v w : V) : tmul γ v (r • w) = r • tmul γ v w :=
   InflatedAlgebra.ext (TensorProduct.tmul_smul r v w)
+
 @[simp, grind =] theorem tmul_zero_left (w : V) : tmul γ 0 w = 0 :=
   InflatedAlgebra.ext (TensorProduct.zero_tmul V w)
+
 @[simp, grind =] theorem tmul_zero_right (v : V) : tmul γ v 0 = 0 :=
   InflatedAlgebra.ext (TensorProduct.tmul_zero V v)
 
@@ -203,12 +224,15 @@ variable (γ) in
 
 @[simp, grind =] theorem mulBilin_tmul (a b c d : V) :
     mulBilin γ (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = γ b c • (a ⊗ₜ[R] d) := by simp [mulBilin]
+
 /-- Multiplication on `PaperLib.LinearMap.BilinForm.InflatedAlgebra γ` lifted from
 `(a ⊗ₜ b) * (c ⊗ₜ d) = γ b c • (a ⊗ₜ d)`. -/
 instance instMul : Mul (InflatedAlgebra γ) :=
   ⟨fun x y ↦ ⟨mulBilin γ x.toTensor y.toTensor⟩⟩
+
 @[simp, grind =] theorem toTensor_mul (x y : InflatedAlgebra γ) :
     (x * y).toTensor = mulBilin γ x.toTensor y.toTensor := rfl
+
 @[simp, grind =] theorem tmul_mul_tmul (a b c d : V) :
     tmul γ a b * tmul γ c d = γ b c • tmul γ a d := InflatedAlgebra.ext (mulBilin_tmul a b c d)
 
@@ -236,6 +260,7 @@ instance instNonUnitalRing : NonUnitalRing (InflatedAlgebra γ) where
 instance instIsScalarTower :
     IsScalarTower R (InflatedAlgebra γ) (InflatedAlgebra γ) where
   smul_assoc r x y := InflatedAlgebra.ext <| by simp [map_smul]
+
 /-- Right scalar compatibility `r • (x * y) = x * (r • y)` on
 `PaperLib.LinearMap.BilinForm.InflatedAlgebra γ`. -/
 instance instSMulCommClass :
@@ -250,10 +275,13 @@ variable {n : Type*} (γ : _root_.LinearMap.BilinForm R V) (b : _root_.Module.Ba
 `PaperLib.LinearMap.BilinForm.InflatedAlgebra γ`. -/
 noncomputable def basis : _root_.Module.Basis (n × n) R (InflatedAlgebra γ) :=
   (b.tensorProduct b).map (toTensorLinearEquiv γ).symm
+
 /-- Definitional unfolding of `PaperLib.LinearMap.BilinForm.InflatedAlgebra.basis`. -/
 theorem basis_def : basis γ b = (b.tensorProduct b).map (toTensorLinearEquiv γ).symm := by rfl
+
 @[simp, grind =] theorem basis_apply (ij : n × n) : basis γ b ij = tmul γ (b ij.1) (b ij.2) := by
   rcases ij with ⟨i, j⟩; simp [basis, tmul]
+
 @[simp, grind =] theorem basis_repr_tmul_apply (v w : V) (ij : n × n) :
     (basis γ b).repr (tmul γ v w) ij = b.repr w ij.2 * b.repr v ij.1 := by
   rcases ij with ⟨i, j⟩; simp [basis, tmul]
@@ -286,8 +314,10 @@ variable {R A : Type*} [CommSemiring R] [AddCommMonoid A] [Module R A]
 theorem opConj_def : (opConj : (A →ₗ[R] A) ≃ₗ[R] (Aᵐᵒᵖ →ₗ[R] Aᵐᵒᵖ)) =
     ⟨⟨⟨opConj.toFun, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩,
       opConj.invFun, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem opConj_apply (θ : A →ₗ[R] A) (u : Aᵐᵒᵖ) :
     opConj θ u = MulOpposite.op (θ (MulOpposite.unop u)) := rfl
+
 @[simp, grind =] theorem opConj_symm_apply (ψ : Aᵐᵒᵖ →ₗ[R] Aᵐᵒᵖ) (x : A) :
     opConj.symm ψ x = MulOpposite.unop (ψ (MulOpposite.op x)) := rfl
 end OpConjDef
@@ -392,6 +422,7 @@ variable {m n R : Type*}
 
 @[simp, grind =] theorem ofMatrix_toMatrix {P : _root_.Matrix n m R} (X : MunnAlgebra P) :
     ofMatrix X.toMatrix = X := rfl
+
 @[simp] theorem toMatrix_ofMatrix {P : _root_.Matrix n m R} (M : _root_.Matrix m n R) :
     (ofMatrix (P := P) M).toMatrix = M := rfl
 
@@ -403,15 +434,19 @@ instance instNontrivial [Nonempty m] [Nonempty n] [Nontrivial R] {P : _root_.Mat
 
 /-- Zero element of `PaperLib.Matrix.MunnAlgebra P`. -/
 instance instZero [Zero R] {P : _root_.Matrix n m R} : Zero (MunnAlgebra P) := ⟨⟨0⟩⟩
+
 /-- Addition on `PaperLib.Matrix.MunnAlgebra P`. -/
 instance instAdd [Add R] {P : _root_.Matrix n m R} : Add (MunnAlgebra P) :=
   ⟨fun X Y ↦ ⟨X.toMatrix + Y.toMatrix⟩⟩
+
 /-- Negation on `PaperLib.Matrix.MunnAlgebra P`. -/
 instance instNeg [Neg R] {P : _root_.Matrix n m R} : Neg (MunnAlgebra P) :=
   ⟨fun X ↦ ⟨-X.toMatrix⟩⟩
+
 /-- Subtraction on `PaperLib.Matrix.MunnAlgebra P`. -/
 instance instSub [Sub R] {P : _root_.Matrix n m R} : Sub (MunnAlgebra P) :=
   ⟨fun X Y ↦ ⟨X.toMatrix - Y.toMatrix⟩⟩
+
 /-- Scalar multiplication on `PaperLib.Matrix.MunnAlgebra P`. -/
 instance instSMul {S : Type*} [SMul S R] {P : _root_.Matrix n m R} :
     SMul S (MunnAlgebra P) :=
@@ -419,12 +454,16 @@ instance instSMul {S : Type*} [SMul S R] {P : _root_.Matrix n m R} :
 
 @[simp, grind =] theorem toMatrix_zero [Zero R] {P : _root_.Matrix n m R} :
     (0 : MunnAlgebra P).toMatrix = 0 := rfl
+
 @[simp, grind =] theorem toMatrix_add [Add R] {P : _root_.Matrix n m R} (X Y : MunnAlgebra P) :
     (X + Y).toMatrix = X.toMatrix + Y.toMatrix := rfl
+
 @[simp, grind =] theorem toMatrix_neg [Neg R] {P : _root_.Matrix n m R} (X : MunnAlgebra P) :
     (-X).toMatrix = -X.toMatrix := rfl
+
 @[simp, grind =] theorem toMatrix_sub [Sub R] {P : _root_.Matrix n m R} (X Y : MunnAlgebra P) :
     (X - Y).toMatrix = X.toMatrix - Y.toMatrix := rfl
+
 @[simp, grind =] theorem toMatrix_smul {S : Type*} [SMul S R] {P : _root_.Matrix n m R} (r : S)
     (X : MunnAlgebra P) : (r • X).toMatrix = r • X.toMatrix := rfl
 
@@ -433,6 +472,7 @@ instance instAddCommGroup [AddCommGroup R] {P : _root_.Matrix n m R} :
     AddCommGroup (MunnAlgebra P) :=
   Function.Injective.addCommGroup toMatrix (fun _ _ ↦ MunnAlgebra.ext)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- `R`-module structure on `PaperLib.Matrix.MunnAlgebra P`. -/
 instance instModule [CommRing R] {P : _root_.Matrix n m R} : Module R (MunnAlgebra P) :=
   Function.Injective.module R ⟨⟨toMatrix, rfl⟩, fun _ _ ↦ rfl⟩
@@ -443,14 +483,18 @@ instance instModule [CommRing R] {P : _root_.Matrix n m R} : Module R (MunnAlgeb
 @[expose] def toMatrixLinearEquiv [CommRing R] (P : _root_.Matrix n m R) :
     MunnAlgebra P ≃ₗ[R] _root_.Matrix m n R :=
   ⟨⟨⟨toMatrix, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, ofMatrix, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Definitional unfolding of `PaperLib.Matrix.MunnAlgebra.toMatrixLinearEquiv`. -/
 theorem toMatrixLinearEquiv_def [CommRing R] (P : _root_.Matrix n m R) :
     toMatrixLinearEquiv P = ⟨⟨⟨toMatrix, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩,
       ofMatrix, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem toMatrixLinearEquiv_apply [CommRing R] {P : _root_.Matrix n m R}
     (X : MunnAlgebra P) : toMatrixLinearEquiv P X = X.toMatrix := rfl
+
 @[simp, grind =] theorem toMatrixLinearEquiv_symm_apply [CommRing R] {P : _root_.Matrix n m R}
     (M : _root_.Matrix m n R) : (toMatrixLinearEquiv P).symm M = ⟨M⟩ := rfl
+
 @[simp, grind =] theorem toMatrix_sum {ι : Type*} [CommRing R] {P : _root_.Matrix n m R}
     (s : Finset ι) (f : ι → MunnAlgebra P) :
     (∑ i ∈ s, f i).toMatrix = ∑ i ∈ s, (f i).toMatrix :=
@@ -463,6 +507,7 @@ variable {m n R : Type*} [Fintype m] [Fintype n] [CommRing R] {P : _root_.Matrix
 /-- Sandwich multiplication `(X * Y).toMatrix = X.toMatrix * P * Y.toMatrix` on
 `PaperLib.Matrix.MunnAlgebra P`. -/
 instance instMul : Mul (MunnAlgebra P) := ⟨fun X Y ↦ ⟨X.toMatrix * P * Y.toMatrix⟩⟩
+
 @[simp, grind =] theorem toMatrix_mul (X Y : MunnAlgebra P) :
     (X * Y).toMatrix = X.toMatrix * P * Y.toMatrix := rfl
 
@@ -478,6 +523,7 @@ instance instNonUnitalRing : NonUnitalRing (MunnAlgebra P) where
 /-- Left scalar compatibility `r • (X * Y) = (r • X) * Y` on `PaperLib.Matrix.MunnAlgebra P`. -/
 instance instIsScalarTower : IsScalarTower R (MunnAlgebra P) (MunnAlgebra P) where
   smul_assoc r X Y := MunnAlgebra.ext <| by simp [_root_.Matrix.smul_mul]
+
 /-- Right scalar compatibility `r • (X * Y) = X * (r • Y)` on `PaperLib.Matrix.MunnAlgebra P`. -/
 instance instSMulCommClass : SMulCommClass R (MunnAlgebra P) (MunnAlgebra P) where
   smul_comm r X Y := MunnAlgebra.ext <| by simp [_root_.Matrix.mul_smul]
@@ -495,8 +541,10 @@ instance instSMulCommClass : SMulCommClass R (MunnAlgebra P) (MunnAlgebra P) whe
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_mul' := fun X Y ↦ MunnAlgebra.ext (by simp [h]),
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem toMatrix_congr_apply {Q : _root_.Matrix n m R} (h : P = Q)
     (X : MunnAlgebra P) : (congr h X).toMatrix = X.toMatrix := rfl
+
 @[simp, grind =] theorem toMatrix_congr_symm_apply {Q : _root_.Matrix n m R} (h : P = Q)
     (Y : MunnAlgebra Q) : ((congr h).symm Y).toMatrix = Y.toMatrix := rfl
 
@@ -505,6 +553,7 @@ identically. -/
 @[simp, grind =] theorem mul_zero_sandwich (X Y : MunnAlgebra (0 : _root_.Matrix n m R)) :
     X * Y = 0 :=
   MunnAlgebra.ext <| by simp
+
 /-- When `P = 0`, the center of `PaperLib.Matrix.MunnAlgebra (0 : Matrix n m R)` is `⊤`. -/
 @[simp, grind =] theorem center_zero :
     NonUnitalSubalgebra.center R (MunnAlgebra (0 : _root_.Matrix n m R)) = ⊤ := by
@@ -517,21 +566,27 @@ variable {m n R : Type*} [DecidableEq m] [DecidableEq n]
 /-- Matrix unit in `PaperLib.Matrix.MunnAlgebra P` with entry `a` at `(i, j)` and `0` elsewhere. -/
 @[expose] def single (P : _root_.Matrix n m R) [Zero R] (i : m) (j : n) (a : R) : MunnAlgebra P :=
   ⟨_root_.Matrix.single i j a⟩
+
 /-- Definitional unfolding of `PaperLib.Matrix.MunnAlgebra.single`. -/
 theorem single_def (P : _root_.Matrix n m R) [Zero R] (i : m) (j : n) (a : R) :
     single P i j a = ⟨_root_.Matrix.single i j a⟩ := rfl
+
 @[simp, grind =] theorem toMatrix_single (P : _root_.Matrix n m R) [Zero R] (i : m) (j : n)
     (a : R) : (single P i j a).toMatrix = _root_.Matrix.single i j a := rfl
+
 @[simp, grind =] theorem single_zero (P : _root_.Matrix n m R) [Zero R] (i : m) (j : n) :
     single P i j 0 = 0 := MunnAlgebra.ext (_root_.Matrix.single_zero i j)
+
 /-- Additivity of `PaperLib.Matrix.MunnAlgebra.single` in the scalar entry. -/
 theorem single_add (P : _root_.Matrix n m R) [AddZeroClass R] (i : m) (j : n) (a b : R) :
     single P i j (a + b) = single P i j a + single P i j b :=
   MunnAlgebra.ext (_root_.Matrix.single_add i j a b)
+
 @[simp, grind =] theorem smul_single {S : Type*} (P : _root_.Matrix n m R) [Zero R]
     [SMulZeroClass S R] (r : S) (i : m) (j : n) (a : R) :
     r • single P i j a = single P i j (r • a) :=
   MunnAlgebra.ext (_root_.Matrix.smul_single r i j a)
+
 /-- Multiplication law `single P i j a * single P k l b = single P i l (a * P j k * b)`. -/
 @[simp, grind =] theorem single_mul_single (P : _root_.Matrix n m R) [Fintype m] [Fintype n]
     [CommRing R] (i : m) (j : n) (k : m) (l : n) (a b : R) :
@@ -546,16 +601,20 @@ variable {m n R : Type*} [Fintype m] [CommRing R]
 noncomputable def stdBasis (P : _root_.Matrix n m R) [Finite n] :
     _root_.Module.Basis (m × n) R (MunnAlgebra P) :=
   (_root_.Matrix.stdBasis R m n).map (toMatrixLinearEquiv P).symm
+
 /-- Definitional unfolding of `PaperLib.Matrix.MunnAlgebra.stdBasis`. -/
 theorem stdBasis_def (P : _root_.Matrix n m R) [Finite n] :
     stdBasis P = (_root_.Matrix.stdBasis R m n).map (toMatrixLinearEquiv P).symm := by rfl
+
 @[simp, grind =] theorem stdBasis_apply (P : _root_.Matrix n m R) [Finite n] [DecidableEq m]
     [DecidableEq n] (ij : m × n) : stdBasis P ij = single P ij.1 ij.2 1 := by
   rcases ij with ⟨i, j⟩
   exact MunnAlgebra.ext (by simpa [stdBasis] using _root_.Matrix.stdBasis_eq_single R i j)
+
 @[simp, grind =] theorem stdBasis_repr_apply (P : _root_.Matrix n m R) [Finite n]
     (X : MunnAlgebra P) (ij : m × n) : (stdBasis P).repr X ij = X.toMatrix ij.1 ij.2 := by
   rcases ij with ⟨i, j⟩; simp [stdBasis, _root_.Matrix.stdBasis]
+
 /-- Expansion of any element `X : PaperLib.Matrix.MunnAlgebra P` in the matrix-unit basis
 `single P i j 1`. -/
 theorem eq_sum_stdBasis {P : _root_.Matrix n m R} [Fintype n] [DecidableEq m] [DecidableEq n]
@@ -586,6 +645,7 @@ variable {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
     MunnAlgebra (1 : _root_.Matrix n n R) ≃ₙₐ[R] _root_.Matrix n n R :=
   { toFun := toMatrix, invFun := ofMatrix, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_mul' := fun X Y ↦ by simp, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 /-- Definitional unfolding of `PaperLib.Matrix.MunnAlgebra.oneNonUnitalAlgEquiv`. -/
 theorem oneNonUnitalAlgEquiv_def :
     (oneNonUnitalAlgEquiv :
@@ -593,8 +653,10 @@ theorem oneNonUnitalAlgEquiv_def :
       { toFun := toMatrix, invFun := ofMatrix, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
         map_mul' := (oneNonUnitalAlgEquiv (n := n) (R := R)).map_mul',
         map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } := rfl
+
 @[simp, grind =] theorem oneNonUnitalAlgEquiv_apply (X : MunnAlgebra (1 : _root_.Matrix n n R)) :
     oneNonUnitalAlgEquiv X = X.toMatrix := rfl
+
 @[simp, grind =] theorem oneNonUnitalAlgEquiv_symm_apply (M : _root_.Matrix n n R) :
     oneNonUnitalAlgEquiv.symm M = ⟨M⟩ := rfl
 end OneSandwich
@@ -634,9 +696,11 @@ variable {m n R : Type*} [CommRing R]
 theorem transposeConj_def (P : _root_.Matrix n m R) :
     transposeConj P = ⟨⟨⟨(transposeConj P).toFun, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩,
       (transposeConj P).invFun, (transposeConj P).left_inv, (transposeConj P).right_inv⟩ := rfl
+
 @[simp, grind =] theorem transposeConj_apply (P : _root_.Matrix n m R)
     (θ : MunnAlgebra P →ₗ[R] MunnAlgebra P) (X : MunnAlgebra Pᵀ) :
     transposeConj P θ X = ⟨(θ ⟨X.toMatrixᵀ⟩).toMatrixᵀ⟩ := rfl
+
 @[simp, grind =] theorem transposeConj_symm_apply (P : _root_.Matrix n m R)
     (ψ : MunnAlgebra Pᵀ →ₗ[R] MunnAlgebra Pᵀ) (X : MunnAlgebra P) :
     (transposeConj P).symm ψ X = ⟨(ψ ⟨X.toMatrixᵀ⟩).toMatrixᵀ⟩ := rfl
@@ -660,9 +724,11 @@ variable [Fintype m] [Fintype n]
 theorem transposeOppositeEquiv_def (P : _root_.Matrix n m R) :
     transposeOppositeEquiv P = { (transposeOppositeEquiv P).toRingEquiv with
       map_smul' := (transposeOppositeEquiv P).map_smul' } := rfl
+
 @[simp, grind =] theorem transposeOppositeEquiv_apply (P : _root_.Matrix n m R)
     (u : (MunnAlgebra P)ᵐᵒᵖ) :
     transposeOppositeEquiv P u = ⟨(MulOpposite.unop u).toMatrixᵀ⟩ := rfl
+
 @[simp, grind =] theorem transposeOppositeEquiv_symm_apply (P : _root_.Matrix n m R)
     (Y : MunnAlgebra Pᵀ) :
     (transposeOppositeEquiv P).symm Y = MulOpposite.op ⟨Y.toMatrixᵀ⟩ := rfl
@@ -680,6 +746,7 @@ theorem transposeConj_eq_conjLinearMap_opConj (P : _root_.Matrix n m R)
     LinearMap.IsCommutingMap (transposeConj P θ) ↔ LinearMap.IsCommutingMap θ := by
   rw [transposeConj_eq_conjLinearMap_opConj, NonUnitalAlgEquiv.isCommutingMap_conjLinearMap_iff,
     LinearMap.isCommutingMap_opConj_iff]
+
 /-- Transpose conjugation preserves `PaperLib.LinearMap.IsProperCommutingMap`. -/
 @[simp, grind =] theorem isProperCommutingMap_transposeConj_iff (P : _root_.Matrix n m R)
     {θ : MunnAlgebra P →ₗ[R] MunnAlgebra P} :
@@ -687,11 +754,13 @@ theorem transposeConj_eq_conjLinearMap_opConj (P : _root_.Matrix n m R)
   rw [transposeConj_eq_conjLinearMap_opConj,
     NonUnitalAlgEquiv.isProperCommutingMap_conjLinearMap_iff,
     LinearMap.isProperCommutingMap_opConj_iff]
+
 /-- Transpose conjugation preserves `PaperLib.LinearMap.IsImproperCommutingMap`. -/
 @[grind =] theorem isImproperCommutingMap_transposeConj_iff (P : _root_.Matrix n m R)
     {θ : MunnAlgebra P →ₗ[R] MunnAlgebra P} :
     LinearMap.IsImproperCommutingMap (transposeConj P θ) ↔ LinearMap.IsImproperCommutingMap θ := by
   simp [LinearMap.isImproperCommutingMap_iff]
+
 /-- Transpose conjugation preserves `PaperLib.LinearMap.IsStandardCommutingMap`. -/
 @[simp, grind =] theorem isStandardCommutingMap_transposeConj_iff (P : _root_.Matrix n m R)
     {θ : MunnAlgebra P →ₗ[R] MunnAlgebra P} :
@@ -731,10 +800,12 @@ theorem mulEquivOfUnits_def (P : _root_.Matrix n m R) (uA : (_root_.Matrix n n R
     (uB : (_root_.Matrix m m R)ˣ) :
     mulEquivOfUnits P uA uB = { (mulEquivOfUnits P uA uB).toRingEquiv with
       map_smul' := (mulEquivOfUnits P uA uB).map_smul' } := rfl
+
 @[simp, grind =] theorem toMatrix_mulEquivOfUnits_apply (P : _root_.Matrix n m R)
     (uA : (_root_.Matrix n n R)ˣ) (uB : (_root_.Matrix m m R)ˣ) (X : MunnAlgebra P) :
     (mulEquivOfUnits P uA uB X).toMatrix =
       (↑uB⁻¹ : _root_.Matrix m m R) * X.toMatrix * (↑uA⁻¹ : _root_.Matrix n n R) := rfl
+
 @[simp, grind =] theorem toMatrix_mulEquivOfUnits_symm_apply (P : _root_.Matrix n m R)
     (uA : (_root_.Matrix n n R)ˣ) (uB : (_root_.Matrix m m R)ˣ)
     (Y : MunnAlgebra (uA.val * P * uB.val)) :
@@ -775,9 +846,11 @@ theorem mulEquivOfIsUnit_def (P : _root_.Matrix n m R) {A : _root_.Matrix n n R}
     {B : _root_.Matrix m m R} (hA : IsUnit A) (hB : IsUnit B) :
     mulEquivOfIsUnit P hA hB = { (mulEquivOfIsUnit P hA hB).toRingEquiv with
       map_smul' := (mulEquivOfIsUnit P hA hB).map_smul' } := by rfl
+
 @[simp, grind =] theorem toMatrix_mulEquivOfIsUnit_apply (P : _root_.Matrix n m R)
     {A : _root_.Matrix n n R} {B : _root_.Matrix m m R} (hA : IsUnit A) (hB : IsUnit B)
     (X : MunnAlgebra P) : (mulEquivOfIsUnit P hA hB X).toMatrix = B⁻¹ * X.toMatrix * A⁻¹ := by rfl
+
 @[simp, grind =] theorem toMatrix_mulEquivOfIsUnit_symm_apply (P : _root_.Matrix n m R)
     {A : _root_.Matrix n n R} {B : _root_.Matrix m m R} (hA : IsUnit A) (hB : IsUnit B)
     (Y : MunnAlgebra (A * P * B)) :
@@ -893,11 +966,14 @@ variable (R : Type*) [Zero R] [One R]
 (`i.1 = j.1 ∧ i.1 < r`) and `0` elsewhere. -/
 @[expose] def partialOne (n m r : ℕ) : _root_.Matrix (Fin n) (Fin m) R :=
   _root_.Matrix.of fun i j ↦ if i.1 = j.1 ∧ i.1 < r then 1 else 0
+
 /-- Definitional unfolding of `PaperLib.Matrix.partialOne`. -/
 theorem partialOne_def (n m r : ℕ) :
     partialOne R n m r = _root_.Matrix.of fun i j ↦ if i.1 = j.1 ∧ i.1 < r then 1 else 0 := rfl
+
 @[simp, grind =] theorem partialOne_apply {n m : ℕ} (r : ℕ) (i : Fin n) (j : Fin m) :
     partialOne R n m r i j = if i.1 = j.1 ∧ i.1 < r then 1 else 0 := rfl
+
 @[simp, grind =] theorem partialOne_zero (n m : ℕ) : partialOne R n m 0 = 0 := by ext; simp
 
 /-- When `n ≤ r`, the square partial identity `PaperLib.Matrix.partialOne R n n r` is the identity
@@ -905,8 +981,10 @@ matrix `1`. -/
 theorem partialOne_eq_one_of_le {n r : ℕ} (h : n ≤ r) : partialOne R n n r = 1 := by
   ext i j; simp only [partialOne_apply, _root_.Matrix.one_apply, Fin.ext_iff]
   by_cases hij : i.1 = j.1 <;> simp [hij, j.2.trans_le h]
+
 @[simp, grind =] theorem partialOne_self (n : ℕ) : partialOne R n n n = 1 :=
   partialOne_eq_one_of_le R le_rfl
+
 @[simp, grind =] theorem transpose_partialOne (n m r : ℕ) :
     (partialOne R n m r)ᵀ = partialOne R m n r := by
   ext i j; simp only [transpose_apply, partialOne_apply]
@@ -1061,6 +1139,7 @@ noncomputable def inflatedAlgebraEquivPartialOne {K V : Type*} [Field K] [AddCom
         (Matrix.partialOne K n n (_root_.LinearMap.BilinForm.toMatrix b γ).rank) :=
   (inflatedAlgebraEquivMunn γ b).trans
     (Matrix.MunnAlgebra.equivPartialOneRank (_root_.LinearMap.BilinForm.toMatrix b γ))
+
 /-- Definitional unfolding of `PaperLib.LinearMap.BilinForm.inflatedAlgebraEquivPartialOne`. -/
 theorem inflatedAlgebraEquivPartialOne_def {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {n : ℕ} (γ : _root_.LinearMap.BilinForm K V) (b : _root_.Module.Basis (Fin n) K V) :

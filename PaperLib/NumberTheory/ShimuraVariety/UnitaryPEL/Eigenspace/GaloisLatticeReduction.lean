@@ -21,42 +21,38 @@ import Mathlib.RingTheory.Polynomial.Vieta
 import TauCeti.LinearAlgebra.Trace.Exact
 
 /-!
-# Compact-Group Stable Lattices, Residual Reduction, and Killing-Polynomial Root Bounds
+# Matrix Representation Operations, Residual Reduction, and Killing-Polynomial Root Bounds
 
-Canonical textbook framework for arbitrary-rank compact-group $\mathcal{O}_L$-lattice
-stabilization over non-archimedean fields, residual mod-$\varpi$ reduction and Brauer--Nesbitt
-lattice independence of residual characteristic polynomials and Jordan--Hölder constituents, and
-Eichler--Shimura killing-polynomial criteria for eigenvalues, traces, determinants, and mod-$\varpi$
-reductions, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Arbitrary-rank matrix representation operations (conjugation, ring-homomorphism pushforward,
+and residual mod-$\varpi$ reduction), the standard full $\mathcal{O}$-lattice and finiteness of
+open-subgroup quotients of compact groups, lattice independence of residual characteristic
+polynomials, traces, and determinants, and Eichler--Shimura killing-polynomial criteria for
+eigenvalues, traces, determinants, norm bounds, and mod-$\varpi$ reductions.
 
 ## Main definitions
 
 * `conjGLRep`, `mapGLRep`, `residualRep`: arbitrary-rank matrix conjugation, ring-homomorphism
   pushforward, and residual mod-$\varpi$ reduction of `G →* GL ι R`.
-* `stdLattice`, `stdLatticeStabilizer`: standard full `𝒪`-lattice in `ι → L` and its open
-  stabilizer subgroup under a continuous `G →* GL ι L`.
-* `IsIrreducibleLinearRep`: irreducibility of a finite-dimensional representation over a field.
+* `stdLattice`: standard full `𝒪`-lattice in `ι → L` spanned by the standard basis.
 
 ## Main results
 
-* `exists_stable_fullLattice_of_compact`, `exists_stable_fullLattice_of_valued`,
-  `exists_stable_fullLattice_padicInt`: arbitrary-rank compact-group stable full lattice existence
-  via open-stabilizer finite-index averaging.
-* `exists_conjugate_integral_rep_of_compact`, `exists_conjugate_padicInt_rep_of_compact`,
-  `exists_conjugate_galois_padicInt_rep`: DVR integral conjugacy preserving kernel, trace,
-  determinant, and characteristic polynomial.
-* `charpoly_restrict_of_isFullLattice`, `charpoly_eq_of_two_stable_lattices`,
-  `charpoly_residualRep_independent_of_lattice`, `charpoly_eq_subrep_mul_quotient`,
-  `exists_jordanHolder_charpoly_prod`, `residual_jordanHolder_charpoly_prod_independent_of_lattice`:
-  lattice independence of integral and residual characteristic polynomials, traces, determinants,
-  and Jordan--Hölder semisimplification products.
-* `minpoly_dvd_of_aeval_eq_zero`, `isRoot_of_aeval_eq_zero_of_isRoot_charpoly`,
-  `isRoot_of_aeval_eq_zero_of_eigenvalue`, `roots_charpoly_subset_roots_of_aeval_eq_zero`,
+* `ker_conjGLRep`, `charpoly_conjGLRep`, `trace_conjGLRep`, `det_conjGLRep`,
+  `charpoly_mapGLRep`, `trace_mapGLRep`, `det_mapGLRep`, `ker_mapGLRep_of_injective`,
+  `aeval_matrix_map`: preservation of kernels, characteristic polynomials, traces, determinants,
+  and polynomial evaluation under conjugation and ring-homomorphism pushforward.
+* `mem_stdLattice_iff`, `isFullLattice_stdLattice`, `finite_quotient_of_compact_openSubgroup`:
+  coordinate characterization and full-lattice property of `stdLattice`, and finiteness of the
+  quotient of a compact topological group by an open subgroup.
+* `charpoly_residualRep_independent_of_lattice`: lattice independence of residual characteristic
+  polynomials, traces, and determinants for two integral models conjugate over `L`.
+* `minpoly_dvd_of_aeval_eq_zero`, `isRoot_of_aeval_eq_zero_of_eigenvalue`,
+  `isRoot_of_aeval_eq_zero_of_isRoot_charpoly`, `roots_charpoly_subset_roots_of_aeval_eq_zero`,
   `charpoly_dvd_pow_of_aeval_eq_zero`, `trace_eq_sum_charpoly_roots`,
   `det_eq_prod_charpoly_roots`, `norm_trace_le_of_killingPoly_root_bound`,
-  `norm_trace_le_of_killingPoly_root_bound_ultrametric`, `norm_det_le_of_killingPoly_root_bound`,
-  `aeval_residualRep_eq_zero`, `eigenvalue_isRoot_and_norm_bounds_of_polyKillsAt`: Eichler--Shimura
-  killing-polynomial root, eigenvalue, trace, determinant, and mod-$\varpi$ reduction bounds.
+  `norm_det_le_of_killingPoly_root_bound`, `aeval_residualRep_eq_zero`,
+  `aeval_residualRep_eq_zero_of_integral_lift`: killing-polynomial root, eigenvalue, trace,
+  determinant, norm-bound, and mod-$\varpi$ reduction results.
 
 ## References
 
@@ -266,7 +262,7 @@ theorem finite_quotient_of_compact_openSubgroup [Group G] [TopologicalSpace G]
 
 end CompactGroupLattices
 
-/-! ### Section 2: Residual Mod-$\varpi$ Reduction, Lattice Independence & Jordan--Hölder -/
+/-! ### Section 2: Residual Mod-$\varpi$ Reduction and Lattice Independence -/
 
 section ResidualIndependence
 
@@ -533,7 +529,7 @@ theorem aeval_residualRep_eq_zero_of_integral_lift {𝒪 L k G : Type*}
 
 end KillingPolynomialNormBounds
 
-/-! ### Section 4: Non-Degenerate Concrete Witness -/
+/-! End of `PaperLib.GaloisLatticeReduction`. -/
 
 
 end PaperLib.GaloisLatticeReduction

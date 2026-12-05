@@ -389,39 +389,71 @@ theorem compactDiff4Matrix_apply (i j : Fin 5) :
       | _, _ => 0 := by rfl
 
 private lemma m2_00 : compactDiff2Matrix 0 0 = 1 / 2 := rfl
+
 private lemma m2_01 : compactDiff2Matrix 0 1 = -1 / 2 := rfl
+
 private lemma m2_02 : compactDiff2Matrix 0 2 = 0 := rfl
+
 private lemma m2_10 : compactDiff2Matrix 1 0 = 1 / 2 := rfl
+
 private lemma m2_11 : compactDiff2Matrix 1 1 = -1 := rfl
+
 private lemma m2_12 : compactDiff2Matrix 1 2 = 1 / 2 := rfl
+
 private lemma m2_20 : compactDiff2Matrix 2 0 = 0 := rfl
+
 private lemma m2_21 : compactDiff2Matrix 2 1 = -1 / 2 := rfl
+
 private lemma m2_22 : compactDiff2Matrix 2 2 = 1 / 2 := rfl
 
 private lemma m4_00 : compactDiff4Matrix 0 0 = -25 / 144 := rfl
+
 private lemma m4_01 : compactDiff4Matrix 0 1 = 1 / 3 := rfl
+
 private lemma m4_02 : compactDiff4Matrix 0 2 = -1 / 4 := rfl
+
 private lemma m4_03 : compactDiff4Matrix 0 3 = 1 / 9 := rfl
+
 private lemma m4_04 : compactDiff4Matrix 0 4 = -1 / 48 := rfl
+
 private lemma m4_10 : compactDiff4Matrix 1 0 = 1 / 6 := rfl
+
 private lemma m4_11 : compactDiff4Matrix 1 1 = 5 / 9 := rfl
+
 private lemma m4_12 : compactDiff4Matrix 1 2 = -1 := rfl
+
 private lemma m4_13 : compactDiff4Matrix 1 3 = 1 / 3 := rfl
+
 private lemma m4_14 : compactDiff4Matrix 1 4 = -1 / 18 := rfl
+
 private lemma m4_20 : compactDiff4Matrix 2 0 = 0 := rfl
+
 private lemma m4_21 : compactDiff4Matrix 2 1 = 0 := rfl
+
 private lemma m4_22 : compactDiff4Matrix 2 2 = 0 := rfl
+
 private lemma m4_23 : compactDiff4Matrix 2 3 = 0 := rfl
+
 private lemma m4_24 : compactDiff4Matrix 2 4 = 0 := rfl
+
 private lemma m4_30 : compactDiff4Matrix 3 0 = -1 / 18 := rfl
+
 private lemma m4_31 : compactDiff4Matrix 3 1 = 1 / 3 := rfl
+
 private lemma m4_32 : compactDiff4Matrix 3 2 = -1 := rfl
+
 private lemma m4_33 : compactDiff4Matrix 3 3 = 5 / 9 := rfl
+
 private lemma m4_34 : compactDiff4Matrix 3 4 = 1 / 6 := rfl
+
 private lemma m4_40 : compactDiff4Matrix 4 0 = -1 / 48 := rfl
+
 private lemma m4_41 : compactDiff4Matrix 4 1 = 1 / 9 := rfl
+
 private lemma m4_42 : compactDiff4Matrix 4 2 = -1 / 4 := rfl
+
 private lemma m4_43 : compactDiff4Matrix 4 3 = 1 / 3 := rfl
+
 private lemma m4_44 : compactDiff4Matrix 4 4 = -25 / 144 := rfl
 
 private noncomputable def compactDiff4RowWeight (s : Fin 5) : ℝ :=

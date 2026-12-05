@@ -75,12 +75,15 @@ theorem isConservativeWith_def (C : ℝ) :
 
 /-- `b` is conservative. -/
 def IsConservative : Prop := ∃ C : ℝ, b.IsConservativeWith C
+
 theorem isConservative_def : b.IsConservative ↔ ∃ C : ℝ, b.IsConservativeWith C := Iff.rfl
+
 @[simp, grind =] theorem isConservative_iff :
     b.IsConservative ↔ ∃ C : ℝ, b.IsConservativeWith C := Iff.rfl
 
 /-- The optimal conservative constant `inf {C | b.IsConservativeWith C}`. -/
 noncomputable def conservativeConst : ℝ := sInf {C | b.IsConservativeWith C}
+
 theorem conservativeConst_def : b.conservativeConst = sInf {C | b.IsConservativeWith C} := (rfl)
 
 /-- `b` is `C`-reverse conservative: `‖1_A‖ ≤ C * ‖1_B‖` whenever `A.card ≤ B.card` and
@@ -99,13 +102,16 @@ theorem isReverseConservativeWith_def (C : ℝ) :
 
 /-- `b` is reverse conservative. -/
 def IsReverseConservative : Prop := ∃ C : ℝ, b.IsReverseConservativeWith C
+
 theorem isReverseConservative_def :
     b.IsReverseConservative ↔ ∃ C : ℝ, b.IsReverseConservativeWith C := Iff.rfl
+
 @[simp, grind =] theorem isReverseConservative_iff :
     b.IsReverseConservative ↔ ∃ C : ℝ, b.IsReverseConservativeWith C := Iff.rfl
 
 /-- The optimal reverse conservative constant `inf {C | b.IsReverseConservativeWith C}`. -/
 noncomputable def reverseConservativeConst : ℝ := sInf {C | b.IsReverseConservativeWith C}
+
 theorem reverseConservativeConst_def :
     b.reverseConservativeConst = sInf {C | b.IsReverseConservativeWith C} := (rfl)
 
@@ -127,13 +133,16 @@ theorem isPartiallyGreedyWith_def (C : ℝ) :
 
 /-- `b` is partially greedy. -/
 def IsPartiallyGreedy : Prop := ∃ C : ℝ, b.IsPartiallyGreedyWith C
+
 theorem isPartiallyGreedy_def :
     b.IsPartiallyGreedy ↔ ∃ C : ℝ, b.IsPartiallyGreedyWith C := Iff.rfl
+
 @[simp, grind =] theorem isPartiallyGreedy_iff :
     b.IsPartiallyGreedy ↔ ∃ C : ℝ, b.IsPartiallyGreedyWith C := Iff.rfl
 
 /-- The optimal partially greedy constant `inf {C | b.IsPartiallyGreedyWith C}`. -/
 noncomputable def partiallyGreedyConst : ℝ := sInf {C | b.IsPartiallyGreedyWith C}
+
 theorem partiallyGreedyConst_def :
     b.partiallyGreedyConst = sInf {C | b.IsPartiallyGreedyWith C} := (rfl)
 
@@ -157,13 +166,16 @@ theorem isReversePartiallyGreedyWith_def (C : ℝ) :
 
 /-- `b` is reverse partially greedy. -/
 def IsReversePartiallyGreedy : Prop := ∃ C : ℝ, b.IsReversePartiallyGreedyWith C
+
 theorem isReversePartiallyGreedy_def :
     b.IsReversePartiallyGreedy ↔ ∃ C : ℝ, b.IsReversePartiallyGreedyWith C := Iff.rfl
+
 @[simp, grind =] theorem isReversePartiallyGreedy_iff :
     b.IsReversePartiallyGreedy ↔ ∃ C : ℝ, b.IsReversePartiallyGreedyWith C := Iff.rfl
 
 /-- The optimal reverse partially greedy constant `inf {C | b.IsReversePartiallyGreedyWith C}`. -/
 noncomputable def reversePartiallyGreedyConst : ℝ := sInf {C | b.IsReversePartiallyGreedyWith C}
+
 theorem reversePartiallyGreedyConst_def :
     b.reversePartiallyGreedyConst = sInf {C | b.IsReversePartiallyGreedyWith C} := (rfl)
 

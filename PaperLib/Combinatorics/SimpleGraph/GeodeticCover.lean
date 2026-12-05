@@ -86,22 +86,27 @@ theorem isStrongEdgeGeodeticAssign_iff {G : SimpleGraph V} {X : Set V}
 theorem IsStrongEdgeGeodeticAssign.symm_map {G : SimpleGraph V} {X : Set V}
     {P : ∀ u v : V, Option (G.Walk u v)} (hP : G.IsStrongEdgeGeodeticAssign X P) (u v : V) :
     P v u = (P u v).map Walk.reverse := hP.1 u v
+
 /-- The start vertex of any walk assigned by `P` belongs to `X`. -/
 theorem IsStrongEdgeGeodeticAssign.mem_left {G : SimpleGraph V} {X : Set V}
     {P : ∀ u v : V, Option (G.Walk u v)} (hP : G.IsStrongEdgeGeodeticAssign X P)
     {u v : V} {p : G.Walk u v} (hp : P u v = some p) : u ∈ X := (hP.2.1 u v p hp).1
+
 /-- The end vertex of any walk assigned by `P` belongs to `X`. -/
 theorem IsStrongEdgeGeodeticAssign.mem_right {G : SimpleGraph V} {X : Set V}
     {P : ∀ u v : V, Option (G.Walk u v)} (hP : G.IsStrongEdgeGeodeticAssign X P)
     {u v : V} {p : G.Walk u v} (hp : P u v = some p) : v ∈ X := (hP.2.1 u v p hp).2.1
+
 /-- Every walk assigned by a strong edge geodetic assignment is a geodesic. -/
 theorem IsStrongEdgeGeodeticAssign.isGeodesic {G : SimpleGraph V} {X : Set V}
     {P : ∀ u v : V, Option (G.Walk u v)} (hP : G.IsStrongEdgeGeodeticAssign X P)
     {u v : V} {p : G.Walk u v} (hp : P u v = some p) : p.IsGeodesic := (hP.2.1 u v p hp).2.2
+
 /-- Every edge of `G` is traversed by some walk assigned by `P`. -/
 theorem IsStrongEdgeGeodeticAssign.exists_mem_edges {G : SimpleGraph V} {X : Set V}
     {P : ∀ u v : V, Option (G.Walk u v)} (hP : G.IsStrongEdgeGeodeticAssign X P)
     {e : Sym2 V} (he : e ∈ G.edgeSet) : ∃ u v p, P u v = some p ∧ e ∈ p.edges := hP.2.2 e he
+
 /-- A strong edge geodetic assignment for `X` remains valid for any superset `Y ⊇ X`. -/
 theorem IsStrongEdgeGeodeticAssign.mono {G : SimpleGraph V} {X Y : Set V}
     {P : ∀ u v : V, Option (G.Walk u v)} (hP : G.IsStrongEdgeGeodeticAssign X P) (hXY : X ⊆ Y) :
@@ -126,11 +131,13 @@ noncomputable def asymmWalkAssign {G : SimpleGraph V} (r : V → V → Prop)
     {hr : ∀ ⦃u v⦄, r u v → ¬ r v u} {F : ∀ u v : V, r u v → Option (G.Walk u v)} {u v : V}
     (h : r u v) : asymmWalkAssign r hr F u v = F u v h := by
   classical simp [asymmWalkAssign, h, hr h]
+
 /-- On reversed pairs satisfying `r v u`, `asymmWalkAssign` returns `(F v u h).map Walk.reverse`. -/
 @[simp] theorem asymmWalkAssign_of_rel_swap {G : SimpleGraph V} {r : V → V → Prop}
     {hr : ∀ ⦃u v⦄, r u v → ¬ r v u} {F : ∀ u v : V, r u v → Option (G.Walk u v)} {u v : V}
     (h : r v u) : asymmWalkAssign r hr F u v = (F v u h).map Walk.reverse := by
   classical have hnot : ¬ r u v := fun huv ↦ hr huv h; simp [asymmWalkAssign, h, hnot]
+
 /-- When neither `r u v` nor `r v u` holds, `asymmWalkAssign` returns `none`. -/
 @[simp] theorem asymmWalkAssign_of_not_rel {G : SimpleGraph V} {r : V → V → Prop}
     {hr : ∀ ⦃u v⦄, r u v → ¬ r v u} {F : ∀ u v : V, r u v → Option (G.Walk u v)} {u v : V}
@@ -194,18 +201,22 @@ noncomputable def symmWalkAssign [LinearOrder V] {G : SimpleGraph V}
 theorem symmWalkAssign_def [LinearOrder V] {G : SimpleGraph V}
     (F : ∀ u v : V, u < v → Option (G.Walk u v)) (u v : V) :
     symmWalkAssign F u v = asymmWalkAssign (· < ·) (fun _ _ ↦ lt_asymm) F u v := by rfl
+
 /-- On strictly increasing pairs `u < v`, `symmWalkAssign F u v` equals `F u v h`. -/
 @[simp] theorem symmWalkAssign_of_lt [LinearOrder V] {G : SimpleGraph V}
     {F : ∀ u v : V, u < v → Option (G.Walk u v)} {u v : V} (h : u < v) :
     symmWalkAssign F u v = F u v h := asymmWalkAssign_of_rel h
+
 /-- On strictly decreasing pairs `v < u`, `symmWalkAssign F u v` reverses `F v u h`. -/
 @[simp] theorem symmWalkAssign_of_gt [LinearOrder V] {G : SimpleGraph V}
     {F : ∀ u v : V, u < v → Option (G.Walk u v)} {u v : V} (h : v < u) :
     symmWalkAssign F u v = (F v u h).map Walk.reverse := asymmWalkAssign_of_rel_swap h
+
 /-- On diagonal pairs `(u, u)`, `symmWalkAssign F u u` is `none`. -/
 @[simp] theorem symmWalkAssign_self [LinearOrder V] {G : SimpleGraph V}
     (F : ∀ u v : V, u < v → Option (G.Walk u v)) (u : V) :
     symmWalkAssign F u u = none := asymmWalkAssign_of_not_rel (lt_irrefl u) (lt_irrefl u)
+
 /-- `symmWalkAssign` commutes with walk reversal on all pairs `(u, v)`. -/
 theorem symmWalkAssign_reverse [LinearOrder V] {G : SimpleGraph V}
     (F : ∀ u v : V, u < v → Option (G.Walk u v)) (u v : V) :
@@ -232,6 +243,7 @@ def assignedPairEdges {G : SimpleGraph V} (P : ∀ u v : V, Option (G.Walk u v))
 theorem assignedPairEdges_def {G : SimpleGraph V} (P : ∀ u v : V, Option (G.Walk u v))
     (q : Sym2 V) :
     assignedPairEdges P q = {e | ∃ u v p, q = s(u, v) ∧ P u v = some p ∧ e ∈ p.edges} := by rfl
+
 /-- Membership characterization for `SimpleGraph.assignedPairEdges`. -/
 @[simp, grind =] theorem mem_assignedPairEdges_iff {G : SimpleGraph V}
     {P : ∀ u v : V, Option (G.Walk u v)} {q e : Sym2 V} :
@@ -316,6 +328,7 @@ def IsStrongEdgeGeodeticSet (G : SimpleGraph V) (X : Set V) : Prop :=
 /-- Definitional expansion of `SimpleGraph.IsStrongEdgeGeodeticSet`. -/
 theorem isStrongEdgeGeodeticSet_def (G : SimpleGraph V) (X : Set V) :
     G.IsStrongEdgeGeodeticSet X = ∃ P, G.IsStrongEdgeGeodeticAssign X P := by rfl
+
 -- `@[simp]` omitted on `isStrongEdgeGeodeticSet_iff` so `isStrongEdgeGeodeticSet_univ`,
 -- `isStrongEdgeGeodeticSet_bot`, and `isStrongEdgeGeodeticSet_empty_iff` remain in `simpNF`.
 /-- Logical characterization of `SimpleGraph.IsStrongEdgeGeodeticSet`. -/

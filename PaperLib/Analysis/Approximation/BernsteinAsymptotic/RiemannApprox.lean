@@ -161,6 +161,7 @@ open MeasureTheory Set BoxIntegral
 private abbrev unitBox : Box (Fin 1) := TauCeti.BoxIntegral.intervalBox (-1) 1 (by norm_num)
 
 private def gridPt (N k : ℕ) : ℝ := -1 + 2 * (k : ℝ) / (N : ℝ)
+
 private lemma gridPt_zero (N : ℕ) : gridPt N 0 = -1 := by simp [gridPt]
 
 private lemma gridPt_self {N : ℕ} (hN : 0 < N) : gridPt N N = 1 := by
@@ -354,6 +355,7 @@ private lemma continuous_tent (N : ℕ) (η : ℝ) (k : Fin N) : Continuous (ten
   unfold tent; fun_prop
 
 private lemma tent_nonneg (N : ℕ) (η : ℝ) (k : Fin N) (x : ℝ) : 0 ≤ tent N η k x := le_max_left 0 _
+
 private lemma tent_le_one (N : ℕ) (η : ℝ) (k : Fin N) (x : ℝ) : tent N η k x ≤ 1 :=
   max_le zero_le_one (min_le_left 1 _)
 

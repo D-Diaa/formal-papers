@@ -421,9 +421,11 @@ variable {ι : Type*} {p : ℝ≥0∞} {w α : ι → ℝ} {X : ι → Type*}
 /-- Extracting the underlying tuple from `ofProd x` returns `x`. -/
 @[simp] theorem toProd_ofProd (x : ∀ i, X i) :
     (ofProd x : WeightedAnisotropicProd p w α X).toProd = x := rfl
+
 /-- Wrapping `x.toProd` with `ofProd` recovers `x`. -/
 @[simp, grind =] theorem ofProd_toProd (x : WeightedAnisotropicProd p w α X) :
     ofProd x.toProd = x := rfl
+
 /-- The coordinate projection `toProd` is injective. -/
 theorem toProd_injective :
     Function.Injective (toProd : WeightedAnisotropicProd p w α X → ∀ i, X i) :=
@@ -437,6 +439,7 @@ theorem ofProd_injective :
 /-- Two elements of `WeightedAnisotropicProd` are equal iff their underlying tuples coincide. -/
 @[simp] theorem toProd_inj {x y : WeightedAnisotropicProd p w α X} :
     x.toProd = y.toProd ↔ x = y := toProd_injective.eq_iff
+
 /-- Two wrapped tuples `ofProd x` and `ofProd y` are equal iff `x = y`. -/
 @[grind =] theorem ofProd_inj {x y : ∀ i, X i} :
     (ofProd x : WeightedAnisotropicProd p w α X) = ofProd y ↔ x = y := ofProd_injective.eq_iff
@@ -444,19 +447,24 @@ theorem ofProd_injective :
 /-- Canonical equivalence between `WeightedAnisotropicProd p w α X` and `∀ i, X i`. -/
 @[expose] def equivPi : WeightedAnisotropicProd p w α X ≃ ∀ i, X i :=
   ⟨toProd, ofProd, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Explicit unfolding formula for `WeightedAnisotropicProd.equivPi`. -/
 theorem equivPi_def :
     (equivPi : WeightedAnisotropicProd p w α X ≃ ∀ i, X i) =
       ⟨toProd, ofProd, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 /-- Forward evaluation of `equivPi` returns `x.toProd`. -/
 @[simp] theorem equivPi_apply (x : WeightedAnisotropicProd p w α X) : equivPi x = x.toProd := rfl
+
 /-- Inverse evaluation of `equivPi` returns `ofProd x`. -/
 @[simp] theorem equivPi_symm_apply (x : ∀ i, X i) :
     (equivPi.symm x : WeightedAnisotropicProd p w α X) = ofProd x := rfl
+
 /-- The image of a subset `s` under `ofProd` equals its preimage under `toProd`. -/
 theorem image_ofProd_eq_preimage (s : Set (∀ i, X i)) :
     (ofProd '' s : Set (WeightedAnisotropicProd p w α X)) = toProd ⁻¹' s :=
   equivPi.symm.image_eq_preimage_symm s
+
 /-- The image of a subset `s` under `toProd` equals its preimage under `ofProd`. -/
 theorem image_toProd_eq_preimage (s : Set (WeightedAnisotropicProd p w α X)) :
     toProd '' s = ofProd ⁻¹' s := equivPi.image_eq_preimage_symm s
@@ -464,6 +472,7 @@ theorem image_toProd_eq_preimage (s : Set (WeightedAnisotropicProd p w α X)) :
 /-- `WeightedAnisotropicProd` inherits `Nonempty` from its factor family. -/
 instance instNonempty [∀ i, Nonempty (X i)] : Nonempty (WeightedAnisotropicProd p w α X) :=
   equivPi.nonempty_congr.2 inferInstance
+
 /-- `WeightedAnisotropicProd` inherits `Inhabited` from its factor family. -/
 instance instInhabited [∀ i, Inhabited (X i)] :
     Inhabited (WeightedAnisotropicProd p w α X) :=
@@ -476,9 +485,11 @@ instance instInhabited [∀ i, Inhabited (X i)] :
 /-- `WeightedAnisotropicProd` inherits `Subsingleton` from its factor family. -/
 instance instSubsingleton [∀ i, Subsingleton (X i)] :
     Subsingleton (WeightedAnisotropicProd p w α X) := equivPi.subsingleton
+
 /-- `WeightedAnisotropicProd` inherits `Unique` from its factor family. -/
 instance instUnique [∀ i, Unique (X i)] : Unique (WeightedAnisotropicProd p w α X) :=
   equivPi.unique
+
 /-- `WeightedAnisotropicProd` is nontrivial whenever `∀ i, X i` is nontrivial. -/
 instance instNontrivial [Nontrivial (∀ i, X i)] :
     Nontrivial (WeightedAnisotropicProd p w α X) := ofProd_injective.nontrivial
@@ -495,10 +506,12 @@ instance instTopologicalSpace [∀ i, TopologicalSpace (X i)] :
 /-- The coordinate tuple extraction `toProd` is continuous. -/
 @[fun_prop] theorem continuous_toProd [∀ i, TopologicalSpace (X i)] :
     Continuous (toProd : WeightedAnisotropicProd p w α X → ∀ i, X i) := continuous_induced_dom
+
 /-- Each coordinate projection `x ↦ x.toProd i` is continuous. -/
 @[fun_prop] theorem continuous_apply [∀ i, TopologicalSpace (X i)] (i : ι) :
     Continuous (fun x : WeightedAnisotropicProd p w α X ↦ x.toProd i) :=
   (_root_.continuous_apply i).comp continuous_toProd
+
 /-- The tuple wrapper `ofProd` is continuous. -/
 @[fun_prop] theorem continuous_ofProd [∀ i, TopologicalSpace (X i)] :
     Continuous (ofProd : (∀ i, X i) → WeightedAnisotropicProd p w α X) :=
@@ -512,9 +525,11 @@ instance instTopologicalSpace [∀ i, TopologicalSpace (X i)] :
 /-- The underlying equivalence of `homeomorphPi` is `equivPi`. -/
 @[simp] theorem homeomorphPi_toEquiv [∀ i, TopologicalSpace (X i)] :
     (homeomorphPi : WeightedAnisotropicProd p w α X ≃ₜ ∀ i, X i).toEquiv = equivPi := rfl
+
 /-- Forward evaluation of `homeomorphPi` returns `x.toProd`. -/
 @[simp] theorem homeomorphPi_apply [∀ i, TopologicalSpace (X i)]
     (x : WeightedAnisotropicProd p w α X) : homeomorphPi x = x.toProd := rfl
+
 /-- Inverse evaluation of `homeomorphPi` returns `ofProd x`. -/
 @[simp] theorem homeomorphPi_symm_apply [∀ i, TopologicalSpace (X i)] (x : ∀ i, X i) :
     (homeomorphPi.symm x : WeightedAnisotropicProd p w α X) = ofProd x := rfl
@@ -522,9 +537,11 @@ instance instTopologicalSpace [∀ i, TopologicalSpace (X i)] :
 /-- `WeightedAnisotropicProd` inherits `T0Space` from its factors. -/
 instance instT0Space [∀ i, TopologicalSpace (X i)] [∀ i, T0Space (X i)] :
     T0Space (WeightedAnisotropicProd p w α X) := homeomorphPi.symm.t0Space
+
 /-- `WeightedAnisotropicProd` inherits `T2Space` from its factors. -/
 instance instT2Space [∀ i, TopologicalSpace (X i)] [∀ i, T2Space (X i)] :
     T2Space (WeightedAnisotropicProd p w α X) := homeomorphPi.symm.t2Space
+
 /-- `WeightedAnisotropicProd` inherits `SecondCountableTopology` over countable index sets. -/
 instance instSecondCountableTopology [Countable ι] [∀ i, TopologicalSpace (X i)]
     [∀ i, SecondCountableTopology (X i)] :
@@ -540,6 +557,7 @@ instance instSeparableSpace [Countable ι] [∀ i, TopologicalSpace (X i)]
 /-- `WeightedAnisotropicProd` inherits `CompactSpace` from compact factor spaces. -/
 instance instCompactSpace [∀ i, TopologicalSpace (X i)] [∀ i, CompactSpace (X i)] :
     CompactSpace (WeightedAnisotropicProd p w α X) := homeomorphPi.symm.compactSpace
+
 /-- The product uniformity on `WeightedAnisotropicProd p w α X`, induced from `∀ i, X i`. -/
 instance instUniformSpace [∀ i, UniformSpace (X i)] :
     UniformSpace (WeightedAnisotropicProd p w α X) := UniformSpace.comap toProd inferInstance
@@ -548,6 +566,7 @@ instance instUniformSpace [∀ i, UniformSpace (X i)] :
 @[fun_prop] theorem uniformContinuous_toProd [∀ i, UniformSpace (X i)] :
     UniformContinuous (toProd : WeightedAnisotropicProd p w α X → ∀ i, X i) :=
   uniformContinuous_comap
+
 /-- The tuple wrapper `ofProd` is uniformly continuous. -/
 @[fun_prop] theorem uniformContinuous_ofProd [∀ i, UniformSpace (X i)] :
     UniformContinuous (ofProd : (∀ i, X i) → WeightedAnisotropicProd p w α X) :=
@@ -561,6 +580,7 @@ instance instUniformSpace [∀ i, UniformSpace (X i)] :
 /-- The underlying equivalence of `uniformEquivPi` is `equivPi`. -/
 @[simp] theorem uniformEquivPi_toEquiv [∀ i, UniformSpace (X i)] :
     (uniformEquivPi : WeightedAnisotropicProd p w α X ≃ᵤ ∀ i, X i).toEquiv = equivPi := rfl
+
 /-- The underlying homeomorphism of `uniformEquivPi` is `homeomorphPi`. -/
 @[simp] theorem uniformEquivPi_toHomeomorph [∀ i, UniformSpace (X i)] :
     (uniformEquivPi : WeightedAnisotropicProd p w α X ≃ᵤ ∀ i, X i).toHomeomorph = homeomorphPi :=
@@ -569,6 +589,7 @@ instance instUniformSpace [∀ i, UniformSpace (X i)] :
 /-- Forward evaluation of `uniformEquivPi` returns `x.toProd`. -/
 @[simp] theorem uniformEquivPi_apply [∀ i, UniformSpace (X i)]
     (x : WeightedAnisotropicProd p w α X) : uniformEquivPi x = x.toProd := rfl
+
 /-- Inverse evaluation of `uniformEquivPi` returns `ofProd x`. -/
 @[simp] theorem uniformEquivPi_symm_apply [∀ i, UniformSpace (X i)] (x : ∀ i, X i) :
     (uniformEquivPi.symm x : WeightedAnisotropicProd p w α X) = ofProd x := rfl
@@ -586,6 +607,7 @@ instance instBornology [∀ i, Bornology (X i)] :
 @[simp] theorem isBounded_image_toProd_iff [∀ i, Bornology (X i)]
     {s : Set (WeightedAnisotropicProd p w α X)} :
     IsBounded (toProd '' s) ↔ IsBounded s := isBounded_induced.symm
+
 /-- The preimage of a subset under `toProd` is bounded iff the subset is bounded in `∀ i, X i`. -/
 @[simp] theorem isBounded_preimage_toProd_iff [∀ i, Bornology (X i)] {s : Set (∀ i, X i)} :
     IsBounded (toProd ⁻¹' s : Set (WeightedAnisotropicProd p w α X)) ↔ IsBounded s := by
@@ -599,6 +621,7 @@ instance instMeasurableSpace [∀ i, MeasurableSpace (X i)] :
 /-- The coordinate tuple extraction `toProd` is measurable. -/
 @[fun_prop] theorem measurable_toProd [∀ i, MeasurableSpace (X i)] :
     Measurable (toProd : WeightedAnisotropicProd p w α X → ∀ i, X i) := comap_measurable toProd
+
 /-- The tuple wrapper `ofProd` is measurable. -/
 @[fun_prop] theorem measurable_ofProd [∀ i, MeasurableSpace (X i)] :
     Measurable (ofProd : (∀ i, X i) → WeightedAnisotropicProd p w α X) := by
@@ -612,9 +635,11 @@ instance instMeasurableSpace [∀ i, MeasurableSpace (X i)] :
 /-- The underlying equivalence of `measurableEquivPi` is `equivPi`. -/
 @[simp] theorem measurableEquivPi_toEquiv [∀ i, MeasurableSpace (X i)] :
     (measurableEquivPi : WeightedAnisotropicProd p w α X ≃ᵐ ∀ i, X i).toEquiv = equivPi := rfl
+
 /-- Forward evaluation of `measurableEquivPi` returns `x.toProd`. -/
 @[simp] theorem measurableEquivPi_apply [∀ i, MeasurableSpace (X i)]
     (x : WeightedAnisotropicProd p w α X) : measurableEquivPi x = x.toProd := rfl
+
 /-- Inverse evaluation of `measurableEquivPi` returns `ofProd x`. -/
 @[simp] theorem measurableEquivPi_symm_apply [∀ i, MeasurableSpace (X i)] (x : ∀ i, X i) :
     (measurableEquivPi.symm x : WeightedAnisotropicProd p w α X) = ofProd x := rfl
@@ -649,6 +674,7 @@ noncomputable instance instDist : Dist (WeightedAnisotropicProd p w α X) where
 /-- Unfolding formula for `dist` on `WeightedAnisotropicProd` via `weightedAnisotropicDist`. -/
 theorem dist_eq (x y : WeightedAnisotropicProd p w α X) :
     dist x y = weightedAnisotropicDist p w α x.toProd y.toProd := rfl
+
 /-- Distance between wrapped tuples `ofProd x` and `ofProd y` equals `weightedAnisotropicDist`. -/
 @[simp, grind =] theorem dist_ofProd (x y : ∀ i, X i) :
     dist (ofProd x : WeightedAnisotropicProd p w α X) (ofProd y) =

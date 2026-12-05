@@ -68,12 +68,15 @@ inductive hasFiltrationOfLength (P : ObjectProperty C) : ℕ → ObjectProperty 
 \mathcal{F}_n(\mathcal{P})$. -/
 @[expose] def hasFiltration (P : ObjectProperty C) : ObjectProperty C :=
   ⨆ n : ℕ, P.hasFiltrationOfLength n
+
 /-- Definitional equation for `hasFiltration`. -/
 lemma hasFiltration_def (P : ObjectProperty C) :
     P.hasFiltration = ⨆ n : ℕ, P.hasFiltrationOfLength n := rfl
+
 /-- `X` belongs to `P.hasFiltration` iff it belongs to `P.hasFiltrationOfLength n` for some `n`. -/
 @[simp, grind =] theorem hasFiltration_iff {P : ObjectProperty C} {X : C} :
     P.hasFiltration X ↔ ∃ n : ℕ, P.hasFiltrationOfLength n X := prop_iSup_iff _ X
+
 /-- Length-`0` `P`-filtration characterizes zero objects. -/
 @[simp, grind =] theorem hasFiltrationOfLength_zero_iff {P : ObjectProperty C} {X : C} :
     P.hasFiltrationOfLength 0 X ↔ IsZero X :=
@@ -87,6 +90,7 @@ theorem monotone {P Q : ObjectProperty C} {n : ℕ} (hPQ : P ≤ Q) :
   induction hX with
   | zero X hX => exact .zero X hX
   | succ S n hS _ h₃ ih => exact .succ S n hS ih (hPQ S.X₃ h₃)
+
 /-- `hasFiltrationOfLength P n` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphisms (P : ObjectProperty C) (n : ℕ) :
     (P.hasFiltrationOfLength n).IsClosedUnderIsomorphisms where
@@ -96,6 +100,7 @@ instance instIsClosedUnderIsomorphisms (P : ObjectProperty C) (n : ℕ) :
       let T : ShortComplex C := ShortComplex.mk (S.f ≫ e.hom) (e.inv ≫ S.g) (by simp)
       let eS : S ≅ T := ShortComplex.isoMk (Iso.refl _) e (Iso.refl _) (by simp [T]) (by simp [T])
       .succ T n (ShortComplex.shortExact_of_iso eS hS) h₁ h₃
+
 /-- Exact functors preserving zero morphisms preserve `hasFiltrationOfLength n`. -/
 theorem map_exactFunctor {P : ObjectProperty C} {n : ℕ}
     {D : Type u'} [Category.{v'} D] [HasZeroMorphisms D] {Q : ObjectProperty D}
@@ -105,9 +110,11 @@ theorem map_exactFunctor {P : ObjectProperty C} {n : ℕ}
   induction hX with
   | zero X hX => exact .zero (F.obj X) (F.map_isZero hX)
   | succ S n hS _ h₃ ih => exact .succ (S.map F) n (hS.map_of_exact F) ih (hF S.X₃ h₃)
+
 /-- Every length-`n` `P`-filtration belongs to `P.hasFiltration`. -/
 theorem le_hasFiltration {P : ObjectProperty C} {n : ℕ} :
     P.hasFiltrationOfLength n ≤ P.hasFiltration := le_iSup _ n
+
 /-- If `P` is empty on all objects, every `P`-filtered object of length `n` is zero. -/
 theorem isZero_of_forall_not {P : ObjectProperty C} {n : ℕ} {X : C}
     (hP : ∀ Y, ¬ P Y) (hX : P.hasFiltrationOfLength n X) : IsZero X := by
@@ -120,10 +127,12 @@ namespace hasFiltration
 /-- Monotonicity of `hasFiltration` in `P`. -/
 theorem monotone {P Q : ObjectProperty C} (hPQ : P ≤ Q) : P.hasFiltration ≤ Q.hasFiltration :=
   iSup_mono fun _ ↦ hasFiltrationOfLength.monotone hPQ
+
 /-- `P.hasFiltration` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphisms (P : ObjectProperty C) :
     P.hasFiltration.IsClosedUnderIsomorphisms :=
   inferInstanceAs (⨆ n : ℕ, P.hasFiltrationOfLength n).IsClosedUnderIsomorphisms
+
 /-- Exact functors preserving zero morphisms preserve `hasFiltration`. -/
 theorem map_exactFunctor {P : ObjectProperty C}
     {D : Type u'} [Category.{v'} D] [HasZeroMorphisms D] {Q : ObjectProperty D}
@@ -131,9 +140,11 @@ theorem map_exactFunctor {P : ObjectProperty C}
     (hF : P ≤ Q.inverseImage F) : P.hasFiltration ≤ Q.hasFiltration.inverseImage F := fun X hX ↦ by
   obtain ⟨n, hX⟩ := hasFiltration_iff.mp hX
   exact hasFiltrationOfLength.le_hasFiltration _ (hasFiltrationOfLength.map_exactFunctor F hF X hX)
+
 /-- Every zero object belongs to `P.hasFiltration`. -/
 theorem prop_of_isZero {P : ObjectProperty C} {X : C} (hX : IsZero X) : P.hasFiltration X :=
   hasFiltrationOfLength.le_hasFiltration _ (.zero X hX)
+
 /-- If `P` is empty on all objects, every `P`-filtered object is zero. -/
 theorem isZero_of_forall_not {P : ObjectProperty C} {X : C}
     (hP : ∀ Y, ¬ P Y) (hX : P.hasFiltration X) : IsZero X := by
@@ -151,11 +162,13 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 /-- `P.hasFiltration` contains a zero object. -/
 instance instContainsZeroHasFiltration (P : ObjectProperty C) : P.hasFiltration.ContainsZero :=
   ⟨0, isZero_zero C, hasFiltration.prop_of_isZero (isZero_zero C)⟩
+
 /-- Every object satisfying `P` admits a length-`1` `P`-filtration. -/
 theorem hasFiltrationOfLength.of_prop {P : ObjectProperty C} : P ≤ P.hasFiltrationOfLength 1 :=
   fun X hX ↦ .succ (ShortComplex.mk (0 : (0 : C) ⟶ X) (𝟙 X) (by simp)) 0
     (ShortComplex.Splitting.ofIsZeroOfIsIso _ (isZero_zero C) inferInstance).shortExact
     (.zero 0 (isZero_zero C)) hX
+
 /-- Every object satisfying `P` belongs to `P.hasFiltration`. -/
 theorem hasFiltration.le {P : ObjectProperty C} : P ≤ P.hasFiltration :=
   hasFiltrationOfLength.of_prop.trans hasFiltrationOfLength.le_hasFiltration
@@ -232,23 +245,27 @@ theorem hasFiltrationOfLength.succ_left {P : ObjectProperty C} {n : ℕ}
     {S : ShortComplex C} (hS : S.ShortExact) (h₁ : P S.X₁) (h₃ : P.hasFiltrationOfLength n S.X₃) :
     P.hasFiltrationOfLength (n + 1) S.X₂ := by
   rw [Nat.add_comm]; exact hasFiltrationOfLength.of_shortExact hS (.of_prop _ h₁) h₃
+
 /-- Binary biproducts add `P`-filtration lengths. -/
 theorem hasFiltrationOfLength.prop_biprod {P : ObjectProperty C} {m n : ℕ} {X Y : C}
     (hX : P.hasFiltrationOfLength m X) (hY : P.hasFiltrationOfLength n Y) :
     P.hasFiltrationOfLength (m + n) (X ⊞ Y) :=
   hasFiltrationOfLength.of_shortExact (ShortComplex.Splitting.ofHasBinaryBiproduct X Y).shortExact
     hX hY
+
 /-- `P.hasFiltration` is closed under extensions. -/
 instance instIsClosedUnderExtensionsHasFiltration (P : ObjectProperty C) :
     P.hasFiltration.IsClosedUnderExtensions where
   prop_X₂_of_shortExact hS h₁ h₃ := by
     obtain ⟨m, hm⟩ := hasFiltration_iff.mp h₁; obtain ⟨n, hn⟩ := hasFiltration_iff.mp h₃
     exact hasFiltrationOfLength.le_hasFiltration _ (hasFiltrationOfLength.of_shortExact hS hm hn)
+
 /-- `P.hasFiltration` is closed under binary biproducts. -/
 instance instIsClosedUnderBinaryProductsHasFiltration (P : ObjectProperty C) :
     P.hasFiltration.IsClosedUnderBinaryProducts :=
   P.hasFiltration.isClosedUnderBinaryProducts_of_prop_biprod fun _ _ hX hY ↦
     P.hasFiltration.prop_biprod hX hY
+
 /-- `P.hasFiltration` is closed under finite biproducts. -/
 instance instIsClosedUnderFiniteProductsHasFiltration (P : ObjectProperty C) :
     P.hasFiltration.IsClosedUnderFiniteProducts := IsClosedUnderFiniteProducts.mk'
@@ -262,22 +279,27 @@ theorem hasFiltration_le_of_isClosedUnderExtensions {P R : ObjectProperty C}
   induction hn with
   | zero Y hY => exact R.prop_of_isZero hY
   | succ S _ hS _ h₃ ih => exact R.prop_X₂_of_shortExact hS ih (hPR S.X₃ h₃)
+
 /-- `hasFiltration` is idempotent. -/
 theorem hasFiltration_idempotent (P : ObjectProperty C) :
     P.hasFiltration.hasFiltration = P.hasFiltration :=
   le_antisymm (hasFiltration_le_of_isClosedUnderExtensions le_rfl) hasFiltration.le
+
 /-- Transfer of degree-`n` right `Ext`-orthogonality along finite filtrations. -/
 theorem hasFiltration_le_extRightOrthogonal [HasExt.{w} C] {P Q : ObjectProperty C} {n : ℕ}
     (hPQ : P ≤ Q.extRightOrthogonal n) : P.hasFiltration ≤ Q.extRightOrthogonal n :=
   hasFiltration_le_of_isClosedUnderExtensions hPQ
+
 /-- Transfer of degree-`n` left `Ext`-orthogonality along finite filtrations. -/
 theorem hasFiltration_le_extLeftOrthogonal [HasExt.{w} C] {P Q : ObjectProperty C} {n : ℕ}
     (hPQ : P ≤ Q.extLeftOrthogonal n) : P.hasFiltration ≤ Q.extLeftOrthogonal n :=
   hasFiltration_le_of_isClosedUnderExtensions hPQ
+
 /-- Transfer of positive right `Ext`-orthogonality along finite filtrations. -/
 theorem hasFiltration_le_posExtRightOrthogonal [HasExt.{w} C] {P Q : ObjectProperty C}
     (hPQ : P ≤ Q.posExtRightOrthogonal) : P.hasFiltration ≤ Q.posExtRightOrthogonal :=
   hasFiltration_le_of_isClosedUnderExtensions hPQ
+
 /-- Transfer of positive left `Ext`-orthogonality along finite filtrations. -/
 theorem hasFiltration_le_posExtLeftOrthogonal [HasExt.{w} C] {P Q : ObjectProperty C}
     (hPQ : P ≤ Q.posExtLeftOrthogonal) : P.hasFiltration ≤ Q.posExtLeftOrthogonal :=
@@ -418,34 +440,48 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
 
 /-- Object property of standard objects $\{\Delta(\lambda) \mid \lambda \in \Lambda\}$. -/
 @[expose] def stdProp : ObjectProperty C := fun X ↦ ∃ i : Λ, X = H.stdObj i
+
 /-- Definitional equation for `stdProp`. -/
 lemma stdProp_def : H.stdProp = fun X ↦ ∃ i : Λ, X = H.stdObj i := rfl
+
 /-- Membership characterization for `stdProp`. -/
 @[simp, grind =] lemma stdProp_iff (X : C) : H.stdProp X ↔ ∃ i : Λ, X = H.stdObj i := Iff.rfl
+
 /-- Object property of costandard objects $\{\nabla(\lambda) \mid \lambda \in \Lambda\}$. -/
 @[expose] def costdProp : ObjectProperty C := fun X ↦ ∃ i : Λ, X = H.costdObj i
+
 /-- Definitional equation for `costdProp`. -/
 lemma costdProp_def : H.costdProp = fun X ↦ ∃ i : Λ, X = H.costdObj i := rfl
+
 /-- Membership characterization for `costdProp`. -/
 @[simp, grind =] lemma costdProp_iff (X : C) : H.costdProp X ↔ ∃ i : Λ, X = H.costdObj i := Iff.rfl
+
 /-- The class $\mathcal{F}(\Delta)$ of standard-filtered objects. -/
 @[expose] def stdFiltered : ObjectProperty C := H.stdProp.hasFiltration
+
 /-- Definitional equation for `stdFiltered`. -/
 lemma stdFiltered_def : H.stdFiltered = H.stdProp.hasFiltration := rfl
+
 /-- Membership characterization for `stdFiltered`. -/
 @[simp, grind =] lemma stdFiltered_iff (X : C) :
     H.stdFiltered X ↔ H.stdProp.hasFiltration X := Iff.rfl
+
 /-- The class $\mathcal{F}(\nabla)$ of costandard-filtered objects. -/
 @[expose] def costdFiltered : ObjectProperty C := H.costdProp.hasFiltration
+
 /-- Definitional equation for `costdFiltered`. -/
 lemma costdFiltered_def : H.costdFiltered = H.costdProp.hasFiltration := rfl
+
 /-- Membership characterization for `costdFiltered`. -/
 @[simp, grind =] lemma costdFiltered_iff (X : C) :
     H.costdFiltered X ↔ H.costdProp.hasFiltration X := Iff.rfl
+
 /-- The class $\mathcal{F}(\Delta) \cap \mathcal{F}(\nabla)$ of Ringel tilting objects. -/
 @[expose] def tiltingFiltered : ObjectProperty C := H.stdFiltered ⊓ H.costdFiltered
+
 /-- Definitional equation for `tiltingFiltered`. -/
 lemma tiltingFiltered_def : H.tiltingFiltered = (H.stdFiltered ⊓ H.costdFiltered) := rfl
+
 /-- Membership characterization for `tiltingFiltered`. -/
 @[simp, grind =] lemma tiltingFiltered_iff (X : C) :
     H.tiltingFiltered X ↔ H.stdFiltered X ∧ H.costdFiltered X := Iff.rfl
@@ -453,17 +489,20 @@ lemma tiltingFiltered_def : H.tiltingFiltered = (H.stdFiltered ⊓ H.costdFilter
 /-- `H.tiltingFiltered` contains a zero object. -/
 instance instContainsZeroTiltingFiltered : H.tiltingFiltered.ContainsZero :=
   ⟨0, isZero_zero C, ⟨.prop_of_isZero (isZero_zero C), .prop_of_isZero (isZero_zero C)⟩⟩
+
 /-- `H.tiltingFiltered` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsTiltingFiltered :
     H.tiltingFiltered.IsClosedUnderIsomorphisms where
   of_iso e hX := ⟨H.stdProp.hasFiltration.prop_of_iso e hX.1,
     H.costdProp.hasFiltration.prop_of_iso e hX.2⟩
+
 /-- `H.tiltingFiltered` is closed under extensions. -/
 instance instIsClosedUnderExtensionsTiltingFiltered :
     H.tiltingFiltered.IsClosedUnderExtensions where
   prop_X₂_of_shortExact hS h₁ h₃ :=
     ⟨H.stdProp.hasFiltration.prop_X₂_of_shortExact hS h₁.1 h₃.1,
       H.costdProp.hasFiltration.prop_X₂_of_shortExact hS h₁.2 h₃.2⟩
+
 /-- `H.tiltingFiltered` is closed under binary biproducts. -/
 instance instIsClosedUnderBinaryProductsTiltingFiltered :
     H.tiltingFiltered.IsClosedUnderBinaryProducts :=
@@ -472,17 +511,21 @@ instance instIsClosedUnderBinaryProductsTiltingFiltered :
 
 /-- Every standard object belongs to `H.stdFiltered`. -/
 theorem stdFiltered_stdObj (i : Λ) : H.stdFiltered (H.stdObj i) := hasFiltration.le _ ⟨i, rfl⟩
+
 /-- Every costandard object belongs to `H.costdFiltered`. -/
 theorem costdFiltered_costdObj (i : Λ) : H.costdFiltered (H.costdObj i) :=
   hasFiltration.le _ ⟨i, rfl⟩
+
 /-- Every standard object is nonzero. -/
 theorem not_isZero_stdObj (i : Λ) : ¬ IsZero (H.stdObj i) := fun hZ ↦ by
   have := H.simple_isSimple i; have := H.epi_stdHead i
   exact Simple.not_isZero (H.simpleObj i) (IsZero.of_epi (H.stdHead i) hZ)
+
 /-- Every costandard object is nonzero. -/
 theorem not_isZero_costdObj (i : Λ) : ¬ IsZero (H.costdObj i) := fun hZ ↦ by
   have := H.simple_isSimple i; have := H.mono_costdSocle i
   exact Simple.not_isZero (H.simpleObj i) (IsZero.of_mono (H.costdSocle i) hZ)
+
 /-- The canonical composite $\Delta(i) \twoheadrightarrow L(i) \hookrightarrow \nabla(i)$ is
 nonzero. -/
 theorem stdHead_comp_costdSocle_ne_zero (i : Λ) : H.stdHead i ≫ H.costdSocle i ≠ 0 := fun h0 ↦ by
@@ -490,6 +533,7 @@ theorem stdHead_comp_costdSocle_ne_zero (i : Λ) : H.stdHead i ≫ H.costdSocle 
   have h1 : H.costdSocle i = 0 := by rw [← cancel_epi (H.stdHead i), h0, comp_zero]
   exact Simple.not_isZero (H.simpleObj i) ((IsZero.iff_id_eq_zero _).mpr (by
     rw [← cancel_mono (H.costdSocle i), Category.id_comp, zero_comp, h1]))
+
 /-- Distinct weights give non-isomorphic standard objects. -/
 theorem stdObj_not_iso_of_ne {i j : Λ} (hij : i ≠ j) : IsEmpty (H.stdObj i ≅ H.stdObj j) :=
   ⟨fun e ↦ by
@@ -499,6 +543,7 @@ theorem stdObj_not_iso_of_ne {i j : Λ} (hij : i ≠ j) : IsEmpty (H.stdObj i �
           zero_comp]))
     · exact H.not_isZero_stdObj i ((IsZero.iff_id_eq_zero _).mpr
         (by rw [← e.hom_inv_id, H.hom_std_eq_zero_of_not_le hle e.hom, zero_comp]))⟩
+
 /-- Distinct weights give non-isomorphic costandard objects. -/
 theorem costdObj_not_iso_of_ne {i j : Λ} (hij : i ≠ j) : IsEmpty (H.costdObj i ≅ H.costdObj j) :=
   ⟨fun e ↦ by
@@ -516,24 +561,29 @@ theorem ext_eq_zero_of_stdFiltered_of_costdFiltered {M N : C}
     (k : ℕ) (e : Ext.{w} M N (k + 1)) : e = 0 :=
   ext_eq_zero_of_hasFiltration (by
     rintro X Y ⟨i, rfl⟩ ⟨j, rfl⟩ k' e'; exact H.ext_std_costd i j k' e') hM hN k e
+
 /-- $\mathcal{F}(\Delta) \subseteq {}^{\perp_{>0}}\mathcal{F}(\nabla)$. -/
 theorem stdFiltered_le_posExtLeftOrthogonal_costdFiltered :
     H.stdFiltered ≤ H.costdFiltered.posExtLeftOrthogonal :=
   fun _ hM k _ hN e ↦ H.ext_eq_zero_of_stdFiltered_of_costdFiltered hM hN k e
+
 /-- $\mathcal{F}(\nabla) \subseteq \mathcal{F}(\Delta)^{\perp_{>0}}$. -/
 theorem costdFiltered_le_posExtRightOrthogonal_stdFiltered :
     H.costdFiltered ≤ H.stdFiltered.posExtRightOrthogonal :=
   fun _ hN k _ hM e ↦ H.ext_eq_zero_of_stdFiltered_of_costdFiltered hM hN k e
+
 /-- **Tilting self-orthogonality**: every $T \in \mathcal{F}(\Delta) \cap \mathcal{F}(\nabla)$
 is self-orthogonal. -/
 theorem isSelfOrthogonal_of_tiltingFiltered {T : C} (hT : H.tiltingFiltered T) :
     IsSelfOrthogonal T :=
   isSelfOrthogonal_iff.mpr fun k e ↦ H.ext_eq_zero_of_stdFiltered_of_costdFiltered hT.1 hT.2 k e
+
 /-- Every $P(\lambda)$ belongs to $\mathcal{F}(\Delta)$. -/
 theorem stdFiltered_projObj (i : Λ) : H.stdFiltered (H.projObj i) :=
   H.stdProp.hasFiltration.prop_X₂_of_shortExact (H.projSeq_shortExact i)
     (hasFiltration.monotone (fun _ ⟨j, _, hX⟩ ↦ ⟨j, hX⟩) _ (H.projKernel_filtered i))
     (H.stdFiltered_stdObj i)
+
 /-- Every $I(\lambda)$ belongs to $\mathcal{F}(\nabla)$. -/
 theorem costdFiltered_injObj (i : Λ) : H.costdFiltered (H.injObj i) :=
   H.costdProp.hasFiltration.prop_X₂_of_shortExact (H.injSeq_shortExact i)
@@ -559,6 +609,7 @@ theorem hom_projObj_costdObj_eq_zero_of_not_le {i j : Λ} (hij : ¬ (i ≤ j))
 theorem isZero_projKernel_of_isMax (i : Λ) (hi : IsMax i) : IsZero (H.projKernel i) :=
   hasFiltration.isZero_of_forall_not (fun _ ⟨_, hij, _⟩ ↦ hij.not_ge (hi hij.le))
     (H.projKernel_filtered i)
+
 /-- **Maximal-weight theorem (standard side)**: $P(\lambda) \to \Delta(\lambda)$ is an iso. -/
 theorem isIso_projToStd_of_isMax (i : Λ) (hi : IsMax i) : IsIso (H.projToStd i) := by
   have hS := H.projSeq_shortExact i; have : Epi (H.projToStd i) := hS.epi_g
@@ -570,23 +621,29 @@ theorem isIso_projToStd_of_isMax (i : Λ) (hi : IsMax i) : IsIso (H.projToStd i)
       hS.fIsKernel.fac (KernelFork.ofι (u - v) hcomp) WalkingParallelPair.zero
     rw [hZ.eq_of_tgt l 0, zero_comp] at hfac; exact sub_eq_zero.mp hfac.symm⟩
   exact isIso_of_mono_of_epi (H.projToStd i)
+
 /-- Isomorphism $P(\lambda) \cong \Delta(\lambda)$ for maximal $\lambda \in \Lambda$. -/
 noncomputable def projIsoStdOfIsMax (i : Λ) (hi : IsMax i) : H.projObj i ≅ H.stdObj i :=
   have := H.isIso_projToStd_of_isMax i hi; asIso (H.projToStd i)
+
 /-- Every standard object of maximal weight is projective. -/
 theorem projective_stdObj_of_isMax (i : Λ) (hi : IsMax i) : Projective (H.stdObj i) :=
   Projective.of_iso (H.projIsoStdOfIsMax i hi) (H.proj_isProjective i)
+
 /-- For maximal $\lambda$, the cokernel $Q(\lambda)$ of $\nabla(\lambda) \to I(\lambda)$
 is zero. -/
 theorem isZero_injCokernel_of_isMax (i : Λ) (hi : IsMax i) : IsZero (H.injCokernel i) :=
   hasFiltration.isZero_of_forall_not (fun _ ⟨_, hij, _⟩ ↦ hij.not_ge (hi hij.le))
     (H.injCokernel_filtered i)
+
 /-- **Maximal-weight theorem (costandard side)**: $\nabla(\lambda) \to I(\lambda)$ is an iso. -/
 theorem isIso_costdToInj_of_isMax (i : Λ) (hi : IsMax i) : IsIso (H.costdToInj i) :=
   isIso_f_of_shortExact_of_isZero_X₃ (H.injSeq_shortExact i) (H.isZero_injCokernel_of_isMax i hi)
+
 /-- Isomorphism $\nabla(\lambda) \cong I(\lambda)$ for maximal $\lambda \in \Lambda$. -/
 noncomputable def costdIsoInjOfIsMax (i : Λ) (hi : IsMax i) : H.costdObj i ≅ H.injObj i :=
   have := H.isIso_costdToInj_of_isMax i hi; asIso (H.costdToInj i)
+
 /-- Every costandard object of maximal weight is injective. -/
 theorem injective_costdObj_of_isMax (i : Λ) (hi : IsMax i) : Injective (H.costdObj i) :=
   Injective.of_iso (H.costdIsoInjOfIsMax i hi).symm (H.inj_isInjective i)
@@ -707,6 +764,7 @@ theorem hasInjectiveDimensionLE_of_costdFiltered [Fintype Λ] {N : C}
 theorem isPartialTilting_of_tiltingFiltered [Fintype Λ] {T : C}
     (hT : H.tiltingFiltered T) : IsPartialTilting T (Fintype.card Λ) :=
   ⟨H.hasProjectiveDimensionLE_of_stdFiltered hT.1, H.isSelfOrthogonal_of_tiltingFiltered hT⟩
+
 /-- Every $T \in \mathcal{F}(\Delta) \cap \mathcal{F}(\nabla)$ is partial
 `(Fintype.card Λ)`-cotilting. -/
 theorem isPartialCotilting_of_tiltingFiltered [Fintype Λ] {T : C}
@@ -790,17 +848,21 @@ variable (k : Type u) [Field k]
 @[expose] noncomputable def finDimA2SimpleSrc : FinDimKroneckerA2 k :=
   ⟨simpleRep k (Quiver.Kronecker Unit) src,
     isFinDim_iff.mpr fun v ↦ finiteDimensional_simpleRep_obj src v⟩
+
 /-- The target simple $S_2 = (0 \to k)$ in `FinDimKroneckerA2 k`. -/
 @[expose] noncomputable def finDimA2SimpleTgt : FinDimKroneckerA2 k :=
   ⟨simpleRep k (Quiver.Kronecker Unit) tgt,
     isFinDim_iff.mpr fun v ↦ finiteDimensional_simpleRep_obj tgt v⟩
+
 /-- The indecomposable projective-injective $P_1 = (k \xrightarrow{\mathrm{id}} k)$. -/
 @[expose] noncomputable def finDimA2IndecProjSrc : FinDimKroneckerA2 k :=
   ⟨indecProjRep k (Quiver.Kronecker Unit) src,
     isFinDim_iff.mpr fun v ↦ by cases v <;> exact finiteDimensional_indecProjRep_obj _ _⟩
+
 /-- The characteristic tilting object $T = P_1 \oplus S_1$ in `FinDimKroneckerA2 k`. -/
 @[expose] noncomputable def finDimA2CharTilting : FinDimKroneckerA2 k :=
   finDimA2IndecProjSrc k ⊞ finDimA2SimpleSrc k
+
 /-- Definitional equation for `finDimA2CharTilting`. -/
 lemma finDimA2CharTilting_def :
     finDimA2CharTilting k = (finDimA2IndecProjSrc k ⊞ finDimA2SimpleSrc k) := rfl
@@ -960,16 +1022,19 @@ noncomputable def kroneckerA2HighestWeightCategory [HasExt.{w} (FinDimKroneckerA
     [HasExt.{w} (FinDimKroneckerA2 k)] :
     (kroneckerA2HighestWeightCategory.{w} k).simpleObj 0 = finDimA2SimpleSrc k := by
   dsimp [kroneckerA2HighestWeightCategory]
+
 /-- Weight-`1` simple of `kroneckerA2HighestWeightCategory k` is `finDimA2SimpleTgt k`. -/
 @[simp] theorem kroneckerA2HighestWeightCategory_simpleObj_one
     [HasExt.{w} (FinDimKroneckerA2 k)] :
     (kroneckerA2HighestWeightCategory.{w} k).simpleObj 1 = finDimA2SimpleTgt k := by
   dsimp [kroneckerA2HighestWeightCategory]
+
 /-- Weight-`0` projective of `kroneckerA2HighestWeightCategory k` is `finDimA2IndecProjSrc k`. -/
 @[simp] theorem kroneckerA2HighestWeightCategory_projObj_zero
     [HasExt.{w} (FinDimKroneckerA2 k)] :
     (kroneckerA2HighestWeightCategory.{w} k).projObj 0 = finDimA2IndecProjSrc k := by
   dsimp [kroneckerA2HighestWeightCategory]
+
 /-- Weight-`1` projective of `kroneckerA2HighestWeightCategory k` is `finDimA2SimpleTgt k`. -/
 @[simp] theorem kroneckerA2HighestWeightCategory_projObj_one
     [HasExt.{w} (FinDimKroneckerA2 k)] :

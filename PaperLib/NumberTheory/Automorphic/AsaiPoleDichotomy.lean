@@ -100,6 +100,7 @@ def mulSign : AsaiSign → AsaiSign → AsaiSign
 
 /-- Multiplicative structure on `AsaiSign`. -/
 instance instMul : Mul AsaiSign := ⟨mulSign⟩
+
 /-- Group inversion on `AsaiSign` (`ε⁻¹ = ε`). -/
 instance instInv : Inv AsaiSign := ⟨fun ε ↦ ε⟩
 
@@ -118,42 +119,61 @@ def opp : AsaiSign → AsaiSign
 
 /-- Unfolding identity `(1 : AsaiSign) = pos`. -/
 @[scoped simp] theorem one_eq_pos : (1 : AsaiSign) = .pos := by rfl
+
 /-- Distinctness `pos ≠ neg` in `AsaiSign`. -/
 theorem pos_ne_neg : (AsaiSign.pos : AsaiSign) ≠ .neg := by decide
+
 /-- Distinctness `neg ≠ pos` in `AsaiSign`. -/
 theorem neg_ne_pos : (AsaiSign.neg : AsaiSign) ≠ .pos := by decide
+
 /-- Evaluation of `pos * ε` in `AsaiSign`. -/
 @[scoped simp] theorem pos_mul (ε : AsaiSign) : AsaiSign.pos * ε = ε := by rfl
+
 /-- Evaluation of `ε * pos` in `AsaiSign`. -/
 @[scoped simp] theorem mul_pos (ε : AsaiSign) : ε * AsaiSign.pos = ε := mul_one ε
+
 /-- Evaluation `neg * neg = pos` in `AsaiSign`. -/
 @[scoped simp] theorem neg_mul_neg : AsaiSign.neg * AsaiSign.neg = .pos := by rfl
+
 /-- Evaluation `neg * pos = neg` in `AsaiSign`. -/
 @[scoped simp] theorem neg_mul_pos : AsaiSign.neg * AsaiSign.pos = .neg := by rfl
+
 /-- Evaluation `pos * neg = neg` in `AsaiSign`. -/
 @[scoped simp] theorem pos_mul_neg : AsaiSign.pos * AsaiSign.neg = .neg := by rfl
+
 /-- Every sign in `AsaiSign` squares to `pos`. -/
 @[scoped simp] theorem mul_self (ε : AsaiSign) : ε * ε = .pos := by decide +revert
+
 /-- Second power `ε ^ 2 = pos` in `AsaiSign`. -/
 @[scoped simp] theorem sq_eq_pos (ε : AsaiSign) : ε ^ 2 = .pos := by decide +revert
+
 /-- Inversion on `AsaiSign` is the identity. -/
 @[scoped simp] theorem inv_eq_self (ε : AsaiSign) : ε⁻¹ = ε := by rfl
+
 /-- Evaluation of `opp` at `pos`. -/
 @[scoped simp] theorem opp_pos : opp .pos = .neg := by rfl
+
 /-- Evaluation of `opp` at `neg`. -/
 @[scoped simp] theorem opp_neg : opp .neg = .pos := by rfl
+
 /-- Involution law `opp (opp ε) = ε` on `AsaiSign`. -/
 @[scoped simp] theorem opp_opp (ε : AsaiSign) : ε.opp.opp = ε := by decide +revert
+
 /-- Expressing `opp` as multiplication by `neg`. -/
 theorem opp_eq_neg_mul (ε : AsaiSign) : ε.opp = .neg * ε := by decide +revert
+
 /-- Multiplication of `opp` on the left shifts the product to its opposite. -/
 theorem opp_mul (ε₁ ε₂ : AsaiSign) : ε₁.opp * ε₂ = (ε₁ * ε₂).opp := by decide +revert
+
 /-- Multiplication of `opp` on the right shifts the product to its opposite. -/
 theorem mul_opp (ε₁ ε₂ : AsaiSign) : ε₁ * ε₂.opp = (ε₁ * ε₂).opp := by decide +revert
+
 /-- No sign equals its opposite. -/
 theorem opp_ne_self (ε : AsaiSign) : ε.opp ≠ ε := by decide +revert
+
 /-- Dichotomy characterization of inequality in `AsaiSign`: `ε₁ ≠ ε₂ ↔ ε₁ = ε₂.opp`. -/
 theorem ne_iff_eq_opp {ε₁ ε₂ : AsaiSign} : ε₁ ≠ ε₂ ↔ ε₁ = ε₂.opp := by decide +revert
+
 /-- Exhaustive two-element universe decomposition `univ = {pos, neg}`. -/
 theorem univ_eq : (Finset.univ : Finset AsaiSign) = {.pos, .neg} := by rfl
 
@@ -178,8 +198,10 @@ def zval (R : Type*) [Ring R] : AsaiSign → R
 
 /-- Evaluation of `zval R` at `pos`. -/
 @[scoped simp] theorem zval_pos (R : Type*) [Ring R] : zval R .pos = 1 := by rfl
+
 /-- Evaluation of `zval R` at `neg`. -/
 @[scoped simp] theorem zval_neg (R : Type*) [Ring R] : zval R .neg = -1 := by rfl
+
 /-- Evaluation of `zval R` on `opp` negates the ring value. -/
 @[scoped simp] theorem zval_opp (R : Type*) [Ring R] (ε : AsaiSign) :
     zval R ε.opp = -zval R ε := by
@@ -258,15 +280,18 @@ def splitAsaiMap (A B : Matrix (Fin n) (Fin n) R) :
 /-- Evaluation of `splitAsaiMap A B` at `X`. -/
 @[scoped simp] theorem splitAsaiMap_apply (A B X : Matrix (Fin n) (Fin n) R) :
     splitAsaiMap A B X = A * X * B.transpose := by rfl
+
 /-- Identity functoriality `splitAsaiMap 1 1 = LinearMap.id`. -/
 theorem splitAsaiMap_one : splitAsaiMap (1 : Matrix (Fin n) (Fin n) R) 1 = LinearMap.id := by
   ext X i j
   simp [splitAsaiMap]
+
 /-- Multiplicative functoriality `(A₁ A₂) ⊗ (B₁ B₂)` of `splitAsaiMap`. -/
 theorem splitAsaiMap_mul (A₁ A₂ B₁ B₂ : Matrix (Fin n) (Fin n) R) :
     splitAsaiMap (A₁ * A₂) (B₁ * B₂) = (splitAsaiMap A₁ B₁).comp (splitAsaiMap A₂ B₂) := by
   ext X i j
   simp only [splitAsaiMap_apply, LinearMap.comp_apply, Matrix.transpose_mul, Matrix.mul_assoc]
+
 /-- Unramified split-place twist invariance when $c_1 c_2 = 1$. -/
 theorem splitAsaiMap_smul_inv {c₁ c₂ : R} (hc : c₁ * c₂ = 1) (A B : Matrix (Fin n) (Fin n) R) :
     splitAsaiMap (c₁ • A) (c₂ • B) = splitAsaiMap A B := by
@@ -282,14 +307,17 @@ def inertAsaiMap (ε : AsaiSign) (A : Matrix (Fin n) (Fin n) R) :
   toFun X := ε.zval R • (A * X.transpose)
   map_add' X Y := by rw [Matrix.transpose_add, Matrix.mul_add, smul_add]
   map_smul' r X := by rw [Matrix.transpose_smul, Matrix.mul_smul, RingHom.id_apply, smul_comm]
+
 /-- Evaluation of `inertAsaiMap ε A` at `X`. -/
 @[scoped simp] theorem inertAsaiMap_apply (ε : AsaiSign) (A X : Matrix (Fin n) (Fin n) R) :
     inertAsaiMap ε A X = ε.zval R • (A * X.transpose) := by rfl
+
 /-- Entrywise formula $(T_\varepsilon(D(\alpha))(X))_{i, j} = \varepsilon \alpha_i X_{j, i}$. -/
 theorem inertAsaiMap_diagonal_apply (ε : AsaiSign) (α : Fin n → R)
     (X : Matrix (Fin n) (Fin n) R) (i j : Fin n) :
     inertAsaiMap ε (Matrix.diagonal α) X i j = ε.zval R * α i * X j i := by
   simp [inertAsaiMap_apply, Matrix.diagonal_mul, mul_assoc]
+
 /-- Entrywise formula $(D(\alpha) X D(\beta)^{\mathsf{T}})_{i, j} = \alpha_i \beta_j X_{i, j}$. -/
 theorem splitAsaiMap_diagonal_apply (α β : Fin n → R)
     (X : Matrix (Fin n) (Fin n) R) (i j : Fin n) :
@@ -297,6 +325,7 @@ theorem splitAsaiMap_diagonal_apply (α β : Fin n → R)
   rw [splitAsaiMap_apply, Matrix.diagonal_transpose]
   simp only [Matrix.diagonal_mul, Matrix.mul_diagonal]
   ring
+
 /-- Composing two inert-place Asai operators of sign $\varepsilon$ recovers `splitAsaiMap`. -/
 theorem inertAsaiMap_comp_inertAsaiMap (ε : AsaiSign) (A B : Matrix (Fin n) (Fin n) R) :
     (inertAsaiMap ε A).comp (inertAsaiMap ε B) = splitAsaiMap A B := by
@@ -304,10 +333,12 @@ theorem inertAsaiMap_comp_inertAsaiMap (ε : AsaiSign) (A B : Matrix (Fin n) (Fi
   simp only [LinearMap.comp_apply, inertAsaiMap_apply, splitAsaiMap_apply, Matrix.transpose_smul,
     Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_smul, smul_smul,
     AsaiSign.zval_mul_self, one_smul, Matrix.mul_assoc]
+
 /-- Squaring $T_\varepsilon(A)$ yields $X \mapsto A X A^{\mathsf{T}}$ for both signs. -/
 theorem inertAsaiMap_comp_self (ε : AsaiSign) (A : Matrix (Fin n) (Fin n) R) :
     (inertAsaiMap ε A).comp (inertAsaiMap ε A) = splitAsaiMap A A :=
   inertAsaiMap_comp_inertAsaiMap ε A A
+
 /-- On diagonal matrices $X = \mathrm{diag}(x)$ and $D = \mathrm{diag}(\alpha)$,
 $T_\varepsilon(D)^2(X) = (D D^{\mathsf{T}}) X$. -/
 theorem inertAsaiMap_diagonal_apply_diagonal (ε : AsaiSign) (α x : Fin n → R) :
@@ -322,16 +353,19 @@ theorem inertAsaiMap_diagonal_apply_diagonal (ε : AsaiSign) (α x : Fin n → R
   congr 1
   funext i
   ring
+
 /-- Replacing $\varepsilon$ by $\varepsilon.\mathrm{opp}$ negates `inertAsaiMap`. -/
 theorem inertAsaiMap_opp (ε : AsaiSign) (A : Matrix (Fin n) (Fin n) R) :
     inertAsaiMap ε.opp A = -inertAsaiMap ε A := by
   ext X i j
   simp [inertAsaiMap_apply, AsaiSign.zval_opp]
+
 /-- Scaling $A$ by $\eta.\mathrm{zval}\,R$ shifts the Asai sign to $\varepsilon \cdot \eta$. -/
 theorem inertAsaiMap_zval_smul (ε η : AsaiSign) (A : Matrix (Fin n) (Fin n) R) :
     inertAsaiMap ε (η.zval R • A) = inertAsaiMap (ε * η) A := by
   ext X i j
   simp [inertAsaiMap_apply, AsaiSign.zval_mul, mul_assoc]
+
 /-- Unramified inert twist: $T_\varepsilon(-A) = T_{\varepsilon.\mathrm{opp}}(A)$. -/
 theorem inertAsaiMap_neg_matrix (ε : AsaiSign) (A : Matrix (Fin n) (Fin n) R) :
     inertAsaiMap ε (-A) = inertAsaiMap ε.opp A := by
@@ -822,53 +856,68 @@ section MeromorphicPoleCalculus
 /-- `f : ℂ → ℂ` is holomorphic (complex differentiable) and nonvanishing at `s₀ : ℂ`. -/
 def IsHolomorphicNonzeroAt (f : ℂ → ℂ) (s₀ : ℂ) : Prop :=
   DifferentiableAt ℂ f s₀ ∧ f s₀ ≠ 0
+
 /-- Characterization of `IsHolomorphicNonzeroAt f s₀`. -/
 @[scoped simp] theorem isHolomorphicNonzeroAt_iff {f : ℂ → ℂ} {s₀ : ℂ} :
     IsHolomorphicNonzeroAt f s₀ ↔ DifferentiableAt ℂ f s₀ ∧ f s₀ ≠ 0 := by rfl
+
 /-- `f : ℂ → ℂ` has a simple pole at `s₀` with nonzero residue `c : ℂ`. -/
 def HasResidueAt (f : ℂ → ℂ) (s₀ c : ℂ) : Prop :=
   c ≠ 0 ∧ Filter.Tendsto (fun s : ℂ ↦ (s - s₀) * f s) (nhdsWithin s₀ {s₀}ᶜ) (nhds c)
+
 /-- Characterization of `HasResidueAt f s₀ c`. -/
 theorem hasResidueAt_iff {f : ℂ → ℂ} {s₀ c : ℂ} :
     HasResidueAt f s₀ c ↔
       c ≠ 0 ∧ Filter.Tendsto (fun s : ℂ ↦ (s - s₀) * f s) (nhdsWithin s₀ {s₀}ᶜ) (nhds c) := by rfl
+
 /-- `f : ℂ → ℂ` has a simple pole at `s₀ : ℂ`. -/
 def HasSimplePoleAt (f : ℂ → ℂ) (s₀ : ℂ) : Prop := ∃ c : ℂ, HasResidueAt f s₀ c
+
 /-- Characterization of `HasSimplePoleAt f s₀`. -/
 theorem hasSimplePoleAt_iff {f : ℂ → ℂ} {s₀ : ℂ} :
     HasSimplePoleAt f s₀ ↔ ∃ c : ℂ, HasResidueAt f s₀ c := by rfl
+
 /-- `f : ℂ → ℂ` has Laurent pole order `k : ℕ` at `s₀` with nonzero leading coefficient `c`. -/
 def HasLeadingPoleCoeffAt (f : ℂ → ℂ) (s₀ : ℂ) (k : ℕ) (c : ℂ) : Prop :=
   c ≠ 0 ∧ Filter.Tendsto (fun s : ℂ ↦ (s - s₀) ^ k * f s) (nhdsWithin s₀ {s₀}ᶜ) (nhds c)
+
 /-- Characterization of `HasLeadingPoleCoeffAt f s₀ k c`. -/
 theorem hasLeadingPoleCoeffAt_iff {f : ℂ → ℂ} {s₀ : ℂ} {k : ℕ} {c : ℂ} :
     HasLeadingPoleCoeffAt f s₀ k c ↔
       c ≠ 0 ∧ Filter.Tendsto (fun s : ℂ ↦ (s - s₀) ^ k * f s) (nhdsWithin s₀ {s₀}ᶜ) (nhds c) := by
   rfl
+
 /-- `f : ℂ → ℂ` has exact Laurent pole order `k : ℕ` at `s₀`. -/
 def HasPoleOrderAt (f : ℂ → ℂ) (s₀ : ℂ) (k : ℕ) : Prop :=
   ∃ c : ℂ, HasLeadingPoleCoeffAt f s₀ k c
+
 /-- Characterization of `HasPoleOrderAt f s₀ k`. -/
 theorem hasPoleOrderAt_iff {f : ℂ → ℂ} {s₀ : ℂ} {k : ℕ} :
     HasPoleOrderAt f s₀ k ↔ ∃ c : ℂ, HasLeadingPoleCoeffAt f s₀ k c := by rfl
+
 /-- Shahidi boundary regularity at `s₀`: holomorphic-nonvanishing or simple pole at `s₀`. -/
 def HasAtMostSimplePoleAt (f : ℂ → ℂ) (s₀ : ℂ) : Prop :=
   IsHolomorphicNonzeroAt f s₀ ∨ HasSimplePoleAt f s₀
+
 /-- Characterization of `HasAtMostSimplePoleAt f s₀`. -/
 theorem hasAtMostSimplePoleAt_iff {f : ℂ → ℂ} {s₀ : ℂ} :
     HasAtMostSimplePoleAt f s₀ ↔ IsHolomorphicNonzeroAt f s₀ ∨ HasSimplePoleAt f s₀ := by rfl
+
 /-- Extracted simple-pole residue $\mathrm{Res}_{s = s_0} f(s) := \lim_{s \to s_0, s \ne s_0}
 (s - s_0) f(s)$. -/
 noncomputable def simplePoleResidue (f : ℂ → ℂ) (s₀ : ℂ) : ℂ :=
   limUnder (nhdsWithin s₀ {s₀}ᶜ) (fun s : ℂ ↦ (s - s₀) * f s)
+
 /-- Order-`1` leading polar coefficient agrees with `HasResidueAt`. -/
 theorem hasLeadingPoleCoeffAt_one_iff {f : ℂ → ℂ} {s₀ c : ℂ} :
     HasLeadingPoleCoeffAt f s₀ 1 c ↔ HasResidueAt f s₀ c := by
   simp [HasLeadingPoleCoeffAt, HasResidueAt]
+
 /-- Pole order `1` agrees with `HasSimplePoleAt`. -/
 theorem hasPoleOrderAt_one_iff {f : ℂ → ℂ} {s₀ : ℂ} :
     HasPoleOrderAt f s₀ 1 ↔ HasSimplePoleAt f s₀ := by
   simp [HasPoleOrderAt, HasSimplePoleAt, hasLeadingPoleCoeffAt_one_iff]
+
 /-- Congruence of `HasLeadingPoleCoeffAt` under eventual equality on `nhdsWithin s₀ {s₀}ᶜ`. -/
 theorem HasLeadingPoleCoeffAt.congr_nhdsWithin {f₁ f₂ : ℂ → ℂ} {s₀ : ℂ} {k : ℕ} {c : ℂ}
     (hf : HasLeadingPoleCoeffAt f₁ s₀ k c) (hEq : f₁ =ᶠ[nhdsWithin s₀ {s₀}ᶜ] f₂) :
@@ -876,28 +925,34 @@ theorem HasLeadingPoleCoeffAt.congr_nhdsWithin {f₁ f₂ : ℂ → ℂ} {s₀ :
   refine ⟨hf.1, hf.2.congr' ?_⟩
   filter_upwards [hEq] with s hs
   rw [hs]
+
 /-- Congruence of `HasPoleOrderAt` under eventual equality on `nhdsWithin s₀ {s₀}ᶜ`. -/
 theorem HasPoleOrderAt.congr_nhdsWithin {f₁ f₂ : ℂ → ℂ} {s₀ : ℂ} {k : ℕ}
     (hf : HasPoleOrderAt f₁ s₀ k) (hEq : f₁ =ᶠ[nhdsWithin s₀ {s₀}ᶜ] f₂) :
     HasPoleOrderAt f₂ s₀ k := by
   rcases hf with ⟨c, hc⟩
   exact ⟨c, hc.congr_nhdsWithin hEq⟩
+
 /-- Congruence of `HasResidueAt` under eventual equality on `nhdsWithin s₀ {s₀}ᶜ`. -/
 theorem HasResidueAt.congr_nhdsWithin {f₁ f₂ : ℂ → ℂ} {s₀ c : ℂ}
     (hf : HasResidueAt f₁ s₀ c) (hEq : f₁ =ᶠ[nhdsWithin s₀ {s₀}ᶜ] f₂) :
     HasResidueAt f₂ s₀ c :=
   hasLeadingPoleCoeffAt_one_iff.mp ((hasLeadingPoleCoeffAt_one_iff.mpr hf).congr_nhdsWithin hEq)
+
 /-- Uniqueness of the leading polar coefficient for a fixed pole order `k`. -/
 theorem HasLeadingPoleCoeffAt.unique {f : ℂ → ℂ} {s₀ : ℂ} {k : ℕ} {c₁ c₂ : ℂ}
     (h₁ : HasLeadingPoleCoeffAt f s₀ k c₁) (h₂ : HasLeadingPoleCoeffAt f s₀ k c₂) :
     c₁ = c₂ := tendsto_nhds_unique h₁.2 h₂.2
+
 /-- Uniqueness of the simple-pole residue at `s₀`. -/
 theorem HasResidueAt.unique {f : ℂ → ℂ} {s₀ c₁ c₂ : ℂ}
     (h₁ : HasResidueAt f s₀ c₁) (h₂ : HasResidueAt f s₀ c₂) :
     c₁ = c₂ := tendsto_nhds_unique h₁.2 h₂.2
+
 /-- `HasResidueAt f s₀ c` identifies `simplePoleResidue f s₀` with `c`. -/
 theorem HasResidueAt.simplePoleResidue_eq {f : ℂ → ℂ} {s₀ c : ℂ} (h : HasResidueAt f s₀ c) :
     simplePoleResidue f s₀ = c := h.2.limUnder_eq
+
 /-- If `HasSimplePoleAt f s₀`, then `f` has residue `simplePoleResidue f s₀` at `s₀`. -/
 theorem HasSimplePoleAt.hasResidueAt_simplePoleResidue {f : ℂ → ℂ} {s₀ : ℂ}
     (h : HasSimplePoleAt f s₀) : HasResidueAt f s₀ (simplePoleResidue f s₀) := by
@@ -938,28 +993,34 @@ theorem IsHolomorphicNonzeroAt.hasLeadingPoleCoeffAt_zero {f : ℂ → ℂ} {s�
   have hlim : Filter.Tendsto f (nhdsWithin s₀ {s₀}ᶜ) (nhds (f s₀)) :=
     hf.1.continuousAt.continuousWithinAt
   simpa only [pow_zero, one_mul] using hlim
+
 /-- `IsHolomorphicNonzeroAt f s₀` gives Laurent pole order `0` at `s₀`. -/
 theorem IsHolomorphicNonzeroAt.hasPoleOrderAt_zero {f : ℂ → ℂ} {s₀ : ℂ}
     (hf : IsHolomorphicNonzeroAt f s₀) : HasPoleOrderAt f s₀ 0 :=
   ⟨f s₀, hf.hasLeadingPoleCoeffAt_zero⟩
+
 /-- Mutual exclusivity of `IsHolomorphicNonzeroAt` and any positive-order pole. -/
 theorem IsHolomorphicNonzeroAt.not_hasPoleOrderAt_of_pos {f : ℂ → ℂ} {s₀ : ℂ} {k : ℕ}
     (hf : IsHolomorphicNonzeroAt f s₀) (hk : 0 < k) : ¬ HasPoleOrderAt f s₀ k := fun hpole ↦ by
   have hEq : 0 = k := hf.hasPoleOrderAt_zero.unique hpole
   omega
+
 /-- Mutual exclusivity of `IsHolomorphicNonzeroAt f s₀` and `HasSimplePoleAt f s₀`. -/
 theorem IsHolomorphicNonzeroAt.not_hasSimplePoleAt {f : ℂ → ℂ} {s₀ : ℂ}
     (hf : IsHolomorphicNonzeroAt f s₀) : ¬ HasSimplePoleAt f s₀ := by
   rw [← hasPoleOrderAt_one_iff]
   exact hf.not_hasPoleOrderAt_of_pos Nat.zero_lt_one
+
 /-- Pointwise multiplication preserves `IsHolomorphicNonzeroAt`. -/
 theorem IsHolomorphicNonzeroAt.mul {f g : ℂ → ℂ} {s₀ : ℂ}
     (hf : IsHolomorphicNonzeroAt f s₀) (hg : IsHolomorphicNonzeroAt g s₀) :
     IsHolomorphicNonzeroAt (f * g) s₀ := ⟨hf.1.mul hg.1, mul_ne_zero hf.2 hg.2⟩
+
 /-- Pointwise natural-number power preserves `IsHolomorphicNonzeroAt`. -/
 theorem IsHolomorphicNonzeroAt.pow {f : ℂ → ℂ} {s₀ : ℂ}
     (hf : IsHolomorphicNonzeroAt f s₀) (m : ℕ) :
     IsHolomorphicNonzeroAt (fun s ↦ f s ^ m) s₀ := ⟨hf.1.pow m, pow_ne_zero m hf.2⟩
+
 /-- Finite products over any `Finset` preserve `IsHolomorphicNonzeroAt`. -/
 theorem IsHolomorphicNonzeroAt.finset_prod {ι : Type*} (I : Finset ι)
     {F : ι → ℂ → ℂ} {s₀ : ℂ} (hF : ∀ i ∈ I, IsHolomorphicNonzeroAt (F i) s₀) :
@@ -981,6 +1042,7 @@ theorem HasLeadingPoleCoeffAt.mul {f g : ℂ → ℂ} {s₀ : ℂ} {k m : ℕ} {
   dsimp
   rw [pow_add]
   ring
+
 /-- **Multiplicative Pole-Order Additivity**: `HasPoleOrderAt (f * g) s₀ (k + m)`. -/
 theorem HasPoleOrderAt.mul {f g : ℂ → ℂ} {s₀ : ℂ} {k m : ℕ}
     (hf : HasPoleOrderAt f s₀ k) (hg : HasPoleOrderAt g s₀ m) :
@@ -988,6 +1050,7 @@ theorem HasPoleOrderAt.mul {f g : ℂ → ℂ} {s₀ : ℂ} {k m : ℕ}
   rcases hf with ⟨c₁, hc₁⟩
   rcases hg with ⟨c₂, hc₂⟩
   exact ⟨c₁ * c₂, hc₁.mul hc₂⟩
+
 /-- Leading polar coefficient of a natural-number power `f ^ m`. -/
 theorem HasLeadingPoleCoeffAt.pow {f : ℂ → ℂ} {s₀ : ℂ} {k : ℕ} {c : ℂ}
     (hf : HasLeadingPoleCoeffAt f s₀ k c) (m : ℕ) :
@@ -1003,12 +1066,14 @@ theorem HasLeadingPoleCoeffAt.pow {f : ℂ → ℂ} {s₀ : ℂ} {k : ℕ} {c : 
     rw [hEq, Nat.add_comm k (m * k), ← Nat.succ_mul] at hmul
     rw [pow_succ']
     exact hmul
+
 /-- Pole-order multiplication under natural-number powers: `HasPoleOrderAt (f ^ m) s₀ (m * k)`. -/
 theorem HasPoleOrderAt.pow {f : ℂ → ℂ} {s₀ : ℂ} {k : ℕ}
     (hf : HasPoleOrderAt f s₀ k) (m : ℕ) :
     HasPoleOrderAt (fun s ↦ f s ^ m) s₀ (m * k) := by
   rcases hf with ⟨c, hc⟩
   exact ⟨c ^ m, hc.pow m⟩
+
 /-- Finite-product leading polar coefficient formula over any `Finset`. -/
 theorem HasLeadingPoleCoeffAt.finset_prod {ι : Type*} (I : Finset ι)
     {F : ι → ℂ → ℂ} {s₀ : ℂ} {k : ι → ℕ} {c : ι → ℂ}
@@ -1024,6 +1089,7 @@ theorem HasLeadingPoleCoeffAt.finset_prod {ι : Type*} (I : Finset ι)
     refine ⟨hmul.1, hmul.2.congr fun s ↦ ?_⟩
     dsimp
     rw [Finset.prod_insert ha]
+
 /-- **Finite-Product Pole-Order Additivity**: Laurent pole order sums across finite products. -/
 theorem HasPoleOrderAt.finset_prod {ι : Type*} (I : Finset ι)
     {F : ι → ℂ → ℂ} {s₀ : ℂ} {k : ι → ℕ} (hF : ∀ i ∈ I, HasPoleOrderAt (F i) s₀ (k i)) :
@@ -1033,12 +1099,14 @@ theorem HasPoleOrderAt.finset_prod {ι : Type*} (I : Finset ι)
   let c' : ι → ℂ := fun i ↦ if hi : i ∈ I then c ⟨i, hi⟩ else 1
   refine ⟨∏ i ∈ I, c' i, HasLeadingPoleCoeffAt.finset_prod I fun i hi ↦ ?_⟩
   simpa [c', hi] using hc ⟨i, hi⟩
+
 /-- Simple-pole times holomorphic-nonvanishing gives residue `c * g s₀`. -/
 theorem HasResidueAt.mul_isHolomorphicNonzeroAt {f g : ℂ → ℂ} {s₀ c : ℂ}
     (hf : HasResidueAt f s₀ c) (hg : IsHolomorphicNonzeroAt g s₀) :
     HasResidueAt (f * g) s₀ (c * g s₀) := by
   rw [← hasLeadingPoleCoeffAt_one_iff] at hf ⊢
   simpa using hf.mul hg.hasLeadingPoleCoeffAt_zero
+
 /-- Holomorphic-nonvanishing times simple-pole gives residue `f s₀ * c`. -/
 theorem IsHolomorphicNonzeroAt.mul_hasResidueAt {f g : ℂ → ℂ} {s₀ c : ℂ}
     (hf : IsHolomorphicNonzeroAt f s₀) (hg : HasResidueAt g s₀ c) :
@@ -1240,6 +1308,7 @@ noncomputable def gl1TwistedEulerAsaiL : AsaiSign → ℂ → ℂ
 /-- Evaluation of `gl1TwistedEulerAsaiL .neg` at `s`. -/
 @[scoped simp] theorem gl1TwistedEulerAsaiL_neg_apply (s : ℂ) :
     gl1TwistedEulerAsaiL .neg s = (1 - Complex.exp (1 - s))⁻¹ := by rfl
+
 /-- Transcendental $\mathrm{GL}_1$ twisted Rankin--Selberg function $(1 - e^{2(1 - s)})^{-1}$. -/
 noncomputable def gl1TwistedEulerRankinSelbergL : ℂ → ℂ :=
   fun s ↦ (1 - Complex.exp (2 * (1 - s)))⁻¹

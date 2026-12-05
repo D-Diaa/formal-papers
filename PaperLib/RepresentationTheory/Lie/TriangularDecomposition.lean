@@ -67,9 +67,11 @@ variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] {A B C : Subm
   toFun p := ⟨p.1.1 + p.2.1, C.add_mem (hAC p.1.2) (hBC p.2.2)⟩
   map_add' p q := Subtype.ext (add_add_add_comm p.1.1 p.2.1 q.1.1 q.2.1).symm
   map_smul' r p := Subtype.ext (smul_add r p.1.1 p.2.1).symm
+
 /-- Definitional formula for `PaperLib.Submodule.addMapOfLe`. -/
 lemma addMapOfLe_def (hAC : A ≤ C) (hBC : B ≤ C) (p : A × B) :
     addMapOfLe hAC hBC p = ⟨p.1.1 + p.2.1, C.add_mem (hAC p.1.2) (hBC p.2.2)⟩ := rfl
+
 /-- Coercion of `PaperLib.Submodule.addMapOfLe hAC hBC p` to the ambient module $M$ is
 $p_1 + p_2$. -/
 @[simp, grind =] lemma coe_addMapOfLe_apply (hAC : A ≤ C) (hBC : B ≤ C) (p : A × B) :
@@ -95,15 +97,18 @@ whenever $C = A \sqcup B$ and $A \cap B = 0$. -/
       have hc : (c : M) ∈ A ⊔ B := hC ▸ c.2
       rcases _root_.Submodule.mem_sup.mp hc with ⟨a, ha, b, hb, hab⟩
       exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩⟩
+
 /-- Definitional equality relating `PaperLib.Submodule.directSumLinearEquiv` to
 `PaperLib.Submodule.addMapOfLe`. -/
 lemma directSumLinearEquiv_def (hC : C = A ⊔ B) (hAB : Disjoint A B) (p : A × B) :
     directSumLinearEquiv hC hAB p =
       addMapOfLe (hC ▸ le_sup_left) (hC ▸ le_sup_right) p := rfl
+
 /-- Coercion of `PaperLib.Submodule.directSumLinearEquiv hC hAB p` to $M$ equals $p_1 + p_2$. -/
 @[simp, grind =]
 lemma coe_directSumLinearEquiv_apply (hC : C = A ⊔ B) (hAB : Disjoint A B) (p : A × B) :
     (directSumLinearEquiv hC hAB p : M) = (p.1 : M) + (p.2 : M) := rfl
+
 /-- The components produced by `(PaperLib.Submodule.directSumLinearEquiv hC hAB).symm c` sum back
 to $c$. -/
 @[simp, grind =]
@@ -112,6 +117,7 @@ lemma coe_directSumLinearEquiv_symm (hC : C = A ⊔ B) (hAB : Disjoint A B) (c :
       (((directSumLinearEquiv hC hAB).symm c).2 : M) = (c : M) := by
   simpa only [coe_directSumLinearEquiv_apply] using
     congrArg Subtype.val ((directSumLinearEquiv hC hAB).apply_symm_apply c)
+
 /-- Applying `(PaperLib.Submodule.directSumLinearEquiv hC hAB).symm` to $a + b$ recovers
 $(a, b)$. -/
 @[simp, grind =]
@@ -140,13 +146,16 @@ variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
       rw [add_lie, lie_add, lie_add]; abel
     rw [hsum]; exact Submodule.add_mem_sup
       (Submodule.add_mem _ (N.lie_mem hn₁ hn₂) (Submodule.add_mem _ hnz hzn)) (Z.lie_mem hz₁ hz₂)
+
 /-- Definitional underlying submodule of `PaperLib.LieSubalgebra.supOfLeNormalizer`. -/
 lemma supOfLeNormalizer_def (N Z : LieSubalgebra R L) (hZN : Z ≤ N.normalizer) :
     (supOfLeNormalizer N Z hZN : Submodule R L) = N.toSubmodule ⊔ Z.toSubmodule := rfl
+
 /-- The underlying $R$-submodule of `supOfLeNormalizer N Z hZN` is $N + Z$. -/
 @[simp, grind =]
 lemma toSubmodule_supOfLeNormalizer (N Z : LieSubalgebra R L) (hZN : Z ≤ N.normalizer) :
     (supOfLeNormalizer N Z hZN).toSubmodule = N.toSubmodule ⊔ Z.toSubmodule := rfl
+
 /-- Membership characterization for the semidirect sum Lie subalgebra `supOfLeNormalizer`. -/
 @[simp, grind =]
 lemma mem_supOfLeNormalizer_iff {N Z : LieSubalgebra R L} {hZN : Z ≤ N.normalizer} {x : L} :
@@ -162,16 +171,20 @@ lemma mem_supOfLeNormalizer_iff {N Z : LieSubalgebra R L} {hZN : Z ≤ N.normali
   left_inv x := Subtype.ext (e.symm_apply_apply x.1)
   right_inv y := Subtype.ext (e.apply_symm_apply y.1)
   map_add' x y := Subtype.ext (e.map_add x.1 y.1); map_smul' r x := Subtype.ext (e.map_smul r x.1)
+
 /-- Definitional formula for `PaperLib.LieSubalgebra.mapLinearEquiv`. -/
 lemma mapLinearEquiv_def (e : L ≃ₗ⁅R⁆ L) (S : LieSubalgebra R L) (x : S) : mapLinearEquiv e S x =
     ⟨e x.1, (_root_.LieSubalgebra.mem_map (e : L →ₗ⁅R⁆ L) S (e x.1)).mpr ⟨x.1, x.2, rfl⟩⟩ := rfl
+
 /-- Coercion of `PaperLib.LieSubalgebra.mapLinearEquiv e S x` to $L$ equals $e(x)$. -/
 @[simp, grind =] lemma coe_mapLinearEquiv_apply (e : L ≃ₗ⁅R⁆ L) (S : LieSubalgebra R L) (x : S) :
     (mapLinearEquiv e S x : L) = e x.1 := rfl
+
 /-- Coercion of `(PaperLib.LieSubalgebra.mapLinearEquiv e S).symm y` to $L$ equals
 $e^{-1}(y)$. -/
 @[simp, grind =] lemma coe_mapLinearEquiv_symm_apply (e : L ≃ₗ⁅R⁆ L) (S : LieSubalgebra R L)
     (y : S.map (e : L →ₗ⁅R⁆ L)) : ((mapLinearEquiv e S).symm y : L) = e.symm y.1 := rfl
+
 /-- `PaperLib.LieSubalgebra.mapLinearEquiv` for `LieEquiv.refl` agrees with
 `LinearEquiv.refl`. -/
 lemma mapLinearEquiv_refl (S : LieSubalgebra R L) :
@@ -276,6 +289,7 @@ class IsRootSymmetric (P : ParabolicDecomposition R L) : Prop where
   $\mathrm{rk}_R \overline{\mathfrak{n}}_{L_P} = \mathrm{rk}_R \mathfrak{n}_{L_P}$. -/
   finrank_oppLeviNilradical_eq :
     Module.finrank R P.oppLeviNilradical = Module.finrank R P.leviNilradical
+
 /-- Characterization of `PaperLib.LieAlgebra.ParabolicDecomposition.IsRootSymmetric`. -/
 @[grind =] lemma isRootSymmetric_iff (P : ParabolicDecomposition R L) : P.IsRootSymmetric ↔
     Module.finrank R P.oppNilradical = Module.finrank R P.nilradical ∧
@@ -285,16 +299,19 @@ class IsRootSymmetric (P : ParabolicDecomposition R L) : Prop where
 /-- In any parabolic triangular decomposition, $\mathfrak{b} \le \mathfrak{p}$. -/
 theorem borel_le_parabolic (P : ParabolicDecomposition R L) : P.borel ≤ P.parabolic :=
   show P.borel.toSubmodule ≤ P.parabolic.toSubmodule from P.parabolic_toSubmodule ▸ le_sup_left
+
 /-- In any parabolic triangular decomposition, $\mathfrak{n}_P \le \mathfrak{n}$. -/
 theorem parabolicNilradical_le_nilradical (P : ParabolicDecomposition R L) :
     P.parabolicNilradical ≤ P.nilradical :=
   show P.parabolicNilradical.toSubmodule ≤ P.nilradical.toSubmodule from
     P.nilradical_toSubmodule ▸ le_sup_left
+
 /-- In any parabolic triangular decomposition, $\mathfrak{n}_P \le \mathfrak{r}_P$. -/
 theorem parabolicNilradical_le_solvableRadical (P : ParabolicDecomposition R L) :
     P.parabolicNilradical ≤ P.solvableRadical :=
   show P.parabolicNilradical.toSubmodule ≤ P.solvableRadical.toSubmodule from
     P.solvableRadical_toSubmodule ▸ le_sup_left
+
 /-- In any parabolic triangular decomposition, $\mathfrak{z}_{L_P} \le \mathfrak{r}_P$. -/
 theorem leviCenter_le_solvableRadical (P : ParabolicDecomposition R L) :
     P.leviCenter ≤ P.solvableRadical :=
@@ -306,19 +323,23 @@ theorem leviCenter_le_solvableRadical (P : ParabolicDecomposition R L) :
     (P.borel × P.oppNilradical) ≃ₗ[R] L :=
   Submodule.prodEquivOfIsCompl P.borel.toSubmodule P.oppNilradical.toSubmodule
     P.isCompl_borel_oppNilradical
+
 /-- Definitional formula for
 `PaperLib.LieAlgebra.ParabolicDecomposition.borelProdOppNilLinearEquiv`. -/
 lemma borelProdOppNilLinearEquiv_def (P : ParabolicDecomposition R L) :
     P.borelProdOppNilLinearEquiv = Submodule.prodEquivOfIsCompl P.borel.toSubmodule
       P.oppNilradical.toSubmodule P.isCompl_borel_oppNilradical := rfl
+
 /-- Evaluation of `borelProdOppNilLinearEquiv` sends $(b, \bar n) \mapsto b + \bar n$. -/
 @[simp, grind =] lemma borelProdOppNilLinearEquiv_apply (P : ParabolicDecomposition R L)
     (x : P.borel × P.oppNilradical) : P.borelProdOppNilLinearEquiv x = (x.1 : L) + (x.2 : L) := rfl
+
 /-- The components of `P.borelProdOppNilLinearEquiv.symm x` sum back to $x$. -/
 @[simp, grind =] lemma coe_borelProdOppNilLinearEquiv_symm (P : ParabolicDecomposition R L)
     (x : L) : ((P.borelProdOppNilLinearEquiv.symm x).1 : L) +
       ((P.borelProdOppNilLinearEquiv.symm x).2 : L) = x :=
   P.borelProdOppNilLinearEquiv.apply_symm_apply x
+
 /-- Applying `P.borelProdOppNilLinearEquiv.symm` to $b + \bar n$ recovers $(b, \bar n)$. -/
 @[simp, grind =] lemma borelProdOppNilLinearEquiv_symm_add (P : ParabolicDecomposition R L)
     (b : P.borel) (n : P.oppNilradical) :
@@ -330,15 +351,18 @@ $\mathfrak{b} \times \overline{\mathfrak{n}}_{L_P} \simeq_R \mathfrak{p}$. -/
 @[expose] noncomputable def borelProdOppLeviNilLinearEquiv (P : ParabolicDecomposition R L) :
     (P.borel × P.oppLeviNilradical) ≃ₗ[R] P.parabolic :=
   PaperLib.Submodule.directSumLinearEquiv P.parabolic_toSubmodule P.disjoint_borel_oppLeviNilradical
+
 /-- Definitional formula for
 `PaperLib.LieAlgebra.ParabolicDecomposition.borelProdOppLeviNilLinearEquiv`. -/
 lemma borelProdOppLeviNilLinearEquiv_def (P : ParabolicDecomposition R L) :
     P.borelProdOppLeviNilLinearEquiv = PaperLib.Submodule.directSumLinearEquiv
       P.parabolic_toSubmodule P.disjoint_borel_oppLeviNilradical := rfl
+
 /-- Coercion of `P.borelProdOppLeviNilLinearEquiv x` to $L$ equals $x_1 + x_2$. -/
 @[simp, grind =] lemma coe_borelProdOppLeviNilLinearEquiv_apply (P : ParabolicDecomposition R L)
     (x : P.borel × P.oppLeviNilradical) :
     (P.borelProdOppLeviNilLinearEquiv x : L) = (x.1 : L) + (x.2 : L) := rfl
+
 /-- The components of `P.borelProdOppLeviNilLinearEquiv.symm x` sum back to $x$. -/
 @[simp, grind =] lemma coe_borelProdOppLeviNilLinearEquiv_symm (P : ParabolicDecomposition R L)
     (x : P.parabolic) : ((P.borelProdOppLeviNilLinearEquiv.symm x).1 : L) +
@@ -351,15 +375,18 @@ $\mathfrak{n}_P \times \mathfrak{n}_{L_P} \simeq_R \mathfrak{n}$. -/
     (P.parabolicNilradical × P.leviNilradical) ≃ₗ[R] P.nilradical :=
   PaperLib.Submodule.directSumLinearEquiv P.nilradical_toSubmodule
     P.disjoint_parabolicNilradical_leviNilradical
+
 /-- Definitional formula for
 `PaperLib.LieAlgebra.ParabolicDecomposition.nilradicalSplitLinearEquiv`. -/
 lemma nilradicalSplitLinearEquiv_def (P : ParabolicDecomposition R L) :
     P.nilradicalSplitLinearEquiv = PaperLib.Submodule.directSumLinearEquiv P.nilradical_toSubmodule
       P.disjoint_parabolicNilradical_leviNilradical := rfl
+
 /-- Coercion of `P.nilradicalSplitLinearEquiv x` to $L$ equals $x_1 + x_2$. -/
 @[simp, grind =] lemma coe_nilradicalSplitLinearEquiv_apply (P : ParabolicDecomposition R L)
     (x : P.parabolicNilradical × P.leviNilradical) :
     (P.nilradicalSplitLinearEquiv x : L) = (x.1 : L) + (x.2 : L) := rfl
+
 /-- The components of `P.nilradicalSplitLinearEquiv.symm x` sum back to $x$. -/
 @[simp, grind =] lemma coe_nilradicalSplitLinearEquiv_symm (P : ParabolicDecomposition R L)
     (x : P.nilradical) : ((P.nilradicalSplitLinearEquiv.symm x).1 : L) +
@@ -372,15 +399,18 @@ $\mathfrak{n}_P \times \mathfrak{z}_{L_P} \simeq_R \mathfrak{r}_P$. -/
     (P.parabolicNilradical × P.leviCenter) ≃ₗ[R] P.solvableRadical :=
   PaperLib.Submodule.directSumLinearEquiv P.solvableRadical_toSubmodule
     P.disjoint_parabolicNilradical_leviCenter
+
 /-- Definitional formula for
 `PaperLib.LieAlgebra.ParabolicDecomposition.solvableRadicalSplitLinearEquiv`. -/
 lemma solvableRadicalSplitLinearEquiv_def (P : ParabolicDecomposition R L) :
     P.solvableRadicalSplitLinearEquiv = PaperLib.Submodule.directSumLinearEquiv
       P.solvableRadical_toSubmodule P.disjoint_parabolicNilradical_leviCenter := rfl
+
 /-- Coercion of `P.solvableRadicalSplitLinearEquiv x` to $L$ equals $x_1 + x_2$. -/
 @[simp, grind =] lemma coe_solvableRadicalSplitLinearEquiv_apply (P : ParabolicDecomposition R L)
     (x : P.parabolicNilradical × P.leviCenter) :
     (P.solvableRadicalSplitLinearEquiv x : L) = (x.1 : L) + (x.2 : L) := rfl
+
 /-- The components of `P.solvableRadicalSplitLinearEquiv.symm x` sum back to $x$. -/
 @[simp, grind =] lemma coe_solvableRadicalSplitLinearEquiv_symm (P : ParabolicDecomposition R L)
     (x : P.solvableRadical) : ((P.solvableRadicalSplitLinearEquiv.symm x).1 : L) +
@@ -395,11 +425,13 @@ lemma finrank_sup_of_disjoint {s t : Submodule K L} (hd : Disjoint s t) :
     Module.finrank K ↥(s ⊔ t) = Module.finrank K s + Module.finrank K t := by
   have h := Submodule.finrank_sup_add_finrank_inf_eq s t
   rwa [hd.eq_bot, finrank_bot, add_zero] at h
+
 /-- Dimensions of complementary subspaces in a finite-dimensional Lie algebra sum to $\dim_K L$. -/
 lemma finrank_add_of_isCompl {s t : Submodule K L} (hc : IsCompl s t) :
     Module.finrank K s + Module.finrank K t = Module.finrank K L := by
   have h := finrank_sup_of_disjoint hc.disjoint
   rw [hc.codisjoint.eq_top, finrank_top] at h; exact h.symm
+
 /-- Dimension splitting $\dim_K \mathfrak{b} + \dim_K \overline{\mathfrak{n}}_{L_P} =
 \dim_K \mathfrak{p}$. -/
 lemma finrank_borel_add_oppLeviNilradical (P : ParabolicDecomposition K L) :
@@ -408,31 +440,37 @@ lemma finrank_borel_add_oppLeviNilradical (P : ParabolicDecomposition K L) :
   change Module.finrank K P.borel.toSubmodule + Module.finrank K P.oppLeviNilradical.toSubmodule =
     Module.finrank K P.parabolic.toSubmodule
   rw [P.parabolic_toSubmodule, finrank_sup_of_disjoint P.disjoint_borel_oppLeviNilradical]
+
 /-- Under root symmetry, $\dim_K \mathfrak{b} + \dim_K \mathfrak{n}_{L_P} = \dim_K \mathfrak{p}$. -/
 lemma finrank_borel_add_leviNilradical (P : ParabolicDecomposition K L) [P.IsRootSymmetric] :
     Module.finrank K P.borel + Module.finrank K P.leviNilradical =
       Module.finrank K P.parabolic := by
   rw [← IsRootSymmetric.finrank_oppLeviNilradical_eq (P := P),
     P.finrank_borel_add_oppLeviNilradical]
+
 /-- Dimension monotonicity $\dim_K \mathfrak{b} \le \dim_K \mathfrak{p}$ over a field $K$. -/
 lemma finrank_borel_le_parabolic (P : ParabolicDecomposition K L) :
     Module.finrank K P.borel ≤ Module.finrank K P.parabolic :=
   Submodule.finrank_mono P.borel_le_parabolic
+
 /-- Under root symmetry, $\dim_K \mathfrak{b} + \dim_K \mathfrak{n} = \dim_K L$. -/
 lemma finrank_borel_add_nilradical (P : ParabolicDecomposition K L) [P.IsRootSymmetric] :
     Module.finrank K P.borel + Module.finrank K P.nilradical = Module.finrank K L := by
   rw [← IsRootSymmetric.finrank_oppNilradical_eq (P := P)]
   exact finrank_add_of_isCompl P.isCompl_borel_oppNilradical
+
 /-- Under root symmetry, $\dim_K L - \dim_K \mathfrak{b} = \dim_K \mathfrak{n}$. -/
 lemma finrank_sub_borel (P : ParabolicDecomposition K L) [P.IsRootSymmetric] :
     Module.finrank K L - Module.finrank K P.borel = Module.finrank K P.nilradical := by
   have h := P.finrank_borel_add_nilradical; omega
+
 /-- Under root symmetry,
 $\dim_K \mathfrak{p} - \dim_K \mathfrak{b} = \dim_K \mathfrak{n}_{L_P}$. -/
 lemma finrank_parabolic_sub_borel (P : ParabolicDecomposition K L) [P.IsRootSymmetric] :
     Module.finrank K P.parabolic - Module.finrank K P.borel =
       Module.finrank K P.leviNilradical := by
   have h := P.finrank_borel_add_leviNilradical; omega
+
 /-- Dimension splitting
 $\dim_K \mathfrak{n} = \dim_K \mathfrak{n}_P + \dim_K \mathfrak{n}_{L_P}$. -/
 lemma finrank_nilradical_eq_add (P : ParabolicDecomposition K L) : Module.finrank K P.nilradical =
@@ -440,6 +478,7 @@ lemma finrank_nilradical_eq_add (P : ParabolicDecomposition K L) : Module.finran
   change Module.finrank K P.nilradical.toSubmodule = _
   rw [P.nilradical_toSubmodule]
   exact finrank_sup_of_disjoint P.disjoint_parabolicNilradical_leviNilradical
+
 /-- Dimension splitting
 $\dim_K \mathfrak{r}_P = \dim_K \mathfrak{n}_P + \dim_K \mathfrak{z}_{L_P}$. -/
 lemma finrank_solvableRadical_eq_add (P : ParabolicDecomposition K L) :
@@ -463,6 +502,7 @@ private lemma sum_mul_eq_zero_of_not_rel {n R : Type*} [Fintype n] [CommRing R]
     by_cases hik : P i k
     · rw [hB k j fun hkj ↦ hij (hPQU i k j hik hkj), mul_zero]
     · rw [hA i k hik, zero_mul]
+
 private lemma submatrix_mem_sl {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
     (e : Equiv.Perm n) (x : sl n R) : x.val.submatrix e e ∈ sl n R :=
   LinearMap.mem_ker.mpr <| by
@@ -483,6 +523,7 @@ variable (R : Type*) {n : Type*} [Fintype n] [DecidableEq n] [CommRing R]
   lie_mem' {x y} hx hy i j hij := by
     rw [sl_bracket, Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply,
       sum_mul_eq_zero_of_not_rel hS hx hy hij, sum_mul_eq_zero_of_not_rel hS hy hx hij, sub_self]
+
 /-- Definitional carrier set of `PaperLib.LieAlgebra.SpecialLinear.supportSubalgebra`. -/
 lemma supportSubalgebra_def (S : n → n → Prop) (hS : ∀ i k j, S i k → S k j → S i j) :
     (supportSubalgebra R S hS : Set (sl n R)) = {x | ∀ i j, ¬ S i j → x.val i j = 0} := rfl
@@ -501,6 +542,7 @@ lemma supportSubalgebra_def (S : n → n → Prop) (hS : ∀ i k j, S i k → S 
     simp only [Matrix.submatrix_apply, Matrix.sub_apply, Matrix.mul_apply]; exact congrArg₂ Sub.sub
       (Equiv.sum_comp w.symm fun k ↦ x.val (w.symm i) k * y.val k (w.symm j)).symm
       (Equiv.sum_comp w.symm fun k ↦ y.val (w.symm i) k * x.val k (w.symm j)).symm
+
 /-- Definitional matrix formula for `PaperLib.LieAlgebra.SpecialLinear.permConjLieEquiv`. -/
 lemma permConjLieEquiv_def (w : Equiv.Perm n) (x : sl n R) :
     (permConjLieEquiv R w x).val = x.val.submatrix w.symm w.symm := rfl
@@ -512,11 +554,13 @@ variable {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
 @[grind =] lemma mem_supportSubalgebra_iff {S : n → n → Prop}
     {hS : ∀ i k j, S i k → S k j → S i j} {x : sl n R} :
     x ∈ supportSubalgebra R S hS ↔ ∀ i j, ¬ S i j → x.val i j = 0 := Iff.rfl
+
 /-- Inclusion of transitive support relations induces an inclusion of support Lie subalgebras. -/
 theorem supportSubalgebra_mono {S T : n → n → Prop} {hS : ∀ i k j, S i k → S k j → S i j}
     {hT : ∀ i k j, T i k → T k j → T i j} (hST : ∀ i j, S i j → T i j) :
     supportSubalgebra R S hS ≤ supportSubalgebra R T hT :=
   fun _ hx i j hij ↦ hx i j fun hs ↦ hij (hST i j hs)
+
 /-- If $S \circ T \subseteq T$ and $T \circ S \subseteq T$, then $\mathfrak{sl}_n(R; S)$ normalizes
 $\mathfrak{sl}_n(R; T)$. -/
 theorem supportSubalgebra_le_normalizer {S T : n → n → Prop}
@@ -526,25 +570,32 @@ theorem supportSubalgebra_le_normalizer {S T : n → n → Prop}
   (LieSubalgebra.mem_normalizer_iff' _ x).mpr fun y hy i j hij ↦ by
     rw [sl_bracket, Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply,
       sum_mul_eq_zero_of_not_rel hTS hy hx hij, sum_mul_eq_zero_of_not_rel hST hx hy hij, sub_self]
+
 /-- Matrix entry formula for `PaperLib.LieAlgebra.SpecialLinear.permConjLieEquiv`. -/
 @[simp, grind =] lemma val_permConjLieEquiv_apply (w : Equiv.Perm n) (x : sl n R) (i j : n) :
     (permConjLieEquiv R w x).val i j = x.val (w.symm i) (w.symm j) := rfl
+
 /-- Matrix entry formula for
 `(PaperLib.LieAlgebra.SpecialLinear.permConjLieEquiv R w).symm`. -/
 @[simp, grind =] lemma val_permConjLieEquiv_symm_apply (w : Equiv.Perm n) (x : sl n R) (i j : n) :
     ((permConjLieEquiv R w).symm x).val i j = x.val (w i) (w j) := rfl
+
 /-- Weyl conjugation by the identity permutation is `LieEquiv.refl`. -/
 @[simp, grind =] lemma permConjLieEquiv_one :
     permConjLieEquiv R (1 : Equiv.Perm n) = LieEquiv.refl := by ext x i j; rfl
+
 /-- Multiplicativity $\mathrm{Ad}(u v) = \mathrm{Ad}(u) \circ \mathrm{Ad}(v)$ of Weyl
 conjugation. -/
 @[simp, grind =] lemma permConjLieEquiv_mul (u v : Equiv.Perm n) :
     permConjLieEquiv R (u * v) = (permConjLieEquiv R v).trans (permConjLieEquiv R u) := by
   ext x i j; rfl
+
 /-- Weyl conjugation by $w^{-1}$ is the inverse equivalence of `permConjLieEquiv R w`. -/
 @[simp, grind =] lemma permConjLieEquiv_inv (w : Equiv.Perm n) :
     permConjLieEquiv R w⁻¹ = (permConjLieEquiv R w).symm := by ext x i j; rfl
+
 private lemma sl_val_add (x y : sl n R) : (x + y).val = x.val + y.val := rfl
+
 private lemma supportSubalgebra_toSubmodule_eq_sup_single {S S₁ : n → n → Prop}
     {hS : ∀ i k j, S i k → S k j → S i j} {hS₁ : ∀ i k j, S₁ i k → S₁ k j → S₁ i j} {a b : n}
     (hab : a ≠ b) {hS₂ : ∀ i k j, (i = a ∧ k = b) → (k = a ∧ j = b) → (i = a ∧ j = b)}
@@ -564,6 +615,7 @@ private lemma supportSubalgebra_toSubmodule_eq_sup_single {S S₁ : n → n → 
     · rcases h with ⟨rfl, rfl⟩; exact sub_self _
     · rw [hx i j fun hs ↦ ((hiff i j).mp hs).elim hij fun ⟨rfl, rfl⟩ ↦ h ⟨rfl, rfl⟩, sub_zero]
   simpa only [sub_add_cancel] using Submodule.add_mem_sup hxmy hy
+
 private lemma disjoint_supportSubalgebra_single {S₁ : n → n → Prop}
     {hS₁ : ∀ i k j, S₁ i k → S₁ k j → S₁ i j} {a b : n}
     {hS₂ : ∀ i k j, (i = a ∧ k = b) → (k = a ∧ j = b) → (i = a ∧ j = b)} (hnot : ¬ S₁ a b) :
@@ -572,11 +624,13 @@ private lemma disjoint_supportSubalgebra_single {S₁ : n → n → Prop}
   refine Submodule.disjoint_def.mpr fun x hx₁ hx₂ ↦ ?_
   ext i j; simp only [ZeroMemClass.coe_zero, Matrix.zero_apply]
   exact if h : i = a ∧ j = b then h.1 ▸ h.2 ▸ hx₁ a b hnot else hx₂ i j h
+
 private lemma single_mem_support (a b : n) (hab : a ≠ b)
     {hS : ∀ i k j, (i = a ∧ k = b) → (k = a ∧ j = b) → (i = a ∧ j = b)} (r : R) :
     single a b hab r ∈ supportSubalgebra R (fun i j ↦ i = a ∧ j = b) hS := fun i j hij ↦ by
   simp only [val_single, Matrix.single_apply, ite_eq_right_iff]
   rintro ⟨rfl, rfl⟩; exact False.elim (hij ⟨rfl, rfl⟩)
+
 private lemma single_support_val_eq (a b : n) (hab : a ≠ b) {x : sl n R}
     (hx : ∀ i j, ¬ (i = a ∧ j = b) → x.val i j = 0) : (single a b hab (x.val a b)).val = x.val := by
   ext i j; simp only [val_single, Matrix.single_apply]
@@ -601,43 +655,56 @@ variable (R : Type*) [CommRing R]
 /-- Standard upper Borel subalgebra $\mathfrak{b} \le \mathfrak{sl}_3(R)$ ($i \le j$). -/
 @[expose] def sl3Borel : LieSubalgebra R (sl (Fin 3) R) :=
   supportSubalgebra R (fun i j : Fin 3 ↦ i ≤ j) (by omega)
+
 /-- Definitional support-subalgebra formula for `sl3Borel`. -/
 lemma sl3Borel_def : sl3Borel R = supportSubalgebra R (fun i j : Fin 3 ↦ i ≤ j) (by omega) := rfl
+
 /-- Standard $(2, 1)$-block maximal parabolic subalgebra $\mathfrak{p} \le \mathfrak{sl}_3(R)$. -/
 @[expose] def sl3Parabolic : LieSubalgebra R (sl (Fin 3) R) :=
   supportSubalgebra R (fun i j : Fin 3 ↦ i = 2 → j = 2) (by omega)
+
 /-- Definitional support-subalgebra formula for `sl3Parabolic`. -/
 lemma sl3Parabolic_def :
     sl3Parabolic R = supportSubalgebra R (fun i j : Fin 3 ↦ i = 2 → j = 2) (by omega) := rfl
+
 /-- Strictly upper-triangular Borel nilradical $\mathfrak{n} \le \mathfrak{sl}_3(R)$ ($i < j$). -/
 @[expose] def sl3Nilradical : LieSubalgebra R (sl (Fin 3) R) :=
   supportSubalgebra R (fun i j : Fin 3 ↦ i < j) (by omega)
+
 /-- Definitional support-subalgebra formula for `sl3Nilradical`. -/
 lemma sl3Nilradical_def :
     sl3Nilradical R = supportSubalgebra R (fun i j : Fin 3 ↦ i < j) (by omega) := rfl
+
 /-- Strictly lower-triangular opposite nilradical
 $\overline{\mathfrak{n}} \le \mathfrak{sl}_3(R)$. -/
 @[expose] def sl3OppNilradical : LieSubalgebra R (sl (Fin 3) R) :=
   supportSubalgebra R (fun i j : Fin 3 ↦ j < i) (by omega)
+
 /-- Definitional support-subalgebra formula for `sl3OppNilradical`. -/
 lemma sl3OppNilradical_def :
     sl3OppNilradical R = supportSubalgebra R (fun i j : Fin 3 ↦ j < i) (by omega) := rfl
+
 /-- Parabolic nilradical $\mathfrak{n}_P \le \mathfrak{sl}_3(R)$ supported on $(0, 2), (1, 2)$. -/
 @[expose] def sl3ParabolicNilradical : LieSubalgebra R (sl (Fin 3) R) :=
   supportSubalgebra R (fun i j : Fin 3 ↦ i < 2 ∧ j = 2) (by omega)
+
 /-- Definitional support-subalgebra formula for `sl3ParabolicNilradical`. -/
 lemma sl3ParabolicNilradical_def :
     sl3ParabolicNilradical R = supportSubalgebra R (fun i j : Fin 3 ↦ i < 2 ∧ j = 2) (by omega) :=
   rfl
+
 /-- Levi Borel nilradical $\mathfrak{n}_{L_P} \le \mathfrak{sl}_3(R)$ supported on $(0, 1)$. -/
 @[expose] def sl3LeviNilradical : LieSubalgebra R (sl (Fin 3) R) :=
   supportSubalgebra R (fun i j : Fin 3 ↦ i = 0 ∧ j = 1) (by omega)
+
 /-- Definitional support-subalgebra formula for `sl3LeviNilradical`. -/
 lemma sl3LeviNilradical_def :
     sl3LeviNilradical R = supportSubalgebra R (fun i j : Fin 3 ↦ i = 0 ∧ j = 1) (by omega) := rfl
+
 /-- Opposite Levi nilradical $\overline{\mathfrak{n}}_{L_P} \le \mathfrak{sl}_3(R)$ on $(1, 0)$. -/
 @[expose] def sl3OppLeviNilradical : LieSubalgebra R (sl (Fin 3) R) :=
   supportSubalgebra R (fun i j : Fin 3 ↦ i = 1 ∧ j = 0) (by omega)
+
 /-- Definitional support-subalgebra formula for `sl3OppLeviNilradical`. -/
 lemma sl3OppLeviNilradical_def :
     sl3OppLeviNilradical R = supportSubalgebra R (fun i j : Fin 3 ↦ i = 1 ∧ j = 0) (by omega) :=
@@ -650,12 +717,15 @@ lemma sl3OppLeviNilradical_def :
   zero_mem' := ⟨fun _ _ _ ↦ rfl, rfl⟩
   smul_mem' c {x} hx := ⟨fun i j hij ↦ by simp [hx.1 i j hij], by simp [hx.2]⟩
   lie_mem' {x y} hx hy := by rw [diag_sl_bracket_eq_zero hx.1 hy.1]; exact ⟨fun _ _ _ ↦ rfl, rfl⟩
+
 /-- Definitional carrier set of `sl3LeviCenter`. -/
 lemma sl3LeviCenter_def : (sl3LeviCenter R : Set (sl (Fin 3) R)) =
     {x | (∀ i j : Fin 3, i ≠ j → x.val i j = 0) ∧ x.val 0 0 = x.val 1 1} := rfl
+
 /-- The $(2, 1)$-Levi center `sl3LeviCenter R` is Lie-abelian over any commutative ring $R$. -/
 instance instIsLieAbelianSl3LeviCenter : IsLieAbelian (sl3LeviCenter R) where
   trivial a b := by exact Subtype.ext (diag_sl_bracket_eq_zero a.2.1 b.2.1)
+
 /-- The $(2, 1)$-Levi center normalizes the parabolic nilradical in $\mathfrak{sl}_3(R)$. -/
 lemma sl3LeviCenter_le_normalizer_parabolicNilradical :
     sl3LeviCenter R ≤ (sl3ParabolicNilradical R).normalizer := fun z hz ↦
@@ -670,13 +740,16 @@ $\mathfrak{sl}_3(R)$. -/
 @[expose] def sl3SolvableRadical : LieSubalgebra R (sl (Fin 3) R) :=
   PaperLib.LieSubalgebra.supOfLeNormalizer (sl3ParabolicNilradical R) (sl3LeviCenter R)
     (by exact sl3LeviCenter_le_normalizer_parabolicNilradical R)
+
 /-- Definitional semidirect-sum formula for `sl3SolvableRadical`. -/
 lemma sl3SolvableRadical_def : sl3SolvableRadical R =
     PaperLib.LieSubalgebra.supOfLeNormalizer (sl3ParabolicNilradical R) (sl3LeviCenter R)
       (sl3LeviCenter_le_normalizer_parabolicNilradical R) := rfl
+
 /-- The underlying submodule of `sl3SolvableRadical R` is $\mathfrak{n}_P + \mathfrak{z}_{L_P}$. -/
 @[simp, grind =] lemma toSubmodule_sl3SolvableRadical : (sl3SolvableRadical R).toSubmodule =
     (sl3ParabolicNilradical R).toSubmodule ⊔ (sl3LeviCenter R).toSubmodule := rfl
+
 private lemma isCompl_sl3Borel_sl3OppNilradical :
     IsCompl (sl3Borel R).toSubmodule (sl3OppNilradical R).toSubmodule := by
   refine ⟨Submodule.disjoint_def.mpr fun x hxB hxOpp ↦ ?_, codisjoint_iff.mpr ?_⟩
@@ -689,11 +762,13 @@ private lemma isCompl_sl3Borel_sl3OppNilradical :
     have hxB : x - xOpp ∈ (sl3Borel R).toSubmodule := fun i j h ↦ by
       simp [xOpp, xOppMat, lt_of_not_ge h]
     simpa only [sub_add_cancel] using Submodule.add_mem_sup hxB hxOpp
+
 private lemma disjoint_sl3ParabolicNilradical_sl3LeviCenter :
     Disjoint (sl3ParabolicNilradical R).toSubmodule (sl3LeviCenter R).toSubmodule := by
   refine Submodule.disjoint_def.mpr fun x hxP hxZ ↦ ?_
   ext i j; simp only [ZeroMemClass.coe_zero, Matrix.zero_apply]
   exact if hij : i = j then hij ▸ hxP i i (by omega) else hxZ.1 i j hij
+
 private lemma sl3Parabolic_le_normalizer_sl3SolvableRadical :
     sl3Parabolic R ≤ (sl3SolvableRadical R).normalizer := by
   have hParNil : sl3Parabolic R ≤ (sl3ParabolicNilradical R).normalizer :=
@@ -739,33 +814,43 @@ private lemma sl3Parabolic_le_normalizer_sl3SolvableRadical :
     solvableRadical_toSubmodule := rfl
     disjoint_parabolicNilradical_leviCenter := by
       exact disjoint_sl3ParabolicNilradical_sl3LeviCenter R }
+
 /-- Borel component of `sl3MaximalParabolicDecomposition R`. -/
 @[simp, grind =] lemma sl3MaximalParabolicDecomposition_borel :
     (sl3MaximalParabolicDecomposition R).borel = sl3Borel R := rfl
+
 /-- Parabolic component of `sl3MaximalParabolicDecomposition R`. -/
 @[simp, grind =] lemma sl3MaximalParabolicDecomposition_parabolic :
     (sl3MaximalParabolicDecomposition R).parabolic = sl3Parabolic R := rfl
+
 /-- Borel nilradical component of `sl3MaximalParabolicDecomposition R`. -/
 @[simp, grind =] lemma sl3MaximalParabolicDecomposition_nilradical :
     (sl3MaximalParabolicDecomposition R).nilradical = sl3Nilradical R := rfl
+
 /-- Opposite nilradical component of `sl3MaximalParabolicDecomposition R`. -/
 @[simp, grind =] lemma sl3MaximalParabolicDecomposition_oppNilradical :
     (sl3MaximalParabolicDecomposition R).oppNilradical = sl3OppNilradical R := rfl
+
 /-- Parabolic nilradical component of `sl3MaximalParabolicDecomposition R`. -/
 @[simp, grind =] lemma sl3MaximalParabolicDecomposition_parabolicNilradical :
     (sl3MaximalParabolicDecomposition R).parabolicNilradical = sl3ParabolicNilradical R := rfl
+
 /-- Levi Borel nilradical component of `sl3MaximalParabolicDecomposition R`. -/
 @[simp, grind =] lemma sl3MaximalParabolicDecomposition_leviNilradical :
     (sl3MaximalParabolicDecomposition R).leviNilradical = sl3LeviNilradical R := rfl
+
 /-- Opposite Levi nilradical component of `sl3MaximalParabolicDecomposition R`. -/
 @[simp, grind =] lemma sl3MaximalParabolicDecomposition_oppLeviNilradical :
     (sl3MaximalParabolicDecomposition R).oppLeviNilradical = sl3OppLeviNilradical R := rfl
+
 /-- Solvable radical component of `sl3MaximalParabolicDecomposition R`. -/
 @[simp, grind =] lemma sl3MaximalParabolicDecomposition_solvableRadical :
     (sl3MaximalParabolicDecomposition R).solvableRadical = sl3SolvableRadical R := rfl
+
 /-- Levi center component of `sl3MaximalParabolicDecomposition R`. -/
 @[simp, grind =] lemma sl3MaximalParabolicDecomposition_leviCenter :
     (sl3MaximalParabolicDecomposition R).leviCenter = sl3LeviCenter R := rfl
+
 /-- Explicit $R$-linear isomorphism $\mathfrak{n}_{L_P} \simeq_R R$ sending $X \mapsto X_{01}$. -/
 @[expose] def sl3LeviNilradicalLinearEquiv : sl3LeviNilradical R ≃ₗ[R] R where
   toFun x := x.1.val 0 1
@@ -773,9 +858,11 @@ private lemma sl3Parabolic_le_normalizer_sl3SolvableRadical :
   left_inv x := by exact Subtype.ext (Subtype.ext (single_support_val_eq 0 1 (by decide) x.2))
   right_inv _ := by simp
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Definitional function formula for `sl3LeviNilradicalLinearEquiv`. -/
 lemma sl3LeviNilradicalLinearEquiv_def :
     ⇑(sl3LeviNilradicalLinearEquiv R) = fun x ↦ x.1.val 0 1 := rfl
+
 /-- Explicit $R$-linear isomorphism $\overline{\mathfrak{n}}_{L_P} \simeq_R R$ sending
 $X \mapsto X_{10}$. -/
 @[expose] def sl3OppLeviNilradicalLinearEquiv : sl3OppLeviNilradical R ≃ₗ[R] R where
@@ -784,9 +871,11 @@ $X \mapsto X_{10}$. -/
   left_inv x := by exact Subtype.ext (Subtype.ext (single_support_val_eq 1 0 (by decide) x.2))
   right_inv _ := by simp
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Definitional function formula for `sl3OppLeviNilradicalLinearEquiv`. -/
 lemma sl3OppLeviNilradicalLinearEquiv_def :
     ⇑(sl3OppLeviNilradicalLinearEquiv R) = fun x ↦ x.1.val 1 0 := rfl
+
 /-- Explicit $R$-linear isomorphism $\mathfrak{n}_P \simeq_R R \times R$ sending
 $X \mapsto (X_{02}, X_{12})$. -/
 @[expose] def sl3ParabolicNilradicalLinearEquiv : sl3ParabolicNilradical R ≃ₗ[R] R × R where
@@ -798,9 +887,11 @@ $X \mapsto (X_{02}, X_{12})$. -/
     ext i j; fin_cases i <;> fin_cases j <;> simp [sl_val_add, hz]
   right_inv _ := by ext <;> simp [sl_val_add]
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Definitional function formula for `sl3ParabolicNilradicalLinearEquiv`. -/
 lemma sl3ParabolicNilradicalLinearEquiv_def :
     ⇑(sl3ParabolicNilradicalLinearEquiv R) = fun x ↦ (x.1.val 0 2, x.1.val 1 2) := rfl
+
 /-- Explicit $R$-linear isomorphism $\mathfrak{n} \simeq_R (R \times R) \times R$ sending
 $X \mapsto ((X_{01}, X_{02}), X_{12})$. -/
 @[expose] def sl3NilradicalLinearEquiv : sl3Nilradical R ≃ₗ[R] (R × R) × R where
@@ -813,9 +904,11 @@ $X \mapsto ((X_{01}, X_{02}), X_{12})$. -/
     ext i j; fin_cases i <;> fin_cases j <;> simp [sl_val_add, hz]
   right_inv _ := by ext <;> simp [sl_val_add]
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Definitional function formula for `sl3NilradicalLinearEquiv`. -/
 lemma sl3NilradicalLinearEquiv_def :
     ⇑(sl3NilradicalLinearEquiv R) = fun x ↦ ((x.1.val 0 1, x.1.val 0 2), x.1.val 1 2) := rfl
+
 /-- Explicit $R$-linear isomorphism $\overline{\mathfrak{n}} \simeq_R (R \times R) \times R$
 sending $X \mapsto ((X_{10}, X_{20}), X_{21})$. -/
 @[expose] def sl3OppNilradicalLinearEquiv : sl3OppNilradical R ≃ₗ[R] (R × R) × R where
@@ -828,9 +921,11 @@ sending $X \mapsto ((X_{10}, X_{20}), X_{21})$. -/
     ext i j; fin_cases i <;> fin_cases j <;> simp [sl_val_add, hz]
   right_inv _ := by ext <;> simp [sl_val_add]
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Definitional function formula for `sl3OppNilradicalLinearEquiv`. -/
 lemma sl3OppNilradicalLinearEquiv_def :
     ⇑(sl3OppNilradicalLinearEquiv R) = fun x ↦ ((x.1.val 1 0, x.1.val 2 0), x.1.val 2 1) := rfl
+
 /-- Explicit $R$-linear isomorphism $\mathfrak{z}_{L_P} \simeq_R R$ sending $D \mapsto D_{00}$ with
 inverse $r \mapsto \mathrm{diag}(r, r, -2r)$. -/
 @[expose] def sl3LeviCenterLinearEquiv : sl3LeviCenter R ≃ₗ[R] R where
@@ -848,6 +943,7 @@ inverse $r \mapsto \mathrm{diag}(r, r, -2r)$. -/
     ext i j; fin_cases i <;> fin_cases j <;> simp [sl_val_add, hz, x.2.2.symm, h22]
   right_inv _ := by simp [sl_val_add]
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Definitional function formula for `sl3LeviCenterLinearEquiv`. -/
 lemma sl3LeviCenterLinearEquiv_def :
     ⇑(sl3LeviCenterLinearEquiv R) = fun x ↦ x.1.val 0 0 := rfl
@@ -860,6 +956,7 @@ instance instIsRootSymmetricSl3MaximalParabolicDecomposition :
     ((sl3OppNilradicalLinearEquiv R).trans (sl3NilradicalLinearEquiv R).symm).finrank_eq
   finrank_oppLeviNilradical_eq :=
     ((sl3OppLeviNilradicalLinearEquiv R).trans (sl3LeviNilradicalLinearEquiv R).symm).finrank_eq
+
 /-- Over any nontrivial commutative ring $R$, the Weyl-conjugate Borel fiber of $\mathfrak{sl}_3(R)$
 at $(0\;1)$ is strictly distinct from the standard Borel fiber at $1$. -/
 theorem map_sl3Borel_swap01_ne [Nontrivial R] :
@@ -885,70 +982,90 @@ variable {R : Type*} [CommRing R]
 /-- Membership characterization for `sl3Borel R`. -/
 @[grind =] lemma mem_sl3Borel_iff {x : sl (Fin 3) R} :
     x ∈ sl3Borel R ↔ ∀ i j : Fin 3, ¬ i ≤ j → x.val i j = 0 := Iff.rfl
+
 /-- Membership characterization for `sl3Parabolic R`. -/
 @[grind =] lemma mem_sl3Parabolic_iff {x : sl (Fin 3) R} :
     x ∈ sl3Parabolic R ↔ ∀ i j : Fin 3, ¬ (i = 2 → j = 2) → x.val i j = 0 := Iff.rfl
+
 /-- Membership characterization for `sl3Nilradical R`. -/
 @[grind =] lemma mem_sl3Nilradical_iff {x : sl (Fin 3) R} :
     x ∈ sl3Nilradical R ↔ ∀ i j : Fin 3, ¬ i < j → x.val i j = 0 := Iff.rfl
+
 /-- Membership characterization for `sl3OppNilradical R`. -/
 @[grind =] lemma mem_sl3OppNilradical_iff {x : sl (Fin 3) R} :
     x ∈ sl3OppNilradical R ↔ ∀ i j : Fin 3, ¬ j < i → x.val i j = 0 := Iff.rfl
+
 /-- Membership characterization for `sl3ParabolicNilradical R`. -/
 @[grind =] lemma mem_sl3ParabolicNilradical_iff {x : sl (Fin 3) R} :
     x ∈ sl3ParabolicNilradical R ↔ ∀ i j : Fin 3, ¬ (i < 2 ∧ j = 2) → x.val i j = 0 := Iff.rfl
+
 /-- Membership characterization for `sl3LeviNilradical R`. -/
 @[grind =] lemma mem_sl3LeviNilradical_iff {x : sl (Fin 3) R} :
     x ∈ sl3LeviNilradical R ↔ ∀ i j : Fin 3, ¬ (i = 0 ∧ j = 1) → x.val i j = 0 := Iff.rfl
+
 /-- Membership characterization for `sl3OppLeviNilradical R`. -/
 @[grind =] lemma mem_sl3OppLeviNilradical_iff {x : sl (Fin 3) R} :
     x ∈ sl3OppLeviNilradical R ↔ ∀ i j : Fin 3, ¬ (i = 1 ∧ j = 0) → x.val i j = 0 := Iff.rfl
+
 /-- Membership characterization for `sl3LeviCenter R`. -/
 @[grind =] lemma mem_sl3LeviCenter_iff {x : sl (Fin 3) R} :
     x ∈ sl3LeviCenter R ↔ (∀ i j : Fin 3, i ≠ j → x.val i j = 0) ∧ x.val 0 0 = x.val 1 1 :=
   Iff.rfl
+
 /-- Membership characterization for `sl3SolvableRadical R`. -/
 @[simp, grind =] lemma mem_sl3SolvableRadical_iff {x : sl (Fin 3) R} : x ∈ sl3SolvableRadical R ↔
     x ∈ (sl3ParabolicNilradical R).toSubmodule ⊔ (sl3LeviCenter R).toSubmodule := Iff.rfl
+
 /-- Forward evaluation of `sl3LeviNilradicalLinearEquiv R`. -/
 @[simp, grind =] lemma sl3LeviNilradicalLinearEquiv_apply (x : sl3LeviNilradical R) :
     sl3LeviNilradicalLinearEquiv R x = x.1.val 0 1 := rfl
+
 /-- Inverse evaluation of `sl3LeviNilradicalLinearEquiv R` coerced to $\mathfrak{sl}_3(R)$. -/
 @[simp, grind =] lemma coe_sl3LeviNilradicalLinearEquiv_symm_apply (r : R) :
     ((sl3LeviNilradicalLinearEquiv R).symm r : sl (Fin 3) R) = single 0 1 (by decide) r := rfl
+
 /-- Forward evaluation of `sl3OppLeviNilradicalLinearEquiv R`. -/
 @[simp, grind =] lemma sl3OppLeviNilradicalLinearEquiv_apply (x : sl3OppLeviNilradical R) :
     sl3OppLeviNilradicalLinearEquiv R x = x.1.val 1 0 := rfl
+
 /-- Inverse evaluation of `sl3OppLeviNilradicalLinearEquiv R` coerced to $\mathfrak{sl}_3(R)$. -/
 @[simp, grind =] lemma coe_sl3OppLeviNilradicalLinearEquiv_symm_apply (r : R) :
     ((sl3OppLeviNilradicalLinearEquiv R).symm r : sl (Fin 3) R) = single 1 0 (by decide) r := rfl
+
 /-- Forward evaluation of `sl3ParabolicNilradicalLinearEquiv R`. -/
 @[simp, grind =] lemma sl3ParabolicNilradicalLinearEquiv_apply (x : sl3ParabolicNilradical R) :
     sl3ParabolicNilradicalLinearEquiv R x = (x.1.val 0 2, x.1.val 1 2) := rfl
+
 /-- Inverse evaluation of `sl3ParabolicNilradicalLinearEquiv R` coerced to
 $\mathfrak{sl}_3(R)$. -/
 @[simp, grind =] lemma coe_sl3ParabolicNilradicalLinearEquiv_symm_apply (p : R × R) :
     ((sl3ParabolicNilradicalLinearEquiv R).symm p : sl (Fin 3) R) =
       single 0 2 (by decide) p.1 + single 1 2 (by decide) p.2 := rfl
+
 /-- Forward evaluation of `sl3NilradicalLinearEquiv R`. -/
 @[simp, grind =] lemma sl3NilradicalLinearEquiv_apply (x : sl3Nilradical R) :
     sl3NilradicalLinearEquiv R x = ((x.1.val 0 1, x.1.val 0 2), x.1.val 1 2) := rfl
+
 /-- Inverse evaluation of `sl3NilradicalLinearEquiv R` coerced to $\mathfrak{sl}_3(R)$. -/
 @[simp, grind =] lemma coe_sl3NilradicalLinearEquiv_symm_apply (p : (R × R) × R) :
     ((sl3NilradicalLinearEquiv R).symm p : sl (Fin 3) R) =
       single 0 1 (by decide) p.1.1 + single 0 2 (by decide) p.1.2 + single 1 2 (by decide) p.2 :=
   rfl
+
 /-- Forward evaluation of `sl3OppNilradicalLinearEquiv R`. -/
 @[simp, grind =] lemma sl3OppNilradicalLinearEquiv_apply (x : sl3OppNilradical R) :
     sl3OppNilradicalLinearEquiv R x = ((x.1.val 1 0, x.1.val 2 0), x.1.val 2 1) := rfl
+
 /-- Inverse evaluation of `sl3OppNilradicalLinearEquiv R` coerced to $\mathfrak{sl}_3(R)$. -/
 @[simp, grind =] lemma coe_sl3OppNilradicalLinearEquiv_symm_apply (p : (R × R) × R) :
     ((sl3OppNilradicalLinearEquiv R).symm p : sl (Fin 3) R) =
       single 1 0 (by decide) p.1.1 + single 2 0 (by decide) p.1.2 + single 2 1 (by decide) p.2 :=
   rfl
+
 /-- Forward evaluation of `sl3LeviCenterLinearEquiv R`. -/
 @[simp, grind =] lemma sl3LeviCenterLinearEquiv_apply (x : sl3LeviCenter R) :
     sl3LeviCenterLinearEquiv R x = x.1.val 0 0 := rfl
+
 /-- Inverse evaluation of `sl3LeviCenterLinearEquiv R` coerced to $\mathfrak{sl}_3(R)$. -/
 @[simp, grind =] lemma coe_sl3LeviCenterLinearEquiv_symm_apply (r : R) :
     ((sl3LeviCenterLinearEquiv R).symm r : sl (Fin 3) R) =
@@ -960,20 +1077,25 @@ variable (K : Type*) [Field K]
 /-- Over a field $K$, $\dim_K \mathfrak{n}_{L_P} = 1$ in $\mathfrak{sl}_3(K)$. -/
 lemma finrank_sl3LeviNilradical : Module.finrank K (sl3LeviNilradical K) = 1 := by
   rw [(sl3LeviNilradicalLinearEquiv K).finrank_eq, Module.finrank_self]
+
 /-- Over a field $K$, $\dim_K \mathfrak{n}_P = 2$ in $\mathfrak{sl}_3(K)$. -/
 lemma finrank_sl3ParabolicNilradical : Module.finrank K (sl3ParabolicNilradical K) = 2 := by
   rw [(sl3ParabolicNilradicalLinearEquiv K).finrank_eq, Module.finrank_prod, Module.finrank_self]
+
 /-- Over a field $K$, $\dim_K \mathfrak{n} = 3$ in $\mathfrak{sl}_3(K)$. -/
 lemma finrank_sl3Nilradical : Module.finrank K (sl3Nilradical K) = 3 := by
   rw [(sl3NilradicalLinearEquiv K).finrank_eq, Module.finrank_prod, Module.finrank_prod,
     Module.finrank_self]
+
 /-- Over a field $K$, $\dim_K \overline{\mathfrak{n}} = 3$ in $\mathfrak{sl}_3(K)$. -/
 lemma finrank_sl3OppNilradical : Module.finrank K (sl3OppNilradical K) = 3 := by
   rw [(sl3OppNilradicalLinearEquiv K).finrank_eq, Module.finrank_prod, Module.finrank_prod,
     Module.finrank_self]
+
 /-- Over a field $K$, $\dim_K \mathfrak{z}_{L_P} = 1$ in $\mathfrak{sl}_3(K)$. -/
 lemma finrank_sl3LeviCenter : Module.finrank K (sl3LeviCenter K) = 1 := by
   rw [(sl3LeviCenterLinearEquiv K).finrank_eq, Module.finrank_self]
+
 /-- Over a field $K$, $\dim_K \mathfrak{r}_P = 3$ in $\mathfrak{sl}_3(K)$. -/
 lemma finrank_sl3SolvableRadical : Module.finrank K (sl3SolvableRadical K) = 3 := by
   have h := (sl3MaximalParabolicDecomposition K).finrank_solvableRadical_eq_add
@@ -981,18 +1103,21 @@ lemma finrank_sl3SolvableRadical : Module.finrank K (sl3SolvableRadical K) = 3 :
     sl3MaximalParabolicDecomposition_parabolicNilradical,
     sl3MaximalParabolicDecomposition_leviCenter, finrank_sl3ParabolicNilradical,
     finrank_sl3LeviCenter] at h
+
 /-- Proper Borel-to-parabolic inclusion $\mathfrak{b} < \mathfrak{p}$ in $\mathfrak{sl}_3(K)$. -/
 theorem sl3Borel_lt_sl3Parabolic : sl3Borel K < sl3Parabolic K := by
   refine lt_of_le_of_ne (sl3MaximalParabolicDecomposition K).borel_le_parabolic fun hEq ↦ ?_
   have h := (sl3MaximalParabolicDecomposition K).finrank_borel_add_leviNilradical
   rw [sl3MaximalParabolicDecomposition_borel, sl3MaximalParabolicDecomposition_leviNilradical,
     sl3MaximalParabolicDecomposition_parabolic, hEq, finrank_sl3LeviNilradical] at h; omega
+
 /-- Proper parabolic inclusion $\mathfrak{p} < \mathfrak{sl}_3(K)$. -/
 theorem sl3Parabolic_lt_top : sl3Parabolic K < ⊤ := by
   refine lt_top_iff_ne_top.mpr fun hTop ↦ ?_
   let e20 : sl (Fin 3) K := single 2 0 (by decide) 1
   have hmem : e20 ∈ sl3Parabolic K := hTop ▸ trivial
   have h0 : e20.val 2 0 = 0 := hmem 2 0 (by decide); simp [e20] at h0
+
 /-- Non-tautology witness for `PaperLib.LieAlgebra.ParabolicDecomposition.IsRootSymmetric`: over
 any field $K$, $\mathfrak{sl}_3(K)$ admits a parabolic triangular decomposition failing
 `IsRootSymmetric`. -/
@@ -1025,6 +1150,7 @@ theorem exists_not_isRootSymmetric_sl3 :
   have h : Module.finrank K (sl3OppNilradical K) = Module.finrank K (sl3ParabolicNilradical K) :=
     hSym.finrank_oppNilradical_eq
   rw [finrank_sl3OppNilradical, finrank_sl3ParabolicNilradical] at h; omega
+
 /-- Non-vacuity witness for `PaperLib.LieAlgebra.ParabolicDecomposition.IsRootSymmetric`: over any
 field $K$, $\mathfrak{sl}_3(K)$ admits a root-symmetric parabolic triangular decomposition with
 $\mathfrak{b} < \mathfrak{p} < \top$. -/

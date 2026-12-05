@@ -10,13 +10,12 @@ public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoHypoCombine
 /-!
 # Hypocoercive Energy Estimates for Regular Approximate Boltzmann Solutions
 
-This module combines the microscopic energy identity (`GuoDiss`) with the macroscopic
-hypocoercivity differential inequality (`GuoHypoCombine`) to prove:
-1. Norm equivalence between `hypoEnergy` and `phaseNormSq` using `phaseZeroNormSq` so that
-   the macroscopic parameter `η` depends only on the `β = 0` weight `μ 0 = 1`.
-2. Conserved-moment propagation along `IsGuoApproxPdeSolOn` and macroscopic Poincaré closure.
-3. Hierarchical weight selection `μ : ℕ → ℝ` for the microscopic dissipation levels.
-4. Global-in-time `H^N` small-data exponential decay and inductive tame `H^m` energy estimates.
+Combines the microscopic energy identity (`GuoDiss`) with the macroscopic hypocoercivity
+differential inequality (`GuoHypoCombine`) to prove norm equivalence between `hypoEnergy` and
+`phaseNormSq` (via `phaseZeroNormSq`, with `η` depending only on `μ 0 = 1`), conserved-moment
+propagation and macroscopic Poincaré closure along `IsGuoApproxPdeSolOn`, hierarchical weight
+selection (`exists_hypoEnergy_weights_linear`), and `ν`-norm control by dissipation and
+macroscopic gradients (`phaseNuNormSq_le_diss_add_macroGrad`).
 -/
 
 @[expose] public section
@@ -516,6 +515,7 @@ noncomputable def microLinTerm (d : ℕ) (γ : ℝ) (b : ℝ → ℝ)
     ∫ q : UnitAddTorus (Fin d) × EuclideanSpace ℝ (Fin d),
       phasePartialDeriv p.1 p.2 (fun y w ↦ guoLinearL d γ b (H y) w) q.1 q.2 *
         phasePartialDeriv p.1 p.2 H q.1 q.2)
+
 /-- Nonlinear $\Gamma_\theta$ microscopic pairing for multi-index `p`. -/
 noncomputable def microGamTerm (d : ℕ) (γ : ℝ) (b : ℝ → ℝ)
     (θ : EuclideanSpace ℝ (Fin d) → ℝ) (p : (Fin d → ℕ) × (Fin d → ℕ))

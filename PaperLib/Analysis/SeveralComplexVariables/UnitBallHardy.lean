@@ -57,6 +57,7 @@ open _root_.HardyMaximal (unitCircle norm_unitCircle continuous_unitCircle
 open MvPolynomial (circlePhaseSphereHomeomorph coe_circlePhaseSphereHomeomorph_apply)
 
 private noncomputable abbrev BSpace (d : ℕ) := EuclideanSpace ℂ (Fin d)
+
 private noncomputable abbrev BSphere (d : ℕ) := Metric.sphere (0 : BSpace d) 1
 
 private lemma smul_sphere_mem_ball {d : ℕ} {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (ζ : BSphere d) :

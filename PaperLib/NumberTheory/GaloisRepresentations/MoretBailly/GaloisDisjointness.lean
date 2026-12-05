@@ -1048,6 +1048,7 @@ theorem isIrreducible_baseChangeRep_sign_sqrt_two_five :
 /-! #### Sharpness Counterexample: Distinct Roots of `X^3 - 2` in `ℂ` -/
 
 private noncomputable def realCbrtTwo : ℝ := (2 : ℝ) ^ ((1 : ℝ) / 3)
+
 private noncomputable def primitiveCubeRoot : ℂ := ⟨-1 / 2, Real.sqrt 3 / 2⟩
 
 private theorem primitiveCubeRoot_cyclotomic :

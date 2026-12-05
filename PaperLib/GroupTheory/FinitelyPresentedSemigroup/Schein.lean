@@ -64,8 +64,10 @@ namespace Semigroup
 /-- A semigroup `S` is a *semilattice* (commutative band) if every element is idempotent and
 multiplication is commutative. -/
 def IsSemilattice (S : Type u) [Semigroup S] : Prop := IsBand S ∧ ∀ x y : S, x * y = y * x
+
 lemma isSemilattice_def (S : Type u) [Semigroup S] :
     IsSemilattice S = (IsBand S ∧ ∀ x y : S, x * y = y * x) := rfl
+
 @[simp, grind =] theorem isSemilattice_iff {S : Type u} [Semigroup S] :
     IsSemilattice S ↔ IsBand S ∧ ∀ x y : S, x * y = y * x := Iff.rfl
 
@@ -126,8 +128,10 @@ def toSubsemigroup (S : InverseSubsemigroup I) : Subsemigroup I where
 
 lemma toSubsemigroup_def (S : InverseSubsemigroup I) :
     S.toSubsemigroup = ⟨S.carrier, fun ha hb ↦ S.mul_mem ha hb⟩ := rfl
+
 @[simp, grind =] theorem coe_toSubsemigroup (S : InverseSubsemigroup I) :
     (S.toSubsemigroup : Set I) = (S : Set I) := rfl
+
 @[simp, grind =] theorem mem_toSubsemigroup_iff {S : InverseSubsemigroup I} {x : I} :
     x ∈ S.toSubsemigroup ↔ x ∈ S := Iff.rfl
 
@@ -144,8 +148,10 @@ def toSubsemigroupMulEquiv (S : InverseSubsemigroup I) : S ≃* S.toSubsemigroup
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
+
 @[simp, grind =] theorem toSubsemigroupMulEquiv_apply (S : InverseSubsemigroup I) (x : S) :
     S.toSubsemigroupMulEquiv x = ⟨x.1, x.2⟩ := rfl
+
 @[simp, grind =] theorem toSubsemigroupMulEquiv_symm_apply (S : InverseSubsemigroup I)
     (x : S.toSubsemigroup) : S.toSubsemigroupMulEquiv.symm x = ⟨x.1, x.2⟩ := rfl
 
@@ -154,6 +160,7 @@ def toSubsemigroupMulEquiv (S : InverseSubsemigroup I) : S ≃* S.toSubsemigroup
 def FG (S : InverseSubsemigroup I) : Prop :=
   ∃ A : Finset I, (A : Set I) ⊆ S ∧
     Subsemigroup.closure ((A : Set I) ∪ star '' (A : Set I)) = S.toSubsemigroup
+
 lemma fg_def (S : InverseSubsemigroup I) :
     S.FG = (∃ A : Finset I, (A : Set I) ⊆ S ∧
       Subsemigroup.closure ((A : Set I) ∪ star '' (A : Set I)) = S.toSubsemigroup) := rfl
@@ -213,19 +220,25 @@ namespace InverseSemigroup.MonogenicFreeInverse
 
 /-- An element `(-a, p, b)` of `MonogenicFreeInverse` is *positive* if `0 < p`. -/
 def IsPositiveElem (x : MonogenicFreeInverse) : Prop := 0 < x.p
+
 lemma isPositiveElem_def (x : MonogenicFreeInverse) : IsPositiveElem x = (0 < x.p) := rfl
+
 @[simp, grind =] theorem isPositiveElem_iff {x : MonogenicFreeInverse} :
     IsPositiveElem x ↔ 0 < x.p := Iff.rfl
 
 /-- An element `(-a, p, b)` of `MonogenicFreeInverse` is *negative* if `p < 0`. -/
 def IsNegativeElem (x : MonogenicFreeInverse) : Prop := x.p < 0
+
 lemma isNegativeElem_def (x : MonogenicFreeInverse) : IsNegativeElem x = (x.p < 0) := rfl
+
 @[simp, grind =] theorem isNegativeElem_iff {x : MonogenicFreeInverse} :
     IsNegativeElem x ↔ x.p < 0 := Iff.rfl
 
 /-- An element `(-a, p, b)` of `MonogenicFreeInverse` has *sign zero* if `p = 0`. -/
 def HasSignZero (x : MonogenicFreeInverse) : Prop := x.p = 0
+
 lemma hasSignZero_def (x : MonogenicFreeInverse) : HasSignZero x = (x.p = 0) := rfl
+
 @[simp, grind =] theorem hasSignZero_iff {x : MonogenicFreeInverse} :
     HasSignZero x ↔ x.p = 0 := Iff.rfl
 
@@ -327,9 +340,11 @@ theorem idempotentPoset_le_iff_naturalLE
 idempotent and neither dominates the other in the natural partial order `NaturalLE`. -/
 def AreIncomparableIdempotents (e f : MonogenicFreeInverse) : Prop :=
   IsIdempotentElem e ∧ IsIdempotentElem f ∧ ¬ NaturalLE e f ∧ ¬ NaturalLE f e
+
 lemma areIncomparableIdempotents_def (e f : MonogenicFreeInverse) :
     AreIncomparableIdempotents e f =
       (IsIdempotentElem e ∧ IsIdempotentElem f ∧ ¬ NaturalLE e f ∧ ¬ NaturalLE f e) := rfl
+
 @[simp, grind =] theorem areIncomparableIdempotents_iff {e f : MonogenicFreeInverse} :
     AreIncomparableIdempotents e f ↔
       IsIdempotentElem e ∧ IsIdempotentElem f ∧ ¬ NaturalLE e f ∧ ¬ NaturalLE f e := Iff.rfl
@@ -449,6 +464,7 @@ def scheinAlpha (n : ℕ) : Semigroup.PartialTrans (Fin (n + 1)) where
 lemma scheinAlpha_def (n : ℕ) :
     scheinAlpha n =
       ⟨fun x ↦ if h : (x : ℕ) < n then some ⟨(x : ℕ) + 1, Nat.succ_lt_succ h⟩ else none⟩ := rfl
+
 @[simp, grind =] theorem scheinAlpha_toFun (n : ℕ) (x : Fin (n + 1)) :
     (scheinAlpha n).toFun x =
       if h : (x : ℕ) < n then some ⟨(x : ℕ) + 1, Nat.succ_lt_succ h⟩ else none := rfl
@@ -460,6 +476,7 @@ def scheinBeta (n : ℕ) : Semigroup.PartialTrans (Fin (n + 1)) where
 
 lemma scheinBeta_def (n : ℕ) :
     scheinBeta n = ⟨fun x ↦ if (x : ℕ) = 0 then some 0 else some ⟨(x : ℕ) - 1, by omega⟩⟩ := rfl
+
 @[simp, grind =] theorem scheinBeta_toFun (n : ℕ) (x : Fin (n + 1)) :
     (scheinBeta n).toFun x = some ⟨(x : ℕ) - 1, by omega⟩ := by
   change (if (x : ℕ) = 0 then some (0 : Fin (n + 1)) else some ⟨(x : ℕ) - 1, _⟩) = _
@@ -632,6 +649,7 @@ def scheinPsi (n : ℕ) : Bool → Semigroup.PartialTrans (Fin (n + 1))
   | false => scheinBeta n
 
 @[simp, grind =] lemma scheinPsi_true (n : ℕ) : scheinPsi n true = scheinAlpha n := rfl
+
 @[simp, grind =] lemma scheinPsi_false (n : ℕ) : scheinPsi n false = scheinBeta n := rfl
 
 /-- Evaluation of `idemLeftWord i` ($x^{-i} x^i$) under `FreeSemigroup.lift (scheinPsi n)`. -/

@@ -58,6 +58,7 @@ stochastic rays `{p : ι × Ω | τ p.2 ≤ p.1}` as `τ : Ω → WithTop ι` ra
 def rayOptional [Preorder ι] (ℱ : Filtration ι m) : MeasurableSpace (ι × Ω) :=
   MeasurableSpace.generateFrom
     {u | ∃ τ : Ω → WithTop ι, IsStoppingTime ℱ τ ∧ u = {p : ι × Ω | τ p.2 ≤ p.1}}
+
 /-- Definitional equation for the optional $\sigma$-algebra `ℱ.rayOptional`. -/
 theorem rayOptional_def [Preorder ι] (ℱ : Filtration ι m) :
     ℱ.rayOptional = MeasurableSpace.generateFrom
@@ -202,10 +203,12 @@ variable [Preorder ι]
 theorem isRayOptional_const [MeasurableSpace E] (ℱ : Filtration ι m) (c : E) :
     IsRayOptional ℱ (fun _ _ ↦ c) := by
   let : MeasurableSpace (ι × Ω) := ℱ.rayOptional; exact measurable_const
+
 /-- Any deterministic constant process is strongly optional. -/
 theorem IsStronglyRayOptional.const [TopologicalSpace E] (ℱ : Filtration ι m) (c : E) :
     IsStronglyRayOptional ℱ (fun _ _ ↦ c) := by
   let : MeasurableSpace (ι × Ω) := ℱ.rayOptional; exact stronglyMeasurable_const
+
 /-- Enlarging the filtration preserves optionality. -/
 protected theorem IsRayOptional.mono [MeasurableSpace E] {ℱ 𝒢 : Filtration ι m} {u : ι → Ω → E}
     (hu : IsRayOptional ℱ u) (h : ℱ ≤ 𝒢) : IsRayOptional 𝒢 u :=
@@ -221,38 +224,45 @@ theorem IsStronglyRayOptional.isRayOptional [TopologicalSpace E] [PseudoMetrizab
     [MeasurableSpace E] [BorelSpace E] {ℱ : Filtration ι m} {u : ι → Ω → E}
     (hu : IsStronglyRayOptional ℱ u) : IsRayOptional ℱ u := by
   let : MeasurableSpace (ι × Ω) := ℱ.rayOptional; exact StronglyMeasurable.measurable hu
+
 /-- An optional process into a second-countable pseudometrizable space with measurable opens is
 strongly optional. -/
 theorem IsRayOptional.isStronglyRayOptional [TopologicalSpace E] [PseudoMetrizableSpace E]
     [SecondCountableTopology E] [MeasurableSpace E] [OpensMeasurableSpace E] {ℱ : Filtration ι m}
     {u : ι → Ω → E} (hu : IsRayOptional ℱ u) : IsStronglyRayOptional ℱ u := by
   let : MeasurableSpace (ι × Ω) := ℱ.rayOptional; exact Measurable.stronglyMeasurable hu
+
 /-- Composing a strongly optional process with a continuous map preserves strong optionality. -/
 theorem IsStronglyRayOptional.comp_continuous [TopologicalSpace E] [TopologicalSpace F]
     {ℱ : Filtration ι m} {u : ι → Ω → E} (hu : IsStronglyRayOptional ℱ u) {g : E → F}
     (hg : Continuous g) : IsStronglyRayOptional ℱ (fun t ω ↦ g (u t ω)) := by
   let : MeasurableSpace (ι × Ω) := ℱ.rayOptional; exact hg.comp_stronglyMeasurable hu
+
 /-- Pointwise sum of two strongly optional processes is strongly optional. -/
 protected theorem IsStronglyRayOptional.add [TopologicalSpace E] [Add E] [ContinuousAdd E]
     {ℱ : Filtration ι m} {u v : ι → Ω → E} (hu : IsStronglyRayOptional ℱ u)
     (hv : IsStronglyRayOptional ℱ v) : IsStronglyRayOptional ℱ (fun t ω ↦ u t ω + v t ω) := by
   let : MeasurableSpace (ι × Ω) := ℱ.rayOptional; exact StronglyMeasurable.add hu hv
+
 /-- Pointwise difference of two strongly optional processes is strongly optional. -/
 protected theorem IsStronglyRayOptional.sub [TopologicalSpace E] [Sub E] [ContinuousSub E]
     {ℱ : Filtration ι m} {u v : ι → Ω → E} (hu : IsStronglyRayOptional ℱ u)
     (hv : IsStronglyRayOptional ℱ v) : IsStronglyRayOptional ℱ (fun t ω ↦ u t ω - v t ω) := by
   let : MeasurableSpace (ι × Ω) := ℱ.rayOptional; exact StronglyMeasurable.sub hu hv
+
 /-- Pointwise product of two strongly optional processes is strongly optional. -/
 protected theorem IsStronglyRayOptional.mul [TopologicalSpace E] [Mul E] [ContinuousMul E]
     {ℱ : Filtration ι m} {u v : ι → Ω → E} (hu : IsStronglyRayOptional ℱ u)
     (hv : IsStronglyRayOptional ℱ v) : IsStronglyRayOptional ℱ (fun t ω ↦ u t ω * v t ω) := by
   let : MeasurableSpace (ι × Ω) := ℱ.rayOptional; exact StronglyMeasurable.mul hu hv
+
 /-- Pointwise scalar multiplication of strongly optional processes is strongly optional. -/
 protected theorem IsStronglyRayOptional.smul [TopologicalSpace 𝕜] [TopologicalSpace E] [SMul 𝕜 E]
     [ContinuousSMul 𝕜 E] {ℱ : Filtration ι m} {f : ι → Ω → 𝕜} {u : ι → Ω → E}
     (hf : IsStronglyRayOptional ℱ f) (hu : IsStronglyRayOptional ℱ u) :
     IsStronglyRayOptional ℱ (fun t ω ↦ f t ω • u t ω) := by
   let : MeasurableSpace (ι × Ω) := ℱ.rayOptional; exact StronglyMeasurable.smul hf hu
+
 /-- Scalar multiplication by a constant preserves strong optionality. -/
 protected theorem IsStronglyRayOptional.const_smul [TopologicalSpace E] [SMul 𝕜 E]
     [ContinuousConstSMul 𝕜 E] {ℱ : Filtration ι m} {u : ι → Ω → E} (hu : IsStronglyRayOptional ℱ u)
@@ -403,6 +413,7 @@ theorem IsRayOptional.isProgressive [MeasurableSpace E] {ℱ : Filtration ι m} 
 /-- Every optional process is adapted. -/
 theorem IsRayOptional.adapted [MeasurableSpace E] {ℱ : Filtration ι m} {u : ι → Ω → E}
     (hu : IsRayOptional ℱ u) : Adapted ℱ u := hu.isProgressive.adapted
+
 /-- Every strongly optional process is strongly progressively measurable. -/
 theorem IsStronglyRayOptional.isStronglyProgressive [TopologicalSpace E] {ℱ : Filtration ι m}
     {u : ι → Ω → E} (hu : IsStronglyRayOptional ℱ u) : IsStronglyProgressive ℱ u := fun t ↦
@@ -413,6 +424,7 @@ theorem IsStronglyRayOptional.isStronglyProgressive [TopologicalSpace E] {ℱ : 
 theorem IsStronglyRayOptional.stronglyAdapted [TopologicalSpace E] {ℱ : Filtration ι m}
     {u : ι → Ω → E} (hu : IsStronglyRayOptional ℱ u) : StronglyAdapted ℱ u :=
   hu.isStronglyProgressive.stronglyAdapted
+
 /-- Optional sets are ambient-product measurable whenever countably many initial intervals cover
 the time axis. -/
 theorem Filtration.rayOptional_le_prod_of_cover (ℱ : Filtration ι m) (a : ℕ → ι)
@@ -596,6 +608,7 @@ def strictPast [Preorder ι] [OrderBot ι] (ℱ : Filtration ι m) (τ : Ω → 
   MeasurableSpace.generateFrom <|
     {A | MeasurableSet[ℱ ⊥] A} ∪
       {B | ∃ (t : ι) (A : Set Ω), MeasurableSet[ℱ t] A ∧ B = A ∩ {ω | (t : WithTop ι) < τ ω}}
+
 /-- Definitional equation for the strict-past $\sigma$-algebra `strictPast ℱ τ`. -/
 theorem strictPast_def [Preorder ι] [OrderBot ι] (ℱ : Filtration ι m) (τ : Ω → WithTop ι) :
     strictPast ℱ τ = MeasurableSpace.generateFrom
@@ -613,6 +626,7 @@ theorem measurableSet_strictPast_bot {ℱ : Filtration ι m} {τ : Ω → WithTo
 /-- Thus `ℱ ⊥ ≤ strictPast ℱ τ` for any random time `τ`. -/
 theorem le_strictPast_bot (ℱ : Filtration ι m) (τ : Ω → WithTop ι) : ℱ ⊥ ≤ strictPast ℱ τ :=
   fun _ hA ↦ measurableSet_strictPast_bot hA
+
 /-- For `t : ι` and `A ∈ ℱ t`, `A ∩ {ω | (t : WithTop ι) < τ ω}` is `strictPast ℱ τ`-measurable. -/
 theorem measurableSet_strictPast_inter_lt {ℱ : Filtration ι m} {τ : Ω → WithTop ι} (t : ι)
     {A : Set Ω} (hA : MeasurableSet[ℱ t] A) :
@@ -748,6 +762,7 @@ def coinStepFiltration : Filtration ℕ (⊤ : MeasurableSpace Bool) where
     · exact absurd hij (Nat.not_succ_le_zero i)
     · exact le_rfl
   le' _ := le_top
+
 /-- Definitional evaluation of `coinStepFiltration` at time `n`. -/
 theorem coinStepFiltration_def (n : ℕ) :
     coinStepFiltration n = match n with | 0 => ⊥ | _ + 1 => ⊤ := rfl

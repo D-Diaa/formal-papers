@@ -60,10 +60,12 @@ namespace Optimization
 functions on `ℝ`. -/
 def maxAffineEval {ι : Type*} (K : Finset ι) (hK : K.Nonempty) (a b : ι → ℝ) (x : ℝ) : ℝ :=
   K.sup' hK (fun k ↦ a k * x + b k)
+
 /-- Unapplied definitional unfolding of `maxAffineEval`. -/
 theorem maxAffineEval_def {ι : Type*} (K : Finset ι) (hK : K.Nonempty) (a b : ι → ℝ) :
     maxAffineEval K hK a b = fun x ↦ K.sup' hK (fun k ↦ a k * x + b k) := by
   ext x; unfold maxAffineEval; rfl
+
 /-- Pointwise definitional unfolding of `maxAffineEval`. -/
 theorem maxAffineEval_apply {ι : Type*} (K : Finset ι) (hK : K.Nonempty) (a b : ι → ℝ) (x : ℝ) :
     maxAffineEval K hK a b x = K.sup' hK (fun k ↦ a k * x + b k) := by
@@ -73,10 +75,12 @@ theorem maxAffineEval_apply {ι : Type*} (K : Finset ι) (hK : K.Nonempty) (a b 
 theorem maxAffineEval_le_iff {ι : Type*} {K : Finset ι} {hK : K.Nonempty} {a b : ι → ℝ}
     {x r : ℝ} : maxAffineEval K hK a b x ≤ r ↔ ∀ k ∈ K, a k * x + b k ≤ r :=
   Finset.sup'_le_iff hK (fun k ↦ a k * x + b k)
+
 /-- Every affine branch indexed by `k ∈ K` minorizes `maxAffineEval K hK a b`. -/
 theorem le_maxAffineEval_of_mem {ι : Type*} {K : Finset ι} (hK : K.Nonempty) (a b : ι → ℝ)
     (x : ℝ) {k : ι} (hk : k ∈ K) : a k * x + b k ≤ maxAffineEval K hK a b x :=
   Finset.le_sup' (fun i ↦ a i * x + b i) hk
+
 /-- At every point `x : ℝ`, `maxAffineEval K hK a b x` is attained by some branch `k ∈ K`. -/
 theorem exists_maxAffineEval_eq {ι : Type*} (K : Finset ι) (hK : K.Nonempty) (a b : ι → ℝ)
     (x : ℝ) : ∃ k ∈ K, maxAffineEval K hK a b x = a k * x + b k := by
@@ -116,12 +120,14 @@ def IsMonoConvexPWL (f : ℝ → ℝ) : Prop :=
   (∀ x, 0 ≤ f x) ∧ ∃ (n : ℕ) (hn : 0 < n) (a b : Fin n → ℝ),
     (∀ k, 0 ≤ a k) ∧ ∀ x,
       f x = maxAffineEval Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a b x
+
 /-- Definitional unfolding of `IsMonoConvexPWL`. -/
 theorem isMonoConvexPWL_def (f : ℝ → ℝ) :
     IsMonoConvexPWL f = ((∀ x, 0 ≤ f x) ∧ ∃ (n : ℕ) (hn : 0 < n) (a b : Fin n → ℝ),
       (∀ k, 0 ≤ a k) ∧ ∀ x,
         f x = maxAffineEval Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a b x) := by
   unfold IsMonoConvexPWL; rfl
+
 /-- Characterization of `IsMonoConvexPWL` as nonnegativity together with a finite
 nonnegative-slope max-affine representation. -/
 theorem isMonoConvexPWL_iff {f : ℝ → ℝ} :
@@ -132,14 +138,17 @@ theorem isMonoConvexPWL_iff {f : ℝ → ℝ} :
 
 /-- Pointwise nonnegativity of an `IsMonoConvexPWL` function. -/
 theorem IsMonoConvexPWL.nonneg {f : ℝ → ℝ} (hf : IsMonoConvexPWL f) (x : ℝ) : 0 ≤ f x := hf.1 x
+
 /-- Monotonicity of an `IsMonoConvexPWL` function. -/
 theorem IsMonoConvexPWL.monotone {f : ℝ → ℝ} (hf : IsMonoConvexPWL f) : Monotone f := by
   obtain ⟨_, n, hn, a, b, ha, hfeq⟩ := hf
   rw [funext hfeq]; exact monotone_maxAffineEval _ _ a b fun k _ ↦ ha k
+
 /-- Global convexity of an `IsMonoConvexPWL` function on `ℝ`. -/
 theorem IsMonoConvexPWL.convexOn {f : ℝ → ℝ} (hf : IsMonoConvexPWL f) : ConvexOn ℝ Set.univ f := by
   obtain ⟨_, n, hn, a, b, _, hfeq⟩ := hf
   rw [funext hfeq]; exact convexOn_maxAffineEval _ _ a b
+
 /-- Continuity of an `IsMonoConvexPWL` function on `ℝ`. -/
 theorem IsMonoConvexPWL.continuous {f : ℝ → ℝ} (hf : IsMonoConvexPWL f) : Continuous f :=
   continuousOn_univ.mp (hf.convexOn.continuousOn isOpen_univ)
@@ -159,6 +168,7 @@ private lemma isMonoConvexPWL_of_equiv {ι : Type*} {n : ℕ} (hn : 0 < n) (e : 
 theorem isMonoConvexPWL_const {c : ℝ} (hc : 0 ≤ c) : IsMonoConvexPWL (fun _ ↦ c) :=
   isMonoConvexPWL_of_equiv Nat.zero_lt_one (Equiv.refl (Fin 1)) (fun _ ↦ hc)
     (fun _ ↦ 0) (fun _ ↦ c) (fun _ ↦ le_rfl) (fun _ _ ↦ by simp) (fun _ ↦ ⟨0, by simp⟩)
+
 /-- The identically zero function `0 : ℝ → ℝ` belongs to `IsMonoConvexPWL`. -/
 theorem isMonoConvexPWL_zero : IsMonoConvexPWL 0 := isMonoConvexPWL_const le_rfl
 
@@ -284,11 +294,13 @@ theorem isMonoConvexPWL_finset_sum {α : Type*} (s : Finset α) {f : α → ℝ 
 supremum of all common real affine minorants of `f₁` and `f₂`. -/
 noncomputable def convexLowerMeet (f₁ f₂ : ℝ → ℝ) (x : ℝ) : ℝ :=
   sSup {r : ℝ | ∃ a b : ℝ, (∀ y : ℝ, a * y + b ≤ min (f₁ y) (f₂ y)) ∧ r = a * x + b}
+
 /-- Unapplied definitional unfolding of `convexLowerMeet`. -/
 theorem convexLowerMeet_def (f₁ f₂ : ℝ → ℝ) :
     convexLowerMeet f₁ f₂ = fun x ↦
       sSup {r : ℝ | ∃ a b : ℝ, (∀ y : ℝ, a * y + b ≤ min (f₁ y) (f₂ y)) ∧ r = a * x + b} := by
   ext x; unfold convexLowerMeet; rfl
+
 /-- Pointwise definitional unfolding of `convexLowerMeet`. -/
 theorem convexLowerMeet_apply (f₁ f₂ : ℝ → ℝ) (x : ℝ) :
     convexLowerMeet f₁ f₂ x =
@@ -298,6 +310,7 @@ theorem convexLowerMeet_apply (f₁ f₂ : ℝ → ℝ) (x : ℝ) :
 private lemma bddAbove_minorantSet (f₁ f₂ : ℝ → ℝ) (x : ℝ) :
     BddAbove {r : ℝ | ∃ a b : ℝ, (∀ y : ℝ, a * y + b ≤ min (f₁ y) (f₂ y)) ∧ r = a * x + b} :=
   ⟨min (f₁ x) (f₂ x), fun _ ⟨_, _, hab, hr⟩ ↦ hr ▸ hab x⟩
+
 private lemma zero_mem_minorantSet {f₁ f₂ : ℝ → ℝ} (hf₁ : ∀ y, 0 ≤ f₁ y) (hf₂ : ∀ y, 0 ≤ f₂ y)
     (x : ℝ) :
     (0 : ℝ) ∈ {r : ℝ | ∃ a b : ℝ, (∀ y : ℝ, a * y + b ≤ min (f₁ y) (f₂ y)) ∧ r = a * x + b} :=
@@ -309,22 +322,27 @@ theorem le_convexLowerMeet_of_affine_minorant {f₁ f₂ : ℝ → ℝ} {a b : �
     (hab : ∀ y : ℝ, a * y + b ≤ min (f₁ y) (f₂ y)) (x : ℝ) :
     a * x + b ≤ convexLowerMeet f₁ f₂ x :=
   le_csSup (bddAbove_minorantSet f₁ f₂ x) ⟨a, b, hab, rfl⟩
+
 /-- Nonnegativity of `convexLowerMeet f₁ f₂` for nonnegative `f₁, f₂`. -/
 theorem convexLowerMeet_nonneg {f₁ f₂ : ℝ → ℝ} (hf₁ : ∀ y, 0 ≤ f₁ y) (hf₂ : ∀ y, 0 ≤ f₂ y)
     (x : ℝ) : 0 ≤ convexLowerMeet f₁ f₂ x :=
   le_csSup (bddAbove_minorantSet f₁ f₂ x) (zero_mem_minorantSet hf₁ hf₂ x)
+
 /-- `convexLowerMeet f₁ f₂` minorizes `min (f₁ x) (f₂ x)` pointwise for nonnegative `f₁, f₂`. -/
 theorem convexLowerMeet_le_min {f₁ f₂ : ℝ → ℝ} (hf₁ : ∀ y, 0 ≤ f₁ y) (hf₂ : ∀ y, 0 ≤ f₂ y)
     (x : ℝ) : convexLowerMeet f₁ f₂ x ≤ min (f₁ x) (f₂ x) :=
   csSup_le ⟨0, zero_mem_minorantSet hf₁ hf₂ x⟩ fun _ ⟨_, _, hab, hr⟩ ↦ hr ▸ hab x
+
 /-- `convexLowerMeet f₁ f₂` minorizes `f₁` pointwise for nonnegative `f₁, f₂`. -/
 theorem convexLowerMeet_le_left {f₁ f₂ : ℝ → ℝ} (hf₁ : ∀ y, 0 ≤ f₁ y) (hf₂ : ∀ y, 0 ≤ f₂ y)
     (x : ℝ) : convexLowerMeet f₁ f₂ x ≤ f₁ x :=
   (convexLowerMeet_le_min hf₁ hf₂ x).trans (min_le_left _ _)
+
 /-- `convexLowerMeet f₁ f₂` minorizes `f₂` pointwise for nonnegative `f₁, f₂`. -/
 theorem convexLowerMeet_le_right {f₁ f₂ : ℝ → ℝ} (hf₁ : ∀ y, 0 ≤ f₁ y) (hf₂ : ∀ y, 0 ≤ f₂ y)
     (x : ℝ) : convexLowerMeet f₁ f₂ x ≤ f₂ x :=
   (convexLowerMeet_le_min hf₁ hf₂ x).trans (min_le_right _ _)
+
 /-- Symmetry of the convex lower envelope meet `convexLowerMeet`. -/
 theorem convexLowerMeet_comm (f₁ f₂ : ℝ → ℝ) : convexLowerMeet f₁ f₂ = convexLowerMeet f₂ f₁ := by
   funext x; simp only [convexLowerMeet_apply, min_comm]
@@ -389,11 +407,13 @@ theorem le_convexLowerMeet_of_convexOn {f₁ f₂ h : ℝ → ℝ} (hh : ConvexO
   obtain ⟨a, b, hab, hx⟩ := exists_affine_minorant_eq_of_convexOn hh x
   rw [← hx]
   exact le_convexLowerMeet_of_affine_minorant (fun y ↦ (hab y).trans (le_min (h₁ y) (h₂ y))) x
+
 /-- Idempotence of `convexLowerMeet` on nonnegative globally convex functions. -/
 theorem convexLowerMeet_self {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f) (hnn : ∀ y, 0 ≤ f y) :
     convexLowerMeet f f = f :=
   funext fun x ↦ le_antisymm (convexLowerMeet_le_left hnn hnn x)
     (le_convexLowerMeet_of_convexOn hf (fun _ ↦ le_rfl) (fun _ ↦ le_rfl) x)
+
 /-- Pointwise monotonicity of `convexLowerMeet` in both function arguments. -/
 theorem convexLowerMeet_mono {f₁ f₂ g₁ g₂ : ℝ → ℝ}
     (hf₁ : ∀ y, 0 ≤ f₁ y) (hf₂ : ∀ y, 0 ≤ f₂ y)
@@ -419,10 +439,13 @@ structure NonnegConvexFun where
 /-- Coercion of `NonnegConvexFun` to `ℝ → ℝ`. -/
 instance instCoeFunNonnegConvexFun : CoeFun NonnegConvexFun (fun _ ↦ ℝ → ℝ) where
   coe := NonnegConvexFun.toFun
+
 /-- Global convexity of a bundled `NonnegConvexFun`. -/
 theorem NonnegConvexFun.convexOn (f : NonnegConvexFun) : ConvexOn ℝ Set.univ f := f.convexOn'
+
 /-- Pointwise nonnegativity of a bundled `NonnegConvexFun`. -/
 theorem NonnegConvexFun.nonneg (f : NonnegConvexFun) (x : ℝ) : 0 ≤ f x := f.nonneg' x
+
 @[simp]
 theorem NonnegConvexFun.mk_apply (f : ℝ → ℝ) (hc : ConvexOn ℝ Set.univ f) (hn : ∀ x, 0 ≤ f x)
     (x : ℝ) : (NonnegConvexFun.mk f hc hn : ℝ → ℝ) x = f x := by rfl
@@ -433,6 +456,7 @@ instance instPartialOrderNonnegConvexFun : PartialOrder NonnegConvexFun where
   le_refl _ _ := le_rfl
   le_trans _ _ _ hfg hgh x := (hfg x).trans (hgh x)
   le_antisymm _ _ hfg hgf := NonnegConvexFun.ext (funext fun x ↦ le_antisymm (hfg x) (hgf x))
+
 /-- Pointwise characterization of the order on `NonnegConvexFun`. -/
 theorem NonnegConvexFun.le_iff {f g : NonnegConvexFun} : f ≤ g ↔ ∀ x : ℝ, f x ≤ g x := Iff.rfl
 
@@ -445,9 +469,11 @@ noncomputable instance instSemilatticeInfNonnegConvexFun : SemilatticeInf Nonneg
   inf_le_left f g x := convexLowerMeet_le_left f.nonneg' g.nonneg' x
   inf_le_right f g x := convexLowerMeet_le_right f.nonneg' g.nonneg' x
   le_inf f _ _ hfg hfh x := le_convexLowerMeet_of_convexOn f.convexOn' hfg hfh x
+
 @[simp, grind =]
 theorem NonnegConvexFun.coe_inf (f g : NonnegConvexFun) :
     ((f ⊓ g : NonnegConvexFun) : ℝ → ℝ) = convexLowerMeet f g := by rfl
+
 /-- Pointwise evaluation of the meet `f ⊓ g` in `NonnegConvexFun`. -/
 theorem NonnegConvexFun.inf_apply (f g : NonnegConvexFun) (x : ℝ) :
     (f ⊓ g : NonnegConvexFun) x = convexLowerMeet f g x := by rfl

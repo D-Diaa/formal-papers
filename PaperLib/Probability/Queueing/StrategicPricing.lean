@@ -63,10 +63,13 @@ $\lambda$, service rate $\mu$, and joining cutoff $T$. -/
 def mm1SojournTime (lam mu T : ℝ) : ℝ := (mu - lam * T)⁻¹
 
 lemma mm1SojournTime_def (lam mu T : ℝ) : mm1SojournTime lam mu T = (mu - lam * T)⁻¹ := rfl
+
 @[simp] lemma mm1SojournTime_zero_lam (mu T : ℝ) : mm1SojournTime 0 mu T = mu⁻¹ := by
   simp [mm1SojournTime_def]
+
 @[simp] lemma mm1SojournTime_zero_cutoff (lam mu : ℝ) : mm1SojournTime lam mu 0 = mu⁻¹ := by
   simp [mm1SojournTime_def]
+
 lemma mm1SojournTime_pos {lam mu T : ℝ} (h : 0 < mu - lam * T) :
     0 < mm1SojournTime lam mu T := inv_pos.mpr h
 
@@ -118,25 +121,33 @@ def mm1Cutoff (lam mu v p : ℝ) : ℝ := mu * (v - p) / (lam * (v - p) + 1)
 
 lemma mm1Cutoff_def (lam mu v p : ℝ) :
     mm1Cutoff lam mu v p = mu * (v - p) / (lam * (v - p) + 1) := rfl
+
 @[simp] lemma mm1Cutoff_self (lam mu v : ℝ) : mm1Cutoff lam mu v v = 0 := by simp [mm1Cutoff_def]
+
 @[simp] lemma mm1Cutoff_zero_mu (lam v p : ℝ) : mm1Cutoff lam 0 v p = 0 := by simp [mm1Cutoff_def]
+
 lemma mm1Cutoff_eq_mul_mu (lam mu v p : ℝ) :
     mm1Cutoff lam mu v p = mu * ((v - p) / (lam * (v - p) + 1)) := by
   rw [mm1Cutoff_def, mul_div_assoc']
+
 lemma mm1Cutoff_convexComb_mu (lam mu_h mu_l v p α : ℝ) :
     mm1Cutoff lam (α * mu_h + (1 - α) * mu_l) v p =
       α * mm1Cutoff lam mu_h v p + (1 - α) * mm1Cutoff lam mu_l v p := by
   simp only [mm1Cutoff_def]; ring
+
 lemma mm1Cutoff_nonneg {lam mu v p : ℝ} (hlam : 0 ≤ lam) (hmu : 0 ≤ mu) (hpv : p ≤ v) :
     0 ≤ mm1Cutoff lam mu v p := by
   rw [mm1Cutoff_def]; have : 0 ≤ v - p := sub_nonneg.mpr hpv; positivity
+
 lemma mm1Cutoff_pos {lam mu v p : ℝ} (hlam : 0 ≤ lam) (hmu : 0 < mu) (hpv : p < v) :
     0 < mm1Cutoff lam mu v p := by
   rw [mm1Cutoff_def]; have : 0 < v - p := sub_pos.mpr hpv; positivity
+
 lemma mm1Cutoff_lt_div {lam mu v p : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hpv : p ≤ v) :
     mm1Cutoff lam mu v p < mu / lam := by
   have hsub : 0 ≤ v - p := sub_nonneg.mpr hpv
   rw [mm1Cutoff_def, div_lt_div_iff₀ (by positivity : 0 < lam * (v - p) + 1) hlam]; nlinarith
+
 lemma mm1Cutoff_lt_one {lam mu v p : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hle : mu ≤ lam)
     (hpv : p ≤ v) : mm1Cutoff lam mu v p < 1 :=
   (mm1Cutoff_lt_div hlam hmu hpv).trans_le ((div_le_one hlam).mpr hle)
@@ -146,21 +157,29 @@ def mm1JoinCutoff (lam mu v p : ℝ) : ℝ := mm1Cutoff lam mu v (min p v)
 
 lemma mm1JoinCutoff_def (lam mu v p : ℝ) :
     mm1JoinCutoff lam mu v p = mm1Cutoff lam mu v (min p v) := rfl
+
 lemma mm1JoinCutoff_eq_max (lam mu v p : ℝ) :
     mm1JoinCutoff lam mu v p = mu * max (v - p) 0 / (lam * max (v - p) 0 + 1) := by
   rcases le_total p v with h | h <;> simp [mm1JoinCutoff_def, h, mm1Cutoff_def]
+
 lemma mm1JoinCutoff_eq_of_le {lam mu v p : ℝ} (hpv : p ≤ v) :
     mm1JoinCutoff lam mu v p = mm1Cutoff lam mu v p := by rw [mm1JoinCutoff_def, min_eq_left hpv]
+
 lemma mm1JoinCutoff_eq_zero_of_ge {lam mu v p : ℝ} (hvp : v ≤ p) :
     mm1JoinCutoff lam mu v p = 0 := by rw [mm1JoinCutoff_def, min_eq_right hvp, mm1Cutoff_self]
+
 @[simp] lemma mm1JoinCutoff_self (lam mu v : ℝ) : mm1JoinCutoff lam mu v v = 0 :=
   mm1JoinCutoff_eq_zero_of_ge le_rfl
+
 @[simp] lemma mm1JoinCutoff_zero_mu (lam v p : ℝ) : mm1JoinCutoff lam 0 v p = 0 := by
   simp [mm1JoinCutoff_def]
+
 lemma mm1JoinCutoff_nonneg {lam mu v p : ℝ} (hlam : 0 ≤ lam) (hmu : 0 ≤ mu) :
     0 ≤ mm1JoinCutoff lam mu v p := mm1Cutoff_nonneg hlam hmu (min_le_right p v)
+
 lemma mm1JoinCutoff_lt_div {lam mu v p : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) :
     mm1JoinCutoff lam mu v p < mu / lam := mm1Cutoff_lt_div hlam hmu (min_le_right p v)
+
 lemma mm1JoinCutoff_convexComb_mu (lam mu_h mu_l v p α : ℝ) :
     mm1JoinCutoff lam (α * mu_h + (1 - α) * mu_l) v p =
       α * mm1JoinCutoff lam mu_h v p + (1 - α) * mm1JoinCutoff lam mu_l v p :=
@@ -233,18 +252,24 @@ def mm1PriceRevenue (lam mu v p : ℝ) : ℝ := lam * p * mm1Cutoff lam mu v p
 
 lemma mm1PriceRevenue_def (lam mu v p : ℝ) :
     mm1PriceRevenue lam mu v p = lam * p * mm1Cutoff lam mu v p := rfl
+
 @[simp] lemma mm1PriceRevenue_zero (lam mu v : ℝ) : mm1PriceRevenue lam mu v 0 = 0 := by
   simp [mm1PriceRevenue_def]
+
 @[simp] lemma mm1PriceRevenue_self (lam mu v : ℝ) : mm1PriceRevenue lam mu v v = 0 := by
   simp [mm1PriceRevenue_def]
+
 @[simp] lemma mm1PriceRevenue_zero_mu (lam v p : ℝ) : mm1PriceRevenue lam 0 v p = 0 := by
   simp [mm1PriceRevenue_def]
+
 lemma mm1PriceRevenue_nonneg {lam mu v p : ℝ} (hlam : 0 ≤ lam) (hmu : 0 ≤ mu)
     (hp : 0 ≤ p) (hpv : p ≤ v) : 0 ≤ mm1PriceRevenue lam mu v p :=
   mul_nonneg (mul_nonneg hlam hp) (mm1Cutoff_nonneg hlam hmu hpv)
+
 lemma mm1PriceRevenue_pos {lam mu v p : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
     (hp : 0 < p) (hpv : p < v) : 0 < mm1PriceRevenue lam mu v p :=
   mul_pos (mul_pos hlam hp) (mm1Cutoff_pos hlam.le hmu hpv)
+
 lemma mm1PriceRevenue_convexComb_mu (lam mu_h mu_l v p α : ℝ) :
     mm1PriceRevenue lam (α * mu_h + (1 - α) * mu_l) v p =
       α * mm1PriceRevenue lam mu_h v p + (1 - α) * mm1PriceRevenue lam mu_l v p := by
@@ -255,28 +280,37 @@ def mm1JoinRevenue (lam mu v p : ℝ) : ℝ := lam * p * mm1JoinCutoff lam mu v 
 
 lemma mm1JoinRevenue_def (lam mu v p : ℝ) :
     mm1JoinRevenue lam mu v p = lam * p * mm1JoinCutoff lam mu v p := rfl
+
 @[simp] lemma mm1JoinRevenue_zero (lam mu v : ℝ) : mm1JoinRevenue lam mu v 0 = 0 := by
   simp [mm1JoinRevenue_def]
+
 @[simp] lemma mm1JoinRevenue_self (lam mu v : ℝ) : mm1JoinRevenue lam mu v v = 0 := by
   simp [mm1JoinRevenue_def]
+
 @[simp] lemma mm1JoinRevenue_zero_mu (lam v p : ℝ) : mm1JoinRevenue lam 0 v p = 0 := by
   simp [mm1JoinRevenue_def]
+
 lemma mm1JoinRevenue_eq_of_le {lam mu v p : ℝ} (hpv : p ≤ v) :
     mm1JoinRevenue lam mu v p = mm1PriceRevenue lam mu v p := by
   rw [mm1JoinRevenue_def, mm1PriceRevenue_def, mm1JoinCutoff_eq_of_le hpv]
+
 lemma mm1JoinRevenue_eq_zero_of_ge {lam mu v p : ℝ} (hvp : v ≤ p) :
     mm1JoinRevenue lam mu v p = 0 := by
   rw [mm1JoinRevenue_def, mm1JoinCutoff_eq_zero_of_ge hvp, mul_zero]
+
 lemma mm1JoinRevenue_nonneg {lam mu v p : ℝ} (hlam : 0 ≤ lam) (hmu : 0 ≤ mu) (hp : 0 ≤ p) :
     0 ≤ mm1JoinRevenue lam mu v p :=
   mul_nonneg (mul_nonneg hlam hp) (mm1JoinCutoff_nonneg hlam hmu)
+
 lemma mm1JoinRevenue_convexComb_mu (lam mu_h mu_l v p α : ℝ) :
     mm1JoinRevenue lam (α * mu_h + (1 - α) * mu_l) v p =
       α * mm1JoinRevenue lam mu_h v p + (1 - α) * mm1JoinRevenue lam mu_l v p := by
   simp only [mm1JoinRevenue_def, mm1JoinCutoff_convexComb_mu]; ring
+
 lemma continuous_mm1JoinRevenue_price {lam : ℝ} (hlam : 0 ≤ lam) (mu v : ℝ) :
     Continuous (fun p ↦ mm1JoinRevenue lam mu v p) :=
   (continuous_const.mul continuous_id).mul (continuous_mm1JoinCutoff_price hlam mu v)
+
 lemma continuous_mm1JoinRevenue_val {lam : ℝ} (hlam : 0 ≤ lam) (mu p : ℝ) :
     Continuous (fun v ↦ mm1JoinRevenue lam mu v p) :=
   continuous_const.mul (continuous_mm1JoinCutoff_val hlam mu p)
@@ -306,6 +340,7 @@ def mm1CutoffRevenue (lam mu v T : ℝ) : ℝ := lam * T * (v - T * mm1SojournTi
 
 lemma mm1CutoffRevenue_def (lam mu v T : ℝ) :
     mm1CutoffRevenue lam mu v T = lam * T * (v - T * mm1SojournTime lam mu T) := rfl
+
 @[simp] lemma mm1CutoffRevenue_zero (lam mu v : ℝ) : mm1CutoffRevenue lam mu v 0 = 0 := by
   simp [mm1CutoffRevenue_def]
 
@@ -356,30 +391,39 @@ lemma mm1CutoffRevenue_convexComb_val (lam mu v_h v_l T α : ℝ) :
 /-- Closed-form revenue-maximizing posted price $(1 + \lambda v - \sqrt{1 + \lambda v}) / \lambda$.
 -/
 def mm1OptPrice (lam v : ℝ) : ℝ := (1 + lam * v - Real.sqrt (1 + lam * v)) / lam
+
 lemma mm1OptPrice_def (lam v : ℝ) :
     mm1OptPrice lam v = (1 + lam * v - Real.sqrt (1 + lam * v)) / lam := rfl
+
 @[simp] lemma mm1OptPrice_zero (lam : ℝ) : mm1OptPrice lam 0 = 0 := by simp [mm1OptPrice_def]
 
 /-- Closed-form revenue-maximizing joining cutoff $(\mu / \lambda)(1 - (1 + \lambda v)^{-1/2})$. -/
 def mm1OptCutoff (lam mu v : ℝ) : ℝ := (mu / lam) * (1 - (Real.sqrt (1 + lam * v))⁻¹)
+
 lemma mm1OptCutoff_def (lam mu v : ℝ) :
     mm1OptCutoff lam mu v = (mu / lam) * (1 - (Real.sqrt (1 + lam * v))⁻¹) := rfl
+
 @[simp] lemma mm1OptCutoff_zero_mu (lam v : ℝ) : mm1OptCutoff lam 0 v = 0 := by
   simp [mm1OptCutoff_def]
+
 @[simp] lemma mm1OptCutoff_zero_val (lam mu : ℝ) : mm1OptCutoff lam mu 0 = 0 := by
   simp [mm1OptCutoff_def]
 
 /-- Closed-form optimal single-price revenue $\mu (\sqrt{1 + \lambda v} - 1)^2 / \lambda$. -/
 def mm1OptRevenue (lam mu v : ℝ) : ℝ := mu * (Real.sqrt (1 + lam * v) - 1) ^ 2 / lam
+
 lemma mm1OptRevenue_def (lam mu v : ℝ) :
     mm1OptRevenue lam mu v = mu * (Real.sqrt (1 + lam * v) - 1) ^ 2 / lam := rfl
+
 @[simp] lemma mm1OptRevenue_zero_mu (lam v : ℝ) : mm1OptRevenue lam 0 v = 0 := by
   simp [mm1OptRevenue_def]
+
 @[simp] lemma mm1OptRevenue_zero_val (lam mu : ℝ) : mm1OptRevenue lam mu 0 = 0 := by
   simp [mm1OptRevenue_def]
 
 private lemma one_lt_sqrt_one_add {lam v : ℝ} (hlam : 0 < lam) (hv : 0 < v) :
     1 < Real.sqrt (1 + lam * v) := Real.lt_sqrt_of_sq_lt (by nlinarith)
+
 private lemma one_le_sqrt_one_add {lam v : ℝ} (hlam : 0 ≤ lam) (hv : 0 ≤ v) :
     1 ≤ Real.sqrt (1 + lam * v) := Real.le_sqrt_of_sq_le (by nlinarith)
 
@@ -387,12 +431,15 @@ lemma mm1OptPrice_nonneg {lam v : ℝ} (hlam : 0 ≤ lam) (hv : 0 ≤ v) : 0 ≤
   have hs := one_le_sqrt_one_add hlam hv
   have hs2 : Real.sqrt (1 + lam * v) ^ 2 = 1 + lam * v := Real.sq_sqrt (by positivity)
   rw [mm1OptPrice_def]; exact div_nonneg (by nlinarith) hlam
+
 lemma mm1OptPrice_pos {lam v : ℝ} (hlam : 0 < lam) (hv : 0 < v) : 0 < mm1OptPrice lam v := by
   have hs := one_lt_sqrt_one_add hlam hv
   have hs2 : Real.sqrt (1 + lam * v) ^ 2 = 1 + lam * v := Real.sq_sqrt (by positivity)
   rw [mm1OptPrice_def]; exact div_pos (by nlinarith) hlam
+
 lemma mm1OptPrice_le {lam v : ℝ} (hlam : 0 < lam) (hv : 0 ≤ v) : mm1OptPrice lam v ≤ v := by
   rw [mm1OptPrice_def, div_le_iff₀ hlam]; linarith [one_le_sqrt_one_add hlam.le hv]
+
 lemma mm1OptPrice_lt {lam v : ℝ} (hlam : 0 < lam) (hv : 0 < v) : mm1OptPrice lam v < v := by
   rw [mm1OptPrice_def, div_lt_iff₀ hlam]; linarith [one_lt_sqrt_one_add hlam hv]
 
@@ -447,12 +494,15 @@ lemma mm1OptCutoff_lt_div {lam mu v : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hv :
 
 lemma mm1OptRevenue_nonneg {lam mu v : ℝ} (hlam : 0 ≤ lam) (hmu : 0 ≤ mu) :
     0 ≤ mm1OptRevenue lam mu v := by rw [mm1OptRevenue_def]; positivity
+
 lemma mm1OptRevenue_pos {lam mu v : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hv : 0 < v) :
     0 < mm1OptRevenue lam mu v := div_pos (mul_pos hmu
   (sq_pos_of_pos (sub_pos.mpr (one_lt_sqrt_one_add hlam hv)))) hlam
+
 lemma mm1OptRevenue_linear_mu (lam c mu v : ℝ) :
     mm1OptRevenue lam (c * mu) v = c * mm1OptRevenue lam mu v := by
   simp only [mm1OptRevenue_def]; ring
+
 lemma mm1OptRevenue_convexComb_mu (lam mu_h mu_l v α : ℝ) :
     mm1OptRevenue lam (α * mu_h + (1 - α) * mu_l) v =
       α * mm1OptRevenue lam mu_h v + (1 - α) * mm1OptRevenue lam mu_l v := by
@@ -789,6 +839,7 @@ def mm1SocialWelfare (lam mu v T : ℝ) : ℝ := lam * (v * T - T ^ 2 / (2 * (mu
 
 lemma mm1SocialWelfare_def (lam mu v T : ℝ) :
     mm1SocialWelfare lam mu v T = lam * (v * T - T ^ 2 / (2 * (mu - lam * T))) := rfl
+
 @[simp] lemma mm1SocialWelfare_zero_cutoff (lam mu v : ℝ) :
     mm1SocialWelfare lam mu v 0 = 0 := by simp [mm1SocialWelfare_def]
 

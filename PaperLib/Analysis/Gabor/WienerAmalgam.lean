@@ -42,35 +42,48 @@ namespace Gabor
 /-- Extended-nonnegative Wiener amalgam norm `∑' n : ℤ, essSup_{x ∈ [0, 1]} ‖f (x + n)‖ₑ`. -/
 def wienerAmalgamNorm (f : ℝ → ℂ) : ℝ≥0∞ :=
   ∑' n : ℤ, essSup (fun x : ℝ ↦ ‖f (x + n)‖ₑ) (volume.restrict (Set.Icc (0 : ℝ) 1))
+
 theorem wienerAmalgamNorm_def (f : ℝ → ℂ) : wienerAmalgamNorm f =
     ∑' n : ℤ, essSup (fun x : ℝ ↦ ‖f (x + n)‖ₑ) (volume.restrict (Set.Icc (0 : ℝ) 1)) := by rfl
+
 @[simp, grind =] theorem wienerAmalgamNorm_zero : wienerAmalgamNorm 0 = 0 := by
   rw [wienerAmalgamNorm_def]; simp_rw [show ∀ n : ℤ, essSup (fun x : ℝ ↦ ‖(0 : ℝ → ℂ) (x + n)‖ₑ)
       (volume.restrict (Set.Icc (0 : ℝ) 1)) = 0 from fun _ ↦ nonpos_iff_eq_zero.mp
     (essSup_le_of_ae_le (0 : ℝ≥0∞) (Filter.Eventually.of_forall fun _ ↦ by simp)), tsum_zero]
+
 /-- Membership in the literal `essSup` Wiener amalgam space `W(ℝ) = W(L^∞, ℓ¹)`. -/
 def MemWienerAmalgam (f : ℝ → ℂ) : Prop := AEStronglyMeasurable f volume ∧ wienerAmalgamNorm f < ⊤
+
 theorem memWienerAmalgam_def (f : ℝ → ℂ) :
     MemWienerAmalgam f = (AEStronglyMeasurable f volume ∧ wienerAmalgamNorm f < ⊤) := by rfl
+
 @[simp, grind =] theorem memWienerAmalgam_iff {f : ℝ → ℂ} :
     MemWienerAmalgam f ↔ AEStronglyMeasurable f volume ∧ wienerAmalgamNorm f < ⊤ := by rfl
+
 /-- Functions in `W(ℝ)` are almost everywhere strongly measurable. -/
 theorem MemWienerAmalgam.aestronglyMeasurable {f} (hf : MemWienerAmalgam f) :
     AEStronglyMeasurable f volume := hf.1
+
 /-- Functions in `W(ℝ)` have finite Wiener amalgam norm. -/
 theorem MemWienerAmalgam.wienerAmalgamNorm_lt_top {f} (hf : MemWienerAmalgam f) :
     wienerAmalgamNorm f < ⊤ := hf.2
+
 /-- Membership in the continuous Wiener amalgam subspace `W₀(ℝ) = C(ℝ) ∩ W(ℝ)`. -/
 def MemWienerAmalgamCont (f : ℝ → ℂ) : Prop := Continuous f ∧ MemWienerAmalgam f
+
 theorem memWienerAmalgamCont_def (f : ℝ → ℂ) :
     MemWienerAmalgamCont f = (Continuous f ∧ MemWienerAmalgam f) := by rfl
+
 @[simp, grind =] theorem memWienerAmalgamCont_iff {f : ℝ → ℂ} :
     MemWienerAmalgamCont f ↔ Continuous f ∧ MemWienerAmalgam f := by rfl
+
 /-- Functions in `W₀(ℝ)` are continuous on `ℝ`. -/
 theorem MemWienerAmalgamCont.continuous {f} (hf : MemWienerAmalgamCont f) : Continuous f := hf.1
+
 /-- Every function in `W₀(ℝ)` belongs to `W(ℝ)`. -/
 theorem MemWienerAmalgamCont.memWienerAmalgam {f} (hf : MemWienerAmalgamCont f) :
     MemWienerAmalgam f := hf.2
+
 /-- Pointwise summable shift bounds (`MemWienerShiftSpace`) imply `MemWienerAmalgam`. -/
 theorem memWienerAmalgam_of_memWienerShiftSpace {f} (hf : MemWienerShiftSpace f) :
     MemWienerAmalgam f := by
@@ -80,6 +93,7 @@ theorem memWienerAmalgam_of_memWienerShiftSpace {f} (hf : MemWienerShiftSpace f)
   rw [Measure.restrict_congr_set Ico_ae_eq_Icc.symm]; refine essSup_le_of_ae_le _ ?_
   filter_upwards [ae_restrict_mem measurableSet_Ico] with x hx
   exact ofReal_norm (f (x + n)) ▸ ENNReal.ofReal_le_ofReal (hbound n x hx)
+
 /-- A function belongs to `W₀(ℝ)` iff it is continuous and lies in `MemWienerShiftSpace`. -/
 theorem memWienerAmalgamCont_iff_memWienerShiftSpace {f : ℝ → ℂ} :
     MemWienerAmalgamCont f ↔ Continuous f ∧ MemWienerShiftSpace f := by
@@ -103,6 +117,7 @@ theorem memWienerAmalgamCont_iff_memWienerShiftSpace {f : ℝ → ℂ} :
   have hvol := measure_mono_null hsub ((Measure.restrict_apply' measurableSet_Icc).symm.trans
     (ENNReal.ae_le_essSup (fun x : ℝ ↦ ‖f (x + n)‖ₑ)))
   rw [Real.volume_Icc] at hvol; linarith [ENNReal.ofReal_eq_zero.mp hvol]
+
 /-- Continuous functions in `W₀(ℝ)` belong to `MemWienerShiftSpace`. -/
 theorem MemWienerAmalgamCont.memWienerShiftSpace {f} (hf : MemWienerAmalgamCont f) :
     MemWienerShiftSpace f := (memWienerAmalgamCont_iff_memWienerShiftSpace.mp hf).2
@@ -126,6 +141,7 @@ private lemma lintegral_eq_tsum_Icc_int (g : ℝ → ℝ≥0∞) :
   rw [Measure.restrict_congr_set Ico_ae_eq_Icc.symm, ← hp,
     ← (measurePreserving_add_right volume (n : ℝ)).setLIntegral_comp_preimage_emb
       (measurableEmbedding_addRight (n : ℝ)) g]
+
 /-- Every function in `W(ℝ)` is Lebesgue integrable on `ℝ`. -/
 theorem MemWienerAmalgam.integrable {f} (hf : MemWienerAmalgam f) : Integrable f volume := by
   refine ⟨hf.aestronglyMeasurable, ?_⟩; rw [hasFiniteIntegral_def, lintegral_eq_tsum_Icc_int]
@@ -133,6 +149,7 @@ theorem MemWienerAmalgam.integrable {f} (hf : MemWienerAmalgam f) : Integrable f
   exact (lintegral_mono_ae (ENNReal.ae_le_essSup _)).trans_eq (by
     rw [lintegral_const, Measure.restrict_apply_univ, Real.volume_Icc, sub_zero,
       ENNReal.ofReal_one, mul_one])
+
 /-- Every function in `W(ℝ)` belongs to `L²(ℝ, ℂ)`. -/
 theorem MemWienerAmalgam.memLp_two {f} (hf : MemWienerAmalgam f) : MemLp f 2 volume := by
   rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
@@ -147,26 +164,33 @@ theorem MemWienerAmalgam.memLp_two {f} (hf : MemWienerAmalgam f) : MemLp f 2 vol
     exact mul_le_mul' (hx.trans (le_tsum a n)) hx
   exact (tsum_le_tsum hle).trans_lt (ENNReal.tsum_mul_left ▸
     ENNReal.mul_lt_top hf.wienerAmalgamNorm_lt_top hf.wienerAmalgamNorm_lt_top)
+
 /-- Every function in `W₀(ℝ)` is Lebesgue integrable on `ℝ`. -/
 theorem MemWienerAmalgamCont.integrable {f} (hf : MemWienerAmalgamCont f) : Integrable f volume :=
   hf.memWienerAmalgam.integrable
+
 /-- Every function in `W₀(ℝ)` belongs to `L²(ℝ, ℂ)`. -/
 theorem MemWienerAmalgamCont.memLp_two {f} (hf : MemWienerAmalgamCont f) : MemLp f 2 volume :=
   hf.memWienerAmalgam.memLp_two
+
 private lemma norm_modulateFun_eq (b : ℝ) (f : ℝ → ℂ) (x : ℝ) : ‖modulateFun b f x‖ = ‖f x‖ := by
   rw [modulateFun_apply, norm_mul, show 2 * (Real.pi : ℂ) * Complex.I * (b : ℂ) * (x : ℂ) =
     ((2 * Real.pi * b * x : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I, one_mul]
+
 private lemma aestronglyMeasurable_translateFun {f} (hf : AEStronglyMeasurable f volume) (a : ℝ) :
     AEStronglyMeasurable (translateFun a f) volume := by
   rw [translateFun_def]; exact hf.comp_measurePreserving (measurePreserving_sub_right volume a)
+
 private lemma aestronglyMeasurable_modulateFun {f} (hf : AEStronglyMeasurable f volume) (b : ℝ) :
     AEStronglyMeasurable (modulateFun b f) volume := by
   rw [modulateFun_def]; exact (Complex.continuous_exp.comp
     (continuous_const.mul Complex.continuous_ofReal)).aestronglyMeasurable.mul hf
+
 /-- The zero function belongs to `MemWienerShiftSpace`. -/
 theorem memWienerShiftSpace_zero : MemWienerShiftSpace 0 := memWienerShiftSpace_iff.mpr
   ⟨aestronglyMeasurable_zero, fun _ ↦ 0, fun _ ↦ le_rfl, summable_zero, fun _ _ _ ↦ by simp⟩
+
 /-- `MemWienerShiftSpace` is closed under arbitrary spatial translation `translateFun a`. -/
 theorem MemWienerShiftSpace.translateFun {f} (hf : MemWienerShiftSpace f) (a : ℝ) :
     MemWienerShiftSpace (Gabor.translateFun a f) := by
@@ -186,16 +210,19 @@ theorem MemWienerShiftSpace.translateFun {f} (hf : MemWienerShiftSpace f) (a : �
       simp only [s]; push_cast; ring]
     exact (hbound (n + (d + 1)) (x + s - 1) ⟨by linarith, by linarith [hx.2, hs.2]⟩).trans
       (le_add_of_nonneg_left (hw0 _))
+
 /-- `MemWienerShiftSpace` is closed under arbitrary frequency modulation `modulateFun b`. -/
 theorem MemWienerShiftSpace.modulateFun {f} (hf : MemWienerShiftSpace f) (b : ℝ) :
     MemWienerShiftSpace (Gabor.modulateFun b f) := by
   obtain ⟨hmeas, w, hw0, hwsum, hbound⟩ := memWienerShiftSpace_iff.mp hf
   exact memWienerShiftSpace_iff.mpr ⟨aestronglyMeasurable_modulateFun hmeas b, w, hw0, hwsum,
     fun k x hx ↦ (norm_modulateFun_eq b f (x + k)).trans_le (hbound k x hx)⟩
+
 /-- `MemWienerShiftSpace` is closed under time-frequency shifts `timeFreqShiftFun a b`. -/
 theorem MemWienerShiftSpace.timeFreqShiftFun {f} (hf : MemWienerShiftSpace f) (a b : ℝ) :
     MemWienerShiftSpace (Gabor.timeFreqShiftFun a b f) := by
   rw [timeFreqShiftFun_def]; exact (hf.translateFun a).modulateFun b
+
 private lemma wienerAmalgamNorm_add_le (f g : ℝ → ℂ) :
     wienerAmalgamNorm (fun x ↦ f x + g x) ≤ wienerAmalgamNorm f + wienerAmalgamNorm g := by
   rw [wienerAmalgamNorm_def, wienerAmalgamNorm_def, wienerAmalgamNorm_def, ← tsum_add]
@@ -203,12 +230,14 @@ private lemma wienerAmalgamNorm_add_le (f g : ℝ → ℂ) :
   filter_upwards [ENNReal.ae_le_essSup (fun x : ℝ ↦ ‖f (x + n)‖ₑ),
     ENNReal.ae_le_essSup (fun x : ℝ ↦ ‖g (x + n)‖ₑ)] with x hxf hxg
   exact (eNorm_add_le _ _).trans (add_le_add hxf hxg)
+
 private lemma wienerAmalgamNorm_const_mul_le (c : ℂ) (f : ℝ → ℂ) :
     wienerAmalgamNorm (fun x ↦ c * f x) ≤ ‖c‖ₑ * wienerAmalgamNorm f := by
   rw [wienerAmalgamNorm_def, wienerAmalgamNorm_def, ← ENNReal.tsum_mul_left]
   refine tsum_le_tsum fun n : ℤ ↦ essSup_le_of_ae_le _ ?_
   filter_upwards [ENNReal.ae_le_essSup (fun x : ℝ ↦ ‖f (x + n)‖ₑ)] with x hx
   exact eNorm_mul c (f (x + n)) ▸ mul_le_mul_right hx ‖c‖ₑ
+
 private lemma wienerAmalgamNorm_translateFun_le (a : ℝ) (f : ℝ → ℂ) :
     wienerAmalgamNorm (translateFun a f) ≤ 2 * wienerAmalgamNorm f := by
   let μ₀ : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1)
@@ -240,56 +269,68 @@ private lemma wienerAmalgamNorm_translateFun_le (a : ℝ) (f : ℝ → ℂ) :
     simpa only [wienerAmalgamNorm_def, Equiv.coe_addRight] using (Equiv.addRight k).tsum_eq c
   rw [wienerAmalgamNorm_def]; exact (tsum_le_tsum hterm).trans_eq
     (tsum_add.trans ((congrArg₂ (· + ·) (hsh d) (hsh (d + 1))).trans (two_mul _).symm))
+
 /-- The zero function belongs to `W(ℝ)`. -/
 theorem memWienerAmalgam_zero : MemWienerAmalgam 0 := ⟨aestronglyMeasurable_zero, by simp⟩
+
 /-- `W(ℝ)` is closed under addition. -/
 theorem MemWienerAmalgam.add {f g} (hf : MemWienerAmalgam f) (hg : MemWienerAmalgam g) :
     MemWienerAmalgam (fun x ↦ f x + g x) :=
   ⟨hf.aestronglyMeasurable.add hg.aestronglyMeasurable, (wienerAmalgamNorm_add_le f g).trans_lt
     (ENNReal.add_lt_top.mpr ⟨hf.wienerAmalgamNorm_lt_top, hg.wienerAmalgamNorm_lt_top⟩)⟩
+
 /-- `W(ℝ)` is closed under scalar multiplication. -/
 theorem MemWienerAmalgam.const_mul {f} (hf : MemWienerAmalgam f) (c : ℂ) :
     MemWienerAmalgam (fun x ↦ c * f x) :=
   ⟨hf.aestronglyMeasurable.const_mul c, (wienerAmalgamNorm_const_mul_le c f).trans_lt
     (ENNReal.mul_lt_top eNorm_lt_top hf.wienerAmalgamNorm_lt_top)⟩
+
 /-- `W(ℝ)` is closed under arbitrary spatial translation `translateFun a`. -/
 theorem MemWienerAmalgam.translateFun {f} (hf : MemWienerAmalgam f) (a : ℝ) :
     MemWienerAmalgam (Gabor.translateFun a f) :=
   ⟨aestronglyMeasurable_translateFun hf.aestronglyMeasurable a,
     (wienerAmalgamNorm_translateFun_le a f).trans_lt
       (ENNReal.mul_lt_top ENNReal.ofNat_lt_top hf.wienerAmalgamNorm_lt_top)⟩
+
 /-- `W(ℝ)` is closed under arbitrary frequency modulation `modulateFun b`. -/
 theorem MemWienerAmalgam.modulateFun {f} (hf : MemWienerAmalgam f) (b : ℝ) :
     MemWienerAmalgam (Gabor.modulateFun b f) := by
   refine ⟨aestronglyMeasurable_modulateFun hf.aestronglyMeasurable b, ?_⟩
   simpa only [wienerAmalgamNorm_def, ← ofReal_norm, norm_modulateFun_eq] using
     hf.wienerAmalgamNorm_lt_top
+
 /-- `W(ℝ)` is closed under arbitrary time-frequency shifts `timeFreqShiftFun a b`. -/
 theorem MemWienerAmalgam.timeFreqShiftFun {f} (hf : MemWienerAmalgam f) (a b : ℝ) :
     MemWienerAmalgam (Gabor.timeFreqShiftFun a b f) := by
   rw [timeFreqShiftFun_def]; exact (hf.translateFun a).modulateFun b
+
 /-- The zero function belongs to `W₀(ℝ)`. -/
 theorem memWienerAmalgamCont_zero : MemWienerAmalgamCont 0 :=
   ⟨continuous_zero, memWienerAmalgam_zero⟩
+
 /-- `W₀(ℝ)` is closed under addition. -/
 theorem MemWienerAmalgamCont.add {f g} (hf : MemWienerAmalgamCont f)
     (hg : MemWienerAmalgamCont g) : MemWienerAmalgamCont (fun x ↦ f x + g x) :=
   ⟨hf.continuous.add hg.continuous, hf.memWienerAmalgam.add hg.memWienerAmalgam⟩
+
 /-- `W₀(ℝ)` is closed under scalar multiplication. -/
 theorem MemWienerAmalgamCont.const_mul {f} (hf : MemWienerAmalgamCont f) (c : ℂ) :
     MemWienerAmalgamCont (fun x ↦ c * f x) :=
   ⟨continuous_const.mul hf.continuous, hf.memWienerAmalgam.const_mul c⟩
+
 /-- `W₀(ℝ)` is closed under arbitrary spatial translation `translateFun a`. -/
 theorem MemWienerAmalgamCont.translateFun {f} (hf : MemWienerAmalgamCont f) (a : ℝ) :
     MemWienerAmalgamCont (Gabor.translateFun a f) :=
   ⟨by rw [translateFun_def]; exact hf.continuous.comp (continuous_id.sub continuous_const),
     hf.memWienerAmalgam.translateFun a⟩
+
 /-- `W₀(ℝ)` is closed under arbitrary frequency modulation `modulateFun b`. -/
 theorem MemWienerAmalgamCont.modulateFun {f} (hf : MemWienerAmalgamCont f) (b : ℝ) :
     MemWienerAmalgamCont (Gabor.modulateFun b f) :=
   ⟨by rw [modulateFun_def]
       exact (Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal)).mul
         hf.continuous, hf.memWienerAmalgam.modulateFun b⟩
+
 /-- `W₀(ℝ)` is closed under arbitrary time-frequency shifts `timeFreqShiftFun a b`. -/
 theorem MemWienerAmalgamCont.timeFreqShiftFun {f} (hf : MemWienerAmalgamCont f) (a b : ℝ) :
     MemWienerAmalgamCont (Gabor.timeFreqShiftFun a b f) := by
@@ -307,9 +348,11 @@ theorem memWienerShiftSpace_schwartz (φ : 𝓢(ℝ, ℂ)) : MemWienerShiftSpace
   have hx2 : x ^ 2 * ‖φ x‖ ≤ C₂ := by
     simpa [Real.norm_eq_abs, sq_abs, norm_iteratedFDeriv_zero] using h2 x
   rw [le_div_iff₀ (by positivity)]; linarith [hx0 x]
+
 /-- Every Schwartz function `φ ∈ 𝓢(ℝ, ℂ)` belongs to `W₀(ℝ)`. -/
 theorem memWienerAmalgamCont_schwartz (φ : 𝓢(ℝ, ℂ)) : MemWienerAmalgamCont φ :=
   memWienerAmalgamCont_iff_memWienerShiftSpace.mpr ⟨φ.continuous, memWienerShiftSpace_schwartz φ⟩
+
 /-- Strictness of `𝓢(ℝ, ℂ) ⊊ W₀(ℝ)`: `x ↦ exp (-|x|)` lies in `W₀(ℝ)` yet is not in `𝓢(ℝ, ℂ)`. -/
 theorem exists_memWienerAmalgamCont_not_schwartz :
     ∃ f : ℝ → ℂ, MemWienerAmalgamCont f ∧ ¬ ∃ φ : 𝓢(ℝ, ℂ), f = φ := by
@@ -334,14 +377,18 @@ theorem exists_memWienerAmalgamCont_not_schwartz :
         (fun x (hx : x ≤ 0) ↦ by simp [r, abs_of_nonpos hx]) (by simp [r])
   linarith [UniqueDiffWithinAt.eq_deriv _ (uniqueDiffWithinAt_Ici 0) hd.hasDerivWithinAt hright,
     UniqueDiffWithinAt.eq_deriv _ (uniqueDiffWithinAt_Iic 0) hd.hasDerivWithinAt hleft]
+
 private def narrowTent (n : ℕ) (x : ℝ) : ℝ := max 0 (1 - ((n : ℝ) + 2) ^ 2 * |x - ((n : ℝ) + 2)|)
+
 private lemma narrowTent_bounds (n : ℕ) (x : ℝ) : 0 ≤ narrowTent n x ∧ narrowTent n x ≤ 1 :=
   ⟨le_max_left _ _, max_le zero_le_one (by
     have : 0 ≤ ((n : ℝ) + 2) ^ 2 * |x - ((n : ℝ) + 2)| := by positivity
     linarith)⟩
+
 private lemma narrowTent_continuous (n : ℕ) : Continuous (narrowTent n) :=
   continuous_const.max (continuous_const.sub
     (continuous_const.mul (continuous_id.sub continuous_const).abs))
+
 private lemma narrowTent_eq_zero_of_le_abs {n : ℕ} {x : ℝ}
     (hx : 1 / ((n : ℝ) + 2) ^ 2 ≤ |x - ((n : ℝ) + 2)|) : narrowTent n x = 0 := by
   have hpos : 0 < ((n : ℝ) + 2) ^ 2 := by positivity
@@ -349,11 +396,13 @@ private lemma narrowTent_eq_zero_of_le_abs {n : ℕ} {x : ℝ}
     (by field_simp [hpos.ne'] : (1 : ℝ) = ((n : ℝ) + 2) ^ 2 * (1 / ((n : ℝ) + 2) ^ 2)).trans_le
       (mul_le_mul_of_nonneg_left hx hpos.le)
   exact max_eq_left (by linarith)
+
 private lemma narrowTent_eq_zero_of_ge_quarter {n : ℕ} {x : ℝ}
     (hx : (1 : ℝ) / 4 ≤ |x - ((n : ℝ) + 2)|) : narrowTent n x = 0 :=
   narrowTent_eq_zero_of_le_abs ((one_div_le_one_div_of_le (by norm_num) (by
     have : (2 : ℝ) ≤ (n : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) n]
     nlinarith)).trans hx)
+
 private lemma narrowTent_disjoint {m n : ℕ} {x : ℝ} (hmn : m ≠ n) (hm : narrowTent m x ≠ 0) :
     narrowTent n x = 0 := by
   have hlt_m : |x - ((m : ℝ) + 2)| < 1 / 4 := by
@@ -365,6 +414,7 @@ private lemma narrowTent_disjoint {m n : ℕ} {x : ℝ} (hmn : m ≠ n) (hm : na
     have := abs_add_le (((m : ℝ) + 2) - x) (x - ((n : ℝ) + 2))
     rwa [sub_add_sub_cancel, abs_sub_comm (((m : ℝ) + 2)) x] at this
   exact narrowTent_eq_zero_of_ge_quarter (by linarith)
+
 /-- Strictness of `W₀(ℝ) ⊊ C(ℝ) ∩ L¹(ℝ) ∩ L²(ℝ)`: a sum of disjoint narrow continuous tents at
 `n + 2` of width `2 / (n + 2)²` lies in `C(ℝ) ∩ L¹(ℝ) ∩ L²(ℝ)` yet not in `W₀(ℝ)`. -/
 theorem exists_continuous_integrable_memLp_two_not_memWienerAmalgamCont :
@@ -448,6 +498,7 @@ private lemma prod_range_div_ne_zero (h : ℕ → ℂ) {N : ℕ} (hne : ∀ k �
   | succ n ih =>
     rw [Finset.prod_range_succ, ih fun k hk ↦ hne k (Nat.le_succ_of_le hk)]
     field_simp [hne n (Nat.le_succ n), hne 0 (Nat.zero_le _)]
+
 /-- **Zak's Zero Lemma** on `[0, 1] × [0, 1]`: every continuous `F : ℝ × ℝ → ℂ` satisfying
 `F (t, ω + 1) = F (t, ω)` and `F (t + 1, ω) = exp (2π i ω) * F (t, ω)` vanishes at some point of
 `[0, 1] × [0, 1]`. -/
@@ -573,6 +624,7 @@ theorem exists_mem_Icc_eq_zero_of_quasiPeriodic {F : ℝ × ℝ → ℂ} (hcont 
       Fintype.card_fin, nsmul_eq_mul]
     rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr (by omega))]
   exact hc₀_ne (by linear_combination hW_eq - hW_shift)
+
 /-- **Zak's Zero Lemma** on the half-open fundamental square `[0, 1) × [0, 1)`. -/
 theorem exists_mem_Ico_eq_zero_of_quasiPeriodic {F : ℝ × ℝ → ℂ} (hcont : Continuous F)
     (hper : ∀ t ω : ℝ, F (t, ω + 1) = F (t, ω))
@@ -590,6 +642,7 @@ theorem exists_mem_Ico_eq_zero_of_quasiPeriodic {F : ℝ × ℝ → ℂ} (hcont 
   · refine ⟨(t', 0), ⟨ht', le_rfl, zero_lt_one⟩, ?_⟩
     rwa [← show F (t', 1) = F (t', 0) by simpa using hper t' 0, ← hω1]
   · exact ⟨(t', ω), ⟨ht', hω.1, lt_of_le_of_ne hω.2 hω1⟩, hFt'⟩
+
 /-- Every continuous `g ∈ MemWienerShiftSpace` has a Zak zero in `[0, 1] × [0, 1]`. -/
 theorem MemWienerShiftSpace.exists_zakTransform_eq_zero_mem_Icc {g} (hcont : Continuous g)
     (hg : MemWienerShiftSpace g) :
@@ -597,6 +650,7 @@ theorem MemWienerShiftSpace.exists_zakTransform_eq_zero_mem_Icc {g} (hcont : Con
   exists_mem_Icc_eq_zero_of_quasiPeriodic (hg.continuous_zakTransform hcont)
     (fun t ω ↦ by simpa using zakTransform_add_int_right g t ω 1)
     (fun t ω ↦ by simpa using zakTransform_add_int_left g t ω 1)
+
 /-- Every continuous `g ∈ MemWienerShiftSpace` has a Zak zero in `[0, 1) × [0, 1)`. -/
 theorem MemWienerShiftSpace.exists_zakTransform_eq_zero_mem_Ico {g} (hcont : Continuous g)
     (hg : MemWienerShiftSpace g) :
@@ -604,16 +658,19 @@ theorem MemWienerShiftSpace.exists_zakTransform_eq_zero_mem_Ico {g} (hcont : Con
   exists_mem_Ico_eq_zero_of_quasiPeriodic (hg.continuous_zakTransform hcont)
     (fun t ω ↦ by simpa using zakTransform_add_int_right g t ω 1)
     (fun t ω ↦ by simpa using zakTransform_add_int_left g t ω 1)
+
 /-- Every `g ∈ W₀(ℝ)` has a Zak zero in `[0, 1] × [0, 1]`. -/
 theorem MemWienerAmalgamCont.exists_zakTransform_eq_zero_mem_Icc {g}
     (hg : MemWienerAmalgamCont g) :
     ∃ z ∈ Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1, zakTransform g z.1 z.2 = 0 :=
   hg.memWienerShiftSpace.exists_zakTransform_eq_zero_mem_Icc hg.continuous
+
 /-- Every `g ∈ W₀(ℝ)` has a Zak zero in `[0, 1) × [0, 1)`. -/
 theorem MemWienerAmalgamCont.exists_zakTransform_eq_zero_mem_Ico {g}
     (hg : MemWienerAmalgamCont g) :
     ∃ z ∈ Set.Ico (0 : ℝ) 1 ×ˢ Set.Ico (0 : ℝ) 1, zakTransform g z.1 z.2 = 0 :=
   hg.memWienerShiftSpace.exists_zakTransform_eq_zero_mem_Ico hg.continuous
+
 /-- Continuity in Zak's Zero Lemma cannot be dropped: `1_{[0, 1)} ∈ W(ℝ)` has Zak transform
 identically `1 ≠ 0` on `[0, 1) × [0, 1)`. -/
 theorem exists_memWienerAmalgam_forall_mem_Ico_zakTransform_ne_zero :

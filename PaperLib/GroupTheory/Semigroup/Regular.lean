@@ -1408,12 +1408,17 @@ theorem leftZeroSemigroup_bool_witnesses :
       (hL.2 (rfl : t * t = t) (rfl : f * f = f) ⟨⟨t, rfl⟩, ⟨f, rfl⟩⟩)) (by decide)⟩
 
 private def mulFin3 : Fin 3 → Fin 3 → Fin 3 := fun x y ↦ if x = 0 ∨ y = 0 then 0 else x
+
 private lemma mulFin3_assoc (a b c : Fin 3) :
     mulFin3 (mulFin3 a b) c = mulFin3 a (mulFin3 b c) := by revert a b c; decide
+
 private lemma mulFin3_reg (a : Fin 3) : mulFin3 (mulFin3 a a) a = a := by revert a; decide
+
 private lemma mulFin3_eq_zero_or_eq (x y s : Fin 3) (h : mulFin3 y s = x) :
     x = 0 ∨ x = y := by revert x y s h; decide
+
 private lemma mulFin3_zero (y : Fin 3) : mulFin3 y 0 = 0 := by revert y; decide
+
 private lemma mulFin3_greenR_eq (x y : Fin 3)
     (h1 : x = 0 ∨ x = y) (h2 : y = 0 ∨ y = x) : x = y := by revert x y h1 h2; decide
 

@@ -74,6 +74,7 @@ section DomainAndSection
 /-- The minimal-norm section $A^0(x) = P_{A(x)}(0)$ of a set-valued operator $A$. -/
 noncomputable def minimalSection {H : Type*} [PseudoMetricSpace H] [Zero H]
     (A : H → Set H) (x : H) : H := Metric.nearestPointProj (A x) 0
+
 /-- Definitional unfolding of `MonotoneOperator.minimalSection`. -/
 theorem minimalSection_def {H : Type*} [PseudoMetricSpace H] [Zero H]
     (A : H → Set H) (x : H) : minimalSection A x = Metric.nearestPointProj (A x) 0 := rfl
@@ -84,6 +85,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 theorem IsMaximalMonotone.minimalSection_mem {A : H → Set H} (hA : IsMaximalMonotone A)
     {x : H} (hx : x ∈ effectiveDomain A) : minimalSection A x ∈ A x :=
   hA.nearestPointProj_apply_mem hx 0
+
 /-- For maximally monotone $A$, $A^0(x)$ has minimal norm among all elements of $A(x)$. -/
 theorem IsMaximalMonotone.norm_minimalSection_le {A : H → Set H} (hA : IsMaximalMonotone A)
     {x y : H} (hy : y ∈ A x) : ‖minimalSection A x‖ ≤ ‖y‖ := by
@@ -93,11 +95,13 @@ theorem IsMaximalMonotone.norm_minimalSection_le {A : H → Set H} (hA : IsMaxim
   rw [minimalSection_def, ← dist_zero_left, Metric.dist_nearestPointProj_of_mem_unpSet hunp,
     ← dist_zero_left]
   exact Metric.infDist_le_dist_of_mem hy
+
 /-- Scalar minimal-modulus property: for maximally monotone $\alpha$ on $\mathbb{R}$ and
 $y \in \alpha(r)$, $|\alpha^0(r)| \le |y|$. -/
 theorem IsMaximalMonotone.abs_minimalSection_le {α : ℝ → Set ℝ} (hα : IsMaximalMonotone α)
     {r y : ℝ} (hy : y ∈ α r) : |minimalSection α r| ≤ |y| := by
   simpa only [Real.norm_eq_abs] using hα.norm_minimalSection_le hy
+
 /-- If $A(x) = \{y\}$ is a singleton for a maximally monotone operator $A$, then $A^0(x) = y$. -/
 theorem IsMaximalMonotone.minimalSection_eq_of_singleton {A : H → Set H}
     (hA : IsMaximalMonotone A) {x y : H} (hAx : A x = {y}) : minimalSection A x = y := by
@@ -116,17 +120,20 @@ theorem IsSetMonotone.le_of_lt_of_mem {α : ℝ → Set ℝ} (hα : IsSetMonoton
   have hmono := hα hy₂ hy₁
   simp only [RCLike.inner_apply, conj_trivial] at hmono
   linarith [nonneg_of_mul_nonneg_left hmono (sub_pos.mpr hr)]
+
 /-- The minimal-norm section $\alpha^0$ of a maximally monotone graph on $\mathbb{R}$ is monotone
 on $D(\alpha)$. -/
 theorem IsMaximalMonotone.monotoneOn_minimalSection {α : ℝ → Set ℝ} (hα : IsMaximalMonotone α) :
     MonotoneOn (minimalSection α) (effectiveDomain α) := fun _ hr₁ _ hr₂ hle ↦
   hle.eq_or_lt.elim (fun h ↦ h ▸ le_rfl) fun hlt ↦
     hα.isSetMonotone.le_of_lt_of_mem hlt (hα.minimalSection_mem hr₁) (hα.minimalSection_mem hr₂)
+
 /-- For maximally monotone $\alpha$ on $\mathbb{R}$ and $\varepsilon > 0$, $J_{\varepsilon\alpha}(r)
 \in D(\alpha)$. -/
 theorem IsMaximalMonotone.resolvent_mem_effectiveDomain {α : ℝ → Set ℝ} (hα : IsMaximalMonotone α)
     {ε : ℝ} (hε : 0 < ε) (r : ℝ) : resolvent α ε r ∈ effectiveDomain α :=
   ⟨yosidaApprox α ε r, yosidaApprox_mem_resolvent hα hε r⟩
+
 /-- For maximally monotone $\alpha$ on $\mathbb{R}$ and $\varepsilon > 0$, $J_{\varepsilon\alpha}$
 is monotone. -/
 theorem IsMaximalMonotone.monotone_resolvent_real {α : ℝ → Set ℝ} (hα : IsMaximalMonotone α)
@@ -137,6 +144,7 @@ theorem IsMaximalMonotone.monotone_resolvent_real {α : ℝ → Set ℝ} (hα : 
   · exact le_rfl
   · linarith [nonneg_of_mul_nonneg_left (a := resolvent α ε r₂ - resolvent α ε r₁)
       (by nlinarith) (sub_pos.mpr hlt)]
+
 /-- For maximally monotone $\alpha$ on $\mathbb{R}$ and $\varepsilon > 0$, ${}^\varepsilon\alpha$
 is monotone. -/
 theorem IsMaximalMonotone.monotone_yosidaApprox_real {α : ℝ → Set ℝ} (hα : IsMaximalMonotone α)
@@ -147,6 +155,7 @@ theorem IsMaximalMonotone.monotone_yosidaApprox_real {α : ℝ → Set ℝ} (hα
   · exact le_rfl
   · linarith [nonneg_of_mul_nonneg_left (a := yosidaApprox α ε r₂ - yosidaApprox α ε r₁)
       (by nlinarith) (sub_pos.mpr hlt)]
+
 /-- For maximally monotone $\alpha$ on $\mathbb{R}$ and $\varepsilon > 0$,
 $0 \le ({}^\varepsilon\alpha)'$ a.e. -/
 theorem IsMaximalMonotone.ae_deriv_yosidaApprox_nonneg {α : ℝ → Set ℝ}
@@ -158,6 +167,7 @@ theorem IsMaximalMonotone.ae_deriv_yosidaApprox_nonneg {α : ℝ → Set ℝ}
   filter_upwards [self_mem_nhdsWithin] with s hs
   rw [slope_def_field]
   exact div_nonneg (sub_nonneg.mpr (hmono (le_of_lt hs))) (sub_pos.mpr hs).le
+
 /-- For maximally monotone $\alpha$ on $\mathbb{R}$ and $\varepsilon > 0$,
 $({}^\varepsilon\alpha)' \le \varepsilon^{-1}$ a.e. -/
 theorem IsMaximalMonotone.ae_deriv_yosidaApprox_le_inv {α : ℝ → Set ℝ}
@@ -190,12 +200,14 @@ theorem IsMaximalMonotone.abs_yosidaApprox_le_of_mem {α : ℝ → Set ℝ} (hα
   rcases eq_or_lt_of_le (abs_nonneg (yosidaApprox α ε r)) with h0 | hpos
   · rw [← h0]; exact abs_nonneg y
   · nlinarith
+
 /-- Pointwise modulus domination by the minimal-norm section: for $r \in D(\alpha)$ and
 $\varepsilon > 0$, $|{}^\varepsilon\alpha(r)| \le |\alpha^0(r)|$. -/
 theorem IsMaximalMonotone.abs_yosidaApprox_le_abs_minimalSection {α : ℝ → Set ℝ}
     (hα : IsMaximalMonotone α) {ε : ℝ} (hε : 0 < ε) {r : ℝ} (hr : r ∈ effectiveDomain α) :
     |yosidaApprox α ε r| ≤ |minimalSection α r| :=
   hα.abs_yosidaApprox_le_of_mem hε (hα.minimalSection_mem hr)
+
 /-- Signed upper bound: if $y \in \alpha(r)$ with $y \le 0$ and $\varepsilon > 0$, then
 ${}^\varepsilon\alpha(r) \le 0$. -/
 theorem IsMaximalMonotone.yosidaApprox_le_zero_of_mem_nonpos {α : ℝ → Set ℝ}
@@ -204,6 +216,7 @@ theorem IsMaximalMonotone.yosidaApprox_le_zero_of_mem_nonpos {α : ℝ → Set �
   have hsq := sq_yosidaApprox_le_mul hα hε hy
   by_contra hpos; push Not at hpos
   nlinarith [mul_nonpos_of_nonneg_of_nonpos hpos.le hy0]
+
 /-- Signed lower bound: if $y \in \alpha(r)$ with $y \le 0$ and $\varepsilon > 0$, then
 $y \le {}^\varepsilon\alpha(r)$. -/
 theorem IsMaximalMonotone.le_yosidaApprox_of_mem_nonpos {α : ℝ → Set ℝ}
@@ -212,6 +225,7 @@ theorem IsMaximalMonotone.le_yosidaApprox_of_mem_nonpos {α : ℝ → Set ℝ}
   have habs := hα.abs_yosidaApprox_le_of_mem hε hy
   rw [abs_of_nonpos (hα.yosidaApprox_le_zero_of_mem_nonpos hε hy hy0), abs_of_nonpos hy0] at habs
   linarith
+
 /-- Signed lower bound: if $y \in \alpha(r)$ with $0 \le y$ and $\varepsilon > 0$, then
 $0 \le {}^\varepsilon\alpha(r)$. -/
 theorem IsMaximalMonotone.zero_le_yosidaApprox_of_mem_nonneg {α : ℝ → Set ℝ}
@@ -220,6 +234,7 @@ theorem IsMaximalMonotone.zero_le_yosidaApprox_of_mem_nonneg {α : ℝ → Set �
   have hsq := sq_yosidaApprox_le_mul hα hε hy
   by_contra hneg; push Not at hneg
   nlinarith [mul_nonpos_of_nonpos_of_nonneg hneg.le hy0]
+
 /-- Signed upper bound: if $y \in \alpha(r)$ with $0 \le y$ and $\varepsilon > 0$, then
 ${}^\varepsilon\alpha(r) \le y$. -/
 theorem IsMaximalMonotone.yosidaApprox_le_of_mem_nonneg {α : ℝ → Set ℝ}
@@ -227,6 +242,7 @@ theorem IsMaximalMonotone.yosidaApprox_le_of_mem_nonneg {α : ℝ → Set ℝ}
     yosidaApprox α ε r ≤ y := by
   have habs := hα.abs_yosidaApprox_le_of_mem hε hy
   rwa [abs_of_nonneg (hα.zero_le_yosidaApprox_of_mem_nonneg hε hy hy0), abs_of_nonneg hy0] at habs
+
 /-- Uniform $\varepsilon$-independent enclosure on an interval $[r_1, r_2]$: if
 $y_1 \in \alpha(r_1)$ with $y_1 \le 0$ and $y_2 \in \alpha(r_2)$ with $0 \le y_2$, then for every
 $\varepsilon > 0$ and every $r \in [r_1, r_2]$, ${}^\varepsilon\alpha(r) \in [y_1, y_2]$. -/
@@ -257,6 +273,7 @@ theorem IsMaximalMonotone.exists_mem_Ioo_forall_le {α : ℝ → Set ℝ} (hα :
     have hv_ge := hα.isSetMonotone.le_of_lt_of_mem (by linarith [hs_Ioo.1]) hy_mem hv
     simp only [RCLike.inner_apply, conj_trivial]; nlinarith [hs_Ioo.1]
   exact lt_irrefl a ((Set.ext_iff.mp hdom a).mp ⟨M - 1, ha_mem⟩).1
+
 /-- Automatic right boundary blow-up: if $\alpha$ is maximally monotone on $\mathbb{R}$ with
 $D(\alpha) = (a, b)$, then for every $M \in \mathbb{R}$ there exists $r \in (a, b)$ with
 $\forall y \in \alpha(r),\, M \le y$. -/
@@ -271,6 +288,7 @@ theorem IsMaximalMonotone.exists_mem_Ioo_forall_ge {α : ℝ → Set ℝ} (hα :
     have hv_le := hα.isSetMonotone.le_of_lt_of_mem (by linarith [hs_Ioo.2]) hv hy_mem
     simp only [RCLike.inner_apply, conj_trivial]; nlinarith [hs_Ioo.2]
   exact lt_irrefl b ((Set.ext_iff.mp hdom b).mp ⟨M + 1, hb_mem⟩).2
+
 /-- Automatic divergence to $-\infty$ of $\alpha^0(r)$ as $r \to a^+$ when $D(\alpha) = (a, b)$. -/
 theorem IsMaximalMonotone.tendsto_minimalSection_atBot_nhdsGT {α : ℝ → Set ℝ}
     (hα : IsMaximalMonotone α) {a b : ℝ} (hdom : effectiveDomain α = Ioo a b) :
@@ -280,6 +298,7 @@ theorem IsMaximalMonotone.tendsto_minimalSection_atBot_nhdsGT {α : ℝ → Set 
   filter_upwards [Ioo_mem_nhdsGT hr₀.1] with r hr
   exact (hα.monotoneOn_minimalSection (hdom.symm ▸ ⟨hr.1, hr.2.trans hr₀.2⟩)
     (hdom.symm ▸ hr₀) hr.2.le).trans (hle _ (hα.minimalSection_mem (hdom.symm ▸ hr₀)))
+
 /-- Automatic divergence to $+\infty$ of $\alpha^0(r)$ as $r \to b^-$ when $D(\alpha) = (a, b)$. -/
 theorem IsMaximalMonotone.tendsto_minimalSection_atTop_nhdsLT {α : ℝ → Set ℝ}
     (hα : IsMaximalMonotone α) {a b : ℝ} (hdom : effectiveDomain α = Ioo a b) :
@@ -290,6 +309,7 @@ theorem IsMaximalMonotone.tendsto_minimalSection_atTop_nhdsLT {α : ℝ → Set 
   exact (hge _ (hα.minimalSection_mem (hdom.symm ▸ hr₀))).trans
     (hα.monotoneOn_minimalSection (hdom.symm ▸ hr₀)
       (hdom.symm ▸ ⟨hr₀.1.trans hr.1, hr.2⟩) hr.1.le)
+
 /-- Uniform $\varepsilon$-independent left barrier for Yosida approximations: for maximally monotone
 $\alpha$ with $D(\alpha) = (a, b)$ and any $M \in \mathbb{R}$, there exist $r_* \in (a, b)$ and
 $\varepsilon_0 > 0$ such that ${}^\varepsilon\alpha(r) \le M$ for all
@@ -309,6 +329,7 @@ theorem IsMaximalMonotone.exists_barrier_left_yosidaApprox {α : ℝ → Set ℝ
   refine ⟨r_star, hr_star, δ / 2, half_pos hδ, fun ε hε r hr ↦
     (hα.monotone_yosidaApprox_real hε.1 hr).trans
       (hball (by rw [Real.dist_eq, sub_zero, abs_of_pos hε.1]; linarith [hε.2]) hε.1).le⟩
+
 /-- Uniform $\varepsilon$-independent right barrier for Yosida approximations: for maximally
 monotone $\alpha$ with $D(\alpha) = (a, b)$ and any $M \in \mathbb{R}$, there exist
 $r_* \in (a, b)$ and $\varepsilon_0 > 0$ such that $M \le {}^\varepsilon\alpha(r)$ for all
@@ -328,6 +349,7 @@ theorem IsMaximalMonotone.exists_barrier_right_yosidaApprox {α : ℝ → Set �
   refine ⟨r_star, hr_star, δ / 2, half_pos hδ, fun ε hε r hr ↦
     (hball (by rw [Real.dist_eq, sub_zero, abs_of_pos hε.1]; linarith [hε.2]) hε.1).le.trans
       (hα.monotone_yosidaApprox_real hε.1 hr)⟩
+
 /-- Uniform $\varepsilon$-independent bound on any compact subinterval $[r_1, r_2] \subset (a, b)$:
 there exists $C \ge 0$ such that $|{}^\varepsilon\alpha(r)| \le C$ for all $\varepsilon > 0$ and
 all $r \in [r_1, r_2]$. -/
@@ -352,9 +374,11 @@ section PrimitivesAndChainRule
 
 /-- The scalar convex primitive $\hat\alpha(r) = \int_c^r \alpha^0(s)\,ds$ anchored at $c$. -/
 noncomputable def primitiveOnIoo (α : ℝ → Set ℝ) (c r : ℝ) : ℝ := ∫ s in c..r, minimalSection α s
+
 /-- Definitional unfolding of `MonotoneOperator.primitiveOnIoo`. -/
 theorem primitiveOnIoo_def (α : ℝ → Set ℝ) (c r : ℝ) :
     primitiveOnIoo α c r = ∫ s in c..r, minimalSection α s := rfl
+
 /-- The primitive vanishes at its basepoint `c`. -/
 @[simp, grind =] theorem primitiveOnIoo_self (α : ℝ → Set ℝ) (c : ℝ) :
     primitiveOnIoo α c c = 0 := by simp [primitiveOnIoo_def]
@@ -363,9 +387,11 @@ theorem primitiveOnIoo_def (α : ℝ → Set ℝ) (c r : ℝ) :
 anchored at $c$. -/
 noncomputable def yosidaPrimitive (α : ℝ → Set ℝ) (c ε r : ℝ) : ℝ :=
   ∫ s in c..r, yosidaApprox α ε s
+
 /-- Definitional unfolding of `MonotoneOperator.yosidaPrimitive`. -/
 theorem yosidaPrimitive_def (α : ℝ → Set ℝ) (c ε r : ℝ) :
     yosidaPrimitive α c ε r = ∫ s in c..r, yosidaApprox α ε s := rfl
+
 /-- The Yosida primitive vanishes at its basepoint `c`. -/
 @[simp, grind =] theorem yosidaPrimitive_self (α : ℝ → Set ℝ) (c ε : ℝ) :
     yosidaPrimitive α c ε c = 0 := by simp [yosidaPrimitive_def]
@@ -378,6 +404,7 @@ theorem IsMaximalMonotone.hasDerivAt_yosidaPrimitive {α : ℝ → Set ℝ} (hα
   have hcont : Continuous (yosidaApprox α ε) := (hα.lipschitzWith_yosidaApprox hε).continuous
   exact intervalIntegral.integral_hasDerivAt_right (hcont.intervalIntegrable c r)
     (hcont.stronglyMeasurableAtFilter volume (𝓝 r)) hcont.continuousAt
+
 /-- For maximally monotone $\alpha$ on $\mathbb{R}$ and $\varepsilon > 0$, `yosidaPrimitive α c ε`
 is convex on all of $\mathbb{R}$. -/
 theorem IsMaximalMonotone.convexOn_yosidaPrimitive {α : ℝ → Set ℝ} (hα : IsMaximalMonotone α)
@@ -389,6 +416,7 @@ theorem IsMaximalMonotone.convexOn_yosidaPrimitive {α : ℝ → Set ℝ} (hα :
       funext fun r ↦ (hα.hasDerivAt_yosidaPrimitive c hε r).deriv]
     exact (hα.monotone_yosidaApprox_real hε).monotoneOn univ
   exact hmono_d.convexOn_of_deriv convex_univ hdiff.continuous.continuousOn hdiff.differentiableOn
+
 /-- Pointwise convergence of the Yosida primitive $\hat\alpha_\varepsilon(r) \to \hat\alpha(r)$ as
 $\varepsilon \to 0^+$ for all $c, r \in (a, b)$ when $D(\alpha) = (a, b)$. -/
 theorem IsMaximalMonotone.tendsto_yosidaPrimitive_nhdsGT_zero {α : ℝ → Set ℝ}
@@ -407,6 +435,7 @@ theorem IsMaximalMonotone.tendsto_yosidaPrimitive_nhdsGT_zero {α : ℝ → Set 
     intervalIntegrable_const
     (Eventually.of_forall fun s hs ↦
       hα.tendsto_yosidaApprox_nhdsGT_zero (huIcc_sub (uIoc_subset_uIcc hs)))
+
 /-- Uniform $\varepsilon$-independent bound for `yosidaPrimitive α c ε` on any compact subinterval
 $[r_1, r_2] \subset (a, b)$. -/
 theorem IsMaximalMonotone.yosidaPrimitive_bdd_on_Icc {α : ℝ → Set ℝ} (hα : IsMaximalMonotone α)
@@ -431,6 +460,7 @@ theorem IsMaximalMonotone.yosidaPrimitive_bdd_on_Icc {α : ℝ → Set ℝ} (hα
       by linarith [min_le_left c (min r₁ r₂), le_max_left c (max r₁ r₂)]⟩
   exact (intervalIntegral.norm_integral_le_of_norm_le_const hbound).trans
     (mul_le_mul_of_nonneg_left hdist hC0)
+
 /-- Subgradient inequality for `primitiveOnIoo`: if $D(\alpha) = (a, b)$, $c, r, s \in (a, b)$,
 and $y \in \alpha(r)$, then $\hat\alpha(r) + y (s - r) \le \hat\alpha(s)$. -/
 theorem IsMaximalMonotone.subgradient_primitiveOnIoo {α : ℝ → Set ℝ} (hα : IsMaximalMonotone α)
@@ -466,6 +496,7 @@ theorem IsMaximalMonotone.subgradient_primitiveOnIoo {α : ℝ → Set ℝ} (hα
       exact integral_mono_ae hint_rs.symm.1 intervalIntegrable_const.1 hae
     rw [intervalIntegral.integral_const, smul_eq_mul] at hle
     rw [intervalIntegral.integral_symm]; linarith
+
 /-- Convexity of `primitiveOnIoo α c` on `(a, b)` when $D(\alpha) = (a, b)$. -/
 theorem IsMaximalMonotone.convexOn_primitiveOnIoo {α : ℝ → Set ℝ} (hα : IsMaximalMonotone α)
     {a b c : ℝ} (hdom : effectiveDomain α = Ioo a b) (hc : c ∈ Ioo a b) :
@@ -476,6 +507,7 @@ theorem IsMaximalMonotone.convexOn_primitiveOnIoo {α : ℝ → Set ℝ} (hα : 
       ((hα.tendsto_yosidaPrimitive_nhdsGT_zero hdom hc hs).const_mul q)) ?_⟩
   filter_upwards [self_mem_nhdsWithin] with ε hε
   exact (hα.convexOn_yosidaPrimitive c hε).2 (mem_univ r) (mem_univ s) hp hq hpq
+
 /-- Continuity of `primitiveOnIoo α c` on `(a, b)` when $D(\alpha) = (a, b)$. -/
 theorem IsMaximalMonotone.continuousOn_primitiveOnIoo {α : ℝ → Set ℝ} (hα : IsMaximalMonotone α)
     {a b c : ℝ} (hdom : effectiveDomain α = Ioo a b) (hc : c ∈ Ioo a b) :
@@ -681,8 +713,10 @@ section Witnesses
 
 /-- Derivative $r \mapsto \log r - \log(1 - r)$ of the logarithmic mixing potential on $(0, 1)$. -/
 noncomputable def logMixingDeriv (r : ℝ) : ℝ := Real.log r - Real.log (1 - r)
+
 /-- Definitional unfolding of `MonotoneOperator.logMixingDeriv`. -/
 theorem logMixingDeriv_def (r : ℝ) : logMixingDeriv r = Real.log r - Real.log (1 - r) := rfl
+
 /-- Evaluation formula for `MonotoneOperator.logMixingDeriv`. -/
 @[simp, grind =] theorem logMixingDeriv_apply (r : ℝ) :
     logMixingDeriv r = Real.log r - Real.log (1 - r) := rfl
@@ -691,24 +725,30 @@ theorem logMixingDeriv_def (r : ℝ) : logMixingDeriv r = Real.log r - Real.log 
 $r \mapsto \{\log r - \log(1 - r)\}$ on $(0, 1)$, and $\emptyset$ outside $(0, 1)$. -/
 noncomputable def logMixingGraph (r : ℝ) : Set ℝ :=
   if r ∈ Ioo (0 : ℝ) 1 then {logMixingDeriv r} else ∅
+
 /-- Definitional unfolding of `MonotoneOperator.logMixingGraph`. -/
 theorem logMixingGraph_def (r : ℝ) :
     logMixingGraph r = if r ∈ Ioo (0 : ℝ) 1 then {logMixingDeriv r} else ∅ := rfl
+
 /-- Evaluation of `logMixingGraph` inside `(0, 1)`. -/
 @[simp] theorem logMixingGraph_of_mem {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     logMixingGraph r = {logMixingDeriv r} := by simp [logMixingGraph_def, hr]
+
 /-- Evaluation of `logMixingGraph` outside `(0, 1)`. -/
 @[simp] theorem logMixingGraph_of_notMem {r : ℝ} (hr : r ∉ Ioo (0 : ℝ) 1) :
     logMixingGraph r = ∅ := by simp [logMixingGraph_def, hr]
+
 /-- The effective domain of `logMixingGraph` is precisely `(0, 1)`. -/
 theorem effectiveDomain_logMixingGraph : effectiveDomain logMixingGraph = Ioo (0 : ℝ) 1 := by
   ext r; by_cases hr : r ∈ Ioo (0 : ℝ) 1 <;> simp [hr]
+
 /-- `logMixingDeriv` is strictly increasing on `(0, 1)`. -/
 theorem strictMonoOn_logMixingDeriv : StrictMonoOn logMixingDeriv (Ioo (0 : ℝ) 1) :=
   fun r₁ hr₁ r₂ hr₂ hlt ↦ by
     simp only [logMixingDeriv_apply]
     linarith [Real.log_lt_log hr₁.1 hlt,
       Real.log_lt_log (sub_pos.mpr hr₂.2) (sub_lt_sub_left hlt 1)]
+
 /-- `logMixingGraph` is maximally monotone on $\mathbb{R}$. -/
 theorem isMaximalMonotone_logMixingGraph : IsMaximalMonotone logMixingGraph := by
   have hmono : IsSetMonotone logMixingGraph := fun r₁ r₂ y₁ y₂ hy₁ hy₂ ↦ by
@@ -810,6 +850,7 @@ noncomputable def logMixingJumpGraph (r : ℝ) : Set ℝ :=
     if r < 1 / 2 then {logMixingDeriv r - 1}
     else if 1 / 2 < r then {logMixingDeriv r + 1} else Icc (-1) 1
   else ∅
+
 /-- Definitional unfolding of `MonotoneOperator.logMixingJumpGraph`. -/
 theorem logMixingJumpGraph_def (r : ℝ) :
     logMixingJumpGraph r =
@@ -817,6 +858,7 @@ theorem logMixingJumpGraph_def (r : ℝ) :
         if r < 1 / 2 then {logMixingDeriv r - 1}
         else if 1 / 2 < r then {logMixingDeriv r + 1} else Icc (-1) 1
       else ∅ := rfl
+
 /-- The effective domain of `logMixingJumpGraph` is `(0, 1)`. -/
 theorem effectiveDomain_logMixingJumpGraph :
     effectiveDomain logMixingJumpGraph = Ioo (0 : ℝ) 1 := by
@@ -825,6 +867,7 @@ theorem effectiveDomain_logMixingJumpGraph :
   · simp only [hr, ↓reduceIte, iff_true]
     split_ifs <;> first | exact singleton_nonempty _ | exact nonempty_Icc.mpr (by norm_num)
   · simp [hr]
+
 /-- `logMixingJumpGraph` is maximally monotone on $\mathbb{R}$. -/
 theorem isMaximalMonotone_logMixingJumpGraph : IsMaximalMonotone logMixingJumpGraph := by
   have hmid : logMixingDeriv (1 / 2 : ℝ) = 0 := by simp only [logMixingDeriv_apply]; norm_num
@@ -896,6 +939,7 @@ theorem exists_nontrivial_multivalued_singular_graph :
   · rw [logMixingJumpGraph_def]
     simp only [show (1 / 2 : ℝ) ∈ Ioo (0 : ℝ) 1 from ⟨by norm_num, by norm_num⟩, ↓reduceIte,
       lt_irrefl, mem_Icc]; norm_num
+
 /-- Negative / sharpness witness: a monotone graph on `(0, 1)` whose domain is `(0, 1)` but which
 fails to blow up at the endpoints is not maximally monotone. -/
 theorem exists_nontrivial_setMonotone_effectiveDomain_Ioo_not_maximal :

@@ -119,29 +119,39 @@ variable {R A : Type*}
 
 /-- Canonical bijection from `A` to `NormSkewAlg R A`. -/
 @[expose] def toNormSkew (R : Type*) {A : Type*} : A ≃ NormSkewAlg R A := Equiv.refl A
+
 /-- Canonical bijection from `NormSkewAlg R A` to `A`. -/
 @[expose] def ofNormSkew {R A : Type*} : NormSkewAlg R A ≃ A := Equiv.refl _
+
 /-- Unwrapping after wrapping in `NormSkewAlg R A` is the identity. -/
 @[simp, grind =] theorem ofNormSkew_toNormSkew (a : A) : ofNormSkew (toNormSkew R a) = a := rfl
+
 /-- Wrapping after unwrapping in `NormSkewAlg R A` is the identity. -/
 @[simp, grind =] theorem toNormSkew_ofNormSkew (a : NormSkewAlg R A) :
     toNormSkew R (ofNormSkew a) = a := rfl
+
 /-- Extensionality for `NormSkewAlg R A` via `ofNormSkew`. -/
 @[ext] theorem ext {a b : NormSkewAlg R A} (h : ofNormSkew a = ofNormSkew b) : a = b := h
 
 /-- `Nontrivial` transfers to `NormSkewAlg R A`. -/
 instance instNontrivial [Nontrivial A] : Nontrivial (NormSkewAlg R A) := ‹Nontrivial A›
+
 /-- `Subsingleton` transfers to `NormSkewAlg R A`. -/
 instance instSubsingleton [Subsingleton A] : Subsingleton (NormSkewAlg R A) := ‹Subsingleton A›
+
 /-- Default inhabited witness on `NormSkewAlg R A`. -/
 instance instInhabited [Inhabited A] : Inhabited (NormSkewAlg R A) := ‹Inhabited A›
+
 /-- Additive commutative group structure on `NormSkewAlg R A` inherited from `A`. -/
 instance instAddCommGroup [AddCommGroup A] : AddCommGroup (NormSkewAlg R A) := ‹AddCommGroup A›
+
 /-- Scalar action on `NormSkewAlg R A` inherited from `A`. -/
 instance instSMul {S : Type*} [SMul S A] : SMul S (NormSkewAlg R A) := ‹SMul S A›
+
 /-- `Module` structure on `NormSkewAlg R A` inherited from `A`. -/
 instance instModule {S : Type*} [Semiring S] [AddCommGroup A] [Module S A] :
     Module S (NormSkewAlg R A) := ‹Module S A›
+
 /-- Normalized skew-symmetrized bracket `⁅x, y⁆ = ⅟(2 : R) • (x * y - y * x)` on
 `NormSkewAlg R A`. -/
 instance instBracket [CommRing R] [Invertible (2 : R)] [Sub A] [Mul A] [SMul R A] :
@@ -150,56 +160,71 @@ instance instBracket [CommRing R] [Invertible (2 : R)] [Sub A] [Mul A] [SMul R A
 
 /-- Wrapping `0` into `NormSkewAlg R A`. -/
 @[simp, grind =] theorem toNormSkew_zero [AddCommGroup A] : toNormSkew R (0 : A) = 0 := rfl
+
 /-- Unwrapping `0` from `NormSkewAlg R A`. -/
 @[simp, grind =] theorem ofNormSkew_zero [AddCommGroup A] :
     ofNormSkew (0 : NormSkewAlg R A) = 0 := rfl
+
 /-- Wrapping addition into `NormSkewAlg R A`. -/
 @[simp, grind =] theorem toNormSkew_add [AddCommGroup A] (a b : A) :
     toNormSkew R (a + b) = toNormSkew R a + toNormSkew R b := rfl
+
 /-- Unwrapping addition from `NormSkewAlg R A`. -/
 @[simp, grind =] theorem ofNormSkew_add [AddCommGroup A] (a b : NormSkewAlg R A) :
     ofNormSkew (a + b) = ofNormSkew a + ofNormSkew b := rfl
+
 /-- Wrapping negation into `NormSkewAlg R A`. -/
 @[simp, grind =] theorem toNormSkew_neg [AddCommGroup A] (a : A) :
     toNormSkew R (-a) = -toNormSkew R a := rfl
+
 /-- Unwrapping negation from `NormSkewAlg R A`. -/
 @[simp, grind =] theorem ofNormSkew_neg [AddCommGroup A] (a : NormSkewAlg R A) :
     ofNormSkew (-a) = -ofNormSkew a := rfl
+
 /-- Wrapping subtraction into `NormSkewAlg R A`. -/
 @[simp, grind =] theorem toNormSkew_sub [AddCommGroup A] (a b : A) :
     toNormSkew R (a - b) = toNormSkew R a - toNormSkew R b := rfl
+
 /-- Unwrapping subtraction from `NormSkewAlg R A`. -/
 @[simp, grind =] theorem ofNormSkew_sub [AddCommGroup A] (a b : NormSkewAlg R A) :
     ofNormSkew (a - b) = ofNormSkew a - ofNormSkew b := rfl
+
 /-- Wrapping scalar multiplication into `NormSkewAlg R A`. -/
 @[simp, grind =] theorem toNormSkew_smul {S : Type*} [SMul S A] (s : S) (a : A) :
     toNormSkew R (s • a) = s • toNormSkew R a := rfl
+
 /-- Unwrapping scalar multiplication from `NormSkewAlg R A`. -/
 @[simp, grind =] theorem ofNormSkew_smul {S : Type*} [SMul S A] (s : S) (a : NormSkewAlg R A) :
     ofNormSkew (s • a) = s • ofNormSkew a := rfl
+
 /-- Explicit formula for the bracket on `NormSkewAlg R A`. -/
 theorem bracket_def [CommRing R] [Invertible (2 : R)] [Sub A] [Mul A] [SMul R A]
     (a b : NormSkewAlg R A) :
     ⁅a, b⁆ =
       toNormSkew R (⅟(2 : R) • (ofNormSkew a * ofNormSkew b - ofNormSkew b * ofNormSkew a)) :=
   rfl
+
 /-- Unwrapping a bracket in `NormSkewAlg R A` into the normalized commutator in `A`. -/
 @[simp, grind =] theorem ofNormSkew_bracket [CommRing R] [Invertible (2 : R)] [Sub A] [Mul A]
     [SMul R A] (a b : NormSkewAlg R A) :
     ofNormSkew ⁅a, b⁆ = ⅟(2 : R) • (ofNormSkew a * ofNormSkew b - ofNormSkew b * ofNormSkew a) :=
   rfl
+
 /-- Taking the bracket of wrapped elements in `NormSkewAlg R A` yields the wrapped normalized
 commutator. -/
 @[simp, grind =] theorem toNormSkew_bracket [CommRing R] [Invertible (2 : R)] [Sub A] [Mul A]
     [SMul R A] (a b : A) :
     ⁅toNormSkew R a, toNormSkew R b⁆ = toNormSkew R (⅟(2 : R) • (a * b - b * a)) := rfl
+
 /-- `R`-linear equivalence `A ≃ₗ[R] NormSkewAlg R A`. -/
 @[expose] def linearEquiv (R : Type*) [Semiring R] [AddCommGroup A] [Module R A] :
     A ≃ₗ[R] NormSkewAlg R A :=
   { toNormSkew R with map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 /-- Evaluation of `NormSkewAlg.linearEquiv R`. -/
 @[simp, grind =] theorem linearEquiv_apply [Semiring R] [AddCommGroup A] [Module R A] (a : A) :
     linearEquiv R a = toNormSkew R a := rfl
+
 /-- Evaluation of the inverse of `NormSkewAlg.linearEquiv R`. -/
 @[simp, grind =] theorem linearEquiv_symm_apply [Semiring R] [AddCommGroup A] [Module R A]
     (a : NormSkewAlg R A) : (linearEquiv R).symm a = ofNormSkew a := rfl
@@ -211,25 +236,32 @@ variable [CommRing R] [Invertible (2 : R)] [NonUnitalNonAssocRing A] [Module R A
 /-- Left additivity of the bracket on `NormSkewAlg R A`. -/
 theorem add_bracket (a b c : NormSkewAlg R A) : ⁅a + b, c⁆ = ⁅a, c⁆ + ⁅b, c⁆ := ext <| by
   simp only [ofNormSkew_bracket, ofNormSkew_add, add_mul, mul_add, ← smul_add]; congr 1; abel
+
 /-- Right additivity of the bracket on `NormSkewAlg R A`. -/
 theorem bracket_add (a b c : NormSkewAlg R A) : ⁅a, b + c⁆ = ⁅a, b⁆ + ⁅a, c⁆ := ext <| by
   simp only [ofNormSkew_bracket, ofNormSkew_add, add_mul, mul_add, ← smul_add]; congr 1; abel
+
 /-- The bracket on `NormSkewAlg R A` vanishes on equal arguments. -/
 theorem bracket_self (a : NormSkewAlg R A) : ⁅a, a⁆ = 0 := ext <| by simp
+
 /-- Skew-symmetry of the bracket on `NormSkewAlg R A`: `⁅a, b⁆ = -⁅b, a⁆`. -/
 theorem bracket_skew (a b : NormSkewAlg R A) : ⁅a, b⁆ = -⁅b, a⁆ := ext <| by
   simp only [ofNormSkew_bracket, ofNormSkew_neg, ← smul_neg]; congr 1; abel
+
 /-- Negation in the first argument of the bracket on `NormSkewAlg R A`. -/
 theorem neg_bracket (a b : NormSkewAlg R A) : ⁅-a, b⁆ = -⁅a, b⁆ := ext <| by
   simp only [ofNormSkew_bracket, ofNormSkew_neg, neg_mul, mul_neg, ← smul_neg]; congr 1; abel
+
 /-- Negation in the second argument of the bracket on `NormSkewAlg R A`. -/
 theorem bracket_neg (a b : NormSkewAlg R A) : ⁅a, -b⁆ = -⁅a, b⁆ := ext <| by
   simp only [ofNormSkew_bracket, ofNormSkew_neg, neg_mul, mul_neg, ← smul_neg]; congr 1; abel
+
 /-- Right `R`-linearity of the bracket on `NormSkewAlg R A`. -/
 theorem bracket_smul [IsScalarTower R A A] [SMulCommClass R A A]
     (r : R) (a b : NormSkewAlg R A) : ⁅a, r • b⁆ = r • ⁅a, b⁆ := ext <| by
   simp only [ofNormSkew_bracket, ofNormSkew_smul, mul_smul_comm, smul_mul_assoc, ← smul_sub,
     smul_smul, mul_comm (⅟(2 : R)) r]
+
 /-- Left `R`-linearity of the bracket on `NormSkewAlg R A`. -/
 theorem smul_bracket [IsScalarTower R A A] [SMulCommClass R A A]
     (r : R) (a b : NormSkewAlg R A) : ⁅r • a, b⁆ = r • ⁅a, b⁆ := ext <| by

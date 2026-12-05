@@ -72,6 +72,7 @@ theorem chebyshevQPoly_def (n : ℕ) :
     chebyshevQPoly (n + 2) = (2 - X) * chebyshevQPoly (n + 1) - chebyshevQPoly n - 2 := rfl
 
 @[simp, grind =] theorem chebyshevQPoly_zero : chebyshevQPoly 0 = 0 := rfl
+
 @[simp, grind =] theorem chebyshevQPoly_one : chebyshevQPoly 1 = -1 := rfl
 
 /-- Explicit low-degree value $q_2(s) = s - 4$. -/

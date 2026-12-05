@@ -267,8 +267,10 @@ lemma eval_map {ι L M : Type*} [Lattice L] [Lattice M] (φ : LatticeHom L M)
 
 @[simp, grind =] lemma subst_var {ι κ : Type*} (s : ι → LatticeTerm κ) (i : ι) :
     (var i).subst s = s i := rfl
+
 @[simp, grind =] lemma subst_sup {ι κ : Type*} (s : ι → LatticeTerm κ) (t₁ t₂ : LatticeTerm ι) :
     (sup t₁ t₂).subst s = sup (t₁.subst s) (t₂.subst s) := rfl
+
 @[simp, grind =] lemma subst_inf {ι κ : Type*} (s : ι → LatticeTerm κ) (t₁ t₂ : LatticeTerm ι) :
     (inf t₁ t₂).subst s = inf (t₁.subst s) (t₂.subst s) := rfl
 
@@ -326,6 +328,7 @@ lemma boolPairMap_def {L : Type*} (a b : L) (c : Bool) :
 
 @[simp, grind =] lemma boolPairMap_false {L : Type*} (a b : L) :
     boolPairMap a b false = a := rfl
+
 @[simp, grind =] lemma boolPairMap_true {L : Type*} (a b : L) :
     boolPairMap a b true = b := rfl
 

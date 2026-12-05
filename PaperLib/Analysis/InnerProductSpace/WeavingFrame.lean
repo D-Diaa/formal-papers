@@ -525,14 +525,17 @@ theorem isFundamentalSymmetry_kreinDiagFinTwoReal : IsFundamentalSymmetry kreinD
 def kreinStdBasisFinTwoReal : Fin 2 → EuclideanSpace ℝ (Fin 2)
   | 0 => WithLp.toLp 2 ![1, 0]
   | 1 => WithLp.toLp 2 ![0, 1]
+
 /-- Sign-flipped basis `(e₀, -e₁)` of `EuclideanSpace ℝ (Fin 2)`. -/
 def kreinFlippedBasisFinTwoReal : Fin 2 → EuclideanSpace ℝ (Fin 2)
   | 0 => WithLp.toLp 2 ![1, 0]
   | 1 => WithLp.toLp 2 ![0, -1]
+
 /-- Swapped basis `(e₁, e₀)` of `EuclideanSpace ℝ (Fin 2)`. -/
 def kreinSwappedBasisFinTwoReal : Fin 2 → EuclideanSpace ℝ (Fin 2)
   | 0 => WithLp.toLp 2 ![0, 1]
   | 1 => WithLp.toLp 2 ![1, 0]
+
 /-- Neutral frame `((1, 1), (1, -1))` in `(EuclideanSpace ℝ (Fin 2), kreinDiagFinTwoReal)`. -/
 def kreinNeutralFrameFinTwoReal : Fin 2 → EuclideanSpace ℝ (Fin 2)
   | 0 => WithLp.toLp 2 ![1, 1]

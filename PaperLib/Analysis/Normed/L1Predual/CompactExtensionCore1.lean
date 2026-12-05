@@ -523,7 +523,9 @@ def HasFiniteDimExtensionInto (X : Type u) [NormedAddCommGroup X] [NormedSpace �
 /-- A real normed space `X` has the *metric compact operator extension property from `X`* if for
 every isometric embedding `ι : X →ₗᵢ[ℝ] Z` into a real Banach space `Z`, every real Banach space
 `W`, and every compact linear operator `T : X →L[ℝ] W`, there exists a compact linear operator
-`T' : Z →L[ℝ] W` with `T' ∘ ι = T` and `‖T'‖ ≤ ‖T‖`. -/
+`T' : Z →L[ℝ] W` with `T' ∘ ι = T` and `‖T'‖ ≤ ‖T‖`.
+
+Only the definition is stated in this file; extension theorems from `X` are proved elsewhere. -/
 def HasMetricCompactExtensionFrom (X : Type u) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
   ∀ (Z : Type u) [NormedAddCommGroup Z] [NormedSpace ℝ Z] [CompleteSpace Z]
     (ι : X →ₗᵢ[ℝ] Z)
@@ -533,7 +535,9 @@ def HasMetricCompactExtensionFrom (X : Type u) [NormedAddCommGroup X] [NormedSpa
 
 /-- A real normed space `X` has the *compact operator extension property from `X`* if every compact
 linear operator from `X` into a real Banach space `W` extends to any ambient real Banach space `Z`
-with norm increased by at most a factor `1 + ε`. -/
+with norm increased by at most a factor `1 + ε`.
+
+Only the definition is stated in this file; extension theorems from `X` are proved elsewhere. -/
 def HasCompactExtensionFrom (X : Type u) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
   ∀ (Z : Type u) [NormedAddCommGroup Z] [NormedSpace ℝ Z] [CompleteSpace Z]
     (ι : X →ₗᵢ[ℝ] Z)

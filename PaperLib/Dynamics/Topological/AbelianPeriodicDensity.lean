@@ -271,6 +271,7 @@ namespace DualChar
 variable {d : ℕ} {X : Type*} [CommGroup X] [TopologicalSpace X]
 
 @[simp] lemma toChar_ofChar (χ : PontryaginDual X) : toChar (ofChar (d := d) χ) = χ := rfl
+
 @[simp] lemma ofChar_toChar (x : DualChar d X) : ofChar (toChar x) = x := rfl
 
 lemma toChar_injective : Function.Injective (toChar (d := d) (X := X)) :=
@@ -300,18 +301,26 @@ noncomputable instance instAddCommGroup : AddCommGroup (DualChar d X) where
   zsmul_neg' n a := DualChar.ext (zpow_negSucc _ n)
 
 @[simp] lemma toChar_zero : toChar (0 : DualChar d X) = 1 := rfl
+
 @[simp] lemma toChar_add (x y : DualChar d X) : toChar (x + y) = toChar x * toChar y := rfl
+
 @[simp] lemma toChar_neg (x : DualChar d X) : toChar (-x) = (toChar x)⁻¹ := rfl
+
 @[simp] lemma toChar_sub (x y : DualChar d X) : toChar (x - y) = toChar x / toChar y := rfl
+
 @[simp] lemma ofChar_one : ofChar (d := d) (1 : PontryaginDual X) = 0 := rfl
+
 @[simp] lemma ofChar_mul (χ ψ : PontryaginDual X) :
     ofChar (d := d) (χ * ψ) = ofChar χ + ofChar ψ := rfl
+
 @[simp] lemma ofChar_inv (χ : PontryaginDual X) :
     ofChar (d := d) χ⁻¹ = -ofChar χ := rfl
+
 @[simp] lemma toChar_nsmul (n : ℕ) (x : DualChar d X) : toChar (n • x) = (toChar x) ^ n := by
   induction n with
   | zero => simp
   | succ n ih => rw [add_nsmul, one_nsmul, toChar_add, ih, pow_succ]
+
 @[simp] lemma toChar_zsmul (n : ℤ) (x : DualChar d X) : toChar (n • x) = (toChar x) ^ n := by
   induction n using Int.induction_on with
   | zero => simp

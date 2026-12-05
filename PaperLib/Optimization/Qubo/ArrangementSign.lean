@@ -69,12 +69,14 @@ def affineTrichotomyZero (n : ℕ) :
     AlgProg (AffineArrangementInput n 0) ℝ (List ((Fin n → Bool) × (Fin n → Bool))) :=
   (evalFinVec n fun i ↦ cmpLt (.const 0) (.input (Sum.inr i))).bind fun vp ↦
     (evalFinVec n fun i ↦ cmpLt (.input (Sum.inr i)) (.const 0)).bind fun vn ↦ .ret [(vp, vn)]
+
 /-- Reconstructs the pre-hit open-cell trichotomy pair along `+e_{last}` from an on-hyperplane
 trichotomy pair `(vp, vn)` and the sign vectors `(posLast, negLast)` of the last column. -/
 def preHitPair {n : ℕ} (posLast negLast : Fin n → Bool)
     (p : (Fin n → Bool) × (Fin n → Bool)) : (Fin n → Bool) × (Fin n → Bool) :=
   (fun i ↦ p.1 i || (!p.1 i && !p.2 i && negLast i),
    fun i ↦ p.2 i || (!p.1 i && !p.2 i && posLast i))
+
 /-- Subprogram computing the eliminated `r' × n` matrix operands
 `a_{s, i} - (a_{s, i₀} / a_{k, i₀}) a_{k, i}` when pivoting row `k` on hyperplane `i₀`. -/
 def elimRowProg (n r' : ℕ) (i₀ : Fin n) (k : Fin (r' + 1)) :
@@ -84,6 +86,7 @@ def elimRowProg (n r' : ℕ) (i₀ : Fin n) (k : Fin (r' + 1)) :
     (divOp (.input (Sum.inl (k.succAbove s, i₀))) (.input (Sum.inl (k, i₀)))).bind fun q ↦
       (mulOp q (.input (Sum.inl (k, i)))).bind fun prod ↦
         subOp (.input (Sum.inl (k.succAbove s, i))) prod
+
 /-- Subprogram computing the eliminated offset operands `b_i - (b_{i₀} / a_{k, i₀}) a_{k, i}`
 when pivoting row `k` on hyperplane `i₀`. -/
 def elimOffsetProg (n r' : ℕ) (i₀ : Fin n) (k : Fin (r' + 1)) :
@@ -93,6 +96,7 @@ def elimOffsetProg (n r' : ℕ) (i₀ : Fin n) (k : Fin (r' + 1)) :
     (divOp (.input (Sum.inr i₀)) (.input (Sum.inl (k, i₀)))).bind fun qb ↦
       (mulOp qb (.input (Sum.inl (k, i)))).bind fun prodb ↦
         subOp (.input (Sum.inr i)) prodb
+
 /-- Single coordinate-elimination subprogram along `(i₀, k)` in `affineTrichotomyStep`, solving
 `L_{i₀}(w) = 0` for `w_k` when `a k i₀ ≠ 0` and emitting both on-hyperplane and pre-hit pairs. -/
 def affineElimStep (n r' : ℕ)
@@ -108,6 +112,7 @@ def affineElimStep (n r' : ℕ)
             (substProg (Sum.elim (fun p ↦ a' p.1 p.2) b') sub).bind fun elimPairs ↦
               .ret (elimPairs ++ elimPairs.map (preHitPair posLast negLast) ++ acc)
       else .ret acc
+
 /-- One recursive dimensional-reduction step from `r' + 1` dimensions to `r'` dimensions, combining
 (a) the ray `t → +∞` along `Fin.last r'` with (b) coordinate elimination along every
 non-degenerate pair `(i₀, k)` emitting both on-hyperplane and pre-hit trichotomy pairs. -/
@@ -123,6 +128,7 @@ def affineTrichotomyStep (n r' : ℕ)
            fun i ↦ if posLast i then false else if negLast i then true else p.2 i)
         forFin n (fun i₀ acc₀ ↦
           forFin (r' + 1) (affineElimStep n r' sub posLast negLast i₀) acc₀) rayOut
+
 /-- Recursive algebraic program enumerating trichotomy sign-vector pairs
 `(affineSignVec a b w, affineSignVec (-a) (-b) w)` of an `n`-hyperplane affine arrangement in
 `ℝ^r`. -/
@@ -131,12 +137,14 @@ def affineTrichotomyProg (n : ℕ) : (r : ℕ) →
   | 0 => affineTrichotomyZero n
   | 1 => affineTrichotomyOneDim n
   | r' + 2 => affineTrichotomyStep n (r' + 1) (affineTrichotomyProg n (r' + 1))
+
 /-- Recursive polynomial length bounding constants `(C_r, D_r)` for `affineSignProg n r`, giving
 output length at most `C_r * n ^ r + D_r`. -/
 def affineSignLenConst : ℕ → ℕ × ℕ
   | 0 => (0, 1) | 1 => (2, 1)
   | r' + 2 => let cd := affineSignLenConst (r' + 1)
       (2 * (r' + 2) * cd.1 + cd.1 + 2 * (r' + 2) * cd.2, cd.1 + 2 * (r' + 2) * cd.2 + cd.2)
+
 /-- Recursive polynomial-logarithmic depth bounding constants `(K_r, L_r)` for `affineSignProg n r`
 (`r ≥ 1`), giving tree depth at most `K_r * n ^ r * Nat.clog 2 (n + 2) + L_r` (`n` at `r = 0`). -/
 def affineSignDepthConst : ℕ → ℕ × ℕ
@@ -144,11 +152,13 @@ def affineSignDepthConst : ℕ → ℕ × ℕ
   | r' + 2 => let kl := affineSignDepthConst (r' + 1)
       (2 + kl.1 + 2 * (r' + 2) + 3 * (r' + 2) ^ 2 + (r' + 2) * kl.1 + (r' + 2) * kl.2,
        2 + kl.2 + 2 * (r' + 2) + 3 * (r' + 2) ^ 2 + (r' + 2) * kl.2)
+
 /-- Recursive algebraic computation tree program enumerating all realizable Boolean sign vectors
 `affineSignVec a b w` of an `n`-hyperplane affine arrangement in `ℝ^r`. -/
 def affineSignProg (n : ℕ) : (r : ℕ) → AlgProg (AffineArrangementInput n r) ℝ (List (Fin n → Bool))
   | 0 => (evalFinVec n fun i ↦ cmpLt (.const 0) (.input (Sum.inr i))).bind fun v ↦ .ret [v]
   | r' + 1 => (affineTrichotomyProg n (r' + 1)).bind fun ps ↦ .ret (ps.map Prod.fst)
+
 private lemma forFin_subset_of_step_subset {ι K α : Type*} [Field K] [LinearOrder K] {m : ℕ}
     {step : Fin m → List α → AlgProg ι K (List α)} (x : ι → K)
     (hmono : ∀ i acc k' env', acc ⊆ ((step i acc).runAux x k' env').1)
@@ -162,6 +172,7 @@ private lemma forFin_subset_of_step_subset {ι K α : Type*} [Field K] [LinearOr
     rw [forFin_succ, AlgProg.runAux_bind]; set r1 := (step 0 init).runAux x k env
     have ih' := @ih (fun i ↦ step i.succ) (fun i ↦ hmono i.succ) r1.1 r1.2.1 r1.2.2
     exact ⟨List.Subset.trans (hmono 0 init k env) ih'.1, Fin.cases ⟨k, env, init, ih'.1⟩ ih'.2⟩
+
 private lemma forFin_length_le_of_step_le {ι K α : Type*} [Field K] [LinearOrder K] {m B : ℕ}
     {step : Fin m → List α → AlgProg ι K (List α)} (x : ι → K)
     (hlen : ∀ i acc k' env', ((step i acc).runAux x k' env').1.length ≤ acc.length + B)
@@ -176,6 +187,7 @@ private lemma forFin_length_le_of_step_le {ι K α : Type*} [Field K] [LinearOrd
     calc ((forFin m (fun i ↦ step i.succ) r1.1).runAux x r1.2.1 r1.2.2).1.length
         ≤ r1.1.length + m * B := h2
       _ ≤ init.length + (m + 1) * B := by linarith [show (m + 1) * B = B + m * B by ring]
+
 private lemma elimCell_runAux_spec {ι : Type*} (o₁ o₂ o₃ o₄ : AlgOperand ι ℝ)
     (x : ι → ℝ) (k : ℕ) (env : ℕ → ℝ) (h1 : ∀ id, o₁ ≠ .var id) (h2 : ∀ id, o₂ ≠ .var id)
     (h3 : ∀ id, o₃ ≠ .var id) (h4 : ∀ id, o₄ ≠ .var id) :
@@ -184,6 +196,7 @@ private lemma elimCell_runAux_spec {ι : Type*} (o₁ o₂ o₃ o₄ : AlgOperan
       o₄.eval x env - (o₁.eval x env / o₂.eval x env) * o₃.eval x env := by
   cases o₁ <;> cases o₂ <;> cases o₃ <;> cases o₄ <;>
     simp_all [AlgProg.runAux_bind, runAux_divOp, runAux_mulOp, runAux_subOp]
+
 private lemma eval_elim_row_and_offset (n r' : ℕ) (a : Fin (r' + 1) → Fin n → ℝ) (b : Fin n → ℝ)
     (i₀ : Fin n) (k : Fin (r' + 1)) (k₂ : ℕ) (env₂ : ℕ → ℝ) :
     let x := Sum.elim (fun p : Fin (r' + 1) × Fin n ↦ a p.1 p.2) b
@@ -235,6 +248,7 @@ private lemma eval_elim_row_and_offset (n r' : ℕ) (a : Fin (r' + 1) → Fin n 
   refine ⟨fun s i ↦ ?_, hb_res⟩; obtain ⟨hva, heva⟩ := ha_res s i
   exact ⟨hva.mono (AlgProg.le_runAux_reg _ x _ _),
     (AlgOperand.eval_congr_env hva fun j hj ↦ AlgProg.runAux_env_eq_of_lt _ x _ _ hj).trans heva⟩
+
 private lemma affineElimStep_runAux_active (n r' : ℕ)
     (sub : AlgProg (AffineArrangementInput n r') ℝ (List ((Fin n → Bool) × (Fin n → Bool))))
     (posLast negLast : Fin n → Bool) (a : Fin (r' + 1) → Fin n → ℝ) (b : Fin n → ℝ)
@@ -272,6 +286,7 @@ private lemma affineElimStep_runAux_active (n r' : ℕ)
   · exfalso; apply hcond
     exact (congrArg₂ (· || ·) (decide_eq_decide.mpr Iff.rfl)
       (decide_eq_decide.mpr Iff.rfl)).trans hne_bool
+
 private lemma hasSafeExecFrom_affineTrichotomyStep (n r' : ℕ)
     {sub : AlgProg (AffineArrangementInput n r') ℝ (List ((Fin n → Bool) × (Fin n → Bool)))}
     (hsub : ∀ (a' : Fin r' → Fin n → ℝ) (b' : Fin n → ℝ) (k : ℕ) (env : ℕ → ℝ),
@@ -337,9 +352,11 @@ private lemma hasSafeExecFrom_affineTrichotomyStep (n r' : ℕ)
       exact hsub (fun s i ↦ (r_a.1 s i).eval x r_b.2.2)
         (fun i ↦ (r_b.1 i).eval x r_b.2.2) r_b.2.1 r_b.2.2
     · exact (AlgProg.hasSafeExecFrom_ret _ _ _ _).mpr trivial
+
 private lemma neg_affine_sum {r : ℕ} (w : Fin r → ℝ) (a : Fin r → ℝ) (b : ℝ) :
     (∑ s : Fin r, w s * -a s) + -b = -((∑ s : Fin r, w s * a s) + b) := by
   simp only [mul_neg, Finset.sum_neg_distrib]; ring
+
 private lemma elim_coord_identity {n r' : ℕ} (a : Fin (r' + 1) → Fin n → ℝ) (b : Fin n → ℝ)
     (i₀ : Fin n) (k : Fin (r' + 1)) (hne : a k i₀ ≠ 0) {w : Fin (r' + 1) → ℝ}
     (hzero : (∑ s : Fin (r' + 1), w s * a s i₀) + b i₀ = 0) (i : Fin n) :
@@ -358,6 +375,7 @@ private lemma elim_coord_identity {n r' : ℕ} (a : Fin (r' + 1) → Fin n → �
       Finset.sum_congr rfl fun _ _ ↦ by ring
     rw [hsum, ← Finset.mul_sum]; ring
   rw [hwk, neg_div, neg_mul]; simp only [mul_sub, Finset.sum_sub_distrib]; linarith [hcancel]
+
 private lemma preHit_coord_formula {Lw LwStar as0 τ : ℝ} (hL : LwStar = Lw + τ * as0) (hτ : 0 < τ)
     (hno0 : Lw = 0 → as0 = 0) (hmin_pos : Lw < 0 → 0 < as0 → LwStar ≤ 0)
     (hmin_neg : 0 < Lw → as0 < 0 → 0 ≤ LwStar) :
@@ -379,6 +397,7 @@ private lemma preHit_coord_formula {Lw LwStar as0 τ : ℝ} (hL : LwStar = Lw + 
       rcases lt_or_eq_of_le hls with hpos_s | hzero_s
       · simp [hpos_s, has]
       · simp [← hzero_s, has]
+
 private lemma exists_ray_hit_hyperplane {n r' : ℕ} (a : Fin (r' + 1) → Fin n → ℝ) (b : Fin n → ℝ)
     (w : Fin (r' + 1) → ℝ)
     (hno_nz : ∀ i : Fin n, (∃ k : Fin (r' + 1), a k i ≠ 0) →
@@ -453,6 +472,7 @@ private lemma exists_ray_hit_hyperplane {n r' : ℕ} (a : Fin (r' + 1) → Fin n
     rw [hneg_lt1, hneg_lt2, hneg_lt3]
     cases decide (L wStar i < 0) <;> cases decide (0 < L wStar i) <;> cases decide (0 <
       a s₀ i) <;> rfl
+
 private lemma rayOut_coord_of_no_hit {n r' : ℕ} (a : Fin (r' + 1) → Fin n → ℝ) (b : Fin n → ℝ)
     (w : Fin (r' + 1) → ℝ)
     (hno_nz : ∀ i : Fin n, (∃ k : Fin (r' + 1), a k i ≠ 0) →
@@ -478,6 +498,7 @@ private lemma rayOut_coord_of_no_hit {n r' : ℕ} (a : Fin (r' + 1) → Fin n �
         w (Fin.last r') * a (Fin.last r') i + b i < 0 :=
       fun hn ↦ (hhit i).1 (by simpa [Fin.sum_univ_castSucc, add_assoc] using hn) hpos
     simp [hpos, lt_of_le_of_ne (not_lt.mp hnot_neg) (Ne.symm hne_sum)]
+
 private lemma mem_runAux_affineTrichotomyStep (n r' : ℕ)
     {sub : AlgProg (AffineArrangementInput n r') ℝ (List ((Fin n → Bool) × (Fin n → Bool)))}
     (hsub : ∀ (a' : Fin r' → Fin n → ℝ) (b' : Fin n → ℝ) (w' : Fin r' → ℝ) (k : ℕ) (env : ℕ → ℝ),
@@ -611,6 +632,7 @@ private lemma mem_runAux_affineTrichotomyStep (n r' : ℕ)
               simp only [Fin.sum_univ_castSucc, add_assoc] at hneg_eq ⊢
               rw [hneg_eq]; linarith
             simp only [hpos, decide_true, ↓reduceIte]; exact (decide_eq_false hneg_neg).symm
+
 private lemma length_runAux_affineTrichotomyStep_le (n r' : ℕ)
     {sub : AlgProg (AffineArrangementInput n r') ℝ (List ((Fin n → Bool) × (Fin n →
       Bool)))} {LSub : ℕ}
@@ -656,6 +678,7 @@ private lemma length_runAux_affineTrichotomyStep_le (n r' : ℕ)
   simp only [List.length_map] at htot
   change ((forFin n (fun i₀ ↦ forFin (r' + 1) (affineElimStep n r' sub r₁.1 r₂.1 i₀))
     (r₃.1.map _)).runAux x r₃.2.1 r₃.2.2).1.length ≤ _; omega
+
 private lemma hasDepthLe_affineTrichotomyStep (n r' : ℕ)
     {sub : AlgProg (AffineArrangementInput n r') ℝ (List ((Fin n → Bool) × (Fin n → Bool)))}
     {dSub : ℕ} (hsub : sub.HasDepthLe dSub) :
@@ -692,15 +715,18 @@ private lemma hasDepthLe_affineTrichotomyStep (n r' : ℕ)
   exact h1.bind fun posLast ↦ h2.bind fun negLast ↦ (hasDepthLe_substProg _ hsub).bind fun _ ↦
     hasDepthLe_forFin _ fun i₀ acc₀ ↦ hasDepthLe_forFin acc₀ fun k acc ↦
       hstep posLast negLast i₀ k acc
+
 private lemma pow_succ_le_pow_succ_succ (n k : ℕ) : n ^ (k + 1) ≤ n ^ (k + 2) := by
   cases n with | zero => simp | succ m =>
     have : (m + 1) ^ (k + 1) * 1 ≤ (m + 1) ^ (k + 1) * (m + 1) := Nat.mul_le_mul_left _ (by omega)
     simp [pow_succ]
+
 private lemma self_le_pow_mul_clog_add_one (n e : ℕ) (he : e ≠ 0) :
     n ≤ n ^ e * Nat.clog 2 (n + 2) + 1 := by
   cases n with | zero => simp | succ m =>
     have hp := Nat.le_self_pow he (m + 1)
     have hm := Nat.mul_le_mul_left ((m + 1) ^ e) (clog_two_add_two_pos (m + 1)); omega
+
 private lemma mem_runAux_affineTrichotomyProg (n r : ℕ) (a : Fin r → Fin n → ℝ) (b : Fin n → ℝ)
     (w : Fin r → ℝ) (k : ℕ) (env : ℕ → ℝ) :
     (affineSignVec a b w, affineSignVec (-a) (-b) w) ∈
@@ -732,6 +758,7 @@ private lemma mem_runAux_affineTrichotomyProg (n r : ℕ) (a : Fin r → Fin n �
     | succ r'' =>
       rw [affineTrichotomyProg]; exact mem_runAux_affineTrichotomyStep n (r'' + 1)
         (fun a' b' w' k' env' ↦ ih a' b' w' k' env') a b w k env
+
 private lemma hasSafeExecFrom_affineTrichotomyProg (n r : ℕ) (a : Fin r → Fin n → ℝ) (b : Fin n → ℝ)
     (k : ℕ) (env : ℕ → ℝ) :
     (affineTrichotomyProg n r).HasSafeExecFrom k (Sum.elim (fun p ↦ a p.1 p.2) b) env := by
@@ -748,6 +775,7 @@ private lemma hasSafeExecFrom_affineTrichotomyProg (n r : ℕ) (a : Fin r → Fi
     | succ r'' =>
       rw [affineTrichotomyProg]; exact hasSafeExecFrom_affineTrichotomyStep n (r'' + 1)
         (fun a' b' k' env' ↦ ih a' b' k' env') a b k env
+
 private lemma length_runAux_affineTrichotomyProg_le (n r : ℕ) (a : Fin r → Fin n → ℝ)
     (b : Fin n → ℝ) (k : ℕ) (env : ℕ → ℝ) :
     ((affineTrichotomyProg n r).runAux (Sum.elim (fun p ↦ a p.1 p.2) b) k env).1.length ≤
@@ -779,6 +807,7 @@ private lemma length_runAux_affineTrichotomyProg_le (n r : ℕ) (a : Fin r → F
         have hmul := Nat.mul_le_mul_left (2 * (r'' + 2) * D) hn
         linarith
       simp only [affineSignLenConst]; linarith
+
 private lemma hasDepthLe_affineTrichotomyProg (n r : ℕ) :
     (affineTrichotomyProg n r).HasDepthLe
       ((affineSignDepthConst r).1 * n ^ r * Nat.clog 2 (n + 2) +
@@ -831,6 +860,7 @@ private lemma hasDepthLe_affineTrichotomyProg (n r : ℕ) :
             (3 * (r'' + 2) ^ 2 * M + 3 * (r'' + 2) ^ 2) + (r'' + 2) * K * M +
             ((r'' + 2) * L * M + (r'' + 2) * L) := by dsimp only [M]; ring
       rw [hrhs]; linarith
+
 private lemma mem_runAux_affineSignProg (n r : ℕ) (a : Fin r → Fin n → ℝ) (b : Fin n → ℝ)
     (w : Fin r → ℝ) (k : ℕ) (env : ℕ → ℝ) :
     affineSignVec a b w ∈ ((affineSignProg n r).runAux (Sum.elim (fun p ↦
@@ -848,6 +878,7 @@ private lemma mem_runAux_affineSignProg (n r : ℕ) (a : Fin r → Fin n → ℝ
     rw [affineSignProg, AlgProg.runAux_bind, AlgProg.runAux_ret]
     exact List.mem_map.mpr ⟨(affineSignVec a b w, affineSignVec (-a) (-b) w),
       mem_runAux_affineTrichotomyProg n (r' + 1) a b w k env, rfl⟩
+
 private lemma hasSafeExecFrom_affineSignProg (n r : ℕ) (a : Fin r → Fin n → ℝ) (b : Fin n → ℝ)
     (k : ℕ) (env : ℕ → ℝ) :
     (affineSignProg n r).HasSafeExecFrom k (Sum.elim (fun p ↦ a p.1 p.2) b) env := by
@@ -860,6 +891,7 @@ private lemma hasSafeExecFrom_affineSignProg (n r : ℕ) (a : Fin r → Fin n �
     rw [affineSignProg, AlgProg.hasSafeExecFrom_bind]
     exact ⟨hasSafeExecFrom_affineTrichotomyProg n (r' + 1) a b k env,
       (AlgProg.hasSafeExecFrom_ret _ _ _ _).mpr trivial⟩
+
 private lemma length_runAux_affineSignProg_le (n r : ℕ) (a : Fin r → Fin n → ℝ) (b : Fin n → ℝ)
     (k : ℕ) (env : ℕ → ℝ) :
     ((affineSignProg n r).runAux (Sum.elim (fun p ↦ a p.1 p.2) b) k env).1.length ≤
@@ -869,22 +901,26 @@ private lemma length_runAux_affineSignProg_le (n r : ℕ) (a : Fin r → Fin n �
   | succ r' =>
     rw [affineSignProg, AlgProg.runAux_bind, AlgProg.runAux_ret, List.length_map]
     exact length_runAux_affineTrichotomyProg_le n (r' + 1) a b k env
+
 /-- Completeness of `affineSignProg n r`: for every matrix `a : Fin r → Fin n → ℝ`, offset vector
 `b : Fin n → ℝ`, and point `w : Fin r → ℝ`, the Boolean sign vector `affineSignVec a b w` belongs
 to the list evaluated by `affineSignProg n r`. -/
 theorem mem_eval_affineSignProg (n r : ℕ) (a : Fin r → Fin n → ℝ) (b : Fin n → ℝ) (w : Fin r → ℝ) :
     affineSignVec a b w ∈ (affineSignProg n r).eval (Sum.elim (fun p ↦ a p.1 p.2) b) := by
   rw [AlgProg.eval_apply]; exact mem_runAux_affineSignProg n r a b w 0 (fun _ ↦ 0)
+
 /-- Unconditional division safety of `affineSignProg n r` on all real affine hyperplane
 arrangements. -/
 theorem hasSafeExec_affineSignProg (n r : ℕ) (a : Fin r → Fin n → ℝ) (b : Fin n → ℝ) :
     (affineSignProg n r).HasSafeExec (Sum.elim (fun p ↦ a p.1 p.2) b) :=
   AlgProg.hasSafeExec_iff.mpr (hasSafeExecFrom_affineSignProg n r a b 0 (fun _ ↦ 0))
+
 /-- Polynomial `O(n^r)` output cardinality bound for `affineSignProg n r`. -/
 theorem length_eval_affineSignProg_le (n r : ℕ) (a : Fin r → Fin n → ℝ) (b : Fin n → ℝ) :
     ((affineSignProg n r).eval (Sum.elim (fun p ↦ a p.1 p.2) b)).length ≤
       (affineSignLenConst r).1 * n ^ r + (affineSignLenConst r).2 := by
   rw [AlgProg.eval_apply]; exact length_runAux_affineSignProg_le n r a b 0 (fun _ ↦ 0)
+
 /-- Polynomial-logarithmic `O(n^r log n)` worst-case tree depth bound for `affineSignProg n r`
 (`n` when `r = 0`). -/
 theorem hasDepthLe_affineSignProg (n r : ℕ) :
@@ -901,13 +937,16 @@ theorem hasDepthLe_affineSignProg (n r : ℕ) :
     rw [affineSignProg]; have hd := hasDepthLe_affineTrichotomyProg n (r' + 1)
     simp only [Nat.succ_ne_zero, ↓reduceIte] at hd ⊢
     refine (hd.bind fun _ ↦ (AlgProg.hasDepthLe_ret _ 0).mpr trivial).mono (by omega)
+
 /-- Specialized `r = 0` depth bound `n` for `affineSignProg n 0`. -/
 lemma hasDepthLe_affineSignProg_zero (n : ℕ) : (affineSignProg n 0).HasDepthLe n := by
   simpa [affineSignDepthConst] using hasDepthLe_affineSignProg n 0
+
 /-- Specialized `r = 1` depth bound `12 * n * Nat.clog 2 (n + 2) + 6` for `affineSignProg n 1`. -/
 lemma hasDepthLe_affineSignProg_one (n : ℕ) :
     (affineSignProg n 1).HasDepthLe (12 * n * Nat.clog 2 (n + 2) + 6) := by
   simpa [affineSignDepthConst] using hasDepthLe_affineSignProg n 1
+
 /-- Specialized `r = 1` output cardinality bound `≤ 2 * n + 1` for `affineSignProg n 1`. -/
 lemma length_eval_affineSignProg_one_le (n : ℕ) (a : Fin 1 → Fin n → ℝ) (b : Fin n → ℝ) :
     ((affineSignProg n 1).eval (Sum.elim (fun p ↦ a p.1 p.2) b)).length ≤ 2 * n + 1 := by
@@ -935,24 +974,30 @@ def homogSignProg (n : ℕ) : (r : ℕ) → AlgProg (Fin r × Fin n) ℝ (List (
                 negLastOps)
               (affineSignProg n (r' + 1))).bind fun listNeg ↦
               .ret (listZero ++ listPos ++ listNeg)
+
 /-- Recursive polynomial length constants `(M_r, N_r)` for `homogSignProg n r` (`r ≥ 2`). -/
 def homogSignLenConst : ℕ → ℕ × ℕ
   | 0 => (0, 1) | 1 => (0, 3)
   | r' + 2 => let mn := homogSignLenConst (r' + 1); let cd := affineSignLenConst (r' + 1)
       (mn.1 + 2 * cd.1, mn.1 + mn.2 + 2 * cd.2)
+
 /-- Explicit output cardinality bound for `homogSignProg n r`: `1` for `r = 0`, `3` for `r = 1`,
 and `M_r * n ^ (r - 1) + N_r` for `r ≥ 2`. -/
 def homogSignLenBound (n : ℕ) : ℕ → ℕ
   | 0 => 1 | 1 => 3
   | r' + 2 => (homogSignLenConst (r' + 2)).1 * n ^ (r' + 1) + (homogSignLenConst (r' + 2)).2
+
 /-- Evaluation of `homogSignLenBound n 0`. -/
 @[simp] lemma homogSignLenBound_zero (n : ℕ) : homogSignLenBound n 0 = 1 := rfl
+
 /-- Evaluation of `homogSignLenBound n 1`. -/
 @[simp] lemma homogSignLenBound_one (n : ℕ) : homogSignLenBound n 1 = 3 := rfl
+
 /-- Evaluation of `homogSignLenBound n (r + 2)`. -/
 @[simp] lemma homogSignLenBound_add_two (n r : ℕ) :
     homogSignLenBound n (r + 2) =
       (homogSignLenConst (r + 2)).1 * n ^ (r + 1) + (homogSignLenConst (r + 2)).2 := rfl
+
 /-- Recursive polynomial-logarithmic depth constants `(P_r, Q_r)` for `homogSignProg n r`
 (`r ≥ 2`). -/
 def homogSignDepthConst : ℕ → ℕ × ℕ
@@ -960,6 +1005,7 @@ def homogSignDepthConst : ℕ → ℕ × ℕ
   | 2 => (3 + 2 * (affineSignDepthConst 1).1, 3 + 2 * (affineSignDepthConst 1).2)
   | r'' + 3 => let pq := homogSignDepthConst (r'' + 2); let kl := affineSignDepthConst (r'' + 2)
       (1 + pq.1 + 2 * kl.1, 1 + pq.2 + 2 * kl.2)
+
 /-- Explicit worst-case tree depth bound for `homogSignProg n r`: `0` for `r = 0`, `2 * n` for
 `r = 1`, and `P_r * n ^ (r - 1) * Nat.clog 2 (n + 2) + Q_r` for `r ≥ 2`. -/
 def homogSignDepthBound (n : ℕ) : ℕ → ℕ
@@ -967,15 +1013,19 @@ def homogSignDepthBound (n : ℕ) : ℕ → ℕ
   | r' + 2 =>
       (homogSignDepthConst (r' + 2)).1 * n ^ (r' + 1) * Nat.clog 2 (n + 2) +
         (homogSignDepthConst (r' + 2)).2
+
 /-- Evaluation of `homogSignDepthBound n 0`. -/
 @[simp] lemma homogSignDepthBound_zero (n : ℕ) : homogSignDepthBound n 0 = 0 := rfl
+
 /-- Evaluation of `homogSignDepthBound n 1`. -/
 @[simp] lemma homogSignDepthBound_one (n : ℕ) : homogSignDepthBound n 1 = 2 * n := rfl
+
 /-- Evaluation of `homogSignDepthBound n (r + 2)`. -/
 @[simp] lemma homogSignDepthBound_add_two (n r : ℕ) :
     homogSignDepthBound n (r + 2) =
       (homogSignDepthConst (r + 2)).1 * n ^ (r + 1) * Nat.clog 2 (n + 2) +
         (homogSignDepthConst (r + 2)).2 := rfl
+
 private lemma homog_neg_sub_valid_and_eval (n r'' : ℕ) (u : Fin (r'' + 2) → Fin n → ℝ)
     (k : ℕ) (env : ℕ → ℝ) :
     let x := fun p : Fin (r'' + 2) × Fin n ↦ u p.1 p.2
@@ -1014,6 +1064,7 @@ private lemma homog_neg_sub_valid_and_eval (n r'' : ℕ) (u : Fin (r'' + 2) → 
       rw [AlgProg.runAux_env_eq_of_lt _ x _ _
         (lt_of_lt_of_le hj (AlgProg.le_runAux_reg _ x r_neg.2.1 r_neg.2.2)),
         AlgProg.runAux_env_eq_of_lt _ x r_neg.2.1 r_neg.2.2 hj]).trans (hneg_v i).2
+
 private lemma homog_step_runAux_lists (n r'' : ℕ) (u : Fin (r'' + 2) → Fin n → ℝ)
     (k : ℕ) (env : ℕ → ℝ) :
     let x := fun p : Fin (r'' + 2) × Fin n ↦ u p.1 p.2
@@ -1046,6 +1097,7 @@ private lemma homog_step_runAux_lists (n r'' : ℕ) (u : Fin (r'' + 2) → Fin n
     ext p; cases p <;> rfl
   obtain ⟨hneg_v', harg2⟩ := homog_neg_sub_valid_and_eval n r'' u k env
   rw [h0, h1, substProg_runAux hneg_v', harg2]
+
 /-- Completeness of `homogSignProg n r`: for every matrix `u : Fin r → Fin n → ℝ` and point
 `w : Fin r → ℝ`, the Boolean sign vector `homogSignVec u w` belongs to the evaluated list. -/
 theorem mem_eval_homogSignProg (n r : ℕ) (u : Fin r → Fin n → ℝ) (w : Fin r → ℝ) :
@@ -1097,6 +1149,7 @@ theorem mem_eval_homogSignProg (n r : ℕ) (u : Fin r → Fin n → ℝ) (w : Fi
         exact Or.inl (Or.inl (ih (fun s i ↦ u s.castSucc i) (fun s ↦ w s.castSucc) k₁ env₁))
       · rw [homogSignVec_succ_of_last_pos u hw_pos]
         exact Or.inl (Or.inr (mem_runAux_affineSignProg n (r'' + 1) _ _ _ k₂ env₂))
+
 /-- Unconditional division safety of `homogSignProg n r` on all central homogeneous hyperplane
 arrangements. -/
 theorem hasSafeExec_homogSignProg (n r : ℕ) (u : Fin r → Fin n → ℝ) :
@@ -1146,6 +1199,7 @@ theorem hasSafeExec_homogSignProg (n r : ℕ) (u : Fin r → Fin n → ℝ) :
         rw [harg2]; unfold arrEnv
         exact hasSafeExecFrom_affineSignProg n (r'' + 1)
           (fun q i ↦ u q.castSucc i) (fun i ↦ -u (Fin.last (r'' + 1)) i) _ _
+
 /-- Output cardinality bound for `homogSignProg n r`: `≤ 1` for `r = 0`, `≤ 3` for `r = 1`, and
 `≤ M_r * n ^ (r - 1) + N_r` for `r ≥ 2`. -/
 theorem length_eval_homogSignProg_le (n r : ℕ) (u : Fin r → Fin n → ℝ) :
@@ -1184,6 +1238,7 @@ theorem length_eval_homogSignProg_le (n r : ℕ) (u : Fin r → Fin n → ℝ) :
         have hrhs : (M + 2 * C) * n ^ (r''' + 2) + (M + N + 2 * D) =
             (M * n ^ (r''' + 2) + M) + N + 2 * (C * n ^ (r''' + 2) + D) := by ring
         rw [hrhs]; linarith
+
 /-- Worst-case tree depth bound for `homogSignProg n r`: `0` for `r = 0`, `2 * n` for `r = 1`,
 and `≤ P_r * n ^ (r - 1) * Nat.clog 2 (n + 2) + Q_r` for `r ≥ 2`. -/
 theorem hasDepthLe_homogSignProg (n r : ℕ) :
@@ -1234,16 +1289,20 @@ theorem hasDepthLe_homogSignProg (n r : ℕ) :
         have hrhs : (1 + P + 2 * K) * M + (1 + Q + 2 * L) =
             (M + 1) + P * M + Q + 2 * (K * M + L) := by ring
         rw [mul_assoc (1 + P + 2 * K), mul_assoc P, mul_assoc K, hM_def, hrhs]; linarith
+
 /-- Specialized `r = 0` depth bound `0` for `homogSignProg n 0`. -/
 lemma hasDepthLe_homogSignProg_zero (n : ℕ) : (homogSignProg n 0).HasDepthLe 0 :=
   hasDepthLe_homogSignProg n 0
+
 /-- Specialized `r = 1` depth bound `2 * n` for `homogSignProg n 1`. -/
 lemma hasDepthLe_homogSignProg_one (n : ℕ) : (homogSignProg n 1).HasDepthLe (2 * n) :=
   hasDepthLe_homogSignProg n 1
+
 /-- Specialized `r = 0` output cardinality bound `≤ 1` for `homogSignProg n 0`. -/
 lemma length_eval_homogSignProg_zero_le (n : ℕ) (u : Fin 0 → Fin n → ℝ) :
     ((homogSignProg n 0).eval (fun p ↦ u p.1 p.2)).length ≤ 1 :=
   length_eval_homogSignProg_le n 0 u
+
 /-- Specialized `r = 1` output cardinality bound `≤ 3` for `homogSignProg n 1`. -/
 lemma length_eval_homogSignProg_one_le (n : ℕ) (u : Fin 1 → Fin n → ℝ) :
     ((homogSignProg n 1).eval (fun p ↦ u p.1 p.2)).length ≤ 3 :=

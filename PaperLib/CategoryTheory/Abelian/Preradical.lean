@@ -70,6 +70,7 @@ lemma id_def (C : Type u) [Category.{v} C] :
 /-- The identity copointed endofunctor `(𝟭 C, 𝟙 (𝟭 C))` is idempotent. -/
 instance instIsIdempotentId : (id C).IsIdempotent :=
   ⟨fun X ↦ inferInstanceAs (IsIso (𝟙 X)), fun X ↦ inferInstanceAs (IsIso (𝟙 X))⟩
+
 /-- `P = (F, σ)` is a subfunctor of `𝟭 C` if every `σ_X : F(X) ⟶ X` is a monomorphism in `C`. -/
 class IsSubfunctorOfId (P : CopointedEndofunctor C) : Prop where
   /-- Every counit component `P.counit.app X` is a monomorphism in `C`. -/
@@ -84,11 +85,14 @@ attribute [instance] IsSubfunctorOfId.mono_counit_app
 /-- Full subcategory of `CopointedEndofunctor C` consisting of subfunctors of `𝟭 C`. -/
 abbrev SubfunctorOfId (C : Type u) [Category.{v} C] :=
   ObjectProperty.FullSubcategory (IsSubfunctorOfId (C := C))
+
 /-- For `[P.IsSubfunctorOfId]`, `P.counit : P.toFunctor ⟶ 𝟭 C` is a monomorphism in `C ⥤ C`. -/
 instance instMonoCounit (P : CopointedEndofunctor C) [P.IsSubfunctorOfId] : Mono P.counit :=
   NatTrans.mono_of_mono_app P.counit
+
 /-- The identity copointed endofunctor `(𝟭 C, 𝟙 (𝟭 C))` is a subfunctor of `𝟭 C`. -/
 instance instIsSubfunctorOfIdId : (id C).IsSubfunctorOfId := ⟨fun X ↦ inferInstanceAs (Mono (𝟙 X))⟩
+
 /-- `P = (F, σ)` is idempotent as a subfunctor if `F(σ_X)` is an isomorphism for every `X : C`. -/
 class IsIdempotentSubfunctor (P : CopointedEndofunctor C) : Prop where
   /-- Every mapped counit component `P.toFunctor.map (P.counit.app X)` is an isomorphism in `C`. -/
@@ -104,6 +108,7 @@ attribute [instance] IsIdempotentSubfunctor.isIso_map_counit
 /-- Every idempotent copointed endofunctor satisfies `IsIdempotentSubfunctor`. -/
 instance instIsIdempotentSubfunctorOfIsIdempotent (P : CopointedEndofunctor C) [P.IsIdempotent] :
     P.IsIdempotentSubfunctor := ⟨IsIdempotent.isIso_map_counit⟩
+
 /-- **Unconditional subfunctor coherence**: `F(σ_X) = σ_{F(X)}` for any subfunctor `P` of `𝟭 C`. -/
 @[simp, grind =] theorem map_counit_app (P : CopointedEndofunctor C) [P.IsSubfunctorOfId] (X : C) :
     P.toFunctor.map (P.counit.app X) = P.counit.app (P.toFunctor.obj X) := by
@@ -123,6 +128,7 @@ theorem naturality_of_counit_comp {F₁ F₂ : CopointedEndofunctor C} [F₂.IsS
     have h1 : F₁.toFunctor.map f ≫ F₁.counit.app Y = F₁.counit.app X ≫ f := F₁.counit.naturality f
     have h2 : F₂.toFunctor.map f ≫ F₂.counit.app Y = F₂.counit.app X ≫ f := F₂.counit.naturality f
     rw [Category.assoc, hcomp Y, h1, Category.assoc, h2, ← Category.assoc, hcomp X]
+
 /-- The category `SubfunctorOfId C` of subfunctors of `𝟭 C` is thin. -/
 instance instIsThinSubfunctorOfId : Quiver.IsThin (SubfunctorOfId C) := fun _ P₂ ↦
   ⟨fun f g ↦ ObjectProperty.hom_ext _ (Over.OverMorphism.ext <| by
@@ -132,15 +138,18 @@ instance instIsThinSubfunctorOfId : Quiver.IsThin (SubfunctorOfId C) := fun _ P�
 /-- Associated `MonoOver (𝟭 C)` object of a subfunctor `P` of `𝟭 C`. -/
 def toMonoOver (P : CopointedEndofunctor C) [P.IsSubfunctorOfId] : MonoOver (𝟭 C) :=
   MonoOver.mk P.counit
+
 /-- Definitional formula for `P.toMonoOver`. -/
 lemma toMonoOver_def (P : CopointedEndofunctor C) [P.IsSubfunctorOfId] :
     P.toMonoOver = MonoOver.mk P.counit := rfl
 
 /-- Underlying copointed endofunctor `Φ.obj` of `Φ : MonoOver (𝟭 C)`. -/
 abbrev ofMonoOver (Φ : MonoOver (𝟭 C)) : CopointedEndofunctor C := Φ.obj
+
 /-- Definitional characterization of `ofMonoOver Φ`. -/
 lemma ofMonoOver_def (Φ : MonoOver (𝟭 C)) :
     (ofMonoOver Φ).toFunctor = Φ.obj.left ∧ (ofMonoOver Φ).counit = Φ.arrow := ⟨rfl, rfl⟩
+
 /-- Round-trip identity `ofMonoOver P.toMonoOver = P`. -/
 @[simp, grind =] theorem ofMonoOver_toMonoOver (P : CopointedEndofunctor C) [P.IsSubfunctorOfId] :
     ofMonoOver P.toMonoOver = P := rfl
@@ -176,6 +185,7 @@ lemma id_def (C : Type u) [Category.{v} C] :
 /-- The identity pointed endofunctor `(𝟭 C, 𝟙 (𝟭 C))` is idempotent. -/
 instance instIsIdempotentId : (id C).IsIdempotent :=
   ⟨fun X ↦ inferInstanceAs (IsIso (𝟙 X)), fun X ↦ inferInstanceAs (IsIso (𝟙 X))⟩
+
 /-- `Q = (G, τ)` is a quotient functor of `𝟭 C` if every `τ_X : X ⟶ G(X)` is an epimorphism. -/
 class IsQuotientFunctorOfId (Q : PointedEndofunctor C) : Prop where
   /-- Every unit component `Q.unit.app X` is an epimorphism in `C`. -/
@@ -190,12 +200,15 @@ attribute [instance] IsQuotientFunctorOfId.epi_unit_app
 /-- Full subcategory of `PointedEndofunctor C` consisting of quotient functors of `𝟭 C`. -/
 abbrev QuotientFunctorOfId (C : Type u) [Category.{v} C] :=
   ObjectProperty.FullSubcategory (IsQuotientFunctorOfId (C := C))
+
 /-- For `[Q.IsQuotientFunctorOfId]`, `Q.unit : 𝟭 C ⟶ Q.toFunctor` is an epimorphism in `C ⥤ C`. -/
 instance instEpiUnit (Q : PointedEndofunctor C) [Q.IsQuotientFunctorOfId] : Epi Q.unit :=
   NatTrans.epi_of_epi_app Q.unit
+
 /-- The identity pointed endofunctor `(𝟭 C, 𝟙 (𝟭 C))` is a quotient functor of `𝟭 C`. -/
 instance instIsQuotientFunctorOfIdId : (id C).IsQuotientFunctorOfId :=
   ⟨fun X ↦ inferInstanceAs (Epi (𝟙 X))⟩
+
 /-- `IsQuotientFunctorOfId` is invariant under isomorphism of pointed endofunctors. -/
 theorem isQuotientFunctorOfId_iff_of_iso {Q₁ Q₂ : PointedEndofunctor C} (e : Q₁ ≅ Q₂) :
     Q₁.IsQuotientFunctorOfId ↔ Q₂.IsQuotientFunctorOfId := by
@@ -224,6 +237,7 @@ attribute [instance] IsIdempotentQuotientFunctor.isIso_map_unit
 /-- Every idempotent pointed endofunctor satisfies `IsIdempotentQuotientFunctor`. -/
 instance instIsIdempotentQuotientFunctorOfIsIdempotent (Q : PointedEndofunctor C) [Q.IsIdempotent] :
     Q.IsIdempotentQuotientFunctor := ⟨IsIdempotent.isIso_map_unit⟩
+
 /-- **Unconditional quotient coherence**: `G(τ_X) = τ_{G(X)}` for `[Q.IsQuotientFunctorOfId]`. -/
 @[simp, grind =] theorem map_unit_app (Q : PointedEndofunctor C) [Q.IsQuotientFunctorOfId] (X : C) :
     Q.toFunctor.map (Q.unit.app X) = Q.unit.app (Q.toFunctor.obj X) := by
@@ -307,6 +321,7 @@ noncomputable def cokernelQuotient (P : CopointedEndofunctor C) : PointedEndofun
 lemma cokernelQuotient_def (P : CopointedEndofunctor C) (X : C) :
     P.cokernelQuotient.toFunctor.obj X = Limits.cokernel (P.counit.app X) ∧
       P.cokernelQuotient.unit.app X = Limits.cokernel.π (P.counit.app X) := ⟨rfl, rfl⟩
+
 /-- The composite `P.counit.app X ≫ P.cokernelQuotient.unit.app X` vanishes. -/
 @[reassoc] lemma counit_comp_cokernelQuotient_unit_app (P : CopointedEndofunctor C)
     (X : C) : P.counit.app X ≫ P.cokernelQuotient.unit.app X = 0 :=
@@ -400,6 +415,7 @@ noncomputable def kernelSubfunctor (Q : PointedEndofunctor C) : CopointedEndofun
 lemma kernelSubfunctor_def (Q : PointedEndofunctor C) (X : C) :
     Q.kernelSubfunctor.toFunctor.obj X = Limits.kernel (Q.unit.app X) ∧
       Q.kernelSubfunctor.counit.app X = Limits.kernel.ι (Q.unit.app X) := ⟨rfl, rfl⟩
+
 /-- The composite `Q.kernelSubfunctor.counit.app X ≫ Q.unit.app X` vanishes. -/
 @[reassoc] lemma kernelSubfunctor_counit_comp_unit_app
     (Q : PointedEndofunctor C) (X : C) :
@@ -431,9 +447,11 @@ namespace Abelian.Preradical
 /-- Underlying copointed endofunctor `(Φ.r, Φ.ι)` of `Φ : Abelian.Preradical C`. -/
 abbrev toCopointedEndofunctor (Φ : Preradical C) :
     CopointedEndofunctor C := Φ.obj
+
 /-- Every preradical `Φ : Abelian.Preradical C` defines a subfunctor of `𝟭 C`. -/
 instance instIsSubfunctorOfIdToCopointedEndofunctor (Φ : Preradical C) :
     Φ.toCopointedEndofunctor.IsSubfunctorOfId := ⟨fun X ↦ inferInstanceAs (Mono (Φ.ι.app X))⟩
+
 /-- Round-trip identity `Φ.toCopointedEndofunctor.toMonoOver = Φ`. -/
 @[simp, grind =] theorem toMonoOver_toCopointedEndofunctor
     (Φ : Preradical C) : Φ.toCopointedEndofunctor.toMonoOver = Φ := by
@@ -461,6 +479,7 @@ abbrev toPreradical (P : CopointedEndofunctor C) [P.IsSubfunctorOfId] : Abelian.
 /-- Categorical equivalence `SubfunctorOfId C ≌ Subobject (𝟭 C)` via `Subobject.equivMonoOver`. -/
 noncomputable def subfunctorCatEquivSubobjectId : SubfunctorOfId C ≌ Subobject (𝟭 C) :=
   subfunctorCatEquivPreradical.trans (Subobject.equivMonoOver (𝟭 C)).symm
+
 /-- Order isomorphism `ThinSkeleton (SubfunctorOfId C) ≃o Subobject (𝟭 C)` via
 `Subobject.equivMonoOver (𝟭 C)`. -/
 noncomputable def thinSkeletonSubfunctorOrderIsoSubobjectId :
@@ -510,6 +529,7 @@ noncomputable def shortExactSequenceFunctor (P : CopointedEndofunctor C)
 @[simp, grind =] theorem shortExactSequenceFunctor_obj_obj (P : CopointedEndofunctor C)
     [P.IsSubfunctorOfId] (X : C) :
     (P.shortExactSequenceFunctor.obj X).obj = P.shortComplexObj X := rfl
+
 /-- In `[Abelian C]`, `(P.cokernelQuotient).kernelSubfunctor ≅ P` compatibly with counits. -/
 noncomputable def cokernelQuotientKernelSubfunctorIso (P : CopointedEndofunctor C)
     [P.IsSubfunctorOfId] : P.cokernelQuotient.kernelSubfunctor ≅ P :=
@@ -569,6 +589,7 @@ end PointedEndofunctor
 namespace Abelian.Preradical
 /-- Objectwise subobject `Subobject.mk (Φ.ι.app X) : Subobject X` of `Φ : Preradical C`. -/
 noncomputable abbrev subobject (Φ : Preradical C) (X : C) : Subobject X := Subobject.mk (Φ.ι.app X)
+
 /-- Definitional formula for `Φ.subobject X`. -/
 lemma subobject_def (Φ : Preradical C) (X : C) : Φ.subobject X = Subobject.mk (Φ.ι.app X) := rfl
 
@@ -594,6 +615,7 @@ theorem factors_subobject_arrow_comp (Φ : Preradical C) ⦃X Y : C⦄ (f : X �
 @[simp, grind =] theorem ofSubobjectFamily_subobject (S : ∀ X : C, Subobject X)
     (hS : ∀ ⦃X Y : C⦄ (f : X ⟶ Y), (S Y).Factors ((S X).arrow ≫ f)) (X : C) :
     subobject (ofSubobjectFamily S hS) X = S X := Subobject.mk_arrow (S X)
+
 /-- Order isomorphism between `Subobject (𝟭 C)` and functorial objectwise subobject families. -/
 noncomputable def subobjectIdOrderIsoSubobjectFamily : Subobject (𝟭 C) ≃o
     { S : ∀ X : C, Subobject X // ∀ ⦃X Y : C⦄ (f : X ⟶ Y), (S Y).Factors ((S X).arrow ≫ f) } where
@@ -656,6 +678,7 @@ theorem isIdempotent_tfae (Φ : Preradical C) : List.TFAE
 /-- `Φ : Preradical C` is idempotent iff `Φ.toCopointedEndofunctor` is idempotent. -/
 theorem isIdempotent_iff_toCopointedEndofunctor (Φ : Preradical C) :
     Φ.IsIdempotent ↔ Φ.toCopointedEndofunctor.IsIdempotent := (Φ.isIdempotent_tfae).out 1 2
+
 /-- `Φ : Preradical C` is idempotent iff `r(r(X)) = r(X)` as subobjects of `X` for all `X`. -/
 theorem isIdempotent_iff_map_subobject_eq (Φ : Preradical C) :
     Φ.IsIdempotent ↔ ∀ X : C,
@@ -703,6 +726,7 @@ theorem isRadical_iff_isIdempotent_quotient (Φ : Preradical C) :
 /-- The top preradical `⊤ : Preradical C` is idempotent. -/
 instance instIsIdempotentTop : (⊤ : Preradical C).IsIdempotent :=
   (isIdempotent_iff_toCopointedEndofunctor _).mpr CopointedEndofunctor.instIsIdempotentId
+
 /-- The top preradical `⊤ : Preradical C` is a radical (hence an idempotent radical). -/
 theorem isRadical_top : isRadical C (⊤ : Preradical C) :=
   (isRadical_iff_toCopointedEndofunctor _).mpr CopointedEndofunctor.instIsRadicalId
@@ -746,9 +770,11 @@ private lemma subobject_submodulePreradical_eq {A : Type u} [CommRing A]
 /-- The `r`-torsion submodule `ker(r • id_X) = {x : X | r • x = 0}` of `X : ModuleCat.{v} A`. -/
 def torsionSubmodule (A : Type u) [CommRing A] (r : A) (X : ModuleCat.{v} A) : Submodule A X :=
   LinearMap.ker (LinearMap.lsmul A X r)
+
 /-- Definitional formula for `torsionSubmodule A r X`. -/
 lemma torsionSubmodule_def (A : Type u) [CommRing A] (r : A) (X : ModuleCat.{v} A) :
     torsionSubmodule A r X = LinearMap.ker (LinearMap.lsmul A X r) := rfl
+
 /-- An element `x : X` belongs to `torsionSubmodule A r X` iff `r • x = 0`. -/
 @[simp, grind =] lemma mem_torsionSubmodule_iff {A : Type u} [CommRing A] {r : A}
     {X : ModuleCat.{v} A} (x : X) :
@@ -763,10 +789,12 @@ def torsionPreradical (A : Type u) [CommRing A] (r : A) : Abelian.Preradical (Mo
 lemma torsionPreradical_def (A : Type u) [CommRing A] (r : A) (X : ModuleCat.{v} A) :
     (torsionPreradical.{v, u} A r).r.obj X = .of A ↥(torsionSubmodule A r X) ∧
       (torsionPreradical.{v, u} A r).ι.app X = ofHom (torsionSubmodule A r X).subtype := ⟨rfl, rfl⟩
+
 /-- Object action of `torsionPreradical A r`: `X ↦ ModuleCat.of A ↥(torsionSubmodule A r X)`. -/
 @[simp, grind =] lemma torsionPreradical_r_obj (A : Type u) [CommRing A] (r : A)
     (X : ModuleCat.{v} A) :
     (torsionPreradical.{v, u} A r).r.obj X = ModuleCat.of A ↥(torsionSubmodule A r X) := rfl
+
 /-- Inclusion component of `torsionPreradical A r` at `X` is the submodule subtype map. -/
 @[simp, grind =] lemma torsionPreradical_ι_app (A : Type u) [CommRing A] (r : A)
     (X : ModuleCat.{v} A) :
@@ -797,9 +825,11 @@ instance instIsIdempotentTorsionPreradical (A : Type u) [CommRing A] (r : A) :
 /-- The `r`-image submodule `im(r • id_X) = r • ⊤` of `X : ModuleCat.{v} A`. -/
 def imageSubmodule (A : Type u) [CommRing A] (r : A) (X : ModuleCat.{v} A) : Submodule A X :=
   LinearMap.range (LinearMap.lsmul A X r)
+
 /-- Definitional formula for `imageSubmodule A r X`. -/
 lemma imageSubmodule_def (A : Type u) [CommRing A] (r : A) (X : ModuleCat.{v} A) :
     imageSubmodule A r X = LinearMap.range (LinearMap.lsmul A X r) := rfl
+
 /-- An element `x : X` belongs to `imageSubmodule A r X` iff `∃ y, r • y = x`. -/
 @[grind =] lemma mem_imageSubmodule_iff {A : Type u} [CommRing A] {r : A}
     {X : ModuleCat.{v} A} (x : X) :
@@ -820,10 +850,12 @@ def imagePreradical (A : Type u) [CommRing A] (r : A) : Abelian.Preradical (Modu
 lemma imagePreradical_def (A : Type u) [CommRing A] (r : A) (X : ModuleCat.{v} A) :
     (imagePreradical.{v, u} A r).r.obj X = .of A ↥(imageSubmodule A r X) ∧
       (imagePreradical.{v, u} A r).ι.app X = ofHom (imageSubmodule A r X).subtype := ⟨rfl, rfl⟩
+
 /-- Object action of `imagePreradical A r`: `X ↦ ModuleCat.of A ↥(imageSubmodule A r X)`. -/
 @[simp, grind =] lemma imagePreradical_r_obj (A : Type u) [CommRing A] (r : A)
     (X : ModuleCat.{v} A) :
     (imagePreradical.{v, u} A r).r.obj X = ModuleCat.of A ↥(imageSubmodule A r X) := rfl
+
 /-- Inclusion component of `imagePreradical A r` at `X` is the submodule subtype map. -/
 @[simp, grind =] lemma imagePreradical_ι_app (A : Type u) [CommRing A] (r : A)
     (X : ModuleCat.{v} A) :

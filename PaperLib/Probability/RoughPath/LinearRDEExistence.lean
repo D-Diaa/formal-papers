@@ -46,6 +46,7 @@ def IsLinearRDESolution (hab : a ≤ b) (X : HolderRoughPath B α (Set.Icc a b))
     (Y : ControlledPath α a b hab X.1.1 E) : Prop :=
   Y.deriv = (fun t ↦ L (Y.path t)) ∧ ∀ t : Set.Icc a b,
     Y.path t = y₀ + roughIntegral hab X Λ (Y.mapCLM L) (controlledBasepoint hab, t)
+
 /-- Definitional expansion of `RoughPath.IsLinearRDESolution`. -/
 theorem isLinearRDESolution_def (hab : a ≤ b) (X : HolderRoughPath B α (Set.Icc a b))
     (Λ : (V →L[ℝ] V →L[ℝ] E) →L[ℝ] (W →L[ℝ] E)) (L : E →L[ℝ] (V →L[ℝ] E)) (y₀ : E)
@@ -60,13 +61,16 @@ variable {hab : a ≤ b} {X : HolderRoughPath B α (Set.Icc a b)}
 @[simp, grind =] theorem isLinearRDESolution_iff :
     IsLinearRDESolution hab X Λ L y₀ Y ↔ Y.deriv = (fun t ↦ L (Y.path t)) ∧ ∀ t : Set.Icc a b,
       Y.path t = y₀ + roughIntegral hab X Λ (Y.mapCLM L) (controlledBasepoint hab, t) := Iff.rfl
+
 /-- Pointwise Gubinelli-derivative identity $Y'(t) = L(Y(t))$ for a linear RDE solution. -/
 theorem IsLinearRDESolution.deriv_apply (hY : IsLinearRDESolution hab X Λ L y₀ Y)
     (t : Set.Icc a b) : Y.deriv t = L (Y.path t) := congrFun hY.1 t
+
 /-- Every solution of `RoughPath.IsLinearRDESolution` attains $Y(a) = y_0$ at the basepoint. -/
 theorem IsLinearRDESolution.path_basepoint (hY : IsLinearRDESolution hab X Λ L y₀ Y) :
     Y.path (controlledBasepoint hab) = y₀ := by
   rw [hY.2 (controlledBasepoint hab), roughIntegral_self, add_zero]
+
 /-- Initial Gubinelli derivative $Y'(a) = L(y_0)$ for a solution of `IsLinearRDESolution`. -/
 theorem IsLinearRDESolution.deriv_basepoint (hY : IsLinearRDESolution hab X Λ L y₀ Y) :
     Y.deriv (controlledBasepoint hab) = L y₀ := by rw [hY.deriv_apply, hY.path_basepoint]
@@ -79,10 +83,12 @@ theorem isLinearRDESolution_zero_clm (y₀ : E) :
     IsLinearRDESolution hab X Λ 0 y₀ (ControlledPath.const hab X.1.1 y₀) :=
   ⟨by ext; simp, fun _ ↦ by
     rw [ControlledPath.mapCLM_zero_right, roughIntegral_zero, Pi.zero_apply, add_zero]; rfl⟩
+
 /-- Base case $y_0 = 0$: the zero controlled path solves the linear RDE. -/
 theorem isLinearRDESolution_zero (L : E →L[ℝ] (V →L[ℝ] E)) : IsLinearRDESolution hab X Λ L 0 0 :=
   ⟨by ext; simp, fun _ ↦ by
     rw [ControlledPath.mapCLM_zero, roughIntegral_zero, Pi.zero_apply, add_zero]; rfl⟩
+
 /-- Nontrivial negative witness: when $E$ is nontrivial, some controlled path fails the RDE. -/
 theorem exists_not_isLinearRDESolution [Nontrivial E] (L : E →L[ℝ] (V →L[ℝ] E)) (y₀ : E) :
     ∃ Y : ControlledPath α a b hab X.1.1 E, ¬ IsLinearRDESolution hab X Λ L y₀ Y :=
@@ -115,6 +121,7 @@ theorem IsLinearRDESolution.path_sub_eq_roughIntegral {y₀ : E}
     (s t : Set.Icc a b) : Y.path t - Y.path s = roughIntegral hab X Λ (Y.mapCLM L) (s, t) := by
   rw [hY.2 t, hY.2 s,
     roughIntegral_add_chasles X Λ hΛ hα (Y.mapCLM L) (controlledBasepoint hab) s t]; abel
+
 /-- Additivity of `RoughPath.IsLinearRDESolution` in $(y_0, Y)$ when $1/3 < \alpha$. -/
 theorem IsLinearRDESolution.add {y₁ y₂ : E} {Y₁ Y₂ : ControlledPath α a b hab X.1.1 E}
     (h₁ : IsLinearRDESolution hab X Λ L y₁ Y₁)
@@ -124,6 +131,7 @@ theorem IsLinearRDESolution.add {y₁ y₂ : E} {Y₁ Y₂ : ControlledPath α a
   ⟨by ext t; simp [h₁.deriv_apply t, h₂.deriv_apply t], fun t ↦ by
     rw [ControlledPath.path_add, Pi.add_apply, h₁.2 t, h₂.2 t, ControlledPath.mapCLM_add,
       roughIntegral_add X Λ hΛ hα]; abel⟩
+
 /-- Real scalar linearity of `RoughPath.IsLinearRDESolution` in $(y_0, Y)$ when $1/3 < \alpha$. -/
 theorem IsLinearRDESolution.smul {y₀ : E} {Y : ControlledPath α a b hab X.1.1 E}
     (hY : IsLinearRDESolution hab X Λ L y₀ Y)
@@ -132,11 +140,13 @@ theorem IsLinearRDESolution.smul {y₀ : E} {Y : ControlledPath α a b hab X.1.1
   ⟨by ext t; simp [hY.deriv_apply t], fun t ↦ by
     rw [ControlledPath.path_smul, Pi.smul_apply, hY.2 t, ControlledPath.mapCLM_smul,
       roughIntegral_smul X Λ hΛ hα, smul_add]⟩
+
 /-- Negation linearity of `RoughPath.IsLinearRDESolution` in $(y_0, Y)$ when $1/3 < \alpha$. -/
 theorem IsLinearRDESolution.neg {y₀ : E} {Y : ControlledPath α a b hab X.1.1 E}
     (hY : IsLinearRDESolution hab X Λ L y₀ Y)
     (hΛ : ∀ (Φ : V →L[ℝ] V →L[ℝ] E) (u v : V), Λ Φ (B u v) = Φ u v) (hα : (1 / 3 : ℝ) < (α : ℝ)) :
     IsLinearRDESolution hab X Λ L (-y₀) (-Y) := by simpa using hY.smul hΛ hα (-1 : ℝ)
+
 /-- Subtraction linearity of `RoughPath.IsLinearRDESolution` in $(y_0, Y)$ when $1/3 < \alpha$. -/
 theorem IsLinearRDESolution.sub {y₁ y₂ : E} {Y₁ Y₂ : ControlledPath α a b hab X.1.1 E}
     (h₁ : IsLinearRDESolution hab X Λ L y₁ Y₁)
@@ -144,6 +154,7 @@ theorem IsLinearRDESolution.sub {y₁ y₂ : E} {Y₁ Y₂ : ControlledPath α a
     (h₂ : IsLinearRDESolution hab X Λ L y₂ Y₂) :
     IsLinearRDESolution hab X Λ L (y₁ - y₂) (Y₁ - Y₂) := by
   rw [sub_eq_add_neg, sub_eq_add_neg]; exact h₁.add hΛ hα (h₂.neg hΛ hα)
+
 /-- Subinterval restriction of a solution of `RoughPath.IsLinearRDESolution` to $[u, v]$. -/
 theorem IsLinearRDESolution.restrict {y₀ : E} {Y : ControlledPath α a b hab X.1.1 E}
     (hY : IsLinearRDESolution hab X Λ L y₀ Y) {u v : ℝ} (au : a ≤ u) (huv : u ≤ v) (vb : v ≤ b)
@@ -156,6 +167,7 @@ theorem IsLinearRDESolution.restrict {y₀ : E} {Y : ControlledPath α a b hab X
   exact (add_sub_cancel (Y.path u') (Y.path (iccIncl au vb t))).symm.trans
     ((congrArg (Y.path u' + ·) (hY.path_sub_eq_roughIntegral hΛ hα u' (iccIncl au vb t))).trans
       (congrArg (Y.path u' + ·) h1.symm))
+
 /-- Binary gluing of linear RDE solutions across $[a, c]$ and $[c, b]$ when $Y_1(c) = y_c$. -/
 theorem IsLinearRDESolution.glue {c : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
     (hΛ : ∀ (Φ : V →L[ℝ] V →L[ℝ] E) (u v : V), Λ Φ (B u v) = Φ u v) (hα : (1 / 3 : ℝ) < (α : ℝ))
@@ -223,12 +235,14 @@ noncomputable def shortRoughIntegralConst (α : ℝ≥0) (X : HolderRoughPath B 
     (Λ : (V →L[ℝ] V →L[ℝ] F) →L[ℝ] (W →L[ℝ] F)) : ℝ :=
   (1 + ‖X.1.1‖) +
     (1 / (1 - (2 : ℝ) ^ (1 - 3 * (α : ℝ))) + 1) * (‖X.1.1‖ + ‖Λ‖ * ‖X.1.2‖) + ‖Λ‖ * ‖X.1.2‖
+
 /-- Definitional expansion of `RoughPath.shortRoughIntegralConst`. -/
 theorem shortRoughIntegralConst_def (α : ℝ≥0) (X : HolderRoughPath B α (Set.Icc a b))
     (Λ : (V →L[ℝ] V →L[ℝ] F) →L[ℝ] (W →L[ℝ] F)) :
     shortRoughIntegralConst α X Λ = (1 + ‖X.1.1‖) +
       (1 / (1 - (2 : ℝ) ^ (1 - 3 * (α : ℝ))) + 1) *
         (‖X.1.1‖ + ‖Λ‖ * ‖X.1.2‖) + ‖Λ‖ * ‖X.1.2‖ := rfl
+
 /-- When $1/3 < \alpha$, `shortRoughIntegralConst α X Λ` is at least $1$. -/
 theorem one_le_shortRoughIntegralConst (hα : (1 / 3 : ℝ) < (α : ℝ))
     (X : HolderRoughPath B α (Set.Icc a b)) (Λ : (V →L[ℝ] V →L[ℝ] F) →L[ℝ] (W →L[ℝ] F)) :
@@ -238,6 +252,7 @@ theorem one_le_shortRoughIntegralConst (hα : (1 / 3 : ℝ) < (α : ℝ))
   have : 0 ≤ (1 / (1 - (2 : ℝ) ^ (1 - 3 * (α : ℝ))) + 1) * (‖X.1.1‖ + ‖Λ‖ * ‖X.1.2‖) +
       ‖Λ‖ * ‖X.1.2‖ := by positivity
   rw [shortRoughIntegralConst_def]; linarith [norm_nonneg X.1.1]
+
 /-- Restriction does not increase `RoughPath.shortRoughIntegralConst` ($1/3 < \alpha$). -/
 theorem shortRoughIntegralConst_restrict_le {u v : ℝ} (au : a ≤ u) (vb : v ≤ b)
     (hα : (1 / 3 : ℝ) < (α : ℝ)) (X : HolderRoughPath B α (Set.Icc a b))
@@ -360,28 +375,34 @@ def roughTaylorControlledPath : ControlledPath α a b hab X.1.1 E :=
         have hfst := X.2.fst_add (controlledBasepoint hab) s t
         dsimp only at hfst ⊢; rw [hfst, map_add]; abel
       rw [h0]; exact memTwoParamHolder_zero (2 * α)⟩
+
 /-- Definitional expansion of `RoughPath.roughTaylorControlledPath`. -/
 theorem roughTaylorControlledPath_def :
     roughTaylorControlledPath hab X L y₀ = ControlledPath.ofIsControlledPath
       (fun t ↦ y₀ + L y₀ (X.1.1 (controlledBasepoint hab, t))) (fun _ ↦ L y₀)
       (roughTaylorControlledPath hab X L y₀).isControlledPath := rfl
+
 /-- Underlying trajectory of `RoughPath.roughTaylorControlledPath`. -/
 @[simp, grind =] theorem roughTaylorControlledPath_path :
     (roughTaylorControlledPath hab X L y₀).path =
       fun t ↦ y₀ + L y₀ (X.1.1 (controlledBasepoint hab, t)) := rfl
+
 /-- Basepoint trajectory evaluation of `RoughPath.roughTaylorControlledPath`. -/
 @[simp, grind =] theorem roughTaylorControlledPath_path_basepoint :
     (roughTaylorControlledPath hab X L y₀).path (controlledBasepoint hab) = y₀ := by
   have h0 : X.1.1 (controlledBasepoint hab, controlledBasepoint hab) = 0 :=
     congrArg Prod.fst (X.2.diag_eq_zero (controlledBasepoint hab))
   rw [roughTaylorControlledPath_path]; dsimp only; rw [h0, map_zero, add_zero]
+
 /-- Constant Gubinelli derivative of `RoughPath.roughTaylorControlledPath`. -/
 @[simp, grind =] theorem roughTaylorControlledPath_deriv :
     (roughTaylorControlledPath hab X L y₀).deriv = fun _ ↦ L y₀ := rfl
+
 /-- Vanishing derivative increment of `RoughPath.roughTaylorControlledPath`. -/
 @[simp, grind =] theorem derivIncrement_roughTaylorControlledPath :
     (roughTaylorControlledPath hab X L y₀).derivIncrement = 0 := by
   ext st v; simp [ControlledPath.derivIncrement_apply]
+
 /-- Vanishing controlled Taylor remainder of `RoughPath.roughTaylorControlledPath`. -/
 @[simp, grind =] theorem remainder_roughTaylorControlledPath :
     (roughTaylorControlledPath hab X L y₀).remainder = 0 := by
@@ -389,6 +410,7 @@ theorem roughTaylorControlledPath_def :
     roughTaylorControlledPath_path, roughTaylorControlledPath_deriv]
   have hfst := X.2.fst_add (controlledBasepoint hab) s t
   dsimp only at hfst ⊢; rw [hfst, map_add]; abel
+
 /-- Norm bound $\|Y_{\mathrm{aff}}\| \le (1 + \|L\|)\|y_0\|$ for `roughTaylorControlledPath`. -/
 theorem norm_roughTaylorControlledPath_le :
     ‖roughTaylorControlledPath hab X L y₀‖ ≤ (1 + ‖L‖) * ‖y₀‖ := by
@@ -401,11 +423,13 @@ theorem norm_roughTaylorControlledPath_le :
 /-- Closed affine fiber $\mathcal{S}(y_0) = \{Y \mid Y(a) = y_0 \land Y'(a) = L(y_0)\}$. -/
 def picardFiber : Set (ControlledPath α a b hab X.1.1 E) :=
   {Y | Y.path (controlledBasepoint hab) = y₀ ∧ Y.deriv (controlledBasepoint hab) = L y₀}
+
 /-- Definitional expansion of `RoughPath.picardFiber`. -/
 theorem picardFiber_def :
     picardFiber hab X L y₀ =
       {Y | Y.path (controlledBasepoint hab) = y₀ ∧ Y.deriv (controlledBasepoint hab) = L y₀} :=
   rfl
+
 /-- Closedness of `RoughPath.picardFiber` in `ControlledPath`. -/
 theorem isClosed_picardFiber : IsClosed (picardFiber hab X L y₀) := by
   let t₀ := controlledBasepoint hab
@@ -451,23 +475,29 @@ private lemma exists_uniform_subdivision_step (hab : a ≤ b) (hα : (1 / 3 : �
 
 private noncomputable def uniformGrid (a b : ℝ) (m k : ℕ) : ℝ :=
   a + (k : ℝ) * ((b - a) / ((m + 1 : ℕ) : ℝ))
+
 private lemma le_uniformGrid {a b : ℝ} (hab : a ≤ b) (m k : ℕ) : a ≤ uniformGrid a b m k := by
   have : 0 ≤ (b - a) / ((m + 1 : ℕ) : ℝ) := div_nonneg (sub_nonneg.mpr hab) (by positivity)
   dsimp [uniformGrid]; nlinarith [Nat.cast_nonneg (α := ℝ) k]
+
 private lemma uniformGrid_le {a b : ℝ} (hab : a ≤ b) {m k : ℕ} (hk : k ≤ m + 1) :
     uniformGrid a b m k ≤ b := by
   have h1 := mul_le_mul_of_nonneg_right (show (k : ℝ) ≤ ((m + 1 : ℕ) : ℝ) by exact_mod_cast hk)
     (div_nonneg (sub_nonneg.mpr hab) (by positivity : (0 : ℝ) ≤ ((m + 1 : ℕ) : ℝ)))
   rw [mul_div_cancel₀ _ (by positivity)] at h1; dsimp [uniformGrid]; linarith
+
 private lemma uniformGrid_succ_sub (a b : ℝ) (m k : ℕ) :
     uniformGrid a b m (k + 1) - uniformGrid a b m k = (b - a) / ((m + 1 : ℕ) : ℝ) := by
   dsimp [uniformGrid]; push_cast; ring
+
 private lemma uniformGrid_mono {a b : ℝ} (hab : a ≤ b) (m k : ℕ) :
     uniformGrid a b m k ≤ uniformGrid a b m (k + 1) := by
   have : 0 ≤ (b - a) / ((m + 1 : ℕ) : ℝ) := div_nonneg (sub_nonneg.mpr hab) (by positivity)
   linarith [uniformGrid_succ_sub a b m k]
+
 private lemma uniformGrid_last (a b : ℝ) (m : ℕ) : uniformGrid a b m (m + 1) = b := by
   dsimp [uniformGrid]; rw [mul_div_cancel₀ _ (by positivity)]; ring
+
 private lemma sub_uniformGrid_last (a b : ℝ) (m : ℕ) :
     b - uniformGrid a b m m = (b - a) / ((m + 1 : ℕ) : ℝ) := by
   have h := uniformGrid_succ_sub a b m m
@@ -485,11 +515,13 @@ include hΛ hα
 noncomputable def linearRDEPicard (Y : ControlledPath α a b hab X.1.1 E) :
     ControlledPath α a b hab X.1.1 E :=
   ControlledPath.const hab X.1.1 y₀ + roughIntegralControlled hab X Λ hΛ hα (Y.mapCLM L)
+
 /-- Definitional expansion of `RoughPath.linearRDEPicard`. -/
 theorem linearRDEPicard_def (Y : ControlledPath α a b hab X.1.1 E) :
     linearRDEPicard hab X Λ hΛ hα L y₀ Y =
       ControlledPath.const hab X.1.1 y₀ + roughIntegralControlled hab X Λ hΛ hα (Y.mapCLM L) :=
   rfl
+
 /-- `RoughPath.linearRDEPicard` preserves `RoughPath.picardFiber`. -/
 theorem mapsTo_linearRDEPicard_picardFiber :
     Set.MapsTo (linearRDEPicard hab X Λ hΛ hα L y₀)
@@ -497,6 +529,7 @@ theorem mapsTo_linearRDEPicard_picardFiber :
   ⟨by rw [linearRDEPicard, ControlledPath.path_add, Pi.add_apply, ControlledPath.const_path,
         roughIntegralControlled_path, roughIntegralPath_apply, roughIntegral_self, add_zero],
     by simp [linearRDEPicard, hY.1]⟩
+
 /-- Short-interval contraction: when $\|L\|\,C_{\mathrm{short}}\,(b - a)^\alpha \le 1/2$,
 `linearRDEPicard` on `picardFiber` is a $1/2$-contraction. -/
 theorem contractingWith_linearRDEPicard
@@ -519,6 +552,7 @@ theorem contractingWith_linearRDEPicard
       (mul_nonneg (zero_le_one.trans (one_le_shortRoughIntegralConst hα X Λ))
         (Real.rpow_nonneg (sub_nonneg.mpr hab) _)))).trans
     ((mul_le_mul_of_nonneg_right hshort (norm_nonneg _)).trans_eq' (by ring))
+
 /-- Short-interval existence of a solution of `RoughPath.IsLinearRDESolution`. -/
 theorem exists_isLinearRDESolution_of_short
     (hshort : ‖L‖ * shortRoughIntegralConst α X Λ * (b - a) ^ (α : ℝ) ≤ 1 / 2) :

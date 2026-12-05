@@ -725,12 +725,15 @@ determined by `kerMap N hsq ≫ ker N β = ker N α ≫ g`. -/
     kerObj N α ⟶ kerObj N β :=
   kerLift N β (ker N α ≫ g)
     (by rw [Category.assoc, ← hsq, ← Category.assoc]; exact IsIdeal.postcomp (ker_comp_mem N α) f)
+
 lemma kerMap_def [HasIdealKernels N] (hsq : α ≫ f = g ≫ β) :
     kerMap N hsq = kerLift N β (ker N α ≫ g)
       (by rw [Category.assoc, ← hsq, ← Category.assoc]
           exact IsIdeal.postcomp (ker_comp_mem N α) f) := rfl
+
 @[reassoc (attr := simp)] lemma kerMap_ker [HasIdealKernels N] (hsq : α ≫ f = g ≫ β) :
     kerMap N hsq ≫ ker N β = ker N α ≫ g := kerLift_ker N β (ker N α ≫ g) _
+
 /-- Uniqueness characterization of `kerMap N hsq`. -/
 lemma eq_kerMap [HasIdealKernels N] (hsq : α ≫ f = g ≫ β) {u : kerObj N α ⟶ kerObj N β}
     (hu : u ≫ ker N β = ker N α ≫ g) : u = kerMap N hsq := eq_kerLift N _ hu
@@ -741,12 +744,15 @@ uniquely determined by `coker N α ≫ cokerMap N hsq = f ≫ coker N β`. -/
     cokerObj N α ⟶ cokerObj N β :=
   cokerDesc N α (f ≫ coker N β)
     (by rw [← Category.assoc, hsq, Category.assoc]; exact IsIdeal.precomp g (comp_coker_mem N β))
+
 lemma cokerMap_def [HasIdealCokernels N] (hsq : α ≫ f = g ≫ β) :
     cokerMap N hsq = cokerDesc N α (f ≫ coker N β)
       (by rw [← Category.assoc, hsq, Category.assoc]
           exact IsIdeal.precomp g (comp_coker_mem N β)) := rfl
+
 @[reassoc (attr := simp)] lemma coker_cokerMap [HasIdealCokernels N] (hsq : α ≫ f = g ≫ β) :
     coker N α ≫ cokerMap N hsq = f ≫ coker N β := coker_cokerDesc N α (f ≫ coker N β) _
+
 /-- Uniqueness characterization of `cokerMap N hsq`. -/
 lemma eq_cokerMap [HasIdealCokernels N] (hsq : α ≫ f = g ≫ β) {u : cokerObj N α ⟶ cokerObj N β}
     (hu : coker N α ≫ u = f ≫ coker N β) : u = cokerMap N hsq := eq_cokerDesc N _ hu
@@ -822,12 +828,15 @@ uniquely determined by `compKerLeft N f g ≫ ker N (f ≫ g) = ker N f`. -/
     (g : B ⟶ C_obj) : kerObj N f ⟶ kerObj N (f ≫ g) :=
   kerLift N (f ≫ g) (ker N f)
     (by rw [← Category.assoc]; exact IsIdeal.postcomp (ker_comp_mem N f) g)
+
 lemma compKerLeft_def [IsIdeal N] [HasIdealKernels N] (f : A ⟶ B) (g : B ⟶ C_obj) :
     compKerLeft N f g = kerLift N (f ≫ g) (ker N f)
       (by rw [← Category.assoc]; exact IsIdeal.postcomp (ker_comp_mem N f) g) := rfl
+
 @[reassoc (attr := simp)] lemma compKerLeft_ker [IsIdeal N] [HasIdealKernels N] (f : A ⟶ B)
     (g : B ⟶ C_obj) : compKerLeft N f g ≫ ker N (f ≫ g) = ker N f :=
   kerLift_ker N (f ≫ g) (ker N f) _
+
 /-- Uniqueness characterization of `compKerLeft N f g`. -/
 lemma eq_compKerLeft [IsIdeal N] [HasIdealKernels N] (f : A ⟶ B) (g : B ⟶ C_obj)
     {u : kerObj N f ⟶ kerObj N (f ≫ g)} (hu : u ≫ ker N (f ≫ g) = ker N f) :
@@ -838,12 +847,15 @@ uniquely determined by `compKerRight N f g ≫ ker N g = ker N (f ≫ g) ≫ f`.
 @[expose] noncomputable def compKerRight [HasIdealKernels N] (f : A ⟶ B) (g : B ⟶ C_obj) :
     kerObj N (f ≫ g) ⟶ kerObj N g :=
   kerLift N g (ker N (f ≫ g) ≫ f) (by rw [Category.assoc]; exact ker_comp_mem N (f ≫ g))
+
 lemma compKerRight_def [HasIdealKernels N] (f : A ⟶ B) (g : B ⟶ C_obj) :
     compKerRight N f g = kerLift N g (ker N (f ≫ g) ≫ f)
       (by rw [Category.assoc]; exact ker_comp_mem N (f ≫ g)) := rfl
+
 @[reassoc (attr := simp)] lemma compKerRight_ker [HasIdealKernels N] (f : A ⟶ B)
     (g : B ⟶ C_obj) : compKerRight N f g ≫ ker N g = ker N (f ≫ g) ≫ f :=
   kerLift_ker N g (ker N (f ≫ g) ≫ f) _
+
 /-- Uniqueness characterization of `compKerRight N f g`. -/
 lemma eq_compKerRight [HasIdealKernels N] (f : A ⟶ B) (g : B ⟶ C_obj)
     {u : kerObj N (f ≫ g) ⟶ kerObj N g} (hu : u ≫ ker N g = ker N (f ≫ g) ≫ f) :
@@ -853,6 +865,7 @@ lemma eq_compKerRight [HasIdealKernels N] (f : A ⟶ B) (g : B ⟶ C_obj)
 composition sequence. -/
 @[expose] noncomputable def compConnecting [HasIdealKernels N] [HasIdealCokernels N] (f : A ⟶ B)
     (g : B ⟶ C_obj) : kerObj N g ⟶ cokerObj N f := ker N g ≫ coker N f
+
 lemma compConnecting_def [HasIdealKernels N] [HasIdealCokernels N] (f : A ⟶ B) (g : B ⟶ C_obj) :
     compConnecting N f g = ker N g ≫ coker N f := rfl
 
@@ -861,12 +874,15 @@ uniquely determined by `coker N f ≫ compCokerLeft N f g = g ≫ coker N (f ≫
 @[expose] noncomputable def compCokerLeft [HasIdealCokernels N] (f : A ⟶ B) (g : B ⟶ C_obj) :
     cokerObj N f ⟶ cokerObj N (f ≫ g) :=
   cokerDesc N f (g ≫ coker N (f ≫ g)) (by rw [← Category.assoc]; exact comp_coker_mem N (f ≫ g))
+
 lemma compCokerLeft_def [HasIdealCokernels N] (f : A ⟶ B) (g : B ⟶ C_obj) :
     compCokerLeft N f g = cokerDesc N f (g ≫ coker N (f ≫ g))
       (by rw [← Category.assoc]; exact comp_coker_mem N (f ≫ g)) := rfl
+
 @[reassoc (attr := simp)] lemma coker_compCokerLeft [HasIdealCokernels N] (f : A ⟶ B)
     (g : B ⟶ C_obj) : coker N f ≫ compCokerLeft N f g = g ≫ coker N (f ≫ g) :=
   coker_cokerDesc N f (g ≫ coker N (f ≫ g)) _
+
 /-- Uniqueness characterization of `compCokerLeft N f g`. -/
 lemma eq_compCokerLeft [HasIdealCokernels N] (f : A ⟶ B) (g : B ⟶ C_obj)
     {u : cokerObj N f ⟶ cokerObj N (f ≫ g)} (hu : coker N f ≫ u = g ≫ coker N (f ≫ g)) :
@@ -878,12 +894,15 @@ uniquely determined by `coker N (f ≫ g) ≫ compCokerRight N f g = coker N g`.
     (g : B ⟶ C_obj) : cokerObj N (f ≫ g) ⟶ cokerObj N g :=
   cokerDesc N (f ≫ g) (coker N g)
     (by rw [Category.assoc]; exact IsIdeal.precomp f (comp_coker_mem N g))
+
 lemma compCokerRight_def [IsIdeal N] [HasIdealCokernels N] (f : A ⟶ B) (g : B ⟶ C_obj) :
     compCokerRight N f g = cokerDesc N (f ≫ g) (coker N g)
       (by rw [Category.assoc]; exact IsIdeal.precomp f (comp_coker_mem N g)) := rfl
+
 @[reassoc (attr := simp)] lemma coker_compCokerRight [IsIdeal N] [HasIdealCokernels N] (f : A ⟶ B)
     (g : B ⟶ C_obj) : coker N (f ≫ g) ≫ compCokerRight N f g = coker N g :=
   coker_cokerDesc N (f ≫ g) (coker N g) _
+
 /-- Uniqueness characterization of `compCokerRight N f g`. -/
 lemma eq_compCokerRight [IsIdeal N] [HasIdealCokernels N] (f : A ⟶ B) (g : B ⟶ C_obj)
     {u : cokerObj N (f ≫ g) ⟶ cokerObj N g} (hu : coker N (f ≫ g) ≫ u = coker N g) :

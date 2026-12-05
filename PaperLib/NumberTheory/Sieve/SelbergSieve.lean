@@ -36,17 +36,21 @@ $Q_s(w) := \sum_{l \mid P} h(l)^{-1} \bigl(\sum_{d \mid P,\, l \mid d} \nu(d)\,w
 noncomputable def selbergQuadForm (s : BoundingSieve) (w : ℕ → ℝ) : ℝ :=
   s.prodPrimes.divisors.selbergQuadForm (fun l ↦ (s.selbergTerms l)⁻¹)
     (fun l ↦ ∑ d ∈ s.prodPrimes.divisors, if l ∣ d then s.nu d * w d else 0)
+
 /-- Definitional unfolding of `BoundingSieve.selbergQuadForm`. -/
 theorem selbergQuadForm_def (s : BoundingSieve) (w : ℕ → ℝ) :
     s.selbergQuadForm w = s.prodPrimes.divisors.selbergQuadForm (fun l ↦ (s.selbergTerms l)⁻¹)
       (fun l ↦ ∑ d ∈ s.prodPrimes.divisors, if l ∣ d then s.nu d * w d else 0) := by rfl
+
 /-- At the zero weight function, `BoundingSieve.selbergQuadForm` vanishes. -/
 @[simp, grind =] lemma selbergQuadForm_zero (s : BoundingSieve) : s.selbergQuadForm 0 = 0 := by
   simp [selbergQuadForm_def, Finset.selbergQuadForm_def]
+
 /-- Nonnegativity of `BoundingSieve.selbergQuadForm` for every weight sequence $w$. -/
 lemma selbergQuadForm_nonneg (s : BoundingSieve) (w : ℕ → ℝ) : 0 ≤ s.selbergQuadForm w :=
   Finset.selbergQuadForm_nonneg _ _ fun _ hl ↦
     inv_nonneg.mpr (s.selbergTerms_pos (Nat.dvd_of_mem_divisors hl)).le
+
 /-- Identification of `BoundingSieve.selbergQuadForm` with `s.mainSum (lambdaSquared w)`. -/
 theorem selbergQuadForm_eq_mainSum_lambdaSquared (s : BoundingSieve) (w : ℕ → ℝ) :
     s.selbergQuadForm w = s.mainSum (lambdaSquared w) := by
@@ -97,17 +101,21 @@ theorem inv_selbergStrictSum_le_selbergQuadForm (s : BoundingSieve) {z : ℝ} (_
 noncomputable def selbergDiagWeight (s : BoundingSieve) (z : ℝ) (d : ℕ) : ℝ :=
   if d ∣ s.prodPrimes then ((μ d : ℝ) / (s.nu d * s.selbergStrictSum z)) *
     ∑ m ∈ s.prodPrimes.divisors with d ∣ m ∧ (m : ℝ) < z, s.selbergTerms m else 0
+
 /-- Definitional unfolding of `BoundingSieve.selbergDiagWeight`. -/
 theorem selbergDiagWeight_def (s : BoundingSieve) (z : ℝ) (d : ℕ) :
     s.selbergDiagWeight z d = if d ∣ s.prodPrimes then ((μ d : ℝ) / (s.nu d *
       s.selbergStrictSum z)) * ∑ m ∈ s.prodPrimes.divisors with d ∣ m ∧ (m : ℝ) < z,
         s.selbergTerms m else 0 := by rfl
+
 /-- Vanishing of `BoundingSieve.selbergDiagWeight` when $d \nmid P$. -/
 lemma selbergDiagWeight_of_not_dvd (s : BoundingSieve) (z : ℝ) {d : ℕ}
     (hd : ¬ d ∣ s.prodPrimes) : s.selbergDiagWeight z d = 0 := by simp [selbergDiagWeight_def, hd]
+
 /-- At $d = 0$, `BoundingSieve.selbergDiagWeight` vanishes. -/
 @[simp, grind =] lemma selbergDiagWeight_zero_right (s : BoundingSieve) (z : ℝ) :
     s.selbergDiagWeight z 0 = 0 := s.selbergDiagWeight_of_not_dvd z (by simp [s.prodPrimes_ne_zero])
+
 /-- Support cutoff property: `s.selbergDiagWeight z d = 0` whenever $z \le d$. -/
 lemma selbergDiagWeight_of_le (s : BoundingSieve) {z : ℝ} {d : ℕ} (hzd : z ≤ (d : ℝ)) :
     s.selbergDiagWeight z d = 0 := by
@@ -117,14 +125,17 @@ lemma selbergDiagWeight_of_le (s : BoundingSieve) {z : ℝ} {d : ℕ} (hzd : z �
       linarith only [hzd, h.2.2,
         (by exact_mod_cast Nat.le_of_dvd (Nat.pos_of_mem_divisors h.1) h.2.1 : (d : ℝ) ≤ m)])
   · rfl
+
 /-- For cutoffs $z \le 1$, `BoundingSieve.selbergDiagWeight` vanishes identically. -/
 @[simp, grind =] lemma selbergDiagWeight_of_le_one (s : BoundingSieve) {z : ℝ} (hz : z ≤ 1)
     (d : ℕ) : s.selbergDiagWeight z d = 0 :=
   Nat.eq_zero_or_pos d |>.elim (fun h ↦ h ▸ s.selbergDiagWeight_zero_right z)
     fun hd ↦ s.selbergDiagWeight_of_le (hz.trans (by exact_mod_cast hd))
+
 /-- At cutoff $z = 0$, `BoundingSieve.selbergDiagWeight` vanishes. -/
 lemma selbergDiagWeight_zero_left (s : BoundingSieve) (d : ℕ) : s.selbergDiagWeight 0 d = 0 :=
   s.selbergDiagWeight_of_le_one zero_le_one d
+
 /-- Bridge equating `selbergDiagWeight z` ($z > 0$) with `selbergWeight (⌈z⌉₊ - 1)`. -/
 theorem selbergDiagWeight_eq_selbergWeight (s : BoundingSieve) {z : ℝ} (hz : 0 < z) (d : ℕ) :
     s.selbergDiagWeight z d = s.selbergWeight (⌈z⌉₊ - 1) d := by
@@ -134,18 +145,21 @@ theorem selbergDiagWeight_eq_selbergWeight (s : BoundingSieve) {z : ℝ} (hz : 0
   · congr 2; ext m; simp only [mem_filter]
     exact and_congr_right fun _ ↦ and_congr_right fun _ ↦ by rw [← Nat.lt_ceil]; omega
   · rfl
+
 /-- Normalization $w_z^*(1) = 1$ for $z > 1$. -/
 theorem selbergDiagWeight_one (s : BoundingSieve) {z : ℝ} (hz : 1 < z) :
     s.selbergDiagWeight z 1 = 1 := by
   have : 2 ≤ ⌈z⌉₊ := Nat.lt_ceil.mpr (by simpa using hz)
   rw [s.selbergDiagWeight_eq_selbergWeight (zero_lt_one.trans hz)]
   exact s.selbergWeight_one (by omega)
+
 /-- Uniform bound $|w_z^*(d)| \le 1$ on `BoundingSieve.selbergDiagWeight`. -/
 theorem abs_selbergDiagWeight_le_one (s : BoundingSieve) (z : ℝ) (d : ℕ) :
     |s.selbergDiagWeight z d| ≤ 1 := by
   by_cases hz : 0 < z
   · rw [s.selbergDiagWeight_eq_selbergWeight hz]; exact s.abs_selbergWeight_le_one (⌈z⌉₊ - 1) d
   · rw [s.selbergDiagWeight_of_le_one ((not_lt.mp hz).trans zero_le_one), abs_zero]; norm_num
+
 /-- Optimal diagonalized quadratic-form identity $Q_s(w_z^*) = 1 / V(z)$. -/
 theorem selbergQuadForm_selbergDiagWeight_eq (s : BoundingSieve) (z : ℝ) :
     s.selbergQuadForm (s.selbergDiagWeight z) = 1 / s.selbergStrictSum z := by
@@ -616,9 +630,11 @@ theorem primeCountingMod_twenty_four_one_sub :
 \text{ prime}\}$. -/
 noncomputable def primeShiftCount (h : ℕ) (x : ℝ) : ℕ :=
   ((Finset.Icc 1 ⌊x⌋₊).filter fun p : ℕ ↦ p.Prime ∧ (p + h).Prime).card
+
 /-- Definitional unfolding of `Nat.primeShiftCount`. -/
 theorem primeShiftCount_def (h : ℕ) (x : ℝ) : primeShiftCount h x =
     ((Finset.Icc 1 ⌊x⌋₊).filter fun p : ℕ ↦ p.Prime ∧ (p + h).Prime).card := by rfl
+
 /-- For cutoffs $x < 2$, `Nat.primeShiftCount` vanishes. -/
 @[simp, grind =] lemma primeShiftCount_of_lt_two (h : ℕ) {x : ℝ} (hx : x < 2) :
     primeShiftCount h x = 0 := by
@@ -627,16 +643,20 @@ theorem primeShiftCount_def (h : ℕ) (x : ℝ) : primeShiftCount h x =
   by_cases hx0 : 0 ≤ x
   · linarith only [hp2, hx, (Nat.le_floor_iff hx0).mp (mem_Icc.mp hp).2]
   · rw [Nat.floor_of_nonpos (not_le.mp hx0).le] at hp; simp at hp
+
 /-- At cutoff $x = 0$, `Nat.primeShiftCount` vanishes. -/
 lemma primeShiftCount_zero_right (h : ℕ) : primeShiftCount h 0 = 0 :=
   primeShiftCount_of_lt_two h (by norm_num)
+
 /-- For nonpositive cutoffs $x \le 0$, `Nat.primeShiftCount` vanishes. -/
 lemma primeShiftCount_of_nonpos (h : ℕ) {x : ℝ} (hx : x ≤ 0) : primeShiftCount h x = 0 :=
   primeShiftCount_of_lt_two h (by linarith only [hx])
+
 /-- Monotonicity of `Nat.primeShiftCount` in the real cutoff $x$. -/
 theorem primeShiftCount_mono_right (h : ℕ) {x₁ x₂ : ℝ} (hx : x₁ ≤ x₂) :
     primeShiftCount h x₁ ≤ primeShiftCount h x₂ :=
   card_le_card (filter_subset_filter _ (Icc_subset_Icc_right (Nat.floor_mono hx)))
+
 /-- Identification of `Nat.primeShiftCount 2 x` with
 `Nat.count PaperLib.Nat.IsLowerTwinPrime (⌊x⌋₊ + 1)`. -/
 theorem primeShiftCount_two_eq_count_isLowerTwinPrime (x : ℝ) :
@@ -644,6 +664,7 @@ theorem primeShiftCount_two_eq_count_isLowerTwinPrime (x : ℝ) :
   rw [primeShiftCount_def, Nat.count_eq_card_filter_range]; congr 1; ext p
   simp only [mem_filter, mem_Icc, mem_range, PaperLib.Nat.isLowerTwinPrime_iff]
   exact ⟨fun ⟨⟨_, hpx⟩, hp⟩ ↦ ⟨by omega, hp⟩, fun ⟨_, hp⟩ ↦ ⟨⟨hp.1.one_le, by omega⟩, hp⟩⟩
+
 /-- For any odd shift $h$, at most one prime pair $(p, p + h)$ exists up to $x$. -/
 theorem primeShiftCount_le_one_of_odd {h : ℕ} (hh : Odd h) (x : ℝ) : primeShiftCount h x ≤ 1 := by
   rw [primeShiftCount_def]; refine (card_le_card (t := {2}) fun p hp ↦ ?_).trans (by simp)
@@ -651,12 +672,15 @@ theorem primeShiftCount_le_one_of_odd {h : ℕ} (hh : Odd h) (x : ℝ) : primeSh
   · exact mem_singleton.mpr rfl
   · have := hp1.two_le; have h2 : p + h = 2 := (Nat.Prime.even_iff hp2).mp (hodd_p.add_odd hh)
     rcases hh with ⟨m, rfl⟩; omega
+
 /-- Concrete twin-prime count witness: $\Pi_2(12) = 3$. -/
 theorem primeShiftCount_two_twelve : primeShiftCount 2 12 = 3 := by
   rw [primeShiftCount_def, (by simp : ⌊(12 : ℝ)⌋₊ = 12)]; decide
+
 /-- Concrete odd-shift positive witness: $\Pi_3(20) = 1$. -/
 theorem primeShiftCount_three_twenty : primeShiftCount 3 20 = 1 := by
   rw [primeShiftCount_def, (by simp : ⌊(20 : ℝ)⌋₊ = 20)]; decide
+
 /-- Concrete odd-shift zero witness: $\Pi_7(20) = 0$. -/
 theorem primeShiftCount_seven_twenty : primeShiftCount 7 20 = 0 := by
   rw [primeShiftCount_def, (by simp : ⌊(20 : ℝ)⌋₊ = 20)]; decide
@@ -665,15 +689,19 @@ theorem primeShiftCount_seven_twenty : primeShiftCount 7 20 = 0 := by
 $\mathfrak{S}_{\mathrm{odd}}(n) := \prod_{p \mid n,\, p > 2} \frac{p - 1}{p - 2}$. -/
 noncomputable def oddShiftSingularFactor (n : ℕ) : ℝ :=
   ∏ p ∈ n.primeFactors with 2 < p, ((p : ℝ) - 1) / ((p : ℝ) - 2)
+
 /-- Definitional unfolding of `Nat.oddShiftSingularFactor`. -/
 theorem oddShiftSingularFactor_def (n : ℕ) : oddShiftSingularFactor n =
     ∏ p ∈ n.primeFactors with 2 < p, ((p : ℝ) - 1) / ((p : ℝ) - 2) := by rfl
+
 /-- Evaluation `Nat.oddShiftSingularFactor 0 = 1`. -/
 @[simp, grind =] lemma oddShiftSingularFactor_zero : oddShiftSingularFactor 0 = 1 := by
   simp [oddShiftSingularFactor_def]
+
 /-- Evaluation `Nat.oddShiftSingularFactor 1 = 1`. -/
 @[simp, grind =] lemma oddShiftSingularFactor_one : oddShiftSingularFactor 1 = 1 := by
   simp [oddShiftSingularFactor_def]
+
 /-- Evaluation `Nat.oddShiftSingularFactor (2 ^ k) = 1` for every $k \in \mathbb{N}$. -/
 @[simp, grind =] lemma oddShiftSingularFactor_two_pow (k : ℕ) :
     oddShiftSingularFactor (2 ^ k) = 1 := by
@@ -681,14 +709,17 @@ theorem oddShiftSingularFactor_def (n : ℕ) : oddShiftSingularFactor n =
   · simp
   · rw [Nat.primeFactors_pow 2 hk.ne', Nat.prime_two.primeFactors,
       filter_eq_empty_iff.mpr (by decide), prod_empty]
+
 /-- Evaluation `Nat.oddShiftSingularFactor 2 = 1`. -/
 lemma oddShiftSingularFactor_two : oddShiftSingularFactor 2 = 1 := by
   simpa using oddShiftSingularFactor_two_pow 1
+
 /-- Evaluation of `Nat.oddShiftSingularFactor` at an odd prime $p > 2$. -/
 theorem oddShiftSingularFactor_prime_of_two_lt {p : ℕ} (hp : p.Prime) (hp2 : 2 < p) :
     oddShiftSingularFactor p = ((p : ℝ) - 1) / ((p : ℝ) - 2) := by
   simp only [oddShiftSingularFactor_def, hp.primeFactors, filter_singleton, hp2, ↓reduceIte,
     prod_singleton]
+
 /-- Coprime multiplicativity of `Nat.oddShiftSingularFactor`. -/
 theorem oddShiftSingularFactor_mul_of_coprime {m n : ℕ} (hcop : m.Coprime n) :
     oddShiftSingularFactor (m * n) = oddShiftSingularFactor m * oddShiftSingularFactor n := by
@@ -704,20 +735,24 @@ private lemma one_le_oddShift_term {p : ℕ} (hp : 2 < p) :
 /-- Lower bound $1 \le \mathfrak{S}_{\mathrm{odd}}(n)$ for all $n \in \mathbb{N}$. -/
 theorem one_le_oddShiftSingularFactor (n : ℕ) : 1 ≤ oddShiftSingularFactor n :=
   one_le_prod₀ fun _ hp ↦ one_le_oddShift_term (mem_filter.mp hp).2
+
 /-- Strict positivity $0 < \mathfrak{S}_{\mathrm{odd}}(n)$ for all $n \in \mathbb{N}$. -/
 theorem oddShiftSingularFactor_pos (n : ℕ) : 0 < oddShiftSingularFactor n :=
   lt_of_lt_of_le zero_lt_one (one_le_oddShiftSingularFactor n)
+
 /-- Divisibility monotonicity of `Nat.oddShiftSingularFactor` for nonzero multiples. -/
 theorem oddShiftSingularFactor_dvd_le {m n : ℕ} (hn : n ≠ 0) (hdvd : m ∣ n) :
     oddShiftSingularFactor m ≤ oddShiftSingularFactor n :=
   prod_le_prod_of_subset_of_one_le₀ (filter_subset_filter _ (Nat.primeFactors_mono hdvd hn))
     (fun _ hp ↦ zero_le_one.trans (one_le_oddShift_term (mem_filter.mp hp).2))
     fun _ hp _ ↦ one_le_oddShift_term (mem_filter.mp hp).2
+
 /-- Concrete positive witness: `Nat.oddShiftSingularFactor 15 = 8 / 3`. -/
 theorem oddShiftSingularFactor_fifteen : oddShiftSingularFactor 15 = 8 / 3 := by
   rw [show (15 : ℕ) = 3 * 5 by rfl, oddShiftSingularFactor_mul_of_coprime (by decide),
     oddShiftSingularFactor_prime_of_two_lt Nat.prime_three (by decide),
     oddShiftSingularFactor_prime_of_two_lt (by norm_num : Nat.Prime 5) (by decide)]; norm_num
+
 /-- Concrete trivial-shift witness: `Nat.oddShiftSingularFactor 8 = 1`. -/
 theorem oddShiftSingularFactor_eight : oddShiftSingularFactor 8 = 1 := by
   simpa using oddShiftSingularFactor_two_pow 3

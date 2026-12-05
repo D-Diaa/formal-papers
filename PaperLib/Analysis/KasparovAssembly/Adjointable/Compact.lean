@@ -133,6 +133,7 @@ noncomputable def finiteRankIdeal : TwoSidedIdeal (AdjointableEnd A E) :=
 
 @[simp, grind =] lemma coe_finiteRankSubalgebra :
     (finiteRankSubalgebra A E : Set (AdjointableEnd A E)) = finiteRankSubmodule A E := rfl
+
 @[simp, grind =] lemma coe_finiteRankIdeal :
     (finiteRankIdeal A E : Set (AdjointableEnd A E)) = finiteRankSubmodule A E := by
   simp [finiteRankIdeal]
@@ -165,6 +166,7 @@ noncomputable instance instSMulComplexCompactSubalgebra : SMul ℂ (compactSubal
 @[simp, grind =] lemma coe_compactIdeal :
     (compactIdeal A E : Set (AdjointableEnd A E)) = closure (finiteRankSubmodule A E) := by
   rw [compactIdeal, TwoSidedIdeal.coe_topologicalClosure, coe_finiteRankIdeal]
+
 @[simp, grind =] lemma coe_compactSubalgebra :
     (compactSubalgebra A E : Set (AdjointableEnd A E)) = closure (finiteRankSubmodule A E) := rfl
 
@@ -172,12 +174,15 @@ variable {A E}
 
 @[simp, grind =] lemma mem_finiteRankSubalgebra {T : AdjointableEnd A E} :
     T ∈ finiteRankSubalgebra A E ↔ T ∈ finiteRankSubmodule A E := Iff.rfl
+
 @[simp, grind =] lemma mem_finiteRankIdeal {T : AdjointableEnd A E} :
     T ∈ finiteRankIdeal A E ↔ T ∈ finiteRankSubmodule A E := by
   rw [← SetLike.mem_coe, coe_finiteRankIdeal, SetLike.mem_coe]
+
 lemma mem_compactIdeal_iff {T : AdjointableEnd A E} :
     T ∈ compactIdeal A E ↔ T ∈ closure (finiteRankSubmodule A E : Set (AdjointableEnd A E)) := by
   rw [← SetLike.mem_coe, coe_compactIdeal]
+
 @[simp, grind =] lemma mem_compactSubalgebra_iff {T : AdjointableEnd A E} :
     T ∈ compactSubalgebra A E ↔ T ∈ compactIdeal A E := by
   rw [← SetLike.mem_coe, coe_compactSubalgebra, ← coe_compactIdeal, SetLike.mem_coe]
@@ -250,8 +255,10 @@ noncomputable def leftMul (b : B) : AdjointableEnd Bᵐᵒᵖ B :=
   ⟨.mul ℂ B b, .mul ℂ B (star b), fun _ _ ↦ unop_injective (by simp [mul_assoc])⟩
 
 @[simp, grind =] lemma leftMul_apply (b x : B) : leftMul b x = b * x := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_leftMul (b : B) :
     (leftMul b).toContinuousLinearMap = .mul ℂ B b := rfl
+
 @[simp, grind =] lemma adjoint_leftMul (b : B) : (leftMul b).adjoint = .mul ℂ B (star b) := rfl
 
 /-- Left multiplication `b ↦ L_b` as a `⋆`-homomorphism `B →⋆ₙₐ[ℂ] AdjointableEnd Bᵐᵒᵖ B`. -/
@@ -369,8 +376,10 @@ noncomputable def multiplierSelfEquiv : 𝓜(ℂ, B) ≃⋆ₐ[ℂ] AdjointableE
 
 @[simp, grind =] lemma multiplierSelfEquiv_apply_apply (m : 𝓜(ℂ, B)) (x : B) :
     multiplierSelfEquiv m x = m.fst x := rfl
+
 @[simp, grind =] lemma multiplierSelfEquiv_symm_fst (T : AdjointableEnd Bᵐᵒᵖ B) :
     (multiplierSelfEquiv.symm T).fst = T.toContinuousLinearMap := DoubleCentralizer.ofAdjoint_fst
+
 @[simp, grind =] lemma multiplierSelfEquiv_coe (b : B) :
     multiplierSelfEquiv (b : 𝓜(ℂ, B)) = leftMulHom b := AdjointableMap.ext fun _ ↦ rfl
 
@@ -409,6 +418,7 @@ noncomputable def complexToCLMStarAlgEquiv : AdjointableEnd ℂ H ≃⋆ₐ[ℂ]
 
 @[simp, grind =] lemma complexToCLMStarAlgEquiv_apply (T : AdjointableEnd ℂ H) :
     complexToCLMStarAlgEquiv T = T.toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma complexToCLMStarAlgEquiv_symm_apply (T : H →L[ℂ] H) (x : H) :
     complexToCLMStarAlgEquiv.symm T x = T x := rfl
 
@@ -464,11 +474,14 @@ theorem mem_compactIdeal_complex_iff (T : AdjointableEnd ℂ H) :
 noncomputable def lpNatBasisZero : lp (fun _ : ℕ ↦ ℂ) 2 := lp.single 2 0 (1 : ℂ)
 
 lemma lpNatBasisZero_def : lpNatBasisZero = lp.single 2 0 (1 : ℂ) := rfl
+
 @[simp, grind =] lemma norm_lpNatBasisZero : ‖lpNatBasisZero‖ = 1 := by
   simp [lpNatBasisZero, lp.norm_single]
+
 /-- The `0`-th standard basis vector `lpNatBasisZero` in `ℓ²(ℕ, ℂ)` has unit self-inner product. -/
 @[grind =] lemma inner_lpNatBasisZero_self : ⟪lpNatBasisZero, lpNatBasisZero⟫_ℂ = 1 := by
   simp [lpNatBasisZero]
+
 @[simp] lemma lpNatBasisZero_ne_zero : lpNatBasisZero ≠ 0 := by
   rw [← norm_ne_zero_iff, norm_lpNatBasisZero]; exact one_ne_zero
 

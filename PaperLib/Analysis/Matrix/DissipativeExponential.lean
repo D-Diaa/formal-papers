@@ -75,10 +75,14 @@ namespace Real
 def softplus (x : ℝ) : ℝ := Real.log (1 + Real.exp x)
 
 theorem softplus_def (x : ℝ) : softplus x = Real.log (1 + Real.exp x) := by rfl
+
 @[simp, grind =] theorem softplus_zero : softplus 0 = Real.log 2 := by
   rw [softplus_def, Real.exp_zero]; norm_num
+
 theorem softplus_pos (x : ℝ) : 0 < softplus x := Real.log_pos (by linarith [Real.exp_pos x])
+
 theorem softplus_nonneg (x : ℝ) : 0 ≤ softplus x := (softplus_pos x).le
+
 @[simp, grind =] theorem exp_softplus (x : ℝ) : Real.exp (softplus x) = 1 + Real.exp x :=
   Real.exp_log (by positivity)
 
@@ -94,9 +98,12 @@ theorem hasDerivAt_softplus (x : ℝ) : HasDerivAt softplus (Real.exp x / (1 + R
 
 theorem differentiable_softplus : Differentiable ℝ softplus :=
   fun x ↦ (hasDerivAt_softplus x).differentiableAt
+
 theorem continuous_softplus : Continuous softplus := differentiable_softplus.continuous
+
 @[simp] theorem deriv_softplus (x : ℝ) : deriv softplus x = Real.exp x / (1 + Real.exp x) :=
   (hasDerivAt_softplus x).deriv
+
 theorem strictMono_softplus : StrictMono softplus := fun _ _ hab ↦
   Real.log_lt_log (by positivity) (by linarith [Real.exp_lt_exp.mpr hab])
 
@@ -182,6 +189,7 @@ def IsDissipative (A : Matrix ι ι ℝ) : Prop :=
 
 theorem isDissipative_def (A : Matrix ι ι ℝ) :
     A.IsDissipative = (∀ x : EuclideanSpace ℝ ι, ⟪x, toEuclideanCLM (𝕜 := ℝ) A x⟫_ℝ ≤ 0) := by rfl
+
 @[simp, grind =] theorem isDissipative_iff {A : Matrix ι ι ℝ} :
     A.IsDissipative ↔ ∀ x : EuclideanSpace ℝ ι, ⟪x, A.toEuclideanLin x⟫_ℝ ≤ 0 := by rfl
 
@@ -243,11 +251,14 @@ theorem isDissipative_iff_semigroup_isDissipative {A : Matrix ι ι ℝ} :
     rwa [show _ = T ⟨x, trivial⟩ from rfl, ha, real_inner_comm] at hx
 
 theorem isDissipative_zero : (0 : Matrix ι ι ℝ).IsDissipative := fun _ ↦ by simp
+
 theorem isDissipative_of_transpose_eq_neg {W : Matrix ι ι ℝ} (hW : Wᵀ = -W) : W.IsDissipative := by
   rw [isDissipative_iff_neg_infinitesimalStrain_posSemidef,
     infinitesimalStrain_eq_zero_of_transpose_eq_neg hW, neg_zero]; exact PosSemidef.zero
+
 theorem isDissipative_transpose_iff {A : Matrix ι ι ℝ} : Aᵀ.IsDissipative ↔ A.IsDissipative := by
   simp only [isDissipative_iff_neg_infinitesimalStrain_posSemidef, infinitesimalStrain_transpose]
+
 theorem isDissipative_add_iff_of_transpose_eq_neg {A W : Matrix ι ι ℝ} (hW : Wᵀ = -W) :
     (A + W).IsDissipative ↔ A.IsDissipative := by
   simp only [isDissipative_iff_neg_infinitesimalStrain_posSemidef, infinitesimalStrain_add,
@@ -257,6 +268,7 @@ theorem IsDissipative.add {A B : Matrix ι ι ℝ} (hA : A.IsDissipative) (hB : 
     (A + B).IsDissipative := fun x ↦ by
   rw [map_add]; change ⟪x, toEuclideanCLM (𝕜 := ℝ) A x + toEuclideanCLM (𝕜 := ℝ) B x⟫_ℝ ≤ 0
   rw [inner_add_right]; exact add_nonpos (hA x) (hB x)
+
 theorem IsDissipative.smul {A : Matrix ι ι ℝ} (hA : A.IsDissipative) {c : ℝ} (hc : 0 ≤ c) :
     (c • A).IsDissipative := fun x ↦ by
   rw [map_smul]; change ⟪x, c • toEuclideanCLM (𝕜 := ℝ) A x⟫_ℝ ≤ 0
@@ -537,17 +549,23 @@ def dampedOscillatorBlock (γ ω : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 theorem dampedOscillatorBlock_def (γ ω : ℝ) : dampedOscillatorBlock γ ω =
     Matrix.of fun | 0, 0 => -γ | 0, 1 => ω | 1, 0 => -ω | 1, 1 => -γ := by rfl
+
 @[simp, grind =] theorem dampedOscillatorBlock_zero_zero (γ ω : ℝ) :
     dampedOscillatorBlock γ ω 0 0 = -γ := by rfl
+
 @[simp, grind =] theorem dampedOscillatorBlock_zero_one (γ ω : ℝ) :
     dampedOscillatorBlock γ ω 0 1 = ω := by rfl
+
 @[simp, grind =] theorem dampedOscillatorBlock_one_zero (γ ω : ℝ) :
     dampedOscillatorBlock γ ω 1 0 = -ω := by rfl
+
 @[simp, grind =] theorem dampedOscillatorBlock_one_one (γ ω : ℝ) :
     dampedOscillatorBlock γ ω 1 1 = -γ := by rfl
+
 @[simp] theorem infinitesimalStrain_dampedOscillatorBlock (γ ω : ℝ) :
     (dampedOscillatorBlock γ ω).infinitesimalStrain = (-γ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [infinitesimalStrain_apply] <;> ring
+
 @[simp] theorem infinitesimalRotation_dampedOscillatorBlock (γ ω : ℝ) :
     (dampedOscillatorBlock γ ω).infinitesimalRotation = dampedOscillatorBlock 0 ω := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [infinitesimalRotation_apply] <;> ring
@@ -577,18 +595,26 @@ def planarRot (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 theorem planarRot_def (θ : ℝ) : planarRot θ = Matrix.of fun
     | 0, 0 => Real.cos θ | 0, 1 => Real.sin θ | 1, 0 => -Real.sin θ | 1, 1 => Real.cos θ := by rfl
+
 @[simp, grind =] theorem planarRot_zero_zero (θ : ℝ) : planarRot θ 0 0 = Real.cos θ := by rfl
+
 @[simp, grind =] theorem planarRot_zero_one (θ : ℝ) : planarRot θ 0 1 = Real.sin θ := by rfl
+
 @[simp, grind =] theorem planarRot_one_zero (θ : ℝ) : planarRot θ 1 0 = -Real.sin θ := by rfl
+
 @[simp, grind =] theorem planarRot_one_one (θ : ℝ) : planarRot θ 1 1 = Real.cos θ := by rfl
+
 @[simp] theorem planarRot_zero : planarRot 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp] theorem planarRot_transpose (θ : ℝ) : (planarRot θ)ᵀ = planarRot (-θ) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 theorem planarRot_mul_planarRot (θ₁ θ₂ : ℝ) :
     planarRot θ₁ * planarRot θ₂ = planarRot (θ₁ + θ₂) := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Real.cos_add, Real.sin_add] <;> ring
+
 theorem planarRot_mem_orthogonalGroup (θ : ℝ) :
     planarRot θ ∈ Matrix.orthogonalGroup (Fin 2) ℝ := by
   rw [mem_orthogonalGroup_iff, planarRot_transpose, planarRot_mul_planarRot, add_neg_cancel,
@@ -646,6 +672,7 @@ def modalDampedMatrix (γ ω : κ → ℝ) : Matrix (κ × Fin 2) (κ × Fin 2) 
 
 theorem modalDampedMatrix_def (γ ω : κ → ℝ) : modalDampedMatrix γ ω = Matrix.of fun p q ↦
     if p.1 = q.1 then dampedOscillatorBlock (γ p.1) (ω p.1) p.2 q.2 else 0 := by rfl
+
 @[simp, grind =] theorem modalDampedMatrix_apply (γ ω : κ → ℝ) (p q : κ × Fin 2) :
     modalDampedMatrix γ ω p q =
       if p.1 = q.1 then dampedOscillatorBlock (γ p.1) (ω p.1) p.2 q.2 else 0 := by rfl
@@ -656,6 +683,7 @@ def softplusModalDampedMatrix (u ω : κ → ℝ) : Matrix (κ × Fin 2) (κ × 
 
 theorem softplusModalDampedMatrix_def (u ω : κ → ℝ) :
     softplusModalDampedMatrix u ω = modalDampedMatrix (fun i ↦ Real.softplus (u i)) ω := by rfl
+
 @[simp, grind =] theorem softplusModalDampedMatrix_apply (u ω : κ → ℝ) (p q : κ × Fin 2) :
     softplusModalDampedMatrix u ω p q =
       if p.1 = q.1 then dampedOscillatorBlock (Real.softplus (u p.1)) (ω p.1) p.2 q.2
@@ -837,12 +865,16 @@ def hurwitzTransientGrowthFinTwo : Matrix (Fin 2) (Fin 2) ℝ :=
 
 theorem hurwitzTransientGrowthFinTwo_def : hurwitzTransientGrowthFinTwo =
     Matrix.of fun | 0, 0 => -1 | 0, 1 => 4 | 1, 0 => 0 | 1, 1 => -1 := by rfl
+
 @[simp, grind =] theorem hurwitzTransientGrowthFinTwo_zero_zero :
     hurwitzTransientGrowthFinTwo 0 0 = -1 := by rfl
+
 @[simp, grind =] theorem hurwitzTransientGrowthFinTwo_zero_one :
     hurwitzTransientGrowthFinTwo 0 1 = 4 := by rfl
+
 @[simp, grind =] theorem hurwitzTransientGrowthFinTwo_one_zero :
     hurwitzTransientGrowthFinTwo 1 0 = 0 := by rfl
+
 @[simp, grind =] theorem hurwitzTransientGrowthFinTwo_one_one :
     hurwitzTransientGrowthFinTwo 1 1 = -1 := by rfl
 

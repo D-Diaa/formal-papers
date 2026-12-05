@@ -50,10 +50,13 @@ variable {V W : Type*}
 /-- A vertex `v` lies on a prescribed directed cycle of `F` (of length `≥ 1`, including self-loops)
 if it reaches itself in one or more directed steps along `F.Adj`. -/
 def IsOnPartialCycle (F : Digraph V) (v : V) : Prop := TransGen F.Adj v v
+
 lemma isOnPartialCycle_def (F : Digraph V) (v : V) :
     F.IsOnPartialCycle v = TransGen F.Adj v v := rfl
+
 @[grind =] theorem isOnPartialCycle_iff {F : Digraph V} {v : V} :
     F.IsOnPartialCycle v ↔ TransGen F.Adj v v := .rfl
+
 @[simp] theorem not_isOnPartialCycle_bot (v : V) : ¬ (⊥ : Digraph V).IsOnPartialCycle v :=
   fun h ↦ (TransGen.head'_iff.mp h).choose_spec.1
 
@@ -62,20 +65,25 @@ def partialCycleSetoid (F : Digraph V) : Setoid {v : V // F.IsOnPartialCycle v} 
   r x y := ReflTransGen F.Adj x.1 y.1 ∧ ReflTransGen F.Adj y.1 x.1
   iseqv := ⟨fun _ ↦ ⟨.refl, .refl⟩, fun h ↦ ⟨h.2, h.1⟩,
     fun h₁ h₂ ↦ ⟨h₁.1.trans h₂.1, h₂.2.trans h₁.2⟩⟩
+
 @[simp, grind =] theorem partialCycleSetoid_rel_iff {F : Digraph V}
     {x y : {v : V // F.IsOnPartialCycle v}} :
     partialCycleSetoid F x y ↔ ReflTransGen F.Adj x.1 y.1 ∧ ReflTransGen F.Adj y.1 x.1 := .rfl
+
 /-- Number of prescribed directed cycles (including self-loops as `1`-cycles) in `F`. -/
 noncomputable def partialPermCycleCount (F : Digraph V) : ℕ :=
   Nat.card (Quotient (partialCycleSetoid F))
+
 lemma partialPermCycleCount_def (F : Digraph V) :
     F.partialPermCycleCount = Nat.card (Quotient (partialCycleSetoid F)) := rfl
+
 private def partialCycleQuotientMap {D₁ : Digraph V} {D₂ : Digraph W} (f : V → W)
     (hcyc : ∀ x, D₁.IsOnPartialCycle x ↔ D₂.IsOnPartialCycle (f x))
     (hrt : ∀ x y, ReflTransGen D₁.Adj x y ↔ ReflTransGen D₂.Adj (f x) (f y)) :
     Quotient (partialCycleSetoid D₁) → Quotient (partialCycleSetoid D₂) :=
   Quotient.map (sa := partialCycleSetoid D₁) (sb := partialCycleSetoid D₂)
     (fun x ↦ ⟨f x.1, (hcyc x.1).mp x.2⟩) fun x y h ↦ ⟨(hrt x.1 y.1).mp h.1, (hrt y.1 x.1).mp h.2⟩
+
 private lemma injective_partialCycleQuotientMap {D₁ : Digraph V} {D₂ : Digraph W} {f : V → W}
     (hcyc : ∀ x, D₁.IsOnPartialCycle x ↔ D₂.IsOnPartialCycle (f x))
     (hrt : ∀ x y, ReflTransGen D₁.Adj x y ↔ ReflTransGen D₂.Adj (f x) (f y)) :
@@ -83,6 +91,7 @@ private lemma injective_partialCycleQuotientMap {D₁ : Digraph V} {D₂ : Digra
   Quotient.ind₂ fun x y hxy ↦ Quotient.sound <| by
     have h := Quotient.exact (s := partialCycleSetoid D₂) hxy
     exact ⟨(hrt x.1 y.1).mpr h.1, (hrt y.1 x.1).mpr h.2⟩
+
 private lemma reflTransGen_and_transGen_of_step {r₁ : V → V → Prop} {r₂ : W → W → Prop} {f : V → W}
     (hstep : ∀ x y, r₁ x y → TransGen r₂ (f x) (f y)) :
     (∀ x y, ReflTransGen r₁ x y → ReflTransGen r₂ (f x) (f y)) ∧
@@ -119,9 +128,12 @@ theorem Iso.partialPermCycleCount_eq {F : Digraph V} {E : Digraph W} (φ : F.Iso
 
 /-- The digraph on `V` containing only the single directed arc `(u, v)`. -/
 def singleArcDigraph (u v : V) : Digraph V where Adj x y := x = u ∧ y = v
+
 lemma singleArcDigraph_def (u v : V) : singleArcDigraph u v = ⟨fun x y ↦ x = u ∧ y = v⟩ := rfl
+
 @[simp, grind =] theorem singleArcDigraph_adj (u v x y : V) :
     (singleArcDigraph u v).Adj x y ↔ x = u ∧ y = v := .rfl
+
 private lemma transGen_singleArcDigraph_iff {u v x y : V} :
     TransGen (singleArcDigraph u v).Adj x y ↔ x = u ∧ y = v := by
   refine ⟨fun h ↦ ?_, fun h ↦ .single h⟩
@@ -138,6 +150,7 @@ private lemma transGen_singleArcDigraph_iff {u v x y : V} :
     { default := Quotient.mk _ u₀
       uniq := Quotient.ind fun x ↦ congrArg (Quotient.mk _) (Subtype.ext ((hcyc x.1).mp x.2)) }
   exact Nat.card_unique
+
 /-- A non-loop single arc `singleArcDigraph u v` (`u ≠ v`) forms `0` prescribed cycles. -/
 theorem partialPermCycleCount_singleArcDigraph_of_ne {u v : V} (h : u ≠ v) :
     (singleArcDigraph u v).partialPermCycleCount = 0 := by
@@ -148,6 +161,7 @@ theorem partialPermCycleCount_singleArcDigraph_of_ne {u v : V} (h : u ≠ v) :
   have _ : IsEmpty (Quotient (partialCycleSetoid (singleArcDigraph u v))) :=
     ⟨Quotient.ind isEmptyElim⟩
   exact Nat.card_of_isEmpty
+
 /-- `singleArcDigraph a b ⊔ singleArcDigraph b a` has `1` prescribed cycle. -/
 @[simp] theorem partialPermCycleCount_singleArcDigraph_sup (a b : V) :
     (singleArcDigraph a b ⊔ singleArcDigraph b a).partialPermCycleCount = 1 := by
@@ -163,8 +177,10 @@ theorem partialPermCycleCount_singleArcDigraph_of_ne {u v : V} (h : u ≠ v) :
         rcases hmem x hx with rfl | rfl
         exacts [⟨.refl, .refl⟩, ⟨.single hba_adj, .single hab_adj⟩] }
   exact Nat.card_unique
+
 private lemma reflTransGen_tail_transGen {r : V → V → Prop} {a b c : V}
     (h₁ : ReflTransGen r a b) (h₂ : r b c) : TransGen r a c := TransGen.tail'_iff.mpr ⟨b, h₁, h₂⟩
+
 private lemma transGen_head_reflTransGen {r : V → V → Prop} {a b c : V}
     (h₁ : r a b) (h₂ : ReflTransGen r b c) : TransGen r a c := TransGen.head'_iff.mpr ⟨b, h₁, h₂⟩
 end UnconditionalDefs
@@ -174,23 +190,31 @@ variable {V W : Type*} [Fintype V]
 /-- A digraph `F` on `[Fintype V]` is a partial permutation digraph if every vertex has outdegree
 at most `1` and indegree at most `1` (permitting self-loops). -/
 def IsPartialPerm (F : Digraph V) : Prop := ∀ v : V, F.outDegree v ≤ 1 ∧ F.inDegree v ≤ 1
+
 lemma isPartialPerm_def (F : Digraph V) :
     F.IsPartialPerm = ∀ v : V, F.outDegree v ≤ 1 ∧ F.inDegree v ≤ 1 := rfl
+
 @[grind =] theorem isPartialPerm_iff {F : Digraph V} :
     F.IsPartialPerm ↔ ∀ v : V, F.outDegree v ≤ 1 ∧ F.inDegree v ≤ 1 := .rfl
+
 /-- Every vertex in a partial permutation digraph has outdegree at most `1`. -/
 theorem IsPartialPerm.outDegree_le_one {F : Digraph V} (hF : F.IsPartialPerm) (v : V) :
     F.outDegree v ≤ 1 := (hF v).1
+
 /-- Every vertex in a partial permutation digraph has indegree at most `1`. -/
 theorem IsPartialPerm.inDegree_le_one {F : Digraph V} (hF : F.IsPartialPerm) (v : V) :
     F.inDegree v ≤ 1 := (hF v).2
+
 @[simp] theorem isPartialPerm_bot : (⊥ : Digraph V).IsPartialPerm := fun _ ↦ by simp
+
 /-- Being a partial permutation digraph is downward closed under spanning subdigraph inclusion. -/
 theorem IsPartialPerm.anti {F₁ F₂ : Digraph V} (hle : F₁ ≤ F₂) (hF₂ : F₂.IsPartialPerm) :
     F₁.IsPartialPerm :=
   fun v ↦ ⟨(outDegree_mono hle v).trans (hF₂ v).1, (inDegree_mono hle v).trans (hF₂ v).2⟩
+
 @[simp] theorem isPartialPerm_reverse_iff {F : Digraph V} :
     F.reverse.IsPartialPerm ↔ F.IsPartialPerm := by simp [isPartialPerm_iff, and_comm]
+
 /-- `F.IsPartialPerm` holds iff outgoing and incoming neighbors are unique whenever they exist. -/
 theorem isPartialPerm_iff_unique_adj {F : Digraph V} :
     F.IsPartialPerm ↔
@@ -200,24 +224,29 @@ theorem isPartialPerm_iff_unique_adj {F : Digraph V} :
     Set.ncard_le_one_iff (Set.toFinite _), mem_outNeighborSet_iff, mem_inNeighborSet_iff]
   exact ⟨fun h ↦ ⟨fun h₁ h₂ ↦ (h _).1 h₁ h₂, fun h₁ h₂ ↦ (h _).2 h₁ h₂⟩,
     fun h v ↦ ⟨fun h₁ h₂ ↦ h.1 h₁ h₂, fun h₁ h₂ ↦ h.2 h₁ h₂⟩⟩
+
 /-- Deterministic forward transition: each vertex in `F` has at most one out-neighbor. -/
 theorem IsPartialPerm.eq_of_adj_right {F : Digraph V} (hF : F.IsPartialPerm) {u v₁ v₂ : V}
     (h₁ : F.Adj u v₁) (h₂ : F.Adj u v₂) : v₁ = v₂ := (isPartialPerm_iff_unique_adj.mp hF).1 h₁ h₂
+
 /-- Deterministic backward transition: each vertex in `F` has at most one in-neighbor. -/
 theorem IsPartialPerm.eq_of_adj_left {F : Digraph V} (hF : F.IsPartialPerm) {u₁ u₂ v : V}
     (h₁ : F.Adj u₁ v) (h₂ : F.Adj u₂ v) : u₁ = u₂ := (isPartialPerm_iff_unique_adj.mp hF).2 h₁ h₂
+
 /-- Inducing a partial permutation digraph on `S` yields a partial permutation digraph. -/
 theorem IsPartialPerm.induce {F : Digraph V} (hF : F.IsPartialPerm) (S : Set V) [Fintype S] :
     (F.induce S).IsPartialPerm :=
   isPartialPerm_iff_unique_adj.mpr
     ⟨fun h₁ h₂ ↦ Subtype.ext (hF.eq_of_adj_right (induce_adj.mp h₁) (induce_adj.mp h₂)),
       fun h₁ h₂ ↦ Subtype.ext (hF.eq_of_adj_left (induce_adj.mp h₁) (induce_adj.mp h₂))⟩
+
 /-- Digraph isomorphisms preserve and reflect `IsPartialPerm`. -/
 theorem Iso.isPartialPerm_iff [Fintype W] {F : Digraph V} {E : Digraph W} (φ : F.Iso E) :
     F.IsPartialPerm ↔ E.IsPartialPerm := by
   refine ⟨fun hF w ↦ ?_, fun hE v ↦ ?_⟩
   · obtain ⟨v, rfl⟩ := φ.surjective w; rw [φ.outDegree_eq v, φ.inDegree_eq v]; exact hF v
   · rw [← φ.outDegree_eq v, ← φ.inDegree_eq v]; exact hE (φ v)
+
 /-- Every partial permutation digraph on `V` has at most `Fintype.card V` arcs. -/
 theorem IsPartialPerm.arcCount_le_card {F : Digraph V} (hF : F.IsPartialPerm) :
     F.arcCount ≤ Fintype.card V := by
@@ -228,16 +257,19 @@ theorem IsPartialPerm.isOnPartialCycle_of_adj_right {F : Digraph V} (hF : F.IsPa
     {u v : V} (hu : F.IsOnPartialCycle u) (huv : F.Adj u v) : F.IsOnPartialCycle v := by
   obtain ⟨w, huw, hwu⟩ := TransGen.head'_iff.mp hu
   cases hF.eq_of_adj_right huv huw; exact reflTransGen_tail_transGen hwu huv
+
 /-- In a partial permutation digraph, any in-neighbor of a cycle vertex also lies on a cycle. -/
 theorem IsPartialPerm.isOnPartialCycle_of_adj_left {F : Digraph V} (hF : F.IsPartialPerm)
     {u v : V} (hv : F.IsOnPartialCycle v) (huv : F.Adj u v) : F.IsOnPartialCycle u := by
   obtain ⟨w, hvw, hwv⟩ := TransGen.tail'_iff.mp hv
   cases hF.eq_of_adj_left huv hwv; exact transGen_head_reflTransGen huv hvw
+
 /-- Every cycle vertex of a partial permutation digraph has a unique out-neighbor on a cycle. -/
 theorem IsPartialPerm.existsUnique_succ_of_isOnPartialCycle {F : Digraph V} (hF : F.IsPartialPerm)
     {v : V} (hv : F.IsOnPartialCycle v) : ∃! w : V, F.Adj v w ∧ F.IsOnPartialCycle w := by
   obtain ⟨w, hvw, hwv⟩ := TransGen.head'_iff.mp hv
   exact ⟨w, ⟨hvw, reflTransGen_tail_transGen hwv hvw⟩, fun _ hw' ↦ hF.eq_of_adj_right hw'.1 hvw⟩
+
 /-- Every cycle vertex of a partial permutation digraph has a unique in-neighbor on a cycle. -/
 theorem IsPartialPerm.existsUnique_pred_of_isOnPartialCycle {F : Digraph V} (hF : F.IsPartialPerm)
     {v : V} (hv : F.IsOnPartialCycle v) : ∃! u : V, F.Adj u v ∧ F.IsOnPartialCycle u := by
@@ -258,6 +290,7 @@ noncomputable def IsPartialPerm.partialCyclePerm {F : Digraph V} (hF : F.IsParti
     right_inv := fun x ↦ Subtype.ext <| hF.eq_of_adj_right
       (hF.existsUnique_succ_of_isOnPartialCycle (pred x).2).choose_spec.1.1
       (hF.existsUnique_pred_of_isOnPartialCycle x.2).choose_spec.1.1 }
+
 @[simp, grind =] theorem IsPartialPerm.adj_iff_partialCyclePerm_apply {F : Digraph V}
     (hF : F.IsPartialPerm) (x : {v : V // F.IsOnPartialCycle v}) (w : V) :
     F.Adj x.1 w ↔ w = (hF.partialCyclePerm x).1 :=
@@ -288,19 +321,23 @@ theorem IsPartialPerm.partialCycleSetoid_iff_sameCycle {F : Digraph V} (hF : F.I
   obtain ⟨m, _, hm⟩ := hsc.symm.exists_pos_pow_eq_of_mem_periodicPts
     (hF.partialCyclePerm.injective.mem_periodicPts y)
   exact ⟨⟨k, congrArg Subtype.val hk.symm⟩, ⟨m, congrArg Subtype.val hm.symm⟩⟩
+
 /-- `F.partialPermCycleCount` equals the orbit count of `hF.partialCyclePerm`. -/
 theorem IsPartialPerm.partialPermCycleCount_eq_orbitCount {F : Digraph V} (hF : F.IsPartialPerm) :
     F.partialPermCycleCount = TauCeti.orbitCount hF.partialCyclePerm := by
   rw [partialPermCycleCount_def, TauCeti.orbitCount_def]
   exact Nat.card_congr (Quotient.congr (Equiv.refl _) fun _ _ ↦ hF.partialCycleSetoid_iff_sameCycle)
+
 /-- Every single-arc digraph `singleArcDigraph u v` is a partial permutation digraph. -/
 theorem isPartialPerm_singleArcDigraph (u v : V) : (singleArcDigraph u v).IsPartialPerm :=
   isPartialPerm_iff_unique_adj.mpr ⟨fun a b ↦ a.2.trans b.2.symm, fun a b ↦ a.1.trans b.1.symm⟩
+
 /-- Every single-arc digraph `singleArcDigraph u v` has arc count `1`. -/
 @[simp] theorem arcCount_singleArcDigraph (u v : V) : (singleArcDigraph u v).arcCount = 1 := by
   rw [arcCount_def]
   have heq : (singleArcDigraph u v).arcSet = {(u, v)} := by ext ⟨x, y⟩; simp [Prod.ext_iff]
   rw [heq, Set.ncard_singleton]
+
 /-- `singleArcDigraph a b ⊔ singleArcDigraph b a` is always a partial permutation digraph. -/
 theorem isPartialPerm_singleArcDigraph_sup (a b : V) :
     (singleArcDigraph a b ⊔ singleArcDigraph b a).IsPartialPerm := by
@@ -311,6 +348,7 @@ theorem isPartialPerm_singleArcDigraph_sup (a b : V) :
       exacts [rfl, (hab h1).elim, (hab h1.symm).elim, rfl]
     · rintro u₁ u₂ v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) (⟨rfl, h2⟩ | ⟨rfl, h2⟩)
       exacts [rfl, (hab h2.symm).elim, (hab h2).elim, rfl]
+
 /-- For `a ≠ b`, `singleArcDigraph a b ⊔ singleArcDigraph b a` has arc count `2`. -/
 theorem arcCount_singleArcDigraph_sup {a b : V} (hab : a ≠ b) :
     (singleArcDigraph a b ⊔ singleArcDigraph b a).arcCount = 2 := by
@@ -331,14 +369,18 @@ variable {V : Type*} [Fintype V]
 /-- Finset of permutations `π : Equiv.Perm V` extending `F` (`∀ u v, F.Adj u v → π u = v`). -/
 noncomputable def partialPermExtensions (F : Digraph V) : Finset (Equiv.Perm V) := by
   classical exact Finset.univ.filter fun π : Equiv.Perm V ↦ ∀ u v, F.Adj u v → π u = v
+
 lemma partialPermExtensions_def [DecidableEq V] (F : Digraph V) [DecidableRel F.Adj] :
     F.partialPermExtensions = Finset.univ.filter fun π ↦ ∀ u v, F.Adj u v → π u = v := by
   ext π; classical simp [partialPermExtensions]
+
 @[simp, grind =] theorem mem_partialPermExtensions_iff {F : Digraph V} {π : Equiv.Perm V} :
     π ∈ F.partialPermExtensions ↔ ∀ u v, F.Adj u v → π u = v := by
   classical simp [partialPermExtensions]
+
 @[simp] theorem partialPermExtensions_bot [DecidableEq V] :
     (⊥ : Digraph V).partialPermExtensions = Finset.univ := by ext π; simp
+
 /-- A permutation extends `singleArcDigraph u v` if and only if it maps `u` to `v`. -/
 theorem mem_partialPermExtensions_singleArcDigraph_iff {u v : V} {π : Equiv.Perm V} :
     π ∈ (singleArcDigraph u v).partialPermExtensions ↔ π u = v := by simp
@@ -567,6 +609,7 @@ private lemma completion_master {n : ℕ} :
 theorem IsPartialPerm.card_partialPermExtensions {F : Digraph V} (hF : F.IsPartialPerm) :
     #F.partialPermExtensions = (Fintype.card V - F.arcCount).factorial :=
   (completion_master F hF rfl).1
+
 /-- **Partial permutation cycle-sum theorem (`ℚ`)**: summing `TauCeti.orbitCount` over all
 extensions of `F` yields `(|V| - F.arcCount)! * (harmonic (|V| - F.arcCount) + q(F))`. -/
 theorem IsPartialPerm.sum_orbitCount_partialPermExtensions_rat {F : Digraph V}
@@ -575,6 +618,7 @@ theorem IsPartialPerm.sum_orbitCount_partialPermExtensions_rat {F : Digraph V}
       ((Fintype.card V - F.arcCount).factorial : ℚ) *
         (harmonic (Fintype.card V - F.arcCount) + (F.partialPermCycleCount : ℚ)) :=
   (completion_master F hF rfl).2
+
 /-- **Partial permutation cycle-sum theorem (`ℝ`)**: summing `TauCeti.orbitCount` over all
 extensions of `F` yields `(|V| - F.arcCount)! * (harmonic (|V| - F.arcCount) + q(F))`. -/
 theorem IsPartialPerm.sum_orbitCount_partialPermExtensions {F : Digraph V}
@@ -593,6 +637,7 @@ private lemma filter_avoid_twoCycle_sdiff {a b : V} :
     Finset.univ.filter (fun π : Equiv.Perm V ↦ π a ≠ b ∧ π b ≠ a) =
       Finset.univ \ ((singleArcDigraph a b).partialPermExtensions ∪
         (singleArcDigraph b a).partialPermExtensions) := by ext π; simp [not_or]
+
 private lemma inter_partialPermExtensions_twoCycle {a b : V} :
     (singleArcDigraph a b).partialPermExtensions ∩ (singleArcDigraph b a).partialPermExtensions =
       (singleArcDigraph a b ⊔ singleArcDigraph b a).partialPermExtensions := by
@@ -601,6 +646,7 @@ private lemma inter_partialPermExtensions_twoCycle {a b : V} :
   exact ⟨fun ⟨hab, hba⟩ u v h ↦ h.elim (fun ⟨hu, hv⟩ ↦ hu ▸ hv ▸ hab)
       (fun ⟨hu, hv⟩ ↦ hu ▸ hv ▸ hba),
     fun h ↦ ⟨h a b (.inl ⟨rfl, rfl⟩), h b a (.inr ⟨rfl, rfl⟩)⟩⟩
+
 private lemma sum_univ_sdiff_eq {α : Type*} [Fintype α] [DecidableEq α] (s : Finset α) (f : α → ℚ) :
     ∑ x ∈ Finset.univ \ s, f x = (∑ x : α, f x) - ∑ x ∈ s, f x :=
   eq_sub_of_add_eq (Finset.sum_sdiff (Finset.subset_univ s))
@@ -631,6 +677,7 @@ theorem card_perm_avoid_twoCycle {a b : V} (hab : a ≠ b) :
   rw [filter_avoid_twoCycle_sdiff]; change #(Finset.univ \ (A₁ ∪ A₂)) = _
   rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_perm]
   omega
+
 /-- Factored natural-number form of `card_perm_avoid_twoCycle` valid for all `a ≠ b`:
 `#{π | π a ≠ b ∧ π b ≠ a} = (d - 2)! * ((d - 1) * (d - 2) + 1)`. -/
 theorem card_perm_avoid_twoCycle_eq_mul {a b : V} (hab : a ≠ b) :
@@ -643,6 +690,7 @@ theorem card_perm_avoid_twoCycle_eq_mul {a b : V} (hab : a ≠ b) :
   have hle : 2 * ((m + 1) * m.factorial) ≤ (m + 2) * ((m + 1) * m.factorial) :=
     Nat.mul_le_mul_right _ (by omega)
   zify [hle]; ring
+
 /-- Polynomial factored form of `card_perm_avoid_twoCycle` for `3 ≤ Fintype.card V`:
 `#{π | π a ≠ b ∧ π b ≠ a} = (d - 2)! * (d ^ 2 - 3 * d + 3)`. -/
 theorem card_perm_avoid_twoCycle_of_three_le {a b : V} (hab : a ≠ b) (hd : 3 ≤ Fintype.card V) :
@@ -653,6 +701,7 @@ theorem card_perm_avoid_twoCycle_of_three_le {a b : V} (hab : a ≠ b) (hd : 3 �
   rw [hk, show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega]
   have hle : 3 * (k + 3) ≤ (k + 3) ^ 2 := by nlinarith
   zify [hle]; ring
+
 /-- Real-cast polynomial identity for `card_perm_avoid_twoCycle` valid for all `a ≠ b`. -/
 theorem card_perm_avoid_twoCycle_cast_real {a b : V} (hab : a ≠ b) :
     ((#{π : Equiv.Perm V | π a ≠ b ∧ π b ≠ a} : ℕ) : ℝ) =
@@ -662,6 +711,7 @@ theorem card_perm_avoid_twoCycle_cast_real {a b : V} (hab : a ≠ b) :
   have hd2 : 2 ≤ Fintype.card V := Fintype.one_lt_card
   rw [card_perm_avoid_twoCycle_eq_mul hab, Nat.cast_mul, Nat.cast_add, Nat.cast_mul,
     Nat.cast_sub (by omega), Nat.cast_sub hd2, Nat.cast_one, Nat.cast_ofNat]; ring
+
 /-- **Inclusion-exclusion orbit-count sum (`ℚ`) for avoiding two opposite arcs**. -/
 theorem sum_orbitCount_perm_avoid_twoCycle_rat {a b : V} (hab : a ≠ b) :
     (∑ π ∈ Finset.univ.filter (fun π : Equiv.Perm V ↦ π a ≠ b ∧ π b ≠ a),
@@ -681,6 +731,7 @@ theorem sum_orbitCount_perm_avoid_twoCycle_rat {a b : V} (hab : a ≠ b) :
     partialPermCycleCount_singleArcDigraph_of_ne hab,
     partialPermCycleCount_singleArcDigraph_of_ne hab.symm,
     partialPermCycleCount_singleArcDigraph_sup]; push_cast; ring
+
 /-- **Inclusion-exclusion orbit-count sum (`ℝ`) for avoiding two opposite arcs**. -/
 theorem sum_orbitCount_perm_avoid_twoCycle {a b : V} (hab : a ≠ b) :
     (∑ π ∈ Finset.univ.filter (fun π : Equiv.Perm V ↦ π a ≠ b ∧ π b ≠ a),
@@ -690,9 +741,11 @@ theorem sum_orbitCount_perm_avoid_twoCycle {a b : V} (hab : a ≠ b) :
         ((Fintype.card V - 2).factorial : ℝ) * ((harmonic (Fintype.card V - 2) : ℝ) + 1) := by
   simpa [Rat.cast_sum, Rat.cast_add, Rat.cast_sub, Rat.cast_mul, Rat.cast_natCast] using
     congrArg (Rat.cast : ℚ → ℝ) (sum_orbitCount_perm_avoid_twoCycle_rat hab)
+
 private lemma filter_apply_ne_sdiff (x₀ : V) :
     Finset.univ.filter (fun π : Equiv.Perm V ↦ π x₀ ≠ x₀) =
       Finset.univ \ (singleArcDigraph x₀ x₀).partialPermExtensions := by ext π; simp
+
 /-- **Count of permutations moving `x₀`**: `#{π | π x₀ ≠ x₀} = (|V| - 1)! * (|V| - 1)`. -/
 theorem card_perm_apply_ne (x₀ : V) :
     #{π : Equiv.Perm V | π x₀ ≠ x₀} = (Fintype.card V - 1).factorial * (Fintype.card V - 1) := by
@@ -704,6 +757,7 @@ theorem card_perm_apply_ne (x₀ : V) :
     Finset.card_univ, Fintype.card_perm, hfix, hm, Nat.add_sub_cancel, Nat.factorial_succ]
   have hle : m.factorial ≤ (m + 1) * m.factorial := Nat.le_mul_of_pos_left _ (Nat.succ_pos m)
   zify [hle]; ring
+
 /-- **Orbit-count sum (`ℚ`) over permutations moving `x₀`**. -/
 theorem sum_orbitCount_perm_apply_ne_rat (x₀ : V) :
     (∑ π ∈ Finset.univ.filter (fun π : Equiv.Perm V ↦ π x₀ ≠ x₀), (TauCeti.orbitCount π : ℚ)) =
@@ -717,6 +771,7 @@ theorem sum_orbitCount_perm_apply_ne_rat (x₀ : V) :
     Nat.add_sub_cancel, Nat.factorial_succ, harmonic_succ]; push_cast
   have hm1 : ((m : ℚ) + 1) ≠ 0 := by positivity
   field_simp [hm1]; ring
+
 /-- **Orbit-count sum (`ℝ`) over permutations moving `x₀`**. -/
 theorem sum_orbitCount_perm_apply_ne (x₀ : V) :
     (∑ π ∈ Finset.univ.filter (fun π : Equiv.Perm V ↦ π x₀ ≠ x₀), (TauCeti.orbitCount π : ℝ)) =
@@ -724,6 +779,7 @@ theorem sum_orbitCount_perm_apply_ne (x₀ : V) :
         (harmonic (Fintype.card V - 1) : ℝ) := by
   simpa [Rat.cast_sum, Rat.cast_mul, Rat.cast_natCast] using
     congrArg (Rat.cast : ℚ → ℝ) (sum_orbitCount_perm_apply_ne_rat x₀)
+
 /-- Conditional mean orbit count (`ℝ`) under `π x₀ ≠ x₀` when `2 ≤ Fintype.card V`. -/
 theorem div_card_sum_orbitCount_perm_apply_ne {x₀ : V} (hcard : 2 ≤ Fintype.card V) :
     (∑ π ∈ Finset.univ.filter (fun π : Equiv.Perm V ↦ π x₀ ≠ x₀), (TauCeti.orbitCount π : ℝ)) /

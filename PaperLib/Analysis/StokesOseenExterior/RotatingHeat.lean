@@ -314,8 +314,10 @@ noncomputable def crossVec3C (a b : Vec3C) : Vec3C :=
 
 /-- Zeroth coordinate of `crossVec3C a b`. -/
 @[simp] lemma crossVec3C_zero (a b : Vec3C) : crossVec3C a b 0 = a 1 * b 2 - a 2 * b 1 := rfl
+
 /-- First coordinate of `crossVec3C a b`. -/
 @[simp] lemma crossVec3C_one (a b : Vec3C) : crossVec3C a b 1 = a 2 * b 0 - a 0 * b 2 := rfl
+
 /-- Second coordinate of `crossVec3C a b`. -/
 @[simp] lemma crossVec3C_two (a b : Vec3C) : crossVec3C a b 2 = a 0 * b 1 - a 1 * b 0 := rfl
 

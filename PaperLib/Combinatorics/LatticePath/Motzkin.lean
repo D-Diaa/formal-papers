@@ -72,8 +72,11 @@ def nextHeight? (y : ℕ) : MotzkinStep → Option ℕ
   | .down => match y with | 0 => none | y' + 1 => some y'
 
 @[simp, grind =] theorem nextHeight?_up (y : ℕ) : nextHeight? y .up = some (y + 1) := rfl
+
 @[simp, grind =] theorem nextHeight?_level (y : ℕ) : nextHeight? y .level = some y := rfl
+
 @[simp, grind =] theorem nextHeight?_down_zero : nextHeight? 0 .down = none := rfl
+
 @[simp, grind =] theorem nextHeight?_down_succ (y : ℕ) :
     nextHeight? (y + 1) .down = some y := rfl
 
@@ -89,8 +92,11 @@ def prevHeight? (l : ℕ) : MotzkinStep → Option ℕ
   | .down => some (l + 1)
 
 @[simp, grind =] theorem prevHeight?_up_zero : prevHeight? 0 .up = none := rfl
+
 @[simp, grind =] theorem prevHeight?_up_succ (l : ℕ) : prevHeight? (l + 1) .up = some l := rfl
+
 @[simp, grind =] theorem prevHeight?_level (l : ℕ) : prevHeight? l .level = some l := rfl
+
 @[simp, grind =] theorem prevHeight?_down (l : ℕ) : prevHeight? l .down = some (l + 1) := rfl
 
 theorem nextHeight?_eq_some_iff_prevHeight? {y l : ℕ} {s : MotzkinStep} :
@@ -107,8 +113,11 @@ def reverse : MotzkinStep → MotzkinStep
   | .down => .up
 
 @[simp, grind =] theorem reverse_up : reverse .up = .down := rfl
+
 @[simp, grind =] theorem reverse_level : reverse .level = .level := rfl
+
 @[simp, grind =] theorem reverse_down : reverse .down = .up := rfl
+
 @[simp, grind =] theorem reverse_reverse (s : MotzkinStep) : s.reverse.reverse = s := by
   cases s <;> rfl
 
@@ -131,8 +140,10 @@ def weight {R : Type*} [One R] (b lam : ℕ → R) (y : ℕ) : MotzkinStep → R
 
 @[simp, grind =] theorem weight_up {R : Type*} [One R] (b lam : ℕ → R) (y : ℕ) :
     weight b lam y .up = 1 := rfl
+
 @[simp, grind =] theorem weight_level {R : Type*} [One R] (b lam : ℕ → R) (y : ℕ) :
     weight b lam y .level = b y := rfl
+
 @[simp, grind =] theorem weight_down {R : Type*} [One R] (b lam : ℕ → R) (y : ℕ) :
     weight b lam y .down = lam y := rfl
 

@@ -32,27 +32,34 @@ variable (k : Type*) [Field k] (d : ℕ)
 /-- Cast an exponent tuple `α : Fin d →₀ ℕ` into `Lex (Fin d →₀ ℤ)`. -/
 noncomputable def lexExponent (α : Fin d →₀ ℕ) : Lex (Fin d →₀ ℤ) :=
   toLex (α.mapRange (Nat.cast : ℕ → ℤ) Nat.cast_zero)
+
 /-- Definitional unfolding of `lexExponent d α`. -/
 theorem lexExponent_def (α : Fin d →₀ ℕ) :
     lexExponent d α = toLex (α.mapRange (Nat.cast : ℕ → ℤ) Nat.cast_zero) := rfl
+
 /-- Each coordinate of `ofLex (lexExponent d α)` is the integer cast `(α i : ℤ)`. -/
 @[simp, grind =] theorem ofLex_lexExponent_apply (α : Fin d →₀ ℕ) (i : Fin d) :
     ofLex (lexExponent d α) i = (α i : ℤ) := by simp [lexExponent]
+
 /-- `lexExponent d` maps the zero exponent tuple to `0`. -/
 @[simp, grind =] theorem lexExponent_zero : lexExponent d 0 = 0 := ofLex.injective (by ext i; simp)
+
 /-- `lexExponent d` preserves addition of exponent tuples. -/
 @[simp, grind =] theorem lexExponent_add (α β : Fin d →₀ ℕ) :
     lexExponent d (α + β) = lexExponent d α + lexExponent d β := ofLex.injective (by ext i; simp)
+
 /-- `lexExponent d` is injective on exponent tuples `Fin d →₀ ℕ`. -/
 theorem lexExponent_injective : Function.Injective (lexExponent d) := fun α β h ↦ by
   have h' : α.mapRange (Nat.cast : ℕ → ℤ) Nat.cast_zero =
       β.mapRange (Nat.cast : ℕ → ℤ) Nat.cast_zero := ofLex.injective h
   ext i; simpa using DFunLike.congr_fun h' i
+
 /-- The range of `lexExponent d` consists of tuples with nonnegative integer coordinates. -/
 theorem range_lexExponent :
     Set.range (lexExponent d) = {x : Lex (Fin d →₀ ℤ) | ∀ i : Fin d, 0 ≤ ofLex x i} := by
   ext x; refine ⟨by rintro ⟨α, rfl⟩ i; simp, fun hx ↦ ⟨(ofLex x).mapRange Int.toNat rfl, ?_⟩⟩
   apply ofLex.injective; ext i; simp [Int.toNat_of_nonneg (hx i)]
+
 private lemma lexExponent_pair_eq {α₀ β₀ α β : Fin d →₀ ℕ}
     (hle1 : lexExponent d α₀ ≤ lexExponent d α) (hle2 : lexExponent d β₀ ≤ lexExponent d β)
     (hsum : α + β = α₀ + β₀) : (α, β) = (α₀, β₀) := by
@@ -61,6 +68,7 @@ private lemma lexExponent_pair_eq {α₀ β₀ α β : Fin d →₀ ℕ}
   have h1 := (lt_or_eq_of_le hle1).resolve_left fun h ↦ (add_lt_add_of_lt_of_le h hle2).ne heq_sum
   have h2 := (lt_or_eq_of_le hle2).resolve_left fun h ↦ (add_lt_add_of_le_of_lt hle1 h).ne heq_sum
   exact Prod.ext (lexExponent_injective d h1).symm (lexExponent_injective d h2).symm
+
 /-- Every nonzero polynomial has a support exponent minimizing `lexExponent d`. -/
 theorem exists_min_lexExponent {f : MvPolynomial (Fin d) k} (hf : f ≠ 0) : ∃ α ∈ f.support,
     (f.support.inf fun β ↦ (lexExponent d β : WithTop (Lex (Fin d →₀ ℤ)))) =
@@ -70,6 +78,7 @@ theorem exists_min_lexExponent {f : MvPolynomial (Fin d) k} (hf : f ≠ 0) : ∃
   exact ⟨α, hα, le_antisymm
     (Finset.inf_le (f := fun β ↦ (lexExponent d β : WithTop (Lex (Fin d →₀ ℤ)))) hα)
     (Finset.le_inf fun β hβ ↦ WithTop.coe_le_coe.mpr (hmin β hβ)), hmin⟩
+
 /-- Lowest-term lexicographic flag valuation on `MvPolynomial (Fin d) k`. -/
 noncomputable def lexFlagValuation :
     AlgebraValuation k (MvPolynomial (Fin d) k) (Lex (Fin d →₀ ℤ)) where
@@ -104,19 +113,23 @@ noncomputable def lexFlagValuation :
     rw [WithTop.coe_le_coe, ← Finset.mem_antidiagonal.mp hp, lexExponent_add]
     exact add_le_add (hminf p.1 (mem_support_iff.mpr (left_ne_zero_of_mul hpne)))
       (hming p.2 (mem_support_iff.mpr (right_ne_zero_of_mul hpne)))
+
 /-- Definitional unfolding of `lexFlagValuation k d f` as an infimum over `f.support`. -/
 theorem lexFlagValuation_def (f : MvPolynomial (Fin d) k) : lexFlagValuation k d f =
     f.support.inf fun α ↦ (lexExponent d α : WithTop (Lex (Fin d →₀ ℤ))) := rfl
+
 /-- A nonzero monomial `monomial α c` has `lexFlagValuation` equal to `lexExponent d α`. -/
 @[simp, grind =] theorem lexFlagValuation_monomial (α : Fin d →₀ ℕ) {c : k} (hc : c ≠ 0) :
     lexFlagValuation k d (monomial α c) = (lexExponent d α : WithTop (Lex (Fin d →₀ ℤ))) := by
   classical
   rw [lexFlagValuation_def, support_monomial, ite_eq_right_iff.mpr fun h ↦ absurd h hc,
     Finset.inf_singleton]
+
 /-- The variable `X i` has `lexFlagValuation` equal to `lexExponent d (Finsupp.single i 1)`. -/
 @[simp, grind =] theorem lexFlagValuation_X (i : Fin d) : lexFlagValuation k d (X i) =
     (lexExponent d (Finsupp.single i 1) : WithTop (Lex (Fin d →₀ ℤ))) :=
   lexFlagValuation_monomial k d (Finsupp.single i 1) one_ne_zero
+
 /-- The valuation semigroup of `lexFlagValuation k d` is `{x | ∀ i, 0 ≤ ofLex x i}`. -/
 @[simp, grind =] theorem mem_semigroup_lexFlagValuation_iff {x : Lex (Fin d →₀ ℤ)} :
     x ∈ (lexFlagValuation k d).semigroup ↔ ∀ i : Fin d, 0 ≤ ofLex x i := by
@@ -126,11 +139,13 @@ theorem lexFlagValuation_def (f : MvPolynomial (Fin d) k) : lexFlagValuation k d
   rintro ⟨f, hf⟩; obtain ⟨α, _, hmin, _⟩ := exists_min_lexExponent k d
     ((lexFlagValuation k d).map_ne_top_iff.mp (hf ▸ WithTop.coe_ne_top))
   exact ⟨α, WithTop.coe_eq_coe.mp (hmin.symm.trans hf)⟩
+
 /-- The carrier of `(lexFlagValuation k d).semigroup` is `{x | ∀ i, 0 ≤ ofLex x i}`. -/
 theorem semigroup_lexFlagValuation_carrier :
     ((lexFlagValuation k d).semigroup : Set (Lex (Fin d →₀ ℤ))) =
       {x : Lex (Fin d →₀ ℤ) | ∀ i : Fin d, 0 ≤ ofLex x i} :=
   Set.ext fun _ ↦ mem_semigroup_lexFlagValuation_iff k d
+
 private lemma lt_lexFlagValuation_sub_monomial (α : Fin d →₀ ℕ) (f : MvPolynomial (Fin d) k)
     (hf : (lexExponent d α : WithTop (Lex (Fin d →₀ ℤ))) ≤ lexFlagValuation k d f) :
     (lexExponent d α : WithTop (Lex (Fin d →₀ ℤ))) <
@@ -142,6 +157,7 @@ private lemma lt_lexFlagValuation_sub_monomial (α : Fin d →₀ ℕ) (f : MvPo
   exact lt_of_le_of_ne
     (hf.trans (Finset.inf_le (f := fun γ ↦ (lexExponent d γ : WithTop (Lex (Fin d →₀ ℤ)))) hβ_supp))
     fun heq ↦ hβ_ne (lexExponent_injective d (WithTop.coe_eq_coe.mp heq)).symm
+
 /-- `lexFlagValuation k d` has leaves of dimension at most one over `k`. -/
 theorem hasOneDimLeaves_lexFlagValuation : (lexFlagValuation k d).HasOneDimLeaves := by
   intro γ u w hu; let v := (lexFlagValuation k d).toLinearValuation
@@ -167,6 +183,7 @@ section MinTotalDegValuation
 variable (k : Type*) [Field k] (σ : Type*)
 private lemma sum_int_eq_degree (α : σ →₀ ℕ) : (α.sum fun _ n ↦ (n : ℤ)) = (α.degree : ℤ) :=
   (Nat.cast_sum α.support fun i ↦ α i).symm
+
 private lemma exists_min_totalDegree {f : MvPolynomial σ k} (hf : f ≠ 0) :
     ∃ α ∈ f.support, (f.support.inf fun β ↦ WithTop.some (β.sum fun _ n ↦ (n : ℤ))) =
       ((α.degree : ℤ) : WithTop ℤ) ∧ ∀ β ∈ f.support, α.degree ≤ β.degree := by
@@ -176,6 +193,7 @@ private lemma exists_min_totalDegree {f : MvPolynomial σ k} (hf : f ≠ 0) :
       (f := fun β : σ →₀ ℕ ↦ WithTop.some (β.sum fun _ n ↦ (n : ℤ))) hα
   · change ((α.degree : ℤ) : WithTop ℤ) ≤ _
     rw [sum_int_eq_degree, WithTop.coe_le_coe, Nat.cast_le]; exact hmin β hβ
+
 /-- Minimal total-degree valuation on `MvPolynomial σ k`, sending `f` to its minimum degree. -/
 noncomputable def minTotalDegValuation : AlgebraValuation k (MvPolynomial σ k) ℤ where
   toFun f := f.support.inf fun α ↦ WithTop.some (α.sum fun _ n ↦ (n : ℤ))
@@ -225,17 +243,21 @@ noncomputable def minTotalDegValuation : AlgebraValuation k (MvPolynomial σ k) 
         WithTop.coe_le_coe, Nat.cast_le, ← Finset.mem_antidiagonal.mp hp, map_add]
       exact add_le_add (hminf p.1 (mem_support_iff.mpr (left_ne_zero_of_mul hpne)))
         (hming p.2 (mem_support_iff.mpr (right_ne_zero_of_mul hpne)))
+
 /-- Definitional unfolding of `minTotalDegValuation k σ f` as an infimum over `f.support`. -/
 theorem minTotalDegValuation_def (f : MvPolynomial σ k) : minTotalDegValuation k σ f =
     f.support.inf fun α ↦ WithTop.some (α.sum fun _ n ↦ (n : ℤ)) := (rfl)
+
 /-- A nonzero monomial `monomial α c` has `minTotalDegValuation` equal to `α.degree`. -/
 @[simp, grind =] theorem minTotalDegValuation_monomial (α : σ →₀ ℕ) {c : k} (hc : c ≠ 0) :
     minTotalDegValuation k σ (monomial α c) = ((α.degree : ℤ) : WithTop ℤ) := by classical
   rw [minTotalDegValuation_def, support_monomial, ite_eq_right_iff.mpr (absurd · hc),
     Finset.inf_singleton, sum_int_eq_degree]
+
 /-- Each variable `X i` has `minTotalDegValuation` equal to `1`. -/
 @[simp, grind =] theorem minTotalDegValuation_X (i : σ) :
     minTotalDegValuation k σ (X i) = (1 : WithTop ℤ) := by simp [X]
+
 private lemma finTwo_degree_eq_one_iff (α : Fin 2 →₀ ℕ) :
     α.degree = 1 ↔ α = Finsupp.single 0 1 ∨ α = Finsupp.single 1 1 := by
   refine ⟨fun h ↦ ?_, by rintro (rfl | rfl) <;> simp⟩
@@ -244,6 +266,7 @@ private lemma finTwo_degree_eq_one_iff (α : Fin 2 →₀ ℕ) :
   rcases (show α 0 = 1 ∧ α 1 = 0 ∨ α 0 = 0 ∧ α 1 = 1 by omega) with ⟨h0, h1⟩ | ⟨h0, h1⟩
   · exact .inl (Finsupp.ext fun i ↦ by fin_cases i <;> simp [h0, h1])
   · exact .inr (Finsupp.ext fun i ↦ by fin_cases i <;> simp [h0, h1])
+
 /-- Canonical `k`-linear equivalence `(minTotalDegValuation k (Fin 2)).leaf 1 ≃ₗ[k] (Fin 2 → k)`. -/
 noncomputable def leafOneEquivFinTwo :
     (minTotalDegValuation k (Fin 2)).leaf 1 ≃ₗ[k] (Fin 2 → k) := by
@@ -279,10 +302,12 @@ noncomputable def leafOneEquivFinTwo :
       rw [sum_int_eq_degree, show (Finsupp.single i 1).degree = 1 by simp] at hlt_i
       exact lt_irrefl _ hlt_i
   exact (Submodule.quotEquivOfEq _ _ hker.symm).trans (φ.quotKerEquivOfSurjective hsurj)
+
 /-- The degree-one leaf of `minTotalDegValuation k (Fin 2)` has dimension `2` over `k`. -/
 theorem finrank_leaf_one_minTotalDegValuation_fin_two :
     Module.finrank k ((minTotalDegValuation k (Fin 2)).leaf 1) = 2 :=
   (leafOneEquivFinTwo k).finrank_eq.trans (Module.finrank_fin_fun k)
+
 /-- Negative witness: `minTotalDegValuation k (Fin 2)` does not have `≤ 1`-dimensional leaves. -/
 theorem not_hasOneDimLeaves_minTotalDegValuation_fin_two :
     ¬ (minTotalDegValuation k (Fin 2)).HasOneDimLeaves := by

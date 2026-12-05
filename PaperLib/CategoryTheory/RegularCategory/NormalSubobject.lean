@@ -48,12 +48,15 @@ variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 
 /-- A morphism `k : K ⟶ X` is a normal monomorphism if `NormalMono k` is nonempty. -/
 def IsNormalMono {K X : C} (k : K ⟶ X) : Prop := Nonempty (NormalMono k)
+
 /-- Definitional characterization of `CategoryTheory.IsNormalMono`. -/
 @[simp, grind =]
 lemma isNormalMono_iff {K X : C} (k : K ⟶ X) : IsNormalMono k ↔ Nonempty (NormalMono k) := Iff.rfl
+
 /-- Every normal monomorphism is a monomorphism. -/
 lemma IsNormalMono.mono {K X : C} {k : K ⟶ X} (hk : IsNormalMono k) : Mono k :=
   let _ := hk.some; (NormalMono.regularMono k).mono
+
 /-- For any morphism `f : X ⟶ Y` admitting a kernel, `kernel.ι f` is a normal monomorphism. -/
 lemma isNormalMono_kernel_ι {X Y : C} (f : X ⟶ Y) [HasKernel f] : IsNormalMono (kernel.ι f) :=
   ⟨{ Z := Y, g := f, w := kernel.condition f, isLimit := kernelIsKernel f }⟩
@@ -73,6 +76,7 @@ end NormalMonoRep
 
 /-- Poset `NormalSubobject X` of normal subobjects of `X` ordered by subobject inclusion. -/
 def NormalSubobject (X : C) : Type (max u v) := Antisymmetrization (NormalMonoRep X) (· ≤ ·)
+
 /-- Definitional unfolding of `CategoryTheory.NormalSubobject`. -/
 lemma normalSubobject_def (X : C) :
     NormalSubobject X = Antisymmetrization (NormalMonoRep X) (· ≤ ·) := rfl
@@ -82,10 +86,12 @@ namespace NormalSubobject
 /-- Partial order on `NormalSubobject X` ordered by subobject factorization. -/
 instance instPartialOrder (X : C) : PartialOrder (NormalSubobject X) :=
   inferInstanceAs (PartialOrder (Antisymmetrization (NormalMonoRep X) (· ≤ ·)))
+
 /-- Equivalence class in `NormalSubobject X` of a normal monomorphism `k : K ⟶ X`. -/
 def mk {K X : C} (k : K ⟶ X) (hk : IsNormalMono k) : NormalSubobject X :=
   toAntisymmetrization (· ≤ ·)
     ⟨{ obj := { left := K, right := ⟨⟨⟩⟩, hom := k }, property := hk.mono }, hk⟩
+
 /-- Definitional unfolding of `CategoryTheory.NormalSubobject.mk`. -/
 lemma mk_def {K X : C} (k : K ⟶ X) (hk : IsNormalMono k) :
     mk k hk = toAntisymmetrization (· ≤ ·)
@@ -100,6 +106,7 @@ lemma ind {X : C} {motive : NormalSubobject X → Prop}
     have hr : mk r.1.arrow r.2 = toAntisymmetrization (· ≤ ·) r :=
       Quotient.sound ⟨⟨𝟙 (r.1 : C), id_comp _⟩, ⟨𝟙 (r.1 : C), id_comp _⟩⟩
     Eq.mp (congrArg motive hr) (h r.1.arrow r.2)) x
+
 /-- Binary induction principle for predicates on `NormalSubobject X`. -/
 @[elab_as_elim]
 lemma ind₂ {X : C} {motive : NormalSubobject X → NormalSubobject X → Prop}
@@ -107,6 +114,7 @@ lemma ind₂ {X : C} {motive : NormalSubobject X → NormalSubobject X → Prop}
       (hk₂ : IsNormalMono k₂), motive (mk k₁ hk₁) (mk k₂ hk₂))
     (x y : NormalSubobject X) : motive x y :=
   ind (fun _ k₁ hk₁ ↦ ind (fun _ k₂ hk₂ ↦ h k₁ hk₁ k₂ hk₂) y) x
+
 /-- Ternary induction principle for predicates on `NormalSubobject X`. -/
 @[elab_as_elim]
 lemma ind₃ {X : C} {motive : NormalSubobject X → NormalSubobject X → NormalSubobject X → Prop}
@@ -121,6 +129,7 @@ lemma ind₃ {X : C} {motive : NormalSubobject X → NormalSubobject X → Norma
 lemma mk_le_mk_iff {K₁ K₂ X : C} {k₁ : K₁ ⟶ X} (hk₁ : IsNormalMono k₁)
     {k₂ : K₂ ⟶ X} (hk₂ : IsNormalMono k₂) :
     mk k₁ hk₁ ≤ mk k₂ hk₂ ↔ ∃ u : K₁ ⟶ K₂, u ≫ k₂ = k₁ := Iff.rfl
+
 /-- Equality `[k₁] = [k₂]` in `NormalSubobject X` holds iff `∃ e : K₁ ≅ K₂, e.hom ≫ k₂ = k₁`. -/
 @[simp, grind =]
 lemma mk_eq_mk_iff {K₁ K₂ X : C} {k₁ : K₁ ⟶ X} (hk₁ : IsNormalMono k₁)
@@ -136,9 +145,11 @@ lemma mk_eq_mk_iff {K₁ K₂ X : C} {k₁ : K₁ ⟶ X} (hk₁ : IsNormalMono k
 /-- The kernel `kernel.ι f` of a morphism `f : X ⟶ Y` as a normal subobject of `X`. -/
 noncomputable def ofKernel {X Y : C} (f : X ⟶ Y) [HasKernel f] : NormalSubobject X :=
   mk (kernel.ι f) (isNormalMono_kernel_ι f)
+
 /-- Definitional unfolding of `CategoryTheory.NormalSubobject.ofKernel`. -/
 lemma ofKernel_def {X Y : C} (f : X ⟶ Y) [HasKernel f] :
     ofKernel f = mk (kernel.ι f) (isNormalMono_kernel_ι f) := rfl
+
 /-- Canonical order embedding from `NormalSubobject X` into `Subobject X`. -/
 noncomputable def toSubobject {X : C} : NormalSubobject X ↪o Subobject X where
   toFun := Quotient.lift (fun r : NormalMonoRep X ↦ @Subobject.mk _ _ _ _ r.1.arrow r.2.mono)
@@ -157,6 +168,7 @@ noncomputable def toSubobject {X : C} : NormalSubobject X ↪o Subobject X where
     exact ⟨fun hle ↦ (mk_le_mk_iff hk₁ hk₂).mpr
       ⟨Subobject.ofMkLEMk k₁ k₂ hle, Subobject.ofMkLEMk_comp hle⟩,
       fun ⟨u, hu⟩ ↦ Subobject.mk_le_mk_of_comm u hu⟩
+
 /-- Definitional unfolding of `CategoryTheory.NormalSubobject.toSubobject`. -/
 lemma toSubobject_def {X : C} (n : NormalSubobject X) :
     toSubobject n = @Quotient.lift _ _ (AntisymmRel.setoid (NormalMonoRep X) (· ≤ ·))
@@ -165,9 +177,11 @@ lemma toSubobject_def {X : C} (n : NormalSubobject X) :
         (@Subobject.mk_le_mk_of_comm _ _ _ _ _ r₁.1.arrow r₂.1.arrow r₁.2.mono r₂.2.mono u hu)
         (@Subobject.mk_le_mk_of_comm _ _ _ _ _ r₂.1.arrow r₁.1.arrow r₂.2.mono r₁.2.mono v hv)) n :=
   rfl
+
 /-- Evaluation of `NormalSubobject.toSubobject` on `NormalSubobject.mk k hk`. -/
 lemma toSubobject_mk {K X : C} (k : K ⟶ X) (hk : IsNormalMono k) :
     toSubobject (mk k hk) = @Subobject.mk _ _ _ _ k hk.mono := rfl
+
 /-- With ambient `[Mono k]`, `NormalSubobject.toSubobject` sends `mk k hk` to `Subobject.mk k`. -/
 @[simp, grind =]
 lemma toSubobject_mk_of_mono {K X : C} (k : K ⟶ X) [Mono k] (hk : IsNormalMono k) :
@@ -182,6 +196,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 private lemma isShortExact_kernel_of_isRegularEpi [Regular C]
     {X Q : C} (q : X ⟶ Q) [IsRegularEpi q] : IsShortExact (kernel.ι q) q :=
   (isShortExact_iff _ _).mpr ⟨kernel.condition q, ⟨kernelIsKernel q⟩, inferInstance⟩
+
 /-- In regular pointed-protomodular `C`, normal mono `k` admits a short exact cokernel. -/
 lemma IsNormalMono.hasCokernel_and_isShortExact [Regular C] (hP : IsProtomodular C)
     {K X : C} {k : K ⟶ X} (hk : IsNormalMono k) :
@@ -285,6 +300,7 @@ noncomputable def regQuotOrderIsoNormalSubobject (hC : IsHomological C) (X : C) 
           exact ⟨hc₁.desc (CokernelCofork.ofπ q₂ hw₂), Cofork.IsColimit.π_desc hc₁⟩
         · exact ⟨kernel.lift q₂ (kernel.ι q₁) (by rw [← hh, ← assoc, kernel.condition, zero_comp]),
             kernel.lift_ι _ _ _⟩ }
+
 /-- Definitional unfolding of `CategoryTheory.regQuotOrderIsoNormalSubobject`. -/
 lemma regQuotOrderIsoNormalSubobject_def [HasFiniteLimits C]
     (hC : IsHomological C) (X : C) (x : RegQuot X) :
@@ -298,6 +314,7 @@ lemma regQuotOrderIsoNormalSubobject_def [HasFiniteLimits C]
           ((NormalSubobject.mk_le_mk_iff _ _).mpr
             ⟨kernel.lift r₁.1.hom (kernel.ι r₂.1.hom)
               (by rw [← hh₂, ← assoc, kernel.condition, zero_comp]), kernel.lift_ι _ _ _⟩)) x := rfl
+
 /-- `regQuotOrderIsoNormalSubobject hC X` sends `[q]` to `NormalSubobject.ofKernel q`. -/
 @[simp, grind =]
 lemma regQuotOrderIsoNormalSubobject_mk (hC : IsHomological C) {X Q : C} (q : X ⟶ Q)
@@ -314,6 +331,7 @@ lemma regQuotOrderIsoNormalSubobject_mk (hC : IsHomological C) {X Q : C} (q : X 
       ⟨@kernel.lift _ _ _ _ _ q (@HasKernels.has_limit _ _ _ hhk _ _ q) _ (kernel.ι q)
         (kernel.condition q),
         @kernel.lift_ι _ _ _ _ _ q (@HasKernels.has_limit _ _ _ hhk _ _ q) _ (kernel.ι q) _⟩)
+
 /-- `(regQuotOrderIsoNormalSubobject hC X).symm` sends `[k]` to `RegQuot.mk (cokernel.π k)`. -/
 @[simp, grind =]
 lemma regQuotOrderIsoNormalSubobject_symm_mk (hC : IsHomological C) {K X : C}
@@ -334,16 +352,19 @@ lemma regQuotOrderIsoNormalSubobject_symm_mk (hC : IsHomological C) {K X : C}
 noncomputable def effEqRelOrderIsoNormalSubobject (hC : IsHomological C) (X : C) :
     EffEqRel X ≃o NormalSubobject X :=
   (@regQuotOrderIsoEffEqRel C _ hC.regular X).symm.trans (regQuotOrderIsoNormalSubobject hC X)
+
 /-- Definitional unfolding of `CategoryTheory.effEqRelOrderIsoNormalSubobject`. -/
 lemma effEqRelOrderIsoNormalSubobject_def (hC : IsHomological C) (X : C) :
     effEqRelOrderIsoNormalSubobject hC X = (@regQuotOrderIsoEffEqRel C _ hC.regular X).symm.trans
       (regQuotOrderIsoNormalSubobject hC X) := rfl
+
 /-- Evaluation of `effEqRelOrderIsoNormalSubobject` via `regQuotOrderIsoEffEqRel`. -/
 @[simp, grind =]
 lemma effEqRelOrderIsoNormalSubobject_apply (hC : IsHomological C) {X : C} (r : EffEqRel X) :
     effEqRelOrderIsoNormalSubobject hC X r =
       regQuotOrderIsoNormalSubobject hC X ((@regQuotOrderIsoEffEqRel C _ hC.regular X).symm r) :=
   rfl
+
 /-- Evaluation of `(effEqRelOrderIsoNormalSubobject hC X).symm`. -/
 @[simp, grind =]
 lemma effEqRelOrderIsoNormalSubobject_symm_apply (hC : IsHomological C) {X : C}
@@ -351,6 +372,7 @@ lemma effEqRelOrderIsoNormalSubobject_symm_apply (hC : IsHomological C) {X : C}
     (effEqRelOrderIsoNormalSubobject hC X).symm n =
       @regQuotOrderIsoEffEqRel C _ hC.regular X ((regQuotOrderIsoNormalSubobject hC X).symm n) :=
   rfl
+
 /-- `effEqRelOrderIsoNormalSubobject hC X` sends `[r₀, r₁]` to `ofKernel (coequalizer.π r₀ r₁)`. -/
 lemma effEqRelOrderIsoNormalSubobject_mk (hC : IsHomological C) {R X : C} (r₀ r₁ : R ⟶ X)
     [HasCoequalizer r₀ r₁] [HasKernel (coequalizer.π r₀ r₁)] (hr : IsEffectiveEqRel r₀ r₁) :
@@ -359,6 +381,7 @@ lemma effEqRelOrderIsoNormalSubobject_mk (hC : IsHomological C) {R X : C} (r₀ 
   have : Regular C := hC.regular
   have : IsRegularEpi (coequalizer.π r₀ r₁) := ⟨⟨coequalizerRegular r₀ r₁⟩⟩
   simp
+
 /-- `(effEqRelOrderIsoNormalSubobject hC X).symm` sends `[k]` to `ofKernelPair (cokernel.π k)`. -/
 lemma effEqRelOrderIsoNormalSubobject_symm_mk (hC : IsHomological C) {K X : C} (k : K ⟶ X)
     [HasCokernel k] [HasPullback (cokernel.π k) (cokernel.π k)] (hk : IsNormalMono k) :
@@ -388,6 +411,7 @@ lemma IsNormalMono.comp_iso {C : Type u₁} [Category.{v₁} C] [HasZeroMorphism
     {K X Y : C} {k : K ⟶ X} (hk : IsNormalMono k) (e : X ≅ Y) : IsNormalMono (k ≫ e.hom) := by
   rw [isNormalMono_iff] at hk ⊢; obtain ⟨nm⟩ := hk
   exact ⟨NormalMono.ofArrowIso nm (Arrow.isoMk (Iso.refl K) e (id_comp _))⟩
+
 /-- Equivalences between categories with zero morphisms preserve normal monomorphisms. -/
 lemma IsNormalMono.map_of_isEquivalence {C : Type u₁} [Category.{v₁} C]
     {D : Type u₂} [Category.{v₂} D] [HasZeroMorphisms C] [HasZeroMorphisms D]
@@ -412,6 +436,7 @@ private lemma normalSubobjectCongr_wd {C : Type u₁} [Category.{v₁} C] [HasZe
   obtain ⟨⟨u, hu⟩, ⟨v, hv⟩⟩ := h
   exact le_antisymm ((NormalSubobject.mk_le_mk_iff _ _).mpr ⟨u, by rw [← assoc, hu]⟩)
     ((NormalSubobject.mk_le_mk_iff _ _).mpr ⟨v, by rw [← assoc, hv]⟩)
+
 /-- Canonical order isomorphism `NormalSubobject X ≃o NormalSubobject Y` along `e : X ≅ Y`. -/
 noncomputable def NormalSubobject.orderIsoOfIso {C : Type u₁} [Category.{v₁} C] [HasZeroMorphisms C]
     {X Y : C} (e : X ≅ Y) : NormalSubobject X ≃o NormalSubobject Y where
@@ -440,6 +465,7 @@ noncomputable def NormalSubobject.orderIsoOfIso {C : Type u₁} [Category.{v₁}
     rw [NormalSubobject.mk_le_mk_iff, NormalSubobject.mk_le_mk_iff]
     exact ⟨fun ⟨u, hu⟩ ↦ ⟨u, (cancel_mono e.hom).mp (by rw [assoc, hu])⟩,
       fun ⟨u, hu⟩ ↦ ⟨u, by rw [← assoc, hu]⟩⟩
+
 /-- Definitional unfolding of `CategoryTheory.NormalSubobject.orderIsoOfIso`. -/
 lemma NormalSubobject.orderIsoOfIso_def {C : Type u₁} [Category.{v₁} C] [HasZeroMorphisms C]
     {X Y : C} (e : X ≅ Y) (x : NormalSubobject X) :
@@ -447,12 +473,14 @@ lemma NormalSubobject.orderIsoOfIso_def {C : Type u₁} [Category.{v₁} C] [Has
       @Quotient.lift _ _ (AntisymmRel.setoid (NormalMonoRep X) (· ≤ ·))
         (fun r : NormalMonoRep X ↦ NormalSubobject.mk (r.1.arrow ≫ e.hom) (r.2.comp_iso e))
         (fun r₁ r₂ h ↦ by exact normalSubobjectCongr_wd e r₁ r₂ h) x := rfl
+
 /-- `NormalSubobject.orderIsoOfIso e` sends `[k]` to `[k ≫ e.hom]`. -/
 @[simp, grind =]
 lemma NormalSubobject.orderIsoOfIso_mk {C : Type u₁} [Category.{v₁} C] [HasZeroMorphisms C]
     {K X Y : C} (e : X ≅ Y) (k : K ⟶ X) (hk : IsNormalMono k) :
     NormalSubobject.orderIsoOfIso e (NormalSubobject.mk k hk) =
       NormalSubobject.mk (k ≫ e.hom) (hk.comp_iso e) := rfl
+
 /-- `(NormalSubobject.orderIsoOfIso e).symm` sends `[k]` to `[k ≫ e.inv]`. -/
 @[simp, grind =]
 lemma NormalSubobject.orderIsoOfIso_symm_mk {C : Type u₁} [Category.{v₁} C] [HasZeroMorphisms C]
@@ -469,6 +497,7 @@ private lemma normalSubobjectEquiv_wd {C : Type u₁} [Category.{v₁} C]
   obtain ⟨⟨u, hu⟩, ⟨v, hv⟩⟩ := h
   exact le_antisymm ((NormalSubobject.mk_le_mk_iff _ _).mpr ⟨F.map u, by rw [← F.map_comp, hu]⟩)
     ((NormalSubobject.mk_le_mk_iff _ _).mpr ⟨F.map v, by rw [← F.map_comp, hv]⟩)
+
 private lemma normalSubobjectInvEquiv_wd {C : Type u₁} [Category.{v₁} C]
     {D : Type u₂} [Category.{v₂} D] [HasZeroMorphisms C] [HasZeroMorphisms D]
     (e : C ≌ D) (X : C)
@@ -483,6 +512,7 @@ private lemma normalSubobjectInvEquiv_wd {C : Type u₁} [Category.{v₁} C]
       ⟨e.inverse.map u, by rw [← assoc, ← e.inverse.map_comp, hu]⟩)
     ((NormalSubobject.mk_le_mk_iff _ _).mpr
       ⟨e.inverse.map v, by rw [← assoc, ← e.inverse.map_comp, hv]⟩)
+
 private lemma normalSubobjectEquiv_right_inv {C : Type u₁} [Category.{v₁} C]
     {D : Type u₂} [Category.{v₂} D] [HasZeroMorphisms C] [HasZeroMorphisms D]
     (e : C ≌ D) (X : C) (y : NormalSubobject (e.functor.obj X)) :
@@ -513,6 +543,7 @@ private lemma normalSubobjectEquiv_right_inv {C : Type u₁} [Category.{v₁} C]
     (e.counitIso.hom.naturality k).symm.trans
       ((congrArg (e.functor.map (e.inverse.map k) ≫ ·) heq.symm).trans
         (e.functor.map_comp (e.inverse.map k) uInv).symm)⟩
+
 /-- Order isomorphism `NormalSubobject X ≃o NormalSubobject (e.functor.obj X)` along `e : C ≌ D`. -/
 noncomputable def NormalSubobject.orderIsoOfEquivalence {C : Type u₁} [Category.{v₁} C]
     {D : Type u₂} [Category.{v₂} D] [HasZeroMorphisms C] [HasZeroMorphisms D]
@@ -539,6 +570,7 @@ noncomputable def NormalSubobject.orderIsoOfEquivalence {C : Type u₁} [Categor
     exact ⟨fun ⟨u, hu⟩ ↦ ⟨e.functor.preimage u,
         e.functor.map_injective (by rw [e.functor.map_comp, e.functor.map_preimage, hu])⟩,
       fun ⟨u, hu⟩ ↦ ⟨e.functor.map u, by rw [← e.functor.map_comp, hu]⟩⟩
+
 /-- Definitional unfolding of `CategoryTheory.NormalSubobject.orderIsoOfEquivalence`. -/
 lemma NormalSubobject.orderIsoOfEquivalence_def {C : Type u₁} [Category.{v₁} C]
     {D : Type u₂} [Category.{v₂} D] [HasZeroMorphisms C] [HasZeroMorphisms D]
@@ -548,6 +580,7 @@ lemma NormalSubobject.orderIsoOfEquivalence_def {C : Type u₁} [Category.{v₁}
         (fun r : NormalMonoRep X ↦
           NormalSubobject.mk (e.functor.map r.1.arrow) (r.2.map_of_isEquivalence e.functor))
         (fun r₁ r₂ h ↦ by exact normalSubobjectEquiv_wd e.functor X r₁ r₂ h) x := rfl
+
 /-- `NormalSubobject.orderIsoOfEquivalence e X` sends `[k]` to `[e.functor.map k]`. -/
 @[simp, grind =]
 lemma NormalSubobject.orderIsoOfEquivalence_mk {C : Type u₁} [Category.{v₁} C]
@@ -555,6 +588,7 @@ lemma NormalSubobject.orderIsoOfEquivalence_mk {C : Type u₁} [Category.{v₁} 
     (e : C ≌ D) {K X : C} (k : K ⟶ X) (hk : IsNormalMono k) :
     NormalSubobject.orderIsoOfEquivalence e X (NormalSubobject.mk k hk) =
       NormalSubobject.mk (e.functor.map k) (hk.map_of_isEquivalence e.functor) := rfl
+
 /-- `(NormalSubobject.orderIsoOfEquivalence e X).symm` sends `[k]` to `[e.inverse.map k ≫ η⁻¹]`. -/
 @[simp, grind =]
 lemma NormalSubobject.orderIsoOfEquivalence_symm_mk {C : Type u₁} [Category.{v₁} C]
@@ -668,12 +702,14 @@ noncomputable def RegQuot.semilatticeInf (hC : IsHomological C) (X : C) :
     exact (regQuotOrderIsoNormalSubobject hC X).le_symm_apply.mpr
       (le_inf ((regQuotOrderIsoNormalSubobject hC X).monotone hab)
         ((regQuotOrderIsoNormalSubobject hC X).monotone hac))
+
 /-- Evaluation of `(RegQuot.semilatticeInf hC X).inf` via `regQuotOrderIsoNormalSubobject`. -/
 @[simp, grind =]
 lemma RegQuot.semilatticeInf_inf (hC : IsHomological C) (X : C) (a b : RegQuot X) :
     (RegQuot.semilatticeInf hC X).inf a b = (regQuotOrderIsoNormalSubobject hC X).symm
       ((@NormalSubobject.instSemilatticeInf C _ _ hC.hasFiniteLimits X).inf
         (regQuotOrderIsoNormalSubobject hC X a) (regQuotOrderIsoNormalSubobject hC X b)) := rfl
+
 /-- Definitional unfolding of `CategoryTheory.RegQuot.semilatticeInf`. -/
 lemma RegQuot.semilatticeInf_def [HasFiniteLimits C] (hC : IsHomological C) (X : C) :
     RegQuot.semilatticeInf hC X =
@@ -708,12 +744,14 @@ noncomputable def EffEqRel.semilatticeInf (hC : IsHomological C) (X : C) :
     exact (effEqRelOrderIsoNormalSubobject hC X).le_symm_apply.mpr
       (le_inf ((effEqRelOrderIsoNormalSubobject hC X).monotone hab)
         ((effEqRelOrderIsoNormalSubobject hC X).monotone hac))
+
 /-- Evaluation of `(EffEqRel.semilatticeInf hC X).inf` via `effEqRelOrderIsoNormalSubobject`. -/
 @[simp, grind =]
 lemma EffEqRel.semilatticeInf_inf (hC : IsHomological C) (X : C) (a b : EffEqRel X) :
     (EffEqRel.semilatticeInf hC X).inf a b = (effEqRelOrderIsoNormalSubobject hC X).symm
       ((@NormalSubobject.instSemilatticeInf C _ _ hC.hasFiniteLimits X).inf
         (effEqRelOrderIsoNormalSubobject hC X a) (effEqRelOrderIsoNormalSubobject hC X b)) := rfl
+
 /-- Definitional unfolding of `CategoryTheory.EffEqRel.semilatticeInf`. -/
 lemma EffEqRel.semilatticeInf_def [HasFiniteLimits C] (hC : IsHomological C) (X : C) :
     EffEqRel.semilatticeInf hC X =
@@ -737,6 +775,7 @@ variable {C : Type u} [Category.{v} C]
 theorem IsHomological.hasPushoutsOfRegularEpis_of_isBarrExact (hHom : IsHomological C)
     (hExact : IsBarrExact C) : HasPushoutsOfRegularEpis C :=
   hExact.hasPushoutsOfRegularEpis_of_isBournProtomodular fun {_} ↦ hHom.isBournProtomodular
+
 /-- Lattice structure on `RegQuot X` in homological `C` with pushouts of regular epimorphisms. -/
 @[instance_reducible]
 noncomputable def RegQuot.lattice [HasZeroMorphisms C] (hC : IsHomological C)
@@ -750,17 +789,20 @@ noncomputable def RegQuot.lattice [HasZeroMorphisms C] (hC : IsHomological C)
   inf_le_left := (RegQuot.semilatticeInf hC X).inf_le_left
   inf_le_right := (RegQuot.semilatticeInf hC X).inf_le_right
   le_inf := (RegQuot.semilatticeInf hC X).le_inf
+
 /-- Join operation of `RegQuot.lattice` agrees with `RegQuot.semilatticeSup`. -/
 @[simp, grind =]
 lemma RegQuot.lattice_sup [HasZeroMorphisms C] (hC : IsHomological C)
     (hPush : HasPushoutsOfRegularEpis C) (X : C) (a b : RegQuot X) :
     (RegQuot.lattice hC hPush X).sup a b =
       (@RegQuot.semilatticeSup C _ hC.regular hPush X).sup a b := rfl
+
 /-- Meet operation of `RegQuot.lattice` agrees with `RegQuot.semilatticeInf`. -/
 @[simp, grind =]
 lemma RegQuot.lattice_inf [HasZeroMorphisms C] (hC : IsHomological C)
     (hPush : HasPushoutsOfRegularEpis C) (X : C) (a b : RegQuot X) :
     (RegQuot.lattice hC hPush X).inf a b = (RegQuot.semilatticeInf hC X).inf a b := rfl
+
 /-- Definitional unfolding of `CategoryTheory.RegQuot.lattice`. -/
 lemma RegQuot.lattice_def [HasZeroMorphisms C] [Regular C] (hC : IsHomological C)
     (hPush : HasPushoutsOfRegularEpis C) (X : C) :
@@ -790,6 +832,7 @@ noncomputable def NormalSubobject.lattice [HasZeroMorphisms C] (hC : IsHomologic
     ((@RegQuot.semilatticeSup C _ hC.regular hPush X).sup_le _ _ _
       ((regQuotOrderIsoNormalSubobject hC X).symm.monotone hac)
       ((regQuotOrderIsoNormalSubobject hC X).symm.monotone hbc))
+
 /-- Join operation of `NormalSubobject.lattice` via `regQuotOrderIsoNormalSubobject`. -/
 @[simp, grind =]
 lemma NormalSubobject.lattice_sup [HasZeroMorphisms C] (hC : IsHomological C)
@@ -798,12 +841,14 @@ lemma NormalSubobject.lattice_sup [HasZeroMorphisms C] (hC : IsHomological C)
       ((@RegQuot.semilatticeSup C _ hC.regular hPush X).sup
         ((regQuotOrderIsoNormalSubobject hC X).symm a)
         ((regQuotOrderIsoNormalSubobject hC X).symm b)) := rfl
+
 /-- Meet operation of `NormalSubobject.lattice` agrees with `NormalSubobject.instSemilatticeInf`. -/
 @[simp, grind =]
 lemma NormalSubobject.lattice_inf [HasZeroMorphisms C] (hC : IsHomological C)
     (hPush : HasPushoutsOfRegularEpis C) (X : C) (a b : NormalSubobject X) :
     (NormalSubobject.lattice hC hPush X).inf a b =
       (@NormalSubobject.instSemilatticeInf C _ _ hC.hasFiniteLimits X).inf a b := rfl
+
 /-- Definitional unfolding of `CategoryTheory.NormalSubobject.lattice`. -/
 lemma NormalSubobject.lattice_def [HasZeroMorphisms C] [Regular C] (hC : IsHomological C)
     (hPush : HasPushoutsOfRegularEpis C) (X : C) :
@@ -826,6 +871,7 @@ lemma NormalSubobject.lattice_def [HasZeroMorphisms C] [Regular C] (hC : IsHomol
 noncomputable def NormalSubobject.latticeOfIsBarrExact [HasZeroMorphisms C] (hC : IsHomological C)
     (hExact : IsBarrExact C) (X : C) : Lattice (NormalSubobject X) :=
   NormalSubobject.lattice hC (hC.hasPushoutsOfRegularEpis_of_isBarrExact hExact) X
+
 /-- Join operation of `NormalSubobject.latticeOfIsBarrExact`. -/
 @[simp, grind =]
 lemma NormalSubobject.latticeOfIsBarrExact_sup [HasZeroMorphisms C] (hC : IsHomological C)
@@ -833,6 +879,7 @@ lemma NormalSubobject.latticeOfIsBarrExact_sup [HasZeroMorphisms C] (hC : IsHomo
     (NormalSubobject.latticeOfIsBarrExact hC hExact X).sup a b =
       (NormalSubobject.lattice hC (hC.hasPushoutsOfRegularEpis_of_isBarrExact hExact) X).sup a b :=
   rfl
+
 /-- Meet operation of `NormalSubobject.latticeOfIsBarrExact`. -/
 @[simp, grind =]
 lemma NormalSubobject.latticeOfIsBarrExact_inf [HasZeroMorphisms C] (hC : IsHomological C)
@@ -840,11 +887,13 @@ lemma NormalSubobject.latticeOfIsBarrExact_inf [HasZeroMorphisms C] (hC : IsHomo
     (NormalSubobject.latticeOfIsBarrExact hC hExact X).inf a b =
       (NormalSubobject.lattice hC (hC.hasPushoutsOfRegularEpis_of_isBarrExact hExact) X).inf a b :=
   rfl
+
 /-- Definitional unfolding of `CategoryTheory.NormalSubobject.latticeOfIsBarrExact`. -/
 lemma NormalSubobject.latticeOfIsBarrExact_def [HasZeroMorphisms C] (hC : IsHomological C)
     (hExact : IsBarrExact C) (X : C) :
     NormalSubobject.latticeOfIsBarrExact hC hExact X =
       NormalSubobject.lattice hC (hC.hasPushoutsOfRegularEpis_of_isBarrExact hExact) X := rfl
+
 /-- Lattice structure on `EffEqRel X` in homological `C` with pushouts of regular epimorphisms. -/
 @[instance_reducible]
 noncomputable def EffEqRel.lattice [HasZeroMorphisms C] (hC : IsHomological C)
@@ -872,6 +921,7 @@ noncomputable def EffEqRel.lattice [HasZeroMorphisms C] (hC : IsHomological C)
     ((RegQuot.lattice hC hPush X).le_inf _ _ _
       ((@regQuotOrderIsoEffEqRel C _ hC.regular X).symm.monotone hab)
       ((@regQuotOrderIsoEffEqRel C _ hC.regular X).symm.monotone hac))
+
 /-- Join operation of `EffEqRel.lattice` via `regQuotOrderIsoEffEqRel` and `RegQuot.lattice`. -/
 @[simp, grind =]
 lemma EffEqRel.lattice_sup [HasZeroMorphisms C] (hC : IsHomological C)
@@ -879,6 +929,7 @@ lemma EffEqRel.lattice_sup [HasZeroMorphisms C] (hC : IsHomological C)
     (EffEqRel.lattice hC hPush X).sup a b = @regQuotOrderIsoEffEqRel C _ hC.regular X
       ((RegQuot.lattice hC hPush X).sup ((@regQuotOrderIsoEffEqRel C _ hC.regular X).symm a)
         ((@regQuotOrderIsoEffEqRel C _ hC.regular X).symm b)) := rfl
+
 /-- Meet operation of `EffEqRel.lattice` via `regQuotOrderIsoEffEqRel` and `RegQuot.lattice`. -/
 @[simp, grind =]
 lemma EffEqRel.lattice_inf [HasZeroMorphisms C] (hC : IsHomological C)
@@ -886,6 +937,7 @@ lemma EffEqRel.lattice_inf [HasZeroMorphisms C] (hC : IsHomological C)
     (EffEqRel.lattice hC hPush X).inf a b = @regQuotOrderIsoEffEqRel C _ hC.regular X
       ((RegQuot.lattice hC hPush X).inf ((@regQuotOrderIsoEffEqRel C _ hC.regular X).symm a)
         ((@regQuotOrderIsoEffEqRel C _ hC.regular X).symm b)) := rfl
+
 /-- Definitional unfolding of `CategoryTheory.EffEqRel.lattice`. -/
 lemma EffEqRel.lattice_def [HasZeroMorphisms C] [Regular C] (hC : IsHomological C)
     (hPush : HasPushoutsOfRegularEpis C) (X : C) :

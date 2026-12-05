@@ -430,9 +430,12 @@ instance instSub : Sub (IntegralForm ι 𝒜 m) where
       map_mul_right' := fun x a hx ↦ by rw [map_mul_right, map_mul_right, sub_mul] }
 
 @[simp] theorem zero_apply (x : 𝒜 m) : (0 : IntegralForm ι 𝒜 m) x = 0 := by rfl
+
 @[simp] theorem add_apply (φ₁ φ₂ : IntegralForm ι 𝒜 m) (x : 𝒜 m) :
     (φ₁ + φ₂) x = φ₁ x + φ₂ x := by rfl
+
 @[simp] theorem neg_apply (φ : IntegralForm ι 𝒜 m) (x : 𝒜 m) : (-φ) x = -φ x := by rfl
+
 @[simp] theorem sub_apply (φ₁ φ₂ : IntegralForm ι 𝒜 m) (x : 𝒜 m) :
     (φ₁ - φ₂) x = φ₁ x - φ₂ x := by rfl
 

@@ -767,15 +767,19 @@ private lemma sl2SMatrix_eq_div_sin (k : ℕ) (j l : sl2Alcove k) :
   exact mul_div_mul_left _ _ hsq
 
 private lemma semion_unit_eq' : ModularFusionRing.semion.unit = 0 := rfl
+
 private lemma semion_twist_eq' (x : ZMod 2) :
     ModularFusionRing.semion.twist x = if x = 0 then 1 else Complex.I := rfl
+
 private lemma semion_sMatrix_eq' (x y : ZMod 2) :
     ModularFusionRing.semion.sMatrix x y = if x = 0 ∨ y = 0 then 1 else -1 := rfl
 
 private lemma fibonacci_unit_eq' : ModularFusionRing.fibonacci.unit = false := rfl
+
 private lemma fibonacci_twist_eq' (b : Bool) :
     ModularFusionRing.fibonacci.twist b =
       if b then Complex.exp (4 * Real.pi * Complex.I / 5) else 1 := rfl
+
 private lemma fibonacci_sMatrix_eq' (a b : Bool) :
     ModularFusionRing.fibonacci.sMatrix a b = match a, b with
       | false, false => 1
@@ -796,6 +800,7 @@ def sl2Alcove1EquivZMod2 : sl2Alcove 1 ≃ ZMod 2 where
 
 /-- `sl2Alcove1EquivZMod2` sends the vacuum `0` to `0 : ZMod 2`. -/
 @[simp] lemma sl2Alcove1EquivZMod2_zero : sl2Alcove1EquivZMod2 0 = 0 := rfl
+
 /-- `sl2Alcove1EquivZMod2` sends the spin-`1` label `1` to `1 : ZMod 2`. -/
 @[simp] lemma sl2Alcove1EquivZMod2_one : sl2Alcove1EquivZMod2 1 = 1 := rfl
 
@@ -821,6 +826,7 @@ def sl2AdjointSet1EquivBool : sl2AdjointSet 1 ≃ Bool where
 /-- `sl2AdjointSet1EquivBool` sends the vacuum `0` to `false`. -/
 @[simp] lemma sl2AdjointSet1EquivBool_zero :
     sl2AdjointSet1EquivBool ⟨0, mem_sl2AdjointSet_iff.mpr ⟨0, rfl⟩⟩ = false := rfl
+
 /-- `sl2AdjointSet1EquivBool` sends the adjoint spin-`2` label to `true`. -/
 @[simp] lemma sl2AdjointSet1EquivBool_two :
     sl2AdjointSet1EquivBool ⟨2, mem_sl2AdjointSet_iff.mpr ⟨1, rfl⟩⟩ = true := rfl

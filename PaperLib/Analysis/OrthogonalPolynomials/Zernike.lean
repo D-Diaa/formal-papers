@@ -81,6 +81,7 @@ theorem eval_one_zernikeRadial {n m : ℕ} (hm : m ≤ n) (heven : (n - m) % 2 =
   simp only [eval_mul, eval_pow, eval_X, one_pow, one_mul, eval_comp, eval_sub, eval_ofNat,
     eval_one]
   norm_num [Ring.choose_natCast]
+
 /-- Origin vanishing `R_n^m(0) = 0` for all `n : ℕ` whenever `0 < m`. -/
 theorem eval_zero_zernikeRadial_of_pos (n : ℕ) {m : ℕ} (hm : 0 < m) :
     (zernikeRadial n m).eval 0 = 0 := by
@@ -151,15 +152,19 @@ private lemma jacobiPoly_zero_zero_two :
 /-- Piston radial polynomial `R_0^0(X) = 1`. -/
 theorem zernikeRadial_zero_zero : zernikeRadial 0 0 = 1 := by
   rw [zernikeRadial_eq_jacobiPoly le_rfl (by decide)]; simp [jacobiPoly_zero]
+
 /-- Tilt radial polynomial `R_1^1(X) = X`. -/
 theorem zernikeRadial_one_one : zernikeRadial 1 1 = X := by
   rw [zernikeRadial_eq_jacobiPoly le_rfl (by decide)]; simp [jacobiPoly_zero]
+
 /-- Defocus radial polynomial `R_2^0(X) = 2 X ^ 2 - 1`. -/
 theorem zernikeRadial_two_zero : zernikeRadial 2 0 = 2 * X ^ 2 - 1 := by
   rw [zernikeRadial_eq_jacobiPoly (Nat.zero_le 2) (by decide)]; simp [jacobiPoly_one]
+
 /-- Primary astigmatism radial polynomial `R_2^2(X) = X ^ 2`. -/
 theorem zernikeRadial_two_two : zernikeRadial 2 2 = X ^ 2 := by
   rw [zernikeRadial_eq_jacobiPoly le_rfl (by decide)]; simp [jacobiPoly_zero]
+
 /-- Primary coma radial polynomial `R_3^1(X) = 3 X ^ 3 - 2 X`. -/
 theorem zernikeRadial_three_one : zernikeRadial 3 1 = 3 * X ^ 3 - 2 * X := by
   rw [zernikeRadial_eq_jacobiPoly (by decide) (by decide), show (3 - 1) / 2 = 1 by decide,
@@ -171,9 +176,11 @@ theorem zernikeRadial_three_one : zernikeRadial 3 1 = 3 * X ^ 3 - 2 * X := by
   simp only [pow_one, Nat.cast_one, zero_add, zero_sub, add_comp, mul_comp, C_comp, X_comp,
     show (1 + 2 : ℝ) / 2 = 3 / 2 by norm_num]
   linear_combination X * hsum + X ^ 3 * h32
+
 /-- Trefoil radial polynomial `R_3^3(X) = X ^ 3`. -/
 theorem zernikeRadial_three_three : zernikeRadial 3 3 = X ^ 3 := by
   rw [zernikeRadial_eq_jacobiPoly le_rfl (by decide)]; simp [jacobiPoly_zero]
+
 /-- Primary spherical radial polynomial `R_4^0(X) = 6 X ^ 4 - 6 X ^ 2 + 1`. -/
 theorem zernikeRadial_four_zero : zernikeRadial 4 0 = 6 * X ^ 4 - 6 * X ^ 2 + 1 := by
   rw [zernikeRadial_eq_jacobiPoly (Nat.zero_le 4) (by decide)]
@@ -273,16 +280,20 @@ noncomputable def zernikeNormConst (n : ℕ) (m : ℤ) : ℝ :=
 /-- Definitional formula for `Polynomial.zernikeNormConst`. -/
 theorem zernikeNormConst_def (n : ℕ) (m : ℤ) :
     zernikeNormConst n m = Real.sqrt (if m = 0 then (n : ℝ) + 1 else 2 * ((n : ℝ) + 1)) := by rfl
+
 /-- Positivity of `zernikeNormConst n m`. -/
 theorem zernikeNormConst_pos (n : ℕ) (m : ℤ) : 0 < zernikeNormConst n m := by
   rw [zernikeNormConst_def]; apply Real.sqrt_pos.mpr; split_ifs <;> positivity
+
 /-- Squared normalization constant `(zernikeNormConst n m) ^ 2`. -/
 theorem zernikeNormConst_sq (n : ℕ) (m : ℤ) :
     zernikeNormConst n m ^ 2 = if m = 0 then (n : ℝ) + 1 else 2 * ((n : ℝ) + 1) := by
   rw [zernikeNormConst_def, Real.sq_sqrt]; split_ifs <;> positivity
+
 /-- Normalization constant for azimuthally symmetric modes `m = 0`. -/
 @[simp] theorem zernikeNormConst_zero (n : ℕ) :
     zernikeNormConst n 0 = Real.sqrt ((n : ℝ) + 1) := by simp [zernikeNormConst_def]
+
 /-- Normalization constant for non-axisymmetric modes `m ≠ 0`. -/
 theorem zernikeNormConst_of_ne_zero (n : ℕ) {m : ℤ} (hm : m ≠ 0) :
     zernikeNormConst n m = Real.sqrt (2 * ((n : ℝ) + 1)) := by
@@ -296,16 +307,20 @@ noncomputable def zernikeAngular (m : ℤ) (θ : ℝ) : ℝ :=
 /-- Definitional formula for `Polynomial.zernikeAngular`. -/
 theorem zernikeAngular_def (m : ℤ) (θ : ℝ) : zernikeAngular m θ =
     if 0 ≤ m then Real.cos ((m.natAbs : ℝ) * θ) else Real.sin ((m.natAbs : ℝ) * θ) := by rfl
+
 /-- Azimuthally symmetric mode `zernikeAngular 0 θ = 1`. -/
 @[simp] theorem zernikeAngular_zero (θ : ℝ) : zernikeAngular 0 θ = 1 := by simp [zernikeAngular_def]
+
 /-- Cosine angular mode for `0 ≤ m`. -/
 theorem zernikeAngular_of_nonneg {m : ℤ} (hm : 0 ≤ m) (θ : ℝ) :
     zernikeAngular m θ = Real.cos ((m.natAbs : ℝ) * θ) := by
   rw [zernikeAngular_def, ite_eq_left_iff.mpr fun h ↦ absurd hm h]
+
 /-- Sine angular mode for `m < 0`. -/
 theorem zernikeAngular_of_neg {m : ℤ} (hm : m < 0) (θ : ℝ) :
     zernikeAngular m θ = Real.sin ((m.natAbs : ℝ) * θ) := by
   rw [zernikeAngular_def, ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hm)]
+
 /-- Continuity of `zernikeAngular m`. -/
 @[fun_prop] theorem continuous_zernikeAngular (m : ℤ) : Continuous (zernikeAngular m) := by
   by_cases hm : 0 ≤ m
@@ -320,10 +335,12 @@ private lemma integral_cos_int_mul_neg_pi_pi (k : ℤ) :
   · simp [hk]; ring
   · rw [intervalIntegral.integral_comp_mul_left Real.cos (Int.cast_ne_zero.mpr hk), integral_cos]
     simp [mul_neg, Real.sin_neg, Real.sin_int_mul_pi]
+
 private lemma integral_odd_neg_pi_pi {f : ℝ → ℝ} (hf : ∀ θ, f (-θ) = -f θ) :
     ∫ θ in (-Real.pi)..Real.pi, f θ = 0 := by
   have hcomp := intervalIntegral.integral_comp_neg f (a := -Real.pi) (b := Real.pi)
   simp only [neg_neg, hf, intervalIntegral.integral_neg] at hcomp; linarith
+
 private lemma integral_half_cos_comb_neg_pi_pi (s : ℝ) {k₁ k₂ : ℤ} (h1 : k₁ ≠ 0) (h2 : k₂ ≠ 0) :
     ∫ θ in (-Real.pi)..Real.pi,
         (Real.cos ((k₁ : ℝ) * θ) / 2 + s * (Real.cos ((k₂ : ℝ) * θ) / 2)) = 0 := by
@@ -392,19 +409,23 @@ theorem integral_zernikeAngular_sq (m : ℤ) :
 noncomputable def zernikePolar (n : ℕ) (m : ℤ) (ρ θ : ℝ) : ℝ :=
   if m.natAbs ≤ n ∧ (n - m.natAbs) % 2 = 0 then
     zernikeNormConst n m * (zernikeRadial n m.natAbs).eval ρ * zernikeAngular m θ else 0
+
 /-- Definitional formula for `Polynomial.zernikePolar`. -/
 theorem zernikePolar_def (n : ℕ) (m : ℤ) (ρ θ : ℝ) : zernikePolar n m ρ θ =
     if m.natAbs ≤ n ∧ (n - m.natAbs) % 2 = 0 then
       zernikeNormConst n m * (zernikeRadial n m.natAbs).eval ρ * zernikeAngular m θ else 0 := by rfl
+
 /-- Vanishing of `zernikePolar n m` when `¬(m.natAbs ≤ n ∧ (n - m.natAbs) % 2 = 0)`. -/
 @[simp, grind =] theorem zernikePolar_of_not {n : ℕ} {m : ℤ}
     (h : ¬(m.natAbs ≤ n ∧ (n - m.natAbs) % 2 = 0)) (ρ θ : ℝ) : zernikePolar n m ρ θ = 0 := by
   rw [zernikePolar_def, ite_eq_right_iff.mpr fun hc ↦ absurd hc h]
+
 /-- Expanded formula for `zernikePolar n m` at valid Zernike indices. -/
 theorem zernikePolar_eq {n : ℕ} {m : ℤ} (hm : m.natAbs ≤ n) (heven : (n - m.natAbs) % 2 = 0)
     (ρ θ : ℝ) : zernikePolar n m ρ θ =
       zernikeNormConst n m * (zernikeRadial n m.natAbs).eval ρ * zernikeAngular m θ := by
   rw [zernikePolar_def, ite_eq_left_iff.mpr fun h ↦ absurd ⟨hm, heven⟩ h]
+
 /-- Joint continuity of `p ↦ zernikePolar n m p.1 p.2` on `ℝ × ℝ`. -/
 @[fun_prop] theorem continuous_zernikePolar (n : ℕ) (m : ℤ) :
     Continuous (fun p : ℝ × ℝ ↦ zernikePolar n m p.1 p.2) := by
@@ -531,6 +552,7 @@ private lemma norm_pow_mul_cos_arg (z : ℂ) (k : ℕ) :
   have h := congrArg Complex.re (norm_pow_mul_exp_arg z k)
   simpa only [Complex.mul_re, ← Complex.ofReal_pow, Complex.ofReal_re, Complex.ofReal_im,
     Complex.exp_ofReal_mul_I_re, zero_mul, sub_zero] using h
+
 private lemma norm_pow_mul_sin_arg (z : ℂ) (k : ℕ) :
     ‖z‖ ^ k * Real.sin ((k : ℝ) * Complex.arg z) = (z ^ k).im := by
   have h := congrArg Complex.im (norm_pow_mul_exp_arg z k)
@@ -591,36 +613,43 @@ theorem zernikeDisk_eq_complex {n : ℕ} {m : ℤ}
 
 private lemma sqrt_four_eq : Real.sqrt 4 = 2 := by
   rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+
 private lemma sqrt_eight_eq : Real.sqrt 8 = 2 * Real.sqrt 2 := by
   rw [show (8 : ℝ) = 2 ^ 2 * 2 by norm_num, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
 
 /-- Piston mode `Z_0^0(x) = 1`. -/
 theorem zernikeDisk_zero_zero (x : EuclideanSpace ℝ (Fin 2)) : zernikeDisk 0 0 x = 1 := by
   rw [zernikeDisk_eq_complex (by decide) (by decide)]; simp [jacobiPoly_zero]
+
 /-- Horizontal tilt mode `Z_1^1(x) = 2 x_0`. -/
 theorem zernikeDisk_one_one (x : EuclideanSpace ℝ (Fin 2)) : zernikeDisk 1 1 x = 2 * x 0 := by
   rw [zernikeDisk_eq_complex (by decide) (by decide)]
   norm_num [jacobiPoly_zero, zernikeNormConst_def, sqrt_four_eq]
+
 /-- Vertical tilt mode `Z_1^{-1}(x) = 2 x_1`. -/
 theorem zernikeDisk_one_neg_one (x : EuclideanSpace ℝ (Fin 2)) :
     zernikeDisk 1 (-1) x = 2 * x 1 := by
   rw [zernikeDisk_eq_complex (by decide) (by decide)]
   norm_num [jacobiPoly_zero, zernikeNormConst_def, sqrt_four_eq]
+
 /-- Defocus mode `Z_2^0(x) = √3 * (2 (x_0^2 + x_1^2) - 1)`. -/
 theorem zernikeDisk_two_zero (x : EuclideanSpace ℝ (Fin 2)) :
     zernikeDisk 2 0 x = Real.sqrt 3 * (2 * (x 0 ^ 2 + x 1 ^ 2) - 1) := by
   rw [zernikeDisk_eq_complex (by decide) (by decide)]
   norm_num [jacobiPoly_one, zernikeNormConst_def]
+
 /-- `0°/90°` x-astigmatism mode `Z_2^2(x) = √6 * (x_0^2 - x_1^2)`. -/
 theorem zernikeDisk_two_two (x : EuclideanSpace ℝ (Fin 2)) :
     zernikeDisk 2 2 x = Real.sqrt 6 * (x 0 ^ 2 - x 1 ^ 2) := by
   rw [zernikeDisk_eq_complex (by decide) (by decide)]
   norm_num [jacobiPoly_zero, zernikeNormConst_def, sq, Complex.mul_re]
+
 /-- `45°` y-astigmatism mode `Z_2^{-2}(x) = √6 * (2 x_0 x_1)`. -/
 theorem zernikeDisk_two_neg_two (x : EuclideanSpace ℝ (Fin 2)) :
     zernikeDisk 2 (-2) x = Real.sqrt 6 * (2 * x 0 * x 1) := by
   rw [zernikeDisk_eq_complex (by decide) (by decide)]
   norm_num [jacobiPoly_zero, zernikeNormConst_def, sq, Complex.mul_im]; ring
+
 /-- Horizontal (x-)coma mode `Z_3^1(x) = 2 √2 * (3 (x_0^2 + x_1^2) - 2) * x_0`. -/
 theorem zernikeDisk_three_one (x : EuclideanSpace ℝ (Fin 2)) :
     zernikeDisk 3 1 x = 2 * Real.sqrt 2 * (3 * (x 0 ^ 2 + x 1 ^ 2) - 2) * x 0 := by
@@ -629,6 +658,7 @@ theorem zernikeDisk_three_one (x : EuclideanSpace ℝ (Fin 2)) :
     jacobiPoly_one, eval_add, eval_mul, eval_C, eval_X, show (0 : ℤ) ≤ 1 by decide, ↓reduceIte,
     pow_one, show ((⟨x 0, x 1⟩ : ℂ).re) = x 0 from rfl]
   rw [show 2 * ((3 : ℝ) + 1) = 8 by norm_num, sqrt_eight_eq]; ring
+
 /-- Vertical (y-)coma mode `Z_3^{-1}(x) = 2 √2 * (3 (x_0^2 + x_1^2) - 2) * x_1`. -/
 theorem zernikeDisk_three_neg_one (x : EuclideanSpace ℝ (Fin 2)) :
     zernikeDisk 3 (-1) x = 2 * Real.sqrt 2 * (3 * (x 0 ^ 2 + x 1 ^ 2) - 2) * x 1 := by
@@ -638,18 +668,21 @@ theorem zernikeDisk_three_neg_one (x : EuclideanSpace ℝ (Fin 2)) :
     show ¬((0 : ℤ) ≤ -1) by decide, ↓reduceIte, pow_one,
     show ((⟨x 0, x 1⟩ : ℂ).im) = x 1 from rfl]
   rw [show 2 * ((3 : ℝ) + 1) = 8 by norm_num, sqrt_eight_eq]; ring
+
 /-- Horizontal (x-)trefoil mode `Z_3^3(x) = 2 √2 * (x_0^3 - 3 x_0 x_1^2)`. -/
 theorem zernikeDisk_three_three (x : EuclideanSpace ℝ (Fin 2)) :
     zernikeDisk 3 3 x = 2 * Real.sqrt 2 * (x 0 ^ 3 - 3 * x 0 * x 1 ^ 2) := by
   rw [zernikeDisk_eq_complex (by decide) (by decide)]
   norm_num [jacobiPoly_zero, zernikeNormConst_def, sqrt_eight_eq, pow_succ, Complex.mul_re,
     Complex.mul_im]; ring
+
 /-- Vertical (y-)trefoil mode `Z_3^{-3}(x) = 2 √2 * (3 x_0^2 x_1 - x_1^3)`. -/
 theorem zernikeDisk_three_neg_three (x : EuclideanSpace ℝ (Fin 2)) :
     zernikeDisk 3 (-3) x = 2 * Real.sqrt 2 * (3 * x 0 ^ 2 * x 1 - x 1 ^ 3) := by
   rw [zernikeDisk_eq_complex (by decide) (by decide)]
   norm_num [jacobiPoly_zero, zernikeNormConst_def, sqrt_eight_eq, pow_succ, Complex.mul_re,
     Complex.mul_im]; ring
+
 /-- Primary spherical mode `Z_4^0(x) = √5 * (6 (x_0^2 + x_1^2)^2 - 6 (x_0^2 + x_1^2) + 1)`. -/
 theorem zernikeDisk_four_zero (x : EuclideanSpace ℝ (Fin 2)) :
     zernikeDisk 4 0 x =

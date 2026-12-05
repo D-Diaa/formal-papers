@@ -101,8 +101,10 @@ variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜
 
 @[simp, grind =] theorem biorthogonal_self (n : ℕ) : b.coord n (b n) = 1 := by
   simpa using b.biorthogonal n n
+
 @[simp] theorem biorthogonal_ne {i j : ℕ} (h : i ≠ j) : b.coord i (b j) = 0 := by
   simpa [h] using b.biorthogonal i j
+
 @[simp 1100] theorem coord_sum (c : ℕ → 𝕜) (A : Finset ℕ) (i : ℕ) :
     b.coord i (∑ n ∈ A, c n • b n) = if i ∈ A then c i else 0 := by
   classical rw [map_sum]
@@ -158,6 +160,7 @@ def MarkushevichBasis.toBiorthogonalBasis {𝕜 X : Type*} [RCLike 𝕜] [Normed
 @[simp, grind =] theorem MarkushevichBasis.coe_toBiorthogonalBasis {𝕜 X : Type*} [RCLike 𝕜]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] (b : MarkushevichBasis 𝕜 X) :
     ⇑(b.toBiorthogonalBasis) = ⇑b := (rfl)
+
 @[simp, grind =] theorem MarkushevichBasis.toBiorthogonalBasis_coord {𝕜 X : Type*} [RCLike 𝕜]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] (b : MarkushevichBasis 𝕜 X) :
     b.toBiorthogonalBasis.coord = b.coord := (rfl)
@@ -178,6 +181,7 @@ def BiorthogonalBasis.toMarkushevichBasis {𝕜 X : Type*} [RCLike 𝕜] [Normed
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] (b : BiorthogonalBasis 𝕜 X)
     (htot : ∀ x : X, (∀ n : ℕ, b.coord n x = 0) → x = 0) :
     ⇑(b.toMarkushevichBasis htot) = ⇑b := (rfl)
+
 @[simp, grind =] theorem BiorthogonalBasis.toMarkushevichBasis_coord {𝕜 X : Type*} [RCLike 𝕜]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] (b : BiorthogonalBasis 𝕜 X)
     (htot : ∀ x : X, (∀ n : ℕ, b.coord n x = 0) → x = 0) :
@@ -224,41 +228,57 @@ theorem tendsto_coord_zero (x : X) : Tendsto (fun n ↦ b.coord n x) atTop (𝓝
 
 /-- Coordinate projection `P_A(x) = ∑ n ∈ A, coord n x • b n`. -/
 def proj (A : Finset ℕ) (x : X) : X := ∑ n ∈ A, b.coord n x • b n
+
 theorem proj_def (A : Finset ℕ) (x : X) : b.proj A x = ∑ n ∈ A, b.coord n x • b n := (rfl)
+
 @[simp, grind =] theorem proj_empty (x : X) : b.proj ∅ x = 0 := by simp [proj_def]
+
 @[simp, grind =] theorem proj_zero (A : Finset ℕ) : b.proj A 0 = 0 := by simp [proj_def]
+
 @[simp, grind =] theorem proj_add (A : Finset ℕ) (x y : X) :
     b.proj A (x + y) = b.proj A x + b.proj A y := by
   simp [proj_def, add_smul, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem proj_sub (A : Finset ℕ) (x y : X) :
     b.proj A (x - y) = b.proj A x - b.proj A y := by
   simp [proj_def, sub_smul, Finset.sum_sub_distrib]
+
 @[simp, grind =] theorem proj_smul (A : Finset ℕ) (c : 𝕜) (x : X) :
     b.proj A (c • x) = c • b.proj A x := by simp [proj_def, Finset.smul_sum, smul_smul]
+
 @[simp, grind =] theorem coord_proj (A : Finset ℕ) (x : X) (i : ℕ) [Decidable (i ∈ A)] :
     b.coord i (b.proj A x) = if i ∈ A then b.coord i x else 0 := by
   classical rw [proj_def, b.coord_sum]; convert rfl
+
 @[simp, grind =] theorem coord_sub_proj (A : Finset ℕ) (x : X) (i : ℕ) [Decidable (i ∈ A)] :
     b.coord i (x - b.proj A x) = if i ∈ A then 0 else b.coord i x := by
   rw [map_sub, b.coord_proj]; split_ifs <;> simp
 
 /-- Coordinate projection `P_A` bundled as a continuous linear map `X →L[𝕜] X`. -/
 def projCLM (A : Finset ℕ) : X →L[𝕜] X := ∑ n ∈ A, (b.coord n).smulRight (b n)
+
 theorem projCLM_def (A : Finset ℕ) :
     b.projCLM A = ∑ n ∈ A, (b.coord n).smulRight (b n) := (rfl)
+
 @[simp, grind =] theorem projCLM_apply (A : Finset ℕ) (x : X) : b.projCLM A x = b.proj A x := by
   simp [projCLM_def, proj_def, ContinuousLinearMap.smulRight_apply]
 
 /-- The `m`-th partial sum `S_m(x) = P_{range m}(x)`. -/
 def partialSum (m : ℕ) (x : X) : X := b.proj (Finset.range m) x
+
 theorem partialSum_def (m : ℕ) (x : X) :
     b.partialSum m x = ∑ n ∈ Finset.range m, b.coord n x • b n := (rfl)
+
 theorem partialSum_eq_proj (m : ℕ) (x : X) : b.partialSum m x = b.proj (Finset.range m) x := (rfl)
+
 @[simp, grind =] theorem partialSum_zero (x : X) : b.partialSum 0 x = 0 := by simp [partialSum_def]
+
 @[simp, grind =] theorem partialSum_add (m : ℕ) (x y : X) :
     b.partialSum m (x + y) = b.partialSum m x + b.partialSum m y := by simp [partialSum_eq_proj]
+
 @[simp, grind =] theorem partialSum_sub (m : ℕ) (x y : X) :
     b.partialSum m (x - y) = b.partialSum m x - b.partialSum m y := by simp [partialSum_eq_proj]
+
 @[simp, grind =] theorem partialSum_smul (m : ℕ) (c : 𝕜) (x : X) :
     b.partialSum m (c • x) = c • b.partialSum m x := by simp [partialSum_eq_proj]
 
@@ -274,13 +294,17 @@ theorem partialSum_sub_partialSum {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (x : X) 
 
 /-- Signed indicator sum `1_{ε A} = ∑ n ∈ A, ε n • b n`. -/
 def indicatorSum (ε : ℕ → 𝕜) (A : Finset ℕ) : X := ∑ n ∈ A, ε n • b n
+
 theorem indicatorSum_def (ε : ℕ → 𝕜) (A : Finset ℕ) :
     b.indicatorSum ε A = ∑ n ∈ A, ε n • b n := (rfl)
+
 @[simp, grind =] theorem indicatorSum_empty (ε : ℕ → 𝕜) : b.indicatorSum ε ∅ = 0 := by
   simp [indicatorSum_def]
+
 @[simp, grind =] theorem coord_indicatorSum (ε : ℕ → 𝕜) (A : Finset ℕ) (i : ℕ)
     [Decidable (i ∈ A)] : b.coord i (b.indicatorSum ε A) = if i ∈ A then ε i else 0 := by
   classical rw [indicatorSum_def, b.coord_sum]; convert rfl
+
 @[simp, grind =] theorem proj_indicatorSum (A B : Finset ℕ) (ε : ℕ → 𝕜) :
     b.proj A (b.indicatorSum ε B) = b.indicatorSum ε (A ∩ B) := by
   classical
@@ -288,23 +312,30 @@ theorem indicatorSum_def (ε : ℕ → 𝕜) (A : Finset ℕ) :
 
 /-- Unsigned indicator sum `1_A = ∑ n ∈ A, b n`. -/
 def unsignedIndicatorSum (A : Finset ℕ) : X := ∑ n ∈ A, b n
+
 theorem unsignedIndicatorSum_def (A : Finset ℕ) : b.unsignedIndicatorSum A = ∑ n ∈ A, b n := (rfl)
+
 @[simp, grind =] theorem unsignedIndicatorSum_empty : b.unsignedIndicatorSum ∅ = 0 := by
   simp [unsignedIndicatorSum_def]
+
 theorem indicatorSum_const_one (A : Finset ℕ) :
     b.indicatorSum (fun _ ↦ 1) A = b.unsignedIndicatorSum A := by
   simp [indicatorSum_def, unsignedIndicatorSum_def]
+
 @[simp, grind =] theorem coord_unsignedIndicatorSum (A : Finset ℕ) (i : ℕ) [Decidable (i ∈ A)] :
     b.coord i (b.unsignedIndicatorSum A) = if i ∈ A then 1 else 0 := by
   rw [← b.indicatorSum_const_one, b.coord_indicatorSum]
 
 /-- Coordinate support `supp(x) = {n : ℕ | coord n x ≠ 0}`. -/
 def support (x : X) : Set ℕ := {n : ℕ | b.coord n x ≠ 0}
+
 theorem support_def (x : X) : b.support x = {n : ℕ | b.coord n x ≠ 0} := (rfl)
+
 @[simp, grind =] theorem mem_support {x : X} {n : ℕ} : n ∈ b.support x ↔ b.coord n x ≠ 0 := Iff.rfl
 
 /-- The coordinate supremum semi-norm `‖x‖_∞ = ⨆ n, ‖coord n x‖` associated to `b`. -/
 noncomputable def coordSupNorm (x : X) : ℝ := ⨆ n : ℕ, ‖b.coord n x‖
+
 theorem coordSupNorm_def (x : X) : b.coordSupNorm x = ⨆ n : ℕ, ‖b.coord n x‖ := (rfl)
 
 theorem bddAbove_range_norm_coord (x : X) : BddAbove (Set.range fun n : ℕ ↦ ‖b.coord n x‖) := by
@@ -313,15 +344,19 @@ theorem bddAbove_range_norm_coord (x : X) : BddAbove (Set.range fun n : ℕ ↦ 
     ((b.coord n).le_opNorm x).trans (mul_le_mul_of_nonneg_right (hcn n).2 (norm_nonneg x))⟩
 
 theorem coordSupNorm_nonneg (x : X) : 0 ≤ b.coordSupNorm x := Real.iSup_nonneg fun _ ↦ norm_nonneg _
+
 theorem norm_coord_le_coordSupNorm (x : X) (n : ℕ) : ‖b.coord n x‖ ≤ b.coordSupNorm x :=
   le_ciSup (b.bddAbove_range_norm_coord x) n
+
 theorem coordSupNorm_le_iff {x : X} {r : ℝ} :
     b.coordSupNorm x ≤ r ↔ ∀ n : ℕ, ‖b.coord n x‖ ≤ r :=
   ⟨fun h n ↦ (b.norm_coord_le_coordSupNorm x n).trans h, fun h ↦ ciSup_le h⟩
 
 @[simp, grind =] theorem coordSupNorm_zero : b.coordSupNorm 0 = 0 := by simp [coordSupNorm_def]
+
 @[simp, grind =] theorem coordSupNorm_neg (x : X) : b.coordSupNorm (-x) = b.coordSupNorm x := by
   simp [coordSupNorm_def]
+
 @[simp, grind =] theorem coordSupNorm_smul (c : 𝕜) (x : X) :
     b.coordSupNorm (c • x) = ‖c‖ * b.coordSupNorm x := by
   rw [coordSupNorm_def, coordSupNorm_def]; simp_rw [map_smul, norm_smul]
@@ -529,8 +564,10 @@ theorem norm_add_proj_le_exists_unitSign (y x : X) {α : ℝ} (hα : 0 ≤ α) (
 
 /-- `A ⊆ ℕ` is a greedy set for `x` if `‖coord k x‖ ≤ ‖coord n x‖` for `n ∈ A`, `k ∉ A`. -/
 def IsGreedySet (x : X) (A : Finset ℕ) : Prop := ∀ n ∈ A, ∀ k ∉ A, ‖b.coord k x‖ ≤ ‖b.coord n x‖
+
 @[simp, grind =] theorem isGreedySet_iff (x : X) (A : Finset ℕ) :
     b.IsGreedySet x A ↔ ∀ n ∈ A, ∀ k ∉ A, ‖b.coord k x‖ ≤ ‖b.coord n x‖ := Iff.rfl
+
 theorem isGreedySet_empty (x : X) : b.IsGreedySet x ∅ := fun _ h ↦ by simp at h
 
 private lemma exists_max_outside_finset {f : ℕ → ℝ} (hf0 : ∀ n, 0 ≤ f n)
@@ -603,10 +640,13 @@ private lemma exists_greedy_subset_card {x : X} {A : Finset ℕ} (hA : b.IsGreed
 /-- `b` is a Schauder basis with basis constant at most `K_b`. -/
 def IsSchauderWith (K_b : ℝ) : Prop :=
   0 < K_b ∧ ∀ (m : ℕ) (x : X), ‖b.partialSum m x‖ ≤ K_b * ‖x‖
+
 @[simp, grind =] theorem isSchauderWith_iff (K_b : ℝ) :
     b.IsSchauderWith K_b ↔ 0 < K_b ∧ ∀ (m : ℕ) (x : X), ‖b.partialSum m x‖ ≤ K_b * ‖x‖ := Iff.rfl
+
 /-- `b` is a Schauder basis. -/
 def IsSchauder : Prop := ∃ K_b : ℝ, b.IsSchauderWith K_b
+
 @[simp, grind =] theorem isSchauder_iff : b.IsSchauder ↔ ∃ K_b : ℝ, b.IsSchauderWith K_b := Iff.rfl
 
 theorem IsSchauderWith.one_le {b : BiorthogonalBasis 𝕜 X} {K_b : ℝ} (h : b.IsSchauderWith K_b) :
@@ -617,11 +657,14 @@ theorem IsSchauderWith.one_le {b : BiorthogonalBasis 𝕜 X} {K_b : ℝ} (h : b.
 /-- `b` is an unconditional basis with suppression constant at most `K_u`. -/
 def IsUnconditionalWith (K_u : ℝ) : Prop :=
   0 < K_u ∧ ∀ (A : Finset ℕ) (x : X), ‖b.proj A x‖ ≤ K_u * ‖x‖
+
 @[simp, grind =] theorem isUnconditionalWith_iff (K_u : ℝ) :
     b.IsUnconditionalWith K_u ↔
       0 < K_u ∧ ∀ (A : Finset ℕ) (x : X), ‖b.proj A x‖ ≤ K_u * ‖x‖ := Iff.rfl
+
 /-- `b` is an unconditional basis. -/
 def IsUnconditional : Prop := ∃ K_u : ℝ, b.IsUnconditionalWith K_u
+
 @[simp, grind =] theorem isUnconditional_iff :
     b.IsUnconditional ↔ ∃ K_u : ℝ, b.IsUnconditionalWith K_u := Iff.rfl
 
@@ -637,9 +680,11 @@ theorem IsUnconditional.isSchauder {b : BiorthogonalBasis 𝕜 X} (h : b.IsUncon
 /-- `b` is projection `C`-quasi-greedy: `‖P_A x‖ ≤ C * ‖x‖` for every greedy set `A` of `x`. -/
 def IsQuasiGreedyProjWith (C : ℝ) : Prop :=
   0 < C ∧ ∀ (x : X) (A : Finset ℕ), b.IsGreedySet x A → ‖b.proj A x‖ ≤ C * ‖x‖
+
 @[simp, grind =] theorem isQuasiGreedyProjWith_iff (C : ℝ) :
     b.IsQuasiGreedyProjWith C ↔
       0 < C ∧ ∀ (x : X) (A : Finset ℕ), b.IsGreedySet x A → ‖b.proj A x‖ ≤ C * ‖x‖ := Iff.rfl
+
 theorem isQuasiGreedyProjWith_iff_card (C : ℝ) :
     b.IsQuasiGreedyProjWith C ↔ 0 < C ∧ ∀ (m : ℕ) (x : X) (A : Finset ℕ),
       A.card = m → b.IsGreedySet x A → ‖b.proj A x‖ ≤ C * ‖x‖ :=
@@ -648,20 +693,24 @@ theorem isQuasiGreedyProjWith_iff_card (C : ℝ) :
 
 /-- `b` is projection quasi-greedy. -/
 def IsQuasiGreedyProj : Prop := ∃ C : ℝ, b.IsQuasiGreedyProjWith C
+
 @[simp, grind =] theorem isQuasiGreedyProj_iff :
     b.IsQuasiGreedyProj ↔ ∃ C : ℝ, b.IsQuasiGreedyProjWith C := Iff.rfl
 
 /-- The optimal quasi-greedy projection constant `inf {C | b.IsQuasiGreedyProjWith C}`. -/
 noncomputable def quasiGreedyProjConst : ℝ := sInf {C | b.IsQuasiGreedyProjWith C}
+
 theorem quasiGreedyProjConst_def :
     b.quasiGreedyProjConst = sInf {C | b.IsQuasiGreedyProjWith C} := (rfl)
 
 /-- `b` is suppression `C`-quasi-greedy: `‖x - P_A x‖ ≤ C * ‖x‖` for every greedy set `A`. -/
 def IsSuppressionQuasiGreedyWith (C : ℝ) : Prop :=
   0 < C ∧ ∀ (x : X) (A : Finset ℕ), b.IsGreedySet x A → ‖x - b.proj A x‖ ≤ C * ‖x‖
+
 @[simp, grind =] theorem isSuppressionQuasiGreedyWith_iff (C : ℝ) :
     b.IsSuppressionQuasiGreedyWith C ↔
       0 < C ∧ ∀ (x : X) (A : Finset ℕ), b.IsGreedySet x A → ‖x - b.proj A x‖ ≤ C * ‖x‖ := Iff.rfl
+
 theorem isSuppressionQuasiGreedyWith_iff_card (C : ℝ) :
     b.IsSuppressionQuasiGreedyWith C ↔ 0 < C ∧ ∀ (m : ℕ) (x : X) (A : Finset ℕ),
       A.card = m → b.IsGreedySet x A → ‖x - b.proj A x‖ ≤ C * ‖x‖ :=
@@ -670,11 +719,13 @@ theorem isSuppressionQuasiGreedyWith_iff_card (C : ℝ) :
 
 /-- `b` is suppression quasi-greedy. -/
 def IsSuppressionQuasiGreedy : Prop := ∃ C : ℝ, b.IsSuppressionQuasiGreedyWith C
+
 @[simp, grind =] theorem isSuppressionQuasiGreedy_iff :
     b.IsSuppressionQuasiGreedy ↔ ∃ C : ℝ, b.IsSuppressionQuasiGreedyWith C := Iff.rfl
 
 /-- The optimal suppression quasi-greedy constant `inf {C | b.IsSuppressionQuasiGreedyWith C}`. -/
 noncomputable def suppressionQuasiGreedyConst : ℝ := sInf {C | b.IsSuppressionQuasiGreedyWith C}
+
 theorem suppressionQuasiGreedyConst_def :
     b.suppressionQuasiGreedyConst = sInf {C | b.IsSuppressionQuasiGreedyWith C} := (rfl)
 
@@ -793,10 +844,13 @@ variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜
 /-- Level-`α` truncation operator `T_α(x, A)`. -/
 noncomputable def levelTruncation (α : ℝ) (x : X) (A : Finset ℕ) : X :=
   (α : 𝕜) • b.indicatorSum (fun n ↦ unitSign (b.coord n x)) A + (x - b.proj A x)
+
 theorem levelTruncation_def (α : ℝ) (x : X) (A : Finset ℕ) : b.levelTruncation α x A =
     (α : 𝕜) • b.indicatorSum (fun n ↦ unitSign (b.coord n x)) A + (x - b.proj A x) := (rfl)
+
 @[simp, grind =] theorem levelTruncation_empty (α : ℝ) (x : X) : b.levelTruncation α x ∅ = x := by
   simp [levelTruncation_def]
+
 @[simp, grind =] theorem coord_levelTruncation (α : ℝ) (x : X) (A : Finset ℕ) (i : ℕ)
     [Decidable (i ∈ A)] :
     b.coord i (b.levelTruncation α x A) =
@@ -815,6 +869,7 @@ theorem finite_strictLevelSet {α : ℝ} (hα : 0 < α) (x : X) :
 /-- The finite strict super-level set `{n : ℕ | α < ‖coord n x‖}` for `α > 0`. -/
 noncomputable def strictLevelSet (α : ℝ) (hα : 0 < α) (x : X) : Finset ℕ :=
   (b.finite_strictLevelSet hα x).toFinset
+
 @[simp, grind =] theorem mem_strictLevelSet_iff {α : ℝ} (hα : 0 < α) (x : X) (n : ℕ) :
     n ∈ b.strictLevelSet α hα x ↔ α < ‖b.coord n x‖ := Set.Finite.mem_toFinset _
 
@@ -828,6 +883,7 @@ theorem strictLevelSet_isGreedySet {α : ℝ} (hα : 0 < α) (x : X) :
 /-- Strict level-`α` truncation operator `T_α(x, {n | α < ‖coord n x‖})`. -/
 noncomputable def truncationOp (α : ℝ) (hα : 0 < α) (x : X) : X :=
   b.levelTruncation α x (b.strictLevelSet α hα x)
+
 theorem truncationOp_def (α : ℝ) (hα : 0 < α) (x : X) :
     b.truncationOp α hα x = b.levelTruncation α x (b.strictLevelSet α hα x) := (rfl)
 
@@ -1371,6 +1427,7 @@ noncomputable def biorthogonalBasis : GreedyBasis.BiorthogonalBasis ℝ C₀(ℕ
 
 @[simp, grind =] theorem biorthogonalBasis_apply (n : ℕ) :
     biorthogonalBasis n = single n (1 : ℝ) := by simp [biorthogonalBasis, markushevichBasis_apply]
+
 @[simp, grind =] theorem biorthogonalBasis_coord (n : ℕ) :
     biorthogonalBasis.coord n = evalCLM ℝ n := by simp [biorthogonalBasis, markushevichBasis_coord]
 

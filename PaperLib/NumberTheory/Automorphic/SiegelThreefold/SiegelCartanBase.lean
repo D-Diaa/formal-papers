@@ -268,11 +268,15 @@ instance instGroupCartanGSp4 {K : Type*} [Field K] : Group (CartanGSp4 K) where
     · exact inv_mul_cancel a.sim
 
 @[simp] theorem cartanGSp4_one_mat {K : Type*} [Field K] : (1 : CartanGSp4 K).mat = 1 := rfl
+
 @[simp] theorem cartanGSp4_one_sim {K : Type*} [Field K] : (1 : CartanGSp4 K).sim = 1 := rfl
+
 @[simp] theorem cartanGSp4_mul_mat {K : Type*} [Field K] (g h : CartanGSp4 K) :
     (g * h).mat = g.mat * h.mat := rfl
+
 @[simp] theorem cartanGSp4_mul_sim {K : Type*} [Field K] (g h : CartanGSp4 K) :
     (g * h).sim = g.sim * h.sim := rfl
+
 @[simp] theorem cartanGSp4_inv_sim {K : Type*} [Field K] (g : CartanGSp4 K) :
     (g⁻¹).sim = g.sim⁻¹ := rfl
 
@@ -686,13 +690,21 @@ instance instAddCommGroupCartanCochar : AddCommGroup CartanCochar where
       (change Int.negSucc n * _ = -(((n.succ : ℕ) : ℤ) * _); rw [Int.negSucc_eq]; push_cast; ring)
 
 @[simp] theorem cartanCochar_zero_a : (0 : CartanCochar).a = 0 := rfl
+
 @[simp] theorem cartanCochar_zero_b : (0 : CartanCochar).b = 0 := rfl
+
 @[simp] theorem cartanCochar_zero_c : (0 : CartanCochar).c = 0 := rfl
+
 @[simp] theorem cartanCochar_add_a (x y : CartanCochar) : (x + y).a = x.a + y.a := rfl
+
 @[simp] theorem cartanCochar_add_b (x y : CartanCochar) : (x + y).b = x.b + y.b := rfl
+
 @[simp] theorem cartanCochar_add_c (x y : CartanCochar) : (x + y).c = x.c + y.c := rfl
+
 @[simp] theorem cartanCochar_neg_a (x : CartanCochar) : (-x).a = -x.a := rfl
+
 @[simp] theorem cartanCochar_neg_b (x : CartanCochar) : (-x).b = -x.b := rfl
+
 @[simp] theorem cartanCochar_neg_c (x : CartanCochar) : (-x).c = -x.c := rfl
 
 /-- Character lattice $X^*(T) \cong \mathbb{Z}^3$ of $\mathrm{GSp}_4$, where `(k1, k2, k0)`

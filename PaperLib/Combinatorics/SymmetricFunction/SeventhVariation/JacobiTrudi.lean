@@ -55,13 +55,16 @@ variable (F A : Type*) [Field F] [Fintype F] [CommRing A] [Algebra F A]
 /-- The $F$-algebra automorphism `A ≃ₐ[F] A` induced by a bijective $F$-Frobenius endomorphism. -/
 noncomputable def frobeniusAlgEquiv (hφ : Function.Bijective (FiniteField.frobeniusAlgHom F A)) :
     A ≃ₐ[F] A := AlgEquiv.ofBijective (FiniteField.frobeniusAlgHom F A) hφ
+
 /-- Definitional expansion of `SeventhVariation.frobeniusAlgEquiv`. -/
 theorem frobeniusAlgEquiv_def (hφ : Function.Bijective (FiniteField.frobeniusAlgHom F A)) :
     frobeniusAlgEquiv F A hφ = AlgEquiv.ofBijective (FiniteField.frobeniusAlgHom F A) hφ := rfl
+
 /-- Applying `SeventhVariation.frobeniusAlgEquiv` agrees with `FiniteField.frobeniusAlgHom`. -/
 @[simp, grind =] theorem frobeniusAlgEquiv_apply
     (hφ : Function.Bijective (FiniteField.frobeniusAlgHom F A)) (a : A) :
     frobeniusAlgEquiv F A hφ a = FiniteField.frobeniusAlgHom F A a := rfl
+
 /-- Natural-number $\mathbb{Z}$-powers of `frobeniusAlgEquiv` agree with powers of Frobenius. -/
 theorem frobeniusAlgEquiv_zpow_natCast
     (hφ : Function.Bijective (FiniteField.frobeniusAlgHom F A)) (m : ℕ) (a : A) :
@@ -70,6 +73,7 @@ theorem frobeniusAlgEquiv_zpow_natCast
   | zero => rfl
   | succ m ih =>
     rw [pow_succ', pow_succ', AlgEquiv.mul_apply, AlgHom.mul_apply, ih, frobeniusAlgEquiv_apply]
+
 /-- Addition law for $\mathbb{Z}$-powers of `SeventhVariation.frobeniusAlgEquiv`. -/
 theorem frobeniusAlgEquiv_zpow_add (hφ : Function.Bijective (FiniteField.frobeniusAlgHom F A))
     (m n : ℤ) (a : A) : (frobeniusAlgEquiv F A hφ ^ (m + n)) a =
@@ -99,6 +103,7 @@ theorem map_frobeniusAlgEquiv_zpow {F A B : Type*} [Field F] [Fintype F] [CommRi
 
 private noncomputable abbrev universalVarSubspace (F : Type*) [Field F] (n : ℕ) :=
   Submodule.span F (Set.range (X : Fin n → MvPolynomial (Fin n) F))
+
 private noncomputable def universalVarBasis (F : Type*) [Field F] (n : ℕ) :
     Module.Basis (Fin n) F (universalVarSubspace F n) :=
   let xW : Fin n → universalVarSubspace F n :=
@@ -115,11 +120,14 @@ private noncomputable def universalVarBasis (F : Type*) [Field F] (n : ℕ) :
         ext; simp [xW]]
       exact Submodule.sum_mem _ fun j _ ↦
         Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self j)))
+
 @[simp] private lemma universalVarBasis_coe (F : Type*) [Field F] (n : ℕ) (j : Fin n) :
     (universalVarBasis F n j : MvPolynomial (Fin n) F) = X j := by simp [universalVarBasis]
+
 private lemma finrank_universalVarSubspace (F : Type*) [Field F] (n : ℕ) :
     Module.finrank F (universalVarSubspace F n) = n :=
   (Module.finrank_eq_card_basis (universalVarBasis F n)).trans (Fintype.card_fin n)
+
 private lemma aeval_basis_injOn_universalVarSubspace (F : Type*) [Field F] {A : Type*}
     [CommRing A] [Algebra F A] {V : Submodule F A} {n : ℕ} (b : Module.Basis (Fin n) F V) :
     Set.InjOn (aeval (R := F) (fun j : Fin n ↦ (b j : A))) (universalVarSubspace F n) ∧
@@ -139,9 +147,11 @@ private lemma aeval_basis_injOn_universalVarSubspace (F : Type*) [Field F] {A : 
         ext j; simp [ψ]]
     have hmap := congrArg (Submodule.map V.subtype) b.span_eq
     rw [Submodule.map_span, ← Set.range_comp, Submodule.map_subtype_top] at hmap; exact hmap
+
 /-- The exponent tuple $\gamma^{(r)} = ((r + n - 1)_+, n - 2, \dots, 0)$ extending `(r) + δ_n`. -/
 def extendedSingleRowExp (n : ℕ) (r : ℤ) (j : Fin n) : ℕ :=
   if (j : ℕ) = 0 then (r + (n : ℤ) - 1).toNat else n - 1 - j
+
 /-- Multiplying $H_r(W)$ by $A_{\delta_n}$ gives $A_{\gamma^{(r)}}$ for $r > -n$. -/
 theorem seventhH_mul_mvQAlternant_staircase (F : Type*) [Field F] [Finite F] {n : ℕ} (hn : 1 ≤ n)
     {r : ℤ} (hr : -(n : ℤ) < r) :
@@ -162,15 +172,19 @@ theorem seventhH_mul_mvQAlternant_staircase (F : Type*) [Field F] [Finite F] {n 
     have hj : j₀ ≠ j₁ := fun h ↦ by have hv := congrArg Fin.val h; dsimp [j₀, j₁] at hv; omega
     exact (qAlternant_col_eq F X hj (by
       dsimp [extendedSingleRowExp, j₀, j₁]; rw [ite_eq_right (by omega)]; omega)).symm
+
 private lemma seventhE_congr {F A : Type*} [Field F] [Finite F] [CommRing A] [Algebra F A]
     {U₁ U₂ : Submodule F A} [Module.Finite F U₁] [Module.Finite F U₂] (h : U₁ = U₂) (r : ℤ) :
     seventhE F U₁ r = seventhE F U₂ r := by subst h; rfl
+
 private lemma seventhH_congr {F A : Type*} [Field F] [Finite F] [CommRing A] [Algebra F A]
     {U₁ U₂ : Submodule F A} [Module.Finite F U₁] [Module.Finite F U₂] (h : U₁ = U₂) (r : ℤ) :
     seventhH F U₁ r = seventhH F U₂ r := by subst h; rfl
+
 private lemma seventhSchur_congr {F A : Type*} [Field F] [Finite F] [CommRing A] [Algebra F A]
     {U₁ U₂ : Submodule F A} [Module.Finite F U₁] [Module.Finite F U₂] (h : U₁ = U₂)
     (lam : YoungDiagram) : seventhSchur F U₁ lam = seventhSchur F U₂ lam := by subst h; rfl
+
 /-- Fundamental Frobenius-twisted $(E, H)$ recurrence on a finite-dimensional $F$-subspace $V$:
 $\sum_{p=0}^{\dim_F V} (-1)^p \varphi^{r-1}(E_p(V)) H_{r-p}(V) = 0$ for $r \ge 1$. -/
 theorem sum_frobenius_seventhE_mul_seventhH (F : Type*) [Field F] [Fintype F] {A : Type*}
@@ -236,25 +250,31 @@ theorem sum_frobenius_seventhE_mul_seventhH (F : Type*) [Field F] [Fintype F] {A
 /-- Interval matrix multiplication on $\mathbb{Z} \times \mathbb{Z}$ matrices. -/
 def intTriMul {R : Type*} [Semiring R] (M N : Matrix ℤ ℤ R) : Matrix ℤ ℤ R :=
   Matrix.of fun i k ↦ ∑ j ∈ Finset.Icc i k, M i j * N j k
+
 /-- Definitional expansion of `SeventhVariation.intTriMul`. -/
 theorem intTriMul_def {R : Type*} [Semiring R] (M N : Matrix ℤ ℤ R) :
     intTriMul M N = Matrix.of fun i k ↦ ∑ j ∈ Finset.Icc i k, M i j * N j k := rfl
+
 /-- Entrywise evaluation of `SeventhVariation.intTriMul`. -/
 @[simp, grind =] theorem intTriMul_apply {R : Type*} [Semiring R] (M N : Matrix ℤ ℤ R) (i k : ℤ) :
     intTriMul M N i k = ∑ j ∈ Finset.Icc i k, M i j * N j k := rfl
+
 /-- Below the main diagonal (`k < i`), `SeventhVariation.intTriMul M N i k` vanishes. -/
 theorem intTriMul_eq_zero_of_lt {R : Type*} [Semiring R] (M N : Matrix ℤ ℤ R) {i k : ℤ}
     (hik : k < i) : intTriMul M N i k = 0 := by
   rw [intTriMul_apply, Icc_eq_empty (not_le_of_gt hik), sum_empty]
+
 /-- Every interval product `SeventhVariation.intTriMul M N` is upper triangular. -/
 theorem isUpperTriangular_intTriMul {R : Type*} [Semiring R] (M N : Matrix ℤ ℤ R) :
     (intTriMul M N).IsUpperTriangular := fun _ _ hik ↦ intTriMul_eq_zero_of_lt M N hik
+
 private lemma intTriMul_apply_eq_sum_of_subset {R : Type*} [Semiring R] {M N : Matrix ℤ ℤ R}
     (hM : M.IsUpperTriangular) (hN : N.IsUpperTriangular) {i k : ℤ} {S : Finset ℤ}
     (hS : Icc i k ⊆ S) : intTriMul M N i k = ∑ j ∈ S, M i j * N j k :=
   sum_subset hS fun j _ hj ↦ (not_and_or.mp (mem_Icc.not.mp hj)).elim
     (fun hji ↦ by rw [hM (not_le.mp hji), zero_mul])
     (fun hkj ↦ by rw [hN (not_le.mp hkj), mul_zero])
+
 /-- Associativity of `SeventhVariation.intTriMul` on upper-triangular matrices. -/
 theorem intTriMul_assoc {R : Type*} [Semiring R] {L M N : Matrix ℤ ℤ R} (hL : L.IsUpperTriangular)
     (hM : M.IsUpperTriangular) (hN : N.IsUpperTriangular) :
@@ -274,12 +294,14 @@ theorem intTriMul_assoc {R : Type*} [Semiring R] {L M N : Matrix ℤ ℤ R} (hL 
     have hjS := mem_Icc.mp (show j ∈ Icc (min i l - 1) (max i l + 1) from hj)
     rw [intTriMul_apply_eq_sum_of_subset hM hN (hsub hjS.1 (by omega)), mul_sum]
     exact sum_congr rfl fun _ _ ↦ mul_assoc _ _ _
+
 /-- Right identity law `intTriMul M 1 = M` for upper-triangular matrices. -/
 theorem intTriMul_one {R : Type*} [Semiring R] {M : Matrix ℤ ℤ R} (hM : M.IsUpperTriangular) :
     intTriMul M 1 = M := Matrix.ext fun i k ↦ (lt_or_ge k i).elim
   (fun hik ↦ (intTriMul_eq_zero_of_lt M 1 hik).trans (hM hik).symm) fun hik ↦ by
     rw [intTriMul_apply, sum_eq_single k (fun j _ hjk ↦ by simp [Matrix.one_apply_ne hjk])
       (fun hkI ↦ False.elim (hkI (mem_Icc.mpr ⟨hik, le_rfl⟩)))]; simp
+
 /-- Left identity law `intTriMul 1 M = M` for upper-triangular matrices. -/
 theorem one_intTriMul {R : Type*} [Semiring R] {M : Matrix ℤ ℤ R} (hM : M.IsUpperTriangular) :
     intTriMul 1 M = M := Matrix.ext fun i k ↦ (lt_or_ge k i).elim
@@ -287,7 +309,9 @@ theorem one_intTriMul {R : Type*} [Semiring R] {M : Matrix ℤ ℤ R} (hM : M.Is
     rw [intTriMul_apply, sum_eq_single i (fun j _ hji ↦ by
       simp [Matrix.one_apply_ne (Ne.symm hji)])
       (fun hiI ↦ False.elim (hiI (mem_Icc.mpr ⟨le_rfl, hik⟩)))]; simp
+
 private abbrev shiftIdx (a : ℤ) (m : ℕ) (u : Fin m) : ℤ := a + (u : ℤ)
+
 private lemma submatrix_shift_mul_eq_intTriMul {R : Type*} [Semiring R] {M N : Matrix ℤ ℤ R}
     (hM : M.IsUpperTriangular) (hN : N.IsUpperTriangular) (a : ℤ) (m : ℕ) (u w : Fin m) :
     (M.submatrix (shiftIdx a m) (shiftIdx a m) * N.submatrix (shiftIdx a m) (shiftIdx a m)) u w =
@@ -307,34 +331,44 @@ variable (hφ : Function.Bijective (FiniteField.frobeniusAlgHom F A)) (V : Submo
 /-- The upper-unitriangular matrix $H(V)_{i, j} = \varphi^{i+1}(H_{j-i}(V))$. -/
 noncomputable def seventhHMatrix : Matrix ℤ ℤ A :=
   Matrix.of fun i j ↦ (frobeniusAlgEquiv F A hφ ^ (i + 1)) (seventhH F V (j - i))
+
 /-- Definitional expansion of `SeventhVariation.seventhHMatrix`. -/
 theorem seventhHMatrix_def : seventhHMatrix F A hφ V =
     Matrix.of fun i j ↦ (frobeniusAlgEquiv F A hφ ^ (i + 1)) (seventhH F V (j - i)) := rfl
+
 /-- Entrywise evaluation of `SeventhVariation.seventhHMatrix`. -/
 @[simp, grind =] theorem seventhHMatrix_apply (i j : ℤ) : seventhHMatrix F A hφ V i j =
     (frobeniusAlgEquiv F A hφ ^ (i + 1)) (seventhH F V (j - i)) := rfl
+
 /-- `SeventhVariation.seventhHMatrix` is upper triangular. -/
 theorem isUpperTriangular_seventhHMatrix : (seventhHMatrix F A hφ V).IsUpperTriangular := by
   intro i j hij; dsimp at hij; rw [seventhHMatrix_apply, seventhH_neg F V (by omega), map_zero]
+
 /-- Diagonal entries of `SeventhVariation.seventhHMatrix` equal `1`. -/
 theorem seventhHMatrix_diag (i : ℤ) : seventhHMatrix F A hφ V i i = 1 := by
   rw [seventhHMatrix_apply, sub_self, seventhH_zero, map_one]
+
 /-- The signed upper-unitriangular matrix $E(V)_{i, j} = (-1)^{j-i} \varphi^j(E_{j-i}(V))$. -/
 noncomputable def seventhEMatrix : Matrix ℤ ℤ A := Matrix.of fun i j ↦
   (Int.negOnePow (j - i) : A) * (frobeniusAlgEquiv F A hφ ^ j) (seventhE F V (j - i))
+
 /-- Definitional expansion of `SeventhVariation.seventhEMatrix`. -/
 theorem seventhEMatrix_def : seventhEMatrix F A hφ V = Matrix.of fun i j ↦
     (Int.negOnePow (j - i) : A) * (frobeniusAlgEquiv F A hφ ^ j) (seventhE F V (j - i)) := rfl
+
 /-- Entrywise evaluation of `SeventhVariation.seventhEMatrix`. -/
 @[simp, grind =] theorem seventhEMatrix_apply (i j : ℤ) : seventhEMatrix F A hφ V i j =
     (Int.negOnePow (j - i) : A) * (frobeniusAlgEquiv F A hφ ^ j) (seventhE F V (j - i)) := rfl
+
 /-- `SeventhVariation.seventhEMatrix` is upper triangular. -/
 theorem isUpperTriangular_seventhEMatrix : (seventhEMatrix F A hφ V).IsUpperTriangular := by
   intro i j hij; dsimp at hij
   rw [seventhEMatrix_apply, seventhE_neg F V (by omega), map_zero, mul_zero]
+
 /-- Diagonal entries of `SeventhVariation.seventhEMatrix` equal `1`. -/
 theorem seventhEMatrix_diag (i : ℤ) : seventhEMatrix F A hφ V i i = 1 := by
   simp [seventhEMatrix_apply]
+
 /-- Right inverse identity $H(V) \cdot E(V) = 1$. -/
 theorem intTriMul_seventhHMatrix_seventhEMatrix :
     intTriMul (seventhHMatrix F A hφ V) (seventhEMatrix F A hφ V) = 1 := by
@@ -372,6 +406,7 @@ theorem intTriMul_seventhHMatrix_seventhEMatrix :
         rw [seventhE_of_finrank_lt F V (by omega), map_zero, mul_zero, zero_mul]
     change (φ ^ (i + 1)) (∑ p ∈ range (r + 1), term p) = 0
     rw [hmax1, ← hmax2, sum_frobenius_seventhE_mul_seventhH F V hr1, map_zero]
+
 private lemma submatrix_shift_seventhH_seventhE (a : ℤ) (m : ℕ) :
     ((seventhHMatrix F A hφ V).submatrix (shiftIdx a m) (shiftIdx a m)).IsUpperUnitriangular ∧
       (seventhHMatrix F A hφ V).submatrix (shiftIdx a m) (shiftIdx a m) *
@@ -385,6 +420,7 @@ private lemma submatrix_shift_seventhH_seventhE (a : ℤ) (m : ℕ) :
   rcases eq_or_ne u w with rfl | huw
   · simp
   · rw [Matrix.one_apply_ne (fun h ↦ huw (Fin.ext (by omega))), Matrix.one_apply_ne huw]
+
 /-- Left inverse identity $E(V) \cdot H(V) = 1$, deduced from finite interval truncations. -/
 theorem intTriMul_seventhEMatrix_seventhHMatrix :
     intTriMul (seventhEMatrix F A hφ V) (seventhHMatrix F A hφ V) = 1 := by
@@ -416,15 +452,18 @@ noncomputable def seventhSkewSchur (lam mu : YoungDiagram) : A :=
   let k := max (lam.colLen 0) (mu.colLen 0)
   (Matrix.of fun i j : Fin k ↦ (frobeniusAlgEquiv F A hφ ^ ((mu.rowLen j : ℤ) - (j : ℤ)))
     (seventhH F V ((lam.rowLen i : ℤ) - (mu.rowLen j : ℤ) - (i : ℤ) + (j : ℤ)))).det
+
 /-- Definitional expansion of `SeventhVariation.seventhSkewSchur`. -/
 theorem seventhSkewSchur_def (lam mu : YoungDiagram) : seventhSkewSchur F A hφ V lam mu =
     let k := max (lam.colLen 0) (mu.colLen 0)
     (Matrix.of fun i j : Fin k ↦ (frobeniusAlgEquiv F A hφ ^ ((mu.rowLen j : ℤ) - (j : ℤ)))
       (seventhH F V ((lam.rowLen i : ℤ) - (mu.rowLen j : ℤ) - (i : ℤ) + (j : ℤ)))).det := rfl
+
 private noncomputable abbrev skewJTMatrix (k : ℕ) (lam mu : YoungDiagram) :
     Matrix (Fin k) (Fin k) A := Matrix.of fun i j : Fin k ↦
   (frobeniusAlgEquiv F A hφ ^ ((mu.rowLen j : ℤ) - (j : ℤ)))
     (seventhH F V ((lam.rowLen i : ℤ) - (mu.rowLen j : ℤ) - (i : ℤ) + (j : ℤ)))
+
 private lemma det_seventhSkewSchur_succ {lam mu : YoungDiagram} {m : ℕ}
     (hlam : lam.colLen 0 ≤ m) (hmu : mu.colLen 0 ≤ m) :
     (skewJTMatrix F A hφ V (m + 1) lam mu).det = (skewJTMatrix F A hφ V m lam mu).det := by
@@ -442,6 +481,7 @@ private lemma det_seventhSkewSchur_succ {lam mu : YoungDiagram} {m : ℕ}
         Nat.cast_zero]; rw [seventhH_neg F V (by omega), map_zero]
     rw [hzero, mul_zero, zero_mul]
   · intro hmem; exact False.elim (hmem (mem_univ _))
+
 /-- Truncation independence of `seventhSkewSchur` for $k \ge \max(\lambda'_0, \mu'_0)$. -/
 theorem seventhSkewSchur_eq_det {lam mu : YoungDiagram} {k : ℕ}
     (hlam : lam.colLen 0 ≤ k) (hmu : mu.colLen 0 ≤ k) : seventhSkewSchur F A hφ V lam mu =
@@ -453,6 +493,7 @@ theorem seventhSkewSchur_eq_det {lam mu : YoungDiagram} {k : ℕ}
   | succ d ih => rw [← add_assoc, det_seventhSkewSchur_succ F A hφ V
       ((le_max_left _ _).trans (Nat.le_add_right _ d))
       ((le_max_right _ _).trans (Nat.le_add_right _ d)), ih]
+
 /-- Presentation of `SeventhVariation.seventhSkewSchur` as a $k \times k$ minor of $H(V)$. -/
 theorem det_submatrix_seventhHMatrix_eq_seventhSkewSchur {lam mu : YoungDiagram} {k : ℕ}
     (hlam : lam.colLen 0 ≤ k) (hmu : mu.colLen 0 ≤ k) :
@@ -477,11 +518,13 @@ private lemma recurrence_step_from_range_sum {R : Type*} [CommRing R] {n m : ℕ
     rw [← sum_neg_distrib]; refine sum_congr rfl fun p hp ↦ ?_
     obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_le (mem_Icc.mp hp).1; simp [pow_add]
   rw [hneg] at hsum; exact eq_of_sub_eq_zero (by simpa [sub_eq_add_neg] using hsum)
+
 private def recUniversalUpTo {R : Type*} [CommRing R] (n : ℕ) (a : ℕ → ℕ → R) :
     ℕ → ℕ → Fin n → R
   | 0, k, r => if k = n - 1 - (r : ℕ) then 1 else 0
   | d + 1, k, r => if k < n + d then recUniversalUpTo n a d k r
       else ∑ p ∈ Icc 1 n, a k p * recUniversalUpTo n a d (k - p) r
+
 private lemma eq_sum_recUniversalUpTo {R : Type*} [CommRing R] {n : ℕ} (hn : 1 ≤ n)
     (a : ℕ → ℕ → R) (f : ℕ → R) (hf : ∀ m, n ≤ m → f m = ∑ p ∈ Icc 1 n, a m p * f (m - p)) :
     ∀ (d m : ℕ), m < n + d → f m = ∑ r : Fin n, f (n - 1 - (r : ℕ)) * recUniversalUpTo n a d m r
@@ -504,6 +547,7 @@ private lemma eq_sum_recUniversalUpTo {R : Type*} [CommRing R] {n : ℕ} (hn : 1
           rw [eq_sum_recUniversalUpTo hn a f hf d (m - p) (by omega), mul_sum]
           exact sum_congr rfl fun _ _ ↦ by ring, sum_comm]
       exact sum_congr rfl fun r _ ↦ by simp only [recUniversalUpTo, ite_eq_right hlt, mul_sum]
+
 /-- **First Jacobi–Trudi identity in Macdonald's 7th variation**: for $\lambda'_0 \le \dim_F V$
 and $k \ge \lambda'_0$, $S_\lambda(V) = \det(\varphi^{-j}(H_{\lambda_i - i + j}(V)))$. -/
 theorem seventhSchur_eq_det_seventhH (F A : Type*) [Field F] [Fintype F] [CommRing A]
@@ -640,6 +684,7 @@ private lemma sum_fin_colLen_eq_card (mu : YoungDiagram) {p : ℕ} (hp : mu.rowL
     YoungDiagram.card_eq_sum_range_rowLen mu.transpose (N := p)
       (by rw [YoungDiagram.colLen_transpose]; exact hp)]
   simp only [YoungDiagram.rowLen_transpose]
+
 /-- **Dual skew Jacobi–Trudi identity**: for $\lambda_0 \le p$ and $\mu_0 \le p$,
 $S_{\lambda/\mu}(V) = \det(\varphi^{j - \mu'_j}(E_{\lambda'_i - \mu'_j - i + j}(V)))$. -/
 theorem seventhSkewSchur_eq_det_seventhE {lam mu : YoungDiagram} {p : ℕ}
@@ -714,6 +759,7 @@ theorem seventhSkewSchur_eq_det_seventhE {lam mu : YoungDiagram} {p : ℕ}
       ((-1 : A) ^ lam.card * (-1 : A) ^ mu.card) = 1 by
     rw [mul_mul_mul_comm, ← pow_add, ← pow_add, ← two_mul, ← two_mul, pow_mul, pow_mul]; simp,
     one_mul]
+
 /-- Column-strip vanishing: if $\lambda'_j - \mu'_j \notin [0, \dim_F V]$ for some $j$, then
 $S_{\lambda/\mu}(V) = 0$. -/
 theorem seventhSkewSchur_eq_zero_unless_colLen_sub_mem {lam mu : YoungDiagram}
@@ -748,6 +794,7 @@ theorem seventhSkewSchur_eq_zero_unless_colLen_sub_mem {lam mu : YoungDiagram}
       have := lam.colLen_anti i j₀ hi_le; have := mu.colLen_anti j₀ (σ.symm i) hσi_ge
       rw [seventhE_of_finrank_lt F V (by omega), map_zero]
   simp [hprod_zero]
+
 /-- If $\mu \not\le \lambda$, then `SeventhVariation.seventhSkewSchur` vanishes. -/
 theorem seventhSkewSchur_eq_zero_of_not_le {lam mu : YoungDiagram} (h : ¬ mu ≤ lam) :
     seventhSkewSchur F A hφ V lam mu = 0 := by
@@ -756,6 +803,7 @@ theorem seventhSkewSchur_eq_zero_of_not_le {lam mu : YoungDiagram} (h : ¬ mu �
   have hj_le : (mu.colLen j : ℤ) ≤ lam.colLen j := by have := (hall j).1; omega
   exact YoungDiagram.mem_iff_lt_colLen.mpr
     (lt_of_lt_of_le (YoungDiagram.mem_iff_lt_colLen.mp hij) (Int.ofNat_le.mp hj_le))
+
 /-- Diagonal skew Schur identity $S_{\lambda / \lambda}(V) = 1$. -/
 @[simp, grind =] theorem seventhSkewSchur_self (lam : YoungDiagram) :
     seventhSkewSchur F A hφ V lam lam = 1 := by
@@ -763,6 +811,7 @@ theorem seventhSkewSchur_eq_zero_of_not_le {lam mu : YoungDiagram} (h : ¬ mu �
   refine (Matrix.det_of_isUpperTriangular ?_).trans (prod_eq_one fun i _ ↦ by simp)
   intro i j hij; have hj_lt : (j : ℕ) < (i : ℕ) := hij; have := lam.rowLen_anti j i hj_lt.le
   simp only [Matrix.of_apply]; rw [seventhH_neg F V (by omega), map_zero]
+
 /-- Specializing the inner shape to `⊥` recovers $S_{\lambda / \bot}(V) = S_\lambda(V)$. -/
 @[simp, grind =] theorem seventhSkewSchur_bot_right (lam : YoungDiagram) :
     seventhSkewSchur F A hφ V lam ⊥ = seventhSchur F V lam := by
@@ -774,6 +823,7 @@ theorem seventhSkewSchur_eq_zero_of_not_le {lam mu : YoungDiagram} (h : ¬ mu �
     refine seventhSkewSchur_eq_zero_unless_colLen_sub_mem F A hφ V ⟨0, Or.inr ?_⟩
     simp only [YoungDiagram.colLen_bot, Nat.cast_zero, sub_zero]
     exact_mod_cast lt_of_not_ge hlam
+
 /-- **Dual Jacobi–Trudi identity for $S_\lambda(V)$**: for $\lambda'_0 \le \dim_F V$ and
 $p \ge \lambda_0$, $S_\lambda(V) = \det\bigl(\varphi^j(E_{\lambda'_i - i + j}(V))\bigr)$. -/
 theorem seventhSchur_eq_det_seventhE {lam : YoungDiagram}

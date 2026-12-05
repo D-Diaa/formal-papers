@@ -89,11 +89,15 @@ instance instIsProbabilityMeasureRestrictSquare :
   ⟨by rw [Measure.restrict_apply_univ, volume_square]⟩
 
 private lemma sqrt_two_pos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma one_lt_sqrt_two : (1 : ℝ) < Real.sqrt 2 := by
   rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+
 private lemma inv_sqrt_two_lt_one : 1 / Real.sqrt 2 < 1 :=
   (div_lt_one sqrt_two_pos).mpr one_lt_sqrt_two
+
 private lemma one_sub_inv_sqrt_two_pos : 0 < 1 - 1 / Real.sqrt 2 := sub_pos.mpr inv_sqrt_two_lt_one
+
 private lemma two_sqrt_two_add_one_pos : 0 < 2 * Real.sqrt 2 + 1 := by linarith [sqrt_two_pos]
 
 private lemma exists_mem_of_isRegularPrefix {n : ℕ} {a : Fin n → GaussianInt}
@@ -129,6 +133,7 @@ noncomputable def densityUpperConst : ℝ :=
 theorem densityLowerConst_def :
     densityLowerConst =
       distortionLowerConst / ((2 * Real.sqrt 2 + 1) ^ 4 * distortionUpperConst) := rfl
+
 theorem densityUpperConst_def :
     densityUpperConst = distortionUpperConst / cylinderLowerConst := rfl
 
@@ -613,8 +618,10 @@ theorem nakadaDensity_bounds (z : ℂ) :
 
 theorem densityLowerConst_le_nakadaDensity (z : ℂ) : densityLowerConst ≤ nakadaDensity z :=
   (nakadaDensity_bounds z).1
+
 theorem nakadaDensity_le_densityUpperConst (z : ℂ) : nakadaDensity z ≤ densityUpperConst :=
   (nakadaDensity_bounds z).2
+
 theorem nakadaDensity_pos (z : ℂ) : 0 < nakadaDensity z :=
   densityLowerConst_pos.trans_le (densityLowerConst_le_nakadaDensity z)
 

@@ -55,10 +55,15 @@ section OptimalDecayQP
 
 /-- Positive-part (ReLU) function `max 0 r`. -/
 def relu (r : ℝ) : ℝ := max 0 r
+
 theorem relu_def (r : ℝ) : relu r = max 0 r := rfl
+
 @[simp] theorem relu_nonneg (r : ℝ) : 0 ≤ relu r := le_max_left 0 r
+
 @[simp, grind =] theorem relu_of_nonneg {r : ℝ} (hr : 0 ≤ r) : relu r = r := max_eq_right hr
+
 @[simp, grind =] theorem relu_of_nonpos {r : ℝ} (hr : r ≤ 0) : relu r = 0 := max_eq_left hr
+
 @[simp, grind =] theorem self_add_relu_neg (r : ℝ) : r + relu (-r) = relu r := by
   rcases le_total 0 r with hr | hr <;> simp [hr]
 

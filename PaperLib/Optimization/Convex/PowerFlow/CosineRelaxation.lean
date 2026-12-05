@@ -111,6 +111,7 @@ section ACBranchFlow
 `vTo`, and voltage phase-angle difference `θDiff = θFrom - θTo`. -/
 noncomputable def acBranchActiveFlow (g b vFrom vTo θDiff : ℝ) : ℝ :=
   g * vFrom ^ 2 - vFrom * vTo * g * Real.cos θDiff - vFrom * vTo * b * Real.sin θDiff
+
 theorem acBranchActiveFlow_def (g b vFrom vTo θDiff : ℝ) :
     acBranchActiveFlow g b vFrom vTo θDiff =
       g * vFrom ^ 2 - vFrom * vTo * g * Real.cos θDiff - vFrom * vTo * b * Real.sin θDiff := by rfl
@@ -121,6 +122,7 @@ theorem acBranchActiveFlow_def (g b vFrom vTo θDiff : ℝ) :
 noncomputable def acBranchReactiveFlow (g b bSh vFrom vTo θDiff : ℝ) : ℝ :=
   -(b + bSh / 2) * vFrom ^ 2 - vFrom * vTo * g * Real.sin θDiff +
     vFrom * vTo * b * Real.cos θDiff
+
 theorem acBranchReactiveFlow_def (g b bSh vFrom vTo θDiff : ℝ) :
     acBranchReactiveFlow g b bSh vFrom vTo θDiff =
       -(b + bSh / 2) * vFrom ^ 2 - vFrom * vTo * g * Real.sin θDiff +
@@ -246,6 +248,7 @@ section CosineEnvelope
 envelope of `cos θ` on `[-θMax, θMax]`. At `θMax = 0`, Lean's division convention sets this value to
 `0`, preserving nonnegativity everywhere on `ℝ`. -/
 noncomputable def cosSecantFactor (θMax : ℝ) : ℝ := (1 - Real.cos θMax) / θMax ^ 2
+
 theorem cosSecantFactor_def (θMax : ℝ) :
     cosSecantFactor θMax = (1 - Real.cos θMax) / θMax ^ 2 := by rfl
 
@@ -303,6 +306,7 @@ theorem cosSecantFactor_le_half (θMax : ℝ) : cosSecantFactor θMax ≤ 1 / 2 
 /-- Coffrin--Hijazi--Van Hentenryck quadratic upper-envelope function
 `1 - ((1 - cos θMax) / θMax ^ 2) * θ ^ 2` for `cos θ` on `[-θMax, θMax]`. -/
 noncomputable def cosQuadUpper (θMax θ : ℝ) : ℝ := 1 - cosSecantFactor θMax * θ ^ 2
+
 theorem cosQuadUpper_def (θMax θ : ℝ) :
     cosQuadUpper θMax θ = 1 - cosSecantFactor θMax * θ ^ 2 := by rfl
 
@@ -339,8 +343,10 @@ theorem cosQuadUpper_le_one (θMax θ : ℝ) : cosQuadUpper θMax θ ≤ 1 := by
 -/
 def IsCosineRelaxed (θMax θ cs : ℝ) : Prop :=
   Real.cos θMax ≤ cs ∧ cs ≤ 1 ∧ cs ≤ cosQuadUpper θMax θ
+
 theorem isCosineRelaxed_def (θMax θ cs : ℝ) :
     IsCosineRelaxed θMax θ cs = (Real.cos θMax ≤ cs ∧ cs ≤ 1 ∧ cs ≤ cosQuadUpper θMax θ) := by rfl
+
 @[grind =] theorem isCosineRelaxed_iff (θMax θ cs : ℝ) :
     IsCosineRelaxed θMax θ cs ↔ Real.cos θMax ≤ cs ∧ cs ≤ 1 ∧ cs ≤ cosQuadUpper θMax θ := by rfl
 
@@ -544,16 +550,20 @@ section LPACFlow
 
 /-- Fixed-unit-voltage AC active power flow `acBranchActiveFlow g b 1 1 θDiff`. -/
 noncomputable def acActiveFixedV (g b θDiff : ℝ) : ℝ := acBranchActiveFlow g b 1 1 θDiff
+
 theorem acActiveFixedV_def (g b θDiff : ℝ) :
     acActiveFixedV g b θDiff = acBranchActiveFlow g b 1 1 θDiff := by rfl
+
 @[simp, grind =] theorem acActiveFixedV_apply (g b θDiff : ℝ) :
     acActiveFixedV g b θDiff = g * (1 - Real.cos θDiff) - b * Real.sin θDiff :=
   acBranchActiveFlow_flat_voltage g b θDiff
 
 /-- Fixed-unit-voltage AC reactive power flow `acBranchReactiveFlow g b bSh 1 1 θDiff`. -/
 noncomputable def acReactiveFixedV (g b bSh θDiff : ℝ) : ℝ := acBranchReactiveFlow g b bSh 1 1 θDiff
+
 theorem acReactiveFixedV_def (g b bSh θDiff : ℝ) :
     acReactiveFixedV g b bSh θDiff = acBranchReactiveFlow g b bSh 1 1 θDiff := by rfl
+
 @[simp, grind =] theorem acReactiveFixedV_apply (g b bSh θDiff : ℝ) :
     acReactiveFixedV g b bSh θDiff =
       -(bSh / 2) - b * (1 - Real.cos θDiff) - g * Real.sin θDiff :=
@@ -563,6 +573,7 @@ theorem acReactiveFixedV_def (g b bSh θDiff : ℝ) :
 lifted cosine variable `cs` approximating `cos θDiff` and small-angle sine approximation `θDiff`. -/
 def lpacActiveFlow (g b vFrom vTo θDiff cs : ℝ) : ℝ :=
   g * (vFrom - vTo) + g * (1 - cs) - b * θDiff
+
 theorem lpacActiveFlow_def (g b vFrom vTo θDiff cs : ℝ) :
     lpacActiveFlow g b vFrom vTo θDiff cs = g * (vFrom - vTo) + g * (1 - cs) - b * θDiff := by rfl
 
@@ -570,6 +581,7 @@ theorem lpacActiveFlow_def (g b vFrom vTo θDiff cs : ℝ) :
 total shunt charging susceptance `bSh` and lifted cosine variable `cs`. -/
 noncomputable def lpacReactiveFlow (g b bSh vFrom vTo θDiff cs : ℝ) : ℝ :=
   -(bSh / 2) * (2 * vFrom - 1) - b * (vFrom - vTo) - b * (1 - cs) - g * θDiff
+
 theorem lpacReactiveFlow_def (g b bSh vFrom vTo θDiff cs : ℝ) :
     lpacReactiveFlow g b bSh vFrom vTo θDiff cs =
       -(bSh / 2) * (2 * vFrom - 1) - b * (vFrom - vTo) - b * (1 - cs) - g * θDiff := by rfl
@@ -589,9 +601,11 @@ Fréchet derivative of the voltage-perturbation active-flow residual at `(1, (1,
 def activeResidualFDeriv (g : ℝ) : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
   g • (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ) -
     (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)))
+
 theorem activeResidualFDeriv_def (g : ℝ) :
     activeResidualFDeriv g = g • (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ) -
       (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))) := by rfl
+
 @[simp, grind =] theorem activeResidualFDeriv_apply (g : ℝ) (d : ℝ × ℝ × ℝ) :
     activeResidualFDeriv g d = g * (d.1 - d.2.1) := by simp [activeResidualFDeriv_def]
 
@@ -602,10 +616,12 @@ def reactiveResidualFDeriv (b bSh : ℝ) : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
   (-bSh) • ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ) -
     b • (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ) -
       (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)))
+
 theorem reactiveResidualFDeriv_def (b bSh : ℝ) :
     reactiveResidualFDeriv b bSh = (-bSh) • ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ) -
       b • (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ) -
         (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))) := by rfl
+
 @[simp, grind =] theorem reactiveResidualFDeriv_apply (b bSh : ℝ) (d : ℝ × ℝ × ℝ) :
     reactiveResidualFDeriv b bSh d = -bSh * d.1 - b * (d.1 - d.2.1) := by
   simp [reactiveResidualFDeriv_def]
@@ -805,6 +821,7 @@ section DecoupledFlow
 `g * (vFrom - vTo) - b * θDiff`. -/
 def decoupledActiveFlow (g b vFrom vTo θDiff : ℝ) : ℝ :=
   g * (vFrom - vTo) - b * θDiff
+
 theorem decoupledActiveFlow_def (g b vFrom vTo θDiff : ℝ) :
     decoupledActiveFlow g b vFrom vTo θDiff = g * (vFrom - vTo) - b * θDiff := by rfl
 
@@ -823,6 +840,7 @@ flows sum identically to zero. -/
 `-(bSh / 2) * (2 * vFrom - 1) - b * (vFrom - vTo) - g * θDiff`. -/
 noncomputable def decoupledReactiveFlow (g b bSh vFrom vTo θDiff : ℝ) : ℝ :=
   -(bSh / 2) * (2 * vFrom - 1) - b * (vFrom - vTo) - g * θDiff
+
 theorem decoupledReactiveFlow_def (g b bSh vFrom vTo θDiff : ℝ) :
     decoupledReactiveFlow g b bSh vFrom vTo θDiff =
       -(bSh / 2) * (2 * vFrom - 1) - b * (vFrom - vTo) - g * θDiff := by rfl
@@ -844,11 +862,13 @@ cancel, leaving linearized shunt charging `-bSh * (vFrom + vTo - 1)`. -/
 /-- Series branch conductance `r / (r ^ 2 + x ^ 2)` associated with series resistance `r` and
 series reactance `x`. -/
 noncomputable def seriesConductance (r x : ℝ) : ℝ := r / (r ^ 2 + x ^ 2)
+
 theorem seriesConductance_def (r x : ℝ) : seriesConductance r x = r / (r ^ 2 + x ^ 2) := by rfl
 
 /-- Series branch susceptance `-x / (r ^ 2 + x ^ 2)` associated with series resistance `r` and
 series reactance `x`. -/
 noncomputable def seriesSusceptance (r x : ℝ) : ℝ := -x / (r ^ 2 + x ^ 2)
+
 theorem seriesSusceptance_def (r x : ℝ) : seriesSusceptance r x = -x / (r ^ 2 + x ^ 2) := by rfl
 
 /-- Strictly positive resistance `0 < r` implies strictly positive series conductance

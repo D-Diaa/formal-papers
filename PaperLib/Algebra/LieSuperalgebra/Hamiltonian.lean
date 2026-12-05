@@ -33,12 +33,15 @@ open Superalgebra
 private lemma units_smul_mul {A : Type*} [Ring A] (u : ℤˣ) (a b : A) :
     (u • a) * b = u • (a * b) ∧ a * (u • b) = u • (a * b) := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+
 private lemma units_smul_comm_smul {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     (u : ℤˣ) (c : R) (x : M) : u • (c • x) = c • (u • x) := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+
 private lemma map_units_smul {F M N : Type*} [AddCommGroup M] [AddCommGroup N] [FunLike F M N]
     [AddMonoidHomClass F M N] (f : F) (u : ℤˣ) (x : M) : f (u • x) = u • f x := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+
 private lemma repr_one_zero_empty (R : Type*) [CommRing R] (m n : ℕ) :
     (dpGrassmannBasis R m n).repr (1 : DividedPowerGrassmann R m n) (0, ∅) = 1 := by
   rw [← dpGrassmannMonomial_zero_empty R (m := m) (n := n), dpGrassmannBasis_repr_monomial,
@@ -82,23 +85,28 @@ noncomputable instance instLieSuperalgebraWittGrading (R : Type*) [CommRing R] (
     rw [← proj_zero_add_proj_one (wittGrading R m n) G]; simp only [map_add, smul_add]
     rw [wittBracket_jacobi_left_of_mem hE hF (proj_mem _ 0 G),
       wittBracket_jacobi_left_of_mem hE hF (proj_mem _ 1 G)]; abel
+
 @[simp, grind =] theorem bracket_wittGrading (R : Type*) [CommRing R] (m n : ℕ) :
     LieSuperalgebra.bracket (wittGrading R m n) = wittBracket R := rfl
+
 /-- `truncWittSubmodule` is a `ZMod 2`-graded submodule of `WittSuperalgebra R m n`. -/
 theorem isGradedSubmodule_truncWittSubmodule {R : Type*} [CommRing R] {m n p : ℕ}
     {t_vec : Fin m → ℕ} : IsGradedSubmodule (wittGrading R m n) (truncWittSubmodule R n p t_vec) :=
   fun d _ hE ↦ proj_mem_truncWittSubmodule d hE
+
 /-- Internal `ZMod 2` direct-sum decomposition of `truncWittSubmodule R n p t_vec`. -/
 noncomputable instance instDecompositionTruncWitt (R : Type*) [CommRing R] {m : ℕ} (n p : ℕ)
     (t_vec : Fin m → ℕ) :
     DirectSum.Decomposition (subGrading (wittGrading R m n) (truncWittSubmodule R n p t_vec)) :=
   decompositionSubGrading (wittGrading R m n) isGradedSubmodule_truncWittSubmodule
+
 /-- In prime characteristic `p`, `truncWittSubmodule R n p t_vec` is a Lie superalgebra. -/
 noncomputable instance instLieSuperalgebraTruncWitt (R : Type*) [CommRing R] {m : ℕ} (n p : ℕ)
     (t_vec : Fin m → ℕ) [Fact p.Prime] [CharP R p] :
     LieSuperalgebra R (subGrading (wittGrading R m n) (truncWittSubmodule R n p t_vec)) :=
   LieSuperalgebra.subalgebra (wittGrading R m n) isGradedSubmodule_truncWittSubmodule
     fun _ hE _ hF ↦ wittBracket_mem_truncWittSubmodule hE hF
+
 @[simp, grind =] theorem coe_bracket_truncWitt {R : Type*} [CommRing R] {m n p : ℕ}
     {t_vec : Fin m → ℕ} [Fact p.Prime] [CharP R p] (E F : ↥(truncWittSubmodule R n p t_vec)) :
     (LieSuperalgebra.bracket (subGrading (wittGrading R m n) (truncWittSubmodule R n p t_vec))
@@ -111,52 +119,70 @@ section SymplecticInvolution
 /-- Fixed-point-free involution on `Fin (2 * k)` swapping the lower and upper halves. -/
 def halfShift {k : ℕ} (i : Fin (2 * k)) : Fin (2 * k) :=
   if h : i.val < k then ⟨i.val + k, by omega⟩ else ⟨i.val - k, by omega⟩
+
 theorem halfShift_val {k : ℕ} (i : Fin (2 * k)) :
     (halfShift i).val = if i.val < k then i.val + k else i.val - k := by
   unfold halfShift; split_ifs <;> rfl
+
 theorem halfShift_of_lt {k : ℕ} {i : Fin (2 * k)} (h : i.val < k) :
     (halfShift i).val = i.val + k := by rw [halfShift_val, ite_eq_left h]
+
 theorem halfShift_of_ge {k : ℕ} {i : Fin (2 * k)} (h : k ≤ i.val) :
     (halfShift i).val = i.val - k := by rw [halfShift_val, ite_eq_right (by omega)]
+
 @[simp, grind =] theorem halfShift_halfShift {k : ℕ} (i : Fin (2 * k)) :
     halfShift (halfShift i) = i := by
   apply Fin.ext; simp only [halfShift_val]; split_ifs <;> omega
+
 theorem halfShift_ne_self {k : ℕ} (i : Fin (2 * k)) : halfShift i ≠ i := fun h ↦ by
   have hv := congrArg Fin.val h; rw [halfShift_val] at hv; split_ifs at hv <;> omega
+
 theorem halfShift_injective (k : ℕ) : Function.Injective (halfShift (k := k)) :=
   Function.Involutive.injective halfShift_halfShift
+
 /-- `halfShift` bundled as an involutive permutation of `Fin (2 * k)`. -/
 def halfShiftEquiv (k : ℕ) : Equiv.Perm (Fin (2 * k)) :=
   ⟨halfShift, halfShift, halfShift_halfShift, halfShift_halfShift⟩
+
 @[simp, grind =] theorem halfShiftEquiv_apply {k : ℕ} (i : Fin (2 * k)) :
     halfShiftEquiv k i = halfShift i := rfl
+
 @[simp, grind =] theorem halfShiftEquiv_symm (k : ℕ) :
     (halfShiftEquiv k).symm = halfShiftEquiv k := rfl
 
 /-- The symplectic involution `y ↦ y'` on `Fin (2 * k) ⊕ Fin (2 * t)`. -/
 def symplecticConj {k t : ℕ} : Fin (2 * k) ⊕ Fin (2 * t) → Fin (2 * k) ⊕ Fin (2 * t) :=
   Sum.map halfShift halfShift
+
 @[simp, grind =] theorem symplecticConj_inl {k t : ℕ} (i : Fin (2 * k)) :
     symplecticConj (t := t) (Sum.inl i) = Sum.inl (halfShift i) := rfl
+
 @[simp, grind =] theorem symplecticConj_inr {k t : ℕ} (j : Fin (2 * t)) :
     symplecticConj (k := k) (Sum.inr j) = Sum.inr (halfShift j) := rfl
+
 @[simp, grind =] theorem symplecticConj_symplecticConj {k t : ℕ}
     (y : Fin (2 * k) ⊕ Fin (2 * t)) : symplecticConj (symplecticConj y) = y := by cases y <;> simp
+
 theorem symplecticConj_ne_self {k t : ℕ} (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     symplecticConj y ≠ y := by
   rcases y with i | j
   · exact fun h ↦ halfShift_ne_self i (Sum.inl.inj h)
   · exact fun h ↦ halfShift_ne_self j (Sum.inr.inj h)
+
 theorem symplecticConj_injective (k t : ℕ) :
     Function.Injective (symplecticConj (k := k) (t := t)) :=
   Function.Involutive.injective symplecticConj_symplecticConj
+
 @[simp, grind =] theorem varParity_symplecticConj {k t : ℕ} (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     varParity (symplecticConj y) = varParity y := by cases y <;> rfl
+
 /-- `symplecticConj` bundled as an involutive permutation of `Fin (2 * k) ⊕ Fin (2 * t)`. -/
 def symplecticConjEquiv (k t : ℕ) : Equiv.Perm (Fin (2 * k) ⊕ Fin (2 * t)) :=
   ⟨symplecticConj, symplecticConj, symplecticConj_symplecticConj, symplecticConj_symplecticConj⟩
+
 @[simp, grind =] theorem symplecticConjEquiv_apply {k t : ℕ} (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     symplecticConjEquiv k t y = symplecticConj y := rfl
+
 @[simp, grind =] theorem symplecticConjEquiv_symm (k t : ℕ) :
     (symplecticConjEquiv k t).symm = symplecticConjEquiv k t := rfl
 
@@ -170,18 +196,23 @@ section SymplecticSignAPI
 variable (R : Type*) [Ring R] {k t : ℕ}
 theorem symplecticSign_inl_lt {i : Fin (2 * k)} (h : i.val < k) :
     symplecticSign R (t := t) (Sum.inl i) = 1 := ite_eq_left h
+
 theorem symplecticSign_inl_ge {i : Fin (2 * k)} (h : k ≤ i.val) :
     symplecticSign R (t := t) (Sum.inl i) = -1 := ite_eq_right (by omega)
+
 @[simp, grind =] theorem symplecticSign_inr (j : Fin (2 * t)) :
     symplecticSign R (k := k) (Sum.inr j) = 1 := rfl
+
 theorem symplecticSign_eq_one_or_neg_one (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     symplecticSign R y = 1 ∨ symplecticSign R y = -1 := by
   rcases y with i | _
   · dsimp only [symplecticSign]; split_ifs <;> simp
   · exact Or.inl rfl
+
 @[simp, grind =] theorem symplecticSign_mul_self (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     symplecticSign R y * symplecticSign R y = 1 := by
   rcases symplecticSign_eq_one_or_neg_one R y with h | h <;> simp [h]
+
 theorem symplecticSign_inl_halfShift (i : Fin (2 * k)) :
     symplecticSign R (t := t) (Sum.inl (halfShift i)) = -symplecticSign R (t := t) (Sum.inl i) := by
   have hi := i.isLt
@@ -191,6 +222,7 @@ theorem symplecticSign_inl_halfShift (i : Fin (2 * k)) :
   · have := halfShift_of_ge (by omega : k ≤ i.val)
     rw [symplecticSign_inl_lt R (i := halfShift i) (by omega),
       symplecticSign_inl_ge R (by omega), neg_neg]
+
 /-- Fundamental sign relation `(-1)^(τ(y)) • σ(y') = -σ(y)`. -/
 theorem symplecticSign_symplecticConj (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     koszulSign (varParity y) 1 • symplecticSign R (symplecticConj y) = -symplecticSign R y := by
@@ -199,12 +231,14 @@ theorem symplecticSign_symplecticConj (y : Fin (2 * k) ⊕ Fin (2 * t)) :
       symplecticSign_inl_halfShift]
   · rw [varParity_inr, koszulSign_one_one, Units.neg_smul, one_smul, symplecticConj_inr,
       symplecticSign_inr, symplecticSign_inr]
+
 /-- Equivalent form `σ(y') = -((-1)^(τ(y)) • σ(y))`. -/
 theorem symplecticSign_symplecticConj_eq (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     symplecticSign R (symplecticConj y) = -(koszulSign (varParity y) 1 • symplecticSign R y) := by
   have h := congrArg (fun r : R ↦ koszulSign (varParity y) 1 • r)
     (symplecticSign_symplecticConj R y)
   simpa only [smul_smul, koszulSign_mul_self, one_smul, smul_neg] using h
+
 private lemma symplecticSign_smul_koszul_one {M : Type*} [AddCommGroup M] [Module R M]
     (y : Fin (2 * k) ⊕ Fin (2 * t)) (x : M) :
     symplecticSign R (symplecticConj y) • koszulSign (varParity y) 1 • x =
@@ -241,6 +275,7 @@ private lemma specialDeriv_symplecticConj_mem {a : ZMod 2}
       dpGrassmannGrading R (2 * k) (2 * t) (a + varParity y) := by
   simpa only [varParity_symplecticConj] using
     (isSuperderivation_specialDeriv R (symplecticConj y)).map_mem hf
+
 /-- Coordinate formula for `hamiltonianMap R f` on a homogeneous element `f ∈ Λ_d`. -/
 theorem hamiltonianMap_apply_of_mem {d : ZMod 2} {f : DividedPowerGrassmann R (2 * k) (2 * t)}
     (hf : f ∈ dpGrassmannGrading R (2 * k) (2 * t) d) (y : Fin (2 * k) ⊕ Fin (2 * t)) :
@@ -252,6 +287,7 @@ theorem hamiltonianMap_apply_of_mem {d : ZMod 2} {f : DividedPowerGrassmann R (2
   · rw [proj_of_mem_same _ hf, proj_of_mem_ne _ hf (by decide), map_zero, smul_zero, add_zero,
       koszulSign_zero_right, one_smul]
   · rw [proj_of_mem_ne _ hf (by decide), proj_of_mem_same _ hf, map_zero, zero_add]
+
 /-- Even-coordinate formula for `hamiltonianMap R f` (valid for arbitrary `f`). -/
 theorem hamiltonianMap_apply_inl (f : DividedPowerGrassmann R (2 * k) (2 * t)) (i : Fin (2 * k)) :
     hamiltonianMap R f (Sum.inl i) =
@@ -260,6 +296,7 @@ theorem hamiltonianMap_apply_inl (f : DividedPowerGrassmann R (2 * k) (2 * t)) (
   dsimp only [hamiltonianMap, LinearMap.coe_mk, AddHom.coe_mk]
   rw [symplecticConj_inl, varParity_inl, koszulSign_zero_left, one_smul, ← map_add,
     proj_zero_add_proj_one]
+
 /-- Odd-coordinate formula for `hamiltonianMap R f` on a homogeneous element `f ∈ Λ_d`. -/
 theorem hamiltonianMap_apply_inr_of_mem {d : ZMod 2} {f : DividedPowerGrassmann R (2 * k) (2 * t)}
     (hf : f ∈ dpGrassmannGrading R (2 * k) (2 * t) d) (j : Fin (2 * t)) :
@@ -267,6 +304,7 @@ theorem hamiltonianMap_apply_inr_of_mem {d : ZMod 2} {f : DividedPowerGrassmann 
       koszulSign 1 d • specialDeriv R (Sum.inr (halfShift j)) f := by
   rw [hamiltonianMap_apply_of_mem hf (Sum.inr j), symplecticConj_inr, symplecticSign_inr, one_smul,
     varParity_inr]
+
 /-- `hamiltonianMap R` is an even linear map: it sends `Λ_d` into `W_d`. -/
 theorem hamiltonianMap_mem_wittGrading {d : ZMod 2} {f : DividedPowerGrassmann R (2 * k) (2 * t)}
     (hf : f ∈ dpGrassmannGrading R (2 * k) (2 * t) d) :
@@ -274,6 +312,7 @@ theorem hamiltonianMap_mem_wittGrading {d : ZMod 2} {f : DividedPowerGrassmann R
   mem_wittGrading_iff.mpr fun y ↦ by
     rw [hamiltonianMap_apply_of_mem hf y, Units.smul_def]
     exact Submodule.smul_mem _ _ (zsmul_mem (specialDeriv_symplecticConj_mem hf y) _)
+
 /-- `hamiltonianMap R` commutes with homogeneous `ZMod 2`-projections. -/
 theorem proj_wittGrading_hamiltonianMap (d : ZMod 2)
     (f : DividedPowerGrassmann R (2 * k) (2 * t)) :
@@ -286,14 +325,17 @@ theorem proj_wittGrading_hamiltonianMap (d : ZMod 2)
   rcases eq_zero_or_eq_one d with rfl | rfl
   · rw [proj_of_mem_same _ h0, proj_of_mem_ne _ h1 (by decide), add_zero]
   · rw [proj_of_mem_ne _ h0 (by decide), proj_of_mem_same _ h1, zero_add]
+
 @[simp, grind =] theorem hamiltonianMap_one :
     hamiltonianMap R (k := k) (t := t) 1 = 0 := funext fun y ↦ by
   rw [hamiltonianMap_apply_of_mem (SetLike.GradedOne.one_mem :
     (1 : DividedPowerGrassmann R (2 * k) (2 * t)) ∈ dpGrassmannGrading R (2 * k) (2 * t) 0),
     specialDeriv_one, smul_zero, smul_zero, Pi.zero_apply]
+
 @[grind =] theorem hamiltonianMap_algebraMap (c : R) :
     hamiltonianMap R (k := k) (t := t) (algebraMap R _ c) = 0 := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, hamiltonianMap_one, smul_zero]
+
 /-- Characterization of the kernel of `D_H`: `D_H(f) = 0` iff `f` is a scalar multiple of `1`. -/
 theorem hamiltonianMap_eq_zero_iff {f : DividedPowerGrassmann R (2 * k) (2 * t)} :
     hamiltonianMap R f = 0 ↔ ∃ c : R, f = algebraMap R _ c := by
@@ -310,6 +352,7 @@ theorem hamiltonianMap_eq_zero_iff {f : DividedPowerGrassmann R (2 * k) (2 * t)}
       congrArg (fun x ↦ koszulSign (varParity z) d • (symplecticSign R z • x)) hz
   rw [← proj_zero_add_proj_one (dpGrassmannGrading R (2 * k) (2 * t)) f,
     map_add, hpart 0, hpart 1, add_zero]
+
 /-- `hamiltonianMap R` is injective on elements with vanishing constant coefficient. -/
 theorem hamiltonianMap_injective_on_zero_const {f : DividedPowerGrassmann R (2 * k) (2 * t)}
     (h0 : (dpGrassmannBasis R (2 * k) (2 * t)).repr f (0, ∅) = 0)
@@ -317,6 +360,7 @@ theorem hamiltonianMap_injective_on_zero_const {f : DividedPowerGrassmann R (2 *
   obtain ⟨c, rfl⟩ := hamiltonianMap_eq_zero_iff.mp hf
   rw [Algebra.algebraMap_eq_smul_one, map_smul, Finsupp.smul_apply, repr_one_zero_empty,
     smul_eq_mul, mul_one] at h0; rw [h0, map_zero]
+
 /-- `hamiltonianMap R` maps `truncDPGrassmannSubmodule` into `truncWittSubmodule`. -/
 theorem hamiltonianMap_mem_truncWittSubmodule {p : ℕ} {t_vec : Fin (2 * k) → ℕ}
     {f : DividedPowerGrassmann R (2 * k) (2 * t)}
@@ -328,6 +372,7 @@ theorem hamiltonianMap_mem_truncWittSubmodule {p : ℕ} {t_vec : Fin (2 * k) →
       (specialDeriv_mem_truncDPGrassmannSubmodule _ (proj_mem_truncDPGrassmannSubmodule 0 hf))
       (zsmul_mem (specialDeriv_mem_truncDPGrassmannSubmodule _
         (proj_mem_truncDPGrassmannSubmodule 1 hf)) _))
+
 /-- Action of `D_H` on a coordinate generator: `D_H(x_y) = -σ(y') D_{y'}`. -/
 theorem hamiltonianMap_genVar (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     hamiltonianMap R (genVar R y) = Pi.single (symplecticConj y)
@@ -342,6 +387,7 @@ theorem hamiltonianMap_genVar (y : Fin (2 * k) ⊕ Fin (2 * t)) :
         (1 : DividedPowerGrassmann R (2 * k) (2 * t))
   · have hne : symplecticConj z ≠ y := fun h ↦ hzy (by rw [← h, symplecticConj_symplecticConj])
     rw [ite_eq_right hne, smul_zero, smul_zero, Pi.single_eq_of_ne hzy]
+
 /-- Action of `D_H` on a symplectic pair: `D_H(x_y x_{y'}) = σ(y)(x_{y'} D_{y'} - x_y D_y)`. -/
 theorem hamiltonianMap_genVar_mul_symplecticConj (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     hamiltonianMap R (genVar R y * genVar R (symplecticConj y)) = symplecticSign R y •
@@ -380,6 +426,7 @@ section PoissonBracketAPI
 variable {R : Type*} [CommRing R] {k t : ℕ}
 theorem poissonBracket_def (f g : DividedPowerGrassmann R (2 * k) (2 * t)) :
     poissonBracket R f g = wittAction R (hamiltonianMap R f) g := rfl
+
 /-- Explicit sum formula for `poissonBracket R f g` when `f ∈ Λ_a`. -/
 theorem poissonBracket_apply_of_mem {a : ZMod 2} {f : DividedPowerGrassmann R (2 * k) (2 * t)}
     (hf : f ∈ dpGrassmannGrading R (2 * k) (2 * t) a)
@@ -388,6 +435,7 @@ theorem poissonBracket_apply_of_mem {a : ZMod 2} {f : DividedPowerGrassmann R (2
       koszulSign (varParity y) a • (specialDeriv R (symplecticConj y) f * specialDeriv R y g) := by
   rw [poissonBracket_def, wittAction_apply]; refine Finset.sum_congr rfl fun y _ ↦ ?_
   rw [hamiltonianMap_apply_of_mem hf y, smul_mul_assoc, (units_smul_mul _ _ _).1]
+
 /-- `poissonBracket R` is an even bilinear map: `{Λ_a, Λ_b} ⊆ Λ_{a + b}`. -/
 theorem poissonBracket_mem_dpGrassmannGrading {a b : ZMod 2}
     {f g : DividedPowerGrassmann R (2 * k) (2 * t)}
@@ -395,6 +443,7 @@ theorem poissonBracket_mem_dpGrassmannGrading {a b : ZMod 2}
     (hg : g ∈ dpGrassmannGrading R (2 * k) (2 * t) b) :
     poissonBracket R f g ∈ dpGrassmannGrading R (2 * k) (2 * t) (a + b) := by
   rw [add_comm]; exact (isSuperderivation_wittAction (hamiltonianMap_mem_wittGrading hf)).map_mem hg
+
 /-- Graded Leibniz rule for the Poisson superbracket in its second argument. -/
 theorem poissonBracket_leibniz {a b : ZMod 2} {f g : DividedPowerGrassmann R (2 * k) (2 * t)}
     (hf : f ∈ dpGrassmannGrading R (2 * k) (2 * t) a)
@@ -402,6 +451,7 @@ theorem poissonBracket_leibniz {a b : ZMod 2} {f g : DividedPowerGrassmann R (2 
     (h : DividedPowerGrassmann R (2 * k) (2 * t)) : poissonBracket R f (g * h) =
       poissonBracket R f g * h + koszulSign a b • (g * poissonBracket R f h) :=
   (isSuperderivation_wittAction (hamiltonianMap_mem_wittGrading hf)).leibniz hg h
+
 /-- In prime characteristic `p`, `poissonBracket R` preserves `truncDPGrassmannSubmodule`. -/
 theorem poissonBracket_mem_truncDPGrassmannSubmodule {p : ℕ} {t_vec : Fin (2 * k) → ℕ}
     [Fact p.Prime] [CharP R p] {f g : DividedPowerGrassmann R (2 * k) (2 * t)}
@@ -409,6 +459,7 @@ theorem poissonBracket_mem_truncDPGrassmannSubmodule {p : ℕ} {t_vec : Fin (2 *
     (hg : g ∈ truncDPGrassmannSubmodule R (2 * t) p t_vec) :
     poissonBracket R f g ∈ truncDPGrassmannSubmodule R (2 * t) p t_vec :=
   wittAction_mem_truncDPGrassmannSubmodule (hamiltonianMap_mem_truncWittSubmodule hf) hg
+
 /-- Action of a coordinate generator under `{·, ·}`: `{x_y, g} = -σ(y') D_{y'} g`. -/
 theorem poissonBracket_genVar (y : Fin (2 * k) ⊕ Fin (2 * t))
     (g : DividedPowerGrassmann R (2 * k) (2 * t)) : poissonBracket R (genVar R y) g =
@@ -417,6 +468,7 @@ theorem poissonBracket_genVar (y : Fin (2 * k) ⊕ Fin (2 * t))
     Finset.sum_eq_single (symplecticConj y)
       (fun _ _ hne ↦ by rw [Pi.single_eq_of_ne hne, zero_mul])
       (fun h ↦ absurd (Finset.mem_univ _) h), Pi.single_eq_same, smul_mul_assoc, one_mul]
+
 /-- Poisson superbracket of two coordinate generators. -/
 theorem poissonBracket_genVar_genVar (y z : Fin (2 * k) ⊕ Fin (2 * t)) :
     poissonBracket R (genVar R y) (genVar R z) = if z = symplecticConj y then
@@ -426,6 +478,7 @@ theorem poissonBracket_genVar_genVar (y z : Fin (2 * k) ⊕ Fin (2 * t)) :
   by_cases h : z = symplecticConj y
   · rw [ite_eq_left h.symm, ite_eq_left h]
   · rw [ite_eq_right (Ne.symm h), ite_eq_right h, smul_zero]
+
 /-- Poisson superbracket with a symplectic pair product `x_y x_{y'}`. -/
 theorem poissonBracket_genVar_mul_symplecticConj (y : Fin (2 * k) ⊕ Fin (2 * t))
     (g : DividedPowerGrassmann R (2 * k) (2 * t)) :
@@ -437,6 +490,7 @@ theorem poissonBracket_genVar_mul_symplecticConj (y : Fin (2 * k) ⊕ Fin (2 * t
     Finset.sum_sub_distrib]; congr 1; congr 1 <;>
   · rw [Finset.sum_eq_single _ (fun _ _ hne ↦ by rw [Pi.single_eq_of_ne hne, zero_mul])
       (fun h ↦ absurd (Finset.mem_univ _) h), Pi.single_eq_same]
+
 /-- Graded skew-symmetry of the Poisson superbracket on homogeneous elements. -/
 theorem poissonBracket_skew {a b : ZMod 2} {f g : DividedPowerGrassmann R (2 * k) (2 * t)}
     (hf : f ∈ dpGrassmannGrading R (2 * k) (2 * t) a)
@@ -537,20 +591,25 @@ section HamiltonianSuperalgebras
 /-- The infinite-dimensional Hamiltonian Lie superalgebra `H_R(2k, 2t) = im(D_H)`. -/
 noncomputable def hamiltonianSuperalgebra (R : Type*) [CommRing R] (k t : ℕ) :
     Submodule R (WittSuperalgebra R (2 * k) (2 * t)) := LinearMap.range (hamiltonianMap R)
+
 theorem hamiltonianSuperalgebra_def (R : Type*) [CommRing R] (k t : ℕ) :
     hamiltonianSuperalgebra R k t = LinearMap.range (hamiltonianMap R) := rfl
+
 /-- The extended modular Hamiltonian Lie superalgebra `H̄_R(2k, 2t; t) = D_H(Λ_R(2k, 2t; t))`. -/
 noncomputable def truncHamiltonianBar (R : Type*) [CommRing R] {k : ℕ} (t p : ℕ)
     (t_vec : Fin (2 * k) → ℕ) : Submodule R (WittSuperalgebra R (2 * k) (2 * t)) :=
   Submodule.map (hamiltonianMap R) (truncDPGrassmannSubmodule R (2 * t) p t_vec)
+
 theorem truncHamiltonianBar_def (R : Type*) [CommRing R] {k : ℕ} (t p : ℕ)
     (t_vec : Fin (2 * k) → ℕ) : truncHamiltonianBar R t p t_vec =
       Submodule.map (hamiltonianMap R) (truncDPGrassmannSubmodule R (2 * t) p t_vec) := rfl
+
 /-- The modular Hamiltonian Lie superalgebra `H_R(2k, 2t; t) = [H̄, H̄]`. -/
 noncomputable def truncHamiltonian (R : Type*) [CommRing R] {k : ℕ} (t p : ℕ)
     (t_vec : Fin (2 * k) → ℕ) : Submodule R (WittSuperalgebra R (2 * k) (2 * t)) :=
   Submodule.span R {E | ∃ A ∈ truncHamiltonianBar R t p t_vec,
     ∃ B ∈ truncHamiltonianBar R t p t_vec, wittBracket R A B = E}
+
 theorem truncHamiltonian_def (R : Type*) [CommRing R] {k : ℕ} (t p : ℕ)
     (t_vec : Fin (2 * k) → ℕ) : truncHamiltonian R t p t_vec =
       Submodule.span R {E | ∃ A ∈ truncHamiltonianBar R t p t_vec,
@@ -561,32 +620,40 @@ variable {R : Type*} [CommRing R] {k t p : ℕ} {t_vec : Fin (2 * k) → ℕ}
 
 @[simp, grind =] theorem mem_hamiltonianSuperalgebra_iff {E : WittSuperalgebra R (2 * k) (2 * t)} :
     E ∈ hamiltonianSuperalgebra R k t ↔ ∃ f, hamiltonianMap R f = E := Iff.rfl
+
 theorem hamiltonianMap_mem_hamiltonianSuperalgebra (f : DividedPowerGrassmann R (2 * k) (2 * t)) :
     hamiltonianMap R f ∈ hamiltonianSuperalgebra R k t := ⟨f, rfl⟩
+
 theorem isGradedSubmodule_hamiltonianSuperalgebra :
     IsGradedSubmodule (wittGrading R (2 * k) (2 * t)) (hamiltonianSuperalgebra R k t) := by
   rintro d _ ⟨f, rfl⟩
   exact ⟨proj (dpGrassmannGrading R (2 * k) (2 * t)) d f,
     (proj_wittGrading_hamiltonianMap d f).symm⟩
+
 theorem wittBracket_mem_hamiltonianSuperalgebra {E F : WittSuperalgebra R (2 * k) (2 * t)}
     (hE : E ∈ hamiltonianSuperalgebra R k t) (hF : F ∈ hamiltonianSuperalgebra R k t) :
     wittBracket R E F ∈ hamiltonianSuperalgebra R k t := by
   rcases hE with ⟨f, rfl⟩; rcases hF with ⟨g, rfl⟩
   exact ⟨poissonBracket R f g, (wittBracket_hamiltonianMap f g).symm⟩
+
 @[simp, grind =] theorem mem_truncHamiltonianBar_iff {E : WittSuperalgebra R (2 * k) (2 * t)} :
     E ∈ truncHamiltonianBar R t p t_vec ↔
       ∃ f ∈ truncDPGrassmannSubmodule R (2 * t) p t_vec, hamiltonianMap R f = E := Iff.rfl
+
 theorem truncHamiltonianBar_le_truncWittSubmodule :
     truncHamiltonianBar R t p t_vec ≤ truncWittSubmodule R (2 * t) p t_vec := by
   rintro _ ⟨f, hf, rfl⟩; exact hamiltonianMap_mem_truncWittSubmodule hf
+
 theorem truncHamiltonianBar_le_hamiltonianSuperalgebra :
     truncHamiltonianBar R t p t_vec ≤ hamiltonianSuperalgebra R k t := by
   rintro _ ⟨f, _, rfl⟩; exact ⟨f, rfl⟩
+
 theorem isGradedSubmodule_truncHamiltonianBar :
     IsGradedSubmodule (wittGrading R (2 * k) (2 * t)) (truncHamiltonianBar R t p t_vec) := by
   rintro d _ ⟨f, hf, rfl⟩
   exact ⟨proj (dpGrassmannGrading R (2 * k) (2 * t)) d f,
     proj_mem_truncDPGrassmannSubmodule d hf, (proj_wittGrading_hamiltonianMap d f).symm⟩
+
 theorem wittBracket_mem_truncHamiltonianBar [Fact p.Prime] [CharP R p]
     {E F : WittSuperalgebra R (2 * k) (2 * t)}
     (hE : E ∈ truncHamiltonianBar R t p t_vec) (hF : F ∈ truncHamiltonianBar R t p t_vec) :
@@ -594,6 +661,7 @@ theorem wittBracket_mem_truncHamiltonianBar [Fact p.Prime] [CharP R p]
   rcases hE with ⟨f, hf, rfl⟩; rcases hF with ⟨g, hg, rfl⟩
   exact ⟨poissonBracket R f g, poissonBracket_mem_truncDPGrassmannSubmodule hf hg,
     (wittBracket_hamiltonianMap f g).symm⟩
+
 @[simp, grind =] theorem truncHamiltonian_le_iff
     {T : Submodule R (WittSuperalgebra R (2 * k) (2 * t))} :
     truncHamiltonian R t p t_vec ≤ T ↔
@@ -601,10 +669,12 @@ theorem wittBracket_mem_truncHamiltonianBar [Fact p.Prime] [CharP R p]
         wittBracket R A B ∈ T := by
   rw [truncHamiltonian_def, Submodule.span_le]
   exact ⟨fun h A hA B hB ↦ h ⟨A, hA, B, hB, rfl⟩, fun h _ ⟨A, hA, B, hB, hE⟩ ↦ hE ▸ h A hA B hB⟩
+
 theorem wittBracket_mem_truncHamiltonian_of_mem_bar {A B : WittSuperalgebra R (2 * k) (2 * t)}
     (hA : A ∈ truncHamiltonianBar R t p t_vec) (hB : B ∈ truncHamiltonianBar R t p t_vec) :
     wittBracket R A B ∈ truncHamiltonian R t p t_vec :=
   Submodule.subset_span ⟨A, hA, B, hB, rfl⟩
+
 theorem hamiltonianMap_poissonBracket_mem_truncHamiltonian
     {f g : DividedPowerGrassmann R (2 * k) (2 * t)}
     (hf : f ∈ truncDPGrassmannSubmodule R (2 * t) p t_vec)
@@ -612,12 +682,15 @@ theorem hamiltonianMap_poissonBracket_mem_truncHamiltonian
     hamiltonianMap R (poissonBracket R f g) ∈ truncHamiltonian R t p t_vec :=
   wittBracket_hamiltonianMap f g ▸
     wittBracket_mem_truncHamiltonian_of_mem_bar ⟨f, hf, rfl⟩ ⟨g, hg, rfl⟩
+
 theorem truncHamiltonian_le_truncHamiltonianBar [Fact p.Prime] [CharP R p] :
     truncHamiltonian R t p t_vec ≤ truncHamiltonianBar R t p t_vec :=
   truncHamiltonian_le_iff.mpr fun _ hA _ hB ↦ wittBracket_mem_truncHamiltonianBar hA hB
+
 theorem truncHamiltonian_le_truncWittSubmodule [Fact p.Prime] [CharP R p] :
     truncHamiltonian R t p t_vec ≤ truncWittSubmodule R (2 * t) p t_vec :=
   truncHamiltonian_le_truncHamiltonianBar.trans truncHamiltonianBar_le_truncWittSubmodule
+
 theorem isGradedSubmodule_truncHamiltonian :
     IsGradedSubmodule (wittGrading R (2 * k) (2 * t)) (truncHamiltonian R t p t_vec) := by
   intro d
@@ -640,6 +713,7 @@ theorem isGradedSubmodule_truncHamiltonian :
   simp only [map_add, LinearMap.add_apply]
   refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) (Submodule.add_mem _ ?_ ?_) <;>
     exact hhom _ _
+
 theorem wittBracket_mem_truncHamiltonian [Fact p.Prime] [CharP R p]
     {A B : WittSuperalgebra R (2 * k) (2 * t)}
     (hA : A ∈ truncHamiltonian R t p t_vec) (hB : B ∈ truncHamiltonian R t p t_vec) :
@@ -655,6 +729,7 @@ noncomputable instance instDecompositionHamiltonianSuperalgebra (k t : ℕ) :
     DirectSum.Decomposition
       (subGrading (wittGrading R (2 * k) (2 * t)) (hamiltonianSuperalgebra R k t)) :=
   decompositionSubGrading (wittGrading R (2 * k) (2 * t)) isGradedSubmodule_hamiltonianSuperalgebra
+
 /-- Lie superalgebra structure on `H_R(2k, 2t)` inherited from `W_R(2k, 2t)`. -/
 noncomputable instance instLieSuperalgebraHamiltonianSuperalgebra (k t : ℕ) :
     LieSuperalgebra R
@@ -662,22 +737,26 @@ noncomputable instance instLieSuperalgebraHamiltonianSuperalgebra (k t : ℕ) :
   LieSuperalgebra.subalgebra (wittGrading R (2 * k) (2 * t))
     isGradedSubmodule_hamiltonianSuperalgebra fun _ hE _ hF ↦
       wittBracket_mem_hamiltonianSuperalgebra hE hF
+
 /-- Induced `ZMod 2`-grading decomposition on `H̄_R(2k, 2t; t)`. -/
 noncomputable instance instDecompositionTruncHamiltonianBar {k : ℕ} (t p : ℕ)
     (t_vec : Fin (2 * k) → ℕ) : DirectSum.Decomposition
       (subGrading (wittGrading R (2 * k) (2 * t)) (truncHamiltonianBar R t p t_vec)) :=
   decompositionSubGrading (wittGrading R (2 * k) (2 * t)) isGradedSubmodule_truncHamiltonianBar
+
 /-- Lie superalgebra structure on `H̄_R(2k, 2t; t)` inherited from `W_R(2k, 2t)`. -/
 noncomputable instance instLieSuperalgebraTruncHamiltonianBar {k : ℕ} (t p : ℕ)
     (t_vec : Fin (2 * k) → ℕ) [Fact p.Prime] [CharP R p] : LieSuperalgebra R
       (subGrading (wittGrading R (2 * k) (2 * t)) (truncHamiltonianBar R t p t_vec)) :=
   LieSuperalgebra.subalgebra (wittGrading R (2 * k) (2 * t))
     isGradedSubmodule_truncHamiltonianBar fun _ hE _ hF ↦ wittBracket_mem_truncHamiltonianBar hE hF
+
 /-- Induced `ZMod 2`-grading decomposition on `H_R(2k, 2t; t)`. -/
 noncomputable instance instDecompositionTruncHamiltonian {k : ℕ} (t p : ℕ)
     (t_vec : Fin (2 * k) → ℕ) : DirectSum.Decomposition
       (subGrading (wittGrading R (2 * k) (2 * t)) (truncHamiltonian R t p t_vec)) :=
   decompositionSubGrading (wittGrading R (2 * k) (2 * t)) isGradedSubmodule_truncHamiltonian
+
 /-- Lie superalgebra structure on `H_R(2k, 2t; t)` inherited from `W_R(2k, 2t)`. -/
 noncomputable instance instLieSuperalgebraTruncHamiltonian {k : ℕ} (t p : ℕ)
     (t_vec : Fin (2 * k) → ℕ) [Fact p.Prime] [CharP R p] : LieSuperalgebra R
@@ -693,16 +772,19 @@ variable {R : Type*} [CommRing R] {k t p : ℕ} {t_vec : Fin (2 * k) → ℕ}
     (LieSuperalgebra.bracket (subGrading (wittGrading R (2 * k) (2 * t))
       (hamiltonianSuperalgebra R k t)) E F : WittSuperalgebra R (2 * k) (2 * t)) =
       wittBracket R E.val F.val := rfl
+
 @[simp, grind =] theorem coe_bracket_truncHamiltonianBar [Fact p.Prime] [CharP R p]
     (E F : ↥(truncHamiltonianBar R t p t_vec)) :
     (LieSuperalgebra.bracket (subGrading (wittGrading R (2 * k) (2 * t))
       (truncHamiltonianBar R t p t_vec)) E F : WittSuperalgebra R (2 * k) (2 * t)) =
       wittBracket R E.val F.val := rfl
+
 @[simp, grind =] theorem coe_bracket_truncHamiltonian [Fact p.Prime] [CharP R p]
     (A B : ↥(truncHamiltonian R t p t_vec)) :
     (LieSuperalgebra.bracket (subGrading (wittGrading R (2 * k) (2 * t))
       (truncHamiltonian R t p t_vec)) A B : WittSuperalgebra R (2 * k) (2 * t)) =
       wittBracket R A.val B.val := rfl
+
 /-- `truncHamiltonian` equals the image of `derivedSubmodule` of `truncHamiltonianBar`. -/
 theorem truncHamiltonian_eq_map_derivedSubmodule [Fact p.Prime] [CharP R p] :
     truncHamiltonian R t p t_vec =
@@ -714,6 +796,7 @@ theorem truncHamiltonian_eq_map_derivedSubmodule [Fact p.Prime] [CharP R p] :
   refine ⟨fun ⟨A, hA, B, hB, hE⟩ ↦
       ⟨⟨wittBracket R A B, wittBracket_mem_truncHamiltonianBar hA hB⟩, ⟨⟨A, hA⟩, ⟨B, hB⟩, rfl⟩, hE⟩,
     fun ⟨_, ⟨⟨A, hA⟩, ⟨B, hB⟩, h1⟩, h2⟩ ↦ ⟨A, hA, B, hB, h2 ▸ congrArg Subtype.val h1⟩⟩
+
 /-- The pullback of `truncHamiltonian` into `truncHamiltonianBar` is its `derivedSubmodule`. -/
 theorem comap_truncHamiltonian_eq_derivedSubmodule [Fact p.Prime] [CharP R p] :
     (truncHamiltonian R t p t_vec).comap (truncHamiltonianBar R t p t_vec).subtype =
@@ -731,10 +814,12 @@ noncomputable def truncHamiltonianGradedPart (R : Type*) [CommRing R] {k : ℕ} 
   Submodule.span R {E | ∃ (α : Fin (2 * k) → ℕ) (u : Finset (Fin (2 * t))),
     IsTruncMultiIndex p t_vec α ∧ ((∑ i, α i + u.card : ℕ) : ℤ) = r + 2 ∧
       hamiltonianMap R (dpGrassmannMonomial R α u) = E}
+
 /-- The degree-`r` component pulled back to a submodule of `↥(truncHamiltonian R t p t_vec)`. -/
 noncomputable def truncHamiltonianGradedPartSub (R : Type*) [CommRing R] {k : ℕ} (t p : ℕ)
     (t_vec : Fin (2 * k) → ℕ) (r : ℤ) : Submodule R ↥(truncHamiltonian R t p t_vec) :=
   (truncHamiltonianGradedPart R t p t_vec r).comap (truncHamiltonian R t p t_vec).subtype
+
 theorem truncHamiltonianGradedPart_def (R : Type*) [CommRing R] {k : ℕ} (t p : ℕ)
     (t_vec : Fin (2 * k) → ℕ) (r : ℤ) : truncHamiltonianGradedPart R t p t_vec r =
       Submodule.span R {E | ∃ (α : Fin (2 * k) → ℕ) (u : Finset (Fin (2 * t))),
@@ -749,10 +834,12 @@ theorem hamiltonianMap_monomial_mem_truncHamiltonianGradedPart {α : Fin (2 * k)
     (hdeg : ((∑ i, α i + u.card : ℕ) : ℤ) = r + 2) :
     hamiltonianMap R (dpGrassmannMonomial R α u) ∈ truncHamiltonianGradedPart R t p t_vec r :=
   Submodule.subset_span ⟨α, u, hα, hdeg, rfl⟩
+
 theorem truncHamiltonianGradedPart_le_truncHamiltonianBar (r : ℤ) :
     truncHamiltonianGradedPart R t p t_vec r ≤ truncHamiltonianBar R t p t_vec := by
   rw [truncHamiltonianGradedPart_def, Submodule.span_le]; rintro _ ⟨α, u, hα, _, rfl⟩
   exact ⟨dpGrassmannMonomial R α u, dpGrassmannMonomial_mem_truncDPGrassmannSubmodule hα u, rfl⟩
+
 theorem isGradedSubmodule_truncHamiltonianGradedPart (r : ℤ) :
     IsGradedSubmodule (wittGrading R (2 * k) (2 * t))
       (truncHamiltonianGradedPart R t p t_vec r) := by
@@ -921,21 +1008,25 @@ private lemma one_ne_zero_dpGrassmann :
     (1 : DividedPowerGrassmann R (2 * k) (2 * t)) ≠ 0 := fun h ↦ one_ne_zero <| by
   have hr := congrArg (fun x ↦ (dpGrassmannBasis R (2 * k) (2 * t)).repr x (0, ∅)) h
   rwa [repr_one_zero_empty, map_zero, Finsupp.zero_apply] at hr
+
 private lemma neg_symplecticSign_smul_one_ne_zero (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     (-symplecticSign R (symplecticConj y)) •
       (1 : DividedPowerGrassmann R (2 * k) (2 * t)) ≠ 0 := fun h ↦ one_ne_zero_dpGrassmann <| by
   have h1 := congrArg (fun x ↦ (-symplecticSign R (symplecticConj y)) • x) h
   simpa only [smul_smul, neg_mul_neg, symplecticSign_mul_self, one_smul, smul_zero] using h1
+
 /-- Over any nontrivial commutative ring `R`, `D_H(x_y) ≠ 0` for every coordinate index `y`. -/
 theorem hamiltonianMap_genVar_ne_zero (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     hamiltonianMap R (genVar R y) ≠ 0 := fun h ↦ neg_symplecticSign_smul_one_ne_zero y <| by
   have hz := congrFun h (symplecticConj y)
   rwa [hamiltonianMap_genVar, Pi.single_eq_same, Pi.zero_apply] at hz
+
 /-- Over any nontrivial commutative ring `R`, `{x_y, x_{y'}} ≠ 0` for every `y`. -/
 theorem exists_poissonBracket_ne_zero (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     ∃ f g : DividedPowerGrassmann R (2 * k) (2 * t), poissonBracket R f g ≠ 0 :=
   ⟨genVar R y, genVar R (symplecticConj y), fun h ↦ neg_symplecticSign_smul_one_ne_zero y <| by
     rwa [poissonBracket_genVar_genVar, ite_eq_left rfl] at h⟩
+
 /-- Non-vacuity and non-tautology witness for `ker D_H`: both nonzero kernel elements (`1`) and
 non-kernel elements (`x_y`) exist over any nontrivial commutative ring `R`. -/
 theorem exists_mem_and_not_mem_ker_hamiltonianMap (y : Fin (2 * k) ⊕ Fin (2 * t)) :

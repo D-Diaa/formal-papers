@@ -68,19 +68,27 @@ variable {R : Type*}
 
 /-- Zero element on `RingMulHyper R`. -/
 instance instZero [Zero R] : Zero (RingMulHyper R) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity on `RingMulHyper R`. -/
 instance instOne [One R] : One (RingMulHyper R) := ⟨⟨1⟩⟩
+
 /-- Addition on `RingMulHyper R`. -/
 instance instAdd [Add R] : Add (RingMulHyper R) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `RingMulHyper R`. -/
 instance instNeg [Neg R] : Neg (RingMulHyper R) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `RingMulHyper R`. -/
 instance instSub [Sub R] : Sub (RingMulHyper R) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
 
 @[simp] theorem val_zero [Zero R] : (0 : RingMulHyper R).val = 0 := rfl
+
 @[simp] theorem val_one [One R] : (1 : RingMulHyper R).val = 1 := rfl
+
 @[simp] theorem val_add [Add R] (x y : RingMulHyper R) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg [Neg R] (x : RingMulHyper R) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub [Sub R] (x y : RingMulHyper R) : (x - y).val = x.val - y.val := rfl
 
 /-- Nontriviality transfers from `R` to `RingMulHyper R`. -/
@@ -260,8 +268,10 @@ instance instHyperMul : HyperMul (G₁ × G₂) where
 
 theorem hmul_def (x y : G₁ × G₂) :
     HyperMul.hmul x y = HyperMul.hmul x.1 y.1 ×ˢ HyperMul.hmul x.2 y.2 := rfl
+
 @[simp, grind =] theorem hmul_mk_mk (x₁ y₁ : G₁) (x₂ y₂ : G₂) :
     HyperMul.hmul (x₁, x₂) (y₁, y₂) = HyperMul.hmul x₁ y₁ ×ˢ HyperMul.hmul x₂ y₂ := rfl
+
 @[simp, grind =] theorem mem_hmul_iff {z x y : G₁ × G₂} :
     z ∈ HyperMul.hmul x y ↔ z.1 ∈ HyperMul.hmul x.1 y.1 ∧ z.2 ∈ HyperMul.hmul x.2 y.2 := Iff.rfl
 
@@ -393,6 +403,7 @@ variable {G₁ G₂ H₁ H₂ : Type*} [AddCommGroup G₁] [One G₁] [MulHyperr
   map_one' := rfl
 
 @[simp, grind =] theorem fst_apply (x : G₁ × G₂) : fst x = x.1 := rfl
+
 theorem fst_surjective : Function.Surjective (fst (G₁ := G₁) (G₂ := G₂)) := fun x₁ ↦ ⟨(x₁, 0), rfl⟩
 
 /-- Second coordinate projection `G₁ × G₂ → G₂` as a good homomorphism. -/
@@ -402,6 +413,7 @@ theorem fst_surjective : Function.Surjective (fst (G₁ := G₁) (G₂ := G₂))
   map_one' := rfl
 
 @[simp, grind =] theorem snd_apply (x : G₁ × G₂) : snd x = x.2 := rfl
+
 theorem snd_surjective : Function.Surjective (snd (G₁ := G₁) (G₂ := G₂)) := fun x₂ ↦ ⟨(0, x₂), rfl⟩
 
 /-- Cartesian product map `G₁ × G₂ → H₁ × H₂` of two good homomorphisms. -/
@@ -433,6 +445,7 @@ instance instHyperMul : HyperMul (∀ i : ι, G i) where
 
 theorem hmul_def (f g : ∀ i : ι, G i) :
     HyperMul.hmul f g = Set.univ.pi fun i ↦ HyperMul.hmul (f i) (g i) := rfl
+
 @[grind =] theorem mem_pi_hmul_iff {h f g : ∀ i : ι, G i} :
     h ∈ HyperMul.hmul f g ↔ ∀ i : ι, h i ∈ HyperMul.hmul (f i) (g i) := by simp [hmul_def]
 
@@ -583,12 +596,16 @@ variable {R : Type*} [One R]
 
 /-- Every `Φ : Set R` satisfying `[HasOneMem Φ]` is nonempty. -/
 theorem toNonempty (Φ : Set R) [HasOneMem Φ] : Nonempty Φ := ⟨⟨1, HasOneMem.one_mem⟩⟩
+
 /-- `Set.univ` satisfies `HasOneMem`. -/
 instance instUniv : HasOneMem (Set.univ : Set R) := ⟨trivial⟩
+
 /-- Singleton `{1}` satisfies `HasOneMem`. -/
 instance instSingletonOne : HasOneMem ({(1 : R)} : Set R) := ⟨rfl⟩
+
 /-- Inserting `1` into any set satisfies `HasOneMem`. -/
 instance instInsertLeft (s : Set R) : HasOneMem (insert (1 : R) s) := ⟨Set.mem_insert 1 s⟩
+
 /-- Inserting any element into a `HasOneMem` set preserves `HasOneMem`. -/
 instance instInsertRight (a : R) (s : Set R) [HasOneMem s] : HasOneMem (insert a s) :=
   ⟨Set.mem_insert_of_mem a HasOneMem.one_mem⟩
@@ -607,19 +624,27 @@ variable {R : Type*} {Φ : Set R}
 
 /-- Zero element on `PhiMulHyper R Φ`. -/
 instance instZero [Zero R] : Zero (PhiMulHyper R Φ) := ⟨⟨0⟩⟩
+
 /-- Candidate identity element `⟨1⟩` on `PhiMulHyper R Φ`. -/
 instance instOne [One R] : One (PhiMulHyper R Φ) := ⟨⟨1⟩⟩
+
 /-- Addition on `PhiMulHyper R Φ`. -/
 instance instAdd [Add R] : Add (PhiMulHyper R Φ) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `PhiMulHyper R Φ`. -/
 instance instNeg [Neg R] : Neg (PhiMulHyper R Φ) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `PhiMulHyper R Φ`. -/
 instance instSub [Sub R] : Sub (PhiMulHyper R Φ) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
 
 @[simp] theorem val_zero [Zero R] : (0 : PhiMulHyper R Φ).val = 0 := rfl
+
 @[simp] theorem val_one [One R] : (1 : PhiMulHyper R Φ).val = 1 := rfl
+
 @[simp] theorem val_add [Add R] (x y : PhiMulHyper R Φ) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg [Neg R] (x : PhiMulHyper R Φ) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub [Sub R] (x y : PhiMulHyper R Φ) : (x - y).val = x.val - y.val := rfl
 
 /-- Nontriviality transfers from `R` to `PhiMulHyper R Φ`. -/
@@ -648,6 +673,7 @@ instance instHyperMul [Mul R] : HyperMul (PhiMulHyper R Φ) where
 
 theorem hmul_def [Mul R] (x y : PhiMulHyper R Φ) :
     HyperMul.hmul x y = (fun a ↦ ⟨x.val * a * y.val⟩) '' Φ := rfl
+
 @[grind =] theorem mem_hmul_iff [Mul R] {z x y : PhiMulHyper R Φ} :
     z ∈ HyperMul.hmul x y ↔ ∃ a ∈ Φ, x.val * a * y.val = z.val := by
   simp [hmul_def, PhiMulHyper.ext_iff]

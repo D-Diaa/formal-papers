@@ -60,8 +60,10 @@ private lemma norm_exp_inner (s x : EuclideanSpace ℝ (Fin d)) :
 /-- Pointwise translation `(T_t g)(x) = g (x - t)` on `EuclideanSpace ℝ (Fin d) → ℂ`. -/
 def euclidTranslateFun (t : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin d) → ℂ) :
     EuclideanSpace ℝ (Fin d) → ℂ := fun x ↦ g (x - t)
+
 theorem euclidTranslateFun_def (t : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin d) → ℂ) :
     euclidTranslateFun t g = fun x ↦ g (x - t) := by rfl
+
 @[simp, grind =] theorem euclidTranslateFun_apply (t : EuclideanSpace ℝ (Fin d))
     (g : EuclideanSpace ℝ (Fin d) → ℂ) (x : EuclideanSpace ℝ (Fin d)) :
     euclidTranslateFun t g x = g (x - t) := by rfl
@@ -71,9 +73,11 @@ theorem euclidTranslateFun_def (t : EuclideanSpace ℝ (Fin d)) (g : EuclideanSp
 def euclidModulateFun (s : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin d) → ℂ) :
     EuclideanSpace ℝ (Fin d) → ℂ :=
   fun x ↦ Complex.exp (2 * Real.pi * Complex.I * (⟪s, x⟫_ℝ : ℂ)) * g x
+
 theorem euclidModulateFun_def (s : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin d) → ℂ) :
     euclidModulateFun s g =
       fun x ↦ Complex.exp (2 * Real.pi * Complex.I * (⟪s, x⟫_ℝ : ℂ)) * g x := by rfl
+
 @[simp, grind =] theorem euclidModulateFun_apply (s : EuclideanSpace ℝ (Fin d))
     (g : EuclideanSpace ℝ (Fin d) → ℂ) (x : EuclideanSpace ℝ (Fin d)) :
     euclidModulateFun s g x =
@@ -83,9 +87,11 @@ theorem euclidModulateFun_def (s : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpa
 `EuclideanSpace ℝ (Fin d) → ℂ`. -/
 def euclidTimeFreqShiftFun (t s : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin d) → ℂ) :
     EuclideanSpace ℝ (Fin d) → ℂ := euclidModulateFun s (euclidTranslateFun t g)
+
 theorem euclidTimeFreqShiftFun_def (t s : EuclideanSpace ℝ (Fin d))
     (g : EuclideanSpace ℝ (Fin d) → ℂ) :
     euclidTimeFreqShiftFun t s g = euclidModulateFun s (euclidTranslateFun t g) := by rfl
+
 @[simp, grind =] theorem euclidTimeFreqShiftFun_apply (t s : EuclideanSpace ℝ (Fin d))
     (g : EuclideanSpace ℝ (Fin d) → ℂ) (x : EuclideanSpace ℝ (Fin d)) :
     euclidTimeFreqShiftFun t s g x =
@@ -250,6 +256,7 @@ def euclidTimeFreqShiftLp (t s : EuclideanSpace ℝ (Fin d)) :
 
 theorem euclidTimeFreqShiftLp_def (t s : EuclideanSpace ℝ (Fin d)) :
     euclidTimeFreqShiftLp t s = (euclidTranslateLp t).trans (euclidModulateLp s) := by rfl
+
 @[simp, grind =] theorem euclidTimeFreqShiftLp_apply (t s : EuclideanSpace ℝ (Fin d))
     (f : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
     euclidTimeFreqShiftLp t s f = euclidModulateLp s (euclidTranslateLp t f) := by rfl
@@ -371,9 +378,11 @@ def gaborSetSystemLp (g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)
     (T S : Set (EuclideanSpace ℝ (Fin d))) :
     ↥T × ↥S → Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))) :=
   fun ts ↦ euclidTimeFreqShiftLp ts.1.1 ts.2.1 g
+
 theorem gaborSetSystemLp_def (g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))))
     (T S : Set (EuclideanSpace ℝ (Fin d))) :
     gaborSetSystemLp g T S = fun ts ↦ euclidTimeFreqShiftLp ts.1.1 ts.2.1 g := by rfl
+
 @[simp, grind =] theorem gaborSetSystemLp_apply
     (g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))))
     (T S : Set (EuclideanSpace ℝ (Fin d))) (ts : ↥T × ↥S) :
@@ -384,11 +393,13 @@ def IsGaborOrthonormalBasisLp (g : Lp ℂ 2 (volume : Measure (EuclideanSpace �
     (T S : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   Orthonormal ℂ (gaborSetSystemLp g T S) ∧
     (Submodule.span ℂ (Set.range (gaborSetSystemLp g T S))).topologicalClosure = ⊤
+
 theorem isGaborOrthonormalBasisLp_def (g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))))
     (T S : Set (EuclideanSpace ℝ (Fin d))) :
     IsGaborOrthonormalBasisLp g T S =
       (Orthonormal ℂ (gaborSetSystemLp g T S) ∧
         (Submodule.span ℂ (Set.range (gaborSetSystemLp g T S))).topologicalClosure = ⊤) := by rfl
+
 @[simp, grind =] theorem isGaborOrthonormalBasisLp_iff
     {g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))}
     {T S : Set (EuclideanSpace ℝ (Fin d))} :
@@ -414,10 +425,12 @@ over `(T, S)`. -/
 def IsGaborOrthonormalBasis (g : EuclideanSpace ℝ (Fin d) → ℂ)
     (T S : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ hg : MemLp g 2 volume, IsGaborOrthonormalBasisLp (hg.toLp g) T S
+
 theorem isGaborOrthonormalBasis_def (g : EuclideanSpace ℝ (Fin d) → ℂ)
     (T S : Set (EuclideanSpace ℝ (Fin d))) :
     IsGaborOrthonormalBasis g T S =
       ∃ hg : MemLp g 2 volume, IsGaborOrthonormalBasisLp (hg.toLp g) T S := by rfl
+
 @[simp, grind =] theorem isGaborOrthonormalBasis_iff {g : EuclideanSpace ℝ (Fin d) → ℂ}
     {T S : Set (EuclideanSpace ℝ (Fin d))} :
     IsGaborOrthonormalBasis g T S ↔
@@ -447,6 +460,7 @@ def realEquivEuclideanFinOne : ℝ ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 1) whe
 
 @[simp, grind =] theorem realEquivEuclideanFinOne_apply (x : ℝ) (i : Fin 1) :
     realEquivEuclideanFinOne x i = x := by rfl
+
 @[simp, grind =] theorem realEquivEuclideanFinOne_symm_apply (v : EuclideanSpace ℝ (Fin 1)) :
     realEquivEuclideanFinOne.symm v = v 0 := by rfl
 

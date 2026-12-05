@@ -42,7 +42,9 @@ open SimpleGraph Equiv Equiv.Perm
 
 section SharedHelpers
 private lemma fin3_cases (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by revert i; decide
+
 private lemma fin4_cases (s : Fin 4) : s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 := by revert s; decide
+
 private lemma fin6_cases (s : Fin 6) : s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 ∨ s = 4 ∨ s = 5 := by
   revert s; decide
 
@@ -291,32 +293,42 @@ end SharedHelpers
 section AllOddCube
 
 private def cubeSlotAxis : Fin 6 → Fin 3 | 0 => 0 | 1 => 2 | 2 => 1 | 3 => 0 | 4 => 2 | 5 => 1
+
 private def cubeSlotIsEven : Fin 6 → Bool
   | 0 => true | 1 => false | 2 => true | 3 => false | 4 => true | 5 => false
+
 private def cubeSlotAvail (m : Bool × Bool × Bool) : Fin 6 → Bool
   | 0 => true | 1 => m.1 | 2 => true | 3 => m.2.1 | 4 => true | 5 => m.2.2
+
 private def cubeNextSlot (m : Bool × Bool × Bool) (s : Fin 6) : Fin 6 :=
   if cubeSlotAvail m (s + 1) then s + 1 else s + 2
+
 private def cubePrevSlot (m : Bool × Bool × Bool) (s : Fin 6) : Fin 6 :=
   if cubeSlotAvail m (s + 5) then s + 5 else s + 4
 
 private lemma cubeSlot_laws : ∀ (m : Bool × Bool × Bool) (s : Fin 6), cubeSlotAvail m s = true →
     cubeSlotAvail m (cubeNextSlot m s) = true ∧ cubeSlotAvail m (cubePrevSlot m s) = true ∧
     cubePrevSlot m (cubeNextSlot m s) = s ∧ cubeNextSlot m (cubePrevSlot m s) = s := by decide
+
 private lemma cubeReach_next : ∀ (m : Bool × Bool × Bool) (s₁ s₂ : Fin 6),
     cubeSlotAvail m s₁ = true → cubeSlotAvail m s₂ = true →
     ∃ t : Fin 6, (cubeNextSlot m)^[t.val] s₁ = s₂ := by decide
+
 private lemma cubeReach_prev : ∀ (m : Bool × Bool × Bool) (s₁ s₂ : Fin 6),
     cubeSlotAvail m s₁ = true → cubeSlotAvail m s₂ = true →
     ∃ t : Fin 6, (cubePrevSlot m)^[t.val] s₁ = s₂ := by decide
+
 private lemma cubeSlotAvail_of_even : ∀ (m : Bool × Bool × Bool) (s : Fin 6),
     cubeSlotIsEven s = true → cubeSlotAvail m s = true := by decide
+
 private lemma cubeOdd_next_prev : ∀ (m : Bool × Bool × Bool) (s : Fin 6),
     cubeSlotIsEven s = false →
     cubeSlotIsEven (cubeNextSlot m s) = true ∧ cubeSlotIsEven (cubePrevSlot m s) = true := by
   decide
+
 private lemma cubeSlotIsEven_shift : ∀ s : Fin 6, cubeSlotIsEven s = true →
     cubeSlotIsEven (s + 2) = true ∧ cubeSlotIsEven (s + 4) = true := by decide
+
 private lemma cubeEven_axes : ∀ (m : Bool × Bool × Bool) (s : Fin 6), cubeSlotIsEven s = true →
     cubeSlotAxis (cubeNextSlot m s) ≠ cubeSlotAxis s ∧
     cubeSlotAxis (cubePrevSlot m s) ≠ cubeSlotAxis s ∧
@@ -324,6 +336,7 @@ private lemma cubeEven_axes : ∀ (m : Bool × Bool × Bool) (s : Fin 6), cubeSl
     cubeSlotIsEven (s + 1) = false ∧ cubeSlotIsEven (s + 5) = false ∧
     cubeSlotAxis (s + 2) ≠ cubeSlotAxis (s + 1) ∧
     cubeSlotAxis (s + 4) ≠ cubeSlotAxis (s + 5) := by decide
+
 private lemma cubeCongr_laws : ∀ (m₁ m₂ : Bool × Bool × Bool) (s : Fin 6),
     (cubeSlotAvail m₁ (s + 1) = cubeSlotAvail m₂ (s + 1) → cubeNextSlot m₁ s = cubeNextSlot m₂ s ∧
       (cubeSlotIsEven s = true → cubePrevSlot m₂ (cubeNextSlot m₁ s) = s)) ∧
@@ -334,8 +347,10 @@ private def cubeAvail (α : Fin 3 → ℕ) (x : ∀ i : Fin 3, Fin (α i + 1)) :
   (decide (0 < (x 2).val ∧ (x 2).val < α 2),
    decide (0 < (x 0).val ∧ (x 0).val < α 0),
    decide (0 < (x 1).val ∧ (x 1).val < α 1))
+
 private def cubeParity {α : Fin 3 → ℕ} (x : ∀ i : Fin 3, Fin (α i + 1)) : Bool :=
   decide (((x 0).val + (x 1).val + (x 2).val) % 2 = 0)
+
 private def cubeDartSlot {α : Fin 3 → ℕ} (d : (gridGraph α).Dart) : Fin 6 :=
   if (d.fst 0).val ≠ (d.snd 0).val then if min (d.fst 0).val (d.snd 0).val % 2 = 0 then 0 else 3
   else if (d.fst 1).val ≠ (d.snd 1).val then
@@ -402,18 +417,23 @@ private lemma cubeFlipVal_twice (s : Fin 6) (v : ℕ) (hv : cubeSlotIsEven s = t
     cubeFlipVal s (cubeFlipVal s v) = v := by
   rcases fin6_cases s with rfl | rfl | rfl | rfl | rfl | rfl <;>
     dsimp [cubeFlipVal, cubeSlotIsEven] at hv ⊢ <;> split_ifs <;> omega
+
 private lemma cubeFlipVal_ne (s : Fin 6) (v : ℕ) (hv : cubeSlotIsEven s = true ∨ 0 < v) :
     cubeFlipVal s v ≠ v := by
   rcases fin6_cases s with rfl | rfl | rfl | rfl | rfl | rfl <;>
     (dsimp [cubeFlipVal, cubeSlotIsEven] at hv ⊢
      simp only [Bool.false_eq_true, false_or, true_or] at hv) <;> split_ifs <;> omega
+
 private lemma cubeFlipVal_two_mul (s : Fin 6) (hs : cubeSlotIsEven s = true) (n : ℕ) :
     cubeFlipVal s (2 * n) = 2 * n + 1 := by simp [cubeFlipVal, hs]
+
 private lemma cubeFlipVal_two_mul_add_one (s : Fin 6) (hs : cubeSlotIsEven s = true) (n : ℕ) :
     cubeFlipVal s (2 * n + 1) = 2 * n := by simp [cubeFlipVal, hs]
+
 private lemma cubeFlipVal_even_parity (s : Fin 6) (hs : cubeSlotIsEven s = true) (n d : ℕ)
     (hd : d = 0 ∨ d = 1) : cubeFlipVal s (2 * n + d) = 2 * n + (1 - d) := by
   rcases hd with rfl | rfl <;> simp [cubeFlipVal, hs]
+
 private lemma cubeFlipVal_odd_two_mul_add_one (s : Fin 6) (hs : cubeSlotIsEven s = false)
     (n : ℕ) : cubeFlipVal s (2 * n + 1) = 2 * n + 2 := by simp [cubeFlipVal, hs]
 
@@ -481,6 +501,7 @@ private abbrev cubeSlotSpec (α : Fin 3 → ℕ) (hodd : ∀ i, α i % 2 = 1) : 
 
 private abbrev mkCubeDart (α : Fin 3 → ℕ) (hodd : ∀ i, α i % 2 = 1) :=
   (cubeSlotSpec α hodd).mkDart
+
 private lemma cubeAvail_even (α : Fin 3 → ℕ) (hodd : ∀ i, α i % 2 = 1)
     (x : ∀ i : Fin 3, Fin (α i + 1)) (s : Fin 6) (hs : cubeSlotIsEven s = true) :
     (cubeSlotSpec α hodd).avail x s = true := cubeSlotAvail_of_even _ s hs
@@ -508,6 +529,7 @@ theorem isGraphRotation_allOddCubeRotation (α : Fin 3 → ℕ) (hodd : ∀ i, �
 private lemma cubeDartSlot_mkDart {α : Fin 3 → ℕ} {hodd : ∀ i, α i % 2 = 1}
     (x : ∀ i : Fin 3, Fin (α i + 1)) (s : Fin 6) (hs : (cubeSlotSpec α hodd).avail x s = true) :
     cubeDartSlot (mkCubeDart α hodd x s hs) = s := (cubeSlotSpec α hodd).dartSlot_mkDart x s hs
+
 private lemma cubeDartSlot_facePerm {α : Fin 3 → ℕ} {hodd : ∀ i, α i % 2 = 1}
     (d : (gridGraph α).Dart) :
     cubeDartSlot (rotationFacePerm (gridGraph α) (allOddCubeRotation α hodd) d) =
@@ -988,10 +1010,12 @@ private def wall0Fst (α : Fin 3 → ℕ) (hodd : ∀ i, α i % 2 = 1)
     (q : Fin ((α 1 + 1) / 2)) (r : Fin ((α 2 + 1) / 2)) : ∀ i : Fin 3, Fin (α i + 1)
   | 0 => ⟨α 0, Nat.lt_succ_self _⟩ | 1 => ⟨2 * q.val + 1, by have := q.isLt; have := hodd 1; omega⟩
   | 2 => ⟨2 * r.val, by have := r.isLt; have := hodd 2; omega⟩
+
 private def wall1Fst (α : Fin 3 → ℕ) (hodd : ∀ i, α i % 2 = 1)
     (p : Fin ((α 0 + 1) / 2)) (r : Fin ((α 2 + 1) / 2)) : ∀ i : Fin 3, Fin (α i + 1)
   | 0 => ⟨2 * p.val, by have := p.isLt; have := hodd 0; omega⟩ | 1 => ⟨α 1, Nat.lt_succ_self _⟩
   | 2 => ⟨2 * r.val + 1, by have := r.isLt; have := hodd 2; omega⟩
+
 private def wall2Fst (α : Fin 3 → ℕ) (hodd : ∀ i, α i % 2 = 1)
     (p : Fin ((α 0 + 1) / 2)) (q : Fin ((α 1 + 1) / 2)) : ∀ i : Fin 3, Fin (α i + 1)
   | 0 => ⟨2 * p.val + 1, by have := p.isLt; have := hodd 0; omega⟩
@@ -1075,12 +1099,14 @@ private lemma wall0_step (α : Fin 3 → ℕ) (hodd : ∀ i, α i % 2 = 1)
   have hp : cubeParity (wall0Fst α hodd q r) = true :=
     decide_eq_true_eq.mpr (by dsimp [wall0Fst]; have := hodd 0; omega)
   simp [Grid3DSlot.stepSlot, hp, cubeNextSlot, cubeSlotAvail, cubeAvail, wall0Fst]
+
 private lemma wall1_step (α : Fin 3 → ℕ) (hodd : ∀ i, α i % 2 = 1)
     (p : Fin ((α 0 + 1) / 2)) (r : Fin ((α 2 + 1) / 2)) :
     (cubeSlotSpec α hodd).stepSlot (wall1Fst α hodd p r) 4 = 0 := by
   have hp : cubeParity (wall1Fst α hodd p r) = true :=
     decide_eq_true_eq.mpr (by dsimp [wall1Fst]; have := hodd 1; omega)
   simp [Grid3DSlot.stepSlot, hp, cubeNextSlot, cubeSlotAvail, cubeAvail, wall1Fst]
+
 private lemma wall2_step (α : Fin 3 → ℕ) (hodd : ∀ i, α i % 2 = 1)
     (p : Fin ((α 0 + 1) / 2)) (q : Fin ((α 1 + 1) / 2)) :
     (cubeSlotSpec α hodd).stepSlot (wall2Fst α hodd p q) 0 = 2 := by

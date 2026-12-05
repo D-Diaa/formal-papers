@@ -208,6 +208,7 @@ end Definitions
 section SmoothExtension
 
 private noncomputable def ψKernel (p : ℝ × ℝ) : ℝ := (1 - p.1 * p.2 ^ 2) ^ (-(1 / 2 : ℝ))
+
 private noncomputable def ψInt (v : ℝ) : ℝ := ∫ u in (0 : ℝ)..1, ψKernel (v, u)
 
 /-- Smooth extension of `s ↦ (1 / 2) * Real.arccos s ^ 2` across `s = 1` onto `Ioi (-1 : ℝ)` via

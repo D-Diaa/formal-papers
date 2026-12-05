@@ -998,12 +998,14 @@ theorem continuous_pseudoisotopyTopFaceHom (d : ℕ) :
 /-! ### 4. Nontrivial Smooth Diffeomorphisms, Concordances, and Loops for `d ≥ 2` -/
 
 private def coord0 (d : ℕ) (hd : 2 ≤ d) : Fin d := ⟨0, by omega⟩
+
 private def coord1 (d : ℕ) (hd : 2 ≤ d) : Fin d := ⟨1, by omega⟩
 
 private lemma coord0_ne_coord1 (d : ℕ) (hd : 2 ≤ d) : coord0 d hd ≠ coord1 d hd := by
   simp [coord0, coord1, Fin.ext_iff]
 
 private def rot2Fst (θ a b : ℝ) : ℝ := Real.cos θ * a - Real.sin θ * b
+
 private def rot2Snd (θ a b : ℝ) : ℝ := Real.sin θ * a + Real.cos θ * b
 
 private lemma rot2_sq (θ a b : ℝ) :

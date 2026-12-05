@@ -80,23 +80,28 @@ variable {I : Type u} {P : Type v}
 
 /-- Derived verum $\top := \neg \bot$. -/
 def top : Formula I P := .neg .bot
+
 lemma top_def : (top : Formula I P) = .neg .bot := rfl
 
 /-- Derived disjunction $\varphi \lor \psi := \neg(\neg \varphi \land \neg \psi)$. -/
 def or (φ ψ : Formula I P) : Formula I P := .neg (.and (.neg φ) (.neg ψ))
+
 lemma or_def (φ ψ : Formula I P) : φ.or ψ = .neg (.and (.neg φ) (.neg ψ)) := rfl
 
 /-- Derived material implication $\varphi \to \psi := \neg(\varphi \land \neg \psi)$. -/
 def imp (φ ψ : Formula I P) : Formula I P := .neg (.and φ (.neg ψ))
+
 lemma imp_def (φ ψ : Formula I P) : φ.imp ψ = .neg (.and φ (.neg ψ)) := rfl
 
 /-- Derived biconditional $\varphi \leftrightarrow \psi := (\varphi \to \psi) \land
 (\psi \to \varphi)$. -/
 def iff (φ ψ : Formula I P) : Formula I P := .and (φ.imp ψ) (ψ.imp φ)
+
 lemma iff_def (φ ψ : Formula I P) : φ.iff ψ = .and (φ.imp ψ) (ψ.imp φ) := rfl
 
 /-- Derived indexed possibility $\Diamond_i \varphi := \neg \Box_i \neg \varphi$. -/
 def dia (i : I) (φ : Formula I P) : Formula I P := .neg (.box i (.neg φ))
+
 lemma dia_def (i : I) (φ : Formula I P) : dia i φ = .neg (.box i (.neg φ)) := rfl
 
 /-- Finite conjunction $\bigwedge_{\varphi \in l} \varphi$ of a list, defaulting to $\top$. -/
@@ -109,6 +114,7 @@ lemma conjList_def (l : List (Formula I P)) :
   cases l <;> rfl
 
 @[simp, grind =] theorem conjList_nil : conjList ([] : List (Formula I P)) = top := rfl
+
 @[simp, grind =] theorem conjList_cons (φ : Formula I P) (l : List (Formula I P)) :
     conjList (φ :: l) = .and φ (conjList l) := rfl
 
@@ -122,6 +128,7 @@ lemma disjList_def (l : List (Formula I P)) :
   cases l <;> rfl
 
 @[simp, grind =] theorem disjList_nil : disjList ([] : List (Formula I P)) = .bot := rfl
+
 @[simp, grind =] theorem disjList_cons (φ : Formula I P) (l : List (Formula I P)) :
     disjList (φ :: l) = or φ (disjList l) := rfl
 
@@ -147,22 +154,31 @@ lemma mapModality_def (f : I₁ → I₂) (φ : Formula I₁ P) :
 
 @[simp, grind =] theorem mapModality_bot (f : I₁ → I₂) :
     (Formula.bot : Formula I₁ P).mapModality f = .bot := rfl
+
 @[simp, grind =] theorem mapModality_var (f : I₁ → I₂) (p : P) :
     (Formula.var p : Formula I₁ P).mapModality f = .var p := rfl
+
 @[simp, grind =] theorem mapModality_neg (f : I₁ → I₂) (φ : Formula I₁ P) :
     φ.neg.mapModality f = (φ.mapModality f).neg := rfl
+
 @[simp, grind =] theorem mapModality_and (f : I₁ → I₂) (φ ψ : Formula I₁ P) :
     (φ.and ψ).mapModality f = (φ.mapModality f).and (ψ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_box (f : I₁ → I₂) (i : I₁) (φ : Formula I₁ P) :
     (Formula.box i φ).mapModality f = .box (f i) (φ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_top (f : I₁ → I₂) :
     (Formula.top : Formula I₁ P).mapModality f = .top := rfl
+
 @[simp, grind =] theorem mapModality_or (f : I₁ → I₂) (φ ψ : Formula I₁ P) :
     (φ.or ψ).mapModality f = (φ.mapModality f).or (ψ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_imp (f : I₁ → I₂) (φ ψ : Formula I₁ P) :
     (φ.imp ψ).mapModality f = (φ.mapModality f).imp (ψ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_iff (f : I₁ → I₂) (φ ψ : Formula I₁ P) :
     (φ.iff ψ).mapModality f = (φ.mapModality f).iff (ψ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_dia (f : I₁ → I₂) (i : I₁) (φ : Formula I₁ P) :
     (Formula.dia i φ).mapModality f = .dia (f i) (φ.mapModality f) := rfl
 
@@ -197,22 +213,31 @@ lemma subst_def (σ : P → Formula I P') (φ : Formula I P) :
 
 @[simp, grind =] theorem subst_bot (σ : P → Formula I P') :
     (Formula.bot : Formula I P).subst σ = .bot := rfl
+
 @[simp, grind =] theorem subst_var_apply (σ : P → Formula I P') (p : P) :
     (Formula.var p : Formula I P).subst σ = σ p := rfl
+
 @[simp, grind =] theorem subst_neg (σ : P → Formula I P') (φ : Formula I P) :
     φ.neg.subst σ = (φ.subst σ).neg := rfl
+
 @[simp, grind =] theorem subst_and (σ : P → Formula I P') (φ ψ : Formula I P) :
     (φ.and ψ).subst σ = (φ.subst σ).and (ψ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_box (σ : P → Formula I P') (i : I) (φ : Formula I P) :
     (Formula.box i φ).subst σ = .box i (φ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_top (σ : P → Formula I P') :
     (Formula.top : Formula I P).subst σ = .top := rfl
+
 @[simp, grind =] theorem subst_or (σ : P → Formula I P') (φ ψ : Formula I P) :
     (φ.or ψ).subst σ = (φ.subst σ).or (ψ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_imp (σ : P → Formula I P') (φ ψ : Formula I P) :
     (φ.imp ψ).subst σ = (φ.subst σ).imp (ψ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_iff (σ : P → Formula I P') (φ ψ : Formula I P) :
     (φ.iff ψ).subst σ = (φ.subst σ).iff (ψ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_dia (σ : P → Formula I P') (i : I) (φ : Formula I P) :
     (Formula.dia i φ).subst σ = .dia i (φ.subst σ) := rfl
 
@@ -251,24 +276,34 @@ lemma substSingle_def (φ : Formula I P) (p : P) (ψ : Formula I P) :
 
 @[simp, grind =] theorem substSingle_bot (p : P) (ψ : Formula I P) :
     (Formula.bot : Formula I P).substSingle p ψ = .bot := rfl
+
 @[simp, grind =] theorem substSingle_var_self (p : P) (ψ : Formula I P) :
     (Formula.var p : Formula I P).substSingle p ψ = ψ := by classical simp [substSingle]
+
 @[simp] theorem substSingle_var_ne {p q : P} (h : q ≠ p) (ψ : Formula I P) :
     (Formula.var q : Formula I P).substSingle p ψ = .var q := by classical simp [substSingle, h]
+
 @[simp, grind =] theorem substSingle_neg (φ : Formula I P) (p : P) (ψ : Formula I P) :
     φ.neg.substSingle p ψ = (φ.substSingle p ψ).neg := rfl
+
 @[simp, grind =] theorem substSingle_and (φ₁ φ₂ : Formula I P) (p : P) (ψ : Formula I P) :
     (φ₁.and φ₂).substSingle p ψ = (φ₁.substSingle p ψ).and (φ₂.substSingle p ψ) := rfl
+
 @[simp, grind =] theorem substSingle_box (i : I) (φ : Formula I P) (p : P) (ψ : Formula I P) :
     (Formula.box i φ).substSingle p ψ = .box i (φ.substSingle p ψ) := rfl
+
 @[simp, grind =] theorem substSingle_top (p : P) (ψ : Formula I P) :
     (Formula.top : Formula I P).substSingle p ψ = .top := rfl
+
 @[simp, grind =] theorem substSingle_or (φ₁ φ₂ : Formula I P) (p : P) (ψ : Formula I P) :
     (φ₁.or φ₂).substSingle p ψ = (φ₁.substSingle p ψ).or (φ₂.substSingle p ψ) := rfl
+
 @[simp, grind =] theorem substSingle_imp (φ₁ φ₂ : Formula I P) (p : P) (ψ : Formula I P) :
     (φ₁.imp φ₂).substSingle p ψ = (φ₁.substSingle p ψ).imp (φ₂.substSingle p ψ) := rfl
+
 @[simp, grind =] theorem substSingle_iff (φ₁ φ₂ : Formula I P) (p : P) (ψ : Formula I P) :
     (φ₁.iff φ₂).substSingle p ψ = (φ₁.substSingle p ψ).iff (φ₂.substSingle p ψ) := rfl
+
 @[simp, grind =] theorem substSingle_dia (i : I) (φ : Formula I P) (p : P) (ψ : Formula I P) :
     (Formula.dia i φ).substSingle p ψ = .dia i (φ.substSingle p ψ) := rfl
 
@@ -290,12 +325,16 @@ lemma modalDepth_def (φ : Formula I P) :
   cases φ <;> rfl
 
 @[simp, grind =] theorem modalDepth_top : (Formula.top : Formula I P).modalDepth = 0 := rfl
+
 @[simp, grind =] theorem modalDepth_or (φ ψ : Formula I P) :
     (φ.or ψ).modalDepth = max φ.modalDepth ψ.modalDepth := rfl
+
 @[simp, grind =] theorem modalDepth_imp (φ ψ : Formula I P) :
     (φ.imp ψ).modalDepth = max φ.modalDepth ψ.modalDepth := rfl
+
 @[simp, grind =] theorem modalDepth_iff (φ ψ : Formula I P) :
     (φ.iff ψ).modalDepth = max φ.modalDepth ψ.modalDepth := by simp [iff_def, max_comm]
+
 @[simp, grind =] theorem modalDepth_dia (i : I) (φ : Formula I P) :
     (Formula.dia i φ).modalDepth = φ.modalDepth + 1 := rfl
 
@@ -340,12 +379,15 @@ lemma isSubformulaClosed_def (S : Set (Formula I P)) :
 /-- A subformula-closed set containing $\neg \varphi$ contains $\varphi$. -/
 lemma IsSubformulaClosed.of_neg {S : Set (Formula I P)} (hS : IsSubformulaClosed S)
     {φ : Formula I P} (h : φ.neg ∈ S) : φ ∈ S := hS.1 φ h
+
 /-- A subformula-closed set containing $\varphi \land \psi$ contains $\varphi$. -/
 lemma IsSubformulaClosed.and_left {S : Set (Formula I P)} (hS : IsSubformulaClosed S)
     {φ ψ : Formula I P} (h : φ.and ψ ∈ S) : φ ∈ S := (hS.2.1 φ ψ h).1
+
 /-- A subformula-closed set containing $\varphi \land \psi$ contains $\psi$. -/
 lemma IsSubformulaClosed.and_right {S : Set (Formula I P)} (hS : IsSubformulaClosed S)
     {φ ψ : Formula I P} (h : φ.and ψ ∈ S) : ψ ∈ S := (hS.2.1 φ ψ h).2
+
 /-- A subformula-closed set containing $\Box_i \varphi$ contains $\varphi$. -/
 lemma IsSubformulaClosed.of_box {S : Set (Formula I P)} (hS : IsSubformulaClosed S)
     {i : I} {φ : Formula I P} (h : Formula.box i φ ∈ S) : φ ∈ S := hS.2.2 i φ h
@@ -407,25 +449,34 @@ lemma propEval_def (v : Formula I P → Prop) (φ : Formula I P) :
 
 @[simp, grind =] theorem propEval_bot (v : Formula I P → Prop) :
     propEval v (.bot : Formula I P) ↔ False := Iff.rfl
+
 @[simp, grind =] theorem propEval_var (v : Formula I P → Prop) (p : P) :
     propEval v (.var p : Formula I P) ↔ v (.var p) := Iff.rfl
+
 @[simp, grind =] theorem propEval_neg (v : Formula I P → Prop) (φ : Formula I P) :
     propEval v φ.neg ↔ ¬ propEval v φ := Iff.rfl
+
 @[simp, grind =] theorem propEval_and (v : Formula I P → Prop) (φ ψ : Formula I P) :
     propEval v (φ.and ψ) ↔ propEval v φ ∧ propEval v ψ := Iff.rfl
+
 @[simp, grind =] theorem propEval_box (v : Formula I P → Prop) (i : I) (φ : Formula I P) :
     propEval v (.box i φ) ↔ v (.box i φ) := Iff.rfl
+
 @[simp, grind =] theorem propEval_top (v : Formula I P → Prop) :
     propEval v (.top : Formula I P) ↔ True := by simp [top_def]
+
 @[simp, grind =] theorem propEval_or (v : Formula I P → Prop) (φ ψ : Formula I P) :
     propEval v (φ.or ψ) ↔ propEval v φ ∨ propEval v ψ := by
   classical simp [or_def, imp_iff_not_or]
+
 @[simp, grind =] theorem propEval_imp (v : Formula I P → Prop) (φ ψ : Formula I P) :
     propEval v (φ.imp ψ) ↔ (propEval v φ → propEval v ψ) := by
   classical simp [imp_def, imp_iff_not_or]
+
 @[simp, grind =] theorem propEval_iff (v : Formula I P → Prop) (φ ψ : Formula I P) :
     propEval v (φ.iff ψ) ↔ (propEval v φ ↔ propEval v ψ) := by
   simp [iff_def, iff_iff_implies_and_implies]
+
 @[simp, grind =] theorem propEval_dia (v : Formula I P → Prop) (i : I) (φ : Formula I P) :
     propEval v (.dia i φ) ↔ ¬ v (.box i φ.neg) := Iff.rfl
 
@@ -479,19 +530,23 @@ theorem IsPropositionalTautology.mp {φ ψ : Formula I P}
 (\Box_i \varphi \to \Box_i \psi)$. -/
 def axiomK (i : I) (φ ψ : Formula I P) : Formula I P :=
   (box i (φ.imp ψ)).imp ((box i φ).imp (box i ψ))
+
 lemma axiomK_def (i : I) (φ ψ : Formula I P) :
     axiomK i φ ψ = (box i (φ.imp ψ)).imp ((box i φ).imp (box i ψ)) := rfl
 
 /-- Reflexivity axiom $\mathrm{T}_i(\varphi) := \Box_i \varphi \to \varphi$. -/
 def axiomT (i : I) (φ : Formula I P) : Formula I P := (box i φ).imp φ
+
 lemma axiomT_def (i : I) (φ : Formula I P) : axiomT i φ = (box i φ).imp φ := rfl
 
 /-- Seriality axiom $\mathrm{D}_i(\varphi) := \Box_i \varphi \to \Diamond_i \varphi$. -/
 def axiomD (i : I) (φ : Formula I P) : Formula I P := (box i φ).imp (dia i φ)
+
 lemma axiomD_def (i : I) (φ : Formula I P) : axiomD i φ = (box i φ).imp (dia i φ) := rfl
 
 /-- Transitivity axiom $4_i(\varphi) := \Box_i \varphi \to \Box_i \Box_i \varphi$. -/
 def axiomFour (i : I) (φ : Formula I P) : Formula I P := (box i φ).imp (box i (box i φ))
+
 lemma axiomFour_def (i : I) (φ : Formula I P) :
     axiomFour i φ = (box i φ).imp (box i (box i φ)) := rfl
 
@@ -499,6 +554,7 @@ lemma axiomFour_def (i : I) (φ : Formula I P) :
 \Box_{i_0} \varphi \to (\Box_{i_1} \varphi \land \Box_{i_2} \varphi)$. -/
 def axiomSub (i₀ i₁ i₂ : I) (φ : Formula I P) : Formula I P :=
   (box i₀ φ).imp ((box i₁ φ).and (box i₂ φ))
+
 lemma axiomSub_def (i₀ i₁ i₂ : I) (φ : Formula I P) :
     axiomSub i₀ i₁ i₂ φ = (box i₀ φ).imp ((box i₁ φ).and (box i₂ φ)) := rfl
 
@@ -506,6 +562,7 @@ lemma axiomSub_def (i₀ i₁ i₂ : I) (φ : Formula I P) :
 \Box_{i_0} \varphi \to (\Box_{i_1} \Box_{i_2} \varphi \land \Box_{i_2} \Box_{i_1} \varphi)$. -/
 def axiomMix (i₀ i₁ i₂ : I) (φ : Formula I P) : Formula I P :=
   (box i₀ φ).imp ((box i₁ (box i₂ φ)).and (box i₂ (box i₁ φ)))
+
 lemma axiomMix_def (i₀ i₁ i₂ : I) (φ : Formula I P) :
     axiomMix i₀ i₁ i₂ φ = (box i₀ φ).imp ((box i₁ (box i₂ φ)).and (box i₂ (box i₁ φ))) := rfl
 
@@ -513,6 +570,7 @@ lemma axiomMix_def (i₀ i₁ i₂ : I) (φ : Formula I P) :
 \Box_{i_1} \Box_{i_2} \varphi \leftrightarrow \Box_{i_2} \Box_{i_1} \varphi$. -/
 def axiomCom (i₁ i₂ : I) (φ : Formula I P) : Formula I P :=
   (box i₁ (box i₂ φ)).iff (box i₂ (box i₁ φ))
+
 lemma axiomCom_def (i₁ i₂ : I) (φ : Formula I P) :
     axiomCom i₁ i₂ φ = (box i₁ (box i₂ φ)).iff (box i₂ (box i₁ φ)) := rfl
 
@@ -520,6 +578,7 @@ lemma axiomCom_def (i₁ i₂ : I) (φ : Formula I P) :
 \Diamond_{i_1} \Box_{i_2} \varphi \to \Box_{i_2} \Diamond_{i_1} \varphi$. -/
 def axiomChr (i₁ i₂ : I) (φ : Formula I P) : Formula I P :=
   (dia i₁ (box i₂ φ)).imp (box i₂ (dia i₁ φ))
+
 lemma axiomChr_def (i₁ i₂ : I) (φ : Formula I P) :
     axiomChr i₁ i₂ φ = (dia i₁ (box i₂ φ)).imp (box i₂ (dia i₁ φ)) := rfl
 
@@ -529,37 +588,51 @@ variable {I₁ I₂ : Type*} {P' : Type*}
 
 @[simp, grind =] theorem subst_axiomK (σ : P → Formula I P') (i : I) (φ ψ : Formula I P) :
     (axiomK i φ ψ).subst σ = axiomK i (φ.subst σ) (ψ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_axiomT (σ : P → Formula I P') (i : I) (φ : Formula I P) :
     (axiomT i φ).subst σ = axiomT i (φ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_axiomD (σ : P → Formula I P') (i : I) (φ : Formula I P) :
     (axiomD i φ).subst σ = axiomD i (φ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_axiomFour (σ : P → Formula I P') (i : I) (φ : Formula I P) :
     (axiomFour i φ).subst σ = axiomFour i (φ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_axiomSub (σ : P → Formula I P') (i₀ i₁ i₂ : I) (φ : Formula I P) :
     (axiomSub i₀ i₁ i₂ φ).subst σ = axiomSub i₀ i₁ i₂ (φ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_axiomMix (σ : P → Formula I P') (i₀ i₁ i₂ : I) (φ : Formula I P) :
     (axiomMix i₀ i₁ i₂ φ).subst σ = axiomMix i₀ i₁ i₂ (φ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_axiomCom (σ : P → Formula I P') (i₁ i₂ : I) (φ : Formula I P) :
     (axiomCom i₁ i₂ φ).subst σ = axiomCom i₁ i₂ (φ.subst σ) := rfl
+
 @[simp, grind =] theorem subst_axiomChr (σ : P → Formula I P') (i₁ i₂ : I) (φ : Formula I P) :
     (axiomChr i₁ i₂ φ).subst σ = axiomChr i₁ i₂ (φ.subst σ) := rfl
 
 @[simp, grind =] theorem mapModality_axiomK (f : I₁ → I₂) (i : I₁) (φ ψ : Formula I₁ P) :
     (axiomK i φ ψ).mapModality f = axiomK (f i) (φ.mapModality f) (ψ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_axiomT (f : I₁ → I₂) (i : I₁) (φ : Formula I₁ P) :
     (axiomT i φ).mapModality f = axiomT (f i) (φ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_axiomD (f : I₁ → I₂) (i : I₁) (φ : Formula I₁ P) :
     (axiomD i φ).mapModality f = axiomD (f i) (φ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_axiomFour (f : I₁ → I₂) (i : I₁) (φ : Formula I₁ P) :
     (axiomFour i φ).mapModality f = axiomFour (f i) (φ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_axiomSub (f : I₁ → I₂) (i₀ i₁ i₂ : I₁) (φ : Formula I₁ P) :
     (axiomSub i₀ i₁ i₂ φ).mapModality f =
       axiomSub (f i₀) (f i₁) (f i₂) (φ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_axiomMix (f : I₁ → I₂) (i₀ i₁ i₂ : I₁) (φ : Formula I₁ P) :
     (axiomMix i₀ i₁ i₂ φ).mapModality f =
       axiomMix (f i₀) (f i₁) (f i₂) (φ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_axiomCom (f : I₁ → I₂) (i₁ i₂ : I₁) (φ : Formula I₁ P) :
     (axiomCom i₁ i₂ φ).mapModality f = axiomCom (f i₁) (f i₂) (φ.mapModality f) := rfl
+
 @[simp, grind =] theorem mapModality_axiomChr (f : I₁ → I₂) (i₁ i₂ : I₁) (φ : Formula I₁ P) :
     (axiomChr i₁ i₂ φ).mapModality f = axiomChr (f i₁) (f i₂) (φ.mapModality f) := rfl
 
@@ -894,6 +967,7 @@ theorem IsNormalLogic.normalLogicClosure_eq {Λ : Set (Formula I P)} (hΛ : IsNo
 
 /-- Minimal normal multimodal logic $\mathbf{K}_I$ over index type $I$ and variable type $P$. -/
 def logicK : Set (Formula I P) := normalLogicClosure ∅
+
 lemma logicK_def : (logicK : Set (Formula I P)) = normalLogicClosure ∅ := rfl
 
 /-- `logicK` is a normal multimodal logic. -/
@@ -907,6 +981,7 @@ theorem logicK_subset {Λ : Set (Formula I P)} (hΛ : IsNormalLogic Λ) : logicK
 /-- Extension $\Lambda \oplus \varphi$ of a set of formulas `Λ` by an additional axiom `φ`. -/
 def logicAdd (Λ : Set (Formula I P)) (φ : Formula I P) : Set (Formula I P) :=
   normalLogicClosure (insert φ Λ)
+
 lemma logicAdd_def (Λ : Set (Formula I P)) (φ : Formula I P) :
     logicAdd Λ φ = normalLogicClosure (insert φ Λ) := rfl
 
@@ -916,6 +991,7 @@ theorem isNormalLogic_logicAdd (Λ : Set (Formula I P)) (φ : Formula I P) :
 
 /-- Extension $\Lambda \oplus \Gamma$ of a set of formulas `Λ` by an axiom set `Γ`. -/
 def logicAddSet (Λ Γ : Set (Formula I P)) : Set (Formula I P) := normalLogicClosure (Λ ∪ Γ)
+
 lemma logicAddSet_def (Λ Γ : Set (Formula I P)) :
     logicAddSet Λ Γ = normalLogicClosure (Λ ∪ Γ) := rfl
 
@@ -926,6 +1002,7 @@ theorem isNormalLogic_logicAddSet (Λ Γ : Set (Formula I P)) :
 /-- Fusion $\bigotimes_{j \in J} L_j$ of a family of unimodal logics $L_j$ over index type $J$. -/
 def logicFusion {J : Type*} (L : J → Set (Formula Unit P)) : Set (Formula J P) :=
   normalLogicClosure (⋃ j : J, (Formula.mapModality (fun _ ↦ j)) '' L j)
+
 lemma logicFusion_def {J : Type*} (L : J → Set (Formula Unit P)) :
     logicFusion L = normalLogicClosure (⋃ j : J, (Formula.mapModality (fun _ ↦ j)) '' L j) := rfl
 
@@ -941,23 +1018,27 @@ theorem mapModality_mem_logicFusion {J : Type*} (L : J → Set (Formula Unit P))
 
 /-- Unimodal minimal normal logic $\mathbf{K}$. -/
 def logicUniK : Set (Formula Unit P) := logicK
+
 lemma logicUniK_def : (logicUniK : Set (Formula Unit P)) = logicK := rfl
 
 /-- Unimodal reflexive logic $\mathbf{T} = \mathbf{K} \oplus \mathrm{T}$. -/
 def logicUniT : Set (Formula Unit P) :=
   normalLogicClosure {φ : Formula Unit P | ∃ ψ, φ = Formula.axiomT () ψ}
+
 lemma logicUniT_def : (logicUniT : Set (Formula Unit P)) =
     normalLogicClosure {φ : Formula Unit P | ∃ ψ, φ = Formula.axiomT () ψ} := rfl
 
 /-- Unimodal serial logic $\mathbf{D} = \mathbf{K} \oplus \mathrm{D}$. -/
 def logicUniD : Set (Formula Unit P) :=
   normalLogicClosure {φ : Formula Unit P | ∃ ψ, φ = Formula.axiomD () ψ}
+
 lemma logicUniD_def : (logicUniD : Set (Formula Unit P)) =
     normalLogicClosure {φ : Formula Unit P | ∃ ψ, φ = Formula.axiomD () ψ} := rfl
 
 /-- Unimodal transitive logic $\mathbf{K4} = \mathbf{K} \oplus 4$. -/
 def logicUniK4 : Set (Formula Unit P) :=
   normalLogicClosure {φ : Formula Unit P | ∃ ψ, φ = Formula.axiomFour () ψ}
+
 lemma logicUniK4_def : (logicUniK4 : Set (Formula Unit P)) =
     normalLogicClosure {φ : Formula Unit P | ∃ ψ, φ = Formula.axiomFour () ψ} := rfl
 
@@ -966,6 +1047,7 @@ def logicUniS4 : Set (Formula Unit P) :=
   normalLogicClosure
     ({φ : Formula Unit P | ∃ ψ, φ = Formula.axiomT () ψ} ∪
       {φ : Formula Unit P | ∃ ψ, φ = Formula.axiomFour () ψ})
+
 lemma logicUniS4_def : (logicUniS4 : Set (Formula Unit P)) =
     normalLogicClosure
       ({φ : Formula Unit P | ∃ ψ, φ = Formula.axiomT () ψ} ∪
@@ -974,15 +1056,19 @@ lemma logicUniS4_def : (logicUniS4 : Set (Formula Unit P)) =
 /-- `logicUniK` is a normal unimodal logic. -/
 theorem isNormalLogic_logicUniK : IsNormalLogic (logicUniK : Set (Formula Unit P)) :=
   isNormalLogic_logicK
+
 /-- `logicUniT` is a normal unimodal logic. -/
 theorem isNormalLogic_logicUniT : IsNormalLogic (logicUniT : Set (Formula Unit P)) :=
   isNormalLogic_normalLogicClosure _
+
 /-- `logicUniD` is a normal unimodal logic. -/
 theorem isNormalLogic_logicUniD : IsNormalLogic (logicUniD : Set (Formula Unit P)) :=
   isNormalLogic_normalLogicClosure _
+
 /-- `logicUniK4` is a normal unimodal logic. -/
 theorem isNormalLogic_logicUniK4 : IsNormalLogic (logicUniK4 : Set (Formula Unit P)) :=
   isNormalLogic_normalLogicClosure _
+
 /-- `logicUniS4` is a normal unimodal logic. -/
 theorem isNormalLogic_logicUniS4 : IsNormalLogic (logicUniS4 : Set (Formula Unit P)) :=
   isNormalLogic_normalLogicClosure _

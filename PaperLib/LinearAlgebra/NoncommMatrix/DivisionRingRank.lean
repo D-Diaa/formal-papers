@@ -882,7 +882,9 @@ end PivotDeflate
 section QuaternionWitnesses
 
 private abbrev qI : ℍ[ℚ] := ⟨0, 1, 0, 0⟩
+
 private abbrev qJ : ℍ[ℚ] := ⟨0, 0, 1, 0⟩
+
 private abbrev qK : ℍ[ℚ] := ⟨0, 0, 0, 1⟩
 
 /-- Concrete separation witness over `ℍ[ℚ]`: the `2 × 2` matrix `[[1, j], [i, -k]]` is invertible

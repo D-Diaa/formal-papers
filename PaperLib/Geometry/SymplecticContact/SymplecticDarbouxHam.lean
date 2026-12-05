@@ -1420,23 +1420,27 @@ def cylinderMomentumShiftDiffeotopy (c : ℝ) :
           ((contMDiff_subtypeVal_Icc (x := 0) (y := 1)).comp contMDiff_fst).mul contMDiff_const }
   fst_apply _ := rfl
   snd_apply_zero' z := Prod.ext rfl (show z.2 + (0 : ℝ) * c = z.2 by ring)
+
 @[simp, grind =] theorem timeSlice_cylinderMomentumShiftDiffeotopy (c : ℝ) (t : unitInterval) :
     (cylinderMomentumShiftDiffeotopy T c).timeSlice t =
       PaperLib.Symplectic.cylinderMomentumShift T ((t : ℝ) * c) := by
   ext z <;>
     (rw [Diffeotopy.timeSlice_apply, Diffeotopy.coe_apply,
       PaperLib.Symplectic.cylinderMomentumShift_apply]; rfl)
+
 @[simp, grind =] theorem final_cylinderMomentumShiftDiffeotopy (c : ℝ) :
     (cylinderMomentumShiftDiffeotopy T c).final =
       PaperLib.Symplectic.cylinderMomentumShift T c := by
   rw [Diffeotopy.final_def, timeSlice_cylinderMomentumShiftDiffeotopy,
     show ((1 : unitInterval) : ℝ) * c = c from one_mul c]
+
 theorem isSymplectic_cylinderMomentumShiftDiffeotopy (c : ℝ) :
     (cylinderMomentumShiftDiffeotopy T c).IsSymplectic
       (-mextDerivₗ (𝓘(ℝ).prod 𝓘(ℝ)) 1 (PaperLib.Symplectic.cylinderLiouvilleForm T)) :=
   fun t ↦ by
     rw [timeSlice_cylinderMomentumShiftDiffeotopy]
     exact PaperLib.Symplectic.cylinderMomentumShift_mem_diffeomorphStabilizer T ((t : ℝ) * c)
+
 /-- Every vertical momentum shift `PaperLib.Symplectic.cylinderMomentumShift T c` lies in the
 symplectic-isotopy subgroup of $(\mathbb{R}/T\mathbb{Z}) \times \mathbb{R}$. -/
 theorem cylinderMomentumShift_mem_symplecticIsotopySubgroup (c : ℝ) :
@@ -1444,6 +1448,7 @@ theorem cylinderMomentumShift_mem_symplecticIsotopySubgroup (c : ℝ) :
       (-mextDerivₗ (𝓘(ℝ).prod 𝓘(ℝ)) 1 (PaperLib.Symplectic.cylinderLiouvilleForm T)) :=
   ⟨cylinderMomentumShiftDiffeotopy T c, isSymplectic_cylinderMomentumShiftDiffeotopy T c,
     final_cylinderMomentumShiftDiffeotopy T c⟩
+
 /-- For any exact two-form $\sigma = -d\theta$, the flux group $\Gamma_{-d\theta}$ is trivial. -/
 theorem fluxGroup_neg_mextDerivₗ_eq_bot {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
@@ -1452,6 +1457,7 @@ theorem fluxGroup_neg_mextDerivₗ_eq_bot {E H M : Type*} [NormedAddCommGroup E]
   rw [eq_bot_iff]; rintro c ⟨Φ, hΦ, hfin, rfl⟩; rw [AddSubgroup.mem_bot]
   exact (PaperLib.Symplectic.Diffeotopy.final_mem_exactSymplectomorphismSubgroup_iff_flux_eq_zero
     Φ θ hΦ.final_mem).mp (hfin ▸ (PaperLib.Symplectic.exactSymplectomorphismSubgroup θ).one_mem)
+
 /-- For every $c \ne 0$, the vertical momentum shift $\psi_c(q, p) = (q, p + c)$ on
 $(\mathbb{R}/T\mathbb{Z}) \times \mathbb{R}$ is symplectically isotopic to the identity with
 nonzero descended flux, and therefore is **not** a Hamiltonian diffeomorphism. -/

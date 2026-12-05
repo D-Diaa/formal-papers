@@ -465,23 +465,39 @@ private structure CubeZeroRat where
 namespace CubeZeroRat
 
 private instance instZero : Zero CubeZeroRat := ⟨⟨0, 0⟩⟩
+
 private instance instAdd : Add CubeZeroRat := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 private instance instNeg : Neg CubeZeroRat := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 private instance instSub : Sub CubeZeroRat := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 private instance instMul : Mul CubeZeroRat := ⟨fun x y ↦ ⟨0, x.fst * y.fst⟩⟩
+
 private instance instSMulRat : SMul ℚ CubeZeroRat := ⟨fun r x ↦ ⟨r * x.fst, r * x.snd⟩⟩
 
 private theorem fst_zero : (0 : CubeZeroRat).fst = 0 := rfl
+
 private theorem snd_zero : (0 : CubeZeroRat).snd = 0 := rfl
+
 private theorem fst_add (x y : CubeZeroRat) : (x + y).fst = x.fst + y.fst := rfl
+
 private theorem snd_add (x y : CubeZeroRat) : (x + y).snd = x.snd + y.snd := rfl
+
 private theorem fst_neg (x : CubeZeroRat) : (-x).fst = -x.fst := rfl
+
 private theorem snd_neg (x : CubeZeroRat) : (-x).snd = -x.snd := rfl
+
 private theorem fst_sub (x y : CubeZeroRat) : (x - y).fst = x.fst - y.fst := rfl
+
 private theorem snd_sub (x y : CubeZeroRat) : (x - y).snd = x.snd - y.snd := rfl
+
 private theorem fst_mul (x y : CubeZeroRat) : (x * y).fst = 0 := rfl
+
 private theorem snd_mul (x y : CubeZeroRat) : (x * y).snd = x.fst * y.fst := rfl
+
 private theorem fst_smul (r : ℚ) (x : CubeZeroRat) : (r • x).fst = r * x.fst := rfl
+
 private theorem snd_smul (r : ℚ) (x : CubeZeroRat) : (r • x).snd = r * x.snd := rfl
 
 private instance instNonUnitalCommRing : NonUnitalCommRing CubeZeroRat where

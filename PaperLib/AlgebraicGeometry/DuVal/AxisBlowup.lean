@@ -66,21 +66,27 @@ section AxisBlowupChart
 /-- Polynomial coordinates of the `(i, j)` axis-blowup chart (`j ↦ X i * X j`, `k ↦ X k`). -/
 noncomputable def axisBlowupPoly (R : Type*) [CommSemiring R] (d : ℕ) (i j : Fin d) :
     Fin d → MvPolynomial (Fin d) R := fun k ↦ if k = j then X i * X j else X k
+
 theorem axisBlowupPoly_def (R : Type*) [CommSemiring R] (d : ℕ) (i j k : Fin d) :
     axisBlowupPoly R d i j k = if k = j then X i * X j else X k := by rfl
+
 @[simp] theorem axisBlowupPoly_target (R : Type*) [CommSemiring R] (d : ℕ) (i j : Fin d) :
     axisBlowupPoly R d i j j = X i * X j := by rw [axisBlowupPoly_def, ite_eq_left rfl]
+
 @[simp] theorem axisBlowupPoly_of_ne (R : Type*) [CommSemiring R] (d : ℕ) {i j k : Fin d}
     (h : k ≠ j) : axisBlowupPoly R d i j k = X k := by rw [axisBlowupPoly_def, ite_eq_right h]
 
 /-- `R`-algebra endomorphism of `R[X₀, …, X_{d-1}]` for the `(i, j)` axis-blowup chart. -/
 noncomputable def axisBlowupEnd (R : Type*) [CommSemiring R] (d : ℕ) (i j : Fin d) :
     MvPolynomial (Fin d) R →ₐ[R] MvPolynomial (Fin d) R := aeval (axisBlowupPoly R d i j)
+
 theorem axisBlowupEnd_def (R : Type*) [CommSemiring R] (d : ℕ) (i j : Fin d) :
     axisBlowupEnd R d i j = aeval (axisBlowupPoly R d i j) := by rfl
+
 @[simp] theorem axisBlowupEnd_X_target (R : Type*) [CommSemiring R] (d : ℕ) (i j : Fin d) :
     axisBlowupEnd R d i j (X j) = X i * X j := by
   rw [axisBlowupEnd_def, aeval_X, axisBlowupPoly_target]
+
 @[simp] theorem axisBlowupEnd_X_of_ne (R : Type*) [CommSemiring R] (d : ℕ) {i j k : Fin d}
     (h : k ≠ j) : axisBlowupEnd R d i j (X k) = X k := by
   rw [axisBlowupEnd_def, aeval_X, axisBlowupPoly_of_ne R d h]
@@ -88,10 +94,13 @@ theorem axisBlowupEnd_def (R : Type*) [CommSemiring R] (d : ℕ) (i j : Fin d) :
 /-- Point map `R^d → R^d` of the `(i, j)` axis-blowup chart (`j ↦ u i * u j`, `k ↦ u k`). -/
 def axisBlowupMap {R : Type*} [Mul R] (d : ℕ) (i j : Fin d) (u : Fin d → R) : Fin d → R :=
   fun k ↦ if k = j then u i * u j else u k
+
 theorem axisBlowupMap_def {R : Type*} [Mul R] (d : ℕ) (i j : Fin d) (u : Fin d → R) (k : Fin d) :
   axisBlowupMap d i j u k = if k = j then u i * u j else u k := by rfl
+
 @[simp] theorem axisBlowupMap_target {R : Type*} [Mul R] (d : ℕ) (i j : Fin d) (u : Fin d → R) :
     axisBlowupMap d i j u j = u i * u j := by rw [axisBlowupMap_def, ite_eq_left rfl]
+
 @[simp] theorem axisBlowupMap_of_ne {R : Type*} [Mul R] (d : ℕ) {i j k : Fin d} (h : k ≠ j)
     (u : Fin d → R) : axisBlowupMap d i j u k = u k := by rw [axisBlowupMap_def, ite_eq_right h]
 
@@ -148,8 +157,10 @@ inductive AxisBlowupLeaf : {d : ℕ} → AxisBlowupTree d → Type
 /-- Equivalence between leaves of `AxisBlowupTree.leaf` and `Unit`. -/
 def AxisBlowupLeaf.equivUnit {d : ℕ} : AxisBlowupLeaf (.leaf : AxisBlowupTree d) ≃ Unit :=
   ⟨fun _ ↦ (), fun _ ↦ .here, fun l ↦ by cases l; rfl, fun _ ↦ by rfl⟩
+
 @[simp] theorem AxisBlowupLeaf.equivUnit_apply {d : ℕ}
     (l : AxisBlowupLeaf (.leaf : AxisBlowupTree d)) : l.equivUnit = () := by rfl
+
 @[simp] theorem AxisBlowupLeaf.equivUnit_symm_apply {d : ℕ} (u : Unit) :
     (AxisBlowupLeaf.equivUnit (d := d)).symm u = .here := by rfl
 
@@ -159,16 +170,20 @@ def AxisBlowupLeaf.equivSum {d : ℕ} {i j : Fin d} {hij : i ≠ j} {L₁ L₂ :
   ⟨fun | .left l => Sum.inl l | .right r => Sum.inr r,
     fun | Sum.inl l => .left l | Sum.inr r => .right r,
     fun l ↦ by cases l <;> rfl, fun s ↦ by cases s <;> rfl⟩
+
 @[simp] theorem AxisBlowupLeaf.equivSum_left {d : ℕ} {i j : Fin d} {hij : i ≠ j}
     {L₁ L₂ : AxisBlowupTree d} (l : AxisBlowupLeaf L₁) :
     (AxisBlowupLeaf.left (hij := hij) (L₂ := L₂) l).equivSum = Sum.inl l := by rfl
+
 @[simp] theorem AxisBlowupLeaf.equivSum_right {d : ℕ} {i j : Fin d} {hij : i ≠ j}
     {L₁ L₂ : AxisBlowupTree d} (r : AxisBlowupLeaf L₂) :
     (AxisBlowupLeaf.right (hij := hij) (L₁ := L₁) r).equivSum = Sum.inr r := by rfl
+
 @[simp] theorem AxisBlowupLeaf.equivSum_symm_inl {d : ℕ} {i j : Fin d} {hij : i ≠ j}
     {L₁ L₂ : AxisBlowupTree d} (l : AxisBlowupLeaf L₁) :
     (AxisBlowupLeaf.equivSum (hij := hij) (L₁ := L₁) (L₂ := L₂)).symm (Sum.inl l) = .left l := by
   rfl
+
 @[simp] theorem AxisBlowupLeaf.equivSum_symm_inr {d : ℕ} {i j : Fin d} {hij : i ≠ j}
     {L₁ L₂ : AxisBlowupTree d} (r : AxisBlowupLeaf L₂) :
     (AxisBlowupLeaf.equivSum (hij := hij) (L₁ := L₁) (L₂ := L₂)).symm (Sum.inr r) = .right r := by
@@ -199,9 +214,11 @@ instance instNonemptyAxisBlowupLeaf {d : ℕ} (T : AxisBlowupTree d) : Nonempty 
   | .leaf, F => F .here
   | .branch i j hij L₁ L₂, F =>
     .branch i j hij (L₁.bind fun l ↦ F (.left l)) (L₂.bind fun r ↦ F (.right r))
+
 @[simp] theorem AxisBlowupTree.bind_leaf {d : ℕ}
     (F : AxisBlowupLeaf (.leaf : AxisBlowupTree d) → AxisBlowupTree d) :
     AxisBlowupTree.leaf.bind F = F .here := by rfl
+
 @[simp] theorem AxisBlowupTree.bind_branch {d : ℕ} (i j : Fin d) (hij : i ≠ j)
     (L₁ L₂ : AxisBlowupTree d) (F : AxisBlowupLeaf (.branch i j hij L₁ L₂) → AxisBlowupTree d) :
     (AxisBlowupTree.branch i j hij L₁ L₂).bind F =
@@ -252,6 +269,7 @@ def AxisBlowupLeaf.bindEquiv {d : ℕ} (T : AxisBlowupTree d)
     (F : AxisBlowupLeaf (.leaf : AxisBlowupTree d) → AxisBlowupTree d)
     (l' : AxisBlowupLeaf (F .here)) :
     AxisBlowupLeaf.bindEquiv (.leaf : AxisBlowupTree d) F l' = ⟨.here, l'⟩ := by rfl
+
 @[simp] theorem AxisBlowupLeaf.bindEquiv_leaf_symm_apply {d : ℕ}
     (F : AxisBlowupLeaf (.leaf : AxisBlowupTree d) → AxisBlowupTree d)
     (l' : AxisBlowupLeaf (F .here)) :
@@ -260,6 +278,7 @@ def AxisBlowupLeaf.bindEquiv {d : ℕ} (T : AxisBlowupTree d)
 /-- Elementary `d × d` exponent matrix replacing column `j` of `1` by `col i + col j`. -/
 def axisStepMatrix (d : ℕ) (i j : Fin d) : Matrix (Fin d) (Fin d) ℕ :=
   fun r s ↦ (if r = s then 1 else 0) + (if r = i ∧ s = j then 1 else 0)
+
 theorem axisStepMatrix_def (d : ℕ) (i j r s : Fin d) :
     axisStepMatrix d i j r s = (if r = s then 1 else 0) + (if r = i ∧ s = j then 1 else 0) := by rfl
 
@@ -268,10 +287,13 @@ def leafMatrix {d : ℕ} : (T : AxisBlowupTree d) → AxisBlowupLeaf T → Matri
   | .leaf, .here => 1
   | .branch i j _ L₁ _, .left l => axisStepMatrix d i j * leafMatrix L₁ l
   | .branch i j _ _ L₂, .right r => axisStepMatrix d j i * leafMatrix L₂ r
+
 @[simp] theorem leafMatrix_here {d : ℕ} : leafMatrix (.leaf : AxisBlowupTree d) .here = 1 := by rfl
+
 @[simp] theorem leafMatrix_left {d : ℕ} (i j : Fin d) (hij : i ≠ j) (L₁ L₂ : AxisBlowupTree d)
     (l : AxisBlowupLeaf L₁) :
     leafMatrix (.branch i j hij L₁ L₂) (.left l) = axisStepMatrix d i j * leafMatrix L₁ l := by rfl
+
 @[simp] theorem leafMatrix_right {d : ℕ} (i j : Fin d) (hij : i ≠ j) (L₁ L₂ : AxisBlowupTree d)
     (r : AxisBlowupLeaf L₂) :
     leafMatrix (.branch i j hij L₁ L₂) (.right r) = axisStepMatrix d j i * leafMatrix L₂ r := by rfl
@@ -295,8 +317,10 @@ theorem leafMatrix_bind {d : ℕ} (T : AxisBlowupTree d)
 /-- Formal Jacobian exponent `h_ℓ(s) = (∑_r (V_ℓ)_{r, s}) - 1` of leaf `l` at coordinate `s`. -/
 def leafJacExp {d : ℕ} (T : AxisBlowupTree d) (l : AxisBlowupLeaf T) (s : Fin d) : ℕ :=
   (∑ r : Fin d, leafMatrix T l r s) - 1
+
 theorem leafJacExp_def {d : ℕ} (T : AxisBlowupTree d) (l : AxisBlowupLeaf T) (s : Fin d) :
     leafJacExp T l s = (∑ r : Fin d, leafMatrix T l r s) - 1 := by rfl
+
 @[simp] theorem leafJacExp_here {d : ℕ} (s : Fin d) :
     leafJacExp (.leaf : AxisBlowupTree d) .here s = 0 := by simp [leafJacExp_def, Matrix.one_apply]
 
@@ -307,12 +331,15 @@ noncomputable def leafChartPoly (R : Type*) [CommSemiring R] {d : ℕ} :
   | .branch i j _ L₁ _, .left l => fun r ↦ aeval (leafChartPoly R L₁ l) (axisBlowupPoly R d j i r)
   | .branch i j _ _ L₂, .right r' =>
     fun r ↦ aeval (leafChartPoly R L₂ r') (axisBlowupPoly R d i j r)
+
 @[simp] theorem leafChartPoly_here (R : Type*) [CommSemiring R] {d : ℕ} :
     leafChartPoly R (.leaf : AxisBlowupTree d) .here = X := by rfl
+
 @[simp] theorem leafChartPoly_left (R : Type*) [CommSemiring R] {d : ℕ} (i j : Fin d) (hij : i ≠ j)
     (L₁ L₂ : AxisBlowupTree d) (l : AxisBlowupLeaf L₁) (r : Fin d) :
     leafChartPoly R (.branch i j hij L₁ L₂) (.left l) r =
       aeval (leafChartPoly R L₁ l) (axisBlowupPoly R d j i r) := by rfl
+
 @[simp] theorem leafChartPoly_right (R : Type*) [CommSemiring R] {d : ℕ} (i j : Fin d)
     (hij : i ≠ j) (L₁ L₂ : AxisBlowupTree d) (r' : AxisBlowupLeaf L₂) (r : Fin d) :
     leafChartPoly R (.branch i j hij L₁ L₂) (.right r') r =
@@ -363,21 +390,26 @@ theorem leafChartPoly_eq_prod_X_pow (R : Type*) [CommSemiring R] {d : ℕ} (T : 
 noncomputable def leafChartEnd (R : Type*) [CommSemiring R] {d : ℕ} (T : AxisBlowupTree d)
     (l : AxisBlowupLeaf T) : MvPolynomial (Fin d) R →ₐ[R] MvPolynomial (Fin d) R :=
   aeval (leafChartPoly R T l)
+
 theorem leafChartEnd_def (R : Type*) [CommSemiring R] {d : ℕ} (T : AxisBlowupTree d)
     (l : AxisBlowupLeaf T) : leafChartEnd R T l = aeval (leafChartPoly R T l) := by rfl
 
 /-- Monomial point map `π_ℓ : R^d → R^d` associated with leaf `l` of `T`. -/
 def leafChartMap {R : Type*} [CommMonoid R] {d : ℕ} (T : AxisBlowupTree d) (l : AxisBlowupLeaf T)
     (u : Fin d → R) : Fin d → R := fun r ↦ ∏ s : Fin d, u s ^ leafMatrix T l r s
+
 theorem leafChartMap_def {R : Type*} [CommMonoid R] {d : ℕ} (T : AxisBlowupTree d)
     (l : AxisBlowupLeaf T) (u : Fin d → R) (r : Fin d) :
     leafChartMap T l u r = ∏ s : Fin d, u s ^ leafMatrix T l r s := by rfl
+
 @[simp] theorem leafChartMap_here {R : Type*} [CommMonoid R] {d : ℕ} (u : Fin d → R) :
     leafChartMap (.leaf : AxisBlowupTree d) .here u = u := funext (prod_pow_one_matrix u)
+
 theorem leafChartMap_left {R : Type*} [CommMonoid R] {d : ℕ} (i j : Fin d) (hij : i ≠ j)
     (L₁ L₂ : AxisBlowupTree d) (l : AxisBlowupLeaf L₁) (u : Fin d → R) :
     leafChartMap (.branch i j hij L₁ L₂) (.left l) u = axisBlowupMap d j i (leafChartMap L₁ l u) :=
   prod_mul_axisStep i j (leafMatrix L₁ l) u
+
 theorem leafChartMap_right {R : Type*} [CommMonoid R] {d : ℕ} (i j : Fin d) (hij : i ≠ j)
     (L₁ L₂ : AxisBlowupTree d) (r' : AxisBlowupLeaf L₂) (u : Fin d → R) :
     leafChartMap (.branch i j hij L₁ L₂) (.right r') u =

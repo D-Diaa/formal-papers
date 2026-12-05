@@ -59,9 +59,11 @@ section PlinthAndInnatelyTransitive
 acting pretransitively on $\Omega$. -/
 def IsPlinth {G : Type*} (Ω : Type*) [Group G] [MulAction G Ω] (M : Subgroup G) : Prop :=
   PaperLib.Subgroup.IsMinimalNormal M ∧ IsPretransitive M Ω
+
 /-- Definitional equality unfolding `MulAction.IsPlinth`. -/
 theorem isPlinth_def {G : Type*} (Ω : Type*) [Group G] [MulAction G Ω] (M : Subgroup G) :
     IsPlinth Ω M = (PaperLib.Subgroup.IsMinimalNormal M ∧ IsPretransitive M Ω) := rfl
+
 /-- Characterization of `MulAction.IsPlinth` as minimal normality together with pretransitivity. -/
 @[simp, grind =] lemma isPlinth_iff {G : Type*} (Ω : Type*) [Group G] [MulAction G Ω]
     {M : Subgroup G} :
@@ -72,18 +74,24 @@ variable {G Ω : Type*} [Group G] [MulAction G Ω] {M : Subgroup G}
 
 /-- Every plinth of $(G, \Omega)$ is a minimal normal subgroup of $G$. -/
 theorem IsPlinth.isMinimalNormal (hM : IsPlinth Ω M) : PaperLib.Subgroup.IsMinimalNormal M := hM.1
+
 /-- Every plinth of $(G, \Omega)$ is normal in $G$. -/
 theorem IsPlinth.normal (hM : IsPlinth Ω M) : M.Normal := hM.1.normal
+
 /-- Every plinth of $(G, \Omega)$ is nontrivial ($M \neq \bot$). -/
 theorem IsPlinth.ne_bot (hM : IsPlinth Ω M) : M ≠ ⊥ := hM.1.ne_bot
+
 /-- Every plinth of $(G, \Omega)$ acts pretransitively on $\Omega$. -/
 theorem IsPlinth.isPretransitive (hM : IsPlinth Ω M) : IsPretransitive M Ω := hM.2
+
 /-- Every plinth of $(G, \Omega)$ is contained in $\mathrm{Soc}(G)$. -/
 theorem IsPlinth.le_socle (hM : IsPlinth Ω M) : M ≤ Subgroup.socle G :=
   Subgroup.le_socle_of_isMinimalNormal hM.1
+
 /-- Any action admitting a plinth is pretransitive. -/
 theorem IsPlinth.isPretransitive_ambient (hM : IsPlinth Ω M) : IsPretransitive G Ω :=
   ⟨fun x y ↦ let ⟨m, hm⟩ := hM.2.exists_smul_eq x y; ⟨m.1, hm⟩⟩
+
 /-- If a finite group $G$ admits a plinth on nonempty $\Omega$, then $\Omega$ is finite. -/
 theorem IsPlinth.finite_carrier [Finite G] [Nonempty Ω] (hM : IsPlinth Ω M) : Finite Ω :=
   let ⟨ω⟩ := ‹Nonempty Ω›
@@ -119,10 +127,12 @@ end PlinthAccessors
 class IsInnatelyTransitive (G Ω : Type*) [Group G] [MulAction G Ω] : Prop where
   /-- Existence of a plinth of $(G, \Omega)$. -/
   exists_isPlinth : ∃ M : Subgroup G, IsPlinth Ω M
+
 /-- Characterization of `MulAction.IsInnatelyTransitive` as existence of a plinth. -/
 @[simp, grind =] lemma isInnatelyTransitive_iff (G Ω : Type*) [Group G] [MulAction G Ω] :
     IsInnatelyTransitive G Ω ↔ ∃ M : Subgroup G, IsPlinth Ω M :=
   ⟨fun h ↦ h.exists_isPlinth, fun h ↦ ⟨h⟩⟩
+
 /-- Equational unfolding of `MulAction.IsInnatelyTransitive`. -/
 theorem isInnatelyTransitive_def (G Ω : Type*) [Group G] [MulAction G Ω] :
     IsInnatelyTransitive G Ω = ∃ M : Subgroup G, IsPlinth Ω M :=
@@ -132,6 +142,7 @@ theorem isInnatelyTransitive_def (G Ω : Type*) [Group G] [MulAction G Ω] :
 theorem IsInnatelyTransitive.isPretransitive (G Ω : Type*) [Group G] [MulAction G Ω]
     [h : IsInnatelyTransitive G Ω] : IsPretransitive G Ω :=
   let ⟨_, hM⟩ := h.exists_isPlinth; hM.isPretransitive_ambient
+
 /-- If finite $G$ acts innately transitively on nonempty $\Omega$, then $\Omega$ is finite. -/
 theorem IsInnatelyTransitive.finite_carrier {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω]
     [Nonempty Ω] [h : IsInnatelyTransitive G Ω] : Finite Ω :=
@@ -143,6 +154,7 @@ theorem IsPermActionEquiv.isInnatelyTransitive {G₁ Ω₁ G₂ Ω₂ : Type*} [
     [h : IsInnatelyTransitive G₁ Ω₁] : IsInnatelyTransitive G₂ Ω₂ :=
   let ⟨eG, eΩ, hsmul⟩ := heq; let ⟨M, hM⟩ := h.exists_isPlinth
   ⟨⟨M.map eG.toMonoidHom, hM.map_of_equiv eG eΩ hsmul⟩⟩
+
 /-- Permutationally equivalent actions are simultaneously innately transitive. -/
 theorem IsPermActionEquiv.isInnatelyTransitive_iff {G₁ Ω₁ G₂ Ω₂ : Type*} [Group G₁]
     [MulAction G₁ Ω₁] [Group G₂] [MulAction G₂ Ω₂] (heq : IsPermActionEquiv G₁ Ω₁ G₂ Ω₂) :
@@ -158,6 +170,7 @@ theorem IsQuasiPreprimitive.toIsInnatelyTransitive {G Ω : Type*} [Group G] [Fin
   obtain ⟨M, hM, _⟩ :=
     Subgroup.exists_isMinimalNormal_le_of_normal_of_ne_bot (G := G) (K := ⊤) top_ne_bot
   exact ⟨⟨M, hM, hQ'.2 M hM.normal hM.ne_bot⟩⟩
+
 /-- Every finite faithful primitive action on a nontrivial carrier is innately transitive. -/
 theorem IsPreprimitive.toIsInnatelyTransitive {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω]
     [FaithfulSMul G Ω] [Nontrivial Ω] [IsPreprimitive G Ω] : IsInnatelyTransitive G Ω :=
@@ -187,17 +200,20 @@ private lemma eq_of_le_of_isPretransitive_of_isSemiregular [Nonempty Ω] {H C : 
 theorem IsPlinth.isSemiregular_centralizer [FaithfulSMul G Ω] {M : Subgroup G} (hM : IsPlinth Ω M) :
     IsSemiregular (Subgroup.centralizer (M : Set G)) Ω :=
   have := hM.2; isSemiregular_centralizer_of_isPretransitive
+
 /-- For finite faithful $G$ on nonempty $\Omega$, any plinth $M$ satisfies
 $|C_G(M)| \le |\Omega|$. -/
 theorem IsPlinth.natCard_centralizer_le_carrier [Finite G] [FaithfulSMul G Ω] [Nonempty Ω]
     {M : Subgroup G} (hM : IsPlinth Ω M) :
     Nat.card (Subgroup.centralizer (M : Set G)) ≤ Nat.card Ω :=
   have := hM.finite_carrier; hM.isSemiregular_centralizer.natCard_le
+
 /-- For finite $G$ and nonempty $\Omega$, any plinth $M$ satisfies $|\Omega| \le |M|$. -/
 theorem IsPlinth.natCard_carrier_le [Finite G] [Nonempty Ω] {M : Subgroup G} (hM : IsPlinth Ω M) :
     Nat.card Ω ≤ Nat.card M :=
   let ⟨ω⟩ := ‹Nonempty Ω›
   Nat.card_le_card_of_surjective (fun m : M ↦ m • ω) (hM.2.exists_smul_eq ω)
+
 /-- For finite faithful $G$ on nonempty $\Omega$, any plinth $M$ satisfies $|C_G(M)| \le |M|$. -/
 theorem IsPlinth.natCard_centralizer_le [Finite G] [FaithfulSMul G Ω] [Nonempty Ω] {M : Subgroup G}
     (hM : IsPlinth Ω M) : Nat.card (Subgroup.centralizer (M : Set G)) ≤ Nat.card M :=
@@ -207,15 +223,18 @@ theorem IsPlinth.natCard_centralizer_le [Finite G] [FaithfulSMul G Ω] [Nonempty
 theorem le_centralizer_of_isPlinth_of_ne {M N : Subgroup G} (hM : IsPlinth Ω M) (hN : IsPlinth Ω N)
     (hMN : M ≠ N) : M ≤ Subgroup.centralizer (N : Set G) :=
   hN.1.le_centralizer_of_ne hM.1 hMN.symm
+
 /-- Distinct plinths $M \neq N$ commute elementwise: $[M, N] = \bot$. -/
 theorem commutator_eq_bot_of_isPlinth_of_ne {M N : Subgroup G} (hM : IsPlinth Ω M)
     (hN : IsPlinth Ω N) (hMN : M ≠ N) : ⁅M, N⁆ = ⊥ :=
   hM.1.commutator_eq_bot_of_ne hN.1 hMN
+
 /-- In a faithful action on nonempty $\Omega$, distinct plinths $M \neq N$ both act regularly. -/
 theorem isRegular_of_isPlinth_of_ne [FaithfulSMul G Ω] [Nonempty Ω] {M N : Subgroup G}
     (hM : IsPlinth Ω M) (hN : IsPlinth Ω N) (hMN : M ≠ N) : IsRegular M Ω ∧ IsRegular N Ω :=
   have := hM.2; have := hN.2
   isRegular_of_isPretransitive_of_le_centralizer (le_centralizer_of_isPlinth_of_ne hN hM hMN.symm)
+
 /-- In a faithful action on nonempty $\Omega$, distinct plinths $M \neq N$ satisfy
 $C_G(M) = N$. -/
 theorem centralizer_eq_of_isPlinth_of_ne [FaithfulSMul G Ω] [Nonempty Ω] {M N : Subgroup G}
@@ -224,6 +243,7 @@ theorem centralizer_eq_of_isPlinth_of_ne [FaithfulSMul G Ω] [Nonempty Ω] {M N 
   have := hN.2
   (eq_of_le_of_isPretransitive_of_isSemiregular (le_centralizer_of_isPlinth_of_ne hN hM hMN.symm)
     hM.isSemiregular_centralizer).symm
+
 /-- In a faithful action on nonempty $\Omega$, distinct plinths $M \neq N$ satisfy
 $|M| = |\Omega|$ and $|N| = |\Omega|$. -/
 theorem natCard_eq_of_isPlinth_of_ne [FaithfulSMul G Ω] [Nonempty Ω] {M N : Subgroup G}
@@ -231,6 +251,7 @@ theorem natCard_eq_of_isPlinth_of_ne [FaithfulSMul G Ω] [Nonempty Ω] {M N : Su
     Nat.card M = Nat.card Ω ∧ Nat.card N = Nat.card Ω :=
   let ⟨hRegM, hRegN⟩ := isRegular_of_isPlinth_of_ne hM hN hMN
   ⟨hRegM.natCard_eq, hRegN.natCard_eq⟩
+
 /-- In a faithful action on nonempty $\Omega$, distinct plinths $M \neq N$ are nonabelian. -/
 theorem not_isMulCommutative_of_isPlinth_of_ne [FaithfulSMul G Ω] [Nonempty Ω] {M N : Subgroup G}
     (hM : IsPlinth Ω M) (hN : IsPlinth Ω N) (hMN : M ≠ N) : ¬ IsMulCommutative M := fun hC ↦ by
@@ -239,12 +260,14 @@ theorem not_isMulCommutative_of_isPlinth_of_ne [FaithfulSMul G Ω] [Nonempty Ω]
       congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : M) ⟨m, hm⟩)
   rw [centralizer_eq_of_isPlinth_of_ne hM hN hMN] at hle
   exact hMN ((hN.1.eq_bot_or_eq_self hM.normal hle).resolve_left hM.ne_bot)
+
 /-- In a faithful action on nonempty $\Omega$, distinct plinths $M \neq N$ have trivial center
 $Z(M) = \bot$. -/
 theorem center_eq_bot_of_isPlinth_of_ne [FaithfulSMul G Ω] [Nonempty Ω] {M N : Subgroup G}
     (hM : IsPlinth Ω M) (hN : IsPlinth Ω N) (hMN : M ≠ N) : Subgroup.center M = ⊥ :=
   (hM.1.isMulCommutative_or_isPerfect_and_center_eq_bot.resolve_left
     (not_isMulCommutative_of_isPlinth_of_ne hM hN hMN)).2
+
 /-- **At-most-two-plinths bound**: in a faithful action on nonempty $\Omega$, if $M \neq N$ are
 distinct plinths, then every plinth $K$ equals $M$ or $N$. -/
 theorem eq_or_eq_of_isPlinth [FaithfulSMul G Ω] [Nonempty Ω] {M N K : Subgroup G}
@@ -323,6 +346,7 @@ theorem isPreprimitive_of_isPlinth_of_ne [Nontrivial Ω] {M N : Subgroup G} (hM 
 theorem isQuasiPreprimitive_of_isPlinth_of_ne [Nontrivial Ω] {M N : Subgroup G} (hM : IsPlinth Ω M)
     (hN : IsPlinth Ω N) (hMN : M ≠ N) : IsQuasiPreprimitive G Ω :=
   have := isPreprimitive_of_isPlinth_of_ne hM hN hMN; IsPreprimitive.isQuasiPreprimitive
+
 /-- For finite faithful $G$ on nontrivial $\Omega$ with distinct plinths $M \neq N$, every minimal
 normal subgroup of $G$ equals $M$ or $N$. -/
 theorem eq_or_eq_of_isMinimalNormal_of_isPlinth_of_ne [Finite G] [FaithfulSMul G Ω] [Nontrivial Ω]
@@ -330,6 +354,7 @@ theorem eq_or_eq_of_isMinimalNormal_of_isPlinth_of_ne [Finite G] [FaithfulSMul G
     (hL : PaperLib.Subgroup.IsMinimalNormal L) : L = M ∨ L = N :=
   have := isQuasiPreprimitive_of_isPlinth_of_ne hM hN hMN
   eq_or_eq_of_isMinimalNormal Ω hM.1 hN.1 hMN hL
+
 /-- For finite faithful $G$ on nontrivial $\Omega$ with distinct plinths $M \neq N$,
 $\mathrm{Soc}(G) = M \sqcup N$. -/
 theorem socle_eq_sup_of_isPlinth_of_ne [Finite G] [FaithfulSMul G Ω] [Nontrivial Ω]
@@ -337,6 +362,7 @@ theorem socle_eq_sup_of_isPlinth_of_ne [Finite G] [FaithfulSMul G Ω] [Nontrivia
     Subgroup.socle G = M ⊔ N :=
   have := isQuasiPreprimitive_of_isPlinth_of_ne hM hN hMN
   socle_eq_sup_of_isMinimalNormal_of_ne Ω hM.1 hN.1 hMN
+
 /-- For finite faithful $G$ on nontrivial $\Omega$ with distinct plinths $M \neq N$,
 $\mathrm{Soc}(G) \simeq^* M \times N$. -/
 theorem nonempty_prodMulEquiv_socle_of_isPlinth_of_ne [Finite G] [FaithfulSMul G Ω] [Nontrivial Ω]
@@ -390,6 +416,7 @@ theorem two_plinths_structure [Finite G] [FaithfulSMul G Ω] [Nontrivial Ω] {M 
 theorem IsPlinth.isRegular_of_isMulCommutative [FaithfulSMul G Ω] [Nonempty Ω] {M : Subgroup G}
     (hM : IsPlinth Ω M) [IsMulCommutative M] : IsRegular M Ω :=
   have := hM.2; isRegular_of_isPretransitive_of_isMulCommutative
+
 /-- Any abelian plinth $M$ of a faithful action on nonempty $\Omega$ is self-centralizing:
 $C_G(M) = M$. -/
 theorem IsPlinth.centralizer_eq_self_of_isMulCommutative [FaithfulSMul G Ω] [Nonempty Ω]
@@ -400,6 +427,7 @@ theorem IsPlinth.centralizer_eq_self_of_isMulCommutative [FaithfulSMul G Ω] [No
     Subgroup.mem_centralizer_iff.mpr fun x hx ↦
       congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : M) ⟨m, hm⟩)
   exact (eq_of_le_of_isPretransitive_of_isSemiregular hle hM.isSemiregular_centralizer).symm
+
 /-- Every nontrivial normal subgroup $K \trianglelefteq G$ contains any abelian plinth $M$ of a
 faithful action on nonempty $\Omega$. -/
 theorem IsPlinth.le_of_normal_of_ne_bot_of_isMulCommutative [FaithfulSMul G Ω] [Nonempty Ω]
@@ -413,6 +441,7 @@ theorem IsPlinth.le_of_normal_of_ne_bot_of_isMulCommutative [FaithfulSMul G Ω] 
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp (le_bot_iff.mp <| (inf_comm K M ▸ hinf) ▸
       le_inf (Subgroup.commutator_le_left K M) (Subgroup.commutator_le_right K M))
   exact hKne ((inf_eq_right.mpr hKle).symm.trans hinf)
+
 /-- An abelian plinth $M$ of a faithful action on nonempty $\Omega$ is the unique minimal normal
 subgroup of $G$. -/
 theorem IsPlinth.eq_of_isMinimalNormal_of_isMulCommutative [FaithfulSMul G Ω] [Nonempty Ω]
@@ -421,12 +450,14 @@ theorem IsPlinth.eq_of_isMinimalNormal_of_isMulCommutative [FaithfulSMul G Ω] [
   (hK.eq_bot_or_eq_self hM.normal
     (hM.le_of_normal_of_ne_bot_of_isMulCommutative hK.normal hK.ne_bot)).resolve_left hM.ne_bot
     |>.symm
+
 /-- An abelian plinth $M$ of a faithful action on nonempty $\Omega$ equals $\mathrm{Soc}(G)$. -/
 theorem IsPlinth.socle_eq_of_isMulCommutative [FaithfulSMul G Ω] [Nonempty Ω] {M : Subgroup G}
     (hM : IsPlinth Ω M) [IsMulCommutative M] : Subgroup.socle G = M :=
   le_antisymm
     (Subgroup.socle_le_iff.mpr fun _ hK ↦ (hM.eq_of_isMinimalNormal_of_isMulCommutative hK).le)
     hM.le_socle
+
 /-- In a faithful action on nontrivial $\Omega$, existence of an abelian plinth forces $(G, \Omega)$
 to be quasiprimitive. -/
 theorem IsPlinth.isQuasiPreprimitive_of_isMulCommutative [FaithfulSMul G Ω] [Nontrivial Ω]
@@ -437,6 +468,7 @@ theorem IsPlinth.isQuasiPreprimitive_of_isMulCommutative [FaithfulSMul G Ω] [No
     exact ⟨x.1, y.1, fun hEq ↦ hxy (Subtype.ext hEq)⟩
   · have hMK : M ≤ K := hM.le_of_normal_of_ne_bot_of_isMulCommutative hKn hKne
     exact ⟨fun x y ↦ let ⟨m, hm⟩ := hM.2.exists_smul_eq x y; ⟨⟨m.1, hMK m.2⟩, hm⟩⟩
+
 /-- For finite faithful $G$ on nonempty $\Omega$, any abelian plinth $M$ is elementary abelian of
 prime-power order $|\Omega| = p^d$. -/
 theorem IsPlinth.exists_elementaryAbelian_of_isMulCommutative [Finite G] [FaithfulSMul G Ω]
@@ -450,6 +482,7 @@ theorem IsPlinth.exists_elementaryAbelian_of_isMulCommutative [Finite G] [Faithf
     rw [← hM.isRegular_of_isMulCommutative.natCard_eq, Nat.card_congr e.toEquiv, Nat.card_fun,
       Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, Nat.card_fin]
   exact ⟨p, d, hp, hd, ⟨e⟩, hcard⟩
+
 /-- For finite faithful $G$ on nontrivial $\Omega$, existence of an abelian plinth forces
 $(G, \Omega)$ to be of holomorph affine type `MulAction.IsHolomorphAffine`. -/
 theorem IsPlinth.isHolomorphAffine_of_isMulCommutative [Finite G] [FaithfulSMul G Ω] [Nontrivial Ω]
@@ -459,6 +492,7 @@ theorem IsPlinth.isHolomorphAffine_of_isMulCommutative [Finite G] [FaithfulSMul 
   obtain ⟨p, d, hp, hd, ⟨e⟩, hcard⟩ := hM.exists_elementaryAbelian_of_isMulCommutative
   exact PraegerSocle.isHolomorphAffine_of_comm_socle (hSoc ▸ hM.1)
     (hSoc ▸ hM.isRegular_of_isMulCommutative) hp hd ((MulEquiv.subgroupCongr hSoc).trans e) hcard
+
 /-- For finite faithful $G$ on nontrivial $\Omega$, existence of an abelian plinth forces
 $(G, \Omega)$ to be primitive. -/
 theorem IsPlinth.isPreprimitive_of_isMulCommutative [Finite G] [FaithfulSMul G Ω] [Nontrivial Ω]
@@ -556,11 +590,13 @@ variable {G : Type*} [Group G]
 def IsChiefFactor (L K : Subgroup G) : Prop :=
   L.Normal ∧ K.Normal ∧ L < K ∧
     ∀ N : Subgroup G, N.Normal → L ≤ N → N ≤ K → N = L ∨ N = K
+
 /-- Definitional equality unfolding `Subgroup.IsChiefFactor`. -/
 theorem isChiefFactor_def (L K : Subgroup G) :
     IsChiefFactor L K =
       (L.Normal ∧ K.Normal ∧ L < K ∧
         ∀ N : Subgroup G, N.Normal → L ≤ N → N ≤ K → N = L ∨ N = K) := rfl
+
 /-- Characterization of `Subgroup.IsChiefFactor L K`. -/
 @[simp, grind =] lemma isChiefFactor_iff {L K : Subgroup G} :
     IsChiefFactor L K ↔
@@ -569,12 +605,16 @@ theorem isChiefFactor_def (L K : Subgroup G) :
 
 /-- Normality of the bottom subgroup $L$ in a chief factor $K / L$. -/
 theorem IsChiefFactor.normal_left {L K : Subgroup G} (h : IsChiefFactor L K) : L.Normal := h.1
+
 /-- Normality of the top subgroup $K$ in a chief factor $K / L$. -/
 theorem IsChiefFactor.normal_right {L K : Subgroup G} (h : IsChiefFactor L K) : K.Normal := h.2.1
+
 /-- Strict inclusion $L < K$ in a chief factor $K / L$. -/
 theorem IsChiefFactor.lt {L K : Subgroup G} (h : IsChiefFactor L K) : L < K := h.2.2.1
+
 /-- Inclusion $L \le K$ in a chief factor $K / L$. -/
 theorem IsChiefFactor.le {L K : Subgroup G} (h : IsChiefFactor L K) : L ≤ K := h.2.2.1.le
+
 /-- Any normal subgroup between $L$ and $K$ in a chief factor $K / L$ equals $L$ or $K$. -/
 theorem IsChiefFactor.eq_left_or_eq_right {L K N : Subgroup G} (h : IsChiefFactor L K)
     (hN : N.Normal) (hLN : L ≤ N) (hNK : N ≤ K) : N = L ∨ N = K := h.2.2.2 N hN hLN hNK
@@ -757,6 +797,7 @@ theorem exists_isPlinth_le_of_isChiefFactor_of_card_le {M L K : Subgroup G} (hM 
     ∃ P : Subgroup G, IsPlinth Ω P ∧ P ≤ K :=
   (le_or_eq_centralizer_of_isChiefFactor_of_card_le hM hLK hcard).elim
     (fun hMK ↦ ⟨M, hM, hMK⟩) (fun h ↦ ⟨K, h.2.2.1, le_rfl⟩)
+
 /-- Chief-factor plinth containment when $K / L \simeq^* M$. -/
 theorem exists_isPlinth_le_of_isChiefFactor_mulEquiv {M L K : Subgroup G} (hM : IsPlinth Ω M)
     (hLK : Subgroup.IsChiefFactor L K)
@@ -765,6 +806,7 @@ theorem exists_isPlinth_le_of_isChiefFactor_mulEquiv {M L K : Subgroup G} (hM : 
     ∃ P : Subgroup G, IsPlinth Ω P ∧ P ≤ K :=
   let _ : L.Normal := hLK.normal_left; let ⟨e⟩ := e
   exists_isPlinth_le_of_isChiefFactor_of_card_le hM hLK (Nat.card_congr e.toEquiv).symm.le
+
 /-- Chief-factor plinth containment when both a plinth $M$ and the chief factor $K / L$ are
 isomorphic to $\mathrm{Fin}\,s \to T$. -/
 theorem exists_isPlinth_le_of_isChiefFactor_finPi_mulEquiv {T : Type*} [Group T] {s : ℕ}
@@ -775,6 +817,7 @@ theorem exists_isPlinth_le_of_isChiefFactor_finPi_mulEquiv {T : Type*} [Group T]
     ∃ P : Subgroup G, IsPlinth Ω P ∧ P ≤ K :=
   let _ : L.Normal := hLK.normal_left; let ⟨eM⟩ := eM; let ⟨eQ⟩ := eQ
   exists_isPlinth_le_of_isChiefFactor_mulEquiv hM hLK ⟨eQ.trans eM.symm⟩
+
 /-- When $(G, \Omega)$ has a unique plinth $M$, any chief factor $K / L$ with $|M| \le |K / L|$
 satisfies $M \le K$. -/
 theorem le_of_isChiefFactor_of_unique_isPlinth {M L K : Subgroup G} (hM : IsPlinth Ω M)
@@ -783,6 +826,7 @@ theorem le_of_isChiefFactor_of_unique_isPlinth {M L K : Subgroup G} (hM : IsPlin
       Nat.card M ≤ Nat.card (↥K ⧸ L.subgroupOf K)) : M ≤ K :=
   let ⟨P, hP, hPK⟩ := exists_isPlinth_le_of_isChiefFactor_of_card_le hM hLK hcard
   huniq P hP ▸ hPK
+
 /-- When $(G, \Omega)$ has a unique plinth $M$, any chief factor $K / L \simeq^* M$ satisfies
 $M \le K$. -/
 theorem le_of_isChiefFactor_mulEquiv_of_unique_isPlinth {M L K : Subgroup G} (hM : IsPlinth Ω M)

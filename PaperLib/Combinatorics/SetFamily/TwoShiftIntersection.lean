@@ -488,10 +488,13 @@ end FranklLeftCompressed
 section AhlswedeKhachatrianSubTwo
 
 private def akS (n k : ℕ) : Finset (Fin n) := univ.filter fun x : Fin n ↦ x.val < k - 2
+
 private def akM (n k : ℕ) : Finset (Fin n) :=
   univ.filter fun x : Fin n ↦ k - 2 ≤ x.val ∧ x.val < k
+
 private def akP (n k : ℕ) : Finset (Fin n) :=
   univ.filter fun x : Fin n ↦ k ≤ x.val ∧ x.val < k + 2
+
 private def akQ (n k : ℕ) : Finset (Fin n) := univ.filter fun x : Fin n ↦ k + 2 ≤ x.val
 
 private def akBlock (n k : ℕ) (ℒ : Finset (Finset (Fin n))) (s m p z : ℕ) :

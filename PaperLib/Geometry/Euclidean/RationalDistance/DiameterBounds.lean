@@ -47,6 +47,7 @@ namespace PaperLib.EuclideanGeometry
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
 
 @[simp] private lemma vec2_zero (x y : ℝ) : (!₂[x, y] : R2) 0 = x := rfl
+
 @[simp] private lemma vec2_one (x y : ℝ) : (!₂[x, y] : R2) 1 = y := rfl
 
 private lemma r2_dist_sq (u v : R2) : dist u v ^ 2 = (u 0 - v 0) ^ 2 + (u 1 - v 1) ^ 2 := by

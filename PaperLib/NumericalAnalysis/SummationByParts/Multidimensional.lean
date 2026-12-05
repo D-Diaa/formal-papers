@@ -68,29 +68,39 @@ theorem evalMvPoly_def {d : ℕ} (P : MvPolynomial (Fin d) ℝ) (x : EuclideanSp
 
 @[simp, grind =] theorem evalMvPoly_zero {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     evalMvPoly (0 : MvPolynomial (Fin d) ℝ) x = 0 := by simp [evalMvPoly]
+
 @[simp, grind =] theorem evalMvPoly_one {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     evalMvPoly (1 : MvPolynomial (Fin d) ℝ) x = 1 := by simp [evalMvPoly]
+
 @[simp, grind =] theorem evalMvPoly_C {d : ℕ} (r : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     evalMvPoly (MvPolynomial.C r : MvPolynomial (Fin d) ℝ) x = r := by simp [evalMvPoly]
+
 @[simp, grind =] theorem evalMvPoly_X {d : ℕ} (i : Fin d) (x : EuclideanSpace ℝ (Fin d)) :
     evalMvPoly (MvPolynomial.X i : MvPolynomial (Fin d) ℝ) x = x i := by simp [evalMvPoly]
+
 @[simp, grind =] theorem evalMvPoly_add {d : ℕ} (P Q : MvPolynomial (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     evalMvPoly (P + Q) x = evalMvPoly P x + evalMvPoly Q x := by simp [evalMvPoly]
+
 @[simp, grind =] theorem evalMvPoly_sub {d : ℕ} (P Q : MvPolynomial (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     evalMvPoly (P - Q) x = evalMvPoly P x - evalMvPoly Q x := by simp [evalMvPoly]
+
 @[simp, grind =] theorem evalMvPoly_neg {d : ℕ} (P : MvPolynomial (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : evalMvPoly (-P) x = -evalMvPoly P x := by simp [evalMvPoly]
+
 @[simp, grind =] theorem evalMvPoly_mul {d : ℕ} (P Q : MvPolynomial (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     evalMvPoly (P * Q) x = evalMvPoly P x * evalMvPoly Q x := by simp [evalMvPoly]
+
 @[simp, grind =] theorem evalMvPoly_smul {d : ℕ} (r : ℝ) (P : MvPolynomial (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     evalMvPoly (r • P) x = r * evalMvPoly P x := by simp [evalMvPoly]
+
 @[simp, grind =] theorem evalMvPoly_pow {d : ℕ} (P : MvPolynomial (Fin d) ℝ) (n : ℕ)
     (x : EuclideanSpace ℝ (Fin d)) :
     evalMvPoly (P ^ n) x = evalMvPoly P x ^ n := by simp [evalMvPoly]
+
 @[simp, grind =] theorem evalMvPoly_sum {d : ℕ} {ι : Type*} (s : Finset ι)
     (f : ι → MvPolynomial (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     evalMvPoly (∑ j ∈ s, f j) x = ∑ j ∈ s, evalMvPoly (f j) x := by simp [evalMvPoly]
@@ -267,7 +277,9 @@ theorem isFinitePerimeterDomain_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin
 namespace IsFinitePerimeterDomain
 variable {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
 theorem measurableSet (h : IsFinitePerimeterDomain Ω) : MeasurableSet Ω := h.1
+
 theorem isBounded (h : IsFinitePerimeterDomain Ω) : Bornology.IsBounded Ω := h.2.1
+
 theorem perimeter_lt_top (h : IsFinitePerimeterDomain Ω) :
     TauCeti.perimeter volume (⊤ : Opens (EuclideanSpace ℝ (Fin d))) Ω < ⊤ := h.2.2
 end IsFinitePerimeterDomain
@@ -545,29 +557,39 @@ theorem mvNodalEval_def {d n_q : ℕ} (X : Fin n_q → EuclideanSpace ℝ (Fin d
 @[simp, grind =] theorem mvNodalEval_apply {d n_q : ℕ}
     (X : Fin n_q → EuclideanSpace ℝ (Fin d)) (P : MvPolynomial (Fin d) ℝ) (q : Fin n_q) :
     mvNodalEval X P q = evalMvPoly P (X q) := rfl
+
 @[simp, grind =] theorem mvNodalEval_zero {d n_q : ℕ} (X : Fin n_q → EuclideanSpace ℝ (Fin d)) :
     mvNodalEval X (0 : MvPolynomial (Fin d) ℝ) = 0 := by ext q; simp
+
 @[simp, grind =] theorem mvNodalEval_one {d n_q : ℕ} (X : Fin n_q → EuclideanSpace ℝ (Fin d)) :
     mvNodalEval X (1 : MvPolynomial (Fin d) ℝ) = 1 := by ext q; simp
+
 @[simp, grind =] theorem mvNodalEval_C {d n_q : ℕ} (X : Fin n_q → EuclideanSpace ℝ (Fin d))
     (r : ℝ) : mvNodalEval X (MvPolynomial.C r) = fun _ ↦ r := by ext q; simp
+
 @[simp, grind =] theorem mvNodalEval_add {d n_q : ℕ} (X : Fin n_q → EuclideanSpace ℝ (Fin d))
     (P Q : MvPolynomial (Fin d) ℝ) :
     mvNodalEval X (P + Q) = mvNodalEval X P + mvNodalEval X Q := by ext q; simp
+
 @[simp, grind =] theorem mvNodalEval_sub {d n_q : ℕ} (X : Fin n_q → EuclideanSpace ℝ (Fin d))
     (P Q : MvPolynomial (Fin d) ℝ) :
     mvNodalEval X (P - Q) = mvNodalEval X P - mvNodalEval X Q := by ext q; simp
+
 @[simp, grind =] theorem mvNodalEval_neg {d n_q : ℕ} (X : Fin n_q → EuclideanSpace ℝ (Fin d))
     (P : MvPolynomial (Fin d) ℝ) : mvNodalEval X (-P) = -mvNodalEval X P := by ext q; simp
+
 @[simp, grind =] theorem mvNodalEval_mul {d n_q : ℕ} (X : Fin n_q → EuclideanSpace ℝ (Fin d))
     (P Q : MvPolynomial (Fin d) ℝ) :
     mvNodalEval X (P * Q) = mvNodalEval X P * mvNodalEval X Q := by ext q; simp
+
 @[simp, grind =] theorem mvNodalEval_smul {d n_q : ℕ} (X : Fin n_q → EuclideanSpace ℝ (Fin d))
     (r : ℝ) (P : MvPolynomial (Fin d) ℝ) :
     mvNodalEval X (r • P) = r • mvNodalEval X P := by ext q; simp
+
 @[simp, grind =] theorem mvNodalEval_pow {d n_q : ℕ} (X : Fin n_q → EuclideanSpace ℝ (Fin d))
     (P : MvPolynomial (Fin d) ℝ) (n : ℕ) :
     mvNodalEval X (P ^ n) = mvNodalEval X P ^ n := by ext q; simp
+
 @[simp, grind =] theorem mvNodalEval_sum {d n_q : ℕ} {ι : Type*}
     (X : Fin n_q → EuclideanSpace ℝ (Fin d)) (s : Finset ι) (f : ι → MvPolynomial (Fin d) ℝ) :
     mvNodalEval X (∑ j ∈ s, f j) = ∑ j ∈ s, mvNodalEval X (f j) := by
@@ -598,10 +620,13 @@ variable {d n_q : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
   {X : Fin n_q → EuclideanSpace ℝ (Fin d)} {w : Fin n_q → ℝ} {m : ℕ}
 theorem nodes_mem_closure (h : IsExactMvQuadrature Ω X w m) (q : Fin n_q) :
     X q ∈ closure Ω := h.1 q
+
 theorem weight_pos (h : IsExactMvQuadrature Ω X w m) (q : Fin n_q) : 0 < w q := h.2.1 q
+
 theorem exact (h : IsExactMvQuadrature Ω X w m) {P : MvPolynomial (Fin d) ℝ}
     (hP : P ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ m) :
     ∑ q : Fin n_q, w q * evalMvPoly P (X q) = ∫ x in Ω, evalMvPoly P x := h.2.2 P hP
+
 /-- Monotonicity of quadrature exactness under lowering the degree bound. -/
 theorem mono (h : IsExactMvQuadrature Ω X w m) {m' : ℕ} (hm' : m' ≤ m) :
     IsExactMvQuadrature Ω X w m' :=
@@ -743,16 +768,23 @@ variable {d n_q : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} {p : ℕ} {μ : F
   {X : Fin n_q → EuclideanSpace ℝ (Fin d)} {H Q S E D : Matrix (Fin n_q) (Fin n_q) ℝ}
 theorem nodes_mem_closure (h : IsMultidimSBPOperator Ω p μ X H Q S E D) (q : Fin n_q) :
     X q ∈ closure Ω := h.1 q
+
 theorem exact (h : IsMultidimSBPOperator Ω p μ X H Q S E D) {P : MvPolynomial (Fin d) ℝ}
     (hP : P ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ p) :
     D *ᵥ mvNodalEval X P = mvNodalEval X (MvPolynomial.pderiv μ P) := h.2.1 P hP
+
 theorem posDef_norm (h : IsMultidimSBPOperator Ω p μ X H Q S E D) : H.PosDef := h.2.2.1
+
 theorem deriv_eq (h : IsMultidimSBPOperator Ω p μ X H Q S E D) : D = H⁻¹ * Q := h.2.2.2.1
+
 theorem stiffness_decomp (h : IsMultidimSBPOperator Ω p μ X H Q S E D) :
     Q = S + (2⁻¹ : ℝ) • E := h.2.2.2.2.1
+
 theorem skew_transpose (h : IsMultidimSBPOperator Ω p μ X H Q S E D) : Sᵀ = -S := h.2.2.2.2.2.1
+
 theorem boundary_transpose (h : IsMultidimSBPOperator Ω p μ X H Q S E D) : Eᵀ = E :=
   h.2.2.2.2.2.2.1
+
 theorem boundary_exact (h : IsMultidimSBPOperator Ω p μ X H Q S E D)
     {P R : MvPolynomial (Fin d) ℝ} (hP : P ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ p)
     (hR : R ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ p) :

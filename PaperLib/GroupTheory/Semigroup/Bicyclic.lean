@@ -67,6 +67,7 @@ instance instMul : Mul BicyclicMonoid where
 
 @[simp, grind =] lemma mul_left (x y : BicyclicMonoid) :
     (x * y).left = x.left + y.left - min x.right y.left := rfl
+
 @[simp, grind =] lemma mul_right (x y : BicyclicMonoid) :
     (x * y).right = x.right + y.right - min x.right y.left := rfl
 
@@ -86,7 +87,9 @@ instance instOne : One BicyclicMonoid where
 
 /-- Definitional expansion of `1 : BicyclicMonoid`. -/
 lemma one_def : (1 : BicyclicMonoid) = ⟨0, 0⟩ := rfl
+
 @[simp, grind =] lemma one_left : (1 : BicyclicMonoid).left = 0 := rfl
+
 @[simp, grind =] lemma one_right : (1 : BicyclicMonoid).right = 0 := rfl
 
 /-- Monoid structure on the bicyclic monoid $\mathcal{B}$. -/
@@ -101,8 +104,11 @@ instance instStar : Star BicyclicMonoid where
 
 /-- Definitional expansion of `star` on `BicyclicMonoid`. -/
 lemma star_def (x : BicyclicMonoid) : star x = ⟨x.right, x.left⟩ := rfl
+
 @[simp, grind =] lemma star_left (x : BicyclicMonoid) : (star x).left = x.right := rfl
+
 @[simp, grind =] lemma star_right (x : BicyclicMonoid) : (star x).right = x.left := rfl
+
 @[simp, grind =] lemma star_mk (a b : ℕ) : star (⟨a, b⟩ : BicyclicMonoid) = ⟨b, a⟩ := rfl
 
 /-- Involutive anti-automorphism structure on `BicyclicMonoid`. -/
@@ -126,30 +132,41 @@ instance instInverseSemigroup : InverseSemigroup BicyclicMonoid where
 
 /-- Canonical right generator $p = (0, 1)$ of the bicyclic monoid. -/
 def p : BicyclicMonoid := ⟨0, 1⟩
+
 /-- Definitional expansion of `BicyclicMonoid.p`. -/
 lemma p_def : p = ⟨0, 1⟩ := rfl
+
 @[simp, grind =] lemma p_left : p.left = 0 := rfl
+
 @[simp, grind =] lemma p_right : p.right = 1 := rfl
 
 /-- Canonical left generator $q = (1, 0)$ of the bicyclic monoid. -/
 def q : BicyclicMonoid := ⟨1, 0⟩
+
 /-- Definitional expansion of `BicyclicMonoid.q`. -/
 lemma q_def : q = ⟨1, 0⟩ := rfl
+
 @[simp, grind =] lemma q_left : q.left = 1 := rfl
+
 @[simp, grind =] lemma q_right : q.right = 0 := rfl
 
 /-- The $n$-th diagonal idempotent $e_n = (n, n)$ of the bicyclic monoid. -/
 def idem (n : ℕ) : BicyclicMonoid := ⟨n, n⟩
+
 /-- Definitional expansion of `BicyclicMonoid.idem`. -/
 lemma idem_def (n : ℕ) : idem n = ⟨n, n⟩ := rfl
+
 @[simp, grind =] lemma idem_left (n : ℕ) : (idem n).left = n := rfl
+
 @[simp, grind =] lemma idem_right (n : ℕ) : (idem n).right = n := rfl
+
 /-- The zeroth diagonal idempotent is the identity element: `(0, 0) = 1`. -/
 lemma idem_zero : idem 0 = 1 := rfl
 
 @[simp, grind =] theorem p_mul_q : p * q = 1 := by
   ext <;> simp only [mul_left, mul_right, p_left, p_right, q_left, q_right, one_left, one_right] <;>
     omega
+
 @[simp, grind =] theorem q_mul_p : q * p = ⟨1, 1⟩ := by
   ext <;> simp only [mul_left, mul_right, p_left, p_right, q_left, q_right] <;> omega
 
@@ -165,7 +182,9 @@ theorem not_comm : p * q ≠ q * p := by
   exact q_mul_p_ne_one.symm
 
 @[simp, grind =] theorem star_p : star p = q := rfl
+
 @[simp, grind =] theorem star_q : star q = p := rfl
+
 @[simp, grind =] theorem star_idem (n : ℕ) : star (idem n) = idem n := rfl
 
 @[simp, grind =] theorem p_pow (n : ℕ) : p ^ n = ⟨0, n⟩ := by
@@ -251,6 +270,7 @@ def idemOrderIso : ℕᵒᵈ ≃o IdempotentPoset BicyclicMonoid where
 
 @[simp, grind =] lemma idemOrderIso_apply (n : ℕᵒᵈ) :
     (idemOrderIso n).val = idem (OrderDual.ofDual n) := rfl
+
 @[simp, grind =] lemma idemOrderIso_symm_apply (e : IdempotentPoset BicyclicMonoid) :
     idemOrderIso.symm e = OrderDual.toDual e.val.left := rfl
 
@@ -274,12 +294,16 @@ theorem greenH_iff {x y : BicyclicMonoid} : GreenH x y ↔ x = y := by
 /-- Any two elements of the bicyclic monoid are $\mathcal{D}$-related. -/
 theorem greenD (x y : BicyclicMonoid) : GreenD x y :=
   ⟨⟨y.left, x.right⟩, greenL_iff.mpr rfl, greenR_iff.mpr rfl⟩
+
 /-- Any two elements of the bicyclic monoid are $\mathcal{J}$-related. -/
 theorem greenJ (x y : BicyclicMonoid) : GreenJ x y := (greenD x y).greenJ
+
 /-- The bicyclic monoid is bisimple. -/
 theorem isBisimple : IsBisimple BicyclicMonoid := greenD
+
 /-- The bicyclic monoid is simple. -/
 theorem isSimple : IsSimple BicyclicMonoid := isBisimple.isSimple
+
 /-- The bicyclic monoid is combinatorial ($\mathcal{H}$ is equality). -/
 theorem isCombinatorial : IsCombinatorial BicyclicMonoid := fun _ _ h ↦ greenH_iff.mp h
 
@@ -344,6 +368,7 @@ def rightUnitSubmonoidMulEquiv : rightUnitSubmonoid ≃* Multiplicative ℕ wher
 
 @[simp, grind =] lemma rightUnitSubmonoidMulEquiv_apply (x : rightUnitSubmonoid) :
     rightUnitSubmonoidMulEquiv x = Multiplicative.ofAdd x.1.right := rfl
+
 @[simp, grind =] lemma rightUnitSubmonoidMulEquiv_symm_apply (n : Multiplicative ℕ) :
     (rightUnitSubmonoidMulEquiv.symm n).1 = ⟨0, Multiplicative.toAdd n⟩ := rfl
 
@@ -425,6 +450,7 @@ noncomputable def maxGroupQuotientMulEquivInt :
 @[simp, grind =] lemma maxGroupQuotientMulEquivInt_mk (x : BicyclicMonoid) :
     maxGroupQuotientMulEquivInt (InverseSemigroup.mkMaxGroupQuotient x) =
       Multiplicative.ofAdd ((x.left : ℤ) - x.right) := rfl
+
 @[simp, grind =] lemma maxGroupQuotientMulEquivInt_symm_ofAdd (z : ℤ) :
     maxGroupQuotientMulEquivInt.symm (Multiplicative.ofAdd z) =
       (InverseSemigroup.mkMaxGroupQuotient q) ^ z := rfl
@@ -462,6 +488,7 @@ def relPow {S : Type*} [Semigroup S] (e a : S) : ℕ → S
   | n + 1 => relPow e a n * a
 
 @[simp, grind =] lemma relPow_zero {S : Type*} [Semigroup S] (e a : S) : relPow e a 0 = e := rfl
+
 @[simp, grind =] lemma relPow_succ {S : Type*} [Semigroup S] (e a : S) (n : ℕ) :
     relPow e a (n + 1) = relPow e a n * a := rfl
 
@@ -560,13 +587,17 @@ variable {S : Type*} [Semigroup S] (e p q : S) (he : e * e = e) (hep : e * p = p
 @[simp, grind =] lemma bicyclicEvalHom_apply (x : BicyclicMonoid) :
     bicyclicEvalHom e p q he hep hpe heq hqe hpq x =
       relPow e q x.left * relPow e p x.right := rfl
+
 lemma bicyclicEvalHom_one : bicyclicEvalHom e p q he hep hpe heq hqe hpq 1 = e := he
+
 lemma bicyclicEvalHom_p : bicyclicEvalHom e p q he hep hpe heq hqe hpq BicyclicMonoid.p = p := by
   simp only [bicyclicEvalHom_apply, BicyclicMonoid.p_left, BicyclicMonoid.p_right, relPow_zero,
     relPow_succ, hep]
+
 lemma bicyclicEvalHom_q : bicyclicEvalHom e p q he hep hpe heq hqe hpq BicyclicMonoid.q = q := by
   simp only [bicyclicEvalHom_apply, BicyclicMonoid.q_left, BicyclicMonoid.q_right, relPow_zero,
     relPow_succ, heq, hqe]
+
 lemma bicyclicEvalHom_idem_one :
     bicyclicEvalHom e p q he hep hpe heq hqe hpq (BicyclicMonoid.idem 1) = q * p := by
   simp only [bicyclicEvalHom_apply, BicyclicMonoid.idem_left, BicyclicMonoid.idem_right,
@@ -678,11 +709,14 @@ variable {S : Type*} [InverseSemigroup S] {e f : S} (a : S)
 
 @[simp, grind =] lemma bicyclicOfElement_apply (x : BicyclicMonoid) :
     bicyclicOfElement a hae haf hef x = relPow e (star a) x.left * relPow e a x.right := rfl
+
 lemma bicyclicOfElement_one : bicyclicOfElement a hae haf hef 1 = e :=
   hae ▸ InverseSemigroup.mul_star_self_mem_idempotents a
+
 lemma bicyclicOfElement_p : bicyclicOfElement a hae haf hef BicyclicMonoid.p = a := by
   simp only [bicyclicOfElement_apply, BicyclicMonoid.p_left, BicyclicMonoid.p_right, relPow_zero,
     relPow_succ, ← hae, InverseSemigroup.mul_star_mul_self]
+
 lemma bicyclicOfElement_q : bicyclicOfElement a hae haf hef BicyclicMonoid.q = star a := by
   rw [bicyclicOfElement_apply, BicyclicMonoid.q_left, BicyclicMonoid.q_right, relPow_succ,
     relPow_zero, relPow_zero, left_id_mul_star_of_inverse a hae haf hef, ← hae, ← mul_assoc,

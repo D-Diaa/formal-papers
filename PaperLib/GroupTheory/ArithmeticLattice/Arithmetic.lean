@@ -72,6 +72,7 @@ open scoped Pointwise Topology
 private lemma commensurable_of_le_of_isFiniteRelIndex {G : Type*} [Group G] {H K : Subgroup G}
     (hHK : H ≤ K) [H.IsFiniteRelIndex K] : H.Commensurable K :=
   ⟨‹_›, ⟨by simp [Subgroup.relIndex_eq_one.mpr hHK]⟩⟩
+
 private lemma exists_normal_finiteIndex_isMulTorsionFree_of_commensurable {G G₀ : Type*}
     [Group G] [Group G₀] {f : G₀ →* G} (hf : Function.Injective f) {P₀ : Subgroup G₀}
     [P₀.FiniteIndex] [IsMulTorsionFree P₀] {Γ : Subgroup G} (hΓ : Γ.Commensurable f.range) :
@@ -95,6 +96,7 @@ private lemma exists_normal_finiteIndex_isMulTorsionFree_of_commensurable {G G�
   have : Δ.IsFiniteRelIndex Γ := ⟨hfin.index_ne_zero⟩
   exact ⟨Δ, hΔΓ, (commensurable_of_le_of_isFiniteRelIndex hΔΓ).trans hΓ, hsub ▸ inferInstance,
     hfin, (Subgroup.inclusion_injective hΔP).isMulTorsionFree (Subgroup.inclusion hΔP)⟩
+
 private lemma map_conj_smul {G H : Type*} [Group G] [Group H] (f : G →* H) (g : G)
     (K : Subgroup G) : (MulAut.conj g • K).map f = MulAut.conj (f g) • (K.map f) := by
   change (K.map (MulAut.conj g).toMonoidHom).map f = (K.map f).map (MulAut.conj (f g)).toMonoidHom
@@ -114,14 +116,17 @@ private lemma toGL_comp_map_intCast :
   change ((map (Int.castRingHom R) g : SL ι R) : Matrix ι ι R) =
     ((mapGL R g : GL ι R) : Matrix ι ι R)
   rw [coe_mapGL_int, map_apply_coe, Int.coe_castRingHom]
+
 /-- `(toGL : SL(ι, ℤ) →* GL(ι, ℤ)).range` has index at most `2` in `GL(ι, ℤ)`. -/
 theorem index_range_toGL_int_le_two : (toGL (n := ι) (R := ℤ)).range.index ≤ 2 := by
   rw [range_toGL_eq_ker_det, Subgroup.index_ker]
   have hcard : Nat.card ℤˣ = 2 := by rw [Nat.card_eq_fintype_card]; decide
   exact hcard ▸ Nat.card_le_card_of_injective _ (Subgroup.subtype_injective _)
+
 /-- The image of `SL(ι, ℤ)` in `GL(ι, ℤ)` has finite index. -/
 instance instFiniteIndexRangeToGLInt : (toGL (n := ι) (R := ℤ)).range.FiniteIndex :=
   range_toGL_eq_ker_det (n := ι) (R := ℤ) ▸ Subgroup.finiteIndex_ker _
+
 /-- Over a characteristic-zero commutative ring `R`, `mapGL R : SL(ι, ℤ) →* GL(ι, R)` injects. -/
 theorem mapGL_int_injective [CharZero R] : Function.Injective (mapGL R : SL ι ℤ →* GL ι R) :=
   toGL_comp_map_intCast (ι := ι) (R := R) ▸ toGL_injective.comp map_intCast_injective
@@ -140,18 +145,22 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {R : Type*} [CommRing R]
 theorem map_intCast_injective [CharZero R] :
     Function.Injective (map (Int.castRingHom R) : GL ι ℤ →* GL ι R) :=
   map_injective Int.cast_injective
+
 /-- Propositional equality unfolding `IsArithmeticSubgroup` in `GL(ι, R)`. -/
 theorem isArithmeticSubgroup_def (Γ : Subgroup (GL ι R)) :
     IsArithmeticSubgroup Γ = Γ.Commensurable (map (Int.castRingHom R)).range :=
   propext ⟨fun h ↦ h.is_commensurable, fun h ↦ ⟨h⟩⟩
+
 /-- A subgroup `Γ ≤ GL(ι, R)` is arithmetic iff it is commensurable with the image of
 `GL(ι, ℤ)`. -/
 @[simp, grind =] theorem isArithmeticSubgroup_iff {Γ : Subgroup (GL ι R)} :
     IsArithmeticSubgroup Γ ↔ Γ.Commensurable (map (Int.castRingHom R)).range :=
   ⟨fun h ↦ h.is_commensurable, fun h ↦ ⟨h⟩⟩
+
 /-- `(map (Int.castRingHom R)).range` is an arithmetic subgroup of `GL(ι, R)`. -/
 instance instIsArithmeticSubgroupRangeMapIntCast :
     IsArithmeticSubgroup (map (Int.castRingHom R) : GL ι ℤ →* GL ι R).range := ⟨.refl _⟩
+
 /-- The images of `GL(ι, ℤ)` and `SL(ι, ℤ)` in `GL(ι, R)` are commensurable. -/
 theorem commensurable_range_map_intCast_range_mapGL :
     (map (Int.castRingHom R) : GL ι ℤ →* GL ι R).range.Commensurable
@@ -163,45 +172,55 @@ theorem commensurable_range_map_intCast_range_mapGL :
     rw [← SpecialLinearGroup.toGL_comp_map_intCast]
     exact MonoidHom.ext fun g ↦ (SpecialLinearGroup.toGL_map (Int.castRingHom R) g).symm
   rwa [← MonoidHom.range_eq_map, ← MonoidHom.range_comp, hcomp] at hmap
+
 /-- `Γ ≤ GL(ι, R)` is arithmetic iff it is commensurable with the image of `SL(ι, ℤ)`. -/
 theorem isArithmeticSubgroup_iff_commensurable_mapGL {Γ : Subgroup (GL ι R)} :
     IsArithmeticSubgroup Γ ↔
       Γ.Commensurable (SpecialLinearGroup.mapGL R : SL ι ℤ →* GL ι R).range :=
   ⟨fun h ↦ h.is_commensurable.trans commensurable_range_map_intCast_range_mapGL,
     fun h ↦ ⟨h.trans commensurable_range_map_intCast_range_mapGL.symm⟩⟩
+
 /-- The image of `SL(ι, ℤ)` in `GL(ι, R)` is an arithmetic subgroup of `GL(ι, R)`. -/
 instance instIsArithmeticSubgroupRangeMapGLInt :
     IsArithmeticSubgroup (SpecialLinearGroup.mapGL R : SL ι ℤ →* GL ι R).range :=
   isArithmeticSubgroup_iff_commensurable_mapGL.mpr (.refl _)
+
 /-- Arithmeticity in `GL(ι, R)` transfers along commensurability. -/
 theorem IsArithmeticSubgroup.of_commensurable {Γ Δ : Subgroup (GL ι R)} (h : Γ.Commensurable Δ)
     [IsArithmeticSubgroup Δ] : IsArithmeticSubgroup Γ := ⟨h.trans is_commensurable⟩
+
 /-- Commensurable subgroups of `GL(ι, R)` have equivalent `IsArithmeticSubgroup` predicates. -/
 theorem isArithmeticSubgroup_congr {Γ Δ : Subgroup (GL ι R)} (h : Γ.Commensurable Δ) :
     IsArithmeticSubgroup Γ ↔ IsArithmeticSubgroup Δ :=
   ⟨fun _ ↦ .of_commensurable h.symm, fun _ ↦ .of_commensurable h⟩
+
 /-- The intersection of two arithmetic subgroups of `GL(ι, R)` is arithmetic. -/
 instance instIsArithmeticSubgroupInf (Γ Δ : Subgroup (GL ι R)) [IsArithmeticSubgroup Γ]
     [IsArithmeticSubgroup Δ] : IsArithmeticSubgroup (Γ ⊓ Δ) :=
   ⟨IsArithmeticSubgroup.is_commensurable.inf_left IsArithmeticSubgroup.is_commensurable⟩
+
 /-- For `Γ ≤ Δ` of finite relative index in `GL(ι, R)`, `Γ` is arithmetic iff `Δ` is. -/
 theorem isArithmeticSubgroup_iff_of_isFiniteRelIndex {Γ Δ : Subgroup (GL ι R)} (hΓΔ : Γ ≤ Δ)
     [Γ.IsFiniteRelIndex Δ] : IsArithmeticSubgroup Γ ↔ IsArithmeticSubgroup Δ :=
   isArithmeticSubgroup_congr (commensurable_of_le_of_isFiniteRelIndex hΓΔ)
+
 /-- Over `CharZero R`, `Λ.map (map (Int.castRingHom R))` is arithmetic iff `Λ.FiniteIndex`. -/
 theorem isArithmeticSubgroup_map_intCast_iff [CharZero R] {Λ : Subgroup (GL ι ℤ)} :
     IsArithmeticSubgroup (Λ.map (map (Int.castRingHom R))) ↔ Λ.FiniteIndex := by
   rw [isArithmeticSubgroup_iff, MonoidHom.range_eq_map,
     Subgroup.Commensurable.map_injective_iff map_intCast_injective,
     Subgroup.Commensurable.top_right_iff]
+
 /-- Images of finite-index subgroups of `GL(ι, ℤ)` are arithmetic in `GL(ι, R)`. -/
 instance instIsArithmeticSubgroupMapIntCast [CharZero R] (Λ : Subgroup (GL ι ℤ)) [Λ.FiniteIndex] :
     IsArithmeticSubgroup (Λ.map (map (Int.castRingHom R))) :=
   isArithmeticSubgroup_map_intCast_iff.mpr ‹_›
+
 /-- Images of congruence subgroups of `GL(ι, ℤ)` are arithmetic in `GL(ι, R)`. -/
 theorem IsCongruenceSubgroup.isArithmeticSubgroup_map_intCast [CharZero R] {Λ : Subgroup (GL ι ℤ)}
     (hΛ : IsCongruenceSubgroup Λ) : IsArithmeticSubgroup (Λ.map (map (Int.castRingHom R))) :=
   let _ := hΛ.finiteIndex; inferInstance
+
 /-- `Γ.detOnePart` of an arithmetic subgroup `Γ ≤ GL(ι, R)` is arithmetic. -/
 instance instIsArithmeticSubgroupDetOnePart (Γ : Subgroup (GL ι R)) [IsArithmeticSubgroup Γ] :
     IsArithmeticSubgroup Γ.detOnePart := by
@@ -214,6 +233,7 @@ instance instIsArithmeticSubgroupDetOnePart (Γ : Subgroup (GL ι R)) [IsArithme
     Subgroup.isFiniteRelIndex_of_le_right _ Γ.detOnePart_le
   exact isArithmeticSubgroup_iff_commensurable_mapGL.mpr
     ((commensurable_of_le_of_isFiniteRelIndex hL_le).symm.trans (hΓS₀.inf_left (.refl S₀)))
+
 /-- Over `CharZero R`, arithmetic `Γ ≤ GL(ι, R)` contains a normal cofinite torsion-free `Δ`. -/
 theorem exists_normal_finiteIndex_isMulTorsionFree_of_isArithmeticSubgroup [CharZero R]
     (Γ : Subgroup (GL ι R)) [IsArithmeticSubgroup Γ] : ∃ Δ ≤ Γ, IsArithmeticSubgroup Δ ∧
@@ -229,10 +249,12 @@ end CommRing
 theorem isArithmeticSubgroup_fin_two_real_iff {Γ : Subgroup (GL (Fin 2) ℝ)} :
     IsArithmeticSubgroup Γ ↔ Γ.IsArithmetic :=
   isArithmeticSubgroup_iff_commensurable_mapGL.trans (Subgroup.isArithmetic_iff (𝒢 := Γ)).symm
+
 /-- Every arithmetic subgroup of `GL(ι, ℝ)` is discrete. -/
 instance instDiscreteTopologyOfIsArithmeticSubgroup {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Γ : Subgroup (GL ι ℝ)) [IsArithmeticSubgroup Γ] : DiscreteTopology Γ :=
   (isArithmeticSubgroup_iff_commensurable_mapGL.mp ‹_›).discreteTopology_iff.mpr inferInstance
+
 /-- Over any characteristic-zero commutative ring `R`, `⊥ ≤ GL(Fin 2, R)` is not arithmetic. -/
 theorem not_isArithmeticSubgroup_bot_fin_two {R : Type*} [CommRing R] [CharZero R] :
     ¬ IsArithmeticSubgroup (⊥ : Subgroup (GL (Fin 2) R)) := by
@@ -254,6 +276,7 @@ theorem range_units_map_algebraMap_eq_range_scalar {R : Type*} [CommRing R] :
   have heq : (algebraMap R (Matrix ι ι R)).toMonoidHom = (Matrix.scalar ι).toMonoidHom := by
     ext r i j; simp [Matrix.algebraMap_eq_diagonal, Matrix.scalar_apply, Pi.algebraMap_def]
   rw [heq]; rfl
+
 private lemma exists_nat_ne_zero_rat_matrix_eq (A : Matrix ι ι ℚ) :
     ∃ (D : ℕ) (P : Matrix ι ι ℤ), D ≠ 0 ∧ (Int.castRingHom ℚ).mapMatrix P = (D : ℚ) • A := by
   set D : ℕ := ∏ p : ι × ι, (A p.1 p.2).den with hD
@@ -267,6 +290,7 @@ private lemma exists_nat_ne_zero_rat_matrix_eq (A : Matrix ι ι ℚ) :
   refine ⟨D, Matrix.of P, (Finset.prod_pos fun p _ ↦ (A p.1 p.2).den_pos).ne', ?_⟩
   exact Matrix.ext fun i j ↦ by simp only [RingHom.mapMatrix_apply, Matrix.map_apply,
     Matrix.of_apply, Int.coe_castRingHom, Matrix.smul_apply, smul_eq_mul, hP i j]
+
 private lemma mem_commensurator_range_mapGL_rat (q₀ : GL ι ℚ) :
     q₀ ∈ Subgroup.Commensurable.commensurator
       (SpecialLinearGroup.mapGL ℚ : SL ι ℤ →* GL ι ℚ).range := by
@@ -310,6 +334,7 @@ private lemma mem_commensurator_range_mapGL_rat (q₀ : GL ι ℚ) :
   have hm := (aux q₀⁻¹).map (MulAut.conj q₀).toMonoidHom
   change (MulAut.conj q₀ • S₀).IsFiniteRelIndex (MulAut.conj q₀ • (MulAut.conj q₀⁻¹ • S₀)) at hm
   rw [← mul_smul, ← map_mul, mul_inv_cancel, map_one, one_smul] at hm; exact ⟨hm, aux q₀⟩
+
 private lemma mul_single_mul_apply {K : Type*} [CommRing K] (A B : Matrix ι ι K) (a b p r : ι) :
     (A * Matrix.single a b (1 : K) * B) p r = A p a * B b r := by
   rw [Matrix.mul_apply, Finset.sum_eq_single b (fun x _ hxb ↦ by simp [hxb]) (by simp)]; simp
@@ -352,6 +377,7 @@ private lemma offDiag_conj_single_mem_rat {g : GL ι K}
   refine ⟨((((s : Matrix ι ι ℤ) p r - (1 : Matrix ι ι ℤ) p r : ℤ) : ℚ) / (m : ℚ)), ?_⟩
   rw [map_div₀, map_intCast, map_intCast, Int.cast_sub, ← h1, ← eq_sub_of_add_eq' hentry.symm,
     mul_div_cancel_left₀ _ hm0]
+
 private lemma mem_scalar_mul_rat_of_mem_commensurator {g : GL ι K}
     (hg : g ∈ Subgroup.Commensurable.commensurator
       (SpecialLinearGroup.mapGL K : SL ι ℤ →* GL ι K).range) :
@@ -398,6 +424,7 @@ private lemma mem_scalar_mul_rat_of_mem_commensurator {g : GL ι K}
       ext fun p a ↦ congrArg (fun M : Matrix ι ι K ↦ M p a) hQ_map
     exact ⟨u, mkOfDetNeZero (Matrix.of Q) hQdet, by
       rw [hq_eq, ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]⟩
+
 /-- Over a characteristic-zero field `K`, `g ∈ commensurator Γ` iff `g ∈ Kˣ · GL(ι, ℚ)`. -/
 theorem mem_commensurator_iff_of_isArithmeticSubgroup {Γ : Subgroup (GL ι K)}
     [IsArithmeticSubgroup Γ] {g : GL ι K} : g ∈ Subgroup.Commensurable.commensurator Γ ↔
@@ -421,6 +448,7 @@ theorem mem_commensurator_iff_of_isArithmeticSubgroup {Γ : Subgroup (GL ι K)}
       rw [SpecialLinearGroup.coe_mapGL_int, SpecialLinearGroup.coe_mapGL_int, Matrix.map_apply,
         Matrix.map_apply, map_intCast]
     rwa [map_conj_smul, hS] at hmap
+
 /-- **Borel's rational commensurator theorem**: `commensurator Γ` equals scalars `⊔ GL(ι, ℚ)`. -/
 theorem commensurator_eq_of_isArithmeticSubgroup (Γ : Subgroup (GL ι K)) [IsArithmeticSubgroup Γ] :
     Subgroup.Commensurable.commensurator Γ =
@@ -431,6 +459,7 @@ theorem commensurator_eq_of_isArithmeticSubgroup (Γ : Subgroup (GL ι K)) [IsAr
     exact mul_mem (Subgroup.mem_sup_left ⟨u, rfl⟩) (Subgroup.mem_sup_right ⟨q, rfl⟩)
   · rintro _ ⟨u, rfl⟩; exact mem_commensurator_iff_of_isArithmeticSubgroup.mpr ⟨u, 1, by simp⟩
   · rintro _ ⟨q, rfl⟩; exact mem_commensurator_iff_of_isArithmeticSubgroup.mpr ⟨1, q, by simp⟩
+
 /-- **Borel's commensurator theorem** (set product): `commensurator Γ = Kˣ I_ι · GL(ι, ℚ)`. -/
 theorem coe_commensurator_eq_mul_of_isArithmeticSubgroup (Γ : Subgroup (GL ι K))
     [IsArithmeticSubgroup Γ] : (Subgroup.Commensurable.commensurator Γ : Set (GL ι K)) =
@@ -450,10 +479,12 @@ theorem commensurator_eq_top_rat (Γ : Subgroup (GL ι ℚ)) [IsArithmeticSubgro
     rw [Subsingleton.elim (Rat.castHom ℚ) (RingHom.id ℚ), map_id]
     exact MonoidHom.range_eq_top.mpr fun x ↦ ⟨x, rfl⟩
   rw [commensurator_eq_of_isArithmeticSubgroup Γ, hid, sup_top_eq]
+
 /-- The commensurator of `GL(ι, ℤ)` in `GL(ι, ℚ)` is `⊤`. -/
 theorem commensurator_range_map_intCast_rat :
     Subgroup.Commensurable.commensurator (map (Int.castRingHom ℚ) : GL ι ℤ →* GL ι ℚ).range = ⊤ :=
   commensurator_eq_top_rat _
+
 /-- `GL(ι, ℚ)` is dense in `GL(ι, ℝ)`. -/
 theorem dense_range_map_ratCast_real :
     Dense ((map (Rat.castHom ℝ) : GL ι ℚ →* GL ι ℝ).range : Set (GL ι ℝ)) := by
@@ -480,23 +511,28 @@ theorem dense_range_map_ratCast_real :
     rw [coe_inv, show (v : Matrix ι ι ℝ) = Q.map (Rat.castHom ℝ) from rfl, Matrix.inv_def,
       Ring.inverse_eq_inv']
   exact ⟨v, hsub v hQt (hv_inv ▸ hQψ), ⟨mkOfDetNeZero Q hQdet, rfl⟩⟩
+
 /-- Over `ℝ`, the commensurator of any arithmetic subgroup `Γ ≤ GL(ι, ℝ)` is dense in `GL(ι, ℝ)`. -/
 theorem dense_commensurator_of_isArithmeticSubgroup (Γ : Subgroup (GL ι ℝ))
     [IsArithmeticSubgroup Γ] : Dense (Subgroup.Commensurable.commensurator Γ : Set (GL ι ℝ)) :=
   dense_range_map_ratCast_real.mono
     (commensurator_eq_of_isArithmeticSubgroup Γ ▸ SetLike.coe_subset_coe.mpr le_sup_right)
+
 /-- The real diagonal matrix `diag(√2, 1, …, 1)` with `√2` in the `(i₀, i₀)` position. -/
 @[expose] noncomputable def sqrtTwoDiag (i₀ : ι) : GL ι ℝ :=
   mkOfDetNeZero (Matrix.diagonal fun i ↦ if i = i₀ then √2 else 1) (by
     rw [Matrix.det_diagonal]; refine Finset.prod_ne_zero_iff.mpr fun i _ ↦ ?_
     split_ifs <;> simp [Real.sqrt_ne_zero'.mpr zero_lt_two])
+
 /-- Matrix coercion of `sqrtTwoDiag i₀` as a diagonal matrix. -/
 theorem sqrtTwoDiag_def (i₀ : ι) :
     (sqrtTwoDiag i₀ : Matrix ι ι ℝ) = Matrix.diagonal fun i ↦ if i = i₀ then √2 else 1 := rfl
+
 /-- Entrywise formula for `sqrtTwoDiag i₀`. -/
 @[simp, grind =] theorem sqrtTwoDiag_apply (i₀ i j : ι) :
     (sqrtTwoDiag i₀ : Matrix ι ι ℝ) i j = if i = j then (if i = i₀ then √2 else 1) else 0 := by
   rw [sqrtTwoDiag_def, Matrix.diagonal_apply]
+
 /-- When `ι` is nontrivial, `sqrtTwoDiag i₁` does not belong to `commensurator Γ`. -/
 theorem sqrtTwoDiag_notMem_commensurator [Nontrivial ι] {Γ : Subgroup (GL ι ℝ)}
     [IsArithmeticSubgroup Γ] (i₁ : ι) :
@@ -508,11 +544,13 @@ theorem sqrtTwoDiag_notMem_commensurator [Nontrivial ι] {Γ : Subgroup (GL ι �
   have h1 : (u : ℝ) * (q i₁ i₁ : ℝ) = √2 := by simpa [Matrix.scalar_apply] using hentry i₁
   rw [eq_inv_of_mul_eq_one_left h2] at h1
   exact irrational_sqrt_two ⟨(q i₂ i₂)⁻¹ * q i₁ i₁, by push_cast; exact h1⟩
+
 /-- When `ι` is nontrivial, `commensurator Γ ≠ ⊤` for every arithmetic subgroup `Γ ≤ GL(ι, ℝ)`. -/
 theorem commensurator_ne_top_of_isArithmeticSubgroup [Nontrivial ι] (Γ : Subgroup (GL ι ℝ))
     [IsArithmeticSubgroup Γ] : Subgroup.Commensurable.commensurator Γ ≠ ⊤ := fun htop ↦
   let ⟨i₁⟩ := (inferInstance : Nonempty ι)
   sqrtTwoDiag_notMem_commensurator (Γ := Γ) i₁ (htop ▸ Subgroup.mem_top _)
+
 /-- When `ι` is nontrivial, `commensurator Γ < ⊤` for every arithmetic subgroup `Γ ≤ GL(ι, ℝ)`. -/
 theorem commensurator_lt_top_of_isArithmeticSubgroup [Nontrivial ι] (Γ : Subgroup (GL ι ℝ))
     [IsArithmeticSubgroup Γ] : Subgroup.Commensurable.commensurator Γ < ⊤ :=
@@ -533,67 +571,82 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {R : Type*} [CommRing R]
 theorem isArithmeticSubgroup_def (Γ : Subgroup (SL ι R)) :
     IsArithmeticSubgroup Γ = Γ.Commensurable (map (Int.castRingHom R)).range :=
   propext ⟨fun h ↦ h.is_commensurable, fun h ↦ ⟨h⟩⟩
+
 /-- A subgroup `Γ ≤ SL(ι, R)` is arithmetic iff it is commensurable with the image of
 `SL(ι, ℤ)`. -/
 @[simp, grind =] theorem isArithmeticSubgroup_iff {Γ : Subgroup (SL ι R)} :
     IsArithmeticSubgroup Γ ↔ Γ.Commensurable (map (Int.castRingHom R)).range :=
   ⟨fun h ↦ h.is_commensurable, fun h ↦ ⟨h⟩⟩
+
 /-- `(map (Int.castRingHom R)).range` is an arithmetic subgroup of `SL(ι, R)`. -/
 instance instIsArithmeticSubgroupRangeMapIntCast :
     IsArithmeticSubgroup (map (Int.castRingHom R) : SL ι ℤ →* SL ι R).range := ⟨.refl _⟩
+
 /-- For `Γ ≤ SL(ι, R)`, `Γ.map toGL` is arithmetic in `GL(ι, R)` iff `Γ` is arithmetic. -/
 theorem isArithmeticSubgroup_map_toGL_iff {Γ : Subgroup (SL ι R)} :
     GeneralLinearGroup.IsArithmeticSubgroup (Γ.map toGL) ↔ IsArithmeticSubgroup Γ := by
   rw [GeneralLinearGroup.isArithmeticSubgroup_iff_commensurable_mapGL, ← toGL_comp_map_intCast,
     MonoidHom.range_comp, Subgroup.Commensurable.map_injective_iff toGL_injective,
     isArithmeticSubgroup_iff]
+
 /-- The image under `toGL` of an arithmetic subgroup of `SL(ι, R)` is arithmetic in `GL(ι, R)`. -/
 instance instIsArithmeticSubgroupMapToGL (Γ : Subgroup (SL ι R)) [IsArithmeticSubgroup Γ] :
     GeneralLinearGroup.IsArithmeticSubgroup (Γ.map toGL) :=
   isArithmeticSubgroup_map_toGL_iff.mpr ‹_›
+
 /-- Arithmeticity in `SL(ι, R)` transfers along commensurability. -/
 theorem IsArithmeticSubgroup.of_commensurable {Γ Δ : Subgroup (SL ι R)} (h : Γ.Commensurable Δ)
     [IsArithmeticSubgroup Δ] : IsArithmeticSubgroup Γ := ⟨h.trans is_commensurable⟩
+
 /-- Commensurable subgroups of `SL(ι, R)` have equivalent `IsArithmeticSubgroup` predicates. -/
 theorem isArithmeticSubgroup_congr {Γ Δ : Subgroup (SL ι R)} (h : Γ.Commensurable Δ) :
     IsArithmeticSubgroup Γ ↔ IsArithmeticSubgroup Δ :=
   ⟨fun _ ↦ .of_commensurable h.symm, fun _ ↦ .of_commensurable h⟩
+
 /-- The intersection of two arithmetic subgroups of `SL(ι, R)` is arithmetic. -/
 instance instIsArithmeticSubgroupInf (Γ Δ : Subgroup (SL ι R)) [IsArithmeticSubgroup Γ]
     [IsArithmeticSubgroup Δ] : IsArithmeticSubgroup (Γ ⊓ Δ) :=
   ⟨IsArithmeticSubgroup.is_commensurable.inf_left IsArithmeticSubgroup.is_commensurable⟩
+
 /-- For `Γ ≤ Δ` of finite relative index in `SL(ι, R)`, `Γ` is arithmetic iff `Δ` is. -/
 theorem isArithmeticSubgroup_iff_of_isFiniteRelIndex {Γ Δ : Subgroup (SL ι R)} (hΓΔ : Γ ≤ Δ)
     [Γ.IsFiniteRelIndex Δ] : IsArithmeticSubgroup Γ ↔ IsArithmeticSubgroup Δ :=
   isArithmeticSubgroup_congr (commensurable_of_le_of_isFiniteRelIndex hΓΔ)
+
 /-- Over `CharZero R`, `Λ.map (map (Int.castRingHom R))` is arithmetic iff `Λ.FiniteIndex`. -/
 theorem isArithmeticSubgroup_map_intCast_iff [CharZero R] {Λ : Subgroup (SL ι ℤ)} :
     IsArithmeticSubgroup (Λ.map (map (Int.castRingHom R))) ↔ Λ.FiniteIndex := by
   rw [isArithmeticSubgroup_iff, MonoidHom.range_eq_map,
     Subgroup.Commensurable.map_injective_iff map_intCast_injective,
     Subgroup.Commensurable.top_right_iff]
+
 /-- Images of finite-index subgroups of `SL(ι, ℤ)` are arithmetic in `SL(ι, R)`. -/
 instance instIsArithmeticSubgroupMapIntCast [CharZero R] (Λ : Subgroup (SL ι ℤ)) [Λ.FiniteIndex] :
     IsArithmeticSubgroup (Λ.map (map (Int.castRingHom R))) :=
   isArithmeticSubgroup_map_intCast_iff.mpr ‹_›
+
 /-- Images under `mapGL R` of finite-index subgroups of `SL(ι, ℤ)` are arithmetic in `GL(ι, R)`. -/
 instance instIsArithmeticSubgroupMapMapGL [CharZero R] (Λ : Subgroup (SL ι ℤ)) [Λ.FiniteIndex] :
     GeneralLinearGroup.IsArithmeticSubgroup (Λ.map (mapGL R)) := by
   rw [← toGL_comp_map_intCast, ← Subgroup.map_map]; infer_instance
+
 /-- Images of congruence subgroups of `SL(ι, ℤ)` are arithmetic in `SL(ι, R)`. -/
 theorem IsCongruenceSubgroup.isArithmeticSubgroup_map_intCast [CharZero R] {Λ : Subgroup (SL ι ℤ)}
     (hΛ : IsCongruenceSubgroup Λ) : IsArithmeticSubgroup (Λ.map (map (Int.castRingHom R))) :=
   let _ := hΛ.finiteIndex; inferInstance
+
 /-- Images under `mapGL R` of congruence subgroups of `SL(ι, ℤ)` are arithmetic in `GL(ι, R)`. -/
 theorem IsCongruenceSubgroup.isArithmeticSubgroup_map_mapGL [CharZero R] {Λ : Subgroup (SL ι ℤ)}
     (hΛ : IsCongruenceSubgroup Λ) : GeneralLinearGroup.IsArithmeticSubgroup (Λ.map (mapGL R)) :=
   let _ := hΛ.finiteIndex; inferInstance
+
 /-- Pulling an arithmetic subgroup `Γ ≤ GL(ι, R)` back along `toGL` gives an arithmetic subgroup. -/
 instance instIsArithmeticSubgroupComapToGL (Γ : Subgroup (GL ι R))
     [GeneralLinearGroup.IsArithmeticSubgroup Γ] : IsArithmeticSubgroup (Γ.comap toGL) := by
   have heq : (Γ.comap toGL).map toGL = Γ.detOnePart := by
     rw [Subgroup.map_comap_eq, inf_comm]; ext; simp [Subgroup.mem_detOnePart, range_toGL_eq_ker_det]
   rw [← isArithmeticSubgroup_map_toGL_iff, heq]; infer_instance
+
 /-- Over `CharZero R`, arithmetic `Γ ≤ SL(ι, R)` contains a normal cofinite torsion-free `Δ`. -/
 theorem exists_normal_finiteIndex_isMulTorsionFree_of_isArithmeticSubgroup [CharZero R]
     (Γ : Subgroup (SL ι R)) [IsArithmeticSubgroup Γ] : ∃ Δ ≤ Γ, IsArithmeticSubgroup Δ ∧
@@ -609,11 +662,13 @@ end CommRing
 instance instDiscreteTopologyOfIsArithmeticSubgroup {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Γ : Subgroup (SL ι ℝ)) [IsArithmeticSubgroup Γ] : DiscreteTopology Γ :=
   IsArithmeticSubgroup.is_commensurable.discreteTopology_iff.mpr inferInstance
+
 /-- Over any characteristic-zero commutative ring `R`, `⊥ ≤ SL(Fin 2, R)` is not arithmetic. -/
 theorem not_isArithmeticSubgroup_bot_fin_two {R : Type*} [CommRing R] [CharZero R] :
     ¬ IsArithmeticSubgroup (⊥ : Subgroup (SL (Fin 2) R)) := fun h ↦
   GeneralLinearGroup.not_isArithmeticSubgroup_bot_fin_two
     (Subgroup.map_bot (toGL (n := Fin 2) (R := R)) ▸ isArithmeticSubgroup_map_toGL_iff.mpr h)
+
 /-- Over `ℚ`, the commensurator in `SL(ι, ℚ)` of every arithmetic subgroup `Γ` equals `⊤`. -/
 theorem commensurator_eq_top_rat {ι : Type*} [Fintype ι] [DecidableEq ι] (Γ : Subgroup (SL ι ℚ))
     [IsArithmeticSubgroup Γ] : Subgroup.Commensurable.commensurator Γ = ⊤ :=
@@ -621,6 +676,7 @@ theorem commensurator_eq_top_rat {ι : Type*} [Fintype ι] [DecidableEq ι] (Γ 
       ← Subgroup.Commensurable.map_injective_iff toGL_injective, map_conj_smul,
       ← Subgroup.Commensurable.commensurator_mem_iff,
       GeneralLinearGroup.commensurator_eq_top_rat (Γ.map toGL)]; exact Subgroup.mem_top _
+
 /-- The commensurator of `SL(ι, ℤ)` in `SL(ι, ℚ)` is `⊤`. -/
 theorem commensurator_range_map_intCast_rat {ι : Type*} [Fintype ι] [DecidableEq ι] :
     Subgroup.Commensurable.commensurator (map (Int.castRingHom ℚ) : SL ι ℤ →* SL ι ℚ).range = ⊤ :=
@@ -659,6 +715,7 @@ theorem Amenable.of_isSolvable {G : Type*} [Group G] [Group.IsSolvable G]
   obtain ⟨n, hn⟩ := ‹Group.IsSolvable G›; refine Amenable.of_discrete ?_
   let : TopologicalSpace G := ⊥; have : DiscreteTopology G := discreteTopology_bot G
   exact amenable_of_derivedSeries_eq_bot n hn
+
 /-- Every solvable group admits Følner sets for counting measure. -/
 theorem HasFoelnerSets.of_isSolvable {G : Type*} [Group G] [Group.IsSolvable G] :
     HasFoelnerSets G := by
@@ -675,36 +732,43 @@ private lemma finite_of_relativePropertyT_top_of_hasFoelnerSets (hF : TauCeti.Ha
     Finite Γ := by
   by_contra hinf; have : Infinite Γ := not_finite_iff_infinite.mp hinf
   exact not_relativePropertyT_top_of_hasFoelnerSets hF hT
+
 /-- Every quotient with Følner sets of `Γ : Type u` having Property (T) is finite. -/
 theorem finite_quotient_of_relativePropertyT_top_of_hasFoelnerSets (N : Subgroup Γ) [N.Normal]
     (hF : TauCeti.HasFoelnerSets (Γ ⧸ N)) : Finite (Γ ⧸ N) :=
   finite_of_relativePropertyT_top_of_hasFoelnerSets
     (Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N) ▸
       hT.map (QuotientGroup.mk' N)) hF
+
 /-- Every normal subgroup `N` whose quotient `Γ ⧸ N` has Følner sets has finite index under (T). -/
 theorem finiteIndex_of_relativePropertyT_top_of_hasFoelnerSets (N : Subgroup Γ) [N.Normal]
     (hF : TauCeti.HasFoelnerSets (Γ ⧸ N)) : N.FiniteIndex :=
   let _ := finite_quotient_of_relativePropertyT_top_of_hasFoelnerSets hT N hF
   finiteIndex_of_finite_quotient
+
 /-- Every discrete amenable quotient of `Γ : Type u` having Property (T) is finite. -/
 theorem finite_quotient_of_relativePropertyT_top_of_amenable (N : Subgroup Γ) [N.Normal]
     [TopologicalSpace (Γ ⧸ N)] [DiscreteTopology (Γ ⧸ N)] [TauCeti.Amenable (Γ ⧸ N)] :
     Finite (Γ ⧸ N) :=
   finite_quotient_of_relativePropertyT_top_of_hasFoelnerSets hT N TauCeti.Amenable.hasFoelnerSets
+
 /-- Every normal subgroup with discrete amenable quotient has finite index under Property (T). -/
 theorem finiteIndex_of_relativePropertyT_top_of_amenable (N : Subgroup Γ) [N.Normal]
     [TopologicalSpace (Γ ⧸ N)] [DiscreteTopology (Γ ⧸ N)] [TauCeti.Amenable (Γ ⧸ N)] :
     N.FiniteIndex :=
   finiteIndex_of_relativePropertyT_top_of_hasFoelnerSets hT N TauCeti.Amenable.hasFoelnerSets
+
 /-- Every solvable (hence every abelian) quotient of `Γ : Type u` with Property (T) is finite. -/
 theorem finite_quotient_of_relativePropertyT_top_of_isSolvable (N : Subgroup Γ) [N.Normal]
     [Group.IsSolvable (Γ ⧸ N)] : Finite (Γ ⧸ N) :=
   finite_quotient_of_relativePropertyT_top_of_hasFoelnerSets hT N
     TauCeti.HasFoelnerSets.of_isSolvable
+
 /-- Every normal subgroup with solvable quotient has finite index under Property (T). -/
 theorem finiteIndex_of_relativePropertyT_top_of_isSolvable (N : Subgroup Γ) [N.Normal]
     [Group.IsSolvable (Γ ⧸ N)] : N.FiniteIndex :=
   finiteIndex_of_relativePropertyT_top_of_hasFoelnerSets hT N TauCeti.HasFoelnerSets.of_isSolvable
+
 /-- If `Γ : Type u` has Kazhdan's Property (T), then `Abelianization Γ` is finite. -/
 theorem finite_abelianization_of_relativePropertyT_top : Finite (Group.Abelianization Γ) :=
   finite_of_relativePropertyT_top_of_hasFoelnerSets (Subgroup.map_top_of_surjective _
@@ -712,12 +776,15 @@ theorem finite_abelianization_of_relativePropertyT_top : Finite (Group.Abelianiz
       Function.Surjective (Group.Abelianization.of (G :=
         Γ))) ▸ hT.map (Group.Abelianization.of (G := Γ)))
     TauCeti.HasFoelnerSets.of_isSolvable
+
 /-- If `Γ : Type u` has Kazhdan's Property (T), then `Γ ⧸ commutator Γ` is finite. -/
 theorem finite_quotient_commutator_of_relativePropertyT_top : Finite (Γ ⧸ _root_.commutator Γ) :=
   finite_quotient_of_relativePropertyT_top_of_isSolvable hT (_root_.commutator Γ)
+
 /-- If `Γ : Type u` has Kazhdan's Property (T), then `commutator Γ` has finite index in `Γ`. -/
 theorem finiteIndex_commutator_of_relativePropertyT_top : (_root_.commutator Γ).FiniteIndex :=
   finiteIndex_of_relativePropertyT_top_of_isSolvable hT (_root_.commutator Γ)
+
 /-- Homomorphisms from `Γ : Type u` with Property (T) to torsion-free solvable groups equal `1`. -/
 theorem eq_one_of_relativePropertyT_top_of_isSolvable_of_isMulTorsionFree {A : Type*} [Group A]
     [Group.IsSolvable A] [IsMulTorsionFree A] (φ : Γ →* A) : φ = 1 := by
@@ -730,9 +797,11 @@ theorem eq_one_of_relativePropertyT_top_of_isSolvable_of_isMulTorsionFree {A : T
     (isOfFinOrder_of_finite (⟨φ g, ⟨g, rfl⟩⟩ : φ.range))
   exact not_isOfFinOrder_of_isMulTorsionFree hne
     (isOfFinOrder_iff_pow_eq_one.mpr ⟨m, hm0, congrArg Subtype.val hm⟩)
+
 /-- Every homomorphism `Γ →* Multiplicative ℤ` from `Γ : Type u` with Property (T) is trivial. -/
 theorem eq_one_of_relativePropertyT_top_multiplicative_int (φ : Γ →* Multiplicative ℤ) : φ = 1 :=
   eq_one_of_relativePropertyT_top_of_isSolvable_of_isMulTorsionFree hT φ
+
 /-- Every additive homomorphism `Additive Γ →+ ℤ` from `Γ : Type u` with Property (T) is zero. -/
 theorem eq_zero_of_relativePropertyT_top_int (φ : Additive Γ →+ ℤ) : φ = 0 := by
   let ψ : Γ →* Multiplicative ℤ := ⟨⟨fun g ↦ Multiplicative.ofAdd (φ (Additive.ofMul g)), by simp⟩,
@@ -748,6 +817,7 @@ class HasMargulisNormalDichotomy (Γ : Type*) [Group Γ] : Prop where
   /-- Every normal subgroup of `Γ` is central or of finite index. -/
   normal_le_center_or_finiteIndex :
     ∀ N : Subgroup Γ, N.Normal → N ≤ Subgroup.center Γ ∨ N.FiniteIndex
+
 /-- `Γ` is just-infinite if `Γ` is infinite and every normal subgroup is `⊥` or finite-index. -/
 class IsJustInfinite (Γ : Type*) [Group Γ] : Prop where
   /-- A just-infinite group is infinite. -/
@@ -761,24 +831,29 @@ variable {Γ : Type*} [Group Γ]
 theorem hasMargulisNormalDichotomy_def : HasMargulisNormalDichotomy Γ =
     (∀ N : Subgroup Γ, N.Normal → N ≤ Subgroup.center Γ ∨ N.FiniteIndex) :=
   propext ⟨fun h ↦ h.normal_le_center_or_finiteIndex, fun h ↦ ⟨h⟩⟩
+
 /-- `Γ` has the Margulis normal subgroup dichotomy iff every normal subgroup is central or of
 finite index. -/
 @[simp, grind =] theorem hasMargulisNormalDichotomy_iff : HasMargulisNormalDichotomy Γ ↔
     ∀ N : Subgroup Γ, N.Normal → N ≤ Subgroup.center Γ ∨ N.FiniteIndex :=
   ⟨fun h ↦ h.normal_le_center_or_finiteIndex, fun h ↦ ⟨h⟩⟩
+
 /-- Under `HasMargulisNormalDichotomy`, every normal subgroup is central or of finite index. -/
 theorem HasMargulisNormalDichotomy.le_center_or_finiteIndex [HasMargulisNormalDichotomy Γ]
     (N : Subgroup Γ) [hN : N.Normal] : N ≤ Subgroup.center Γ ∨ N.FiniteIndex :=
   normal_le_center_or_finiteIndex N hN
+
 /-- Propositional equality unfolding `IsJustInfinite`. -/
 theorem isJustInfinite_def :
     IsJustInfinite Γ = (Infinite Γ ∧ ∀ N : Subgroup Γ, N.Normal → N = ⊥ ∨ N.FiniteIndex) :=
   propext ⟨fun h ↦ ⟨h.infinite, h.normal_eq_bot_or_finiteIndex⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
+
 /-- `Γ` is just-infinite iff it is infinite and every normal subgroup is trivial or of finite
 index. -/
 @[simp, grind =] theorem isJustInfinite_iff :
     IsJustInfinite Γ ↔ Infinite Γ ∧ ∀ N : Subgroup Γ, N.Normal → N = ⊥ ∨ N.FiniteIndex :=
   ⟨fun h ↦ ⟨h.infinite, h.normal_eq_bot_or_finiteIndex⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
+
 /-- In a just-infinite group, every normal subgroup is trivial or of finite index. -/
 theorem IsJustInfinite.eq_bot_or_finiteIndex [IsJustInfinite Γ] (N : Subgroup Γ) [hN : N.Normal] :
     N = ⊥ ∨ N.FiniteIndex := normal_eq_bot_or_finiteIndex N hN
@@ -793,11 +868,13 @@ theorem isJustInfinite_iff_hasMargulisNormalDichotomy_of_center_eq_bot [Infinite
     (hz : Subgroup.center Γ = ⊥) : IsJustInfinite Γ ↔ HasMargulisNormalDichotomy Γ :=
   ⟨fun _ ↦ inferInstance, fun h ↦ ⟨‹_›, fun N hN ↦
     (h.normal_le_center_or_finiteIndex N hN).imp (fun hle ↦ le_bot_iff.mp (hz ▸ hle)) id⟩⟩
+
 /-- With `HasMargulisNormalDichotomy` and finite center, normal subgroups are finite or cofinite. -/
 theorem HasMargulisNormalDichotomy.finite_or_finiteIndex [HasMargulisNormalDichotomy Γ]
     [Finite (Subgroup.center Γ)] (N : Subgroup Γ) [N.Normal] : Finite N ∨ N.FiniteIndex :=
   (le_center_or_finiteIndex N).imp
     (fun hle ↦ Finite.of_injective (Subgroup.inclusion hle) (Subgroup.inclusion_injective hle)) id
+
 /-- Infinite `Γ` with finite center and Margulis dichotomy has just-infinite `Γ ⧸ Z(Γ)`. -/
 theorem HasMargulisNormalDichotomy.isJustInfinite_quotient_center [HasMargulisNormalDichotomy Γ]
     [Infinite Γ] [Finite (Subgroup.center Γ)] : IsJustInfinite (Γ ⧸ Subgroup.center Γ) := by
@@ -824,6 +901,7 @@ theorem hasMargulisNormalDichotomy_of_relativePropertyT_top_of_hasFoelnerSets {�
   by_cases hle : N ≤ Subgroup.center Γ
   · exact Or.inl hle
   · exact Or.inr (Subgroup.finiteIndex_of_relativePropertyT_top_of_hasFoelnerSets hT N (hQ N hle))⟩
+
 universe u in
 /-- **Kazhdan--Margulis criterion**: discrete Property (T) and amenable quotients give dichotomy. -/
 theorem hasMargulisNormalDichotomy_of_relativePropertyT_top_of_amenable {Γ : Type u} [Group Γ]
@@ -845,10 +923,12 @@ private lemma hasMargulisNormalDichotomy_of_mulEquiv {A B : Type*} [Group A] [Gr
     simpa using congrArg f (Subgroup.mem_center_iff.mp (hle hx) (f.symm b))
   · exact Or.inr ⟨Subgroup.index_comap_of_surjective N (f := f.toMonoidHom) f.surjective ▸
       hfin.index_ne_zero⟩⟩
+
 /-- `Group.HasMargulisNormalDichotomy` is invariant under multiplicative group isomorphism. -/
 theorem hasMargulisNormalDichotomy_iff {Γ Δ : Type*} [Group Γ] [Group Δ] (e : Γ ≃* Δ) :
     Group.HasMargulisNormalDichotomy Γ ↔ Group.HasMargulisNormalDichotomy Δ :=
   ⟨hasMargulisNormalDichotomy_of_mulEquiv e, hasMargulisNormalDichotomy_of_mulEquiv e.symm⟩
+
 private lemma isJustInfinite_of_mulEquiv {A B : Type*} [Group A] [Group B] (f : A ≃* B)
     (hA : Group.IsJustInfinite A) : Group.IsJustInfinite B :=
   ⟨f.toEquiv.infinite_iff.mp hA.infinite, fun N hN ↦ by
@@ -859,6 +939,7 @@ private lemma isJustInfinite_of_mulEquiv {A B : Type*} [Group A] [Group B] (f : 
       exact f.symm.injective (Subgroup.mem_bot.mp (hbot ▸ hx) ▸ f.symm.map_one.symm)
     · exact Or.inr ⟨Subgroup.index_comap_of_surjective N (f := f.toMonoidHom) f.surjective ▸
         hfin.index_ne_zero⟩⟩
+
 /-- `Group.IsJustInfinite` is invariant under multiplicative group isomorphism. -/
 theorem isJustInfinite_iff {Γ Δ : Type*} [Group Γ] [Group Δ] (e : Γ ≃* Δ) :
     Group.IsJustInfinite Γ ↔ Group.IsJustInfinite Δ :=
@@ -876,13 +957,16 @@ instance instIsSolvable (n : ℕ) : Group.IsSolvable (DihedralGroup n) := by
   rw [Subgroup.range_subtype]; rcases g with i | i
   · exact TauCeti.r_mem_dihedralRotations i
   · rw [MonoidHom.mem_ker, TauCeti.dihedralReflectionParity_sr] at hg; exact absurd hg (by decide)
+
 /-- Every dihedral group `DihedralGroup n` (in particular `DihedralGroup 0`) has Følner sets. -/
 theorem hasFoelnerSets (n : ℕ) : TauCeti.HasFoelnerSets (DihedralGroup n) :=
   TauCeti.HasFoelnerSets.of_isSolvable
+
 /-- Every topological group structure on `DihedralGroup n` is amenable. -/
 theorem amenable (n : ℕ) [TopologicalSpace (DihedralGroup n)]
     [IsTopologicalGroup (DihedralGroup n)] : TauCeti.Amenable (DihedralGroup n) :=
   TauCeti.Amenable.of_isSolvable
+
 universe u in
 /-- `DihedralGroup 0` does not have Kazhdan's Property (T) in any Hilbert-space universe `u`. -/
 theorem not_relativePropertyT_top_zero :
@@ -893,6 +977,7 @@ theorem not_relativePropertyT_top_zero :
     hT.map e.symm.toMonoidHom
   exact Subgroup.not_relativePropertyT_top_of_hasFoelnerSets
     (e.hasFoelnerSets_iff.mpr (hasFoelnerSets 0)) hTG
+
 private lemma finiteIndex_zpowers_r_zero {k : ℕ} (hk : 0 < k) :
     (Subgroup.zpowers (r (k : ZMod 0))).FiniteIndex := by
   let H := Subgroup.zpowers (r (k : ZMod 0))
@@ -915,6 +1000,7 @@ private lemma finiteIndex_zpowers_r_zero {k : ℕ} (hk : 0 < k) :
       rw [r_zpow, inv_sr, sr_mul_sr, ← hjq]; exact congrArg r (by rw [zsmul_eq_mul]; ring)
   have : Finite (DihedralGroup 0 ⧸ H) := Finite.of_surjective f hf
   exact Subgroup.finiteIndex_of_finite_quotient
+
 /-- `DihedralGroup 0` is just-infinite (hence satisfies `Group.HasMargulisNormalDichotomy`). -/
 instance instIsJustInfiniteZero : Group.IsJustInfinite (DihedralGroup 0) where
   infinite := inferInstance
@@ -939,9 +1025,11 @@ instance instIsJustInfiniteZero : Group.IsJustInfinite (DihedralGroup 0) where
         exact heq ▸ mul_mem (hN.conj_mem (sr i) hgN (r 1)) (inv_mem hgN)
     have : (Subgroup.zpowers (r (k : ZMod 0))).FiniteIndex := finiteIndex_zpowers_r_zero hk
     exact Subgroup.finiteIndex_of_le (Subgroup.zpowers_le.mpr hrk)
+
 /-- The direct square `DihedralGroup 0 × DihedralGroup 0` is centerless. -/
 theorem center_prod_zero_eq_bot : Subgroup.center (DihedralGroup 0 × DihedralGroup 0) = ⊥ := by
   rw [Subgroup.center_prod, center_eq_bot_of_zero, Subgroup.bot_prod_bot]
+
 /-- `DihedralGroup 0 × DihedralGroup 0` fails Margulis dichotomy, witnessed by `D_∞ × {1}`. -/
 theorem not_hasMargulisNormalDichotomy_prod_zero :
     ¬ Group.HasMargulisNormalDichotomy (DihedralGroup 0 × DihedralGroup 0) := by
@@ -956,6 +1044,7 @@ theorem not_hasMargulisNormalDichotomy_prod_zero :
       (MonoidHom.snd (DihedralGroup 0) (DihedralGroup 0)) (fun y ↦ ⟨(1, y), rfl⟩)
     have : Finite (DihedralGroup 0) := Finite.of_equiv _ e.toEquiv
     exact not_finite (DihedralGroup 0)
+
 /-- The direct square `DihedralGroup 0 × DihedralGroup 0` is not just-infinite. -/
 theorem not_isJustInfinite_prod_zero : ¬ Group.IsJustInfinite (DihedralGroup 0 × DihedralGroup 0) :=
   fun _ ↦ not_hasMargulisNormalDichotomy_prod_zero inferInstance

@@ -81,11 +81,15 @@ that every rule of `IntFormula.G4ip` strictly decreases the multiset weight in
   | imp A B => g4Weight A + g4Weight B + 1
 
 @[simp, grind =] lemma g4Weight_var (p : P) : (var p).g4Weight = 2 := rfl
+
 @[simp, grind =] lemma g4Weight_bot : (bot : IntFormula P).g4Weight = 2 := rfl
+
 @[simp, grind =] lemma g4Weight_and (A B : IntFormula P) :
     (A.and B).g4Weight = A.g4Weight + B.g4Weight + 2 := rfl
+
 @[simp, grind =] lemma g4Weight_or (A B : IntFormula P) :
     (A.or B).g4Weight = A.g4Weight + B.g4Weight + 1 := rfl
+
 @[simp, grind =] lemma g4Weight_imp (A B : IntFormula P) :
     (A.imp B).g4Weight = A.g4Weight + B.g4Weight + 1 := rfl
 
@@ -903,6 +907,7 @@ variable {P : Type u}
   | a :: l => a.and (conjList l)
 
 @[simp, grind =] lemma conjList_nil : (conjList ([] : List (IntFormula P))) = top := rfl
+
 @[simp, grind =] lemma conjList_cons (a : IntFormula P) (l : List (IntFormula P)) :
     conjList (a :: l) = a.and (conjList l) := rfl
 
@@ -912,6 +917,7 @@ variable {P : Type u}
   | a :: l => a.or (disjList l)
 
 @[simp, grind =] lemma disjList_nil : (disjList ([] : List (IntFormula P))) = bot := rfl
+
 @[simp, grind =] lemma disjList_cons (a : IntFormula P) (l : List (IntFormula P)) :
     disjList (a :: l) = a.or (disjList l) := rfl
 

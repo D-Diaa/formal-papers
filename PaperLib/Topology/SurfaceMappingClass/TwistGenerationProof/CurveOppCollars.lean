@@ -61,7 +61,9 @@ def ρPos (cb : CrossingBoxes hg F α β) (u : ℝ) : ℝ := cb.τ₀ * (cb.δ +
 def ρNeg (cb : CrossingBoxes hg F α β) (u : ℝ) : ℝ := -(cb.τ₀ * (cb.δ + u))
 
 @[simp] lemma rU_zero (cb : CrossingBoxes hg F α β) : rU cb 0 = cb.σ₀ * cb.ε := by simp [rU]
+
 @[simp] lemma ρPos_zero (cb : CrossingBoxes hg F α β) : ρPos cb 0 = cb.τ₀ * cb.δ := by simp [ρPos]
+
 @[simp] lemma ρNeg_zero (cb : CrossingBoxes hg F α β) :
     ρNeg cb 0 = -(cb.τ₀ * cb.δ) := by simp [ρNeg]
 

@@ -71,64 +71,97 @@ section CarrierAndLattice
 variable {V : Type*}
 /-- Embed a directed graph `D` as a mixed graph `(D, ⊥)` with no bidirected edges. -/
 def ofDigraph (D : Digraph V) : MixedGraph V := ⟨D, ⊥⟩
+
 theorem ofDigraph_def (D : Digraph V) : ofDigraph D = ⟨D, ⊥⟩ := by rfl
+
 @[simp, grind =] theorem dir_ofDigraph (D : Digraph V) : (ofDigraph D).dir = D := by rfl
+
 @[simp, grind =] theorem bidir_ofDigraph (D : Digraph V) : (ofDigraph D).bidir = ⊥ := by rfl
+
 /-- Embedding directed graphs into mixed graphs via `ofDigraph` is injective. -/
 theorem ofDigraph_injective : Injective (ofDigraph (V := V)) :=
   fun _ _ h ↦ by simpa using congrArg MixedGraph.dir h
+
 /-- Embed a simple graph `B` as a purely bidirected mixed graph `(⊥, B)` with no directed arcs. -/
 def ofSimpleGraph (B : SimpleGraph V) : MixedGraph V := ⟨⊥, B⟩
+
 theorem ofSimpleGraph_def (B : SimpleGraph V) : ofSimpleGraph B = ⟨⊥, B⟩ := by rfl
+
 @[simp, grind =] theorem dir_ofSimpleGraph (B : SimpleGraph V) : (ofSimpleGraph B).dir = ⊥ := by rfl
+
 @[simp, grind =] theorem bidir_ofSimpleGraph (B : SimpleGraph V) :
     (ofSimpleGraph B).bidir = B := by rfl
+
 /-- Embedding simple graphs into mixed graphs via `ofSimpleGraph` is injective. -/
 theorem ofSimpleGraph_injective : Injective (ofSimpleGraph (V := V)) :=
   fun _ _ h ↦ by simpa using congrArg MixedGraph.bidir h
+
 /-- Componentwise inclusion order on mixed graphs. -/
 instance instLE : LE (MixedGraph V) where le G₁ G₂ := G₁.dir ≤ G₂.dir ∧ G₁.bidir ≤ G₂.bidir
+
 @[grind =] theorem le_iff {G₁ G₂ : MixedGraph V} :
     G₁ ≤ G₂ ↔ G₁.dir ≤ G₂.dir ∧ G₁.bidir ≤ G₂.bidir := by rfl
+
 /-- The empty mixed graph `(⊥, ⊥)` with neither directed nor bidirected edges. -/
 instance instBot : Bot (MixedGraph V) where bot := ⟨⊥, ⊥⟩
+
 @[simp, grind =] theorem dir_bot : (⊥ : MixedGraph V).dir = ⊥ := by rfl
+
 @[simp, grind =] theorem bidir_bot : (⊥ : MixedGraph V).bidir = ⊥ := by rfl
+
 @[simp] theorem ofDigraph_bot : ofDigraph (⊥ : Digraph V) = ⊥ := by rfl
+
 @[simp] theorem ofSimpleGraph_bot : ofSimpleGraph (⊥ : SimpleGraph V) = ⊥ := by rfl
+
 /-- The complete mixed graph `(⊤, ⊤)` on `V`. -/
 instance instTop : Top (MixedGraph V) where top := ⟨⊤, ⊤⟩
+
 @[simp, grind =] theorem dir_top : (⊤ : MixedGraph V).dir = ⊤ := by rfl
+
 @[simp, grind =] theorem bidir_top : (⊤ : MixedGraph V).bidir = ⊤ := by rfl
+
 /-- Componentwise binary supremum (edge union) of mixed graphs. -/
 instance instMax : Max (MixedGraph V) where max G₁ G₂ := ⟨G₁.dir ⊔ G₂.dir, G₁.bidir ⊔ G₂.bidir⟩
+
 @[simp, grind =] theorem dir_sup (G₁ G₂ : MixedGraph V) : (G₁ ⊔ G₂).dir = G₁.dir ⊔ G₂.dir := by rfl
+
 @[simp, grind =] theorem bidir_sup (G₁ G₂ : MixedGraph V) :
     (G₁ ⊔ G₂).bidir = G₁.bidir ⊔ G₂.bidir := by rfl
+
 /-- Componentwise binary infimum (edge intersection) of mixed graphs. -/
 instance instMin : Min (MixedGraph V) where min G₁ G₂ := ⟨G₁.dir ⊓ G₂.dir, G₁.bidir ⊓ G₂.bidir⟩
+
 @[simp, grind =] theorem dir_inf (G₁ G₂ : MixedGraph V) : (G₁ ⊓ G₂).dir = G₁.dir ⊓ G₂.dir := by rfl
+
 @[simp, grind =] theorem bidir_inf (G₁ G₂ : MixedGraph V) :
     (G₁ ⊓ G₂).bidir = G₁.bidir ⊓ G₂.bidir := by rfl
+
 /-- Componentwise supremum of a set of mixed graphs. -/
 instance instSupSet : SupSet (MixedGraph V) where
   sSup s := ⟨sSup (MixedGraph.dir '' s), sSup (MixedGraph.bidir '' s)⟩
+
 @[simp, grind =] theorem dir_sSup (s : Set (MixedGraph V)) :
     (sSup s).dir = sSup (MixedGraph.dir '' s) := by rfl
+
 @[simp, grind =] theorem bidir_sSup (s : Set (MixedGraph V)) :
     (sSup s).bidir = sSup (MixedGraph.bidir '' s) := by rfl
+
 /-- Componentwise infimum of a set of mixed graphs. -/
 instance instInfSet : InfSet (MixedGraph V) where
   sInf s := ⟨sInf (MixedGraph.dir '' s), sInf (MixedGraph.bidir '' s)⟩
+
 @[simp, grind =] theorem dir_sInf (s : Set (MixedGraph V)) :
     (sInf s).dir = sInf (MixedGraph.dir '' s) := by rfl
+
 @[simp, grind =] theorem bidir_sInf (s : Set (MixedGraph V)) :
     (sInf s).bidir = sInf (MixedGraph.bidir '' s) := by rfl
+
 /-- Componentwise partial order on `MixedGraph V`. -/
 instance instPartialOrder : PartialOrder (MixedGraph V) where
   le_refl _ := ⟨le_rfl, le_rfl⟩
   le_trans _ _ _ h₁ h₂ := ⟨h₁.1.trans h₂.1, h₁.2.trans h₂.2⟩
   le_antisymm _ _ h₁ h₂ := MixedGraph.ext (le_antisymm h₁.1 h₂.1) (le_antisymm h₁.2 h₂.2)
+
 /-- Componentwise complete lattice structure on `MixedGraph V`. -/
 instance instCompleteLattice : CompleteLattice (MixedGraph V) where
   __ := instPartialOrder
@@ -154,112 +187,157 @@ instance instCompleteLattice : CompleteLattice (MixedGraph V) where
   le_top _ := ⟨le_top, le_top⟩
   bot := ⊥
   bot_le _ := ⟨bot_le, bot_le⟩
+
 @[simp] theorem dir_iSup {ι : Sort*} (f : ι → MixedGraph V) :
     (⨆ i, f i).dir = ⨆ i, (f i).dir := by
   simp [iSup, dir_sSup, ← Set.range_comp, Function.comp_def]
+
 @[simp] theorem bidir_iSup {ι : Sort*} (f : ι → MixedGraph V) :
     (⨆ i, f i).bidir = ⨆ i, (f i).bidir := by
   simp [iSup, bidir_sSup, ← Set.range_comp, Function.comp_def]
+
 @[simp] theorem dir_iInf {ι : Sort*} (f : ι → MixedGraph V) :
     (⨅ i, f i).dir = ⨅ i, (f i).dir := by
   simp [iInf, dir_sInf, ← Set.range_comp, Function.comp_def]
+
 @[simp] theorem bidir_iInf {ι : Sort*} (f : ι → MixedGraph V) :
     (⨅ i, f i).bidir = ⨅ i, (f i).bidir := by
   simp [iInf, bidir_sInf, ← Set.range_comp, Function.comp_def]
+
 /-- Every mixed graph decomposes as the supremum of its directed and bidirected embeddings. -/
 @[simp] theorem ofDigraph_sup_ofSimpleGraph (D : Digraph V) (B : SimpleGraph V) :
     ofDigraph D ⊔ ofSimpleGraph B = ⟨D, B⟩ := by ext <;> simp
+
 /-- The induced mixed subgraph `G[S]` on a vertex subset `S : Set V`. -/
 def induce (G : MixedGraph V) (S : Set V) : MixedGraph S := ⟨G.dir.induce S, G.bidir.induce S⟩
+
 theorem induce_def (G : MixedGraph V) (S : Set V) :
     G.induce S = ⟨G.dir.induce S, G.bidir.induce S⟩ := by rfl
+
 @[simp, grind =] theorem dir_induce (G : MixedGraph V) (S : Set V) :
     (G.induce S).dir = G.dir.induce S := by rfl
+
 @[simp, grind =] theorem bidir_induce (G : MixedGraph V) (S : Set V) :
     (G.induce S).bidir = G.bidir.induce S := by rfl
+
 /-- Inducing on a vertex subset `S` is monotone in the ambient mixed graph. -/
 @[gcongr] theorem induce_mono_graph {G₁ G₂ : MixedGraph V} (h : G₁ ≤ G₂) (S : Set V) :
     G₁.induce S ≤ G₂.induce S := by
   refine ⟨fun u v hadj ↦ ?_, fun _ _ hadj ↦ h.2 hadj⟩
   exact Digraph.induce_adj.mpr (h.1 (Digraph.induce_adj.mp hadj))
+
 @[simp] theorem induce_bot (S : Set V) : (⊥ : MixedGraph V).induce S = ⊥ := by
   ext u v <;> simp [Digraph.induce_adj]
+
 /-- Delete a subset `D : Set V` of vertices from `G`, yielding `G.induce Dᶜ` on `↥(Dᶜ)`. -/
 def deleteVertices (G : MixedGraph V) (D : Set V) : MixedGraph ↥(Dᶜ) := G.induce Dᶜ
+
 theorem deleteVertices_def (G : MixedGraph V) (D : Set V) : G.deleteVertices D = G.induce Dᶜ := by
   rfl
+
 @[simp, grind =] theorem dir_deleteVertices (G : MixedGraph V) (D : Set V) :
     (G.deleteVertices D).dir = G.dir.induce Dᶜ := by rfl
+
 @[simp, grind =] theorem bidir_deleteVertices (G : MixedGraph V) (D : Set V) :
     (G.deleteVertices D).bidir = G.bidir.induce Dᶜ := by rfl
+
 /-- A mixed graph `G` is an acyclic directed mixed graph (ADMG) if `G.dir` is acyclic. -/
 def IsADMG (G : MixedGraph V) : Prop := G.dir.IsAcyclic
+
 theorem isADMG_def (G : MixedGraph V) : G.IsADMG = G.dir.IsAcyclic := by rfl
+
 @[simp, grind =] theorem isADMG_iff {G : MixedGraph V} : G.IsADMG ↔ G.dir.IsAcyclic := by rfl
+
 /-- The directed component of an ADMG is acyclic. -/
 theorem IsADMG.isAcyclic_dir {G : MixedGraph V} (h : G.IsADMG) : G.dir.IsAcyclic := h
+
 /-- The directed component of an ADMG has no self-loops. -/
 theorem IsADMG.isLoopless_dir {G : MixedGraph V} (h : G.IsADMG) : G.dir.IsLoopless := h.isLoopless
+
 /-- The directed component of an ADMG is oriented (has no symmetric pair of directed arcs). -/
 theorem IsADMG.isOriented_dir {G : MixedGraph V} (h : G.IsADMG) : G.dir.IsOriented := h.isOriented
+
 /-- Any induced mixed subgraph of an ADMG is an ADMG. -/
 theorem IsADMG.induce {G : MixedGraph V} (h : G.IsADMG) (S : Set V) : (G.induce S).IsADMG :=
   Digraph.IsAcyclic.induce h S
+
 /-- Deleting any set of vertices from an ADMG yields an ADMG. -/
 theorem IsADMG.deleteVertices {G : MixedGraph V} (h : G.IsADMG) (D : Set V) :
     (G.deleteVertices D).IsADMG := h.induce Dᶜ
+
 /-- The ADMG property is downward closed under mixed-graph inclusion. -/
 theorem IsADMG.anti {H G : MixedGraph V} (hle : H ≤ G) (hG : G.IsADMG) : H.IsADMG :=
   Digraph.IsAcyclic.anti hle.1 hG
+
 /-- The empty mixed graph `⊥` is an ADMG. -/
 theorem isADMG_bot : (⊥ : MixedGraph V).IsADMG := Digraph.isAcyclic_bot
+
 /-- Every purely bidirected mixed graph `ofSimpleGraph B` is an ADMG. -/
 theorem isADMG_ofSimpleGraph (B : SimpleGraph V) : (ofSimpleGraph B).IsADMG :=
   Digraph.isAcyclic_bot
+
 /-- Two distinct vertices `u` and `v` are adjacent in `G` if they are joined by a directed arc in
 either direction or by a bidirected edge. -/
 def Adj (G : MixedGraph V) (u v : V) : Prop :=
   u ≠ v ∧ (G.dir.Adj u v ∨ G.dir.Adj v u ∨ G.bidir.Adj u v)
+
 theorem adj_def (G : MixedGraph V) (u v : V) :
     G.Adj u v = (u ≠ v ∧ (G.dir.Adj u v ∨ G.dir.Adj v u ∨ G.bidir.Adj u v)) := by rfl
+
 @[grind =] theorem adj_iff {G : MixedGraph V} {u v : V} :
     G.Adj u v ↔ u ≠ v ∧ (G.dir.Adj u v ∨ G.dir.Adj v u ∨ G.bidir.Adj u v) := by rfl
+
 /-- Adjacent vertices in a mixed graph are distinct. -/
 theorem Adj.ne {G : MixedGraph V} {u v : V} (h : G.Adj u v) : u ≠ v := h.1
+
 @[simp] theorem not_adj_self (G : MixedGraph V) (v : V) : ¬ G.Adj v v := fun h ↦ h.1 rfl
+
 /-- Total adjacency in a mixed graph is symmetric. -/
 @[symm] theorem Adj.symm {G : MixedGraph V} {u v : V} (h : G.Adj u v) : G.Adj v u := by
   rcases h with ⟨hne, hdir | hrev | hbi⟩
   exacts [⟨hne.symm, .inr (.inl hdir)⟩, ⟨hne.symm, .inl hrev⟩, ⟨hne.symm, .inr (.inr hbi.symm)⟩]
+
 /-- Total adjacency in a mixed graph commutes in its two arguments. -/
 theorem adj_comm {G : MixedGraph V} {u v : V} : G.Adj u v ↔ G.Adj v u := ⟨Adj.symm, Adj.symm⟩
+
 /-- Total adjacency is monotone in the mixed graph. -/
 theorem Adj.mono {G₁ G₂ : MixedGraph V} (hle : G₁ ≤ G₂) {u v : V} (h : G₁.Adj u v) :
     G₂.Adj u v := by
   rcases h with ⟨hne, hdir | hrev | hbi⟩
   exacts [⟨hne, .inl (hle.1 hdir)⟩, ⟨hne, .inr (.inl (hle.1 hrev))⟩, ⟨hne, .inr (.inr (hle.2 hbi))⟩]
+
 @[simp] theorem not_adj_bot (u v : V) : ¬ (⊥ : MixedGraph V).Adj u v := by simp [adj_iff]
+
 /-- Two vertices `u` and `v` form a bow in `G` if they are joined by both a directed arc (in either
 direction) and a bidirected edge. -/
 def HasBow (G : MixedGraph V) (u v : V) : Prop :=
   (G.dir.Adj u v ∨ G.dir.Adj v u) ∧ G.bidir.Adj u v
+
 theorem hasBow_def (G : MixedGraph V) (u v : V) :
     G.HasBow u v = ((G.dir.Adj u v ∨ G.dir.Adj v u) ∧ G.bidir.Adj u v) := by rfl
+
 @[grind =] theorem hasBow_iff {G : MixedGraph V} {u v : V} :
     G.HasBow u v ↔ (G.dir.Adj u v ∨ G.dir.Adj v u) ∧ G.bidir.Adj u v := by rfl
+
 /-- Having a bow is symmetric in the two vertices. -/
 @[symm] theorem HasBow.symm {G : MixedGraph V} {u v : V} (h : G.HasBow u v) : G.HasBow v u :=
   ⟨h.1.symm, h.2.symm⟩
+
 /-- Symmetry equivalence for `HasBow`. -/
 theorem hasBow_comm {G : MixedGraph V} {u v : V} : G.HasBow u v ↔ G.HasBow v u :=
   ⟨HasBow.symm, HasBow.symm⟩
+
 /-- Vertices forming a bow are distinct. -/
 theorem HasBow.ne {G : MixedGraph V} {u v : V} (h : G.HasBow u v) : u ≠ v := h.2.ne
+
 /-- Every bow pair is adjacent in the mixed graph. -/
 theorem HasBow.adj {G : MixedGraph V} {u v : V} (h : G.HasBow u v) : G.Adj u v :=
   ⟨h.ne, .inr (.inr h.2)⟩
+
 @[simp] theorem not_hasBow_self (G : MixedGraph V) (v : V) : ¬ G.HasBow v v := fun h ↦ h.ne rfl
+
 @[simp] theorem not_hasBow_bot (u v : V) : ¬ (⊥ : MixedGraph V).HasBow u v := by simp [hasBow_iff]
+
 /-- The bow relation is monotone with respect to mixed-graph inclusion. -/
 theorem HasBow.mono {G₁ G₂ : MixedGraph V} (hle : G₁ ≤ G₂) {u v : V} (h : G₁.HasBow u v) :
     G₂.HasBow u v := ⟨h.1.imp (hle.1 ·) (hle.1 ·), hle.2 h.2⟩
@@ -270,127 +348,181 @@ section GenealogyAndDistricts
 variable {V : Type*}
 /-- The set of directed parents `{u | G.dir.Adj u v}` of a vertex `v` in `G`. -/
 def parents (G : MixedGraph V) (v : V) : Set V := G.dir.inNeighborSet v
+
 theorem parents_def (G : MixedGraph V) (v : V) : G.parents v = G.dir.inNeighborSet v := by rfl
+
 @[simp, grind =] theorem mem_parents_iff {G : MixedGraph V} {v u : V} :
     u ∈ G.parents v ↔ G.dir.Adj u v := by rfl
+
 /-- The set of directed parents `{u | ∃ v ∈ S, G.dir.Adj u v}` of a vertex set `S` in `G`. -/
 def parentSet (G : MixedGraph V) (S : Set V) : Set V := {u | ∃ v ∈ S, G.dir.Adj u v}
+
 theorem parentSet_def (G : MixedGraph V) (S : Set V) :
     G.parentSet S = {u | ∃ v ∈ S, G.dir.Adj u v} := by rfl
+
 @[grind =] theorem mem_parentSet_iff {G : MixedGraph V} {S : Set V} {u : V} :
     u ∈ G.parentSet S ↔ ∃ v ∈ S, G.dir.Adj u v := by rfl
+
 /-- `G.parentSet S` is the indexed union of `G.parents v` over `v ∈ S`. -/
 theorem parentSet_eq_biUnion_parents (G : MixedGraph V) (S : Set V) :
     G.parentSet S = ⋃ v ∈ S, G.parents v := by ext; simp [mem_parentSet_iff]
+
 @[simp] theorem parentSet_empty (G : MixedGraph V) : G.parentSet ∅ = ∅ := by
   ext; simp [mem_parentSet_iff]
+
 @[simp] theorem parentSet_singleton (G : MixedGraph V) (v : V) :
     G.parentSet {v} = G.parents v := by ext; simp [mem_parentSet_iff]
+
 theorem parentSet_union (G : MixedGraph V) (S T : Set V) :
     G.parentSet (S ∪ T) = G.parentSet S ∪ G.parentSet T := by
   ext; simp [mem_parentSet_iff, or_and_right, exists_or]
+
 @[gcongr] theorem parentSet_mono (G : MixedGraph V) {S T : Set V} (h : S ⊆ T) :
     G.parentSet S ⊆ G.parentSet T := fun _ ⟨v, hv, hadj⟩ ↦ ⟨v, h hv, hadj⟩
+
 /-- The set of directed children `{w | G.dir.Adj v w}` of a vertex `v` in `G`. -/
 def children (G : MixedGraph V) (v : V) : Set V := G.dir.outNeighborSet v
+
 theorem children_def (G : MixedGraph V) (v : V) : G.children v = G.dir.outNeighborSet v := by rfl
+
 @[simp, grind =] theorem mem_children_iff {G : MixedGraph V} {v w : V} :
     w ∈ G.children v ↔ G.dir.Adj v w := by rfl
+
 /-- A vertex `v` has empty child set in `G` if and only if `v` is a directed sink of `G.dir`. -/
 theorem children_eq_empty_iff_isSink {G : MixedGraph V} {v : V} :
     G.children v = ∅ ↔ G.dir.IsSink v := by
   rw [children_def, Digraph.isSink_iff_outNeighborSet_eq_empty]
+
 /-- The set of directed children `{w | ∃ v ∈ S, G.dir.Adj v w}` of a vertex set `S` in `G`. -/
 def childSet (G : MixedGraph V) (S : Set V) : Set V := {w | ∃ v ∈ S, G.dir.Adj v w}
+
 theorem childSet_def (G : MixedGraph V) (S : Set V) :
     G.childSet S = {w | ∃ v ∈ S, G.dir.Adj v w} := by rfl
+
 @[grind =] theorem mem_childSet_iff {G : MixedGraph V} {S : Set V} {w : V} :
     w ∈ G.childSet S ↔ ∃ v ∈ S, G.dir.Adj v w := by rfl
+
 /-- `G.childSet S` is the indexed union of `G.children v` over `v ∈ S`. -/
 theorem childSet_eq_biUnion_children (G : MixedGraph V) (S : Set V) :
     G.childSet S = ⋃ v ∈ S, G.children v := by ext; simp [mem_childSet_iff]
+
 @[simp] theorem childSet_empty (G : MixedGraph V) : G.childSet ∅ = ∅ := by
   ext; simp [mem_childSet_iff]
+
 @[simp] theorem childSet_singleton (G : MixedGraph V) (v : V) :
     G.childSet {v} = G.children v := by ext; simp [mem_childSet_iff]
+
 theorem childSet_union (G : MixedGraph V) (S T : Set V) :
     G.childSet (S ∪ T) = G.childSet S ∪ G.childSet T := by
   ext; simp [mem_childSet_iff, or_and_right, exists_or]
+
 @[gcongr] theorem childSet_mono (G : MixedGraph V) {S T : Set V} (h : S ⊆ T) :
     G.childSet S ⊆ G.childSet T := fun _ ⟨v, hv, hadj⟩ ↦ ⟨v, h hv, hadj⟩
+
 /-- A vertex lies outside `G.parentSet Set.univ` if and only if its child set in `G` is empty. -/
 theorem mem_compl_parentSet_univ_iff {G : MixedGraph V} {v : V} :
     v ∈ Set.univ \ G.parentSet Set.univ ↔ G.children v = ∅ := by
   simp [mem_parentSet_iff, Set.eq_empty_iff_forall_notMem]
+
 /-- The complement `Set.univ \ G.parentSet Set.univ` is the set of childless vertices (directed
 sinks) of `G`. -/
 theorem compl_parentSet_univ_eq_sinks (G : MixedGraph V) :
     Set.univ \ G.parentSet Set.univ = {v : V | G.children v = ∅} := by
   ext v; exact mem_compl_parentSet_univ_iff
+
 /-- Every finite nonempty ADMG possesses at least one vertex outside `G.parentSet Set.univ`. -/
 theorem IsADMG.nonempty_compl_parentSet_univ [Finite V] [Nonempty V] {G : MixedGraph V}
     (hG : G.IsADMG) : (Set.univ \ G.parentSet Set.univ).Nonempty := by
   obtain ⟨v, hv⟩ := hG.exists_isSink
   exact ⟨v, mem_compl_parentSet_univ_iff.mpr (children_eq_empty_iff_isSink.mpr hv)⟩
+
 /-- The inclusive ancestor set `G.dir.ancestorSet S` of `S` in `G`. -/
 def ancestors (G : MixedGraph V) (S : Set V) : Set V := G.dir.ancestorSet S
+
 theorem ancestors_def (G : MixedGraph V) (S : Set V) : G.ancestors S = G.dir.ancestorSet S := by
   rfl
+
 @[grind =] theorem mem_ancestors_iff {G : MixedGraph V} {S : Set V} {u : V} :
     u ∈ G.ancestors S ↔ ∃ v ∈ S, ReflTransGen G.dir.Adj u v := by rfl
+
 theorem subset_ancestors (G : MixedGraph V) (S : Set V) : S ⊆ G.ancestors S :=
   G.dir.subset_ancestorSet S
+
 @[simp] theorem ancestors_empty (G : MixedGraph V) : G.ancestors ∅ = ∅ := G.dir.ancestorSet_empty
+
 theorem ancestors_union (G : MixedGraph V) (S T : Set V) :
     G.ancestors (S ∪ T) = G.ancestors S ∪ G.ancestors T := G.dir.ancestorSet_union S T
+
 @[simp] theorem ancestors_idem (G : MixedGraph V) (S : Set V) :
     G.ancestors (G.ancestors S) = G.ancestors S := G.dir.ancestorSet_idem S
+
 @[gcongr] theorem ancestors_mono (G : MixedGraph V) {S T : Set V} (h : S ⊆ T) :
     G.ancestors S ⊆ G.ancestors T := G.dir.ancestorSet_mono h
+
 /-- The inclusive descendant set `G.dir.descendantSet S` of `S` in `G`. -/
 def descendants (G : MixedGraph V) (S : Set V) : Set V := G.dir.descendantSet S
+
 theorem descendants_def (G : MixedGraph V) (S : Set V) :
     G.descendants S = G.dir.descendantSet S := by rfl
+
 @[grind =] theorem mem_descendants_iff {G : MixedGraph V} {S : Set V} {w : V} :
     w ∈ G.descendants S ↔ ∃ v ∈ S, ReflTransGen G.dir.Adj v w := by rfl
+
 theorem subset_descendants (G : MixedGraph V) (S : Set V) : S ⊆ G.descendants S :=
   G.dir.subset_descendantSet S
+
 @[simp] theorem descendants_empty (G : MixedGraph V) : G.descendants ∅ = ∅ :=
   G.dir.descendantSet_empty
+
 theorem descendants_union (G : MixedGraph V) (S T : Set V) :
     G.descendants (S ∪ T) = G.descendants S ∪ G.descendants T := G.dir.descendantSet_union S T
+
 @[simp] theorem descendants_idem (G : MixedGraph V) (S : Set V) :
     G.descendants (G.descendants S) = G.descendants S := G.dir.descendantSet_idem S
+
 @[gcongr] theorem descendants_mono (G : MixedGraph V) {S T : Set V} (h : S ⊆ T) :
     G.descendants S ⊆ G.descendants T := G.dir.descendantSet_mono h
+
 /-- The set of bidirected neighbors (siblings) `G.bidir.neighborSet v` of a vertex `v` in `G`. -/
 def siblings (G : MixedGraph V) (v : V) : Set V := G.bidir.neighborSet v
+
 theorem siblings_def (G : MixedGraph V) (v : V) : G.siblings v = G.bidir.neighborSet v := by rfl
+
 @[simp, grind =] theorem mem_siblings_iff {G : MixedGraph V} {v w : V} :
     w ∈ G.siblings v ↔ G.bidir.Adj v w := G.bidir.mem_neighborSet v w
+
 theorem notMem_siblings_self (G : MixedGraph V) (v : V) : v ∉ G.siblings v := by simp
+
 /-- The district (or c-component) `{w | G.bidir.Reachable v w}` of `v` in `G`, consisting of all
 vertices reachable from `v` via bidirected paths. -/
 def district (G : MixedGraph V) (v : V) : Set V := {w | G.bidir.Reachable v w}
+
 theorem district_def (G : MixedGraph V) (v : V) : G.district v = {w | G.bidir.Reachable v w} := by
   rfl
+
 @[simp, grind =] theorem mem_district_iff {G : MixedGraph V} {v w : V} :
     w ∈ G.district v ↔ G.bidir.Reachable v w := by rfl
+
 /-- Every vertex belongs to its own district. -/
 theorem self_mem_district (G : MixedGraph V) (v : V) : v ∈ G.district v :=
   SimpleGraph.Reachable.refl v
+
 theorem district_nonempty (G : MixedGraph V) (v : V) : (G.district v).Nonempty :=
   ⟨v, G.self_mem_district v⟩
+
 /-- Every sibling of `v` belongs to the district of `v`. -/
 theorem siblings_subset_district (G : MixedGraph V) (v : V) : G.siblings v ⊆ G.district v :=
   fun _ hw ↦ (G.mem_siblings_iff.mp hw).reachable
+
 /-- District membership is symmetric: `u ∈ G.district v ↔ v ∈ G.district u`. -/
 theorem mem_district_comm {G : MixedGraph V} {u v : V} :
     u ∈ G.district v ↔ v ∈ G.district u := ⟨SimpleGraph.Reachable.symm, SimpleGraph.Reachable.symm⟩
+
 /-- If `u ∈ G.district v`, then `u` and `v` have the same district. -/
 theorem district_eq_of_mem {G : MixedGraph V} {u v : V} (h : u ∈ G.district v) :
     G.district u = G.district v := by
   ext w; exact ⟨fun huw ↦ h.trans huw, fun hvw ↦ h.symm.trans hvw⟩
+
 /-- Any two districts in `G` either coincide or are disjoint, partitioning `V`. -/
 theorem district_eq_or_disjoint (G : MixedGraph V) (u v : V) :
     G.district u = G.district v ∨ Disjoint (G.district u) (G.district v) := by
@@ -398,46 +530,63 @@ theorem district_eq_or_disjoint (G : MixedGraph V) (u v : V) :
   · obtain ⟨w, hwu, hwv⟩ := h
     exact .inl ((G.district_eq_of_mem hwu).symm.trans (G.district_eq_of_mem hwv))
   · exact .inr (Set.disjoint_iff_inter_eq_empty.mpr (Set.not_nonempty_iff_eq_empty.mp h))
+
 /-- The districts of `G` cover the entire vertex type `V`. -/
 @[simp] theorem iUnion_district (G : MixedGraph V) : (⋃ v : V, G.district v) = Set.univ := by
   ext v; exact ⟨fun _ ↦ trivial, fun _ ↦ Set.mem_iUnion.mpr ⟨v, G.self_mem_district v⟩⟩
+
 theorem district_mono_graph {G₁ G₂ : MixedGraph V} (h : G₁.bidir ≤ G₂.bidir) (v : V) :
     G₁.district v ⊆ G₂.district v := fun _ hw ↦ SimpleGraph.Reachable.mono h hw
+
 /-- The district hull `{w | ∃ v ∈ S, G.bidir.Reachable v w}` of a vertex subset `S` in `G`. -/
 def districtSet (G : MixedGraph V) (S : Set V) : Set V := {w | ∃ v ∈ S, G.bidir.Reachable v w}
+
 theorem districtSet_def (G : MixedGraph V) (S : Set V) :
     G.districtSet S = {w | ∃ v ∈ S, G.bidir.Reachable v w} := by rfl
+
 @[grind =] theorem mem_districtSet_iff {G : MixedGraph V} {S : Set V} {w : V} :
     w ∈ G.districtSet S ↔ ∃ v ∈ S, G.bidir.Reachable v w := by rfl
+
 theorem districtSet_eq_biUnion_district (G : MixedGraph V) (S : Set V) :
     G.districtSet S = ⋃ v ∈ S, G.district v := by ext; simp [mem_districtSet_iff]
+
 /-- Every subset `S` is contained in its district hull `G.districtSet S`. -/
 theorem subset_districtSet (G : MixedGraph V) (S : Set V) : S ⊆ G.districtSet S :=
   fun v hv ↦ ⟨v, hv, .refl v⟩
+
 @[simp] theorem districtSet_empty (G : MixedGraph V) : G.districtSet ∅ = ∅ := by
   ext; simp [mem_districtSet_iff]
+
 @[simp] theorem districtSet_singleton (G : MixedGraph V) (v : V) :
     G.districtSet {v} = G.district v := by ext; simp [mem_districtSet_iff]
+
 theorem districtSet_union (G : MixedGraph V) (S T : Set V) :
     G.districtSet (S ∪ T) = G.districtSet S ∪ G.districtSet T := by
   ext; simp [mem_districtSet_iff, or_and_right, exists_or]
+
 /-- The district hull operator `G.districtSet` is idempotent. -/
 @[simp] theorem districtSet_idem (G : MixedGraph V) (S : Set V) :
     G.districtSet (G.districtSet S) = G.districtSet S := by
   refine Subset.antisymm ?_ (G.subset_districtSet _)
   rintro w ⟨u, ⟨v, hv, hvu⟩, huw⟩
   exact ⟨v, hv, hvu.trans huw⟩
+
 @[gcongr] theorem districtSet_mono (G : MixedGraph V) {S T : Set V} (h : S ⊆ T) :
     G.districtSet S ⊆ G.districtSet T := fun _ ⟨v, hv, hvw⟩ ↦ ⟨v, h hv, hvw⟩
+
 theorem districtSet_mono_graph {G₁ G₂ : MixedGraph V} (h : G₁.bidir ≤ G₂.bidir) (S : Set V) :
     G₁.districtSet S ⊆ G₂.districtSet S :=
   fun _ ⟨v, hv, hvw⟩ ↦ ⟨v, hv, SimpleGraph.Reachable.mono h hvw⟩
+
 /-- A subset `S : Set V` is bidirected-connected in `G` if `G.bidir.induce S` is connected. -/
 def IsBidirectedConnected (G : MixedGraph V) (S : Set V) : Prop := (G.bidir.induce S).Connected
+
 theorem isBidirectedConnected_def (G : MixedGraph V) (S : Set V) :
     G.IsBidirectedConnected S = (G.bidir.induce S).Connected := by rfl
+
 theorem isBidirectedConnected_iff_connected {G : MixedGraph V} {S : Set V} :
     G.IsBidirectedConnected S ↔ (G.bidir.induce S).Connected := by rfl
+
 /-- Explicit characterization of `G.IsBidirectedConnected S` via nonemptiness of `S` and pairwise
 reachability inside `G.bidir.induce S`. -/
 @[grind =] theorem isBidirectedConnected_iff {G : MixedGraph V} {S : Set V} :
@@ -449,11 +598,14 @@ reachability inside `G.bidir.induce S`. -/
     exact ⟨Set.nonempty_coe_sort.mp h.nonempty, fun u hu v hv ↦ h.preconnected ⟨u, hu⟩ ⟨v, hv⟩⟩
   · rintro ⟨hne, hreach⟩
     exact { preconnected := fun u v ↦ hreach u.2 v.2, nonempty := Set.nonempty_coe_sort.mpr hne }
+
 theorem IsBidirectedConnected.nonempty {G : MixedGraph V} {S : Set V}
     (h : G.IsBidirectedConnected S) : S.Nonempty := (isBidirectedConnected_iff.mp h).1
+
 /-- The empty set is never bidirected-connected. -/
 @[simp] theorem not_isBidirectedConnected_empty (G : MixedGraph V) :
     ¬ G.IsBidirectedConnected ∅ := fun h ↦ Set.not_nonempty_empty h.nonempty
+
 /-- Every singleton `{v}` is bidirected-connected in `G`. -/
 @[simp] theorem isBidirectedConnected_singleton (G : MixedGraph V) (v : V) :
     G.IsBidirectedConnected {v} := by
@@ -462,6 +614,7 @@ theorem IsBidirectedConnected.nonempty {G : MixedGraph V} {S : Set V}
   rcases Set.mem_singleton_iff.mp hu with rfl
   rcases Set.mem_singleton_iff.mp hw with rfl
   exact .refl _
+
 private lemma walk_induce_district {G : MixedGraph V} {v : V} :
     ∀ {x y : V}, G.bidir.Walk x y → ∀ (hx : x ∈ G.district v),
       ∃ hy : y ∈ G.district v, (G.bidir.induce (G.district v)).Reachable ⟨x, hx⟩ ⟨y, hy⟩
@@ -471,6 +624,7 @@ private lemma walk_induce_district {G : MixedGraph V} {v : V} :
     obtain ⟨hy, hreach⟩ := walk_induce_district p hz
     have hadj' : (G.bidir.induce (G.district v)).Adj ⟨_, hx⟩ ⟨z, hz⟩ := hadj
     exact ⟨hy, hadj'.reachable.trans hreach⟩
+
 /-- Every district `G.district v` is bidirected-connected in `G`. -/
 theorem isBidirectedConnected_district (G : MixedGraph V) (v : V) :
     G.IsBidirectedConnected (G.district v) := by
@@ -481,6 +635,7 @@ theorem isBidirectedConnected_district (G : MixedGraph V) (v : V) :
   obtain ⟨q⟩ := hw
   obtain ⟨_, hvw⟩ := walk_induce_district q (G.self_mem_district v)
   exact hvu.symm.trans hvw
+
 /-- Bidirected connectivity of `S` is monotone with respect to inclusion of the bidirected graph. -/
 theorem IsBidirectedConnected.mono_graph {G₁ G₂ : MixedGraph V} (hle : G₁.bidir ≤ G₂.bidir)
     {S : Set V} (h : G₁.IsBidirectedConnected S) : G₂.IsBidirectedConnected S := by
@@ -500,24 +655,31 @@ def canonicalDAG (G : MixedGraph V) : Digraph (V ⊕ G.bidir.edgeSet) where
     | .inl u, .inl v => G.dir.Adj u v
     | .inr e, .inl v => v ∈ (e.1 : Sym2 V)
     | _, .inr _ => False
+
 theorem canonicalDAG_def (G : MixedGraph V) :
     G.canonicalDAG = ⟨fun x y ↦ match x, y with
       | .inl u, .inl v => G.dir.Adj u v
       | .inr e, .inl v => v ∈ (e.1 : Sym2 V)
       | _, .inr _ => False⟩ := by rfl
+
 @[simp, grind =] theorem canonicalDAG_adj_inl_inl (G : MixedGraph V) (u v : V) :
     G.canonicalDAG.Adj (.inl u) (.inl v) ↔ G.dir.Adj u v := by rfl
+
 @[simp, grind =] theorem canonicalDAG_adj_inr_inl (G : MixedGraph V) (e : G.bidir.edgeSet) (v : V) :
     G.canonicalDAG.Adj (.inr e) (.inl v) ↔ v ∈ (e.1 : Sym2 V) := by rfl
+
 @[simp] theorem canonicalDAG_adj_inr (G : MixedGraph V) (x : V ⊕ G.bidir.edgeSet)
     (e : G.bidir.edgeSet) : ¬ G.canonicalDAG.Adj x (.inr e) := by cases x <;> exact not_false
+
 /-- Every latent bidirected-edge vertex `.inr e` is a directed source in `G.canonicalDAG`. -/
 theorem isSource_canonicalDAG_inr (G : MixedGraph V) (e : G.bidir.edgeSet) :
     G.canonicalDAG.IsSource (.inr e) :=
   Digraph.isSource_iff.mpr fun x ↦ G.canonicalDAG_adj_inr x e
+
 /-- For any bidirected edge `u ↔ v` in `G`, its endpoints in `G.canonicalDAG` are distinct. -/
 theorem inl_ne_inl_of_bidir_adj {G : MixedGraph V} {u v : V} (h : G.bidir.Adj u v) :
     (Sum.inl u : V ⊕ G.bidir.edgeSet) ≠ Sum.inl v := fun heq ↦ h.ne (Sum.inl.inj heq)
+
 /-- The out-neighborhood in `G.canonicalDAG` of the latent vertex corresponding to `u ↔ v` is
 `{.inl u, .inl v}`. -/
 @[simp] theorem outNeighborSet_canonicalDAG_inr {G : MixedGraph V} {u v : V}
@@ -525,6 +687,7 @@ theorem inl_ne_inl_of_bidir_adj {G : MixedGraph V} {u v : V} (h : G.bidir.Adj u 
     G.canonicalDAG.outNeighborSet (.inr ⟨s(u, v), G.bidir.mem_edgeSet.mpr h⟩) =
       {.inl u, .inl v} := by
   ext y; cases y <;> simp [Set.mem_insert_iff]
+
 private lemma reflTransGen_canonicalDAG_from_inl {G : MixedGraph V} {u : V}
     {y : V ⊕ G.bidir.edgeSet} (h : ReflTransGen G.canonicalDAG.Adj (.inl u) y) :
     ∃ v : V, y = .inl v ∧ ReflTransGen G.dir.Adj u v := by
@@ -535,6 +698,7 @@ private lemma reflTransGen_canonicalDAG_from_inl {G : MixedGraph V} {u : V}
     cases w with
     | inl t => exact ⟨t, rfl, huv.tail hzw⟩
     | inr e => exact False.elim (G.canonicalDAG_adj_inr (.inl v) e hzw)
+
 private lemma transGen_canonicalDAG_from_inl {G : MixedGraph V} {u : V}
     {y : V ⊕ G.bidir.edgeSet} (h : TransGen G.canonicalDAG.Adj (.inl u) y) :
     ∃ v : V, y = .inl v ∧ TransGen G.dir.Adj u v := by
@@ -544,6 +708,7 @@ private lemma transGen_canonicalDAG_from_inl {G : MixedGraph V} {u : V}
   | inl w =>
     obtain ⟨v, rfl, hwv⟩ := reflTransGen_canonicalDAG_from_inl hzy
     exact ⟨v, rfl, TransGen.head' huz hwv⟩
+
 /-- Directed reachability (`ReflTransGen`) in `G.canonicalDAG` between observed vertices `.inl u`
 and `.inl v` coincides with directed reachability in `G.dir`. -/
 @[simp] theorem reflTransGen_canonicalDAG_inl_iff {G : MixedGraph V} {u v : V} :
@@ -554,6 +719,7 @@ and `.inl v` coincides with directed reachability in `G.dir`. -/
   · induction h with
     | refl => exact .refl
     | tail _ hzw ih => exact ih.tail hzw
+
 /-- Nonempty directed reachability (`TransGen`) in `G.canonicalDAG` between observed vertices
 `.inl u` and `.inl v` coincides with nonempty directed reachability in `G.dir`. -/
 @[simp] theorem transGen_canonicalDAG_inl_iff {G : MixedGraph V} {u v : V} :
@@ -564,6 +730,7 @@ and `.inl v` coincides with directed reachability in `G.dir`. -/
   · induction h with
     | single hzw => exact .single hzw
     | tail _ hzw ih => exact ih.tail hzw
+
 /-- The canonical digraph `G.canonicalDAG` is acyclic if and only if `G` is an ADMG. -/
 theorem isAcyclic_canonicalDAG_iff {G : MixedGraph V} : G.canonicalDAG.IsAcyclic ↔ G.IsADMG := by
   rw [Digraph.isAcyclic_iff, isADMG_iff, Digraph.isAcyclic_iff]
@@ -573,6 +740,7 @@ theorem isAcyclic_canonicalDAG_iff {G : MixedGraph V} : G.canonicalDAG.IsAcyclic
   | inr e =>
     rcases TransGen.tail'_iff.mp hxx with ⟨z, _, hze⟩
     exact G.canonicalDAG_adj_inr z e hze
+
 /-- If `G` is an ADMG, then its canonical directed graph `G.canonicalDAG` is acyclic. -/
 theorem IsADMG.isAcyclic_canonicalDAG {G : MixedGraph V} (hG : G.IsADMG) :
     G.canonicalDAG.IsAcyclic := isAcyclic_canonicalDAG_iff.mpr hG
@@ -584,10 +752,13 @@ variable {V : Type*}
 /-- A vertex `r` is fixable in `G` if `G.district r` is disjoint from `G.descendants {r} \ {r}`. -/
 def IsFixable (G : MixedGraph V) (r : V) : Prop :=
   Disjoint (G.district r) (G.descendants {r} \ {r})
+
 theorem isFixable_def (G : MixedGraph V) (r : V) :
     G.IsFixable r = Disjoint (G.district r) (G.descendants {r} \ {r}) := by rfl
+
 @[grind =] theorem isFixable_iff_disjoint {G : MixedGraph V} {r : V} :
     G.IsFixable r ↔ Disjoint (G.district r) (G.descendants {r} \ {r}) := by rfl
+
 /-- Pointwise characterization of fixability: `r` is fixable in `G` iff every vertex `u` that is
 both bidirected-reachable from `r` and a directed descendant of `r` equals `r`. -/
 theorem isFixable_iff_forall {G : MixedGraph V} {r : V} :
@@ -599,24 +770,29 @@ theorem isFixable_iff_forall {G : MixedGraph V} {r : V} :
   · rw [mem_descendants_iff] at hdesc
     rcases hdesc with ⟨v, rfl : v = r, hdir⟩
     exact hne (h u hbi hdir)
+
 /-- Every vertex with no directed children in `G` is fixable in `G`. -/
 theorem isFixable_of_children_eq_empty {G : MixedGraph V} {r : V} (h : G.children r = ∅) :
     G.IsFixable r :=
   isFixable_iff_forall.mpr fun _ _ hdir ↦
     (children_eq_empty_iff_isSink.mp h).eq_of_reflTransGen hdir
+
 /-- A vertex `r : V` is fixable relative to `S : Set V` in `G` if `r ∈ S` and `⟨r, hr⟩` is fixable
 in the induced mixed subgraph `G.induce S`. -/
 def IsFixableIn (G : MixedGraph V) (S : Set V) (r : V) : Prop :=
   ∃ hr : r ∈ S, ∀ (u : V) (hu : u ∈ S),
     (G.induce S).bidir.Reachable ⟨r, hr⟩ ⟨u, hu⟩ →
     ReflTransGen (G.induce S).dir.Adj ⟨r, hr⟩ ⟨u, hu⟩ → u = r
+
 theorem isFixableIn_def (G : MixedGraph V) (S : Set V) (r : V) :
     G.IsFixableIn S r = ∃ hr : r ∈ S, ∀ (u : V) (hu : u ∈ S),
       (G.induce S).bidir.Reachable ⟨r, hr⟩ ⟨u, hu⟩ →
       ReflTransGen (G.induce S).dir.Adj ⟨r, hr⟩ ⟨u, hu⟩ → u = r := by rfl
+
 /-- If `G.IsFixableIn S r`, then `r ∈ S`. -/
 theorem IsFixableIn.mem {G : MixedGraph V} {S : Set V} {r : V} (h : G.IsFixableIn S r) : r ∈ S :=
   h.1
+
 /-- Relative fixability `G.IsFixableIn S r` is equivalent to `r ∈ S` together with fixability of
 `⟨r, hr⟩` in `G.induce S`. -/
 theorem isFixableIn_iff_isFixable_induce {G : MixedGraph V} {S : Set V} {r : V} :
@@ -625,6 +801,7 @@ theorem isFixableIn_iff_isFixable_induce {G : MixedGraph V} {S : Set V} {r : V} 
       (h u.1 u.2 hbi hdir)⟩,
     fun ⟨hr, h⟩ ↦ ⟨hr, fun u hu hbi hdir ↦ congrArg Subtype.val
       (isFixable_iff_forall.mp h ⟨u, hu⟩ hbi hdir)⟩⟩
+
 /-- Disjointness characterization of relative fixability `G.IsFixableIn S r` for `r ∈ S`. -/
 theorem isFixableIn_iff_disjoint {G : MixedGraph V} {S : Set V} {r : V} (hr : r ∈ S) :
     G.IsFixableIn S r ↔
@@ -632,12 +809,14 @@ theorem isFixableIn_iff_disjoint {G : MixedGraph V} {S : Set V} {r : V} (hr : r 
         ((G.induce S).descendants {⟨r, hr⟩} \ {⟨r, hr⟩}) := by
   rw [isFixableIn_iff_isFixable_induce]
   exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hr, h⟩⟩
+
 /-- Pointwise characterization of relative fixability `G.IsFixableIn S r` when `r ∈ S`. -/
 theorem isFixableIn_iff_forall_of_mem {G : MixedGraph V} {S : Set V} {r : V} (hr : r ∈ S) :
     G.IsFixableIn S r ↔ ∀ (u : V) (hu : u ∈ S),
       (G.induce S).bidir.Reachable ⟨r, hr⟩ ⟨u, hu⟩ →
       ReflTransGen (G.induce S).dir.Adj ⟨r, hr⟩ ⟨u, hu⟩ → u = r :=
   ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hr, h⟩⟩
+
 private lemma reflTransGen_induce_univ_iff {D : Digraph V} {a b : V} :
     ReflTransGen (D.induce Set.univ).Adj ⟨a, trivial⟩ ⟨b, trivial⟩ ↔ ReflTransGen D.Adj a b := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -650,6 +829,7 @@ private lemma reflTransGen_induce_univ_iff {D : Digraph V} {a b : V} :
   · induction h with
     | refl => exact .refl
     | tail _ hadj ih => exact ih.tail (Digraph.induce_adj.mpr hadj)
+
 /-- Relative fixability in `Set.univ` coincides with global fixability `G.IsFixable r`. -/
 @[simp] theorem isFixableIn_univ_iff {G : MixedGraph V} {r : V} :
     G.IsFixableIn Set.univ r ↔ G.IsFixable r := by
@@ -659,6 +839,7 @@ private lemma reflTransGen_induce_univ_iff {D : Digraph V} {a b : V} :
       (reflTransGen_induce_univ_iff.mpr hdir),
     fun h u _ hbi hdir ↦ h u (SimpleGraph.Reachable.map φ.toHom hbi)
       (reflTransGen_induce_univ_iff.mp hdir)⟩
+
 /-- Any vertex `r ∈ S` with no directed children inside `S` is fixable in `S`. -/
 theorem isFixableIn_of_forall_not_adj {G : MixedGraph V} {S : Set V} {r : V} (hr : r ∈ S)
     (hno : ∀ w ∈ S, ¬ G.dir.Adj r w) : G.IsFixableIn S r := by
@@ -666,19 +847,25 @@ theorem isFixableIn_of_forall_not_adj {G : MixedGraph V} {S : Set V} {r : V} (hr
   refine ⟨hr, isFixable_of_children_eq_empty ?_⟩
   ext ⟨w, hw⟩
   simp [Digraph.induce_adj, hno w hw]
+
 /-- The Markov blanket `(G.district v ∪ G.parentSet (G.district v)) \ {v}` of `v` in `G`. -/
 def markovBlanket (G : MixedGraph V) (v : V) : Set V :=
   (G.district v ∪ G.parentSet (G.district v)) \ {v}
+
 theorem markovBlanket_def (G : MixedGraph V) (v : V) :
     G.markovBlanket v = (G.district v ∪ G.parentSet (G.district v)) \ {v} := by rfl
+
 @[simp, grind =] theorem mem_markovBlanket_iff {G : MixedGraph V} {v u : V} :
     u ∈ G.markovBlanket v ↔
       (u ∈ G.district v ∨ u ∈ G.parentSet (G.district v)) ∧ u ≠ v := by rfl
+
 theorem notMem_markovBlanket_self (G : MixedGraph V) (v : V) :
     v ∉ G.markovBlanket v := by simp
+
 theorem siblings_subset_markovBlanket (G : MixedGraph V) (v : V) :
     G.siblings v ⊆ G.markovBlanket v :=
   fun _ hu ↦ ⟨.inl (G.siblings_subset_district v hu), (G.mem_siblings_iff.mp hu).ne.symm⟩
+
 /-- Fix a set `R : Set V` of vertices in `G`, removing all incoming directed arcs into `R` and all
 bidirected edges incident to `R`. -/
 def fixSet (G : MixedGraph V) (R : Set V) : MixedGraph V where
@@ -687,39 +874,50 @@ def fixSet (G : MixedGraph V) (R : Set V) : MixedGraph V where
     { Adj := fun u v ↦ u ∉ R ∧ v ∉ R ∧ G.bidir.Adj u v
       symm := ⟨fun _ _ ⟨hu, hv, h⟩ ↦ ⟨hv, hu, h.symm⟩⟩
       loopless := ⟨fun v ⟨_, _, h⟩ ↦ G.bidir.loopless.irrefl v h⟩ }
+
 theorem fixSet_def (G : MixedGraph V) (R : Set V) :
     G.fixSet R = ⟨G.dir.deleteInEdges R,
       { Adj := fun u v ↦ u ∉ R ∧ v ∉ R ∧ G.bidir.Adj u v
         symm := ⟨fun _ _ ⟨hu, hv, h⟩ ↦ ⟨hv, hu, h.symm⟩⟩
         loopless := ⟨fun v ⟨_, _, h⟩ ↦ G.bidir.loopless.irrefl v h⟩ }⟩ := by rfl
+
 @[simp, grind =] theorem dir_fixSet (G : MixedGraph V) (R : Set V) :
     (G.fixSet R).dir = G.dir.deleteInEdges R := by rfl
+
 @[simp, grind =] theorem bidir_fixSet_adj (G : MixedGraph V) (R : Set V) (u v : V) :
     (G.fixSet R).bidir.Adj u v ↔ u ∉ R ∧ v ∉ R ∧ G.bidir.Adj u v := by rfl
+
 /-- Graph fixing yields a spanning mixed subgraph `G.fixSet R ≤ G`. -/
 theorem fixSet_le (G : MixedGraph V) (R : Set V) : G.fixSet R ≤ G :=
   ⟨G.dir.deleteInEdges_le R, fun _ _ h ↦ h.2.2⟩
+
 /-- Fixing the empty set leaves `G` unchanged. -/
 @[simp] theorem fixSet_empty (G : MixedGraph V) : G.fixSet ∅ = G := by ext u v <;> simp
+
 /-- Graph fixing is additive (order-independent): fixing `R₁` then `R₂` equals fixing `R₁ ∪ R₂`. -/
 @[simp] theorem fixSet_union (G : MixedGraph V) (R₁ R₂ : Set V) :
     (G.fixSet R₁).fixSet R₂ = G.fixSet (R₁ ∪ R₂) := by
   ext u v
   · simp [Digraph.deleteInEdges_deleteInEdges]
   · simp [and_assoc, and_left_comm]
+
 /-- Fixing two vertex sets commutes. -/
 theorem fixSet_comm (G : MixedGraph V) (R₁ R₂ : Set V) :
     (G.fixSet R₁).fixSet R₂ = (G.fixSet R₂).fixSet R₁ := by
   rw [fixSet_union, fixSet_union, Set.union_comm]
+
 theorem fixSet_idem (G : MixedGraph V) (R : Set V) :
     (G.fixSet R).fixSet R = G.fixSet R := by rw [fixSet_union, Set.union_self]
+
 /-- Graph fixing preserves the ADMG property. -/
 theorem IsADMG.fixSet {G : MixedGraph V} (hG : G.IsADMG) (R : Set V) : (G.fixSet R).IsADMG :=
   hG.anti (G.fixSet_le R)
+
 /-- Fixing the complement `Sᶜ` of `S` preserves the induced mixed subgraph on `S`. -/
 @[simp] theorem induce_fixSet_compl (G : MixedGraph V) (S : Set V) :
     (G.fixSet Sᶜ).induce S = G.induce S := by
   ext ⟨u, hu⟩ ⟨v, hv⟩ <;> simp [Digraph.induce_adj, hu, hv]
+
 private lemma bidir_reachable_fixSet_compl_iff {G : MixedGraph V} {S : Set V} {r : V} (hr : r ∈ S)
     {u : V} :
     (G.fixSet Sᶜ).bidir.Reachable r u ↔
@@ -743,6 +941,7 @@ private lemma bidir_reachable_fixSet_compl_iff {G : MixedGraph V} {S : Set V} {r
       have hadj' : (G.fixSet Sᶜ).bidir.Adj a.1 b.1 :=
         ⟨notMem_compl_iff.mpr a.2, notMem_compl_iff.mpr b.2, hadj⟩
       exact hadj'.reachable.trans ih
+
 private lemma dir_reflTransGen_fixSet_compl_iff {G : MixedGraph V} {S : Set V} {r : V} (hr : r ∈ S)
     {u : V} :
     ReflTransGen (G.fixSet Sᶜ).dir.Adj r u ↔
@@ -763,6 +962,7 @@ private lemma dir_reflTransGen_fixSet_compl_iff {G : MixedGraph V} {S : Set V} {
     | refl => exact .refl
     | @tail _ y _ hadj ih =>
       exact ih.tail ⟨notMem_compl_iff.mpr y.2, Digraph.induce_adj.mp hadj⟩
+
 /-- For any vertex `r ∈ S`, relative fixability of `r` in `S` in `G` is equivalent to fixability of
 `r` in the CADMG `G.fixSet Sᶜ`. -/
 theorem isFixableIn_iff_isFixable_fixSet_compl {G : MixedGraph V} {S : Set V} {r : V}
@@ -774,17 +974,21 @@ theorem isFixableIn_iff_isFixable_fixSet_compl {G : MixedGraph V} {S : Set V} {r
     exact h u hu hbi' hdir'
   · exact h u ((bidir_reachable_fixSet_compl_iff hr).mpr ⟨hu, hbi⟩)
       ((dir_reflTransGen_fixSet_compl_iff hr).mpr ⟨hu, hdir⟩)
+
 /-- Sequential vertex fixing starting from an active subset `S : Set V`: `[]` reaches `S`, while
 `r :: rs` requires `G.IsFixableIn S r` and continues with `rs` from `S \ {r}`. -/
 def IsFixingSeqFrom (G : MixedGraph V) (S : Set V) : List V → Set V → Prop
   | [], R => R = S
   | r :: rs, R => G.IsFixableIn S r ∧ G.IsFixingSeqFrom (S \ {r}) rs R
+
 @[simp, grind =] theorem isFixingSeqFrom_nil {G : MixedGraph V} {S R : Set V} :
     G.IsFixingSeqFrom S [] R ↔ R = S := by rfl
+
 @[simp, grind =] theorem isFixingSeqFrom_cons {G : MixedGraph V} {S R : Set V} {r : V}
     {rs : List V} :
     G.IsFixingSeqFrom S (r :: rs) R ↔
       G.IsFixableIn S r ∧ G.IsFixingSeqFrom (S \ {r}) rs R := by rfl
+
 /-- Concatenating two fixing sequences composes the two sequential fixing stages. -/
 theorem isFixingSeqFrom_append {G : MixedGraph V} {S R : Set V} (seq₁ seq₂ : List V) :
     G.IsFixingSeqFrom S (seq₁ ++ seq₂) R ↔
@@ -794,6 +998,7 @@ theorem isFixingSeqFrom_append {G : MixedGraph V} {S R : Set V} (seq₁ seq₂ :
   | cons r rs ih =>
     simp only [List.cons_append, isFixingSeqFrom_cons, ih]
     exact ⟨fun ⟨hr, T, h1, h2⟩ ↦ ⟨T, ⟨hr, h1⟩, h2⟩, fun ⟨T, ⟨hr, h1⟩, h2⟩ ↦ ⟨hr, T, h1, h2⟩⟩
+
 /-- Every entry fixed along `G.IsFixingSeqFrom S seq R` belongs to `S`. -/
 theorem IsFixingSeqFrom.subset_of_mem {G : MixedGraph V} {S R : Set V} {seq : List V}
     (h : G.IsFixingSeqFrom S seq R) {x : V} (hx : x ∈ seq) : x ∈ S := by
@@ -803,6 +1008,7 @@ theorem IsFixingSeqFrom.subset_of_mem {G : MixedGraph V} {S R : Set V} {seq : Li
     rcases h with ⟨hr, hrs⟩
     rcases List.mem_cons.mp hx with rfl | hmem
     exacts [hr.mem, (ih hrs hmem).1]
+
 /-- Every valid fixing sequence has pairwise distinct vertices (`seq.Nodup`). -/
 theorem IsFixingSeqFrom.nodup {G : MixedGraph V} {S R : Set V} {seq : List V}
     (h : G.IsFixingSeqFrom S seq R) : seq.Nodup := by
@@ -811,6 +1017,7 @@ theorem IsFixingSeqFrom.nodup {G : MixedGraph V} {S R : Set V} {seq : List V}
   | cons _ _ ih =>
     rcases h with ⟨_, hrs⟩
     exact List.nodup_cons.mpr ⟨fun hmem ↦ (hrs.subset_of_mem hmem).2 rfl, ih hrs⟩
+
 /-- The target set `R` reached by `G.IsFixingSeqFrom S seq R` equals `S \ {x | x ∈ seq}`. -/
 theorem IsFixingSeqFrom.eq_sdiff {G : MixedGraph V} {S R : Set V} {seq : List V}
     (h : G.IsFixingSeqFrom S seq R) : R = S \ {x | x ∈ seq} := by
@@ -819,62 +1026,85 @@ theorem IsFixingSeqFrom.eq_sdiff {G : MixedGraph V} {S R : Set V} {seq : List V}
   | cons _ _ ih =>
     rcases h with ⟨_, hrs⟩
     rw [ih hrs]; ext; simp [and_assoc]
+
 /-- A list `seq : List V` is a fixing sequence reaching `R : Set V` in `G` if it sequentially fixes
 vertices starting from `Set.univ` down to `R`. -/
 def IsFixingSeq (G : MixedGraph V) (seq : List V) (R : Set V) : Prop :=
   G.IsFixingSeqFrom Set.univ seq R
+
 theorem isFixingSeq_def (G : MixedGraph V) (seq : List V) (R : Set V) :
     G.IsFixingSeq seq R = G.IsFixingSeqFrom Set.univ seq R := by rfl
+
 @[simp, grind =] theorem isFixingSeq_nil {G : MixedGraph V} {R : Set V} :
     G.IsFixingSeq [] R ↔ R = Set.univ := by rfl
+
 theorem isFixingSeq_cons {G : MixedGraph V} {r : V} {rs : List V} {R : Set V} :
     G.IsFixingSeq (r :: rs) R ↔ G.IsFixable r ∧ G.IsFixingSeqFrom (Set.univ \ {r}) rs R := by
   rw [isFixingSeq_def, isFixingSeqFrom_cons, isFixableIn_univ_iff]
+
 /-- Appending a vertex `r` fixable in `S` extends a fixing sequence reaching `S` to `S \ {r}`. -/
 theorem IsFixingSeq.snoc {G : MixedGraph V} {seq : List V} {S : Set V} {r : V}
     (hseq : G.IsFixingSeq seq S) (hr : G.IsFixableIn S r) :
     G.IsFixingSeq (seq ++ [r]) (S \ {r}) := by
   rw [isFixingSeq_def, isFixingSeqFrom_append]
   exact ⟨S, hseq, hr, rfl⟩
+
 theorem IsFixingSeq.nodup {G : MixedGraph V} {seq : List V} {R : Set V}
     (h : G.IsFixingSeq seq R) : seq.Nodup := IsFixingSeqFrom.nodup h
+
 theorem IsFixingSeq.eq_compl {G : MixedGraph V} {seq : List V} {R : Set V}
     (h : G.IsFixingSeq seq R) : R = {x | x ∈ seq}ᶜ := by
   rw [IsFixingSeqFrom.eq_sdiff h]; ext; simp
+
 /-- A vertex subset `R : Set V` is reachable in `G` if some fixing sequence reaches `R`. -/
 def IsReachableSet (G : MixedGraph V) (R : Set V) : Prop := ∃ seq : List V, G.IsFixingSeq seq R
+
 theorem isReachableSet_def (G : MixedGraph V) (R : Set V) :
     G.IsReachableSet R = ∃ seq : List V, G.IsFixingSeq seq R := by rfl
+
 @[grind =] theorem isReachableSet_iff {G : MixedGraph V} {R : Set V} :
     G.IsReachableSet R ↔ ∃ seq : List V, G.IsFixingSeq seq R := by rfl
+
 @[simp] theorem isReachableSet_univ (G : MixedGraph V) : G.IsReachableSet Set.univ := ⟨[], rfl⟩
+
 /-- If `S` is reachable in `G` and `r` is fixable in `S`, then `S \ {r}` is reachable in `G`. -/
 theorem IsReachableSet.sdiff_singleton {G : MixedGraph V} {S : Set V} {r : V}
     (hS : G.IsReachableSet S) (hr : G.IsFixableIn S r) : G.IsReachableSet (S \ {r}) :=
   let ⟨seq, hseq⟩ := hS; ⟨seq ++ [r], hseq.snoc hr⟩
+
 /-- A vertex subset `C : Set V` is intrinsic in `G` if `C` is both reachable and
 bidirected-connected in `G`. -/
 def IsIntrinsicSet (G : MixedGraph V) (C : Set V) : Prop :=
   G.IsReachableSet C ∧ G.IsBidirectedConnected C
+
 theorem isIntrinsicSet_def (G : MixedGraph V) (C : Set V) :
     G.IsIntrinsicSet C = (G.IsReachableSet C ∧ G.IsBidirectedConnected C) := by rfl
+
 @[grind =] theorem isIntrinsicSet_iff {G : MixedGraph V} {C : Set V} :
     G.IsIntrinsicSet C ↔ G.IsReachableSet C ∧ G.IsBidirectedConnected C := by rfl
+
 theorem IsIntrinsicSet.isReachableSet {G : MixedGraph V} {C : Set V} (h : G.IsIntrinsicSet C) :
     G.IsReachableSet C := h.1
+
 theorem IsIntrinsicSet.isBidirectedConnected {G : MixedGraph V} {C : Set V}
     (h : G.IsIntrinsicSet C) : G.IsBidirectedConnected C := h.2
+
 theorem IsIntrinsicSet.nonempty {G : MixedGraph V} {C : Set V} (h : G.IsIntrinsicSet C) :
     C.Nonempty := h.2.nonempty
+
 @[simp] theorem not_isIntrinsicSet_empty (G : MixedGraph V) : ¬ G.IsIntrinsicSet ∅ :=
   fun h ↦ G.not_isBidirectedConnected_empty h.2
+
 /-- Single directed-step relation out of latent vertices `x ∈ L`: `G.latentDirRel L x y` holds iff
 `x ∈ L` and `G.dir.Adj x y`. -/
 def latentDirRel (G : MixedGraph V) (L : Set V) (x y : V) : Prop := x ∈ L ∧ G.dir.Adj x y
+
 theorem latentDirRel_def (G : MixedGraph V) (L : Set V) (x y : V) :
     G.latentDirRel L x y = (x ∈ L ∧ G.dir.Adj x y) := by rfl
+
 @[simp, grind =] theorem latentDirRel_iff {G : MixedGraph V} {L : Set V} {x y : V} :
     G.latentDirRel L x y ↔ x ∈ L ∧ G.dir.Adj x y := by rfl
+
 /-- Unfolding `ReflTransGen (G.latentDirRel L) a u.1` at an observed target `u : ↥(Lᶜ)`. -/
 theorem reflTransGen_latentDirRel_coe_iff {G : MixedGraph V} {L : Set V} {a : V} {u : ↥(Lᶜ)} :
     ReflTransGen (G.latentDirRel L) a u.1 ↔
@@ -884,6 +1114,7 @@ theorem reflTransGen_latentDirRel_coe_iff {G : MixedGraph V} {L : Set V} {a : V}
     exacts [.inl rfl, .inr ⟨haL, z, haz, hzu⟩]
   · rintro (rfl | ⟨haL, z, haz, hzu⟩)
     exacts [.refl, .head ⟨haL, haz⟩ hzu]
+
 /-- The latent projection `σ(G, L)` of a mixed graph `G` marginalizing out a latent vertex set `L`,
 defined on the observed vertex subtype `↥(Lᶜ)`. -/
 def latentProjection (G : MixedGraph V) (L : Set V) : MixedGraph ↥(Lᶜ) where
@@ -900,9 +1131,11 @@ def latentProjection (G : MixedGraph V) (L : Set V) : MixedGraph ↥(Lᶜ) where
         rcases h with ⟨hne, ⟨l, hl, hlu, hlv⟩ | ⟨a, b, hab, hau, hbv⟩⟩
         exacts [⟨hne.symm, .inl ⟨l, hl, hlv, hlu⟩⟩, ⟨hne.symm, .inr ⟨b, a, hab.symm, hbv, hau⟩⟩]⟩
       loopless := ⟨fun _ h ↦ h.1 rfl⟩ }
+
 @[simp, grind =] theorem latentProjection_dir_adj (G : MixedGraph V) (L : Set V) (u v : ↥(Lᶜ)) :
     (G.latentProjection L).dir.Adj u v ↔
       u ≠ v ∧ ∃ z : V, G.dir.Adj u.1 z ∧ ReflTransGen (G.latentDirRel L) z v.1 := by rfl
+
 @[simp, grind =] theorem latentProjection_bidir_adj (G : MixedGraph V) (L : Set V) (u v : ↥(Lᶜ)) :
     (G.latentProjection L).bidir.Adj u v ↔
       u ≠ v ∧
@@ -911,12 +1144,14 @@ def latentProjection (G : MixedGraph V) (L : Set V) : MixedGraph ↥(Lᶜ) where
           ∃ a b : V, G.bidir.Adj a b ∧
             ReflTransGen (G.latentDirRel L) a u.1 ∧
             ReflTransGen (G.latentDirRel L) b v.1) := by rfl
+
 private lemma reflTransGen_latentDirRel_mono {G₁ G₂ : MixedGraph V} (hle : G₁ ≤ G₂) {L : Set V}
     {x y : V} (h : ReflTransGen (G₁.latentDirRel L) x y) :
     ReflTransGen (G₂.latentDirRel L) x y := by
   induction h with
   | refl => exact .refl
   | tail _ hstep ih => exact ih.tail ⟨hstep.1, hle.1 hstep.2⟩
+
 /-- Latent projection `G.latentProjection L` is monotone in `G`. -/
 @[gcongr] theorem latentProjection_mono {G₁ G₂ : MixedGraph V} (hle : G₁ ≤ G₂) (L : Set V) :
     G₁.latentProjection L ≤ G₂.latentProjection L := by
@@ -928,6 +1163,7 @@ private lemma reflTransGen_latentDirRel_mono {G₁ G₂ : MixedGraph V} (hle : G
         reflTransGen_latentDirRel_mono hle hlv⟩⟩
     · exact ⟨hne, .inr ⟨a, b, hle.2 hab, reflTransGen_latentDirRel_mono hle hau,
         reflTransGen_latentDirRel_mono hle hbv⟩⟩
+
 /-- When `G.dir` is loopless, `G.deleteVertices L` is a spanning subgraph of
 `G.latentProjection L`. -/
 theorem deleteVertices_le_latentProjection {G : MixedGraph V} (hloop : G.dir.IsLoopless)
@@ -939,12 +1175,14 @@ theorem deleteVertices_le_latentProjection {G : MixedGraph V} (hloop : G.dir.IsL
   · intro u v hadj
     have hadj' : G.bidir.Adj u.1 v.1 := hadj
     exact ⟨fun h ↦ hadj'.ne (congrArg Subtype.val h), .inr ⟨u.1, v.1, hadj', .refl, .refl⟩⟩
+
 private lemma latentProjection_dir_adj_to_transGen {G : MixedGraph V} {L : Set V} {u v : ↥(Lᶜ)}
     (h : (G.latentProjection L).dir.Adj u v) : TransGen G.dir.Adj u.1 v.1 := by
   rcases h with ⟨_, z, huz, hzv⟩
   have hzv' : ReflTransGen G.dir.Adj z v.1 :=
     ReflTransGen.head_induction_on hzv .refl fun hstep _ ih ↦ .head hstep.2 ih
   exact TransGen.head' huz hzv'
+
 private lemma reflTransGen_split_first_obs {G : MixedGraph V} {L : Set V} {x : V} {v : ↥(Lᶜ)}
     (h : ReflTransGen G.dir.Adj x v.1) :
     ∃ w : ↥(Lᶜ), ReflTransGen (G.latentDirRel L) x w.1 ∧
@@ -958,6 +1196,7 @@ private lemma reflTransGen_split_first_obs {G : MixedGraph V} {L : Set V} {x : V
     by_cases haw : a' = w
     · exact ⟨a', .refl, haw ▸ hwv⟩
     · exact ⟨a', .refl, .head ⟨haw, b, hab, hbw⟩ hwv⟩
+
 /-- Directed reachability (`ReflTransGen`) in `G.latentProjection L` between observed vertices
 `u, v : ↥(Lᶜ)` coincides with directed reachability in `G.dir`. -/
 theorem reflTransGen_latentProjection_dir_iff (G : MixedGraph V) (L : Set V) (u v : ↥(Lᶜ)) :
@@ -970,6 +1209,7 @@ theorem reflTransGen_latentProjection_dir_iff (G : MixedGraph V) (L : Set V) (u 
     rcases ReflTransGen.cases_head huw with hval | ⟨_, ⟨huL, _⟩, _⟩
     · exact Subtype.ext hval ▸ hwv
     · exact False.elim (u.2 huL)
+
 /-- Latent projection preserves the ADMG property: if `G` is an ADMG, then `G.latentProjection L`
 is an ADMG for every latent vertex set `L : Set V`. -/
 theorem IsADMG.latentProjection {G : MixedGraph V} (hG : G.IsADMG) (L : Set V) :
@@ -997,15 +1237,18 @@ def ivMixedGraphFinThree : MixedGraph (Fin 3) where
       symm := ⟨fun _ _ h ↦ h.elim (fun ⟨h1, h2⟩ ↦ .inr ⟨h2, h1⟩) (fun ⟨h1, h2⟩ ↦ .inl ⟨h2, h1⟩)⟩
       loopless := ⟨fun _ h ↦ h.elim (fun ⟨h1, h2⟩ ↦ absurd (h1.symm.trans h2) (by decide))
         (fun ⟨h1, h2⟩ ↦ absurd (h1.symm.trans h2) (by decide))⟩ }
+
 private lemma ivMixedGraphFinThree_dir_lt {u v : Fin 3}
     (h : ivMixedGraphFinThree.dir.Adj u v) : u < v := by
   rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
+
 private lemma transGen_lt_of_step_lt {n : ℕ} {D : Digraph (Fin n)}
     (hlt : ∀ ⦃u v : Fin n⦄, D.Adj u v → u < v) {u v : Fin n} (h : TransGen D.Adj u v) :
     u < v := by
   induction h with
   | single hadj => exact hlt hadj
   | tail _ hadj ih => exact ih.trans (hlt hadj)
+
 /-- Comprehensive verification of `ivMixedGraphFinThree`: it is an ADMG with a bow on `(1, 2)` and
 no bow on `(0, 1)`; `0` and `2` are fixable while `1` is not globally fixable yet becomes fixable in
 `{0, 1}`; `{1, 2}` and `{1}` are intrinsic sets; and `{2}` is bidirected-connected but not
@@ -1105,6 +1348,7 @@ theorem ivMixedGraphFinThree_properties :
         rw [heq] at h2mem; exact h2mem List.mem_cons_self
   exact ⟨hadmg, hbow12, hnobow01, hfix0, hnofix1, hfix2, hfix1_in_01, hint12, hint1,
     ivMixedGraphFinThree.isBidirectedConnected_singleton 2, hnoreach2⟩
+
 /-- Non-vacuity witness on `Fin 3`: there exists an ADMG with a bow, both fixable and non-fixable
 vertices, intrinsic sets of sizes `1` and `2`, and a bidirected-connected singleton that is not
 reachable by any fixing sequence. -/
@@ -1116,6 +1360,7 @@ theorem exists_fin_three_admg_bow_and_nonReachable :
         ¬ G.IsReachableSet ({2} : Set (Fin 3)) := by
   obtain ⟨h1, h2, _, h4, h5, _, _, h8, _, h10, h11⟩ := ivMixedGraphFinThree_properties
   exact ⟨ivMixedGraphFinThree, h1, h2, h4, h5, h8, h10, h11⟩
+
 /-- The four-vertex Verma ADMG on `Fin 4`, with directed chain `1 → 2 → 3` and bidirected edges
 `0 ↔ 1` and `1 ↔ 3`. -/
 def vermaMixedGraphFinFour : MixedGraph (Fin 4) where
@@ -1128,9 +1373,11 @@ def vermaMixedGraphFinFour : MixedGraph (Fin 4) where
       loopless := ⟨fun _ h ↦ by
         rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
           exact absurd (h1.symm.trans h2) (by decide)⟩ }
+
 private lemma vermaMixedGraphFinFour_dir_lt {u v : Fin 4}
     (h : vermaMixedGraphFinFour.dir.Adj u v) : u < v := by
   rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
+
 private lemma verma_latentDirRel_one_eq_iff {a b : Fin 4} :
     ReflTransGen (vermaMixedGraphFinFour.latentDirRel ({1} : Set (Fin 4))) a b ↔
       a = b ∨ (a = 1 ∧ b = 2) := by
@@ -1144,6 +1391,7 @@ private lemma verma_latentDirRel_one_eq_iff {a b : Fin 4} :
       · exact absurd h (by decide)
   · rintro (rfl | ⟨rfl, rfl⟩)
     exacts [.refl, ReflTransGen.single ⟨rfl, .inl ⟨rfl, rfl⟩⟩]
+
 /-- Comprehensive verification of `vermaMixedGraphFinFour`: it is a bow-free ADMG with
 `district 1 = {0, 1, 3}`, vertex `1` is not fixable while `2` is fixable, `{0, 1, 3}` is an
 intrinsic set reached by fixing `[2]`, projecting out `L = {1}` induces `0 ↔ 2` and a bow `(2, 3)`
@@ -1226,6 +1474,7 @@ theorem vermaMixedGraphFinFour_properties :
     exact ⟨by decide, .inr ⟨0, 1, .inl ⟨rfl, rfl⟩, .refl, (ReflTransGen.single hs1).tail hs2⟩⟩
   exact ⟨hadmg, hnobow, hdis1, hnofix1, hfix2, hint013, hproj1_02, hproj1_bow23, hproj1_no03,
     hproj12_03⟩
+
 /-- Non-vacuity witness on `Fin 4`: there exists a bow-free ADMG possessing a non-fixable vertex,
 a size-`3` intrinsic district reached by graph fixing, a latent projection creating a bow while
 blocking collider paths, and a two-vertex latent projection inducing confounding across a chain. -/

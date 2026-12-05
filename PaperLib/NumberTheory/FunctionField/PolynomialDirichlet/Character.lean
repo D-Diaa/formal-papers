@@ -246,22 +246,27 @@ variable {F : Type*} [Field F] {Q : F[X]}
 $\chi \in \mathrm{MulChar}(F[X] \mathbin{/} (Q), \mathbb{C})$ at $f \in F[X]$. -/
 noncomputable def polyEval (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (f : F[X]) : ℂ :=
   χ (Ideal.Quotient.mk (Ideal.span {Q}) f)
+
 /-- Unfolded quotient definition of `PaperLib.MulChar.polyEval`. -/
 theorem polyEval_def (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (f : F[X]) :
     polyEval χ f = χ (Ideal.Quotient.mk (Ideal.span {Q}) f) := by rfl
+
 /-- Evaluation of $\chi$ at $1 \in F[X]$ equals $1$. -/
 @[simp, grind =] theorem polyEval_one (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) :
     polyEval χ 1 = 1 := by rw [polyEval_def, map_one, MulChar.map_one]
+
 /-- Multiplicativity $\chi(f g) = \chi(f)\,\chi(g)$ of `PaperLib.MulChar.polyEval`. -/
 @[simp, grind =] theorem polyEval_mul (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (f g : F[X]) :
     polyEval χ (f * g) = polyEval χ f * polyEval χ g := by
   rw [polyEval_def, polyEval_def, polyEval_def, map_mul, map_mul]
+
 /-- Power compatibility $\chi(f^n) = \chi(f)^n$ of `PaperLib.MulChar.polyEval`. -/
 @[simp, grind =] theorem polyEval_pow (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (f : F[X]) (n : ℕ) :
     polyEval χ (f ^ n) = polyEval χ f ^ n := by
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ, polyEval_mul, ih, pow_succ]
+
 @[simp, grind =] theorem mul_polyEval (χ ψ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (f : F[X]) :
     polyEval (χ * ψ) f = polyEval χ f * polyEval ψ f := by
   rw [polyEval_def, polyEval_def, polyEval_def, MulChar.mul_apply]
@@ -385,9 +390,11 @@ variable {F : Type*} [Field F]
 (unramified at $\infty$) if $\chi(c) = 1$ for every nonzero constant $c \in F^\times$. -/
 def IsEvenAtInfty {Q : F[X]} (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) : Prop :=
   ∀ c : Fˣ, polyEval χ (Polynomial.C (c : F)) = 1
+
 /-- Definitional unfolding of `PaperLib.MulChar.IsEvenAtInfty`. -/
 theorem isEvenAtInfty_def {Q : F[X]} (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) :
     IsEvenAtInfty χ = (∀ c : Fˣ, polyEval χ (Polynomial.C (c : F)) = 1) := by rfl
+
 @[grind =] theorem isEvenAtInfty_iff {Q : F[X]} {χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ} :
     IsEvenAtInfty χ ↔ ∀ c : Fˣ, polyEval χ (Polynomial.C (c : F)) = 1 := Iff.rfl
 
@@ -397,12 +404,15 @@ private theorem isCoprime_C_unit (c : Fˣ) (Q : F[X]) : IsCoprime (Polynomial.C 
 /-- A polynomial Dirichlet character $\chi$ modulo $Q \in F[X]$ is *odd at infinity*
 (tamely ramified at $\infty$) if it is not even at infinity. -/
 def IsOddAtInfty {Q : F[X]} (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) : Prop := ¬ IsEvenAtInfty χ
+
 /-- Definitional unfolding of `PaperLib.MulChar.IsOddAtInfty`. -/
 theorem isOddAtInfty_def {Q : F[X]} (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) :
     IsOddAtInfty χ = ¬ IsEvenAtInfty χ := by rfl
+
 @[grind =] theorem isOddAtInfty_iff {Q : F[X]} {χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ} :
     IsOddAtInfty χ ↔ ∃ c : Fˣ, polyEval χ (Polynomial.C (c : F)) ≠ 1 := by
   simp [isOddAtInfty_def, isEvenAtInfty_iff]
+
 /-- The principal Dirichlet character modulo $Q$ is never odd at infinity. -/
 theorem not_isOddAtInfty_one {Q : F[X]} :
     ¬ IsOddAtInfty (1 : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) := fun h ↦
@@ -427,26 +437,31 @@ noncomputable def inducePolyChar {D Q : F[X]} (hDQ : D ∣ Q)
     (ψ : MulChar (F[X] ⧸ Ideal.span {D}) ℂ) : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ :=
   MulChar.ofUnitHom (ψ.toUnitHom.comp (Units.map
     (Ideal.Quotient.factor (Ideal.span_singleton_le_span_singleton.mpr hDQ)).toMonoidHom))
+
 /-- Definitional unfolding of `PaperLib.MulChar.inducePolyChar`. -/
 theorem inducePolyChar_def {D Q : F[X]} (hDQ : D ∣ Q) (ψ : MulChar (F[X] ⧸ Ideal.span {D}) ℂ) :
     inducePolyChar hDQ ψ = MulChar.ofUnitHom (ψ.toUnitHom.comp (Units.map
       (Ideal.Quotient.factor (Ideal.span_singleton_le_span_singleton.mpr hDQ)).toMonoidHom)) := by
   rfl
+
 /-- Unit-homomorphism characterization of `PaperLib.MulChar.inducePolyChar`. -/
 @[grind =] theorem toUnitHom_inducePolyChar {D Q : F[X]} (hDQ : D ∣ Q)
     (ψ : MulChar (F[X] ⧸ Ideal.span {D}) ℂ) :
     (inducePolyChar hDQ ψ).toUnitHom = ψ.toUnitHom.comp (Units.map
       (Ideal.Quotient.factor (Ideal.span_singleton_le_span_singleton.mpr hDQ)).toMonoidHom) := by
   simp [inducePolyChar_def]
+
 @[simp, grind =] theorem one_inducePolyChar {D Q : F[X]} (hDQ : D ∣ Q) :
     inducePolyChar hDQ (1 : MulChar (F[X] ⧸ Ideal.span {D}) ℂ) = 1 := by
   ext u
   rw [inducePolyChar_def, ofUnitHom_eq, equivToUnitHom_symm_coe, MonoidHom.comp_apply,
     toUnitHom_eq, coe_equivToUnitHom, one_apply_coe, one_apply_coe]
+
 @[simp, grind =] theorem mul_inducePolyChar {D Q : F[X]} (hDQ : D ∣ Q)
     (ψ₁ ψ₂ : MulChar (F[X] ⧸ Ideal.span {D}) ℂ) :
     inducePolyChar hDQ (ψ₁ * ψ₂) = inducePolyChar hDQ ψ₁ * inducePolyChar hDQ ψ₂ := by
   ext u; simp [inducePolyChar_def]
+
 @[simp, grind =] theorem inducePolyChar_refl {D : F[X]} (ψ : MulChar (F[X] ⧸ Ideal.span {D}) ℂ) :
     inducePolyChar (dvd_refl D) ψ = ψ := by
   apply equivToUnitHom.injective
@@ -499,11 +514,13 @@ theorem inducePolyChar_polyEval {D Q : F[X]} (hDQ : D ∣ Q)
   by_cases hf : IsCoprime f Q
   · rw [ite_eq_left hf, inducePolyChar_polyEval_of_isCoprime hDQ ψ hf]
   · rw [ite_eq_right hf, polyEval_eq_zero_of_not_isCoprime _ hf]
+
 /-- Induction along $D \mid Q$ preserves evenness at infinity in both directions. -/
 @[grind =] theorem isEvenAtInfty_inducePolyChar_iff {D Q : F[X]} (hDQ : D ∣ Q)
     (ψ : MulChar (F[X] ⧸ Ideal.span {D}) ℂ) :
     IsEvenAtInfty (inducePolyChar hDQ ψ) ↔ IsEvenAtInfty ψ :=
   forall_congr' fun c ↦ by rw [inducePolyChar_polyEval_of_isCoprime hDQ ψ (isCoprime_C_unit c Q)]
+
 /-- Induction along $D \mid Q$ preserves oddness at infinity in both directions. -/
 @[grind =] theorem isOddAtInfty_inducePolyChar_iff {D Q : F[X]} (hDQ : D ∣ Q)
     (ψ : MulChar (F[X] ⧸ Ideal.span {D}) ℂ) :
@@ -526,11 +543,13 @@ from any proper monic divisor $D \mid Q$ ($\deg D < \deg Q$). -/
 def IsPrimitivePolyChar {Q : F[X]} (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) : Prop :=
   ¬ ∃ (D : F[X]) (hDQ : D ∣ Q), D.Monic ∧ D.natDegree < Q.natDegree ∧
     ∃ ψ : MulChar (F[X] ⧸ Ideal.span {D}) ℂ, inducePolyChar hDQ ψ = χ
+
 /-- Definitional unfolding of `PaperLib.MulChar.IsPrimitivePolyChar`. -/
 theorem isPrimitivePolyChar_def {Q : F[X]} (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) :
     IsPrimitivePolyChar χ =
       ¬ ∃ (D : F[X]) (hDQ : D ∣ Q), D.Monic ∧ D.natDegree < Q.natDegree ∧
         ∃ ψ : MulChar (F[X] ⧸ Ideal.span {D}) ℂ, inducePolyChar hDQ ψ = χ := by rfl
+
 /-- Universal-quantifier characterization of `PaperLib.MulChar.IsPrimitivePolyChar`. -/
 theorem isPrimitivePolyChar_iff {Q : F[X]} {χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ} :
     IsPrimitivePolyChar χ ↔
@@ -581,13 +600,16 @@ noncomputable def dirichletChars (Q : F[X]) : Finset (MulChar (F[X] ⧸ Ideal.sp
   classical
   let ft : Fintype (MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) := Fintype.ofFinite _
   exact if Q ≠ 0 then @Finset.univ _ ft else ∅
+
 /-- Definitional unfolding of `PaperLib.Polynomial.dirichletChars`. -/
 theorem dirichletChars_def (Q : F[X]) [Decidable (Q ≠ 0)] :
     dirichletChars Q =
       if Q ≠ 0 then @Finset.univ (MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (Fintype.ofFinite _)
       else ∅ := by unfold dirichletChars; split_ifs <;> rfl
+
 @[simp, grind =] theorem dirichletChars_zero : dirichletChars (0 : F[X]) = ∅ := by
   classical simp [dirichletChars_def]
+
 @[simp] theorem mem_dirichletChars {Q : F[X]} (hQ : Q ≠ 0)
     (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) : χ ∈ dirichletChars Q := by
   classical
@@ -638,6 +660,7 @@ noncomputable def oddPrimitiveChars (Q : F[X]) : Finset (MulChar (F[X] ⧸ Ideal
   classical
   exact (dirichletChars Q).filter fun χ ↦
     PaperLib.MulChar.IsOddAtInfty χ ∧ PaperLib.MulChar.IsPrimitivePolyChar χ
+
 /-- Definitional unfolding of `PaperLib.Polynomial.oddPrimitiveChars`. -/
 theorem oddPrimitiveChars_def (Q : F[X])
     [DecidablePred fun χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ ↦
@@ -646,11 +669,13 @@ theorem oddPrimitiveChars_def (Q : F[X])
       (dirichletChars Q).filter fun χ ↦
         PaperLib.MulChar.IsOddAtInfty χ ∧ PaperLib.MulChar.IsPrimitivePolyChar χ := by
   unfold oddPrimitiveChars; ext χ; simp only [Finset.mem_filter]
+
 @[simp, grind =] theorem mem_oddPrimitiveChars {Q : F[X]} (hQ : Q ≠ 0)
     {χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ} :
     χ ∈ oddPrimitiveChars Q ↔
       PaperLib.MulChar.IsOddAtInfty χ ∧ PaperLib.MulChar.IsPrimitivePolyChar χ := by
   classical rw [oddPrimitiveChars_def, Finset.mem_filter, and_iff_right (mem_dirichletChars hQ χ)]
+
 @[simp] theorem one_notMem_oddPrimitiveChars (Q : F[X]) :
     (1 : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) ∉ oddPrimitiveChars Q := by
   classical

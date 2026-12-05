@@ -107,10 +107,13 @@ include hM
 
 /-- Every diagonal entry of a generalized Cartan matrix `M` equals `2`. -/
 theorem diag (i : I) : M i i = 2 := hM.1 i
+
 /-- Every diagonal entry of the transpose `Mᵀ` of a generalized Cartan matrix `M` equals `2`. -/
 theorem transpose_diag (i : I) : Mᵀ i i = 2 := hM.1 i
+
 /-- Every off-diagonal entry of a generalized Cartan matrix `M` is nonpositive. -/
 theorem offDiag_nonpos {i j : I} (h : i ≠ j) : M i j ≤ 0 := hM.2.1 i j h
+
 theorem eq_zero_iff (i j : I) : M i j = 0 ↔ M j i = 0 := hM.2.2 i j
 
 /-- The transpose of a generalized Cartan matrix is a generalized Cartan matrix. -/
@@ -204,6 +207,7 @@ variable {I A : Type*} (C : CartanScheme I A)
 
 @[simp, grind =] theorem reflectObj_reflectObj (i : I) (a : A) :
     C.reflectObj i (C.reflectObj i a) = a := C.reflectObj_involutive i a
+
 /-- Every object reflection `C.reflectObj i` of a Cartan scheme is an involution on `A`. -/
 theorem involutive_reflectObj (i : I) : Function.Involutive (C.reflectObj i) :=
   C.reflectObj_involutive i
@@ -223,10 +227,13 @@ theorem cartan_eq_zero_iff (a : A) (i j : I) : C.cartan a i j = 0 ↔ C.cartan a
 
 /-- The involutive object reflection $r_i$ packaged as a self-equivalence $A \simeq A$. -/
 def reflectObjEquiv (i : I) : A ≃ A := (C.involutive_reflectObj i).toPerm
+
 theorem reflectObjEquiv_def (i : I) :
     C.reflectObjEquiv i = (C.involutive_reflectObj i).toPerm := rfl
+
 @[simp, grind =] theorem reflectObjEquiv_apply (i : I) (a : A) :
     C.reflectObjEquiv i a = C.reflectObj i a := rfl
+
 @[simp, grind =] theorem reflectObjEquiv_symm (i : I) :
     (C.reflectObjEquiv i).symm = C.reflectObjEquiv i := Equiv.ext fun _ ↦ rfl
 
@@ -238,17 +245,22 @@ def const (A : Type*) {M : Matrix I I ℤ} (hM : M.IsGeneralizedCartan) : Cartan
   reflectObj_involutive _ _ := rfl
   isGeneralizedCartan _ := hM
   cartan_reflectObj_row _ _ _ := rfl
+
 theorem const_def (A : Type*) {M : Matrix I I ℤ} (hM : M.IsGeneralizedCartan) :
     const A hM = ⟨fun _ a ↦ a, fun _ ↦ M, fun _ _ ↦ rfl, fun _ ↦ hM, fun _ _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem const_reflectObj (A : Type*) {M : Matrix I I ℤ}
     (hM : M.IsGeneralizedCartan) (i : I) (a : A) : (const A hM).reflectObj i a = a := rfl
+
 @[simp, grind =] theorem const_cartan (A : Type*) {M : Matrix I I ℤ}
     (hM : M.IsGeneralizedCartan) (a : A) : (const A hM).cartan a = M := rfl
 
 /-- A Cartan scheme `C` is **standard** if all objects share the same Cartan matrix. -/
 def IsStandard (C : CartanScheme I A) : Prop := ∀ a b : A, C.cartan a = C.cartan b
+
 theorem isStandard_def (C : CartanScheme I A) :
     C.IsStandard = ∀ a b : A, C.cartan a = C.cartan b := rfl
+
 @[simp, grind =] theorem isStandard_iff {C : CartanScheme I A} :
     C.IsStandard ↔ ∀ a b : A, C.cartan a = C.cartan b := Iff.rfl
 
@@ -341,6 +353,7 @@ variable {I : Type*}
 /-- The $i$-th standard basis vector $\alpha_i = e_i \in \mathbb{Z}^I$ of `I → ℤ`, defined without
 requiring `[DecidableEq I]` in its public signature. -/
 noncomputable def rootBasis (i : I) : I → ℤ := by classical exact Pi.single i 1
+
 theorem rootBasis_def [DecidableEq I] (i : I) : rootBasis i = Pi.single i (1 : ℤ) := by
   unfold rootBasis; ext k; by_cases h : k = i <;> simp [h]
 
@@ -383,6 +396,7 @@ theorem simpleReflection_def [DecidableEq I] (a : A) (i : I) :
 /-- The simple reflection `C.simpleReflection a i` fixes every coordinate `k ≠ i`. -/
 theorem simpleReflection_apply_of_ne (a : A) {k i : I} (h : k ≠ i) (v : I → ℤ) :
     C.simpleReflection a i v k = v k := by classical simp [simpleReflection, h]
+
 theorem simpleReflection_apply (a : A) (i : I) (v : I → ℤ) :
     C.simpleReflection a i v = v - (∑ j, C.cartan a i j * v j) • rootBasis i := by
   ext k; classical
@@ -399,12 +413,15 @@ theorem simpleReflection_apply (a : A) (i : I) (v : I → ℤ) :
 /-- Applying `C.simpleReflection a i` twice recovers the original vector `v`. -/
 @[simp, grind =] theorem simpleReflection_simpleReflection (a : A) (i : I) (v : I → ℤ) :
     C.simpleReflection a i (C.simpleReflection a i v) = v := by classical simp [simpleReflection]
+
 /-- Every simple reflection `C.simpleReflection a i` is an involution on `I → ℤ`. -/
 theorem involutive_simpleReflection (a : A) (i : I) :
     Function.Involutive (C.simpleReflection a i) := C.simpleReflection_simpleReflection a i
+
 /-- Every simple reflection `C.simpleReflection a i` is equal to its own inverse. -/
 @[simp, grind =] theorem simpleReflection_symm (a : A) (i : I) :
     (C.simpleReflection a i).symm = C.simpleReflection a i := by classical simp [simpleReflection]
+
 private theorem sum_cartan_mul_rootBasis (a : A) (i j : I) :
     (∑ m, C.cartan a i m * rootBasis j m) = C.cartan a i j := by
   classical
@@ -482,12 +499,16 @@ instance instGroupoidWeylObj (C : CartanScheme I A) : Groupoid (WeylObj C) where
   assoc _ _ _ := Subtype.ext (LinearEquiv.trans_assoc _ _ _)
   inv_comp f := Subtype.ext (LinearEquiv.symm_trans_self f.1)
   comp_inv f := Subtype.ext (LinearEquiv.self_trans_symm f.1)
+
 @[simp, grind =] theorem weylObj_id_val {C : CartanScheme I A} (x : WeylObj C) :
     Subtype.val (𝟙 x) = LinearEquiv.refl ℤ (I → ℤ) := rfl
+
 @[simp, grind =] theorem weylObj_comp_val {C : CartanScheme I A} {x y z : WeylObj C}
     (f : x ⟶ y) (g : y ⟶ z) : Subtype.val (f ≫ g) = f.1.trans g.1 := rfl
+
 @[simp, grind =] theorem weylObj_groupoidInv_val {C : CartanScheme I A} {x y : WeylObj C}
     (f : x ⟶ y) : Subtype.val (Groupoid.inv f) = f.1.symm := rfl
+
 @[simp, grind =] theorem weylObj_inv_val {C : CartanScheme I A} {x y : WeylObj C} (f : x ⟶ y) :
     Subtype.val (CategoryTheory.inv f) = f.1.symm := by rw [← Groupoid.inv_eq_inv]; rfl
 
@@ -498,6 +519,7 @@ noncomputable def simpleWeylHom (C : CartanScheme I A) (a : A) (i : I) :
 
 theorem simpleWeylHom_def (C : CartanScheme I A) (a : A) (i : I) :
     simpleWeylHom C a i = ⟨C.simpleReflection a i, IsWeylHom.simpleReflection C a i⟩ := rfl
+
 @[simp, grind =] theorem simpleWeylHom_val (C : CartanScheme I A) (a : A) (i : I) :
     Subtype.val (simpleWeylHom C a i) = C.simpleReflection a i := rfl
 
@@ -566,12 +588,16 @@ instance instGroupWeylObjEndHom (C : CartanScheme I A) (x : WeylObj C) : Group (
   one_mul := Category.comp_id
   mul_one := Category.id_comp
   inv_mul_cancel := Groupoid.comp_inv
+
 theorem weylObj_end_one_val {C : CartanScheme I A} (x : WeylObj C) :
     Subtype.val (1 : x ⟶ x) = 1 := rfl
+
 @[simp, grind =] theorem weylObj_end_mul_val {C : CartanScheme I A} {x : WeylObj C} (f g : x ⟶ x) :
     Subtype.val (f * g) = f.1 * g.1 := rfl
+
 @[grind =] theorem weylObj_end_inv_val {C : CartanScheme I A} {x : WeylObj C} (f : x ⟶ x) :
     Subtype.val (f⁻¹ : x ⟶ x) = f.1⁻¹ := rfl
+
 /-- On a constant Cartan scheme `CartanScheme.const A hM`, every simple reflection equals the
 column reflection of `Mᵀ`. -/
 theorem simpleReflection_const_eq [DecidableEq I] (A : Type*) {M : Matrix I I ℤ}
@@ -615,9 +641,11 @@ def constUnitHomMulEquiv [DecidableEq I] {M : Matrix I I ℤ} (hM : M.IsGenerali
   left_inv _ := Subtype.ext rfl
   right_inv _ := Subtype.ext rfl
   map_mul' _ _ := Subtype.ext rfl
+
 @[simp, grind =] theorem constUnitHomMulEquiv_apply_val [DecidableEq I] {M : Matrix I I ℤ}
     (hM : M.IsGeneralizedCartan) (f : (⟨()⟩ : WeylObj (CartanScheme.const Unit hM)) ⟶ ⟨()⟩) :
     (constUnitHomMulEquiv hM f).1 = f.1 := rfl
+
 @[simp, grind =] theorem constUnitHomMulEquiv_symm_apply_val [DecidableEq I] {M : Matrix I I ℤ}
     (hM : M.IsGeneralizedCartan) (g : Mᵀ.columnReflectionGroup (fun k ↦ hM.diag k)) :
     ((constUnitHomMulEquiv hM).symm g).1 = g.1 := rfl
@@ -630,10 +658,14 @@ variable {I A : Type*}
 
 /-- Predicate asserting that every coordinate of `v : I → ℤ` is nonnegative. -/
 def IsNonnegVec (v : I → ℤ) : Prop := ∀ i, 0 ≤ v i
+
 theorem isNonnegVec_def (v : I → ℤ) : IsNonnegVec v = ∀ i, 0 ≤ v i := rfl
+
 @[simp, grind =] theorem isNonnegVec_iff {v : I → ℤ} : IsNonnegVec v ↔ ∀ i, 0 ≤ v i := Iff.rfl
+
 /-- The zero vector `0 : I → ℤ` has nonnegative coordinates. -/
 theorem isNonnegVec_zero : IsNonnegVec (0 : I → ℤ) := fun _ ↦ le_rfl
+
 /-- A vector `v : I → ℤ` such that both `v` and `-v` are nonnegative must be `0`. -/
 theorem eq_zero_of_isNonnegVec_of_neg {v : I → ℤ} (hv : IsNonnegVec v) (hneg : IsNonnegVec (-v)) :
     v = 0 := by
@@ -641,10 +673,13 @@ theorem eq_zero_of_isNonnegVec_of_neg {v : I → ℤ} (hv : IsNonnegVec v) (hneg
 
 /-- The set of **positive roots** $\Delta^a_+ = \Delta^a \cap \mathbb{N}_0^I$ at object `a`. -/
 def posRoots (Δ : A → Set (I → ℤ)) (a : A) : Set (I → ℤ) := { α ∈ Δ a | IsNonnegVec α }
+
 theorem posRoots_def (Δ : A → Set (I → ℤ)) (a : A) :
     posRoots Δ a = { α ∈ Δ a | IsNonnegVec α } := rfl
+
 @[simp, grind =] theorem mem_posRoots_iff {Δ : A → Set (I → ℤ)} {a : A} {α : I → ℤ} :
     α ∈ posRoots Δ a ↔ α ∈ Δ a ∧ IsNonnegVec α := Iff.rfl
+
 /-- The positive roots `posRoots Δ a` form a subset of `Δ a`. -/
 theorem posRoots_subset (Δ : A → Set (I → ℤ)) (a : A) : posRoots Δ a ⊆ Δ a := fun _ h ↦ h.1
 
@@ -668,6 +703,7 @@ theorem isWeylRootFamily_def (C : CartanScheme I A) (Δ : A → Set (I → ℤ))
         (∀ a i, C.simpleReflection a i '' (Δ a) = Δ (C.reflectObj i a)) ∧
         ∀ a i j, i ≠ j → ∀ m : ℕ,
           rootBasis j + (m : ℤ) • rootBasis i ∈ Δ a ↔ (m : ℤ) ≤ -C.cartan a i j) := rfl
+
 @[simp, grind =] theorem isWeylRootFamily_iff {C : CartanScheme I A} {Δ : A → Set (I → ℤ)} :
     IsWeylRootFamily C Δ ↔
       (∀ a, (0 : I → ℤ) ∉ Δ a) ∧ (∀ a, ∀ α ∈ Δ a, IsNonnegVec α ∨ IsNonnegVec (-α)) ∧
@@ -682,19 +718,25 @@ include hΔ
 
 /-- The zero vector `0 : I → ℤ` does not belong to `Δ a` in any generalized Weyl root family. -/
 theorem zero_not_mem (a : A) : (0 : I → ℤ) ∉ Δ a := hΔ.1 a
+
 /-- Every root `α ∈ Δ a` in a generalized Weyl root family is either nonnegative or nonpositive. -/
 theorem nonneg_or_neg_nonneg (a : A) {α : I → ℤ} (hα : α ∈ Δ a) :
     IsNonnegVec α ∨ IsNonnegVec (-α) := hΔ.2.1 a α hα
+
 /-- Every root set `Δ a` in a generalized Weyl root family is closed under negation. -/
 theorem neg_mem (a : A) {α : I → ℤ} (hα : α ∈ Δ a) : -α ∈ Δ a := hΔ.2.2.1 a α hα
+
 theorem zsmul_rootBasis_mem_iff (a : A) (i : I) (n : ℤ) :
     n • rootBasis i ∈ Δ a ↔ n = 1 ∨ n = -1 := hΔ.2.2.2.1 a i n
+
 /-- The simple reflection `C.simpleReflection a i` maps `Δ a` onto `Δ (C.reflectObj i a)`. -/
 theorem image_simpleReflection (a : A) (i : I) :
     C.simpleReflection a i '' (Δ a) = Δ (C.reflectObj i a) := hΔ.2.2.2.2.1 a i
+
 theorem add_zsmul_rootBasis_mem_iff (a : A) {i j : I} (hij : i ≠ j) (m : ℕ) :
     rootBasis j + (m : ℤ) • rootBasis i ∈ Δ a ↔ (m : ℤ) ≤ -C.cartan a i j :=
   hΔ.2.2.2.2.2 a i j hij m
+
 /-- Every root `α ∈ Δ a` in a generalized Weyl root family is nonzero. -/
 theorem ne_zero_of_mem {a : A} {α : I → ℤ} (hα : α ∈ Δ a) : α ≠ 0 :=
   fun h0 ↦ hΔ.zero_not_mem a (h0 ▸ hα)
@@ -790,9 +832,11 @@ noncomputable def posRootsDiffEquiv (a : A) (i : I) :
     rw [C.reflectObj_reflectObj i a] at h; exact ⟨h.1, h.2⟩⟩
   left_inv α := by ext; simp
   right_inv β := by ext; simp
+
 @[simp, grind =] theorem posRootsDiffEquiv_apply_coe (a : A) (i : I)
     (α : ↑(posRoots Δ a \ {rootBasis i})) :
     (hΔ.posRootsDiffEquiv a i α : I → ℤ) = C.simpleReflection a i α.1 := rfl
+
 @[simp, grind =] theorem posRootsDiffEquiv_symm_apply_coe (a : A) (i : I)
     (β : ↑(posRoots Δ (C.reflectObj i a) \ {rootBasis i})) :
     ((hΔ.posRootsDiffEquiv a i).symm β : I → ℤ) = C.simpleReflection a i β.1 := by
@@ -830,6 +874,7 @@ noncomputable def posRootsSimpleEquiv (a : A) (i : I) :
 @[simp] theorem posRootsSimpleEquiv_apply_rootBasis (a : A) (i : I) :
     (hΔ.posRootsSimpleEquiv a i ⟨rootBasis i, hΔ.rootBasis_mem_posRoots a i⟩ : I → ℤ) =
       rootBasis i := by classical simp [posRootsSimpleEquiv]
+
 /-- On any positive root `α ≠ rootBasis i`, `hΔ.posRootsSimpleEquiv a i` acts as
 `C.simpleReflection a i`. -/
 theorem posRootsSimpleEquiv_apply_of_ne (a : A) (i : I) (α : ↑(posRoots Δ a))
@@ -905,6 +950,7 @@ def nonCartanScheme : CartanScheme (Fin 2) (Fin 5) where
           (try exact False.elim (hij rfl)) <;> decide,
       fun i j ↦ by fin_cases a <;> fin_cases i <;> fin_cases j <;> decide⟩
   cartan_reflectObj_row a i j := by fin_cases a <;> fin_cases i <;> fin_cases j <;> decide
+
 /-- Chamber `0` of `nonCartanScheme` carries the $G_2$ Cartan matrix. -/
 theorem nonCartanScheme_cartan_zero : nonCartanScheme.cartan 0 = CartanMatrix.G₂ :=
   Matrix.ext <| Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 (by decide),
@@ -979,6 +1025,7 @@ $\Delta^2_+ = \{(1,0),(0,1),(1,1),(2,1),(1,2)\}$,
 $\Delta^3_+ = \{(1,0),(0,1),(1,1),(1,2),(2,3)\}$, and
 $\Delta^4_+ = \{(1,0),(0,1),(1,1),(1,2),(1,3)\}$ together with their negatives. -/
 def nonCartanRootFamily (a : Fin 5) : Set (Fin 2 → ℤ) := (nonCartanRootFinset a : Set (Fin 2 → ℤ))
+
 private theorem rootBasis_fin2_eq (i : Fin 2) :
     (rootBasis i : Fin 2 → ℤ) = if i = 0 then vec2 1 0 else vec2 0 1 := by
   ext k; rcases Fin.exists_fin_two.mp ⟨i, rfl⟩ with rfl | rfl <;>

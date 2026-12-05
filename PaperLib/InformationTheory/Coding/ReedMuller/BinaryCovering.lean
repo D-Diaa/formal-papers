@@ -538,15 +538,20 @@ end ExtendedHamming
 section McLoughlinAndCohenLitsyn
 
 private lemma zmod_two_add_self' (a : ZMod 2) : a + a = 0 := by revert a; decide
+
 private lemma vec_zmod_two_add_self {ι : Type*} (v : ι → ZMod 2) : v + v = 0 :=
   funext fun i ↦ zmod_two_add_self' (v i)
+
 private lemma mat_zmod_two_add_self {m : ℕ} (B : Matrix (Fin m) (Fin m) (ZMod 2)) : B + B = 0 :=
   Matrix.ext fun i j ↦ zmod_two_add_self' (B i j)
+
 private def IsAltZModTwo {m : ℕ} (B : Matrix (Fin m) (Fin m) (ZMod 2)) : Prop :=
   B.IsSymm ∧ ∀ i, B i i = 0
+
 private lemma IsAltZModTwo.add {m : ℕ} {B₁ B₂ : Matrix (Fin m) (Fin m) (ZMod 2)}
     (h₁ : IsAltZModTwo B₁) (h₂ : IsAltZModTwo B₂) : IsAltZModTwo (B₁ + B₂) :=
   ⟨h₁.1.add h₂.1, fun i ↦ by simp [h₁.2 i, h₂.2 i]⟩
+
 /-- Exterior-square alternating matrix `v ∧ v` over $\mathbb{F}_2$ with off-diagonal entries
 `v i * v j` (`i ≠ j`) and zero diagonal. -/
 @[expose]
@@ -561,11 +566,14 @@ def wedgeVec {m : ℕ} (u v : Fin m → ZMod 2) : Matrix (Fin m) (Fin m) (ZMod 2
 private lemma isAltZModTwo_quadVec {m : ℕ} (v : Fin m → ZMod 2) : IsAltZModTwo (quadVec v) :=
   ⟨Matrix.IsSymm.ext fun i j ↦ by by_cases hij : i = j <;> simp [quadVec, hij, eq_comm, mul_comm],
     fun i ↦ by simp [quadVec]⟩
+
 private lemma isAltZModTwo_wedgeVec {m : ℕ} (u v : Fin m → ZMod 2) :
     IsAltZModTwo (wedgeVec u v) :=
   ⟨Matrix.IsSymm.ext fun _ _ ↦ by simp [wedgeVec, add_comm, mul_comm],
     fun i ↦ by simp [wedgeVec, mul_comm (v i) (u i), zmod_two_add_self']⟩
+
 private lemma quadVec_zero (m : ℕ) : quadVec (0 : Fin m → ZMod 2) = 0 := by ext; simp [quadVec]
+
 private lemma quadVec_step_wedge {m : ℕ} (f g w : Fin m → ZMod 2) :
     quadVec (f + w) + quadVec (g + w) = quadVec (f + g + w) + quadVec w + wedgeVec f g := by
   ext i j; by_cases hij : i = j
@@ -573,6 +581,7 @@ private lemma quadVec_step_wedge {m : ℕ} (f g w : Fin m → ZMod 2) :
   · simp only [quadVec, wedgeVec, Matrix.add_apply, Matrix.of_apply, hij, ↓reduceIte, Pi.add_apply]
     generalize f i = a; generalize f j = b; generalize g i = c
     generalize g j = e; generalize w i = x; generalize w j = y; revert a b c e x y; decide
+
 private def activeRows {m : ℕ} (B : Matrix (Fin m) (Fin m) (ZMod 2)) : Finset (Fin m) :=
   Finset.univ.filter fun r : Fin m ↦ B.row r ≠ 0
 

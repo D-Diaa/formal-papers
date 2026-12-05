@@ -388,16 +388,20 @@ private lemma le_norm_smul_one_elem {A : Type*} [CStarAlgebra A] [PartialOrder A
 /-- Positive-cone resolvent `(t + a)⁻¹` defined via continuous functional calculus on `M`. -/
 private def resolventAddPos {M : VonNeumannAlgebra H} (t : ℝ) (a : M) : M :=
   cfc (fun s : ℝ ↦ (t + s)⁻¹) a
+
 private lemma continuousOn_inv_add_spectrum {M : VonNeumannAlgebra H} {t : ℝ} (ht : 0 < t)
     {a : M} (ha : 0 ≤ a) : ContinuousOn (fun s : ℝ ↦ (t + s)⁻¹) (spectrum ℝ a) :=
   (continuousOn_const.add continuousOn_id).inv₀ fun s hs ↦ by
     dsimp; linarith [spectrum_nonneg_of_nonneg ha hs]
+
 private lemma resolventAddPos_nonneg {M : VonNeumannAlgebra H} {t : ℝ} (ht : 0 < t)
     {a : M} (ha : 0 ≤ a) : 0 ≤ resolventAddPos t a :=
   cfc_nonneg fun s hs ↦ inv_nonneg.mpr (by linarith [spectrum_nonneg_of_nonneg ha hs])
+
 private lemma star_resolventAddPos {M : VonNeumannAlgebra H} {t : ℝ} (ht : 0 < t)
     {a : M} (ha : 0 ≤ a) : star (resolventAddPos t a) = resolventAddPos t a :=
   (resolventAddPos_nonneg ht ha).isSelfAdjoint.star_eq
+
 private lemma mul_resolventAddPos_self {M : VonNeumannAlgebra H} {t : ℝ} (ht : 0 < t)
     {a : M} (ha : 0 ≤ a) : (t • (1 : M) + a) * resolventAddPos t a = 1 := by
   have h1 : t • (1 : M) + a = cfc (fun s : ℝ ↦ t + s) a := by
@@ -409,11 +413,13 @@ private lemma mul_resolventAddPos_self {M : VonNeumannAlgebra H} {t : ℝ} (ht :
   have hcongr : cfc (fun s : ℝ ↦ (t + s) * (t + s)⁻¹) a = cfc (fun _ : ℝ ↦ (1 : ℝ)) a :=
     cfc_congr fun s hs ↦ mul_inv_cancel₀ (by linarith [spectrum_nonneg_of_nonneg ha hs])
   rw [hcongr, cfc_const (1 : ℝ) a ha.isSelfAdjoint, map_one]
+
 private lemma resolventAddPos_mul_self {M : VonNeumannAlgebra H} {t : ℝ} (ht : 0 < t)
     {a : M} (ha : 0 ≤ a) : resolventAddPos t a * (t • (1 : M) + a) = 1 := by
   have h := congrArg star (mul_resolventAddPos_self ht ha)
   rwa [star_mul, star_resolventAddPos ht ha, star_add, star_smul, star_trivial, star_one,
     ha.isSelfAdjoint.star_eq] at h
+
 private lemma resolventAddPos_sub {M : VonNeumannAlgebra H} {t : ℝ} (ht : 0 < t)
     {u v : M} (hu : 0 ≤ u) (hv : 0 ≤ v) : resolventAddPos t v - resolventAddPos t u =
       resolventAddPos t u * (u - v) * resolventAddPos t v := by
@@ -424,6 +430,7 @@ private lemma resolventAddPos_sub {M : VonNeumannAlgebra H} {t : ℝ} (ht : 0 < 
   calc Rv - Ru = (Ru * Au) * Rv - Ru * (Av * Rv) := by rw [hRu, hAv, one_mul, mul_one]
     _ = Ru * (Au - Av) * Rv := by noncomm_ring
     _ = Ru * (u - v) * Rv := by rw [show Au - Av = u - v by dsimp [Au, Av]; abel]
+
 private lemma cfc_rpowIntegrand₀₁_eq_sub_resolvent {M : VonNeumannAlgebra H} {p t : ℝ}
     (hp : p ∈ Ioo 0 1) (ht : 0 < t) {a : M} (ha : 0 ≤ a) :
     cfc (Real.rpowIntegrand₀₁ p t) a =
@@ -434,6 +441,7 @@ private lemma cfc_rpowIntegrand₀₁_eq_sub_resolvent {M : VonNeumannAlgebra H}
     continuousOn_const (continuousOn_const.mul hinv),
     cfc_const (t ^ (p - 1)) a ha.isSelfAdjoint, Algebra.algebraMap_eq_smul_one,
     cfc_const_mul (t ^ p) (fun s : ℝ ↦ (t + s)⁻¹) a hinv]; rfl
+
 private lemma norm_resolventAddPos_le {M : VonNeumannAlgebra H} {t : ℝ} (ht : 0 < t)
     {a : M} (ha : 0 ≤ a) : ‖resolventAddPos t a‖ ≤ t⁻¹ := by
   refine norm_cfc_le (inv_nonneg.mpr ht.le) fun s hs ↦ ?_
@@ -1362,21 +1370,25 @@ private lemma cauchySeq_ncLpRaw_of_cauchySeq_max {M : VonNeumannAlgebra H} {τ :
         fun n ↦ ((τ ((CFC.abs (u n)) ^ q)).re) ^ (1 / q) :=
       funext fun n ↦ ncLpRaw_of_pos τ hq (u n)
     rw [heq]; exact hpow_lim.cauchySeq
+
 /-- Extended **noncommutative $L_q$-quasi-norm** on $L_{\max(q, 1)}(\mathcal{M}, \tau)$ for $q > 0$,
 extending `x ↦ ncLpRaw τ q x`. -/
 def noncommutativeLpQuasiNorm {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ} (hτ : IsTracialMap τ)
     (q : ℝ) (hq : 0 < q) : NoncommutativeLp M τ hτ (max q 1) (le_max_right q 1) → ℝ :=
   (ncLpSeminorm hτ (max q 1) (le_max_right q 1)).localCompletionNonlinearLift
     (ncLpRaw τ q) (cauchySeq_ncLpRaw_of_cauchySeq_max hτ q hq)
+
 @[simp, grind =] theorem noncommutativeLpQuasiNorm_toNoncommutativeLp {M : VonNeumannAlgebra H}
     {τ : M →ₚ[ℂ] ℂ} (hτ : IsTracialMap τ) (q : ℝ) (hq : 0 < q) (x : M) :
     noncommutativeLpQuasiNorm hτ q hq (toNoncommutativeLp hτ (max q 1) (le_max_right q 1) x) =
       ncLpRaw τ q x := by
   rw [noncommutativeLpQuasiNorm, toNoncommutativeLp_def,
     Seminorm.localCompletionNonlinearLift_apply_toLocalCompletion]
+
 theorem continuous_noncommutativeLpQuasiNorm {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ}
     (hτ : IsTracialMap τ) (q : ℝ) (hq : 0 < q) : Continuous (noncommutativeLpQuasiNorm hτ q hq) :=
   by rw [noncommutativeLpQuasiNorm]; exact Seminorm.continuous_localCompletionNonlinearLift _ _ _
+
 theorem noncommutativeLpQuasiNorm_nonneg {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ}
     (hτ : IsTracialMap τ) (q : ℝ) (hq : 0 < q)
     (z : NoncommutativeLp M τ hτ (max q 1) (le_max_right q 1)) :
@@ -1386,6 +1398,7 @@ theorem noncommutativeLpQuasiNorm_nonneg {M : VonNeumannAlgebra H} {τ : M →�
   | ih x =>
     rw [← toNoncommutativeLp_def, noncommutativeLpQuasiNorm_toNoncommutativeLp]
     exact ncLpRaw_nonneg τ q x
+
 @[simp] theorem noncommutativeLpQuasiNorm_abs {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ}
     (hτ : IsTracialMap τ) (q : ℝ) (hq : 0 < q)
     (z : NoncommutativeLp M τ hτ (max q 1) (le_max_right q 1)) :
@@ -1400,32 +1413,39 @@ theorem noncommutativeLpQuasiNorm_nonneg {M : VonNeumannAlgebra H} {τ : M →�
     rw [← toNoncommutativeLp_def, noncommutativeLpAbs_toNoncommutativeLp,
       noncommutativeLpQuasiNorm_toNoncommutativeLp, noncommutativeLpQuasiNorm_toNoncommutativeLp,
       ncLpRaw_of_pos τ hq, ncLpRaw_of_pos τ hq, CFC.cfcAbs_cfcAbs]
+
 /-- Extended positive-part $L_q$-functional $z \mapsto \|z_+\|_{L_q(\tau)}$. -/
 def noncommutativeLpPosQuasiNorm {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ} (hτ : IsTracialMap τ)
     (q : ℝ) (hq : 0 < q) (z : NoncommutativeLp M τ hτ (max q 1) (le_max_right q 1)) : ℝ :=
   noncommutativeLpQuasiNorm hτ q hq (noncommutativeLpPosPart hτ (max q 1) (le_max_right q 1) z)
+
 /-- Extended negative-part $L_q$-functional $z \mapsto \|z_-\|_{L_q(\tau)}$. -/
 def noncommutativeLpNegQuasiNorm {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ} (hτ : IsTracialMap τ)
     (q : ℝ) (hq : 0 < q) (z : NoncommutativeLp M τ hτ (max q 1) (le_max_right q 1)) : ℝ :=
   noncommutativeLpQuasiNorm hτ q hq (noncommutativeLpNegPart hτ (max q 1) (le_max_right q 1) z)
+
 theorem continuous_noncommutativeLpPosQuasiNorm {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ}
     (hτ : IsTracialMap τ) (q : ℝ) (hq : 0 < q) :
     Continuous (noncommutativeLpPosQuasiNorm hτ q hq) :=
   (continuous_noncommutativeLpQuasiNorm hτ q hq).comp
     (continuous_noncommutativeLpPosPart hτ (max q 1) (le_max_right q 1))
+
 theorem continuous_noncommutativeLpNegQuasiNorm {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ}
     (hτ : IsTracialMap τ) (q : ℝ) (hq : 0 < q) :
     Continuous (noncommutativeLpNegQuasiNorm hτ q hq) :=
   (continuous_noncommutativeLpQuasiNorm hτ q hq).comp
     (continuous_noncommutativeLpNegPart hτ (max q 1) (le_max_right q 1))
+
 theorem noncommutativeLpPosQuasiNorm_nonneg {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ}
     (hτ : IsTracialMap τ) (q : ℝ) (hq : 0 < q)
     (z : NoncommutativeLp M τ hτ (max q 1) (le_max_right q 1)) :
     0 ≤ noncommutativeLpPosQuasiNorm hτ q hq z := noncommutativeLpQuasiNorm_nonneg hτ q hq _
+
 theorem noncommutativeLpNegQuasiNorm_nonneg {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ}
     (hτ : IsTracialMap τ) (q : ℝ) (hq : 0 < q)
     (z : NoncommutativeLp M τ hτ (max q 1) (le_max_right q 1)) :
     0 ≤ noncommutativeLpNegQuasiNorm hτ q hq z := noncommutativeLpQuasiNorm_nonneg hτ q hq _
+
 theorem noncommutativeLpPosQuasiNorm_toNoncommutativeLp_of_isSelfAdjoint {M : VonNeumannAlgebra H}
     {τ : M →ₚ[ℂ] ℂ} (hτ : IsTracialMap τ) (q : ℝ) (hq : 0 < q) {x : M} (hx : IsSelfAdjoint x) :
     noncommutativeLpPosQuasiNorm hτ q hq
@@ -1434,6 +1454,7 @@ theorem noncommutativeLpPosQuasiNorm_toNoncommutativeLp_of_isSelfAdjoint {M : Vo
   rw [noncommutativeLpPosQuasiNorm,
     noncommutativeLpPosPart_toNoncommutativeLp_of_isSelfAdjoint hτ _ _ hx,
     noncommutativeLpQuasiNorm_toNoncommutativeLp]
+
 theorem noncommutativeLpNegQuasiNorm_toNoncommutativeLp_of_isSelfAdjoint {M : VonNeumannAlgebra H}
     {τ : M →ₚ[ℂ] ℂ} (hτ : IsTracialMap τ) (q : ℝ) (hq : 0 < q) {x : M} (hx : IsSelfAdjoint x) :
     noncommutativeLpNegQuasiNorm hτ q hq
@@ -1442,6 +1463,7 @@ theorem noncommutativeLpNegQuasiNorm_toNoncommutativeLp_of_isSelfAdjoint {M : Vo
   rw [noncommutativeLpNegQuasiNorm,
     noncommutativeLpNegPart_toNoncommutativeLp_of_isSelfAdjoint hτ _ _ hx,
     noncommutativeLpQuasiNorm_toNoncommutativeLp]
+
 /-- Non-degenerate completion witness on $\mathcal{B}(\mathbb{C}^2)$: there exist a faithful tracial
 state `τ` and a nonzero element in `NoncommutativeLp ⊤ τ hτ 2 _` with strictly positive norm and
 strictly positive `1/2`-quasi-norm on `L_1`. -/

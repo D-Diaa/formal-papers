@@ -685,10 +685,12 @@ theorem hasMeanCurvature_smul {n : ℕ} {Ω : Set Euc[n + 1]} {ν : Euc[n + 1] �
 theorem not_hasMeanCurvature_zero_normal (n : ℕ) (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r)
     (H : Euc[n + 1] → ℝ) : ¬ HasMeanCurvature (ball c r) 0 H :=
   fun h ↦ not_isOutwardUnitNormal_zero n c hr h.1
+
 /-- Any `H` satisfying `HasMeanCurvature (Metric.ball c r) ν H` (`r > 0`) equals `n / r` on `∂B`. -/
 theorem hasMeanCurvature_ball_unique (n : ℕ) (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r)
     {ν : Euc[n + 1] → Euc[n + 1]} {H : Euc[n + 1] → ℝ} (hH : HasMeanCurvature (ball c r) ν H) :
     ∀ x ∈ frontier (ball c r), H x = (n : ℝ) / r := hH.eqOn_frontier (hasMeanCurvature_ball n c hr)
+
 /-- Every open Euclidean ball is a `C^2` bounded domain with spherical constant-`H` boundary. -/
 theorem exists_const_hasMeanCurvature_of_isOpenBall {n : ℕ} {Ω : Set Euc[n + 1]}
     (hΩ : IsOpenBall Ω) : IsC2BoundedDomain n Ω ∧ IsSphere (frontier Ω) ∧
@@ -701,23 +703,28 @@ theorem exists_const_hasMeanCurvature_of_isOpenBall {n : ℕ} {Ω : Set Euc[n + 
 /-- Normalized Euclidean mean curvature `H = (k_1 + ⋯ + k_n) / n`, defined via `n · H`. -/
 def HasNormalizedMeanCurvature (n : ℕ) (Ω : Set Euc[n + 1]) (ν : Euc[n + 1] → Euc[n + 1])
     (H : Euc[n + 1] → ℝ) : Prop := HasMeanCurvature Ω ν (fun x ↦ (n : ℝ) * H x)
+
 @[simp] theorem hasNormalizedMeanCurvature_iff (n : ℕ) (Ω : Set Euc[n + 1])
     (ν : Euc[n + 1] → Euc[n + 1]) (H : Euc[n + 1] → ℝ) :
     HasNormalizedMeanCurvature n Ω ν H ↔ HasMeanCurvature Ω ν (fun x ↦ (n : ℝ) * H x) := Iff.rfl
+
 /-- An open ball `Metric.ball c r` (`r > 0`) has constant normalized mean curvature `r⁻¹`. -/
 theorem hasNormalizedMeanCurvature_ball (n : ℕ) (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r) :
     HasNormalizedMeanCurvature n (ball c r) (fun x ↦ r⁻¹ • (x - c)) (fun _ ↦ r⁻¹) := by
   rw [hasNormalizedMeanCurvature_iff]; simpa [div_eq_mul_inv] using hasMeanCurvature_ball n c hr
+
 /-- Every unit ball `Metric.ball c 1` has constant normalized mean curvature `1`. -/
 theorem hasNormalizedMeanCurvature_unitBall (n : ℕ) (c : Euc[n + 1]) :
     HasNormalizedMeanCurvature n (ball c 1) (fun x ↦ x - c) (fun _ ↦ 1) := by
   simpa using hasNormalizedMeanCurvature_ball n c one_pos
+
 /-- Positive dilation `Ω ↦ r • Ω` scales normalized mean curvature to `y ↦ r⁻¹ * H (r⁻¹ • y)`. -/
 theorem hasNormalizedMeanCurvature_smul {n : ℕ} {Ω : Set Euc[n + 1]} {ν : Euc[n + 1] → Euc[n + 1]}
     {H : Euc[n + 1] → ℝ} {r : ℝ} (hr : 0 < r) (hH : HasNormalizedMeanCurvature n Ω ν H) :
     HasNormalizedMeanCurvature n (r • Ω) (fun y ↦ ν (r⁻¹ • y)) (fun y ↦ r⁻¹ * H (r⁻¹ • y)) := by
   rw [hasNormalizedMeanCurvature_iff] at hH ⊢
   convert hasMeanCurvature_smul hr hH using 1; ext y; ring
+
 /-- The zero vector field fails `HasNormalizedMeanCurvature` on any ball of positive radius. -/
 theorem not_hasNormalizedMeanCurvature_zero_normal (n : ℕ) (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r)
     (H : Euc[n + 1] → ℝ) : ¬ HasNormalizedMeanCurvature n (ball c r) 0 H := by

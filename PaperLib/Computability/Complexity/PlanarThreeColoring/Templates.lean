@@ -98,6 +98,7 @@ def intSub (p q : ℤ × ℤ) : ℤ × ℤ := (p.1 - q.1, p.2 - q.2)
 theorem intSub_def (p q : ℤ × ℤ) : intSub p q = (p.1 - q.1, p.2 - q.2) := rfl
 
 @[simp, grind =] theorem intSub_fst (p q : ℤ × ℤ) : (intSub p q).1 = p.1 - q.1 := rfl
+
 @[simp, grind =] theorem intSub_snd (p q : ℤ × ℤ) : (intSub p q).2 = p.2 - q.2 := rfl
 
 /-- Vector differences are invariant under simultaneous translation `Computability.intShift`. -/
@@ -336,6 +337,7 @@ def rotCW (p : ℤ × ℤ) : ℤ × ℤ := (p.2, 80 - p.1)
 theorem rotCW_def (p : ℤ × ℤ) : rotCW p = (p.2, 80 - p.1) := rfl
 
 @[simp, grind =] theorem rotCW_fst (p : ℤ × ℤ) : (rotCW p).1 = p.2 := rfl
+
 @[simp, grind =] theorem rotCW_snd (p : ℤ × ℤ) : (rotCW p).2 = 80 - p.1 := rfl
 
 /-- `k`-fold clockwise $90^\circ$ rotation around `(40, 40)`. -/
@@ -354,8 +356,11 @@ theorem sectorPort_def (k : Fin 4) :
     sectorPort k = match k with | 0 => 1 | 1 => 3 | 2 => 0 | 3 => 2 := rfl
 
 @[simp, grind =] theorem sectorPort_zero : sectorPort 0 = 1 := rfl
+
 @[simp, grind =] theorem sectorPort_one : sectorPort 1 = 3 := rfl
+
 @[simp, grind =] theorem sectorPort_two : sectorPort 2 = 0 := rfl
+
 @[simp, grind =] theorem sectorPort_three : sectorPort 3 = 2 := rfl
 
 /-- Base coordinates of the $8$ inner-splitter vertices in sector `0` (top sector). -/
@@ -432,9 +437,13 @@ theorem tileCoords_def (i : Fin 69) :
         let m := i.1 - 41; rotCWIter (m / 7) (sPort0 ⟨m % 7, by omega⟩) := rfl
 
 @[simp, grind =] theorem tileCoords_zero : tileCoords 0 = (40, 0) := rfl
+
 @[simp, grind =] theorem tileCoords_one : tileCoords 1 = (40, 80) := rfl
+
 @[simp, grind =] theorem tileCoords_two : tileCoords 2 = (0, 40) := rfl
+
 @[simp, grind =] theorem tileCoords_three : tileCoords 3 = (80, 40) := rfl
+
 @[simp, grind =] theorem tileCoords_four : tileCoords 4 = (40, 40) := rfl
 
 /-- Coordinates of the four boundary ports `0` (bottom), `1` (top), `2` (left), and `3` (right). -/
@@ -1019,10 +1028,13 @@ theorem tilePortRel_def (tk : Fin 4) (p : Fin 4 → Fin 3) :
 
 @[simp, grind =] theorem tilePortRel_zero (p : Fin 4 → Fin 3) : tilePortRel 0 p ↔ p 0 = p 1 :=
   Iff.rfl
+
 @[simp, grind =] theorem tilePortRel_one (p : Fin 4 → Fin 3) :
     tilePortRel 1 p ↔ p 0 = p 1 ∧ p 0 = p 3 := Iff.rfl
+
 @[simp, grind =] theorem tilePortRel_two (p : Fin 4 → Fin 3) :
     tilePortRel 2 p ↔ p 0 = p 1 ∧ p 2 = p 3 := Iff.rfl
+
 @[simp, grind =] theorem tilePortRel_three (p : Fin 4 → Fin 3) :
     tilePortRel 3 p ↔ p 0 = p 1 ∧ p 2 ≠ p 0 := Iff.rfl
 

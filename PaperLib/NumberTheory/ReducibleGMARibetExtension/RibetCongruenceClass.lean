@@ -741,12 +741,14 @@ private lemma smul_resLift_eq {M : Type*} [AddCommGroup M] [Module R M]
       show residue R (resLift R a) = a from Classical.choose_spec (residue_surjective a), hra,
       sub_self]
   simpa only [sub_smul, sub_eq_zero] using hM _ hsub x
+
 private lemma maximalIdeal_smul_latticeQuotient_eq_zero {V : Type*} [AddCommGroup V] [Module R V]
     {Λ B : Submodule R V} (hB : maximalIdeal R • Λ ≤ B) (r : R) (hr : r ∈ maximalIdeal R)
     (x : ↥Λ ⧸ B.comap Λ.subtype) : r • x = 0 := by
   induction x using Submodule.Quotient.induction_on with | H y =>
     rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
     exact hB (Submodule.smul_mem_smul hr y.2)
+
 @[instance_reducible]
 private noncomputable def residueFieldModuleOfAnnihilated {Q : Type*} [AddCommGroup Q] [Module R Q]
     (hQ : ∀ r ∈ maximalIdeal R, ∀ x : Q, r • x = 0) : Module (ResidueField R) Q where
@@ -766,6 +768,7 @@ private noncomputable def residueFieldModuleOfAnnihilated {Q : Type*} [AddCommGr
     rw [smul_resLift_eq hQ (r + s) _ (map_add _ r s), smul_resLift_eq hQ r _ rfl,
       smul_resLift_eq hQ s _ rfl, add_smul]
   zero_smul x := by change resLift R 0 • x = 0; rw [smul_resLift_eq hQ 0 0 (map_zero _), zero_smul]
+
 private lemma exists_residueField_section {Q₀ Q₂ : Type*} [AddCommGroup Q₀] [Module R Q₀]
     [AddCommGroup Q₂] [Module R Q₂] (hQ₀ : ∀ r ∈ maximalIdeal R, ∀ x : Q₀, r • x = 0)
     (hQ₂ : ∀ r ∈ maximalIdeal R, ∀ x : Q₂, r • x = 0) (p : Q₀ →ₗ[R] Q₂)

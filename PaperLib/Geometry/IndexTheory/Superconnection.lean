@@ -92,16 +92,20 @@ section CurvatureDefs
 
 /-- The superconnection curvature `F(D) = D ^ 2` of an element `D` in a semiring `A`. -/
 def superconnectionCurvature {A : Type*} [Semiring A] (D : A) : A := D ^ 2
+
 theorem superconnectionCurvature_def {A : Type*} [Semiring A] (D : A) :
     superconnectionCurvature D = D ^ 2 := rfl
+
 /-- Product form `F(D) = D * D` of the superconnection curvature. -/
 theorem superconnectionCurvature_eq_mul_self {A : Type*} [Semiring A] (D : A) :
     superconnectionCurvature D = D * D := sq D
 
 @[simp, grind =] theorem superconnectionCurvature_zero {A : Type*} [Semiring A] :
     superconnectionCurvature (0 : A) = 0 := zero_pow two_ne_zero
+
 @[simp, grind =] theorem superconnectionCurvature_one {A : Type*} [Semiring A] :
     superconnectionCurvature (1 : A) = 1 := one_pow 2
+
 @[simp, grind =] theorem superconnectionCurvature_neg {A : Type*} [Ring A] (D : A) :
     superconnectionCurvature (-D) = superconnectionCurvature D := neg_sq D
 
@@ -109,6 +113,7 @@ theorem superconnectionCurvature_eq_mul_self {A : Type*} [Semiring A] (D : A) :
 theorem superconnectionCurvature_smul {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
     (r : R) (D : A) : superconnectionCurvature (r • D) = (r ^ 2) • superconnectionCurvature D :=
   smul_pow r D 2
+
 /-- The `k`-th power of the superconnection curvature equals `D ^ (2 * k)`. -/
 theorem superconnectionCurvature_pow {A : Type*} [Semiring A] (D : A) (k : ℕ) :
     superconnectionCurvature D ^ k = D ^ (2 * k) := (pow_mul D 2 k).symm
@@ -129,6 +134,7 @@ theorem isSupertraceMap_iff {𝒜 : ZMod 2 → Submodule R A} {τ : A →ₗ[R] 
     IsSupertraceMap 𝒜 τ ↔
       ∀ (i j : ZMod 2) (x y : A), x ∈ 𝒜 i → y ∈ 𝒜 j → τ (supercommutator i j x y) = 0 :=
   ⟨fun h i j _ _ hx hy ↦ h i j hx hy, fun h i j _ _ hx hy ↦ h i j _ _ hx hy⟩
+
 /-- A supertrace functional vanishes on the Koszul supercommutator of any two homogeneous
 elements. -/
 theorem IsSupertraceMap.map_supercommutator {𝒜 : ZMod 2 → Submodule R A} {τ : A →ₗ[R] M}
@@ -217,11 +223,13 @@ variable {R A M : Type*} [Semiring R] [Semiring A] [Module R A] [AddCommMonoid M
 `R`-linear map `τ : A →ₗ[R] M`. -/
 def superconnectionPowerChar (τ : A →ₗ[R] M) (D : A) (k : ℕ) : M :=
   τ (superconnectionCurvature D ^ k)
+
 theorem superconnectionPowerChar_def (τ : A →ₗ[R] M) (D : A) (k : ℕ) :
     superconnectionPowerChar τ D k = τ (superconnectionCurvature D ^ k) := rfl
 
 @[simp, grind =] theorem superconnectionPowerChar_zero (τ : A →ₗ[R] M) (D : A) :
     superconnectionPowerChar τ D 0 = τ 1 := by simp [superconnectionPowerChar_def]
+
 @[simp, grind =] theorem superconnectionPowerChar_one (τ : A →ₗ[R] M) (D : A) :
     superconnectionPowerChar τ D 1 = τ (superconnectionCurvature D) := by
   simp [superconnectionPowerChar_def]
@@ -248,6 +256,7 @@ superderivation `dA : A →ₗ[R] A` and an `R`-linear codomain differential `dM
 def IsDiffCompatibleSupertrace (𝒜 : ZMod 2 → Submodule R A) (τ : A →ₗ[R] M)
     (dA : A →ₗ[R] A) (dM : M →ₗ[R] M) : Prop :=
   IsSupertraceMap 𝒜 τ ∧ IsSuperderivation 𝒜 1 dA ∧ dM.comp τ = τ.comp dA
+
 theorem isDiffCompatibleSupertrace_def (𝒜 : ZMod 2 → Submodule R A) (τ : A →ₗ[R] M)
     (dA : A →ₗ[R] A) (dM : M →ₗ[R] M) :
     IsDiffCompatibleSupertrace 𝒜 τ dA dM =
@@ -265,14 +274,17 @@ theorem isDiffCompatibleSupertrace_iff {𝒜 : ZMod 2 → Submodule R A} {τ : A
 theorem IsDiffCompatibleSupertrace.isSupertraceMap {𝒜 : ZMod 2 → Submodule R A} {τ : A →ₗ[R] M}
     {dA : A →ₗ[R] A} {dM : M →ₗ[R] M} (h : IsDiffCompatibleSupertrace 𝒜 τ dA dM) :
     IsSupertraceMap 𝒜 τ := h.1
+
 /-- Extraction of `IsSuperderivation 𝒜 1 dA` from `IsDiffCompatibleSupertrace`. -/
 theorem IsDiffCompatibleSupertrace.isSuperderivation {𝒜 : ZMod 2 → Submodule R A} {τ : A →ₗ[R] M}
     {dA : A →ₗ[R] A} {dM : M →ₗ[R] M} (h : IsDiffCompatibleSupertrace 𝒜 τ dA dM) :
     IsSuperderivation 𝒜 1 dA := h.2.1
+
 /-- Linear-map intertwining identity `dM ∘ₗ τ = τ ∘ₗ dA` from `IsDiffCompatibleSupertrace`. -/
 theorem IsDiffCompatibleSupertrace.comp_eq {𝒜 : ZMod 2 → Submodule R A} {τ : A →ₗ[R] M}
     {dA : A →ₗ[R] A} {dM : M →ₗ[R] M} (h : IsDiffCompatibleSupertrace 𝒜 τ dA dM) :
     dM.comp τ = τ.comp dA := h.2.2
+
 /-- Pointwise intertwining identity `dM (τ x) = τ (dA x)` from `IsDiffCompatibleSupertrace`. -/
 theorem IsDiffCompatibleSupertrace.map_apply {𝒜 : ZMod 2 → Submodule R A} {τ : A →ₗ[R] M}
     {dA : A →ₗ[R] A} {dM : M →ₗ[R] M} (h : IsDiffCompatibleSupertrace 𝒜 τ dA dM) (x : A) :
@@ -295,8 +307,10 @@ variable (𝒜 : ZMod 2 → Submodule R A) [DirectSum.Decomposition 𝒜]
 endomorphism `dA : A →ₗ[R] A` and an element `D : A`. -/
 def covariantSuperderivation (dA : A →ₗ[R] A) (D : A) : A →ₗ[R] A :=
   dA + innerSuperderivation 𝒜 1 D
+
 theorem covariantSuperderivation_def (dA : A →ₗ[R] A) (D : A) :
     covariantSuperderivation 𝒜 dA D = dA + innerSuperderivation 𝒜 1 D := rfl
+
 @[simp, grind =] theorem covariantSuperderivation_apply (dA : A →ₗ[R] A) (D x : A) :
     covariantSuperderivation 𝒜 dA D x = dA x + innerSuperderivation 𝒜 1 D x := rfl
 
@@ -309,6 +323,7 @@ theorem covariantSuperderivation_apply_of_mem (dA : A →ₗ[R] A) (D : A) {j : 
 
 @[simp, grind =] theorem covariantSuperderivation_zero_left (D : A) :
     covariantSuperderivation 𝒜 0 D = innerSuperderivation 𝒜 1 D := zero_add _
+
 @[simp, grind =] theorem covariantSuperderivation_zero_right (dA : A →ₗ[R] A) :
     covariantSuperderivation 𝒜 dA 0 = dA := by
   rw [covariantSuperderivation_def, innerSuperderivation_zero, add_zero]
@@ -329,8 +344,10 @@ section SpectralSlabDefs
 cutoffs `N₁` and `N₂` for a spectral sequence `lam : ℕ → ℝ`. -/
 noncomputable def quillenSpectralSlabFactor (lam : ℕ → ℝ) (N₁ N₂ : ℕ) : ℝ :=
   ∏ n ∈ Finset.Ico N₁ N₂, Real.sqrt (lam n)
+
 theorem quillenSpectralSlabFactor_def (lam : ℕ → ℝ) (N₁ N₂ : ℕ) :
     quillenSpectralSlabFactor lam N₁ N₂ = ∏ n ∈ Finset.Ico N₁ N₂, Real.sqrt (lam n) := rfl
+
 @[simp, grind =] theorem quillenSpectralSlabFactor_self (lam : ℕ → ℝ) (N : ℕ) :
     quillenSpectralSlabFactor lam N N = 1 := by simp [quillenSpectralSlabFactor_def]
 
@@ -435,13 +452,16 @@ variable {R A : Type*} [Semiring R] [AddCommMonoid A] [Module R A]
 
 /-- The one-parameter affine family `D(t) = D + t • α` deforming `D` in direction `α`. -/
 def affineSuperconnection (D α : A) (t : R) : A := D + t • α
+
 theorem affineSuperconnection_def (D α : A) (t : R) :
     affineSuperconnection D α t = D + t • α := rfl
 
 @[simp, grind =] theorem affineSuperconnection_zero_right (D α : A) :
     affineSuperconnection D α (0 : R) = D := by simp [affineSuperconnection_def]
+
 @[simp, grind =] theorem affineSuperconnection_one_right (D α : A) :
     affineSuperconnection D α (1 : R) = D + α := by simp [affineSuperconnection_def]
+
 @[simp, grind =] theorem affineSuperconnection_zero_perturbation (D : A) (t : R) :
     affineSuperconnection D 0 t = D := by simp [affineSuperconnection_def]
 
@@ -780,6 +800,7 @@ sequence `∀ n, 0 < lam n`. -/
 theorem quillenSpectralSlabFactor_pos {lam : ℕ → ℝ} (hlam : ∀ n, 0 < lam n) (N₁ N₂ : ℕ) :
     0 < quillenSpectralSlabFactor lam N₁ N₂ :=
   Finset.prod_pos fun n _ ↦ Real.sqrt_pos.mpr (hlam n)
+
 /-- Nonvanishing of `quillenSpectralSlabFactor lam N₁ N₂` for a strictly positive spectral
 sequence. -/
 theorem quillenSpectralSlabFactor_ne_zero {lam : ℕ → ℝ} (hlam : ∀ n, 0 < lam n) (N₁ N₂ : ℕ) :
@@ -811,6 +832,7 @@ noncomputable def quillenSlabScaleEquiv {lam : ℕ → ℝ} (hlam : ∀ n, 0 < l
   ContinuousLinearEquiv.smulLeft
     (Units.mk0 (quillenSpectralSlabFactor lam N₁ N₂ : 𝕜)
       (RCLike.ofReal_ne_zero.mpr (quillenSpectralSlabFactor_ne_zero hlam N₁ N₂)))
+
 theorem quillenSlabScaleEquiv_def {lam : ℕ → ℝ} (hlam : ∀ n, 0 < lam n) (N₁ N₂ : ℕ) :
     quillenSlabScaleEquiv 𝕜 L hlam N₁ N₂ =
       ContinuousLinearEquiv.smulLeft
@@ -820,12 +842,14 @@ theorem quillenSlabScaleEquiv_def {lam : ℕ → ℝ} (hlam : ∀ n, 0 < lam n) 
 @[simp, grind =] theorem quillenSlabScaleEquiv_apply {lam : ℕ → ℝ} (hlam : ∀ n, 0 < lam n)
     (N₁ N₂ : ℕ) (v : L) :
     quillenSlabScaleEquiv 𝕜 L hlam N₁ N₂ v = (quillenSpectralSlabFactor lam N₁ N₂ : 𝕜) • v := rfl
+
 @[simp, grind =] theorem quillenSlabScaleEquiv_symm_apply {lam : ℕ → ℝ} (hlam : ∀ n, 0 < lam n)
     (N₁ N₂ : ℕ) (v : L) :
     (quillenSlabScaleEquiv 𝕜 L hlam N₁ N₂).symm v =
       (quillenSpectralSlabFactor lam N₁ N₂ : 𝕜)⁻¹ • v := by
   change (Units.mk0 (quillenSpectralSlabFactor lam N₁ N₂ : 𝕜) _)⁻¹ • v = _
   rw [Units.smul_def, Units.val_inv_eq_inv_val, Units.val_mk0]
+
 @[simp, grind =] theorem quillenSlabScaleEquiv_self {lam : ℕ → ℝ} (hlam : ∀ n, 0 < lam n) (N : ℕ) :
     quillenSlabScaleEquiv 𝕜 L hlam N N = ContinuousLinearEquiv.refl 𝕜 L := by ext v; simp
 
@@ -868,8 +892,10 @@ section Witnesses
 /-- The `(0, 0)`-matrix entry functional `f ↦ (f (1, 0)).1` on `Module.End R (R × R)`. -/
 def prodTopLeftEntry (R : Type*) [CommSemiring R] : Module.End R (R × R) →ₗ[R] R :=
   (LinearMap.fst R R R).comp (LinearMap.applyₗ ((1 : R), (0 : R)))
+
 theorem prodTopLeftEntry_def (R : Type*) [CommSemiring R] :
     prodTopLeftEntry R = (LinearMap.fst R R R).comp (LinearMap.applyₗ ((1 : R), (0 : R))) := rfl
+
 @[simp, grind =] theorem prodTopLeftEntry_apply {R : Type*} [CommSemiring R]
     (f : Module.End R (R × R)) : prodTopLeftEntry R f = (f (1, 0)).1 := rfl
 

@@ -89,8 +89,11 @@ def sympJ4 : GSp4 R :=
     mem_GSp4_iff.mpr ⟨1, by
       change TauCeti.JFin 2 R * TauCeti.JFin 2 R * (TauCeti.JFin 2 R)ᵀ = (1 : R) • TauCeti.JFin 2 R
       rw [TauCeti.JFin_mul_self, TauCeti.JFin_transpose]; simp⟩⟩
+
 @[simp, grind =] theorem sympJ4_val : (sympJ4 R).1.val = TauCeti.JFin 2 R := (rfl)
+
 theorem sympJ4_inv_val : (sympJ4 R)⁻¹.1.val = -TauCeti.JFin 2 R := (rfl)
+
 @[simp, grind =] theorem similitude_sympJ4 : similitude (sympJ4 R) = 1 := by
   rw [similitude_eq_iff, sympJ4_val, TauCeti.JFin_mul_self, TauCeti.JFin_transpose]; simp
 
@@ -108,20 +111,25 @@ def scalarCenter : Rˣ →* GSp4 R where
   toFun a := ⟨Units.map (Matrix.scalar (Fin 4)).toMonoidHom a,
     mem_GSp4_iff.mpr ⟨a ^ 2, scalarCenter_symplectic a⟩⟩
   map_one' := Subtype.ext (map_one _); map_mul' a b := Subtype.ext (map_mul _ a b)
+
 /-- Matrix formula for `scalarCenter`: $a \cdot I_4$ as a scalar multiple of the identity. -/
 theorem scalarCenter_def (a : Rˣ) :
     (scalarCenter a).1.val = (a : R) • (1 : Matrix (Fin 4) (Fin 4) R) := by
   change Matrix.scalar (Fin 4) (a : R) = _; rw [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal]
+
 @[simp, grind =] theorem scalarCenter_apply (a : Rˣ) (i j : Fin 4) :
     (scalarCenter a).1.val i j = if i = j then (a : R) else 0 := by
   rw [scalarCenter_def, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]; split_ifs <;> simp
+
 /-- The similitude of `scalarCenter a` is $a^2$. -/
 @[simp, grind =] theorem similitude_scalarCenter (a : Rˣ) : similitude (scalarCenter a) = a ^ 2 :=
   (similitude_eq_iff _ _).mpr (scalarCenter_symplectic a)
+
 /-- `scalarCenter` is injective over any commutative ring $R$. -/
 theorem scalarCenter_injective : Function.Injective (scalarCenter (R := R)) :=
   fun _ _ h ↦ Units.ext <| by
     simpa [scalarCenter_apply] using congrFun (congrFun (congrArg (fun x : GSp4 R ↦ x.1.val) h) 0) 0
+
 /-- Every scalar matrix `scalarCenter a` lies in `Subgroup.center (GSp4 R)`. -/
 theorem scalarCenter_mem_center (a : Rˣ) : scalarCenter a ∈ Subgroup.center (GSp4 R) := by
   rw [Subgroup.mem_center_iff]; intro g; apply Subtype.ext; apply Units.ext
@@ -149,30 +157,39 @@ variable {R : Type*} [CommRing R]
 
 theorem GSpin4_def (p : GL (Fin 2) R × GL (Fin 2) R) :
     p ∈ GSpin4 R ↔ p.1.val.det = p.2.val.det := Iff.rfl
+
 @[simp, grind =] theorem mem_GSpin4_iff {p : GL (Fin 2) R × GL (Fin 2) R} :
     p ∈ GSpin4 R ↔ p.1.val.det = p.2.val.det := Iff.rfl
+
 /-- First projection $\mathrm{GSpin}_4(R) \to \mathrm{GL}_2(R)$. -/
 def gspin4Fst : GSpin4 R →* GL (Fin 2) R := (MonoidHom.fst _ _).comp (GSpin4 R).subtype
+
 /-- Second projection $\mathrm{GSpin}_4(R) \to \mathrm{GL}_2(R)$. -/
 def gspin4Snd : GSpin4 R →* GL (Fin 2) R := (MonoidHom.snd _ _).comp (GSpin4 R).subtype
+
 @[simp, grind =] theorem gspin4Fst_apply (x : GSpin4 R) : gspin4Fst x = x.1.1 := (rfl)
+
 @[simp, grind =] theorem gspin4Snd_apply (x : GSpin4 R) : gspin4Snd x = x.1.2 := (rfl)
 
 private def gspin4Matrix (A B : Matrix (Fin 2) (Fin 2) R) : Matrix (Fin 4) (Fin 4) R :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => A 0 0 | 0, 2 => A 0 1 | 2, 0 => A 1 0 | 2, 2 => A 1 1
     | 1, 1 => B 0 0 | 1, 3 => B 0 1 | 3, 1 => B 1 0 | 3, 3 => B 1 1 | _, _ => 0
+
 private lemma gspin4Matrix_one : gspin4Matrix (1 : Matrix (Fin 2) (Fin 2) R) 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [gspin4Matrix]
+
 private lemma gspin4Matrix_mul (A₁ B₁ A₂ B₂ : Matrix (Fin 2) (Fin 2) R) :
     gspin4Matrix (A₁ * A₂) (B₁ * B₂) = gspin4Matrix A₁ B₁ * gspin4Matrix A₂ B₂ := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [gspin4Matrix, Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_two]
+
 private lemma diagonal_comm_gspin4Matrix (a b : R) (A B : Matrix (Fin 2) (Fin 2) R) :
     Matrix.diagonal ![a, b, a, b] * gspin4Matrix A B =
       gspin4Matrix A B * Matrix.diagonal ![a, b, a, b] := by
   ext i j; rw [Matrix.diagonal_mul, Matrix.mul_diagonal]
   fin_cases i <;> fin_cases j <;> simp [gspin4Matrix, mul_comm]
+
 private lemma gspin4Matrix_symplectic {A B : Matrix (Fin 2) (Fin 2) R} (hdet : A.det = B.det) :
     gspin4Matrix A B * TauCeti.JFin 2 R * (gspin4Matrix A B)ᵀ = A.det • TauCeti.JFin 2 R := by
   have hB : B 0 0 * B 1 1 - B 0 1 * B 1 0 = A 0 0 * A 1 1 - A 0 1 * A 1 0 := by
@@ -187,6 +204,7 @@ private lemma gspin4Matrix_symplectic {A B : Matrix (Fin 2) (Fin 2) R} (hdet : A
   all_goals first
     | (rw [← sub_eq_add_neg]; exact hB')
     | (rw [← sub_eq_add_neg, mul_comm (B 1 1), mul_comm (B 1 0)]; exact hB) | ring
+
 private def gspin4GL (x : GSpin4 R) : GL (Fin 4) R where
   val := gspin4Matrix x.1.1.val x.1.2.val; inv := gspin4Matrix x.1.1.inv x.1.2.inv
   val_inv := by rw [← gspin4Matrix_mul, Units.val_inv, Units.val_inv, gspin4Matrix_one]
@@ -201,17 +219,20 @@ def gspin4ToGSp4 : GSpin4 R →* GSp4 R where
     rw [Matrix.GeneralLinearGroup.val_det_apply]; exact gspin4Matrix_symplectic x.2⟩⟩
   map_one' := Subtype.ext (Units.ext gspin4Matrix_one)
   map_mul' _ _ := Subtype.ext (Units.ext (gspin4Matrix_mul _ _ _ _))
+
 @[simp, grind =] theorem gspin4ToGSp4_apply (x : GSpin4 R) (i j : Fin 4) :
     (gspin4ToGSp4 x).1.val i j = match i, j with
       | 0, 0 => x.1.1.val 0 0 | 0, 2 => x.1.1.val 0 1 | 2, 0 => x.1.1.val 1 0
       | 2, 2 => x.1.1.val 1 1 | 1, 1 => x.1.2.val 0 0 | 1, 3 => x.1.2.val 0 1
       | 3, 1 => x.1.2.val 1 0 | 3, 3 => x.1.2.val 1 1 | _, _ => 0 := (rfl)
+
 /-- The endoscopic embedding `gspin4ToGSp4` is injective over any commutative ring $R$. -/
 theorem gspin4ToGSp4_injective : Function.Injective (gspin4ToGSp4 (R := R)) := fun _ _ h ↦ by
   have hm := fun i j ↦ congrFun (congrFun (congrArg (fun g : GSp4 R ↦ g.1.val) h) i) j
   refine Subtype.ext (Prod.ext (Units.ext ?_) (Units.ext ?_)) <;>
     (ext i j; fin_cases i <;> fin_cases j)
   exacts [hm 0 0, hm 0 2, hm 2 0, hm 2 2, hm 1 1, hm 1 3, hm 3 1, hm 3 3]
+
 /-- The similitude of `gspin4ToGSp4 x` is the common determinant $\det(g_1) = \det(g_2)$. -/
 @[simp, grind =] theorem similitude_gspin4ToGSp4 (x : GSpin4 R) :
     similitude (gspin4ToGSp4 x) = Matrix.GeneralLinearGroup.det x.1.1 := by
@@ -226,7 +247,9 @@ variable {k Γ : Type*} [CommRing k] [Monoid Γ]
 def stdRep (φ : Γ →* GSp4 k) : Representation k Γ (Fin 4 → k) where
   toFun γ := Matrix.toLin' (φ γ).1.val; map_one' := by simp [Module.End.one_eq_id]
   map_mul' _ _ := by simp [Matrix.toLin'_mul, Module.End.mul_eq_comp]
+
 theorem stdRep_def (φ : Γ →* GSp4 k) (γ : Γ) : stdRep φ γ = Matrix.toLin' (φ γ).1.val := (rfl)
+
 @[simp, grind =] theorem stdRep_apply (φ : Γ →* GSp4 k) (γ : Γ) (v : Fin 4 → k) :
     stdRep φ γ v = (φ γ).1.val *ᵥ v := (rfl)
 
@@ -234,7 +257,9 @@ theorem stdRep_def (φ : Γ →* GSp4 k) (γ : Γ) : stdRep φ γ = Matrix.toLin
 def gl2Rep (ρ : Γ →* GL (Fin 2) k) : Representation k Γ (Fin 2 → k) where
   toFun γ := Matrix.toLin' (ρ γ).val; map_one' := by simp [Module.End.one_eq_id]
   map_mul' _ _ := by simp [Matrix.toLin'_mul, Module.End.mul_eq_comp]
+
 theorem gl2Rep_def (ρ : Γ →* GL (Fin 2) k) (γ : Γ) : gl2Rep ρ γ = Matrix.toLin' (ρ γ).val := (rfl)
+
 @[simp, grind =] theorem gl2Rep_apply (ρ : Γ →* GL (Fin 2) k) (γ : Γ) (v : Fin 2 → k) :
     gl2Rep ρ γ v = (ρ γ).val *ᵥ v := (rfl)
 
@@ -255,8 +280,10 @@ noncomputable def stdRepGSpin4EquivProd (ψ : Γ →* GSpin4 k) :
     ext v i <;> fin_cases i <;>
       simp [fin4EquivProdFin2, Matrix.mulVec, dotProduct, Fin.sum_univ_four, Fin.sum_univ_two,
         gspin4ToGSp4_apply]
+
 @[simp, grind =] theorem stdRepGSpin4EquivProd_apply (ψ : Γ →* GSpin4 k) (v : Fin 4 → k) :
     stdRepGSpin4EquivProd ψ v = (![v 0, v 2], ![v 1, v 3]) := (rfl)
+
 @[simp, grind =] theorem stdRepGSpin4EquivProd_symm_apply (ψ : Γ →* GSpin4 k)
     (p : (Fin 2 → k) × (Fin 2 → k)) :
     (stdRepGSpin4EquivProd ψ).symm p = ![p.1 0, p.2 0, p.1 1, p.2 1] := (rfl)
@@ -272,6 +299,7 @@ def gsp4Centralizer {Γ : Type*} [Monoid Γ] (φ : Γ →* GSp4 R) : Subgroup (G
   carrier := {g | ∀ γ, g * φ γ = φ γ * g}; one_mem' _ := by simp
   mul_mem' {a b} ha hb γ := by rw [mul_assoc, hb γ, ← mul_assoc, ha γ, mul_assoc]
   inv_mem' {g} hg γ := by simpa [mul_assoc] using congrArg (fun x ↦ g⁻¹ * x * g⁻¹) (hg γ).symm
+
 @[simp, grind =] theorem mem_gsp4Centralizer_iff {Γ : Type*} [Monoid Γ] (φ : Γ →* GSp4 R)
     {g : GSp4 R} : g ∈ gsp4Centralizer φ ↔ ∀ γ, g * φ γ = φ γ * g := Iff.rfl
 
@@ -282,10 +310,13 @@ def sp4Centralizer {Γ : Type*} [Monoid Γ] (φ : Γ →* GSp4 R) : Subgroup (GS
   mul_mem' {_ _} ha hb :=
     ⟨(gsp4Centralizer φ).mul_mem ha.1 hb.1, by rw [map_mul, ha.2, hb.2, mul_one]⟩
   inv_mem' {_} hg := ⟨(gsp4Centralizer φ).inv_mem hg.1, by rw [map_inv, hg.2, inv_one]⟩
+
 @[simp, grind =] theorem mem_sp4Centralizer_iff {Γ : Type*} [Monoid Γ] (φ : Γ →* GSp4 R)
     {g : GSp4 R} : g ∈ sp4Centralizer φ ↔ g ∈ gsp4Centralizer φ ∧ similitude g = 1 := Iff.rfl
+
 theorem sp4Centralizer_le_gsp4Centralizer {Γ : Type*} [Monoid Γ] (φ : Γ →* GSp4 R) :
     sp4Centralizer φ ≤ gsp4Centralizer φ := fun _ h ↦ h.1
+
 theorem scalarCenter_mem_gsp4Centralizer {Γ : Type*} [Monoid Γ] (φ : Γ →* GSp4 R) (a : Rˣ) :
     scalarCenter a ∈ gsp4Centralizer φ := fun γ ↦
   ((Subgroup.mem_center_iff.mp (scalarCenter_mem_center a)) (φ γ)).symm
@@ -296,16 +327,20 @@ def EndoscopicCentralizer : Subgroup (Rˣ × Rˣ) where
   carrier := {p | p.1 ^ 2 = p.2 ^ 2}; one_mem' := by simp
   mul_mem' {x y} hx hy := by change (x.1 * y.1) ^ 2 = (x.2 * y.2) ^ 2; rw [mul_pow, mul_pow, hx, hy]
   inv_mem' {x} hx := by change (x.1⁻¹) ^ 2 = (x.2⁻¹) ^ 2; rw [inv_pow, inv_pow, hx]
+
 theorem EndoscopicCentralizer_def (p : Rˣ × Rˣ) :
     p ∈ EndoscopicCentralizer R ↔ p.1 ^ 2 = p.2 ^ 2 := Iff.rfl
+
 @[simp, grind =] theorem mem_EndoscopicCentralizer_iff {p : Rˣ × Rˣ} :
     p ∈ EndoscopicCentralizer R ↔ p.1 ^ 2 = p.2 ^ 2 := Iff.rfl
 
 /-- The diagonal center embedding $a \mapsto (a, a)$ into `EndoscopicCentralizer R`. -/
 def endoscopicCenterDiag : Rˣ →* EndoscopicCentralizer R where
   toFun a := ⟨(a, a), rfl⟩; map_one' := rfl; map_mul' _ _ := rfl
+
 @[simp, grind =] theorem endoscopicCenterDiag_apply (a : Rˣ) :
     (endoscopicCenterDiag a).1 = (a, a) := (rfl)
+
 theorem endoscopicCenterDiag_injective : Function.Injective (endoscopicCenterDiag (R := R)) :=
   fun _ _ h ↦ congrArg (fun x : EndoscopicCentralizer R ↦ x.1.1) h
 
@@ -315,11 +350,14 @@ def endoscopicComponentMap : EndoscopicCentralizer R →* Rˣ where
   map_mul' x y := by
     change (x.1.1 * y.1.1) * (x.1.2 * y.1.2)⁻¹ = (x.1.1 * x.1.2⁻¹) * (y.1.1 * y.1.2⁻¹)
     rw [mul_inv, mul_mul_mul_comm]
+
 @[simp, grind =] theorem endoscopicComponentMap_apply (x : EndoscopicCentralizer R) :
     endoscopicComponentMap x = x.1.1 * x.1.2⁻¹ := (rfl)
+
 theorem endoscopicComponentMap_sq (x : EndoscopicCentralizer R) :
     endoscopicComponentMap x ^ 2 = 1 := by
   rw [endoscopicComponentMap_apply, mul_pow, inv_pow, x.2, mul_inv_cancel]
+
 /-- The kernel of `endoscopicComponentMap` is `endoscopicCenterDiag.range`. -/
 theorem ker_endoscopicComponentMap :
     (endoscopicComponentMap (R := R)).ker = (endoscopicCenterDiag (R := R)).range := by
@@ -330,6 +368,7 @@ theorem ker_endoscopicComponentMap :
 variable (R) in
 /-- The distinguished sign element $(1, -1) \in \mathrm{EndoscopicCentralizer}(R)$. -/
 def endoscopicSignElem : EndoscopicCentralizer R := ⟨(1, -1), by simp⟩
+
 @[simp, grind =] theorem endoscopicSignElem_val : (endoscopicSignElem R).1 = (1, -1) := (rfl)
 
 /-- Canonical embedding $\mathrm{EndoscopicCentralizer}(R) \hookrightarrow \mathrm{GSp}_4(R)$,
@@ -341,6 +380,7 @@ def endoscopicCentralizerToGSp4 : EndoscopicCentralizer R →* GSp4 R where
     change diagTorus (x.1.1 * y.1.1, x.1.2 * y.1.2, (x.1.1 * y.1.1) ^ 2) = _
     rw [mul_pow]
     exact (diagTorus (R := R)).map_mul (x.1.1, x.1.2, x.1.1 ^ 2) (y.1.1, y.1.2, y.1.1 ^ 2)
+
 /-- Explicit diagonal matrix formula for `endoscopicCentralizerToGSp4`. -/
 theorem endoscopicCentralizerToGSp4_val (x : EndoscopicCentralizer R) :
     (endoscopicCentralizerToGSp4 x).1.val =
@@ -348,13 +388,16 @@ theorem endoscopicCentralizerToGSp4_val (x : EndoscopicCentralizer R) :
   have h1 : x.1.1⁻¹ * x.1.1 ^ 2 = x.1.1 := by rw [sq, inv_mul_cancel_left]
   have h2 : x.1.2⁻¹ * x.1.1 ^ 2 = x.1.2 := by rw [x.2, sq, inv_mul_cancel_left]
   change (diagTorus (x.1.1, x.1.2, x.1.1 ^ 2)).1.val = _; rw [diagTorus_def, h1, h2]
+
 @[simp, grind =] theorem endoscopicCentralizerToGSp4_apply (x : EndoscopicCentralizer R)
     (i j : Fin 4) : (endoscopicCentralizerToGSp4 x).1.val i j =
       if i = j then ![(x.1.1 : R), (x.1.2 : R), (x.1.1 : R), (x.1.2 : R)] i else 0 := by
   rw [endoscopicCentralizerToGSp4_val, Matrix.diagonal_apply]
+
 @[simp, grind =] theorem similitude_endoscopicCentralizerToGSp4 (x : EndoscopicCentralizer R) :
     similitude (endoscopicCentralizerToGSp4 x) = x.1.1 ^ 2 :=
   similitude_diagTorus x.1.1 x.1.2 (x.1.1 ^ 2)
+
 /-- `endoscopicCentralizerToGSp4` is injective over any commutative ring $R$. -/
 theorem endoscopicCentralizerToGSp4_injective :
     Function.Injective (endoscopicCentralizerToGSp4 (R := R)) := fun _ _ h ↦ by
@@ -362,10 +405,12 @@ theorem endoscopicCentralizerToGSp4_injective :
   apply Subtype.ext; apply Prod.ext <;> apply Units.ext
   · simpa [endoscopicCentralizerToGSp4_apply] using congrFun (congrFun hm 0) 0
   · simpa [endoscopicCentralizerToGSp4_apply] using congrFun (congrFun hm 1) 1
+
 @[simp] theorem endoscopicCentralizerToGSp4_comp_endoscopicCenterDiag :
     (endoscopicCentralizerToGSp4 (R := R)).comp endoscopicCenterDiag = scalarCenter := by
   ext a i j
   fin_cases i <;> fin_cases j <;> simp [endoscopicCentralizerToGSp4_apply, scalarCenter_apply]
+
 /-- Every element of `endoscopicCentralizerToGSp4` commutes with `gspin4ToGSp4`. -/
 theorem endoscopicCentralizerToGSp4_comm_gspin4ToGSp4 (x : EndoscopicCentralizer R)
     (y : GSpin4 R) : endoscopicCentralizerToGSp4 x * gspin4ToGSp4 y =
@@ -376,49 +421,69 @@ theorem endoscopicCentralizerToGSp4_comm_gspin4ToGSp4 (x : EndoscopicCentralizer
 
 /-- The trivial character `1` on `EndoscopicCentralizer R`. -/
 def endoCharPlus : EndoscopicCentralizer R →* Rˣ := 1
+
 /-- The sign/component character `(a, b) ↦ a * b⁻¹` on `EndoscopicCentralizer R`. -/
 def endoCharMinus : EndoscopicCentralizer R →* Rˣ := endoscopicComponentMap
+
 /-- The first coordinate character `(a, b) ↦ a` on `EndoscopicCentralizer R`. -/
 def endoCharOne : EndoscopicCentralizer R →* Rˣ where
   toFun x := x.1.1; map_one' := rfl; map_mul' _ _ := rfl
+
 /-- The second coordinate character `(a, b) ↦ b` on `EndoscopicCentralizer R`. -/
 def endoCharTwo : EndoscopicCentralizer R →* Rˣ where
   toFun x := x.1.2; map_one' := rfl; map_mul' _ _ := rfl
+
 @[simp, grind =] theorem endoCharPlus_apply (x : EndoscopicCentralizer R) :
     endoCharPlus x = 1 := (rfl)
+
 @[simp, grind =] theorem endoCharMinus_apply (x : EndoscopicCentralizer R) :
     endoCharMinus x = x.1.1 * x.1.2⁻¹ := (rfl)
+
 @[simp, grind =] theorem endoCharOne_apply (x : EndoscopicCentralizer R) :
     endoCharOne x = x.1.1 := (rfl)
+
 @[simp, grind =] theorem endoCharTwo_apply (x : EndoscopicCentralizer R) :
     endoCharTwo x = x.1.2 := (rfl)
+
 @[simp] theorem endoCharPlus_comp_endoscopicCenterDiag :
     (endoCharPlus (R := R)).comp endoscopicCenterDiag = 1 := MonoidHom.ext fun _ ↦ rfl
+
 @[simp] theorem endoCharMinus_comp_endoscopicCenterDiag :
     (endoCharMinus (R := R)).comp endoscopicCenterDiag = 1 :=
   MonoidHom.ext fun _ ↦ by simp [endoCharMinus_apply]
+
 @[simp] theorem endoCharOne_comp_endoscopicCenterDiag :
     (endoCharOne (R := R)).comp endoscopicCenterDiag = MonoidHom.id Rˣ := MonoidHom.ext fun _ ↦ rfl
+
 @[simp] theorem endoCharTwo_comp_endoscopicCenterDiag :
     (endoCharTwo (R := R)).comp endoscopicCenterDiag = MonoidHom.id Rˣ := MonoidHom.ext fun _ ↦ rfl
+
 @[simp] theorem endoCharMinus_mul_self : (endoCharMinus (R := R)) * endoCharMinus = endoCharPlus :=
   MonoidHom.ext fun x ↦ by simpa [sq] using endoscopicComponentMap_sq x
+
 @[simp] theorem endoCharMinus_mul_endoCharOne :
     (endoCharMinus (R := R)) * endoCharOne = endoCharTwo := MonoidHom.ext fun x ↦ by
   change x.1.1 * x.1.2⁻¹ * x.1.1 = x.1.2; rw [mul_right_comm, ← sq, x.2, sq, mul_inv_cancel_right]
+
 @[simp] theorem endoCharMinus_mul_endoCharTwo :
     (endoCharMinus (R := R)) * endoCharTwo = endoCharOne := MonoidHom.ext fun x ↦ by
   change x.1.1 * x.1.2⁻¹ * x.1.2 = x.1.1; exact inv_mul_cancel_right _ _
+
 @[simp] theorem endoCharOne_inv_mul_endoCharTwo :
     (endoCharOne (R := R))⁻¹ * endoCharTwo = endoCharMinus := MonoidHom.ext fun x ↦ by
   change x.1.1⁻¹ * x.1.2 = x.1.1 * x.1.2⁻¹
   rw [eq_mul_inv_iff_mul_eq, mul_assoc, ← sq, ← x.2, sq, inv_mul_cancel_left]
+
 @[simp] theorem endoCharOne_mul_endoCharTwo_inv :
     (endoCharOne (R := R)) * (endoCharTwo (R := R))⁻¹ = endoCharMinus := MonoidHom.ext fun _ ↦ rfl
+
 theorem endoCharPlus_endoscopicSignElem : endoCharPlus (endoscopicSignElem R) = 1 := by simp
+
 theorem endoCharMinus_endoscopicSignElem :
     endoCharMinus (endoscopicSignElem R) = -1 := by simp
+
 theorem endoCharOne_endoscopicSignElem : endoCharOne (endoscopicSignElem R) = 1 := by simp
+
 theorem endoCharTwo_endoscopicSignElem : endoCharTwo (endoscopicSignElem R) = -1 := by simp
 end GeneralRing
 
@@ -430,6 +495,7 @@ variable {k Γ : Type*} [Field k] [Monoid Γ]
 private lemma units_sq_eq_one_iff {u : kˣ} (h : u ^ 2 = 1) : u = 1 ∨ u = -1 := by
   have hval : (u : k) ^ 2 = 1 := by rw [← Units.val_pow_eq_pow_val, h, Units.val_one]
   exact (sq_eq_one_iff.mp hval).imp Units.ext Units.ext
+
 private lemma det_diagonal_endo (a b : k) :
     (Matrix.diagonal ![a, b, a, b]).det = a ^ 2 * b ^ 2 := by
   simp [Matrix.det_diagonal, Fin.prod_univ_four]; ring
@@ -563,6 +629,7 @@ noncomputable def gsp4CentralizerGSpin4Equiv :
     (MulEquiv.ofBijective (endoscopicCentralizerToGSp4 (R := k)).rangeRestrict
       ⟨fun _ _ h ↦ endoscopicCentralizerToGSp4_injective (congrArg Subtype.val h),
         MonoidHom.rangeRestrict_surjective _⟩).symm
+
 @[simp] theorem gsp4CentralizerGSpin4Equiv_symm_apply (x : EndoscopicCentralizer k) :
     ((gsp4CentralizerGSpin4Equiv ψ).symm x).1 = endoscopicCentralizerToGSp4 x := by
   simp [gsp4CentralizerGSpin4Equiv]; rfl
@@ -636,20 +703,27 @@ variable {k Γ : Type*} [CommRing k] [Monoid Γ]
 $\mathrm{GSp}_4$-conjugate if $\varphi_2(\gamma) = g \varphi_1(\gamma) g^{-1}$ for some
 $g \in \mathrm{GSp}_4(k)$. -/
 def AreGSp4Conjugate (φ₁ φ₂ : Γ →* GSp4 k) : Prop := ∃ g : GSp4 k, ∀ γ, φ₂ γ = g * φ₁ γ * g⁻¹
+
 theorem AreGSp4Conjugate_def (φ₁ φ₂ : Γ →* GSp4 k) :
     AreGSp4Conjugate φ₁ φ₂ ↔ ∃ g : GSp4 k, ∀ γ, φ₂ γ = g * φ₁ γ * g⁻¹ := Iff.rfl
+
 @[simp, grind =] theorem areGSp4Conjugate_iff (φ₁ φ₂ : Γ →* GSp4 k) :
     AreGSp4Conjugate φ₁ φ₂ ↔ ∃ g : GSp4 k, ∀ γ, φ₂ γ = g * φ₁ γ * g⁻¹ := Iff.rfl
+
 theorem AreGSp4Conjugate.refl (φ : Γ →* GSp4 k) : AreGSp4Conjugate φ φ := ⟨1, fun _ ↦ by simp⟩
+
 theorem AreGSp4Conjugate.symm {φ₁ φ₂ : Γ →* GSp4 k} (h : AreGSp4Conjugate φ₁ φ₂) :
     AreGSp4Conjugate φ₂ φ₁ := by rcases h with ⟨g, hg⟩; exact ⟨g⁻¹, fun γ ↦ by rw [hg γ]; group⟩
+
 theorem AreGSp4Conjugate.trans {φ₁ φ₂ φ₃ : Γ →* GSp4 k}
     (h₁₂ : AreGSp4Conjugate φ₁ φ₂) (h₂₃ : AreGSp4Conjugate φ₂ φ₃) : AreGSp4Conjugate φ₁ φ₃ := by
   rcases h₁₂ with ⟨g₁, hg₁⟩; rcases h₂₃ with ⟨g₂, hg₂⟩
   exact ⟨g₂ * g₁, fun γ ↦ by rw [hg₂ γ, hg₁ γ]; group⟩
+
 /-- `AreGSp4Conjugate` is an equivalence relation on `Γ →* GSp4 k`. -/
 theorem equivalence_areGSp4Conjugate : Equivalence (AreGSp4Conjugate (k := k) (Γ := Γ)) :=
   ⟨AreGSp4Conjugate.refl, AreGSp4Conjugate.symm, AreGSp4Conjugate.trans⟩
+
 /-- $\mathrm{GSp}_4$-conjugate homomorphisms have identical similitude characters. -/
 theorem similitude_eq_of_areGSp4Conjugate {φ₁ φ₂ : Γ →* GSp4 k}
     (h : AreGSp4Conjugate φ₁ φ₂) : similitude.comp φ₁ = similitude.comp φ₂ := by
@@ -678,6 +752,7 @@ private def glOfRepEquiv {φ₁ φ₂ : Γ →* GSp4 k} (e : (stdRep φ₁).Equi
     LinearMap.id by ext v; simp, LinearMap.toMatrix'_id]
   inv_val := by rw [← LinearMap.toMatrix'_comp, show e.symm.toLinearMap ∘ₗ e.toLinearMap =
     LinearMap.id by ext v; simp, LinearMap.toMatrix'_id]
+
 private lemma glOfRepEquiv_conj {φ₁ φ₂ : Γ →* GSp4 k} (e : (stdRep φ₁).Equiv (stdRep φ₂)) (γ : Γ) :
     (φ₂ γ).1.val = (glOfRepEquiv e).val * (φ₁ γ).1.val * (glOfRepEquiv e)⁻¹.val := by
   have hmat : (glOfRepEquiv e).val * (φ₁ γ).1.val = (φ₂ γ).1.val * (glOfRepEquiv e).val := by
@@ -691,10 +766,12 @@ variable {k Γ : Type*} [Field k] [Monoid Γ]
 
 private def pullbackForm (P : GL (Fin 4) k) : Matrix (Fin 4) (Fin 4) k :=
   (P⁻¹.val * TauCeti.JFin 2 k * P⁻¹.valᵀ) * (-TauCeti.JFin 2 k)
+
 private lemma pullbackForm_mul_JFin (P : GL (Fin 4) k) :
     pullbackForm P * TauCeti.JFin 2 k = P⁻¹.val * TauCeti.JFin 2 k * P⁻¹.valᵀ := by
   simp only [pullbackForm, Matrix.mul_assoc, Matrix.neg_mul, TauCeti.JFin_mul_self, neg_neg,
     Matrix.mul_one]
+
 private lemma det_pullbackForm_ne_zero (P : GL (Fin 4) k) : (pullbackForm P).det ≠ 0 := by
   have hP : P⁻¹.val.det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det _).mp P⁻¹.isUnit).ne_zero
   have hJ : (TauCeti.JFin 2 k).det ≠ 0 :=
@@ -845,8 +922,10 @@ private def gl4InvTranspose (g : GL (Fin 4) R) : GL (Fin 4) R where
   inv_val := by
     rw [← Matrix.transpose_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
       Matrix.transpose_one]
+
 private def twistedGL4Matrix (g : GL (Fin 4) R) : GL (Fin 4) R :=
   (sympJ4 R).1 * gl4InvTranspose R g * (sympJ4 R).1⁻¹
+
 private lemma twistedGL4Matrix_mul (g₁ g₂ : GL (Fin 4) R) :
     twistedGL4Matrix R (g₁ * g₂) = twistedGL4Matrix R g₁ * twistedGL4Matrix R g₂ := by
   have hT : gl4InvTranspose R (g₁ * g₂) = gl4InvTranspose R g₁ * gl4InvTranspose R g₂ :=
@@ -854,6 +933,7 @@ private lemma twistedGL4Matrix_mul (g₁ g₂ : GL (Fin 4) R) :
       change (g₁ * g₂)⁻¹.valᵀ = g₁⁻¹.valᵀ * g₂⁻¹.valᵀ
       rw [_root_.mul_inv_rev, Units.val_mul, Matrix.transpose_mul]
   simp only [twistedGL4Matrix, hT]; group
+
 private lemma twistedGL4Matrix_involutive (g : GL (Fin 4) R) :
     twistedGL4Matrix R (twistedGL4Matrix R g) = g := Units.ext <| by
   have hinv : (twistedGL4Matrix R g)⁻¹.val = TauCeti.JFin 2 R * g.valᵀ * (-TauCeti.JFin 2 R) := by
@@ -865,6 +945,7 @@ private lemma twistedGL4Matrix_involutive (g : GL (Fin 4) R) :
   simp only [Matrix.mul_neg, Matrix.neg_mul, neg_neg, ← Matrix.mul_assoc, TauCeti.JFin_mul_self,
     Matrix.one_mul]
   rw [Matrix.mul_assoc, TauCeti.JFin_mul_self, Matrix.mul_neg, Matrix.mul_one, neg_neg]
+
 private lemma det_twistedGL4Matrix (g : GL (Fin 4) R) :
     Matrix.GeneralLinearGroup.det (twistedGL4Matrix R g) = (Matrix.GeneralLinearGroup.det g)⁻¹ := by
   rw [show Matrix.GeneralLinearGroup.det (twistedGL4Matrix R g) =
@@ -884,13 +965,17 @@ def twistedGL4Involution : (GL (Fin 4) R × Rˣ) ≃* (GL (Fin 4) R × Rˣ) wher
     dsimp only; rw [det_twistedGL4Matrix, mul_assoc, mul_inv_cancel, mul_one]
   map_mul' p q := Prod.ext (twistedGL4Matrix_mul R p.1 q.1) <| by
     rw [Prod.snd_mul, Prod.fst_mul, Prod.snd_mul, map_mul, mul_mul_mul_comm]
+
 @[simp, grind =] theorem twistedGL4Involution_fst_val (g : GL (Fin 4) R) (e : Rˣ) :
     (twistedGL4Involution R (g, e)).1.val = TauCeti.JFin 2 R * g⁻¹.valᵀ * (-TauCeti.JFin 2 R) := by
   rfl
+
 @[simp, grind =] theorem twistedGL4Involution_snd (g : GL (Fin 4) R) (e : Rˣ) :
     (twistedGL4Involution R (g, e)).2 = e * Matrix.GeneralLinearGroup.det g := (rfl)
+
 @[simp] theorem twistedGL4Involution_symm :
     (twistedGL4Involution R).symm = twistedGL4Involution R := MulEquiv.ext fun _ ↦ rfl
+
 /-- `twistedGL4Involution R` is an involution: $\sigma(\sigma(x)) = x$. -/
 @[simp, grind =] theorem twistedGL4Involution_involutive (x : GL (Fin 4) R × Rˣ) :
     twistedGL4Involution R (twistedGL4Involution R x) = x := (twistedGL4Involution R).left_inv x
@@ -923,6 +1008,7 @@ end TwistedInvolution
 
 section Witnesses
 private def ratTwo : ℚˣ := Units.mk0 2 (by norm_num)
+
 private def diag2Unit (a b : ℚˣ) : GL (Fin 2) ℚ where
   val := Matrix.diagonal ![(a : ℚ), (b : ℚ)]
   inv := Matrix.diagonal ![((a⁻¹ : ℚˣ) : ℚ), ((b⁻¹ : ℚˣ) : ℚ)]

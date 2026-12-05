@@ -68,17 +68,22 @@ variable {V : Type*} (T : SimpleGraph V)
 
 /-- Undirected edge in `T.edgeSet` determined by `h : T.Adj u v`. -/
 def edgeOfAdj {u v : V} (h : T.Adj u v) : T.edgeSet := ⟨s(u, v), h⟩
+
 theorem edgeOfAdj_def {u v : V} (h : T.Adj u v) : edgeOfAdj T h = ⟨s(u, v), h⟩ := rfl
+
 @[simp, grind =] theorem edgeOfAdj_coe {u v : V} (h : T.Adj u v) :
     ((edgeOfAdj T h : T.edgeSet) : Sym2 V) = s(u, v) := rfl
+
 /-- Symmetry of `TreeTensorNetwork.edgeOfAdj` under edge reversal. -/
 theorem edgeOfAdj_symm {u v : V} (h : T.Adj u v) :
     edgeOfAdj T h.symm = edgeOfAdj T h := Subtype.ext Sym2.eq_swap
 
 /-- Bond dimension attached to an oriented edge `h : T.Adj u v`. -/
 def edgeRank (r : T.edgeSet → ℕ) {u v : V} (h : T.Adj u v) : ℕ := r (edgeOfAdj T h)
+
 theorem edgeRank_def (r : T.edgeSet → ℕ) {u v : V} (h : T.Adj u v) :
     edgeRank T r h = r (edgeOfAdj T h) := rfl
+
 /-- Symmetry of `TreeTensorNetwork.edgeRank` under edge reversal. -/
 theorem edgeRank_symm (r : T.edgeSet → ℕ) {u v : V} (h : T.Adj u v) :
     edgeRank T r h.symm = edgeRank T r h := congrArg r (edgeOfAdj_symm T h)
@@ -88,10 +93,13 @@ variable {T}
 /-- Canonical equivalence `Fin (r ⟨s(u, v), h⟩) ≃ Fin (r ⟨s(v, u), h.symm⟩)`. -/
 def adjEdgeCast (r : T.edgeSet → ℕ) {u v : V} (h : T.Adj u v) :
     Fin (r ⟨s(u, v), h⟩) ≃ Fin (r ⟨s(v, u), h.symm⟩) := finCongr (edgeRank_symm T r h).symm
+
 @[simp, grind =] theorem adjEdgeCast_val (r : T.edgeSet → ℕ) {u v : V} (h : T.Adj u v)
     (α : Fin (r ⟨s(u, v), h⟩)) : (adjEdgeCast r h α).1 = α.1 := rfl
+
 @[simp, grind =] theorem adjEdgeCast_symm_apply (r : T.edgeSet → ℕ) {u v : V} (h : T.Adj u v)
     (α : Fin (r ⟨s(u, v), h⟩)) : adjEdgeCast r h.symm (adjEdgeCast r h α) = α := by ext; rfl
+
 @[simp, grind =] theorem adjEdgeCast_symm (r : T.edgeSet → ℕ) {u v : V} (h : T.Adj u v) :
     (adjEdgeCast r h).symm = adjEdgeCast r h.symm := rfl
 
@@ -100,19 +108,24 @@ def castEdgeMat {r₁ r₂ : T.edgeSet → ℕ} {R : Type*} {u v : V} (h : T.Adj
     (A : Matrix (Fin (r₁ ⟨s(v, u), h.symm⟩)) (Fin (r₂ ⟨s(v, u), h.symm⟩)) R) :
     Matrix (Fin (r₁ ⟨s(u, v), h⟩)) (Fin (r₂ ⟨s(u, v), h⟩)) R :=
   A.submatrix (adjEdgeCast r₁ h) (adjEdgeCast r₂ h)
+
 theorem castEdgeMat_def {r₁ r₂ : T.edgeSet → ℕ} {R : Type*} {u v : V} (h : T.Adj u v)
     (A : Matrix (Fin (r₁ ⟨s(v, u), h.symm⟩)) (Fin (r₂ ⟨s(v, u), h.symm⟩)) R) :
     castEdgeMat h A = A.submatrix (adjEdgeCast r₁ h) (adjEdgeCast r₂ h) := rfl
+
 @[simp, grind =] theorem castEdgeMat_apply {r₁ r₂ : T.edgeSet → ℕ} {R : Type*} {u v : V}
     (h : T.Adj u v) (A : Matrix (Fin (r₁ ⟨s(v, u), h.symm⟩)) (Fin (r₂ ⟨s(v, u), h.symm⟩)) R)
     (α : Fin (r₁ ⟨s(u, v), h⟩)) (β : Fin (r₂ ⟨s(u, v), h⟩)) :
     castEdgeMat h A α β = A (adjEdgeCast r₁ h α) (adjEdgeCast r₂ h β) := rfl
+
 @[simp, grind =] theorem transpose_castEdgeMat {r₁ r₂ : T.edgeSet → ℕ} {R : Type*} {u v : V}
     (h : T.Adj u v) (A : Matrix (Fin (r₁ ⟨s(v, u), h.symm⟩)) (Fin (r₂ ⟨s(v, u), h.symm⟩)) R) :
     (castEdgeMat h A)ᵀ = castEdgeMat h Aᵀ := rfl
+
 @[simp, grind =] theorem castEdgeMat_castEdgeMat {r₁ r₂ : T.edgeSet → ℕ} {R : Type*} {u v : V}
     (h : T.Adj u v) (A : Matrix (Fin (r₁ ⟨s(u, v), h⟩)) (Fin (r₂ ⟨s(u, v), h⟩)) R) :
     castEdgeMat h (castEdgeMat h.symm A) = A := rfl
+
 @[simp] theorem castEdgeMat_mul {r₁ r₂ r₃ : T.edgeSet → ℕ} {R : Type*}
     [NonUnitalNonAssocSemiring R] {u v : V} (h : T.Adj u v)
     (A : Matrix (Fin (r₁ ⟨s(v, u), h.symm⟩)) (Fin (r₂ ⟨s(v, u), h.symm⟩)) R)
@@ -120,6 +133,7 @@ theorem castEdgeMat_def {r₁ r₂ : T.edgeSet → ℕ} {R : Type*} {u v : V} (h
     castEdgeMat h (A * B) = castEdgeMat h A * castEdgeMat h B := by
   ext α β; simp only [castEdgeMat_apply, Matrix.mul_apply]
   exact ((adjEdgeCast r₂ h).sum_comp fun γ ↦ A _ γ * B γ _).symm
+
 @[simp] theorem castEdgeMat_one {r₁ : T.edgeSet → ℕ} {R : Type*} [Zero R] [One R]
     {u v : V} (h : T.Adj u v) :
     castEdgeMat h (1 : Matrix (Fin (r₁ ⟨s(v, u), h.symm⟩)) (Fin (r₁ ⟨s(v, u), h.symm⟩)) R) = 1 := by
@@ -129,15 +143,19 @@ theorem castEdgeMat_def {r₁ r₂ : T.edgeSet → ℕ} {R : Type*} {u v : V} (h
 def castEdgeCols {r : T.edgeSet → ℕ} {ι R : Type*} {u v : V} (h : T.Adj u v)
     (A : Matrix ι (Fin (r ⟨s(v, u), h.symm⟩)) R) : Matrix ι (Fin (r ⟨s(u, v), h⟩)) R :=
   A.submatrix id (adjEdgeCast r h)
+
 theorem castEdgeCols_def {r : T.edgeSet → ℕ} {ι R : Type*} {u v : V} (h : T.Adj u v)
     (A : Matrix ι (Fin (r ⟨s(v, u), h.symm⟩)) R) :
     castEdgeCols h A = A.submatrix id (adjEdgeCast r h) := rfl
+
 @[simp, grind =] theorem castEdgeCols_apply {r : T.edgeSet → ℕ} {ι R : Type*} {u v : V}
     (h : T.Adj u v) (A : Matrix ι (Fin (r ⟨s(v, u), h.symm⟩)) R) (i : ι)
     (α : Fin (r ⟨s(u, v), h⟩)) : castEdgeCols h A i α = A i (adjEdgeCast r h α) := rfl
+
 @[simp, grind =] theorem castEdgeCols_castEdgeCols {r : T.edgeSet → ℕ} {ι R : Type*} {u v : V}
     (h : T.Adj u v) (A : Matrix ι (Fin (r ⟨s(u, v), h⟩)) R) :
     castEdgeCols h (castEdgeCols h.symm A) = A := rfl
+
 /-- Compatibility of `TreeTensorNetwork.castEdgeCols` with right matrix multiplication by
 `TreeTensorNetwork.castEdgeMat`. -/
 theorem castEdgeCols_mul_castEdgeMat {r₁ r₂ : T.edgeSet → ℕ} {ι R : Type*}
@@ -147,6 +165,7 @@ theorem castEdgeCols_mul_castEdgeMat {r₁ r₂ : T.edgeSet → ℕ} {ι R : Typ
     castEdgeCols h (A * Q) = castEdgeCols h A * castEdgeMat h Q := by
   ext i β; simp only [castEdgeCols_apply, castEdgeMat_apply, Matrix.mul_apply]
   exact ((adjEdgeCast r₁ h).sum_comp fun α ↦ A i α * Q α _).symm
+
 theorem mulVec_injective_castEdgeCols_iff {r : T.edgeSet → ℕ} {ι R : Type*} [Semiring R]
     {u v : V} (h : T.Adj u v) (A : Matrix ι (Fin (r ⟨s(v, u), h.symm⟩)) R) :
     Function.Injective (castEdgeCols h A).mulVec ↔ Function.Injective A.mulVec := by
@@ -172,25 +191,34 @@ variable {V : Type*} [Fintype V] (T : SimpleGraph V)
 
 /-- Edges of `T` whose endpoints both lie on `T.edgeSide v k`. -/
 def sideEdges (v k : V) : Set T.edgeSet := {e | ∀ x ∈ e.1, x ∈ T.edgeSide v k}
+
 theorem sideEdges_def (v k : V) :
     sideEdges T v k = {e : T.edgeSet | ∀ x ∈ e.1, x ∈ T.edgeSide v k} := rfl
+
 @[simp, grind =] theorem mem_sideEdges {v k : V} {e : T.edgeSet} :
     e ∈ sideEdges T v k ↔ ∀ x ∈ e.1, x ∈ T.edgeSide v k := Iff.rfl
+
 /-- External vertices in `Vext` lying on `T.edgeSide v k`. -/
 def sideExt (Vext : Finset V) (v k : V) : Set Vext := {u | u.1 ∈ T.edgeSide v k}
+
 @[simp, grind =] theorem mem_sideExt {Vext : Finset V} {v k : V} {u : Vext} :
     u ∈ sideExt T Vext v k ↔ u.1 ∈ T.edgeSide v k := Iff.rfl
+
 /-- Internal vertices (`∉ Vext`) lying on `T.edgeSide v k`. -/
 def sideInt (Vext : Finset V) (v k : V) : Set {w : V // w ∉ Vext} := {u | u.1 ∈ T.edgeSide v k}
+
 @[simp, grind =] theorem mem_sideInt {Vext : Finset V} {v k : V} {u : {w : V // w ∉ Vext}} :
     u ∈ sideInt T Vext v k ↔ u.1 ∈ T.edgeSide v k := Iff.rfl
+
 /-- Finite-type instance for the branch edge subtype `TreeTensorNetwork.sideEdges T v k`. -/
 noncomputable instance instFintypeSideEdges (v k : V) :
     Fintype (sideEdges T v k) := Fintype.ofFinite _
+
 /-- Decidability of membership in `TreeTensorNetwork.sideExt T Vext v k`. -/
 noncomputable instance instDecidablePredSideExt [DecidableEq V] (Vext : Finset V) (v k : V) :
     DecidablePred (· ∈ sideExt T Vext v k) :=
   fun u ↦ inferInstanceAs (Decidable (u.1 ∈ T.edgeSide v k))
+
 /-- Decidability of membership in `TreeTensorNetwork.sideInt T Vext v k`. -/
 noncomputable instance instDecidablePredSideInt [DecidableEq V] (Vext : Finset V) (v k : V) :
     DecidablePred (· ∈ sideInt T Vext v k) :=
@@ -200,15 +228,19 @@ variable {T}
 
 private lemma disjoint_edgeSide (hT : T.IsTree) {v k : V} (hvk : T.Adj v k) :
     Disjoint (T.edgeSide v k) (T.edgeSide k v) := (isBridge_of_adj hT hvk).disjoint_edgeSide
+
 private lemma compl_edgeSide [DecidableEq V] (hT : T.IsTree) {v k : V} (hvk : T.Adj v k) :
     (T.edgeSide v k)ᶜ = T.edgeSide k v :=
   (isBridge_of_adj hT hvk).compl_edgeSide hT.connected.preconnected
+
 private lemma edgeSide_union_edgeSide [DecidableEq V] (hT : T.IsTree) {v k : V} (hvk : T.Adj v k) :
     T.edgeSide v k ∪ T.edgeSide k v = Finset.univ := by
   rw [← compl_edgeSide hT hvk, Finset.union_compl]
+
 private lemma mem_edgeSide_or_mem_edgeSide_swap (hT : T.IsTree) (v k x : V) :
     x ∈ T.edgeSide v k ∨ x ∈ T.edgeSide k v :=
   (hT.connected.preconnected v x).mem_edgeSide_or_mem_edgeSide
+
 /-- Complementarity characterization of `T.edgeSide k v` across a tree bridge `hvk : T.Adj v k`.
 -/
 theorem mem_edgeSide_swap_iff_notMem (hT : T.IsTree) {v k : V} (hvk : T.Adj v k) {x : V} :
@@ -266,10 +298,13 @@ noncomputable def edgeCutEquiv (hT : T.IsTree) {v k : V} (hvk : T.Adj v k) :
           have hne : e.1 ≠ s(v, k) := by
             rw [Sym2.eq_swap]; exact ((edge_mem_sideEdges_iff hT hvk.symm e).mp he).1
           simp [hne, Set.disjoint_right.mp (disjoint_sideEdges hT hvk) he] }
+
 @[simp, grind =] theorem edgeCutEquiv_symm_none (hT : T.IsTree) {v k : V} (hvk : T.Adj v k) :
     (edgeCutEquiv hT hvk).symm none = ⟨s(v, k), hvk⟩ := rfl
+
 @[simp, grind =] theorem edgeCutEquiv_symm_inl (hT : T.IsTree) {v k : V} (hvk : T.Adj v k)
     (e : sideEdges T v k) : (edgeCutEquiv hT hvk).symm (some (Sum.inl e)) = e.1 := rfl
+
 @[simp, grind =] theorem edgeCutEquiv_symm_inr (hT : T.IsTree) {v k : V} (hvk : T.Adj v k)
     (e : sideEdges T k v) : (edgeCutEquiv hT hvk).symm (some (Sum.inr e)) = e.1 := rfl
 
@@ -402,8 +437,10 @@ noncomputable def starEdgeEquiv (hT : T.IsTree) (k : V) :
           have hv_eq := (((mem_sideEdges_iff_existsUnique hT k e).mp hk).choose_spec.2 v he).symm
           simp only [hk, ↓reduceDIte, Sum.inr.injEq]
           exact sigma_branch_ext hv_eq (Subtype.heq_iff_coe_eq (fun _ ↦ by rw [hv_eq]) |>.mpr rfl) }
+
 @[simp, grind =] theorem starEdgeEquiv_symm_inl (hT : T.IsTree) (k : V) (v : T.neighborSet k) :
     (starEdgeEquiv hT k).symm (Sum.inl v) = ⟨s(k, v.1), v.2⟩ := rfl
+
 @[simp, grind =] theorem starEdgeEquiv_symm_inr (hT : T.IsTree) (k : V)
     (ve : Σ v : T.neighborSet k, sideEdges T v.1 k) :
     (starEdgeEquiv hT k).symm (Sum.inr ve) = ve.2.1 := rfl
@@ -434,9 +471,11 @@ noncomputable def starBondEquiv (hT : T.IsTree) (r : T.edgeSet → ℕ) (k : V) 
       have h := (starEdgeEquiv hT k).apply_symm_apply (Sum.inr ⟨v, e⟩)
       rw [starEdgeEquiv_symm_inr] at h
       refine Fin.ext ?_; dsimp only; split <;> rename_i h' <;> rw [h] at h' <;> cases h'; rfl)
+
 @[simp, grind =] theorem starBondEquiv_apply_fst (hT : T.IsTree) (r : T.edgeSet → ℕ) (k : V)
     (α : (e : T.edgeSet) → Fin (r e)) (v : T.neighborSet k) :
     (starBondEquiv hT r k α).1 v = α ⟨s(k, v.1), v.2⟩ := rfl
+
 @[simp, grind =] theorem starBondEquiv_apply_snd (hT : T.IsTree) (r : T.edgeSet → ℕ) (k : V)
     (α : (e : T.edgeSet) → Fin (r e)) (v : T.neighborSet k) (e : sideEdges T v.1 k) :
     (starBondEquiv hT r k α).2 v e = α e.1 := rfl
@@ -444,8 +483,10 @@ noncomputable def starBondEquiv (hT : T.IsTree) (r : T.edgeSet → ℕ) (k : V) 
 /-- Restricts `x : (u : Vext) → Y u` to `sideExt T Vext v k`. -/
 def restrictSide {Vext : Finset V} {Y : Vext → Type*} (v k : V) (x : (u : Vext) → Y u) :
     (u : sideExt T Vext v k) → Y u.1 := fun u ↦ x u.1
+
 theorem restrictSide_def {Vext : Finset V} {Y : Vext → Type*} (v k : V) (x : (u : Vext) → Y u) :
     restrictSide (T := T) (Vext := Vext) v k x = fun (u : sideExt T Vext v k) ↦ x u.1 := rfl
+
 @[simp, grind =] theorem restrictSide_apply {Vext : Finset V} {Y : Vext → Type*} (v k : V)
     (x : (u : Vext) → Y u) (u : sideExt T Vext v k) :
     restrictSide (T := T) (Vext := Vext) v k x u = x u.1 := rfl
@@ -457,23 +498,27 @@ noncomputable def spliceSide (hT : T.IsTree) {Vext : Finset V} {Y : Vext → Typ
   classical
   exact fun u ↦ if hu : u.1 ∈ T.edgeSide v k then xL ⟨u, hu⟩
     else xR ⟨u, (mem_edgeSide_swap_iff_notMem hT hvk).mpr hu⟩
+
 @[simp, grind =] theorem spliceSide_of_mem (hT : T.IsTree) {Vext : Finset V} {Y : Vext → Type*}
     {v k : V} (hvk : T.Adj v k) (xL : (u : sideExt T Vext v k) → Y u.1)
     (xR : (u : sideExt T Vext k v) → Y u.1) {u : Vext} (hu : u.1 ∈ T.edgeSide v k) :
     spliceSide hT hvk xL xR u = xL ⟨u, hu⟩ := by
   classical
   exact dite_eq_left hu
+
 @[simp, grind =] theorem spliceSide_of_notMem (hT : T.IsTree) {Vext : Finset V} {Y : Vext → Type*}
     {v k : V} (hvk : T.Adj v k) (xL : (u : sideExt T Vext v k) → Y u.1)
     (xR : (u : sideExt T Vext k v) → Y u.1) {u : Vext} (hu : u.1 ∉ T.edgeSide v k) :
     spliceSide hT hvk xL xR u = xR ⟨u, (mem_edgeSide_swap_iff_notMem hT hvk).mpr hu⟩ := by
   classical
   exact dite_eq_right hu
+
 @[simp, grind =] theorem restrictSide_spliceSide_left (hT : T.IsTree) {Vext : Finset V}
     {Y : Vext → Type*} {v k : V} (hvk : T.Adj v k)
     (xL : (u : sideExt T Vext v k) → Y u.1) (xR : (u : sideExt T Vext k v) → Y u.1) :
     restrictSide (T := T) (Vext := Vext) v k (spliceSide hT hvk xL xR) = xL :=
   funext fun ⟨_, hu⟩ ↦ spliceSide_of_mem hT hvk xL xR hu
+
 @[simp, grind =] theorem restrictSide_spliceSide_right (hT : T.IsTree) {Vext : Finset V}
     {Y : Vext → Type*} {v k : V} (hvk : T.Adj v k)
     (xL : (u : sideExt T Vext v k) → Y u.1) (xR : (u : sideExt T Vext k v) → Y u.1) :
@@ -508,12 +553,14 @@ noncomputable def spliceStarExt (hT : T.IsTree) {Vext : Finset V} {Y : Vext → 
     let hne : u.1 ≠ k.1 := fun heq ↦ huk (Subtype.ext heq)
     xsub (existsUnique_neighbor_mem_edgeSide hT hne).choose
       ⟨u, (existsUnique_neighbor_mem_edgeSide hT hne).choose_spec.1⟩
+
 @[simp, grind =] theorem spliceStarExt_self (hT : T.IsTree) {Vext : Finset V} {Y : Vext → Type*}
     (k : Vext) (xk : Y k)
     (xsub : (v : T.neighborSet k.1) → ((u : sideExt T Vext v.1 k.1) → Y u.1)) :
     spliceStarExt hT k xk xsub k = xk := by
   classical
   dsimp only [spliceStarExt]; exact dite_eq_left rfl
+
 @[simp, grind =] theorem spliceStarExt_mem (hT : T.IsTree) {Vext : Finset V} {Y : Vext → Type*}
     (k : Vext) (xk : Y k)
     (xsub : (v : T.neighborSet k.1) → ((u : sideExt T Vext v.1 k.1) → Y u.1))
@@ -526,6 +573,7 @@ noncomputable def spliceStarExt (hT : T.IsTree) {Vext : Finset V} {Y : Vext → 
   dsimp only [spliceStarExt]; rw [dite_eq_right fun heq ↦ hne (congrArg Subtype.val heq)]
   exact xsub_choose_eq xsub ((existsUnique_neighbor_mem_edgeSide hT hne).choose_spec.2 v u.2).symm
     u _
+
 @[simp, grind =] theorem restrictSide_spliceStarExt (hT : T.IsTree) {Vext : Finset V}
     {Y : Vext → Type*} (k : Vext) (xk : Y k)
     (xsub : (v : T.neighborSet k.1) → ((u : sideExt T Vext v.1 k.1) → Y u.1))
@@ -541,6 +589,7 @@ noncomputable def spliceStarInt (hT : T.IsTree) {Vext : Finset V} {Y : Vext → 
   have hne : u.1 ≠ k.1 := fun heq ↦ k.2 (heq ▸ u.2)
   xsub (existsUnique_neighbor_mem_edgeSide hT hne).choose
     ⟨u, (existsUnique_neighbor_mem_edgeSide hT hne).choose_spec.1⟩
+
 @[simp, grind =] theorem spliceStarInt_mem (hT : T.IsTree) {Vext : Finset V} {Y : Vext → Type*}
     (k : {w : V // w ∉ Vext})
     (xsub : (v : T.neighborSet k.1) → ((u : sideExt T Vext v.1 k.1) → Y u.1))
@@ -551,6 +600,7 @@ noncomputable def spliceStarInt (hT : T.IsTree) {Vext : Finset V} {Y : Vext → 
     exact notMem_edgeSide_neighbor hT k.1 v hu'
   exact xsub_choose_eq xsub ((existsUnique_neighbor_mem_edgeSide hT hne).choose_spec.2 v u.2).symm
     u _
+
 @[simp, grind =] theorem restrictSide_spliceStarInt (hT : T.IsTree) {Vext : Finset V}
     {Y : Vext → Type*} (k : {w : V // w ∉ Vext})
     (xsub : (v : T.neighborSet k.1) → ((u : sideExt T Vext v.1 k.1) → Y u.1))
@@ -610,6 +660,7 @@ section TreeTensorEval
 def restrictBond {V : Type*} {T : SimpleGraph V} {r : T.edgeSet → ℕ}
     (α : (e : T.edgeSet) → Fin (r e)) (k : V) :
     (v : T.neighborSet k) → Fin (r ⟨s(k, v.1), v.2⟩) := fun v ↦ α ⟨s(k, v.1), v.2⟩
+
 @[simp, grind =] theorem restrictBond_apply {V : Type*} {T : SimpleGraph V} {r : T.edgeSet → ℕ}
     (α : (e : T.edgeSet) → Fin (r e)) (k : V) (v : T.neighborSet k) :
     restrictBond α k v = α ⟨s(k, v.1), v.2⟩ := rfl
@@ -625,6 +676,7 @@ def TreeTensor.eval (G : TreeTensor T Vext n r R) (i : (k : Vext) → Fin (n k))
   ∑ α : (e : T.edgeSet) → Fin (r e),
     (∏ k : Vext, G.extCore k (i k) (restrictBond α k.1)) *
     (∏ k : {w : V // w ∉ Vext}, G.intCore k (restrictBond α k.1))
+
 theorem TreeTensor.eval_def (G : TreeTensor T Vext n r R) (i : (k : Vext) → Fin (n k)) :
     G.eval i = ∑ α : (e : T.edgeSet) → Fin (r e),
       (∏ k : Vext, G.extCore k (i k) (restrictBond α k.1)) *
@@ -636,6 +688,7 @@ def TreeTensor.evalFun {X : Vext → Type*} (G : TreeTensor T Vext n r R)
   ∑ α : (e : T.edgeSet) → Fin (r e),
     (∏ k : Vext, ∑ i_k : Fin (n k), G.extCore k i_k (restrictBond α k.1) * ψ k i_k (x k)) *
     (∏ k : {w : V // w ∉ Vext}, G.intCore k (restrictBond α k.1))
+
 theorem TreeTensor.evalFun_def {X : Vext → Type*} (G : TreeTensor T Vext n r R)
     (ψ : (k : Vext) → Fin (n k) → X k → R) (x : (k : Vext) → X k) :
     G.evalFun ψ x = ∑ α : (e : T.edgeSet) → Fin (r e),
@@ -884,6 +937,7 @@ noncomputable def TreeTensor.subtreeEval (G : TreeTensor T Vext n r R) (v k : V)
   ∑ α_sub : (e : sideEdges T v k) → Fin (r e.1),
     (∏ u : sideExt T Vext v k, G.extCore u.1 (i_sub u) (restrictSubtreeBond hvk α_e α_sub u.2)) *
     (∏ u : sideInt T Vext v k, G.intCore u.1 (restrictSubtreeBond hvk α_e α_sub u.2))
+
 theorem TreeTensor.subtreeEval_def (G : TreeTensor T Vext n r R) (v k : V)
     (hvk : T.Adj v k) (α_e : Fin (r ⟨s(v, k), hvk⟩))
     (i_sub : (u : sideExt T Vext v k) → Fin (n u.1)) :

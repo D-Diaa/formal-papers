@@ -74,8 +74,10 @@ variable {X : Type u} {I : Type v} {Y : Type w} {J : Type u'}
 @[expose]
 def IsOpen (N : BishopNeighborhoodSpace X I) (O : Set X) : Prop :=
   ∀ x ∈ O, ∃ i : I, x ∈ N.nbhd i ∧ N.nbhd i ⊆ O
+
 theorem isOpen_def (N : BishopNeighborhoodSpace X I) (O : Set X) :
     N.IsOpen O = (∀ x ∈ O, ∃ i : I, x ∈ N.nbhd i ∧ N.nbhd i ⊆ O) := rfl
+
 theorem isOpen_iff {N : BishopNeighborhoodSpace X I} {O : Set X} :
     N.IsOpen O ↔ ∀ x ∈ O, ∃ i : I, x ∈ N.nbhd i ∧ N.nbhd i ⊆ O := Iff.rfl
 
@@ -83,16 +85,20 @@ theorem isOpen_iff {N : BishopNeighborhoodSpace X I} {O : Set X} :
 @[expose]
 def closure (N : BishopNeighborhoodSpace X I) (C : Set X) : Set X :=
   {x : X | ∀ i : I, x ∈ N.nbhd i → (N.nbhd i ∩ C).Nonempty}
+
 theorem closure_def (N : BishopNeighborhoodSpace X I) (C : Set X) :
     N.closure C = {x : X | ∀ i : I, x ∈ N.nbhd i → (N.nbhd i ∩ C).Nonempty} := rfl
+
 @[grind =] theorem mem_closure_iff {N : BishopNeighborhoodSpace X I} {C : Set X} {x : X} :
     x ∈ N.closure C ↔ ∀ i : I, x ∈ N.nbhd i → (N.nbhd i ∩ C).Nonempty := Iff.rfl
 
 /-- A subset `C ⊆ X` is closed in `N` if `N.closure C ⊆ C`. -/
 @[expose]
 def IsClosed (N : BishopNeighborhoodSpace X I) (C : Set X) : Prop := N.closure C ⊆ C
+
 theorem isClosed_def (N : BishopNeighborhoodSpace X I) (C : Set X) :
     N.IsClosed C = (N.closure C ⊆ C) := rfl
+
 theorem isClosed_iff {N : BishopNeighborhoodSpace X I} {C : Set X} :
     N.IsClosed C ↔ N.closure C ⊆ C := Iff.rfl
 
@@ -100,8 +106,10 @@ theorem isClosed_iff {N : BishopNeighborhoodSpace X I} {C : Set X} :
 @[expose]
 def IsContinuous (N : BishopNeighborhoodSpace X I) (M : BishopNeighborhoodSpace Y J)
     (h : X → Y) : Prop := ∀ j : J, N.IsOpen (h ⁻¹' M.nbhd j)
+
 theorem isContinuous_def (N : BishopNeighborhoodSpace X I) (M : BishopNeighborhoodSpace Y J)
     (h : X → Y) : N.IsContinuous M h = (∀ j : J, N.IsOpen (h ⁻¹' M.nbhd j)) := rfl
+
 theorem isContinuous_iff {N : BishopNeighborhoodSpace X I} {M : BishopNeighborhoodSpace Y J}
     {h : X → Y} : N.IsContinuous M h ↔ ∀ j : J, N.IsOpen (h ⁻¹' M.nbhd j) := Iff.rfl
 end Defs
@@ -113,8 +121,10 @@ variable {N : BishopNeighborhoodSpace X I} {M : BishopNeighborhoodSpace Y J}
 
 @[simp] theorem isOpen_nbhd (N : BishopNeighborhoodSpace X I) (i : I) : N.IsOpen (N.nbhd i) :=
   fun _ hx ↦ ⟨i, hx, Subset.rfl⟩
+
 @[simp] theorem isOpen_empty (N : BishopNeighborhoodSpace X I) : N.IsOpen ∅ :=
   fun _ hx ↦ False.elim hx
+
 @[simp] theorem isOpen_univ (N : BishopNeighborhoodSpace X I) : N.IsOpen Set.univ :=
   fun x _ ↦ let ⟨i, hi⟩ := N.covering x; ⟨i, hi, subset_univ _⟩
 
@@ -122,17 +132,20 @@ variable {N : BishopNeighborhoodSpace X I} {M : BishopNeighborhoodSpace Y J}
 theorem IsOpen.sUnion {𝒮 : Set (Set X)} (h : ∀ O ∈ 𝒮, N.IsOpen O) : N.IsOpen (⋃₀ 𝒮) := by
   rintro x ⟨O, hO, hxO⟩; obtain ⟨i, hxi, hiO⟩ := h O hO x hxO
   exact ⟨i, hxi, hiO.trans (subset_sUnion_of_mem hO)⟩
+
 /-- Indexed unions of subsets open in `N` are open in `N`. -/
 theorem IsOpen.iUnion {α : Sort*} {O : α → Set X} (h : ∀ a, N.IsOpen (O a)) :
     N.IsOpen (⋃ a, O a) := by
   intro x hx; obtain ⟨a, hxa⟩ := mem_iUnion.mp hx; obtain ⟨i, hxi, hi⟩ := h a x hxa
   exact ⟨i, hxi, hi.trans (subset_iUnion O a)⟩
+
 /-- Binary unions of subsets open in `N` are open in `N`. -/
 theorem IsOpen.union {O₁ O₂ : Set X} (h₁ : N.IsOpen O₁) (h₂ : N.IsOpen O₂) :
     N.IsOpen (O₁ ∪ O₂) := by
   rintro x (hx₁ | hx₂)
   · obtain ⟨i, hxi, hi⟩ := h₁ x hx₁; exact ⟨i, hxi, hi.trans subset_union_left⟩
   · obtain ⟨i, hxi, hi⟩ := h₂ x hx₂; exact ⟨i, hxi, hi.trans subset_union_right⟩
+
 /-- Binary intersections of subsets open in `N` are open in `N`. -/
 theorem IsOpen.inter {O₁ O₂ : Set X} (h₁ : N.IsOpen O₁) (h₂ : N.IsOpen O₂) :
     N.IsOpen (O₁ ∩ O₂) := by
@@ -143,13 +156,16 @@ theorem IsOpen.inter {O₁ O₂ : Set X} (h₁ : N.IsOpen O₁) (h₂ : N.IsOpen
 /-- Every subset `C ⊆ X` is contained in its closure `N.closure C`. -/
 theorem subset_closure (N : BishopNeighborhoodSpace X I) (C : Set X) : C ⊆ N.closure C :=
   fun x hx _ hxi ↦ ⟨x, hxi, hx⟩
+
 /-- Closure in `N` is monotone with respect to inclusion. -/
 theorem closure_mono {A B : Set X} (h : A ⊆ B) : N.closure A ⊆ N.closure B :=
   fun _ hx i hxi ↦ (hx i hxi).mono (inter_subset_inter_right _ h)
+
 /-- Closure in `N` is idempotent: `N.closure (N.closure C) = N.closure C`. -/
 @[simp] theorem closure_closure (N : BishopNeighborhoodSpace X I) (C : Set X) :
     N.closure (N.closure C) = N.closure C :=
   Subset.antisymm (fun _ hx i hxi ↦ let ⟨_, hyi, hyC⟩ := hx i hxi; hyC i hyi) (N.subset_closure _)
+
 /-- Constructive inclusion `N.closure A ∪ N.closure B ⊆ N.closure (A ∪ B)`. -/
 theorem closure_union_subset (N : BishopNeighborhoodSpace X I) (A B : Set X) :
     N.closure A ∪ N.closure B ⊆ N.closure (A ∪ B) :=
@@ -168,25 +184,33 @@ theorem closure_union_subset (N : BishopNeighborhoodSpace X I) (A B : Set X) :
 /-- A subset `C ⊆ X` is closed in `N` if and only if `N.closure C = C`. -/
 theorem isClosed_iff_closure_eq {C : Set X} : N.IsClosed C ↔ N.closure C = C :=
   ⟨fun h ↦ Subset.antisymm h (N.subset_closure C), fun h ↦ h.subset⟩
+
 @[simp] theorem isClosed_closure (N : BishopNeighborhoodSpace X I) (C : Set X) :
     N.IsClosed (N.closure C) := (N.closure_closure C).subset
+
 @[simp] theorem closure_empty (N : BishopNeighborhoodSpace X I) : N.closure ∅ = ∅ :=
   eq_empty_iff_forall_notMem.mpr fun x hx ↦
     let ⟨i, hxi⟩ := N.covering x; let ⟨_, _, hmem⟩ := hx i hxi; hmem
+
 @[simp] theorem closure_univ (N : BishopNeighborhoodSpace X I) : N.closure Set.univ = Set.univ :=
   eq_univ_of_subset (N.subset_closure Set.univ) rfl
+
 @[simp] theorem isClosed_empty (N : BishopNeighborhoodSpace X I) : N.IsClosed ∅ :=
   N.closure_empty.subset
+
 @[simp] theorem isClosed_univ (N : BishopNeighborhoodSpace X I) : N.IsClosed Set.univ :=
   subset_univ _
+
 /-- Binary intersections of subsets closed in `N` are closed in `N`. -/
 theorem IsClosed.inter {C₁ C₂ : Set X} (h₁ : N.IsClosed C₁) (h₂ : N.IsClosed C₂) :
     N.IsClosed (C₁ ∩ C₂) :=
   subset_inter ((closure_mono inter_subset_left).trans h₁)
     ((closure_mono inter_subset_right).trans h₂)
+
 /-- Arbitrary intersections of subsets closed in `N` are closed in `N`. -/
 theorem isClosed_sInter {𝒞 : Set (Set X)} (h : ∀ C ∈ 𝒞, N.IsClosed C) : N.IsClosed (⋂₀ 𝒞) :=
   subset_sInter fun C hC ↦ (closure_mono (sInter_subset_of_mem hC)).trans (h C hC)
+
 /-- Indexed intersections of subsets closed in `N` are closed in `N`. -/
 theorem isClosed_iInter {α : Sort*} {C : α → Set X} (h : ∀ a, N.IsClosed (C a)) :
     N.IsClosed (⋂ a, C a) := subset_iInter fun a ↦ (closure_mono (iInter_subset C a)).trans (h a)
@@ -195,6 +219,7 @@ theorem isClosed_iInter {α : Sort*} {C : α → Set X} (h : ∀ a, N.IsClosed (
 @[expose, instance_reducible]
 def toTopologicalSpace (N : BishopNeighborhoodSpace X I) : TopologicalSpace X :=
   ⟨N.IsOpen, N.isOpen_univ, fun _ _ ↦ IsOpen.inter, fun _ ↦ IsOpen.sUnion⟩
+
 @[simp] theorem toTopologicalSpace_isOpen_iff {O : Set X} :
     @_root_.IsOpen X N.toTopologicalSpace O ↔ N.IsOpen O := Iff.rfl
 
@@ -213,6 +238,7 @@ theorem closure_eq_topologicalClosure (N : BishopNeighborhoodSpace X I) (C : Set
   ext x; rw [_root_.mem_closure_iff, mem_closure_iff]
   refine ⟨fun hx i hxi ↦ hx (N.nbhd i) (N.isOpen_nbhd i) hxi, fun hx O hO hxO ↦ ?_⟩
   obtain ⟨i, hxi, hiO⟩ := hO x hxO; exact (hx i hxi).mono (inter_subset_inter_left C hiO)
+
 /-- Closedness in `N.toTopologicalSpace` coincides with `N.IsClosed`. -/
 theorem isClosed_iff_topologicalIsClosed {C : Set X} :
     @_root_.IsClosed X N.toTopologicalSpace C ↔ N.IsClosed C := by
@@ -225,17 +251,22 @@ theorem isContinuous_iff_forall_isOpen_preimage {h : X → Y} :
   refine ⟨fun hh V hV x hxV ↦ ?_, fun hh j ↦ hh (M.nbhd j) (M.isOpen_nbhd j)⟩
   obtain ⟨j, hxj, hjV⟩ := hV (h x) hxV; obtain ⟨i, hxi, hij⟩ := hh j x hxj
   exact ⟨i, hxi, hij.trans (preimage_mono hjV)⟩
+
 theorem IsContinuous.isOpen_preimage {h : X → Y} (hh : N.IsContinuous M h) {V : Set Y}
     (hV : M.IsOpen V) : N.IsOpen (h ⁻¹' V) := isContinuous_iff_forall_isOpen_preimage.mp hh V hV
+
 theorem IsContinuous.id (N : BishopNeighborhoodSpace X I) : N.IsContinuous N _root_.id :=
   fun j ↦ N.isOpen_nbhd j
+
 theorem IsContinuous.comp {g : Y → Z} {f : X → Y} (hg : M.IsContinuous K g)
     (hf : N.IsContinuous M f) : N.IsContinuous K (g ∘ f) := fun l ↦ hf.isOpen_preimage (hg l)
+
 /-- A neighborhood-continuous map `h` satisfies `h '' N.closure A ⊆ M.closure (h '' A)`. -/
 theorem IsContinuous.image_closure_subset {h : X → Y} (hh : N.IsContinuous M h) (A : Set X) :
     h '' N.closure A ⊆ M.closure (h '' A) := by
   rintro _ ⟨x, hxA, rfl⟩ j hxj; obtain ⟨i, hxi, hij⟩ := hh j x hxj
   obtain ⟨a, hai, haA⟩ := hxA i hxi; exact ⟨h a, hij hai, ⟨a, haA, rfl⟩⟩
+
 /-- Neighborhood-continuous maps pull back closed sets to closed sets. -/
 theorem IsContinuous.isClosed_preimage {h : X → Y} (hh : N.IsContinuous M h) {D : Set Y}
     (hD : M.IsClosed D) : N.IsClosed (h ⁻¹' D) := by
@@ -256,10 +287,13 @@ variable {X : Type u}
 /-- Uniform approximation within tolerance `ε` on `X`: `∀ x : X, |g x - f x| ≤ ε`. -/
 @[expose]
 def UniformApproxWithin (g f : X → ℝ) (ε : ℝ) : Prop := ∀ x : X, |g x - f x| ≤ ε
+
 theorem uniformApproxWithin_def (g f : X → ℝ) (ε : ℝ) :
     UniformApproxWithin g f ε = (∀ x : X, |g x - f x| ≤ ε) := rfl
+
 theorem uniformApproxWithin_iff {g f : X → ℝ} {ε : ℝ} :
     UniformApproxWithin g f ε ↔ ∀ x : X, |g x - f x| ≤ ε := Iff.rfl
+
 theorem UniformApproxWithin.mono {g f : X → ℝ} {ε₁ ε₂ : ℝ}
     (h : UniformApproxWithin g f ε₁) (hε : ε₁ ≤ ε₂) : UniformApproxWithin g f ε₂ :=
   fun x ↦ (h x).trans hε
@@ -268,12 +302,16 @@ theorem UniformApproxWithin.mono {g f : X → ℝ} {ε₁ ε₂ : ℝ}
 @[expose]
 def UniformApproxBy (Φ : Set (X → ℝ)) (f : X → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ g ∈ Φ, UniformApproxWithin g f ε
+
 theorem uniformApproxBy_def (Φ : Set (X → ℝ)) (f : X → ℝ) :
     UniformApproxBy Φ f = (∀ ε : ℝ, 0 < ε → ∃ g ∈ Φ, UniformApproxWithin g f ε) := rfl
+
 theorem uniformApproxBy_iff {Φ : Set (X → ℝ)} {f : X → ℝ} :
     UniformApproxBy Φ f ↔ ∀ ε : ℝ, 0 < ε → ∃ g ∈ Φ, UniformApproxWithin g f ε := Iff.rfl
+
 theorem uniformApproxBy_of_mem {Φ : Set (X → ℝ)} {f : X → ℝ} (hf : f ∈ Φ) :
     UniformApproxBy Φ f := fun _ hε ↦ ⟨f, hf, fun _ ↦ by simp [hε.le]⟩
+
 theorem UniformApproxBy.mono {Φ Ψ : Set (X → ℝ)} {f : X → ℝ}
     (hΦΨ : Φ ⊆ Ψ) (hf : UniformApproxBy Φ f) : UniformApproxBy Ψ f :=
   fun ε hε ↦ let ⟨g, hgΦ, hg⟩ := hf ε hε; ⟨g, hΦΨ hgΦ, hg⟩
@@ -296,6 +334,7 @@ variable {φ ψ : ℝ → ℝ}
 /-- Functions `φ : ℝ → ℝ` uniformly continuous on every compact interval `[a, b] ⊆ ℝ`. -/
 @[expose]
 def bicRealSet : Set (ℝ → ℝ) := {φ : ℝ → ℝ | ∀ a b : ℝ, UniformContinuousOn φ (Set.Icc a b)}
+
 theorem bicRealSet_def :
     bicRealSet = {φ : ℝ → ℝ | ∀ a b : ℝ, UniformContinuousOn φ (Set.Icc a b)} := rfl
 
@@ -307,36 +346,46 @@ theorem mem_bicRealSet_iff_continuous : φ ∈ bicRealSet ↔ Continuous φ := b
 
 @[simp] theorem id_mem_bicRealSet : (_root_.id : ℝ → ℝ) ∈ bicRealSet :=
   mem_bicRealSet_iff_continuous.mpr continuous_id
+
 @[simp] theorem abs_mem_bicRealSet : (abs : ℝ → ℝ) ∈ bicRealSet :=
   mem_bicRealSet_iff_continuous.mpr continuous_abs
+
 @[simp] theorem const_mem_bicRealSet (c : ℝ) : Function.const ℝ c ∈ bicRealSet :=
   mem_bicRealSet_iff_continuous.mpr continuous_const
+
 /-- `bicRealSet` is closed under pointwise addition. -/
 theorem add_mem_bicRealSet (hφ : φ ∈ bicRealSet) (hψ : ψ ∈ bicRealSet) : φ + ψ ∈ bicRealSet :=
   mem_bicRealSet_iff_continuous.mpr
     ((mem_bicRealSet_iff_continuous.mp hφ).add (mem_bicRealSet_iff_continuous.mp hψ))
+
 /-- `bicRealSet` is closed under pointwise negation. -/
 theorem neg_mem_bicRealSet (hφ : φ ∈ bicRealSet) : -φ ∈ bicRealSet :=
   mem_bicRealSet_iff_continuous.mpr (mem_bicRealSet_iff_continuous.mp hφ).neg
+
 /-- `bicRealSet` is closed under pointwise subtraction. -/
 theorem sub_mem_bicRealSet (hφ : φ ∈ bicRealSet) (hψ : ψ ∈ bicRealSet) : φ - ψ ∈ bicRealSet :=
   mem_bicRealSet_iff_continuous.mpr
     ((mem_bicRealSet_iff_continuous.mp hφ).sub (mem_bicRealSet_iff_continuous.mp hψ))
+
 /-- `bicRealSet` is closed under real scalar multiplication. -/
 theorem smul_mem_bicRealSet (c : ℝ) (hφ : φ ∈ bicRealSet) : c • φ ∈ bicRealSet :=
   mem_bicRealSet_iff_continuous.mpr (continuous_const.smul (mem_bicRealSet_iff_continuous.mp hφ))
+
 /-- `bicRealSet` is closed under pointwise multiplication. -/
 theorem mul_mem_bicRealSet (hφ : φ ∈ bicRealSet) (hψ : ψ ∈ bicRealSet) : φ * ψ ∈ bicRealSet :=
   mem_bicRealSet_iff_continuous.mpr
     ((mem_bicRealSet_iff_continuous.mp hφ).mul (mem_bicRealSet_iff_continuous.mp hψ))
+
 /-- `bicRealSet` is closed under binary pointwise suprema. -/
 theorem sup_mem_bicRealSet (hφ : φ ∈ bicRealSet) (hψ : ψ ∈ bicRealSet) : φ ⊔ ψ ∈ bicRealSet :=
   mem_bicRealSet_iff_continuous.mpr
     ((mem_bicRealSet_iff_continuous.mp hφ).max (mem_bicRealSet_iff_continuous.mp hψ))
+
 /-- `bicRealSet` is closed under binary pointwise infima. -/
 theorem inf_mem_bicRealSet (hφ : φ ∈ bicRealSet) (hψ : ψ ∈ bicRealSet) : φ ⊓ ψ ∈ bicRealSet :=
   mem_bicRealSet_iff_continuous.mpr
     ((mem_bicRealSet_iff_continuous.mp hφ).min (mem_bicRealSet_iff_continuous.mp hψ))
+
 /-- `bicRealSet` is closed under function composition. -/
 theorem comp_mem_bicRealSet (hφ : φ ∈ bicRealSet) (hψ : ψ ∈ bicRealSet) : φ ∘ ψ ∈ bicRealSet :=
   mem_bicRealSet_iff_continuous.mpr
@@ -409,25 +458,36 @@ instance instSetLike : SetLike (BishopTopology X) (X → ℝ) where
 
 @[ext] theorem ext {F₁ F₂ : BishopTopology X} (h : ∀ f : X → ℝ, f ∈ F₁ ↔ f ∈ F₂) : F₁ = F₂ :=
   SetLike.ext h
+
 @[simp] theorem mem_carrier {f : X → ℝ} : f ∈ F.carrier ↔ f ∈ F := Iff.rfl
+
 @[simp, grind =] theorem mem_mk {c : Set (X → ℝ)} {h₁ h₂ h₃ h₄} {f : X → ℝ} :
     f ∈ (⟨c, h₁, h₂, h₃, h₄⟩ : BishopTopology X) ↔ f ∈ c := Iff.rfl
+
 @[simp] theorem const_mem (F : BishopTopology X) (c : ℝ) : Function.const X c ∈ F := F.const_mem' c
+
 @[simp] theorem zero_mem (F : BishopTopology X) : (0 : X → ℝ) ∈ F := F.const_mem 0
+
 @[simp] theorem one_mem (F : BishopTopology X) : (1 : X → ℝ) ∈ F := F.const_mem 1
+
 theorem add_mem {f g : X → ℝ} (hf : f ∈ F) (hg : g ∈ F) : f + g ∈ F := F.add_mem' hf hg
+
 theorem bic_comp_mem {φ : ℝ → ℝ} (hφ : φ ∈ bicRealSet) {f : X → ℝ} (hf : f ∈ F) : φ ∘ f ∈ F :=
   F.bic_comp_mem' hφ hf
+
 theorem continuous_comp_mem {φ : ℝ → ℝ} (hφ : Continuous φ) {f : X → ℝ} (hf : f ∈ F) :
     φ ∘ f ∈ F := F.bic_comp_mem (mem_bicRealSet_iff_continuous.mpr hφ) hf
+
 theorem uniformApprox_mem {f : X → ℝ} (hf : UniformApproxBy (F : Set (X → ℝ)) f) : f ∈ F :=
   F.uniformApprox_mem' hf
 
 /-- `h : X → Y` is a *Bishop morphism* from `F` to `G` if `g ∘ h ∈ F` for every `g ∈ G`. -/
 @[expose]
 def IsMor (F : BishopTopology X) (G : BishopTopology Y) (h : X → Y) : Prop := ∀ g ∈ G, g ∘ h ∈ F
+
 theorem isMor_def (F : BishopTopology X) (G : BishopTopology Y) (h : X → Y) :
     F.IsMor G h = (∀ g ∈ G, g ∘ h ∈ F) := rfl
+
 theorem isMor_iff {h : X → Y} : F.IsMor G h ↔ ∀ g ∈ G, g ∘ h ∈ F := Iff.rfl
 
 /-- `h : X → Y` is an *open Bishop morphism* if `h ∈ Mor(F, G)` and every `f ∈ F` factors as
@@ -435,17 +495,23 @@ theorem isMor_iff {h : X → Y} : F.IsMor G h ↔ ∀ g ∈ G, g ∘ h ∈ F := 
 @[expose]
 def IsOpenMor (F : BishopTopology X) (G : BishopTopology Y) (h : X → Y) : Prop :=
   F.IsMor G h ∧ ∀ f ∈ F, ∃ g ∈ G, f = g ∘ h
+
 theorem isOpenMor_def (F : BishopTopology X) (G : BishopTopology Y) (h : X → Y) :
     F.IsOpenMor G h = (F.IsMor G h ∧ ∀ f ∈ F, ∃ g ∈ G, f = g ∘ h) := rfl
+
 theorem isOpenMor_iff {h : X → Y} :
     F.IsOpenMor G h ↔ F.IsMor G h ∧ ∀ f ∈ F, ∃ g ∈ G, f = g ∘ h := Iff.rfl
+
 /-- Every open Bishop morphism is a Bishop morphism. -/
 theorem IsOpenMor.isMor {h : X → Y} (hh : F.IsOpenMor G h) : F.IsMor G h := hh.1
+
 /-- The identity map on `X` is a Bishop morphism from `F` to `F`. -/
 theorem IsMor.id (F : BishopTopology X) : F.IsMor F _root_.id := fun _ hg ↦ hg
+
 /-- Composition of Bishop morphisms is a Bishop morphism. -/
 theorem IsMor.comp {h₂ : Y → Z} {h₁ : X → Y} (hh₂ : G.IsMor H h₂) (hh₁ : F.IsMor G h₁) :
     F.IsMor H (h₂ ∘ h₁) := fun g hg ↦ hh₁ (g ∘ h₂) (hh₂ g hg)
+
 /-- Every constant map `X → Y` is a Bishop morphism from `F` to `G`. -/
 theorem isMor_const (F : BishopTopology X) (G : BishopTopology Y) (y₀ : Y) :
     F.IsMor G (Function.const X y₀) := fun g _ ↦ F.const_mem (g y₀)
@@ -482,31 +548,45 @@ instance instFunLike : FunLike (BishopHom F G) X Y where
   coe_injective φ ψ h := by cases φ; cases ψ; congr
 
 @[ext] theorem ext {φ ψ : BishopHom F G} (h : ∀ x : X, φ x = ψ x) : φ = ψ := DFunLike.ext φ ψ h
+
 @[simp] theorem coe_mk (f : X → Y) (hf : F.IsMor G f) : ⇑(⟨f, hf⟩ : BishopHom F G) = f := rfl
+
 theorem isMor (φ : BishopHom F G) : F.IsMor G φ := φ.isMor'
+
 /-- The identity `BishopHom` on `(X, F)`. -/
 @[expose]
 protected def id (F : BishopTopology X) : BishopHom F F := ⟨_root_.id, BishopTopology.IsMor.id F⟩
+
 theorem id_def (F : BishopTopology X) :
     BishopHom.id F = ⟨_root_.id, BishopTopology.IsMor.id F⟩ := rfl
+
 @[simp, grind =] theorem id_apply (F : BishopTopology X) (x : X) : BishopHom.id F x = x := rfl
+
 /-- Composition of bundled Bishop morphisms. -/
 @[expose]
 def comp (ψ : BishopHom G H) (φ : BishopHom F G) : BishopHom F H := ⟨ψ ∘ φ, ψ.isMor.comp φ.isMor⟩
+
 theorem comp_def (ψ : BishopHom G H) (φ : BishopHom F G) :
     ψ.comp φ = ⟨ψ ∘ φ, ψ.isMor.comp φ.isMor⟩ := rfl
+
 @[simp, grind =] theorem comp_apply (ψ : BishopHom G H) (φ : BishopHom F G) (x : X) :
     ψ.comp φ x = ψ (φ x) := rfl
+
 @[simp] theorem comp_assoc (ξ : BishopHom H K) (ψ : BishopHom G H) (φ : BishopHom F G) :
     (ξ.comp ψ).comp φ = ξ.comp (ψ.comp φ) := rfl
+
 @[simp] theorem comp_id (φ : BishopHom F G) : φ.comp (BishopHom.id F) = φ := ext fun _ ↦ rfl
+
 @[simp] theorem id_comp (φ : BishopHom F G) : (BishopHom.id G).comp φ = φ := ext fun _ ↦ rfl
+
 /-- Constant bundled `BishopHom` taking every point of `X` to `y₀ : Y`. -/
 @[expose]
 def const (F : BishopTopology X) (G : BishopTopology Y) (y₀ : Y) : BishopHom F G :=
   ⟨Function.const X y₀, BishopTopology.isMor_const F G y₀⟩
+
 theorem const_def (F : BishopTopology X) (G : BishopTopology Y) (y₀ : Y) :
     const F G y₀ = ⟨Function.const X y₀, BishopTopology.isMor_const F G y₀⟩ := rfl
+
 @[simp, grind =] theorem const_apply (F : BishopTopology X) (G : BishopTopology Y) (y₀ : Y)
     (x : X) : const F G y₀ x = y₀ := rfl
 end BishopHom
@@ -534,54 +614,76 @@ instance instEquivLike : EquivLike (BishopEquiv F G) X Y where
 
 @[ext] theorem ext {e₁ e₂ : BishopEquiv F G} (h : ∀ x : X, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp] theorem toEquiv_apply (e : BishopEquiv F G) (x : X) : e.toEquiv x = e x := rfl
+
 theorem isMor (e : BishopEquiv F G) : F.IsMor G e := e.isMor_toFun
+
 /-- Forgetful coercion of a `BishopEquiv` to a `BishopHom`. -/
 @[expose]
 def toBishopHom (e : BishopEquiv F G) : BishopHom F G := ⟨e, e.isMor⟩
+
 @[simp] theorem toBishopHom_apply (e : BishopEquiv F G) (x : X) : e.toBishopHom x = e x := rfl
+
 /-- Identity `BishopEquiv` on `(X, F)`. -/
 @[expose]
 def refl (F : BishopTopology X) : BishopEquiv F F :=
   ⟨Equiv.refl X, BishopTopology.IsMor.id F, BishopTopology.IsMor.id F⟩
+
 theorem refl_def (F : BishopTopology X) :
     refl F = ⟨Equiv.refl X, BishopTopology.IsMor.id F, BishopTopology.IsMor.id F⟩ := rfl
+
 @[simp, grind =] theorem refl_apply (F : BishopTopology X) (x : X) : refl F x = x := rfl
+
 /-- Inverse `BishopEquiv` of `e : BishopEquiv F G`. -/
 @[expose]
 def symm (e : BishopEquiv F G) : BishopEquiv G F := ⟨e.toEquiv.symm, e.isMor_invFun, e.isMor_toFun⟩
+
 theorem symm_def (e : BishopEquiv F G) :
     e.symm = ⟨e.toEquiv.symm, e.isMor_invFun, e.isMor_toFun⟩ := rfl
+
 @[simp] theorem toEquiv_symm_apply (e : BishopEquiv F G) (y : Y) : e.toEquiv.symm y = e.symm y :=
   rfl
+
 @[simp] theorem symm_symm (e : BishopEquiv F G) : e.symm.symm = e := rfl
+
 @[simp] theorem refl_symm_apply (F : BishopTopology X) (x : X) : (refl F).symm x = x := rfl
+
 @[simp] theorem apply_symm_apply (e : BishopEquiv F G) (y : Y) : e (e.symm y) = y :=
   e.toEquiv.apply_symm_apply y
+
 @[simp] theorem symm_apply_apply (e : BishopEquiv F G) (x : X) : e.symm (e x) = x :=
   e.toEquiv.symm_apply_apply x
+
 /-- Composition of `e₁ : BishopEquiv F G` followed by `e₂ : BishopEquiv G H`. -/
 @[expose]
 def trans (e₁ : BishopEquiv F G) (e₂ : BishopEquiv G H) : BishopEquiv F H :=
   ⟨e₁.toEquiv.trans e₂.toEquiv, e₂.isMor_toFun.comp e₁.isMor_toFun,
     e₁.isMor_invFun.comp e₂.isMor_invFun⟩
+
 theorem trans_def (e₁ : BishopEquiv F G) (e₂ : BishopEquiv G H) :
     e₁.trans e₂ = ⟨e₁.toEquiv.trans e₂.toEquiv, e₂.isMor_toFun.comp e₁.isMor_toFun,
       e₁.isMor_invFun.comp e₂.isMor_invFun⟩ := rfl
+
 @[simp, grind =] theorem trans_apply (e₁ : BishopEquiv F G) (e₂ : BishopEquiv G H) (x : X) :
     e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 @[simp, grind =] theorem trans_symm_apply (e₁ : BishopEquiv F G) (e₂ : BishopEquiv G H) (z : Z) :
     (e₁.trans e₂).symm z = e₁.symm (e₂.symm z) := rfl
+
 theorem isOpenMor (e : BishopEquiv F G) : F.IsOpenMor G e :=
   (BishopTopology.isMor_invFun_iff_isOpenMor e.toEquiv e.isMor).mp e.isMor_invFun
+
 /-- Construct a `BishopEquiv F G` from a bijective open Bishop morphism `h : X → Y`. -/
 @[expose]
 noncomputable def ofBijectiveIsOpenMor {h : X → Y} (hb : Bijective h) (ho : F.IsOpenMor G h) :
     BishopEquiv F G :=
   ⟨Equiv.ofBijective h hb, ho.isMor,
     (BishopTopology.isMor_invFun_iff_isOpenMor (Equiv.ofBijective h hb) ho.isMor).mpr ho⟩
+
 @[simp] theorem ofBijectiveIsOpenMor_apply {h : X → Y} (hb : Bijective h) (ho : F.IsOpenMor G h)
     (x : X) : ofBijectiveIsOpenMor hb ho x = h x := rfl
+
 @[simp] theorem ofBijectiveIsOpenMor_symm_apply {h : X → Y} (hb : Bijective h)
     (ho : F.IsOpenMor G h) (y : Y) :
     (ofBijectiveIsOpenMor hb ho).symm y = (Equiv.ofBijective h hb).symm y := rfl
@@ -599,9 +701,12 @@ variable {X : Type u} {F : BishopTopology X}
 def bicReal : BishopTopology ℝ :=
   ⟨bicRealSet, const_mem_bicRealSet, fun {_ _} ↦ add_mem_bicRealSet,
     fun {_} hφ {_} hf ↦ comp_mem_bicRealSet hφ hf, fun {_} ↦ uniformApproxBy_mem_bicRealSet⟩
+
 theorem mem_bicReal_iff_mem_bicRealSet {φ : ℝ → ℝ} : φ ∈ bicReal ↔ φ ∈ bicRealSet := Iff.rfl
+
 @[simp, grind =] theorem mem_bicReal_iff_continuous {φ : ℝ → ℝ} : φ ∈ bicReal ↔ Continuous φ :=
   mem_bicRealSet_iff_continuous
+
 /-- Representability of Bishop-continuous functions: `f ∈ Mor(F, bicReal) ↔ f ∈ F`. -/
 @[simp, grind =] theorem isMor_bicReal_iff {f : X → ℝ} : F.IsMor bicReal f ↔ f ∈ F :=
   ⟨fun h ↦ h _root_.id id_mem_bicRealSet,
@@ -609,19 +714,25 @@ theorem mem_bicReal_iff_mem_bicRealSet {φ : ℝ → ℝ} : φ ∈ bicReal ↔ �
 
 /-- Every Bishop topology is closed under pointwise negation. -/
 theorem neg_mem {f : X → ℝ} (hf : f ∈ F) : -f ∈ F := F.continuous_comp_mem continuous_neg hf
+
 /-- Every Bishop topology is closed under pointwise subtraction. -/
 theorem sub_mem {f g : X → ℝ} (hf : f ∈ F) (hg : g ∈ F) : f - g ∈ F :=
   sub_eq_add_neg f g ▸ F.add_mem hf (F.neg_mem hg)
+
 /-- Every Bishop topology is closed under real scalar multiplication. -/
 theorem smul_mem (c : ℝ) {f : X → ℝ} (hf : f ∈ F) : c • f ∈ F :=
   F.continuous_comp_mem (continuous_const.smul continuous_id) hf
+
 /-- Every Bishop topology is closed under pointwise absolute value. -/
 theorem abs_mem {f : X → ℝ} (hf : f ∈ F) : |f| ∈ F := F.bic_comp_mem abs_mem_bicRealSet hf
+
 /-- Every Bishop topology is closed under pointwise squaring. -/
 theorem sq_mem {f : X → ℝ} (hf : f ∈ F) : f ^ 2 ∈ F := F.continuous_comp_mem (continuous_pow 2) hf
+
 /-- Every Bishop topology is closed under natural-number powers. -/
 theorem pow_mem {f : X → ℝ} (hf : f ∈ F) (n : ℕ) : f ^ n ∈ F :=
   F.continuous_comp_mem (continuous_pow n) hf
+
 /-- Every Bishop topology is closed under pointwise multiplication. -/
 theorem mul_mem {f g : X → ℝ} (hf : f ∈ F) (hg : g ∈ F) : f * g ∈ F := by
   have hpol : f * g = (1 / 2 : ℝ) • ((f + g) ^ 2 - f ^ 2 - g ^ 2) := by
@@ -630,6 +741,7 @@ theorem mul_mem {f g : X → ℝ} (hf : f ∈ F) (hg : g ∈ F) : f * g ∈ F :=
     ring
   rw [hpol]; exact F.smul_mem (1 / 2)
     (F.sub_mem (F.sub_mem (F.sq_mem (F.add_mem hf hg)) (F.sq_mem hf)) (F.sq_mem hg))
+
 /-- Every Bishop topology is closed under pointwise binary suprema `f ⊔ g`. -/
 theorem sup_mem {f g : X → ℝ} (hf : f ∈ F) (hg : g ∈ F) : f ⊔ g ∈ F := by
   have hsup : f ⊔ g = (1 / 2 : ℝ) • (f + g + |f - g|) := by
@@ -639,32 +751,42 @@ theorem sup_mem {f g : X → ℝ} (hf : f ∈ F) (hg : g ∈ F) : f ⊔ g ∈ F 
     · rw [sup_eq_right.mpr hle, abs_of_nonpos (by linarith)]; ring
     · rw [sup_eq_left.mpr hge, abs_of_nonneg (by linarith)]; ring
   rw [hsup]; exact F.smul_mem (1 / 2) (F.add_mem (F.add_mem hf hg) (F.abs_mem (F.sub_mem hf hg)))
+
 /-- Every Bishop topology is closed under pointwise binary infima `f ⊓ g`. -/
 theorem inf_mem {f g : X → ℝ} (hf : f ∈ F) (hg : g ∈ F) : f ⊓ g ∈ F := by
   have hinf : f ⊓ g = -(-f ⊔ -g) := by
     ext x; simp only [Pi.inf_apply, Pi.neg_apply, Pi.sup_apply]; rw [neg_sup, neg_neg, neg_neg]
   rw [hinf]; exact F.neg_mem (F.sup_mem (F.neg_mem hf) (F.neg_mem hg))
+
 /-- A Bishop topology `F` on `X` viewed as an `ℝ`-subalgebra of `X → ℝ`. -/
 @[expose]
 def toSubalgebra (F : BishopTopology X) : Subalgebra ℝ (X → ℝ) :=
   ⟨⟨⟨⟨F, F.mul_mem⟩, F.one_mem⟩, F.add_mem, F.zero_mem⟩, F.const_mem⟩
+
 @[simp] theorem coe_toSubalgebra (F : BishopTopology X) :
     (F.toSubalgebra : Set (X → ℝ)) = F := rfl
+
 @[simp] theorem mem_toSubalgebra {f : X → ℝ} : f ∈ F.toSubalgebra ↔ f ∈ F := Iff.rfl
+
 /-- A real-valued function `f : X → ℝ` is bounded if `∃ M ≥ 0, ∀ x : X, |f x| ≤ M`. -/
 @[expose]
 def IsBoundedRealFun {X : Type u} (f : X → ℝ) : Prop := ∃ M : ℝ, 0 ≤ M ∧ ∀ x : X, |f x| ≤ M
+
 theorem isBoundedRealFun_def {X : Type u} (f : X → ℝ) :
     IsBoundedRealFun f = (∃ M : ℝ, 0 ≤ M ∧ ∀ x : X, |f x| ≤ M) := rfl
+
 theorem isBoundedRealFun_iff {X : Type u} {f : X → ℝ} :
     IsBoundedRealFun f ↔ ∃ M : ℝ, 0 ≤ M ∧ ∀ x : X, |f x| ≤ M := Iff.rfl
+
 theorem isBoundedRealFun_const (c : ℝ) : IsBoundedRealFun (Function.const X c) :=
   ⟨|c|, abs_nonneg c, fun _ ↦ le_rfl⟩
+
 theorem IsBoundedRealFun.add {f g : X → ℝ} (hf : IsBoundedRealFun f) (hg : IsBoundedRealFun g) :
     IsBoundedRealFun (f + g) := by
   obtain ⟨M₁, hM₁, hfM⟩ := hf; obtain ⟨M₂, hM₂, hgM⟩ := hg
   exact ⟨M₁ + M₂, add_nonneg hM₁ hM₂,
     fun x ↦ (abs_add_le (f x) (g x)).trans (add_le_add (hfM x) (hgM x))⟩
+
 theorem IsBoundedRealFun.bic_comp {φ : ℝ → ℝ} (hφ : φ ∈ bicRealSet) {f : X → ℝ}
     (hf : IsBoundedRealFun f) : IsBoundedRealFun (φ ∘ f) := by
   obtain ⟨M, hM, hfM⟩ := hf
@@ -688,8 +810,10 @@ def bounded (F : BishopTopology X) : BishopTopology X where
     have hsub : |f x| ≤ |g x| + |g x - f x| := by
       simpa only [sub_sub_cancel] using abs_sub (g x) (g x - f x)
     exact hsub.trans (add_le_add (hgM x) (hgf x))
+
 theorem bounded_def (F : BishopTopology X) :
     (F.bounded : Set (X → ℝ)) = {f ∈ (F : Set (X → ℝ)) | IsBoundedRealFun f} := rfl
+
 @[simp, grind =] theorem mem_bounded_iff {f : X → ℝ} :
     f ∈ F.bounded ↔ f ∈ F ∧ IsBoundedRealFun f := Iff.rfl
 
@@ -711,14 +835,18 @@ def const (X : Type u) : BishopTopology X where
         simpa only [sub_sub_sub_cancel_left] using abs_sub (c - f x₀) (c - f x)
       linarith
     · rw [not_nonempty_iff] at hX; exact ⟨0, funext fun x ↦ hX.elim x⟩
+
 @[grind =] theorem mem_const_iff {f : X → ℝ} :
     f ∈ const X ↔ ∃ c : ℝ, f = Function.const X c := Iff.rfl
+
 /-- The finest (discrete) Bishop topology `ℝ^X` containing all functions `X → ℝ`. -/
 @[expose]
 def top (X : Type u) : BishopTopology X :=
   ⟨Set.univ, fun _ ↦ mem_univ _, fun _ _ _ _ ↦ mem_univ _, fun _ _ _ _ ↦ mem_univ _,
     fun _ _ ↦ mem_univ _⟩
+
 @[simp] theorem mem_top (f : X → ℝ) : f ∈ top X := mem_univ f
+
 /-- Binary intersection of two Bishop topologies on `X`. -/
 @[expose, instance_reducible] def infTopology (F₁ F₂ : BishopTopology X) : BishopTopology X :=
   ⟨(F₁ : Set (X → ℝ)) ∩ F₂, fun c ↦ ⟨F₁.const_mem c, F₂.const_mem c⟩,
@@ -726,6 +854,7 @@ def top (X : Type u) : BishopTopology X :=
     fun {_} hφ {_} hf ↦ ⟨F₁.bic_comp_mem hφ hf.1, F₂.bic_comp_mem hφ hf.2⟩,
     fun {_} hf ↦ ⟨F₁.uniformApprox_mem (hf.mono inter_subset_left),
       F₂.uniformApprox_mem (hf.mono inter_subset_right)⟩⟩
+
 /-- Arbitrary intersection of a set of Bishop topologies on `X`. -/
 @[expose, instance_reducible] def sInfTopology (𝒮 : Set (BishopTopology X)) : BishopTopology X :=
   ⟨⋂ P ∈ 𝒮, (P : Set (X → ℝ)), fun c ↦ mem_iInter₂.mpr fun P _ ↦ P.const_mem c,
@@ -757,18 +886,25 @@ instance instCompleteLattice : CompleteLattice (BishopTopology X) where
 
 /-- `BishopTopology X` is inhabited by `⊥ = const X`. -/
 instance instInhabited : Inhabited (BishopTopology X) := ⟨⊥⟩
+
 /-- The bottom Bishop topology on `X` is the constant topology `const X`. -/
 theorem bot_eq_const : (⊥ : BishopTopology X) = const X := rfl
+
 /-- The top Bishop topology on `X` is the discrete topology `top X`. -/
 theorem top_eq_top : (⊤ : BishopTopology X) = top X := rfl
+
 /-- Every bounded Bishop topology `F.bounded` contains the constant topology `const X`. -/
 theorem const_le_bounded (F : BishopTopology X) : const X ≤ F.bounded := bot_le
+
 /-- The bounded subfamily `F.bounded` is coarser than `F`. -/
 theorem bounded_le (F : BishopTopology X) : F.bounded ≤ F := fun _ hf ↦ hf.1
+
 @[simp] theorem coe_sInf (𝒮 : Set (BishopTopology X)) :
     ((sInf 𝒮 : BishopTopology X) : Set (X → ℝ)) = ⋂ P ∈ 𝒮, (P : Set (X → ℝ)) := rfl
+
 @[simp, grind =] theorem mem_sInf {𝒮 : Set (BishopTopology X)} {f : X → ℝ} :
     f ∈ sInf 𝒮 ↔ ∀ P ∈ 𝒮, f ∈ P := mem_iInter₂
+
 @[simp, grind =] theorem mem_inf {F₁ F₂ : BishopTopology X} {f : X → ℝ} :
     f ∈ F₁ ⊓ F₂ ↔ f ∈ F₁ ∧ f ∈ F₂ := Iff.rfl
 end AlgebraLatticeBounded
@@ -804,10 +940,13 @@ def generate {X : Type u} (F₀ : Set (X → ℝ)) : BishopTopology X :=
     fun {_} hφ {_} hf ↦ IndGenerate.bic_comp hφ hf, fun {_} hf ↦ by
       choose g hg₁ hg₂ using uniformApproxBy_iff_dyadic.mp hf
       exact IndGenerate.dyadic_approx hg₁ hg₂⟩
+
 theorem mem_generate_iff_indGenerate {F₀ : Set (X → ℝ)} {f : X → ℝ} :
     f ∈ generate F₀ ↔ IndGenerate F₀ f := Iff.rfl
+
 theorem subset_generate (F₀ : Set (X → ℝ)) : F₀ ⊆ (generate F₀ : Set (X → ℝ)) :=
   fun _ hf ↦ IndGenerate.of_mem hf
+
 /-- Universal property of `generate F₀`: `generate F₀ ≤ P` if and only if `F₀ ⊆ P`. -/
 @[simp, grind =] theorem generate_le_iff {F₀ : Set (X → ℝ)} {P : BishopTopology X} :
     generate F₀ ≤ P ↔ F₀ ⊆ (P : Set (X → ℝ)) := by
@@ -819,13 +958,16 @@ theorem subset_generate (F₀ : Set (X → ℝ)) : F₀ ⊆ (generate F₀ : Set
   | bic_comp hφ _ ih => exact P.bic_comp_mem hφ ih
   | dyadic_approx _ happrox ih =>
     exact P.uniformApprox_mem (uniformApproxBy_iff_dyadic.mpr fun n ↦ ⟨_, ih n, happrox n⟩)
+
 /-- `generate F₀` coincides with the intersection `sInf` of all Bishop topologies containing
 `F₀`. -/
 theorem generate_eq_sInf (F₀ : Set (X → ℝ)) :
     generate F₀ = sInf {P : BishopTopology X | F₀ ⊆ (P : Set (X → ℝ))} :=
   le_antisymm (le_sInf fun _ hP ↦ generate_le_iff.mpr hP) (sInf_le (subset_generate F₀))
+
 theorem generate_mono {F₀ G₀ : Set (X → ℝ)} (h : F₀ ⊆ G₀) : generate F₀ ≤ generate G₀ :=
   generate_le_iff.mpr (h.trans (subset_generate G₀))
+
 /-- Galois insertion between `Set (X → ℝ)` and `BishopTopology X` given by `generate` and coercion
 to `Set (X → ℝ)`. -/
 @[expose]
@@ -833,9 +975,12 @@ def giGenerate (X : Type u) :
     GaloisInsertion (generate : Set (X → ℝ) → BishopTopology X)
       ((↑) : BishopTopology X → Set (X → ℝ)) :=
   ⟨fun F₀ _ ↦ generate F₀, fun _ _ ↦ generate_le_iff, fun _ ↦ subset_generate _, fun _ _ ↦ rfl⟩
+
 @[simp] theorem generate_coe (F : BishopTopology X) : generate (F : Set (X → ℝ)) = F :=
   (giGenerate X).l_u_eq F
+
 @[simp] theorem generate_empty : generate (∅ : Set (X → ℝ)) = const X := (giGenerate X).gc.l_bot
+
 /-- Final (coinduced) Bishop topology along `h : X → Y`, consisting of `g : Y → ℝ` with
 `g ∘ h ∈ F`. -/
 @[expose]
@@ -843,25 +988,33 @@ def coinduced (h : X → Y) (F : BishopTopology X) : BishopTopology Y :=
   ⟨{g : Y → ℝ | g ∘ h ∈ F}, fun c ↦ F.const_mem c, fun {_ _} hg₁ hg₂ ↦ F.add_mem hg₁ hg₂,
     fun {_} hφ {_} hg ↦ F.bic_comp_mem hφ hg, fun {_} hg ↦ F.uniformApprox_mem fun ε hε ↦
       let ⟨g', hg'F, hg'⟩ := hg ε hε; ⟨g' ∘ h, hg'F, fun x ↦ hg' (h x)⟩⟩
+
 theorem coinduced_def (h : X → Y) (F : BishopTopology X) :
     (coinduced h F : Set (Y → ℝ)) = {g : Y → ℝ | g ∘ h ∈ F} := rfl
+
 @[simp, grind =] theorem mem_coinduced_iff {h : X → Y} {g : Y → ℝ} :
     g ∈ coinduced h F ↔ g ∘ h ∈ F := Iff.rfl
+
 /-- Initial (induced) Bishop topology `ι*(F) = ⋁ {f ∘ ι | f ∈ F}` pulled back along `ι : A → X`. -/
 @[expose]
 def induced (ι : A → X) (F : BishopTopology X) : BishopTopology A :=
   generate ((· ∘ ι) '' (F : Set (X → ℝ)))
+
 theorem induced_def (ι : A → X) (F : BishopTopology X) :
     F.induced ι = generate ((· ∘ ι) '' (F : Set (X → ℝ))) := rfl
+
 /-- Relative (subspace) Bishop topology `F|_S` on a subset `S : Set X`. -/
 @[expose]
 def subspace (F : BishopTopology X) (S : Set X) : BishopTopology S := F.induced ((↑) : S → X)
+
 theorem subspace_def (F : BishopTopology X) (S : Set X) : F.subspace S = F.induced ((↑) : S → X) :=
   rfl
+
 /-- Binary product Bishop topology `F × G` on `X × Y`. -/
 @[expose]
 def prod (F : BishopTopology X) (G : BishopTopology Y) : BishopTopology (X × Y) :=
   generate (((· ∘ Prod.fst) '' (F : Set (X → ℝ))) ∪ ((· ∘ Prod.snd) '' (G : Set (Y → ℝ))))
+
 theorem prod_def (F : BishopTopology X) (G : BishopTopology Y) :
     F.prod G =
       generate (((· ∘ Prod.fst) '' (F : Set (X → ℝ))) ∪ ((· ∘ Prod.snd) '' (G : Set (Y → ℝ)))) :=
@@ -871,12 +1024,14 @@ theorem prod_def (F : BishopTopology X) (G : BishopTopology Y) :
 theorem isMor_generate_iff {G₀ : Set (Y → ℝ)} {h : X → Y} :
     F.IsMor (generate G₀) h ↔ ∀ g₀ ∈ G₀, g₀ ∘ h ∈ F := by
   change generate G₀ ≤ coinduced h F ↔ G₀ ⊆ (coinduced h F : Set (Y → ℝ)); exact generate_le_iff
+
 /-- The Euclidean Bishop topology `bicReal` on `ℝ` is generated by `{id}`. -/
 theorem bicReal_eq_generate_id : bicReal = generate {(_root_.id : ℝ → ℝ)} :=
   le_antisymm
     (fun _ hφ ↦ (generate {(_root_.id : ℝ → ℝ)}).bic_comp_mem
       (mem_bicReal_iff_mem_bicRealSet.mp hφ) (subset_generate _ (mem_singleton _)))
     (generate_le_iff.mpr (singleton_subset_iff.mpr id_mem_bicRealSet))
+
 /-- Subbase formula for products of generated Bishop topologies. -/
 theorem generate_prod_generate (F₀ : Set (X → ℝ)) (G₀ : Set (Y → ℝ)) :
     (generate F₀).prod (generate G₀) =
@@ -890,27 +1045,34 @@ theorem generate_prod_generate (F₀ : Set (X → ℝ)) (G₀ : Set (Y → ℝ))
   have hsnd : (generate S).IsMor (generate G₀) Prod.snd :=
     isMor_generate_iff.mpr fun g₀ hg₀ ↦ subset_generate S (Or.inr ⟨g₀, hg₀, rfl⟩)
   exact ⟨by rintro _ ⟨f, hf, rfl⟩; exact hfst f hf, by rintro _ ⟨g, hg, rfl⟩; exact hsnd g hg⟩
+
 /-- `bicReal.prod bicReal` on `ℝ × ℝ` is generated by `{Prod.fst, Prod.snd}`. -/
 theorem bicReal_prod_bicReal :
     bicReal.prod bicReal = generate {(Prod.fst : ℝ × ℝ → ℝ), Prod.snd} := by
   rw [bicReal_eq_generate_id, generate_prod_generate, image_singleton, image_singleton,
     singleton_union]; rfl
+
 /-- The product of constant Bishop topologies on `X` and `Y` is `const (X × Y)`. -/
 theorem const_prod_const (X : Type u) (Y : Type v) : (const X).prod (const Y) = const (X × Y) := by
   rw [← generate_empty, ← generate_empty, generate_prod_generate, image_empty, image_empty,
     union_empty, generate_empty]
+
 /-- Pulling back `f ∈ F` along `Prod.fst` yields a member of `F.prod G`. -/
 theorem comp_fst_mem_prod {f : X → ℝ} (hf : f ∈ F) : f ∘ Prod.fst ∈ F.prod G :=
   subset_generate _ (Or.inl ⟨f, hf, rfl⟩)
+
 /-- Pulling back `g ∈ G` along `Prod.snd` yields a member of `F.prod G`. -/
 theorem comp_snd_mem_prod {g : Y → ℝ} (hg : g ∈ G) : g ∘ Prod.snd ∈ F.prod G :=
   subset_generate _ (Or.inr ⟨g, hg, rfl⟩)
+
 /-- The first coordinate projection `Prod.fst` is a Bishop morphism `F.prod G → F`. -/
 theorem isMor_fst (F : BishopTopology X) (G : BishopTopology Y) :
     (F.prod G).IsMor F Prod.fst := fun _ hf ↦ comp_fst_mem_prod hf
+
 /-- The second coordinate projection `Prod.snd` is a Bishop morphism `F.prod G → G`. -/
 theorem isMor_snd (F : BishopTopology X) (G : BishopTopology Y) :
     (F.prod G).IsMor G Prod.snd := fun _ hg ↦ comp_snd_mem_prod hg
+
 /-- Universal property of `F.prod G`: `z ↦ (h₁ z, h₂ z)` is a morphism into `F.prod G` iff `h₁`
 and `h₂` are morphisms into `F` and `G`. -/
 @[simp] theorem isMor_prodMk_iff {h₁ : Z → X} {h₂ : Z → Y} :
@@ -924,26 +1086,33 @@ and `h₂` are morphisms into `F` and `G`. -/
 theorem isOpenMor_sectRight (x₀ : X) : G.IsOpenMor (F.prod G) (fun y ↦ (x₀, y)) :=
   ⟨isMor_prodMk_iff.mpr ⟨isMor_const G F x₀, IsMor.id G⟩,
    fun g hg ↦ ⟨g ∘ Prod.snd, comp_snd_mem_prod hg, rfl⟩⟩
+
 /-- For every `y₀ : Y`, `x ↦ (x, y₀)` is an open Bishop morphism from `F` to `F.prod G`. -/
 theorem isOpenMor_sectLeft (y₀ : Y) : F.IsOpenMor (F.prod G) (fun x ↦ (x, y₀)) :=
   ⟨isMor_prodMk_iff.mpr ⟨IsMor.id F, isMor_const F G y₀⟩,
    fun f hf ↦ ⟨f ∘ Prod.fst, comp_fst_mem_prod hf, rfl⟩⟩
+
 /-- Every `φ ∈ F.prod G` has right slices `y ↦ φ (x₀, y)` in `G`. -/
 theorem sliceRight_mem {φ : X × Y → ℝ} (hφ : φ ∈ F.prod G) (x₀ : X) : (fun y ↦ φ (x₀, y)) ∈ G :=
   (isOpenMor_sectRight (F := F) (G := G) x₀).isMor φ hφ
+
 /-- Every `φ ∈ F.prod G` has left slices `x ↦ φ (x, y₀)` in `F`. -/
 theorem sliceLeft_mem {φ : X × Y → ℝ} (hφ : φ ∈ F.prod G) (y₀ : Y) : (fun x ↦ φ (x, y₀)) ∈ F :=
   (isOpenMor_sectLeft (F := F) (G := G) y₀).isMor φ hφ
+
 /-- Every Bishop morphism `Φ : X × Y → Z` out of `F.prod G` has right slices in `Mor(G, H)`. -/
 theorem IsMor.sliceRight {Φ : X × Y → Z} (hΦ : (F.prod G).IsMor H Φ) (x₀ : X) :
     G.IsMor H (fun y ↦ Φ (x₀, y)) := hΦ.comp (isOpenMor_sectRight (F := F) (G := G) x₀).isMor
+
 /-- Every Bishop morphism `Φ : X × Y → Z` out of `F.prod G` has left slices in `Mor(F, H)`. -/
 theorem IsMor.sliceLeft {Φ : X × Y → Z} (hΦ : (F.prod G).IsMor H Φ) (y₀ : Y) :
     F.IsMor H (fun x ↦ Φ (x, y₀)) := hΦ.comp (isOpenMor_sectLeft (F := F) (G := G) y₀).isMor
+
 theorem IsMor.prodMap {H₁ : BishopTopology Z₁} {H₂ : BishopTopology Z₂} {e₁ : X → Z₁} {e₂ : Y → Z₂}
     (he₁ : F.IsMor H₁ e₁) (he₂ : G.IsMor H₂ e₂) :
     (F.prod G).IsMor (H₁.prod H₂) (Prod.map e₁ e₂) :=
   isMor_prodMk_iff.mpr ⟨he₁.comp (isMor_fst F G), he₂.comp (isMor_snd F G)⟩
+
 /-- On nonempty spaces `X` and `Y`, `Prod.map e₁ e₂` is a Bishop morphism iff `e₁` and `e₂` are
 Bishop morphisms. -/
 theorem isMor_prodMap_iff [Nonempty X] [Nonempty Y] {H₁ : BishopTopology Z₁}
@@ -955,15 +1124,19 @@ theorem isMor_prodMap_iff [Nonempty X] [Nonempty Y] {H₁ : BishopTopology Z₁}
 
 theorem isMor_induced (ι : A → X) (F : BishopTopology X) : (F.induced ι).IsMor F ι :=
   fun f hf ↦ subset_generate _ ⟨f, hf, rfl⟩
+
 /-- Universal property of `F.induced ι`: `k ∈ Mor(H, F.induced ι) ↔ ι ∘ k ∈ Mor(H, F)`. -/
 theorem isMor_induced_iff {ι : A → X} {k : Z → A} :
     H.IsMor (F.induced ι) k ↔ H.IsMor F (ι ∘ k) := by
   rw [induced, isMor_generate_iff]
   exact ⟨fun h g hg ↦ h (g ∘ ι) ⟨g, hg, rfl⟩, by rintro h _ ⟨g, hg, rfl⟩; exact h g hg⟩
+
 theorem isMor_subspace_val (F : BishopTopology X) (S : Set X) :
     (F.subspace S).IsMor F ((↑) : S → X) := isMor_induced ((↑) : S → X) F
+
 theorem restrict_mem_subspace {S : Set X} {f : X → ℝ} (hf : f ∈ F) :
     S.domRestrict f ∈ F.subspace S := subset_generate _ ⟨f, hf, rfl⟩
+
 theorem isMor_subspace_iff {S : Set X} {k : Z → S} :
     H.IsMor (F.subspace S) k ↔ H.IsMor F (((↑) : S → X) ∘ k) := isMor_induced_iff
 end GenerationAndProduct

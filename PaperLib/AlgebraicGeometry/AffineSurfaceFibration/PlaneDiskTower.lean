@@ -52,13 +52,18 @@ namespace Polynomial.PlaneFibration
   ∏ i ∈ Finset.range t, (Z i) ^ (towerDigit e i n)
 
 public theorem towerDeg_zero (e : ℕ → ℕ) : towerDeg e 0 = 1 := rfl
+
 public theorem towerDeg_succ (e : ℕ → ℕ) (j : ℕ) :
     towerDeg e (j + 1) = e j * towerDeg e j := rfl
+
 public theorem towerExp_zero (e r : ℕ → ℕ) : towerExp e r 0 = 0 := rfl
+
 public theorem towerExp_succ (e r : ℕ → ℕ) (j : ℕ) :
     towerExp e r (j + 1) = e j * towerExp e r j + r (j + 1) := rfl
+
 public theorem towerDigit_eq (e : ℕ → ℕ) (i n : ℕ) :
     towerDigit e i n = (n / towerDeg e i) % e i := rfl
+
 public theorem monomProd_eq {R : Type*} [CommRing R] (e : ℕ → ℕ) (Z : ℕ → R) (t n : ℕ) :
     monomProd e Z t n = ∏ i ∈ Finset.range t, (Z i) ^ (towerDigit e i n) := rfl
 

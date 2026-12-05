@@ -71,14 +71,17 @@ private theorem cube_eq_cube_iff_of_isDomain [IsDomain R] {ζ x y : R} (hζ : ζ
 
 /-- Smoothness parameter predicate for a Hesse cubic: $\mu^3 \ne 1$. -/
 def IsSmoothParam (μ : R) : Prop := μ ^ 3 ≠ 1
+
 @[simp, grind =] theorem isSmoothParam_iff (μ : R) : IsSmoothParam μ ↔ μ ^ 3 ≠ 1 := by rfl
 
 /-- Numerator $27\mu^3(\mu^3 + 8)^3$ of the Hesse $j$-invariant. -/
 def jNum (μ : R) : R := 27 * μ ^ 3 * (μ ^ 3 + 8) ^ 3
+
 theorem jNum_def (μ : R) : jNum μ = 27 * μ ^ 3 * (μ ^ 3 + 8) ^ 3 := by rfl
 
 /-- Denominator $(\mu^3 - 1)^3$ of the Hesse $j$-invariant. -/
 def jDen (μ : R) : R := (μ ^ 3 - 1) ^ 3
+
 theorem jDen_def (μ : R) : jDen μ = (μ ^ 3 - 1) ^ 3 := by rfl
 
 /-- Polynomial identity $j_{\mathrm{num}}(\mu) - 1728\,j_{\mathrm{den}}(\mu) =
@@ -88,10 +91,14 @@ theorem jNum_sub_1728_mul_jDen (μ : R) :
 
 /-- Diagonal scaling $(x, y, z) \mapsto (x, y, u z)$ on $R^3$. -/
 def scaleCoord (u : R) (P : R × R × R) : R × R × R := (P.1, P.2.1, u * P.2.2)
+
 theorem scaleCoord_def (u : R) (P : R × R × R) : scaleCoord u P = (P.1, P.2.1, u * P.2.2) := by rfl
+
 @[simp, grind =] theorem scaleCoord_fst (u : R) (P : R × R × R) : (scaleCoord u P).1 = P.1 := by rfl
+
 @[simp, grind =] theorem scaleCoord_snd_fst (u : R) (P : R × R × R) :
     (scaleCoord u P).2.1 = P.2.1 := by rfl
+
 @[simp, grind =] theorem scaleCoord_snd_snd (u : R) (P : R × R × R) :
     (scaleCoord u P).2.2 = u * P.2.2 := by rfl
 
@@ -106,13 +113,17 @@ theorem cubicForm_scaleCoord {u : R} (hu : u ^ 3 = 1) (μ : R) (P : R × R × R)
 $(x, y, z) \mapsto (x + y + z,\; x + \zeta y + \zeta^2 z,\; x + \zeta^2 y + \zeta z)$ on $R^3$. -/
 def fourierCoord (ζ : R) (P : R × R × R) : R × R × R :=
   (P.1 + P.2.1 + P.2.2, P.1 + ζ * P.2.1 + ζ ^ 2 * P.2.2, P.1 + ζ ^ 2 * P.2.1 + ζ * P.2.2)
+
 theorem fourierCoord_def (ζ : R) (P : R × R × R) :
     fourierCoord ζ P = (P.1 + P.2.1 + P.2.2, P.1 + ζ * P.2.1 + ζ ^ 2 * P.2.2,
       P.1 + ζ ^ 2 * P.2.1 + ζ * P.2.2) := by rfl
+
 @[simp, grind =] theorem fourierCoord_fst (ζ : R) (P : R × R × R) :
     (fourierCoord ζ P).1 = P.1 + P.2.1 + P.2.2 := by rfl
+
 @[simp, grind =] theorem fourierCoord_snd_fst (ζ : R) (P : R × R × R) :
     (fourierCoord ζ P).2.1 = P.1 + ζ * P.2.1 + ζ ^ 2 * P.2.2 := by rfl
+
 @[simp, grind =] theorem fourierCoord_snd_snd (ζ : R) (P : R × R × R) :
     (fourierCoord ζ P).2.2 = P.1 + ζ ^ 2 * P.2.1 + ζ * P.2.2 := by rfl
 
@@ -146,6 +157,7 @@ theorem isElliptic_iff_isSmoothParam (h3 : (3 : K) ≠ 0) (H : HesseCurve K) :
 
 /-- The $j$-invariant $j(E_\mu) = 27\mu^3(\mu^3 + 8)^3 / (\mu^3 - 1)^3$ over a field `K`. -/
 def jInvariant (μ : K) : K := jNum μ / jDen μ
+
 theorem jInvariant_def (μ : K) : jInvariant μ = jNum μ / jDen μ := by rfl
 
 /-- `HesseCurve.jInvariant μ` agrees with `(WeierstrassCurve.hesseWeierstrass μ).j`. -/
@@ -198,6 +210,7 @@ theorem jInvariant_mul_of_cube_eq_one {u : K} (hu : u ^ 3 = 1) (μ : K) :
 
 /-- The involutive Fourier reparametrization $\mu \mapsto (\mu + 2) / (\mu - 1)$. -/
 def fourierParam (μ : K) : K := (μ + 2) / (μ - 1)
+
 theorem fourierParam_def (μ : K) : fourierParam μ = (μ + 2) / (μ - 1) := by rfl
 
 /-- Over a field with $\mu \ne 1$ and $\zeta^2 + \zeta + 1 = 0$, the Fourier change scales
@@ -278,6 +291,7 @@ theorem jInvariant_eq_iff (h3 : (3 : K) ≠ 0) {ζ μ₁ μ : K} (hζ : ζ ^ 2 +
 def projLocus (H : HesseCurve K) : Set (Projectivization K (Fin 3 → K)) :=
   {p | ∀ (v : Fin 3 → K) (hv : v ≠ 0), Projectivization.mk K v hv = p →
     H.HomogEquation (v 0) (v 1) (v 2)}
+
 theorem projLocus_def (H : HesseCurve K) :
     H.projLocus = {p | ∀ (v : Fin 3 → K) (hv : v ≠ 0), Projectivization.mk K v hv = p →
       H.HomogEquation (v 0) (v 1) (v 2)} := by rfl
@@ -317,6 +331,7 @@ def scaleLinearEquiv {u : K} (hu : u ≠ 0) : (Fin 3 → K) ≃ₗ[K] (Fin 3 →
 
 @[simp, grind =] theorem scaleLinearEquiv_apply {u : K} (hu : u ≠ 0) (v : Fin 3 → K) :
     scaleLinearEquiv hu v = ![v 0, v 1, u * v 2] := by rfl
+
 @[simp] theorem scaleLinearEquiv_symm_apply {u : K} (hu : u ≠ 0) (v : Fin 3 → K) :
     (scaleLinearEquiv hu).symm v = ![v 0, v 1, u⁻¹ * v 2] := by rfl
 
@@ -349,6 +364,7 @@ def fourierLinearEquiv (h3 : (3 : K) ≠ 0) {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0)
     (hζ : ζ ^ 2 + ζ + 1 = 0) (v : Fin 3 → K) :
     fourierLinearEquiv h3 hζ v =
       ![v 0 + v 1 + v 2, v 0 + ζ * v 1 + ζ ^ 2 * v 2, v 0 + ζ ^ 2 * v 1 + ζ * v 2] := by rfl
+
 @[simp] theorem fourierLinearEquiv_symm_apply (h3 : (3 : K) ≠ 0) {ζ : K}
     (hζ : ζ ^ 2 + ζ + 1 = 0) (v : Fin 3 → K) :
     (fourierLinearEquiv h3 hζ).symm v =
@@ -413,22 +429,28 @@ def friumAdd (P Q : R × R × R) : R × R × R :=
   (P.1 * P.2.2 * Q.2.1 ^ 2 - P.2.1 ^ 2 * Q.1 * Q.2.2,
     P.2.1 * P.2.2 * Q.1 ^ 2 - P.1 ^ 2 * Q.2.1 * Q.2.2,
     P.1 * P.2.1 * Q.2.2 ^ 2 - P.2.2 ^ 2 * Q.1 * Q.2.1)
+
 theorem friumAdd_def (P Q : R × R × R) :
     friumAdd P Q = (P.1 * P.2.2 * Q.2.1 ^ 2 - P.2.1 ^ 2 * Q.1 * Q.2.2,
       P.2.1 * P.2.2 * Q.1 ^ 2 - P.1 ^ 2 * Q.2.1 * Q.2.2,
       P.1 * P.2.1 * Q.2.2 ^ 2 - P.2.2 ^ 2 * Q.1 * Q.2.1) := by rfl
+
 @[simp, grind =] theorem friumAdd_fst (P Q : R × R × R) :
     (friumAdd P Q).1 = P.1 * P.2.2 * Q.2.1 ^ 2 - P.2.1 ^ 2 * Q.1 * Q.2.2 := by rfl
+
 @[simp, grind =] theorem friumAdd_snd_fst (P Q : R × R × R) :
     (friumAdd P Q).2.1 = P.2.1 * P.2.2 * Q.1 ^ 2 - P.1 ^ 2 * Q.2.1 * Q.2.2 := by rfl
+
 @[simp, grind =] theorem friumAdd_snd_snd (P Q : R × R × R) :
     (friumAdd P Q).2.2 = P.1 * P.2.1 * Q.2.2 ^ 2 - P.2.2 ^ 2 * Q.1 * Q.2.1 := by rfl
 
 /-- Frium's addition formula is the coordinatewise negation of `HesseCurve.hesseAdd`. -/
 theorem friumAdd_eq_neg_hesseAdd (P Q : R × R × R) : friumAdd P Q = -hesseAdd P Q := by
   ext <;> simp <;> ring
+
 @[simp] theorem friumAdd_self (P : R × R × R) : friumAdd P P = (0, 0, 0) := by
   rw [friumAdd_eq_neg_hesseAdd, hesseAdd_self]; ext <;> simp
+
 theorem friumAdd_comm_neg (P Q : R × R × R) : friumAdd Q P = -friumAdd P Q := by
   ext <;> simp <;> ring
 
@@ -449,8 +471,10 @@ theorem cubicForm_friumAdd {H : HesseCurve R} {P Q : R × R × R}
 
 @[simp] theorem friumAdd_originTriple_right (P : R × R × R) :
     friumAdd P originTriple = (P.2.2 * P.1, P.2.2 * P.2.1, P.2.2 ^ 2) := by ext <;> simp <;> ring
+
 @[simp] theorem friumAdd_originTriple_left (P : R × R × R) :
     friumAdd originTriple P = (-P.2.2 * P.1, -P.2.2 * P.2.1, -P.2.2 ^ 2) := by ext <;> simp <;> ring
+
 @[simp] theorem friumAdd_swapCoords_right (P : R × R × R) :
     friumAdd P (swapCoords P) =
       (P.2.2 * (P.1 ^ 3 - P.2.1 ^ 3), -(P.2.2 * (P.1 ^ 3 - P.2.1 ^ 3)), 0) := by
@@ -460,10 +484,13 @@ theorem cubicForm_friumAdd {H : HesseCurve R} {P Q : R × R × R}
 `friumAdd` off the diagonal. -/
 def chordTangentAdd [DecidableEq R] (P Q : R × R × R) : R × R × R :=
   if P = Q then hesseDbl P else friumAdd P Q
+
 theorem chordTangentAdd_def [DecidableEq R] (P Q : R × R × R) :
     chordTangentAdd P Q = if P = Q then hesseDbl P else friumAdd P Q := by rfl
+
 @[simp] theorem chordTangentAdd_self [DecidableEq R] (P : R × R × R) :
     chordTangentAdd P P = hesseDbl P := by simp [chordTangentAdd_def]
+
 theorem chordTangentAdd_of_ne [DecidableEq R] {P Q : R × R × R} (h : P ≠ Q) :
     chordTangentAdd P Q = friumAdd P Q := by simp [chordTangentAdd_def, h]
 
@@ -489,10 +516,12 @@ def torsionFlexVec {R : Type*} [CommRing R] (ζ : R) (q : ZMod 3 × ZMod 3) : Fi
 @[simp, grind =] theorem torsionFlexVec_zero_snd {R : Type*} [CommRing R] (ζ : R) (x : ZMod 3) :
     torsionFlexVec ζ (x, 0) = ![1, -(if x = 0 then 1 else if x = 1 then ζ else ζ ^ 2), 0] := by
   simp [torsionFlexVec]
+
 @[simp, grind =] theorem torsionFlexVec_one_snd {R : Type*} [CommRing R] (ζ : R) (x : ZMod 3) :
     torsionFlexVec ζ (x, 1) = ![0, 1, -(if x = 0 then 1 else if x = 1 then ζ else ζ ^ 2)] := by
   have h10 : (1 : ZMod 3) ≠ 0 := by decide
   simp [torsionFlexVec, h10]
+
 @[simp, grind =] theorem torsionFlexVec_two_snd {R : Type*} [CommRing R] (ζ : R) (x : ZMod 3) :
     torsionFlexVec ζ (x, 2) = ![-(if x = 0 then 1 else if x = 1 then ζ else ζ ^ 2), 0, 1] := by
   have h20 : (2 : ZMod 3) ≠ 0 := by decide
@@ -505,10 +534,15 @@ private theorem zmod3_cases {P : ZMod 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 
   · exact h0
   · exact h1
   · exact h2
+
 private theorem zmod3_10 : (1 : ZMod 3) ≠ 0 := by decide
+
 private theorem zmod3_20 : (2 : ZMod 3) ≠ 0 := by decide
+
 private theorem zmod3_02 : (0 : ZMod 3) ≠ 2 := by decide
+
 private theorem zmod3_21_ne : (2 : ZMod 3) ≠ 1 := by decide
+
 private theorem zmod3_12_ne : (1 : ZMod 3) ≠ 2 := by decide
 
 /-- Every 3-torsion flex vector `torsionFlexVec ζ q` is nonzero over a nontrivial ring. -/
@@ -540,6 +574,7 @@ theorem homogEquation_torsionFlexVec {R : Type*} [CommRing R] (μ : R) {ζ : R} 
 def torsionFlexPoint {K : Type*} [Field K] (ζ : K) (q : ZMod 3 × ZMod 3) :
     Projectivization K (Fin 3 → K) :=
   Projectivization.mk K (torsionFlexVec ζ q) (torsionFlexVec_ne_zero ζ q)
+
 theorem torsionFlexPoint_def {K : Type*} [Field K] (ζ : K) (q : ZMod 3 × ZMod 3) :
     torsionFlexPoint ζ q =
       Projectivization.mk K (torsionFlexVec ζ q) (torsionFlexVec_ne_zero ζ q) := by rfl
@@ -617,7 +652,9 @@ theorem baseFlexZModEquiv_def (i : Fin 9) :
     baseFlexZModEquiv i =
       ((((finProdFinEquiv (m := 3) (n := 3)).symm i).2.val : ZMod 3),
         (((finProdFinEquiv (m := 3) (n := 3)).symm i).1.val : ZMod 3)) := by rfl
+
 @[simp] theorem baseFlexZModEquiv_zero : baseFlexZModEquiv 0 = (0, 0) := by decide
+
 @[simp] theorem baseFlexZModEquiv_symm_zero : baseFlexZModEquiv.symm (0, 0) = 0 := by decide
 
 end TorsionFlexes
@@ -642,14 +679,19 @@ section TranslationsAndSubgroups
 
 /-- Left translation permutation $\sigma_p(q) = p + q$ on an additive commutative group `E`. -/
 def translationEquiv {E : Type*} [AddCommGroup E] (p : E) : Equiv.Perm E := Equiv.addLeft p
+
 theorem translationEquiv_def {E : Type*} [AddCommGroup E] (p : E) :
     translationEquiv p = Equiv.addLeft p := by rfl
+
 @[simp, grind =] theorem translationEquiv_apply {E : Type*} [AddCommGroup E] (p q : E) :
     translationEquiv p q = p + q := by rfl
+
 @[simp] theorem translationEquiv_symm {E : Type*} [AddCommGroup E] (p : E) :
     (translationEquiv p).symm = translationEquiv (-p) := by ext q; simp [translationEquiv]
+
 @[simp] theorem translationEquiv_zero {E : Type*} [AddCommGroup E] :
     translationEquiv (0 : E) = 1 := by ext q; simp
+
 @[simp] theorem translationEquiv_add {E : Type*} [AddCommGroup E] (p q : E) :
     translationEquiv (p + q) = translationEquiv p * translationEquiv q := by
   ext r; simp [Equiv.Perm.mul_apply, add_assoc]
@@ -684,6 +726,7 @@ def translationMulEquiv (E : Type*) [AddCommGroup E] :
 
 /-- Collinearity predicate on an additive commutative group `E`: $p + q + r = 0$. -/
 def IsCollinearTriple {E : Type*} [AddCommGroup E] (p q r : E) : Prop := p + q + r = 0
+
 @[simp, grind =] theorem isCollinearTriple_iff {E : Type*} [AddCommGroup E] (p q r : E) :
     IsCollinearTriple p q r ↔ p + q + r = 0 := by rfl
 
@@ -713,12 +756,17 @@ variable {E : Type*} [AddCommGroup E]
 
 /-- Underlying permutation in `Equiv.Perm E` of an additive automorphism `τ : AddAut E`. -/
 def addAutToPerm (τ : AddAut E) : Equiv.Perm E := τ.toEquiv
+
 theorem addAutToPerm_def (τ : AddAut E) : addAutToPerm τ = τ.toEquiv := by rfl
+
 @[simp, grind =] theorem addAutToPerm_apply (τ : AddAut E) (x : E) :
     addAutToPerm τ x = τ x := by rfl
+
 @[simp] theorem addAutToPerm_zero : addAutToPerm (0 : AddAut E) = 1 := by ext x; rfl
+
 @[simp] theorem addAutToPerm_add (τ σ : AddAut E) :
     addAutToPerm (τ + σ) = addAutToPerm τ * addAutToPerm σ := by ext x; rfl
+
 @[simp] theorem addAutToPerm_neg (τ : AddAut E) :
     addAutToPerm (-τ) = (addAutToPerm τ)⁻¹ := by ext x; rfl
 
@@ -889,15 +937,21 @@ variable {R : Type*} [Ring R] [DecidableEq R]
 /-- Classical order $|\mathrm{Aut}_k(E, o)|$ in characteristic $\ne 2, 3$: $6$ if $j = 0$, $4$ if
 $j = 1728 \ne 0$, and $2$ otherwise. -/
 def pointedAutOrder (j : R) : ℕ := if j = 0 then 6 else if j = 1728 then 4 else 2
+
 theorem pointedAutOrder_def (j : R) :
     pointedAutOrder j = if j = 0 then 6 else if j = 1728 then 4 else 2 := by rfl
+
 @[simp] theorem pointedAutOrder_zero : pointedAutOrder (0 : R) = 6 := by simp [pointedAutOrder_def]
+
 theorem pointedAutOrder_1728 (h1728 : (1728 : R) ≠ 0) : pointedAutOrder (1728 : R) = 4 := by
   simp [pointedAutOrder_def, h1728]
+
 theorem pointedAutOrder_of_ne {j : R} (h0 : j ≠ 0) (h1728 : j ≠ 1728) :
     pointedAutOrder j = 2 := by simp [pointedAutOrder_def, h0, h1728]
+
 theorem pointedAutOrder_pos (j : R) : 0 < pointedAutOrder j := by
   rw [pointedAutOrder_def]; split_ifs <;> decide
+
 theorem pointedAutOrder_dvd_twelve (j : R) : pointedAutOrder j ∣ 12 := by
   rw [pointedAutOrder_def]; split_ifs <;> decide
 
@@ -947,6 +1001,7 @@ def tauGenEquiv {R : Type*} [Semiring R] : (Fin 3 → R) ≃ₗ[R] (Fin 3 → R)
 
 @[simp, grind =] theorem tauGenEquiv_apply {R : Type*} [Semiring R] (v : Fin 3 → R) :
     tauGenEquiv v = ![v 1, v 0, v 2] := by rfl
+
 @[simp] theorem tauGenEquiv_symm {R : Type*} [Semiring R] :
     (tauGenEquiv (R := R)).symm = tauGenEquiv := by rfl
 
@@ -997,6 +1052,7 @@ def tauZeroEquiv {R : Type*} [CommRing R] {ζ : R} (hζ : ζ ^ 3 = 1) :
 
 @[simp, grind =] theorem tauZeroEquiv_apply {R : Type*} [CommRing R] {ζ : R} (hζ : ζ ^ 3 = 1)
     (v : Fin 3 → R) : tauZeroEquiv hζ v = ![v 1, v 0, ζ * v 2] := by rfl
+
 @[simp] theorem tauZeroEquiv_symm_apply {R : Type*} [CommRing R] {ζ : R} (hζ : ζ ^ 3 = 1)
     (v : Fin 3 → R) : (tauZeroEquiv hζ).symm v = ![v 1, v 0, ζ ^ 2 * v 2] := by rfl
 
@@ -1072,6 +1128,7 @@ def tau1728Equiv {K : Type*} [Field K] (h3 : (3 : K) ≠ 0) {ζ : K} (hζ : ζ ^
     (hζ : ζ ^ 2 + ζ + 1 = 0) (v : Fin 3 → K) :
     tau1728Equiv h3 hζ v =
       ![ζ ^ 2 * v 0 + ζ * v 1 + v 2, ζ * v 0 + ζ ^ 2 * v 1 + v 2, v 0 + v 1 + v 2] := by rfl
+
 @[simp] theorem tau1728Equiv_symm_apply {K : Type*} [Field K] (h3 : (3 : K) ≠ 0) {ζ : K}
     (hζ : ζ ^ 2 + ζ + 1 = 0) (v : Fin 3 → K) :
     (tau1728Equiv h3 hζ).symm v =
@@ -1136,6 +1193,7 @@ def pglOfLinearEquiv {K : Type*} [Field K] (e : (Fin 3 → K) ≃ₗ[K] (Fin 3 �
     LinearMap.ProjGenLinGroup K (Fin 3 → K) :=
   LinearMap.ProjGenLinGroup.mk K (Fin 3 → K)
     ((LinearMap.GeneralLinearGroup.generalLinearEquiv K (Fin 3 → K)).symm e)
+
 theorem pglOfLinearEquiv_def {K : Type*} [Field K] (e : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K)) :
     pglOfLinearEquiv e = LinearMap.ProjGenLinGroup.mk K (Fin 3 → K)
       ((LinearMap.GeneralLinearGroup.generalLinearEquiv K (Fin 3 → K)).symm e) := by rfl
@@ -1161,11 +1219,13 @@ theorem orderOf_pglOfLinearEquiv {K : Type*} [Field K] (e : (Fin 3 → K) ≃ₗ
 theorem orderOf_pglOfLinearEquiv_tauGenEquiv {K : Type*} [Field K] :
     orderOf (pglOfLinearEquiv (tauGenEquiv (R := K))) = 2 := by
   rw [orderOf_pglOfLinearEquiv, orderOf_mapEquiv_tauGenEquiv]
+
 theorem orderOf_pglOfLinearEquiv_tauZeroEquiv {K : Type*} [Field K] (h3 : (3 : K) ≠ 0) {ζ : K}
     (hζ : ζ ^ 2 + ζ + 1 = 0) :
     orderOf (pglOfLinearEquiv
       (tauZeroEquiv (pow_three_eq_one_of_sq_add_self_add_one hζ))) = 6 := by
   rw [orderOf_pglOfLinearEquiv, orderOf_mapEquiv_tauZeroEquiv h3 hζ]
+
 theorem orderOf_pglOfLinearEquiv_tau1728Equiv {K : Type*} [Field K] (h3 : (3 : K) ≠ 0) {ζ : K}
     (hζ : ζ ^ 2 + ζ + 1 = 0) :
     orderOf (pglOfLinearEquiv (tau1728Equiv h3 hζ)) = 4 := by
@@ -1255,8 +1315,11 @@ theorem addOrderOf_torsionAut1728 : addOrderOf torsionAut1728 = 4 := by
   · rfl
 
 private theorem zmod3_n1 : (-1 : ZMod 3) = 2 := by decide
+
 private theorem zmod3_n2 : (-2 : ZMod 3) = 1 := by decide
+
 private theorem zmod3_12 : (1 : ZMod 3) - 2 = 2 := by decide
+
 private theorem zmod3_21 : (2 : ZMod 3) - 1 = 1 := by decide
 
 /-- Compatibility of `tauGenEquiv` with `torsionAutGen` on all nine Hesse 3-torsion flexes. -/

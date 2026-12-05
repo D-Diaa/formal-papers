@@ -1310,46 +1310,56 @@ section Witnesses
 theorem higherTopologicalComplexityCount_real (n : ℕ) :
     higherTopologicalComplexityCount ℝ n = 1 :=
   higherTopologicalComplexityCount_eq_one_of_contractibleSpace ℝ n
+
 /-- On `ℝ`, `higherTopologicalComplexity ℝ n = 0` for every `n : ℕ`. -/
 theorem higherTopologicalComplexity_real (n : ℕ) :
     higherTopologicalComplexity ℝ n = 0 :=
   higherTopologicalComplexity_eq_zero_of_contractibleSpace ℝ n
+
 /-- On `S¹`, `higherTopologicalComplexityCount Circle 2 = 2`. -/
 theorem higherTopologicalComplexityCount_circle_two :
     higherTopologicalComplexityCount Circle 2 = 2 := by
   rw [higherTopologicalComplexityCount_two_eq,
     topologicalComplexityCount_eq_topologicalComplexity_add_one, topologicalComplexity_circle]; rfl
+
 /-- On `S¹`, `higherTopologicalComplexity Circle 2 = 1`. -/
 theorem higherTopologicalComplexity_circle_two :
     higherTopologicalComplexity Circle 2 = 1 := by
   rw [higherTopologicalComplexity_two_eq, topologicalComplexity_circle]
+
 /-- Monotonicity lower bound on `Circle`: `2 ≤ higherTopologicalComplexityCount Circle n` for
 `2 ≤ n`. -/
 theorem higherTopologicalComplexityCount_circle_ge_two {n : ℕ} (hn : 2 ≤ n) :
     2 ≤ higherTopologicalComplexityCount Circle n :=
   higherTopologicalComplexityCount_circle_two ▸ higherTopologicalComplexityCount_mono hn
+
 /-- Monotonicity lower bound on `Circle`: `1 ≤ higherTopologicalComplexity Circle n` (`2 ≤ n`). -/
 theorem higherTopologicalComplexity_circle_ge_one {n : ℕ} (hn : 2 ≤ n) :
     1 ≤ higherTopologicalComplexity Circle n :=
   higherTopologicalComplexity_circle_two ▸ higherTopologicalComplexity_mono hn
+
 /-- Explicit map topological complexity count of `id ℝ`: `1`. -/
 theorem mapTopologicalComplexityCount_id_real :
     mapTopologicalComplexityCount (ContinuousMap.id ℝ) = 1 := by
   rw [mapTopologicalComplexityCount_id_eq,
     topologicalComplexityCount_eq_topologicalComplexity_add_one, topologicalComplexity_real]; rfl
+
 /-- Explicit normalized map topological complexity of `id ℝ`: `0`. -/
 theorem mapTopologicalComplexity_id_real :
     mapTopologicalComplexity (ContinuousMap.id ℝ) = 0 := by
   rw [mapTopologicalComplexity_id_eq, topologicalComplexity_real]
+
 /-- Explicit map topological complexity count of `id Circle`: `2`. -/
 theorem mapTopologicalComplexityCount_id_circle :
     mapTopologicalComplexityCount (ContinuousMap.id Circle) = 2 := by
   rw [mapTopologicalComplexityCount_id_eq,
     topologicalComplexityCount_eq_topologicalComplexity_add_one, topologicalComplexity_circle]; rfl
+
 /-- Explicit normalized map topological complexity of `id Circle`: `1`. -/
 theorem mapTopologicalComplexity_id_circle :
     mapTopologicalComplexity (ContinuousMap.id Circle) = 1 := by
   rw [mapTopologicalComplexity_id_eq, topologicalComplexity_circle]
+
 /-- Disconnected-target sharpness witness on `Unit → Bool`. -/
 theorem mapTopologicalComplexityCount_const_bool :
     mapTopologicalComplexityCount (ContinuousMap.const Unit false : C(Unit, Bool)) = ⊤ := by
@@ -1364,6 +1374,7 @@ theorem mapTopologicalComplexityCount_const_bool :
   dsimp only [γ] at hconst
   rw [H.apply_zero ⟨((), true), hj⟩, H.apply_one ⟨((), true), hj⟩] at hconst
   exact Bool.false_ne_true hconst
+
 /-- Source-bound sharpness witness: based path-space evaluation `ev₁` on `Circle` has `TC_0 = 2`
 while its contractible domain has `TC_0 = 1`. -/
 theorem mapTopologicalComplexityCount_pathSpaceEval_circle :
@@ -1424,6 +1435,7 @@ theorem mapTopologicalComplexityCount_pathSpaceEval_circle :
     (fun b ↦ by cases b <;> exact Homotopic.refl _)
   rw [hinv, ← binaryHomotopicDistanceCount_def, binaryHomotopicDistanceCount_symm]
   exact binaryHomotopicDistanceCount_id_const_circle
+
 /-- Normalized higher topological complexity of any map `f : C(ℝ, ℝ)` in the distance model: `0`. -/
 @[simp, grind =] theorem fibrationHigherTopologicalComplexityDist_real (n : ℕ) (f : C(ℝ, ℝ)) :
     fibrationHigherTopologicalComplexityDist n f = 0 := by
@@ -1432,12 +1444,14 @@ theorem mapTopologicalComplexityCount_pathSpaceEval_circle :
         (higherTopologicalComplexityCount_real n).le)
       (Order.one_le_iff_pos.mpr (homotopicDistanceCount_pos_iff.mpr univ_nonempty))
   rw [fibrationHigherTopologicalComplexityDist_def, h1]; rfl
+
 /-- Normalized higher topological complexity of `id ℝ` in the Schwarz-genus model: `0`. -/
 @[simp, grind =] theorem fibrationHigherTopologicalComplexitySecat_id_real (n : ℕ) :
     fibrationHigherTopologicalComplexitySecat n (ContinuousMap.id ℝ) = 0 := by
   rw [fibrationHigherTopologicalComplexitySecat_def,
     fibrationHigherTopologicalComplexitySecatCount_def]
   exact higherTopologicalComplexity_real n
+
 /-- Normalized higher topological complexity of `id Circle` at `n = 2` in the distance model: `1`.
 -/
 @[simp, grind =] theorem fibrationHigherTopologicalComplexityDist_id_circle_two :
@@ -1445,6 +1459,7 @@ theorem mapTopologicalComplexityCount_pathSpaceEval_circle :
   rw [fibrationHigherTopologicalComplexityDist_def,
     fibrationHigherTopologicalComplexityDistCount_id_eq, ← higherTopologicalComplexity_def,
     higherTopologicalComplexity_circle_two]
+
 /-- Normalized higher topological complexity of `id Circle` at `n = 2` in the genus model: `1`. -/
 @[simp, grind =] theorem fibrationHigherTopologicalComplexitySecat_id_circle_two :
     fibrationHigherTopologicalComplexitySecat 2 (ContinuousMap.id Circle) = 1 := by

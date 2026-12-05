@@ -1371,6 +1371,7 @@ theorem cauchyBundle_const_of_isClosed {E : Type*} [NormedAddCommGroup E] [Norme
   cauchyBundle_const_of_isClosed S.isClosed_of_finiteDimensional p
 
 private def contactX₀ : ℝ × ℝ × ℝ → ℝ × ℝ × ℝ := fun _ ↦ (1, 0, 0)
+
 private def contactX₁ : ℝ × ℝ × ℝ → ℝ × ℝ × ℝ := fun q ↦ (0, 1, q.1)
 
 private theorem isSmoothSectionAt_contactX₀ (p : ℝ × ℝ × ℝ) :

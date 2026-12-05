@@ -70,46 +70,60 @@ variable {V E : Type*}
 /-- Realize a directed graph `G` as an ultragraph with singleton edge ranges `{G.range e}`. -/
 @[expose] def toUltragraph (G : DirectedGraph V E) : Ultragraph V E :=
   ⟨G.source, fun e ↦ {G.range e}, fun _ ↦ singleton_nonempty _⟩
+
 theorem toUltragraph_def (G : DirectedGraph V E) :
     G.toUltragraph = ⟨G.source, fun e ↦ {G.range e}, fun _ ↦ singleton_nonempty _⟩ := rfl
+
 @[simp, grind =] theorem toUltragraph_source (G : DirectedGraph V E) :
     G.toUltragraph.source = G.source := rfl
+
 @[simp, grind =] theorem toUltragraph_range (G : DirectedGraph V E) (e : E) :
     G.toUltragraph.range e = {G.range e} := rfl
+
 theorem mem_toUltragraph_emitted (G : DirectedGraph V E) {A : Set V} {e : E} :
     e ∈ G.toUltragraph.emitted A ↔ G.source e ∈ A := Iff.rfl
+
 theorem toUltragraph_isPath_iff (G : DirectedGraph V E) {l : List E} :
     G.toUltragraph.IsPath l ↔ ∀ i (hi : i + 1 < l.length), G.source l[i + 1] = G.range l[i] := by
   simp [Ultragraph.isPath_def]
+
 @[simp, grind =] theorem toUltragraph_pathRange (G : DirectedGraph V E) {l : List E}
     (hne : l ≠ []) : G.toUltragraph.pathRange l hne = {G.range (l.getLast hne)} := by
   simp [Ultragraph.pathRange_def]
+
 @[simp, grind =] theorem toUltragraph_pathSource (G : DirectedGraph V E) {l : List E}
     (hne : l ≠ []) : G.toUltragraph.pathSource l hne = G.source (l.head hne) := by
   simp [Ultragraph.pathSource_def]
 
 /-- A vertex `v` in `G` is a *sink* if no edge has source `v`. -/
 @[expose] def IsSink (G : DirectedGraph V E) (v : V) : Prop := ∀ e : E, G.source e ≠ v
+
 theorem isSink_def (G : DirectedGraph V E) (v : V) :
     G.IsSink v ↔ ∀ e : E, G.source e ≠ v := Iff.rfl
+
 theorem isSink_iff_toUltragraph (G : DirectedGraph V E) (v : V) :
     G.IsSink v ↔ G.toUltragraph.IsSink v := by simp [IsSink, Ultragraph.isSink_iff]
 
 /-- A directed graph `G` *has no sinks* if every vertex is the source of at least one edge. -/
 @[expose] def HasNoSinks (G : DirectedGraph V E) : Prop := ∀ v : V, ∃ e : E, G.source e = v
+
 theorem hasNoSinks_def (G : DirectedGraph V E) :
     G.HasNoSinks ↔ ∀ v : V, ∃ e : E, G.source e = v := Iff.rfl
+
 theorem hasNoSinks_iff_toUltragraph (G : DirectedGraph V E) :
     G.HasNoSinks ↔ G.toUltragraph.HasNoSinks := by
   rw [hasNoSinks_def, Ultragraph.hasNoSinks_def]
   simp only [Set.Nonempty, mem_toUltragraph_emitted, mem_singleton_iff]
+
 theorem hasNoSinks_iff_not_isSink (G : DirectedGraph V E) :
     G.HasNoSinks ↔ ∀ v : V, ¬ G.IsSink v := by simp [HasNoSinks, IsSink]
 
 /-- A directed graph `G` is *row-finite* if every vertex emits only finitely many edges. -/
 @[expose] def IsRowFinite (G : DirectedGraph V E) : Prop := ∀ v : V, {e : E | G.source e = v}.Finite
+
 theorem isRowFinite_def (G : DirectedGraph V E) :
     G.IsRowFinite ↔ ∀ v : V, {e : E | G.source e = v}.Finite := Iff.rfl
+
 theorem isRowFinite_iff_emitted_finite (G : DirectedGraph V E) :
     G.IsRowFinite ↔ ∀ v : V, (G.toUltragraph.emitted {v}).Finite :=
   forall_congr' fun v ↦
@@ -119,18 +133,23 @@ theorem isRowFinite_iff_emitted_finite (G : DirectedGraph V E) :
 finitely many edges. -/
 @[expose] def IsLocallyFinite (G : DirectedGraph V E) : Prop :=
   G.IsRowFinite ∧ ∀ v : V, {e : E | G.range e = v}.Finite
+
 theorem isLocallyFinite_def (G : DirectedGraph V E) :
     G.IsLocallyFinite ↔ G.IsRowFinite ∧ ∀ v : V, {e : E | G.range e = v}.Finite := Iff.rfl
+
 /-- Every locally finite directed graph is row-finite. -/
 theorem IsLocallyFinite.isRowFinite {G : DirectedGraph V E} (h : G.IsLocallyFinite) :
     G.IsRowFinite := h.1
 
 /-- A directed graph `G` is *finite* if both its vertex type and edge type are finite. -/
 @[expose] def IsFinite (_G : DirectedGraph V E) : Prop := Finite V ∧ Finite E
+
 theorem isFinite_def (G : DirectedGraph V E) : G.IsFinite ↔ Finite V ∧ Finite E := Iff.rfl
+
 /-- Every finite directed graph is locally finite. -/
 theorem IsFinite.isLocallyFinite {G : DirectedGraph V E} (h : G.IsFinite) : G.IsLocallyFinite :=
   have := h.2; ⟨fun _ ↦ Set.toFinite _, fun _ ↦ Set.toFinite _⟩
+
 /-- Every finite directed graph is row-finite. -/
 theorem IsFinite.isRowFinite {G : DirectedGraph V E} (h : G.IsFinite) : G.IsRowFinite :=
   h.isLocallyFinite.isRowFinite
@@ -140,14 +159,17 @@ theorem exists_isRowFinite_not_isLocallyFinite :
     ∃ G : DirectedGraph ℕ ℕ, G.IsRowFinite ∧ ¬ G.IsLocallyFinite :=
   ⟨⟨id, fun _ ↦ 0⟩, fun v ↦ (Set.finite_singleton v).subset fun _ he ↦ he, fun h ↦
     Set.infinite_univ ((by ext; simp : (Set.univ : Set ℕ) = {_e : ℕ | (0 : ℕ) = 0}) ▸ h.2 0)⟩
+
 /-- Witness separating locally finite directed graphs from finite directed graphs. -/
 theorem exists_isLocallyFinite_not_isFinite :
     ∃ G : DirectedGraph ℕ ℕ, G.IsLocallyFinite ∧ ¬ G.IsFinite :=
   ⟨⟨id, id⟩, ⟨fun v ↦ (Set.finite_singleton v).subset fun _ he ↦ he, fun v ↦
     (Set.finite_singleton v).subset fun _ he ↦ he⟩, fun h ↦ have := h.1; _root_.not_finite ℕ⟩
+
 /-- Non-vacuity witness for finite directed graphs on `Bool`. -/
 theorem exists_isFinite : ∃ G : DirectedGraph Bool Bool, G.IsFinite :=
   ⟨⟨id, id⟩, inferInstance, inferInstance⟩
+
 /-- Intended-domain witness for infinite row-finite directed graphs without sinks. -/
 theorem exists_isRowFinite_hasNoSinks_not_isFinite :
     ∃ G : DirectedGraph ℕ ℕ, G.IsRowFinite ∧ G.HasNoSinks ∧ ¬ G.IsFinite :=
@@ -170,16 +192,20 @@ namespace Subgraph
     DirectedGraph H.verts H.edges where
   source e := ⟨G.source e.1, H.source_mem e.2⟩
   range e := ⟨G.range e.1, H.range_mem e.2⟩
+
 @[simp, grind =] theorem toDirectedGraph_source {G : DirectedGraph V E} (H : G.Subgraph)
     (e : H.edges) : ((H.toDirectedGraph.source e : H.verts) : V) = G.source e.1 := rfl
+
 @[simp, grind =] theorem toDirectedGraph_range {G : DirectedGraph V E} (H : G.Subgraph)
     (e : H.edges) : ((H.toDirectedGraph.range e : H.verts) : V) = G.range e.1 := rfl
 
 /-- A subgraph `H` is *finite* if both its vertex set and its edge set are finite. -/
 @[expose] def IsFinite {G : DirectedGraph V E} (H : G.Subgraph) : Prop :=
   H.verts.Finite ∧ H.edges.Finite
+
 theorem isFinite_def {G : DirectedGraph V E} (H : G.Subgraph) :
     H.IsFinite ↔ H.verts.Finite ∧ H.edges.Finite := Iff.rfl
+
 /-- A finite subgraph determines a finite directed graph on its vertex and edge subtypes. -/
 theorem IsFinite.toDirectedGraph_isFinite {G : DirectedGraph V E} {H : G.Subgraph}
     (h : H.IsFinite) : H.toDirectedGraph.IsFinite := ⟨h.1.to_subtype, h.2.to_subtype⟩
@@ -190,10 +216,13 @@ theorem IsFinite.toDirectedGraph_isFinite {G : DirectedGraph V E} {H : G.Subgrap
   edges := (F : Set E)
   source_mem {e} he := Or.inl ⟨e, he, rfl⟩
   range_mem {e} he := Or.inr ⟨e, he, rfl⟩
+
 @[simp, grind =] theorem ofFinset_edges (G : DirectedGraph V E) (F : Finset E) :
     (ofFinset G F).edges = F := rfl
+
 @[simp, grind =] theorem ofFinset_verts (G : DirectedGraph V E) (F : Finset E) :
     (ofFinset G F).verts = (G.source '' (F : Set E)) ∪ (G.range '' (F : Set E)) := rfl
+
 /-- Every subgraph generated by a `Finset` of edges is finite. -/
 theorem ofFinset_isFinite (G : DirectedGraph V E) (F : Finset E) : (ofFinset G F).IsFinite :=
   ⟨(F.finite_toSet.image G.source).union (F.finite_toSet.image G.range), F.finite_toSet⟩
@@ -268,8 +297,10 @@ is row-finite. -/
 
 @[simp, grind =] theorem infPathEquiv_inf (hrf : G.IsRowFinite) (γ : G.toUltragraph.InfPath) :
     G.infPathEquiv hrf (.inf γ) = γ := rfl
+
 @[simp, grind =] theorem infPathEquiv_symm_apply (hrf : G.IsRowFinite)
     (γ : G.toUltragraph.InfPath) : (G.infPathEquiv hrf).symm γ = .inf γ := rfl
+
 /-- Every shift point of a row-finite directed graph is `.inf (G.infPathEquiv hrf x)`. -/
 theorem eq_inf_infPathEquiv (hrf : G.IsRowFinite) (x : G.toUltragraph.ShiftPoint) :
     x = .inf (G.infPathEquiv hrf x) := ((G.infPathEquiv hrf).symm_apply_apply x).symm
@@ -277,19 +308,25 @@ theorem eq_inf_infPathEquiv (hrf : G.IsRowFinite) (x : G.toUltragraph.ShiftPoint
 /-- The `i`-th edge of a shift point `x` in a row-finite directed graph. -/
 @[expose] def edgeAt (hrf : G.IsRowFinite) (x : G.toUltragraph.ShiftPoint) (i : ℕ) : E :=
   (G.infPathEquiv hrf x).1 i
+
 theorem edgeAt_def (hrf : G.IsRowFinite) (x : G.toUltragraph.ShiftPoint) (i : ℕ) :
     G.edgeAt hrf x i = (G.infPathEquiv hrf x).1 i := rfl
+
 @[simp, grind =] theorem edgeAt_inf (hrf : G.IsRowFinite) (γ : G.toUltragraph.InfPath) (i : ℕ) :
     G.edgeAt hrf (.inf γ) i = γ.1 i := rfl
+
 theorem edgeAt?_eq_some_edgeAt (hrf : G.IsRowFinite) (x : G.toUltragraph.ShiftPoint) (i : ℕ) :
     x.edgeAt? i = some (G.edgeAt hrf x i) := by rw [G.eq_inf_infPathEquiv hrf x]; simp
+
 theorem prefixList_eq_ofFn_edgeAt (hrf : G.IsRowFinite) (x : G.toUltragraph.ShiftPoint) (n : ℕ) :
     x.prefixList n = List.ofFn fun i : Fin n ↦ G.edgeAt hrf x i := by
   rw [G.eq_inf_infPathEquiv hrf x]; simp
+
 /-- Consecutive edges of a shift point satisfy the directed-graph adjacency relation. -/
 theorem edgeAt_step (hrf : G.IsRowFinite) (x : G.toUltragraph.ShiftPoint) (i : ℕ) :
     G.source (G.edgeAt hrf x (i + 1)) = G.range (G.edgeAt hrf x i) := by
   simpa [edgeAt_def] using (G.infPathEquiv hrf x).2 i
+
 /-- Two shift points of a row-finite directed graph with identical edges at all coordinates are
 equal. -/
 theorem edgeAt_ext (hrf : G.IsRowFinite) {x y : G.toUltragraph.ShiftPoint}
@@ -299,10 +336,13 @@ theorem edgeAt_ext (hrf : G.IsRowFinite) {x y : G.toUltragraph.ShiftPoint}
 /-- The edge cylinder `C_β = {x | x₀ ⋯ x_{|β|-1} = β}` associated to a finite edge word `β`. -/
 @[expose] def edgeCylinder (β : List E) : Set G.toUltragraph.ShiftPoint :=
   {x | x.prefixList β.length = β}
+
 theorem edgeCylinder_def (β : List E) :
     G.edgeCylinder β = {x | x.prefixList β.length = β} := rfl
+
 @[simp, grind =] theorem mem_edgeCylinder {β : List E} {x : G.toUltragraph.ShiftPoint} :
     x ∈ G.edgeCylinder β ↔ x.prefixList β.length = β := Iff.rfl
+
 theorem mem_edgeCylinder_iff_edgeAt (hrf : G.IsRowFinite) {β : List E}
     {x : G.toUltragraph.ShiftPoint} :
     x ∈ G.edgeCylinder β ↔ ∀ (i : ℕ) (hi : i < β.length), G.edgeAt hrf x i = β[i] := by
@@ -375,6 +415,7 @@ theorem isClopen_edgeCylinder (β : List E) : IsClopen (G.edgeCylinder β) := by
 /-- Every edge cylinder `G.edgeCylinder β` is open in `G.toUltragraph.ShiftPoint`. -/
 theorem isOpen_edgeCylinder (β : List E) : IsOpen (G.edgeCylinder β) :=
   (G.isClopen_edgeCylinder β).isOpen
+
 /-- Every edge cylinder `G.edgeCylinder β` is closed in `G.toUltragraph.ShiftPoint`. -/
 theorem isClosed_edgeCylinder (β : List E) : IsClosed (G.edgeCylinder β) :=
   (G.isClopen_edgeCylinder β).isClosed
@@ -438,6 +479,7 @@ one-sided edge shift `SymbolicDynamics.FullShift.oneSidedEdgeShift G.source G.ra
 @[simp, grind =] theorem shiftPointHomeomorphEdgeShift_apply [TopologicalSpace E]
     [DiscreteTopology E] (hrf : G.IsRowFinite) (x : G.toUltragraph.ShiftPoint) (i : ℕ) :
     (G.shiftPointHomeomorphEdgeShift hrf x).1 i = G.edgeAt hrf x i := rfl
+
 @[simp, grind =] theorem edgeAt_shiftPointHomeomorphEdgeShift_symm [TopologicalSpace E]
     [DiscreteTopology E] (hrf : G.IsRowFinite)
     (y : ↥(SymbolicDynamics.FullShift.oneSidedEdgeShift G.source G.range)) (i : ℕ) :
@@ -512,14 +554,17 @@ diagonal and `2 ^ (-(i + 1))` at the first differing 0-indexed coordinate `i`. -
 @[expose] noncomputable def stdEdgeDist (x y : G.toUltragraph.ShiftPoint) : ℝ := by
   classical exact if h : ∃ i : ℕ, x.edgeAt? i ≠ y.edgeAt? i then
     (1 / 2 : ℝ) ^ (Nat.find h + 1) else 0
+
 theorem stdEdgeDist_def (x y : G.toUltragraph.ShiftPoint) :
     G.stdEdgeDist x y = by
       classical exact if h : ∃ i : ℕ, x.edgeAt? i ≠ y.edgeAt? i then
         (1 / 2 : ℝ) ^ (Nat.find h + 1) else 0 := rfl
+
 /-- Reflexivity (`stdEdgeDist x x = 0`) of the standard edge-shift ultrametric. -/
 @[simp] theorem stdEdgeDist_self (x : G.toUltragraph.ShiftPoint) : G.stdEdgeDist x x = 0 := by
   classical
   unfold stdEdgeDist; simp
+
 /-- Symmetry of the standard edge-shift ultrametric. -/
 theorem stdEdgeDist_comm (x y : G.toUltragraph.ShiftPoint) :
     G.stdEdgeDist x y = G.stdEdgeDist y x := by
@@ -532,6 +577,7 @@ theorem stdEdgeDist_comm (x y : G.toUltragraph.ShiftPoint) :
     simp [h, h', hfind]
   · have h' : ¬ ∃ i : ℕ, y.edgeAt? i ≠ x.edgeAt? i := fun ⟨i, hi⟩ ↦ h ⟨i, hi.symm⟩
     simp [h, h']
+
 /-- Nonnegativity of the standard edge-shift ultrametric. -/
 theorem stdEdgeDist_nonneg (x y : G.toUltragraph.ShiftPoint) : 0 ≤ G.stdEdgeDist x y := by
   classical
@@ -652,11 +698,13 @@ noncomputable def stdEdgeMetricSpace (hrf : G.IsRowFinite) :
 
 @[simp] theorem stdEdgeMetricSpace_dist (hrf : G.IsRowFinite) (x y : G.toUltragraph.ShiftPoint) :
     @dist _ (G.stdEdgeMetricSpace hrf).toDist x y = G.stdEdgeDist x y := rfl
+
 /-- The topology induced by `stdEdgeMetricSpace` agrees definitionally with
 `G.toUltragraph.instTopologicalSpaceShiftPoint`. -/
 theorem stdEdgeMetricSpace_toTopologicalSpace (hrf : G.IsRowFinite) :
     (G.stdEdgeMetricSpace hrf).toPseudoMetricSpace.toUniformSpace.toTopologicalSpace =
       G.toUltragraph.instTopologicalSpaceShiftPoint := rfl
+
 /-- The standard edge-shift metric `stdEdgeMetricSpace` satisfies the ultrametric inequality. -/
 theorem isUltrametricDist_stdEdgeMetricSpace (hrf : G.IsRowFinite) :
     @IsUltrametricDist G.toUltragraph.ShiftPoint (G.stdEdgeMetricSpace hrf).toDist :=
@@ -668,6 +716,7 @@ theorem isUltrametricDist_stdEdgeMetricSpace (hrf : G.IsRowFinite) :
     (x y : G.toUltragraph.ShiftPoint) : ℝ :=
   ∑' i : ℕ, (1 / 2 : ℝ) ^ (i + 1) *
     |(1 : ℝ) / ((h (G.edgeAt hrf x i) : ℕ) : ℝ) - 1 / ((h (G.edgeAt hrf y i) : ℕ) : ℝ)|
+
 theorem gurevichDist_def (hrf : G.IsRowFinite) (h : E ↪ ℕ+) (x y : G.toUltragraph.ShiftPoint) :
     G.gurevichDist hrf h x y = ∑' i : ℕ, (1 / 2 : ℝ) ^ (i + 1) *
       |(1 : ℝ) / ((h (G.edgeAt hrf x i) : ℕ) : ℝ) - 1 / ((h (G.edgeAt hrf y i) : ℕ) : ℝ)| := rfl
@@ -700,10 +749,12 @@ theorem summable_gurevichTerm (hrf : G.IsRowFinite) (h : E ↪ ℕ+)
 /-- Reflexivity (`gurevichDist hrf h x x = 0`) of the Gurevich metric. -/
 @[simp] theorem gurevichDist_self (hrf : G.IsRowFinite) (h : E ↪ ℕ+)
     (x : G.toUltragraph.ShiftPoint) : G.gurevichDist hrf h x x = 0 := by simp [gurevichDist]
+
 /-- Symmetry of the Gurevich metric. -/
 theorem gurevichDist_comm (hrf : G.IsRowFinite) (h : E ↪ ℕ+)
     (x y : G.toUltragraph.ShiftPoint) : G.gurevichDist hrf h x y = G.gurevichDist hrf h y x := by
   simp only [gurevichDist_def, abs_sub_comm]
+
 /-- Nonnegativity of the Gurevich metric. -/
 theorem gurevichDist_nonneg (hrf : G.IsRowFinite) (h : E ↪ ℕ+)
     (x y : G.toUltragraph.ShiftPoint) : 0 ≤ G.gurevichDist hrf h x y :=
@@ -820,6 +871,7 @@ noncomputable def gurevichMetricSpace (hrf : G.IsRowFinite) (h : E ↪ ℕ+) :
 @[simp] theorem gurevichMetricSpace_dist (hrf : G.IsRowFinite) (h : E ↪ ℕ+)
     (x y : G.toUltragraph.ShiftPoint) :
     @dist _ (G.gurevichMetricSpace hrf h).toDist x y = G.gurevichDist hrf h x y := rfl
+
 /-- The topology induced by `gurevichMetricSpace` agrees definitionally with
 `G.toUltragraph.instTopologicalSpaceShiftPoint`. -/
 theorem gurevichMetricSpace_toTopologicalSpace (hrf : G.IsRowFinite) (h : E ↪ ℕ+) :

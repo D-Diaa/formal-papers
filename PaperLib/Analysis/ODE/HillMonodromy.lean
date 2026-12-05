@@ -77,8 +77,11 @@ private def mkMat2 (a b c d : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦ match i, j with | 0, 0 => a | 0, 1 => b | 1, 0 => c | 1, 1 => d
 
 @[simp] private lemma mkMat2_zero_zero (a b c d : ℝ) : mkMat2 a b c d 0 0 = a := rfl
+
 @[simp] private lemma mkMat2_zero_one (a b c d : ℝ) : mkMat2 a b c d 0 1 = b := rfl
+
 @[simp] private lemma mkMat2_one_zero (a b c d : ℝ) : mkMat2 a b c d 1 0 = c := rfl
+
 @[simp] private lemma mkMat2_one_one (a b c d : ℝ) : mkMat2 a b c d 1 1 = d := rfl
 
 private lemma contDiff_deriv_of_infty {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) :
@@ -213,6 +216,7 @@ noncomputable def canonicalHillBasis (L : ℝ → ℝ) (hL : ContDiff ℝ ∞ L)
 @[simp, grind =] theorem canonicalHillBasis_ψ₁_apply (L : ℝ → ℝ) (hL : ContDiff ℝ ∞ L) (x : ℝ) :
     (canonicalHillBasis L hL).ψ₁ x =
       TauCeti.dysonSeriesLeft (Matrix.hillCompanionMatrix L) x 0 0 := by rfl
+
 @[simp, grind =] theorem canonicalHillBasis_ψ₂_apply (L : ℝ → ℝ) (hL : ContDiff ℝ ∞ L) (x : ℝ) :
     (canonicalHillBasis L hL).ψ₂ x =
       TauCeti.dysonSeriesLeft (Matrix.hillCompanionMatrix L) x 0 1 := by rfl
@@ -233,10 +237,13 @@ noncomputable def canonicalHillBasis (L : ℝ → ℝ) (hL : ContDiff ℝ ∞ L)
 
 theorem canonicalHillBasis_ψ₁_zero (L : ℝ → ℝ) (hL : ContDiff ℝ ∞ L) :
     (canonicalHillBasis L hL).ψ₁ 0 = 1 := by simp
+
 theorem canonicalHillBasis_ψ₂_zero (L : ℝ → ℝ) (hL : ContDiff ℝ ∞ L) :
     (canonicalHillBasis L hL).ψ₂ 0 = 0 := by simp
+
 theorem deriv_canonicalHillBasis_ψ₁_zero (L : ℝ → ℝ) (hL : ContDiff ℝ ∞ L) :
     deriv (canonicalHillBasis L hL).ψ₁ 0 = 0 := by simp
+
 theorem deriv_canonicalHillBasis_ψ₂_zero (L : ℝ → ℝ) (hL : ContDiff ℝ ∞ L) :
     deriv (canonicalHillBasis L hL).ψ₂ 0 = 1 := by simp
 
@@ -256,10 +263,13 @@ theorem wronskianMatrix_coe_def {L : ℝ → ℝ} (Ψ : HillBasis L) (x : ℝ) :
 
 @[simp, grind =] theorem wronskianMatrix_zero_zero {L : ℝ → ℝ} (Ψ : HillBasis L) (x : ℝ) :
     wronskianMatrix Ψ x 0 0 = Ψ.ψ₁ x := by rfl
+
 @[simp, grind =] theorem wronskianMatrix_zero_one {L : ℝ → ℝ} (Ψ : HillBasis L) (x : ℝ) :
     wronskianMatrix Ψ x 0 1 = deriv Ψ.ψ₁ x := by rfl
+
 @[simp, grind =] theorem wronskianMatrix_one_zero {L : ℝ → ℝ} (Ψ : HillBasis L) (x : ℝ) :
     wronskianMatrix Ψ x 1 0 = Ψ.ψ₂ x := by rfl
+
 @[simp, grind =] theorem wronskianMatrix_one_one {L : ℝ → ℝ} (Ψ : HillBasis L) (x : ℝ) :
     wronskianMatrix Ψ x 1 1 = deriv Ψ.ψ₂ x := by rfl
 
@@ -373,6 +383,7 @@ noncomputable instance instMulActionSL2HillBasis (L : ℝ → ℝ) :
 
 @[simp, grind =] theorem smul_ψ₁ {L : ℝ → ℝ} (S : SL(2, ℝ)) (Ψ : HillBasis L) (x : ℝ) :
     (S • Ψ).ψ₁ x = S 0 0 * Ψ.ψ₁ x + S 0 1 * Ψ.ψ₂ x := by rfl
+
 @[simp, grind =] theorem smul_ψ₂ {L : ℝ → ℝ} (S : SL(2, ℝ)) (Ψ : HillBasis L) (x : ℝ) :
     (S • Ψ).ψ₂ x = S 1 0 * Ψ.ψ₁ x + S 1 1 * Ψ.ψ₂ x := by rfl
 
@@ -484,6 +495,7 @@ def hillBasisOfWronskianOne {ψ₁ ψ₂ : ℝ → ℝ} (hψ₁ : ContDiff ℝ �
 @[simp, grind =] theorem hillBasisOfWronskianOne_ψ₁ {ψ₁ ψ₂ : ℝ → ℝ} (hψ₁ : ContDiff ℝ ∞ ψ₁)
     (hψ₂ : ContDiff ℝ ∞ ψ₂) (hw : ∀ x : ℝ, ψ₁ x * deriv ψ₂ x - deriv ψ₁ x * ψ₂ x = 1) :
     (hillBasisOfWronskianOne hψ₁ hψ₂ hw).ψ₁ = ψ₁ := by rfl
+
 @[simp, grind =] theorem hillBasisOfWronskianOne_ψ₂ {ψ₁ ψ₂ : ℝ → ℝ} (hψ₁ : ContDiff ℝ ∞ ψ₁)
     (hψ₂ : ContDiff ℝ ∞ ψ₂) (hw : ∀ x : ℝ, ψ₁ x * deriv ψ₂ x - deriv ψ₁ x * ψ₂ x = 1) :
     (hillBasisOfWronskianOne hψ₁ hψ₂ hw).ψ₂ = ψ₂ := by rfl
@@ -550,6 +562,7 @@ def HillBasis.shift {L : ℝ → ℝ} (Ψ : HillBasis L) {T : ℝ} (hper : Funct
 
 @[simp, grind =] theorem HillBasis.shift_ψ₁ {L : ℝ → ℝ} (Ψ : HillBasis L) {T : ℝ}
     (hper : Function.Periodic L T) (x : ℝ) : (Ψ.shift hper).ψ₁ x = Ψ.ψ₁ (x + T) := by rfl
+
 @[simp, grind =] theorem HillBasis.shift_ψ₂ {L : ℝ → ℝ} (Ψ : HillBasis L) {T : ℝ}
     (hper : Function.Periodic L T) (x : ℝ) : (Ψ.shift hper).ψ₂ x = Ψ.ψ₂ (x + T) := by rfl
 
@@ -754,6 +767,7 @@ noncomputable def HillBasis.pullback {L : ℝ → ℝ} (Ψ : HillBasis L) {f : �
 @[simp, grind =] theorem HillBasis.pullback_ψ₁ {L : ℝ → ℝ} (Ψ : HillBasis L) {f : ℝ → ℝ}
     (hf : ContDiff ℝ ∞ f) (hf' : ∀ x : ℝ, 0 < deriv f x) (x : ℝ) :
     (Ψ.pullback hf hf').ψ₁ x = Ψ.ψ₁ (f x) / Real.sqrt (deriv f x) := by rfl
+
 @[simp, grind =] theorem HillBasis.pullback_ψ₂ {L : ℝ → ℝ} (Ψ : HillBasis L) {f : ℝ → ℝ}
     (hf : ContDiff ℝ ∞ f) (hf' : ∀ x : ℝ, 0 < deriv f x) (x : ℝ) :
     (Ψ.pullback hf hf').ψ₂ x = Ψ.ψ₂ (f x) / Real.sqrt (deriv f x) := by rfl
@@ -816,6 +830,7 @@ def freeHillBasis : HillBasis (fun _ ↦ 0) where
   wronskian_eq_one _ := by simp
 
 @[simp, grind =] theorem freeHillBasis_ψ₁ (x : ℝ) : freeHillBasis.ψ₁ x = 1 := by rfl
+
 @[simp, grind =] theorem freeHillBasis_ψ₂ (x : ℝ) : freeHillBasis.ψ₂ x = x := by rfl
 
 /-- Explicit parabolic Jordan-block entries of `freeHillBasis.monodromyMatrix T`. -/
@@ -850,6 +865,7 @@ noncomputable def harmonicHillBasis : HillBasis (fun _ ↦ 1) where
 
 @[simp, grind =] theorem harmonicHillBasis_ψ₁ (x : ℝ) :
     harmonicHillBasis.ψ₁ x = Real.cos x := by rfl
+
 @[simp, grind =] theorem harmonicHillBasis_ψ₂ (x : ℝ) :
     harmonicHillBasis.ψ₂ x = Real.sin x := by rfl
 

@@ -78,15 +78,19 @@ noncomputable def eval {α : Type u} {X : Type*} [VirtualBiquandle X] (f : α �
 /-- Evaluation of `Term.eval f` on a variable `Term.var a`. -/
 @[simp] theorem eval_var {α : Type u} {X : Type*} [VirtualBiquandle X] (f : α → X) (a : α) :
     eval f (var a) = f a := rfl
+
 /-- Evaluation of `Term.eval f` on `Term.over t₁ t₂`. -/
 @[simp] theorem eval_over {α : Type u} {X : Type*} [VirtualBiquandle X] (f : α → X)
     (t₁ t₂ : Term α) : eval f (over t₁ t₂) = overAct (eval f t₁) (eval f t₂) := rfl
+
 /-- Evaluation of `Term.eval f` on `Term.under t₁ t₂`. -/
 @[simp] theorem eval_under {α : Type u} {X : Type*} [VirtualBiquandle X] (f : α → X)
     (t₁ t₂ : Term α) : eval f (under t₁ t₂) = underAct (eval f t₁) (eval f t₂) := rfl
+
 /-- Evaluation of `Term.eval f` on `Term.unary t`. -/
 @[simp] theorem eval_unary {α : Type u} {X : Type*} [VirtualBiquandle X] (f : α → X)
     (t : Term α) : eval f (unary t) = unaryAct (eval f t) := rfl
+
 /-- Evaluation of `Term.eval f` on `Term.unaryInv t`. -/
 @[simp] theorem eval_unaryInv {α : Type u} {X : Type*} [VirtualBiquandle X] (f : α → X)
     (t : Term α) : eval f (unaryInv t) = Biquandle.unaryInv (eval f t) := rfl
@@ -265,12 +269,15 @@ instance instVirtualBiquandle : VirtualBiquandle (FreeVirtual α) where
 /-- Formula for `overAct` on formal term classes in `FreeVirtual α`. -/
 @[simp, grind =] theorem overAct_mkQ (t₁ t₂ : Term α) :
     overAct (mkQ t₁) (mkQ t₂) = mkQ (.over t₁ t₂) := rfl
+
 /-- Formula for `underAct` on formal term classes in `FreeVirtual α`. -/
 @[simp, grind =] theorem underAct_mkQ (t₁ t₂ : Term α) :
     underAct (mkQ t₁) (mkQ t₂) = mkQ (.under t₁ t₂) := rfl
+
 /-- Formula for `unaryAct` on a formal term class in `FreeVirtual α`. -/
 @[simp, grind =] theorem unaryAct_mkQ (t : Term α) :
     unaryAct (mkQ t) = mkQ (.unary t) := rfl
+
 /-- Formula for `unaryInv` on a formal term class in `FreeVirtual α`. -/
 @[simp, grind =] theorem unaryInv_mkQ (t : Term α) :
     unaryInv (mkQ t) = mkQ (.unaryInv t) := rfl

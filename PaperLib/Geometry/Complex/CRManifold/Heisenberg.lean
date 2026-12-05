@@ -85,10 +85,13 @@ noncomputable def euclidCoordsDiffeomorph (n : ℕ) (k : ℕ∞ω) :
 /-- Definitional unfolding of `euclidCoordsDiffeomorph`. -/
 theorem euclidCoordsDiffeomorph_def (n : ℕ) (k : ℕ∞ω) :
     (euclidCoordsDiffeomorph n k).toEquiv = (euclidCoords n).toEquiv := rfl
+
 @[simp, grind =] theorem euclidCoordsDiffeomorph_apply (n : ℕ) (k : ℕ∞ω) (p : CRHeisenberg n) :
     euclidCoordsDiffeomorph n k p = euclidCoords n p := rfl
+
 @[simp, grind =] theorem euclidCoordsDiffeomorph_symm_apply (n : ℕ) (k : ℕ∞ω) (v : EuclidH n) :
     (euclidCoordsDiffeomorph n k).symm v = (euclidCoords n).symm v := rfl
+
 @[simp] theorem euclidCoordsDiffeomorph_toHomeomorph (n : ℕ) (k : ℕ∞ω) :
     (euclidCoordsDiffeomorph n k).toHomeomorph = euclidCoords n := by ext p; rfl
 
@@ -171,78 +174,110 @@ local notation:max "Euclid3" => EuclideanSpace ℝ (Fin 3)
 /-- Global Euclidean chart structure on `CRHeisenberg 1` modeled on `EuclideanSpace ℝ (Fin 3)`. -/
 @[reducible] noncomputable instance instChartedSpaceOne : ChartedSpace Euclid3 (CRHeisenberg 1) :=
   instChartedSpace 1
+
 /-- `CRHeisenberg 1` is a real-analytic manifold modeled on `EuclideanSpace ℝ (Fin 3)`. -/
 instance instIsManifoldOne : IsManifold 𝓘(ℝ, Euclid3) ω (CRHeisenberg 1) := instIsManifold 1
+
 /-- Group multiplication on `CRHeisenberg 1` is real-analytic (`C^ω`). -/
 instance instContMDiffMulOne : ContMDiffMul 𝓘(ℝ, Euclid3) ω (CRHeisenberg 1) := instContMDiffMul 1
+
 /-- `CRHeisenberg 1` is a real-analytic (`C^ω`) Lie group modeled on `EuclideanSpace ℝ (Fin 3)`. -/
 instance instLieGroupOne : LieGroup 𝓘(ℝ, Euclid3) ω (CRHeisenberg 1) := instLieGroup 1
+
 /-- Point `(z, t)` of `CRHeisenberg 1` with horizontal `z : ℂ` and vertical `t : ℝ`. -/
 noncomputable def mk1 (z : ℂ) (t : ℝ) : CRHeisenberg 1 := ⟨EuclideanSpace.single 0 z, t⟩
+
 theorem mk1_def (z : ℂ) (t : ℝ) : mk1 z t = ⟨EuclideanSpace.single 0 z, t⟩ := rfl
+
 /-- Horizontal complex coordinate `z(p) ∈ ℂ` of `p : CRHeisenberg 1`. -/
 def zCoord (p : CRHeisenberg 1) : ℂ := p.horiz 0
+
 theorem zCoord_def (p : CRHeisenberg 1) : p.zCoord = p.horiz 0 := rfl
+
 @[simp, grind =] theorem zCoord_mk1 (z : ℂ) (t : ℝ) : (mk1 z t).zCoord = z := by
   simp [mk1_def, zCoord_def]
+
 @[simp, grind =] theorem vert_mk1 (z : ℂ) (t : ℝ) : (mk1 z t).vert = t := rfl
+
 @[simp, grind =] theorem mk1_zCoord_vert (p : CRHeisenberg 1) : mk1 p.zCoord p.vert = p := by
   ext i; · (fin_cases i; simp [mk1_def, zCoord_def])
   · rfl
+
 /-- Coordinate extensionality on `CRHeisenberg 1`. -/
 theorem ext1 {p q : CRHeisenberg 1} (hz : p.zCoord = q.zCoord) (ht : p.vert = q.vert) : p = q := by
   rw [← mk1_zCoord_vert p, ← mk1_zCoord_vert q, hz, ht]
+
 @[simp, grind =] theorem zCoord_one : (1 : CRHeisenberg 1).zCoord = 0 := rfl
+
 @[simp, grind =] theorem zCoord_mul (p q : CRHeisenberg 1) :
     (p * q).zCoord = p.zCoord + q.zCoord := rfl
+
 @[simp, grind =] theorem zCoord_inv (p : CRHeisenberg 1) : p⁻¹.zCoord = -p.zCoord := rfl
+
 @[simp, grind =] theorem zCoord_dilation (r : ℝ) (p : CRHeisenberg 1) :
     (dilation r p).zCoord = r • p.zCoord := rfl
+
 /-- Explicit group law `(p * q).vert = p.vert + q.vert + 2 * (p.zCoord * star q.zCoord).im`. -/
 theorem vert_mul_eq_zCoord (p q : CRHeisenberg 1) :
     (p * q).vert = p.vert + q.vert + 2 * (p.zCoord * star q.zCoord).im := by
   rw [mul_vert_eq_sum, Fin.sum_univ_one]
   simp only [zCoord_def, Complex.star_def, Complex.mul_im, Complex.conj_re, Complex.conj_im]; ring
+
 /-- Coordinate formula `koranyiNorm p = √(√(‖p.zCoord‖ ^ 4 + p.vert ^ 2))` on `CRHeisenberg 1`. -/
 theorem koranyiNorm_eq_zCoord (p : CRHeisenberg 1) :
     koranyiNorm p = √(√(‖p.zCoord‖ ^ 4 + p.vert ^ 2)) := by
   rw [koranyiNorm_def, show ‖p.horiz‖ = ‖p.zCoord‖ by
     rw [EuclideanSpace.norm_eq, Fin.sum_univ_one, Real.sqrt_sq (norm_nonneg _), zCoord_def]]
+
 @[simp] theorem coordIdxEquiv_one_inl_inl : coordIdxEquiv 1 (Sum.inl (Sum.inl 0)) = 0 := rfl
+
 @[simp] theorem coordIdxEquiv_one_inl_inr : coordIdxEquiv 1 (Sum.inl (Sum.inr 0)) = 1 := rfl
+
 @[simp] theorem coordIdxEquiv_one_inr : coordIdxEquiv 1 (Sum.inr ()) = 2 := rfl
+
 @[simp, grind =] theorem coords_one_zero (p : CRHeisenberg 1) : coords 1 p 0 = p.zCoord.re := by
   rw [← coordIdxEquiv_one_inl_inl, coords_re, zCoord_def]
+
 @[simp, grind =] theorem coords_one_one (p : CRHeisenberg 1) : coords 1 p 1 = p.zCoord.im := by
   rw [← coordIdxEquiv_one_inl_inr, coords_im, zCoord_def]
+
 @[simp, grind =] theorem coords_one_two (p : CRHeisenberg 1) : coords 1 p 2 = p.vert := by
   rw [← coordIdxEquiv_one_inr, coords_vert]
+
 /-- The **Korányi complex potential** $u(p) = t + i |z|^2$ on `CRHeisenberg 1`. -/
 noncomputable def complexPotential (p : CRHeisenberg 1) : ℂ :=
   (p.vert : ℂ) + Complex.I * (‖p.zCoord‖ ^ 2 : ℝ)
+
 theorem complexPotential_def (p : CRHeisenberg 1) :
     p.complexPotential = (p.vert : ℂ) + Complex.I * (‖p.zCoord‖ ^ 2 : ℝ) := rfl
+
 @[simp, grind =] theorem complexPotential_re (p : CRHeisenberg 1) :
     p.complexPotential.re = p.vert := by simp [complexPotential_def, sq]
+
 @[simp, grind =] theorem complexPotential_im (p : CRHeisenberg 1) :
     p.complexPotential.im = ‖p.zCoord‖ ^ 2 := by simp [complexPotential_def, sq]
+
 @[simp, grind =] theorem complexPotential_mk1 (z : ℂ) (t : ℝ) :
     (mk1 z t).complexPotential = (t : ℂ) + Complex.I * (‖z‖ ^ 2 : ℝ) := by
   simp [complexPotential_def]
+
 @[simp, grind =] theorem complexPotential_one : (1 : CRHeisenberg 1).complexPotential = 0 := by
   simp [complexPotential_def]
+
 /-- Algebraic expansion `p.complexPotential = p.vert + I * (p.zCoord * star p.zCoord)`. -/
 theorem complexPotential_eq_vert_add_mul_conj (p : CRHeisenberg 1) :
     p.complexPotential = (p.vert : ℂ) + Complex.I * (p.zCoord * star p.zCoord) := by
   have hsq : ‖p.zCoord‖ ^ 2 = p.zCoord.re ^ 2 + p.zCoord.im ^ 2 := by
     rw [Complex.norm_eq_sqrt_sq_add_sq, Real.sq_sqrt (by positivity)]
   apply Complex.ext <;> simp [complexPotential_def, hsq, sq]; ring
+
 @[simp, grind =] theorem complexPotential_eq_zero_iff {p : CRHeisenberg 1} :
     p.complexPotential = 0 ↔ p = 1 := by
   refine ⟨fun h ↦ ?_, fun hp ↦ hp ▸ complexPotential_one⟩
   have hre : p.vert = 0 := by simpa using congrArg Complex.re h
   have him : ‖p.zCoord‖ ^ 2 = 0 := by simpa using congrArg Complex.im h
   exact ext1 (by simp [norm_eq_zero.mp (sq_eq_zero_iff.mp him)]) (by simp [hre])
+
 /-- Squared modulus `Complex.normSq p.complexPotential = p.vert ^ 2 + ‖p.zCoord‖ ^ 4`. -/
 theorem normSq_complexPotential (p : CRHeisenberg 1) :
     Complex.normSq p.complexPotential = p.vert ^ 2 + ‖p.zCoord‖ ^ 4 := by
@@ -287,10 +322,13 @@ noncomputable def complexProdDiffeomorph (k : ℕ∞ω) :
         (euclidCoords 1).symm ∘ fun zt : ℂ × ℝ ↦ euclidCoords 1 (mk1 zt.1 zt.2) from
       funext fun _ ↦ ((euclidCoords 1).symm_apply_apply _).symm]
     exact (contMDiff_euclidCoords_symm 1 k).comp (hcd.of_le le_top).contMDiff
+
 theorem complexProdDiffeomorph_def (k : ℕ∞ω) (p : CRHeisenberg 1) :
     complexProdDiffeomorph k p = (p.zCoord, p.vert) := rfl
+
 @[simp, grind =] theorem complexProdDiffeomorph_apply (k : ℕ∞ω) (p : CRHeisenberg 1) :
     complexProdDiffeomorph k p = (p.zCoord, p.vert) := rfl
+
 @[simp, grind =] theorem complexProdDiffeomorph_symm_apply (k : ℕ∞ω) (zt : ℂ × ℝ) :
     (complexProdDiffeomorph k).symm zt = mk1 zt.1 zt.2 := rfl
 
@@ -318,13 +356,16 @@ theorem mdifferentiableAt_iff_differentiableAt_complexProd {F : Type*} [NormedAd
   rw [show f = (fun zt : ℂ × ℝ ↦ f (mk1 zt.1 zt.2)) ∘ complexProdDiffeomorph 1 from
     funext fun q ↦ congrArg f (mk1_zCoord_vert q).symm]
   exact hf.mdifferentiableAt.comp p ((complexProdDiffeomorph 1).mdifferentiable one_ne_zero p)
+
 /-- `zCoord : CRHeisenberg 1 → ℂ` is `C^k` for every smoothness order `k : ℕ∞ω`. -/
 theorem contMDiff_zCoord {k : ℕ∞ω} : ContMDiff 𝓘(ℝ, Euclid3) 𝓘(ℝ, ℂ) k zCoord :=
   contDiff_fst.contMDiff.comp (complexProdDiffeomorph k).contMDiff
+
 /-- `vert : CRHeisenberg 1 → ℝ` is `C^k` for every smoothness order `k : ℕ∞ω`. -/
 theorem contMDiff_vert_one {k : ℕ∞ω} :
     ContMDiff 𝓘(ℝ, Euclid3) 𝓘(ℝ, ℝ) k (CRHeisenberg.vert (n := 1)) :=
   contDiff_snd.contMDiff.comp (complexProdDiffeomorph k).contMDiff
+
 /-- `complexPotential : CRHeisenberg 1 → ℂ` is `C^k` for every smoothness order `k : ℕ∞ω`. -/
 theorem contMDiff_complexPotential {k : ℕ∞ω} :
     ContMDiff 𝓘(ℝ, Euclid3) 𝓘(ℝ, ℂ) k complexPotential := fun p ↦ by
@@ -334,6 +375,7 @@ theorem contMDiff_complexPotential {k : ℕ∞ω} :
     funext zt; simp [complexPotential_eq_vert_add_mul_conj]]
   exact ((Complex.ofRealCLM.contDiff.comp contDiff_snd).add
     (contDiff_const.mul (contDiff_fst.mul (Complex.conjCLE.contDiff.comp contDiff_fst)))).contDiffAt
+
 /-- `p ↦ (p.zCoord, p.vert)` pushes forward `HomogeneousGroup.haarMeasure (CRHeisenberg 1)` to
 product Lebesgue `volume` on `ℂ × ℝ`. -/
 theorem measurePreserving_complexProd :
@@ -363,43 +405,60 @@ variable {n : ℕ}
 /-- Complexified left-invariant horizontal real-part operator $X_j$ on `CRHeisenberg n → ℂ`. -/
 noncomputable def leftXC (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) : ℂ :=
   deriv (fun s : ℝ ↦ f (p * horizBasisRe j s)) 0
+
 /-- Complexified left-invariant horizontal imaginary-part operator $Y_j$ on `CRHeisenberg n → ℂ`. -/
 noncomputable def leftYC (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) : ℂ :=
   deriv (fun s : ℝ ↦ f (p * horizBasisIm j s)) 0
+
 /-- Complexified bi-invariant vertical Reeb operator $T$ on `CRHeisenberg n → ℂ`. -/
 noncomputable def vertTC (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) : ℂ :=
   deriv (fun s : ℝ ↦ f (p * vertBasis s)) 0
+
 /-- Left-invariant $(1, 0)$ CR operator $Z_j = \frac{1}{2}(X_j - i Y_j)$ on `CRHeisenberg n`. -/
 noncomputable def crZ (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) : ℂ :=
   (2 : ℂ)⁻¹ * (leftXC j f p - Complex.I * leftYC j f p)
+
 /-- Left-invariant $(0, 1)$ CR operator $\overline{Z}_j = \frac{1}{2}(X_j + i Y_j)$ on
 `CRHeisenberg n`. -/
 noncomputable def crZBar (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) : ℂ :=
   (2 : ℂ)⁻¹ * (leftXC j f p + Complex.I * leftYC j f p)
+
 /-- Left-invariant $(1, 0)$ CR operator $Z = Z_0$ on `CRHeisenberg 1`. -/
 noncomputable def crZ1 (f : CRHeisenberg 1 → ℂ) (p : CRHeisenberg 1) : ℂ := crZ 0 f p
+
 /-- Left-invariant $(0, 1)$ CR operator $\overline{Z} = \overline{Z}_0$ on `CRHeisenberg 1`. -/
 noncomputable def crZBar1 (f : CRHeisenberg 1 → ℂ) (p : CRHeisenberg 1) : ℂ := crZBar 0 f p
+
 theorem leftXC_def (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     leftXC j f p = deriv (fun s : ℝ ↦ f (p * horizBasisRe j s)) 0 := rfl
+
 theorem leftYC_def (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     leftYC j f p = deriv (fun s : ℝ ↦ f (p * horizBasisIm j s)) 0 := rfl
+
 theorem vertTC_def (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     vertTC f p = deriv (fun s : ℝ ↦ f (p * vertBasis s)) 0 := rfl
+
 theorem crZ_def (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     crZ j f p = (2 : ℂ)⁻¹ * (leftXC j f p - Complex.I * leftYC j f p) := rfl
+
 theorem crZBar_def (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     crZBar j f p = (2 : ℂ)⁻¹ * (leftXC j f p + Complex.I * leftYC j f p) := rfl
+
 theorem crZ1_def (f : CRHeisenberg 1 → ℂ) (p : CRHeisenberg 1) : crZ1 f p = crZ 0 f p := rfl
+
 theorem crZBar1_def (f : CRHeisenberg 1 → ℂ) (p : CRHeisenberg 1) :
     crZBar1 f p = crZBar 0 f p := rfl
+
 @[simp, grind =] theorem crZ_eq_crZ1 (j : Fin 1) (f : CRHeisenberg 1 → ℂ) (p : CRHeisenberg 1) :
     crZ j f p = crZ1 f p := by fin_cases j; rfl
+
 @[simp, grind =] theorem crZBar_eq_crZBar1 (j : Fin 1) (f : CRHeisenberg 1 → ℂ)
     (p : CRHeisenberg 1) : crZBar j f p = crZBar1 f p := by fin_cases j; rfl
+
 /-- Recovery identity `leftXC j f p = crZ j f p + crZBar j f p`. -/
 theorem leftXC_eq_crZ_add_crZBar (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     leftXC j f p = crZ j f p + crZBar j f p := by rw [crZ_def, crZBar_def]; ring
+
 /-- Recovery identity `leftYC j f p = Complex.I * (crZ j f p - crZBar j f p)`. -/
 theorem leftYC_eq_I_mul_crZ_sub_crZBar (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     leftYC j f p = Complex.I * (crZ j f p - crZBar j f p) := by
@@ -416,8 +475,10 @@ private lemma deriv_ofReal_comp_zero (g : ℝ → ℝ) :
 
 @[simp] theorem leftXC_ofReal (j : Fin n) (u : CRHeisenberg n → ℝ) (p : CRHeisenberg n) :
     leftXC j (fun q ↦ (u q : ℂ)) p = (leftX j u p : ℂ) := deriv_ofReal_comp_zero _
+
 @[simp] theorem leftYC_ofReal (j : Fin n) (u : CRHeisenberg n → ℝ) (p : CRHeisenberg n) :
     leftYC j (fun q ↦ (u q : ℂ)) p = (leftY j u p : ℂ) := deriv_ofReal_comp_zero _
+
 @[simp] theorem vertTC_ofReal (u : CRHeisenberg n → ℝ) (p : CRHeisenberg n) :
     vertTC (fun q ↦ (u q : ℂ)) p = (vertT u p : ℂ) := deriv_ofReal_comp_zero _
 
@@ -426,6 +487,7 @@ theorem crZ_ofReal (j : Fin n) (u : CRHeisenberg n → ℝ) (p : CRHeisenberg n)
     crZ j (fun q ↦ (u q : ℂ)) p =
       (2 : ℂ)⁻¹ * ((leftX j u p : ℂ) - Complex.I * (leftY j u p : ℂ)) := by
   rw [crZ_def, leftXC_ofReal, leftYC_ofReal]
+
 /-- Expansion of `crZBar` on a real-valued function `u : CRHeisenberg n → ℝ`. -/
 theorem crZBar_ofReal (j : Fin n) (u : CRHeisenberg n → ℝ) (p : CRHeisenberg n) :
     crZBar j (fun q ↦ (u q : ℂ)) p =
@@ -463,10 +525,12 @@ private lemma cdRe (p : CRHeisenberg n) (j : Fin n) :
     ContDiff ℝ ω (fun s : ℝ ↦ euclidCoords n (p * horizBasisRe j s)) := by
   convert contDiff_euclidCoords_ray p (EuclideanSpace.single j (1 : ℂ)) (2 * (p.horiz j).im)
     using 1; funext s; rw [mul_horizBasisRe]; congr 2; ring
+
 private lemma cdIm (p : CRHeisenberg n) (j : Fin n) :
     ContDiff ℝ ω (fun s : ℝ ↦ euclidCoords n (p * horizBasisIm j s)) := by
   convert contDiff_euclidCoords_ray p (EuclideanSpace.single j Complex.I) (-2 * (p.horiz j).re)
     using 1; funext s; rw [mul_horizBasisIm]; congr 2; ring
+
 private lemma cdVert (p : CRHeisenberg n) :
     ContDiff ℝ ω (fun s : ℝ ↦ euclidCoords n (p * vertBasis s)) := by
   convert contDiff_euclidCoords_ray p 0 1 using 1; funext s; rw [mul_vertBasis]; simp
@@ -498,17 +562,21 @@ variable {n : ℕ}
 theorem leftXC_eq {f g : CRHeisenberg n → ℂ} {p : CRHeisenberg n} (h : f =ᶠ[𝓝 p] g) (j : Fin n) :
     leftXC j f p = leftXC j g p :=
   Filter.EventuallyEq.deriv_eq ((tendsto_curve (by simp) (cdRe p j)).eventually h)
+
 /-- `CRHeisenberg.leftYC j` depends only on the germ of `f` at `p`. -/
 theorem leftYC_eq {f g : CRHeisenberg n → ℂ} {p : CRHeisenberg n} (h : f =ᶠ[𝓝 p] g) (j : Fin n) :
     leftYC j f p = leftYC j g p :=
   Filter.EventuallyEq.deriv_eq ((tendsto_curve (by simp) (cdIm p j)).eventually h)
+
 /-- `CRHeisenberg.vertTC` depends only on the germ of `f` at `p`. -/
 theorem vertTC_eq {f g : CRHeisenberg n → ℂ} {p : CRHeisenberg n} (h : f =ᶠ[𝓝 p] g) :
     vertTC f p = vertTC g p :=
   Filter.EventuallyEq.deriv_eq ((tendsto_curve (by simp) (cdVert p)).eventually h)
+
 /-- `CRHeisenberg.crZ j` depends only on the germ of `f` at `p`. -/
 theorem crZ_eq {f g : CRHeisenberg n → ℂ} {p : CRHeisenberg n} (h : f =ᶠ[𝓝 p] g) (j : Fin n) :
     crZ j f p = crZ j g p := by rw [crZ_def, crZ_def, h.leftXC_eq j, h.leftYC_eq j]
+
 /-- `CRHeisenberg.crZBar j` depends only on the germ of `f` at `p`. -/
 theorem crZBar_eq {f g : CRHeisenberg n → ℂ} {p : CRHeisenberg n} (h : f =ᶠ[𝓝 p] g) (j : Fin n) :
     crZBar j f p = crZBar j g p := by rw [crZBar_def, crZBar_def, h.leftXC_eq j, h.leftYC_eq j]
@@ -524,31 +592,41 @@ local notation "MDiffH1" => MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℝ (Fin 
 
 @[simp] theorem leftXC_const (j : Fin n) (c : ℂ) (p : CRHeisenberg n) :
     leftXC j (fun _ ↦ c) p = 0 := by simp [leftXC_def]
+
 @[simp] theorem leftYC_const (j : Fin n) (c : ℂ) (p : CRHeisenberg n) :
     leftYC j (fun _ ↦ c) p = 0 := by simp [leftYC_def]
+
 @[simp] theorem vertTC_const (c : ℂ) (p : CRHeisenberg n) :
     vertTC (fun _ ↦ c) p = 0 := by simp [vertTC_def]
+
 @[simp] theorem crZ_const (j : Fin n) (c : ℂ) (p : CRHeisenberg n) :
     crZ j (fun _ ↦ c) p = 0 := by simp [crZ_def]
+
 @[simp] theorem crZBar_const (j : Fin n) (c : ℂ) (p : CRHeisenberg n) :
     crZBar j (fun _ ↦ c) p = 0 := by simp [crZBar_def]
+
 @[simp] theorem crZ1_const (c : ℂ) (p : CRHeisenberg 1) : crZ1 (fun _ ↦ c) p = 0 := crZ_const 0 c p
+
 @[simp] theorem crZBar1_const (c : ℂ) (p : CRHeisenberg 1) :
     crZBar1 (fun _ ↦ c) p = 0 := crZBar_const 0 c p
 
 /-- Left-translation invariance of `leftXC j`. -/
 theorem leftXC_comp_mul_left (j : Fin n) (f : CRHeisenberg n → ℂ) (q p : CRHeisenberg n) :
     leftXC j (fun x ↦ f (q * x)) p = leftXC j f (q * p) := by simp only [leftXC_def, mul_assoc]
+
 /-- Left-translation invariance of `leftYC j`. -/
 theorem leftYC_comp_mul_left (j : Fin n) (f : CRHeisenberg n → ℂ) (q p : CRHeisenberg n) :
     leftYC j (fun x ↦ f (q * x)) p = leftYC j f (q * p) := by simp only [leftYC_def, mul_assoc]
+
 /-- Left-translation invariance of `vertTC`. -/
 theorem vertTC_comp_mul_left (f : CRHeisenberg n → ℂ) (q p : CRHeisenberg n) :
     vertTC (fun x ↦ f (q * x)) p = vertTC f (q * p) := by simp only [vertTC_def, mul_assoc]
+
 /-- Left-translation invariance of `crZ j`. -/
 theorem crZ_comp_mul_left (j : Fin n) (f : CRHeisenberg n → ℂ) (q p : CRHeisenberg n) :
     crZ j (fun x ↦ f (q * x)) p = crZ j f (q * p) := by
   rw [crZ_def, leftXC_comp_mul_left, leftYC_comp_mul_left, crZ_def]
+
 /-- Left-translation invariance of `crZBar j`. -/
 theorem crZBar_comp_mul_left (j : Fin n) (f : CRHeisenberg n → ℂ) (q p : CRHeisenberg n) :
     crZBar j (fun x ↦ f (q * x)) p = crZBar j f (q * p) := by
@@ -557,54 +635,69 @@ theorem crZBar_comp_mul_left (j : Fin n) (f : CRHeisenberg n → ℂ) (q p : CRH
 private lemma star_deriv_zero (φ : ℝ → ℂ) :
     star (deriv φ 0) = deriv (fun s : ℝ ↦ star (φ s)) 0 :=
   congrArg (fun L : ℝ →L[ℝ] ℂ ↦ L 1) (Complex.conjCLE.comp_fderiv (x := (0 : ℝ)) (f := φ)).symm
+
 private lemma star_leftXC (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     star (leftXC j f p) = leftXC j (fun q ↦ star (f q)) p := star_deriv_zero _
+
 private lemma star_leftYC (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     star (leftYC j f p) = leftYC j (fun q ↦ star (f q)) p := star_deriv_zero _
 
 /-- Complex conjugation commutes with `vertTC`: $\overline{(T f)(p)} = (T \overline{f})(p)$. -/
 theorem star_vertTC (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     star (vertTC f p) = vertTC (fun q ↦ star (f q)) p := star_deriv_zero _
+
 /-- Conjugation identity $\overline{(Z_j f)(p)} = (\overline{Z}_j \overline{f})(p)$. -/
 theorem star_crZ (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     star (crZ j f p) = crZBar j (fun q ↦ star (f q)) p := by
   rw [crZ_def, crZBar_def, ← star_leftXC, ← star_leftYC]
   simp only [star_mul', star_sub, star_inv₀, star_ofNat, Complex.star_def, Complex.conj_I]; ring
+
 /-- Conjugation identity $\overline{(\overline{Z}_j f)(p)} = (Z_j \overline{f})(p)$. -/
 theorem star_crZBar (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     star (crZBar j f p) = crZ j (fun q ↦ star (f q)) p := by
   rw [crZBar_def, crZ_def, ← star_leftXC, ← star_leftYC]
   simp only [star_mul', star_add, star_inv₀, star_ofNat, Complex.star_def, Complex.conj_I]; ring
+
 theorem star_crZ1 (f : CRHeisenberg 1 → ℂ) (p : CRHeisenberg 1) :
     star (crZ1 f p) = crZBar1 (fun q ↦ star (f q)) p := star_crZ 0 f p
+
 theorem star_crZBar1 (f : CRHeisenberg 1 → ℂ) (p : CRHeisenberg 1) :
     star (crZBar1 f p) = crZ1 (fun q ↦ star (f q)) p := star_crZBar 0 f p
 
 private lemma leftXC_neg (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     leftXC j (fun q ↦ -f q) p = -leftXC j f p := deriv.neg
+
 private lemma leftYC_neg (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     leftYC j (fun q ↦ -f q) p = -leftYC j f p := deriv.neg
+
 theorem vertTC_neg (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     vertTC (fun q ↦ -f q) p = -vertTC f p := deriv.neg
+
 theorem crZ_neg (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     crZ j (fun q ↦ -f q) p = -crZ j f p := by rw [crZ_def, leftXC_neg, leftYC_neg, crZ_def]; ring
+
 theorem crZBar_neg (j : Fin n) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     crZBar j (fun q ↦ -f q) p = -crZBar j f p := by
   rw [crZBar_def, leftXC_neg, leftYC_neg, crZBar_def]; ring
+
 theorem vertTC_const_mul (c : ℂ) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     vertTC (fun q ↦ c * f q) p = c * vertTC f p := deriv_const_mul_field c
+
 /-- `ℂ`-scalar linearity of `crZ j`. -/
 theorem crZ_const_mul (j : Fin n) (c : ℂ) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     crZ j (fun q ↦ c * f q) p = c * crZ j f p := by
   rw [crZ_def, leftXC_def, leftYC_def, deriv_const_mul_field, deriv_const_mul_field, crZ_def,
     leftXC_def, leftYC_def]; ring
+
 /-- `ℂ`-scalar linearity of `crZBar j`. -/
 theorem crZBar_const_mul (j : Fin n) (c : ℂ) (f : CRHeisenberg n → ℂ) (p : CRHeisenberg n) :
     crZBar j (fun q ↦ c * f q) p = c * crZBar j f p := by
   rw [crZBar_def, leftXC_def, leftYC_def, deriv_const_mul_field, deriv_const_mul_field,
     crZBar_def, leftXC_def, leftYC_def]; ring
+
 theorem crZ1_const_mul (c : ℂ) (f : CRHeisenberg 1 → ℂ) (p : CRHeisenberg 1) :
     crZ1 (fun q ↦ c * f q) p = c * crZ1 f p := crZ_const_mul 0 c f p
+
 theorem crZBar1_const_mul (c : ℂ) (f : CRHeisenberg 1 → ℂ) (p : CRHeisenberg 1) :
     crZBar1 (fun q ↦ c * f q) p = c * crZBar1 f p := crZBar_const_mul 0 c f p
 
@@ -614,12 +707,15 @@ variable {f g : CRHeisenberg n → ℂ} {p : CRHeisenberg n}
 private noncomputable def lcDeriv (a b : ℂ) (γ₁ γ₂ : ℝ → CRHeisenberg n)
     (h : CRHeisenberg n → ℂ) : ℂ :=
   a * deriv (fun s : ℝ ↦ h (γ₁ s)) 0 + b * deriv (fun s : ℝ ↦ h (γ₂ s)) 0
+
 private lemma vertTC_eq_lcDeriv (h : CRHeisenberg n → ℂ) :
     vertTC h p = lcDeriv 1 0 (p * vertBasis ·) (p * vertBasis ·) h := by simp [vertTC_def, lcDeriv]
+
 private lemma crZ_eq_lcDeriv (j : Fin n) (h : CRHeisenberg n → ℂ) :
     crZ j h p = lcDeriv (2 : ℂ)⁻¹ (-(2 : ℂ)⁻¹ * Complex.I)
       (p * horizBasisRe j ·) (p * horizBasisIm j ·) h := by
   simp only [crZ_def, leftXC_def, leftYC_def, lcDeriv]; ring
+
 private lemma crZBar_eq_lcDeriv (j : Fin n) (h : CRHeisenberg n → ℂ) :
     crZBar j h p = lcDeriv (2 : ℂ)⁻¹ ((2 : ℂ)⁻¹ * Complex.I)
       (p * horizBasisRe j ·) (p * horizBasisIm j ·) h := by
@@ -659,9 +755,11 @@ private lemma lcDeriv_rules {a b : ℂ} {γ₁ γ₂ : ℝ → CRHeisenberg n} (
 
 private abbrev rulesV (p : CRHeisenberg n) :=
   lcDeriv_rules (a := 1) (b := 0) (p := p) (by simp) (by simp) (cdVert p) (cdVert p)
+
 private abbrev rulesZ (p : CRHeisenberg n) (j : Fin n) :=
   lcDeriv_rules (a := (2 : ℂ)⁻¹) (b := -(2 : ℂ)⁻¹ * Complex.I) (p := p) (by simp) (by simp)
     (cdRe p j) (cdIm p j)
+
 private abbrev rulesZB (p : CRHeisenberg n) (j : Fin n) :=
   lcDeriv_rules (a := (2 : ℂ)⁻¹) (b := (2 : ℂ)⁻¹ * Complex.I) (p := p) (by simp) (by simp)
     (cdRe p j) (cdIm p j)
@@ -670,88 +768,113 @@ private abbrev rulesZB (p : CRHeisenberg n) (j : Fin n) :=
 theorem vertTC_add (hf : MDiffH f p) (hg : MDiffH g p) :
     vertTC (fun q ↦ f q + g q) p = vertTC f p + vertTC g p := by
   simp only [vertTC_eq_lcDeriv]; exact (rulesV p).1 hf hg
+
 /-- Additivity of `crZ j` on functions differentiable at `p`. -/
 theorem crZ_add (j : Fin n) (hf : MDiffH f p) (hg : MDiffH g p) :
     crZ j (fun q ↦ f q + g q) p = crZ j f p + crZ j g p := by
   simp only [crZ_eq_lcDeriv]; exact (rulesZ p j).1 hf hg
+
 /-- Additivity of `crZBar j` on functions differentiable at `p`. -/
 theorem crZBar_add (j : Fin n) (hf : MDiffH f p) (hg : MDiffH g p) :
     crZBar j (fun q ↦ f q + g q) p = crZBar j f p + crZBar j g p := by
   simp only [crZBar_eq_lcDeriv]; exact (rulesZB p j).1 hf hg
+
 theorem vertTC_sub (hf : MDiffH f p) (hg : MDiffH g p) :
     vertTC (fun q ↦ f q - g q) p = vertTC f p - vertTC g p := by
   simp only [vertTC_eq_lcDeriv]; exact (rulesV p).2.1 hf hg
+
 theorem crZ_sub (j : Fin n) (hf : MDiffH f p) (hg : MDiffH g p) :
     crZ j (fun q ↦ f q - g q) p = crZ j f p - crZ j g p := by
   simp only [crZ_eq_lcDeriv]; exact (rulesZ p j).2.1 hf hg
+
 theorem crZBar_sub (j : Fin n) (hf : MDiffH f p) (hg : MDiffH g p) :
     crZBar j (fun q ↦ f q - g q) p = crZBar j f p - crZBar j g p := by
   simp only [crZBar_eq_lcDeriv]; exact (rulesZB p j).2.1 hf hg
+
 /-- Leibniz product rule for `vertTC` on functions differentiable at `p`. -/
 theorem vertTC_mul (hf : MDiffH f p) (hg : MDiffH g p) :
     vertTC (fun q ↦ f q * g q) p = f p * vertTC g p + g p * vertTC f p := by
   simp only [vertTC_eq_lcDeriv]; exact (rulesV p).2.2.1 hf hg
+
 /-- Leibniz product rule for `crZ j` on functions differentiable at `p`. -/
 theorem crZ_mul (j : Fin n) (hf : MDiffH f p) (hg : MDiffH g p) :
     crZ j (fun q ↦ f q * g q) p = f p * crZ j g p + g p * crZ j f p := by
   simp only [crZ_eq_lcDeriv]; exact (rulesZ p j).2.2.1 hf hg
+
 /-- Leibniz product rule for `crZBar j` on functions differentiable at `p`. -/
 theorem crZBar_mul (j : Fin n) (hf : MDiffH f p) (hg : MDiffH g p) :
     crZBar j (fun q ↦ f q * g q) p = f p * crZBar j g p + g p * crZBar j f p := by
   simp only [crZBar_eq_lcDeriv]; exact (rulesZB p j).2.2.1 hf hg
+
 /-- Power rule for `vertTC` on functions differentiable at `p`. -/
 theorem vertTC_pow (hf : MDiffH f p) (m : ℕ) :
     vertTC (fun q ↦ f q ^ m) p = (m : ℂ) * f p ^ (m - 1) * vertTC f p := by
   simp only [vertTC_eq_lcDeriv]; exact (rulesV p).2.2.2.1 m hf
+
 /-- Power rule for `crZ j` on functions differentiable at `p`. -/
 theorem crZ_pow (j : Fin n) (hf : MDiffH f p) (m : ℕ) :
     crZ j (fun q ↦ f q ^ m) p = (m : ℂ) * f p ^ (m - 1) * crZ j f p := by
   simp only [crZ_eq_lcDeriv]; exact (rulesZ p j).2.2.2.1 m hf
+
 /-- Power rule for `crZBar j` on functions differentiable at `p`. -/
 theorem crZBar_pow (j : Fin n) (hf : MDiffH f p) (m : ℕ) :
     crZBar j (fun q ↦ f q ^ m) p = (m : ℂ) * f p ^ (m - 1) * crZBar j f p := by
   simp only [crZBar_eq_lcDeriv]; exact (rulesZB p j).2.2.2.1 m hf
+
 theorem vertTC_inv (hf : MDiffH f p) (hfp : f p ≠ 0) :
     vertTC (fun q ↦ (f q)⁻¹) p = -vertTC f p / f p ^ 2 := by
   simp only [vertTC_eq_lcDeriv]; exact (rulesV p).2.2.2.2.1 hf hfp
+
 theorem crZ_inv (j : Fin n) (hf : MDiffH f p) (hfp : f p ≠ 0) :
     crZ j (fun q ↦ (f q)⁻¹) p = -crZ j f p / f p ^ 2 := by
   simp only [crZ_eq_lcDeriv]; exact (rulesZ p j).2.2.2.2.1 hf hfp
+
 theorem crZBar_inv (j : Fin n) (hf : MDiffH f p) (hfp : f p ≠ 0) :
     crZBar j (fun q ↦ (f q)⁻¹) p = -crZBar j f p / f p ^ 2 := by
   simp only [crZBar_eq_lcDeriv]; exact (rulesZB p j).2.2.2.2.1 hf hfp
+
 /-- Quotient rule for `vertTC` when `g p ≠ 0`. -/
 theorem vertTC_div (hf : MDiffH f p) (hg : MDiffH g p) (hgp : g p ≠ 0) :
     vertTC (fun q ↦ f q / g q) p = (g p * vertTC f p - f p * vertTC g p) / g p ^ 2 := by
   simp only [vertTC_eq_lcDeriv]; exact (rulesV p).2.2.2.2.2 hf hg hgp
+
 /-- Quotient rule for `crZ j` when `g p ≠ 0`. -/
 theorem crZ_div (j : Fin n) (hf : MDiffH f p) (hg : MDiffH g p) (hgp : g p ≠ 0) :
     crZ j (fun q ↦ f q / g q) p = (g p * crZ j f p - f p * crZ j g p) / g p ^ 2 := by
   simp only [crZ_eq_lcDeriv]; exact (rulesZ p j).2.2.2.2.2 hf hg hgp
+
 /-- Quotient rule for `crZBar j` when `g p ≠ 0`. -/
 theorem crZBar_div (j : Fin n) (hf : MDiffH f p) (hg : MDiffH g p) (hgp : g p ≠ 0) :
     crZBar j (fun q ↦ f q / g q) p = (g p * crZBar j f p - f p * crZBar j g p) / g p ^ 2 := by
   simp only [crZBar_eq_lcDeriv]; exact (rulesZB p j).2.2.2.2.2 hf hg hgp
+
 theorem crZ1_add {f g : CRHeisenberg 1 → ℂ} {p : CRHeisenberg 1} (hf : MDiffH1 f p)
     (hg : MDiffH1 g p) : crZ1 (fun q ↦ f q + g q) p = crZ1 f p + crZ1 g p := crZ_add 0 hf hg
+
 theorem crZBar1_add {f g : CRHeisenberg 1 → ℂ} {p : CRHeisenberg 1} (hf : MDiffH1 f p)
     (hg : MDiffH1 g p) : crZBar1 (fun q ↦ f q + g q) p = crZBar1 f p + crZBar1 g p :=
   crZBar_add 0 hf hg
+
 theorem crZ1_sub {f g : CRHeisenberg 1 → ℂ} {p : CRHeisenberg 1} (hf : MDiffH1 f p)
     (hg : MDiffH1 g p) : crZ1 (fun q ↦ f q - g q) p = crZ1 f p - crZ1 g p := crZ_sub 0 hf hg
+
 theorem crZBar1_sub {f g : CRHeisenberg 1 → ℂ} {p : CRHeisenberg 1} (hf : MDiffH1 f p)
     (hg : MDiffH1 g p) : crZBar1 (fun q ↦ f q - g q) p = crZBar1 f p - crZBar1 g p :=
   crZBar_sub 0 hf hg
+
 theorem crZ1_mul {f g : CRHeisenberg 1 → ℂ} {p : CRHeisenberg 1} (hf : MDiffH1 f p)
     (hg : MDiffH1 g p) : crZ1 (fun q ↦ f q * g q) p = f p * crZ1 g p + g p * crZ1 f p :=
   crZ_mul 0 hf hg
+
 theorem crZBar1_mul {f g : CRHeisenberg 1 → ℂ} {p : CRHeisenberg 1} (hf : MDiffH1 f p)
     (hg : MDiffH1 g p) : crZBar1 (fun q ↦ f q * g q) p = f p * crZBar1 g p + g p * crZBar1 f p :=
   crZBar_mul 0 hf hg
+
 theorem crZ1_div {f g : CRHeisenberg 1 → ℂ} {p : CRHeisenberg 1} (hf : MDiffH1 f p)
     (hg : MDiffH1 g p) (hgp : g p ≠ 0) :
     crZ1 (fun q ↦ f q / g q) p = (g p * crZ1 f p - f p * crZ1 g p) / g p ^ 2 :=
   crZ_div 0 hf hg hgp
+
 theorem crZBar1_div {f g : CRHeisenberg 1 → ℂ} {p : CRHeisenberg 1} (hf : MDiffH1 f p)
     (hg : MDiffH1 g p) (hgp : g p ≠ 0) :
     crZBar1 (fun q ↦ f q / g q) p = (g p * crZBar1 f p - f p * crZBar1 g p) / g p ^ 2 :=

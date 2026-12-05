@@ -69,38 +69,52 @@ variable {N : Type u} {R : Type v}
 
 /-- Construct a row vector in `RowSpace N R` from a function `N → R`. -/
 def ofVec (v : N → R) : RowSpace N R := ⟨v⟩
+
 /-- Definitional expansion of `ofVec`. -/
 theorem ofVec_def (v : N → R) : ofVec v = ⟨v⟩ := by rfl
+
 /-- Two row vectors are equal if their entries agree at every index. -/
 @[ext] theorem ext {u v : RowSpace N R} (h : ∀ i, u.toVec i = v.toVec i) : u = v := by
   cases u; cases v; congr; funext i; exact h i
+
 /-- Extracting the underlying vector of `ofVec v` recovers `v`. -/
 @[simp, grind =] theorem toVec_ofVec (v : N → R) : (ofVec v).toVec = v := by rfl
+
 /-- Wrapping `v.toVec` via `ofVec` recovers `v`. -/
 @[simp, grind =] theorem ofVec_toVec (v : RowSpace N R) : ofVec v.toVec = v := by rfl
+
 /-- `toVec` is injective. -/
 theorem toVec_injective : Function.Injective (toVec (N := N) (R := R)) :=
   fun _ _ h ↦ ext fun i ↦ congrFun h i
+
 /-- `ofVec` is injective. -/
 theorem ofVec_injective : Function.Injective (ofVec (N := N) (R := R)) := fun _ _ ↦ congrArg toVec
+
 /-- `RowSpace N R` is subsingleton when the index type `N` is empty. -/
 instance instSubsingletonOfIsEmpty [IsEmpty N] : Subsingleton (RowSpace N R) :=
   ⟨fun _ _ ↦ ext fun i ↦ isEmptyElim i⟩
+
 /-- `RowSpace N R` is subsingleton when the coefficient type `R` is subsingleton. -/
 instance instSubsingletonOfSubsingleton [Subsingleton R] : Subsingleton (RowSpace N R) :=
   ⟨fun _ _ ↦ ext fun _ ↦ Subsingleton.elim _ _⟩
+
 /-- `RowSpace N R` is nontrivial whenever `N` is nonempty and `R` is nontrivial. -/
 instance instNontrivial [Nonempty N] [Nontrivial R] : Nontrivial (RowSpace N R) := by
   obtain ⟨i₀⟩ := ‹Nonempty N›; obtain ⟨a, b, hab⟩ := exists_pair_ne R
   exact ⟨⟨ofVec fun _ ↦ a, ofVec fun _ ↦ b, fun h ↦ hab (congrFun (congrArg toVec h) i₀)⟩⟩
+
 /-- Zero row vector. -/
 instance instZero [Zero R] : Zero (RowSpace N R) := ⟨⟨0⟩⟩
+
 /-- Entrywise addition of row vectors. -/
 instance instAdd [Add R] : Add (RowSpace N R) := ⟨fun u v ↦ ⟨u.toVec + v.toVec⟩⟩
+
 /-- Entrywise negation of a row vector. -/
 instance instNeg [Neg R] : Neg (RowSpace N R) := ⟨fun u ↦ ⟨-u.toVec⟩⟩
+
 /-- Entrywise subtraction of row vectors. -/
 instance instSub [Sub R] : Sub (RowSpace N R) := ⟨fun u v ↦ ⟨u.toVec - v.toVec⟩⟩
+
 /-- Entrywise scalar multiplication on `RowSpace N R`. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (RowSpace N R) :=
   ⟨fun s v ↦ ⟨fun i ↦ s • v.toVec i⟩⟩
@@ -108,17 +122,23 @@ section Ops
 variable (u v : RowSpace N R)
 /-- Underlying vector of `0`. -/
 @[simp, grind =] theorem toVec_zero [Zero R] : (0 : RowSpace N R).toVec = 0 := by rfl
+
 /-- Underlying vector of `u + v`. -/
 @[simp, grind =] theorem toVec_add [Add R] : (u + v).toVec = u.toVec + v.toVec := by rfl
+
 /-- Underlying vector of `-u`. -/
 @[simp, grind =] theorem toVec_neg [Neg R] : (-u).toVec = -u.toVec := by rfl
+
 /-- Underlying vector of `u - v`. -/
 @[simp, grind =] theorem toVec_sub [Sub R] : (u - v).toVec = u.toVec - v.toVec := by rfl
+
 /-- Equality with zero in terms of underlying vectors. -/
 theorem eq_zero_iff_toVec [Zero R] : v = 0 ↔ v.toVec = 0 :=
   ⟨fun h ↦ by rw [h, toVec_zero], fun h ↦ ext fun i ↦ congrFun h i⟩
+
 /-- Nonvanishing in terms of the underlying vector. -/
 theorem ne_zero_iff_toVec [Zero R] : v ≠ 0 ↔ v.toVec ≠ 0 := (eq_zero_iff_toVec v).not
+
 /-- Nonvanishing in terms of existence of a nonzero coordinate. -/
 theorem ne_zero_iff_exists [Zero R] : v ≠ 0 ↔ ∃ i : N, v.toVec i ≠ 0 := by
   rw [ne_zero_iff_toVec, Function.ne_iff]; rfl
@@ -136,6 +156,7 @@ instance instAddCommMonoid [AddCommMonoid R] : AddCommMonoid (RowSpace N R) wher
   nsmul n v := ⟨fun i ↦ n • v.toVec i⟩
   nsmul_zero _ := ext fun _ ↦ zero_nsmul _
   nsmul_succ _ _ := ext fun _ ↦ succ_nsmul _ _
+
 /-- Additive commutative group on `RowSpace N R` with `nsmul`/`zsmul` defeq to `instSMul`. -/
 instance instAddCommGroup [AddCommGroup R] : AddCommGroup (RowSpace N R) where
   __ := instAddCommMonoid
@@ -149,6 +170,7 @@ instance instAddCommGroup [AddCommGroup R] : AddCommGroup (RowSpace N R) where
     rw [negSucc_zsmul, natCast_zsmul]
   sub_eq_add_neg _ _ := ext fun _ ↦ sub_eq_add_neg _ _
   neg_add_cancel _ := ext fun _ ↦ neg_add_cancel _
+
 /-- Underlying vector of a finite sum of row vectors. -/
 @[simp] theorem toVec_sum [AddCommMonoid R] {ι : Type*} (s : Finset ι) (f : ι → RowSpace N R) :
     (∑ i ∈ s, f i).toVec = ∑ i ∈ s, (f i).toVec := by
@@ -156,17 +178,21 @@ instance instAddCommGroup [AddCommGroup R] : AddCommGroup (RowSpace N R) where
   induction s using Finset.induction with
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
+
 /-- Entrywise evaluation of a finite sum of row vectors. -/
 theorem toVec_sum_apply [AddCommMonoid R] {ι : Type*} (s : Finset ι) (f : ι → RowSpace N R)
     (j : N) : (∑ i ∈ s, f i).toVec j = ∑ i ∈ s, (f i).toVec j := by
   rw [toVec_sum, Finset.sum_apply]
+
 /-- Commuting scalar actions on `R` induce commuting scalar actions on `RowSpace N R`. -/
 instance instSMulCommClass {S T : Type*} [SMul S R] [SMul T R] [SMulCommClass S T R] :
     SMulCommClass S T (RowSpace N R) := ⟨fun s t v ↦ ext fun i ↦ smul_comm s t (v.toVec i)⟩
+
 /-- Scalar towers on `R` induce scalar towers on `RowSpace N R`. -/
 instance instIsScalarTower {S T : Type*} [SMul S T] [SMul S R] [SMul T R]
     [IsScalarTower S T R] : IsScalarTower S T (RowSpace N R) :=
   ⟨fun s t v ↦ ext fun i ↦ smul_assoc s t (v.toVec i)⟩
+
 /-- `S`-module structure on `RowSpace N R` induced entrywise from `[Module S R]`. -/
 instance instModule {S : Type*} [Semiring S] [AddCommMonoid R] [Module S R] :
     Module S (RowSpace N R) where
@@ -183,11 +209,14 @@ variable (S : Type*) [Semiring S] [AddCommMonoid R] [Module S R]
 def toVecEquiv : RowSpace N R ≃ₗ[S] (N → R) where
   toFun := toVec; invFun := ofVec; map_add' _ _ := rfl; map_smul' _ _ := rfl
   left_inv _ := rfl; right_inv _ := rfl
+
 /-- Definitional expansion of `toVecEquiv`. -/
 theorem toVecEquiv_def :
     (toVecEquiv S (N := N) (R := R) : RowSpace N R → (N → R)) = toVec := by rfl
+
 /-- Forward application of `toVecEquiv`. -/
 @[simp, grind =] theorem toVecEquiv_apply (v : RowSpace N R) : toVecEquiv S v = v.toVec := by rfl
+
 /-- Inverse application of `toVecEquiv`. -/
 @[simp, grind =] theorem toVecEquiv_symm_apply (v : N → R) :
     (toVecEquiv S (N := N) (R := R)).symm v = ofVec v := by rfl
@@ -203,21 +232,28 @@ section ZeroR
 variable [Zero R]
 /-- Standard coordinate row vector with entry `r` at index `i` and `0` elsewhere. -/
 def single (i : N) (r : R) : RowSpace N R := ofVec (Pi.single i r)
+
 /-- Definitional expansion of `single`. -/
 theorem single_def (i : N) (r : R) : single i r = ofVec (Pi.single i r) := by rfl
+
 /-- Underlying vector of `single i r`. -/
 @[simp, grind =] theorem toVec_single (i : N) (r : R) :
     (single i r).toVec = Pi.single i r := by rfl
+
 /-- Diagonal entry of `single i r`. -/
 theorem toVec_single_eq (i : N) (r : R) : (single i r).toVec i = r := by simp [toVec_single]
+
 /-- Off-diagonal entry of `single i r`. -/
 theorem toVec_single_ne {i j : N} (h : j ≠ i) (r : R) : (single i r).toVec j = 0 := by
   simp [toVec_single, h]
+
 /-- `single i 0 = 0`. -/
 @[simp] theorem single_zero (i : N) : single i (0 : R) = 0 := ext fun _ ↦ by simp [Pi.single_zero]
+
 /-- Scalar linearity of `single i`. -/
 @[simp] theorem smul_single {S : Type*} [SMulZeroClass S R] (s : S) (i : N) (r : R) :
     s • single i r = single i (s • r) := ext fun j ↦ by by_cases h : j = i <;> simp [h]
+
 /-- `single i r` vanishes iff `r = 0`. -/
 @[simp] theorem single_eq_zero_iff (i : N) (r : R) : single i r = 0 ↔ r = 0 :=
   ⟨fun h ↦ by simpa [toVec_single_eq] using congrFun (congrArg toVec h) i, fun h ↦ by simp [h]⟩
@@ -225,6 +261,7 @@ end ZeroR
 /-- Additivity of `single i`. -/
 @[simp] theorem single_add [AddMonoid R] (i : N) (r s : R) :
     single i (r + s) = single i r + single i s := ext fun j ↦ by by_cases h : j = i <;> simp [h]
+
 /-- Decomposition of a row vector over a finite index type into `single` basis vectors. -/
 theorem sum_single_toVec [Fintype N] [AddCommMonoid R] (v : RowSpace N R) :
     ∑ i : N, single i (v.toVec i) = v := by ext j; rw [toVec_sum_apply]; simp [Pi.single_apply]
@@ -233,10 +270,12 @@ end Single
 /-- `RowSpace N R` is a finite `R`-module when `N` is finite. -/
 instance instModuleFiniteCoeff [Semiring R] [Finite N] : Module.Finite R (RowSpace N R) :=
   Module.Finite.equiv (toVecEquiv R (N := N) (R := R)).symm
+
 /-- `RowSpace N K` is finite-dimensional over `K` when `N` is finite. -/
 instance instFiniteDimensional {K : Type*} [DivisionRing K] [Finite N] :
     FiniteDimensional K (RowSpace N K) :=
   Module.Finite.equiv (toVecEquiv K (N := N) (R := K)).symm
+
 /-- The `K`-dimension of `RowSpace N K` equals `Fintype.card N`. -/
 theorem finrank_rowSpace {K : Type*} [DivisionRing K] [Fintype N] :
     Module.finrank K (RowSpace N K) = Fintype.card N := by
@@ -252,15 +291,19 @@ section NonUnital
 variable [NonUnitalNonAssocSemiring R]
 /-- Right action of `Matrix N N R` on `RowSpace N R` via `op A • v = ofVec (v.toVec ᵥ* A)`. -/
 instance instSMulMatrixOp : SMul (Matrix N N R)ᵐᵒᵖ (RowSpace N R) := ⟨fun A v ↦ ⟨v.toVec ᵥ* A.unop⟩⟩
+
 /-- Action of a general opposite matrix on `RowSpace N R`. -/
 theorem toVec_smul_op (A : (Matrix N N R)ᵐᵒᵖ) (v : RowSpace N R) :
     (A • v).toVec = v.toVec ᵥ* A.unop := by rfl
+
 /-- Underlying vector of `op A • v` is `v.toVec ᵥ* A`. -/
 @[simp, grind =] theorem toVec_op_smul (A : Matrix N N R) (v : RowSpace N R) :
     (op A • v).toVec = v.toVec ᵥ* A := by rfl
+
 /-- Entrywise expansion of `op A • v`. -/
 theorem toVec_op_smul_apply (A : Matrix N N R) (v : RowSpace N R) (j : N) :
     (op A • v).toVec j = ∑ i : N, v.toVec i * A i j := by rfl
+
 /-- Left `S`-scalars commute with the right `Matrix N N R` action. -/
 instance instSMulCommClassMatrixOp {S : Type*} [Monoid S] [DistribMulAction S R]
     [IsScalarTower S R R] : SMulCommClass S (Matrix N N R)ᵐᵒᵖ (RowSpace N R) :=
@@ -268,6 +311,7 @@ instance instSMulCommClassMatrixOp {S : Type*} [Monoid S] [DistribMulAction S R]
     change s • ∑ i : N, v.toVec i * A.unop i j = ∑ i : N, (s • v.toVec i) * A.unop i j
     rw [Finset.smul_sum]
     exact Finset.sum_congr rfl fun i _ ↦ (smul_mul_assoc s (v.toVec i) (A.unop i j)).symm⟩
+
 /-- Symmetric `SMulCommClass` between `(Matrix N N R)ᵐᵒᵖ` and `S` on `RowSpace N R`. -/
 instance instSMulCommClassMatrixOpSymm {S : Type*} [Monoid S] [DistribMulAction S R]
     [IsScalarTower S R R] : SMulCommClass (Matrix N N R)ᵐᵒᵖ S (RowSpace N R) :=
@@ -297,10 +341,12 @@ instance instModuleMatrixOp : Module (Matrix N N R)ᵐᵒᵖ (RowSpace N R) wher
     change (v.toVec ᵥ* (A.unop + B.unop)) j = (v.toVec ᵥ* A.unop + v.toVec ᵥ* B.unop) j
     rw [vecMul_add]
   zero_smul v := ext fun j ↦ congrFun (vecMul_zero v.toVec) j
+
 /-- Explicit right multiplication of a coordinate vector `single i r` by `A`. -/
 theorem op_smul_single (A : Matrix N N R) (i : N) (r : R) :
     op A • single i r = ofVec (fun j ↦ r * A i j) := by
   ext j; rw [toVec_op_smul_apply, toVec_ofVec]; simp [Pi.single_apply]
+
 /-- Explicit right multiplication by the matrix unit `Matrix.single i j r`. -/
 theorem op_single_smul (i j : N) (r : R) (v : RowSpace N R) :
     op (Matrix.single i j r) • v = single j (v.toVec i * r) := by
@@ -317,12 +363,18 @@ section DiamondChecks
 variable {N : Type*} [Fintype N] [DecidableEq N]
 example : (AddCommMonoid.toNatModule (M := RowSpace N ℂ)) =
     (RowSpace.instModule (S := ℕ) (N := N) (R := ℂ)) := rfl
+
 example : (AddCommGroup.toIntModule (M := RowSpace N ℂ)) =
     (RowSpace.instModule (S := ℤ) (N := N) (R := ℂ)) := rfl
+
 example : IsScalarTower ℝ ℂ (RowSpace N ℂ) := inferInstance
+
 example : IsScalarTower ℝ (Matrix N N ℂ)ᵐᵒᵖ (RowSpace N ℂ) := inferInstance
+
 example : IsScalarTower ℂ (Matrix N N ℂ)ᵐᵒᵖ (RowSpace N ℂ) := inferInstance
+
 example : SMulCommClass ℝ (Matrix N N ℂ)ᵐᵒᵖ (RowSpace N ℂ) := inferInstance
+
 example : SMulCommClass ℂ (Matrix N N ℂ)ᵐᵒᵖ (RowSpace N ℂ) := inferInstance
 end DiamondChecks
 
@@ -341,12 +393,15 @@ def rowEmbed (i₀ : N) : RowSpace N R →ₗ[(Matrix N N R)ᵐᵒᵖ] Matrix N 
     by_cases h : i = i₀
     · subst h; simp [toVec_smul_op, vecMul, dotProduct]
     · simp [h]
+
 /-- Definitional formula for `rowEmbed`. -/
 theorem rowEmbed_def (i₀ : N) (v : RowSpace N R) :
     rowEmbed i₀ v = Matrix.of fun i j ↦ if i = i₀ then v.toVec j else 0 := by rfl
+
 /-- Entrywise evaluation of `rowEmbed`. -/
 @[simp, grind =] theorem rowEmbed_apply (i₀ : N) (v : RowSpace N R) (i j : N) :
     rowEmbed i₀ v i j = if i = i₀ then v.toVec j else 0 := by rfl
+
 /-- Acting by `rowEmbed i₀ v` on the right of the `i₀`-th basis vector yields `v`. -/
 @[simp] theorem op_rowEmbed_smul_single (i₀ : N) (v : RowSpace N R) :
     op (rowEmbed i₀ v) • single i₀ (1 : R) = v := by
@@ -357,14 +412,18 @@ def rowProj (i₀ : N) : Matrix N N R →ₗ[(Matrix N N R)ᵐᵒᵖ] RowSpace N
   toFun M := ofVec (M i₀)
   map_add' _ _ := by ext j; rfl
   map_smul' A M := by ext j; change (M * A.unop) i₀ j = (M i₀ ᵥ* A.unop) j; rfl
+
 /-- Definitional formula for `rowProj`. -/
 theorem rowProj_def (i₀ : N) (M : Matrix N N R) : rowProj i₀ M = ofVec (M i₀) := by rfl
+
 /-- Entrywise evaluation of `rowProj`. -/
 @[simp, grind =] theorem rowProj_apply (i₀ : N) (M : Matrix N N R) :
     (rowProj i₀ M).toVec = M i₀ := by rfl
+
 /-- `rowProj i₀` is a left inverse to `rowEmbed i₀`. -/
 @[simp] theorem rowProj_rowEmbed (i₀ : N) (v : RowSpace N R) :
     rowProj i₀ (rowEmbed i₀ v) = v := by ext j; simp
+
 /-- Composition `rowProj i₀ ∘ₗ rowEmbed i₀` is the identity linear map. -/
 theorem rowProj_comp_rowEmbed (i₀ : N) :
     (rowProj i₀).comp (rowEmbed (R := R) i₀) = LinearMap.id :=
@@ -438,18 +497,22 @@ noncomputable def endEquiv : (RowSpace N R →ₗ[(Matrix N N R)ᵐᵒᵖ] RowSp
       rw [hc]; simp [toVec_single_eq]
     dsimp only; rw [hc', ← hc]
   right_inv c := by simp [toVec_single_eq]
+
 /-- Definitional formula for `endEquiv`. -/
 theorem endEquiv_def (f : RowSpace N R →ₗ[(Matrix N N R)ᵐᵒᵖ] RowSpace N R) :
     endEquiv N R f =
       (f (single (Classical.arbitrary N) (1 : R))).toVec (Classical.arbitrary N) := by rfl
+
 /-- Evaluation of `endEquiv` at any index `i : N`. -/
 theorem endEquiv_apply_at (f : RowSpace N R →ₗ[(Matrix N N R)ᵐᵒᵖ] RowSpace N R) (i : N) :
     endEquiv N R f = (f (single i (1 : R))).toVec i :=
   rightLinearEnd_diag_eq f (Classical.arbitrary N) i
+
 /-- Inverse evaluation of `endEquiv`. -/
 @[simp, grind =] theorem endEquiv_symm_apply (c : R) :
     (endEquiv N R).symm c =
       c • (LinearMap.id : RowSpace N R →ₗ[(Matrix N N R)ᵐᵒᵖ] RowSpace N R) := by rfl
+
 /-- `endEquiv` sends the identity endomorphism to `1`. -/
 @[simp] theorem endEquiv_id : endEquiv N R LinearMap.id = 1 := toVec_single_eq _ _
 end EndEquiv
@@ -522,8 +585,10 @@ section BasicInner
 variable [AddCommMonoid R] [Mul R] [Star R] (u v : RowSpace N R)
 /-- Hermitian-style scalar inner product `∑ i, star (u.toVec i) * v.toVec i` on `RowSpace N R`. -/
 def innerRow : R := dotProduct (star u.toVec) v.toVec
+
 /-- Definitional expansion of `innerRow`. -/
 theorem innerRow_def : innerRow u v = dotProduct (star u.toVec) v.toVec := by rfl
+
 /-- Sum expansion of `innerRow`. -/
 theorem innerRow_eq_sum : innerRow u v = ∑ i : N, star (u.toVec i) * v.toVec i := by rfl
 end BasicInner
@@ -532,13 +597,17 @@ variable [NonUnitalNonAssocSemiring R] (u v w : RowSpace N R)
 /-- Conjugate symmetry of `innerRow`. -/
 @[simp] theorem star_innerRow [StarRing R] : star (innerRow u v) = innerRow v u := by
   simp only [innerRow_eq_sum, star_sum, star_mul, star_star]
+
 /-- `innerRow` vanishes when the left argument is zero. -/
 @[simp] theorem innerRow_zero_left [StarAddMonoid R] : innerRow 0 v = 0 := by simp [innerRow_eq_sum]
+
 /-- `innerRow` vanishes when the right argument is zero. -/
 @[simp] theorem innerRow_zero_right [Star R] : innerRow u 0 = 0 := by simp [innerRow_eq_sum]
+
 /-- Additivity of `innerRow` in the right argument. -/
 @[simp] theorem innerRow_add_right [Star R] : innerRow u (v + w) = innerRow u v + innerRow u w := by
   simp only [innerRow_eq_sum, toVec_add, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Additivity of `innerRow` in the left argument. -/
 @[simp] theorem innerRow_add_left [StarAddMonoid R] :
     innerRow (u + v) w = innerRow u w + innerRow v w := by
@@ -550,43 +619,54 @@ end InnerSemi
     innerRow u (s • v) = s • innerRow u v := by
   simp only [innerRow_eq_sum, toVec_smul, Pi.smul_apply, Finset.smul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ mul_smul_comm s (star (u.toVec i)) (v.toVec i)
+
 /-- Left conjugate-linearity of `innerRow` for central `StarModule` scalars. -/
 @[simp] theorem innerRow_smul_left {S : Type*} [Monoid S] [Star S] [Semiring R] [StarRing R]
     [DistribMulAction S R] [IsScalarTower S R R] [StarModule S R] (s : S) (u v : RowSpace N R) :
     innerRow (s • u) v = star s • innerRow u v := by
   simp only [innerRow_eq_sum, toVec_smul, Pi.smul_apply, star_smul, Finset.smul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ smul_mul_assoc (star s) (star (u.toVec i)) (v.toVec i)
+
 /-- Squared Euclidean norm `∑ i, Complex.normSq (u.toVec i)` of a complex row vector. -/
 def normSq (u : RowSpace N ℂ) : ℝ := ∑ i : N, Complex.normSq (u.toVec i)
+
 /-- Definitional expansion of `normSq`. -/
 theorem normSq_def (u : RowSpace N ℂ) : normSq u = ∑ i : N, Complex.normSq (u.toVec i) := by rfl
+
 /-- `normSq u` is always nonnegative. -/
 theorem normSq_nonneg (u : RowSpace N ℂ) : 0 ≤ normSq u :=
   Finset.sum_nonneg fun i _ ↦ Complex.normSq_nonneg (u.toVec i)
+
 /-- `normSq 0 = 0`. -/
 @[simp, grind =] theorem normSq_zero : normSq (0 : RowSpace N ℂ) = 0 := by simp [normSq_def]
+
 /-- `normSq u = 0` iff `u = 0`. -/
 @[simp] theorem normSq_eq_zero_iff (u : RowSpace N ℂ) : normSq u = 0 ↔ u = 0 := by
   rw [normSq_def, Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ Complex.normSq_nonneg (u.toVec i)]
   exact ⟨fun h ↦ ext fun i ↦ Complex.normSq_eq_zero.mp (h i (Finset.mem_univ i)),
     fun h i _ ↦ by simp [h]⟩
+
 /-- `0 < normSq u` iff `u ≠ 0`. -/
 theorem normSq_pos_iff (u : RowSpace N ℂ) : 0 < normSq u ↔ u ≠ 0 := by
   rw [lt_iff_le_and_ne]
   exact ⟨fun ⟨_, hne⟩ hu ↦ hne (by simp [hu]),
     fun hu ↦ ⟨normSq_nonneg u, fun h ↦ hu ((normSq_eq_zero_iff u).mp h.symm)⟩⟩
+
 /-- Complex self-inner product equals the real squared norm coerced to `ℂ`. -/
 theorem innerRow_self_eq_ofReal_normSq (u : RowSpace N ℂ) : innerRow u u = (normSq u : ℂ) := by
   rw [innerRow_eq_sum, normSq_def, Complex.ofReal_sum]
   exact Finset.sum_congr rfl fun i _ ↦ Complex.ext
     (by simp [Complex.normSq_apply]) (by simp [mul_comm])
+
 /-- `normSq u = 1` iff `innerRow u u = 1` (i.e. `dotProduct (star u.toVec) u.toVec = 1`). -/
 theorem normSq_eq_one_iff_innerRow (u : RowSpace N ℂ) : normSq u = 1 ↔ innerRow u u = 1 := by
   rw [innerRow_self_eq_ofReal_normSq, ← Complex.ofReal_one, Complex.ofReal_inj]
+
 /-- Scaling `normSq` by a complex scalar multiplies by `Complex.normSq c`. -/
 theorem normSq_smul_complex (c : ℂ) (u : RowSpace N ℂ) :
     normSq (c • u) = Complex.normSq c * normSq u := by
   simp only [normSq_def, toVec_smul, Pi.smul_apply, smul_eq_mul, map_mul, Finset.mul_sum]
+
 /-- Scaling `normSq` by a real scalar multiplies by `r ^ 2`. -/
 theorem normSq_smul_real (r : ℝ) (u : RowSpace N ℂ) : normSq (r • u) = r ^ 2 * normSq u := by
   rw [real_smul_eq_complex_smul, normSq_smul_complex, Complex.normSq_ofReal, sq]
@@ -596,16 +676,20 @@ section BasicOuter
 variable [Mul R] [Star R]
 /-- Standard outer product matrix `(rowOuter u v) i j = star (u.toVec i) * v.toVec j`. -/
 def rowOuter (u v : RowSpace N R) : Matrix N N R := Matrix.vecMulVec (star u.toVec) v.toVec
+
 /-- Definitional expansion of `rowOuter`. -/
 theorem rowOuter_def (u v : RowSpace N R) :
     rowOuter u v = Matrix.vecMulVec (star u.toVec) v.toVec := by rfl
+
 /-- Entrywise evaluation of `rowOuter u v`. -/
 @[simp, grind =] theorem rowOuter_apply (u v : RowSpace N R) (i j : N) :
     rowOuter u v i j = star (u.toVec i) * v.toVec j := by rfl
+
 /-- Scalar multiplication in the right argument of `rowOuter`. -/
 @[simp] theorem rowOuter_smul_right {S : Type*} [SMul S R] [SMulCommClass S R R]
     (s : S) (u v : RowSpace N R) : rowOuter u (s • v) = s • rowOuter u v := by
   ext i j; simp [mul_smul_comm]
+
 /-- Scalar multiplication in the left argument of `rowOuter`. -/
 @[simp] theorem rowOuter_smul_left {S : Type*} [Star S] [SMul S R] [IsScalarTower S R R]
     [StarModule S R] (s : S) (u v : RowSpace N R) : rowOuter (s • u) v = star s • rowOuter u v := by
@@ -616,11 +700,14 @@ section OuterAdd
 variable [NonUnitalNonAssocSemiring R] (u u₁ u₂ v v₁ v₂ : RowSpace N R)
 /-- `rowOuter 0 v = 0`. -/
 @[simp] theorem rowOuter_zero_left [StarAddMonoid R] : rowOuter 0 v = 0 := by ext i j; simp
+
 /-- `rowOuter u 0 = 0`. -/
 @[simp] theorem rowOuter_zero_right [Star R] : rowOuter u 0 = 0 := by ext i j; simp
+
 /-- Additivity of `rowOuter` in the left argument. -/
 @[simp] theorem rowOuter_add_left [StarAddMonoid R] :
     rowOuter (u₁ + u₂) v = rowOuter u₁ v + rowOuter u₂ v := by ext i j; simp [add_mul]
+
 /-- Additivity of `rowOuter` in the right argument. -/
 @[simp] theorem rowOuter_add_right [Star R] :
     rowOuter u (v₁ + v₂) = rowOuter u v₁ + rowOuter u v₂ := by ext i j; simp [mul_add]
@@ -629,30 +716,37 @@ end OuterAdd
 /-- Conjugate transpose (`star`) reverses the arguments of `rowOuter`. -/
 @[simp] theorem star_rowOuter [Mul R] [StarMul R] (u v : RowSpace N R) :
     star (rowOuter u v) = rowOuter v u := by ext i j; simp [Matrix.star_apply, star_mul]
+
 /-- Every diagonal outer product `rowOuter u u` is self-adjoint. -/
 theorem isSelfAdjoint_rowOuter_self [Mul R] [StarMul R] (u : RowSpace N R) :
     IsSelfAdjoint (rowOuter u u) := star_rowOuter u u
+
 /-- Right matrix action pulls out on the right of `rowOuter`. -/
 @[simp] theorem rowOuter_op_smul_right [Fintype N] [NonUnitalSemiring R] [Star R]
     (u v : RowSpace N R) (A : Matrix N N R) : rowOuter u (op A • v) = rowOuter u v * A := by
   rw [rowOuter_def, toVec_op_smul, ← Matrix.vecMulVec_mul]; rfl
+
 /-- Right matrix action pulls out on the left of `rowOuter` as `star A * ...`. -/
 @[simp] theorem rowOuter_op_smul_left [Fintype N] [NonUnitalSemiring R] [StarRing R]
     (u v : RowSpace N R) (A : Matrix N N R) : rowOuter (op A • u) v = star A * rowOuter u v := by
   rw [← star_rowOuter, rowOuter_op_smul_right, star_mul, star_rowOuter]
+
 /-- Right action of the rank-one matrix `rowOuter u v` on `w` over a commutative semiring. -/
 theorem op_smul_rowOuter [Fintype N] [CommSemiring R] [Star R] (u v w : RowSpace N R) :
     op (rowOuter u v) • w = innerRow u w • v := by
   ext j; rw [toVec_op_smul, rowOuter_def, Matrix.vecMul_vecMulVec, Pi.smul_apply, toVec_smul,
     Pi.smul_apply, dotProduct_comm, innerRow_def]
+
 /-- Product of two rank-one outer products over a commutative semiring. -/
 theorem rowOuter_mul_rowOuter [Fintype N] [CommSemiring R] [Star R] (u v w x : RowSpace N R) :
     rowOuter u v * rowOuter w x = innerRow w v • rowOuter u x := by
   ext i j; simp only [Matrix.mul_apply, rowOuter_apply, Matrix.smul_apply, smul_eq_mul,
     innerRow_eq_sum]; rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun k _ ↦ by ring
+
 /-- The trace of `rowOuter u v` equals `innerRow u v`. -/
 @[simp] theorem trace_rowOuter [Fintype N] [AddCommMonoid R] [Mul R] [Star R]
     (u v : RowSpace N R) : Matrix.trace (rowOuter u v) = innerRow u v := by rfl
+
 /-- Over a `*`-ring without zero divisors, `rowOuter u v = 0` iff `u = 0` or `v = 0`. -/
 theorem rowOuter_eq_zero_iff [NonUnitalNonAssocRing R] [NoZeroDivisors R] [StarRing R]
     (u v : RowSpace N R) : rowOuter u v = 0 ↔ u = 0 ∨ v = 0 := by
@@ -660,6 +754,7 @@ theorem rowOuter_eq_zero_iff [NonUnitalNonAssocRing R] [NoZeroDivisors R] [StarR
   exact ⟨fun h ↦ h.elim (fun hu ↦ Or.inl ((eq_zero_iff_toVec u).mpr
       (by simpa using congrArg star hu))) (fun hv ↦ Or.inr ((eq_zero_iff_toVec v).mpr hv)),
     fun h ↦ h.elim (fun hu ↦ Or.inl (by simp [hu])) (fun hv ↦ Or.inr (by simp [hv]))⟩
+
 /-- Over a `*`-ring without zero divisors, `rowOuter u u = 0` iff `u = 0`. -/
 @[simp] theorem rowOuter_self_eq_zero_iff [NonUnitalNonAssocRing R] [NoZeroDivisors R]
     [StarRing R] (u : RowSpace N R) : rowOuter u u = 0 ↔ u = 0 := by
@@ -676,9 +771,11 @@ def rowHermitianForm : TauCeti.StarHermitianForm (Matrix N N R) (RowSpace N R) w
   map_add_right' u v₁ v₂ := rowOuter_add_right u v₁ v₂
   map_op_smul_right' u v A := rowOuter_op_smul_right u v A
   star_apply' u v := star_rowOuter u v
+
 /-- Definitional formula for `rowHermitianForm`. -/
 theorem rowHermitianForm_def :
     (rowHermitianForm N R : RowSpace N R → RowSpace N R → Matrix N N R) = rowOuter := by rfl
+
 /-- The standard Hermitian form `rowHermitianForm N R` is invertible (including empty `N`). -/
 theorem isInvertible_rowHermitianForm : (rowHermitianForm N R).IsInvertible := by
   rw [TauCeti.StarHermitianForm.isInvertible_def]
@@ -715,6 +812,7 @@ variable {N : Type u} {R : Type v} [Fintype N] [DecidableEq N] [Ring R] [StarRin
 /-- Evaluation of `rowHermitianForm N R`. -/
 @[simp, grind =] theorem rowHermitianForm_apply (u v : RowSpace N R) :
     rowHermitianForm N R u v = rowOuter u v := by rfl
+
 /-- Over a `*`-ring without zero divisors, `rowHermitianForm N R u u = 0 ↔ u = 0`. -/
 theorem rowHermitianForm_self_eq_zero_iff [NoZeroDivisors R] (u : RowSpace N R) :
     rowHermitianForm N R u u = 0 ↔ u = 0 := rowOuter_self_eq_zero_iff u
@@ -729,6 +827,7 @@ theorem hermitianForm_diag_single_eq (i j : N) :
     (fun k hk ↦ by simp [Matrix.star_apply, Matrix.single, hk.symm])
     (fun k hk ↦ by simp [Matrix.single, hk.symm])]
   simp [Matrix.star_apply, Matrix.single]
+
 /-- General entrywise classification over any `*`-ring `R`: every `*`-Hermitian form `h` on
 `RowSpace N R` satisfies `(h u v) i j = star (u.toVec i) * c * v.toVec j`. -/
 theorem hermitianForm_apply_entry (i₀ : N) (u v : RowSpace N R) (i j : N) :
@@ -739,6 +838,7 @@ theorem hermitianForm_apply_entry (i₀ : N) (u v : RowSpace N R) (i j : N) :
     (fun k hk ↦ by simp [Matrix.star_apply, rowEmbed_apply, hk])
     (fun k hk ↦ by simp [rowEmbed_apply, hk])]
   simp [Matrix.star_apply, rowEmbed_apply]
+
 /-- The diagonal scalar `h (single i₀ 1) (single i₀ 1) i₀ i₀` is self-adjoint in `R`. -/
 theorem isSelfAdjoint_hermitianForm_diag (i₀ : N) :
     IsSelfAdjoint (h (single i₀ (1 : R)) (single i₀ (1 : R)) i₀ i₀) := by
@@ -783,30 +883,37 @@ variable (h : TauCeti.StarHermitianForm (Matrix N N ℂ) (RowSpace N ℂ))
 theorem hermitianFormEquivReal_def : hermitianFormEquivReal N h =
     (h (single (Classical.arbitrary N) (1 : ℂ)) (single (Classical.arbitrary N) (1 : ℂ))
       (Classical.arbitrary N) (Classical.arbitrary N)).re := by rfl
+
 /-- Evaluation of `hermitianFormEquivReal` using any index `i : N`. -/
 theorem hermitianFormEquivReal_apply_at (i : N) :
     hermitianFormEquivReal N h = (h (single i (1 : ℂ)) (single i (1 : ℂ)) i i).re := by
   rw [hermitianFormEquivReal_def, hermitianForm_diag_single_eq h (Classical.arbitrary N) i]
+
 /-- Every complex `*`-Hermitian form equals a real multiple of `rowHermitianForm N ℂ`. -/
 theorem hermitianForm_eq_smul_rowHermitianForm :
     h = hermitianFormEquivReal N h • rowHermitianForm N ℂ :=
   ((hermitianFormEquivReal N).symm_apply_apply h).symm
+
 /-- Inverse evaluation of `hermitianFormEquivReal`. -/
 @[simp, grind =] theorem hermitianFormEquivReal_symm_apply (x : ℝ) :
     (hermitianFormEquivReal N).symm x = x • rowHermitianForm N ℂ := by rfl
+
 /-- `hermitianFormEquivReal` maps the standard form `rowHermitianForm N ℂ` to `1`. -/
 @[simp] theorem hermitianFormEquivReal_rowHermitianForm :
     hermitianFormEquivReal N (rowHermitianForm N ℂ) = 1 := by
   obtain ⟨i⟩ := ‹Nonempty N›; rw [hermitianFormEquivReal_apply_at _ i]; simp [toVec_single_eq]
+
 /-- Existence and uniqueness of the real multiple classifying a complex `*`-Hermitian form. -/
 theorem existsUnique_real_smul_rowHermitianForm : ∃! x : ℝ, h = x • rowHermitianForm N ℂ := by
   refine ⟨hermitianFormEquivReal N h, hermitianForm_eq_smul_rowHermitianForm h, fun x hx ↦ ?_⟩
   rw [hx, map_smul, hermitianFormEquivReal_rowHermitianForm, smul_eq_mul, mul_one]
+
 /-- A real scalar multiple `x • rowHermitianForm N ℂ` is invertible iff `x ≠ 0`. -/
 theorem isInvertible_iff_real_ne_zero (x : ℝ) :
     (x • rowHermitianForm N ℂ).IsInvertible ↔ x ≠ 0 := by
   rw [TauCeti.StarHermitianForm.isInvertible_smul_iff]
   exact ⟨fun h' ↦ h'.1, fun hx ↦ ⟨hx, isInvertible_rowHermitianForm N ℂ⟩⟩
+
 /-- Invertibility of `h` is equivalent to `hermitianFormEquivReal N h ≠ 0`. -/
 theorem isInvertible_hermitianForm_iff : h.IsInvertible ↔ hermitianFormEquivReal N h ≠ 0 := by
   conv_lhs => rw [hermitianForm_eq_smul_rowHermitianForm h]
@@ -919,18 +1026,21 @@ theorem eigenvalue_re_eq_zero_of_op_smul_eq_smul {X : Matrix N N ℂ}
     (hμ : op X • v = μ • v) : μ.re = 0 :=
   LieAlgebra.Unitary.eigenvalue_re_eq_zero_of_vecMul_eq_smul hX
     ((ne_zero_iff_toVec v).mp hv) ((op_smul_eq_smul_iff X v μ).mp hμ)
+
 /-- Every eigenvalue `μ` of `X ∈ LieAlgebra.Unitary.u N` on `RowSpace N ℂ` equals `μ.im * I`. -/
 theorem eq_im_mul_I_of_op_smul_eq_smul {X : Matrix N N ℂ}
     (hX : X ∈ LieAlgebra.Unitary.u N) {v : RowSpace N ℂ} (hv : v ≠ 0) {μ : ℂ}
     (hμ : op X • v = μ • v) : μ = (μ.im : ℂ) * Complex.I :=
   LieAlgebra.Unitary.eq_im_mul_I_of_vecMul_eq_smul hX
     ((ne_zero_iff_toVec v).mp hv) ((op_smul_eq_smul_iff X v μ).mp hμ)
+
 /-- Every eigenvalue of `X ∈ LieAlgebra.Unitary.u N` on `RowSpace N ℂ` is purely imaginary. -/
 theorem exists_imag_of_op_smul_eq_smul {X : Matrix N N ℂ}
     (hX : X ∈ LieAlgebra.Unitary.u N) {v : RowSpace N ℂ} (hv : v ≠ 0) {μ : ℂ}
     (hμ : op X • v = μ • v) : ∃ r : ℝ, μ = (r : ℂ) * Complex.I :=
   LieAlgebra.Unitary.exists_imag_of_vecMul_eq_smul hX
     ((ne_zero_iff_toVec v).mp hv) ((op_smul_eq_smul_iff X v μ).mp hμ)
+
 /-- For `X ∈ LieAlgebra.Unitary.u N` and `v : RowSpace N ℂ`, `rowOuter (op X • v) v` is
 self-adjoint iff `op X • v = 0`. -/
 theorem isSelfAdjoint_rowOuter_op_smul_iff {X : Matrix N N ℂ}
@@ -956,26 +1066,32 @@ section FinTwoWitnesses
 /-- Concrete witness: `RowSpace (Fin 2) ℂ` is projective over `(Matrix (Fin 2) (Fin 2) ℂ)ᵐᵒᵖ`. -/
 theorem projective_rowSpace_fin_two :
     Module.Projective (Matrix (Fin 2) (Fin 2) ℂ)ᵐᵒᵖ (RowSpace (Fin 2) ℂ) := instModuleProjective
+
 /-- Concrete witness: `RowSpace (Fin 2) ℂ` is simple over `(Matrix (Fin 2) (Fin 2) ℂ)ᵐᵒᵖ`. -/
 theorem isSimpleModule_rowSpace_fin_two :
     IsSimpleModule (Matrix (Fin 2) (Fin 2) ℂ)ᵐᵒᵖ (RowSpace (Fin 2) ℂ) := instIsSimpleModule
+
 /-- Concrete witness: `RowSpace (Fin 2) ℂ` is not free over `(Matrix (Fin 2) (Fin 2) ℂ)ᵐᵒᵖ`. -/
 theorem not_free_rowSpace_fin_two :
     ¬ Module.Free (Matrix (Fin 2) (Fin 2) ℂ)ᵐᵒᵖ (RowSpace (Fin 2) ℂ) :=
   not_free_of_one_lt_card (by decide)
+
 /-- Concrete positive witness: `rowHermitianForm (Fin 2) ℂ` is invertible. -/
 theorem isInvertible_rowHermitianForm_fin_two : (rowHermitianForm (Fin 2) ℂ).IsInvertible :=
   isInvertible_rowHermitianForm (Fin 2) ℂ
+
 /-- Concrete negative witness: `(0 : ℝ) • rowHermitianForm (Fin 2) ℂ` is not invertible. -/
 theorem not_isInvertible_zero_smul_rowHermitianForm_fin_two :
     ¬ ((0 : ℝ) • rowHermitianForm (Fin 2) ℂ).IsInvertible := by
   rw [isInvertible_iff_real_ne_zero]; exact not_not.mpr rfl
+
 /-- Concrete positive witness: collinear real multiples yield a self-adjoint outer product. -/
 theorem isSelfAdjoint_rowOuter_collinear_fin_two :
     IsSelfAdjoint
       (rowOuter (single (0 : Fin 2) (1 : ℂ)) ((2 : ℝ) • single (0 : Fin 2) (1 : ℂ))) := by
   have h0 : single (0 : Fin 2) (1 : ℂ) ≠ 0 := by simp
   exact (rowOuter_isSelfAdjoint_iff h0).mpr ⟨2, rfl⟩
+
 /-- Concrete negative witness: `single 0 1` and `single 1 1` have non-self-adjoint `rowOuter`. -/
 theorem not_isSelfAdjoint_rowOuter_basis_fin_two :
     ¬ IsSelfAdjoint (rowOuter (single (0 : Fin 2) (1 : ℂ)) (single (1 : Fin 2) (1 : ℂ))) := by

@@ -70,23 +70,35 @@ section Descents
 
 /-- The descent finset of `π`, delegating to `Equiv.Perm.descentSet`. -/
 def descentSet (π : PatternPerm) : Finset (Fin π.size) := π.perm.descentSet
+
 theorem descentSet_def (π : PatternPerm) : π.descentSet = π.perm.descentSet := rfl
+
 /-- The descent count `des(π) = |Des(π)|`, delegating to `Equiv.Perm.descentCount`. -/
 def des (π : PatternPerm) : ℕ := π.perm.descentCount
+
 theorem des_def (π : PatternPerm) : π.des = π.perm.descentCount := rfl
+
 theorem des_eq_card_descentSet (π : PatternPerm) : π.des = π.descentSet.card := rfl
+
 /-- The inverse descent finset `Des(π⁻¹)` of `π`. -/
 def invDescentSet (π : PatternPerm) : Finset (Fin π.size) := Equiv.Perm.descentSet π.perm.symm
+
 theorem invDescentSet_def (π : PatternPerm) :
     π.invDescentSet = Equiv.Perm.descentSet π.perm.symm := rfl
+
 /-- The inverse descent count `ides(π) = des(π⁻¹)` of `π`. -/
 def ides (π : PatternPerm) : ℕ := Equiv.Perm.descentCount π.perm.symm
+
 theorem ides_def (π : PatternPerm) : π.ides = Equiv.Perm.descentCount π.perm.symm := rfl
+
 theorem ides_eq_card_invDescentSet (π : PatternPerm) : π.ides = π.invDescentSet.card := rfl
 
 theorem ides_eq_des_inv (π : PatternPerm) : π.ides = π.inv.des := rfl
+
 theorem des_eq_ides_inv (π : PatternPerm) : π.des = π.inv.ides := rfl
+
 theorem des_le_pred (π : PatternPerm) : π.des ≤ π.size - 1 := π.perm.descentCount_le_pred
+
 theorem ides_le_pred (π : PatternPerm) : π.ides ≤ π.size - 1 :=
   Equiv.Perm.descentCount_le_pred π.perm.symm
 
@@ -151,25 +163,37 @@ theorem ides_complement (π : PatternPerm) : π.complement.ides + π.ides = π.s
 
 @[simp, grind =] theorem des_increasingPerm (n : ℕ) (hn : 0 < n) :
     (increasingPerm n hn).des = 0 := Equiv.Perm.descentCount_perm_one n
+
 @[simp, grind =] theorem ides_increasingPerm (n : ℕ) (hn : 0 < n) :
     (increasingPerm n hn).ides = 0 := Equiv.Perm.descentCount_perm_one n
+
 @[simp, grind =] theorem des_decreasingPerm (n : ℕ) (hn : 0 < n) :
     (decreasingPerm n hn).des = n - 1 := by
   have h := des_reverse (increasingPerm n hn)
   rw [reverse_increasingPerm, des_increasingPerm, size_increasingPerm, add_zero] at h; exact h
+
 @[simp, grind =] theorem ides_decreasingPerm (n : ℕ) (hn : 0 < n) :
     (decreasingPerm n hn).ides = n - 1 := by
   rw [ides_eq_des_inv, inv_decreasingPerm, des_decreasingPerm]
 
 @[simp, grind =] theorem des_perm1 : perm1.des = 0 := des_increasingPerm 1 (by decide)
+
 @[simp, grind =] theorem ides_perm1 : perm1.ides = 0 := ides_increasingPerm 1 (by decide)
+
 @[simp, grind =] theorem des_perm12 : perm12.des = 0 := des_increasingPerm 2 (by decide)
+
 @[simp, grind =] theorem ides_perm12 : perm12.ides = 0 := ides_increasingPerm 2 (by decide)
+
 @[simp, grind =] theorem des_perm21 : perm21.des = 1 := des_decreasingPerm 2 (by decide)
+
 @[simp, grind =] theorem ides_perm21 : perm21.ides = 1 := ides_decreasingPerm 2 (by decide)
+
 @[simp, grind =] theorem des_perm123 : perm123.des = 0 := des_increasingPerm 3 (by decide)
+
 @[simp, grind =] theorem ides_perm123 : perm123.ides = 0 := ides_increasingPerm 3 (by decide)
+
 @[simp, grind =] theorem des_perm321 : perm321.des = 2 := des_decreasingPerm 3 (by decide)
+
 @[simp, grind =] theorem ides_perm321 : perm321.ides = 2 := ides_decreasingPerm 3 (by decide)
 
 private lemma exists_descent_between {π : PatternPerm} {a b : Fin π.size} (hab : a < b)
@@ -455,40 +479,50 @@ theorem eq_idesOneSplit_of_perm_symm_lt {π : PatternPerm} (h : π.ides = 1) {v 
 /-- Value belonging to the lower increasing run `{0, ..., idesOneSplit}` when `ides = 1`. -/
 def IsBottomVal (π : PatternPerm) (h : π.ides = 1) (v : Fin π.size) : Prop :=
   v.val ≤ π.idesOneSplit h
+
 /-- Value belonging to the upper increasing run `{idesOneSplit + 1, ..., n - 1}` when `ides = 1`. -/
 def IsTopVal (π : PatternPerm) (h : π.ides = 1) (v : Fin π.size) : Prop :=
   π.idesOneSplit h < v.val
+
 /-- Position whose value lies in the bottom run. -/
 def IsBottomPos (π : PatternPerm) (h : π.ides = 1) (i : Fin π.size) : Prop :=
   π.IsBottomVal h (π.perm i)
+
 /-- Position whose value lies in the top run. -/
 def IsTopPos (π : PatternPerm) (h : π.ides = 1) (i : Fin π.size) : Prop :=
   π.IsTopVal h (π.perm i)
 
 @[simp, grind =] theorem isBottomVal_iff (π : PatternPerm) (h : π.ides = 1) (v : Fin π.size) :
     π.IsBottomVal h v ↔ v.val ≤ π.idesOneSplit h := Iff.rfl
+
 @[simp, grind =] theorem isTopVal_iff (π : PatternPerm) (h : π.ides = 1) (v : Fin π.size) :
     π.IsTopVal h v ↔ π.idesOneSplit h < v.val := Iff.rfl
+
 @[simp, grind =] theorem isBottomPos_iff (π : PatternPerm) (h : π.ides = 1) (i : Fin π.size) :
     π.IsBottomPos h i ↔ (π.perm i).val ≤ π.idesOneSplit h := Iff.rfl
+
 @[simp, grind =] theorem isTopPos_iff (π : PatternPerm) (h : π.ides = 1) (i : Fin π.size) :
     π.IsTopPos h i ↔ π.idesOneSplit h < (π.perm i).val := Iff.rfl
 
 /-- Decidability of `IsBottomVal`. -/
 instance instDecidablePredIsBottomVal (π : PatternPerm) (h : π.ides = 1) :
     DecidablePred (π.IsBottomVal h) := fun v ↦ inferInstanceAs (Decidable (v.val ≤ _))
+
 /-- Decidability of `IsTopVal`. -/
 instance instDecidablePredIsTopVal (π : PatternPerm) (h : π.ides = 1) :
     DecidablePred (π.IsTopVal h) := fun v ↦ inferInstanceAs (Decidable (_ < v.val))
+
 /-- Decidability of `IsBottomPos`. -/
 instance instDecidablePredIsBottomPos (π : PatternPerm) (h : π.ides = 1) :
     DecidablePred (π.IsBottomPos h) := fun i ↦ inferInstanceAs (Decidable ((π.perm i).val ≤ _))
+
 /-- Decidability of `IsTopPos`. -/
 instance instDecidablePredIsTopPos (π : PatternPerm) (h : π.ides = 1) :
     DecidablePred (π.IsTopPos h) := fun i ↦ inferInstanceAs (Decidable (_ < (π.perm i).val))
 
 theorem not_isBottomPos_iff (π : PatternPerm) (h : π.ides = 1) (i : Fin π.size) :
     ¬ π.IsBottomPos h i ↔ π.IsTopPos h i := not_le
+
 theorem not_isTopPos_iff (π : PatternPerm) (h : π.ides = 1) (i : Fin π.size) :
     ¬ π.IsTopPos h i ↔ π.IsBottomPos h i := not_lt
 
@@ -537,10 +571,13 @@ theorem perm_lt_of_isTopPos {π : PatternPerm} (h : π.ides = 1) {i j : Fin π.s
 at bottom positions and `true` at top positions. -/
 def idesOneWord (π : PatternPerm) (h : π.ides = 1) : Subword Bool :=
   toSubword (List.ofFn fun i : Fin π.size ↦ decide (π.IsTopPos h i))
+
 theorem idesOneWord_def (π : PatternPerm) (h : π.ides = 1) :
     π.idesOneWord h = toSubword (List.ofFn fun i : Fin π.size ↦ decide (π.IsTopPos h i)) := rfl
+
 @[simp, grind =] theorem length_idesOneWord (π : PatternPerm) (h : π.ides = 1) :
     (π.idesOneWord h).length = π.size := by simp [idesOneWord]
+
 theorem getElem_ofSubword_idesOneWord (π : PatternPerm) (h : π.ides = 1) (i : Fin π.size) :
     (π.idesOneWord h).ofSubword[i.val]'(by simp) = decide (π.IsTopPos h i) := by simp [idesOneWord]
 
@@ -671,12 +708,15 @@ section Adjacencies
 /-- Ascending adjacency at position `i`: `π(i + 1) = π(i) + 1`. -/
 def IsAscAdjacencyAt (π : PatternPerm) (i : Fin (π.size - 1)) : Prop :=
   (π.perm ⟨i.val + 1, by omega⟩).val = (π.perm ⟨i.val, by omega⟩).val + 1
+
 /-- Descending adjacency at position `i`: `π(i) = π(i + 1) + 1`. -/
 def IsDescAdjacencyAt (π : PatternPerm) (i : Fin (π.size - 1)) : Prop :=
   (π.perm ⟨i.val, by omega⟩).val = (π.perm ⟨i.val + 1, by omega⟩).val + 1
+
 /-- Adjacency (ascending or descending) at position `i`. -/
 def IsAdjacencyAt (π : PatternPerm) (i : Fin (π.size - 1)) : Prop :=
   π.IsAscAdjacencyAt i ∨ π.IsDescAdjacencyAt i
+
 /-- A permutation is adjacency-free when it has no ascending or descending adjacency. -/
 def IsAdjacencyFree (π : PatternPerm) : Prop :=
   ∀ i : Fin (π.size - 1), ¬ π.IsAdjacencyAt i
@@ -684,23 +724,29 @@ def IsAdjacencyFree (π : PatternPerm) : Prop :=
 @[simp, grind =] theorem isAscAdjacencyAt_iff (π : PatternPerm) (i : Fin (π.size - 1)) :
     π.IsAscAdjacencyAt i ↔
       (π.perm ⟨i.val + 1, by omega⟩).val = (π.perm ⟨i.val, by omega⟩).val + 1 := Iff.rfl
+
 @[simp, grind =] theorem isDescAdjacencyAt_iff (π : PatternPerm) (i : Fin (π.size - 1)) :
     π.IsDescAdjacencyAt i ↔
       (π.perm ⟨i.val, by omega⟩).val = (π.perm ⟨i.val + 1, by omega⟩).val + 1 := Iff.rfl
+
 @[simp, grind =] theorem isAdjacencyAt_iff (π : PatternPerm) (i : Fin (π.size - 1)) :
     π.IsAdjacencyAt i ↔ π.IsAscAdjacencyAt i ∨ π.IsDescAdjacencyAt i := Iff.rfl
+
 theorem isAdjacencyFree_iff (π : PatternPerm) :
     π.IsAdjacencyFree ↔ ∀ i : Fin (π.size - 1), ¬ π.IsAdjacencyAt i := Iff.rfl
 
 /-- Decidability of `IsAscAdjacencyAt`. -/
 instance instDecidablePredIsAscAdjacencyAt (π : PatternPerm) :
     DecidablePred π.IsAscAdjacencyAt := fun _ ↦ inferInstanceAs (Decidable (_ = _ + 1))
+
 /-- Decidability of `IsDescAdjacencyAt`. -/
 instance instDecidablePredIsDescAdjacencyAt (π : PatternPerm) :
     DecidablePred π.IsDescAdjacencyAt := fun _ ↦ inferInstanceAs (Decidable (_ = _ + 1))
+
 /-- Decidability of `IsAdjacencyAt`. -/
 instance instDecidablePredIsAdjacencyAt (π : PatternPerm) :
     DecidablePred π.IsAdjacencyAt := fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
+
 /-- Decidability of `IsAdjacencyFree`. -/
 instance instDecidablePredIsAdjacencyFree : DecidablePred IsAdjacencyFree :=
   fun π ↦ inferInstanceAs (Decidable (∀ i : Fin (π.size - 1), ¬ π.IsAdjacencyAt i))

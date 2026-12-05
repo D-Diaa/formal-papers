@@ -85,6 +85,7 @@ open Filter Metric Set Topology
 
 private lemma analyticAt_eval_complex (P : ℂ[X]) (z : ℂ) : AnalyticAt ℂ P.eval z :=
   (P.differentiable.differentiableOn.analyticOnNhd isOpen_univ) z trivial
+
 private lemma isCompact_setOf_norm_eval_sub_le {P : ℂ[X]} (hd : 1 ≤ P.natDegree) (w₀ : ℂ) :
     IsCompact {u : ℂ | ‖P.eval u - w₀‖ ≤ 1} := by
   obtain ⟨R, -, hR⟩ := (hasBasis_cobounded_compl_ball (0 : ℂ)).eventually_iff.mp
@@ -97,6 +98,7 @@ private lemma isCompact_setOf_norm_eval_sub_le {P : ℂ[X]} (hd : 1 ≤ P.natDeg
   have hRu : R ≤ ‖u‖ := (le_max_left R 0).trans (le_of_not_ge hlt)
   have hge : ‖w₀‖ + 2 ≤ ‖P.eval u‖ := hR (by simpa [mem_ball, dist_zero_right, not_lt] using hRu)
   linarith [norm_le_insert' (P.eval u) w₀]
+
 private lemma exists_local_poly_branch {P : ℂ[X]} {U : Set ℂ} (hUo : IsOpen U) {φ : ℂ → ℂ}
     (hφ : AnalyticOnNhd ℂ φ U) {sStar uStar : ℂ} (hs : sStar ∈ U) (heval : P.eval uStar = φ sStar)
     (hderiv : P.derivative.eval uStar ≠ 0) :
@@ -123,6 +125,7 @@ private lemma exists_local_poly_branch {P : ℂ[X]} {U : Set ℂ} (hUo : IsOpen 
     hG_ball.mono fun s hs' ↦ (hrs_sub hs').1, hG_pt,
     fun s hs' ↦ sub_eq_zero.mp (hrs_sub hs').2.2.1,
     fun s hs' z hz hPz ↦ ((hp_iff (hrs_sub hs').2.2.2 (hru_p₂ hz)).mp (sub_eq_zero.mpr hPz)).symm⟩
+
 private lemma eventuallyEq_comp_eval_along {P : ℂ[X]} {c : unitInterval → ℂ} {U : Set ℂ}
     (hcU : ∀ t, c t ∈ U) {φ h₀ : ℂ → ℂ} (hφ : AnalyticOnNhd ℂ φ U)
     (heq₀ : ∀ᶠ s in 𝓝 (c 0), P.eval (h₀ s) = φ s) {T : unitInterval} {f : unitInterval → ℂ → ℂ}
@@ -134,6 +137,7 @@ private lemma eventuallyEq_comp_eval_along {P : ℂ[X]} {c : unitInterval → �
     TauCeti.IsAnalyticContinuationAlong (fun u s ↦ P.eval (f u s)) c (Iic T)).eventuallyEq
     (TauCeti.IsAnalyticContinuationAlong.const hf.continuousOn fun u _ ↦ hφ (c u) (hcU u))
     isPreconnected_Iic (unitInterval.nonneg T) ht ((hf0.fun_comp P.eval).trans heq₀)
+
 private lemma step_continuation_Iic {c : unitInterval → ℂ} (hc : Continuous c) {h₀ G : ℂ → ℂ}
     {sStar : ℂ} {rs : ℝ} (hG : AnalyticOnNhd ℂ G (ball sStar rs)) {t₁ t₂ : unitInterval}
     (ht₁₂ : t₁ ≤ t₂) {f₁ : unitInterval → ℂ → ℂ}
@@ -159,6 +163,7 @@ private lemma step_continuation_Iic {c : unitInterval → ℂ} (hc : Continuous 
   refine ⟨f₂, hunion ▸ hleft.union hright isClosed_Iic isClosed_Icc, ?_⟩
   have h0_le : (0 : unitInterval) ≤ t₁ := unitInterval.nonneg t₁
   simpa only [f₂, ite_eq_left_iff.mpr fun h ↦ absurd h0_le h] using hf₁0
+
 private lemma dist_Icc_lt {a b t x : unitInterval} {δ : ℝ} (ht : t ∈ Icc a b) (hx : x ∈ Icc a b)
     (hab : dist a b < δ) : dist t x < δ := by
   have hab' : |(a : ℝ) - (b : ℝ)| < δ := hab
@@ -250,6 +255,7 @@ theorem exists_analyticOnNhd_comp_eval_eq {P : ℂ[X]} (hd : 1 ≤ P.natDegree) 
   exact ⟨H, hH_an, hH_eq, AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq
     (fun s hs ↦ (analyticAt_eval_complex P (H s)).comp (hH_an s hs)) hφ
     hUc.isPathConnected.isConnected.isPreconnected hs₀ ((hH_eq.fun_comp P.eval).trans heq₀)⟩
+
 /-- **Global analytic right inverse of an unramified complex polynomial**: if $\deg(P) \ge 1$,
 $U \subseteq \mathbb{C}$ is open, simply connected, and avoids all critical values of $P$, and
 $P(u_0) = s_0 \in U$, then some analytic $\psi$ on $U$ has $\psi(s_0) = u_0$ and
@@ -265,12 +271,14 @@ theorem exists_analyticOnNhd_rightInvOn {P : ℂ[X]} (hd : 1 ≤ P.natDegree) {U
   obtain ⟨ψ, hψ_an, hψ_eq, hψ_inv⟩ := exists_analyticOnNhd_comp_eval_eq hd hUo hUc hs₀ hid_an
     hunram (hh₀_an s₀ (mem_ball_self hrs)) (eventually_of_mem (ball_mem_nhds s₀ hrs) hh₀_eq)
   exact ⟨ψ, hψ_an, hψ_eq.eq_of_nhds.trans hh₀_pt, hψ_inv⟩
+
 private lemma deriv_iterate_eval_fixedPt (Q : ℂ[X]) {z₀ : ℂ} (hz₀ : Function.IsFixedPt Q.eval z₀)
     (n : ℕ) : _root_.deriv (Q.eval^[n]) z₀ = (_root_.deriv Q.eval z₀) ^ n := by
   induction n with
   | zero => simp
   | succ n ih => rw [Function.iterate_succ' Q.eval n, deriv_comp z₀ (Q.differentiable _)
       ((Q.differentiable.iterate n) z₀), hz₀.iterate n, ih, pow_succ']
+
 private lemma int_periodic_of_add_period {H : ℂ → ℂ} {L : Set ℂ} {τ : ℂ}
     (hτ_mem : ∀ s, s + τ ∈ L ↔ s ∈ L) (hper : ∀ s ∈ L, H (s + τ) = H s) (k : ℤ) :
     ∀ {s : ℂ}, s ∈ L → H (s + (k : ℂ) * τ) = H s := by
@@ -283,6 +291,7 @@ private lemma int_periodic_of_add_period {H : ℂ → ℂ} {L : Set ℂ} {τ : �
     intro s hs; have hs' : s - τ ∈ L := (hτ_mem (s - τ)).mp (by simpa using hs)
     rw [show s + ((-(i : ℤ) - 1 : ℤ) : ℂ) * τ = (s - τ) + ((-(i : ℕ) : ℤ) : ℂ) * τ by
       push_cast; ring, ih hs', ← hper (s - τ) hs', sub_add_cancel]
+
 private lemma norm_inv_branch_le {Q : ℂ[X]} (hd : 2 ≤ Q.natDegree) {c w u : ℂ} {δ : ℝ} {n : ℕ}
     (hw : w ∈ ball c δ) (hinv : Q.eval^[n] u = w) : ‖u‖ ≤ max Q.escapeRadius (‖c‖ + δ) := by
   by_contra hgt; replace hgt : max Q.escapeRadius (‖c‖ + δ) < ‖u‖ := not_le.mp hgt
@@ -292,10 +301,12 @@ private lemma norm_inv_branch_le {Q : ℂ[X]} (hd : 2 ≤ Q.natDegree) {c w u : 
     le_mul_of_one_le_left (norm_nonneg _) (one_le_pow₀ (by norm_num))
   have hw' : ‖w - c‖ < δ := by simpa [mem_ball, dist_eq_norm] using hw
   linarith [norm_le_insert' w c, (le_max_right Q.escapeRadius (‖c‖ + δ)).trans_lt hgt]
+
 private lemma log_sub_re_lt_log {w z₀ : ℂ} {r : ℝ} (hw : w ∈ ball z₀ r) (hwz : w ≠ z₀) :
     (Complex.log (w - z₀)).re < Real.log r :=
   (Complex.log_re _) ▸ Real.log_lt_log (norm_pos_iff.mpr (sub_ne_zero.mpr hwz))
     (by simpa [mem_ball, dist_eq_norm] using hw)
+
 private lemma analyticAt_log_branch_ne {z₀ w₁ : ℂ} {δ : ℝ} {H : ℂ → ℂ}
     (hH_an : AnalyticOnNhd ℂ H {s : ℂ | s.re < Real.log δ})
     (hH_per : ∀ s ∈ {s : ℂ | s.re < Real.log δ}, H (s + 2 * (Real.pi : ℂ) * Complex.I) = H s)
@@ -335,6 +346,7 @@ private lemma analyticAt_log_branch_ne {z₀ w₁ : ℂ} {δ : ℝ} {H : ℂ →
   simp only [ite_eq_right_iff.mpr fun h ↦ absurd h (sub_ne_zero.mp hw_ne), hk]
   exact (int_periodic_of_add_period (L := {s : ℂ | s.re < Real.log δ})
     (fun s ↦ by simp [mem_ofPred_eq]) hH_per k (hψ_Lδ w hw hslit)).symm
+
 /-- **Uniform analytic inverse branches at a post-critically finite fixed point**: for
 post-critically finite $Q \in \mathbb{C}[X]$ ($\deg(Q) \ge 2$) fixing $z_0$ with $\lambda =
 Q'(z_0) \ne 0$, some $\delta > 0$ admits analytic $g_n$ on $B(z_0, \delta)$ ($n \ge 1$) with
@@ -452,6 +464,7 @@ private lemma exists_subseq_tendstoLocallyUniformlyOn_of_norm_le {U : Set ℂ} (
         fun ⟨_, n, rfl⟩ z hz ↦ hbdd n z hz
     · rintro _ ⟨n, rfl⟩; exact hF n
   exact hnorm F fun n ↦ ⟨n, rfl⟩
+
 private lemma false_of_tendstoLocallyUniformlyOn_rightInv_frontier {Q : ℂ[X]}
     (hd : 2 ≤ Q.natDegree) {c : ℂ} (hc : c ∈ frontier Q.filledJuliaSet) {δ : ℝ} (hδ : 0 < δ)
     {ψ : ℕ → ℂ → ℂ} (hψ : ∀ l, DifferentiableOn ℂ (ψ l) (ball c δ)) {g : ℂ → ℂ}
@@ -483,6 +496,7 @@ private lemma false_of_tendstoLocallyUniformlyOn_rightInv_frontier {Q : ℂ[X]}
   rw [← hw_eq, hinv l w (ball_subset_ball (half_le_self hδ.le) hw_half)] at hl_big
   have hw_norm : ‖w - c‖ < δ / 2 := by simpa [mem_ball, dist_eq_norm] using hw_half
   linarith [norm_le_insert' w c]
+
 private lemma infinite_frontier_of_isOpen_isBounded {U : Set ℂ} (hUo : IsOpen U)
     (hUb : Bornology.IsBounded U) (hne : U.Nonempty) : (frontier U).Infinite := by
   obtain ⟨z₀, hz₀⟩ := hne; obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hUo z₀ hz₀
@@ -521,10 +535,12 @@ private lemma infinite_frontier_of_isOpen_isBounded {U : Set ℂ} (hUo : IsOpen 
   simp only [γ, Complex.add_im, Complex.ofReal_im, Complex.ofReal_re, Complex.mul_im,
     Complex.I_re, Complex.I_im, mul_one, mul_zero, add_zero] at him
   exact hanti.injective (by linarith)
+
 private lemma tendstoLocallyUniformlyOn_comp_tendsto {F : ℕ → ℂ → ℂ} {g : ℂ → ℂ} {U : Set ℂ}
     (hconv : TendstoLocallyUniformlyOn F g atTop U) {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop) :
     TendstoLocallyUniformlyOn (fun k ↦ F (φ k)) g atTop U :=
   fun u hu x hx ↦ let ⟨t, ht, hev⟩ := hconv u hu x hx; ⟨t, ht, hφ.eventually hev⟩
+
 private lemma tendsto_comp_of_tendstoLocallyUniformlyOn {F : ℕ → ℂ → ℂ} {g : ℂ → ℂ} {U : Set ℂ}
     (hUo : IsOpen U) (hconv : TendstoLocallyUniformlyOn F g atTop U) (hg_cont : ContinuousOn g U)
     {u : ℕ → ℂ} {w : ℂ} (hw : w ∈ U) (hu_lim : Tendsto u atTop (𝓝 w)) :
@@ -540,6 +556,7 @@ private lemma tendsto_comp_of_tendstoLocallyUniformlyOn {F : ℕ → ℂ → ℂ
   filter_upwards [hg_lim (ε / 2) (half_pos hε), hd (ε / 2) (half_pos hε)] with k hk1 hk2
   have hk2' : dist (g (u k)) (F k (u k)) < ε / 2 := by simpa using hk2
   linarith [dist_triangle_left (F k (u k)) (g w) (g (u k))]
+
 private lemma fatouComponent_subset_filledJuliaSet {Q : ℂ[X]} (hd : 2 ≤ Q.natDegree) {z₀ : ℂ}
     (hz₀ : Function.IsFixedPt Q.eval z₀) (hz₀F : z₀ ∈ Dynamics.fatouSet Q.eval) :
     connectedComponentIn (Dynamics.fatouSet Q.eval) z₀ ⊆ Q.filledJuliaSet := by
@@ -555,6 +572,7 @@ private lemma fatouComponent_subset_filledJuliaSet {Q : ℂ[X]} (hd : 2 ≤ Q.na
     (isOpen_escapingSet hd) ((disjoint_filledJuliaSet_escapingSet Q).mono_left interior_subset)
     hU_fatou ⟨z₀, hz₀U, (hU_fatou hz₀U).resolve_right fun hesc ↦
       (mem_escapingSet_iff.mp hesc) hz₀_K⟩).trans interior_subset
+
 private lemma exists_subseq_tendstoLocallyUniformlyOn_id {Q : ℂ[X]} (hd : 2 ≤ Q.natDegree)
     {U : Set ℂ} (hUo : IsOpen U) (hU_pre : IsPreconnected U) (hU_K : U ⊆ Q.filledJuliaSet)
     {z₀ : ℂ} (hz₀U : z₀ ∈ U) (hz₀ : Function.IsFixedPt Q.eval z₀)
@@ -615,6 +633,7 @@ private lemma exists_subseq_tendstoLocallyUniformlyOn_id {Q : ℂ[X]} (hd : 2 �
     rw [← hLξz, tendsto_nhds_unique hrhs hlhs, hLz]; rfl
   exact ⟨p, hp_top, hξ_conv.congr_right (hξ_an.eqOn_of_preconnected_of_eventuallyEq
     (fun _ _ ↦ analyticAt_id) hU_pre hz₀U hev_id)⟩
+
 private lemma not_norm_deriv_eq_one_fatouSet {Q : ℂ[X]} (hd : 2 ≤ Q.natDegree)
     (hQ : Q.IsPostcriticallyFinite) {z₀ : ℂ} (hz₀ : Function.IsFixedPt Q.eval z₀)
     (hnorm1 : ‖_root_.deriv Q.eval z₀‖ = 1) (hz₀F : z₀ ∈ Dynamics.fatouSet Q.eval) : False := by
@@ -827,12 +846,14 @@ theorem isRepellingFixedPt_X_sq_sub_two :
     Dynamics.IsRepellingFixedPt (X ^ 2 - C (2 : ℂ)).eval (2 : ℂ) :=
   ⟨by change (X ^ 2 - C (2 : ℂ)).eval 2 = 2; simp; norm_num,
     (X ^ 2 - C (2 : ℂ)).differentiable 2, by rw [Polynomial.deriv]; simp; norm_num⟩
+
 private lemma natDegree_half_smul_X_add_X_sq :
     ((1 / 2 : ℂ) • (X : ℂ[X]) + X ^ 2).natDegree = 2 := by
   rw [show ((1 / 2 : ℂ) • (X : ℂ[X]) + X ^ 2) = X ^ 2 + C (1 / 2 : ℂ) * X by
     simp [smul_eq_C_mul, add_comm],
     natDegree_add_eq_left_of_natDegree_lt ((natDegree_C_mul_le _ _).trans_lt (by simp))]
   simp
+
 /-- The quadratic polynomial $(1 / 2) X + X^2 \in \mathbb{C}[X]$ fixes $0 \in \mathbb{C}$ with
 attracting non-zero multiplier $1 / 2$, and is therefore not post-critically finite. -/
 theorem not_isPostcriticallyFinite_half_smul_X_add_X_sq :

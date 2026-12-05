@@ -455,7 +455,9 @@ def bckSeq (a b : X) : ℕ → X
   | k + 2 => bckSub (bckSeq a b k) (bckSub (bckSeq a b k) (bckSeq a b (k + 1)))
 
 @[simp, grind =] theorem bckSeq_zero (a b : X) : bckSeq a b 0 = a := rfl
+
 @[simp, grind =] theorem bckSeq_one (a b : X) : bckSeq a b 1 = b := rfl
+
 @[simp, grind =] theorem bckSeq_add_two (a b : X) (k : ℕ) :
     bckSeq a b (k + 2) = bckSub (bckSeq a b k) (bckSub (bckSeq a b k) (bckSeq a b (k + 1))) := rfl
 
@@ -474,13 +476,17 @@ theorem bckSeqX_def (x y : X) (k : ℕ) : bckSeqX x y k = bckSeq x (bckSub y (bc
 theorem bckSeqY_def (x y : X) (k : ℕ) : bckSeqY x y k = bckSeq y (bckSub x (bckSub x y)) k := rfl
 
 @[simp, grind =] theorem bckSeqX_zero (x y : X) : bckSeqX x y 0 = x := rfl
+
 @[simp, grind =] theorem bckSeqX_one (x y : X) : bckSeqX x y 1 = bckSub y (bckSub y x) := rfl
+
 @[simp, grind =] theorem bckSeqX_add_two (x y : X) (k : ℕ) :
     bckSeqX x y (k + 2) =
       bckSub (bckSeqX x y k) (bckSub (bckSeqX x y k) (bckSeqX x y (k + 1))) := rfl
 
 @[simp, grind =] theorem bckSeqY_zero (x y : X) : bckSeqY x y 0 = y := rfl
+
 @[simp, grind =] theorem bckSeqY_one (x y : X) : bckSeqY x y 1 = bckSub x (bckSub x y) := rfl
+
 @[simp, grind =] theorem bckSeqY_add_two (x y : X) (k : ℕ) :
     bckSeqY x y (k + 2) =
       bckSub (bckSeqY x y k) (bckSub (bckSeqY x y k) (bckSeqY x y (k + 1))) := rfl

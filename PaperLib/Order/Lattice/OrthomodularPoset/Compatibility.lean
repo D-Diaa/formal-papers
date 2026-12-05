@@ -104,6 +104,7 @@ instance instTop : Top (SuborthomodularPoset P) where
       compl_mem' := fun _ ↦ Set.mem_univ _, orthJoin_mem' := fun _ _ _ ↦ Set.mem_univ _ }
 
 @[simp] theorem mem_top (x : P) : x ∈ (⊤ : SuborthomodularPoset P) := Set.mem_univ x
+
 @[simp, grind =] theorem coe_top_eq : ((⊤ : SuborthomodularPoset P) : Set P) = Set.univ := rfl
 
 section SubtypeStructure
@@ -120,9 +121,13 @@ instance instBoundedOrder : BoundedOrder S where
 instance instCompl : Compl S where compl x := ⟨(x : P)ᶜ, S.compl_mem x.2⟩
 
 @[simp] theorem coe_bot : ((⊥ : S) : P) = ⊥ := rfl
+
 @[simp] theorem coe_top : ((⊤ : S) : P) = ⊤ := rfl
+
 @[simp, grind =] theorem coe_compl (x : S) : ((xᶜ : S) : P) = (x : P)ᶜ := rfl
+
 @[grind =] theorem coe_le_coe {x y : S} : (x : P) ≤ (y : P) ↔ x ≤ y := Iff.rfl
+
 @[grind =] theorem coe_lt_coe {x y : S} : (x : P) < (y : P) ↔ x < y := Iff.rfl
 
 /-- Induced orthoposet structure on a sub-OMP `S`. -/

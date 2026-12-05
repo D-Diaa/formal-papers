@@ -727,9 +727,13 @@ instance : SMul ℤ (MagneticFracSobolev Ω s A) where
     exact memLp_diff_const_smul n u⟩
 
 @[simp] theorem toLp_zero : (0 : MagneticFracSobolev Ω s A).toLp = 0 := rfl
+
 @[simp] theorem toLp_add (u v : MagneticFracSobolev Ω s A) : (u + v).toLp = u.toLp + v.toLp := rfl
+
 @[simp] theorem toLp_neg (u : MagneticFracSobolev Ω s A) : (-u).toLp = -u.toLp := rfl
+
 @[simp] theorem toLp_sub (u v : MagneticFracSobolev Ω s A) : (u - v).toLp = u.toLp - v.toLp := rfl
+
 @[simp] theorem toLp_smul (c : ℝ) (u : MagneticFracSobolev Ω s A) :
     (c • u).toLp = c • u.toLp := rfl
 

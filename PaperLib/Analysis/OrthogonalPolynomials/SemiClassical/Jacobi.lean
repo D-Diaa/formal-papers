@@ -54,8 +54,10 @@ section WeightAndMeasure
 /-- The semiclassical Jacobi weight `w^{t,(a,b,c)}(x) = x ^ a * (1 - x) ^ b * (t - x) ^ c`. -/
 @[expose] def semiclassicalJacobiWeight (t a b c x : ℝ) : ℝ :=
   x ^ a * (1 - x) ^ b * (t - x) ^ c
+
 theorem semiclassicalJacobiWeight_def (t a b c x : ℝ) :
     semiclassicalJacobiWeight t a b c x = x ^ a * (1 - x) ^ b * (t - x) ^ c := rfl
+
 @[simp, grind =] theorem semiclassicalJacobiWeight_apply (t a b c x : ℝ) :
     semiclassicalJacobiWeight t a b c x = x ^ a * (1 - x) ^ b * (t - x) ^ c := rfl
 

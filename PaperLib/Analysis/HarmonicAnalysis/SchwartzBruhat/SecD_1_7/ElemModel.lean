@@ -323,6 +323,7 @@ instance instZero : Zero (ElemLieSchwartz n m r F) where
         rw [iteratedFDeriv_zero_const]; simp⟩ }
 
 @[simp] theorem coe_zero : ((0 : ElemLieSchwartz n m r F) : ElemLieModel n m r F → ℂ) = 0 := rfl
+
 @[simp] theorem zero_apply (g : ElemLieModel n m r F) : (0 : ElemLieSchwartz n m r F) g = 0 := rfl
 
 instance instInhabited : Inhabited (ElemLieSchwartz n m r F) := ⟨0⟩
@@ -353,6 +354,7 @@ instance instAdd : Add (ElemLieSchwartz n m r F) where
 
 @[simp] theorem coe_add (f g : ElemLieSchwartz n m r F) :
     (⇑(f + g) : ElemLieModel n m r F → ℂ) = ⇑f + ⇑g := rfl
+
 @[simp] theorem add_apply (f g : ElemLieSchwartz n m r F) (x : ElemLieModel n m r F) :
     (f + g) x = f x + g x := rfl
 
@@ -370,6 +372,7 @@ instance instNeg : Neg (ElemLieSchwartz n m r F) where
 
 @[simp] theorem coe_neg (f : ElemLieSchwartz n m r F) :
     (⇑(-f) : ElemLieModel n m r F → ℂ) = -⇑f := rfl
+
 @[simp] theorem neg_apply (f : ElemLieSchwartz n m r F) (x : ElemLieModel n m r F) :
     (-f) x = -(f x) := rfl
 
@@ -386,6 +389,7 @@ instance instSub : Sub (ElemLieSchwartz n m r F) where
 
 @[simp] theorem coe_sub (f g : ElemLieSchwartz n m r F) :
     (⇑(f - g) : ElemLieModel n m r F → ℂ) = ⇑f - ⇑g := rfl
+
 @[simp] theorem sub_apply (f g : ElemLieSchwartz n m r F) (x : ElemLieModel n m r F) :
     (f - g) x = f x - g x := rfl
 
@@ -409,8 +413,10 @@ instance instSMulReal : SMul ℝ (ElemLieSchwartz n m r F) where
 
 @[simp] theorem coe_smul (c : ℂ) (f : ElemLieSchwartz n m r F) :
     (⇑(c • f) : ElemLieModel n m r F → ℂ) = c • ⇑f := rfl
+
 @[simp] theorem smul_apply (c : ℂ) (f : ElemLieSchwartz n m r F) (x : ElemLieModel n m r F) :
     (c • f) x = c * f x := rfl
+
 @[simp] theorem real_smul_apply (c : ℝ) (f : ElemLieSchwartz n m r F) (x : ElemLieModel n m r F) :
     (c • f) x = (c : ℂ) * f x := rfl
 

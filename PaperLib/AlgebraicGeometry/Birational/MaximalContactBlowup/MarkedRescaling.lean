@@ -76,27 +76,35 @@ private lemma natCast_mul_le_nsmul_enat_iff {k : ℕ} (hk : 0 < k) (b : ℕ) (o 
 /-- Scalar power rescaling `rescalePow (I, μ) k = (I^k, k * μ)` of a marked ideal on `X`
 (Włodarczyk 2005, §3.2, Kollár 2007, Lemma 3.63). -/
 def rescalePow (M : MarkedIdeal X) (k : ℕ) : MarkedIdeal X := ⟨M.ideal ^ k, k * M.mult⟩
+
 /-- Definitional unfolding of `rescalePow`. -/
 theorem rescalePow_def (M : MarkedIdeal X) (k : ℕ) :
     rescalePow M k = ⟨M.ideal ^ k, k * M.mult⟩ := rfl
+
 /-- The underlying ideal sheaf of `rescalePow M k` is `M.ideal ^ k`. -/
 @[simp, grind =] theorem rescalePow_ideal (M : MarkedIdeal X) (k : ℕ) :
     (rescalePow M k).ideal = M.ideal ^ k := rfl
+
 /-- The marking multiplicity of `rescalePow M k` is `k * M.mult`. -/
 @[simp, grind =] theorem rescalePow_mult (M : MarkedIdeal X) (k : ℕ) :
     (rescalePow M k).mult = k * M.mult := rfl
+
 /-- `rescalePow M k` agrees with the monoid power `M ^ k` in `MarkedIdeal X`. -/
 theorem rescalePow_eq_pow (M : MarkedIdeal X) (k : ℕ) : rescalePow M k = M ^ k := rfl
+
 /-- Rescaling a marked ideal by `0` produces the identity marked ideal `1 = (⊤, 0)`. -/
 @[simp] theorem rescalePow_zero (M : MarkedIdeal X) : rescalePow M 0 = 1 :=
   MarkedIdeal.ext (by simp [Scheme.IdealSheafData.one_eq_top]) (by simp)
+
 /-- Rescaling a marked ideal by `1` is the identity. -/
 @[simp] theorem rescalePow_one (M : MarkedIdeal X) : rescalePow M 1 = M :=
   MarkedIdeal.ext (by simp) (by simp)
+
 /-- Iterated power rescaling multiplies the rescaling exponents. -/
 theorem rescalePow_mul (M : MarkedIdeal X) (k l : ℕ) :
     rescalePow (rescalePow M k) l = rescalePow M (l * k) :=
   MarkedIdeal.ext (by simp [mul_comm l k, pow_mul]) (by simp [Nat.mul_assoc])
+
 /-- Pulling back a rescaled marked ideal along `g : Y ⟶ X` commutes with `rescalePow`. -/
 @[simp] theorem comap_rescalePow (M : MarkedIdeal X) (k : ℕ) (g : Y ⟶ X) :
     (rescalePow M k).comap g = rescalePow (M.comap g) k :=
@@ -106,21 +114,27 @@ theorem rescalePow_mul (M : MarkedIdeal X) (k l : ℕ) :
 (Włodarczyk 2005, §3.2, Kollár 2007, Definition 3.53). -/
 def homogAdd (M N : MarkedIdeal X) : MarkedIdeal X :=
   ⟨M.ideal ^ N.mult ⊔ N.ideal ^ M.mult, M.mult * N.mult⟩
+
 /-- Definitional unfolding of `homogAdd`. -/
 theorem homogAdd_def (M N : MarkedIdeal X) :
     homogAdd M N = ⟨M.ideal ^ N.mult ⊔ N.ideal ^ M.mult, M.mult * N.mult⟩ := rfl
+
 /-- The underlying ideal sheaf of `homogAdd M N` is `M.ideal ^ N.mult ⊔ N.ideal ^ M.mult`. -/
 @[simp, grind =] theorem homogAdd_ideal (M N : MarkedIdeal X) :
     (homogAdd M N).ideal = M.ideal ^ N.mult ⊔ N.ideal ^ M.mult := rfl
+
 /-- The marking multiplicity of `homogAdd M N` is `M.mult * N.mult`. -/
 @[simp, grind =] theorem homogAdd_mult (M N : MarkedIdeal X) :
     (homogAdd M N).mult = M.mult * N.mult := rfl
+
 /-- `homogAdd` is commutative on `MarkedIdeal X`. -/
 theorem homogAdd_comm (M N : MarkedIdeal X) : homogAdd M N = homogAdd N M :=
   MarkedIdeal.ext (by simp [sup_comm]) (by simp [Nat.mul_comm])
+
 /-- Adding `M` to itself via `homogAdd` equals `rescalePow M M.mult`. -/
 theorem homogAdd_self (M : MarkedIdeal X) : homogAdd M M = rescalePow M M.mult :=
   MarkedIdeal.ext (by simp) rfl
+
 /-- Pulling back `homogAdd M N` along `g : Y ⟶ X` commutes with `homogAdd`. -/
 @[simp] theorem comap_homogAdd (M N : MarkedIdeal X) (g : Y ⟶ X) :
     (homogAdd M N).comap g = homogAdd (M.comap g) (N.comap g) :=
@@ -130,20 +144,25 @@ theorem homogAdd_self (M : MarkedIdeal X) : homogAdd M M = rescalePow M M.mult :
 if they share a common positive power rescaling `rescalePow M k = rescalePow N l` (`0 < k, l`). -/
 def MarkedEquivalent (M N : MarkedIdeal X) : Prop :=
   ∃ k l : ℕ, 0 < k ∧ 0 < l ∧ rescalePow M k = rescalePow N l
+
 /-- Definitional unfolding of `MarkedEquivalent`. -/
 theorem markedEquivalent_def (M N : MarkedIdeal X) :
     MarkedEquivalent M N = (∃ k l : ℕ, 0 < k ∧ 0 < l ∧ rescalePow M k = rescalePow N l) := rfl
+
 /-- Characterization of `MarkedEquivalent`. -/
 @[grind =] theorem markedEquivalent_iff {M N : MarkedIdeal X} :
     MarkedEquivalent M N ↔ ∃ k l : ℕ, 0 < k ∧ 0 < l ∧ rescalePow M k = rescalePow N l := Iff.rfl
+
 /-- `MarkedEquivalent` is reflexive on `MarkedIdeal X`. -/
 theorem MarkedEquivalent.refl (M : MarkedIdeal X) : MarkedEquivalent M M :=
   ⟨1, 1, Nat.one_pos, Nat.one_pos, rfl⟩
+
 /-- `MarkedEquivalent` is symmetric on `MarkedIdeal X`. -/
 theorem MarkedEquivalent.symm {M N : MarkedIdeal X} (h : MarkedEquivalent M N) :
     MarkedEquivalent N M :=
   let ⟨k, l, hk, hl, hkl⟩ := h
   ⟨l, k, hl, hk, hkl.symm⟩
+
 /-- `MarkedEquivalent` is transitive on `MarkedIdeal X`. -/
 theorem MarkedEquivalent.trans {L M N : MarkedIdeal X}
     (h₁ : MarkedEquivalent L M) (h₂ : MarkedEquivalent M N) : MarkedEquivalent L N := by
@@ -152,18 +171,22 @@ theorem MarkedEquivalent.trans {L M N : MarkedIdeal X}
   refine ⟨k₂ * k₁, l₁ * l₂, Nat.mul_pos hk₂ hk₁, Nat.mul_pos hl₁ hl₂, ?_⟩
   rw [← rescalePow_mul, heq₁, rescalePow_mul, Nat.mul_comm k₂ l₁, ← rescalePow_mul, heq₂,
     rescalePow_mul]
+
 /-- `MarkedEquivalent` is an equivalence relation on `MarkedIdeal X`. -/
 theorem instEquivalenceMarkedEquivalent (X : Scheme.{u}) :
     Equivalence (MarkedEquivalent (X := X)) :=
   ⟨MarkedEquivalent.refl, MarkedEquivalent.symm, MarkedEquivalent.trans⟩
+
 /-- Every marked ideal `M` is equivalent to `rescalePow M k` for `0 < k`. -/
 theorem markedEquivalent_rescalePow (M : MarkedIdeal X) {k : ℕ} (hk : 0 < k) :
     MarkedEquivalent M (rescalePow M k) :=
   ⟨k, 1, hk, Nat.one_pos, (rescalePow_one (rescalePow M k)).symm⟩
+
 /-- When `0 < M.mult`, `homogAdd M M` is equivalent to `M`. -/
 theorem markedEquivalent_homogAdd_self {M : MarkedIdeal X} (hM : 0 < M.mult) :
     MarkedEquivalent (homogAdd M M) M :=
   homogAdd_self M ▸ (markedEquivalent_rescalePow M hM).symm
+
 /-- `MarkedEquivalent` is preserved by pullback along every scheme morphism `g : Y ⟶ X`. -/
 theorem MarkedEquivalent.comap {M N : MarkedIdeal X} (h : MarkedEquivalent M N) (g : Y ⟶ X) :
     MarkedEquivalent (M.comap g) (N.comap g) := by
@@ -203,6 +226,7 @@ theorem markedEquivalent_iff_pow_le {M N : MarkedIdeal X} (hM : 0 < M.mult) (hN 
 theorem singularLocus_subset_rescalePow (M : MarkedIdeal X) (k : ℕ) :
     M.singularLocus ⊆ (rescalePow M k).singularLocus :=
   rescalePow_eq_pow M k ▸ M.singularLocus_subset_pow k
+
 /-- Unconditionally on any scheme `X`, if `rescalePow M k` is resolved then `M` is resolved. -/
 theorem isResolved_of_isResolved_rescalePow {M : MarkedIdeal X} {k : ℕ}
     (h : (rescalePow M k).IsResolved) : M.IsResolved :=
@@ -249,15 +273,18 @@ theorem singularLocus_rescalePow_inter_regularLocus (M : MarkedIdeal X) {k : ℕ
     (rescalePow M k).singularLocus = M.singularLocus := by
   have h := singularLocus_rescalePow_inter_regularLocus M hk
   rwa [X.regularLocus_eq_univ, Set.inter_univ, Set.inter_univ] at h
+
 /-- On a regular scheme `X`, `rescalePow M k` (`0 < k`) is resolved iff `M` is resolved. -/
 theorem isResolved_rescalePow_iff [IsRegular X] (M : MarkedIdeal X) {k : ℕ} (hk : 0 < k) :
     (rescalePow M k).IsResolved ↔ M.IsResolved := by
   rw [MarkedIdeal.isResolved_iff, MarkedIdeal.isResolved_iff, singularLocus_rescalePow M hk]
+
 /-- On a regular scheme `X`, commensurably equivalent marked ideals have equal singular loci. -/
 theorem MarkedEquivalent.singularLocus_eq [IsRegular X] {M N : MarkedIdeal X}
     (h : MarkedEquivalent M N) : M.singularLocus = N.singularLocus := by
   obtain ⟨k, l, hk, hl, heq⟩ := h
   rw [← singularLocus_rescalePow M hk, heq, singularLocus_rescalePow N hl]
+
 /-- On a regular scheme `X`, commensurably equivalent marked ideals are simultaneously resolved. -/
 theorem MarkedEquivalent.isResolved_iff [IsRegular X] {M N : MarkedIdeal X}
     (h : MarkedEquivalent M N) : M.IsResolved ↔ N.IsResolved := by
@@ -381,17 +408,20 @@ theorem isPermissibleCenter_mul {M N : MarkedIdeal X} {C : X.IdealSheafData}
     (M * N).IsPermissibleCenter C := by
   rw [MarkedIdeal.isPermissibleCenter_iff, MarkedIdeal.mul_ideal, MarkedIdeal.mul_mult, pow_add]
   exact fun U ↦ Ideal.mul_mono (hM U) (hN U)
+
 /-- Algebraic permissibility is preserved under `rescalePow M k`. -/
 theorem isPermissibleCenter_rescalePow {M : MarkedIdeal X} {C : X.IdealSheafData}
     (hM : M.IsPermissibleCenter C) (k : ℕ) : (rescalePow M k).IsPermissibleCenter C := by
   rw [MarkedIdeal.isPermissibleCenter_iff, rescalePow_ideal, rescalePow_mult,
     Nat.mul_comm k M.mult, pow_mul]
   exact pow_mono_idealSheaf hM k
+
 /-- Algebraic permissibility is closed under same-multiplicity addition `M.hadd N`. -/
 theorem isPermissibleCenter_hadd {M N : MarkedIdeal X} {C : X.IdealSheafData}
     (hμ : M.mult = N.mult) (hM : M.IsPermissibleCenter C) (hN : N.IsPermissibleCenter C) :
     (M.hadd N).IsPermissibleCenter C :=
   sup_le hM (hμ ▸ hN)
+
 /-- Algebraic permissibility is closed under homogenized addition `homogAdd M N`. -/
 theorem isPermissibleCenter_homogAdd {M N : MarkedIdeal X} {C : X.IdealSheafData}
     (hM : M.IsPermissibleCenter C) (hN : N.IsPermissibleCenter C) :
@@ -409,17 +439,20 @@ theorem markedTransform_mul_of_isPermissibleCenter {M N : MarkedIdeal X} {C : X.
     (M * N).markedTransform C = M.markedTransform C * N.markedTransform C :=
   markedTransform_mul_of_totalTransform_le
     (totalTransform_le_of_isPermissibleCenter hM) (totalTransform_le_of_isPermissibleCenter hN)
+
 /-- Permissible-center specialization of `markedTransform_rescalePow_of_totalTransform_le`. -/
 theorem markedTransform_rescalePow_of_isPermissibleCenter {M : MarkedIdeal X}
     {C : X.IdealSheafData} (hM : M.IsPermissibleCenter C) (k : ℕ) :
     (rescalePow M k).markedTransform C = rescalePow (M.markedTransform C) k :=
   markedTransform_rescalePow_of_totalTransform_le (totalTransform_le_of_isPermissibleCenter hM) k
+
 /-- Permissible-center specialization of `markedTransform_hadd_of_totalTransform_le`. -/
 theorem markedTransform_hadd_of_isPermissibleCenter {M N : MarkedIdeal X} {C : X.IdealSheafData}
     (hμ : M.mult = N.mult) (hM : M.IsPermissibleCenter C) (hN : N.IsPermissibleCenter C) :
     (M.hadd N).markedTransform C = (M.markedTransform C).hadd (N.markedTransform C) :=
   markedTransform_hadd_of_totalTransform_le hμ
     (totalTransform_le_of_isPermissibleCenter hM) (totalTransform_le_of_isPermissibleCenter hN)
+
 /-- Permissible-center specialization of `markedTransform_homogAdd_of_totalTransform_le`. -/
 theorem markedTransform_homogAdd_of_isPermissibleCenter {M N : MarkedIdeal X}
     {C : X.IdealSheafData} (hM : M.IsPermissibleCenter C) (hN : N.IsPermissibleCenter C) :
@@ -437,6 +470,7 @@ theorem MarkedEquivalent.markedTransform_of_totalTransform_le {M N : MarkedIdeal
   refine ⟨k, l, hk, hl, ?_⟩
   rw [← markedTransform_rescalePow_of_totalTransform_le hM k, heq,
     markedTransform_rescalePow_of_totalTransform_le hN l]
+
 /-- Commensurable equivalence is preserved under permissible-center blowups. -/
 theorem MarkedEquivalent.markedTransform_of_isPermissibleCenter {M N : MarkedIdeal X}
     {C : X.IdealSheafData} (h : MarkedEquivalent M N)

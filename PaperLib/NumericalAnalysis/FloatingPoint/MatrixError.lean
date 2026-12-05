@@ -56,10 +56,14 @@ theorem entryAbs_def (A : Matrix I J ℝ) : entryAbs A = Matrix.of fun i j ↦ |
 
 @[simp, grind =] theorem entryAbs_apply (A : Matrix I J ℝ) (i : I) (j : J) :
     entryAbs A i j = |A i j| := by rfl
+
 theorem entryAbs_nonneg (A : Matrix I J ℝ) (i : I) (j : J) : 0 ≤ entryAbs A i j := abs_nonneg _
+
 @[simp, grind =] theorem entryAbs_zero : entryAbs (0 : Matrix I J ℝ) = 0 := by ext i j; simp
+
 @[simp, grind =] theorem entryAbs_neg (A : Matrix I J ℝ) : entryAbs (-A) = entryAbs A := by
   ext i j; simp
+
 @[simp, grind =] theorem entryAbs_smul (c : ℝ) (A : Matrix I J ℝ) :
     entryAbs (c • A) = |c| • entryAbs A := by ext i j; simp [abs_mul]
 
@@ -111,22 +115,30 @@ variable {I J K : Type*}
 noncomputable def maxNorm [Fintype I] [Fintype J] (A : Matrix I J ℝ) : ℝ := ‖A‖
 
 theorem maxNorm_def [Fintype I] [Fintype J] (A : Matrix I J ℝ) : maxNorm A = ‖A‖ := by rfl
+
 theorem maxNorm_nonneg [Fintype I] [Fintype J] (A : Matrix I J ℝ) : 0 ≤ maxNorm A := norm_nonneg A
+
 theorem abs_apply_le_maxNorm [Fintype I] [Fintype J] (A : Matrix I J ℝ) (i : I) (j : J) :
     |A i j| ≤ maxNorm A := by
   rw [maxNorm_def, ← Real.norm_eq_abs]; exact Matrix.norm_apply_le_norm A
+
 theorem maxNorm_le_iff [Fintype I] [Fintype J] {A : Matrix I J ℝ} {r : ℝ} (hr : 0 ≤ r) :
     maxNorm A ≤ r ↔ ∀ i j, |A i j| ≤ r := by
   rw [maxNorm_def, Matrix.norm_le_iff hr]; simp only [Real.norm_eq_abs]
+
 @[simp, grind =] theorem maxNorm_zero [Fintype I] [Fintype J] :
     maxNorm (0 : Matrix I J ℝ) = 0 := norm_zero
+
 @[simp, grind =] theorem maxNorm_neg [Fintype I] [Fintype J] (A : Matrix I J ℝ) :
     maxNorm (-A) = maxNorm A := norm_neg A
+
 @[simp, grind =] theorem maxNorm_smul [Fintype I] [Fintype J] (c : ℝ) (A : Matrix I J ℝ) :
     maxNorm (c • A) = |c| * maxNorm A := by
   rw [maxNorm_def, maxNorm_def, norm_smul, Real.norm_eq_abs]
+
 theorem maxNorm_add_le [Fintype I] [Fintype J] (A B : Matrix I J ℝ) :
     maxNorm (A + B) ≤ maxNorm A + maxNorm B := norm_add_le A B
+
 @[simp, grind =] theorem maxNorm_eq_zero_iff [Fintype I] [Fintype J] (A : Matrix I J ℝ) :
     maxNorm A = 0 ↔ A = 0 := norm_eq_zero
 
@@ -157,16 +169,21 @@ noncomputable def complexPairMaxNorm [Fintype I] [Fintype J] (A B : Matrix I J �
 
 theorem complexPairMaxNorm_def [Fintype I] [Fintype J] (A B : Matrix I J ℝ) :
     complexPairMaxNorm A B = max (maxNorm A) (maxNorm B) := by rfl
+
 theorem complexPairMaxNorm_le_iff [Fintype I] [Fintype J] {A B : Matrix I J ℝ} {r : ℝ}
     (hr : 0 ≤ r) :
     complexPairMaxNorm A B ≤ r ↔ (∀ i j, |A i j| ≤ r) ∧ (∀ i j, |B i j| ≤ r) := by
   rw [complexPairMaxNorm_def, max_le_iff, maxNorm_le_iff hr, maxNorm_le_iff hr]
+
 theorem complexPairMaxNorm_nonneg [Fintype I] [Fintype J] (A B : Matrix I J ℝ) :
     0 ≤ complexPairMaxNorm A B := le_trans (maxNorm_nonneg A) (le_max_left _ _)
+
 @[simp, grind =] theorem complexPairMaxNorm_zero [Fintype I] [Fintype J] :
     complexPairMaxNorm (0 : Matrix I J ℝ) 0 = 0 := by simp [complexPairMaxNorm_def]
+
 @[simp, grind =] theorem complexPairMaxNorm_neg [Fintype I] [Fintype J] (A B : Matrix I J ℝ) :
     complexPairMaxNorm (-A) (-B) = complexPairMaxNorm A B := by simp [complexPairMaxNorm_def]
+
 theorem complexPairMaxNorm_add_le [Fintype I] [Fintype J] (A₁ B₁ A₂ B₂ : Matrix I J ℝ) :
     complexPairMaxNorm (A₁ + A₂) (B₁ + B₂) ≤
       complexPairMaxNorm A₁ B₁ + complexPairMaxNorm A₂ B₂ := by
@@ -174,23 +191,28 @@ theorem complexPairMaxNorm_add_le [Fintype I] [Fintype J] (A₁ B₁ A₂ B₂ :
   exact max_le
     (le_trans (maxNorm_add_le A₁ A₂) (add_le_add (le_max_left _ _) (le_max_left _ _)))
     (le_trans (maxNorm_add_le B₁ B₂) (add_le_add (le_max_right _ _) (le_max_right _ _)))
+
 @[simp, grind =] theorem complexPairMaxNorm_smul [Fintype I] [Fintype J]
     (c : ℝ) (A B : Matrix I J ℝ) :
     complexPairMaxNorm (c • A) (c • B) = |c| * complexPairMaxNorm A B := by
   rw [complexPairMaxNorm_def, complexPairMaxNorm_def, maxNorm_smul, maxNorm_smul,
     mul_max_of_nonneg _ _ (abs_nonneg c)]
+
 @[simp, grind =] theorem complexPairMaxNorm_eq_zero_iff [Fintype I] [Fintype J]
     (A B : Matrix I J ℝ) : complexPairMaxNorm A B = 0 ↔ A = 0 ∧ B = 0 := by
   refine ⟨fun h ↦ ?_, by rintro ⟨rfl, rfl⟩; exact complexPairMaxNorm_zero⟩
   exact ⟨(maxNorm_eq_zero_iff A).mp (le_antisymm (h ▸ le_max_left _ _) (maxNorm_nonneg A)),
     (maxNorm_eq_zero_iff B).mp (le_antisymm (h ▸ le_max_right _ _) (maxNorm_nonneg B))⟩
+
 theorem complexPairMaxNorm_mono [Fintype I] [Fintype J] {A₁ B₁ A₂ B₂ : Matrix I J ℝ}
     (hA : ∀ i j, entryAbs A₁ i j ≤ A₂ i j) (hB : ∀ i j, entryAbs B₁ i j ≤ B₂ i j) :
     complexPairMaxNorm A₁ B₁ ≤ complexPairMaxNorm A₂ B₂ :=
   max_le_max (maxNorm_mono_of_entryAbs_le hA) (maxNorm_mono_of_entryAbs_le hB)
+
 theorem abs_re_le_complexPairMaxNorm [Fintype I] [Fintype J]
     (A B : Matrix I J ℝ) (i : I) (j : J) : |A i j| ≤ complexPairMaxNorm A B :=
   le_trans (abs_apply_le_maxNorm A i j) (le_max_left _ _)
+
 theorem abs_im_le_complexPairMaxNorm [Fintype I] [Fintype J]
     (A B : Matrix I J ℝ) (i : I) (j : J) : |B i j| ≤ complexPairMaxNorm A B :=
   le_trans (abs_apply_le_maxNorm B i j) (le_max_right _ _)
@@ -200,35 +222,47 @@ def ofReIm (A B : Matrix I J ℝ) : Matrix I J ℂ := Matrix.of fun i j ↦ ⟨A
 
 @[simp, grind =] theorem ofReIm_apply (A B : Matrix I J ℝ) (i : I) (j : J) :
     ofReIm A B i j = ⟨A i j, B i j⟩ := by rfl
+
 theorem ofReIm_apply_re (A B : Matrix I J ℝ) (i : I) (j : J) :
     (ofReIm A B i j).re = A i j := by rfl
+
 theorem ofReIm_apply_im (A B : Matrix I J ℝ) (i : I) (j : J) :
     (ofReIm A B i j).im = B i j := by rfl
+
 @[simp, grind =] theorem map_re_ofReIm (A B : Matrix I J ℝ) :
     (ofReIm A B).map Complex.re = A := by ext i j; simp
+
 @[simp, grind =] theorem map_im_ofReIm (A B : Matrix I J ℝ) :
     (ofReIm A B).map Complex.im = B := by ext i j; simp
+
 @[simp, grind =] theorem ofReIm_re_im (Z : Matrix I J ℂ) :
     ofReIm (Z.map Complex.re) (Z.map Complex.im) = Z := by
   ext i j; apply Complex.ext <;> simp
+
 theorem ofReIm_inj {A₁ B₁ A₂ B₂ : Matrix I J ℝ} :
     ofReIm A₁ B₁ = ofReIm A₂ B₂ ↔ A₁ = A₂ ∧ B₁ = B₂ := by
   refine ⟨fun h ↦ ⟨?_, ?_⟩, by rintro ⟨rfl, rfl⟩; rfl⟩
   · rw [← map_re_ofReIm A₁ B₁, ← map_re_ofReIm A₂ B₂, h]
   · rw [← map_im_ofReIm A₁ B₁, ← map_im_ofReIm A₂ B₂, h]
+
 @[simp, grind =] theorem ofReIm_zero : ofReIm (0 : Matrix I J ℝ) 0 = 0 := by
   ext i j; apply Complex.ext <;> simp
+
 @[simp, grind =] theorem ofReIm_one [DecidableEq I] : ofReIm (1 : Matrix I I ℝ) 0 = 1 := by
   ext i j; apply Complex.ext <;> (by_cases h : i = j <;> simp [Matrix.one_apply, h])
+
 @[simp, grind =] theorem ofReIm_add (A₁ B₁ A₂ B₂ : Matrix I J ℝ) :
     ofReIm A₁ B₁ + ofReIm A₂ B₂ = ofReIm (A₁ + A₂) (B₁ + B₂) := by
   ext i j; apply Complex.ext <;> simp
+
 @[simp, grind =] theorem ofReIm_sub (A₁ B₁ A₂ B₂ : Matrix I J ℝ) :
     ofReIm A₁ B₁ - ofReIm A₂ B₂ = ofReIm (A₁ - A₂) (B₁ - B₂) := by
   ext i j; apply Complex.ext <;> simp
+
 @[simp, grind =] theorem ofReIm_smul (c : ℝ) (A B : Matrix I J ℝ) :
     c • ofReIm A B = ofReIm (c • A) (c • B) := by
   ext i j; apply Complex.ext <;> simp
+
 /-- Multiplication law `(A + i B) * (C + i D) = (A * C - B * D) + i (A * D + B * C)`. -/
 @[simp, grind =] theorem ofReIm_mul [Fintype J]
     (A B : Matrix I J ℝ) (C D : Matrix J K ℝ) :
@@ -243,40 +277,50 @@ noncomputable def complexMaxNorm [Fintype I] [Fintype J] (Z : Matrix I J ℂ) : 
 
 theorem complexMaxNorm_def [Fintype I] [Fintype J] (Z : Matrix I J ℂ) :
     complexMaxNorm Z = complexPairMaxNorm (Z.map Complex.re) (Z.map Complex.im) := by rfl
+
 @[simp, grind =] theorem complexMaxNorm_ofReIm [Fintype I] [Fintype J] (A B : Matrix I J ℝ) :
     complexMaxNorm (ofReIm A B) = complexPairMaxNorm A B := by
   rw [complexMaxNorm_def, map_re_ofReIm, map_im_ofReIm]
+
 theorem complexMaxNorm_le_iff [Fintype I] [Fintype J] {Z : Matrix I J ℂ} {r : ℝ} (hr : 0 ≤ r) :
     complexMaxNorm Z ≤ r ↔ (∀ i j, |(Z i j).re| ≤ r) ∧ (∀ i j, |(Z i j).im| ≤ r) := by
   rw [complexMaxNorm_def, complexPairMaxNorm_le_iff hr]; simp only [Matrix.map_apply]
+
 theorem complexMaxNorm_nonneg [Fintype I] [Fintype J] (Z : Matrix I J ℂ) :
     0 ≤ complexMaxNorm Z := complexPairMaxNorm_nonneg _ _
+
 @[simp, grind =] theorem complexMaxNorm_zero [Fintype I] [Fintype J] :
     complexMaxNorm (0 : Matrix I J ℂ) = 0 := by
   rw [← ofReIm_zero, complexMaxNorm_ofReIm, complexPairMaxNorm_zero]
+
 @[simp, grind =] theorem complexMaxNorm_neg [Fintype I] [Fintype J] (Z : Matrix I J ℂ) :
     complexMaxNorm (-Z) = complexMaxNorm Z := by
   rw [complexMaxNorm_def, complexMaxNorm_def]
   have hre : (-Z).map Complex.re = -(Z.map Complex.re) := by ext i j; simp
   have him : (-Z).map Complex.im = -(Z.map Complex.im) := by ext i j; simp
   rw [hre, him, complexPairMaxNorm_neg]
+
 theorem complexMaxNorm_add_le [Fintype I] [Fintype J] (Z₁ Z₂ : Matrix I J ℂ) :
     complexMaxNorm (Z₁ + Z₂) ≤ complexMaxNorm Z₁ + complexMaxNorm Z₂ := by
   rw [complexMaxNorm_def, complexMaxNorm_def, complexMaxNorm_def]
   have hre : (Z₁ + Z₂).map Complex.re = Z₁.map Complex.re + Z₂.map Complex.re := by ext i j; simp
   have him : (Z₁ + Z₂).map Complex.im = Z₁.map Complex.im + Z₂.map Complex.im := by ext i j; simp
   rw [hre, him]; exact complexPairMaxNorm_add_le _ _ _ _
+
 theorem complexMaxNorm_sub_comm [Fintype I] [Fintype J] (Z₁ Z₂ : Matrix I J ℂ) :
     complexMaxNorm (Z₁ - Z₂) = complexMaxNorm (Z₂ - Z₁) := by
   rw [← complexMaxNorm_neg, neg_sub]
+
 @[simp, grind =] theorem complexMaxNorm_eq_zero_iff [Fintype I] [Fintype J] (Z : Matrix I J ℂ) :
     complexMaxNorm Z = 0 ↔ Z = 0 := by
   rw [complexMaxNorm_def, complexPairMaxNorm_eq_zero_iff]
   refine ⟨fun ⟨hre, him⟩ ↦ by rw [← ofReIm_re_im Z, hre, him, ofReIm_zero], ?_⟩
   rintro rfl; constructor <;> (ext i j; simp)
+
 theorem abs_re_le_complexMaxNorm [Fintype I] [Fintype J] (Z : Matrix I J ℂ) (i : I) (j : J) :
     |(Z i j).re| ≤ complexMaxNorm Z :=
   abs_re_le_complexPairMaxNorm (Z.map Complex.re) (Z.map Complex.im) i j
+
 theorem abs_im_le_complexMaxNorm [Fintype I] [Fintype J] (Z : Matrix I J ℂ) (i : I) (j : J) :
     |(Z i j).im| ≤ complexMaxNorm Z :=
   abs_im_le_complexPairMaxNorm (Z.map Complex.re) (Z.map Complex.im) i j
@@ -296,23 +340,30 @@ variable {I J K : Type*}
 /-- Entrywise floating-point matrix addition. -/
 def flMatAdd (A B δ : Matrix I J ℝ) : Matrix I J ℝ :=
   Matrix.of fun i j ↦ flAdd (A i j) (B i j) (δ i j)
+
 /-- Entrywise floating-point matrix subtraction. -/
 def flMatSub (A B δ : Matrix I J ℝ) : Matrix I J ℝ :=
   Matrix.of fun i j ↦ flSub (A i j) (B i j) (δ i j)
+
 /-- Entrywise floating-point scalar-matrix multiplication. -/
 def flMatScale (c : ℝ) (A δ : Matrix I J ℝ) : Matrix I J ℝ :=
   Matrix.of fun i j ↦ flMul c (A i j) (δ i j)
 
 @[simp, grind =] theorem flMatAdd_apply (A B δ : Matrix I J ℝ) (i : I) (j : J) :
     flMatAdd A B δ i j = (A i j + B i j) * (1 + δ i j) := flAdd_def (A i j) (B i j) (δ i j)
+
 @[simp, grind =] theorem flMatSub_apply (A B δ : Matrix I J ℝ) (i : I) (j : J) :
     flMatSub A B δ i j = (A i j - B i j) * (1 + δ i j) := flSub_def (A i j) (B i j) (δ i j)
+
 @[simp, grind =] theorem flMatScale_apply (c : ℝ) (A δ : Matrix I J ℝ) (i : I) (j : J) :
     flMatScale c A δ i j = c * A i j * (1 + δ i j) := flMul_def c (A i j) (δ i j)
+
 @[simp, grind =] theorem flMatAdd_zero_pert (A B : Matrix I J ℝ) :
     flMatAdd A B 0 = A + B := by ext i j; simp
+
 @[simp, grind =] theorem flMatSub_zero_pert (A B : Matrix I J ℝ) :
     flMatSub A B 0 = A - B := by ext i j; simp
+
 @[simp, grind =] theorem flMatScale_zero_pert (c : ℝ) (A : Matrix I J ℝ) :
     flMatScale c A 0 = c • A := by ext i j; simp
 
@@ -443,6 +494,7 @@ def flMatMul {n : ℕ} (A : Matrix I (Fin n) ℝ) (B : Matrix (Fin n) J ℝ)
 @[simp, grind =] theorem flMatMul_apply {n : ℕ} (A : Matrix I (Fin n) ℝ)
     (B : Matrix (Fin n) J ℝ) (δ η : I → J → Fin n → ℝ) (i : I) (j : J) :
     flMatMul A B δ η i j = flDot (fun k ↦ A i k) (fun k ↦ B k j) (δ i j) (η i j) := by rfl
+
 @[simp, grind =] theorem flMatMul_zero_pert {n : ℕ} (A : Matrix I (Fin n) ℝ)
     (B : Matrix (Fin n) J ℝ) : flMatMul A B 0 0 = A * B := by ext i j; simp [Matrix.mul_apply]
 
@@ -526,14 +578,17 @@ variable {I J : Type*}
 /-- Exact real part `A * C - B * D` of the complex matrix product `(A + i B)(C + i D)`. -/
 def complexMatMulRe {n : ℕ} (A B : Matrix I (Fin n) ℝ) (C D : Matrix (Fin n) J ℝ) :
     Matrix I J ℝ := A * C - B * D
+
 /-- Exact imaginary part `A * D + B * C` of the complex matrix product `(A + i B)(C + i D)`. -/
 def complexMatMulIm {n : ℕ} (A B : Matrix I (Fin n) ℝ) (C D : Matrix (Fin n) J ℝ) :
     Matrix I J ℝ := A * D + B * C
 
 theorem complexMatMulRe_def {n : ℕ} (A B : Matrix I (Fin n) ℝ)
     (C D : Matrix (Fin n) J ℝ) : complexMatMulRe A B C D = A * C - B * D := by rfl
+
 theorem complexMatMulIm_def {n : ℕ} (A B : Matrix I (Fin n) ℝ)
     (C D : Matrix (Fin n) J ℝ) : complexMatMulIm A B C D = A * D + B * C := by rfl
+
 theorem ofReIm_complexMatMul {n : ℕ} (A B : Matrix I (Fin n) ℝ) (C D : Matrix (Fin n) J ℝ) :
     Matrix.ofReIm (complexMatMulRe A B C D) (complexMatMulIm A B C D) =
       Matrix.ofReIm A B * Matrix.ofReIm C D := by
@@ -585,6 +640,7 @@ theorem boundedBy_iff {n : ℕ} (ρ : GaussMatMulRound I J n) (u : ℝ) :
 
 /-- Zero rounding schedule (exact arithmetic). -/
 def zero (I J : Type*) (n : ℕ) : GaussMatMulRound I J n := ⟨0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩
+
 /-- Constant rounding schedule with every perturbation equal to `δ`. -/
 def uniform (I J : Type*) (n : ℕ) (δ : ℝ) : GaussMatMulRound I J n :=
   ⟨fun _ _ _ ↦ δ, fun _ _ _ ↦ δ, fun _ _ _ ↦ δ, fun _ _ _ ↦ δ,
@@ -593,6 +649,7 @@ def uniform (I J : Type*) (n : ℕ) (δ : ℝ) : GaussMatMulRound I J n :=
 
 theorem boundedBy_zero {n : ℕ} {u : ℝ} (hu : 0 ≤ u) : (zero I J n).BoundedBy u := by
   simp [boundedBy_iff, zero, hu]
+
 theorem boundedBy_uniform {n : ℕ} {δ u : ℝ} (hδ : |δ| ≤ u) : (uniform I J n δ).BoundedBy u := by
   simp [boundedBy_iff, uniform, hδ]
 
@@ -618,12 +675,14 @@ end GaussMatMulRound
 def flGaussMatMulRe {n : ℕ} (A B : Matrix I (Fin n) ℝ) (C D : Matrix (Fin n) J ℝ)
     (ρ : GaussMatMulRound I J n) : Matrix I J ℝ :=
   flMatSub (flMatMul A C ρ.mulAC ρ.addAC) (flMatMul B D ρ.mulBD ρ.addBD) ρ.subRe
+
 /-- Imaginary part computed by Gauss's 3-multiplication complex matrix product. -/
 def flGaussMatMulIm {n : ℕ} (A B : Matrix I (Fin n) ℝ) (C D : Matrix (Fin n) J ℝ)
     (ρ : GaussMatMulRound I J n) : Matrix I J ℝ :=
   flMatSub (flMatSub
     (flMatMul (flMatAdd A B ρ.sumAB) (flMatAdd C D ρ.sumCD) ρ.mulSum ρ.addSum)
     (flMatMul A C ρ.mulAC ρ.addAC) ρ.subIm1) (flMatMul B D ρ.mulBD ρ.addBD) ρ.subIm2
+
 /-- Complex matrix product computed by Gauss's 3-multiplication method. -/
 def flGaussMatMul {n : ℕ} (A B : Matrix I (Fin n) ℝ) (C D : Matrix (Fin n) J ℝ)
     (ρ : GaussMatMulRound I J n) : Matrix I J ℂ :=
@@ -633,6 +692,7 @@ theorem flGaussMatMulRe_def {n : ℕ} (A B : Matrix I (Fin n) ℝ) (C D : Matrix
     (ρ : GaussMatMulRound I J n) :
     flGaussMatMulRe A B C D ρ =
       flMatSub (flMatMul A C ρ.mulAC ρ.addAC) (flMatMul B D ρ.mulBD ρ.addBD) ρ.subRe := by rfl
+
 theorem flGaussMatMulIm_def {n : ℕ} (A B : Matrix I (Fin n) ℝ) (C D : Matrix (Fin n) J ℝ)
     (ρ : GaussMatMulRound I J n) :
     flGaussMatMulIm A B C D ρ =
@@ -640,28 +700,34 @@ theorem flGaussMatMulIm_def {n : ℕ} (A B : Matrix I (Fin n) ℝ) (C D : Matrix
         (flMatMul (flMatAdd A B ρ.sumAB) (flMatAdd C D ρ.sumCD) ρ.mulSum ρ.addSum)
         (flMatMul A C ρ.mulAC ρ.addAC) ρ.subIm1)
       (flMatMul B D ρ.mulBD ρ.addBD) ρ.subIm2 := by rfl
+
 theorem flGaussMatMul_def {n : ℕ} (A B : Matrix I (Fin n) ℝ) (C D : Matrix (Fin n) J ℝ)
     (ρ : GaussMatMulRound I J n) :
     flGaussMatMul A B C D ρ =
       Matrix.ofReIm (flGaussMatMulRe A B C D ρ) (flGaussMatMulIm A B C D ρ) := by rfl
+
 @[simp, grind =] theorem map_re_flGaussMatMul {n : ℕ} (A B : Matrix I (Fin n) ℝ)
     (C D : Matrix (Fin n) J ℝ) (ρ : GaussMatMulRound I J n) :
     (flGaussMatMul A B C D ρ).map Complex.re = flGaussMatMulRe A B C D ρ := by
   rw [flGaussMatMul_def, Matrix.map_re_ofReIm]
+
 @[simp, grind =] theorem map_im_flGaussMatMul {n : ℕ} (A B : Matrix I (Fin n) ℝ)
     (C D : Matrix (Fin n) J ℝ) (ρ : GaussMatMulRound I J n) :
     (flGaussMatMul A B C D ρ).map Complex.im = flGaussMatMulIm A B C D ρ := by
   rw [flGaussMatMul_def, Matrix.map_im_ofReIm]
+
 @[simp, grind =] theorem flGaussMatMulRe_zero_pert {n : ℕ} (A B : Matrix I (Fin n) ℝ)
     (C D : Matrix (Fin n) J ℝ) :
     flGaussMatMulRe A B C D (GaussMatMulRound.zero I J n) = complexMatMulRe A B C D := by
   simp [flGaussMatMulRe_def, complexMatMulRe_def, GaussMatMulRound.zero]
+
 @[simp, grind =] theorem flGaussMatMulIm_zero_pert {n : ℕ} (A B : Matrix I (Fin n) ℝ)
     (C D : Matrix (Fin n) J ℝ) :
     flGaussMatMulIm A B C D (GaussMatMulRound.zero I J n) = complexMatMulIm A B C D := by
   ext i j; simp only [flGaussMatMulIm_def, GaussMatMulRound.zero, flMatAdd_zero_pert,
     flMatMul_zero_pert, flMatSub_zero_pert, complexMatMulIm_def, Matrix.add_mul, Matrix.mul_add,
     Matrix.sub_apply, Matrix.add_apply]; ring
+
 @[simp, grind =] theorem flGaussMatMul_zero_pert {n : ℕ} (A B : Matrix I (Fin n) ℝ)
     (C D : Matrix (Fin n) J ℝ) :
     flGaussMatMul A B C D (GaussMatMulRound.zero I J n) =

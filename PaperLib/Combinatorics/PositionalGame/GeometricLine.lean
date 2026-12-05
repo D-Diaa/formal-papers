@@ -80,18 +80,21 @@ def IsGeometricLine {n d : ℕ} (g : Finset (Fin d → Fin n)) : Prop :=
   ∃ v : Fin n → (Fin d → Fin n), Function.Injective v ∧ Finset.univ.image v = g ∧
     ∀ j : Fin d, ∃ a δ : ℤ, (δ = -1 ∨ δ = 0 ∨ δ = 1) ∧
       ∀ k : Fin n, ((v k j : ℕ) : ℤ) = a + δ * (k : ℤ)
+
 /-- Definitional unfolding of `Combinatorics.IsGeometricLine`. -/
 lemma isGeometricLine_def {n d : ℕ} (g : Finset (Fin d → Fin n)) :
     IsGeometricLine g ↔
       ∃ v : Fin n → (Fin d → Fin n), Function.Injective v ∧ Finset.univ.image v = g ∧
         ∀ j : Fin d, ∃ a δ : ℤ, (δ = -1 ∨ δ = 0 ∨ δ = 1) ∧
           ∀ k : Fin n, ((v k j : ℕ) : ℤ) = a + δ * (k : ℤ) := Iff.rfl
+
 @[simp, grind =]
 lemma isGeometricLine_iff {n d : ℕ} {g : Finset (Fin d → Fin n)} :
     IsGeometricLine g ↔
       ∃ v : Fin n → (Fin d → Fin n), Function.Injective v ∧ Finset.univ.image v = g ∧
         ∀ j : Fin d, ∃ a δ : ℤ, (δ = -1 ∨ δ = 0 ∨ δ = 1) ∧
           ∀ k : Fin n, ((v k j : ℕ) : ℤ) = a + δ * (k : ℤ) := Iff.rfl
+
 /-- Every geometric line in $[n]^d$ has cardinality $n$. -/
 theorem IsGeometricLine.card_eq {n d : ℕ} {g : Finset (Fin d → Fin n)} (hg : IsGeometricLine g) :
     g.card = n := by
@@ -139,45 +142,58 @@ theorem column_arithProg_iff_cases {n : ℕ} (hn : 1 ≤ n) (u : Fin n → Fin n
 `Sum.inl false`, and constant `c` on `Sum.inr c`. -/
 def geometricLineOfWord {n d : ℕ} (w : Fin d → Bool ⊕ Fin n) (k : Fin n) (j : Fin d) : Fin n :=
   match w j with | Sum.inl true => k | Sum.inl false => Fin.rev k | Sum.inr c => c
+
 /-- Definitional unfolding of `Combinatorics.geometricLineOfWord`. -/
 lemma geometricLineOfWord_def {n d : ℕ} (w : Fin d → Bool ⊕ Fin n) (k : Fin n) (j : Fin d) :
     geometricLineOfWord w k j =
       match w j with | Sum.inl true => k | Sum.inl false => Fin.rev k | Sum.inr c => c := rfl
+
 lemma geometricLineOfWord_eq_of_inl_true {n d : ℕ} {w : Fin d → Bool ⊕ Fin n} {j : Fin d}
     (h : w j = Sum.inl true) (k : Fin n) : geometricLineOfWord w k j = k := by
   rw [geometricLineOfWord_def, h]
+
 lemma geometricLineOfWord_eq_of_inl_false {n d : ℕ} {w : Fin d → Bool ⊕ Fin n} {j : Fin d}
     (h : w j = Sum.inl false) (k : Fin n) : geometricLineOfWord w k j = Fin.rev k := by
   rw [geometricLineOfWord_def, h]
+
 lemma geometricLineOfWord_eq_of_inr {n d : ℕ} {w : Fin d → Bool ⊕ Fin n} {j : Fin d} {c : Fin n}
     (h : w j = Sum.inr c) (k : Fin n) : geometricLineOfWord w k j = c := by
   rw [geometricLineOfWord_def, h]
+
 @[simp] lemma geometricLineOfWord_const_inl_true {n d : ℕ} (k : Fin n) (j : Fin d) :
     geometricLineOfWord (fun _ : Fin d ↦ (Sum.inl true : Bool ⊕ Fin n)) k j = k := rfl
+
 @[simp] lemma geometricLineOfWord_const_inl_false {n d : ℕ} (k : Fin n) (j : Fin d) :
     geometricLineOfWord (fun _ : Fin d ↦ (Sum.inl false : Bool ⊕ Fin n)) k j = Fin.rev k := rfl
+
 @[simp] lemma geometricLineOfWord_inr_comp {n d : ℕ} (x : Fin d → Fin n) (k : Fin n) (j : Fin d) :
     geometricLineOfWord (fun i : Fin d ↦ (Sum.inr (x i) : Bool ⊕ Fin n)) k j = x j := rfl
+
 /-- Reversal of a direction word `w : Fin d → Bool ⊕ Fin n`, flipping `Sum.inl true` and
 `Sum.inl false` while leaving constant coordinates `Sum.inr c` fixed. -/
 def revGeometricWord {n d : ℕ} (w : Fin d → Bool ⊕ Fin n) (j : Fin d) : Bool ⊕ Fin n :=
   match w j with | Sum.inl b => Sum.inl (!b) | Sum.inr c => Sum.inr c
+
 /-- Definitional unfolding of `Combinatorics.revGeometricWord`. -/
 lemma revGeometricWord_def {n d : ℕ} (w : Fin d → Bool ⊕ Fin n) (j : Fin d) :
     revGeometricWord w j =
       match w j with | Sum.inl b => Sum.inl (!b) | Sum.inr c => Sum.inr c := rfl
+
 @[simp] lemma revGeometricWord_revGeometricWord {n d : ℕ} (w : Fin d → Bool ⊕ Fin n) :
     revGeometricWord (revGeometricWord w) = w := by
   funext j; rw [revGeometricWord_def, revGeometricWord_def]; rcases w j with (_ | _) | c <;> rfl
+
 @[simp] lemma isLeft_revGeometricWord {n d : ℕ} (w : Fin d → Bool ⊕ Fin n) (j : Fin d) :
     (revGeometricWord w j).isLeft = (w j).isLeft := by
   rw [revGeometricWord_def]; rcases w j with b | c <;> rfl
+
 @[simp] lemma geometricLineOfWord_revGeometricWord {n d : ℕ} (w : Fin d → Bool ⊕ Fin n)
     (k : Fin n) :
     geometricLineOfWord (revGeometricWord w) k = geometricLineOfWord w (Fin.rev k) := by
   funext j
   rw [geometricLineOfWord_def, geometricLineOfWord_def, revGeometricWord_def]
   rcases w j with (_ | _) | c <;> simp
+
 /-- Any non-constant direction word `w : Fin d → Bool ⊕ Fin n` (having at least one `Sum.inl`
 coordinate) is distinct from its reversal `revGeometricWord w`. -/
 theorem revGeometricWord_ne_self {n d : ℕ} {w : Fin d → Bool ⊕ Fin n}
@@ -189,11 +205,13 @@ theorem revGeometricWord_ne_self {n d : ℕ} {w : Fin d → Bool ⊕ Fin n}
 /-- The finite collection $\mathcal{L}(n, d)$ of all geometric lines in $[n]^d$. -/
 noncomputable def geometricLines (n d : ℕ) : Finset (Finset (Fin d → Fin n)) :=
   @Finset.filter (Finset (Fin d → Fin n)) IsGeometricLine (Classical.decPred _) Finset.univ
+
 /-- Definitional unfolding of `Combinatorics.geometricLines`. -/
 lemma geometricLines_def (n d : ℕ) :
     geometricLines n d =
       @Finset.filter (Finset (Fin d → Fin n)) IsGeometricLine (Classical.decPred _) Finset.univ :=
   rfl
+
 @[simp, grind =]
 theorem mem_geometricLines {n d : ℕ} {g : Finset (Fin d → Fin n)} :
     g ∈ geometricLines n d ↔ IsGeometricLine g := by
@@ -384,6 +402,7 @@ $|\mathcal{L}(n, d)| = ((n + 2)^d - n^d) / 2$. -/
 theorem card_geometricLines {n : ℕ} (hn : 2 ≤ n) (d : ℕ) :
     (geometricLines n d).card = ((n + 2) ^ d - n ^ d) / 2 := by
   have h := two_mul_card_geometricLines_add_pow hn d; omega
+
 /-- At side length $n = 1$, there is a unique geometric line in $[1]^d$ for every $d$. -/
 theorem card_geometricLines_one (d : ℕ) : (geometricLines 1 d).card = 1 := by
   have hEq : geometricLines 1 d = {Finset.univ} := by
@@ -397,6 +416,7 @@ theorem card_geometricLines_one (d : ℕ) : (geometricLines 1 d).card = 1 := by
       ext x; simp only [Finset.mem_image, Finset.mem_univ, iff_true, true_and]
       exact ⟨0, funext fun _ ↦ Subsingleton.elim _ _⟩
   rw [hEq, Finset.card_singleton]
+
 /-- In dimension $d = 0$ with $n \ge 2$, no subset of $[n]^0$ is a geometric line. -/
 theorem isGeometricLine_empty_dim_iff {n : ℕ} (hn : 2 ≤ n) {g : Finset (Fin 0 → Fin n)} :
     IsGeometricLine g ↔ False := by
@@ -404,6 +424,7 @@ theorem isGeometricLine_empty_dim_iff {n : ℕ} (hn : 2 ≤ n) {g : Finset (Fin 
   have hCard := card_geometricLines hn 0
   simp only [pow_zero, Nat.sub_self, Nat.zero_div, Finset.card_eq_zero] at hCard
   rw [hCard]; exact Finset.notMem_empty g
+
 /-- In dimension $d = 0$ with $n \ge 2$, the family of geometric lines is empty. -/
 theorem geometricLines_zero {n : ℕ} (hn : 2 ≤ n) : geometricLines n 0 = ∅ := by
   ext g; rw [mem_geometricLines, isGeometricLine_empty_dim_iff hn]
@@ -419,6 +440,7 @@ theorem Line.isGeometricLine_image {n d : ℕ} (l : Line (Fin n) (Fin d)) :
   · rcases h : l.idxFun j with _ | c
     · exact ⟨0, 1, Or.inr (Or.inr rfl), fun k ↦ by rw [l.apply_none k j h]; omega⟩
     · exact ⟨((c : ℕ) : ℤ), 0, Or.inr (Or.inl rfl), fun k ↦ by rw [l.apply_some h]; omega⟩
+
 /-- Every combinatorial line `l : Combinatorics.Line (Fin n) (Fin d)` belongs (via its image) to
 `geometricLines n d`. -/
 theorem Line.image_mem_geometricLines {n d : ℕ} (l : Line (Fin n) (Fin d)) :
@@ -435,16 +457,20 @@ section Colorings
 monochromatic under `c`. -/
 def IsProperGeometricColoring {n d : ℕ} {κ : Type*} (c : (Fin d → Fin n) → κ) : Prop :=
   ∀ g ∈ geometricLines n d, ¬ ∃ b : κ, ∀ x ∈ g, c x = b
+
 /-- Definitional unfolding of `Combinatorics.IsProperGeometricColoring`. -/
 lemma isProperGeometricColoring_def {n d : ℕ} {κ : Type*} (c : (Fin d → Fin n) → κ) :
     IsProperGeometricColoring c ↔ ∀ g ∈ geometricLines n d, ¬ ∃ b : κ, ∀ x ∈ g, c x = b := Iff.rfl
+
 @[simp, grind =] lemma isProperGeometricColoring_iff {n d : ℕ} {κ : Type*}
     {c : (Fin d → Fin n) → κ} :
     IsProperGeometricColoring c ↔ ∀ g ∈ geometricLines n d, ¬ ∃ b : κ, ∀ x ∈ g, c x = b := Iff.rfl
+
 /-- Negation characterization of `Combinatorics.IsProperGeometricColoring`. -/
 theorem not_isProperGeometricColoring_iff {n d : ℕ} {κ : Type*} {c : (Fin d → Fin n) → κ} :
     ¬ IsProperGeometricColoring c ↔ ∃ g ∈ geometricLines n d, ∃ b : κ, ∀ x ∈ g, c x = b := by
   rw [isProperGeometricColoring_def]; push Not; rfl
+
 /-- Whenever the color palette `κ` is nonempty, properness is invariant under post-composing with
 any injective map on colors. -/
 theorem isProperGeometricColoring_comp_injective_iff_of_nonempty {n d : ℕ} {κ κ' : Type*}
@@ -457,6 +483,7 @@ theorem isProperGeometricColoring_comp_injective_iff_of_nonempty {n d : ℕ} {κ
     · exact ⟨Classical.arbitrary κ, fun x hx ↦ False.elim (Finset.notMem_empty x hx)⟩
     · exact ⟨c x₀, fun x hx ↦ hf ((hb' x hx).trans (hb' x₀ hx₀).symm)⟩
   · rintro ⟨b, hb⟩; exact ⟨f b, fun x hx ↦ congr_arg f (hb x hx)⟩
+
 /-- For $n \ge 1$, properness is invariant under post-composing with any injective map on
 colors. -/
 theorem isProperGeometricColoring_comp_injective_iff {n d : ℕ} {κ κ' : Type*} (hn : 1 ≤ n)
@@ -464,12 +491,14 @@ theorem isProperGeometricColoring_comp_injective_iff {n d : ℕ} {κ κ' : Type*
     IsProperGeometricColoring (f ∘ c) ↔ IsProperGeometricColoring c := by
   have : Nonempty κ := ⟨c fun _ ↦ ⟨0, hn⟩⟩
   exact isProperGeometricColoring_comp_injective_iff_of_nonempty hf c
+
 /-- For $n \ge 1$, post-composing a proper geometric coloring with an injective map on colors
 preserves properness. -/
 theorem IsProperGeometricColoring.comp_injective {n d : ℕ} {κ κ' : Type*}
     {c : (Fin d → Fin n) → κ} (hc : IsProperGeometricColoring c) (hn : 1 ≤ n) {f : κ → κ'}
     (hf : Function.Injective f) : IsProperGeometricColoring (f ∘ c) :=
   (isProperGeometricColoring_comp_injective_iff hn hf c).mpr hc
+
 /-- Properness is invariant under post-composing with an equivalence on colors. -/
 theorem isProperGeometricColoring_comp_equiv {n d : ℕ} {κ κ' : Type*} (e : κ ≃ κ')
     (c : (Fin d → Fin n) → κ) :
@@ -478,6 +507,7 @@ theorem isProperGeometricColoring_comp_equiv {n d : ℕ} {κ κ' : Type*} (e : �
   refine forall₂_congr fun g _ ↦ not_congr ⟨?_, ?_⟩
   · rintro ⟨b', hb'⟩; exact ⟨e.symm b', fun x hx ↦ e.injective (by simpa using hb' x hx)⟩
   · rintro ⟨b, hb⟩; exact ⟨e b, fun x hx ↦ congr_arg e (hb x hx)⟩
+
 /-- Properness of a boolean coloring of $[n]^d$ is invariant under boolean negation (`Bool.not`). -/
 theorem isProperGeometricColoring_not_comp {n d : ℕ} (c : (Fin d → Fin n) → Bool) :
     IsProperGeometricColoring ((! ·) ∘ c) ↔ IsProperGeometricColoring c :=
@@ -487,16 +517,20 @@ theorem isProperGeometricColoring_not_comp {n d : ℕ} (c : (Fin d → Fin n) �
 `⌊|X| / 2⌋` elements are colored `false`. -/
 def IsHalvingColoring {X : Type*} [Fintype X] (c : X → Bool) : Prop :=
   (Finset.univ.filter (fun x ↦ c x = false)).card = Fintype.card X / 2
+
 /-- Decidability of `Combinatorics.IsHalvingColoring` on any finite type `X`. -/
 instance instDecidablePredIsHalvingColoring {X : Type*} [Fintype X] :
     DecidablePred (IsHalvingColoring (X := X)) := fun _ ↦ inferInstanceAs (Decidable (_ = _))
+
 /-- Definitional unfolding of `Combinatorics.IsHalvingColoring`. -/
 lemma isHalvingColoring_def {X : Type*} [Fintype X] (c : X → Bool) :
     IsHalvingColoring c ↔
       (Finset.univ.filter (fun x ↦ c x = false)).card = Fintype.card X / 2 := Iff.rfl
+
 @[simp, grind =] lemma isHalvingColoring_iff {X : Type*} [Fintype X] {c : X → Bool} :
     IsHalvingColoring c ↔
       (Finset.univ.filter (fun x ↦ c x = false)).card = Fintype.card X / 2 := Iff.rfl
+
 /-- Complementary cardinality characterization of `Combinatorics.IsHalvingColoring`. -/
 theorem isHalvingColoring_iff_card_true {X : Type*} [Fintype X] {c : X → Bool} :
     IsHalvingColoring c ↔
@@ -541,12 +575,15 @@ section TicTacToeAndThresholds
 subsets of $[n]^d$ that contain at least one geometric line. -/
 def ticTacToeUpperFamily (n d : ℕ) : Set (Finset (Fin d → Fin n)) :=
   {S | ∃ g ∈ geometricLines n d, g ⊆ S}
+
 @[simp, grind =]
 lemma mem_ticTacToeUpperFamily {n d : ℕ} {S : Finset (Fin d → Fin n)} :
     S ∈ ticTacToeUpperFamily n d ↔ ∃ g ∈ geometricLines n d, g ⊆ S := Iff.rfl
+
 /-- `Combinatorics.ticTacToeUpperFamily` is upward closed under subset inclusion. -/
 theorem isUpperSet_ticTacToeUpperFamily (n d : ℕ) : IsUpperSet (ticTacToeUpperFamily n d) :=
   fun _ _ hSub ⟨g, hg, hgS⟩ ↦ ⟨g, hg, hgS.trans hSub⟩
+
 /-- Strategy-stealing draw guarantee for $n^d$ Tic-Tac-Toe: for all $n, d \in \mathbb{N}$, the
 first player can force at least a draw from the empty board. -/
 theorem moverDraws_ticTacToe (n d : ℕ) :
@@ -557,16 +594,19 @@ theorem moverDraws_ticTacToe (n d : ℕ) :
 $d \ge 1$ for which every $2$-coloring of $[n]^d$ contains a monochromatic geometric line. -/
 noncomputable def geometricHalesJewett (n : ℕ) : ℕ :=
   sInf {d : ℕ | 1 ≤ d ∧ ∀ c : (Fin d → Fin n) → Bool, ¬ IsProperGeometricColoring c}
+
 /-- Definitional unfolding of `Combinatorics.geometricHalesJewett`. -/
 lemma geometricHalesJewett_def (n : ℕ) :
     geometricHalesJewett n =
       sInf {d : ℕ | 1 ≤ d ∧ ∀ c : (Fin d → Fin n) → Bool, ¬ IsProperGeometricColoring c} := rfl
+
 /-- The halving Hales–Jewett number $\mathrm{HJ}_{1/2}(n)$, defined as the least positive dimension
 $d \ge 1$ for which every halving $2$-coloring of $[n]^d$ contains a monochromatic geometric
 line. -/
 noncomputable def halvingHalesJewett (n : ℕ) : ℕ :=
   sInf {d : ℕ | 1 ≤ d ∧
     ∀ c : (Fin d → Fin n) → Bool, IsHalvingColoring c → ¬ IsProperGeometricColoring c}
+
 /-- Definitional unfolding of `Combinatorics.halvingHalesJewett`. -/
 lemma halvingHalesJewett_def (n : ℕ) :
     halvingHalesJewett n =
@@ -593,10 +633,12 @@ private lemma nonempty_halvingHalesJewett_set (n : ℕ) :
     ({d : ℕ | 1 ≤ d ∧ ∀ c : (Fin d → Fin n) → Bool,
       IsHalvingColoring c → ¬ IsProperGeometricColoring c}).Nonempty :=
   let ⟨d, hd1, hd⟩ := nonempty_geometricHalesJewett_set n; ⟨d, hd1, fun c _ ↦ hd c⟩
+
 private lemma geometricHalesJewett_mem (n : ℕ) :
     1 ≤ geometricHalesJewett n ∧
       ∀ c : (Fin (geometricHalesJewett n) → Fin n) → Bool, ¬ IsProperGeometricColoring c :=
   Nat.sInf_mem (nonempty_geometricHalesJewett_set n)
+
 private lemma halvingHalesJewett_mem (n : ℕ) :
     1 ≤ halvingHalesJewett n ∧
       ∀ c : (Fin (halvingHalesJewett n) → Fin n) → Bool,
@@ -607,20 +649,24 @@ private lemma halvingHalesJewett_mem (n : ℕ) :
 $1$. -/
 theorem one_le_geometricHalesJewett (n : ℕ) : 1 ≤ geometricHalesJewett n :=
   (geometricHalesJewett_mem n).1
+
 /-- For every $n \in \mathbb{N}$, every $2$-coloring of $[n]^{\mathrm{HJ}(n)}$ is improper. -/
 theorem not_isProperGeometricColoring_geometricHalesJewett {n : ℕ}
     (c : (Fin (geometricHalesJewett n) → Fin n) → Bool) : ¬ IsProperGeometricColoring c :=
   (geometricHalesJewett_mem n).2 c
+
 /-- For every $n \in \mathbb{N}$, the halving Hales–Jewett number $\mathrm{HJ}_{1/2}(n)$ is at
 least $1$. -/
 theorem one_le_halvingHalesJewett (n : ℕ) : 1 ≤ halvingHalesJewett n :=
   (halvingHalesJewett_mem n).1
+
 /-- For every $n \in \mathbb{N}$, every halving $2$-coloring of $[n]^{\mathrm{HJ}_{1/2}(n)}$ is
 improper. -/
 theorem not_isProperGeometricColoring_halvingHalesJewett {n : ℕ}
     {c : (Fin (halvingHalesJewett n) → Fin n) → Bool} (hc : IsHalvingColoring c) :
     ¬ IsProperGeometricColoring c :=
   (halvingHalesJewett_mem n).2 c hc
+
 /-- For every $n \in \mathbb{N}$, $\mathrm{HJ}_{1/2}(n) \le \mathrm{HJ}(n)$. -/
 theorem halvingHalesJewett_le_geometricHalesJewett (n : ℕ) :
     halvingHalesJewett n ≤ geometricHalesJewett n :=
@@ -674,6 +720,7 @@ theorem two_le_halvingHalesJewett {n : ℕ} (hn : 2 ≤ n) : 2 ≤ halvingHalesJ
     exact Bool.noConfusion (h0.trans h1.symm)
   have hImp := halvingHalesJewett_mem n
   rw [hEq1] at hImp; exact hImp.2 c hcHalving hcProper
+
 /-- For $n \ge 2$, the geometric Hales–Jewett number satisfies $\mathrm{HJ}(n) \ge 2$. -/
 theorem two_le_geometricHalesJewett {n : ℕ} (hn : 2 ≤ n) : 2 ≤ geometricHalesJewett n :=
   (two_le_halvingHalesJewett hn).trans (halvingHalesJewett_le_geometricHalesJewett n)
@@ -686,10 +733,12 @@ theorem two_le_geometricHalesJewett {n : ℕ} (hn : 2 ≤ n) : 2 ≤ geometricHa
     by ext x; simp [Subsingleton.elim x (fun _ ↦ 0)],
     fun _ ↦ ⟨0, 0, Or.inr (Or.inl rfl), fun _ ↦ by simp⟩⟩, c (fun _ ↦ 0),
     fun x _ ↦ congr_arg c (Subsingleton.elim x _)⟩
+
 /-- Exact base value $\mathrm{HJ}_{1/2}(1) = 1$. -/
 @[simp] theorem halvingHalesJewett_one : halvingHalesJewett 1 = 1 := by
   have hLe := halvingHalesJewett_le_geometricHalesJewett 1
   have hGe := one_le_halvingHalesJewett 1; rw [geometricHalesJewett_one] at hLe; omega
+
 /-- Exact base value $\mathrm{HJ}(2) = 2$. -/
 @[simp] theorem geometricHalesJewett_two : geometricHalesJewett 2 = 2 := by
   refine le_antisymm (Nat.sInf_le ⟨by omega, fun c ↦ ?_⟩) (two_le_geometricHalesJewett le_rfl)
@@ -703,6 +752,7 @@ theorem two_le_geometricHalesJewett {n : ℕ} (hn : 2 ≤ n) : 2 ≤ geometricHa
         fun k ↦ by fin_cases k <;> simp [f]⟩
       have hu := (u j).2; have hv := (v j).2; omega
   · intro x hx; obtain ⟨k, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases k <;> simp [f, hcuv]
+
 /-- Exact base value $\mathrm{HJ}_{1/2}(2) = 2$. -/
 @[simp] theorem halvingHalesJewett_two : halvingHalesJewett 2 = 2 := by
   have hLe := halvingHalesJewett_le_geometricHalesJewett 2
@@ -727,18 +777,21 @@ theorem not_isProperGeometricColoring_of_le {n d d' : ℕ} (hdd' : d ≤ d') (hn
     · exact ⟨0, 0, Or.inr (Or.inl rfl), fun k ↦ by simp [emb, hj]⟩
   · intro y hy; obtain ⟨k, -, rfl⟩ := Finset.mem_image.mp hy
     exact hb (v k) (Finset.mem_image_of_mem v (Finset.mem_univ k))
+
 /-- Upper threshold property of $\mathrm{HJ}(n)$: for $n \ge 1$ and $d \ge \mathrm{HJ}(n)$, every
 $2$-coloring of $[n]^d$ is improper. -/
 theorem not_isProperGeometricColoring_of_geometricHalesJewett_le {n d : ℕ} (hn : 1 ≤ n)
     (hd : geometricHalesJewett n ≤ d) (c : (Fin d → Fin n) → Bool) :
     ¬ IsProperGeometricColoring c :=
   not_isProperGeometricColoring_of_le hd hn not_isProperGeometricColoring_geometricHalesJewett c
+
 /-- Lower threshold property of $\mathrm{HJ}(n)$ on positive dimensions: whenever
 $1 \le d < \mathrm{HJ}(n)$, there exists a proper $2$-coloring of $[n]^d$. -/
 theorem exists_isProperGeometricColoring_of_lt_geometricHalesJewett {n d : ℕ} (hd1 : 1 ≤ d)
     (hd : d < geometricHalesJewett n) :
     ∃ c : (Fin d → Fin n) → Bool, IsProperGeometricColoring c := by
   by_contra hNo; push Not at hNo; exact hd.not_ge (Nat.sInf_le ⟨hd1, hNo⟩)
+
 /-- Unrestricted lower threshold property of $\mathrm{HJ}(n)$ for $n \ge 2$: for every
 $d < \mathrm{HJ}(n)$ (including $d = 0$), there exists a proper $2$-coloring of $[n]^d$. -/
 theorem exists_isProperGeometricColoring_of_lt_geometricHalesJewett_of_two_le {n d : ℕ}
@@ -747,6 +800,7 @@ theorem exists_isProperGeometricColoring_of_lt_geometricHalesJewett_of_two_le {n
   rcases Nat.eq_zero_or_pos d with rfl | hd1
   · exact ⟨fun _ ↦ false, by rw [isProperGeometricColoring_def]; simp [geometricLines_zero hn]⟩
   · exact exists_isProperGeometricColoring_of_lt_geometricHalesJewett hd1 hd
+
 /-- Lower threshold property of $\mathrm{HJ}_{1/2}(n)$ on positive dimensions: whenever
 $1 \le d < \mathrm{HJ}_{1/2}(n)$, there exists a proper halving $2$-coloring of $[n]^d$. -/
 theorem exists_isHalvingColoring_and_isProper_of_lt_halvingHalesJewett {n d : ℕ} (hd1 : 1 ≤ d)
@@ -848,12 +902,14 @@ theorem moverWins_ticTacToe_of_forall_isHalvingColoring {n d : ℕ} (hn : 1 ≤ 
       have hxNotC : x ∉ C := by simpa [c] using hb x hx
       exact (Finset.mem_union.mp (hUnion ▸ Finset.mem_univ x)).resolve_right hxNotC
   exact h c hcHalving hcProper
+
 /-- For every $n \ge 1$, the first player has a winning strategy on $n^{\mathrm{HJ}_{1/2}(n)}$
 Tic-Tac-Toe from the empty board. -/
 theorem moverWins_ticTacToe_halvingHalesJewett {n : ℕ} (hn : 1 ≤ n) :
     MoverWins Finset.univ (ticTacToeUpperFamily n (halvingHalesJewett n)) ∅ ∅ :=
   moverWins_ticTacToe_of_forall_isHalvingColoring hn
     fun _ hc ↦ not_isProperGeometricColoring_halvingHalesJewett hc
+
 /-- **Hales–Jewett Soft Existential Win Criterion**: for $n \ge 1$ and every dimension
 $d \ge \mathrm{HJ}(n)$, the first player has a winning strategy on $n^d$ Tic-Tac-Toe from the empty
 board. -/

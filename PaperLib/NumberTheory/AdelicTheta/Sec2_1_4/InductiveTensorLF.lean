@@ -500,12 +500,16 @@ instance instIsScalarTower {R S : Type*} [Semiring R] [Semiring S] [SMul R S]
   smul_assoc r s x := InductiveTensor.ext (smul_assoc r s x.toTensorProduct)
 
 @[simp] theorem toTensorProduct_zero : (0 : InductiveTensor 𝕜 E W).toTensorProduct = 0 := rfl
+
 @[simp] theorem toTensorProduct_add (x y : InductiveTensor 𝕜 E W) :
     (x + y).toTensorProduct = x.toTensorProduct + y.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_neg (x : InductiveTensor 𝕜 E W) :
     (-x).toTensorProduct = -x.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_sub (x y : InductiveTensor 𝕜 E W) :
     (x - y).toTensorProduct = x.toTensorProduct - y.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_smul {R : Type*} [Semiring R] [Module R E] [SMulCommClass 𝕜 R E]
     (c : R) (x : InductiveTensor 𝕜 E W) : (c • x).toTensorProduct = c • x.toTensorProduct := rfl
 
@@ -519,6 +523,7 @@ def equiv : InductiveTensor 𝕜 E W ≃ₗ[𝕜] (E ⊗[𝕜] W) where
   map_smul' _ _ := rfl
 
 @[simp] theorem equiv_apply (t : InductiveTensor 𝕜 E W) : equiv t = t.toTensorProduct := rfl
+
 @[simp] theorem equiv_symm_apply (t : E ⊗[𝕜] W) : (equiv (𝕜 := 𝕜)).symm t = ⟨t⟩ := rfl
 
 /-- Pure tensor `x ⊗ₜ y` in `InductiveTensor 𝕜 E W`. -/

@@ -73,6 +73,7 @@ theorem conedOffCayleyGraph_def (S : Set G) {κ : Type*} (H : κ → Subgroup G)
           | .inr _, .inr _ => False
         symm := (conedOffCayleyGraph S H).symm
         loopless := (conedOffCayleyGraph S H).loopless } := rfl
+
 /-- Definitional unfolding of `(Group.conedOffCayleyGraph S H).Adj`. -/
 theorem conedOffCayleyGraph_adj_def (S : Set G) {κ : Type*} (H : κ → Subgroup G)
     (u v : G ⊕ Σ k : κ, G ⧸ H k) :
@@ -80,16 +81,20 @@ theorem conedOffCayleyGraph_adj_def (S : Set G) {κ : Type*} (H : κ → Subgrou
       | .inl g₁, .inl g₂ => g₁ ≠ g₂ ∧ (g₁⁻¹ * g₂ ∈ S ∨ g₂⁻¹ * g₁ ∈ S)
       | .inl g, .inr p | .inr p, .inl g => (g : G ⧸ H p.1) = p.2
       | .inr _, .inr _ => False := rfl
+
 @[simp, grind =] theorem conedOffCayleyGraph_adj_inl_inl (S : Set G) {κ : Type*}
     (H : κ → Subgroup G) (g₁ g₂ : G) :
     (conedOffCayleyGraph S H).Adj (.inl g₁) (.inl g₂) ↔
       g₁ ≠ g₂ ∧ (g₁⁻¹ * g₂ ∈ S ∨ g₂⁻¹ * g₁ ∈ S) := Iff.rfl
+
 @[simp, grind =] theorem conedOffCayleyGraph_adj_inl_inr (S : Set G) {κ : Type*}
     (H : κ → Subgroup G) (g : G) (p : Σ k : κ, G ⧸ H k) :
     (conedOffCayleyGraph S H).Adj (.inl g) (.inr p) ↔ (g : G ⧸ H p.1) = p.2 := Iff.rfl
+
 @[simp, grind =] theorem conedOffCayleyGraph_adj_inr_inl (S : Set G) {κ : Type*}
     (H : κ → Subgroup G) (p : Σ k : κ, G ⧸ H k) (g : G) :
     (conedOffCayleyGraph S H).Adj (.inr p) (.inl g) ↔ (g : G ⧸ H p.1) = p.2 := Iff.rfl
+
 @[simp, grind =] theorem conedOffCayleyGraph_adj_inr_inr (S : Set G) {κ : Type*}
     (H : κ → Subgroup G) (p₁ p₂ : Σ k : κ, G ⧸ H k) :
     (conedOffCayleyGraph S H).Adj (.inr p₁) (.inr p₂) ↔ False := Iff.rfl
@@ -120,14 +125,18 @@ def conedOffLeftMulIso (S : Set G) {κ : Type*} (H : κ → Subgroup G) (z : G) 
 theorem conedOffLeftMulIso_def (S : Set G) {κ : Type*} (H : κ → Subgroup G) (z : G) :
     (conedOffLeftMulIso S H z : (G ⊕ Σ k : κ, G ⧸ H k) → G ⊕ Σ k : κ, G ⧸ H k) =
       fun | .inl g => .inl (z * g) | .inr ⟨k, c⟩ => .inr ⟨k, z • c⟩ := rfl
+
 @[simp, grind =] theorem conedOffLeftMulIso_apply_inl (S : Set G) {κ : Type*}
     (H : κ → Subgroup G) (z g : G) : conedOffLeftMulIso S H z (.inl g) = .inl (z * g) := rfl
+
 @[simp, grind =] theorem conedOffLeftMulIso_apply_inr (S : Set G) {κ : Type*}
     (H : κ → Subgroup G) (z : G) (k : κ) (c : G ⧸ H k) :
     conedOffLeftMulIso S H z (.inr ⟨k, c⟩) = .inr ⟨k, z • c⟩ := rfl
+
 @[simp, grind =] theorem conedOffLeftMulIso_symm_apply_inl (S : Set G) {κ : Type*}
     (H : κ → Subgroup G) (z g : G) :
     (conedOffLeftMulIso S H z).symm (.inl g) = .inl (z⁻¹ * g) := rfl
+
 @[simp, grind =] theorem conedOffLeftMulIso_symm_apply_inr (S : Set G) {κ : Type*}
     (H : κ → Subgroup G) (z : G) (k : κ) (c : G ⧸ H k) :
     (conedOffLeftMulIso S H z).symm (.inr ⟨k, c⟩) = .inr ⟨k, z⁻¹ • c⟩ := rfl
@@ -136,6 +145,7 @@ theorem conedOffLeftMulIso_def (S : Set G) {κ : Type*} (H : κ → Subgroup G) 
 @[simp] theorem conedOffLeftMulIso_one (S : Set G) {κ : Type*} (H : κ → Subgroup G) :
     conedOffLeftMulIso S H (1 : G) = RelIso.refl _ := by
   ext u; cases u with | inl _ => simp | inr p => rcases p with ⟨_, _⟩; simp
+
 /-- Left translation by `z₁ * z₂` composes `conedOffLeftMulIso` in left-action order. -/
 theorem conedOffLeftMulIso_mul (S : Set G) {κ : Type*} (H : κ → Subgroup G) (z₁ z₂ : G) :
     conedOffLeftMulIso S H (z₁ * z₂) =
@@ -168,14 +178,17 @@ theorem isRelativelyHyperbolic_def {κ : Type*} (H : κ → Subgroup G) :
 /-- In a relatively hyperbolic pair `(G, H)`, the peripheral index type `κ` is finite. -/
 theorem IsRelativelyHyperbolic.finite_index {κ : Type*} {H : κ → Subgroup G}
     (hRH : IsRelativelyHyperbolic G H) : Finite κ := hRH.1
+
 /-- In a relatively hyperbolic pair `(G, H)`, every peripheral subgroup `H k` is finitely
 generated. -/
 theorem IsRelativelyHyperbolic.fg_peripheral {κ : Type*} {H : κ → Subgroup G}
     (hRH : IsRelativelyHyperbolic G H) (k : κ) : Group.FG (H k) := hRH.2.1 k
+
 /-- In a relatively hyperbolic pair `(G, H)`, the ambient group `G` is finitely generated. -/
 theorem IsRelativelyHyperbolic.fg {κ : Type*} {H : κ → Subgroup G}
     (hRH : IsRelativelyHyperbolic G H) : Group.FG G := by
   obtain ⟨_, _, S, hS_fin, hS, -⟩ := hRH; exact Group.fg_iff.mpr ⟨S, hS, hS_fin⟩
+
 /-- In a relatively hyperbolic pair `(G, H)`, the ambient group `G` is countable. -/
 theorem IsRelativelyHyperbolic.countable {κ : Type*} {H : κ → Subgroup G}
     (hRH : IsRelativelyHyperbolic G H) : Countable G := by
@@ -295,8 +308,10 @@ theorem conedOffCayleyGraphEmptyIso_def (S : Set G) {κ : Type*} [IsEmpty κ]
     (H : κ → Subgroup G) :
     (conedOffCayleyGraphEmptyIso S H : (G ⊕ Σ k : κ, G ⧸ H k) → G) =
       fun | .inl g => g | .inr p => isEmptyElim p.1 := rfl
+
 @[simp, grind =] theorem conedOffCayleyGraphEmptyIso_apply_inl (S : Set G) {κ : Type*} [IsEmpty κ]
     (H : κ → Subgroup G) (g : G) : conedOffCayleyGraphEmptyIso S H (.inl g) = g := rfl
+
 @[simp, grind =] theorem conedOffCayleyGraphEmptyIso_symm_apply (S : Set G) {κ : Type*}
     [IsEmpty κ] (H : κ → Subgroup G) (g : G) :
     (conedOffCayleyGraphEmptyIso S H).symm g = .inl g := rfl

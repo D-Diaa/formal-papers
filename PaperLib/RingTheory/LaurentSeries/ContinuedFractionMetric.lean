@@ -100,16 +100,21 @@ theorem coe_mem_lattice (x : FracIdeal K) :
     (x : LaurentSeries K) ∈ TauCeti.LaurentSeries.lattice K K 1 := by exact x.2
 
 @[simp, grind =] theorem coe_zero : ((0 : FracIdeal K) : LaurentSeries K) = 0 := by rfl
+
 @[simp, grind =] theorem coe_eq_zero {x : FracIdeal K} : (x : LaurentSeries K) = 0 ↔ x = 0 :=
   ⟨fun h ↦ ext (h.trans coe_zero.symm), fun h ↦ h ▸ coe_zero⟩
+
 @[simp, grind =] theorem coe_add (x y : FracIdeal K) :
     ((x + y : FracIdeal K) : LaurentSeries K) = (x : LaurentSeries K) + (y : LaurentSeries K) := by
   rfl
+
 @[simp, grind =] theorem coe_neg (x : FracIdeal K) :
     ((-x : FracIdeal K) : LaurentSeries K) = -(x : LaurentSeries K) := by rfl
+
 @[simp, grind =] theorem coe_sub (x y : FracIdeal K) :
     ((x - y : FracIdeal K) : LaurentSeries K) = (x : LaurentSeries K) - (y : LaurentSeries K) := by
   rfl
+
 @[simp, grind =] theorem coe_smul (c : K) (x : FracIdeal K) :
     ((c • x : FracIdeal K) : LaurentSeries K) = c • (x : LaurentSeries K) := by rfl
 
@@ -139,6 +144,7 @@ def ofLaurent (f : LaurentSeries K) : FracIdeal K :=
 
 @[simp, grind =] theorem coe_ofLaurent (f : LaurentSeries K) :
     (ofLaurent f : LaurentSeries K) = tailCutoffProj K 1 f := by rfl
+
 @[simp, grind =] theorem ofLaurent_coe (x : FracIdeal K) : ofLaurent (x : LaurentSeries K) = x :=
   ext (coe_ofLaurent (x : LaurentSeries K) |>.trans x.tailCutoffProj_coe)
 
@@ -149,6 +155,7 @@ def equivLattice : FracIdeal K ≃ₗ[K] ↥(TauCeti.LaurentSeries.lattice K K 1
 
 @[simp, grind =] theorem equivLattice_apply (x : FracIdeal K) :
     equivLattice K x = ⟨(x : LaurentSeries K), x.coe_mem_lattice⟩ := by rfl
+
 @[simp, grind =] theorem equivLattice_symm_apply (y : ↥(TauCeti.LaurentSeries.lattice K K 1)) :
     (equivLattice K).symm y = ofLaurent (y : LaurentSeries K) := by
   apply ext; rw [coe_ofLaurent]; exact (tailCutoffProj_coe ⟨y.1, y.2⟩).symm
@@ -160,6 +167,7 @@ def homeomorphLattice : FracIdeal K ≃ₜ ↥(TauCeti.LaurentSeries.lattice K K
 
 @[simp, grind =] theorem homeomorphLattice_apply (x : FracIdeal K) :
     homeomorphLattice K x = ⟨(x : LaurentSeries K), x.coe_mem_lattice⟩ := by rfl
+
 @[simp, grind =] theorem homeomorphLattice_symm_apply
     (y : ↥(TauCeti.LaurentSeries.lattice K K 1)) :
     (homeomorphLattice K).symm y = ofLaurent (y : LaurentSeries K) := by
@@ -173,16 +181,22 @@ def coeffNat (x : FracIdeal K) (j : ℕ) : K := (x : LaurentSeries K).coeff ((j 
 
 lemma coeffNat_def (x : FracIdeal K) (j : ℕ) :
     x.coeffNat j = (x : LaurentSeries K).coeff ((j : ℤ) + 1) := by rfl
+
 @[simp, grind =] theorem coeffNat_zero (j : ℕ) : (0 : FracIdeal K).coeffNat j = 0 := by
   simp [coeffNat_def]
+
 @[simp, grind =] theorem coeffNat_add (x y : FracIdeal K) (j : ℕ) :
     (x + y).coeffNat j = x.coeffNat j + y.coeffNat j := by simp [coeffNat_def]
+
 @[simp, grind =] theorem coeffNat_neg (x : FracIdeal K) (j : ℕ) :
     (-x).coeffNat j = -x.coeffNat j := by simp [coeffNat_def]
+
 @[simp, grind =] theorem coeffNat_sub (x y : FracIdeal K) (j : ℕ) :
     (x - y).coeffNat j = x.coeffNat j - y.coeffNat j := by simp [coeffNat_def]
+
 @[simp, grind =] theorem coeffNat_smul (c : K) (x : FracIdeal K) (j : ℕ) :
     (c • x).coeffNat j = c * x.coeffNat j := by simp [coeffNat_def]
+
 @[simp, grind =] theorem coeffNat_ofLaurent (f : LaurentSeries K) (j : ℕ) :
     (ofLaurent f).coeffNat j = f.coeff ((j : ℤ) + 1) := by
   rw [coeffNat_def, coe_ofLaurent, coeff_tailCutoffProj_of_le (by omega)]
@@ -223,10 +237,13 @@ def coeffEquiv : FracIdeal K ≃ₗ[K] (ℕ → K) where
     rw [ite_eq_left_iff.mpr fun h ↦ absurd (by omega) h]; congr 1; omega
 
 theorem coeffEquiv_eq_coeffNat (x : FracIdeal K) : coeffEquiv K x = x.coeffNat := by rfl
+
 @[simp, grind =] theorem coeffEquiv_apply (x : FracIdeal K) (j : ℕ) :
     coeffEquiv K x j = x.coeffNat j := by rfl
+
 @[simp, grind =] theorem coeffNat_coeffEquiv_symm (u : ℕ → K) (j : ℕ) :
     ((coeffEquiv K).symm u).coeffNat j = u j := congrFun ((coeffEquiv K).apply_symm_apply u) j
+
 @[simp, grind =] theorem coeff_coe_coeffEquiv_symm (u : ℕ → K) (k : ℤ) :
     (((coeffEquiv K).symm u : FracIdeal K) : LaurentSeries K).coeff k =
       if 1 ≤ k then u (k - 1).toNat else 0 := by rfl
@@ -363,6 +380,7 @@ def measurableEquivSeq [MeasurableSpace F] [DiscreteMeasurableSpace F] :
 
 @[simp, grind =] theorem measurableEquivSeq_apply [MeasurableSpace F] [DiscreteMeasurableSpace F]
     (x : FracIdeal F) (j : ℕ) : measurableEquivSeq F x j = x.coeffNat j := by rfl
+
 @[simp, grind =] theorem measurableEquivSeq_symm_apply
     [MeasurableSpace F] [DiscreteMeasurableSpace F] (u : ℕ → F) :
     (measurableEquivSeq F).symm u = (coeffEquiv F).symm u := by rfl
@@ -1032,11 +1050,13 @@ omit [Fintype F] in
 private theorem posPolySeq_apply {m : ℕ} (v : Fin m → PosPoly F) {k : ℕ}
     (hk1 : 1 ≤ k) (hkm : k ≤ m) : posPolySeq v k = (v ⟨k - 1, by omega⟩).1 :=
   dite_eq_left (⟨hk1, hkm⟩ : 1 ≤ k ∧ k ≤ m)
+
 omit [Fintype F] in
 private theorem posPolySeq_succ {m : ℕ} (v : Fin m → PosPoly F) (i : Fin m) :
     posPolySeq v (i.1 + 1) = (v i).1 := by
   rw [posPolySeq_apply v (by omega) (by omega),
     show (⟨i.1 + 1 - 1, by omega⟩ : Fin m) = i from Fin.ext (Nat.add_sub_cancel _ _)]
+
 omit [Fintype F] in
 private theorem posPolySeq_deg {m : ℕ} (v : Fin m → PosPoly F) :
     ∀ k ∈ Finset.Icc 1 m, 1 ≤ (posPolySeq v k).natDegree := fun k hk ↦ by

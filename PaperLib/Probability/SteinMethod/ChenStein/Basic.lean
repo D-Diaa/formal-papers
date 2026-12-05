@@ -103,6 +103,7 @@ noncomputable def poissonSteinSol (r : ℝ≥0) (h : ℕ → ℝ) : ℕ → ℝ
     else ((k ! : ℝ) / (r : ℝ) ^ (k + 1)) *
       ∑ j ∈ Finset.range (k + 1),
         (h j - ∫ m, h m ∂poissonMeasure r) * (r : ℝ) ^ j / (j ! : ℝ)
+
 /-- Definitional equation for the canonical Chen–Stein solution `poissonSteinSol`. -/
 theorem poissonSteinSol_def (r : ℝ≥0) (h : ℕ → ℝ) (n : ℕ) :
     poissonSteinSol r h n = match n with
@@ -320,6 +321,7 @@ theorem poissonSteinSol_succ_eq_neg_tsum {r : ℝ≥0} (hr : r ≠ 0) {h : ℕ �
 def SatisfiesPoissonStein (r : ℝ≥0) (μ : Measure ℕ) : Prop :=
   Integrable (fun k : ℕ ↦ (k : ℝ)) μ ∧
     ∀ g : ℕ → ℝ, (∃ B, ∀ k, |g k| ≤ B) → ∫ k, poissonSteinOp r g k ∂μ = 0
+
 /-- Definitional equation for the Chen–Stein identity predicate `SatisfiesPoissonStein`. -/
 theorem satisfiesPoissonStein_def (r : ℝ≥0) (μ : Measure ℕ) :
     SatisfiesPoissonStein r μ =

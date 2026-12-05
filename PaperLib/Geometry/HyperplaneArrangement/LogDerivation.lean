@@ -55,6 +55,7 @@ open PaperLib.Projectivization (hyperplane mem_hyperplane_iff_rep)
 private lemma pi_eq_sum_single {K σ : Type*} [CommSemiring K] [Fintype σ] [DecidableEq σ]
     (v : σ → K) : v = ∑ i : σ, v i • Pi.single i (1 : K) := by
   ext j; simp [Finset.sum_apply, Pi.single_apply]
+
 private lemma derivation_sum_apply {R A M ι : Type*} [CommSemiring R] [CommSemiring A]
     [AddCommMonoid M] [Algebra R A] [Module A M] [Module R M]
     (s : Finset ι) (f : ι → Derivation R A M) (a : A) :
@@ -62,6 +63,7 @@ private lemma derivation_sum_apply {R A M ι : Type*} [CommSemiring R] [CommSemi
   induction s using Finset.cons_induction with
   | empty => simp
   | cons i s hi ih => rw [Finset.sum_cons, Finset.sum_cons, FunLike.coe_add, Pi.add_apply, ih]
+
 private lemma prime_dvd_finset_prod_iff {R ι : Type*} [CommSemiring R] {p : R} (hp : Prime p)
     (s : Finset ι) (f : ι → R) : p ∣ ∏ i ∈ s, f i ↔ ∃ i ∈ s, p ∣ f i := by
   induction s using Finset.cons_induction with
@@ -69,11 +71,13 @@ private lemma prime_dvd_finset_prod_iff {R ι : Type*} [CommSemiring R] {p : R} 
     simp only [Finset.prod_empty, Finset.notMem_empty, false_and, exists_false, iff_false]
     exact fun h ↦ hp.not_isUnit (isUnit_of_dvd_one h)
   | cons a s ha ih => rw [Finset.prod_cons, hp.dvd_mul, ih]; simp
+
 private lemma eq_C_of_isUnit {K σ : Type*} [Field K] {u : MvPolynomial σ K} (hu : IsUnit u) :
     ∃ c : Kˣ, u = C (c : K) := by
   have heq := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp
     ((MvPolynomial.isUnit_iff_totalDegree_eq_zero hu.ne_zero).mp hu)
   exact ⟨Units.mk0 (u.coeff 0) fun h ↦ hu.ne_zero (by rw [heq, h, map_zero]), heq⟩
+
 private lemma squarefree_mul_of_prime_not_dvd {R : Type*} [CommRing R] [IsDomain R]
     {a b : R} (ha : Prime a) (hndvd : ¬ (a ∣ b)) (hb : Squarefree b) : Squarefree (a * b) := by
   rintro x ⟨y, hxy⟩
@@ -83,6 +87,7 @@ private lemma squarefree_mul_of_prime_not_dvd {R : Type*} [CommRing R] [IsDomain
     ((ha.dvd_or_dvd ⟨b, by rw [← mul_assoc, hxy]⟩).resolve_left hax |> ha.dvd_or_dvd).resolve_left
       hax
   obtain ⟨w, rfl⟩ := hay; exact hb x ⟨w, mul_left_cancel₀ ha.ne_zero (by rw [hxy]; ring)⟩
+
 private lemma homogeneousComponent_mul_of_isHomogeneous_one {K σ : Type*} [CommSemiring K]
     {p q : MvPolynomial σ K} (hp : p.IsHomogeneous 1) (d : ℕ) :
     p ∣ homogeneousComponent d (p * q) := by
@@ -104,25 +109,31 @@ variable {K σ : Type*} [CommSemiring K] [Fintype σ]
 /-- The homogeneous degree-one polynomial representing `α : Module.Dual K (σ → K)`. -/
 noncomputable def linearPoly (α : Module.Dual K (σ → K)) : MvPolynomial σ K := by
   classical exact ∑ i : σ, C (α (Pi.single i 1)) * X i
+
 /-- Definitional unfolding of `linearPoly` with an explicit `DecidableEq σ` instance. -/
 lemma linearPoly_def [DecidableEq σ] (α : Module.Dual K (σ → K)) :
     linearPoly α = ∑ i : σ, C (α (Pi.single i 1)) * X i := by
   simp only [linearPoly]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   congr 3; ext j; by_cases h : j = i <;> simp [h]
+
 @[simp, grind =] theorem eval_linearPoly (v : σ → K) (α : Module.Dual K (σ → K)) :
     MvPolynomial.eval v (linearPoly α) = α v := by
   classical
   rw [linearPoly_def, map_sum]; conv_rhs => rw [pi_eq_sum_single v, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by simp [mul_comm, smul_eq_mul]
+
 @[simp, grind =] theorem linearPoly_zero : linearPoly (0 : Module.Dual K (σ → K)) = 0 := by
   classical simp [linearPoly_def]
+
 @[simp, grind =] theorem linearPoly_add (α β : Module.Dual K (σ → K)) :
     linearPoly (α + β) = linearPoly α + linearPoly β := by
   classical simp [linearPoly_def, add_mul, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem linearPoly_smul (c : K) (α : Module.Dual K (σ → K)) :
     linearPoly (c • α) = C c * linearPoly α := by
   classical simp [linearPoly_def, Finset.mul_sum, mul_assoc]
+
 @[simp, grind =] theorem linearPoly_proj (i : σ) :
     linearPoly (LinearMap.proj (R := K) i : Module.Dual K (σ → K)) = X i := by
   classical
@@ -130,23 +141,29 @@ lemma linearPoly_def [DecidableEq σ] (α : Module.Dual K (σ → K)) :
   · simp [Pi.single_eq_same]
   · intro j _ hji; simp [Pi.single_eq_of_ne hji.symm]
   · intro hi; exact (hi (Finset.mem_univ i)).elim
+
 /-- `linearPoly` is injective on `Module.Dual K (σ → K)`. -/
 theorem linearPoly_injective : Function.Injective (linearPoly (K := K) (σ := σ)) := fun α β h ↦
   LinearMap.ext fun v ↦ by rw [← eval_linearPoly v α, ← eval_linearPoly v β, h]
+
 @[simp, grind =] theorem linearPoly_eq_iff {α β : Module.Dual K (σ → K)} :
     linearPoly α = linearPoly β ↔ α = β := linearPoly_injective.eq_iff
+
 @[simp, grind =] theorem linearPoly_eq_zero_iff {α : Module.Dual K (σ → K)} :
     linearPoly α = 0 ↔ α = 0 := by rw [← linearPoly_zero (K := K) (σ := σ), linearPoly_eq_iff]
+
 @[simp, grind =] theorem pderiv_linearPoly [DecidableEq σ] (i : σ) (α : Module.Dual K (σ → K)) :
     pderiv i (linearPoly α) = C (α (Pi.single i 1)) := by
   rw [linearPoly_def, map_sum, Finset.sum_eq_single i]
   · simp [Derivation.leibniz]
   · intro j _ hji; simp [Derivation.leibniz, Pi.single_eq_of_ne hji]
   · intro hi; exact (hi (Finset.mem_univ i)).elim
+
 /-- Every `linearPoly α` is homogeneous of degree `1`. -/
 theorem isHomogeneous_linearPoly (α : Module.Dual K (σ → K)) : (linearPoly α).IsHomogeneous 1 := by
   classical rw [linearPoly_def]
   exact MvPolynomial.IsHomogeneous.sum _ _ _ fun i _ ↦ MvPolynomial.isHomogeneous_C_mul_X _ i
+
 /-- Every nonzero linear functional has a linear polynomial of total degree `1`. -/
 theorem totalDegree_linearPoly_of_ne_zero {α : Module.Dual K (σ → K)} (hα : α ≠ 0) :
     (linearPoly α).totalDegree = 1 :=
@@ -159,6 +176,7 @@ variable {K σ : Type*} [CommRing K] [Fintype σ]
 
 @[simp, grind =] theorem linearPoly_neg (α : Module.Dual K (σ → K)) :
     linearPoly (-α) = -linearPoly α := by classical simp [linearPoly_def, Finset.sum_neg_distrib]
+
 @[simp, grind =] theorem linearPoly_sub (α β : Module.Dual K (σ → K)) :
     linearPoly (α - β) = linearPoly α - linearPoly β := by
   rw [sub_eq_add_neg, linearPoly_add, linearPoly_neg, sub_eq_add_neg]
@@ -183,9 +201,11 @@ theorem irreducible_linearPoly {α : Module.Dual K (σ → K)} (hα : α ≠ 0) 
     rw [← MvPolynomial.totalDegree_mul_of_isDomain ha hb, ← hab, hdeg]
   rw [MvPolynomial.isUnit_iff_totalDegree_eq_zero ha,
     MvPolynomial.isUnit_iff_totalDegree_eq_zero hb]; omega
+
 /-- Over any field `K`, the linear polynomial of a nonzero functional is prime. -/
 theorem prime_linearPoly {α : Module.Dual K (σ → K)} (hα : α ≠ 0) : Prime (linearPoly α) :=
   UniqueFactorizationMonoid.irreducible_iff_prime.mp (irreducible_linearPoly hα)
+
 /-- Over any field `K`, two nonzero linear polynomials are associated iff their functionals
 define the same point in dual projective space. -/
 theorem associated_linearPoly_iff {α β : Module.Dual K (σ → K)} (hα : α ≠ 0) (hβ : β ≠ 0) :
@@ -201,6 +221,7 @@ theorem associated_linearPoly_iff {α β : Module.Dual K (σ → K)} (hα : α �
     refine ⟨Units.map (C : K →+* MvPolynomial σ K).toMonoidHom c⁻¹, ?_⟩
     change linearPoly α * C ((c⁻¹ : Kˣ) : K) = linearPoly β
     rw [mul_comm, ← linearPoly_smul, ← hc, Units.smul_def, smul_smul, Units.inv_mul, one_smul]
+
 /-- Over any field `K`, one nonzero linear polynomial divides another iff their functionals
 define the same point in dual projective space. -/
 theorem dvd_linearPoly_iff_eq {α β : Module.Dual K (σ → K)} (hα : α ≠ 0) (hβ : β ≠ 0) :
@@ -218,32 +239,40 @@ theorem dvd_linearPoly_iff_eq {α β : Module.Dual K (σ → K)} (hα : α ≠ 0
 /-- The defining polynomial `Q(A) = ∏ H ∈ A, linearPoly H.rep` of a finite central arrangement. -/
 noncomputable def definingPoly (A : Finset (ℙ K (Module.Dual K (σ → K)))) : MvPolynomial σ K :=
   ∏ H ∈ A, linearPoly H.rep
+
 /-- Definitional unfolding of `definingPoly`. -/
 lemma definingPoly_def (A : Finset (ℙ K (Module.Dual K (σ → K)))) :
     definingPoly A = ∏ H ∈ A, linearPoly H.rep := by rfl
+
 @[simp, grind =] theorem definingPoly_empty :
     definingPoly (∅ : Finset (ℙ K (Module.Dual K (σ → K)))) = 1 := Finset.prod_empty
+
 @[simp] theorem definingPoly_insert [DecidableEq (ℙ K (Module.Dual K (σ → K)))]
     {A : Finset (ℙ K (Module.Dual K (σ → K)))} {H : ℙ K (Module.Dual K (σ → K))} (hH : H ∉ A) :
     definingPoly (insert H A) = linearPoly H.rep * definingPoly A := Finset.prod_insert hH
+
 /-- The defining polynomial of any finite arrangement is nonzero. -/
 theorem definingPoly_ne_zero (A : Finset (ℙ K (Module.Dual K (σ → K)))) : definingPoly A ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun H _ ↦ mt linearPoly_eq_zero_iff.mp H.rep_ne_zero
+
 /-- The defining polynomial `definingPoly A` is homogeneous of degree `A.card`. -/
 theorem isHomogeneous_definingPoly (A : Finset (ℙ K (Module.Dual K (σ → K)))) :
     (definingPoly A).IsHomogeneous A.card := by
   rw [definingPoly_def]
   simpa only [Finset.sum_const, smul_eq_mul, mul_one] using MvPolynomial.IsHomogeneous.prod A
     (fun H ↦ linearPoly H.rep) (fun _ ↦ 1) (fun H _ ↦ isHomogeneous_linearPoly H.rep)
+
 @[simp, grind =] theorem totalDegree_definingPoly (A : Finset (ℙ K (Module.Dual K (σ → K)))) :
     (definingPoly A).totalDegree = A.card :=
   (isHomogeneous_definingPoly A).totalDegree (definingPoly_ne_zero A)
+
 /-- `definingPoly A` vanishes at `v` iff `v ∈ hyperplane H` for some `H ∈ A`. -/
 theorem eval_definingPoly_eq_zero_iff (A : Finset (ℙ K (Module.Dual K (σ → K)))) (v : σ → K) :
     MvPolynomial.eval v (definingPoly A) = 0 ↔ ∃ H ∈ A, v ∈ hyperplane H := by
   rw [definingPoly_def, map_prod, Finset.prod_eq_zero_iff]
   exact exists_congr fun H ↦ and_congr_right fun _ ↦ by
     rw [eval_linearPoly, mem_hyperplane_iff_rep]
+
 private lemma linearPoly_not_dvd_definingPoly_of_notMem
     {A : Finset (ℙ K (Module.Dual K (σ → K)))} {H : ℙ K (Module.Dual K (σ → K))} (hH : H ∉ A) :
     ¬ (linearPoly H.rep ∣ definingPoly A) := by
@@ -252,6 +281,7 @@ private lemma linearPoly_not_dvd_definingPoly_of_notMem
   obtain ⟨H', hH'A, hdvd'⟩ := hdvd
   have hmk := (dvd_linearPoly_iff_eq H.rep_ne_zero H'.rep_ne_zero).mp hdvd'
   rw [H.mk_rep, H'.mk_rep] at hmk; exact hH (hmk ▸ hH'A)
+
 /-- Over any field `K`, the defining polynomial `definingPoly A` is squarefree. -/
 theorem squarefree_definingPoly (A : Finset (ℙ K (Module.Dual K (σ → K)))) :
     Squarefree (definingPoly A) := by
@@ -262,6 +292,7 @@ theorem squarefree_definingPoly (A : Finset (ℙ K (Module.Dual K (σ → K)))) 
     rw [definingPoly_insert hH]
     exact squarefree_mul_of_prime_not_dvd (prime_linearPoly H.rep_ne_zero)
       (linearPoly_not_dvd_definingPoly_of_notMem hH) ih
+
 /-- Replacing each `H.rep` by a nonzero scalar multiple yields a product associated to `Q(A)`. -/
 theorem associated_definingPoly_of_forms {A : Finset (ℙ K (Module.Dual K (σ → K)))}
     {f : ℙ K (Module.Dual K (σ → K)) → Module.Dual K (σ → K)}
@@ -278,6 +309,7 @@ theorem associated_definingPoly_of_forms {A : Finset (ℙ K (Module.Dual K (σ �
       rw [hc, Units.smul_def, linearPoly_smul, mul_comm]
       exact associated_mul_unit_left (linearPoly H.rep) (C (c : K)) (c.isUnit.map C)
     exact hhead.mul_mul (ih fun H' hH' ↦ hf H' (Finset.mem_insert_of_mem hH'))
+
 private lemma definingPoly_dvd_of_forall_linearPoly_dvd
     {A : Finset (ℙ K (Module.Dual K (σ → K)))} {p : MvPolynomial σ K}
     (h : ∀ H ∈ A, linearPoly H.rep ∣ p) : definingPoly A ∣ p := by
@@ -306,22 +338,27 @@ theorem deriv_ext_X {θ₁ θ₂ : Derivation K (MvPolynomial σ K) (MvPolynomia
 /-- A derivation `θ` is homogeneous of degree `d` if each `θ (X i)` is homogeneous of degree `d`. -/
 def IsHomogeneousDeriv (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (d : ℕ) : Prop :=
   ∀ i : σ, (θ (X i)).IsHomogeneous d
+
 @[grind =] theorem isHomogeneousDeriv_iff
     {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} {d : ℕ} :
     IsHomogeneousDeriv θ d ↔ ∀ i : σ, (θ (X i)).IsHomogeneous d := Iff.rfl
+
 /-- The zero derivation is homogeneous of every degree `d`. -/
 theorem isHomogeneousDeriv_zero (d : ℕ) :
     IsHomogeneousDeriv (0 : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) d :=
   fun _ ↦ MvPolynomial.isHomogeneous_zero _ _ d
+
 /-- Sums of derivations homogeneous of degree `d` are homogeneous of degree `d`. -/
 theorem isHomogeneousDeriv_add {θ₁ θ₂ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)}
     {d : ℕ} (h₁ : IsHomogeneousDeriv θ₁ d) (h₂ : IsHomogeneousDeriv θ₂ d) :
     IsHomogeneousDeriv (θ₁ + θ₂) d := fun i ↦ (h₁ i).add (h₂ i)
+
 /-- Multiplying a degree-`d` derivation by a degree-`m` polynomial gives degree `m + d`. -/
 theorem isHomogeneousDeriv_smul {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)}
     {p : MvPolynomial σ K} {m d : ℕ} (hp : p.IsHomogeneous m) (hθ : IsHomogeneousDeriv θ d) :
     IsHomogeneousDeriv (p • θ) (m + d) :=
   fun i ↦ by rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; exact hp.mul (hθ i)
+
 /-- A degree-`d` homogeneous derivation maps any degree-`n` polynomial to degree `d + (n - 1)`. -/
 theorem isHomogeneousDeriv_apply_of_isHomogeneous
     {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} {d n : ℕ}
@@ -345,13 +382,16 @@ variable {K σ : Type*} [CommSemiring K] [Fintype σ]
 /-- The `K`-derivation `∑ i, f i • ∂/∂Xᵢ` determined by its values `f` on variables `X i`. -/
 noncomputable def coordDeriv (f : σ → MvPolynomial σ K) :
     Derivation K (MvPolynomial σ K) (MvPolynomial σ K) := ∑ i : σ, f i • pderiv i
+
 /-- Definitional unfolding of `coordDeriv`. -/
 lemma coordDeriv_def (f : σ → MvPolynomial σ K) :
     coordDeriv f = ∑ i : σ, f i • pderiv i := by rfl
+
 /-- Applying `coordDeriv f` to `p` gives `∑ i, f i * pderiv i p`. -/
 theorem coordDeriv_apply (f : σ → MvPolynomial σ K) (p : MvPolynomial σ K) :
     coordDeriv f p = ∑ i : σ, f i * pderiv i p := by
   rw [coordDeriv_def, derivation_sum_apply]; rfl
+
 @[simp, grind =] theorem coordDeriv_X (f : σ → MvPolynomial σ K) (i : σ) :
     coordDeriv f (X i) = f i := by
   classical
@@ -359,15 +399,20 @@ theorem coordDeriv_apply (f : σ → MvPolynomial σ K) (p : MvPolynomial σ K) 
   · simp
   · intro j _ hji; simp [Pi.single_eq_of_ne hji.symm]
   · intro hi; exact (hi (Finset.mem_univ i)).elim
+
 @[simp, grind =] theorem coordDeriv_zero : coordDeriv (0 : σ → MvPolynomial σ K) = 0 :=
   deriv_ext_X fun i ↦ by simp
+
 @[simp, grind =] theorem coordDeriv_add (f g : σ → MvPolynomial σ K) :
     coordDeriv (f + g) = coordDeriv f + coordDeriv g := deriv_ext_X fun i ↦ by simp
+
 @[simp, grind =] theorem coordDeriv_smul (p : MvPolynomial σ K) (f : σ → MvPolynomial σ K) :
     coordDeriv (p • f) = p • coordDeriv f := deriv_ext_X fun i ↦ by simp
+
 /-- Every `K`-derivation equals `coordDeriv (fun i ↦ θ (X i))`. -/
 theorem deriv_eq_coordDeriv (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     θ = coordDeriv (fun i ↦ θ (X i)) := deriv_ext_X fun i ↦ by simp
+
 /-- Value of a derivation `θ` on `linearPoly α` expanded in coordinates. -/
 theorem deriv_apply_linearPoly [DecidableEq σ]
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (α : Module.Dual K (σ → K)) :
@@ -375,6 +420,7 @@ theorem deriv_apply_linearPoly [DecidableEq σ]
   rw [linearPoly_def, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [Derivation.leibniz, MvPolynomial.derivation_C, smul_zero, add_zero, smul_eq_mul]
+
 /-- Value of `coordDeriv f` on `linearPoly α`. -/
 theorem coordDeriv_linearPoly [DecidableEq σ] (f : σ → MvPolynomial σ K)
     (α : Module.Dual K (σ → K)) :
@@ -388,9 +434,11 @@ noncomputable def derivEquivFun :
   toFun θ i := θ (X i); invFun := coordDeriv
   map_add' _ _ := rfl; map_smul' _ _ := rfl
   left_inv θ := (deriv_eq_coordDeriv θ).symm; right_inv f := funext fun i ↦ coordDeriv_X f i
+
 @[simp, grind =] theorem derivEquivFun_apply
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (i : σ) :
     derivEquivFun θ i = θ (X i) := by rfl
+
 @[simp, grind =] theorem derivEquivFun_symm_apply (f : σ → MvPolynomial σ K) :
     derivEquivFun.symm f = coordDeriv f := by rfl
 
@@ -398,22 +446,28 @@ variable (K σ) in
 /-- The Euler derivation `θ_E = ∑ i, X i • ∂/∂Xᵢ` on `MvPolynomial σ K`. -/
 noncomputable def eulerDeriv : Derivation K (MvPolynomial σ K) (MvPolynomial σ K) :=
   coordDeriv fun i ↦ X i
+
 variable (K σ) in
 /-- Definitional unfolding of `eulerDeriv`. -/
 lemma eulerDeriv_def : eulerDeriv K σ = coordDeriv (fun i ↦ X i) := by rfl
+
 @[simp, grind =] theorem eulerDeriv_X (i : σ) : eulerDeriv K σ (X i) = X i :=
   coordDeriv_X (fun j ↦ X j) i
+
 @[simp, grind =] theorem eulerDeriv_linearPoly (α : Module.Dual K (σ → K)) :
     eulerDeriv K σ (linearPoly α) = linearPoly α := by
   classical rw [deriv_apply_linearPoly, linearPoly_def]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [eulerDeriv_X]
+
 /-- **Euler's homogeneous identity**: `eulerDeriv` multiplies degree-`d` polynomials by `d`. -/
 theorem eulerDeriv_of_isHomogeneous {p : MvPolynomial σ K} {d : ℕ} (hp : p.IsHomogeneous d) :
     eulerDeriv K σ p = d • p := by
   rw [eulerDeriv_def, coordDeriv_apply]; exact hp.sum_X_mul_pderiv
+
 /-- The Euler derivation is homogeneous of degree `1`. -/
 theorem isHomogeneousDeriv_eulerDeriv : IsHomogeneousDeriv (eulerDeriv K σ) 1 :=
   fun i ↦ by rw [eulerDeriv_X]; exact MvPolynomial.isHomogeneous_X K i
+
 /-- A degree-`d` homogeneous derivation maps linear polynomials to degree-`d` polynomials. -/
 theorem isHomogeneousDeriv_apply_linearPoly
     {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} {d : ℕ}
@@ -427,17 +481,21 @@ noncomputable def homogComponentDeriv (d : ℕ)
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     Derivation K (MvPolynomial σ K) (MvPolynomial σ K) :=
   coordDeriv fun i ↦ homogeneousComponent d (θ (X i))
+
 /-- Definitional unfolding of `homogComponentDeriv`. -/
 lemma homogComponentDeriv_def (d : ℕ) (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     homogComponentDeriv d θ = coordDeriv (fun i ↦ homogeneousComponent d (θ (X i))) := by rfl
+
 @[simp, grind =] theorem homogComponentDeriv_X (d : ℕ)
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (i : σ) :
     homogComponentDeriv d θ (X i) = homogeneousComponent d (θ (X i)) := coordDeriv_X _ i
+
 /-- `homogComponentDeriv d θ` is homogeneous of degree `d`. -/
 theorem isHomogeneousDeriv_homogComponentDeriv (d : ℕ)
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     IsHomogeneousDeriv (homogComponentDeriv d θ) d :=
   fun i ↦ by rw [homogComponentDeriv_X]; exact MvPolynomial.homogeneousComponent_isHomogeneous d _
+
 /-- On any `linearPoly α`, `homogComponentDeriv d θ` matches `homogeneousComponent d`. -/
 theorem homogComponentDeriv_apply_linearPoly (d : ℕ)
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (α : Module.Dual K (σ → K)) :
@@ -445,6 +503,7 @@ theorem homogComponentDeriv_apply_linearPoly (d : ℕ)
   classical rw [deriv_apply_linearPoly, deriv_apply_linearPoly, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [homogComponentDeriv_X, MvPolynomial.homogeneousComponent_C_mul]
+
 /-- Every derivation `θ` equals the sum of its homogeneous components up to any bound `N`. -/
 theorem sum_homogComponentDeriv (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K))
     {N : ℕ} (hN : ∀ i : σ, (θ (X i)).totalDegree ≤ N) :
@@ -455,6 +514,7 @@ theorem sum_homogComponentDeriv (θ : Derivation K (MvPolynomial σ K) (MvPolyno
   · exact MvPolynomial.sum_homogeneousComponent (φ := θ (X i))
   · intro d _ hd; rw [Finset.mem_range] at hd
     exact MvPolynomial.homogeneousComponent_eq_zero d (θ (X i)) (by omega)
+
 /-- Every derivation `θ` equals the sum of its homogeneous components up to the max degree. -/
 theorem sum_homogComponentDeriv_sup (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     ∑ d ∈ Finset.range (Finset.univ.sup (fun i ↦ (θ (X i)).totalDegree) + 1),
@@ -483,6 +543,7 @@ noncomputable def logDerSubmodule (A : Finset (ℙ K (Module.Dual K (σ → K)))
 @[simp, grind =] theorem mem_logDerSubmodule_iff {A : Finset (ℙ K (Module.Dual K (σ → K)))}
     {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} :
     θ ∈ logDerSubmodule A ↔ ∀ H ∈ A, linearPoly H.rep ∣ θ (linearPoly H.rep) := Iff.rfl
+
 /-- Scaling a functional by a nonzero scalar preserves logarithmic tangency divisibility. -/
 theorem dvd_deriv_linearPoly_smul_iff {c : K} (hc : c ≠ 0) (α : Module.Dual K (σ → K))
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
@@ -490,6 +551,7 @@ theorem dvd_deriv_linearPoly_smul_iff {c : K} (hc : c ≠ 0) (α : Module.Dual K
   rw [linearPoly_smul, Derivation.leibniz, MvPolynomial.derivation_C, smul_zero, add_zero,
     smul_eq_mul]
   exact mul_dvd_mul_iff_left (by simp [hc])
+
 /-- Logarithmic tangency along `H` is independent of the choice of nonzero representative `α`. -/
 theorem dvd_deriv_linearPoly_iff_of_mk_eq {H : ℙ K (Module.Dual K (σ → K))}
     {α : Module.Dual K (σ → K)} (hα : α ≠ 0) (hH : Projectivization.mk K α hα = H)
@@ -498,6 +560,7 @@ theorem dvd_deriv_linearPoly_iff_of_mk_eq {H : ℙ K (Module.Dual K (σ → K))}
   obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff K α H.rep hα H.rep_ne_zero).mp
     (by rw [hH, H.mk_rep])
   rw [← hc, Units.smul_def]; exact dvd_deriv_linearPoly_smul_iff c.ne_zero H.rep θ
+
 /-- Membership in `logDerSubmodule A` holds iff divisibility holds for all nonzero `c • H.rep`. -/
 theorem mem_logDerSubmodule_iff_dvd_multiple {A : Finset (ℙ K (Module.Dual K (σ → K)))}
     {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} :
@@ -506,6 +569,7 @@ theorem mem_logDerSubmodule_iff_dvd_multiple {A : Finset (ℙ K (Module.Dual K (
   rw [mem_logDerSubmodule_iff]
   exact ⟨fun h H hH c hc ↦ (dvd_deriv_linearPoly_smul_iff hc H.rep θ).mpr (h H hH),
     fun h H hH ↦ by simpa using h H hH 1 one_ne_zero⟩
+
 /-- Over **every** field `K`, `θ ∈ logDerSubmodule A ↔ definingPoly A ∣ θ (definingPoly A)`. -/
 theorem mem_logDerSubmodule_iff_dvd_definingPoly {A : Finset (ℙ K (Module.Dual K (σ → K)))}
     {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} :
@@ -531,15 +595,19 @@ theorem mem_logDerSubmodule_iff_dvd_definingPoly {A : Finset (ℙ K (Module.Dual
       hprod | hres
     · exact absurd hprod (linearPoly_not_dvd_definingPoly_of_notMem (Finset.notMem_erase H A))
     · exact hres
+
 @[simp, grind =] theorem logDerSubmodule_empty :
     logDerSubmodule (∅ : Finset (ℙ K (Module.Dual K (σ → K)))) = ⊤ := by ext θ; simp
+
 /-- Enlarging an arrangement shrinks its logarithmic derivation module. -/
 theorem logDerSubmodule_antitone : Antitone (logDerSubmodule (K := K) (σ := σ)) :=
   fun _ _ hsub _ hθ H hH ↦ hθ H (hsub hH)
+
 /-- The Euler derivation belongs to `logDerSubmodule A` for every central arrangement `A`. -/
 theorem eulerDeriv_mem_logDerSubmodule (A : Finset (ℙ K (Module.Dual K (σ → K)))) :
     eulerDeriv K σ ∈ logDerSubmodule A := by
   rw [mem_logDerSubmodule_iff]; intro H _; rw [eulerDeriv_linearPoly]
+
 /-- Every homogeneous component of a logarithmic derivation is again logarithmic. -/
 theorem homogComponentDeriv_mem_logDerSubmodule {A : Finset (ℙ K (Module.Dual K (σ → K)))}
     {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)}
@@ -559,10 +627,12 @@ variable {K σ : Type*}
 noncomputable def saitoMatrix [CommSemiring K]
     (θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     Matrix σ σ (MvPolynomial σ K) := Matrix.of fun i j ↦ θ j (X i)
+
 /-- Definitional unfolding of `saitoMatrix`. -/
 lemma saitoMatrix_def [CommSemiring K]
     (θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     saitoMatrix θ = Matrix.of fun i j ↦ θ j (X i) := by rfl
+
 @[simp, grind =] theorem saitoMatrix_apply [CommSemiring K]
     (θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (i j : σ) :
     saitoMatrix θ i j = θ j (X i) := by rfl
@@ -646,14 +716,17 @@ variable [CommSemiring K]
 private noncomputable def coordAlgHom [Fintype τ] (f : (τ → K) →ₗ[K] (σ → K)) :
     MvPolynomial σ K →ₐ[K] MvPolynomial τ K :=
   MvPolynomial.aeval fun i ↦ linearPoly ((LinearMap.proj (R := K) i).comp f)
+
 private lemma coordAlgHom_X [Fintype τ] (f : (τ → K) →ₗ[K] (σ → K)) (i : σ) :
     coordAlgHom f (X i) = linearPoly ((LinearMap.proj (R := K) i).comp f) := MvPolynomial.aeval_X ..
+
 private lemma eval_coordAlgHom [Fintype τ] (f : (τ → K) →ₗ[K] (σ → K)) (w : τ → K)
     (p : MvPolynomial σ K) : MvPolynomial.eval w (coordAlgHom f p) = MvPolynomial.eval (f w) p := by
   induction p using MvPolynomial.induction_on with
   | C a => simp [coordAlgHom]
   | add p q hp hq => simp [map_add, hp, hq]
   | mul_X p i hp => simp [coordAlgHom_X, hp]
+
 private lemma coordAlgHom_linearPoly [Fintype σ] [Fintype τ] (f : (τ → K) →ₗ[K] (σ → K))
     (α : Module.Dual K (σ → K)) : coordAlgHom f (linearPoly α) = linearPoly (α.comp f) := by
   classical
@@ -673,17 +746,21 @@ private lemma coordAlgHom_linearPoly [Fintype σ] [Fintype τ] (f : (τ → K) �
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [map_mul, ← MvPolynomial.algebraMap_eq, AlgHom.commutes, MvPolynomial.algebraMap_eq,
       coordAlgHom_X]
+
 private lemma coordAlgHom_id [Fintype σ] :
     coordAlgHom (LinearMap.id : (σ → K) →ₗ[K] (σ → K)) = AlgHom.id K (MvPolynomial σ K) :=
   MvPolynomial.algHom_ext fun i ↦ by simp [coordAlgHom_X]
+
 private lemma coordAlgHom_comp [Fintype τ] [Fintype υ] (g : (υ → K) →ₗ[K] (τ → K))
     (f : (τ → K) →ₗ[K] (σ → K)) : (coordAlgHom g).comp (coordAlgHom f) = coordAlgHom (f.comp g) :=
   MvPolynomial.algHom_ext fun i ↦ by
     simp only [AlgHom.comp_apply, coordAlgHom_X, coordAlgHom_linearPoly]; rfl
+
 private lemma toLinearMap_comp_symm {V W : Type*} [AddCommMonoid V] [AddCommMonoid W]
     [Module K V] [Module K W] (e : V ≃ₗ[K] W) :
     e.toLinearMap.comp e.symm.toLinearMap = LinearMap.id :=
   LinearMap.ext fun w ↦ e.apply_symm_apply w
+
 private lemma toLinearMap_symm_comp {V W : Type*} [AddCommMonoid V] [AddCommMonoid W]
     [Module K V] [Module K W] (e : V ≃ₗ[K] W) :
     e.symm.toLinearMap.comp e.toLinearMap = LinearMap.id :=
@@ -701,15 +778,19 @@ noncomputable def coordAlgEquiv (e : (σ → K) ≃ₗ[K] (τ → K)) :
   AlgEquiv.ofAlgHom (coordAlgHom e.symm.toLinearMap) (coordAlgHom e.toLinearMap)
     (by rw [coordAlgHom_comp, toLinearMap_comp_symm e, coordAlgHom_id])
     (by rw [coordAlgHom_comp, toLinearMap_symm_comp e, coordAlgHom_id])
+
 @[simp, grind =] theorem coordAlgEquiv_X (e : (σ → K) ≃ₗ[K] (τ → K)) (i : σ) :
     coordAlgEquiv e (X i) = linearPoly ((LinearMap.proj (R := K) i).comp e.symm.toLinearMap) :=
   coordAlgHom_X e.symm.toLinearMap i
+
 @[simp, grind =] theorem coordAlgEquiv_symm (e : (σ → K) ≃ₗ[K] (τ → K)) :
     (coordAlgEquiv e).symm = coordAlgEquiv e.symm := by rfl
+
 @[simp, grind =] theorem coordAlgEquiv_refl :
     coordAlgEquiv (LinearEquiv.refl K (σ → K)) = AlgEquiv.refl :=
   AlgEquiv.ext fun p ↦ by
     change coordAlgHom LinearMap.id p = p; rw [coordAlgHom_id, AlgHom.id_apply]
+
 /-- `coordAlgEquiv` is covariant with respect to composition of linear equivalences. -/
 theorem coordAlgEquiv_trans (e₁ : (σ → K) ≃ₗ[K] (τ → K)) (e₂ : (τ → K) ≃ₗ[K] (υ → K)) :
     coordAlgEquiv (e₁.trans e₂) = (coordAlgEquiv e₁).trans (coordAlgEquiv e₂) :=
@@ -717,18 +798,22 @@ theorem coordAlgEquiv_trans (e₁ : (σ → K) ≃ₗ[K] (τ → K)) (e₂ : (τ
     change coordAlgHom (e₁.trans e₂).symm.toLinearMap p =
       coordAlgHom e₂.symm.toLinearMap (coordAlgHom e₁.symm.toLinearMap p)
     rw [← AlgHom.comp_apply, coordAlgHom_comp]; rfl
+
 @[simp, grind =] theorem eval_coordAlgEquiv_apply (e : (σ → K) ≃ₗ[K] (τ → K)) (w : τ → K)
     (p : MvPolynomial σ K) :
     MvPolynomial.eval w (coordAlgEquiv e p) = MvPolynomial.eval (e.symm w) p :=
   eval_coordAlgHom e.symm.toLinearMap w p
+
 /-- Evaluation equivariance at `e v`: `eval (e v) (coordAlgEquiv e p) = eval v p`. -/
 theorem eval_coordAlgEquiv (e : (σ → K) ≃ₗ[K] (τ → K)) (v : σ → K) (p : MvPolynomial σ K) :
     MvPolynomial.eval (e v) (coordAlgEquiv e p) = MvPolynomial.eval v p := by
   rw [eval_coordAlgEquiv_apply, e.symm_apply_apply]
+
 @[simp, grind =] theorem coordAlgEquiv_linearPoly (e : (σ → K) ≃ₗ[K] (τ → K))
     (α : Module.Dual K (σ → K)) :
     coordAlgEquiv e (linearPoly α) = linearPoly (α.comp e.symm.toLinearMap) :=
   coordAlgHom_linearPoly e.symm.toLinearMap α
+
 /-- `coordAlgEquiv e` preserves homogeneity of every degree `d`. -/
 theorem coordAlgEquiv_isHomogeneous (e : (σ → K) ≃ₗ[K] (τ → K)) {p : MvPolynomial σ K} {d : ℕ}
     (hp : p.IsHomogeneous d) : (coordAlgEquiv e p).IsHomogeneous d := by
@@ -737,6 +822,7 @@ theorem coordAlgEquiv_isHomogeneous (e : (σ → K) ≃ₗ[K] (τ → K)) {p : M
   simpa only [one_mul] using
     hp.aeval (fun i ↦ linearPoly ((LinearMap.proj (R := K) i).comp e.symm.toLinearMap))
       (fun i ↦ isHomogeneous_linearPoly _)
+
 /-- `coordAlgEquiv e` preserves and reflects homogeneity of degree `d`. -/
 theorem coordAlgEquiv_isHomogeneous_iff (e : (σ → K) ≃ₗ[K] (τ → K)) {p : MvPolynomial σ K}
     {d : ℕ} : (coordAlgEquiv e p).IsHomogeneous d ↔ p.IsHomogeneous d :=
@@ -757,36 +843,45 @@ noncomputable def transportDeriv (e : (σ → K) ≃ₗ[K] (τ → K))
     rw [map_mul, Derivation.leibniz, map_add, smul_eq_mul, smul_eq_mul, map_mul, map_mul,
       ← coordAlgEquiv_symm e, AlgEquiv.apply_symm_apply, AlgEquiv.apply_symm_apply, smul_eq_mul,
       smul_eq_mul]
+
 @[simp, grind =] theorem transportDeriv_apply (e : (σ → K) ≃ₗ[K] (τ → K))
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (q : MvPolynomial τ K) :
     transportDeriv e θ q = coordAlgEquiv e (θ (coordAlgEquiv e.symm q)) := by rfl
+
 /-- Naturality of `transportDeriv` with respect to `coordAlgEquiv`. -/
 theorem transportDeriv_apply_coordAlgEquiv (e : (σ → K) ≃ₗ[K] (τ → K))
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (p : MvPolynomial σ K) :
     transportDeriv e θ (coordAlgEquiv e p) = coordAlgEquiv e (θ p) := by
   rw [transportDeriv_apply, ← coordAlgEquiv_symm, AlgEquiv.symm_apply_apply]
+
 @[simp, grind =] theorem transportDeriv_zero (e : (σ → K) ≃ₗ[K] (τ → K)) :
     transportDeriv e (0 : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) = 0 := by ext q; simp
+
 @[simp, grind =] theorem transportDeriv_add (e : (σ → K) ≃ₗ[K] (τ → K))
     (θ₁ θ₂ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     transportDeriv e (θ₁ + θ₂) = transportDeriv e θ₁ + transportDeriv e θ₂ := by
   ext q; simp [map_add]
+
 @[simp, grind =] theorem transportDeriv_smul (e : (σ → K) ≃ₗ[K] (τ → K)) (p : MvPolynomial σ K)
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     transportDeriv e (p • θ) = coordAlgEquiv e p • transportDeriv e θ := by ext q; simp [map_mul]
+
 @[simp, grind =] theorem transportDeriv_refl
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     transportDeriv (LinearEquiv.refl K (σ → K)) θ = θ := by ext q; simp
+
 /-- `transportDeriv` is covariant with respect to composition of linear equivalences. -/
 theorem transportDeriv_trans (e₁ : (σ → K) ≃ₗ[K] (τ → K)) (e₂ : (τ → K) ≃ₗ[K] (υ → K))
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     transportDeriv (e₁.trans e₂) θ = transportDeriv e₂ (transportDeriv e₁ θ) := by
   ext q; have hsymm : (e₁.trans e₂).symm = e₂.symm.trans e₁.symm := rfl
   simp only [transportDeriv_apply, coordAlgEquiv_trans, hsymm, AlgEquiv.trans_apply]
+
 @[simp, grind =] theorem transportDeriv_symm (e : (σ → K) ≃ₗ[K] (τ → K))
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
     transportDeriv e.symm (transportDeriv e θ) = θ := by
   rw [← transportDeriv_trans, LinearEquiv.self_trans_symm, transportDeriv_refl]
+
 /-- `transportDeriv e` preserves and reflects homogeneous derivations of degree `d`. -/
 theorem isHomogeneousDeriv_transportDeriv (e : (σ → K) ≃ₗ[K] (τ → K))
     {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} {d : ℕ} :
@@ -818,6 +913,7 @@ theorem saitoMatrix_transportDeriv (e : (σ → K) ≃ₗ[K] (σ → K))
     LinearMap.comp_apply, LinearMap.proj_apply, LinearEquiv.coe_coe,
     LinearEquiv.symm_symm, ← MvPolynomial.algebraMap_eq, AlgEquiv.commutes,
     MvPolynomial.algebraMap_eq]; rfl
+
 /-- The Saito determinant transforms under `e : (σ → K) ≃ₗ[K] (σ → K)` by `C (det e)`. -/
 theorem det_saitoMatrix_transportDeriv (e : (σ → K) ≃ₗ[K] (σ → K))
     (θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :
@@ -827,6 +923,7 @@ theorem det_saitoMatrix_transportDeriv (e : (σ → K) ≃ₗ[K] (σ → K))
   congr 1
   · exact (RingHom.map_det (C : K →+* MvPolynomial σ K) (LinearMap.toMatrix' e.toLinearMap)).symm
   · exact (AlgEquiv.map_det (coordAlgEquiv e) (saitoMatrix θ)).symm
+
 /-- The Saito determinant of transported derivations is associated to the transported Saito
 determinant, with unit factor `C (det e)`. -/
 theorem associated_det_saitoMatrix_transportDeriv (e : (σ → K) ≃ₗ[K] (σ → K))

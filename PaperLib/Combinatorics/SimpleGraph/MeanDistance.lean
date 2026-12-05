@@ -543,10 +543,13 @@ theorem cliquePathGraph_def (k l : ℕ) :
 
 @[simp, grind =] theorem cliquePathGraph_adj_inl_inl {k l : ℕ} (a b : Fin k) :
     (cliquePathGraph k l).Adj (.inl a) (.inl b) ↔ a ≠ b := Iff.rfl
+
 @[simp, grind =] theorem cliquePathGraph_adj_inr_inr {k l : ℕ} (i j : Fin l) :
     (cliquePathGraph k l).Adj (.inr i) (.inr j) ↔ (pathGraph l).Adj i j := Iff.rfl
+
 @[simp, grind =] theorem cliquePathGraph_adj_inl_inr {k l : ℕ} (a : Fin k) (i : Fin l) :
     (cliquePathGraph k l).Adj (.inl a) (.inr i) ↔ a.val = 0 ∧ i.val = 0 := Iff.rfl
+
 @[simp, grind =] theorem cliquePathGraph_adj_inr_inl {k l : ℕ} (i : Fin l) (a : Fin k) :
     (cliquePathGraph k l).Adj (.inr i) (.inl a) ↔ i.val = 0 ∧ a.val = 0 := Iff.rfl
 

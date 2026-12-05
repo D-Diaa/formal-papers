@@ -543,8 +543,10 @@ private def cancelRank (d : ℤ) : ℕ :=
   if d = k ∨ d = k + 1 then C.rank d - 1 else C.rank d
 
 private theorem cancelRank_eq : cancelRank C k k = C.rank k - 1 := by simp [cancelRank]
+
 private theorem cancelRank_succ :
     cancelRank C k (k + 1) = C.rank (k + 1) - 1 := by simp [cancelRank]
+
 private theorem cancelRank_ne (d : ℤ) (h1 : d ≠ k) (h2 : d ≠ k + 1) :
     cancelRank C k d = C.rank d := by simp [cancelRank, h1, h2]
 

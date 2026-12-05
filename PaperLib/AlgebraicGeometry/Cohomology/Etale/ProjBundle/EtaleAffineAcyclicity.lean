@@ -54,6 +54,7 @@ theorem cohomologicalDimensionAt_absoluteGaloisGroup_le_one_of_isC1 {K : Type u}
     exact FieldTheory.GaloisCohomology.cohomologicalDimensionAt_absoluteGaloisGroup_le_one_of_charP
       K ℓ
   · exact PaperLib.Field.IsC1.cohomologicalDimensionAt_absoluteGaloisGroup_le_one (Ne.isUnit hℓ)
+
 /-- Characteristic-free vanishing of `H^{q+1}_cont(G_K, (Kˢ)ˣ)` for every $C_1$ field `K`. -/
 theorem subsingleton_continuousCohomology_succ_unitsCoeff_of_isC1 {K : Type u} [Field K]
     [Field.IsC1 K] (q : ℕ) : Subsingleton (continuousCohomology (q + 1)
@@ -76,16 +77,19 @@ theorem subsingleton_continuousCohomology_succ_unitsCoeff_of_isC1 {K : Type u} [
       (TauCeti.UnitsCoeff K) (n + 3) (by omega), AddSubgroup.mem_bot] at hy
     exact (Nat.le_of_dvd (Nat.div_pos (Nat.le_of_dvd ht.addOrderOf_pos hℓd) hℓ.pos)
       (addOrderOf_dvd_of_nsmul_eq_zero hy)).not_gt (Nat.div_lt_self ht.addOrderOf_pos hℓ.one_lt)
+
 /-- **Brauer–Tsen vanishing on `Spec K`**: `H^{q+1}_ét(Spec K, 𝔾_m) = 0` for every $C_1$ field. -/
 theorem subsingleton_specSmallEtaleGm_H_succ_of_isC1 {K : Type u} [Field K] [Field.IsC1 K]
     (q : ℕ) : Subsingleton (Sheaf.H.{u} (Spec (.of K)).smallEtaleGm (q + 1)) :=
   @Equiv.subsingleton _ _ (sheafHMapAddEquiv (specSmallEtaleGmIsoGalois K) (q + 1)).toEquiv
     (subsingleton_galoisSheafH_succ_of_cont K q (TauCeti.UnitsCoeff K)
       (subsingleton_continuousCohomology_succ_unitsCoeff_of_isC1 (K := K) q))
+
 /-- Morphisms in `X.Etale` into an object with monomorphic structural morphism are unique. -/
 lemma etale_hom_ext_of_mono {X : Scheme.{u}} {A B : X.Etale} [Mono B.hom] {f g : A ⟶ B} : f = g :=
   (Scheme.Etale.forgetFullyFaithful X).map_injective <| CommaMorphism.ext
     ((cancel_mono B.hom).mp (f.w.trans g.w.symm)) (Subsingleton.elim _ _)
+
 /-- Terminal object `Scheme.AffineEtale.mk (𝟙 (Spec R))` in `(Spec R).AffineEtale`. -/
 def isTerminalAffineEtaleMkId (R : CommRingCat.{u}) :
     IsTerminal (Scheme.AffineEtale.mk (𝟙 (Spec R))) := IsTerminal.ofUniqueHom
@@ -93,6 +97,7 @@ def isTerminalAffineEtaleMkId (R : CommRingCat.{u}) :
     (Category.comp_id _).trans (Scheme.Spec.map_preimage U.hom))
   (fun U m ↦ MorphismProperty.CostructuredArrow.Hom.ext <| Quiver.Hom.unop_inj <| Spec.map_injective
     (((Category.comp_id _).symm.trans m.w).trans (Scheme.Spec.map_preimage U.hom).symm))
+
 /-- Cohomology equivalence between `(Spec R).AffineEtale` and `(Spec R).smallEtaleTopology`. -/
 def affineEtaleHAddEquiv {R : CommRingCat.{u}}
     (F : Sheaf (Spec R).smallEtaleTopology AddCommGrpCat.{u}) (n : ℕ) :
@@ -112,22 +117,28 @@ def affineEtaleHAddEquiv {R : CommRingCat.{u}}
   have := Functor.preservesZeroMorphisms_of_isLeftAdjoint e.functor
   have := Functor.additive_of_preserves_binary_products e.functor
   AddEquiv.ofBijective _ (Sheaf.H.lerayEdge_bijective e.toAdjunction (c₁.uniqueUpToIso c₂).hom F n)
+
 private abbrev specHom {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) :
     Spec (.of S) ⟶ Spec (.of R) := Spec.map (CommRingCat.ofHom f)
+
 private lemma specHom_comp_eq {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     {f : A →+* B} {g : B →+* C} {h : A →+* C} (heq : ∀ x, g (f x) = h x) :
     specHom g ≫ specHom f = specHom h :=
   (Spec.map_comp _ _).symm.trans (congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext heq)))
+
 private lemma abExt {A B : AddCommGrpCat.{u}} {f g : A ⟶ B} (h : ∀ x, f x = g x) : f = g :=
   AddCommGrpCat.hom_ext (AddMonoidHom.ext h)
+
 /-- Base-change projection `(f.smallEtaleBaseChange.obj U).left ⟶ U.left`. -/
 @[expose] def smallEtaleBaseChangeProj {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Etale) :
     (f.smallEtaleBaseChange.obj U).left ⟶ U.left :=
   (Comma.leftIso (f.smallEtaleBaseChangeCompForgetIso.app U)).hom ≫ pullback.fst U.hom f
+
 /-- Formula for `smallEtaleBaseChangeProj` via `smallEtaleBaseChangeCompForgetIso`. -/
 lemma smallEtaleBaseChangeProj_eq {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Etale) :
     smallEtaleBaseChangeProj f U = (Comma.leftIso
       (f.smallEtaleBaseChangeCompForgetIso.app U)).hom ≫ pullback.fst U.hom f := rfl
+
 /-- Naturality of `smallEtaleBaseChangeProj` in `U : Y.Etale`. -/
 lemma smallEtaleBaseChangeProj_naturality {X Y : Scheme.{u}} (f : X ⟶ Y) {U V : Y.Etale}
     (g : V ⟶ U) : (f.smallEtaleBaseChange.map g).left ≫ smallEtaleBaseChangeProj f U =
@@ -139,6 +150,7 @@ lemma smallEtaleBaseChangeProj_naturality {X Y : Scheme.{u}} (f : X ⟶ Y) {U V 
     congrArg CommaMorphism.left (f.smallEtaleBaseChangeCompForgetIso.hom.naturality g)
   exact (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ pullback.fst U.hom f) hnat).trans <|
     (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (pullback.lift_fst _ _ _))
+
 /-- Canonical pushforward comparison `Y.smallEtaleGm ⟶ f_* (X.smallEtaleGm)`. -/
 @[expose] def smallEtaleGmPushforwardHom {X Y : Scheme.{u}} (f : X ⟶ Y) :
     Y.smallEtaleGm ⟶ (f.smallEtalePushforward AddCommGrpCat.{u}).obj X.smallEtaleGm :=
@@ -152,6 +164,7 @@ lemma smallEtaleBaseChangeProj_naturality {X Y : Scheme.{u}} (f : X ⟶ Y) {U V 
            rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
              ← Scheme.Hom.comp_appTop, ← Scheme.Hom.comp_appTop,
              smallEtaleBaseChangeProj_naturality] }⟩
+
 /-- Sectionwise evaluation of `smallEtaleGmPushforwardHom f` on `U : Y.Etale`. -/
 @[simp] lemma smallEtaleGmPushforwardHom_app_apply {X Y : Scheme.{u}} (f : X ⟶ Y)
     (U : Y.Etale) (x : Additive Γ(U.left, ⊤)ˣ) :
@@ -159,6 +172,7 @@ lemma smallEtaleBaseChangeProj_naturality {X Y : Scheme.{u}} (f : X ⟶ Y) {U V 
       ((smallEtaleGmPushforwardHom f).hom.app (op U)) x =
       Additive.ofMul (Units.map (smallEtaleBaseChangeProj f U).appTop.hom.toMonoidHom x.toMul) :=
   rfl
+
 private def smallEtaleHAddEquivOfSchemeIso {X Y : Scheme.{u}} (e : X ≅ Y)
     (FX : Sheaf X.smallEtaleTopology AddCommGrpCat.{u})
     (FY : Sheaf Y.smallEtaleTopology AddCommGrpCat.{u})
@@ -173,6 +187,7 @@ private def smallEtaleHAddEquivOfSchemeIso {X Y : Scheme.{u}} (e : X ≅ Y)
   let e3 : Sheaf.H.{u} ((smallEtaleSliceRestrict Y U AddCommGrpCat.{u}).obj FY) n ≃+
       Sheaf.H.{u} FX n := sheafHMapAddEquiv hIso n
   (e1.trans ((smallEtaleH'AddEquivSliceH _ U _ n).trans e3)).symm
+
 private def sliceRestrictIso {S : Scheme.{u}} (U : S.Etale)
     (F : Sheaf S.smallEtaleTopology AddCommGrpCat.{u})
     (G : Sheaf U.left.smallEtaleTopology AddCommGrpCat.{u})
@@ -186,21 +201,25 @@ private def sliceRestrictIso {S : Scheme.{u}} (U : S.Etale)
     rw [hmap φ, eqToIso.hom, eqToIso.hom, Category.assoc, Category.assoc, eqToHom_trans,
       eqToHom_refl, Category.comp_id]
   ⟨⟨e.hom⟩, ⟨e.inv⟩, Sheaf.hom_ext e.hom_inv_id, Sheaf.hom_ext e.inv_hom_id⟩
+
 /-- Restricting `S.smallEtaleGm` along `smallEtaleSliceRestrict S U` gives `U.left.smallEtaleGm`. -/
 def smallEtaleSliceRestrictGmIso {S : Scheme.{u}} (U : S.Etale) :
     (smallEtaleSliceRestrict S U AddCommGrpCat.{u}).obj S.smallEtaleGm ≅ U.left.smallEtaleGm :=
   sliceRestrictIso U _ _ (smallEtaleSliceRestrict_obj_obj _ U _)
     (smallEtaleSliceRestrict_obj_map _ U _)
+
 /-- Transport of `H^n_ét(X, 𝔾_m)` along a scheme isomorphism `e : X ≅ Y`. -/
 def smallEtaleGmHAddEquivOfSchemeIso {X Y : Scheme.{u}} (e : X ≅ Y) (n : ℕ) :
     Sheaf.H.{u} X.smallEtaleGm n ≃+ Sheaf.H.{u} Y.smallEtaleGm n :=
   smallEtaleHAddEquivOfSchemeIso e _ _ (smallEtaleSliceRestrictGmIso (Scheme.Etale.mk e.hom)) n
+
 /-- Restricting `S.smallEtaleLocallyConstantAb A` along `smallEtaleSliceRestrict S U`. -/
 def smallEtaleSliceRestrictLocallyConstantIso {S : Scheme.{u}} (U : S.Etale) (A : Type u)
     [AddCommGroup A] : (smallEtaleSliceRestrict S U AddCommGrpCat.{u}).obj
       (S.smallEtaleLocallyConstantAb A) ≅ U.left.smallEtaleLocallyConstantAb A :=
   sliceRestrictIso U _ _ (smallEtaleSliceRestrict_obj_obj _ U _)
     (smallEtaleSliceRestrict_obj_map _ U _)
+
 /-- Transport of `H^q_ét(X, smallEtaleLocallyConstantAb A)` along a scheme isomorphism. -/
 def smallEtaleLocallyConstantHAddEquivOfSchemeIso {X Y : Scheme.{u}} (e : X ≅ Y) (A : Type u)
     [AddCommGroup A] (q : ℕ) : Sheaf.H.{u} (X.smallEtaleLocallyConstantAb A) q ≃+
@@ -229,6 +248,7 @@ theorem isZero_presheafToSheaf_of_locally_subsingleton {C : Type*} [Category.{u}
   exact (ConcreteCategory.congr_hom (η.naturality f.op) x).symm.trans (by
     change η.app (op V) (P.map f.op x) = L.obj.map f.op 0
     rw [Subsingleton.elim (P.map f.op x) 0, map_zero, map_zero])
+
 /-- Every prime ideal `p` of a regular ring `B` avoids an element `h` whose away-localization
 `Localization.Away h` is an integral domain and `h` annihilates the localization kernel. -/
 theorem isDomain_localization_away_of_regular {B : Type u} [CommRing B] [IsRegularRing B]
@@ -269,6 +289,7 @@ theorem isDomain_localization_away_of_regular {B : Type u} [CommRing B] [IsRegul
   have ha := congrArg (φ ·) (IsLocalization.mk'_spec (Localization.Away h) a s)
   rw [map_mul, hz, zero_mul, IsLocalization.Away.lift_eq (S := Localization.Away h)] at ha
   exact (IsLocalization.mk'_eq_zero_iff a s).mpr ⟨⟨h, 1, pow_one h⟩, hkill a ha.symm⟩
+
 /-- For an étale domain `D` over a domain `R` with fraction field `K`, `D ⊗_R K` is a field. -/
 theorem etale_domain_tensor_fractionRing_isField {R D K : Type u} [CommRing R] [IsDomain R]
     [CommRing D] [IsDomain D] [Algebra R D] [Algebra.Etale R D] [Field K] [Algebra R K]
@@ -296,6 +317,7 @@ theorem etale_domain_tensor_fractionRing_isField {R D K : Type u} [CommRing R] [
   have : Module.Finite K (TensorProduct R K D) := Algebra.FormallyUnramified.finite_of_free K _
   exact ⟨hRD, eC.symm.toMulEquiv.isField ((Algebra.IsIntegral.isField_iff_isField (R := K)
     (S := TensorProduct R K D) (RingHom.injective _)).mp (Field.toIsField K)), hinc⟩
+
 /-- Every point of an étale scheme `U` over a regular affine `Spec R` has an affine open
 neighborhood `Spec D ⟶ U.left` with `D` an étale integral domain over `R`. -/
 theorem exists_affine_domain_open_etale_spec {R : Type u} [CommRing R] [IsRegularRing R]
@@ -326,6 +348,7 @@ theorem exists_affine_domain_open_etale_spec {R : Type u} [CommRing R] [IsRegula
     (PrimeSpectrum.localization_away_comap_range D h).symm ▸ hh
   exact ⟨D, inferInstance, hDomD, inferInstance, inferInstance, iD, inferInstance, hRD, zD,
     (Scheme.Hom.comp_apply (specHom (algebraMap B D)) i zD).trans ((congrArg i hzD).trans hy)⟩
+
 /-- **Higher direct image vanishing for `𝔾_m` along a `$C_1$` fraction-field inclusion**. -/
 theorem isZero_higherDirectImage_gm_fractionRing {R K : Type u} [CommRing R] [IsDomain R]
     [IsRegularRing R] [Field K] [Algebra R K] [IsFractionRing R K] [Field.IsC1 K] (q : ℕ) :
@@ -363,9 +386,11 @@ private lemma exists_dvr_unit_zpow {ϖ : D} (hϖ : Irreducible ϖ) (g : (Fractio
       g.1 = algebraMap D (FractionRing D) u * algebraMap D (FractionRing D) ϖ ^ n :=
   let ⟨n, u, h⟩ := exists_units_eq_smul_zpow_of_irreducible (K := FractionRing D) hϖ g.ne_zero
   ⟨n, u, by simpa [Units.smul_def, Algebra.smul_def] using h⟩
+
 /-- Additive valuation `dvrOrder D : (FractionRing D)ˣ → ℤ` of a discrete valuation ring `D`. -/
 def dvrOrder (g : (FractionRing D)ˣ) : ℤ :=
   (exists_dvr_unit_zpow D (exists_irreducible D).choose_spec g).choose
+
 /-- Characterization of `dvrOrder D g` from `g = u * ϖ^n` for any uniformizer `ϖ`. -/
 lemma dvrOrder_eq_of_eq_mul_zpow {ϖ : D} (hϖ : Irreducible ϖ) (g : (FractionRing D)ˣ) (u : Dˣ)
     (n : ℤ) (hg : g.1 = algebraMap D (FractionRing D) u * algebraMap D (FractionRing D) ϖ ^ n) :
@@ -393,6 +418,7 @@ lemma dvrOrder_eq_of_eq_mul_zpow {ϖ : D} (hϖ : Irreducible ϖ) (g : (FractionR
     ← Int.toNat_of_nonneg hN2, zpow_natCast, zpow_natCast, ← map_pow, ← map_pow, ← map_mul,
     ← map_mul] at hm
   have := unit_mul_pow_congr_pow hϖ₀ hϖ₀ u₀ (u * v ^ n) _ _ (IsFractionRing.injective D _ hm); omega
+
 /-- Multiplicative homomorphism `(FractionRing D)ˣ →* Multiplicative ℤ` of `dvrOrder D`. -/
 @[expose] def dvrOrderHom : (FractionRing D)ˣ →* Multiplicative ℤ where
   toFun g := Multiplicative.ofAdd (dvrOrder D g)
@@ -407,19 +433,23 @@ lemma dvrOrder_eq_of_eq_mul_zpow {ϖ : D} (hϖ : Irreducible ϖ) (g : (FractionR
     rw [dvrOrder_eq_of_eq_mul_zpow D hϖ g₁ u₁ n₁ h₁, dvrOrder_eq_of_eq_mul_zpow D hϖ g₂ u₂ n₂ h₂]
     exact dvrOrder_eq_of_eq_mul_zpow D hϖ (g₁ * g₂) (u₁ * u₂) (n₁ + n₂) (by
       rw [Units.val_mul, h₁, h₂, Units.val_mul, map_mul, zpow_add₀ hϖ0]; ring)
+
 /-- Evaluation of `dvrOrderHom`. -/
 @[simp] lemma dvrOrderHom_apply (g : (FractionRing D)ˣ) :
     dvrOrderHom D g = Multiplicative.ofAdd (dvrOrder D g) := rfl
+
 /-- Units of `D` have `dvrOrder D = 0`. -/
 @[simp] lemma dvrOrder_unit_eq_zero (u : Dˣ) :
     dvrOrder D (Units.map (algebraMap D (FractionRing D) : D →* FractionRing D) u) = 0 :=
   let ⟨_, hϖ⟩ := exists_irreducible D; dvrOrder_eq_of_eq_mul_zpow D hϖ _ u 0 (by simp)
+
 /-- Elements of `(FractionRing D)ˣ` with nonnegative `dvrOrder` lie in `D`. -/
 lemma dvrOrder_nonneg_imp_mem (g : (FractionRing D)ˣ) (hg : 0 ≤ dvrOrder D g) :
     ∃ c : D, algebraMap D (FractionRing D) c = g.1 := by
   obtain ⟨ϖ, hϖ⟩ := exists_irreducible D; obtain ⟨n, u, hn⟩ := exists_dvr_unit_zpow D hϖ g
   rw [dvrOrder_eq_of_eq_mul_zpow D hϖ g u n hn] at hg
   exact ⟨u.1 * ϖ ^ n.toNat, by rw [map_mul, map_pow, ← zpow_natCast, Int.toNat_of_nonneg hg, ← hn]⟩
+
 /-- Injective DVR homomorphisms preserving a uniformizer preserve `dvrOrder`. -/
 lemma dvrOrder_map {D₂ : Type u} [CommRing D₂] [IsDomain D₂] [IsDiscreteValuationRing D₂]
     (φ : D →+* D₂) (hφ : Function.Injective φ) {ϖ : D} (hϖ : Irreducible ϖ)
@@ -444,6 +474,7 @@ lemma isPrincipalIdealRing_of_isLocalization {R S : Type u} [CommRing R] [IsPrin
       change I = Ideal.span {algebraMap R S g}; rw [← Set.image_singleton, ← Ideal.map_span,
         show Ideal.span {g} = Submodule.span R {g} from rfl, ← hg]
       exact (IsLocalization.map_under M S I).symm⟩⟩
+
 /-- Localization of a PID at a nonzero prime ideal is a discrete valuation ring. -/
 lemma isDiscreteValuationRing_atPrime_of_pid {R : Type u} [CommRing R] [IsDomain R]
     [IsPrincipalIdealRing R] (P : Ideal R) [P.IsPrime] (hP : P ≠ ⊥) :
@@ -489,6 +520,7 @@ theorem etale_localRing_dvr (P : Ideal B) [P.IsPrime]
     (FaithfulSMul.algebraMap_injective Rp BP).comp
       (IsLocalization.injective Rp p.primeCompl_le_nonZeroDivisors), fun _ hϖ ↦
     TauCeti.IsDiscreteValuationRing.irreducible_algebraMap_of_map_maximalIdeal_eq hmax hϖ⟩
+
 /-- Canonical `R`-algebra map `B ⊗_R K →ₐ[R] FractionRing B_P` at a DVR prime `P`. -/
 @[expose] def etaleTensorToFrac (P : Ideal B) [P.IsPrime]
     [IsDiscreteValuationRing (Localization.AtPrime (P.under R))] :
@@ -500,6 +532,7 @@ theorem etale_localRing_dvr (P : Ideal B) [P.IsPrime]
   Algebra.TensorProduct.lift (IsScalarTower.toAlgHom R B (FractionRing BP))
     { toRingHom := IsLocalization.map (FractionRing BP) (algebraMap R BP) hle
       commutes' := fun r ↦ IsLocalization.map_eq hle r } fun _ _ ↦ .all _ _
+
 /-- Evaluation of `etaleTensorToFrac P` on `b ⊗ 1`. -/
 lemma etaleTensorToFrac_includeLeft (P : Ideal B) [P.IsPrime]
     [IsDiscreteValuationRing (Localization.AtPrime (P.under R))] (b : B) :
@@ -510,6 +543,7 @@ lemma etaleTensorToFrac_includeLeft (P : Ideal B) [P.IsPrime]
   rw [etaleTensorToFrac, Algebra.TensorProduct.includeLeftRingHom_apply,
     Algebra.TensorProduct.lift_tmul, map_one, mul_one, IsScalarTower.coe_toAlgHom']
   exact IsScalarTower.algebraMap_apply B (Localization.AtPrime P) _ b
+
 /-- Evaluation of `etaleTensorToFrac P` on `1 ⊗ algebraMap R K r`. -/
 @[simp] lemma etaleTensorToFrac_one_tmul_algebraMap (P : Ideal B) [P.IsPrime]
     [IsDiscreteValuationRing (Localization.AtPrime (P.under R))] (r : R) :
@@ -519,6 +553,7 @@ lemma etaleTensorToFrac_includeLeft (P : Ideal B) [P.IsPrime]
   let h := etale_localRing_dvr (R := R) P; let _ := h.choose
   simp only [etaleTensorToFrac, Algebra.TensorProduct.lift_tmul, map_one, one_mul, AlgHom.coe_mk]
   exact IsLocalization.map_eq _ r
+
 /-- Multiplicative discrete valuation at `P` on `(B ⊗_R K)ˣ`. -/
 @[expose] def etaleDvrOrderHom (P : Ideal B) [P.IsPrime]
     [IsDiscreteValuationRing (Localization.AtPrime (P.under R))] :
@@ -526,10 +561,12 @@ lemma etaleTensorToFrac_includeLeft (P : Ideal B) [P.IsPrime]
   let h := etale_localRing_dvr (R := R) P; let _ := h.choose; let _ := h.choose_spec.choose
   (dvrOrderHom (Localization.AtPrime P)).comp
     (Units.map (etaleTensorToFrac (R := R) (K := K) P).toRingHom.toMonoidHom)
+
 /-- Additive discrete valuation `etaleDvrOrder P g : ℤ` on `(B ⊗_R K)ˣ`. -/
 abbrev etaleDvrOrder (P : Ideal B) [P.IsPrime]
     [IsDiscreteValuationRing (Localization.AtPrime (P.under R))] (g : (TensorProduct R B K)ˣ) : ℤ :=
   Multiplicative.toAdd (etaleDvrOrderHom (R := R) (K := K) P g)
+
 /-- Additivity of `etaleDvrOrder P` on products of units. -/
 @[simp] lemma etaleDvrOrder_mul (P : Ideal B) [P.IsPrime]
     [IsDiscreteValuationRing (Localization.AtPrime (P.under R))]
@@ -537,12 +574,14 @@ abbrev etaleDvrOrder (P : Ideal B) [P.IsPrime]
     etaleDvrOrder (R := R) (K := K) P (g₁ * g₂) =
       etaleDvrOrder (R := R) (K := K) P g₁ + etaleDvrOrder (R := R) (K := K) P g₂ := by
   rw [etaleDvrOrder, map_mul, toAdd_mul]
+
 /-- Integer-power law for `etaleDvrOrder P`. -/
 @[simp] lemma etaleDvrOrder_zpow (P : Ideal B) [P.IsPrime]
     [IsDiscreteValuationRing (Localization.AtPrime (P.under R))]
     (g : (TensorProduct R B K)ˣ) (m : ℤ) :
     etaleDvrOrder (R := R) (K := K) P (g ^ m) = m * etaleDvrOrder (R := R) (K := K) P g := by
   rw [etaleDvrOrder, map_zpow, toAdd_zpow, zsmul_eq_mul, Int.cast_id]
+
 /-- Finite-product law for `etaleDvrOrder P`. -/
 @[simp] lemma etaleDvrOrder_prod {ι : Type*} (P : Ideal B) [P.IsPrime]
     [IsDiscreteValuationRing (Localization.AtPrime (P.under R))]
@@ -550,6 +589,7 @@ abbrev etaleDvrOrder (P : Ideal B) [P.IsPrime]
     etaleDvrOrder (R := R) (K := K) P (∏ i ∈ s, g i) =
       ∑ i ∈ s, etaleDvrOrder (R := R) (K := K) P (g i) := by
   rw [etaleDvrOrder, map_prod, toAdd_prod]
+
 /-- Units of `B` have `etaleDvrOrder P = 0`. -/
 lemma etaleDvrOrder_unit (P : Ideal B) [P.IsPrime]
     [IsDiscreteValuationRing (Localization.AtPrime (P.under R))] (u : Bˣ) :
@@ -559,6 +599,7 @@ lemma etaleDvrOrder_unit (P : Ideal B) [P.IsPrime]
   exact (congrArg (dvrOrder (Localization.AtPrime P))
     (Units.ext (etaleTensorToFrac_includeLeft (R := R) (K := K) P u.1))).trans
     (dvrOrder_unit_eq_zero _ (Units.map (algebraMap B (Localization.AtPrime P)).toMonoidHom u))
+
 /-- Naturality of `etaleDvrOrder` along an étale `R`-algebra map `φ : B₁ →ₐ[R] B₂`. -/
 lemma etaleDvrOrder_naturality {B₁ B₂ : Type u} [CommRing B₁] [Algebra R B₁] [Algebra.Etale R B₁]
     [CommRing B₂] [Algebra R B₂] [Algebra.Etale R B₂] (φ : B₁ →ₐ[R] B₂) (P₂ : Ideal B₂)
@@ -644,6 +685,7 @@ private def specPullbackIso {B : Type u} [CommRing B] [Algebra R B]
       Spec (.of (TensorProduct R B K)) :=
   Comma.leftIso ((specHom (algebraMap R K)).smallEtaleBaseChangeCompForgetIso.app
     (Scheme.Etale.mk f)) ≪≫ pullback.congrHom hf rfl ≪≫ pullbackSpecIso R B K
+
 private lemma specPullbackIso_inv_proj {B : Type u} [CommRing B] [Algebra R B]
     (f : Spec (.of B) ⟶ Spec (.of R)) [Etale f] (hf : f = specHom (algebraMap R B)) :
     ((specPullbackIso (K := K) f hf).inv ≫
@@ -665,6 +707,7 @@ private lemma specPullbackIso_inv_proj {B : Type u} [CommRing B] [Algebra R B]
     (Category.assoc ..).trans <| (congrArg (_ ≫ ·) <| (Category.assoc ..).trans <|
       (congrArg (c.inv ≫ ·) (e.inv_hom_id_assoc _)).trans
         (by rw [pullback.congrHom_inv]; simp)).trans (pullbackSpecIso_inv_snd ..)⟩
+
 /-- Identification of sections of `(Spec K ⟶ Spec R)_* 𝔾_m` over an affine étale `Spec B`. -/
 def specPullbackGmEquiv {B : Type u} [CommRing B] [Algebra R B]
     (f : Spec (.of B) ⟶ Spec (.of R)) [Etale f]
@@ -674,6 +717,7 @@ def specPullbackGmEquiv {B : Type u} [CommRing B] [Algebra R B]
       Additive (TensorProduct R B K)ˣ :=
   (Units.mapEquiv ((Scheme.Γ.mapIso (specPullbackIso (K := K) f hf).symm.op ≪≫
     Scheme.ΓSpecIso (.of (TensorProduct R B K))).commRingCatIsoToRingEquiv).toMulEquiv).toAdditive
+
 /-- Compatibility of `specPullbackGmEquiv` with the canonical pushforward map `𝔾_m ⟶ j_* 𝔾_m`. -/
 lemma specPullbackGmEquiv_pushforward {B : Type u} [CommRing B] [Algebra R B]
     (f : Spec (.of B) ⟶ Spec (.of R)) [Etale f]
@@ -691,6 +735,7 @@ lemma specPullbackGmEquiv_pushforward {B : Type u} [CommRing B] [Algebra R B]
         CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom by
     rw [← Scheme.Hom.comp_appTop_assoc, (specPullbackIso_inv_proj f hf).1]
     exact Scheme.ΓSpecIso_naturality _) u.1
+
 /-- Naturality of `specPullbackGmEquiv` along an étale `R`-algebra morphism `φ : B₁ →ₐ[R] B₂`. -/
 lemma specPullbackGmEquiv_map {B₁ B₂ : Type u} [CommRing B₁] [Algebra R B₁] [CommRing B₂]
     [Algebra R B₂] (φ : B₁ →ₐ[R] B₂) (f₁ : Spec (.of B₁) ⟶ Spec (.of R)) [Etale f₁]
@@ -765,6 +810,7 @@ section PurelyInseparableInvariance
          (c : LocallyConstant U.unop.left A) ↦ LocallyConstant.ext fun x ↦
            congrArg c (congrArg (fun m ↦ m x) (smallEtaleBaseChangeProj_naturality f g.unop).symm)
      }⟩
+
 /-- Sectionwise evaluation of `smallEtaleLocallyConstantPushforwardHom f A` on `U : Y.Etale`. -/
 @[simp] lemma smallEtaleLocallyConstantPushforwardHom_app_apply {X Y : Scheme.{u}} (f : X ⟶ Y)
     (A : Type u) [AddCommGroup A] (U : Y.Etale) (c : LocallyConstant U.left A) :
@@ -772,6 +818,7 @@ section PurelyInseparableInvariance
         (op (f.smallEtaleBaseChange.obj U)))
       ((smallEtaleLocallyConstantPushforwardHom f A).hom.app (op U)) c =
       c.comap (smallEtaleBaseChangeProj f U).base.hom := rfl
+
 /-- If every `U : Y.Etale` has a small-étale cover by connected `V_i` whose base changes along
 `f : X ⟶ Y` are connected, then `smallEtaleLocallyConstantPushforwardHom f A` is an isomorphism. -/
 theorem isIso_smallEtaleLocallyConstantPushforwardHom_of_locally_connected {X Y : Scheme.{u}}
@@ -823,6 +870,7 @@ theorem isIso_smallEtaleLocallyConstantPushforwardHom_of_locally_connected {X Y 
         rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hnat
         rw [hnat, hc, ← Functor.map_comp_apply]; rfl) hcov⟩
   exact isIso_of_mono_of_epi α
+
 /-- For any universal homeomorphism `f : X₀ ⟶ X`, pushing forward `smallEtaleLocallyConstantAb A`
 recovers `X.smallEtaleLocallyConstantAb A`. -/
 def smallEtaleLocallyConstantPushforwardIso {X₀ X : Scheme.{u}} (f : X₀ ⟶ X)
@@ -851,12 +899,14 @@ def smallEtaleLocallyConstantPushforwardIso {X₀ X : Scheme.{u}} (f : X₀ ⟶ 
     NatIso.isIso_of_isIso_app α.hom
   have := isIso_of_reflects_iso α (sheafToPresheaf X.smallEtaleTopology AddCommGrpCat.{u})
   exact asIso α
+
 private lemma injective_includeRight_tensor_field {k L A : Type u} [Field k] [Field L]
     [Algebra k L] [CommRing A] [Algebra k A] :
     Function.Injective (Algebra.TensorProduct.includeRight (R := k) (A := L) (B := A)) :=
   fun _ _ hxy ↦ (TensorProduct.lid k A).symm.injective <|
     Module.Flat.rTensor_preserves_injective_linearMap (M := A) (Algebra.linearMap k L)
       (algebraMap k L).injective (by simpa using hxy)
+
 private lemma isPRadical_tensor_left {k L A : Type u} [Field k] [Field L] [Algebra k L]
     [CommRing A] [Nontrivial A] [Algebra k A] (p : ℕ) [Fact p.Prime] [CharP k p]
     [IsPRadical (algebraMap k L) p] :
@@ -879,6 +929,7 @@ private lemma isPRadical_tensor_left {k L A : Type u} [Field k] [Field L] [Algeb
       exact ⟨N, ax ^ (p ^ (N - nx)) + ay ^ (p ^ (N - ny)), by
         rw [add_pow_char_pow, map_add, map_pow, map_pow, hax, hay, ← pow_mul, ← pow_mul, ← pow_add,
           ← pow_add, Nat.add_sub_of_le (le_max_left nx ny), Nat.add_sub_of_le (le_max_right nx ny)]⟩
+
 private lemma exists_standardEtale_descend_of_isPRadical {A B : Type u} [CommRing A] [CommRing B]
     (φ : A →+* B) (hφ_inj : Function.Injective φ) (p : ℕ) [Fact p.Prime] [CharP B p]
     [IsPRadical φ p] (P : StandardEtalePair B) :
@@ -917,6 +968,7 @@ private lemma exists_standardEtale_descend_of_isPRadical {A B : Type u} [CommRin
       (hf : f₁ = f₂) (hg : g₁ = g₂) ↦ by subst hf hg; rfl :
     ∀ {f₁ f₂ g₁ g₂ : B[X]} (hm₁ : f₁.Monic) (hm₂ : f₂.Monic) (hc₁ hc₂), f₁ = f₂ → g₁ = g₂ →
       (⟨f₁, hm₁, g₁, hc₁⟩ : StandardEtalePair B) = ⟨f₂, hm₂, g₂, hc₂⟩) _ _ _ _ hf₀ hg₀
+
 private def specPullbackIsoStandardEtaleMap {R T : Type u} [CommRing R] [CommRing T] [Algebra R T]
     (P : StandardEtalePair R) : pullback (specHom (algebraMap R P.Ring)) (specHom (algebraMap R T))
       ≅ Spec (.of (P.map (algebraMap R T)).Ring) :=
@@ -925,6 +977,7 @@ private def specPullbackIsoStandardEtaleMap {R T : Type u} [CommRing R] [CommRin
   ((isPullback_SpecMap_of_isPushout _ _ _ _
     (CommRingCat.isPushout_tensorProduct R T P.Ring)).flip).isoPullback.symm ≪≫
     Scheme.Spec.mapIso (pres.baseChange (T := T)).equivRing.symm.toRingEquiv.toCommRingCatIso.op
+
 private lemma specPullbackIsoStandardEtaleMap_inv_snd {R T : Type u} [CommRing R] [CommRing T]
     [Algebra R T] (P : StandardEtalePair R) :
     (specPullbackIsoStandardEtaleMap P).inv ≫
@@ -935,6 +988,7 @@ private lemma specPullbackIsoStandardEtaleMap_inv_snd {R T : Type u} [CommRing R
   rw [specPullbackIsoStandardEtaleMap, Iso.trans_inv, Iso.symm_inv, Category.assoc,
     IsPullback.isoPullback_hom_snd]
   exact specHom_comp_eq fun t ↦ (pres.baseChange (T := T)).equivRing.commutes t
+
 private lemma exists_etale_Spec_lift_of_isPRadical {A B C : CommRingCat.{u}} (φ : A ⟶ B)
     (hφ_inj : Function.Injective φ.hom) (p : ℕ) [Fact p.Prime] [CharP B p]
     [IsPRadical φ.hom p] (q : B ⟶ C) [Etale (Spec.map q)] (w : Spec C) :
@@ -990,6 +1044,7 @@ private lemma exists_etale_Spec_lift_of_isPRadical {A B C : CommRingCat.{u}} (φ
       (Category.assoc ..).trans <| (congrArg (sP.hom ≫ ·) <| (Category.assoc ..).trans <|
         (congrArg (e_eq.hom ≫ ·) h5).trans (h4 hP₀.symm)).trans h3).trans
       (by dsimp [e_frob, pullback.congrHom]; simp; rfl)).trans h2).trans h1
+
 /-- Base change along `Spec (AlgebraicClosure k) ⟶ Spec k` over separably closed `k` is a
 universal homeomorphism. -/
 theorem isUniversalHomeomorphism_of_sepClosedBaseChange {k : Type u} [Field k] [IsSepClosed k]
@@ -1009,6 +1064,7 @@ theorem isUniversalHomeomorphism_of_sepClosedBaseChange {k : Type u} [Field k] [
           (IsPurelyInseparable.bijective_algebraMap_of_isSeparable k (AlgebraicClosure k))
       infer_instance
   exact MorphismProperty.of_isPullback hpb.flip hSpec
+
 /-- **Purely inseparable invariance of small étale cohomology for affine `k`-schemes** in
 characteristic `p`: `Spec (k̄ ⊗_k A) ⟶ Spec A` induces bijections on small-étale cohomology. -/
 theorem bijective_smallEtaleLerayEdge_sepClosedBaseChange_charP {k A : Type u} [Field k]
@@ -1082,6 +1138,7 @@ theorem bijective_smallEtaleLerayEdge_sepClosedBaseChange_charP {k A : Type u} [
       ((f.smallEtaleAdjunction AddCommGrpCat.{u}).toEquivalence).symm.toAdjunction
   exact Sheaf.H.lerayEdge_bijective (f.smallEtaleAdjunction AddCommGrpCat.{u})
     f.smallEtaleConstantSheafComparison F q
+
 /-- Purely inseparable base-change isomorphism for affine `k`-schemes over separably closed `k`. -/
 def smallEtaleLocallyConstantBaseChangeAddEquiv {k A B : Type u} [Field k] [IsSepClosed k]
     [CommRing A] [Nontrivial A] [Algebra k A] [CommRing B]

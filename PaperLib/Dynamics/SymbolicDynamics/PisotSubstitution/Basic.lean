@@ -45,12 +45,17 @@ variable {α : Type*}
 
 /-- Extension of a letter substitution `φ : α → List α` to a monoid endomorphism of `List α`. -/
 def applyWord (φ : α → List α) (w : List α) : List α := w.flatMap φ
+
 theorem applyWord_def (φ : α → List α) (w : List α) : applyWord φ w = w.flatMap φ := rfl
+
 @[simp, grind =] theorem applyWord_nil (φ : α → List α) : applyWord φ [] = [] := rfl
+
 @[grind =] theorem applyWord_singleton (φ : α → List α) (a : α) :
     applyWord φ [a] = φ a := by simp [applyWord_def]
+
 @[simp, grind =] theorem applyWord_cons (φ : α → List α) (a : α) (w : List α) :
     applyWord φ (a :: w) = φ a ++ applyWord φ w := rfl
+
 @[simp, grind =] theorem applyWord_append (φ : α → List α) (w₁ w₂ : List α) :
     applyWord φ (w₁ ++ w₂) = applyWord φ w₁ ++ applyWord φ w₂ := by
   simp [applyWord_def, List.flatMap_append]
@@ -60,31 +65,40 @@ theorem applyWord_iterate_append (φ : α → List α) (n : ℕ) (w₁ w₂ : Li
     (applyWord φ)^[n] (w₁ ++ w₂) = (applyWord φ)^[n] w₁ ++ (applyWord φ)^[n] w₂ := by
   induction n generalizing w₁ w₂ with
   | zero => rfl | succ _ ih => simp only [iterate_succ_apply, applyWord_append, ih]
+
 @[simp] theorem applyWord_iterate_nil (φ : α → List α) (n : ℕ) : (applyWord φ)^[n] [] = [] := by
   induction n with | zero => rfl | succ _ ih => rw [iterate_succ_apply', ih, applyWord_nil]
+
 /-- `applyWord φ` preserves the prefix relation. -/
 theorem applyWord_isPrefix_of_isPrefix (φ : α → List α) {u v : List α} (h : u <+: v) :
     applyWord φ u <+: applyWord φ v :=
   let ⟨t, ht⟩ := h; ⟨applyWord φ t, ht ▸ (applyWord_append φ u t).symm⟩
+
 /-- Every iterate `(applyWord φ)^[n]` preserves the contiguous-factor (infix) relation. -/
 theorem applyWord_iterate_isInfix_of_isInfix (φ : α → List α) (n : ℕ) {u v : List α}
     (h : u <:+: v) : (applyWord φ)^[n] u <:+: (applyWord φ)^[n] v :=
   let ⟨s, t, hst⟩ := h
   ⟨(applyWord φ)^[n] s, (applyWord φ)^[n] t, by simp only [← hst, applyWord_iterate_append]⟩
+
 /-- A substitution `φ : α → List α` is *non-erasing* if `φ a ≠ []` for every letter `a : α`. -/
 def IsNonErasing (φ : α → List α) : Prop := ∀ a : α, φ a ≠ []
+
 theorem isNonErasing_def (φ : α → List α) : IsNonErasing φ = ∀ a : α, φ a ≠ [] := rfl
+
 @[simp, grind =] theorem isNonErasing_iff {φ : α → List α} :
     IsNonErasing φ ↔ ∀ a : α, φ a ≠ [] := Iff.rfl
+
 /-- Every letter image under a non-erasing substitution has positive length. -/
 theorem IsNonErasing.length_pos {φ : α → List α} (hφ : IsNonErasing φ) (a : α) :
     0 < (φ a).length := List.length_pos_of_ne_nil (hφ a)
+
 /-- Non-erasing substitutions map nonempty words to nonempty words. -/
 theorem IsNonErasing.applyWord_ne_nil {φ : α → List α} (hφ : IsNonErasing φ) {w : List α}
     (hw : w ≠ []) : applyWord φ w ≠ [] := by
   cases w with
   | nil => exact (hw rfl).elim
   | cons a _ => rw [applyWord_cons]; exact List.append_ne_nil_of_left_ne_nil (hφ a) _
+
 /-- Iterates of a non-erasing substitution map nonempty words to nonempty words. -/
 theorem IsNonErasing.applyWord_iterate_ne_nil {φ : α → List α} (hφ : IsNonErasing φ) (n : ℕ)
     {w : List α} (hw : w ≠ []) : (applyWord φ)^[n] w ≠ [] := by
@@ -99,8 +113,10 @@ variable {α : Type*} [DecidableEq α]
 /-- The *incidence matrix* `M_φ : Matrix α α ℕ` of `φ : α → List α`, with `(i, j)`-entry
 `(φ i).count j`. -/
 def incidenceMatrix (φ : α → List α) : Matrix α α ℕ := Matrix.of fun i j ↦ (φ i).count j
+
 theorem incidenceMatrix_def (φ : α → List α) :
     incidenceMatrix φ = Matrix.of fun i j ↦ (φ i).count j := rfl
+
 @[simp, grind =] theorem incidenceMatrix_apply (φ : α → List α) (i j : α) :
     incidenceMatrix φ i j = (φ i).count j := rfl
 
@@ -122,6 +138,7 @@ private lemma list_length_eq_sum_count (w : List α) : w.length = ∑ j : α, w.
       · simp [h, Ne.symm h]
     simp only [hstep, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
     omega
+
 /-- Letter counts under `applyWord φ` multiply on the right by `incidenceMatrix φ`. -/
 theorem count_applyWord (φ : α → List α) (w : List α) (j : α) :
     (applyWord φ w).count j = ∑ i : α, w.count i * (φ i).count j := by
@@ -135,6 +152,7 @@ theorem count_applyWord (φ : α → List α) (w : List α) (j : α) :
       · subst h; simp; ring
       · simp [h, Ne.symm h]
     simp only [hstep, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
 /-- Occurrences of `j` in `(applyWord φ)^[n] [i]` equal `(incidenceMatrix φ ^ n) i j`. -/
 theorem count_applyWord_iterate_singleton (φ : α → List α) (n : ℕ) (i j : α) :
     ((applyWord φ)^[n] [i]).count j = (incidenceMatrix φ ^ n) i j := by
@@ -143,28 +161,35 @@ theorem count_applyWord_iterate_singleton (φ : α → List α) (n : ℕ) (i j :
   | succ _ ih =>
     rw [iterate_succ_apply', count_applyWord, pow_succ, Matrix.mul_apply]
     exact Finset.sum_congr rfl fun k _ ↦ by rw [ih k, incidenceMatrix_apply]
+
 /-- The length of `(applyWord φ)^[n] [i]` equals the `i`-th row sum of `(incidenceMatrix φ) ^ n`. -/
 theorem length_applyWord_iterate_singleton_eq_sum (φ : α → List α) (n : ℕ) (i : α) :
     ((applyWord φ)^[n] [i]).length = ∑ j : α, (incidenceMatrix φ ^ n) i j := by
   rw [list_length_eq_sum_count]
   exact Finset.sum_congr rfl fun j _ ↦ count_applyWord_iterate_singleton φ n i j
+
 /-- A substitution `φ : α → List α` is *primitive* if it is non-erasing and its integer incidence
 matrix is primitive (`Matrix.IsPrimitive`). -/
 def IsPrimitive (φ : α → List α) : Prop :=
   IsNonErasing φ ∧ ((incidenceMatrix φ).map (Nat.cast : ℕ → ℤ)).IsPrimitive
+
 theorem isPrimitive_def (φ : α → List α) :
     IsPrimitive φ =
       (IsNonErasing φ ∧ ((incidenceMatrix φ).map (Nat.cast : ℕ → ℤ)).IsPrimitive) := rfl
+
 @[simp, grind =] theorem isPrimitive_iff {φ : α → List α} :
     IsPrimitive φ ↔
       IsNonErasing φ ∧ ((incidenceMatrix φ).map (Nat.cast : ℕ → ℤ)).IsPrimitive := Iff.rfl
+
 /-- Entrywise power-positivity characterization of `IsPrimitive`. -/
 theorem isPrimitive_iff_exists_pow_pos {φ : α → List α} :
     IsPrimitive φ ↔ IsNonErasing φ ∧ ∃ k > 0, ∀ i j : α, 0 < (incidenceMatrix φ ^ k) i j := by
   rw [isPrimitive_iff, Matrix.isPrimitive_map_natCast_iff_exists_isStrictlyPositive]
   simp only [Matrix.isStrictlyPositive_iff]
+
 /-- Every primitive substitution is non-erasing. -/
 theorem IsPrimitive.isNonErasing {φ : α → List α} (h : IsPrimitive φ) : IsNonErasing φ := h.1
+
 /-- **Uniform length-ratio bound**: for any primitive substitution `φ`, there exists `c₀ > 0` such
 that `|(applyWord φ)^[n] [a]| ≤ c₀ * |(applyWord φ)^[n] [b]|` for all `n : ℕ` and `a, b : α`. -/
 theorem IsPrimitive.exists_length_ratio_bound {φ : α → List α} (h : IsPrimitive φ) :
@@ -193,6 +218,7 @@ theorem IsPrimitive.exists_length_ratio_bound {φ : α → List α} (h : IsPrimi
       rw [← length_applyWord_iterate_singleton_eq_sum] at h1; exact h1.trans (hleL K le_rfl a)
     rw [← Nat.mul_assoc]
     exact Nat.mul_le_mul_right _ (hak.trans (Nat.le_mul_of_pos_right _ (hK b k)))
+
 /-- A substitution `φ : α → List α` is *irreducible Pisot* if it is non-erasing, the rational
 characteristic polynomial of `incidenceMatrix φ` is irreducible in `ℚ[X]`, and its integer
 incidence matrix is a Pisot matrix (`Matrix.IsPisotMatrix`). -/
@@ -200,11 +226,13 @@ def IsIrreduciblePisot (φ : α → List α) : Prop :=
   IsNonErasing φ ∧
     Irreducible ((incidenceMatrix φ).map (Nat.cast : ℕ → ℚ)).charpoly ∧
     ((incidenceMatrix φ).map (Nat.cast : ℕ → ℤ)).IsPisotMatrix
+
 theorem isIrreduciblePisot_def (φ : α → List α) :
     IsIrreduciblePisot φ =
       (IsNonErasing φ ∧
         Irreducible ((incidenceMatrix φ).map (Nat.cast : ℕ → ℚ)).charpoly ∧
         ((incidenceMatrix φ).map (Nat.cast : ℕ → ℤ)).IsPisotMatrix) := rfl
+
 @[simp, grind =] theorem isIrreduciblePisot_iff {φ : α → List α} :
     IsIrreduciblePisot φ ↔
       IsNonErasing φ ∧
@@ -227,12 +255,14 @@ private lemma fromBlocks_zero₂₁_pow {m n : Type*} [Fintype m] [Fintype n] [D
   | succ k ih =>
     rcases ih with ⟨Bk, hBk⟩
     exact ⟨A ^ k * B + Bk * D, by rw [pow_succ, hBk, Matrix.fromBlocks_multiply]; simp [pow_succ]⟩
+
 private lemma toMatrix_pow_eq {ι V : Type*} [Fintype ι] [DecidableEq ι] [AddCommGroup V]
     [Module ℂ V] (b : Module.Basis ι ℂ V) (f : Module.End ℂ V) (m : ℕ) :
     LinearMap.toMatrix b b (f ^ m) = (LinearMap.toMatrix b b f) ^ m := by
   induction m with
   | zero => simp [LinearMap.toMatrix_one]
   | succ _ ih => rw [pow_succ, pow_succ, LinearMap.toMatrix_mul, ih]
+
 private lemma trace_pow_eq_sum_roots_pow_fin :
     ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) (m : ℕ),
       (A ^ m).trace = (A.charpoly.roots.map (· ^ m)).sum := by
@@ -291,6 +321,7 @@ private lemma trace_pow_eq_sum_roots_pow_fin :
         roots_mul (mul_ne_zero (X_sub_C_ne_zero μ) D.charpoly_monic.ne_zero),
         roots_X_sub_C, Multiset.singleton_add]
     rw [hA_trace, htr, hA_char, hroots, Multiset.map_cons, Multiset.sum_cons, ih D m]
+
 private lemma trace_pow_eq_sum_roots_pow_complex {α : Type*} [Fintype α] [DecidableEq α]
     (A : Matrix α α ℂ) (m : ℕ) : (A ^ m).trace = (A.charpoly.roots.map (· ^ m)).sum := by
   let e := Fintype.equivFin α; let B := Matrix.reindex e e A
@@ -306,6 +337,7 @@ private lemma trace_pow_eq_sum_roots_pow_complex {α : Type*} [Fintype α] [Deci
     exact Fintype.sum_equiv e _ _ fun _ ↦ by
       simp [Matrix.diag, Matrix.reindex_apply, Matrix.submatrix_apply]
   rw [htr, trace_pow_eq_sum_roots_pow_fin (Fintype.card α) B m, Matrix.charpoly_reindex]
+
 private lemma exists_pow_pos_of_irreducible_charpoly {α : Type*} [Fintype α] [DecidableEq α]
     {M : Matrix α α ℕ} (hrow : ∀ i : α, ∃ j : α, 0 < M i j)
     (hirr : Irreducible (M.map (Nat.cast : ℕ → ℚ)).charpoly) :
@@ -342,6 +374,7 @@ private lemma exists_pow_pos_of_irreducible_charpoly {α : Type*} [Fintype α] [
   exact lt_of_lt_of_le (Nat.mul_pos hw hn)
     (Finset.single_le_sum (f := fun k ↦ M u k * (M ^ n) k v)
       (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ w))
+
 private lemma eventually_trace_pow_pos_of_pisot {α : Type*} [Fintype α] [DecidableEq α]
     {M : Matrix α α ℕ} (hpisot : (M.map (Nat.cast : ℕ → ℤ)).IsPisotMatrix) :
     ∃ M₀ : ℕ, ∀ m ≥ M₀, 0 < (M ^ m).trace := by
@@ -390,6 +423,7 @@ private lemma eventually_trace_pow_pos_of_pisot {α : Type*} [Fintype α] [Decid
     have : (R.card : ℝ) ≤ (Fintype.card α : ℝ) := Nat.cast_le.mpr hR_card
     linarith [hM₀ m hm]
   exact_mod_cast htr_pos
+
 /-- **Primitivity of irreducible Pisot substitutions**: every irreducible Pisot substitution
 `φ : α → List α` is primitive (`IsPrimitive φ`). -/
 theorem IsIrreduciblePisot.isPrimitive {α : Type*} [Fintype α] [DecidableEq α] {φ : α → List α}
@@ -467,21 +501,28 @@ variable {α : Type*}
 /-- Starting index in `u` of the `n`-th substituted block `φ (u n)`. -/
 def blockStart (φ : α → List α) (u : ℕ → α) (n : ℕ) : ℕ :=
   ∑ i ∈ Finset.range n, (φ (u i)).length
+
 theorem blockStart_def (φ : α → List α) (u : ℕ → α) (n : ℕ) :
     blockStart φ u n = ∑ i ∈ Finset.range n, (φ (u i)).length := rfl
+
 @[simp, grind =] theorem blockStart_zero (φ : α → List α) (u : ℕ → α) :
     blockStart φ u 0 = 0 := rfl
+
 @[simp, grind =] theorem blockStart_succ (φ : α → List α) (u : ℕ → α) (n : ℕ) :
     blockStart φ u (n + 1) = blockStart φ u n + (φ (u n)).length := by
   simp [blockStart_def, Finset.sum_range_succ]
+
 /-- A one-sided infinite word `u : ℕ → α` is a *fixed point* of `φ : α → List α` if for every
 `n : ℕ`, `infSlice u (blockStart φ u n) (φ (u n)).length = φ (u n)`. -/
 def IsFixedPoint (φ : α → List α) (u : ℕ → α) : Prop :=
   ∀ n : ℕ, infSlice u (blockStart φ u n) (φ (u n)).length = φ (u n)
+
 theorem isFixedPoint_def (φ : α → List α) (u : ℕ → α) :
     IsFixedPoint φ u = ∀ n : ℕ, infSlice u (blockStart φ u n) (φ (u n)).length = φ (u n) := rfl
+
 @[simp, grind =] theorem isFixedPoint_iff {φ : α → List α} {u : ℕ → α} :
     IsFixedPoint φ u ↔ ∀ n : ℕ, infSlice u (blockStart φ u n) (φ (u n)).length = φ (u n) := Iff.rfl
+
 /-- Applying `applyWord φ` to the length-`N` prefix of a fixed point `u` yields the prefix of `u`
 of length `blockStart φ u N`. -/
 theorem IsFixedPoint.applyWord_infSlice {φ : α → List α} {u : ℕ → α} (hu : IsFixedPoint φ u)
@@ -491,18 +532,21 @@ theorem IsFixedPoint.applyWord_infSlice {φ : α → List α} {u : ℕ → α} (
   | succ N ih =>
     rw [infSlice_add, zero_add, infSlice_one, applyWord_append, applyWord_singleton, ih,
       blockStart_succ, infSlice_add, zero_add, hu N]
+
 private lemma isFixedPoint_applyWord_iterate_infSlice {φ : α → List α} {u : ℕ → α}
     (hu : IsFixedPoint φ u) (k N : ℕ) :
     (applyWord φ)^[k] (infSlice u 0 N) = infSlice u 0 ((blockStart φ u)^[k] N) := by
   induction k with
   | zero => rfl
   | succ _ ih => rw [iterate_succ_apply', iterate_succ_apply', ih, hu.applyWord_infSlice]
+
 /-- Every iterate `(applyWord φ)^[k] [u 0]` occurs as an initial prefix of any fixed point `u`. -/
 theorem IsFixedPoint.applyWord_iterate_prefix {φ : α → List α} {u : ℕ → α}
     (hu : IsFixedPoint φ u) (k : ℕ) :
     infSlice u 0 (((applyWord φ)^[k] [u 0]).length) = (applyWord φ)^[k] [u 0] := by
   have h := isFixedPoint_applyWord_iterate_infSlice hu k 1; rw [infSlice_one] at h
   rw [show ((applyWord φ)^[k] [u 0]).length = (blockStart φ u)^[k] 1 by rw [h, length_infSlice], h]
+
 private lemma isFixedPoint_infSlice_block_iterate {φ : α → List α} {u : ℕ → α}
     (hu : IsFixedPoint φ u) (k a : ℕ) :
     (blockStart φ u)^[k] (a + 1) = (blockStart φ u)^[k] a + ((applyWord φ)^[k] [u a]).length ∧
@@ -516,6 +560,7 @@ private lemma isFixedPoint_infSlice_block_iterate {φ : α → List α} {u : ℕ
     simpa [List.length_append, length_infSlice] using (congrArg List.length h1).symm
   refine ⟨hlen, ?_⟩; rw [hlen, infSlice_add, zero_add] at h1
   exact (List.append_cancel_left h1).symm
+
 /-- **Uniform recurrence of primitive substitution fixed points**: every one-sided fixed point `u`
 of a primitive substitution `φ` is uniformly recurrent. -/
 theorem IsPrimitive.isUniformlyRecurrentOneSided_of_isFixedPoint [Fintype α] [DecidableEq α]
@@ -603,20 +648,26 @@ theorem IsPrimitive.isUniformlyRecurrentOneSided_of_isFixedPoint [Fintype α] [D
 with `a₀`, and `(φ a₀).length ≥ 2`. -/
 def IsProlongableAt (φ : α → List α) (a₀ : α) : Prop :=
   IsNonErasing φ ∧ (φ a₀).head? = some a₀ ∧ 2 ≤ (φ a₀).length
+
 theorem isProlongableAt_def (φ : α → List α) (a₀ : α) :
     IsProlongableAt φ a₀ =
       (IsNonErasing φ ∧ (φ a₀).head? = some a₀ ∧ 2 ≤ (φ a₀).length) := rfl
+
 @[simp, grind =] theorem isProlongableAt_iff {φ : α → List α} {a₀ : α} :
     IsProlongableAt φ a₀ ↔
       IsNonErasing φ ∧ (φ a₀).head? = some a₀ ∧ 2 ≤ (φ a₀).length := Iff.rfl
+
 /-- Canonical computable one-sided infinite word obtained by iterating `φ` from `[a₀]`, with
 totalized default `a₀` outside the prolongable regime. -/
 def prolongFixedPoint (φ : α → List α) (a₀ : α) (k : ℕ) : α :=
   (((applyWord φ)^[k] [a₀])[k]?).getD a₀
+
 theorem prolongFixedPoint_def (φ : α → List α) (a₀ : α) (k : ℕ) :
     prolongFixedPoint φ a₀ k = (((applyWord φ)^[k] [a₀])[k]?).getD a₀ := rfl
+
 @[simp] theorem prolongFixedPoint_zero (φ : α → List α) (a₀ : α) :
     prolongFixedPoint φ a₀ 0 = a₀ := rfl
+
 private lemma IsProlongableAt.prefix_of_le {φ : α → List α} {a₀ : α} (h : IsProlongableAt φ a₀)
     {m n : ℕ} (hmn : m ≤ n) : (applyWord φ)^[m] [a₀] <+: (applyWord φ)^[n] [a₀] := by
   have hsucc : ∀ k : ℕ, (applyWord φ)^[k] [a₀] <+: (applyWord φ)^[k + 1] [a₀] := fun k ↦ by
@@ -629,6 +680,7 @@ private lemma IsProlongableAt.prefix_of_le {φ : α → List α} {a₀ : α} (h 
     | succ _ ih =>
       rw [iterate_succ_apply', iterate_succ_apply']; exact applyWord_isPrefix_of_isPrefix φ ih
   induction hmn with | refl => exact List.prefix_rfl | step _ ih => exact ih.trans (hsucc _)
+
 private lemma IsProlongableAt.lt_length_iterate {φ : α → List α} {a₀ : α}
     (h : IsProlongableAt φ a₀) (n : ℕ) : n < ((applyWord φ)^[n] [a₀]).length := by
   obtain ⟨hne, hhead, hlen⟩ := h
@@ -643,6 +695,7 @@ private lemma IsProlongableAt.lt_length_iterate {φ : α → List α} {a₀ : α
       rw [iterate_succ_apply, applyWord_singleton, hφ, show c :: tail = [c] ++ tail from rfl,
         applyWord_iterate_append, List.length_append]
       have := List.length_pos_of_ne_nil (hne.applyWord_iterate_ne_nil n htail_ne); omega
+
 /-- Every iterate `(applyWord φ)^[n] [a₀]` agrees entrywise with `prolongFixedPoint φ a₀` on its
 indices when `φ` is prolongable at `a₀`. -/
 theorem prolongFixedPoint_eq_getElem {φ : α → List α} {a₀ : α} (h : IsProlongableAt φ a₀)
@@ -652,6 +705,7 @@ theorem prolongFixedPoint_eq_getElem {φ : α → List α} {a₀ : α} (h : IsPr
   rcases le_total k n with hkn | hnk
   · exact (h.prefix_of_le hkn).getElem _
   · exact ((h.prefix_of_le hnk).getElem hk).symm
+
 /-- For prolongable `φ` at `a₀`, the initial prefix of `prolongFixedPoint φ a₀` of length
 `((applyWord φ)^[n] [a₀]).length` equals `(applyWord φ)^[n] [a₀]`. -/
 theorem infSlice_prolongFixedPoint_eq_iterate {φ : α → List α} {a₀ : α} (h : IsProlongableAt φ a₀)
@@ -659,6 +713,7 @@ theorem infSlice_prolongFixedPoint_eq_iterate {φ : α → List α} {a₀ : α} 
       (applyWord φ)^[n] [a₀] :=
   List.ext_getElem (by simp) fun _ _ hk₂ ↦ by
     rw [getElem_infSlice, zero_add, prolongFixedPoint_eq_getElem h hk₂]
+
 /-- Whenever `φ` is prolongable at `a₀`, `prolongFixedPoint φ a₀` is a fixed point of `φ`. -/
 theorem isFixedPoint_prolongFixedPoint {φ : α → List α} {a₀ : α} (h : IsProlongableAt φ a₀) :
     IsFixedPoint φ (prolongFixedPoint φ a₀) := by
@@ -700,8 +755,10 @@ open MeasureTheory
 contiguous factors of `(applyWord φ)^[n] [a]` for some `n : ℕ` and `a : α`. -/
 def substitutionLanguage {α : Type*} (φ : α → List α) : Set (List α) :=
   {w | ∃ (n : ℕ) (a : α), w <:+: (applyWord φ)^[n] [a]}
+
 theorem substitutionLanguage_def {α : Type*} (φ : α → List α) :
     substitutionLanguage φ = {w | ∃ (n : ℕ) (a : α), w <:+: (applyWord φ)^[n] [a]} := rfl
+
 @[simp, grind =] theorem mem_substitutionLanguage_iff {α : Type*} {φ : α → List α} {w : List α} :
     w ∈ substitutionLanguage φ ↔ ∃ (n : ℕ) (a : α), w <:+: (applyWord φ)^[n] [a] := Iff.rfl
 section DiscreteSubshift
@@ -709,12 +766,15 @@ variable {α : Type*} [TopologicalSpace α] [DiscreteTopology α]
 /-- The two-sided *substitution subshift* `X_φ ⊆ α^ℤ` associated with `φ : α → List α`. -/
 def substitutionSubshift (φ : α → List α) : SymbolicDynamics.FullShift.Subshift α ℤ :=
   SymbolicDynamics.FullShift.Subshift.ofBiFactors (substitutionLanguage φ)
+
 theorem substitutionSubshift_def (φ : α → List α) :
     substitutionSubshift φ =
       SymbolicDynamics.FullShift.Subshift.ofBiFactors (substitutionLanguage φ) := rfl
+
 @[simp, grind =] theorem mem_substitutionSubshift_iff {φ : α → List α} {x : ℤ → α} :
     x ∈ substitutionSubshift φ ↔
       ∀ (i : ℤ) (n : ℕ), InfiniteWord.biSlice x i n ∈ substitutionLanguage φ := Iff.rfl
+
 /-- A substitution `φ : α → List α` over a discrete alphabet has *pure discrete spectrum* if its
 two-sided substitution subshift is uniquely ergodic (for `⊤ : MeasurableSpace α`) and has discrete
 Koopman spectrum with respect to its unique invariant probability measure. -/
@@ -722,18 +782,21 @@ def HasPureDiscreteSpectrum (φ : α → List α) : Prop :=
   let _ : MeasurableSpace α := ⊤
   ∃ h : IsUniquelyErgodic ((substitutionSubshift φ).restrictShift (1 : ℤ)),
     HasDiscreteSpectrum ((substitutionSubshift φ).restrictShift (1 : ℤ)) h.uniqueErgodicMeasure
+
 theorem hasPureDiscreteSpectrum_def (φ : α → List α) :
     HasPureDiscreteSpectrum φ =
       (let _ : MeasurableSpace α := ⊤
         ∃ h : IsUniquelyErgodic ((substitutionSubshift φ).restrictShift (1 : ℤ)),
           HasDiscreteSpectrum ((substitutionSubshift φ).restrictShift (1 : ℤ))
             h.uniqueErgodicMeasure) := rfl
+
 @[simp, grind =] theorem hasPureDiscreteSpectrum_iff {φ : α → List α} :
     HasPureDiscreteSpectrum φ ↔
       (let _ : MeasurableSpace α := ⊤
         ∃ h : IsUniquelyErgodic ((substitutionSubshift φ).restrictShift (1 : ℤ)),
           HasDiscreteSpectrum ((substitutionSubshift φ).restrictShift (1 : ℤ))
             h.uniqueErgodicMeasure) := Iff.rfl
+
 /-- Over any discrete alphabet with `[MeasurableSpace α] [BorelSpace α]`, `HasPureDiscreteSpectrum`
 agrees with `IsUniquelyErgodic` and `HasDiscreteSpectrum` for that `MeasurableSpace` instance. -/
 theorem hasPureDiscreteSpectrum_iff_of_borelSpace [m : MeasurableSpace α] [BorelSpace α]
@@ -755,23 +818,29 @@ irreducible Pisot substitution `φ : α → List α` has pure discrete spectrum.
 def PisotSubstitutionConjectureFor (α : Type*) [Fintype α] [DecidableEq α] [TopologicalSpace α]
     [DiscreteTopology α] : Prop :=
   ∀ φ : α → List α, IsIrreduciblePisot φ → HasPureDiscreteSpectrum φ
+
 theorem pisotSubstitutionConjectureFor_def (α : Type*) [Fintype α] [DecidableEq α]
     [TopologicalSpace α] [DiscreteTopology α] :
     PisotSubstitutionConjectureFor α =
       ∀ φ : α → List α, IsIrreduciblePisot φ → HasPureDiscreteSpectrum φ := rfl
+
 @[simp, grind =] theorem pisotSubstitutionConjectureFor_iff (α : Type*) [Fintype α]
     [DecidableEq α] [TopologicalSpace α] [DiscreteTopology α] :
     PisotSubstitutionConjectureFor α ↔
       ∀ φ : α → List α, IsIrreduciblePisot φ → HasPureDiscreteSpectrum φ := Iff.rfl
+
 /-- The **Pisot Substitution Conjecture** (Akiyama–Barge–Berthé–Lee–Siegel 2015, "On the Pisot
 substitution conjecture", in *Mathematics of Aperiodic Order*, Progress in Math. 309, pp. 33–72,
 Birkhäuser; Queffélec 2010, *Substitution Dynamical Systems — Spectral Analysis*, 2nd ed., §6.3):
 for every `n : ℕ`, every irreducible Pisot substitution on `Fin n` has pure discrete spectrum. -/
 def PisotSubstitutionConjecture : Prop := ∀ n : ℕ, PisotSubstitutionConjectureFor (Fin n)
+
 theorem pisotSubstitutionConjecture_def :
     PisotSubstitutionConjecture = ∀ n : ℕ, PisotSubstitutionConjectureFor (Fin n) := rfl
+
 @[simp, grind =] theorem pisotSubstitutionConjecture_iff :
     PisotSubstitutionConjecture ↔ ∀ n : ℕ, PisotSubstitutionConjectureFor (Fin n) := Iff.rfl
+
 private lemma hasDiscreteSpectrum_of_measurableEquiv {X Y : Type*} [MeasurableSpace X]
     [MeasurableSpace Y] {T : X → X} {S : Y → Y} {μ : Measure X} {ν : Measure Y}
     (e : X ≃ᵐ Y) (he : MeasurePreserving e μ ν) (hconj : Semiconj e T S)
@@ -882,6 +951,7 @@ private lemma pisotSubstitutionConjectureFor_of_equiv {α β : Type*} [Fintype �
     ⟨hsub.symm.continuous.measurable,
       (hsub.symm.map_uniqueErgodicMeasure_of_semiconj hconj_symm hψ_ue).trans (by congr 1)⟩
     hconj_symm hφ_ue.measurePreserving_uniqueErgodicMeasure hψ_ds⟩
+
 /-- **Alphabet invariance of the Pisot Substitution Conjecture**: `PisotSubstitutionConjecture`
 is equivalent to `PisotSubstitutionConjectureFor α` for every finite discrete alphabet `α` in any
 universe. -/
@@ -952,21 +1022,28 @@ theorem pisotSubstitutionConjectureFor_fin_one : PisotSubstitutionConjectureFor 
 
 /-- The binary Fibonacci substitution `0 ↦ [0, 1]`, `1 ↦ [0]` on `Fin 2`. -/
 def fibonacciSubstitution : Fin 2 → List (Fin 2) | 0 => [0, 1] | 1 => [0]
+
 theorem fibonacciSubstitution_def (a : Fin 2) :
     fibonacciSubstitution a = match a with | 0 => [0, 1] | 1 => [0] := by fin_cases a <;> rfl
+
 @[simp, grind =] theorem fibonacciSubstitution_zero : fibonacciSubstitution 0 = [0, 1] := rfl
+
 @[simp, grind =] theorem fibonacciSubstitution_one : fibonacciSubstitution 1 = [0] := rfl
+
 /-- The integer incidence matrix of `fibonacciSubstitution` equals `Matrix.fibonacciMatrix`. -/
 theorem incidenceMatrix_fibonacciSubstitution_int :
     (incidenceMatrix fibonacciSubstitution).map (Nat.cast : ℕ → ℤ) = Matrix.fibonacciMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> decide
+
 /-- `fibonacciSubstitution` is prolongable at `0`. -/
 theorem isProlongableAt_fibonacciSubstitution : IsProlongableAt fibonacciSubstitution 0 :=
   ⟨fun a ↦ by fin_cases a <;> decide, rfl, by decide⟩
+
 /-- `fibonacciSubstitution` is primitive. -/
 theorem isPrimitive_fibonacciSubstitution : IsPrimitive fibonacciSubstitution :=
   ⟨fun a ↦ by fin_cases a <;> decide,
     by rw [incidenceMatrix_fibonacciSubstitution_int]; exact Matrix.isPrimitive_fibonacciMatrix⟩
+
 /-- `fibonacciSubstitution` is an irreducible Pisot substitution. -/
 theorem isIrreduciblePisot_fibonacciSubstitution : IsIrreduciblePisot fibonacciSubstitution := by
   have hcharQ : ((incidenceMatrix fibonacciSubstitution).map (Nat.cast : ℕ → ℚ)).charpoly =
@@ -1005,12 +1082,17 @@ theorem isIrreduciblePisot_fibonacciSubstitution : IsIrreduciblePisot fibonacciS
       hqdeg] using hq.symm
   exact ⟨fun a ↦ by fin_cases a <;> decide, by rw [hcharQ, ← heq]; exact minpoly.irreducible hint,
     by rw [incidenceMatrix_fibonacciSubstitution_int]; exact Matrix.isPisotMatrix_fibonacciMatrix⟩
+
 /-- The reducible two-constant substitution `0 ↦ [0, 0]`, `1 ↦ [1, 1]` on `Fin 2`. -/
 def twoConstSubstitution : Fin 2 → List (Fin 2) | 0 => [0, 0] | 1 => [1, 1]
+
 theorem twoConstSubstitution_def (a : Fin 2) :
     twoConstSubstitution a = match a with | 0 => [0, 0] | 1 => [1, 1] := by fin_cases a <;> rfl
+
 @[simp, grind =] theorem twoConstSubstitution_zero : twoConstSubstitution 0 = [0, 0] := rfl
+
 @[simp, grind =] theorem twoConstSubstitution_one : twoConstSubstitution 1 = [1, 1] := rfl
+
 /-- `twoConstSubstitution` is not primitive. -/
 theorem not_isPrimitive_twoConstSubstitution : ¬ IsPrimitive twoConstSubstitution := by
   rw [isPrimitive_iff_exists_pow_pos]; rintro ⟨_, k, _, hk⟩
@@ -1020,9 +1102,11 @@ theorem not_isPrimitive_twoConstSubstitution : ¬ IsPrimitive twoConstSubstituti
   rw [hmat, smul_pow, one_pow, Matrix.smul_apply,
     Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1), smul_zero] at h01
   exact lt_irrefl 0 h01
+
 /-- `twoConstSubstitution` is not an irreducible Pisot substitution. -/
 theorem not_isIrreduciblePisot_twoConstSubstitution : ¬ IsIrreduciblePisot twoConstSubstitution :=
   fun h ↦ not_isPrimitive_twoConstSubstitution h.isPrimitive
+
 /-- `twoConstSubstitution` fails pure discrete spectrum because its substitution subshift admits
 two distinct shift-invariant Dirac probability measures. -/
 theorem not_hasPureDiscreteSpectrum_twoConstSubstitution :
@@ -1058,16 +1142,22 @@ theorem not_hasPureDiscreteSpectrum_twoConstSubstitution :
     (hue.measure_eq (hmp x₀ rfl) Measure.dirac.isProbabilityMeasure
       (hmp x₁ rfl) Measure.dirac.isProbabilityMeasure)
   simp [Measure.dirac_apply' _ isClosed_singleton.measurableSet, hne.symm] at hval
+
 /-- The binary Thue–Morse substitution `0 ↦ [0, 1]`, `1 ↦ [1, 0]` on `Fin 2`. -/
 def thueMorseSubstitution : Fin 2 → List (Fin 2) | 0 => [0, 1] | 1 => [1, 0]
+
 theorem thueMorseSubstitution_def (a : Fin 2) :
     thueMorseSubstitution a = match a with | 0 => [0, 1] | 1 => [1, 0] := by fin_cases a <;> rfl
+
 @[simp, grind =] theorem thueMorseSubstitution_zero : thueMorseSubstitution 0 = [0, 1] := rfl
+
 @[simp, grind =] theorem thueMorseSubstitution_one : thueMorseSubstitution 1 = [1, 0] := rfl
+
 /-- `thueMorseSubstitution` is primitive. -/
 theorem isPrimitive_thueMorseSubstitution : IsPrimitive thueMorseSubstitution :=
   isPrimitive_iff_exists_pow_pos.mpr ⟨fun a ↦ by fin_cases a <;> decide, 1, zero_lt_one,
     fun i j ↦ by rw [pow_one]; fin_cases i <;> fin_cases j <;> decide⟩
+
 /-- `thueMorseSubstitution` is not an irreducible Pisot substitution because its rational
 characteristic polynomial `X ^ 2 - 2 * X = X * (X - 2)` is reducible. -/
 theorem not_isIrreduciblePisot_thueMorseSubstitution :

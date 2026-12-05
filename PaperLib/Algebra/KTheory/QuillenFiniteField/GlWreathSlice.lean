@@ -134,6 +134,7 @@ theorem koszulSign_cyclicShiftPerm_const_zmod (ℓ : ℕ) [Fact ℓ.Prime] (q : 
         exact (hsub_ev.mul_right _).mul_right _
     simp_rw [koszulSign_eq]
     rw [heven.neg_one_pow, Int.cast_one]
+
 /-- Coefficient formula for the wreath power cochain `P_s(v)` on basis elements of
 `(P_W)_{s+ℓd}`. -/
 @[expose] def wreathPowerVal {G : Type} (ℓ : ℕ) [NeZero ℓ] (s d : ℕ)
@@ -142,6 +143,7 @@ theorem koszulSign_cyclicShiftPerm_const_zmod (ℓ : ℕ) [Fact ℓ.Prime] (q : 
   if h : b.1.val = s ∧ ∀ i : ZMod ℓ, (b.2.2.val i).1 = d then
     ∏ i : ZMod ℓ, fv ((h.2 i) ▸ (b.2.2.val i).2)
   else 0
+
 theorem wreathPowerVal_eq {G : Type} (ℓ : ℕ) [NeZero ℓ] (s d : ℕ)
     (fv : NonDegTuple G d → ZMod ℓ)
     (b : CyclicTensorB ((NormBar (ZMod ℓ) G).pow ℓ) ℓ (s + ℓ * d)) :
@@ -149,6 +151,7 @@ theorem wreathPowerVal_eq {G : Type} (ℓ : ℕ) [NeZero ℓ] (s d : ℕ)
       if h : b.1.val = s ∧ ∀ i : ZMod ℓ, (b.2.2.val i).1 = d then
         ∏ i : ZMod ℓ, fv ((h.2 i) ▸ (b.2.2.val i).2)
       else 0 := rfl
+
 /-- Explicit `W`-equivariant cochain `P_s(v) ∈ Hom_W((P_W)_{s + ℓ d}, ZMod ℓ)` attached to a
 `G`-equivariant cochain `v : (P_G)_d ⟶ ZMod ℓ`. -/
 @[expose] def wreathPowerCochain {G : Type} [Group G] (ℓ : ℕ) [Fact ℓ.Prime] (s d : ℕ)
@@ -205,6 +208,7 @@ theorem wreathPowerVal_eq {G : Type} (ℓ : ℕ) [NeZero ℓ] (s d : ℕ)
         exact Equiv.prod_comp (cyclicShiftPerm w.right).symm
           (fun i ↦ fv ((h.2 i) ▸ (y.val i).2))
       · rw [dite_eq_right (mt hiff.mp h), dite_eq_right h, smul_zero]⟩
+
 @[simp]
 theorem wreathPowerCochain_single {G : Type} [Group G] (ℓ : ℕ) [Fact ℓ.Prime] (s d : ℕ)
     (v : (normBarResolution (ZMod ℓ) G).complex.X d ⟶ Rep.trivial (ZMod ℓ) G (ZMod ℓ))
@@ -213,6 +217,7 @@ theorem wreathPowerCochain_single {G : Type} [Group G] (ℓ : ℕ) [Fact ℓ.Pri
       wreathPowerVal ℓ s d (fun x ↦ v.hom (Finsupp.single x 1)) b := by
   change (Finsupp.linearCombination (ZMod ℓ) _) (Finsupp.single b 1) = _
   rw [Finsupp.linearCombination_single, one_smul]
+
 /-- If `v` is a normalized bar cocycle (`d_N ≫ v = 0`), then `P_s(v)` is a cocycle on `P_W`. -/
 theorem wreathPowerCochain_isCocycle {G : Type} [Group G] (ℓ : ℕ) [Fact ℓ.Prime] (s d : ℕ)
     (v : (normBarResolution (ZMod ℓ) G).complex.X d ⟶ Rep.trivial (ZMod ℓ) G (ZMod ℓ))
@@ -435,6 +440,7 @@ theorem wreathPowerCochain_isCocycle {G : Type} [Group G] (ℓ : ℕ) [Fact ℓ.
         rw [h0 (s + ℓ * d + 1 - a.val - 1) (by omega) (by omega) _, smul_zero]
     · rw [dite_eq_right ht, map_zero]
   rw [hH, hV, add_zero]
+
 /-- **Wreath Power Class** `P_s(v) ∈ H^{s + ℓ d}(G ≀ C_ℓ; ZMod ℓ)` associated to a normalized bar
 cocycle `v` of degree `d`. -/
 @[expose] def wreathPowerClass (G : Type) [Group G] (ℓ : ℕ) [Fact ℓ.Prime] (s d : ℕ)
@@ -454,6 +460,7 @@ cocycle `v` of degree `d`. -/
     (wreathResolution (ZMod ℓ) G ℓ)).inv
     (C_W.homologyπ (s + ℓ * d) (C_W.cyclesMk (wreathPowerCochain ℓ s d fv) (s + ℓ * d + 1)
       (by simp) (wreathPowerCochain_isCocycle ℓ s d fv hv)))
+
 private def wreathPowerCycle (G : Type) [Group G] (ℓ : ℕ) [Fact ℓ.Prime] (s d : ℕ)
     (v : ((normBarResolution (ZMod ℓ) G).complex.linearYonedaObj (ZMod ℓ)
       (Rep.trivial (ZMod ℓ) G (ZMod ℓ))).cycles d) :

@@ -80,6 +80,7 @@ open scoped ComplexConjugate
 maps `0` to `-u * a`. -/
 noncomputable def discAutFormula (u : Circle) (a : Complex.UnitDisc) (z : ℂ) : ℂ :=
   (u : ℂ) * ((z - (a : ℂ)) / (1 - starRingEnd ℂ (a : ℂ) * z))
+
 theorem discAutFormula_def (u : Circle) (a : Complex.UnitDisc) (z : ℂ) :
     discAutFormula u a z = (u : ℂ) * ((z - (a : ℂ)) / (1 - starRingEnd ℂ (a : ℂ) * z)) := rfl
 
@@ -90,8 +91,10 @@ theorem discAutFormula_def (u : Circle) (a : Complex.UnitDisc) (z : ℂ) :
 
 @[simp, grind =] theorem discAutFormula_zero (u : Circle) (a : Complex.UnitDisc) :
     discAutFormula u a 0 = -((u : ℂ) * (a : ℂ)) := by rw [discAutFormula_def]; simp [mul_neg]
+
 @[simp, grind =] theorem discAutFormula_center (u : Circle) (a : Complex.UnitDisc) :
     discAutFormula u a (a : ℂ) = 0 := by rw [discAutFormula_def]; simp
+
 @[simp, grind =] theorem discAutFormula_zero_center (u : Circle) (z : ℂ) :
     discAutFormula u 0 z = (u : ℂ) * z := by rw [discAutFormula_def]; simp
 
@@ -306,14 +309,17 @@ theorem discAutFormula_half_witness :
 derivative modulus of a disc automorphism with radial parameter `A` at angular offset `θ`. -/
 noncomputable def poissonKernelDeriv (A θ : ℝ) : ℝ :=
   (1 - A ^ 2) / (1 + A ^ 2 - 2 * A * Real.cos θ)
+
 theorem poissonKernelDeriv_def (A θ : ℝ) :
     poissonKernelDeriv A θ = (1 - A ^ 2) / (1 + A ^ 2 - 2 * A * Real.cos θ) := rfl
 
 @[simp, grind =] theorem poissonKernelDeriv_zero_left (θ : ℝ) :
     poissonKernelDeriv 0 θ = 1 := by simp [poissonKernelDeriv_def]
+
 @[simp, grind =] theorem poissonKernelDeriv_neg_right (A θ : ℝ) :
     poissonKernelDeriv A (-θ) = poissonKernelDeriv A θ := by
   simp [poissonKernelDeriv_def, Real.cos_neg]
+
 theorem poissonKernelDeriv_abs (A θ : ℝ) :
     poissonKernelDeriv A |θ| = poissonKernelDeriv A θ := by
   simp [poissonKernelDeriv_def, Real.cos_abs]
@@ -461,6 +467,7 @@ open scoped UpperHalfPlane
 def stdHoroball : Set ℍ := {z | 1 ≤ z.im}
 
 theorem stdHoroball_def : stdHoroball = {z | 1 ≤ z.im} := rfl
+
 @[simp, grind =] theorem mem_stdHoroball_iff {z : ℍ} : z ∈ stdHoroball ↔ 1 ≤ z.im := Iff.rfl
 
 /-- Non-vacuity witness: `i` lies in `stdHoroball`. -/
@@ -494,10 +501,12 @@ theorem exists_not_mem_semicircleGeodesic (c : ℝ) {R : ℝ} (hR : 0 < R) :
 
 /-- Left intersection coordinate `c - √(R ^ 2 - 1)` of a semicircle `(c, R)` with `y = 1`. -/
 noncomputable def horoballEntry (c R : ℝ) : ℝ := c - √(R ^ 2 - 1)
+
 theorem horoballEntry_def (c R : ℝ) : horoballEntry c R = c - √(R ^ 2 - 1) := rfl
 
 /-- Right intersection coordinate `c + √(R ^ 2 - 1)` of a semicircle `(c, R)` with `y = 1`. -/
 noncomputable def horoballExit (c R : ℝ) : ℝ := c + √(R ^ 2 - 1)
+
 theorem horoballExit_def (c R : ℝ) : horoballExit c R = c + √(R ^ 2 - 1) := rfl
 
 /-- The horocyclic excursion length along `y = 1` is `2 * √(R ^ 2 - 1)`. -/
@@ -508,18 +517,24 @@ theorem horoballExit_sub_horoballEntry (c R : ℝ) :
 
 /-- Left entry point `(c - √(R ^ 2 - 1), 1) ∈ ℍ` of a semicircle `(c, R)` into `stdHoroball`. -/
 noncomputable def horoballEntryPoint (c R : ℝ) : ℍ := ⟨⟨horoballEntry c R, 1⟩, zero_lt_one⟩
+
 theorem horoballEntryPoint_def (c R : ℝ) :
     horoballEntryPoint c R = ⟨⟨horoballEntry c R, 1⟩, zero_lt_one⟩ := rfl
+
 @[simp, grind =] theorem horoballEntryPoint_re (c R : ℝ) :
     (horoballEntryPoint c R).re = horoballEntry c R := rfl
+
 @[simp, grind =] theorem horoballEntryPoint_im (c R : ℝ) : (horoballEntryPoint c R).im = 1 := rfl
 
 /-- Right exit point `(c + √(R ^ 2 - 1), 1) ∈ ℍ` of a semicircle `(c, R)` out of `stdHoroball`. -/
 noncomputable def horoballExitPoint (c R : ℝ) : ℍ := ⟨⟨horoballExit c R, 1⟩, zero_lt_one⟩
+
 theorem horoballExitPoint_def (c R : ℝ) :
     horoballExitPoint c R = ⟨⟨horoballExit c R, 1⟩, zero_lt_one⟩ := rfl
+
 @[simp, grind =] theorem horoballExitPoint_re (c R : ℝ) :
     (horoballExitPoint c R).re = horoballExit c R := rfl
+
 @[simp, grind =] theorem horoballExitPoint_im (c R : ℝ) : (horoballExitPoint c R).im = 1 := rfl
 
 /-- The left entry point lies on `semicircleGeodesic c R` whenever `R ≥ 1`. -/
@@ -614,10 +629,13 @@ theorem dyadic_shell_excursion_sharp_witness :
 `x`. -/
 noncomputable def sameSideHoroballEntry (c R x : ℝ) : ℝ :=
   if x ≤ c then horoballEntry c R else horoballExit c R
+
 theorem sameSideHoroballEntry_def (c R x : ℝ) :
     sameSideHoroballEntry c R x = if x ≤ c then horoballEntry c R else horoballExit c R := rfl
+
 theorem sameSideHoroballEntry_of_le {c R x : ℝ} (h : x ≤ c) :
     sameSideHoroballEntry c R x = horoballEntry c R := by simp [sameSideHoroballEntry_def, h]
+
 theorem sameSideHoroballEntry_of_gt {c R x : ℝ} (h : c < x) :
     sameSideHoroballEntry c R x = horoballExit c R := by
   simp [sameSideHoroballEntry_def, not_le_of_gt h]
@@ -727,11 +745,13 @@ theorem tangent_semicircle_separation_witness :
 /-- Center `c_P = R ^ 2 / √(R ^ 2 - 1)` of the semicircle orthogonal to `x ^ 2 + y ^ 2 = R ^ 2`
 passing through `(√(R ^ 2 - 1), 1)`. -/
 noncomputable def perpSemicircleCenter (R : ℝ) : ℝ := R ^ 2 / √(R ^ 2 - 1)
+
 theorem perpSemicircleCenter_def (R : ℝ) : perpSemicircleCenter R = R ^ 2 / √(R ^ 2 - 1) := rfl
 
 /-- Radius `r_P = R / √(R ^ 2 - 1)` of the semicircle orthogonal to `x ^ 2 + y ^ 2 = R ^ 2`
 passing through `(√(R ^ 2 - 1), 1)`. -/
 noncomputable def perpSemicircleRadius (R : ℝ) : ℝ := R / √(R ^ 2 - 1)
+
 theorem perpSemicircleRadius_def (R : ℝ) : perpSemicircleRadius R = R / √(R ^ 2 - 1) := rfl
 
 /-- The orthogonal semicircle has radius strictly greater than `1` for `R > 1`. -/

@@ -657,21 +657,31 @@ theorem coeff_ofCoeff (γ : ℝ) (c : ℕ → ℝ)
   rw [← mul_assoc, rpow_nat_add_one_neg_mul, one_mul]
 
 instance instZero (γ : ℝ) : Zero (DirichletSobolevPiSpace γ) := ⟨⟨0⟩⟩
+
 instance instAdd (γ : ℝ) : Add (DirichletSobolevPiSpace γ) := ⟨fun u v ↦ ⟨u.weighted + v.weighted⟩⟩
+
 instance instNeg (γ : ℝ) : Neg (DirichletSobolevPiSpace γ) := ⟨fun u ↦ ⟨-u.weighted⟩⟩
+
 instance instSub (γ : ℝ) : Sub (DirichletSobolevPiSpace γ) := ⟨fun u v ↦ ⟨u.weighted - v.weighted⟩⟩
+
 instance instSMulReal (γ : ℝ) : SMul ℝ (DirichletSobolevPiSpace γ) :=
   ⟨fun c u ↦ ⟨c • u.weighted⟩⟩
+
 instance instSMulNat (γ : ℝ) : SMul ℕ (DirichletSobolevPiSpace γ) := ⟨fun n u ↦ (n : ℝ) • u⟩
+
 instance instSMulInt (γ : ℝ) : SMul ℤ (DirichletSobolevPiSpace γ) := ⟨fun n u ↦ (n : ℝ) • u⟩
 
 @[simp] theorem weighted_zero (γ : ℝ) : (0 : DirichletSobolevPiSpace γ).weighted = 0 := rfl
+
 @[simp] theorem weighted_add {γ : ℝ} (u v : DirichletSobolevPiSpace γ) :
     (u + v).weighted = u.weighted + v.weighted := rfl
+
 @[simp] theorem weighted_neg {γ : ℝ} (u : DirichletSobolevPiSpace γ) :
     (-u).weighted = -u.weighted := rfl
+
 @[simp] theorem weighted_sub {γ : ℝ} (u v : DirichletSobolevPiSpace γ) :
     (u - v).weighted = u.weighted - v.weighted := rfl
+
 @[simp] theorem weighted_smul {γ : ℝ} (c : ℝ) (u : DirichletSobolevPiSpace γ) :
     (c • u).weighted = c • u.weighted := rfl
 

@@ -104,37 +104,50 @@ instance instPartialOrder : PartialOrder (SCongruence S L) := .ofSetLike (SCongr
 
 @[ext] lemma ext {θ φ : SCongruence S L} (h : ∀ a b : L, (a, b) ∈ θ ↔ (a, b) ∈ φ) :
     θ = φ := SetLike.ext fun p ↦ h p.1 p.2
+
 @[simp] lemma mem_mk {s : Set (L × L)} {hr hs ht hi hj} {p : L × L} :
     p ∈ SCongruence.mk (S := S) (L := L) s hr hs ht hi hj ↔ p ∈ s := Iff.rfl
+
 @[simp, norm_cast] lemma coe_mk {s : Set (L × L)} {hr hs ht hi hj} :
     (SCongruence.mk (S := S) (L := L) s hr hs ht hi hj : Set (L × L)) = s := rfl
+
 @[norm_cast] lemma coe_le_coe {θ φ : SCongruence S L} :
     (θ : Set (L × L)) ⊆ (φ : Set (L × L)) ↔ θ ≤ φ := Iff.rfl
+
 lemma le_iff {θ φ : SCongruence S L} : θ ≤ φ ↔ ∀ ⦃a b : L⦄, (a, b) ∈ θ → (a, b) ∈ φ :=
   ⟨fun h _ _ hab ↦ h hab, fun h _ hp ↦ h hp⟩
 
 /-- The binary relation `L → L → Prop` associated to an `PaperLib.Order.SCongruence S L`. -/
 @[expose] def Rel (θ : SCongruence S L) (a b : L) : Prop := (a, b) ∈ θ
+
 lemma rel_def (θ : SCongruence S L) : θ.Rel = fun a b ↦ (a, b) ∈ θ := rfl
+
 @[simp, grind =] lemma rel_iff {θ : SCongruence S L} {a b : L} :
     θ.Rel a b ↔ (a, b) ∈ θ := Iff.rfl
 
 /-- The underlying `Setoid L` of an `PaperLib.Order.SCongruence S L`. -/
 @[expose] def toSetoid (θ : SCongruence S L) : Setoid L where
   r a b := (a, b) ∈ θ; iseqv := ⟨θ.refl', θ.symm', θ.trans'⟩
+
 lemma toSetoid_def (θ : SCongruence S L) : θ.toSetoid.r = fun a b ↦ (a, b) ∈ θ := rfl
+
 @[simp] lemma mem_toSetoid {θ : SCongruence S L} {a b : L} :
     θ.toSetoid a b ↔ (a, b) ∈ θ := Iff.rfl
+
 /-- Passing to `PaperLib.Order.SCongruence.toSetoid` is injective. -/
 theorem toSetoid_injective : Function.Injective (toSetoid (S := S) (L := L)) :=
   fun _ _ h ↦ ext fun a b ↦ Setoid.ext_iff.mp h a b
 
 lemma refl (θ : SCongruence S L) (a : L) : (a, a) ∈ θ := θ.refl' a
+
 lemma symm {θ : SCongruence S L} {a b : L} (h : (a, b) ∈ θ) : (b, a) ∈ θ := θ.symm' h
+
 lemma trans {θ : SCongruence S L} {a b c : L} (h₁ : (a, b) ∈ θ) (h₂ : (b, c) ∈ θ) :
     (a, c) ∈ θ := θ.trans' h₁ h₂
+
 lemma inf_mem {θ : SCongruence S L} {a b c d : L} (h₁ : (a, b) ∈ θ) (h₂ : (c, d) ∈ θ) :
     (a ⊓ c, b ⊓ d) ∈ θ := θ.inf' h₁ h₂
+
 lemma sJoin_mem {θ : SCongruence S L} {A : Set (L × L)} (hA : A ⊆ θ)
     (hfst : (Prod.fst '' A) ∈ S.selected L) (hsnd : (Prod.snd '' A) ∈ S.selected L) :
     (PartialFrame.sJoin (Prod.fst '' A), PartialFrame.sJoin (Prod.snd '' A)) ∈ θ :=
@@ -201,6 +214,7 @@ instance instBot : Bot (SCongruence S L) where
         rw [heq]; rfl }
 
 lemma bot_def : ((⊥ : SCongruence S L) : Set (L × L)) = {p : L × L | p.1 = p.2} := rfl
+
 @[simp, grind =] lemma mem_bot {a b : L} : (a, b) ∈ (⊥ : SCongruence S L) ↔ a = b := Iff.rfl
 
 /-- The universal (top) `PaperLib.Order.SCongruence`. -/
@@ -210,6 +224,7 @@ instance instTop : Top (SCongruence S L) where
       trans' := fun _ _ ↦ trivial, inf' := fun _ _ ↦ trivial, sJoin' := fun _ _ _ ↦ trivial }
 
 lemma top_def : ((⊤ : SCongruence S L) : Set (L × L)) = Set.univ := rfl
+
 @[simp] lemma mem_top (a b : L) : (a, b) ∈ (⊤ : SCongruence S L) := trivial
 
 /-- Binary meet (intersection) of `PaperLib.Order.SCongruence`s. -/
@@ -224,6 +239,7 @@ instance instMin : Min (SCongruence S L) where
 
 lemma inf_def (θ φ : SCongruence S L) :
     ((θ ⊓ φ : SCongruence S L) : Set (L × L)) = (θ : Set (L × L)) ∩ φ := rfl
+
 @[simp, grind =] lemma mem_inf {θ φ : SCongruence S L} {a b : L} :
     (a, b) ∈ θ ⊓ φ ↔ (a, b) ∈ θ ∧ (a, b) ∈ φ := Iff.rfl
 
@@ -238,6 +254,7 @@ instance instInfSet : InfSet (SCongruence S L) where
 
 lemma sInf_def (T : Set (SCongruence S L)) :
     ((sInf T : SCongruence S L) : Set (L × L)) = {p : L × L | ∀ θ ∈ T, p ∈ θ} := rfl
+
 @[simp, grind =] lemma mem_sInf {T : Set (SCongruence S L)} {a b : L} :
     (a, b) ∈ sInf T ↔ ∀ θ ∈ T, (a, b) ∈ θ := Iff.rfl
 
@@ -259,6 +276,7 @@ lemma iInf_def {ι : Sort*} (f : ι → SCongruence S L) :
     ((⨅ i, f i : SCongruence S L) : Set (L × L)) = {p : L × L | ∀ i, p ∈ f i} := by
   ext ⟨a, b⟩; simp only [iInf, mem_sInf, Set.mem_range, forall_exists_index,
     forall_apply_eq_imp_iff, SetLike.mem_coe, Set.mem_ofPred_eq]
+
 @[simp, grind =] lemma mem_iInf {ι : Sort*} {f : ι → SCongruence S L} {a b : L} :
     (a, b) ∈ (⨅ i, f i) ↔ ∀ i, (a, b) ∈ f i := by
   rw [iInf, mem_sInf]; exact ⟨fun h i ↦ h (f i) ⟨i, rfl⟩, by rintro h _ ⟨i, rfl⟩; exact h i⟩
@@ -268,18 +286,23 @@ lemma iInf_def {ι : Sort*} (f : ι → SCongruence S L) :
 
 lemma closure_def (A : Set (L × L)) :
     closure (S := S) A = sInf {θ : SCongruence S L | A ⊆ θ} := rfl
+
 /-- Any subset `A ⊆ L × L` is contained in its generated congruence `closure A`. -/
 theorem subset_closure (A : Set (L × L)) : A ⊆ closure (S := S) A :=
   fun _ hp ↦ mem_sInf.mpr fun _ hθ ↦ hθ hp
+
 /-- `PaperLib.Order.SCongruence.closure A` is the least `PaperLib.Order.SCongruence`
 containing `A`. -/
 theorem closure_min {A : Set (L × L)} {θ : SCongruence S L} (h : A ⊆ θ) :
     closure (S := S) A ≤ θ := sInf_le (s := {θ : SCongruence S L | A ⊆ θ}) h
+
 lemma closure_le_iff {A : Set (L × L)} {θ : SCongruence S L} :
     closure (S := S) A ≤ θ ↔ A ⊆ θ := ⟨fun h ↦ (subset_closure A).trans h, closure_min⟩
+
 /-- Monotonicity of `PaperLib.Order.SCongruence.closure`. -/
 theorem closure_mono {A B : Set (L × L)} (h : A ⊆ B) :
     closure (S := S) A ≤ closure (S := S) B := closure_min (h.trans (subset_closure B))
+
 lemma closure_singleton_le_iff {a b : L} {θ : SCongruence S L} :
     closure (S := S) {(a, b)} ≤ θ ↔ (a, b) ∈ θ := by
   rw [closure_le_iff, Set.singleton_subset_iff]; rfl
@@ -337,6 +360,7 @@ iff `x ⊔ a = y ⊔ a`. -/
 
 lemma nabla_def (a : L) : (nabla (S := S) a : Set (L × L)) = {p : L × L | p.1 ⊔ a = p.2 ⊔ a} :=
   rfl
+
 @[simp, grind =] lemma mem_nabla {a x y : L} :
     (x, y) ∈ nabla (S := S) a ↔ x ⊔ a = y ⊔ a := Iff.rfl
 
@@ -352,6 +376,7 @@ theorem nabla_eq_closure (a : L) : nabla (S := S) a = closure {(⊥, a)} := by
   exact θ.trans hx (hxy ▸ θ.symm hy)
 
 @[simp] theorem nabla_bot : nabla (S := S) (⊥ : L) = ⊥ := by ext x y; simp
+
 @[simp] theorem nabla_top : nabla (S := S) (⊤ : L) = ⊤ := by ext x y; simp
 
 /-- Order characterization for closed congruences: `\nabla_a ≤ \nabla_b ↔ a ≤ b`. -/
@@ -366,9 +391,11 @@ theorem nabla_le_iff {a b : L} : nabla (S := S) a ≤ nabla b ↔ a ≤ b := by
 
 /-- `PaperLib.Order.SCongruence.nabla` is monotone. -/
 theorem nabla_mono : Monotone (nabla (S := S) (L := L)) := fun _ _ h ↦ nabla_le_iff.mpr h
+
 /-- `PaperLib.Order.SCongruence.nabla` is strictly monotone. -/
 theorem nabla_strictMono : StrictMono (nabla (S := S) (L := L)) :=
   fun _ _ h ↦ lt_of_le_of_ne (nabla_mono h.le) fun heq ↦ h.not_ge (nabla_le_iff.mp heq.ge)
+
 /-- `PaperLib.Order.SCongruence.nabla` is injective. -/
 theorem nabla_injective : Function.Injective (nabla (S := S) (L := L)) :=
   fun _ _ h ↦ le_antisymm (nabla_le_iff.mp h.le) (nabla_le_iff.mp h.ge)
@@ -417,6 +444,7 @@ theorem nabla_sup (a b : L) : nabla (S := S) (a ⊔ b) = nabla a ⊔ nabla b := 
 
 lemma delta_def (a : L) : (delta (S := S) a : Set (L × L)) = {p : L × L | p.1 ⊓ a = p.2 ⊓ a} :=
   rfl
+
 @[simp, grind =] lemma mem_delta {a x y : L} :
     (x, y) ∈ delta (S := S) a ↔ x ⊓ a = y ⊓ a := Iff.rfl
 
@@ -432,6 +460,7 @@ theorem delta_eq_closure (a : L) : delta (S := S) a = closure {(a, ⊤)} := by
   exact θ.trans (θ.symm hx) (hxy ▸ hy)
 
 @[simp] theorem delta_top : delta (S := S) (⊤ : L) = ⊥ := by ext x y; simp
+
 @[simp] theorem delta_bot : delta (S := S) (⊥ : L) = ⊤ := by ext x y; simp
 
 /-- Order characterization for open congruences: `\Delta_a ≤ \Delta_b ↔ b ≤ a`. -/
@@ -745,9 +774,11 @@ theorem isCompl_nabla_delta (a : L) : IsCompl (nabla (S := S) a) (delta (S := S)
 /-- Meet of `\nabla_a` and `\Delta_a` is `⊥`. -/
 theorem nabla_inf_delta (a : L) : nabla (S := S) a ⊓ delta (S := S) a = ⊥ :=
   (isCompl_nabla_delta a).inf_eq_bot
+
 /-- Join of `\nabla_a` and `\Delta_a` is `⊤`. -/
 theorem nabla_sup_delta (a : L) : nabla (S := S) a ⊔ delta (S := S) a = ⊤ :=
   (isCompl_nabla_delta a).sup_eq_top
+
 /-- `\Delta_a` equals the pseudocomplement `(\nabla_a)ᶜ` in `PaperLib.Order.SCongruence S L`. -/
 theorem delta_eq_compl_nabla (a : L) : delta (S := S) a = (nabla (S := S) a)ᶜ :=
   (isCompl_nabla_delta a).symm.eq_compl
@@ -782,19 +813,25 @@ variable {S : SelectionFunction.{u}} {L : Type u} [DistribLattice L] [BoundedOrd
 
 /-- The quotient `L / \theta` of a partial frame `L` by an `PaperLib.Order.SCongruence S L`. -/
 @[expose] def Quotient (θ : SCongruence S L) : Type u := _root_.Quotient θ.toSetoid
+
 lemma quotient_def (θ : SCongruence S L) : θ.Quotient = _root_.Quotient θ.toSetoid := rfl
+
 /-- Canonical quotient map `L → L / \theta`. -/
 @[expose] def mkQuotient (θ : SCongruence S L) (x : L) : θ.Quotient :=
   _root_.Quotient.mk θ.toSetoid x
+
 lemma mkQuotient_def (θ : SCongruence S L) (x : L) :
     θ.mkQuotient x = _root_.Quotient.mk θ.toSetoid x := rfl
+
 /-- `PaperLib.Order.SCongruence.mkQuotient` is surjective. -/
 theorem mkQuotient_surjective (θ : SCongruence S L) : Function.Surjective θ.mkQuotient :=
   fun q ↦ let ⟨x, hx⟩ := _root_.Quotient.mk_surjective (quotient_def θ ▸ q)
     ⟨x, (mkQuotient_def θ x).trans hx⟩
+
 @[elab_as_elim]
 lemma Quotient.ind {θ : SCongruence S L} {motive : θ.Quotient → Prop}
     (h : ∀ a : L, motive (θ.mkQuotient a)) (q : θ.Quotient) : motive q := _root_.Quotient.ind h q
+
 @[simp, grind =] lemma mkQuotient_eq_iff {θ : SCongruence S L} {x y : L} :
     θ.mkQuotient x = θ.mkQuotient y ↔ (x, y) ∈ θ := _root_.Quotient.eq
 
@@ -834,10 +871,13 @@ instance instLatticeQuotient (θ : SCongruence S L) : Lattice θ.Quotient where
 
 @[simp, grind =] lemma mkQuotient_sup (θ : SCongruence S L) (x y : L) :
     θ.mkQuotient (x ⊔ y) = θ.mkQuotient x ⊔ θ.mkQuotient y := rfl
+
 @[simp, grind =] lemma mkQuotient_inf (θ : SCongruence S L) (x y : L) :
     θ.mkQuotient (x ⊓ y) = θ.mkQuotient x ⊓ θ.mkQuotient y := rfl
+
 @[simp, grind =] lemma mkQuotient_le_iff {θ : SCongruence S L} {x y : L} :
     θ.mkQuotient x ≤ θ.mkQuotient y ↔ (x ⊔ y, y) ∈ θ := Iff.rfl
+
 lemma mkQuotient_le_iff_inf {θ : SCongruence S L} {x y : L} :
     θ.mkQuotient x ≤ θ.mkQuotient y ↔ (x ⊓ y, x) ∈ θ := by
   rw [mkQuotient_le_iff]
@@ -854,6 +894,7 @@ instance instBoundedOrderQuotient (θ : SCongruence S L) : BoundedOrder θ.Quoti
 
 @[simp, grind =] lemma mkQuotient_bot (θ : SCongruence S L) :
     θ.mkQuotient ⊥ = (⊥ : θ.Quotient) := rfl
+
 @[simp, grind =] lemma mkQuotient_top (θ : SCongruence S L) :
     θ.mkQuotient ⊤ = (⊤ : θ.Quotient) := rfl
 
@@ -912,6 +953,7 @@ instance instPartialFrameQuotient (θ : SCongruence S L) : PartialFrame S θ.Quo
 
 lemma ker_def {M : Type u} [DistribLattice M] [BoundedOrder M] (f : PartialFrameHom S L M) :
     (ker f : Set (L × L)) = {p : L × L | f p.1 = f p.2} := rfl
+
 @[simp, grind =] lemma mem_ker {M : Type u} [DistribLattice M] [BoundedOrder M]
     {f : PartialFrameHom S L M} {a b : L} : (a, b) ∈ ker f ↔ f a = f b := Iff.rfl
 
@@ -923,11 +965,14 @@ lemma ker_def {M : Type u} [DistribLattice M] [BoundedOrder M] (f : PartialFrame
     rw [← PartialFrame.sJoin_eq_of_isLUB hs]; exact isLUB_mkQuotient_image hB
 
 lemma mkHom_def (θ : SCongruence S L) : (mkHom θ : L → θ.Quotient) = θ.mkQuotient := rfl
+
 @[simp, grind =] lemma mkHom_apply (θ : SCongruence S L) (x : L) :
     mkHom θ x = θ.mkQuotient x := rfl
+
 /-- The canonical quotient homomorphism `PaperLib.Order.SCongruence.mkHom θ` is surjective. -/
 theorem mkHom_surjective (θ : SCongruence S L) : Function.Surjective (mkHom θ) :=
   θ.mkQuotient_surjective
+
 @[simp, grind =] theorem ker_mkHom (θ : SCongruence S L) : ker (mkHom θ) = θ :=
   ext fun _ _ ↦ mkQuotient_eq_iff
 
@@ -957,9 +1002,11 @@ lemma lift_def (θ : SCongruence S L) {M : Type u} [DistribLattice M] [BoundedOr
     (f : PartialFrameHom S L M) (hθ : θ ≤ ker f) : (lift θ f hθ : θ.Quotient → M) =
       (_root_.Quotient.lift f fun _ _ h ↦ mem_ker.mp (hθ (mem_toSetoid.mp h)) :
         θ.Quotient → M) := rfl
+
 @[simp, grind =] lemma lift_mkQuotient (θ : SCongruence S L) {M : Type u} [DistribLattice M]
     [BoundedOrder M] (f : PartialFrameHom S L M) (hθ : θ ≤ ker f) (x : L) :
     lift θ f hθ (θ.mkQuotient x) = f x := rfl
+
 @[simp] theorem lift_comp_mkHom (θ : SCongruence S L) {M : Type u} [DistribLattice M]
     [BoundedOrder M] (f : PartialFrameHom S L M) (hθ : θ ≤ ker f) :
     (lift θ f hθ).comp (mkHom θ) = f := PartialFrameHom.ext fun _ ↦ rfl
@@ -1009,14 +1056,17 @@ variable (S : SelectionFunction.{u}) (L : Type u) [DistribLattice L] [BoundedOrd
     exact isLUB_sSup (nabla '' B)
 
 lemma nablaHom_def : (nablaHom S L : L → SCongruence S L) = nabla := rfl
+
 @[simp, grind =] lemma nablaHom_apply (a : L) : nablaHom S L a = nabla a := rfl
 
 variable {S L}
 /-- `PaperLib.Order.SCongruence.nablaHom` is injective. -/
 theorem nablaHom_injective : Function.Injective (nablaHom S L) := fun _ _ h ↦ nabla_injective h
+
 /-- `PaperLib.Order.SCongruence.nablaHom` is dense. -/
 theorem nablaHom_isDense : (nablaHom S L).IsDense :=
   PartialFrameHom.IsDense.of_injective nablaHom_injective
+
 /-- `PaperLib.Order.SCongruence.nablaHom` is codense. -/
 theorem nablaHom_isCodense : (nablaHom S L).IsCodense :=
   PartialFrameHom.IsCodense.of_injective nablaHom_injective
@@ -1228,13 +1278,17 @@ as an `sInfHom`, right adjoint to `PaperLib.Order.SCongruence.map h`. -/
 
 lemma comap_def (h : PartialFrameHom S L M) (φ : SCongruence S M) :
     (comap h φ : Set (L × L)) = Prod.map h h ⁻¹' φ := rfl
+
 @[simp, norm_cast] lemma coe_comap (h : PartialFrameHom S L M) (φ : SCongruence S M) :
     (comap h φ : Set (L × L)) = Prod.map h h ⁻¹' φ := rfl
+
 @[simp, grind =] lemma mem_comap {h : PartialFrameHom S L M} {φ : SCongruence S M} {a b : L} :
     (a, b) ∈ comap h φ ↔ (h a, h b) ∈ φ := Iff.rfl
+
 /-- `PaperLib.Order.SCongruence.comap` preserves the identity morphism. -/
 theorem comap_id : comap (PartialFrameHom.id S L) = sInfHom.id (SCongruence S L) := by
   ext φ a b; simp
+
 /-- `PaperLib.Order.SCongruence.comap` is contravariantly functorial. -/
 theorem comap_comp (k : PartialFrameHom S M N) (h : PartialFrameHom S L M) :
     comap (k.comp h) = (comap h).comp (comap k) := by ext φ a b; simp
@@ -1251,9 +1305,11 @@ lemma map_def (h : PartialFrameHom S L M) :
     map h = liftComplemented ((nablaHom S M).comp h) fun a ↦
       ⟨delta (h a), show IsCompl (((nablaHom S M).comp h) a) (delta (h a)) from
         isCompl_nabla_delta (h a)⟩ := rfl
+
 /-- `PaperLib.Order.SCongruence.map h` sends `\nabla_a` to `\nabla_{h a}`. -/
 @[simp, grind =] theorem map_nabla (h : PartialFrameHom S L M) (a : L) :
     map h (nabla a) = nabla (h a) := liftComplemented_nabla _ _ a
+
 /-- `PaperLib.Order.SCongruence.map h` sends `\Delta_a` to `\Delta_{h a}`. -/
 @[simp, grind =] theorem map_delta (h : PartialFrameHom S L M) (a : L) :
     map h (delta a) = delta (h a) := by
@@ -1304,6 +1360,7 @@ theorem map_eq_closure (h : PartialFrameHom S L M) (θ : SCongruence S L) :
 /-- `PaperLib.Order.SCongruence.map` preserves the identity morphism. -/
 theorem map_id : map (PartialFrameHom.id S L) = FrameHom.id (SCongruence S L) :=
   FrameHom.eq_of_comp_nabla _ _ fun a ↦ by simp
+
 /-- `PaperLib.Order.SCongruence.map` is covariantly functorial. -/
 theorem map_comp (k : PartialFrameHom S M N) (h : PartialFrameHom S L M) :
     map (k.comp h) = (map k).comp (map h) :=

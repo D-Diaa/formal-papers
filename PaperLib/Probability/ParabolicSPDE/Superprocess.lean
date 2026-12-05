@@ -72,14 +72,17 @@ section StandardAxiomsWitnesses
 
 private noncomputable def uniformBoolMeasure : Measure Bool :=
   (2⁻¹ : ℝ≥0∞) • (Measure.dirac true + Measure.dirac false)
+
 private lemma isProbabilityMeasure_uniformBoolMeasure :
     IsProbabilityMeasure uniformBoolMeasure := by
   refine ⟨?_⟩
   simp only [uniformBoolMeasure, smul_apply, add_apply, Measure.dirac_apply_of_mem (Set.mem_univ _),
     smul_eq_mul, ← two_mul, mul_one]
   exact ENNReal.inv_mul_cancel (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)
+
 private def botFiltrationNNReal (Ω : Type*) [mΩ : MeasurableSpace Ω] : Filtration ℝ≥0 mΩ :=
   ⟨fun _ ↦ ⊥, fun _ _ _ ↦ le_rfl, fun _ ↦ bot_le⟩
+
 private lemma martingale_and_quadVar_zero {Ω : Type*} [mΩ : MeasurableSpace Ω]
     (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) {M Q : ℝ≥0 → Ω → ℝ} (hM : M = 0) (hQ : Q = 0) :
     Martingale M ℱ P ∧ (∀ t : ℝ≥0, MemLp (M t) 2 P ∧ Integrable (Q t) P) ∧
@@ -89,6 +92,7 @@ private lemma martingale_and_quadVar_zero {Ω : Type*} [mΩ : MeasurableSpace Ω
     ext t ω; simp
   rw [hBr]
   exact ⟨martingale_zero ℝ ℱ P, fun _ ↦ ⟨MemLp.zero, integrable_zero _ _ _⟩, martingale_zero ℝ ℱ P⟩
+
 /-- Base-case (under standard Lean axioms) existence witness: $X \equiv 0$ on nontrivial `Bool` with
 uniform
 probability measure solves (MP) for $\mu = 0$ in every dimension $d$ and for every kernel $g$. -/
@@ -105,6 +109,7 @@ theorem isSuperprocessMartingaleSolution_zero_measure (d : ℕ)
       martingale_and_quadVar_zero (botFiltrationNNReal Bool) uniformBoolMeasure
         (by ext t ω; simp [superprocessTestMartingale_def])
         (by ext t ω; simp [superprocessQuadVar_def])⟩
+
 /-- Base-case (under standard Lean axioms) total-mass conservation for any solution starting from
 $\mu = 0$: the
 expected total mass vanishes identically at every time $t \ge 0$. -/
@@ -115,6 +120,7 @@ theorem isSuperprocessMartingaleSolution_zero_totalMass {d : ℕ} {Ω : Type*}
     (hX : IsSuperprocessMartingaleSolution ℱ P (0 : Measure (EuclideanSpace ℝ (Fin d))) g X)
     (t : ℝ≥0) : ∫ ω, (X t ω).real Set.univ ∂P = 0 := by
   simpa using hX.integral_totalMass_eq t
+
 /-- Under standard Lean axioms, zero-measure extinction: any solution starting from $\mu = 0$
 satisfies $X_t = 0$ a.s.
 at every time $t \ge 0$. -/
@@ -134,6 +140,7 @@ theorem ae_eq_zero_of_isSuperprocessMartingaleSolution_zero {d : ℕ} {Ω : Type
   have : IsFiniteMeasure (X t ω) := hX.2.2.1 t ω
   exact Measure.measure_univ_eq_zero.mp
     ((ENNReal.toReal_eq_zero_iff (X t ω Set.univ)).mp hω |>.resolve_right (measure_ne_top _ _))
+
 private lemma ae_finPairing_zero_of_zero_measure {d n : ℕ} {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
     {g : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ}
@@ -144,6 +151,7 @@ private lemma ae_finPairing_zero_of_zero_measure {d n : ℕ} {Ω : Type*} [mΩ :
   filter_upwards [ae_all_iff.mpr fun i : Fin n ↦
     ae_eq_zero_of_isSuperprocessMartingaleSolution_zero hX (t i)] with ω hω
   ext i; simp [hω i]
+
 /-- Base-case (under standard Lean axioms) uniqueness in law at $\mu = 0$: any two solutions
   starting
 from $\mu = 0$
@@ -185,6 +193,7 @@ theorem perkins_walsh_baseCase_zero_measure [IsProbabilityMeasure P]
     (Q := walshGreenQuadVar g (fun _ _ ↦ 0) t f) rfl (by ext s ω; simp [walshGreenQuadVar_def])
   exact ⟨hmq.1, Eventually.of_forall fun _ ↦ rfl, fun _ _ ↦ rfl, hmq.2.1, hmq.2.2,
     fun _ _ ↦ Eventually.of_forall fun _ ↦ by simp⟩
+
 /-- Second (under standard Lean axioms) base-case witness for the Perkins–Walsh calculus: concrete
 realization on
 nontrivial `Bool` with `uniformBoolMeasure` in dimension `d = 1` and strictly positive environment
@@ -206,6 +215,7 @@ theorem perkins_walsh_baseCase_bool_nonzero_cov :
   have : IsProbabilityMeasure P := hsol.1
   have hpw := perkins_walsh_baseCase_zero_measure (d := 1) ℱ P (fun _ ↦ (1 : ℝ))
   exact ⟨Ω, mΩ, ℱ, P, fun _ _ ↦ 0, fun _ _ _ _ ↦ 0, hnt, hcov, hsol, hpw.1, hpw.2.1, hpw.2.2⟩
+
 /-- Sharpness counterexample: dropping finiteness of $\mu$ ($d = 1$, $\mu = \mathrm{volume}$)
 admits no solution to `IsSuperprocessMartingaleSolution`. -/
 theorem not_isSuperprocessMartingaleSolution_of_infinite_initial_measure
@@ -221,6 +231,7 @@ theorem not_isSuperprocessMartingaleSolution_of_infinite_initial_measure
     ENNReal.toReal_pos (isOpen_univ.measure_ne_zero volume Set.univ_nonempty) (measure_ne_top _ _)
   have heq := congrArg ENNReal.toReal hsmul; rw [ENNReal.toReal_mul, ENNReal.toReal_ofNat] at heq
   linarith
+
 /-- Sharpness counterexample: $X \equiv 0$ cannot solve (MP) for $\mu = \delta_0$. -/
 theorem not_isSuperprocessMartingaleSolution_zero_of_dirac
     (g : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -228,6 +239,7 @@ theorem not_isSuperprocessMartingaleSolution_zero_of_dirac
       (Measure.dirac (0 : EuclideanSpace ℝ (Fin d))) g (fun _ _ ↦ 0) := by
   intro hX; have : IsProbabilityMeasure P := hX.1; obtain ⟨ω, hω⟩ := hX.2.2.2.1.exists
   have h1 := congrArg (fun ν : Measure (EuclideanSpace ℝ (Fin d)) ↦ ν Set.univ) hω; simp at h1
+
 /-- Non-tautology witness for `HasSameFiniteDimLaws`: $X_1 \equiv 0$ and $X_2 \equiv \delta_0$ do
 not share finite-dimensional laws on any probability space. -/
 theorem not_hasSameFiniteDimLaws_zero_dirac [IsProbabilityMeasure P] :
@@ -244,6 +256,7 @@ theorem not_hasSameFiniteDimLaws_zero_dirac [IsProbabilityMeasure P] :
     Measure.dirac_apply' _ (measurableSet_singleton _),
     Set.indicator_of_notMem (Set.mem_singleton_iff.not.mpr hne.symm)] at heval
   exact one_ne_zero heval
+
 /-- Sharpness counterexample: uncentered $I \equiv 1$ fails `HasWalshGreenRepresentation`. -/
 theorem not_hasWalshGreenRepresentation_const_one (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (g : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ)
@@ -252,6 +265,7 @@ theorem not_hasWalshGreenRepresentation_const_one (μ : Measure (EuclideanSpace 
   intro hI; have : IsProbabilityMeasure P := hI.1
   obtain ⟨_, h1⟩ := (hI.2 0 (fun _ ↦ (1 : ℝ)) measurable_const ⟨1, fun _ ↦ by simp⟩).2.1.exists
   exact one_ne_zero h1
+
 /-- Sharpness counterexample: dropping (MP) ($X \equiv 0$, $\mu = \delta_0$) admits no $I$. -/
 theorem not_exists_hasWalshGreenRepresentation_zero_of_dirac
     (g : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -329,6 +343,7 @@ theorem exists_isSuperprocessMartingaleSolution [IsFiniteMeasure μ]
       (P : Measure Ω) (X : ℝ≥0 → Ω → Measure (EuclideanSpace ℝ (Fin d))),
       IsSuperprocessMartingaleSolution ℱ P μ g X :=
   (mytnikXiong_superprocess_martingaleProblem.{0, 0} hg).1
+
 /-- Joint existence of a superprocess solution together with its full Perkins–Walsh calculus. -/
 theorem exists_superprocess_with_walsh_calculus [IsFiniteMeasure μ]
     (hg : IsEnvironmentCovariance g) :
@@ -340,6 +355,7 @@ theorem exists_superprocess_with_walsh_calculus [IsFiniteMeasure μ]
   obtain ⟨Ω, mΩ, hnt, ℱ, P, X, hX⟩ := exists_isSuperprocessMartingaleSolution (μ := μ) hg
   obtain ⟨htd, ⟨I, hI⟩, hbil⟩ := perkins_walsh_superprocess_calculus.{0} hg hX
   exact ⟨Ω, mΩ, hnt, ℱ, P, X, I, hX, htd, hI, hbil⟩
+
 /-- Classical Dawson–Watanabe super-Brownian motion specialization ($g \equiv 0$). -/
 theorem exists_dawsonWatanabe_superprocess
     (μ : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasure μ] :
@@ -369,6 +385,7 @@ theorem hasSameFiniteDimLaws_of_isSuperprocessMartingaleSolution
     (hX₂ : IsSuperprocessMartingaleSolution ℱ₂ P₂ μ g X₂) : HasSameFiniteDimLaws P₁ P₂ X₁ X₂ := by
   have : IsFiniteMeasure μ := hX₁.2.1
   exact (mytnikXiong_superprocess_martingaleProblem.{u, v} hg).2 hX₁ hX₂
+
 /-- Equal one-time bounded Borel pairing expectations for any two solutions of (MP). -/
 theorem isSuperprocessMartingaleSolution_integral_measurePairing_eq
     (hg : IsEnvironmentCovariance g) (hX₁ : IsSuperprocessMartingaleSolution ℱ₁ P₁ μ g X₁)
@@ -399,6 +416,7 @@ theorem isSuperprocessMartingaleSolution_heatSemigroup_firstMoment
     ∫ ω, measurePairing f (X t ω) ∂P = measurePairing (heatSemigroupApply t f) μ := by
   obtain ⟨_, ⟨I, hI⟩, _⟩ := perkins_walsh_superprocess_calculus.{u} hg hX
   exact hI.integral_measurePairing t hf_meas hf_bdd
+
 /-- Second-moment heat-semigroup expansion for $s \le t$ along any solution of (MP). -/
 theorem isSuperprocessMartingaleSolution_heatSemigroup_secondMoment
     (hg : IsEnvironmentCovariance g) (hX : IsSuperprocessMartingaleSolution ℱ P μ g X)
@@ -408,6 +426,7 @@ theorem isSuperprocessMartingaleSolution_heatSemigroup_secondMoment
         ∫ ω, walshGreenQuadVar g X t f s ω ∂P := by
   obtain ⟨_, ⟨I, hI⟩, _⟩ := perkins_walsh_superprocess_calculus.{u} hg hX
   exact hI.integral_measurePairing_heatSemigroup_sq hst hf_meas hf_bdd
+
 /-- Diagonal Itô product expectation identity for any solution of (MP) and $\phi \in C^{1,2}_b$. -/
 theorem isSuperprocessMartingaleSolution_diagonal_itoProduct
     (hg : IsEnvironmentCovariance g) (hX : IsSuperprocessMartingaleSolution ℱ P μ g X)

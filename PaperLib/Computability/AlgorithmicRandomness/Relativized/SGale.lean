@@ -697,15 +697,19 @@ section SGalesAndSuccess
 `d (σ ++ [false]) + d (σ ++ [true]) = (2 : ℝ) ^ s * d σ` for all `σ : List Bool`. -/
 @[expose] def IsSGale (s : ℝ) (d : List Bool → ℝ) : Prop :=
   (∀ σ, 0 ≤ d σ) ∧ (∀ σ, d (σ ++ [false]) + d (σ ++ [true]) = (2 : ℝ) ^ s * d σ)
+
 /-- Definitional unfolding of `PaperLib.Computability.IsSGale`. -/
 lemma isSGale_def (s : ℝ) (d : List Bool → ℝ) : IsSGale s d =
     ((∀ σ, 0 ≤ d σ) ∧ (∀ σ, d (σ ++ [false]) + d (σ ++ [true]) = (2 : ℝ) ^ s * d σ)) := rfl
+
 /-- Logical characterization of `PaperLib.Computability.IsSGale`. -/
 @[grind =] lemma isSGale_iff {s : ℝ} {d : List Bool → ℝ} : IsSGale s d ↔
     (∀ σ, 0 ≤ d σ) ∧ (∀ σ, d (σ ++ [false]) + d (σ ++ [true]) = (2 : ℝ) ^ s * d σ) := Iff.rfl
+
 /-- Every $s$-gale takes nonnegative values on all binary strings. -/
 lemma IsSGale.nonneg {s : ℝ} {d : List Bool → ℝ} (hd : IsSGale s d) (σ : List Bool) :
     0 ≤ d σ := hd.1 σ
+
 /-- One-step scaling identity for an $s$-gale. -/
 lemma IsSGale.step_eq {s : ℝ} {d : List Bool → ℝ} (hd : IsSGale s d) (σ : List Bool) :
     d (σ ++ [false]) + d (σ ++ [true]) = (2 : ℝ) ^ s * d σ := hd.2 σ
@@ -714,46 +718,58 @@ lemma IsSGale.step_eq {s : ℝ} {d : List Bool → ℝ} (hd : IsSGale s d) (σ :
 `d (σ ++ [false]) + d (σ ++ [true]) ≤ (2 : ℝ) ^ s * d σ` for all `σ : List Bool`. -/
 @[expose] def IsSSupergale (s : ℝ) (d : List Bool → ℝ) : Prop :=
   (∀ σ, 0 ≤ d σ) ∧ (∀ σ, d (σ ++ [false]) + d (σ ++ [true]) ≤ (2 : ℝ) ^ s * d σ)
+
 /-- Definitional unfolding of `PaperLib.Computability.IsSSupergale`. -/
 lemma isSSupergale_def (s : ℝ) (d : List Bool → ℝ) : IsSSupergale s d =
     ((∀ σ, 0 ≤ d σ) ∧ (∀ σ, d (σ ++ [false]) + d (σ ++ [true]) ≤ (2 : ℝ) ^ s * d σ)) := rfl
+
 /-- Logical characterization of `PaperLib.Computability.IsSSupergale`. -/
 @[grind =] lemma isSSupergale_iff {s : ℝ} {d : List Bool → ℝ} : IsSSupergale s d ↔
     (∀ σ, 0 ≤ d σ) ∧ (∀ σ, d (σ ++ [false]) + d (σ ++ [true]) ≤ (2 : ℝ) ^ s * d σ) := Iff.rfl
+
 /-- Every $s$-supergale takes nonnegative values on all binary strings. -/
 lemma IsSSupergale.nonneg {s : ℝ} {d : List Bool → ℝ} (hd : IsSSupergale s d) (σ : List Bool) :
     0 ≤ d σ := hd.1 σ
+
 /-- One-step scaling inequality for an $s$-supergale. -/
 lemma IsSSupergale.step_le {s : ℝ} {d : List Bool → ℝ} (hd : IsSSupergale s d) (σ : List Bool) :
     d (σ ++ [false]) + d (σ ++ [true]) ≤ (2 : ℝ) ^ s * d σ := hd.2 σ
+
 /-- Every $s$-gale is an $s$-supergale. -/
 lemma IsSGale.isSSupergale {s : ℝ} {d : List Bool → ℝ} (hd : IsSGale s d) : IsSSupergale s d :=
   ⟨hd.1, fun σ ↦ (hd.2 σ).le⟩
+
 /-- `1`-gales coincide with tree martingales (`Computability.IsMartingale`). -/
 theorem isSGale_one_iff {d : List Bool → ℝ} : IsSGale 1 d ↔ IsMartingale d := by
   simp [isSGale_iff, isMartingale_iff]
+
 /-- `1`-supergales coincide with tree supermartingales (`Computability.IsSupermartingale`). -/
 theorem isSSupergale_one_iff {d : List Bool → ℝ} : IsSSupergale 1 d ↔ IsSupermartingale d := by
   simp [isSSupergale_iff, isSupermartingale_iff]
+
 /-- Every $s_1$-supergale is also an $s_2$-supergale whenever `s₁ ≤ s₂`. -/
 theorem IsSSupergale.mono_exp {s₁ s₂ : ℝ} {d : List Bool → ℝ} (hs : s₁ ≤ s₂)
     (hd : IsSSupergale s₁ d) : IsSSupergale s₂ d :=
   ⟨hd.nonneg, fun σ ↦ (hd.step_le σ).trans
     (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le one_le_two hs) (hd.nonneg σ))⟩
+
 /-- Pointwise sum of two $s$-supergales is an $s$-supergale. -/
 theorem IsSSupergale.add {s : ℝ} {d₁ d₂ : List Bool → ℝ} (hd₁ : IsSSupergale s d₁)
     (hd₂ : IsSSupergale s d₂) : IsSSupergale s (fun σ ↦ d₁ σ + d₂ σ) :=
   ⟨fun σ ↦ add_nonneg (hd₁.nonneg σ) (hd₂.nonneg σ),
     fun σ ↦ by linarith [hd₁.step_le σ, hd₂.step_le σ]⟩
+
 /-- Pointwise sum of two $s$-gales is an $s$-gale. -/
 theorem IsSGale.add {s : ℝ} {d₁ d₂ : List Bool → ℝ} (hd₁ : IsSGale s d₁) (hd₂ : IsSGale s d₂) :
     IsSGale s (fun σ ↦ d₁ σ + d₂ σ) :=
   ⟨fun σ ↦ add_nonneg (hd₁.nonneg σ) (hd₂.nonneg σ),
     fun σ ↦ by linarith [hd₁.step_eq σ, hd₂.step_eq σ]⟩
+
 /-- Nonnegative real scaling preserves `PaperLib.Computability.IsSSupergale`. -/
 theorem IsSSupergale.smul_of_nonneg {s : ℝ} {d : List Bool → ℝ} (hd : IsSSupergale s d)
     {c : ℝ} (hc : 0 ≤ c) : IsSSupergale s (fun σ ↦ c * d σ) :=
   ⟨fun σ ↦ mul_nonneg hc (hd.nonneg σ), fun σ ↦ by nlinarith [hd.step_le σ]⟩
+
 /-- Nonnegative real scaling preserves `PaperLib.Computability.IsSGale`. -/
 theorem IsSGale.smul_of_nonneg {s : ℝ} {d : List Bool → ℝ} (hd : IsSGale s d)
     {c : ℝ} (hc : 0 ≤ c) : IsSGale s (fun σ ↦ c * d σ) :=
@@ -762,15 +778,19 @@ theorem IsSGale.smul_of_nonneg {s : ℝ} {d : List Bool → ℝ} (hd : IsSGale s
 /-- An $O$-left-c.e. $s$-gale (`IsSGale s d ∧ IsLeftCEIn O d`). -/
 @[expose] def IsCESGaleIn (O : ℕ → Bool) (s : ℝ) (d : List Bool → ℝ) : Prop :=
   IsSGale s d ∧ IsLeftCEIn O d
+
 /-- Definitional unfolding of `PaperLib.Computability.IsCESGaleIn`. -/
 lemma isCESGaleIn_def (O : ℕ → Bool) (s : ℝ) (d : List Bool → ℝ) :
     IsCESGaleIn O s d = (IsSGale s d ∧ IsLeftCEIn O d) := rfl
+
 /-- Logical characterization of `PaperLib.Computability.IsCESGaleIn`. -/
 @[simp, grind =] lemma isCESGaleIn_iff {O : ℕ → Bool} {s : ℝ} {d : List Bool → ℝ} :
     IsCESGaleIn O s d ↔ IsSGale s d ∧ IsLeftCEIn O d := Iff.rfl
+
 /-- Underlying $s$-gale property of an $O$-left-c.e. $s$-gale. -/
 lemma IsCESGaleIn.isSGale {O : ℕ → Bool} {s : ℝ} {d : List Bool → ℝ} (hd : IsCESGaleIn O s d) :
     IsSGale s d := hd.1
+
 /-- Underlying $O$-left-c.e. property of an $O$-left-c.e. $s$-gale. -/
 lemma IsCESGaleIn.isLeftCEIn {O : ℕ → Bool} {s : ℝ} {d : List Bool → ℝ} (hd : IsCESGaleIn O s d) :
     IsLeftCEIn O d := hd.2
@@ -778,29 +798,37 @@ lemma IsCESGaleIn.isLeftCEIn {O : ℕ → Bool} {s : ℝ} {d : List Bool → ℝ
 /-- An $O$-left-c.e. $s$-supergale (`IsSSupergale s d ∧ IsLeftCEIn O d`). -/
 @[expose] def IsCESSupergaleIn (O : ℕ → Bool) (s : ℝ) (d : List Bool → ℝ) : Prop :=
   IsSSupergale s d ∧ IsLeftCEIn O d
+
 /-- Definitional unfolding of `PaperLib.Computability.IsCESSupergaleIn`. -/
 lemma isCESSupergaleIn_def (O : ℕ → Bool) (s : ℝ) (d : List Bool → ℝ) :
     IsCESSupergaleIn O s d = (IsSSupergale s d ∧ IsLeftCEIn O d) := rfl
+
 /-- Logical characterization of `PaperLib.Computability.IsCESSupergaleIn`. -/
 @[simp, grind =] lemma isCESSupergaleIn_iff {O : ℕ → Bool} {s : ℝ} {d : List Bool → ℝ} :
     IsCESSupergaleIn O s d ↔ IsSSupergale s d ∧ IsLeftCEIn O d := Iff.rfl
+
 /-- Underlying $s$-supergale property of an $O$-left-c.e. $s$-supergale. -/
 lemma IsCESSupergaleIn.isSSupergale {O : ℕ → Bool} {s : ℝ} {d : List Bool → ℝ}
     (hd : IsCESSupergaleIn O s d) : IsSSupergale s d := hd.1
+
 /-- Underlying $O$-left-c.e. property of an $O$-left-c.e. $s$-supergale. -/
 lemma IsCESSupergaleIn.isLeftCEIn {O : ℕ → Bool} {s : ℝ} {d : List Bool → ℝ}
     (hd : IsCESSupergaleIn O s d) : IsLeftCEIn O d := hd.2
+
 /-- Every $O$-left-c.e. $s$-gale is an $O$-left-c.e. $s$-supergale. -/
 lemma IsCESGaleIn.isCESSupergaleIn {O : ℕ → Bool} {s : ℝ} {d : List Bool → ℝ}
     (hd : IsCESGaleIn O s d) : IsCESSupergaleIn O s d := ⟨hd.1.isSSupergale, hd.2⟩
+
 /-- Every $O$-left-c.e. $s_1$-supergale is an $O$-left-c.e. $s_2$-supergale when `s₁ ≤ s₂`. -/
 theorem IsCESSupergaleIn.mono_exp {O : ℕ → Bool} {s₁ s₂ : ℝ} {d : List Bool → ℝ}
     (hs : s₁ ≤ s₂) (hd : IsCESSupergaleIn O s₁ d) : IsCESSupergaleIn O s₂ d :=
   ⟨hd.1.mono_exp hs, hd.2⟩
+
 /-- `IsCESSupergaleIn` transfers upward along Turing reducibility `seqOracle O₁ ≤ᵀ seqOracle O₂`. -/
 theorem IsCESSupergaleIn.of_turingReducible {O₁ O₂ : ℕ → Bool} {s : ℝ} {d : List Bool → ℝ}
     (hred : seqOracle O₁ ≤ᵀ seqOracle O₂) (hd : IsCESSupergaleIn O₁ s d) :
     IsCESSupergaleIn O₂ s d := ⟨hd.1, hd.2.of_turingReducible hred⟩
+
 /-- `IsCESGaleIn` transfers upward along Turing reducibility `seqOracle O₁ ≤ᵀ seqOracle O₂`. -/
 theorem IsCESGaleIn.of_turingReducible {O₁ O₂ : ℕ → Bool} {s : ℝ} {d : List Bool → ℝ}
     (hred : seqOracle O₁ ≤ᵀ seqOracle O₂) (hd : IsCESGaleIn O₁ s d) :
@@ -810,16 +838,20 @@ theorem IsCESGaleIn.of_turingReducible {O₁ O₂ : ℕ → Bool} {s : ℝ} {d :
 `Filter.Tendsto (fun n : ℕ ↦ d (prefixWord X n)) Filter.atTop Filter.atTop`. -/
 @[expose] def StronglySucceedsOn (d : List Bool → ℝ) (X : ℕ → Bool) : Prop :=
   Filter.Tendsto (fun n : ℕ ↦ d (prefixWord X n)) Filter.atTop Filter.atTop
+
 /-- Definitional unfolding of `PaperLib.Computability.StronglySucceedsOn`. -/
 lemma stronglySucceedsOn_def (d : List Bool → ℝ) (X : ℕ → Bool) : StronglySucceedsOn d X =
     Filter.Tendsto (fun n : ℕ ↦ d (prefixWord X n)) Filter.atTop Filter.atTop := rfl
+
 /-- Logical characterization of `PaperLib.Computability.StronglySucceedsOn`. -/
 @[simp, grind =] lemma stronglySucceedsOn_iff {d : List Bool → ℝ} {X : ℕ → Bool} :
     StronglySucceedsOn d X ↔
       Filter.Tendsto (fun n : ℕ ↦ d (prefixWord X n)) Filter.atTop Filter.atTop := Iff.rfl
+
 /-- Strong success implies success (`Computability.SucceedsOn`). -/
 theorem StronglySucceedsOn.succeedsOn {d : List Bool → ℝ} {X : ℕ → Bool}
     (hd : StronglySucceedsOn d X) : SucceedsOn d X := fun B ↦ (Filter.tendsto_atTop.mp hd B).exists
+
 /-- Positive constant-multiple domination preserves `PaperLib.Computability.StronglySucceedsOn`. -/
 theorem StronglySucceedsOn.mono_const_mul {d₁ d₂ : List Bool → ℝ} {X : ℕ → Bool}
     (h : StronglySucceedsOn d₁ X) {c : ℝ} (hc : 0 < c)
@@ -827,6 +859,7 @@ theorem StronglySucceedsOn.mono_const_mul {d₁ d₂ : List Bool → ℝ} {X : �
   rw [stronglySucceedsOn_iff, Filter.tendsto_atTop] at h ⊢; intro B
   exact (h (B / c)).mono fun n hn ↦ ((mul_div_cancel₀ B hc.ne').symm.trans_le
     (mul_le_mul_of_nonneg_left hn hc.le)).trans (hle (prefixWord X n))
+
 /-- Pointwise domination preserves `PaperLib.Computability.StronglySucceedsOn`. -/
 theorem StronglySucceedsOn.mono {d₁ d₂ : List Bool → ℝ} {X : ℕ → Bool}
     (h : StronglySucceedsOn d₁ X) (hle : ∀ σ : List Bool, d₁ σ ≤ d₂ σ) :
@@ -893,19 +926,23 @@ equally between the two children `σ ++ [false]` and `σ ++ [true]`. -/
     (fun b w ih ↦ d (w.reverse ++ [b]) +
       ((2 : ℝ) ^ s * ih - d (w.reverse ++ [false]) - d (w.reverse ++ [true])) / 2)
     σ.reverse
+
 /-- Definitional unfolding of `PaperLib.Computability.galeLift`. -/
 lemma galeLift_def (s : ℝ) (d : List Bool → ℝ) (σ : List Bool) : galeLift s d σ = List.rec (d [])
     (fun b w ih ↦ d (w.reverse ++ [b]) +
       ((2 : ℝ) ^ s * ih - d (w.reverse ++ [false]) - d (w.reverse ++ [true])) / 2)
     σ.reverse := rfl
+
 /-- At the empty word `[]`, `PaperLib.Computability.galeLift s d []` equals `d []`. -/
 @[simp, grind =] lemma galeLift_nil (s : ℝ) (d : List Bool → ℝ) : galeLift s d [] = d [] := rfl
+
 /-- Step recurrence for `PaperLib.Computability.galeLift s d (σ ++ [b])`. -/
 @[simp, grind =] lemma galeLift_append_singleton (s : ℝ) (d : List Bool → ℝ)
     (σ : List Bool) (b : Bool) :
     galeLift s d (σ ++ [b]) = d (σ ++ [b]) +
       ((2 : ℝ) ^ s * galeLift s d σ - d (σ ++ [false]) - d (σ ++ [true])) / 2 := by
   simp [galeLift]
+
 /-- For every $s$-supergale `d`, `galeLift s d` pointwise dominates `d` and is an $s$-gale. -/
 theorem IsSSupergale.le_and_isSGale_galeLift {s : ℝ} {d : List Bool → ℝ} (hd : IsSSupergale s d) :
     (∀ σ, d σ ≤ galeLift s d σ) ∧ IsSGale s (galeLift s d) := by
@@ -917,12 +954,15 @@ theorem IsSSupergale.le_and_isSGale_galeLift {s : ℝ} {d : List Bool → ℝ} (
       linarith [hd.step_le σ, mul_le_mul_of_nonneg_left ih (Real.rpow_nonneg zero_le_two s)]
   refine ⟨hle, ⟨fun σ ↦ (hd.nonneg σ).trans (hle σ), fun σ ↦ ?_⟩⟩
   rw [galeLift_append_singleton, galeLift_append_singleton]; ring
+
 /-- `PaperLib.Computability.galeLift s d` pointwise dominates any $s$-supergale `d`. -/
 theorem IsSSupergale.le_galeLift {s : ℝ} {d : List Bool → ℝ} (hd : IsSSupergale s d)
     (σ : List Bool) : d σ ≤ galeLift s d σ := hd.le_and_isSGale_galeLift.1 σ
+
 /-- `PaperLib.Computability.galeLift s d` is an $s$-gale for every $s$-supergale `d`. -/
 theorem IsSSupergale.isSGale_galeLift {s : ℝ} {d : List Bool → ℝ} (hd : IsSSupergale s d) :
     IsSGale s (galeLift s d) := hd.le_and_isSGale_galeLift.2
+
 /-- Every $s$-supergale is pointwise dominated by an $s$-gale. -/
 theorem IsSSupergale.exists_isSGale_dominating {s : ℝ} {d : List Bool → ℝ} (hd : IsSSupergale s d) :
     ∃ d' : List Bool → ℝ, IsSGale s d' ∧ ∀ σ, d σ ≤ d' σ :=

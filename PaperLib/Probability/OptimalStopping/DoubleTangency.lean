@@ -61,6 +61,7 @@ variable {Hl : ℝ → ℝ} {Hr : ℝ → ℝ → ℝ}
 points `y₁ < y₂`: matching slopes and tangent chord meeting `(y₂, Hr y₂ c)`. -/
 def IsDoubleTangency (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) (c y₁ y₂ : ℝ) : Prop :=
   y₁ < y₂ ∧ deriv Hl y₁ = deriv (Hr · c) y₂ ∧ Hr y₂ c - Hl y₁ = (y₂ - y₁) * deriv Hl y₁
+
 theorem isDoubleTangency_def (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) (c y₁ y₂ : ℝ) :
     IsDoubleTangency Hl Hr c y₁ y₂ ↔
       y₁ < y₂ ∧ deriv Hl y₁ = deriv (Hr · c) y₂ ∧ Hr y₂ c - Hl y₁ = (y₂ - y₁) * deriv Hl y₁ :=
@@ -69,14 +70,21 @@ theorem isDoubleTangency_def (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) (c y�
 namespace IsDoubleTangency
 variable {c y₁ y₂ : ℝ}
 theorem lt (h : IsDoubleTangency Hl Hr c y₁ y₂) : y₁ < y₂ := h.1
+
 theorem ne (h : IsDoubleTangency Hl Hr c y₁ y₂) : y₁ ≠ y₂ := h.1.ne
+
 theorem sub_pos (h : IsDoubleTangency Hl Hr c y₁ y₂) : 0 < y₂ - y₁ := _root_.sub_pos.mpr h.1
+
 theorem sub_ne_zero (h : IsDoubleTangency Hl Hr c y₁ y₂) : y₂ - y₁ ≠ 0 := h.sub_pos.ne'
+
 theorem deriv_eq (h : IsDoubleTangency Hl Hr c y₁ y₂) : deriv Hl y₁ = deriv (Hr · c) y₂ := h.2.1
+
 theorem chord_eq (h : IsDoubleTangency Hl Hr c y₁ y₂) :
     Hr y₂ c - Hl y₁ = (y₂ - y₁) * deriv Hl y₁ := h.2.2
+
 theorem chord_value_eq (h : IsDoubleTangency Hl Hr c y₁ y₂) :
     Hr y₂ c = Hl y₁ + (y₂ - y₁) * deriv Hl y₁ := by linarith [h.chord_eq]
+
 theorem slope_eq (h : IsDoubleTangency Hl Hr c y₁ y₂) :
     (Hr y₂ c - Hl y₁) / (y₂ - y₁) = deriv Hl y₁ := by
   rw [h.chord_eq, mul_div_cancel_left₀ _ h.sub_ne_zero]
@@ -92,20 +100,25 @@ theorem isDoubleTangency_congr {Hl₁ Hl₂ : ℝ → ℝ} {Hr₁ Hr₂ : ℝ �
 noncomputable def doubleTangencyResidual (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ :=
   (deriv Hl p.2.1 - deriv (Hr · p.1) p.2.2,
     Hr p.2.2 p.1 - Hl p.2.1 - (p.2.2 - p.2.1) * deriv Hl p.2.1)
+
 theorem doubleTangencyResidual_def (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) :
     doubleTangencyResidual Hl Hr = fun p ↦ (deriv Hl p.2.1 - deriv (Hr · p.1) p.2.2,
       Hr p.2.2 p.1 - Hl p.2.1 - (p.2.2 - p.2.1) * deriv Hl p.2.1) := rfl
+
 @[simp] theorem doubleTangencyResidual_apply (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) (p : ℝ × ℝ × ℝ) :
     doubleTangencyResidual Hl Hr p = (deriv Hl p.2.1 - deriv (Hr · p.1) p.2.2,
       Hr p.2.2 p.1 - Hl p.2.1 - (p.2.2 - p.2.1) * deriv Hl p.2.1) := rfl
+
 theorem doubleTangencyResidual_eq_zero_iff {c y₁ y₂ : ℝ} :
     doubleTangencyResidual Hl Hr (c, (y₁, y₂)) = 0 ↔
       deriv Hl y₁ = deriv (Hr · c) y₂ ∧ Hr y₂ c - Hl y₁ = (y₂ - y₁) * deriv Hl y₁ := by
   simp [Prod.ext_iff, sub_eq_zero]
+
 /-- Double tangency holds iff `y₁ < y₂` and the residual vanishes at `(c, (y₁, y₂))`. -/
 theorem isDoubleTangency_iff_residual_eq_zero {c y₁ y₂ : ℝ} :
     IsDoubleTangency Hl Hr c y₁ y₂ ↔ y₁ < y₂ ∧ doubleTangencyResidual Hl Hr (c, (y₁, y₂)) = 0 := by
   rw [isDoubleTangency_def, doubleTangencyResidual_eq_zero_iff]
+
 theorem IsDoubleTangency.residual_eq_zero {c y₁ y₂ : ℝ} (h : IsDoubleTangency Hl Hr c y₁ y₂) :
     doubleTangencyResidual Hl Hr (c, (y₁, y₂)) = 0 := (isDoubleTangency_iff_residual_eq_zero.mp h).2
 end Predicate
@@ -119,8 +132,10 @@ open ContinuousLinearMap (fst snd)
 residual, where `a = Hl''(y₁)`, `b = ∂_yy Hr(y₂, c)`, and `d = y₂ - y₁`. -/
 def doubleTangencyJacobian (a b d : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   (a • fst ℝ ℝ ℝ - b • snd ℝ ℝ ℝ).prod ((-(d * a)) • fst ℝ ℝ ℝ)
+
 theorem doubleTangencyJacobian_def (a b d : ℝ) : doubleTangencyJacobian a b d =
     (a • fst ℝ ℝ ℝ - b • snd ℝ ℝ ℝ).prod ((-(d * a)) • fst ℝ ℝ ℝ) := rfl
+
 @[simp] theorem doubleTangencyJacobian_apply (a b d : ℝ) (δ : ℝ × ℝ) :
     doubleTangencyJacobian a b d δ = (a * δ.1 - b * δ.2, -(d * a) * δ.1) := by
   simp [doubleTangencyJacobian]
@@ -128,8 +143,10 @@ theorem doubleTangencyJacobian_def (a b d : ℝ) : doubleTangencyJacobian a b d 
 /-- Explicit inverse of `doubleTangencyJacobian a b d` when `a ≠ 0`, `b ≠ 0`, and `d ≠ 0`. -/
 noncomputable def doubleTangencyJacobianInv (a b d : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   ((-(d * a)⁻¹) • snd ℝ ℝ ℝ).prod ((-b⁻¹) • fst ℝ ℝ ℝ - (d * b)⁻¹ • snd ℝ ℝ ℝ)
+
 theorem doubleTangencyJacobianInv_def (a b d : ℝ) : doubleTangencyJacobianInv a b d =
     ((-(d * a)⁻¹) • snd ℝ ℝ ℝ).prod ((-b⁻¹) • fst ℝ ℝ ℝ - (d * b)⁻¹ • snd ℝ ℝ ℝ) := rfl
+
 @[simp] theorem doubleTangencyJacobianInv_apply (a b d : ℝ) (u : ℝ × ℝ) :
     doubleTangencyJacobianInv a b d u = (-(d * a)⁻¹ * u.2, -b⁻¹ * u.1 - (d * b)⁻¹ * u.2) := by
   simp [doubleTangencyJacobianInv]
@@ -140,10 +157,12 @@ include ha hb hd
 theorem doubleTangencyJacobianInv_apply_div (u : ℝ × ℝ) :
     doubleTangencyJacobianInv a b d u = (-u.2 / (d * a), -(d * u.1 + u.2) / (d * b)) := by
   simp only [doubleTangencyJacobianInv_apply]; exact Prod.ext (by field_simp) (by field_simp; ring)
+
 theorem doubleTangencyJacobian_left_inv :
     Function.LeftInverse (doubleTangencyJacobianInv a b d) (doubleTangencyJacobian a b d) := by
   intro δ; simp only [doubleTangencyJacobianInv_apply, doubleTangencyJacobian_apply]
   exact Prod.ext (by field_simp) (by field_simp; ring)
+
 theorem doubleTangencyJacobian_right_inv :
     Function.RightInverse (doubleTangencyJacobianInv a b d) (doubleTangencyJacobian a b d) := by
   intro u; simp only [doubleTangencyJacobianInv_apply, doubleTangencyJacobian_apply]
@@ -162,12 +181,15 @@ theorem doubleTangencyJacobianEquiv_def : doubleTangencyJacobianEquiv a b d ha h
     ContinuousLinearEquiv.equivOfInverse (doubleTangencyJacobian a b d)
       (doubleTangencyJacobianInv a b d) (doubleTangencyJacobian_left_inv ha hb hd)
       (doubleTangencyJacobian_right_inv ha hb hd) := rfl
+
 @[simp] theorem coe_doubleTangencyJacobianEquiv :
     (doubleTangencyJacobianEquiv a b d ha hb hd : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) =
       doubleTangencyJacobian a b d := ContinuousLinearMap.ext fun _ ↦ rfl
+
 @[simp] theorem doubleTangencyJacobianEquiv_apply (δ : ℝ × ℝ) :
     doubleTangencyJacobianEquiv a b d ha hb hd δ = (a * δ.1 - b * δ.2, -(d * a) * δ.1) := by
   simp [doubleTangencyJacobianEquiv]
+
 @[simp] theorem doubleTangencyJacobianEquiv_symm_apply (u : ℝ × ℝ) :
     (doubleTangencyJacobianEquiv a b d ha hb hd).symm u =
       (-(d * a)⁻¹ * u.2, -b⁻¹ * u.1 - (d * b)⁻¹ * u.2) := by simp [doubleTangencyJacobianEquiv]
@@ -466,11 +488,13 @@ theorem leftContact_deriv_neg_iff (ha : 0 < deriv (deriv Hl) (y₁ c)) :
     y₁' < 0 ↔ deriv (Hr (y₂ c)) c < 0 := by
   rw [hasDerivAt_leftContact_eq hy₁ hy₂ hdt_near hHl₁ hHl₂ hHr ha.ne',
     div_lt_iff₀ (mul_pos hdt_near.self_of_nhds.sub_pos ha), zero_mul]
+
 /-- When `Hl''(y₁ c) > 0`, `y₁' ≤ 0` iff `∂_c Hr(y₂ c, c) ≤ 0`. -/
 theorem leftContact_deriv_nonpos_iff (ha : 0 < deriv (deriv Hl) (y₁ c)) :
     y₁' ≤ 0 ↔ deriv (Hr (y₂ c)) c ≤ 0 := by
   rw [hasDerivAt_leftContact_eq hy₁ hy₂ hdt_near hHl₁ hHl₂ hHr ha.ne',
     div_le_iff₀ (mul_pos hdt_near.self_of_nhds.sub_pos ha), zero_mul]
+
 /-- When `Hl''(y₁ c) > 0`, `0 < y₁'` iff `0 < ∂_c Hr(y₂ c, c)`. -/
 theorem leftContact_deriv_pos_iff (ha : 0 < deriv (deriv Hl) (y₁ c)) :
     0 < y₁' ↔ 0 < deriv (Hr (y₂ c)) c := by
@@ -523,6 +547,7 @@ section Envelope
 `Hl y₁ + (y - y₁) * deriv Hl y₁` for `y₁ < y < y₂`, and `Hr y c` for `y₂ ≤ y` (when `y₁ < y₂`). -/
 noncomputable def doubleTangencyEnvelope (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) (y₁ y₂ c y : ℝ) : ℝ :=
   if y ≤ y₁ then Hl y else if y < y₂ then Hl y₁ + (y - y₁) * deriv Hl y₁ else Hr y c
+
 theorem doubleTangencyEnvelope_def (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) (y₁ y₂ c y : ℝ) :
     doubleTangencyEnvelope Hl Hr y₁ y₂ c y =
       if y ≤ y₁ then Hl y else if y < y₂ then Hl y₁ + (y - y₁) * deriv Hl y₁ else Hr y c := rfl
@@ -531,6 +556,7 @@ theorem doubleTangencyEnvelope_def (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ)
 constant slope `deriv Hl y₁` on `(y₁, y₂)`, and `deriv (Hr · c) y` for `y₂ ≤ y`. -/
 noncomputable def doubleTangencyEnvelopeDeriv (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) (y₁ y₂ c y : ℝ) : ℝ :=
   if y ≤ y₁ then deriv Hl y else if y < y₂ then deriv Hl y₁ else deriv (Hr · c) y
+
 theorem doubleTangencyEnvelopeDeriv_def (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) (y₁ y₂ c y : ℝ) :
     doubleTangencyEnvelopeDeriv Hl Hr y₁ y₂ c y =
       if y ≤ y₁ then deriv Hl y else if y < y₂ then deriv Hl y₁ else deriv (Hr · c) y := rfl
@@ -540,16 +566,21 @@ variable {Hl : ℝ → ℝ} {Hr : ℝ → ℝ → ℝ} {y₁ y₂ c y : ℝ}
 theorem doubleTangencyEnvelope_eq_left (hy : y ≤ y₁) :
     doubleTangencyEnvelope Hl Hr y₁ y₂ c y = Hl y := by
   simp only [doubleTangencyEnvelope_def, ite_eq_left_iff]; exact fun h ↦ absurd hy h
+
 @[simp] theorem doubleTangencyEnvelope_at_left (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) (y₁ y₂ c : ℝ) :
     doubleTangencyEnvelope Hl Hr y₁ y₂ c y₁ = Hl y₁ := doubleTangencyEnvelope_eq_left le_rfl
+
 theorem doubleTangencyEnvelope_eq_chord (h1 : y₁ < y) (h2 : y < y₂) :
     doubleTangencyEnvelope Hl Hr y₁ y₂ c y = Hl y₁ + (y - y₁) * deriv Hl y₁ := by
   simp [doubleTangencyEnvelope_def, not_le.mpr h1, h2]
+
 theorem doubleTangencyEnvelope_eq_right (h12 : y₁ < y₂) (hy : y₂ ≤ y) :
     doubleTangencyEnvelope Hl Hr y₁ y₂ c y = Hr y c := by
   simp [doubleTangencyEnvelope_def, not_le.mpr (lt_of_lt_of_le h12 hy), not_lt.mpr hy]
+
 theorem doubleTangencyEnvelope_at_right (h12 : y₁ < y₂) :
     doubleTangencyEnvelope Hl Hr y₁ y₂ c y₂ = Hr y₂ c := doubleTangencyEnvelope_eq_right h12 le_rfl
+
 theorem doubleTangencyEnvelope_eq_chord_of_mem_Icc
     (hdt : IsDoubleTangency Hl Hr c y₁ y₂) (hy : y ∈ Set.Icc y₁ y₂) :
     doubleTangencyEnvelope Hl Hr y₁ y₂ c y = Hl y₁ + (y - y₁) * deriv Hl y₁ := by
@@ -561,15 +592,19 @@ theorem doubleTangencyEnvelope_eq_chord_of_mem_Icc
 theorem doubleTangencyEnvelopeDeriv_eq_left (hy : y ≤ y₁) :
     doubleTangencyEnvelopeDeriv Hl Hr y₁ y₂ c y = deriv Hl y := by
   simp only [doubleTangencyEnvelopeDeriv_def, ite_eq_left_iff]; exact fun h ↦ absurd hy h
+
 @[simp] theorem doubleTangencyEnvelopeDeriv_at_left (Hl : ℝ → ℝ) (Hr : ℝ → ℝ → ℝ) (y₁ y₂ c : ℝ) :
     doubleTangencyEnvelopeDeriv Hl Hr y₁ y₂ c y₁ = deriv Hl y₁ :=
   doubleTangencyEnvelopeDeriv_eq_left le_rfl
+
 theorem doubleTangencyEnvelopeDeriv_eq_chord (h1 : y₁ < y) (h2 : y < y₂) :
     doubleTangencyEnvelopeDeriv Hl Hr y₁ y₂ c y = deriv Hl y₁ := by
   simp [doubleTangencyEnvelopeDeriv_def, not_le.mpr h1, h2]
+
 theorem doubleTangencyEnvelopeDeriv_eq_right (h12 : y₁ < y₂) (hy : y₂ ≤ y) :
     doubleTangencyEnvelopeDeriv Hl Hr y₁ y₂ c y = deriv (Hr · c) y := by
   simp [doubleTangencyEnvelopeDeriv_def, not_le.mpr (lt_of_lt_of_le h12 hy), not_lt.mpr hy]
+
 theorem doubleTangencyEnvelopeDeriv_eq_chord_of_mem_Icc
     (hdt : IsDoubleTangency Hl Hr c y₁ y₂) (hy : y ∈ Set.Icc y₁ y₂) :
     doubleTangencyEnvelopeDeriv Hl Hr y₁ y₂ c y = deriv Hl y₁ := by
@@ -663,6 +698,7 @@ theorem continuous_deriv_doubleTangencyEnvelope :
   rw [show deriv (doubleTangencyEnvelope Hl Hr y₁ y₂ c) = doubleTangencyEnvelopeDeriv Hl Hr y₁ y₂ c
     from funext fun z ↦ deriv_doubleTangencyEnvelope hdt (hHl z) (hHr z)]
   exact continuous_doubleTangencyEnvelopeDeriv hdt hHl' hHr'
+
 /-- Global `C^1` smooth-fit regularity of the double-tangency chord envelope. -/
 theorem contDiff_one_doubleTangencyEnvelope : ContDiff ℝ 1 (doubleTangencyEnvelope Hl Hr y₁ y₂ c) :=
   contDiff_one_iff_deriv.mpr

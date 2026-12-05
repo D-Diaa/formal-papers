@@ -90,10 +90,13 @@ variable {V : Type u} {R : Type v}
 /-- Total vertex weight of a directed walk `p` in `D`, summing `w` over `p.vertices`. -/
 @[expose] def walkVertexWeight (D : Digraph V) [AddCommMonoid R] (w : V → R) {s t : V}
     (p : TauCeti.ArrowWalk D.AdjHom s t) : R := (p.vertices.map w).sum
+
 lemma walkVertexWeight_def (D : Digraph V) [AddCommMonoid R] (w : V → R) {s t : V}
     (p : TauCeti.ArrowWalk D.AdjHom s t) : D.walkVertexWeight w p = (p.vertices.map w).sum := rfl
+
 @[simp, grind =] theorem walkVertexWeight_nil (D : Digraph V) [AddCommMonoid R] (w : V → R)
     (s : V) : D.walkVertexWeight w (.nil s) = w s := by simp [walkVertexWeight_def]
+
 @[simp, grind =] theorem walkVertexWeight_cons (D : Digraph V) [AddCommMonoid R] (w : V → R)
     {s u v : V} (p : TauCeti.ArrowWalk D.AdjHom s u) (e : D.AdjHom u v) :
     D.walkVertexWeight w (p.cons e) = D.walkVertexWeight w p + w v := by simp [walkVertexWeight_def]
@@ -122,15 +125,19 @@ theorem walkVertexWeight_nonneg (D : Digraph V) [AddCommMonoid R] [Preorder R] [
 @[expose] def mapArrowWalkOfLe {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {s t : V}
     (p : TauCeti.ArrowWalk D₁.AdjHom s t) : TauCeti.ArrowWalk D₂.AdjHom s t :=
   Hom.mapArrowWalk ⟨id, @hle⟩ p
+
 lemma mapArrowWalkOfLe_def {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {s t : V}
     (p : TauCeti.ArrowWalk D₁.AdjHom s t) :
     mapArrowWalkOfLe hle p = Hom.mapArrowWalk ⟨id, @hle⟩ p := rfl
+
 @[simp] theorem length_mapArrowWalkOfLe {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {s t : V}
     (p : TauCeti.ArrowWalk D₁.AdjHom s t) : (mapArrowWalkOfLe hle p).length = p.length :=
   Hom.length_mapArrowWalk ⟨id, @hle⟩ p
+
 @[simp] theorem vertices_mapArrowWalkOfLe {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {s t : V}
     (p : TauCeti.ArrowWalk D₁.AdjHom s t) : (mapArrowWalkOfLe hle p).vertices = p.vertices :=
   (Hom.vertices_mapArrowWalk ⟨id, @hle⟩ p).trans (List.map_id _)
+
 @[simp] theorem walkVertexWeight_mapArrowWalkOfLe {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂)
     [AddCommMonoid R] (w : V → R) {s t : V} (p : TauCeti.ArrowWalk D₁.AdjHom s t) :
     D₂.walkVertexWeight w (mapArrowWalkOfLe hle p) = D₁.walkVertexWeight w p := by
@@ -212,10 +219,12 @@ weight dominates that of every directed walk from `s` to `t` in `D`. -/
 @[expose] def IsCriticalWalk (D : Digraph V) [AddCommMonoid R] [Preorder R] (w : V → R) {s t : V}
     (p : TauCeti.ArrowWalk D.AdjHom s t) : Prop :=
   ∀ q : TauCeti.ArrowWalk D.AdjHom s t, D.walkVertexWeight w q ≤ D.walkVertexWeight w p
+
 lemma isCriticalWalk_def (D : Digraph V) [AddCommMonoid R] [Preorder R] (w : V → R) {s t : V}
     (p : TauCeti.ArrowWalk D.AdjHom s t) :
     D.IsCriticalWalk w p =
       ∀ q : TauCeti.ArrowWalk D.AdjHom s t, D.walkVertexWeight w q ≤ D.walkVertexWeight w p := rfl
+
 theorem isCriticalWalk_iff {D : Digraph V} [AddCommMonoid R] [Preorder R]
     {w : V → R} {s t : V} {p : TauCeti.ArrowWalk D.AdjHom s t} :
     D.IsCriticalWalk w p ↔
@@ -380,16 +389,21 @@ of `D` if every directed arc `D.Adj U[i] U[j]` satisfies `i < j`. -/
 @[expose] def IsTopologicalOrder (D : Digraph V) (U : List V) : Prop :=
   U.Nodup ∧ (∀ v : V, v ∈ U) ∧
     ∀ ⦃i j : ℕ⦄ (hi : i < U.length) (hj : j < U.length), D.Adj U[i] U[j] → i < j
+
 lemma isTopologicalOrder_def (D : Digraph V) (U : List V) :
     D.IsTopologicalOrder U = (U.Nodup ∧ (∀ v : V, v ∈ U) ∧
       ∀ ⦃i j : ℕ⦄ (hi : i < U.length) (hj : j < U.length), D.Adj U[i] U[j] → i < j) := rfl
+
 theorem isTopologicalOrder_iff {D : Digraph V} {U : List V} :
     D.IsTopologicalOrder U ↔ U.Nodup ∧ (∀ v : V, v ∈ U) ∧
       ∀ ⦃i j : ℕ⦄ (hi : i < U.length) (hj : j < U.length), D.Adj U[i] U[j] → i < j := .rfl
+
 theorem IsTopologicalOrder.nodup {D : Digraph V} {U : List V} (hU : D.IsTopologicalOrder U) :
     U.Nodup := hU.1
+
 theorem IsTopologicalOrder.mem {D : Digraph V} {U : List V} (hU : D.IsTopologicalOrder U)
     (v : V) : v ∈ U := hU.2.1 v
+
 theorem IsTopologicalOrder.lt_of_adj {D : Digraph V} {U : List V} (hU : D.IsTopologicalOrder U)
     {i j : ℕ} (hi : i < U.length) (hj : j < U.length) (hadj : D.Adj U[i] U[j]) : i < j :=
   hU.2.2 hi hj hadj
@@ -434,10 +448,13 @@ theorem isAcyclic_iff_exists_isTopologicalOrder [Finite V] {D : Digraph V} :
 /-- Initial vertex-distance table from `s`, setting `d s = (w s : WithBot R)` and `⊥` elsewhere. -/
 @[expose] def topoInitDist [DecidableEq V] (w : V → R) (s : V) : V → WithBot R :=
   fun v ↦ if v = s then ((w s : R) : WithBot R) else ⊥
+
 lemma topoInitDist_def [DecidableEq V] (w : V → R) (s : V) :
     topoInitDist w s = fun v ↦ if v = s then ((w s : R) : WithBot R) else ⊥ := rfl
+
 @[simp, grind =] theorem topoInitDist_self [DecidableEq V] (w : V → R) (s : V) :
     topoInitDist w s s = ((w s : R) : WithBot R) := by simp [topoInitDist_def]
+
 @[simp] theorem topoInitDist_of_ne [DecidableEq V] (w : V → R) {s v : V} (hne : v ≠ s) :
     topoInitDist w s v = ⊥ := by simp [topoInitDist_def, hne]
 
@@ -447,14 +464,17 @@ lemma topoInitDist_def [DecidableEq V] (w : V → R) (s : V) :
     (d : V → WithBot R) (u : V) : V → WithBot R :=
   have := Classical.decPred (D.Adj u)
   fun v ↦ if D.Adj u v then max (d v) (d u + ((w v : R) : WithBot R)) else d v
+
 lemma topoRelaxStep_def (D : Digraph V) [Add R] [LinearOrder R] (w : V → R)
     (d : V → WithBot R) (u : V) : D.topoRelaxStep w d u =
       have := Classical.decPred (D.Adj u)
       fun v ↦ if D.Adj u v then max (d v) (d u + ((w v : R) : WithBot R)) else d v := rfl
+
 @[simp] theorem topoRelaxStep_of_adj (D : Digraph V) [Add R] [LinearOrder R] (w : V → R)
     (d : V → WithBot R) {u v : V} (h : D.Adj u v) :
     D.topoRelaxStep w d u v = max (d v) (d u + ((w v : R) : WithBot R)) := by
   classical simp [topoRelaxStep, h]
+
 @[simp] theorem topoRelaxStep_of_not_adj (D : Digraph V) [Add R] [LinearOrder R] (w : V → R)
     (d : V → WithBot R) {u v : V} (h : ¬ D.Adj u v) : D.topoRelaxStep w d u v = d v := by
   classical simp [topoRelaxStep, h]
@@ -463,11 +483,14 @@ lemma topoRelaxStep_def (D : Digraph V) [Add R] [LinearOrder R] (w : V → R)
 @[expose] noncomputable def topoLongestDist [DecidableEq V] (D : Digraph V) [Add R] [LinearOrder R]
     (w : V → R) (s : V) (U : List V) : V → WithBot R :=
   U.foldl (D.topoRelaxStep w) (topoInitDist w s)
+
 lemma topoLongestDist_def [DecidableEq V] (D : Digraph V) [Add R] [LinearOrder R]
     (w : V → R) (s : V) (U : List V) :
     D.topoLongestDist w s U = U.foldl (D.topoRelaxStep w) (topoInitDist w s) := rfl
+
 @[simp] theorem topoLongestDist_nil [DecidableEq V] (D : Digraph V) [Add R] [LinearOrder R]
     (w : V → R) (s : V) : D.topoLongestDist w s [] = topoInitDist w s := rfl
+
 @[simp] theorem topoLongestDist_cons [DecidableEq V] (D : Digraph V) [Add R] [LinearOrder R]
     (w : V → R) (s u : V) (U : List V) : D.topoLongestDist w s (u :: U) =
       U.foldl (D.topoRelaxStep w) (D.topoRelaxStep w (topoInitDist w s) u) := rfl
@@ -559,14 +582,17 @@ the tail weight `w u` via `d v ↦ max (d v) (d u + (w u : WithBot R))`. -/
     (d : V → WithBot R) (u : V) : V → WithBot R :=
   have := Classical.decPred (D.Adj u)
   fun v ↦ if D.Adj u v then max (d v) (d u + ((w u : R) : WithBot R)) else d v
+
 lemma topoTailRelaxStep_def (D : Digraph V) [Add R] [LinearOrder R] (w : V → R)
     (d : V → WithBot R) (u : V) : D.topoTailRelaxStep w d u =
       have := Classical.decPred (D.Adj u)
       fun v ↦ if D.Adj u v then max (d v) (d u + ((w u : R) : WithBot R)) else d v := rfl
+
 @[simp] theorem topoTailRelaxStep_of_adj (D : Digraph V) [Add R] [LinearOrder R] (w : V → R)
     (d : V → WithBot R) {u v : V} (h : D.Adj u v) :
     D.topoTailRelaxStep w d u v = max (d v) (d u + ((w u : R) : WithBot R)) := by
   classical simp [topoTailRelaxStep, h]
+
 @[simp] theorem topoTailRelaxStep_of_not_adj (D : Digraph V) [Add R] [LinearOrder R] (w : V → R)
     (d : V → WithBot R) {u v : V} (h : ¬ D.Adj u v) : D.topoTailRelaxStep w d u v = d v := by
   classical simp [topoTailRelaxStep, h]
@@ -576,6 +602,7 @@ lemma topoTailRelaxStep_def (D : Digraph V) [Add R] [LinearOrder R] (w : V → R
 @[expose] noncomputable def topoTailLongestDist [DecidableEq V] (D : Digraph V) [AddZeroClass R]
     [LinearOrder R] (w : V → R) (s : V) (U : List V) : V → WithBot R :=
   U.foldl (D.topoTailRelaxStep w) (fun v ↦ if v = s then ((0 : R) : WithBot R) else ⊥)
+
 lemma topoTailLongestDist_def [DecidableEq V] (D : Digraph V) [AddZeroClass R] [LinearOrder R]
     (w : V → R) (s : V) (U : List V) : D.topoTailLongestDist w s U =
       U.foldl (D.topoTailRelaxStep w) (fun v ↦ if v = s then ((0 : R) : WithBot R) else ⊥) := rfl

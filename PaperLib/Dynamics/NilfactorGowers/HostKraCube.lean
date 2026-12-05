@@ -78,14 +78,17 @@ def IsFactorSubSigmaAlgebra (m : MeasurableSpace X) [m₀ : MeasurableSpace X]
     (μ : Measure X) (T : X → X) : Prop :=
   m ≤ m₀ ∧ (∀ A, MeasurableSet[m] A → ∃ B, MeasurableSet[m] B ∧ (T ⁻¹' A : Set X) =ᵐ[μ] B) ∧
     (∀ A, MeasurableSet[m] A → ∃ B, MeasurableSet[m] B ∧ A =ᵐ[μ] (T ⁻¹' B : Set X))
+
 lemma isFactorSubSigmaAlgebra_def (m : MeasurableSpace X) [m₀ : MeasurableSpace X] (μ : Measure X)
     (T : X → X) : IsFactorSubSigmaAlgebra m μ T = (m ≤ m₀ ∧
       (∀ A, MeasurableSet[m] A → ∃ B, MeasurableSet[m] B ∧ (T ⁻¹' A : Set X) =ᵐ[μ] B) ∧
       (∀ A, MeasurableSet[m] A → ∃ B, MeasurableSet[m] B ∧ A =ᵐ[μ] (T ⁻¹' B : Set X))) := rfl
+
 @[simp, grind =] lemma isFactorSubSigmaAlgebra_iff (m : MeasurableSpace X) [m₀ : MeasurableSpace X]
     (μ : Measure X) (T : X → X) : IsFactorSubSigmaAlgebra m μ T ↔ (m ≤ m₀ ∧
       (∀ A, MeasurableSet[m] A → ∃ B, MeasurableSet[m] B ∧ (T ⁻¹' A : Set X) =ᵐ[μ] B) ∧
       (∀ A, MeasurableSet[m] A → ∃ B, MeasurableSet[m] B ∧ A =ᵐ[μ] (T ⁻¹' B : Set X))) := Iff.rfl
+
 lemma IsFactorSubSigmaAlgebra.le {m : MeasurableSpace X} [m₀ : MeasurableSpace X]
     {μ : Measure X} {T : X → X} (h : IsFactorSubSigmaAlgebra m μ T) : m ≤ m₀ := h.1
 
@@ -124,6 +127,7 @@ private lemma exists_stronglyMeasurable_comp_simpleFunc {m : MeasurableSpace X}
     ext x; classical simp [SimpleFunc.coe_piecewise, Set.indicator_apply]]
   filter_upwards [hBae] with x hx
   by_cases hxs : x ∈ T ⁻¹' s <;> simp [hxs, hx.mp, mt hx.mpr]
+
 private lemma aestronglyMeasurable_comp_of_isFactorSubSigmaAlgebra {m : MeasurableSpace X}
     [m₀ : MeasurableSpace X] {μ : Measure X} {T : X → X} (hm : IsFactorSubSigmaAlgebra m μ T)
     {g : X → ℂ} (hg : StronglyMeasurable[m] g) : @AEStronglyMeasurable X ℂ _ m m₀ (g ∘ T) μ := by
@@ -216,11 +220,14 @@ noncomputable def multipleErgodicAverage [MeasurableSpace X] (T : X ≃ᵐ X) {k
     (c : Fin k → ℤ) (f : Fin k → X → ℂ) (N : ℕ) (x : X) : ℂ :=
   if N = 0 then 0
   else ((N : ℂ)⁻¹) * ∑ n ∈ Finset.range N, ∏ j : Fin k, f j ((T.toEquiv ^ (c j * (n : ℤ))) x)
+
 lemma multipleErgodicAverage_def [MeasurableSpace X] (T : X ≃ᵐ X) {k : ℕ} (c : Fin k → ℤ)
     (f : Fin k → X → ℂ) (N : ℕ) (x : X) : multipleErgodicAverage T c f N x = if N = 0 then 0 else
       ((N : ℂ)⁻¹) * ∑ n ∈ Finset.range N, ∏ j : Fin k, f j ((T.toEquiv ^ (c j * (n : ℤ))) x) := rfl
+
 @[simp, grind =] lemma multipleErgodicAverage_zero [MeasurableSpace X] (T : X ≃ᵐ X) {k : ℕ}
     (c : Fin k → ℤ) (f : Fin k → X → ℂ) (x : X) : multipleErgodicAverage T c f 0 x = 0 := rfl
+
 lemma multipleErgodicAverage_of_ne_zero [MeasurableSpace X] (T : X ≃ᵐ X) {k : ℕ} (c : Fin k → ℤ)
     (f : Fin k → X → ℂ) {N : ℕ} (hN : N ≠ 0) (x : X) : multipleErgodicAverage T c f N x =
       ((N : ℂ)⁻¹) * ∑ n ∈ Finset.range N, ∏ j : Fin k, f j ((T.toEquiv ^ (c j * (n : ℤ))) x) := by
@@ -269,12 +276,14 @@ def IsCharacteristicFactorL2 (m : MeasurableSpace X) [m₀ : MeasurableSpace X] 
     ∀ f : Fin k → X → ℂ, (∀ j : Fin k, MemLp (f j) ⊤ μ) →
       Tendsto (fun N : ℕ ↦ eLpNorm (fun x ↦ multipleErgodicAverage T c f N x -
         multipleErgodicAverage T c (fun j ↦ μ[f j | m]) N x) 2 μ) atTop (nhds 0)
+
 lemma isCharacteristicFactorL2_def (m : MeasurableSpace X) [m₀ : MeasurableSpace X] (μ : Measure X)
     (T : X ≃ᵐ X) {k : ℕ} (c : Fin k → ℤ) : IsCharacteristicFactorL2 m μ T c = (1 ≤ k ∧
       (∀ j : Fin k, c j ≠ 0) ∧ IsFactorSubSigmaAlgebra m μ T ∧ ∀ f : Fin k → X → ℂ,
       (∀ j : Fin k, MemLp (f j) ⊤ μ) → Tendsto (fun N : ℕ ↦ eLpNorm (fun x ↦
         multipleErgodicAverage T c f N x - multipleErgodicAverage T c (fun j ↦ μ[f j | m]) N x)
         2 μ) atTop (nhds 0)) := rfl
+
 @[simp, grind =] lemma isCharacteristicFactorL2_iff (m : MeasurableSpace X) [m₀ : MeasurableSpace X]
     (μ : Measure X) (T : X ≃ᵐ X) {k : ℕ} (c : Fin k → ℤ) : IsCharacteristicFactorL2 m μ T c ↔
       (1 ≤ k ∧ (∀ j : Fin k, c j ≠ 0) ∧ IsFactorSubSigmaAlgebra m μ T ∧ ∀ f : Fin k → X → ℂ,
@@ -289,6 +298,7 @@ private lemma zpow_addRight_one_zmodTwo (n : ℕ) (x : ZMod 2) :
   | succ n ih =>
     rw [Function.iterate_succ_apply', ih, MeasurableEquiv.coe_addRight, Nat.cast_succ]
     dsimp only; rw [add_assoc]
+
 private lemma integral_zmodTwo_uniform (g : ZMod 2 → ℂ) :
     ∫ x, g x ∂(ZMod.uniformMeasure 2) = (2⁻¹ : ℂ) * g 0 + (2⁻¹ : ℂ) * g 1 := by
   rw [ZMod.integral_uniformMeasure, Finset.expect_univ, ZMod.card,
@@ -374,10 +384,13 @@ variable {X : Type*}
 
 /-- Diagonal cube map $T^{[k]} : X^{\{0, 1\}^k} \to X^{\{0, 1\}^k}$ acting coordinatewise by $T$. -/
 def cubeDiagMap (T : X → X) (k : ℕ) (x : (Fin k → Bool) → X) : (Fin k → Bool) → X := fun ω ↦ T (x ω)
+
 lemma cubeDiagMap_def (T : X → X) (k : ℕ) (x : (Fin k → Bool) → X) :
     cubeDiagMap T k x = fun ω ↦ T (x ω) := rfl
+
 @[simp, grind =] lemma cubeDiagMap_apply (T : X → X) (k : ℕ) (x : (Fin k → Bool) → X)
     (ω : Fin k → Bool) : cubeDiagMap T k x ω = T (x ω) := rfl
+
 lemma measurable_cubeDiagMap [MeasurableSpace X] {T : X → X} (hT : Measurable T) (k : ℕ) :
     Measurable (cubeDiagMap T k) := Measurable.of_eval fun ω ↦ hT.comp (measurable_pi_apply ω)
 
@@ -391,24 +404,30 @@ def cubeDiagEquiv [MeasurableSpace X] (T : X ≃ᵐ X) (k : ℕ) :
   right_inv x := by ext ω; exact T.apply_symm_apply (x ω)
   measurable_toFun := measurable_cubeDiagMap T.measurable k
   measurable_invFun := measurable_cubeDiagMap T.symm.measurable k
+
 @[simp, grind =] lemma cubeDiagEquiv_apply [MeasurableSpace X] (T : X ≃ᵐ X) (k : ℕ)
     (x : (Fin k → Bool) → X) : cubeDiagEquiv T k x = cubeDiagMap T k x := rfl
+
 @[simp, grind =] lemma cubeDiagEquiv_symm_apply [MeasurableSpace X] (T : X ≃ᵐ X) (k : ℕ)
     (x : (Fin k → Bool) → X) : (cubeDiagEquiv T k).symm x = cubeDiagMap T.symm k x := rfl
 
 /-- Lower (`false`) face restriction $x_{\cdot, 0}$ of $x \in X^{\{0, 1\}^{k+1}}$. -/
 def cubeSliceFalse {k : ℕ} (x : (Fin (k + 1) → Bool) → X) (η : Fin k → Bool) : X :=
   x (Fin.snoc η false)
+
 lemma cubeSliceFalse_def {k : ℕ} (x : (Fin (k + 1) → Bool) → X) :
     cubeSliceFalse x = fun η ↦ x (Fin.snoc η false) := rfl
+
 @[simp, grind =] lemma cubeSliceFalse_apply {k : ℕ} (x : (Fin (k + 1) → Bool) → X)
     (η : Fin k → Bool) : cubeSliceFalse x η = x (Fin.snoc η false) := rfl
 
 /-- Upper (`true`) face restriction $x_{\cdot, 1}$ of $x \in X^{\{0, 1\}^{k+1}}$. -/
 def cubeSliceTrue {k : ℕ} (x : (Fin (k + 1) → Bool) → X) (η : Fin k → Bool) : X :=
   x (Fin.snoc η true)
+
 lemma cubeSliceTrue_def {k : ℕ} (x : (Fin (k + 1) → Bool) → X) :
     cubeSliceTrue x = fun η ↦ x (Fin.snoc η true) := rfl
+
 @[simp, grind =] lemma cubeSliceTrue_apply {k : ℕ} (x : (Fin (k + 1) → Bool) → X)
     (η : Fin k → Bool) : cubeSliceTrue x η = x (Fin.snoc η true) := rfl
 
@@ -417,20 +436,26 @@ $x \mapsto (x_{\cdot, 0}, x_{\cdot, 1})$. -/
 def cubeJoin {k : ℕ} (p : ((Fin k → Bool) → X) × ((Fin k → Bool) → X))
     (ω : Fin (k + 1) → Bool) : X :=
   if ω (Fin.last k) then p.2 (Fin.init ω) else p.1 (Fin.init ω)
+
 lemma cubeJoin_def {k : ℕ} (p : ((Fin k → Bool) → X) × ((Fin k → Bool) → X)) :
     cubeJoin p = fun ω ↦ if ω (Fin.last k) then p.2 (Fin.init ω) else p.1 (Fin.init ω) := rfl
+
 @[simp, grind =] lemma cubeJoin_snoc_false {k : ℕ}
     (p : ((Fin k → Bool) → X) × ((Fin k → Bool) → X)) (η : Fin k → Bool) :
     cubeJoin p (Fin.snoc η false) = p.1 η := by simp [cubeJoin]
+
 @[simp, grind =] lemma cubeJoin_snoc_true {k : ℕ}
     (p : ((Fin k → Bool) → X) × ((Fin k → Bool) → X)) (η : Fin k → Bool) :
     cubeJoin p (Fin.snoc η true) = p.2 η := by simp [cubeJoin]
+
 @[simp, grind =] lemma cubeSliceFalse_cubeJoin {k : ℕ}
     (p : ((Fin k → Bool) → X) × ((Fin k → Bool) → X)) : cubeSliceFalse (cubeJoin p) = p.1 :=
   funext (cubeJoin_snoc_false p)
+
 @[simp, grind =] lemma cubeSliceTrue_cubeJoin {k : ℕ}
     (p : ((Fin k → Bool) → X) × ((Fin k → Bool) → X)) : cubeSliceTrue (cubeJoin p) = p.2 :=
   funext (cubeJoin_snoc_true p)
+
 lemma measurable_cubeJoin [MeasurableSpace X] (k : ℕ) :
     Measurable (cubeJoin (X := X) (k := k)) := by
   refine Measurable.of_eval fun ω ↦ ?_
@@ -452,9 +477,11 @@ def cubeJoinMeasurableEquiv (X : Type*) [MeasurableSpace X] (k : ℕ) :
       measurable_pi_apply (X := fun _ : Fin (k + 1) → Bool ↦ X) (Fin.snoc η false)).prodMk
       (Measurable.of_eval fun η ↦
         measurable_pi_apply (X := fun _ : Fin (k + 1) → Bool ↦ X) (Fin.snoc η true))
+
 @[simp, grind =] lemma cubeJoinMeasurableEquiv_apply (X : Type*) [MeasurableSpace X] (k : ℕ)
     (p : ((Fin k → Bool) → X) × ((Fin k → Bool) → X)) :
     cubeJoinMeasurableEquiv X k p = cubeJoin p := rfl
+
 @[simp, grind =] lemma cubeJoinMeasurableEquiv_symm_apply (X : Type*) [MeasurableSpace X] (k : ℕ)
     (x : (Fin (k + 1) → Bool) → X) :
     (cubeJoinMeasurableEquiv X k).symm x = (cubeSliceFalse x, cubeSliceTrue x) := rfl
@@ -468,11 +495,14 @@ finite measure space $(Y, \nu)$. -/
 noncomputable def hostKraStepKernel (ν : Measure Y) [IsFiniteMeasure ν] (S : Y → Y) : Kernel Y Y :=
   Kernel.comap (condExpKernel ν (MeasurableSpace.invariants S)) id
     (measurable_id'' (MeasurableSpace.invariants_le S))
+
 lemma hostKraStepKernel_def (ν : Measure Y) [IsFiniteMeasure ν] (S : Y → Y) :
     hostKraStepKernel ν S = Kernel.comap (condExpKernel ν (MeasurableSpace.invariants S)) id
       (measurable_id'' (MeasurableSpace.invariants_le S)) := rfl
+
 lemma isMarkovKernel_hostKraStepKernel (ν : Measure Y) [IsFiniteMeasure ν] (S : Y → Y) :
     IsMarkovKernel (hostKraStepKernel ν S) := by unfold hostKraStepKernel; infer_instance
+
 private lemma hostKraStepKernel_comp (ν : Measure Y) [IsFiniteMeasure ν] (S : Y → Y) :
     hostKraStepKernel ν S ∘ₘ ν = ν := by
   let hm := MeasurableSpace.invariants_le S
@@ -490,6 +520,7 @@ private lemma hostKraStepKernel_comp (ν : Measure Y) [IsFiniteMeasure ν] (S : 
 noncomputable def hostKraStepMeasure (ν : Measure Y) (S : Y → Y) : Measure (Y × Y) := by
   classical
   exact if h : IsFiniteMeasure ν then (hostKraStepKernel ν S ×ₖ hostKraStepKernel ν S) ∘ₘ ν else 0
+
 lemma hostKraStepMeasure_of_isFiniteMeasure (ν : Measure Y) [h : IsFiniteMeasure ν] (S : Y → Y) :
     hostKraStepMeasure ν S = (hostKraStepKernel ν S ×ₖ hostKraStepKernel ν S) ∘ₘ ν := by
   simp [hostKraStepMeasure, h]
@@ -506,6 +537,7 @@ theorem isProbabilityMeasure_hostKraStepMeasure (ν : Measure Y) [IsProbabilityM
     (S : Y → Y) : IsProbabilityMeasure (hostKraStepMeasure ν S) := by
   rw [hostKraStepMeasure_of_isFiniteMeasure]
   have := isMarkovKernel_hostKraStepKernel ν S; infer_instance
+
 private lemma map_proj_hostKraStepMeasure (ν : Measure Y) [IsFiniteMeasure ν] (S : Y → Y)
     {π : Y × Y → Y} (hπ : Measurable π)
     (hrect : ∀ (s : Set Y) (μ : Measure Y) [IsProbabilityMeasure μ], μ.prod μ (π ⁻¹' s) = μ s) :
@@ -516,16 +548,19 @@ private lemma map_proj_hostKraStepMeasure (ν : Measure Y) [IsFiniteMeasure ν] 
   refine (lintegral_congr fun y ↦ ?_).trans ((Measure.bind_apply hs
     (Kernel.measurable _).aemeasurable).symm.trans (by rw [hostKraStepKernel_comp ν S]))
   rw [Kernel.prod_apply, hrect s]
+
 private lemma map_fst_hostKraStepMeasure (ν : Measure Y) [IsFiniteMeasure ν] (S : Y → Y) :
     Measure.map Prod.fst (hostKraStepMeasure ν S) = ν :=
   map_proj_hostKraStepMeasure ν S measurable_fst fun s _ _ ↦ by
     rw [show Prod.fst ⁻¹' s = s ×ˢ (Set.univ : Set Y) by ext p; simp, Measure.prod_prod,
       measure_univ, mul_one]
+
 private lemma map_snd_hostKraStepMeasure (ν : Measure Y) [IsFiniteMeasure ν] (S : Y → Y) :
     Measure.map Prod.snd (hostKraStepMeasure ν S) = ν :=
   map_proj_hostKraStepMeasure ν S measurable_snd fun s _ _ ↦ by
     rw [show Prod.snd ⁻¹' s = (Set.univ : Set Y) ×ˢ s by ext p; simp, Measure.prod_prod,
       measure_univ, one_mul]
+
 private lemma integral_mul_hostKraStepMeasure {𝕜 : Type*} [RCLike 𝕜] (ν : Measure Y)
     [IsFiniteMeasure ν] (S : Y → Y) {F₀ F₁ : Y → 𝕜} (hF₀ : MemLp F₀ ⊤ ν) (hF₁ : MemLp F₁ ⊤ ν) :
     ∫ p, F₀ p.1 * F₁ p.2 ∂hostKraStepMeasure ν S =
@@ -543,6 +578,7 @@ private lemma integral_mul_hostKraStepMeasure {𝕜 : Type*} [RCLike 𝕜] (ν :
       (MeasurableSpace.invariants_le S) (hF₁.integrable le_top)] with y hy₀ hy₁
   rw [Kernel.prod_apply, integral_prod_mul]
   simp only [hostKraStepKernel, Kernel.comap_apply, id_eq, ← hy₀, ← hy₁]
+
 private lemma eq_hostKraStepMeasure_of_integral_mul (ν : Measure Y) [IsProbabilityMeasure ν]
     (S : Y → Y) (ρ : Measure (Y × Y)) [IsFiniteMeasure ρ]
     (hρ : ∀ {F₀ F₁ : Y → ℂ}, MemLp F₀ ⊤ ν → MemLp F₁ ⊤ ν → ∫ p, F₀ p.1 * F₁ p.2 ∂ρ =
@@ -564,6 +600,7 @@ private lemma eq_hostKraStepMeasure_of_integral_mul (ν : Measure Y) [IsProbabil
   rw [hint ρ, hint (hostKraStepMeasure ν S)] at heq
   exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).mp
     (Complex.ofReal_injective heq)
+
 private lemma measurePreserving_prodMap_hostKraStepMeasure (ν : Measure Y) [IsProbabilityMeasure ν]
     {S : Y → Y} (hS : MeasurePreserving S ν ν) :
     MeasurePreserving (Prod.map S S) (hostKraStepMeasure ν S) (hostKraStepMeasure ν S) := by
@@ -614,8 +651,10 @@ noncomputable def hostKraCubeMeasure (μ : Measure X) (T : X → X) :
     (k : ℕ) → Measure ((Fin k → Bool) → X)
   | 0 => Measure.map (fun x (_ : Fin 0 → Bool) ↦ x) μ
   | k + 1 => Measure.map cubeJoin (hostKraStepMeasure (hostKraCubeMeasure μ T k) (cubeDiagMap T k))
+
 @[simp, grind =] lemma hostKraCubeMeasure_zero (μ : Measure X) (T : X → X) :
     hostKraCubeMeasure μ T 0 = Measure.map (fun x (_ : Fin 0 → Bool) ↦ x) μ := rfl
+
 @[simp, grind =] lemma hostKraCubeMeasure_succ (μ : Measure X) (T : X → X) (k : ℕ) :
     hostKraCubeMeasure μ T (k + 1) =
       Measure.map cubeJoin (hostKraStepMeasure (hostKraCubeMeasure μ T k) (cubeDiagMap T k)) := rfl
@@ -723,6 +762,7 @@ variable {X : Type*}
 on $X^{\{0, 1\}^k}$, reusing `AddCommGroup.cubeWeight` and `AddCommGroup.parityConj`. -/
 noncomputable def hostKraCubicProd (k : ℕ) (f : X → ℂ) (x : (Fin k → Bool) → X) : ℂ :=
   ∏ ω : Fin k → Bool, AddCommGroup.parityConj (AddCommGroup.cubeWeight ω) (f (x ω))
+
 lemma hostKraCubicProd_def (k : ℕ) (f : X → ℂ) (x : (Fin k → Bool) → X) : hostKraCubicProd k f x =
     ∏ ω : Fin k → Bool, AddCommGroup.parityConj (AddCommGroup.cubeWeight ω) (f (x ω)) := rfl
 
@@ -778,6 +818,7 @@ theorem memLp_top_hostKraCubicProd (μ : Measure X) [IsProbabilityMeasure μ] (T
 $\int_{X^{\{0, 1\}^k}} \prod_{\omega} \mathcal{C}^{|\omega|_1} f(x_\omega) \, d\mu^{[k]}(x)$. -/
 noncomputable def hostKraCubicIntegral (μ : Measure X) (T : X → X) (k : ℕ) (f : X → ℂ) : ℂ :=
   ∫ x, hostKraCubicProd k f x ∂hostKraCubeMeasure μ T k
+
 lemma hostKraCubicIntegral_def (μ : Measure X) (T : X → X) (k : ℕ) (f : X → ℂ) :
     hostKraCubicIntegral μ T k f = ∫ x, hostKraCubicProd k f x ∂hostKraCubeMeasure μ T k := rfl
 
@@ -785,6 +826,7 @@ lemma hostKraCubicIntegral_def (μ : Measure X) (T : X → X) (k : ℕ) (f : X �
 $\|f\|_{U^k(X, \mu, T)} = (\mathrm{Re}\,\Lambda_{U^k}(f))^{1/2^k}$. -/
 noncomputable def hostKraCubicSeminorm (μ : Measure X) (T : X → X) (k : ℕ) (f : X → ℂ) : ℝ :=
   (hostKraCubicIntegral μ T k f).re ^ ((1 : ℝ) / (2 ^ k : ℝ))
+
 lemma hostKraCubicSeminorm_def (μ : Measure X) (T : X → X) (k : ℕ) (f : X → ℂ) :
     hostKraCubicSeminorm μ T k f =
       (hostKraCubicIntegral μ T k f).re ^ ((1 : ℝ) / (2 ^ k : ℝ)) := rfl
@@ -854,6 +896,7 @@ private lemma rpow_pow_two_pow_inv {a : ℝ} (ha : 0 ≤ a) (k : ℕ) :
     (a ^ (2 ^ k)) ^ ((1 : ℝ) / (2 ^ k : ℝ)) = a := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul ha]; push_cast
   rw [mul_one_div_cancel (by positivity), Real.rpow_one]
+
 private lemma norm_hostKraCubicIntegral_sq_le_succ_re (μ : Measure X) [IsProbabilityMeasure μ]
     (T : X → X) (k : ℕ) {f : X → ℂ} (hf : MemLp f ⊤ μ) :
     ‖hostKraCubicIntegral μ T k f‖ ^ 2 ≤ (hostKraCubicIntegral μ T (k + 1) f).re := by
@@ -972,6 +1015,7 @@ private lemma map_const_pi_zero {X : Type*} [MeasurableSpace X] (μ : Measure X)
       ext x; exact ⟨fun h ↦ h _ trivial, fun h ω _ ↦ Subsingleton.elim (fun _ ↦ false) ω ▸ h⟩,
     Fintype.prod_unique]
   exact congrArg (fun ω ↦ μ (s ω)) (Subsingleton.elim (α := Fin 0 → Bool) _ _)
+
 private lemma measurePreserving_cubeJoinMeasurableEquiv_pi {X : Type*} [MeasurableSpace X]
     (μ : Measure X) [IsProbabilityMeasure μ] (k : ℕ) :
     MeasurePreserving (cubeJoinMeasurableEquiv X k)
@@ -999,6 +1043,7 @@ private lemma measurePreserving_cubeJoinMeasurableEquiv_pi {X : Type*} [Measurab
         dsimp only; cases hω : ω (Fin.last k) <;> simp only [Bool.false_eq_true, ↓reduceIte,
           Sum.elim_inl, Sum.elim_inr] <;> rw [← hω, Fin.snoc_init_self]⟩
   rw [← Equiv.prod_comp eqv]; simp [Fintype.prod_sum_type, eqv, s₀, s₁]
+
 private lemma isWeaklyMixing_cubeDiagMap_pi {X : Type*} [MeasurableSpace X] {μ : Measure X}
     [IsProbabilityMeasure μ] {T : X → X} (hWM : IsWeaklyMixing T μ) (k : ℕ) :
     IsWeaklyMixing (cubeDiagMap T k) (Measure.pi fun _ : Fin k → Bool ↦ μ) := by
@@ -1012,6 +1057,7 @@ private lemma isWeaklyMixing_cubeDiagMap_pi {X : Type*} [MeasurableSpace X] {μ 
     exact (measurePreserving_cubeJoinMeasurableEquiv_pi μ k).isWeaklyMixing_of_semiconj
       (ih.prod ih) (measurable_cubeDiagMap hWM.measurePreserving.measurable (k + 1)) fun p ↦ by
         ext ω; cases hω : ω (Fin.last k) <;> simp [cubeJoin, cubeDiagMap, hω]
+
 private lemma condExp_invariants_ae_eq_const_of_ergodic {Y : Type*} [MeasurableSpace Y]
     {ν : Measure Y} [IsProbabilityMeasure ν] {S : Y → Y} (hS : Ergodic S ν) {F : Y → ℂ}
     (hF : Integrable F ν) : ν[F | MeasurableSpace.invariants S] =ᵐ[ν] fun _ ↦ ∫ y, F y ∂ν := by
@@ -1054,6 +1100,7 @@ theorem hostKraCubeMeasure_eq_pi_of_isWeaklyMixing {μ : Measure X} [IsProbabili
       exact congrArg₂ (· * ·) hy₀ hy₁
     rw [hlhs, integral_prod_mul, integral_congr_ae hmul_ae, integral_const, probReal_univ,
       one_smul, ih]
+
 private lemma norm_hostKraCubicIntegral_of_isWeaklyMixing {μ : Measure X} [IsProbabilityMeasure μ]
     {T : X → X} (hWM : IsWeaklyMixing T μ) {f : X → ℂ} (hf : MemLp f ⊤ μ) :
     ∀ k : ℕ, ‖hostKraCubicIntegral μ T k f‖ = ‖∫ x, f x ∂μ‖ ^ (2 ^ k)

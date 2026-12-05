@@ -798,7 +798,7 @@ theorem torusDuhamelIntegral_const_laplacian (w : TorusDistribution 2) {t : ℝ}
 
 end DuhamelCalculus
 
-/-! ### Section 3: Real Integral Bounds and Sharp Parabolic Schauder Estimates -/
+/-! ### Section 3: Real Integral Bounds -/
 
 section SchauderBounds
 

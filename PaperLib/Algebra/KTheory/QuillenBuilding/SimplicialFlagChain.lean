@@ -76,6 +76,7 @@ private lemma val_succAbove {n : ℕ} (p : Fin (n + 1)) (y : Fin n) :
       ite_eq_left (show y.val < p.val from h)]
   · rw [Fin.succAbove_of_le_castSucc p y h, Fin.val_succ,
       ite_eq_right (not_lt_of_ge (show p.val ≤ y.val from h))]
+
 private lemma val_predAbove {n : ℕ} (p : Fin n) (x : Fin (n + 1)) :
     (p.predAbove x).val = if x.val ≤ p.val then x.val else x.val - 1 := by
   rcases le_or_gt x p.castSucc with h | h
@@ -94,6 +95,7 @@ structure StrictChain (P : Type*) [Preorder P] (p : ℕ) where
   toFun : Fin (p + 1) → P
   /-- Strict monotonicity across vertices. -/
   strictMono' : StrictMono toFun
+
 /-- An ordered `p`-simplex in `P`, represented as a monotone map `Fin (p + 1) → P`. -/
 @[ext]
 structure MonotoneChain (P : Type*) [Preorder P] (p : ℕ) where
@@ -108,18 +110,23 @@ variable {P : Type*} [Preorder P]
 /-- Function coercion evaluating a strict `p`-chain on vertex indices in `Fin (p + 1)`. -/
 scoped instance instCoeFunStrictChain {p : ℕ} :
     CoeFun (StrictChain P p) (fun _ ↦ Fin (p + 1) → P) := ⟨StrictChain.toFun⟩
+
 /-- Function coercion evaluating a monotone `p`-chain on vertex indices in `Fin (p + 1)`. -/
 scoped instance instCoeFunMonotoneChain {p : ℕ} :
     CoeFun (MonotoneChain P p) (fun _ ↦ Fin (p + 1) → P) := ⟨MonotoneChain.toFun⟩
+
 /-- Forgetting strictness embeds `StrictChain P p` into `MonotoneChain P p`. -/
 def StrictChain.toMonotoneChain {p : ℕ} (σ : StrictChain P p) : MonotoneChain P p :=
   ⟨σ, σ.strictMono'.monotone⟩
+
 /-- The `i`-th simplicial face of a strict `(p + 1)`-chain, omitting vertex `i`. -/
 def StrictChain.face {p : ℕ} (i : Fin (p + 2)) (σ : StrictChain P (p + 1)) : StrictChain P p :=
   ⟨σ ∘ i.succAbove, σ.strictMono'.comp (Fin.strictMono_succAbove i)⟩
+
 /-- The `i`-th simplicial face of a monotone `(p + 1)`-chain, omitting vertex `i`. -/
 def MonotoneChain.face {p : ℕ} (i : Fin (p + 2)) (σ : MonotoneChain P (p + 1)) :
     MonotoneChain P p := ⟨σ ∘ i.succAbove, σ.monotone'.comp (Fin.strictMono_succAbove i).monotone⟩
+
 private lemma succAbove_succ_succAbove_eq {p : ℕ} {i j : Fin (p + 2)} (hij : i ≤ j)
     (k : Fin (p + 1)) :
     j.succ.succAbove (i.succAbove k) = i.castSucc.succAbove (j.succAbove k) := by
@@ -128,22 +135,27 @@ private lemma succAbove_succ_succAbove_eq {p : ℕ} {i j : Fin (p + 2)} (hij : i
   rw [Fin.succAbove_of_castSucc_lt j.succ i hlt, Fin.predAbove_of_castSucc_lt i j.succ hlt,
     Fin.pred_succ] at hswap
   exact hswap.symm
+
 /-- Simplicial face identity `∂_i (∂_{j+1} σ) = ∂_j (∂_i σ)` for `i ≤ j` on `StrictChain`. -/
 theorem StrictChain.face_face {p : ℕ} {i j : Fin (p + 2)} (hij : i ≤ j)
     (σ : StrictChain P (p + 2)) : (σ.face j.succ).face i = (σ.face i.castSucc).face j :=
   StrictChain.ext (funext fun k ↦ congrArg σ (succAbove_succ_succAbove_eq hij k))
+
 /-- Simplicial face identity `∂_i (∂_{j+1} σ) = ∂_j (∂_i σ)` for `i ≤ j` on `MonotoneChain`. -/
 theorem MonotoneChain.face_face {p : ℕ} {i j : Fin (p + 2)} (hij : i ≤ j)
     (σ : MonotoneChain P (p + 2)) : (σ.face j.succ).face i = (σ.face i.castSucc).face j :=
   MonotoneChain.ext (funext fun k ↦ congrArg σ (succAbove_succ_succAbove_eq hij k))
+
 /-- The `i`-th simplicial degeneracy map on `MonotoneChain P p`, repeating vertex `i`. -/
 def MonotoneChain.degen {p : ℕ} (i : Fin (p + 1)) (σ : MonotoneChain P p) :
     MonotoneChain P (p + 1) := ⟨σ ∘ i.predAbove, σ.monotone'.comp (Fin.predAbove_right_monotone i)⟩
+
 /-- Simplicial identity `∂_i (s_i σ) = σ` on `MonotoneChain`. -/
 @[scoped simp]
 theorem MonotoneChain.face_castSucc_degen {p : ℕ} (i : Fin (p + 1)) (σ : MonotoneChain P p) :
     (σ.degen i).face i.castSucc = σ :=
   MonotoneChain.ext (funext fun k ↦ congrArg σ (Fin.predAbove_succAbove i k))
+
 /-- Simplicial identity `∂_{i+1} (s_i σ) = σ` on `MonotoneChain`. -/
 @[scoped simp]
 theorem MonotoneChain.face_succ_degen {p : ℕ} (i : Fin (p + 1)) (σ : MonotoneChain P p) :
@@ -152,9 +164,11 @@ theorem MonotoneChain.face_succ_degen {p : ℕ} (i : Fin (p + 1)) (σ : Monotone
     simp only [val_predAbove, val_succAbove, Fin.val_succ]
     split_ifs
     all_goals omega))
+
 /-- A monotone `p`-chain is degenerate when two adjacent vertices are equal. -/
 def MonotoneChain.IsDegenerate {p : ℕ} (σ : MonotoneChain P p) : Prop :=
   ∃ i : Fin p, σ i.castSucc = σ i.succ
+
 /-- Adjacent vertex equality `(σ.degen i) i.castSucc = (σ.degen i) i.succ`. -/
 theorem MonotoneChain.degen_castSucc_eq_succ {p : ℕ} (i : Fin (p + 1)) (σ : MonotoneChain P p) :
     σ.degen i i.castSucc = σ.degen i i.succ :=
@@ -162,6 +176,7 @@ theorem MonotoneChain.degen_castSucc_eq_succ {p : ℕ} (i : Fin (p + 1)) (σ : M
     simp only [val_predAbove, Fin.val_castSucc, Fin.val_succ]
     split_ifs
     all_goals omega)
+
 /-- A monotone `(p + 1)`-chain is degenerate iff it lies in the image of `MonotoneChain.degen`. -/
 theorem MonotoneChain.isDegenerate_iff_exists_degen {p : ℕ} (σ : MonotoneChain P (p + 1)) :
     σ.IsDegenerate ↔ ∃ (i : Fin (p + 1)) (τ : MonotoneChain P p), τ.degen i = σ := by
@@ -191,8 +206,10 @@ theorem MonotoneChain.not_isDegenerate_iff_strictMono {P : Type*} [PartialOrder 
 
 /-- Free `ℤ`-module of non-degenerate `p`-chains in the order complex of `P`. -/
 abbrev PosetChain (P : Type*) [Preorder P] (p : ℕ) : Type _ := StrictChain P p →₀ ℤ
+
 /-- Free `ℤ`-module of ordered (possibly degenerate) `p`-chains in `P`. -/
 abbrev MonotonePosetChain (P : Type*) [Preorder P] (p : ℕ) : Type _ := MonotoneChain P p →₀ ℤ
+
 private lemma lhom_ext_single {α M : Type*} [AddCommGroup M] {f g : (α →₀ ℤ) →ₗ[ℤ] M}
     (h : ∀ a : α, f (Finsupp.single a 1) = g (Finsupp.single a 1)) : f = g :=
   Finsupp.lhom_ext' fun a ↦ LinearMap.ext_ring (h a)
@@ -203,28 +220,34 @@ variable {P : Type*} [Preorder P]
 /-- Canonical `ℤ`-linear inclusion of `PosetChain P p` into `MonotonePosetChain P p`. -/
 def chainInclusion (p : ℕ) : PosetChain P p →ₗ[ℤ] MonotonePosetChain P p :=
   Finsupp.linearCombination ℤ (fun σ : StrictChain P p ↦ Finsupp.single σ.toMonotoneChain 1)
+
 private lemma chainInclusion_single (p : ℕ) (σ : StrictChain P p) (n : ℤ) :
     chainInclusion p (Finsupp.single σ n) = Finsupp.single σ.toMonotoneChain n := by
   simp only [chainInclusion, Finsupp.linearCombination_single, Finsupp.smul_single, smul_eq_mul,
     mul_one]
+
 /-- Alternating simplicial boundary `∂_p : PosetChain P (p + 1) →ₗ[ℤ] PosetChain P p`. -/
 def boundary (p : ℕ) : PosetChain P (p + 1) →ₗ[ℤ] PosetChain P p :=
   Finsupp.linearCombination ℤ fun σ : StrictChain P (p + 1) ↦
     ∑ i : Fin (p + 2), (-1 : ℤ) ^ (i : ℕ) • Finsupp.single (σ.face i) 1
+
 /-- Alternating boundary formula on a basis strict `(p + 1)`-chain. -/
 @[scoped simp]
 theorem boundary_single (p : ℕ) (σ : StrictChain P (p + 1)) (n : ℤ) :
     boundary p (Finsupp.single σ n) =
       n • ∑ i : Fin (p + 2), (-1 : ℤ) ^ (i : ℕ) • Finsupp.single (σ.face i) 1 := by
   simp only [boundary, Finsupp.linearCombination_single]
+
 /-- Alternating simplicial boundary on `MonotonePosetChain`. -/
 def monotoneBoundary (p : ℕ) : MonotonePosetChain P (p + 1) →ₗ[ℤ] MonotonePosetChain P p :=
   Finsupp.linearCombination ℤ fun σ : MonotoneChain P (p + 1) ↦
     ∑ i : Fin (p + 2), (-1 : ℤ) ^ (i : ℕ) • Finsupp.single (σ.face i) 1
+
 private lemma monotoneBoundary_single (p : ℕ) (σ : MonotoneChain P (p + 1)) (n : ℤ) :
     monotoneBoundary p (Finsupp.single σ n) =
       n • ∑ i : Fin (p + 2), (-1 : ℤ) ^ (i : ℕ) • Finsupp.single (σ.face i) 1 := by
   simp only [monotoneBoundary, Finsupp.linearCombination_single]
+
 /-- Compatibility of `chainInclusion` with the alternating boundary operators. -/
 theorem chainInclusion_comp_boundary (p : ℕ) :
     (chainInclusion (P := P) p).comp (boundary p) =
@@ -232,6 +255,7 @@ theorem chainInclusion_comp_boundary (p : ℕ) :
     simp only [LinearMap.coe_comp, Function.comp_apply, boundary_single, one_smul, map_sum,
       map_smul, chainInclusion_single, monotoneBoundary_single]
     rfl
+
 private def doubleFaceSwap (p : ℕ) : Fin (p + 2) × Fin (p + 1) ≃ Fin (p + 2) × Fin (p + 1) where
   toFun q := (q.1.succAbove q.2, q.2.predAbove q.1)
   invFun q := (q.1.succAbove q.2, q.2.predAbove q.1)
@@ -239,6 +263,7 @@ private def doubleFaceSwap (p : ℕ) : Fin (p + 2) × Fin (p + 1) ≃ Fin (p + 2
     (Fin.predAbove_predAbove_succAbove q.1 q.2)
   right_inv q := Prod.ext (Fin.succAbove_succAbove_predAbove q.1 q.2)
     (Fin.predAbove_predAbove_succAbove q.1 q.2)
+
 private lemma neg_one_pow_doubleFaceSwap (p : ℕ) (q : Fin (p + 2) × Fin (p + 1)) :
     ((-1 : ℤ) ^ (q.1.succAbove q.2 : ℕ) * (-1 : ℤ) ^ (q.2.predAbove q.1 : ℕ)) =
       -((-1 : ℤ) ^ (q.1 : ℕ) * (-1 : ℤ) ^ (q.2 : ℕ)) := by
@@ -252,6 +277,7 @@ private lemma neg_one_pow_doubleFaceSwap (p : ℕ) (q : Fin (p + 2) × Fin (p + 
   · rw [show q.2.val + 1 + q.1.val = (q.1.val + q.2.val) + 1 by omega, pow_succ]
     ring
   · omega
+
 /-- Fundamental chain-complex identity `∂_p ∘ ∂_{p+1} = 0` on `PosetChain`. -/
 @[scoped simp]
 theorem boundary_comp_boundary (p : ℕ) : (boundary (P := P) p).comp (boundary (p + 1)) = 0 :=
@@ -273,13 +299,16 @@ theorem boundary_comp_boundary (p : ℕ) : (boundary (P := P) p).comp (boundary 
       simpa only [Finsupp.coe_neg, Pi.neg_apply] using congrArg (fun f : PosetChain P p ↦ f a) hx
     change x a = 0
     omega
+
 /-- Augmentation homomorphism `ε : PosetChain P 0 →ₗ[ℤ] ℤ` summing all vertex coefficients. -/
 def augment : PosetChain P 0 →ₗ[ℤ] ℤ :=
   Finsupp.linearCombination ℤ (fun _ : StrictChain P 0 ↦ (1 : ℤ))
+
 /-- Value of `augment` on a single `0`-chain generator. -/
 @[scoped simp]
 theorem augment_single (σ : StrictChain P 0) (n : ℤ) : augment (Finsupp.single σ n) = n := by
   simp only [augment, Finsupp.linearCombination_single, smul_eq_mul, mul_one]
+
 /-- The augmentation annihilates every `0`-boundary: `ε ∘ ∂_0 = 0`. -/
 @[scoped simp]
 theorem augment_comp_boundary : (augment (P := P)).comp (boundary 0) = 0 :=
@@ -296,9 +325,11 @@ end PreorderChains
 def ReducedCycle (P : Type*) [Preorder P] : (p : ℕ) → Submodule ℤ (PosetChain P p)
   | 0 => LinearMap.ker (augment (P := P))
   | q + 1 => LinearMap.ker (boundary (P := P) q)
+
 /-- Submodule of `p`-boundaries `im(∂_p)` inside `PosetChain P p`. -/
 abbrev PosetBoundary (P : Type*) [Preorder P] (p : ℕ) : Submodule ℤ (PosetChain P p) :=
   LinearMap.range (boundary (P := P) p)
+
 /-- Reduced simplicial homology `ℤ`-module `H̃_p(P; ℤ)` of the order complex of `P`. -/
 abbrev ReducedPosetHomology (P : Type*) [Preorder P] (p : ℕ) : Type _ :=
   ReducedCycle P p ⧸ (PosetBoundary P p).comap (ReducedCycle P p).subtype
@@ -312,20 +343,24 @@ theorem posetBoundary_le_reducedCycle (p : ℕ) : PosetBoundary P p ≤ ReducedC
   cases p with
   | zero => exact LinearMap.congr_fun augment_comp_boundary c
   | succ q => exact LinearMap.congr_fun (boundary_comp_boundary q) c
+
 /-- Canonical homology class `[z] ∈ ReducedPosetHomology P p` of a reduced cycle `z`. -/
 def mkHomology {p : ℕ} (z : PosetChain P p) (hz : z ∈ ReducedCycle P p) :
     ReducedPosetHomology P p := Submodule.Quotient.mk ⟨z, hz⟩
+
 private lemma homology_lhom_ext {p : ℕ} {M : Type*} [AddCommGroup M]
     {f g : ReducedPosetHomology P p →ₗ[ℤ] M}
     (h : ∀ (z : PosetChain P p) (hz : z ∈ ReducedCycle P p),
       f (mkHomology z hz) = g (mkHomology z hz)) : f = g := LinearMap.ext fun x ↦ by
     obtain ⟨⟨z, hz⟩, rfl⟩ := Submodule.Quotient.mk_surjective _ x
     exact h z hz
+
 /-- A reduced cycle represents `0` in `ReducedPosetHomology P p` iff it lies in `PosetBoundary`. -/
 @[scoped simp]
 theorem mkHomology_eq_zero_iff {p : ℕ} (z : PosetChain P p) (hz : z ∈ ReducedCycle P p) :
     mkHomology z hz = 0 ↔ z ∈ PosetBoundary P p := by
   rw [mkHomology, Submodule.Quotient.mk_eq_zero, Submodule.mem_comap, Submodule.coe_subtype]
+
 /-- `ReducedPosetHomology P p` is `Subsingleton` iff every reduced `p`-cycle is a `p`-boundary. -/
 theorem subsingleton_reducedPosetHomology_iff {p : ℕ} :
     Subsingleton (ReducedPosetHomology P p) ↔
@@ -347,11 +382,13 @@ def toStrictChainOrZero (p : ℕ) : MonotonePosetChain P p →ₗ[ℤ] PosetChai
   Finsupp.linearCombination ℤ fun σ : MonotoneChain P p ↦
     @dite _ σ.IsDegenerate (Classical.propDecidable _)
       (fun _ ↦ 0) (fun h ↦ Finsupp.single ⟨σ, (σ.not_isDegenerate_iff_strictMono).mp h⟩ 1)
+
 /-- `toStrictChainOrZero` annihilates any degenerate monotone simplex. -/
 @[scoped simp]
 theorem toStrictChainOrZero_single_of_isDegenerate {p : ℕ} {σ : MonotoneChain P p}
     (h : σ.IsDegenerate) (n : ℤ) : toStrictChainOrZero p (Finsupp.single σ n) = 0 := by
   rw [toStrictChainOrZero, Finsupp.linearCombination_single, dite_eq_left h, smul_zero]
+
 /-- `toStrictChainOrZero` maps a strictly monotone simplex to its generator in `PosetChain P p`. -/
 theorem toStrictChainOrZero_single_of_strictMono {p : ℕ} (σ : MonotoneChain P p)
     (h : StrictMono σ) (n : ℤ) :
@@ -359,6 +396,7 @@ theorem toStrictChainOrZero_single_of_strictMono {p : ℕ} (σ : MonotoneChain P
   rw [toStrictChainOrZero, Finsupp.linearCombination_single,
     dite_eq_right ((σ.not_isDegenerate_iff_strictMono).mpr h), Finsupp.smul_single, smul_eq_mul,
     mul_one]
+
 /-- `toStrictChainOrZero` is a left inverse to `chainInclusion`. -/
 @[scoped simp]
 theorem toStrictChainOrZero_comp_chainInclusion (p : ℕ) :
@@ -367,6 +405,7 @@ theorem toStrictChainOrZero_comp_chainInclusion (p : ℕ) :
     rw [LinearMap.comp_apply, chainInclusion_single,
       toStrictChainOrZero_single_of_strictMono σ.toMonotoneChain σ.strictMono' 1]
     rfl
+
 private lemma face_castSucc_eq_face_succ_of_eq {p : ℕ} {σ : MonotoneChain P (p + 1)}
     {k : Fin (p + 1)} (hk : σ k.castSucc = σ k.succ) : σ.face k.castSucc = σ.face k.succ := by
   ext j
@@ -380,6 +419,7 @@ private lemma face_castSucc_eq_face_succ_of_eq {p : ℕ} {σ : MonotoneChain P (
     simp only [val_succAbove, Fin.val_castSucc, Fin.val_succ]
     split_ifs
     all_goals omega
+
 private lemma isDegenerate_face_of_ne {p : ℕ} {σ : MonotoneChain P (p + 1)} {k : Fin (p + 1)}
     (hk : σ k.castSucc = σ k.succ) {i : Fin (p + 2)} (hi1 : i ≠ k.castSucc) (hi2 : i ≠ k.succ) :
     (σ.face i).IsDegenerate := by
@@ -399,6 +439,7 @@ private lemma isDegenerate_face_of_ne {p : ℕ} {σ : MonotoneChain P (p + 1)} {
     split_ifs
     all_goals omega
   exact ⟨m, show σ (i.succAbove m.castSucc) = σ (i.succAbove m.succ) by rw [e1, e2, hk]⟩
+
 /-- Over a partial order, `toStrictChainOrZero` commutes with the alternating boundary. -/
 theorem boundary_comp_toStrictChainOrZero (p : ℕ) :
     (boundary (P := P) p).comp (toStrictChainOrZero (p + 1)) =
@@ -442,13 +483,16 @@ variable {P Q : Type*} [Preorder P] [Preorder Q]
 /-- Pushforward of a strict `p`-chain along a strictly monotone map `φ : P → Q`. -/
 def StrictChain.map {p : ℕ} (φ : P → Q) (hφ : StrictMono φ) (σ : StrictChain P p) :
     StrictChain Q p := ⟨φ ∘ σ, hφ.comp σ.strictMono'⟩
+
 /-- Covariant chain map induced on `PosetChain` by a strictly monotone map `φ : P → Q`. -/
 def mapStrictMono (φ : P → Q) (hφ : StrictMono φ) (p : ℕ) : PosetChain P p →ₗ[ℤ] PosetChain Q p :=
   Finsupp.linearCombination ℤ (fun σ : StrictChain P p ↦ Finsupp.single (σ.map φ hφ) 1)
+
 private lemma mapStrictMono_single (φ : P → Q) (hφ : StrictMono φ) (p : ℕ) (σ : StrictChain P p)
     (n : ℤ) : mapStrictMono φ hφ p (Finsupp.single σ n) = Finsupp.single (σ.map φ hφ) n := by
   simp only [mapStrictMono, Finsupp.linearCombination_single, Finsupp.smul_single, smul_eq_mul,
     mul_one]
+
 /-- `mapStrictMono` commutes with `boundary`. -/
 theorem boundary_comp_mapStrictMono (φ : P → Q) (hφ : StrictMono φ) (p : ℕ) :
     (boundary p).comp (mapStrictMono φ hφ (p + 1)) = (mapStrictMono φ hφ p).comp (boundary p) :=
@@ -456,21 +500,26 @@ theorem boundary_comp_mapStrictMono (φ : P → Q) (hφ : StrictMono φ) (p : �
     simp only [LinearMap.coe_comp, Function.comp_apply, mapStrictMono_single, boundary_single,
       one_smul, map_sum, map_smul]
     rfl
+
 /-- `mapStrictMono` preserves the augmentation at degree `0`. -/
 theorem augment_comp_mapStrictMono (φ : P → Q) (hφ : StrictMono φ) :
     augment.comp (mapStrictMono φ hφ 0) = augment := lhom_ext_single fun σ ↦ by
     simp only [LinearMap.coe_comp, Function.comp_apply, mapStrictMono_single, augment_single]
+
 /-- Pushforward of a monotone `p`-chain along an order-preserving map `f : P →o Q`. -/
 def MonotoneChain.map {p : ℕ} (f : P →o Q) (σ : MonotoneChain P p) : MonotoneChain Q p :=
   ⟨f ∘ σ, f.monotone.comp σ.monotone'⟩
+
 /-- Covariant chain map induced on `MonotonePosetChain` by an order-preserving map `f : P →o Q`. -/
 def monotoneMapOrderHom (f : P →o Q) (p : ℕ) :
     MonotonePosetChain P p →ₗ[ℤ] MonotonePosetChain Q p :=
   Finsupp.linearCombination ℤ (fun σ : MonotoneChain P p ↦ Finsupp.single (σ.map f) 1)
+
 private lemma monotoneMapOrderHom_single (f : P →o Q) (p : ℕ) (σ : MonotoneChain P p) (n : ℤ) :
     monotoneMapOrderHom f p (Finsupp.single σ n) = Finsupp.single (σ.map f) n := by
   simp only [monotoneMapOrderHom, Finsupp.linearCombination_single, Finsupp.smul_single,
     smul_eq_mul, mul_one]
+
 /-- `monotoneMapOrderHom` commutes with `monotoneBoundary`. -/
 theorem monotoneBoundary_comp_monotoneMapOrderHom (f : P →o Q) (p : ℕ) :
     (monotoneBoundary p).comp (monotoneMapOrderHom f (p + 1)) =
@@ -478,6 +527,7 @@ theorem monotoneBoundary_comp_monotoneMapOrderHom (f : P →o Q) (p : ℕ) :
     simp only [LinearMap.coe_comp, Function.comp_apply, monotoneMapOrderHom_single,
       monotoneBoundary_single, one_smul, map_sum, map_smul]
     rfl
+
 /-- The `k`-th `(p + 1)`-simplex `(f(v₀), ..., f(v_k), g(v_k), ..., g(v_p))` of Quillen's prism. -/
 def prismSimplex {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x) {p : ℕ} (k : Fin (p + 1))
     (σ : MonotoneChain P p) : MonotoneChain Q (p + 1) where
@@ -492,6 +542,7 @@ def prismSimplex {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x) {p : ℕ} (k : 
         (le_trans h2 (g.monotone ((σ.degen k).monotone' (Fin.not_le.mp hb))))
     · exact absurd (le_trans hab hb) ha
     · exact g.monotone ((σ.degen k).monotone' hab)
+
 private lemma prismSimplex_face_zero_zero {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x) {p : ℕ}
     (σ : MonotoneChain P p) : (prismSimplex hfg 0 σ).face 0 = σ.map g := by
   ext m
@@ -501,6 +552,7 @@ private lemma prismSimplex_face_zero_zero {f g : P →o Q} (hfg : ∀ x : P, f x
   dsimp only [prismSimplex, MonotoneChain.degen]
   rw [ite_eq_right (not_le_of_gt hlt), Function.comp_apply,
     Fin.predAbove_of_castSucc_lt 0 m.succ hlt, Fin.pred_succ]
+
 private lemma prismSimplex_face_last_last {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x) {p : ℕ}
     (σ : MonotoneChain P p) :
     (prismSimplex hfg (Fin.last p) σ).face (Fin.last (p + 1)) = σ.map f := by
@@ -511,6 +563,7 @@ private lemma prismSimplex_face_last_last {f g : P →o Q} (hfg : ∀ x : P, f x
   dsimp only [prismSimplex, MonotoneChain.degen]
   rw [ite_eq_left hm, Function.comp_apply, Fin.predAbove_of_le_castSucc _ _ hm,
     Fin.castPred_castSucc]
+
 private lemma prismSimplex_face_succ_eq_face_castSucc {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x)
     {p : ℕ} (j : Fin p) (σ : MonotoneChain P p) :
     (prismSimplex hfg j.castSucc σ).face j.castSucc.succ =
@@ -535,6 +588,7 @@ private lemma prismSimplex_face_succ_eq_face_castSucc {f g : P →o Q} (hfg : �
   by_cases hm : j.succ.castSucc.succAbove m ≤ j.succ.castSucc
   · rw [ite_eq_left (hcond.mpr hm), ite_eq_left hm]
   · rw [ite_eq_right (mt hcond.mp hm), ite_eq_right hm]
+
 private lemma prismSimplex_face_offDiag {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x) {q : ℕ}
     (k : Fin (q + 2)) (s : Fin (q + 1)) (σ : MonotoneChain P (q + 1)) :
     (prismSimplex hfg k σ).face (Fin.succAbove k.castSucc (k.succAbove s)) =
@@ -560,6 +614,7 @@ private lemma prismSimplex_face_offDiag {f g : P →o Q} (hfg : ∀ x : P, f x �
   by_cases hm : m ≤ (s.predAbove k).castSucc
   · rw [ite_eq_left (hcond.mpr hm), ite_eq_left hm]
   · rw [ite_eq_right (mt hcond.mp hm), ite_eq_right hm]
+
 private lemma neg_one_pow_prism_offDiag (q : ℕ) (k : Fin (q + 2)) (s : Fin (q + 1)) :
     ((-1 : ℤ) ^ (k : ℕ) * (-1 : ℤ) ^ (Fin.succAbove k.castSucc (k.succAbove s) : ℕ)) =
       -((-1 : ℤ) ^ (k.succAbove s : ℕ) * (-1 : ℤ) ^ (s.predAbove k : ℕ)) := by
@@ -577,15 +632,18 @@ private lemma neg_one_pow_prism_offDiag (q : ℕ) (k : Fin (q + 2)) (s : Fin (q 
       neg_neg, Fin.val_succ, Fin.val_succ, ← pow_add, ← pow_add,
       show (k : ℕ) + ((s : ℕ) + 1 + 1) = ((k : ℕ) + (s : ℕ)) + 2 by omega,
       pow_add, neg_one_sq, mul_one]
+
 /-- Quillen's prism operator on `MonotonePosetChain` for `f, g : P →o Q` with `∀ x, f x ≤ g x`. -/
 def monotonePrismHomotopy {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x) (p : ℕ) :
     MonotonePosetChain P p →ₗ[ℤ] MonotonePosetChain Q (p + 1) :=
   Finsupp.linearCombination ℤ fun σ : MonotoneChain P p ↦
     ∑ k : Fin (p + 1), (-1 : ℤ) ^ (k : ℕ) • Finsupp.single (prismSimplex hfg k σ) 1
+
 private lemma monotonePrismHomotopy_single {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x) (p : ℕ)
     (σ : MonotoneChain P p) (n : ℤ) : monotonePrismHomotopy hfg p (Finsupp.single σ n) =
       n • ∑ k : Fin (p + 1), (-1 : ℤ) ^ (k : ℕ) • Finsupp.single (prismSimplex hfg k σ) 1 := by
   simp only [monotonePrismHomotopy, Finsupp.linearCombination_single]
+
 /-- Degree-`0` prism homotopy identity `∂_0 ∘ h_0 = g_* - f_*` on `MonotonePosetChain`. -/
 theorem monotoneBoundary_comp_monotonePrismHomotopy_zero {f g : P →o Q}
     (hfg : ∀ x : P, f x ≤ g x) : (monotoneBoundary 0).comp (monotonePrismHomotopy hfg 0) =
@@ -598,6 +656,7 @@ theorem monotoneBoundary_comp_monotonePrismHomotopy_zero {f g : P →o Q}
     simp only [Fin.val_zero, pow_zero, one_smul, Fin.val_succ, zero_add, pow_one, neg_one_smul]
     rw [prismSimplex_face_zero_zero hfg σ, show (0 : Fin 1).succ = Fin.last 1 from rfl,
       show (0 : Fin 1) = Fin.last 0 from rfl, prismSimplex_face_last_last hfg σ, sub_eq_add_neg]
+
 private lemma prism_diag_telescoping {M : Type*} [AddCommGroup M] (q : ℕ)
     (D : Fin (q + 2) → Fin (q + 3) → M)
     (htel : ∀ j : Fin (q + 1), D j.castSucc j.castSucc.succ = D j.succ j.succ.castSucc) :
@@ -616,6 +675,7 @@ private lemma prism_diag_telescoping {M : Type*} [AddCommGroup M] (q : ℕ)
     show (0 : Fin (q + 2)).castSucc = (0 : Fin (q + 3)) from rfl,
     show (Fin.last (q + 1)).succ = Fin.last (q + 2) from Fin.ext rfl]
   abel
+
 /-- Positive-degree prism homotopy identity `∂_{q+1} ∘ h_{q+1} + h_q ∘ ∂_q = g_* - f_*` on
 `MonotonePosetChain`. -/
 theorem monotoneBoundary_comp_monotonePrismHomotopy_succ {f g : P →o Q}
@@ -666,11 +726,13 @@ variable {P Q R : Type*} [PartialOrder P] [PartialOrder Q] [PartialOrder R]
 /-- Covariant chain map induced on `PosetChain` by `f : P →o Q` modulo degenerate chains. -/
 def mapOrderHom (f : P →o Q) (p : ℕ) : PosetChain P p →ₗ[ℤ] PosetChain Q p :=
   (toStrictChainOrZero p).comp ((monotoneMapOrderHom f p).comp (chainInclusion p))
+
 private lemma mapOrderHom_single (f : P →o Q) (p : ℕ) (σ : StrictChain P p) (n : ℤ) :
     mapOrderHom f p (Finsupp.single σ n) =
       toStrictChainOrZero p (Finsupp.single (σ.toMonotoneChain.map f) n) := by
   simp only [mapOrderHom, LinearMap.coe_comp, Function.comp_apply, chainInclusion_single,
     monotoneMapOrderHom_single]
+
 private lemma toStrictChainOrZero_comp_monotoneMapOrderHom (f : P →o Q) (p : ℕ) :
     (toStrictChainOrZero p).comp (monotoneMapOrderHom f p) =
       (mapOrderHom f p).comp (toStrictChainOrZero p) := lhom_ext_single fun σ ↦ by
@@ -682,6 +744,7 @@ private lemma toStrictChainOrZero_comp_monotoneMapOrderHom (f : P →o Q) (p : �
     · rw [toStrictChainOrZero_single_of_strictMono σ
           ((σ.not_isDegenerate_iff_strictMono).mp hdeg) 1, mapOrderHom_single]
       rfl
+
 /-- Identity functoriality of `mapOrderHom`. -/
 @[scoped simp]
 theorem mapOrderHom_id (p : ℕ) : mapOrderHom (OrderHom.id : P →o P) p = LinearMap.id :=
@@ -691,6 +754,7 @@ theorem mapOrderHom_id (p : ℕ) : mapOrderHom (OrderHom.id : P →o P) p = Line
         MonotoneChain.ext (funext fun _ ↦ rfl),
       toStrictChainOrZero_single_of_strictMono σ.toMonotoneChain σ.strictMono' 1]
     rfl
+
 /-- Composition functoriality of `mapOrderHom`. -/
 theorem mapOrderHom_comp (g : Q →o R) (f : P →o Q) (p : ℕ) :
     mapOrderHom (g.comp f) p = (mapOrderHom g p).comp (mapOrderHom f p) := LinearMap.ext fun c ↦ by
@@ -702,6 +766,7 @@ theorem mapOrderHom_comp (g : Q →o R) (f : P →o Q) (p : ℕ) :
         rfl
     simp only [mapOrderHom, LinearMap.coe_comp, Function.comp_apply] at h1 ⊢
     rw [h2, LinearMap.comp_apply, h1]
+
 /-- `mapOrderHom` commutes with `boundary`. -/
 theorem boundary_comp_mapOrderHom (f : P →o Q) (p : ℕ) :
     (boundary p).comp (mapOrderHom f (p + 1)) = (mapOrderHom f p).comp (boundary p) :=
@@ -713,6 +778,7 @@ theorem boundary_comp_mapOrderHom (f : P →o Q) (p : ℕ) :
     have h3 := LinearMap.congr_fun (chainInclusion_comp_boundary (P := P) p) c
     simp only [mapOrderHom, LinearMap.coe_comp, Function.comp_apply] at h1 h2 h3 ⊢
     rw [h1, h2, ← h3]
+
 /-- `mapOrderHom` preserves `augment` at degree `0`. -/
 @[scoped simp]
 theorem augment_comp_mapOrderHom (f : P →o Q) : augment.comp (mapOrderHom f 0) = augment :=
@@ -721,6 +787,7 @@ theorem augment_comp_mapOrderHom (f : P →o Q) : augment.comp (mapOrderHom f 0)
       absurd ((Fin.eq_zero a).trans (Fin.eq_zero b).symm) (ne_of_lt hab)
     rw [LinearMap.comp_apply, mapOrderHom_single, toStrictChainOrZero_single_of_strictMono _ hsm 1,
       augment_single, augment_single]
+
 /-- `mapOrderHom f p` carries `ReducedCycle P p` into `ReducedCycle Q p`. -/
 theorem mapOrderHom_mem_reducedCycle (f : P →o Q) {p : ℕ} {z : PosetChain P p}
     (hz : z ∈ ReducedCycle P p) : mapOrderHom f p z ∈ ReducedCycle Q p := by
@@ -732,6 +799,7 @@ theorem mapOrderHom_mem_reducedCycle (f : P →o Q) {p : ℕ} {z : PosetChain P 
     simp only [LinearMap.coe_comp, Function.comp_apply] at h
     change boundary q (mapOrderHom f (q + 1) z) = 0
     rw [h, hq, map_zero]
+
 /-- Induced `ℤ`-linear map on `ReducedPosetHomology` associated to `f : P →o Q`. -/
 def mapHomology (f : P →o Q) (p : ℕ) : ReducedPosetHomology P p →ₗ[ℤ] ReducedPosetHomology Q p :=
   Submodule.mapQ ((PosetBoundary P p).comap (ReducedCycle P p).subtype)
@@ -740,23 +808,28 @@ def mapHomology (f : P →o Q) (p : ℕ) : ReducedPosetHomology P p →ₗ[ℤ] 
     (by
       rintro ⟨z, hz⟩ ⟨c, rfl⟩
       exact ⟨mapOrderHom f (p + 1) c, LinearMap.congr_fun (boundary_comp_mapOrderHom f p) c⟩)
+
 private lemma mapHomology_mkHomology (f : P →o Q) {p : ℕ} (z : PosetChain P p)
     (hz : z ∈ ReducedCycle P p) : mapHomology f p (mkHomology z hz) =
       mkHomology (mapOrderHom f p z) (mapOrderHom_mem_reducedCycle f hz) := rfl
+
 /-- Identity functoriality on `ReducedPosetHomology`. -/
 @[scoped simp]
 theorem mapHomology_id (p : ℕ) : mapHomology (OrderHom.id : P →o P) p = LinearMap.id :=
   homology_lhom_ext fun z hz ↦ by
     simp only [mapHomology_mkHomology, mapOrderHom_id, LinearMap.id_coe, id_eq]
+
 /-- Composition functoriality on `ReducedPosetHomology`. -/
 theorem mapHomology_comp (g : Q →o R) (f : P →o Q) (p : ℕ) :
     mapHomology (g.comp f) p = (mapHomology g p).comp (mapHomology f p) :=
   homology_lhom_ext fun z hz ↦ by
     simp only [LinearMap.coe_comp, Function.comp_apply, mapHomology_mkHomology, mapOrderHom_comp]
+
 /-- Quillen's prism chain homotopy on `PosetChain` for `f, g : P →o Q` with `∀ x, f x ≤ g x`. -/
 def prismHomotopy {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x) (p : ℕ) :
     PosetChain P p →ₗ[ℤ] PosetChain Q (p + 1) :=
   (toStrictChainOrZero (p + 1)).comp ((monotonePrismHomotopy hfg p).comp (chainInclusion p))
+
 /-- Degree-`0` prism homotopy identity `∂_0 ∘ prismHomotopy_0 = g_* - f_*` on `PosetChain`. -/
 theorem boundary_comp_prismHomotopy_zero {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x) :
     (boundary 0).comp (prismHomotopy hfg 0) = mapOrderHom g 0 - mapOrderHom f 0 :=
@@ -768,6 +841,7 @@ theorem boundary_comp_prismHomotopy_zero {f g : P →o Q} (hfg : ∀ x : P, f x 
     simp only [prismHomotopy, mapOrderHom, LinearMap.coe_comp, Function.comp_apply,
       LinearMap.sub_apply] at h1 h2 ⊢
     rw [h1, h2, map_sub]
+
 /-- Positive-degree prism homotopy identity on `PosetChain`. -/
 theorem boundary_comp_prismHomotopy_succ {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x) (q : ℕ) :
     (boundary (q + 1)).comp (prismHomotopy hfg (q + 1)) +
@@ -781,6 +855,7 @@ theorem boundary_comp_prismHomotopy_succ {f g : P →o Q} (hfg : ∀ x : P, f x 
     simp only [prismHomotopy, mapOrderHom, LinearMap.add_apply, LinearMap.sub_apply,
       LinearMap.coe_comp, Function.comp_apply] at h1 h2 h3 ⊢
     rw [h1, h2, ← map_add, h3, map_sub]
+
 /-- Action of `prismHomotopy` on a reduced `p`-cycle realizes `g_* z - f_* z` as a boundary. -/
 theorem boundary_prismHomotopy_of_mem_reducedCycle {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x)
     {p : ℕ} {z : PosetChain P p} (hz : z ∈ ReducedCycle P p) :
@@ -793,15 +868,18 @@ theorem boundary_prismHomotopy_of_mem_reducedCycle {f g : P →o Q} (hfg : ∀ x
     simp only [LinearMap.add_apply, LinearMap.sub_apply, LinearMap.coe_comp, Function.comp_apply,
       hq, map_zero, add_zero] at hid
     exact hid
+
 /-- Quillen's Poset Homotopy Theorem: if `∀ x, f x ≤ g x`, then `mapHomology f = mapHomology g`. -/
 theorem mapHomology_eq_of_le {f g : P →o Q} (hfg : ∀ x : P, f x ≤ g x) (p : ℕ) :
     mapHomology f p = mapHomology g p := homology_lhom_ext fun z hz ↦ by
     rw [mapHomology_mkHomology, mapHomology_mkHomology, eq_comm, mkHomology, mkHomology,
       Submodule.Quotient.eq, Submodule.mem_comap, Submodule.coe_subtype, AddSubgroupClass.coe_sub]
     exact ⟨prismHomotopy hfg p z, boundary_prismHomotopy_of_mem_reducedCycle hfg hz⟩
+
 /-- Constant `0`-simplex `(c)` in `StrictChain X 0`. -/
 def constStrictChainZero {X : Type*} [Preorder X] (c : X) : StrictChain X 0 :=
   ⟨fun _ ↦ c, fun a b hab ↦ absurd ((Fin.eq_zero a).trans (Fin.eq_zero b).symm) (ne_of_lt hab)⟩
+
 private lemma mapOrderHom_const_eq_zero_of_mem_reducedCycle (c : Q) {p : ℕ} {z : PosetChain P p}
     (hz : z ∈ ReducedCycle P p) : mapOrderHom (OrderHom.const P c) p z = 0 := by
   cases p with
@@ -819,6 +897,7 @@ private lemma mapOrderHom_const_eq_zero_of_mem_reducedCycle (c : Q) {p : ℕ} {z
         rw [mapOrderHom_single, LinearMap.zero_apply]
         exact toStrictChainOrZero_single_of_isDegenerate ⟨0, rfl⟩ 1
     rw [hzero, LinearMap.zero_apply]
+
 /-- A constant order homomorphism induces the zero map on `ReducedPosetHomology`. -/
 @[scoped simp]
 theorem mapHomology_const (c : Q) (p : ℕ) : mapHomology (OrderHom.const P c) p = 0 :=
@@ -826,6 +905,7 @@ theorem mapHomology_const (c : Q) (p : ℕ) : mapHomology (OrderHom.const P c) p
     rw [mapHomology_mkHomology, LinearMap.zero_apply, mkHomology_eq_zero_iff,
       mapOrderHom_const_eq_zero_of_mem_reducedCycle c hz]
     exact Submodule.zero_mem _
+
 /-- Explicit two-step star boundary formula realizing every reduced cycle `z` as a boundary. -/
 theorem boundary_star_contraction_of_mem_reducedCycle {c : P} {r : P →o P}
     (hxr : ∀ x : P, OrderHom.id x ≤ r x) (hcr : ∀ x : P, OrderHom.const P c x ≤ r x) {p : ℕ}
@@ -835,6 +915,7 @@ theorem boundary_star_contraction_of_mem_reducedCycle {c : P} {r : P →o P}
     boundary_prismHomotopy_of_mem_reducedCycle hxr hz,
     mapOrderHom_const_eq_zero_of_mem_reducedCycle c hz, mapOrderHom_id, LinearMap.id_coe, id_eq]
   abel
+
 /-- Quillen's two-step star contraction: `∃ c r, ∀ x, x ≤ r x ∧ c ≤ r x` kills reduced homology. -/
 theorem subsingleton_reducedPosetHomology_of_star_contraction
     (hstar : ∃ (c : P) (r : P →o P), ∀ x : P, x ≤ r x ∧ c ≤ r x) (p : ℕ) :
@@ -843,12 +924,14 @@ theorem subsingleton_reducedPosetHomology_of_star_contraction
   subsingleton_reducedPosetHomology_iff.mpr fun z hz ↦
     ⟨prismHomotopy (fun x ↦ (hr x).2) p z - prismHomotopy (fun x ↦ (hr x).1) p z,
       boundary_star_contraction_of_mem_reducedCycle (fun x ↦ (hr x).1) (fun x ↦ (hr x).2) hz⟩
+
 /-- Upper-cone contractibility: `∃ c : P, ∀ x, x ≤ c` implies `Subsingleton` reduced homology. -/
 theorem subsingleton_reducedPosetHomology_of_upper_cone (hcone : ∃ c : P, ∀ x : P, x ≤ c)
     (p : ℕ) : Subsingleton (ReducedPosetHomology P p) :=
   let ⟨c, hc⟩ := hcone
   subsingleton_reducedPosetHomology_of_star_contraction
     ⟨c, OrderHom.const P c, fun x ↦ ⟨hc x, le_refl c⟩⟩ p
+
 /-- Lower-cone contractibility: `∃ c : P, ∀ x, c ≤ x` implies `Subsingleton` reduced homology. -/
 theorem subsingleton_reducedPosetHomology_of_lower_cone (hcone : ∃ c : P, ∀ x : P, c ≤ x)
     (p : ℕ) : Subsingleton (ReducedPosetHomology P p) :=
@@ -862,10 +945,12 @@ end PartialOrderHomotopy
 
 /-- Strictly smaller lower link `{x : P // x < m}` of an element `m : P`. -/
 abbrev LowerLink (P : Type*) [Preorder P] (m : P) : Type _ := {x : P // x < m}
+
 /-- Submodule of `PosetChain P p` spanned by strict `p`-chains supported in `S : Set P`. -/
 abbrev SubposetChainSubmodule {P : Type*} [PartialOrder P] (S : Set P) (p : ℕ) :
     Submodule ℤ (PosetChain P p) :=
   LinearMap.range (mapStrictMono (Subtype.val : ↥S → P) (Subtype.strictMono_coe _) p)
+
 /-- Relative quotient `ℤ`-module `PosetChain P p ⧸ SubposetChainSubmodule S p`. -/
 abbrev RelativePosetChain (P : Type*) [PartialOrder P] (S : Set P) (p : ℕ) : Type _ :=
   PosetChain P p ⧸ SubposetChainSubmodule S p
@@ -878,6 +963,7 @@ theorem single_mem_subposetChainSubmodule {S : Set P} {p : ℕ} {σ : StrictChai
     (hσ : ∀ i : Fin (p + 1), σ i ∈ S) (n : ℤ) : Finsupp.single σ n ∈ SubposetChainSubmodule S p :=
   let τ : StrictChain ↥S p := ⟨fun i ↦ ⟨σ i, hσ i⟩, fun _ _ hab ↦ σ.strictMono' hab⟩
   ⟨Finsupp.single τ n, mapStrictMono_single Subtype.val (Subtype.strictMono_coe _) p τ n⟩
+
 /-- Induced relative boundary `RelativePosetChain P S (p + 1) →ₗ[ℤ] RelativePosetChain P S p`. -/
 def relativeBoundary (S : Set P) (p : ℕ) :
     RelativePosetChain P S (p + 1) →ₗ[ℤ] RelativePosetChain P S p :=
@@ -886,10 +972,12 @@ def relativeBoundary (S : Set P) (p : ℕ) :
       rintro _ ⟨c, rfl⟩
       exact ⟨boundary p c, (LinearMap.congr_fun
         (boundary_comp_mapStrictMono Subtype.val (Subtype.strictMono_coe _) p) c).symm⟩)
+
 /-- For downward-closed `S`, a strict chain lies in `S` iff its top vertex `σ (Fin.last p) ∈ S`. -/
 theorem forall_mem_iff_last_mem {S : Set P} (hS : ∀ ⦃x y : P⦄, x ≤ y → y ∈ S → x ∈ S) {p : ℕ}
     (σ : StrictChain P p) : (∀ i : Fin (p + 1), σ i ∈ S) ↔ σ (Fin.last p) ∈ S :=
   ⟨fun h ↦ h (Fin.last p), fun hlast i ↦ hS (σ.strictMono'.monotone (Fin.le_last i)) hlast⟩
+
 private lemma mem_of_lt_notMem {S : Set P} (hMax : ∀ m ∈ Sᶜ, ∀ y : P, m ≤ y → y = m)
     {x y : P} (hlt : x < y) : x ∈ S :=
   Classical.byContradiction fun hx ↦ (ne_of_lt hlt) (hMax x hx y (le_of_lt hlt)).symm
@@ -1062,6 +1150,7 @@ private lemma split_single_apply {ι : Type*} {η : ι → Type*} (i j : ι) (x 
         Finsupp.single_eq_of_ne (Ne.symm hxy)]
   · rw [dite_eq_right hij, Finsupp.coe_zero, Pi.zero_apply,
       Finsupp.single_eq_of_ne (fun h ↦ hij (Sigma.mk.inj h).1.symm)]
+
 private lemma mk_coneTop_eq_symm {S : Set P} (hS : ∀ ⦃x y : P⦄, x ≤ y → y ∈ S → x ∈ S) {p : ℕ}
     (m₀ : ↥Sᶜ) (τ : StrictChain (LowerLink P m₀.1) p) (n : ℤ) :
     (Submodule.Quotient.mk (Finsupp.single (coneTop m₀.1 τ) n) : RelativePosetChain P S (p + 1)) =

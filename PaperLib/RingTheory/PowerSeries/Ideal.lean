@@ -59,6 +59,7 @@ def mvPowerSeriesCoeff (σ : Type*) {R : Type*} [CommSemiring R] (I : Ideal R) :
   smul_mem' _ {_} hf m := by
     classical
     rw [smul_eq_mul, MvPowerSeries.coeff_mul]; exact I.sum_mem fun uv _ ↦ I.mul_mem_left _ (hf uv.2)
+
 /-- The univariate coefficientwise formal power series ideal `I⟦X⟧` in `R⟦X⟧`. -/
 def powerSeriesCoeff {R : Type*} [CommSemiring R] (I : Ideal R) : Ideal R⟦X⟧ where
   carrier := {f | ∀ n : ℕ, PowerSeries.coeff n f ∈ I}
@@ -72,30 +73,40 @@ variable {σ R : Type*} [CommSemiring R]
 theorem mvPowerSeriesCoeff_def (σ : Type*) (I : Ideal R) :
     (I.mvPowerSeriesCoeff σ : Set (MvPowerSeries σ R)) =
       {f | ∀ m, MvPowerSeries.coeff m f ∈ I} := rfl
+
 @[simp, grind =] theorem mem_mvPowerSeriesCoeff_iff {I : Ideal R} {f : MvPowerSeries σ R} :
     f ∈ I.mvPowerSeriesCoeff σ ↔ ∀ m : σ →₀ ℕ, MvPowerSeries.coeff m f ∈ I := Iff.rfl
+
 /-- `f ∈ I.mvPowerSeriesCoeff σ` iff `f.contentIdeal ≤ I`. -/
 theorem mem_mvPowerSeriesCoeff_iff_contentIdeal_le {I : Ideal R} {f : MvPowerSeries σ R} :
     f ∈ I.mvPowerSeriesCoeff σ ↔ f.contentIdeal ≤ I := MvPowerSeries.contentIdeal_le_iff.symm
+
 @[simp, grind =] theorem mvPowerSeriesCoeff_bot (σ : Type*) :
     (⊥ : Ideal R).mvPowerSeriesCoeff σ = ⊥ := le_bot_iff.mp fun _ hf ↦ MvPowerSeries.ext hf
+
 @[simp, grind =] theorem mvPowerSeriesCoeff_top (σ : Type*) :
     (⊤ : Ideal R).mvPowerSeriesCoeff σ = ⊤ := top_unique fun _ _ _ ↦ trivial
+
 /-- Definitional carrier expansion of `Ideal.powerSeriesCoeff`. -/
 theorem powerSeriesCoeff_def (I : Ideal R) :
     (I.powerSeriesCoeff : Set R⟦X⟧) = {f | ∀ n, PowerSeries.coeff n f ∈ I} := rfl
+
 @[simp, grind =] theorem mem_powerSeriesCoeff_iff {I : Ideal R} {f : R⟦X⟧} :
     f ∈ I.powerSeriesCoeff ↔ ∀ n : ℕ, PowerSeries.coeff n f ∈ I := Iff.rfl
+
 /-- Bridge identifying `I.powerSeriesCoeff` with `I.mvPowerSeriesCoeff Unit`. -/
 theorem powerSeriesCoeff_eq_mvPowerSeries (I : Ideal R) :
     I.powerSeriesCoeff = I.mvPowerSeriesCoeff Unit :=
   Ideal.ext fun _ ↦ ⟨fun h m ↦ by simpa [← PowerSeries.coeff_def (n := m ()) rfl] using h (m ()),
     fun h n ↦ h (Finsupp.single () n)⟩
+
 /-- `f ∈ I.powerSeriesCoeff` iff `f.contentIdeal ≤ I`. -/
 theorem mem_powerSeriesCoeff_iff_contentIdeal_le {I : Ideal R} {f : R⟦X⟧} :
     f ∈ I.powerSeriesCoeff ↔ f.contentIdeal ≤ I := PowerSeries.contentIdeal_le_iff.symm
+
 @[simp, grind =] theorem powerSeriesCoeff_bot : (⊥ : Ideal R).powerSeriesCoeff = ⊥ := by
   rw [powerSeriesCoeff_eq_mvPowerSeries, mvPowerSeriesCoeff_bot]
+
 @[simp, grind =] theorem powerSeriesCoeff_top : (⊤ : Ideal R).powerSeriesCoeff = ⊤ := by
   rw [powerSeriesCoeff_eq_mvPowerSeries, mvPowerSeriesCoeff_top]
 end CoeffIdealSemiring
@@ -105,6 +116,7 @@ variable {σ R : Type*} [CommRing R]
 theorem mvPowerSeriesCoeff_eq_ker_map (σ : Type*) (I : Ideal R) :
     I.mvPowerSeriesCoeff σ = RingHom.ker (MvPowerSeries.map (σ := σ) (Ideal.Quotient.mk I)) := by
   ext f; simp [RingHom.mem_ker, MvPowerSeries.ext_iff, Ideal.Quotient.eq_zero_iff_mem]
+
 /-- Over a commutative ring `R`, `I.powerSeriesCoeff = ker (PowerSeries.map (mk I))`. -/
 theorem powerSeriesCoeff_eq_ker_map (I : Ideal R) :
     I.powerSeriesCoeff = RingHom.ker (PowerSeries.map (Ideal.Quotient.mk I)) := by
@@ -120,15 +132,18 @@ theorem map_mvPowerSeries_C_le_mvPowerSeriesCoeff (σ : Type*) (I : Ideal R) :
   classical
   refine Ideal.map_le_iff_le_comap.mpr fun r hr m ↦ ?_
   rw [MvPowerSeries.coeff_C]; split_ifs; exacts [hr, I.zero_mem]
+
 /-- Univariate inclusion `I.map PowerSeries.C ≤ I.powerSeriesCoeff`. -/
 theorem map_powerSeries_C_le_powerSeriesCoeff (I : Ideal R) :
     I.map PowerSeries.C ≤ I.powerSeriesCoeff := by
   rw [powerSeriesCoeff_eq_mvPowerSeries]; exact map_mvPowerSeries_C_le_mvPowerSeriesCoeff Unit I
+
 /-- Contracting `I.mvPowerSeriesCoeff σ` along `MvPowerSeries.C` recovers `I`. -/
 @[simp] theorem comap_mvPowerSeries_C_mvPowerSeriesCoeff (σ : Type*) (I : Ideal R) :
     (I.mvPowerSeriesCoeff σ).comap (MvPowerSeries.C (σ := σ)) = I :=
   le_antisymm (fun r hr ↦ by simpa using hr 0)
     (Ideal.map_le_iff_le_comap.mp (map_mvPowerSeries_C_le_mvPowerSeriesCoeff σ I))
+
 /-- Projecting `I.mvPowerSeriesCoeff σ` along `MvPowerSeries.constantCoeff` recovers `I`. -/
 @[simp] theorem map_constantCoeff_mvPowerSeriesCoeff (σ : Type*) (I : Ideal R) :
     (I.mvPowerSeriesCoeff σ).map (MvPowerSeries.constantCoeff (σ := σ)) = I :=
@@ -136,34 +151,43 @@ theorem map_powerSeries_C_le_powerSeriesCoeff (I : Ideal R) :
       rw [Ideal.mem_comap, ← MvPowerSeries.coeff_zero_eq_constantCoeff_apply]; exact hf 0)
     fun r hr ↦ MvPowerSeries.constantCoeff_C (σ := σ) r ▸ Ideal.mem_map_of_mem _
       (map_mvPowerSeries_C_le_mvPowerSeriesCoeff σ I (Ideal.mem_map_of_mem _ hr))
+
 /-- Projecting `I.map MvPowerSeries.C` along `MvPowerSeries.constantCoeff` recovers `I`. -/
 @[simp] theorem map_constantCoeff_map_mvPowerSeries_C (σ : Type*) (I : Ideal R) :
     (I.map (MvPowerSeries.C (σ := σ))).map (MvPowerSeries.constantCoeff (σ := σ)) = I := by
   rw [Ideal.map_map, MvPowerSeries.constantCoeff_comp_C, Ideal.map_id]
+
 /-- Contracting `I.powerSeriesCoeff` along `PowerSeries.C` recovers `I`. -/
 @[simp] theorem comap_powerSeries_C_powerSeriesCoeff (I : Ideal R) :
     I.powerSeriesCoeff.comap PowerSeries.C = I := by
   rw [powerSeriesCoeff_eq_mvPowerSeries]; exact comap_mvPowerSeries_C_mvPowerSeriesCoeff Unit I
+
 /-- Contracting `I.map PowerSeries.C` along `PowerSeries.C` recovers `I`. -/
 @[simp] theorem comap_powerSeries_C_map_C (I : Ideal R) :
     (I.map PowerSeries.C).comap PowerSeries.C = I := MvPowerSeries.comap_C_map_C I
+
 /-- Projecting `I.powerSeriesCoeff` along `PowerSeries.constantCoeff` recovers `I`. -/
 @[simp] theorem map_constantCoeff_powerSeriesCoeff (I : Ideal R) :
     I.powerSeriesCoeff.map PowerSeries.constantCoeff = I := by
   rw [powerSeriesCoeff_eq_mvPowerSeries]; exact map_constantCoeff_mvPowerSeriesCoeff Unit I
+
 /-- Projecting `I.map PowerSeries.C` along `PowerSeries.constantCoeff` recovers `I`. -/
 @[simp] theorem map_constantCoeff_map_powerSeries_C (I : Ideal R) :
     (I.map PowerSeries.C).map PowerSeries.constantCoeff = I :=
   map_constantCoeff_map_mvPowerSeries_C Unit I
+
 @[simp] theorem mvPowerSeriesCoeff_le_iff {I J : Ideal R} :
     I.mvPowerSeriesCoeff σ ≤ J.mvPowerSeriesCoeff σ ↔ I ≤ J :=
   ⟨fun h ↦ by simpa using comap_mono (f := MvPowerSeries.C (σ := σ)) h, fun h _ hf m ↦ h (hf m)⟩
+
 @[simp] theorem map_mvPowerSeries_C_le_iff {I J : Ideal R} :
     I.map (MvPowerSeries.C (σ := σ)) ≤ J.map (MvPowerSeries.C (σ := σ)) ↔ I ≤ J :=
   ⟨fun h ↦ by simpa using comap_mono (f := MvPowerSeries.C (σ := σ)) h, Ideal.map_mono⟩
+
 @[simp] theorem powerSeriesCoeff_le_iff {I J : Ideal R} :
     I.powerSeriesCoeff ≤ J.powerSeriesCoeff ↔ I ≤ J := by
   simp only [powerSeriesCoeff_eq_mvPowerSeries, mvPowerSeriesCoeff_le_iff]
+
 @[simp] theorem map_powerSeries_C_le_iff {I J : Ideal R} :
     I.map PowerSeries.C ≤ J.map PowerSeries.C ↔ I ≤ J := map_mvPowerSeries_C_le_iff (σ := Unit)
 end LatticeLawsSemiring
@@ -171,28 +195,35 @@ end LatticeLawsSemiring
 def mvPowerSeriesCoeffOrderEmbedding (σ R : Type*) [CommSemiring R] :
     Ideal R ↪o Ideal (MvPowerSeries σ R) :=
   OrderEmbedding.ofMapLEIff (fun I ↦ I.mvPowerSeriesCoeff σ) fun _ _ ↦ mvPowerSeriesCoeff_le_iff
+
 /-- Definitional unfolding of `Ideal.mvPowerSeriesCoeffOrderEmbedding`. -/
 theorem mvPowerSeriesCoeffOrderEmbedding_def (σ R : Type*) [CommSemiring R] :
     mvPowerSeriesCoeffOrderEmbedding σ R =
       .ofMapLEIff (fun I ↦ I.mvPowerSeriesCoeff σ) (fun _ _ ↦ mvPowerSeriesCoeff_le_iff) := rfl
+
 /-- Order embedding `Ideal R ↪o Ideal (MvPowerSeries σ R)` sending `I ↦ I.map MvPowerSeries.C`. -/
 def mapMvPowerSeriesCOrderEmbedding (σ R : Type*) [CommSemiring R] :
     Ideal R ↪o Ideal (MvPowerSeries σ R) :=
   .ofMapLEIff (Ideal.map (MvPowerSeries.C (σ := σ))) fun _ _ ↦ map_mvPowerSeries_C_le_iff
+
 /-- Definitional unfolding of `Ideal.mapMvPowerSeriesCOrderEmbedding`. -/
 theorem mapMvPowerSeriesCOrderEmbedding_def (σ R : Type*) [CommSemiring R] :
     mapMvPowerSeriesCOrderEmbedding σ R =
       .ofMapLEIff (Ideal.map (MvPowerSeries.C (σ := σ))) fun _ _ ↦ map_mvPowerSeries_C_le_iff := rfl
+
 /-- Order embedding `Ideal R ↪o Ideal R⟦X⟧` sending `I ↦ I.powerSeriesCoeff`. -/
 def powerSeriesCoeffOrderEmbedding (R : Type*) [CommSemiring R] : Ideal R ↪o Ideal R⟦X⟧ :=
   OrderEmbedding.ofMapLEIff (fun I ↦ I.powerSeriesCoeff) fun _ _ ↦ powerSeriesCoeff_le_iff
+
 /-- Definitional unfolding of `Ideal.powerSeriesCoeffOrderEmbedding`. -/
 theorem powerSeriesCoeffOrderEmbedding_def (R : Type*) [CommSemiring R] :
     powerSeriesCoeffOrderEmbedding R =
       .ofMapLEIff (fun I ↦ I.powerSeriesCoeff) fun _ _ ↦ powerSeriesCoeff_le_iff := rfl
+
 /-- Order embedding `Ideal R ↪o Ideal R⟦X⟧` sending `I ↦ I.map PowerSeries.C`. -/
 def mapPowerSeriesCOrderEmbedding (R : Type*) [CommSemiring R] : Ideal R ↪o Ideal R⟦X⟧ :=
   OrderEmbedding.ofMapLEIff (Ideal.map PowerSeries.C) fun _ _ ↦ map_powerSeries_C_le_iff
+
 /-- Definitional unfolding of `Ideal.mapPowerSeriesCOrderEmbedding`. -/
 theorem mapPowerSeriesCOrderEmbedding_def (R : Type*) [CommSemiring R] :
     mapPowerSeriesCOrderEmbedding R =
@@ -201,36 +232,46 @@ section InfColonFG
 variable {σ R : Type*} [CommSemiring R]
 @[simp, grind =] theorem mvPowerSeriesCoeffOrderEmbedding_apply (I : Ideal R) :
     mvPowerSeriesCoeffOrderEmbedding σ R I = I.mvPowerSeriesCoeff σ := rfl
+
 @[simp, grind =] theorem mapMvPowerSeriesCOrderEmbedding_apply (I : Ideal R) :
     mapMvPowerSeriesCOrderEmbedding σ R I = I.map (MvPowerSeries.C (σ := σ)) := rfl
+
 @[simp, grind =] theorem powerSeriesCoeffOrderEmbedding_apply (I : Ideal R) :
     powerSeriesCoeffOrderEmbedding R I = I.powerSeriesCoeff := rfl
+
 @[simp, grind =] theorem mapPowerSeriesCOrderEmbedding_apply (I : Ideal R) :
     mapPowerSeriesCOrderEmbedding R I = I.map PowerSeries.C := rfl
+
 /-- Coefficientwise power series ideals commute unconditionally with binary intersections. -/
 @[simp] theorem mvPowerSeriesCoeff_inf (σ : Type*) (I J : Ideal R) :
     (I ⊓ J).mvPowerSeriesCoeff σ = I.mvPowerSeriesCoeff σ ⊓ J.mvPowerSeriesCoeff σ := by
   ext f; simp [forall_and]
+
 /-- Coefficientwise power series ideals commute unconditionally with indexed infima. -/
 @[simp] theorem mvPowerSeriesCoeff_iInf {ι : Sort*} (σ : Type*) (I : ι → Ideal R) :
     (⨅ i, I i).mvPowerSeriesCoeff σ = ⨅ i, (I i).mvPowerSeriesCoeff σ := by
   ext f; simp only [mem_mvPowerSeriesCoeff_iff, Submodule.mem_iInf]; exact forall_comm
+
 /-- Coefficientwise power series ideals commute unconditionally with set infima. -/
 @[simp] theorem mvPowerSeriesCoeff_sInf (σ : Type*) (S : Set (Ideal R)) :
     (sInf S).mvPowerSeriesCoeff σ = sInf ((fun I : Ideal R ↦ I.mvPowerSeriesCoeff σ) '' S) := by
   rw [sInf_eq_iInf, mvPowerSeriesCoeff_iInf, sInf_image]; simp only [mvPowerSeriesCoeff_iInf]
+
 /-- Univariate coefficientwise ideals commute unconditionally with binary intersections. -/
 @[simp] theorem powerSeriesCoeff_inf (I J : Ideal R) :
     (I ⊓ J).powerSeriesCoeff = I.powerSeriesCoeff ⊓ J.powerSeriesCoeff := by
   simp only [powerSeriesCoeff_eq_mvPowerSeries, mvPowerSeriesCoeff_inf]
+
 /-- Univariate coefficientwise ideals commute unconditionally with indexed infima. -/
 @[simp] theorem powerSeriesCoeff_iInf {ι : Sort*} (I : ι → Ideal R) :
     (⨅ i, I i).powerSeriesCoeff = ⨅ i, (I i).powerSeriesCoeff := by
   simp only [powerSeriesCoeff_eq_mvPowerSeries, mvPowerSeriesCoeff_iInf]
+
 /-- Univariate coefficientwise ideals commute unconditionally with set infima. -/
 @[simp] theorem powerSeriesCoeff_sInf (S : Set (Ideal R)) :
     (sInf S).powerSeriesCoeff = sInf (Ideal.powerSeriesCoeff '' S) := by
   rw [sInf_eq_iInf, powerSeriesCoeff_iInf, sInf_image]; simp only [powerSeriesCoeff_iInf]
+
 /-- For `J.FG`, `(I : J).mvPowerSeriesCoeff σ = (I.mvPowerSeriesCoeff σ : J.map C)`. -/
 theorem mvPowerSeriesCoeff_colon_of_fg (σ : Type*) (I : Ideal R) {J : Ideal R} (hJ : J.FG) :
     (I.colon (J : Set R)).mvPowerSeriesCoeff σ =
@@ -251,11 +292,13 @@ theorem mvPowerSeriesCoeff_colon_of_fg (σ : Type*) (I : Ideal R) {J : Ideal R} 
         rw [smul_eq_mul, ← mul_assoc, mul_comm (MvPowerSeries.coeff m f) r, mul_assoc]
         exact I.mul_mem_left r ha) hj
     have hbm := h hb m; rwa [mul_comm, MvPowerSeries.coeff_C_mul, mul_comm] at hbm
+
 /-- Univariate finitely generated colon commutation for `Ideal.powerSeriesCoeff`. -/
 theorem powerSeriesCoeff_colon_of_fg (I : Ideal R) {J : Ideal R} (hJ : J.FG) :
     (I.colon (J : Set R)).powerSeriesCoeff =
       I.powerSeriesCoeff.colon (J.map PowerSeries.C : Set R⟦X⟧) := by
   simp only [powerSeriesCoeff_eq_mvPowerSeries, mvPowerSeriesCoeff_colon_of_fg Unit I hJ]; rfl
+
 /-- If `I : Ideal R` is finitely generated, `I.map MvPowerSeries.C = I.mvPowerSeriesCoeff σ`. -/
 theorem map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_fg (σ : Type*) {I : Ideal R} (hI : I.FG) :
     I.map (MvPowerSeries.C (σ := σ)) = I.mvPowerSeriesCoeff σ := by
@@ -276,11 +319,13 @@ theorem map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_fg (σ : Type*) {I : Ideal 
   rw [← hS, hsum]
   exact Ideal.sum_mem _ fun a _ ↦
     Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (Ideal.subset_span a.2))
+
 /-- Univariate FG equality: `I.map PowerSeries.C = I.powerSeriesCoeff` when `I.FG`. -/
 theorem map_powerSeries_C_eq_powerSeriesCoeff_of_fg {I : Ideal R} (hI : I.FG) :
     I.map PowerSeries.C = I.powerSeriesCoeff :=
   (powerSeriesCoeff_eq_mvPowerSeries I).symm ▸
     map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_fg Unit hI
+
 /-- When `σ` is empty, `I.map MvPowerSeries.C = I.mvPowerSeriesCoeff σ` for every ideal `I`. -/
 theorem map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_isEmpty (σ : Type*) [IsEmpty σ]
     (I : Ideal R) : I.map (MvPowerSeries.C (σ := σ)) = I.mvPowerSeriesCoeff σ := by
@@ -315,28 +360,34 @@ def quotientCoeffIdealRingEquiv (σ : Type*) (I : Ideal R) :
             coeff_map]
     right_inv := fun g ↦ MvPowerSeries.ext fun m ↦
       Function.surjInv_eq (Ideal.Quotient.mk_surjective (I := I)) (coeff m g) }
+
 /-- `Ideal.Quotient.lift` formula for `MvPowerSeries.quotientCoeffIdealRingEquiv`. -/
 theorem quotientCoeffIdealRingEquiv_def (σ : Type*) (I : Ideal R) :
     (quotientCoeffIdealRingEquiv σ I).toRingHom =
       Ideal.Quotient.lift (I.mvPowerSeriesCoeff σ)
         (MvPowerSeries.map (σ := σ) (Ideal.Quotient.mk I))
         (fun _ hf ↦ RingHom.mem_ker.mp ((I.mvPowerSeriesCoeff_eq_ker_map σ) ▸ hf)) := rfl
+
 @[simp, grind =] theorem quotientCoeffIdealRingEquiv_mk (I : Ideal R) (f : MvPowerSeries σ R) :
     quotientCoeffIdealRingEquiv σ I (Ideal.Quotient.mk (I.mvPowerSeriesCoeff σ) f) =
       f.map (Ideal.Quotient.mk I) := rfl
+
 @[simp, grind =] theorem quotientCoeffIdealRingEquiv_symm_map_mk (I : Ideal R)
     (f : MvPowerSeries σ R) :
     (quotientCoeffIdealRingEquiv σ I).symm (f.map (Ideal.Quotient.mk I)) =
       Ideal.Quotient.mk (I.mvPowerSeriesCoeff σ) f :=
   (quotientCoeffIdealRingEquiv σ I).symm_apply_eq.mpr rfl
+
 /-- When `I.FG`, `(MvPowerSeries σ R ⧸ I.map C) ≃+* MvPowerSeries σ (R ⧸ I)`, forgetting the
 `R`-algebra structure of `MvPowerSeries.quotientMapCAlgEquiv`. -/
 def quotientMapCRingEquivOfFG (σ : Type*) {I : Ideal R} (hI : I.FG) :
     (MvPowerSeries σ R ⧸ I.map (C (σ := σ))) ≃+* MvPowerSeries σ (R ⧸ I) :=
   (quotientMapCAlgEquiv σ hI).toRingEquiv
+
 /-- Definitional expansion of `MvPowerSeries.quotientMapCRingEquivOfFG`. -/
 theorem quotientMapCRingEquivOfFG_def (σ : Type*) {I : Ideal R} (hI : I.FG) :
     quotientMapCRingEquivOfFG σ hI = (quotientMapCAlgEquiv σ hI).toRingEquiv := rfl
+
 @[simp, grind =] theorem quotientMapCRingEquivOfFG_mk {I : Ideal R} (hI : I.FG)
     (f : MvPowerSeries σ R) :
     quotientMapCRingEquivOfFG σ hI (Ideal.Quotient.mk (I.map (C (σ := σ))) f) =
@@ -350,25 +401,31 @@ variable {R : Type*} [CommRing R]
 def quotientCoeffIdealRingEquiv (I : Ideal R) : (R⟦X⟧ ⧸ I.powerSeriesCoeff) ≃+* (R ⧸ I)⟦X⟧ :=
   (Ideal.quotEquivOfEq (Ideal.powerSeriesCoeff_eq_mvPowerSeries I)).trans
     (MvPowerSeries.quotientCoeffIdealRingEquiv Unit I)
+
 /-- Definitional expansion of `PowerSeries.quotientCoeffIdealRingEquiv`. -/
 theorem quotientCoeffIdealRingEquiv_def (I : Ideal R) :
     quotientCoeffIdealRingEquiv I = (Ideal.quotEquivOfEq
       (Ideal.powerSeriesCoeff_eq_mvPowerSeries I)).trans
       (MvPowerSeries.quotientCoeffIdealRingEquiv Unit I) := rfl
+
 @[simp, grind =] theorem quotientCoeffIdealRingEquiv_mk (I : Ideal R) (f : R⟦X⟧) :
     quotientCoeffIdealRingEquiv I (Ideal.Quotient.mk I.powerSeriesCoeff f) =
       f.map (Ideal.Quotient.mk I) := rfl
+
 @[simp, grind =] theorem quotientCoeffIdealRingEquiv_symm_map_mk (I : Ideal R) (f : R⟦X⟧) :
     (quotientCoeffIdealRingEquiv I).symm (f.map (Ideal.Quotient.mk I)) =
       Ideal.Quotient.mk I.powerSeriesCoeff f :=
   (quotientCoeffIdealRingEquiv I).symm_apply_eq.mpr rfl
+
 /-- When `I : Ideal R` is finitely generated, `(R⟦X⟧ ⧸ I.map C) ≃+* (R ⧸ I)⟦X⟧`, specializing
 `MvPowerSeries.quotientMapCAlgEquiv`. -/
 def quotientMapCRingEquivOfFG {I : Ideal R} (hI : I.FG) : (R⟦X⟧ ⧸ I.map C) ≃+* (R ⧸ I)⟦X⟧ :=
   (MvPowerSeries.quotientMapCAlgEquiv Unit hI).toRingEquiv
+
 /-- Definitional expansion of `PowerSeries.quotientMapCRingEquivOfFG`. -/
 theorem quotientMapCRingEquivOfFG_def {I : Ideal R} (hI : I.FG) :
     quotientMapCRingEquivOfFG hI = (MvPowerSeries.quotientMapCAlgEquiv Unit hI).toRingEquiv := rfl
+
 @[simp, grind =] theorem quotientMapCRingEquivOfFG_mk {I : Ideal R} (hI : I.FG) (f : R⟦X⟧) :
     quotientMapCRingEquivOfFG hI (Ideal.Quotient.mk (I.map C) f) =
       f.map (Ideal.Quotient.mk I) := MvPowerSeries.quotientMapCAlgEquiv_mk hI f
@@ -377,19 +434,25 @@ section InfiniteGenSeparation
 /-- The infinitely generated ideal `(Y_0, Y_1, …)` of `MvPolynomial ℕ ℚ`. -/
 def infVarsIdeal : Ideal (MvPolynomial ℕ ℚ) :=
   Ideal.span (Set.range (MvPolynomial.X : ℕ → MvPolynomial ℕ ℚ))
+
 /-- Definitional expansion of `PowerSeries.infVarsIdeal`. -/
 theorem infVarsIdeal_def :
     infVarsIdeal = Ideal.span (Set.range (MvPolynomial.X : ℕ → MvPolynomial ℕ ℚ)) := rfl
+
 /-- The formal power series `∑_{n ≥ 0} Y_n X^n` in `(MvPolynomial ℕ ℚ)⟦X⟧`. -/
 def diagVarSeries : (MvPolynomial ℕ ℚ)⟦X⟧ := mk fun n ↦ MvPolynomial.X n
+
 /-- Definitional expansion of `PowerSeries.diagVarSeries`. -/
 theorem diagVarSeries_def :
     diagVarSeries = (mk fun n ↦ MvPolynomial.X n : (MvPolynomial ℕ ℚ)⟦X⟧) := rfl
+
 @[simp, grind =] theorem coeff_diagVarSeries (n : ℕ) :
     coeff n diagVarSeries = (MvPolynomial.X n : MvPolynomial ℕ ℚ) := coeff_mk n _
+
 /-- `diagVarSeries` belongs to `infVarsIdeal.powerSeriesCoeff`. -/
 theorem diagVarSeries_mem_powerSeriesCoeff : diagVarSeries ∈ infVarsIdeal.powerSeriesCoeff :=
   Ideal.mem_powerSeriesCoeff_iff.mpr fun n ↦ coeff_diagVarSeries n ▸ Ideal.subset_span ⟨n, rfl⟩
+
 /-- `diagVarSeries` does not belong to `infVarsIdeal.map PowerSeries.C`. -/
 theorem diagVarSeries_notMem_map_C : diagVarSeries ∉ infVarsIdeal.map C := by
   intro hmem; rw [infVarsIdeal_def, Ideal.map_span, ← Set.range_comp] at hmem
@@ -410,6 +473,7 @@ theorem diagVarSeries_notMem_map_C : diagVarSeries ∉ infVarsIdeal.map C := by
     simp [evN, hne]
   have hN : coeff N diagVarSeries ∈ RingHom.ker evN := hle hmem_s N
   rw [RingHom.mem_ker, coeff_diagVarSeries] at hN; simp [evN] at hN
+
 /-- Strict separation `infVarsIdeal.map C < infVarsIdeal.powerSeriesCoeff`. -/
 theorem map_C_infVarsIdeal_lt_powerSeriesCoeff :
     infVarsIdeal.map C < infVarsIdeal.powerSeriesCoeff :=
@@ -425,6 +489,7 @@ variable {R : Type*} [CommRing R] [IsNoetherianRing R]
 /-- Over a Noetherian commutative ring `R`, `R⟦X⟧` is a flat `R`-module. -/
 instance instFlatOfIsNoetherianRing : Module.Flat R R⟦X⟧ :=
   MvPowerSeries.flat_of_isNoetherianRing Unit R
+
 /-- Over a Noetherian commutative ring `R`, `R⟦X⟧` is a faithfully flat `R`-algebra. -/
 instance instFaithfullyFlatOfIsNoetherianRing : Module.FaithfullyFlat R R⟦X⟧ :=
   MvPowerSeries.faithfullyFlat_of_isNoetherianRing Unit R
@@ -437,11 +502,13 @@ variable {σ R : Type*} [CommRing R] [IsNoetherianRing R]
 theorem map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_isNoetherianRing (σ : Type*) (I : Ideal R) :
     I.map (MvPowerSeries.C (σ := σ)) = I.mvPowerSeriesCoeff σ :=
   map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_fg σ (IsNoetherian.noetherian I)
+
 /-- Over a Noetherian ring `R`, `(I ⊓ J).map MvPowerSeries.C = I.map C ⊓ J.map C`. -/
 theorem map_mvPowerSeries_C_inf_of_isNoetherianRing (σ : Type*) (I J : Ideal R) :
     (I ⊓ J).map (MvPowerSeries.C (σ := σ)) =
       I.map (MvPowerSeries.C (σ := σ)) ⊓ J.map (MvPowerSeries.C (σ := σ)) := by
   simp [map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_isNoetherianRing]
+
 /-- Over a Noetherian ring `R`, `(I : J).map MvPowerSeries.C = (I.map C : J.map C)`. -/
 theorem map_mvPowerSeries_C_colon_of_isNoetherianRing (σ : Type*) (I J : Ideal R) :
     (I.colon (J : Set R)).map (MvPowerSeries.C (σ := σ)) = (I.map (MvPowerSeries.C (σ := σ))).colon
@@ -449,10 +516,12 @@ theorem map_mvPowerSeries_C_colon_of_isNoetherianRing (σ : Type*) (I J : Ideal 
   simp only [map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_isNoetherianRing σ I,
     map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_isNoetherianRing σ (I.colon _),
     mvPowerSeriesCoeff_colon_of_fg σ I (IsNoetherian.noetherian J)]
+
 /-- Univariate Noetherian intersection commutation: `(I ⊓ J).map C = I.map C ⊓ J.map C`. -/
 theorem map_powerSeries_C_inf_of_isNoetherianRing (I J : Ideal R) :
     (I ⊓ J).map PowerSeries.C = I.map PowerSeries.C ⊓ J.map PowerSeries.C :=
   map_mvPowerSeries_C_inf_of_isNoetherianRing Unit I J
+
 /-- Univariate Noetherian colon commutation: `(I : J).map C = (I.map C : J.map C)`. -/
 theorem map_powerSeries_C_colon_of_isNoetherianRing (I J : Ideal R) :
     (I.colon (J : Set R)).map PowerSeries.C =
@@ -471,15 +540,18 @@ theorem mvPowerSeriesCoeff_pow_le (σ : Type*) (I : Ideal R) :
     rw [pow_succ, pow_succ, Ideal.mul_le]
     exact fun _ hf _ hg ↦
       MvPowerSeries.coeff_mul_mem_ideal_mul_ideal (mvPowerSeriesCoeff_pow_le σ I N hf) hg
+
 /-- If `I ^ N = ⊥` in `R`, then `(I.mvPowerSeriesCoeff σ) ^ N = ⊥` in `MvPowerSeries σ R`. -/
 theorem mvPowerSeriesCoeff_pow_eq_bot_of_pow_eq_bot (σ : Type*) {I : Ideal R} {N : ℕ}
     (hI : I ^ N = ⊥) : (I.mvPowerSeriesCoeff σ) ^ N = ⊥ :=
   le_bot_iff.mp ((mvPowerSeriesCoeff_pow_le σ I N).trans (by rw [hI, mvPowerSeriesCoeff_bot]))
+
 /-- If `I : Ideal R` is nilpotent, then `I.mvPowerSeriesCoeff σ` is nilpotent. -/
 theorem isNilpotent_mvPowerSeriesCoeff_of_isNilpotent (σ : Type*) {I : Ideal R}
     (hI : IsNilpotent I) : IsNilpotent (I.mvPowerSeriesCoeff σ) := by
   obtain ⟨N, hN⟩ := hI; rw [Ideal.zero_eq_bot] at hN
   exact ⟨N, by rw [Ideal.zero_eq_bot]; exact mvPowerSeriesCoeff_pow_eq_bot_of_pow_eq_bot σ hN⟩
+
 /-- If `I.FG` and `I ≤ nilradical R`, then `I.map MvPowerSeries.C` is nilpotent. -/
 theorem isNilpotent_map_mvPowerSeries_C_of_fg_of_le_nilradical (σ : Type*) {I : Ideal R}
     (hI : I.FG) (hle : I ≤ nilradical R) : IsNilpotent (I.map (MvPowerSeries.C (σ := σ))) := by
@@ -493,6 +565,7 @@ section Nilradical
 theorem nilradical_le_mvPowerSeriesCoeff (σ R : Type*) [CommRing R] :
     nilradical (MvPowerSeries σ R) ≤ (nilradical R).mvPowerSeriesCoeff σ :=
   fun _ hf m ↦ mem_nilradical.mpr (coeff_isNilpotent_of_isNilpotent (mem_nilradical.mp hf) m)
+
 /-- Under `IsNilpotent (nilradical R)`, `nilradical` commutes with `mvPowerSeriesCoeff σ`. -/
 theorem nilradical_eq_mvPowerSeriesCoeff_of_isNilpotent (σ : Type*) {R : Type*} [CommRing R]
     (h : IsNilpotent (nilradical R)) :
@@ -501,12 +574,14 @@ theorem nilradical_eq_mvPowerSeriesCoeff_of_isNilpotent (σ : Type*) {R : Type*}
   obtain ⟨N, hN⟩ := Ideal.isNilpotent_mvPowerSeriesCoeff_of_isNilpotent σ h
   rw [Ideal.zero_eq_bot] at hN
   exact fun f hf ↦ mem_nilradical.mpr ⟨N, Ideal.mem_bot.mp (hN ▸ Ideal.pow_mem_pow hf N)⟩
+
 /-- When `(nilradical R).FG`, `nilradical (MvPowerSeries σ R) = (nilradical R).map C`. -/
 theorem nilradical_eq_map_C_of_fg (σ : Type*) {R : Type*} [CommRing R] (h : (nilradical R).FG) :
     nilradical (MvPowerSeries σ R) = (nilradical R).map (C (σ := σ)) := by
   rw [Ideal.map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_fg σ h]
   exact nilradical_eq_mvPowerSeriesCoeff_of_isNilpotent σ
     (h.isNilpotent_iff_le_nilradical.mpr le_rfl)
+
 /-- Over a Noetherian ring `R`, `nilradical` commutes with `Ideal.mvPowerSeriesCoeff σ`. -/
 theorem nilradical_eq_mvPowerSeriesCoeff (σ R : Type*) [CommRing R] [IsNoetherianRing R] :
     nilradical (MvPowerSeries σ R) = (nilradical R).mvPowerSeriesCoeff σ :=
@@ -520,11 +595,13 @@ theorem nilradical_le_powerSeriesCoeff (R : Type*) [CommRing R] :
     nilradical R⟦X⟧ ≤ (nilradical R).powerSeriesCoeff := by
   rw [Ideal.powerSeriesCoeff_eq_mvPowerSeries]
   exact MvPowerSeries.nilradical_le_mvPowerSeriesCoeff Unit R
+
 /-- Over a Noetherian commutative ring `R`, `nilradical R⟦X⟧ = (nilradical R).powerSeriesCoeff`. -/
 theorem nilradical_eq_powerSeriesCoeff (R : Type*) [CommRing R] [IsNoetherianRing R] :
     nilradical R⟦X⟧ = (nilradical R).powerSeriesCoeff := by
   rw [Ideal.powerSeriesCoeff_eq_mvPowerSeries]
   exact MvPowerSeries.nilradical_eq_mvPowerSeriesCoeff Unit R
+
 /-- Over a Noetherian commutative ring `R`, `nilradical R⟦X⟧ = (nilradical R).map PowerSeries.C`. -/
 theorem nilradical_eq_map_C (R : Type*) [CommRing R] [IsNoetherianRing R] :
     nilradical R⟦X⟧ = (nilradical R).map C := MvPowerSeries.nilradical_eq_map_C
@@ -547,6 +624,7 @@ private lemma coeff_mul_basisElem_singleton_of_notMem {R : Type*} [CommRing R]
   have hx0 : (MvPolynomial.X n : MvPolynomial ℕ R).coeff uv.2 = 0 := by
     rw [MvPolynomial.coeff_X]; exact ite_eq_right fun h ↦ by simp [← h] at huv2
   rw [hx0, mul_zero]
+
 private lemma support_coeff_fieldsGeneratingSeries_pow {R : Type*} [CommRing R] :
     ∀ (k m : ℕ) (S : Finset ℕ),
       coeff S (PowerSeries.coeff m (fieldsGeneratingSeries R ^ k)) ≠ 0 →
@@ -568,11 +646,13 @@ private lemma support_coeff_fieldsGeneratingSeries_pow {R : Type*} [CommRing R] 
       have hS_sum := Finset.add_sum_erase S (fun x ↦ x) hnS
       exact ⟨by rw [← Finset.card_erase_add_one hnS, hcard], by omega⟩
     · exact absurd (coeff_mul_basisElem_singleton_of_notMem _ uv.2 S hnS) hterm
+
 /-- `fieldsGeneratingSeries R ∈ (nilradical (SquareZeroSubsetAlg R)).powerSeriesCoeff`. -/
 theorem fieldsGeneratingSeries_mem_powerSeriesCoeff_nilradical (R : Type*) [CommRing R] :
     fieldsGeneratingSeries R ∈ (nilradical (SquareZeroSubsetAlg R)).powerSeriesCoeff := by
   rw [Ideal.mem_powerSeriesCoeff_iff]; intro n; rw [coeff_fieldsGeneratingSeries]
   exact mem_nilradical.mpr ⟨2, basisElem_sq_of_nonempty (Finset.singleton_nonempty n)⟩
+
 /-- For `S.card = k`, `coeff S (coeff (∑ x ∈ S, x) (fieldsGeneratingSeries R ^ k)) = k!`. -/
 theorem coeff_fieldsGeneratingSeries_pow_sum {R : Type*} [CommRing R] :
     ∀ (k : ℕ) (S : Finset ℕ), S.card = k →
@@ -608,19 +688,23 @@ theorem coeff_fieldsGeneratingSeries_pow_sum {R : Type*} [CommRing R] :
       exact coeff_fieldsGeneratingSeries_pow_sum k (S.erase n)
         (by rw [Finset.card_erase_of_mem hn, hS, Nat.add_sub_cancel])
     rw [Finset.sum_congr rfl hterm_eq, Finset.sum_const, hS]; simp [Nat.factorial_succ, mul_comm]
+
 /-- Over any characteristic-zero commutative ring `R`, `(fieldsGeneratingSeries R) ^ k ≠ 0`. -/
 theorem fieldsGeneratingSeries_pow_ne_zero_of_charZero {R : Type*} [CommRing R] [CharZero R]
     (k : ℕ) : fieldsGeneratingSeries R ^ k ≠ 0 := fun hk ↦
   Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k) <| by
     have hval := coeff_fieldsGeneratingSeries_pow_sum (R := R) k (.range k) (Finset.card_range k)
     rwa [hk, map_zero, map_zero, eq_comm] at hval
+
 /-- Over a characteristic-zero commutative ring `R`, `¬ IsNilpotent (fieldsGeneratingSeries R)`. -/
 theorem not_isNilpotent_fieldsGeneratingSeries_of_charZero {R : Type*} [CommRing R] [CharZero R] :
     ¬ IsNilpotent (fieldsGeneratingSeries R) :=
   fun ⟨k, hk⟩ ↦ fieldsGeneratingSeries_pow_ne_zero_of_charZero k hk
+
 /-- Over `ℚ`, `fieldsGeneratingSeries ℚ` is not nilpotent in `(SquareZeroSubsetAlg ℚ)⟦X⟧`. -/
 theorem not_isNilpotent_fieldsGeneratingSeries_rat : ¬ IsNilpotent (fieldsGeneratingSeries ℚ) :=
   not_isNilpotent_fieldsGeneratingSeries_of_charZero
+
 /-- Over `SquareZeroSubsetAlg ℚ`, `nilradical R⟦X⟧ < (nilradical R).powerSeriesCoeff`. -/
 theorem nilradical_lt_powerSeriesCoeff_squareZeroSubsetAlg_rat :
     nilradical (SquareZeroSubsetAlg ℚ)⟦X⟧ < (nilradical (SquareZeroSubsetAlg ℚ)).powerSeriesCoeff :=
@@ -642,17 +726,21 @@ variable {σ R : Type*} [CommRing R]
   have hdom : IsDomain (MvPowerSeries σ (R ⧸ P)) :=
     (MvPowerSeries.quotientCoeffIdealRingEquiv σ P).toMulEquiv.symm.isDomain _
   exact MvPowerSeries.isDomain_of_isDomain σ
+
 /-- Univariate prime characterization: `P.powerSeriesCoeff.IsPrime ↔ P.IsPrime`. -/
 @[simp] theorem isPrime_powerSeriesCoeff_iff {P : Ideal R} :
     P.powerSeriesCoeff.IsPrime ↔ P.IsPrime := by
   rw [powerSeriesCoeff_eq_mvPowerSeries, isPrime_mvPowerSeriesCoeff_iff]
+
 /-- When `P : Ideal R` is finitely generated, `(P.map MvPowerSeries.C).IsPrime ↔ P.IsPrime`. -/
 theorem isPrime_map_mvPowerSeries_C_iff_of_fg (σ : Type*) {P : Ideal R} (hP : P.FG) :
     (P.map (MvPowerSeries.C (σ := σ))).IsPrime ↔ P.IsPrime := by
   rw [map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_fg σ hP, isPrime_mvPowerSeriesCoeff_iff]
+
 /-- Univariate FG prime characterization: `(P.map PowerSeries.C).IsPrime ↔ P.IsPrime`. -/
 theorem isPrime_map_powerSeries_C_iff_of_fg {P : Ideal R} (hP : P.FG) :
     (P.map PowerSeries.C).IsPrime ↔ P.IsPrime := isPrime_map_mvPowerSeries_C_iff_of_fg Unit hP
+
 /-- Under `P ^ N ≤ Q`, `Q.IsPPrimary P` lifts to `Q.mvPowerSeriesCoeff σ`. -/
 theorem IsPPrimary.mvPowerSeriesCoeff_of_pow_le (σ : Type*) {Q P : Ideal R} (hQ : Q.IsPPrimary P)
     {N : ℕ} (hN : P ^ N ≤ Q) :
@@ -706,11 +794,13 @@ theorem IsPPrimary.mvPowerSeriesCoeff_of_pow_le (σ : Type*) {Q P : Ideal R} (hQ
   have hfB : f.map φ = 0 := (mem_nonZeroDivisors_iff_right.mp hg_nzd) (f.map φ) hfgB
   exact Ideal.Quotient.eq_zero_iff_mem.mp <|
     hj_inj (by simpa [φ, MvPowerSeries.coeff_map] using congr_arg (MvPowerSeries.coeff m) hfB)
+
 /-- When `P.FG`, `Q.IsPPrimary P` lifts to `(Q.mvPowerSeriesCoeff σ).IsPPrimary`. -/
 theorem IsPPrimary.mvPowerSeriesCoeff_of_fg (σ : Type*) {Q P : Ideal R} (hQ : Q.IsPPrimary P)
     (hP : P.FG) : (Q.mvPowerSeriesCoeff σ).IsPPrimary (P.mvPowerSeriesCoeff σ) := by
   obtain ⟨N, hN⟩ := exists_pow_le_of_le_radical_of_fg hQ.radical_eq.ge hP
   exact hQ.mvPowerSeriesCoeff_of_pow_le σ hN
+
 /-- If `Q` is `P`-primary and `Q, P` are FG, `Q.map C` is `(P.map C)`-primary. -/
 theorem IsPPrimary.map_mvPowerSeries_C_of_fg (σ : Type*) {Q P : Ideal R} (hQ : Q.IsPPrimary P)
     (hQfg : Q.FG) (hPfg : P.FG) :
@@ -718,14 +808,17 @@ theorem IsPPrimary.map_mvPowerSeries_C_of_fg (σ : Type*) {Q P : Ideal R} (hQ : 
   rw [map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_fg σ hQfg,
     map_mvPowerSeries_C_eq_mvPowerSeriesCoeff_of_fg σ hPfg]
   exact hQ.mvPowerSeriesCoeff_of_fg σ hPfg
+
 /-- Univariate primary extension under `P ^ N ≤ Q`. -/
 theorem IsPPrimary.powerSeriesCoeff_of_pow_le {Q P : Ideal R} (hQ : Q.IsPPrimary P) {N : ℕ}
     (hN : P ^ N ≤ Q) : Q.powerSeriesCoeff.IsPPrimary P.powerSeriesCoeff := by
   simpa only [powerSeriesCoeff_eq_mvPowerSeries] using hQ.mvPowerSeriesCoeff_of_pow_le Unit hN
+
 /-- Univariate primary extension when `P` is finitely generated. -/
 theorem IsPPrimary.powerSeriesCoeff_of_fg {Q P : Ideal R} (hQ : Q.IsPPrimary P) (hP : P.FG) :
     Q.powerSeriesCoeff.IsPPrimary P.powerSeriesCoeff := by
   simpa only [powerSeriesCoeff_eq_mvPowerSeries] using hQ.mvPowerSeriesCoeff_of_fg Unit hP
+
 /-- Univariate extended-ideal primary preservation when `Q` and `P` are finitely generated. -/
 theorem IsPPrimary.map_powerSeries_C_of_fg {Q P : Ideal R} (hQ : Q.IsPPrimary P) (hQfg : Q.FG)
     (hPfg : P.FG) : (Q.map PowerSeries.C).IsPPrimary (P.map PowerSeries.C) :=
@@ -737,17 +830,21 @@ variable {σ R : Type*} [CommRing R] [IsNoetherianRing R]
 theorem IsPPrimary.mvPowerSeriesCoeff (σ : Type*) {Q P : Ideal R} (hQ : Q.IsPPrimary P) :
     (Q.mvPowerSeriesCoeff σ).IsPPrimary (P.mvPowerSeriesCoeff σ) :=
   hQ.mvPowerSeriesCoeff_of_fg σ (IsNoetherian.noetherian P)
+
 /-- Over a Noetherian ring `R`, `Q.IsPPrimary P → (Q.map C).IsPPrimary (P.map C)`. -/
 theorem IsPPrimary.map_mvPowerSeries_C (σ : Type*) {Q P : Ideal R} (hQ : Q.IsPPrimary P) :
     (Q.map (MvPowerSeries.C (σ := σ))).IsPPrimary (P.map (MvPowerSeries.C (σ := σ))) :=
   hQ.map_mvPowerSeries_C_of_fg σ (IsNoetherian.noetherian Q) (IsNoetherian.noetherian P)
+
 /-- Univariate Noetherian `P`-primary preservation for `Ideal.powerSeriesCoeff`. -/
 theorem IsPPrimary.powerSeriesCoeff {Q P : Ideal R} (hQ : Q.IsPPrimary P) :
     Q.powerSeriesCoeff.IsPPrimary P.powerSeriesCoeff :=
   hQ.powerSeriesCoeff_of_fg (IsNoetherian.noetherian P)
+
 /-- Univariate Noetherian `P`-primary preservation for `Ideal.map PowerSeries.C`. -/
 theorem IsPPrimary.map_powerSeries_C {Q P : Ideal R} (hQ : Q.IsPPrimary P) :
     (Q.map PowerSeries.C).IsPPrimary (P.map PowerSeries.C) := hQ.map_mvPowerSeries_C Unit
+
 private lemma map_mvPowerSeries_C_finsetInf (σ : Type*) (u : Finset (Ideal R)) :
     (u.image (Ideal.map (MvPowerSeries.C (σ := σ)))).inf id =
       (u.inf id).map (MvPowerSeries.C (σ := σ)) := by
@@ -755,6 +852,7 @@ private lemma map_mvPowerSeries_C_finsetInf (σ : Type*) (u : Finset (Ideal R)) 
   refine Finset.induction_on u (by simp [Ideal.map_top]) fun _ _ _ ih ↦ by
     rw [Finset.image_insert, Finset.inf_insert, Finset.inf_insert, id_eq, id_eq, ih,
       map_mvPowerSeries_C_inf_of_isNoetherianRing]
+
 /-- Over a Noetherian commutative ring `R`, `(I.map MvPowerSeries.C).radical = I.radical.map C`. -/
 @[simp] theorem radical_map_mvPowerSeries_C_of_isNoetherianRing (σ : Type*) (I : Ideal R) :
     (I.map (MvPowerSeries.C (σ := σ))).radical = I.radical.map (MvPowerSeries.C (σ := σ)) := by
@@ -769,10 +867,12 @@ private lemma map_mvPowerSeries_C_finsetInf (σ : Type*) (u : Finset (Ideal R)) 
   refine forall_congr' fun m ↦ ?_
   rw [MvPowerSeries.coeff_map, mem_nilradical, Ideal.mem_radical_iff]
   exact exists_congr fun k ↦ by rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
+
 /-- Univariate Noetherian radical commutation: `(I.map PowerSeries.C).radical = I.radical.map C`. -/
 @[simp] theorem radical_map_powerSeries_C_of_isNoetherianRing (I : Ideal R) :
     (I.map PowerSeries.C).radical = I.radical.map PowerSeries.C :=
   radical_map_mvPowerSeries_C_of_isNoetherianRing Unit I
+
 /-- Minimal primary decompositions extend along `MvPowerSeries.C` over Noetherian rings. -/
 theorem isMinimalPrimaryDecomposition_map_mvPowerSeries_C (σ : Type*) {I : Ideal R}
     {t : Finset (Ideal R)} (ht : I.IsMinimalPrimaryDecomposition t) :
@@ -795,6 +895,7 @@ theorem isMinimalPrimaryDecomposition_map_mvPowerSeries_C (σ : Type*) {I : Idea
   · intro Q' hQ' hle; obtain ⟨Q, hQt, rfl⟩ := Finset.mem_image.mp hQ'
     rw [← Finset.image_erase hinj, map_mvPowerSeries_C_finsetInf, map_mvPowerSeries_C_le_iff] at hle
     exact hmin hQt hle
+
 /-- Univariate minimal primary decomposition extension in `R⟦X⟧` over a Noetherian ring `R`. -/
 theorem isMinimalPrimaryDecomposition_map_powerSeries_C {I : Ideal R} {t : Finset (Ideal R)}
     (ht : I.IsMinimalPrimaryDecomposition t) :
@@ -804,11 +905,13 @@ end NoetherianPrimaryDecomposition
 section IntPowerSeriesWitness
 private lemma isPPrimary_span_three_int : (span {(3 : ℤ)}).IsPPrimary (span {(3 : ℤ)}) :=
   ((span_singleton_prime (by norm_num : (3 : ℤ) ≠ 0)).mpr Int.prime_three).isPPrimary_self
+
 private lemma span_twelve_eq_inf_int :
     (span {(12 : ℤ)} : Ideal ℤ) = span {(4 : ℤ)} ⊓ span {(3 : ℤ)} := by
   rw [← mul_eq_inf_of_isCoprime ((isCoprime_span_singleton_iff (4 : ℤ) 3).mpr ⟨1, -1, by norm_num⟩),
     span_singleton_mul_span_singleton]
   norm_num
+
 /-- Concrete minimal primary decomposition witness on `ℤ`: `(12) = (4) ⊓ (3)`. -/
 theorem isMinimalPrimaryDecomposition_span_twelve_int :
     (span {(12 : ℤ)} : Ideal ℤ).IsMinimalPrimaryDecomposition {span {(4 : ℤ)}, span {(3 : ℤ)}} := by
@@ -836,6 +939,7 @@ theorem isMinimalPrimaryDecomposition_span_twelve_int :
       rw [Finset.pair_comm, Finset.erase_insert (Finset.notMem_singleton.mpr hne.symm),
         Finset.inf_singleton, id_eq] at hle
       obtain ⟨k, hk⟩ := mem_span_singleton.mp (hle (mem_span_singleton_self 4)); omega
+
 /-- Concrete witness on `ℤ⟦X⟧`: `(12)ℤ⟦X⟧ = (4)ℤ⟦X⟧ ⊓ (3)ℤ⟦X⟧` is minimal primary. -/
 theorem isMinimalPrimaryDecomposition_span_twelve_powerSeries_int :
     ((span {(12 : ℤ)} : Ideal ℤ).map PowerSeries.C).IsMinimalPrimaryDecomposition

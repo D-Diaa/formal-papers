@@ -181,6 +181,7 @@ def compPat02 : Fin 2 → ℕ := ![0, 2]
 theorem compPat02_def : compPat02 = ![0, 2] := rfl
 
 @[simp] lemma compPat02_zero : compPat02 0 = 0 := rfl
+
 @[simp] lemma compPat02_one : compPat02 1 = 2 := rfl
 
 /-- The Hodges--Yong multiplicity-free composition pattern `(0, 1, 2)`. -/
@@ -190,7 +191,9 @@ def compPat012 : Fin 3 → ℕ := ![0, 1, 2]
 theorem compPat012_def : compPat012 = ![0, 1, 2] := rfl
 
 @[simp] lemma compPat012_zero : compPat012 0 = 0 := rfl
+
 @[simp] lemma compPat012_one : compPat012 1 = 1 := rfl
+
 @[simp] lemma compPat012_two : compPat012 2 = 2 := rfl
 
 /-- The Hodges--Yong multiplicity-free composition pattern `(0, 0, 2, 2)`. -/
@@ -200,8 +203,11 @@ def compPat0022 : Fin 4 → ℕ := ![0, 0, 2, 2]
 theorem compPat0022_def : compPat0022 = ![0, 0, 2, 2] := rfl
 
 @[simp] lemma compPat0022_zero : compPat0022 0 = 0 := rfl
+
 @[simp] lemma compPat0022_one : compPat0022 1 = 0 := rfl
+
 @[simp] lemma compPat0022_two : compPat0022 2 = 2 := rfl
+
 @[simp] lemma compPat0022_three : compPat0022 3 = 2 := rfl
 
 /-- The Hodges--Yong multiplicity-free composition pattern `(0, 0, 2, 1)`. -/
@@ -211,8 +217,11 @@ def compPat0021 : Fin 4 → ℕ := ![0, 0, 2, 1]
 theorem compPat0021_def : compPat0021 = ![0, 0, 2, 1] := rfl
 
 @[simp] lemma compPat0021_zero : compPat0021 0 = 0 := rfl
+
 @[simp] lemma compPat0021_one : compPat0021 1 = 0 := rfl
+
 @[simp] lemma compPat0021_two : compPat0021 2 = 2 := rfl
+
 @[simp] lemma compPat0021_three : compPat0021 3 = 1 := rfl
 
 /-- The Hodges--Yong multiplicity-free composition pattern `(1, 0, 3, 2)`. -/
@@ -222,8 +231,11 @@ def compPat1032 : Fin 4 → ℕ := ![1, 0, 3, 2]
 theorem compPat1032_def : compPat1032 = ![1, 0, 3, 2] := rfl
 
 @[simp] lemma compPat1032_zero : compPat1032 0 = 1 := rfl
+
 @[simp] lemma compPat1032_one : compPat1032 1 = 0 := rfl
+
 @[simp] lemma compPat1032_two : compPat1032 2 = 3 := rfl
+
 @[simp] lemma compPat1032_three : compPat1032 3 = 2 := rfl
 
 /-- The Hodges--Yong multiplicity-free composition pattern `(1, 0, 2, 2)`. -/
@@ -233,8 +245,11 @@ def compPat1022 : Fin 4 → ℕ := ![1, 0, 2, 2]
 theorem compPat1022_def : compPat1022 = ![1, 0, 2, 2] := rfl
 
 @[simp] lemma compPat1022_zero : compPat1022 0 = 1 := rfl
+
 @[simp] lemma compPat1022_one : compPat1022 1 = 0 := rfl
+
 @[simp] lemma compPat1022_two : compPat1022 2 = 2 := rfl
+
 @[simp] lemma compPat1022_three : compPat1022 3 = 2 := rfl
 
 end CanonicalPatterns

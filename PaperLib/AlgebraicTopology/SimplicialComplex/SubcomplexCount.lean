@@ -87,6 +87,7 @@ def mapEmb (K : PreAbstractSimplicialComplex α) (f : α ↪ β) : PreAbstractSi
 
 theorem mapEmb_def (K : PreAbstractSimplicialComplex α) (f : α ↪ β) :
     (K.mapEmb f).faces = {τ | ∃ σ ∈ K, σ.map f = τ} := rfl
+
 @[simp, grind =] theorem mem_mapEmb_iff {K : PreAbstractSimplicialComplex α} {f : α ↪ β}
     {τ : Finset β} : τ ∈ K.mapEmb f ↔ ∃ σ ∈ K, σ.map f = τ := Iff.rfl
 
@@ -240,6 +241,7 @@ def orderedCopySet (F : PreAbstractSimplicialComplex β) (G : AbstractSimplicial
 theorem orderedCopySet_def (F : PreAbstractSimplicialComplex β)
     (G : AbstractSimplicialComplex α) :
     F.orderedCopySet G = {f | ∀ σ : Finset α, σ ∈ G → σ.map f ∈ F} := rfl
+
 @[simp, grind =] theorem mem_orderedCopySet_iff {F : PreAbstractSimplicialComplex β}
     {G : AbstractSimplicialComplex α} {f : α ↪ β} :
     f ∈ F.orderedCopySet G ↔ ∀ σ : Finset α, σ ∈ G → σ.map f ∈ F := Iff.rfl
@@ -286,6 +288,7 @@ theorem unorderedCopySet_def (F : PreAbstractSimplicialComplex β)
     (G : AbstractSimplicialComplex α) :
     F.unorderedCopySet G =
       {H | H ≤ F ∧ ∃ f : α ↪ β, G.toPreAbstractSimplicialComplex.mapEmb f = H} := rfl
+
 @[simp, grind =] theorem mem_unorderedCopySet_iff {F : PreAbstractSimplicialComplex β}
     {G : AbstractSimplicialComplex α} {H : PreAbstractSimplicialComplex β} :
     H ∈ F.unorderedCopySet G ↔
@@ -628,6 +631,7 @@ noncomputable def orderedCopyCount (F : AbstractSimplicialComplex β)
 theorem orderedCopyCount_def (F : AbstractSimplicialComplex β)
     (G : AbstractSimplicialComplex α) :
     F.orderedCopyCount G = F.toPreAbstractSimplicialComplex.orderedCopyCount G := rfl
+
 @[simp, grind =] theorem toPreAbstractSimplicialComplex_orderedCopyCount
     (F : AbstractSimplicialComplex β) (G : AbstractSimplicialComplex α) :
     F.toPreAbstractSimplicialComplex.orderedCopyCount G = F.orderedCopyCount G := rfl
@@ -646,6 +650,7 @@ noncomputable def unorderedCopyCount (F : AbstractSimplicialComplex β)
 theorem unorderedCopyCount_def (F : AbstractSimplicialComplex β)
     (G : AbstractSimplicialComplex α) :
     F.unorderedCopyCount G = F.toPreAbstractSimplicialComplex.unorderedCopyCount G := rfl
+
 @[simp, grind =] theorem toPreAbstractSimplicialComplex_unorderedCopyCount
     (F : AbstractSimplicialComplex β) (G : AbstractSimplicialComplex α) :
     F.toPreAbstractSimplicialComplex.unorderedCopyCount G = F.unorderedCopyCount G := rfl
@@ -688,6 +693,7 @@ def completeSkeleton (n k : ℕ) : AbstractSimplicialComplex (Fin n) :=
 
 theorem completeSkeleton_def (n k : ℕ) :
     completeSkeleton n k = (⊤ : AbstractSimplicialComplex (Fin n)).skeleton k := rfl
+
 @[simp, grind =] theorem mem_completeSkeleton_iff {n k : ℕ} {σ : Finset (Fin n)} :
     σ ∈ completeSkeleton n k ↔ σ.Nonempty ∧ σ.card ≤ k + 1 := by
   rw [completeSkeleton_def, mem_skeleton, TauCeti.AbstractSimplicialComplex.mem_top_iff]

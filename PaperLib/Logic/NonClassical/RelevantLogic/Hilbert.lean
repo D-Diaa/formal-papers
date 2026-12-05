@@ -193,19 +193,25 @@ variable {α : Type u}
 
 /-- Theorem set $\mathbf{BM}(\alpha)$ of Fuhrmann's relevant logic $\mathbf{BM}$ over `α`. -/
 def bmLogic (α : Type u) : Set (RelevantFormula α) := {φ | φ.BMProvable}
+
 lemma bmLogic_def (α : Type u) : bmLogic α = {φ | φ.BMProvable} := rfl
+
 @[simp, grind =] theorem mem_bmLogic_iff {φ : RelevantFormula α} :
     φ ∈ bmLogic α ↔ φ.BMProvable := Iff.rfl
 
 /-- Theorem set $\mathbf{B}(\alpha)$ of Routley and Meyer's relevant logic $\mathbf{B}$ over `α`. -/
 def bLogic (α : Type u) : Set (RelevantFormula α) := {φ | φ.BProvable}
+
 lemma bLogic_def (α : Type u) : bLogic α = {φ | φ.BProvable} := rfl
+
 @[simp, grind =] theorem mem_bLogic_iff {φ : RelevantFormula α} :
     φ ∈ bLogic α ↔ φ.BProvable := Iff.rfl
 
 /-- Theorem set $\mathbf{B}_{\mathrm{min}}(\alpha)$ of $\mathbf{B}_{\mathrm{min}}$ over `α`. -/
 def bMinLogic (α : Type u) : Set (RelevantFormula α) := {φ | φ.BMinProvable}
+
 lemma bMinLogic_def (α : Type u) : bMinLogic α = {φ | φ.BMinProvable} := rfl
+
 @[simp, grind =] theorem mem_bMinLogic_iff {φ : RelevantFormula α} :
     φ ∈ bMinLogic α ↔ φ.BMinProvable := Iff.rfl
 
@@ -220,42 +226,53 @@ variable {α : Type u} {β : Type v}
 /-- Rule prefixing in $\mathbf{BM}$: from $C \to D$, infer $(B \to C) \to (B \to D)$. -/
 theorem prefixing {C D : RelevantFormula α} (B : RelevantFormula α) (h : BMProvable (C.imp D)) :
     BMProvable ((B.imp C).imp (B.imp D)) := .r4 (.a1 B) h
+
 /-- Rule suffixing in $\mathbf{BM}$: from $A \to B$, infer $(B \to C) \to (A \to C)$. -/
 theorem suffixing {A B : RelevantFormula α} (C : RelevantFormula α) (h : BMProvable (A.imp B)) :
     BMProvable ((B.imp C).imp (A.imp C)) := .r4 h (.a1 C)
+
 /-- Rule transitivity in $\mathbf{BM}$: from $A \to B$ and $B \to C$, infer $A \to C$. -/
 theorem trans {A B C : RelevantFormula α} (h₁ : BMProvable (A.imp B))
     (h₂ : BMProvable (B.imp C)) : BMProvable (A.imp C) := .r2 (.a1 B) (.r4 h₁ h₂)
+
 /-- Left conjunction elimination rule in $\mathbf{BM}$: from $A \land B$, infer $A$. -/
 theorem and_elim_left {A B : RelevantFormula α} (h : BMProvable (A.and B)) : BMProvable A :=
   .r2 h (.a2Left A B)
+
 /-- Right conjunction elimination rule in $\mathbf{BM}$: from $A \land B$, infer $B$. -/
 theorem and_elim_right {A B : RelevantFormula α} (h : BMProvable (A.and B)) : BMProvable B :=
   .r2 h (.a2Right A B)
+
 /-- Left disjunction introduction rule in $\mathbf{BM}$: from $A$, infer $A \lor B$. -/
 theorem or_intro_left {A B : RelevantFormula α} (h : BMProvable A) : BMProvable (A.or B) :=
   .r2 h (.a3Left A B)
+
 /-- Right disjunction introduction rule in $\mathbf{BM}$: from $B$, infer $A \lor B$. -/
 theorem or_intro_right {A B : RelevantFormula α} (h : BMProvable B) : BMProvable (A.or B) :=
   .r2 h (.a3Right A B)
+
 /-- Consequent conjunction rule in $\mathbf{BM}$: from $C \to A$ and $C \to B$, infer
 $C \to (A \land B)$. -/
 theorem and_intro_imp {A B C : RelevantFormula α} (h₁ : BMProvable (C.imp A))
     (h₂ : BMProvable (C.imp B)) : BMProvable (C.imp (A.and B)) := .r2 (.r1 h₁ h₂) (.a5 C A B)
+
 /-- Antecedent disjunction rule in $\mathbf{BM}$: from $A \to C$ and $B \to C$, infer
 $(A \lor B) \to C$. -/
 theorem or_elim_imp {A B C : RelevantFormula α} (h₁ : BMProvable (A.imp C))
     (h₂ : BMProvable (B.imp C)) : BMProvable ((A.or B).imp C) := .r2 (.r1 h₁ h₂) (.a6 A B C)
+
 /-- Monotonicity of conjunction in $\mathbf{BM}$: from $A \to C$ and $B \to D$, infer
 $(A \land B) \to (C \land D)$. -/
 theorem and_mono {A B C D : RelevantFormula α} (h₁ : BMProvable (A.imp C))
     (h₂ : BMProvable (B.imp D)) : BMProvable ((A.and B).imp (C.and D)) :=
   and_intro_imp ((a2Left A B).trans h₁) ((a2Right A B).trans h₂)
+
 /-- Monotonicity of disjunction in $\mathbf{BM}$: from $A \to C$ and $B \to D$, infer
 $(A \lor B) \to (C \lor D)$. -/
 theorem or_mono {A B C D : RelevantFormula α} (h₁ : BMProvable (A.imp C))
     (h₂ : BMProvable (B.imp D)) : BMProvable ((A.or B).imp (C.or D)) :=
   or_elim_imp (h₁.trans (.a3Left C D)) (h₂.trans (.a3Right C D))
+
 /-- Converse distributivity in $\mathbf{BM}$:
 $(A \land B) \lor (A \land C) \to A \land (B \lor C)$. -/
 theorem distrib_converse (A B C : RelevantFormula α) :
@@ -313,57 +330,72 @@ variable {α : Type u} {β : Type v}
 /-- Rule prefixing in `BMinProvable`: from $C \to D$, infer $(B \to C) \to (B \to D)$. -/
 theorem prefixing {C D : RelevantFormula α} (B : RelevantFormula α) (h : BMinProvable (C.imp D)) :
     BMinProvable ((B.imp C).imp (B.imp D)) := .r4 (.a1 B) h
+
 /-- Rule suffixing in `BMinProvable`: from $A \to B$, infer $(B \to C) \to (A \to C)$. -/
 theorem suffixing {A B : RelevantFormula α} (C : RelevantFormula α) (h : BMinProvable (A.imp B)) :
     BMinProvable ((B.imp C).imp (A.imp C)) := .r4 h (.a1 C)
+
 /-- Rule transitivity in `BMinProvable`: from $A \to B$ and $B \to C$, infer $A \to C$. -/
 theorem trans {A B C : RelevantFormula α} (h₁ : BMinProvable (A.imp B))
     (h₂ : BMinProvable (B.imp C)) : BMinProvable (A.imp C) := .r2 (.a1 B) (.r4 h₁ h₂)
+
 /-- Left conjunction elimination rule in `BMinProvable`: from $A \land B$, infer $A$. -/
 theorem and_elim_left {A B : RelevantFormula α} (h : BMinProvable (A.and B)) : BMinProvable A :=
   .r2 h (.a2Left A B)
+
 /-- Right conjunction elimination rule in `BMinProvable`: from $A \land B$, infer $B$. -/
 theorem and_elim_right {A B : RelevantFormula α} (h : BMinProvable (A.and B)) : BMinProvable B :=
   .r2 h (.a2Right A B)
+
 /-- Left disjunction introduction rule in `BMinProvable`: from $A$, infer $A \lor B$. -/
 theorem or_intro_left {A B : RelevantFormula α} (h : BMinProvable A) : BMinProvable (A.or B) :=
   .r2 h (.a3Left A B)
+
 /-- Right disjunction introduction rule in `BMinProvable`: from $B$, infer $A \lor B$. -/
 theorem or_intro_right {A B : RelevantFormula α} (h : BMinProvable B) : BMinProvable (A.or B) :=
   .r2 h (.a3Right A B)
+
 /-- Consequent conjunction rule in `BMinProvable`: from $C \to A$ and $C \to B$, infer
 $C \to (A \land B)$. -/
 theorem and_intro_imp {A B C : RelevantFormula α} (h₁ : BMinProvable (C.imp A))
     (h₂ : BMinProvable (C.imp B)) : BMinProvable (C.imp (A.and B)) := .r2 (.r1 h₁ h₂) (.a5 C A B)
+
 /-- Antecedent disjunction rule in `BMinProvable`: from $A \to C$ and $B \to C$, infer
 $(A \lor B) \to C$. -/
 theorem or_elim_imp {A B C : RelevantFormula α} (h₁ : BMinProvable (A.imp C))
     (h₂ : BMinProvable (B.imp C)) : BMinProvable ((A.or B).imp C) := .r2 (.r1 h₁ h₂) (.a6 A B C)
+
 /-- Monotonicity of conjunction in `BMinProvable`: from $A \to C$ and $B \to D$, infer
 $(A \land B) \to (C \land D)$. -/
 theorem and_mono {A B C D : RelevantFormula α} (h₁ : BMinProvable (A.imp C))
     (h₂ : BMinProvable (B.imp D)) : BMinProvable ((A.and B).imp (C.and D)) :=
   and_intro_imp ((a2Left A B).trans h₁) ((a2Right A B).trans h₂)
+
 /-- Monotonicity of disjunction in `BMinProvable`: from $A \to C$ and $B \to D$, infer
 $(A \lor B) \to (C \lor D)$. -/
 theorem or_mono {A B C D : RelevantFormula α} (h₁ : BMinProvable (A.imp C))
     (h₂ : BMinProvable (B.imp D)) : BMinProvable ((A.or B).imp (C.or D)) :=
   or_elim_imp (h₁.trans (.a3Left C D)) (h₂.trans (.a3Right C D))
+
 /-- Converse distributivity in `BMinProvable`:
 $(A \land B) \lor (A \land C) \to A \land (B \lor C)$. -/
 theorem distrib_converse (A B C : RelevantFormula α) :
     BMinProvable (((A.and B).or (A.and C)).imp (A.and (B.or C))) :=
   or_elim_imp (and_intro_imp (.a2Left A B) ((a2Right A B).trans (.a3Left B C)))
     (and_intro_imp (.a2Left A C) ((a2Right A C).trans (.a3Right B C)))
+
 /-- Double-negation introduction in `BMinProvable`: $A \to \neg\neg A$. -/
 theorem dni (A : RelevantFormula α) : BMinProvable (A.imp A.neg.neg) := .r5 (.a1 A.neg)
+
 /-- Admissibility of contraposition (R3) in `BMinProvable`: from $A \to B$, infer
 $\neg B \to \neg A$. -/
 theorem r3 {A B : RelevantFormula α} (h : BMinProvable (A.imp B)) :
     BMinProvable (B.neg.imp A.neg) := .r5 (h.trans (dni B))
+
 /-- Derivability of (A8) in `BMinProvable`: $(\neg A \land \neg B) \to \neg(A \lor B)$. -/
 theorem a8 (A B : RelevantFormula α) : BMinProvable ((A.neg.and B.neg).imp (A.or B).neg) :=
   .r5 (or_elim_imp (.r5 (.a2Left A.neg B.neg)) (.r5 (.a2Right A.neg B.neg)))
+
 /-- Derivability of (A7) in `BMinProvable`: $\neg(A \land B) \to (\neg A \lor \neg B)$. -/
 theorem a7 (A B : RelevantFormula α) : BMinProvable ((A.and B).neg.imp (A.neg.or B.neg)) :=
   (and_intro_imp ((a3Left A.neg B.neg).r3.trans (.a9 A))
@@ -454,9 +486,11 @@ theorem toBMinProvable {φ : RelevantFormula α} (h : φ.BProvable) : φ.BMinPro
 /-- Provability in $\mathbf{B}$ is preserved under plain uniform substitutions. -/
 theorem subst {φ : RelevantFormula α} (h : φ.BProvable) (σ : α → RelevantFormula β) :
     (φ.subst σ).BProvable := (h.toBMinProvable.subst σ).toBProvable
+
 /-- Provability in $\mathbf{B}$ is preserved under variable renamings. -/
 theorem map {φ : RelevantFormula α} (h : φ.BProvable) (f : α → β) :
     (φ.map f).BProvable := by rw [map_eq_subst]; exact h.subst fun a ↦ var (f a)
+
 /-- Classical Boolean soundness of $\mathbf{B}$. -/
 theorem isClassicalTautology {φ : RelevantFormula α} (h : φ.BProvable) :
     φ.IsClassicalTautology := h.toBMinProvable.isClassicalTautology
@@ -474,37 +508,49 @@ variable {α : Type u} {β : Type v}
 /-- Equivalence of provability in $\mathbf{B}_{\mathrm{min}}$ and $\mathbf{B}$. -/
 theorem bMinProvable_iff_bProvable {φ : RelevantFormula α} :
     φ.BMinProvable ↔ φ.BProvable := ⟨BMinProvable.toBProvable, BProvable.toBMinProvable⟩
+
 /-- Equality of theorem sets $\mathbf{B}_{\mathrm{min}}(\alpha) = \mathbf{B}(\alpha)$. -/
 theorem bMinLogic_eq_bLogic : bMinLogic α = bLogic α := Set.ext fun _ ↦ bMinProvable_iff_bProvable
+
 /-- Inclusion of theorem sets $\mathbf{BM}(\alpha) \subseteq \mathbf{B}(\alpha)$. -/
 theorem bmLogic_subset_bLogic : bmLogic α ⊆ bLogic α := fun _ h ↦ h.toBProvable
+
 /-- Functoriality of `bmLogic` under variable renaming: `map f '' bmLogic α ⊆ bmLogic β`. -/
 theorem image_map_bmLogic_subset (f : α → β) : map f '' bmLogic α ⊆ bmLogic β := by
   rintro _ ⟨φ, hφ, rfl⟩; exact hφ.map f
+
 /-- Functoriality of `bLogic` under variable renaming: `map f '' bLogic α ⊆ bLogic β`. -/
 theorem image_map_bLogic_subset (f : α → β) : map f '' bLogic α ⊆ bLogic β := by
   rintro _ ⟨φ, hφ, rfl⟩; exact hφ.map f
+
 /-- `bmLogic α` is closed under plain uniform substitutions. -/
 theorem isPlainSubstClosed_bmLogic : IsPlainSubstClosed (bmLogic α) :=
   isPlainSubstClosed_iff.mpr fun _ hφ σ ↦ hφ.subst σ
+
 /-- `bLogic α` is closed under plain uniform substitutions. -/
 theorem isPlainSubstClosed_bLogic : IsPlainSubstClosed (bLogic α) :=
   isPlainSubstClosed_iff.mpr fun _ hφ σ ↦ hφ.subst σ
+
 /-- `bmLogic α` is closed under modus ponens. -/
 theorem isClosedModusPonens_bmLogic : IsClosedModusPonens (bmLogic α) :=
   isClosedModusPonens_iff.mpr fun _ _ h₁ h₂ ↦ .r2 h₁ h₂
+
 /-- `bmLogic α` is closed under adjunction. -/
 theorem isClosedAdjunction_bmLogic : IsClosedAdjunction (bmLogic α) :=
   isClosedAdjunction_iff.mpr fun _ _ h₁ h₂ ↦ .r1 h₁ h₂
+
 /-- `bLogic α` is closed under modus ponens. -/
 theorem isClosedModusPonens_bLogic : IsClosedModusPonens (bLogic α) :=
   isClosedModusPonens_iff.mpr fun _ _ h₁ h₂ ↦ .r2 h₁ h₂
+
 /-- `bLogic α` is closed under adjunction. -/
 theorem isClosedAdjunction_bLogic : IsClosedAdjunction (bLogic α) :=
   isClosedAdjunction_iff.mpr fun _ _ h₁ h₂ ↦ .r1 h₁ h₂
+
 /-- Inclusion of $\mathbf{B}(\alpha)$ in classical propositional logic $\mathbf{CL}(\alpha)$. -/
 theorem bLogic_subset_classicalLogic : bLogic α ⊆ classicalLogic α :=
   fun _ h ↦ mem_classicalLogic_iff.mpr h.isClassicalTautology
+
 /-- Inclusion of $\mathbf{BM}(\alpha)$ in classical propositional logic $\mathbf{CL}(\alpha)$. -/
 theorem bmLogic_subset_classicalLogic : bmLogic α ⊆ classicalLogic α :=
   bmLogic_subset_bLogic.trans bLogic_subset_classicalLogic
@@ -550,14 +596,19 @@ lemma eval_def (ℳ : RelevantMatrix M) (v : α → M) (φ : RelevantFormula α)
       | .var a => v a | .and ψ₁ ψ₂ => ℳ.and (ℳ.eval v ψ₁) (ℳ.eval v ψ₂)
       | .or ψ₁ ψ₂ => ℳ.or (ℳ.eval v ψ₁) (ℳ.eval v ψ₂) | .neg ψ => ℳ.neg (ℳ.eval v ψ)
       | .imp ψ₁ ψ₂ => ℳ.imp (ℳ.eval v ψ₁) (ℳ.eval v ψ₂) := by cases φ <;> rfl
+
 @[simp, grind =] theorem eval_var (ℳ : RelevantMatrix M) (v : α → M) (a : α) :
     ℳ.eval v (.var a) = v a := rfl
+
 @[simp, grind =] theorem eval_and (ℳ : RelevantMatrix M) (v : α → M) (φ ψ : RelevantFormula α) :
     ℳ.eval v (.and φ ψ) = ℳ.and (ℳ.eval v φ) (ℳ.eval v ψ) := rfl
+
 @[simp, grind =] theorem eval_or (ℳ : RelevantMatrix M) (v : α → M) (φ ψ : RelevantFormula α) :
     ℳ.eval v (.or φ ψ) = ℳ.or (ℳ.eval v φ) (ℳ.eval v ψ) := rfl
+
 @[simp, grind =] theorem eval_neg (ℳ : RelevantMatrix M) (v : α → M) (φ : RelevantFormula α) :
     ℳ.eval v (.neg φ) = ℳ.neg (ℳ.eval v φ) := rfl
+
 @[simp, grind =] theorem eval_imp (ℳ : RelevantMatrix M) (v : α → M) (φ ψ : RelevantFormula α) :
     ℳ.eval v (.imp φ ψ) = ℳ.imp (ℳ.eval v φ) (ℳ.eval v ψ) := rfl
 
@@ -588,10 +639,13 @@ theorem eval_congr (ℳ : RelevantMatrix M) {v₁ v₂ : α → M} {φ : Relevan
 into `ℳ.designated`. -/
 def ValidOn (ℳ : RelevantMatrix M) (φ : RelevantFormula α) : Prop :=
   ∀ v : α → M, ℳ.eval v φ ∈ ℳ.designated
+
 lemma validOn_def (ℳ : RelevantMatrix M) (φ : RelevantFormula α) :
     ℳ.ValidOn φ = ∀ v : α → M, ℳ.eval v φ ∈ ℳ.designated := rfl
+
 @[simp, grind =] theorem validOn_iff {ℳ : RelevantMatrix M} {φ : RelevantFormula α} :
     ℳ.ValidOn φ ↔ ∀ v : α → M, ℳ.eval v φ ∈ ℳ.designated := Iff.rfl
+
 /-- Matrix validity is preserved under plain uniform substitutions. -/
 theorem ValidOn.subst {β : Type*} {ℳ : RelevantMatrix M} {φ : RelevantFormula α}
     (h : ℳ.ValidOn φ) (σ : α → RelevantFormula β) : ℳ.ValidOn (φ.subst σ) :=
@@ -765,16 +819,22 @@ lemma orderMatrix_def (negOp : L → L) :
       let _ := Classical.propDecidable
       { and := (· ⊓ ·), or := (· ⊔ ·), neg := negOp,
         imp := fun x y ↦ if x ≤ y then ⊤ else ⊥, designated := {⊤} } := rfl
+
 @[simp, grind =] theorem orderMatrix_and (negOp : L → L) (x y : L) :
     (orderMatrix L negOp).and x y = x ⊓ y := rfl
+
 @[simp, grind =] theorem orderMatrix_or (negOp : L → L) (x y : L) :
     (orderMatrix L negOp).or x y = x ⊔ y := rfl
+
 @[simp, grind =] theorem orderMatrix_neg (negOp : L → L) (x : L) :
     (orderMatrix L negOp).neg x = negOp x := rfl
+
 @[simp, grind =] theorem orderMatrix_designated (negOp : L → L) :
     (orderMatrix L negOp).designated = {⊤} := rfl
+
 theorem orderMatrix_imp_of_le (negOp : L → L) {x y : L} (h : x ≤ y) :
     (orderMatrix L negOp).imp x y = ⊤ := by classical simp [orderMatrix_def, h]
+
 theorem orderMatrix_imp_of_not_le (negOp : L → L) {x y : L} (h : ¬ x ≤ y) :
     (orderMatrix L negOp).imp x y = ⊥ := by classical simp [orderMatrix_def, h]
 
@@ -904,14 +964,19 @@ lemma threeElemChainMatrix_def :
     threeElemChainMatrix =
       { and := min, or := max, neg := fun x ↦ if x = 0 then 2 else 0,
         imp := fun x y ↦ if x ≤ y then 2 else 0, designated := {2} } := rfl
+
 @[simp, grind =] theorem threeElemChainMatrix_and (x y : Fin 3) :
     threeElemChainMatrix.and x y = min x y := rfl
+
 @[simp, grind =] theorem threeElemChainMatrix_or (x y : Fin 3) :
     threeElemChainMatrix.or x y = max x y := rfl
+
 @[simp, grind =] theorem threeElemChainMatrix_neg (x : Fin 3) :
     threeElemChainMatrix.neg x = if x = 0 then 2 else 0 := rfl
+
 @[simp, grind =] theorem threeElemChainMatrix_imp (x y : Fin 3) :
     threeElemChainMatrix.imp x y = if x ≤ y then 2 else 0 := rfl
+
 @[simp, grind =] theorem mem_threeElemChainMatrix_designated_iff {x : Fin 3} :
     x ∈ threeElemChainMatrix.designated ↔ x = 2 := Iff.rfl
 
@@ -952,14 +1017,19 @@ lemma fourElemDiamondMatrix_def :
         neg := fun x ↦ (!x.2, !x.1),
         imp := fun x y ↦ if x ≤ y then (true, true) else (false, false),
         designated := {(true, true)} } := rfl
+
 @[simp, grind =] theorem fourElemDiamondMatrix_and (x y : Bool × Bool) :
     fourElemDiamondMatrix.and x y = (x.1 && y.1, x.2 && y.2) := rfl
+
 @[simp, grind =] theorem fourElemDiamondMatrix_or (x y : Bool × Bool) :
     fourElemDiamondMatrix.or x y = (x.1 || y.1, x.2 || y.2) := rfl
+
 @[simp, grind =] theorem fourElemDiamondMatrix_neg (x : Bool × Bool) :
     fourElemDiamondMatrix.neg x = (!x.2, !x.1) := rfl
+
 @[simp, grind =] theorem fourElemDiamondMatrix_imp (x y : Bool × Bool) :
     fourElemDiamondMatrix.imp x y = if x ≤ y then (true, true) else (false, false) := rfl
+
 @[simp, grind =] theorem mem_fourElemDiamondMatrix_designated_iff {x : Bool × Bool} :
     x ∈ fourElemDiamondMatrix.designated ↔ x = (true, true) := Iff.rfl
 
@@ -1006,14 +1076,19 @@ lemma fiveElemChainBMatrix_def :
       { and := min, or := max, neg := fun x ↦ ⟨4 - x.1, by omega⟩,
         imp := fun x y ↦ if x = 0 then 3 else if x ≤ y then 2 else 0,
         designated := {x | 2 ≤ x} } := rfl
+
 @[simp, grind =] theorem fiveElemChainBMatrix_and (x y : Fin 5) :
     fiveElemChainBMatrix.and x y = min x y := rfl
+
 @[simp, grind =] theorem fiveElemChainBMatrix_or (x y : Fin 5) :
     fiveElemChainBMatrix.or x y = max x y := rfl
+
 @[simp, grind =] theorem fiveElemChainBMatrix_neg (x : Fin 5) :
     fiveElemChainBMatrix.neg x = ⟨4 - x.1, by omega⟩ := rfl
+
 @[simp, grind =] theorem fiveElemChainBMatrix_imp (x y : Fin 5) :
     fiveElemChainBMatrix.imp x y = if x = 0 then 3 else if x ≤ y then 2 else 0 := rfl
+
 @[simp, grind =] theorem mem_fiveElemChainBMatrix_designated_iff {x : Fin 5} :
     x ∈ fiveElemChainBMatrix.designated ↔ 2 ≤ x := Iff.rfl
 

@@ -134,6 +134,7 @@ private lemma shadow_powersetCard_univ (hr₀ : 1 ≤ r) (hr : r ≤ Fintype.car
   obtain ⟨a, _, hat⟩ := exists_mem_notMem_of_card_lt_card
     (show #t < #(univ : Finset α) by rw [ht, card_univ]; omega)
   exact ⟨a, hat, by rw [card_insert_of_notMem hat, ht]; omega⟩
+
 private lemma compls_powersetCard_univ (hr : r ≤ Fintype.card α) :
     (powersetCard r (univ : Finset α))ᶜˢ = powersetCard (Fintype.card α - r) univ := by
   ext s; simp only [mem_compls, mem_powersetCard_univ, card_compl]
@@ -439,6 +440,7 @@ private lemma choose_lt_choose_of_lt_half {n a b : ℕ} (hab : a < b) (hb : b �
       rw [Nat.choose_succ_right_eq n m]
       exact Nat.mul_lt_mul_of_pos_left (by omega) (Nat.choose_pos (by omega))
     exact (ih (le_trans (Nat.le_succ m) hb)).trans (Nat.lt_of_mul_lt_mul_right hlt_mul)
+
 private lemma choose_eq_middle_iff {n r : ℕ} (hr : r ≤ n) :
     n.choose r = n.choose (n / 2) ↔ r = n / 2 ∨ r = (n + 1) / 2 := by
   have hsub : n - n / 2 = (n + 1) / 2 := by omega
@@ -769,6 +771,7 @@ private lemma choose_mono_half {n a b : ℕ} (hab : a ≤ b) (hb : b ≤ n / 2) 
   | step _ ih =>
     exact (ih (le_trans (Nat.le_succ _) hb)).trans
       (Nat.choose_le_succ_of_lt_half_left (Nat.lt_of_succ_le hb))
+
 private lemma choose_le_of_mem_middleLayerIndices {n k r : ℕ}
     (hk : k ≤ n + 1) (hr : r ∈ middleLayerIndices n k) :
     n.choose ((n + 1 - k) / 2) ≤ n.choose r := by
@@ -778,6 +781,7 @@ private lemma choose_le_of_mem_middleLayerIndices {n k r : ℕ}
   · exact choose_mono_half hr.1 hr_half
   · rw [← Nat.choose_symm hr_le_n]
     exact choose_mono_half (by omega) (by omega)
+
 private lemma choose_le_of_notMem_middleLayerIndices {n k s : ℕ}
     (hk₀ : 1 ≤ k) (hk : k ≤ n + 1) (hs_le : s ≤ n) (hs_not : s ∉ middleLayerIndices n k) :
     n.choose s ≤ n.choose ((n + 1 - k) / 2) := by

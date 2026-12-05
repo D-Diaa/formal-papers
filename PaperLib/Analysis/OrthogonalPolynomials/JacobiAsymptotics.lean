@@ -69,6 +69,7 @@ theorem sum_Icc_jacobiPoly_eq_jacobiPoly_add_one {α β : ℝ} (hα : -1 < α) (
       show ((d + 1 : ℕ) : ℝ) + α + β + 1 = (d : ℝ) + α + β + 2 by push_cast; ring,
       show 2 * ((d + 1 : ℕ) : ℝ) + α + β + 1 = 2 * ((d : ℝ) + 1) + (α + 1) + β by push_cast; ring]
     field_simp [hβd.ne', (Real.Gamma_pos_of_pos hβd).ne']; linear_combination hshift
+
 /-- **Szegő's addition formula (parameter-raising identity)**: for `-1 < α`, `-1 < β`, and
 `α + β + 1 ≠ 0`, summing `P_ν^{(α, β)}(x)` against
 `(2ν + α + β + 1) Γ(ν + α + β + 1) / Γ(ν + β + 1)` over `0 ≤ ν ≤ d` yields
@@ -93,6 +94,7 @@ private lemma ring_choose_add_pos {α : ℝ} (hα : -1 < α) (n : ℕ) :
     0 < Ring.choose (α + (n : ℝ)) n := by
   simpa [eval_one_jacobiPoly] using
     (JacobiBernstein.jacobiPoly_eval_one_gamma_and_deriv (β := 0) hα n).2.1
+
 private lemma abs_jacobiPoly_le_choose_right_aux {α β : ℝ} (hα : -1 / 2 ≤ α) (hβ : -1 / 2 ≤ β)
     (hαβ : 0 < α + β + 1) (n : ℕ) {x : ℝ} (hx : x ∈ Set.Icc ((β - α) / (α + β + 1)) 1) :
     |(jacobiPoly ℝ α β n).eval x| ≤ Ring.choose (α + (n : ℝ)) n := by
@@ -150,37 +152,48 @@ theorem abs_jacobiPoly_le_choose_left {α β : ℝ} (hα : -1 / 2 < α) (hβ : -
 private lemma jacU_eq (α β : ℝ) (n : ℕ) (t : ℝ) : jacU α β n t =
     Real.sin (t / 2) ^ (α + 1 / 2) * Real.cos (t / 2) ^ (β + 1 / 2) *
       (jacobiPoly ℝ α β n).eval (Real.cos t) := rfl
+
 private lemma jacPhi_eq (N A B t : ℝ) : jacPhi N A B t =
     N ^ 2 + A / (4 * Real.sin (t / 2) ^ 2) + B / (4 * Real.cos (t / 2) ^ 2) := rfl
+
 private lemma jacPhiDeriv_eq (A B t : ℝ) : jacPhiDeriv A B t =
     -A * Real.cos (t / 2) / (4 * Real.sin (t / 2) ^ 3) +
       B * Real.sin (t / 2) / (4 * Real.cos (t / 2) ^ 3) := rfl
+
 private lemma sin_half_pos_of_Ioo {t : ℝ} (ht : t ∈ Set.Ioo 0 Real.pi) : 0 < Real.sin (t / 2) :=
   Real.sin_pos_of_pos_of_lt_pi (half_pos ht.1) (by linarith [ht.2, Real.pi_pos])
+
 private lemma cos_half_pos_of_Ioo {t : ℝ} (ht : t ∈ Set.Ioo 0 Real.pi) : 0 < Real.cos (t / 2) :=
   Real.cos_pos_of_mem_Ioo ⟨by linarith [ht.1, Real.pi_pos], by linarith [ht.2]⟩
+
 private lemma sin_half_nonneg_of_Icc {t : ℝ} (ht : t ∈ Set.Icc 0 Real.pi) : 0 ≤ Real.sin (t / 2) :=
   Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [ht.1]) (by linarith [ht.2, Real.pi_pos])
+
 private lemma cos_half_nonneg_of_Icc {t : ℝ} (ht : t ∈ Set.Icc 0 Real.pi) : 0 ≤ Real.cos (t / 2) :=
   Real.cos_nonneg_of_mem_Icc ⟨by linarith [ht.1, Real.pi_pos], by linarith [ht.2]⟩
+
 private lemma div_pi_le_sin_half {t : ℝ} (ht : t ∈ Set.Icc 0 Real.pi) :
     t / Real.pi ≤ Real.sin (t / 2) :=
   (show t / Real.pi = 2 / Real.pi * (t / 2) by ring).le.trans
     (Real.mul_le_sin (by linarith [ht.1]) (by linarith [ht.2, Real.pi_pos]))
+
 private lemma sin_half_ge_of_div_le {c N θ : ℝ} (hθ : θ ∈ Set.Icc 0 Real.pi) (h : c / N ≤ θ) :
     c / (Real.pi * N) ≤ Real.sin (θ / 2) :=
   ((show c / (Real.pi * N) = (c / N) / Real.pi by rw [div_mul_eq_div_div, div_right_comm]).le.trans
     (div_le_div_of_nonneg_right h Real.pi_pos.le)).trans (div_pi_le_sin_half hθ)
+
 private lemma monotoneOn_of_hasDerivAt {f f' : ℝ → ℝ} {s : Set ℝ} (hs : Convex ℝ s)
     (hd : ∀ t ∈ s, HasDerivAt f (f' t) t) (hnn : ∀ t ∈ interior s, 0 ≤ f' t) : MonotoneOn f s :=
   monotoneOn_of_deriv_nonneg hs (fun t ht ↦ (hd t ht).continuousAt.continuousWithinAt)
     (fun t ht ↦ (hd t (interior_subset ht)).differentiableAt.differentiableWithinAt)
     fun t ht ↦ by rw [(hd t (interior_subset ht)).deriv]; exact hnn t ht
+
 private lemma antitoneOn_of_hasDerivAt {f f' : ℝ → ℝ} {s : Set ℝ} (hs : Convex ℝ s)
     (hd : ∀ t ∈ s, HasDerivAt f (f' t) t) (hnp : ∀ t ∈ interior s, f' t ≤ 0) : AntitoneOn f s :=
   antitoneOn_of_deriv_nonpos hs (fun t ht ↦ (hd t ht).continuousAt.continuousWithinAt)
     (fun t ht ↦ (hd t (interior_subset ht)).differentiableAt.differentiableWithinAt)
     fun t ht ↦ by rw [(hd t (interior_subset ht)).deriv]; exact hnp t ht
+
 private lemma half_angle_trig (θ : ℝ) : 1 - Real.cos θ = 2 * Real.sin (θ / 2) ^ 2 ∧
     1 + Real.cos θ = 2 * Real.cos (θ / 2) ^ 2 ∧
     Real.sin θ = 2 * Real.sin (θ / 2) * Real.cos (θ / 2) := by
@@ -188,15 +201,18 @@ private lemma half_angle_trig (θ : ℝ) : 1 - Real.cos θ = 2 * Real.sin (θ / 
   rw [show 2 * (θ / 2) = θ by ring] at hc hs
   exact ⟨by linarith [Real.sin_sq_add_cos_sq (θ / 2)],
     by linarith [Real.sin_sq_add_cos_sq (θ / 2)], hs⟩
+
 private lemma abs_jacU_eq {α β : ℝ} (n : ℕ) {θ : ℝ} (hθ : θ ∈ Set.Icc 0 Real.pi) : |jacU α β n θ| =
     Real.sin (θ / 2) ^ (α + 1 / 2) * Real.cos (θ / 2) ^ (β + 1 / 2) *
       |(jacobiPoly ℝ α β n).eval (Real.cos θ)| := by
   rw [jacU_eq, abs_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg (sin_half_nonneg_of_Icc hθ) _),
     abs_of_nonneg (Real.rpow_nonneg (cos_half_nonneg_of_Icc hθ) _)]
+
 private lemma abs_jacU_pi_sub (α β : ℝ) (n : ℕ) (θ : ℝ) :
     |jacU α β n θ| = |jacU β α n (Real.pi - θ)| := by
   have h := jacU_pi_sub α β n (Real.pi - θ); rw [sub_sub_cancel] at h
   rw [h, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
+
 private lemma continuous_jacU {α β : ℝ} (hα : -1 / 2 ≤ α) (hβ : -1 / 2 ≤ β) (n : ℕ) :
     Continuous (jacU α β n) := by
   have hrpow : ∀ (f : ℝ → ℝ) (p : ℝ), Continuous f → 0 ≤ p → Continuous fun t ↦ f t ^ p := by
@@ -206,6 +222,7 @@ private lemma continuous_jacU {α β : ℝ} (hα : -1 / 2 ≤ α) (hβ : -1 / 2 
   exact (((hrpow _ _ (Real.continuous_sin.comp (continuous_id.div_const 2)) (by linarith)).mul
     (hrpow _ _ (Real.continuous_cos.comp (continuous_id.div_const 2)) (by linarith))).mul
     ((jacobiPoly ℝ α β n).continuous.comp Real.continuous_cos)).congr fun t ↦ (jacU_eq α β n t).symm
+
 private lemma jacU_sq_integral_split {α β : ℝ} (hα : -1 / 2 ≤ α) (hβ : -1 / 2 ≤ β)
     (n : ℕ) (δ : ℝ) : ∫ θ in (0 : ℝ)..Real.pi, jacU α β n θ ^ 2 =
       (∫ θ in (0 : ℝ)..δ, jacU α β n θ ^ 2) + (∫ θ in δ..(Real.pi - δ), jacU α β n θ ^ 2) +
@@ -216,6 +233,7 @@ private lemma jacU_sq_integral_split {α β : ℝ} (hα : -1 / 2 ≤ α) (hβ : 
     intervalIntegral.integral_add_adjacent_intervals
       (hc.intervalIntegrable (μ := volume) 0 (Real.pi - δ))
       (hc.intervalIntegrable (μ := volume) (Real.pi - δ) Real.pi)]
+
 private lemma exists_bound_nat_of_eventually (f : ℕ → ℝ) {C₀ : ℝ} (hC₀ : 0 < C₀) {N₀ : ℕ}
     (hN₀ : ∀ n ≥ N₀, f n ≤ C₀) : ∃ C > 0, ∀ n : ℕ, 1 ≤ n → f n ≤ C := by
   induction N₀ generalizing C₀ with
@@ -224,6 +242,7 @@ private lemma exists_bound_nat_of_eventually (f : ℕ → ℝ) {C₀ : ℝ} (hC�
     refine ih (C₀ := max C₀ (f k)) (hC₀.trans_le (le_max_left _ _)) fun n hn ↦
       (eq_or_lt_of_le hn).elim (fun h ↦ h ▸ le_max_right _ _)
         fun h ↦ (hN₀ n h).trans (le_max_left _ _)
+
 private lemma tendsto_gamma_div_rpow_factorial (s : ℝ) :
     Tendsto (fun n : ℕ ↦ Real.Gamma ((n : ℝ) + s + 1) / ((n : ℝ) ^ s * (n ! : ℝ))) atTop (𝓝 1) := by
   refine ((Asymptotics.isEquivalent_iff_tendsto_one (by
@@ -232,6 +251,7 @@ private lemma tendsto_gamma_div_rpow_factorial (s : ℝ) :
         (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)))).mp
     (Real.isEquivalent_Gamma_natCast_add_one_add s)).congr fun n ↦ ?_
   simp only [Pi.div_apply]; rw [show (n : ℝ) + 1 + s = (n : ℝ) + s + 1 by ring]
+
 private lemma integral_cos_subst {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ Real.pi)
     (g : ℝ → ℝ) :
     ∫ x in (Real.cos b)..(Real.cos a), g x = ∫ θ in a..b, g (Real.cos θ) * Real.sin θ := by
@@ -278,6 +298,7 @@ theorem integral_jacobiWeight_sq_trig {α β : ℝ} (hα : -1 < α) (hβ : -1 < 
     push_cast; ring
   have hsq := integral_jacobiPoly_sq hα hβ n hn; rw [hsub, hcon] at hsq
   refine mul_left_cancel₀ (Real.rpow_pos_of_pos two_pos (α + β + 1)).ne' ?_; rw [hsq]; ring
+
 private lemma tendsto_natCast_mul_integral_jacU_sq {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) :
     Tendsto (fun n : ℕ ↦ (n : ℝ) * ∫ θ in (0 : ℝ)..Real.pi, (jacU α β n θ) ^ 2)
       atTop (𝓝 (1 / 2)) := by
@@ -304,6 +325,7 @@ private lemma tendsto_natCast_mul_integral_jacU_sq {α β : ℝ} (hα : -1 < α)
   have hprod := hlin.mul hrat; rw [mul_one] at hprod; refine hprod.congr' ?_
   filter_upwards [eventually_ge_atTop 1] with n hn
   simp only [jacU_eq]; rw [integral_jacobiWeight_sq_trig hα hβ n (Or.inl (by omega))]; ring
+
 private lemma exists_bound_choose_div_rpow {α : ℝ} (hα : -1 < α) :
     ∃ C > 0, ∀ n : ℕ, 1 ≤ n → Ring.choose (α + (n : ℝ)) n ≤ C * (n : ℝ) ^ α := by
   have hGα : 0 < Real.Gamma (α + 1) := Real.Gamma_pos_of_pos (by linarith)
@@ -321,6 +343,7 @@ private lemma exists_bound_choose_div_rpow {α : ℝ} (hα : -1 < α) :
     (fun n ↦ Ring.choose (α + (n : ℝ)) n / (n : ℝ) ^ α) (by positivity) fun n hn ↦ (hN₀ n hn).le
   exact ⟨C, hCpos, fun n hn ↦
     (div_le_iff₀ (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) α)).mp (hC n hn)⟩
+
 private lemma exists_amp_phase (a b ω θ₀ : ℝ) : ∃ phi : ℝ, ∀ θ : ℝ,
     a * Real.cos (ω * (θ - θ₀)) + b * Real.sin (ω * (θ - θ₀)) =
       Real.sqrt (a ^ 2 + b ^ 2) * Real.cos (ω * θ + phi) := by
@@ -349,6 +372,7 @@ private lemma exists_amp_phase (a b ω θ₀ : ℝ) : ∃ phi : ℝ, ∀ θ : �
     refine ⟨-ω * θ₀ - ψ, fun θ ↦ ?_⟩
     rw [show ω * θ + (-ω * θ₀ - ψ) = ω * (θ - θ₀) - ψ by ring, Real.cos_sub, hcosψ, hsinψ]
     field_simp [hRpos.ne']
+
 private lemma jacU_variation_of_parameters (α β : ℝ) (n : ℕ) {θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Set.Ioo 0 Real.pi) (hθ : θ ∈ Set.Ioo 0 Real.pi)
     (hN : 0 < (n : ℝ) + (α + β + 1) / 2) :
@@ -390,6 +414,7 @@ private lemma jacU_variation_of_parameters (α β : ℝ) (n : ℕ) {θ₀ θ : �
   dsimp only [g] at hftc; apply mul_left_cancel₀ (show N ≠ 0 from hN.ne')
   rw [mul_sub, mul_add, ← mul_assoc, ← mul_assoc, mul_div_cancel₀ _ hN.ne',
     ← mul_assoc N (1 / N), mul_one_div_cancel hN.ne', one_mul]; linarith [hftc]
+
 private lemma abs_integral_cos_sq_sub_le {a b ω : ℝ} (hω : 0 < ω) (phi : ℝ) :
     |(∫ θ in a..b, Real.cos (ω * θ + phi) ^ 2) - (b - a) / 2| ≤ 1 / (2 * ω) := by
   let F : ℝ → ℝ := fun θ ↦ θ / 2 + Real.sin (2 * (ω * θ + phi)) / (4 * ω)
@@ -408,6 +433,7 @@ private lemma abs_integral_cos_sq_sub_le {a b ω : ℝ} (hω : 0 < ω) (phi : �
     (abs_sub _ _).trans
       ((add_le_add (Real.abs_sin_le_one _) (Real.abs_sin_le_one _)).trans_eq (by norm_num))
   exact (div_le_div_of_nonneg_right hbd (by positivity)).trans_eq (by field_simp [hω.ne']; ring)
+
 private lemma jacU_interior_approx (α β : ℝ) (n : ℕ) {δ θ₀ : ℝ}
     (hδ0 : 0 < δ) (hδπ : δ < Real.pi / 2) (hθ₀ : θ₀ ∈ Set.Icc δ (Real.pi - δ))
     (hN_pos : 0 < (n : ℝ) + (α + β + 1) / 2)
@@ -517,6 +543,7 @@ private lemma jacU_interior_approx (α β : ℝ) (n : ℕ) {δ θ₀ : ℝ}
     exact (mul_le_mul_of_nonneg_left h (sq_nonneg _)).trans_eq (mul_comm _ _)
   exact (abs_sub_le _ (∫ θ in δ..(Real.pi - δ), (amp * Real.cos (N * θ + phi)) ^ 2) _).trans
     ((add_le_add hsq_int hcos_int).trans_eq (by field_simp [hN_pos.ne']))
+
 private lemma exists_bound_jacAmp {α β : ℝ} (hα : -1 / 2 ≤ α) (hβ : -1 / 2 ≤ β)
     {θ₀ : ℝ} (hθ₀ : θ₀ ∈ Set.Ioo 0 Real.pi) :
     ∃ C > 0, ∀ n : ℕ, 1 ≤ n → Real.sqrt (jacU α β n θ₀ ^ 2 +
@@ -576,6 +603,7 @@ private lemma exists_bound_jacAmp {α β : ℝ} (hα : -1 / 2 ≤ α) (hβ : -1 
     (Real.sqrt_pos.mpr (div_pos (by norm_num) (by linarith))) htail
   exact ⟨C, hC_pos, fun n hn ↦
     (le_div_iff₀ (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hn))).mpr (by rw [mul_comm]; exact hC n hn)⟩
+
 private lemma exists_global_bound_of_eventually {α β : ℝ} (hα : -1 / 2 ≤ α) (hβ : -1 / 2 ≤ β)
     (h : ∃ C > 0, ∃ N₀ : ℕ, ∀ n ≥ N₀, ∀ θ ∈ Set.Ioo 0 Real.pi, |jacU α β n θ| ≤ C / Real.sqrt n) :
     ∃ C > 0, ∀ n : ℕ, 1 ≤ n → ∀ θ ∈ Set.Icc 0 Real.pi, |jacU α β n θ| ≤ C / Real.sqrt n := by
@@ -605,6 +633,7 @@ private lemma exists_global_bound_of_eventually {α β : ℝ} (hα : -1 / 2 ≤ 
     exact (le_div_iff₀ hsqn_pos).mpr (by nlinarith [(hfin n).choose_spec.2 θ hθ])
   · exact (hIcc n (Nat.le_of_not_lt hlt) θ hθ).trans
       (div_le_div_of_nonneg_right (by simpa [hlt] using hC n hn) hsqn_pos.le)
+
 private lemma hasDerivAt_modified_sonin (α β : ℝ) (n : ℕ) {t : ℝ} (ht : t ∈ Set.Ioo 0 Real.pi) :
     let N : ℝ := (n : ℝ) + (α + β + 1) / 2
     HasDerivAt (fun τ ↦ jacPhi N (1 / 4 - α ^ 2) (1 / 4 - β ^ 2) τ * jacU α β n τ ^ 2 +
@@ -618,6 +647,7 @@ private lemma hasDerivAt_modified_sonin (α β : ℝ) (n : ℕ) {t : ℝ} (ht : 
     simpa [pow_one] using hu'.fun_pow 2
   exact (((hasDerivAt_jacPhi N (1 / 4 - α ^ 2) (1 / 4 - β ^ 2) ht).mul hu2).add hu'2).congr_deriv
     (by ring)
+
 private lemma abs_jacU_le_of_modified_sonin {α β N C₁ κ θ θ₀ : ℝ} {n : ℕ}
     (hN : 0 < N) (hC₁ : 0 < C₁) (hκ : 1 ≤ κ)
     (hΦ_lo : N ^ 2 / 2 ≤ jacPhi N (1 / 4 - α ^ 2) (1 / 4 - β ^ 2) θ)
@@ -646,6 +676,7 @@ private lemma abs_jacU_le_of_modified_sonin {α β N C₁ κ θ θ₀ : ℝ} {n 
     have : 0 < N ^ 2 := sq_pos_of_pos hN; nlinarith
   exact ((Real.sqrt_sq_eq_abs _).symm.le.trans (Real.sqrt_le_sqrt hu_sq)).trans_eq
     (by rw [Real.sqrt_div (sq_nonneg _), Real.sqrt_sq (by positivity)])
+
 private lemma jacU_boundary_bound_left {α β : ℝ} (hα : 1 / 2 < α) (hβ : -1 / 2 ≤ β)
     {c : ℝ} (hc : 0 < c) :
     ∃ C > 0, ∃ N₀ : ℕ, ∀ n ≥ N₀, ∀ θ ∈ Set.Ioo 0 (c / ((n : ℝ) + (α + β + 1) / 2)),
@@ -689,6 +720,7 @@ private lemma jacU_boundary_bound_left {α β : ℝ} (hα : 1 / 2 < α) (hβ : -
     (Real.rpow_le_one (cos_half_nonneg_of_Icc hθ_Icc) (Real.cos_le_one _) (by linarith))
     (Real.rpow_nonneg (cos_half_nonneg_of_Icc hθ_Icc) _) (by positivity))
     hP_le (abs_nonneg _) (by positivity)).trans_eq (by rw [mul_one, hpow_eq]))
+
 private lemma exists_uniform_bound_case_gt_le {α β : ℝ} (hα : 1 / 2 < α) (hβ₁ : -1 / 2 ≤ β)
     (hβ₂ : β ≤ 1 / 2) :
     ∃ C > 0, ∀ n : ℕ, 1 ≤ n → ∀ θ ∈ Set.Icc 0 Real.pi, |jacU α β n θ| ≤ C / Real.sqrt n := by
@@ -779,6 +811,7 @@ private lemma exists_uniform_bound_case_gt_le {α β : ℝ} (hα : 1 / 2 < α) (
       exact (((Real.sqrt_sq_eq_abs _).symm.le.trans (Real.sqrt_le_sqrt hu_sq)).trans_eq
         (by rw [Real.sqrt_div (sq_nonneg _), Real.sqrt_sq (by positivity)])).trans
         (div_le_div_of_nonneg_right (le_max_left _ _) (Real.sqrt_nonneg _))
+
 private lemma exists_uniform_bound_case_gt_gt {α β : ℝ} (hα : 1 / 2 < α) (hβ : 1 / 2 < β) :
     ∃ C > 0, ∀ n : ℕ, 1 ≤ n → ∀ θ ∈ Set.Icc 0 Real.pi, |jacU α β n θ| ≤ C / Real.sqrt n := by
   refine exists_global_bound_of_eventually (by linarith) (by linarith) ?_
@@ -988,6 +1021,7 @@ private lemma tendsto_sqrt_mul_jacAmp_pi_div_two {α β : ℝ} (hα : -1 / 2 ≤
   have hsqrt := hsq_lim.sqrt; rw [Real.sqrt_div zero_le_one, Real.sqrt_one] at hsqrt
   exact hsqrt.congr fun n ↦ by
     rw [Real.sqrt_mul (Nat.cast_nonneg n), Real.sqrt_sq (Real.sqrt_nonneg _)]
+
 private lemma abs_integral_abs_cos_sub_le {c d ω : ℝ} (hcd : c ≤ d) (hω : 0 < ω) (psi : ℝ) :
     |(∫ θ in c..d, |Real.cos (ω * θ + psi)|) - (2 / Real.pi) * (d - c)| ≤ Real.pi / ω := by
   have hc : Continuous fun u : ℝ ↦ |Real.cos u| := Real.continuous_cos.abs
@@ -1139,6 +1173,7 @@ theorem tendsto_integral_mul_abs_cos {a b : ℝ} (hab : a ≤ b) {g : ℝ → �
     nlinarith [Real.pi_pos, (div_lt_iff₀ hε).mp ((le_max_right _ _).trans_lt hNn_gt),
       Finset.sum_nonneg (f := fun j ↦ |g (t j)|) (s := Finset.range M) fun _ _ ↦ abs_nonneg _]
   linarith
+
 private lemma intervalIntegrable_sin_half_rpow_mul_cos_half_rpow {γ δ : ℝ} (hγ : -1 < γ) :
     IntervalIntegrable (fun θ ↦ Real.sin (θ / 2) ^ γ * Real.cos (θ / 2) ^ δ)
       volume 0 (Real.pi / 2) := by
@@ -1163,6 +1198,7 @@ private lemma intervalIntegrable_sin_half_rpow_mul_cos_half_rpow {γ δ : ℝ} (
       (Real.continuous_cos.comp (continuous_id.div_const 2)).continuousOn fun θ hθ ↦
         Or.inl (Real.cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, Real.pi_pos],
           by linarith [hθ.2, Real.pi_pos]⟩).ne')
+
 private lemma integral_jacobi_abs_cos_subst (α β μ ν : ℝ) (p : ℕ) :
     ∫ s in (0 : ℝ)..1, (1 - s) ^ μ * (1 + s) ^ ν * |(jacobiPoly ℝ α β p).eval s| =
       (2 : ℝ) ^ (μ + ν + 1) * ∫ θ in (0 : ℝ)..(Real.pi / 2),
@@ -1193,6 +1229,7 @@ private lemma integral_jacobi_abs_cos_subst (α β μ ν : ℝ) (p : ℕ) :
   linear_combination ((2 : ℝ) ^ μ * (2 : ℝ) ^ ν * 2) * |(jacobiPoly ℝ α β p).eval (Real.cos θ)| *
     ((Real.cos (θ / 2) ^ ((2 : ℕ) * ν) * Real.cos (θ / 2)) * hps +
       (Real.sin (θ / 2) ^ (2 * μ - α + 1 / 2) * Real.sin (θ / 2) ^ (α + 1 / 2)) * hpc)
+
 private lemma tendsto_sqrt_mul_integral_w_abs_jacU_Icc {α β : ℝ} (hα : -1 / 2 ≤ α) (hβ : -1 / 2 ≤ β)
     {δ : ℝ} (hδ0 : 0 < δ) (hδ4 : δ < Real.pi / 4) {w : ℝ → ℝ}
     (hw_cont : ContinuousOn w (Set.Icc δ (Real.pi / 2)))
@@ -1387,7 +1424,9 @@ theorem tendsto_sqrt_mul_integral_jacobiPoly_abs {α β μ ν : ℝ}
     show Real.sqrt p * U_L + Real.sqrt p * U_R - (L * W_L + L * W_R) =
       (Real.sqrt p * U_L - L * W_L) + (Real.sqrt p * U_R - L * W_R) by ring]
   linarith [abs_add_le (Real.sqrt p * U_L - L * W_L) (Real.sqrt p * U_R - L * W_R)]
+
 /-! ### Concrete Witnesses and Sharpness Checks -/
+
 /-- Degree-one Legendre witness for Szegő's addition formula (`α = β = 0`, `d = 1`): `3 * x + 1`. -/
 theorem sum_jacobiPoly_eq_jacobiPoly_add_one_one (x : ℝ) :
     ∑ ν ∈ Finset.range 2, ((2 * (ν : ℝ) + (0 : ℝ) + (0 : ℝ) + 1) *
@@ -1396,6 +1435,7 @@ theorem sum_jacobiPoly_eq_jacobiPoly_add_one_one (x : ℝ) :
   rw [sum_jacobiPoly_eq_jacobiPoly_add_one (by norm_num) (by norm_num) (by norm_num) 1 x,
     jacobiPoly_one]; norm_num [Real.Gamma_nat_eq_factorial,
     show (1 : ℝ) + 0 + 0 + 2 = 3 by norm_num, show (1 : ℝ) + 0 + 1 = 2 by norm_num]; ring
+
 /-- Sharpness of `α + β + 1 ≠ 0` in `sum_jacobiPoly_eq_jacobiPoly_add_one` (`α = β = -1 / 2`,
 `d = 0`): Mathlib's `Real.Gamma 0 = 0` gives `0 ≠ 1 / √π`. -/
 theorem sum_jacobiPoly_eq_jacobiPoly_add_one_sharpness :
@@ -1412,6 +1452,7 @@ theorem sum_jacobiPoly_eq_jacobiPoly_add_one_sharpness :
     show (-1 / 2 : ℝ) + (-1 / 2 : ℝ) + 2 = 1 by norm_num,
     show (-1 / 2 : ℝ) + 1 = 1 / 2 by norm_num, Real.Gamma_one, Real.Gamma_one_half_eq]
   simp only [zero_mul, zero_div]; exact ne_of_lt (by positivity)
+
 /-- Legendre specialization (`α = β = μ = ν = 0`) of Szegő's weighted `L¹` asymptotic. -/
 theorem tendsto_sqrt_mul_integral_legendre_abs :
     Tendsto (fun p : ℕ ↦ Real.sqrt p * ∫ s in (0 : ℝ)..1, |(jacobiPoly ℝ 0 0 p).eval s|)

@@ -35,7 +35,9 @@ local notation "cA" => CategoryTheory.comp_apply
 local notation "rSSa" => RingHom.isStandardSmoothOfRelativeDimension_algebraMap
 local notation "rSSi" => RingHom.isStandardSmoothOfRelativeDimension_respectsIso
 private abbrev FinU (n : ℕ) : Type u := ULift.{u} (Fin n)
+
 /-! ### Section 1: Étale-Neighborhood Excision for `relativeH'` -/
+
 /-- Étale excision square for `i : Z ↪ Y` (Milne Ch. III Prop. 1.27; SGA 4). -/
 structure EtaleExcisionSquare (Y : Scheme.{u}) where
   /-- Closed subscheme. -/ Z : Scheme.{u}
@@ -57,21 +59,28 @@ variable {Y : Scheme.{u}} (D : EtaleExcisionSquare Y)
 /-- Open complement `U = Y \ Z`. -/
 @[expose] def openCompl : Y.Opens := ⟨(Set.range D.i)ᶜ,
   D.i.isClosedEmbedding.isClosed_range.isOpen_compl⟩
+
 /-- Pullback open complement `U' = f⁻¹(U)`. -/
 @[expose] def openComplPullback : D.W.Opens := D.f ⁻¹ᵁ D.openCompl
+
 /-- Inclusion `U ↪ Y` in `Y.Etale`. -/
 @[expose] def openComplHom : Etale.mk D.openCompl.ι ⟶ Etale.mk (𝟙 Y) := Over.homMk _ (comp_id _)
+
 /-- Inclusion `U' ↪ W` in `Y.Etale`. -/
 @[expose] def openComplPullbackHom : Etale.mk (D.openComplPullback.ι ≫ D.f) ⟶ Etale.mk D.f :=
   Over.homMk D.openComplPullback.ι rfl
+
 /-- Restriction `f|_{U'} : U' ⟶ U` in `Y.Etale`. -/
 @[expose] def openComplRestrictHom : Etale.mk (D.openComplPullback.ι ≫ D.f) ⟶ Etale.mk D.openCompl.ι
   := Over.homMk (D.f.resLE D.openCompl D.openComplPullback le_rfl) (resLE_comp_ι D.f le_rfl)
+
 /-- Étale neighborhood `f : W ⟶ Y` in `Y.Etale`. -/
 @[expose] def nbhdHom : Etale.mk D.f ⟶ Etale.mk (𝟙 Y) := Over.homMk D.f (comp_id _)
+
 /-- Commutativity of `(U' ↪ W) ⟶ (U ↪ Y)`. -/
 theorem excisionSquare_comm : D.openComplPullbackHom ≫ D.nbhdHom = D.openComplRestrictHom ≫
   D.openComplHom := Over.Hom.ext (resLE_comp_ι D.f le_rfl).symm
+
 private lemma exU_ev {A : Type*} [Category* A] [HasZeroMorphisms A] (F : Sheaf (sET Y) A) (E : A) (U
   : A → Type*) (mk : ∀ M, U M → (E ⟶ M)) (ev : ∀ M, (E ⟶ M) → U M) (h1 : ∀ M m, ev M (mk M m) = m)
   (h2 : ∀ M (φ ψ : E ⟶ M), ev M φ = ev M ψ → φ = ψ) (s : U (F.obj.obj (op (Etale.mk D.f)))) (hs : ev
@@ -143,6 +152,7 @@ private lemma exU_ev {A : Type*} [Category* A] [HasZeroMorphisms A] (F : Sheaf (
     _ (ev _ tH)) tH (h1 _ _); exact ⟨ev _ tH, ⟨(by rw [hm, ht false]), (by rw [hm, ht true, h1])⟩,
     fun t' ⟨h₀, h₁⟩ ↦ (h1 _ t').symm.trans (congrArg (ev _) (hu (mk _ t') fun b ↦ Bool.rec (h2 _ _ _
     h₀) (h2 _ _ _ (h₁.trans (h1 _ s).symm)) b))⟩
+
 /-- Étale excision for relative free abelian sheaves (Milne Ch. III Prop. 1.27). -/
 instance isIso_relativeFreeYonedaSheafMap : IsIso (relativeFreeYonedaSheafMap (sET Y) _ _ _ _
   D.excisionSquare_comm) := (isIso_relativeFreeYonedaSheafMap_iff ..).mpr fun F s hs ↦ (by
@@ -151,10 +161,12 @@ instance isIso_relativeFreeYonedaSheafMap : IsIso (relativeFreeYonedaSheafMap (s
     ULift.down fun _ _ ↦ rfl))) (fun _ φ ↦ φ (ULift.up 1)) (fun _ m ↦ one_zsmul m) (fun _ _ _ h ↦ by
     ext ⟨k⟩; rw [show ULift.up k = k • ULift.up (1 : ℤ) from ULift.ext (by simp), map_zsmul,
       map_zsmul, h]) s (by simpa [one_zsmul] using hs))
+
 /-- **Étale Excision on `relativeH'`** (Milne Ch. III Prop. 1.27). -/
 @[expose] def relativeH'ExcisionEquiv (F : Sheaf (sET Y) AddCommGrpCat.{u}) (n : ℕ) : F.relativeH'
   D.openComplHom n ≃+ F.relativeH' D.openComplPullbackHom n := Sheaf.relativeH'.mapAddEquiv F _ _ _
   _ D.excisionSquare_comm n
+
 /-- Étale excision for relative free `Λ`-module sheaves. -/
 instance isIso_relativeFreeModuleYonedaSheafMap (Λ : Type u) [CommRing Λ] : IsIso
   (relativeFreeModuleYonedaSheafMap (sET Y) Λ _ _ _ _ D.excisionSquare_comm) :=
@@ -163,6 +175,7 @@ instance isIso_relativeFreeModuleYonedaSheafMap (Λ : Type u) [CommRing Λ] : Is
     (fun M m ↦ ModuleCat.ofHom (LinearMap.toSpanSingleton Λ M m)) (fun _ φ ↦ φ 1) (fun _ m ↦
     one_smul Λ m) (fun _ _ _ h ↦ ModuleCat.hom_ext <| LinearMap.ext fun r ↦ by
     rw [← mul_one r, ← smul_eq_mul, map_smul, map_smul, h]) s (by simpa [one_smul] using hs))
+
 /-- **`Λ`-Linear Étale Excision** on relative `Ext`. -/
 @[expose] def relativeModuleExtExcisionEquiv (Λ : Type u) [CommRing Λ] (F : Sheaf (sET Y)
   (ModuleCat.{u} Λ)) (n : ℕ) : Ext.{u} (relativeFreeModuleYonedaSheaf (sET Y) Λ D.openComplHom) F n
@@ -204,6 +217,7 @@ local notation "z0m" => affineSpaceZeroSection_map
 theorem isPullback_affineSpaceZeroSection (c : ℕ) {X Y : Scheme.{u}} (f : X ⟶ Y) : IsPullback (z0 c
   X) f (AffineSpace.map (ULift.{u} (Fin c)) f) (z0 c Y) := IsPullback.of_right (t := (isPullback_map
   (n := ULift.{u} (Fin c)) f).flip) (by rw [z0o, z0o]; exact IsPullback.of_id_fst) (z0m c f)
+
 private lemma spCC_inv (c : ℕ) (R : CommRingCat.{u}) : Spec.map (ofHom (constantCoeff (σ := FinU.{u}
   c) (R := R))) ≫ (SpecIso (FinU.{u} c) R).inv = z0 c (Spec R) := AffineSpace.hom_ext (by
   rw [z0o c (Spec R), assoc, SpecIso_inv_over, ← Spec.map_comp, ← ofHom_comp, show (constantCoeff (σ
@@ -211,12 +225,14 @@ private lemma spCC_inv (c : ℕ) (R : CommRingCat.{u}) : Spec.map (ofHom (consta
     Spec.map_id]; rfl) fun _ ↦ (by rw [Scheme.Hom.comp_appTop, cA, SpecIso_inv_appTop_coord,
                                      affineSpaceZeroSection, homOfVector_appTop_coord,
                                      Pi.zero_apply, ← cA, ← ΓSpecIso_inv_naturality, cA]; simp)
+
 /-- `z0 c X` is a closed immersion. -/
 instance isClosedImmersion_affineSpaceZeroSection (c : ℕ) (X : Scheme.{u}) : IsClosedImmersion (z0 c
   X) := of_isPullback (isPullback_affineSpaceZeroSection c (specULiftZIsTerminal.{u}.from
   X)).flip <| (by rw [← spCC_inv c (of (ULift.{u} ℤ))]; have := IsClosedImmersion.spec_of_surjective
                     (ofHom (constantCoeff (σ := FinU.{u} c) (R := ULift.{u} ℤ))) fun r ↦ ⟨C r,
                     constantCoeff_C _ r⟩; infer_instance)
+
 /-- Local smooth-pair rectification roof around `z : Z` (Milne Ch. VI Thm. 5.1). -/
 structure SmoothPairRectificationRoof {Y Z : Scheme.{u}} (i : Z ⟶ Y) (c : ℕ) (z : Z) where
   /-- Open `V ⊆ Y`. -/ V : Y.Opens
@@ -242,14 +258,18 @@ attribute [instance] isOpenImmersion_iZ' isClosedImmersion_iV isClosedImmersion_
 variable {Y Z : Scheme.{u}} {i : Z ⟶ Y} {c : ℕ} {z : Z} (R : SmoothPairRectificationRoof i c z)
 /-- Composite étale map `W ⟶ V ↪ Y`. -/
 @[expose] def toAmbient : R.W ⟶ Y := R.f₁ ≫ R.V.ι
+
 /-- `toAmbient` is étale. -/
 instance etale_toAmbient : Etale R.toAmbient := MorphismProperty.comp_mem _ _ _ ii ii
+
 /-- Ambient left square is Cartesian. -/
 theorem isPullback_ambient : IsPullback R.iW R.iZ' R.toAmbient i := by
   simpa only [toAmbient, id_comp] using R.isPullback_left.paste_vert R.isPullback_V
+
 /-- Left-wing `EtaleExcisionSquare`. -/
 @[expose] def leftExcisionSquare : EtaleExcisionSquare R.V.toScheme := ⟨R.Z', R.iV, R.W, R.f₁, R.Z',
   R.iW, 𝟙 _, R.isPullback_left⟩
+
 /-- Right-wing `EtaleExcisionSquare`. -/
 @[expose] def rightExcisionSquare : EtaleExcisionSquare 𝔸(ULift.{u} (Fin c); R.Z') := ⟨R.Z', z0 c
   R.Z', R.W, R.f₂, R.Z', R.iW, 𝟙 _, R.isPullback_right⟩
@@ -295,6 +315,7 @@ private lemma mulSpan {A : Type u} [CommRing A] (I P : Ideal A) [P.IsPrime] (hIP
                                        hg⟩), mul_right_comm]; exact J.mul_mem_right _ (hJ ⟨g, hg⟩))
     (by simp) (fun _ _ _ _ ha hb ↦ by rw [mul_add]; exact J.add_mem ha hb) (fun a _ _ hb ↦ by
     rw [smul_eq_mul, mul_left_comm]; exact J.mul_mem_left a hb) (hSf.symm ▸ hx)⟩
+
 private def tEqS {A B κ : Type u} [CommRing A] [CommRing B] [CommRing κ] [Algebra A B] [Algebra A κ]
   [Algebra B κ] [IST A B κ] (hπ : Function.Surjective aM[A, B]) (N : Type u) [AddCommGroup N]
   [Module A N] [Module B N] [IST A B N] : (κ ⊗[A] N) ≃ₗ[κ] (κ ⊗[B] N) := LinearEquiv.ofLinearMap
@@ -307,6 +328,7 @@ private def tEqS {A B κ : Type u} [CommRing A] [CommRing B] [CommRing κ] [Alge
   TensorProduct.inductionOn z (fun _ _ ↦ rfl) fun _ _ h₁ h₂ ↦ by rw [map_add, map_add, h₁, h₂])
   (LinearMap.ext fun z ↦ TensorProduct.inductionOn z (fun _ _ ↦ rfl) fun _ _ h₁ h₂ ↦ by
   rw [map_add, map_add, h₁, h₂])
+
 private lemma etCoords {Ω A B : Type u} [Field Ω] [CommRing A] [CommRing B] [Algebra Ω A] [Algebra Ω
   B] {d c : ℕ} [SS[d + c, Ω, A]] [SS[d, Ω, B]] (π : A →ₐ[Ω] B) (hπ : Function.Surjective π) (p :
   Ideal B) [p.IsPrime] : ∃ (r : A) (_ : r ∉ p.comap π.toRingHom) (s : FinU.{u} d → A) (t : FinU.{u}
@@ -414,6 +436,7 @@ private lemma etCoords {Ω A B : Type u} [Field Ω] [CommRing A] [CommRing B] [A
       (algebraMap_apply Ω A L₁₂ idx).trans ((hA _).trans (congrArg (fun x ↦ eL (aM[L₂, Ls] x))
       (algebraMap_apply Ω A L₂ idx).symm))) (Sum.rec (fun j ↦ by simpa [st] using hA (t j)) (fun
     k ↦ by simpa [st] using hA (s k)))
+
 private lemma roofOfC {Y Z : Scheme.{u}} {i : Z ⟶ Y} [IsClosedImmersion i] {c : ℕ} {z : Z} (V :
   Y.Opens) (hzV : i z ∈ V) {Ad : Scheme.{u}} (φZ : (i ⁻¹ᵁ V).toScheme ⟶ Ad) [Etale φZ] (φ :
   V.toScheme ⟶ 𝔸(FinU.{u} c; Ad)) [Etale φ] (hpV : IsPullback (i ∣_ V) φZ φ (z0 c Ad)) : Nonempty
@@ -454,6 +477,7 @@ private lemma roofOfC {Y Z : Scheme.{u}} {i : Z ⟶ Y} [IsClosedImmersion i] {c 
     V).range_ι, iV, isPullback_morphismRestrict i V, UW.toScheme, iW, UW.ι ≫ p₁, UW.ι ≫ f₂, (by
     simpa only [Δ, q₁, pullback.diagonal_fst] using hW.paste_vert hL), (by
       simpa only [Δ, q₂, pullback.diagonal_snd] using hW.paste_vert hR)⟩⟩
+
 /-- **Milne Ch. VI Thm. 5.1**: local smooth-pair rectification roof around every `z : Z`. -/
 theorem exists_smoothPairRectificationRoof {Ω : Type u} [Field Ω] {Y Z : Scheme.{u}} (fY : Y ⟶ Spec
   (.of Ω)) (fZ : Z ⟶ Spec (.of Ω)) (i : Z ⟶ Y) [IsClosedImmersion i] (hi : i ≫ fY = fZ) (d c : ℕ)
@@ -601,15 +625,18 @@ local notation "tD'" => tensorHom_def'
 local notation "mE0" => Ext.mapExactFunctor_mk₀
 local notation "hNR" => Adjunction.homEquiv_naturality_right
 private abbrev MC (Λ : Type u) [CommRing Λ] := ModuleCat.{u} Λ
+
 private abbrev EtMod (S : Scheme.{u}) (Λ : Type u) [CommRing Λ] := Sheaf (sET S) (MC Λ)
 section AbstractExt
 variable {C : Type*} [Category* C] [Abelian C] [HasExt.{w} C]
 private lemma zsmul_c {X Y Z : C} {a b c : ℕ} (k : ℤ) (α : Ext.{w} X Y a) (β : Ext.{w} Y Z b) (h : a
   + b = c) : (k • α).comp β h = k • (α.comp β h) := (AddMonoidHom.mk' (fun γ : Ext.{w} X Y a ↦
   γ.comp β h) (fun γ₁ γ₂ ↦ add_comp γ₁ γ₂ β h)).map_zsmul k α
+
 private lemma c_zsmul {X Y Z : C} {a b c : ℕ} (k : ℤ) (α : Ext.{w} X Y a) (β : Ext.{w} Y Z b) (h : a
   + b = c) : α.comp (k • β) h = k • (α.comp β h) := (AddMonoidHom.mk' (fun γ : Ext.{w} Y Z b ↦
   α.comp γ h) (fun γ₁ γ₂ ↦ comp_add α γ₁ γ₂ h)).map_zsmul k β
+
 private lemma epiKill {X Y : C} {p : ℕ} (α : Ext.{w} X Y (p + 1)) : ∃ (Q : C) (q : Q ⟶ X), Epi q ∧
   (m₀ q).comp α (zero_add (p + 1)) = 0 := by
   let _ : HasDerivedCategory C := HasDerivedCategory.standard C; let n' : ℤ := -(p + 1 : ℤ); let sf
@@ -635,9 +662,11 @@ private lemma epiKill {X Y : C} {p : ℕ} (α : Ext.{w} X Y (p + 1)) : ∃ (Q : 
         (DerivedCategory.singleFunctor C 0).map q ≫ φ = 0; rw [show (DerivedCategory.singleFunctor C
         0).map q = Q.map (ι ≫ π) by rw [hιπ]; rfl, hφ, fMC, assoc, IsIso.hom_inv_id_assoc, ← fMC,
                                       hιg, Functor.map_zero]))⟩
+
 private lemma preZero {P Q X Y : C} {p : ℕ} (r : P ⟶ Q) (q : Q ⟶ X) (α : Ext.{w} X Y p) (h : (m₀
   q).comp α (zero_add p) = 0) : (m₀ (r ≫ q)).comp α (zero_add p) = 0 := by
   rw [← mk₀_comp_mk₀, comp_assoc _ _ _ (zero_add 0) (zero_add p) (zero_add p), h, Ext.comp_zero]
+
 private lemma cupPost {X Y Z W : C} {r : ℕ} {α : Ext.{w} X Y r} {β : Ext.{w} X Z r} {f : Y ⟶ Z} {m₁
   : Y ⟶ W} {m₂ : Z ⟶ W} {k : ℤ} (hm : f ≫ m₂ = m₁) (hc : α.comp (m₀ f) (add_zero r) = k • β) :
   α.comp (m₀ m₁) (add_zero r) = k • (β.comp (m₀ m₂) (add_zero r)) := by
@@ -647,6 +676,7 @@ private abbrev bSC (S₁ S₂ : ShortComplex C) : ShortComplex C := ShortComplex
   S₂.X₁) (-(S₁.X₁ ◁ S₂.f))) (kernel.lift (S₁.g ⊗ₘ S₂.g) (desc (S₁.X₂ ◁ S₂.f) (S₁.f ▷ S₂.X₂))
   (hom_ext' _ _ (by simp [tD', ← whiskerLeft_comp_assoc, S₂.zero]) (by
   simp [tD, ← comp_whiskerRight_assoc, S₁.zero]))) (equalizer.hom_ext (by simp [← tD, ← tD']))
+
 private lemma ext1AntiAbs {S₁ S₂ : ShortComplex C} (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact) [PFL
   (tR S₂.X₂)] [PFC (tR S₂.X₂)] [PFL (tR S₂.X₃)] [PFC (tR S₂.X₃)] [PFL (tL S₁.X₁)] [PFC (tL S₁.X₁)]
   [PFL (tL S₁.X₃)] [PFC (tL S₁.X₃)] [PFL (tR S₂.X₁)] [PFC (tR S₂.X₁)] (hDb : (bSC S₁ S₂).ShortExact)
@@ -679,6 +709,7 @@ private lemma ext1AntiAbs {S₁ S₂ : ShortComplex C} (hS₁ : S₁.ShortExact)
     Ext.mk₀_id_comp, Ext.mk₀_neg, comp_neg, Ext.mapExactFunctor_extClass] at h1 h2 h3 h4 ⊢; rw [←
     h1, comp_assoc _ _ _ (add_zero 1) (zero_add 1) rfl, ← h2, comp_neg, h4, ← comp_assoc _ _ _
     (add_zero 1) (zero_add 1) rfl, h3]
+
 private lemma extInter (P : C → Prop) (hEx : ∀ {F : C}, P F → PFL (tL F) ∧ PFC (tL F) ∧ PFL (tR F) ∧
   PFC (tR F)) (hFac : ∀ {X Y : C}, P X → ∀ {p : ℕ} (α : Ext.{w} X Y (p + 1)), ∃ (K Q : C) (f : K ⟶
   Q) (g : Q ⟶ X) (hfg : f ≫ g = 0) (hT : (ShortComplex.mk f g hfg).ShortExact), P K ∧ P Q ∧ ∃ α' :
@@ -721,6 +752,7 @@ private lemma extInter (P : C → Prop) (hEx : ∀ {F : C}, P F → PFL (tL F) �
       (by lia), ih rfl (add_comm q p) h₁₁ α', c_zsmul, ← comp_assoc _ _ _ (add_comm 1 q) (add_comm q
       p) (by lia), hd1 hT₁ h₁₂ hX₂ β, zsmul_c, smul_smul, ← pow_add, show p * q + q = (p + 1) * q by
       ring, comp_assoc _ _ _ rfl (add_comm 1 p) (by lia)]
+
 private lemma cupAbs [BraidedCategory C] (Λ : Type*) [CommRing Λ] [Linear Λ C] [MonoidalLinear Λ C]
   {F G : C} {p q r : ℕ} (hpq : p + q = r) (hqp : q + p = r) [PFL (tL (𝟙_ C))] [PFC (tL (𝟙_ C))] [PFL
   (tL F)] [PFC (tL F)] [PFL (tL G)] [PFC (tL G)] [PFL (tR (𝟙_ C))] [PFC (tR (𝟙_ C))] [PFL (tR G)]
@@ -745,6 +777,7 @@ private lemma cupAbs [BraidedCategory C] (Λ : Type*) [CommRing Λ] [Linear Λ C
     lia), hβ1, ← comp_assoc m1 _ _ (add_zero q) (zero_add p) (by lia), hβ2, ← comp_assoc ρ1 _ _
     (zero_add q) hqp (by lia), ← comp_assoc ρ1 (m₀ (β_ u u).hom) _ (zero_add 0) (zero_add q) (by
     lia), mk₀_comp_mk₀, hu, ← hρB, comp_assoc β rG _ (add_zero q) (zero_add p) (by lia)]
+
 /-- Postcomposed left relative Yoneda `Ext` cup product along `m : F ⊗ G ⟶ H`. -/
 @[expose] def relativeYonedaExtCupPost (Λ : Type*) [CommRing Λ] [Linear Λ C] [MonoidalLinear Λ C] (K
   F G H : C) (m : F ⊗ G ⟶ H) [PFL (tL F)] [PFC (tL F)] {p q r : ℕ} (h : p + q = r) : Ext.{w} K F p
@@ -754,6 +787,7 @@ private lemma cupAbs [BraidedCategory C] (Λ : Type*) [CommRing Λ] [Linear Λ C
   ↦ (congrArg (·.comp (m₀ m) (add_zero r)) (add_comp α₁ α₂ _ h)).trans (add_comp _ _ (m₀ m)
   (add_zero r))⟩, fun c α ↦ LinearMap.ext fun _ ↦ (congrArg (·.comp (m₀ m) (add_zero r)) (smul_comp
   α _ h c)).trans (smul_comp _ (m₀ m) (add_zero r) c)⟩
+
 private lemma relPre {Λ : Type*} [CommRing Λ] [Linear Λ C] [MonoidalLinear Λ C] {K' K F G H : C} (f
   : K' ⟶ K) (m : F ⊗ G ⟶ H) [PFL (tL F)] [PFC (tL F)] {p q r : ℕ} (h : p + q = r) (α : Ext.{w} K F
   p) (β : Ext.{w} (𝟙_ C) G q) : (m₀ f).comp (relativeYonedaExtCupPost Λ K F G H m h α β) (zero_add
@@ -766,6 +800,7 @@ section StalkFlatExt
 variable {S : Scheme.{u}} (Λ : Type u) [CommRing Λ]
 private abbrev SFlat (F : EtMod S Λ) : Prop := ∀ (Ω : Type u) [Field Ω] [IsSepClosed Ω] (s : Spec
   (.of Ω) ⟶ S), Module.Flat Λ ((etaleStalk Λ s).obj F)
+
 private lemma exFlat {F : EtMod S Λ} (hF : SFlat Λ F) : PFL (tL F) ∧ PFC (tL F) ∧ PFL (tR F) ∧ PFC
   (tR F) := by
   have ⟨_, _⟩ : PFL (tL F) ∧ PFC (tL F) := ((Functor.exact_tfae (tL F)).out 2 4).mp fun K hK ↦
@@ -775,6 +810,7 @@ private lemma exFlat {F : EtMod S Λ} (hF : SFlat Λ F) : PFL (tL F) ∧ PFC (tL
       K.g).symm)).mp (Module.Flat.lTensor_shortComplex_exact (Fs.obj F) _ (hK.map Fs))); exact ⟨ii,
     ii, preservesFiniteLimits_of_natIso (tensorLeftIsoTensorRight F),
     preservesFiniteColimits_of_natIso (tensorLeftIsoTensorRight F)⟩
+
 private lemma epiFlat (F : EtMod S Λ) : ∃ (P : EtMod S Λ) (p : P ⟶ F), SFlat Λ P ∧ Epi p := by
   let L := presheafToSheaf (sET S) (MC Λ); let ad := sheafificationAdjunction (sET S) (MC Λ); let fL
     := free Λ; let SM := SmallModel.{u} S.AffineEtale; let eS := equivSmallModel.{u} S.AffineEtale;
@@ -807,6 +843,7 @@ private lemma epiFlat (F : EtMod S Λ) : ∃ (P : EtMod S Λ) (p : P ⟶ F), SFl
       rw [assoc, Iso.inv_hom_id_assoc, hgf], op_comp, fMC, assoc, assoc, g₁.hom.naturality,
         g₂.hom.naturality]; exact congrArg (F.obj.map (eA.hom ≫ f₂).op ≫ · ≫ G.obj.map (f₁ ≫
       eA.inv).op) (hA (eS.functor.obj A)))
+
 private lemma flatFac {X Y : EtMod S Λ} (hX : SFlat Λ X) {p : ℕ} (α : Ext.{u} X Y (p + 1)) : ∃ (K P
   : EtMod S Λ) (f : K ⟶ P) (g : P ⟶ X) (w : f ≫ g = 0) (hT : (ShortComplex.mk f g w).ShortExact),
   SFlat Λ K ∧ SFlat Λ P ∧ ∃ α' : Ext.{u} K Y p, hT.extClass.comp α' (add_comm 1 p) = α := by
@@ -826,6 +863,7 @@ private lemma flatFac {X Y : EtMod S Λ} (hX : SFlat Λ X) {p : ℕ} (α : Ext.{
         ((ModuleCat.epi_iff_surjective _).mp hS.epi_g) t.f.hom ((ModuleCat.mono_iff_injective _).mp
         hS.mono_f) ((ShortExact.moduleCat_exact_iff_function_exact _).mp hS.exact) A))); exact ⟨_,
     P, _, _, _, hT, hK, hP, α', hα'⟩
+
 private lemma ext1Anti {S₁ S₂ : ShortComplex (EtMod S Λ)} (hS₁ : S₁.ShortExact) (hS₂ :
   S₂.ShortExact) (h₁₂ : SFlat Λ S₁.X₂) (h₂₂ : SFlat Λ S₂.X₂) [PFL (tR S₂.X₃)] [PFC (tR S₂.X₃)] [PFL
   (tL S₁.X₁)] [PFC (tL S₁.X₁)] [PFL (tL S₁.X₃)] [PFC (tL S₁.X₃)] [PFL (tR S₂.X₁)] [PFC (tR S₂.X₁)] :
@@ -889,6 +927,7 @@ theorem yonedaExtCup_gradedComm {S : Scheme.{u}} (Λ : Type u) [CommRing Λ] {F 
     preservesFiniteLimits_of_natIso (tensorLeftIsoTensorRight G); have :=
     preservesFiniteColimits_of_natIso (tensorLeftIsoTensorRight G); exact cupAbs Λ hpq hqp α β
     (extInter (SFlat Λ) (exFlat Λ) (flatFac Λ) (ext1Anti Λ) hpq hqp h1 h1 α β)
+
 /-- Braiding on Tate-twist sheaves commutes with `tateTwistMulIsoOfEq`. -/
 theorem tateTwist_braiding_comp_mulIso (S : Scheme.{u}) (n : ℕ) (hn : IsUnit (n : Γ(S, ⊤))) {a b c :
   ℕ} (h : a + b = c) (h' : b + a = c) : (β_ (tTw S n a) (tTw S n b)).hom ≫ (tMul S n h').hom = (tMul
@@ -961,6 +1000,7 @@ theorem tateTwist_braiding_comp_mulIso (S : Scheme.{u}) (n : ℕ) (hn : IsUnit (
     h') from rfl, show (tMul S n rfl).hom = mT a b ≫ eqToHom (congrArg T rfl) from rfl];
     simp only [fMC, assoc]; rw [heq h', heq rfl, ← assoc (μF (T a) (T b)), hbr, assoc, hM b a, hM a
     b, ← braiding_naturality_assoc, hu, id_comp]
+
 /-- **Koszul Graded-Commutativity of `etaleTateCup`**: `a ∪ b = (-1)^{pq} b ∪ a`. -/
 theorem etaleTateCup_gradedComm (S : Scheme.{u}) (n : ℕ) (hn : IsUnit (n : Γ(S, ⊤))) {p q r a b c :
   ℕ} (hdeg : p + q = r) (hdeg' : q + p = r) (htw : a + b = c) (htw' : b + a = c) (α : EtaleTateCohom
@@ -969,6 +1009,7 @@ theorem etaleTateCup_gradedComm (S : Scheme.{u}) (n : ℕ) (hn : IsUnit (n : Γ(
   have ⟨_, _⟩ := exTL Z[n] (sfTT S n hn a); have ⟨_, _⟩ := exTL Z[n] (sfTT S n hn b);
     rw [etaleTateCup_apply, etaleTateCup_apply]; exact cupPost (tateTwist_braiding_comp_mulIso S n
     hn htw htw') (yonedaExtCup_gradedComm Z[n] hdeg hdeg' α β)
+
 /-- Canonical morphism `𝟙_ ⟶ Λ_S` to the free sheaf on `S`. -/
 @[expose] def etaleUnitToFreeTop (S : Scheme.{u}) (Λ : Type u) [CommRing Λ] : 𝟙_ (Sheaf (sET S)
   (ModuleCat.{u} Λ)) ⟶ (freeModuleYonedaSheafFunctor (sET S) Λ).obj (Etale.mk (𝟙 S)) := by
@@ -982,14 +1023,17 @@ theorem etaleTateCup_gradedComm (S : Scheme.{u}) (n : ℕ) (hn : IsUnit (n : Γ(
     change r • F₀.obj.map (th V.unop).op s₀ = F₀.obj.map g (r • F₀.obj.map (th U.unop).op s₀);
       rw [map_smul, ← cA, ← fMC, show (th U.unop).op ≫ g = (th V.unop).op from congrArg
       Quiver.Hom.op (Over.Hom.ext ((comp_id _).symm.trans ((g.unop ≫ th U.unop).w)))]⟩
+
 /-- Relative étale Tate-twist cohomology `H^p_{V \ U}(V, μ_n^{⊗ a})`. -/
 abbrev RelativeEtaleTateCohom (S : Scheme.{u}) (n : ℕ) {U V : S.Etale} (i : U ⟶ V) (p a : ℕ) : Type
   u := Ext.{u} (relativeFreeModuleYonedaSheaf (sET S) Z[n] i) (tTw S n a) p
+
 /-- Forget-support map `H^p_Z(S, μ_n^{⊗ a}) →ₗ H^p(S, μ_n^{⊗ a})`. -/
 @[expose] def relativeEtaleTateForget (S : Scheme.{u}) (n : ℕ) {U : S.Etale} (i : U ⟶ Etale.mk (𝟙
   S)) (p a : ℕ) : RelativeEtaleTateCohom S n i p a →ₗ[Z[n]] EtaleTateCohom S n p a :=
   precompOfLinear (m₀ (etaleUnitToFreeTop S Z[n] ≫ cokernel.π ((freeModuleYonedaSheafFunctor _
   Z[n]).map i))) Z[n] (tTw S n a) (zero_add p)
+
 /-- Left relative-support étale Tate-twist cup product. -/
 @[expose] def relativeEtaleTateCup (S : Scheme.{u}) (n : ℕ) (hn : IsUnit (n : Γ(S, ⊤))) {U V :
   S.Etale} (i : U ⟶ V) {p q r a b c : ℕ} (hdeg : p + q = r) (htw : a + b = c) :
@@ -997,6 +1041,7 @@ abbrev RelativeEtaleTateCohom (S : Scheme.{u}) (n : ℕ) {U V : S.Etale} (i : U 
   n i r c := by
   have ⟨_, _⟩ := exTL Z[n] (sfTT S n hn a); exact relativeYonedaExtCupPost Z[n] _ _ _ _ (tMul S n
     htw).hom hdeg
+
 /-- **Forget-Support Compatibility of `etaleTateCup`**. -/
 theorem relativeEtaleTateForget_cup (S : Scheme.{u}) (n : ℕ) (hn : IsUnit (n : Γ(S, ⊤))) {U :
   S.Etale} (i : U ⟶ Etale.mk (𝟙 S)) {p q r a b c : ℕ} (hdeg : p + q = r) (htw : a + b = c) (α :
@@ -1005,6 +1050,7 @@ theorem relativeEtaleTateForget_cup (S : Scheme.{u}) (n : ℕ) (hn : IsUnit (n :
   (relativeEtaleTateForget S n i p a α) β := by
   have ⟨_, _⟩ := exTL Z[n] (sfTT S n hn a); rw [etaleTateCup_apply]; exact relPre _ (tMul S n
     htw).hom hdeg α β
+
 /-- **Excision Compatibility of `relativeEtaleTateCup`**. -/
 theorem EtaleExcisionSquare.relativeEtaleTateCup_excision {Y : Scheme.{u}} (D : EtaleExcisionSquare
   Y) (n : ℕ) (hn : IsUnit (n : Γ(Y, ⊤))) {p q r a b c : ℕ} (hdeg : p + q = r) (htw : a + b = c) (α :
@@ -1040,18 +1086,22 @@ instance smoothOfRelativeDimension_coordProjectiveSpace (R : Type u) [CommRing R
     hpo := Algebra.IsStandardSmoothOfRelativeDimension.mvPolynomial R (Fin m);
     rw [Nat.card_eq_fintype_card, card_fin] at hpo; rw [hcp]; exact appTop P _ <| (Spec_iff (P :=
     P)).mpr <| RingHom.locally_of rSSi _ ((rSSa m).mpr hpo)
+
 /-- Codimension-`c` projective linear subspace `ℙᵐ_R ↪ ℙᵐ⁺ᶜ_R`. -/
 @[expose] def projLinearSubspace (R : Type u) [CommRing R] (m : ℕ) : ∀ c : ℕ, cP R (Fin (m + 1)) ⟶
   cP R (Fin (m + c + 1)) := Nat.rec (𝟙 _) fun c f ↦ f ≫ coordHyperplaneι R (m + c) 0
+
 /-- `projLinearSubspace R m c` is a closed immersion. -/
 instance isClosedImmersion_projLinearSubspace (R : Type u) [CommRing R] (m : ℕ) : ∀ c : ℕ,
   IsClosedImmersion (projLinearSubspace R m c) := Nat.rec (inferInstanceAs (IsClosedImmersion (𝟙
   _))) fun c _ ↦ inferInstanceAs (IsClosedImmersion (projLinearSubspace R m c ≫ coordHyperplaneι R
   (m + c) 0))
+
 /-- `projLinearSubspace R m c` commutes over `Spec R`. -/
 theorem projLinearSubspace_comp_over (R : Type u) [CommRing R] (m : ℕ) : ∀ c : ℕ, projLinearSubspace
   R m c ≫ (cP R (Fin (m + c + 1)) ↘ Spec (.of R)) = cP R (Fin (m + 1)) ↘ Spec (.of R) := Nat.rec
   (id_comp _) fun _ ih ↦ (assoc _ _ _).trans ((congrArg (_ ≫ ·) (comp_over _ _)).trans ih)
+
 /-- **Ground Witness `(𝔸², 𝔸¹)` over `ℚ̄`**. -/
 theorem groundWitness_affineLineInPlane : ∃ z : 𝔸(ULift.{0} (Fin 1); Spec (.of ℚ̄)), Nonempty
   (SmoothPairRectificationRoof (affineSpaceZeroSection 1 𝔸(ULift.{0} (Fin 1); Spec (.of ℚ̄))) 1
@@ -1061,11 +1111,13 @@ theorem groundWitness_affineLineInPlane : ∃ z : 𝔸(ULift.{0} (Fin 1); Spec (
     SmoothOfRelativeDimension (1 + 1) (A2 ↘ S) := (by rw [h2]; infer_instance); refine
     ⟨affineSpaceZeroSection 1 S ⟨⊥, ii⟩, exists_smoothPairRectificationRoof (A2 ↘ S) (A1 ↘ S)
     (affineSpaceZeroSection 1 A1) (by rw [h2, ← assoc, affineSpaceZeroSection_over, id_comp]) 1 1 _⟩
+
 /-- **Ground Witness `(ℙⁿ, ℙ^{n-c})` over `ℚ̄`**. -/
 theorem groundWitness_projLinearSubspace (m c : ℕ) : ∃ z : cP ℚ̄ (Fin (m + 1)), Nonempty
   (SmoothPairRectificationRoof (projLinearSubspace ℚ̄ m c) c z) := by
   obtain ⟨z⟩ := (nonempty_coordProjectiveSpace_iff ℚ̄ (Fin (m + 1))).mpr ⟨ii, ii⟩; exact ⟨z,
     exists_smoothPairRectificationRoof _ _ _ (projLinearSubspace_comp_over ℚ̄ m c) m c z⟩
+
 /-- Coordinate ring `Ω[x, y] / (xy)` of the nodal crossing. -/
 abbrev nodalCrossRing (Ω : Type u) [Field Ω] : Type u := MvP (Fin 2) Ω ⧸ Ideal.span (Set.singleton
   ((X 0 : MvP (Fin 2) Ω) * X 1))
@@ -1073,6 +1125,7 @@ local notation "NCR" => nodalCrossRing
 /-- The nodal origin `(0, 0)` on `Spec (Ω[x, y] / (xy))`. -/
 @[expose] def nodalCrossOriginAlgHom (Ω : Type u) [Field Ω] : NCR Ω →ₐ[Ω] Ω := Ideal.Quotient.liftₐ
   _ (aeval (0 : Fin 2 → Ω)) fun _ hp ↦ by obtain ⟨_, rfl⟩ := Ideal.mem_span_singleton.mp hp; simp
+
 /-- **Drop-One Sharpness (Nodal Singularity)**: no local smooth-pair rectification at `(0, 0)`. -/
 theorem not_exists_nodalCross_etaleRectification (Ω : Type u) [Field Ω] {c : ℕ} (hc : 1 ≤ c) (A B :
   Type u) [CommRing A] [CommRing B] [Algebra Ω A] [Algebra Ω B] [Algebra (NCR Ω) A] [IST Ω (NCR Ω)

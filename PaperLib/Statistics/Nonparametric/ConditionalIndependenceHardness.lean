@@ -44,11 +44,14 @@ namespace ProbabilityTheory
 noncomputable section
 
 private def unitBox (a b : ℝ) (d : ℕ) : Set (Fin d → ℝ) := univ.pi fun _ ↦ Ico a b
+
 private lemma measurableSet_unitBox (a b : ℝ) (d : ℕ) : MeasurableSet (unitBox a b d) :=
   MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico
+
 private lemma volume_unitBox {a b : ℝ} (hab : a ≤ b) (d : ℕ) :
     volume (unitBox a b d) = ENNReal.ofReal ((b - a) ^ d) := by
   rw [unitBox, Real.volume_pi_Ico]; simp [ENNReal.ofReal_pow (sub_nonneg.mpr hab)]
+
 private lemma volume_prod₃ {𝒳 𝒴 𝒵 : Type*} [MeasureSpace 𝒳] [MeasureSpace 𝒴] [MeasureSpace 𝒵]
     [SigmaFinite (volume : Measure 𝒴)] [SigmaFinite (volume : Measure 𝒵)]
     (S : Set 𝒳) (T : Set 𝒴) (U : Set 𝒵) :
@@ -177,11 +180,14 @@ private lemma abs_integral_pi_sub_le_of_withDensity_le {Ω : Type*} [MeasureSpac
           ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ abs_nonneg _)]
 
 private def boxIco (d R : ℕ) : Set (Fin d → ℝ) := unitBox (-(R : ℝ)) R d
+
 private def boxPt (dX dY dZ R : ℕ) : Set (Pt dX dY dZ) :=
   boxIco dX R ×ˢ boxIco dY R ×ˢ boxIco dZ R
+
 private lemma measurableSet_boxPt (dX dY dZ R : ℕ) : MeasurableSet (boxPt dX dY dZ R) :=
   (measurableSet_unitBox _ _ dX).prod
     ((measurableSet_unitBox _ _ dY).prod (measurableSet_unitBox _ _ dZ))
+
 private lemma volume_boxPt_lt_top (dX dY dZ R : ℕ) : volume (boxPt dX dY dZ R) < ∞ := by
   have hb : ∀ d, volume (boxIco d R) < ∞ := fun d ↦ by
     rw [boxIco, unitBox, Real.volume_pi_Ico]
@@ -189,12 +195,16 @@ private lemma volume_boxPt_lt_top (dX dY dZ R : ℕ) : volume (boxPt dX dY dZ R)
   rw [boxPt, volume_prod₃]; exact ENNReal.mul_lt_top (hb dX) (ENNReal.mul_lt_top (hb dY) (hb dZ))
 
 private def flVec {d : ℕ} (M : ℕ) (x : Fin d → ℝ) : Fin d → ℤ := fun i ↦ ⌊(M : ℝ) * x i⌋
+
 private lemma measurable_flVec {d : ℕ} (M : ℕ) : Measurable (flVec (d := d) M) :=
   measurable_pi_iff.mpr fun i ↦
     Int.measurable_floor.comp (measurable_const.mul (measurable_pi_apply i))
+
 private def snapVec {d : ℕ} (M : ℕ) (x : Fin d → ℝ) : Fin d → ℝ := fun i ↦ (flVec M x i : ℝ) / M
+
 private lemma measurable_snapVec {d : ℕ} (M : ℕ) : Measurable (snapVec (d := d) M) :=
   (measurable_of_countable fun k : Fin d → ℤ ↦ fun i ↦ (k i : ℝ) / M).comp (measurable_flVec M)
+
 private lemma dist_snapVec_le {d M : ℕ} (hM : 1 ≤ M) (x : Fin d → ℝ) :
     dist (snapVec M x) x ≤ 1 / M := by
   have hM_pos : (0 : ℝ) < M := by exact_mod_cast hM
@@ -210,11 +220,13 @@ private lemma dist_snapVec_le {d M : ℕ} (hM : 1 ≤ M) (x : Fin d → ℝ) :
 
 private def snapPt {dX dY dZ : ℕ} (M : ℕ) (w : Pt dX dY dZ) : Pt dX dY dZ :=
   (snapVec M w.1, snapVec M w.2.1, snapVec M w.2.2)
+
 private lemma measurable_snapPt {dX dY dZ : ℕ} (M : ℕ) :
     Measurable (snapPt (dX := dX) (dY := dY) (dZ := dZ) M) :=
   ((measurable_snapVec M).comp measurable_fst).prodMk
     (((measurable_snapVec M).comp measurable_snd.fst).prodMk
       ((measurable_snapVec M).comp measurable_snd.snd))
+
 private lemma dist_snapPt_le {dX dY dZ M : ℕ} (hM : 1 ≤ M) (w : Pt dX dY dZ) :
     dist (snapPt M w) w ≤ 1 / M := by
   rw [Prod.dist_eq, Prod.dist_eq]
@@ -284,18 +296,22 @@ private lemma exists_snap_indicator_l1_approx {E : Type*} [NormedAddCommGroup E]
 
 private def gridCell (d N : ℕ) (k : Fin d → ℤ) : Set (Fin d → ℝ) :=
   univ.pi fun i ↦ Ico ((k i : ℝ) / N) ((k i + 1 : ℝ) / N)
+
 private lemma measurableSet_gridCell (d N : ℕ) (k : Fin d → ℤ) : MeasurableSet (gridCell d N k) :=
   MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico
+
 private lemma mem_gridCell_iff {d N : ℕ} (hN : 1 ≤ N) {x : Fin d → ℝ} {k : Fin d → ℤ} :
     x ∈ gridCell d N k ↔ flVec N x = k := by
   have hN_pos : (0 : ℝ) < N := by exact_mod_cast hN
   simp only [gridCell, mem_univ_pi, mem_Ico, flVec, funext_iff]
   exact forall_congr' fun i ↦ by
     rw [Int.floor_eq_iff, div_le_iff₀ hN_pos, lt_div_iff₀ hN_pos, mul_comm]
+
 private lemma disjoint_gridCell {d N : ℕ} (hN : 1 ≤ N) {k₁ k₂ : Fin d → ℤ} (hne : k₁ ≠ k₂) :
     Disjoint (gridCell d N k₁) (gridCell d N k₂) :=
   Set.disjoint_left.mpr fun _ h1 h2 ↦
     hne (((mem_gridCell_iff hN).mp h1).symm.trans ((mem_gridCell_iff hN).mp h2))
+
 private lemma volume_gridCell {d N : ℕ} (hN : 1 ≤ N) (k : Fin d → ℤ) :
     volume (gridCell d N k) = ENNReal.ofReal ((1 / (N : ℝ)) ^ d) := by
   rw [gridCell, Real.volume_pi_Ico]
@@ -321,6 +337,7 @@ private lemma gridCell_sub_coarse {d N m : ℕ} (hN : 1 ≤ N) (hm : 1 ≤ m) (k
 
 private def gridIdx (d R N : ℕ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun _ ↦ Finset.Ico (-(R * N : ℤ)) (R * N : ℤ)
+
 private lemma mem_boxIco_iff_flVec {d R N : ℕ} (hN : 1 ≤ N) {x : Fin d → ℝ} :
     x ∈ boxIco d R ↔ flVec N x ∈ gridIdx d R N := by
   have hN_pos : (0 : ℝ) < N := by exact_mod_cast hN
@@ -332,6 +349,7 @@ private lemma mem_boxIco_iff_flVec {d R N : ℕ} (hN : 1 ≤ N) {x : Fin d → �
   · push_cast; nlinarith
   · have := Int.le_floor.mp h1; push_cast at this; nlinarith
   · have := Int.floor_lt.mp h2; push_cast at this; nlinarith
+
 private lemma snapVec_mem_boxIco_iff {d R M : ℕ} (hM : 1 ≤ M) (x : Fin d → ℝ) :
     snapVec M x ∈ boxIco d R ↔ x ∈ boxIco d R := by
   have hfl : flVec M (snapVec M x) = flVec M x := funext fun i ↦ by
@@ -340,6 +358,7 @@ private lemma snapVec_mem_boxIco_iff {d R M : ℕ} (hM : 1 ≤ M) (x : Fin d →
 
 private def boxPdf {d : ℕ} (N : ℕ) (a : Fin d → ℤ) (x : Fin d → ℝ) : ℝ≥0∞ :=
   (gridCell d N a).indicator (fun _ ↦ ENNReal.ofReal ((N : ℝ) ^ d)) x
+
 private lemma lintegral_boxPdf {d N : ℕ} (hN : 1 ≤ N) (a : Fin d → ℤ) :
     ∫⁻ x, boxPdf N a x ∂volume = 1 := by
   have hN_ne : (N : ℝ) ≠ 0 := by positivity
@@ -351,6 +370,7 @@ private lemma lintegral_boxPdf {d N : ℕ} (hN : 1 ≤ N) (a : Fin d → ℤ) :
 
 private def combIco {L : ℕ} (w : Fin L → ℝ) (j : Fin L) : Set ℝ :=
   Ico (∑ i ∈ Finset.univ.filter (· < j), w i) (∑ i ∈ Finset.univ.filter (· ≤ j), w i)
+
 private lemma disjoint_combIco {L : ℕ} {w : Fin L → ℝ} (hw : ∀ i, 0 ≤ w i) {j₁ j₂ : Fin L}
     (hne : j₁ ≠ j₂) : Disjoint (combIco w j₁) (combIco w j₂) := by
   wlog hlt : j₁ < j₂ generalizing j₁ j₂
@@ -727,9 +747,11 @@ private lemma combLen_pos {dX dY R N : ℕ} (hR : 1 ≤ R) (hN : 1 ≤ N) :
 private noncomputable def CombCtx.wWt {dX dY dZ R N m : ℕ} (S : CombCtx dX dY dZ R N m)
     (c : Fin dZ → ℤ) (j : Fin (gridIdx dX R N ×ˢ gridIdx dY R N).card) : ℝ :=
   S.mWt c (combEquiv dX dY R N j).1 / S.sMarg c
+
 private lemma CombCtx.wWt_nonneg {dX dY dZ R N m : ℕ} (S : CombCtx dX dY dZ R N m)
     (c : Fin dZ → ℤ) (j : Fin (gridIdx dX R N ×ˢ gridIdx dY R N).card) : 0 ≤ S.wWt c j :=
   div_nonneg (S.mWt_pos c _).le (S.sMarg_pos c).le
+
 private lemma CombCtx.wWt_sum {dX dY dZ R N m : ℕ} (S : CombCtx dX dY dZ R N m)
     (c : Fin dZ → ℤ) : ∑ j, S.wWt c j = 1 := by
   dsimp [CombCtx.wWt]
@@ -741,11 +763,13 @@ private noncomputable def CombCtx.sliceSet {dX dY dZ R N m : ℕ} (S : CombCtx d
     (c : Fin dZ → ℤ) (j : Fin (gridIdx dX R N ×ˢ gridIdx dY R N).card) : Set (Fin dZ → ℝ) :=
   gridCell dZ N c ∩
     (fun z ↦ Int.fract (((N * m : ℕ) : ℝ) * z ⟨0, S.hdZ⟩)) ⁻¹' combIco (S.wWt c) j
+
 private lemma CombCtx.measurableSet_sliceSet {dX dY dZ R N m : ℕ} (S : CombCtx dX dY dZ R N m)
     (c : Fin dZ → ℤ) (j : Fin (gridIdx dX R N ×ˢ gridIdx dY R N).card) :
     MeasurableSet (S.sliceSet c j) :=
   (measurableSet_gridCell dZ N c).inter (measurableSet_Ico.preimage
     (measurable_fract.comp (measurable_const.mul (measurable_pi_apply _))))
+
 private lemma CombCtx.disjoint_sliceSet {dX dY dZ R N m : ℕ} (S : CombCtx dX dY dZ R N m)
     {c₁ c₂ : Fin dZ → ℤ} {j₁ j₂ : Fin (gridIdx dX R N ×ˢ gridIdx dY R N).card}
     (hne : (c₁, j₁) ≠ (c₂, j₂)) : Disjoint (S.sliceSet c₁ j₁) (S.sliceSet c₂ j₂) :=
@@ -759,6 +783,7 @@ private noncomputable def CombCtx.kern {dX dY dZ R N m d : ℕ} (S : CombCtx dX 
     (z : Fin dZ → ℝ) (x : Fin d → ℝ) : ℝ≥0∞ :=
   (∑ c ∈ gridIdx dZ R N, ∑ j, (S.sliceSet c j).indicator 1 z * boxPdf N (idx j) x) +
     (boxIco dZ R)ᶜ.indicator 1 z * (unitBox 0 1 d).indicator 1 x
+
 private lemma CombCtx.measurable_kern {dX dY dZ R N m d : ℕ} (S : CombCtx dX dY dZ R N m)
     (idx : Fin (gridIdx dX R N ×ˢ gridIdx dY R N).card → Fin d → ℤ) :
     Measurable fun p : (Fin dZ → ℝ) × (Fin d → ℝ) ↦ S.kern idx p.1 p.2 :=
@@ -767,6 +792,7 @@ private lemma CombCtx.measurable_kern {dX dY dZ R N m d : ℕ} (S : CombCtx dX d
       ((measurable_const.indicator (measurableSet_gridCell d N (idx j))).comp measurable_snd)).add
     (((measurable_const.indicator (measurableSet_unitBox _ _ dZ).compl).comp measurable_fst).mul
       ((measurable_const.indicator (measurableSet_unitBox 0 1 d)).comp measurable_snd))
+
 private lemma CombCtx.kern_eval {dX dY dZ R N m d : ℕ} (S : CombCtx dX dY dZ R N m)
     (idx : Fin (gridIdx dX R N ×ˢ gridIdx dY R N).card → Fin d → ℤ)
     {c : Fin dZ → ℤ} {j : Fin (gridIdx dX R N ×ˢ gridIdx dY R N).card} {z : Fin dZ → ℝ}
@@ -782,6 +808,7 @@ private lemma CombCtx.kern_eval {dX dY dZ R N m d : ℕ} (S : CombCtx dX dY dZ R
     Finset.sum_eq_single j (fun j' _ hne ↦ by
       simp [Set.disjoint_left.mp (S.disjoint_sliceSet fun h ↦ hne (congrArg Prod.snd h).symm) hz])
       (fun h ↦ (h (Finset.mem_univ _)).elim), indicator_of_mem hz, Pi.one_apply, one_mul]
+
 private lemma CombCtx.lintegral_kern {dX dY dZ R N m d : ℕ} (S : CombCtx dX dY dZ R N m)
     (idx : Fin (gridIdx dX R N ×ˢ gridIdx dY R N).card → Fin d → ℤ) (z : Fin dZ → ℝ) :
     ∫⁻ x, S.kern idx z x ∂volume = 1 := by
@@ -803,8 +830,10 @@ private lemma CombCtx.lintegral_kern {dX dY dZ R N m d : ℕ} (S : CombCtx dX dY
 
 private noncomputable def CombCtx.kX {dX dY dZ R N m : ℕ} (S : CombCtx dX dY dZ R N m) :
     (Fin dZ → ℝ) → (Fin dX → ℝ) → ℝ≥0∞ := S.kern fun j ↦ (combEquiv dX dY R N j).1.1
+
 private noncomputable def CombCtx.kY {dX dY dZ R N m : ℕ} (S : CombCtx dX dY dZ R N m) :
     (Fin dZ → ℝ) → (Fin dY → ℝ) → ℝ≥0∞ := S.kern fun j ↦ (combEquiv dX dY R N j).1.2
+
 private noncomputable def CombCtx.qn {dX dY dZ R N m : ℕ} (S : CombCtx dX dY dZ R N m)
     (w : Pt dX dY dZ) : ℝ≥0∞ := S.rn w.2.2 * S.kX w.2.2 w.1 * S.kY w.2.2 w.2.1
 

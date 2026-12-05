@@ -202,7 +202,9 @@ def zero (d r N : ℕ) : MultiParams d r N where
 
 @[simp, grind =] theorem zero_outputWeights (d r N : ℕ) :
     (MultiParams.zero d r N).outputWeights = 0 := by rfl
+
 @[simp, grind =] theorem zero_dirs (d r N : ℕ) : (MultiParams.zero d r N).dirs = 0 := by rfl
+
 @[simp, grind =] theorem zero_biases (d r N : ℕ) : (MultiParams.zero d r N).biases = 0 := by rfl
 
 /-- Canonical `Inhabited` instance for `MultiParams d r N`, witnessed by `MultiParams.zero d r N`.

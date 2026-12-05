@@ -71,24 +71,35 @@ variable {R A₁ A₂ A₃ A₄ L₁ L₂ L₃ L₄ : Type*} [CommRing R]
 
 @[simp] theorem Hom.coe_mk {σ : A₁ →ₐ[R] A₂} (f : L₁ →ₗ⁅R⁆ L₂) (h₁ h₂) :
     ⇑(Hom.mk (σ := σ) f h₁ h₂) = ⇑f := rfl
+
 @[simp, grind =] theorem Hom.coe_toLieHom {σ : A₁ →ₐ[R] A₂} (f : L₁ →ₗ⁅σ⁆ L₂) :
     ⇑(f.toLieHom : L₁ →ₗ[R] L₂) = ⇑f := rfl
+
 @[simp, grind =] theorem Hom.id_apply (x : L₁) : (Hom.id : L₁ →ₗ⁅AlgHom.id R A₁⁆ L₁) x = x := rfl
+
 @[simp, grind =] theorem Hom.comp_apply {σ₁₂ : A₁ →ₐ[R] A₂} {σ₂₃ : A₂ →ₐ[R] A₃}
     (f : L₁ →ₗ⁅σ₁₂⁆ L₂) (g : L₂ →ₗ⁅σ₂₃⁆ L₃) (x : L₁) : (f.comp g) x = g (f x) := rfl
+
 @[simp, grind =] theorem Hom.id_comp {σ : A₁ →ₐ[R] A₂} (f : L₁ →ₗ⁅σ⁆ L₂) : Hom.id.comp f = f := rfl
+
 @[simp, grind =] theorem Hom.comp_id {σ : A₁ →ₐ[R] A₂} (f : L₁ →ₗ⁅σ⁆ L₂) : f.comp Hom.id = f := rfl
+
 @[simp, grind =] theorem Hom.comp_assoc {σ₁₂ : A₁ →ₐ[R] A₂} {σ₂₃ : A₂ →ₐ[R] A₃} {σ₃₄ : A₃ →ₐ[R] A₄}
     (f : L₁ →ₗ⁅σ₁₂⁆ L₂) (g : L₂ →ₗ⁅σ₂₃⁆ L₃) (h : L₃ →ₗ⁅σ₃₄⁆ L₄) :
     (f.comp g).comp h = f.comp (g.comp h) := rfl
+
 @[simp, grind =] theorem Hom.map_zero {σ : A₁ →ₐ[R] A₂} (f : L₁ →ₗ⁅σ⁆ L₂) : f 0 = 0 :=
   _root_.map_zero f.toLieHom
+
 @[simp, grind =] theorem Hom.map_add {σ : A₁ →ₐ[R] A₂} (f : L₁ →ₗ⁅σ⁆ L₂) (x y : L₁) :
     f (x + y) = f x + f y := _root_.map_add f.toLieHom x y
+
 @[simp, grind =] theorem Hom.map_neg {σ : A₁ →ₐ[R] A₂} (f : L₁ →ₗ⁅σ⁆ L₂) (x : L₁) :
     f (-x) = -f x := _root_.map_neg f.toLieHom x
+
 @[simp, grind =] theorem Hom.map_sub {σ : A₁ →ₐ[R] A₂} (f : L₁ →ₗ⁅σ⁆ L₂) (x y : L₁) :
     f (x - y) = f x - f y := _root_.map_sub f.toLieHom x y
+
 /-- A Lie–Rinehart morphism preserves `R`-scalar multiplication. -/
 @[grind =] theorem Hom.map_smul {σ : A₁ →ₐ[R] A₂} (f : L₁ →ₗ⁅σ⁆ L₂) (r : R) (x : L₁) :
     f (r • x) = r • f x := _root_.map_smul f.toLieHom r x
@@ -105,6 +116,7 @@ variable {R A L₁ L₂ : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
 @[simp, grind =] theorem Hom.map_smul_id (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) (a : A) (x : L₁) :
     f (a • x) = a • f x := f.map_smul_apply a x
+
 @[simp, grind =] theorem Hom.apply_lie_id (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) (a : A) (x : L₁) :
     ⁅f x, a⁆ = ⁅x, a⁆ := (f.apply_lie a x).symm
 
@@ -151,6 +163,7 @@ instance Equiv.instEquivLike {σ : A₁ ≃ₐ[R] A₂} : EquivLike (L₁ ≃ₗ
 
 @[simp, grind =] theorem Equiv.coe_toLieEquiv {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) :
     ⇑e.toLieEquiv = ⇑e := rfl
+
 @[simp] theorem Equiv.coe_mk {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅R⁆ L₂) (h₁ h₂) :
     ⇑(Equiv.mk (σ := σ) e h₁ h₂) = ⇑e := rfl
 
@@ -161,28 +174,37 @@ instance Equiv.instEquivLike {σ : A₁ ≃ₐ[R] A₂} : EquivLike (L₁ ≃ₗ
 /-- Every Lie–Rinehart equivalence is bijective. -/
 theorem Equiv.bijective {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) : Function.Bijective e :=
   EquivLike.bijective e
+
 /-- Every Lie–Rinehart equivalence is injective. -/
 theorem Equiv.injective {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) : Function.Injective e :=
   EquivLike.injective e
+
 /-- Every Lie–Rinehart equivalence is surjective. -/
 theorem Equiv.surjective {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) : Function.Surjective e :=
   EquivLike.surjective e
 
 @[simp, grind =] theorem Equiv.map_smul_apply {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (a : A₁)
     (x : L₁) : e (a • x) = σ a • e x := e.map_smul_apply' a x
+
 @[simp, grind =] theorem Equiv.apply_lie {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (a : A₁) (x : L₁) :
     ⁅e x, σ a⁆ = σ ⁅x, a⁆ := (e.apply_lie' a x).symm
+
 @[simp, grind =] theorem Equiv.map_zero {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) : e 0 = 0 :=
   _root_.map_zero e.toLieEquiv
+
 @[simp, grind =] theorem Equiv.map_add {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (x y : L₁) :
     e (x + y) = e x + e y := _root_.map_add e.toLieEquiv x y
+
 @[simp, grind =] theorem Equiv.map_neg {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (x : L₁) :
     e (-x) = -e x := _root_.map_neg e.toLieEquiv x
+
 @[simp, grind =] theorem Equiv.map_sub {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (x y : L₁) :
     e (x - y) = e x - e y := _root_.map_sub e.toLieEquiv x y
+
 /-- A Lie–Rinehart equivalence preserves `R`-scalar multiplication. -/
 @[grind =] theorem Equiv.map_smul {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (r : R) (x : L₁) :
     e (r • x) = r • e x := _root_.map_smul e.toLieEquiv r x
+
 @[simp, grind =] theorem Equiv.map_lie {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (x y : L₁) :
     e ⁅x, y⁆ = ⁅e x, e y⁆ := LieEquiv.map_lie e.toLieEquiv x y
 
@@ -192,6 +214,7 @@ def Equiv.toHom {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) : L₁
 
 @[simp, grind =] theorem Equiv.toHom_apply {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (x : L₁) :
     e.toHom x = e x := rfl
+
 /-- The forgetful map `Equiv.toHom` from equivalences to morphisms is injective. -/
 theorem Equiv.toHom_injective {σ : A₁ ≃ₐ[R] A₂} :
     Function.Injective (Equiv.toHom : (L₁ ≃ₗ⁅σ⁆ L₂) → L₁ →ₗ⁅σ.toAlgHom⁆ L₂) :=
@@ -206,6 +229,7 @@ instance Equiv.instInhabited : Inhabited (L₁ ≃ₗ⁅(AlgEquiv.refl : A₁ �
 
 @[simp, grind =] theorem Equiv.refl_apply (x : L₁) :
     (Equiv.refl : L₁ ≃ₗ⁅(AlgEquiv.refl : A₁ ≃ₐ[R] A₁)⁆ L₁) x = x := rfl
+
 @[simp] theorem Equiv.toHom_refl :
     (Equiv.refl : L₁ ≃ₗ⁅(AlgEquiv.refl : A₁ ≃ₐ[R] A₁)⁆ L₁).toHom = Hom.id := rfl
 
@@ -222,16 +246,21 @@ instance Equiv.instInhabited : Inhabited (L₁ ≃ₗ⁅(AlgEquiv.refl : A₁ �
 /-- The underlying function of `e.symm` coincides with `e.toLieEquiv.symm`. -/
 theorem Equiv.symm_def {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) :
     (e.symm : L₂ → L₁) = ⇑e.toLieEquiv.symm := rfl
+
 @[simp, grind =] theorem Equiv.symm_apply_apply {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (x : L₁) :
     e.symm (e x) = x := e.toLieEquiv.symm_apply_apply x
+
 @[simp, grind =] theorem Equiv.apply_symm_apply {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (y : L₂) :
     e (e.symm y) = y := e.toLieEquiv.apply_symm_apply y
+
 @[simp] theorem Equiv.symm_symm {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) : e.symm.symm = e := by
   ext x; rfl
+
 /-- Inversion `Equiv.symm` is a bijection on Lie–Rinehart equivalences. -/
 theorem Equiv.symm_bijective {σ : A₁ ≃ₐ[R] A₂} :
     Function.Bijective (Equiv.symm : (L₁ ≃ₗ⁅σ⁆ L₂) → L₂ ≃ₗ⁅σ.symm⁆ L₁) :=
   Function.bijective_iff_has_inverse.mpr ⟨Equiv.symm, Equiv.symm_symm, Equiv.symm_symm⟩
+
 @[simp] theorem Equiv.symm_refl :
     (Equiv.refl : L₁ ≃ₗ⁅(AlgEquiv.refl : A₁ ≃ₐ[R] A₁)⁆ L₁).symm = Equiv.refl := by ext x; rfl
 
@@ -248,19 +277,24 @@ theorem Equiv.symm_bijective {σ : A₁ ≃ₐ[R] A₂} :
 
 @[simp, grind =] theorem Equiv.trans_apply {σ₁₂ : A₁ ≃ₐ[R] A₂} {σ₂₃ : A₂ ≃ₐ[R] A₃}
     (e₁ : L₁ ≃ₗ⁅σ₁₂⁆ L₂) (e₂ : L₂ ≃ₗ⁅σ₂₃⁆ L₃) (x : L₁) : e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 @[simp] theorem Equiv.toHom_trans {σ₁₂ : A₁ ≃ₐ[R] A₂} {σ₂₃ : A₂ ≃ₐ[R] A₃}
     (e₁ : L₁ ≃ₗ⁅σ₁₂⁆ L₂) (e₂ : L₂ ≃ₗ⁅σ₂₃⁆ L₃) :
     (e₁.trans e₂).toHom = e₁.toHom.comp e₂.toHom := rfl
+
 @[simp] theorem Equiv.refl_trans {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) :
     Equiv.refl.trans e = e := by ext x; rfl
+
 @[simp] theorem Equiv.trans_refl {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) :
     e.trans Equiv.refl = e := by ext x; rfl
+
 /-- Composition of Lie–Rinehart equivalences is associative. -/
 theorem Equiv.trans_assoc {A₄ L₄ : Type*} [CommRing A₄] [Algebra R A₄]
     [LieRing L₄] [Module A₄ L₄] [LieRingModule L₄ A₄] [LieAlgebra R L₄]
     {σ₁₂ : A₁ ≃ₐ[R] A₂} {σ₂₃ : A₂ ≃ₐ[R] A₃} {σ₃₄ : A₃ ≃ₐ[R] A₄}
     (e₁ : L₁ ≃ₗ⁅σ₁₂⁆ L₂) (e₂ : L₂ ≃ₗ⁅σ₂₃⁆ L₃) (e₃ : L₃ ≃ₗ⁅σ₃₄⁆ L₄) :
     (e₁.trans e₂).trans e₃ = e₁.trans (e₂.trans e₃) := by ext x; rfl
+
 @[simp] theorem Equiv.symm_trans {σ₁₂ : A₁ ≃ₐ[R] A₂} {σ₂₃ : A₂ ≃ₐ[R] A₃}
     (e₁ : L₁ ≃ₗ⁅σ₁₂⁆ L₂) (e₂ : L₂ ≃ₗ⁅σ₂₃⁆ L₃) :
     (e₁.trans e₂).symm = e₂.symm.trans e₁.symm := by ext x; rfl
@@ -274,8 +308,10 @@ variable {A : Type*} [CommRing A] [Algebra R A]
 @[simp, grind =] theorem Equiv.apply_lie_refl
     (e : L₁ ≃ₗ⁅(AlgEquiv.refl : A ≃ₐ[R] A)⁆ L₂) (a : A) (x : L₁) :
     ⁅e x, a⁆ = ⁅x, a⁆ := (e.apply_lie' a x).symm
+
 @[simp] theorem Equiv.self_trans_symm (e : L₁ ≃ₗ⁅(AlgEquiv.refl : A ≃ₐ[R] A)⁆ L₂) :
     e.trans e.symm = Equiv.refl := by ext x; exact e.symm_apply_apply x
+
 @[simp] theorem Equiv.symm_trans_self (e : L₁ ≃ₗ⁅(AlgEquiv.refl : A ≃ₐ[R] A)⁆ L₂) :
     e.symm.trans e = Equiv.refl := by ext y; exact e.apply_symm_apply y
 
@@ -298,14 +334,18 @@ def Equiv.toLinearEquiv (e : L₁ ≃ₗ⁅(AlgEquiv.refl : A ≃ₐ[R] A)⁆ L�
 
 @[simp, grind =] theorem Equiv.toLinearEquiv_apply
     (e : L₁ ≃ₗ⁅(AlgEquiv.refl : A ≃ₐ[R] A)⁆ L₂) (x : L₁) : Equiv.toLinearEquiv e x = e x := rfl
+
 @[simp, grind =] theorem Equiv.toLinearEquiv_symm_apply
     (e : L₁ ≃ₗ⁅(AlgEquiv.refl : A ≃ₐ[R] A)⁆ L₂) (y : L₂) :
     (Equiv.toLinearEquiv e).symm y = e.symm y := rfl
+
 @[simp] theorem Equiv.toLinearEquiv_refl :
     Equiv.toLinearEquiv (Equiv.refl : L₁ ≃ₗ⁅(AlgEquiv.refl : A ≃ₐ[R] A)⁆ L₁) =
       LinearEquiv.refl A L₁ := by ext x; rfl
+
 @[simp] theorem Equiv.toLinearEquiv_symm (e : L₁ ≃ₗ⁅(AlgEquiv.refl : A ≃ₐ[R] A)⁆ L₂) :
     Equiv.toLinearEquiv e.symm = (Equiv.toLinearEquiv e).symm := by ext y; rfl
+
 @[simp] theorem Equiv.toLinearEquiv_trans {L₃ : Type*} [LieRing L₃] [Module A L₃]
     [LieRingModule L₃ A] [LieAlgebra R L₃] (e₁ : L₁ ≃ₗ⁅(AlgEquiv.refl : A ≃ₐ[R] A)⁆ L₂)
     (e₂ : L₂ ≃ₗ⁅(AlgEquiv.refl : A ≃ₐ[R] A)⁆ L₃) :

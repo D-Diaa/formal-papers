@@ -160,11 +160,17 @@ noncomputable instance instInnerProductSpace : InnerProductSpace ℝ (HermitianM
   InnerProductSpace.ofCore (innerCore q).toCore
 
 @[simp, grind =] theorem zero_val : (0 : HermitianMatrix q).val = 0 := rfl
+
 @[simp, grind =] theorem add_val (A B : HermitianMatrix q) : (A + B).val = A.val + B.val := rfl
+
 @[simp, grind =] theorem neg_val (A : HermitianMatrix q) : (-A).val = -A.val := rfl
+
 @[simp, grind =] theorem sub_val (A B : HermitianMatrix q) : (A - B).val = A.val - B.val := rfl
+
 @[simp, grind =] theorem nsmul_val (n : ℕ) (A : HermitianMatrix q) : (n • A).val = n • A.val := rfl
+
 @[simp, grind =] theorem zsmul_val (n : ℤ) (A : HermitianMatrix q) : (n • A).val = n • A.val := rfl
+
 @[simp, grind =]
 theorem smul_val (r : ℝ) (A : HermitianMatrix q) : (r • A).val = (r : ℂ) • A.val := rfl
 
@@ -211,6 +217,7 @@ noncomputable instance instSecondCountableTopology :
 
 noncomputable instance instMeasurableSpace : MeasurableSpace (HermitianMatrix q) :=
   borel (HermitianMatrix q)
+
 instance instBorelSpace : BorelSpace (HermitianMatrix q) := ⟨rfl⟩
 
 /-- The `ℝ`-linear isometric embedding of `HermitianMatrix q` into complex matrices equipped with

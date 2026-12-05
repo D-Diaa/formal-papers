@@ -1124,14 +1124,23 @@ private lemma legendreSym_eq_neg_one_of_forall_sq_ne {p : ℕ} [Fact p.Prime] {a
   (legendreSym.eq_neg_one_iff p).mpr fun ⟨r, hr⟩ ↦ h r hr.symm
 
 private lemma zmod_five_sq_ne_three : ∀ r : ZMod 5, r * r ≠ (3 : ℤ) := by decide
+
 private lemma zmod_five_cast_five : ((5 : ℤ) : ZMod 5) = 0 := by decide
+
 private lemma zmod_five_sq_ne_seven : ∀ r : ZMod 5, r * r ≠ (7 : ℤ) := by decide
+
 private lemma zmod_five_cast_nine_ne : ((9 : ℤ) : ZMod 5) ≠ 0 := by decide
+
 private lemma zmod_five_three_sq : (3 : ZMod 5) * 3 = ((9 : ℤ) : ZMod 5) := by decide
+
 private lemma zmod_23_cast_three_ne : ((3 : ℤ) : ZMod 23) ≠ 0 := by decide
+
 private lemma zmod_23_seven_sq : (7 : ZMod 23) * 7 = ((3 : ℤ) : ZMod 23) := by decide
+
 private lemma zmod_23_cast_four_ne : ((4 : ℤ) : ZMod 23) ≠ 0 := by decide
+
 private lemma zmod_23_two_sq : (2 : ZMod 23) * 2 = ((4 : ℤ) : ZMod 23) := by decide
+
 private lemma zmod_23_sq_ne_five : ∀ r : ZMod 23, r * r ≠ (5 : ℤ) := by decide
 
 namespace QuadraticAlgebra

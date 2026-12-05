@@ -52,16 +52,21 @@ instance instSetLikeEdgeDirectionComp {F : Finset G.edgeSet} :
     SetLike (G.EdgeDirectionComp F) V where
   coe C := (C.val : Set V)
   coe_injective _ _ h := EdgeDirectionComp.ext (SetLike.coe_injective h)
+
 lemma EdgeDirectionComp.coe_def {F : Finset G.edgeSet} (C : G.EdgeDirectionComp F) :
     (C : Set V) = (C.val : Set V) := rfl
+
 @[simp, grind =] lemma EdgeDirectionComp.mem_iff {F : Finset G.edgeSet}
     {C : G.EdgeDirectionComp F} {v : V} : v ∈ C ↔ v ∈ C.val.1 := Iff.rfl
+
 /-- Discrete topology on `G.EdgeDirectionComp F`. -/
 instance instTopologicalSpaceEdgeDirectionComp {F : Finset G.edgeSet} :
     TopologicalSpace (G.EdgeDirectionComp F) := ⊥
+
 /-- Every factor `G.EdgeDirectionComp F` carries the discrete topology. -/
 instance instDiscreteTopologyEdgeDirectionComp {F : Finset G.edgeSet} :
     DiscreteTopology (G.EdgeDirectionComp F) := ⟨rfl⟩
+
 /-- If `G` is connected, then `G.EdgeDirectionComp F` is finite for every finite `F`. -/
 theorem finite_edgeDirectionComp_of_connected (hconn : G.Connected) (F : Finset G.edgeSet) :
     Finite (G.EdgeDirectionComp F) :=
@@ -73,6 +78,7 @@ variable (G)
 abbrev EdgeDirections : Type u :=
   Topology.DirectedInverseLimit (fun F : Finset G.edgeSet ↦ G.EdgeDirectionComp F)
     (fun _ _ h C ↦ ⟨C.val.hom (Finset.coe_subset.mpr h)⟩)
+
 /-- Ultrafilter edge-tangle space of `G` over finite edge sets `F : Finset G.edgeSet`. -/
 abbrev EdgeTangle : Type u :=
   Topology.DirectedInverseLimit
@@ -83,21 +89,26 @@ variable {G}
 /-- The infinite component of `G \ F` selected by an edge-direction `ρ` at `F`. -/
 def EdgeDirections.proj (ρ : G.EdgeDirections) (F : Finset G.edgeSet) :
     G.InfEdgeComponentCompl ↑F := (ρ.1 F).val
+
 lemma EdgeDirections.proj_def (ρ : G.EdgeDirections) (F : Finset G.edgeSet) :
     ρ.proj F = (ρ.1 F).val := by rw [proj]
+
 /-- Membership in `ρ.proj F` agrees with membership in the coordinate `ρ.1 F`. -/
 theorem EdgeDirections.mem_proj_iff {ρ : G.EdgeDirections} {F : Finset G.edgeSet} {v : V} :
     v ∈ ρ.proj F ↔ v ∈ ρ.1 F := by rw [proj_def]; rfl
+
 /-- Compatibility of `EdgeDirections.proj` with restriction along `F₁ ⊆ F₂`. -/
 theorem EdgeDirections.proj_hom (ρ : G.EdgeDirections) {F₁ F₂ : Finset G.edgeSet} (h : F₁ ⊆ F₂) :
     (ρ.proj F₂).hom (Finset.coe_subset.mpr h) = ρ.proj F₁ :=
   congrArg EdgeDirectionComp.val (ρ.bond h)
+
 /-- Shrinking the separator enlarges the selected component support. -/
 theorem EdgeDirections.proj_subset_of_subset (ρ : G.EdgeDirections) {F₁ F₂ : Finset G.edgeSet}
     (h : F₁ ⊆ F₂) : (ρ.proj F₂ : Set V) ⊆ (ρ.proj F₁ : Set V) := by
   rw [← ρ.proj_hom h, InfEdgeComponentCompl.coe_def, InfEdgeComponentCompl.coe_def,
     InfEdgeComponentCompl.coe_hom]
   exact (ρ.proj F₂).1.subset_hom (Finset.coe_subset.mpr h)
+
 /-- Extensionality for edge-directions `G.EdgeDirections`. -/
 @[ext] theorem EdgeDirections.ext {ρ₁ ρ₂ : G.EdgeDirections}
     (h : ∀ F : Finset G.edgeSet, ρ₁.proj F = ρ₂.proj F) : ρ₁ = ρ₂ :=
@@ -107,6 +118,7 @@ variable (G)
 /-- Basic cylinder set `{ρ : G.EdgeDirections | ρ.proj F = C}` in `G.EdgeDirections`. -/
 def edgeDirectionCylinder (F : Finset G.edgeSet) (C : G.InfEdgeComponentCompl ↑F) :
     Set G.EdgeDirections := {ρ : G.EdgeDirections | ρ.proj F = C}
+
 lemma edgeDirectionCylinder_def (F : Finset G.edgeSet) (C : G.InfEdgeComponentCompl ↑F) :
     G.edgeDirectionCylinder F C = {ρ : G.EdgeDirections | ρ.proj F = C} := by
   rw [edgeDirectionCylinder]
@@ -118,24 +130,30 @@ variable (G)
 /-- Family of cylinder sets generating the topology on `G.EdgeDirections`. -/
 def edgeDirectionsSpaceBasis : Set (Set G.EdgeDirections) :=
   {s | ∃ (F : Finset G.edgeSet) (C : G.InfEdgeComponentCompl ↑F), s = G.edgeDirectionCylinder F C}
+
 lemma edgeDirectionsSpaceBasis_def : G.edgeDirectionsSpaceBasis =
     {s | ∃ (F : Finset G.edgeSet) (C : G.InfEdgeComponentCompl ↑F),
       s = G.edgeDirectionCylinder F C} := by rw [edgeDirectionsSpaceBasis]
+
 private lemma preimage_coord_singleton (F : Finset G.edgeSet) (C : G.EdgeDirectionComp F) :
     (fun ρ : G.EdgeDirections ↦ ρ.1 F) ⁻¹' {C} = G.edgeDirectionCylinder F C.val := by
   ext ρ; simp [EdgeDirectionComp.ext_iff, EdgeDirections.proj_def]
+
 /-- Every cylinder set `G.edgeDirectionCylinder F C` is open in `G.EdgeDirections`. -/
 theorem isOpen_edgeDirectionCylinder (F : Finset G.edgeSet) (C : G.InfEdgeComponentCompl ↑F) :
     IsOpen (G.edgeDirectionCylinder F C) := G.preimage_coord_singleton F ⟨C⟩ ▸
   (isOpen_discrete _).preimage (Topology.DirectedInverseLimit.continuous_proj F)
+
 /-- Every cylinder set `G.edgeDirectionCylinder F C` is closed in `G.EdgeDirections`. -/
 theorem isClosed_edgeDirectionCylinder (F : Finset G.edgeSet) (C : G.InfEdgeComponentCompl ↑F) :
     IsClosed (G.edgeDirectionCylinder F C) := G.preimage_coord_singleton F ⟨C⟩ ▸
   isClosed_singleton.preimage (Topology.DirectedInverseLimit.continuous_proj F)
+
 /-- Every cylinder set `G.edgeDirectionCylinder F C` is clopen in `G.EdgeDirections`. -/
 theorem isClopen_edgeDirectionCylinder (F : Finset G.edgeSet) (C : G.InfEdgeComponentCompl ↑F) :
     IsClopen (G.edgeDirectionCylinder F C) :=
   ⟨G.isClosed_edgeDirectionCylinder F C, G.isOpen_edgeDirectionCylinder F C⟩
+
 /-- The inverse-limit topology on `G.EdgeDirections` equals `generateFrom` of cylinders. -/
 theorem topologicalSpace_edgeDirections_eq_generateFrom :
     (inferInstance : TopologicalSpace G.EdgeDirections) =
@@ -151,6 +169,7 @@ theorem topologicalSpace_edgeDirections_eq_generateFrom :
           (TopologicalSpace.generateFrom G.edgeDirectionsSpaceBasis) _ _ _).mpr fun C ↦
       G.preimage_coord_singleton F C ▸ TopologicalSpace.isOpen_generateFrom_of_mem
         (by rw [edgeDirectionsSpaceBasis_def]; exact ⟨F, C.val, rfl⟩)
+
 /-- The cylinder sets `G.edgeDirectionsSpaceBasis` form a basis for `G.EdgeDirections`. -/
 theorem isTopologicalBasis_edgeDirectionsSpaceBasis :
     TopologicalSpace.IsTopologicalBasis G.edgeDirectionsSpaceBasis where
@@ -171,13 +190,16 @@ theorem isTopologicalBasis_edgeDirectionsSpaceBasis :
     by rw [edgeDirectionsSpaceBasis_def]; exact ⟨∅, ρ.proj ∅, rfl⟩,
     mem_edgeDirectionCylinder_iff.mpr rfl⟩
   eq_generateFrom := G.topologicalSpace_edgeDirections_eq_generateFrom
+
 /-- `G.EdgeDirections` is Hausdorff for every simple graph `G`. -/
 theorem t2Space_edgeDirections : T2Space G.EdgeDirections := inferInstance
+
 /-- `G.EdgeDirections` is totally disconnected for every simple graph `G`. -/
 theorem totallyDisconnectedSpace_edgeDirections : TotallyDisconnectedSpace G.EdgeDirections :=
   inferInstanceAs (TotallyDisconnectedSpace (Topology.DirectedInverseLimitSet
     (fun F : Finset G.edgeSet ↦ G.EdgeDirectionComp F)
     (fun _ _ h C ↦ ⟨C.val.hom (Finset.coe_subset.mpr h)⟩)))
+
 /-- `G.EdgeTangle` is compact for every simple graph `G`. -/
 theorem compactSpace_edgeTangle : CompactSpace G.EdgeTangle :=
   Topology.compactSpace_directedInverseLimit fun _ _ _ ↦
@@ -189,19 +211,23 @@ theorem compactSpace_edgeDirections_of_connected (hconn : G.Connected) :
     CompactSpace G.EdgeDirections :=
   let _ := fun F ↦ G.finite_edgeDirectionComp_of_connected hconn F
   Topology.compactSpace_directedInverseLimit fun _ _ _ ↦ continuous_of_discreteTopology
+
 private noncomputable def edgeTangleCoordInv (hconn : G.Connected) (F : Finset G.edgeSet)
     (u : Ultrafilter (G.InfEdgeComponentCompl ↑F)) : G.EdgeDirectionComp F :=
   let _ := G.finite_infEdgeComponentCompl_of_connected hconn F.finite_toSet
   ⟨(Ultrafilter.eq_pure_of_finite u).choose⟩
+
 private lemma pure_edgeTangleCoordInv (hconn : G.Connected) (F : Finset G.edgeSet)
     (u : Ultrafilter (G.InfEdgeComponentCompl ↑F)) :
     pure (edgeTangleCoordInv hconn F u).val = u :=
   let _ := G.finite_infEdgeComponentCompl_of_connected hconn F.finite_toSet
   (Ultrafilter.eq_pure_of_finite u).choose_spec.symm
+
 private lemma edgeTangleCoordInv_pure (hconn : G.Connected) (F : Finset G.edgeSet)
     (C : G.EdgeDirectionComp F) : edgeTangleCoordInv hconn F (pure C.val) = C :=
   EdgeDirectionComp.ext
     (Ultrafilter.pure_injective (pure_edgeTangleCoordInv hconn F (pure C.val)))
+
 /-- For connected `G`, every ultrafilter on `G.InfEdgeComponentCompl F` is principal, giving a
 canonical homeomorphism `G.EdgeTangle ≃ₜ G.EdgeDirections`. -/
 noncomputable def edgeTangleHomeomorphEdgeDirections (hconn : G.Connected) :
@@ -229,10 +255,12 @@ noncomputable def edgeTangleHomeomorphEdgeDirections (hconn : G.Connected) :
   continuous_invFun := Topology.DirectedInverseLimit.continuous_lift _ _ fun F ↦
     (continuous_of_discreteTopology (f := fun C : G.EdgeDirectionComp F ↦ pure C.val)).comp
       (Topology.DirectedInverseLimit.continuous_proj F)
+
 @[simp, grind =] lemma edgeTangleHomeomorphEdgeDirections_symm_apply_proj (hconn : G.Connected)
     (ρ : G.EdgeDirections) (F : Finset G.edgeSet) :
     ((edgeTangleHomeomorphEdgeDirections hconn).symm ρ).1 F = pure (ρ.proj F) := by
   rw [edgeTangleHomeomorphEdgeDirections]; rfl
+
 @[simp, grind =] lemma pure_proj_edgeTangleHomeomorphEdgeDirections (hconn : G.Connected)
     (u : G.EdgeTangle) (F : Finset G.edgeSet) :
     pure ((edgeTangleHomeomorphEdgeDirections hconn u).proj F) = u.1 F := by
@@ -249,12 +277,14 @@ private lemma lineGraphEnd_hom_component (ω : G.lineGraph.GraphEnd) {F₁ F₂ 
     (h : F₁ ⊆ F₂) : (ω.endComponent F₂.finite_toSet).hom (Finset.coe_subset.mpr h) =
       ω.endComponent F₁.finite_toSet := by
   rw [← GraphEnd.toEnd_component, ← GraphEnd.toEnd_component]; exact «end».hom_component ω.toEnd h
+
 private lemma lineGraphEnd_eq_of_finset {ω₁ ω₂ : G.lineGraph.GraphEnd}
     (h : ∀ F : Finset G.edgeSet,
       ω₁.endComponent F.finite_toSet = ω₂.endComponent F.finite_toSet) : ω₁ = ω₂ :=
   GraphEnd.eq_iff_endComponent_eq.mpr fun K hK ↦ by
     let F := hK.toFinset; have hcoe : (F : Set G.edgeSet) = K := hK.coe_toFinset
     have hF := h F; revert hF; generalize F = X at hcoe ⊢; subst hcoe; exact id
+
 private noncomputable def edgeDirectionsToLineEnd (ρ : G.EdgeDirections) : G.lineGraph.GraphEnd :=
   G.lineGraph.graphEndEquivEnd.symm ⟨fun K ↦ (G.infEdgeCompEquivInfLineComp K.unop
     (ρ.proj K.unop)).1, fun {L K} f ↦ by
@@ -262,6 +292,7 @@ private noncomputable def edgeDirectionsToLineEnd (ρ : G.EdgeDirections) : G.li
       change (G.infEdgeCompEquivInfLineComp L.unop (ρ.proj L.unop)).1.hom
           (Finset.coe_subset.mpr hKL) = (G.infEdgeCompEquivInfLineComp K.unop (ρ.proj K.unop)).1
       rw [infEdgeCompEquivInfLineComp_hom (G := G) (Finset.coe_subset.mpr hKL), ρ.proj_hom hKL]⟩
+
 private noncomputable def lineEndToEdgeDirections (ω : G.lineGraph.GraphEnd) : G.EdgeDirections :=
   ⟨fun F ↦ ⟨(G.infEdgeCompEquivInfLineComp F).symm
       ⟨ω.endComponent F.finite_toSet, «end».component_infinite ω.toEnd F⟩⟩, fun F₁ F₂ h ↦ by
@@ -271,10 +302,12 @@ private noncomputable def lineEndToEdgeDirections (ω : G.lineGraph.GraphEnd) : 
       (G.infEdgeCompEquivInfLineComp F₂).apply_symm_apply,
       (G.infEdgeCompEquivInfLineComp F₁).apply_symm_apply]
     exact G.lineGraphEnd_hom_component ω h⟩
+
 private lemma endComponent_edgeDirectionsToLineEnd (ρ : G.EdgeDirections) (F : Finset G.edgeSet) :
     (G.edgeDirectionsToLineEnd ρ).endComponent F.finite_toSet =
       (G.infEdgeCompEquivInfLineComp F (ρ.proj F)).1 := by
   rw [edgeDirectionsToLineEnd, endComponent_graphEndEquivEnd_symm]; rfl
+
 /-- Canonical homeomorphism `G.EdgeDirections ≃ₜ G.lineGraph.GraphEnd` for every simple `G`. -/
 noncomputable def edgeDirectionsHomeomorphLineEnd : G.EdgeDirections ≃ₜ G.lineGraph.GraphEnd where
   toFun := G.edgeDirectionsToLineEnd
@@ -320,10 +353,12 @@ noncomputable def edgeDirectionsHomeomorphLineEnd : G.EdgeDirections ≃ₜ G.li
       rw [EdgeDirectionComp.ext_iff, (G.infEdgeCompEquivInfLineComp F).symm_apply_eq,
         Subtype.ext_iff]
     exact hpre ▸ G.lineGraph.isOpen_endCylinder F _
+
 @[simp, grind =] theorem endComponent_edgeDirectionsHomeomorphLineEnd (ρ : G.EdgeDirections)
     (F : Finset G.edgeSet) : (G.edgeDirectionsHomeomorphLineEnd ρ).endComponent F.finite_toSet =
       (G.infEdgeCompEquivInfLineComp F (ρ.proj F)).1 := by
   rw [edgeDirectionsHomeomorphLineEnd]; exact G.endComponent_edgeDirectionsToLineEnd ρ F
+
 @[simp, grind =] theorem proj_edgeDirectionsHomeomorphLineEnd_symm (ω : G.lineGraph.GraphEnd)
     (F : Finset G.edgeSet) : (G.edgeDirectionsHomeomorphLineEnd.symm ω).proj F =
       (G.infEdgeCompEquivInfLineComp F).symm
@@ -335,25 +370,30 @@ noncomputable def edgeEndToDirections (e : G.EdgeEnd) : G.EdgeDirections :=
   ⟨fun F ↦ ⟨⟨e.edgeComponent F.finite_toSet, e.edgeComponent_infinite F.finite_toSet⟩⟩,
     fun _ _ h ↦ EdgeDirectionComp.ext (InfEdgeComponentCompl.ext ((InfEdgeComponentCompl.coe_hom
       _ _).trans (e.hom_edgeComponent (Finset.coe_subset.mpr h) _)))⟩
+
 lemma edgeEndToDirections_def : G.edgeEndToDirections = fun e ↦
     ⟨fun F ↦ ⟨⟨e.edgeComponent F.finite_toSet, e.edgeComponent_infinite F.finite_toSet⟩⟩,
       fun _ _ h ↦ EdgeDirectionComp.ext (InfEdgeComponentCompl.ext ((InfEdgeComponentCompl.coe_hom
         _ _).trans (e.hom_edgeComponent (Finset.coe_subset.mpr h) _)))⟩ := by
   funext e; rw [edgeEndToDirections]
+
 @[simp, grind =] lemma proj_edgeEndToDirections (e : G.EdgeEnd) (F : Finset G.edgeSet) :
     (G.edgeEndToDirections e).proj F =
       ⟨e.edgeComponent F.finite_toSet, e.edgeComponent_infinite F.finite_toSet⟩ := by
   rw [EdgeDirections.proj_def, edgeEndToDirections_def]
+
 @[simp, grind =] theorem edgeDirectionsHomeomorphLineEnd_edgeEndToDirections (e : G.EdgeEnd) :
     G.edgeDirectionsHomeomorphLineEnd (G.edgeEndToDirections e) = e.toLineGraphEnd :=
   G.lineGraphEnd_eq_of_finset fun F ↦ by
     rw [endComponent_edgeDirectionsHomeomorphLineEnd, proj_edgeEndToDirections,
       e.toLineGraphEnd_endComponent F.finite_toSet]
+
 /-- The canonical map `G.edgeEndToDirections : G.EdgeEnd → G.EdgeDirections` is injective. -/
 theorem edgeEndToDirections_injective : Function.Injective G.edgeEndToDirections :=
   fun _ _ h ↦ EdgeEnd.toLineGraphEnd_injective <| by
     rw [← G.edgeDirectionsHomeomorphLineEnd_edgeEndToDirections,
       ← G.edgeDirectionsHomeomorphLineEnd_edgeEndToDirections, h]
+
 /-- The canonical map `G.edgeEndToDirections : G.EdgeEnd → G.EdgeDirections` is continuous. -/
 @[continuity, fun_prop]
 theorem continuous_edgeEndToDirections : Continuous G.edgeEndToDirections := by
@@ -379,6 +419,7 @@ theorem isEmbedding_edgeEndToDirections : Topology.IsEmbedding G.edgeEndToDirect
   · refine ⟨∅, isOpen_empty, ?_⟩
     ext e; simp only [Set.mem_preimage, Set.mem_empty_iff_false, mem_edgeEndCylinder_iff,
       false_iff]; exact fun heq ↦ hC (heq ▸ e.edgeComponent_infinite F.finite_toSet)
+
 /-- `EdgeEnd.toLineGraphEnd : G.EdgeEnd → G.lineGraph.GraphEnd` is a topological embedding. -/
 theorem isEmbedding_edgeEndToLineGraphEnd :
     Topology.IsEmbedding (EdgeEnd.toLineGraphEnd (G := G)) := by
@@ -389,11 +430,13 @@ theorem isEmbedding_edgeEndToLineGraphEnd :
 
 variable (G)
 private def edgeEndpoints (S : Set G.edgeSet) : Set V := ⋃ e ∈ S, {v : V | v ∈ (e : Sym2 V)}
+
 private lemma finite_edgeEndpoints {S : Set G.edgeSet} (hS : S.Finite) :
     (G.edgeEndpoints S).Finite :=
   hS.biUnion fun ⟨e', _⟩ _ ↦ by
     induction e' using Sym2.ind with
     | _ a b => exact ((Set.finite_singleton b).insert a).subset fun _ hx ↦ by simpa using hx
+
 private lemma infinite_edgeEndpoints_of_infinite {E₀ : Set G.edgeSet} (hE₀ : E₀.Infinite) :
     (G.edgeEndpoints E₀).Infinite := by
   intro hfin; have : Finite (G.edgeEndpoints E₀) := hfin.to_subtype
@@ -402,6 +445,7 @@ private lemma infinite_edgeEndpoints_of_infinite {E₀ : Set G.edgeSet} (hE₀ :
   rintro ⟨e, he⟩ hd; induction e using Sym2.ind with
   | _ a b => exact ⟨s(⟨a, Set.mem_biUnion hd (by simp)⟩, ⟨b, Set.mem_biUnion hd (by simp)⟩),
       trivial, rfl⟩
+
 private lemma lineGraph_induce_reachable_of_walk_avoiding {F : Set G.edgeSet}
     {u w : V} (p : G.Walk u w) (hp : ∀ e ∈ F, e.1 ∉ p.edges) {e₁ e₂ : G.edgeSet}
     (he₁ : e₁ ∉ F) (he₂ : e₂ ∉ F) (hu : u ∈ (e₁ : Sym2 V)) (hw : w ∈ (e₂ : Sym2 V)) :
@@ -416,6 +460,7 @@ private lemma lineGraph_induce_reachable_of_walk_avoiding {F : Set G.edgeSet}
     let e' : G.edgeSet := ⟨s(a, b), hadj⟩
     exact (hsh he₁ (fun hF ↦ hp e' hF (by simp [e'])) hu (by simp [e'])).trans
       (ih (fun f hf hfq ↦ hp f hf (by simp [hfq])) _ (by simp [e']) hw)
+
 private lemma exists_idx_avoiding {B : Set V} (hB : B.Finite) (P : V → ℕ → Prop)
     (hP : ∀ b ∈ B, {n : ℕ | P b n}.Subsingleton) (N₀ : ℕ) : ∃ n ≥ N₀, ∀ b ∈ B, ¬ P b n := by
   classical
@@ -424,6 +469,7 @@ private lemma exists_idx_avoiding {B : Set V} (hB : B.Finite) (P : V → ℕ →
   obtain ⟨N, hN⟩ := hbad.bddAbove
   exact ⟨max N₀ (N + 1), le_max_left _ _, fun b hb h ↦ by
     have := hN ⟨b, hb, h⟩; have := le_max_right N₀ (N + 1); omega⟩
+
 private lemma comb_exists_tooth_avoiding (F : Finset G.edgeSet) (c : G.Comb)
     {P : Set V} (hP : P.Finite) (N₁ : ℕ) :
     ∃ n ≥ N₁, (∀ v ∈ (c.tooth n).support, v ∉ P ∧ v ∉ G.edgeEndpoints F) ∧
@@ -436,6 +482,7 @@ private lemma comb_exists_tooth_avoiding (F : Finset G.edgeSet) (c : G.Comb)
     fun f hf hfe ↦ ?_⟩
   rcases f with ⟨⟨a, _⟩, _⟩
   exact h a (Or.inr (Set.mem_biUnion hf (by simp))) (Walk.mem_support_of_mem_edges hfe (by simp))
+
 private lemma starSubdiv_exists_leg_avoiding (F : Finset G.edgeSet) (st : G.StarSubdiv)
     {P : Set V} (hP : P.Finite) (N₁ : ℕ) :
     ∃ n ≥ N₁, (∀ v ∈ (st.leg n).support, v ≠ st.center → v ∉ P ∧ v ∉ G.edgeEndpoints F) ∧
@@ -452,6 +499,7 @@ private lemma starSubdiv_exists_leg_avoiding (F : Finset G.edgeSet) (st : G.Star
       ⟨hac ▸ (G.ne_of_adj hfG).symm, Walk.mem_support_of_mem_edges hfe (by simp)⟩
   · exact h a (Or.inr (Set.mem_biUnion hf (by simp)))
       ⟨hac, Walk.mem_support_of_mem_edges hfe (by simp)⟩
+
 private lemma ray_tail_mem_edgeDirection {ρ : G.EdgeDirections} {s : G.lineGraph.Ray}
     (hs : s.toEnd = G.edgeDirectionsHomeomorphLineEnd ρ) (F : Finset G.edgeSet) :
     ∃ M : ℕ, (G.edgeEndpoints (s.1 '' Set.Iio M)).Finite ∧
@@ -462,6 +510,7 @@ private lemma ray_tail_mem_edgeDirection {ρ : G.EdgeDirections} {s : G.lineGrap
       (G.infEdgeCompEquivInfLineComp F (ρ.proj F)).1 := by
     rw [← GraphEnd.endComponent_toEnd, hs, endComponent_edgeDirectionsHomeomorphLineEnd]
   exact ((G.mem_infEdgeCompEquivInfLineComp_iff (ρ.proj F) (s.1 m)).mp (hs_eq ▸ hM m hm)).2 v hvm
+
 private lemma comb_to_edgeDirection_eq {ρ : G.EdgeDirections} {s : G.lineGraph.Ray}
     (hs : s.toEnd = G.edgeDirectionsHomeomorphLineEnd ρ) (c : G.Comb)
     (hc : ∀ n, c.tip n ∈ ⋃ m : ℕ, {v : V | v ∈ (s.1 m : Sym2 V)}) :
@@ -480,6 +529,7 @@ private lemma comb_to_edgeDirection_eq {ρ : G.EdgeDirections} {s : G.lineGraph.
   exact ConnectedComponent.eq_of_common_vertex (EdgeComponentCompl.mem_of_walk_avoiding
     (hN₁ _ (hn_ge.trans (c.strictMono_anchorIdx.id_le n))) (c.tooth n) htooth)
     (htail (c.tip n) ⟨m, hmM, hm⟩)
+
 private lemma starSubdiv_to_edgeDirection_mem {ρ : G.EdgeDirections} {s : G.lineGraph.Ray}
     (hs : s.toEnd = G.edgeDirectionsHomeomorphLineEnd ρ) (st : G.StarSubdiv)
     (hst : ∀ n, st.tip n ∈ ⋃ m : ℕ, {v : V | v ∈ (s.1 m : Sym2 V)})
@@ -493,6 +543,7 @@ private lemma starSubdiv_to_edgeDirection_mem {ρ : G.EdgeDirections} {s : G.lin
       (Set.mem_biUnion ⟨m, Nat.lt_of_not_ge hlt, rfl⟩ hm)
   exact EdgeComponentCompl.mem_of_walk_avoiding (htail (st.tip n) ⟨m, hmM, hm⟩)
     (st.leg n).reverse fun e heF he_rev ↦ hleg e heF (by simpa [Walk.edges_reverse] using he_rev)
+
 private lemma edgeDirections_dichotomy_aux (ρ : G.EdgeDirections) :
     (∃ r : G.Ray, G.edgeEndToDirections r.toEdgeEnd = ρ) ∨
       (∃ v : V, (G.neighborSet v).Infinite ∧ ∀ F : Finset G.edgeSet, v ∈ ρ.proj F) := by
@@ -557,6 +608,7 @@ private lemma edgeDirections_dichotomy_aux (ρ : G.EdgeDirections) :
             (Subtype.val_injective (h2v.trans h1v.symm) ▸ hw₂)) }
     exact Or.inr ⟨st.center, st.infinite_neighborSet_center,
       G.starSubdiv_to_edgeDirection_mem hs st hstC⟩
+
 /-- **Star-comb dichotomy for edge-directions**: every edge-direction `ρ` of `G` is either
 induced by a ray, or admits an infinite-degree vertex in every `ρ.proj F` edge-dominated by no
 edge-end; moreover, these two cases are mutually exclusive. -/
@@ -598,14 +650,17 @@ noncomputable def edgeEndHomeomorphEdgeDirectionsOfLocallyFinite
       change Continuous (G.edgeEndToDirections ∘ e.symm)
       rw [show G.edgeEndToDirections ∘ e.symm = id from funext fun ρ ↦ e.apply_symm_apply ρ]
       exact continuous_id }
+
 lemma edgeEndHomeomorphEdgeDirectionsOfLocallyFinite_def
     (hloc : ∀ v : V, (G.neighborSet v).Finite) :
     (edgeEndHomeomorphEdgeDirectionsOfLocallyFinite hloc : G.EdgeEnd → G.EdgeDirections) =
       G.edgeEndToDirections := by rw [edgeEndHomeomorphEdgeDirectionsOfLocallyFinite]; rfl
+
 @[simp, grind =] lemma edgeEndHomeomorphEdgeDirectionsOfLocallyFinite_apply
     (hloc : ∀ v : V, (G.neighborSet v).Finite) (e : G.EdgeEnd) :
     edgeEndHomeomorphEdgeDirectionsOfLocallyFinite hloc e = G.edgeEndToDirections e := by
   rw [edgeEndHomeomorphEdgeDirectionsOfLocallyFinite]; rfl
+
 @[simp, grind =] lemma edgeEndToDirections_edgeEndHomeomorphEdgeDirectionsOfLocallyFinite_symm
     (hloc : ∀ v : V, (G.neighborSet v).Finite) (ρ : G.EdgeDirections) :
     G.edgeEndToDirections ((edgeEndHomeomorphEdgeDirectionsOfLocallyFinite hloc).symm ρ) = ρ :=
@@ -631,40 +686,51 @@ def lineGraphMap (φ : G →g H) : G.lineGraph →ᵣ H.lineGraph where
           ⟨fun hsub ↦ heq (congrArg Subtype.val hsub), φ v,
             Sym2.mem_map.mpr ⟨v, hv₁, rfl⟩, Sym2.mem_map.mpr ⟨v, hv₂, rfl⟩⟩))
     · exact adjOrEq_refl _ _
+
 lemma lineGraphMap_def (φ : G →g H) : (lineGraphMap φ : G.edgeSet → H.edgeSet) =
     fun e ↦ ⟨Sym2.map φ e.1, Sym2.ind (fun _ _ ↦ φ.map_rel) e.1 e.2⟩ := by rw [lineGraphMap]; rfl
+
 @[simp, grind =] lemma lineGraphMap_apply (φ : G →g H) (e : G.edgeSet) :
     (lineGraphMap φ e).1 = Sym2.map φ e.1 := by rw [lineGraphMap]; rfl
+
 @[simp, grind =] theorem lineGraphMap_id (G : SimpleGraph V) :
     lineGraphMap (Hom.id : G →g G) = PaperLib.SimpleGraph.ReflHom.id :=
   RelHom.ext fun e ↦ Subtype.ext <| by rw [lineGraphMap_apply, Hom.coe_id, Sym2.map_id]; rfl
+
 @[simp, grind =] theorem lineGraphMap_comp (ψ : H →g K) (φ : G →g H) :
     lineGraphMap (ψ.comp φ) = (lineGraphMap ψ).comp (lineGraphMap φ) :=
   RelHom.ext fun e ↦ Subtype.ext <| by
     rw [lineGraphMap_apply]; change Sym2.map (ψ ∘ φ) e.1 = (lineGraphMap ψ (lineGraphMap φ e)).1
     rw [lineGraphMap_apply, lineGraphMap_apply, Sym2.map_map]
+
 /-- `φ : G →g H` is *strongly line-proper* if `lineGraphMap φ` is strongly proper. -/
 def Hom.IsStronglyLineProper (φ : G →g H) : Prop := ReflHom.IsStronglyProper (lineGraphMap φ)
+
 lemma Hom.isStronglyLineProper_def (φ : G →g H) :
     φ.IsStronglyLineProper = ReflHom.IsStronglyProper (lineGraphMap φ) := by
   rw [IsStronglyLineProper]
+
 @[simp, grind =] lemma Hom.isStronglyLineProper_iff {φ : G →g H} :
     φ.IsStronglyLineProper ↔ ReflHom.IsStronglyProper (lineGraphMap φ) := by
   rw [IsStronglyLineProper]
+
 /-- Any homomorphism with finite edge preimages under `lineGraphMap` is strongly line-proper. -/
 theorem Hom.IsStronglyLineProper.of_finite_preimage {φ : G →g H}
     (hφ : ∀ e : H.edgeSet, (lineGraphMap φ ⁻¹' {e}).Finite) : φ.IsStronglyLineProper :=
   ReflHom.IsStronglyProper.of_finite_preimage hφ
+
 /-- The identity graph homomorphism is strongly line-proper. -/
 theorem Hom.IsStronglyLineProper.id (G : SimpleGraph V) :
     (Hom.id : G →g G).IsStronglyLineProper := by
   rw [Hom.isStronglyLineProper_iff, lineGraphMap_id]
   exact ReflHom.IsStronglyProper.id G.lineGraph
+
 /-- The composition of two strongly line-proper homomorphisms is strongly line-proper. -/
 theorem Hom.IsStronglyLineProper.comp {ψ : H →g K} {φ : G →g H}
     (hψ : ψ.IsStronglyLineProper) (hφ : φ.IsStronglyLineProper) :
     (ψ.comp φ).IsStronglyLineProper := by
   rw [Hom.isStronglyLineProper_iff, lineGraphMap_comp]; exact ReflHom.IsStronglyProper.comp hψ hφ
+
 private lemma starRay_adheresTo {E₀ : Set G.edgeSet} (st : G.StarSubdiv)
     (hst : ∀ n, st.tip n ∈ G.edgeEndpoints E₀) : ∃ rL : G.lineGraph.Ray, rL.AdheresTo E₀ := by
   classical
@@ -690,6 +756,7 @@ private lemma starRay_adheresTo {E₀ : Set G.edgeSet} (st : G.StarSubdiv)
   have hreach := G.lineGraph_induce_reachable_of_walk_avoiding (st.leg n) hleg
     ((rL.endComponent F.finite_toSet).notMem_of_mem he_mem) hd_notF (Sym2.mem_mk_left _ _) htip_d
   exact ⟨d, hdE₀, hd_notF, (ConnectedComponent.eq.mpr hreach.symm).trans he_mem.2⟩
+
 private lemma comb_adheresTo {E₀ : Set G.edgeSet} (c : G.Comb)
     (hc : ∀ n, c.tip n ∈ G.edgeEndpoints E₀) : c.spine.toLineRay.AdheresTo E₀ := by
   classical
@@ -704,6 +771,7 @@ private lemma comb_adheresTo {E₀ : Set G.edgeSet} (c : G.Comb)
     ((c.spine.toLineRay.endComponent F.finite_toSet).notMem_of_mem he_mem) hd_notF
     (by rw [Ray.toLineRay_apply]; exact Sym2.mem_mk_left _ _) htip_d
   exact ⟨d, hdE₀, hd_notF, (ConnectedComponent.eq.mpr hreach.symm).trans he_mem.2⟩
+
 /-- **Characterization of strongly line-proper homomorphisms on connected graphs**: for connected
 `G`, `φ : G →g H` is strongly line-proper iff every edge of `H` has finite preimage. -/
 theorem Hom.isStronglyLineProper_iff_forall_finite_preimage_of_connected

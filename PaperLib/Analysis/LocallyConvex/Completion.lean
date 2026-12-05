@@ -270,26 +270,32 @@ theorem isCompletelyMetrizableSpace [h : IsFrechetSpace 𝕜 E] :
   have := h.t2Space; have := h.completeSpace
   have : (𝓤 E).IsCountablyGenerated := IsUniformAddGroup.uniformity_countably_generated
   infer_instance
+
 /-- Every Fréchet space is a Baire space. -/
 theorem baireSpace [h : IsFrechetSpace 𝕜 E] : BaireSpace E := by
   have := h.isCompletelyMetrizableSpace; infer_instance
+
 /-- Every Fréchet space is barrelled. -/
 theorem barrelledSpace [h : IsFrechetSpace 𝕜 E] : BarrelledSpace 𝕜 E := by
   have := h.isUniformAddGroup; have := h.baireSpace; infer_instance
+
 /-- Every Fréchet space over a normed `ℝ`-algebra field `𝕜` is locally convex over `ℝ`. -/
 theorem locallyConvexSpace [NormedSpace ℝ 𝕜] [Module ℝ E] [IsScalarTower ℝ 𝕜 E]
     [IsFrechetSpace 𝕜 E] : LocallyConvexSpace ℝ E :=
   (PolynormableSpace.withSeminorms 𝕜 E).toLocallyConvexSpace
+
 /-- Every Fréchet space admits a monotone sequence of seminorms generating its topology. -/
 theorem exists_monotone_nat [h : IsFrechetSpace 𝕜 E] :
     ∃ p : ℕ → Seminorm 𝕜 E, Monotone p ∧ WithSeminorms p := by
   have := h.firstCountableTopology; exact WithSeminorms.exists_monotone_nat 𝕜 E
+
 /-- The separated uniform completion of a space with a countable generating seminorm family is a
 Fréchet space. -/
 theorem completion [IsUniformAddGroup E] [UniformContinuousConstSMul 𝕜 E]
     {ι : Type*} [Countable ι] {p : SeminormFamily 𝕜 E ι} (hp : WithSeminorms p) :
     IsFrechetSpace 𝕜 (UniformSpace.Completion E) :=
   of_withSeminorms hp.completion
+
 /-- A closed linear subspace of a Fréchet space is a Fréchet space. -/
 theorem submodule_of_isClosed [h : IsFrechetSpace 𝕜 E] {S : Submodule 𝕜 E}
     (hS : IsClosed (S : Set E)) : IsFrechetSpace 𝕜 S := by
@@ -396,12 +402,16 @@ def ofPre (p : Seminorm 𝕜 E) : p.Pre ≃ₗ[𝕜] E := p.toPre.symm
 
 @[simp, grind =]
 theorem toCarrier_toPre (p : Seminorm 𝕜 E) (x : E) : (p.toPre x).toCarrier = x := rfl
+
 @[simp, grind =]
 theorem toPre_toCarrier (p : Seminorm 𝕜 E) (x : p.Pre) : p.toPre x.toCarrier = x := rfl
+
 @[simp, grind =]
 theorem ofPre_apply (p : Seminorm 𝕜 E) (x : p.Pre) : p.ofPre x = x.toCarrier := rfl
+
 /-- Left inverse identity `p.ofPre (p.toPre x) = x`. -/
 theorem ofPre_toPre (p : Seminorm 𝕜 E) (x : E) : p.ofPre (p.toPre x) = x := rfl
+
 /-- Right inverse identity `p.toPre (p.ofPre x) = x`. -/
 theorem toPre_ofPre (p : Seminorm 𝕜 E) (x : p.Pre) : p.toPre (p.ofPre x) = x := rfl
 
@@ -412,6 +422,7 @@ noncomputable instance Pre.instSeminormedAddCommGroup (p : Seminorm 𝕜 E) :
 
 /-- The norm on `p.Pre` is given directly by `p x.toCarrier`. -/
 theorem Pre.norm_def (p : Seminorm 𝕜 E) (x : p.Pre) : ‖x‖ = p x.toCarrier := rfl
+
 @[simp, grind =] theorem norm_toPre (p : Seminorm 𝕜 E) (x : E) : ‖p.toPre x‖ = p x := rfl
 
 /-- When `p` is continuous on a topological additive group `E`, `p.toPre` is continuous. -/
@@ -441,6 +452,7 @@ def LocalQuotient (p : Seminorm 𝕜 E) : Type _ := SeparationQuotient p.Pre
 noncomputable instance LocalQuotient.instNormedAddCommGroup (p : Seminorm 𝕜 E) :
     NormedAddCommGroup p.LocalQuotient :=
   inferInstanceAs (NormedAddCommGroup (SeparationQuotient p.Pre))
+
 /-- Normed `𝕜`-vector space structure on `p.LocalQuotient`. -/
 noncomputable instance LocalQuotient.instNormedSpace (p : Seminorm 𝕜 E) :
     NormedSpace 𝕜 p.LocalQuotient :=
@@ -453,15 +465,19 @@ noncomputable def toLocalQuotient (p : Seminorm 𝕜 E) : E →ₗ[𝕜] p.Local
 /-- Definitional characterization of `p.toLocalQuotient`. -/
 theorem toLocalQuotient_def (p : Seminorm 𝕜 E) (x : E) :
     p.toLocalQuotient x = SeparationQuotient.mk (p.toPre x) := rfl
+
 /-- `p.toLocalQuotient` is surjective onto `p.LocalQuotient`. -/
 theorem surjective_toLocalQuotient (p : Seminorm 𝕜 E) : Function.Surjective p.toLocalQuotient :=
   SeparationQuotient.surjective_mk.comp p.toPre.surjective
+
 @[simp, grind =]
 theorem norm_toLocalQuotient (p : Seminorm 𝕜 E) (x : E) : ‖p.toLocalQuotient x‖ = p x :=
   SeparationQuotient.norm_mk (p.toPre x)
+
 @[simp, grind =]
 theorem toLocalQuotient_eq_zero_iff {p : Seminorm 𝕜 E} {x : E} :
     p.toLocalQuotient x = 0 ↔ p x = 0 := by rw [← norm_eq_zero, norm_toLocalQuotient]
+
 /-- When `p` is continuous on a topological additive group `E`, `p.toLocalQuotient` is
 continuous. -/
 theorem continuous_toLocalQuotient [TopologicalSpace E] [IsTopologicalAddGroup E]
@@ -475,10 +491,12 @@ def LocalCompletion (p : Seminorm 𝕜 E) : Type _ := UniformSpace.Completion p.
 noncomputable instance LocalCompletion.instNormedAddCommGroup (p : Seminorm 𝕜 E) :
     NormedAddCommGroup p.LocalCompletion :=
   inferInstanceAs (NormedAddCommGroup (UniformSpace.Completion p.Pre))
+
 /-- Normed `𝕜`-vector space structure on `p.LocalCompletion`. -/
 noncomputable instance LocalCompletion.instNormedSpace (p : Seminorm 𝕜 E) :
     NormedSpace 𝕜 p.LocalCompletion :=
   inferInstanceAs (NormedSpace 𝕜 (UniformSpace.Completion p.Pre))
+
 /-- `p.LocalCompletion` is a complete metric (hence Banach) space. -/
 instance LocalCompletion.instCompleteSpace (p : Seminorm 𝕜 E) : CompleteSpace p.LocalCompletion :=
   inferInstanceAs (CompleteSpace (UniformSpace.Completion p.Pre))
@@ -490,16 +508,20 @@ noncomputable def toLocalCompletion (p : Seminorm 𝕜 E) : E →ₗ[𝕜] p.Loc
 /-- Definitional characterization of `p.toLocalCompletion`. -/
 theorem toLocalCompletion_def (p : Seminorm 𝕜 E) (x : E) :
     p.toLocalCompletion x = ((p.toPre x : p.Pre) : UniformSpace.Completion p.Pre) := rfl
+
 @[simp, grind =]
 theorem norm_toLocalCompletion (p : Seminorm 𝕜 E) (x : E) : ‖p.toLocalCompletion x‖ = p x :=
   UniformSpace.Completion.norm_coe (p.toPre x)
+
 @[simp, grind =]
 theorem toLocalCompletion_eq_zero_iff {p : Seminorm 𝕜 E} {x : E} :
     p.toLocalCompletion x = 0 ↔ p x = 0 := by rw [← norm_eq_zero, norm_toLocalCompletion]
+
 /-- The image of `p.toLocalCompletion` is dense in `p.LocalCompletion`. -/
 theorem denseRange_toLocalCompletion (p : Seminorm 𝕜 E) : DenseRange p.toLocalCompletion :=
   UniformSpace.Completion.denseRange_coe.comp p.toPre.surjective.denseRange
     (UniformSpace.Completion.continuous_coe p.Pre)
+
 /-- When `p` is continuous on a topological additive group `E`, `p.toLocalCompletion` is
 continuous. -/
 theorem continuous_toLocalCompletion [TopologicalSpace E] [IsTopologicalAddGroup E]
@@ -526,6 +548,7 @@ noncomputable def localQuotientToCompletion (p : Seminorm 𝕜 E) :
 @[simp, grind =]
 theorem localQuotientToCompletion_apply_toLocalQuotient (p : Seminorm 𝕜 E) (x : E) :
     p.localQuotientToCompletion (p.toLocalQuotient x) = p.toLocalCompletion x := rfl
+
 /-- `p.localQuotientToCompletion` has dense range in `p.LocalCompletion`. -/
 theorem denseRange_localQuotientToCompletion (p : Seminorm 𝕜 E) :
     DenseRange p.localQuotientToCompletion := by
@@ -553,6 +576,7 @@ theorem localCompletionLift_apply_toLocalCompletion {F : Type*} [NormedAddCommGr
     (hf : ∀ x : E, ‖f x‖ ≤ C * p x) (x : E) :
     p.localCompletionLift f C hf (p.toLocalCompletion x) = f x :=
   ContinuousLinearMap.fromCompletion_apply_coe _ (p.toPre x)
+
 /-- Pointwise norm estimate `‖p.localCompletionLift f C hf x‖ ≤ C * ‖x‖` on `p.LocalCompletion`. -/
 theorem norm_localCompletionLift_apply_le {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     [CompleteSpace F] (p : Seminorm 𝕜 E) (f : E →ₗ[𝕜] F) (C : ℝ)
@@ -562,6 +586,7 @@ theorem norm_localCompletionLift_apply_le {F : Type*} [NormedAddCommGroup F] [No
   | hclosed => exact isClosed_le (by fun_prop) (by fun_prop)
   | ih a =>
     simpa only [localCompletionLift_apply_toLocalCompletion, norm_toLocalCompletion] using hf a
+
 /-- Uniqueness of continuous linear extensions from `p.LocalCompletion` agreeing on `E`. -/
 theorem localCompletionLift_unique {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     [CompleteSpace F] (p : Seminorm 𝕜 E) (f : E →ₗ[𝕜] F) (C : ℝ)
@@ -584,10 +609,12 @@ noncomputable def localLinking {p q : Seminorm 𝕜 E} {C : ℝ≥0} (hpq : p �
 theorem localLinking_apply_toLocalCompletion {p q : Seminorm 𝕜 E} {C : ℝ≥0} (hpq : p ≤ C • q)
     (x : E) : localLinking hpq (q.toLocalCompletion x) = p.toLocalCompletion x :=
   q.localCompletionLift_apply_toLocalCompletion p.toLocalCompletion C _ x
+
 /-- Pointwise norm estimate `‖localLinking hpq x‖ ≤ C * ‖x‖`. -/
 theorem norm_localLinking_apply_le {p q : Seminorm 𝕜 E} {C : ℝ≥0} (hpq : p ≤ C • q)
     (x : q.LocalCompletion) : ‖localLinking hpq x‖ ≤ C * ‖x‖ :=
   q.norm_localCompletionLift_apply_le p.toLocalCompletion C _ x
+
 /-- Functorial composition of local linking maps between local Banach completions. -/
 theorem localLinking_comp {p q r : Seminorm 𝕜 E} {C₁ C₂ C₃ : ℝ≥0}
     (hpq : p ≤ C₁ • q) (hqr : q ≤ C₂ • r) (hpr : p ≤ C₃ • r) :
@@ -599,6 +626,7 @@ theorem localLinking_comp {p q r : Seminorm 𝕜 E} {C₁ C₂ C₃ : ℝ≥0}
       (localLinking hpr).continuous
   | ih a =>
     simp only [ContinuousLinearMap.comp_apply, localLinking_apply_toLocalCompletion]
+
 /-- A self-linking map on `p.LocalCompletion` equals the identity operator. -/
 theorem localLinking_id {p : Seminorm 𝕜 E} {C : ℝ≥0} (hpp : p ≤ C • p) :
     localLinking hpp = ContinuousLinearMap.id 𝕜 p.LocalCompletion := by
@@ -617,6 +645,7 @@ noncomputable def localLinkingOfLe {p q : Seminorm 𝕜 E} (hpq : p ≤ q) :
 theorem localLinkingOfLe_apply_toLocalCompletion {p q : Seminorm 𝕜 E} (hpq : p ≤ q) (x : E) :
     localLinkingOfLe hpq (q.toLocalCompletion x) = p.toLocalCompletion x :=
   localLinking_apply_toLocalCompletion _ x
+
 /-- Pointwise contractivity `‖localLinkingOfLe hpq x‖ ≤ ‖x‖`. -/
 theorem norm_localLinkingOfLe_apply_le {p q : Seminorm 𝕜 E} (hpq : p ≤ q)
     (x : q.LocalCompletion) : ‖localLinkingOfLe hpq x‖ ≤ ‖x‖ := by
@@ -625,10 +654,12 @@ theorem norm_localLinkingOfLe_apply_le {p q : Seminorm 𝕜 E} (hpq : p ≤ q)
   | ih a =>
     rw [localLinkingOfLe_apply_toLocalCompletion, norm_toLocalCompletion, norm_toLocalCompletion]
     exact hpq a
+
 /-- Functorial composition of contractive linking maps `localLinkingOfLe`. -/
 theorem localLinkingOfLe_comp {p q r : Seminorm 𝕜 E} (hpq : p ≤ q) (hqr : q ≤ r) :
     (localLinkingOfLe hpq).comp (localLinkingOfLe hqr) = localLinkingOfLe (hpq.trans hqr) :=
   localLinking_comp _ _ _
+
 /-- The contractive self-linking map `localLinkingOfLe le_rfl` is the identity operator. -/
 theorem localLinkingOfLe_refl (p : Seminorm 𝕜 E) :
     localLinkingOfLe (le_refl p) = ContinuousLinearMap.id 𝕜 p.LocalCompletion :=
@@ -658,12 +689,14 @@ noncomputable def localQuotientLinking {p q : Seminorm 𝕜 E} {C : ℝ≥0} (hp
 theorem localQuotientLinking_apply_toLocalQuotient {p q : Seminorm 𝕜 E} {C : ℝ≥0}
     (hpq : p ≤ C • q) (x : E) :
     localQuotientLinking hpq (q.toLocalQuotient x) = p.toLocalQuotient x := rfl
+
 /-- Pointwise norm estimate `‖localQuotientLinking hpq x‖ ≤ C * ‖x‖`. -/
 theorem norm_localQuotientLinking_apply_le {p q : Seminorm 𝕜 E} {C : ℝ≥0} (hpq : p ≤ C • q)
     (x : q.LocalQuotient) : ‖localQuotientLinking hpq x‖ ≤ C * ‖x‖ := by
   obtain ⟨y, rfl⟩ := q.surjective_toLocalQuotient x
   rw [localQuotientLinking_apply_toLocalQuotient, norm_toLocalQuotient, norm_toLocalQuotient]
   exact hpq y
+
 /-- The quotient linking map commutes with the canonical inclusions into local Banach
 completions. -/
 theorem localQuotientToCompletion_comp_localQuotientLinking {p q : Seminorm 𝕜 E} {C : ℝ≥0}
@@ -685,15 +718,18 @@ theorem norm_localCompletionLift_le {F : Type*} [NormedAddCommGroup F] [NormedSp
     [CompleteSpace F] (p : Seminorm 𝕜 E) (f : E →ₗ[𝕜] F) (C : ℝ) (hC : 0 ≤ C)
     (hf : ∀ x : E, ‖f x‖ ≤ C * p x) : ‖p.localCompletionLift f C hf‖ ≤ C :=
   ContinuousLinearMap.opNorm_le_bound _ hC (p.norm_localCompletionLift_apply_le f C hf)
+
 /-- Operator norm bound `‖localLinking hpq‖ ≤ C`. -/
 theorem norm_localLinking_le {p q : Seminorm 𝕜 E} {C : ℝ≥0} (hpq : p ≤ C • q) :
     ‖localLinking hpq‖ ≤ C :=
   ContinuousLinearMap.opNorm_le_bound _ C.coe_nonneg (norm_localLinking_apply_le hpq)
+
 /-- Operator norm bound `‖localLinkingOfLe hpq‖ ≤ 1`. -/
 theorem norm_localLinkingOfLe_le {p q : Seminorm 𝕜 E} (hpq : p ≤ q) :
     ‖localLinkingOfLe hpq‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ by
     simpa only [one_mul] using norm_localLinkingOfLe_apply_le hpq x
+
 /-- Operator norm bound `‖localQuotientLinking hpq‖ ≤ C`. -/
 theorem norm_localQuotientLinking_le {p q : Seminorm 𝕜 E} {C : ℝ≥0} (hpq : p ≤ C • q) :
     ‖localQuotientLinking hpq‖ ≤ C :=

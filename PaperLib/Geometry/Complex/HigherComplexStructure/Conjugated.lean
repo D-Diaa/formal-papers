@@ -124,6 +124,7 @@ theorem conjMu_three (μ : ℕ → ℂ) : conjMu 3 μ = conjMu3 μ := by
   ring
 
 private def partitionTwoOnes : Nat.Partition 2 := ⟨{1, 1}, by decide, by decide⟩
+
 private def partitionTwoTwo : Nat.Partition 2 := ⟨{2}, by decide, by decide⟩
 
 private theorem partition_two_univ :

@@ -116,9 +116,11 @@ private theorem symm_apply_add_self {X : Type*} [AddCommGroup X] [Module ℝ X]
     q (x + y) (x + y) = q x x + 2 * q x y + q y y := by
   simp only [map_add, LinearMap.add_apply, hq.eq y x]
   ring
+
 private theorem symm_apply_add_of_ortho {X : Type*} [AddCommGroup X] [Module ℝ X]
     {q : BilinForm ℝ X} (hq : q.IsSymm) {x y : X} (hxy : q x y = 0) :
     q (x + y) (x + y) = q x x + q y y := by linarith [symm_apply_add_self hq x y]
+
 private theorem bilin_sum_smul_diag {X ι : Type*} [AddCommGroup X] [Module ℝ X]
     [Fintype ι] [DecidableEq ι] (q : BilinForm ℝ X) (v : ι → X) (w : ι → ℝ)
     (hdiag : ∀ i j, q (v i) (v j) = if i = j then w i else 0) (c : ι → ℝ) :
@@ -128,6 +130,7 @@ private theorem bilin_sum_smul_diag {X ι : Type*} [AddCommGroup X] [Module ℝ 
   have hinner : (∑ x : ι, c x * if x = i then w x else 0) = c i * w i := by simp [mul_ite]
   rw [hinner]
   ring
+
 private theorem eig_sum_smul_eq {X ι : Type*} [AddCommGroup X] [Module ℝ X]
     [Fintype ι] [DecidableEq ι] {U : Submodule ℝ X} {D₀ M₀ : BilinForm ℝ X}
     (v : ι → X) (w : ι → ℝ) (hvU : ∀ i, v i ∈ U)
@@ -139,9 +142,11 @@ private theorem eig_sum_smul_eq {X ι : Type*} [AddCommGroup X] [Module ℝ X]
   simp only [one_mul] at hM
   refine ⟨hM, bilin_sum_smul_diag D₀ v w (fun i j ↦ ?_) c⟩
   simp [heig i (v j) (hvU j), hortho i j]
+
 private theorem bilin_sum_left_eq_zero {X ι : Type*} [AddCommGroup X] [Module ℝ X] [Fintype ι]
     (q : BilinForm ℝ X) (v : ι → X) (c : ι → ℝ) {z : X} (hz : ∀ i, q (v i) z = 0) :
     q (∑ i, c i • v i) z = 0 := by simp [map_sum, map_smul, hz]
+
 private theorem bilin_sum_right_eq_zero {X ι : Type*} [AddCommGroup X] [Module ℝ X] [Fintype ι]
     (q : BilinForm ℝ X) (v : ι → X) (c : ι → ℝ) {x : X} (hx : ∀ i, q x (v i) = 0) :
     q x (∑ i, c i • v i) = 0 := by simp [map_sum, map_smul, hx]

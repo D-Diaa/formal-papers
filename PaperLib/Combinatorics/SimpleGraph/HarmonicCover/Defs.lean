@@ -85,7 +85,9 @@ variable (Γ : SerreGraph.{u, v})
 
 /-- The set of darts in `Γ` whose source vertex is `v`. -/
 @[expose] def tangentSet (v : Γ.V) : Set Γ.E := {e : Γ.E | Γ.src e = v}
+
 theorem tangentSet_def (v : Γ.V) : (tangentSet Γ) v = {e : Γ.E | Γ.src e = v} := by rfl
+
 @[simp, grind =] theorem mem_tangentSet_iff (v : Γ.V) (e : Γ.E) :
     e ∈ (tangentSet Γ) v ↔ Γ.src e = v := by exact Iff.rfl
 
@@ -115,6 +117,7 @@ def sigmaTangentSetEquiv : (v : Γ.V) × (tangentSet Γ) v ≃ Γ.E where
 
 @[simp, grind =] theorem sigmaTangentSetEquiv_apply (p : (v : Γ.V) × (tangentSet Γ) v) :
     (sigmaTangentSetEquiv Γ) p = p.2.1 := by rfl
+
 @[simp, grind =] theorem sigmaTangentSetEquiv_symm_apply (e : Γ.E) :
     (sigmaTangentSetEquiv Γ).symm e = ⟨Γ.src e, e, rfl⟩ := by rfl
 
@@ -143,6 +146,7 @@ theorem card_E_eq_two_mul_card_edge : Nat.card Γ.E = 2 * Nat.card Γ.Edge := by
 
 /-- The valency of a vertex `v` in `Γ` is the cardinality of its tangent dart set. -/
 @[expose] noncomputable def valency (v : Γ.V) : ℕ := Nat.card ((tangentSet Γ) v)
+
 theorem valency_def (v : Γ.V) : (valency Γ) v = Nat.card ((tangentSet Γ) v) := by rfl
 
 @[simp, grind =] theorem valency_smul (φ : Γ.Aut) (v : Γ.V) :
@@ -172,6 +176,7 @@ theorem sum_valency_eq_two_mul_card_edge [Finite Γ.V] [Finite Γ.E] :
 
 /-- Combinatorial genus (first Betti number) `|Edge(Γ)| + 1 - |V(Γ)|` of a Serre graph `Γ`. -/
 noncomputable def genus : ℕ := Nat.card Γ.Edge + 1 - Nat.card Γ.V
+
 theorem genus_def : (genus Γ) = Nat.card Γ.Edge + 1 - Nat.card Γ.V := by rfl
 
 /-- For any connected Serre graph `Γ`, `(genus Γ)` agrees with `Γ.toGraph.cyclomaticNumber`. -/
@@ -201,15 +206,18 @@ variable {Γ}
 /-- A Serre-graph isomorphism preserves vertex cardinality. -/
 theorem Iso.card_V_eq {Δ : SerreGraph.{w, x}} (φ : Γ.Iso Δ) : Nat.card Γ.V = Nat.card Δ.V :=
   Nat.card_congr φ.equivV
+
 /-- A Serre-graph isomorphism preserves dart cardinality. -/
 theorem Iso.card_E_eq {Δ : SerreGraph.{w, x}} (φ : Γ.Iso Δ) : Nat.card Γ.E = Nat.card Δ.E :=
   Nat.card_congr φ.equivE
+
 /-- A Serre-graph isomorphism preserves undirected edge cardinality. -/
 theorem Iso.card_Edge_eq {Δ : SerreGraph.{w, x}} (φ : Γ.Iso Δ) :
     Nat.card Γ.Edge = Nat.card Δ.Edge :=
   Nat.mul_left_cancel (by decide : 0 < 2)
     ((card_E_eq_two_mul_card_edge Γ).symm.trans
       ((Iso.card_E_eq φ).trans (card_E_eq_two_mul_card_edge Δ)))
+
 /-- Combinatorial genus is invariant under Serre-graph isomorphism. -/
 theorem Iso.genus_eq {Δ : SerreGraph.{w, x}} (φ : Γ.Iso Δ) : (genus Γ) = (genus Δ) := by
   rw [genus_def, genus_def, (Iso.card_Edge_eq φ), (Iso.card_V_eq φ)]
@@ -225,20 +233,25 @@ variable {Γ' : SerreGraph.{u, v}} {Γ : SerreGraph.{w, x}} {Θ : SerreGraph.{y,
 /-- The map on undirected edges induced by a Serre-graph morphism. -/
 noncomputable def Hom.toEdge (f : Γ'.Hom Γ) (e : Γ'.Edge) : Γ.Edge :=
   Γ.edge (f.mapE (Classical.choose (Γ'.edge_surjective e)))
+
 theorem Hom.toEdge_def (f : Γ'.Hom Γ) (e : Γ'.Edge) :
     (Hom.toEdge f) e = Γ.edge (f.mapE (Classical.choose (Γ'.edge_surjective e))) := by rfl
+
 @[simp, grind =] theorem Hom.toEdge_edge (f : Γ'.Hom Γ) (e : Γ'.E) :
     (Hom.toEdge f) (Γ'.edge e) = Γ.edge (f.mapE e) := by
   rcases (Γ'.edge_eq_iff _ e).mp (Classical.choose_spec (Γ'.edge_surjective (Γ'.edge e))) with
     h | h
   · rw [Hom.toEdge_def, h]
   · rw [Hom.toEdge_def, h, f.map_rev, Γ.edge_rev]
+
 @[simp, grind =] theorem Hom.toEdge_id (Γ : SerreGraph.{u, v}) :
     Hom.toEdge (TauCeti.SerreGraph.Hom.id Γ) = _root_.id := by
   ext e; obtain ⟨d, rfl⟩ := Γ.edge_surjective e; simp
+
 @[simp, grind =] theorem Hom.toEdge_comp (g : Γ.Hom Θ) (f : Γ'.Hom Γ) :
     Hom.toEdge (TauCeti.SerreGraph.Hom.comp g f) = Hom.toEdge g ∘ Hom.toEdge f := by
   ext e; obtain ⟨d, rfl⟩ := Γ'.edge_surjective e; simp
+
 @[simp, grind =] theorem Hom.edgeEnds_toEdge (f : Γ'.Hom Γ) (e : Γ'.Edge) :
     Γ.edgeEnds ((Hom.toEdge f) e) = Sym2.map f.mapV (Γ'.edgeEnds e) := by
   obtain ⟨d, rfl⟩ := Γ'.edge_surjective e; simp
@@ -287,8 +300,10 @@ theorem Hom.isHarmonic_iff [Finite Γ'.V] [Finite Γ'.E] (f : Γ'.Hom Γ) (deg :
 /-- A morphism `f : Γ'.Hom Γ` is *free harmonic* if it is harmonic with local degree `1`. -/
 def Hom.IsFreeHarmonic [Finite Γ'.V] [Finite Γ'.E] (f : Γ'.Hom Γ) : Prop :=
   (Hom.IsHarmonic f) (fun _ ↦ 1)
+
 theorem Hom.isFreeHarmonic_def [Finite Γ'.V] [Finite Γ'.E] (f : Γ'.Hom Γ) :
     (Hom.IsFreeHarmonic f) = (Hom.IsHarmonic f) (fun _ ↦ 1) := by rfl
+
 @[simp, grind =] theorem Hom.isFreeHarmonic_iff [Finite Γ'.V] [Finite Γ'.E] (f : Γ'.Hom Γ) :
     (Hom.IsFreeHarmonic f) ↔ (Hom.IsHarmonic f) (fun _ ↦ 1) := by exact Iff.rfl
 
@@ -418,15 +433,19 @@ variable {Γ : SerreGraph.{u, v}} {G : Type w} [Group G]
 /-- The induced action of a Serre-graph automorphism on undirected edges `Γ.Edge`. -/
 noncomputable def smulEdge (φ : Γ.Aut) (e : Γ.Edge) : Γ.Edge :=
   Γ.edge (φ • Classical.choose (Γ.edge_surjective e))
+
 theorem smulEdge_def (φ : Γ.Aut) (e : Γ.Edge) :
     smulEdge φ e = Γ.edge (φ • Classical.choose (Γ.edge_surjective e)) := by rfl
+
 @[simp, grind =] theorem smulEdge_edge (φ : Γ.Aut) (d : Γ.E) :
     smulEdge φ (Γ.edge d) = Γ.edge (φ • d) := by
   rcases (Γ.edge_eq_iff _ d).mp (Classical.choose_spec (Γ.edge_surjective (Γ.edge d))) with h | h
   · rw [smulEdge_def, h]
   · rw [smulEdge_def, h, ← Aut.rev_smul, Γ.edge_rev]
+
 @[simp, grind =] theorem smulEdge_one (e : Γ.Edge) : smulEdge (1 : Γ.Aut) e = e := by
   obtain ⟨d, rfl⟩ := Γ.edge_surjective e; simp
+
 @[simp, grind =] theorem smulEdge_mul (φ ψ : Γ.Aut) (e : Γ.Edge) :
     smulEdge (φ * ψ) e = smulEdge φ (smulEdge ψ e) := by
   obtain ⟨d, rfl⟩ := Γ.edge_surjective e; simp [mul_smul]
@@ -436,14 +455,17 @@ noncomputable scoped instance instMulActionAutEdge : MulAction Γ.Aut Γ.Edge wh
   smul := smulEdge; one_smul := smulEdge_one; mul_smul := smulEdge_mul
 
 theorem smul_edge_def (φ : Γ.Aut) (e : Γ.Edge) : φ • e = smulEdge φ e := by rfl
+
 @[scoped simp, scoped grind =] theorem smul_edge (φ : Γ.Aut) (d : Γ.E) :
     φ • Γ.edge d = Γ.edge (φ • d) := smulEdge_edge φ d
 
 /-- The stabilizer subgroup of a vertex `v : Γ.V` under a group action `α : G →* Γ.Aut`. -/
 def vertexStabilizer (α : G →* Γ.Aut) (v : Γ.V) : Subgroup G :=
   @MulAction.stabilizer G Γ.V inferInstance (MulAction.compHom Γ.V α) v
+
 @[simp, grind =] theorem mem_vertexStabilizer_iff (α : G →* Γ.Aut) (v : Γ.V) (g : G) :
     g ∈ (vertexStabilizer (Γ := Γ)) α v ↔ α g • v = v := by exact Iff.rfl
+
 theorem card_vertexStabilizer_eq (α : G →* Γ.Aut) (v : Γ.V) :
     Nat.card ((vertexStabilizer (Γ := Γ)) α v) = Nat.card {g : G // α g • v = v} := by rfl
 
@@ -457,15 +479,19 @@ noncomputable def vertexStabilizerEquiv (α : G →* Γ.Aut) {u v : Γ.V} {g : G
 reverse. -/
 @[expose] def IsInversionFreeAction (α : G →* Γ.Aut) : Prop :=
   ∀ (g : G) (e : Γ.E), α g • e ≠ Γ.rev e
+
 theorem isInversionFreeAction_def (α : G →* Γ.Aut) :
     IsInversionFreeAction α = ∀ (g : G) (e : Γ.E), α g • e ≠ Γ.rev e := by rfl
+
 theorem isInversionFreeAction_iff (α : G →* Γ.Aut) :
     IsInversionFreeAction α ↔ ∀ (g : G) (e : Γ.E), α g • e ≠ Γ.rev e := by exact Iff.rfl
 
 /-- A group action `α : G →* Γ.Aut` is *edge-free* if no nontrivial element fixes a dart. -/
 def IsEdgeFreeAction (α : G →* Γ.Aut) : Prop := ∀ g : G, g ≠ 1 → ∀ (e : Γ.E), α g • e ≠ e
+
 theorem isEdgeFreeAction_def (α : G →* Γ.Aut) :
     IsEdgeFreeAction α = ∀ g : G, g ≠ 1 → ∀ (e : Γ.E), α g • e ≠ e := by rfl
+
 theorem isEdgeFreeAction_iff (α : G →* Γ.Aut) :
     IsEdgeFreeAction α ↔ ∀ g : G, g ≠ 1 → ∀ (e : Γ.E), α g • e ≠ e := by exact Iff.rfl
 
@@ -481,8 +507,10 @@ theorem isEdgeFreeAction_iff_smulEdge {α : G →* Γ.Aut} (hnoInv : IsInversion
 
 /-- A group action `α : G →* Γ.Aut` is *free* if no nontrivial element fixes any vertex. -/
 def IsFreeAction (α : G →* Γ.Aut) : Prop := ∀ g : G, g ≠ 1 → ∀ (v : Γ.V), α g • v ≠ v
+
 theorem isFreeAction_def (α : G →* Γ.Aut) :
     IsFreeAction α = ∀ g : G, g ≠ 1 → ∀ (v : Γ.V), α g • v ≠ v := by rfl
+
 theorem isFreeAction_iff (α : G →* Γ.Aut) :
     IsFreeAction α ↔ ∀ g : G, g ≠ 1 → ∀ (v : Γ.V), α g • v ≠ v := by exact Iff.rfl
 
@@ -812,18 +840,21 @@ noncomputable def IsHarmonicCover.quotientIso [Finite Γ'.V] [Finite Γ'.E] [Fin
     hcov.quotientIso.equivV
       ((Γ'.quotientProj α (fun g e ↦ hcov.isInversionFreeAction g e)).mapV v') = p.mapV v' := by
   rw [quotientProj_def]; rfl
+
 @[simp, grind =] theorem IsHarmonicCover.quotientIso_equivE_mk
     [Finite Γ'.V] [Finite Γ'.E] [Finite G] {p : Γ'.Hom Γ} {deg : Γ'.V → ℕ} {α : G →* Γ'.Aut}
     (hcov : IsHarmonicCover p deg α) (e' : Γ'.E) :
     hcov.quotientIso.equivE
       ((Γ'.quotientProj α (fun g e ↦ hcov.isInversionFreeAction g e)).mapE e') = p.mapE e' := by
   rw [quotientProj_def]; rfl
+
 @[simp, grind =] theorem IsHarmonicCover.quotientIso_comp_quotientProj
     [Finite Γ'.V] [Finite Γ'.E] [Finite G] {p : Γ'.Hom Γ} {deg : Γ'.V → ℕ} {α : G →* Γ'.Aut}
     (hcov : IsHarmonicCover p deg α) :
     TauCeti.SerreGraph.Hom.comp hcov.quotientIso.toHom
         (Γ'.quotientProj α (fun g e ↦ hcov.isInversionFreeAction g e)) = p := by
   apply TauCeti.SerreGraph.Hom.ext <;> ext x <;> simp
+
 @[simp, grind =] theorem IsHarmonicCover.quotientIso_symm_comp_proj
     [Finite Γ'.V] [Finite Γ'.E] [Finite G] {p : Γ'.Hom Γ} {deg : Γ'.V → ℕ} {α : G →* Γ'.Aut}
     (hcov : IsHarmonicCover p deg α) :
@@ -875,11 +906,14 @@ theorem ext {φ ψ : HarmonicCoverIso p₁ α₁ p₂ α₂}
 @[simp, grind =] theorem mapV_equivV (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) (v : Γ₁.V) :
     p₂.mapV (φ.toIso.equivV v) = p₁.mapV v := by
   simpa using congrArg (fun f ↦ f.mapV v) φ.comm_proj
+
 @[simp, grind =] theorem mapE_equivE (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) (e : Γ₁.E) :
     p₂.mapE (φ.toIso.equivE e) = p₁.mapE e := by
   simpa using congrArg (fun f ↦ f.mapE e) φ.comm_proj
+
 @[simp, grind =] theorem equivV_smul (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) (g : G) (v : Γ₁.V) :
     φ.toIso.equivV (α₁ g • v) = α₂ g • φ.toIso.equivV v := φ.equivariantV g v
+
 @[simp, grind =] theorem equivE_smul (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) (g : G) (e : Γ₁.E) :
     φ.toIso.equivE (α₁ g • e) = α₂ g • φ.toIso.equivE e := φ.equivariantE g e
 
@@ -889,6 +923,7 @@ def refl (p : Γ₁.Hom Γ) (α : G →* Γ₁.Aut) : HarmonicCoverIso p α p α
   comm_proj := by simp
   equivariantV _ _ := by rfl
   equivariantE _ _ := by rfl
+
 @[simp, grind =] theorem refl_toIso (p : Γ₁.Hom Γ) (α : G →* Γ₁.Aut) :
     (refl p α).toIso = TauCeti.SerreGraph.Iso.refl Γ₁ := by rfl
 
@@ -913,6 +948,7 @@ def symm (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) : HarmonicCoverIso p₂ �
 
 @[simp, grind =] theorem symm_toIso (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) :
     φ.symm.toIso = φ.toIso.symm := by rfl
+
 @[simp, grind =] theorem symm_symm (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) :
     φ.symm.symm = φ := by ext <;> simp
 
@@ -935,12 +971,16 @@ def trans (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) (ψ : HarmonicCoverIso p
 
 @[simp, grind =] theorem trans_toIso (φ : HarmonicCoverIso p₁ α₁ p₂ α₂)
     (ψ : HarmonicCoverIso p₂ α₂ p₃ α₃) : (φ.trans ψ).toIso = φ.toIso.trans ψ.toIso := by rfl
+
 @[simp, grind =] theorem refl_trans (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) :
     (refl p₁ α₁).trans φ = φ := by ext <;> simp
+
 @[simp, grind =] theorem trans_refl (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) :
     φ.trans (refl p₂ α₂) = φ := by ext <;> simp
+
 @[simp, grind =] theorem self_trans_symm (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) :
     φ.trans φ.symm = refl p₁ α₁ := by ext <;> simp
+
 @[simp, grind =] theorem symm_trans_self (φ : HarmonicCoverIso p₁ α₁ p₂ α₂) :
     φ.symm.trans φ = refl p₂ α₂ := by ext <;> simp
 
@@ -1054,14 +1094,18 @@ section Witnesses
 
 /-- `bananaTwo` has finitely many vertices. -/
 instance instFiniteBananaTwoV : Finite bananaTwo.V := inferInstanceAs (Finite Bool)
+
 /-- `bananaTwo` has finitely many darts. -/
 instance instFiniteBananaTwoE : Finite bananaTwo.E := inferInstanceAs (Finite (Bool × Bool))
+
 /-- `Multiplicative (ZMod 2)` is finite. -/
 local instance instFiniteMultZModTwoDefs : Finite (Multiplicative (ZMod 2)) :=
   Finite.of_equiv (ZMod 2) Multiplicative.ofAdd
 
 @[simp, grind =] theorem bananaTwo_src (e : Bool × Bool) : bananaTwo.src e = e.1 := by rfl
+
 @[simp, grind =] theorem bananaTwo_rev (e : Bool × Bool) : bananaTwo.rev e = (!e.1, e.2) := by rfl
+
 @[simp, grind =] theorem bananaTwo_tgt (e : Bool × Bool) : bananaTwo.tgt e = !e.1 := by rfl
 
 /-- `bananaTwo` is connected. -/
@@ -1099,6 +1143,7 @@ def bananaTwoProj : bananaTwo.Hom segment where
   map_rev _ := by rfl
 
 @[simp, grind =] theorem bananaTwoProj_mapV (v : bananaTwo.V) : bananaTwoProj.mapV v = v := by rfl
+
 @[simp, grind =] theorem bananaTwoProj_mapE (e : bananaTwo.E) : bananaTwoProj.mapE e = e.1 := by rfl
 
 /-- Underlying dart permutation of `bananaTwoAction` for `g : Multiplicative (ZMod 2)`. -/
@@ -1147,7 +1192,9 @@ theorem bananaTwoAction_smul_vertex (g : Multiplicative (ZMod 2)) (v : bananaTwo
 
 /-- Swap the two parallel edges of `bananaTwo` at a dart `e`. -/
 def bananaTwoFlip (e : bananaTwo.E) : bananaTwo.E := (e.1, !e.2)
+
 @[simp, grind =] theorem bananaTwoFlip_fst (e : bananaTwo.E) : (bananaTwoFlip e).1 = e.1 := by rfl
+
 @[simp, grind =] theorem bananaTwoFlip_snd (e : bananaTwo.E) : (bananaTwoFlip e).2 = !e.2 := by rfl
 
 @[simp, grind =]

@@ -315,11 +315,14 @@ end LogLipModulus
 section OsgoodBallFlow
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 private noncomputable def dirSign (s t : ℝ) : ℝ := if s ≤ t then 1 else -1
+
 private lemma abs_dirSign (s t : ℝ) : |dirSign s t| = 1 := by unfold dirSign; split_ifs <;> norm_num
+
 private lemma hasDerivAt_dirPath (s t τ : ℝ) :
     HasDerivAt (fun r ↦ s + dirSign s t * r) (dirSign s t) τ :=
   (by simpa only [id_eq, mul_one] using (hasDerivAt_id τ).const_mul (dirSign s t) :
     HasDerivAt (fun r ↦ dirSign s t * r) (dirSign s t) τ).const_add s
+
 private lemma dirPath_mem_Icc {a b s t τ : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b)
     (hτ : τ ∈ Icc 0 |t - s|) : s + dirSign s t * τ ∈ Icc a b := by
   unfold dirSign; split_ifs with h
@@ -327,9 +330,11 @@ private lemma dirPath_mem_Icc {a b s t τ : ℝ} (hs : s ∈ Icc a b) (ht : t �
     exact ⟨by linarith [hs.1, hτ.1], by linarith [ht.2, hτ.2]⟩
   · rw [abs_of_neg (sub_neg.mpr (not_le.mp h)), neg_sub] at hτ
     exact ⟨by linarith [ht.1, hτ.2], by linarith [hs.2, hτ.1]⟩
+
 private lemma dirPath_end (s t : ℝ) : s + dirSign s t * |t - s| = t := by
   unfold dirSign; split_ifs with h <;> [rw [abs_of_nonneg (sub_nonneg.mpr h)];
     rw [abs_of_neg (sub_neg.mpr (not_le.mp h))]] <;> ring
+
 private lemma hasDerivWithinAt_primitive_Ici {g : ℝ → ℝ} {a b : ℝ}
     (hg : ContinuousOn g (Icc a b)) {r : ℝ} (hr : r ∈ Ico a b) :
     HasDerivWithinAt (fun u ↦ ∫ s in a..u, g s) (g r) (Ici r) r :=
@@ -339,6 +344,7 @@ private lemma hasDerivWithinAt_primitive_Ici {g : ℝ → ℝ} {a b : ℝ}
     ((hg.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc r).filter_mono
       (nhdsWithin_le_of_mem (Icc_mem_nhdsGT_of_mem hr)))
     ((hg r (Ico_subset_Icc_self hr)).mono_of_mem_nhdsWithin (Icc_mem_nhdsGT_of_mem hr))
+
 private lemma continuousOn_const_add_primitive {g : ℝ → ℝ} {a b δ : ℝ} (hab : a ≤ b)
     (hg : ContinuousOn g (Icc a b)) : ContinuousOn (fun r ↦ δ + ∫ s in a..r, g s) (Icc a b) :=
   continuousOn_const.add (uIcc_of_le hab ▸
@@ -670,22 +676,26 @@ theorem exists_unique_osgoodBallTrajectory (s : ℝ) {x : E} (hx : x ∈ closedB
 noncomputable def osgoodBallFlow (s t : ℝ) (x : E) : E := by
   classical exact if hx : x ∈ closedBall c R then
     (exists_unique_osgoodBallTrajectory hR hv_cont hv_lip hv_tan s hx).choose t else x
+
 @[simp, grind =] theorem osgoodBallFlow_self (s : ℝ) (x : E) :
     osgoodBallFlow hR hv_cont hv_lip hv_tan s s x = x := by
   unfold osgoodBallFlow; split_ifs with hx
   · exact (exists_unique_osgoodBallTrajectory hR hv_cont hv_lip hv_tan s hx).choose_spec.1.1
   · rfl
+
 /-- Closed-ball invariance of `osgoodBallFlow`. -/
 theorem osgoodBallFlow_mem_closedBall (s t : ℝ) {x : E} (hx : x ∈ closedBall c R) :
     osgoodBallFlow hR hv_cont hv_lip hv_tan s t x ∈ closedBall c R := by
   simpa only [osgoodBallFlow, hx, ↓reduceDIte] using
     (exists_unique_osgoodBallTrajectory hR hv_cont hv_lip hv_tan s hx).choose_spec.1.2.1 t
+
 /-- Differential equation satisfied by `osgoodBallFlow` for every `x ∈ closedBall c R`. -/
 theorem osgoodBallFlow_hasDerivAt (s t : ℝ) {x : E} (hx : x ∈ closedBall c R) :
     HasDerivAt (fun τ ↦ osgoodBallFlow hR hv_cont hv_lip hv_tan s τ x)
       (v t (osgoodBallFlow hR hv_cont hv_lip hv_tan s t x)) t := by
   simpa only [osgoodBallFlow, hx, ↓reduceDIte] using
     (exists_unique_osgoodBallTrajectory hR hv_cont hv_lip hv_tan s hx).choose_spec.1.2.2 t
+
 /-- Uniqueness characterization of `osgoodBallFlow` among trajectories in `closedBall c R`. -/
 theorem osgoodBallFlow_eq_of_hasDerivAt {s : ℝ} {x : E} {γ : ℝ → E} (hx : x ∈ closedBall c R)
     (hγ_s : γ s = x) (hγ_m : ∀ t, γ t ∈ closedBall c R) (hγ_d : ∀ t, HasDerivAt γ (v t (γ t)) t) :
@@ -694,6 +704,7 @@ theorem osgoodBallFlow_eq_of_hasDerivAt {s : ℝ} {x : E} {γ : ℝ → E} (hx :
     (fun τ ↦ osgoodBallFlow_mem_closedBall hR hv_cont hv_lip hv_tan s τ hx)
     (fun τ ↦ osgoodBallFlow_hasDerivAt hR hv_cont hv_lip hv_tan s τ hx)
     (by rw [hγ_s, osgoodBallFlow_self])) t
+
 /-- Semigroup law for `osgoodBallFlow` on `closedBall c R`. -/
 theorem osgoodBallFlow_comp (t₁ t₂ t₃ : ℝ) {x : E} (hx : x ∈ closedBall c R) :
     osgoodBallFlow hR hv_cont hv_lip hv_tan t₂ t₃
@@ -703,6 +714,7 @@ theorem osgoodBallFlow_comp (t₁ t₂ t₃ : ℝ) {x : E} (hx : x ∈ closedBal
     (osgoodBallFlow_mem_closedBall hR hv_cont hv_lip hv_tan t₁ t₂ hx) rfl
     (fun τ ↦ osgoodBallFlow_mem_closedBall hR hv_cont hv_lip hv_tan t₁ τ hx)
     (fun τ ↦ osgoodBallFlow_hasDerivAt hR hv_cont hv_lip hv_tan t₁ τ hx) t₃).symm
+
 /-- Boundary-sphere invariance of `osgoodBallFlow`. -/
 theorem osgoodBallFlow_mem_sphere (s t : ℝ) {x : E} (hx : x ∈ sphere c R) :
     osgoodBallFlow hR hv_cont hv_lip hv_tan s t x ∈ sphere c R :=
@@ -711,6 +723,7 @@ theorem osgoodBallFlow_mem_sphere (s t : ℝ) {x : E} (hx : x ∈ sphere c R) :
       (sphere_subset_closedBall hx))
     (fun τ ↦ osgoodBallFlow_hasDerivAt hR hv_cont hv_lip hv_tan s τ (sphere_subset_closedBall hx))
     (by rwa [osgoodBallFlow_self]) t
+
 /-- Open-ball invariance of `osgoodBallFlow`. -/
 theorem osgoodBallFlow_mem_ball (s t : ℝ) {x : E} (hx : x ∈ ball c R) :
     osgoodBallFlow hR hv_cont hv_lip hv_tan s t x ∈ ball c R := by
@@ -720,6 +733,7 @@ theorem osgoodBallFlow_mem_ball (s t : ℝ) {x : E} (hx : x ∈ ball c R) :
   have hb := osgoodBallFlow_mem_sphere hR hv_cont hv_lip hv_tan t s (mem_sphere.mpr heq)
   rwa [osgoodBallFlow_comp hR hv_cont hv_lip hv_tan s t s (ball_subset_closedBall hx),
     osgoodBallFlow_self, mem_sphere] at hb
+
 /-- Explicit spatial Hölder modulus for `osgoodBallFlow`. -/
 theorem norm_osgoodBallFlow_sub_le {a b s t L : ℝ} {x y : E} (hL : 0 ≤ L) (hs : s ∈ Icc a b)
     (ht : t ∈ Icc a b) (hx : x ∈ closedBall c R) (hy : y ∈ closedBall c R)
@@ -739,6 +753,7 @@ theorem norm_osgoodBallFlow_sub_le {a b s t L : ℝ} {x y : E} (hL : 0 ≤ L) (h
   simpa only [dirPath_end, sub_zero] using
     holder_bound_of_le_add_integral_logLipModulus huc (fun _ _ ↦ norm_nonneg _) hxy_pos hxy_le hL
       hineq (by simpa only [sub_zero] using hsmall) |t - s| ⟨abs_nonneg _, le_rfl⟩
+
 /-- **Joint continuity** of `osgoodBallFlow` in `(s, t, x)` on `(ℝ × ℝ) × closedBall c R`. -/
 theorem continuousOn_osgoodBallFlow :
     ContinuousOn (fun p : (ℝ × ℝ) × E ↦ osgoodBallFlow hR hv_cont hv_lip hv_tan p.1.1 p.1.2 p.2)
@@ -804,6 +819,7 @@ theorem continuousOn_osgoodBallFlow :
   rw [dist_eq_norm]
   exact ((norm_sub_le_norm_sub_add_norm_sub _ _ _).trans_lt (add_lt_add h1 h2)).trans_eq
     (add_halves ε)
+
 /-- Time-slice homeomorphism `closedBall c R ≃ₜ closedBall c R` induced by `osgoodBallFlow`. -/
 noncomputable def osgoodBallFlowHomeomorph (s t : ℝ) : closedBall c R ≃ₜ closedBall c R where
   toFun x := ⟨osgoodBallFlow hR hv_cont hv_lip hv_tan s t x.1,
@@ -820,12 +836,15 @@ noncomputable def osgoodBallFlowHomeomorph (s t : ℝ) : closedBall c R ≃ₜ c
   continuous_invFun := ((continuousOn_osgoodBallFlow hR hv_cont hv_lip hv_tan).comp_continuous
     ((continuous_const (y := (t, s))).prodMk continuous_subtype_val)
     fun x ↦ ⟨⟨mem_univ _, mem_univ _⟩, x.2⟩).subtype_mk _
+
 @[simp, grind =] theorem osgoodBallFlowHomeomorph_apply (s t : ℝ) (x : closedBall c R) :
     (osgoodBallFlowHomeomorph hR hv_cont hv_lip hv_tan s t x : E) =
       osgoodBallFlow hR hv_cont hv_lip hv_tan s t x.1 := rfl
+
 @[simp, grind =] theorem osgoodBallFlowHomeomorph_symm_apply (s t : ℝ) (x : closedBall c R) :
     ((osgoodBallFlowHomeomorph hR hv_cont hv_lip hv_tan s t).symm x : E) =
       osgoodBallFlow hR hv_cont hv_lip hv_tan t s x.1 := rfl
+
 /-- **Existence and uniqueness of the global Osgood flow on `closedBall c R`.** -/
 theorem exists_unique_osgoodBallFlow :
     ∃ Φ : ℝ → ℝ → E → E, (∀ s x, Φ s s x = x) ∧
@@ -860,6 +879,7 @@ private lemma le_gronwall_of_hasDerivWithinAt {f f' : ℝ → ℝ} {a b K ε : �
   le_gronwallBound_of_liminf_deriv_right_le hf (fun t ht _ hr ↦ by
     simpa only [slope_def_field, div_eq_inv_mul] using (hf' t ht).liminf_right_slope_le hr)
     le_rfl hle
+
 /-- **Exact affine differential Grönwall inequality.** -/
 theorem le_affine_gronwall {f f' : ℝ → ℝ} {a b c C : ℝ} (hc : 0 < c)
     (hf : ContinuousOn f (Icc a b)) (hf' : ∀ t ∈ Ico a b, HasDerivWithinAt f (f' t) (Ici t) t)
@@ -867,6 +887,7 @@ theorem le_affine_gronwall {f f' : ℝ → ℝ} {a b c C : ℝ} (hc : 0 < c)
     ∀ t ∈ Icc a b, f t ≤ (f a + C / c) * Real.exp (c * (t - a)) - C / c := fun t ht ↦ by
   have h := le_gronwall_of_hasDerivWithinAt hf hf' hle t ht
   rw [gronwallBound_of_K_ne_0 hc.ne'] at h; linarith
+
 /-- **Unified 1D log-Lipschitz ODE comparison principle on `[a, b]`.** -/
 theorem le_of_deriv_le_of_le_deriv_of_logLip {g : ℝ → ℝ → ℝ} {x x' y y' : ℝ → ℝ} {a b L : ℝ}
     (hL : 0 ≤ L) (hg_lip : ∀ t ∈ Ico a b, ∀ u v : ℝ, |g t u - g t v| ≤ L * logLipModulus |u - v|)
@@ -907,6 +928,7 @@ theorem le_of_deriv_le_of_le_deriv_of_logLip {g : ℝ → ℝ → ℝ} {x x' y y
   exact fun t ht ↦ sub_nonpos.mp ((le_max_left (d t) 0).trans
     (ODE.eq_zero_of_le_integral_mul_osgood isOsgoodModulus_logLipModulus hφ_c
       (fun _ _ ↦ le_max_right _ _) continuousOn_const (fun _ _ ↦ hL) hint_le t ht).le)
+
 /-- **1D log-Lipschitz ODE comparison (subsolution vs. solution).** -/
 theorem le_of_deriv_le_of_logLip {g : ℝ → ℝ → ℝ} {x x' y : ℝ → ℝ} {a b L : ℝ} (hL : 0 ≤ L)
     (hg_lip : ∀ t ∈ Ico a b, ∀ u v : ℝ, |g t u - g t v| ≤ L * logLipModulus |u - v|)
@@ -914,6 +936,7 @@ theorem le_of_deriv_le_of_logLip {g : ℝ → ℝ → ℝ} {x x' y : ℝ → ℝ
     (hy : ContinuousOn y (Icc a b)) (hy' : ∀ t ∈ Ico a b, HasDerivWithinAt y (g t (y t)) (Ici t) t)
     (hx_le : ∀ t ∈ Ico a b, x' t ≤ g t (x t)) (ha : x a ≤ y a) : ∀ t ∈ Icc a b, x t ≤ y t :=
   le_of_deriv_le_of_le_deriv_of_logLip hL hg_lip hx hx' hy hy' hx_le (fun _ _ ↦ le_rfl) ha
+
 /-- **1D log-Lipschitz ODE comparison (solution vs. supersolution).** -/
 theorem le_of_le_deriv_of_logLip {g : ℝ → ℝ → ℝ} {x y y' : ℝ → ℝ} {a b L : ℝ} (hL : 0 ≤ L)
     (hg_lip : ∀ t ∈ Ico a b, ∀ u v : ℝ, |g t u - g t v| ≤ L * logLipModulus |u - v|)
@@ -921,6 +944,7 @@ theorem le_of_le_deriv_of_logLip {g : ℝ → ℝ → ℝ} {x y y' : ℝ → ℝ
     (hy : ContinuousOn y (Icc a b)) (hy' : ∀ t ∈ Ico a b, HasDerivWithinAt y (y' t) (Ici t) t)
     (hy_ge : ∀ t ∈ Ico a b, g t (y t) ≤ y' t) (ha : x a ≤ y a) : ∀ t ∈ Icc a b, x t ≤ y t :=
   le_of_deriv_le_of_le_deriv_of_logLip hL hg_lip hx hx' hy hy' (fun _ _ ↦ le_rfl) hy_ge ha
+
 /-- **Super-exponential lower barrier.** -/
 theorem superexp_lower_bound_of_deriv_ge {y y' : ℝ → ℝ} {a b c : ℝ}
     (hy : ContinuousOn y (Icc a b)) (hy_pos : ∀ t ∈ Icc a b, 0 < y t)
@@ -934,6 +958,7 @@ theorem superexp_lower_bound_of_deriv_ge {y y' : ℝ → ℝ} {a b c : ℝ}
   rw [gronwallBound_ε0] at h
   simpa only [Real.exp_log (hy_pos t ht)] using
     Real.exp_le_exp.mpr (show Real.log (y a) * Real.exp (-c * (t - a)) ≤ Real.log (y t) by linarith)
+
 /-- **Super-exponential upper barrier.** -/
 theorem superexp_upper_bound_of_deriv_le {y y' : ℝ → ℝ} {a b c : ℝ}
     (hy : ContinuousOn y (Icc a b)) (hy_pos : ∀ t ∈ Icc a b, 0 < y t)
@@ -960,6 +985,7 @@ theorem affine_gronwall_eq_witness {c : ℝ} (hc : 0 < c) (C f₀ a : ℝ) :
     simpa using ((hasDerivAt_id t).sub_const a).const_mul c
   exact ((h1.exp.const_mul (f₀ + C / c)).sub_const (C / c)).congr_deriv
     (by dsimp [f]; field_simp [hc.ne']; ring)
+
 /-- **Negative sharpness witness for `PlanarEuler.le_affine_gronwall` without the `1 / c` factor.**
 For `c = 1 / 8`, `C = 2`, `f₀ = -3`, and `t = 8`, `(f 0 + C) * Real.exp (c * 8) < f 8`. -/
 theorem affine_gronwall_without_inv_c_counterexample :

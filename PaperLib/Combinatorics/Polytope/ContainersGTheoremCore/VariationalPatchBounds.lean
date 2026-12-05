@@ -51,7 +51,9 @@ lozenge fractions while preserving `lozengeSurfaceTension`. -/
 def swapSlope (p : ℝ × ℝ) : ℝ × ℝ := (1 - (p.1 + p.2), p.2)
 
 @[simp, grind =] theorem swapSlope_fst (p : ℝ × ℝ) : (swapSlope p).1 = 1 - (p.1 + p.2) := by rfl
+
 @[simp, grind =] theorem swapSlope_snd (p : ℝ × ℝ) : (swapSlope p).2 = p.2 := by rfl
+
 @[simp, grind =] theorem swapSlope_involutive (p : ℝ × ℝ) : swapSlope (swapSlope p) = p := by
   ext <;> simp [swapSlope]; ring
 
@@ -106,6 +108,7 @@ theorem card_finset_card_le_div_pow (L m : ℕ) {x : ℝ} (hx0 : 0 < x) (hx1 : x
     _ ≤ ∑ A : Finset (Fin L), x ^ A.card :=
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦ by positivity
     _ = (1 + x) ^ L := hpow
+
 private lemma card_monotone_steps_le (L m : ℕ) {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1) :
     Nat.card {f : Fin (L + 1) → ℤ // f 0 = 0 ∧
       (∀ i : Fin L, f i.succ - f i.castSucc = 0 ∨ f i.succ - f i.castSucc = 1) ∧
@@ -173,6 +176,7 @@ private def torusHStep {N : ℕ} (M : TorusDimerCovering N) (u : ℤ × ℤ) : �
 private def torusVStep {N : ℕ} (M : TorusDimerCovering N) (u : ℤ × ℤ) : ℤ :=
   let w : ZMod N × ZMod N := ((u.1 : ZMod N), ((u.2 + 1 : ℤ) : ZMod N))
   if M.perm w = (w.1 - 1, w.2 - 1) then -1 else 0
+
 private lemma torusStep_zero_curl {N : ℕ} (hN : 2 ≤ N) (M : TorusDimerCovering N)
     (u : ℤ × ℤ) :
     torusHStep M u + torusVStep M (u.1 + 1, u.2) =
@@ -223,7 +227,9 @@ private lemma torusStep_zero_curl {N : ℕ} (hN : 2 ≤ N) (M : TorusDimerCoveri
 private def intLineSum (f : ℤ → ℤ) (k : ℤ) : ℤ :=
   if 0 ≤ k then ∑ i ∈ Finset.range k.toNat, f (i : ℤ)
   else -∑ i ∈ Finset.range (-k).toNat, f (k + (i : ℤ))
+
 private lemma intLineSum_zero (f : ℤ → ℤ) : intLineSum f 0 = 0 := by simp [intLineSum]
+
 private lemma intLineSum_add_one (f : ℤ → ℤ) (k : ℤ) :
     intLineSum f (k + 1) - intLineSum f k = f k := by
   unfold intLineSum
@@ -251,6 +257,7 @@ def torusUnwrapHeight {N : ℕ} (M : TorusDimerCovering N) (u : ℤ × ℤ) : �
 @[simp, grind =] theorem torusUnwrapHeight_zero {N : ℕ} (M : TorusDimerCovering N) :
     torusUnwrapHeight M (0, 0) = 0 := by
   simp [torusUnwrapHeight, intLineSum_zero]
+
 private lemma torusUnwrapHeight_step_fst {N : ℕ} (hN : 2 ≤ N)
     (M : TorusDimerCovering N) (u : ℤ × ℤ) :
     torusUnwrapHeight M (u.1 + 1, u.2) - torusUnwrapHeight M u = torusHStep M u := by
@@ -272,6 +279,7 @@ private lemma torusUnwrapHeight_step_fst {N : ℕ} (hN : 2 ≤ N)
     · have := hstep (-(n : ℤ) - 1); rw [show -(n : ℤ) - 1 + 1 = -(n : ℤ) by omega] at this; linarith
   have hfst := intLineSum_add_one (fun i ↦ torusHStep M (i, 0)) x
   dsimp only [torusUnwrapHeight]; linarith
+
 private lemma torusUnwrapHeight_step_snd {N : ℕ}
     (M : TorusDimerCovering N) (u : ℤ × ℤ) :
     torusUnwrapHeight M (u.1, u.2 + 1) - torusUnwrapHeight M u = torusVStep M u := by
@@ -297,12 +305,14 @@ theorem isDiscreteHeightOn_torusUnwrapHeight {N : ℕ} (hN : 2 ≤ N)
       show torusUnwrapHeight M (v.1 + 1, v.2 + 1) - torusUnwrapHeight M v =
         torusHStep M v + torusVStep M (v.1 + 1, v.2) by linarith]
     exact (torusStep_zero_curl hN M v).2
+
 private lemma sum_zmod_eq_range {N : ℕ} [NeZero N] (f : ZMod N → ℤ) :
     ∑ x : ZMod N, f x = ∑ i ∈ Finset.range N, f (i : ZMod N) := by
   let eN : ZMod N ≃ Fin N := ⟨fun x ↦ ⟨x.val, x.val_lt⟩, fun k ↦ (k.val : ZMod N),
     fun x ↦ ZMod.natCast_zmod_val x, fun k ↦ Fin.ext (ZMod.val_natCast_of_lt k.isLt)⟩
   exact (Fintype.sum_equiv eN f (fun k : Fin N ↦ f (k.val : ZMod N)) fun x ↦ by simp [eN]).trans
     (Fin.sum_univ_eq_sum_range (fun i ↦ f (i : ZMod N)) N)
+
 private lemma sum_torusHStep_eq {N : ℕ} [NeZero N] (hN : 2 ≤ N) (M : TorusDimerCovering N) :
     ∑ j ∈ Finset.range N, ∑ i ∈ Finset.range N, torusHStep M ((i : ℤ), (j : ℤ)) =
       ((typeICount M + typeIICount M : ℕ) : ℤ) := by
@@ -326,6 +336,7 @@ private lemma sum_torusHStep_eq {N : ℕ} [NeZero N] (hN : 2 ≤ N) (M : TorusDi
         ext w; simp [em'], Finset.card_univ, Fintype.card_prod, ZMod.card, sq]
   exact_mod_cast (show (Finset.univ.filter fun w : ZMod N × ZMod N ↦ M.perm w ≠ w).card =
     typeICount M + typeIICount M by omega)
+
 private lemma sum_torusVStep_eq {N : ℕ} [NeZero N] (M : TorusDimerCovering N) :
     ∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, torusVStep M ((i : ℤ), (j : ℤ)) =
       -((typeIICount M : ℕ) : ℤ) := by

@@ -71,6 +71,7 @@ def HasPolynomialVolumeGrowth (G : SimpleGraph V) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∃ d : ℕ, ∀ (x : V) (n : ℕ), 1 ≤ n →
     (G.vertexMetricBall n x).Finite ∧
       ((G.vertexMetricBall n x).ncard : ℝ) ≤ C * (n : ℝ) ^ d
+
 /-- Unfolding identity for `SimpleGraph.HasPolynomialVolumeGrowth`. -/
 theorem hasPolynomialVolumeGrowth_def (G : SimpleGraph V) :
     G.HasPolynomialVolumeGrowth =

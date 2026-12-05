@@ -441,6 +441,7 @@ theorem rogersRamanujanCore_def (q : R) : rogersRamanujanCore q =
     { h := 0, s := Stream'.Seq.ofStream fun n ↦ if n = 0 then ⟨1, 1⟩ else ⟨q ^ n, 1⟩ } := rfl
 
 @[simp, grind =] theorem rogersRamanujanCore_h (q : R) : (rogersRamanujanCore q).h = 0 := rfl
+
 @[simp, grind =] theorem rogersRamanujanCore_s_get? (q : R) (n : ℕ) :
     (rogersRamanujanCore q).s.get? n = some ⟨q ^ n, 1⟩ := by
   cases n with | zero => rw [pow_zero]; rfl | succ _ => rfl
@@ -456,8 +457,10 @@ theorem rogersRamanujan_def (x q : R) : rogersRamanujan x q =
     { h := 0, s := Stream'.Seq.ofStream fun n ↦ if n = 0 then ⟨x, 1⟩ else ⟨q ^ n, 1⟩ } := rfl
 
 @[simp, grind =] theorem rogersRamanujan_h (x q : R) : (rogersRamanujan x q).h = 0 := rfl
+
 @[simp, grind =] theorem rogersRamanujan_s_get?_zero (x q : R) :
     (rogersRamanujan x q).s.get? 0 = some ⟨x, 1⟩ := rfl
+
 @[simp, grind =] theorem rogersRamanujan_s_get?_succ (x q : R) (n : ℕ) :
     (rogersRamanujan x q).s.get? (n + 1) = some ⟨q ^ (n + 1), 1⟩ := rfl
 
@@ -481,10 +484,13 @@ theorem rogersRamanujanDen_def (q : R) (m : ℕ) : rogersRamanujanDen q m =
 
 @[simp, grind =] theorem rogersRamanujanNum_zero (q : R) : rogersRamanujanNum q 0 = 1 := by
   simp [rogersRamanujanNum_def]
+
 @[simp, grind =] theorem rogersRamanujanNum_one (q : R) : rogersRamanujanNum q 1 = 1 := by
   simp [rogersRamanujanNum_def, Finset.sum_range_succ]
+
 @[simp, grind =] theorem rogersRamanujanDen_zero (q : R) : rogersRamanujanDen q 0 = 1 := by
   simp [rogersRamanujanDen_def]
+
 @[simp, grind =] theorem rogersRamanujanDen_one (q : R) : rogersRamanujanDen q 1 = 1 + q := by
   simp [rogersRamanujanDen_def, Finset.sum_range_succ]
 
@@ -772,6 +778,7 @@ theorem fifthRoot_def (q : ℝ) :
     fifthRoot q = if 0 ≤ q then q ^ ((1 : ℝ) / 5) else -((-q) ^ ((1 : ℝ) / 5)) := rfl
 
 @[simp, grind =] theorem fifthRoot_zero : fifthRoot 0 = 0 := by simp [fifthRoot_def]
+
 @[simp, grind =] theorem fifthRoot_one : fifthRoot 1 = 1 := by simp [fifthRoot_def]
 
 /-- For $q \ge 0$, `Real.fifthRoot q` coincides with `q ^ ((1 : ℝ) / 5)`. -/

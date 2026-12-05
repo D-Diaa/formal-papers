@@ -678,10 +678,12 @@ private theorem hodgeProj_of_harm {α : SmoothForm I M ℝ k} (h : α ∈ harmon
     hodgeHarmonicProj o hkl hd α = α ∧ hodgeExactProj o hkl hd α = 0 ∧
       hodgeCoexactProj o hkl hd α = 0 :=
   hodgeProj_eq_of_decomp o hkl hd h (zero_mem _) (zero_mem _) (by rw [add_zero, add_zero])
+
 private theorem hodgeProj_of_ex {α : SmoothForm I M ℝ k} (h : α ∈ exactForms I M k) :
     hodgeHarmonicProj o hkl hd α = 0 ∧ hodgeExactProj o hkl hd α = α ∧
       hodgeCoexactProj o hkl hd α = 0 :=
   hodgeProj_eq_of_decomp o hkl hd (zero_mem _) h (zero_mem _) (by rw [zero_add, add_zero])
+
 private theorem hodgeProj_of_coex {α : SmoothForm I M ℝ k} (h : α ∈ coexactForms o hkl) :
     hodgeHarmonicProj o hkl hd α = 0 ∧ hodgeExactProj o hkl hd α = 0 ∧
       hodgeCoexactProj o hkl hd α = α :=

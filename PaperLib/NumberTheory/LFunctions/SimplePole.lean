@@ -55,9 +55,11 @@ private lemma multiset_map_abs_le_sum {α : Type*} (m : Multiset α) (f : α →
     (hx : x ∈ m) : |f x| ≤ (m.map fun y ↦ |f y|).sum :=
   Multiset.single_le_sum (fun _ h ↦ by rcases Multiset.mem_map.mp h with ⟨_, _, rfl⟩; positivity)
     (|f x|) (Multiset.mem_map_of_mem (fun y ↦ |f y|) hx)
+
 private lemma multiset_map_abs_sum_nonneg {α : Type*} (m : Multiset α) (f : α → ℝ) :
     0 ≤ (m.map fun y ↦ |f y|).sum :=
   Multiset.sum_nonneg fun _ h ↦ by rcases Multiset.mem_map.mp h with ⟨_, _, rfl⟩; positivity
+
 private lemma multiset_prod_norm_bounds {α : Type*} (m : Multiset α) (f : α → ℂ) (lo hi : ℝ)
     (hlo : 0 ≤ lo) (hbd : ∀ x ∈ m, lo ≤ ‖f x‖ ∧ ‖f x‖ ≤ hi) :
     lo ^ m.card ≤ ‖(m.map f).prod‖ ∧ ‖(m.map f).prod‖ ≤ hi ^ m.card := by
@@ -69,6 +71,7 @@ private lemma multiset_prod_norm_bounds {α : Type*} (m : Multiset α) (f : α �
     have ihm := ih fun y hy ↦ hbd y (Multiset.mem_cons_of_mem hy)
     exact ⟨mul_le_mul hx.1 ihm.1 (pow_nonneg hlo _) (norm_nonneg _),
       mul_le_mul hx.2 ihm.2 (norm_nonneg _) ((norm_nonneg _).trans hx.2)⟩
+
 private lemma rpow_add_le_const_mul {t y e : ℝ} (ht : 4 ≤ |t|) (hy : |y| ≤ |t| / 2) :
     (2 : ℝ) ^ (-|e|) * |t| ^ e ≤ |t + y| ^ e ∧ |t + y| ^ e ≤ (2 : ℝ) ^ (|e|) * |t| ^ e := by
   have htpos : 0 < |t| := by linarith
@@ -240,9 +243,11 @@ namespace AnalyticLFunctionData
 private noncomputable def abscissaMargin (d : AnalyticLFunctionData) : ℝ :=
   (∑ p ∈ d.polarOrder.support, |p.re|) + (d.gammaR.map fun μ ↦ |μ.re|).sum +
     (d.gammaC.map fun ν ↦ |ν.re|).sum
+
 private lemma abscissaMargin_nonneg (d : AnalyticLFunctionData) : 0 ≤ d.abscissaMargin :=
   add_nonneg (add_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
     (multiset_map_abs_sum_nonneg _ _)) (multiset_map_abs_sum_nonneg _ _)
+
 private lemma abscissaMargin_dual (d : AnalyticLFunctionData) :
     d.dual.abscissaMargin = d.abscissaMargin := by
   have hsupp : d.dual.polarOrder.support =
@@ -251,6 +256,7 @@ private lemma abscissaMargin_dual (d : AnalyticLFunctionData) :
       dual_polarOrder_apply]
     exact ⟨fun h ↦ ⟨conj p, by simpa using h, by simp⟩, by rintro ⟨q, hq, rfl⟩; simpa using hq⟩
   simp [abscissaMargin, hsupp, dual_gammaR, dual_gammaC, Multiset.map_map]
+
 private lemma pole_gamma_abscissa_free (d : AnalyticLFunctionData) {z : ℂ}
     (hz : d.abscissaMargin + 1 < z.re) : d.polarOrder z = 0 ∧ d.gammaFactor z ≠ 0 := by
   have hmR := multiset_map_abs_sum_nonneg d.gammaR Complex.re
@@ -273,6 +279,7 @@ private lemma pole_gamma_abscissa_free (d : AnalyticLFunctionData) {z : ℂ}
     have := multiset_map_abs_le_sum d.gammaC Complex.re hν
     simp only [add_re, neg_re, natCast_re] at hre
     linarith [neg_abs_le ν.re, Nat.cast_nonneg (α := ℝ) n]
+
 private lemma norm_lFunction_fe {d : AnalyticLFunctionData} (hM : d.HasMeromorphicContinuation)
     (hF : d.HasFunctionalEquation) {s : ℂ} (hp : d.polarOrder s = 0)
     (hγ : d.dual.gammaFactor (1 - s) ≠ 0) :
@@ -287,6 +294,7 @@ private lemma norm_lFunction_fe {d : AnalyticLFunctionData} (hM : d.HasMeromorph
       d.rootNumber * ((d.conductor : ℕ) : ℂ) ^ ((1 : ℂ) / 2 - s) *
         (d.invGammaFactor s * d.dual.gammaFactor (1 - s)) * lFunction d.dual (1 - s) by ring,
     norm_mul, norm_mul, norm_mul, hF.norm_rootNumber, one_mul, hN]
+
 private lemma lFunction_eq_one_add_cpow_of_forall_three_le {d : AnalyticLFunctionData}
     (hD : d.HasDirichletAgreement) (hM : d.HasMeromorphicContinuation)
     (hzero : ∀ n : ℕ, 3 ≤ n → d.coeff n = 0) (s : ℂ) :
@@ -392,10 +400,12 @@ theorem hasAtMostSimplePoleAtOne_def (d : AnalyticLFunctionData) :
     d.HasAtMostSimplePoleAtOne =
       ((∀ p : ℂ, p ≠ 1 → AnalyticAt ℂ (lFunction d) p) ∧
         -1 ≤ meromorphicOrderAt (lFunction d) 1) := rfl
+
 @[grind =] theorem hasAtMostSimplePoleAtOne_iff (d : AnalyticLFunctionData) :
     d.HasAtMostSimplePoleAtOne ↔
       (∀ p : ℂ, p ≠ 1 → AnalyticAt ℂ (lFunction d) p) ∧ -1 ≤ meromorphicOrderAt (lFunction d) 1 :=
   Iff.rfl
+
 /-- Off-zero equivalence preserves `HasAtMostSimplePoleAtOne`. -/
 theorem EqOffZero.hasAtMostSimplePoleAtOne_iff {d e : AnalyticLFunctionData} (h : d.EqOffZero e) :
     d.HasAtMostSimplePoleAtOne ↔ e.HasAtMostSimplePoleAtOne := by
@@ -429,20 +439,24 @@ noncomputable def residueAtOne (d : AnalyticLFunctionData) : ℂ :=
 /-- Definitional expansion of `AnalyticLFunctionData.residueAtOne`. -/
 theorem residueAtOne_def (d : AnalyticLFunctionData) :
     d.residueAtOne = TauCeti.Contour.residue (lFunction d) 1 := rfl
+
 /-- Off-zero equivalence preserves `residueAtOne`. -/
 theorem EqOffZero.residueAtOne_eq {d e : AnalyticLFunctionData} (h : d.EqOffZero e) :
     d.residueAtOne = e.residueAtOne := by
   rw [residueAtOne_def, residueAtOne_def, PaperLib.LSeries.EqOffZero.lFunction_eq h]
+
 /-- If `d.lFunction` is analytic at `1`, then `d.residueAtOne = 0`. -/
 theorem residueAtOne_eq_zero_of_analyticAt {d : AnalyticLFunctionData}
     (ha : AnalyticAt ℂ (lFunction d) 1) : d.residueAtOne = 0 :=
   TauCeti.Contour.residue_eq_zero_of_analyticAt ha
+
 /-- Under `HasMeromorphicContinuation`, if `d.polarOrder 1 = 0`, then `d.residueAtOne = 0`. -/
 theorem HasMeromorphicContinuation.residueAtOne_eq_zero_of_polarOrder_one_eq_zero
     {d : AnalyticLFunctionData} (hM : d.HasMeromorphicContinuation) (hp : d.polarOrder 1 = 0) :
     d.residueAtOne = 0 :=
   residueAtOne_eq_zero_of_analyticAt
     (PaperLib.LSeries.HasMeromorphicContinuation.analyticAt_lFunction_of_polarOrder_eq_zero hM hp)
+
 /-- Under `HasAtMostSimplePoleAtOne`, `(s - 1) * d.lFunction s → d.residueAtOne` along `𝓝[≠] 1`. -/
 theorem HasAtMostSimplePoleAtOne.tendsto_sub_one_mul_lFunction {d : AnalyticLFunctionData}
     (hP : d.HasAtMostSimplePoleAtOne) :
@@ -788,6 +802,7 @@ theorem HasAtMostSimplePoleAtOne.hasVerticalStripGrowth_lFunction
   rw [PaperLib.LSeries.HasMeromorphicContinuation.lFunction_apply_of_polarOrder_eq_zero
     hasMeromorphicContinuation_one (by simp)]
   simp
+
 /-- Legendre duplication splitting preserves the uncompleted $L$-function on all of `ℂ`. -/
 @[simp, grind =] theorem lFunction_legendreSplit (d : AnalyticLFunctionData) :
     lFunction d.legendreSplit = lFunction d := by simp [lFunction_def]
@@ -882,12 +897,14 @@ theorem HasAtMostSimplePoleAtOne.mul_of_residueAtOne_right_eq_zero {d₁ d₂ : 
   ⟨fun p hp ↦ analyticAt_lFunction_mul h₁ h₂ (hP₁.1 p hp) (hP₂.1 p hp),
     TauCeti.Contour.neg_one_le_meromorphicOrderAt_of_tendsto_sub_mul
       (tendsto_sub_one_mul_lFunction_mul h₁ h₂ hP₁ hP₂ hr₂)⟩
+
 /-- Closure of `HasAtMostSimplePoleAtOne` on `d₁ * d₂` when `d₁.residueAtOne = 0`. -/
 theorem HasAtMostSimplePoleAtOne.mul_of_residueAtOne_left_eq_zero {d₁ d₂ : AnalyticLFunctionData}
     (h₁ : d₁.HasMeromorphicContinuation) (h₂ : d₂.HasMeromorphicContinuation)
     (hP₁ : d₁.HasAtMostSimplePoleAtOne) (hP₂ : d₂.HasAtMostSimplePoleAtOne)
     (hr₁ : d₁.residueAtOne = 0) : (d₁ * d₂).HasAtMostSimplePoleAtOne :=
   mul_comm d₂ d₁ ▸ HasAtMostSimplePoleAtOne.mul_of_residueAtOne_right_eq_zero h₂ h₁ hP₂ hP₁ hr₁
+
 /-- Product residue `(d₁ * d₂).residueAtOne = d₁.residueAtOne * d₂.lFunction 1` when
 `d₂.residueAtOne = 0`. -/
 theorem HasAtMostSimplePoleAtOne.residueAtOne_mul_of_right_eq_zero {d₁ d₂ : AnalyticLFunctionData}
@@ -896,6 +913,7 @@ theorem HasAtMostSimplePoleAtOne.residueAtOne_mul_of_right_eq_zero {d₁ d₂ : 
     (hr₂ : d₂.residueAtOne = 0) : (d₁ * d₂).residueAtOne = d₁.residueAtOne * lFunction d₂ 1 :=
   TauCeti.Contour.residue_eq_of_tendsto_sub_mul (meromorphic_lFunction (d₁ * d₂) 1)
     (tendsto_sub_one_mul_lFunction_mul h₁ h₂ hP₁ hP₂ hr₂)
+
 /-- Product residue `(d₁ * d₂).residueAtOne = d₁.lFunction 1 * d₂.residueAtOne` when
 `d₁.residueAtOne = 0`. -/
 theorem HasAtMostSimplePoleAtOne.residueAtOne_mul_of_left_eq_zero {d₁ d₂ : AnalyticLFunctionData}
@@ -904,6 +922,7 @@ theorem HasAtMostSimplePoleAtOne.residueAtOne_mul_of_left_eq_zero {d₁ d₂ : A
     (hr₁ : d₁.residueAtOne = 0) : (d₁ * d₂).residueAtOne = lFunction d₁ 1 * d₂.residueAtOne := by
   rw [mul_comm d₁ d₂, HasAtMostSimplePoleAtOne.residueAtOne_mul_of_right_eq_zero h₂ h₁ hP₂ hP₁ hr₁,
     mul_comm]
+
 /-- Vanishing of `(d₁ * d₂).residueAtOne` when both factors have vanishing residue at `s = 1`. -/
 theorem HasAtMostSimplePoleAtOne.residueAtOne_mul_eq_zero {d₁ d₂ : AnalyticLFunctionData}
     (h₁ : d₁.HasMeromorphicContinuation) (h₂ : d₂.HasMeromorphicContinuation)
@@ -921,10 +940,14 @@ noncomputable def powPos (d : AnalyticLFunctionData) : ℕ → AnalyticLFunction
 theorem powPos_def (d : AnalyticLFunctionData) (r : ℕ) :
     d.powPos r = match r with | 0 => d | 1 => d | m + 2 => d.powPos (m + 1) * d := by
   cases r with | zero => rfl | succ m => cases m <;> rfl
+
 @[simp, grind =] theorem powPos_zero (d : AnalyticLFunctionData) : d.powPos 0 = d := rfl
+
 @[simp, grind =] theorem powPos_one (d : AnalyticLFunctionData) : d.powPos 1 = d := rfl
+
 @[simp, grind =] theorem powPos_add_two (d : AnalyticLFunctionData) (r : ℕ) :
     d.powPos (r + 2) = d.powPos (r + 1) * d := rfl
+
 /-- For `1 ≤ r`, `d.powPos (r + 1) = d.powPos r * d`. -/
 theorem powPos_add_one (d : AnalyticLFunctionData) {r : ℕ} (hr : 1 ≤ r) :
     d.powPos (r + 1) = d.powPos r * d := by cases r with | zero => omega | succ _ => rfl
@@ -939,11 +962,13 @@ private lemma powPos_closure (P : AnalyticLFunctionData → Prop) {d : AnalyticL
   induction r with
   | zero => rfl
   | succ m ih => cases m with | zero => rfl | succ _ => simp [powPos_add_two, ih]
+
 /-- Off-zero equivalence is preserved by `powPos`. -/
 theorem EqOffZero.powPos {d e : AnalyticLFunctionData} (h : d.EqOffZero e) :
     ∀ r : ℕ, (d.powPos r).EqOffZero (e.powPos r)
   | 0 | 1 => h
   | r + 2 => (h.powPos (r + 1)).mul h
+
 /-- The degree of `d.powPos r` for `1 ≤ r` is `r * d.degree`. -/
 theorem degree_powPos (d : AnalyticLFunctionData) {r : ℕ} (hr : 1 ≤ r) :
     (d.powPos r).degree = r * d.degree := by
@@ -963,21 +988,25 @@ private lemma polarOrder_powPos_support (d : AnalyticLFunctionData) (r : ℕ) :
 theorem HasAverageCoefficientGrowth.powPos {d : AnalyticLFunctionData}
     (hG : d.HasAverageCoefficientGrowth) (r : ℕ) : (d.powPos r).HasAverageCoefficientGrowth :=
   powPos_closure HasAverageCoefficientGrowth hG (fun he ↦ he.mul hG) r
+
 /-- `HasDirichletAgreement` is closed under `powPos` under `HasAverageCoefficientGrowth`. -/
 theorem HasDirichletAgreement.powPos {d : AnalyticLFunctionData}
     (hD : d.HasDirichletAgreement) (hG : d.HasAverageCoefficientGrowth) (r : ℕ) :
     (d.powPos r).HasDirichletAgreement :=
   (powPos_closure (fun e ↦ e.HasDirichletAgreement ∧ e.HasAverageCoefficientGrowth)
     ⟨hD, hG⟩ (fun ⟨heD, heG⟩ ↦ ⟨heD.mul hD heG hG, heG.mul hG⟩) r).1
+
 /-- `HasMeromorphicContinuation` is closed under `powPos`. -/
 theorem HasMeromorphicContinuation.powPos {d : AnalyticLFunctionData}
     (hM : d.HasMeromorphicContinuation) : ∀ r : ℕ, (d.powPos r).HasMeromorphicContinuation
   | 0 | 1 => hM
   | r + 2 => (hM.powPos (r + 1)).mul_of_polarOrder_support_eq hM (polarOrder_powPos_support d _)
+
 /-- `HasFunctionalEquation` is closed under `powPos`. -/
 theorem HasFunctionalEquation.powPos {d : AnalyticLFunctionData}
     (hF : d.HasFunctionalEquation) (r : ℕ) : (d.powPos r).HasFunctionalEquation :=
   powPos_closure HasFunctionalEquation hF (fun he ↦ he.mul hF) r
+
 /-- `IsFiniteOrder` is closed under `powPos` for meromorphically continued records. -/
 theorem IsFiniteOrder.powPos {d : AnalyticLFunctionData} (hM : d.HasMeromorphicContinuation)
     (hFO : d.IsFiniteOrder) : ∀ r : ℕ, (d.powPos r).IsFiniteOrder
@@ -1024,6 +1053,7 @@ theorem HasAtMostSimplePoleAtOne.powPos {d : AnalyticLFunctionData}
   | 0 | 1 => hP
   | r + 2 => HasAtMostSimplePoleAtOne.mul_of_residueAtOne_right_eq_zero
       (hM.powPos (r + 1)) hM (hP.powPos hM hr0 (r + 1)) hP hr0
+
 /-- Vanishing of `(d.powPos r).residueAtOne` when `d.residueAtOne = 0`. -/
 theorem HasAtMostSimplePoleAtOne.residueAtOne_powPos {d : AnalyticLFunctionData}
     (hM : d.HasMeromorphicContinuation) (hP : d.HasAtMostSimplePoleAtOne)
@@ -1041,6 +1071,7 @@ end AnalyticLFunctionData
 theorem riemannZetaData_hasAtMostSimplePoleAtOne : riemannZetaData.HasAtMostSimplePoleAtOne :=
   ⟨fun _ hp ↦ analyticAt_riemannZetaData_lFunction hp,
     by rw [meromorphicOrderAt_riemannZetaData_lFunction_one]; decide⟩
+
 /-- The canonical residue of `riemannZetaData` at `s = 1` is `1`. -/
 @[simp, grind =] theorem riemannZetaData_residueAtOne : riemannZetaData.residueAtOne = 1 := by
   refine TauCeti.Contour.residue_eq_of_tendsto_sub_mul (meromorphic_lFunction riemannZetaData 1)
@@ -1053,6 +1084,7 @@ theorem dirichletData_hasAtMostSimplePoleAtOne {N : ℕ} [NeZero N] (χ : Dirich
     (hχ : χ.IsPrimitive) (hne : χ ≠ 1) : (dirichletData χ hχ).HasAtMostSimplePoleAtOne :=
   (dirichletData_hasMeromorphicContinuation χ hχ).hasAtMostSimplePoleAtOne_of_polarOrder_eq_zero
     (dirichletData_polarOrder_eq_zero χ hχ hne)
+
 /-- Nonprincipal primitive Dirichlet records `dirichletData χ hχ` (`χ ≠ 1`) have residue `0` at `1`.
 -/
 @[simp, grind =] theorem dirichletData_residueAtOne {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
@@ -1069,6 +1101,7 @@ theorem riemannZetaData_mul_dirichletData_hasAtMostSimplePoleAtOne {N : ℕ} [Ne
     riemannZetaData_hasMeromorphicContinuation (dirichletData_hasMeromorphicContinuation χ hχ)
     riemannZetaData_hasAtMostSimplePoleAtOne (dirichletData_hasAtMostSimplePoleAtOne χ hχ hne)
     (dirichletData_residueAtOne χ hχ hne)
+
 /-- For nonprincipal primitive `χ ≠ 1`, the residue of `riemannZetaData * dirichletData χ hχ` at
 `s = 1` equals `χ.LFunction 1`. -/
 @[simp, grind =] theorem riemannZetaData_mul_dirichletData_residueAtOne {N : ℕ} [NeZero N]

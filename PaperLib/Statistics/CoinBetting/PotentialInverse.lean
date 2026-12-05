@@ -54,6 +54,7 @@ variable {T : ℕ}
 private lemma one_sub_mem_Icc {z : Fin T → ℝ} (hz : ∀ t, z t ∈ Icc (0 : ℝ) 1) :
     ∀ t : Fin T, 1 - z t ∈ Icc (0 : ℝ) 1 :=
   fun t ↦ ⟨sub_nonneg.mpr (hz t).2, by linarith [(hz t).1]⟩
+
 private lemma continuousAt_sum {α : Type*} {s : Finset α} {g : α → ℝ → ℝ} {x : ℝ}
     (hg : ∀ i ∈ s, ContinuousAt (g i) x) : ContinuousAt (fun y ↦ ∑ i ∈ s, g i y) x := by
   classical
@@ -67,28 +68,36 @@ private lemma continuousAt_sum {α : Type*} {s : Finset α} {g : α → ℝ → 
 /-- Upper sublevel inverse $\Psi_+^{-1}(z, C) = \sup\{\mu \in [0, 1] : \Psi(z, \mu) \le C\}$. -/
 noncomputable def coinLogPotentialUpperInv (z : Fin T → ℝ) (C : ℝ≥0∞) : ℝ :=
   sSup {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinLogPotential z μ ≤ C}
+
 /-- Lower sublevel inverse $\Psi_-^{-1}(z, C) = \inf\{\mu \in [0, 1] : \Psi(z, \mu) \le C\}$. -/
 noncomputable def coinLogPotentialLowerInv (z : Fin T → ℝ) (C : ℝ≥0∞) : ℝ :=
   sInf {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinLogPotential z μ ≤ C}
+
 /-- Cumulative upper sublevel inverse $\psi_{T,+}^{-1}(z, C)$. -/
 noncomputable def coinCumLogPotentialUpperInv (z : Fin T → ℝ) (C : ℝ≥0∞) : ℝ :=
   sSup {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinCumLogPotential z μ ≤ C}
+
 /-- Cumulative lower sublevel inverse $\psi_{T,-}^{-1}(z, C)$. -/
 noncomputable def coinCumLogPotentialLowerInv (z : Fin T → ℝ) (C : ℝ≥0∞) : ℝ :=
   sInf {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinCumLogPotential z μ ≤ C}
 
 lemma coinLogPotentialUpperInv_def (z : Fin T → ℝ) (C : ℝ≥0∞) : coinLogPotentialUpperInv z C =
     sSup {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinLogPotential z μ ≤ C} := rfl
+
 lemma coinLogPotentialLowerInv_def (z : Fin T → ℝ) (C : ℝ≥0∞) : coinLogPotentialLowerInv z C =
     sInf {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinLogPotential z μ ≤ C} := rfl
+
 lemma coinCumLogPotentialUpperInv_def (z : Fin T → ℝ) (C : ℝ≥0∞) : coinCumLogPotentialUpperInv z C =
     sSup {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinCumLogPotential z μ ≤ C} := rfl
+
 lemma coinCumLogPotentialLowerInv_def (z : Fin T → ℝ) (C : ℝ≥0∞) : coinCumLogPotentialLowerInv z C =
     sInf {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinCumLogPotential z μ ≤ C} := rfl
+
 lemma coinCumLogPotentialUpperInv_eq_div (hT : 1 ≤ T) (z : Fin T → ℝ) (C : ℝ≥0∞) :
     coinCumLogPotentialUpperInv z C = coinLogPotentialUpperInv z (C / (T : ℝ≥0∞)) := by
   simp only [coinCumLogPotentialUpperInv_def, coinLogPotentialUpperInv_def,
     coinCumLogPotential_le_iff hT]
+
 lemma coinCumLogPotentialLowerInv_eq_div (hT : 1 ≤ T) (z : Fin T → ℝ) (C : ℝ≥0∞) :
     coinCumLogPotentialLowerInv z C = coinLogPotentialLowerInv z (C / (T : ℝ≥0∞)) := by
   simp only [coinCumLogPotentialLowerInv_def, coinLogPotentialLowerInv_def,
@@ -99,12 +108,16 @@ private lemma sublevel_nonempty (hT : 1 ≤ T) {z : Fin T → ℝ}
     {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinLogPotential z μ ≤ C}.Nonempty :=
   ⟨sampleMean z, sampleMean_mem_Icc_zero_one hz,
     (coinLogPotential_sampleMean hT hz).le.trans bot_le⟩
+
 private lemma sublevel_bddAbove (z : Fin T → ℝ) (C : ℝ≥0∞) :
     BddAbove {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinLogPotential z μ ≤ C} := ⟨1, fun _ h ↦ h.1.2⟩
+
 private lemma sublevel_bddBelow (z : Fin T → ℝ) (C : ℝ≥0∞) :
     BddBelow {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinLogPotential z μ ≤ C} := ⟨0, fun _ h ↦ h.1.1⟩
+
 private lemma cumSublevel_bddAbove (z : Fin T → ℝ) (C : ℝ≥0∞) :
     BddAbove {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinCumLogPotential z μ ≤ C} := ⟨1, fun _ h ↦ h.1.2⟩
+
 private lemma cumSublevel_bddBelow (z : Fin T → ℝ) (C : ℝ≥0∞) :
     BddBelow {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinCumLogPotential z μ ≤ C} := ⟨0, fun _ h ↦ h.1.1⟩
 
@@ -112,40 +125,49 @@ private lemma cumSublevel_bddBelow (z : Fin T → ℝ) (C : ℝ≥0∞) :
     coinLogPotentialUpperInv z ⊤ = 1 :=
   le_antisymm (csSup_le ⟨1, by simp⟩ fun _ h ↦ h.1.2)
     (le_csSup (sublevel_bddAbove z ⊤) ⟨by simp, le_top⟩)
+
 @[simp, grind =] lemma coinLogPotentialLowerInv_top (z : Fin T → ℝ) :
     coinLogPotentialLowerInv z ⊤ = 0 :=
   le_antisymm (csInf_le (sublevel_bddBelow z ⊤) ⟨by simp, le_top⟩)
     (le_csInf ⟨0, by simp⟩ fun _ h ↦ h.1.1)
+
 @[simp, grind =] lemma coinCumLogPotentialUpperInv_top (z : Fin T → ℝ) :
     coinCumLogPotentialUpperInv z ⊤ = 1 :=
   le_antisymm (csSup_le ⟨1, by simp⟩ fun _ h ↦ h.1.2)
     (le_csSup (cumSublevel_bddAbove z ⊤) ⟨by simp, le_top⟩)
+
 @[simp, grind =] lemma coinCumLogPotentialLowerInv_top (z : Fin T → ℝ) :
     coinCumLogPotentialLowerInv z ⊤ = 0 :=
   le_antisymm (csInf_le (cumSublevel_bddBelow z ⊤) ⟨by simp, le_top⟩)
     (le_csInf ⟨0, by simp⟩ fun _ h ↦ h.1.1)
+
 lemma coinLogPotentialUpperInv_fin_zero (z : Fin 0 → ℝ) (C : ℝ≥0∞) :
     coinLogPotentialUpperInv z C = 1 := by
   have h1 : (1 : ℝ) ∈ {μ : ℝ | μ ∈ Icc 0 1 ∧ coinLogPotential z μ ≤ C} :=
     ⟨⟨zero_le_one, le_rfl⟩, (coinLogPotential_fin_zero z ⟨zero_le_one, le_rfl⟩).le.trans bot_le⟩
   exact le_antisymm (csSup_le ⟨1, h1⟩ fun _ h ↦ h.1.2) (le_csSup (sublevel_bddAbove z C) h1)
+
 lemma coinLogPotentialLowerInv_fin_zero (z : Fin 0 → ℝ) (C : ℝ≥0∞) :
     coinLogPotentialLowerInv z C = 0 := by
   have h0 : (0 : ℝ) ∈ {μ : ℝ | μ ∈ Icc 0 1 ∧ coinLogPotential z μ ≤ C} :=
     ⟨⟨le_rfl, zero_le_one⟩, (coinLogPotential_fin_zero z ⟨le_rfl, zero_le_one⟩).le.trans bot_le⟩
   exact le_antisymm (csInf_le (sublevel_bddBelow z C) h0) (le_csInf ⟨0, h0⟩ fun _ h ↦ h.1.1)
+
 lemma coinCumLogPotentialUpperInv_fin_zero (z : Fin 0 → ℝ) (C : ℝ≥0∞) :
     coinCumLogPotentialUpperInv z C = 1 :=
   le_antisymm (csSup_le ⟨1, by simp⟩ fun _ h ↦ h.1.2)
     (le_csSup (cumSublevel_bddAbove z C) (by simp))
+
 lemma coinCumLogPotentialLowerInv_fin_zero (z : Fin 0 → ℝ) (C : ℝ≥0∞) :
     coinCumLogPotentialLowerInv z C = 0 :=
   le_antisymm (csInf_le (cumSublevel_bddBelow z C) (by simp))
     (le_csInf ⟨0, by simp⟩ fun _ h ↦ h.1.1)
+
 lemma mem_Icc_coinLogPotentialInv_of_le {z : Fin T → ℝ} {C : ℝ≥0∞} {μ : ℝ}
     (hμ : μ ∈ Icc (0 : ℝ) 1) (hle : coinLogPotential z μ ≤ C) :
     μ ∈ Icc (coinLogPotentialLowerInv z C) (coinLogPotentialUpperInv z C) :=
   ⟨csInf_le (sublevel_bddBelow z C) ⟨hμ, hle⟩, le_csSup (sublevel_bddAbove z C) ⟨hμ, hle⟩⟩
+
 lemma mem_Icc_coinCumLogPotentialInv_of_le (hT : 1 ≤ T) {z : Fin T → ℝ} {C : ℝ≥0∞} {μ : ℝ}
     (hμ : μ ∈ Icc (0 : ℝ) 1) (hle : coinCumLogPotential z μ ≤ C) :
     μ ∈ Icc (coinCumLogPotentialLowerInv z C) (coinCumLogPotentialUpperInv z C) := by
@@ -161,18 +183,22 @@ lemma sampleMean_le_coinLogPotentialUpperInv (C : ℝ≥0∞) :
     sampleMean z ≤ coinLogPotentialUpperInv z C :=
   le_csSup (sublevel_bddAbove z C) ⟨sampleMean_mem_Icc_zero_one hz,
     (coinLogPotential_sampleMean hT hz).le.trans bot_le⟩
+
 lemma coinLogPotentialLowerInv_le_sampleMean (C : ℝ≥0∞) :
     coinLogPotentialLowerInv z C ≤ sampleMean z :=
   csInf_le (sublevel_bddBelow z C) ⟨sampleMean_mem_Icc_zero_one hz,
     (coinLogPotential_sampleMean hT hz).le.trans bot_le⟩
+
 lemma coinLogPotentialLowerInv_le_coinLogPotentialUpperInv (C : ℝ≥0∞) :
     coinLogPotentialLowerInv z C ≤ coinLogPotentialUpperInv z C :=
   (coinLogPotentialLowerInv_le_sampleMean hT hz C).trans
     (sampleMean_le_coinLogPotentialUpperInv hT hz C)
+
 lemma coinLogPotentialUpperInv_mem_Icc (C : ℝ≥0∞) :
     coinLogPotentialUpperInv z C ∈ Icc (0 : ℝ) 1 :=
   ⟨(sampleMean_mem_Icc_zero_one hz).1.trans (sampleMean_le_coinLogPotentialUpperInv hT hz C),
     csSup_le (sublevel_nonempty hT hz C) fun _ h ↦ h.1.2⟩
+
 lemma coinLogPotentialLowerInv_mem_Icc (C : ℝ≥0∞) :
     coinLogPotentialLowerInv z C ∈ Icc (0 : ℝ) 1 :=
   ⟨le_csInf (sublevel_nonempty hT hz C) fun _ h ↦ h.1.1,
@@ -190,66 +216,82 @@ theorem coinLogPotentialLowerInv_eq_one_sub (C : ℝ≥0∞) :
   rw [le_sub_iff_add_le, add_comm, ← le_sub_iff_add_le]
   exact csInf_le (sublevel_bddBelow z C) ⟨⟨sub_nonneg.mpr hν.1.2, by linarith [hν.1.1]⟩, by
     rw [← coinLogPotential_symm z (1 - ν), sub_sub_cancel]; exact hν.2⟩
+
 /-- Reflection duality for `coinLogPotentialUpperInv` under `z ↦ 1 - z`. -/
 theorem coinLogPotentialUpperInv_symm (C : ℝ≥0∞) :
     coinLogPotentialUpperInv (fun t ↦ 1 - z t) C = 1 - coinLogPotentialLowerInv z C := by
   linarith [coinLogPotentialLowerInv_eq_one_sub hT hz C]
+
 /-- Monotonicity of `coinLogPotentialUpperInv` in the threshold `C`. -/
 theorem coinLogPotentialUpperInv_mono_threshold {C₁ C₂ : ℝ≥0∞} (hC : C₁ ≤ C₂) :
     coinLogPotentialUpperInv z C₁ ≤ coinLogPotentialUpperInv z C₂ :=
   csSup_le (sublevel_nonempty hT hz C₁) fun _ h ↦
     le_csSup (sublevel_bddAbove z C₂) ⟨h.1, h.2.trans hC⟩
+
 /-- Antitonicity of `coinLogPotentialLowerInv` in the threshold `C`. -/
 theorem coinLogPotentialLowerInv_anti_threshold {C₁ C₂ : ℝ≥0∞} (hC : C₁ ≤ C₂) :
     coinLogPotentialLowerInv z C₂ ≤ coinLogPotentialLowerInv z C₁ := by
   rw [coinLogPotentialLowerInv_eq_one_sub hT hz C₂, coinLogPotentialLowerInv_eq_one_sub hT hz C₁]
   exact sub_le_sub_left (coinLogPotentialUpperInv_mono_threshold hT (one_sub_mem_Icc hz) hC) 1
+
 lemma coinLogPotentialUpperInv_zero : coinLogPotentialUpperInv z 0 = sampleMean z :=
   le_antisymm (csSup_le (sublevel_nonempty hT hz 0) fun _ h ↦
     ((coinLogPotential_eq_zero_iff hT hz h.1).mp (le_zero_iff.mp h.2)).le)
     (sampleMean_le_coinLogPotentialUpperInv hT hz 0)
+
 lemma coinLogPotentialLowerInv_zero : coinLogPotentialLowerInv z 0 = sampleMean z := by
   have : Nonempty (Fin T) := ⟨⟨0, by omega⟩⟩
   rw [coinLogPotentialLowerInv_eq_one_sub hT hz 0,
     coinLogPotentialUpperInv_zero hT (one_sub_mem_Icc hz), sampleMean_one_sub]; ring
+
 lemma sampleMean_le_coinCumLogPotentialUpperInv (C : ℝ≥0∞) :
     sampleMean z ≤ coinCumLogPotentialUpperInv z C :=
   (coinCumLogPotentialUpperInv_eq_div hT z C) ▸ sampleMean_le_coinLogPotentialUpperInv hT hz _
+
 lemma coinCumLogPotentialLowerInv_le_sampleMean (C : ℝ≥0∞) :
     coinCumLogPotentialLowerInv z C ≤ sampleMean z :=
   (coinCumLogPotentialLowerInv_eq_div hT z C) ▸ coinLogPotentialLowerInv_le_sampleMean hT hz _
+
 lemma coinCumLogPotentialLowerInv_le_coinCumLogPotentialUpperInv (C : ℝ≥0∞) :
     coinCumLogPotentialLowerInv z C ≤ coinCumLogPotentialUpperInv z C :=
   (coinCumLogPotentialLowerInv_le_sampleMean hT hz C).trans
     (sampleMean_le_coinCumLogPotentialUpperInv hT hz C)
+
 lemma coinCumLogPotentialUpperInv_mem_Icc (C : ℝ≥0∞) :
     coinCumLogPotentialUpperInv z C ∈ Icc (0 : ℝ) 1 :=
   (coinCumLogPotentialUpperInv_eq_div hT z C) ▸ coinLogPotentialUpperInv_mem_Icc hT hz _
+
 lemma coinCumLogPotentialLowerInv_mem_Icc (C : ℝ≥0∞) :
     coinCumLogPotentialLowerInv z C ∈ Icc (0 : ℝ) 1 :=
   (coinCumLogPotentialLowerInv_eq_div hT z C) ▸ coinLogPotentialLowerInv_mem_Icc hT hz _
+
 /-- Reflection duality between cumulative lower and upper sublevel inverses. -/
 theorem coinCumLogPotentialLowerInv_eq_one_sub (C : ℝ≥0∞) :
     coinCumLogPotentialLowerInv z C = 1 - coinCumLogPotentialUpperInv (fun t ↦ 1 - z t) C := by
   rw [coinCumLogPotentialLowerInv_eq_div hT, coinCumLogPotentialUpperInv_eq_div hT]
   exact coinLogPotentialLowerInv_eq_one_sub hT hz _
+
 /-- Reflection duality for `coinCumLogPotentialUpperInv` under `z ↦ 1 - z`. -/
 theorem coinCumLogPotentialUpperInv_symm (C : ℝ≥0∞) :
     coinCumLogPotentialUpperInv (fun t ↦ 1 - z t) C = 1 - coinCumLogPotentialLowerInv z C := by
   linarith [coinCumLogPotentialLowerInv_eq_one_sub hT hz C]
+
 /-- Monotonicity of `coinCumLogPotentialUpperInv` in the threshold `C`. -/
 theorem coinCumLogPotentialUpperInv_mono_threshold {C₁ C₂ : ℝ≥0∞} (hC : C₁ ≤ C₂) :
     coinCumLogPotentialUpperInv z C₁ ≤ coinCumLogPotentialUpperInv z C₂ := by
   rw [coinCumLogPotentialUpperInv_eq_div hT, coinCumLogPotentialUpperInv_eq_div hT]
   exact coinLogPotentialUpperInv_mono_threshold hT hz (ENNReal.div_le_div_right hC _)
+
 /-- Antitonicity of `coinCumLogPotentialLowerInv` in the threshold `C`. -/
 theorem coinCumLogPotentialLowerInv_anti_threshold {C₁ C₂ : ℝ≥0∞} (hC : C₁ ≤ C₂) :
     coinCumLogPotentialLowerInv z C₂ ≤ coinCumLogPotentialLowerInv z C₁ := by
   rw [coinCumLogPotentialLowerInv_eq_div hT, coinCumLogPotentialLowerInv_eq_div hT]
   exact coinLogPotentialLowerInv_anti_threshold hT hz (ENNReal.div_le_div_right hC _)
+
 lemma coinCumLogPotentialUpperInv_zero : coinCumLogPotentialUpperInv z 0 = sampleMean z := by
   rw [coinCumLogPotentialUpperInv_eq_div hT, ENNReal.zero_div]
   exact coinLogPotentialUpperInv_zero hT hz
+
 lemma coinCumLogPotentialLowerInv_zero : coinCumLogPotentialLowerInv z 0 = sampleMean z := by
   rw [coinCumLogPotentialLowerInv_eq_div hT, ENNReal.zero_div]
   exact coinLogPotentialLowerInv_zero hT hz
@@ -285,6 +327,7 @@ private lemma forall_eq_zero_of_tendsto_zero {C : ℝ≥0∞} (hCt : C ≠ ⊤) 
     mul_comm K (u N) ▸ (lt_div_iff₀ (Real.exp_pos _)).mp (hdist.trans_le (min_le_right _ _)))
   rw [Real.log_exp, div_lt_iff₀ hp0] at hlog; dsimp only at hkl
   linarith [mul_comm (Real.log (p / u N)) p]
+
 /-- Closedness of sublevel sets of `coinLogPotential z` on `[0, 1]` (lower semicontinuity). -/
 theorem isClosed_coinLogPotential_sublevel (C : ℝ≥0∞) :
     IsClosed {μ : ℝ | μ ∈ Icc (0 : ℝ) 1 ∧ coinLogPotential z μ ≤ C} := by
@@ -330,6 +373,7 @@ theorem coinLogPotential_upperInv_le (C : ℝ≥0∞) :
     coinLogPotential z (coinLogPotentialUpperInv z C) ≤ C :=
   ((isClosed_coinLogPotential_sublevel hT hz C).csSup_mem
     (sublevel_nonempty hT hz C) (sublevel_bddAbove z C)).2
+
 /-- Attainment at the lower sublevel inverse. -/
 theorem coinLogPotential_lowerInv_le (C : ℝ≥0∞) :
     coinLogPotential z (coinLogPotentialLowerInv z C) ≤ C :=
@@ -350,6 +394,7 @@ theorem coinLogPotential_le_iff_mem_Icc (C : ℝ≥0∞) {μ : ℝ} (hμ : μ �
       ⟨sampleMean_le_coinLogPotentialUpperInv hT hz C,
         (coinLogPotentialUpperInv_mem_Icc hT hz C).2⟩ hmem.2).trans
       (coinLogPotential_upperInv_le hT hz C)
+
 /-- Interval characterization of sublevel sets of `coinCumLogPotential`. -/
 theorem coinCumLogPotential_le_iff_mem_Icc (C : ℝ≥0∞) {μ : ℝ} (hμ : μ ∈ Icc (0 : ℝ) 1) :
     coinCumLogPotential z μ ≤ C ↔
@@ -357,11 +402,13 @@ theorem coinCumLogPotential_le_iff_mem_Icc (C : ℝ≥0∞) {μ : ℝ} (hμ : μ
   rw [coinCumLogPotential_le_iff hT, coinCumLogPotentialLowerInv_eq_div hT,
     coinCumLogPotentialUpperInv_eq_div hT]
   exact coinLogPotential_le_iff_mem_Icc hT hz (C / (T : ℝ≥0∞)) hμ
+
 /-- Attainment at the cumulative upper sublevel inverse. -/
 theorem coinCumLogPotential_upperInv_le (C : ℝ≥0∞) :
     coinCumLogPotential z (coinCumLogPotentialUpperInv z C) ≤ C := by
   rw [coinCumLogPotential_le_iff hT, coinCumLogPotentialUpperInv_eq_div hT]
   exact coinLogPotential_upperInv_le hT hz (C / (T : ℝ≥0∞))
+
 /-- Attainment at the cumulative lower sublevel inverse. -/
 theorem coinCumLogPotential_lowerInv_le (C : ℝ≥0∞) :
     coinCumLogPotential z (coinCumLogPotentialLowerInv z C) ≤ C := by
@@ -395,17 +442,20 @@ theorem coinLogPotentialUpperInv_mono_sample (C : ℝ≥0∞) :
     (fun hle ↦ hle.trans (sampleMean_le_coinLogPotentialUpperInv hT hz C))
     (fun hgt ↦ le_csSup (sublevel_bddAbove z C)
       ⟨hμ.1, (coinLogPotential_le_of_le_of_sampleMean_le hT hz hzz' hμ.1 hgt.le).trans hμ.2⟩)
+
 /-- Coordinatewise sample monotonicity of `coinLogPotentialLowerInv`. -/
 theorem coinLogPotentialLowerInv_mono_sample (C : ℝ≥0∞) :
     coinLogPotentialLowerInv z' C ≤ coinLogPotentialLowerInv z C := by
   rw [coinLogPotentialLowerInv_eq_one_sub hT hz' C, coinLogPotentialLowerInv_eq_one_sub hT hz C]
   exact sub_le_sub_left (coinLogPotentialUpperInv_mono_sample hT (one_sub_mem_Icc hz')
     (one_sub_mem_Icc hz) (fun t ↦ sub_le_sub_left (hzz' t) 1) C) 1
+
 /-- Coordinatewise sample monotonicity of `coinCumLogPotentialUpperInv`. -/
 theorem coinCumLogPotentialUpperInv_mono_sample (C : ℝ≥0∞) :
     coinCumLogPotentialUpperInv z' C ≤ coinCumLogPotentialUpperInv z C := by
   rw [coinCumLogPotentialUpperInv_eq_div hT, coinCumLogPotentialUpperInv_eq_div hT]
   exact coinLogPotentialUpperInv_mono_sample hT hz hz' hzz' (C / (T : ℝ≥0∞))
+
 /-- Coordinatewise sample monotonicity of `coinCumLogPotentialLowerInv`. -/
 theorem coinCumLogPotentialLowerInv_mono_sample (C : ℝ≥0∞) :
     coinCumLogPotentialLowerInv z' C ≤ coinCumLogPotentialLowerInv z C := by
@@ -427,6 +477,7 @@ theorem coinLogPotentialUpperInv_le_binaryKLUpperInv {z : Fin T → ℝ}
   exact ((binaryKL_le_iff_mem_Icc ⟨sampleMean z, sampleMean_mem_Icc_zero_one hz⟩ u C).mp
     ((binaryKL_sampleMean_le_coinLogPotential hT hz u).trans
       (coinLogPotential_upperInv_le hT hz C))).2
+
 /-- `coinLogPotentialLowerInv z C` is at least `binaryKLLowerInv` at `sampleMean z`. -/
 theorem binaryKLLowerInv_le_coinLogPotentialLowerInv {z : Fin T → ℝ}
     (hz : ∀ t, z t ∈ Icc (0 : ℝ) 1) (C : ℝ≥0∞) :
@@ -436,6 +487,7 @@ theorem binaryKLLowerInv_le_coinLogPotentialLowerInv {z : Fin T → ℝ}
   exact ((binaryKL_le_iff_mem_Icc ⟨sampleMean z, sampleMean_mem_Icc_zero_one hz⟩ l C).mp
     ((binaryKL_sampleMean_le_coinLogPotential hT hz l).trans
       (coinLogPotential_lowerInv_le hT hz C))).1
+
 /-- Cumulative upper-inverse comparison against `binaryKLUpperInv` at threshold `C / T`. -/
 theorem coinCumLogPotentialUpperInv_le_binaryKLUpperInv {z : Fin T → ℝ}
     (hz : ∀ t, z t ∈ Icc (0 : ℝ) 1) (C : ℝ≥0∞) :
@@ -443,6 +495,7 @@ theorem coinCumLogPotentialUpperInv_le_binaryKLUpperInv {z : Fin T → ℝ}
       binaryKLUpperInv ⟨sampleMean z, sampleMean_mem_Icc_zero_one hz⟩ (C / (T : ℝ≥0∞)) := by
   rw [coinCumLogPotentialUpperInv_eq_div hT]
   exact coinLogPotentialUpperInv_le_binaryKLUpperInv hT hz (C / (T : ℝ≥0∞))
+
 /-- Cumulative lower-inverse comparison against `binaryKLLowerInv` at threshold `C / T`. -/
 theorem binaryKLLowerInv_le_coinCumLogPotentialLowerInv {z : Fin T → ℝ}
     (hz : ∀ t, z t ∈ Icc (0 : ℝ) 1) (C : ℝ≥0∞) :
@@ -463,6 +516,7 @@ theorem coinLogPotentialUpperInv_eq_binaryKLUpperInv_of_binary {z : Fin T → �
   have hpot : coinLogPotential z u ≤ C := by
     rw [coinLogPotential_eq_binaryKL_of_binary hT hbin u]; exact binaryKL_binaryKLUpperInv_le p C
   exact ((coinLogPotential_le_iff_mem_Icc hT hz C u.2).mp hpot).2
+
 /-- For `{0, 1}`-valued samples, `coinLogPotentialLowerInv` equals `binaryKLLowerInv`. -/
 theorem coinLogPotentialLowerInv_eq_binaryKLLowerInv_of_binary {z : Fin T → ℝ}
     (hbin : ∀ t : Fin T, z t = 0 ∨ z t = 1) (C : ℝ≥0∞) :
@@ -475,6 +529,7 @@ theorem coinLogPotentialLowerInv_eq_binaryKLLowerInv_of_binary {z : Fin T → �
   have hpot : coinLogPotential z l ≤ C := by
     rw [coinLogPotential_eq_binaryKL_of_binary hT hbin l]; exact binaryKL_binaryKLLowerInv_le p C
   exact ((coinLogPotential_le_iff_mem_Icc hT hz C l.2).mp hpot).1
+
 /-- Binary equality for `coinCumLogPotentialUpperInv` against `binaryKLUpperInv` at `C / T`. -/
 theorem coinCumLogPotentialUpperInv_eq_binaryKLUpperInv_of_binary {z : Fin T → ℝ}
     (hbin : ∀ t : Fin T, z t = 0 ∨ z t = 1) (C : ℝ≥0∞) :
@@ -482,6 +537,7 @@ theorem coinCumLogPotentialUpperInv_eq_binaryKLUpperInv_of_binary {z : Fin T →
       binaryKLUpperInv ⟨sampleMean z, sampleMean_mem_Icc_of_binary hbin⟩ (C / (T : ℝ≥0∞)) := by
   rw [coinCumLogPotentialUpperInv_eq_div hT]
   exact coinLogPotentialUpperInv_eq_binaryKLUpperInv_of_binary hT hbin (C / (T : ℝ≥0∞))
+
 /-- Binary equality for `coinCumLogPotentialLowerInv` against `binaryKLLowerInv` at `C / T`. -/
 theorem coinCumLogPotentialLowerInv_eq_binaryKLLowerInv_of_binary {z : Fin T → ℝ}
     (hbin : ∀ t : Fin T, z t = 0 ∨ z t = 1) (C : ℝ≥0∞) :
@@ -523,6 +579,7 @@ theorem measurable_coinLogPotentialUpperInv_comp (C : ℝ≥0∞) :
       (measurable_coinLogPotential.comp (hZ.prodMk measurable_const)) measurable_const
   · rw [show {ω : Ω | a < (q : ℝ) ∧ (q : ℝ) ≤ 1 ∧ coinLogPotential (Z ω) q ≤ C} = ∅ from
       eq_empty_of_forall_notMem fun _ h ↦ hq ⟨h.1, h.2.1⟩]; exact MeasurableSet.empty
+
 /-- Measurability of `ω ↦ coinLogPotentialLowerInv (Z ω) C`. -/
 theorem measurable_coinLogPotentialLowerInv_comp (C : ℝ≥0∞) :
     Measurable fun ω ↦ coinLogPotentialLowerInv (Z ω) C := by
@@ -532,6 +589,7 @@ theorem measurable_coinLogPotentialLowerInv_comp (C : ℝ≥0∞) :
   exact measurable_const.sub (measurable_coinLogPotentialUpperInv_comp
     (Measurable.of_eval fun t ↦ measurable_const.sub ((measurable_pi_apply t).comp hZ))
     (fun ω ↦ one_sub_mem_Icc (hZ_mem ω)) C)
+
 /-- Measurability of `ω ↦ coinCumLogPotentialUpperInv (Z ω) C`. -/
 theorem measurable_coinCumLogPotentialUpperInv_comp (C : ℝ≥0∞) :
     Measurable fun ω ↦ coinCumLogPotentialUpperInv (Z ω) C := by
@@ -539,6 +597,7 @@ theorem measurable_coinCumLogPotentialUpperInv_comp (C : ℝ≥0∞) :
   · exact measurable_of_fin_zero (fun z ↦ coinCumLogPotentialUpperInv z C) Z
   simp_rw [coinCumLogPotentialUpperInv_eq_div hT]
   exact measurable_coinLogPotentialUpperInv_comp hZ hZ_mem _
+
 /-- Measurability of `ω ↦ coinCumLogPotentialLowerInv (Z ω) C`. -/
 theorem measurable_coinCumLogPotentialLowerInv_comp (C : ℝ≥0∞) :
     Measurable fun ω ↦ coinCumLogPotentialLowerInv (Z ω) C := by
@@ -551,18 +610,22 @@ end InvMeasurable
 private lemma measurable_coe_unitInterval_pi :
     Measurable fun (z : Fin T → unitInterval) (t : Fin T) ↦ (z t : ℝ) :=
   Measurable.of_eval fun t ↦ continuous_subtype_val.measurable.comp (measurable_pi_apply t)
+
 /-- Measurability of `coinLogPotentialUpperInv` on `Fin T → unitInterval`. -/
 theorem measurable_coinLogPotentialUpperInv_unitInterval (C : ℝ≥0∞) :
     Measurable fun z : Fin T → unitInterval ↦ coinLogPotentialUpperInv (fun t ↦ (z t : ℝ)) C :=
   measurable_coinLogPotentialUpperInv_comp measurable_coe_unitInterval_pi (fun z t ↦ (z t).2) C
+
 /-- Measurability of `coinLogPotentialLowerInv` on `Fin T → unitInterval`. -/
 theorem measurable_coinLogPotentialLowerInv_unitInterval (C : ℝ≥0∞) :
     Measurable fun z : Fin T → unitInterval ↦ coinLogPotentialLowerInv (fun t ↦ (z t : ℝ)) C :=
   measurable_coinLogPotentialLowerInv_comp measurable_coe_unitInterval_pi (fun z t ↦ (z t).2) C
+
 /-- Measurability of `coinCumLogPotentialUpperInv` on `Fin T → unitInterval`. -/
 theorem measurable_coinCumLogPotentialUpperInv_unitInterval (C : ℝ≥0∞) :
     Measurable fun z : Fin T → unitInterval ↦ coinCumLogPotentialUpperInv (fun t ↦ (z t : ℝ)) C :=
   measurable_coinCumLogPotentialUpperInv_comp measurable_coe_unitInterval_pi (fun z t ↦ (z t).2) C
+
 /-- Measurability of `coinCumLogPotentialLowerInv` on `Fin T → unitInterval`. -/
 theorem measurable_coinCumLogPotentialLowerInv_unitInterval (C : ℝ≥0∞) :
     Measurable fun z : Fin T → unitInterval ↦ coinCumLogPotentialLowerInv (fun t ↦ (z t : ℝ)) C :=
@@ -674,6 +737,7 @@ private lemma sub_sampleMean_le_of_coinLogPotential_le {μ : ℝ} (hμ : μ ∈ 
   have hs_le : s ≤ a * Real.sqrt (4 * c * V) := Real.sqrt_le_iff.mpr
     ⟨by positivity, by rw [mul_pow, Real.sq_sqrt (by positivity)]; nlinarith [mul_nonneg hc hV, ha]⟩
   nlinarith
+
 /-- **Empirical-variance Bernstein bound**: `coinLogPotential z μ ≤ ofReal c` implies
 `|μ - sampleMean z| ≤ 8 * c / 3 + √(4 * c * V̂)`. -/
 theorem abs_sub_sampleMean_le_of_coinLogPotential_le {μ : ℝ} (hμ : μ ∈ Icc (0 : ℝ) 1)
@@ -696,6 +760,7 @@ theorem coinLogPotentialUpperInv_sub_sampleMean_le {C : ℝ≥0∞} (hC : C ≠ 
   (le_abs_self _).trans <| abs_sub_sampleMean_le_of_coinLogPotential_le hT hz
     (coinLogPotentialUpperInv_mem_Icc hT hz C) ENNReal.toReal_nonneg
     (by rw [ENNReal.ofReal_toReal hC]; exact coinLogPotential_upperInv_le hT hz C)
+
 /-- Empirical-variance lower deviation bound for `coinLogPotentialLowerInv`. -/
 theorem sampleMean_sub_coinLogPotentialLowerInv_le {C : ℝ≥0∞} (hC : C ≠ ⊤) :
     sampleMean z - coinLogPotentialLowerInv z C ≤
@@ -703,6 +768,7 @@ theorem sampleMean_sub_coinLogPotentialLowerInv_le {C : ℝ≥0∞} (hC : C ≠ 
   have : Nonempty (Fin T) := ⟨⟨0, by omega⟩⟩; rw [coinLogPotentialLowerInv_eq_one_sub hT hz C]
   have h := coinLogPotentialUpperInv_sub_sampleMean_le hT (one_sub_mem_Icc hz) hC
   rw [sampleMean_one_sub, sampleVariance_one_sub] at h; linarith
+
 /-- Empirical-variance upper deviation bound for `coinCumLogPotentialUpperInv`. -/
 theorem coinCumLogPotentialUpperInv_sub_sampleMean_le {C : ℝ≥0∞} (hC : C ≠ ⊤) :
     coinCumLogPotentialUpperInv z C - sampleMean z ≤
@@ -714,6 +780,7 @@ theorem coinCumLogPotentialUpperInv_sub_sampleMean_le {C : ℝ≥0∞} (hC : C �
   rwa [show 8 * (C.toReal / (T : ℝ)) / 3 = 8 * C.toReal / (3 * (T : ℝ)) by ring,
     show 4 * (C.toReal / (T : ℝ)) * sampleVariance z =
       4 * C.toReal * sampleVariance z / (T : ℝ) by ring] at h
+
 /-- Empirical-variance lower deviation bound for `coinCumLogPotentialLowerInv`. -/
 theorem sampleMean_sub_coinCumLogPotentialLowerInv_le {C : ℝ≥0∞} (hC : C ≠ ⊤) :
     sampleMean z - coinCumLogPotentialLowerInv z C ≤
@@ -799,6 +866,7 @@ theorem le_coinLogPotentialUpperInv_sub_sampleMean {c : ℝ} (hc : 0 ≤ c) :
     le_csSup (sublevel_bddAbove z (ENNReal.ofReal c))
       ⟨⟨by linarith [hm.1], by linarith [min_le_left (V / 8) (Real.sqrt (V * c) / 2)]⟩, hpot⟩
   linarith
+
 /-- Matching one-sided lower width lower bound for `coinLogPotentialLowerInv`. -/
 theorem le_sampleMean_sub_coinLogPotentialLowerInv {c : ℝ} (hc : 0 ≤ c) :
     min (sampleVariance z / 8) (Real.sqrt (sampleVariance z * c) / 2) ≤
@@ -806,6 +874,7 @@ theorem le_sampleMean_sub_coinLogPotentialLowerInv {c : ℝ} (hc : 0 ≤ c) :
   have : Nonempty (Fin T) := ⟨⟨0, by omega⟩⟩; rw [coinLogPotentialLowerInv_eq_one_sub hT hz _]
   have h := le_coinLogPotentialUpperInv_sub_sampleMean hT (one_sub_mem_Icc hz) hc
   rw [sampleMean_one_sub, sampleVariance_one_sub] at h; linarith
+
 /-- Two-sided width lower bound: `2 * min (V̂ / 8) (√(V̂ * c) / 2) ≤ upperInv - lowerInv`. -/
 theorem two_mul_min_le_coinLogPotentialUpperInv_sub_lowerInv {c : ℝ} (hc : 0 ≤ c) :
     2 * min (sampleVariance z / 8) (Real.sqrt (sampleVariance z * c) / 2) ≤
@@ -813,6 +882,7 @@ theorem two_mul_min_le_coinLogPotentialUpperInv_sub_lowerInv {c : ℝ} (hc : 0 �
         coinLogPotentialLowerInv z (ENNReal.ofReal c) := by
   linarith [le_coinLogPotentialUpperInv_sub_sampleMean hT hz hc,
     le_sampleMean_sub_coinLogPotentialLowerInv hT hz hc]
+
 /-- Cumulative two-sided width lower bound scaling with `√(V̂ * (c / T))`. -/
 theorem two_mul_min_le_coinCumLogPotentialUpperInv_sub_lowerInv {c : ℝ} (hc : 0 ≤ c) :
     2 * min (sampleVariance z / 8) (Real.sqrt (sampleVariance z * (c / (T : ℝ))) / 2) ≤

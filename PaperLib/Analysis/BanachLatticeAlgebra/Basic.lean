@@ -344,11 +344,14 @@ def orderUnitSubmodule (u : X) : Submodule ℝ X where
 
 lemma orderUnitSubmodule_def (u : X) :
     (orderUnitSubmodule u : Set X) = {x : X | ∃ r : ℝ, 0 ≤ r ∧ |x| ≤ r • u} := rfl
+
 @[simp, grind =] theorem mem_orderUnitSubmodule_iff {u x : X} :
     x ∈ orderUnitSubmodule u ↔ ∃ r : ℝ, 0 ≤ r ∧ |x| ≤ r • u := Iff.rfl
+
 theorem isOrderIdeal_orderUnitSubmodule (u : X) :
     VectorLattice.IsOrderIdeal (orderUnitSubmodule u) := by
   rintro x y hxy ⟨r, hr, hy⟩; exact ⟨r, hr, hxy.trans hy⟩
+
 theorem mem_orderUnitSubmodule_self {u : X} (hu : 0 ≤ u) : u ∈ orderUnitSubmodule u :=
   ⟨1, zero_le_one, by rw [one_smul, abs_of_nonneg hu]⟩
 end OrderUnitSubmodule
@@ -379,17 +382,25 @@ def equivSubmodule : OrderUnitIdeal u ≃ orderUnitSubmodule u where
   right_inv _ := rfl
 
 instance instAddCommGroup : AddCommGroup (OrderUnitIdeal u) := equivSubmodule.addCommGroup
+
 /-- Canonical additive equivalence between `OrderUnitIdeal u` and `orderUnitSubmodule u`. -/
 def addEquivSubmodule : OrderUnitIdeal u ≃+ orderUnitSubmodule u where
   __ := equivSubmodule; map_add' _ _ := rfl
+
 instance instModule : Module ℝ (OrderUnitIdeal u) := addEquivSubmodule.module ℝ
 
 @[simp, grind =] theorem val_zero : (0 : OrderUnitIdeal u).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (x y : OrderUnitIdeal u) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_neg (x : OrderUnitIdeal u) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem val_sub (x y : OrderUnitIdeal u) : (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem val_nsmul (n : ℕ) (x : OrderUnitIdeal u) : (n • x).val = n • x.val := rfl
+
 @[simp, grind =] theorem val_zsmul (z : ℤ) (x : OrderUnitIdeal u) : (z • x).val = z • x.val := rfl
+
 @[simp, grind =] theorem val_smul (c : ℝ) (x : OrderUnitIdeal u) : (c • x).val = c • x.val := rfl
 
 instance instLattice : Lattice (OrderUnitIdeal u) :=
@@ -415,23 +426,32 @@ instance instLattice : Lattice (OrderUnitIdeal u) :=
     inf_le_right := fun _ _ ↦ inf_le_right, le_inf := fun _ _ _ ↦ le_inf }
 
 @[simp, grind =] theorem le_iff {x y : OrderUnitIdeal u} : x ≤ y ↔ x.val ≤ y.val := Iff.rfl
+
 @[simp, grind =] theorem val_sup (x y : OrderUnitIdeal u) : (x ⊔ y).val = x.val ⊔ y.val := rfl
+
 @[simp, grind =] theorem val_inf (x y : OrderUnitIdeal u) : (x ⊓ y).val = x.val ⊓ y.val := rfl
+
 @[simp, grind =] theorem val_abs (x : OrderUnitIdeal u) : |x|.val = |x.val| := rfl
+
 @[simp, grind =] theorem val_posPart (x : OrderUnitIdeal u) : x⁺.val = x.val⁺ := rfl
+
 @[simp, grind =] theorem val_negPart (x : OrderUnitIdeal u) : x⁻.val = x.val⁻ := rfl
 
 instance instIsOrderedAddMonoid : IsOrderedAddMonoid (OrderUnitIdeal u) :=
   Function.Injective.isOrderedAddMonoid val (fun _ _ ↦ rfl) .rfl
+
 instance instPosSMulMono : PosSMulMono ℝ (OrderUnitIdeal u) :=
   PosSMulMono.lift val .rfl (fun _ _ ↦ rfl)
 
 /-- The canonical order unit `u` inside `OrderUnitIdeal u` when `0 ≤ u`. -/
 def unit (u : X) [hu : IsNonnegElem u] : OrderUnitIdeal u :=
   ⟨u, mem_orderUnitSubmodule_self hu.nonneg⟩
+
 lemma unit_def (u : X) [hu : IsNonnegElem u] :
     unit u = ⟨u, mem_orderUnitSubmodule_self hu.nonneg⟩ := rfl
+
 @[simp, grind =] theorem val_unit (u : X) [IsNonnegElem u] : (unit u).val = u := rfl
+
 theorem unit_nonneg (u : X) [hu : IsNonnegElem u] : 0 ≤ unit u := le_iff.mpr hu.nonneg
 end AlgebraicAndOrder
 
@@ -441,6 +461,7 @@ variable {X : Type*} [AddCommGroup X] [Lattice X] [Module ℝ X] {u : X}
 /-- Order-unit gauge norm `‖x‖ = sInf {r : ℝ | 0 < r ∧ |x.val| ≤ r • u}` on `OrderUnitIdeal u`. -/
 noncomputable instance instNorm : Norm (OrderUnitIdeal u) where
   norm x := sInf {r : ℝ | 0 < r ∧ |x.val| ≤ r • u}
+
 theorem norm_def (x : OrderUnitIdeal u) :
     ‖x‖ = sInf {r : ℝ | 0 < r ∧ |x.val| ≤ r • u} := rfl
 end GaugeNormDef
@@ -511,6 +532,7 @@ lemma normedSpaceCore : NormedSpace.Core ℝ (OrderUnitIdeal u) where
 
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (OrderUnitIdeal u) :=
   NormedAddCommGroup.ofCore normedSpaceCore
+
 noncomputable instance instNormedSpace : NormedSpace ℝ (OrderUnitIdeal u) :=
   NormedSpace.ofCore normedSpaceCore
 
@@ -928,6 +950,7 @@ def principalIdeal (a : A) : Submodule ℝ A where
 
 lemma principalIdeal_def (a : A) :
     (principalIdeal a : Set A) = {x : A | ∃ r r' : A, 0 ≤ r ∧ 0 ≤ r' ∧ |x| ≤ r * |a| * r'} := rfl
+
 @[simp, grind =] theorem mem_principalIdeal_iff {a x : A} :
     x ∈ principalIdeal a ↔ ∃ r r' : A, 0 ≤ r ∧ 0 ≤ r' ∧ |x| ≤ r * |a| * r' := Iff.rfl
 
@@ -1064,43 +1087,59 @@ variable {A : Type*} [SeminormedAddCommGroup A] [NormedSpace ℝ A] (I : Submodu
 
 /-- Canonical quotient map `A → BanachLatticeAlgebra.Quotient I`. -/
 def mk (x : A) : Quotient I := ⟨Submodule.Quotient.mk x⟩
+
 lemma mk_def (x : A) : mk I x = ⟨Submodule.Quotient.mk x⟩ := rfl
+
 @[simp, grind =] theorem toQuot_mk (x : A) : (mk I x).toQuot = Submodule.Quotient.mk x := rfl
+
 theorem mk_surjective : Function.Surjective (mk I) := fun ⟨q⟩ ↦
   let ⟨x, hx⟩ := Submodule.Quotient.mk_surjective I q; ⟨x, congrArg ofQuot hx⟩
 
 /-- Canonical equivalence between `BanachLatticeAlgebra.Quotient I` and `A ⧸ I`. -/
 def equivSubmoduleQuotient : Quotient I ≃ (A ⧸ I) where
   toFun := toQuot; invFun := ofQuot; left_inv _ := rfl; right_inv _ := rfl
+
 instance instAddCommGroup : AddCommGroup (Quotient I) := (equivSubmoduleQuotient I).addCommGroup
+
 /-- Canonical additive equivalence between `BanachLatticeAlgebra.Quotient I` and `A ⧸ I`. -/
 def addEquivSubmoduleQuotient : Quotient I ≃+ (A ⧸ I) where
   __ := equivSubmoduleQuotient I; map_add' _ _ := rfl
+
 instance instModule : Module ℝ (Quotient I) := (addEquivSubmoduleQuotient I).module ℝ
 
 noncomputable instance instNormedAddCommGroup [IsClosed (I : Set A)] :
     NormedAddCommGroup (Quotient I) :=
   NormedAddCommGroup.induced (Quotient I) (A ⧸ I) (addEquivSubmoduleQuotient I).toAddMonoidHom
     fun _ _ ↦ Quotient.ext
+
 /-- Canonical isometric equivalence between `BanachLatticeAlgebra.Quotient I` and `A ⧸ I`. -/
 noncomputable def isometryEquivSubmoduleQuotient [IsClosed (I : Set A)] :
     Quotient I ≃ᵢ (A ⧸ I) where
   toEquiv := equivSubmoduleQuotient I; isometry_toFun := Isometry.of_dist_eq fun _ _ ↦ rfl
+
 instance instCompleteSpace [IsClosed (I : Set A)] [CompleteSpace A] :
     CompleteSpace (Quotient I) :=
   (isometryEquivSubmoduleQuotient I).completeSpace_iff.mpr inferInstance
+
 instance instNormedSpace [IsClosed (I : Set A)] : NormedSpace ℝ (Quotient I) where
   norm_smul_le c q := norm_smul_le c q.toQuot
 
 @[simp, grind =] theorem mk_zero : mk I (0 : A) = 0 := rfl
+
 @[simp, grind =] theorem mk_add (x y : A) : mk I (x + y) = mk I x + mk I y := rfl
+
 @[simp, grind =] theorem mk_neg (x : A) : mk I (-x) = -mk I x := rfl
+
 @[simp, grind =] theorem mk_sub (x y : A) : mk I (x - y) = mk I x - mk I y := rfl
+
 @[simp, grind =] theorem mk_smul (c : ℝ) (x : A) : mk I (c • x) = c • mk I x := rfl
+
 @[simp] theorem mk_eq_zero_iff {x : A} : mk I x = 0 ↔ x ∈ I := by
   rw [← (equivSubmoduleQuotient I).injective.eq_iff]; exact Submodule.Quotient.mk_eq_zero I
+
 theorem norm_mk_le [IsClosed (I : Set A)] (x : A) : ‖mk I x‖ ≤ ‖x‖ :=
   Submodule.Quotient.norm_mk_le I x
+
 theorem le_norm_iff [IsClosed (I : Set A)] {r : ℝ} {q : Quotient I} :
     r ≤ ‖q‖ ↔ ∀ x : A, mk I x = q → r ≤ ‖x‖ :=
   ⟨fun h x hx ↦ h.trans (hx ▸ norm_mk_le I x), fun h ↦ le_of_forall_pos_le_add fun ε hε ↦ by
@@ -1123,6 +1162,7 @@ instance instMul : Mul (Quotient I) where
     QuotientAddGroup.leftRel_apply.mpr (mul_rel_aux I
       (QuotientAddGroup.leftRel_apply.mp ha) (QuotientAddGroup.leftRel_apply.mp hb)))
     q₁.toQuot q₂.toQuot⟩
+
 @[simp, grind =] theorem mk_mul (x y : A) : mk I (x * y) = mk I x * mk I y := rfl
 
 noncomputable instance instNonUnitalNormedRing [IsClosed (I : Set A)] :
@@ -1183,7 +1223,9 @@ instance instLattice : Lattice (Quotient I) :=
     inf_le_right := fun _ _ ↦ qL.inf_le_right _ _, le_inf := fun _ _ _ ↦ qL.le_inf _ _ _ }
 
 @[simp, grind =] theorem mk_sup (x y : A) : mk I (x ⊔ y) = mk I x ⊔ mk I y := rfl
+
 @[simp, grind =] theorem mk_inf (x y : A) : mk I (x ⊓ y) = mk I x ⊓ mk I y := rfl
+
 @[simp, grind =] theorem mk_abs (x : A) : mk I |x| = |mk I x| := by
   change mk I (x ⊔ -x) = (mk I x) ⊔ -(mk I x); rw [mk_sup, mk_neg]
 
@@ -1238,6 +1280,7 @@ variable {A : Type*} [NormedRing A] [NormedSpace ℝ A] [Lattice A]
   (I : Submodule ℝ A) [IsIdeal I] [IsClosed (I : Set A)]
 
 instance instOne : One (Quotient I) := ⟨mk I 1⟩
+
 instance instPow : Pow (Quotient I) ℕ := ⟨fun q n ↦ _root_.Quotient.liftOn q.toQuot
   (fun a ↦ mk I (a ^ n)) fun a b hab ↦ by
     induction n with
@@ -1245,8 +1288,11 @@ instance instPow : Pow (Quotient I) ℕ := ⟨fun q n ↦ _root_.Quotient.liftOn
     | succ n ih =>
         have hrel : mk I a = mk I b := Quotient.ext (Quotient.sound hab)
         rw [pow_succ, pow_succ, mk_mul, mk_mul, ih, hrel]⟩
+
 instance instNatCast : NatCast (Quotient I) := ⟨fun n ↦ mk I n⟩
+
 instance instIntCast : IntCast (Quotient I) := ⟨fun z ↦ mk I z⟩
+
 omit [Lattice A] [IsIdeal I] [IsClosed (I : Set A)] in
 @[simp, grind =] theorem mk_one : mk I (1 : A) = 1 := rfl
 

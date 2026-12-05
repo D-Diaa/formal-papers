@@ -53,11 +53,14 @@ section EmptyAndChordOf
 /-- The unique `0`-crossing perfect matching on `Fin (2 * 0)`. -/
 def empty : PerfectMatching (Fin (2 * 0)) :=
   PerfectMatching.mk (Equiv.refl (Fin (2 * 0))) (fun i ↦ Fin.elim0 i) (fun i ↦ Fin.elim0 i)
+
 theorem empty_def : (empty : PerfectMatching (Fin (2 * 0))) =
     PerfectMatching.mk (Equiv.refl (Fin (2 * 0))) (fun i ↦ Fin.elim0 i)
       (fun i ↦ Fin.elim0 i) := by rfl
+
 @[simp] theorem empty_val :
     (empty : PerfectMatching (Fin (2 * 0))).val = Equiv.refl (Fin (2 * 0)) := by simp [empty]
+
 /-- Every perfect matching on `Fin (2 * 0)` equals `PaperLib.KnotTheory.FreeKnotMatching.empty`. -/
 theorem eq_empty_fin_zero (p : PerfectMatching (Fin (2 * 0))) : p = empty :=
   Subtype.ext (Equiv.ext fun i ↦ Fin.elim0 i)
@@ -67,20 +70,26 @@ private lemma min_lt_partner_min (p : PerfectMatching (Fin (2 * n))) (i : Fin (2
     min i (p.val i) < p.val (min i (p.val i)) := by
   rcases lt_or_gt_of_ne (p.apply_ne i).symm with h | h
   exacts [by rwa [min_eq_left h.le], by rwa [min_eq_right h.le, p.apply_apply]]
+
 /-- Canonical leading-endpoint representative of the chord containing endpoint `i`. -/
 def chordOf (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     {a : Fin (2 * n) // a < p.val a} := ⟨min i (p.val i), min_lt_partner_min p i⟩
+
 theorem chordOf_def (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     chordOf p i = ⟨min i (p.val i), by
       rcases lt_or_gt_of_ne (p.apply_ne i).symm with h | h
       exacts [by rwa [min_eq_left h.le], by rwa [min_eq_right h.le, p.apply_apply]]⟩ := by rfl
+
 @[simp, grind =] theorem chordOf_val (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     (chordOf p i).1 = min i (p.val i) := by rfl
+
 @[simp, grind =] theorem chordOf_coe (p : PerfectMatching (Fin (2 * n)))
     (c : {a : Fin (2 * n) // a < p.val a}) : chordOf p c.1 = c :=
   Subtype.ext (by simp [min_eq_left c.2.le])
+
 @[simp, grind =] theorem chordOf_partner (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     chordOf p (p.val i) = chordOf p i := Subtype.ext (by simp [p.apply_apply, min_comm])
+
 theorem chordOf_eq_iff (p : PerfectMatching (Fin (2 * n))) (i j : Fin (2 * n)) :
     chordOf p i = chordOf p j ↔ j = i ∨ j = p.val i := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rcases h with rfl | rfl <;> simp⟩
@@ -89,10 +98,12 @@ theorem chordOf_eq_iff (p : PerfectMatching (Fin (2 * n))) (i j : Fin (2 * n)) :
     rcases min_choice j (p.val j) with hj | hj <;> rw [hi, hj] at hv
   exacts [Or.inl hv.symm, Or.inr (by rw [hv, p.apply_apply]), Or.inr hv.symm,
     Or.inl (p.val.injective hv).symm]
+
 /-- Every leading-endpoint chord is represented by `chordOf p`. -/
 theorem chordOf_surjective (p : PerfectMatching (Fin (2 * n))) :
     Function.Surjective (chordOf p) :=
   fun c ↦ ⟨c.1, chordOf_coe p c⟩
+
 /-- The subtype `{a : Fin (2 * n) // a < p.val a}` of leading chord endpoints has size `n`. -/
 theorem card_leadingChord_subtype (p : PerfectMatching (Fin (2 * n))) :
     Fintype.card {a : Fin (2 * n) // a < p.val a} = n := by
@@ -116,18 +127,22 @@ private lemma min_partner_lt_max_partner (p : PerfectMatching (Fin (2 * n))) (i 
   rcases lt_or_gt_of_ne (p.apply_ne i).symm with h | h
   · simpa [min_eq_left h.le, max_eq_right h.le] using h
   · simpa [min_eq_right h.le, max_eq_left h.le] using h
+
 private lemma chordOf_eq_chordOf_iff_eq_min_or_max (p : PerfectMatching (Fin (2 * n)))
     (j x : Fin (2 * n)) :
     chordOf p x = chordOf p j ↔ x = min j (p.val j) ∨ x = max j (p.val j) := by
   rw [eq_comm, chordOf_eq_iff p j x]; rcases le_total j (p.val j) with h | h
   · simp [min_eq_left h, max_eq_right h]
   · simp [min_eq_right h, max_eq_left h, or_comm]
+
 private lemma chordOf_min_partner (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     chordOf p (min i (p.val i)) = chordOf p i :=
   (chordOf_eq_chordOf_iff_eq_min_or_max p i _).mpr (Or.inl rfl)
+
 private lemma chordOf_max_partner (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     chordOf p (max i (p.val i)) = chordOf p i :=
   (chordOf_eq_chordOf_iff_eq_min_or_max p i _).mpr (Or.inr rfl)
+
 /-- Two visits `i, j : Fin (2 * n)` belong to **linked** (interlacing) chords of `p` when their
 endpoints alternate strictly along `Fin (2 * n)`. -/
 def ChordLinked (p : PerfectMatching (Fin (2 * n))) (i j : Fin (2 * n)) : Prop :=
@@ -135,38 +150,50 @@ def ChordLinked (p : PerfectMatching (Fin (2 * n))) (i j : Fin (2 * n)) : Prop :
       max i (p.val i) < max j (p.val j)) ∨
     (min j (p.val j) < min i (p.val i) ∧ min i (p.val i) < max j (p.val j) ∧
       max j (p.val j) < max i (p.val i))
+
 theorem chordLinked_def (p : PerfectMatching (Fin (2 * n))) (i j : Fin (2 * n)) :
     ChordLinked p i j ↔
       (min i (p.val i) < min j (p.val j) ∧ min j (p.val j) < max i (p.val i) ∧
           max i (p.val i) < max j (p.val j)) ∨
         (min j (p.val j) < min i (p.val i) ∧ min i (p.val i) < max j (p.val j) ∧
           max j (p.val j) < max i (p.val i)) := by rfl
+
 /-- Chord linking in a perfect matching on `Fin (2 * n)` is decidable. -/
 instance instDecidableRelChordLinked (p : PerfectMatching (Fin (2 * n))) :
     DecidableRel (ChordLinked p) := fun i j ↦ decidable_of_iff _ (chordLinked_def p i j).symm
+
 theorem ChordLinked.symm {p : PerfectMatching (Fin (2 * n))} {i j : Fin (2 * n)}
     (h : ChordLinked p i j) : ChordLinked p j i := Or.symm h
+
 theorem chordLinked_symm (p : PerfectMatching (Fin (2 * n))) {i j : Fin (2 * n)}
     (h : ChordLinked p i j) : ChordLinked p j i := Or.symm h
+
 /-- Symmetry typeclass instance for `PaperLib.KnotTheory.FreeKnotMatching.ChordLinked`. -/
 instance instSymmChordLinked (p : PerfectMatching (Fin (2 * n))) : Std.Symm (ChordLinked p) :=
   ⟨fun _ _ h ↦ h.symm⟩
+
 theorem chordLinked_comm {p : PerfectMatching (Fin (2 * n))} {i j : Fin (2 * n)} :
     ChordLinked p i j ↔ ChordLinked p j i := ⟨ChordLinked.symm, ChordLinked.symm⟩
+
 @[simp, grind .] theorem chordLinked_irrefl (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     ¬ ChordLinked p i i := by rintro (⟨h₁, _⟩ | ⟨h₁, _⟩) <;> exact lt_irrefl _ h₁
+
 /-- Irreflexivity typeclass instance for `PaperLib.KnotTheory.FreeKnotMatching.ChordLinked`. -/
 instance instIrreflChordLinked (p : PerfectMatching (Fin (2 * n))) : Std.Irrefl (ChordLinked p) :=
   ⟨chordLinked_irrefl p⟩
+
 @[simp, grind =] theorem chordLinked_partner_left (p : PerfectMatching (Fin (2 * n)))
     (i j : Fin (2 * n)) : ChordLinked p (p.val i) j ↔ ChordLinked p i j := by
   simp only [chordLinked_def, p.apply_apply, min_comm (p.val i) i, max_comm (p.val i) i]
+
 @[simp, grind =] theorem chordLinked_partner_right (p : PerfectMatching (Fin (2 * n)))
     (i j : Fin (2 * n)) : ChordLinked p i (p.val j) ↔ ChordLinked p i j := by
   simp only [chordLinked_def, p.apply_apply, min_comm (p.val j) j, max_comm (p.val j) j]
+
 private lemma chordLinked_min_left (p : PerfectMatching (Fin (2 * n))) (i j : Fin (2 * n)) :
     ChordLinked p (min i (p.val i)) j ↔ ChordLinked p i j := by
   rcases le_total i (p.val i) with h | h <;> simp [h]
+
 private lemma filter_Ioo_chordOf_eq_pair_filter (p : PerfectMatching (Fin (2 * n)))
     (i j : Fin (2 * n)) :
     ({x : Fin (2 * n) | min i (p.val i) < x ∧
@@ -175,6 +202,7 @@ private lemma filter_Ioo_chordOf_eq_pair_filter (p : PerfectMatching (Fin (2 * n
         (fun x ↦ min i (p.val i) < x ∧ x < max i (p.val i)) := by
   ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
     Finset.mem_singleton, chordOf_eq_chordOf_iff_eq_min_or_max p j x]; tauto
+
 theorem card_filter_Ioo_chordOf_self (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     ({x : Fin (2 * n) | min i (p.val i) < x ∧
       x < max i (p.val i) ∧ chordOf p x = chordOf p i} : Finset (Fin (2 * n))).card = 0 := by
@@ -182,17 +210,20 @@ theorem card_filter_Ioo_chordOf_self (p : PerfectMatching (Fin (2 * n))) (i : Fi
   simp only [Finset.mem_filter, Finset.mem_univ, true_and,
     chordOf_eq_chordOf_iff_eq_min_or_max p i x] at hx
   rcases hx with ⟨h₁, h₂, rfl | rfl⟩; exacts [lt_irrefl _ h₁, lt_irrefl _ h₂]
+
 private lemma card_pair_filter {α : Type*} [DecidableEq α] {u v : α} (huv : u ≠ v)
     (q : α → Prop) [DecidablePred q] :
     (({u, v} : Finset α).filter q).card = (if q u then 1 else 0) + (if q v then 1 else 0) := by
   rw [Finset.filter_insert, Finset.filter_singleton]; split_ifs with hu hv hv
   · rw [Finset.card_insert_of_notMem (by simp [huv]), Finset.card_singleton]
   all_goals simp
+
 private lemma alt_orders_iff_card_one {a b u v : ℕ} (hab : a < b) (huv : u < v)
     (hua : u ≠ a) (hub : u ≠ b) (hva : v ≠ a) (hvb : v ≠ b) :
     ((a < u ∧ u < b ∧ b < v) ∨ (u < a ∧ a < v ∧ v < b)) ↔
       ((if a < u ∧ u < b then 1 else 0) + (if a < v ∧ v < b then 1 else 0) = 1) := by
   split_ifs <;> omega
+
 /-- **Interval Cardinality Criterion**: two chords link iff exactly one endpoint of the second
 chord lies strictly between the two endpoints of the first. -/
 theorem chordLinked_iff_card_filter_Ioo_eq_one (p : PerfectMatching (Fin (2 * n)))
@@ -214,6 +245,7 @@ theorem chordLinked_iff_card_filter_Ioo_eq_one (p : PerfectMatching (Fin (2 * n)
       (hne _ _ (chordOf_min_partner p j) (chordOf_max_partner p i))
       (hne _ _ (chordOf_max_partner p j) (chordOf_min_partner p i))
       (hne _ _ (chordOf_max_partner p j) (chordOf_max_partner p i))
+
 /-- When two chords are not linked, either `0` or `2` endpoints of the second lie strictly between
 the endpoints of the first. -/
 theorem card_filter_Ioo_eq_zero_or_two_of_not_chordLinked {p : PerfectMatching (Fin (2 * n))}
@@ -225,6 +257,7 @@ theorem card_filter_Ioo_eq_zero_or_two_of_not_chordLinked {p : PerfectMatching (
   rw [chordLinked_iff_card_filter_Ioo_eq_one p i j] at h
   rw [filter_Ioo_chordOf_eq_pair_filter p i j,
     card_pair_filter (min_partner_lt_max_partner p j).ne] at h ⊢; split_ifs at h ⊢ <;> omega
+
 theorem even_card_filter_Ioo_iff_not_chordLinked (p : PerfectMatching (Fin (2 * n)))
     (i j : Fin (2 * n)) :
     Even ({x : Fin (2 * n) | min i (p.val i) < x ∧
@@ -246,13 +279,16 @@ def interlaceGraph (p : PerfectMatching (Fin (2 * n))) :
   Adj c d := ChordLinked p c.1 d.1
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨fun _ h ↦ chordLinked_irrefl p _ h⟩
+
 theorem interlaceGraph_def (p : PerfectMatching (Fin (2 * n))) : interlaceGraph p =
     { Adj := fun c d ↦ ChordLinked p c.1 d.1
       symm := ⟨fun _ _ h ↦ h.symm⟩
       loopless := ⟨fun _ h ↦ chordLinked_irrefl p _ h⟩ } := by rfl
+
 @[simp, grind =] theorem interlaceGraph_adj (p : PerfectMatching (Fin (2 * n)))
     (c d : {a : Fin (2 * n) // a < p.val a}) :
     (interlaceGraph p).Adj c d ↔ ChordLinked p c.1 d.1 := by rfl
+
 /-- Adjacency in `PaperLib.KnotTheory.FreeKnotMatching.interlaceGraph` is decidable. -/
 instance instDecidableRelInterlaceGraphAdj (p : PerfectMatching (Fin (2 * n))) :
     DecidableRel (interlaceGraph p).Adj :=
@@ -266,28 +302,37 @@ variable {n : ℕ}
 private lemma degree_congr {V : Type*} {G : SimpleGraph V} {u v : V}
     [Fintype (G.neighborSet u)] [Fintype (G.neighborSet v)] (h : u = v) :
     G.degree u = G.degree v := by subst h; congr!
+
 /-- A chord of `p` at visit `i` is **even** if it is linked with evenly many other chords. -/
 def IsEvenChord (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) : Prop :=
   Even ((interlaceGraph p).degree (chordOf p i))
+
 theorem isEvenChord_def (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     IsEvenChord p i ↔ Even ((interlaceGraph p).degree (chordOf p i)) := by rfl
+
 /-- A chord of `p` at visit `i` is **odd** if it is linked with oddly many other chords. -/
 def IsOddChord (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) : Prop :=
   Odd ((interlaceGraph p).degree (chordOf p i))
+
 theorem isOddChord_def (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     IsOddChord p i ↔ Odd ((interlaceGraph p).degree (chordOf p i)) := by rfl
+
 theorem isOddChord_iff_not_isEvenChord (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     IsOddChord p i ↔ ¬ IsEvenChord p i := by
   rw [isOddChord_def, isEvenChord_def, Nat.not_even_iff_odd]
+
 theorem isEvenChord_iff_not_isOddChord (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     IsEvenChord p i ↔ ¬ IsOddChord p i := by
   rw [isEvenChord_def, isOddChord_def, Nat.not_odd_iff_even]
+
 @[simp, grind =] theorem isEvenChord_partner_iff (p : PerfectMatching (Fin (2 * n)))
     (i : Fin (2 * n)) : IsEvenChord p (p.val i) ↔ IsEvenChord p i := by
   rw [isEvenChord_def, isEvenChord_def, degree_congr (chordOf_partner p i)]
+
 @[simp, grind =] theorem isOddChord_partner_iff (p : PerfectMatching (Fin (2 * n)))
     (i : Fin (2 * n)) : IsOddChord p (p.val i) ↔ IsOddChord p i := by
   rw [isOddChord_def, isOddChord_def, degree_congr (chordOf_partner p i)]
+
 private lemma card_Ioo_mod_two_eq_degree_mod_two (p : PerfectMatching (Fin (2 * n)))
     (i : Fin (2 * n)) :
     (Finset.Ioo (min i (p.val i)) (max i (p.val i))).card % 2 =
@@ -311,6 +356,7 @@ private lemma card_Ioo_mod_two_eq_degree_mod_two (p : PerfectMatching (Fin (2 * 
     Finset.sum_boole, Nat.cast_id]
   simp only [Finset.filter_mem_eq_inter, Finset.univ_inter,
     SimpleGraph.card_neighborFinset_eq_degree]
+
 /-- **Interval Parity Theorem (odd chords)**: a chord is odd iff its two endpoints have the same
 parity modulo `2`. -/
 theorem isOddChord_iff_mod_two_eq (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
@@ -319,19 +365,23 @@ theorem isOddChord_iff_mod_two_eq (p : PerfectMatching (Fin (2 * n))) (i : Fin (
   have hmod := card_Ioo_mod_two_eq_degree_mod_two p i
   rw [Fin.card_Ioo] at hmod; rw [isOddChord_def, Nat.odd_iff, ← hmod]
   rcases le_total i (p.val i) with h | h <;> simp [h] at hab hmod ⊢ <;> omega
+
 /-- **Interval Parity Theorem (even chords)**: a chord is even iff its two endpoints have opposite
 parities modulo `2`. -/
 theorem isEvenChord_iff_mod_two_ne (p : PerfectMatching (Fin (2 * n))) (i : Fin (2 * n)) :
     IsEvenChord p i ↔ i.val % 2 ≠ (p.val i).val % 2 := by
   rw [isEvenChord_iff_not_isOddChord, isOddChord_iff_mod_two_eq p i]
+
 /-- Evenness of a chord is decidable. -/
 instance instDecidablePredIsEvenChord (p : PerfectMatching (Fin (2 * n))) :
     DecidablePred (IsEvenChord p) :=
   fun i ↦ decidable_of_iff (i.val % 2 ≠ (p.val i).val % 2) (isEvenChord_iff_mod_two_ne p i).symm
+
 /-- Oddness of a chord is decidable. -/
 instance instDecidablePredIsOddChord (p : PerfectMatching (Fin (2 * n))) :
     DecidablePred (IsOddChord p) :=
   fun i ↦ decidable_of_iff (i.val % 2 = (p.val i).val % 2) (isOddChord_iff_mod_two_eq p i).symm
+
 /-- **Handshaking Parity Theorem (subtype form)**: the number of odd chords in `p` is even. -/
 theorem even_card_isOddChord_subtype (p : PerfectMatching (Fin (2 * n))) :
     Even ({c : {a : Fin (2 * n) // a < p.val a} | IsOddChord p c.1} : Finset _).card := by
@@ -340,6 +390,7 @@ theorem even_card_isOddChord_subtype (p : PerfectMatching (Fin (2 * n))) :
     ext c; simp only [Finset.mem_filter, Finset.mem_univ, true_and, isOddChord_def,
       degree_congr (chordOf_coe p c)]
   rw [heq]; exact SimpleGraph.even_card_odd_degree_vertices (interlaceGraph p)
+
 /-- **Handshaking Parity Theorem (filter form)**: the number of leading endpoints belonging to odd
 chords in `Fin (2 * n)` is even. -/
 theorem even_card_isOddChord_filter (p : PerfectMatching (Fin (2 * n))) :
@@ -359,19 +410,24 @@ section Operations
 variable {m n : ℕ}
 /-- Reverse the linear order of a perfect matching on `Fin m` via `Fin.revPerm`. -/
 def reverse (p : PerfectMatching (Fin m)) : PerfectMatching (Fin m) := congr Fin.revPerm p
+
 theorem reverse_def (p : PerfectMatching (Fin m)) : reverse p = congr Fin.revPerm p := by rfl
+
 @[simp, grind =] theorem reverse_val_apply (p : PerfectMatching (Fin m)) (i : Fin m) :
     (reverse p).val i = Fin.rev (p.val (Fin.rev i)) := by rw [reverse_def, congr_val_apply]; rfl
+
 @[simp] theorem reverse_reverse (p : PerfectMatching (Fin m)) : reverse (reverse p) = p := by
   rw [reverse_def, reverse_def, congr_trans]
   have hid : Fin.revPerm.trans (Fin.revPerm : Equiv.Perm (Fin m)) = Equiv.refl (Fin m) :=
     Equiv.ext fun _ ↦ Fin.rev_rev _
   rw [hid, congr_refl]
+
 private lemma fin_rev_finRotate_symm (k : ℕ) (i : Fin k) :
     Fin.rev ((finRotate k).symm i) = finRotate k (Fin.rev i) := by
   cases k with
   | zero => exact Fin.elim0 i
   | succ k => simpa only [finRotate_symm_apply] using Fin.rev_finRotate_symm i
+
 /-- Orientation reversal conjugates forward `cyclicShift` to inverse `cyclicShiftEquiv`. -/
 @[simp] theorem reverse_cyclicShift (p : PerfectMatching (Fin m)) :
     reverse p.cyclicShift = (cyclicShiftEquiv m).symm (reverse p) := by
@@ -379,10 +435,12 @@ private lemma fin_rev_finRotate_symm (k : ℕ) (i : Fin k) :
   rw [reverse_val_apply, cyclicShift_val_apply, cyclicShiftEquiv_symm_apply, congr_val_apply,
     reverse_val_apply, fin_rev_finRotate_symm]
   congr 3; exact (fin_rev_finRotate_symm m i).symm
+
 theorem reverse_cyclicShift_symm (p : PerfectMatching (Fin m)) :
     reverse ((cyclicShiftEquiv m).symm p) = (reverse p).cyclicShift := by
   have h := congrArg reverse (reverse_cyclicShift (reverse p))
   rw [reverse_reverse, reverse_reverse] at h; exact h.symm
+
 @[simp] theorem reverse_cyclicShiftEquiv_zpow (k : ℤ) (p : PerfectMatching (Fin m)) :
     reverse ((cyclicShiftEquiv m ^ k) p) = (cyclicShiftEquiv m ^ (-k)) (reverse p) := by
   induction k using Int.induction_on with
@@ -396,12 +454,15 @@ theorem reverse_cyclicShift_symm (p : PerfectMatching (Fin m)) :
       Equiv.Perm.inv_def, reverse_cyclicShift_symm, ih, neg_neg,
       show -(-1 + -(r : ℤ)) = 1 + (r : ℤ) by omega, zpow_one_add, Equiv.Perm.mul_apply,
       cyclicShiftEquiv_apply]
+
 private lemma min_rev_eq_rev_max (a b : Fin m) :
     min (Fin.rev a) (Fin.rev b) = Fin.rev (max a b) := by
   rcases le_total a b with h | h <;> simp [h, Fin.rev_le_rev]
+
 private lemma max_rev_eq_rev_min (a b : Fin m) :
     max (Fin.rev a) (Fin.rev b) = Fin.rev (min a b) := by
   rcases le_total a b with h | h <;> simp [h, Fin.rev_le_rev]
+
 @[simp, grind =] theorem chordLinked_reverse_iff (p : PerfectMatching (Fin (2 * n)))
     (i j : Fin (2 * n)) :
     ChordLinked (reverse p) i j ↔ ChordLinked p (Fin.rev i) (Fin.rev j) := by
@@ -413,15 +474,18 @@ private lemma max_rev_eq_rev_min (a b : Fin m) :
     rw [reverse_val_apply, ← max_rev_eq_rev_min, Fin.rev_rev]
   rw [chordLinked_def, chordLinked_def, hmin i, hmax i, hmin j, hmax j]
   simp only [Fin.rev_lt_rev]; tauto
+
 @[simp, grind =] theorem isOddChord_reverse_iff (p : PerfectMatching (Fin (2 * n)))
     (i : Fin (2 * n)) : IsOddChord (reverse p) i ↔ IsOddChord p (Fin.rev i) := by
   rw [isOddChord_iff_mod_two_eq, isOddChord_iff_mod_two_eq, reverse_val_apply]
   rcases Nat.eq_zero_or_pos n with rfl | _
   · exact Fin.elim0 i
   · have hi := i.isLt; have hp := (p.val (Fin.rev i)).isLt; simp only [Fin.val_rev]; omega
+
 @[simp, grind =] theorem isEvenChord_reverse_iff (p : PerfectMatching (Fin (2 * n)))
     (i : Fin (2 * n)) : IsEvenChord (reverse p) i ↔ IsEvenChord p (Fin.rev i) := by
   rw [isEvenChord_iff_not_isOddChord, isEvenChord_iff_not_isOddChord, isOddChord_reverse_iff]
+
 private lemma min_max_finRotate_pair (p : PerfectMatching (Fin (2 * n))) (x : Fin (2 * n)) :
     min (finRotate (2 * n) x) (p.val (finRotate (2 * n) x)) =
         min (finRotate (2 * n) (min x (p.cyclicShift.val x)))
@@ -434,6 +498,7 @@ private lemma min_max_finRotate_pair (p : PerfectMatching (Fin (2 * n))) (x : Fi
   rw [hval]; rcases le_total x (p.cyclicShift.val x) with hx | hx
   · rw [min_eq_left hx, max_eq_right hx]; exact ⟨rfl, rfl⟩
   · rw [min_eq_right hx, max_eq_left hx]; exact ⟨min_comm _ _, max_comm _ _⟩
+
 private lemma chordLinked_of_cyclicShift {p : PerfectMatching (Fin (2 * n))} {i j : Fin (2 * n)}
     (h : ChordLinked p.cyclicShift i j) :
     ChordLinked p (finRotate (2 * n) i) (finRotate (2 * n) j) := by
@@ -468,6 +533,7 @@ private lemma chordLinked_of_cyclicShift {p : PerfectMatching (Fin (2 * n))} {i 
     rw [min_eq_left (hlt1.trans hlt2).le, max_eq_right (hlt1.trans hlt2).le,
       min_eq_left (hlt2.trans hlt3).le, max_eq_right (hlt2.trans hlt3).le]
     exact Or.inl ⟨hlt1, hlt2, hlt3⟩
+
 @[simp, grind =] theorem chordLinked_cyclicShift_iff (p : PerfectMatching (Fin (2 * n)))
     (i j : Fin (2 * n)) :
     ChordLinked p.cyclicShift i j ↔
@@ -480,20 +546,24 @@ private lemma chordLinked_of_cyclicShift {p : PerfectMatching (Fin (2 * n))} {i 
   have hrot (x : Fin (2 * n)) : finRotate (2 * n) (finRotate (2 * n) x).rev = x.rev := by
     simpa only [Fin.rev_rev] using Fin.finRotate_rev_finRotate_rev x.rev
   rw [hrot, hrot] at hstep; rwa [← chordLinked_reverse_iff, reverse_reverse] at hstep
+
 private lemma val_finRotate_mod_two (k : ℕ) (x : Fin (2 * k)) :
     (finRotate (2 * k) x).val % 2 = (x.val + 1) % 2 := by
   rcases Nat.eq_zero_or_pos k with rfl | _
   · exact Fin.elim0 x
   · rw [Fin.coe_finRotate_eq_ite]; split_ifs <;> omega
+
 @[simp, grind =] theorem isOddChord_cyclicShift_iff (p : PerfectMatching (Fin (2 * n)))
     (i : Fin (2 * n)) : IsOddChord p.cyclicShift i ↔ IsOddChord p (finRotate (2 * n) i) := by
   rw [isOddChord_iff_mod_two_eq, isOddChord_iff_mod_two_eq, cyclicShift_val_apply]
   have h1 := val_finRotate_mod_two n i
   have h2 := val_finRotate_mod_two n ((finRotate (2 * n)).symm (p.val (finRotate (2 * n) i)))
   rw [Equiv.apply_symm_apply] at h2; omega
+
 @[simp, grind =] theorem isEvenChord_cyclicShift_iff (p : PerfectMatching (Fin (2 * n)))
     (i : Fin (2 * n)) : IsEvenChord p.cyclicShift i ↔ IsEvenChord p (finRotate (2 * n) i) := by
   rw [isEvenChord_iff_not_isOddChord, isEvenChord_iff_not_isOddChord, isOddChord_cyclicShift_iff]
+
 /-- Linear concatenation (connected sum) of two perfect matchings along
 `BasedOrientedGaussCode.visitAppendEquiv n m`. -/
 def append {m : ℕ} (p : PerfectMatching (Fin (2 * n))) (q : PerfectMatching (Fin (2 * m))) :
@@ -501,19 +571,23 @@ def append {m : ℕ} (p : PerfectMatching (Fin (2 * n))) (q : PerfectMatching (F
   congr (BasedOrientedGaussCode.visitAppendEquiv n m)
     (PerfectMatching.mk (Equiv.sumCongr p.val q.val)
       (by rintro (i | j) <;> simp) (by rintro (i | j) <;> simp))
+
 theorem append_def {m : ℕ} (p : PerfectMatching (Fin (2 * n)))
     (q : PerfectMatching (Fin (2 * m))) :
     append p q = congr (BasedOrientedGaussCode.visitAppendEquiv n m)
       (PerfectMatching.mk (Equiv.sumCongr p.val q.val)
         (by rintro (i | j) <;> simp) (by rintro (i | j) <;> simp)) := by rfl
+
 @[simp, grind =] theorem append_val_inl {m : ℕ} (p : PerfectMatching (Fin (2 * n)))
     (q : PerfectMatching (Fin (2 * m))) (i : Fin (2 * n)) :
     (append p q).val (BasedOrientedGaussCode.visitAppendEquiv n m (.inl i)) =
       BasedOrientedGaussCode.visitAppendEquiv n m (.inl (p.val i)) := by simp [append_def]
+
 @[simp, grind =] theorem append_val_inr {m : ℕ} (p : PerfectMatching (Fin (2 * n)))
     (q : PerfectMatching (Fin (2 * m))) (j : Fin (2 * m)) :
     (append p q).val (BasedOrientedGaussCode.visitAppendEquiv n m (.inr j)) =
       BasedOrientedGaussCode.visitAppendEquiv n m (.inr (q.val j)) := by simp [append_def]
+
 /-- Chords from the left summand and right summand are never linked in `append p q`. -/
 @[simp] theorem not_chordLinked_append_inl_inr {m : ℕ} (p : PerfectMatching (Fin (2 * n)))
     (q : PerfectMatching (Fin (2 * m))) (i : Fin (2 * n)) (j : Fin (2 * m)) :
@@ -532,6 +606,7 @@ theorem append_def {m : ℕ} (p : PerfectMatching (Fin (2 * n)))
   rw [chordLinked_def]; rintro (⟨_, h₂, _⟩ | ⟨h₁, _, _⟩)
   exacts [lt_asymm hmax h₂,
     lt_asymm ((min_partner_lt_max_partner (append p q) _).trans hmax) h₁]
+
 private lemma chordLinked_strictMono_congr {a b : ℕ} {p : PerfectMatching (Fin (2 * a))}
     {q : PerfectMatching (Fin (2 * b))} {f : Fin (2 * a) → Fin (2 * b)} (hf : StrictMono f)
     (hval : ∀ x, q.val (f x) = f (p.val x)) (i j : Fin (2 * a)) :
@@ -541,6 +616,7 @@ private lemma chordLinked_strictMono_congr {a b : ℕ} {p : PerfectMatching (Fin
   have hmax (x : Fin (2 * a)) : max (f x) (q.val (f x)) = f (max x (p.val x)) := by
     rw [hval x]; exact hf.monotone.map_max.symm
   simp only [chordLinked_def, hmin, hmax, hf.lt_iff_lt]
+
 @[simp, grind =] theorem chordLinked_append_inl_iff {m : ℕ} (p : PerfectMatching (Fin (2 * n)))
     (q : PerfectMatching (Fin (2 * m))) (i i' : Fin (2 * n)) :
     ChordLinked (append p q) (BasedOrientedGaussCode.visitAppendEquiv n m (.inl i))
@@ -548,6 +624,7 @@ private lemma chordLinked_strictMono_congr {a b : ℕ} {p : PerfectMatching (Fin
   chordLinked_strictMono_congr
     (fun _ _ h ↦ BasedOrientedGaussCode.visitAppendEquiv_inl_lt_inl_iff.mpr h)
     (append_val_inl p q) i i'
+
 @[simp, grind =] theorem chordLinked_append_inr_iff {m : ℕ} (p : PerfectMatching (Fin (2 * n)))
     (q : PerfectMatching (Fin (2 * m))) (j j' : Fin (2 * m)) :
     ChordLinked (append p q) (BasedOrientedGaussCode.visitAppendEquiv n m (.inr j))
@@ -555,35 +632,42 @@ private lemma chordLinked_strictMono_congr {a b : ℕ} {p : PerfectMatching (Fin
   chordLinked_strictMono_congr
     (fun _ _ h ↦ BasedOrientedGaussCode.visitAppendEquiv_inr_lt_inr_iff.mpr h)
     (append_val_inr p q) j j'
+
 @[simp, grind =] theorem isOddChord_append_inl_iff {m : ℕ} (p : PerfectMatching (Fin (2 * n)))
     (q : PerfectMatching (Fin (2 * m))) (i : Fin (2 * n)) :
     IsOddChord (append p q) (BasedOrientedGaussCode.visitAppendEquiv n m (.inl i)) ↔
       IsOddChord p i := by
   simp only [isOddChord_iff_mod_two_eq, append_val_inl,
     BasedOrientedGaussCode.visitAppendEquiv_apply_inl_val]
+
 @[simp, grind =] theorem isOddChord_append_inr_iff {m : ℕ} (p : PerfectMatching (Fin (2 * n)))
     (q : PerfectMatching (Fin (2 * m))) (j : Fin (2 * m)) :
     IsOddChord (append p q) (BasedOrientedGaussCode.visitAppendEquiv n m (.inr j)) ↔
       IsOddChord q j := by
   simp only [isOddChord_iff_mod_two_eq, append_val_inr,
     BasedOrientedGaussCode.visitAppendEquiv_apply_inr_val]; omega
+
 @[simp, grind =] theorem isEvenChord_append_inl_iff {m : ℕ} (p : PerfectMatching (Fin (2 * n)))
     (q : PerfectMatching (Fin (2 * m))) (i : Fin (2 * n)) :
     IsEvenChord (append p q) (BasedOrientedGaussCode.visitAppendEquiv n m (.inl i)) ↔
       IsEvenChord p i := by
   rw [isEvenChord_iff_not_isOddChord, isEvenChord_iff_not_isOddChord, isOddChord_append_inl_iff]
+
 @[simp, grind =] theorem isEvenChord_append_inr_iff {m : ℕ} (p : PerfectMatching (Fin (2 * n)))
     (q : PerfectMatching (Fin (2 * m))) (j : Fin (2 * m)) :
     IsEvenChord (append p q) (BasedOrientedGaussCode.visitAppendEquiv n m (.inr j)) ↔
       IsEvenChord q j := by
   rw [isEvenChord_iff_not_isOddChord, isEvenChord_iff_not_isOddChord, isOddChord_append_inr_iff]
+
 private theorem sigma_mk_eq_of_val {a b : ℕ} (h : a = b)
     {p : PerfectMatching (Fin (2 * a))} {q : PerfectMatching (Fin (2 * b))}
     (hval : ∀ k : Fin (2 * a), (p.val k).val = (q.val (Fin.cast (by omega) k)).val) :
     (⟨a, p⟩ : Σ r, PerfectMatching (Fin (2 * r))) = ⟨b, q⟩ := by
   subst h; congr 1; exact Subtype.ext (Equiv.ext fun k ↦ Fin.ext (hval k))
+
 private theorem fin_cast_eq {a b : ℕ} (h : a = b) {x : Fin a} (y : Fin b) (hv : x.val = y.val) :
     Fin.cast h x = y := Fin.ext hv
+
 /-- Left identity law for `PaperLib.KnotTheory.FreeKnotMatching.empty` under `append`. -/
 theorem sigma_empty_append (p : PerfectMatching (Fin (2 * n))) :
     (⟨0 + n, append empty p⟩ : Σ r, PerfectMatching (Fin (2 * r))) = ⟨n, p⟩ := by
@@ -593,6 +677,7 @@ theorem sigma_empty_append (p : PerfectMatching (Fin (2 * n))) :
   · rw [append_val_inr, fin_cast_eq _ j (by
       rw [BasedOrientedGaussCode.visitAppendEquiv_apply_inr_val]; omega),
       BasedOrientedGaussCode.visitAppendEquiv_apply_inr_val]; omega
+
 /-- Right identity law for `PaperLib.KnotTheory.FreeKnotMatching.empty` under `append`. -/
 theorem sigma_append_empty (p : PerfectMatching (Fin (2 * n))) :
     (⟨n + 0, append p empty⟩ : Σ r, PerfectMatching (Fin (2 * r))) = ⟨n, p⟩ := by
@@ -602,6 +687,7 @@ theorem sigma_append_empty (p : PerfectMatching (Fin (2 * n))) :
         (BasedOrientedGaussCode.visitAppendEquiv_apply_inl_val _ _ _),
       BasedOrientedGaussCode.visitAppendEquiv_apply_inl_val]
   · exact Fin.elim0 j
+
 /-- Associativity of `PaperLib.KnotTheory.FreeKnotMatching.append` in
 `Σ r, PerfectMatching (Fin (2 * r))`. -/
 theorem sigma_append_assoc {k : ℕ} (p : PerfectMatching (Fin (2 * n)))
@@ -626,8 +712,10 @@ section Quotients
 /-- Cyclic-shift setoid on `PerfectMatching (Fin (2 * n))` (oriented free-knot chord diagrams). -/
 def orientedCycleSetoid (n : ℕ) : Setoid (PerfectMatching (Fin (2 * n))) :=
   Equiv.Perm.SameCycle.setoid (cyclicShiftEquiv (2 * n))
+
 theorem orientedCycleSetoid_r_iff {n : ℕ} {p q : PerfectMatching (Fin (2 * n))} :
     (orientedCycleSetoid n).r p q ↔ ∃ k : ℤ, (cyclicShiftEquiv (2 * n) ^ k) p = q := Iff.rfl
+
 /-- Dihedral setoid on `PerfectMatching (Fin (2 * n))` modulo cyclic shifts and reversal. -/
 def dihedralSetoid (n : ℕ) : Setoid (PerfectMatching (Fin (2 * n))) where
   r p q := ∃ k : ℤ, (cyclicShiftEquiv (2 * n) ^ k) p = q ∨
@@ -647,6 +735,7 @@ def dihedralSetoid (n : ℕ) : Setoid (PerfectMatching (Fin (2 * n))) where
     · have hq : (cyclicShiftEquiv (2 * n) ^ (-k₂)) (reverse q) = r := by
         simpa using congrArg reverse h₂
       exact ⟨-k₂ + k₁, Or.inl (by rw [zpow_add, Equiv.Perm.mul_apply, h₁, hq])⟩⟩
+
 theorem dihedralSetoid_r_iff {n : ℕ} {p q : PerfectMatching (Fin (2 * n))} :
     (dihedralSetoid n).r p q ↔
       ∃ k : ℤ, (cyclicShiftEquiv (2 * n) ^ k) p = q ∨
@@ -673,6 +762,7 @@ variable {n : ℕ}
     ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and,
       chordOf_eq_iff D.partner, D.visit_eq_iff]
   rw [hfilter]
+
 /-- Canonical graph isomorphism between `D.interlaceGraph` on `Fin n` and
 `FreeKnotMatching.interlaceGraph D.partner` on `{a : Fin (2 * n) // a < D.partner.val a}`. -/
 noncomputable def interlaceGraphIso (D : BasedOrientedGaussCode n) :
@@ -685,26 +775,33 @@ noncomputable def interlaceGraphIso (D : BasedOrientedGaussCode n) :
   map_rel_iff' := by
     intro c d; simp only [Equiv.coe_fn_mk, FreeKnotMatching.interlaceGraph_adj,
       partner_chordLinked_iff, visit_firstVisit, BasedOrientedGaussCode.interlaceGraph_adj]
+
 @[simp, grind =] theorem interlaceGraphIso_apply_val (D : BasedOrientedGaussCode n) (c : Fin n) :
     (interlaceGraphIso D c : Fin (2 * n)) = D.firstVisit c := by rfl
+
 @[simp, grind =] theorem interlaceGraphIso_symm_apply (D : BasedOrientedGaussCode n)
     (a : {a : Fin (2 * n) // a < D.partner.val a}) :
     (interlaceGraphIso D).symm a = D.visit a.1 := by rfl
+
 @[simp, grind =] theorem interlaceGraphIso_visit (D : BasedOrientedGaussCode n)
     (i : Fin (2 * n)) : interlaceGraphIso D (D.visit i) = chordOf D.partner i :=
   Subtype.ext (by simp [D.min_visit_partner_eq_firstVisit])
+
 @[simp] theorem degree_partner_chordOf (D : BasedOrientedGaussCode n) (i : Fin (2 * n)) :
     (FreeKnotMatching.interlaceGraph D.partner).degree (chordOf D.partner i) =
       D.interlaceGraph.degree (D.visit i) := by
   rw [← interlaceGraphIso_visit D i, (interlaceGraphIso D).degree_eq (D.visit i)]
+
 /-- A based oriented Gauss code is even iff every chord of its partner matching is even. -/
 theorem isEven_iff_forall_isEvenChord (D : BasedOrientedGaussCode n) :
     D.IsEven ↔ ∀ i : Fin (2 * n), IsEvenChord D.partner i := by
   rw [D.isEven_iff_mod_two_ne]
   exact forall_congr' fun i ↦ (isEvenChord_iff_mod_two_ne D.partner i).symm
+
 theorem partner_reverse_eq (D : BasedOrientedGaussCode n) :
     D.reverse.partner = FreeKnotMatching.reverse D.partner :=
   Subtype.ext (Equiv.ext fun i ↦ by rw [D.partner_reverse i, reverse_val_apply D.partner])
+
 theorem partner_append {m : ℕ} (D : BasedOrientedGaussCode n)
     (E : BasedOrientedGaussCode m) :
     (D.append E).partner = FreeKnotMatching.append D.partner E.partner := by
@@ -721,6 +818,7 @@ open TauCeti
 /-- Compact oriented free-knot chord diagrams with `n` chords (linear matchings modulo cyclic
 basepoint shift). -/
 def OrientedFreeKnotDiagram (n : ℕ) : Type := Quotient (FreeKnotMatching.orientedCycleSetoid n)
+
 /-- Compact unoriented free-knot chord diagrams with `n` chords (the dihedral quotient modulo
 cyclic shifts and orientation reversal). -/
 def FreeKnotDiagram (n : ℕ) : Type := Quotient (FreeKnotMatching.dihedralSetoid n)
@@ -736,40 +834,50 @@ variable {n : ℕ}
 `PaperLib.KnotTheory.OrientedFreeKnotDiagram n`. -/
 def toOrientedFreeKnotDiagram (p : PerfectMatching (Fin (2 * n))) : OrientedFreeKnotDiagram n :=
   Quotient.mk (orientedCycleSetoid n) p
+
 theorem toOrientedFreeKnotDiagram_eq_iff {p q : PerfectMatching (Fin (2 * n))} :
     toOrientedFreeKnotDiagram p = toOrientedFreeKnotDiagram q ↔
       ∃ k : ℤ, (cyclicShiftEquiv (2 * n) ^ k) p = q := Quotient.eq
+
 @[simp] theorem toOrientedFreeKnotDiagram_cyclicShift (p : PerfectMatching (Fin (2 * n))) :
     toOrientedFreeKnotDiagram p.cyclicShift = toOrientedFreeKnotDiagram p :=
   toOrientedFreeKnotDiagram_eq_iff.mpr ⟨-1, by
     rw [zpow_neg_one, Equiv.Perm.inv_def, ← cyclicShiftEquiv_apply, Equiv.symm_apply_apply]⟩
+
 theorem toOrientedFreeKnotDiagram_cyclicShift_symm (p : PerfectMatching (Fin (2 * n))) :
     toOrientedFreeKnotDiagram ((cyclicShiftEquiv (2 * n)).symm p) =
       toOrientedFreeKnotDiagram p :=
   toOrientedFreeKnotDiagram_eq_iff.mpr ⟨1, by rw [zpow_one, Equiv.apply_symm_apply]⟩
+
 theorem toOrientedFreeKnotDiagram_surjective :
     Function.Surjective (toOrientedFreeKnotDiagram (n := n)) := Quotient.mk_surjective
+
 /-- Project `p : PerfectMatching (Fin (2 * n))` to `PaperLib.KnotTheory.FreeKnotDiagram n`. -/
 def toFreeKnotDiagram (p : PerfectMatching (Fin (2 * n))) : FreeKnotDiagram n :=
   Quotient.mk (dihedralSetoid n) p
+
 /-- Equality in `PaperLib.KnotTheory.FreeKnotDiagram n` holds iff two matchings agree up to
 cyclic shift and reversal. -/
 theorem toFreeKnotDiagram_eq_iff {p q : PerfectMatching (Fin (2 * n))} :
     toFreeKnotDiagram p = toFreeKnotDiagram q ↔
       ∃ k : ℤ, (cyclicShiftEquiv (2 * n) ^ k) p = q ∨
         (cyclicShiftEquiv (2 * n) ^ k) p = reverse q := Quotient.eq
+
 /-- Forward cyclic shift preserves the compact free-knot chord diagram. -/
 @[simp] theorem toFreeKnotDiagram_cyclicShift (p : PerfectMatching (Fin (2 * n))) :
     toFreeKnotDiagram p.cyclicShift = toFreeKnotDiagram p :=
   toFreeKnotDiagram_eq_iff.mpr ⟨-1, Or.inl (by
     rw [zpow_neg_one, Equiv.Perm.inv_def, ← cyclicShiftEquiv_apply, Equiv.symm_apply_apply])⟩
+
 theorem toFreeKnotDiagram_cyclicShift_symm (p : PerfectMatching (Fin (2 * n))) :
     toFreeKnotDiagram ((cyclicShiftEquiv (2 * n)).symm p) = toFreeKnotDiagram p :=
   toFreeKnotDiagram_eq_iff.mpr ⟨1, Or.inl (by rw [zpow_one, Equiv.apply_symm_apply])⟩
+
 /-- Orientation reversal preserves the compact free-knot chord diagram. -/
 @[simp] theorem toFreeKnotDiagram_reverse (p : PerfectMatching (Fin (2 * n))) :
     toFreeKnotDiagram (reverse p) = toFreeKnotDiagram p :=
   toFreeKnotDiagram_eq_iff.mpr ⟨0, Or.inr (by simp)⟩
+
 theorem toFreeKnotDiagram_surjective :
     Function.Surjective (toFreeKnotDiagram (n := n)) := Quotient.mk_surjective
 end PaperLib.KnotTheory.FreeKnotMatching
@@ -784,17 +892,20 @@ protected def lift {α : Sort*} (f : PerfectMatching (Fin (2 * n)) → α)
     (hrot : ∀ p, f p.cyclicShift = f p) : OrientedFreeKnotDiagram n → α :=
   Quotient.lift f fun _ _ h ↦ Equiv.Perm.SameCycle.apply_eq_of_apply_eq h fun p ↦ by
     rw [PerfectMatching.cyclicShiftEquiv_apply]; exact hrot p
+
 @[simp] protected theorem lift_toOrientedFreeKnotDiagram {α : Sort*}
     (f : PerfectMatching (Fin (2 * n)) → α) (hrot : ∀ p, f p.cyclicShift = f p)
     (p : PerfectMatching (Fin (2 * n))) :
     OrientedFreeKnotDiagram.lift f hrot (FreeKnotMatching.toOrientedFreeKnotDiagram p) =
       f p := by rfl
+
 /-- Induction principle for `OrientedFreeKnotDiagram` via linear representatives. -/
 @[elab_as_elim] protected theorem inductionOn {motive : OrientedFreeKnotDiagram n → Prop}
     (D : OrientedFreeKnotDiagram n)
     (h : ∀ p : PerfectMatching (Fin (2 * n)),
       motive (FreeKnotMatching.toOrientedFreeKnotDiagram p)) : motive D :=
   Quotient.inductionOn D h
+
 /-- Reverse the orientation of an oriented free-knot chord diagram. -/
 def reverse (D : OrientedFreeKnotDiagram n) : OrientedFreeKnotDiagram n :=
   Quotient.map' FreeKnotMatching.reverse (fun _ _ h ↦ by
@@ -803,28 +914,35 @@ def reverse (D : OrientedFreeKnotDiagram n) : OrientedFreeKnotDiagram n :=
           (PerfectMatching.cyclicShiftEquiv (2 * n)).symm (FreeKnotMatching.reverse p) :=
       fun p ↦ by rw [PerfectMatching.cyclicShiftEquiv_apply, FreeKnotMatching.reverse_cyclicShift]
     exact Equiv.Perm.sameCycle_inv.mp (Equiv.Perm.SameCycle.map h hrev)) D
+
 @[simp] theorem reverse_toOrientedFreeKnotDiagram (p : PerfectMatching (Fin (2 * n))) :
     (FreeKnotMatching.toOrientedFreeKnotDiagram p).reverse =
       FreeKnotMatching.toOrientedFreeKnotDiagram (FreeKnotMatching.reverse p) :=
   Quotient.sound (FreeKnotMatching.orientedCycleSetoid_r_iff.mpr ⟨0, by simp⟩)
+
 @[simp] theorem reverse_reverse (D : OrientedFreeKnotDiagram n) : D.reverse.reverse = D :=
   D.inductionOn fun _ ↦ by simp
+
 /-- Forget the orientation of an oriented free-knot chord diagram. -/
 def forgetOrientation (D : OrientedFreeKnotDiagram n) : FreeKnotDiagram n :=
   OrientedFreeKnotDiagram.lift FreeKnotMatching.toFreeKnotDiagram
     FreeKnotMatching.toFreeKnotDiagram_cyclicShift D
+
 @[simp] theorem forgetOrientation_toOrientedFreeKnotDiagram
     (p : PerfectMatching (Fin (2 * n))) :
     (FreeKnotMatching.toOrientedFreeKnotDiagram p).forgetOrientation =
       FreeKnotMatching.toFreeKnotDiagram p :=
   OrientedFreeKnotDiagram.lift_toOrientedFreeKnotDiagram _ _ p
+
 @[simp] theorem forgetOrientation_reverse (D : OrientedFreeKnotDiagram n) :
     D.reverse.forgetOrientation = D.forgetOrientation := D.inductionOn fun _ ↦ by simp
+
 @[simp] theorem forgetOrientation_eq_iff {D₁ D₂ : OrientedFreeKnotDiagram n} :
     D₁.forgetOrientation = D₂.forgetOrientation ↔ D₁ = D₂ ∨ D₁ = D₂.reverse := by
   refine D₁.inductionOn fun p ↦ D₂.inductionOn fun q ↦ ?_
   simp only [forgetOrientation_toOrientedFreeKnotDiagram, FreeKnotMatching.toFreeKnotDiagram_eq_iff,
     reverse_toOrientedFreeKnotDiagram, FreeKnotMatching.toOrientedFreeKnotDiagram_eq_iff, exists_or]
+
 theorem forgetOrientation_surjective :
     Function.Surjective (forgetOrientation (n := n)) := fun q ↦
   let ⟨p, hp⟩ := FreeKnotMatching.toFreeKnotDiagram_surjective q
@@ -847,10 +965,12 @@ protected def lift {α : Sort*} (f : PerfectMatching (Fin (2 * n)) → α)
     rcases h with ⟨k, hk | hk⟩
     exacts [Equiv.Perm.SameCycle.apply_eq_of_apply_eq ⟨k, hk⟩ hrot',
       (Equiv.Perm.SameCycle.apply_eq_of_apply_eq ⟨k, hk⟩ hrot').trans (hrev q)]
+
 @[simp] protected theorem lift_toFreeKnotDiagram {α : Sort*}
     (f : PerfectMatching (Fin (2 * n)) → α) (hrot : ∀ p, f p.cyclicShift = f p)
     (hrev : ∀ p, f (FreeKnotMatching.reverse p) = f p) (p : PerfectMatching (Fin (2 * n))) :
     FreeKnotDiagram.lift f hrot hrev (FreeKnotMatching.toFreeKnotDiagram p) = f p := by rfl
+
 /-- Induction principle for `FreeKnotDiagram` via linear representatives. -/
 @[elab_as_elim] protected theorem inductionOn {motive : FreeKnotDiagram n → Prop}
     (D : FreeKnotDiagram n)
@@ -868,8 +988,10 @@ variable {n : ℕ}
 /-- Number of odd chords of a perfect matching `p : PerfectMatching (Fin (2 * n))`. -/
 def oddChordCount (p : PerfectMatching (Fin (2 * n))) : ℕ :=
   (Finset.univ.filter fun a : Fin (2 * n) ↦ a < p.val a ∧ IsOddChord p a).card
+
 theorem oddChordCount_def (p : PerfectMatching (Fin (2 * n))) : oddChordCount p =
     (Finset.univ.filter fun a : Fin (2 * n) ↦ a < p.val a ∧ IsOddChord p a).card := by rfl
+
 private lemma two_mul_oddChordCount (p : PerfectMatching (Fin (2 * n))) :
     2 * oddChordCount p = (Finset.univ.filter fun i : Fin (2 * n) ↦ IsOddChord p i).card := by
   have hdisj : Disjoint (Finset.univ.filter fun a : Fin (2 * n) ↦ a < p.val a ∧ IsOddChord p a)
@@ -887,11 +1009,13 @@ private lemma two_mul_oddChordCount (p : PerfectMatching (Fin (2 * n))) :
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, p.apply_apply, isOddChord_partner_iff,
       and_comm]
   rw [hunion, Finset.card_union_of_disjoint hdisj, hswap, ← oddChordCount_def, two_mul]
+
 @[simp] theorem oddChordCount_cyclicShift (p : PerfectMatching (Fin (2 * n))) :
     oddChordCount p.cyclicShift = oddChordCount p :=
   Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) (by
     rw [two_mul_oddChordCount, two_mul_oddChordCount]
     exact Finset.card_equiv (finRotate (2 * n)) fun _ ↦ by simp)
+
 @[simp] theorem oddChordCount_reverse (p : PerfectMatching (Fin (2 * n))) :
     oddChordCount (reverse p) = oddChordCount p :=
   Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) (by
@@ -909,9 +1033,11 @@ variable {n : ℕ}
 def oddChordCount (D : FreeKnotDiagram n) : ℕ :=
   FreeKnotDiagram.lift FreeKnotMatching.oddChordCount
     FreeKnotMatching.oddChordCount_cyclicShift FreeKnotMatching.oddChordCount_reverse D
+
 @[simp] theorem oddChordCount_toFreeKnotDiagram (p : PerfectMatching (Fin (2 * n))) :
     (FreeKnotMatching.toFreeKnotDiagram p).oddChordCount = FreeKnotMatching.oddChordCount p := by
   rfl
+
 /-- Every compact free-knot chord diagram has evenly many odd chords. -/
 theorem even_oddChordCount (D : FreeKnotDiagram n) : Even D.oddChordCount :=
   D.inductionOn fun p ↦ FreeKnotMatching.even_card_isOddChord_filter p
@@ -926,14 +1052,18 @@ section Witnesses
 chords. -/
 def linkedTwoChord : PerfectMatching (Fin (2 * 2)) :=
   PerfectMatching.mk (Equiv.swap 0 2 * Equiv.swap 1 3) (by decide) (by decide)
+
 @[simp] theorem linkedTwoChord_val :
     linkedTwoChord.val = Equiv.swap 0 2 * Equiv.swap 1 3 := by simp [linkedTwoChord]
+
 /-- Concrete `2`-crossing perfect matching `{0, 1}, {2, 3}` consisting of two unlinked even
 chords. -/
 def unlinkedTwoChord : PerfectMatching (Fin (2 * 2)) :=
   PerfectMatching.mk (Equiv.swap 0 1 * Equiv.swap 2 3) (by decide) (by decide)
+
 @[simp] theorem unlinkedTwoChord_val :
     unlinkedTwoChord.val = Equiv.swap 0 1 * Equiv.swap 2 3 := by simp [unlinkedTwoChord]
+
 /-- Separation witness on `2` crossings: `linkedTwoChord` has two linked odd chords, whereas
 `unlinkedTwoChord` has two unlinked even chords, and their compact free-knot diagrams are
 distinct. -/
@@ -960,6 +1090,7 @@ theorem exists_two_crossing_chord_separation :
     have hc := congrArg FreeKnotDiagram.oddChordCount h
     simp only [FreeKnotDiagram.oddChordCount_toFreeKnotDiagram, hlcnt, hucnt] at hc; omega
   exact ⟨hl.1, hl.2.1, hl.2.2, hlcnt, hu, hue.1, hue.2, hucnt, hsep⟩
+
 /-- Non-vacuity witness on `3` crossings: `fin6TypeIIRep` (`{0, 2}, {1, 4}, {3, 5}`) has `2` odd
 chords (`{0, 2}` and `{3, 5}`) and `1` even chord (`{1, 4}` of degree `2`). -/
 theorem exists_three_crossing_two_odd_one_even :

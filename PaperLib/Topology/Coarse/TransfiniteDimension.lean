@@ -102,28 +102,39 @@ theorem limitPart_eq_zero_or_isSuccLimit (ξ : Ordinal.{0}) :
 
 @[simp] theorem limitPart_natCast (n : ℕ) : limitPart n = 0 := by
   rw [limitPart_def, Ordinal.div_eq_zero_of_lt (Ordinal.natCast_lt_omega0 n), mul_zero]
+
 @[simp] theorem natPart_natCast (n : ℕ) : natPart n = n := by
   rw [natPart_def, Ordinal.natCast_mod_omega0, Ordinal.card_eq_nat.mpr rfl, Cardinal.toNat_natCast]
+
 @[simp] theorem limitPart_zero : limitPart 0 = 0 := by simpa using limitPart_natCast 0
+
 @[simp] theorem natPart_zero : natPart 0 = 0 := by simpa using natPart_natCast 0
+
 @[simp] theorem limitPart_omega0 : limitPart ω = ω := by simp [limitPart_def]
+
 @[simp] theorem natPart_omega0 : natPart ω = 0 := by simp [natPart_def]
+
 @[simp] theorem limitPart_add_natCast (ξ : Ordinal.{0}) (n : ℕ) :
     limitPart (ξ + n) = limitPart ξ := by
   conv_lhs => rw [← limitPart_add_natPart ξ, add_assoc, ← Nat.cast_add]
   rw [limitPart_def, limitPart_def, Ordinal.mul_add_div _ Ordinal.omega0_ne_zero,
     Ordinal.div_eq_zero_of_lt (Ordinal.natCast_lt_omega0 _), add_zero]
+
 @[simp] theorem natPart_add_natCast (ξ : Ordinal.{0}) (n : ℕ) :
     natPart (ξ + n) = natPart ξ + n := by
   conv_lhs => rw [← limitPart_add_natPart ξ, add_assoc, ← Nat.cast_add]
   rw [natPart_def, limitPart_def, Ordinal.mul_add_mod_self, Ordinal.natCast_mod_omega0,
     Ordinal.card_eq_nat.mpr rfl, Cardinal.toNat_natCast]
+
 @[simp] theorem limitPart_add_one (ξ : Ordinal.{0}) : limitPart (ξ + 1) = limitPart ξ := by
   simpa using limitPart_add_natCast ξ 1
+
 @[simp] theorem natPart_add_one (ξ : Ordinal.{0}) : natPart (ξ + 1) = natPart ξ + 1 := by
   simpa using natPart_add_natCast ξ 1
+
 @[simp] theorem limitPart_limitPart (ξ : Ordinal.{0}) : limitPart (limitPart ξ) = limitPart ξ := by
   simp [limitPart_def]
+
 @[simp] theorem natPart_limitPart (ξ : Ordinal.{0}) : natPart (limitPart ξ) = 0 := by
   simp [natPart_def, limitPart_def]
 
@@ -257,12 +268,14 @@ theorem trasdimTwoFamilySet_def {X : Type*} [PseudoMetricSpace X] (S : Set X) :
 /-- Global Radul finset family `A(X, d) = trasdimFamilySet Set.univ`. -/
 def trasdimFamily (X : Type*) [PseudoMetricSpace X] : Set (Finset ℕ) :=
   trasdimFamilySet (Set.univ : Set X)
+
 theorem trasdimFamily_def (X : Type*) [PseudoMetricSpace X] :
     trasdimFamily X = trasdimFamilySet (Set.univ : Set X) := rfl
 
 /-- Global dyadic-scale Radul finset family `A₂(X, d) = trasdimTwoFamilySet Set.univ`. -/
 def trasdimTwoFamily (X : Type*) [PseudoMetricSpace X] : Set (Finset ℕ) :=
   trasdimTwoFamilySet (Set.univ : Set X)
+
 theorem trasdimTwoFamily_def (X : Type*) [PseudoMetricSpace X] :
     trasdimTwoFamily X = trasdimTwoFamilySet (Set.univ : Set X) := rfl
 
@@ -270,6 +283,7 @@ theorem trasdimTwoFamily_def (X : Type*) [PseudoMetricSpace X] :
 of a subset `S ⊆ X`, valued in `WithTop Ordinal.{0}`. -/
 noncomputable def trasdimSet {X : Type*} [PseudoMetricSpace X] (S : Set X) :
     WithTop Ordinal.{0} := Borst.ord (trasdimFamilySet S)
+
 theorem trasdimSet_def {X : Type*} [PseudoMetricSpace X] (S : Set X) :
     trasdimSet S = Borst.ord (trasdimFamilySet S) := rfl
 
@@ -277,8 +291,10 @@ theorem trasdimSet_def {X : Type*} [PseudoMetricSpace X] (S : Set X) :
 pseudometric space `X`, valued in `WithTop Ordinal.{0}`. -/
 noncomputable def trasdim (X : Type*) [PseudoMetricSpace X] : WithTop Ordinal.{0} :=
   trasdimSet (Set.univ : Set X)
+
 theorem trasdim_def (X : Type*) [PseudoMetricSpace X] :
     trasdim X = trasdimSet (Set.univ : Set X) := rfl
+
 @[simp] theorem trasdimSet_univ (X : Type*) [PseudoMetricSpace X] :
     trasdimSet (Set.univ : Set X) = trasdim X := rfl
 
@@ -302,21 +318,28 @@ theorem mem_trasdimTwoFamilySet_iff_no_ambient {X : Type*} [PseudoMetricSpace X]
 
 @[simp] theorem trasdimFamilySet_empty (X : Type*) [PseudoMetricSpace X] :
     trasdimFamilySet (∅ : Set X) = ∅ := scaleFamilySet_empty (fun n : ℕ ↦ (n : ℝ))
+
 @[simp] theorem trasdimTwoFamilySet_empty (X : Type*) [PseudoMetricSpace X] :
     trasdimTwoFamilySet (∅ : Set X) = ∅ := scaleFamilySet_empty (fun n : ℕ ↦ (2 : ℝ) ^ n)
+
 @[simp] theorem trasdimSet_empty (X : Type*) [PseudoMetricSpace X] :
     trasdimSet (∅ : Set X) = 0 := by rw [trasdimSet_def, trasdimFamilySet_empty, Borst.ord_empty]
+
 theorem isInclusive_trasdimFamilySet {X : Type*} [PseudoMetricSpace X] (S : Set X) :
     Borst.IsInclusive (trasdimFamilySet S) := isInclusive_scaleFamilySet (fun n : ℕ ↦ (n : ℝ)) S
+
 theorem isInclusive_trasdimTwoFamilySet {X : Type*} [PseudoMetricSpace X] (S : Set X) :
     Borst.IsInclusive (trasdimTwoFamilySet S) :=
   isInclusive_scaleFamilySet (fun n : ℕ ↦ (2 : ℝ) ^ n) S
+
 theorem trasdimFamilySet_mono_set {X : Type*} [PseudoMetricSpace X] {A B : Set X} (h : A ⊆ B) :
     trasdimFamilySet A ⊆ trasdimFamilySet B :=
   scaleFamilySet_mono_set (fun n : ℕ ↦ (n : ℝ)) h
+
 theorem trasdimTwoFamilySet_mono_set {X : Type*} [PseudoMetricSpace X] {A B : Set X} (h : A ⊆ B) :
     trasdimTwoFamilySet A ⊆ trasdimTwoFamilySet B :=
   scaleFamilySet_mono_set (fun n : ℕ ↦ (2 : ℝ) ^ n) h
+
 @[gcongr] theorem trasdimSet_mono {X : Type*} [PseudoMetricSpace X] {A B : Set X} (h : A ⊆ B) :
     trasdimSet A ≤ trasdimSet B := Borst.ord_mono (trasdimFamilySet_mono_set h)
 
@@ -349,25 +372,32 @@ theorem ord_trasdimFamilySet_eq_trasdimTwoFamilySet {X : Type*} [PseudoMetricSpa
 theorem trasdim_eq_ord_trasdimTwoFamily (X : Type*) [PseudoMetricSpace X] :
     trasdim X = Borst.ord (trasdimTwoFamily X) :=
   ord_trasdimFamilySet_eq_trasdimTwoFamilySet (Set.univ : Set X)
+
 theorem trasdimFamily_subtype_eq {X : Type*} [PseudoMetricSpace X] (S : Set X) :
     trasdimFamily ↥S = trasdimFamilySet S := scaleFamilySet_univ_subtype (fun n : ℕ ↦ (n : ℝ)) S
+
 theorem trasdimTwoFamily_subtype_eq {X : Type*} [PseudoMetricSpace X] (S : Set X) :
     trasdimTwoFamily ↥S = trasdimTwoFamilySet S :=
   scaleFamilySet_univ_subtype (fun n : ℕ ↦ (2 : ℝ) ^ n) S
+
 theorem trasdim_subtype_eq_trasdimSet {X : Type*} [PseudoMetricSpace X] (S : Set X) :
     trasdim ↥S = trasdimSet S := by
   rw [trasdim_def, trasdimSet_def, ← trasdimFamily_def, trasdimFamily_subtype_eq, trasdimSet_def]
+
 theorem _root_.Isometry.trasdimFamilySet_subset {X Y : Type*} [PseudoMetricSpace X]
     [PseudoMetricSpace Y] {f : X → Y} (hf : Isometry f) (S : Set X) :
     trasdimFamilySet S ⊆ trasdimFamilySet (f '' S) :=
   isometry_scaleFamilySet_subset (fun n : ℕ ↦ (n : ℝ)) hf S
+
 theorem _root_.Isometry.trasdimTwoFamilySet_subset {X Y : Type*} [PseudoMetricSpace X]
     [PseudoMetricSpace Y] {f : X → Y} (hf : Isometry f) (S : Set X) :
     trasdimTwoFamilySet S ⊆ trasdimTwoFamilySet (f '' S) :=
   isometry_scaleFamilySet_subset (fun n : ℕ ↦ (2 : ℝ) ^ n) hf S
+
 theorem _root_.Isometry.trasdimSet_le {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
     {f : X → Y} (hf : Isometry f) (S : Set X) : trasdimSet S ≤ trasdimSet (f '' S) :=
   Borst.ord_mono (hf.trasdimFamilySet_subset S)
+
 theorem _root_.Isometry.trasdim_le {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
     {f : X → Y} (hf : Isometry f) : trasdim X ≤ trasdim Y :=
   (hf.trasdimSet_le Set.univ).trans (trasdimSet_mono (Set.subset_univ _))
@@ -403,8 +433,10 @@ theorem hasCoasdimLESet_def {X : Type*} [PseudoMetricSpace X] (S : Set X) (γ : 
 /-- Global complementary-finite asymptotic dimension bound `HasCoasdimLE γ X`. -/
 def HasCoasdimLE (γ : Ordinal.{0}) (X : Type*) [PseudoMetricSpace X] : Prop :=
   HasCoasdimLESet (Set.univ : Set X) γ
+
 theorem hasCoasdimLE_def (γ : Ordinal.{0}) (X : Type*) [PseudoMetricSpace X] :
     HasCoasdimLE γ X ↔ HasCoasdimLESet (Set.univ : Set X) γ := Iff.rfl
+
 @[simp] theorem hasCoasdimLESet_univ_iff {X : Type*} [PseudoMetricSpace X] {γ : Ordinal.{0}} :
     HasCoasdimLESet (Set.univ : Set X) γ ↔ HasCoasdimLE γ X := Iff.rfl
 
@@ -417,6 +449,7 @@ noncomputable def coasdimSet {X : Type*} [PseudoMetricSpace X] (S : Set X) :
     ((sInf ((WithTop.some : Ordinal.{0} → WithTop Ordinal.{0}) ''
       {γ : Ordinal.{0} | HasCoasdimLESet S γ}) : WithTop Ordinal.{0}) :
         WithBot (WithTop Ordinal.{0}))
+
 theorem coasdimSet_def {X : Type*} [PseudoMetricSpace X] (S : Set X) :
     coasdimSet S = if S = ∅ then ⊥ else
       ((sInf ((WithTop.some : Ordinal.{0} → WithTop Ordinal.{0}) ''
@@ -426,8 +459,10 @@ theorem coasdimSet_def {X : Type*} [PseudoMetricSpace X] (S : Set X) :
 /-- Global **complementary-finite asymptotic dimension** `coasdim X := coasdimSet Set.univ`. -/
 noncomputable def coasdim (X : Type*) [PseudoMetricSpace X] : WithBot (WithTop Ordinal.{0}) :=
   coasdimSet (Set.univ : Set X)
+
 theorem coasdim_def (X : Type*) [PseudoMetricSpace X] :
     coasdim X = coasdimSet (Set.univ : Set X) := rfl
+
 @[simp] theorem coasdimSet_univ (X : Type*) [PseudoMetricSpace X] :
     coasdimSet (Set.univ : Set X) = coasdim X := rfl
 
@@ -1282,16 +1317,20 @@ section Witnesses
 
 theorem trasdim_of_isEmpty (X : Type*) [PseudoMetricSpace X] [IsEmpty X] : trasdim X = 0 := by
   rw [trasdim_def, Set.univ_eq_empty_iff.mpr ‹IsEmpty X›, trasdimSet_empty]
+
 theorem coasdim_of_isEmpty (X : Type*) [PseudoMetricSpace X] [IsEmpty X] : coasdim X = ⊥ := by
   rw [coasdim_def, Set.univ_eq_empty_iff.mpr ‹IsEmpty X›, coasdimSet_empty]
+
 theorem hasCoasdimLE_zero_of_boundedSpace (X : Type*) [PseudoMetricSpace X] [BoundedSpace X] :
     HasCoasdimLE 0 X :=
   hasCoasdimLE_natCast_iff_hasAsymptoticDimLE.mpr
     ((@CoarseSpace.asymptoticDim_eq_zero_iff X (CoarseSpace.ofPseudoMetricSpace X)).mp
       CoarseSpace.asymptoticDim_ofPseudoMetricSpace_of_boundedSpace)
+
 theorem trasdim_of_boundedSpace (X : Type*) [PseudoMetricSpace X] [BoundedSpace X] :
     trasdim X = 0 :=
   nonpos_iff_eq_zero.mp (hasCoasdimLE_zero_of_boundedSpace X).trasdim_le
+
 theorem coasdim_of_boundedSpace (X : Type*) [PseudoMetricSpace X] [Nonempty X] [BoundedSpace X] :
     coasdim X = ((0 : Ordinal.{0}) : WithBot (WithTop Ordinal.{0})) := by
   refine le_antisymm (coasdim_le_coe_iff.mpr (hasCoasdimLE_zero_of_boundedSpace X)) ?_
@@ -1320,19 +1359,24 @@ theorem coasdim_real : coasdim ℝ = ((1 : Ordinal.{0}) : WithBot (WithTop Ordin
   have h1 : @CoarseSpace.asymptoticDim ℝ (CoarseSpace.ofPseudoMetricSpace ℝ) = (1 : ℕ) :=
     CoarseSpace.asymptoticDim_ofPseudoMetricSpace_real
   simpa using coasdim_eq_natCast_of_asymptoticDim_eq h1
+
 theorem coasdim_int : coasdim ℤ = ((1 : Ordinal.{0}) : WithBot (WithTop Ordinal.{0})) := by
   have h1 : @CoarseSpace.asymptoticDim ℤ (CoarseSpace.ofPseudoMetricSpace ℤ) = (1 : ℕ) :=
     CoarseSpace.asymptoticDim_ofPseudoMetricSpace_int
   simpa using coasdim_eq_natCast_of_asymptoticDim_eq h1
+
 theorem coasdim_pi_int (d : ℕ) :
     coasdim (Fin d → ℤ) = ((d : Ordinal.{0}) : WithBot (WithTop Ordinal.{0})) :=
   coasdim_eq_natCast_of_asymptoticDim_eq (asymptoticDim_pi_int d)
+
 theorem coasdim_pi_real (d : ℕ) :
     coasdim (Fin d → ℝ) = ((d : Ordinal.{0}) : WithBot (WithTop Ordinal.{0})) :=
   coasdim_eq_natCast_of_asymptoticDim_eq (asymptoticDim_pi_real d)
+
 theorem coasdim_euclideanSpace (d : ℕ) :
     coasdim (EuclideanSpace ℝ (Fin d)) = ((d : Ordinal.{0}) : WithBot (WithTop Ordinal.{0})) :=
   coasdim_eq_natCast_of_asymptoticDim_eq (asymptoticDim_euclideanSpace d)
+
 theorem not_hasCoasdimLE_zero_real : ¬ HasCoasdimLE 0 ℝ := fun h ↦
   Bornology.not_boundedSpace_real
     (CoarseSpace.asymptoticDim_ofPseudoMetricSpace_eq_zero_iff_boundedSpace_of_isLengthSpace.mp

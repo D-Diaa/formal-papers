@@ -18,34 +18,29 @@ import PaperLib.Analysis.NonlinearPotentialPDE.KHW.KHessianMass
 import PaperLib.Analysis.NonlinearPotentialPDE.KHW.KHessianRadial
 
 /-!
-# Lower Wolff Potential Estimate for Continuous $k$-Hessian Dirichlet Solutions
+# One-Scale Lower Mass Bound for Smooth $k$-Admissible Functions
 
-Establishes the Trudinger–Wang lower truncated Wolff potential estimate controlling
-$\mathcal{W}_{2k/(k+1),\, k+1,\, N}^{\bar{\nu}|_\Omega,\, R_0}(x_0)$ by the oscillation of a
-locally continuous finite Dirichlet solution $\bar{v}$ on $B(x_0, 8 R_0) \Subset \Omega$, for
-all integers $1 \le k \le N$:
+Establishes the one-scale lower mass bound for smooth $k$-admissible functions in
+$\mathbb{R}^{n+1}$ ($1 \le k \le n + 1$), together with the closed-ball oscillation utilities
+and scale-invariant smooth truncation used in its proof:
 
-1. **Scale-invariant smooth truncation** (`TauCeti.PDE.smoothTruncScaled`): $C^3(\mathbb{R})$
+1. **Closed-ball supremum, infimum, and oscillation** (`TauCeti.PDE.collarBallSup`,
+   `TauCeti.PDE.collarBallInf`, `TauCeti.PDE.collarBallOsc`): basic monotonicity and uniform
+   approximation bounds over closed balls.
+2. **Scale-invariant smooth truncation** (`TauCeti.PDE.smoothTruncScaled`): $C^3(\mathbb{R})$
    convex nondecreasing truncation $\gamma_M^{\mathrm{sc}}(t) = (M/2)\gamma_2(2t/M)$ preserving
    $k$-admissibility and identity on $[-M/2, \infty)$.
-2. **One-scale lower mass bound** (`TauCeti.PDE.integral_kHessianOp_ball_half_le`): for
+3. **One-scale lower mass bound** (`TauCeti.PDE.integral_kHessianOp_ball_half_le`): for
    smooth $k$-admissible $h \in C^3(\mathbb{R}^{n+1})$, solving $F_k[w] \approx \eta F_k[h]$
    on $B(x_0, 4R)$, combining stability, Weak Harnack (`avg_neg_le_inf_of_isKAdmissible`), local
    maximum principle (`sup_neg_le_avg_of_almostKHarmonic`), rescaled smooth truncation, and
    iterated IBP (`integral_kHessianOp_ball_le_mul_avg`) yields
-   $\int_{B(x_0, R/2)} F_k[h] \le C R^{N - 2k} (\sup_{B_{4R}} h - \sup_{B_R} h)^k$.
-3. **Dyadic telescoping and passage to weak Dirichlet solutions**
-   (`TauCeti.PDE.wolff_integral_le_ballOsc_of_dirichletSol`): separating even and odd dyadic
-   annuli gives the full Wolff integral bound for smooth functions and, via global $C^2$
-   approximation (`exists_c2_approx_of_continuousNearBoundaryZero`) and Fatou's lemma, for any
-   continuous finite Dirichlet solution $\bar{v}$.
+   $\int_{B(x_0, R/2)} F_k[h] \le C R^{(n+1) - 2k} (\sup_{B_{4R}} h - \sup_{B_R} h)^k$.
 
 ## Main declarations
 
 * `TauCeti.PDE.collarBallSup`, `TauCeti.PDE.collarBallInf`, `TauCeti.PDE.collarBallOsc`.
 * `TauCeti.PDE.smoothTruncScaled`, `TauCeti.PDE.integral_kHessianOp_ball_half_le`.
-* `TauCeti.PDE.wolff_integral_le_ballOsc_smooth`,
-  `TauCeti.PDE.wolff_integral_le_ballOsc_of_dirichletSol`.
 -/
 
 public section

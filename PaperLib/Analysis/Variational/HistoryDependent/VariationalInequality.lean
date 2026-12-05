@@ -181,6 +181,7 @@ theorem norm_sub_le_of_stationary_variationalInequality {K : Set X} {A : X → X
           add_le_add (real_inner_le_norm _ _) ((le_abs_self _).trans habs)
       _ = (‖f₁ - f₂‖ + δ) * ‖u₁ - u₂‖ := by ring
     exact (le_inv_mul_iff₀ hm_A).mpr (le_of_mul_le_mul_right hmono hpos)
+
 private noncomputable def proxObj {j : X → ℝ} (ρ : ℝ) (w v : X) : ℝ :=
   (1 / 2 : ℝ) * ‖v - w‖ ^ 2 + ρ * j v
 

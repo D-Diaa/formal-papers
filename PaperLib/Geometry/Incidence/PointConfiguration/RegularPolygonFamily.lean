@@ -1417,7 +1417,9 @@ private lemma twentyFour_crossRatio_ratio :
     (hcζ_lt_cθ.trans hcθ1) hcos2θζ cos_fourZeta_five
 
 private def idx20 : Fin 4 → Fin 4 × Fin 5 | 0 => (0, 0) | 1 => (2, 1) | 2 => (1, 4) | 3 => (2, 4)
+
 private lemma idx20_inj : ∀ a b : Fin 4, idx20 a = idx20 b → a = b := by decide
+
 private lemma fourPointVec_ne_zero (m : ℕ) (s : Fin 4) (k : Fin m) :
     fourPointVec m s k ≠ 0 := polar_ne_zero _ _
 

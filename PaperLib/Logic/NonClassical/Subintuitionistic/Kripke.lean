@@ -823,28 +823,33 @@ variable {P : Type u}
 
 /-- Reflexivity schema `(R)`: `A ∧ (A → B) → B`. -/
 def axR (a b : IntFormula P) : IntFormula P := (a.and (a.imp b)).imp b
+
 /-- Definitional unfolding of `Subintuitionistic.axR`. -/
 lemma axR_def (a b : IntFormula P) : axR a b = (a.and (a.imp b)).imp b := rfl
 
 /-- Atomic persistence schema `(P)`: `p → (⊤ → p)`. -/
 def axP (p : P) : IntFormula P := (IntFormula.var p).imp (IntFormula.top.imp (IntFormula.var p))
+
 /-- Definitional unfolding of `Subintuitionistic.axP`. -/
 lemma axP_def (p : P) :
     axP p = (IntFormula.var p).imp (IntFormula.top.imp (IntFormula.var p)) := rfl
 
 /-- First transitivity schema `(T_1)`: `(A → B) → (C → (A → B))`. -/
 def axT1 (a b c : IntFormula P) : IntFormula P := (a.imp b).imp (c.imp (a.imp b))
+
 /-- Definitional unfolding of `Subintuitionistic.axT1`. -/
 lemma axT1_def (a b c : IntFormula P) : axT1 a b c = (a.imp b).imp (c.imp (a.imp b)) := rfl
 
 /-- Second transitivity schema `(T_2)`: `(A → B) → ((B → C) → (A → C))`. -/
 def axT2 (a b c : IntFormula P) : IntFormula P := (a.imp b).imp ((b.imp c).imp (a.imp c))
+
 /-- Definitional unfolding of `Subintuitionistic.axT2`. -/
 lemma axT2_def (a b c : IntFormula P) :
     axT2 a b c = (a.imp b).imp ((b.imp c).imp (a.imp c)) := rfl
 
 /-- Combined persistence-transitivity schema `(P_T)`: `A → (B → A)`. -/
 def axPT (a b : IntFormula P) : IntFormula P := a.imp (b.imp a)
+
 /-- Definitional unfolding of `Subintuitionistic.axPT`. -/
 lemma axPT_def (a b : IntFormula P) : axPT a b = a.imp (b.imp a) := rfl
 
@@ -852,16 +857,22 @@ end Extensions
 
 /-- Axiom set for $\mathsf{FR} = \mathsf{F} + R$. -/
 def fExtR (P : Type u) : Set (IntFormula P) := {θ | ∃ a b, θ = axR a b}
+
 /-- Axiom set for $\mathsf{FP} = \mathsf{F} + P$. -/
 def fExtP (P : Type u) : Set (IntFormula P) := {θ | ∃ p, θ = axP p}
+
 /-- Axiom set for $\mathsf{FT}_1 = \mathsf{F} + T_1$. -/
 def fExtT1 (P : Type u) : Set (IntFormula P) := {θ | ∃ a b c, θ = axT1 a b c}
+
 /-- Axiom set for $\mathsf{FT}_2 = \mathsf{F} + T_2$. -/
 def fExtT2 (P : Type u) : Set (IntFormula P) := {θ | ∃ a b c, θ = axT2 a b c}
+
 /-- Axiom set for $\mathsf{FP}_T = \mathsf{F} + P_T$. -/
 def fExtPT (P : Type u) : Set (IntFormula P) := {θ | ∃ a b, θ = axPT a b}
+
 /-- Axiom set for $\mathsf{FRT} = \mathsf{F} + R + T_2$. -/
 def fExtFRT (P : Type u) : Set (IntFormula P) := fExtR P ∪ fExtT2 P
+
 /-- Axiom set for $\mathsf{FRP} = \mathsf{F} + R + P$. -/
 def fExtFRP (P : Type u) : Set (IntFormula P) := fExtR P ∪ fExtP P
 

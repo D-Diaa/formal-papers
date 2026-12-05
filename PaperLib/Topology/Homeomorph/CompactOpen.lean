@@ -48,40 +48,51 @@ section Topologies
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 /-- Forgetful injection sending `h : X ≃ₜ Y` to its underlying continuous map in `C(X, Y)`. -/
 def toContinuousMap (h : X ≃ₜ Y) : C(X, Y) := h
+
 /-- Definitional unfolding of `Homeomorph.toContinuousMap`. -/
 theorem toContinuousMap_def (h : X ≃ₜ Y) : h.toContinuousMap = (h : C(X, Y)) := by rfl
+
 /-- Evaluating `h.toContinuousMap` agrees with evaluating `h`. -/
 @[simp, grind =] theorem toContinuousMap_apply (h : X ≃ₜ Y) (x : X) :
     h.toContinuousMap x = h x := by rfl
+
 /-- Coercion of `h.toContinuousMap` to a function agrees with coercion of `h`. -/
 @[simp] theorem coe_toContinuousMap (h : X ≃ₜ Y) : ⇑h.toContinuousMap = ⇑h := by rfl
+
 /-- `toContinuousMap` maps `Homeomorph.refl X` to `ContinuousMap.id X`. -/
 @[simp] theorem toContinuousMap_refl :
     (Homeomorph.refl X).toContinuousMap = ContinuousMap.id X := by rfl
+
 /-- `toContinuousMap` preserves composition of homeomorphisms. -/
 @[simp] theorem toContinuousMap_trans {Z : Type*} [TopologicalSpace Z]
     (h₁ : X ≃ₜ Y) (h₂ : Y ≃ₜ Z) :
     (h₁.trans h₂).toContinuousMap = h₂.toContinuousMap.comp h₁.toContinuousMap := by rfl
+
 /-- `Homeomorph.toContinuousMap` is injective because a homeomorphism is determined by its forward
 map. -/
 theorem toContinuousMap_injective : Function.Injective (toContinuousMap : (X ≃ₜ Y) → C(X, Y)) :=
   ContinuousMap.injective_ofClass
+
 /-- Two homeomorphisms are equal iff their underlying continuous maps are equal. -/
 @[simp] theorem toContinuousMap_inj {h₁ h₂ : X ≃ₜ Y} :
     h₁.toContinuousMap = h₂.toContinuousMap ↔ h₁ = h₂ := toContinuousMap_injective.eq_iff
+
 /-- Forward compact-open topology on `X ≃ₜ Y`, induced from `C(X, Y)` along `toContinuousMap`. -/
 @[instance_reducible]
 def forwardCompactOpen : TopologicalSpace (X ≃ₜ Y) :=
   TopologicalSpace.induced toContinuousMap ContinuousMap.compactOpen
+
 /-- Definitional unfolding of `Homeomorph.forwardCompactOpen`. -/
 theorem forwardCompactOpen_def :
     (forwardCompactOpen : TopologicalSpace (X ≃ₜ Y)) =
       TopologicalSpace.induced toContinuousMap ContinuousMap.compactOpen := by rfl
+
 /-- Characterization of open sets in `Homeomorph.forwardCompactOpen` via preimages from
 `C(X, Y)`. -/
 theorem isOpen_forwardCompactOpen_iff {s : Set (X ≃ₜ Y)} :
     IsOpen[forwardCompactOpen] s ↔ ∃ U : Set C(X, Y), IsOpen U ∧ toContinuousMap ⁻¹' U = s := by
   rfl
+
 /-- Subbasic generation of `forwardCompactOpen` by `{h | MapsTo h K U}` (`K` compact, `U` open). -/
 theorem forwardCompactOpen_eq_generateFrom :
     (forwardCompactOpen : TopologicalSpace (X ≃ₜ Y)) =
@@ -90,50 +101,64 @@ theorem forwardCompactOpen_eq_generateFrom :
           {K | IsCompact K} {U | IsOpen U}) := by
   rw [forwardCompactOpen_def, ContinuousMap.compactOpen_eq, induced_generateFrom_eq, image_image2]
   rfl
+
 /-- Forward subbasic sets `{h : X ≃ₜ Y | MapsTo h K U}` are open in `forwardCompactOpen`. -/
 theorem isOpen_forwardCompactOpen_setOf_mapsTo {K : Set X} {U : Set Y}
     (hK : IsCompact K) (hU : IsOpen U) :
     IsOpen[forwardCompactOpen] {h : X ≃ₜ Y | MapsTo h K U} :=
   ⟨{f : C(X, Y) | MapsTo f K U}, ContinuousMap.isOpen_setOfPred_mapsTo hK hU, rfl⟩
+
 variable (X Y) in
 /-- Type synonym equipping `X ≃ₜ Y` with `Homeomorph.forwardCompactOpen` via `WithTopology`. -/
 abbrev WithForwardCompactOpen := WithTopology (X ≃ₜ Y) forwardCompactOpen
+
 /-- Bilateral graph injection sending `h : X ≃ₜ Y` to `(h, h.symm)` in `C(X, Y) × C(Y, X)`. -/
 def bilateralEmbedding (h : X ≃ₜ Y) : C(X, Y) × C(Y, X) :=
   (h.toContinuousMap, h.symm.toContinuousMap)
+
 /-- Definitional unfolding of `Homeomorph.bilateralEmbedding`. -/
 theorem bilateralEmbedding_def (h : X ≃ₜ Y) :
     bilateralEmbedding h = (h.toContinuousMap, h.symm.toContinuousMap) := by rfl
+
 /-- First projection of `Homeomorph.bilateralEmbedding h` is `h.toContinuousMap`. -/
 @[simp, grind =] theorem bilateralEmbedding_fst (h : X ≃ₜ Y) :
     (bilateralEmbedding h).1 = h.toContinuousMap := by rfl
+
 /-- Second projection of `Homeomorph.bilateralEmbedding h` is `h.symm.toContinuousMap`. -/
 @[simp, grind =] theorem bilateralEmbedding_snd (h : X ≃ₜ Y) :
     (bilateralEmbedding h).2 = h.symm.toContinuousMap := by rfl
+
 /-- Applying `bilateralEmbedding` to `h.symm` swaps the pair `(bilateralEmbedding h)`. -/
 @[simp] theorem bilateralEmbedding_symm (h : X ≃ₜ Y) :
     bilateralEmbedding h.symm = (bilateralEmbedding h).swap := by rfl
+
 /-- `Homeomorph.bilateralEmbedding` is injective. -/
 theorem bilateralEmbedding_injective :
     Function.Injective (bilateralEmbedding : (X ≃ₜ Y) → C(X, Y) × C(Y, X)) :=
   fun _ _ heq ↦ toContinuousMap_injective (congrArg Prod.fst heq)
+
 /-- Two homeomorphisms are equal iff their bilateral embeddings are equal. -/
 @[simp] theorem bilateralEmbedding_inj {h₁ h₂ : X ≃ₜ Y} :
     bilateralEmbedding h₁ = bilateralEmbedding h₂ ↔ h₁ = h₂ := bilateralEmbedding_injective.eq_iff
+
 /-- Arens's bilateral compact-open topology on `X ≃ₜ Y`, induced along `bilateralEmbedding`. -/
 @[instance_reducible]
 def bilateralCompactOpen : TopologicalSpace (X ≃ₜ Y) :=
   TopologicalSpace.induced bilateralEmbedding instTopologicalSpaceProd
+
 /-- Definitional unfolding of `Homeomorph.bilateralCompactOpen`. -/
 theorem bilateralCompactOpen_def :
     (bilateralCompactOpen : TopologicalSpace (X ≃ₜ Y)) =
       TopologicalSpace.induced bilateralEmbedding instTopologicalSpaceProd := by rfl
+
 /-- `X ≃ₜ Y` carries Arens's bilateral compact-open topology by default. -/
 instance instTopologicalSpace : TopologicalSpace (X ≃ₜ Y) := bilateralCompactOpen
+
 /-- Characterization of open sets in `bilateralCompactOpen` via preimages from
 `C(X, Y) × C(Y, X)`. -/
 theorem isOpen_bilateralCompactOpen_iff {s : Set (X ≃ₜ Y)} :
     IsOpen s ↔ ∃ W : Set (C(X, Y) × C(Y, X)), IsOpen W ∧ bilateralEmbedding ⁻¹' W = s := by rfl
+
 /-- `bilateralCompactOpen` as the infimum of `forwardCompactOpen` and its `symm`-pullback. -/
 theorem bilateralCompactOpen_eq_inf :
     (bilateralCompactOpen : TopologicalSpace (X ≃ₜ Y)) =
@@ -145,6 +170,7 @@ theorem bilateralCompactOpen_eq_inf :
       TopologicalSpace.induced Homeomorph.symm
         (TopologicalSpace.induced toContinuousMap ContinuousMap.compactOpen)
   rw [induced_inf, induced_compose, induced_compose, induced_compose]; rfl
+
 /-- Subbasic generation of `bilateralCompactOpen` by forward and inverse compact-open sets. -/
 theorem bilateralCompactOpen_eq_generateFrom :
     (bilateralCompactOpen : TopologicalSpace (X ≃ₜ Y)) =
@@ -160,19 +186,23 @@ theorem bilateralCompactOpen_eq_generateFrom :
             {L | IsCompact L} {V | IsOpen V}) := by
     rw [forwardCompactOpen_eq_generateFrom, induced_generateFrom_eq, image_image2]; rfl
   rw [bilateralCompactOpen_eq_inf, generateFrom_union, hsymm, ← forwardCompactOpen_eq_generateFrom]
+
 /-- In Lean's `TopologicalSpace` lattice (`t₁ ≤ t₂` means `t₁` is finer than `t₂`, i.e. every
 `t₂`-open set is `t₁`-open), `bilateralCompactOpen` is finer than `forwardCompactOpen`. -/
 theorem bilateralCompactOpen_le_forwardCompactOpen :
     (bilateralCompactOpen : TopologicalSpace (X ≃ₜ Y)) ≤ forwardCompactOpen := by
   rw [bilateralCompactOpen_eq_inf]; exact inf_le_left
+
 /-- Every set open in `Homeomorph.forwardCompactOpen` is open in `bilateralCompactOpen`. -/
 theorem isOpen_bilateralCompactOpen_of_forwardCompactOpen {U : Set (X ≃ₜ Y)}
     (hU : IsOpen[forwardCompactOpen] U) : IsOpen[bilateralCompactOpen] U :=
   bilateralCompactOpen_le_forwardCompactOpen U hU
+
 /-- Forward subbasic sets `{h : X ≃ₜ Y | MapsTo h K U}` are open in `bilateralCompactOpen`. -/
 theorem isOpen_setOf_mapsTo {K : Set X} {U : Set Y} (hK : IsCompact K) (hU : IsOpen U) :
     IsOpen {h : X ≃ₜ Y | MapsTo h K U} :=
   isOpen_bilateralCompactOpen_of_forwardCompactOpen (isOpen_forwardCompactOpen_setOf_mapsTo hK hU)
+
 /-- Inverse subbasic sets `{h : X ≃ₜ Y | MapsTo h.symm L V}` are open in `bilateralCompactOpen`. -/
 theorem isOpen_setOf_mapsTo_symm {L : Set Y} {V : Set X} (hL : IsCompact L) (hV : IsOpen V) :
     IsOpen {h : X ≃ₜ Y | MapsTo h.symm L V} := by
@@ -187,38 +217,46 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 theorem isInducing_toContinuousMap_forwardCompactOpen :
     @IsInducing (X ≃ₜ Y) C(X, Y) forwardCompactOpen _ toContinuousMap := by
   let _ : TopologicalSpace (X ≃ₜ Y) := forwardCompactOpen; exact ⟨rfl⟩
+
 /-- `toContinuousMap` is an embedding from `(X ≃ₜ Y, forwardCompactOpen)` to `C(X, Y)`. -/
 theorem isEmbedding_toContinuousMap_forwardCompactOpen :
     @IsEmbedding (X ≃ₜ Y) C(X, Y) forwardCompactOpen _ toContinuousMap := by
   let _ : TopologicalSpace (X ≃ₜ Y) := forwardCompactOpen
   exact ⟨⟨rfl⟩, toContinuousMap_injective⟩
+
 /-- `Homeomorph.bilateralEmbedding` is topology-inducing for `bilateralCompactOpen`. -/
 theorem isInducing_bilateralEmbedding :
     IsInducing (bilateralEmbedding : (X ≃ₜ Y) → C(X, Y) × C(Y, X)) := ⟨rfl⟩
+
 /-- `Homeomorph.bilateralEmbedding` is a topological embedding into `C(X, Y) × C(Y, X)`. -/
 theorem isEmbedding_bilateralEmbedding :
     IsEmbedding (bilateralEmbedding : (X ≃ₜ Y) → C(X, Y) × C(Y, X)) :=
   ⟨⟨rfl⟩, bilateralEmbedding_injective⟩
+
 /-- The identity map on `X ≃ₜ Y` is continuous from `bilateralCompactOpen` to
 `forwardCompactOpen` (i.e. into `WithForwardCompactOpen X Y`). -/
 theorem continuous_id_bilateral_to_forward :
     Continuous[bilateralCompactOpen, forwardCompactOpen] (id : (X ≃ₜ Y) → (X ≃ₜ Y)) :=
   continuous_id_of_le bilateralCompactOpen_le_forwardCompactOpen
+
 /-- The coercion `(X ≃ₜ Y) → WithForwardCompactOpen X Y` is continuous. -/
 @[fun_prop] theorem continuous_toWithForwardCompactOpen :
     Continuous (WithTopology.toTopology forwardCompactOpen :
       (X ≃ₜ Y) → WithForwardCompactOpen X Y) :=
   @Continuous.comp _ _ _ instTopologicalSpace forwardCompactOpen _ _ _
     (WithTopology.continuous_toTopology forwardCompactOpen) continuous_id_bilateral_to_forward
+
 /-- `Homeomorph.toContinuousMap` is continuous on `X ≃ₜ Y`. -/
 @[fun_prop] theorem continuous_toContinuousMap :
     Continuous (toContinuousMap : (X ≃ₜ Y) → C(X, Y)) :=
   continuous_fst.comp isInducing_bilateralEmbedding.continuous
+
 /-- Inversion `Homeomorph.symm : (X ≃ₜ Y) → (Y ≃ₜ X)` is continuous for `bilateralCompactOpen`. -/
 @[fun_prop] theorem continuous_symm_bilateral :
     Continuous (Homeomorph.symm : (X ≃ₜ Y) → (Y ≃ₜ X)) := by
   rw [isInducing_bilateralEmbedding.continuous_iff]
   exact continuous_swap.comp isInducing_bilateralEmbedding.continuous
+
 /-- Inversion `h ↦ h.symm` as an involutive homeomorphism `(X ≃ₜ Y) ≃ₜ (Y ≃ₜ X)`. -/
 def symmHomeomorph : (X ≃ₜ Y) ≃ₜ (Y ≃ₜ X) where
   toFun := Homeomorph.symm
@@ -227,11 +265,14 @@ def symmHomeomorph : (X ≃ₜ Y) ≃ₜ (Y ≃ₜ X) where
   right_inv := symm_symm
   continuous_toFun := continuous_symm_bilateral
   continuous_invFun := continuous_symm_bilateral
+
 /-- Evaluating `Homeomorph.symmHomeomorph` on `h` yields `h.symm`. -/
 @[simp, grind =] theorem symmHomeomorph_apply (h : X ≃ₜ Y) : symmHomeomorph h = h.symm := by rfl
+
 /-- The inverse of `Homeomorph.symmHomeomorph` is `Homeomorph.symmHomeomorph`. -/
 @[simp, grind =] theorem symmHomeomorph_symm :
     (symmHomeomorph : (X ≃ₜ Y) ≃ₜ (Y ≃ₜ X)).symm = symmHomeomorph := by rfl
+
 /-- `Homeomorph.symmHomeomorph` is an involution under `Homeomorph.trans`. -/
 @[simp] theorem symmHomeomorph_trans_symmHomeomorph :
     (symmHomeomorph : (X ≃ₜ Y) ≃ₜ (Y ≃ₜ X)).trans symmHomeomorph = Homeomorph.refl (X ≃ₜ Y) := by
@@ -245,44 +286,55 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 theorem t0Space_forwardCompactOpen [T0Space Y] : @T0Space (X ≃ₜ Y) forwardCompactOpen := by
   let _ : TopologicalSpace (X ≃ₜ Y) := forwardCompactOpen
   exact isEmbedding_toContinuousMap_forwardCompactOpen.t0Space
+
 /-- `(X ≃ₜ Y, forwardCompactOpen)` is `T₁` whenever `Y` is `T₁`. -/
 theorem t1Space_forwardCompactOpen [T1Space Y] : @T1Space (X ≃ₜ Y) forwardCompactOpen := by
   let _ : TopologicalSpace (X ≃ₜ Y) := forwardCompactOpen
   exact isEmbedding_toContinuousMap_forwardCompactOpen.t1Space
+
 /-- `(X ≃ₜ Y, forwardCompactOpen)` is Hausdorff (`T₂`) whenever `Y` is Hausdorff. -/
 theorem t2Space_forwardCompactOpen [T2Space Y] : @T2Space (X ≃ₜ Y) forwardCompactOpen := by
   let _ : TopologicalSpace (X ≃ₜ Y) := forwardCompactOpen
   exact isEmbedding_toContinuousMap_forwardCompactOpen.t2Space
+
 /-- `(X ≃ₜ Y, forwardCompactOpen)` is regular whenever `Y` is regular. -/
 theorem regularSpace_forwardCompactOpen [RegularSpace Y] :
     @RegularSpace (X ≃ₜ Y) forwardCompactOpen := by
   let _ : TopologicalSpace (X ≃ₜ Y) := forwardCompactOpen
   exact isEmbedding_toContinuousMap_forwardCompactOpen.regularSpace
+
 /-- `(X ≃ₜ Y, bilateralCompactOpen)` is `T₀` whenever both `X` and `Y` are `T₀`. -/
 instance instT0Space [T0Space X] [T0Space Y] : T0Space (X ≃ₜ Y) :=
   isEmbedding_bilateralEmbedding.t0Space
+
 /-- `(X ≃ₜ Y, bilateralCompactOpen)` is `T₁` whenever both `X` and `Y` are `T₁`. -/
 instance instT1Space [T1Space X] [T1Space Y] : T1Space (X ≃ₜ Y) :=
   isEmbedding_bilateralEmbedding.t1Space
+
 /-- `(X ≃ₜ Y, bilateralCompactOpen)` is Hausdorff (`T₂`) whenever `X` and `Y` are Hausdorff. -/
 instance instT2Space [T2Space X] [T2Space Y] : T2Space (X ≃ₜ Y) :=
   isEmbedding_bilateralEmbedding.t2Space
+
 /-- `(X ≃ₜ Y, bilateralCompactOpen)` is regular whenever both `X` and `Y` are regular. -/
 instance instRegularSpace [RegularSpace X] [RegularSpace Y] : RegularSpace (X ≃ₜ Y) :=
   isEmbedding_bilateralEmbedding.regularSpace
+
 variable (X Y) in
 /-- The mutual-inverse locus `{(f, g) ∈ C(X, Y) × C(Y, X) | g ∘ f = id_X ∧ f ∘ g = id_Y}`. -/
 def mutualInverseSet : Set (C(X, Y) × C(Y, X)) :=
   {p | p.2.comp p.1 = ContinuousMap.id X ∧ p.1.comp p.2 = ContinuousMap.id Y}
+
 /-- Definitional unfolding of `Homeomorph.mutualInverseSet`. -/
 theorem mutualInverseSet_def :
     mutualInverseSet X Y =
       {p : C(X, Y) × C(Y, X) |
         p.2.comp p.1 = ContinuousMap.id X ∧ p.1.comp p.2 = ContinuousMap.id Y} := by rfl
+
 /-- Membership characterization for `Homeomorph.mutualInverseSet`. -/
 @[simp, grind =] theorem mem_mutualInverseSet_iff {p : C(X, Y) × C(Y, X)} :
     p ∈ mutualInverseSet X Y ↔
       p.2.comp p.1 = ContinuousMap.id X ∧ p.1.comp p.2 = ContinuousMap.id Y := by rfl
+
 /-- The image of `bilateralEmbedding` in `C(X, Y) × C(Y, X)` equals `mutualInverseSet X Y`. -/
 theorem range_bilateralEmbedding_eq_mutualInverseSet :
     range (bilateralEmbedding : (X ≃ₜ Y) → C(X, Y) × C(Y, X)) = mutualInverseSet X Y := by
@@ -293,6 +345,7 @@ theorem range_bilateralEmbedding_eq_mutualInverseSet :
       ContinuousMap.ext fun _ ↦ rfl, ContinuousMap.ext fun _ ↦ rfl⟩⟩
   rintro ⟨h, rfl, rfl⟩
   exact ⟨ContinuousMap.ext h.symm_apply_apply, ContinuousMap.ext h.apply_symm_apply⟩
+
 /-- When `(X, Y)` and `(Y, X)` are locally compact pairs and `X` and `Y` are Hausdorff,
 `mutualInverseSet X Y` is closed in `C(X, Y) × C(Y, X)`. -/
 theorem isClosed_mutualInverseSet [LocallyCompactPair X Y] [LocallyCompactPair Y X]
@@ -307,6 +360,7 @@ theorem isClosed_mutualInverseSet [LocallyCompactPair X Y] [LocallyCompactPair Y
       (continuous_snd.eval ((continuous_eval_const x).comp continuous_fst)) continuous_const)
     (isClosed_iInter fun y ↦ isClosed_eq
       (continuous_fst.eval ((continuous_eval_const y).comp continuous_snd)) continuous_const)
+
 /-- When `(X, Y)` and `(Y, X)` are locally compact pairs and `X` and `Y` are Hausdorff,
 `Homeomorph.bilateralEmbedding` is a closed embedding. -/
 theorem isClosedEmbedding_bilateralEmbedding [LocallyCompactPair X Y] [LocallyCompactPair Y X]
@@ -332,26 +386,33 @@ theorem continuous_trans [LocallyCompactPair Y Z] [LocallyCompactPair Y X] :
       (fun p : (X ≃ₜ Y) × (Y ≃ₜ Z) ↦ p.1.symm.toContinuousMap.comp p.2.symm.toContinuousMap)
     exact ((continuous_toContinuousMap.comp continuous_symm_bilateral).comp continuous_fst).compCM
       ((continuous_toContinuousMap.comp continuous_symm_bilateral).comp continuous_snd)
+
 /-- Group multiplication on `X ≃ₜ X` is continuous when `(X, X)` is a locally compact pair. -/
 instance instContinuousMul [LocallyCompactPair X X] : ContinuousMul (X ≃ₜ X) where
   continuous_mul := by
     change Continuous (fun p : (X ≃ₜ X) × (X ≃ₜ X) ↦ p.2.trans p.1)
     exact continuous_trans.comp continuous_swap
+
 /-- Group inversion on `X ≃ₜ X` is unconditionally continuous in `bilateralCompactOpen`. -/
 instance instContinuousInv : ContinuousInv (X ≃ₜ X) where
   continuous_inv := continuous_symm_bilateral
+
 /-- Whenever `(X, X)` is a locally compact pair, `X ≃ₜ X` is a topological group. -/
 instance instIsTopologicalGroup [LocallyCompactPair X X] : IsTopologicalGroup (X ≃ₜ X) where
+
 /-- Evaluation `(h, x) ↦ h x` on `(X ≃ₜ Y) × X` is continuous when `[LocallyCompactPair X Y]`. -/
 instance instContinuousEval [LocallyCompactPair X Y] : ContinuousEval (X ≃ₜ Y) X Y :=
   .of_continuous_forget continuous_toContinuousMap
+
 /-- Pointwise evaluation `h ↦ h x` at any fixed `x : X` is unconditionally continuous on
 `X ≃ₜ Y`. -/
 instance instContinuousEvalConst : ContinuousEvalConst (X ≃ₜ Y) X Y :=
   .of_continuous_forget continuous_toContinuousMap
+
 /-- The tautological action of `X ≃ₜ X` on `X` is continuous when `[LocallyCompactPair X X]`. -/
 instance instContinuousSMul [LocallyCompactPair X X] : ContinuousSMul (X ≃ₜ X) X where
   continuous_smul := continuous_eval
+
 /-- Conjugation `homeoCongr e : (X ≃ₜ X) → (Y ≃ₜ Y)` is unconditionally continuous. -/
 theorem continuous_homeoCongr (e : X ≃ₜ Y) :
     Continuous (homeoCongr e : (X ≃ₜ X) → (Y ≃ₜ Y)) := by
@@ -365,6 +426,7 @@ theorem continuous_homeoCongr (e : X ≃ₜ Y) :
   rw [heq]
   exact ((e.arrowCongr e).continuous.prodMap (e.arrowCongr e).continuous).comp
     isInducing_bilateralEmbedding.continuous
+
 /-- Conjugation `φ ↦ e ∘ φ ∘ e⁻¹` as a topological group isomorphism `(X ≃ₜ X) ≃ₜ* (Y ≃ₜ Y)`
 extending `TauCeti`'s `Homeomorph.homeoCongr`. -/
 def homeoCongrContinuousMulEquiv (e : X ≃ₜ Y) : (X ≃ₜ X) ≃ₜ* (Y ≃ₜ Y) where
@@ -373,20 +435,25 @@ def homeoCongrContinuousMulEquiv (e : X ≃ₜ Y) : (X ≃ₜ X) ≃ₜ* (Y ≃�
   continuous_invFun := by
     change Continuous (⇑(homeoCongr e).symm)
     rw [homeoCongr_symm]; exact continuous_homeoCongr e.symm
+
 /-- The underlying `MulEquiv` of `homeoCongrContinuousMulEquiv e` is `homeoCongr e`. -/
 @[simp] theorem homeoCongrContinuousMulEquiv_toMulEquiv (e : X ≃ₜ Y) :
     (homeoCongrContinuousMulEquiv e : (X ≃ₜ X) ≃* (Y ≃ₜ Y)) = homeoCongr e := by rfl
+
 /-- Evaluating `homeoCongrContinuousMulEquiv e` agrees with `homeoCongr e`. -/
 @[simp, grind =] theorem homeoCongrContinuousMulEquiv_apply (e : X ≃ₜ Y) (φ : X ≃ₜ X) :
     homeoCongrContinuousMulEquiv e φ = homeoCongr e φ := by rfl
+
 /-- `homeoCongrContinuousMulEquiv` commutes with taking inverses. -/
 @[simp, grind =] theorem homeoCongrContinuousMulEquiv_symm (e : X ≃ₜ Y) :
     (homeoCongrContinuousMulEquiv e).symm = homeoCongrContinuousMulEquiv e.symm := by
   ext φ y; change ((homeoCongr e).symm φ) y = (homeoCongr e.symm φ) y; rw [homeoCongr_symm]
+
 /-- `homeoCongrContinuousMulEquiv` preserves the identity homeomorphism. -/
 @[simp] theorem homeoCongrContinuousMulEquiv_refl :
     homeoCongrContinuousMulEquiv (Homeomorph.refl X) = ContinuousMulEquiv.refl (X ≃ₜ X) := by
   ext φ x; simp
+
 /-- `homeoCongrContinuousMulEquiv` is functorial with respect to composition. -/
 @[simp] theorem homeoCongrContinuousMulEquiv_trans (e₁ : X ≃ₜ Y) (e₂ : Y ≃ₜ Z) :
     homeoCongrContinuousMulEquiv (e₁.trans e₂) =
@@ -408,9 +475,11 @@ def toHomeomorphMonoidHom : G →* (X ≃ₜ X) where
   toFun := Homeomorph.smul
   map_one' := by ext x; exact one_smul G x
   map_mul' g₁ g₂ := by ext x; exact mul_smul g₁ g₂ x
+
 /-- Applying `MulAction.toHomeomorphMonoidHom G X` to `g` yields `Homeomorph.smul g`. -/
 @[simp, grind =] theorem toHomeomorphMonoidHom_apply (g : G) :
     toHomeomorphMonoidHom G X g = Homeomorph.smul g := by rfl
+
 /-- Pointwise action of `MulAction.toHomeomorphMonoidHom G X g` on `x` is `g • x`. -/
 @[grind =] theorem toHomeomorphMonoidHom_apply_apply (g : G) (x : X) :
     toHomeomorphMonoidHom G X g x = g • x := by rfl
@@ -422,6 +491,7 @@ variable {M G X : Type*} [TopologicalSpace M] [TopologicalSpace G] [TopologicalS
 private theorem continuous_smul_toContinuousMap [SMul M X] [ContinuousSMul M X] :
     Continuous (fun m : M ↦ (⟨fun x ↦ m • x, continuous_const_smul m⟩ : C(X, X))) :=
   ContinuousMap.continuous_of_continuous_uncurry _ continuous_smul
+
 /-- If a topological group `G` acts continuously on `X`, then `toHomeomorphMonoidHom G X` is
 continuous into `bilateralCompactOpen` without any local compactness assumption on `X`. -/
 @[fun_prop] theorem continuous_toHomeomorphMonoidHom [Group G] [IsTopologicalGroup G]
@@ -433,6 +503,7 @@ continuous into `bilateralCompactOpen` without any local compactness assumption 
       (fun g : G ↦ (⟨fun x ↦ g • x, continuous_const_smul g⟩ : C(X, X))) ∘ Inv.inv := by
     ext g x; simp [Homeomorph.smul_symm]
   rw [heq]; exact continuous_smul_toContinuousMap.comp continuous_inv
+
 /-- For any group `G` acting continuously on `X`, `toHomeomorphMonoidHom G X` is continuous into
 `Homeomorph.forwardCompactOpen`. -/
 theorem continuous_toHomeomorphMonoidHom_forwardCompactOpen [Group G] [MulAction G X]
@@ -442,12 +513,14 @@ theorem continuous_toHomeomorphMonoidHom_forwardCompactOpen [Group G] [MulAction
   let _ : TopologicalSpace (X ≃ₜ X) := Homeomorph.forwardCompactOpen
   rw [Homeomorph.isInducing_toContinuousMap_forwardCompactOpen.continuous_iff]
   exact continuous_smul_toContinuousMap
+
 variable (G X) in
 /-- Bundled continuous monoid homomorphism `G →ₜ* (X ≃ₜ X)` for a continuous `G`-action on `X`. -/
 def toHomeomorphContinuousMonoidHom [Group G] [IsTopologicalGroup G] [MulAction G X]
     [ContinuousSMul G X] : G →ₜ* (X ≃ₜ X) where
   __ := toHomeomorphMonoidHom G X
   continuous_toFun := continuous_toHomeomorphMonoidHom
+
 /-- Applying `MulAction.toHomeomorphContinuousMonoidHom G X` to `g` yields `Homeomorph.smul g`. -/
 @[simp, grind =] theorem toHomeomorphContinuousMonoidHom_apply [Group G] [IsTopologicalGroup G]
     [MulAction G X] [ContinuousSMul G X] (g : G) :
@@ -469,10 +542,12 @@ private theorem continuous_symm_forwardCompactOpen_of_eq
   rw [← h]
   exact @Continuous.comp _ _ _ bilateralCompactOpen bilateralCompactOpen forwardCompactOpen
     _ _ continuous_id_bilateral_to_forward continuous_symm_bilateral
+
 private theorem isTopologicalGroup_forwardCompactOpen_of_eq [LocallyCompactPair X X]
     (h : (bilateralCompactOpen : TopologicalSpace (X ≃ₜ X)) = forwardCompactOpen) :
     @IsTopologicalGroup (X ≃ₜ X) forwardCompactOpen _ :=
   h ▸ instIsTopologicalGroup
+
 /-- **Arens's Coincidence Theorem (compact-Hausdorff case)**: when `X` is compact and `Y` is
 Hausdorff, `bilateralCompactOpen = forwardCompactOpen` on `X ≃ₜ Y`. -/
 theorem bilateralCompactOpen_eq_forwardCompactOpen_of_compact_t2 [CompactSpace X] [T2Space Y] :
@@ -490,6 +565,7 @@ theorem bilateralCompactOpen_eq_forwardCompactOpen_of_compact_t2 [CompactSpace X
     rw [heq]
     exact isOpen_forwardCompactOpen_setOf_mapsTo
       hV.isClosed_compl.isCompact hL.isClosed.isOpen_compl
+
 /-- When `X` is compact and `Y` is Hausdorff, `Homeomorph.symm` is continuous for
 `forwardCompactOpen`. -/
 theorem continuous_symm_forwardCompactOpen_of_compact_t2 [CompactSpace X] [T2Space Y] :
@@ -497,6 +573,7 @@ theorem continuous_symm_forwardCompactOpen_of_compact_t2 [CompactSpace X] [T2Spa
       (Homeomorph.symm : (X ≃ₜ Y) → (Y ≃ₜ X)) :=
   continuous_symm_forwardCompactOpen_of_eq
     bilateralCompactOpen_eq_forwardCompactOpen_of_compact_t2
+
 /-- For every compact Hausdorff space `X`, `(X ≃ₜ X, forwardCompactOpen)` is a topological group. -/
 theorem isTopologicalGroup_forwardCompactOpen_of_compact_t2 [CompactSpace X] [T2Space X] :
     @IsTopologicalGroup (X ≃ₜ X) forwardCompactOpen _ :=
@@ -596,6 +673,7 @@ theorem bilateralCompactOpen_eq_forwardCompactOpen_of_locallyConnected
       exact hK_sub_V (interior_subset (hCj_sub_intK (mem_image_of_mem h.symm hzU)))
     · refine ⟨hfrK_mapsTo, mem_iInter₂.mpr fun y hyF z hz ↦ ?_⟩
       rw [mem_singleton_iff.mp hz]; simpa using hyU y (hFL y hyF)
+
 /-- When `X` is locally compact, locally connected, and regular, `Homeomorph.symm` is continuous
 for `forwardCompactOpen`. -/
 theorem continuous_symm_forwardCompactOpen_of_locallyConnected
@@ -604,6 +682,7 @@ theorem continuous_symm_forwardCompactOpen_of_locallyConnected
       (Homeomorph.symm : (X ≃ₜ Y) → (Y ≃ₜ X)) :=
   continuous_symm_forwardCompactOpen_of_eq
     bilateralCompactOpen_eq_forwardCompactOpen_of_locallyConnected
+
 /-- For every locally compact, locally connected, regular space `X`, `(X ≃ₜ X, forwardCompactOpen)`
 is a topological group. -/
 theorem isTopologicalGroup_forwardCompactOpen_of_locallyConnected
@@ -618,21 +697,27 @@ section DijkstraCounterexample
 /-- Dijkstra's subset `S = {0} ∪ {1 / (k + 1) | k : ℕ} ∪ {n + 2 | n : ℕ} ⊆ ℝ`. -/
 def dijkstraSet : Set ℝ :=
   {0} ∪ {x | ∃ k : ℕ, x = 1 / ((k : ℝ) + 1)} ∪ {x | ∃ n : ℕ, x = (n : ℝ) + 2}
+
 /-- Definitional unfolding of `Homeomorph.dijkstraSet`. -/
 theorem dijkstraSet_def :
     dijkstraSet =
       {0} ∪ {x | ∃ k : ℕ, x = 1 / ((k : ℝ) + 1)} ∪ {x | ∃ n : ℕ, x = (n : ℝ) + 2} := by rfl
+
 /-- Membership characterization for `Homeomorph.dijkstraSet`. -/
 @[simp, grind =] theorem mem_dijkstraSet_iff {x : ℝ} :
     x ∈ dijkstraSet ↔
       (x = 0 ∨ ∃ k : ℕ, x = 1 / ((k : ℝ) + 1)) ∨ ∃ n : ℕ, x = (n : ℝ) + 2 := by rfl
+
 private theorem inv_succ_pos (k : ℕ) : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
+
 private theorem inv_succ_le_one (k : ℕ) : 1 / ((k : ℝ) + 1) ≤ (1 : ℝ) := by
   rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) k]
+
 private theorem exists_nat_gt_inv {ε : ℝ} (hε : 0 < ε) :
     ∃ M : ℕ, ∀ k ≥ M, 1 / ((k : ℝ) + 1) < ε :=
   let ⟨M, hM⟩ := exists_nat_one_div_lt hε
   ⟨M, fun _ hk ↦ (one_div_le_one_div_of_le (by positivity) (by gcongr)).trans_lt hM⟩
+
 private theorem finite_dijkstraSet_inter_Icc {δ B : ℝ} (hδ : 0 < δ) :
     (dijkstraSet ∩ Icc δ B).Finite := by
   obtain ⟨M, hM⟩ := exists_nat_gt_inv hδ
@@ -647,6 +732,7 @@ private theorem finite_dijkstraSet_inter_Icc {δ B : ℝ} (hδ : 0 < δ) :
     have : (n : ℝ) < ((⌊|B|⌋₊ + 1 : ℕ) : ℝ) := by
       push_cast; linarith [le_abs_self B, Nat.lt_floor_add_one |B|]
     exact_mod_cast this
+
 /-- `Homeomorph.dijkstraSet` is closed in `ℝ`. -/
 theorem isClosed_dijkstraSet : IsClosed dijkstraSet := by
   rw [← isOpen_compl_iff]
@@ -664,18 +750,22 @@ theorem isClosed_dijkstraSet : IsClosed dijkstraSet := by
       hyF ⟨hyS, hyIoo.1.le, hyIoo.2.le⟩,
       isOpen_Ioo.inter (finite_dijkstraSet_inter_Icc (half_pos hx0)).isClosed.isOpen_compl,
       ⟨by linarith, by linarith⟩, fun ⟨hxS, _⟩ ↦ hx hxS⟩
+
 /-- As a closed subspace of `ℝ`, `dijkstraSet` is locally compact (and second-countable metric). -/
 instance instLocallyCompactSpaceDijkstraSet : LocallyCompactSpace dijkstraSet :=
   isClosed_dijkstraSet.locallyCompactSpace
+
 /-- `Homeomorph.dijkstraSet` contains distinct points (`0` and `2`), hence is nontrivial. -/
 instance instNontrivialDijkstraSet : Nontrivial dijkstraSet :=
   ⟨⟨0, mem_dijkstraSet_iff.mpr (Or.inl (Or.inl rfl))⟩,
     ⟨2, mem_dijkstraSet_iff.mpr (Or.inr ⟨0, by norm_num⟩)⟩,
     fun h ↦ by have := congrArg Subtype.val h; norm_num at this⟩
+
 private noncomputable def dijkstraDecode : Option (ℕ ⊕ ℕ) → dijkstraSet
   | none => ⟨0, mem_dijkstraSet_iff.mpr (Or.inl (Or.inl rfl))⟩
   | some (.inl k) => ⟨1 / ((k : ℝ) + 1), mem_dijkstraSet_iff.mpr (Or.inl (Or.inr ⟨k, rfl⟩))⟩
   | some (.inr r) => ⟨(r : ℝ) + 2, mem_dijkstraSet_iff.mpr (Or.inr ⟨r, rfl⟩)⟩
+
 private theorem dijkstraDecode_bijective : Function.Bijective dijkstraDecode := by
   refine ⟨fun c₁ c₂ h ↦ ?_, fun ⟨v, hv⟩ ↦ ?_⟩
   · have hv : (dijkstraDecode c₁ : ℝ) = dijkstraDecode c₂ := congrArg Subtype.val h
@@ -695,6 +785,7 @@ private theorem dijkstraDecode_bijective : Function.Bijective dijkstraDecode := 
     · exact ⟨none, rfl⟩
     · exact ⟨some (.inl k), rfl⟩
     · exact ⟨some (.inr r), rfl⟩
+
 private def dijkstraPermCode (n : ℕ) : Equiv.Perm (Option (ℕ ⊕ ℕ)) where
   toFun
     | none => none
@@ -726,6 +817,7 @@ private def dijkstraPermCode (n : ℕ) : Equiv.Perm (Option (ℕ ⊕ ℕ)) where
         by_cases hr : r < n
         · simp [hr]
         · simp [hr, show ¬ (r + 1 < n) by omega, show r + 1 ≠ n by omega]
+
 private theorem dijkstraPermCode_apply (n : ℕ) (x : Option (ℕ ⊕ ℕ)) :
     dijkstraPermCode n x = match x with
       | none => none
@@ -733,6 +825,7 @@ private theorem dijkstraPermCode_apply (n : ℕ) (x : Option (ℕ ⊕ ℕ)) :
       | some (.inr r) =>
           if r < n then some (.inr r) else if r = n then some (.inl n) else some (.inr (r - 1)) :=
   rfl
+
 private theorem dijkstraPermCode_symm_apply (n : ℕ) (x : Option (ℕ ⊕ ℕ)) :
     (dijkstraPermCode n).symm x = match x with
       | none => none
@@ -740,6 +833,7 @@ private theorem dijkstraPermCode_symm_apply (n : ℕ) (x : Option (ℕ ⊕ ℕ))
           if k < n then some (.inl k) else if k = n then some (.inr n) else some (.inl (k - 1))
       | some (.inr r) => if r < n then some (.inr r) else some (.inr (r + 1)) :=
   rfl
+
 private theorem isOpen_singleton_of_ne_zero (x : dijkstraSet) (hx : (x : ℝ) ≠ 0) :
     IsOpen ({x} : Set dijkstraSet) := by
   have hxpos : 0 < (x : ℝ) := by
@@ -756,15 +850,19 @@ private theorem isOpen_singleton_of_ne_zero (x : dijkstraSet) (hx : (x : ℝ) �
   exact ⟨fun ⟨⟨h1, h2⟩, hnotF⟩ ↦ Subtype.ext
       (by by_contra hne; exact hnotF ⟨⟨y.2, h1.le, h2.le⟩, hne⟩),
     fun heq ↦ by rw [heq]; exact ⟨⟨by linarith, by linarith⟩, fun ⟨_, hne⟩ ↦ hne rfl⟩⟩
+
 private noncomputable def dijkstraPerm (n : ℕ) : Equiv.Perm dijkstraSet :=
   (Equiv.ofBijective dijkstraDecode dijkstraDecode_bijective).symm.trans
     ((dijkstraPermCode n).trans (Equiv.ofBijective dijkstraDecode dijkstraDecode_bijective))
+
 private theorem dijkstraPerm_decode (n : ℕ) (c : Option (ℕ ⊕ ℕ)) :
     dijkstraPerm n (dijkstraDecode c) = dijkstraDecode (dijkstraPermCode n c) := by
   dsimp [dijkstraPerm]; rw [Equiv.ofBijective_symm_apply_apply]
+
 private theorem dijkstraPerm_symm_decode (n : ℕ) (c : Option (ℕ ⊕ ℕ)) :
     (dijkstraPerm n).symm (dijkstraDecode c) = dijkstraDecode ((dijkstraPermCode n).symm c) := by
   dsimp [dijkstraPerm]; rw [Equiv.ofBijective_symm_apply_apply]
+
 private theorem continuous_of_fixes_zero_and_bound (f : dijkstraSet → dijkstraSet)
     (hf0 : f (dijkstraDecode none) = dijkstraDecode none)
     (hbound : ∃ δ > 0, ∃ C > 0, ∀ x : dijkstraSet, |(x : ℝ)| < δ → |(f x : ℝ)| ≤ C * |(x : ℝ)|) :
@@ -789,6 +887,7 @@ private theorem continuous_of_fixes_zero_and_bound (f : dijkstraSet → dijkstra
     have hxV : f x ∈ V := mem_of_mem_nhds hV
     exact Filter.mem_of_superset ((isOpen_singleton_of_ne_zero x hx0).mem_nhds rfl)
       fun y hy ↦ by rw [mem_singleton_iff.mp hy]; exact hxV
+
 private theorem continuous_dijkstraPerm (n : ℕ) : Continuous (dijkstraPerm n) := by
   refine continuous_of_fixes_zero_and_bound (dijkstraPerm n) (dijkstraPerm_decode n none)
     ⟨1 / ((n : ℝ) + 1), by positivity, 1, zero_lt_one, fun x hx ↦ ?_⟩
@@ -803,6 +902,7 @@ private theorem continuous_dijkstraPerm (n : ℕ) : Continuous (dijkstraPerm n) 
   · exfalso; simp only [dijkstraDecode] at hx
     rw [abs_of_pos (by linarith [Nat.cast_nonneg (α := ℝ) r])] at hx
     linarith [inv_succ_le_one n, Nat.cast_nonneg (α := ℝ) r]
+
 private theorem continuous_dijkstraPerm_symm (n : ℕ) : Continuous (dijkstraPerm n).symm := by
   refine continuous_of_fixes_zero_and_bound (dijkstraPerm n).symm
     (dijkstraPerm_symm_decode n none)
@@ -830,6 +930,7 @@ private theorem continuous_dijkstraPerm_symm (n : ℕ) : Continuous (dijkstraPer
   · exfalso; simp only [dijkstraDecode] at hx
     rw [abs_of_pos (by linarith [Nat.cast_nonneg (α := ℝ) r])] at hx
     linarith [inv_succ_le_one n, Nat.cast_nonneg (α := ℝ) r]
+
 /-- Dijkstra's sequence of self-homeomorphisms `τ_n : dijkstraSet ≃ₜ dijkstraSet` (`n : ℕ`),
 fixing `0`, `{1 / (k + 1) | k < n}`, and `{r + 2 | r < n}`, sending `n + 2 ↦ 1 / (n + 1)`,
 shifting `1 / (k + 1) ↦ 1 / (k + 2)` (`k ≥ n`), and shifting `r + 3 ↦ r + 2` (`r ≥ n`). -/
@@ -837,16 +938,19 @@ noncomputable def dijkstraHomeomorph (n : ℕ) : dijkstraSet ≃ₜ dijkstraSet 
   toEquiv := dijkstraPerm n
   continuous_toFun := continuous_dijkstraPerm n
   continuous_invFun := continuous_dijkstraPerm_symm n
+
 /-- `Homeomorph.dijkstraHomeomorph n` fixes `0`. -/
 @[simp] theorem dijkstraHomeomorph_zero (n : ℕ) :
     dijkstraHomeomorph n ⟨0, mem_dijkstraSet_iff.mpr (Or.inl (Or.inl rfl))⟩ =
       ⟨0, mem_dijkstraSet_iff.mpr (Or.inl (Or.inl rfl))⟩ := dijkstraPerm_decode n none
+
 /-- `Homeomorph.dijkstraHomeomorph n` sends `n + 2` to `1 / (n + 1)`. -/
 @[simp] theorem dijkstraHomeomorph_nat_add_two_self (n : ℕ) :
     dijkstraHomeomorph n ⟨(n : ℝ) + 2, mem_dijkstraSet_iff.mpr (Or.inr ⟨n, rfl⟩)⟩ =
       ⟨1 / ((n : ℝ) + 1), mem_dijkstraSet_iff.mpr (Or.inl (Or.inr ⟨n, rfl⟩))⟩ := by
   change dijkstraPerm n (dijkstraDecode (some (.inr n))) = dijkstraDecode (some (.inl n))
   rw [dijkstraPerm_decode]; simp [dijkstraPermCode_apply]
+
 /-- The inverse `(Homeomorph.dijkstraHomeomorph n).symm` sends `(n + 1)⁻¹` back to `n + 2`. -/
 @[simp] theorem dijkstraHomeomorph_symm_inv_succ_self (n : ℕ) :
     (dijkstraHomeomorph n).symm
@@ -856,6 +960,7 @@ noncomputable def dijkstraHomeomorph (n : ℕ) : dijkstraSet ≃ₜ dijkstraSet 
       dijkstraSet) = dijkstraDecode (some (.inl n)) := Subtype.ext (one_div _).symm
   rw [heq]; change (dijkstraPerm n).symm (dijkstraDecode (some (.inl n))) = _
   rw [dijkstraPerm_symm_decode]; simp [dijkstraPermCode_symm_apply, dijkstraDecode]
+
 /-- `Homeomorph.dijkstraHomeomorph n` is nontrivial (`τ_n ≠ 1`) for every `n : ℕ`. -/
 theorem dijkstraHomeomorph_ne_refl (n : ℕ) :
     dijkstraHomeomorph n ≠ Homeomorph.refl dijkstraSet := by
@@ -864,9 +969,11 @@ theorem dijkstraHomeomorph_ne_refl (n : ℕ) :
     (h ⟨(n : ℝ) + 2, mem_dijkstraSet_iff.mpr (Or.inr ⟨n, rfl⟩)⟩ : ℝ)) heq
   simp only [dijkstraHomeomorph_nat_add_two_self, refl_apply, id_eq] at hval
   linarith [inv_succ_le_one n, Nat.cast_nonneg (α := ℝ) n]
+
 /-- `dijkstraSet ≃ₜ dijkstraSet` is nontrivial. -/
 instance instNontrivialHomeomorphDijkstraSet : Nontrivial (dijkstraSet ≃ₜ dijkstraSet) :=
   ⟨dijkstraHomeomorph 0, Homeomorph.refl dijkstraSet, dijkstraHomeomorph_ne_refl 0⟩
+
 /-- Forward compact-open convergence: `dijkstraHomeomorph n → Homeomorph.refl dijkstraSet`. -/
 theorem tendsto_dijkstraHomeomorph_forwardCompactOpen :
     @Tendsto ℕ (dijkstraSet ≃ₜ dijkstraSet)
@@ -920,6 +1027,7 @@ theorem tendsto_dijkstraHomeomorph_forwardCompactOpen :
       simp only [dijkstraPermCode_apply,
         lt_of_lt_of_le hrlt (le_trans (le_max_left _ _) hn), ↓reduceIte]
       exact hKU hxK
+
 /-- Failure of inverse convergence: `(dijkstraHomeomorph n).symm` does not converge to
 `Homeomorph.refl dijkstraSet` in `forwardCompactOpen`. -/
 theorem not_tendsto_dijkstraHomeomorph_symm_forwardCompactOpen :
@@ -950,6 +1058,7 @@ theorem not_tendsto_dijkstraHomeomorph_symm_forwardCompactOpen :
   simp only [dijkstraPermCode_symm_apply, lt_irrefl, ↓reduceIte, dijkstraDecode, V, mem_preimage,
     mem_Ioo] at hmemV
   linarith [Nat.cast_nonneg (α := ℝ) N, hmemV.2]
+
 /-- Inversion `h ↦ h⁻¹` is discontinuous on `(dijkstraSet ≃ₜ dijkstraSet, forwardCompactOpen)`. -/
 theorem not_continuous_inv_dijkstraSet_forwardCompactOpen :
     ¬ Continuous[forwardCompactOpen, forwardCompactOpen]
@@ -959,6 +1068,7 @@ theorem not_continuous_inv_dijkstraSet_forwardCompactOpen :
   exact not_tendsto_dijkstraHomeomorph_symm_forwardCompactOpen
     ((hcont.tendsto (Homeomorph.refl dijkstraSet)).comp
       tendsto_dijkstraHomeomorph_forwardCompactOpen)
+
 /-- On `dijkstraSet ≃ₜ dijkstraSet`, `bilateralCompactOpen < forwardCompactOpen`. -/
 theorem bilateralCompactOpen_lt_forwardCompactOpen_dijkstraSet :
     (bilateralCompactOpen : TopologicalSpace (dijkstraSet ≃ₜ dijkstraSet)) <
@@ -966,6 +1076,7 @@ theorem bilateralCompactOpen_lt_forwardCompactOpen_dijkstraSet :
   refine lt_of_le_of_ne bilateralCompactOpen_le_forwardCompactOpen fun heq ↦ ?_
   apply not_continuous_inv_dijkstraSet_forwardCompactOpen
   rw [← heq]; exact continuous_symm_bilateral
+
 /-- `(dijkstraSet ≃ₜ dijkstraSet, forwardCompactOpen)` is not a topological group. -/
 theorem not_isTopologicalGroup_dijkstraSet_forwardCompactOpen :
     ¬ @IsTopologicalGroup (dijkstraSet ≃ₜ dijkstraSet) forwardCompactOpen _ :=

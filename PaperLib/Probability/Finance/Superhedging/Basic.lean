@@ -56,6 +56,7 @@ def superhedgingCosts (ℱ : Filtration ℕ mΩ) (N : ℕ) (S₀ : ℕ → Ω �
     (H : Ω → ℝ) : Set ℝ :=
   {c : ℝ | ∃ ϑ, IsPredictableStrategy ℱ N ϑ ∧
     ∀ ω, H ω ≤ c + multiAssetGains (discountedAssetPrice S₀ S) ϑ N ω}
+
 /-- Definitional formula for `superhedgingCosts`. -/
 theorem superhedgingCosts_def (ℱ : Filtration ℕ mΩ) (N : ℕ) (S₀ : ℕ → Ω → ℝ) (S : ι → ℕ → Ω → ℝ)
     (H : Ω → ℝ) : superhedgingCosts ℱ N S₀ S H =

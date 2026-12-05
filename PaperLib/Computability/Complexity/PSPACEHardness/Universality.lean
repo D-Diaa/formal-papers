@@ -75,6 +75,7 @@ private lemma bitsOfNat_succ_len (len n : ℕ) :
   rw [htl]; rfl
 
 private abbrev GuardK (tm : FinTM2) := tm.K ⊕ Fin 5
+
 private abbrev GuardΓ (tm : FinTM2) : GuardK tm → Type
   | .inl k => tm.Γ k | .inr 0 => tm.Γ tm.k₀ ⊕ Unit | .inr 1 => tm.Γ tm.k₀
   | .inr 2 => Unit | .inr 3 | .inr 4 => Bool

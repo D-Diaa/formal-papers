@@ -350,11 +350,16 @@ lemma ztpVar_def (r : ℝ) : ztpVar r =
     if r ≤ 0 then 0 else r * (1 + r) / (1 - Real.exp (-r)) - (r / (1 - Real.exp (-r))) ^ 2 := rfl
 
 @[simp, grind =] lemma ztpMean_zero : ztpMean 0 = 1 := by simp [ztpMean_def]
+
 lemma ztpMean_of_nonpos {r : ℝ} (hr : r ≤ 0) : ztpMean r = 1 := by simp [ztpMean_def, hr]
+
 lemma ztpMean_of_pos {r : ℝ} (hr : 0 < r) : ztpMean r = r / (1 - Real.exp (-r)) := by
   simp [ztpMean_def, hr.not_ge]
+
 @[simp, grind =] lemma ztpVar_zero : ztpVar 0 = 0 := by simp [ztpVar_def]
+
 lemma ztpVar_of_nonpos {r : ℝ} (hr : r ≤ 0) : ztpVar r = 0 := by simp [ztpVar_def, hr]
+
 lemma ztpVar_of_pos {r : ℝ} (hr : 0 < r) :
     ztpVar r = r * (1 + r) / (1 - Real.exp (-r)) - (r / (1 - Real.exp (-r))) ^ 2 := by
   simp [ztpVar_def, hr.not_ge]
@@ -680,23 +685,29 @@ noncomputable def mixedZTPoissonMeasure (ρ : Measure ℝ≥0) : Measure ℕ :=
 
 lemma mixedZTPoissonMeasure_def (ρ : Measure ℝ≥0) :
     mixedZTPoissonMeasure ρ = ρ.bind ztPoissonMeasure := rfl
+
 @[fun_prop] theorem measurable_mixedZTPoissonMeasure : Measurable mixedZTPoissonMeasure :=
   Measure.measurable_bind' measurable_ztPoissonMeasure
+
 instance isProbabilityMeasure_mixedZTPoissonMeasure (ρ : Measure ℝ≥0) [IsProbabilityMeasure ρ] :
     IsProbabilityMeasure (mixedZTPoissonMeasure ρ) :=
   isProbabilityMeasure_bind measurable_ztPoissonMeasure.aemeasurable
     (ae_of_all _ fun _ ↦ inferInstance)
+
 instance isFiniteMeasure_mixedZTPoissonMeasure (ρ : Measure ℝ≥0) [IsFiniteMeasure ρ] :
     IsFiniteMeasure (mixedZTPoissonMeasure ρ) :=
   ⟨by simp [mixedZTPoissonMeasure_def,
     Measure.bind_apply MeasurableSet.univ measurable_ztPoissonMeasure.aemeasurable]⟩
+
 @[simp, grind =] theorem mixedZTPoissonMeasure_dirac (r : ℝ≥0) :
     mixedZTPoissonMeasure (Measure.dirac r) = ztPoissonMeasure r :=
   Measure.dirac_bind measurable_ztPoissonMeasure r
+
 @[simp] theorem mixedZTPoissonMeasure_singleton_zero (ρ : Measure ℝ≥0) :
     mixedZTPoissonMeasure ρ {0} = 0 := by
   simp [mixedZTPoissonMeasure_def,
     Measure.bind_apply (measurableSet_singleton 0) measurable_ztPoissonMeasure.aemeasurable]
+
 @[simp] theorem mixedZTPoissonMeasure_real_singleton_zero (ρ : Measure ℝ≥0) :
     (mixedZTPoissonMeasure ρ).real {0} = 0 := by simp [Measure.real]
 

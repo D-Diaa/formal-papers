@@ -63,6 +63,7 @@ private lemma dense_compl_proper_affineSubspace {E : Type*} [NormedAddCommGroup 
     simpa [vsub_eq_sub] using S.vsub_mem_direction (hsub hv) huS
   exact hne ((AffineSubspace.direction_eq_top_iff_of_nonempty ⟨u, huS⟩).mp
     (S.direction.eq_top_of_nonempty_interior' hint_dir))
+
 private lemma dense_compl_finite_affineSubspace {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] {ι : Type*} [Finite ι]
     (S : ι → AffineSubspace ℝ E) (hne : ∀ a, S a ≠ ⊤) :
@@ -71,12 +72,14 @@ private lemma dense_compl_finite_affineSubspace {E : Type*} [NormedAddCommGroup 
   rw [heq]
   exact dense_iInter_of_isOpen (fun a ↦ (S a).isClosed_of_finiteDimensional.isOpen_compl)
     fun a ↦ dense_compl_proper_affineSubspace (S a) (hne a)
+
 private lemma exists_mem_open_notMem_finite_affineSubspace {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] {ι : Type*} [Finite ι]
     (S : ι → AffineSubspace ℝ E) (hne : ∀ a, S a ≠ ⊤) {U : Set E} (hU : IsOpen U)
     (hUne : U.Nonempty) : ∃ z ∈ U, ∀ a, z ∉ S a := by
   obtain ⟨z, hzU, hzS⟩ := (dense_compl_finite_affineSubspace S hne).inter_open_nonempty U hU hUne
   exact ⟨z, hzU, fun a hza ↦ hzS.2 (Set.mem_iUnion.mpr ⟨a, hza⟩)⟩
+
 private lemma exists_mem_open_affineSubspace_notMem_proper {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] (W : AffineSubspace ℝ E) {ι : Type*} [Finite ι]
     (S : ι → AffineSubspace ℝ E)
@@ -104,6 +107,7 @@ private lemma exists_mem_open_affineSubspace_notMem_proper {E : Type*} [NormedAd
   obtain ⟨v, hvU, hvT⟩ := exists_mem_open_notMem_finite_affineSubspace T hT_ne hU_open
     ⟨0, by simpa [U_dir] using hpU⟩
   exact ⟨(v : E) + p, ⟨AffineSubspace.vadd_mem_of_mem_direction v.2 hpW, hvU⟩, hvT⟩
+
 private lemma affineSpan_insert_ne_top_of_codim_two [FiniteDimensional ℝ V] (x₀ : V)
     (A : AffineSubspace ℝ V) (hA : Module.finrank ℝ A.direction + 1 < Module.finrank ℝ V) :
     affineSpan ℝ (insert x₀ (A : Set V)) ≠ ⊤ := by
@@ -132,12 +136,14 @@ private lemma affineSpan_insert_ne_top_of_codim_two [FiniteDimensional ℝ V] (x
     have hle3 : Module.finrank ℝ (Submodule.span ℝ {x₀ - a}) ≤ 1 := by
       simpa using finrank_span_le_card ({x₀ - a} : Set V)
     omega
+
 /-- At every cutoff `k`, `D.orderSingularLocus k` is closed in `V`. -/
 theorem isClosed_orderSingularLocus (D : ScatteringDiagram J d hi H) (k : ℕ) :
     IsClosed (D.orderSingularLocus k) := by
   let _ := hi.finiteDimensional
   rw [D.orderSingularLocus_def, activeSingularSupport_def]
   exact isClosed_singularSupport _ fun j ↦ (D.wall j.1).isClosed_carrier
+
 /-- `D.orderSingularLocus k` is covered by finitely many affine subspaces of codimension `≥ 2`. -/
 theorem exists_finite_orderSingularLocus_cover_codim_two (D : ScatteringDiagram J d hi H)
     (k : ℕ) :
@@ -148,15 +154,18 @@ theorem exists_finite_orderSingularLocus_cover_codim_two (D : ScatteringDiagram 
   rw [D.orderSingularLocus_def, activeSingularSupport_def]
   exact exists_finite_singularSupport_cover _
     (fun j ↦ (D.wall j.1).isConvexPolyhedron_carrier) (fun j ↦ (D.wall j.1).codim_one)
+
 /-- At every cutoff `k`, `D.orderSupport k` is closed in `V`. -/
 theorem isClosed_orderSupport (D : ScatteringDiagram J d hi H) (k : ℕ) :
     IsClosed (D.orderSupport k) :=
   isClosed_activeWallSupport hi (D.activeIndices k) fun j _ ↦ (D.wall j).polyhedron_carrier
+
 /-- The complement `V \ ⋃ k, D.orderSupport k` of all finite-order supports is a `G_δ` subset. -/
 theorem isGδ_compl_iUnion_orderSupport (D : ScatteringDiagram J d hi H) :
     IsGδ (Set.univ \ ⋃ k : ℕ, D.orderSupport k) := by
   rw [show (Set.univ \ ⋃ k : ℕ, D.orderSupport k) = ⋂ k : ℕ, (D.orderSupport k)ᶜ by ext; simp]
   exact IsGδ.iInter_of_isOpen fun k ↦ (D.isClosed_orderSupport k).isOpen_compl
+
 /-- The generic endpoint locus `V \ ⋃ k, D.orderSupport k` is dense in `V`. -/
 theorem dense_compl_iUnion_orderSupport (D : ScatteringDiagram J d hi H) :
     Dense (Set.univ \ ⋃ k : ℕ, D.orderSupport k) := by
@@ -169,6 +178,7 @@ theorem dense_compl_iUnion_orderSupport (D : ScatteringDiagram J d hi H) :
       fun j ↦ (D.wall j.1).affineSpan_ne_top)
   obtain ⟨j, hj, hpj⟩ := D.mem_orderSupport_iff.mp hsupp
   exact hp.2 (Set.mem_iUnion.mpr ⟨⟨j, hj⟩, subset_affineSpan ℝ _ hpj⟩)
+
 /-- **Two-segment generic avoidance**: for any cutoff `k`, any endpoints
 `x, y ∉ D.orderSupport k`, and any nonempty open set `U ⊆ V`, there exists `z ∈ U` such that
 `[x, z, y]` is an order-`k` admissible polygonal path from `x` to `y`. -/
@@ -254,6 +264,7 @@ def Equivalent (D₁ : ScatteringDiagram J₁ d hi H) (D₂ : ScatteringDiagram 
       (∀ j ∈ D₂.activeIndices k, p ∈ (D₂.wall j).carrier →
         hi.realCharacter (D₂.wall j).normal v ≠ 0) →
       D₁.localWallCrossing k p v = D₂.localWallCrossing k p v
+
 /-- Definitional unfolding of `ScatteringDiagram.Equivalent`. -/
 theorem equivalent_def (D₁ : ScatteringDiagram J₁ d hi H) (D₂ : ScatteringDiagram J₂ d hi H) :
     D₁.Equivalent D₂ ↔
@@ -264,13 +275,16 @@ theorem equivalent_def (D₁ : ScatteringDiagram J₁ d hi H) (D₂ : Scattering
           (∀ j ∈ D₂.activeIndices k, p ∈ (D₂.wall j).carrier →
             hi.realCharacter (D₂.wall j).normal v ≠ 0) →
           D₁.localWallCrossing k p v = D₂.localWallCrossing k p v := Iff.rfl
+
 /-- Reflexivity of `ScatteringDiagram.Equivalent`. -/
 theorem Equivalent.refl (D : ScatteringDiagram J d hi H) : D.Equivalent D :=
   fun _ _ _ _ _ _ ↦ rfl
+
 /-- Symmetry of `ScatteringDiagram.Equivalent`. -/
 theorem Equivalent.symm {D₁ : ScatteringDiagram J₁ d hi H} {D₂ : ScatteringDiagram J₂ d hi H}
     (h : D₁.Equivalent D₂) : D₂.Equivalent D₁ :=
   fun k p hp v hv₂ hv₁ ↦ (h k p (fun hmem ↦ hp hmem.symm) v hv₁ hv₂).symm
+
 private lemma exists_open_local_activeIndicesAt_eq (D : ScatteringDiagram J d hi H) (k : ℕ)
     {p : V} (hp : p ∉ D.orderSingularLocus k) (W : AffineSubspace ℝ V)
     (hW : ∀ j ∈ D.activeIndicesAt k p, affineSpan ℝ (D.wall j).carrier = W) :
@@ -306,6 +320,7 @@ private lemma exists_open_local_activeIndicesAt_eq (D : ScatteringDiagram J d hi
       Finset.mem_sdiff.mpr ⟨hj_act, fun h ↦ hpj (D.mem_activeIndicesAt_iff.mp h).2⟩, hp'j⟩)
   · exact hUj_mem ⟨j, D.mem_activeIndicesAt_iff.mpr ⟨hj_act, hpj⟩⟩ p'
       (Set.mem_iInter.mp hp'U.2 _) hp'W
+
 /-- Reindexing a scattering diagram along `e : J₁ ≃ J₂` produces an equivalent diagram. -/
 theorem reindex_equivalent (e : J₁ ≃ J₂) (D : ScatteringDiagram J₂ d hi H) :
     (D.reindex e).Equivalent D := by
@@ -325,16 +340,19 @@ theorem reindex_equivalent (e : J₁ ≃ J₂) (D : ScatteringDiagram J₂ d hi 
       · simpa using D.mem_activeIndices_iff.mp hj_act
       · simpa using hpj, e.apply_symm_apply j⟩)
     fun _ _ ↦ rfl
+
 /-- Reverse coorientation `(D_j, m_j, f_j) ↦ (D_j, -m_j, -f_j)` where `flip j = true`. -/
 def reverseCoorientation (D : ScatteringDiagram J d hi H) (flip : J → Bool) :
     ScatteringDiagram J d hi H :=
   ⟨fun j ↦ if flip j then (D.wall j).reverseCoorientation else D.wall j,
    fun k ↦ (D.finite_active k).subset fun j hj ↦ by cases h : flip j <;> simpa [h] using hj⟩
+
 /-- Wall formula for `ScatteringDiagram.reverseCoorientation`. -/
 @[simp, grind =] theorem reverseCoorientation_wall (D : ScatteringDiagram J d hi H)
     (flip : J → Bool) (j : J) :
     (D.reverseCoorientation flip).wall j =
       if flip j then (D.wall j).reverseCoorientation else D.wall j := rfl
+
 /-- Reversing the coorientation of any subset of walls yields an equivalent diagram. -/
 theorem reverseCoorientation_equivalent (D : ScatteringDiagram J d hi H) (flip : J → Bool) :
     (D.reverseCoorientation flip).Equivalent D := by
@@ -348,14 +366,17 @@ theorem reverseCoorientation_equivalent (D : ScatteringDiagram J d hi H) (flip :
   rw [(D.reverseCoorientation flip).localWallCrossing_def, D.localWallCrossing_def, hat]
   congr 1; refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [reverseCoorientation_wall]; cases flip j <;> simp
+
 /-- Restrict `D` to `{j : J // (D.wall j).elem ≠ 0}`. -/
 def deleteZeroWalls (D : ScatteringDiagram J d hi H) :
     ScatteringDiagram {j : J // (D.wall j).elem ≠ 0} d hi H :=
   ⟨fun j ↦ D.wall j.1, fun k ↦ (D.finite_active k).preimage Subtype.val_injective.injOn⟩
+
 /-- Wall formula for `ScatteringDiagram.deleteZeroWalls`. -/
 @[simp, grind =] theorem deleteZeroWalls_wall (D : ScatteringDiagram J d hi H)
     (j : {j : J // (D.wall j).elem ≠ 0}) :
     D.deleteZeroWalls.wall j = D.wall j.1 := rfl
+
 /-- Elementary move 2: deleting walls with `f = 0` yields an equivalent scattering diagram. -/
 theorem deleteZeroWalls_equivalent (D : ScatteringDiagram J d hi H) :
     D.deleteZeroWalls.Equivalent D := by
@@ -375,6 +396,7 @@ theorem deleteZeroWalls_equivalent (D : ScatteringDiagram J d hi H) :
       exact ⟨⟨j, helem_ne⟩, D.deleteZeroWalls.mem_activeIndicesAt_iff.mpr
         ⟨D.deleteZeroWalls.mem_activeIndices_iff.mpr hproj_ne, hpj⟩, rfl⟩)
     fun _ _ ↦ rfl
+
 /-- Adjoining a wall `w` with `w.elem = 0` to `D` yields an equivalent scattering diagram. -/
 theorem adjoinZeroWall_equivalent (D : ScatteringDiagram J d hi H) (w : ScatteringWall d hi H)
     (hw : w.elem = 0) : (D.sum (single w)).Equivalent D := by
@@ -394,6 +416,7 @@ theorem adjoinZeroWall_equivalent (D : ScatteringDiagram J d hi H) (w : Scatteri
       · exact ⟨j, D.mem_activeIndicesAt_iff.mpr ⟨D.mem_activeIndices_iff.mpr hproj, hps⟩, rfl⟩
       · exfalso; apply hproj; simp [hw])
     fun _ _ ↦ rfl
+
 private lemma sum_activeIndicesAt_eq_sum_superset (D : ScatteringDiagram J d hi H) (k : ℕ)
     (p v : V) [∀ j, Decidable (p ∈ (D.wall j).carrier)] {S : Finset J}
     (hsub : D.activeIndicesAt k p ⊆ S) :
@@ -408,15 +431,19 @@ private lemma sum_activeIndicesAt_eq_sum_superset (D : ScatteringDiagram J d hi 
       hj_not (D.mem_activeIndicesAt_iff.mpr ⟨D.mem_activeIndices_iff.mpr hproj, hpj⟩)
     simp [hpj, hzero]
   · simp [hpj]
+
 /-- Two-wall scattering diagram indexed by `Bool` carrying `w₁` at `false` and `w₂` at `true`. -/
 def pair (w₁ w₂ : ScatteringWall d hi H) : ScatteringDiagram Bool d hi H :=
   ofFinite fun b ↦ if b then w₂ else w₁
+
 /-- First wall (`false`) of `ScatteringDiagram.pair w₁ w₂`. -/
 @[simp, grind =] theorem pair_wall_false (w₁ w₂ : ScatteringWall d hi H) :
     (pair w₁ w₂).wall false = w₁ := rfl
+
 /-- Second wall (`true`) of `ScatteringDiagram.pair w₁ w₂`. -/
 @[simp, grind =] theorem pair_wall_true (w₁ w₂ : ScatteringWall d hi H) :
     (pair w₁ w₂).wall true = w₂ := rfl
+
 /-- Merging `(D, m, f₁)` and `(D, m, f₂)` into `(D, m, f₁ + f₂)` yields an equivalent diagram. -/
 theorem mergePair_equivalent (w₁ w₂ : ScatteringWall d hi H) (hcarrier : w₁.carrier = w₂.carrier)
     (hnormal : w₁.normal = w₂.normal) :
@@ -430,6 +457,7 @@ theorem mergePair_equivalent (w₁ w₂ : ScatteringWall d hi H) (hcarrier : w�
     (pair w₁ w₂).sum_activeIndicesAt_eq_sum_superset k p v
       (S := {false, true}) (fun b _ ↦ by cases b <;> simp)]
   by_cases hp : p ∈ w₁.carrier <;> simp [hp, ← hcarrier, ← hnormal, map_add, smul_add]
+
 /-- Merge distinct walls `j₁ ≠ j₂` sharing carrier and normal on `{j : J // j ≠ j₂}`. -/
 def mergeAt [DecidableEq J] (D : ScatteringDiagram J d hi H) {j₁ j₂ : J} (hne : j₁ ≠ j₂)
     (hnormal : (D.wall j₁).normal = (D.wall j₂).normal) :
@@ -441,12 +469,14 @@ def mergeAt [DecidableEq J] (D : ScatteringDiagram J d hi H) {j₁ j₂ : J} (hn
     by_cases hj1 : j.1 = j₁
     · exact Or.inr (Set.mem_singleton_iff.mpr (Subtype.ext hj1))
     · exact Or.inl (by simpa [hj1] using hj)
+
 /-- Wall formula for `ScatteringDiagram.mergeAt`. -/
 @[simp, grind =] theorem mergeAt_wall [DecidableEq J] (D : ScatteringDiagram J d hi H) {j₁ j₂ : J}
     (hne : j₁ ≠ j₂) (hnormal : (D.wall j₁).normal = (D.wall j₂).normal)
     (j : {j : J // j ≠ j₂}) :
     (D.mergeAt hne hnormal).wall j =
       if j.1 = j₁ then (D.wall j₁).merge (D.wall j₂) hnormal else D.wall j.1 := rfl
+
 /-- Merging distinct walls `j₁ ≠ j₂` with equal carrier and normal yields an equivalent diagram. -/
 theorem mergeAt_equivalent [DecidableEq J] (D : ScatteringDiagram J d hi H) {j₁ j₂ : J}
     (hne : j₁ ≠ j₂) (hcarrier : (D.wall j₁).carrier = (D.wall j₂).carrier)
@@ -515,6 +545,7 @@ theorem mergeAt_equivalent [DecidableEq J] (D : ScatteringDiagram J d hi H) {j�
         dsimp only [term', term, D']
         simp only [mergeAt_wall, hj1_val, ↓reduceIte]
   rw [hhead, htail]
+
 private lemma localWallCrossing_eq_on_hyperplane_of_equivalent
     {D₁ : ScatteringDiagram J₁ d hi H} {D₂ : ScatteringDiagram J₂ d hi H}
     {D₃ : ScatteringDiagram J₃ d hi H} (h₁₂ : D₁.Equivalent D₂) (h₂₃ : D₂.Equivalent D₃)
@@ -643,6 +674,7 @@ private lemma localWallCrossing_eq_one_of_transverse_hyperplane
     hvA_q (fun j hj hqj ↦ (hq_not_suppC (DC.mem_orderSupport_iff.mpr ⟨j, hj, hqj⟩)).elim)
     WA hWA_dim hqWA hvWA (fun j hj ↦ hWA_all j (hatA_q ▸ hj))
     fun j hj ↦ by rw [DC.activeIndicesAt_eq_empty_iff.mpr hq_not_suppC] at hj; simp at hj
+
 /-- **Transitivity of `ScatteringDiagram.Equivalent`** across arbitrary index types `J₁, J₂, J₃`. -/
 theorem Equivalent.trans {D₁ : ScatteringDiagram J₁ d hi H} {D₂ : ScatteringDiagram J₂ d hi H}
     {D₃ : ScatteringDiagram J₃ d hi H} (h₁₂ : D₁.Equivalent D₂) (h₂₃ : D₂.Equivalent D₃) :
@@ -697,10 +729,12 @@ theorem Equivalent.trans {D₁ : ScatteringDiagram J₁ d hi H} {D₂ : Scatteri
         (fun j hj ↦ by rw [D₁.activeIndicesAt_eq_empty_iff.mpr hp₁] at hj; simp at hj) hW₃_all
     · rw [D₁.localWallCrossing_of_notMem_orderSupport hp₁,
         D₃.localWallCrossing_of_notMem_orderSupport hp₃]
+
 /-- At a fixed wall index type `J`, `ScatteringDiagram.Equivalent` is an `Equivalence` relation. -/
 theorem Equivalent.instEquivalence :
     _root_.Equivalence (Equivalent (J₁ := J) (J₂ := J) (d := d) (hi := hi) (H := H)) :=
   ⟨Equivalent.refl, Equivalent.symm, Equivalent.trans⟩
+
 /-- Equivalent diagrams agree on `orderSegmentProduct` for jointly admissible segments. -/
 theorem Equivalent.orderSegmentProduct_eq {D₁ : ScatteringDiagram J₁ d hi H}
     {D₂ : ScatteringDiagram J₂ d hi H} (heq : D₁.Equivalent D₂) (k : ℕ) {x y : V}
@@ -735,6 +769,7 @@ theorem Equivalent.orderSegmentProduct_eq {D₁ : ScatteringDiagram J₁ d hi H}
           ⟨Set.Ioo_subset_Icc_self (hS_Ioo t htS), hsupp⟩)) _
   rw [hsub₁, hsub₂]
   congr 1; exact List.map_congr_left fun t ht ↦ hlwc_eq t ((Finset.mem_sort _).mp ht)
+
 /-- Equivalent diagrams agree on `orderPathProduct` for jointly admissible paths. -/
 theorem Equivalent.orderPathProduct_eq {D₁ : ScatteringDiagram J₁ d hi H}
     {D₂ : ScatteringDiagram J₂ d hi H} (heq : D₁.Equivalent D₂) (k : ℕ) (γ : List V)
@@ -748,6 +783,7 @@ theorem Equivalent.orderPathProduct_eq {D₁ : ScatteringDiagram J₁ d hi H}
     | cons q tail =>
       rw [D₁.orderPathProduct_cons_cons, D₂.orderPathProduct_cons_cons,
         heq.orderSegmentProduct_eq k _ _, ih _ _]
+
 /-- Equivalent diagrams agree on pronilpotent `pathProduct` for jointly admissible paths. -/
 theorem Equivalent.pathProduct_eq {D₁ : ScatteringDiagram J₁ d hi H}
     {D₂ : ScatteringDiagram J₂ d hi H} (heq : D₁.Equivalent D₂) (γ : List V)
@@ -755,27 +791,33 @@ theorem Equivalent.pathProduct_eq {D₁ : ScatteringDiagram J₁ d hi H}
     D₁.pathProduct γ h₁ = D₂.pathProduct γ h₂ :=
   Subtype.ext (funext fun k ↦ heq.orderPathProduct_eq k γ (h₁.orderAdmissible k)
     (h₂.orderAdmissible k))
+
 /-- Kontsevich--Soibelman consistency at truncation order `k`. -/
 def IsConsistentAtOrder (D : ScatteringDiagram J d hi H) (k : ℕ) : Prop :=
   ∀ ⦃γ₁ γ₂ : List V⦄ (h₁ : D.IsOrderAdmissiblePath k γ₁) (h₂ : D.IsOrderAdmissiblePath k γ₂),
     γ₁.head? = γ₂.head? → γ₁.getLast? = γ₂.getLast? →
       D.orderPathProduct k γ₁ h₁ = D.orderPathProduct k γ₂ h₂
+
 /-- Definitional characterization of `ScatteringDiagram.IsConsistentAtOrder`. -/
 @[simp, grind =] theorem isConsistentAtOrder_iff {D : ScatteringDiagram J d hi H} {k : ℕ} :
     D.IsConsistentAtOrder k ↔
       ∀ ⦃γ₁ γ₂ : List V⦄ (h₁ : D.IsOrderAdmissiblePath k γ₁) (h₂ : D.IsOrderAdmissiblePath k γ₂),
         γ₁.head? = γ₂.head? → γ₁.getLast? = γ₂.getLast? →
           D.orderPathProduct k γ₁ h₁ = D.orderPathProduct k γ₂ h₂ := Iff.rfl
+
 /-- Every scattering diagram is consistent at order `0` because `d.truncatedLie ℒ 0` is trivial. -/
 theorem isConsistentAtOrder_zero (D : ScatteringDiagram J d hi H) :
     D.IsConsistentAtOrder 0 := fun _ _ _ _ _ _ ↦
   NilpotentBCHGroup.ext (Subsingleton.elim _ _)
+
 /-- Full Kontsevich--Soibelman consistency of `D`: consistent at every truncation order `k : ℕ`. -/
 def IsConsistent (D : ScatteringDiagram J d hi H) : Prop :=
   ∀ k : ℕ, D.IsConsistentAtOrder k
+
 /-- Definitional characterization of `ScatteringDiagram.IsConsistent`. -/
 @[simp, grind =] theorem isConsistent_iff {D : ScatteringDiagram J d hi H} :
     D.IsConsistent ↔ ∀ k : ℕ, D.IsConsistentAtOrder k := Iff.rfl
+
 /-- Along an order-`k` consistent diagram, every admissible loop has `orderPathProduct = 1`. -/
 theorem IsConsistentAtOrder.orderPathProduct_loop_eq_one {D : ScatteringDiagram J d hi H} {k : ℕ}
     (hcons : D.IsConsistentAtOrder k) {p : V} {rest : List V}
@@ -794,12 +836,15 @@ end ScatteringDiagram
 
 section PlanarEquivalenceWitness
 private def planarEquivIntCast : ℤ × ℤ →+ ℝ × ℝ := (Int.castAddHom ℝ).prodMap (Int.castAddHom ℝ)
+
 private lemma isIntegralLattice_planarEquivIntCast : Toric.IsIntegralLattice planarEquivIntCast :=
   let h1 := Toric.isIntegralLattice_of_basis (.singleton Unit ℤ) (.singleton Unit ℝ) (by simp)
   h1.prod h1
+
 private lemma realCharacter_planarEquivFstNormal :
     isIntegralLattice_planarEquivIntCast.realCharacter rankTwoFstNormal = LinearMap.snd ℝ ℝ ℝ :=
   (isIntegralLattice_planarEquivIntCast.eq_realCharacter fun _ ↦ by simp [planarEquivIntCast]).symm
+
 /-- Domain-authentic planar `[Nontrivial]` witness (`ℝ × ℝ`, `ℤ × ℤ`, `TropicalVertexLie ℚ`)
 exhibiting both positive equivalence (`D₁.Equivalent D₂` with distinct coorientations `w₁ ≠ w₂`)
 and negative non-equivalence (`¬ D₁.Equivalent D_empty`). -/

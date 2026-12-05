@@ -461,8 +461,10 @@ def reindex (M : ModularFusionRing I) (e : I ≃ J) : ModularFusionRing J where
 
 @[simp] lemma reindex_unit (M : ModularFusionRing I) (e : I ≃ J) :
     (M.reindex e).unit = e M.unit := rfl
+
 @[simp] lemma reindex_qdim (M : ModularFusionRing I) (e : I ≃ J) (j : J) :
     (M.reindex e).qdim j = M.qdim (e.symm j) := rfl
+
 @[simp] lemma reindex_twist (M : ModularFusionRing I) (e : I ≃ J) (j : J) :
     (M.reindex e).twist j = M.twist (e.symm j) := rfl
 

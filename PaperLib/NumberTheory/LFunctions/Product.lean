@@ -84,18 +84,25 @@ theorem one_def :
 
 /-- The coefficient sequence of the unit record is `Pi.single 1 1`. -/
 @[simp, grind =] theorem one_coeff : (1 : AnalyticLFunctionData).coeff = Pi.single 1 1 := (rfl)
+
 /-- The conductor of the unit record is `1`. -/
 @[simp, grind =] theorem one_conductor : (1 : AnalyticLFunctionData).conductor = 1 := (rfl)
+
 /-- The real gamma shift multiset of the unit record is empty. -/
 @[simp, grind =] theorem one_gammaR : (1 : AnalyticLFunctionData).gammaR = 0 := (rfl)
+
 /-- The complex gamma shift multiset of the unit record is empty. -/
 @[simp, grind =] theorem one_gammaC : (1 : AnalyticLFunctionData).gammaC = 0 := (rfl)
+
 /-- The root number of the unit record is `1`. -/
 @[simp, grind =] theorem one_rootNumber : (1 : AnalyticLFunctionData).rootNumber = 1 := (rfl)
+
 /-- The completed function of the unit record is the constant function `1`. -/
 @[simp, grind =] theorem one_completed : (1 : AnalyticLFunctionData).completed = 1 := (rfl)
+
 /-- Pointwise evaluation of the completed function of the unit record yields `1`. -/
 theorem one_completed_apply (s : ℂ) : (1 : AnalyticLFunctionData).completed s = 1 := (rfl)
+
 /-- The polar divisor of the unit record is `0`. -/
 @[simp, grind =] theorem one_polarOrder : (1 : AnalyticLFunctionData).polarOrder = 0 := (rfl)
 
@@ -201,31 +208,40 @@ theorem mul_def (d₁ d₂ : AnalyticLFunctionData) :
 /-- The coefficient sequence of a direct product is the Dirichlet convolution of the factors. -/
 @[simp, grind =] theorem mul_coeff (d₁ d₂ : AnalyticLFunctionData) :
     (d₁ * d₂).coeff = LSeries.convolution d₁.coeff d₂.coeff := (rfl)
+
 /-- The conductor of a direct product is the product of the conductors. -/
 @[simp, grind =] theorem mul_conductor (d₁ d₂ : AnalyticLFunctionData) :
     (d₁ * d₂).conductor = d₁.conductor * d₂.conductor := (rfl)
+
 /-- The real gamma shift multiset of a direct product is the sum of the real shift multisets. -/
 @[simp, grind =] theorem mul_gammaR (d₁ d₂ : AnalyticLFunctionData) :
     (d₁ * d₂).gammaR = d₁.gammaR + d₂.gammaR := (rfl)
+
 /-- The complex gamma shift multiset of a direct product is the sum of the complex shift multisets.
 -/
 @[simp, grind =] theorem mul_gammaC (d₁ d₂ : AnalyticLFunctionData) :
     (d₁ * d₂).gammaC = d₁.gammaC + d₂.gammaC := (rfl)
+
 /-- The root number of a direct product is the product of the root numbers. -/
 @[simp, grind =] theorem mul_rootNumber (d₁ d₂ : AnalyticLFunctionData) :
     (d₁ * d₂).rootNumber = d₁.rootNumber * d₂.rootNumber := (rfl)
+
 /-- The completed function of a direct product is the pointwise product of completed functions. -/
 @[simp, grind =] theorem mul_completed (d₁ d₂ : AnalyticLFunctionData) :
     (d₁ * d₂).completed = d₁.completed * d₂.completed := (rfl)
+
 /-- Pointwise evaluation of the completed function of a direct product. -/
 theorem mul_completed_apply (d₁ d₂ : AnalyticLFunctionData) (s : ℂ) :
     (d₁ * d₂).completed s = d₁.completed s * d₂.completed s := (rfl)
+
 /-- The polar divisor of a direct product is the sum of the polar divisors. -/
 @[simp, grind =] theorem mul_polarOrder (d₁ d₂ : AnalyticLFunctionData) :
     (d₁ * d₂).polarOrder = d₁.polarOrder + d₂.polarOrder := (rfl)
+
 /-- Pointwise evaluation of the polar divisor of a direct product. -/
 theorem mul_polarOrder_apply (d₁ d₂ : AnalyticLFunctionData) (s : ℂ) :
     (d₁ * d₂).polarOrder s = d₁.polarOrder s + d₂.polarOrder s := (rfl)
+
 /-- Pointwise evaluation of the coefficient sequence of a direct product as a divisor sum. -/
 theorem mul_coeff_apply (d₁ d₂ : AnalyticLFunctionData) (n : ℕ) :
     (d₁ * d₂).coeff n = ∑ p ∈ n.divisorsAntidiagonal, d₁.coeff p.1 * d₂.coeff p.2 :=
@@ -252,21 +268,27 @@ theorem legendreSplit_def (d : AnalyticLFunctionData) :
 /-- Legendre splitting leaves the coefficient sequence unchanged. -/
 @[simp, grind =] theorem legendreSplit_coeff (d : AnalyticLFunctionData) :
     d.legendreSplit.coeff = d.coeff := (rfl)
+
 /-- Legendre splitting leaves the conductor unchanged. -/
 @[simp, grind =] theorem legendreSplit_conductor (d : AnalyticLFunctionData) :
     d.legendreSplit.conductor = d.conductor := (rfl)
+
 /-- Legendre splitting appends each complex shift `ν` and `ν + 1` to the real gamma shifts. -/
 @[simp, grind =] theorem legendreSplit_gammaR (d : AnalyticLFunctionData) :
     d.legendreSplit.gammaR = d.gammaR + d.gammaC + d.gammaC.map (· + 1) := (rfl)
+
 /-- Legendre splitting clears the complex gamma shift multiset to `0`. -/
 @[simp, grind =] theorem legendreSplit_gammaC (d : AnalyticLFunctionData) :
     d.legendreSplit.gammaC = 0 := (rfl)
+
 /-- Legendre splitting leaves the root number unchanged. -/
 @[simp, grind =] theorem legendreSplit_rootNumber (d : AnalyticLFunctionData) :
     d.legendreSplit.rootNumber = d.rootNumber := (rfl)
+
 /-- Legendre splitting leaves the completed function unchanged. -/
 @[simp, grind =] theorem legendreSplit_completed (d : AnalyticLFunctionData) :
     d.legendreSplit.completed = d.completed := (rfl)
+
 /-- Legendre splitting leaves the polar divisor unchanged. -/
 @[simp, grind =] theorem legendreSplit_polarOrder (d : AnalyticLFunctionData) :
     d.legendreSplit.polarOrder = d.polarOrder := (rfl)
@@ -823,8 +845,10 @@ theorem one_def (w : ℤ) :
 
 /-- The arithmetic card of `one w` is `1`. -/
 @[simp, grind =] theorem one_arithmetic (w : ℤ) : (one w).arithmetic = 1 := (rfl)
+
 /-- The analytic card of `one w` is `1`. -/
 @[simp, grind =] theorem one_analytic (w : ℤ) : (one w).analytic = 1 := (rfl)
+
 /-- The weight of `one w` is `w`. -/
 @[simp, grind =] theorem one_weight (w : ℤ) : (one w).weight = w := (rfl)
 

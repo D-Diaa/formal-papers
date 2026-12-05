@@ -146,6 +146,7 @@ def linCLM : Screw ℝ →L[ℝ] (Fin 3 → ℝ) :=
       map_smul' := fun _ _ ↦ rfl }
 
 @[simp, grind =] lemma angCLM_apply (X : Screw ℝ) : angCLM X = X.ang := by rfl
+
 @[simp, grind =] lemma linCLM_apply (X : Screw ℝ) : linCLM X = X.lin := by rfl
 
 lemma hasDerivAt_iff_ang_lin {X : ℝ → Screw ℝ} {X' : Screw ℝ} {t : ℝ} :
@@ -1127,6 +1128,7 @@ lemma dexpMatrix_def (X : Screw ℝ) :
   rfl
 
 @[simp, grind =] lemma dexpNegMatrix_zero : dexpNegMatrix 0 = 1 := by simp [dexpNegMatrix_def]
+
 @[simp, grind =] lemma dexpMatrix_zero : dexpMatrix 0 = 1 := by simp [dexpMatrix_def]
 
 lemma dexpMatrix_eq_dexpNegMatrix_neg (X : Screw ℝ) :

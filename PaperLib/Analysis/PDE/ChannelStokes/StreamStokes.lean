@@ -32,9 +32,13 @@ open PaperLib.Analysis.PDE.ChannelStokes
 /-! ### Private Cross-Sectional, Conjugation, and Sobolev Helpers -/
 
 private abbrev I1 : Set ℝ := Set.Icc (-1 : ℝ) 1
+
 private abbrev O1 : Set ℝ := Set.Ioo (-1 : ℝ) 1
+
 private abbrev Ioo1 : Opens ℝ := ⟨O1, isOpen_Ioo⟩
+
 private abbrev μY : Measure ℝ := volume.restrict O1
+
 private abbrev μStrip : Measure (EuclideanSpace ℝ (Fin 2)) :=
   volume.restrict (channelStrip : Set (EuclideanSpace ℝ (Fin 2)))
 

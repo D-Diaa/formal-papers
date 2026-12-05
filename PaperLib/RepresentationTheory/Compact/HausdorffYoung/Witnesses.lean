@@ -127,11 +127,14 @@ theorem schattenFamilyENorm_fourierOp_indicator_one_eq_eLpNorm {G ι : Type*} [G
 
 /-- Discrete topology on `Equiv.Perm (Fin 3)` for noncommutative Hausdorff–Young witnesses. -/
 local instance instTopologicalSpacePermFinThreeHY : TopologicalSpace (Equiv.Perm (Fin 3)) := ⊥
+
 /-- `DiscreteTopology` instance on `Equiv.Perm (Fin 3)`. -/
 local instance instDiscreteTopologyPermFinThreeHY : DiscreteTopology (Equiv.Perm (Fin 3)) := ⟨rfl⟩
+
 /-- Borel measurable space on `Equiv.Perm (Fin 3)` for noncommutative Hausdorff–Young witnesses. -/
 local instance instMeasurableSpacePermFinThreeHY : MeasurableSpace (Equiv.Perm (Fin 3)) :=
   borel (Equiv.Perm (Fin 3))
+
 /-- `BorelSpace` instance on `Equiv.Perm (Fin 3)`. -/
 local instance instBorelSpacePermFinThreeHY : BorelSpace (Equiv.Perm (Fin 3)) := ⟨rfl⟩
 

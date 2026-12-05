@@ -1058,15 +1058,19 @@ def tangentLieGroupoid :
 @[simp] theorem tangentLieGroupoid_src :
     G.tangentLieGroupoid.src = _root_.tangentMap IG IM G.src := by
   dsimp only [tangentLieGroupoid]
+
 @[simp] theorem tangentLieGroupoid_tgt :
     G.tangentLieGroupoid.tgt = _root_.tangentMap IG IM G.tgt := by
   dsimp only [tangentLieGroupoid]
+
 @[simp] theorem tangentLieGroupoid_unit :
     G.tangentLieGroupoid.unit = _root_.tangentMap IM IG G.unit := by
   dsimp only [tangentLieGroupoid]
+
 @[simp] theorem tangentLieGroupoid_inv :
     G.tangentLieGroupoid.inv = _root_.tangentMap IG IG G.inv := by
   dsimp only [tangentLieGroupoid]
+
 @[simp, grind =] theorem tangentLieGroupoid_mul {u v : TangentBundle IG G₀}
     (h : _root_.tangentMap IG IM G.src u = _root_.tangentMap IG IM G.tgt v) :
     G.tangentLieGroupoid.mul u v = G.tgMul ⟨(u, v), h⟩ := by

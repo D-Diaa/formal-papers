@@ -77,6 +77,7 @@ section ColoringAlgebra
 private def boolSign (b : Bool) : ℝ := if b then 1 else -1
 
 @[simp] private lemma boolSign_true : boolSign true = 1 := rfl
+
 @[simp] private lemma boolSign_false : boolSign false = -1 := rfl
 
 private lemma boolSign_not (b : Bool) : boolSign (!b) = -boolSign b := by

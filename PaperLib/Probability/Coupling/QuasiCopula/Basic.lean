@@ -917,7 +917,9 @@ theorem exists_isQuasiCopula_not_isCopula :
   ⟨diamond3, diamond3.isQuasiCopula, not_isCopula_diamond3⟩
 
 private def qtrUnit : unitInterval := ⟨1 / 4, by norm_num, by norm_num⟩
+
 private def halfUnit' : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+
 private def threeQtrUnit : unitInterval := ⟨3 / 4, by norm_num, by norm_num⟩
 
 /-- Axiom-independence witness: there exists a `[0, 1]`-valued, grounded, coordinatewise

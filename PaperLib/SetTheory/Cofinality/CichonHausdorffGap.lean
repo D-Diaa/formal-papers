@@ -239,6 +239,7 @@ theorem mem_alternatingIntervalSet_iff {f : ℕ → ℕ} {n : ℕ} :
 private def strictify (g : ℕ → ℕ) : ℕ → ℕ
   | 0 => g 0 + 1
   | n + 1 => max (strictify g n) (g (n + 1)) + 1
+
 private theorem strictMono_strictify (g : ℕ → ℕ) : StrictMono (strictify g) :=
   strictMono_nat_of_lt_succ fun n ↦ by dsimp [strictify]; omega
 
@@ -369,10 +370,13 @@ end Lebesgue
 
 private noncomputable def idealAdd {X : Type} (I : Order.Ideal (Set X)) : Cardinal.{0} :=
   sInf {κ : Cardinal.{0} | ∃ 𝒜 : Set (Set X), (∀ A ∈ 𝒜, A ∈ I) ∧ ⋃₀ 𝒜 ∉ I ∧ #𝒜 = κ}
+
 private noncomputable def idealNon {X : Type} (I : Order.Ideal (Set X)) : Cardinal.{0} :=
   sInf {κ : Cardinal.{0} | ∃ A : Set X, A ∉ I ∧ #A = κ}
+
 private noncomputable def idealCov {X : Type} (I : Order.Ideal (Set X)) : Cardinal.{0} :=
   sInf {κ : Cardinal.{0} | ∃ 𝒜 : Set (Set X), (∀ A ∈ 𝒜, A ∈ I) ∧ ⋃₀ 𝒜 = Set.univ ∧ #𝒜 = κ}
+
 private noncomputable def idealCof {X : Type} (I : Order.Ideal (Set X)) : Cardinal.{0} :=
   sInf {κ : Cardinal.{0} | ∃ 𝒜 : Set (Set X),
     (∀ A ∈ 𝒜, A ∈ I) ∧ (∀ A ∈ I, ∃ B ∈ 𝒜, A ⊆ B) ∧ #𝒜 = κ}
@@ -381,15 +385,19 @@ namespace Baire
 
 /-- Additivity of the meager ideal on Baire space, `add(ℳ)`. -/
 noncomputable def addMeager : Cardinal.{0} := idealAdd meagerIdeal
+
 /-- Uniformity of the meager ideal on Baire space, `non(ℳ)`. -/
 noncomputable def nonMeager : Cardinal.{0} := idealNon meagerIdeal
+
 /-- Cofinality of the meager ideal on Baire space, `cof(ℳ)`. -/
 noncomputable def cofMeager : Cardinal.{0} := idealCof meagerIdeal
 
 theorem addMeager_def : addMeager = sInf {κ : Cardinal.{0} | ∃ 𝒜 : Set (Set (ℕ → ℕ)),
     (∀ A ∈ 𝒜, A ∈ meagerIdeal) ∧ ⋃₀ 𝒜 ∉ meagerIdeal ∧ #𝒜 = κ} := by rfl
+
 theorem nonMeager_def : nonMeager =
     sInf {κ : Cardinal.{0} | ∃ A : Set (ℕ → ℕ), A ∉ meagerIdeal ∧ #A = κ} := by rfl
+
 theorem cofMeager_def : cofMeager = sInf {κ : Cardinal.{0} | ∃ 𝒜 : Set (Set (ℕ → ℕ)),
     (∀ A ∈ 𝒜, A ∈ meagerIdeal) ∧ (∀ A ∈ meagerIdeal, ∃ B ∈ 𝒜, A ⊆ B) ∧ #𝒜 = κ} := by rfl
 
@@ -399,15 +407,19 @@ namespace Lebesgue
 
 /-- Additivity of the Lebesgue null ideal on `ℝ`, `add(𝒩)`. -/
 noncomputable def addNull : Cardinal.{0} := idealAdd nullIdeal
+
 /-- Covering number of the Lebesgue null ideal on `ℝ`, `cov(𝒩)`. -/
 noncomputable def covNull : Cardinal.{0} := idealCov nullIdeal
+
 /-- Cofinality of the Lebesgue null ideal on `ℝ`, `cof(𝒩)`. -/
 noncomputable def cofNull : Cardinal.{0} := idealCof nullIdeal
 
 theorem addNull_def : addNull = sInf {κ : Cardinal.{0} | ∃ 𝒜 : Set (Set ℝ),
     (∀ A ∈ 𝒜, A ∈ nullIdeal) ∧ ⋃₀ 𝒜 ∉ nullIdeal ∧ #𝒜 = κ} := by rfl
+
 theorem covNull_def : covNull = sInf {κ : Cardinal.{0} | ∃ 𝒜 : Set (Set ℝ),
     (∀ A ∈ 𝒜, A ∈ nullIdeal) ∧ ⋃₀ 𝒜 = Set.univ ∧ #𝒜 = κ} := by rfl
+
 theorem cofNull_def : cofNull = sInf {κ : Cardinal.{0} | ∃ 𝒜 : Set (Set ℝ),
     (∀ A ∈ 𝒜, A ∈ nullIdeal) ∧
       (∀ A ∈ nullIdeal, ∃ B ∈ 𝒜, A ⊆ B) ∧ #𝒜 = κ} := by rfl
@@ -417,32 +429,39 @@ end Lebesgue
 private theorem idealAdd_le_of_sUnion_notMem {X : Type} {I : Order.Ideal (Set X)}
     {𝒜 : Set (Set X)} (h𝒜 : ∀ A ∈ 𝒜, A ∈ I) (hnot : ⋃₀ 𝒜 ∉ I) : idealAdd I ≤ #𝒜 :=
   csInf_le (OrderBot.bddBelow _) ⟨𝒜, h𝒜, hnot, rfl⟩
+
 private theorem idealCov_le_of_sUnion_eq_univ {X : Type} {I : Order.Ideal (Set X)}
     {𝒜 : Set (Set X)} (h𝒜 : ∀ A ∈ 𝒜, A ∈ I) (hcov : ⋃₀ 𝒜 = Set.univ) : idealCov I ≤ #𝒜 :=
   csInf_le (OrderBot.bddBelow _) ⟨𝒜, h𝒜, hcov, rfl⟩
+
 private theorem idealCof_le_of_cofinal {X : Type} {I : Order.Ideal (Set X)}
     {𝒜 : Set (Set X)} (h𝒜 : ∀ A ∈ 𝒜, A ∈ I) (hcof : ∀ A ∈ I, ∃ B ∈ 𝒜, A ⊆ B) :
     idealCof I ≤ #𝒜 := csInf_le (OrderBot.bddBelow _) ⟨𝒜, h𝒜, hcof, rfl⟩
+
 private theorem univ_notMem_of_isProper {X : Type} {I : Order.Ideal (Set X)}
     (hI : I.IsProper) : (Set.univ : Set X) ∉ I := fun huniv ↦
   hI.ne_top (top_le_iff.mp fun A _ ↦ I.lower (Set.subset_univ A) huniv)
+
 private theorem exists_notMem_card_eq_idealNon {X : Type} {I : Order.Ideal (Set X)}
     (hI : I.IsProper) : ∃ A : Set X, A ∉ I ∧ #A = idealNon I := by
   have hne : {κ : Cardinal.{0} | ∃ A : Set X, A ∉ I ∧ #A = κ}.Nonempty :=
     ⟨#(Set.univ : Set X), Set.univ, univ_notMem_of_isProper hI, rfl⟩
   exact csInf_mem hne
+
 private theorem exists_cofinal_card_eq_idealCof {X : Type} (I : Order.Ideal (Set X)) :
     ∃ 𝒜 : Set (Set X), (∀ A ∈ 𝒜, A ∈ I) ∧ (∀ A ∈ I, ∃ B ∈ 𝒜, A ⊆ B) ∧ #𝒜 = idealCof I := by
   have hne : {κ : Cardinal.{0} | ∃ 𝒜 : Set (Set X),
       (∀ A ∈ 𝒜, A ∈ I) ∧ (∀ A ∈ I, ∃ B ∈ 𝒜, A ⊆ B) ∧ #𝒜 = κ}.Nonempty :=
     ⟨#(I : Set (Set X)), (I : Set (Set X)), fun _ h ↦ h, fun A h ↦ ⟨A, h, Subset.rfl⟩, rfl⟩
   exact csInf_mem hne
+
 private theorem aleph1_le_idealAdd_of_sigma {X : Type} {I : Order.Ideal (Set X)}
     (hσ : ∀ 𝒜 : Set (Set X), 𝒜.Countable → (∀ A ∈ 𝒜, A ∈ I) → ⋃₀ 𝒜 ∈ I)
     (hnot : ⋃₀ (I : Set (Set X)) ∉ I) : ℵ₁ ≤ idealAdd I := by
   refine le_csInf ⟨#(I : Set (Set X)), (I : Set (Set X)), fun _ h ↦ h, hnot, rfl⟩ ?_
   rintro _ ⟨𝒜, h𝒜, hU, rfl⟩; by_contra hlt; push Not at hlt
   exact hU (hσ 𝒜 (Cardinal.le_aleph0_iff_set_countable.mp (Cardinal.lt_aleph_one_iff.mp hlt)) h𝒜)
+
 private theorem idealAdd_le_idealNon_of_singleton {X : Type} {I : Order.Ideal (Set X)}
     (hI : I.IsProper) (hsing : ∀ x : X, ({x} : Set X) ∈ I) : idealAdd I ≤ idealNon I := by
   obtain ⟨A, hAnot, hAcard⟩ := exists_notMem_card_eq_idealNon hI
@@ -452,6 +471,7 @@ private theorem idealAdd_le_idealNon_of_singleton {X : Type} {I : Order.Ideal (S
         idealAdd_le_of_sUnion_notMem (by rintro _ ⟨x, _, rfl⟩; exact hsing x) (hU.symm ▸ hAnot)
     _ ≤ #A := Cardinal.mk_image_le
     _ = idealNon I := hAcard
+
 private theorem idealAdd_le_idealCov_of_singleton {X : Type} {I : Order.Ideal (Set X)}
     (hI : I.IsProper) (hsing : ∀ x : X, ({x} : Set X) ∈ I) : idealAdd I ≤ idealCov I := by
   have hne : {κ : Cardinal.{0} |
@@ -462,6 +482,7 @@ private theorem idealAdd_le_idealCov_of_singleton {X : Type} {I : Order.Ideal (S
   obtain ⟨𝒜, h𝒜, hcov, hcard⟩ := csInf_mem hne
   unfold idealCov; rw [← hcard]
   exact idealAdd_le_of_sUnion_notMem h𝒜 (hcov.symm ▸ univ_notMem_of_isProper hI)
+
 private theorem idealNon_le_idealCof_of_proper {X : Type} {I : Order.Ideal (Set X)}
     (hI : I.IsProper) : idealNon I ≤ idealCof I := by
   obtain ⟨𝒜, h𝒜, hcof, hcard⟩ := exists_cofinal_card_eq_idealCof I
@@ -474,6 +495,7 @@ private theorem idealNon_le_idealCof_of_proper {X : Type} {I : Order.Ideal (Set 
   calc idealNon I ≤ #(Set.range f) := csInf_le (OrderBot.bddBelow _) ⟨_, hnot, rfl⟩
     _ ≤ #𝒜 := Cardinal.mk_range_le
     _ = idealCof I := hcard
+
 private theorem idealCov_le_idealCof_of_singleton {X : Type} {I : Order.Ideal (Set X)}
     (hsing : ∀ x : X, ({x} : Set X) ∈ I) : idealCov I ≤ idealCof I := by
   obtain ⟨𝒜, h𝒜, hcof, hcard⟩ := exists_cofinal_card_eq_idealCof I
@@ -485,27 +507,33 @@ private theorem singleton_mem_meagerIdeal (x : ℕ → ℕ) :
     ({x} : Set (ℕ → ℕ)) ∈ Baire.meagerIdeal :=
   Baire.mem_meagerIdeal_iff.mpr
     (PaperLib.Cardinal.Baire.isNowhereDense_of_isCompact_baire isCompact_singleton).isMeagre
+
 private theorem meagerIdeal_isProper : Baire.meagerIdeal.IsProper :=
   ⟨fun htop ↦ PaperLib.Cardinal.Baire.not_isMeagre_univ_baire (Baire.mem_meagerIdeal_iff.mp
     (show (Set.univ : Set (ℕ → ℕ)) ∈ Baire.meagerIdeal by
       rw [← SetLike.mem_coe, htop]; trivial))⟩
+
 private theorem sUnion_meagerIdeal_notMem :
     ⋃₀ (Baire.meagerIdeal : Set (Set (ℕ → ℕ))) ∉ Baire.meagerIdeal := by
   have heq : ⋃₀ (Baire.meagerIdeal : Set (Set (ℕ → ℕ))) = Set.univ :=
     Set.eq_univ_iff_forall.mpr fun x ↦ ⟨{x}, singleton_mem_meagerIdeal x, rfl⟩
   rw [heq, Baire.mem_meagerIdeal_iff]; exact PaperLib.Cardinal.Baire.not_isMeagre_univ_baire
+
 private theorem singleton_mem_nullIdeal (x : ℝ) :
     ({x} : Set ℝ) ∈ Lebesgue.nullIdeal :=
   Lebesgue.mem_nullIdeal_iff.mpr (MeasureTheory.measure_singleton x)
+
 private theorem volume_univ_real_ne_zero : MeasureTheory.volume (Set.univ : Set ℝ) ≠ 0 := by
   intro huniv
   have h0 : MeasureTheory.volume (Set.Ioo (0 : ℝ) 1) = 0 :=
     MeasureTheory.measure_mono_null (Set.subset_univ _) huniv
   rw [Real.volume_Ioo] at h0; norm_num at h0
+
 private theorem nullIdeal_isProper : Lebesgue.nullIdeal.IsProper :=
   ⟨fun htop ↦ volume_univ_real_ne_zero (Lebesgue.mem_nullIdeal_iff.mp
     (show (Set.univ : Set ℝ) ∈ Lebesgue.nullIdeal by
       rw [← SetLike.mem_coe, htop]; trivial))⟩
+
 private theorem sUnion_nullIdeal_notMem :
     ⋃₀ (Lebesgue.nullIdeal : Set (Set ℝ)) ∉ Lebesgue.nullIdeal := by
   have heq : ⋃₀ (Lebesgue.nullIdeal : Set (Set ℝ)) = Set.univ :=
@@ -516,15 +544,19 @@ namespace Baire
 
 theorem aleph_one_le_addMeager : ℵ₁ ≤ addMeager :=
   aleph1_le_idealAdd_of_sigma isSigmaIdeal_meagerIdeal sUnion_meagerIdeal_notMem
+
 theorem addMeager_le_nonMeager : addMeager ≤ nonMeager :=
   idealAdd_le_idealNon_of_singleton meagerIdeal_isProper singleton_mem_meagerIdeal
+
 theorem addMeager_le_covMeager : addMeager ≤ PaperLib.Cardinal.Baire.covMeager := by
   obtain ⟨𝒞, hcard, hM, hcov⟩ := PaperLib.Cardinal.Baire.exists_cover_isMeagre_mk_eq_covMeager
   rw [addMeager, ← hcard]
   exact idealAdd_le_of_sUnion_notMem (fun M h ↦ mem_meagerIdeal_iff.mpr (hM M h))
     (hcov.symm ▸ univ_notMem_of_isProper meagerIdeal_isProper)
+
 theorem nonMeager_le_cofMeager : nonMeager ≤ cofMeager :=
   idealNon_le_idealCof_of_proper meagerIdeal_isProper
+
 theorem covMeager_le_cofMeager : PaperLib.Cardinal.Baire.covMeager ≤ cofMeager := by
   obtain ⟨𝒜, h𝒜, hcof, hcard⟩ := exists_cofinal_card_eq_idealCof meagerIdeal
   have hcov : ⋃₀ 𝒜 = Set.univ := Set.eq_univ_iff_forall.mpr fun x ↦ by
@@ -538,6 +570,7 @@ namespace Lebesgue
 
 theorem aleph_one_le_addNull : ℵ₁ ≤ addNull :=
   aleph1_le_idealAdd_of_sigma isSigmaIdeal_nullIdeal sUnion_nullIdeal_notMem
+
 theorem addNull_le_lebesgueNonNullNumber : addNull ≤ Cardinal.lebesgueNonNullNumber := by
   obtain ⟨A, hAne, hAcard⟩ :=
     (MeasureTheory.volume : MeasureTheory.Measure ℝ).exists_measure_ne_zero_card_eq_nonNullNumber
@@ -550,8 +583,10 @@ theorem addNull_le_lebesgueNonNullNumber : addNull ≤ Cardinal.lebesgueNonNullN
           (hU.symm ▸ hAnot)
     _ ≤ #A := Cardinal.mk_image_le
     _ = Cardinal.lebesgueNonNullNumber := hAcard
+
 theorem addNull_le_covNull : addNull ≤ covNull :=
   idealAdd_le_idealCov_of_singleton nullIdeal_isProper singleton_mem_nullIdeal
+
 theorem lebesgueNonNullNumber_le_cofNull : Cardinal.lebesgueNonNullNumber ≤ cofNull := by
   obtain ⟨𝒜, h𝒜, hcof, hcard⟩ := exists_cofinal_card_eq_idealCof nullIdeal
   have hex : ∀ B : 𝒜, ∃ x : ℝ, x ∉ B.1 := fun B ↦ by
@@ -568,6 +603,7 @@ theorem lebesgueNonNullNumber_le_cofNull : Cardinal.lebesgueNonNullNumber ≤ co
             hnot
     _ ≤ #𝒜 := Cardinal.mk_range_le
     _ = cofNull := hcard
+
 theorem covNull_le_cofNull : covNull ≤ cofNull :=
   idealCov_le_idealCof_of_singleton singleton_mem_nullIdeal
 
@@ -577,6 +613,7 @@ end Lebesgue
 
 private def baireCyl (s : List ℕ) : Set (ℕ → ℕ) :=
   {x : ℕ → ℕ | ∀ i (hi : i < s.length), x i = s[i]}
+
 private theorem isOpen_baireCyl (s : List ℕ) : IsOpen (baireCyl s) := by
   have heq : baireCyl s = ⋂ i : Fin s.length, (fun x : ℕ → ℕ ↦ x i.1) ⁻¹' {s[i.1]} := by
     ext x; simp only [baireCyl, Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_preimage,
@@ -584,8 +621,10 @@ private theorem isOpen_baireCyl (s : List ℕ) : IsOpen (baireCyl s) := by
     exact ⟨fun h i ↦ h i.1 i.2, fun h i hi ↦ h ⟨i, hi⟩⟩
   rw [heq]
   exact isOpen_iInter_of_finite fun i ↦ (isOpen_discrete _).preimage (continuous_apply i.1)
+
 private theorem baireCyl_nonempty (s : List ℕ) : (baireCyl s).Nonempty :=
   ⟨fun i ↦ if hi : i < s.length then s[i] else 0, fun i hi ↦ by simp [hi]⟩
+
 private theorem exists_baireCyl_subset_of_isOpen {U : Set (ℕ → ℕ)} (hU : IsOpen U)
     {x : ℕ → ℕ} (hx : x ∈ U) : ∃ L : ℕ, baireCyl (List.ofFn fun i : Fin L ↦ x i) ⊆ U := by
   rw [isOpen_pi_iff] at hU; obtain ⟨I, u, hu, hIxU⟩ := hU x hx; let L := I.sup id + 1
@@ -594,6 +633,7 @@ private theorem exists_baireCyl_subset_of_isOpen {U : Set (ℕ → ℕ)} (hU : I
   have hyi : y i = x i := by
     have h1 := hy i (by rw [List.length_ofFn]; exact hiL); rwa [List.getElem_ofFn] at h1
   rw [hyi]; exact (hu i hi).2
+
 private theorem isClosed_baire_eq_of_cyl_disjoint {F₁ F₂ : Set (ℕ → ℕ)}
     (hF₁ : IsClosed F₁) (hF₂ : IsClosed F₂)
     (heq : {s : List ℕ | Disjoint (baireCyl s) F₁} = {s : List ℕ | Disjoint (baireCyl s) F₂}) :

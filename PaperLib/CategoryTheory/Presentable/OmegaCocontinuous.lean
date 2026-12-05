@@ -79,15 +79,20 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 
 /-- Definitional unfolding of `OmegaCocontFunctor.obj`. -/
 theorem obj_def (F : OmegaCocontFunctor.{w', w} C D) : F.obj = F.toFunctor.obj := rfl
+
 /-- Definitional unfolding of `OmegaCocontFunctor.map`. -/
 theorem map_def (F : OmegaCocontFunctor.{w', w} C D) {X Y : C} (f : X ⟶ Y) :
     F.map f = F.toFunctor.map f := rfl
+
 @[simp] theorem toFunctor_obj (F : OmegaCocontFunctor.{w', w} C D) (X : C) :
     F.toFunctor.obj X = F.obj X := rfl
+
 @[simp] theorem toFunctor_map (F : OmegaCocontFunctor.{w', w} C D) {X Y : C} (f : X ⟶ Y) :
     F.toFunctor.map f = F.map f := rfl
+
 @[simp] theorem map_id (F : OmegaCocontFunctor.{w', w} C D) (X : C) :
     F.map (𝟙 X) = 𝟙 (F.obj X) := F.toFunctor.map_id X
+
 @[simp] theorem map_comp (F : OmegaCocontFunctor.{w', w} C D) {X Y Z : C} (f : X ⟶ Y)
     (g : Y ⟶ Z) : F.map (f ≫ g) = F.map f ≫ F.map g := F.toFunctor.map_comp f g
 
@@ -102,8 +107,10 @@ instance instCategory :
 /-- Extensionality for morphisms in `OmegaCocontFunctor.{w', w} C D`. -/
 @[ext] theorem hom_ext {F G : OmegaCocontFunctor.{w', w} C D} {α β : F ⟶ G}
     (h : ∀ X : C, α.app X = β.app X) : α = β := NatTrans.ext (funext h)
+
 @[simp] theorem id_app (F : OmegaCocontFunctor.{w', w} C D) (X : C) :
     (𝟙 F : F ⟶ F).app X = 𝟙 (F.obj X) := rfl
+
 @[simp] theorem comp_app {F G H : OmegaCocontFunctor.{w', w} C D} (α : F ⟶ G) (β : G ⟶ H)
     (X : C) : (α ≫ β).app X = α.app X ≫ β.app X := rfl
 
@@ -116,15 +123,19 @@ variable (C D) in
 /-- Definitional unfolding of `OmegaCocontFunctor.inclusion`. -/
 theorem inclusion_def :
     inclusion.{w', w} C D = { obj := fun F ↦ F.toFunctor, map := fun α ↦ α } := rfl
+
 @[simp] theorem inclusion_obj (F : OmegaCocontFunctor.{w', w} C D) :
     (inclusion.{w', w} C D).obj F = F.toFunctor := rfl
+
 @[simp] theorem inclusion_map {F G : OmegaCocontFunctor.{w', w} C D} (α : F ⟶ G) :
     (inclusion.{w', w} C D).map α = α := rfl
 
 /-- The inclusion `OmegaCocontFunctor.{w', w} C D ⥤ (C ⥤ D)` is fully faithful. -/
 @[expose]
 def fullyFaithfulInclusion : (inclusion.{w', w} C D).FullyFaithful where preimage f := f
+
 instance instFullInclusion : (inclusion.{w', w} C D).Full := fullyFaithfulInclusion.full
+
 instance instFaithfulInclusion : (inclusion.{w', w} C D).Faithful :=
   fullyFaithfulInclusion.faithful
 
@@ -137,8 +148,10 @@ instance instFaithfulInclusion : (inclusion.{w', w} C D).Faithful :=
 /-- Definitional unfolding of `OmegaCocontFunctor.isoMk`. -/
 theorem isoMk_def {F G : OmegaCocontFunctor.{w', w} C D} (e : F.toFunctor ≅ G.toFunctor) :
     isoMk e = ⟨e.hom, e.inv, e.hom_inv_id, e.inv_hom_id⟩ := rfl
+
 @[simp] theorem isoMk_hom {F G : OmegaCocontFunctor.{w', w} C D} (e : F.toFunctor ≅ G.toFunctor) :
     (isoMk e).hom = e.hom := rfl
+
 @[simp] theorem isoMk_inv {F G : OmegaCocontFunctor.{w', w} C D} (e : F.toFunctor ≅ G.toFunctor) :
     (isoMk e).inv = e.inv := rfl
 
@@ -542,10 +555,13 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 /-- Definitional unfolding of `OmegaCocontFunctor.shrink`. -/
 theorem shrink_def [UnivLE.{w₂', w'}] [UnivLE.{w₂, w}] (F : OmegaCocontFunctor.{w', w} C D) :
     (F.shrink.{w₂', w₂}).toFunctor = F.toFunctor := rfl
+
 @[simp] theorem shrink_toFunctor [UnivLE.{w₂', w'}] [UnivLE.{w₂, w}]
     (F : OmegaCocontFunctor.{w', w} C D) : (F.shrink.{w₂', w₂}).toFunctor = F.toFunctor := rfl
+
 @[simp] theorem shrink_obj [UnivLE.{w₂', w'}] [UnivLE.{w₂, w}]
     (F : OmegaCocontFunctor.{w', w} C D) (X : C) : (F.shrink.{w₂', w₂}).obj X = F.obj X := rfl
+
 @[simp] theorem shrink_map [UnivLE.{w₂', w'}] [UnivLE.{w₂, w}]
     (F : OmegaCocontFunctor.{w', w} C D) {X Y : C} (f : X ⟶ Y) :
     (F.shrink.{w₂', w₂}).map f = F.map f := rfl
@@ -562,9 +578,11 @@ variable (C D) in
 theorem shrinkFunctor_def [UnivLE.{w₂', w'}] [UnivLE.{w₂, w}] :
     shrinkFunctor.{w₂', w₂, w', w} C D =
       { obj := fun F ↦ F.shrink.{w₂', w₂}, map := fun α ↦ α } := rfl
+
 @[simp] theorem shrinkFunctor_obj [UnivLE.{w₂', w'}] [UnivLE.{w₂, w}]
     (F : OmegaCocontFunctor.{w', w} C D) :
     (shrinkFunctor.{w₂', w₂, w', w} C D).obj F = F.shrink.{w₂', w₂} := rfl
+
 @[simp] theorem shrinkFunctor_map [UnivLE.{w₂', w'}] [UnivLE.{w₂, w}]
     {F G : OmegaCocontFunctor.{w', w} C D} (α : F ⟶ G) :
     (shrinkFunctor.{w₂', w₂, w', w} C D).map α = α := rfl
@@ -584,21 +602,29 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 /-- The identity `OmegaCocontFunctor` on `C`. -/
 @[expose] def id (C : Type u₁) [Category.{v₁} C] : OmegaCocontFunctor.{w', w} C C where
   toFunctor := 𝟭 C
+
 theorem id_def (C : Type u₁) [Category.{v₁} C] : (id.{w', w} C).toFunctor = 𝟭 C := rfl
+
 @[simp] theorem id_toFunctor (C : Type u₁) [Category.{v₁} C] :
     (id.{w', w} C).toFunctor = 𝟭 C := rfl
+
 @[simp] theorem id_obj (X : C) : (id.{w', w} C).obj X = X := rfl
+
 @[simp] theorem id_map {X Y : C} (f : X ⟶ Y) : (id.{w', w} C).map f = f := rfl
 
 /-- Composition of two `OmegaCocontFunctor`s. -/
 @[expose] def comp (F : OmegaCocontFunctor.{w', w} C D) (G : OmegaCocontFunctor.{w', w} D E) :
     OmegaCocontFunctor.{w', w} C E where toFunctor := F.toFunctor ⋙ G.toFunctor
+
 theorem comp_def (F : OmegaCocontFunctor.{w', w} C D) (G : OmegaCocontFunctor.{w', w} D E) :
     (F.comp G).toFunctor = F.toFunctor ⋙ G.toFunctor := rfl
+
 @[simp] theorem comp_toFunctor (F : OmegaCocontFunctor.{w', w} C D)
     (G : OmegaCocontFunctor.{w', w} D E) : (F.comp G).toFunctor = F.toFunctor ⋙ G.toFunctor := rfl
+
 @[simp] theorem comp_obj (F : OmegaCocontFunctor.{w', w} C D)
     (G : OmegaCocontFunctor.{w', w} D E) (X : C) : (F.comp G).obj X = G.obj (F.obj X) := rfl
+
 @[simp] theorem comp_map (F : OmegaCocontFunctor.{w', w} C D)
     (G : OmegaCocontFunctor.{w', w} D E) {X Y : C} (f : X ⟶ Y) :
     (F.comp G).map f = G.map (F.map f) := rfl
@@ -607,11 +633,15 @@ theorem comp_def (F : OmegaCocontFunctor.{w', w} C D) (G : OmegaCocontFunctor.{w
 @[expose] def const (C : Type u₁) [Category.{v₁} C] (D : Type u₂) [Category.{v₂} D] (X : D) :
     OmegaCocontFunctor.{w', w} C D where
   toFunctor := (Functor.const C).obj X; preserves := preservesFilteredColimitsOfSize_const C X
+
 theorem const_def (C : Type u₁) [Category.{v₁} C] (D : Type u₂) [Category.{v₂} D] (X : D) :
     (const.{w', w} C D X).toFunctor = (Functor.const C).obj X := rfl
+
 @[simp] theorem const_toFunctor (C : Type u₁) [Category.{v₁} C] (D : Type u₂) [Category.{v₂} D]
     (X : D) : (const.{w', w} C D X).toFunctor = (Functor.const C).obj X := rfl
+
 @[simp] theorem const_obj (X : D) (Y : C) : (const.{w', w} C D X).obj Y = X := rfl
+
 @[simp] theorem const_map (X : D) {Y Z : C} (f : Y ⟶ Z) :
     (const.{w', w} C D X).map f = 𝟙 X := rfl
 
@@ -619,11 +649,14 @@ theorem const_def (C : Type u₁) [Category.{v₁} C] (D : Type u₂) [Category.
 @[expose] def constFunctor (C : Type u₁) [Category.{v₁} C] (D : Type u₂) [Category.{v₂} D] :
     D ⥤ OmegaCocontFunctor.{w', w} C D where
   obj X := const.{w', w} C D X; map f := (Functor.const C).map f
+
 theorem constFunctor_def (C : Type u₁) [Category.{v₁} C] (D : Type u₂) [Category.{v₂} D] :
     constFunctor.{w', w} C D =
       { obj := fun X ↦ const.{w', w} C D X, map := fun f ↦ (Functor.const C).map f } := rfl
+
 @[simp] theorem constFunctor_obj (X : D) :
     (constFunctor.{w', w} C D).obj X = const.{w', w} C D X := rfl
+
 @[simp] theorem constFunctor_map {X Y : D} (f : X ⟶ Y) :
     (constFunctor.{w', w} C D).map f = (Functor.const C).map f := rfl
 
@@ -631,12 +664,16 @@ theorem constFunctor_def (C : Type u₁) [Category.{v₁} C] (D : Type u₂) [Ca
 @[expose] def piEval {ι : Type t} (C : ι → Type u₁) [∀ j, Category.{v₁} (C j)] (i : ι) :
     OmegaCocontFunctor.{w', w} (∀ j, C j) (C i) where
   toFunctor := Pi.eval C i; preserves := preservesFilteredColimitsOfSize_piEval C i
+
 theorem piEval_def {ι : Type t} (C : ι → Type u₁) [∀ j, Category.{v₁} (C j)] (i : ι) :
     (piEval.{w', w} C i).toFunctor = Pi.eval C i := rfl
+
 @[simp] theorem piEval_toFunctor {ι : Type t} (C : ι → Type u₁) [∀ j, Category.{v₁} (C j)]
     (i : ι) : (piEval.{w', w} C i).toFunctor = Pi.eval C i := rfl
+
 @[simp] theorem piEval_obj {ι : Type t} {C : ι → Type u₁} [∀ j, Category.{v₁} (C j)]
     (i : ι) (X : ∀ j, C j) : (piEval.{w', w} C i).obj X = X i := rfl
+
 @[simp] theorem piEval_map {ι : Type t} {C : ι → Type u₁} [∀ j, Category.{v₁} (C j)]
     (i : ι) {X Y : ∀ j, C j} (f : X ⟶ Y) : (piEval.{w', w} C i).map f = f i := rfl
 
@@ -646,15 +683,19 @@ theorem piEval_def {ι : Type t} (C : ι → Type u₁) [∀ j, Category.{v₁} 
     OmegaCocontFunctor.{w', w} C (∀ i, D' i) where
   toFunctor := Functor.pi' (fun i ↦ (F i).toFunctor)
   preserves := preservesFilteredColimitsOfSize_pi' (fun i ↦ (F i).toFunctor)
+
 theorem piFan_def {ι : Type t} {D' : ι → Type u₂} [∀ i, Category.{v₂} (D' i)]
     (F : ∀ i, OmegaCocontFunctor.{w', w} C (D' i)) :
     (piFan F).toFunctor = Functor.pi' (fun i ↦ (F i).toFunctor) := rfl
+
 @[simp] theorem piFan_toFunctor {ι : Type t} {D' : ι → Type u₂} [∀ i, Category.{v₂} (D' i)]
     (F : ∀ i, OmegaCocontFunctor.{w', w} C (D' i)) :
     (piFan F).toFunctor = Functor.pi' (fun i ↦ (F i).toFunctor) := rfl
+
 @[simp] theorem piFan_obj {ι : Type t} {D' : ι → Type u₂} [∀ i, Category.{v₂} (D' i)]
     (F : ∀ i, OmegaCocontFunctor.{w', w} C (D' i)) (X : C) (i : ι) :
     (piFan F).obj X i = (F i).obj X := rfl
+
 @[simp] theorem piFan_map {ι : Type t} {D' : ι → Type u₂} [∀ i, Category.{v₂} (D' i)]
     (F : ∀ i, OmegaCocontFunctor.{w', w} C (D' i)) {X Y : C} (f : X ⟶ Y) (i : ι) :
     (piFan F).map f i = (F i).map f := rfl
@@ -662,22 +703,30 @@ theorem piFan_def {ι : Type t} {D' : ι → Type u₂} [∀ i, Category.{v₂} 
 /-- The initial constant `OmegaCocontFunctor` into `Type u` sending every object to `PEmpty`. -/
 @[expose] def zeroType (C : Type u₁) [Category.{v₁} C] : OmegaCocontFunctor.{w', w} C (Type u) :=
   const.{w', w} C (Type u) PEmpty.{u + 1}
+
 theorem zeroType_def (C : Type u₁) [Category.{v₁} C] :
     zeroType.{w', w} C = const.{w', w} C (Type u) PEmpty.{u + 1} := rfl
+
 @[simp] theorem zeroType_toFunctor (C : Type u₁) [Category.{v₁} C] :
     (zeroType.{w', w} C).toFunctor = (Functor.const C).obj PEmpty.{u + 1} := rfl
+
 @[simp] theorem zeroType_obj (X : C) : (zeroType.{w', w} C).obj X = PEmpty.{u + 1} := rfl
+
 @[simp] theorem zeroType_map {X Y : C} (f : X ⟶ Y) :
     (zeroType.{w', w} C).map f = 𝟙 PEmpty.{u + 1} := rfl
 
 /-- The terminal constant `OmegaCocontFunctor` into `Type u` sending every object to `PUnit`. -/
 @[expose] def oneType (C : Type u₁) [Category.{v₁} C] : OmegaCocontFunctor.{w', w} C (Type u) :=
   const.{w', w} C (Type u) PUnit.{u + 1}
+
 theorem oneType_def (C : Type u₁) [Category.{v₁} C] :
     oneType.{w', w} C = const.{w', w} C (Type u) PUnit.{u + 1} := rfl
+
 @[simp] theorem oneType_toFunctor (C : Type u₁) [Category.{v₁} C] :
     (oneType.{w', w} C).toFunctor = (Functor.const C).obj PUnit.{u + 1} := rfl
+
 @[simp] theorem oneType_obj (X : C) : (oneType.{w', w} C).obj X = PUnit.{u + 1} := rfl
+
 @[simp] theorem oneType_map {X Y : C} (f : X ⟶ Y) :
     (oneType.{w', w} C).map f = 𝟙 PUnit.{u + 1} := rfl
 
@@ -691,14 +740,17 @@ theorem oneType_def (C : Type u₁) [Category.{v₁} C] :
       map_id := fun _ ↦ by ext z; cases z <;> simp
       map_comp := fun _ _ ↦ by ext z; cases z <;> simp }
   preserves := preservesFilteredColimitsOfSize_sumFunctor F.toFunctor G.toFunctor
+
 theorem sumType_def (F G : OmegaCocontFunctor.{w', w} C (Type u)) :
     (F.sumType G).toFunctor =
       { obj := fun X ↦ F.obj X ⊕ G.obj X
         map := fun f ↦ ↾(Sum.map (F.map f) (G.map f))
         map_id := (F.sumType G).toFunctor.map_id
         map_comp := (F.sumType G).toFunctor.map_comp } := rfl
+
 @[simp] theorem sumType_obj (F G : OmegaCocontFunctor.{w', w} C (Type u)) (X : C) :
     (F.sumType G).obj X = (F.obj X ⊕ G.obj X) := rfl
+
 @[simp] theorem sumType_map_apply (F G : OmegaCocontFunctor.{w', w} C (Type u))
     {X Y : C} (f : X ⟶ Y) (z : F.obj X ⊕ G.obj X) :
     ConcreteCategory.hom (X := F.obj X ⊕ G.obj X) (Y := F.obj Y ⊕ G.obj Y)
@@ -713,11 +765,14 @@ theorem sumType_def (F G : OmegaCocontFunctor.{w', w} C (Type u)) :
     have := preservesFilteredColimitsOfSize_prod' F.toFunctor G.toFunctor
     have := preservesFilteredColimitsOfSize_uncurry_binaryProductFunctor.{w', w, u}
     infer_instance
+
 theorem prodType_def (F G : OmegaCocontFunctor.{w', w} C (Type u)) :
     (F.prodType G).toFunctor = F.toFunctor.prod' G.toFunctor ⋙
       Functor.uncurry.obj (Types.binaryProductFunctor : Type u ⥤ Type u ⥤ Type u) := rfl
+
 @[simp] theorem prodType_obj (F G : OmegaCocontFunctor.{w', w} C (Type u)) (X : C) :
     (F.prodType G).obj X = (F.obj X × G.obj X) := rfl
+
 @[simp] theorem prodType_map_apply (F G : OmegaCocontFunctor.{w', w} C (Type u))
     {X Y : C} (f : X ⟶ Y) (p : F.obj X × G.obj X) :
     ConcreteCategory.hom (X := F.obj X × G.obj X) (Y := F.obj Y × G.obj Y)
@@ -726,10 +781,13 @@ theorem prodType_def (F G : OmegaCocontFunctor.{w', w} C (Type u)) :
 /-- Evaluation functor `OmegaCocontFunctor.{w', w} C D ⥤ D` at an object `X : C`. -/
 @[expose] def evalFunctor (C : Type u₁) [Category.{v₁} C] (D : Type u₂) [Category.{v₂} D]
     (X : C) : OmegaCocontFunctor.{w', w} C D ⥤ D where obj F := F.obj X; map α := α.app X
+
 theorem evalFunctor_def (C : Type u₁) [Category.{v₁} C] (D : Type u₂) [Category.{v₂} D] (X : C) :
     evalFunctor.{w', w} C D X = { obj := fun F ↦ F.obj X, map := fun α ↦ α.app X } := rfl
+
 @[simp] theorem evalFunctor_obj (X : C) (F : OmegaCocontFunctor.{w', w} C D) :
     (evalFunctor.{w', w} C D X).obj F = F.obj X := rfl
+
 @[simp] theorem evalFunctor_map (X : C) {F G : OmegaCocontFunctor.{w', w} C D} (α : F ⟶ G) :
     (evalFunctor.{w', w} C D X).map α = α.app X := rfl
 

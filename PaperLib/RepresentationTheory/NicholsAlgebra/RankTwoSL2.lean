@@ -50,10 +50,15 @@ open _root_.NicholsAlgebra _root_.NicholsAlgebra.GeneralizedDynkinDiagram
 section SL2Contraction
 
 private def matS (x : ℤ) : Matrix (Fin 2) (Fin 2) ℤ := ![![x, -1], ![1, 0]]
+
 private def matSinv (x : ℤ) : Matrix (Fin 2) (Fin 2) ℤ := ![![0, 1], ![-1, x]]
+
 private def matU : Matrix (Fin 2) (Fin 2) ℤ := ![![1, 1], ![0, 1]]
+
 private def matUinv : Matrix (Fin 2) (Fin 2) ℤ := ![![1, -1], ![0, 1]]
+
 private def matV : Matrix (Fin 2) (Fin 2) ℤ := ![![1, 0], ![-1, 1]]
+
 private def matVinv : Matrix (Fin 2) (Fin 2) ℤ := ![![1, 0], ![1, 1]]
 
 private lemma matUinv_mul_matU : matUinv * matU = 1 := by

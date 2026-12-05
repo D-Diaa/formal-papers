@@ -238,12 +238,16 @@ namespace LCRNetwork
 
 @[simp, grind =] theorem toImpedanceNetwork_src {V : Type u} {E : Type v} {F : Type w} [Field F]
     (N : LCRNetwork V E F) (e : E) : N.toImpedanceNetwork.src e = N.src e := by rfl
+
 @[simp, grind =] theorem toImpedanceNetwork_dst {V : Type u} {E : Type v} {F : Type w} [Field F]
     (N : LCRNetwork V E F) (e : E) : N.toImpedanceNetwork.dst e = N.dst e := by rfl
+
 @[simp, grind =] theorem toImpedanceNetwork_imp {V : Type u} {E : Type v} {F : Type w} [Field F]
     (N : LCRNetwork V E F) (e : E) : N.toImpedanceNetwork.imp e = (N.elem e).impedance := by rfl
+
 @[simp, grind =] theorem toImpedanceNetwork_source {V : Type u} {E : Type v} {F : Type w} [Field F]
     (N : LCRNetwork V E F) : N.toImpedanceNetwork.source = N.source := by rfl
+
 @[simp, grind =] theorem toImpedanceNetwork_sink {V : Type u} {E : Type v} {F : Type w} [Field F]
     (N : LCRNetwork V E F) : N.toImpedanceNetwork.sink = N.sink := by rfl
 

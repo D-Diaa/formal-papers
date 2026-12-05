@@ -215,9 +215,12 @@ instance instIsScalarTower {R₁ R₂ : Type*} [DivisionSemiring R₁] [Division
       smul_eq_mul, smul_mul_assoc, one_mul])
 
 @[simp, grind =] theorem val_zero : (0 : ScaleSpace b w p).val = 0 := by rfl
+
 @[simp, grind =] theorem val_add (x y : ScaleSpace b w p) :
     (x + y).val = x.val + y.val := by rfl
+
 @[simp, grind =] theorem val_neg (x : ScaleSpace b w p) : (-x).val = -x.val := by rfl
+
 @[simp, grind =] theorem val_sub (x y : ScaleSpace b w p) :
     (x - y).val = x.val - y.val := by rfl
 
@@ -231,6 +234,7 @@ theorem val_smul_of_scalar {R : Type*} [DivisionSemiring R] [Module R 𝕜]
 
 @[simp, grind =] theorem val_nsmul (n : ℕ) (x : ScaleSpace b w p) :
     (n • x).val = n • x.val := by rfl
+
 @[simp, grind =] theorem val_zsmul (z : ℤ) (x : ScaleSpace b w p) :
     (z • x).val = z • x.val := by rfl
 

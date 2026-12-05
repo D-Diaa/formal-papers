@@ -86,6 +86,7 @@ private theorem convolution_apply (f g : ℕ → ℂ) (n : ℕ) :
   congrFun (LSeries.convolution_def f g) n
 
 @[local simp] private theorem delta_apply_zero : LSeries.delta 0 = 0 := rfl
+
 @[local simp] private theorem delta_apply_one : LSeries.delta 1 = 1 := rfl
 
 private theorem delta_apply_of_ne_one {n : ℕ} (hn : n ≠ 1) : LSeries.delta n = 0 :=

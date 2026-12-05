@@ -78,12 +78,15 @@ variable {R : Type u} [CommRing R]
 def castPiece (F : DecreasingFiltration R) {i j : ℤ} (h : i = j) :
     F.piece i ≃ₗ[R] F.piece j := by
   subst h; exact LinearEquiv.refl R (F.piece i)
+
 @[simp] theorem castPiece_refl (F : DecreasingFiltration R) (i : ℤ) (x : F.piece i) :
     F.castPiece rfl x = x := rfl
+
 @[simp] theorem castPiece_castPiece (F : DecreasingFiltration R) {i j k : ℤ} (h₁ : i = j)
     (h₂ : j = k) (x : F.piece i) :
     F.castPiece h₂ (F.castPiece h₁ x) = F.castPiece (h₁.trans h₂) x := by
   subst h₁; subst h₂; rfl
+
 @[simp, grind =] theorem toUnderlying_castPiece (F : DecreasingFiltration R) {i j : ℤ} (h : i = j)
     (x : F.piece i) : F.toUnderlying j (F.castPiece h x) = F.toUnderlying i x := by subst h; rfl
 
@@ -101,9 +104,11 @@ def stepIter (F : DecreasingFiltration R) :
 
 theorem stepIter_zero (F : DecreasingFiltration R) (i : ℤ) (x : F.piece (i + (0 : ℕ))) :
     F.stepIter 0 i x = F.castPiece (by omega) x := rfl
+
 theorem stepIter_succ (F : DecreasingFiltration R) (n : ℕ) (i : ℤ)
     (x : F.piece (i + ((n + 1 : ℕ) : ℤ))) :
     F.stepIter (n + 1) i x = F.stepIter n i (F.step (i + n) (F.castPiece (by omega) x)) := rfl
+
 @[simp, grind =] theorem toUnderlying_stepIter (F : DecreasingFiltration R) (n : ℕ) (i : ℤ)
     (x : F.piece (i + n)) : F.toUnderlying i (F.stepIter n i x) = F.toUnderlying (i + n) x := by
   induction n generalizing i with
@@ -125,10 +130,12 @@ private theorem stepIter_eq_of_eq (F : DecreasingFiltration R) {m n : ℕ} (hmn 
     {k : ℤ} (hk : i + (n : ℤ) = k) (x : F.piece k) :
     F.stepIter m i (F.castPiece (by omega) x) = F.stepIter n i (F.castPiece hk.symm x) := by
   subst hmn; rfl
+
 private theorem stepIter_step_cast (F : DecreasingFiltration R) (k : ℕ) {i b d : ℤ}
     (hb : i + (k : ℤ) = b) (hd : b + 1 = d) (x : F.piece d) :
     F.stepIter k i (F.castPiece hb.symm (F.step b (F.castPiece hd.symm x))) =
       F.stepIter k i (F.step (i + k) (F.castPiece (by omega) x)) := by subst hb; rfl
+
 private theorem stepIter_comp_stepIter (F : DecreasingFiltration R) (m n : ℕ) (i j : ℤ)
     (hj : i + (m : ℤ) = j) (x : F.piece (j + n)) :
     F.stepIter m i (F.castPiece hj.symm (F.stepIter n j x)) =
@@ -151,12 +158,14 @@ def stepLe (F : DecreasingFiltration R) {i j : ℤ} (h : i ≤ j) : F.piece j �
   change F.stepIter (i - i).toNat i (F.castPiece _ x) = x
   rw [stepIter_eq_of_eq F (show (i - i).toNat = 0 from by omega) i (by omega) x,
     stepIter_zero, castPiece_castPiece, castPiece_refl]
+
 @[simp] theorem stepLe_add_one (F : DecreasingFiltration R) (i : ℤ) (x : F.piece (i + 1)) :
     F.stepLe (by omega : i ≤ i + 1) x = F.step i x := by
   change F.stepIter ((i + 1) - i).toNat i (F.castPiece _ x) = F.step i x
   rw [stepIter_eq_of_eq F (show ((i + 1) - i).toNat = 1 from by omega) i (by omega) x,
     stepIter_succ, stepIter_zero, castPiece_castPiece,
     castPiece_step F (by omega) (by omega) x, castPiece_refl]
+
 /-- Transitivity of transition maps `F.stepLe hij` and `F.stepLe hjk`. -/
 theorem stepLe_trans (F : DecreasingFiltration R) {i j k : ℤ} (hij : i ≤ j) (hjk : j ≤ k)
     (x : F.piece k) : F.stepLe hij (F.stepLe hjk x) = F.stepLe (hij.trans hjk) x := by
@@ -164,8 +173,10 @@ theorem stepLe_trans (F : DecreasingFiltration R) {i j k : ℤ} (hij : i ≤ j) 
     (F.castPiece _ x))) = F.stepIter (k - i).toNat i (F.castPiece _ x)
   rw [stepIter_comp_stepIter F (j - i).toNat (k - j).toNat i j (by omega) _, castPiece_castPiece]
   exact stepIter_eq_of_eq F (by omega) i (by omega) x
+
 @[simp, grind =] theorem toUnderlying_stepLe (F : DecreasingFiltration R) {i j : ℤ} (h : i ≤ j)
     (x : F.piece j) : F.toUnderlying i (F.stepLe h x) = F.toUnderlying j x := by simp [stepLe]
+
 /-- `F.stepLe h` is injective whenever `F.step k` is injective for all `i ≤ k < j`. -/
 theorem stepLe_injective (F : DecreasingFiltration R) {i j : ℤ} (h : i ≤ j)
     (hstep : ∀ k, i ≤ k → k < j → Function.Injective (F.step k)) :
@@ -182,9 +193,11 @@ def ofSubmodules {M : Type v} [AddCommGroup M] [Module R M] (F : ℤ → Submodu
 @[simp, grind =] theorem ofSubmodules_step_apply {M : Type v} [AddCommGroup M] [Module R M]
     (F : ℤ → Submodule R M) (hF : Antitone F) (i : ℤ) (x : F (i + 1)) :
     ((ofSubmodules F hF).step i x : F i) = ⟨x.1, hF (by omega : i ≤ i + 1) x.2⟩ := rfl
+
 @[simp, grind =] theorem ofSubmodules_toUnderlying_apply {M : Type v} [AddCommGroup M] [Module R M]
     (F : ℤ → Submodule R M) (hF : Antitone F) (i : ℤ) (x : F i) :
     (ofSubmodules F hF).toUnderlying i x = (x : M) := rfl
+
 /-- Transition maps of `ofSubmodules F hF` are injective. -/
 theorem ofSubmodules_step_injective {M : Type v} [AddCommGroup M] [Module R M]
     (F : ℤ → Submodule R M) (hF : Antitone F) (i : ℤ) :
@@ -194,12 +207,15 @@ theorem ofSubmodules_step_injective {M : Type v} [AddCommGroup M] [Module R M]
 /-- The degree-`i` associated graded quotient `F.piece i ⧸ range (F.step i)`. -/
 abbrev gradedPiece (F : DecreasingFiltration R) (i : ℤ) : Type v :=
   F.piece i ⧸ LinearMap.range (F.step i)
+
 /-- Canonical quotient projection `F.piece i →ₗ[R] F.gradedPiece i`. -/
 def gradedMk (F : DecreasingFiltration R) (i : ℤ) : F.piece i →ₗ[R] F.gradedPiece i :=
   (LinearMap.range (F.step i)).mkQ
+
 /-- Surjectivity of `F.gradedMk i`. -/
 theorem gradedMk_surjective (F : DecreasingFiltration R) (i : ℤ) :
     Function.Surjective (F.gradedMk i) := Submodule.mkQ_surjective _
+
 @[simp, grind =] theorem gradedMk_eq_zero_iff (F : DecreasingFiltration R) (i : ℤ)
     (x : F.piece i) : F.gradedMk i x = 0 ↔ x ∈ LinearMap.range (F.step i) :=
   Submodule.Quotient.mk_eq_zero _
@@ -216,8 +232,10 @@ def twist (F : DecreasingFiltration R) (k : ℤ) : DecreasingFiltration R where
 @[simp, grind =] theorem twist_step_apply (F : DecreasingFiltration R) (k i : ℤ)
     (x : F.piece ((i + 1) + k)) :
     (F.twist k).step i x = F.step (i + k) (F.castPiece (Int.add_right_comm i 1 k) x) := rfl
+
 @[simp, grind =] theorem twist_toUnderlying_apply (F : DecreasingFiltration R) (k i : ℤ)
     (x : F.piece (i + k)) : (F.twist k).toUnderlying i x = F.toUnderlying (i + k) x := rfl
+
 /-- Degree shift induces `(F.twist k).gradedPiece i ≃ₗ[R] F.gradedPiece (i + k)`. -/
 def twistGradedPieceEquiv (F : DecreasingFiltration R) (k i : ℤ) :
     (F.twist k).gradedPiece i ≃ₗ[R] F.gradedPiece (i + k) :=
@@ -225,9 +243,11 @@ def twistGradedPieceEquiv (F : DecreasingFiltration R) (k i : ℤ) :
     ext y; refine ⟨fun ⟨x, hx⟩ ↦ ⟨_, hx⟩, fun ⟨x, hx⟩ ↦
       ⟨(F.castPiece (Int.add_right_comm i 1 k)).symm x, ?_⟩⟩
     rw [twist_step_apply, LinearEquiv.apply_symm_apply]; exact hx)
+
 @[simp, grind =] theorem twistGradedPieceEquiv_mk (F : DecreasingFiltration R) (k i : ℤ)
     (x : F.piece (i + k)) :
     F.twistGradedPieceEquiv k i ((F.twist k).gradedMk i x) = F.gradedMk (i + k) x := rfl
+
 @[simp, grind =] theorem twistGradedPieceEquiv_symm_mk (F : DecreasingFiltration R) (k i : ℤ)
     (x : F.piece (i + k)) :
     (F.twistGradedPieceEquiv k i).symm (F.gradedMk (i + k) x) = (F.twist k).gradedMk i x := rfl
@@ -235,19 +255,24 @@ def twistGradedPieceEquiv (F : DecreasingFiltration R) (k i : ℤ) :
 /-- The quotient `F.underlying ⧸ range (F.toUnderlying i)` representing `M^{-∞} / M^i`. -/
 abbrev quotientAt (F : DecreasingFiltration R) (i : ℤ) : Type v :=
   F.underlying ⧸ LinearMap.range (F.toUnderlying i)
+
 /-- Canonical quotient projection `F.underlying →ₗ[R] F.quotientAt i`. -/
 def quotientMk (F : DecreasingFiltration R) (i : ℤ) : F.underlying →ₗ[R] F.quotientAt i :=
   (LinearMap.range (F.toUnderlying i)).mkQ
+
 /-- Surjectivity of `F.quotientMk i`. -/
 theorem quotientMk_surjective (F : DecreasingFiltration R) (i : ℤ) :
     Function.Surjective (F.quotientMk i) := Submodule.mkQ_surjective _
+
 /-- The truncated quotient `F.piece a ⧸ range (F.stepLe h)` representing `M^a / M^b`
 (`a ≤ b`). -/
 abbrev pieceQuotient (F : DecreasingFiltration R) (a b : ℤ) (h : a ≤ b) : Type v :=
   F.piece a ⧸ LinearMap.range (F.stepLe h)
+
 /-- Canonical quotient projection `F.piece a →ₗ[R] F.pieceQuotient a b h`. -/
 def pieceQuotientMk (F : DecreasingFiltration R) {a b : ℤ} (h : a ≤ b) :
     F.piece a →ₗ[R] F.pieceQuotient a b h := (LinearMap.range (F.stepLe h)).mkQ
+
 /-- Surjectivity of `F.pieceQuotientMk h`. -/
 theorem pieceQuotientMk_surjective (F : DecreasingFiltration R) {a b : ℤ} (h : a ≤ b) :
     Function.Surjective (F.pieceQuotientMk h) := Submodule.mkQ_surjective _
@@ -264,6 +289,7 @@ noncomputable def pieceQuotientEquivQuotientAt (F : DecreasingFiltration R) {a b
       refine ⟨fun ⟨_, ⟨y, hy⟩, hz⟩ ↦
           ⟨y, by rw [← hz, ← hy, F.toUnderlying_stepLe]⟩,
         fun ⟨y, hy⟩ ↦ ⟨F.stepLe h y, ⟨y, rfl⟩, by rw [F.toUnderlying_stepLe, hy]⟩⟩)
+
 @[simp, grind =] theorem pieceQuotientEquivQuotientAt_mk (F : DecreasingFiltration R) {a b : ℤ}
     (h : a ≤ b) (ha : Function.Bijective (F.toUnderlying a)) (x : F.piece a) :
     F.pieceQuotientEquivQuotientAt h ha (F.pieceQuotientMk h x) =
@@ -297,12 +323,15 @@ variable {R : Type u} [CommRing R]
 def castPiece (G : IncreasingFiltration R) {i j : ℤ} (h : i = j) :
     G.piece i ≃ₗ[R] G.piece j := by
   subst h; exact LinearEquiv.refl R (G.piece i)
+
 @[simp] theorem castPiece_refl (G : IncreasingFiltration R) (i : ℤ) (x : G.piece i) :
     G.castPiece rfl x = x := rfl
+
 @[simp] theorem castPiece_castPiece (G : IncreasingFiltration R) {i j k : ℤ} (h₁ : i = j)
     (h₂ : j = k) (x : G.piece i) :
     G.castPiece h₂ (G.castPiece h₁ x) = G.castPiece (h₁.trans h₂) x := by
   subst h₁; subst h₂; rfl
+
 private theorem castPiece_step (G : IncreasingFiltration R) {a b c : ℤ} (hab : a = b)
     (hbc : b + 1 = c) (x : G.piece a) :
     G.castPiece hbc (G.step b (G.castPiece hab x)) = G.castPiece (by omega) (G.step a x) := by
@@ -311,15 +340,19 @@ private theorem castPiece_step (G : IncreasingFiltration R) {a b c : ℤ} (hab :
 /-- Incoming transition map `G.piece (i - 1) →ₗ[R] G.piece i` along `(i - 1) + 1 = i`. -/
 def prevStep (G : IncreasingFiltration R) (i : ℤ) : G.piece (i - 1) →ₗ[R] G.piece i :=
   (G.castPiece (Int.sub_add_cancel i 1)).toLinearMap.comp (G.step (i - 1))
+
 /-- The degree-`i` associated graded quotient `G.piece i ⧸ range (G.prevStep i)`. -/
 abbrev gradedPiece (G : IncreasingFiltration R) (i : ℤ) : Type v :=
   G.piece i ⧸ LinearMap.range (G.prevStep i)
+
 /-- Canonical quotient projection `G.piece i →ₗ[R] G.gradedPiece i`. -/
 def gradedMk (G : IncreasingFiltration R) (i : ℤ) : G.piece i →ₗ[R] G.gradedPiece i :=
   (LinearMap.range (G.prevStep i)).mkQ
+
 /-- Surjectivity of `G.gradedMk i`. -/
 theorem gradedMk_surjective (G : IncreasingFiltration R) (i : ℤ) :
     Function.Surjective (G.gradedMk i) := Submodule.mkQ_surjective _
+
 @[simp, grind =] theorem gradedMk_eq_zero_iff (G : IncreasingFiltration R) (i : ℤ)
     (x : G.piece i) : G.gradedMk i x = 0 ↔ x ∈ LinearMap.range (G.prevStep i) :=
   Submodule.Quotient.mk_eq_zero _
@@ -329,9 +362,11 @@ theorem gradedMk_surjective (G : IncreasingFiltration R) (i : ℤ) :
 def twist (G : IncreasingFiltration R) (k : ℤ) : IncreasingFiltration R where
   piece i := G.piece (i + k)
   step i := (G.castPiece (Int.add_right_comm i k 1)).toLinearMap.comp (G.step (i + k))
+
 @[simp, grind =] theorem twist_step_apply (G : IncreasingFiltration R) (k i : ℤ)
     (x : G.piece (i + k)) :
     (G.twist k).step i x = G.castPiece (Int.add_right_comm i k 1) (G.step (i + k) x) := rfl
+
 @[simp] theorem twist_castPiece (G : IncreasingFiltration R) (k : ℤ) {a b : ℤ} (h : a = b)
     (x : G.piece (a + k)) : (G.twist k).castPiece h x = G.castPiece (by omega) x := by subst h; rfl
 
@@ -353,9 +388,11 @@ def twistGradedPieceEquiv (G : IncreasingFiltration R) (k i : ℤ) :
         (G.twist_prevStep_eq k i x).symm.trans hx⟩,
       fun ⟨x, hx⟩ ↦ ⟨G.castPiece (by omega) x, ?_⟩⟩
     rw [G.twist_prevStep_eq k i, castPiece_castPiece, castPiece_refl]; exact hx)
+
 @[simp, grind =] theorem twistGradedPieceEquiv_mk (G : IncreasingFiltration R) (k i : ℤ)
     (x : G.piece (i + k)) :
     G.twistGradedPieceEquiv k i ((G.twist k).gradedMk i x) = G.gradedMk (i + k) x := rfl
+
 @[simp, grind =] theorem twistGradedPieceEquiv_symm_mk (G : IncreasingFiltration R) (k i : ℤ)
     (x : G.piece (i + k)) :
     (G.twistGradedPieceEquiv k i).symm (G.gradedMk (i + k) x) = (G.twist k).gradedMk i x := rfl
@@ -363,14 +400,18 @@ def twistGradedPieceEquiv (G : IncreasingFiltration R) (k i : ℤ) :
 /-- Hodge–Tate weight lower bound: `G.piece i` is a `Subsingleton` for all `i < w`. -/
 def HasLowerBound (G : IncreasingFiltration R) (w : ℤ) : Prop :=
   ∀ i < w, Subsingleton (G.piece i)
+
 /-- Definitional unfolding of `HasLowerBound`. -/
 theorem hasLowerBound_def (G : IncreasingFiltration R) (w : ℤ) :
     G.HasLowerBound w = (∀ i < w, Subsingleton (G.piece i)) := rfl
+
 @[grind =] theorem hasLowerBound_iff (G : IncreasingFiltration R) (w : ℤ) :
     G.HasLowerBound w ↔ ∀ i < w, Subsingleton (G.piece i) := Iff.rfl
+
 /-- Twisting an increasing filtration by `k` shifts a Hodge–Tate lower bound `w` to `w - k`. -/
 theorem HasLowerBound.twist {G : IncreasingFiltration R} {w : ℤ} (h : G.HasLowerBound w)
     (k : ℤ) : (G.twist k).HasLowerBound (w - k) := fun i hi ↦ h (i + k) (by omega)
+
 @[simp] theorem hasLowerBound_twist_iff (G : IncreasingFiltration R) (w k : ℤ) :
     (G.twist k).HasLowerBound (w - k) ↔ G.HasLowerBound w :=
   ⟨fun h i hi ↦ @Equiv.subsingleton _ _ (G.castPiece (by omega : i = (i - k) + k)).toEquiv
@@ -380,18 +421,22 @@ theorem HasLowerBound.twist {G : IncreasingFiltration R} {w : ℤ} (h : G.HasLow
 def colimitSubmodule (G : IncreasingFiltration R) : Submodule R (⨁ i : ℤ, G.piece i) :=
   Submodule.span R (Set.range fun p : Σ i : ℤ, G.piece i ↦
     DirectSum.lof R ℤ G.piece p.1 p.2 - DirectSum.lof R ℤ G.piece (p.1 + 1) (G.step p.1 p.2))
+
 /-- Canonical colimit `R`-module `colim_{i : ℤ} G.piece i` of an increasing filtration. -/
 abbrev colimit (G : IncreasingFiltration R) : Type v :=
   (⨁ i : ℤ, G.piece i) ⧸ G.colimitSubmodule
+
 /-- Canonical `R`-linear insertion `G.piece i →ₗ[R] G.colimit`. -/
 def toColimit (G : IncreasingFiltration R) (i : ℤ) : G.piece i →ₗ[R] G.colimit :=
   G.colimitSubmodule.mkQ.comp (DirectSum.lof R ℤ G.piece i)
+
 @[simp, grind =] theorem toColimit_step (G : IncreasingFiltration R) (i : ℤ) (x : G.piece i) :
     G.toColimit (i + 1) (G.step i x) = G.toColimit i x := by
   symm; change G.colimitSubmodule.mkQ (DirectSum.lof R ℤ G.piece i x) =
     G.colimitSubmodule.mkQ (DirectSum.lof R ℤ G.piece (i + 1) (G.step i x))
   rw [← sub_eq_zero, ← map_sub, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
   exact Submodule.subset_span ⟨⟨i, x⟩, rfl⟩
+
 @[simp, grind =] theorem toColimit_castPiece (G : IncreasingFiltration R) {i j : ℤ} (h : i = j)
     (x : G.piece i) : G.toColimit j (G.castPiece h x) = G.toColimit i x := by subst h; rfl
 
@@ -411,14 +456,18 @@ def toDecreasing (G : IncreasingFiltration R) : DecreasingFiltration R where
     change G.toColimit (-i) (G.castPiece (by omega) (G.step (-(i + 1)) x)) =
       G.toColimit (-(i + 1)) x
     rw [toColimit_castPiece, toColimit_step]
+
 @[simp, grind =] theorem toDecreasing_step_apply (G : IncreasingFiltration R) (i : ℤ)
     (x : G.piece (-(i + 1))) :
     G.toDecreasing.step i x = G.castPiece (by omega) (G.step (-(i + 1)) x) := rfl
+
 @[simp, grind =] theorem toDecreasing_toUnderlying_apply (G : IncreasingFiltration R) (i : ℤ)
     (x : G.piece (-i)) : G.toDecreasing.toUnderlying i x = G.toColimit (-i) x := rfl
+
 @[simp] theorem toDecreasing_castPiece (G : IncreasingFiltration R) {a b : ℤ} (h : a = b)
     (x : G.piece (-a)) :
     G.toDecreasing.castPiece h x = G.castPiece (congrArg Neg.neg h) x := by subst h; rfl
+
 /-- Sign reversal identifies `G.toDecreasing.gradedPiece i` with `G.gradedPiece (-i)`. -/
 def toDecreasingGradedPieceEquiv (G : IncreasingFiltration R) (i : ℤ) :
     G.toDecreasing.gradedPiece i ≃ₗ[R] G.gradedPiece (-i) :=
@@ -429,6 +478,7 @@ def toDecreasingGradedPieceEquiv (G : IncreasingFiltration R) (i : ℤ) :
     ext y; refine ⟨fun ⟨x, hx⟩ ↦ ⟨G.castPiece (by omega) x, (hcast x).symm.trans hx⟩,
       fun ⟨x, hx⟩ ↦ ⟨G.castPiece (by omega) x, ?_⟩⟩
     rw [hcast, castPiece_castPiece, castPiece_refl]; exact hx)
+
 @[simp, grind =] theorem toDecreasingGradedPieceEquiv_mk (G : IncreasingFiltration R) (i : ℤ)
     (x : G.piece (-i)) :
     G.toDecreasingGradedPieceEquiv i (G.toDecreasing.gradedMk i x) = G.gradedMk (-i) x := rfl
@@ -442,12 +492,15 @@ variable {R : Type u} [CommRing R]
 def toIncreasing (F : DecreasingFiltration R) : IncreasingFiltration R where
   piece i := F.piece (-i)
   step i := (F.step (-(i + 1))).comp (F.castPiece (by omega)).toLinearMap
+
 @[simp, grind =] theorem toIncreasing_step_apply (F : DecreasingFiltration R) (i : ℤ)
     (x : F.piece (-i)) :
     F.toIncreasing.step i x = F.step (-(i + 1)) (F.castPiece (by omega) x) := rfl
+
 @[simp] theorem toIncreasing_castPiece (F : DecreasingFiltration R) {a b : ℤ} (h : a = b)
     (x : F.piece (-a)) :
     F.toIncreasing.castPiece h x = F.castPiece (congrArg Neg.neg h) x := by subst h; rfl
+
 /-- Sign reversal identifies `F.toIncreasing.gradedPiece i` with `F.gradedPiece (-i)`. -/
 def toIncreasingGradedPieceEquiv (F : DecreasingFiltration R) (i : ℤ) :
     F.toIncreasing.gradedPiece i ≃ₗ[R] F.gradedPiece (-i) :=
@@ -460,9 +513,11 @@ def toIncreasingGradedPieceEquiv (F : DecreasingFiltration R) (i : ℤ) :
     ext y; refine ⟨fun ⟨x, hx⟩ ↦ ⟨F.castPiece (by omega) x, (hcast x).symm.trans hx⟩,
       fun ⟨x, hx⟩ ↦ ⟨F.castPiece (by omega) x, ?_⟩⟩
     rw [hcast, castPiece_castPiece, castPiece_refl]; exact hx)
+
 @[simp, grind =] theorem toIncreasingGradedPieceEquiv_mk (F : DecreasingFiltration R) (i : ℤ)
     (x : F.piece (-i)) :
     F.toIncreasingGradedPieceEquiv i (F.toIncreasing.gradedMk i x) = F.gradedMk (-i) x := rfl
+
 /-- Double sign reversal on a decreasing filtration identifies degree-`i` pieces canonically. -/
 def toIncreasingToDecreasingPieceEquiv (F : DecreasingFiltration R) (i : ℤ) :
     F.toIncreasing.toDecreasing.piece i ≃ₗ[R] F.piece i := F.castPiece (neg_neg i)
@@ -508,6 +563,7 @@ namespace FilteredLinearMap
 def id (F : DecreasingFiltration R) : FilteredLinearMap F F where
   map _ := LinearMap.id; underlyingMap := LinearMap.id
   map_step _ _ := rfl; underlyingMap_toUnderlying _ _ := rfl
+
 /-- Composition of filtered linear maps. -/
 def comp {F₁ F₂ F₃ : DecreasingFiltration R} (g : FilteredLinearMap F₂ F₃)
     (f : FilteredLinearMap F₁ F₂) : FilteredLinearMap F₁ F₃ where
@@ -517,11 +573,14 @@ def comp {F₁ F₂ F₃ : DecreasingFiltration R} (g : FilteredLinearMap F₂ F
 
 @[simp] theorem id_map (F : DecreasingFiltration R) (i : ℤ) (x : F.piece i) :
     (id F).map i x = x := rfl
+
 @[simp] theorem id_underlyingMap (F : DecreasingFiltration R) (x : F.underlying) :
     (id F).underlyingMap x = x := rfl
+
 @[simp] theorem comp_map {F₁ F₂ F₃ : DecreasingFiltration R} (g : FilteredLinearMap F₂ F₃)
     (f : FilteredLinearMap F₁ F₂) (i : ℤ) (x : F₁.piece i) :
     (g.comp f).map i x = g.map i (f.map i x) := rfl
+
 @[simp] theorem comp_underlyingMap {F₁ F₂ F₃ : DecreasingFiltration R}
     (g : FilteredLinearMap F₂ F₃) (f : FilteredLinearMap F₁ F₂) (x : F₁.underlying) :
     (g.comp f).underlyingMap x = g.underlyingMap (f.underlyingMap x) := rfl
@@ -531,6 +590,7 @@ variable {F₁ F₂ : DecreasingFiltration R}
 @[simp, grind =] theorem map_castPiece (f : FilteredLinearMap F₁ F₂) {i j : ℤ} (h : i = j)
     (x : F₁.piece i) :
     f.map j (F₁.castPiece h x) = F₂.castPiece h (f.map i x) := by subst h; rfl
+
 @[simp, grind =] theorem map_stepIter (f : FilteredLinearMap F₁ F₂) (n : ℕ) (i : ℤ)
     (x : F₁.piece (i + n)) :
     f.map i (F₁.stepIter n i x) = F₂.stepIter n i (f.map (i + n) x) := by
@@ -538,6 +598,7 @@ variable {F₁ F₂ : DecreasingFiltration R}
   | zero =>
       rw [DecreasingFiltration.stepIter_zero, DecreasingFiltration.stepIter_zero, map_castPiece]
   | succ n ih => rw [DecreasingFiltration.stepIter_succ, ih, map_step, map_castPiece]; rfl
+
 @[simp, grind =] theorem map_stepLe (f : FilteredLinearMap F₁ F₂) {a b : ℤ} (h : a ≤ b)
     (x : F₁.piece b) : f.map a (F₁.stepLe h x) = F₂.stepLe h (f.map b x) := by
   simp [DecreasingFiltration.stepLe]
@@ -548,6 +609,7 @@ def gradedMap (f : FilteredLinearMap F₁ F₂) (i : ℤ) :
     F₁.gradedPiece i →ₗ[R] F₂.gradedPiece i :=
   Submodule.mapQ (LinearMap.range (F₁.step i)) (LinearMap.range (F₂.step i)) (f.map i)
     (by rintro _ ⟨x, rfl⟩; exact ⟨f.map (i + 1) x, (f.map_step i x).symm⟩)
+
 @[simp, grind =] theorem gradedMap_mk (f : FilteredLinearMap F₁ F₂) (i : ℤ)
     (x : F₁.piece i) :
     f.gradedMap i (F₁.gradedMk i x) = F₂.gradedMk i (f.map i x) := rfl
@@ -559,6 +621,7 @@ def quotientMap (f : FilteredLinearMap F₁ F₂) (i : ℤ) :
   Submodule.mapQ (LinearMap.range (F₁.toUnderlying i)) (LinearMap.range (F₂.toUnderlying i))
     f.underlyingMap (by
       rintro _ ⟨x, rfl⟩; exact ⟨f.map i x, (f.underlyingMap_toUnderlying i x).symm⟩)
+
 @[simp, grind =] theorem quotientMap_mk (f : FilteredLinearMap F₁ F₂) (i : ℤ)
     (x : F₁.underlying) :
     f.quotientMap i (F₁.quotientMk i x) = F₂.quotientMk i (f.underlyingMap x) := rfl
@@ -569,6 +632,7 @@ def pieceQuotientMap (f : FilteredLinearMap F₁ F₂) {a b : ℤ} (h : a ≤ b)
     F₁.pieceQuotient a b h →ₗ[R] F₂.pieceQuotient a b h :=
   Submodule.mapQ (LinearMap.range (F₁.stepLe h)) (LinearMap.range (F₂.stepLe h)) (f.map a)
     (by rintro _ ⟨x, rfl⟩; exact ⟨f.map b x, (f.map_stepLe h x).symm⟩)
+
 @[simp, grind =] theorem pieceQuotientMap_mk (f : FilteredLinearMap F₁ F₂) {a b : ℤ}
     (h : a ≤ b) (x : F₁.piece a) :
     f.pieceQuotientMap h (F₁.pieceQuotientMk h x) = F₂.pieceQuotientMk h (f.map a x) := rfl
@@ -583,8 +647,10 @@ def twist (f : FilteredLinearMap F₁ F₂) (k : ℤ) :
       F₂.step (i + k) (F₂.castPiece (Int.add_right_comm i 1 k) (f.map ((i + 1) + k) x))
     rw [map_step, map_castPiece]
   underlyingMap_toUnderlying i x := f.underlyingMap_toUnderlying (i + k) x
+
 @[simp, grind =] theorem twist_map_apply (f : FilteredLinearMap F₁ F₂) (k i : ℤ)
     (x : F₁.piece (i + k)) : (f.twist k).map i x = f.map (i + k) x := rfl
+
 @[simp, grind =] theorem twist_underlyingMap (f : FilteredLinearMap F₁ F₂) (k : ℤ) :
     (f.twist k).underlyingMap = f.underlyingMap := rfl
 
@@ -592,6 +658,7 @@ private theorem pieceQuotientProj_le (F : DecreasingFiltration R) {a b : ℤ} (h
     LinearMap.range (F.stepLe (by omega : a ≤ b + 1)) ≤ LinearMap.range (F.stepLe hab) := by
   rintro _ ⟨y, rfl⟩; exact ⟨F.step b y,
     by rw [← F.stepLe_add_one b y, F.stepLe_trans hab (by omega : b ≤ b + 1)]⟩
+
 private def pieceQuotientIncl (F : DecreasingFiltration R) {a b : ℤ} (hab : a ≤ b) :
     F.gradedPiece b →ₗ[R] F.pieceQuotient a (b + 1) (by omega : a ≤ b + 1) :=
   (LinearMap.range (F.step b)).liftQ
@@ -599,9 +666,11 @@ private def pieceQuotientIncl (F : DecreasingFiltration R) {a b : ℤ} (hab : a 
       rintro _ ⟨y, rfl⟩; rw [LinearMap.mem_ker, LinearMap.comp_apply, ← F.stepLe_add_one b y,
         F.stepLe_trans hab (by omega : b ≤ b + 1)]
       exact (Submodule.Quotient.mk_eq_zero _).mpr ⟨y, rfl⟩)
+
 private def pieceQuotientProj (F : DecreasingFiltration R) {a b : ℤ} (hab : a ≤ b) :
     F.pieceQuotient a (b + 1) (by omega : a ≤ b + 1) →ₗ[R] F.pieceQuotient a b hab :=
   Submodule.factor (pieceQuotientProj_le F hab)
+
 private theorem pieceQuotientIncl_injective (F : DecreasingFiltration R) {a b : ℤ} (hab : a ≤ b)
     (hinj : Function.Injective (F.stepLe hab)) : Function.Injective (pieceQuotientIncl F hab) := by
   rw [injective_iff_map_eq_zero]; intro z hz; obtain ⟨x, rfl⟩ := F.gradedMk_surjective b z
@@ -610,6 +679,7 @@ private theorem pieceQuotientIncl_injective (F : DecreasingFiltration R) {a b : 
   have hy' : F.stepLe hab (F.step b y) = F.stepLe hab x := by
     rw [← F.stepLe_add_one b y, F.stepLe_trans hab (by omega : b ≤ b + 1)]; exact hy
   exact (F.gradedMk_eq_zero_iff b x).mpr ⟨y, hinj hy'⟩
+
 private theorem exact_pieceQuotientIncl_proj (F : DecreasingFiltration R) {a b : ℤ}
     (hab : a ≤ b) :
     Function.Exact (pieceQuotientIncl F hab) (pieceQuotientProj F hab) := by
@@ -934,6 +1004,7 @@ def squareToPullback (ι₁ : M₀ →ₗ[R] M) (ι₂ : F₀ →ₗ[R] F)
   toFun x := ⟨(ι₁ x, f₀ x), DFunLike.congr_fun hcomm x⟩
   map_add' x y := by ext <;> simp
   map_smul' r x := by ext <;> simp
+
 @[simp, grind =] theorem squareToPullback_apply (ι₁ : M₀ →ₗ[R] M)
     (ι₂ : F₀ →ₗ[R] F) (f₀ : M₀ →ₗ[R] F₀) (f : M →ₗ[R] F)
     (hcomm : f.comp ι₁ = ι₂.comp f₀) (x : M₀) :
@@ -947,6 +1018,7 @@ def squareQuotientMap (ι₁ : M₀ →ₗ[R] M) (ι₂ : F₀ →ₗ[R] F)
     (M ⧸ LinearMap.range ι₁) →ₗ[R] (F ⧸ LinearMap.range ι₂) :=
   Submodule.mapQ (LinearMap.range ι₁) (LinearMap.range ι₂) f
     (by rintro _ ⟨x, rfl⟩; exact ⟨f₀ x, (DFunLike.congr_fun hcomm x).symm⟩)
+
 @[simp, grind =] theorem squareQuotientMap_mk (ι₁ : M₀ →ₗ[R] M)
     (ι₂ : F₀ →ₗ[R] F) (f₀ : M₀ →ₗ[R] F₀) (f : M →ₗ[R] F)
     (hcomm : f.comp ι₁ = ι₂.comp f₀) (m : M) :
@@ -1030,6 +1102,7 @@ noncomputable def pullbackEquivOfQuotientBijective (f : FilteredLinearMap F₁ F
     ((LinearMap.isPullback_iff_quotient_injective (F₁.toUnderlying i) (F₂.toUnderlying i)
       (f.map i) f.underlyingMap (LinearMap.ext fun x ↦ f.underlyingMap_toUnderlying i x)
       hi₁ hi₂).mpr hq.1)
+
 @[simp, grind =] theorem pullbackEquivOfQuotientBijective_apply (f : FilteredLinearMap F₁ F₂)
     (i : ℤ) (hi₁ : Function.Injective (F₁.toUnderlying i))
     (hi₂ : Function.Injective (F₂.toUnderlying i)) (hq : Function.Bijective (f.quotientMap i))
@@ -1057,6 +1130,7 @@ noncomputable def pullbackEquivOfGradedBijective (f : FilteredLinearMap F₁ F�
           LinearMap.ext fun x ↦ (F₂.toUnderlying_stepLe h x).symm
         rw [hc]; exact ha₂.1.comp (F₂.stepLe_injective h hstep₂))
     (f.bijective_quotientMap_of_gradedMap_bijective h ha₁ ha₂ hstep₁ hstep₂ hgr)
+
 @[simp, grind =] theorem pullbackEquivOfGradedBijective_apply (f : FilteredLinearMap F₁ F₂)
     {a b : ℤ} (h : a ≤ b) (ha₁ : Function.Bijective (F₁.toUnderlying a))
     (ha₂ : Function.Bijective (F₂.toUnderlying a))

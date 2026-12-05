@@ -704,16 +704,20 @@ def gl2ShearRat : GL (Fin 2) ℚ :=
 /-- Underlying $2 \times 2$ rational matrix of `gl2ShearRat`. -/
 @[simp, grind =] lemma coe_gl2ShearRat :
     (gl2ShearRat : Matrix (Fin 2) (Fin 2) ℚ) = Matrix.of ![![1, 1], ![0, 1]] := rfl
+
 private def gl2SplitDiagRat : GL (Fin 2) ℚ :=
   ⟨Matrix.of ![![2, 0], ![0, 1]], Matrix.of ![![2⁻¹, 0], ![0, 1]],
     mkGL2CommRing_check (by norm_num) (by ring) (by ring) (by ring),
     mkGL2CommRing_check (by norm_num) (by ring) (by ring) (by ring)⟩
+
 private def gl2RotRat : GL (Fin 2) ℚ :=
   ⟨Matrix.of ![![0, -1], ![1, 0]], Matrix.of ![![0, 1], ![-1, 0]],
     mkGL2CommRing_check (by ring) (by ring) (by ring) (by ring),
     mkGL2CommRing_check (by ring) (by ring) (by ring) (by ring)⟩
+
 private lemma isGL2CentralScalar_one_rat : IsGL2CentralScalar (1 : GL (Fin 2) ℚ) :=
   ⟨1, (map_one _).symm⟩
+
 private lemma isGL2ParabolicNoncentral_shear_rat : IsGL2ParabolicNoncentral gl2ShearRat := by
   refine ⟨fun ⟨z, hz⟩ ↦ ?_, 1,
     by rw [Matrix.trace_fin_two]; change (1 : ℚ) + 1 = 2 * 1; ring,
@@ -723,10 +727,12 @@ private lemma isGL2ParabolicNoncentral_shear_rat : IsGL2ParabolicNoncentral gl2S
   rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
     Matrix.diagonal_apply_ne _ (by decide : (0 : Fin 2) ≠ 1)] at h01
   simp [gl2ShearRat] at h01
+
 private lemma isGL2SplitHyperbolic_splitDiag_rat : IsGL2SplitHyperbolic gl2SplitDiagRat :=
   ⟨2, 1, by norm_num,
     by rw [Matrix.trace_fin_two]; change (2 : ℚ) + 1 = 2 + 1; rfl,
     by rw [Matrix.det_fin_two]; change (2 : ℚ) * 1 - 0 * 0 = 2 * 1; ring⟩
+
 private lemma isGL2IrreducibleElliptic_rot_rat : IsGL2IrreducibleElliptic gl2RotRat := by
   intro x hx
   have htr : Matrix.trace (gl2RotRat : Matrix (Fin 2) (Fin 2) ℚ) = 0 := by
@@ -751,25 +757,32 @@ theorem exists_not_isGL2ProjectivelyConjugate_rat :
 /-- Concrete witness over $\mathbb{Q}$ for `IsGL2CentralScalar`. -/
 theorem exists_isGL2CentralScalar_rat : ∃ γ : GL (Fin 2) ℚ, IsGL2CentralScalar γ :=
   ⟨1, isGL2CentralScalar_one_rat⟩
+
 /-- Concrete negative witness over $\mathbb{Q}$ for `IsGL2CentralScalar`. -/
 theorem exists_not_isGL2CentralScalar_rat : ∃ γ : GL (Fin 2) ℚ, ¬ IsGL2CentralScalar γ :=
   ⟨gl2ShearRat, isGL2ParabolicNoncentral_shear_rat.1⟩
+
 /-- Concrete witness over $\mathbb{Q}$ for `IsGL2ParabolicNoncentral`. -/
 theorem exists_isGL2ParabolicNoncentral_rat : ∃ γ : GL (Fin 2) ℚ, IsGL2ParabolicNoncentral γ :=
   ⟨gl2ShearRat, isGL2ParabolicNoncentral_shear_rat⟩
+
 /-- Concrete negative witness over $\mathbb{Q}$ for `IsGL2ParabolicNoncentral`. -/
 theorem exists_not_isGL2ParabolicNoncentral_rat :
     ∃ γ : GL (Fin 2) ℚ, ¬ IsGL2ParabolicNoncentral γ := ⟨1, fun h ↦ h.1 isGL2CentralScalar_one_rat⟩
+
 /-- Concrete witness over $\mathbb{Q}$ for `IsGL2SplitHyperbolic`. -/
 theorem exists_isGL2SplitHyperbolic_rat : ∃ γ : GL (Fin 2) ℚ, IsGL2SplitHyperbolic γ :=
   ⟨gl2SplitDiagRat, isGL2SplitHyperbolic_splitDiag_rat⟩
+
 /-- Concrete negative witness over $\mathbb{Q}$ for `IsGL2SplitHyperbolic`. -/
 theorem exists_not_isGL2SplitHyperbolic_rat : ∃ γ : GL (Fin 2) ℚ, ¬ IsGL2SplitHyperbolic γ :=
   ⟨1, Set.disjoint_left.mp disjoint_isGL2CentralScalar_isGL2SplitHyperbolic
     isGL2CentralScalar_one_rat⟩
+
 /-- Concrete witness over $\mathbb{Q}$ for `IsGL2IrreducibleElliptic`. -/
 theorem exists_isGL2IrreducibleElliptic_rat : ∃ γ : GL (Fin 2) ℚ, IsGL2IrreducibleElliptic γ :=
   ⟨gl2RotRat, isGL2IrreducibleElliptic_rot_rat⟩
+
 /-- Concrete negative witness over $\mathbb{Q}$ for `IsGL2IrreducibleElliptic`. -/
 theorem exists_not_isGL2IrreducibleElliptic_rat :
     ∃ γ : GL (Fin 2) ℚ, ¬ IsGL2IrreducibleElliptic γ :=
@@ -808,6 +821,7 @@ def gl2IwahoriUpperSubgroup (pIdeal : Ideal 𝒪) : Subgroup (GL (Fin 2) 𝒪) w
         a.val 1 1 * (↑a.det⁻¹ : 𝒪) * h10 - a.val 1 0 * (↑a.det⁻¹ : 𝒪) * h11
     change (a⁻¹ : GL (Fin 2) 𝒪).val 1 0 ∈ pIdeal
     rw [hisu]; exact pIdeal.mul_mem_right _ (pIdeal.neg_mem ha)
+
 /-- Definitional carrier equality for `gl2IwahoriUpperSubgroup`. -/
 lemma gl2IwahoriUpperSubgroup_def (pIdeal : Ideal 𝒪) :
     (gl2IwahoriUpperSubgroup pIdeal : Set (GL (Fin 2) 𝒪)) =
@@ -968,6 +982,7 @@ lemma matchesSimilarityClass_def {V C : Type*} (S_sq S_ps : Finset V)
 theorem exists_matchesSimilarityClass :
     ∃ M : Set (ℤ × ℤ), MatchesSimilarityClass ({0} : Finset ℤ) ({1} : Finset ℤ) M M M 0 :=
   ⟨Set.univ, ⟨fun _ _ ↦ trivial, fun _ _ ↦ trivial, fun _ _ _ ↦ trivial⟩⟩
+
 /-- Concrete negative witness over $\mathbb{Z}$ for `MatchesSimilarityClass`. -/
 theorem exists_not_matchesSimilarityClass :
     ∃ M : Set (ℤ × ℤ), ¬ MatchesSimilarityClass ({0} : Finset ℤ) ({1} : Finset ℤ) M M M 0 :=

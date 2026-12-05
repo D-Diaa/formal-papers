@@ -78,8 +78,11 @@ theorem swap_def (o : MisereOutcome) :
   cases o <;> rfl
 
 @[simp] theorem swap_L : MisereOutcome.L.swap = .R := by rfl
+
 @[simp] theorem swap_R : MisereOutcome.R.swap = .L := by rfl
+
 @[simp] theorem swap_N : MisereOutcome.N.swap = .N := by rfl
+
 @[simp] theorem swap_P : MisereOutcome.P.swap = .P := by rfl
 
 /-- `MisereOutcome.swap` is an involution. -/
@@ -115,13 +118,19 @@ theorem leftWinsR_def (o : MisereOutcome) :
   cases o <;> rfl
 
 @[simp] theorem leftWinsL_L : MisereOutcome.L.leftWinsL := by unfold leftWinsL; trivial
+
 @[simp] theorem not_leftWinsL_R : ¬ MisereOutcome.R.leftWinsL := by unfold leftWinsL; exact id
+
 @[simp] theorem leftWinsL_N : MisereOutcome.N.leftWinsL := by unfold leftWinsL; trivial
+
 @[simp] theorem not_leftWinsL_P : ¬ MisereOutcome.P.leftWinsL := by unfold leftWinsL; exact id
 
 @[simp] theorem leftWinsR_L : MisereOutcome.L.leftWinsR := by unfold leftWinsR; trivial
+
 @[simp] theorem not_leftWinsR_R : ¬ MisereOutcome.R.leftWinsR := by unfold leftWinsR; exact id
+
 @[simp] theorem not_leftWinsR_N : ¬ MisereOutcome.N.leftWinsR := by unfold leftWinsR; exact id
+
 @[simp] theorem leftWinsR_P : MisereOutcome.P.leftWinsR := by unfold leftWinsR; trivial
 
 /-- Decidability of `MisereOutcome.leftWinsL`. -/
@@ -186,19 +195,33 @@ instance instBoundedOrder : BoundedOrder MisereOutcome where
   bot_le o := by cases o <;> simp [le_iff]
 
 @[simp] theorem top_eq : (⊤ : MisereOutcome) = .L := by rfl
+
 @[simp] theorem bot_eq : (⊥ : MisereOutcome) = .R := by rfl
+
 @[simp] theorem le_L (o : MisereOutcome) : o ≤ .L := by cases o <;> simp [le_iff]
+
 @[simp] theorem R_le (o : MisereOutcome) : .R ≤ o := by cases o <;> simp [le_iff]
+
 @[simp] theorem L_le_iff {o : MisereOutcome} : .L ≤ o ↔ o = .L := by cases o <;> simp [le_iff]
+
 @[simp] theorem le_R_iff {o : MisereOutcome} : o ≤ .R ↔ o = .R := by cases o <;> simp [le_iff]
+
 @[simp] theorem not_N_le_P : ¬ (MisereOutcome.N ≤ .P) := by simp [le_iff]
+
 @[simp] theorem not_P_le_N : ¬ (MisereOutcome.P ≤ .N) := by simp [le_iff]
+
 @[simp] theorem R_lt_N : MisereOutcome.R < .N := by simp [lt_iff_le_not_ge]
+
 @[simp] theorem R_lt_P : MisereOutcome.R < .P := by simp [lt_iff_le_not_ge]
+
 @[simp] theorem R_lt_L : MisereOutcome.R < .L := by simp [lt_iff_le_not_ge]
+
 @[simp] theorem N_lt_L : MisereOutcome.N < .L := by simp [lt_iff_le_not_ge]
+
 @[simp] theorem P_lt_L : MisereOutcome.P < .L := by simp [lt_iff_le_not_ge]
+
 @[simp] theorem not_N_lt_P : ¬ (MisereOutcome.N < .P) := fun h ↦ not_N_le_P h.le
+
 @[simp] theorem not_P_lt_N : ¬ (MisereOutcome.P < .N) := fun h ↦ not_P_le_N h.le
 
 @[simp] theorem swap_le_swap_iff {o₁ o₂ : MisereOutcome} : o₁.swap ≤ o₂.swap ↔ o₂ ≤ o₁ := by
@@ -418,6 +441,7 @@ theorem Relabelling.misereOutcome_eq {x y : PGame.{u}} (r : Relabelling x y) :
   misereOutcome_eq_iff.mpr ⟨r.misereWinsLeftFirst_iff, r.misereWinsRightFirst_iff⟩
 
 @[simp] theorem misereOutcome_zero : (0 : PGame.{u}).misereOutcome = .N := by simp
+
 @[simp] theorem misereOutcome_one : (1 : PGame.{u}).misereOutcome = .R := by simp
 
 /-- The unit negative pre-game `-1` has misère outcome `L`. -/

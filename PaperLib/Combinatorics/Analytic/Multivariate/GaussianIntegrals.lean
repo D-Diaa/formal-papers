@@ -85,6 +85,7 @@ private lemma dot_mulVec_left {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (y w : 
     dotProduct (A.mulVec y) w = dotProduct y (A.transpose.mulVec w) := by
   rw [Matrix.dotProduct_mulVec y A.transpose w, ← Matrix.mulVec_transpose A.transpose y,
     Matrix.transpose_transpose]
+
 private lemma integral_mulVec_det {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {A : Matrix (Fin d) (Fin d) ℝ} (hA : IsUnit A.det) {s : Set (Fin d → ℝ)} (hs : MeasurableSet s)
     (g : (Fin d → ℝ) → E) :
@@ -99,13 +100,16 @@ private lemma integral_mulVec_det {d : ℕ} {E : Type*} [NormedAddCommGroup E] [
   change ∫ x in L '' s, g x = _
   rw [integral_image_eq_integral_abs_det_fderiv_smul volume hs
     (fun _ _ ↦ L.hasFDerivAt.hasFDerivWithinAt) hinj g, hdet]; rfl
+
 private noncomputable def quadFormℂ {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (z : Fin d → ℂ) : ℂ :=
   ∑ j : Fin d, ∑ k : Fin d, (H j k : ℂ) * z j * z k
+
 private lemma ofReal_dot_mulVec {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (x : Fin d → ℝ) :
     ((dotProduct x (H.mulVec x) : ℝ) : ℂ) = quadFormℂ H (fun j ↦ (x j : ℂ)) := by
   simp only [quadFormℂ, dotProduct, Matrix.mulVec, Complex.ofReal_sum, Complex.ofReal_mul,
     Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma int_sum' {α ι E : Type*} [MeasurableSpace α] [NormedAddCommGroup E] {μ : Measure α}
     (s : Finset ι) {f : ι → α → E} (hf : ∀ i ∈ s, Integrable (f i) μ) :
     Integrable (fun x ↦ ∑ i ∈ s, f i x) μ := by
@@ -115,6 +119,7 @@ private lemma int_sum' {α ι E : Type*} [MeasurableSpace α] [NormedAddCommGrou
   | insert a t hat ih =>
     simp_rw [Finset.sum_insert hat]
     exact (hf a (by simp)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma integral_sum' {α ι E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     [NormedSpace ℝ E] {μ : Measure α} (s : Finset ι) {f : ι → α → E}
     (hf : ∀ i ∈ s, Integrable (f i) μ) : (∫ x, (∑ i ∈ s, f i x) ∂μ) = ∑ i ∈ s, ∫ x, f i x ∂μ := by
@@ -124,6 +129,7 @@ private lemma integral_sum' {α ι E : Type*} [MeasurableSpace α] [NormedAddCom
   | insert a t hat ih =>
     have hft : ∀ i ∈ t, Integrable (f i) μ := fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     simp_rw [Finset.sum_insert hat]; rw [integral_add (hf a (by simp)) (int_sum' t hft), ih hft]
+
 private lemma cont_sum' {X ι R : Type*} [TopologicalSpace X] [AddCommMonoid R] [TopologicalSpace R]
     [ContinuousAdd R] (s : Finset ι) {f : ι → X → R} (hf : ∀ i ∈ s, Continuous (f i)) :
     Continuous (fun x ↦ ∑ i ∈ s, f i x) := by
@@ -133,6 +139,7 @@ private lemma cont_sum' {X ι R : Type*} [TopologicalSpace X] [AddCommMonoid R] 
   | insert a t hat ih =>
     simp_rw [Finset.sum_insert hat]
     exact (hf a (by simp)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma cont_prod' {X ι R : Type*} [TopologicalSpace X] [CommMonoid R] [TopologicalSpace R]
     [ContinuousMul R] (s : Finset ι) {f : ι → X → R} (hf : ∀ i ∈ s, Continuous (f i)) :
     Continuous (fun x ↦ ∏ i ∈ s, f i x) := by
@@ -170,6 +177,7 @@ theorem equicorrelatedInv_def (d : ℕ) :
 @[simp, grind =] theorem equicorrelatedInv_apply (d : ℕ) (j k : Fin d) :
     equicorrelatedInv d j k = 6 * ((if j = k then 1 else 0) - 1 / ((d : ℝ) + 2)) := by
   simp [equicorrelatedInv_def, Matrix.one_apply]
+
 private lemma dot_smul_allOnes (d : ℕ) (a c : ℝ) (u : Fin d → ℝ) :
     dotProduct u ((a • (1 + c • Matrix.of (fun (_ _ : Fin d) ↦ (1 : ℝ)))).mulVec u) =
       a * ((∑ j : Fin d, u j ^ 2) + c * (∑ j : Fin d, u j) ^ 2) := by
@@ -537,6 +545,7 @@ theorem gaussianOrthantIntegral_diag_congr {d : ℕ} {H : Matrix (Fin d) (Fin d)
       Real.sqrt_mul (sq_nonneg D.det), Real.sqrt_sq hDdet_pos.le]
   change (1 / Real.sqrt R.det) * gaussianOrthantIntegral R⁻¹ = _
   rw [hint_eq, hRdet]; field_simp [hDdet_pos.ne', Real.sqrt_ne_zero'.mpr hH.det_pos]
+
 private noncomputable def rubenK (d : ℕ) (u : ℝ) (v : Fin d → ℝ) : ℝ :=
   Real.exp (-(((d : ℝ) + 2) / 2) * (u + (Real.sqrt 6 / ((d : ℝ) + 2)) * ∑ j : Fin d, v j) ^ 2) *
     Real.exp (-(dotProduct v ((Matrix.equicorrelatedInv d).mulVec v)) / 2)
@@ -630,11 +639,14 @@ namespace Complex
 /-- Coordinatewise imaginary pole shift $t_C(s)_j = s_j + \mathbf{1}_{j \in C} \, i$. -/
 def poleShift {d : ℕ} (C : Finset (Fin d)) (s : Fin d → ℝ) (j : Fin d) : ℂ :=
   (s j : ℂ) + if j ∈ C then Complex.I else 0
+
 /-- Unfolding definition of `Complex.poleShift`. -/
 theorem poleShift_def {d : ℕ} (C : Finset (Fin d)) (s : Fin d → ℝ) (j : Fin d) :
     poleShift C s j = (s j : ℂ) + if j ∈ C then Complex.I else 0 := by rfl
+
 @[simp, grind =] theorem poleShift_apply {d : ℕ} (C : Finset (Fin d)) (s : Fin d → ℝ) (j : Fin d) :
     poleShift C s j = (s j : ℂ) + if j ∈ C then Complex.I else 0 := by rfl
+
 /-- On the empty critical set, `Complex.poleShift ∅ s j` equals `(s j : ℂ)`. -/
 theorem poleShift_empty {d : ℕ} (s : Fin d → ℝ) (j : Fin d) :
     poleShift ∅ s j = (s j : ℂ) := by simp
@@ -684,26 +696,34 @@ namespace Matrix.PosDef
 
 private noncomputable def padC {d : ℕ} (C : Finset (Fin d)) (u : C → ℝ) (k : Fin d) : ℝ :=
   if hk : k ∈ C then u ⟨k, hk⟩ else 0
+
 private noncomputable def prodP {d : ℕ} (C : Finset (Fin d)) (L : List (Fin d))
     (s : Fin d → ℝ) : ℂ := (L.map (Complex.poleShift C s)).prod
+
 private noncomputable def denomP {d : ℕ} (C : Finset (Fin d)) (s : Fin d → ℝ) : ℂ :=
   ∏ j ∈ C, ((s j : ℂ) + Complex.I)
+
 private noncomputable def orthG {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (C : Finset (Fin d))
     (u : C → ℝ) : ℝ :=
   Real.exp (-(dotProduct u ((H⁻¹.submatrix Subtype.val Subtype.val).mulVec u)) / 2)
+
 private noncomputable def wickEval {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (C : Finset (Fin d))
     (L : List (Fin d)) (u : C → ℝ) : ℂ :=
   MvPolynomial.eval (fun j ↦ ((H⁻¹.mulVec (padC C u) j : ℝ) : ℂ)) (Matrix.wickListPoly H⁻¹ L)
+
 private lemma cont_pole {d : ℕ} (C : Finset (Fin d)) (j : Fin d) :
     Continuous (fun s : Fin d → ℝ ↦ Complex.poleShift C s j) :=
   (Complex.continuous_ofReal.comp (continuous_apply j)).add continuous_const
+
 private lemma cont_padC {d : ℕ} (C : Finset (Fin d)) (j : Fin d) :
     Continuous (fun u : C → ℝ ↦ padC C u j) := by
   by_cases hj : j ∈ C
   · simpa [padC, hj] using continuous_apply (⟨j, hj⟩ : C)
   · simpa [padC, hj] using continuous_const
+
 private lemma cont_prodP {d : ℕ} (C : Finset (Fin d)) (L : List (Fin d)) : Continuous (prodP C L) :=
   by induction L with | nil => exact continuous_const | cons a tl ih => exact (cont_pole C a).mul ih
+
 private lemma prod_monomialList {d : ℕ} {R : Type*} [CommMonoid R] (z : Fin d → R)
     (m : Fin d →₀ ℕ) : ((Matrix.monomialIndexList m).map z).prod = ∏ j : Fin d, z j ^ (m j) := by
   rw [Matrix.monomialIndexList]
@@ -714,6 +734,7 @@ private lemma prod_monomialList {d : ℕ} {R : Type*} [CommMonoid R] (z : Fin d 
     | cons a tl ih => simp [List.flatMap_cons, List.map_append, List.prod_append,
         List.map_replicate, List.prod_replicate, ih]
   rw [haux, ← Fin.prod_univ_def]
+
 private lemma count_to_monomial {d : ℕ} {C : Finset (Fin d)} (L : List (Fin d)) :
     ∃ m : Fin d →₀ ℕ, ∀ s : Fin d → ℝ,
       ‖prodP C L s‖ = ∏ j : Fin d, ‖Complex.poleShift C s j‖ ^ (m j) := by
@@ -726,6 +747,7 @@ private lemma count_to_monomial {d : ℕ} {C : Finset (Fin d)} (L : List (Fin d)
     rw [mul_comm ‖Complex.poleShift C s a‖]; congr 1; rw [Finset.prod_eq_single a]; · simp
     · intro j _ hj; simp [hj.symm]
     · intro ha; exact absurd (Finset.mem_univ a) ha
+
 private lemma hasDerivAt_poleUpd {d : ℕ} (C : Finset (Fin d)) (s : Fin d → ℝ) (k m : Fin d) :
     HasDerivAt (fun x : ℝ ↦ Complex.poleShift C (Function.update s k x) m)
       (if m = k then (1 : ℂ) else 0) (s k) := by
@@ -735,6 +757,7 @@ private lemma hasDerivAt_poleUpd {d : ℕ} (C : Finset (Fin d)) (s : Fin d → �
   · simp only [hmk, ↓reduceIte, show (fun x ↦ Complex.poleShift C (Function.update s k x) m) =
       fun _ ↦ Complex.poleShift C s m by ext x; simp [Function.update_of_ne hmk]]
     exact hasDerivAt_const (s k) (Complex.poleShift C s m)
+
 private lemma hasDerivAt_prodP {d : ℕ} (C : Finset (Fin d)) (L : List (Fin d)) (s : Fin d → ℝ)
     (k : Fin d) : HasDerivAt (fun x : ℝ ↦ prodP C L (Function.update s k x))
       (∑ idx : Fin L.length,
@@ -754,6 +777,7 @@ private lemma hasDerivAt_prodP {d : ℕ} (C : Finset (Fin d)) (L : List (Fin d))
         (if (a :: tl).get idx = k then (1 : ℂ) else 0) * prodP C ((a :: tl).eraseIdx idx) s
     change (if a = k then (1 : ℂ) else 0) * prodP C tl s + Complex.poleShift C s a * _ = _
     rw [hsum, Finset.mul_sum]; exact congr_arg _ (Finset.sum_congr rfl fun _ _ ↦ by ring)
+
 private lemma posDef_lower {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hH : H.PosDef) :
     ∃ c > 0, ∀ s : Fin d → ℝ, c * ∑ j : Fin d, s j ^ 2 ≤ dotProduct s (H.mulVec s) := by
   let U : Matrix (Fin d) (Fin d) ℝ := hH.isHermitian.eigenvectorUnitary
@@ -826,6 +850,7 @@ theorem integrable_prod_norm_poleShift_pow_mul_exp {d : ℕ} {H : Matrix (Fin d)
     rw [show ∑ j : Fin d, -(c / 2) * s j ^ 2 = -(c * ∑ j : Fin d, s j ^ 2) / 2 by
       rw [← Finset.mul_sum]; ring]
     linarith [hbound s]
+
 private lemma integral_part_zero {d : ℕ} {f f' : (Fin d → ℝ) → ℂ} (k : Fin d)
     (hderiv : ∀ s : Fin d → ℝ, HasDerivAt (fun x : ℝ ↦ f (Function.update s k x)) (f' s) (s k))
     (hf : Integrable f) (hf' : Integrable f') : (∫ s : Fin d → ℝ, f' s) = 0 := by
@@ -859,16 +884,19 @@ private lemma integral_part_zero {d : ℕ} {f f' : (Fin d → ℝ) → ℂ} (k :
       have hsame : ins x y k = x := @Fin.insertNth_apply_same n (fun _ ↦ ℝ) k x y
       rw [hsame] at hd; simp_rw [hupd] at hd; exact hd
     rw [integral_congr_ae hae_zero, integral_zero]
+
 private noncomputable def kernP {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ)
     (C : Finset (Fin d)) (u : C → ℝ) (s : Fin d → ℝ) : ℂ :=
   Complex.exp (-(1 / 2 : ℂ) * quadFormℂ H (Complex.poleShift C s) +
     Complex.I * ∑ j : Fin d, (padC C u j : ℂ) * Complex.poleShift C s j)
+
 private lemma sum_coe_dot_ind {d : ℕ} (C : Finset (Fin d)) (u : C → ℝ) :
     ∑ j : C, u j = dotProduct (padC C u) (fun j ↦ if j ∈ C then 1 else 0) := by
   simp only [dotProduct, padC]
   rw [← Finset.sum_subset (Finset.subset_univ C), ← Finset.sum_coe_sort C]
   · exact Finset.sum_congr rfl fun j _ ↦ by simp [j.2]
   · intro j _ hj; simp [hj]
+
 private lemma kernP_exp_eq {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hH : H.PosDef)
     (C : Finset (Fin d)) (u : C → ℝ) (s : Fin d → ℝ) :
     let ind : Fin d → ℝ := fun j ↦ if j ∈ C then 1 else 0
@@ -917,6 +945,7 @@ private lemma kernP_exp_eq {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hH : H.Po
         Complex.I * ((∑ k : Fin d, (H j k : ℂ) * (ind k : ℂ)) * (s j : ℂ)) by ring]
     congr 2; rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring]
   push_cast; ring
+
 private lemma norm_kernP_eq {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hH : H.PosDef)
     (C : Finset (Fin d)) (u : C → ℝ) (s : Fin d → ℝ) :
     let ind : Fin d → ℝ := fun j ↦ if j ∈ C then 1 else 0
@@ -930,6 +959,7 @@ private lemma norm_kernP_eq {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hH : H.P
       rw [Complex.re_sum]; exact Finset.sum_eq_zero fun _ _ ↦ by simp [Complex.mul_re],
     add_zero, Complex.ofReal_re, show -(1 / 2 : ℂ) * ((dotProduct s (H.mulVec s) : ℝ) : ℂ) =
       ((-(dotProduct s (H.mulVec s)) / 2 : ℝ) : ℂ) by push_cast; ring, Complex.ofReal_re]; ring
+
 private lemma integral_kernP {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hH : H.PosDef)
     (C : Finset (Fin d)) (u : C → ℝ) :
     (∫ s : Fin d → ℝ, kernP H C u s) =
@@ -974,6 +1004,7 @@ private lemma integral_kernP {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hH : H.
       · intro k _ hk; simp [hk]
     · intro j _ hj; simp [hj]
   rw [hv_expand, hsub]; ring
+
 private lemma int_prodP_kernP {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ}
     (hH : H.PosDef) (C : Finset (Fin d)) (u : C → ℝ) (L : List (Fin d)) :
     Integrable (fun s : Fin d → ℝ ↦ prodP C L s * kernP H C u s) := by
@@ -987,6 +1018,7 @@ private lemma int_prodP_kernP {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ}
   refine ((hH.integrable_prod_norm_poleShift_pow_mul_exp C m).const_mul K).mono'
     hcont.aestronglyMeasurable (Eventually.of_forall fun s ↦ ?_)
   rw [norm_mul, norm_kernP_eq hH C u s, hm s]; exact le_of_eq (by ring)
+
 private lemma hasDerivAt_kernP {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hH : H.PosDef)
     (C : Finset (Fin d)) (u : C → ℝ) (s : Fin d → ℝ) (k : Fin d) :
     HasDerivAt (fun x : ℝ ↦ kernP H C u (Function.update s k x))
@@ -1030,6 +1062,7 @@ private lemma hasDerivAt_kernP {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hH : 
         Complex.I * (padC C u k : ℂ))) (s k) :=
     HasDerivAt.cexp (((hq.const_mul (-(1 / 2 : ℂ))).add (hl.const_mul Complex.I)))
   rw [Function.update_eq_self k s] at hexp; exact hexp.congr_deriv (by unfold kernP; ring)
+
 private lemma stein_wick {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hH : H.PosDef)
     (C : Finset (Fin d)) (u : C → ℝ) (L : List (Fin d)) :
     (∫ s : Fin d → ℝ, prodP C L s * kernP H C u s) =
@@ -1124,6 +1157,7 @@ private lemma stein_wick {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hH : H.PosD
       simp only [wickEval, invC, Matrix.wickListPoly_cons, map_add, map_mul, MvPolynomial.eval_C,
         MvPolynomial.eval_X, map_sum, mul_assoc]; rw [add_mul, Finset.sum_mul]
       exact congr_arg₂ (· + ·) (by ring) (Finset.sum_congr rfl fun _ _ ↦ by ring)
+
 private lemma laplace_pole1 (x : ℝ) : Complex.I / ((x : ℂ) + Complex.I) =
     ∫ u in Set.Ioi (0 : ℝ), Complex.exp (Complex.I * ((x : ℂ) + Complex.I) * (u : ℂ)) := by
   let α : ℂ := Complex.I * ((x : ℂ) + Complex.I)
@@ -1151,8 +1185,10 @@ private lemma laplace_pole1 (x : ℝ) : Complex.I / ((x : ℂ) + Complex.I) =
   change Complex.I / ((x : ℂ) + Complex.I) = ∫ u in Set.Ioi (0 : ℝ), f' u; rw [hftc]
   have hxI : (x : ℂ) + Complex.I ≠ 0 := fun h ↦ by have := congr_arg Complex.im h; simp at this
   simp only [α]; field_simp [hxI, Complex.I_ne_zero]; rw [Complex.I_sq]
+
 private noncomputable def jointK {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (C : Finset (Fin d))
     (L : List (Fin d)) (s : Fin d → ℝ) (u : C → ℝ) : ℂ := prodP C L s * kernP H C u s
+
 private lemma wickList_main {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ}
     (hH : H.PosDef) (C : Finset (Fin d)) (L : List (Fin d)) :
     Integrable (fun s : Fin d → ℝ ↦

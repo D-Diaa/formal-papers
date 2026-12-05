@@ -1346,11 +1346,13 @@ theorem separableSpace_iff_realEmbed_of_denselyOrdered {L : Type u}
     SeparableSpace L ↔ Nonempty (L ↪o ℝ) := by
   rw [← suslinProperty_separable_iff_realEmbed]
   exact ⟨fun hsep ↦ ⟨HasSuslinProperty.of_separableSpace L, hsep⟩, fun h ↦ h.2⟩
+
 /-- Every Suslin line admits no order embedding into $\mathbb{R}$. -/
 theorem isEmpty_realEmbed_of_isSuslinLine {L : Type u} [LinearOrder L] [TopologicalSpace L]
     (h : IsSuslinLine L) : IsEmpty (L ↪o ℝ) := by
   have : OrderTopology L := h.orderTopology
   exact ⟨fun f ↦ h.not_separableSpace (separableSpace_of_orderEmbedding_real f)⟩
+
 /-- On a densely ordered LOTS satisfying the Suslin property, being a Suslin line is equivalent
 to admitting no order embedding into $\mathbb{R}$. -/
 theorem isSuslinLine_iff_isEmpty_realEmbed {L : Type u}
@@ -1358,6 +1360,7 @@ theorem isSuslinLine_iff_isEmpty_realEmbed {L : Type u}
     (hS : HasSuslinProperty L) : IsSuslinLine L ↔ IsEmpty (L ↪o ℝ) := by
   rw [isSuslinLine_iff, ← not_nonempty_iff, ← separableSpace_iff_realEmbed_of_denselyOrdered]
   exact ⟨fun h ↦ h.2.2, fun hnot ↦ ⟨inferInstance, hS, hnot⟩⟩
+
 /-- Sharpness witness: the double-arrow order $\mathbb{R} \times_{\mathrm{lex}} \mathrm{Fin}\ 2$
 is separable in its order topology (with countable dense subset $\mathbb{Q} \times \{0\}$). -/
 theorem separableSpace_realProdLexFinTwo :
@@ -1385,6 +1388,7 @@ theorem separableSpace_realProdLexFinTwo :
   · obtain ⟨q, hxq, hqb⟩ := exists_rat_btwn h2
     exact ⟨toLex ((q : ℝ), 0), hsub ⟨hax.trans (Prod.Lex.lt_iff.mpr (Or.inl hxq)),
       Prod.Lex.lt_iff.mpr (Or.inl hqb)⟩, ⟨q, rfl⟩⟩
+
 /-- Sharpness witness: despite being separable with the Suslin property,
 $\mathbb{R} \times_{\mathrm{lex}} \mathrm{Fin}\ 2$ admits no order embedding into $\mathbb{R}$
 because it has uncountably many jumps $((r, 0), (r, 1))$. -/

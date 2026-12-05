@@ -433,8 +433,10 @@ lemma pgCross_def (X Y : Fin 3 → ℝ) :
     pgCross X Y = vec3 0 (X 0 * Y 2 - X 2 * Y 0) (X 0 * Y 1 - X 1 * Y 0) := rfl
 
 @[simp, grind =] lemma pgCross_zero (X Y : Fin 3 → ℝ) : pgCross X Y 0 = 0 := rfl
+
 @[simp, grind =] lemma pgCross_one (X Y : Fin 3 → ℝ) :
     pgCross X Y 1 = X 0 * Y 2 - X 2 * Y 0 := rfl
+
 @[simp, grind =] lemma pgCross_two (X Y : Fin 3 → ℝ) :
     pgCross X Y 2 = X 0 * Y 1 - X 1 * Y 0 := rfl
 
@@ -516,8 +518,10 @@ lemma pgMotion_def (a b c d e φ : ℝ) (X : Fin 3 → ℝ) :
 
 @[simp, grind =] lemma pgMotion_zero (a b c d e φ : ℝ) (X : Fin 3 → ℝ) :
     pgMotion a b c d e φ X 0 = a + X 0 := rfl
+
 @[simp, grind =] lemma pgMotion_one (a b c d e φ : ℝ) (X : Fin 3 → ℝ) :
     pgMotion a b c d e φ X 1 = b + c * X 0 + X 1 * Real.cosh φ + X 2 * Real.sinh φ := rfl
+
 @[simp, grind =] lemma pgMotion_two (a b c d e φ : ℝ) (X : Fin 3 → ℝ) :
     pgMotion a b c d e φ X 2 = d + e * X 0 + X 1 * Real.sinh φ + X 2 * Real.cosh φ := rfl
 

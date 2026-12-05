@@ -46,34 +46,42 @@ is a subsingleton for all `n ≠ 0`. -/
 def IsExceptional (E : C) : Prop :=
   Function.Bijective (LinearMap.toSpanSingleton k (E ⟶ E) (𝟙 E)) ∧
     ∀ ⦃n : ℤ⦄, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧)
+
 /-- Definitional equality expanding `IsExceptional k E`. -/
 theorem isExceptional_def (E : C) : IsExceptional k E = (Function.Bijective
     (LinearMap.toSpanSingleton k (E ⟶ E) (𝟙 E)) ∧ ∀ ⦃n : ℤ⦄, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧)) := rfl
+
 /-- Characterization of `IsExceptional k E`. -/
 @[grind =] theorem isExceptional_iff (E : C) : IsExceptional k E ↔ Function.Bijective
     (LinearMap.toSpanSingleton k (E ⟶ E) (𝟙 E)) ∧ ∀ ⦃n : ℤ⦄, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧) :=
   Iff.rfl
+
 /-- `E : Fin m → C` is an *exceptional collection* over `k` if each `E r` is exceptional over `k`
 and `E j ⟶ (E i)⟦n⟧` is a subsingleton for all `i < j` and `n : ℤ`. -/
 def IsExceptionalCollection {m : ℕ} (E : Fin m → C) : Prop :=
   (∀ r : Fin m, IsExceptional k (E r)) ∧
     ∀ ⦃i j : Fin m⦄, i < j → ∀ n : ℤ, Subsingleton (E j ⟶ (E i)⟦n⟧)
+
 /-- Definitional equality expanding `IsExceptionalCollection k E`. -/
 theorem isExceptionalCollection_def {m : ℕ} (E : Fin m → C) :
     IsExceptionalCollection k E = ((∀ r : Fin m, IsExceptional k (E r)) ∧
       ∀ ⦃i j : Fin m⦄, i < j → ∀ n : ℤ, Subsingleton (E j ⟶ (E i)⟦n⟧)) := rfl
+
 /-- Characterization of `IsExceptionalCollection k E`. -/
 @[grind =] theorem isExceptionalCollection_iff {m : ℕ} (E : Fin m → C) :
     IsExceptionalCollection k E ↔ (∀ r : Fin m, IsExceptional k (E r)) ∧
       ∀ ⦃i j : Fin m⦄, i < j → ∀ n : ℤ, Subsingleton (E j ⟶ (E i)⟦n⟧) := Iff.rfl
+
 /-- `E : Fin m → C` is a *strong exceptional collection* over `k` if it is an exceptional collection
 and `E i ⟶ (E j)⟦n⟧` is a subsingleton for all `i, j` and `n ≠ 0`. -/
 def IsStrongExceptionalCollection {m : ℕ} (E : Fin m → C) : Prop :=
   IsExceptionalCollection k E ∧ ∀ (i j : Fin m) ⦃n : ℤ⦄, n ≠ 0 → Subsingleton (E i ⟶ (E j)⟦n⟧)
+
 /-- Definitional equality expanding `IsStrongExceptionalCollection k E`. -/
 theorem isStrongExceptionalCollection_def {m : ℕ} (E : Fin m → C) :
     IsStrongExceptionalCollection k E = (IsExceptionalCollection k E ∧
       ∀ (i j : Fin m) ⦃n : ℤ⦄, n ≠ 0 → Subsingleton (E i ⟶ (E j)⟦n⟧)) := rfl
+
 /-- Characterization of `IsStrongExceptionalCollection k E`. -/
 @[grind =] theorem isStrongExceptionalCollection_iff {m : ℕ} (E : Fin m → C) :
     IsStrongExceptionalCollection k E ↔ IsExceptionalCollection k E ∧
@@ -91,33 +99,43 @@ variable {k : Type w} [Semiring k] {C : Type u} [Category.{v} C] [Preadditive C]
 /-- The scalar endomorphism map `c ↦ c • 𝟙 E` is bijective for every `k`-exceptional object `E`. -/
 theorem IsExceptional.bijective_toSpanSingleton_id {E : C} (hE : Triangulated.IsExceptional k E) :
     Function.Bijective (LinearMap.toSpanSingleton k (E ⟶ E) (𝟙 E)) := hE.1
+
 /-- For a `k`-exceptional object `E` and `n ≠ 0`, `Hom(E, E⟦n⟧)` is subsingleton. -/
 theorem IsExceptional.subsingleton_hom_shift {E : C} (hE : IsExceptional k E) {n : ℤ}
     (hn : n ≠ 0) : Subsingleton (E ⟶ E⟦n⟧) := hE.2 hn
+
 /-- Every morphism `E ⟶ E⟦n⟧` (`n ≠ 0`) on a `k`-exceptional object `E` vanishes. -/
 theorem IsExceptional.hom_shift_eq_zero {E : C} (hE : IsExceptional k E) {n : ℤ} (hn : n ≠ 0)
     (f : E ⟶ E⟦n⟧) : f = 0 := (hE.2 hn).elim f 0
+
 /-- Every `k`-exceptional object is `k`-point-like (`CategoryTheory.IsPointLike`). -/
 theorem IsExceptional.isPointLike {E : C} (hE : IsExceptional k E) : IsPointLike k E :=
   (isPointLike_iff k E).mpr ⟨hE.1, fun _ hm ↦ hE.2 (ne_of_lt hm)⟩
+
 /-- Canonical `k`-linear equivalence `k ≃ₗ[k] (E ⟶ E)` (`c ↦ c • 𝟙 E`) for `k`-exceptional `E`. -/
 noncomputable def IsExceptional.scalarLinearEquiv {E : C} (hE : IsExceptional k E) :
     k ≃ₗ[k] (E ⟶ E) := toSpanSingletonIdLinearEquiv hE.1
+
 /-- Definitional equality expanding `IsExceptional.scalarLinearEquiv`. -/
 theorem IsExceptional.scalarLinearEquiv_def {E : C} (hE : IsExceptional k E) :
     hE.scalarLinearEquiv = toSpanSingletonIdLinearEquiv hE.1 := rfl
+
 /-- Evaluation of `IsExceptional.scalarLinearEquiv` on a scalar `c : k`. -/
 @[simp, grind =] theorem IsExceptional.scalarLinearEquiv_apply {E : C} (hE : IsExceptional k E)
     (c : k) : hE.scalarLinearEquiv c = c • 𝟙 E := toSpanSingletonIdLinearEquiv_apply hE.1 c
+
 /-- The inverse of `IsExceptional.scalarLinearEquiv` maps `𝟙 E` to `1`. -/
 @[simp, grind =] theorem IsExceptional.scalarLinearEquiv_symm_id {E : C} (hE : IsExceptional k E) :
     hE.scalarLinearEquiv.symm (𝟙 E) = 1 := toSpanSingletonIdLinearEquiv_symm_id hE.1
+
 /-- Over a nontrivial semiring `k`, every `k`-exceptional object is nonzero. -/
 theorem IsExceptional.not_isZero [Nontrivial k] {E : C} (hE : IsExceptional k E) : ¬ IsZero E :=
   hE.isPointLike.not_isZero
+
 /-- Over a nontrivial semiring `k`, the identity morphism of a `k`-exceptional object is nonzero. -/
 theorem IsExceptional.id_ne_zero [Nontrivial k] {E : C} (hE : IsExceptional k E) :
     (𝟙 E : E ⟶ E) ≠ 0 := id_ne_zero_of_injective_toSpanSingleton_id hE.1.injective
+
 /-- Over a nontrivial semiring `k`, no self-biproduct `E ⊞ E` is `k`-exceptional. -/
 theorem not_isExceptional_biprod_self [Nontrivial k] [HasBinaryBiproducts C] (E : C) :
     ¬ IsExceptional k (E ⊞ E) := fun hEE ↦ by
@@ -126,45 +144,56 @@ theorem not_isExceptional_biprod_self [Nontrivial k] [HasBinaryBiproducts C] (E 
     rw [hE.eq_of_src biprod.inl 0, hE.eq_of_src biprod.inr 0, Limits.comp_zero, Limits.comp_zero,
       add_zero]
   · exact not_bijective_toSpanSingleton_id_biprod_self k hE hEE.1
+
 /-- Each member `E r` of a `k`-exceptional collection is `k`-exceptional. -/
 theorem IsExceptionalCollection.isExceptional {m : ℕ} {E : Fin m → C}
     (hE : IsExceptionalCollection k E) (r : Fin m) : IsExceptional k (E r) := hE.1 r
+
 /-- Backward shifted Hom spaces `Hom(E j, (E i)⟦n⟧)` (`i < j`) are subsingleton. -/
 theorem IsExceptionalCollection.subsingleton_hom_shift {m : ℕ} {E : Fin m → C}
     (hE : IsExceptionalCollection k E) {i j : Fin m} (hij : i < j) (n : ℤ) :
     Subsingleton (E j ⟶ (E i)⟦n⟧) := hE.2 hij n
+
 /-- Every backward shifted morphism `E j ⟶ (E i)⟦n⟧` (`i < j`) vanishes. -/
 theorem IsExceptionalCollection.hom_shift_eq_zero {m : ℕ} {E : Fin m → C}
     (hE : IsExceptionalCollection k E) {i j : Fin m} (hij : i < j) (n : ℤ)
     (f : E j ⟶ (E i)⟦n⟧) : f = 0 := (hE.2 hij n).elim f 0
+
 /-- Every strong exceptional collection is an exceptional collection. -/
 theorem IsStrongExceptionalCollection.isExceptionalCollection {m : ℕ} {E : Fin m → C}
     (hE : IsStrongExceptionalCollection k E) : IsExceptionalCollection k E := hE.1
+
 /-- Each member `E r` of a strong exceptional collection is `k`-exceptional. -/
 theorem IsStrongExceptionalCollection.isExceptional {m : ℕ} {E : Fin m → C}
     (hE : IsStrongExceptionalCollection k E) (r : Fin m) : IsExceptional k (E r) := hE.1.1 r
+
 /-- For a strong exceptional collection and `n ≠ 0`, `Hom(E i, (E j)⟦n⟧)` is subsingleton. -/
 theorem IsStrongExceptionalCollection.subsingleton_hom_shift {m : ℕ} {E : Fin m → C}
     (hE : IsStrongExceptionalCollection k E) (i j : Fin m) {n : ℤ} (hn : n ≠ 0) :
     Subsingleton (E i ⟶ (E j)⟦n⟧) := hE.2 i j hn
+
 /-- Every nonzero-degree shifted morphism `E i ⟶ (E j)⟦n⟧` (`n ≠ 0`) vanishes. -/
 theorem IsStrongExceptionalCollection.hom_shift_eq_zero {m : ℕ} {E : Fin m → C}
     (hE : IsStrongExceptionalCollection k E) (i j : Fin m) {n : ℤ} (hn : n ≠ 0)
     (f : E i ⟶ (E j)⟦n⟧) : f = 0 := (hE.2 i j hn).elim f 0
+
 /-- Exceptionality over `k` is preserved along an isomorphism `e : E ≅ E'`. -/
 theorem IsExceptional.of_iso {E E' : C} (e : E ≅ E') (hE : IsExceptional k E) :
     IsExceptional k E' :=
   ⟨(e.bijective_toSpanSingleton_id_iff k).mp hE.1,
     fun n hn ↦ subsingleton_hom_shift_of_iso e e n (hE.2 hn)⟩
+
 /-- Componentwise isomorphisms preserve exceptional collections. -/
 theorem IsExceptionalCollection.of_iso {m : ℕ} {E E' : Fin m → C} (e : ∀ r, E r ≅ E' r)
     (hE : IsExceptionalCollection k E) : IsExceptionalCollection k E' :=
   ⟨fun r ↦ (hE.1 r).of_iso (e r),
     fun i j hij n ↦ subsingleton_hom_shift_of_iso (e j) (e i) n (hE.2 hij n)⟩
+
 /-- Componentwise isomorphisms preserve strong exceptional collections. -/
 theorem IsStrongExceptionalCollection.of_iso {m : ℕ} {E E' : Fin m → C} (e : ∀ r, E r ≅ E' r)
     (hE : IsStrongExceptionalCollection k E) : IsStrongExceptionalCollection k E' :=
   ⟨hE.1.of_iso e, fun i j n hn ↦ subsingleton_hom_shift_of_iso (e i) (e j) n (hE.2 i j hn)⟩
+
 /-- Exceptionality over `k` is preserved under any additive `k`-linear shift `E ↦ E⟦d⟧`. -/
 theorem IsExceptional.shift {E : C} (hE : IsExceptional k E) (d : ℤ) [(shiftFunctor C d).Additive]
     [(shiftFunctor C d).Linear k] : IsExceptional k (E⟦d⟧) := by
@@ -174,6 +203,7 @@ theorem IsExceptional.shift {E : C} (hE : IsExceptional k E) (d : ℤ) [(shiftFu
   have hfg : (shiftFunctor C d).preimage (f ≫ eC.hom) = (shiftFunctor C d).preimage (g ≫ eC.hom) :=
     Subsingleton.elim _ _
   exact (Iso.cancel_iso_hom_right f g eC).mp (by simpa using congrArg (shiftFunctor C d).map hfg)
+
 variable (k) in
 /-- Additive `k`-linear shifts preserve and reflect `k`-exceptionality. -/
 @[simp, grind =] theorem isExceptional_shift_iff
@@ -188,9 +218,11 @@ variable {k : Type w} [CommSemiring k] {C : Type u} [Category.{v} C] [Preadditiv
 /-- Canonical `k`-algebra equivalence `End E ≃ₐ[k] k` for `k`-exceptional `E`. -/
 noncomputable def IsExceptional.scalarEndAlgEquiv {E : C} (hE : IsExceptional k E) :
     End E ≃ₐ[k] k := CategoryTheory.scalarEndAlgEquiv hE.1
+
 /-- Definitional equality expanding `IsExceptional.scalarEndAlgEquiv`. -/
 theorem IsExceptional.scalarEndAlgEquiv_def {E : C} (hE : IsExceptional k E) :
     hE.scalarEndAlgEquiv = CategoryTheory.scalarEndAlgEquiv hE.1 := rfl
+
 /-- Multiplying `𝟙 E` by `hE.scalarEndAlgEquiv f` recovers `f.asHom`. -/
 @[simp, grind =] theorem IsExceptional.scalarEndAlgEquiv_smul_id {E : C} (hE : IsExceptional k E)
     (f : End E) : hE.scalarEndAlgEquiv f • (𝟙 E : E ⟶ E) = f.asHom :=
@@ -214,6 +246,7 @@ variable (k : Type w) [Semiring k] {C : Type u} [Category.{v} C] [Preadditive C]
 theorem Iso.isExceptional_iff {E E' : C} (e : E ≅ E') :
     Triangulated.IsExceptional k E ↔ Triangulated.IsExceptional k E' :=
   ⟨Triangulated.IsExceptional.of_iso e, Triangulated.IsExceptional.of_iso e.symm⟩
+
 /-- Shift-commuting fully faithful `k`-linear functors preserve and reflect `IsExceptional`. -/
 theorem Functor.isExceptional_obj_iff_of_commShift {D : Type u'} [Category.{v'} D] [Preadditive D]
     [CategoryTheory.Linear k D] [HasShift D ℤ] (F : C ⥤ D) [F.Additive] [F.Linear k] [F.Full]
@@ -221,12 +254,14 @@ theorem Functor.isExceptional_obj_iff_of_commShift {D : Type u'} [Category.{v'} 
     (E : C) : Triangulated.IsExceptional k (F.obj E) ↔ Triangulated.IsExceptional k E := by
   simp only [Triangulated.isExceptional_iff, F.bijective_toSpanSingleton_id_obj_iff k E,
     subsingleton_hom_shift_iff_of_commShift F hShift E E]
+
 /-- `CommShift ℤ` specialization of `Functor.isExceptional_obj_iff_of_commShift`. -/
 @[simp, grind =] theorem Functor.isExceptional_obj_iff {D : Type u'} [Category.{v'} D]
     [Preadditive D] [CategoryTheory.Linear k D] [HasShift D ℤ] (F : C ⥤ D) [F.Additive]
     [F.Linear k] [F.Full] [F.Faithful] [F.CommShift ℤ] (E : C) :
     Triangulated.IsExceptional k (F.obj E) ↔ Triangulated.IsExceptional k E :=
   F.isExceptional_obj_iff_of_commShift k (fun n ↦ ⟨(F.commShiftIso n).symm⟩) E
+
 /-- Shift-commuting fully faithful `k`-linear functors preserve exceptional collections. -/
 @[simp, grind =] theorem Functor.isExceptionalCollection_comp_iff {D : Type u'} [Category.{v'} D]
     [Preadditive D] [CategoryTheory.Linear k D] [HasShift D ℤ] (F : C ⥤ D) [F.Additive]
@@ -237,6 +272,7 @@ theorem Functor.isExceptional_obj_iff_of_commShift {D : Type u'} [Category.{v'} 
     fun n ↦ ⟨(F.commShiftIso n).symm⟩
   simp only [Triangulated.isExceptionalCollection_iff, Function.comp_apply,
     F.isExceptional_obj_iff k, subsingleton_hom_shift_iff_of_commShift F hS]
+
 /-- Shift-commuting fully faithful `k`-linear functors preserve strong exceptional collections. -/
 @[simp, grind =] theorem Functor.isStrongExceptionalCollection_comp_iff {D : Type u'}
     [Category.{v'} D] [Preadditive D] [CategoryTheory.Linear k D] [HasShift D ℤ] (F : C ⥤ D)
@@ -256,22 +292,27 @@ variable {k : Type w} [DivisionRing k] {C : Type u} [Category.{v} C] [Preadditiv
 /-- Over a division ring `k`, every `k`-exceptional object has `1`-dimensional endomorphisms. -/
 theorem IsExceptional.finrank_end_eq_one {E : C} (hE : IsExceptional k E) :
     Module.finrank k (E ⟶ E) = 1 := (bijective_toSpanSingleton_id_iff_finrank_eq_one k E).mp hE.1
+
 /-- Over a division ring `k`, nonzero shifted Hom spaces `E ⟶ E⟦n⟧` (`n ≠ 0`) have `finrank` 0. -/
 theorem IsExceptional.finrank_hom_shift_eq_zero {E : C} (hE : IsExceptional k E) {n : ℤ}
     (hn : n ≠ 0) : Module.finrank k (E ⟶ E⟦n⟧) = 0 :=
   have := hE.2 hn; Module.finrank_zero_of_subsingleton
+
 /-- Over a division ring `k`, `E` is `k`-exceptional iff `finrank_k (E ⟶ E) = 1` and `E ⟶ E⟦n⟧`
 vanishes for `n ≠ 0`. -/
 theorem isExceptional_iff_finrank_eq_one (E : C) :
     IsExceptional k E ↔
       Module.finrank k (E ⟶ E) = 1 ∧ ∀ ⦃n : ℤ⦄, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧) := by
   rw [isExceptional_iff, bijective_toSpanSingleton_id_iff_finrank_eq_one]
+
 /-- Over a division ring `k`, idempotents in `E ⟶ E` of `k`-exceptional `E` are `0` or `𝟙 E`. -/
 theorem IsExceptional.idempotent_eq_zero_or_id {E : C} (hE : IsExceptional k E) {e : E ⟶ E}
     (he : e ≫ e = e) : e = 0 ∨ e = 𝟙 E := hE.isPointLike.idempotent_eq_zero_or_id he
+
 /-- Over a division ring `k`, every `k`-exceptional object is indecomposable. -/
 theorem IsExceptional.indecomposable [HasBinaryBiproducts C] {E : C} (hE : IsExceptional k E) :
     Indecomposable E := hE.isPointLike.indecomposable
+
 /-- Over a division ring `k`, any `E ≅ X ⊞ Y` of `k`-exceptional `E` has `IsZero X ∨ IsZero Y`. -/
 theorem IsExceptional.isZero_or_isZero_of_iso_biprod [HasBinaryBiproducts C] {E X Y : C}
     (hE : IsExceptional k E) (hIso : Nonempty (E ≅ X ⊞ Y)) : IsZero X ∨ IsZero Y :=
@@ -297,6 +338,7 @@ theorem IsExceptionalCollection.euler_diag_eq_one {m : ℕ} {E : Fin m → C}
   · intro n _ hn0
     rw [(hE.isExceptional i).finrank_hom_shift_eq_zero hn0, Nat.cast_zero, mul_zero]
   · intro h0; exact absurd hs0 h0
+
 /-- Strict lower-triangular vanishing `χ([E j], [E i]) = 0` (`i < j`). -/
 theorem IsExceptionalCollection.euler_of_lt {m : ℕ} {E : Fin m → C}
     (hE : IsExceptionalCollection k E) (χ : TriangulatedK0 C →+ TriangulatedK0 C →+ ℤ)
@@ -307,6 +349,7 @@ theorem IsExceptionalCollection.euler_of_lt {m : ℕ} {E : Fin m → C}
   rw [hχ j i]; refine Finset.sum_eq_zero fun n _ ↦ ?_
   have := hE.subsingleton_hom_shift hij n
   rw [Module.finrank_zero_of_subsingleton, Nat.cast_zero, mul_zero]
+
 /-- Upper triangularity (`Matrix.BlockTriangular _ id`) of the Euler Gram matrix. -/
 theorem IsExceptionalCollection.blockTriangular_eulerGramMatrix {m : ℕ} {E : Fin m → C}
     (hE : IsExceptionalCollection k E) (χ : TriangulatedK0 C →+ TriangulatedK0 C →+ ℤ)
@@ -316,6 +359,7 @@ theorem IsExceptionalCollection.blockTriangular_eulerGramMatrix {m : ℕ} {E : F
     (Matrix.of fun i j : Fin m ↦
       χ (TriangulatedK0.of (E i)) (TriangulatedK0.of (E j))).BlockTriangular id :=
   fun _ _ hij ↦ hE.euler_of_lt χ s hχ hij
+
 /-- The Euler Gram matrix of an exceptional collection is upper unitriangular (`det = 1`). -/
 theorem IsExceptionalCollection.det_eulerGramMatrix {m : ℕ} {E : Fin m → C}
     (hE : IsExceptionalCollection k E) (χ : TriangulatedK0 C →+ TriangulatedK0 C →+ ℤ)
@@ -325,6 +369,7 @@ theorem IsExceptionalCollection.det_eulerGramMatrix {m : ℕ} {E : Fin m → C}
     (Matrix.of fun i j : Fin m ↦ χ (TriangulatedK0.of (E i)) (TriangulatedK0.of (E j))).det = 1 :=
   (Matrix.det_of_isUpperTriangular (hE.blockTriangular_eulerGramMatrix χ s hχ)).trans
     (Finset.prod_eq_one fun i _ ↦ hE.euler_diag_eq_one χ hs0 hχ i)
+
 /-- Grothendieck-group `ℤ`-linear independence of `[E 0], …, [E (m - 1)]` in `TriangulatedK0 C`. -/
 theorem IsExceptionalCollection.linearIndependent_triangulatedK0 {m : ℕ} {E : Fin m → C}
     (hE : IsExceptionalCollection k E) (χ : TriangulatedK0 C →+ TriangulatedK0 C →+ ℤ)
@@ -363,14 +408,17 @@ noncomputable instance instLinearBoundedDerivedCategory :
     CategoryTheory.Linear k (DerivedCategory.Bounded A) :=
   inferInstanceAs
     (CategoryTheory.Linear k (DerivedCategory.TStructure.t (C := A)).bounded.FullSubcategory)
+
 /-- The canonical embedding `DerivedCategory.Bounded.ι : D^b(A) ⥤ D(A)` is `k`-linear. -/
 noncomputable instance instLinearBoundedDerivedCategoryι :
     (DerivedCategory.Bounded.ι (C := A)).Linear k := ⟨fun _ _ ↦ rfl⟩
+
 /-- Every bounded single functor `singleFunctor A n` (`A ⥤ D^b(A)`) is `k`-linear. -/
 noncomputable instance instLinearBoundedSingleFunctor (n : ℤ) :
     (TauCeti.DerivedCategory.Bounded.singleFunctor A n).Linear k where
   map_smul {_ _} f c := ObjectProperty.hom_ext _
     (Functor.map_smul (DerivedCategory.singleFunctor A n) c f)
+
 /-- Every shift endofunctor on `DerivedCategory.Bounded A` is `k`-linear. -/
 noncomputable instance instLinearBoundedShiftFunctor (n : ℤ) :
     (shiftFunctor (DerivedCategory.Bounded A) n).Linear k :=
@@ -389,6 +437,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
 /-- Canonical `𝒪_X`-module carrier for the structure sheaf `SheafOfModules.unit X.ringCatSheaf`. -/
 noncomputable abbrev structureModule (X : Scheme.{u}) : X.Modules :=
   SheafOfModules.unit X.ringCatSheaf
+
 private noncomputable def unitHomTopLinearEquiv (F : X.Modules) :
     (structureModule X ⟶ F) ≃ₗ[k] Γ(F, ⊤) where
   toFun := F.unitHomEquivTop; invFun := F.unitHomEquivTop.symm
@@ -412,10 +461,12 @@ private noncomputable def unitHomTopLinearEquiv (F : X.Modules) :
       change X.presheaf.map (⊤ : X.Opens).leTop.op r • oneTop = _
       rw [Subsingleton.elim (⊤ : X.Opens).leTop.op (𝟙 _), X.presheaf.map_id]; rfl
     exact hcomp.trans ((congrArg (φ.app ⊤) h2).trans ((φ.app_smul _ _).trans (h1 ▸ rfl)))
+
 private noncomputable def extUnitZeroLinearEquiv [HasExt.{u} X.Modules] (F : X.Modules) :
     Ext.{u} (structureModule X) F 0 ≃ₗ[k] Cohomology F 0 :=
   (Ext.linearEquiv₀ (R := k)).trans ((unitHomTopLinearEquiv k F).trans
     (Scheme.Modules.cohomologyZeroBaseLinearEquiv k X F).symm)
+
 private theorem extUnitZeroLinearEquiv_postcomp [HasExt.{u} X.Modules] {F G : X.Modules}
     (g : F ⟶ G) (e : Ext.{u} (structureModule X) F 0) :
     extUnitZeroLinearEquiv k G (Ext.postcompOfLinear (Ext.mk₀ g) k _ (add_zero 0) e) =
@@ -427,6 +478,7 @@ private theorem extUnitZeroLinearEquiv_postcomp [HasExt.{u} X.Modules] {F G : X.
       Ext.mk₀_comp_mk₀ φ g, Scheme.Modules.cohomologyZeroBaseLinearEquiv_naturality]
   simp only [extUnitZeroLinearEquiv, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
   exact Scheme.Modules.unitHomEquivTop_comp (M := F) (N := G) φ g
+
 private noncomputable def extUnitOneLinearEquiv [HasExt.{u} X.Modules] (F : X.Modules) :
     Ext.{u} (structureModule X) F 1 ≃ₗ[k] Cohomology F 1 := by
   let IP : InjectivePresentation F := Classical.arbitrary _
@@ -454,6 +506,7 @@ private noncomputable def extUnitOneLinearEquiv [HasExt.{u} X.Modules] (F : X.Mo
           ((extUnitZeroLinearEquiv k S.X₂).symm w)).trans (by rw [LinearEquiv.apply_symm_apply, hw])
   exact (conn1.quotKerEquivOfSurjective hsurj).symm.trans ((Submodule.quotEquivOfEq _ _ hker).trans
     (qEquiv.trans (cohomologyOneLinearEquivOfIsFlasque k hS)))
+
 private noncomputable def extUnitSuccEquiv [HasExt.{u} X.Modules] {S : ShortComplex X.Modules}
     (hS : S.ShortExact) [Injective S.X₂] (n : ℕ) :
     Ext.{u} (structureModule X) S.X₁ (n + 2) ≃ₗ[k] Ext.{u} (structureModule X) S.X₃ (n + 1) := by
@@ -466,6 +519,7 @@ private noncomputable def extUnitSuccEquiv [HasExt.{u} X.Modules] {S : ShortComp
       (rfl : (n + 1) + 1 = n + 2) (LinearMap.mem_ker.mp hx)
     rw [Ext.eq_zero_of_injective z, Ext.zero_comp]; exact Submodule.zero_mem _
   exact (LinearEquiv.ofBijective conn ⟨hinj, hsurj⟩).symm
+
 /-- For any scheme `X` over `Spec (.of k)` and `F : X.Modules`, `Ext^n(𝒪_X, F) ≃ₗ[k] H^n(X, F)`. -/
 noncomputable def extStructureSheafCohomologyLinearEquiv [HasExt.{u} X.Modules] :
     (n : ℕ) → (F : X.Modules) → Ext.{u} (structureModule X) F n ≃ₗ[k] Cohomology F n
@@ -478,6 +532,7 @@ noncomputable def extStructureSheafCohomologyLinearEquiv [HasExt.{u} X.Modules] 
       have : Injective S.X₂ := IP.injective
       (extUnitSuccEquiv k hS n).trans ((extStructureSheafCohomologyLinearEquiv (n + 1) S.X₃).trans
         (cohomologySuccLinearEquivOfIsFlasque k hS n))
+
 /-- In degree `0`, `extStructureSheafCohomologyLinearEquiv` sends `e : Ext⁰(𝒪_X, F)` to the
 class of the global section `F.unitHomEquivTop (Ext.linearEquiv₀ (R := k) e)` in `H⁰(X, F)`. -/
 theorem extStructureSheafCohomologyLinearEquiv_zero_apply [HasExt.{u} X.Modules] (F : X.Modules)
@@ -485,6 +540,7 @@ theorem extStructureSheafCohomologyLinearEquiv_zero_apply [HasExt.{u} X.Modules]
     extStructureSheafCohomologyLinearEquiv k 0 F e =
       (Scheme.Modules.cohomologyZeroBaseLinearEquiv k X F).symm
         (F.unitHomEquivTop (Ext.linearEquiv₀ (C := X.Modules) (R := k) e)) := by rfl
+
 /-- Standard `t`-structure orthogonality: `Hom_{D(𝒪_X)}(M[0], N[0]⟦n⟧)` vanishes for `n < 0`. -/
 theorem subsingleton_single_hom_shift_of_neg {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
     (M N : X.Modules) {n : ℤ} (hn : n < 0) :
@@ -495,12 +551,14 @@ theorem subsingleton_single_hom_shift_of_neg {X : Scheme.{u}} [HasDerivedCategor
     have : t.IsGE (((DerivedCategory.singleFunctor X.Modules 0).obj N)⟦n⟧) (-n) :=
       t.isGE_shift ((DerivedCategory.singleFunctor X.Modules 0).obj N) 0 n (-n) (by lia)
     exact t.zero f 0 (-n) (by lia)
+
 /-- Negative-degree vanishing for morphisms `𝒪_X[0] ⟶ F[0]⟦n⟧` (`n < 0`) in `D(𝒪_X)`. -/
 theorem subsingleton_structureComplex_hom_shift_of_neg {X : Scheme.{u}}
     [HasDerivedCategory.{w} X.Modules] (F : X.Modules) {n : ℤ} (hn : n < 0) :
     Subsingleton ((DerivedCategory.singleFunctor X.Modules 0).obj (structureModule X) ⟶
       ((DerivedCategory.singleFunctor X.Modules 0).obj F)⟦n⟧) :=
   subsingleton_single_hom_shift_of_neg _ F hn
+
 /-- Natural-degree bridge `Hom_{D(𝒪_X)}(𝒪_X[0], F[0]⟦(q : ℤ)⟧) ≃ₗ[k] H^q(X, F)`. -/
 noncomputable def structureComplexHomShiftNatLinearEquiv [HasDerivedCategory.{w} X.Modules]
     (F : X.Modules) (q : ℕ) :
@@ -508,6 +566,7 @@ noncomputable def structureComplexHomShiftNatLinearEquiv [HasDerivedCategory.{w}
       ((DerivedCategory.singleFunctor X.Modules 0).obj F)⟦(q : ℤ)⟧) ≃ₗ[k] Cohomology F q :=
   have := hasExt_of_enoughInjectives.{u} X.Modules
   (Ext.homLinearEquiv (R := k) (n := q)).symm.trans (extStructureSheafCohomologyLinearEquiv k q F)
+
 /-- Definitional expansion of `structureComplexHomShiftNatLinearEquiv`. -/
 theorem structureComplexHomShiftNatLinearEquiv_def [HasDerivedCategory.{w} X.Modules]
     (F : X.Modules) (q : ℕ) :
@@ -515,6 +574,7 @@ theorem structureComplexHomShiftNatLinearEquiv_def [HasDerivedCategory.{w} X.Mod
     structureComplexHomShiftNatLinearEquiv k F q =
       (Ext.homLinearEquiv (R := k) (n := q)).symm.trans
         (extStructureSheafCohomologyLinearEquiv k q F) := by rfl
+
 /-- For `n ≥ 0`, `Hom_{D(𝒪_X)}(𝒪_X[0], F[0]⟦n⟧) ≃ₗ[k] H^{n.toNat}(X, F)`. -/
 noncomputable def structureComplexHomShiftLinearEquiv [HasDerivedCategory.{w} X.Modules]
     (F : X.Modules) {n : ℤ} (hn : 0 ≤ n) :
@@ -525,6 +585,7 @@ noncomputable def structureComplexHomShiftLinearEquiv [HasDerivedCategory.{w} X.
     eqToIso (congrArg (fun m : ℤ ↦ ((DerivedCategory.singleFunctor X.Modules 0).obj F)⟦m⟧)
       (Int.toNat_of_nonneg hn).symm)
   (Linear.homCongr k (Iso.refl _) eShift).trans (structureComplexHomShiftNatLinearEquiv k F n.toNat)
+
 /-- Definitional expansion of `structureComplexHomShiftLinearEquiv`. -/
 theorem structureComplexHomShiftLinearEquiv_def [HasDerivedCategory.{w} X.Modules]
     (F : X.Modules) {n : ℤ} (hn : 0 ≤ n) :
@@ -533,8 +594,10 @@ theorem structureComplexHomShiftLinearEquiv_def [HasDerivedCategory.{w} X.Module
         (eqToIso (congrArg (fun m : ℤ ↦ ((DerivedCategory.singleFunctor X.Modules 0).obj F)⟦m⟧)
           (Int.toNat_of_nonneg hn).symm))).trans
         (structureComplexHomShiftNatLinearEquiv k F n.toNat) := by rfl
+
 private noncomputable instance instMonoidalPreadditiveSchemeModules (X : Scheme.{u}) :
     MonoidalPreadditive X.Modules := TauCeti.SheafOfModules.monoidalPreadditive X.sheaf
+
 private theorem whiskerLeft_globalSectionsSmul (X : Scheme.{u}) (M A : X.Modules) (r : Γ(X, ⊤)) :
     M ◁ A.globalSectionsSmul r = (M ⊗ A).globalSectionsSmul r := by
   refine ((ihom.adjunction M).homEquiv A (M ⊗ A)).injective ?_
@@ -543,10 +606,12 @@ private theorem whiskerLeft_globalSectionsSmul (X : Scheme.{u}) (M A : X.Modules
   have h2 := Scheme.Modules.globalSectionsSmul_naturality ((ihom.adjunction M).unit.app A) r
   exact h1.trans (h2.trans (congrArg ((ihom.adjunction M).unit.app A ≫ ·)
     (Scheme.Modules.ihom_map_globalSectionsSmul M (M ⊗ A) r).symm))
+
 private theorem whiskerRight_globalSectionsSmul (X : Scheme.{u}) (A M : X.Modules) (r : Γ(X, ⊤)) :
     A.globalSectionsSmul r ▷ M = (A ⊗ M).globalSectionsSmul r := by
   rw [← cancel_mono (β_ A M).hom, BraidedCategory.braiding_naturality_left,
     whiskerLeft_globalSectionsSmul, Scheme.Modules.globalSectionsSmul_naturality]
+
 /-- Tensoring on the right with any `M : X.Modules` on a `k`-scheme `X` is `k`-linear. -/
 noncomputable instance Scheme.Modules.instLinearTensorRight (M : X.Modules) :
     (tensorRight M).Linear k where
@@ -554,6 +619,7 @@ noncomputable instance Scheme.Modules.instLinearTensorRight (M : X.Modules) :
     change (A.globalSectionsSmul (Scheme.Modules.baseRingToGlobalSections k X c) ≫ φ) ▷ M =
       (A ⊗ M).globalSectionsSmul (Scheme.Modules.baseRingToGlobalSections k X c) ≫ (φ ▷ M)
     rw [comp_whiskerRight, whiskerRight_globalSectionsSmul]
+
 /-- Tensoring on the right with `L : InvertibleSheaf X` is an autoequivalence of `X.Modules`. -/
 noncomputable def invertibleTensorRightEquivalence {X : Scheme.{u}} (L : InvertibleSheaf X) :
     X.Modules ≌ X.Modules :=
@@ -575,9 +641,11 @@ noncomputable def invertibleTensorRightEquivalence {X : Scheme.{u}} (L : Inverti
           ((α_ M L' L.obj).hom ≫ (M ◁ eDual'.hom) ≫ (ρ_ M).hom) ≫ f
         rw [associator_naturality_left_assoc, ← whisker_exchange_assoc, Category.assoc,
           Category.assoc, rightUnitor_naturality])
+
 private noncomputable instance instIsEquivInvertibleTensorRight {X : Scheme.{u}}
     (L : InvertibleSheaf X) : CategoryTheory.Functor.IsEquivalence (tensorRight L.obj) :=
   (invertibleTensorRightEquivalence L).isEquivalence_functor
+
 /-- Tensoring with `L : InvertibleSheaf X` induces `k`-linear isomorphisms on shifted Hom spaces. -/
 noncomputable def invertibleTensorHomShiftLinearEquiv [HasDerivedCategory.{w} X.Modules]
     (L : InvertibleSheaf X) (M N : X.Modules) (n : ℤ) :
@@ -600,6 +668,7 @@ noncomputable def invertibleTensorHomShiftLinearEquiv [HasDerivedCategory.{w} X.
         M N n.toNat) ((tensorRight L.obj).mapExt_bijective_of_preservesInjectiveObjects M N
           n.toNat)).trans ((Ext.homLinearEquiv (R := k) (n := n.toNat)).trans
             (Linear.homCongr k (Iso.refl _) e2))))
+
 /-- For `n < 0`, `invertibleTensorHomShiftLinearEquiv` is the zero map between subsingleton Homs. -/
 theorem invertibleTensorHomShiftLinearEquiv_apply_of_neg [HasDerivedCategory.{w} X.Modules]
     (L : InvertibleSheaf X) (M N : X.Modules) {n : ℤ} (hn : n < 0)
@@ -613,20 +682,24 @@ variable (k : Type u) [Field k]
 /-- The twisting `𝒪_{ℙ¹_k}`-module `𝒪(a)` on `ℙ¹_k = projectiveLine k`. -/
 noncomputable abbrev projectiveLineTwistingSheaf (a : ℤ) : (projectiveLine k).Modules :=
   Proj.twistingSheaf (homogeneousSubmodule k (Fin 2 → k)) a
+
 /-- The degree-`0` twisting complex `𝒪(a)[0]` in `DerivedCategory (projectiveLine k).Modules`. -/
 noncomputable abbrev projectiveLineTwistingComplex
     [HasDerivedCategory.{w} (projectiveLine k).Modules] (a : ℤ) :
     DerivedCategory (projectiveLine k).Modules :=
   (DerivedCategory.singleFunctor (projectiveLine k).Modules 0).obj (projectiveLineTwistingSheaf k a)
+
 /-- The degree-`0` twisting complex `𝒪(a)[0]` in `D^b(projectiveLine k).Modules`. -/
 noncomputable abbrev projectiveLineBoundedTwistingComplex
     [HasDerivedCategory.{w} (projectiveLine k).Modules] (a : ℤ) :
     DerivedCategory.Bounded (projectiveLine k).Modules :=
   (TauCeti.DerivedCategory.Bounded.singleFunctor (projectiveLine k).Modules 0).obj
     (projectiveLineTwistingSheaf k a)
+
 private noncomputable def projectiveLineTwistingInvertible (a : ℤ) :
     InvertibleSheaf (projectiveLine k) :=
   ⟨Proj.twistingSheaf (homogeneousSubmodule k (Fin 2 → k)) a, inferInstance⟩
+
 private noncomputable def projectiveLineTwistingTensorIso (a b : ℤ) :
     projectiveLineTwistingSheaf k a ⊗ projectiveLineTwistingSheaf k b ≅
       projectiveLineTwistingSheaf k (a + b) :=
@@ -636,13 +709,16 @@ private noncomputable def projectiveLineTwistingTensorIso (a b : ℤ) :
     Scheme.Modules.isoOfSheafIso (projectiveLine k)
       (Proj.twistingSheaf.tensorProductIso (projectiveLine.coord k) (projectiveLine.coord_mem k)
         (projectiveLine.iSup_basicOpen_coord_eq_top k) a b)
+
 private noncomputable def p1UnitComplexIsoZero [HasDerivedCategory.{w} (projectiveLine k).Modules] :
     (DerivedCategory.singleFunctor (projectiveLine k).Modules 0).obj
       (structureModule (projectiveLine k)) ≅ projectiveLineTwistingComplex k 0 :=
   (DerivedCategory.singleFunctor (projectiveLine k).Modules 0).mapIso
     (Proj.unitIsoTwistingSheafZero (homogeneousSubmodule k (Fin 2 → k)))
+
 private lemma comp_pair {α β : Type*} (f : α → β) (a b : α) : f ∘ ![a, b] = ![f a, f b] := by
   ext r; fin_cases r <;> rfl
+
 /-- Twisting-sheaf tensor reduction on `ℙ¹_k`: tensoring with `𝒪(-a)` identifies
 `Hom_{D(ℙ¹_k)}(𝒪(a)[0], 𝒪(b)[0]⟦n⟧) ≃ₗ[k] Hom_{D(ℙ¹_k)}(𝒪(0)[0], 𝒪(b - a)[0]⟦n⟧)`. -/
 noncomputable def projectiveLineTwistingHomShiftLinearEquiv
@@ -657,6 +733,7 @@ noncomputable def projectiveLineTwistingHomShiftLinearEquiv
   (invertibleTensorHomShiftLinearEquiv k (projectiveLineTwistingInvertible k (-a))
     (projectiveLineTwistingSheaf k a) (projectiveLineTwistingSheaf k b) n).trans
     (Linear.homCongr k (S0.mapIso eL) ((shiftFunctor _ n).mapIso (S0.mapIso eR)))
+
 /-- Structure-sheaf unit form of `projectiveLineTwistingHomShiftLinearEquiv`. -/
 noncomputable def projectiveLineTwistingHomShiftUnitLinearEquiv
     [HasDerivedCategory.{w} (projectiveLine k).Modules] (a b n : ℤ) :
@@ -665,6 +742,7 @@ noncomputable def projectiveLineTwistingHomShiftUnitLinearEquiv
         (structureModule (projectiveLine k)) ⟶ (projectiveLineTwistingComplex k (b - a))⟦n⟧) :=
   (projectiveLineTwistingHomShiftLinearEquiv k a b n).trans
     (Linear.homCongr k (p1UnitComplexIsoZero k).symm (Iso.refl _))
+
 private noncomputable def p1HomZeroCohomologyLinearEquiv
     [HasDerivedCategory.{w} (projectiveLine k).Modules] (a b : ℤ) :
     (projectiveLineTwistingComplex k a ⟶ projectiveLineTwistingComplex k b) ≃ₗ[k]
@@ -673,6 +751,7 @@ private noncomputable def p1HomZeroCohomologyLinearEquiv
     (((shiftFunctorZero (DerivedCategory (projectiveLine k).Modules) ℤ).app _).symm)).trans
     ((projectiveLineTwistingHomShiftUnitLinearEquiv k a b 0).trans
       (structureComplexHomShiftNatLinearEquiv k (projectiveLineTwistingSheaf k (b - a)) 0))
+
 private theorem subsingleton_unit_to_twisting_shift_of_pos
     [HasDerivedCategory.{w} (projectiveLine k).Modules] {d : ℤ} (hd : -1 ≤ d) {n : ℤ}
     (hn : 0 < n) :
@@ -691,6 +770,7 @@ private theorem subsingleton_unit_to_twisting_shift_of_pos
         (by simpa [Fintype.card_fin] using hge2)
     exact (structureComplexHomShiftLinearEquiv k (projectiveLineTwistingSheaf k d)
       (le_of_lt hn)).toEquiv.subsingleton
+
 /-- For every `a : ℤ`, `End_{D(ℙ¹_k)}(𝒪(a)[0]) ≃ₗ[k] k`. -/
 noncomputable def projectiveLineTwistingEndLinearEquiv
     [HasDerivedCategory.{w} (projectiveLine k).Modules] (a : ℤ) :
@@ -700,6 +780,7 @@ noncomputable def projectiveLineTwistingEndLinearEquiv
       (Proj.unitIsoTwistingSheafZero _).symm ≪≫
       (InvertibleSheaf.trivialObjIsoUnit (projectiveLine k)).symm) 0).trans
     (projectiveLine.cohomologyZeroTrivialLinearEquiv k))
+
 /-- For every `a : ℤ` and `n ≠ 0`, `Hom_{D(ℙ¹_k)}(𝒪(a)[0], 𝒪(a)[0]⟦n⟧)` is a subsingleton. -/
 theorem subsingleton_projectiveLineTwisting_hom_shift
     [HasDerivedCategory.{w} (projectiveLine k).Modules] (a : ℤ) {n : ℤ} (hn : n ≠ 0) :
@@ -708,6 +789,7 @@ theorem subsingleton_projectiveLineTwisting_hom_shift
   · exact subsingleton_single_hom_shift_of_neg _ _ hneg
   · have := subsingleton_unit_to_twisting_shift_of_pos k (d := a - a) (by lia) hpos
     exact (projectiveLineTwistingHomShiftUnitLinearEquiv k a a n).toEquiv.subsingleton
+
 /-- Every degree-`0` twisting complex `𝒪(a)[0]` (`a : ℤ`) in `D(ℙ¹_k)` is exceptional over `k`. -/
 theorem isExceptional_projectiveLineTwistingComplex
     [HasDerivedCategory.{w} (projectiveLine k).Modules] (a : ℤ) :
@@ -715,12 +797,14 @@ theorem isExceptional_projectiveLineTwistingComplex
   ⟨(bijective_toSpanSingleton_id_iff_nonempty_linearEquiv k _).mpr
     ⟨projectiveLineTwistingEndLinearEquiv k a⟩,
     fun _ hn ↦ subsingleton_projectiveLineTwisting_hom_shift k a hn⟩
+
 /-- Every degree-`0` twisting complex `𝒪(a)[0]` (`a : ℤ`) in `D^b(ℙ¹_k)` is exceptional over `k`. -/
 theorem isExceptional_projectiveLineBoundedTwistingComplex
     [HasDerivedCategory.{w} (projectiveLine k).Modules] (a : ℤ) :
     IsExceptional k (projectiveLineBoundedTwistingComplex k a) :=
   (CategoryTheory.Functor.isExceptional_obj_iff k DerivedCategory.Bounded.ι
     (projectiveLineBoundedTwistingComplex k a)).mp (isExceptional_projectiveLineTwistingComplex k a)
+
 /-- Semiorthogonality on `ℙ¹_k`: `Hom_{D(ℙ¹_k)}(𝒪(0)[0], 𝒪(-1)[0]⟦n⟧)` vanishes for all `n : ℤ`. -/
 theorem subsingleton_projectiveLine_zero_to_neg_one_shift
     [HasDerivedCategory.{w} (projectiveLine k).Modules] (n : ℤ) :
@@ -737,6 +821,7 @@ theorem subsingleton_projectiveLine_zero_to_neg_one_shift
         (projectiveLineTwistingSheaf k (-1 - 0)) 0).toEquiv.subsingleton
     · exact subsingleton_unit_to_twisting_shift_of_pos k (d := -1 - 0) (by lia) hpos
   exact (projectiveLineTwistingHomShiftUnitLinearEquiv k 0 (-1) n).toEquiv.subsingleton
+
 /-- Structure-sheaf unit form of `subsingleton_projectiveLine_zero_to_neg_one_shift`. -/
 theorem subsingleton_projectiveLine_unit_to_neg_one_shift
     [HasDerivedCategory.{w} (projectiveLine k).Modules] (n : ℤ) :
@@ -745,6 +830,7 @@ theorem subsingleton_projectiveLine_unit_to_neg_one_shift
   have := subsingleton_projectiveLine_zero_to_neg_one_shift.{w} k n
   (Linear.homCongr k (p1UnitComplexIsoZero k)
     (Iso.refl ((projectiveLineTwistingComplex k (-1))⟦n⟧))).toEquiv.subsingleton
+
 /-- Forward Hom dimension on `ℙ¹_k`: `dim_k Hom_{D(ℙ¹_k)}(𝒪(-1)[0], 𝒪(0)[0]) = 2`. -/
 theorem finrank_projectiveLine_neg_one_to_zero [HasDerivedCategory.{w} (projectiveLine k).Modules] :
     Module.finrank k (projectiveLineTwistingComplex k (-1) ⟶
@@ -753,6 +839,7 @@ theorem finrank_projectiveLine_neg_one_to_zero [HasDerivedCategory.{w} (projecti
     (Scheme.Modules.cohomologyBaseLinearEquivOfIso k
       (eqToIso (congrArg (projectiveLineTwistingSheaf k) (by lia : (0 : ℤ) - -1 = 1)))
       0)).finrank_eq.trans (projectiveLine.finrank_cohomology_zero_twistingSheaf k 1)
+
 /-- Structure-sheaf unit form of `finrank_projectiveLine_neg_one_to_zero`. -/
 theorem finrank_projectiveLine_neg_one_to_unit [HasDerivedCategory.{w} (projectiveLine k).Modules] :
     Module.finrank k (projectiveLineTwistingComplex k (-1) ⟶
@@ -761,6 +848,7 @@ theorem finrank_projectiveLine_neg_one_to_unit [HasDerivedCategory.{w} (projecti
   ((Linear.homCongr k (Iso.refl (projectiveLineTwistingComplex k (-1)))
     (p1UnitComplexIsoZero k).symm).finrank_eq).symm.trans
       (finrank_projectiveLine_neg_one_to_zero k)
+
 /-- Strongness on `ℙ¹_k`: `Hom_{D(ℙ¹_k)}(𝒪(-1)[0], 𝒪(0)[0]⟦n⟧)` vanishes for all `n ≠ 0`. -/
 theorem subsingleton_projectiveLine_neg_one_to_zero_shift
     [HasDerivedCategory.{w} (projectiveLine k).Modules] {n : ℤ} (hn : n ≠ 0) :
@@ -770,6 +858,7 @@ theorem subsingleton_projectiveLine_neg_one_to_zero_shift
   · exact subsingleton_single_hom_shift_of_neg _ _ hneg
   · have := subsingleton_unit_to_twisting_shift_of_pos k (d := 0 - -1) (by lia) hpos
     exact (projectiveLineTwistingHomShiftUnitLinearEquiv k (-1) 0 n).toEquiv.subsingleton
+
 /-- Structure-sheaf unit form of `subsingleton_projectiveLine_neg_one_to_zero_shift`. -/
 theorem subsingleton_projectiveLine_neg_one_to_unit_shift
     [HasDerivedCategory.{w} (projectiveLine k).Modules] {n : ℤ} (hn : n ≠ 0) :
@@ -779,6 +868,7 @@ theorem subsingleton_projectiveLine_neg_one_to_unit_shift
   have := subsingleton_projectiveLine_neg_one_to_zero_shift.{w} k hn
   (Linear.homCongr k (Iso.refl (projectiveLineTwistingComplex k (-1)))
     ((shiftFunctor _ n).mapIso (p1UnitComplexIsoZero k))).toEquiv.subsingleton
+
 /-- **Beilinson's strong exceptional pair** `![𝒪(-1)[0], 𝒪(0)[0]]` in `D(ℙ¹_k)`. -/
 theorem isStrongExceptionalCollection_beilinsonPair_projectiveLine
     [HasDerivedCategory.{w} (projectiveLine k).Modules] :
@@ -794,6 +884,7 @@ theorem isStrongExceptionalCollection_beilinsonPair_projectiveLine
     · exact subsingleton_projectiveLine_neg_one_to_zero_shift k hn
     · exact subsingleton_projectiveLine_zero_to_neg_one_shift k n
     · exact subsingleton_projectiveLineTwisting_hom_shift k 0 hn
+
 /-- Structure-sheaf unit form of `isStrongExceptionalCollection_beilinsonPair_projectiveLine`. -/
 theorem isStrongExceptionalCollection_beilinsonUnitPair_projectiveLine
     [HasDerivedCategory.{w} (projectiveLine k).Modules] :
@@ -802,6 +893,7 @@ theorem isStrongExceptionalCollection_beilinsonUnitPair_projectiveLine
         (structureModule (projectiveLine k))] :=
   (isStrongExceptionalCollection_beilinsonPair_projectiveLine k).of_iso
     (Fin.cases (Iso.refl _) (Fin.cases (p1UnitComplexIsoZero k).symm fun i ↦ i.elim0))
+
 /-- **Beilinson's strong exceptional pair** `![𝒪(-1)[0], 𝒪(0)[0]]` in `D^b(ℙ¹_k)`. -/
 theorem isStrongExceptionalCollection_bounded_beilinsonPair_projectiveLine
     [HasDerivedCategory.{w} (projectiveLine k).Modules] :
@@ -811,6 +903,7 @@ theorem isStrongExceptionalCollection_bounded_beilinsonPair_projectiveLine
     ((comp_pair (DerivedCategory.Bounded.ι (C := (projectiveLine k).Modules)).obj
       (projectiveLineBoundedTwistingComplex k (-1)) (projectiveLineBoundedTwistingComplex k 0)) ▸
       isStrongExceptionalCollection_beilinsonPair_projectiveLine k)
+
 /-- Unit form of `isStrongExceptionalCollection_bounded_beilinsonPair_projectiveLine`. -/
 theorem isStrongExceptionalCollection_bounded_beilinsonUnitPair_projectiveLine
     [HasDerivedCategory.{w} (projectiveLine k).Modules] :
@@ -823,6 +916,7 @@ theorem isStrongExceptionalCollection_bounded_beilinsonUnitPair_projectiveLine
       ((TauCeti.DerivedCategory.Bounded.singleFunctor (projectiveLine k).Modules 0).obj
         (structureModule (projectiveLine k)))) ▸
       isStrongExceptionalCollection_beilinsonUnitPair_projectiveLine k)
+
 /-- Negative witness in `D(ℙ¹_k)`: `![𝒪(0)[0], 𝒪(-1)[0]]` is *not* an exceptional collection. -/
 theorem not_isExceptionalCollection_reverse_beilinsonPair_projectiveLine
     [HasDerivedCategory.{w} (projectiveLine k).Modules] :
@@ -837,6 +931,7 @@ theorem not_isExceptionalCollection_reverse_beilinsonPair_projectiveLine
   have h0 : Module.finrank k (projectiveLineTwistingComplex k (-1) ⟶
       projectiveLineTwistingComplex k 0) = 0 := Module.finrank_zero_of_subsingleton
   have h2 := finrank_projectiveLine_neg_one_to_zero.{w} k; omega
+
 /-- Negative witness in `D^b(ℙ¹_k)`: `![𝒪(0)[0], 𝒪(-1)[0]]` is *not* an exceptional collection. -/
 theorem not_isExceptionalCollection_bounded_reverse_beilinsonPair_projectiveLine
     [HasDerivedCategory.{w} (projectiveLine k).Modules] :

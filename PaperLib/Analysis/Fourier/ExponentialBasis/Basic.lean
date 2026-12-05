@@ -97,16 +97,23 @@ lemma expBasisFun_eq_exp :
   simp only [inner_neg_left, Complex.ofReal_neg]; ring
 
 @[simp] lemma norm_expBasisFun : ‖expBasisFun ξ x‖ = 1 := norm_expChar (-ξ) x
+
 @[simp] lemma expBasisFun_ne_zero : expBasisFun ξ x ≠ 0 := expChar_ne_zero (-ξ) x
+
 @[simp] lemma expBasisFun_zero_left : expBasisFun 0 x = 1 := by
   rw [expBasisFun_def, neg_zero, expChar_zero_left]
+
 @[simp] lemma expBasisFun_zero_right : expBasisFun ξ 0 = 1 := expChar_zero_right (-ξ)
+
 lemma expBasisFun_comm : expBasisFun ξ x = expBasisFun x ξ := by
   rw [expBasisFun_eq_exp, expBasisFun_eq_exp, real_inner_comm]
+
 @[simp] lemma star_expBasisFun : star (expBasisFun ξ x) = expBasisFun (-ξ) x := by
   rw [expBasisFun_def, expBasisFun_def, star_expChar]
+
 lemma expBasisFun_neg_left : expBasisFun (-ξ) x = star (expBasisFun ξ x) :=
   (star_expBasisFun ξ x).symm
+
 lemma expBasisFun_neg_right : expBasisFun ξ (-x) = star (expBasisFun ξ x) := by
   rw [expBasisFun_comm, expBasisFun_neg_left, expBasisFun_comm]
 
@@ -115,28 +122,36 @@ end Pair
 lemma expBasisFun_add_left (ξ₁ ξ₂ x : EuclideanSpace ℝ (Fin d)) :
     expBasisFun (ξ₁ + ξ₂) x = expBasisFun ξ₁ x * expBasisFun ξ₂ x := by
   rw [expBasisFun_def, neg_add, expChar_add_left, ← expBasisFun_def, ← expBasisFun_def]
+
 lemma expBasisFun_add_right (ξ x₁ x₂ : EuclideanSpace ℝ (Fin d)) :
     expBasisFun ξ (x₁ + x₂) = expBasisFun ξ x₁ * expBasisFun ξ x₂ :=
   expChar_add_right (-ξ) x₁ x₂
+
 lemma expBasisFun_sub_left (ξ₁ ξ₂ x : EuclideanSpace ℝ (Fin d)) :
     expBasisFun (ξ₁ - ξ₂) x = expBasisFun ξ₁ x * star (expBasisFun ξ₂ x) := by
   rw [star_expBasisFun, ← expBasisFun_add_left, sub_eq_add_neg]
+
 lemma star_mul_expBasisFun (ξ₁ ξ₂ x : EuclideanSpace ℝ (Fin d)) :
     star (expBasisFun ξ₁ x) * expBasisFun ξ₂ x = expBasisFun (ξ₂ - ξ₁) x := by
   rw [star_expBasisFun, ← expBasisFun_add_left, neg_add_eq_sub]
+
 /-- Moving a real scalar from frequency to position inside `expBasisFun`. -/
 lemma expBasisFun_smul_left (c : ℝ) (ξ x : EuclideanSpace ℝ (Fin d)) :
     expBasisFun (c • ξ) x = expBasisFun ξ (c • x) := by
   rw [expBasisFun_eq_exp, expBasisFun_eq_exp, real_inner_smul_left, real_inner_smul_right]
+
 /-- Moving a real scalar from position to frequency inside `expBasisFun`. -/
 lemma expBasisFun_smul_right (c : ℝ) (ξ x : EuclideanSpace ℝ (Fin d)) :
     expBasisFun ξ (c • x) = expBasisFun (c • ξ) x :=
   (expBasisFun_smul_left c ξ x).symm
+
 lemma expBasisFun_inv_smul_smul {c : ℝ} (hc : c ≠ 0) (ξ x : EuclideanSpace ℝ (Fin d)) :
     expBasisFun (c⁻¹ • ξ) (c • x) = expBasisFun ξ x := by
   rw [expBasisFun_smul_right, smul_smul, mul_inv_cancel₀ hc, one_smul]
+
 @[fun_prop] lemma continuous_expBasisFun (ξ : EuclideanSpace ℝ (Fin d)) :
     Continuous (expBasisFun ξ) := continuous_expChar (-ξ)
+
 @[fun_prop] lemma measurable_expBasisFun (ξ : EuclideanSpace ℝ (Fin d)) :
     Measurable (expBasisFun ξ) := (continuous_expBasisFun ξ).measurable
 

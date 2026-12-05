@@ -444,6 +444,7 @@ theorem quasiRiemannHypothesis_of_moebiusSum_isBigO {β : ℝ}
 /-! ### 5. Reverse Analytic Direction: Littlewood Strip Bound and Perron Contour Shift -/
 
 private lemma re_ofReal_add_mul_I (a b : ℝ) : ((a : ℂ) + (b : ℂ) * I).re = a := by simp
+
 private lemma im_ofReal_add_mul_I (a b : ℝ) : ((a : ℂ) + (b : ℂ) * I).im = b := by simp
 
 private lemma norm_moebius_coe_le_one (n : ℕ) : ‖(↗μ : ℕ → ℂ) n‖ ≤ 1 := by

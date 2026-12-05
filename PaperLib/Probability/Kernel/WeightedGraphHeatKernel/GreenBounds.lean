@@ -90,10 +90,12 @@ $n = 0$. -/
 noncomputable def subGaussianFactor (μ : V → V → ℝ) (β c : ℝ) (x y : V) (n : ℕ) : ℝ :=
   if n = 0 then 1
   else Real.exp (-c * (((graphDist μ x y : ℝ) ^ β / (n : ℝ)) ^ (1 / (β - 1))))
+
 lemma subGaussianFactor_def (μ : V → V → ℝ) (β c : ℝ) (x y : V) (n : ℕ) :
     subGaussianFactor μ β c x y n =
       if n = 0 then 1
       else Real.exp (-c * (((graphDist μ x y : ℝ) ^ β / (n : ℝ)) ^ (1 / (β - 1)))) := by rfl
+
 @[simp, grind =] lemma subGaussianFactor_zero (μ : V → V → ℝ) (β c : ℝ) (x y : V) :
     subGaussianFactor μ β c x y 0 = 1 := by simp [subGaussianFactor_def]
 
@@ -122,6 +124,7 @@ $\beta \ge 2$ inside the discrete-time light cone $d_\mu(x, y) \le n$. -/
         heatKernel μ x y n ∧
       heatKernel μ x y n ≤
         (c₃ / volumeBall μ x ((n : ℝ) ^ (1 / β))) * subGaussianFactor μ β c₄ x y n
+
 lemma satisfiesHK_def (μ : V → V → ℝ) (β : ℝ) :
     SatisfiesHK μ β = (2 ≤ β ∧ ∃ c₁ c₂ c₃ c₄ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ 0 < c₃ ∧ 0 < c₄ ∧
       ∀ (x y : V) (n : ℕ), graphDist μ x y ≤ n →
@@ -129,6 +132,7 @@ lemma satisfiesHK_def (μ : V → V → ℝ) (β : ℝ) :
           heatKernel μ x y n ∧
         heatKernel μ x y n ≤
           (c₃ / volumeBall μ x ((n : ℝ) ^ (1 / β))) * subGaussianFactor μ β c₄ x y n) := rfl
+
 lemma satisfiesHK_iff (μ : V → V → ℝ) (β : ℝ) :
     SatisfiesHK μ β ↔ 2 ≤ β ∧ ∃ c₁ c₂ c₃ c₄ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ 0 < c₃ ∧ 0 < c₄ ∧
       ∀ (x y : V) (n : ℕ), graphDist μ x y ≤ n →
@@ -142,9 +146,11 @@ $V_\mu(x, r) \asymp r^\alpha$ uniformly for all $x \in V$ and $r \ge 1$. -/
 @[expose] def HasVolumeGrowth (μ : V → V → ℝ) (α : ℝ) : Prop :=
   0 < α ∧ ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ (x : V) (r : ℝ), 1 ≤ r →
     C₁ * r ^ α ≤ volumeBall μ x r ∧ volumeBall μ x r ≤ C₂ * r ^ α
+
 lemma hasVolumeGrowth_def (μ : V → V → ℝ) (α : ℝ) :
     HasVolumeGrowth μ α = (0 < α ∧ ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ (x : V) (r : ℝ), 1 ≤ r →
       C₁ * r ^ α ≤ volumeBall μ x r ∧ volumeBall μ x r ≤ C₂ * r ^ α) := rfl
+
 lemma hasVolumeGrowth_iff (μ : V → V → ℝ) (α : ℝ) :
     HasVolumeGrowth μ α ↔ 0 < α ∧ ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ (x : V) (r : ℝ), 1 ≤ r →
       C₁ * r ^ α ≤ volumeBall μ x r ∧ volumeBall μ x r ≤ C₂ * r ^ α := Iff.rfl
@@ -153,8 +159,10 @@ lemma hasVolumeGrowth_iff (μ : V → V → ℝ) (α : ℝ) :
 $\mathrm{HK}(\alpha, \beta)$. -/
 @[expose] def SatisfiesHKAlphaBeta (μ : V → V → ℝ) (α β : ℝ) : Prop :=
   SatisfiesHK μ β ∧ HasVolumeGrowth μ α
+
 lemma satisfiesHKAlphaBeta_def (μ : V → V → ℝ) (α β : ℝ) :
     SatisfiesHKAlphaBeta μ α β = (SatisfiesHK μ β ∧ HasVolumeGrowth μ α) := rfl
+
 lemma satisfiesHKAlphaBeta_iff (μ : V → V → ℝ) (α β : ℝ) :
     SatisfiesHKAlphaBeta μ α β ↔ SatisfiesHK μ β ∧ HasVolumeGrowth μ α := Iff.rfl
 
@@ -162,10 +170,12 @@ lemma satisfiesHKAlphaBeta_iff (μ : V → V → ℝ) (α β : ℝ) :
 $r > 0$. -/
 @[expose] def HasVolumeDoubling (μ : V → V → ℝ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ (x : V) (r : ℝ), 0 < r → volumeBall μ x (2 * r) ≤ C * volumeBall μ x r
+
 lemma hasVolumeDoubling_def (μ : V → V → ℝ) :
     HasVolumeDoubling μ =
       (∃ C : ℝ, 0 < C ∧ ∀ (x : V) (r : ℝ), 0 < r →
         volumeBall μ x (2 * r) ≤ C * volumeBall μ x r) := rfl
+
 lemma hasVolumeDoubling_iff (μ : V → V → ℝ) :
     HasVolumeDoubling μ ↔
       ∃ C : ℝ, 0 < C ∧ ∀ (x : V) (r : ℝ), 0 < r →
@@ -183,6 +193,7 @@ private lemma tsum_indicator_closedBall_eq_sum_finset {μ : V → V → ℝ} (g 
 noncomputable def ballAvg (μ : V → V → ℝ) (f : V → ℝ) (x₀ : V) (r : ℝ) : ℝ :=
   (volumeBall μ x₀ r)⁻¹ *
     ∑' x : V, Set.indicator (closedBall μ x₀ r) (fun x ↦ f x * vertexWeight μ x) x
+
 lemma ballAvg_def (μ : V → V → ℝ) (f : V → ℝ) (x₀ : V) (r : ℝ) :
     ballAvg μ f x₀ r =
       (volumeBall μ x₀ r)⁻¹ *
@@ -286,6 +297,7 @@ $\beta \in \mathbb{R}$ and ball-dilation factor $C' \ge 1$. -/
     C_P * r ^ β * ∑' x : V, Set.indicator (closedBall μ x₀ (C' * r))
       (fun x ↦ ∑' y : V, Set.indicator (closedBall μ x₀ (C' * r))
         (fun y ↦ (f x - f y) ^ 2 * μ x y) y) x
+
 lemma hasPoincareInequality_def (μ : V → V → ℝ) (β : ℝ) :
     HasPoincareInequality μ β =
       (∃ C_P C' : ℝ, 0 < C_P ∧ 1 ≤ C' ∧ ∀ (f : V → ℝ) (x₀ : V) (r : ℝ), 0 < r →
@@ -294,6 +306,7 @@ lemma hasPoincareInequality_def (μ : V → V → ℝ) (β : ℝ) :
         C_P * r ^ β * ∑' x : V, Set.indicator (closedBall μ x₀ (C' * r))
           (fun x ↦ ∑' y : V, Set.indicator (closedBall μ x₀ (C' * r))
             (fun y ↦ (f x - f y) ^ 2 * μ x y) y) x) := rfl
+
 lemma hasPoincareInequality_iff (μ : V → V → ℝ) (β : ℝ) :
     HasPoincareInequality μ β ↔
       ∃ C_P C' : ℝ, 0 < C_P ∧ 1 ≤ C' ∧ ∀ (f : V → ℝ) (x₀ : V) (r : ℝ), 0 < r →

@@ -75,6 +75,7 @@ theorem dyadicAffineMap_zero_input (e0 e1 e2 e3 s : Fin 16) :
     (List.finRange 16).any fun x ↦ dyadicAffineMap e0 e1 e2 e3 0 x == y
 
 private abbrev affEval := dyadicAffineMap
+
 private abbrev isGL4 := isDyadicGL4
 
 private lemma affEval_zero_xor (e0 e1 e2 e3 x y : Fin 16) :

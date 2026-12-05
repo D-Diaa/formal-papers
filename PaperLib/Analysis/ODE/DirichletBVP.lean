@@ -312,12 +312,15 @@ lemma dirichletGreenOpDeriv_def (L : ℝ) (h : ℝ → E) (t : ℝ) :
 /-- `ODE.dirichletGreenOp L h` vanishes unconditionally at `-L`. -/
 @[simp, grind =] lemma dirichletGreenOp_neg (L : ℝ) (h : ℝ → E) :
     dirichletGreenOp L h (-L) = 0 := by simp [dirichletGreenOp_def]
+
 /-- `ODE.dirichletGreenOp L h` vanishes unconditionally at `L`. -/
 @[simp, grind =] lemma dirichletGreenOp_self (L : ℝ) (h : ℝ → E) :
     dirichletGreenOp L h L = 0 := by simp [dirichletGreenOp_def]
+
 /-- `ODE.dirichletGreenOp` maps the zero function to zero. -/
 @[simp, grind =] lemma dirichletGreenOp_zero (L t : ℝ) :
     dirichletGreenOp L (0 : ℝ → E) t = 0 := by simp [dirichletGreenOp_def]
+
 /-- `ODE.dirichletGreenOpDeriv` maps the zero function to zero. -/
 @[simp, grind =] lemma dirichletGreenOpDeriv_zero (L t : ℝ) :
     dirichletGreenOpDeriv L (0 : ℝ → E) t = 0 := by simp [dirichletGreenOpDeriv_def]

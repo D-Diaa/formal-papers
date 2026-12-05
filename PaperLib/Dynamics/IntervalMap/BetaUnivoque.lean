@@ -64,11 +64,16 @@ section BetaEval
 
 /-- Binary digit complementation `0 ↦ 1`, `1 ↦ 0` on `Fin 2`. -/
 def flipDigit (d : Fin 2) : Fin 2 := ⟨1 - d.1, by omega⟩
+
 theorem flipDigit_def (d : Fin 2) : flipDigit d = ⟨1 - d.1, by omega⟩ := by rfl
+
 @[simp, grind =] theorem flipDigit_zero : flipDigit 0 = 1 := by rfl
+
 @[simp, grind =] theorem flipDigit_one : flipDigit 1 = 0 := by rfl
+
 @[simp, grind =] theorem flipDigit_flipDigit (d : Fin 2) : flipDigit (flipDigit d) = d := by
   rcases d with ⟨_ | _ | _, hd⟩ <;> first | rfl | omega
+
 @[simp, grind =] theorem coe_flipDigit_real (d : Fin 2) :
     ((flipDigit d : ℕ) : ℝ) = 1 - (d : ℝ) := by
   rcases d with ⟨_ | _ | _, hd⟩
@@ -89,6 +94,7 @@ private lemma fin_two_eq_zero_or_one (d : Fin 2) : d = 0 ∨ d = 1 := by
 `a : ℕ → Fin 2`. -/
 noncomputable def betaEval (β : ℝ) (a : ℕ → Fin 2) : ℝ :=
   ∑' n : ℕ, (a n : ℝ) / β ^ (n + 1)
+
 theorem betaEval_def (β : ℝ) (a : ℕ → Fin 2) :
     betaEval β a = ∑' n : ℕ, (a n : ℝ) / β ^ (n + 1) := by rfl
 
@@ -228,8 +234,10 @@ section UnivoqueSet
 
 /-- The univoque set $U_\beta$ of real numbers admitting a unique binary $\beta$-expansion. -/
 def univoqueSet (β : ℝ) : Set ℝ := {x : ℝ | ∃! a : ℕ → Fin 2, betaEval β a = x}
+
 theorem univoqueSet_def (β : ℝ) :
     univoqueSet β = {x : ℝ | ∃! a : ℕ → Fin 2, betaEval β a = x} := by rfl
+
 theorem mem_univoqueSet_iff {β x : ℝ} :
     x ∈ univoqueSet β ↔ ∃! a : ℕ → Fin 2, betaEval β a = x := .rfl
 
@@ -788,12 +796,17 @@ section ThueMorseAndKomornikLoreti
 
 /-- `Fin 2`-valued Thue–Morse digit sequence `n ↦ if TauCeti.thueMorse n then 1 else 0`. -/
 def thueMorseDigit (n : ℕ) : Fin 2 := if TauCeti.thueMorse n then 1 else 0
+
 theorem thueMorseDigit_def (n : ℕ) :
     thueMorseDigit n = if TauCeti.thueMorse n then 1 else 0 := by rfl
+
 @[simp, grind =] theorem thueMorseDigit_zero : thueMorseDigit 0 = 0 := by simp [thueMorseDigit_def]
+
 @[simp, grind =] theorem thueMorseDigit_one : thueMorseDigit 1 = 1 := by simp [thueMorseDigit_def]
+
 @[simp, grind =] theorem thueMorseDigit_two_mul (n : ℕ) :
     thueMorseDigit (2 * n) = thueMorseDigit n := by simp [thueMorseDigit_def]
+
 @[simp, grind =] theorem thueMorseDigit_two_mul_add_one (n : ℕ) :
     thueMorseDigit (2 * n + 1) = flipDigit (thueMorseDigit n) := by
   rw [thueMorseDigit_def, thueMorseDigit_def, TauCeti.thueMorse_two_mul_add_one]
@@ -822,8 +835,10 @@ private lemma thueMorseDigit_three_eq_zero : thueMorseDigit 3 = 0 := by
 
 /-- The shifted Thue–Morse digit sequence `n ↦ thueMorseDigit (n + 1)` (starting at index $1$). -/
 def thueMorseShiftDigits (n : ℕ) : Fin 2 := thueMorseDigit (n + 1)
+
 theorem thueMorseShiftDigits_def (n : ℕ) :
     thueMorseShiftDigits n = thueMorseDigit (n + 1) := by rfl
+
 @[simp, grind =] theorem thueMorseShiftDigits_apply (n : ℕ) :
     thueMorseShiftDigits n = thueMorseDigit (n + 1) := by rfl
 

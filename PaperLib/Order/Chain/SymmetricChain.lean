@@ -1210,10 +1210,15 @@ end ChainProdExistence
 section Witnesses
 
 private def g00 : Fin 2 → Fin 3 := ![0, 0]
+
 private def g10 : Fin 2 → Fin 3 := ![1, 0]
+
 private def g20 : Fin 2 → Fin 3 := ![2, 0]
+
 private def g01 : Fin 2 → Fin 3 := ![0, 1]
+
 private def g11 : Fin 2 → Fin 3 := ![1, 1]
+
 private def g12 : Fin 2 → Fin 3 := ![1, 2]
 
 private lemma isSaturatedChain_g00_g10 :

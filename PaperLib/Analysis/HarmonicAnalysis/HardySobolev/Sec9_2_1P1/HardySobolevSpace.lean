@@ -395,17 +395,24 @@ instance instSMulBLineHardySobolev {R : Type*} [SMul R ℂ]
         ring }
 
 @[simp] theorem toLp_zero : (0 : BLineHardySobolev b N).toLp = 0 := rfl
+
 @[simp] theorem toLp_add (Φ Ψ : BLineHardySobolev b N) : (Φ + Ψ).toLp = Φ.toLp + Ψ.toLp := rfl
+
 @[simp] theorem toLp_sub (Φ Ψ : BLineHardySobolev b N) : (Φ - Ψ).toLp = Φ.toLp - Ψ.toLp := rfl
+
 @[simp] theorem toLp_neg (Φ : BLineHardySobolev b N) : (-Φ).toLp = -Φ.toLp := rfl
+
 @[simp] theorem toLp_smul (c : ℂ) (Φ : BLineHardySobolev b N) : (c • Φ).toLp = c • Φ.toLp := rfl
 
 @[simp] theorem derivLp_add (Φ Ψ : BLineHardySobolev b N) (k : Fin (N + 1)) :
     (Φ + Ψ).derivLp k = Φ.derivLp k + Ψ.derivLp k := rfl
+
 @[simp] theorem derivLp_sub (Φ Ψ : BLineHardySobolev b N) (k : Fin (N + 1)) :
     (Φ - Ψ).derivLp k = Φ.derivLp k - Ψ.derivLp k := rfl
+
 @[simp] theorem derivLp_neg (Φ : BLineHardySobolev b N) (k : Fin (N + 1)) :
     (-Φ).derivLp k = -Φ.derivLp k := rfl
+
 @[simp] theorem derivLp_smul (c : ℂ) (Φ : BLineHardySobolev b N) (k : Fin (N + 1)) :
     (c • Φ).derivLp k = c • Φ.derivLp k := rfl
 

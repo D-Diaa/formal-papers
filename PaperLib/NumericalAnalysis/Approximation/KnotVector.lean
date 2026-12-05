@@ -76,15 +76,20 @@ def IsAdmissible (Ξ : KnotVector) : Prop :=
 theorem isAdmissible_def (Ξ : KnotVector) :
     Ξ.IsAdmissible = (0 < Ξ.numIntervals ∧ StrictMono Ξ.knot ∧ (∀ i, 0 < Ξ.mult i) ∧
       (∀ i, Ξ.mult i ≤ Ξ.degree + 1)) := rfl
+
 @[simp, grind =] theorem isAdmissible_iff (Ξ : KnotVector) :
     Ξ.IsAdmissible ↔ 0 < Ξ.numIntervals ∧ StrictMono Ξ.knot ∧ (∀ i, 0 < Ξ.mult i) ∧
       (∀ i, Ξ.mult i ≤ Ξ.degree + 1) := Iff.rfl
+
 theorem IsAdmissible.numIntervals_pos {Ξ : KnotVector} (h : Ξ.IsAdmissible) :
     0 < Ξ.numIntervals := h.1
+
 theorem IsAdmissible.strictMono_knot {Ξ : KnotVector} (h : Ξ.IsAdmissible) :
     StrictMono Ξ.knot := h.2.1
+
 theorem IsAdmissible.mult_pos {Ξ : KnotVector} (h : Ξ.IsAdmissible)
     (i : Fin (Ξ.numIntervals + 1)) : 0 < Ξ.mult i := h.2.2.1 i
+
 theorem IsAdmissible.mult_le {Ξ : KnotVector} (h : Ξ.IsAdmissible)
     (i : Fin (Ξ.numIntervals + 1)) : Ξ.mult i ≤ Ξ.degree + 1 := h.2.2.2 i
 
@@ -94,65 +99,80 @@ def IsOpen (Ξ : KnotVector) : Prop :=
   Ξ.IsAdmissible ∧ Ξ.mult 0 = Ξ.degree + 1 ∧
     Ξ.mult (Fin.last Ξ.numIntervals) = Ξ.degree + 1 ∧
     (∀ i : Fin (Ξ.numIntervals + 1), 0 < i.val → i.val < Ξ.numIntervals → Ξ.mult i ≤ Ξ.degree)
+
 theorem isOpen_def (Ξ : KnotVector) :
     Ξ.IsOpen = (Ξ.IsAdmissible ∧ Ξ.mult 0 = Ξ.degree + 1 ∧
       Ξ.mult (Fin.last Ξ.numIntervals) = Ξ.degree + 1 ∧
       (∀ i : Fin (Ξ.numIntervals + 1), 0 < i.val → i.val < Ξ.numIntervals →
         Ξ.mult i ≤ Ξ.degree)) := rfl
+
 @[grind =] theorem isOpen_iff (Ξ : KnotVector) :
     Ξ.IsOpen ↔ Ξ.IsAdmissible ∧ Ξ.mult 0 = Ξ.degree + 1 ∧
       Ξ.mult (Fin.last Ξ.numIntervals) = Ξ.degree + 1 ∧
       (∀ i : Fin (Ξ.numIntervals + 1), 0 < i.val → i.val < Ξ.numIntervals →
         Ξ.mult i ≤ Ξ.degree) := Iff.rfl
+
 theorem IsOpen.isAdmissible {Ξ : KnotVector} (h : Ξ.IsOpen) : Ξ.IsAdmissible := h.1
+
 theorem IsOpen.mult_zero {Ξ : KnotVector} (h : Ξ.IsOpen) : Ξ.mult 0 = Ξ.degree + 1 := h.2.1
+
 theorem IsOpen.mult_last {Ξ : KnotVector} (h : Ξ.IsOpen) :
     Ξ.mult (Fin.last Ξ.numIntervals) = Ξ.degree + 1 := h.2.2.1
+
 theorem IsOpen.mult_interior_le {Ξ : KnotVector} (h : Ξ.IsOpen)
     {i : Fin (Ξ.numIntervals + 1)} (hi_pos : 0 < i.val) (hi_lt : i.val < Ξ.numIntervals) :
     Ξ.mult i ≤ Ξ.degree := h.2.2.2 i hi_pos hi_lt
 
 /-- Total number of knots counted with multiplicity: `∑ i, Ξ.mult i`. -/
 def totalKnots (Ξ : KnotVector) : ℕ := ∑ i, Ξ.mult i
+
 theorem totalKnots_def (Ξ : KnotVector) : Ξ.totalKnots = ∑ i, Ξ.mult i := rfl
 
 /-- Number of univariate B-spline basis functions: `Ξ.totalKnots - Ξ.degree - 1`. -/
 def numBasis (Ξ : KnotVector) : ℕ := Ξ.totalKnots - Ξ.degree - 1
+
 theorem numBasis_def (Ξ : KnotVector) : Ξ.numBasis = Ξ.totalKnots - Ξ.degree - 1 := rfl
 
 /-- Continuity regularity order `α_i = degree - mult i` at breakpoint `i`. -/
 def knotRegularity (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1)) : ℕ := Ξ.degree - Ξ.mult i
+
 theorem knotRegularity_def (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1)) :
     Ξ.knotRegularity i = Ξ.degree - Ξ.mult i := rfl
 
 /-- Cumulative multiplicity `S_i = ∑_{j ≤ i} mult j` up to and including breakpoint `i`. -/
 def cumMult (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1)) : ℕ :=
   ∑ j ∈ Finset.univ.filter (fun j ↦ j ≤ i), Ξ.mult j
+
 theorem cumMult_def (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1)) :
     Ξ.cumMult i = ∑ j ∈ Finset.univ.filter (fun j ↦ j ≤ i), Ξ.mult j := rfl
 
 /-- Preceding cumulative multiplicity `S_{i-1} = S_i - mult i`, the 0-based start index of
 breakpoint `i`'s multiplicity block in `expandedKnot`. -/
 def prevCumMult (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1)) : ℕ := Ξ.cumMult i - Ξ.mult i
+
 theorem prevCumMult_def (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1)) :
     Ξ.prevCumMult i = Ξ.cumMult i - Ξ.mult i := rfl
 
 /-- Left endpoint `t_0` of the parameter domain. -/
 def firstKnot (Ξ : KnotVector) : ℝ := Ξ.knot 0
+
 theorem firstKnot_def (Ξ : KnotVector) : Ξ.firstKnot = Ξ.knot 0 := rfl
 
 /-- Right endpoint `t_m` of the parameter domain. -/
 def lastKnot (Ξ : KnotVector) : ℝ := Ξ.knot (Fin.last Ξ.numIntervals)
+
 theorem lastKnot_def (Ξ : KnotVector) : Ξ.lastKnot = Ξ.knot (Fin.last Ξ.numIntervals) := rfl
 
 /-- Closed parameter interval `[t_0, t_m]`. -/
 def paramInterval (Ξ : KnotVector) : Set ℝ := Set.Icc Ξ.firstKnot Ξ.lastKnot
+
 theorem paramInterval_def (Ξ : KnotVector) :
     Ξ.paramInterval = Set.Icc Ξ.firstKnot Ξ.lastKnot := rfl
 
 /-- Closed `e`-th knot span `[t_e, t_{e+1}]`. -/
 def knotSpan (Ξ : KnotVector) (e : Fin Ξ.numIntervals) : Set ℝ :=
   Set.Icc (Ξ.knot e.castSucc) (Ξ.knot e.succ)
+
 theorem knotSpan_def (Ξ : KnotVector) (e : Fin Ξ.numIntervals) :
     Ξ.knotSpan e = Set.Icc (Ξ.knot e.castSucc) (Ξ.knot e.succ) := rfl
 
@@ -218,6 +238,7 @@ theorem cumMult_mono (Ξ : KnotVector) : Monotone Ξ.cumMult := fun _ _ hij ↦ 
 /-- On an admissible knot vector, `cumMult` and `prevCumMult` are strictly increasing. -/
 theorem cumMult_strictMono {Ξ : KnotVector} (h : Ξ.IsAdmissible) : StrictMono Ξ.cumMult :=
   fun _ j hij ↦ (Ξ.cumMult_le_prevCumMult_of_lt hij).trans_lt (prevCumMult_lt_cumMult h j)
+
 theorem prevCumMult_strictMono {Ξ : KnotVector} (h : Ξ.IsAdmissible) : StrictMono Ξ.prevCumMult :=
   fun i _ hij ↦ (prevCumMult_lt_cumMult h i).trans_le (Ξ.cumMult_le_prevCumMult_of_lt hij)
 
@@ -234,16 +255,20 @@ theorem IsOpen.two_mul_degree_add_one_le_totalKnots {Ξ : KnotVector} (h : Ξ.Is
 /-- Basic cardinality and regularity identities for an open knot vector. -/
 theorem IsOpen.degree_add_one_le_totalKnots {Ξ : KnotVector} (h : Ξ.IsOpen) :
     Ξ.degree + 1 ≤ Ξ.totalKnots := by have := h.two_mul_degree_add_one_le_totalKnots; omega
+
 theorem IsOpen.totalKnots_eq_numBasis_add {Ξ : KnotVector} (h : Ξ.IsOpen) :
     Ξ.totalKnots = Ξ.numBasis + Ξ.degree + 1 := by
   have := h.degree_add_one_le_totalKnots; rw [numBasis_def]; omega
+
 theorem IsOpen.degree_add_one_le_prevCumMult {Ξ : KnotVector} (h : Ξ.IsOpen)
     {i : Fin (Ξ.numIntervals + 1)} (hi_pos : 0 < i.val) : Ξ.degree + 1 ≤ Ξ.prevCumMult i := by
   calc Ξ.degree + 1 = Ξ.cumMult 0 := by rw [cumMult_zero, h.mult_zero]
     _ ≤ Ξ.prevCumMult i := Ξ.cumMult_le_prevCumMult_of_lt (show (0 : Fin _) < i from hi_pos)
+
 theorem IsOpen.knotRegularity_add_mult {Ξ : KnotVector} (h : Ξ.IsOpen)
     {i : Fin (Ξ.numIntervals + 1)} (hi_pos : 0 < i.val) (hi_lt : i.val < Ξ.numIntervals) :
     Ξ.knotRegularity i + Ξ.mult i = Ξ.degree := Nat.sub_add_cancel (h.mult_interior_le hi_pos hi_lt)
+
 theorem IsOpen.knotRegularity_add_two_le_prevCumMult {Ξ : KnotVector} (h : Ξ.IsOpen)
     {i : Fin (Ξ.numIntervals + 1)} (hi_pos : 0 < i.val) (hi_lt : i.val < Ξ.numIntervals) :
     Ξ.knotRegularity i + 2 ≤ Ξ.prevCumMult i := by
@@ -418,6 +443,7 @@ end KnotVector
 /-- Indices of degree-`p` Cox–de Boor B-splines potentially active on knot span `[τ q, τ (q + 1))`:
 `Finset.Icc (q - p) q`. -/
 def activeSpanIndices (p q : ℕ) : Finset ℕ := Finset.Icc (q - p) q
+
 theorem activeSpanIndices_def (p q : ℕ) : activeSpanIndices p q = Finset.Icc (q - p) q := rfl
 
 @[simp, grind =]
@@ -537,6 +563,7 @@ theorem natDegree_basisPoly_le (τ : ℕ → ℝ) (a b : ℝ) (p I : ℕ) :
 /-- Number of knot indices in `Finset.Icc I (I + p + 1)` at which `τ` takes value `c`. -/
 noncomputable def knotCountIn (τ : ℕ → ℝ) (I p : ℕ) (c : ℝ) : ℕ :=
   ((Finset.Icc I (I + p + 1)).filter (fun j ↦ τ j = c)).card
+
 theorem knotCountIn_def (τ : ℕ → ℝ) (I p : ℕ) (c : ℝ) :
     knotCountIn τ I p c = ((Finset.Icc I (I + p + 1)).filter (fun j ↦ τ j = c)).card := rfl
 
@@ -660,6 +687,7 @@ namespace KnotVector
 `Finset.Icc (Ξ.prevCumMult i - (Ξ.knotRegularity i + 2)) (Ξ.prevCumMult i)`. -/
 def activeJumpIndices (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1)) : Finset ℕ :=
   Finset.Icc (Ξ.prevCumMult i - (Ξ.knotRegularity i + 2)) (Ξ.prevCumMult i)
+
 theorem activeJumpIndices_def (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1)) :
     Ξ.activeJumpIndices i =
       Finset.Icc (Ξ.prevCumMult i - (Ξ.knotRegularity i + 2)) (Ξ.prevCumMult i) := rfl
@@ -694,6 +722,7 @@ noncomputable def leftDerivAt (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1))
   iteratedDeriv m (fun x ↦
     (basisPoly Ξ.expandedKnot (Ξ.knot ⟨i.val - 1, by omega⟩) (Ξ.knot i) Ξ.degree I).eval x)
     (Ξ.knot i)
+
 theorem leftDerivAt_def (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1))
     (hi_pos : 0 < i.val) (m I : ℕ) :
     Ξ.leftDerivAt i hi_pos m I = iteratedDeriv m (fun x ↦
@@ -706,6 +735,7 @@ noncomputable def rightDerivAt (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1))
   iteratedDeriv m (fun x ↦
     (basisPoly Ξ.expandedKnot (Ξ.knot i) (Ξ.knot ⟨i.val + 1, by omega⟩) Ξ.degree I).eval x)
     (Ξ.knot i)
+
 theorem rightDerivAt_def (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1))
     (hi_lt : i.val < Ξ.numIntervals) (m I : ℕ) :
     Ξ.rightDerivAt i hi_lt m I = iteratedDeriv m (fun x ↦
@@ -717,6 +747,7 @@ interior knot `t_i`. -/
 noncomputable def derivJumpAt (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1))
     (hi_pos : 0 < i.val) (hi_lt : i.val < Ξ.numIntervals) (m I : ℕ) : ℝ :=
   Ξ.rightDerivAt i hi_lt m I - Ξ.leftDerivAt i hi_pos m I
+
 theorem derivJumpAt_def (Ξ : KnotVector) (i : Fin (Ξ.numIntervals + 1))
     (hi_pos : 0 < i.val) (hi_lt : i.val < Ξ.numIntervals) (m I : ℕ) :
     Ξ.derivJumpAt i hi_pos hi_lt m I =
@@ -817,6 +848,7 @@ def cubicTwoSpan (r : ℕ) : KnotVector where
   knot := fun i ↦ (i.val : ℝ)
   mult := fun i ↦ if i.val = 1 then r else 4
   degree := 3
+
 theorem cubicTwoSpan_def (r : ℕ) :
     cubicTwoSpan r = ⟨2, fun i ↦ (i.val : ℝ), fun i ↦ if i.val = 1 then r else 4, 3⟩ := rfl
 

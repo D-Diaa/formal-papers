@@ -77,12 +77,15 @@ theorem mem_svRelSet_iff {n : ℕ} (r : L.Relations n) (x : Fin n → M) :
 /-- The unique element of `M` interpreting a constant symbol `c : L.Functions 0`. -/
 noncomputable def svConst (c : L.Functions 0) : M :=
   Classical.choose (const_unique (L := L) (M := M) c)
+
 theorem svConst_mem (c : L.Functions 0) : svConst (L := L) (M := M) c ∈ svFunMap c ![] :=
   (Classical.choose_spec (const_unique (L := L) (M := M) c)).1
+
 @[simp] theorem mem_svFunMap_zero_iff (c : L.Functions 0) (x : Fin 0 → M) (y : M) :
     y ∈ svFunMap c x ↔ y = svConst c := by
   have hx : x = ![] := Subsingleton.elim x ![]; subst hx
   exact ⟨(Classical.choose_spec (const_unique (L := L) (M := M) c)).2 y, (· ▸ svConst_mem c)⟩
+
 theorem svFunMap_zero_eq (c : L.Functions 0) (x : Fin 0 → M) : svFunMap c x = {svConst c} :=
   Set.ext fun y ↦ mem_svFunMap_zero_iff c x y
 
@@ -91,15 +94,20 @@ variable (L M)
 /-- A set-valued `L`-structure is ordinary if every function symbol takes a unique value. -/
 @[expose] def IsOrdinary : Prop :=
   ∀ {n : ℕ} (f : L.Functions n) (x : Fin n → M), ∃! y : M, y ∈ svFunMap f x
+
 theorem isOrdinary_def : IsOrdinary L M =
     ∀ {n : ℕ} (f : L.Functions n) (x : Fin n → M), ∃! y : M, y ∈ svFunMap f x := rfl
+
 @[grind =] theorem isOrdinary_iff : IsOrdinary L M ↔
     ∀ {n : ℕ} (f : L.Functions n) (x : Fin n → M), ∃! y : M, y ∈ svFunMap f x := Iff.rfl
+
 /-- A set-valued `L`-structure is partial if every function symbol takes at most one value. -/
 @[expose] def IsPartial : Prop :=
   ∀ {n : ℕ} (f : L.Functions n) (x : Fin n → M), (svFunMap f x).Subsingleton
+
 theorem isPartial_def : IsPartial L M =
     ∀ {n : ℕ} (f : L.Functions n) (x : Fin n → M), (svFunMap f x).Subsingleton := rfl
+
 @[grind =] theorem isPartial_iff : IsPartial L M ↔
     ∀ {n : ℕ} (f : L.Functions n) (x : Fin n → M), (svFunMap f x).Subsingleton := Iff.rfl
 end Predicates
@@ -107,15 +115,19 @@ end Predicates
 /-- Every ordinary set-valued structure is partial. -/
 theorem IsOrdinary.isPartial (h : IsOrdinary L M) : IsPartial L M := fun f x y hy z hz ↦ by
   obtain ⟨_, _, hw⟩ := h f x; exact (hw y hy).trans (hw z hz).symm
+
 /-- Convert an ordinary set-valued `L`-structure on `M` into a Mathlib `L.Structure M`. -/
 @[expose, instance_reducible] noncomputable def toStructure (h : IsOrdinary L M) : L.Structure M :=
   ⟨fun f x ↦ Classical.choose (h f x), fun r x ↦ svRelMap r x⟩
+
 theorem toStructure_funMap_mem (h : IsOrdinary L M) {n : ℕ} (f : L.Functions n) (x : Fin n → M) :
     @Structure.funMap L M (toStructure h) n f x ∈ svFunMap f x := (Classical.choose_spec (h f x)).1
+
 theorem mem_svFunMap_iff_eq_toStructure (h : IsOrdinary L M) {n : ℕ} (f : L.Functions n)
     (x : Fin n → M) (y : M) :
     y ∈ svFunMap f x ↔ y = @Structure.funMap L M (toStructure h) n f x :=
   ⟨(Classical.choose_spec (h f x)).2 y, (· ▸ toStructure_funMap_mem h f x)⟩
+
 @[simp] theorem toStructure_relMap (h : IsOrdinary L M) {n : ℕ} (r : L.Relations n)
     (x : Fin n → M) : @Structure.RelMap L M (toStructure h) n r x ↔ svRelMap r x := Iff.rfl
 end SetValuedStructure
@@ -128,34 +140,41 @@ variable {L : Language.{u, v}} {M : Type w}
   ⟨fun f x ↦ {_root_.FirstOrder.Language.Structure.funMap f x},
     fun r ↦ {x | _root_.FirstOrder.Language.Structure.RelMap r x},
     fun c ↦ ⟨_root_.FirstOrder.Language.Structure.funMap c ![], rfl, fun _ h ↦ h⟩⟩
+
 @[simp] theorem Structure.toSetValuedStructure_svFunMap [L.Structure M] {n : ℕ} (f : L.Functions n)
     (x : Fin n → M) :
     @SetValuedStructure.svFunMap L M (Structure.toSetValuedStructure L M) n f x =
       {_root_.FirstOrder.Language.Structure.funMap f x} := rfl
+
 @[simp] theorem Structure.toSetValuedStructure_svRelMap [L.Structure M] {n : ℕ} (r : L.Relations n)
     (x : Fin n → M) :
     @SetValuedStructure.svRelMap L M (Structure.toSetValuedStructure L M) n r x ↔
       _root_.FirstOrder.Language.Structure.RelMap r x := Iff.rfl
+
 @[simp] theorem Structure.toSetValuedStructure_svConst [L.Structure M] (c : L.Functions 0) :
     @SetValuedStructure.svConst L M (Structure.toSetValuedStructure L M) c =
       _root_.FirstOrder.Language.Structure.funMap c ![] := by
   let _ := Structure.toSetValuedStructure L M
   exact ((SetValuedStructure.mem_svFunMap_zero_iff c ![]
     (_root_.FirstOrder.Language.Structure.funMap c ![])).mp rfl).symm
+
 /-- The set-valued structure associated to any ordinary `L.Structure` is ordinary. -/
 theorem Structure.isOrdinary_toSetValuedStructure (L : Language.{u, v}) (M : Type w)
     [L.Structure M] : @SetValuedStructure.IsOrdinary L M (Structure.toSetValuedStructure L M) :=
   fun _ x ↦ ⟨_root_.FirstOrder.Language.Structure.funMap _ x, rfl, fun _ h ↦ h⟩
+
 /-- The set-valued structure associated to any ordinary `L.Structure` is partial. -/
 theorem Structure.isPartial_toSetValuedStructure (L : Language.{u, v}) (M : Type w)
     [L.Structure M] : @SetValuedStructure.IsPartial L M (Structure.toSetValuedStructure L M) :=
   @SetValuedStructure.IsOrdinary.isPartial L M (Structure.toSetValuedStructure L M)
     (Structure.isOrdinary_toSetValuedStructure L M)
+
 @[simp] theorem SetValuedStructure.toSetValuedStructure_toStructure [inst : SetValuedStructure L M]
     (h : SetValuedStructure.IsOrdinary L M) :
     @Structure.toSetValuedStructure L M (SetValuedStructure.toStructure h) = inst := by
   ext _ f x y; · exact (SetValuedStructure.mem_svFunMap_iff_eq_toStructure h f x y).symm
   · rfl
+
 @[simp] theorem SetValuedStructure.toStructure_toSetValuedStructure [inst : L.Structure M] :
     @SetValuedStructure.toStructure L M (Structure.toSetValuedStructure L M)
       (Structure.isOrdinary_toSetValuedStructure L M) = inst := by
@@ -174,22 +193,27 @@ variable (M) in
   ⟨fun f x ↦ SetValuedStructure.svFunMap (φ.onFunction f) x,
     fun r ↦ SetValuedStructure.svRelSet (φ.onRelation r),
     fun c ↦ SetValuedStructure.const_unique (φ.onFunction c)⟩
+
 @[simp] theorem LHom.reductSetValued_svFunMap (φ : L₁ →ᴸ L₂) {n : ℕ} (f : L₁.Functions n)
     (x : Fin n → M) : @SetValuedStructure.svFunMap L₁ M (LHom.reductSetValued M φ) n f x =
       SetValuedStructure.svFunMap (φ.onFunction f) x := rfl
+
 @[simp] theorem LHom.reductSetValued_svRelMap (φ : L₁ →ᴸ L₂) {n : ℕ} (r : L₁.Relations n)
     (x : Fin n → M) : @SetValuedStructure.svRelMap L₁ M (LHom.reductSetValued M φ) n r x ↔
       SetValuedStructure.svRelMap (φ.onRelation r) x := Iff.rfl
+
 @[simp] theorem LHom.reductSetValued_svConst (φ : L₁ →ᴸ L₂) (c : L₁.Functions 0) :
     @SetValuedStructure.svConst L₁ M (LHom.reductSetValued M φ) c =
       SetValuedStructure.svConst (φ.onFunction c) := by
   let _ := LHom.reductSetValued M φ
   exact (SetValuedStructure.mem_svFunMap_zero_iff (φ.onFunction c) ![] _).mp
     (SetValuedStructure.svConst_mem (L := L₁) (M := M) c)
+
 /-- Reducts of ordinary set-valued structures remain ordinary. -/
 theorem LHom.isOrdinary_reductSetValued (φ : L₁ →ᴸ L₂) (h : SetValuedStructure.IsOrdinary L₂ M) :
     @SetValuedStructure.IsOrdinary L₁ M (LHom.reductSetValued M φ) :=
   fun f x ↦ h (φ.onFunction f) x
+
 /-- Reducts of partial set-valued structures remain partial. -/
 theorem LHom.isPartial_reductSetValued (φ : L₁ →ᴸ L₂) (h : SetValuedStructure.IsPartial L₂ M) :
     @SetValuedStructure.IsPartial L₁ M (LHom.reductSetValued M φ) :=
@@ -253,30 +277,44 @@ variable [SetValuedStructure L P] [SetValuedStructure L Q]
 
 instance instFunLike : FunLike (M →ˢᵛ[L] N) M N :=
   ⟨SVHom.toFun, fun f g h ↦ by cases f; cases g; cases h; rfl⟩
+
 @[simp] theorem toFun_eq_coe (f : M →ˢᵛ[L] N) : f.toFun = (f : M → N) := rfl
+
 @[ext] theorem ext {f g : M →ˢᵛ[L] N} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 theorem map_rel (f : M →ˢᵛ[L] N) {n : ℕ} (R : L.Relations n) {x : Fin n → M}
     (hx : svRelMap R x) : svRelMap R (f ∘ x) := f.map_rel' R hx
+
 theorem map_fun (f : M →ˢᵛ[L] N) {n : ℕ} (F : L.Functions n) (x : Fin n → M) :
     f '' svFunMap F x ⊆ svFunMap F (f ∘ x) := f.map_fun' F x
+
 theorem map_fun_mem (f : M →ˢᵛ[L] N) {n : ℕ} (F : L.Functions n) {x : Fin n → M} {y : M}
     (hy : y ∈ svFunMap F x) : f y ∈ svFunMap F (f ∘ x) := f.map_fun F x ⟨y, hy, rfl⟩
+
 @[simp] theorem map_svConst (f : M →ˢᵛ[L] N) (c : L.Functions 0) : f (svConst c) = svConst c :=
   (mem_svFunMap_zero_iff c (f ∘ ![]) (f (svConst c))).mp (f.map_fun_mem c (svConst_mem c))
+
 variable (L M) in
 /-- The identity homomorphism of a set-valued `L`-structure. -/
 @[expose, refl] def id : M →ˢᵛ[L] M :=
   ⟨_root_.id, fun _ _ h ↦ h, fun _ _ ↦ (Set.image_id _).subset⟩
+
 instance instInhabited : Inhabited (M →ˢᵛ[L] M) := ⟨id L M⟩
+
 @[simp] theorem id_apply (x : M) : id L M x = x := rfl
+
 /-- Composition of homomorphisms of set-valued `L`-structures. -/
 @[expose, trans] def comp (g : N →ˢᵛ[L] P) (f : M →ˢᵛ[L] N) : M →ˢᵛ[L] P :=
   ⟨g ∘ f, fun R _ h ↦ g.map_rel R (f.map_rel R h), fun F x ↦ by
     rw [Set.image_comp]; exact (Set.image_mono (f.map_fun F x)).trans (g.map_fun F (f ∘ x))⟩
+
 @[simp] theorem comp_apply (g : N →ˢᵛ[L] P) (f : M →ˢᵛ[L] N) (x : M) : g.comp f x = g (f x) := rfl
+
 theorem comp_assoc (f : M →ˢᵛ[L] N) (g : N →ˢᵛ[L] P) (h : P →ˢᵛ[L] Q) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 @[simp] theorem comp_id (f : M →ˢᵛ[L] N) : f.comp (id L M) = f := rfl
+
 @[simp] theorem id_comp (f : M →ˢᵛ[L] N) : (id L N).comp f = f := rfl
 end SVHom
 
@@ -287,31 +325,45 @@ variable [SetValuedStructure L P] [SetValuedStructure L Q]
 
 instance instFunLike : FunLike (M ↪ˢᵛ[L] N) M N :=
   ⟨fun f ↦ f.toFun, fun f g h ↦ by cases f; cases g; congr; exact DFunLike.coe_injective h⟩
+
 instance instEmbeddingLike : EmbeddingLike (M ↪ˢᵛ[L] N) M N :=
   ⟨fun f ↦ f.toEmbedding.injective⟩
+
 @[ext] theorem ext {f g : M ↪ˢᵛ[L] N} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 theorem injective (e : M ↪ˢᵛ[L] N) : Function.Injective e := e.toEmbedding.injective
+
 @[simp] theorem map_rel_iff (e : M ↪ˢᵛ[L] N) {n : ℕ} (R : L.Relations n) (x : Fin n → M) :
     svRelMap R (e ∘ x) ↔ svRelMap R x := e.map_rel_iff' R
+
 @[simp] theorem map_fun_image (e : M ↪ˢᵛ[L] N) {n : ℕ} (F : L.Functions n) (x : Fin n → M) :
     e '' svFunMap F x = svFunMap F (e ∘ x) := e.map_fun_image' F x
+
 theorem mem_svFunMap_iff (e : M ↪ˢᵛ[L] N) {n : ℕ} (F : L.Functions n) (x : Fin n → M) (y : M) :
     e y ∈ svFunMap F (e ∘ x) ↔ y ∈ svFunMap F x := by
   rw [← e.map_fun_image F x]; exact e.injective.mem_set_image
+
 /-- Every embedding of set-valued structures is a homomorphism. -/
 @[expose] def toSVHom (e : M ↪ˢᵛ[L] N) : M →ˢᵛ[L] N :=
   ⟨e, fun R _ h ↦ (e.map_rel_iff R _).mpr h, fun F x ↦ (e.map_fun_image F x).subset⟩
+
 @[simp] theorem coe_toSVHom (e : M ↪ˢᵛ[L] N) : (e.toSVHom : M → N) = e := rfl
+
 theorem toSVHom_injective : Function.Injective (toSVHom : (M ↪ˢᵛ[L] N) → M →ˢᵛ[L] N) :=
   fun _ _ h ↦ ext fun x ↦ DFunLike.congr_fun h x
+
 @[simp] theorem map_svConst (e : M ↪ˢᵛ[L] N) (c : L.Functions 0) : e (svConst c) = svConst c :=
   e.toSVHom.map_svConst c
+
 variable (L M) in
 /-- The identity embedding of a set-valued `L`-structure. -/
 @[expose, refl] def refl : M ↪ˢᵛ[L] M :=
   ⟨Function.Embedding.refl M, fun _ _ ↦ Iff.rfl, fun _ _ ↦ Set.image_id _⟩
+
 instance instInhabited : Inhabited (M ↪ˢᵛ[L] M) := ⟨refl L M⟩
+
 @[simp] theorem refl_apply (x : M) : refl L M x = x := rfl
+
 /-- Composition of embeddings of set-valued `L`-structures. -/
 @[expose, trans] def comp (g : N ↪ˢᵛ[L] P) (f : M ↪ˢᵛ[L] N) : M ↪ˢᵛ[L] P :=
   ⟨f.toEmbedding.trans g.toEmbedding,
@@ -319,13 +371,19 @@ instance instInhabited : Inhabited (M ↪ˢᵛ[L] M) := ⟨refl L M⟩
     fun F x ↦ by
       change (g ∘ f) '' _ = svFunMap F (g ∘ f ∘ x)
       rw [Set.image_comp, f.map_fun_image, g.map_fun_image]⟩
+
 @[simp] theorem comp_apply (g : N ↪ˢᵛ[L] P) (f : M ↪ˢᵛ[L] N) (x : M) : g.comp f x = g (f x) := rfl
+
 theorem comp_assoc (f : M ↪ˢᵛ[L] N) (g : N ↪ˢᵛ[L] P) (h : P ↪ˢᵛ[L] Q) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 @[simp] theorem comp_refl (f : M ↪ˢᵛ[L] N) : f.comp (refl L M) = f := ext fun _ ↦ rfl
+
 @[simp] theorem refl_comp (f : M ↪ˢᵛ[L] N) : (refl L N).comp f = f := ext fun _ ↦ rfl
+
 @[simp] theorem comp_toSVHom (g : N ↪ˢᵛ[L] P) (f : M ↪ˢᵛ[L] N) :
     (g.comp f).toSVHom = g.toSVHom.comp f.toSVHom := rfl
+
 @[simp] theorem refl_toSVHom : (refl L M).toSVHom = SVHom.id L M := rfl
 end SVEmbedding
 
@@ -340,6 +398,7 @@ variable {L : Language.{u, v}} {M : Type w} {N : Type w'} [L.Structure M] [L.Str
       change e '' {_root_.FirstOrder.Language.Structure.funMap F x} =
         {_root_.FirstOrder.Language.Structure.funMap F (e ∘ x)}
       rw [Set.image_singleton, e.map_fun]
+
 @[simp] theorem Embedding.toSVEmbedding_apply (e : M ↪[L] N) (x : M) :
     (@SVEmbedding.toEmbedding L M N (Structure.toSetValuedStructure L M)
       (Structure.toSetValuedStructure L N) (Embedding.toSVEmbedding e)) x = e x := rfl
@@ -358,11 +417,13 @@ ordinary Mathlib `FirstOrder.Language.Embedding`s. -/
       fun R _ ↦ e.map_rel_iff' R⟩,
     Embedding.toSVEmbedding, fun _ ↦ SVEmbedding.ext fun _ ↦ rfl,
     fun _ ↦ _root_.FirstOrder.Language.Embedding.ext fun _ ↦ rfl⟩
+
 @[simp] theorem svEmbeddingEquivEmbedding_apply
     (e : @SVEmbedding L M N (Structure.toSetValuedStructure L M)
       (Structure.toSetValuedStructure L N)) (x : M) : svEmbeddingEquivEmbedding e x =
     (@SVEmbedding.toEmbedding L M N (Structure.toSetValuedStructure L M)
       (Structure.toSetValuedStructure L N) e) x := rfl
+
 @[simp] theorem svEmbeddingEquivEmbedding_symm_apply (e : M ↪[L] N) (x : M) :
     (@SVEmbedding.toEmbedding L M N (Structure.toSetValuedStructure L M)
       (Structure.toSetValuedStructure L N) (svEmbeddingEquivEmbedding.symm e)) x = e x := rfl
@@ -375,26 +436,38 @@ variable [SetValuedStructure L M] [SetValuedStructure L N] [SetValuedStructure L
 instance instEquivLike : EquivLike (M ≃ˢᵛ[L] N) M N :=
   ⟨fun f ↦ f.toFun, fun f ↦ f.invFun, fun f ↦ f.left_inv, fun f ↦ f.right_inv,
     fun f g h₁ _ ↦ by cases f; cases g; congr; exact DFunLike.coe_injective h₁⟩
+
 @[ext] theorem ext {f g : M ≃ˢᵛ[L] N} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp] theorem map_rel_iff (e : M ≃ˢᵛ[L] N) {n : ℕ} (R : L.Relations n) (x : Fin n → M) :
     svRelMap R (e ∘ x) ↔ svRelMap R x := e.map_rel_iff' R
+
 @[simp] theorem map_fun_image (e : M ≃ˢᵛ[L] N) {n : ℕ} (F : L.Functions n) (x : Fin n → M) :
     e '' svFunMap F x = svFunMap F (e ∘ x) := e.map_fun_image' F x
+
 /-- View an equivalence of set-valued structures as an embedding. -/
 @[expose] def toSVEmbedding (e : M ≃ˢᵛ[L] N) : M ↪ˢᵛ[L] N :=
   ⟨e.toEquiv.toEmbedding, fun R _ ↦ e.map_rel_iff R _, fun F x ↦ e.map_fun_image F x⟩
+
 @[simp] theorem coe_toSVEmbedding (e : M ≃ˢᵛ[L] N) : (e.toSVEmbedding : M → N) = e := rfl
+
 /-- View an equivalence of set-valued structures as a homomorphism. -/
 @[expose] def toSVHom (e : M ≃ˢᵛ[L] N) : M →ˢᵛ[L] N := e.toSVEmbedding.toSVHom
+
 @[simp] theorem coe_toSVHom (e : M ≃ˢᵛ[L] N) : (e.toSVHom : M → N) = e := rfl
+
 @[simp] theorem map_svConst (e : M ≃ˢᵛ[L] N) (c : L.Functions 0) : e (svConst c) = svConst c :=
   e.toSVHom.map_svConst c
+
 variable (L M) in
 /-- The identity equivalence of a set-valued `L`-structure. -/
 @[expose, refl] def refl : M ≃ˢᵛ[L] M :=
   ⟨_root_.Equiv.refl M, fun _ _ ↦ Iff.rfl, fun _ _ ↦ Set.image_id _⟩
+
 instance instInhabited : Inhabited (M ≃ˢᵛ[L] M) := ⟨refl L M⟩
+
 @[simp] theorem refl_apply (x : M) : refl L M x = x := rfl
+
 /-- The inverse of an equivalence of set-valued `L`-structures. -/
 @[expose, symm] def symm (e : M ≃ˢᵛ[L] N) : N ≃ˢᵛ[L] M :=
   ⟨e.toEquiv.symm, fun R x ↦ by
@@ -408,11 +481,15 @@ instance instInhabited : Inhabited (M ≃ˢᵛ[L] M) := ⟨refl L M⟩
     change e.toEquiv.symm '' svFunMap F x = _; rw [← h, ← Set.image_comp]
     exact (show e.toEquiv.symm ∘ (e : M → N) = _root_.id from
       funext e.toEquiv.symm_apply_apply).symm ▸ Set.image_id _⟩
+
 @[simp] theorem symm_symm (e : M ≃ˢᵛ[L] N) : e.symm.symm = e := rfl
+
 @[simp] theorem apply_symm_apply (e : M ≃ˢᵛ[L] N) (y : N) : e (e.symm y) = y :=
   e.toEquiv.apply_symm_apply y
+
 @[simp] theorem symm_apply_apply (e : M ≃ˢᵛ[L] N) (x : M) : e.symm (e x) = x :=
   e.toEquiv.symm_apply_apply x
+
 /-- Composition (transitivity) of equivalences of set-valued `L`-structures. -/
 @[expose, trans] def trans (e₁ : M ≃ˢᵛ[L] N) (e₂ : N ≃ˢᵛ[L] P) : M ≃ˢᵛ[L] P :=
   ⟨e₁.toEquiv.trans e₂.toEquiv,
@@ -420,12 +497,17 @@ instance instInhabited : Inhabited (M ≃ˢᵛ[L] M) := ⟨refl L M⟩
     fun F x ↦ by
       change (e₂ ∘ e₁) '' _ = svFunMap F (e₂ ∘ e₁ ∘ x)
       rw [Set.image_comp, e₁.map_fun_image, e₂.map_fun_image]⟩
+
 @[simp] theorem trans_apply (e₁ : M ≃ˢᵛ[L] N) (e₂ : N ≃ˢᵛ[L] P) (x : M) :
     e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 @[simp] theorem refl_trans (e : M ≃ˢᵛ[L] N) : (refl L M).trans e = e := ext fun _ ↦ rfl
+
 @[simp] theorem trans_refl (e : M ≃ˢᵛ[L] N) : e.trans (refl L N) = e := ext fun _ ↦ rfl
+
 @[simp] theorem symm_trans_self (e : M ≃ˢᵛ[L] N) : e.symm.trans e = refl L N :=
   ext fun y ↦ e.apply_symm_apply y
+
 @[simp] theorem self_trans_symm (e : M ≃ˢᵛ[L] N) : e.trans e.symm = refl L M :=
   ext fun x ↦ e.symm_apply_apply x
 end SVEquiv
@@ -453,36 +535,53 @@ attribute [coe] SVSubstructure.carrier
 
 instance instSetLike : SetLike (SVSubstructure L M) M :=
   ⟨SVSubstructure.carrier, fun S T h ↦ by cases S; cases T; congr⟩
+
 instance instPartialOrder : PartialOrder (SVSubstructure L M) :=
   .ofSetLike (SVSubstructure L M)
+
 @[simp] theorem mem_carrier {S : SVSubstructure L M} {x : M} : x ∈ S.carrier ↔ x ∈ S := Iff.rfl
+
 @[ext] theorem ext {S T : SVSubstructure L M} (h : ∀ x, x ∈ S ↔ x ∈ T) : S = T := SetLike.ext h
+
 theorem svConst_mem (S : SVSubstructure L M) (c : L.Functions 0) : svConst c ∈ S :=
   S.fun_closed c ![] finZeroElim (SetValuedStructure.svConst_mem c)
+
 instance instTop : Top (SVSubstructure L M) :=
   ⟨⟨Set.univ, fun _ _ _ _ _ ↦ Set.mem_univ _⟩⟩
+
 instance instInhabited : Inhabited (SVSubstructure L M) := ⟨⊤⟩
+
 @[simp] theorem mem_top (x : M) : x ∈ (⊤ : SVSubstructure L M) := Set.mem_univ x
+
 @[simp] theorem coe_top : ((⊤ : SVSubstructure L M) : Set M) = Set.univ := rfl
+
 instance instMin : Min (SVSubstructure L M) :=
   ⟨fun S₁ S₂ ↦ ⟨(S₁ : Set M) ∩ (S₂ : Set M), fun F x hx ↦
     Set.subset_inter (S₁.fun_closed F x fun i ↦ (hx i).1) (S₂.fun_closed F x fun i ↦ (hx i).2)⟩⟩
+
 @[simp] theorem coe_inf (S₁ S₂ : SVSubstructure L M) :
     ((S₁ ⊓ S₂ : SVSubstructure L M) : Set M) = (S₁ : Set M) ∩ (S₂ : Set M) := rfl
+
 @[simp] theorem mem_inf {S₁ S₂ : SVSubstructure L M} {x : M} : x ∈ S₁ ⊓ S₂ ↔ x ∈ S₁ ∧ x ∈ S₂ :=
   Iff.rfl
+
 instance instInfSet : InfSet (SVSubstructure L M) :=
   ⟨fun s ↦ ⟨⋂ t ∈ s, (t : Set M), fun F x hx _ hy ↦ Set.mem_iInter₂.mpr fun t ht ↦
     t.fun_closed F x (fun i ↦ Set.mem_iInter₂.mp (hx i) t ht) hy⟩⟩
+
 @[simp, norm_cast] theorem coe_sInf (s : Set (SVSubstructure L M)) :
     ((sInf s : SVSubstructure L M) : Set M) = ⋂ t ∈ s, (t : Set M) := rfl
+
 theorem mem_sInf {s : Set (SVSubstructure L M)} {x : M} : x ∈ sInf s ↔ ∀ t ∈ s, x ∈ t :=
   Set.mem_iInter₂
+
 theorem mem_iInf {ι : Sort*} {S : ι → SVSubstructure L M} {x : M} :
     x ∈ ⨅ i, S i ↔ ∀ i, x ∈ S i := by simp only [iInf, mem_sInf, Set.forall_mem_range]
+
 @[simp, norm_cast] theorem coe_iInf {ι : Sort*} {S : ι → SVSubstructure L M} :
     ((⨅ i, S i : SVSubstructure L M) : Set M) = ⋂ i, (S i : Set M) := by
   simp only [iInf, coe_sInf, Set.biInter_range]
+
 /-- Substructures of a set-valued `L`-structure form a `CompleteLattice`. -/
 instance instCompleteLattice : CompleteLattice (SVSubstructure L M) :=
   { completeLatticeOfInf (SVSubstructure L M) fun _ ↦ IsGLB.of_image
@@ -491,17 +590,21 @@ instance instCompleteLattice : CompleteLattice (SVSubstructure L M) :=
     le := (· ≤ ·), lt := (· < ·), top := ⊤, le_top := fun _ x _ ↦ mem_top x,
     inf := (· ⊓ ·), sInf := InfSet.sInf, le_inf := fun _ _ _ ha hb _ hx ↦ ⟨ha hx, hb hx⟩,
     inf_le_left := fun _ _ _ ↦ And.left, inf_le_right := fun _ _ _ ↦ And.right }
+
 /-- Every substructure inherits a canonical set-valued `L`-structure. -/
 instance inducedSetValuedStructure {S : SVSubstructure L M} : SetValuedStructure L S :=
   ⟨fun F x ↦ ((↑) : S → M) ⁻¹' svFunMap F (fun i ↦ (x i : M)),
     fun R ↦ {x | svRelMap R (fun i ↦ (x i : M))},
     fun c ↦ ⟨⟨svConst c, S.svConst_mem c⟩, (mem_svFunMap_zero_iff c _ _).mpr rfl,
       fun y hy ↦ Subtype.ext ((mem_svFunMap_zero_iff c _ (y : M)).mp hy)⟩⟩
+
 @[simp] theorem mem_svFunMap_subtype_iff {S : SVSubstructure L M} {n : ℕ} (F : L.Functions n)
     (x : Fin n → S) (y : S) :
     y ∈ svFunMap F x ↔ (y : M) ∈ svFunMap F (fun i ↦ (x i : M)) := Iff.rfl
+
 @[simp] theorem svRelMap_subtype_iff {S : SVSubstructure L M} {n : ℕ} (R : L.Relations n)
     (x : Fin n → S) : svRelMap R x ↔ svRelMap R (fun i ↦ (x i : M)) := Iff.rfl
+
 /-- The canonical embedding of a substructure into its ambient set-valued structure. -/
 @[expose] def subtype (S : SVSubstructure L M) : S ↪ˢᵛ[L] M :=
   ⟨Function.Embedding.subtype (· ∈ S), fun _ _ ↦ Iff.rfl, fun F x ↦ by
@@ -509,17 +612,23 @@ instance inducedSetValuedStructure {S : SVSubstructure L M} : SetValuedStructure
       svFunMap F (fun i ↦ (x i : M))
     rw [Set.image_preimage_eq_iff, Subtype.range_coe]
     exact S.fun_closed F (fun i ↦ (x i : M)) (fun i ↦ (x i).2)⟩
+
 @[simp] theorem subtype_apply (S : SVSubstructure L M) (x : S) : S.subtype x = x := rfl
+
 @[simp] theorem coe_subtype (S : SVSubstructure L M) : (S.subtype : S → M) = (↑) := rfl
+
 /-- The canonical inclusion embedding between nested substructures `S ≤ T`. -/
 @[expose] def inclusion {S T : SVSubstructure L M} (h : S ≤ T) : S ↪ˢᵛ[L] T :=
   ⟨⟨Set.inclusion h, Set.inclusion_injective h⟩, fun _ _ ↦ Iff.rfl, fun F x ↦ Set.ext fun y ↦
     ⟨by rintro ⟨_, hz, rfl⟩; exact hz, fun hy ↦
       ⟨⟨(y : M), S.fun_closed F (fun i ↦ (x i : M)) (fun i ↦ (x i).2) hy⟩, hy, Subtype.ext rfl⟩⟩⟩
+
 @[simp] theorem inclusion_apply {S T : SVSubstructure L M} (h : S ≤ T) (x : S) :
     (inclusion h x : M) = x := rfl
+
 @[simp] theorem subtype_comp_inclusion {S T : SVSubstructure L M} (h : S ≤ T) :
     T.subtype.comp (inclusion h) = S.subtype := SVEmbedding.ext fun _ ↦ rfl
+
 /-- The canonical equivalence between the top substructure `⊤` and the ambient structure `M`. -/
 @[expose] def topEquiv : (⊤ : SVSubstructure L M) ≃ˢᵛ[L] M :=
   ⟨_root_.Equiv.Set.univ M, fun _ _ ↦ Iff.rfl, fun F x ↦ by
@@ -527,23 +636,31 @@ instance inducedSetValuedStructure {S : SVSubstructure L M} : SetValuedStructure
       (((↑) : (⊤ : SVSubstructure L M) → M) ⁻¹' svFunMap F (fun i ↦ (x i : M))) =
       svFunMap F (fun i ↦ (x i : M))
     rw [Set.image_preimage_eq_iff, Subtype.range_coe]; exact Set.subset_univ _⟩
+
 @[simp] theorem topEquiv_apply (x : (⊤ : SVSubstructure L M)) : topEquiv x = x := rfl
+
 @[simp] theorem topEquiv_symm_apply (x : M) : ((topEquiv (L := L)).symm x : M) = x := rfl
+
 /-- The preimage of a substructure along a homomorphism of set-valued structures. -/
 @[expose] def comap (f : M →ˢᵛ[L] N) (T : SVSubstructure L N) : SVSubstructure L M :=
   ⟨f ⁻¹' T, fun F x hx _ hy ↦ T.fun_closed F (f ∘ x) hx (f.map_fun_mem F hy)⟩
+
 @[simp] theorem mem_comap {f : M →ˢᵛ[L] N} {T : SVSubstructure L N} {x : M} :
     x ∈ T.comap f ↔ f x ∈ T := Iff.rfl
+
 @[simp] theorem coe_comap (f : M →ˢᵛ[L] N) (T : SVSubstructure L N) :
     (T.comap f : Set M) = f ⁻¹' T := rfl
+
 /-- The image of a substructure along an embedding of set-valued structures. -/
 @[expose] def map (e : M ↪ˢᵛ[L] N) (S : SVSubstructure L M) : SVSubstructure L N :=
   ⟨e '' S, fun F x hx _ hy ↦ by
     choose z hz hze using hx
     rw [show x = e ∘ z from funext fun i ↦ (hze i).symm, ← e.map_fun_image F z] at hy
     obtain ⟨w, hw, rfl⟩ := hy; exact ⟨w, S.fun_closed F z hz hw, rfl⟩⟩
+
 @[simp] theorem mem_map {e : M ↪ˢᵛ[L] N} {S : SVSubstructure L M} {y : N} :
     y ∈ S.map e ↔ ∃ x ∈ S, e x = y := Iff.rfl
+
 @[simp] theorem coe_map (e : M ↪ˢᵛ[L] N) (S : SVSubstructure L M) :
     (S.map e : Set N) = e '' S := rfl
 end SVSubstructure
@@ -557,8 +674,11 @@ variable [SetValuedStructure L M] [SetValuedStructure L N]
     choose z hze using hx
     rw [show x = e ∘ z from funext fun i ↦ (hze i).symm, ← e.map_fun_image F z] at hy
     obtain ⟨w, _, rfl⟩ := hy; exact ⟨w, rfl⟩⟩
+
 @[simp] theorem coe_range (e : M ↪ˢᵛ[L] N) : (e.range : Set N) = Set.range e := rfl
+
 @[simp] theorem mem_range {e : M ↪ˢᵛ[L] N} {y : N} : y ∈ e.range ↔ ∃ x, e x = y := Iff.rfl
+
 /-- The canonical equivalence between the domain and the range of a set-valued embedding. -/
 @[expose] noncomputable def equivRange (e : M ↪ˢᵛ[L] N) : M ≃ˢᵛ[L] e.range :=
   ⟨_root_.Equiv.ofInjective e e.injective, fun R x ↦ e.map_rel_iff R x, fun F x ↦ by
@@ -567,7 +687,9 @@ variable [SetValuedStructure L M] [SetValuedStructure L N]
                rw [← e.map_fun_image F x]; exact ⟨w, hw, rfl⟩, fun hy ↦ ?_⟩
     change (y : N) ∈ svFunMap F (e ∘ x) at hy; rw [← e.map_fun_image F x] at hy
     obtain ⟨w, hw, hwy⟩ := hy; exact ⟨w, hw, Subtype.ext hwy⟩⟩
+
 @[simp] theorem equivRange_apply (e : M ↪ˢᵛ[L] N) (x : M) : (e.equivRange x : N) = e x := rfl
+
 @[simp] theorem subtype_comp_equivRange (e : M ↪ˢᵛ[L] N) :
     e.range.subtype.comp e.equivRange.toSVEmbedding = e := SVEmbedding.ext fun _ ↦ rfl
 end SVEmbedding
@@ -575,24 +697,33 @@ end SVEmbedding
 variable (L : Language.{u, v}) (M : Type w) [SetValuedStructure L M]
 /-- The hull of `s ⊆ M`, defined as the smallest `SVSubstructure L M` containing `s`. -/
 @[expose] def svHull (s : Set M) : SVSubstructure L M := sInf {S : SVSubstructure L M | s ⊆ S}
+
 theorem svHull_def (s : Set M) : svHull L M s = sInf {S : SVSubstructure L M | s ⊆ S} := rfl
+
 /-- Inductive membership characterization of the substructure hull generated by `s`. -/
 inductive SVHullMem (s : Set M) : M → Prop
   | base {x : M} (hx : x ∈ s) : SVHullMem s x
   | func {n : ℕ} (F : L.Functions n) (x : Fin n → M)
       (hx : ∀ i, SVHullMem s (x i)) {y : M} (hy : y ∈ svFunMap F x) : SVHullMem s y
+
 /-- A set-valued `L`-structure `M` is finitely generated if it is the hull of a finite subset. -/
 @[expose] def IsSVFinitelyGenerated : Prop := ∃ s : Finset M, svHull L M (s : Set M) = ⊤
+
 theorem isSVFinitelyGenerated_def :
     IsSVFinitelyGenerated L M = ∃ s : Finset M, svHull L M (s : Set M) = ⊤ := rfl
+
 @[grind =] theorem isSVFinitelyGenerated_iff :
     IsSVFinitelyGenerated L M ↔ ∃ s : Finset M, svHull L M (s : Set M) = ⊤ := Iff.rfl
+
 /-- A set-valued `L`-structure `M` is locally finite if the hull of every finite set is finite. -/
 @[expose] def IsSVLocallyFinite : Prop := ∀ s : Finset M, (svHull L M (s : Set M) : Set M).Finite
+
 theorem isSVLocallyFinite_def :
     IsSVLocallyFinite L M = ∀ s : Finset M, (svHull L M (s : Set M) : Set M).Finite := rfl
+
 @[grind =] theorem isSVLocallyFinite_iff :
     IsSVLocallyFinite L M ↔ ∀ s : Finset M, (svHull L M (s : Set M) : Set M).Finite := Iff.rfl
+
 /-- Every finitely generated, locally finite set-valued structure has finite carrier. -/
 theorem finite_of_isSVLocallyFinite_of_isSVFinitelyGenerated
     (hlf : IsSVLocallyFinite L M) (hfg : IsSVFinitelyGenerated L M) : Finite M := by
@@ -601,14 +732,19 @@ theorem finite_of_isSVLocallyFinite_of_isSVFinitelyGenerated
 variable {L M}
 theorem mem_svHull {s : Set M} {x : M} :
     x ∈ svHull L M s ↔ ∀ S : SVSubstructure L M, s ⊆ S → x ∈ S := SVSubstructure.mem_sInf
+
 @[simp] theorem subset_svHull {s : Set M} : s ⊆ svHull L M s :=
   fun _ hx ↦ mem_svHull.mpr fun _ hS ↦ hS hx
+
 theorem svHull_le {s : Set M} {S : SVSubstructure L M} : svHull L M s ≤ S ↔ s ⊆ S :=
   ⟨fun h ↦ subset_svHull.trans h, fun h ↦ sInf_le h⟩
+
 theorem svHull_mono {s t : Set M} (h : s ⊆ t) : svHull L M s ≤ svHull L M t :=
   svHull_le.mpr (h.trans subset_svHull)
+
 @[simp] theorem svHull_eq_of_closed (S : SVSubstructure L M) : svHull L M (S : Set M) = S :=
   le_antisymm (svHull_le.mpr Set.Subset.rfl) subset_svHull
+
 /-- An element lies in the substructure hull of `s` iff it is derivable inductively from `s` by
 applying set-valued function symbols of `L`. -/
 theorem mem_svHull_iff_svHullMem {s : Set M} {x : M} : x ∈ svHull L M s ↔ SVHullMem L M s x := by
@@ -638,18 +774,21 @@ entirely in `S₂`. -/
       (∀ i, x i ∈ S) → svRelMap R x → (∀ i, x i ∈ S₁) ∨ (∀ i, x i ∈ S₂)) ∧
     (∀ {n : ℕ} (F : L.Functions n) (x : Fin n → M), (∀ i, x i ∈ S) → (svFunMap F x).Nonempty →
       ((∀ i, x i ∈ S₁) ∧ svFunMap F x ⊆ S₁) ∨ ((∀ i, x i ∈ S₂) ∧ svFunMap F x ⊆ S₂))
+
 theorem SVSubstructure.isFreeAmalgamOf_def (S S₁ S₂ : SVSubstructure L M) :
     S.IsFreeAmalgamOf S₁ S₂ = ((S : Set M) = (S₁ : Set M) ∪ (S₂ : Set M) ∧
       (∀ {n : ℕ} (R : L.Relations n) (x : Fin n → M),
         (∀ i, x i ∈ S) → svRelMap R x → (∀ i, x i ∈ S₁) ∨ (∀ i, x i ∈ S₂)) ∧
       (∀ {n : ℕ} (F : L.Functions n) (x : Fin n → M), (∀ i, x i ∈ S) → (svFunMap F x).Nonempty →
         ((∀ i, x i ∈ S₁) ∧ svFunMap F x ⊆ S₁) ∨ ((∀ i, x i ∈ S₂) ∧ svFunMap F x ⊆ S₂))) := rfl
+
 @[grind =] theorem SVSubstructure.isFreeAmalgamOf_iff (S S₁ S₂ : SVSubstructure L M) :
     S.IsFreeAmalgamOf S₁ S₂ ↔ (S : Set M) = (S₁ : Set M) ∪ (S₂ : Set M) ∧
       (∀ {n : ℕ} (R : L.Relations n) (x : Fin n → M),
         (∀ i, x i ∈ S) → svRelMap R x → (∀ i, x i ∈ S₁) ∨ (∀ i, x i ∈ S₂)) ∧
       (∀ {n : ℕ} (F : L.Functions n) (x : Fin n → M), (∀ i, x i ∈ S) → (svFunMap F x).Nonempty →
         ((∀ i, x i ∈ S₁) ∧ svFunMap F x ⊆ S₁) ∨ ((∀ i, x i ∈ S₂) ∧ svFunMap F x ⊆ S₂)) := Iff.rfl
+
 theorem SVSubstructure.IsFreeAmalgamOf.symm {S S₁ S₂ : SVSubstructure L M}
     (h : S.IsFreeAmalgamOf S₁ S₂) : S.IsFreeAmalgamOf S₂ S₁ :=
   ⟨h.1.trans (Set.union_comm _ _), fun R x hx hr ↦ (h.2.1 R x hx hr).symm,
@@ -660,8 +799,10 @@ variable (L M)
 /-- A set-valued structure is irreducible if it is not a free amalgam of proper substructures. -/
 @[expose] def SetValuedStructure.IsIrreducible : Prop :=
   ¬ ∃ S₁ S₂ : SVSubstructure L M, S₁ < ⊤ ∧ S₂ < ⊤ ∧ SVSubstructure.IsFreeAmalgamOf ⊤ S₁ S₂
+
 theorem SetValuedStructure.isIrreducible_def : SetValuedStructure.IsIrreducible L M =
     ¬ ∃ S₁ S₂ : SVSubstructure L M, S₁ < ⊤ ∧ S₂ < ⊤ ∧ SVSubstructure.IsFreeAmalgamOf ⊤ S₁ S₂ := rfl
+
 @[grind =] theorem SetValuedStructure.isIrreducible_iff :
     SetValuedStructure.IsIrreducible L M ↔
       ¬ ∃ S₁ S₂ : SVSubstructure L M, S₁ < ⊤ ∧ S₂ < ⊤ ∧ SVSubstructure.IsFreeAmalgamOf ⊤ S₁ S₂ :=
@@ -671,6 +812,7 @@ end IrreduciblePred
 /-- A substructure `S` of `M` is irreducible if its induced set-valued structure is irreducible. -/
 @[expose] def SVSubstructure.IsIrreducible (S : SVSubstructure L M) : Prop :=
   SetValuedStructure.IsIrreducible L S
+
 theorem SVSubstructure.isIrreducible_def (S : SVSubstructure L M) :
     S.IsIrreducible = SetValuedStructure.IsIrreducible L S := rfl
 
@@ -777,6 +919,7 @@ theorem SVEmbedding.isIrreducible_range_iff (e : M ↪ˢᵛ[L] N) :
 irreducible substructure of `M` is an embedding into `N`. -/
 @[expose] def SVHom.IsHomEmbedding (f : M →ˢᵛ[L] N) : Prop :=
   ∀ S : SVSubstructure L M, S.IsIrreducible → ∃ e : S ↪ˢᵛ[L] N, ∀ x : S, e x = f x
+
 theorem SVHom.isHomEmbedding_def (f : M →ˢᵛ[L] N) : f.IsHomEmbedding =
     ∀ S : SVSubstructure L M, S.IsIrreducible → ∃ e : S ↪ˢᵛ[L] N, ∀ x : S, e x = f x := rfl
 
@@ -825,7 +968,9 @@ section CompletionPred
 variable (L M N)
 /-- `N` is a completion of `M` if there exists a homomorphism-embedding `M →ˢᵛ[L] N`. -/
 @[expose] def IsCompletion : Prop := ∃ f : M →ˢᵛ[L] N, f.IsHomEmbedding
+
 theorem isCompletion_def : IsCompletion L M N = ∃ f : M →ˢᵛ[L] N, f.IsHomEmbedding := rfl
+
 @[grind =] theorem isCompletion_iff :
     IsCompletion L M N ↔ ∃ f : M →ˢᵛ[L] N, f.IsHomEmbedding := Iff.rfl
 end CompletionPred
@@ -833,9 +978,11 @@ end CompletionPred
 /-- Every set-valued structure is a completion of itself. -/
 theorem IsCompletion.refl : IsCompletion L M M :=
   ⟨(SVEmbedding.refl L M).toSVHom, (SVEmbedding.refl L M).isHomEmbedding⟩
+
 /-- Completion is transitive. -/
 theorem IsCompletion.trans (h₁ : IsCompletion L M N) (h₂ : IsCompletion L N P) :
     IsCompletion L M P := let ⟨f, hf⟩ := h₁; let ⟨g, hg⟩ := h₂; ⟨g.comp f, hg.comp hf⟩
+
 /-- If `M` embeds into `N`, then `N` is a completion of `M`. -/
 theorem IsCompletion.of_embedding (e : M ↪ˢᵛ[L] N) : IsCompletion L M N :=
   ⟨e.toSVHom, e.isHomEmbedding⟩

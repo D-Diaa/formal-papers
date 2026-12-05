@@ -1172,15 +1172,19 @@ def discriminatingColliderMAG : DirectedMixedGraph (Fin 4) where
   loopless_arrow := by intro v; fin_cases v <;> simp
   antisymm_arrow := by intro u v; fin_cases u <;> fin_cases v <;> simp
   disjoint_arrow_arc := by intro u v; fin_cases u <;> fin_cases v <;> simp
+
 lemma discriminatingColliderMAG_def :
     discriminatingColliderMAG.arrow = (fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 3)) ∧
       discriminatingColliderMAG.arc.Adj = (fun u v ↦
         (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 2)) := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem discriminatingColliderMAG_arrow (u v : Fin 4) :
     discriminatingColliderMAG.arrow u v ↔ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 3) := .rfl
+
 @[simp, grind =] theorem discriminatingColliderMAG_arc_adj (u v : Fin 4) :
     discriminatingColliderMAG.arc.Adj u v ↔
       (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 2) := .rfl
+
 /-- The 4-vertex maximal directed ancestral graph on `Fin 4` with directed arrows `0 → 1`,
 `1 → 3`, `2 → 3` and bidirected arc `1 ↔ 2`, sharing the skeleton and unshielded colliders of
 `discriminatingColliderMAG` while having vertex `2` as a non-collider along `⟨0, 1, 2, 3⟩`. -/
@@ -1193,14 +1197,17 @@ def discriminatingNonColliderMAG : DirectedMixedGraph (Fin 4) where
   loopless_arrow := by intro v; fin_cases v <;> simp
   antisymm_arrow := by intro u v; fin_cases u <;> fin_cases v <;> simp
   disjoint_arrow_arc := by intro u v; fin_cases u <;> fin_cases v <;> simp
+
 lemma discriminatingNonColliderMAG_def :
     discriminatingNonColliderMAG.arrow =
         (fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 3) ∨ (u = 2 ∧ v = 3)) ∧
       discriminatingNonColliderMAG.arc.Adj = (fun u v ↦ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)) :=
   ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem discriminatingNonColliderMAG_arrow (u v : Fin 4) :
     discriminatingNonColliderMAG.arrow u v ↔
       (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 3) ∨ (u = 2 ∧ v = 3) := .rfl
+
 @[simp, grind =] theorem discriminatingNonColliderMAG_arc_adj (u v : Fin 4) :
     discriminatingNonColliderMAG.arc.Adj u v ↔ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) := .rfl
 
@@ -1402,6 +1409,7 @@ private lemma isMaximal_discriminatingNonColliderMAG :
   rcases hpair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   exacts [hmsep_02, by rw [ancestorsPair_comm]; exact hmsep_02.symm,
     hmsep_03, by rw [ancestorsPair_comm]; exact hmsep_03.symm]
+
 /-- **Four-vertex discriminating-path separation witness**: `discriminatingColliderMAG` and
 `discriminatingNonColliderMAG` are maximal directed ancestral graphs on `Fin 4` with identical
 skeletons and identical unshielded colliders, yet `⟨0, 1, 2, 3⟩` is a common discriminating path

@@ -8,14 +8,14 @@ import Mathlib.Analysis.PSeries
 import Mathlib.Data.Finsupp.Encodable
 
 /-!
-# Weighted Periodic Fourier–Hilbert Spaces and Convolution Estimates
+# Weighted Periodic Fourier–Hilbert Spaces
 
 Real Hilbert spaces `PerH`, `PerOddH`, and `PerEvenH` of Hermitian (and vertically odd/even)
-$\ell^2(\mathbb{Z}^3; \mathbb{C})$ weighted Fourier sequences, Sobolev embeddings `embedPerH` /
-`embedPerOdd`, modal derivatives `derivMode`, modal integration by parts, summability of
-$w_2(k)^{-1}$ and the 3D $H^1$ convolution kernel $\sum_l (w_1(l) w_1(k - l))^{-1}$, and
-Fourier–Sobolev multiplication operators ($H^2 \cdot L^2 \to L^2$, $H^1 \cdot H^1 \to L^2$,
-$H^2 \cdot H^1 \to H^1$) with modal Leibniz rule and divergence-free skew-symmetry.
+$\ell^2(\mathbb{Z}^3; \mathbb{C})$ weighted Fourier sequences, symmetric Fourier truncations
+`truncPerH` / `truncPerOdd`, Sobolev embeddings `embedPerH` / `embedPerOdd`, modal derivatives
+`derivMode` (with parity-preserving and parity-reversing variants `derivModeOddHoriz` /
+`derivModeOdd`), Pythagorean norm and inner product decompositions, and modal integration by
+parts.
 -/
 
 @[expose] public section
@@ -273,8 +273,10 @@ abbrev PerEvenH : Type := perEvenHSubmodule
 
 instance completeSpace_PerH : CompleteSpace PerH :=
   isClosed_perHSubmodule.completeSpace_coe
+
 instance completeSpace_PerOddH : CompleteSpace PerOddH :=
   isClosed_perOddHSubmodule.completeSpace_coe
+
 instance completeSpace_PerEvenH : CompleteSpace PerEvenH :=
   isClosed_perEvenHSubmodule.completeSpace_coe
 

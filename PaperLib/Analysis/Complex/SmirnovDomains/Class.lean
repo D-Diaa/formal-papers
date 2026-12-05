@@ -416,42 +416,57 @@ theorem hInftyNorm_def (Ω : Set ℂ) (f : ℂ → ℂ) :
 variable {Ω : Set ℂ} {f g : ℂ → ℂ}
 
 theorem MemHInfty.differentiableOn (hf : MemHInfty Ω f) : DifferentiableOn ℂ f Ω := hf.1
+
 theorem MemHInfty.bddAbove (hf : MemHInfty Ω f) : BddAbove ((fun z ↦ ‖f z‖) '' Ω) := hf.2
+
 theorem MemHInfty.mono {Ω₁ : Set ℂ} (hf : MemHInfty Ω f) (hsub : Ω₁ ⊆ Ω) : MemHInfty Ω₁ f :=
   ⟨hf.1.mono hsub, hf.2.mono (image_mono hsub)⟩
+
 theorem memHInfty_of_norm_le (M : ℝ) (hf : DifferentiableOn ℂ f Ω) (hM : ∀ z ∈ Ω, ‖f z‖ ≤ M) :
     MemHInfty Ω f := ⟨hf, ⟨M, by rintro _ ⟨z, hz, rfl⟩; exact hM z hz⟩⟩
+
 theorem hInftyNorm_nonneg (Ω : Set ℂ) (f : ℂ → ℂ) : 0 ≤ hInftyNorm Ω f :=
   Real.sSup_nonneg fun _ ⟨_, _, hz⟩ ↦ hz ▸ norm_nonneg _
+
 theorem norm_le_hInftyNorm (hf : MemHInfty Ω f) {z : ℂ} (hz : z ∈ Ω) :
     ‖f z‖ ≤ hInftyNorm Ω f := le_csSup hf.2 ⟨z, hz, rfl⟩
+
 theorem hInftyNorm_le {M : ℝ} (hM : 0 ≤ M) (h : ∀ z ∈ Ω, ‖f z‖ ≤ M) : hInftyNorm Ω f ≤ M :=
   Real.sSup_le (fun _ ⟨z, hz, hzeq⟩ ↦ hzeq ▸ h z hz) hM
+
 theorem hInftyNorm_eq_zero_iff (hf : MemHInfty Ω f) :
     hInftyNorm Ω f = 0 ↔ ∀ z ∈ Ω, f z = 0 :=
   ⟨fun h0 z hz ↦ norm_le_zero_iff.mp (h0 ▸ norm_le_hInftyNorm hf hz),
    fun h0 ↦ le_antisymm (hInftyNorm_le le_rfl fun z hz ↦ by simp [h0 z hz]) (hInftyNorm_nonneg Ω f)⟩
+
 theorem memHInfty_const (Ω : Set ℂ) (c : ℂ) : MemHInfty Ω (fun _ ↦ c) :=
   memHInfty_of_norm_le ‖c‖ (differentiableOn_const c) fun _ _ ↦ le_rfl
+
 theorem memHInfty_id_of_isBounded (hΩ : Bornology.IsBounded Ω) : MemHInfty Ω id := by
   obtain ⟨R, hR⟩ := hΩ.subset_closedBall 0
   exact memHInfty_of_norm_le R differentiableOn_id fun _ hz ↦ mem_closedBall_zero_iff.mp (hR hz)
+
 theorem MemHInfty.add (hf : MemHInfty Ω f) (hg : MemHInfty Ω g) :
     MemHInfty Ω (fun z ↦ f z + g z) :=
   memHInfty_of_norm_le (hInftyNorm Ω f + hInftyNorm Ω g) (hf.1.add hg.1) fun _ hz ↦
     (norm_add_le _ _).trans (add_le_add (norm_le_hInftyNorm hf hz) (norm_le_hInftyNorm hg hz))
+
 theorem MemHInfty.neg (hf : MemHInfty Ω f) : MemHInfty Ω (fun z ↦ -f z) :=
   memHInfty_of_norm_le (hInftyNorm Ω f) hf.1.neg fun _ hz ↦ by
     simpa only [norm_neg] using norm_le_hInftyNorm hf hz
+
 theorem MemHInfty.sub (hf : MemHInfty Ω f) (hg : MemHInfty Ω g) :
     MemHInfty Ω (fun z ↦ f z - g z) := by simpa only [sub_eq_add_neg] using hf.add hg.neg
+
 theorem MemHInfty.mul (hf : MemHInfty Ω f) (hg : MemHInfty Ω g) :
     MemHInfty Ω (fun z ↦ f z * g z) :=
   memHInfty_of_norm_le (hInftyNorm Ω f * hInftyNorm Ω g) (hf.1.mul hg.1) fun _ hz ↦
     (norm_mul _ _).le.trans (mul_le_mul (norm_le_hInftyNorm hf hz) (norm_le_hInftyNorm hg hz)
       (norm_nonneg _) (hInftyNorm_nonneg Ω f))
+
 theorem MemHInfty.smul (c : ℂ) (hf : MemHInfty Ω f) : MemHInfty Ω (fun z ↦ c • f z) :=
   (memHInfty_const Ω c).mul hf
+
 theorem MemHInfty.pow (hf : MemHInfty Ω f) (n : ℕ) : MemHInfty Ω (f ^ n) :=
   memHInfty_of_norm_le (hInftyNorm Ω f ^ n) (hf.1.pow n) fun _ hz ↦ by
     simpa only [Pi.pow_apply, norm_pow] using
@@ -488,29 +503,37 @@ variable {ζ L L₁ L₂ : ℂ}
 theorem hasNontangentialLimitAt_of_continuous (hf : Continuous f) :
     HasNontangentialLimitAt Ω f ζ (f ζ) :=
   fun _ _ ↦ hf.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+
 theorem hasNontangentialLimitAt_const (Ω : Set ℂ) (ζ c : ℂ) :
     HasNontangentialLimitAt Ω (fun _ ↦ c) ζ c :=
   hasNontangentialLimitAt_of_continuous continuous_const
+
 theorem HasNontangentialLimitAt.congr_of_eqOn (hf : HasNontangentialLimitAt Ω f ζ L)
     (hfg : EqOn f g Ω) : HasNontangentialLimitAt Ω g ζ L :=
   fun M hM ↦ (hf M hM).congr' (by filter_upwards [self_mem_nhdsWithin] with z hz; exact hfg hz.1)
+
 theorem HasNontangentialLimitAt.add (hf : HasNontangentialLimitAt Ω f ζ L₁)
     (hg : HasNontangentialLimitAt Ω g ζ L₂) :
     HasNontangentialLimitAt Ω (fun z ↦ f z + g z) ζ (L₁ + L₂) :=
   fun M hM ↦ (hf M hM).add (hg M hM)
+
 theorem HasNontangentialLimitAt.mul (hf : HasNontangentialLimitAt Ω f ζ L₁)
     (hg : HasNontangentialLimitAt Ω g ζ L₂) :
     HasNontangentialLimitAt Ω (fun z ↦ f z * g z) ζ (L₁ * L₂) :=
   fun M hM ↦ (hf M hM).mul (hg M hM)
+
 theorem HasNontangentialLimitAt.smul (c : ℂ) (hf : HasNontangentialLimitAt Ω f ζ L) :
     HasNontangentialLimitAt Ω (fun z ↦ c • f z) ζ (c • L) :=
   (hasNontangentialLimitAt_const Ω ζ c).mul hf
+
 theorem HasNontangentialLimitAt.pow (hf : HasNontangentialLimitAt Ω f ζ L) (n : ℕ) :
     HasNontangentialLimitAt Ω (f ^ n) ζ (L ^ n) := fun M hM ↦ (hf M hM).pow n
+
 theorem HasNontangentialLimitAt.unique {M : ℝ} (hM : 1 < M)
     [hne : (nhdsWithin ζ (domainStolzCone Ω M ζ)).NeBot]
     (h₁ : HasNontangentialLimitAt Ω f ζ L₁) (h₂ : HasNontangentialLimitAt Ω f ζ L₂) :
     L₁ = L₂ := tendsto_nhds_unique (h₁ M hM) (h₂ M hM)
+
 theorem HasNontangentialLimitAt.norm_le {C M : ℝ} (hM : 1 < M)
     [hne : (nhdsWithin ζ (domainStolzCone Ω M ζ)).NeBot]
     (hf : HasNontangentialLimitAt Ω f ζ L) (hC : ∀ z ∈ Ω, ‖f z‖ ≤ C) : ‖L‖ ≤ C :=
@@ -529,17 +552,22 @@ theorem hasBoundaryTrace_iff (Ω : Set ℂ) (γ : ℝ → ℂ) (a b : ℝ) (f : 
 theorem hasBoundaryTrace_of_continuous {γ : ℝ → ℂ} {a b : ℝ} (hf : Continuous f) :
     HasBoundaryTrace Ω γ a b f :=
   Eventually.of_forall fun _ ↦ hasNontangentialLimitAt_of_continuous hf
+
 theorem hasBoundaryTrace_const (Ω : Set ℂ) (γ : ℝ → ℂ) (a b : ℝ) (c : ℂ) :
     HasBoundaryTrace Ω γ a b (fun _ ↦ c) := hasBoundaryTrace_of_continuous continuous_const
+
 theorem HasBoundaryTrace.add {γ : ℝ → ℂ} {a b : ℝ}
     (hf : HasBoundaryTrace Ω γ a b f) (hg : HasBoundaryTrace Ω γ a b g) :
     HasBoundaryTrace Ω γ a b (fun z ↦ f z + g z) := (hf.and hg).mono fun _ ⟨h1, h2⟩ ↦ h1.add h2
+
 theorem HasBoundaryTrace.mul {γ : ℝ → ℂ} {a b : ℝ}
     (hf : HasBoundaryTrace Ω γ a b f) (hg : HasBoundaryTrace Ω γ a b g) :
     HasBoundaryTrace Ω γ a b (fun z ↦ f z * g z) := (hf.and hg).mono fun _ ⟨h1, h2⟩ ↦ h1.mul h2
+
 theorem HasBoundaryTrace.smul {γ : ℝ → ℂ} {a b : ℝ} (c : ℂ)
     (hf : HasBoundaryTrace Ω γ a b f) : HasBoundaryTrace Ω γ a b (fun z ↦ c • f z) :=
   hf.mono fun _ h ↦ h.smul c
+
 theorem HasBoundaryTrace.pow {γ : ℝ → ℂ} {a b : ℝ}
     (hf : HasBoundaryTrace Ω γ a b f) (n : ℕ) :
     HasBoundaryTrace Ω γ a b (fun z ↦ f z ^ n) := hf.mono fun _ h ↦ h.pow n
@@ -615,10 +643,13 @@ theorem isOuterFunction_iff (g : ℂ → ℂ) :
 
 theorem IsOuterFunction.differentiableOn {g : ℂ → ℂ} (hg : IsOuterFunction g) :
     DifferentiableOn ℂ g unitDisc := hg.1
+
 theorem IsOuterFunction.ne_zero {g : ℂ → ℂ} (hg : IsOuterFunction g) {w : ℂ} (hw : w ∈ unitDisc) :
     g w ≠ 0 := hg.2.1 w hw
+
 theorem IsOuterFunction.ae_unitDiscRadialLimit_ne_zero {g : ℂ → ℂ} (hg : IsOuterFunction g) :
     ∀ᵐ θ ∂(volume.restrict (Icc (0 : ℝ) (2 * Real.pi))), unitDiscRadialLimit g θ ≠ 0 := hg.2.2.2.1
+
 theorem IsOuterFunction.log_norm_eq {g : ℂ → ℂ} (hg : IsOuterFunction g) {w : ℂ}
     (hw : w ∈ unitDisc) :
     Real.log ‖g w‖ = (2 * Real.pi)⁻¹ *
@@ -648,28 +679,37 @@ variable {γ : ℝ → ℂ} {a b : ℝ} {φ : ℂ → ℂ}
 
 theorem IsConformalJordanParametrization.isRectifiableJordanCurve
     (hφ : IsConformalJordanParametrization Ω γ a b φ) : IsRectifiableJordanCurve γ a b := hφ.1
+
 theorem IsConformalJordanParametrization.eq_boundedComponent
     (hφ : IsConformalJordanParametrization Ω γ a b φ) : Ω = boundedComponent (γ '' Icc a b) :=
   hφ.2.1
+
 theorem IsConformalJordanParametrization.differentiableOn
     (hφ : IsConformalJordanParametrization Ω γ a b φ) : DifferentiableOn ℂ φ unitDisc := hφ.2.2.1
+
 theorem IsConformalJordanParametrization.injOn_closedBall
     (hφ : IsConformalJordanParametrization Ω γ a b φ) : InjOn φ (closedBall (0 : ℂ) 1) :=
   hφ.2.2.2.1
+
 theorem IsConformalJordanParametrization.injOn
     (hφ : IsConformalJordanParametrization Ω γ a b φ) : InjOn φ unitDisc :=
   hφ.2.2.2.1.mono fun _ hw ↦ mem_closedBall_zero_iff.mpr (mem_unitDisc_iff.mp hw).le
+
 theorem IsConformalJordanParametrization.image_eq
     (hφ : IsConformalJordanParametrization Ω γ a b φ) : φ '' unitDisc = Ω := hφ.2.2.2.2.1
+
 theorem IsConformalJordanParametrization.bijOn
     (hφ : IsConformalJordanParametrization Ω γ a b φ) : BijOn φ unitDisc Ω :=
   ⟨fun _ hw ↦ hφ.image_eq ▸ ⟨_, hw, rfl⟩, hφ.injOn, hφ.image_eq.symm.subset⟩
+
 theorem IsConformalJordanParametrization.continuousOn_closedBall
     (hφ : IsConformalJordanParametrization Ω γ a b φ) : ContinuousOn φ (closedBall (0 : ℂ) 1) :=
   hφ.2.2.2.2.2.1
+
 theorem IsConformalJordanParametrization.deriv_ne_zero
     (hφ : IsConformalJordanParametrization Ω γ a b φ) {w : ℂ} (hw : w ∈ unitDisc) :
     deriv φ w ≠ 0 := hφ.2.2.2.2.2.2.1 w hw
+
 theorem IsConformalJordanParametrization.nonempty
     (hφ : IsConformalJordanParametrization Ω γ a b φ) : Ω.Nonempty :=
   ⟨φ 0, hφ.image_eq ▸ ⟨0, zero_mem_unitDisc, rfl⟩⟩
@@ -703,18 +743,23 @@ theorem isPositivelyOrientedJordanDomain_iff (Ω : Set ℂ) (γ : ℝ → ℂ) (
 theorem IsPositivelyOrientedJordanDomain.isRectifiableJordanCurve
     (hΩ : IsPositivelyOrientedJordanDomain Ω γ a b) : IsRectifiableJordanCurve γ a b :=
   hΩ.1.elim fun _ hφ ↦ hφ.isRectifiableJordanCurve
+
 theorem IsPositivelyOrientedJordanDomain.eq_boundedComponent
     (hΩ : IsPositivelyOrientedJordanDomain Ω γ a b) : Ω = boundedComponent (γ '' Icc a b) :=
   hΩ.1.elim fun _ hφ ↦ hφ.eq_boundedComponent
+
 theorem IsPositivelyOrientedJordanDomain.nonempty
     (hΩ : IsPositivelyOrientedJordanDomain Ω γ a b) : Ω.Nonempty :=
   hΩ.1.elim fun _ hφ ↦ hφ.nonempty
+
 theorem IsPositivelyOrientedJordanDomain.frontier_eq
     (hΩ : IsPositivelyOrientedJordanDomain Ω γ a b) : frontier Ω = γ '' Icc a b :=
   hΩ.1.elim fun _ hφ ↦ hφ.frontier_eq
+
 theorem IsPositivelyOrientedJordanDomain.pathLength_pos
     (hΩ : IsPositivelyOrientedJordanDomain Ω γ a b) : 0 < pathLength γ a b :=
   hΩ.isRectifiableJordanCurve.pathLength_pos
+
 theorem IsPositivelyOrientedJordanDomain.ae_norm_le_hInftyNorm
     (hΩ : IsPositivelyOrientedJordanDomain Ω γ a b) (hf : MemHInfty Ω f)
     (hnt : HasBoundaryTrace Ω γ a b f) :
@@ -772,6 +817,7 @@ theorem isSmirnovDomain_iff (Ω : Set ℂ) (γ : ℝ → ℂ) (a b : ℝ) :
 
 theorem IsSmirnovDomain.isPositivelyOrientedJordanDomain (hΩ : IsSmirnovDomain Ω γ a b) :
     IsPositivelyOrientedJordanDomain Ω γ a b := hΩ.1
+
 theorem IsSmirnovDomain.exists_conformal_outer_deriv (hΩ : IsSmirnovDomain Ω γ a b) :
     ∃ φ : ℂ → ℂ, IsConformalJordanParametrization Ω γ a b φ ∧ IsOuterFunction (deriv φ) := hΩ.2
 

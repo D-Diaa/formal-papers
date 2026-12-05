@@ -327,10 +327,13 @@ lemma isLocalAntimagicLabeling_def (G : SimpleGraph V) [Finite G.edgeSet] (f : G
 
 lemma IsAntimagicLabeling.isBijectiveEdgeLabeling [Finite G.edgeSet] {f : G.EdgeLabeling ℕ}
     (hf : G.IsAntimagicLabeling f) : G.IsBijectiveEdgeLabeling f := hf.1
+
 lemma IsAntimagicLabeling.injective_inducedWeight [Finite G.edgeSet] {f : G.EdgeLabeling ℕ}
     (hf : G.IsAntimagicLabeling f) : Function.Injective (G.inducedWeight f) := hf.2
+
 lemma IsLocalAntimagicLabeling.isBijectiveEdgeLabeling [Finite G.edgeSet] {f : G.EdgeLabeling ℕ}
     (hf : G.IsLocalAntimagicLabeling f) : G.IsBijectiveEdgeLabeling f := hf.1
+
 lemma IsLocalAntimagicLabeling.inducedWeight_ne [Finite G.edgeSet] {f : G.EdgeLabeling ℕ}
     (hf : G.IsLocalAntimagicLabeling f) {u v : V} (h : G.Adj u v) :
     G.inducedWeight f u ≠ G.inducedWeight f v := hf.2 h
@@ -373,16 +376,20 @@ theorem Iso.isLocalAntimagicLabeling_pullback_iff [Finite G.edgeSet] [Finite H.e
 /-- A finite-edge graph `G` is **antimagic** if it admits an antimagic labeling. -/
 def IsAntimagic (G : SimpleGraph V) [Finite G.edgeSet] : Prop :=
   ∃ f : G.EdgeLabeling ℕ, G.IsAntimagicLabeling f
+
 lemma isAntimagic_def (G : SimpleGraph V) [Finite G.edgeSet] :
     G.IsAntimagic = ∃ f : G.EdgeLabeling ℕ, G.IsAntimagicLabeling f := rfl
+
 @[simp, grind =] lemma isAntimagic_iff [Finite G.edgeSet] :
     G.IsAntimagic ↔ ∃ f : G.EdgeLabeling ℕ, G.IsAntimagicLabeling f := Iff.rfl
 
 /-- A finite-edge graph `G` is **local antimagic** if it admits a local antimagic labeling. -/
 def IsLocalAntimagic (G : SimpleGraph V) [Finite G.edgeSet] : Prop :=
   ∃ f : G.EdgeLabeling ℕ, G.IsLocalAntimagicLabeling f
+
 lemma isLocalAntimagic_def (G : SimpleGraph V) [Finite G.edgeSet] :
     G.IsLocalAntimagic = ∃ f : G.EdgeLabeling ℕ, G.IsLocalAntimagicLabeling f := rfl
+
 @[simp, grind =] lemma isLocalAntimagic_iff [Finite G.edgeSet] :
     G.IsLocalAntimagic ↔ ∃ f : G.EdgeLabeling ℕ, G.IsLocalAntimagicLabeling f := Iff.rfl
 

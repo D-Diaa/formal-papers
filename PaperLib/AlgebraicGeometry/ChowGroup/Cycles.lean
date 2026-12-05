@@ -63,8 +63,10 @@ def cyclesOfDimensionCongr {X : Scheme.{u}} {m n : ℤ} (h : m = n) :
     cyclesOfDimension X m ≃ₗ[ℤ] cyclesOfDimension X n where
   toFun α := ⟨α.1, h ▸ α.2⟩; invFun α := ⟨α.1, h.symm ▸ α.2⟩
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem coe_cyclesOfDimensionCongr {X : Scheme.{u}} {m n : ℤ} (h : m = n)
     (α : cyclesOfDimension X m) : (cyclesOfDimensionCongr h α : AlgebraicCycle X ℤ) = α.1 := by rfl
+
 @[simp, grind =] theorem coe_cyclesOfDimensionCongr_symm {X : Scheme.{u}} {m n : ℤ} (h : m = n)
     (α : cyclesOfDimension X n) :
     ((cyclesOfDimensionCongr h).symm α : AlgebraicCycle X ℤ) = α.1 := by rfl
@@ -109,17 +111,20 @@ noncomputable def cyclesOfDimensionEquivFinsupp :
 
 @[simp, grind =] theorem cyclesOfDimensionEquivFinsupp_apply (α : cyclesOfDimension X k)
     (x : pointsOfDimension X k) : cyclesOfDimensionEquivFinsupp X k α x = α.1 x.1 := by rfl
+
 @[simp, grind =] theorem cyclesOfDimensionEquivFinsupp_symm_apply_of_mem
     (f : pointsOfDimension X k →₀ ℤ) {x : X} (hx : x ∈ pointsOfDimension X k) :
     ((cyclesOfDimensionEquivFinsupp X k).symm f : AlgebraicCycle X ℤ) x = f ⟨x, hx⟩ := by
   classical
   change (if h : x ∈ pointsOfDimension X k then f ⟨x, h⟩ else 0) = f ⟨x, hx⟩; split_ifs; rfl
+
 theorem cyclesOfDimensionEquivFinsupp_symm_apply_of_notMem (f : pointsOfDimension X k →₀ ℤ)
     {x : X} (hx : x ∉ pointsOfDimension X k) :
     ((cyclesOfDimensionEquivFinsupp X k).symm f : AlgebraicCycle X ℤ) x = 0 := by
   classical
   change (if h : x ∈ pointsOfDimension X k then f ⟨x, h⟩ else 0) = 0
   exact dite_eq_right_iff.mpr fun h ↦ absurd h hx
+
 @[simp] theorem cyclesOfDimensionEquivFinsupp_primeCycle (x : X) (hx : x ∈ pointsOfDimension X k) :
     cyclesOfDimensionEquivFinsupp X k
         ⟨AlgebraicCycle.primeCycle x, AlgebraicCycle.primeCycle_mem_cyclesOfDimension_iff.mpr hx⟩ =
@@ -130,6 +135,7 @@ theorem cyclesOfDimensionEquivFinsupp_symm_apply_of_notMem (f : pointsOfDimensio
   · subst hy; simp
   · rw [ite_eq_right_iff.mpr fun h ↦ absurd h.symm hy,
       AlgebraicCycle.primeCycle_apply_of_ne fun h ↦ hy (Subtype.ext h)]
+
 @[simp] theorem cyclesOfDimensionEquivFinsupp_symm_single (x : pointsOfDimension X k) (n : ℤ) :
     (cyclesOfDimensionEquivFinsupp X k).symm (Finsupp.single x n) =
       n • ⟨AlgebraicCycle.primeCycle x.1,
@@ -142,8 +148,10 @@ theorem cyclesOfDimensionEquivFinsupp_symm_apply_of_notMem (f : pointsOfDimensio
 noncomputable def cyclesOfDimensionBasis :
     Module.Basis (pointsOfDimension X k) ℤ (cyclesOfDimension X k) :=
   Module.Basis.ofRepr (cyclesOfDimensionEquivFinsupp X k)
+
 @[simp, grind =] theorem cyclesOfDimensionBasis_repr :
     (cyclesOfDimensionBasis X k).repr = cyclesOfDimensionEquivFinsupp X k := by rfl
+
 @[simp, grind =] theorem cyclesOfDimensionBasis_apply (x : pointsOfDimension X k) :
     (cyclesOfDimensionBasis X k x : AlgebraicCycle X ℤ) = AlgebraicCycle.primeCycle x.1 := by
   have h : cyclesOfDimensionBasis X k x =
@@ -151,6 +159,7 @@ noncomputable def cyclesOfDimensionBasis :
     (cyclesOfDimensionEquivFinsupp X k).injective (by
       rw [LinearEquiv.apply_symm_apply, ← cyclesOfDimensionBasis_repr, Module.Basis.repr_self])
   rw [h, cyclesOfDimensionEquivFinsupp_symm_single, one_smul]
+
 /-- On a quasi-compact scheme `X`, `Z_k(X)` is a free `ℤ`-module. -/
 theorem cyclesOfDimension_free : Module.Free ℤ (cyclesOfDimension X k) :=
   Module.Free.of_basis (cyclesOfDimensionBasis X k)
@@ -162,14 +171,17 @@ variable {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] {k : ℤ}
 /-- The `ℤ`-linear pushforward `i_* : Z_k(Z) →ₗ[ℤ] Z_k(X)` along a closed immersion `i : Z ⟶ X`. -/
 noncomputable def cyclesPushforwardLinear : cyclesOfDimension Z k →ₗ[ℤ] cyclesOfDimension X k :=
   (cyclesPushforward i).toIntLinearMap
+
 @[simp, grind =] theorem cyclesPushforwardLinear_apply (α : cyclesOfDimension Z k) :
     cyclesPushforwardLinear i α = cyclesPushforward i α := by rfl
+
 theorem cyclesPushforwardLinear_injective :
     Function.Injective (cyclesPushforwardLinear (k := k) i) := cyclesPushforward_injective
 end ClosedImm
 @[simp] theorem cyclesPushforwardLinear_id (X : Scheme.{u}) {k : ℤ} :
     cyclesPushforwardLinear (k := k) (𝟙 X) = LinearMap.id := by
   ext α x; simp [coe_cyclesPushforward]
+
 theorem cyclesPushforwardLinear_comp {W Z X : Scheme.{u}} (i : W ⟶ Z) (j : Z ⟶ X)
     [IsClosedImmersion i] [IsClosedImmersion j] {k : ℤ} :
     cyclesPushforwardLinear (k := k) (i ≫ j) =
@@ -185,12 +197,15 @@ variable (k : Type u) [Field k] {X Y : Scheme.{u}}
 noncomputable def cyclesMapLinear (f : X ⟶ Y) [Scheme.Hom.IsOver f (Spec (.of k))]
     [QuasiCompact f] {n : ℤ} : cyclesOfDimension X n →ₗ[ℤ] cyclesOfDimension Y n :=
   (cyclesMap k f).toIntLinearMap
+
 @[simp, grind =] theorem cyclesMapLinear_apply (f : X ⟶ Y) [Scheme.Hom.IsOver f (Spec (.of k))]
     [QuasiCompact f] {n : ℤ} (α : cyclesOfDimension X n) :
     cyclesMapLinear k f α = cyclesMap k f α := by rfl
+
 @[simp] theorem cyclesMapLinear_id {n : ℤ} :
     cyclesMapLinear k (X := X) (n := n) (𝟙 X) = LinearMap.id := by
   ext α x; exact DFunLike.congr_fun (congrArg Subtype.val (DFunLike.congr_fun (cyclesMap_id k) α)) x
+
 theorem cyclesMapLinear_comp {Z : Scheme.{u}} [Scheme.Over Z (Spec (.of k))]
     [LocallyOfFiniteType (Z ↘ Spec (.of k))] (f : X ⟶ Y) (g : Y ⟶ Z)
     [Scheme.Hom.IsOver f (Spec (.of k))] [Scheme.Hom.IsOver g (Spec (.of k))]
@@ -221,11 +236,14 @@ noncomputable def cyclesOfDimensionThickeningEquiv :
   left_inv β := Subtype.ext <| by ext y; exact cyclesPushforward_apply β y
   right_inv α := Subtype.ext <| by
     ext x; obtain ⟨y, rfl⟩ := i.surjective x; exact cyclesPushforward_apply _ y
+
 @[simp, grind =] theorem cyclesOfDimensionThickeningEquiv_apply (α : cyclesOfDimension Z k) :
     cyclesOfDimensionThickeningEquiv i k α = cyclesPushforward i α := by rfl
+
 theorem cyclesOfDimensionThickeningEquiv_coe_apply (α : cyclesOfDimension Z k) (y : Z) :
     (cyclesOfDimensionThickeningEquiv i k α : AlgebraicCycle X ℤ) (i y) = α.1 y :=
   cyclesPushforward_apply α y
+
 @[simp, grind =] theorem cyclesOfDimensionThickeningEquiv_symm_coe_apply
     (α : cyclesOfDimension X k) (y : Z) :
     ((cyclesOfDimensionThickeningEquiv i k).symm α : AlgebraicCycle Z ℤ) y = α.1 (i y) := by rfl
@@ -244,9 +262,11 @@ noncomputable def cyclesOfDimensionReducedEquiv :
     cyclesOfDimension X.nilradical.subscheme k ≃ₗ[ℤ] cyclesOfDimension X k :=
   let _ : IsThickening X.nilradical.subschemeι := isThickening_nilradical_subschemeι X
   cyclesOfDimensionThickeningEquiv X.nilradical.subschemeι k
+
 @[simp, grind =] theorem cyclesOfDimensionReducedEquiv_apply
     (α : cyclesOfDimension X.nilradical.subscheme k) :
     cyclesOfDimensionReducedEquiv X k α = cyclesPushforward X.nilradical.subschemeι α := by rfl
+
 @[simp, grind =] theorem cyclesOfDimensionReducedEquiv_symm_coe_apply
     (α : cyclesOfDimension X k) (y : X.nilradical.subscheme) :
     ((cyclesOfDimensionReducedEquiv X k).symm α : AlgebraicCycle X.nilradical.subscheme ℤ) y =
@@ -258,8 +278,10 @@ variable {Z X : Scheme.{u}} (e : Z ≅ X) (k : ℤ)
 /-- An isomorphism `e : Z ≅ X` induces a `ℤ`-linear isomorphism `Z_k(Z) ≃ₗ[ℤ] Z_k(X)`. -/
 noncomputable def cyclesOfDimensionEquivOfIso :
     cyclesOfDimension Z k ≃ₗ[ℤ] cyclesOfDimension X k := cyclesOfDimensionThickeningEquiv e.hom k
+
 @[simp, grind =] theorem cyclesOfDimensionEquivOfIso_apply (α : cyclesOfDimension Z k) :
     cyclesOfDimensionEquivOfIso e k α = cyclesPushforward e.hom α := by rfl
+
 @[simp] theorem cyclesOfDimensionEquivOfIso_symm_apply (α : cyclesOfDimension X k) :
     (cyclesOfDimensionEquivOfIso e k).symm α = cyclesPushforward e.inv α := by
   apply Subtype.ext; ext z
@@ -279,9 +301,11 @@ codimension-zero points all have dimension `k`. -/
 noncomputable def fundamentalCycleOfDim : cyclesOfDimension Z k :=
   ⟨AlgebraicCycle.fundamentalCycle Z, by
     rw [mem_cyclesOfDimension_iff, AlgebraicCycle.support_fundamentalCycle]; exact hdim⟩
+
 @[simp, grind =] theorem coe_fundamentalCycleOfDim :
     (fundamentalCycleOfDim Z hdim : AlgebraicCycle Z ℤ) = AlgebraicCycle.fundamentalCycle Z :=
   by rfl
+
 theorem fundamentalCycleOfDim_apply (z : Z) :
     (fundamentalCycleOfDim Z hdim : AlgebraicCycle Z ℤ) z = (Z.geometricMultiplicity z : ℤ) := by
   rw [coe_fundamentalCycleOfDim, AlgebraicCycle.fundamentalCycle_apply]
@@ -319,10 +343,12 @@ noncomputable def cycleDimPart (X : Scheme.{u}) (k : ℤ) :
     (cycleDimPart X k c : AlgebraicCycle X ℤ) x = c x := by
   classical
   change (if _ then c x else 0) = c x; exact ite_eq_left_iff.mpr fun h ↦ absurd hx h
+
 theorem cycleDimPart_apply_of_notMem {X : Scheme.{u}} {k : ℤ} (c : AlgebraicCycle X ℤ) {x : X}
     (hx : x ∉ pointsOfDimension X k) : (cycleDimPart X k c : AlgebraicCycle X ℤ) x = 0 := by
   classical
   change (if _ then c x else 0) = 0; exact ite_eq_right_iff.mpr fun h ↦ absurd h hx
+
 @[simp] theorem cycleDimPart_of_mem {X : Scheme.{u}} {k : ℤ} (α : cyclesOfDimension X k) :
     cycleDimPart X k α.1 = α := by
   apply Subtype.ext; ext x; by_cases hx : x ∈ pointsOfDimension X k
@@ -338,10 +364,12 @@ variable {k : ℤ} (hdim : ∀ z : Z, coheight z = 0 → z ∈ pointsOfDimension
 codimension-zero points all have dimension `k`. -/
 noncomputable def subschemeCycleOfDim : cyclesOfDimension X k :=
   cyclesPushforward i (fundamentalCycleOfDim Z hdim)
+
 @[simp, grind =] theorem subschemeCycleOfDim_apply (z : Z) :
     (subschemeCycleOfDim i hdim : AlgebraicCycle X ℤ) (i z) = (Z.geometricMultiplicity z : ℤ) := by
   change (cyclesPushforward i (fundamentalCycleOfDim Z hdim)).1 (i z) = _
   rw [cyclesPushforward_apply, fundamentalCycleOfDim_apply]
+
 theorem subschemeCycleOfDim_apply_of_notMem_range {x : X} (hx : x ∉ Set.range i) :
     (subschemeCycleOfDim i hdim : AlgebraicCycle X ℤ) x = 0 :=
   cyclesPushforward_apply_of_notMem_range (fundamentalCycleOfDim Z hdim) hx
@@ -351,6 +379,7 @@ end PureDim
 recording the `k`-dimensional minimal components of `Z` weighted by Artinian stalk lengths. -/
 noncomputable def subschemeCycleDimPart (k : ℤ) : cyclesOfDimension X k :=
   cycleDimPart X k (AlgebraicCycle.map i height height (AlgebraicCycle.fundamentalCycle Z))
+
 /-- Pointwise formula for `subschemeCycleDimPart i k` at `i z`. -/
 theorem subschemeCycleDimPart_apply (k : ℤ) (z : Z) [Decidable (z ∈ pointsOfDimension Z k)] :
     (subschemeCycleDimPart i k : AlgebraicCycle X ℤ) (i z) =
@@ -361,6 +390,7 @@ theorem subschemeCycleDimPart_apply (k : ℤ) (z : Z) [Decidable (z ∈ pointsOf
   · rw [cycleDimPart_apply_of_mem _ (hmem.mpr hz),
       AlgebraicCycle.map_height_apply_of_isClosedImmersion, AlgebraicCycle.fundamentalCycle_apply]
   · exact cycleDimPart_apply_of_notMem _ (mt hmem.mp hz)
+
 /-- At a `k`-dimensional codimension-zero point `z : Z`, `subschemeCycleDimPart i k (i z)` equals
 `(Module.length 𝒪_{Z,z} 𝒪_{Z,z}).toNat`. -/
 theorem subschemeCycleDimPart_apply_of_mem {k : ℤ} {z : Z} (hz0 : coheight z = 0)
@@ -370,6 +400,7 @@ theorem subschemeCycleDimPart_apply_of_mem {k : ℤ} {z : Z} (hz0 : coheight z =
   classical
   rw [subschemeCycleDimPart_apply, ite_eq_left_iff.mpr fun h ↦ absurd hzk h,
     Scheme.geometricMultiplicity_of_coheight_eq_zero hz0]
+
 /-- Exact Artinian stalk-length formula in `ℕ∞` for `subschemeCycleDimPart i k` at `i z`. -/
 theorem coe_subschemeCycleDimPart_apply_eq_length {k : ℤ} {z : Z} (hz0 : coheight z = 0)
     (hzk : z ∈ pointsOfDimension Z k) :
@@ -378,12 +409,14 @@ theorem coe_subschemeCycleDimPart_apply_eq_length {k : ℤ} {z : Z} (hz0 : cohei
   rw [subschemeCycleDimPart_apply_of_mem i hz0 hzk, Int.toNat_natCast,
     ← Scheme.geometricMultiplicity_of_coheight_eq_zero hz0,
     Scheme.coe_geometricMultiplicity_of_coheight_eq_zero hz0]
+
 theorem subschemeCycleDimPart_apply_of_notMem_range (k : ℤ) {x : X} (hx : x ∉ Set.range i) :
     (subschemeCycleDimPart i k : AlgebraicCycle X ℤ) x = 0 := by
   change (cycleDimPart X k _).1 x = 0; by_cases hxk : x ∈ pointsOfDimension X k
   · rw [cycleDimPart_apply_of_mem _ hxk,
       AlgebraicCycle.map_apply_eq_zero_of_notMem_range _ _ _ _ hx]
   · exact cycleDimPart_apply_of_notMem _ hxk
+
 theorem subschemeCycleDimPart_eq_subschemeCycleOfDim {k : ℤ}
     (hdim : ∀ z : Z, coheight z = 0 → z ∈ pointsOfDimension Z k) :
     subschemeCycleDimPart i k = subschemeCycleOfDim i hdim := by
@@ -412,6 +445,7 @@ theorem length_quotient_map_eq_mul_of_flat (I : Ideal A) :
     Module.length B (B ⧸ I.map (algebraMap A B)) =
       Module.length A (A ⧸ I) * Module.length B (B ⧸ (maximalIdeal A).map (algebraMap A B)) := by
   rw [(Ideal.quotMapEquivTensorQuot B (I := I)).length_eq, length_baseChange]
+
 /-- **Flat local length formula for rings:** `ℓ_B(B) = ℓ_A(A) · ℓ_B(B ⧸ 𝔪_A B)`. -/
 theorem length_self_eq_mul_fiber_of_flat :
     Module.length B B =
@@ -419,6 +453,7 @@ theorem length_self_eq_mul_fiber_of_flat :
   have h := length_quotient_map_eq_mul_of_flat (A := A) (B := B) ⊥
   rwa [Ideal.map_bot, (Submodule.quotEquivOfEqBot ⊥ rfl).length_eq,
     (Submodule.quotEquivOfEqBot ⊥ rfl).length_eq] at h
+
 /-- Natural-number form of `length_self_eq_mul_fiber_of_flat`. -/
 theorem toNat_length_self_eq_mul_fiber_of_flat :
     (Module.length B B).toNat = (Module.length A A).toNat *
@@ -664,10 +699,12 @@ theorem flatPullback_comp [IsLocallyNoetherian X] [IsLocallyNoetherian Y] {R : T
     [AddCommMonoid R] (f : X ⟶ Y) (g : Y ⟶ Z) [Flat f] :
     flatPullback (R := R) (f ≫ g) = (flatPullback f).comp (flatPullback g) := by
   ext c x; simp [Scheme.Hom.fiberMultiplicity_comp, mul_nsmul']
+
 theorem flatPullback_comp_apply [IsLocallyNoetherian X] [IsLocallyNoetherian Y] {R : Type*}
     [AddCommMonoid R] (f : X ⟶ Y) (g : Y ⟶ Z) [Flat f] (c : AlgebraicCycle Z R) :
     flatPullback (f ≫ g) c = flatPullback f (flatPullback g c) :=
   DFunLike.congr_fun (flatPullback_comp f g) c
+
 /-- **Flat pullback of fundamental cycles:** `f^* [Y] = [X]` for flat `f : X ⟶ Y`. -/
 @[simp] theorem flatPullback_fundamentalCycle [IsLocallyNoetherian X] [IsLocallyNoetherian Y]
     (f : X ⟶ Y) [Flat f] : flatPullback f (fundamentalCycle Y) = fundamentalCycle X := by
@@ -706,12 +743,14 @@ theorem flatPullback_map_height_of_isPullback_isClosedImmersion {P : Scheme.{u}}
   have : Flat g := MorphismProperty.of_isPullback hsq ‹_›
   rw [subschemeCycle_def, flatPullback_map_height_of_isPullback_isClosedImmersion I.subschemeι hsq,
     flatPullback_fundamentalCycle g, subschemeCycle_def]
+
 /-- Pullback-square form of `flatPullback_subschemeCycle` for `IsPullback i' g f i`. -/
 theorem flatPullback_subschemeCycle_ker_of_isPullback {P : Scheme.{u}}
     [IsLocallyNoetherian X] [IsLocallyNoetherian Y] {i' : P ⟶ X} {g : P ⟶ Z} {f : X ⟶ Y}
     (i : Z ⟶ Y) [IsClosedImmersion i] [Flat f] (H : IsPullback i' g f i) :
     flatPullback f (subschemeCycle i.ker) = subschemeCycle i'.ker := by
   rw [flatPullback_subschemeCycle f i.ker, Scheme.IdealSheafData.ker_eq_comap_of_isPullback i H]
+
 /-- Pullback-projection form: `f^* [V(ker i)]_Y = [V(ker (pullback.snd i f))]_X`. -/
 theorem flatPullback_subschemeCycle_ker_pullback_snd [IsLocallyNoetherian X]
     [IsLocallyNoetherian Y] (f : X ⟶ Y) [Flat f] (i : Z ⟶ Y) [IsClosedImmersion i] :
@@ -732,8 +771,10 @@ variable (d : ℕ) (f : X ⟶ Y) [Scheme.Hom.IsOver f (Spec (.of k))] [PureRelat
 noncomputable def cyclesFlatPullbackLinear :
     cyclesOfDimension Y m →ₗ[ℤ] cyclesOfDimension X (m + d) :=
   (cyclesFlatPullback k d f).toIntLinearMap
+
 @[simp, grind =] theorem cyclesFlatPullbackLinear_apply (α : cyclesOfDimension Y m) :
     cyclesFlatPullbackLinear k d f α = cyclesFlatPullback k d f α := by rfl
+
 theorem coe_cyclesFlatPullbackLinear [IsLocallyNoetherian X] (α : cyclesOfDimension Y m) :
     (cyclesFlatPullbackLinear k d f α : AlgebraicCycle X ℤ) =
       AlgebraicCycle.flatPullback f α.1 := by
@@ -744,6 +785,7 @@ theorem coe_cyclesFlatPullback_id {m : ℤ} (α : cyclesOfDimension X m) :
     (cyclesFlatPullback k 0 (𝟙 X) α : AlgebraicCycle X ℤ) = α.1 := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   rw [coe_cyclesFlatPullback, AlgebraicCycle.flatPullback_id]; rfl
+
 /-- Graded flat pullback along `𝟙 X` equals the canonical reindexing `Z_m(X) →ₗ[ℤ] Z_{m+0}(X)`. -/
 theorem cyclesFlatPullback_id {m : ℤ} :
     cyclesFlatPullbackLinear k (X := X) (m := m) 0 (𝟙 X) =
@@ -763,6 +805,7 @@ theorem coe_cyclesFlatPullback_comp (α : cyclesOfDimension Z m) :
   have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian (Y ↘ Spec (.of k))
   rw [coe_cyclesFlatPullback, coe_cyclesFlatPullback, coe_cyclesFlatPullback,
     AlgebraicCycle.flatPullback_comp_apply]
+
 /-- **Functoriality of graded flat pullback** along composable pure-relative-dimension morphisms
 with `f` flat, modulo `(m + d₂) + d₁ = m + (d₁ + d₂)`. -/
 theorem cyclesFlatPullback_comp :
@@ -786,6 +829,7 @@ variable (K : Type u) [Field K]
 /-- The closed section `Spec K ⟶ Spec (DualNumber K)` dual to `a + b ε ↦ a`. -/
 noncomputable def specDualNumberSection : Spec (.of K) ⟶ Spec (.of (DualNumber K)) :=
   Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom K K K).toRingHom)
+
 /-- `specDualNumberSection K : Spec K ⟶ Spec (DualNumber K)` is a first-order thickening. -/
 theorem isFirstOrderThickening_specDualNumberSection :
     IsFirstOrderThickening (specDualNumberSection K) := by
@@ -795,6 +839,7 @@ theorem isFirstOrderThickening_specDualNumberSection :
   refine le_bot_iff.mp (Ideal.mul_le.mpr fun x hx y hy ↦ ?_)
   rw [RingHom.mem_ker] at hx hy; change x.fst = 0 at hx; change y.fst = 0 at hy
   rw [Ideal.mem_bot]; ext <;> simp [hx, hy]
+
 /-- Thickening equivalence `Z_0(Spec K) ≃ₗ[ℤ] Z_0(Spec (DualNumber K))`. -/
 noncomputable def cyclesOfDimensionSpecDualNumberEquiv :
     cyclesOfDimension (Spec (.of K)) 0 ≃ₗ[ℤ] cyclesOfDimension (Spec (.of (DualNumber K))) 0 :=
@@ -831,6 +876,7 @@ theorem fundamentalCycleOfDim_spec_dualNumber_eq_two_smul :
   have h1 := congrArg (fun α : cyclesOfDimension (Spec (.of (DualNumber K))) 0 ↦ α.1 default)
     (heq.symm.trans hne)
   simp [hval] at h1
+
 /-- Pulling back `[Spec K]` along `Spec (DualNumber K) ⟶ Spec K` produces `2 • [z_0]`. -/
 theorem flatPullback_fundamentalCycle_specDualNumberProj :
     AlgebraicCycle.flatPullback (specDualNumberProj K)
@@ -847,9 +893,11 @@ private theorem spec_polynomial_genericPoint_asIdeal :
     (genericPoint (Spec (.of K[X])) : PrimeSpectrum K[X]).asIdeal = ⊥ :=
   le_bot_iff.mp ((PrimeSpectrum.le_iff_specializes _ _).mpr
     (genericPoint_specializes (⊥ : PrimeSpectrum K[X])))
+
 private theorem spec_polynomial_asIdeal_ne_bot (x : Spec (.of K[X]))
     (hx : x ≠ genericPoint (Spec (.of K[X]))) : (x : PrimeSpectrum K[X]).asIdeal ≠ ⊥ := fun hbot ↦
   hx (PrimeSpectrum.ext (hbot.trans (spec_polynomial_genericPoint_asIdeal K).symm))
+
 private theorem spec_polynomial_height_of_ne_bot (x : Spec (.of K[X]))
     (hx : (x : PrimeSpectrum K[X]).asIdeal ≠ ⊥) : height x = 0 :=
   height_eq_zero.mpr fun y hy ↦ le_of_eq <| PrimeSpectrum.ext <|
@@ -898,6 +946,7 @@ theorem pointsOfDimension_spec_polynomial_one :
   rw [spec_polynomial_height_of_ne_bot K x (spec_polynomial_asIdeal_ne_bot K x hne)] at hn
   have : n = 0 := by exact_mod_cast hn.symm
   omega
+
 /-- The `0`-dimensional points of `Spec(K[T])` are precisely its non-generic (closed) points. -/
 theorem pointsOfDimension_spec_polynomial_zero :
     pointsOfDimension (Spec (.of K[X])) 0 = {x | x ≠ genericPoint (Spec (.of K[X]))} := by

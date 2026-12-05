@@ -199,21 +199,27 @@ theorem countParts145_pos (t : ℕ) : 1 ≤ countParts145 t := by
 /-- Small-value evaluation `countParts145 0 = 1`. -/
 @[simp, grind =] lemma countParts145_zero : countParts145 0 = 1 := by
   rw [countParts145_eq_sum]; decide
+
 /-- Small-value evaluation `countParts145 1 = 1`. -/
 @[simp, grind =] lemma countParts145_one : countParts145 1 = 1 := by
   rw [countParts145_eq_sum]; decide
+
 /-- Small-value evaluation `countParts145 2 = 1`. -/
 @[simp, grind =] lemma countParts145_two : countParts145 2 = 1 := by
   rw [countParts145_eq_sum]; decide
+
 /-- Small-value evaluation `countParts145 3 = 1`. -/
 @[simp, grind =] lemma countParts145_three : countParts145 3 = 1 := by
   rw [countParts145_eq_sum]; decide
+
 /-- Small-value evaluation `countParts145 4 = 2`. -/
 @[simp, grind =] lemma countParts145_four : countParts145 4 = 2 := by
   rw [countParts145_eq_sum]; decide
+
 /-- Small-value evaluation `countParts145 5 = 3`. -/
 @[simp, grind =] lemma countParts145_five : countParts145 5 = 3 := by
   rw [countParts145_eq_sum]; decide
+
 /-- Small-value evaluation `countParts145 6 = 3`. -/
 @[simp, grind =] lemma countParts145_six : countParts145 6 = 3 := by
   rw [countParts145_eq_sum]; decide

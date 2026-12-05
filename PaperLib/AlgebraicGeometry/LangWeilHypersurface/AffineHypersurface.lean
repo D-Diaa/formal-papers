@@ -106,12 +106,15 @@ theorem affineHypersurfaceCard_le_pow {σ : Type*} [Fintype σ] (f : MvPolynomia
 @[simp, grind =] theorem affineHypersurfaceZeroFinset_zero [DecidableEq F] (σ : Type*) [Fintype σ]
     [DecidableEq σ] : affineHypersurfaceZeroFinset F (0 : MvPolynomial σ F) = Finset.univ := by
   ext x; simp [affineHypersurfaceZeroFinset]
+
 @[simp, grind =] theorem affineHypersurfaceCard_zero (σ : Type*) [Fintype σ] :
     affineHypersurfaceCard F (0 : MvPolynomial σ F) = Fintype.card F ^ Fintype.card σ := by
   classical simp [affineHypersurfaceCard]
+
 @[simp, grind =] theorem affineHypersurfaceZeroFinset_one [DecidableEq F] [Nontrivial F]
     (σ : Type*) [Fintype σ] : affineHypersurfaceZeroFinset F (1 : MvPolynomial σ F) = ∅ := by
   let _ : DecidableEq σ := Classical.decEq σ; ext x; simp [affineHypersurfaceZeroFinset]
+
 @[simp, grind =] theorem affineHypersurfaceCard_one [Nontrivial F] (σ : Type*) [Fintype σ] :
     affineHypersurfaceCard F (1 : MvPolynomial σ F) = 0 := by
   classical rw [affineHypersurfaceCard_eq_card_zeroFinset, affineHypersurfaceZeroFinset_one]; rfl
@@ -143,8 +146,10 @@ variable {F : Type*} [CommSemiring F] [Fintype F] {σ : Type*} [Fintype σ]
     (f : MvPolynomial σ F) (x : σ → F) :
     x ∈ affineHypersurfaceZeroFinset F f ↔ eval x f = 0 := by
   let _ : DecidableEq σ := Classical.decEq σ; simp [affineHypersurfaceZeroFinset]
+
 @[simp] lemma affineHypersurfaceZeroFinset_C_ne_zero [DecidableEq F] {c : F} (hc : c ≠ 0) :
     affineHypersurfaceZeroFinset F (C c : MvPolynomial σ F) = ∅ := by ext x; simp [hc]
+
 @[simp] theorem affineHypersurfaceCard_C_ne_zero {c : F} (hc : c ≠ 0) :
     affineHypersurfaceCard F (C c : MvPolynomial σ F) = 0 := by
   classical rw [affineHypersurfaceCard_eq_card_zeroFinset,
@@ -221,10 +226,12 @@ theorem affineHypersurfaceCard_mapEquiv {F K : Type*} [CommSemiring F] [CommSemi
   have hsupp : (MvPolynomial.map (e : R →+* S) f).support = f.support :=
     support_map_of_injective f e.injective
   simp [totalDegree, hsupp]
+
 @[simp, grind =] theorem totalDegree_map_algebraMap {F K σ : Type*} [Field F] [Field K]
     [Algebra F K] (f : MvPolynomial σ F) :
     (MvPolynomial.map (algebraMap F K) f).totalDegree = f.totalDegree := by
   simp [totalDegree, support_map_of_injective f (algebraMap F K).injective]
+
 @[simp] theorem totalDegree_smul_of_ne_zero {R σ : Type*} [CommSemiring R] [NoZeroDivisors R]
     {c : R} (hc : c ≠ 0) (f : MvPolynomial σ R) : (c • f).totalDegree = f.totalDegree := by
   have hsupp : (c • f).support = f.support := by ext m; simp [hc]
@@ -237,15 +244,18 @@ variable {F : Type*} [CommSemiring F] [NoZeroDivisors F] [Fintype F] {σ : Type*
     (f : MvPolynomial σ F) :
     affineHypersurfaceZeroFinset F (c • f) = affineHypersurfaceZeroFinset F f := by
   ext x; simp [smul_eq_C_mul, hc]
+
 @[simp] theorem affineHypersurfaceCard_smul_of_ne_zero {c : F} (hc : c ≠ 0)
     (f : MvPolynomial σ F) :
     affineHypersurfaceCard F (c • f) = affineHypersurfaceCard F f := by
   classical rw [affineHypersurfaceCard_eq_card_zeroFinset,
     affineHypersurfaceZeroFinset_smul_of_ne_zero hc, ← affineHypersurfaceCard_eq_card_zeroFinset]
+
 @[simp] lemma affineHypersurfaceZeroFinset_C_mul_of_ne_zero [DecidableEq F] {c : F} (hc : c ≠ 0)
     (f : MvPolynomial σ F) :
     affineHypersurfaceZeroFinset F (C c * f) = affineHypersurfaceZeroFinset F f := by
   rw [← smul_eq_C_mul]; exact affineHypersurfaceZeroFinset_smul_of_ne_zero hc f
+
 @[simp] theorem affineHypersurfaceCard_C_mul_of_ne_zero {c : F} (hc : c ≠ 0)
     (f : MvPolynomial σ F) :
     affineHypersurfaceCard F (C c * f) = affineHypersurfaceCard F f := by
@@ -265,6 +275,7 @@ theorem affineHypersurfaceCard_linearSubst_of_isUnit_det [DecidableEq σ] {A : M
 
 @[simp, grind =] theorem affineHypersurfaceZeroFinset_neg [DecidableEq F] (f : MvPolynomial σ F) :
     affineHypersurfaceZeroFinset F (-f) = affineHypersurfaceZeroFinset F f := by ext x; simp
+
 @[simp, grind =] theorem affineHypersurfaceCard_neg (f : MvPolynomial σ F) :
     affineHypersurfaceCard F (-f) = affineHypersurfaceCard F f := by
   classical rw [affineHypersurfaceCard_eq_card_zeroFinset, affineHypersurfaceZeroFinset_neg,
@@ -520,6 +531,7 @@ noncomputable def valuedPointEquiv (S : Type u) [CommRing S] [Algebra R S] :
     (valuedPointEquiv f S p).1 i =
       Spec.homEquivAlgHom (R := R) ⟨p.hom, p.comp_eq⟩
         (Ideal.Quotient.mk (Ideal.span {f}) (MvPolynomial.X i)) := rfl
+
 @[simp] theorem valuedPointEquiv_symm_apply (S : Type u) [CommRing S] [Algebra R S]
     (x : {x : σ → S // MvPolynomial.aeval x f = 0}) :
     ((valuedPointEquiv f S).symm x).hom =
@@ -539,6 +551,7 @@ noncomputable def rationalPointEquiv (L : Type u) [Field L] [Algebra R L] :
     (rationalPointEquiv f L p).1 i =
       Spec.homEquivAlgHom (R := R) ⟨p.hom, p.comp_eq⟩
         (Ideal.Quotient.mk (Ideal.span {f}) (MvPolynomial.X i)) := rfl
+
 @[simp] theorem rationalPointEquiv_symm_apply (L : Type u) [Field L] [Algebra R L]
     (x : {x : σ → L // MvPolynomial.aeval x f = 0}) :
     ((rationalPointEquiv f L).symm x).hom =
@@ -658,6 +671,7 @@ theorem natCast_rpow_sub_three_div_two {q d : ℕ} (hd : 2 ≤ d) :
 @[simp, grind =] theorem natCast_rpow_one_sub_two (q : ℕ) :
     (q : ℝ) ^ ((1 : ℝ) - 2) = (q : ℝ)⁻¹ := by
   rw [show (1 : ℝ) - 2 = -1 by norm_num, Real.rpow_neg_one]
+
 @[simp, grind =] theorem natCast_rpow_one_sub_three_div_two (q : ℕ) :
     (q : ℝ) ^ ((1 : ℝ) - 3 / 2) = (Real.sqrt (q : ℝ))⁻¹ := by
   rw [show (1 : ℝ) - 3 / 2 = -(1 / 2) by norm_num, Real.rpow_neg (Nat.cast_nonneg q),
@@ -679,8 +693,10 @@ theorem cafureMateraError_one_mid (q δ : ℕ) :
 @[simp, grind =] theorem cafureMateraError_zero_right (q d : ℕ) :
     cafureMateraError q d 0 = 2 * (q : ℝ) ^ ((d : ℝ) - 3 / 2) := by
   rw [cafureMateraError, Nat.cast_zero, Real.zero_rpow (by norm_num)]; ring
+
 @[simp, grind =] theorem cafureMateraError_one_right (q d : ℕ) :
     cafureMateraError q d 1 = 5 * (q : ℝ) ^ ((d : ℝ) - 2) := by simp [cafureMateraError]
+
 @[simp, grind =] theorem cafureMateraError_two_right (q d : ℕ) :
     cafureMateraError q d 2 = 5 * (2 : ℝ) ^ ((13 : ℝ) / 3) * (q : ℝ) ^ ((d : ℝ) - 2) := by
   norm_num [cafureMateraError]
@@ -866,9 +882,11 @@ noncomputable def affineHyperplaneExtend (f : MvPolynomial σ F) (i₀ : σ) (u 
     (y : {i : σ // i ≠ i₀} → F) :
     affineHyperplaneExtend f i₀ u y i₀ = affineHyperplaneSolveCoord f i₀ u y := by
   simp [affineHyperplaneExtend]
+
 @[simp] theorem affineHyperplaneExtend_of_ne (f : MvPolynomial σ F) (i₀ : σ) (u : Fˣ)
     (y : {i : σ // i ≠ i₀} → F) {i : σ} (hi : i ≠ i₀) :
     affineHyperplaneExtend f i₀ u y i = y ⟨i, hi⟩ := by simp [affineHyperplaneExtend, hi]
+
 @[simp, grind =] theorem affineHyperplaneExtend_coe (f : MvPolynomial σ F) (i₀ : σ) (u : Fˣ)
     (y : {i : σ // i ≠ i₀} → F) (j : {i : σ // i ≠ i₀}) :
     affineHyperplaneExtend f i₀ u y j.1 = y j :=
@@ -909,6 +927,7 @@ noncomputable def affineHyperplaneZeroEquiv {f : MvPolynomial σ F} (hf : f.tota
     (hf : f.totalDegree ≤ 1) (i₀ : σ) (u : Fˣ) (hu : f.coeff (Finsupp.single i₀ 1) = u)
     (x : {x : σ → F // eval x f = 0}) (j : {i : σ // i ≠ i₀}) :
     affineHyperplaneZeroEquiv hf i₀ u hu x j = x.1 j.1 := rfl
+
 @[simp, grind =] theorem affineHyperplaneZeroEquiv_symm_apply {f : MvPolynomial σ F}
     (hf : f.totalDegree ≤ 1) (i₀ : σ) (u : Fˣ) (hu : f.coeff (Finsupp.single i₀ 1) = u)
     (y : {i : σ // i ≠ i₀} → F) (i : σ) :

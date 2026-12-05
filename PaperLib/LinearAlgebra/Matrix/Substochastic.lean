@@ -58,10 +58,13 @@ noncomputable def completeConsensus (ι : Type*) [Fintype ι] : Matrix ι ι ℝ
 
 theorem completeConsensus_def (ι : Type*) [Fintype ι] :
     completeConsensus ι = fun _ _ ↦ (Fintype.card ι : ℝ)⁻¹ := rfl
+
 @[simp] theorem transpose_completeConsensus (ι : Type*) [Fintype ι] :
     (completeConsensus ι)ᵀ = completeConsensus ι := rfl
+
 /-- `completeConsensus ι` is symmetric. -/
 theorem isSymm_completeConsensus (ι : Type*) [Fintype ι] : (completeConsensus ι).IsSymm := rfl
+
 /-- Rank-one factorization `completeConsensus ι = 1 ⬝ (card ι)⁻¹`. -/
 theorem completeConsensus_eq_vecMulVec (ι : Type*) [Fintype ι] :
     completeConsensus ι = vecMulVec (fun _ ↦ (1 : ℝ)) (fun _ ↦ (Fintype.card ι : ℝ)⁻¹) := by
@@ -71,14 +74,17 @@ variable {ι : Type*} [Fintype ι]
 
 @[simp, grind =] theorem completeConsensus_apply (i j : ι) :
     completeConsensus ι i j = (Fintype.card ι : ℝ)⁻¹ := rfl
+
 /-- `completeConsensus ι` is the complementary orthogonal projector `1 - consensusProjMatrix ι`. -/
 theorem completeConsensus_eq_one_sub_consensusProjMatrix [DecidableEq ι] :
     completeConsensus ι = 1 - consensusProjMatrix ι := by
   ext i j; simp [consensusProjMatrix_apply, Matrix.one_apply]
+
 /-- Column-vector action of `completeConsensus ι` computes the uniform average of entries. -/
 theorem completeConsensus_mulVec_apply (x : ι → ℝ) (i : ι) :
     (completeConsensus ι *ᵥ x) i = (Fintype.card ι : ℝ)⁻¹ * ∑ j, x j := by
   simp only [mulVec, dotProduct, completeConsensus_apply, ← Finset.mul_sum]
+
 /-- Row-vector action of `completeConsensus ι` computes the uniform average of entries. -/
 theorem vecMul_completeConsensus_apply (x : ι → ℝ) (j : ι) :
     (x ᵥ* completeConsensus ι) j = (Fintype.card ι : ℝ)⁻¹ * ∑ i, x i := by
@@ -95,10 +101,12 @@ theorem vecMul_completeConsensus_apply (x : ι → ℝ) (j : ι) :
 
 @[simp] theorem one_vecMul_completeConsensus : 1 ᵥ* completeConsensus ι = 1 := by
   rw [← mulVec_transpose, transpose_completeConsensus, completeConsensus_mulVec_one]
+
 /-- `completeConsensus ι` is row-stochastic. -/
 theorem completeConsensus_mem_rowStochastic [DecidableEq ι] :
     completeConsensus ι ∈ rowStochastic ℝ ι :=
   ⟨fun _ _ ↦ inv_nonneg.mpr (Nat.cast_nonneg _), completeConsensus_mulVec_one⟩
+
 /-- `completeConsensus ι` is column-stochastic. -/
 theorem completeConsensus_mem_colStochastic [DecidableEq ι] :
     completeConsensus ι ∈ colStochastic ℝ ι :=
@@ -201,22 +209,30 @@ variable {ι : Type*} [Fintype ι]
 /-- A square real matrix `A` is row-substochastic if all entries are nonnegative and every row sum
 is at most `1`. -/
 def IsRowSubstochastic (A : Matrix ι ι ℝ) : Prop := (∀ i j, 0 ≤ A i j) ∧ ∀ i, ∑ j, A i j ≤ 1
+
 theorem isRowSubstochastic_def (A : Matrix ι ι ℝ) :
     A.IsRowSubstochastic ↔ (∀ i j, 0 ≤ A i j) ∧ ∀ i, ∑ j, A i j ≤ 1 := Iff.rfl
+
 @[grind =] theorem isRowSubstochastic_iff {A : Matrix ι ι ℝ} :
     A.IsRowSubstochastic ↔ (∀ i j, 0 ≤ A i j) ∧ ∀ i, ∑ j, A i j ≤ 1 := Iff.rfl
+
 theorem IsRowSubstochastic.nonneg {A : Matrix ι ι ℝ} (hA : A.IsRowSubstochastic) (i j : ι) :
     0 ≤ A i j := hA.1 i j
+
 theorem IsRowSubstochastic.rowSum_le_one {A : Matrix ι ι ℝ} (hA : A.IsRowSubstochastic) (i : ι) :
     ∑ j, A i j ≤ 1 := hA.2 i
+
 theorem IsRowSubstochastic.le_one {A : Matrix ι ι ℝ} (hA : A.IsRowSubstochastic) (i j : ι) :
     A i j ≤ 1 :=
   (Finset.single_le_sum (fun k _ ↦ hA.nonneg i k) (Finset.mem_univ j)).trans (hA.rowSum_le_one i)
+
 @[simp] theorem isRowSubstochastic_zero : (0 : Matrix ι ι ℝ).IsRowSubstochastic :=
   ⟨fun _ _ ↦ le_rfl, fun _ ↦ by simp⟩
+
 @[simp] theorem isRowSubstochastic_one [DecidableEq ι] : (1 : Matrix ι ι ℝ).IsRowSubstochastic :=
   ⟨fun i j ↦ by by_cases h : i = j <;> simp [Matrix.one_apply, h],
     fun i ↦ by simp [Matrix.one_apply]⟩
+
 /-- Every row-stochastic matrix is row-substochastic. -/
 theorem IsRowSubstochastic.of_mem_rowStochastic [DecidableEq ι] {A : Matrix ι ι ℝ}
     (hA : A ∈ rowStochastic ℝ ι) : A.IsRowSubstochastic :=
@@ -271,14 +287,19 @@ theorem IsRowSubstochastic.rowSum_pow_antitone [DecidableEq ι] {A : Matrix ι �
 one row sum is strictly less than `1`. -/
 def IsStrictlyRowSubstochastic (A : Matrix ι ι ℝ) : Prop :=
   A.IsRowSubstochastic ∧ ∃ i, ∑ j, A i j < 1
+
 theorem isStrictlyRowSubstochastic_def (A : Matrix ι ι ℝ) :
     A.IsStrictlyRowSubstochastic ↔ A.IsRowSubstochastic ∧ ∃ i, ∑ j, A i j < 1 := Iff.rfl
+
 @[grind =] theorem isStrictlyRowSubstochastic_iff {A : Matrix ι ι ℝ} :
     A.IsStrictlyRowSubstochastic ↔ A.IsRowSubstochastic ∧ ∃ i, ∑ j, A i j < 1 := Iff.rfl
+
 theorem IsStrictlyRowSubstochastic.isRowSubstochastic {A : Matrix ι ι ℝ}
     (hA : A.IsStrictlyRowSubstochastic) : A.IsRowSubstochastic := hA.1
+
 theorem IsStrictlyRowSubstochastic.exists_rowSum_lt_one {A : Matrix ι ι ℝ}
     (hA : A.IsStrictlyRowSubstochastic) : ∃ i, ∑ j, A i j < 1 := hA.2
+
 /-- A strictly row-substochastic matrix is not row-stochastic. -/
 theorem IsStrictlyRowSubstochastic.not_mem_rowStochastic [DecidableEq ι] {A : Matrix ι ι ℝ}
     (hA : A.IsStrictlyRowSubstochastic) : A ∉ rowStochastic ℝ ι := fun hsto ↦
@@ -590,15 +611,18 @@ theorem inv_smul_one_sub_pos_of_isIrreducible {A : Matrix ι ι ℝ}
 theorem isUnit_one_sub_of_perronRoot_lt_one {A : Matrix ι ι ℝ} (hA : perronRoot A < 1) :
     IsUnit ((1 : Matrix ι ι ℝ) - A) := by
   simpa [one_smul] using isUnit_smul_one_sub_of_perronRoot_lt hA
+
 /-- Specialization at `μ = 1`: `HasSum (fun k ↦ A ^ k) (1 - A)⁻¹` whenever `perronRoot A < 1`. -/
 theorem hasSum_pow_inv_one_sub_of_perronRoot_lt_one {A : Matrix ι ι ℝ} (hA : perronRoot A < 1) :
     HasSum (fun k : ℕ ↦ A ^ k) ((1 : Matrix ι ι ℝ) - A)⁻¹ := by
   simpa [one_smul, inv_one, one_pow] using hasSum_inv_pow_smul_pow_of_perronRoot_lt hA
+
 /-- Specialization at `μ = 1`: `(1 - A)⁻¹` is entrywise nonnegative when `A ≥ 0`, `ρ(A) < 1`. -/
 theorem inv_one_sub_nonneg_of_perronRoot_lt_one {A : Matrix ι ι ℝ}
     (hA : ∀ i j, 0 ≤ A i j) (hρ : perronRoot A < 1) (i j : ι) :
     0 ≤ ((1 : Matrix ι ι ℝ) - A)⁻¹ i j := by
   simpa [one_smul] using inv_smul_one_sub_nonneg_of_perronRoot_lt hA hρ i j
+
 /-- Specialization at `μ = 1`: `(1 - A)⁻¹` is entrywise positive when `A` is irreducible,
 `perronRoot A < 1`. -/
 theorem inv_one_sub_pos_of_isIrreducible_of_perronRoot_lt_one {A : Matrix ι ι ℝ}

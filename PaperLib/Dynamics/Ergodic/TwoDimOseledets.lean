@@ -1430,6 +1430,7 @@ theorem not_chiBot_lt_chiTop_refl_bool (b : Bool) :
         (fun _ ↦ ContinuousLinearEquiv.refl ℝ (EuclideanSpace ℝ (Fin 2)))
         uniformBoolMeasure b) := by
   rw [chiBot_refl_bool b, chiTop_refl_bool b]; exact lt_irrefl 0
+
 /-- **Concrete `[Nontrivial]` Oseledets splitting and zero-gap witnesses** on
 `(Bool, uniformBoolMeasure, boolNotMeasurableEquiv)` and `EuclideanSpace ℝ (Fin 2)`. -/
 theorem exists_nontrivial_two_dim_oseledets_witnesses :

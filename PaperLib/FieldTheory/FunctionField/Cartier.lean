@@ -1312,6 +1312,7 @@ end RatFuncWitness
 section ArtinSchreierWitness
 
 local instance instFactNotThreeDvdTwo : Fact (¬ 3 ∣ 2) := ⟨by decide⟩
+
 local instance instFactNotThreeDvdFive : Fact (¬ 3 ∣ 5) := ⟨by decide⟩
 
 private theorem ArtinSchreierMonomial.weilDifferentialDivisor_cotrace_ratFunc

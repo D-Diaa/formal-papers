@@ -84,22 +84,28 @@ on `[1, ∞)`. -/
 def HasRapidUpperDecay (H : ℝ → ℂ) : Prop :=
   ContinuousOn H (Set.Ici 1) ∧
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ t : ℝ, 1 ≤ t → ‖H t‖ ≤ C * Real.exp (-c * t)
+
 /-- Characterization of `HasRapidUpperDecay` by continuity on `[1, ∞)` and exponential decay. -/
 @[scoped simp] theorem hasRapidUpperDecay_iff {H : ℝ → ℂ} :
     HasRapidUpperDecay H ↔ ContinuousOn H (Set.Ici 1) ∧
       ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ t : ℝ, 1 ≤ t → ‖H t‖ ≤ C * Real.exp (-c * t) := Iff.rfl
+
 /-- Continuity on `[1, ∞)` extracted from `HasRapidUpperDecay`. -/
 theorem HasRapidUpperDecay.continuousOn {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) :
     ContinuousOn H (Set.Ici 1) := hH.1
+
 /-- Continuity on `(1, ∞)` extracted from `HasRapidUpperDecay`. -/
 theorem HasRapidUpperDecay.continuousOn_Ioi {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) :
     ContinuousOn H (Set.Ioi 1) := hH.1.mono Set.Ioi_subset_Ici_self
+
 /-- Exponential upper bound on `[1, ∞)` extracted from `HasRapidUpperDecay`. -/
 theorem HasRapidUpperDecay.exists_norm_le_exp {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ t : ℝ, 1 ≤ t → ‖H t‖ ≤ C * Real.exp (-c * t) := hH.2
+
 /-- The upper-ray zeta integral `I⁺(H, s) = ∫ t in (1, ∞), H(t) * t ^ (s - 1)`. -/
 noncomputable def upperZetaRay (H : ℝ → ℂ) (s : ℂ) : ℂ :=
   ∫ t in Set.Ioi (1 : ℝ), H t * (t : ℂ) ^ (s - 1)
+
 /-- Identification of `upperZetaRay H s` with the Mellin transform of `(Ioi 1).indicator H`. -/
 theorem upperZetaRay_eq_mellin_indicator (H : ℝ → ℂ) (s : ℂ) :
     upperZetaRay H s = mellin ((Set.Ioi 1).indicator H) s := by
@@ -113,11 +119,13 @@ theorem upperZetaRay_eq_mellin_indicator (H : ℝ → ℂ) (s : ℂ) :
 /-- The zero function has rapid upper decay on `[1, ∞)`. -/
 theorem hasRapidUpperDecay_zero : HasRapidUpperDecay 0 :=
   ⟨continuousOn_const, 1, 1, zero_lt_one, zero_lt_one, fun _ _ ↦ by simp [(Real.exp_pos _).le]⟩
+
 /-- Pointwise negation preserves `HasRapidUpperDecay`. -/
 theorem HasRapidUpperDecay.neg {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) :
     HasRapidUpperDecay (-H) := by
   obtain ⟨C, c, hC, hc, hbound⟩ := hH.2
   exact ⟨hH.1.neg, C, c, hC, hc, fun t ht ↦ (norm_neg (H t)).le.trans (hbound t ht)⟩
+
 /-- Pointwise left multiplication by a complex constant preserves `HasRapidUpperDecay`. -/
 theorem HasRapidUpperDecay.const_mul {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) (a : ℂ) :
     HasRapidUpperDecay (fun t : ℝ ↦ a * H t) := by
@@ -125,6 +133,7 @@ theorem HasRapidUpperDecay.const_mul {H : ℝ → ℂ} (hH : HasRapidUpperDecay 
   refine ⟨continuousOn_const.mul hH.1, (‖a‖ + 1) * C, c, by positivity, hc, fun t ht ↦ ?_⟩
   rw [norm_mul, mul_assoc]
   exact mul_le_mul (by linarith) (hbound t ht) (norm_nonneg _) (by positivity)
+
 /-- Pointwise addition preserves `HasRapidUpperDecay`. -/
 theorem HasRapidUpperDecay.add {H₁ H₂ : ℝ → ℂ} (h₁ : HasRapidUpperDecay H₁)
     (h₂ : HasRapidUpperDecay H₂) : HasRapidUpperDecay (H₁ + H₂) := by
@@ -141,10 +150,12 @@ theorem HasRapidUpperDecay.add {H₁ H₂ : ℝ → ℂ} (h₁ : HasRapidUpperDe
         (norm_add_le _ _).trans (add_le_add (hb₁ t ht) (hb₂ t ht))
     _ ≤ C₁ * Real.exp (-min c₁ c₂ * t) + C₂ * Real.exp (-min c₁ c₂ * t) := by gcongr
     _ = (C₁ + C₂) * Real.exp (-min c₁ c₂ * t) := (add_mul C₁ C₂ _).symm
+
 /-- Pointwise subtraction preserves `HasRapidUpperDecay`. -/
 theorem HasRapidUpperDecay.sub {H₁ H₂ : ℝ → ℂ} (h₁ : HasRapidUpperDecay H₁)
     (h₂ : HasRapidUpperDecay H₂) : HasRapidUpperDecay (H₁ - H₂) :=
   sub_eq_add_neg H₁ H₂ ▸ h₁.add h₂.neg
+
 /-- Multiplication by `t ↦ (Real.log t : ℂ)` preserves `HasRapidUpperDecay`. -/
 theorem HasRapidUpperDecay.mul_ofReal_log {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) :
     HasRapidUpperDecay (fun t : ℝ ↦ H t * (Real.log t : ℂ)) := by
@@ -170,21 +181,25 @@ theorem HasRapidUpperDecay.mul_ofReal_log {H : ℝ → ℂ} (hH : HasRapidUpperD
         rw [← Real.exp_add]
         congr 2
         ring
+
 private lemma continuousOn_ofReal_cpow_Ioi (w : ℂ) :
     ContinuousOn (fun t : ℝ ↦ (t : ℂ) ^ w) (Set.Ioi (1 : ℝ)) :=
   continuousOn_of_forall_continuousAt fun t ht ↦
     Complex.continuousAt_ofReal_cpow_const t w (Or.inr (zero_lt_one.trans ht).ne')
+
 private lemma integrable_indicator_Ioi_zero_iff {T : Set ℝ} (hT : MeasurableSet T)
     (hsub : T ⊆ Set.Ioi (0 : ℝ)) (g : ℝ → ℂ) :
     Integrable (T.indicator g) (volume.restrict (Set.Ioi (0 : ℝ))) ↔ IntegrableOn g T := by
   rw [integrable_indicator_iff hT, IntegrableOn, Measure.restrict_restrict_of_subset hsub,
     ← IntegrableOn]
+
 private lemma Ioi_eq_Ioc_union_Ioi {a b : ℝ} (hab : a ≤ b) :
     Set.Ioi a = Set.Ioc a b ∪ Set.Ioi b := by
   ext x
   simp only [Set.mem_Ioi, Set.mem_union, Set.mem_Ioc]
   exact ⟨fun hx ↦ (le_or_gt x b).imp_left fun hxb ↦ ⟨hx, hxb⟩,
     fun h ↦ h.elim And.left hab.trans_lt⟩
+
 private lemma integrableOn_exp_neg_mul_rpow_Ioi {c : ℝ} (hc : 0 < c) (m : ℝ) :
     IntegrableOn (fun t : ℝ ↦ Real.exp (-c * t) * t ^ m) (Set.Ioi (1 : ℝ)) := by
   obtain ⟨R₀, hR₀⟩ := Filter.eventually_atTop.mp
@@ -218,6 +233,7 @@ private lemma integrableOn_exp_neg_mul_rpow_Ioi {c : ℝ} (hc : 0 < c) (m : ℝ)
       _ = t ^ (-2 : ℝ) := by
           congr 1
           ring
+
 /-- Global integrability of `t ↦ H t * t ^ (s - 1)` on `(1, ∞)` for all `s : ℂ`. -/
 theorem integrableOn_upperZetaRay {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) (s : ℂ) :
     IntegrableOn (fun t : ℝ ↦ H t * (t : ℂ) ^ (s - 1)) (Set.Ioi (1 : ℝ)) := by
@@ -232,28 +248,34 @@ theorem integrableOn_upperZetaRay {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) 
   rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos ht_pos, Complex.sub_re, Complex.one_re,
     ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (hbound t ht.le) (Real.rpow_nonneg ht_pos.le _)
+
 /-- `upperZetaRay` vanishes on the zero kernel. -/
 @[scoped simp] theorem upperZetaRay_zero (s : ℂ) : upperZetaRay 0 s = 0 := by simp [upperZetaRay]
+
 /-- `upperZetaRay` commutes with negation. -/
 theorem upperZetaRay_neg (H : ℝ → ℂ) (s : ℂ) :
     upperZetaRay (-H) s = -upperZetaRay H s := by
   simp only [upperZetaRay, Pi.neg_apply, neg_mul, integral_neg]
+
 /-- `upperZetaRay` commutes with complex scalar multiplication. -/
 theorem upperZetaRay_const_mul (a : ℂ) (H : ℝ → ℂ) (s : ℂ) :
     upperZetaRay (fun t : ℝ ↦ a * H t) s = a * upperZetaRay H s := by
   simp only [upperZetaRay, mul_assoc, integral_const_mul]
+
 /-- Additivity of `upperZetaRay` for kernels with rapid upper decay. -/
 theorem upperZetaRay_add {H₁ H₂ : ℝ → ℂ} (h₁ : HasRapidUpperDecay H₁)
     (h₂ : HasRapidUpperDecay H₂) (s : ℂ) :
     upperZetaRay (H₁ + H₂) s = upperZetaRay H₁ s + upperZetaRay H₂ s := by
   simp only [upperZetaRay, Pi.add_apply, add_mul]
   exact integral_add (integrableOn_upperZetaRay h₁ s) (integrableOn_upperZetaRay h₂ s)
+
 /-- Subtractivity of `upperZetaRay` for kernels with rapid upper decay. -/
 theorem upperZetaRay_sub {H₁ H₂ : ℝ → ℂ} (h₁ : HasRapidUpperDecay H₁)
     (h₂ : HasRapidUpperDecay H₂) (s : ℂ) :
     upperZetaRay (H₁ - H₂) s = upperZetaRay H₁ s - upperZetaRay H₂ s := by
   simp only [upperZetaRay, Pi.sub_apply, sub_mul]
   exact integral_sub (integrableOn_upperZetaRay h₁ s) (integrableOn_upperZetaRay h₂ s)
+
 /-- Complex power shift identity `I⁺(t ^ a * H, s) = I⁺(H, s + a)`. -/
 theorem upperZetaRay_cpow_mul (H : ℝ → ℂ) (a s : ℂ) :
     upperZetaRay (fun t : ℝ ↦ (t : ℂ) ^ a * H t) s = upperZetaRay H (s + a) := by
@@ -273,6 +295,7 @@ theorem mellinConvergent_indicator_of_hasRapidUpperDecay {H : ℝ → ℂ}
   simp_rw [← Set.indicator_smul, smul_eq_mul]
   rw [integrable_indicator_Ioi_zero_iff measurableSet_Ioi (Set.Ioi_subset_Ioi zero_le_one)]
   exact (integrableOn_upperZetaRay hH s).congr_fun (fun _ _ ↦ mul_comm _ _) measurableSet_Ioi
+
 /-- Integrability of the real norm majorant `t ↦ ‖H t‖ * t ^ (σ - 1)` on `(1, ∞)`. -/
 theorem integrableOn_norm_upperZetaRay {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) (σ : ℝ) :
     IntegrableOn (fun t : ℝ ↦ ‖H t‖ * t ^ (σ - 1)) (Set.Ioi (1 : ℝ)) := by
@@ -280,6 +303,7 @@ theorem integrableOn_norm_upperZetaRay {H : ℝ → ℂ} (hH : HasRapidUpperDeca
     (integrableOn_upperZetaRay hH (σ : ℂ)).norm
   refine hn.congr_fun (fun t ht ↦ ?_) measurableSet_Ioi
   simp [Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans ht)]
+
 /-- Triangle inequality bound `‖upperZetaRay H s‖ ≤ ∫ t in (1, ∞), ‖H t‖ * t ^ (s.re - 1)`. -/
 theorem norm_upperZetaRay_le (H : ℝ → ℂ) (s : ℂ) :
     ‖upperZetaRay H s‖ ≤ ∫ t in Set.Ioi (1 : ℝ), ‖H t‖ * t ^ (s.re - 1) := by
@@ -287,11 +311,13 @@ theorem norm_upperZetaRay_le (H : ℝ → ℂ) (s : ℂ) :
     (setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_)
   rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans ht),
     Complex.sub_re, Complex.one_re]
+
 /-- Vertical-line norm bound `‖upperZetaRay H (σ + I * y)‖ ≤ ∫ t in (1, ∞), ‖H t‖ * t ^ (σ - 1)`. -/
 theorem norm_upperZetaRay_re_add_im (H : ℝ → ℂ) (σ y : ℝ) :
     ‖upperZetaRay H ((σ : ℂ) + Complex.I * (y : ℂ))‖ ≤
       ∫ t in Set.Ioi (1 : ℝ), ‖H t‖ * t ^ (σ - 1) := by
   simpa using norm_upperZetaRay_le H ((σ : ℂ) + Complex.I * (y : ℂ))
+
 /-- Monotonicity of the real majorant `σ ↦ ∫ t in (1, ∞), ‖H t‖ * t ^ (σ - 1)`. -/
 theorem upperZetaRay_majorant_mono {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) {σ₁ σ₂ : ℝ}
     (hσ : σ₁ ≤ σ₂) :
@@ -301,6 +327,7 @@ theorem upperZetaRay_majorant_mono {H : ℝ → ℂ} (hH : HasRapidUpperDecay H)
     (integrableOn_norm_upperZetaRay hH σ₂) measurableSet_Ioi fun _ ht ↦ by
       gcongr
       exact ht.le
+
 /-- Uniform norm bound on every right-bounded half-plane `{s : ℂ | s.re ≤ σ}`. -/
 theorem exists_norm_upperZetaRay_le_of_re_le {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) (σ : ℝ) :
     ∃ B > 0, ∀ s : ℂ, s.re ≤ σ → ‖upperZetaRay H s‖ ≤ B := by
@@ -309,6 +336,7 @@ theorem exists_norm_upperZetaRay_le_of_re_le {H : ℝ → ℂ} (hH : HasRapidUpp
     mul_nonneg (norm_nonneg _) (Real.rpow_nonneg (zero_lt_one.trans ht).le _)
   refine ⟨M + 1, by linarith, fun s hs ↦ ?_⟩
   exact (norm_upperZetaRay_le H s).trans ((upperZetaRay_majorant_mono hH hs).trans (by linarith))
+
 /-- Uniform norm bound on every closed vertical strip `σ₁ ≤ s.re ≤ σ₂`. -/
 theorem exists_norm_upperZetaRay_le_of_strip {H : ℝ → ℂ} (hH : HasRapidUpperDecay H)
     (σ₁ σ₂ : ℝ) (hσ : σ₁ ≤ σ₂) :
@@ -322,6 +350,7 @@ theorem exists_norm_upperZetaRay_le_of_strip {H : ℝ → ℂ} (hH : HasRapidUpp
   have h_mid := upperZetaRay_majorant_mono hH hs₁
   have h_top := (norm_upperZetaRay_le H s).trans (upperZetaRay_majorant_mono hH hs₂)
   linarith
+
 /-- Vanishing of `upperZetaRay H s` as `s.re → -∞`. -/
 theorem tendsto_upperZetaRay_re_atBot {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) :
     Tendsto (upperZetaRay H) (Filter.comap Complex.re Filter.atBot) (𝓝 0) := by
@@ -391,6 +420,7 @@ theorem tendsto_upperZetaRay_re_atBot {H : ℝ → ℂ} (hH : HasRapidUpperDecay
         exact norm_upperZetaRay_le H s
     _ < ε / 2 + ε / 2 := add_lt_add_of_le_of_lt h_left (h_right.trans_lt hσ_tail)
     _ = ε := add_halves ε
+
 /-- Differentiation under the integral sign for `upperZetaRay H` at any `s₀ : ℂ`. -/
 theorem hasDerivAt_upperZetaRay {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) (s₀ : ℂ) :
     HasDerivAt (upperZetaRay H)
@@ -446,9 +476,11 @@ theorem hasDerivAt_upperZetaRay {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) (s
     hF_meas (integrableOn_upperZetaRay hH s₀)
     (integrableOn_upperZetaRay hH.mul_ofReal_log s₀).aestronglyMeasurable h_bound
     ((integrableOn_exp_neg_mul_rpow_Ioi hc (s₀.re + 1)).const_mul C) h_diff).2
+
 /-- Global entireness of `upperZetaRay H` on all of `ℂ` under `HasRapidUpperDecay H`. -/
 theorem differentiable_upperZetaRay {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) :
     Differentiable ℂ (upperZetaRay H) := fun s ↦ (hasDerivAt_upperZetaRay hH s).differentiableAt
+
 /-- Formula for the complex derivative of `upperZetaRay H` at any `s : ℂ`. -/
 theorem deriv_upperZetaRay {H : ℝ → ℂ} (hH : HasRapidUpperDecay H) (s : ℂ) :
     deriv (upperZetaRay H) s = upperZetaRay (fun t : ℝ ↦ H t * (Real.log t : ℂ)) s :=
@@ -461,43 +493,54 @@ def IsMatrixThetaPair (κ : ℝ) (R₀ Rinf : ℂ) (Θ Θdual : ℝ → ℂ) : P
   0 < κ ∧ ContinuousOn Θ (Set.Ioi 0) ∧ ContinuousOn Θdual (Set.Ioi 0) ∧
     HasRapidUpperDecay Θ ∧ HasRapidUpperDecay Θdual ∧
     ∀ t : ℝ, 0 < t → Θ t + R₀ = (t : ℂ) ^ (-(κ : ℂ)) * (Θdual t⁻¹ + Rinf)
+
 /-- Equivalence characterization of `IsMatrixThetaPair`. -/
 @[scoped simp] theorem isMatrixThetaPair_iff {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ} :
     IsMatrixThetaPair κ R₀ Rinf Θ Θdual ↔
       0 < κ ∧ ContinuousOn Θ (Set.Ioi 0) ∧ ContinuousOn Θdual (Set.Ioi 0) ∧
         HasRapidUpperDecay Θ ∧ HasRapidUpperDecay Θdual ∧
         ∀ t : ℝ, 0 < t → Θ t + R₀ = (t : ℂ) ^ (-(κ : ℂ)) * (Θdual t⁻¹ + Rinf) := Iff.rfl
+
 /-- Positivity `0 < κ` of the matrix theta weight. -/
 theorem IsMatrixThetaPair.pos {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) : 0 < κ := h.1
+
 /-- Continuity of `Θ` on `(0, ∞)`. -/
 theorem IsMatrixThetaPair.continuousOn {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) : ContinuousOn Θ (Set.Ioi 0) := h.2.1
+
 /-- Continuity of `Θdual` on `(0, ∞)`. -/
 theorem IsMatrixThetaPair.continuousOn_dual {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) : ContinuousOn Θdual (Set.Ioi 0) := h.2.2.1
+
 /-- Rapid upper decay of `Θ` on `[1, ∞)`. -/
 theorem IsMatrixThetaPair.rapidDecay {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) : HasRapidUpperDecay Θ := h.2.2.2.1
+
 /-- Rapid upper decay of `Θdual` on `[1, ∞)`. -/
 theorem IsMatrixThetaPair.rapidDecay_dual {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) : HasRapidUpperDecay Θdual := h.2.2.2.2.1
+
 /-- Pointwise matrix Poisson theta inversion identity for `t > 0`. -/
 theorem IsMatrixThetaPair.theta_eq {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) {t : ℝ} (ht : 0 < t) :
     Θ t + R₀ = (t : ℂ) ^ (-(κ : ℂ)) * (Θdual t⁻¹ + Rinf) := h.2.2.2.2.2 t ht
+
 /-- Explicit formula for `Θ t` (`t > 0`) in terms of `Θdual t⁻¹` and boundary terms. -/
 theorem IsMatrixThetaPair.apply_eq {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) {t : ℝ} (ht : 0 < t) :
     Θ t = (t : ℂ) ^ (-(κ : ℂ)) * (Θdual t⁻¹ + Rinf) - R₀ := eq_sub_of_add_eq (h.theta_eq ht)
+
 /-- Balance relation `Θ 1 + R₀ = Θdual 1 + Rinf` at the split point `t = 1`. -/
 theorem IsMatrixThetaPair.eval_one {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) : Θ 1 + R₀ = Θdual 1 + Rinf := by
   simpa using h.theta_eq zero_lt_one
+
 /-- The meromorphic split zeta function
 `upperZetaRay Θ s + upperZetaRay Θdual (κ - s) - R₀ / s - Rinf / (κ - s)`. -/
 noncomputable def meromorphicSplitZeta (κ : ℝ) (R₀ Rinf : ℂ) (Θ Θdual : ℝ → ℂ) (s : ℂ) : ℂ :=
   upperZetaRay Θ s + upperZetaRay Θdual ((κ : ℂ) - s) - R₀ / s - Rinf / ((κ : ℂ) - s)
+
 /-- Symmetry of `IsMatrixThetaPair` under `(Θ, Θdual, R₀, Rinf) ↦ (Θdual, Θ, Rinf, R₀)`. -/
 theorem IsMatrixThetaPair.symm {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) :
@@ -514,6 +557,7 @@ theorem IsMatrixThetaPair.symm {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ →
       = ((t : ℂ) ^ (-(κ : ℂ)) * ((t⁻¹ : ℝ) : ℂ) ^ (-(κ : ℂ))) * (Θdual t + Rinf) := by
         rw [hprod, one_mul]
     _ = (t : ℂ) ^ (-(κ : ℂ)) * (Θ t⁻¹ + R₀) := by rw [mul_assoc, ← hinv]
+
 /-- Complex scalar multiplication on `IsMatrixThetaPair`. -/
 theorem IsMatrixThetaPair.const_mul {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) (a : ℂ) :
@@ -522,6 +566,7 @@ theorem IsMatrixThetaPair.const_mul {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : �
     h.rapidDecay.const_mul a, h.rapidDecay_dual.const_mul a, fun t ht ↦ ?_⟩
   rw [← mul_add, h.theta_eq ht]
   ring
+
 /-- Pointwise addition of two `IsMatrixThetaPair`s of the same weight `κ`. -/
 theorem IsMatrixThetaPair.add {κ : ℝ} {R₀ Rinf S₀ Sinf : ℂ} {Θ Θdual Φ Φdual : ℝ → ℂ}
     (h₁ : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) (h₂ : IsMatrixThetaPair κ S₀ Sinf Φ Φdual) :
@@ -531,6 +576,7 @@ theorem IsMatrixThetaPair.add {κ : ℝ} {R₀ Rinf S₀ Sinf : ℂ} {Θ Θdual 
     h₁.rapidDecay_dual.add h₂.rapidDecay_dual, fun t ht ↦ ?_⟩
   simp only [Pi.add_apply]
   linear_combination h₁.theta_eq ht + h₂.theta_eq ht
+
 /-- Evaluation of the upper-ray power integral `∫ t in (1, ∞), t ^ (-s - 1) = 1 / s`
 for `0 < s.re`. -/
 theorem integral_Ioi_one_cpow_neg_sub_one {s : ℂ} (hs : 0 < s.re) :
@@ -540,6 +586,7 @@ theorem integral_Ioi_one_cpow_neg_sub_one {s : ℂ} (hs : 0 < s.re) :
     linarith
   rw [integral_Ioi_cpow_of_lt ha zero_lt_one]
   simp only [Complex.ofReal_one, sub_add_cancel, Complex.one_cpow, neg_div_neg_eq]
+
 /-- Evaluation of the lower-ray power integral `∫ t in (0, 1], t ^ (s - κ - 1) = -1 / (κ - s)`
 for `κ < s.re`. -/
 theorem integral_Ioc_zero_one_cpow_sub_one {κ : ℝ} {s : ℂ} (hs : κ < s.re) :
@@ -565,8 +612,10 @@ theorem integral_Ioc_zero_one_cpow_sub_one {κ : ℝ} {s : ℂ} (hs : κ < s.re)
   have hne' : s + -(κ : ℂ) ≠ 0 := fun h0 ↦ hne (by linear_combination -h0)
   field_simp [hne, hne']
   ring
+
 private lemma ae_ne_one_Ioi : ∀ᵐ t : ℝ ∂volume.restrict (Set.Ioi (0 : ℝ)), t ≠ 1 :=
   ae_iff.mpr (by simp)
+
 private lemma ae_Ioc_inv_indicator_eq (H : ℝ → ℂ) (κ : ℝ) (s : ℂ) :
     (fun t : ℝ ↦ (t : ℂ) ^ (s - 1) • ((t : ℂ) ^ (-(κ : ℂ)) • ((Set.Ioi 1).indicator H) t⁻¹))
       =ᵐ[volume.restrict (Set.Ioi (0 : ℝ))]
@@ -581,6 +630,7 @@ private lemma ae_Ioc_inv_indicator_eq (H : ℝ → ℂ) (κ : ℝ) (s : ℂ) :
       mul_comm]
   · rw [Set.indicator_of_notMem (fun hm : 1 < t⁻¹ ↦ hm.not_ge (inv_le_one_of_one_le₀ hgt.le)),
       Set.indicator_of_notMem (fun hm : t ∈ Set.Ioc 0 1 ↦ hgt.not_ge hm.2), mul_zero, mul_zero]
+
 /-- Multiplicative inversion `t ↦ t⁻¹` identifies integrability on `(0, 1]` with upper-ray
 integrability on `(1, ∞)`. -/
 theorem integrableOn_Ioc_zero_one_inv_cpow_iff {H : ℝ → ℂ} (κ : ℝ) (s : ℂ) :
@@ -613,6 +663,7 @@ theorem integrableOn_Ioc_zero_one_inv_cpow_iff {H : ℝ → ℂ} (κ : ℝ) (s :
     rw [integrable_indicator_Ioi_zero_iff measurableSet_Ioi (Set.Ioi_subset_Ioi zero_le_one)]
     exact integrableOn_congr_fun (fun _ _ ↦ mul_comm _ _) measurableSet_Ioi
   rw [h1, ← integrable_congr (ae_Ioc_inv_indicator_eq H κ s), h2, h3]
+
 /-- Exact change-of-variables `∫ t in (0, 1], H(t⁻¹) * t ^ (s - κ - 1) = upperZetaRay H (κ - s)`. -/
 theorem integral_Ioc_zero_one_inv_cpow_eq_upperZetaRay (H : ℝ → ℂ) (κ : ℝ) (s : ℂ) :
     (∫ t : ℝ in Set.Ioc (0 : ℝ) 1, H t⁻¹ * (t : ℂ) ^ (s - (κ : ℂ) - 1)) =
@@ -688,18 +739,22 @@ private lemma hasMellin_theta_aux {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ 
   have hne' : s + -(κ : ℂ) ≠ 0 := fun h0 ↦ hne (by linear_combination -h0)
   field_simp [hne, hne']
   ring
+
 /-- Absolute Mellin convergence `MellinConvergent Θ s` on the open right half-plane `κ < s.re`. -/
 theorem mellinConvergent_of_isMatrixThetaPair {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) {s : ℂ} (hs : κ < s.re) :
     MellinConvergent Θ s := (hasMellin_theta_aux h hs).1
+
 /-- Split-ray identity `mellin Θ s = meromorphicSplitZeta κ R₀ Rinf Θ Θdual s` for `κ < s.re`. -/
 theorem mellin_eq_meromorphicSplitZeta {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) {s : ℂ} (hs : κ < s.re) :
     mellin Θ s = meromorphicSplitZeta κ R₀ Rinf Θ Θdual s := (hasMellin_theta_aux h hs).2
+
 /-- Bundled `HasMellin` form of the split-ray decomposition on `κ < s.re`. -/
 theorem hasMellin_meromorphicSplitZeta {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) {s : ℂ} (hs : κ < s.re) :
     HasMellin Θ s (meromorphicSplitZeta κ R₀ Rinf Θ Θdual s) := hasMellin_theta_aux h hs
+
 /-- Complex differentiability of `meromorphicSplitZeta` away from `s = 0` and `s = κ`. -/
 theorem differentiableAt_meromorphicSplitZeta {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) {s : ℂ} (hs₀ : s ≠ 0) (hsκ : s ≠ (κ : ℂ)) :
@@ -711,6 +766,7 @@ theorem differentiableAt_meromorphicSplitZeta {κ : ℝ} {R₀ Rinf : ℂ} {Θ �
   have hd4 := (differentiableAt_const Rinf).div
     ((differentiableAt_const (κ : ℂ)).sub differentiableAt_id) (sub_ne_zero.mpr hsκ.symm)
   exact ((hd1.add hd2).sub hd3).sub hd4
+
 /-- Holomorphicity of `meromorphicSplitZeta` on the punctured plane `({0, (κ : ℂ)} : Set ℂ)ᶜ`. -/
 theorem differentiableOn_meromorphicSplitZeta {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) :
@@ -718,12 +774,14 @@ theorem differentiableOn_meromorphicSplitZeta {κ : ℝ} {R₀ Rinf : ℂ} {Θ �
   intro s hs
   rw [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hs
   exact (differentiableAt_meromorphicSplitZeta h hs.1 hs.2).differentiableWithinAt
+
 /-- Global functional equation `Z(κ - s) = Z_dual(s)` of `meromorphicSplitZeta` for all `s : ℂ`. -/
 theorem meromorphicSplitZeta_func_eq (κ : ℝ) (R₀ Rinf : ℂ) (Θ Θdual : ℝ → ℂ) (s : ℂ) :
     meromorphicSplitZeta κ R₀ Rinf Θ Θdual ((κ : ℂ) - s) =
       meromorphicSplitZeta κ Rinf R₀ Θdual Θ s := by
   simp only [meromorphicSplitZeta, sub_sub_cancel]
   ring
+
 /-- Residue limit `((κ : ℂ) - s) * meromorphicSplitZeta κ R₀ Rinf Θ Θdual s → -Rinf` as
 `s → κ` (`s ≠ κ`). -/
 theorem tendsto_sub_mul_meromorphicSplitZeta_nhdsNE_kappa {κ : ℝ} {R₀ Rinf : ℂ}
@@ -747,6 +805,7 @@ theorem tendsto_sub_mul_meromorphicSplitZeta_nhdsNE_kappa {κ : ℝ} {R₀ Rinf 
   have hne : (κ : ℂ) - s ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hs).symm
   dsimp only [hol, meromorphicSplitZeta]
   field_simp [hne]
+
 /-- Polar obstruction at `s = κ`: if `Rinf ≠ 0`, `meromorphicSplitZeta` is not continuous at `κ`. -/
 theorem not_continuousAt_meromorphicSplitZeta_kappa {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) (hR : Rinf ≠ 0) :
@@ -760,12 +819,14 @@ theorem not_continuousAt_meromorphicSplitZeta_kappa {κ : ℝ} {R₀ Rinf : ℂ}
   have hneBot : (nhdsWithin (κ : ℂ) {(κ : ℂ)}ᶜ).NeBot := NormedField.nhdsNE_neBot (κ : ℂ)
   exact hR (neg_eq_zero.mp (tendsto_nhds_unique
     (tendsto_sub_mul_meromorphicSplitZeta_nhdsNE_kappa h) (hfull.mono_left nhdsWithin_le_nhds)))
+
 /-- Polar obstruction at `s = κ`: if `Rinf ≠ 0`, `meromorphicSplitZeta` is not differentiable
 at `κ`. -/
 theorem not_differentiableAt_meromorphicSplitZeta_kappa {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) (hR : Rinf ≠ 0) :
     ¬ DifferentiableAt ℂ (meromorphicSplitZeta κ R₀ Rinf Θ Θdual) (κ : ℂ) :=
   fun hd ↦ not_continuousAt_meromorphicSplitZeta_kappa h hR hd.continuousAt
+
 /-- Residue limit `s * meromorphicSplitZeta κ R₀ Rinf Θ Θdual s → -R₀` as `s → 0` (`s ≠ 0`). -/
 theorem tendsto_mul_meromorphicSplitZeta_nhdsNE_zero {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) :
@@ -790,6 +851,7 @@ theorem tendsto_mul_meromorphicSplitZeta_nhdsNE_zero {κ : ℝ} {R₀ Rinf : ℂ
   dsimp only [hol, meromorphicSplitZeta]
   field_simp [hne]
   ring
+
 /-- Polar obstruction at `s = 0`: if `R₀ ≠ 0`, `meromorphicSplitZeta` is not continuous at `0`. -/
 theorem not_continuousAt_meromorphicSplitZeta_zero {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ R₀ Rinf Θ Θdual) (hR : R₀ ≠ 0) :
@@ -802,6 +864,7 @@ theorem not_continuousAt_meromorphicSplitZeta_zero {κ : ℝ} {R₀ Rinf : ℂ} 
   have hneBot : (nhdsWithin (0 : ℂ) {(0 : ℂ)}ᶜ).NeBot := NormedField.nhdsNE_neBot (0 : ℂ)
   exact hR (neg_eq_zero.mp (tendsto_nhds_unique
     (tendsto_mul_meromorphicSplitZeta_nhdsNE_zero h) (hfull.mono_left nhdsWithin_le_nhds)))
+
 /-- Polar obstruction at `s = 0`: if `R₀ ≠ 0`, `meromorphicSplitZeta` is not differentiable
 at `0`. -/
 theorem not_differentiableAt_meromorphicSplitZeta_zero {κ : ℝ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
@@ -814,22 +877,27 @@ theorem not_differentiableAt_meromorphicSplitZeta_zero {κ : ℝ} {R₀ Rinf : �
 `R₀ = Rinf = 0`. -/
 noncomputable def cuspidalSplitZeta (κ : ℝ) (Θ Θdual : ℝ → ℂ) (s : ℂ) : ℂ :=
   upperZetaRay Θ s + upperZetaRay Θdual ((κ : ℂ) - s)
+
 /-- `cuspidalSplitZeta` coincides with `meromorphicSplitZeta` at `R₀ = Rinf = 0`. -/
 @[scoped simp] theorem cuspidalSplitZeta_eq_meromorphicSplitZeta (κ : ℝ) (Θ Θdual : ℝ → ℂ) (s : ℂ) :
     meromorphicSplitZeta κ 0 0 Θ Θdual s = cuspidalSplitZeta κ Θ Θdual s := by
   simp [meromorphicSplitZeta, cuspidalSplitZeta]
+
 /-- The rank-`n` unitary-normalized cuspidal zeta integral
 `cuspidalSplitZeta n Θ Θdual (s + (n - 1) / 2)`. -/
 noncomputable def unitaryCuspidalZeta (n : ℕ) (Θ Θdual : ℝ → ℂ) (s : ℂ) : ℂ :=
   cuspidalSplitZeta (n : ℝ) Θ Θdual (s + ((n : ℂ) - 1) / 2)
+
 /-- At rank `n = 1`, the unitary shift `(n - 1) / 2` vanishes. -/
 @[scoped simp] theorem unitaryCuspidalZeta_one (Θ Θdual : ℝ → ℂ) (s : ℂ) :
     unitaryCuspidalZeta 1 Θ Θdual s = cuspidalSplitZeta 1 Θ Θdual s := by
   simp [unitaryCuspidalZeta]
+
 /-- Any `IsMatrixThetaPair` of natural weight `κ = (n : ℝ)` satisfies `1 ≤ n`. -/
 theorem one_le_of_isMatrixThetaPair_nat {n : ℕ} {R₀ Rinf : ℂ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair (n : ℝ) R₀ Rinf Θ Θdual) : 1 ≤ n :=
   Nat.one_le_iff_ne_zero.mpr (Nat.cast_ne_zero.mp h.pos.ne')
+
 /-- Global entireness of `cuspidalSplitZeta κ Θ Θdual` on `ℂ` under rapid upper decay. -/
 theorem differentiable_cuspidalSplitZeta {Θ Θdual : ℝ → ℂ} (hΘ : HasRapidUpperDecay Θ)
     (hΘdual : HasRapidUpperDecay Θdual) (κ : ℝ) :
@@ -837,11 +905,13 @@ theorem differentiable_cuspidalSplitZeta {Θ Θdual : ℝ → ℂ} (hΘ : HasRap
   (differentiable_upperZetaRay hΘ s).add
     ((differentiable_upperZetaRay hΘdual ((κ : ℂ) - s)).comp s
       ((differentiableAt_const (κ : ℂ)).sub differentiableAt_id))
+
 /-- Global entireness of `cuspidalSplitZeta` for a cuspidal matrix theta pair (`R₀ = Rinf = 0`). -/
 theorem IsMatrixThetaPair.differentiable_cuspidalSplitZeta {κ : ℝ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ 0 0 Θ Θdual) :
     Differentiable ℂ (cuspidalSplitZeta κ Θ Θdual) :=
   Automorphic.AdelicMatrixZeta.differentiable_cuspidalSplitZeta h.rapidDecay h.rapidDecay_dual κ
+
 /-- Uniform boundedness of `cuspidalSplitZeta` on every closed vertical strip `σ₁ ≤ s.re ≤ σ₂`. -/
 theorem exists_norm_cuspidalSplitZeta_le_of_strip {Θ Θdual : ℝ → ℂ}
     (hΘ : HasRapidUpperDecay Θ) (hΘdual : HasRapidUpperDecay Θdual) (κ σ₁ σ₂ : ℝ) :
@@ -853,22 +923,26 @@ theorem exists_norm_cuspidalSplitZeta_le_of_strip {Θ Θdual : ℝ → ℂ}
     simp only [Complex.sub_re, Complex.ofReal_re]
     linarith
   exact (norm_add_le _ _).trans (add_le_add (hb₁ s hs₂) (hb₂ ((κ : ℂ) - s) hdual_re))
+
 /-- Right half-plane Mellin identity `mellin Θ s = cuspidalSplitZeta κ Θ Θdual s`
 for `κ < s.re`. -/
 theorem mellin_eq_cuspidalSplitZeta {κ : ℝ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair κ 0 0 Θ Θdual) {s : ℂ} (hs : κ < s.re) :
     mellin Θ s = cuspidalSplitZeta κ Θ Θdual s := by
   rw [mellin_eq_meromorphicSplitZeta h hs, cuspidalSplitZeta_eq_meromorphicSplitZeta]
+
 /-- Global functional equation of `cuspidalSplitZeta` under `s ↦ κ - s`. -/
 theorem cuspidalSplitZeta_func_eq (κ : ℝ) (Θ Θdual : ℝ → ℂ) (s : ℂ) :
     cuspidalSplitZeta κ Θ Θdual ((κ : ℂ) - s) = cuspidalSplitZeta κ Θdual Θ s := by
   simp only [cuspidalSplitZeta, sub_sub_cancel, add_comm]
+
 /-- Global entireness of the rank-`n` unitary cuspidal zeta integral on all of `ℂ`. -/
 theorem differentiable_unitaryCuspidalZeta {n : ℕ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair (n : ℝ) 0 0 Θ Θdual) :
     Differentiable ℂ (unitaryCuspidalZeta n Θ Θdual) := fun s ↦
   (h.differentiable_cuspidalSplitZeta (s + ((n : ℂ) - 1) / 2)).comp s
     (differentiableAt_id.add (differentiableAt_const _))
+
 /-- Uniform boundedness of `unitaryCuspidalZeta n Θ Θdual` on every closed vertical strip
 `σ₁ ≤ s.re ≤ σ₂`. -/
 theorem exists_norm_unitaryCuspidalZeta_le_of_strip {n : ℕ} {Θ Θdual : ℝ → ℂ}
@@ -883,6 +957,7 @@ theorem exists_norm_unitaryCuspidalZeta_le_of_strip {n : ℕ} {Θ Θdual : ℝ �
   · simp only [Complex.add_re, Complex.div_ofNat_re, Complex.sub_re, Complex.natCast_re,
       Complex.one_re]
     linarith
+
 /-- Mellin convergence of `Θ` at `s + (n - 1) / 2` for `(n + 1) / 2 < s.re`. -/
 theorem mellinConvergent_unitary_shift {n : ℕ} {Θ Θdual : ℝ → ℂ}
     (h : IsMatrixThetaPair (n : ℝ) 0 0 Θ Θdual) {s : ℂ} (hs : ((n : ℝ) + 1) / 2 < s.re) :
@@ -891,6 +966,7 @@ theorem mellinConvergent_unitary_shift {n : ℕ} {Θ Θdual : ℝ → ℂ}
   simp only [Complex.add_re, Complex.div_ofNat_re, Complex.sub_re, Complex.natCast_re,
     Complex.one_re]
   linarith
+
 /-- Right half-plane Mellin identity `unitaryCuspidalZeta n Θ Θdual s = mellin Θ (s + (n - 1) / 2)`
 for `(n + 1) / 2 < s.re`. -/
 theorem unitaryCuspidalZeta_eq_mellin {n : ℕ} {Θ Θdual : ℝ → ℂ}
@@ -901,6 +977,7 @@ theorem unitaryCuspidalZeta_eq_mellin {n : ℕ} {Θ Θdual : ℝ → ℂ}
   simp only [Complex.add_re, Complex.div_ofNat_re, Complex.sub_re, Complex.natCast_re,
     Complex.one_re]
   linarith
+
 /-- Unitary functional equation `Z_unit(1 - s) = Z_unit_dual(s)` for all `s : ℂ`. -/
 theorem unitaryCuspidalZeta_func_eq (n : ℕ) (Θ Θdual : ℝ → ℂ) (s : ℂ) :
     unitaryCuspidalZeta n Θ Θdual (1 - s) = unitaryCuspidalZeta n Θdual Θ s := by
@@ -909,6 +986,7 @@ theorem unitaryCuspidalZeta_func_eq (n : ℕ) (Θ Θdual : ℝ → ℂ) (s : ℂ
     rw [Complex.ofReal_natCast]
     ring
   rw [harg, cuspidalSplitZeta_func_eq]
+
 /-- Symmetry at the unitary critical center `s = 1 / 2`. -/
 theorem unitaryCuspidalZeta_half (n : ℕ) (Θ Θdual : ℝ → ℂ) :
     unitaryCuspidalZeta n Θ Θdual (1 / 2) = unitaryCuspidalZeta n Θdual Θ (1 / 2) := by
@@ -927,6 +1005,7 @@ private lemma continuousOn_exp_bessel_kernel (k : ℕ) (a b : ℝ) :
   exact hpow_inv.mul (Real.continuous_exp.comp_continuousOn
     (continuousOn_const.mul
       ((continuousOn_const.mul continuousOn_id).add (continuousOn_const.mul hinv))))
+
 private lemma hasRapidUpperDecay_exp_bessel_kernel (k : ℕ) {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) :
     HasRapidUpperDecay
       (fun t : ℝ ↦ (((t ^ k)⁻¹ * Real.exp (-Real.pi * (a * t + b * t⁻¹)) : ℝ) : ℂ)) := by
@@ -944,6 +1023,7 @@ private lemma hasRapidUpperDecay_exp_bessel_kernel (k : ℕ) {a b : ℝ} (ha : 0
   rw [Complex.norm_real, Real.norm_of_nonneg
     (mul_nonneg (inv_nonneg.mpr (pow_nonneg ht_pos.le k)) (Real.exp_pos _).le), one_mul]
   exact (mul_le_mul hinv_le hexp_le (Real.exp_pos _).le zero_le_one).trans_eq (one_mul _)
+
 private lemma re_upperZetaRay_ofReal_eq {H : ℝ → ℝ}
     (hH : HasRapidUpperDecay (fun t ↦ (H t : ℂ))) (σ : ℝ) :
     (upperZetaRay (fun t ↦ (H t : ℂ)) (σ : ℂ)).re =

@@ -52,11 +52,13 @@ def IsSubsquare (L : LatinSquare α) (R C S : Set α) : Prop :=
   (∀ r ∈ R, ∀ c ∈ C, L r c ∈ S) ∧
     (∀ r ∈ R, ∀ s ∈ S, ∃ c ∈ C, L r c = s) ∧
     (∀ c ∈ C, ∀ s ∈ S, ∃ r ∈ R, L r c = s)
+
 /-- Definitional unfolding of `LatinSquare.IsSubsquare`. -/
 lemma isSubsquare_def (L : LatinSquare α) (R C S : Set α) :
     L.IsSubsquare R C S = ((∀ r ∈ R, ∀ c ∈ C, L r c ∈ S) ∧
       (∀ r ∈ R, ∀ s ∈ S, ∃ c ∈ C, L r c = s) ∧
       (∀ c ∈ C, ∀ s ∈ S, ∃ r ∈ R, L r c = s)) := by rfl
+
 /-- Characterization of `L.IsSubsquare R C S` by closure and row/column surjectivity onto `S`. -/
 @[simp] lemma isSubsquare_iff {L : LatinSquare α} {R C S : Set α} :
     L.IsSubsquare R C S ↔ (∀ r ∈ R, ∀ c ∈ C, L r c ∈ S) ∧
@@ -115,17 +117,20 @@ def restrictSubsquare {L : LatinSquare α} {R C S : Set α}
     obtain ⟨r, hr, hL⟩ := (isSubsquare_iff.mp hSub).2.2 _ (eC j).2 _ (eS k).2
     refine ⟨eR.symm ⟨r, hr⟩, eS.injective ?_⟩
     rw [Equiv.apply_symm_apply]; exact Subtype.ext (by simpa using hL)⟩
+
 /-- Definitional unfolding of `LatinSquare.restrictSubsquare`. -/
 lemma restrictSubsquare_def {L : LatinSquare α} {R C S : Set α}
     (hSub : L.IsSubsquare R C S) (eR : β ≃ R) (eC : β ≃ C) (eS : β ≃ S) :
     (restrictSubsquare hSub eR eC eS : β → β → β) =
       fun i j ↦ eS.symm ⟨L (eR i) (eC j), (isSubsquare_iff.mp hSub).1 _ (eR i).2 _ (eC j).2⟩ := by
   rfl
+
 /-- Evaluating `restrictSubsquare hSub eR eC eS` at `(i, j)`. -/
 @[simp, grind =] lemma restrictSubsquare_apply {L : LatinSquare α} {R C S : Set α}
     (hSub : L.IsSubsquare R C S) (eR : β ≃ R) (eC : β ≃ C) (eS : β ≃ S) (i j : β) :
     restrictSubsquare hSub eR eC eS i j =
       eS.symm ⟨L (eR i) (eC j), (isSubsquare_iff.mp hSub).1 _ (eR i).2 _ (eC j).2⟩ := by rfl
+
 /-- Applying `eS` to an entry of `restrictSubsquare hSub eR eC eS` recovers `L (eR i) (eC j)`. -/
 lemma val_eS_restrictSubsquare {L : LatinSquare α} {R C S : Set α}
     (hSub : L.IsSubsquare R C S) (eR : β ≃ R) (eC : β ≃ C) (eS : β ≃ S) (i j : β) :
@@ -231,14 +236,17 @@ variable {α β : Type*}
 `c₁ ≠ c₂` form a `2 × 2` subsquare (intercalate) of `L`. -/
 def IsIntercalateAt (L : LatinSquare α) (r₁ r₂ c₁ c₂ : α) : Prop :=
   r₁ ≠ r₂ ∧ c₁ ≠ c₂ ∧ L r₁ c₁ = L r₂ c₂ ∧ L r₁ c₂ = L r₂ c₁
+
 /-- Definitional unfolding of `LatinSquare.IsIntercalateAt`. -/
 lemma isIntercalateAt_def (L : LatinSquare α) (r₁ r₂ c₁ c₂ : α) :
     L.IsIntercalateAt r₁ r₂ c₁ c₂ =
       (r₁ ≠ r₂ ∧ c₁ ≠ c₂ ∧ L r₁ c₁ = L r₂ c₂ ∧ L r₁ c₂ = L r₂ c₁) := by rfl
+
 /-- Characterization of `L.IsIntercalateAt r₁ r₂ c₁ c₂`. -/
 @[simp, grind =] lemma isIntercalateAt_iff {L : LatinSquare α} {r₁ r₂ c₁ c₂ : α} :
     L.IsIntercalateAt r₁ r₂ c₁ c₂ ↔
       r₁ ≠ r₂ ∧ c₁ ≠ c₂ ∧ L r₁ c₁ = L r₂ c₂ ∧ L r₁ c₂ = L r₂ c₁ := Iff.rfl
+
 /-- Decidability of `LatinSquare.IsIntercalateAt` for types with decidable equality. -/
 instance instDecidableIsIntercalateAt [DecidableEq α] (L : LatinSquare α) (r₁ r₂ c₁ c₂ : α) :
     Decidable (L.IsIntercalateAt r₁ r₂ c₁ c₂) :=
@@ -268,12 +276,14 @@ def intercalates [Fintype α] [DecidableEq α] (L : LatinSquare α) : Finset (Fi
   (Finset.univ.filter fun q : (α × α) × (α × α) ↦
       L.IsIntercalateAt q.1.1 q.1.2 q.2.1 q.2.2).image
     fun q ↦ {(q.1.1, q.2.1), (q.1.1, q.2.2), (q.1.2, q.2.1), (q.1.2, q.2.2)}
+
 /-- Definitional unfolding of `LatinSquare.intercalates`. -/
 lemma intercalates_def [Fintype α] [DecidableEq α] (L : LatinSquare α) :
     L.intercalates =
       (Finset.univ.filter fun q : (α × α) × (α × α) ↦
           L.IsIntercalateAt q.1.1 q.1.2 q.2.1 q.2.2).image
         fun q ↦ {(q.1.1, q.2.1), (q.1.1, q.2.2), (q.1.2, q.2.1), (q.1.2, q.2.2)} := by rfl
+
 /-- Membership in `L.intercalates`. -/
 @[simp] lemma mem_intercalates_iff [Fintype α] [DecidableEq α] {L : LatinSquare α}
     {A : Finset (α × α)} :
@@ -288,6 +298,7 @@ lemma intercalates_def [Fintype α] [DecidableEq α] (L : LatinSquare α) :
 
 /-- The number `I(L)` of intercalates in a finite Latin square `L`. -/
 def intercalateCount [Fintype α] [DecidableEq α] (L : LatinSquare α) : ℕ := L.intercalates.card
+
 /-- Definitional unfolding of `LatinSquare.intercalateCount`. -/
 lemma intercalateCount_def [Fintype α] [DecidableEq α] (L : LatinSquare α) :
     L.intercalateCount = L.intercalates.card := by rfl
@@ -295,6 +306,7 @@ lemma intercalateCount_def [Fintype α] [DecidableEq α] (L : LatinSquare α) :
 /-- The maximum number `I(n)` of intercalates among all Latin squares of order `n`. -/
 noncomputable def maxIntercalateCount (n : ℕ) : ℕ :=
   sSup {k : ℕ | ∃ L : LatinSquare (Fin n), L.intercalateCount = k}
+
 /-- Definitional unfolding of `LatinSquare.maxIntercalateCount`. -/
 lemma maxIntercalateCount_def (n : ℕ) :
     maxIntercalateCount n =
@@ -714,6 +726,7 @@ square on `Option α`. -/
 noncomputable def prolong (L : LatinSquare α) {c : α → α} (hc : L.IsTransversal c) :
     LatinSquare (Option α) :=
   ⟨prolongFun L hc, prolongFun_row_bijective L hc, prolongFun_col_bijective L hc⟩
+
 /-- Definitional unfolding of `LatinSquare.prolong`. -/
 lemma prolong_def (L : LatinSquare α) {c : α → α} (hc : L.IsTransversal c) :
     (prolong L hc : Option α → Option α → Option α) = fun
@@ -721,17 +734,21 @@ lemma prolong_def (L : LatinSquare α) {c : α → α} (hc : L.IsTransversal c) 
       | some i, none => some (L i (c i))
       | none, some j => some (L ((Equiv.ofBijective c hc.1).symm j) j)
       | none, none => none := by funext x y; cases x <;> cases y <;> rfl
+
 /-- Evaluating `prolong L hc` on an interior cell `(some i, some j)`. -/
 @[simp, grind =] lemma prolong_some_some (L : LatinSquare α) {c : α → α}
     (hc : L.IsTransversal c) (i j : α) :
     prolong L hc (some i) (some j) = if j = c i then none else some (L i j) := by rfl
+
 /-- Evaluating `prolong L hc` on the border column `(some i, none)`. -/
 @[simp, grind =] lemma prolong_some_none (L : LatinSquare α) {c : α → α}
     (hc : L.IsTransversal c) (i : α) : prolong L hc (some i) none = some (L i (c i)) := by rfl
+
 /-- Evaluating `prolong L hc` on the border row `(none, some j)`. -/
 @[simp, grind =] lemma prolong_none_some (L : LatinSquare α) {c : α → α}
     (hc : L.IsTransversal c) (j : α) :
     prolong L hc none (some j) = some (L ((Equiv.ofBijective c hc.1).symm j) j) := by rfl
+
 /-- Evaluating `prolong L hc` at the corner cell `(none, none)`. -/
 @[simp, grind =] lemma prolong_none_none (L : LatinSquare α) {c : α → α}
     (hc : L.IsTransversal c) : prolong L hc none none = none := by rfl
@@ -748,9 +765,11 @@ variable {α β γ : Type*}
 isotopic to some parastrophe of `L₂`. -/
 def Paratopic (L₁ : LatinSquare α) (L₂ : LatinSquare β) : Prop :=
   ∃ π : Equiv.Perm (Fin 3), L₁.Isotopic (parastrophy π L₂)
+
 /-- Definitional unfolding of `LatinSquare.Paratopic`. -/
 lemma paratopic_def (L₁ : LatinSquare α) (L₂ : LatinSquare β) :
     L₁.Paratopic L₂ = ∃ π : Equiv.Perm (Fin 3), L₁.Isotopic (parastrophy π L₂) := by rfl
+
 /-- Characterization of `L₁.Paratopic L₂`. -/
 @[simp] lemma paratopic_iff {L₁ : LatinSquare α} {L₂ : LatinSquare β} :
     L₁.Paratopic L₂ ↔ ∃ π : Equiv.Perm (Fin 3), L₁.Isotopic (parastrophy π L₂) := Iff.rfl

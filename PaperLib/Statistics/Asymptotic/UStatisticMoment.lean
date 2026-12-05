@@ -59,26 +59,31 @@ section OrderEmbeddingCombinatorics
 private lemma card_image_inj {d n : ℕ} {f : Fin d → Fin n} (hf : Function.Injective f) :
     (Finset.univ.image f).card = d := by
   rw [Finset.card_image_of_injective _ hf, Finset.card_univ, Fintype.card_fin]
+
 private lemma image_orderEmbOfFin {d n : ℕ} {s : Finset (Fin n)} (hs : s.card = d) :
     Finset.univ.image (s.orderEmbOfFin hs) = s := by
   rw [← Finset.coe_inj, Finset.coe_image, Finset.coe_univ, Set.image_univ,
     Finset.range_orderEmbOfFin]
+
 private lemma disjoint_image_univ_iff_range {d n : ℕ} (e₁ e₂ : Fin d ↪o Fin n) :
     Disjoint (Finset.univ.image e₁) (Finset.univ.image e₂) ↔
       Disjoint (Set.range e₁) (Set.range e₂) := by
   rw [← Finset.disjoint_coe]; simp [Finset.coe_image]
+
 private lemma mul_choose_eq_mul_choose_pred {d n : ℕ} (hd : 1 ≤ d) :
     d * n.choose d = n * (n - 1).choose (d - 1) := by
   cases n with
   | zero => simp [Nat.choose_eq_zero_of_lt (by omega : 0 < d)]
   | succ m => obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d ≠ 0)
               simpa [Nat.succ_sub_one, mul_comm] using (Nat.add_one_mul_choose_eq m k).symm
+
 private lemma choose_pred_eq_real {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) :
     ((n - 1).choose (d - 1) : ℝ) = (d : ℝ) * (n.choose d : ℝ) / (n : ℝ) := by
   have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have h : (n : ℝ) * ((n - 1).choose (d - 1) : ℝ) = (d : ℝ) * (n.choose d : ℝ) := by
     exact_mod_cast (mul_choose_eq_mul_choose_pred hd).symm
   field_simp [hn_ne]; linarith
+
 private lemma mul_choose_pred_sq_le_pow {d n : ℕ} (hd : 1 ≤ d) :
     n * (n - 1).choose (d - 1) ^ 2 ≤ n ^ (2 * d - 1) := by
   have hf := Nat.factorial_pos (d - 1)
@@ -88,6 +93,7 @@ private lemma mul_choose_pred_sq_le_pow {d n : ℕ} (hd : 1 ≤ d) :
       (Nat.pow_le_pow_left (Nat.sub_le n 1) _)
   exact (Nat.mul_le_mul_left n (Nat.pow_le_pow_left hch 2)).trans_eq <| by
     rw [← pow_mul, mul_comm (d - 1) 2, ← pow_succ', ← show 2 * (d - 1) + 1 = 2 * d - 1 by omega]
+
 private def orderEmbFinEquivPowersetCard (d n : ℕ) : (Fin d ↪o Fin n) ≃
     {s : Finset (Fin n) // s ∈ (Finset.univ : Finset (Fin n)).powersetCard d} where
   toFun e := ⟨Finset.univ.image e,
@@ -132,6 +138,7 @@ h(x \circ e)$. -/
 noncomputable def empiricalUStat {S : Type*} (d : ℕ) {n : ℕ} (h : (Fin d → S) → ℝ)
     (x : Fin n → S) : ℝ :=
   ((n.choose d : ℝ)⁻¹) * ∑ e : Fin d ↪o Fin n, h (x ∘ e)
+
 lemma empiricalUStat_def {S : Type*} (d : ℕ) {n : ℕ} (h : (Fin d → S) → ℝ) (x : Fin n → S) :
     empiricalUStat d h x = ((n.choose d : ℝ)⁻¹) * ∑ e : Fin d ↪o Fin n, h (x ∘ e) := rfl
 
@@ -140,28 +147,34 @@ variable {S : Type*} {d n : ℕ}
 @[simp, grind =] theorem empiricalUStat_of_lt (hdn : n < d) (h : (Fin d → S) → ℝ)
     (x : Fin n → S) : empiricalUStat d h x = 0 := by
   rw [empiricalUStat_def, Nat.choose_eq_zero_of_lt hdn, Nat.cast_zero, inv_zero, zero_mul]
+
 @[simp] theorem empiricalUStat_zero (h : (Fin 0 → S) → ℝ) (x : Fin n → S) :
     empiricalUStat 0 h x = h Fin.elim0 := by
   rw [empiricalUStat_def, Nat.choose_zero_right, Nat.cast_one, inv_one, one_mul,
     Finset.sum_eq_single (Fin.castLEOrderEmb (Nat.zero_le n))
       (fun _ _ hne ↦ absurd (DFunLike.ext _ _ fun i ↦ Fin.elim0 i) hne) (by simp)]
   exact congrArg h (funext fun i ↦ Fin.elim0 i)
+
 @[simp] theorem empiricalUStat_const (hdn : d ≤ n) (c : ℝ) (x : Fin n → S) :
     empiricalUStat d (fun _ : Fin d → S ↦ c) x = c := by
   rw [empiricalUStat_def, Finset.sum_const, Finset.card_univ, card_orderEmbedding_fin, nsmul_eq_mul,
     ← mul_assoc, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.choose_pos hdn).ne'), one_mul]
+
 /-- Additivity of `empiricalUStat` in the kernel. -/
 theorem empiricalUStat_add (d : ℕ) (h₁ h₂ : (Fin d → S) → ℝ) (x : Fin n → S) :
     empiricalUStat d (fun y ↦ h₁ y + h₂ y) x = empiricalUStat d h₁ x + empiricalUStat d h₂ x := by
   simp only [empiricalUStat_def, Finset.sum_add_distrib, mul_add]
+
 /-- Subtraction of `empiricalUStat` in the kernel. -/
 theorem empiricalUStat_sub (d : ℕ) (h₁ h₂ : (Fin d → S) → ℝ) (x : Fin n → S) :
     empiricalUStat d (fun y ↦ h₁ y - h₂ y) x = empiricalUStat d h₁ x - empiricalUStat d h₂ x := by
   simp only [empiricalUStat_def, Finset.sum_sub_distrib, mul_sub]
+
 /-- Scalar homogeneity of `empiricalUStat` in the kernel. -/
 theorem empiricalUStat_smul (d : ℕ) (a : ℝ) (h : (Fin d → S) → ℝ) (x : Fin n → S) :
     empiricalUStat d (fun y ↦ a * h y) x = a * empiricalUStat d h x := by
   rw [empiricalUStat_def, empiricalUStat_def, ← Finset.mul_sum, mul_left_comm]
+
 /-- For $d \le n$, subtracting a constant shifts `empiricalUStat` by $-c$. -/
 theorem empiricalUStat_sub_const (hdn : d ≤ n) (h : (Fin d → S) → ℝ) (c : ℝ) (x : Fin n → S) :
     empiricalUStat d (fun y ↦ h y - c) x = empiricalUStat d h x - c := by
@@ -235,12 +248,14 @@ theorem memLp_empiricalUStat {p : ℝ≥0∞}
     MemLp (fun ω ↦ empiricalUStat d h (fun i ↦ X i ω)) p P := by
   simpa only [empiricalUStat_def, Function.comp_def] using
     (memLp_finsetSum Finset.univ fun e _ ↦ hmem e).const_mul ((n.choose d : ℝ)⁻¹)
+
 /-- Integrability of `empiricalUStat` when each tuple evaluation is integrable. -/
 theorem integrable_empiricalUStat
     (hint : ∀ e : Fin d ↪o Fin n, Integrable (fun ω ↦ h (fun i ↦ X (e i) ω)) P) :
     Integrable (fun ω ↦ empiricalUStat d h (fun i ↦ X i ω)) P := by
   simpa only [empiricalUStat_def, Function.comp_def] using
     (integrable_finsetSum Finset.univ fun e _ ↦ hint e).const_mul ((n.choose d : ℝ)⁻¹)
+
 /-- Expectation of `empiricalUStat` ($d \le n$) under common mean $\mu$. -/
 theorem integral_empiricalUStat_eq (hdn : d ≤ n) {μ : ℝ}
     (hint : ∀ e : Fin d ↪o Fin n, Integrable (fun ω ↦ h (fun i ↦ X (e i) ω)) P)
@@ -263,8 +278,10 @@ section SparseVariance
 noncomputable def overlappingOrderEmbPairs (d n : ℕ) :
     Finset ((Fin d ↪o Fin n) × (Fin d ↪o Fin n)) :=
   Finset.univ.filter fun p ↦ ¬ Disjoint (Finset.univ.image p.1) (Finset.univ.image p.2)
+
 lemma overlappingOrderEmbPairs_def (d n : ℕ) : overlappingOrderEmbPairs d n =
     Finset.univ.filter fun p ↦ ¬ Disjoint (Finset.univ.image p.1) (Finset.univ.image p.2) := rfl
+
 @[simp, grind =] lemma mem_overlappingOrderEmbPairs_iff {d n : ℕ}
     {p : (Fin d ↪o Fin n) × (Fin d ↪o Fin n)} :
     p ∈ overlappingOrderEmbPairs d n ↔ ¬ Disjoint (Set.range p.1) (Set.range p.2) := by
@@ -298,11 +315,13 @@ theorem card_overlappingOrderEmbPairs_le_mul_choose {d n : ℕ} (hd : 1 ≤ d) :
       (fun ⟨e₁, e₂⟩ hm ↦ ⟨(e₁, e₂), by simp_all [overlappingOrderEmbPairs], rfl⟩)]
   exact (Finset.sum_le_sum fun e₁ _ ↦ card_orderEmbedding_overlapping_le hd e₁).trans_eq <| by
     rw [Finset.sum_const, Finset.card_univ, card_orderEmbedding_fin, smul_eq_mul]; ring
+
 /-- Equivalent count: $\le n \binom{n - 1}{d - 1}^2$. -/
 theorem card_overlappingOrderEmbPairs_le_mul_choose_sq {d n : ℕ} (hd : 1 ≤ d) :
     (overlappingOrderEmbPairs d n).card ≤ n * (n - 1).choose (d - 1) ^ 2 :=
   (card_overlappingOrderEmbPairs_le_mul_choose hd).trans_eq <| by
     rw [mul_choose_eq_mul_choose_pred hd]; ring
+
 /-- Sharp power bound with constant $1$: $\le n^{2d - 1}$. -/
 theorem card_overlappingOrderEmbPairs_le_pow {d n : ℕ} (hd : 1 ≤ d) :
     (overlappingOrderEmbPairs d n).card ≤ n ^ (2 * d - 1) :=
@@ -338,12 +357,14 @@ theorem variance_sum_orderEmbedding_le_mul_choose_sq :
     (by simpa [Finset.sum_const] using mul_le_mul_of_nonneg_right hcard hV0)
   have h0 := variance_nonneg (Y p.1 - Y p.2) P
   rw [variance_sub (hY p.1) (hY p.2)] at h0; linarith [hV p.1, hV p.2]
+
 /-- Tight sparse variance bound with constant $1$: $\mathrm{Var}(\sum_e Y_e) \le n^{2d - 1} V$. -/
 theorem variance_sum_orderEmbedding_le_pow_mul :
     Var[fun ω ↦ ∑ e : Fin d ↪o Fin n, Y e ω; P] ≤ (n : ℝ) ^ (2 * d - 1) * V :=
   (variance_sum_orderEmbedding_le_mul_choose_sq hd hY hcov hV0 hV).trans <|
     mul_le_mul_of_nonneg_right (by exact_mod_cast mul_choose_pred_sq_le_pow (d := d) (n := n) hd)
       hV0
+
 /-- Sparse variance bound with constant $2$: $\mathrm{Var}(\sum_e Y_e) \le 2 n^{2d - 1} V$. -/
 theorem variance_sum_orderEmbedding_le_two_mul_pow_mul :
     Var[fun ω ↦ ∑ e : Fin d ↪o Fin n, Y e ω; P] ≤ 2 * (n : ℝ) ^ (2 * d - 1) * V := by
@@ -417,6 +438,7 @@ section FourTupleCounting
 no isolated entry if every $t_i$ overlaps some $t_j$ ($j \ne i$). -/
 def HasNonIsolatedOverlap {d n : ℕ} (t : Fin 4 → (Fin d ↪o Fin n)) : Prop :=
   ∀ i : Fin 4, ∃ j : Fin 4, j ≠ i ∧ ¬ Disjoint (Set.range (t i)) (Set.range (t j))
+
 @[simp, grind =] lemma hasNonIsolatedOverlap_iff {d n : ℕ} {t : Fin 4 → (Fin d ↪o Fin n)} :
     HasNonIsolatedOverlap t ↔
       ∀ i, ∃ j, j ≠ i ∧ ¬ Disjoint (Set.range (t i)) (Set.range (t j)) := Iff.rfl
@@ -425,9 +447,11 @@ def HasNonIsolatedOverlap {d n : ℕ} (t : Fin 4 → (Fin d ↪o Fin n)) : Prop 
 noncomputable def nonIsolatedFourTuples (d n : ℕ) : Finset (Fin 4 → (Fin d ↪o Fin n)) :=
   Finset.univ.filter fun t ↦
     ∀ i : Fin 4, ∃ j : Fin 4, j ≠ i ∧ ¬ Disjoint (Finset.univ.image (t i)) (Finset.univ.image (t j))
+
 lemma nonIsolatedFourTuples_def (d n : ℕ) : nonIsolatedFourTuples d n =
     Finset.univ.filter fun t ↦ ∀ i, ∃ j, j ≠ i ∧
       ¬ Disjoint (Finset.univ.image (t i)) (Finset.univ.image (t j)) := rfl
+
 @[simp, grind =] lemma mem_nonIsolatedFourTuples_iff {d n : ℕ} {t : Fin 4 → (Fin d ↪o Fin n)} :
     t ∈ nonIsolatedFourTuples d n ↔ HasNonIsolatedOverlap t := by
   simp [nonIsolatedFourTuples_def, hasNonIsolatedOverlap_iff, disjoint_image_univ_iff_range]
@@ -436,6 +460,7 @@ private lemma fin4_bool_matching_or_star : ∀ a01 a02 a03 a12 a13 a23 : Bool,
     (a01 || a02 || a03) → (a01 || a12 || a13) → (a02 || a12 || a23) → (a03 || a13 || a23) →
     (a01 && a23) || (a02 && a13) || (a03 && a12) || (a01 && a02 && a03) ||
       (a01 && a12 && a13) || (a02 && a12 && a23) || (a03 && a13 && a23) := by decide
+
 private lemma fin4_no_isolated_imp_matching_or_star (R : Fin 4 → Fin 4 → Prop)
     (hsym : ∀ a b, R a b → R b a) (hdeg : ∀ i : Fin 4, ∃ j, j ≠ i ∧ R i j) :
     (R 0 1 ∧ R 2 3) ∨ (R 0 2 ∧ R 1 3) ∨ (R 0 3 ∧ R 1 2) ∨ ∃ c : Fin 4, ∀ j, j ≠ c → R c j := by
@@ -456,6 +481,7 @@ private lemma fin4_no_isolated_imp_matching_or_star (R : Fin 4 → Fin 4 → Pro
   · exact Or.inr (Or.inr (Or.inr ⟨2, fun j _ ↦ by fin_cases j <;> simp_all [hsym 0 2, hsym 1 2]⟩))
   · exact Or.inr (Or.inr (Or.inr ⟨3, fun j _ ↦ by
       fin_cases j <;> simp_all [hsym 0 3, hsym 1 3, hsym 2 3]⟩))
+
 private lemma card_matching_fourTuples_le {d n : ℕ} (hd : 1 ≤ d) (a b c k : Fin 4)
     (hperm : Function.Injective ![a, b, c, k]) :
     (Finset.univ.filter fun t : Fin 4 → (Fin d ↪o Fin n) ↦
@@ -473,6 +499,7 @@ private lemma card_matching_fourTuples_le {d n : ℕ} (hd : 1 ≤ d) (a b c k : 
     <| by
       rw [Finset.card_product, ← sq]
       exact Nat.pow_le_pow_left (card_overlappingOrderEmbPairs_le_mul_choose hd) 2
+
 private lemma card_star_fourTuples_le {d n : ℕ} (hd : 1 ≤ d) (c : Fin 4) :
     (Finset.univ.filter fun t : Fin 4 → (Fin d ↪o Fin n) ↦ ∀ j, j ≠ c →
         ¬ Disjoint (Finset.univ.image (t c)) (Finset.univ.image (t j))).card ≤
@@ -542,12 +569,14 @@ theorem card_nonIsolatedFourTuples_le_real {d n : ℕ} (hd : 1 ≤ d) (hn : 1 �
       (3 * (d : ℝ) ^ 4 / (n : ℝ) ^ 2 + 4 * (d : ℝ) ^ 6 / (n : ℝ) ^ 3) * (n.choose d : ℝ) ^ 4 := by
   refine (Nat.cast_le (α := ℝ).mpr (card_nonIsolatedFourTuples_le_nat (n := n) hd)).trans_eq ?_
   push_cast; rw [choose_pred_eq_real hd hn]; field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]
+
 /-- Normalized ratio bound for $1 \le d \le n$: $3 d^4 / n^2 + 4 d^6 / n^3$. -/
 theorem card_nonIsolatedFourTuples_div_le {d n : ℕ} (hd : 1 ≤ d) (hdn : d ≤ n) :
     ((nonIsolatedFourTuples d n).card : ℝ) / (n.choose d : ℝ) ^ 4 ≤
       3 * (d : ℝ) ^ 4 / (n : ℝ) ^ 2 + 4 * (d : ℝ) ^ 6 / (n : ℝ) ^ 3 :=
   (div_le_iff₀ (pow_pos (Nat.cast_pos.mpr (Nat.choose_pos hdn)) 4)).mpr
     (card_nonIsolatedFourTuples_le_real hd (le_trans hd hdn))
+
 /-- Single-term normalized ratio bound for $1 \le d \le n$: $7 d^6 / n^2$. -/
 theorem card_nonIsolatedFourTuples_div_le_seven {d n : ℕ} (hd : 1 ≤ d) (hdn : d ≤ n) :
     ((nonIsolatedFourTuples d n).card : ℝ) / (n.choose d : ℝ) ^ 4 ≤
@@ -572,9 +601,11 @@ variable {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S] {P : Measure Ω
 
 private lemma abs_pow_four (x : ℝ) : |x| ^ 4 = x ^ 4 := by
   rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, sq_abs, ← pow_mul]
+
 private lemma integrable_pow_four {f : Ω → ℝ} (hf : MemLp f 4 P) :
     Integrable (fun ω ↦ (f ω) ^ 4) P := by
   simpa [Real.norm_eq_abs, abs_pow_four] using hf.integrable_norm_pow (by decide : (4 : ℕ) ≠ 0)
+
 private lemma integrable_prod_fin4 {f : Fin 4 → Ω → ℝ} (hf : ∀ k, MemLp (f k) 4 P) :
     Integrable (fun ω ↦ ∏ k : Fin 4, f k ω) P :=
   ((integrable_finsetSum Finset.univ fun k _ ↦ integrable_pow_four (hf k)).div_const 4).mono'
@@ -582,6 +613,7 @@ private lemma integrable_prod_fin4 {f : Fin 4 → Ω → ℝ} (hf : ∀ k, MemLp
     (ae_of_all P fun ω ↦ by
       rw [Real.norm_eq_abs, Fin.prod_univ_four, Fin.sum_univ_four]
       simpa only [mul_assoc] using abs_mul_four_le_avg_pow_four (f 0 ω) (f 1 ω) (f 2 ω) (f 3 ω))
+
 private lemma integral_prod_fin4_le {f : Fin 4 → Ω → ℝ} (hf : ∀ k, MemLp (f k) 4 P) {M : ℝ}
     (hM : ∀ k, ∫ ω, (f k ω) ^ 4 ∂P ≤ M) : ∫ ω, (∏ k : Fin 4, f k ω) ∂P ≤ M := by
   refine (integral_mono (integrable_prod_fin4 hf)
@@ -593,6 +625,7 @@ private lemma integral_prod_fin4_le {f : Fin 4 → Ω → ℝ} (hf : ∀ k, MemL
   rw [integral_div, integral_finsetSum Finset.univ fun k _ ↦ integrable_pow_four (hf k)]
   exact (div_le_div_of_nonneg_right (Finset.sum_le_sum fun k _ ↦ hM k) (by norm_num)).trans_eq
     (by simp [Finset.sum_const])
+
 private lemma markov_pow_four_le [IsFiniteMeasure P] {f : Ω → ℝ} (hf : MemLp f 4 P)
     {ε : ℝ} (hε : 0 < ε) : P.real {ω | ε ≤ |f ω|} ≤ (∫ ω, (f ω) ^ 4 ∂P) / ε ^ 4 := by
   have hsub : {ω | ε ≤ |f ω|} ⊆ {ω | ε ^ 4 ≤ (f ω) ^ 4} := fun ω hω ↦ by
@@ -726,6 +759,7 @@ theorem integral_empiricalUStat_sub_pow_four_le
   exact integral_pow_four_avg_orderEmbedding_le hd hdn (fun e ↦ (hmem e).sub (memLp_const μ))
     (fun _ ht ↦ integral_prod_fin4_eq_zero_of_not_hasNonIsolatedOverlap hX_meas hX_indep
       (g := fun _ y ↦ h y - μ) (fun _ ↦ hh_meas.sub measurable_const) hY_mean ht) hM₄
+
 /-- Clean single-term $O(n^{-2})$ fourth central moment bound: $(7 d^6 / n^2) M_4$. -/
 theorem integral_empiricalUStat_sub_pow_four_le_seven
     (hM₄ : ∀ e : Fin d ↪o Fin n, ∫ ω, (h (fun i ↦ X (e i) ω) - μ) ^ 4 ∂P ≤ M₄) :
@@ -734,6 +768,7 @@ theorem integral_empiricalUStat_sub_pow_four_le_seven
   (integral_empiricalUStat_sub_pow_four_le hd hdn hX_meas hX_indep hh_meas hmem hmean hM₄).trans <|
     mul_le_mul_of_nonneg_right (coeff_three_four_le_seven hd (le_trans hd hdn))
       ((integral_nonneg fun _ ↦ by positivity).trans (hM₄ (Fin.castLEOrderEmb hdn)))
+
 /-- Uncentered fourth central moment bound: $112 (d^6 / n^2) M_4$. -/
 theorem integral_empiricalUStat_sub_pow_four_le_of_uncentered
     (hM₄ : ∀ e : Fin d ↪o Fin n, ∫ ω, (h (fun i ↦ X (e i) ω)) ^ 4 ∂P ≤ M₄) :
@@ -743,6 +778,7 @@ theorem integral_empiricalUStat_sub_pow_four_le_of_uncentered
     (M₄ := 16 * M₄) (fun e ↦ by
       rw [← hmean e]; exact (integral_sub_pow_four_le_sixteen_mul (hmem e)).trans
         (mul_le_mul_of_nonneg_left (hM₄ e) (by norm_num)))).trans_eq (by ring)
+
 /-- Sharp Markov fourth-moment tail inequality for `empiricalUStat`. -/
 theorem measureReal_abs_empiricalUStat_sub_ge_le {ε : ℝ} (hε : 0 < ε)
     (hM₄ : ∀ e : Fin d ↪o Fin n, ∫ ω, (h (fun i ↦ X (e i) ω) - μ) ^ 4 ∂P ≤ M₄) :
@@ -751,6 +787,7 @@ theorem measureReal_abs_empiricalUStat_sub_ge_le {ε : ℝ} (hε : 0 < ε)
   (markov_pow_four_le ((memLp_empiricalUStat hmem).sub (memLp_const μ)) hε).trans <|
     div_le_div_of_nonneg_right (integral_empiricalUStat_sub_pow_four_le hd hdn hX_meas hX_indep
       hh_meas hmem hmean hM₄) (by positivity)
+
 /-- Clean single-term Markov fourth-moment tail inequality: $7 d^6 M_4 / (n^2 \varepsilon^4)$. -/
 theorem measureReal_abs_empiricalUStat_sub_ge_le_seven {ε : ℝ} (hε : 0 < ε)
     (hM₄ : ∀ e : Fin d ↪o Fin n, ∫ ω, (h (fun i ↦ X (e i) ω) - μ) ^ 4 ∂P ≤ M₄) :
@@ -811,14 +848,18 @@ end FourthMoment
 section Witnesses
 
 private lemma fin2_eq (a : Fin 2) : a = 0 ∨ a = 1 := by fin_cases a <;> simp
+
 private noncomputable def rademacherMeasure : Measure ℝ :=
   ((1 / 2 : ℝ≥0∞) • Measure.dirac (1 : ℝ)) + ((1 / 2 : ℝ≥0∞) • Measure.dirac (-1 : ℝ))
+
 private lemma isProb_rademacher : IsProbabilityMeasure rademacherMeasure := ⟨by
   simp only [rademacherMeasure, add_apply, smul_apply, smul_eq_mul,
     Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ, Pi.one_apply, mul_one]
   rw [← two_mul]; exact ENNReal.mul_div_cancel (by norm_num) (by norm_num)⟩
+
 private lemma ae_rademacher : ∀ᵐ t ∂rademacherMeasure, t = 1 ∨ t = -1 := by
   rw [ae_iff]; simp [rademacherMeasure, Measure.dirac_apply]
+
 private lemma integral_rademacher (f : ℝ → ℝ) :
     ∫ t, f t ∂rademacherMeasure = (f 1 + f (-1)) / 2 := by
   rw [rademacherMeasure, integral_add_measure
@@ -826,6 +867,7 @@ private lemma integral_rademacher (f : ℝ → ℝ) :
     ((integrable_dirac (by simp)).smul_measure (by norm_num)),
     integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac]
   simp only [ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat, smul_eq_mul]; ring
+
 private lemma empiricalUStat_two_two {S : Type*} (h : (Fin 2 → S) → ℝ) (x : Fin 2 → S) :
     empiricalUStat 2 h x = h x := by
   rw [empiricalUStat_def, Nat.choose_self, Nat.cast_one, inv_one, one_mul,

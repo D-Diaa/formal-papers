@@ -719,11 +719,14 @@ private theorem finite_treeAddr {V : Type*} (root : StratNode V) : Finite (TreeA
     { p : List ℕ | (lookupFwd? root p.reverse).isSome = true }.Finite).to_subtype
 
 private abbrev rootAddr {V : Type*} (root : StratNode V) : TreeAddr root := ⟨[], rfl⟩
+
 private def nodeOf {V : Type*} {root : StratNode V} (u : TreeAddr root) : StratNode V :=
   (lookupFwd? root u.1.reverse).get u.2
+
 private def parentAddr {V : Type*} {root : StratNode V} (u : TreeAddr root) : TreeAddr root :=
   ⟨u.1.tail, match hu : u.1 with
     | [] => rfl | _ :: _ => lookupFwd?_reverse_cons_isSome (hu ▸ u.2)⟩
+
 private theorem parentAddr_length_lt {V : Type*} {root : StratNode V} {u : TreeAddr root}
     (hne : u ≠ rootAddr root) : (parentAddr u).1.length < u.1.length := by
   rcases u with ⟨_ | ⟨_, _⟩, _⟩; · exact (hne (Subtype.ext rfl)).elim

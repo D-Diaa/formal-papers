@@ -70,20 +70,25 @@ variable {L : Language.{u, v}}
 some finite set `E` of finitary `L`-equations. -/
 def IsFinitelyBasedClass (K : Set (Bundled.{w} L.Structure)) : Prop :=
   ∃ E : Set L.FinEquation, E.Finite ∧ K = modelsFinEquations E
+
 /-- Definitional equality for `IsFinitelyBasedClass`. -/
 theorem isFinitelyBasedClass_def (K : Set (Bundled.{w} L.Structure)) :
     IsFinitelyBasedClass K = ∃ E : Set L.FinEquation, E.Finite ∧ K = modelsFinEquations E := rfl
+
 /-- `K` is finitely based iff `K = modelsFinEquations E` for some finite `E : Set L.FinEquation`. -/
 @[grind =] theorem isFinitelyBasedClass_iff {K : Set (Bundled.{w} L.Structure)} :
     IsFinitelyBasedClass K ↔ ∃ E : Set L.FinEquation, E.Finite ∧ K = modelsFinEquations E := Iff.rfl
+
 /-- Every finitely based class is an equational variety. -/
 theorem IsFinitelyBasedClass.isEquationalVariety {K : Set (Bundled.{w} L.Structure)}
     (hK : IsFinitelyBasedClass K) : IsEquationalVariety K :=
   let ⟨E, _, hE⟩ := hK; ⟨E, hE⟩
+
 /-- Constructor for `IsFinitelyBasedClass` from an explicit finite set of finitary equations. -/
 theorem isFinitelyBasedClass_of_finite_basis {K : Set (Bundled.{w} L.Structure)}
     {E : Set L.FinEquation} (hE : E.Finite) (hK : K = modelsFinEquations E) :
     IsFinitelyBasedClass K := ⟨E, hE, hK⟩
+
 /-- A class `K` is finitely based iff `K = modelsFinEquations (E : Set L.FinEquation)` for some
 `Finset` `E` of finitary `L`-equations. -/
 theorem isFinitelyBasedClass_iff_exists_finset {K : Set (Bundled.{w} L.Structure)} :
@@ -91,13 +96,16 @@ theorem isFinitelyBasedClass_iff_exists_finset {K : Set (Bundled.{w} L.Structure
       ∃ E : Finset L.FinEquation, K = modelsFinEquations (E : Set L.FinEquation) :=
   ⟨fun ⟨E, hfin, hK⟩ ↦ ⟨hfin.toFinset, by rwa [Set.Finite.coe_toFinset]⟩,
    fun ⟨E, hK⟩ ↦ ⟨(E : Set L.FinEquation), E.finite_toSet, hK⟩⟩
+
 /-- Every model class `modelsFinEquations E` of a finite equation set `E` is finitely based. -/
 theorem isFinitelyBasedClass_modelsFinEquations_of_finite {E : Set L.FinEquation} (hE : E.Finite) :
     IsFinitelyBasedClass (modelsFinEquations.{u, v, w} E) := ⟨E, hE, rfl⟩
+
 /-- The class `Set.univ` of all bundled `L`-structures is finitely based (by `∅`). -/
 @[simp] theorem isFinitelyBasedClass_univ :
     IsFinitelyBasedClass (Set.univ : Set (Bundled.{w} L.Structure)) :=
   ⟨∅, Set.finite_empty, modelsFinEquations_empty.symm⟩
+
 /-- The model class of a union of equation sets is the intersection of their model classes. -/
 theorem modelsFinEquations_union (E₁ E₂ : Set L.FinEquation) :
     modelsFinEquations.{u, v, w} (E₁ ∪ E₂) =
@@ -106,6 +114,7 @@ theorem modelsFinEquations_union (E₁ E₂ : Set L.FinEquation) :
   simp only [mem_modelsFinEquations_iff, Set.mem_union, Set.mem_inter_iff]
   exact ⟨fun h ↦ ⟨fun e he ↦ h e (Or.inl he), fun e he ↦ h e (Or.inr he)⟩,
     fun ⟨h₁, h₂⟩ e he ↦ he.elim (h₁ e) (h₂ e)⟩
+
 /-- The intersection of two finitely based classes is finitely based. -/
 theorem isFinitelyBasedClass_inter {K₁ K₂ : Set (Bundled.{w} L.Structure)}
     (h₁ : IsFinitelyBasedClass K₁) (h₂ : IsFinitelyBasedClass K₂) :
@@ -113,6 +122,7 @@ theorem isFinitelyBasedClass_inter {K₁ K₂ : Set (Bundled.{w} L.Structure)}
   rcases h₁ with ⟨E₁, hE₁, rfl⟩
   rcases h₂ with ⟨E₂, hE₂, rfl⟩
   exact ⟨E₁ ∪ E₂, hE₁.union hE₂, (modelsFinEquations_union E₁ E₂).symm⟩
+
 /-- Intersection of two model classes of finite equation sets is finitely based. -/
 theorem isFinitelyBasedClass_inter_of_finite {E₁ E₂ : Set L.FinEquation}
     (h₁ : E₁.Finite) (h₂ : E₂.Finite) :
@@ -132,42 +142,52 @@ variable {L : Language.{u, v}}
 generated substructure `Substructure.closure L s` is `⊤`. -/
 def IsFinitelyGenerated (L : Language.{u, v}) (M : Type w) [L.Structure M] : Prop :=
   ∃ s : Set M, s.Finite ∧ Substructure.closure L s = ⊤
+
 /-- Definitional equality for `IsFinitelyGenerated`. -/
 theorem isFinitelyGenerated_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     IsFinitelyGenerated L M = (∃ s : Set M, s.Finite ∧ Substructure.closure L s = ⊤) := rfl
+
 /-- `M` is finitely generated iff there exists a finite `s : Set M` generating `⊤`. -/
 @[grind =] theorem isFinitelyGenerated_iff {M : Type w} [L.Structure M] :
     IsFinitelyGenerated L M ↔ ∃ s : Set M, s.Finite ∧ Substructure.closure L s = ⊤ := Iff.rfl
+
 /-- An `L`-structure `M` is *at-most-`n`-generated* if there is a `Finset` `s : Finset M` of
 cardinality `≤ n` whose generated substructure `Substructure.closure L (s : Set M)` is `⊤`. -/
 def IsGeneratedByCardLe (L : Language.{u, v}) (M : Type w) [L.Structure M] (n : ℕ) : Prop :=
   ∃ s : Finset M, s.card ≤ n ∧ Substructure.closure L (s : Set M) = ⊤
+
 /-- Definitional equality for `IsGeneratedByCardLe`. -/
 theorem isGeneratedByCardLe_def (L : Language.{u, v}) (M : Type w) [L.Structure M] (n : ℕ) :
     IsGeneratedByCardLe L M n =
       (∃ s : Finset M, s.card ≤ n ∧ Substructure.closure L (s : Set M) = ⊤) := rfl
+
 /-- `M` is at-most-`n`-generated iff some `s : Finset M` with `s.card ≤ n` generates `⊤`. -/
 @[grind =] theorem isGeneratedByCardLe_iff {M : Type w} [L.Structure M] {n : ℕ} :
     IsGeneratedByCardLe L M n ↔
       ∃ s : Finset M, s.card ≤ n ∧ Substructure.closure L (s : Set M) = ⊤ := Iff.rfl
+
 /-- Monotonicity of `IsGeneratedByCardLe` in the generator bound `n`. -/
 theorem isGeneratedByCardLe_of_le {M : Type w} [L.Structure M] {m n : ℕ} (hmn : m ≤ n)
     (h : IsGeneratedByCardLe L M m) : IsGeneratedByCardLe L M n :=
   let ⟨s, hs, htop⟩ := h; ⟨s, hs.trans hmn, htop⟩
+
 /-- Every `n`-generated `L`-structure is finitely generated. -/
 theorem IsGeneratedByCardLe.isFinitelyGenerated {M : Type w} [L.Structure M] {n : ℕ}
     (h : IsGeneratedByCardLe L M n) : IsFinitelyGenerated L M :=
   let ⟨s, _, htop⟩ := h; ⟨(s : Set M), s.finite_toSet, htop⟩
+
 /-- An `L`-structure `M` is finitely generated iff it is `n`-generated for some `n : ℕ`. -/
 theorem isFinitelyGenerated_iff_exists_isGeneratedByCardLe {M : Type w} [L.Structure M] :
     IsFinitelyGenerated L M ↔ ∃ n : ℕ, IsGeneratedByCardLe L M n := by
   refine ⟨fun ⟨s, hfin, htop⟩ ↦ ⟨hfin.toFinset.card, hfin.toFinset, le_rfl, ?_⟩,
     fun ⟨_, h⟩ ↦ h.isFinitelyGenerated⟩
   rwa [Set.Finite.coe_toFinset]
+
 /-- Every finite `L`-structure is finitely generated. -/
 theorem isFinitelyGenerated_of_finite (M : Type w) [L.Structure M] [Finite M] :
     IsFinitelyGenerated L M :=
   ⟨Set.univ, Set.finite_univ, Substructure.closure_univ⟩
+
 /-- Surjective `L`-homomorphisms preserve `IsGeneratedByCardLe`. -/
 theorem IsGeneratedByCardLe.of_surjective {M : Type w} {N : Type w'} [L.Structure M]
     [L.Structure N] {n : ℕ} (hM : IsGeneratedByCardLe L M n) (f : M →[L] N)
@@ -177,6 +197,7 @@ theorem IsGeneratedByCardLe.of_surjective {M : Type w} {N : Type w'} [L.Structur
   refine ⟨s.image f, Finset.card_image_le.trans hs, ?_⟩
   rw [Finset.coe_image, Substructure.closure_image, htop, ← Hom.range_eq_map, Hom.range_eq_top]
   exact hf
+
 /-- Surjective `L`-homomorphisms preserve `IsFinitelyGenerated`. -/
 theorem IsFinitelyGenerated.of_surjective {M : Type w} {N : Type w'} [L.Structure M]
     [L.Structure N] (hM : IsFinitelyGenerated L M) (f : M →[L] N)
@@ -185,28 +206,33 @@ theorem IsFinitelyGenerated.of_surjective {M : Type w} {N : Type w'} [L.Structur
   refine ⟨f '' s, hfin.image f, ?_⟩
   rw [Substructure.closure_image, htop, ← Hom.range_eq_map, Hom.range_eq_top]
   exact hf
+
 /-- `IsGeneratedByCardLe` is invariant under `L`-isomorphism. -/
 theorem Equiv.isGeneratedByCardLe_iff {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     (e : M ≃[L] N) {n : ℕ} : IsGeneratedByCardLe L M n ↔ IsGeneratedByCardLe L N n :=
   ⟨fun h ↦ h.of_surjective e.toHom e.surjective,
    fun h ↦ h.of_surjective e.symm.toHom e.symm.surjective⟩
+
 /-- `IsFinitelyGenerated` is invariant under `L`-isomorphism. -/
 theorem Equiv.isFinitelyGenerated_iff {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     (e : M ≃[L] N) : IsFinitelyGenerated L M ↔ IsFinitelyGenerated L N :=
   ⟨fun h ↦ h.of_surjective e.toHom e.surjective,
    fun h ↦ h.of_surjective e.symm.toHom e.symm.surjective⟩
+
 /-- The range of `Term.evalHom v : L.Term α →[L] M` equals
 `Substructure.closure L (Set.range v)`. -/
 theorem Term.range_evalHom {α : Type*} {M : Type w} [L.Structure M] (v : α → M) :
     (Term.evalHom (L := L) v).range = Substructure.closure L (Set.range v) := by
   rw [Hom.range_eq_map, ← Term.closure_range_var L α, Substructure.map_closure, ← Set.range_comp]
   rfl
+
 /-- An element `x : M` lies in `Substructure.closure L (Set.range v)` iff `x = t.realize v` for
 some `t : L.Term α`. -/
 theorem Substructure.mem_closure_range_iff_exists_term_realize {α : Type*} {M : Type w}
     [L.Structure M] (v : α → M) {x : M} :
     x ∈ Substructure.closure L (Set.range v) ↔ ∃ t : L.Term α, t.realize v = x := by
   rw [← Term.range_evalHom, Hom.mem_range]; rfl
+
 private theorem Substructure.closure_preimage_subtype_eq_top {M : Type w} [L.Structure M]
     (s : Set M) :
     Substructure.closure L ((Substructure.closure L s).subtype.toHom ⁻¹' s) = ⊤ := by
@@ -224,6 +250,7 @@ private theorem Substructure.closure_preimage_subtype_eq_top {M : Type w} [L.Str
   rw [← Substructure.comap_map_eq_of_injective hinj
     (Substructure.closure L (S.subtype.toHom ⁻¹' s)), hmap]
   ext x; exact ⟨fun _ ↦ trivial, fun _ ↦ x.2⟩
+
 /-- For any `s : Finset M` with `s.card ≤ n`, the substructure `Substructure.closure L (s : Set M)`
 is `n`-generated. -/
 theorem Substructure.isGeneratedByCardLe_closure_finset {M : Type w} [L.Structure M]
@@ -244,6 +271,7 @@ theorem Substructure.isGeneratedByCardLe_closure_finset {M : Type w} [L.Structur
     exact hyx ▸ hy
   rw [hcoe]
   exact Substructure.closure_preimage_subtype_eq_top (s : Set M)
+
 /-- For any tuple `v : Fin n → M`, the substructure `Substructure.closure L (Set.range v)` is
 `n`-generated. -/
 theorem Substructure.isGeneratedByCardLe_closure_range {M : Type w} [L.Structure M] {n : ℕ}
@@ -252,6 +280,7 @@ theorem Substructure.isGeneratedByCardLe_closure_range {M : Type w} [L.Structure
   have hrange : Set.range v = ((Finset.univ.image v : Finset M) : Set M) := by ext x; simp
   rw [hrange]
   exact Substructure.isGeneratedByCardLe_closure_finset (Finset.card_image_le.trans (by simp))
+
 /-- Every `n`-generated nonempty `L`-structure `M` admits a generating `n`-tuple `v : Fin n → M`
 with `Substructure.closure L (Set.range v) = ⊤`. -/
 theorem IsGeneratedByCardLe.exists_tuple_closure_eq_top {M : Type w} [L.Structure M] {n : ℕ}
@@ -267,6 +296,7 @@ theorem IsGeneratedByCardLe.exists_tuple_closure_eq_top {M : Type w} [L.Structur
   have hlt : (e ⟨x, hx⟩).1 < n := lt_of_lt_of_le (e ⟨x, hx⟩).2 hs
   refine Substructure.subset_closure ⟨⟨(e ⟨x, hx⟩).1, hlt⟩, ?_⟩
   simp [v, (e ⟨x, hx⟩).2]
+
 /-- Every `0`-generated `L`-structure `M` satisfies
 `Substructure.closure L (Set.range Fin.elim0) = ⊤`. -/
 theorem IsGeneratedByCardLe.closure_range_elim0_eq_top {M : Type w} [L.Structure M]
@@ -276,6 +306,7 @@ theorem IsGeneratedByCardLe.closure_range_elim0_eq_top {M : Type w} [L.Structure
   have hs0 : s = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hs)
   rw [hs0, Finset.coe_empty] at htop
   simpa only [Set.range_eq_empty] using htop
+
 /-- Every `n`-generated `L`-structure `M` that is nonempty or `0`-generated admits a generating
 `n`-tuple `v : Fin n → M`. -/
 theorem IsGeneratedByCardLe.exists_tuple_of_nonempty_or_zero {M : Type w} [L.Structure M] {n : ℕ}
@@ -296,23 +327,29 @@ variable {L : Language.{u, v}}
 /-- The subset of finitary equations in `E` involving at most `n` variables (`e.1 ≤ n`). -/
 def finEquationsLe (n : ℕ) (E : Set L.FinEquation) : Set L.FinEquation :=
   {e ∈ E | e.1 ≤ n}
+
 /-- Definitional equality for `finEquationsLe`. -/
 theorem finEquationsLe_def (n : ℕ) (E : Set L.FinEquation) :
     finEquationsLe n E = {e ∈ E | e.1 ≤ n} := rfl
+
 /-- Membership characterization for `finEquationsLe`. -/
 @[simp, grind =] theorem mem_finEquationsLe_iff {n : ℕ} {E : Set L.FinEquation}
     {e : L.FinEquation} : e ∈ finEquationsLe n E ↔ e ∈ E ∧ e.1 ≤ n := Iff.rfl
+
 /-- `finEquationsLe n E` is a subset of `E`. -/
 theorem finEquationsLe_subset (n : ℕ) (E : Set L.FinEquation) : finEquationsLe n E ⊆ E :=
   fun _ h ↦ h.1
+
 /-- `finEquationsLe` is monotone in the variable bound `n`. -/
 theorem finEquationsLe_mono_left {m n : ℕ} (hmn : m ≤ n) (E : Set L.FinEquation) :
     finEquationsLe m E ⊆ finEquationsLe n E :=
   fun _ ⟨he, hk⟩ ↦ ⟨he, hk.trans hmn⟩
+
 /-- `finEquationsLe` is monotone in the equation set `E`. -/
 theorem finEquationsLe_mono_right (n : ℕ) {E₁ E₂ : Set L.FinEquation} (h : E₁ ⊆ E₂) :
     finEquationsLe n E₁ ⊆ finEquationsLe n E₂ :=
   fun _ ⟨he, hk⟩ ↦ ⟨h he, hk⟩
+
 /-- Any finite set `E` of finitary equations is contained in `finEquationsLe n E` for some
 `n ≥ 1`. -/
 theorem exists_subset_finEquationsLe_of_finite {E : Set L.FinEquation} (hE : E.Finite) :
@@ -320,6 +357,7 @@ theorem exists_subset_finEquationsLe_of_finite {E : Set L.FinEquation} (hE : E.F
   classical
   refine ⟨max 1 (hE.toFinset.sup Sigma.fst), le_max_left _ _, fun e he ↦ ⟨he, ?_⟩⟩
   exact le_trans (Finset.le_sup (f := Sigma.fst) (hE.mem_toFinset.mpr he)) (le_max_right _ _)
+
 /-- **Exact characterization of `n`-variable equational models via `n`-generated substructures**:
 for any class `K`, structure `A`, and `n : ℕ`,
 `A ∈ modelsFinEquations (finEquationsLe n (finEquationalTheory K))` if and only if every
@@ -370,6 +408,7 @@ theorem mem_modelsFinEquations_finEquationsLe_iff_forall_substructure
       _ = S.subtype.toHom (t₂.realize vS) := congrArg S.subtype.toHom hvEq
       _ = t₂.realize (S.subtype.toHom ∘ vS) := (HomClass.realize_term S.subtype.toHom).symm
       _ = t₂.realize v := by rw [hvComp]
+
 /-- **Local Nonfinite-Basability Criterion**: if for every `n ≥ 1` there exists a structure
 `A ∉ K` all of whose `n`-generated substructures belong to `K`, then `K` is not finitely based. -/
 theorem not_isFinitelyBasedClass_of_forall_generated_mem {K : Set (Bundled.{w} L.Structure)}
@@ -393,6 +432,7 @@ theorem not_isFinitelyBasedClass_of_forall_generated_mem {K : Set (Bundled.{w} L
         subset_modelsFinEquations_finEquationalTheory K (hAgen S hS)
     exact mem_modelsFinEquations_iff.mp hAmod e heK
   exact hAnot hAK
+
 /-- Threshold variant of the local nonfinite-basability criterion quantified over `n ≥ N`. -/
 theorem not_isFinitelyBasedClass_of_forall_generated_mem_of_le {K : Set (Bundled.{w} L.Structure)}
     (N : ℕ)
@@ -646,72 +686,91 @@ private theorem finite_ringEquationalAxiom : Finite RingEquationalAxiom := by
   exact Finite.of_surjective f fun ax ↦ by
     cases ax <;> [exact ⟨0, rfl⟩; exact ⟨1, rfl⟩; exact ⟨2, rfl⟩; exact ⟨3, rfl⟩;
       exact ⟨4, rfl⟩; exact ⟨5, rfl⟩; exact ⟨6, rfl⟩; exact ⟨7, rfl⟩]
+
 /-- `ringFinEquations` is a finite set of finitary `Language.ring`-equations. -/
 theorem finite_ringFinEquations : ringFinEquations.Finite := by
   let _ : Finite RingEquationalAxiom := finite_ringEquationalAxiom
   rw [ringFinEquations_def]; exact Set.finite_range _
+
 /-- `commRingFinEquations` is a finite set of finitary `Language.ring`-equations. -/
 theorem finite_commRingFinEquations : commRingFinEquations.Finite := by
   rw [commRingFinEquations_def]; exact finite_ringFinEquations.insert _
+
 /-- **Positive witness**: `ringClass` over `Language.ring` is finitely based. -/
 theorem isFinitelyBasedClass_ringClass : IsFinitelyBasedClass ringClass.{w} :=
   ⟨ringFinEquations, finite_ringFinEquations, ringClass_def⟩
+
 /-- **Positive witness**: `commRingClass` over `Language.ring` is finitely based. -/
 theorem isFinitelyBasedClass_commRingClass : IsFinitelyBasedClass commRingClass.{w} :=
   ⟨commRingFinEquations, finite_commRingFinEquations, commRingClass_def⟩
+
 /-- **Negative witness**: `nontrivialRingClass` over `Language.ring` is not finitely based. -/
 theorem not_isFinitelyBasedClass_nontrivialRingClass :
     ¬ IsFinitelyBasedClass nontrivialRingClass.{w} :=
   fun h ↦ not_isEquationalVariety_nontrivialRingClass h.isEquationalVariety
+
 /-- Non-vacuity witness: `commRingClass` is a proper, nonempty finitely based variety. -/
 theorem exists_isFinitelyBasedClass_nontrivial :
     ∃ K : Set (Bundled.{w} Language.ring.Structure),
       uliftIntBundled.{w} ∈ K ∧ matrixUliftIntBundled.{w} ∉ K ∧ IsFinitelyBasedClass K :=
   ⟨commRingClass.{w}, uliftIntBundled_mem_commRingClass,
     matrixUliftIntBundled_notMem_commRingClass, isFinitelyBasedClass_commRingClass⟩
+
 /-- Non-tautology witness: `nontrivialRingClass` is a nonempty class that is not finitely based. -/
 theorem exists_not_isFinitelyBasedClass_nontrivial :
     ∃ K : Set (Bundled.{w} Language.ring.Structure),
       uliftIntBundled.{w} ∈ K ∧ ¬ IsFinitelyBasedClass K :=
   ⟨nontrivialRingClass.{w}, uliftIntBundled_mem_nontrivialRingClass,
     not_isFinitelyBasedClass_nontrivialRingClass⟩
+
 /-- The idempotent ring identity `x₀ * x₀ ≈ x₀` in `Language.ring`. -/
 def ringIdempotentFinEquation : Language.ring.FinEquation :=
   ⟨1, Term.var 0 * Term.var 0, Term.var 0⟩
+
 /-- Definitional equality for `ringIdempotentFinEquation`. -/
 theorem ringIdempotentFinEquation_def :
     ringIdempotentFinEquation = ⟨1, Term.var 0 * Term.var 0, Term.var 0⟩ := rfl
+
 /-- Explicit finite set of finitary `Language.ring`-equations cutting out Boolean rings
 (`ringFinEquations` together with `x * x ≈ x`). -/
 def booleanRingFinEquations : Set Language.ring.FinEquation :=
   insert ringIdempotentFinEquation ringFinEquations
+
 /-- Definitional equality for `booleanRingFinEquations`. -/
 theorem booleanRingFinEquations_def :
     booleanRingFinEquations = insert ringIdempotentFinEquation ringFinEquations := rfl
+
 /-- `booleanRingFinEquations` is a finite set of finitary equations. -/
 theorem finite_booleanRingFinEquations : booleanRingFinEquations.Finite := by
   rw [booleanRingFinEquations_def]; exact finite_ringFinEquations.insert _
+
 /-- The variety of Boolean rings (`x * x = x`) in `Bundled.{w} Language.ring.Structure`. -/
 def booleanRingClass : Set (Bundled.{w} Language.ring.Structure) :=
   modelsFinEquations booleanRingFinEquations
+
 /-- Definitional equality for `booleanRingClass`. -/
 theorem booleanRingClass_def :
     booleanRingClass.{w} = modelsFinEquations booleanRingFinEquations := rfl
+
 /-- Every Boolean ring belongs to `ringClass`. -/
 theorem booleanRingClass_subset_ringClass : booleanRingClass.{w} ⊆ ringClass.{w} :=
   modelsFinEquations_anti (Set.subset_insert _ _)
+
 /-- `booleanRingClass` is finitely based. -/
 theorem isFinitelyBasedClass_booleanRingClass : IsFinitelyBasedClass booleanRingClass.{w} :=
   ⟨booleanRingFinEquations, finite_booleanRingFinEquations, booleanRingClass_def⟩
+
 /-- Universe-lifted two-element Boolean ring `ULift.{w} (ZMod 2)` as a bundled
 `Language.ring`-structure. -/
 def uliftZMod2Bundled : Bundled.{w} Language.ring.Structure :=
   ⟨ULift.{w} (ZMod 2), (FirstOrder.Ring.compatibleRingOfRing (ULift.{w} (ZMod 2))).toStructure⟩
+
 /-- Definitional equality for `uliftZMod2Bundled`. -/
 theorem uliftZMod2Bundled_def :
     uliftZMod2Bundled.{w} =
       ⟨ULift.{w} (ZMod 2),
         (FirstOrder.Ring.compatibleRingOfRing (ULift.{w} (ZMod 2))).toStructure⟩ := rfl
+
 /-- `ULift.{w} (ZMod 2)` belongs to `booleanRingClass`. -/
 theorem uliftZMod2Bundled_mem_booleanRingClass : uliftZMod2Bundled.{w} ∈ booleanRingClass.{w} := by
   rw [booleanRingClass_def, mem_modelsFinEquations_iff, booleanRingFinEquations_def]
@@ -731,11 +790,13 @@ theorem uliftZMod2Bundled_mem_booleanRingClass : uliftZMod2Bundled.{w} ∈ boole
   · have hring : uliftZMod2Bundled.{w} ∈ ringClass.{w} :=
       mem_ringClass_iff.mpr ⟨(inferInstance : Ring (ULift.{w} (ZMod 2))), rfl⟩
     exact mem_modelsFinEquations_iff.mp hring e he
+
 /-- `ULift.{w} (ZMod 2)` has a nontrivial carrier. -/
 theorem uliftZMod2Bundled_nontrivial : Nontrivial uliftZMod2Bundled.{w} :=
   ⟨⟨ULift.up 0, ULift.up 1, fun h ↦ by
     have h01 : (0 : ZMod 2) = 1 := congrArg ULift.down h
     revert h01; decide⟩⟩
+
 private theorem booleanRing_add_self_and_comm {R : Type w} [Ring R]
     (hid : ∀ x : R, x * x = x) :
     (∀ x : R, x + x = 0) ∧ (∀ x y : R, x * y = y * x) := by
@@ -752,6 +813,7 @@ private theorem booleanRing_add_self_and_comm {R : Type w} [Ring R]
     have hzero : x * y + y * x = 0 := add_right_cancel (by simpa using h1 : _ + y = 0 + y)
     exact (eq_neg_of_add_eq_zero_left hzero).trans (hneg (y * x))
   exact ⟨h2, hcomm⟩
+
 private theorem booleanRing_prod_mul {R : Type w} [CommRing R] (hid : ∀ x : R, x * x = x)
     (u v : Finset R) [DecidableEq R] :
     (∏ x ∈ u, x) * (∏ x ∈ v, x) = ∏ x ∈ u ∪ v, x := by
@@ -764,6 +826,7 @@ private theorem booleanRing_prod_mul {R : Type w} [CommRing R] (hid : ∀ x : R,
       rw [Finset.insert_eq_of_mem hmem, ← Finset.mul_prod_erase (u ∪ v) (fun x ↦ x) hmem,
         ← mul_assoc, hid a]
     · rw [Finset.prod_insert (by simp [ha, hav])]
+
 private theorem booleanRing_sum_add_closed {R : Type w} [CommRing R]
     (hadd_self : ∀ x : R, x + x = 0) (F₁ F₂ : Finset (Finset R)) [DecidableEq R] :
     ∃ F₃ : Finset (Finset R), F₃ ⊆ F₁ ∪ F₂ ∧
@@ -780,6 +843,7 @@ private theorem booleanRing_sum_add_closed {R : Type w} [CommRing R]
     · refine ⟨insert u F₃,
         (Finset.insert_subset_insert u hF₃sub).trans (by rw [Finset.insert_union]), ?_⟩
       rw [Finset.sum_insert hu, add_assoc, hF₃eq, Finset.sum_insert huF₃]
+
 private theorem finite_closure_of_booleanRing {R : Type w} [instR : Ring R]
     [hcomp : FirstOrder.Ring.CompatibleRing R] (hid : ∀ x : R, x * x = x) (s : Set R)
     (hs : s.Finite) : (Substructure.closure Language.ring s : Set R).Finite := by
@@ -845,6 +909,7 @@ private theorem finite_closure_of_booleanRing {R : Type w} [instR : Ring R]
       (Finset.singleton_subset_iff.mpr
         (Finset.mem_powerset.mpr (Finset.singleton_subset_iff.mpr (hs.mem_toFinset.mpr ha))))
   exact (Set.finite_range _).subset (Substructure.closure_le.mpr hsS)
+
 /-- **Positive witness**: `booleanRingClass` over `Language.ring` is locally finite. -/
 theorem isLocallyFiniteClass_booleanRingClass : IsLocallyFiniteClass booleanRingClass.{w} := by
   intro A hA s hs
@@ -861,6 +926,7 @@ theorem isLocallyFiniteClass_booleanRingClass : IsLocallyFiniteClass booleanRing
     have hsat := mem_modelsFinEquations_iff.mp hA ringIdempotentFinEquation (Set.mem_insert _ _)
     simpa [ringIdempotentFinEquation_def] using satisfiesEquation_iff.mp hsat ![x]
   exact finite_closure_of_booleanRing hid s hs
+
 /-- **Negative witness**: `commRingClass` over `Language.ring` is not locally finite (`ULift ℤ` is
 generated by `∅` yet infinite). -/
 theorem not_isLocallyFiniteClass_commRingClass : ¬ IsLocallyFiniteClass commRingClass.{w} := by
@@ -897,6 +963,7 @@ theorem not_isLocallyFiniteClass_commRingClass : ¬ IsLocallyFiniteClass commRin
   rw [htop] at hfin
   have _ : Finite (ULift.{w} ℤ) := Set.finite_univ_iff.mp hfin
   exact not_finite (ULift.{w} ℤ)
+
 /-- Non-vacuity witness: `booleanRingClass` is a locally finite variety containing the nontrivial
 ring `ULift (ZMod 2)`. -/
 theorem exists_isLocallyFiniteClass_nontrivial :
@@ -904,6 +971,7 @@ theorem exists_isLocallyFiniteClass_nontrivial :
       uliftZMod2Bundled.{w} ∈ K ∧ IsLocallyFiniteClass K :=
   ⟨booleanRingClass.{w}, uliftZMod2Bundled_mem_booleanRingClass,
     isLocallyFiniteClass_booleanRingClass⟩
+
 /-- Non-tautology witness: `commRingClass` is a finitely based variety that is not locally
 finite. -/
 theorem exists_not_isLocallyFiniteClass_nontrivial :

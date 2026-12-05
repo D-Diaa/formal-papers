@@ -64,17 +64,20 @@ section ProjSpaceBaseChange
   toRingHom := MvPolynomial.map (algebraMap R S)
   map_mem {n p} hp := (MvPolynomial.mem_homogeneousSubmodule n _).mpr
     (((MvPolynomial.mem_homogeneousSubmodule n p).mp hp).map (algebraMap R S))
+
 private lemma projSpaceBaseChange_comm_alg (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
     (N : ℕ) (r : R) :
     projSpaceBaseChangeGradedHom R S N (algebraMap R (MvPolynomial (Fin (N + 1)) R) r) =
       algebraMap R (MvPolynomial (Fin (N + 1)) S) r :=
   MvPolynomial.map_C (algebraMap R S) r
+
 private lemma projSpaceBaseChange_isBaseChange (R S : Type u) [CommRing R] [CommRing S]
     [Algebra R S] (N : ℕ) :
     IsBaseChange S (AlgHom.mk (projSpaceBaseChangeGradedHom R S N).toRingHom
       (projSpaceBaseChange_comm_alg R S N)).toLinearMap :=
   IsBaseChange.of_equiv (MvPolynomial.algebraTensorAlgEquiv R S).toLinearEquiv fun p ↦ by
     simp [projSpaceBaseChangeGradedHom]
+
 private lemma isPullback_projSpaceBaseChange (R S : Type u) [CommRing R] [CommRing S]
     [Algebra R S] (N : ℕ) :
     IsPullback (Proj.map (projSpaceBaseChangeGradedHom R S N)
@@ -85,11 +88,13 @@ private lemma isPullback_projSpaceBaseChange (R S : Type u) [CommRing R] [CommRi
   Proj.isPullback_map_of_isBaseChange (𝒜 := projSpaceGraded R N) (ℬ := projSpaceGraded S N)
     (projSpaceBaseChangeGradedHom R S N) (projSpaceBaseChange_comm_alg R S N)
     (projSpaceBaseChange_isBaseChange R S N)
+
 /-- Base change of projective space `ℙ^N_S ≅ ℙ^N_R ×_{Spec R} Spec S` for any `R`-algebra `S`. -/
 def projSpaceBaseChangeIso (R S : Type u) [CommRing R] [CommRing S] [Algebra R S] (N : ℕ) :
     projSpace S N ≅
       pullback (projSpace R N ↘ Spec (.of R)) (Spec.map (CommRingCat.ofHom (algebraMap R S))) :=
   (isPullback_projSpaceBaseChange R S N).isoPullback
+
 @[reassoc (attr := simp)]
 theorem projSpaceBaseChangeIso_hom_snd (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
     (N : ℕ) :
@@ -98,6 +103,7 @@ theorem projSpaceBaseChangeIso_hom_snd (R S : Type u) [CommRing R] [CommRing S] 
           (Spec.map (CommRingCat.ofHom (algebraMap R S))) =
       (projSpace S N ↘ Spec (.of S)) :=
   (isPullback_projSpaceBaseChange R S N).isoPullback_hom_snd
+
 @[simp]
 theorem projSpaceBaseChangeIso_inv_over (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
     (N : ℕ) :
@@ -105,6 +111,7 @@ theorem projSpaceBaseChangeIso_inv_over (R S : Type u) [CommRing R] [CommRing S]
       pullback.snd (projSpace R N ↘ Spec (.of R))
         (Spec.map (CommRingCat.ofHom (algebraMap R S))) := by
   rw [← projSpaceBaseChangeIso_hom_snd R S N, Iso.inv_hom_id_assoc]
+
 theorem projSpaceBaseChangeIso_hom_fst_eq_map (R S : Type u) [CommRing R] [CommRing S]
     [Algebra R S] (N : ℕ) :
     ∃ hIrr, (projSpaceBaseChangeIso R S N).hom ≫
@@ -112,6 +119,7 @@ theorem projSpaceBaseChangeIso_hom_fst_eq_map (R S : Type u) [CommRing R] [CommR
           (Spec.map (CommRingCat.ofHom (algebraMap R S))) =
       Proj.map (projSpaceBaseChangeGradedHom R S N) hIrr :=
   ⟨_, (isPullback_projSpaceBaseChange R S N).isoPullback_hom_fst⟩
+
 private lemma projSpaceBaseChange_awayι_comm {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     {N : ℕ} (l : Fin (N + 1)) {fx : MvPolynomial (Fin (N + 1)) S} (hfx : fx = X l)
     (hfx_mem : fx ∈ projSpaceGraded S N 1)
@@ -150,6 +158,7 @@ private lemma projSpaceBaseChange_awayι_comm {R S : Type u} [CommRing R] [CommR
     by_cases hjl : j = l
     · subst hjl; simp
     · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hjl; simp
+
 /-- Under `projSpaceBaseChangeIso`, standard chart `D₊(X_l)` on `ℙ^N_S` maps to `D₊(X_l)` on
 `ℙ^N_R` via polynomial coefficient base change `R[Y₀, …, Y_{N-1}] → S[Y₀, …, Y_{N-1}]`. -/
 theorem projSpaceBaseChangeIso_chart_comm (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
@@ -169,6 +178,7 @@ theorem projSpaceBaseChangeIso_chart_comm (R S : Type u) [CommRing R] [CommRing 
       (X_mem_projSpaceGraded R N l) m p hp)
     (Proj.awayι_comp_map (projSpaceBaseChangeGradedHom R S N) hIrr one_pos (X l)
       (X_mem_projSpaceGraded R N l))
+
 /-- Preimage of `D₊(X_l)` under `projSpaceBaseChangeIso` projection is `D₊(X_l)`. -/
 theorem projSpaceBaseChangeIso_preimage_basicOpen (R S : Type u) [CommRing R] [CommRing S]
     [Algebra R S] (N : ℕ) (l : Fin (N + 1)) :
@@ -188,11 +198,13 @@ abbrev projHypersurfaceSection {R : Type u} [CommRing R] {N e : ℕ} {Y : Scheme
     (i_Y : Y ⟶ projSpace R N) (Q : MvPolynomial (Fin (N + 1)) R) (hQ : Q.IsHomogeneous e) :
     Scheme.{u} :=
   pullback i_Y (projectiveHypersurface.ι hQ)
+
 /-- Closed immersion `projHypersurfaceSection i_Y Q hQ ⟶ Y`. -/
 abbrev projHypersurfaceSectionProj {R : Type u} [CommRing R] {N e : ℕ} {Y : Scheme.{u}}
     (i_Y : Y ⟶ projSpace R N) (Q : MvPolynomial (Fin (N + 1)) R) (hQ : Q.IsHomogeneous e) :
     projHypersurfaceSection i_Y Q hQ ⟶ Y :=
   pullback.fst i_Y (projectiveHypersurface.ι hQ)
+
 private lemma mem_range_projectiveHypersurface_ι_iff {R : Type u} [CommRing R] {N e : ℕ}
     {Q : MvPolynomial (Fin (N + 1)) R} (hQ : Q.IsHomogeneous e) (z : projSpace R N) :
     z ∈ Set.range (projectiveHypersurface.ι hQ) ↔ Q ∈ z.asHomogeneousIdeal := by
@@ -211,6 +223,7 @@ private lemma mem_range_projectiveHypersurface_ι_iff {R : Type u} [CommRing R] 
     Proj.basicOpen_awayToSection_mk (X_mem_projSpaceGraded R N l) e Q (by simpa using hQ),
     Proj.basicOpen_mul, Opens.mem_inf, not_and, Proj.mem_basicOpen, Proj.mem_basicOpen, not_not]
   exact ⟨fun h ↦ h hl, fun h _ ↦ h⟩
+
 /-- Set-theoretic image characterization of `projHypersurfaceSectionProj` over any commutative
 ring `R`. -/
 theorem mem_range_projHypersurfaceSectionProj_iff {R : Type u} [CommRing R] {N e : ℕ}
@@ -230,6 +243,7 @@ def chartCoordRingHom {R : Type u} [CommRing R] {N : ℕ} {Y : Scheme.{u}}
   let g : (U : Scheme.{u}) ⟶ Spec (.of (MvPolynomial (Fin N) R)) :=
     i_Y.resLE (Proj.basicOpen (projSpaceGraded R N) (X l)) U hUle ≫ (projSpaceChartIso R N l).hom
   ((Scheme.ΓSpecIso (.of (MvPolynomial (Fin N) R))).inv ≫ g.appTop ≫ U.topIso.hom).hom
+
 theorem SpecMap_chartCoordRingHom {R : Type u} [CommRing R] {N : ℕ} {Y : Scheme.{u}}
     (i_Y : Y ⟶ projSpace R N) (l : Fin (N + 1)) (U : Y.Opens) (hUaff : IsAffineOpen U)
     (hUle : U ≤ i_Y ⁻¹ᵁ Proj.basicOpen (projSpaceGraded R N) (X l)) :
@@ -245,6 +259,7 @@ theorem SpecMap_chartCoordRingHom {R : Type u} [CommRing R] {N : ℕ} {Y : Schem
   simp only [Category.assoc]
   rw [← Spec.map_comp_assoc, Iso.hom_inv_id, Spec.map_id, Category.id_comp,
     ← Scheme.toSpecΓ_naturality_assoc, toSpecΓ_SpecMap_ΓSpecIso_inv, Category.comp_id]
+
 theorem chartCoordRingHom_eq_chartCoordAlgHom {K : Type u} [Field K] {N : ℕ} {Y : Scheme.{u}}
     [Y.Over (Spec (.of K))] (i_Y : Y ⟶ projSpace K N) [i_Y.IsOver (Spec (.of K))]
     (l : Fin (N + 1)) (U : Y.Opens) (hUaff : IsAffineOpen U)
@@ -258,6 +273,7 @@ theorem chartCoordRingHom_eq_chartCoordAlgHom {K : Type u} [Field K] {N : ℕ} {
       ((SpecMap_chartCoordRingHom i_Y l U hUaff hUle).trans
         (SpecMap_chartCoordAlgHom i_Y l U hUaff hUle).symm)
   exact ConcreteCategory.congr_hom (Spec.map_injective hspec) p
+
 private lemma pullback_baseChange_projSpace_fst {R S : Type u} [CommRing R] [CommRing S]
     [Algebra R S] {N : ℕ} {Y : Scheme.{u}} [Y.Over (Spec (.of R))] (i_Y : Y ⟶ projSpace R N)
     [i_Y.IsOver (Spec (.of R))] :
@@ -270,12 +286,14 @@ private lemma pullback_baseChange_projSpace_fst {R S : Type u} [CommRing R] [Com
       pullback.fst (Y ↘ Spec (.of R)) g_S ≫ i_Y := by
   intro g_S i_S; dsimp only [i_S]
   rw [Category.assoc, Iso.inv_hom_id_assoc, pullback.lift_fst]
+
 private lemma isoSpec_comp_SpecMap_appLE {X Y : Scheme.{u}} (f : X ⟶ Y) {U : Y.Opens}
     (hU : IsAffineOpen U) {V : X.Opens} (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U) :
     hV.isoSpec.hom ≫ Spec.map (f.appLE U V hVU) = f.resLE U V hVU ≫ hU.isoSpec.hom := by
   rw [← cancel_mono hU.fromSpec, Category.assoc, Category.assoc, hU.isoSpec_hom_fromSpec,
     Scheme.Hom.resLE_comp_ι, ← hV.isoSpec_hom_fromSpec, Category.assoc,
     IsAffineOpen.SpecMap_appLE_fromSpec f hU hV hVU]
+
 private lemma chartCoordRingHom_baseChange_of_comm {R S : Type u} [CommRing R] [CommRing S]
     [Algebra R S] {N : ℕ} {Y Y_S : Scheme.{u}} (i_Y : Y ⟶ projSpace R N)
     (p : Y_S ⟶ Y) (i_S : Y_S ⟶ projSpace S N)
@@ -308,6 +326,7 @@ private lemma chartCoordRingHom_baseChange_of_comm {R S : Type u} [CommRing R] [
     Spec.map_injective (by rw [Spec.map_comp, Spec.map_comp]; exact hspec)
   simpa only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply] using
     congrArg (fun f ↦ f.hom q) hring
+
 /-- Base-change naturality of `chartCoordRingHom` along any ring homomorphism `R → S`. -/
 theorem chartCoordRingHom_baseChange {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     {N : ℕ} {Y : Scheme.{u}} [Y.Over (Spec (.of R))] (i_Y : Y ⟶ projSpace R N)
@@ -336,6 +355,7 @@ theorem chartCoordRingHom_baseChange {R S : Type u} [CommRing R] [CommRing S] [A
   exact chartCoordRingHom_baseChange_of_comm i_Y (pullback.fst (Y ↘ Spec (.of R)) g_S) i_S
     (pullback_baseChange_projSpace_fst (S := S) i_Y) l U hUaff
     (hUaff.preimage (pullback.fst (Y ↘ Spec (.of R)) g_S)) hUle hUS_le
+
 /-- **Affine chart identification for `hypersurfaceSection` over ANY commutative ring `R`**:
 on any affine open `U ≤ i_Y ⁻¹ᵁ D₊(X_l)`, the preimage of `U` in `hypersurfaceSection i_Y Q hQ`
 is isomorphic to `Spec (Γ(Y, U) ⧸ Ideal.span {chartCoordRingHom i_Y l U hUle (dehomogenize l Q)})`
@@ -645,6 +665,7 @@ theorem exists_nonzero_poly_span_top_baseChange_of_domain {K A : Type u} [Field 
   exact Ideal.eq_top_of_isUnit_mem _ hmem
     (isUnit_iff_exists_inv.mpr ⟨(MvPolynomial.aeval t G)⁻¹ ⊗ₜ[K] 1, by
       rw [Algebra.TensorProduct.tmul_mul_tmul, mul_inv_cancel₀ ht, mul_one]; rfl⟩)
+
 /-- **Extension-field algebraic Bertini span criterion for any standard smooth `K`-algebra `A`** of
 relative dimension `d`: single nonzero polynomial `G ∈ K[T_r]` working over EVERY extension `L / K`.
 -/
@@ -710,6 +731,7 @@ theorem exists_nonzero_poly_span_top_baseChange_of_isStandardSmooth {K A : Type 
   rw [htop_p] at hψ_le
   exact (one_ne_zero : (1 : F) ≠ 0)
     (by simpa using hψ_le (Submodule.mem_top : (1 : L ⊗[K] (A ⧸ p)) ∈ ⊤))
+
 private def baseChangeDerivation {K L A : Type u} [Field K] [Field L] [CommRing A]
     [Algebra K L] [Algebra K A] (D : Derivation K A A) :
     Derivation L (L ⊗[K] A) (L ⊗[K] A) where
@@ -726,10 +748,12 @@ private def baseChangeDerivation {K L A : Type u} [Field K] [Field L] [CommRing 
           Derivation.coeFn_coe, D.leibniz, smul_eq_mul, TensorProduct.tmul_add]; rw [mul_comm c₂ c₁]
       | add y₁ y₂ h₁ h₂ => simp only [mul_add, map_add, h₁, h₂, smul_eq_mul, add_mul]; abel
     | add x₁ x₂ h₁ h₂ => simp only [add_mul, map_add, h₁, h₂, smul_eq_mul, mul_add]; abel
+
 private lemma baseChangeDerivation_tmul {K L A : Type u} [Field K] [Field L] [CommRing A]
     [Algebra K L] [Algebra K A] (D : Derivation K A A) (c : L) (a : A) :
     baseChangeDerivation (L := L) D (c ⊗ₜ[K] a) = c ⊗ₜ[K] D a :=
   LinearMap.baseChange_tmul D.toLinearMap c a
+
 private lemma allQuadricRightInv' {K A : Type u} [Field K] [CommRing A] [Algebra K A] {N : ℕ}
     (φ : MvPolynomial (Fin N) K →ₐ[K] A) (l : Fin (N + 1)) :
     ∃ RU : Matrix (Fin (N + 1) × Fin (N + 1)) (Fin (N + 1)) A,
@@ -753,6 +777,7 @@ private lemma allQuadricRightInv' {K A : Type u} [Field K] [CommRing A] [Algebra
     by_cases hij : i = j
     · subst hij; simp
     · simp [hij, Ne.symm hij]
+
 private lemma exists_poly_local_quadric_baseChange {K : Type} [Field K] {N d : ℕ}
     {Y : Scheme.{0}} [Y.Over (Spec (.of K))] (i_Y : Y ⟶ projSpace K N) [IsClosedImmersion i_Y]
     [i_Y.IsOver (Spec (.of K))] (l : Fin (N + 1))
@@ -858,6 +883,7 @@ private lemma exists_poly_local_quadric_baseChange {K : Type} [Field K] {N d : �
     have _ : Subsingleton (Ω' ⊗[K] Γ(Y, V)) := inferInstance
     exact absurd (Subsingleton.elim (1 : Ω' ⊗[K] Γ(Y, V)) 0)
       (fun h10 ↦ ‹Q.IsPrime›.ne_top (Ideal.eq_top_of_isUnit_mem Q (h10 ▸ Q.zero_mem) isUnit_one))
+
 /-- Base-change tensor equivalence `S ⊗[R] Γ(Y, V) ≃ₐ[S] Γ(Y_S, V_S)` for an affine open `V ⊆ Y`
 over arbitrary commutative rings `R → S`. -/
 theorem openPullback_tensorAlgEquiv {R S : Type} [CommRing R] [CommRing S] [Algebra R S]
@@ -936,6 +962,7 @@ theorem openPullback_tensorAlgEquiv {R S : Type} [CommRing R] [CommRing S] [Alge
       rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul], map_mul]
   exact congrArg₂ (· * ·) (e.commutes c) ((show φ_ring.commRingCatIsoToRingEquiv _ =
     φ_ring.hom.hom _ from rfl).trans (ConcreteCategory.congr_hom hcomm_A a))
+
 private lemma isSMulRegular_of_notMem_minimalPrimes {A : Type*} [CommRing A] [IsReduced A]
     {f : A} (hf : ∀ p ∈ minimalPrimes A, f ∉ p) : IsSMulRegular A f := fun a b hab ↦ by
   have hsub : f * (a - b) = 0 := by rw [mul_sub]; exact sub_eq_zero.mpr hab
@@ -945,6 +972,7 @@ private lemma isSMulRegular_of_notMem_minimalPrimes {A : Type*} [CommRing A] [Is
     have _ : p.IsPrime := hp_min.1.1
     exact hp_le ((‹p.IsPrime›.mem_or_mem (hsub.symm ▸ p.zero_mem)).resolve_left (hf p hp_min))
   rw [nilradical_eq_zero] at hmem; exact sub_eq_zero.mp hmem
+
 private lemma ker_eq_of_chart_iso {Y W : Scheme.{0}} (j : W ⟶ Y) [IsClosedImmersion j]
     (U : Y.affineOpens) (f : Γ(Y, U.1))
     (e : (j ⁻¹ᵁ U.1 : Scheme.{0}) ≅ Spec (.of (Γ(Y, U.1) ⧸ Ideal.span {f})))
@@ -970,6 +998,7 @@ private lemma ker_eq_of_chart_iso {Y W : Scheme.{0}} (j : W ⟶ Y) [IsClosedImme
   simp only [RingHom.mem_ker, CommRingCat.hom_comp, RingHom.comp_apply]
   change φ.commRingCatIsoToRingEquiv (Ideal.Quotient.mk (Ideal.span {f}) x) = 0 ↔ _
   rw [map_eq_zero_iff _ φ.commRingCatIsoToRingEquiv.injective, Ideal.Quotient.eq_zero_iff_mem]
+
 private lemma mem_primeIdealOf_of_chart_iso {Y W : Scheme.{0}} (j : W ⟶ Y) (V : Y.Opens)
     (hVaff : IsAffineOpen V) (f : Γ(Y, V))
     (e : (j ⁻¹ᵁ V : Scheme.{0}) ≅ Spec (.of (Γ(Y, V) ⧸ Ideal.span {f})))
@@ -983,12 +1012,14 @@ private lemma mem_primeIdealOf_of_chart_iso {Y W : Scheme.{0}} (j : W ⟶ Y) (V 
     change V.ι ((j ∣_ V) xV) = z; rw [← Scheme.Hom.comp_apply, morphismRestrict_ι]; exact hx
   rw [← hspec]; change Ideal.Quotient.mk (Ideal.span {f}) f ∈ (e.hom xV).asIdeal
   rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)]; exact Ideal.zero_mem _
+
 private lemma ringEquiv_mem_maximalIdeal {A B : Type*} [CommRing A] [CommRing B]
     [IsLocalRing A] [IsLocalRing B] (e : A ≃+* B) {a : A}
     (ha : a ∈ IsLocalRing.maximalIdeal A) : e a ∈ IsLocalRing.maximalIdeal B := by
   rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] at ha ⊢
   intro hu; apply ha; have h1 := hu.map e.symm.toRingHom
   simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, e.symm_apply_apply] at h1; exact h1
+
 /-- **Global Extension-Field Quadric Bertini**: for any smooth projective scheme `Y ↪ ℙ^N_K` of
 relative dimension `d ≥ 1` over an arbitrary field `K`, there exists a single nonzero polynomial
 `G ∈ K[T_{a,b}]` such that for EVERY algebraically closed field extension `Ω' / K` and EVERY

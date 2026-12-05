@@ -149,30 +149,37 @@ section PseudoMetric
 variable {E : Type*} [PseudoMetricSpace E] {α : E → ℝ} {Ω Ω' : Set E} {c c' : ℝ}
 /-- Nonnegativity of the $\log$-Hölder constant in `IsLogHolderOnWith`. -/
 theorem IsLogHolderOnWith.nonneg (h : IsLogHolderOnWith α Ω c) : 0 ≤ c := h.1
+
 /-- Pointwise $\log$-Hölder modulus bound from `IsLogHolderOnWith`. -/
 theorem IsLogHolderOnWith.abs_sub_le (h : IsLogHolderOnWith α Ω c) {x y : E}
     (hx : x ∈ Ω) (hy : y ∈ Ω) : |α x - α y| ≤ c / Real.log (Real.exp 1 + (dist x y)⁻¹) :=
   h.2 x hx y hy
+
 /-- Restricting `IsLogHolderOnWith` to a subset preserves the constant. -/
 theorem IsLogHolderOnWith.mono (h : IsLogHolderOnWith α Ω c) (hΩ : Ω' ⊆ Ω) :
     IsLogHolderOnWith α Ω' c := ⟨h.1, fun _ hx _ hy ↦ h.2 _ (hΩ hx) _ (hΩ hy)⟩
+
 /-- Increasing the constant preserves `IsLogHolderOnWith`. -/
 theorem IsLogHolderOnWith.mono_const (h : IsLogHolderOnWith α Ω c) (hc : c ≤ c') :
     IsLogHolderOnWith α Ω c' :=
   ⟨h.1.trans hc, fun x hx y hy ↦ (h.2 x hx y hy).trans <| by
     gcongr; exact zero_le_one.trans (one_le_log_exp_one_add (inv_nonneg.2 dist_nonneg))⟩
+
 /-- Unquantified $\log$-Hölder continuity deduced from `IsLogHolderOnWith`. -/
 theorem IsLogHolderOnWith.isLogHolderOn (h : IsLogHolderOnWith α Ω c) :
     IsLogHolderOn α Ω := ⟨c, h⟩
+
 /-- Restricting `IsLogHolderOn` to a subset. -/
 theorem IsLogHolderOn.mono (h : IsLogHolderOn α Ω) (hΩ : Ω' ⊆ Ω) :
     IsLogHolderOn α Ω' := let ⟨c, hc⟩ := h; ⟨c, hc.mono hΩ⟩
+
 /-- Constant functions satisfy `IsLogHolderOnWith`. -/
 theorem isLogHolderOnWith_const (a : ℝ) (Ω : Set E) {c : ℝ} (hc : 0 ≤ c) :
     IsLogHolderOnWith (fun _ ↦ a) Ω c :=
   ⟨hc, fun _ _ _ _ ↦ by
     rw [sub_self, abs_zero]
     exact div_nonneg hc (zero_le_one.trans (one_le_log_exp_one_add (inv_nonneg.2 dist_nonneg)))⟩
+
 /-- Constant functions are $\log$-Hölder continuous on every set. -/
 theorem isLogHolderOn_const (a : ℝ) (Ω : Set E) : IsLogHolderOn (fun _ ↦ a) Ω :=
   ⟨0, isLogHolderOnWith_const a Ω le_rfl⟩
@@ -182,30 +189,37 @@ section Norm
 variable {E : Type*} [Norm E] {α : E → ℝ} {Ω Ω' : Set E} {α_inf c c' : ℝ}
 /-- Nonnegativity of the decay constant in `HasLogHolderDecayOnWith`. -/
 theorem HasLogHolderDecayOnWith.nonneg (h : HasLogHolderDecayOnWith α Ω α_inf c) : 0 ≤ c := h.1
+
 /-- Pointwise decay bound from `HasLogHolderDecayOnWith`. -/
 theorem HasLogHolderDecayOnWith.abs_sub_le (h : HasLogHolderDecayOnWith α Ω α_inf c)
     {x : E} (hx : x ∈ Ω) : |α x - α_inf| ≤ c / Real.log (Real.exp 1 + ‖x‖) := h.2 x hx
+
 /-- Restricting `HasLogHolderDecayOnWith` to a subset. -/
 theorem HasLogHolderDecayOnWith.mono (h : HasLogHolderDecayOnWith α Ω α_inf c) (hΩ : Ω' ⊆ Ω) :
     HasLogHolderDecayOnWith α Ω' α_inf c := ⟨h.1, fun _ hx ↦ h.2 _ (hΩ hx)⟩
+
 /-- Increasing the constant preserves `HasLogHolderDecayOnWith`. -/
 theorem HasLogHolderDecayOnWith.mono_const {E : Type*} [SeminormedAddGroup E] {α : E → ℝ}
     {Ω : Set E} {α_inf c c' : ℝ} (h : HasLogHolderDecayOnWith α Ω α_inf c) (hc : c ≤ c') :
     HasLogHolderDecayOnWith α Ω α_inf c' :=
   ⟨h.1.trans hc, fun x hx ↦ (h.2 x hx).trans <| by
     gcongr; exact zero_le_one.trans (one_le_log_exp_one_add (norm_nonneg x))⟩
+
 /-- Unquantified decay condition deduced from `HasLogHolderDecayOnWith`. -/
 theorem HasLogHolderDecayOnWith.hasLogHolderDecayOn (h : HasLogHolderDecayOnWith α Ω α_inf c) :
     HasLogHolderDecayOn α Ω := ⟨α_inf, c, h⟩
+
 /-- Restricting `HasLogHolderDecayOn` to a subset. -/
 theorem HasLogHolderDecayOn.mono (h : HasLogHolderDecayOn α Ω) (hΩ : Ω' ⊆ Ω) :
     HasLogHolderDecayOn α Ω' := let ⟨α_inf, c, hc⟩ := h; ⟨α_inf, c, hc.mono hΩ⟩
+
 /-- Constant functions satisfy `HasLogHolderDecayOnWith`. -/
 theorem hasLogHolderDecayOnWith_const {E : Type*} [SeminormedAddGroup E] (a : ℝ) (Ω : Set E)
     {c : ℝ} (hc : 0 ≤ c) : HasLogHolderDecayOnWith (fun _ ↦ a) Ω a c :=
   ⟨hc, fun _ _ ↦ by
     rw [sub_self, abs_zero]
     exact div_nonneg hc (zero_le_one.trans (one_le_log_exp_one_add (norm_nonneg _)))⟩
+
 /-- Constant functions satisfy `HasLogHolderDecayOn`. -/
 theorem hasLogHolderDecayOn_const (a : ℝ) (Ω : Set E) : HasLogHolderDecayOn (fun _ ↦ a) Ω :=
   ⟨a, 0, le_rfl, fun _ _ ↦ by rw [sub_self, abs_zero, zero_div]⟩
@@ -216,90 +230,119 @@ variable {E : Type*} [NormedAddCommGroup E] {α p : E → ℝ} {Ω Ω' : Set E} 
 /-- Local $\log$-Hölder projection from `IsGloballyLogHolderOnWith`. -/
 theorem IsGloballyLogHolderOnWith.isLogHolderOnWith
     (h : IsGloballyLogHolderOnWith α Ω α_inf c) : IsLogHolderOnWith α Ω c := h.1
+
 /-- Decay projection from `IsGloballyLogHolderOnWith`. -/
 theorem IsGloballyLogHolderOnWith.hasLogHolderDecayOnWith
     (h : IsGloballyLogHolderOnWith α Ω α_inf c) : HasLogHolderDecayOnWith α Ω α_inf c := h.2
+
 /-- Nonnegativity of the constant in `IsGloballyLogHolderOnWith`. -/
 theorem IsGloballyLogHolderOnWith.nonneg (h : IsGloballyLogHolderOnWith α Ω α_inf c) : 0 ≤ c :=
   h.1.nonneg
+
 /-- Restricting `IsGloballyLogHolderOnWith` to a subset. -/
 theorem IsGloballyLogHolderOnWith.mono (h : IsGloballyLogHolderOnWith α Ω α_inf c)
     (hΩ : Ω' ⊆ Ω) : IsGloballyLogHolderOnWith α Ω' α_inf c := ⟨h.1.mono hΩ, h.2.mono hΩ⟩
+
 /-- Increasing the constant preserves `IsGloballyLogHolderOnWith`. -/
 theorem IsGloballyLogHolderOnWith.mono_const (h : IsGloballyLogHolderOnWith α Ω α_inf c)
     (hc : c ≤ c') : IsGloballyLogHolderOnWith α Ω α_inf c' :=
   ⟨h.1.mono_const hc, h.2.mono_const hc⟩
+
 /-- Unquantified global $\log$-Hölder continuity from `IsGloballyLogHolderOnWith`. -/
 theorem IsGloballyLogHolderOnWith.isGloballyLogHolderOn
     (h : IsGloballyLogHolderOnWith α Ω α_inf c) : IsGloballyLogHolderOn α Ω := ⟨α_inf, c, h⟩
+
 /-- Local $\log$-Hölder projection from `IsGloballyLogHolderOn`. -/
 theorem IsGloballyLogHolderOn.isLogHolderOn (h : IsGloballyLogHolderOn α Ω) :
     IsLogHolderOn α Ω := let ⟨_, _, hc⟩ := h; hc.isLogHolderOnWith.isLogHolderOn
+
 /-- Decay projection from `IsGloballyLogHolderOn`. -/
 theorem IsGloballyLogHolderOn.hasLogHolderDecayOn (h : IsGloballyLogHolderOn α Ω) :
     HasLogHolderDecayOn α Ω := let ⟨_, _, hc⟩ := h; hc.hasLogHolderDecayOnWith.hasLogHolderDecayOn
+
 /-- Restricting `IsGloballyLogHolderOn` to a subset. -/
 theorem IsGloballyLogHolderOn.mono (h : IsGloballyLogHolderOn α Ω) (hΩ : Ω' ⊆ Ω) :
     IsGloballyLogHolderOn α Ω' := let ⟨α_inf, c, hc⟩ := h; ⟨α_inf, c, hc.mono hΩ⟩
+
 /-- Constant functions satisfy `IsGloballyLogHolderOnWith`. -/
 theorem isGloballyLogHolderOnWith_const (a : ℝ) (Ω : Set E) {c : ℝ} (hc : 0 ≤ c) :
     IsGloballyLogHolderOnWith (fun _ ↦ a) Ω a c :=
   ⟨isLogHolderOnWith_const a Ω hc, hasLogHolderDecayOnWith_const a Ω hc⟩
+
 /-- Constant functions are globally $\log$-Hölder continuous on every set. -/
 theorem isGloballyLogHolderOn_const (a : ℝ) (Ω : Set E) :
     IsGloballyLogHolderOn (fun _ ↦ a) Ω := ⟨a, 0, isGloballyLogHolderOnWith_const a Ω le_rfl⟩
+
 /-- Lower bound `1 ≤ p x` on `Ω` from `MemPLogOnWith`. -/
 theorem MemPLogOnWith.one_le (h : MemPLogOnWith p Ω p_inf_inv c) {x : E} (hx : x ∈ Ω) :
     1 ≤ p x := h.1 x hx
+
 /-- Global $\log$-Hölder projection for `x ↦ (p x)⁻¹` from `MemPLogOnWith`. -/
 theorem MemPLogOnWith.isGloballyLogHolderOnWith (h : MemPLogOnWith p Ω p_inf_inv c) :
     IsGloballyLogHolderOnWith (fun x ↦ (p x)⁻¹) Ω p_inf_inv c := h.2
+
 /-- Local $\log$-Hölder projection for `x ↦ (p x)⁻¹` from `MemPLogOnWith`. -/
 theorem MemPLogOnWith.isLogHolderOnWith (h : MemPLogOnWith p Ω p_inf_inv c) :
     IsLogHolderOnWith (fun x ↦ (p x)⁻¹) Ω c := h.2.1
+
 /-- Decay projection for `x ↦ (p x)⁻¹` from `MemPLogOnWith`. -/
 theorem MemPLogOnWith.hasLogHolderDecayOnWith (h : MemPLogOnWith p Ω p_inf_inv c) :
     HasLogHolderDecayOnWith (fun x ↦ (p x)⁻¹) Ω p_inf_inv c := h.2.2
+
 /-- Nonnegativity of the constant in `MemPLogOnWith`. -/
 theorem MemPLogOnWith.nonneg (h : MemPLogOnWith p Ω p_inf_inv c) : 0 ≤ c := h.2.nonneg
+
 /-- Restricting `MemPLogOnWith` to a subset. -/
 theorem MemPLogOnWith.mono (h : MemPLogOnWith p Ω p_inf_inv c) (hΩ : Ω' ⊆ Ω) :
     MemPLogOnWith p Ω' p_inf_inv c := ⟨fun x hx ↦ h.1 x (hΩ hx), h.2.mono hΩ⟩
+
 /-- Increasing the constant preserves `MemPLogOnWith`. -/
 theorem MemPLogOnWith.mono_const (h : MemPLogOnWith p Ω p_inf_inv c) (hc : c ≤ c') :
     MemPLogOnWith p Ω p_inf_inv c' := ⟨h.1, h.2.mono_const hc⟩
+
 /-- Unquantified membership `MemPLogOn p Ω` from `MemPLogOnWith`. -/
 theorem MemPLogOnWith.memPLogOn (h : MemPLogOnWith p Ω p_inf_inv c) : MemPLogOn p Ω :=
   ⟨p_inf_inv, c, h⟩
+
 /-- Global membership `MemPLog p` from `MemPLogOnWith` on `Set.univ`. -/
 theorem MemPLogOnWith.memPLog (h : MemPLogOnWith p univ p_inf_inv c) : MemPLog p := h.memPLogOn
+
 /-- Lower bound `1 ≤ p x` on `Ω` from `MemPLogOn`. -/
 theorem MemPLogOn.one_le (h : MemPLogOn p Ω) {x : E} (hx : x ∈ Ω) : 1 ≤ p x :=
   let ⟨_, _, hc⟩ := h; hc.one_le hx
+
 /-- Global $\log$-Hölder projection from `MemPLogOn`. -/
 theorem MemPLogOn.isGloballyLogHolderOn (h : MemPLogOn p Ω) :
     IsGloballyLogHolderOn (fun x ↦ (p x)⁻¹) Ω :=
   let ⟨_, _, hc⟩ := h; hc.isGloballyLogHolderOnWith.isGloballyLogHolderOn
+
 /-- Local $\log$-Hölder projection from `MemPLogOn`. -/
 theorem MemPLogOn.isLogHolderOn (h : MemPLogOn p Ω) : IsLogHolderOn (fun x ↦ (p x)⁻¹) Ω :=
   h.isGloballyLogHolderOn.isLogHolderOn
+
 /-- Decay projection from `MemPLogOn`. -/
 theorem MemPLogOn.hasLogHolderDecayOn (h : MemPLogOn p Ω) :
     HasLogHolderDecayOn (fun x ↦ (p x)⁻¹) Ω := h.isGloballyLogHolderOn.hasLogHolderDecayOn
+
 /-- Restricting `MemPLogOn` to a subset. -/
 theorem MemPLogOn.mono (h : MemPLogOn p Ω) (hΩ : Ω' ⊆ Ω) : MemPLogOn p Ω' :=
   let ⟨p_inf_inv, c, hc⟩ := h; ⟨p_inf_inv, c, hc.mono hΩ⟩
+
 /-- Pointwise lower bound `1 ≤ p x` from `MemPLog`. -/
 theorem MemPLog.one_le (h : MemPLog p) (x : E) : 1 ≤ p x := MemPLogOn.one_le h (mem_univ x)
+
 /-- Restricting `MemPLog` to any subset `Ω`. -/
 theorem MemPLog.memPLogOn (h : MemPLog p) (Ω : Set E) : MemPLogOn p Ω :=
   MemPLogOn.mono h (subset_univ Ω)
+
 /-- Global $\log$-Hölder projection from `MemPLog`. -/
 theorem MemPLog.isGloballyLogHolderOn (h : MemPLog p) :
     IsGloballyLogHolderOn (fun x ↦ (p x)⁻¹) univ := MemPLogOn.isGloballyLogHolderOn h
+
 /-- Constant exponents `a ≥ 1` belong to `MemPLogOnWith`. -/
 theorem memPLogOnWith_const {a : ℝ} (ha : 1 ≤ a) (Ω : Set E) {c : ℝ} (hc : 0 ≤ c) :
     MemPLogOnWith (fun _ ↦ a) Ω a⁻¹ c := ⟨fun _ _ ↦ ha, isGloballyLogHolderOnWith_const a⁻¹ Ω hc⟩
+
 /-- Constant exponents `a ≥ 1` belong to `\mathcal{P}^{\log}`. -/
 theorem memPLog_const {a : ℝ} (ha : 1 ≤ a) : MemPLog (fun _ : E ↦ a) :=
   ⟨a⁻¹, 0, memPLogOnWith_const ha univ le_rfl⟩
@@ -337,20 +380,24 @@ theorem IsLogHolderOnWith.uniformContinuousOn {E : Type*} [MetricSpace E]
 theorem IsLogHolderOn.uniformContinuousOn {E : Type*} [MetricSpace E]
     {α : E → ℝ} {Ω : Set E} (h : IsLogHolderOn α Ω) : UniformContinuousOn α Ω :=
   let ⟨_, hc⟩ := h; hc.uniformContinuousOn
+
 /-- Local $\log$-Hölder continuity implies continuity on `Ω`. -/
 theorem IsLogHolderOnWith.continuousOn {E : Type*} [MetricSpace E]
     {α : E → ℝ} {Ω : Set E} {c : ℝ} (h : IsLogHolderOnWith α Ω c) : ContinuousOn α Ω :=
   h.uniformContinuousOn.continuousOn
+
 /-- Exponents satisfying `MemPLogOnWith` are continuous on `Ω`. -/
 theorem MemPLogOnWith.continuousOn {E : Type*} [NormedAddCommGroup E]
     {p : E → ℝ} {Ω : Set E} {p_inf_inv c : ℝ} (h : MemPLogOnWith p Ω p_inf_inv c) :
     ContinuousOn p Ω :=
   ((h.isLogHolderOnWith.continuousOn).inv₀ fun x hx ↦
     inv_ne_zero (by linarith [h.one_le hx])).congr fun x _ ↦ (inv_inv (p x)).symm
+
 /-- Exponents satisfying `MemPLogOn` are continuous on `Ω`. -/
 theorem MemPLogOn.continuousOn {E : Type*} [NormedAddCommGroup E]
     {p : E → ℝ} {Ω : Set E} (h : MemPLogOn p Ω) : ContinuousOn p Ω :=
   let ⟨_, _, hc⟩ := h; hc.continuousOn
+
 /-- Exponents in `\mathcal{P}^{\log}(E)` are continuous everywhere on `E`. -/
 theorem MemPLog.continuous {E : Type*} [NormedAddCommGroup E] {p : E → ℝ} (h : MemPLog p) :
     Continuous p := continuousOn_univ.1 (MemPLogOn.continuousOn h)

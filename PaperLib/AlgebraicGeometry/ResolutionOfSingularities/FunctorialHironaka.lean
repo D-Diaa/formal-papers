@@ -11,36 +11,22 @@ import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.GeometricallyReduced
 
 /-!
-# Canonical Smooth-Functorial Strong Resolution, Equivariance, and Embedded Desingularization
+# Equivariance Machinery and Base Cases for Functorial Strong Resolution
 
-This module develops (under standard Lean axioms) lift-uniqueness and group-action equivariance
-machinery for strong
-resolutions of singularities, declares the canonical characteristic-zero `megatheorem` pillars for
-smooth-functorial strong resolution (`AlgebraicGeometry.hironaka_functorialStrongResolution`) and
-embedded desingularization (`AlgebraicGeometry.hironaka_embeddedDesingularization`), derives their
-standard `@[megatheorem_corollary]` consequences (group-automorphism equivariance, smooth
-group-scheme equivariance, smooth pullback and base-field compatibility, and smooth embedded strict
-transforms), and proves unconditional (under standard Lean axioms) base-case witnesses and sharpness
-counterexamples.
+This module develops lift-uniqueness, action-smoothness, and group-action equivariance machinery for
+strong resolutions of singularities, and establishes base-case witnesses and hypothesis-sharpness
+counterexamples for equivariant strong resolution and embedded desingularization.
 
 ## Main declarations
 
-* Under standard Lean axioms, lift uniqueness, action smoothness, and equivariance:
+* Action shear automorphism, lift uniqueness, action smoothness, and equivariance lifting:
   `CategoryTheory.GrpObj.actionShearIso`, `AlgebraicGeometry.smooth_over_tensorObj_snd`,
   `AlgebraicGeometry.smooth_smul_left`, `AlgebraicGeometry.smooth_mul_left`,
   `AlgebraicGeometry.eq_of_comp_eq_of_isIso_morphismRestrict`,
   `AlgebraicGeometry.IsStrongResolution.eq_of_comp_eq_of_dense_preimage_regularLocus`,
   `AlgebraicGeometry.existsUnique_autHom_of_isStrongResolution`,
   `AlgebraicGeometry.existsUnique_modObj_of_isStrongResolution`.
-* Canonical characteristic-zero `megatheorem` pillars and `@[megatheorem_corollary]` consequences:
-  `AlgebraicGeometry.hironaka_functorialStrongResolution`,
-  `AlgebraicGeometry.exists_equivariant_strongResolution_of_groupHom`,
-  `AlgebraicGeometry.exists_equivariant_strongResolution_of_grpObj`,
-  `AlgebraicGeometry.exists_strongResolution_smooth_isPullback`,
-  `AlgebraicGeometry.exists_strongResolution_baseChange_isPullback`,
-  `AlgebraicGeometry.hironaka_embeddedDesingularization`,
-  `AlgebraicGeometry.exists_embeddedDesingularization_smooth_strictTransform_of_charZero`.
-* Base-case (under standard Lean axioms) witnesses and sharpness counterexamples:
+* Base-case witnesses and sharpness counterexamples:
   `AlgebraicGeometry.exists_equivariant_strongResolution_specRat`,
   `AlgebraicGeometry.exists_equivariant_strongResolution_affineLineRat`,
   `AlgebraicGeometry.not_admitsStrongResolution_spec_trivSqZeroExtRat`,
@@ -438,13 +424,13 @@ theorem existsUnique_modObj_of_isStrongResolution (k : Type u) [Field k] [Perfec
 
 end EquivarianceMachinery
 
-/-! ### 3. Canonical Smooth-Functorial Strong Resolution Megatheorem and Corollaries -/
+/-! ### 3. Functorial Strong Resolution (empty section) -/
 
 section FunctorialStrongResolution
 
 end FunctorialStrongResolution
 
-/-! ### 4. Hironaka's Embedded Desingularization Megatheorem and Corollary -/
+/-! ### 4. Embedded Desingularization (empty section) -/
 
 section EmbeddedDesingularization
 
@@ -579,8 +565,8 @@ private lemma exists_embeddedDesingularization_of_smooth (k : Type u) [Field k]
     by simp [Scheme.Hom.exceptionalLocus_eq_empty_of_isIso, dense_univ]⟩
 
 /-- **Embedded desingularization base case 1 (`I = ⊤` on `Spec (.of ℚ)`)**: the empty closed
-subscheme `V(⊤) ↪ Spec (.of ℚ)` satisfies all hypotheses and conclusions of
-`hironaka_embeddedDesingularization` unconditionally under standard Lean axioms with `π = 𝟙`. -/
+subscheme `V(⊤) ↪ Spec (.of ℚ)` admits an embedded desingularization (with `π = 𝟙`) by a trivial
+blowup tower with normal-crossings exceptional divisor and smooth strict transform. -/
 theorem exists_embeddedDesingularization_top_specRat :
     let W : Scheme.{0} := Spec (.of ℚ)
     let _ : W.Over (Spec (.of ℚ)) := ⟨𝟙 W⟩
@@ -659,9 +645,8 @@ private noncomputable def affinePlanePrincipalSubschemeIsoSpec (f : MvPolynomial
   exact I.subscheme.isoSpec ≪≫ Scheme.Spec.mapIso ((eQuot₁.trans eQuot₂).toCommRingCatIso.op)
 
 /-- **Embedded desingularization base case 2 (smooth hyperplane `V(X₁) ↪ 𝔸²_ℚ`)**: the coordinate
-line `I = (X₁)` in `𝔸²_ℚ` cuts out a nontrivial smooth reduced closed subscheme satisfying all
-hypotheses and conclusions of `hironaka_embeddedDesingularization` under standard Lean axioms (`π
-= 𝟙`). -/
+line `I = (X₁)` in `𝔸²_ℚ` cuts out a nontrivial smooth reduced closed subscheme admitting an
+embedded desingularization (with `π = 𝟙`) by a trivial blowup tower. -/
 theorem exists_embeddedDesingularization_hyperplane_affinePlaneRat :
     let W : Scheme.{0} := Spec (.of (MvPolynomial (Fin 2) ℚ))
     let I : W.IdealSheafData := affinePlanePrincipalIdealSheafRat (MvPolynomial.X 1)

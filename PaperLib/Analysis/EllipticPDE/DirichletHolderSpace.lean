@@ -311,29 +311,41 @@ theorem norm_hess_le (u : DirichletC2AlphaSpace α hU) : ‖u.hess‖ ≤ ‖u�
   rw [norm_eq_max]; exact (le_max_right _ _).trans (le_max_right _ _)
 
 @[simp] theorem value_zero : (0 : DirichletC2AlphaSpace α hU).value = 0 := by rfl
+
 @[simp] theorem value_add (u v : DirichletC2AlphaSpace α hU) :
     (u + v).value = u.value + v.value := by rfl
+
 @[simp] theorem value_sub (u v : DirichletC2AlphaSpace α hU) :
     (u - v).value = u.value - v.value := by rfl
+
 @[simp] theorem value_neg (u : DirichletC2AlphaSpace α hU) : (-u).value = -u.value := by rfl
+
 @[simp] theorem value_smul (c : ℝ) (u : DirichletC2AlphaSpace α hU) :
     (c • u).value = c • u.value := by rfl
 
 @[simp] theorem grad_zero : (0 : DirichletC2AlphaSpace α hU).grad = 0 := by rfl
+
 @[simp] theorem grad_add (u v : DirichletC2AlphaSpace α hU) :
     (u + v).grad = u.grad + v.grad := by rfl
+
 @[simp] theorem grad_sub (u v : DirichletC2AlphaSpace α hU) :
     (u - v).grad = u.grad - v.grad := by rfl
+
 @[simp] theorem grad_neg (u : DirichletC2AlphaSpace α hU) : (-u).grad = -u.grad := by rfl
+
 @[simp] theorem grad_smul (c : ℝ) (u : DirichletC2AlphaSpace α hU) :
     (c • u).grad = c • u.grad := by rfl
 
 @[simp] theorem hess_zero : (0 : DirichletC2AlphaSpace α hU).hess = 0 := by rfl
+
 @[simp] theorem hess_add (u v : DirichletC2AlphaSpace α hU) :
     (u + v).hess = u.hess + v.hess := by rfl
+
 @[simp] theorem hess_sub (u v : DirichletC2AlphaSpace α hU) :
     (u - v).hess = u.hess - v.hess := by rfl
+
 @[simp] theorem hess_neg (u : DirichletC2AlphaSpace α hU) : (-u).hess = -u.hess := by rfl
+
 @[simp] theorem hess_smul (c : ℝ) (u : DirichletC2AlphaSpace α hU) :
     (c • u).hess = c • u.hess := by rfl
 

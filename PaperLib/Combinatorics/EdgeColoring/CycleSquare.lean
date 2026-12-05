@@ -193,9 +193,11 @@ private lemma fin_add_val {N c : ℕ} (hc : c < N) (u : Fin N) {d : Fin N}
 private lemma fin_add_one_val {N : ℕ} [NeZero N] (hN : 2 ≤ N) (u : Fin N) :
     (u + 1).val = if u.val + 1 < N then u.val + 1 else u.val + 1 - N :=
   fin_add_val (by omega) u (by change 1 % N = 1; exact Nat.mod_eq_of_lt (by omega))
+
 private lemma fin_add_two_val {N : ℕ} [NeZero N] (hN : 3 ≤ N) (u : Fin N) :
     (u + 2).val = if u.val + 2 < N then u.val + 2 else u.val + 2 - N :=
   fin_add_val (by omega) u (by change 2 % N = 2; exact Nat.mod_eq_of_lt (by omega))
+
 private lemma fin_add_three_val {N : ℕ} [NeZero N] (hN : 4 ≤ N) (u : Fin N) :
     (u + 3).val = if u.val + 3 < N then u.val + 3 else u.val + 3 - N :=
   fin_add_val (by omega) u (by change 3 % N = 3; exact Nat.mod_eq_of_lt (by omega))
@@ -205,11 +207,13 @@ private lemma fin_add_one_add_one {N : ℕ} [NeZero N] (hN : 3 ≤ N) (u : Fin N
   apply Fin.ext; have := u.isLt
   rw [fin_add_one_val (by omega), fin_add_one_val (by omega), fin_add_two_val hN]
   split_ifs <;> omega
+
 private lemma fin_add_two_add_one {N : ℕ} [NeZero N] (hN : 4 ≤ N) (u : Fin N) :
     u + 2 + 1 = u + 3 := by
   apply Fin.ext; have := u.isLt
   rw [fin_add_one_val (by omega), fin_add_two_val (by omega), fin_add_three_val hN]
   split_ifs <;> omega
+
 private lemma fin_add_one_add_two {N : ℕ} [NeZero N] (hN : 4 ≤ N) (u : Fin N) :
     u + 1 + 2 = u + 3 := by
   rw [← fin_add_one_add_one (by omega) (u + 1), fin_add_one_add_one (by omega) u,
@@ -234,9 +238,11 @@ private lemma cycleGraph_adj_iff_add_one {N : ℕ} [NeZero N] (hN : 3 ≤ N) (u 
   ⟨TauCeti.eq_add_one_or_eq_add_one_of_cycleGraph_adj, fun h ↦
     h.elim (fun hv ↦ hv ▸ TauCeti.cycleGraph_adj_add_one hN u)
       (fun hu ↦ (hu ▸ TauCeti.cycleGraph_adj_add_one hN v).symm)⟩
+
 private lemma square_cycleGraph_adj_add_one {N : ℕ} [NeZero N] (hN : 3 ≤ N) (u : Fin N) :
     ((cycleGraph N).square).Adj u (u + 1) :=
   (cycleGraph N).le_square (TauCeti.cycleGraph_adj_add_one hN u)
+
 private lemma square_cycleGraph_adj_add_two {N : ℕ} [NeZero N] (hN : 3 ≤ N) (u : Fin N) :
     ((cycleGraph N).square).Adj u (u + 2) := by
   have hne : u ≠ u + 2 := fun h ↦ by
@@ -265,22 +271,26 @@ private lemma square_cycleGraph_adj_iff {N : ℕ} [NeZero N] (hN : 5 ≤ N) (u v
     · exact (square_cycleGraph_adj_add_two (by omega) v).symm
 
 private def orderedPair {N : ℕ} (a b : Fin N) : Fin N × Fin N := if a < b then (a, b) else (b, a)
+
 private lemma orderedPair_comm {N : ℕ} (a b : Fin N) : orderedPair a b = orderedPair b a := by
   dsimp only [orderedPair]; rcases lt_trichotomy a b with hab | rfl | hba
   · rw [ite_eq_left hab, ite_eq_right (asymm hab)]
   · simp
   · rw [ite_eq_right (asymm hba), ite_eq_left hba]
+
 private lemma orderedPair_lt {N : ℕ} {a b : Fin N} (hne : a ≠ b) :
     (orderedPair a b).1 < (orderedPair a b).2 := by
   dsimp only [orderedPair]
   rcases lt_or_gt_of_ne hne with hab | hba <;> [rw [ite_eq_left hab]; rw [ite_eq_right (asymm hba)]]
   exacts [hab, hba]
+
 private lemma orderedPair_eq_iff {N : ℕ} (a b c d : Fin N) :
     orderedPair a b = orderedPair c d ↔ (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.elim (fun ⟨h1, h2⟩ ↦ by rw [h1, h2])
     fun ⟨h1, h2⟩ ↦ by rw [h1, h2, orderedPair_comm]⟩
   dsimp only [orderedPair] at h
   split_ifs at h with h1 h2 h2 <;> obtain ⟨rfl, rfl⟩ := Prod.mk.inj h <;> tauto
+
 private def stepToEdge {N : ℕ} [NeZero N] : Fin N ⊕ Fin N → Fin N × Fin N
   | Sum.inl i => orderedPair i (i + 1)
   | Sum.inr i => orderedPair i (i + 2)
@@ -387,6 +397,7 @@ private lemma prod_orderedPair_add_one {N : ℕ} [NeZero N] {R : Type*} [CommRin
   simp_rw [sub_orderedPair_eq, hlt, Finset.prod_mul_distrib]
   rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ last), ite_eq_left rfl,
     Finset.prod_eq_one fun i hi ↦ ite_eq_right (Finset.ne_of_mem_erase hi), mul_one, neg_one_mul]
+
 private lemma prod_orderedPair_add_two {N : ℕ} [NeZero N] {R : Type*} [CommRing R]
     (hN : 5 ≤ N) (x : Fin N → R) :
     (∏ i : Fin N, (x (orderedPair i (i + 2)).1 - x (orderedPair i (i + 2)).2)) =
@@ -411,6 +422,7 @@ private lemma prod_orderedPair_add_two {N : ℕ} [NeZero N] {R : Type*} [CommRin
     · obtain ⟨hib, hia⟩ := Finset.mem_erase.mp hi
       have hia' := Finset.ne_of_mem_erase hia; exact ite_eq_right (by tauto)
   rw [hsign, one_mul]
+
 private lemma eval_map_graphPolynomial_square_cycleGraph {N : ℕ} [NeZero N] {R : Type*}
     [CommRing R] (hN : 5 ≤ N) (x : Fin N → R) :
     MvPolynomial.eval x
@@ -421,10 +433,12 @@ private lemma eval_map_graphPolynomial_square_cycleGraph {N : ℕ} [NeZero N] {R
   dsimp only [stepToEdge]
   rw [prod_orderedPair_add_one (by omega) x, prod_orderedPair_add_two hN x, neg_mul,
     Finset.prod_mul_distrib]
+
 private lemma fin_three_fourth_eq (a b c d : Fin 3)
     (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) : d = a := by
   have := a.isLt; have := b.isLt; have := c.isLt; have := d.isLt
   simp only [ne_eq, Fin.ext_iff] at hab hbc hac hbd hcd ⊢; omega
+
 private lemma square_cycleGraph_period_three {N : ℕ} [NeZero N] {α : Type*} (hN : 4 ≤ N)
     (e : α ≃ Fin 3) {f : Fin N → α}
     (hadj : ∀ u v : Fin N, ((cycleGraph N).square).Adj u v → f u ≠ f v) (u : Fin N) :
@@ -437,6 +451,7 @@ private lemma square_cycleGraph_period_three {N : ℕ} [NeZero N] {α : Type*} (
     (e.injective.ne (hadj u (u + 2) (square_cycleGraph_adj_add_two (by omega) u)))
     (e.injective.ne (hadj _ _ (h13 ▸ square_cycleGraph_adj_add_two (by omega) (u + 1))))
     (e.injective.ne (hadj _ _ (h23 ▸ square_cycleGraph_adj_add_one (by omega) (u + 2)))))
+
 private lemma apply_eq_mod_three_of_period_three {N : ℕ} [NeZero N] {α : Type*} (hN : 4 ≤ N)
     {f : Fin N → α} (hper : ∀ u : Fin N, f (u + 3) = f u) (i : Fin N) :
     f i = f ⟨i.val % 3, by omega⟩ := by
@@ -455,16 +470,20 @@ private lemma apply_eq_mod_three_of_period_three {N : ℕ} [NeZero N] {α : Type
 
 private instance instNoZeroDivisorsZModSeven : NoZeroDivisors (ZMod 7) where
   eq_zero_or_eq_zero_of_mul_eq_zero := by decide
+
 private def cubeRootsZModSeven : Finset (ZMod 7) := {1, 2, 4}
+
 private lemma cubeRootsZModSeven_pow_sum (e : Fin 6) :
     (∑ a ∈ cubeRootsZModSeven, a ^ e.val) = if e.val = 0 ∨ e.val = 3 then 3 else 0 := by
   revert e; decide
+
 private lemma cubeRootsZModSeven_triple_prod (g : Fin 3 → cubeRootsZModSeven)
     (h01 : g 0 ≠ g 1) (h02 : g 0 ≠ g 2) (h12 : g 1 ≠ g 2) :
     (∏ c : Fin 3, (g c : ZMod 7)) = 1 ∧
       (∏ c : Fin 3, (((g c : ZMod 7) - (g (c + 1) : ZMod 7)) *
         ((g c : ZMod 7) - (g (c + 2) : ZMod 7)))) = -1 := by
   revert g h01 h02 h12; decide
+
 private lemma cubeRootsZModSeven_goodTriples_card :
     ((Finset.univ : Finset (Fin 3 → cubeRootsZModSeven)).filter
       (fun g ↦ g 0 ≠ g 1 ∧ g 0 ≠ g 2 ∧ g 1 ≠ g 2)).card = 6 := by decide
@@ -522,11 +541,13 @@ private def finMulThreeEquiv (k : ℕ) : Fin k × Fin 3 ≃ Fin (3 * k) where
     rcases p with ⟨r, c⟩; have := r.isLt; have := c.isLt
     exact Prod.ext (Fin.ext (by dsimp; omega)) (Fin.ext (by dsimp; omega))
   right_inv i := Fin.ext (by dsimp; omega)
+
 private lemma prod_fin_three_mul_of_periodic {k : ℕ} {M : Type*} [CommMonoid M]
     (F : Fin (3 * k) → M) (G : Fin 3 → M)
     (hFG : ∀ (r : Fin k) (c : Fin 3), F (finMulThreeEquiv k (r, c)) = G c) :
     (∏ i : Fin (3 * k), F i) = (∏ c : Fin 3, G c) ^ k := by
   rw [← Equiv.prod_comp (finMulThreeEquiv k), Fintype.prod_prod_type]; simp [hFG]
+
 private lemma eval_periodic_triple {k : ℕ} (hk : 2 ≤ k) (g : Fin 3 → cubeRootsZModSeven)
     (h01 : g 0 ≠ g 1) (h02 : g 0 ≠ g 2) (h12 : g 1 ≠ g 2) :
     let x : Fin (3 * k) → ZMod 7 := fun i ↦ (g ⟨i.val % 3, Nat.mod_lt _ (by omega)⟩ : ZMod 7)
@@ -657,9 +678,11 @@ section TotalGraphCycle
 
 private def cycleEdgeIdxAux {m : ℕ} (u v : Fin m) : Fin m :=
   if (max u v).val - (min u v).val = 1 then min u v else max u v
+
 private def cycleEdgeIndex {m : ℕ} (e : (cycleGraph m).edgeSet) : Fin m :=
   Sym2.lift ⟨cycleEdgeIdxAux, fun u v ↦ by dsimp only [cycleEdgeIdxAux]; rw [max_comm, min_comm]⟩
     e.1
+
 private lemma cycleEdgeIdxAux_add_one {m : ℕ} [NeZero m] (hm : 3 ≤ m) (i : Fin m) :
     cycleEdgeIdxAux i (i + 1) = i := by
   have := i.isLt; dsimp only [cycleEdgeIdxAux]
@@ -670,6 +693,7 @@ private lemma cycleEdgeIdxAux_add_one {m : ℕ} [NeZero m] (hm : 3 ≤ m) (i : F
   · have hle : i + 1 ≤ i := by rw [Fin.le_def, fin_add_one_val (by omega), ite_eq_right hlt]; omega
     rw [min_eq_right hle, max_eq_left hle, fin_add_one_val (by omega), ite_eq_right hlt,
       ite_eq_right (by omega)]
+
 private lemma edgeSet_eq_mk_cycleEdgeIndex {m : ℕ} [NeZero m] (hm : 3 ≤ m)
     (e : (cycleGraph m).edgeSet) :
     e = ⟨s(cycleEdgeIndex e, cycleEdgeIndex e + 1),
@@ -682,6 +706,7 @@ private lemma edgeSet_eq_mk_cycleEdgeIndex {m : ℕ} [NeZero m] (hm : 3 ≤ m)
   · simp only [cycleEdgeIndex, (Sym2.eq_swap : s(v + 1, v) = s(v, v + 1))]
     change s(v, v + 1) = s(cycleEdgeIdxAux v (v + 1), cycleEdgeIdxAux v (v + 1) + 1)
     rw [cycleEdgeIdxAux_add_one hm v]
+
 private lemma same_parity_square_adj {m : ℕ} [NeZero m] [NeZero (2 * m)] (hm : 3 ≤ m)
     (a b : Fin m) (r : ℕ) (hr : r ≤ 1) :
     ((cycleGraph (2 * m)).square).Adj ⟨2 * a.val + r, by have := a.isLt; omega⟩
@@ -697,6 +722,7 @@ private lemma same_parity_square_adj {m : ℕ} [NeZero m] [NeZero (2 * m)] (hm :
     rw [Fin.ext_iff, Fin.ext_iff, fin_add_two_val (by omega), fin_add_one_val (by omega)]
     dsimp only; split_ifs <;> omega
   simp only [hn1, hn2, false_or, hd a b, hd b a]
+
 private lemma even_odd_square_adj {m : ℕ} [NeZero m] [NeZero (2 * m)] (hm : 3 ≤ m)
     (a b : Fin m) :
     ((cycleGraph (2 * m)).square).Adj ⟨2 * a.val, by have := a.isLt; omega⟩
@@ -712,9 +738,11 @@ private lemma even_odd_square_adj {m : ℕ} [NeZero m] [NeZero (2 * m)] (hm : 3 
     rw [Fin.ext_iff, Fin.ext_iff, fin_add_one_val (by omega), fin_add_one_val (by omega)]
     dsimp only; split_ifs <;> omega
   simp only [hn3, hn4, or_false, h1, h2]
+
 private def totalGraphCycleToSquare {m : ℕ} : Fin m ⊕ (cycleGraph m).edgeSet → Fin (2 * m)
   | Sum.inl v => ⟨2 * v.val, by have := v.isLt; omega⟩
   | Sum.inr e => ⟨2 * (cycleEdgeIndex e).val + 1, by have := (cycleEdgeIndex e).isLt; omega⟩
+
 private def totalGraphCycleFromSquare {m : ℕ} [NeZero m] (hm : 3 ≤ m)
     (j : Fin (2 * m)) : Fin m ⊕ (cycleGraph m).edgeSet :=
   if j.val % 2 = 0 then Sum.inl ⟨j.val / 2, by have := j.isLt; omega⟩

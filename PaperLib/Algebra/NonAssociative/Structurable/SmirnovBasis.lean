@@ -165,8 +165,10 @@ instance instDecidableEqP21 : DecidableEq P21 :=
 
 /-- First $7$-element slice of `P21`. -/
 def p21A : List P21 := [.p01, .p02, .p03, .p04, .p05, .p06, .p12]
+
 /-- Second $7$-element slice of `P21`. -/
 def p21B : List P21 := [.p13, .p14, .p15, .p16, .p23, .p24, .p25]
+
 /-- Third $7$-element slice of `P21`. -/
 def p21C : List P21 := [.p26, .p34, .p35, .p36, .p45, .p46, .p56]
 
@@ -282,8 +284,11 @@ def band2 : Bool → Bool → Bool
   | false, _ => false
 
 @[simp] theorem bnot2_eq (b : Bool) : bnot2 b = !b := by cases b <;> rfl
+
 @[simp] theorem bxnor_true_left (b : Bool) : bxnor true b = b := rfl
+
 @[simp] theorem bxnor_false_left (b : Bool) : bxnor false b = !b := by cases b <;> rfl
+
 @[simp] theorem band2_eq (a b : Bool) : band2 a b = (a && b) := by cases a <;> rfl
 
 /-- Unboxed linear combination of at most $3$ signed integral basis elements of `B35`. -/
@@ -305,7 +310,9 @@ def starSign : B35 → Bool
   | .o _ => true
 
 @[simp] theorem starSign_s (a : B7) : starSign (.s a) = false := rfl
+
 @[simp] theorem starSign_d (a : B7) : starSign (.d a) = true := rfl
+
 @[simp] theorem starSign_o (p : P21) : starSign (.o p) = true := rfl
 
 /-- Scaled product $2 (b_1 b_2)$ of two basis elements in `SmirnovAlgebra`. -/
@@ -503,11 +510,16 @@ def ModelZ.zsmul (c : ℤ) (x : ModelZ) : ModelZ :=
   ⟨fun p q ↦ Int.mul c (x.h p q), fun r ↦ Int.mul c (x.s r)⟩
 
 @[simp] theorem ModelZ.zero_h (p q : B7) : ModelZ.zero.h p q = 0 := rfl
+
 @[simp] theorem ModelZ.zero_s (r : B7) : ModelZ.zero.s r = 0 := rfl
+
 @[simp] theorem ModelZ.add_h (x y : ModelZ) (p q : B7) : (x.add y).h p q = x.h p q + y.h p q := rfl
+
 @[simp] theorem ModelZ.add_s (x y : ModelZ) (r : B7) : (x.add y).s r = x.s r + y.s r := rfl
+
 @[simp] theorem ModelZ.zsmul_h (c : ℤ) (x : ModelZ) (p q : B7) :
     (x.zsmul c).h p q = c * x.h p q := rfl
+
 @[simp] theorem ModelZ.zsmul_s (c : ℤ) (x : ModelZ) (r : B7) : (x.zsmul c).s r = c * x.s r := rfl
 
 /-- Integer coordinate model of a single basis element `b : B35`. -/
@@ -526,20 +538,25 @@ private theorem cond_decide {α : Type*} (P : Prop) [Decidable P] (x y : α) :
   by_cases h : P <;> simp [h]
 
 @[simp] theorem basisModelZ_s_h (a p q : B7) : (basisModelZ (.s a)).h p q = 0 := rfl
+
 @[simp] theorem basisModelZ_s_s (a r : B7) :
     (basisModelZ (.s a)).s r = if r = a then 1 else 0 := by
   change cond (b7Beq r a) (1 : ℤ) 0 = _; rw [b7Beq_eq_decide, cond_decide]
+
 @[simp] theorem basisModelZ_d_h (a p q : B7) :
     (basisModelZ (.d a)).h p q = if p = a ∧ q = a then 1 else 0 := by
   change cond (band2 (b7Beq p a) (b7Beq q a)) (1 : ℤ) 0 = _
   rw [b7Beq_eq_decide, b7Beq_eq_decide, band2_decide, cond_decide]
+
 @[simp] theorem basisModelZ_d_s (a r : B7) : (basisModelZ (.d a)).s r = 0 := rfl
+
 @[simp] theorem basisModelZ_o_h (u : P21) (p q : B7) :
     (basisModelZ (.o u)).h p q = (if p = u.fst ∧ q = u.snd then 1 else 0) +
       (if p = u.snd ∧ q = u.fst then 1 else 0) := by
   change cond (band2 (b7Beq p u.fst) (b7Beq q u.snd)) (1 : ℤ) 0 +
     cond (band2 (b7Beq p u.snd) (b7Beq q u.fst)) (1 : ℤ) 0 = _
   simp only [b7Beq_eq_decide, band2_decide, cond_decide]
+
 @[simp] theorem basisModelZ_o_s (u : P21) (r : B7) : (basisModelZ (.o u)).s r = 0 := rfl
 
 /-- Integer evaluation of a single signed term `(sgn, m, b)`. -/
@@ -560,10 +577,13 @@ def evalCombZ : Comb → ModelZ
       ((evalTermZ s1 m1 b1).add (evalTermZ s2 m2 b2)).add (evalTermZ s3 m3 b3)
 
 @[simp] theorem evalCombZ_c0 : evalCombZ .c0 = ModelZ.zero := rfl
+
 @[simp] theorem evalCombZ_c1 (s1 : Bool) (m1 : Nat) (b1 : B35) :
     evalCombZ (.c1 s1 m1 b1) = evalTermZ s1 m1 b1 := rfl
+
 @[simp] theorem evalCombZ_c2 (s1 : Bool) (m1 : Nat) (b1 : B35) (s2 : Bool) (m2 : Nat) (b2 : B35) :
     evalCombZ (.c2 s1 m1 b1 s2 m2 b2) = (evalTermZ s1 m1 b1).add (evalTermZ s2 m2 b2) := rfl
+
 @[simp] theorem evalCombZ_c3 (s1 : Bool) (m1 : Nat) (b1 : B35) (s2 : Bool) (m2 : Nat) (b2 : B35)
     (s3 : Bool) (m3 : Nat) (b3 : B35) :
     evalCombZ (.c3 s1 m1 b1 s2 m2 b2 s3 m3 b3) =
@@ -577,7 +597,9 @@ def sumHCell (x : B35) (f : B7 → B7 → ℤ) : ℤ :=
   | .o u => Int.add (f u.fst u.snd) (f u.snd u.fst)
 
 @[simp] theorem sumHCell_s (a : B7) (f : B7 → B7 → ℤ) : sumHCell (.s a) f = 0 := rfl
+
 @[simp] theorem sumHCell_d (a : B7) (f : B7 → B7 → ℤ) : sumHCell (.d a) f = f a a := rfl
+
 @[simp] theorem sumHCell_o (u : P21) (f : B7 → B7 → ℤ) :
     sumHCell (.o u) f = f u.fst u.snd + f u.snd u.fst := rfl
 
@@ -699,37 +721,51 @@ theorem eqModelZ_eq_true_iff {x y : ModelZ} : eqModelZ x y = true ↔ x = y := b
     simp [eqModelZ, hrefl]
 
 private def p21S0 : List P21 := [.p01, .p02, .p03]
+
 private def p21S1 : List P21 := [.p04, .p05, .p06]
+
 private def p21S2 : List P21 := [.p12, .p13, .p14]
+
 private def p21S3 : List P21 := [.p15, .p16, .p23]
+
 private def p21S4 : List P21 := [.p24, .p25, .p26]
+
 private def p21S5 : List P21 := [.p34, .p35, .p36]
+
 private def p21S6 : List P21 := [.p45, .p46, .p56]
 
 private theorem mul2_ok_s :
     (allB7.all fun a ↦ allB35.all fun b ↦
       eqModelZ (evalCombZ (mul2 (.s a) b)) (mul2ModelZ (.s a) b)) = true := by decide
+
 private theorem mul2_ok_d :
     (allB7.all fun a ↦ allB35.all fun b ↦
       eqModelZ (evalCombZ (mul2 (.d a) b)) (mul2ModelZ (.d a) b)) = true := by decide
+
 private theorem mul2_ok_o0 :
     (p21S0.all fun p ↦ allB35.all fun b ↦
       eqModelZ (evalCombZ (mul2 (.o p) b)) (mul2ModelZ (.o p) b)) = true := by decide
+
 private theorem mul2_ok_o1 :
     (p21S1.all fun p ↦ allB35.all fun b ↦
       eqModelZ (evalCombZ (mul2 (.o p) b)) (mul2ModelZ (.o p) b)) = true := by decide
+
 private theorem mul2_ok_o2 :
     (p21S2.all fun p ↦ allB35.all fun b ↦
       eqModelZ (evalCombZ (mul2 (.o p) b)) (mul2ModelZ (.o p) b)) = true := by decide
+
 private theorem mul2_ok_o3 :
     (p21S3.all fun p ↦ allB35.all fun b ↦
       eqModelZ (evalCombZ (mul2 (.o p) b)) (mul2ModelZ (.o p) b)) = true := by decide
+
 private theorem mul2_ok_o4 :
     (p21S4.all fun p ↦ allB35.all fun b ↦
       eqModelZ (evalCombZ (mul2 (.o p) b)) (mul2ModelZ (.o p) b)) = true := by decide
+
 private theorem mul2_ok_o5 :
     (p21S5.all fun p ↦ allB35.all fun b ↦
       eqModelZ (evalCombZ (mul2 (.o p) b)) (mul2ModelZ (.o p) b)) = true := by decide
+
 private theorem mul2_ok_o6 :
     (p21S6.all fun p ↦ allB35.all fun b ↦
       eqModelZ (evalCombZ (mul2 (.o p) b)) (mul2ModelZ (.o p) b)) = true := by decide
@@ -803,7 +839,9 @@ instance instDecidableEqG8 : DecidableEq G8 :=
 def gxor (a b : G8) : G8 := g8OfNat (Nat.xor (g8ToNat a) (g8ToNat b))
 
 @[simp] theorem gxor_self (a : G8) : gxor a a = .g0 := by cases a <;> rfl
+
 @[simp] theorem gxor_g0_left (a : G8) : gxor .g0 a = a := by cases a <;> rfl
+
 @[simp] theorem gxor_g0_right (a : G8) : gxor a .g0 = a := by cases a <;> rfl
 
 /-- Commutativity of `gxor` on `G8`. -/
@@ -830,7 +868,9 @@ def bSlot : B35 → B7
   | .o p => p.fst
 
 @[simp] theorem bSlot_s (a : B7) : bSlot (.s a) = a := rfl
+
 @[simp] theorem bSlot_d (a : B7) : bSlot (.d a) = a := rfl
+
 @[simp] theorem bSlot_o (p : P21) : bSlot (.o p) = p.fst := rfl
 
 /-- Inverse map reconstructing a `B35` basis element from its `G8` grade and `B7` slot. -/
@@ -873,11 +913,14 @@ def combGradeOk (g : G8) : Comb → Bool
       decide (grade b1 = g) && decide (grade b2 = g) && decide (grade b3 = g)
 
 @[simp] theorem combGradeOk_c0 (g : G8) : combGradeOk g .c0 = true := rfl
+
 @[simp] theorem combGradeOk_c1 (g : G8) (s1 : Bool) (m1 : Nat) (b1 : B35) :
     combGradeOk g (.c1 s1 m1 b1) = decide (grade b1 = g) := rfl
+
 @[simp] theorem combGradeOk_c2 (g : G8) (s1 : Bool) (m1 : Nat) (b1 : B35) (s2 : Bool) (m2 : Nat)
     (b2 : B35) :
     combGradeOk g (.c2 s1 m1 b1 s2 m2 b2) = (decide (grade b1 = g) && decide (grade b2 = g)) := rfl
+
 @[simp] theorem combGradeOk_c3 (g : G8) (s1 : Bool) (m1 : Nat) (b1 : B35) (s2 : Bool) (m2 : Nat)
     (b2 : B35) (s3 : Bool) (m3 : Nat) (b3 : B35) :
     combGradeOk g (.c3 s1 m1 b1 s2 m2 b2 s3 m3 b3) =
@@ -886,15 +929,19 @@ def combGradeOk (g : G8) : Comb → Bool
 private theorem grade_mul2_s :
     (allB7.all fun a ↦ allB35.all fun b ↦
       combGradeOk (gxor (grade (.s a)) (grade b)) (mul2 (.s a) b)) = true := by decide
+
 private theorem grade_mul2_d :
     (allB7.all fun a ↦ allB35.all fun b ↦
       combGradeOk (gxor (grade (.d a)) (grade b)) (mul2 (.d a) b)) = true := by decide
+
 private theorem grade_mul2_oA :
     (p21A.all fun p ↦ allB35.all fun b ↦
       combGradeOk (gxor (grade (.o p)) (grade b)) (mul2 (.o p) b)) = true := by decide
+
 private theorem grade_mul2_oB :
     (p21B.all fun p ↦ allB35.all fun b ↦
       combGradeOk (gxor (grade (.o p)) (grade b)) (mul2 (.o p) b)) = true := by decide
+
 private theorem grade_mul2_oC :
     (p21C.all fun p ↦ allB35.all fun b ↦
       combGradeOk (gxor (grade (.o p)) (grade b)) (mul2 (.o p) b)) = true := by decide

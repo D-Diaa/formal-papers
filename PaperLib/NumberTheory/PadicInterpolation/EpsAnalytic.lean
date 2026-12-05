@@ -631,60 +631,82 @@ theorem ext_mahlerCoeff {f g : EpsAnalytic p ε R} (h : ∀ k, f.mahlerCoeff k =
 /-! #### Algebraic structure and ultrametric Banach norm -/
 
 noncomputable instance instZero : Zero (EpsAnalytic p ε R) := ⟨⟨0, isEpsAnalytic_zero ε⟩⟩
+
 noncomputable instance instOne : One (EpsAnalytic p ε R) := ⟨⟨1, isEpsAnalytic_one ε⟩⟩
+
 noncomputable instance instAdd : Add (EpsAnalytic p ε R) :=
   ⟨fun f g ↦ ⟨f.toContinuousMap + g.toContinuousMap, f.isEpsAnalytic.add g.isEpsAnalytic⟩⟩
+
 noncomputable instance instNeg : Neg (EpsAnalytic p ε R) :=
   ⟨fun f ↦ ⟨-f.toContinuousMap, f.isEpsAnalytic.neg⟩⟩
+
 noncomputable instance instSub : Sub (EpsAnalytic p ε R) :=
   ⟨fun f g ↦ ⟨f.toContinuousMap - g.toContinuousMap, f.isEpsAnalytic.sub g.isEpsAnalytic⟩⟩
+
 noncomputable instance instMul : Mul (EpsAnalytic p ε R) :=
   ⟨fun f g ↦ ⟨f.toContinuousMap * g.toContinuousMap, f.isEpsAnalytic.mul g.isEpsAnalytic⟩⟩
+
 noncomputable instance instPowNat : Pow (EpsAnalytic p ε R) ℕ :=
   ⟨fun f n ↦ ⟨f.toContinuousMap ^ n, by
     induction n with
     | zero => simp
     | succ n ih => rw [pow_succ]; exact ih.mul f.isEpsAnalytic⟩⟩
+
 noncomputable instance instNatCast : NatCast (EpsAnalytic p ε R) :=
   ⟨fun n ↦ ⟨ContinuousMap.const ℤ_[p] (n : R), isEpsAnalytic_const ε (n : R)⟩⟩
+
 noncomputable instance instIntCast : IntCast (EpsAnalytic p ε R) :=
   ⟨fun z ↦ ⟨ContinuousMap.const ℤ_[p] (z : R), isEpsAnalytic_const ε (z : R)⟩⟩
+
 noncomputable instance instSMulNat : SMul ℕ (EpsAnalytic p ε R) :=
   ⟨fun n f ↦ ⟨n • f.toContinuousMap, by
     have h : n • f.toContinuousMap = ContinuousMap.const ℤ_[p] (n : R) * f.toContinuousMap := by
       ext x; simp [nsmul_eq_mul]
     rw [h]
     exact (isEpsAnalytic_const ε (n : R)).mul f.isEpsAnalytic⟩⟩
+
 noncomputable instance instSMulInt : SMul ℤ (EpsAnalytic p ε R) :=
   ⟨fun z f ↦ ⟨z • f.toContinuousMap, by
     have h : z • f.toContinuousMap = ContinuousMap.const ℤ_[p] (z : R) * f.toContinuousMap := by
       ext x; simp [zsmul_eq_mul]
     rw [h]
     exact (isEpsAnalytic_const ε (z : R)).mul f.isEpsAnalytic⟩⟩
+
 noncomputable instance instSMul {S : Type*} [SeminormedRing S] [Module S R] [IsBoundedSMul S R] :
     SMul S (EpsAnalytic p ε R) :=
   ⟨fun c f ↦ ⟨c • f.toContinuousMap, f.isEpsAnalytic.smul c⟩⟩
 
 @[simp] theorem toContinuousMap_zero : (0 : EpsAnalytic p ε R).toContinuousMap = 0 := rfl
+
 @[simp] theorem toContinuousMap_one : (1 : EpsAnalytic p ε R).toContinuousMap = 1 := rfl
+
 @[simp] theorem toContinuousMap_add (f g : EpsAnalytic p ε R) :
     (f + g).toContinuousMap = f.toContinuousMap + g.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_neg (f : EpsAnalytic p ε R) :
     (-f).toContinuousMap = -f.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_sub (f g : EpsAnalytic p ε R) :
     (f - g).toContinuousMap = f.toContinuousMap - g.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_mul (f g : EpsAnalytic p ε R) :
     (f * g).toContinuousMap = f.toContinuousMap * g.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_pow (f : EpsAnalytic p ε R) (n : ℕ) :
     (f ^ n).toContinuousMap = f.toContinuousMap ^ n := rfl
+
 @[simp] theorem toContinuousMap_natCast (n : ℕ) :
     (n : EpsAnalytic p ε R).toContinuousMap = n := rfl
+
 @[simp] theorem toContinuousMap_intCast (z : ℤ) :
     (z : EpsAnalytic p ε R).toContinuousMap = z := rfl
+
 @[simp] theorem toContinuousMap_nsmul (n : ℕ) (f : EpsAnalytic p ε R) :
     (n • f).toContinuousMap = n • f.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_zsmul (z : ℤ) (f : EpsAnalytic p ε R) :
     (z • f).toContinuousMap = z • f.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_smul {S : Type*} [SeminormedRing S] [Module S R]
     [IsBoundedSMul S R] (c : S) (f : EpsAnalytic p ε R) :
     (c • f).toContinuousMap = c • f.toContinuousMap := rfl
@@ -986,7 +1008,9 @@ variable (p ε R) in
 noncomputable def idFun : EpsAnalytic p ε R := mahlerBasis p ε R 1
 
 theorem idFun_def : idFun p ε R = mahlerBasis p ε R 1 := rfl
+
 @[simp] theorem toContinuousMap_idFun : (idFun p ε R).toContinuousMap = idContinuousMap p R := rfl
+
 @[simp] theorem mahlerCoeff_idFun (n : ℕ) :
     (idFun p ε R).mahlerCoeff n = if n = 1 then 1 else 0 := mahlerCoeff_mahlerBasis 1 n
 
@@ -996,8 +1020,10 @@ noncomputable def ofPolynomial : Polynomial R →ₐ[R] EpsAnalytic p ε R :=
   Polynomial.aeval (idFun p ε R)
 
 theorem ofPolynomial_def : ofPolynomial p ε R = Polynomial.aeval (idFun p ε R) := rfl
+
 @[simp] theorem ofPolynomial_X : ofPolynomial p ε R Polynomial.X = idFun p ε R :=
   Polynomial.aeval_X _
+
 @[simp] theorem ofPolynomial_C (r : R) :
     ofPolynomial p ε R (Polynomial.C r) = algebraMap R (EpsAnalytic p ε R) r :=
   Polynomial.aeval_C _ _
@@ -1097,10 +1123,13 @@ noncomputable def mono {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) :
 
 @[simp] theorem toContinuousMap_mono {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) (f : EpsAnalytic p ε₂ R) :
     (mono h f).toContinuousMap = f.toContinuousMap := rfl
+
 @[simp] theorem mahlerCoeff_mono {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) (f : EpsAnalytic p ε₂ R) (k : ℕ) :
     (mono h f).mahlerCoeff k = f.mahlerCoeff k := rfl
+
 @[simp] theorem mono_mahlerBasis {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) (k : ℕ) :
     mono h (mahlerBasis p ε₂ R k) = mahlerBasis p ε₁ R k := rfl
+
 @[simp] theorem mono_idFun {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) :
     mono h (idFun p ε₂ R) = idFun p ε₁ R := rfl
 

@@ -159,20 +159,27 @@ theorem symm_trans (v : MeasureAlgebraIso μ₁ μ₂) (w : MeasureAlgebraIso μ
 theorem symm_refl : (refl μ₁).symm = refl μ₁ := ext fun _ ↦ rfl
 
 @[grind =] theorem map_bot (v : MeasureAlgebraIso μ₁ μ₂) : v ⊥ = ⊥ := v.toOrderIso.map_bot
+
 @[grind =] theorem map_top (v : MeasureAlgebraIso μ₁ μ₂) : v ⊤ = ⊤ := v.toOrderIso.map_top
+
 @[grind =] theorem map_sup (v : MeasureAlgebraIso μ₁ μ₂) (a b : MeasureAlgebra μ₁) :
     v (a ⊔ b) = v a ⊔ v b := v.toOrderIso.map_sup a b
+
 @[grind =] theorem map_inf (v : MeasureAlgebraIso μ₁ μ₂) (a b : MeasureAlgebra μ₁) :
     v (a ⊓ b) = v a ⊓ v b := v.toOrderIso.map_inf a b
+
 @[grind =] theorem map_compl (v : MeasureAlgebraIso μ₁ μ₂) (a : MeasureAlgebra μ₁) :
     v aᶜ = (v a)ᶜ := map_compl' v a
+
 @[grind =] theorem map_sdiff (v : MeasureAlgebraIso μ₁ μ₂) (a b : MeasureAlgebra μ₁) :
     v (a \ b) = v a \ v b := map_sdiff' v a b
+
 @[grind =] theorem map_symmDiff (v : MeasureAlgebraIso μ₁ μ₂) (a b : MeasureAlgebra μ₁) :
     v (a ∆ b) = v a ∆ v b := map_symmDiff' v a b
 
 @[simp, grind =] theorem measure_apply (v : MeasureAlgebraIso μ₁ μ₂) (a : MeasureAlgebra μ₁) :
     (v a).measure = a.measure := v.measure_map a
+
 @[simp, grind =] theorem dist_apply [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
     (v : MeasureAlgebraIso μ₁ μ₂) (a b : MeasureAlgebra μ₁) : dist (v a) (v b) = dist a b := by
   rw [MeasureAlgebra.dist_eq, MeasureAlgebra.dist_eq, ← map_symmDiff, measure_apply]
@@ -251,10 +258,12 @@ theorem ofMod0MeasureIso_def (e : TauCeti.Mod0MeasureIso Ω₁ Ω₂ μ₁ μ₂
     (B : Set Ω₂) (hB : MeasurableSet B) :
     ofMod0MeasureIso e (MeasureAlgebra.mk μ₂ B hB) =
       MeasureAlgebra.mk μ₁ (e.toFun ⁻¹' B) (e.measurable_toFun hB) := rfl
+
 @[simp, grind =] theorem ofMod0MeasureIso_apply (e : TauCeti.Mod0MeasureIso Ω₁ Ω₂ μ₁ μ₂)
     (B : Set Ω₂) (hB : MeasurableSet B) :
     ofMod0MeasureIso e (MeasureAlgebra.mk μ₂ B hB) =
       MeasureAlgebra.mk μ₁ (e.toFun ⁻¹' B) (e.measurable_toFun hB) := rfl
+
 @[simp, grind =] theorem ofMod0MeasureIso_symm_apply (e : TauCeti.Mod0MeasureIso Ω₁ Ω₂ μ₁ μ₂)
     (A : Set Ω₁) (hA : MeasurableSet A) :
     (ofMod0MeasureIso e).symm (MeasureAlgebra.mk μ₁ A hA) =
@@ -282,13 +291,17 @@ def conjAut (v : MeasureAlgebraIso μ₁ μ₂) :
 /-- Definitional unfolding of `MeasureTheory.MeasureAlgebraIso.conjAut`. -/
 theorem conjAut_def (v : MeasureAlgebraIso μ₁ μ₂) (Φ : MeasureAlgebraAut μ₁)
     (b : MeasureAlgebra μ₂) : v.conjAut Φ b = v (Φ (v.symm b)) := rfl
+
 @[simp, grind =] theorem conjAut_apply (v : MeasureAlgebraIso μ₁ μ₂) (Φ : MeasureAlgebraAut μ₁)
     (b : MeasureAlgebra μ₂) : v.conjAut Φ b = v (Φ (v.symm b)) := rfl
+
 @[simp, grind =] theorem conjAut_symm_apply (v : MeasureAlgebraIso μ₁ μ₂)
     (Ψ : MeasureAlgebraAut μ₂) (a : MeasureAlgebra μ₁) :
     v.conjAut.symm Ψ a = v.symm (Ψ (v a)) := rfl
+
 @[simp, grind =] theorem conjAut_refl (Φ : MeasureAlgebraAut μ₁) :
     (refl μ₁).conjAut Φ = Φ := MeasureAlgebraAut.ext fun _ ↦ rfl
+
 @[simp, grind =] theorem conjAut_trans (v : MeasureAlgebraIso μ₁ μ₂)
     (w : MeasureAlgebraIso μ₂ μ₃) (Φ : MeasureAlgebraAut μ₁) :
     (v.trans w).conjAut Φ = w.conjAut (v.conjAut Φ) := MeasureAlgebraAut.ext fun _ ↦ rfl
@@ -319,9 +332,11 @@ noncomputable def homeomorphAut [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
 theorem homeomorphAut_def [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
     (v : MeasureAlgebraIso μ₁ μ₂) (Φ : MeasureAlgebraAut μ₁) :
     v.homeomorphAut Φ = v.conjAut Φ := rfl
+
 @[simp, grind =] theorem homeomorphAut_apply [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
     (v : MeasureAlgebraIso μ₁ μ₂) (Φ : MeasureAlgebraAut μ₁) :
     v.homeomorphAut Φ = v.conjAut Φ := rfl
+
 @[simp, grind =] theorem homeomorphAut_symm_apply [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
     (v : MeasureAlgebraIso μ₁ μ₂) (Ψ : MeasureAlgebraAut μ₂) :
     v.homeomorphAut.symm Ψ = v.conjAut.symm Ψ := rfl
@@ -367,55 +382,66 @@ theorem prodClass_def [SFinite μ₂] (A : Set Ω₁) (hA : MeasurableSet A) (B 
     (hB : MeasurableSet B) :
     prodClass (MeasureAlgebra.mk μ₁ A hA) (MeasureAlgebra.mk μ₂ B hB) =
       MeasureAlgebra.mk (μ₁.prod μ₂) (A ×ˢ B) (hA.prod hB) := rfl
+
 @[simp, grind =] theorem prodClass_mk [SFinite μ₂] (A : Set Ω₁) (hA : MeasurableSet A)
     (B : Set Ω₂) (hB : MeasurableSet B) :
     prodClass (MeasureAlgebra.mk μ₁ A hA) (MeasureAlgebra.mk μ₂ B hB) =
       MeasureAlgebra.mk (μ₁.prod μ₂) (A ×ˢ B) (hA.prod hB) := rfl
+
 @[simp, grind =] theorem measure_prodClass [SFinite μ₂] (a : MeasureAlgebra μ₁)
     (b : MeasureAlgebra μ₂) : (prodClass a b).measure = a.measure * b.measure := by
   induction a using MeasureAlgebra.ind; induction b using MeasureAlgebra.ind
   simp [Measure.prod_prod]
+
 @[simp, grind =] theorem prodClass_inf [SFinite μ₂] (a₁ a₂ : MeasureAlgebra μ₁)
     (b₁ b₂ : MeasureAlgebra μ₂) :
     prodClass (a₁ ⊓ a₂) (b₁ ⊓ b₂) = prodClass a₁ b₁ ⊓ prodClass a₂ b₂ := by
   induction a₁ using MeasureAlgebra.ind; induction a₂ using MeasureAlgebra.ind
   induction b₁ using MeasureAlgebra.ind; induction b₂ using MeasureAlgebra.ind
   simp only [← MeasureAlgebra.mk_inter, prodClass_mk]; congr 1; exact Set.prod_inter_prod.symm
+
 @[simp, grind =] theorem prodClass_bot_left [SFinite μ₂] (b : MeasureAlgebra μ₂) :
     prodClass (⊥ : MeasureAlgebra μ₁) b = ⊥ := by
   induction b using MeasureAlgebra.ind
   rw [← MeasureAlgebra.mk_empty μ₁, prodClass_mk, MeasureAlgebra.mk_eq_bot_iff, empty_prod,
     measure_empty]
+
 @[simp, grind =] theorem prodClass_bot_right [SFinite μ₂] (a : MeasureAlgebra μ₁) :
     prodClass a (⊥ : MeasureAlgebra μ₂) = ⊥ := by
   induction a using MeasureAlgebra.ind
   rw [← MeasureAlgebra.mk_empty μ₂, prodClass_mk, MeasureAlgebra.mk_eq_bot_iff, prod_empty,
     measure_empty]
+
 @[simp, grind =] theorem prodClass_top_top [SFinite μ₂] :
     prodClass (⊤ : MeasureAlgebra μ₁) (⊤ : MeasureAlgebra μ₂) = ⊤ := by
   rw [← MeasureAlgebra.mk_univ μ₁, ← MeasureAlgebra.mk_univ μ₂, prodClass_mk,
     ← MeasureAlgebra.mk_univ]
   congr 1; exact univ_prod_univ
+
 /-- Monotonicity of `MeasureAlgebra.prodClass` in both arguments. -/
 theorem prodClass_mono [SFinite μ₂] {a₁ a₂ : MeasureAlgebra μ₁} {b₁ b₂ : MeasureAlgebra μ₂}
     (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂) : prodClass a₁ b₁ ≤ prodClass a₂ b₂ := by
   rw [← inf_eq_left] at ha hb ⊢; rw [← prodClass_inf, ha, hb]
+
 @[simp, grind =] theorem prodClass_sup_left [SFinite μ₂] (a₁ a₂ : MeasureAlgebra μ₁)
     (b : MeasureAlgebra μ₂) : prodClass (a₁ ⊔ a₂) b = prodClass a₁ b ⊔ prodClass a₂ b := by
   induction a₁ using MeasureAlgebra.ind; induction a₂ using MeasureAlgebra.ind
   induction b using MeasureAlgebra.ind
   simp only [← MeasureAlgebra.mk_union, prodClass_mk]; congr 1; exact Set.union_prod
+
 @[simp, grind =] theorem prodClass_sup_right [SFinite μ₂] (a : MeasureAlgebra μ₁)
     (b₁ b₂ : MeasureAlgebra μ₂) : prodClass a (b₁ ⊔ b₂) = prodClass a b₁ ⊔ prodClass a b₂ := by
   induction a using MeasureAlgebra.ind; induction b₁ using MeasureAlgebra.ind
   induction b₂ using MeasureAlgebra.ind
   simp only [← MeasureAlgebra.mk_union, prodClass_mk]; congr 1; exact Set.prod_union
+
 @[simp, grind =] theorem prodClass_compl_top [SFinite μ₂] (a : MeasureAlgebra μ₁) :
     prodClass aᶜ (⊤ : MeasureAlgebra μ₂) = (prodClass a (⊤ : MeasureAlgebra μ₂))ᶜ := by
   induction a using MeasureAlgebra.ind
   rw [← MeasureAlgebra.mk_compl, ← MeasureAlgebra.mk_univ μ₂, prodClass_mk, prodClass_mk,
     ← MeasureAlgebra.mk_compl]
   congr 1; ext ⟨x, y⟩; simp
+
 @[simp, grind =] theorem prodClass_top_compl [SFinite μ₂] (b : MeasureAlgebra μ₂) :
     prodClass (⊤ : MeasureAlgebra μ₁) bᶜ = (prodClass (⊤ : MeasureAlgebra μ₁) b)ᶜ := by
   induction b using MeasureAlgebra.ind
@@ -446,37 +472,46 @@ theorem evalClass_def (i : ι) (A : Set Ω) (hA : MeasurableSet A) :
     evalClass (ι := ι) μ i (MeasureAlgebra.mk μ A hA) =
       MeasureAlgebra.mk (Measure.infinitePi (fun _ : ι ↦ μ))
         (Function.eval i ⁻¹' A) (measurable_pi_apply i hA) := rfl
+
 @[simp, grind =] theorem evalClass_mk (i : ι) (A : Set Ω) (hA : MeasurableSet A) :
     evalClass (ι := ι) μ i (MeasureAlgebra.mk μ A hA) =
       MeasureAlgebra.mk (Measure.infinitePi (fun _ : ι ↦ μ))
         (Function.eval i ⁻¹' A) (measurable_pi_apply i hA) := rfl
+
 @[simp, grind =] theorem measure_evalClass (i : ι) (a : MeasureAlgebra μ) :
     (evalClass (ι := ι) μ i a).measure = a.measure := by
   induction a using MeasureAlgebra.ind with | _ A hA =>
   rw [evalClass_mk, MeasureAlgebra.measure_mk, MeasureAlgebra.measure_mk,
     (measurePreserving_eval_infinitePi (fun _ : ι ↦ μ) i).measure_preimage hA.nullMeasurableSet]
+
 @[simp, grind =] theorem evalClass_inf (i : ι) (a b : MeasureAlgebra μ) :
     evalClass (ι := ι) μ i (a ⊓ b) = evalClass μ i a ⊓ evalClass μ i b := by
   induction a using MeasureAlgebra.ind; induction b using MeasureAlgebra.ind
   simp only [← MeasureAlgebra.mk_inter, evalClass_mk]; rfl
+
 @[simp, grind =] theorem evalClass_sup (i : ι) (a b : MeasureAlgebra μ) :
     evalClass (ι := ι) μ i (a ⊔ b) = evalClass μ i a ⊔ evalClass μ i b := by
   induction a using MeasureAlgebra.ind; induction b using MeasureAlgebra.ind
   simp only [← MeasureAlgebra.mk_union, evalClass_mk]; rfl
+
 @[simp, grind =] theorem evalClass_compl (i : ι) (a : MeasureAlgebra μ) :
     evalClass (ι := ι) μ i aᶜ = (evalClass μ i a)ᶜ := by
   induction a using MeasureAlgebra.ind; simp only [← MeasureAlgebra.mk_compl, evalClass_mk]; rfl
+
 @[simp, grind =] theorem evalClass_sdiff (i : ι) (a b : MeasureAlgebra μ) :
     evalClass (ι := ι) μ i (a \ b) = evalClass μ i a \ evalClass μ i b := by
   induction a using MeasureAlgebra.ind; induction b using MeasureAlgebra.ind
   simp only [← MeasureAlgebra.mk_sdiff, evalClass_mk]; rfl
+
 @[simp, grind =] theorem evalClass_symmDiff (i : ι) (a b : MeasureAlgebra μ) :
     evalClass (ι := ι) μ i (a ∆ b) = evalClass μ i a ∆ evalClass μ i b := by
   induction a using MeasureAlgebra.ind; induction b using MeasureAlgebra.ind
   simp only [← MeasureAlgebra.mk_symmDiff, evalClass_mk]; congr 1
+
 @[simp, grind =] theorem evalClass_bot (i : ι) : evalClass (ι := ι) μ i ⊥ = ⊥ := by
   rw [← MeasureAlgebra.mk_empty μ, evalClass_mk, ← MeasureAlgebra.mk_empty]
   simp only [preimage_empty]
+
 @[simp, grind =] theorem evalClass_top (i : ι) : evalClass (ι := ι) μ i ⊤ = ⊤ := by
   rw [← MeasureAlgebra.mk_univ μ, evalClass_mk, ← MeasureAlgebra.mk_univ]
   simp only [preimage_univ]
@@ -995,9 +1030,11 @@ theorem eq_infinitePi_of_apply_evalClass {Φ : ι → MeasureAlgebraAut μ}
 
 @[simp] theorem infinitePi_one : infinitePi (fun _ : ι ↦ (1 : MeasureAlgebraAut μ)) = 1 :=
   (eq_infinitePi_of_apply_evalClass fun _ _ ↦ by simp).symm
+
 @[simp] theorem infinitePi_mul (Φ Ψ : ι → MeasureAlgebraAut μ) :
     infinitePi (fun i ↦ Φ i * Ψ i) = infinitePi Φ * infinitePi Ψ :=
   (eq_infinitePi_of_apply_evalClass fun _ _ ↦ by simp).symm
+
 @[simp] theorem infinitePi_inv (Φ : ι → MeasureAlgebraAut μ) :
     infinitePi (fun i ↦ (Φ i)⁻¹) = (infinitePi Φ)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_; rw [← infinitePi_mul]; simp

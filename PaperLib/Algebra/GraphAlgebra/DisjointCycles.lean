@@ -68,27 +68,34 @@ variable {V : Type u} [Quiver.{v} V]
 theorem hereditarySaturatedClosure_mono {S₁ S₂ : Set V} (h : S₁ ⊆ S₂) :
     hereditarySaturatedClosure S₁ ≤ hereditarySaturatedClosure S₂ :=
   hereditarySaturatedClosure_le_iff.mpr (h.trans (subset_hereditarySaturatedClosure S₂))
+
 /-- The hereditary-saturated closure of a hereditary-saturated set `S` is `ofSet S hS`. -/
 theorem hereditarySaturatedClosure_eq_self {S : Set V} (hS : IsHereditarySaturated S) :
     hereditarySaturatedClosure S = HereditarySaturatedSet.ofSet S hS :=
   le_antisymm (hereditarySaturatedClosure_le_iff.mpr Set.Subset.rfl)
     (subset_hereditarySaturatedClosure S)
+
 @[simp] theorem hereditarySaturatedClosure_coe (H : HereditarySaturatedSet V) :
     hereditarySaturatedClosure (H : Set V) = H :=
   hereditarySaturatedClosure_eq_self H.isHereditarySaturated
+
 /-- The `n`-th saturation layer built recursively from `S : Set V`. -/
 @[expose] def saturationLayer (S : Set V) : ℕ → Set V
   | 0 => S
   | n + 1 =>
     saturationLayer S n ∪ {v : V | IsRegularVertex v ∧ ∀ s : Star v, s.1 ∈ saturationLayer S n}
+
 @[simp, grind =] theorem saturationLayer_zero (S : Set V) : saturationLayer S 0 = S := (rfl)
+
 @[simp, grind =] theorem saturationLayer_succ (S : Set V) (n : ℕ) :
     saturationLayer S (n + 1) =
       saturationLayer S n ∪ {v : V | IsRegularVertex v ∧ ∀ s : Star v, s.1 ∈ saturationLayer S n} :=
   (rfl)
+
 /-- Saturation layers form a monotone chain in `ℕ`. -/
 theorem saturationLayer_mono (S : Set V) : Monotone (saturationLayer S) :=
   monotone_nat_of_le_succ fun _ ↦ Set.subset_union_left
+
 /-- Every saturation layer of a hereditary set is hereditary. -/
 theorem isHereditarySet_saturationLayer {S : Set V} (hS : IsHereditarySet S) (n : ℕ) :
     IsHereditarySet (saturationLayer S n) := by
@@ -98,6 +105,7 @@ theorem isHereditarySet_saturationLayer {S : Set V} (hS : IsHereditarySet S) (n 
     rintro u v (hu | ⟨_, hall⟩) ⟨e⟩
     · exact Or.inl (ih hu ⟨e⟩)
     · exact Or.inl (hall ⟨v, e⟩)
+
 /-- The countable union of all saturation layers of a hereditary set is hereditary and saturated. -/
 theorem isHereditarySaturated_iUnion_saturationLayer {S : Set V} (hS : IsHereditarySet S) :
     IsHereditarySaturated (⋃ n, saturationLayer S n) := by
@@ -109,6 +117,7 @@ theorem isHereditarySaturated_iUnion_saturationLayer {S : Set V} (hS : IsHeredit
     choose f hf using fun s : Star u ↦ Set.mem_iUnion.mp (hs s)
     refine Set.mem_iUnion.mpr ⟨Finset.univ.sup f + 1, Or.inr ⟨hu, fun s ↦ ?_⟩⟩
     exact saturationLayer_mono S (Finset.le_sup (f := f) (Finset.mem_univ s)) (hf s)
+
 /-- The hereditary-saturated closure of a hereditary set `S` is the union of its saturation
 layers. -/
 theorem coe_hereditarySaturatedClosure_eq_iUnion {S : Set V} (hS : IsHereditarySet S) :
@@ -123,6 +132,7 @@ theorem coe_hereditarySaturatedClosure_eq_iUnion {S : Set V} (hS : IsHereditaryS
     | succ n ih =>
       exact Set.union_subset ih fun v ⟨hreg, hall⟩ ↦
         (hereditarySaturatedClosure S).mem_of_star hreg fun s ↦ ih (hall s)
+
 private lemma exists_path_mem_of_mem_saturationLayer {S : Set V} (n : ℕ) {v : V}
     (hv : v ∈ saturationLayer S n) : ∃ (w : V) (_ : Path v w), w ∈ S := by
   induction n generalizing v with
@@ -132,6 +142,7 @@ private lemma exists_path_mem_of_mem_saturationLayer {S : Set V} (n : ℕ) {v : 
     · exact ih hv
     · obtain ⟨⟨b, e⟩⟩ := hreg.1; obtain ⟨w, q, hw⟩ := ih (hall ⟨b, e⟩)
       exact ⟨w, e.toPath.comp q, hw⟩
+
 /-- Every vertex in the hereditary-saturated closure of a hereditary set `S` reaches a vertex in
 `S`. -/
 theorem exists_path_mem_of_mem_hereditarySaturatedClosure {S : Set V} (hS : IsHereditarySet S)
@@ -139,6 +150,7 @@ theorem exists_path_mem_of_mem_hereditarySaturatedClosure {S : Set V} (hS : IsHe
   have hv' : v ∈ (hereditarySaturatedClosure S : Set V) := hv
   rw [coe_hereditarySaturatedClosure_eq_iUnion hS, Set.mem_iUnion] at hv'
   obtain ⟨n, hn⟩ := hv'; exact exists_path_mem_of_mem_saturationLayer n hn
+
 /-- Every vertex reachable from a vertex in `hereditarySaturatedClosure S` (for hereditary `S`)
 still reaches a vertex in `S`. -/
 theorem forall_path_exists_path_mem_of_mem_hereditarySaturatedClosure {S : Set V}
@@ -146,6 +158,7 @@ theorem forall_path_exists_path_mem_of_mem_hereditarySaturatedClosure {S : Set V
     (p : Path v u) : ∃ (w : V) (_ : Path u w), w ∈ S :=
   exists_path_mem_of_mem_hereditarySaturatedClosure hS
     ((hereditarySaturatedClosure S).mem_of_path hv p)
+
 private lemma firstArrow_of_length_pos {u w : V} (p : Path u w) (hp : 0 < p.length) :
     ∃ (b : V) (e : u ⟶ b) (q : Path b w), e.toPath.comp q = p := by
   cases hsplit : TauCeti.pathFirstArrowEquiv u w p with
@@ -157,6 +170,7 @@ private lemma firstArrow_of_length_pos {u w : V} (p : Path u w) (hp : 0 < p.leng
   | inr s =>
     obtain ⟨b, e, q⟩ := s
     exact ⟨b, e, q, by simpa [hsplit] using (TauCeti.pathFirstArrowEquiv u w).left_inv p⟩
+
 private lemma mem_of_mem_saturationLayer_of_le_length {S : Set V} (hS : IsHereditarySet S) (n : ℕ)
     {v : V} (hv : v ∈ saturationLayer S n) {w : V} (p : Path v w) (hp : n ≤ p.length) :
     w ∈ S := by
@@ -168,6 +182,7 @@ private lemma mem_of_mem_saturationLayer_of_le_length {S : Set V} (hS : IsHeredi
     · obtain ⟨b, e, q, hp_eq⟩ := firstArrow_of_length_pos p (by omega)
       have hlen := congrArg Path.length hp_eq
       simp only [Path.length_comp, Path.length_toPath] at hlen; exact ih (hall ⟨b, e⟩) q (by omega)
+
 /-- For hereditary `S` and `v ∈ hereditarySaturatedClosure S`, there exists a length threshold `l`
 such that every path of length at least `l` starting at `v` ends in `S`. -/
 theorem exists_length_forall_path_mem_of_mem_hereditarySaturatedClosure {S : Set V}
@@ -193,11 +208,14 @@ namespace HereditarySaturatedSet
     by_cases ht : t.1 ∈ H
     · exact hHK ht
     · exact hs ⟨⟨t.1, ht⟩, t.2⟩
+
 lemma quotient_def (hrow : IsRowFinite V) (H K : HereditarySaturatedSet V) (hHK : H ≤ K) :
     (quotient hrow H K hHK : Set (ComplSubquiver (H : Set V))) =
       {u : ComplSubquiver (H : Set V) | u.1 ∈ K} := (rfl)
+
 @[simp, grind =] theorem mem_quotient_iff (hrow : IsRowFinite V) (H K : HereditarySaturatedSet V)
     (hHK : H ≤ K) {u : ComplSubquiver (H : Set V)} : u ∈ quotient hrow H K hHK ↔ u.1 ∈ K := Iff.rfl
+
 /-- Pull a hereditary saturated set `L` of `ComplSubquiver (H : Set V)` back to a hereditary
 saturated superset of `H` in a row-finite quiver `V`. -/
 @[expose] def liftCompl (hrow : IsRowFinite V) (H : HereditarySaturatedSet V)
@@ -209,13 +227,16 @@ saturated superset of `H` in a row-finite quiver `V`. -/
     · let u' : ComplSubquiver (H : Set V) := ⟨u, huH⟩
       exact L.mem_of_star ((H.isRegularVertex_complSubquiver_iff hrow u').mpr hu)
         fun s ↦ hs (ComplSubquiver.starEmbedding u' s) s.1.2
+
 @[simp, grind =] theorem mem_liftCompl_iff (hrow : IsRowFinite V) (H : HereditarySaturatedSet V)
     (L : HereditarySaturatedSet (ComplSubquiver (H : Set V))) {v : V} :
     v ∈ liftCompl hrow H L ↔ ∀ hv : v ∉ H, (⟨v, hv⟩ : ComplSubquiver (H : Set V)) ∈ L := Iff.rfl
+
 /-- Every lifted hereditary saturated set contains `H`. -/
 theorem le_liftCompl (hrow : IsRowFinite V) (H : HereditarySaturatedSet V)
     (L : HereditarySaturatedSet (ComplSubquiver (H : Set V))) : H ≤ liftCompl hrow H L :=
   fun _ hv hnot ↦ False.elim (hnot hv)
+
 /-- **Quotient lattice correspondence**: for a row-finite quiver `V` and
 `H : HereditarySaturatedSet V`, hereditary saturated supersets of `H` correspond
 order-isomorphically to hereditary saturated vertex sets of `ComplSubquiver (H : Set V)`. -/
@@ -234,9 +255,11 @@ order-isomorphically to hereditary saturated vertex sets of `ComplSubquiver (H :
     by_cases hv : v ∈ H
     · exact K₂.2 hv
     · exact hle (x := ⟨v, hv⟩) hv₁
+
 @[simp, grind =] theorem complOrderIso_apply (hrow : IsRowFinite V)
     (H : HereditarySaturatedSet V) (K : {K : HereditarySaturatedSet V // H ≤ K}) :
     complOrderIso hrow H K = quotient hrow H K.1 K.2 := (rfl)
+
 @[simp, grind =] theorem complOrderIso_symm_apply (hrow : IsRowFinite V)
     (H : HereditarySaturatedSet V) (L : HereditarySaturatedSet (ComplSubquiver (H : Set V))) :
     ((complOrderIso hrow H).symm L : HereditarySaturatedSet V) = liftCompl hrow H L := (rfl)
@@ -252,6 +275,7 @@ namespace ComplSubquiver
       ComplSubquiver (K : Set V) where
   obj x := ⟨x.1.1, x.2⟩
   map e := e
+
 /-- Inverse `Prefunctor` from `ComplSubquiver (K : Set V)` to the iterated complement subquiver. -/
 @[expose] def complToDoubleQuotient (hrow : IsRowFinite V) {H K : HereditarySaturatedSet V}
     (hHK : H ≤ K) :
@@ -261,12 +285,15 @@ namespace ComplSubquiver
     where
   obj y := ⟨⟨y.1, fun hvH ↦ y.2 (hHK hvH)⟩, y.2⟩
   map e := e
+
 @[simp] theorem doubleQuotientToCompl_comp_complToDoubleQuotient (hrow : IsRowFinite V)
     {H K : HereditarySaturatedSet V} (hHK : H ≤ K) :
     doubleQuotientToCompl hrow hHK ⋙q complToDoubleQuotient hrow hHK = 𝟭q _ := rfl
+
 @[simp] theorem complToDoubleQuotient_comp_doubleQuotientToCompl (hrow : IsRowFinite V)
     {H K : HereditarySaturatedSet V} (hHK : H ≤ K) :
     complToDoubleQuotient hrow hHK ⋙q doubleQuotientToCompl hrow hHK = 𝟭q _ := rfl
+
 /-- `ComplSubquiver.incl H` is injective on directed paths. -/
 theorem incl_mapPath_injective (H : Set V) {u v : ComplSubquiver H} :
     Function.Injective ((incl H).mapPath (a := u) (b := v)) := by
@@ -286,11 +313,13 @@ theorem incl_mapPath_injective (H : Set V) {u v : ComplSubquiver H} :
       have hmid := Subtype.ext (Path.obj_eq_of_cons_eq_cons h); subst hmid
       have he : (incl H).map e₁ = (incl H).map e₂ := eq_of_heq (Path.hom_heq_of_cons_eq_cons h)
       rw [incl_map, incl_map] at he; rw [ih (eq_of_heq (Path.heq_of_cons_eq_cons h)), he]
+
 /-- `ComplSubquiver.incl H` preserves and reflects vertex-simple cycles. -/
 theorem isCycle_incl_mapPath_iff (H : Set V) {u : ComplSubquiver H} (c : Path u u) :
     ((incl H).mapPath c).IsCycle ↔ c.IsCycle := by
   rw [Path.isCycle_iff, Path.isCycle_iff, Prefunctor.length_mapPath, Prefunctor.vertices_mapPath,
     ← List.map_dropLast, List.nodup_map_iff (f := (incl H).obj) Subtype.val_injective]
+
 /-- Lift a path `p : Path u v` whose vertices all avoid `H` into `ComplSubquiver H`. -/
 @[expose] def liftPath (H : Set V) {u : V} : ∀ {v : V} (p : Path u v)
     (hp : ∀ x ∈ p.vertices, x ∉ H),
@@ -302,6 +331,7 @@ theorem isCycle_incl_mapPath_iff (H : Set V) {u : ComplSubquiver H} (c : Path u 
       fun x hx ↦ hp x ((Path.mem_vertices_cons q e).mpr (Or.inl hx))
     (liftPath H q hq).cons (ofHom (hq _ (Path.end_mem_vertices q))
       (hp _ (Path.end_mem_vertices _)) e)
+
 @[simp, grind =] theorem incl_mapPath_liftPath (H : Set V) {u v : V} (p : Path u v)
     (hp : ∀ x ∈ p.vertices, x ∉ H) : (incl H).mapPath (liftPath H p hp) = p := by
   induction p with
@@ -314,15 +344,18 @@ preserves sink-freeness. -/
 theorem hasNoSinks_complSubquiver_of_hasNoSinks (hrow : IsRowFinite V)
     (H : HereditarySaturatedSet V) (hns : HasNoSinks V) : HasNoSinks (ComplSubquiver (H : Set V)) :=
   fun u hu ↦ hns u.1 ((H.isSink_complSubquiver_iff hrow u).mp hu)
+
 /-- If a hereditary saturated set `H` in a row-finite quiver `V` contains all sinks of `V`, then
 `ComplSubquiver (H : Set V)` has no sinks. -/
 theorem hasNoSinks_complSubquiver_of_sinks_subset (hrow : IsRowFinite V)
     (H : HereditarySaturatedSet V) (hsinks : ∀ v : V, TauCeti.Quiver.IsSink v → v ∈ H) :
     HasNoSinks (ComplSubquiver (H : Set V)) :=
   fun u hu ↦ u.2 (hsinks u.1 ((H.isSink_complSubquiver_iff hrow u).mp hu))
+
 /-- The set of all sinks of a quiver is hereditary. -/
 theorem isHereditarySet_sinks : IsHereditarySet {v : V | TauCeti.Quiver.IsSink v} :=
   fun _ _ hu ⟨e⟩ ↦ (hu.isEmpty_hom _).elim e
+
 private lemma noExit_firstArrow_eq {u v : V} {c : Path u u} (hc : c.IsCycle) (hno : ¬ c.HasExit)
     (e : u ⟶ v) : ∃ q : Path v u, e.toPath.comp q = c := by
   obtain ⟨x, f, q, hc_eq⟩ := firstArrow_of_length_pos c hc.length_pos
@@ -331,12 +364,14 @@ private lemma noExit_firstArrow_eq {u v : V} {c : Path u u} (hc : c.IsCycle) (hn
     exact hno (hc_eq ▸ (Path.hasExit_comp f.toPath q).mpr
       (Or.inl ((Path.hasExit_toPath f).mpr ⟨v, e, hne⟩)))
   obtain ⟨rfl, he⟩ := Sigma.mk.inj hstar; obtain rfl := eq_of_heq he; exact ⟨q, hc_eq⟩
+
 /-- The set of base vertices of cycles without exits is hereditary. -/
 theorem isHereditarySet_noExitCycleBases :
     IsHereditarySet {v : V | ∃ c : Path v v, c.IsCycle ∧ ¬ c.HasExit} := by
   rintro u v ⟨c, hc, hno⟩ ⟨e⟩; obtain ⟨q, hc_eq⟩ := noExit_firstArrow_eq hc hno e
   refine ⟨q.comp e.toPath, (Path.isCycle_comp_comm e.toPath q).mp (hc_eq.symm ▸ hc), fun hx ↦ ?_⟩
   rw [Path.hasExit_comp, or_comm, ← Path.hasExit_comp, hc_eq] at hx; exact hno hx
+
 /-- No sink belongs to the hereditary-saturated closure of the base vertices of exitless cycles. -/
 theorem notMem_hereditarySaturatedClosure_noExitCycleBases_of_isSink {s : V}
     (hs : TauCeti.Quiver.IsSink s) :
@@ -345,6 +380,7 @@ theorem notMem_hereditarySaturatedClosure_noExitCycleBases_of_isSink {s : V}
   obtain ⟨_, p, _, hc, -⟩ :=
     exists_path_mem_of_mem_hereditarySaturatedClosure isHereditarySet_noExitCycleBases hmem
   obtain rfl := hs.eq_of_path p; exact hc.not_isSink hs
+
 /-- In a row-finite quiver `V`, taking the complement of the hereditary-saturated closure of all
 exitless-cycle vertices preserves sinks bijectively via `ComplSubquiver.incl`. -/
 @[expose] def sinkEquivComplSubquiverOfNoExitCycles (hrow : IsRowFinite V) :
@@ -357,10 +393,12 @@ exitless-cycle vertices preserves sinks bijectively via `ComplSubquiver.incl`. -
       ((hereditarySaturatedClosure _).isSink_complSubquiver_iff hrow _).mpr v.2⟩
   left_inv _ := Subtype.ext (Subtype.ext rfl)
   right_inv _ := Subtype.ext rfl
+
 @[simp, grind =] theorem sinkEquivComplSubquiverOfNoExitCycles_apply (hrow : IsRowFinite V)
     (u : {u : ComplSubquiver (hereditarySaturatedClosure
       {v : V | ∃ c : Path v v, c.IsCycle ∧ ¬ c.HasExit} : Set V) // TauCeti.Quiver.IsSink u}) :
     (sinkEquivComplSubquiverOfNoExitCycles hrow u).1 = u.1.1 := (rfl)
+
 @[simp, grind =] theorem sinkEquivComplSubquiverOfNoExitCycles_symm_apply (hrow : IsRowFinite V)
     (v : {v : V // TauCeti.Quiver.IsSink v}) :
     ((sinkEquivComplSubquiverOfNoExitCycles hrow).symm v).1.1 = v.1 := (rfl)
@@ -374,11 +412,14 @@ variable (V) in
 cycle. -/
 @[expose] def HasDisjointCycles : Prop :=
   ∀ (v : V) (c₁ c₂ : Path v v), c₁.IsCycle → c₂.IsCycle → c₁ = c₂
+
 variable (V) in
 lemma hasDisjointCycles_def :
     HasDisjointCycles V = ∀ (v : V) (c₁ c₂ : Path v v), c₁.IsCycle → c₂.IsCycle → c₁ = c₂ := (rfl)
+
 @[simp, grind =] theorem hasDisjointCycles_iff :
     HasDisjointCycles V ↔ ∀ (v : V) (c₁ c₂ : Path v v), c₁.IsCycle → c₂.IsCycle → c₁ = c₂ := Iff.rfl
+
 /-- Having disjoint cycles is inherited by every complement subquiver `ComplSubquiver H`. -/
 theorem HasDisjointCycles.complSubquiver (h : HasDisjointCycles V) (H : Set V) :
     HasDisjointCycles (ComplSubquiver H) := fun u c₁ c₂ hc₁ hc₂ ↦
@@ -386,9 +427,11 @@ theorem HasDisjointCycles.complSubquiver (h : HasDisjointCycles V) (H : Set V) :
     h u.1 ((ComplSubquiver.incl H).mapPath c₁) ((ComplSubquiver.incl H).mapPath c₂)
       ((ComplSubquiver.isCycle_incl_mapPath_iff H c₁).mpr hc₁)
       ((ComplSubquiver.isCycle_incl_mapPath_iff H c₂).mpr hc₂)
+
 variable (V) in
 /-- The type of vertex-simple cycles in `V` equipped with their base vertex. -/
 abbrev BasedCycle : Type (max u v) := Σ v : V, {c : Path v v // c.IsCycle}
+
 private lemma path_eq_of_comp_eq_comp_of_length_eq {u x₁ x₂ w : V}
     {a₁ : Path u x₁} {b₁ : Path x₁ w} {a₂ : Path u x₂} {b₂ : Path x₂ w}
     (hcomp : a₁.comp b₁ = a₂.comp b₂) (hlen : a₁.length = a₂.length) :
@@ -413,9 +456,11 @@ namespace BasedCycle
 `q.comp p`. -/
 @[expose] def IsRotation (c₁ c₂ : BasedCycle V) : Prop :=
   ∃ (p : Path c₁.1 c₂.1) (q : Path c₂.1 c₁.1), c₁.2.1 = p.comp q ∧ c₂.2.1 = q.comp p
+
 @[simp, grind =] theorem isRotation_iff {c₁ c₂ : BasedCycle V} :
     IsRotation c₁ c₂ ↔
       ∃ (p : Path c₁.1 c₂.1) (q : Path c₂.1 c₁.1), c₁.2.1 = p.comp q ∧ c₂.2.1 = q.comp p := Iff.rfl
+
 /-- Cyclic rotation on `BasedCycle V` is an equivalence relation. -/
 theorem isRotation_equivalence : Equivalence (IsRotation (V := V)) where
   refl c := ⟨Path.nil, c.2.1, by simp, by simp⟩
@@ -434,6 +479,7 @@ theorem isRotation_equivalence : Equivalence (IsRotation (V := V)) where
       obtain ⟨hw, hr, hq⟩ := path_eq_of_comp_eq_comp_of_length_eq hmid hr₁
       subst hw; cases eq_of_heq hr; have hq₂ : r₂.comp p₁ = q₂ := eq_of_heq hq
       exact ⟨p₁.comp r₁, r₂, by rw [h₁, Path.comp_assoc], by rw [h₄, ← hq₂, Path.comp_assoc]⟩
+
 variable (V) in
 /-- The setoid of based cycles modulo cyclic rotation. -/
 @[expose] def rotationSetoid : Setoid (BasedCycle V) := ⟨IsRotation, isRotation_equivalence⟩
@@ -442,11 +488,13 @@ end BasedCycle
 variable (V) in
 /-- Unbased *cycle classes* in `V`: vertex-simple cycles modulo cyclic rotation. -/
 @[expose] def CycleClass : Type (max u v) := Quotient (BasedCycle.rotationSetoid V)
+
 private lemma start_mem_dropLast_of_length_pos {u v : V} {p : Path u v} (hp : 0 < p.length) :
     u ∈ p.vertices.dropLast := by
   have h0 : 0 < p.vertices.dropLast.length := by
     rw [List.length_dropLast, Path.vertices_length]; omega
   have hm := List.getElem_mem h0; rwa [List.getElem_dropLast, Path.getElem_vertices_zero] at hm
+
 private lemma mem_vertices_iff_mem_dropLast_of_length_pos {v : V} {c : Path v v}
     (hc : 0 < c.length) {x : V} : x ∈ c.vertices ↔ x ∈ c.vertices.dropLast := by
   conv_lhs => rw [← Path.dropLast_append_end_eq c]
@@ -457,11 +505,13 @@ namespace CycleClass
 /-- Form the cycle class of a vertex-simple cycle `c : Path v v`. -/
 @[expose] def mk {v : V} (c : Path v v) (hc : c.IsCycle) : CycleClass V :=
   Quotient.mk (BasedCycle.rotationSetoid V) ⟨v, c, hc⟩
+
 /-- Two cycles define the same cycle class iff they are cyclic rotations of each other. -/
 theorem mk_eq_mk_iff {v₁ v₂ : V} {c₁ : Path v₁ v₁} {c₂ : Path v₂ v₂}
     (hc₁ : c₁.IsCycle) (hc₂ : c₂.IsCycle) :
     mk c₁ hc₁ = mk c₂ hc₂ ↔ BasedCycle.IsRotation ⟨v₁, c₁, hc₁⟩ ⟨v₂, c₂, hc₂⟩ :=
   Quotient.eq (r := BasedCycle.rotationSetoid V)
+
 /-- The set of vertices visited by a cycle class `C : CycleClass V`. -/
 @[expose] def vertices (C : CycleClass V) : Set V :=
   Quotient.liftOn C (fun c ↦ {x : V | x ∈ c.2.1.vertices}) fun c₁ c₂ ⟨p, q, h₁, h₂⟩ ↦ by
@@ -471,14 +521,18 @@ theorem mk_eq_mk_iff {v₁ v₂ : V} {c₁ : Path v₁ v₁} {c₂ : Path v₂ v
       Path.vertices_comp, List.dropLast_append_of_ne_nil q.vertices_ne_nil,
       List.dropLast_append_of_ne_nil p.vertices_ne_nil]
     exact List.perm_append_comm.mem_iff
+
 @[simp, grind =] theorem mem_vertices_mk {v : V} (c : Path v v) (hc : c.IsCycle) {x : V} :
     x ∈ (mk c hc).vertices ↔ x ∈ c.vertices := Iff.rfl
+
 /-- The base vertex of a cycle belongs to its cycle class's vertex set. -/
 theorem base_mem_vertices {v : V} (c : Path v v) (hc : c.IsCycle) : v ∈ (mk c hc).vertices :=
   Path.start_mem_vertices c
+
 /-- Every cycle class visits at least one vertex. -/
 theorem vertices_nonempty (C : CycleClass V) : C.vertices.Nonempty :=
   Quotient.inductionOn C fun c ↦ ⟨c.1, Path.start_mem_vertices c.2.1⟩
+
 /-- Every vertex `u ∈ C.vertices` is the base vertex of a representative cycle of `C`. -/
 theorem exists_rep_at {C : CycleClass V} {u : V} (hu : u ∈ C.vertices) :
     ∃ (c : Path u u) (hc : c.IsCycle), C = mk c hc := by
@@ -487,20 +541,25 @@ theorem exists_rep_at {C : CycleClass V} {u : V} (hu : u ∈ C.vertices) :
     rcases c₀ with ⟨_, c₀, hc₀⟩; obtain ⟨p, q, hcomp⟩ := c₀.exists_eq_comp_of_mem_vertices hu
     have hrot : (q.comp p).IsCycle := (Path.isCycle_comp_comm p q).mp (hcomp ▸ hc₀)
     exact ⟨q.comp p, hrot, (mk_eq_mk_iff hc₀ hrot).mpr ⟨p, q, hcomp, rfl⟩⟩
+
 /-- Any two vertices in the same cycle class reach each other. -/
 theorem reachable_of_mem_vertices {C : CycleClass V} {u w : V} (hu : u ∈ C.vertices)
     (hw : w ∈ C.vertices) : Reachable u w := by
   obtain ⟨c, _, rfl⟩ := exists_rep_at hu
   obtain ⟨p, -, -⟩ := c.exists_eq_comp_of_mem_vertices hw; exact p.reachable
+
 /-- No vertex lying on a cycle class is a sink. -/
 theorem not_isSink_of_mem_vertices {C : CycleClass V} {u : V} (hu : u ∈ C.vertices) :
     ¬ TauCeti.Quiver.IsSink u := by obtain ⟨_, hc, rfl⟩ := exists_rep_at hu; exact hc.not_isSink
+
 /-- A cycle class `C` *has an exit* if its representative cycles have an exit. -/
 @[expose] def HasExit (C : CycleClass V) : Prop :=
   Quotient.liftOn C (fun c ↦ c.2.1.HasExit) fun c₁ c₂ ⟨p, q, h₁, h₂⟩ ↦ propext <| by
     rw [h₁, h₂, Path.hasExit_comp, Path.hasExit_comp, or_comm]
+
 @[simp, grind =] theorem hasExit_mk {v : V} (c : Path v v) (hc : c.IsCycle) :
     (mk c hc).HasExit ↔ c.HasExit := Iff.rfl
+
 /-- The vertex set of an exitless cycle class is hereditary. -/
 theorem isHereditarySet_vertices_of_not_hasExit {C : CycleClass V} (hC : ¬ C.HasExit) :
     IsHereditarySet C.vertices := by
@@ -508,6 +567,7 @@ theorem isHereditarySet_vertices_of_not_hasExit {C : CycleClass V} (hC : ¬ C.Ha
   obtain ⟨q, hc_eq⟩ := noExit_firstArrow_eq hc hC e
   rw [mem_vertices_mk, ← hc_eq, Path.vertices_comp, List.mem_append]
   exact Or.inr (Path.start_mem_vertices q)
+
 private lemma exists_comp_of_not_hasExit_of_le_length {u w w' : V} (p : Path u w)
     (hp : ¬ p.HasExit) (q : Path u w') (hlen : p.length ≤ q.length) :
     ∃ r : Path w w', q = p.comp r := by
@@ -527,6 +587,7 @@ private lemma exists_comp_of_not_hasExit_of_le_length {u w w' : V} (p : Path u w
     obtain ⟨rfl, hf⟩ := Sigma.mk.inj hstar; obtain rfl := eq_of_heq hf
     simp only [Path.length_comp, Path.length_toPath] at hp_len hq_len
     obtain ⟨r, rfl⟩ := ih p' (by omega) hp.2 q' (by omega); exact ⟨r, (Path.comp_assoc _ _ _).symm⟩
+
 private lemma comp_right_eq_nil_of_isCycle {v : V} {p q : Path v v}
     (hp : 0 < p.length) (hpq : (p.comp q).IsCycle) : q = Path.nil := by
   have hnd := hpq.2
@@ -535,6 +596,7 @@ private lemma comp_right_eq_nil_of_isCycle {v : V} {p q : Path v v}
   refine (Path.length_eq_zero_iff q).mp ?_; by_contra hqpos
   exact hnd.2.2 v (start_mem_dropLast_of_length_pos hp) v
     (start_mem_dropLast_of_length_pos (Nat.pos_of_ne_zero hqpos)) rfl
+
 private lemma eq_of_not_hasExit_isCycle {v : V} {c₁ c₂ : Path v v} (hc₁ : c₁.IsCycle)
     (hc₂ : c₂.IsCycle) (hno : ¬ c₁.HasExit) : c₁ = c₂ := by
   rcases le_total c₁.length c₂.length with hle | hle
@@ -549,17 +611,21 @@ private lemma eq_of_not_hasExit_isCycle {v : V} {c₁ c₂ : Path v v} (hc₁ : 
     obtain rfl : r = Path.nil := (Path.length_eq_zero_iff r).mp hr0
     simp only [Path.comp_nil] at hr; subst hr
     obtain rfl := comp_right_eq_nil_of_isCycle hc₂.length_pos hc₁; simp
+
 /-- An exitless cycle class is uniquely determined by any vertex it contains. -/
 theorem eq_of_not_hasExit_of_mem_vertices {C D : CycleClass V} (hC : ¬ C.HasExit) {u : V}
     (huC : u ∈ C.vertices) (huD : u ∈ D.vertices) : C = D := by
   obtain ⟨c₁, hc₁, rfl⟩ := exists_rep_at huC; obtain ⟨c₂, hc₂, rfl⟩ := exists_rep_at huD
   obtain rfl := eq_of_not_hasExit_isCycle hc₁ hc₂ hC; rfl
+
 /-- Cycle class `C₁` *reaches* `C₂` if `C₁ ≠ C₂` and some vertex of `C₁` reaches some vertex of
 `C₂`. -/
 @[expose] def Reaches (C₁ C₂ : CycleClass V) : Prop :=
   C₁ ≠ C₂ ∧ ∃ u ∈ C₁.vertices, ∃ v ∈ C₂.vertices, Nonempty (Path u v)
+
 @[simp, grind =] theorem reaches_iff {C₁ C₂ : CycleClass V} :
     C₁.Reaches C₂ ↔ C₁ ≠ C₂ ∧ ∃ u ∈ C₁.vertices, ∃ v ∈ C₂.vertices, Nonempty (Path u v) := Iff.rfl
+
 /-- `C₁.Reaches C₂` iff `C₁ ≠ C₂` and every vertex of `C₁` reaches every vertex of `C₂`. -/
 theorem reaches_iff_forall {C₁ C₂ : CycleClass V} :
     C₁.Reaches C₂ ↔ C₁ ≠ C₂ ∧ ∀ u ∈ C₁.vertices, ∀ v ∈ C₂.vertices, Nonempty (Path u v) := by
@@ -568,19 +634,24 @@ theorem reaches_iff_forall {C₁ C₂ : CycleClass V} :
     obtain ⟨p₂⟩ := C₂.reachable_of_mem_vertices hv₀ hv; exact ⟨(p₁.comp p).comp p₂⟩
   · obtain ⟨u, hu⟩ := C₁.vertices_nonempty; obtain ⟨v, hv⟩ := C₂.vertices_nonempty
     exact ⟨hne, u, hu, v, hv, hall u hu v hv⟩
+
 /-- `CycleClass.Reaches` is irreflexive. -/
 theorem not_reaches_self (C : CycleClass V) : ¬ C.Reaches C := fun h ↦ h.1 rfl
+
 /-- Any cycle class that reaches a distinct cycle class must have an exit. -/
 theorem Reaches.hasExit {C₁ C₂ : CycleClass V} (h : C₁.Reaches C₂) : C₁.HasExit := by
   by_contra hno; obtain ⟨hne, u, hu, v, hv, ⟨p⟩⟩ := h
   exact hne (eq_of_not_hasExit_of_mem_vertices hno
     ((isHereditarySet_vertices_of_not_hasExit hno).mem_of_path hu p) hv)
+
 /-- A cycle class `C` *reaches a sink* if some vertex of `C` has a directed path to a sink. -/
 @[expose] def ReachesSink (C : CycleClass V) : Prop :=
   ∃ u ∈ C.vertices, ∃ s : V, TauCeti.Quiver.IsSink s ∧ Nonempty (Path u s)
+
 @[simp, grind =] theorem reachesSink_iff {C : CycleClass V} :
     C.ReachesSink ↔ ∃ u ∈ C.vertices, ∃ s : V, TauCeti.Quiver.IsSink s ∧ Nonempty (Path u s) :=
   Iff.rfl
+
 /-- Every cycle class that reaches a sink has an exit. -/
 theorem ReachesSink.hasExit {C : CycleClass V} (h : C.ReachesSink) : C.HasExit := by
   by_contra hno; obtain ⟨u, hu, s, hs, ⟨p⟩⟩ := h
@@ -591,6 +662,7 @@ end CycleClass
 private def pathPow {v : V} (c : Path v v) : ℕ → Path v v
   | 0 => Path.nil
   | n + 1 => (pathPow c n).comp c
+
 /-- No vertex of a vertex-simple cycle belongs to the hereditary-saturated closure of all sinks. -/
 theorem notMem_hereditarySaturatedClosure_sinks_of_isCycle {v : V} {c : Path v v}
     (hc : c.IsCycle) {x : V} (hx : x ∈ c.vertices) :
@@ -602,6 +674,7 @@ theorem notMem_hereditarySaturatedClosure_sinks_of_isCycle {v : V} {c : Path v v
   have hlen : ∀ n, (pathPow c n).length = n * c.length := fun n ↦ by
     induction n with | zero => simp [pathPow] | succ n ih => simp [pathPow, ih, Nat.succ_mul]
   exact hc.not_isSink (hl (pathPow c l) (by rw [hlen]; exact Nat.le_mul_of_pos_right l hc.1))
+
 /-- `ComplSubquiver.incl` induces a bijection between based cycles in the complement of the
 hereditary-saturated closure of all sinks and based cycles in `V`. -/
 @[expose] def basedCycleEquivComplSubquiverOfSinks :
@@ -621,12 +694,14 @@ hereditary-saturated closure of all sinks and based cycles in `V`. -/
     ComplSubquiver.incl_mapPath_injective _ (ComplSubquiver.incl_mapPath_liftPath _ _ _)
   right_inv := fun ⟨_, c, _⟩ ↦ Sigma.ext rfl <| heq_of_eq <| Subtype.ext <|
     ComplSubquiver.incl_mapPath_liftPath _ c _
+
 @[simp, grind =] theorem basedCycleEquivComplSubquiverOfSinks_apply
     (c : BasedCycle (ComplSubquiver (hereditarySaturatedClosure
       {v : V | TauCeti.Quiver.IsSink v} : Set V))) :
     basedCycleEquivComplSubquiverOfSinks c =
       ⟨c.1.1, (ComplSubquiver.incl _).mapPath c.2.1,
         (ComplSubquiver.isCycle_incl_mapPath_iff _ c.2.1).mpr c.2.2⟩ := (rfl)
+
 /-- `ComplSubquiver.incl` induces a bijection between cycle classes in the complement of the
 hereditary-saturated closure of all sinks and cycle classes in `V`. -/
 @[expose] def cycleClassEquivComplSubquiverOfSinks :
@@ -663,12 +738,14 @@ hereditary-saturated closure of all sinks and cycle classes in `V`. -/
           rw [Prefunctor.mapPath_comp]
           exact congrArg₂ Path.comp (ComplSubquiver.incl_mapPath_liftPath H q hq_not).symm
             (ComplSubquiver.incl_mapPath_liftPath H p hp_not).symm
+
 @[simp, grind =] theorem cycleClassEquivComplSubquiverOfSinks_apply_mk
     {u : ComplSubquiver (hereditarySaturatedClosure {v : V | TauCeti.Quiver.IsSink v} : Set V)}
     (c : Path u u) (hc : c.IsCycle) :
     cycleClassEquivComplSubquiverOfSinks (CycleClass.mk c hc) =
       CycleClass.mk ((ComplSubquiver.incl _).mapPath c)
         ((ComplSubquiver.isCycle_incl_mapPath_iff _ c).mpr hc) := (rfl)
+
 private lemma isCycle_toPath_comp {u x : V} (e : u ⟶ x) {s : Path x u}
     (hu : u ∉ s.vertices.dropLast) (hs : s.vertices.dropLast.Nodup) :
     (e.toPath.comp s).IsCycle := by
@@ -678,6 +755,7 @@ private lemma isCycle_toPath_comp {u x : V} (e : u ⟶ x) {s : Path x u}
       List.dropLast_singleton, List.singleton_append,
       List.dropLast_cons_of_ne_nil s.vertices_ne_nil]
   rw [hdl, List.nodup_cons]; exact ⟨hu, hs⟩
+
 private lemma exists_nodup_path_of_reachable {a b : V} (h : Reachable a b) :
     ∃ p : Path a b, p.vertices.Nodup := by
   classical
@@ -708,6 +786,7 @@ theorem disjoint_vertices (h : HasDisjointCycles V) {C₁ C₂ : CycleClass V} (
   obtain ⟨c₁, hc₁, rfl⟩ := CycleClass.exists_rep_at hw₁
   obtain ⟨c₂, hc₂, rfl⟩ := CycleClass.exists_rep_at hw₂
   obtain rfl := h w c₁ c₂ hc₁ hc₂; exact hne rfl
+
 /-- In a quiver with disjoint cycles, an arrow leaving a cycle class `C` can never return to
 `C`. -/
 theorem not_reachable_of_hom_notMem (h : HasDisjointCycles V) {C : CycleClass V} {u x : V}
@@ -719,6 +798,7 @@ theorem not_reachable_of_hom_notMem (h : HasDisjointCycles V) {C : CycleClass V}
   obtain rfl := h u c₁ (e.toPath.comp s) hc₁ hc'
   refine hx ?_; rw [CycleClass.mem_vertices_mk, Path.vertices_comp, List.mem_append]
   exact Or.inr (Path.start_mem_vertices s)
+
 /-- In a quiver with disjoint cycles, `CycleClass.Reaches` is asymmetric. -/
 theorem reaches_asymm (h : HasDisjointCycles V) {C₁ C₂ : CycleClass V}
     (h₁₂ : C₁.Reaches C₂) : ¬ C₂.Reaches C₁ := by
@@ -736,6 +816,7 @@ theorem reaches_asymm (h : HasDisjointCycles V) {C₁ C₂ : CycleClass V}
       exact Nat.find_min hex (by omega) ⟨x, hx, v, hv, p', rfl⟩
     obtain ⟨q⟩ := (CycleClass.reaches_iff_forall.mp h₂₁).2 v hv u hu
     exact h.not_reachable_of_hom_notMem hu e hx_not (p'.reachable.trans q.reachable)
+
 /-- In a quiver with disjoint cycles, `CycleClass.Reaches` is transitive. -/
 theorem reaches_trans (h : HasDisjointCycles V) {C₁ C₂ C₃ : CycleClass V}
     (h₁₂ : C₁.Reaches C₂) (h₂₃ : C₂.Reaches C₃) : C₁.Reaches C₃ := by
@@ -744,17 +825,21 @@ theorem reaches_trans (h : HasDisjointCycles V) {C₁ C₂ C₃ : CycleClass V}
   obtain ⟨v, hv⟩ := C₂.vertices_nonempty
   obtain ⟨p⟩ := (CycleClass.reaches_iff_forall.mp h₁₂).2 u hu v hv
   obtain ⟨q⟩ := (CycleClass.reaches_iff_forall.mp h₂₃).2 v hv w hw; exact ⟨p.comp q⟩
+
 private lemma pickVertex_injective (h : HasDisjointCycles V) :
     Function.Injective (fun C : CycleClass V ↦ C.vertices_nonempty.some) := fun C₁ C₂ heq ↦ by
   by_contra hne; dsimp only at heq
   have hm₂ := C₂.vertices_nonempty.some_mem; rw [← heq] at hm₂
   exact Set.disjoint_left.mp (h.disjoint_vertices hne) C₁.vertices_nonempty.some_mem hm₂
+
 /-- Every quiver with finitely many vertices and disjoint cycles has finitely many cycle classes. -/
 theorem finite_cycleClass [Finite V] (h : HasDisjointCycles V) : Finite (CycleClass V) :=
   Finite.of_injective _ h.pickVertex_injective
+
 /-- In a quiver with disjoint cycles, the number of cycle classes is at most `Nat.card V`. -/
 theorem card_cycleClass_le [Finite V] (h : HasDisjointCycles V) :
     Nat.card (CycleClass V) ≤ Nat.card V := Nat.card_le_card_of_injective _ h.pickVertex_injective
+
 /-- In a quiver with disjoint cycles, every exit of a cycle class `C` provides an arrow leaving
 `C.vertices`. -/
 theorem exists_hom_notMem_of_hasExit (h : HasDisjointCycles V) {C : CycleClass V}
@@ -800,33 +885,43 @@ variable {V : Type u} [Quiver.{v} V]
 /-- A list of cycle classes is a *cycle chain* if consecutive classes are linked by
 `CycleClass.Reaches`. -/
 @[expose] def IsCycleChain (L : List (CycleClass V)) : Prop := L.IsChain CycleClass.Reaches
+
 @[simp, grind =] theorem isCycleChain_iff {L : List (CycleClass V)} :
     IsCycleChain L ↔ L.IsChain CycleClass.Reaches := Iff.rfl
+
 /-- An *exit cycle chain* is a cycle chain whose last cycle (if any) has an exit. -/
 @[expose] def IsExitCycleChain (L : List (CycleClass V)) : Prop :=
   IsCycleChain L ∧ ∀ C ∈ L.getLast?, C.HasExit
+
 @[simp, grind =] theorem isExitCycleChain_iff {L : List (CycleClass V)} :
     IsExitCycleChain L ↔ IsCycleChain L ∧ ∀ C ∈ L.getLast?, C.HasExit := Iff.rfl
+
 /-- A *sink cycle chain* is a cycle chain whose last cycle (if any) reaches a sink. -/
 @[expose] def IsSinkCycleChain (L : List (CycleClass V)) : Prop :=
   IsCycleChain L ∧ ∀ C ∈ L.getLast?, C.ReachesSink
+
 @[simp, grind =] theorem isSinkCycleChain_iff {L : List (CycleClass V)} :
     IsSinkCycleChain L ↔ IsCycleChain L ∧ ∀ C ∈ L.getLast?, C.ReachesSink := Iff.rfl
+
 /-- Every sink cycle chain is an exit cycle chain. -/
 theorem IsSinkCycleChain.isExitCycleChain {L : List (CycleClass V)} (h : IsSinkCycleChain L) :
     IsExitCycleChain L := ⟨h.1, fun _ hC ↦ (h.2 _ hC).hasExit⟩
+
 variable (V) in
 /-- Maximum length of a chain of cycle classes in `V`. -/
 noncomputable def maxCycleChainLength : ℕ :=
   sSup {n : ℕ | ∃ L : List (CycleClass V), IsCycleChain L ∧ L.length = n}
+
 variable (V) in
 /-- Maximum length of an exit cycle chain in `V`. -/
 noncomputable def maxExitCycleChainLength : ℕ :=
   sSup {n : ℕ | ∃ L : List (CycleClass V), IsExitCycleChain L ∧ L.length = n}
+
 variable (V) in
 /-- Maximum length of a sink cycle chain in `V`. -/
 noncomputable def maxSinkCycleChainLength : ℕ :=
   sSup {n : ℕ | ∃ L : List (CycleClass V), IsSinkCycleChain L ∧ L.length = n}
+
 private lemma exists_closed_subpath_subset_vertices_of_not_nodup {a b : V} {q : Path a b}
     (h : ¬ q.vertices.Nodup) :
     ∃ (w : V) (r : Path w w),
@@ -846,6 +941,7 @@ private lemma exists_closed_subpath_subset_vertices_of_not_nodup {a b : V} {q : 
     · obtain ⟨w, r, hpos, hle, hsub⟩ := ih fun hnd ↦ h ⟨hz, hnd⟩
       exact ⟨w, r, hpos, Nat.le_succ_of_le hle,
         fun x hx ↦ (Path.mem_vertices_cons q' f).mpr (Or.inl (hsub x hx))⟩
+
 private lemma exists_isCycle_mem_vertices_of_length_pos {v : V} {c : Path v v}
     (hc : 0 < c.length) : ∃ (w : V) (c' : Path w w), c'.IsCycle ∧ w ∈ c.vertices := by
   classical
@@ -861,6 +957,7 @@ private lemma exists_isCycle_mem_vertices_of_length_pos {v : V} {c : Path v v}
       obtain ⟨_, r, hr_pos, hr_le, hsub⟩ := exists_closed_subpath_subset_vertices_of_not_nodup hnd
       obtain ⟨x, c', hc', hx⟩ := ih r.length (by simp at hlen; omega) r rfl hr_pos
       exact ⟨x, c', hc', (Path.mem_vertices_cons p e).mpr (Or.inl (hsub x hx))⟩
+
 private lemma exists_isCycle_reachable_of_infinitePath [Finite V] (γ : InfinitePath V) :
     ∃ (w : V) (c : Path w w), c.IsCycle ∧ Reachable γ.head w := by
   obtain ⟨a, b, hne, hab⟩ := Finite.exists_ne_map_eq_of_infinite γ.vertex
@@ -889,6 +986,7 @@ private lemma pairwise_reaches_of_isCycleChain (h : HasDisjointCycles V)
       rcases List.mem_cons.mp hD with rfl | hD'
       · exact hL.1 D rfl
       · exact h.reaches_trans (hL.1 E rfl) ((List.pairwise_cons.mp (ih hL.2)).1 D hD')
+
 /-- In a finite-vertex quiver with disjoint cycles, every cycle chain has length at most
 `Nat.card V`. -/
 theorem length_le_card_of_isCycleChain [Finite V] (h : HasDisjointCycles V)
@@ -900,49 +998,59 @@ theorem length_le_card_of_isCycleChain [Finite V] (h : HasDisjointCycles V)
   calc L.length ≤ Fintype.card (CycleClass V) := hnd.length_le_card
     _ = Nat.card (CycleClass V) := Nat.card_eq_fintype_card.symm
     _ ≤ Nat.card V := h.card_cycleClass_le
+
 private lemma bddAbove_chainLengths [Finite V] (h : HasDisjointCycles V)
     {P : List (CycleClass V) → Prop} (hP : ∀ L, P L → IsCycleChain L) :
     BddAbove {n : ℕ | ∃ L : List (CycleClass V), P L ∧ L.length = n} :=
   ⟨Nat.card V, fun _ ⟨L, hL, hn⟩ ↦ hn ▸ h.length_le_card_of_isCycleChain (hP L hL)⟩
+
 /-- Every cycle chain has length at most `maxCycleChainLength V`. -/
 theorem length_le_maxCycleChainLength [Finite V] (h : HasDisjointCycles V)
     {L : List (CycleClass V)} (hL : IsCycleChain L) : L.length ≤ maxCycleChainLength V :=
   le_csSup (h.bddAbove_chainLengths fun _ ↦ id) ⟨L, hL, rfl⟩
+
 /-- Every exit cycle chain has length at most `maxExitCycleChainLength V`. -/
 theorem length_le_maxExitCycleChainLength [Finite V] (h : HasDisjointCycles V)
     {L : List (CycleClass V)} (hL : IsExitCycleChain L) : L.length ≤ maxExitCycleChainLength V :=
   le_csSup (h.bddAbove_chainLengths fun _ hE ↦ hE.1) ⟨L, hL, rfl⟩
+
 /-- Every sink cycle chain has length at most `maxSinkCycleChainLength V`. -/
 theorem length_le_maxSinkCycleChainLength [Finite V] (h : HasDisjointCycles V)
     {L : List (CycleClass V)} (hL : IsSinkCycleChain L) : L.length ≤ maxSinkCycleChainLength V :=
   le_csSup (h.bddAbove_chainLengths fun _ hS ↦ hS.1) ⟨L, hL, rfl⟩
+
 /-- `maxCycleChainLength V` is attained by a cycle chain. -/
 theorem exists_isCycleChain_length_eq [Finite V] (h : HasDisjointCycles V) :
     ∃ L : List (CycleClass V), IsCycleChain L ∧ L.length = maxCycleChainLength V :=
   Nat.sSup_mem (s := {n : ℕ | ∃ L : List (CycleClass V), IsCycleChain L ∧ L.length = n})
     ⟨0, [], List.isChain_nil, rfl⟩ (h.bddAbove_chainLengths fun _ ↦ id)
+
 /-- `maxExitCycleChainLength V` is attained by an exit cycle chain. -/
 theorem exists_isExitCycleChain_length_eq [Finite V] (h : HasDisjointCycles V) :
     ∃ L : List (CycleClass V), IsExitCycleChain L ∧ L.length = maxExitCycleChainLength V :=
   Nat.sSup_mem (s := {n : ℕ | ∃ L : List (CycleClass V), IsExitCycleChain L ∧ L.length = n})
     ⟨0, [], ⟨List.isChain_nil, by simp⟩, rfl⟩ (h.bddAbove_chainLengths fun _ hE ↦ hE.1)
+
 /-- `maxSinkCycleChainLength V` is attained by a sink cycle chain. -/
 theorem exists_isSinkCycleChain_length_eq [Finite V] (h : HasDisjointCycles V) :
     ∃ L : List (CycleClass V), IsSinkCycleChain L ∧ L.length = maxSinkCycleChainLength V :=
   Nat.sSup_mem (s := {n : ℕ | ∃ L : List (CycleClass V), IsSinkCycleChain L ∧ L.length = n})
     ⟨0, [], ⟨List.isChain_nil, by simp⟩, rfl⟩ (h.bddAbove_chainLengths fun _ hS ↦ hS.1)
+
 /-- In a finite-vertex quiver with disjoint cycles,
 `maxSinkCycleChainLength V ≤ maxExitCycleChainLength V`. -/
 theorem maxSinkCycleChainLength_le_maxExitCycleChainLength [Finite V] (h : HasDisjointCycles V) :
     maxSinkCycleChainLength V ≤ maxExitCycleChainLength V :=
   csSup_le_csSup (h.bddAbove_chainLengths fun _ hE ↦ hE.1)
     ⟨0, [], ⟨List.isChain_nil, by simp⟩, rfl⟩ fun _ ⟨L, hL, hn⟩ ↦ ⟨L, hL.isExitCycleChain, hn⟩
+
 /-- In a finite-vertex quiver with disjoint cycles,
 `maxExitCycleChainLength V ≤ maxCycleChainLength V`. -/
 theorem maxExitCycleChainLength_le_maxCycleChainLength [Finite V] (h : HasDisjointCycles V) :
     maxExitCycleChainLength V ≤ maxCycleChainLength V :=
   csSup_le_csSup (h.bddAbove_chainLengths fun _ ↦ id)
     ⟨0, [], ⟨List.isChain_nil, by simp⟩, rfl⟩ fun _ ⟨L, hL, hn⟩ ↦ ⟨L, hL.1, hn⟩
+
 /-- In a finite-vertex quiver with disjoint cycles, any cycle class with an exit either reaches
 another cycle class or reaches a sink. -/
 theorem exists_reaches_or_reachesSink_of_hasExit [Finite V] (h : HasDisjointCycles V)
@@ -963,12 +1071,14 @@ theorem exists_reaches_or_reachesSink_of_hasExit [Finite V] (h : HasDisjointCycl
     (hzw.trans (C.reachable_of_mem_vertices (heq ▸ CycleClass.base_mem_vertices c' hc') hu))
   obtain ⟨p⟩ := e.reachable.trans hzw
   exact hno_reach D ⟨hne, u, hu, w, CycleClass.base_mem_vertices c' hc', ⟨p⟩⟩
+
 /-- In a finite-vertex sink-free quiver with disjoint cycles, a cycle class has an exit iff it
 reaches another cycle class. -/
 theorem hasExit_iff_exists_reaches [Finite V] (h : HasDisjointCycles V) (hns : HasNoSinks V)
     (C : CycleClass V) : C.HasExit ↔ ∃ D : CycleClass V, C.Reaches D :=
   ⟨fun hC ↦ (h.exists_reaches_or_reachesSink_of_hasExit hC).elim id
     fun ⟨_, _, s, hs, _⟩ ↦ False.elim (hns s hs), fun ⟨_, hCD⟩ ↦ hCD.hasExit⟩
+
 /-- **Exit/sink maximal-chain equivalence**: in a finite-vertex quiver with disjoint cycles,
 `maxExitCycleChainLength V = maxCycleChainLength V` iff
 `maxSinkCycleChainLength V = maxCycleChainLength V`. -/
@@ -999,6 +1109,7 @@ theorem maxExitCycleChainLength_eq_iff_maxSinkCycleChainLength_eq [Finite V]
       exact le_antisymm (h.maxSinkCycleChainLength_le_maxExitCycleChainLength.trans
         h.maxExitCycleChainLength_le_maxCycleChainLength)
         (hlen ▸ h.length_le_maxSinkCycleChainLength hLsink)
+
 /-- **Integer maximum chain invariant formula**: in a finite-vertex quiver with disjoint cycles,
 `max (2 d₁ - 1) (2 d₂)` equals `2 d₁` if `d₁ = d₂'` and `2 d₁ - 1` otherwise. -/
 theorem max_two_mul_cycleChain_eq_ite [Finite V] (h : HasDisjointCycles V) :
@@ -1019,22 +1130,28 @@ variable (V) in
 has an exit. -/
 @[expose] def IsMultiHeadedComet : Prop :=
   HasDisjointCycles V ∧ HasNoSinks V ∧ ∀ C : CycleClass V, ¬ C.HasExit
+
 @[simp, grind =] theorem isMultiHeadedComet_iff :
     IsMultiHeadedComet V ↔ HasDisjointCycles V ∧ HasNoSinks V ∧ ∀ C : CycleClass V, ¬ C.HasExit :=
   Iff.rfl
+
 variable (V) in
 /-- A quiver `V` is a *comet* if it is a multi-headed comet with a unique cycle class. -/
 @[expose] def IsComet : Prop := IsMultiHeadedComet V ∧ Nonempty (Unique (CycleClass V))
+
 @[simp, grind =] theorem isComet_iff :
     IsComet V ↔ IsMultiHeadedComet V ∧ Nonempty (Unique (CycleClass V)) := Iff.rfl
+
 /-- If no cycle class in `V` has an exit, then `V` automatically has disjoint cycles. -/
 theorem hasDisjointCycles_of_forall_not_hasExit (h : ∀ C : CycleClass V, ¬ C.HasExit) :
     HasDisjointCycles V := fun _ c₁ _ hc₁ hc₂ ↦
   CycleClass.eq_of_not_hasExit_isCycle hc₁ hc₂ (h (CycleClass.mk c₁ hc₁))
+
 /-- A sink-free quiver in which no cycle class has an exit is a multi-headed comet. -/
 theorem isMultiHeadedComet_of_hasNoSinks_of_forall_not_hasExit (hns : HasNoSinks V)
     (h : ∀ C : CycleClass V, ¬ C.HasExit) : IsMultiHeadedComet V :=
   ⟨hasDisjointCycles_of_forall_not_hasExit h, hns, h⟩
+
 /-- In a finite-vertex sink-free quiver with disjoint cycles, `maxCycleChainLength V ≤ 1` iff `V`
 is a multi-headed comet. -/
 theorem HasDisjointCycles.maxCycleChainLength_le_one_iff_isMultiHeadedComet [Finite V]
@@ -1051,6 +1168,7 @@ theorem HasDisjointCycles.maxCycleChainLength_le_one_iff_isMultiHeadedComet [Fin
       cases L' with
       | nil => simp
       | cons _ _ => exact False.elim (hno C (List.isChain_cons_cons.mp hL).1.hasExit)
+
 /-- In a finite-vertex sink-free quiver with disjoint cycles, `maxCycleChainLength V = 0` iff `V`
 is empty. -/
 theorem HasDisjointCycles.maxCycleChainLength_eq_zero_iff_isEmpty [Finite V]
@@ -1065,6 +1183,7 @@ theorem HasDisjointCycles.maxCycleChainLength_eq_zero_iff_isEmpty [Finite V]
     cases L with
     | nil => exact hlen.symm
     | cons C _ => obtain ⟨v, -⟩ := C.vertices_nonempty; exact hemp.elim v
+
 /-- Every finite-vertex comet quiver has `maxCycleChainLength V = 1`. -/
 theorem IsComet.maxCycleChainLength_eq_one [Finite V] (h : IsComet V) :
     maxCycleChainLength V = 1 := by
@@ -1083,9 +1202,11 @@ theorem not_hasExit_disjointTwoLoopsQuiver (C : CycleClass DisjointTwoLoopsQuive
   | h c =>
     rcases c with ⟨_, c, _⟩; change ¬ c.HasExit; rintro ⟨_, _, _, -, e, -, f, -, hne⟩
     cases e with | up hy => cases f with | up hz => subst hy hz; exact hne rfl
+
 /-- Positive nontrivial witness: `DisjointTwoLoopsQuiver` has disjoint cycles. -/
 theorem hasDisjointCycles_disjointTwoLoopsQuiver : HasDisjointCycles DisjointTwoLoopsQuiver :=
   hasDisjointCycles_of_forall_not_hasExit not_hasExit_disjointTwoLoopsQuiver
+
 /-- Negative nontrivial witness: `CompleteTwoQuiver` does not have disjoint cycles. -/
 theorem not_hasDisjointCycles_completeTwoQuiver : ¬ HasDisjointCycles CompleteTwoQuiver := by
   intro h; let u : CompleteTwoQuiver := false; let w : CompleteTwoQuiver := true
@@ -1093,10 +1214,12 @@ theorem not_hasDisjointCycles_completeTwoQuiver : ¬ HasDisjointCycles CompleteT
   let c₂ : Path u u := (@Hom.toPath CompleteTwoQuiver _ u w ()).cons (() : w ⟶ u)
   have hc₂ : c₂.IsCycle := ⟨by simp [c₂], by have huw : u ≠ w := Bool.noConfusion; simp [c₂, huw]⟩
   have hlen := congrArg Path.length (h u c₁ c₂ (Path.isCycle_toPath _) hc₂); simp [c₁, c₂] at hlen
+
 /-- Positive nontrivial witness: `DisjointTwoLoopsQuiver` is a multi-headed comet. -/
 theorem isMultiHeadedComet_disjointTwoLoopsQuiver : IsMultiHeadedComet DisjointTwoLoopsQuiver :=
   isMultiHeadedComet_of_hasNoSinks_of_forall_not_hasExit
     hasNoSinks_disjointTwoLoopsQuiver not_hasExit_disjointTwoLoopsQuiver
+
 /-- Negative nontrivial witness: `DisjointTwoLoopsQuiver` is not a comet. -/
 theorem not_isComet_disjointTwoLoopsQuiver : ¬ IsComet DisjointTwoLoopsQuiver := by
   rintro ⟨-, ⟨huniq⟩⟩
@@ -1110,12 +1233,14 @@ theorem not_isComet_disjointTwoLoopsQuiver : ¬ IsComet DisjointTwoLoopsQuiver :
   rw [CycleClass.mem_vertices_mk, Path.vertices_toPath] at hw_mem
   exact (List.mem_cons.mp hw_mem).elim Bool.noConfusion fun h ↦
     Bool.noConfusion (List.mem_singleton.mp h)
+
 /-- Combined nontrivial positive and negative existence witness for `Quiver.HasDisjointCycles`. -/
 theorem exists_nontrivial_hasDisjointCycles_and_not :
     (∃ (V : Type) (_ : Quiver.{0} V) (_ : Nontrivial V), HasDisjointCycles V) ∧
     (∃ (V : Type) (_ : Quiver.{0} V) (_ : Nontrivial V), ¬ HasDisjointCycles V) :=
   ⟨⟨DisjointTwoLoopsQuiver, inferInstance, inferInstance, hasDisjointCycles_disjointTwoLoopsQuiver⟩,
    ⟨CompleteTwoQuiver, inferInstance, inferInstance, not_hasDisjointCycles_completeTwoQuiver⟩⟩
+
 /-- Combined nontrivial positive and negative existence witness for `Quiver.IsComet`. -/
 theorem exists_nontrivial_isComet_and_not :
     (∃ (V : Type) (_ : Quiver.{0} V) (_ : Nontrivial V), IsComet V) ∧

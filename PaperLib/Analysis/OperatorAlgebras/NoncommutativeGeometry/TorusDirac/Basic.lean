@@ -45,6 +45,7 @@ namespace TauCeti.SmoothNoncommutativeTorus
 /-- The spinor Hilbert space `H_θ = ℓ²(ℤ × ℤ, ℂ) ⊕ ℓ²(ℤ × ℤ, ℂ)` equipped with the `L²` product
 inner product. -/
 abbrev SpinorHilbert : Type := WithLp 2 (ℓ^2(ℤ × ℤ, ℂ) × ℓ^2(ℤ × ℤ, ℂ))
+
 /-- Extensionality for spinor Hilbert vectors by chiral components. -/
 theorem spinor_ext {ξ η : SpinorHilbert} (h₁ : ξ.fst = η.fst) (h₂ : ξ.snd = η.snd) :
     ξ = η := (WithLp.ext_iff 2).mpr (Prod.ext h₁ h₂)
@@ -52,6 +53,7 @@ theorem spinor_ext {ξ η : SpinorHilbert} (h₁ : ξ.fst = η.fst) (h₂ : ξ.s
 /-- Block-diagonal continuous linear operator `T ⊕ T` on `SpinorHilbert`. -/
 def spinorDiagCLM (T : ℓ^2(ℤ × ℤ, ℂ) →L[ℂ] ℓ^2(ℤ × ℤ, ℂ)) : SpinorHilbert →L[ℂ] SpinorHilbert :=
   T.withLpProdMap 2 T
+
 /-- Definitional expansion of `spinorDiagCLM T` as `T.withLpProdMap 2 T`. -/
 theorem spinorDiagCLM_def (T : ℓ^2(ℤ × ℤ, ℂ) →L[ℂ] ℓ^2(ℤ × ℤ, ℂ)) :
     spinorDiagCLM T = T.withLpProdMap 2 T := by rw [spinorDiagCLM]
@@ -265,12 +267,16 @@ theorem spinorGrading_mul_spinorOffDiagCLM (A B : ℓ^2(ℤ × ℤ, ℂ) →L[�
 /-! ### Part 2: Flat spinor Dirac operator, self-adjointness, and compact resolvent -/
 
 private def chiralSymbolPos (x : ℤ × ℤ) : ℂ := 2 * Real.pi * ((x.1 : ℂ) + I * x.2)
+
 private def chiralSymbolNeg (x : ℤ × ℤ) : ℂ := 2 * Real.pi * ((x.1 : ℂ) - I * x.2)
+
 private lemma star_chiralSymbolPos (x : ℤ × ℤ) : star (chiralSymbolPos x) = chiralSymbolNeg x := by
   simp only [chiralSymbolPos, chiralSymbolNeg, Complex.star_def, map_mul, map_add,
     Complex.conj_ofReal, map_ofNat, map_intCast, Complex.conj_I, neg_mul, sub_eq_add_neg]
+
 private lemma star_chiralSymbolNeg (x : ℤ × ℤ) : star (chiralSymbolNeg x) = chiralSymbolPos x := by
   rw [← star_chiralSymbolPos, star_star]
+
 private lemma chiralSymbolNeg_mul_chiralSymbolPos (x : ℤ × ℤ) :
     chiralSymbolNeg x * chiralSymbolPos x =
       ((4 * Real.pi ^ 2 * ((x.1 : ℝ) ^ 2 + (x.2 : ℝ) ^ 2) : ℝ) : ℂ) := by
@@ -278,14 +284,17 @@ private lemma chiralSymbolNeg_mul_chiralSymbolPos (x : ℤ × ℤ) :
   calc (2 * (Real.pi : ℂ) * ((x.1 : ℂ) - I * x.2)) * (2 * Real.pi * ((x.1 : ℂ) + I * x.2))
       = 4 * (Real.pi : ℂ) ^ 2 * ((x.1 : ℂ) ^ 2 - I ^ 2 * (x.2 : ℂ) ^ 2) := by ring
     _ = 4 * (Real.pi : ℂ) ^ 2 * ((x.1 : ℂ) ^ 2 + (x.2 : ℂ) ^ 2) := by rw [I_sq]; ring
+
 private lemma norm_sq_chiralSymbolPos (x : ℤ × ℤ) :
     ‖chiralSymbolPos x‖ ^ 2 = 4 * Real.pi ^ 2 * ((x.1 : ℝ) ^ 2 + (x.2 : ℝ) ^ 2) := by
   have h := congrArg Complex.re (chiralSymbolNeg_mul_chiralSymbolPos x)
   rw [← star_chiralSymbolPos, Complex.star_def, Complex.conj_mul', Complex.ofReal_re] at h
   exact_mod_cast h
+
 private lemma norm_sq_chiralSymbolNeg (x : ℤ × ℤ) :
     ‖chiralSymbolNeg x‖ ^ 2 = 4 * Real.pi ^ 2 * ((x.1 : ℝ) ^ 2 + (x.2 : ℝ) ^ 2) := by
   rw [← star_chiralSymbolPos, norm_star, norm_sq_chiralSymbolPos]
+
 private lemma summable_sobolev_iff_memℓp (ξ : SpinorHilbert) :
     (Summable fun x : ℤ × ℤ ↦ ((x.1 : ℝ) ^ 2 + (x.2 : ℝ) ^ 2) * (‖ξ.fst x‖ ^ 2 + ‖ξ.snd x‖ ^ 2)) ↔
       Memℓp (fun x : ℤ × ℤ ↦ (2 * Real.pi * ((x.1 : ℂ) - I * x.2)) * ξ.snd x) 2 ∧
@@ -315,6 +324,7 @@ private lemma summable_sobolev_iff_memℓp (ξ : SpinorHilbert) :
         ‖ξ.snd x‖ ^ 2 + 4 * Real.pi ^ 2 * ((x.1 : ℝ) ^ 2 + (x.2 : ℝ) ^ 2) * ‖ξ.fst x‖ ^ 2) =
       ((x.1 : ℝ) ^ 2 + (x.2 : ℝ) ^ 2) * (‖ξ.fst x‖ ^ 2 + ‖ξ.snd x‖ ^ 2)
     field_simp [h4pi.ne']; ring
+
 private def flatDiracSubmodule : Submodule ℂ SpinorHilbert where
   carrier := {ξ : SpinorHilbert | Summable fun x : ℤ × ℤ ↦
     ((x.1 : ℝ) ^ 2 + (x.2 : ℝ) ^ 2) * (‖ξ.fst x‖ ^ 2 + ‖ξ.snd x‖ ^ 2)}
@@ -327,16 +337,20 @@ private def flatDiracSubmodule : Submodule ℂ SpinorHilbert where
     rw [Set.mem_ofPred_eq, summable_sobolev_iff_memℓp] at hξ ⊢
     exact ⟨by convert hξ.1.const_smul c using 1; ext x; simp [mul_left_comm],
       by convert hξ.2.const_smul c using 1; ext x; simp [mul_left_comm]⟩
+
 private def flatDiracRaw (ξ : flatDiracSubmodule) : SpinorHilbert :=
   WithLp.toLp 2
     (⟨fun x : ℤ × ℤ ↦ 2 * Real.pi * ((x.1 : ℂ) - I * x.2) * (ξ : SpinorHilbert).snd x,
         ((summable_sobolev_iff_memℓp ξ.1).mp ξ.2).1⟩,
      ⟨fun x : ℤ × ℤ ↦ 2 * Real.pi * ((x.1 : ℂ) + I * x.2) * (ξ : SpinorHilbert).fst x,
         ((summable_sobolev_iff_memℓp ξ.1).mp ξ.2).2⟩)
+
 private lemma flatDiracRaw_fst (ξ : flatDiracSubmodule) (x : ℤ × ℤ) :
     (flatDiracRaw ξ).fst x = 2 * Real.pi * ((x.1 : ℂ) - I * x.2) * (ξ : SpinorHilbert).snd x := rfl
+
 private lemma flatDiracRaw_snd (ξ : flatDiracSubmodule) (x : ℤ × ℤ) :
     (flatDiracRaw ξ).snd x = 2 * Real.pi * ((x.1 : ℂ) + I * x.2) * (ξ : SpinorHilbert).fst x := rfl
+
 private def flatDiracLinearMap : flatDiracSubmodule →ₗ[ℂ] SpinorHilbert where
   toFun := flatDiracRaw
   map_add' ξ η := spinor_ext
@@ -403,10 +417,13 @@ theorem flatDirac_spinorGrading (ξ : flatDirac.domain) :
     flatDirac ⟨spinorGrading (ξ : SpinorHilbert), grading_mem_flatDirac_domain ξ⟩ =
       -spinorGrading (flatDirac ξ) :=
   spinor_ext (by ext x; simp) (by ext x; simp)
+
 private def laplacianDenom (x : ℤ × ℤ) : ℝ :=
   1 + 4 * Real.pi ^ 2 * ((x.1 : ℝ) ^ 2 + (x.2 : ℝ) ^ 2)
+
 private lemma laplacianDenom_pos (x : ℤ × ℤ) : 0 < laplacianDenom x := by
   dsimp [laplacianDenom]; positivity
+
 private lemma one_le_laplacianDenom (x : ℤ × ℤ) : 1 ≤ laplacianDenom x := by
   dsimp [laplacianDenom]; exact le_add_of_nonneg_right (by positivity)
 
@@ -423,6 +440,7 @@ def invOneAddLaplacianSeq : ℓ^∞(ℤ × ℤ, ℂ) :=
 @[simp, grind =] theorem invOneAddLaplacianSeq_apply (x : ℤ × ℤ) :
     invOneAddLaplacianSeq x = ((1 + 4 * Real.pi ^ 2 * ((x.1 : ℝ) ^ 2 + (x.2 : ℝ) ^ 2))⁻¹ : ℂ) := by
   dsimp [invOneAddLaplacianSeq, laplacianDenom]; push_cast; rfl
+
 private lemma invOneAddLaplacianSeq_eq_ofReal_inv (x : ℤ × ℤ) :
     invOneAddLaplacianSeq x = (((laplacianDenom x)⁻¹ : ℝ) : ℂ) := by dsimp [invOneAddLaplacianSeq]
 
@@ -436,6 +454,7 @@ theorem norm_invOneAddLaplacianSeq_apply (x : ℤ × ℤ) :
 private lemma norm_invOneAddLaplacianSeq_eq_inv_denom (x : ℤ × ℤ) :
     ‖invOneAddLaplacianSeq x‖ = (laplacianDenom x)⁻¹ :=
   norm_invOneAddLaplacianSeq_apply x
+
 private lemma norm_chiralSymbol_mul_invOneAddLaplacianSeq_le (x : ℤ × ℤ) :
     ‖chiralSymbolPos x * invOneAddLaplacianSeq x‖ ≤ 1 ∧
       ‖chiralSymbolNeg x * invOneAddLaplacianSeq x‖ ≤ 1 := by
@@ -445,6 +464,7 @@ private lemma norm_chiralSymbol_mul_invOneAddLaplacianSeq_le (x : ℤ × ℤ) :
     have := norm_sq_chiralSymbolPos x; dsimp [laplacianDenom]
     nlinarith [norm_nonneg (chiralSymbolPos x), sq_nonneg (‖chiralSymbolPos x‖ - 1)]
   exact ⟨h1, by rwa [← star_chiralSymbolPos, norm_mul, norm_star, ← norm_mul]⟩
+
 private def chiralResolventOffDiag (z : ℂ) : SpinorHilbert →L[ℂ] SpinorHilbert :=
   spinorDiagCLM (z • lp.diagonalCLM invOneAddLaplacianSeq) +
     spinorOffDiagCLM
@@ -452,24 +472,28 @@ private def chiralResolventOffDiag (z : ℂ) : SpinorHilbert →L[ℂ] SpinorHil
         rintro _ ⟨x, rfl⟩; exact (norm_chiralSymbol_mul_invOneAddLaplacianSeq_le x).2⟩⟩)
       (lp.diagonalCLM ⟨fun x ↦ chiralSymbolPos x * invOneAddLaplacianSeq x, memℓp_infty ⟨1, by
         rintro _ ⟨x, rfl⟩; exact (norm_chiralSymbol_mul_invOneAddLaplacianSeq_le x).1⟩⟩)
+
 private lemma chiralResolventOffDiag_fst (z : ℂ) (η : SpinorHilbert) (x : ℤ × ℤ) :
     (chiralResolventOffDiag z η).fst x =
       invOneAddLaplacianSeq x * (z * η.fst x + chiralSymbolNeg x * η.snd x) := by
   simp only [chiralResolventOffDiag, _root_.add_apply, WithLp.add_fst, lp.coeFn_add, Pi.add_apply,
     spinorDiagCLM_fst, _root_.smul_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
     lp.diagonalCLM_apply, spinorOffDiagCLM_fst]; ring
+
 private lemma chiralResolventOffDiag_snd (z : ℂ) (η : SpinorHilbert) (x : ℤ × ℤ) :
     (chiralResolventOffDiag z η).snd x =
       invOneAddLaplacianSeq x * (z * η.snd x + chiralSymbolPos x * η.fst x) := by
   simp only [chiralResolventOffDiag, _root_.add_apply, WithLp.add_snd, lp.coeFn_add, Pi.add_apply,
     spinorDiagCLM_snd, _root_.smul_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
     lp.diagonalCLM_apply, spinorOffDiagCLM_snd]; ring
+
 private lemma invOneAddLaplacianSeq_mul_one_add (x : ℤ × ℤ) :
     invOneAddLaplacianSeq x * (1 + chiralSymbolNeg x * chiralSymbolPos x) = 1 := by
   rw [chiralSymbolNeg_mul_chiralSymbolPos, invOneAddLaplacianSeq_eq_ofReal_inv, Complex.ofReal_inv]
   have hne : ((laplacianDenom x : ℝ) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (laplacianDenom_pos x).ne'
   dsimp [laplacianDenom] at hne ⊢; push_cast at hne ⊢; exact inv_mul_cancel₀ hne
+
 private lemma resolvent_quad_cancel {z d c₁ c₂ u v : ℂ} (hz : z ^ 2 = -1)
     (hd : d * (1 + c₁ * c₂) = 1) :
     z * (-d * (z * u + c₁ * v)) - c₁ * (-d * (z * v + c₂ * u)) = u ∧
@@ -482,6 +506,7 @@ private lemma resolvent_quad_cancel {z d c₁ c₂ u v : ℂ} (hz : z ^ 2 = -1)
         = d * (-z ^ 2 + c₁ * c₂) * u := by ring
       _ = d * (1 + c₁ * c₂) * u := by rw [hz]; ring
       _ = u := by rw [hd, one_mul]⟩
+
 private lemma isResolventAt_flatDirac_of_sq_eq_neg_one {z : ℂ} (hz : z ^ 2 = -1) :
     flatDirac.IsResolventAt z (-chiralResolventOffDiag z) := by
   set R := -chiralResolventOffDiag z

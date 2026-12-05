@@ -115,38 +115,55 @@ namespace TauCeti.HeisenbergGroup
 
 /-- Canonical generator $u = (0, 1, 0)$ of `HeisenbergGroup (ZMod p)`. -/
 @[expose] def genU (p : ℕ) : HeisenbergGroup (ZMod p) := ⟨0, 1, 0⟩
+
 /-- Canonical generator $v = (1, 0, 0)$ of `HeisenbergGroup (ZMod p)`. -/
 @[expose] def genV (p : ℕ) : HeisenbergGroup (ZMod p) := ⟨1, 0, 0⟩
+
 /-- Canonical central generator $w = (0, 0, 1)$ of `HeisenbergGroup (ZMod p)`. -/
 @[expose] def genW (p : ℕ) : HeisenbergGroup (ZMod p) := ⟨0, 0, 1⟩
 
 /-- Unfolding equation for `HeisenbergGroup.genU`. -/
 theorem genU_def (p : ℕ) : genU p = ⟨0, 1, 0⟩ := rfl
+
 /-- Unfolding equation for `HeisenbergGroup.genV`. -/
 theorem genV_def (p : ℕ) : genV p = ⟨1, 0, 0⟩ := rfl
+
 /-- Unfolding equation for `HeisenbergGroup.genW`. -/
 theorem genW_def (p : ℕ) : genW p = ⟨0, 0, 1⟩ := rfl
 
 @[simp, grind =] theorem genU_x (p : ℕ) : (genU p).x = 0 := rfl
+
 @[simp, grind =] theorem genU_y (p : ℕ) : (genU p).y = 1 := rfl
+
 @[simp, grind =] theorem genU_z (p : ℕ) : (genU p).z = 0 := rfl
+
 @[simp, grind =] theorem genV_x (p : ℕ) : (genV p).x = 1 := rfl
+
 @[simp, grind =] theorem genV_y (p : ℕ) : (genV p).y = 0 := rfl
+
 @[simp, grind =] theorem genV_z (p : ℕ) : (genV p).z = 0 := rfl
+
 @[simp, grind =] theorem genW_x (p : ℕ) : (genW p).x = 0 := rfl
+
 @[simp, grind =] theorem genW_y (p : ℕ) : (genW p).y = 0 := rfl
+
 @[simp, grind =] theorem genW_z (p : ℕ) : (genW p).z = 1 := rfl
 
 /-- Commutation relation $v u = u v w$ in `HeisenbergGroup (ZMod p)`. -/
 theorem genV_mul_genU (p : ℕ) : genV p * genU p = genU p * genV p * genW p := by ext <;> simp
+
 /-- Centrality relation $w u = u w$ in `HeisenbergGroup (ZMod p)`. -/
 theorem genW_mul_genU (p : ℕ) : genW p * genU p = genU p * genW p := by ext <;> simp
+
 /-- Centrality relation $w v = v w$ in `HeisenbergGroup (ZMod p)`. -/
 theorem genW_mul_genV (p : ℕ) : genW p * genV p = genV p * genW p := by ext <;> simp
+
 /-- The generator `genU p` satisfies $u^p = 1$ in `HeisenbergGroup (ZMod p)`. -/
 theorem genU_pow (p : ℕ) : (genU p) ^ p = 1 := by rw [pow_eq]; ext <;> simp
+
 /-- The generator `genV p` satisfies $v^p = 1$ in `HeisenbergGroup (ZMod p)`. -/
 theorem genV_pow (p : ℕ) : (genV p) ^ p = 1 := by rw [pow_eq]; ext <;> simp
+
 /-- The central generator `genW p` satisfies $w^p = 1$ in `HeisenbergGroup (ZMod p)`. -/
 theorem genW_pow (p : ℕ) : (genW p) ^ p = 1 := by rw [pow_eq]; ext <;> simp
 
@@ -359,8 +376,10 @@ theorem projUVHom_def (p : ℕ) :
 
 /-- `projUVHom p` maps `genU p` to `(ofAdd 1, 1)`. -/
 theorem projUVHom_genU (p : ℕ) : projUVHom p (genU p) = (Multiplicative.ofAdd 1, 1) := rfl
+
 /-- `projUVHom p` maps `genV p` to `(1, ofAdd 1)`. -/
 theorem projUVHom_genV (p : ℕ) : projUVHom p (genV p) = (1, Multiplicative.ofAdd 1) := rfl
+
 /-- `projUVHom p` maps `genW p` to `(1, 1)`. -/
 theorem projUVHom_genW (p : ℕ) : projUVHom p (genW p) = (1, 1) := rfl
 
@@ -404,14 +423,18 @@ namespace ModularMaximalCyclicGroup
 /-- Unfolding equation for `ModularMaximalCyclicGroup.genU`. -/
 theorem genU_def (p : ℕ) :
     genU p = SemidirectProduct.inl (Multiplicative.ofAdd (1 : ZMod (p ^ 2))) := rfl
+
 /-- Unfolding equation for `ModularMaximalCyclicGroup.genV`. -/
 theorem genV_def (p : ℕ) :
     genV p = SemidirectProduct.inr (Multiplicative.ofAdd (1 : ZMod p)) := rfl
 
 @[simp, grind =]
 theorem left_genU (p : ℕ) : (genU p).left = Multiplicative.ofAdd (1 : ZMod (p ^ 2)) := rfl
+
 @[simp, grind =] theorem right_genU (p : ℕ) : (genU p).right = 1 := rfl
+
 @[simp, grind =] theorem left_genV (p : ℕ) : (genV p).left = 1 := rfl
+
 @[simp, grind =]
 theorem right_genV (p : ℕ) : (genV p).right = Multiplicative.ofAdd (1 : ZMod p) := rfl
 

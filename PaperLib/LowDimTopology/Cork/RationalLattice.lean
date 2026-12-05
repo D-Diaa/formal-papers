@@ -105,49 +105,71 @@ def cp2BlowupForm (k : ℕ) : _root_.LinearMap.BilinForm ℤ (Fin (k + 1) → �
     (fun _ _ _ ↦ by simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]; ring)
     (fun r x y ↦ by
       simp only [Pi.smul_apply, smul_eq_mul, sum_mul_smul_right r (fun i ↦ x i.succ)]; ring)
+
 @[simp, grind =] theorem cp2BlowupForm_apply (k : ℕ) (x y : Fin (k + 1) → ℤ) :
     cp2BlowupForm k x y = x 0 * y 0 - ∑ i : Fin k, x i.succ * y i.succ := (rfl)
+
 theorem isSymm_cp2BlowupForm (k : ℕ) : (cp2BlowupForm k).IsSymm :=
   ⟨fun x y ↦ by simp only [cp2BlowupForm_apply, mul_comm (y 0) (x 0)]
                 congr 1; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _⟩
 
 /-- The hyperplane class `h = (1, 0, ..., 0)` in `Fin (k + 1) → ℤ`. -/
 def cp2HyperplaneClass (k : ℕ) : Fin (k + 1) → ℤ := Pi.single 0 1
+
 theorem cp2HyperplaneClass_def (k : ℕ) : cp2HyperplaneClass k = Pi.single 0 1 := (rfl)
+
 @[simp, grind =] theorem cp2HyperplaneClass_apply_zero (k : ℕ) :
     cp2HyperplaneClass k 0 = 1 := by simp [cp2HyperplaneClass_def]
+
 @[simp, grind =] theorem cp2HyperplaneClass_apply_succ (k : ℕ) (i : Fin k) :
     cp2HyperplaneClass k i.succ = 0 := by simp [cp2HyperplaneClass_def, Fin.succ_ne_zero]
+
 /-- The `i`-th exceptional class `e_i` in `Fin (k + 1) → ℤ`. -/
 def cp2ExcClass (k : ℕ) (i : Fin k) : Fin (k + 1) → ℤ := Pi.single i.succ 1
+
 theorem cp2ExcClass_def (k : ℕ) (i : Fin k) : cp2ExcClass k i = Pi.single i.succ 1 := (rfl)
+
 @[simp, grind =] theorem cp2ExcClass_apply_zero (k : ℕ) (i : Fin k) :
     cp2ExcClass k i 0 = 0 := by simp [cp2ExcClass_def, (Fin.succ_ne_zero i).symm]
+
 @[simp, grind =] theorem cp2ExcClass_apply_succ (k : ℕ) (i j : Fin k) :
     cp2ExcClass k i j.succ = if j = i then 1 else 0 := by
   simp [cp2ExcClass_def, Pi.single_apply, Fin.succ_inj]
+
 /-- The canonical class `K_k = -3h + ∑ e_i` in `Fin (k + 1) → ℤ`. -/
 def cp2CanonicalClass (k : ℕ) : Fin (k + 1) → ℤ := Fin.cons (-3) (fun _ ↦ 1)
+
 theorem cp2CanonicalClass_def (k : ℕ) : cp2CanonicalClass k = Fin.cons (-3) (fun _ ↦ 1) := (rfl)
+
 @[simp, grind =] theorem cp2CanonicalClass_apply_zero (k : ℕ) : cp2CanonicalClass k 0 = -3 := (rfl)
+
 @[simp, grind =] theorem cp2CanonicalClass_apply_succ (k : ℕ) (i : Fin k) :
     cp2CanonicalClass k i.succ = 1 := (rfl)
+
 theorem cp2BlowupForm_hyperplane_right (k : ℕ) (x : Fin (k + 1) → ℤ) :
     cp2BlowupForm k x (cp2HyperplaneClass k) = x 0 := by simp
+
 theorem cp2BlowupForm_hyperplane_left (k : ℕ) (x : Fin (k + 1) → ℤ) :
     cp2BlowupForm k (cp2HyperplaneClass k) x = x 0 := by simp
+
 theorem cp2BlowupForm_exc_right (k : ℕ) (x : Fin (k + 1) → ℤ) (i : Fin k) :
     cp2BlowupForm k x (cp2ExcClass k i) = -x i.succ := by simp
+
 theorem cp2BlowupForm_exc_left (k : ℕ) (i : Fin k) (x : Fin (k + 1) → ℤ) :
     cp2BlowupForm k (cp2ExcClass k i) x = -x i.succ := by simp
+
 theorem cp2BlowupForm_hyperplane_self (k : ℕ) :
     cp2BlowupForm k (cp2HyperplaneClass k) (cp2HyperplaneClass k) = 1 := by simp
+
 theorem cp2BlowupForm_exc_self (k : ℕ) (i : Fin k) :
     cp2BlowupForm k (cp2ExcClass k i) (cp2ExcClass k i) = -1 := by simp
+
 theorem cp2BlowupForm_hyperplane_exc (k : ℕ) (i : Fin k) :
     cp2BlowupForm k (cp2HyperplaneClass k) (cp2ExcClass k i) = 0 := by simp
+
 theorem cp2BlowupForm_exc_exc_of_ne (k : ℕ) {i j : Fin k} (hij : i ≠ j) :
     cp2BlowupForm k (cp2ExcClass k i) (cp2ExcClass k j) = 0 := by simp [hij.symm]
+
 /-- Self-intersection of the canonical class: `K_k² = 9 - k`. -/
 theorem cp2BlowupForm_canonical_self (k : ℕ) :
     cp2BlowupForm k (cp2CanonicalClass k) (cp2CanonicalClass k) = 9 - (k : ℤ) := by simp
@@ -167,11 +189,13 @@ theorem toMatrix_cp2BlowupForm (k : ℕ) :
       Fin.succ_inj, Fin.cons_succ, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
       Finset.mem_univ, ↓reduceIte]
     by_cases hij : i = j <;> [subst hij; skip] <;> simp [*, Ne.symm]
+
 /-- The Gram matrix determinant of `cp2BlowupForm k` in the standard basis equals `(-1)^k`. -/
 theorem det_toMatrix_cp2BlowupForm (k : ℕ) :
     (_root_.LinearMap.BilinForm.toMatrix (Pi.basisFun ℤ (Fin (k + 1))) (cp2BlowupForm k)).det =
       (-1 : ℤ) ^ k := by
   rw [toMatrix_cp2BlowupForm, Matrix.det_diagonal, Fin.prod_univ_succ]; simp
+
 /-- Unimodularity of `cp2BlowupForm k`: its standard-basis Gram determinant is a unit in `ℤ`. -/
 theorem isUnit_det_toMatrix_cp2BlowupForm (k : ℕ) :
     IsUnit (_root_.LinearMap.BilinForm.toMatrix (Pi.basisFun ℤ (Fin (k + 1)))
@@ -304,18 +328,24 @@ def cp2SignFlip {k : ℕ} (i : Fin k) :
     by_cases hj : j = i
     · subst hj; simp
     · simp [Function.update_of_ne (fun h ↦ hj (Fin.succ_inj.mp h))]
+
 theorem cp2SignFlip_def {k : ℕ} (i : Fin k) (v : Fin (k + 1) → ℤ) :
     cp2SignFlip i v = Function.update v i.succ (-v i.succ) := (rfl)
+
 @[simp, grind =] theorem cp2SignFlip_apply_zero {k : ℕ} (i : Fin k) (v : Fin (k + 1) → ℤ) :
     cp2SignFlip i v 0 = v 0 := Function.update_of_ne (Fin.succ_ne_zero i).symm (-v i.succ) v
+
 @[simp, grind =] theorem cp2SignFlip_apply_succ_self {k : ℕ} (i : Fin k) (v : Fin (k + 1) → ℤ) :
     cp2SignFlip i v i.succ = -v i.succ := by
   rw [cp2SignFlip_def]; exact Function.update_self i.succ (-v i.succ) v
+
 @[simp, grind =] theorem cp2SignFlip_apply_succ_of_ne {k : ℕ} {i j : Fin k} (hji : j ≠ i)
     (v : Fin (k + 1) → ℤ) : cp2SignFlip i v j.succ = v j.succ := by
   rw [cp2SignFlip_def]; exact Function.update_of_ne (fun h ↦ hji (Fin.succ_inj.mp h)) _ v
+
 @[simp, grind =] theorem cp2SignFlip_symm_apply {k : ℕ} (i : Fin k) (v : Fin (k + 1) → ℤ) :
     (cp2SignFlip i).symm v = cp2SignFlip i v := (rfl)
+
 @[simp] theorem cp2SignFlip_involutive {k : ℕ} (i : Fin k) (v : Fin (k + 1) → ℤ) :
     cp2SignFlip i (cp2SignFlip i v) = v := (cp2SignFlip i).left_inv v
 
@@ -331,21 +361,27 @@ def cp2Perm {k : ℕ} (σ : Equiv.Perm (Fin k)) :
   map_app' u v := by
     simp only [cp2BlowupForm_apply, Fin.cons_zero, Fin.cons_succ]
     congr 1; exact Equiv.sum_comp σ (fun i ↦ u i.succ * v i.succ)
+
 @[simp, grind =] theorem cp2Perm_apply_zero {k : ℕ} (σ : Equiv.Perm (Fin k))
     (v : Fin (k + 1) → ℤ) : cp2Perm σ v 0 = v 0 := (rfl)
+
 @[simp, grind =] theorem cp2Perm_apply_succ {k : ℕ} (σ : Equiv.Perm (Fin k))
     (v : Fin (k + 1) → ℤ) (i : Fin k) : cp2Perm σ v i.succ = v (σ i).succ := (rfl)
+
 @[simp, grind =] theorem cp2Perm_symm_apply {k : ℕ} (σ : Equiv.Perm (Fin k))
     (v : Fin (k + 1) → ℤ) : (cp2Perm σ).symm v = cp2Perm σ⁻¹ v := (rfl)
 
 /-- The Cremona root `α_{i, j, l} = h - e_i - e_j - e_l` in `Fin (k + 1) → ℤ`. -/
 def cremonaRoot {k : ℕ} (i j l : Fin k) : Fin (k + 1) → ℤ :=
   cp2HyperplaneClass k - cp2ExcClass k i - cp2ExcClass k j - cp2ExcClass k l
+
 theorem cremonaRoot_def {k : ℕ} (i j l : Fin k) :
     cremonaRoot i j l =
       cp2HyperplaneClass k - cp2ExcClass k i - cp2ExcClass k j - cp2ExcClass k l := (rfl)
+
 @[simp, grind =] theorem cremonaRoot_apply_zero {k : ℕ} (i j l : Fin k) :
     cremonaRoot i j l 0 = 1 := by simp [cremonaRoot_def]
+
 @[simp, grind =] theorem cremonaRoot_apply_succ {k : ℕ} (i j l m : Fin k) :
     cremonaRoot i j l m.succ =
       -(if m = i then 1 else 0) - (if m = j then 1 else 0) - (if m = l then 1 else 0) := by
@@ -393,13 +429,16 @@ def cremonaReflection {k : ℕ} (i j l : Fin k) (hij : i ≠ j) (hil : i ≠ l) 
     have hsym := (isSymm_cp2BlowupForm k).eq (cremonaRoot i j l) v
     simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, hα, hsym]
     ring
+
 @[simp, grind =] theorem cremonaReflection_apply {k : ℕ} (i j l : Fin k) (hij : i ≠ j)
     (hil : i ≠ l) (hjl : j ≠ l) (v : Fin (k + 1) → ℤ) :
     cremonaReflection i j l hij hil hjl v =
       v + (cp2BlowupForm k v (cremonaRoot i j l)) • cremonaRoot i j l := (rfl)
+
 @[simp, grind =] theorem cremonaReflection_symm_apply {k : ℕ} (i j l : Fin k) (hij : i ≠ j)
     (hil : i ≠ l) (hjl : j ≠ l) (v : Fin (k + 1) → ℤ) :
     (cremonaReflection i j l hij hil hjl).symm v = cremonaReflection i j l hij hil hjl v := (rfl)
+
 theorem cremonaReflection_involutive {k : ℕ} (i j l : Fin k) (hij : i ≠ j)
     (hil : i ≠ l) (hjl : j ≠ l) (v : Fin (k + 1) → ℤ) :
     cremonaReflection i j l hij hil hjl (cremonaReflection i j l hij hil hjl v) = v :=
@@ -423,6 +462,7 @@ inductive InCremonaOrbitOfFiber (k : ℕ) : (Fin (k + 1) → ℤ) → Prop where
   | cremona (i j l : Fin k) (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l)
       {v : Fin (k + 1) → ℤ} (hv : InCremonaOrbitOfFiber k v) :
       InCremonaOrbitOfFiber k (cremonaReflection i j l hij hil hjl v)
+
 /-- Every vector in the Cremona orbit of a ruling fiber is isotropic. -/
 theorem InCremonaOrbitOfFiber.self_eq_zero {k : ℕ} {v : Fin (k + 1) → ℤ}
     (hv : InCremonaOrbitOfFiber k v) : cp2BlowupForm k v v = 0 := by
@@ -432,6 +472,7 @@ theorem InCremonaOrbitOfFiber.self_eq_zero {k : ℕ} {v : Fin (k + 1) → ℤ}
   | signFlip i _ ih => rw [(cp2SignFlip i).map_app, ih]
   | perm σ _ ih => rw [(cp2Perm σ).map_app, ih]
   | cremona i j l hij hil hjl _ ih => rw [(cremonaReflection i j l hij hil hjl).map_app, ih]
+
 /-- Negative witness: `h` (square `1`) never lies in `InCremonaOrbitOfFiber k`. -/
 theorem not_inCremonaOrbitOfFiber_cp2HyperplaneClass (k : ℕ) :
     ¬ InCremonaOrbitOfFiber k (cp2HyperplaneClass k) := fun h ↦ by
@@ -623,9 +664,11 @@ theorem ruledIntersectBilinForm_zero_self_eq_zero_iff (p : ℤ × ℤ) :
 /-- Sharpness at `k = 9`: `K_9 ≠ 0`, `K_9² = 0`, and every Cremona reflection fixes `K_9`. -/
 theorem cp2CanonicalClass_nine_ne_zero : cp2CanonicalClass 9 ≠ 0 := fun h ↦ by
   have h0 := congrFun h 0; simp at h0
+
 theorem cp2BlowupForm_nine_canonical_self :
     cp2BlowupForm 9 (cp2CanonicalClass 9) (cp2CanonicalClass 9) = 0 := by
   rw [cp2BlowupForm_canonical_self]; norm_num
+
 theorem cremonaReflection_cp2CanonicalClass_nine (i j l : Fin 9)
     (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
     cremonaReflection i j l hij hil hjl (cp2CanonicalClass 9) = cp2CanonicalClass 9 :=
@@ -651,6 +694,7 @@ def ruledBlowupForm (n : ℤ) (m : ℕ) :
       Finset.sum_add_distrib]; ring)
     (fun r x y ↦ by simp only [Prod.smul_fst, Prod.smul_snd, map_smul, Pi.smul_apply, smul_eq_mul,
       sum_mul_smul_right r x.2 y.2]; ring)
+
 @[simp, grind =] theorem ruledBlowupForm_apply (n : ℤ) (m : ℕ) (x y : (ℤ × ℤ) × (Fin m → ℤ)) :
     ruledBlowupForm n m x y = ruledIntersectBilinForm n x.1 y.1 - ∑ i : Fin m, x.2 i * y.2 i :=
   (rfl)
@@ -658,68 +702,99 @@ def ruledBlowupForm (n : ℤ) (m : ℕ) :
 theorem isSymm_ruledBlowupForm (n : ℤ) (m : ℕ) : (ruledBlowupForm n m).IsSymm :=
   ⟨fun x y ↦ by simp only [ruledBlowupForm_apply, (isSymm_ruledIntersectBilinForm n).eq x.1 y.1]
                 congr 1; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _⟩
+
 /-- Minimal section class `C₀ = ((1, 0), 0)` of self-intersection `-n`. -/
 def ruledBlowupNegSec (m : ℕ) : (ℤ × ℤ) × (Fin m → ℤ) := (ruledSectionClass, 0)
+
 theorem ruledBlowupNegSec_def (m : ℕ) : ruledBlowupNegSec m = (ruledSectionClass, 0) := (rfl)
+
 @[simp, grind =] theorem ruledBlowupNegSec_fst (m : ℕ) :
     (ruledBlowupNegSec m).1 = ruledSectionClass := (rfl)
+
 @[simp, grind =] theorem ruledBlowupNegSec_snd (m : ℕ) : (ruledBlowupNegSec m).2 = 0 := (rfl)
+
 /-- Ruling fiber class `F = ((0, 1), 0)` of self-intersection `0`. -/
 def ruledBlowupFiber (m : ℕ) : (ℤ × ℤ) × (Fin m → ℤ) := (ruledFibreClass, 0)
+
 theorem ruledBlowupFiber_def (m : ℕ) : ruledBlowupFiber m = (ruledFibreClass, 0) := (rfl)
+
 @[simp, grind =] theorem ruledBlowupFiber_fst (m : ℕ) :
     (ruledBlowupFiber m).1 = ruledFibreClass := (rfl)
+
 @[simp, grind =] theorem ruledBlowupFiber_snd (m : ℕ) : (ruledBlowupFiber m).2 = 0 := (rfl)
+
 /-- Positive section class `C_+ = C₀ + n F = ((1, n), 0)` of self-intersection `n`. -/
 def ruledBlowupPosSec (n : ℤ) (m : ℕ) : (ℤ × ℤ) × (Fin m → ℤ) := (ruledPosSectionClass n, 0)
+
 theorem ruledBlowupPosSec_def (n : ℤ) (m : ℕ) :
     ruledBlowupPosSec n m = (ruledPosSectionClass n, 0) := (rfl)
+
 @[simp, grind =] theorem ruledBlowupPosSec_fst (n : ℤ) (m : ℕ) :
     (ruledBlowupPosSec n m).1 = ruledPosSectionClass n := (rfl)
+
 @[simp, grind =] theorem ruledBlowupPosSec_snd (n : ℤ) (m : ℕ) :
     (ruledBlowupPosSec n m).2 = 0 := (rfl)
+
 /-- The class `C_+ + F = ((1, n + 1), 0)` of self-intersection `n + 2`. -/
 def ruledBlowupPosSecPlusFiber (n : ℤ) (m : ℕ) : (ℤ × ℤ) × (Fin m → ℤ) :=
   ruledBlowupPosSec n m + ruledBlowupFiber m
+
 theorem ruledBlowupPosSecPlusFiber_def (n : ℤ) (m : ℕ) :
     ruledBlowupPosSecPlusFiber n m = ruledBlowupPosSec n m + ruledBlowupFiber m := (rfl)
+
 @[simp, grind =] theorem ruledBlowupPosSecPlusFiber_fst (n : ℤ) (m : ℕ) :
     (ruledBlowupPosSecPlusFiber n m).1 = (1, n + 1) := by
   ext <;> simp [ruledBlowupPosSecPlusFiber_def]
+
 @[simp, grind =] theorem ruledBlowupPosSecPlusFiber_snd (n : ℤ) (m : ℕ) :
     (ruledBlowupPosSecPlusFiber n m).2 = 0 := by simp [ruledBlowupPosSecPlusFiber_def]
+
 /-- The `i`-th exceptional class `E_i = (0, Pi.single i 1)` of self-intersection `-1`. -/
 def ruledBlowupExc (m : ℕ) (i : Fin m) : (ℤ × ℤ) × (Fin m → ℤ) := (0, Pi.single i 1)
+
 theorem ruledBlowupExc_def (m : ℕ) (i : Fin m) : ruledBlowupExc m i = (0, Pi.single i 1) := (rfl)
+
 @[simp, grind =] theorem ruledBlowupExc_fst (m : ℕ) (i : Fin m) :
     (ruledBlowupExc m i).1 = 0 := (rfl)
+
 @[simp, grind =] theorem ruledBlowupExc_snd (m : ℕ) (i : Fin m) :
     (ruledBlowupExc m i).2 = Pi.single i 1 := (rfl)
+
 /-- Canonical class `K_{n, g, m} = -2 C₀ + (2g - 2 - n) F + ∑ E_i`. -/
 def ruledBlowupCanonical (n : ℤ) (g m : ℕ) : (ℤ × ℤ) × (Fin m → ℤ) :=
   ((-2, 2 * (g : ℤ) - 2 - n), fun _ ↦ 1)
+
 theorem ruledBlowupCanonical_def (n : ℤ) (g m : ℕ) :
     ruledBlowupCanonical n g m = ((-2, 2 * (g : ℤ) - 2 - n), fun _ ↦ 1) := (rfl)
+
 @[simp, grind =] theorem ruledBlowupCanonical_fst (n : ℤ) (g m : ℕ) :
     (ruledBlowupCanonical n g m).1 = (-2, 2 * (g : ℤ) - 2 - n) := (rfl)
+
 @[simp, grind =] theorem ruledBlowupCanonical_snd (n : ℤ) (g m : ℕ) :
     (ruledBlowupCanonical n g m).2 = fun _ ↦ 1 := (rfl)
 
 theorem ruledBlowupForm_negSec_self (n : ℤ) (m : ℕ) :
     ruledBlowupForm n m (ruledBlowupNegSec m) (ruledBlowupNegSec m) = -n := by simp
+
 theorem ruledBlowupForm_fiber_self (n : ℤ) (m : ℕ) :
     ruledBlowupForm n m (ruledBlowupFiber m) (ruledBlowupFiber m) = 0 := by simp
+
 theorem ruledBlowupForm_negSec_fiber (n : ℤ) (m : ℕ) :
     ruledBlowupForm n m (ruledBlowupNegSec m) (ruledBlowupFiber m) = 1 := by simp
+
 theorem ruledBlowupForm_posSec_self (n : ℤ) (m : ℕ) :
     ruledBlowupForm n m (ruledBlowupPosSec n m) (ruledBlowupPosSec n m) = n := by simp
+
 theorem ruledBlowupForm_posSec_fiber (n : ℤ) (m : ℕ) :
     ruledBlowupForm n m (ruledBlowupPosSec n m) (ruledBlowupFiber m) = 1 := by simp
+
 theorem ruledBlowupForm_posSecPlusFiber_self (n : ℤ) (m : ℕ) :
     ruledBlowupForm n m (ruledBlowupPosSecPlusFiber n m) (ruledBlowupPosSecPlusFiber n m) =
       n + 2 := by simp; ring
+
 theorem ruledBlowupForm_exc_self (n : ℤ) (m : ℕ) (i : Fin m) :
     ruledBlowupForm n m (ruledBlowupExc m i) (ruledBlowupExc m i) = -1 := by simp [Pi.single_apply]
+
 /-- Self-intersection of the canonical class: `K_{n, g, m}² = 8(1 - g) - m`. -/
 theorem ruledBlowupForm_canonical_self (n : ℤ) (g m : ℕ) :
     ruledBlowupForm n m (ruledBlowupCanonical n g m) (ruledBlowupCanonical n g m) =
@@ -744,9 +819,11 @@ theorem isCharacteristic_ruledBlowupCanonical (n : ℤ) (g m : ℕ) :
 /-- Adjunction degree `A² + K_{n, g, m} · A` on the blown-up ruled surface lattice. -/
 def ruledBlowupAdjDeg (n : ℤ) (g : ℕ) {m : ℕ} (A : (ℤ × ℤ) × (Fin m → ℤ)) : ℤ :=
   ruledBlowupForm n m A A + ruledBlowupForm n m (ruledBlowupCanonical n g m) A
+
 theorem ruledBlowupAdjDeg_def (n : ℤ) (g : ℕ) {m : ℕ} (A : (ℤ × ℤ) × (Fin m → ℤ)) :
     ruledBlowupAdjDeg n g A =
       ruledBlowupForm n m A A + ruledBlowupForm n m (ruledBlowupCanonical n g m) A := (rfl)
+
 /-- The adjunction degree `A² + K · A` is always even. -/
 theorem even_ruledBlowupAdjDeg (n : ℤ) (g : ℕ) {m : ℕ} (A : (ℤ × ℤ) × (Fin m → ℤ)) :
     Even (ruledBlowupAdjDeg n g A) := by
@@ -754,14 +831,18 @@ theorem even_ruledBlowupAdjDeg (n : ℤ) (g : ℕ) {m : ℕ} (A : (ℤ × ℤ) �
     (isCharacteristic_ruledBlowupCanonical n g m) A
   exact ⟨t + ruledBlowupForm n m (ruledBlowupCanonical n g m) A, by
     rw [ruledBlowupAdjDeg_def]; linarith⟩
+
 theorem ruledBlowupAdjDeg_fiber (n : ℤ) (g m : ℕ) :
     ruledBlowupAdjDeg n g (ruledBlowupFiber m) = -2 := by simp [ruledBlowupAdjDeg_def]
+
 theorem ruledBlowupAdjDeg_negSec (n : ℤ) (g m : ℕ) :
     ruledBlowupAdjDeg n g (ruledBlowupNegSec m) = 2 * (g : ℤ) - 2 := by
   simp [ruledBlowupAdjDeg_def]; ring
+
 theorem ruledBlowupAdjDeg_posSec (n : ℤ) (g m : ℕ) :
     ruledBlowupAdjDeg n g (ruledBlowupPosSec n m) = 2 * (g : ℤ) - 2 := by
   simp [ruledBlowupAdjDeg_def]; ring
+
 theorem ruledBlowupAdjDeg_exc (n : ℤ) (g m : ℕ) (i : Fin m) :
     ruledBlowupAdjDeg n g (ruledBlowupExc m i) = -2 := by
   simp [ruledBlowupAdjDeg_def, Pi.single_apply]
@@ -778,11 +859,14 @@ def ruledBlowupEvenEquiv (r : ℤ) (m : ℕ) :
   map_smul' _ _ := Prod.ext (Prod.ext rfl (by
     simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul, RingHom.id_apply]; ring)) rfl
   map_app' _ _ := by simp only [ruledBlowupForm_apply, ruledIntersectBilinForm_apply]; ring
+
 @[simp, grind =] theorem ruledBlowupEvenEquiv_apply (r : ℤ) (m : ℕ) (x : (ℤ × ℤ) × (Fin m → ℤ)) :
     ruledBlowupEvenEquiv r m x = ((x.1.1, x.1.2 - r * x.1.1), x.2) := (rfl)
+
 @[simp, grind =] theorem ruledBlowupEvenEquiv_symm_apply (r : ℤ) (m : ℕ)
     (x : (ℤ × ℤ) × (Fin m → ℤ)) :
     (ruledBlowupEvenEquiv r m).symm x = ((x.1.1, x.1.2 + r * x.1.1), x.2) := (rfl)
+
 theorem ruledBlowupEvenEquiv_canonical (r : ℤ) (g m : ℕ) :
     ruledBlowupEvenEquiv r m (ruledBlowupCanonical (2 * r) g m) = ruledBlowupCanonical 0 g m := by
   refine Prod.ext (Prod.ext rfl ?_) rfl; simp; ring
@@ -809,15 +893,18 @@ def ruledBlowupOddEquiv (r : ℤ) (m : ℕ) :
       Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring) (fun _ ↦ rfl) j)
   map_app' _ _ := by simp only [ruledBlowupForm_apply, ruledIntersectBilinForm_apply,
     Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]; ring
+
 @[simp, grind =] theorem ruledBlowupOddEquiv_apply (r : ℤ) (m : ℕ)
     (x : (ℤ × ℤ) × (Fin (m + 1) → ℤ)) :
     ruledBlowupOddEquiv r m x =
       ((x.1.1, x.1.2 - r * x.1.1 + x.2 0), Fin.cons (-x.1.1 - x.2 0) (fun i ↦ x.2 i.succ)) := (rfl)
+
 @[simp, grind =] theorem ruledBlowupOddEquiv_symm_apply (r : ℤ) (m : ℕ)
     (x : (ℤ × ℤ) × (Fin (m + 1) → ℤ)) :
     (ruledBlowupOddEquiv r m).symm x =
       ((x.1.1, x.1.2 + (r + 1) * x.1.1 + x.2 0),
         Fin.cons (-x.1.1 - x.2 0) (fun i ↦ x.2 i.succ)) := (rfl)
+
 theorem ruledBlowupOddEquiv_canonical (r : ℤ) (g m : ℕ) :
     ruledBlowupOddEquiv r m (ruledBlowupCanonical (2 * r + 1) g (m + 1)) =
       ruledBlowupCanonical 0 g (m + 1) :=
@@ -832,17 +919,23 @@ open LaurentPolynomial
 /-- Standard genus-one Seifert matrix `((-1, 1), (0, n))` of the `n`-twist knot `K_n`. -/
 def twistKnotSeifertMatrix (n : ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => -1 | 0, 1 => 1 | 1, 0 => 0 | 1, 1 => n
+
 theorem twistKnotSeifertMatrix_def (n : ℤ) :
     twistKnotSeifertMatrix n =
       Matrix.of fun i j ↦ match i, j with | 0, 0 => -1 | 0, 1 => 1 | 1, 0 => 0 | 1, 1 => n := (rfl)
+
 @[simp, grind =] theorem twistKnotSeifertMatrix_apply_zero_zero (n : ℤ) :
     twistKnotSeifertMatrix n 0 0 = -1 := (rfl)
+
 @[simp, grind =] theorem twistKnotSeifertMatrix_apply_zero_one (n : ℤ) :
     twistKnotSeifertMatrix n 0 1 = 1 := (rfl)
+
 @[simp, grind =] theorem twistKnotSeifertMatrix_apply_one_zero (n : ℤ) :
     twistKnotSeifertMatrix n 1 0 = 0 := (rfl)
+
 @[simp, grind =] theorem twistKnotSeifertMatrix_apply_one_one (n : ℤ) :
     twistKnotSeifertMatrix n 1 1 = n := (rfl)
+
 /-- Alexander polynomial of `twistKnotSeifertMatrix n`: `-n T + (2n + 1) - n T⁻¹`. -/
 theorem alexander_twistKnotSeifertMatrix (n : ℤ) :
     TauCeti.KnotTheory.alexander (twistKnotSeifertMatrix n) =
@@ -851,6 +944,7 @@ theorem alexander_twistKnotSeifertMatrix (n : ℤ) :
   simp only [twistKnotSeifertMatrix_apply_zero_zero, twistKnotSeifertMatrix_apply_zero_one,
     twistKnotSeifertMatrix_apply_one_zero, twistKnotSeifertMatrix_apply_one_one,
     map_neg, map_one, map_zero, map_add, map_mul, map_ofNat]; ring
+
 /-- Elliptic knot-surgery division identity: `(T - T⁻¹)(n (T⁻¹ - T)) = -n T² + 2n - n T⁻²`. -/
 theorem twistKnot_knotSurgery_div_eq (n : ℤ) :
     (T 1 - T (-1) : ℤ[T;T⁻¹]) * (C n * (T (-1) - T 1)) =
@@ -860,6 +954,7 @@ theorem twistKnot_knotSurgery_div_eq (n : ℤ) :
   have h3 : (T (-1) : ℤ[T;T⁻¹]) * T (-1) = T (-2) := by rw [← T_add]; norm_num
   simp only [map_neg, map_mul, map_ofNat]
   linear_combination 2 * C n * h1 - C n * h2 - C n * h3
+
 /-- Twist-knot surgery factors `m (T⁻¹ - T)` and `n (T⁻¹ - T)` are unit-equivalent iff `m = n`. -/
 theorem laurentUnitEquiv_twistKnotDiff_iff (m n : ℕ) :
     LaurentUnitEquiv (C (m : ℤ) * (T (-1) - T 1)) (C (n : ℤ) * (T (-1) - T 1)) ↔ m = n := by
@@ -877,6 +972,7 @@ theorem laurentUnitEquiv_twistKnotDiff_iff (m n : ℕ) :
     have hc0 := congrArg (fun p : ℤ[T;T⁻¹] ↦ p.coeff 0) hC
     simp only [C_apply, coeff_T_mul, zero_sub, neg_eq_zero, hk, ↓reduceIte] at hc0
     rcases hε with rfl | rfl <;> omega
+
 /-- Distinct `m ≠ n : ℕ` give Laurent unit-inequivalent surgery factors `m (T⁻¹ - T)`. -/
 theorem not_laurentUnitEquiv_twistKnotDiff_of_ne {m n : ℕ} (hmn : m ≠ n) :
     ¬ LaurentUnitEquiv (C (m : ℤ) * (T (-1) - T 1)) (C (n : ℤ) * (T (-1) - T 1)) :=

@@ -68,12 +68,15 @@ class IsIntegralHolderExponent (α β : ℝ) : Prop where
 @[grind =] theorem isIntegralHolderExponent_iff {α β : ℝ} :
     IsIntegralHolderExponent α β ↔ 0 < α ∧ α ≤ 1 ∧ α ≤ β :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3⟩, fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
+
 /-- Constructor for `IsIntegralHolderExponent α β` from `0 < α`, `α ≤ 1`, and `α ≤ β`. -/
 theorem isIntegralHolderExponent_of_bounds {α β : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) (hαβ : α ≤ β) :
     IsIntegralHolderExponent α β := ⟨hα0, hα1, hαβ⟩
+
 /-- Canonical non-degenerate `J_{1/2, 1}[0, 1]` exponent instance (`0 < 1/2 < 1`). -/
 instance (priority := low) instIsIntegralHolderExponentHalfOne :
     IsIntegralHolderExponent (1 / 2) 1 := ⟨by norm_num, by norm_num, by norm_num⟩
+
 /-- Canonical diagonal `J_{1/2, 1/2}[0, 1]` exponent instance (`α = β = 1/2`). -/
 instance (priority := low) instIsIntegralHolderExponentHalfSelf :
     IsIntegralHolderExponent (1 / 2) (1 / 2) := ⟨by norm_num, by norm_num, le_rfl⟩
@@ -82,12 +85,15 @@ namespace IsIntegralHolderExponent
 /-- Positivity `0 < β` for `IsIntegralHolderExponent α β`. -/
 theorem beta_pos {α β : ℝ} [IsIntegralHolderExponent α β] : 0 < β :=
   (alpha_pos (α := α) (β := β)).trans_le (alpha_le_beta (α := α) (β := β))
+
 /-- Exponent bound `1 ≤ β / α` for Minkowski subadditivity. -/
 theorem one_le_beta_div_alpha {α β : ℝ} [IsIntegralHolderExponent α β] : 1 ≤ β / α :=
   (one_le_div (alpha_pos (α := α) (β := β))).mpr (alpha_le_beta (α := α) (β := β))
+
 /-- Positivity `0 < α / β` for `IsIntegralHolderExponent α β`. -/
 theorem zero_lt_alpha_div_beta {α β : ℝ} [IsIntegralHolderExponent α β] : 0 < α / β :=
   div_pos (alpha_pos (α := α) (β := β)) (beta_pos (α := α) (β := β))
+
 /-- Upper bound `α / β ≤ 1` for `IsIntegralHolderExponent α β`. -/
 theorem alpha_div_beta_le_one {α β : ℝ} [IsIntegralHolderExponent α β] : α / β ≤ 1 :=
   (div_le_one (beta_pos (α := α) (β := β))).mpr (alpha_le_beta (α := α) (β := β))
@@ -97,6 +103,7 @@ end IsIntegralHolderExponent
 noncomputable def integralHolderFunctionalOn {a b : ℝ} (α β : ℝ) (x : C(Set.Icc a b, ℝ))
     (s : ℝ) : ℝ≥0∞ :=
   ∫⁻ σ in Set.Ioc (0 : ℝ) s, ENNReal.ofReal (σ ^ (-(β + 1)) * (x.modulusOfContinuity σ) ^ (β / α))
+
 /-- Definitional expansion of `IntegralHolder.integralHolderFunctionalOn`. -/
 theorem integralHolderFunctionalOn_def {a b : ℝ} (α β : ℝ) (x : C(Set.Icc a b, ℝ)) (s : ℝ) :
     integralHolderFunctionalOn α β x s = ∫⁻ σ in Set.Ioc (0 : ℝ) s,
@@ -105,6 +112,7 @@ theorem integralHolderFunctionalOn_def {a b : ℝ} (α β : ℝ) (x : C(Set.Icc 
 /-- Integral-type Hölder functional `j_{α, β}(x, [0, s])` on `C(unitInterval, ℝ)`. -/
 noncomputable def integralHolderFunctional (α β : ℝ) (x : C(unitInterval, ℝ)) (s : ℝ) : ℝ≥0∞ :=
   integralHolderFunctionalOn α β x s
+
 /-- Definitional expansion of `IntegralHolder.integralHolderFunctional`. -/
 theorem integralHolderFunctional_def (α β : ℝ) (x : C(unitInterval, ℝ)) (s : ℝ) :
     integralHolderFunctional α β x s = integralHolderFunctionalOn α β x s := rfl
@@ -112,18 +120,22 @@ theorem integralHolderFunctional_def (α β : ℝ) (x : C(unitInterval, ℝ)) (s
 /-- Membership predicate for the integral-type Hölder space `J_{α, β}[0, 1]`. -/
 def MemIntegralHolder (α β : ℝ) (x : C(unitInterval, ℝ)) : Prop :=
   integralHolderFunctional α β x 1 ≠ ⊤
+
 /-- Definitional expansion of `IntegralHolder.MemIntegralHolder`. -/
 theorem memIntegralHolder_def (α β : ℝ) (x : C(unitInterval, ℝ)) :
     MemIntegralHolder α β x = (integralHolderFunctional α β x 1 ≠ ⊤) := rfl
+
 @[simp, grind =] theorem memIntegralHolder_iff (α β : ℝ) (x : C(unitInterval, ℝ)) :
     MemIntegralHolder α β x ↔ integralHolderFunctional α β x 1 ≠ ⊤ := Iff.rfl
 
 /-- Integral-type Hölder seminorm `((j_{α, β}(x, [0, 1])).toReal) ^ (α / β)`. -/
 noncomputable def integralHolderSemiNorm (α β : ℝ) (x : C(unitInterval, ℝ)) : ℝ :=
   ((integralHolderFunctional α β x 1).toReal) ^ (α / β)
+
 /-- Definitional expansion of `IntegralHolder.integralHolderSemiNorm`. -/
 theorem integralHolderSemiNorm_def (α β : ℝ) (x : C(unitInterval, ℝ)) :
     integralHolderSemiNorm α β x = ((integralHolderFunctional α β x 1).toReal) ^ (α / β) := rfl
+
 /-- The integral-type Hölder seminorm is always nonnegative. -/
 theorem integralHolderSemiNorm_nonneg (α β : ℝ) (x : C(unitInterval, ℝ)) :
     0 ≤ integralHolderSemiNorm α β x := Real.rpow_nonneg ENNReal.toReal_nonneg _
@@ -131,15 +143,18 @@ theorem integralHolderSemiNorm_nonneg (α β : ℝ) (x : C(unitInterval, ℝ)) :
 /-- Integral-type Hölder norm `|x 0| + integralHolderSemiNorm α β x` on `J_{α, β}[0, 1]`. -/
 noncomputable def integralHolderNorm (α β : ℝ) (x : C(unitInterval, ℝ)) : ℝ :=
   |x 0| + integralHolderSemiNorm α β x
+
 /-- Definitional expansion of `IntegralHolder.integralHolderNorm`. -/
 theorem integralHolderNorm_def (α β : ℝ) (x : C(unitInterval, ℝ)) :
     integralHolderNorm α β x = |x 0| + integralHolderSemiNorm α β x := rfl
+
 /-- The integral-type Hölder norm is always nonnegative. -/
 theorem integralHolderNorm_nonneg (α β : ℝ) (x : C(unitInterval, ℝ)) :
     0 ≤ integralHolderNorm α β x := add_nonneg (abs_nonneg _) (integralHolderSemiNorm_nonneg α β x)
 
 /-- Continuous embedding constant `2 * (β / (2 ^ β - 1)) ^ (α / β)` for `J_{α, β}[0, 1]`. -/
 noncomputable def embeddingConst (α β : ℝ) : ℝ := 2 * (β / (2 ^ β - 1)) ^ (α / β)
+
 /-- Definitional expansion of `IntegralHolder.embeddingConst`. -/
 theorem embeddingConst_def (α β : ℝ) :
     embeddingConst α β = 2 * (β / (2 ^ β - 1)) ^ (α / β) := rfl
@@ -347,6 +362,7 @@ theorem integralHolderFunctional_rpow_add_le (α β : ℝ) [IsIntegralHolderExpo
 /-- The zero function belongs to `J_{α, β}[0, 1]`. -/
 theorem memIntegralHolder_zero (α β : ℝ) [IsIntegralHolderExponent α β] :
     MemIntegralHolder α β 0 := by simp
+
 /-- Addition preserves membership in `J_{α, β}[0, 1]`. -/
 theorem memIntegralHolder_add {α β : ℝ} [IsIntegralHolderExponent α β]
     {x y : C(unitInterval, ℝ)} (hx : MemIntegralHolder α β x) (hy : MemIntegralHolder α β y) :
@@ -357,11 +373,13 @@ theorem memIntegralHolder_add {α β : ℝ} [IsIntegralHolderExponent α β]
       ENNReal.rpow_lt_top_of_nonneg hαβ.le hy⟩)
   rw [memIntegralHolder_iff]; intro htop
   rw [htop, ENNReal.top_rpow_of_pos hαβ] at hlt; exact lt_irrefl ⊤ hlt
+
 /-- Subtraction preserves membership in `J_{α, β}[0, 1]`. -/
 theorem memIntegralHolder_sub {α β : ℝ} [IsIntegralHolderExponent α β]
     {x y : C(unitInterval, ℝ)} (hx : MemIntegralHolder α β x) (hy : MemIntegralHolder α β y) :
     MemIntegralHolder α β (x - y) := by
   rw [sub_eq_add_neg]; exact memIntegralHolder_add hx (memIntegralHolder_neg hy)
+
 /-- Triangle inequality for `integralHolderSemiNorm` on `J_{α, β}[0, 1]`. -/
 theorem integralHolderSemiNorm_add_le {α β : ℝ} [IsIntegralHolderExponent α β]
     {x y : C(unitInterval, ℝ)} (hx : MemIntegralHolder α β x) (hy : MemIntegralHolder α β y) :
@@ -375,6 +393,7 @@ theorem integralHolderSemiNorm_add_le {α β : ℝ} [IsIntegralHolderExponent α
   rw [integralHolderSemiNorm_def, integralHolderSemiNorm_def, integralHolderSemiNorm_def]
   rwa [ENNReal.toReal_add hne_x hne_y, ← ENNReal.toReal_rpow, ← ENNReal.toReal_rpow,
     ← ENNReal.toReal_rpow] at htoReal
+
 /-- Triangle inequality for `integralHolderNorm` on `J_{α, β}[0, 1]`. -/
 theorem integralHolderNorm_add_le {α β : ℝ} [IsIntegralHolderExponent α β]
     {x y : C(unitInterval, ℝ)} (hx : MemIntegralHolder α β x) (hy : MemIntegralHolder α β y) :
@@ -537,39 +556,53 @@ variable {α β : ℝ}
 instance instFunLike : FunLike (IntegralHolderSpace α β) unitInterval ℝ where
   coe x := x.toContinuousMap
   coe_injective x y h := by cases x; cases y; congr; exact DFunLike.coe_injective h
+
 @[simp] theorem toContinuousMap_apply (x : IntegralHolderSpace α β) (t : unitInterval) :
     x.toContinuousMap t = x t := rfl
+
 @[simp] theorem coe_mk (f : C(unitInterval, ℝ)) (hf : MemIntegralHolder α β f) :
     ⇑(⟨f, hf⟩ : IntegralHolderSpace α β) = f := rfl
+
 /-- Pointwise extensionality on `IntegralHolderSpace α β`. -/
 @[ext] theorem ext {x y : IntegralHolderSpace α β} (h : ∀ t, x t = y t) : x = y :=
   DFunLike.ext x y h
+
 /-- Injectivity of `IntegralHolderSpace.toContinuousMap`. -/
 theorem toContinuousMap_injective :
     Function.Injective (toContinuousMap : IntegralHolderSpace α β → C(unitInterval, ℝ)) :=
   fun _ _ h ↦ ext fun t ↦ DFunLike.congr_fun h t
+
 /-- Pointwise negation on `IntegralHolderSpace α β`. -/
 instance instNeg : Neg (IntegralHolderSpace α β) :=
   ⟨fun x ↦ ⟨-x.toContinuousMap, memIntegralHolder_neg x.mem⟩⟩
+
 /-- Real scalar multiplication on `IntegralHolderSpace α β`. -/
 instance instSMul : SMul ℝ (IntegralHolderSpace α β) :=
   ⟨fun c x ↦ ⟨c • x.toContinuousMap, memIntegralHolder_smul c x.mem⟩⟩
+
 /-- Natural-number scalar multiplication on `IntegralHolderSpace α β`. -/
 instance instSMulNat : SMul ℕ (IntegralHolderSpace α β) := ⟨fun n x ↦ ⟨n • x.toContinuousMap, by
   rw [← Nat.cast_smul_eq_nsmul ℝ]; exact memIntegralHolder_smul (n : ℝ) x.mem⟩⟩
+
 /-- Integer scalar multiplication on `IntegralHolderSpace α β`. -/
 instance instSMulInt : SMul ℤ (IntegralHolderSpace α β) := ⟨fun n x ↦ ⟨n • x.toContinuousMap, by
   rw [← Int.cast_smul_eq_zsmul ℝ]; exact memIntegralHolder_smul (n : ℝ) x.mem⟩⟩
+
 @[simp] theorem toContinuousMap_neg (x : IntegralHolderSpace α β) :
     (-x).toContinuousMap = -x.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_smul (c : ℝ) (x : IntegralHolderSpace α β) :
     (c • x).toContinuousMap = c • x.toContinuousMap := rfl
+
 @[simp] theorem neg_apply (x : IntegralHolderSpace α β) (t : unitInterval) : (-x) t = -x t := rfl
+
 @[simp] theorem smul_apply (c : ℝ) (x : IntegralHolderSpace α β) (t : unitInterval) :
     (c • x) t = c * x t := rfl
+
 /-- The norm on `IntegralHolderSpace α β`, defined by `integralHolderNorm α β`. -/
 noncomputable instance instNorm : Norm (IntegralHolderSpace α β) where
   norm x := integralHolderNorm α β x.toContinuousMap
+
 /-- Expansion of the norm on `IntegralHolderSpace α β`. -/
 theorem norm_def (x : IntegralHolderSpace α β) :
     ‖x‖ = |x 0| + integralHolderSemiNorm α β x.toContinuousMap := rfl
@@ -579,33 +612,44 @@ section Banach
 variable {α β : ℝ} [IsIntegralHolderExponent α β]
 /-- Zero element of `IntegralHolderSpace α β`. -/
 instance instZero : Zero (IntegralHolderSpace α β) := ⟨⟨0, memIntegralHolder_zero α β⟩⟩
+
 /-- Pointwise addition on `IntegralHolderSpace α β`. -/
 instance instAdd : Add (IntegralHolderSpace α β) :=
   ⟨fun x y ↦ ⟨x.toContinuousMap + y.toContinuousMap, memIntegralHolder_add x.mem y.mem⟩⟩
+
 /-- Pointwise subtraction on `IntegralHolderSpace α β`. -/
 instance instSub : Sub (IntegralHolderSpace α β) :=
   ⟨fun x y ↦ ⟨x.toContinuousMap - y.toContinuousMap, memIntegralHolder_sub x.mem y.mem⟩⟩
+
 @[simp] theorem toContinuousMap_zero : (0 : IntegralHolderSpace α β).toContinuousMap = 0 := rfl
+
 @[simp] theorem toContinuousMap_add (x y : IntegralHolderSpace α β) :
     (x + y).toContinuousMap = x.toContinuousMap + y.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_sub (x y : IntegralHolderSpace α β) :
     (x - y).toContinuousMap = x.toContinuousMap - y.toContinuousMap := rfl
+
 @[simp] theorem zero_apply (t : unitInterval) : (0 : IntegralHolderSpace α β) t = 0 := rfl
+
 @[simp] theorem add_apply (x y : IntegralHolderSpace α β) (t : unitInterval) :
     (x + y) t = x t + y t := rfl
+
 @[simp] theorem sub_apply (x y : IntegralHolderSpace α β) (t : unitInterval) :
     (x - y) t = x t - y t := rfl
+
 /-- Additive commutative group structure on `IntegralHolderSpace α β`. -/
 instance instAddCommGroup : AddCommGroup (IntegralHolderSpace α β) :=
   Function.Injective.addCommGroup toContinuousMap toContinuousMap_injective
     toContinuousMap_zero toContinuousMap_add toContinuousMap_neg toContinuousMap_sub
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real module structure on `IntegralHolderSpace α β`. -/
 instance instModule : Module ℝ (IntegralHolderSpace α β) :=
   Function.Injective.module ℝ
     ({ toFun := toContinuousMap, map_zero' := toContinuousMap_zero,
        map_add' := toContinuousMap_add } : IntegralHolderSpace α β →+ C(unitInterval, ℝ))
     toContinuousMap_injective toContinuousMap_smul
+
 /-- Normed additive commutative group structure on `IntegralHolderSpace α β`. -/
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (IntegralHolderSpace α β) :=
   let core : NormedSpace.Core ℝ (IntegralHolderSpace α β) :=
@@ -617,19 +661,23 @@ noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (IntegralHold
         rw [integralHolderNorm_eq_zero_iff x.mem]
         exact ⟨fun h ↦ toContinuousMap_injective h, fun h ↦ by rw [h, toContinuousMap_zero]⟩ }
   NormedAddCommGroup.ofCore core
+
 /-- Real normed vector space structure on `IntegralHolderSpace α β`. -/
 noncomputable instance instNormedSpace : NormedSpace ℝ (IntegralHolderSpace α β) where
   toModule := inferInstance
   norm_smul_le c x := (integralHolderNorm_smul α β c x.toContinuousMap).le
+
 /-- The uniform norm on `C(unitInterval, ℝ)` is bounded by `embeddingConst α β * ‖x‖`. -/
 theorem norm_toContinuousMap_le (x : IntegralHolderSpace α β) :
     ‖x.toContinuousMap‖ ≤ embeddingConst α β * ‖x‖ :=
   norm_le_embeddingConst_mul_integralHolderNorm x.mem
+
 private noncomputable def toContinuousMapCLM :
     IntegralHolderSpace α β →L[ℝ] C(unitInterval, ℝ) :=
   LinearMap.mkContinuous
     { toFun := toContinuousMap, map_add' := toContinuousMap_add, map_smul' := toContinuousMap_smul }
     (embeddingConst α β) norm_toContinuousMap_le
+
 /-- Continuity of the canonical embedding `IntegralHolderSpace α β → C(unitInterval, ℝ)`. -/
 @[continuity, fun_prop]
 theorem continuous_toContinuousMap :

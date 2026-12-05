@@ -37,6 +37,7 @@ variable {V W α β : Type*}
 /-- The *monochromatic neighborhood* `{w : V | G.Adj v w ∧ c w = c v}` of `v` in `G` under `c`. -/
 def monoNeighborSet (G : SimpleGraph V) (c : V → α) (v : V) : Set V :=
   {w : V | G.Adj v w ∧ c w = c v}
+
 /-- Definitional expansion of `SimpleGraph.monoNeighborSet`. -/
 lemma monoNeighborSet_def (G : SimpleGraph V) (c : V → α) (v : V) :
     G.monoNeighborSet c v = {w : V | G.Adj v w ∧ c w = c v} := rfl
@@ -191,6 +192,7 @@ def improperColoringZeroEquivColoring (G : SimpleGraph V) (α : Type*) :
   invFun c := ⟨c, isImproperColoring_zero_iff.mpr fun {_ _} hadj ↦ c.valid hadj⟩
   left_inv _ := Subtype.ext rfl
   right_inv _ := RelHom.ext fun _ ↦ rfl
+
 /-- Forward vertex evaluation of `SimpleGraph.improperColoringZeroEquivColoring`. -/
 @[simp, grind =] theorem improperColoringZeroEquivColoring_apply (G : SimpleGraph V) (α : Type*)
     (c : {c : V → α // G.IsImproperColoring 0 c}) (v : V) :

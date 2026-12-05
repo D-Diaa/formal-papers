@@ -264,6 +264,7 @@ section HalfWordLexicographicCode
 
 private abbrev cancelLen {g : ℕ} (u v : FreeGroup (Fin g)) : ℕ :=
   List.commonPrefixLength (invRev u.toWord) v.toWord
+
 private abbrev cancelPrefix {g : ℕ} (u v : FreeGroup (Fin g)) : List (Fin g × Bool) :=
   v.toWord.take (cancelLen u v)
 
@@ -382,6 +383,7 @@ private lemma halfWordSum_genStepElem {g : ℕ} (φ : MulAut (FreeGroup (Fin g))
   dsimp only [genStepElem]; cases s.2; exacts [halfWordSum_inv _, rfl]
 
 private def autTotalNorm {g : ℕ} (φ : MulAut (FreeGroup (Fin g))) : ℕ := ∑ i, (φ (of i)).norm
+
 private def autHalfCodeSum {g : ℕ} (φ : MulAut (FreeGroup (Fin g))) : ℕ :=
   ∑ i, halfWordSum (φ (of i))
 

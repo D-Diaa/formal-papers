@@ -104,17 +104,29 @@ instance instSMul {S : Type*} [SMul S R] : SMul S (HeisenbergLie R I) :=
   ⟨fun r x ↦ ⟨r • x.e, r • x.f, r • x.c⟩⟩
 
 @[simp, grind =] theorem zero_e [Zero R] : (0 : HeisenbergLie R I).e = 0 := rfl
+
 @[simp, grind =] theorem zero_f [Zero R] : (0 : HeisenbergLie R I).f = 0 := rfl
+
 @[simp, grind =] theorem zero_c [Zero R] : (0 : HeisenbergLie R I).c = 0 := rfl
+
 @[simp, grind =] theorem mk_zero [Zero R] : (⟨0, 0, 0⟩ : HeisenbergLie R I) = 0 := rfl
+
 @[simp, grind =] theorem add_e [Add R] (x y : HeisenbergLie R I) : (x + y).e = x.e + y.e := rfl
+
 @[simp, grind =] theorem add_f [Add R] (x y : HeisenbergLie R I) : (x + y).f = x.f + y.f := rfl
+
 @[simp, grind =] theorem add_c [Add R] (x y : HeisenbergLie R I) : (x + y).c = x.c + y.c := rfl
+
 @[simp, grind =] theorem neg_e [Neg R] (x : HeisenbergLie R I) : (-x).e = -x.e := rfl
+
 @[simp, grind =] theorem neg_f [Neg R] (x : HeisenbergLie R I) : (-x).f = -x.f := rfl
+
 @[simp, grind =] theorem neg_c [Neg R] (x : HeisenbergLie R I) : (-x).c = -x.c := rfl
+
 @[simp, grind =] theorem sub_e [Sub R] (x y : HeisenbergLie R I) : (x - y).e = x.e - y.e := rfl
+
 @[simp, grind =] theorem sub_f [Sub R] (x y : HeisenbergLie R I) : (x - y).f = x.f - y.f := rfl
+
 @[simp, grind =] theorem sub_c [Sub R] (x y : HeisenbergLie R I) : (x - y).c = x.c - y.c := rfl
 
 @[simp, grind =]
@@ -189,8 +201,10 @@ def toCoordProdLinearEquiv [CommRing R] : HeisenbergLie R I ≃ₗ[R] (I → R) 
 
 theorem toCoordProdLinearEquiv_def [CommRing R] (x : HeisenbergLie R I) :
     toCoordProdLinearEquiv R I x = (x.e, x.f, x.c) := rfl
+
 @[simp, grind =] theorem toCoordProdLinearEquiv_apply [CommRing R] (x : HeisenbergLie R I) :
     toCoordProdLinearEquiv R I x = (x.e, x.f, x.c) := rfl
+
 @[simp, grind =] theorem toCoordProdLinearEquiv_symm_apply [CommRing R]
     (p : (I → R) × (I → R) × R) : (toCoordProdLinearEquiv R I).symm p = ⟨p.1, p.2.1, p.2.2⟩ := rfl
 
@@ -204,8 +218,10 @@ abbrev toProdLinearEquiv [CommRing R] : HeisenbergLie R I ≃ₗ[R] (I → R) ×
 
 theorem toProdLinearEquiv_def [CommRing R] (x : HeisenbergLie R I) :
     toProdLinearEquiv R I x = (x.e, x.f, x.c) := rfl
+
 theorem toProdLinearEquiv_apply [CommRing R] (x : HeisenbergLie R I) :
     toProdLinearEquiv R I x = (x.e, x.f, x.c) := rfl
+
 theorem toProdLinearEquiv_symm_apply [CommRing R] (p : (I → R) × (I → R) × R) :
     (toProdLinearEquiv R I).symm p = ⟨p.1, p.2.1, p.2.2⟩ := rfl
 
@@ -288,8 +304,11 @@ section Coords
 variable {R I : Type*} [CommRing R]
 
 theorem cGen_def : cGen R I = ⟨0, 0, 1⟩ := rfl
+
 @[simp, grind =] theorem cGen_e : (cGen R I).e = 0 := rfl
+
 @[simp, grind =] theorem cGen_f : (cGen R I).f = 0 := rfl
+
 @[simp, grind =] theorem cGen_c : (cGen R I).c = 1 := rfl
 
 @[simp, grind =]
@@ -305,12 +324,19 @@ theorem cGen_ne_zero [Nontrivial R] : cGen R I ≠ 0 := by
 variable [DecidableEq I]
 
 theorem eGen_def (i : I) : eGen R i = ⟨Pi.single i 1, 0, 0⟩ := rfl
+
 theorem fGen_def (i : I) : fGen R i = ⟨0, Pi.single i 1, 0⟩ := rfl
+
 @[simp, grind =] theorem eGen_e (i : I) : (eGen R i).e = Pi.single i 1 := rfl
+
 @[simp, grind =] theorem eGen_f (i : I) : (eGen R i).f = 0 := rfl
+
 @[simp, grind =] theorem eGen_c (i : I) : (eGen R i).c = 0 := rfl
+
 @[simp, grind =] theorem fGen_e (i : I) : (fGen R i).e = 0 := rfl
+
 @[simp, grind =] theorem fGen_f (i : I) : (fGen R i).f = Pi.single i 1 := rfl
+
 @[simp, grind =] theorem fGen_c (i : I) : (fGen R i).c = 0 := rfl
 
 /-- Over a nontrivial ring, every raising generator `eGen R i` is nonzero. -/
@@ -745,12 +771,17 @@ instance instSMul {S : Type*} [SMul S R] : SMul S (AbelianTorusLie R I) :=
   ⟨fun r x ↦ ⟨r • x.coeff⟩⟩
 
 @[simp, grind =] theorem zero_coeff [Zero R] : (0 : AbelianTorusLie R I).coeff = 0 := rfl
+
 @[simp, grind =] theorem mk_zero [Zero R] : (⟨0⟩ : AbelianTorusLie R I) = 0 := rfl
+
 @[simp, grind =]
 theorem add_coeff [Add R] (x y : AbelianTorusLie R I) : (x + y).coeff = x.coeff + y.coeff := rfl
+
 @[simp, grind =] theorem neg_coeff [Neg R] (x : AbelianTorusLie R I) : (-x).coeff = -x.coeff := rfl
+
 @[simp, grind =]
 theorem sub_coeff [Sub R] (x y : AbelianTorusLie R I) : (x - y).coeff = x.coeff - y.coeff := rfl
+
 @[simp, grind =]
 theorem smul_coeff {S : Type*} [SMul S R] (r : S) (x : AbelianTorusLie R I) :
     (r • x).coeff = r • x.coeff := rfl
@@ -1031,10 +1062,15 @@ theorem hGen_def (i : I) :
     hGen R i = SemiDirectSum.inr (oscillatorDerivHom R I) ⟨Pi.single i 1⟩ := rfl
 
 @[simp, grind =] theorem eGen_left (i : I) : (eGen R i).left = HeisenbergLie.eGen R i := rfl
+
 @[simp, grind =] theorem eGen_right (i : I) : (eGen R i).right = 0 := rfl
+
 @[simp, grind =] theorem fGen_left (i : I) : (fGen R i).left = HeisenbergLie.fGen R i := rfl
+
 @[simp, grind =] theorem fGen_right (i : I) : (fGen R i).right = 0 := rfl
+
 @[simp, grind =] theorem hGen_left (i : I) : (hGen R i).left = 0 := rfl
+
 @[simp, grind =] theorem hGen_right (i : I) : (hGen R i).right = ⟨Pi.single i 1⟩ := rfl
 
 /-- Over a nontrivial ring, every raising generator `eGen R i` of `OscillatorLie R I` is nonzero. -/

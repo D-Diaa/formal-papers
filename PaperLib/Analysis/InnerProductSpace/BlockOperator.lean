@@ -58,15 +58,22 @@ def inrL : E₂ →L[𝕜] WithLp p (E₁ × E₂) where
 theorem inlL_def : inlL p 𝕜 E₁ E₂ =
     { toLinearMap := (WithLp.linearEquiv p 𝕜 (E₁ × E₂)).symm.toLinearMap ∘ₗ LinearMap.inl 𝕜 E₁ E₂
       cont := (prod_continuous_toLp p E₁ E₂).comp (continuous_id.prodMk continuous_const) } := rfl
+
 theorem inrL_def : inrL p 𝕜 E₁ E₂ =
     { toLinearMap := (WithLp.linearEquiv p 𝕜 (E₁ × E₂)).symm.toLinearMap ∘ₗ LinearMap.inr 𝕜 E₁ E₂
       cont := (prod_continuous_toLp p E₁ E₂).comp (continuous_const.prodMk continuous_id) } := rfl
+
 @[simp, grind =] theorem inlL_apply (x₁ : E₁) : inlL p 𝕜 E₁ E₂ x₁ = toLp p (x₁, 0) := rfl
+
 @[simp, grind =] theorem inrL_apply (x₂ : E₂) : inrL p 𝕜 E₁ E₂ x₂ = toLp p (0, x₂) := rfl
+
 /-- Composing `fstL` with `inlL` gives the identity. -/
 @[simp, grind =] theorem fstL_comp_inlL : fstL p 𝕜 E₁ E₂ ∘L inlL p 𝕜 E₁ E₂ = .id 𝕜 E₁ := by ext; rfl
+
 @[simp, grind =] theorem sndL_comp_inrL : sndL p 𝕜 E₁ E₂ ∘L inrL p 𝕜 E₁ E₂ = .id 𝕜 E₂ := by ext; rfl
+
 @[simp, grind =] theorem fstL_comp_inrL : fstL p 𝕜 E₁ E₂ ∘L inrL p 𝕜 E₁ E₂ = 0 := by ext; rfl
+
 @[simp, grind =] theorem sndL_comp_inlL : sndL p 𝕜 E₁ E₂ ∘L inlL p 𝕜 E₁ E₂ = 0 := by ext; rfl
 end Topological
 
@@ -87,27 +94,39 @@ def inrLi : E₂ →ₗᵢ[𝕜] WithLp p (E₁ × E₂) where
 theorem inlLi_def : inlLi p 𝕜 E₁ E₂ =
     { toLinearMap := (WithLp.linearEquiv p 𝕜 (E₁ × E₂)).symm.toLinearMap ∘ₗ LinearMap.inl 𝕜 E₁ E₂
       norm_map' := norm_toLp_fst p E₁ E₂ } := rfl
+
 theorem inrLi_def : inrLi p 𝕜 E₁ E₂ =
     { toLinearMap := (WithLp.linearEquiv p 𝕜 (E₁ × E₂)).symm.toLinearMap ∘ₗ LinearMap.inr 𝕜 E₁ E₂
       norm_map' := norm_toLp_snd p E₁ E₂ } := rfl
+
 @[simp, grind =] theorem inlLi_apply (x₁ : E₁) : inlLi p 𝕜 E₁ E₂ x₁ = toLp p (x₁, 0) := rfl
+
 @[simp, grind =] theorem inrLi_apply (x₂ : E₂) : inrLi p 𝕜 E₁ E₂ x₂ = toLp p (0, x₂) := rfl
+
 /-- First coordinate of the isometric inclusion `inlLi p 𝕜 E₁ E₂ x₁`. -/
 theorem fst_inlLi (x₁ : E₁) : (inlLi p 𝕜 E₁ E₂ x₁).fst = x₁ := rfl
+
 /-- Second coordinate of the isometric inclusion `inlLi p 𝕜 E₁ E₂ x₁`. -/
 theorem snd_inlLi (x₁ : E₁) : (inlLi p 𝕜 E₁ E₂ x₁).snd = 0 := rfl
+
 /-- First coordinate of the isometric inclusion `inrLi p 𝕜 E₁ E₂ x₂`. -/
 theorem fst_inrLi (x₂ : E₂) : (inrLi p 𝕜 E₁ E₂ x₂).fst = 0 := rfl
+
 /-- Second coordinate of the isometric inclusion `inrLi p 𝕜 E₁ E₂ x₂`. -/
 theorem snd_inrLi (x₂ : E₂) : (inrLi p 𝕜 E₁ E₂ x₂).snd = x₂ := rfl
+
 /-- Underlying function coercion of `inlLi p 𝕜 E₁ E₂`. -/
 theorem coe_inlLi : ⇑(inlLi p 𝕜 E₁ E₂) = fun x₁ ↦ toLp p (x₁, 0) := rfl
+
 /-- Underlying function coercion of `inrLi p 𝕜 E₁ E₂`. -/
 theorem coe_inrLi : ⇑(inrLi p 𝕜 E₁ E₂) = fun x₂ ↦ toLp p (0, x₂) := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_inlLi :
     (inlLi p 𝕜 E₁ E₂).toContinuousLinearMap = inlL p 𝕜 E₁ E₂ := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_inrLi :
     (inrLi p 𝕜 E₁ E₂).toContinuousLinearMap = inrL p 𝕜 E₁ E₂ := rfl
+
 /-- The coordinate idempotents `inlL ∘L fstL` and `inrL ∘L sndL` sum to the identity. -/
 @[simp, grind =] theorem inlL_comp_fstL_add_inrL_comp_sndL :
     inlL p 𝕜 E₁ E₂ ∘L fstL p 𝕜 E₁ E₂ + inrL p 𝕜 E₁ E₂ ∘L sndL p 𝕜 E₁ E₂ =
@@ -123,10 +142,13 @@ variable (𝕜 E₁ E₂ : Type*) [RCLike 𝕜]
 /-- On complete inner product spaces, the adjoint of `inlL 2` is `fstL 2`. -/
 @[simp, grind =] theorem adjoint_inlL : (inlL 2 𝕜 E₁ E₂).adjoint = fstL 2 𝕜 E₁ E₂ := by
   refine ((ContinuousLinearMap.eq_adjoint_iff _ _).mpr fun x₁ y ↦ ?_).symm; simp
+
 @[simp, grind =] theorem adjoint_inrL : (inrL 2 𝕜 E₁ E₂).adjoint = sndL 2 𝕜 E₁ E₂ := by
   refine ((ContinuousLinearMap.eq_adjoint_iff _ _).mpr fun x₂ y ↦ ?_).symm; simp
+
 @[simp, grind =] theorem adjoint_fstL : (fstL 2 𝕜 E₁ E₂).adjoint = inlL 2 𝕜 E₁ E₂ := by
   rw [← adjoint_inlL, ContinuousLinearMap.adjoint_adjoint]
+
 /-- On complete inner product spaces, the adjoint of `sndL 2` is `inrL 2`. -/
 @[simp, grind =] theorem adjoint_sndL : (sndL 2 𝕜 E₁ E₂).adjoint = inrL 2 𝕜 E₁ E₂ := by
   rw [← adjoint_inrL, ContinuousLinearMap.adjoint_adjoint]
@@ -149,15 +171,19 @@ def blockOp (A : E₁ →L[𝕜] F₁) (B : E₂ →L[𝕜] F₁) (C : E₁ →L
   (WithLp.prodContinuousLinearEquiv 2 𝕜 F₁ F₂).symm.toContinuousLinearMap ∘L
     ((A ∘L WithLp.fstL 2 𝕜 E₁ E₂ + B ∘L WithLp.sndL 2 𝕜 E₁ E₂).prod
       (C ∘L WithLp.fstL 2 𝕜 E₁ E₂ + D ∘L WithLp.sndL 2 𝕜 E₁ E₂))
+
 /-- Upper-left `(1, 1)` block entry `π₁ M ι₁`. -/
 def blockEntry11 (M : WithLp 2 (E₁ × E₂) →L[𝕜] WithLp 2 (F₁ × F₂)) : E₁ →L[𝕜] F₁ :=
   WithLp.fstL 2 𝕜 F₁ F₂ ∘L M ∘L WithLp.inlL 2 𝕜 E₁ E₂
+
 /-- Upper-right `(1, 2)` block entry `π₁ M ι₂`. -/
 def blockEntry12 (M : WithLp 2 (E₁ × E₂) →L[𝕜] WithLp 2 (F₁ × F₂)) : E₂ →L[𝕜] F₁ :=
   WithLp.fstL 2 𝕜 F₁ F₂ ∘L M ∘L WithLp.inrL 2 𝕜 E₁ E₂
+
 /-- Lower-left `(2, 1)` block entry `π₂ M ι₁`. -/
 def blockEntry21 (M : WithLp 2 (E₁ × E₂) →L[𝕜] WithLp 2 (F₁ × F₂)) : E₁ →L[𝕜] F₂ :=
   WithLp.sndL 2 𝕜 F₁ F₂ ∘L M ∘L WithLp.inlL 2 𝕜 E₁ E₂
+
 /-- Lower-right `(2, 2)` block entry `π₂ M ι₂`. -/
 def blockEntry22 (M : WithLp 2 (E₁ × E₂) →L[𝕜] WithLp 2 (F₁ × F₂)) : E₂ →L[𝕜] F₂ :=
   WithLp.sndL 2 𝕜 F₁ F₂ ∘L M ∘L WithLp.inrL 2 𝕜 E₁ E₂
@@ -171,30 +197,46 @@ theorem blockOp_def : blockOp A B C D =
     WithLp.inlL 2 𝕜 F₁ F₂ ∘L (A ∘L WithLp.fstL 2 𝕜 E₁ E₂ + B ∘L WithLp.sndL 2 𝕜 E₁ E₂) +
       WithLp.inrL 2 𝕜 F₁ F₂ ∘L (C ∘L WithLp.fstL 2 𝕜 E₁ E₂ + D ∘L WithLp.sndL 2 𝕜 E₁ E₂) := by
   ext y; exact WithLp.ofLp_injective 2 <| Prod.ext (add_zero _).symm (zero_add _).symm
+
 @[simp, grind =] theorem blockOp_apply :
     blockOp A B C D x = WithLp.toLp 2 (A x.fst + B x.snd, C x.fst + D x.snd) := rfl
+
 theorem fst_blockOp_apply : (blockOp A B C D x).fst = A x.fst + B x.snd := rfl
+
 theorem snd_blockOp_apply : (blockOp A B C D x).snd = C x.fst + D x.snd := rfl
+
 theorem blockEntry11_def : M.blockEntry11 = WithLp.fstL 2 𝕜 F₁ F₂ ∘L M ∘L WithLp.inlL 2 𝕜 E₁ E₂ :=
   rfl
+
 theorem blockEntry12_def : M.blockEntry12 = WithLp.fstL 2 𝕜 F₁ F₂ ∘L M ∘L WithLp.inrL 2 𝕜 E₁ E₂ :=
   rfl
+
 theorem blockEntry21_def : M.blockEntry21 = WithLp.sndL 2 𝕜 F₁ F₂ ∘L M ∘L WithLp.inlL 2 𝕜 E₁ E₂ :=
   rfl
+
 theorem blockEntry22_def : M.blockEntry22 = WithLp.sndL 2 𝕜 F₁ F₂ ∘L M ∘L WithLp.inrL 2 𝕜 E₁ E₂ :=
   rfl
+
 @[simp, grind =] theorem blockEntry11_apply (x₁ : E₁) :
     M.blockEntry11 x₁ = (M (WithLp.toLp 2 (x₁, 0))).fst := rfl
+
 @[simp, grind =] theorem blockEntry12_apply (x₂ : E₂) :
     M.blockEntry12 x₂ = (M (WithLp.toLp 2 (0, x₂))).fst := rfl
+
 @[simp, grind =] theorem blockEntry21_apply (x₁ : E₁) :
     M.blockEntry21 x₁ = (M (WithLp.toLp 2 (x₁, 0))).snd := rfl
+
 @[simp, grind =] theorem blockEntry22_apply (x₂ : E₂) :
     M.blockEntry22 x₂ = (M (WithLp.toLp 2 (0, x₂))).snd := rfl
+
 @[simp, grind =] theorem blockEntry11_blockOp : (blockOp A B C D).blockEntry11 = A := by ext; simp
+
 @[simp, grind =] theorem blockEntry12_blockOp : (blockOp A B C D).blockEntry12 = B := by ext; simp
+
 @[simp, grind =] theorem blockEntry21_blockOp : (blockOp A B C D).blockEntry21 = C := by ext; simp
+
 @[simp, grind =] theorem blockEntry22_blockOp : (blockOp A B C D).blockEntry22 = D := by ext; simp
+
 /-- Every continuous linear operator between `L²` products is reconstructed from its four blocks. -/
 @[simp, grind =] theorem blockOp_blockEntries :
     blockOp M.blockEntry11 M.blockEntry12 M.blockEntry21 M.blockEntry22 = M := by
@@ -206,6 +248,7 @@ theorem blockEntry22_def : M.blockEntry22 = WithLp.sndL 2 𝕜 F₁ F₂ ∘L M 
       ← WithLp.add_fst, ← map_add, hy]
   · simp only [WithLp.ofLp_snd, blockOp_apply, blockEntry21_apply, blockEntry22_apply,
       ← WithLp.add_snd, ← map_add, hy]
+
 /-- Block construction preserves entrywise addition. -/
 theorem blockOp_add : blockOp (A₁ + A₂) (B₁ + B₂) (C₁ + C₂) (D₁ + D₂) =
     blockOp A₁ B₁ C₁ D₁ + blockOp A₂ B₂ C₂ D₂ := by
@@ -221,16 +264,20 @@ end EntriesAPI
   refine ⟨fun h ↦ ⟨by simpa using congrArg blockEntry11 h, by simpa using congrArg blockEntry12 h,
     by simpa using congrArg blockEntry21 h, by simpa using congrArg blockEntry22 h⟩, ?_⟩
   rintro ⟨rfl, rfl, rfl, rfl⟩; rfl
+
 @[simp, grind =] theorem blockOp_zero :
     blockOp (0 : E₁ →L[𝕜] F₁) (0 : E₂ →L[𝕜] F₁) (0 : E₁ →L[𝕜] F₂) (0 : E₂ →L[𝕜] F₂) = 0 := by
   ext x; exact WithLp.ofLp_injective 2 <| Prod.ext (by simp) (by simp)
+
 @[simp, grind =] theorem blockOp_id :
     blockOp (.id 𝕜 E₁) (0 : E₂ →L[𝕜] E₁) (0 : E₁ →L[𝕜] E₂) (.id 𝕜 E₂) =
       .id 𝕜 (WithLp 2 (E₁ × E₂)) := by
   ext x; exact WithLp.ofLp_injective 2 <| Prod.ext (by simp) (by simp)
+
 @[simp, grind =] theorem blockOp_one :
     blockOp (1 : E₁ →L[𝕜] E₁) (0 : E₂ →L[𝕜] E₁) (0 : E₁ →L[𝕜] E₂) (1 : E₂ →L[𝕜] E₂) = 1 :=
   blockOp_id
+
 /-- Composition of composable `2 × 2` block operators follows `2 × 2` matrix multiplication. -/
 @[simp, grind =] theorem blockOp_comp_blockOp (A₁₁ : F₁ →L[𝕜] G₁) (A₁₂ : F₂ →L[𝕜] G₁)
     (A₂₁ : F₁ →L[𝕜] G₂) (A₂₂ : F₂ →L[𝕜] G₂) (B₁₁ : E₁ →L[𝕜] F₁) (B₁₂ : E₂ →L[𝕜] F₁)
@@ -241,6 +288,7 @@ end EntriesAPI
   ext x; refine WithLp.ofLp_injective 2 <| Prod.ext ?_ ?_ <;>
     (simp only [comp_apply, blockOp_apply, map_add, add_apply, WithLp.toLp_fst, WithLp.toLp_snd];
       abel)
+
 @[simp, grind =] theorem blockOp_mul_blockOp (A₁₁ : E₁ →L[𝕜] E₁) (A₁₂ : E₂ →L[𝕜] E₁)
     (A₂₁ : E₁ →L[𝕜] E₂) (A₂₂ : E₂ →L[𝕜] E₂) (B₁₁ : E₁ →L[𝕜] E₁) (B₁₂ : E₂ →L[𝕜] E₁)
     (B₂₁ : E₁ →L[𝕜] E₂) (B₂₂ : E₂ →L[𝕜] E₂) :
@@ -264,6 +312,7 @@ theorem blockOp_neg : blockOp (-A) (-B) (-C) (-D) = -blockOp A B C D := by
       neg_add_rev]; abel
   · simp only [WithLp.ofLp_snd, blockOp_apply, neg_apply, WithLp.neg_snd, WithLp.toLp_snd,
       neg_add_rev]; abel
+
 /-- Block construction preserves entrywise subtraction. -/
 theorem blockOp_sub : blockOp (A₁ - A₂) (B₁ - B₂) (C₁ - C₂) (D₁ - D₂) =
     blockOp A₁ B₁ C₁ D₁ - blockOp A₂ B₂ C₂ D₂ := by
@@ -295,14 +344,17 @@ private lemma opNorm_comp_proj_incl_le {X Y Z W : Type*}
 theorem opNorm_blockEntry11_le : ‖M.blockEntry11‖ ≤ ‖M‖ :=
   opNorm_comp_proj_incl_le _ M _ (WithLp.norm_fstL_le_one 2 𝕜 F₁ F₂)
     (WithLp.inlLi 2 𝕜 E₁ E₂).norm_toContinuousLinearMap_le
+
 /-- The `(1, 2)` block entry has operator norm at most `‖M‖`. -/
 theorem opNorm_blockEntry12_le : ‖M.blockEntry12‖ ≤ ‖M‖ :=
   opNorm_comp_proj_incl_le _ M _ (WithLp.norm_fstL_le_one 2 𝕜 F₁ F₂)
     (WithLp.inrLi 2 𝕜 E₁ E₂).norm_toContinuousLinearMap_le
+
 /-- The `(2, 1)` block entry has operator norm at most `‖M‖`. -/
 theorem opNorm_blockEntry21_le : ‖M.blockEntry21‖ ≤ ‖M‖ :=
   opNorm_comp_proj_incl_le _ M _ (WithLp.norm_sndL_le_one 2 𝕜 F₁ F₂)
     (WithLp.inlLi 2 𝕜 E₁ E₂).norm_toContinuousLinearMap_le
+
 /-- The `(2, 2)` block entry has operator norm at most `‖M‖`. -/
 theorem opNorm_blockEntry22_le : ‖M.blockEntry22‖ ≤ ‖M‖ :=
   opNorm_comp_proj_incl_le _ M _ (WithLp.norm_sndL_le_one 2 𝕜 F₁ F₂)
@@ -389,38 +441,49 @@ theorem upperBlockShear_def (X : E₂ →L[𝕜] E₁) : upperBlockShear X =
       (blockOp (.id 𝕜 E₁) (-X) 0 (.id 𝕜 E₂))
       (fun x ↦ WithLp.ofLp_injective 2 <| Prod.ext (by simp) (by simp))
       (fun x ↦ WithLp.ofLp_injective 2 <| Prod.ext (by simp) (by simp)) := rfl
+
 theorem lowerBlockShear_def (Y : E₁ →L[𝕜] E₂) : lowerBlockShear Y =
     ContinuousLinearEquiv.equivOfInverse (blockOp (.id 𝕜 E₁) 0 Y (.id 𝕜 E₂))
       (blockOp (.id 𝕜 E₁) 0 (-Y) (.id 𝕜 E₂))
       (fun x ↦ WithLp.ofLp_injective 2 <| Prod.ext (by simp) (by simp))
       (fun x ↦ WithLp.ofLp_injective 2 <| Prod.ext (by simp) (by simp)) := rfl
+
 @[simp, grind =] theorem upperBlockShear_apply (X : E₂ →L[𝕜] E₁) (x : WithLp 2 (E₁ × E₂)) :
     upperBlockShear X x = WithLp.toLp 2 (x.fst + X x.snd, x.snd) := by simp [upperBlockShear]
+
 @[simp, grind =] theorem lowerBlockShear_apply (Y : E₁ →L[𝕜] E₂) (x : WithLp 2 (E₁ × E₂)) :
     lowerBlockShear Y x = WithLp.toLp 2 (x.fst, Y x.fst + x.snd) := by simp [lowerBlockShear]
+
 @[simp, grind =] theorem upperBlockShear_symm (X : E₂ →L[𝕜] E₁) :
     (upperBlockShear X).symm = upperBlockShear (-X) := by
   ext x; exact WithLp.ofLp_injective 2 <|
     Prod.ext (by simp [upperBlockShear]) (by simp [upperBlockShear])
+
 @[simp, grind =] theorem lowerBlockShear_symm (Y : E₁ →L[𝕜] E₂) :
     (lowerBlockShear Y).symm = lowerBlockShear (-Y) := by
   ext x; exact WithLp.ofLp_injective 2 <|
     Prod.ext (by simp [lowerBlockShear]) (by simp [lowerBlockShear])
+
 /-- Underlying continuous linear map of the upper block shear `upperBlockShear X`. -/
 theorem toContinuousLinearMap_upperBlockShear (X : E₂ →L[𝕜] E₁) :
     (upperBlockShear X).toContinuousLinearMap = blockOp (.id 𝕜 E₁) X 0 (.id 𝕜 E₂) := rfl
+
 /-- Underlying continuous linear map of the lower block shear `lowerBlockShear Y`. -/
 theorem toContinuousLinearMap_lowerBlockShear (Y : E₁ →L[𝕜] E₂) :
     (lowerBlockShear Y).toContinuousLinearMap = blockOp (.id 𝕜 E₁) 0 Y (.id 𝕜 E₂) := rfl
+
 @[simp, grind =] theorem upperBlockShear_zero :
     upperBlockShear (0 : E₂ →L[𝕜] E₁) = .refl 𝕜 (WithLp 2 (E₁ × E₂)) := by
   ext x; exact WithLp.ofLp_injective 2 <| Prod.ext (by simp) (by simp)
+
 @[simp, grind =] theorem lowerBlockShear_zero :
     lowerBlockShear (0 : E₁ →L[𝕜] E₂) = .refl 𝕜 (WithLp 2 (E₁ × E₂)) := by
   ext x; exact WithLp.ofLp_injective 2 <| Prod.ext (by simp) (by simp)
+
 @[simp, grind =] theorem upperBlockShear_trans (X₁ X₂ : E₂ →L[𝕜] E₁) :
     (upperBlockShear X₁).trans (upperBlockShear X₂) = upperBlockShear (X₁ + X₂) := by
   ext x; exact WithLp.ofLp_injective 2 <| Prod.ext (by simp [add_assoc]) (by simp)
+
 @[simp, grind =] theorem lowerBlockShear_trans (Y₁ Y₂ : E₁ →L[𝕜] E₂) :
     (lowerBlockShear Y₁).trans (lowerBlockShear Y₂) = lowerBlockShear (Y₁ + Y₂) := by
   ext x; refine WithLp.ofLp_injective 2 <| Prod.ext (by simp) ?_
@@ -430,15 +493,18 @@ theorem toContinuousLinearMap_lowerBlockShear (Y : E₁ →L[𝕜] E₂) :
 /-- Lower-right operator Schur complement `D - C ∘L A_inv ∘L B`. -/
 def opSchurComplement11 (A_inv : E₁ →L[𝕜] E₁) (B : E₂ →L[𝕜] E₁)
     (C : E₁ →L[𝕜] E₂) (D : E₂ →L[𝕜] E₂) : E₂ →L[𝕜] E₂ := D - C ∘L A_inv ∘L B
+
 /-- Lower-right Schur block inverse candidate
 `[[A_inv + A_inv B S_inv C A_inv, -A_inv B S_inv], [-S_inv C A_inv, S_inv]]`. -/
 def opSchurInv11 (A_inv : E₁ →L[𝕜] E₁) (B : E₂ →L[𝕜] E₁) (C : E₁ →L[𝕜] E₂) (S_inv : E₂ →L[𝕜] E₂) :
     WithLp 2 (E₁ × E₂) →L[𝕜] WithLp 2 (E₁ × E₂) :=
   blockOp (A_inv + A_inv ∘L B ∘L S_inv ∘L C ∘L A_inv)
     (-(A_inv ∘L B ∘L S_inv)) (-(S_inv ∘L C ∘L A_inv)) S_inv
+
 /-- Upper-left operator Schur complement `A - B ∘L D_inv ∘L C`. -/
 def opSchurComplement22 (A : E₁ →L[𝕜] E₁) (B : E₂ →L[𝕜] E₁)
     (C : E₁ →L[𝕜] E₂) (D_inv : E₂ →L[𝕜] E₂) : E₁ →L[𝕜] E₁ := A - B ∘L D_inv ∘L C
+
 /-- Upper-left Schur block inverse candidate
 `[[Δ_inv, -Δ_inv B D_inv], [-D_inv C Δ_inv, D_inv + D_inv C Δ_inv B D_inv]]`. -/
 def opSchurInv22 (B : E₂ →L[𝕜] E₁) (C : E₁ →L[𝕜] E₂) (D_inv : E₂ →L[𝕜] E₂) (Δ_inv : E₁ →L[𝕜] E₁) :
@@ -451,23 +517,32 @@ variable (A A_inv Δ_inv : E₁ →L[𝕜] E₁) (B : E₂ →L[𝕜] E₁) (C :
   (D D_inv S_inv : E₂ →L[𝕜] E₂)
 
 theorem opSchurComplement11_def : opSchurComplement11 A_inv B C D = D - C ∘L A_inv ∘L B := rfl
+
 theorem opSchurComplement22_def : opSchurComplement22 A B C D_inv = A - B ∘L D_inv ∘L C := rfl
+
 theorem opSchurInv11_def : opSchurInv11 A_inv B C S_inv =
     blockOp (A_inv + A_inv ∘L B ∘L S_inv ∘L C ∘L A_inv)
       (-(A_inv ∘L B ∘L S_inv)) (-(S_inv ∘L C ∘L A_inv)) S_inv := rfl
+
 theorem opSchurInv22_def : opSchurInv22 B C D_inv Δ_inv =
     blockOp Δ_inv (-(Δ_inv ∘L B ∘L D_inv)) (-(D_inv ∘L C ∘L Δ_inv))
       (D_inv + D_inv ∘L C ∘L Δ_inv ∘L B ∘L D_inv) := rfl
+
 @[simp, grind =] theorem opSchurComplement11_apply (x₂ : E₂) :
     opSchurComplement11 A_inv B C D x₂ = D x₂ - C (A_inv (B x₂)) := rfl
+
 @[simp, grind =] theorem opSchurComplement22_apply (x₁ : E₁) :
     opSchurComplement22 A B C D_inv x₁ = A x₁ - B (D_inv (C x₁)) := rfl
+
 @[simp, grind =] theorem opSchurComplement11_zero_inv : opSchurComplement11 0 B C D = D := by
   ext; simp
+
 @[simp, grind =] theorem opSchurComplement22_zero_inv : opSchurComplement22 A B C 0 = A := by
   ext; simp
+
 @[simp, grind =] theorem opSchurInv11_zero : opSchurInv11 A_inv 0 0 S_inv =
     blockOp A_inv 0 0 S_inv := by simp [opSchurInv11_def]
+
 @[simp, grind =] theorem opSchurInv22_zero : opSchurInv22 0 0 D_inv Δ_inv =
     blockOp Δ_inv 0 0 D_inv := by simp [opSchurInv22_def]
 end SchurAPI

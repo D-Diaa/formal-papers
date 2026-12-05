@@ -1017,24 +1017,31 @@ terminal storage target set to `eEnd₁`. -/
 
 @[simp, grind =] lemma MarketInstance.takeLeft_dt (M : MarketInstance (T₁ + T₂) L G) (eEnd₁ : ℝ) :
     (M.takeLeft eEnd₁).dt = M.dt := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeLeft_loadUtility
     (M : MarketInstance (T₁ + T₂) L G) (eEnd₁ : ℝ) (l : L) (t : Fin T₁) :
     (M.takeLeft eEnd₁).loadUtility l t = M.loadUtility l (Fin.castAdd T₂ t) := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeLeft_loadMax
     (M : MarketInstance (T₁ + T₂) L G) (eEnd₁ : ℝ) (l : L) (t : Fin T₁) :
     (M.takeLeft eEnd₁).loadMax l t = M.loadMax l (Fin.castAdd T₂ t) := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeLeft_genCost
     (M : MarketInstance (T₁ + T₂) L G) (eEnd₁ : ℝ) (g : G) (t : Fin T₁) :
     (M.takeLeft eEnd₁).genCost g t = M.genCost g (Fin.castAdd T₂ t) := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeLeft_genMax
     (M : MarketInstance (T₁ + T₂) L G) (eEnd₁ : ℝ) (g : G) (t : Fin T₁) :
     (M.takeLeft eEnd₁).genMax g t = M.genMax g (Fin.castAdd T₂ t) := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeLeft_storageCap
     (M : MarketInstance (T₁ + T₂) L G) (eEnd₁ : ℝ) :
     (M.takeLeft eEnd₁).storageCap = M.storageCap := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeLeft_eInit
     (M : MarketInstance (T₁ + T₂) L G) (eEnd₁ : ℝ) :
     (M.takeLeft eEnd₁).eInit = M.eInit := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeLeft_eEnd
     (M : MarketInstance (T₁ + T₂) L G) (eEnd₁ : ℝ) :
     (M.takeLeft eEnd₁).eEnd = eEnd₁ := by rfl
@@ -1054,24 +1061,31 @@ initial storage level set to `eInit₂`. -/
 
 @[simp, grind =] lemma MarketInstance.takeRight_dt (M : MarketInstance (T₁ + T₂) L G) (eInit₂ : ℝ) :
     (M.takeRight eInit₂).dt = M.dt := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeRight_loadUtility
     (M : MarketInstance (T₁ + T₂) L G) (eInit₂ : ℝ) (l : L) (t : Fin T₂) :
     (M.takeRight eInit₂).loadUtility l t = M.loadUtility l (Fin.natAdd T₁ t) := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeRight_loadMax
     (M : MarketInstance (T₁ + T₂) L G) (eInit₂ : ℝ) (l : L) (t : Fin T₂) :
     (M.takeRight eInit₂).loadMax l t = M.loadMax l (Fin.natAdd T₁ t) := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeRight_genCost
     (M : MarketInstance (T₁ + T₂) L G) (eInit₂ : ℝ) (g : G) (t : Fin T₂) :
     (M.takeRight eInit₂).genCost g t = M.genCost g (Fin.natAdd T₁ t) := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeRight_genMax
     (M : MarketInstance (T₁ + T₂) L G) (eInit₂ : ℝ) (g : G) (t : Fin T₂) :
     (M.takeRight eInit₂).genMax g t = M.genMax g (Fin.natAdd T₁ t) := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeRight_storageCap
     (M : MarketInstance (T₁ + T₂) L G) (eInit₂ : ℝ) :
     (M.takeRight eInit₂).storageCap = M.storageCap := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeRight_eInit
     (M : MarketInstance (T₁ + T₂) L G) (eInit₂ : ℝ) :
     (M.takeRight eInit₂).eInit = eInit₂ := by rfl
+
 @[simp, grind =] lemma MarketInstance.takeRight_eEnd
     (M : MarketInstance (T₁ + T₂) L G) (eInit₂ : ℝ) :
     (M.takeRight eInit₂).eEnd = M.eEnd := by rfl
@@ -1082,15 +1096,19 @@ initial storage level set to `eInit₂`. -/
   p g t := x.p g (Fin.castAdd T₂ t)
   e t := x.e (Fin.castAdd T₂ t)
   pC t := x.pC (Fin.castAdd T₂ t)
+
 @[simp, grind =]
 lemma BasicSchedule.takeLeft_d (x : BasicSchedule (T₁ + T₂) L G) (l : L) (t : Fin T₁) :
     x.takeLeft.d l t = x.d l (Fin.castAdd T₂ t) := by rfl
+
 @[simp, grind =]
 lemma BasicSchedule.takeLeft_p (x : BasicSchedule (T₁ + T₂) L G) (g : G) (t : Fin T₁) :
     x.takeLeft.p g t = x.p g (Fin.castAdd T₂ t) := by rfl
+
 @[simp, grind =]
 lemma BasicSchedule.takeLeft_e (x : BasicSchedule (T₁ + T₂) L G) (t : Fin T₁) :
     x.takeLeft.e t = x.e (Fin.castAdd T₂ t) := by rfl
+
 @[simp, grind =]
 lemma BasicSchedule.takeLeft_pC (x : BasicSchedule (T₁ + T₂) L G) (t : Fin T₁) :
     x.takeLeft.pC t = x.pC (Fin.castAdd T₂ t) := by rfl
@@ -1101,15 +1119,19 @@ lemma BasicSchedule.takeLeft_pC (x : BasicSchedule (T₁ + T₂) L G) (t : Fin T
   p g t := x.p g (Fin.natAdd T₁ t)
   e t := x.e (Fin.natAdd T₁ t)
   pC t := x.pC (Fin.natAdd T₁ t)
+
 @[simp, grind =]
 lemma BasicSchedule.takeRight_d (x : BasicSchedule (T₁ + T₂) L G) (l : L) (t : Fin T₂) :
     x.takeRight.d l t = x.d l (Fin.natAdd T₁ t) := by rfl
+
 @[simp, grind =]
 lemma BasicSchedule.takeRight_p (x : BasicSchedule (T₁ + T₂) L G) (g : G) (t : Fin T₂) :
     x.takeRight.p g t = x.p g (Fin.natAdd T₁ t) := by rfl
+
 @[simp, grind =]
 lemma BasicSchedule.takeRight_e (x : BasicSchedule (T₁ + T₂) L G) (t : Fin T₂) :
     x.takeRight.e t = x.e (Fin.natAdd T₁ t) := by rfl
+
 @[simp, grind =]
 lemma BasicSchedule.takeRight_pC (x : BasicSchedule (T₁ + T₂) L G) (t : Fin T₂) :
     x.takeRight.pC t = x.pC (Fin.natAdd T₁ t) := by rfl

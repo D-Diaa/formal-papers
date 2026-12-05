@@ -364,19 +364,29 @@ structure CharTwoNonNilp where
 namespace CharTwoNonNilp
 
 instance : Zero CharTwoNonNilp := ⟨⟨0⟩⟩
+
 instance : Add CharTwoNonNilp := ⟨fun u v ↦ ⟨u.coords + v.coords⟩⟩
+
 instance : Neg CharTwoNonNilp := ⟨fun u ↦ ⟨-u.coords⟩⟩
+
 instance : Sub CharTwoNonNilp := ⟨fun u v ↦ ⟨u.coords - v.coords⟩⟩
+
 instance : SMul ℕ CharTwoNonNilp := ⟨fun n u ↦ ⟨n • u.coords⟩⟩
+
 instance : SMul ℤ CharTwoNonNilp := ⟨fun n u ↦ ⟨n • u.coords⟩⟩
+
 instance : SMul (ZMod 2) CharTwoNonNilp := ⟨fun r u ↦ ⟨r • u.coords⟩⟩
 
 @[simp, grind =] theorem zero_coords : (0 : CharTwoNonNilp).coords = 0 := rfl
+
 @[simp, grind =] theorem add_coords (u v : CharTwoNonNilp) :
     (u + v).coords = u.coords + v.coords := rfl
+
 @[simp, grind =] theorem neg_coords (u : CharTwoNonNilp) : (-u).coords = -u.coords := rfl
+
 @[simp, grind =] theorem sub_coords (u v : CharTwoNonNilp) :
     (u - v).coords = u.coords - v.coords := rfl
+
 @[simp, grind =] theorem smul_coords (r : ZMod 2) (u : CharTwoNonNilp) :
     (r • u).coords = r • u.coords := rfl
 
@@ -395,6 +405,7 @@ def toCoordsLinearEquiv : CharTwoNonNilp ≃ₗ[ZMod 2] (Fin 3 → ZMod 2) where
   map_add' _ _ := rfl; map_smul' _ _ := rfl
 
 instance : Module.Finite (ZMod 2) CharTwoNonNilp := Module.Finite.equiv toCoordsLinearEquiv.symm
+
 instance : Nontrivial CharTwoNonNilp := toCoordsLinearEquiv.symm.injective.nontrivial
 
 /-- Explicit Lie bracket on `CharTwoNonNilp`. -/
@@ -406,8 +417,10 @@ instance : Bracket CharTwoNonNilp CharTwoNonNilp where
 @[simp, grind =] theorem lie_coords_zero (u v : CharTwoNonNilp) :
     ⁅u, v⁆.coords 0 =
       u.coords 2 * (v.coords 0 + v.coords 1) + v.coords 2 * (u.coords 0 + u.coords 1) := rfl
+
 @[simp, grind =] theorem lie_coords_one (u v : CharTwoNonNilp) :
     ⁅u, v⁆.coords 1 = u.coords 2 * v.coords 1 + v.coords 2 * u.coords 1 := rfl
+
 @[simp, grind =] theorem lie_coords_two (u v : CharTwoNonNilp) : ⁅u, v⁆.coords 2 = 0 := rfl
 
 /-- Coordinatewise extensionality for `CharTwoNonNilp`. -/
@@ -449,6 +462,7 @@ instance : LieAlgebra (ZMod 2) CharTwoNonNilp where
 
 /-- First basis vector `e₀ = (1, 0, 0)` in `CharTwoNonNilp`. -/
 def e₀ : CharTwoNonNilp := ⟨![1, 0, 0]⟩
+
 /-- Third basis vector `e₂ = (0, 0, 1)` in `CharTwoNonNilp`. -/
 def e₂ : CharTwoNonNilp := ⟨![0, 0, 1]⟩
 
@@ -810,6 +824,7 @@ def liftDeriv (δ : LieDerivation R T T) :
 
 @[simp, grind =] theorem liftDeriv_dual (δ : LieDerivation R T T) (u : Cotangent R T) :
     (liftDeriv δ u).dual = -(u.dual.comp δ.toLinearMap) := by rfl
+
 @[simp, grind =] theorem liftDeriv_act (δ : LieDerivation R T T) (u : Cotangent R T) :
     (liftDeriv δ u).act = δ u.act := by rfl
 
@@ -853,6 +868,7 @@ theorem liftOmega_def (δ : LieDerivation R T T) :
 /-- Unfolding `liftOmega δ u v` via `bilinForm R T (liftDeriv δ u) v`. -/
 theorem liftOmega_eq_bilinForm_liftDeriv (δ : LieDerivation R T T)
     (u v : Cotangent R T) : liftOmega δ u v = bilinForm R T (liftDeriv δ u) v := by rfl
+
 @[simp, grind =] theorem liftOmega_apply (δ : LieDerivation R T T) (u v : Cotangent R T) :
     liftOmega δ u v = v.dual (δ u.act) - u.dual (δ v.act) := by
   rw [liftOmega_eq_bilinForm_liftDeriv, bilinForm_apply]; simp [sub_eq_neg_add]

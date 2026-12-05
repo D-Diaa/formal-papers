@@ -750,12 +750,16 @@ instance instSMulComplex : SMul ℂ (AnnulusHardySpace r) where
       exact mul_le_mul_of_nonneg_left ((hM ρ hρ).trans (le_max_left _ _)) (sq_nonneg _)⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : AnnulusHardySpace r) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : AnnulusHardySpace r) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : AnnulusHardySpace r) (z : ℂ) :
     (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : AnnulusHardySpace r) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : AnnulusHardySpace r) (z : ℂ) :
     (c • f) z = c * f z := rfl
 

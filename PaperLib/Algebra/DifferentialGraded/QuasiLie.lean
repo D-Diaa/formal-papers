@@ -56,15 +56,20 @@ private lemma skew_of_map_self_eq_zero {B : L →ₗ[R] L →ₗ[R] L} (hB : ∀
 /-- The **Jacobiator** `B x (B y z) + B y (B z x) + B z (B x y)` of an `R`-bilinear map `B`. -/
 def jacobiator (B : L →ₗ[R] L →ₗ[R] L) (x y z : L) : L :=
   B x (B y z) + B y (B z x) + B z (B x y)
+
 /-- Definitional formula for `LieAlgebra.jacobiator`. -/
 theorem jacobiator_def (B : L →ₗ[R] L →ₗ[R] L) (x y z : L) :
     jacobiator B x y z = B x (B y z) + B y (B z x) + B z (B x y) := rfl
+
 @[simp, grind =] theorem jacobiator_zero_bracket (x y z : L) :
     jacobiator (0 : L →ₗ[R] L →ₗ[R] L) x y z = 0 := by simp [jacobiator_def]
+
 @[simp, grind =] theorem jacobiator_zero_left (B : L →ₗ[R] L →ₗ[R] L) (y z : L) :
     jacobiator B 0 y z = 0 := by simp [jacobiator_def]
+
 @[simp, grind =] theorem jacobiator_zero_mid (B : L →ₗ[R] L →ₗ[R] L) (x z : L) :
     jacobiator B x 0 z = 0 := by simp [jacobiator_def]
+
 @[simp, grind =] theorem jacobiator_zero_right (B : L →ₗ[R] L →ₗ[R] L) (x y : L) :
     jacobiator B x y 0 = 0 := by simp [jacobiator_def]
 
@@ -72,38 +77,47 @@ theorem jacobiator_def (B : L →ₗ[R] L →ₗ[R] L) (x y z : L) :
 theorem jacobiator_add_left (B : L →ₗ[R] L →ₗ[R] L) (x₁ x₂ y z : L) :
     jacobiator B (x₁ + x₂) y z = jacobiator B x₁ y z + jacobiator B x₂ y z := by
   simp only [jacobiator_def, map_add, LinearMap.add_apply]; abel
+
 /-- Additivity of `jacobiator B` in its second argument. -/
 theorem jacobiator_add_mid (B : L →ₗ[R] L →ₗ[R] L) (x y₁ y₂ z : L) :
     jacobiator B x (y₁ + y₂) z = jacobiator B x y₁ z + jacobiator B x y₂ z := by
   simp only [jacobiator_def, map_add, LinearMap.add_apply]; abel
+
 /-- Additivity of `jacobiator B` in its third argument. -/
 theorem jacobiator_add_right (B : L →ₗ[R] L →ₗ[R] L) (x y z₁ z₂ : L) :
     jacobiator B x y (z₁ + z₂) = jacobiator B x y z₁ + jacobiator B x y z₂ := by
   simp only [jacobiator_def, map_add, LinearMap.add_apply]; abel
+
 /-- Scalar linearity of `jacobiator B` in its first argument. -/
 theorem jacobiator_smul_left (B : L →ₗ[R] L →ₗ[R] L) (r : R) (x y z : L) :
     jacobiator B (r • x) y z = r • jacobiator B x y z := by
   simp only [jacobiator_def, map_smul, LinearMap.smul_apply, smul_add]
+
 /-- Scalar linearity of `jacobiator B` in its second argument. -/
 theorem jacobiator_smul_mid (B : L →ₗ[R] L →ₗ[R] L) (r : R) (x y z : L) :
     jacobiator B x (r • y) z = r • jacobiator B x y z := by
   simp only [jacobiator_def, map_smul, LinearMap.smul_apply, smul_add]
+
 /-- Scalar linearity of `jacobiator B` in its third argument. -/
 theorem jacobiator_smul_right (B : L →ₗ[R] L →ₗ[R] L) (r : R) (x y z : L) :
     jacobiator B x y (r • z) = r • jacobiator B x y z := by
   simp only [jacobiator_def, map_smul, LinearMap.smul_apply, smul_add]
+
 /-- Cyclic invariance of `jacobiator B` under `(x, y, z) ↦ (y, z, x)`. -/
 theorem jacobiator_rotate (B : L →ₗ[R] L →ₗ[R] L) (x y z : L) :
     jacobiator B y z x = jacobiator B x y z := by simp only [jacobiator_def]; abel
+
 /-- Leibniz defect form `B x (B y z) - B (B x y) z - B y (B x z)` when `∀ x, B x x = 0`. -/
 theorem jacobiator_eq_leibniz_sub {B : L →ₗ[R] L →ₗ[R] L} (hB : ∀ x : L, B x x = 0)
     (x y z : L) : jacobiator B x y z = B x (B y z) - B (B x y) z - B y (B x z) := by
   rw [jacobiator_def, skew_of_map_self_eq_zero hB x z, map_neg,
     skew_of_map_self_eq_zero hB (B x y) z]; abel
+
 /-- For an alternating bilinear map `B`, `jacobiator B x x z = 0`. -/
 theorem jacobiator_self_left_mid {B : L →ₗ[R] L →ₗ[R] L} (hB : ∀ x : L, B x x = 0) (x z : L) :
     jacobiator B x x z = 0 := by
   rw [jacobiator_eq_leibniz_sub hB, hB x, map_zero, LinearMap.zero_apply, sub_zero, sub_self]
+
 /-- Transposing the first two arguments of `jacobiator B` negates it when `∀ x, B x x = 0`. -/
 theorem jacobiator_swap_left_mid {B : L →ₗ[R] L →ₗ[R] L} (hB : ∀ x : L, B x x = 0) (x y z : L) :
     jacobiator B y x z = -jacobiator B x y z := by
@@ -111,6 +125,7 @@ theorem jacobiator_swap_left_mid {B : L →ₗ[R] L →ₗ[R] L} (hB : ∀ x : L
   rw [jacobiator_add_left, jacobiator_add_mid, jacobiator_add_mid,
     jacobiator_self_left_mid hB, jacobiator_self_left_mid hB, zero_add, add_zero] at h0
   exact eq_neg_of_add_eq_zero_right (by simpa [add_comm] using h0)
+
 /-- Transposing the last two arguments of `jacobiator B` negates it when `∀ x, B x x = 0`. -/
 theorem jacobiator_swap_mid_right {B : L →ₗ[R] L →ₗ[R] L} (hB : ∀ x : L, B x x = 0) (x y z : L) :
     jacobiator B x z y = -jacobiator B x y z := by
@@ -120,17 +135,21 @@ theorem jacobiator_swap_mid_right {B : L →ₗ[R] L →ₗ[R] L} (hB : ∀ x : 
 every `jacobiator B x y z` lies in `Z`. -/
 def IsQuasiLieBracket (B : L →ₗ[R] L →ₗ[R] L) (Z : Submodule R L) : Prop :=
   (∀ x : L, B x x = 0) ∧ (∀ z ∈ Z, ∀ x : L, B z x = 0) ∧ ∀ x y z : L, jacobiator B x y z ∈ Z
+
 /-- Definitional expansion of `LieAlgebra.IsQuasiLieBracket`. -/
 theorem isQuasiLieBracket_def (B : L →ₗ[R] L →ₗ[R] L) (Z : Submodule R L) :
     IsQuasiLieBracket B Z ↔ (∀ x : L, B x x = 0) ∧ (∀ z ∈ Z, ∀ x : L, B z x = 0) ∧
       ∀ x y z : L, jacobiator B x y z ∈ Z := Iff.rfl
+
 @[simp, grind =] theorem isQuasiLieBracket_iff {B : L →ₗ[R] L →ₗ[R] L} {Z : Submodule R L} :
     IsQuasiLieBracket B Z ↔ (∀ x : L, B x x = 0) ∧ (∀ z ∈ Z, ∀ x : L, B z x = 0) ∧
       ∀ x y z : L, jacobiator B x y z ∈ Z := Iff.rfl
+
 /-- The zero bilinear bracket is a quasi-Lie bracket relative to any submodule `Z`. -/
 theorem isQuasiLieBracket_zero (Z : Submodule R L) :
     IsQuasiLieBracket (0 : L →ₗ[R] L →ₗ[R] L) Z :=
   ⟨fun _ ↦ rfl, fun _ _ _ ↦ rfl, fun _ _ _ ↦ by simp⟩
+
 /-- A bilinear bracket is quasi-Lie relative to `⊥` iff it is alternating with zero Jacobiator. -/
 @[grind =] theorem isQuasiLieBracket_bot_iff {B : L →ₗ[R] L →ₗ[R] L} :
     IsQuasiLieBracket B ⊥ ↔ (∀ x : L, B x x = 0) ∧ ∀ x y z : L, jacobiator B x y z = 0 := by
@@ -142,18 +161,23 @@ variable {B : L →ₗ[R] L →ₗ[R] L} {Z : Submodule R L}
 
 /-- Diagonal vanishing `B x x = 0` of a quasi-Lie bracket. -/
 theorem map_self (h : IsQuasiLieBracket B Z) (x : L) : B x x = 0 := h.1 x
+
 /-- Skew-symmetry `B y x = -B x y` of a quasi-Lie bracket. -/
 theorem skew (h : IsQuasiLieBracket B Z) (x y : L) : B y x = -B x y :=
   skew_of_map_self_eq_zero h.map_self x y
+
 /-- Left centrality of `Z` for a quasi-Lie bracket. -/
 theorem central_left (h : IsQuasiLieBracket B Z) {z : L} (hz : z ∈ Z) (x : L) : B z x = 0 :=
   h.2.1 z hz x
+
 /-- Right centrality of `Z` for a quasi-Lie bracket. -/
 theorem central_right (h : IsQuasiLieBracket B Z) (x : L) {z : L} (hz : z ∈ Z) : B x z = 0 := by
   rw [h.skew z x, h.central_left hz x, neg_zero]
+
 /-- Membership of the Jacobiator in `Z` for a quasi-Lie bracket. -/
 theorem jacobiator_mem (h : IsQuasiLieBracket B Z) (x y z : L) : jacobiator B x y z ∈ Z :=
   h.2.2 x y z
+
 /-- Enlarging `Z` to a larger central submodule `Z'` preserves `IsQuasiLieBracket`. -/
 theorem mono {Z' : Submodule R L} (h : IsQuasiLieBracket B Z) (hZZ' : Z ≤ Z')
     (hcent : ∀ z ∈ Z', ∀ x : L, B z x = 0) : IsQuasiLieBracket B Z' :=
@@ -171,6 +195,7 @@ def quotientBracket {B : L →ₗ[R] L →ₗ[R] L} {Z : Submodule R L}
       map_smul' := fun _ _ ↦ Submodule.linearMap_qext _ <| LinearMap.ext fun _ ↦ by simp }
     fun z hz ↦ LinearMap.mem_ker.mpr <|
       Submodule.linearMap_qext _ <| LinearMap.ext fun y ↦ by simp [h.central_left hz y]
+
 /-- Definitional formula for `LieAlgebra.quotientBracket` via `Submodule.liftQ`. -/
 theorem quotientBracket_def {B : L →ₗ[R] L →ₗ[R] L} {Z : Submodule R L}
     (h : IsQuasiLieBracket B Z) :
@@ -181,6 +206,7 @@ theorem quotientBracket_def {B : L →ₗ[R] L →ₗ[R] L} {Z : Submodule R L}
         map_smul' := fun _ _ ↦ Submodule.linearMap_qext _ <| LinearMap.ext fun _ ↦ by simp }
       fun z hz ↦ LinearMap.mem_ker.mpr <|
         Submodule.linearMap_qext _ <| LinearMap.ext fun y ↦ by simp [h.central_left hz y] := rfl
+
 @[simp, grind =] theorem quotientBracket_mk {B : L →ₗ[R] L →ₗ[R] L} {Z : Submodule R L}
     (h : IsQuasiLieBracket B Z) (x y : L) :
     quotientBracket h (Submodule.Quotient.mk x) (Submodule.Quotient.mk y) =
@@ -312,13 +338,17 @@ theorem threeTermGrading_def (p : ℤ) :
       else if p = 0 then LinearMap.ker (LinearMap.fst R S₂ (S₁ × S₀)) ⊓
         LinearMap.ker ((LinearMap.fst R S₁ S₀).comp (LinearMap.snd R S₂ (S₁ × S₀)))
       else ⊥ := rfl
+
 @[simp, grind =] theorem mem_threeTermGrading_neg_two {u : S₂ × S₁ × S₀} :
     u ∈ threeTermGrading R S₂ S₁ S₀ (-2) ↔ u.2.1 = 0 ∧ u.2.2 = 0 := by
   simp [threeTermGrading_def, Prod.ext_iff]
+
 @[simp, grind =] theorem mem_threeTermGrading_neg_one {u : S₂ × S₁ × S₀} :
     u ∈ threeTermGrading R S₂ S₁ S₀ (-1) ↔ u.1 = 0 ∧ u.2.2 = 0 := by simp [threeTermGrading_def]
+
 @[simp, grind =] theorem mem_threeTermGrading_zero {u : S₂ × S₁ × S₀} :
     u ∈ threeTermGrading R S₂ S₁ S₀ 0 ↔ u.1 = 0 ∧ u.2.1 = 0 := by simp [threeTermGrading_def]
+
 /-- Outside degrees `-2, -1, 0`, `threeTermGrading` is `⊥`. -/
 theorem threeTermGrading_eq_bot {p : ℤ} (hp2 : p ≠ -2) (hp1 : p ≠ -1) (hp0 : p ≠ 0) :
     threeTermGrading R S₂ S₁ S₀ p = ⊥ := by simp [threeTermGrading_def, hp2, hp1, hp0]
@@ -371,10 +401,12 @@ private lemma b₀₀_skew (D : ThreeTermDGLA R S₂ S₁ S₀) (a b : S₀) : D
   have h0 : D.b₀₀ (a + b) (a + b) = 0 := D.b₀₀_self (a + b)
   simp only [map_add, LinearMap.add_apply, D.b₀₀_self] at h0
   exact eq_neg_of_add_eq_zero_right (by simpa [add_comm] using h0)
+
 private lemma b₀₀_leibniz (D : ThreeTermDGLA R S₂ S₁ S₀) (a b c : S₀) :
     D.b₀₀ a (D.b₀₀ b c) = D.b₀₀ (D.b₀₀ a b) c + D.b₀₀ b (D.b₀₀ a c) := by
   have hj := D.b₀₀_jacobi a b c
   rw [jacobiator_eq_leibniz_sub D.b₀₀_self, sub_sub, sub_eq_zero] at hj; exact hj
+
 /-- The image of `D.d₂` is contained in the kernel of `D.d₁`. -/
 theorem range_d₂_le_ker_d₁ (D : ThreeTermDGLA R S₂ S₁ S₀) :
     LinearMap.range D.d₂ ≤ LinearMap.ker D.d₁ := by rintro _ ⟨w, rfl⟩; exact D.d₁_comp_d₂ w
@@ -384,9 +416,11 @@ def totalDiff (D : ThreeTermDGLA R S₂ S₁ S₀) : (S₂ × S₁ × S₀) →�
   toFun u := (0, D.d₂ u.1, D.d₁ u.2.1)
   map_add' _ _ := by ext <;> simp
   map_smul' _ _ := by ext <;> simp
+
 /-- Definitional formula for `ThreeTermDGLA.totalDiff`. -/
 theorem totalDiff_def (D : ThreeTermDGLA R S₂ S₁ S₀) (u : S₂ × S₁ × S₀) :
     D.totalDiff u = (0, D.d₂ u.1, D.d₁ u.2.1) := rfl
+
 @[simp, grind =] theorem totalDiff_apply (D : ThreeTermDGLA R S₂ S₁ S₀) (w : S₂) (x : S₁) (a : S₀) :
     D.totalDiff (w, x, a) = (0, D.d₂ w, D.d₁ x) := rfl
 
@@ -398,10 +432,12 @@ def totalBracket (D : ThreeTermDGLA R S₂ S₁ S₀) :
       D.b₀₁ u.2.2 v.2.1 - D.b₀₁ v.2.2 u.2.1, D.b₀₀ u.2.2 v.2.2))
     (fun _ _ _ ↦ by ext <;> simp <;> abel) (fun _ _ _ ↦ by ext <;> simp [smul_sub, smul_add])
     (fun _ _ _ ↦ by ext <;> simp <;> abel) (fun _ _ _ ↦ by ext <;> simp [smul_sub, smul_add])
+
 /-- Definitional formula for `ThreeTermDGLA.totalBracket`. -/
 theorem totalBracket_def (D : ThreeTermDGLA R S₂ S₁ S₀) (u v : S₂ × S₁ × S₀) :
     D.totalBracket u v = (D.b₀₂ u.2.2 v.1 - D.b₀₂ v.2.2 u.1 + D.b₁₁ u.2.1 v.2.1,
       D.b₀₁ u.2.2 v.2.1 - D.b₀₁ v.2.2 u.2.1, D.b₀₀ u.2.2 v.2.2) := rfl
+
 @[simp, grind =] theorem totalBracket_apply (D : ThreeTermDGLA R S₂ S₁ S₀)
     (w₁ : S₂) (x₁ : S₁) (a₁ : S₀) (w₂ : S₂) (x₂ : S₁) (a₂ : S₀) :
     D.totalBracket (w₁, x₁, a₁) (w₂, x₂, a₂) =
@@ -421,6 +457,7 @@ private lemma decomp_hom {p : ℤ} {u : S₂ × S₁ × S₀} (hu : u ∈ threeT
         exact Or.inr <| Or.inr <| Or.inl ⟨rfl, u.2.2, by ext <;> simp [h2, h1]⟩
       · exact Or.inr <| Or.inr <| Or.inr
           ((Submodule.eq_bot_iff _).mp (threeTermGrading_eq_bot hp2 hp1 hp0) u hu)
+
 private lemma negOnePow_two : (2 : ℤ).negOnePow = 1 := by decide
 
 /-- Every `D : ThreeTermDGLA R S₂ S₁ S₀` equips `S₂ × S₁ × S₀` with `TauCeti.IsGradedLieAlgebra`. -/
@@ -488,33 +525,42 @@ variable {R S₂ S₁ S₀ : Type*} [CommRing R]
 /-- Skew-symmetrized bracket `D.quasiBracket x y = ⅟2 • (D.b₀₁ (D.d₁ x) y - D.b₀₁ (D.d₁ y) x)`. -/
 def quasiBracket (D : ThreeTermDGLA R S₂ S₁ S₀) [Invertible (2 : R)] : S₁ →ₗ[R] S₁ →ₗ[R] S₁ :=
   (⅟(2 : R)) • (D.b₀₁.comp D.d₁ - (D.b₀₁.comp D.d₁).flip)
+
 /-- Definitional formula for `ThreeTermDGLA.quasiBracket`. -/
 theorem quasiBracket_def (D : ThreeTermDGLA R S₂ S₁ S₀) [Invertible (2 : R)] :
     D.quasiBracket = (⅟(2 : R)) • (D.b₀₁.comp D.d₁ - (D.b₀₁.comp D.d₁).flip) := rfl
+
 @[simp, grind =] theorem quasiBracket_apply (D : ThreeTermDGLA R S₂ S₁ S₀) [Invertible (2 : R)]
     (x y : S₁) : D.quasiBracket x y = ⅟(2 : R) • (D.b₀₁ (D.d₁ x) y - D.b₀₁ (D.d₁ y) x) := rfl
+
 /-- Diagonal vanishing of `D.quasiBracket`. -/
 @[grind =] theorem quasiBracket_self (D : ThreeTermDGLA R S₂ S₁ S₀) [Invertible (2 : R)]
     (x : S₁) : D.quasiBracket x x = 0 := by simp
+
 /-- Skew-symmetry of `D.quasiBracket`. -/
 theorem quasiBracket_skew (D : ThreeTermDGLA R S₂ S₁ S₀) [Invertible (2 : R)] (x y : S₁) :
     D.quasiBracket y x = -D.quasiBracket x y := by
   simp only [quasiBracket_apply, ← smul_neg, neg_sub]
+
 /-- Decomposition `D.b₀₁ (D.d₁ x) y = D.quasiBracket x y + ⅟(2 : R) • D.d₂ (D.b₁₁ x y)`. -/
 theorem b₀₁_d₁_eq_quasiBracket_add (D : ThreeTermDGLA R S₂ S₁ S₀) [Invertible (2 : R)] (x y : S₁) :
     D.b₀₁ (D.d₁ x) y = D.quasiBracket x y + ⅟(2 : R) • D.d₂ (D.b₁₁ x y) := by
   rw [quasiBracket_apply, D.d₂_b₁₁, ← smul_add, sub_add_add_cancel, ← two_smul R, smul_smul,
     invOf_mul_self, one_smul]
+
 /-- `D.d₁` intertwines `D.quasiBracket` on `S₁` with `D.b₀₀` on `S₀`. -/
 theorem d₁_quasiBracket (D : ThreeTermDGLA R S₂ S₁ S₀) [Invertible (2 : R)] (x y : S₁) :
     D.d₁ (D.quasiBracket x y) = D.b₀₀ (D.d₁ x) (D.d₁ y) := by
   simpa [D.d₁_b₀₁, D.d₁_comp_d₂] using (congrArg D.d₁ (D.b₀₁_d₁_eq_quasiBracket_add x y)).symm
+
 /-- When `S₂` is central, `D.b₁₁` vanishes on `LinearMap.range D.d₂` on the right. -/
 theorem b₁₁_d₂_right (D : ThreeTermDGLA R S₂ S₁ S₀) (hcent : ∀ (a : S₀) (w : S₂), D.b₀₂ a w = 0)
     (x : S₁) (w : S₂) : D.b₁₁ x (D.d₂ w) = 0 := by rw [← D.b₀₂_d₁_eq_b₁₁_d₂, hcent]
+
 private lemma b₁₁_d₂_left (D : ThreeTermDGLA R S₂ S₁ S₀)
     (hcent : ∀ (a : S₀) (w : S₂), D.b₀₂ a w = 0) (w : S₂) (x : S₁) : D.b₁₁ (D.d₂ w) x = 0 := by
   rw [D.b₁₁_symm, D.b₁₁_d₂_right hcent]
+
 private lemma b₀₁_d₂_of_b₀₂_eq_zero (D : ThreeTermDGLA R S₂ S₁ S₀)
     (hcent : ∀ (a : S₀) (w : S₂), D.b₀₂ a w = 0) (a : S₀) (w : S₂) : D.b₀₁ a (D.d₂ w) = 0 := by
   rw [← D.d₂_b₀₂, hcent, map_zero]
@@ -528,6 +574,7 @@ theorem b₁₁_quasiBracket_invariance (D : ThreeTermDGLA R S₂ S₁ S₀) [In
   simp only [map_sub, LinearMap.sub_apply, map_smul, LinearMap.smul_apply,
     D.b₁₁_d₂_left hcent, D.b₁₁_d₂_right hcent, smul_zero, sub_zero]
   rw [← D.b₁₁_leibniz_act, hcent]
+
 private lemma b₁₁_quasiBracket_rotate (D : ThreeTermDGLA R S₂ S₁ S₀) [Invertible (2 : R)]
     (hcent : ∀ (a : S₀) (w : S₂), D.b₀₂ a w = 0) (x y z : S₁) :
     D.b₁₁ x (D.quasiBracket y z) = D.b₁₁ (D.quasiBracket x y) z := by
@@ -579,6 +626,7 @@ theorem isQuasiLieBracket_range_d₂ (D : ThreeTermDGLA R S₂ S₁ S₀) [Inver
       D.b₀₁_d₂_of_b₀₂_eq_zero hcent, sub_self, smul_zero]
   · rw [D.jacobiator_quasiBracket hcent]
     exact ⟨-(⅟(2 : R)) • D.b₁₁ (D.quasiBracket x y) z, by simp⟩
+
 /-- **Sharp criterion** for `IsQuasiLieBracket D.quasiBracket (ker D.d₁)` under `hcent`. -/
 theorem isQuasiLieBracket_ker_d₁_iff (D : ThreeTermDGLA R S₂ S₁ S₀) [Invertible (2 : R)]
     (hcent : ∀ (a : S₀) (w : S₂), D.b₀₂ a w = 0) :
@@ -597,12 +645,14 @@ theorem isQuasiLieBracket_ker_d₁_iff (D : ThreeTermDGLA R S₂ S₁ S₀) [Inv
     rw [hker z hz x, LinearMap.mem_ker.mp hz, map_zero, LinearMap.zero_apply, zero_add] at hd
     rw [quasiBracket_apply, LinearMap.mem_ker.mp hz, map_zero, LinearMap.zero_apply, ← hd,
       sub_self, smul_zero]
+
 /-- If `D.b₁₁` vanishes on `LinearMap.ker D.d₁`, `D.quasiBracket` is quasi-Lie for `ker D.d₁`. -/
 theorem isQuasiLieBracket_ker_d₁_of_b₁₁_ker (D : ThreeTermDGLA R S₂ S₁ S₀) [Invertible (2 : R)]
     (hcent : ∀ (a : S₀) (w : S₂), D.b₀₂ a w = 0)
     (hker : ∀ z ∈ LinearMap.ker D.d₁, ∀ x : S₁, D.b₁₁ z x = 0) :
     IsQuasiLieBracket D.quasiBracket (LinearMap.ker D.d₁) :=
   (D.isQuasiLieBracket_ker_d₁_iff hcent).mpr fun z hz x ↦ by simp [hker z hz x]
+
 /-- If `D` is exact in degree `-1`, `D.quasiBracket` is quasi-Lie for `LinearMap.ker D.d₁`. -/
 theorem isQuasiLieBracket_ker_d₁_of_exact (D : ThreeTermDGLA R S₂ S₁ S₀) [Invertible (2 : R)]
     (hcent : ∀ (a : S₀) (w : S₂), D.b₀₂ a w = 0)
@@ -712,21 +762,26 @@ variable (d₂ : W →ₗ[R] L) (d₁ : L →ₗ[R] G) (hd₁ : Function.Surject
 @[simp, grind =] theorem ofQuasiLie_d₂ :
     (ofQuasiLie d₂ d₁ hd₁ hd₁₂ B hB pair hpair_symm hpair_ker hpair_inv hjac).d₂ = d₂ := by
   unfold ofQuasiLie; rfl
+
 @[simp, grind =] theorem ofQuasiLie_d₁ :
     (ofQuasiLie d₂ d₁ hd₁ hd₁₂ B hB pair hpair_symm hpair_ker hpair_inv hjac).d₁ = d₁ := by
   unfold ofQuasiLie; rfl
+
 @[simp, grind =] theorem ofQuasiLie_b₁₁ :
     (ofQuasiLie d₂ d₁ hd₁ hd₁₂ B hB pair hpair_symm hpair_ker hpair_inv hjac).b₁₁ = pair := by
   unfold ofQuasiLie; rfl
+
 @[simp, grind =] theorem ofQuasiLie_b₀₂ :
     (ofQuasiLie d₂ d₁ hd₁ hd₁₂ B hB pair hpair_symm hpair_ker hpair_inv hjac).b₀₂ = 0 := by
   unfold ofQuasiLie; rfl
+
 @[simp, grind =] theorem ofQuasiLie_b₀₁_d₁ (x y : L) :
     (ofQuasiLie d₂ d₁ hd₁ hd₁₂ B hB pair hpair_symm hpair_ker hpair_inv hjac).b₀₁ (d₁ x) y =
       B x y + ⅟(2 : R) • d₂ (pair x y) := by
   have he : (LinearMap.quotKerEquivOfSurjective d₁ hd₁).symm (d₁ x) = Submodule.Quotient.mk x :=
     (LinearMap.quotKerEquivOfSurjective d₁ hd₁).symm_apply_eq.mpr (by simp)
   unfold ofQuasiLie; dsimp only; simp [he]
+
 @[simp, grind =] theorem ofQuasiLie_b₀₀_d₁ (x y : L) :
     (ofQuasiLie d₂ d₁ hd₁ hd₁₂ B hB pair hpair_symm hpair_ker hpair_inv hjac).b₀₀ (d₁ x) (d₁ y) =
       d₁ (B x y) := by
@@ -735,6 +790,7 @@ variable (d₂ : W →ₗ[R] L) (d₁ : L →ₗ[R] G) (hd₁ : Function.Surject
   have hy : (LinearMap.quotKerEquivOfSurjective d₁ hd₁).symm (d₁ y) = Submodule.Quotient.mk y :=
     (LinearMap.quotKerEquivOfSurjective d₁ hd₁).symm_apply_eq.mpr (by simp)
   unfold ofQuasiLie; dsimp only; simp [hx, hy]
+
 /-- **First round-trip identity**: the induced `quasiBracket` of `ofQuasiLie` recovers `B`. -/
 @[simp, grind =] theorem quasiBracket_ofQuasiLie :
     (ofQuasiLie d₂ d₁ hd₁ hd₁₂ B hB pair hpair_symm hpair_ker hpair_inv hjac).quasiBracket = B := by
@@ -820,16 +876,21 @@ noncomputable def loopGinzburgDGLA (R : Type*) [CommRing R] :
 
 @[simp, grind =] theorem loopGinzburgDGLA_d₂_apply (R : Type*) [CommRing R] (f : R[X]) :
     (loopGinzburgDGLA R).d₂ f = (Polynomial.derivative f, 0) := by unfold loopGinzburgDGLA; rfl
+
 @[simp, grind =] theorem loopGinzburgDGLA_d₁_apply (R : Type*) [CommRing R]
     (p : R[X] × (Fin 3 → R[X])) : (loopGinzburgDGLA R).d₁ p = p.2 := by unfold loopGinzburgDGLA; rfl
+
 @[simp, grind =] theorem loopGinzburgDGLA_b₀₀_apply (R : Type*) [CommRing R]
     (η ξ : Fin 3 → R[X]) : (loopGinzburgDGLA R).b₀₀ η ξ = η ⨯₃ ξ := by unfold loopGinzburgDGLA; rfl
+
 @[simp, grind =] theorem loopGinzburgDGLA_b₀₁_apply (R : Type*) [CommRing R]
     (η : Fin 3 → R[X]) (p : R[X] × (Fin 3 → R[X])) :
     (loopGinzburgDGLA R).b₀₁ η p = ((fun i ↦ Polynomial.derivative (η i)) ⬝ᵥ p.2, η ⨯₃ p.2) := by
   unfold loopGinzburgDGLA; rfl
+
 @[simp, grind =] theorem loopGinzburgDGLA_b₀₂ (R : Type*) [CommRing R] :
     (loopGinzburgDGLA R).b₀₂ = 0 := by unfold loopGinzburgDGLA; rfl
+
 @[simp, grind =] theorem loopGinzburgDGLA_b₁₁_apply (R : Type*) [CommRing R]
     (p₁ p₂ : R[X] × (Fin 3 → R[X])) : (loopGinzburgDGLA R).b₁₁ p₁ p₂ = p₁.2 ⬝ᵥ p₂.2 := by
   unfold loopGinzburgDGLA; rfl
@@ -874,11 +935,14 @@ def nonLieSkewBracket (R : Type*) [CommRing R] :
     (fun _ _ _ ↦ by simp_rw [smul_vec3, Pi.smul_apply, smul_sub, smul_mul_assoc, smul_zero])
     (fun _ _ _ ↦ by simp_rw [vec3_add, Pi.add_apply]; apply vec3_eq <;> ring)
     (fun _ _ _ ↦ by simp_rw [smul_vec3, Pi.smul_apply, smul_sub, mul_smul_comm, smul_zero])
+
 /-- Definitional formula for `TauCeti.nonLieSkewBracket`. -/
 theorem nonLieSkewBracket_def (R : Type*) [CommRing R] (u v : Fin 3 → R) :
     nonLieSkewBracket R u v = ![u 2 * v 0 - u 0 * v 2, 0, u 0 * v 1 - u 1 * v 0] := rfl
+
 @[simp, grind =] theorem nonLieSkewBracket_apply (R : Type*) [CommRing R] (u v : Fin 3 → R) :
     nonLieSkewBracket R u v = ![u 2 * v 0 - u 0 * v 2, 0, u 0 * v 1 - u 1 * v 0] := rfl
+
 /-- Diagonal vanishing of `TauCeti.nonLieSkewBracket`. -/
 @[grind =] theorem nonLieSkewBracket_self (R : Type*) [CommRing R] (u : Fin 3 → R) :
     nonLieSkewBracket R u u = 0 := by

@@ -139,9 +139,13 @@ instance instModule {S R : Type*} [Semiring S] [AddCommMonoid R] [Module S R] :
 section CoeffOps
 
 @[simp, grind =] theorem zero_a {R : Type*} [Zero R] : (0 : BinaryQuarticForm R).a = 0 := rfl
+
 @[simp, grind =] theorem zero_b {R : Type*} [Zero R] : (0 : BinaryQuarticForm R).b = 0 := rfl
+
 @[simp, grind =] theorem zero_c {R : Type*} [Zero R] : (0 : BinaryQuarticForm R).c = 0 := rfl
+
 @[simp, grind =] theorem zero_d {R : Type*} [Zero R] : (0 : BinaryQuarticForm R).d = 0 := rfl
+
 @[simp, grind =] theorem zero_e {R : Type*} [Zero R] : (0 : BinaryQuarticForm R).e = 0 := rfl
 
 section Add
@@ -149,9 +153,13 @@ section Add
 variable {R : Type*} [Add R]
 
 @[simp, grind =] theorem add_a (F G : BinaryQuarticForm R) : (F + G).a = F.a + G.a := rfl
+
 @[simp, grind =] theorem add_b (F G : BinaryQuarticForm R) : (F + G).b = F.b + G.b := rfl
+
 @[simp, grind =] theorem add_c (F G : BinaryQuarticForm R) : (F + G).c = F.c + G.c := rfl
+
 @[simp, grind =] theorem add_d (F G : BinaryQuarticForm R) : (F + G).d = F.d + G.d := rfl
+
 @[simp, grind =] theorem add_e (F G : BinaryQuarticForm R) : (F + G).e = F.e + G.e := rfl
 
 end Add
@@ -161,9 +169,13 @@ section Neg
 variable {R : Type*} [Neg R]
 
 @[simp, grind =] theorem neg_a (F : BinaryQuarticForm R) : (-F).a = -F.a := rfl
+
 @[simp, grind =] theorem neg_b (F : BinaryQuarticForm R) : (-F).b = -F.b := rfl
+
 @[simp, grind =] theorem neg_c (F : BinaryQuarticForm R) : (-F).c = -F.c := rfl
+
 @[simp, grind =] theorem neg_d (F : BinaryQuarticForm R) : (-F).d = -F.d := rfl
+
 @[simp, grind =] theorem neg_e (F : BinaryQuarticForm R) : (-F).e = -F.e := rfl
 
 end Neg
@@ -173,9 +185,13 @@ section Sub
 variable {R : Type*} [Sub R]
 
 @[simp, grind =] theorem sub_a (F G : BinaryQuarticForm R) : (F - G).a = F.a - G.a := rfl
+
 @[simp, grind =] theorem sub_b (F G : BinaryQuarticForm R) : (F - G).b = F.b - G.b := rfl
+
 @[simp, grind =] theorem sub_c (F G : BinaryQuarticForm R) : (F - G).c = F.c - G.c := rfl
+
 @[simp, grind =] theorem sub_d (F G : BinaryQuarticForm R) : (F - G).d = F.d - G.d := rfl
+
 @[simp, grind =] theorem sub_e (F G : BinaryQuarticForm R) : (F - G).e = F.e - G.e := rfl
 
 end Sub
@@ -185,9 +201,13 @@ section SMul
 variable {S R : Type*} [SMul S R]
 
 @[simp, grind =] theorem smul_a (s : S) (F : BinaryQuarticForm R) : (s • F).a = s • F.a := rfl
+
 @[simp, grind =] theorem smul_b (s : S) (F : BinaryQuarticForm R) : (s • F).b = s • F.b := rfl
+
 @[simp, grind =] theorem smul_c (s : S) (F : BinaryQuarticForm R) : (s • F).c = s • F.c := rfl
+
 @[simp, grind =] theorem smul_d (s : S) (F : BinaryQuarticForm R) : (s • F).d = s • F.d := rfl
+
 @[simp, grind =] theorem smul_e (s : S) (F : BinaryQuarticForm R) : (s • F).e = s • F.e := rfl
 
 end SMul

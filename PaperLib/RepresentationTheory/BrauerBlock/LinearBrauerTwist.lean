@@ -45,6 +45,7 @@ private lemma eq_one_of_pow_prime_pow_eq_one {u : Fˣ} {k : ℕ} (h : u ^ p ^ k 
   have hsub : ((u : F) - 1) ^ p ^ k = 0 := by
     rw [sub_pow_char_pow, one_pow, ← Units.val_pow_eq_pow_val, h, Units.val_one, sub_self]
   exact Units.ext (sub_eq_zero.mp (eq_zero_of_pow_eq_zero hsub))
+
 /-- In characteristic $p$, no unit of finite order in $F^\times$ has order divisible by $p$. -/
 theorem not_dvd_orderOf_units_of_charP {u : Fˣ} (hu : IsOfFinOrder u) : ¬ p ∣ orderOf u := by
   rintro ⟨k, hk⟩; have hu1 : u ^ k = 1 := eq_one_of_pow_prime_pow_eq_one (p := p) (k := 1)
@@ -54,11 +55,13 @@ theorem not_dvd_orderOf_units_of_charP {u : Fˣ} (hu : IsOfFinOrder u) : ¬ p �
     (by calc orderOf u * (p * m) = p * (orderOf u * m) := by ring
       _ = orderOf u * 1 := by rw [← hm, ← hk, mul_one])
   exact (Fact.out : p.Prime).ne_one (Nat.eq_one_of_mul_eq_one_right hp1)
+
 /-- For finite $G$ and $\mathrm{char}(F) = p$, every $\chi : G \to^* F^\times$ has $p'$-order. -/
 theorem MonoidHom.not_dvd_orderOf_apply_units [Finite G] (χ : G →* Fˣ) (g : G) :
     ¬ p ∣ orderOf (χ g) :=
   not_dvd_orderOf_units_of_charP <| isOfFinOrder_iff_pow_eq_one.mpr ⟨orderOf g,
     orderOf_pos_iff.mpr (isOfFinOrder_of_finite g), by rw [← map_pow, pow_orderOf_eq_one, map_one]⟩
+
 /-- Every $\chi : G \to^* F^\times$ of finite $G$ vanishes on $[G, G] \sqcup O^{p'}(G)$. -/
 theorem MonoidHom.commutator_sup_piResidual_le_ker [Finite G] (χ : G →* Fˣ) :
     commutator G ⊔ Subgroup.piResidual ({p}ᶜ : Set ℕ) G ≤ χ.ker := by
@@ -67,6 +70,7 @@ theorem MonoidHom.commutator_sup_piResidual_le_ker [Finite G] (χ : G →* Fˣ) 
     Subgroup.closure_le]; intro g hg; obtain ⟨k, hk⟩ := hg ⟨g, Subgroup.mem_zpowers g⟩
   have hgk : g ^ p ^ k = 1 := congrArg Subtype.val hk
   exact MonoidHom.mem_ker.mpr (eq_one_of_pow_prime_pow_eq_one (by rw [← map_pow, hgk, map_one]))
+
 /-- **Common kernel of characteristic-$p$ linear characters**: when $F[G]$ is Schur-split over $F$,
 $\bigcap_{\chi \in \mathrm{Hom}(G, F^\times)} \ker(\chi) = [G, G] \sqcup O^{p'}(G)$. -/
 theorem MonoidAlgebra.iInf_ker_monoidHom_units_eq_commutator_sup_piResidual [Finite G]
@@ -93,11 +97,13 @@ private noncomputable def residueFieldRingEquiv [IsLocalRing R]
     (hπ_ker : RingHom.ker (algebraMap R F) = IsLocalRing.maximalIdeal R) :
     IsLocalRing.ResidueField R ≃+* F :=
   (Ideal.quotEquivOfEq hπ_ker.symm).trans (RingHom.quotientKerEquivOfSurjective hπ_surj)
+
 private lemma isUnit_of_not_dvd_charP [IsLocalRing R] [CharP F p]
     (hπ_ker : RingHom.ker (algebraMap R F) = IsLocalRing.maximalIdeal R) {m : ℕ} (hm : ¬ p ∣ m) :
     IsUnit (m : R) := by
   rw [← IsLocalRing.notMem_maximalIdeal, ← hπ_ker, RingHom.mem_ker, map_natCast]
   exact (CharP.cast_eq_zero_iff F p m).not.mpr hm
+
 private lemma units_eq_of_pow_eq_one_of_algebraMap_eq [HenselianLocalRing R] [CharP F p]
     (hπ_surj : Function.Surjective (algebraMap R F))
     (hπ_ker : RingHom.ker (algebraMap R F) = IsLocalRing.maximalIdeal R) {n : ℕ} (hn : ¬ p ∣ n)
@@ -147,35 +153,43 @@ noncomputable def henselianCharLiftEquiv :
           rw [coe_rootsOfUnityEquivResidueField]; rfl
         exact h1.trans (congrArg (fun x : rootsOfUnity (Nat.card (G ⧸ N)) F ↦ ((x : Fˣ) : F))
           (eRoots.apply_symm_apply (χμ (QuotientGroup.mk' N g))))⟩
+
 theorem henselianCharLiftEquiv_def
     (ψ : G ⧸ (commutator G ⊔ Subgroup.piResidual ({p}ᶜ : Set ℕ) G) →* Rˣ) :
     henselianCharLiftEquiv (p := p) hπ_surj hπ_ker ψ = (Units.map (algebraMap R F : R →* F)).comp
       (ψ.comp (QuotientGroup.mk' (commutator G ⊔ Subgroup.piResidual ({p}ᶜ : Set ℕ) G))) := (rfl)
+
 @[simp, grind =] theorem coe_henselianCharLiftEquiv_apply
     (ψ : G ⧸ (commutator G ⊔ Subgroup.piResidual ({p}ᶜ : Set ℕ) G) →* Rˣ) (g : G) :
     ((henselianCharLiftEquiv (p := p) hπ_surj hπ_ker ψ g : Fˣ) : F) = algebraMap R F
       ((ψ (QuotientGroup.mk' (commutator G ⊔ Subgroup.piResidual ({p}ᶜ : Set ℕ) G) g) : Rˣ) : R) :=
   (rfl)
+
 /-- **Henselian $p'$-character lift** $(G \to^* F^\times) \to^* (G \to^* R^\times)$. -/
 noncomputable def henselianCharLift : (G →* Fˣ) →* (G →* Rˣ) where
   toFun χ := ((henselianCharLiftEquiv (p := p) hπ_surj hπ_ker).symm χ).comp
     (QuotientGroup.mk' (commutator G ⊔ Subgroup.piResidual ({p}ᶜ : Set ℕ) G))
   map_one' := by ext; simp
   map_mul' _ _ := by ext; simp
+
 theorem henselianCharLift_def (χ : G →* Fˣ) : henselianCharLift (p := p) hπ_surj hπ_ker χ =
     ((henselianCharLiftEquiv (p := p) hπ_surj hπ_ker).symm χ).comp
       (QuotientGroup.mk' (commutator G ⊔ Subgroup.piResidual ({p}ᶜ : Set ℕ) G)) := (rfl)
+
 @[simp, grind =] theorem algebraMap_henselianCharLift (χ : G →* Fˣ) (g : G) :
     algebraMap R F ((henselianCharLift (p := p) hπ_surj hπ_ker χ g : Rˣ) : R) = (χ g : F) :=
   congrArg (fun φ : G →* Fˣ ↦ (φ g : F))
     ((henselianCharLiftEquiv hπ_surj hπ_ker).apply_symm_apply χ)
+
 @[simp, grind =] theorem unitsMap_comp_henselianCharLift (χ : G →* Fˣ) :
     (Units.map (algebraMap R F : R →* F)).comp (henselianCharLift (p := p) hπ_surj hπ_ker χ) = χ :=
   MonoidHom.ext fun g ↦ Units.ext (algebraMap_henselianCharLift hπ_surj hπ_ker χ g)
+
 theorem commutator_sup_piResidual_le_ker_henselianCharLift (χ : G →* Fˣ) : commutator G ⊔
     Subgroup.piResidual ({p}ᶜ : Set ℕ) G ≤ (henselianCharLift (p := p) hπ_surj hπ_ker χ).ker :=
   fun g hg ↦ by rw [MonoidHom.mem_ker, henselianCharLift_def, MonoidHom.comp_apply,
     QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff g).mpr hg, map_one]
+
 /-- Every value $\hat{\chi}(g) \in R^\times$ of the Henselian lift has $p'$-order. -/
 theorem not_dvd_orderOf_henselianCharLift (χ : G →* Fˣ) (g : G) :
     ¬ p ∣ orderOf (henselianCharLift (p := p) hπ_surj hπ_ker χ g) := by
@@ -183,6 +197,7 @@ theorem not_dvd_orderOf_henselianCharLift (χ : G →* Fˣ) (g : G) :
   exact fun hdvd ↦ not_dvd_card_quotient_commutator_sup_piResidual p G
     (hdvd.trans <| orderOf_dvd_of_pow_eq_one <| by rw [henselianCharLift_def, MonoidHom.comp_apply,
       ← map_pow, ← Fintype.card_eq_nat_card, pow_card_eq_one, map_one])
+
 /-- **Uniqueness of the Henselian $p'$-character lift** $G \to^* R^\times$ reducing to $\chi$. -/
 theorem eq_henselianCharLift_of_not_dvd_orderOf {χ : G →* Fˣ} {ψ : G →* Rˣ}
     (hord : ∀ g, ¬ p ∣ orderOf (ψ g)) (hred : ∀ g, algebraMap R F ((ψ g : Rˣ) : R) = (χ g : F)) :
@@ -192,6 +207,7 @@ theorem eq_henselianCharLift_of_not_dvd_orderOf {χ : G →* Fˣ} {ψ : G →* R
       (not_dvd_orderOf_henselianCharLift hπ_surj hπ_ker χ g))
     (by rw [pow_mul, pow_orderOf_eq_one, one_pow])
     (by rw [mul_comm, pow_mul, pow_orderOf_eq_one, one_pow]) (by simp [hred g])
+
 include hπ_surj hπ_ker in
 /-- Sharp existence and uniqueness of the $p'$-order lift $G \to^* R^\times$ of $\chi$. -/
 theorem existsUnique_henselianCharLift (χ : G →* Fˣ) : ∃! ψ : G →* Rˣ,
@@ -199,6 +215,7 @@ theorem existsUnique_henselianCharLift (χ : G →* Fˣ) : ∃! ψ : G →* Rˣ,
   ⟨henselianCharLift (p := p) hπ_surj hπ_ker χ, ⟨not_dvd_orderOf_henselianCharLift hπ_surj hπ_ker χ,
     algebraMap_henselianCharLift hπ_surj hπ_ker χ⟩,
     fun _ h ↦ eq_henselianCharLift_of_not_dvd_orderOf hπ_surj hπ_ker h.1 h.2⟩
+
 /-- The Henselian lift $\hat{\chi} : G \to^* R^\times$ has the exact same kernel as $\chi$. -/
 @[simp, grind =] theorem ker_henselianCharLift (χ : G →* Fˣ) :
     (henselianCharLift (p := p) hπ_surj hπ_ker χ).ker = χ.ker := by
@@ -248,6 +265,7 @@ theorem brauerCharacter_ofLinearCharacter (χ : G →* Fˣ) (g : pRegularSet p G
     rw [FDRep.ofLinearCharacter_def, fdRepK0RingEquiv_of]; rfl
   rw [brauerCharacter_def, ← hd, brauerCharacterK0_decompositionMapK0, ← hK,
     groupAlgebraCharacterK0_fdRepK0RingEquiv_of, FDRep.char_ofLinearCharacter]; rfl
+
 /-- Distinct $\chi_1, \chi_2 : G \to^* F^\times$ afford distinct Brauer characters on $G^0$. -/
 theorem brauerCharacter_ofLinearCharacter_injective :
     Function.Injective (fun χ : G →* Fˣ ↦ brauerCharacter (p := p) (K := K) hπ_surj hπ_ker
@@ -265,17 +283,21 @@ theorem brauerCharacter_ofLinearCharacter_injective :
       ← algebraMap_henselianCharLift (p := p) hπ_surj hπ_ker χ₂, IsFractionRing.injective R K hval]
   exact congrArg Units.val <| mul_inv_eq_one.mp <| eq_one_of_pow_prime_pow_eq_one (p := p) (k := a)
     (by rw [mul_pow, inv_pow, ← map_pow, ← map_pow, hpa, mul_inv_cancel])
+
 variable (p K) in
 /-- Predicate characterizing **linear Brauer characters** $\varphi : G^0 \to K$. -/
 def IsLinearBrauerChar (φ : pRegularSet p G → K) : Prop :=
   ∃ χ : G →* Fˣ, brauerCharacter (p := p) (K := K) hπ_surj hπ_ker
     (asModuleFG (_root_.Representation.ofLinearCharacter χ)) = φ
+
 theorem isLinearBrauerChar_def (φ : pRegularSet p G → K) :
     IsLinearBrauerChar p K hπ_surj hπ_ker φ = (∃ χ : G →* Fˣ, brauerCharacter (p := p) (K := K)
       hπ_surj hπ_ker (asModuleFG (_root_.Representation.ofLinearCharacter χ)) = φ) := (rfl)
+
 @[simp, grind =] theorem isLinearBrauerChar_iff (φ : pRegularSet p G → K) :
     IsLinearBrauerChar p K hπ_surj hπ_ker φ ↔ ∃ χ : G →* Fˣ, brauerCharacter (p := p) (K := K)
       hπ_surj hπ_ker (asModuleFG (_root_.Representation.ofLinearCharacter χ)) = φ := Iff.rfl
+
 /-- $\varphi$ is a linear Brauer character iff $\varphi = \varphi_V$ with $\dim_F V = 1$. -/
 theorem isLinearBrauerChar_iff_exists_finrank_eq_one (φ : pRegularSet p G → K) :
     IsLinearBrauerChar p K hπ_surj hπ_ker φ ↔ ∃ V : FGModuleCat.{u} F[G],
@@ -292,6 +314,7 @@ theorem isLinearBrauerChar_iff_exists_finrank_eq_one (φ : pRegularSet p G → K
     (_root_.Representation.ofModule' (k := F) (G := G) V.obj)).mp hfin1
   exact ⟨χ, brauerCharacter_congr hπ_surj hπ_ker ((Representation.asModuleLinearEquivOfEquiv
     e.symm).trans (Representation.ofModule'AsModuleEquiv V.obj))⟩
+
 /-- Over `[CharZero K]`, $\varphi \in \mathrm{LBr}(G)$ iff $\varphi = \varphi_S$ for simple $S$ with
 $\varphi(1) = 1$. -/
 theorem isLinearBrauerChar_iff_exists_isSimpleModule_and_apply_one_eq_one [CharZero K]
@@ -305,6 +328,7 @@ theorem isLinearBrauerChar_iff_exists_isSimpleModule_and_apply_one_eq_one [CharZ
     (_root_.Representation.irreducible_iff_isSimpleModule_asModule _).mp
       (_root_.Representation.isIrreducible_ofLinearCharacter χ), rfl⟩,
     by rw [brauerCharacter_ofLinearCharacter, val_one_pRegularSet, map_one, Units.val_one, map_one]⟩
+
 variable (p K G) in
 /-- **The group $\mathrm{LBr}(G)$ of linear Brauer characters** on $G^0$ with values in $K$. -/
 structure LinearBrauerChar where
@@ -321,27 +345,34 @@ variable {hπ_surj : Function.Surjective (algebraMap R F)}
 instance instFunLike : FunLike (LinearBrauerChar p K G hπ_surj hπ_ker) (pRegularSet p G) K where
   coe := LinearBrauerChar.toFun
   coe_injective φ ψ h := by cases φ; cases ψ; congr
+
 @[ext] theorem ext {φ ψ : LinearBrauerChar p K G hπ_surj hπ_ker} (h : ∀ g, φ g = ψ g) : φ = ψ :=
   DFunLike.ext φ ψ h
+
 theorem isLinearBrauerChar (φ : LinearBrauerChar p K G hπ_surj hπ_ker) :
     IsLinearBrauerChar p K hπ_surj hπ_ker φ := φ.isLinearBrauerChar'
+
 variable (hπ_surj hπ_ker) in
 /-- Canonical constructor sending $\chi : G \to^* F^\times$ to its linear Brauer character. -/
 noncomputable def ofLinearCharacter (χ : G →* Fˣ) : LinearBrauerChar p K G hπ_surj hπ_ker :=
   ⟨_, (isLinearBrauerChar_iff hπ_surj hπ_ker _).mpr ⟨χ, rfl⟩⟩
+
 @[simp, grind =] theorem ofLinearCharacter_apply (χ : G →* Fˣ) (g : pRegularSet p G) :
     ofLinearCharacter (p := p) (K := K) (G := G) hπ_surj hπ_ker χ g =
       algebraMap R K ((henselianCharLift (p := p) hπ_surj hπ_ker χ g.1 : Rˣ) : R) :=
   brauerCharacter_ofLinearCharacter hπ_surj hπ_ker χ g
+
 @[simp] theorem coe_ofLinearCharacter (χ : G →* Fˣ) :
     (ofLinearCharacter (p := p) (K := K) (G := G) hπ_surj hπ_ker χ : pRegularSet p G → K) =
       brauerCharacter hπ_surj hπ_ker (asModuleFG (_root_.Representation.ofLinearCharacter χ)) := by
   rfl
+
 /-- Trivial linear Brauer character $1 \in \mathrm{LBr}(G)$. -/
 noncomputable instance instOne : One (LinearBrauerChar p K G hπ_surj hπ_ker) :=
   ⟨⟨1, (isLinearBrauerChar_iff hπ_surj hπ_ker _).mpr ⟨1, funext fun _ ↦ by
     rw [brauerCharacter_ofLinearCharacter, map_one, MonoidHom.one_apply, Units.val_one, map_one,
       Pi.one_apply]⟩⟩⟩
+
 /-- Pointwise multiplication on $\mathrm{LBr}(G)$. -/
 noncomputable instance instMul : Mul (LinearBrauerChar p K G hπ_surj hπ_ker) :=
   ⟨fun φ ψ ↦ ⟨⇑φ * ⇑ψ, by
@@ -349,6 +380,7 @@ noncomputable instance instMul : Mul (LinearBrauerChar p K G hπ_surj hπ_ker) :
     obtain ⟨χ₂, h₂⟩ := (isLinearBrauerChar_iff hπ_surj hπ_ker _).mp ψ.isLinearBrauerChar
     refine (isLinearBrauerChar_iff hπ_surj hπ_ker _).mpr ⟨χ₁ * χ₂, funext fun g ↦ ?_⟩
     simp [← congrFun h₁ g, ← congrFun h₂ g, brauerCharacter_ofLinearCharacter]⟩⟩
+
 /-- Inverse $\varphi^{-1}(g) = \varphi(g^{-1})$ on $\mathrm{LBr}(G)$. -/
 noncomputable instance instInv : Inv (LinearBrauerChar p K G hπ_surj hπ_ker) :=
   ⟨fun φ ↦ ⟨fun g ↦ φ g⁻¹, by
@@ -356,12 +388,16 @@ noncomputable instance instInv : Inv (LinearBrauerChar p K G hπ_surj hπ_ker) :
     refine (isLinearBrauerChar_iff hπ_surj hπ_ker _).mpr ⟨χ⁻¹, funext fun g ↦ ?_⟩
     rw [← congrFun h g⁻¹, brauerCharacter_ofLinearCharacter, brauerCharacter_ofLinearCharacter,
       map_inv, MonoidHom.inv_apply, ← map_inv, val_inv_pRegularSet]⟩⟩
+
 @[simp, grind =] theorem one_apply (g : pRegularSet p G) :
     (1 : LinearBrauerChar p K G hπ_surj hπ_ker) g = 1 := by rfl
+
 @[simp, grind =] theorem mul_apply (φ ψ : LinearBrauerChar p K G hπ_surj hπ_ker)
     (g : pRegularSet p G) : (φ * ψ) g = φ g * ψ g := by rfl
+
 @[simp, grind =] theorem inv_apply (φ : LinearBrauerChar p K G hπ_surj hπ_ker)
     (g : pRegularSet p G) : φ⁻¹ g = φ g⁻¹ := by rfl
+
 /-- Pointwise commutative group structure on $\mathrm{LBr}(G)$. -/
 noncomputable instance instCommGroup : CommGroup (LinearBrauerChar p K G hπ_surj hπ_ker) where
   mul_assoc _ _ _ := ext fun _ ↦ mul_assoc _ _ _
@@ -373,13 +409,16 @@ noncomputable instance instCommGroup : CommGroup (LinearBrauerChar p K G hπ_sur
       brauerCharacter_ofLinearCharacter, brauerCharacter_ofLinearCharacter, val_inv_pRegularSet,
       map_inv, ← map_mul, Units.inv_mul, map_one]
   mul_comm _ _ := ext fun _ ↦ mul_comm _ _
+
 @[simp, grind =] theorem apply_one (φ : LinearBrauerChar p K G hπ_surj hπ_ker) : φ 1 = 1 := by
   obtain ⟨χ, hχ⟩ := (isLinearBrauerChar_iff hπ_surj hπ_ker _).mp φ.isLinearBrauerChar
   rw [← congrFun hχ 1, brauerCharacter_ofLinearCharacter, val_one_pRegularSet, map_one,
     Units.val_one, map_one]
+
 @[simp, grind =] theorem apply_mul_apply_inv (φ : LinearBrauerChar p K G hπ_surj hπ_ker)
     (g : pRegularSet p G) : φ g * φ g⁻¹ = 1 := by
   rw [← inv_apply, ← mul_apply, mul_inv_cancel, one_apply]
+
 variable (hπ_surj hπ_ker) in
 /-- Canonical multiplicative isomorphism $\mathrm{LBr}(G) \simeq^* \mathrm{Hom}(G, F^\times)$. -/
 noncomputable def _root_.TauCeti.linearBrauerCharEquiv :
@@ -392,16 +431,20 @@ noncomputable def _root_.TauCeti.linearBrauerCharEquiv :
         (congrArg DFunLike.coe h), fun φ ↦
       let ⟨χ, hχ⟩ := (isLinearBrauerChar_iff hπ_surj hπ_ker _).mp φ.isLinearBrauerChar
       ⟨χ, ext (congrFun hχ)⟩⟩).symm
+
 @[simp, grind =] theorem _root_.TauCeti.linearBrauerCharEquiv_symm_apply (χ : G →* Fˣ) :
     (linearBrauerCharEquiv (p := p) (K := K) (G := G) hπ_surj hπ_ker).symm χ =
       ofLinearCharacter hπ_surj hπ_ker χ := by unfold linearBrauerCharEquiv; rfl
+
 @[simp, grind =] theorem _root_.TauCeti.linearBrauerCharEquiv_ofLinearCharacter (χ : G →* Fˣ) :
     linearBrauerCharEquiv hπ_surj hπ_ker (ofLinearCharacter (p := p) (K := K) hπ_surj hπ_ker χ) =
       χ := by rw [← linearBrauerCharEquiv_symm_apply, MulEquiv.apply_symm_apply]
+
 @[simp, grind =] theorem _root_.TauCeti.ofLinearCharacter_linearBrauerCharEquiv
     (φ : LinearBrauerChar p K G hπ_surj hπ_ker) :
     ofLinearCharacter hπ_surj hπ_ker (linearBrauerCharEquiv hπ_surj hπ_ker φ) = φ := by
   rw [← linearBrauerCharEquiv_symm_apply, MulEquiv.symm_apply_apply]
+
 variable (hπ_surj hπ_ker) in
 /-- Composite isomorphism $\mathrm{LBr}(G) \simeq^* \mathrm{Hom}(G / ([G, G] \sqcup O^{p'}(G)),
 R^\times)$. -/
@@ -409,44 +452,57 @@ noncomputable def _root_.TauCeti.linearBrauerCharEquivQuotientHom :
     LinearBrauerChar p K G hπ_surj hπ_ker ≃*
       (G ⧸ (commutator G ⊔ Subgroup.piResidual ({p}ᶜ : Set ℕ) G) →* Rˣ) :=
   (linearBrauerCharEquiv hπ_surj hπ_ker).trans (henselianCharLiftEquiv (p := p) hπ_surj hπ_ker).symm
+
 /-- **Ordinary $p'$-order character lift** $\hat{\lambda} : G \to^* R^\times$. -/
 noncomputable def lift (φ : LinearBrauerChar p K G hπ_surj hπ_ker) : G →* Rˣ :=
   henselianCharLift (p := p) hπ_surj hπ_ker (linearBrauerCharEquiv hπ_surj hπ_ker φ)
+
 theorem lift_def (φ : LinearBrauerChar p K G hπ_surj hπ_ker) : φ.lift =
     henselianCharLift (p := p) hπ_surj hπ_ker (linearBrauerCharEquiv hπ_surj hπ_ker φ) := (rfl)
+
 @[simp, grind =] theorem algebraMap_lift_pRegular (φ : LinearBrauerChar p K G hπ_surj hπ_ker)
     (g : pRegularSet p G) : algebraMap R K ((φ.lift g.1 : Rˣ) : R) = φ g := by
   conv_rhs => rw [← ofLinearCharacter_linearBrauerCharEquiv (φ := φ)]
   rw [ofLinearCharacter_apply, lift_def]
+
 @[simp, grind =] theorem lift_ofLinearCharacter (χ : G →* Fˣ) :
     (ofLinearCharacter (p := p) (K := K) (G := G) hπ_surj hπ_ker χ).lift =
       henselianCharLift (p := p) hπ_surj hπ_ker χ := by simp [lift_def]
+
 /-- **Kernel of a linear Brauer character** $\ker(\lambda) \trianglelefteq G$. -/
 noncomputable def ker (φ : LinearBrauerChar p K G hπ_surj hπ_ker) : Subgroup G :=
   (linearBrauerCharEquiv hπ_surj hπ_ker φ).ker
+
 theorem ker_def (φ : LinearBrauerChar p K G hπ_surj hπ_ker) :
     φ.ker = (linearBrauerCharEquiv hπ_surj hπ_ker φ).ker := (rfl)
+
 /-- Normality of $\ker(\lambda)$ in $G$. -/
 instance instNormalKer (φ : LinearBrauerChar p K G hπ_surj hπ_ker) : φ.ker.Normal :=
   MonoidHom.normal_ker _
+
 @[simp, grind =] theorem ker_ofLinearCharacter (χ : G →* Fˣ) :
     (ofLinearCharacter (p := p) (K := K) (G := G) hπ_surj hπ_ker χ).ker = χ.ker := by simp [ker_def]
+
 /-- $\ker(\lambda)$ equals the representation kernel $\ker(V_\lambda)$. -/
 theorem ker_eq_ker_representation (φ : LinearBrauerChar p K G hπ_surj hπ_ker) : φ.ker =
     (_root_.Representation.ofLinearCharacter (linearBrauerCharEquiv hπ_surj hπ_ker φ)).ker := by
   ext g; simp only [ker_def, MonoidHom.mem_ker, LinearMap.ext_iff,
     _root_.Representation.ofLinearCharacter_apply, one_apply_eq_self]
   exact ⟨fun h x ↦ by rw [h, Units.val_one, one_mul], fun h ↦ Units.ext (by simpa using h 1)⟩
+
 @[simp, grind =] theorem ker_lift (φ : LinearBrauerChar p K G hπ_surj hπ_ker) :
     φ.lift.ker = φ.ker := by rw [lift_def, ker_henselianCharLift, ker_def]
+
 theorem commutator_sup_piResidual_le_ker (φ : LinearBrauerChar p K G hπ_surj hπ_ker) :
     commutator G ⊔ Subgroup.piResidual ({p}ᶜ : Set ℕ) G ≤ φ.ker :=
   MonoidHom.commutator_sup_piResidual_le_ker (linearBrauerCharEquiv hπ_surj hπ_ker φ)
+
 @[simp, grind =] theorem mem_ker_iff_apply_eq_one (φ : LinearBrauerChar p K G hπ_surj hπ_ker)
     (g : pRegularSet p G) : g.1 ∈ φ.ker ↔ φ g = 1 := by
   rw [← ker_lift, MonoidHom.mem_ker, ← algebraMap_lift_pRegular]
   exact ⟨fun h ↦ by rw [h, Units.val_one, map_one],
     fun h ↦ Units.ext (IsFractionRing.injective R K (h.trans (map_one (algebraMap R K)).symm))⟩
+
 variable (hπ_surj hπ_ker) in
 /-- **Common kernel identity for $\mathrm{LBr}(G)$**: when $F[G]$ is Schur-split over $F$,
 $\bigcap_{\lambda \in \mathrm{LBr}(G)} \ker(\lambda) = [G, G] \sqcup O^{p'}(G)$. -/
@@ -466,6 +522,7 @@ instance instRingHomInvPairCharTwist {k : Type u} {G : Type v} [CommSemiring k] 
     (χ : G →* kˣ) : RingHomInvPair ((MonoidAlgebra.charTwist χ).toRingEquiv : k[G] →+* k[G])
       ((MonoidAlgebra.charTwist χ).toRingEquiv.symm : k[G] →+* k[G]) :=
   RingHomInvPair.of_ringEquiv (MonoidAlgebra.charTwist χ).toRingEquiv
+
 /-- Inverse `RingHomInvPair` for `MonoidAlgebra.charTwist χ`. -/
 instance instRingHomInvPairCharTwistSymm {k : Type u} {G : Type v} [CommSemiring k] [Group G]
     (χ : G →* kˣ) : RingHomInvPair ((MonoidAlgebra.charTwist χ).toRingEquiv.symm : k[G] →+* k[G])
@@ -503,28 +560,34 @@ noncomputable def charTwistOfModule'SemilinearEquiv :
   map_smul' r x := by
     rw [asModuleEquiv_map_smul, asAlgebraHom_charTwist, AlgHom.comp_apply,
       TauCeti.Representation.asAlgebraHom_ofModule'_apply]; rfl
+
 /-- Canonical $k[G]$-linear equivalence with `BalancedExtension` along `(charTwist χ).symm`. -/
 noncomputable def balancedExtensionEquivCharTwistOfModule' :
     TauCeti.BalancedExtension ((MonoidAlgebra.charTwist χ).toRingEquiv.symm : k[G] →+* k[G]) M
       ≃ₗ[k[G]] (charTwist χ (ofModule' (k := k) (G := G) M)).asModule :=
   balancedExtensionEquivOfSemilinear (charTwistOfModule'SemilinearEquiv χ M).symm
+
 theorem isSimpleModule_charTwist_ofModule'_iff : IsSimpleModule k[G]
     (charTwist χ (ofModule' (k := k) (G := G) M)).asModule ↔ IsSimpleModule k[G] M := by
   rw [isSimpleModule_iff, isSimpleModule_iff]
   exact (Submodule.orderIsoMapComap (charTwistOfModule'SemilinearEquiv χ M)).isSimpleOrder_iff
+
 theorem finite_charTwist_ofModule'_iff : Module.Finite k[G]
     (charTwist χ (ofModule' (k := k) (G := G) M)).asModule ↔ Module.Finite k[G] M :=
   ⟨fun _ ↦ .equiv (balancedExtensionEquivOfSemilinear (charTwistOfModule'SemilinearEquiv χ M)),
     fun _ ↦ .equiv (balancedExtensionEquivCharTwistOfModule' χ M)⟩
+
 theorem projective_charTwist_ofModule'_iff : Module.Projective k[G]
     (charTwist χ (ofModule' (k := k) (G := G) M)).asModule ↔ Module.Projective k[G] M :=
   ⟨fun _ ↦ .of_equiv (charTwistOfModule'SemilinearEquiv χ M),
     fun _ ↦ .of_equiv (charTwistOfModule'SemilinearEquiv χ M).symm⟩
+
 theorem isIndecomposableModule_charTwist_ofModule'_iff :
     TauCeti.IsIndecomposableModule k[G] (charTwist χ (ofModule' (k := k) (G := G) M)).asModule ↔
       TauCeti.IsIndecomposableModule k[G] M :=
   ⟨fun h ↦ h.of_linearEquiv (charTwistOfModule'SemilinearEquiv χ M),
     fun h ↦ h.of_linearEquiv (charTwistOfModule'SemilinearEquiv χ M).symm⟩
+
 /-- Canonical $k[G]$-linear equivalence $V_\chi \otimes_k M \simeq \mathrm{charTwist}\,\chi\,M$. -/
 noncomputable def tprodOfModule'LinearEquivCharTwist :
     ((ofLinearCharacter χ).tprod (ofModule' (k := k) (G := G) M)).asModule ≃ₗ[k[G]]
@@ -541,12 +604,14 @@ noncomputable def charTwistMap : (charTwist χ (ofModule' (k := k) (G := G) M)).
     (charTwist χ (ofModule' (k := k) (G := G) N)).asModule :=
   (charTwistOfModule'SemilinearEquiv χ N).symm.toLinearMap.comp
     (f.comp (charTwistOfModule'SemilinearEquiv χ M).toLinearMap)
+
 @[simp, grind =] theorem surjective_charTwistMap_iff :
     Function.Surjective (charTwistMap χ f) ↔ Function.Surjective f := by
   let eM := charTwistOfModule'SemilinearEquiv χ M; let eN := charTwistOfModule'SemilinearEquiv χ N
   refine ⟨fun h n ↦ let ⟨x, hx⟩ := h (eN.symm n); ⟨eM x, eN.symm.injective hx⟩, fun h q ↦ ?_⟩
   obtain ⟨m, hm⟩ := h (eN q); refine ⟨eM.symm m, ?_⟩
   change eN.symm (f (eM (eM.symm m))) = q; rw [eM.apply_symm_apply, hm, eN.symm_apply_apply]
+
 @[simp, grind =] theorem injective_charTwistMap_iff :
     Function.Injective (charTwistMap χ f) ↔ Function.Injective f := by
   let eM := charTwistOfModule'SemilinearEquiv χ M; let eN := charTwistOfModule'SemilinearEquiv χ N
@@ -555,6 +620,7 @@ noncomputable def charTwistMap : (charTwist χ (ofModule' (k := k) (G := G) M)).
     change eN.symm (f (eM (eM.symm a))) = eN.symm (f (eM (eM.symm b)))
     rw [eM.apply_symm_apply, eM.apply_symm_apply, hab]
   have h'' := congrArg eM (h h'); rwa [eM.apply_symm_apply, eM.apply_symm_apply] at h''
+
 /-- Twisting by $\chi : G \to^* k^\times$ preserves and reflects projective covers. -/
 @[simp, grind =] theorem isProjectiveCover_charTwistMap_iff {P S : Type w} [AddCommGroup P]
     [Module k P] [Module k[G] P] [IsScalarTower k k[G] P] [AddCommGroup S] [Module k S]
@@ -589,6 +655,7 @@ noncomputable def charTwistFG (M : FGModuleCat.{u} k[G]) : FGModuleCat.{u} k[G] 
     ((ModuleCat.isFG_iff M.obj).mp M.property)
   FGModuleCat.of k[G]
     (_root_.Representation.charTwist χ (_root_.Representation.ofModule' M.obj)).asModule
+
 /-- Twist of $P \in (\mathrm{finiteProjectiveModules}\,k[G]).\mathrm{FullSubcategory}$ by $\chi$. -/
 noncomputable def charTwistProj (P : (finiteProjectiveModules k[G]).FullSubcategory) :
     (finiteProjectiveModules k[G]).FullSubcategory :=
@@ -599,23 +666,28 @@ noncomputable def charTwistProj (P : (finiteProjectiveModules k[G]).FullSubcateg
     (_root_.Representation.ofModule' P.obj)).asModule, finiteProjectiveModules_iff.mpr
       ⟨(_root_.Representation.finite_charTwist_ofModule'_iff χ P.obj).mpr hP.1,
         (_root_.Representation.projective_charTwist_ofModule'_iff χ P.obj).mpr hP.2⟩⟩
+
 @[simp] theorem fgModuleCat_of_charTwistProj (P : (finiteProjectiveModules k[G]).FullSubcategory) :
     FGModuleCat.of k[G] (charTwistProj χ P).obj = charTwistFG χ (FGModuleCat.of k[G] P.obj) := by
   unfold charTwistProj charTwistFG; rfl
+
 theorem isSimpleModule_charTwistFG_iff (M : FGModuleCat.{u} k[G]) :
     IsSimpleModule k[G] (charTwistFG χ M) ↔ IsSimpleModule k[G] M := by
   unfold charTwistFG; let _ : Module k M.obj := Module.restrictScalars k k[G] M.obj
   have : IsScalarTower k k[G] M.obj := IsScalarTower.restrictScalars k k[G] M.obj
   exact _root_.Representation.isSimpleModule_charTwist_ofModule'_iff χ M.obj
+
 /-- `IsSimpleModule` instance on `charTwistFG χ M` for simple $M$. -/
 instance instIsSimpleModuleCharTwistFG (M : FGModuleCat.{u} k[G]) [IsSimpleModule k[G] M] :
     IsSimpleModule k[G] (charTwistFG χ M) := (isSimpleModule_charTwistFG_iff χ M).mpr inferInstance
+
 theorem isIndecomposableModule_charTwistProj_iff
     (P : (finiteProjectiveModules k[G]).FullSubcategory) :
     IsIndecomposableModule k[G] (charTwistProj χ P).obj ↔ IsIndecomposableModule k[G] P.obj := by
   unfold charTwistProj; let _ : Module k P.obj := Module.restrictScalars k k[G] P.obj
   have : IsScalarTower k k[G] P.obj := IsScalarTower.restrictScalars k k[G] P.obj
   exact _root_.Representation.isIndecomposableModule_charTwist_ofModule'_iff χ P.obj
+
 /-- Canonical $k[G]$-linear isomorphism between $V_\chi \otimes_k M$ and `charTwistFG χ M`. -/
 noncomputable def tprodLinearEquivCharTwistFG (M : FGModuleCat.{u} k[G]) :
     (let _ : Module k M.obj := Module.restrictScalars k k[G] M.obj
@@ -675,6 +747,7 @@ variable {p : ℕ} {R K F G : Type u} [CommRing R] [IsDomain R] [IsDiscreteValua
         brauerCharacter (p := p) (K := K) hπ_surj hπ_ker M g := by
   rw [brauerCharacter_def, exactK0_of_charTwistFG χ M, map_mul, Pi.mul_apply,
     ← brauerCharacter_def, brauerCharacter_ofLinearCharacter, ← brauerCharacter_def]
+
 /-- **Brauer lift of twisted $P$**: $e_G([F_\chi \otimes P]) = [K_{\hat{\chi}}] \cdot e_G([P])$. -/
 theorem brauerLiftK0_charTwistProj [Finite G] (χ : G →* Fˣ)
     (P : (finiteProjectiveModules F[G]).FullSubcategory) :
@@ -734,6 +807,7 @@ theorem brauerLiftK0_charTwistProj [Finite G] (χ : G →* Fˣ)
   rw [hredQ, brauerLiftK0_projReductionK0Equiv_of, brauerLiftK0_projReductionK0Equiv_of,
     ← RingHom.finiteProjectiveModulesK0Extend_of, hmapK, htwQK, exactK0_of_charTwistFG,
     cartanMap_of]; rfl
+
 /-- **Projective character of twisted $P$**: $\Phi_{F_\chi \otimes P} = \hat{\chi}\,\Phi_P$. -/
 theorem projectiveModuleCharacter_charTwistProj [Finite G] (χ : G →* Fˣ)
     (P : (finiteProjectiveModules F[G]).FullSubcategory) (g : G) :
@@ -749,6 +823,7 @@ theorem projectiveModuleCharacter_charTwistProj [Finite G] (χ : G →* Fˣ)
     map_mul,
     Pi.mul_apply, ← hK, groupAlgebraCharacterK0_fdRepK0RingEquiv_of, FDRep.char_ofLinearCharacter,
     ← projectiveModuleCharacterK0_apply, ← projectiveModuleCharacter_def]; rfl
+
 /-- **Full projective-cover twisting theorem**: for $\lambda \in \mathrm{LBr}(G)$, simple
 $F[G]$-modules $S, S'$ with $\varphi_{S'} = \lambda \cdot \varphi_S$, and projective covers
 $P \twoheadrightarrow S$, $P' \twoheadrightarrow S'$, we have $V_\lambda \otimes_F S \simeq S'$,
@@ -787,6 +862,7 @@ theorem exists_linearEquiv_and_projectiveModuleCharacter_of_brauerCharacter_eq_m
     (E := finiteProjectiveModulesExactStructure F[G]) (ObjectProperty.isoMk _ eP'.toModuleIso),
     ← projectiveModuleCharacter_def,
     projectiveModuleCharacter_charTwistProj (p := p) hπ_surj hπ_ker χ P g, lam.lift_def]
+
 /-- Twisting by $\hat{\chi}$ preserves $(\hat{\chi} f_1, \hat{\chi} f_2)_G = (f_1, f_2)_G$. -/
 theorem sum_henselianCharLift_mul_inv [Fintype G] (χ : G →* Fˣ) (f₁ f₂ : G → K) :
     (Nat.card G : K)⁻¹ * ∑ g : G,
@@ -795,6 +871,7 @@ theorem sum_henselianCharLift_mul_inv [Fintype G] (χ : G →* Fˣ) (f₁ f₂ :
       (Nat.card G : K)⁻¹ * ∑ g : G, f₁ g * f₂ g⁻¹ :=
   congrArg (_ * ·) (sum_units_mul_inv ((Units.map (algebraMap R K : R →* K)).comp
     (henselianCharLift (p := p) hπ_surj hπ_ker χ)) f₁ f₂)
+
 /-- **$p$-regular pairing invariance**: $(\lambda h_1, \lambda h_2)_{G^0} = (h_1, h_2)_{G^0}$. -/
 @[simp, grind =] theorem pRegularPairing_linearBrauerChar_mul [Fintype G] [IsFractionRing R K]
     (lam : LinearBrauerChar p K G hπ_surj hπ_ker) (h₁ h₂ : pRegularSet p G → K) :
@@ -809,8 +886,10 @@ def charTwist {k G : Type*} [CommSemiring k] [Group G] (ψ : G →* kˣ) (f : Cl
   rw [show ψ (h * g * h⁻¹) = ψ g by
     rw [map_mul, map_mul, map_inv, mul_comm (ψ h), mul_assoc, mul_inv_cancel, mul_one],
     mem_iff.mp f.2 g h]⟩
+
 @[simp, grind =] theorem charTwist_apply {k G : Type*} [CommSemiring k] [Group G] (ψ : G →* kˣ)
     (f : ClassFunction k G) (g : G) : (charTwist ψ f).1 g = (ψ g : k) * f.1 g := (rfl)
+
 /-- **Ordinary character-pairing invariance**: $(\psi f_1, \psi f_2)_G = (f_1, f_2)_G$. -/
 @[simp, grind =] theorem characterPairing_charTwist {k G : Type*} [Semifield k] [Group G]
     [Fintype G] (ψ : G →* kˣ) (f₁ f₂ : ClassFunction k G) :
@@ -824,14 +903,17 @@ section CyclicTwoTwistWitness
 /-- Canonical `ℤ_[2]`-algebra structure on `ZMod 2` via `PadicInt.toZMod`. -/
 noncomputable local instance instAlgebraPadicIntTwoZModTwoTwist : Algebra ℤ_[2] (ZMod 2) :=
   (PadicInt.toZMod (p := 2)).toAlgebra
+
 /-- Canonical `ℤ_[3]`-algebra structure on `ZMod 3` via `PadicInt.toZMod`. -/
 noncomputable local instance instAlgebraPadicIntThreeZModThreeTwist : Algebra ℤ_[3] (ZMod 3) :=
   (PadicInt.toZMod (p := 3)).toAlgebra
+
 /-- Sign character $C_2 \to^* \mathbb{F}_3^\times$ sending the generator to $-1$. -/
 def cyclicTwoSignZModThree : Multiplicative (ZMod 2) →* (ZMod 3)ˣ where
   toFun g := if g = 1 then 1 else -1
   map_one' := rfl
   map_mul' x y := by revert x y; decide
+
 private lemma isSchurSplit_cyclicTwo_zmodThree :
     Algebra.IsSchurSplit (ZMod 3) ((ZMod 3)[Multiplicative (ZMod 2)]) where
   isSchurSplit_quotient 𝔪 h𝔪 := by
@@ -873,6 +955,7 @@ private lemma isSchurSplit_cyclicTwo_zmodThree :
     obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective 𝔪 x
     rw [hmk a, φ.map_smul, hc, ← algebraMap_smul A c q₁, ← algebraMap_smul A c (a • q₁),
       smul_smul, ← Algebra.commutes, ← smul_smul]
+
 /-- **Dyadic vs. triadic $C_2$ separation witness**: $\mathrm{LBr}_{\mathbb{F}_2}(C_2)$ has kernel
 $\top$, while $\mathrm{LBr}_{\mathbb{F}_3}(C_2)$ is `[Nontrivial]` with lift $-1$, kernel $\bot$. -/
 theorem dyadic_vs_triadic_cyclicTwo_linearBrauerChar_witness :

@@ -90,6 +90,7 @@ def map {x₀ : X} (f : C(X, Y)) : C(BasedPath x₀, BasedPath (f x₀)) := mapO
 
 /-- Explicit characterization of `BasedPath.map` as `BasedPath.mapOfEq f rfl`. -/
 theorem map_def {x₀ : X} (f : C(X, Y)) : map (x₀ := x₀) f = mapOfEq f rfl := (rfl)
+
 /-- `BasedPath.mapOfEq` along `rfl` agrees with `BasedPath.map`. -/
 @[simp, grind =]
 theorem mapOfEq_rfl {x₀ : X} (f : C(X, Y)) : mapOfEq f (rfl : f x₀ = f x₀) = map f := (rfl)
@@ -214,6 +215,7 @@ def map {x₀ : X} (f : C(X, Y)) : C(UniversalCover x₀, UniversalCover (f x₀
 
 /-- Explicit characterization of `UniversalCover.map` as `UniversalCover.mapOfEq f rfl`. -/
 theorem map_def {x₀ : X} (f : C(X, Y)) : map (x₀ := x₀) f = mapOfEq f rfl := (rfl)
+
 /-- `UniversalCover.mapOfEq` along `rfl` agrees with `UniversalCover.map`. -/
 @[simp, grind =]
 theorem mapOfEq_rfl {x₀ : X} (f : C(X, Y)) : mapOfEq f (rfl : f x₀ = f x₀) = map f := (rfl)
@@ -361,6 +363,7 @@ theorem mapOfEq_comp {x₀ : X} {y₀ : Y} {z₀ : Z}
   rw [ContinuousMap.comp_apply, mapOfEq_rfl, mapOfEq_rfl, mapOfEq_rfl, map_mk, map_mk, map_mk,
     Path.Homotopic.Quotient.map_comp]
   rfl
+
 /-- Pointwise composition functoriality for `UniversalCover.mapOfEq`. -/
 @[simp, grind =] theorem mapOfEq_comp_apply {x₀ : X} {y₀ : Y} {z₀ : Z}
     (g : C(Y, Z)) (f : C(X, Y)) (hf : f x₀ = y₀) (hg : g y₀ = z₀) (e : UniversalCover x₀) :

@@ -50,33 +50,43 @@ variable {L : Type v} [LieRing L]
 /-- Single recursive step computing the polynomial coefficients of `ad(T ⊗ x + 1 ⊗ y)`. -/
 def jacobsonAdStep (x y : L) (m : ℕ) (f : ℕ → L) (k : ℕ) : L :=
   (if 0 < k then ⁅x, f (k - 1)⁆ else 0) + (if k ≤ m then ⁅y, f k⁆ else 0)
+
 /-- Explicit definition of `LieAlgebra.jacobsonAdStep`. -/
 theorem jacobsonAdStep_def (x y : L) (m : ℕ) (f : ℕ → L) (k : ℕ) : jacobsonAdStep x y m f k =
     (if 0 < k then ⁅x, f (k - 1)⁆ else 0) + (if k ≤ m then ⁅y, f k⁆ else 0) := (rfl)
+
 /-- Coefficient of `T ^ k` in `(ad(T ⊗ x + 1 ⊗ y)) ^ m (1 ⊗ x)`. -/
 def jacobsonAdIter (x y : L) : ℕ → ℕ → L
   | 0, 0 => x | 0, _ + 1 => 0 | m + 1, k => jacobsonAdStep x y m (jacobsonAdIter x y m) k
+
 @[simp, grind =] theorem jacobsonAdIter_zero_zero (x y : L) : jacobsonAdIter x y 0 0 = x := (rfl)
+
 @[simp, grind =] theorem jacobsonAdIter_zero_succ (x y : L) (k : ℕ) :
     jacobsonAdIter x y 0 (k + 1) = 0 := (rfl)
+
 /-- Recursive step for `jacobsonAdIter` at `m + 1`. -/
 theorem jacobsonAdIter_succ (x y : L) (m k : ℕ) :
     jacobsonAdIter x y (m + 1) k = jacobsonAdStep x y m (jacobsonAdIter x y m) k := (rfl)
+
 private lemma jacobsonAdIter_eq_zero_of_lt {x y : L} :
     ∀ {m k : ℕ}, m < k → jacobsonAdIter x y m k = 0
   | 0, 0, h => absurd h (lt_irrefl 0) | 0, _ + 1, _ => rfl | m + 1, k, h => by
     simp only [jacobsonAdIter_succ, jacobsonAdStep_def, show 0 < k by omega, show ¬ k ≤ m by omega,
       ↓reduceIte, jacobsonAdIter_eq_zero_of_lt (by omega : m < k - 1), lie_zero, add_zero]
+
 /-- The `k`-th iterated-commutator coefficient `c_k^L(x, y)` at prime exponent `p`. -/
 def jacobsonAdCoeff (p : ℕ) (x y : L) (k : ℕ) : L := jacobsonAdIter x y (p - 1) k
+
 /-- Explicit definition of `LieAlgebra.jacobsonAdCoeff`. -/
 theorem jacobsonAdCoeff_def (p : ℕ) (x y : L) (k : ℕ) :
     jacobsonAdCoeff p x y k = jacobsonAdIter x y (p - 1) k := (rfl)
+
 private lemma jacobsonAdCoeff_eq_zero_of_isLieAbelian (p : ℕ) [Fact p.Prime] [IsLieAbelian L]
     (x y : L) (k : ℕ) : jacobsonAdCoeff p x y k = 0 := by
   obtain ⟨m, hm⟩ : ∃ m, p - 1 = m + 1 := ⟨p - 2, by have := (Fact.out : p.Prime).two_le; omega⟩
   rw [jacobsonAdCoeff_def, hm, jacobsonAdIter_succ, jacobsonAdStep_def]
   simp [LieModule.IsTrivial.trivial]
+
 private lemma sum_jacobsonAdIter_step {M : Type*} [AddCommGroup M] (x y : L) (m : ℕ)
     (e : ℕ → L →+ M) : ∑ k ∈ Finset.range (m + 1),
       (e (k + 1) ⁅x, jacobsonAdIter x y m k⁆ + e k ⁅y, jacobsonAdIter x y m k⁆) =
@@ -117,14 +127,18 @@ theorem lid_rTensor_lcoeff_ad_pow_pred (x y : L) (k : ℕ) :
       simp only [LinearMap.rTensor_tmul, Polynomial.lcoeff_apply, Polynomial.coeff_X_pow,
         show ¬ k = j by rw [Finset.mem_range] at hj; omega, ↓reduceIte, TensorProduct.zero_tmul,
         map_zero], jacobsonAdIter_eq_zero_of_lt (by omega)]
+
 /-- The `i`-th Jacobson Lie polynomial `s_i(x, y) = (i : R)⁻¹ • c_{i - 1}(x, y)` for `1 ≤ i < p`. -/
 def jacobsonPoly (x y : L) (i : ℕ) : L :=
   if 1 ≤ i ∧ i ≤ p - 1 then (((i : ZMod p)⁻¹.val : R)) • jacobsonAdCoeff p x y (i - 1) else 0
+
 /-- Explicit definition of `LieAlgebra.jacobsonPoly`. -/
 theorem jacobsonPoly_def (x y : L) (i : ℕ) : jacobsonPoly p R x y i = if 1 ≤ i ∧ i ≤ p - 1 then
     (((i : ZMod p)⁻¹.val : R)) • jacobsonAdCoeff p x y (i - 1) else 0 := (rfl)
+
 @[simp] theorem jacobsonPoly_zero_index (x y : L) : jacobsonPoly p R x y 0 = 0 := by
   simp [jacobsonPoly_def]
+
 /-- Naturality of Jacobson's Lie polynomials along any Lie algebra homomorphism. -/
 theorem map_jacobsonPoly {L' : Type w} [LieRing L'] [LieAlgebra R L'] (f : L →ₗ⁅R⁆ L')
     (x y : L) (i : ℕ) : f (jacobsonPoly p R x y i) = jacobsonPoly p R (f x) (f y) i := by
@@ -134,6 +148,7 @@ theorem map_jacobsonPoly {L' : Type w} [LieRing L'] [LieAlgebra R L'] (f : L →
       congr 1 <;> split_ifs <;> simp [f.map_lie, ih]
   simp only [jacobsonPoly_def, jacobsonAdCoeff_def]; split_ifs; · rw [map_smul, hiter]
   · exact map_zero f
+
 private lemma natCast_mul_zmod_inv_val [Fact p.Prime] [CharP R p] {i : ℕ}
     (hi1 : 1 ≤ i) (hip : i ≤ p - 1) : (i : R) * (((i : ZMod p)⁻¹.val : ℕ) : R) = 1 := by
   have hp : p.Prime := Fact.out; have : NeZero p := ⟨hp.ne_zero⟩
@@ -143,12 +158,14 @@ private lemma natCast_mul_zmod_inv_val [Fact p.Prime] [CharP R p] {i : ℕ}
       1 by rw [Nat.cast_mul, ZMod.natCast_zmod_val,
         ZMod.mul_inv_of_unit _ ((ZMod.isUnit_iff_coprime i p).mpr hcop)])
   rw [Nat.cast_mul, map_mul, map_natCast, map_natCast, map_one] at hφ; exact hφ
+
 /-- Defining relation `i • s_i(x, y) = c_{i - 1}(x, y)` for `1 ≤ i ≤ p - 1`. -/
 theorem nsmul_jacobsonPoly_eq_jacobsonAdCoeff [Fact p.Prime] [CharP R p] (x y : L) {i : ℕ}
     (hi1 : 1 ≤ i) (hip : i ≤ p - 1) :
     (i : R) • jacobsonPoly p R x y i = jacobsonAdCoeff p x y (i - 1) := by
   simp only [jacobsonPoly_def, hi1, hip, and_self, ↓reduceIte, smul_smul,
     natCast_mul_zmod_inv_val p R hi1 hip, one_smul]
+
 private lemma jacobsonPoly_self_neg_self [Fact p.Prime] (x : L) (i : ℕ) :
     jacobsonPoly p R x (-x) i = 0 := by
   have hiter : ∀ m k : ℕ, 1 ≤ m → jacobsonAdIter x (-x) m k = 0 := fun m ↦ by
@@ -204,20 +221,27 @@ variable (p : ℕ) (R : Type u) {L : Type v} [Fact p.Prime] [CommRing R] [CharP 
   [LieRing L] [LieAlgebra R L] [Restricted p R L]
 /-- The unary `p`-operation `x^[p]` on a restricted Lie algebra `L` over `R`. -/
 def pMap (x : L) : L := Restricted.pMap p R x
+
 /-- Explicit definition of `LieAlgebra.pMap`. -/
 theorem pMap_def (x : L) : pMap p R x = Restricted.pMap p R x := (rfl)
+
 @[simp] theorem pMap_smul (c : R) (x : L) : pMap p R (c • x) = (c ^ p) • pMap p R x :=
   Restricted.pMap_smul c x
+
 /-- Restricted adjoint identity `ad(x^[p]) = (ad x)^p`. -/
 theorem ad_pMap (x : L) : ad R L (pMap p R x) = (ad R L x) ^ p := Restricted.ad_pMap x
+
 @[simp] theorem ad_pMap_apply (x y : L) : ⁅pMap p R x, y⁆ = ((ad R L x) ^ p) y := by
   rw [← ad_apply R, ad_pMap]
+
 /-- Jacobson's sum identity `(x + y)^[p] = x^[p] + y^[p] + ∑ s_i(x, y)`. -/
 theorem pMap_add (x y : L) : pMap p R (x + y) =
     pMap p R x + pMap p R y + ∑ i ∈ Finset.Icc 1 (p - 1), jacobsonPoly p R x y i :=
   Restricted.pMap_add x y
+
 @[simp, grind =] theorem pMap_zero : pMap p R (0 : L) = 0 := by
   simpa [zero_pow (Fact.out : p.Prime).ne_zero] using pMap_smul p R (0 : R) (0 : L)
+
 @[simp, grind =] theorem pMap_neg (x : L) : pMap p R (-x) = -pMap p R x := by
   rcases (Fact.out : p.Prime).eq_two_or_odd' with rfl | hodd
   · have hsum := pMap_add 2 R x (-x)
@@ -235,13 +259,17 @@ variable (p : ℕ) {R : Type u} {L : Type v} {L' : Type w} {L'' : Type*} [Fact p
 /-- A Lie homomorphism `f : L →ₗ⁅R⁆ L'` is **restricted** if `f(x^[p]) = f(x)^[p]`. -/
 def IsRestricted (f : L →ₗ⁅R⁆ L') : Prop :=
   ∀ x : L, f (LieAlgebra.pMap p R x) = LieAlgebra.pMap p R (f x)
+
 @[simp, grind =] theorem isRestricted_iff {f : L →ₗ⁅R⁆ L'} :
     f.IsRestricted p ↔ ∀ x : L, f (LieAlgebra.pMap p R x) = LieAlgebra.pMap p R (f x) := Iff.rfl
+
 /-- A restricted Lie homomorphism commutes with `LieAlgebra.pMap`. -/
 theorem IsRestricted.map_pMap {f : L →ₗ⁅R⁆ L'} (hf : f.IsRestricted p) (x : L) :
     f (LieAlgebra.pMap p R x) = LieAlgebra.pMap p R (f x) := hf x
+
 /-- The identity Lie homomorphism is restricted. -/
 theorem isRestricted_id : (LieHom.id : L →ₗ⁅R⁆ L).IsRestricted p := fun _ ↦ rfl
+
 /-- The composition of two restricted Lie homomorphisms is restricted. -/
 theorem IsRestricted.comp {g : L' →ₗ⁅R⁆ L''} {f : L →ₗ⁅R⁆ L'}
     (hg : g.IsRestricted p) (hf : f.IsRestricted p) : (g.comp f).IsRestricted p :=
@@ -254,21 +282,27 @@ variable (p : ℕ) {R : Type u} {L : Type v} {A : Type w} [Fact p.Prime] [CommRi
 /-- A Lie homomorphism `ρ : L →ₗ⁅R⁆ A` is **`χ`-reduced** if `ρ(x)^p - ρ(x^[p]) = χ(x)^p • 1`. -/
 def IsChiReduced (χ : Module.Dual R L) (ρ : L →ₗ⁅R⁆ A) : Prop :=
   ∀ x : L, ρ x ^ p - ρ (LieAlgebra.pMap p R x) = (χ x ^ p) • (1 : A)
+
 @[simp, grind =] theorem isChiReduced_iff {χ : Module.Dual R L} {ρ : L →ₗ⁅R⁆ A} :
     ρ.IsChiReduced p χ ↔ ∀ x, ρ x ^ p - ρ (LieAlgebra.pMap p R x) = (χ x ^ p) • (1 : A) := Iff.rfl
+
 /-- A Lie homomorphism `ρ : L →ₗ⁅R⁆ A` is a **restricted representation** if `ρ(x)^p = ρ(x^[p])`. -/
 def IsRestrictedRep (ρ : L →ₗ⁅R⁆ A) : Prop := ∀ x : L, ρ x ^ p = ρ (LieAlgebra.pMap p R x)
+
 @[simp, grind =] theorem isRestrictedRep_iff {ρ : L →ₗ⁅R⁆ A} :
     ρ.IsRestrictedRep p ↔ ∀ x : L, ρ x ^ p = ρ (LieAlgebra.pMap p R x) := Iff.rfl
+
 /-- A Lie map is `0`-reduced if and only if it is a restricted representation. -/
 theorem isChiReduced_zero_iff {ρ : L →ₗ⁅R⁆ A} : ρ.IsChiReduced p 0 ↔ ρ.IsRestrictedRep p := by
   simp [isChiReduced_iff, isRestrictedRep_iff, zero_pow (Fact.out : p.Prime).ne_zero, sub_eq_zero]
+
 /-- Postcomposing a `χ`-reduced Lie map with an `R`-algebra map preserves `IsChiReduced`. -/
 theorem IsChiReduced.comp_algHom {B : Type*} [Ring B] [Algebra R B] {χ : Module.Dual R L}
     {ρ : L →ₗ⁅R⁆ A} (hρ : ρ.IsChiReduced p χ) (φ : A →ₐ[R] B) :
     ((φ : A →ₗ⁅R⁆ B).comp ρ).IsChiReduced p χ := fun x ↦ by
   simpa only [LieHom.comp_apply, AlgHom.coe_toLieHom, map_sub, map_pow, map_smul, map_one] using
     congrArg φ (hρ x)
+
 /-- Postcomposing a restricted representation with an algebra map preserves `IsRestrictedRep`. -/
 theorem IsRestrictedRep.comp_algHom {B : Type*} [Ring B] [Algebra R B] {ρ : L →ₗ⁅R⁆ A}
     (hρ : ρ.IsRestrictedRep p) (φ : A →ₐ[R] B) : ((φ : A →ₗ⁅R⁆ B).comp ρ).IsRestrictedRep p := by
@@ -280,13 +314,17 @@ variable (p : ℕ) {R : Type u} {L : Type v}
   [Fact p.Prime] [CommRing R] [CharP R p] [LieRing L] [LieAlgebra R L] [LieAlgebra.Restricted p R L]
 /-- A Lie subalgebra `S ≤ L` is **restricted** (`p`-subalgebra) if `x^[p] ∈ S` for all `x ∈ S`. -/
 def IsRestricted (S : LieSubalgebra R L) : Prop := ∀ ⦃x : L⦄, x ∈ S → LieAlgebra.pMap p R x ∈ S
+
 @[simp, grind =] theorem isRestricted_iff {S : LieSubalgebra R L} :
     S.IsRestricted p ↔ ∀ ⦃x : L⦄, x ∈ S → LieAlgebra.pMap p R x ∈ S := Iff.rfl
+
 /-- The top Lie subalgebra `⊤` is restricted. -/
 theorem isRestricted_top : (⊤ : LieSubalgebra R L).IsRestricted p := fun _ _ ↦ trivial
+
 /-- The bottom Lie subalgebra `⊥` is restricted. -/
 theorem isRestricted_bot : (⊥ : LieSubalgebra R L).IsRestricted p := fun x hx ↦ by
   rw [LieSubalgebra.mem_bot] at hx ⊢; rw [hx, LieAlgebra.pMap_zero]
+
 /-- Canonical restricted Lie algebra structure on a restricted Lie subalgebra `S ≤ L`. -/
 @[instance_reducible] def IsRestricted.instRestricted {S : LieSubalgebra R L}
     (hS : S.IsRestricted p) : LieAlgebra.Restricted p R S where
@@ -304,6 +342,7 @@ theorem isRestricted_bot : (⊥ : LieSubalgebra R L).IsRestricted p := fun x hx 
       rw [map_sum]
       exact Finset.sum_congr rfl fun i _ ↦ LieAlgebra.map_jacobsonPoly p R S.incl x y i
     simp only [AddMemClass.coe_add, LieAlgebra.pMap_add, hsum]
+
 /-- The canonical inclusion of a restricted Lie subalgebra is a restricted Lie homomorphism. -/
 theorem IsRestricted.isRestricted_incl {S : LieSubalgebra R L} (hS : S.IsRestricted p) :
     let _ := hS.instRestricted p; S.incl.IsRestricted p := fun _ ↦ (rfl)
@@ -313,13 +352,17 @@ variable (p : ℕ) {R : Type u} {L : Type v}
   [Fact p.Prime] [CommRing R] [CharP R p] [LieRing L] [LieAlgebra R L] [LieAlgebra.Restricted p R L]
 /-- A Lie ideal `I ◁ L` is **restricted** (`p`-ideal) if `x^[p] ∈ I` for all `x ∈ I`. -/
 def IsRestricted (I : LieIdeal R L) : Prop := ∀ ⦃x : L⦄, x ∈ I → LieAlgebra.pMap p R x ∈ I
+
 @[simp, grind =] theorem isRestricted_iff {I : LieIdeal R L} :
     I.IsRestricted p ↔ ∀ ⦃x : L⦄, x ∈ I → LieAlgebra.pMap p R x ∈ I := Iff.rfl
+
 /-- A Lie ideal is restricted iff its underlying Lie subalgebra is restricted. -/
 theorem isRestricted_toLieSubalgebra_iff {I : LieIdeal R L} :
     I.toLieSubalgebra.IsRestricted p ↔ I.IsRestricted p := Iff.rfl
+
 /-- The top Lie ideal `⊤` is restricted. -/
 theorem isRestricted_top : (⊤ : LieIdeal R L).IsRestricted p := fun _ _ ↦ trivial
+
 /-- The bottom Lie ideal `⊥` is restricted. -/
 theorem isRestricted_bot : (⊥ : LieIdeal R L).IsRestricted p := fun x hx ↦ by
   rw [LieSubmodule.mem_bot] at hx ⊢; rw [hx, LieAlgebra.pMap_zero]
@@ -329,11 +372,13 @@ private lemma choose_prime_nsmul_eq_zero {p : ℕ} [Fact p.Prime] (R : Type*) [C
     (hle : k ≤ p) (m : M) : (p.choose k) • m = 0 := by
   rw [← Nat.cast_smul_eq_nsmul R, (CharP.cast_eq_zero_iff R p _).mpr
     (Nat.Prime.dvd_choose_self Fact.out hk0 (by omega)), zero_smul]
+
 private lemma neg_pow_prime_assoc (p : ℕ) (R : Type*) [Fact p.Prime] [CommRing R] [CharP R p]
     {A : Type*} [Ring A] [Algebra R A] (a : A) : (-a) ^ p = -(a ^ p) := by
   rcases (Fact.out : p.Prime).eq_two_or_odd' with rfl | hodd
   · symm; rw [← neg_one_smul R (a ^ 2), CharTwo.neg_eq, one_smul, neg_sq]
   · exact Odd.neg_pow hodd a
+
 private lemma choose_pred_prime_cast_zmod {p : ℕ} [Fact p.Prime] :
     ∀ {j : ℕ}, j ≤ p - 1 → (((p - 1).choose j : ℕ) : ZMod p) = (-1 : ZMod p) ^ j
   | 0, _ => by simp | j + 1, hj => by
@@ -344,6 +389,7 @@ private lemma choose_pred_prime_cast_zmod {p : ℕ} [Fact p.Prime] :
     have h0 := congrArg (Nat.cast : ℕ → ZMod p) (by omega : (p - 1 - j) + (j + 1) = p)
     rw [ZMod.natCast_self, Nat.cast_add] at h0; rw [Nat.cast_mul, Nat.cast_mul] at hrec
     rw [hrec, choose_pred_prime_cast_zmod (by omega), eq_neg_of_add_eq_zero_left h0, pow_succ]; ring
+
 private lemma derivative_pow_linear {A : Type*} [Ring A] (x y : A) :
     ∀ n : ℕ, Polynomial.derivative ((C x * X + C y) ^ n) =
       ∑ j ∈ Finset.range n, (C x * X + C y) ^ j * C x * (C x * X + C y) ^ (n - 1 - j)
@@ -371,6 +417,7 @@ private lemma ad_pow_prime (a : A) : ad R A (a ^ p) = (ad R A a) ^ p := by
   · intro m hm hnot; rw [Finset.mem_range] at hm
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
     exact choose_prime_nsmul_eq_zero R (p := p) hnot.1 hnot.2 (by omega) _
+
 /-- **Jacobson's associative `p`-th power identity**: `(x + y)^p = x^p + y^p + ∑ s_i(x, y)`. -/
 theorem add_pow_prime_eq_add_sum_jacobsonPoly (x y : A) :
     (x + y) ^ p = x ^ p + y ^ p + ∑ i ∈ Finset.Icc 1 (p - 1), jacobsonPoly p R x y i := by
@@ -431,11 +478,13 @@ theorem add_pow_prime_eq_add_sum_jacobsonPoly (x y : A) :
   simp only [one_pow, mul_one]; rw [Finset.sum_range_succ, (hlead p).1, hrange_p, (hlead p).2.1,
     hsum_Icc, Finset.sum_congr rfl fun k hk ↦ hcoeff_mid (by omega)
       (by rw [Finset.mem_range] at hk; omega)]; abel
+
 variable (A) in
 /-- Restricted Lie algebra structure on an associative `R`-algebra `A` via `x^[p] = x^p`. -/
 @[instance_reducible] def Restricted.ofAssociativeRing : Restricted p R A where
   pMap x := x ^ p; pMap_smul c x := smul_pow c x p
   ad_pMap := ad_pow_prime p R; pMap_add := add_pow_prime_eq_add_sum_jacobsonPoly p R
+
 /-- On an associative `R`-algebra, `LieAlgebra.pMap` evaluates to `x ^ p`. -/
 theorem pMap_ofAssociativeRing_apply (x : A) :
     let _ := Restricted.ofAssociativeRing p R A; pMap p R x = x ^ p := (rfl)
@@ -450,6 +499,7 @@ section AbelianModel
     have had0 : ad R L x = 0 := by ext y; exact LieModule.IsTrivial.trivial x y
     rw [Pi.zero_apply, map_zero, had0, zero_pow (Fact.out : p.Prime).ne_zero]
   pMap_add _ _ := by simp [jacobsonPoly_def, jacobsonAdCoeff_eq_zero_of_isLieAbelian]
+
 /-- On an abelian Lie algebra with trivial `Restricted` structure, `pMap` vanishes. -/
 theorem pMap_ofIsLieAbelian_apply (p : ℕ) (R : Type u) {L : Type v} [Fact p.Prime] [CommRing R]
     [CharP R p] [LieRing L] [LieAlgebra R L] [IsLieAbelian L] (x : L) :
@@ -465,10 +515,12 @@ variable (p : ℕ) (R : Type u) (B : Type v) [Fact p.Prime] [CommRing R] [CharP 
 /-- `TauCeti.derivationLieAlgebra R B` is a restricted Lie subalgebra of `Module.End R B`. -/
 theorem derivationLieAlgebra.isRestricted : (derivationLieAlgebra R B).IsRestricted p :=
   fun _ hD ↦ pow_expChar_mem_derivationLieAlgebra p hD
+
 /-- Canonical restricted Lie algebra structure on `TauCeti.derivationLieAlgebra R B`. -/
 instance derivationLieAlgebra.instRestricted :
     LieAlgebra.Restricted p R (derivationLieAlgebra R B) :=
   (derivationLieAlgebra.isRestricted p R B).instRestricted p
+
 @[simp] theorem derivationLieAlgebra.coe_pMap (D : derivationLieAlgebra R B) :
     (LieAlgebra.pMap p R D : Module.End R B) = (D : Module.End R B) ^ p := (rfl)
 end DerivationModel
@@ -504,6 +556,7 @@ instance instRestricted : LieAlgebra.Restricted p R (Derivation R B B) where
     rw [e.apply_symm_apply, map_add, LieAlgebra.pMap_add, map_add, map_add, e.apply_symm_apply,
       e.apply_symm_apply, map_sum]; exact congrArg _
         (Finset.sum_congr rfl fun i _ ↦ (LieAlgebra.map_jacobsonPoly p R e.toLieHom D₁ D₂ i).symm)
+
 @[simp] theorem pMap_apply (D : Derivation R B B) (b : B) :
     LieAlgebra.pMap p R D b = (((D : Module.End R B) ^ p) b) := by
   let e := TauCeti.derivationEquivDerivationLieAlgebra (R := R) (A := B)
@@ -530,6 +583,7 @@ theorem LieHom.exists_isRestricted_and_not_isRestricted (p : ℕ) (R : Type u) [
   have : IsLieAbelian R := isMulCommutative_iff_isLieAbelian.mp inferInstance
   refine ⟨⟨0, fun _ ↦ (zero_pow (Fact.out : p.Prime).ne_zero).symm⟩,
     ⟨LieHom.id, Function.bijective_id, fun hid ↦ zero_ne_one ((hid 1).trans (one_pow p))⟩⟩
+
 /-- Non-vacuity witness for `LieHom.IsRestrictedRep` on a nontrivial ring `R` of char `p`. -/
 theorem LieHom.exists_isRestrictedRep_and_not_isRestrictedRep (p : ℕ) (R : Type u) [Fact p.Prime]
     [CommRing R] [CharP R p] [Nontrivial R] :
@@ -540,6 +594,7 @@ theorem LieHom.exists_isRestrictedRep_and_not_isRestrictedRep (p : ℕ) (R : Typ
   let _ := LieAlgebra.Restricted.ofIsLieAbelian p R R
   refine ⟨⟨0, fun _ ↦ zero_pow (Fact.out : p.Prime).ne_zero⟩,
     ⟨LieHom.id, fun hid ↦ one_ne_zero ((one_pow p).symm.trans (hid 1))⟩⟩
+
 /-- Non-vacuity witness for `LieHom.IsChiReduced` at `χ = id` on a nontrivial ring `R`. -/
 theorem LieHom.exists_isChiReduced_and_not_isChiReduced (p : ℕ) (R : Type u) [Fact p.Prime]
     [CommRing R] [CharP R p] [Nontrivial R] :
@@ -551,6 +606,7 @@ theorem LieHom.exists_isChiReduced_and_not_isChiReduced (p : ℕ) (R : Type u) [
   let _ := LieAlgebra.Restricted.ofIsLieAbelian p R R
   refine ⟨⟨LieHom.id, fun x ↦ by change x ^ p - 0 = (x ^ p) * 1; ring⟩, ⟨0, fun h0 ↦ ?_⟩⟩
   have h1 := h0 1; simp [zero_pow (Fact.out : p.Prime).ne_zero] at h1
+
 /-- Non-vacuity witness for `LieIdeal.IsRestricted` on `Polynomial R` over nontrivial `R`. -/
 theorem LieIdeal.exists_isRestricted_and_not_isRestricted (p : ℕ) (R : Type u) [Fact p.Prime]
     [CommRing R] [CharP R p] [Nontrivial R] :
@@ -566,6 +622,7 @@ theorem LieIdeal.exists_isRestricted_and_not_isRestricted (p : ℕ) (R : Type u)
   have hX : (X : Polynomial R).coeff p = 0 := by
     simp [Polynomial.coeff_X, (Fact.out : p.Prime).ne_one.symm]
   exact one_ne_zero ((Polynomial.coeff_X_pow_self (R := R) p).symm.trans (hI hX))
+
 /-- Non-vacuity witness for `LieSubalgebra.IsRestricted` on `Polynomial R` over nontrivial `R`. -/
 theorem LieSubalgebra.exists_isRestricted_and_not_isRestricted (p : ℕ) (R : Type u) [Fact p.Prime]
     [CommRing R] [CharP R p] [Nontrivial R] :
@@ -583,10 +640,13 @@ variable (p : ℕ) (R : Type u) {L : Type v} [Fact p.Prime] [CommRing R] [CharP 
   [LieRing L] [LieAlgebra R L] [Restricted p R L]
 /-- The **central Frobenius `p`-shift** `ζ_L(x) = ι(x)^p - ι(x^[p]) ∈ U(L)`. -/
 noncomputable def pShift (x : L) : UEA R L := ι R x ^ p - ι R (pMap p R x)
+
 /-- Explicit definition of `LieAlgebra.pShift`. -/
 theorem pShift_def (x : L) : pShift p R x = ι R x ^ p - ι R (pMap p R x) := (rfl)
+
 @[simp] theorem pShift_zero : pShift p R (0 : L) = 0 := by
   simp [pShift_def, zero_pow (Fact.out : p.Prime).ne_zero]
+
 /-- Every Frobenius `p`-shift `ζ_L(x)` lies in the center `Z(U(L))`. -/
 theorem pShift_mem_center (x : L) : pShift p R x ∈ Subalgebra.center R (UEA R L) := by
   rw [TauCeti.UniversalEnvelopingAlgebra.mem_center_iff_forall_lie_ι R L]; intro y
@@ -594,6 +654,7 @@ theorem pShift_mem_center (x : L) : pShift p R x ∈ Subalgebra.center R (UEA R 
   rw [pShift_def, map_sub, LinearMap.sub_apply, ad_pow_prime p R,
     TauCeti.UniversalEnvelopingAlgebra.ad_ι_pow_apply_ι, ← ad_pMap p R, ad_apply, ad_apply,
     LieHom.map_lie, sub_self]
+
 /-- Every Frobenius `p`-shift `ζ_L(x)` lies in the augmentation ideal `U⁺(L) = ker ε`. -/
 theorem pShift_mem_augmentation (x : L) :
     pShift p R x ∈ TauCeti.HopfIdeal.augmentation R (UEA R L) := by
@@ -601,6 +662,7 @@ theorem pShift_mem_augmentation (x : L) :
   exact Ideal.sub_mem _ (TauCeti.UniversalEnvelopingAlgebra.pow_ι_mem_augmentation_toIdeal R L x
     (Fact.out : p.Prime).ne_zero) (TauCeti.HopfIdeal.mem_toIdeal.mpr
       (TauCeti.UniversalEnvelopingAlgebra.ι_mem_augmentation R L (pMap p R x)))
+
 /-- Comultiplication of `ζ_L(x)` is primitive: `Δ(ζ_L(x)) = ζ_L(x) ⊗ 1 + 1 ⊗ ζ_L(x)`. -/
 @[simp] theorem comul_pShift (x : L) :
     Coalgebra.comul (R := R) (pShift p R x) = pShift p R x ⊗ₜ[R] 1 + 1 ⊗ₜ[R] pShift p R x := by
@@ -613,44 +675,56 @@ theorem pShift_mem_augmentation (x : L) :
     simp [Algebra.TensorProduct.tmul_pow]
   rw [pShift_def, map_sub, hpow, TauCeti.UniversalEnvelopingAlgebra.comul_ι,
     TensorProduct.sub_tmul, TensorProduct.tmul_sub]; abel
+
 /-- Counit of `ζ_L(x)` vanishes: `ε(ζ_L(x)) = 0`. -/
 @[simp] theorem counit_pShift (x : L) : Coalgebra.counit (R := R) (pShift p R x) = 0 :=
   (TauCeti.HopfIdeal.mem_augmentation R _).mp (pShift_mem_augmentation p R x)
+
 /-- Antipode negates `ζ_L(x)`: `S(ζ_L(x)) = -ζ_L(x)`. -/
 @[simp] theorem antipode_pShift (x : L) :
     HopfAlgebra.antipode R (pShift p R x) = -pShift p R x := by
   change antipode R (pShift p R x) = -pShift p R x
   rw [pShift_def, map_sub, antipode_pow, antipode_ι, neg_pow_prime_assoc p R, antipode_ι]; abel
+
 /-- `p`-semilinearity of the Frobenius `p`-shift: `ζ_L(c • x) = c^p • ζ_L(x)`. -/
 @[simp] theorem pShift_smul (c : R) (x : L) : pShift p R (c • x) = (c ^ p) • pShift p R x := by
   rw [pShift_def, map_smul, smul_pow, pMap_smul, map_smul, ← smul_sub, ← pShift_def]
+
 /-- Additivity of the Frobenius `p`-shift: `ζ_L(x + y) = ζ_L(x) + ζ_L(y)`. -/
 @[simp] theorem pShift_add (x y : L) : pShift p R (x + y) = pShift p R x + pShift p R y := by
   rw [pShift_def, map_add, add_pow_prime_eq_add_sum_jacobsonPoly p R, pMap_add, map_add, map_add,
     map_sum, Finset.sum_congr rfl fun i _ ↦ map_jacobsonPoly p R (ι R) x y i, pShift_def,
     pShift_def]; abel
+
 @[simp] theorem pShift_neg (x : L) : pShift p R (-x) = -pShift p R x := by
   apply eq_neg_of_add_eq_zero_left; rw [← pShift_add, neg_add_cancel, pShift_zero]
+
 /-- Two-sided ideal `I_χ ◁ U(L)` generated by `{ζ_L(x) - χ(x)^p • 1 | x ∈ L}`. -/
 noncomputable def reducedEnvelopingIdeal (χ : Module.Dual R L) : Ideal (UEA R L) :=
   Ideal.span (Set.range fun x ↦ pShift p R x - algebraMap R (UEA R L) (χ x ^ p))
+
 /-- Explicit definition of `LieAlgebra.reducedEnvelopingIdeal`. -/
 theorem reducedEnvelopingIdeal_def (χ : Module.Dual R L) : reducedEnvelopingIdeal p R χ =
     Ideal.span (Set.range fun x ↦ pShift p R x - algebraMap R (UEA R L) (χ x ^ p)) := (rfl)
+
 private lemma pShift_sub_algebraMap_mem_center (χ : Module.Dual R L) (x : L) :
     pShift p R x - algebraMap R (UEA R L) (χ x ^ p) ∈ Subalgebra.center R (UEA R L) :=
   (Subalgebra.center R _).sub_mem (pShift_mem_center p R x) (Subalgebra.algebraMap_mem _ _)
+
 /-- `reducedEnvelopingIdeal p R χ` is a two-sided ideal since its generators are central. -/
 instance instIsTwoSidedReducedEnvelopingIdeal (χ : Module.Dual R L) :
     (reducedEnvelopingIdeal p R χ).IsTwoSided :=
   Ideal.isTwoSided_span_of_subset_center fun _ ⟨x, hx⟩ ↦ hx ▸ Semigroup.mem_center_iff.mpr
     (Subalgebra.mem_center_iff.mp (pShift_sub_algebraMap_mem_center p R χ x))
+
 private lemma pShift_sub_algebraMap_mem_reducedEnvelopingIdeal (χ : Module.Dual R L) (x : L) :
     pShift p R x - algebraMap R (UEA R L) (χ x ^ p) ∈ reducedEnvelopingIdeal p R χ :=
   Ideal.subset_span ⟨x, rfl⟩
+
 @[simp] theorem reducedEnvelopingIdeal_zero :
     reducedEnvelopingIdeal p R (0 : Module.Dual R L) = Ideal.span (Set.range (pShift p R)) := by
   simp [reducedEnvelopingIdeal_def, zero_pow (Fact.out : p.Prime).ne_zero]
+
 variable (L) in
 /-- At `χ = 0`, `I_0` forms a bundled Hopf ideal `restrictedHopfIdeal p R L` of `U(L)`. -/
 noncomputable def restrictedHopfIdeal : TauCeti.HopfIdeal R (UEA R L) :=
@@ -664,9 +738,11 @@ noncomputable def restrictedHopfIdeal : TauCeti.HopfIdeal R (UEA R L) :=
           (Ideal.includeRight_mem_rightTensorIdeal R _ (Ideal.subset_span ⟨x, rfl⟩))))
     (fun _ ⟨x, hx⟩ ↦ hx ▸ counit_pShift p R x)
     (fun _ ⟨x, hx⟩ ↦ hx ▸ (antipode_pShift p R x).symm ▸ neg_mem (Ideal.subset_span ⟨x, rfl⟩))
+
 @[simp] theorem restrictedHopfIdeal_toIdeal :
     (restrictedHopfIdeal p R L).toIdeal = reducedEnvelopingIdeal p R (0 : Module.Dual R L) := by
   rw [restrictedHopfIdeal, TauCeti.HopfIdeal.ofSpan_toIdeal, reducedEnvelopingIdeal_zero]
+
 /-- `I_0` is a Hopf ideal of `U(L)`. -/
 instance instIsHopfIdealReducedEnvelopingIdealZero :
     (reducedEnvelopingIdeal p R (0 : Module.Dual R L)).IsHopfIdeal R := by
@@ -685,25 +761,32 @@ variable (p : ℕ) (R : Type u) (L : Type v) [Fact p.Prime] [CommRing R] [CharP 
 /-- The canonical quotient `R`-algebra homomorphism `U(L) →ₐ[R] u_χ(L)`. -/
 noncomputable def mkAlgHom : UEA R L →ₐ[R] ReducedEnvelopingAlgebra p R L χ :=
   Ideal.Quotient.mkₐ R (LieAlgebra.reducedEnvelopingIdeal p R χ)
+
 @[simp] theorem mkAlgHom_apply (u : UEA R L) :
     mkAlgHom p R L χ u = Ideal.Quotient.mk (LieAlgebra.reducedEnvelopingIdeal p R χ) u := (rfl)
+
 /-- Canonical Lie algebra homomorphism `j_χ : L →ₗ⁅R⁆ u_χ(L)`. -/
 noncomputable def ι : L →ₗ⁅R⁆ ReducedEnvelopingAlgebra p R L χ :=
   (mkAlgHom p R L χ : UEA R L →ₗ⁅R⁆ _).comp (UniversalEnvelopingAlgebra.ι R)
+
 /-- Explicit quotient-class formula for `ReducedEnvelopingAlgebra.ι`. -/
 theorem ι_def (x : L) : ι p R L χ x = Ideal.Quotient.mk
     (LieAlgebra.reducedEnvelopingIdeal p R χ) (UniversalEnvelopingAlgebra.ι R x) := (rfl)
+
 /-- The canonical generator map `j_χ : L →ₗ⁅R⁆ u_χ(L)` is `χ`-reduced. -/
 theorem isChiReduced_ι : (ι p R L χ).IsChiReduced p χ := fun x ↦ by
   rw [Algebra.smul_def, mul_one, ← sub_eq_zero]; exact Ideal.Quotient.eq_zero_iff_mem.mpr
     (LieAlgebra.pShift_sub_algebraMap_mem_reducedEnvelopingIdeal p R χ x)
+
 /-- Defining `p`-power relation `j_χ(x)^p - j_χ(x^[p]) = χ(x)^p • 1` in `u_χ(L)`. -/
 theorem ι_pow_sub_ι_pMap (x : L) :
     (ι p R L χ x) ^ p - ι p R L χ (LieAlgebra.pMap p R x) = (χ x ^ p) • 1 :=
   isChiReduced_ι p R L χ x
+
 /-- At `χ = 0`, `j_0 : L →ₗ⁅R⁆ u_0(L)` is a restricted representation. -/
 theorem isRestrictedRep_ι_zero : (ι p R L 0).IsRestrictedRep p :=
   (LieHom.isChiReduced_zero_iff p).mp (isChiReduced_ι p R L 0)
+
 @[simp] theorem ι_zero_pow (x : L) : (ι p R L 0 x) ^ p = ι p R L 0 (LieAlgebra.pMap p R x) :=
   isRestrictedRep_ι_zero p R L x
 variable {p R L χ}
@@ -713,6 +796,7 @@ variable {p R L χ}
     (h : ∀ x : L, F (ι p R L χ x) = G (ι p R L χ x)) : F = G := by
   have hcomp : F.comp (mkAlgHom p R L χ) = G.comp (mkAlgHom p R L χ) := hom_ext R (LieHom.ext h)
   ext u; obtain ⟨v, rfl⟩ := Ideal.Quotient.mk_surjective u; exact AlgHom.congr_fun hcomp v
+
 /-- Universal lift of a `χ`-reduced Lie homomorphism `f : L →ₗ⁅R⁆ A` to `u_χ(L) →ₐ[R] A`. -/
 noncomputable def lift {A : Type w} [Ring A] [Algebra R A] (f : L →ₗ⁅R⁆ A)
     (hf : f.IsChiReduced p χ) : ReducedEnvelopingAlgebra p R L χ →ₐ[R] A :=
@@ -724,12 +808,15 @@ noncomputable def lift {A : Type w} [Ring A] [Algebra R A] (f : L →ₗ⁅R⁆ 
         rw [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
           LieAlgebra.pShift_def, map_sub, map_sub, map_pow, lift_ι_apply, lift_ι_apply,
           AlgHom.commutes, hf x, Algebra.smul_def, mul_one, sub_self]) hu
+
 @[simp] theorem lift_mk {A : Type w} [Ring A] [Algebra R A] (f : L →ₗ⁅R⁆ A)
     (hf : f.IsChiReduced p χ) (u : UEA R L) :
     lift f hf (Ideal.Quotient.mk (LieAlgebra.reducedEnvelopingIdeal p R χ) u) =
       UniversalEnvelopingAlgebra.lift R f u := (rfl)
+
 @[simp] theorem lift_ι {A : Type w} [Ring A] [Algebra R A] (f : L →ₗ⁅R⁆ A)
     (hf : f.IsChiReduced p χ) (x : L) : lift f hf (ι p R L χ x) = f x := lift_ι_apply R f x
+
 variable (p R L χ) in
 /-- **Universal property of `u_χ(L)`**: `R`-algebra homomorphisms `u_χ(L) →ₐ[R] A` correspond
 bijectively via precomposition with `j_χ` to `χ`-reduced Lie maps `L →ₗ⁅R⁆ A`. -/
@@ -739,9 +826,11 @@ noncomputable def liftEquiv (A : Type w) [Ring A] [Algebra R A] :
     (isChiReduced_ι p R L χ).comp_algHom p g⟩
   invFun f := lift f.1 f.2; left_inv _ := algHom_ext fun x ↦ lift_ι _ _ x
   right_inv f := Subtype.ext (LieHom.ext fun x ↦ lift_ι f.1 f.2 x)
+
 @[simp] theorem liftEquiv_apply {A : Type w} [Ring A] [Algebra R A]
     (g : ReducedEnvelopingAlgebra p R L χ →ₐ[R] A) (x : L) :
     (liftEquiv p R L χ A g).1 x = g (ι p R L χ x) := (rfl)
+
 @[simp] theorem liftEquiv_symm_apply {A : Type w} [Ring A] [Algebra R A]
     (f : {f : L →ₗ⁅R⁆ A // f.IsChiReduced p χ}) :
     (liftEquiv p R L χ A).symm f = lift f.1 f.2 := (rfl)
@@ -752,12 +841,14 @@ variable (p : ℕ) (R : Type u) (L : Type v) [Fact p.Prime] [CommRing R] [CharP 
 /-- Quotient `R`-Hopf algebra structure on `u_0(L) = U(L) / I_0`. -/
 noncomputable instance instHopfAlgebraZero :
     HopfAlgebra R (ReducedEnvelopingAlgebra p R L 0) := inferInstance
+
 /-- The restricted enveloping algebra `u_0(L)` is cocommutative over `R`. -/
 noncomputable instance instIsCocommZero :
     Coalgebra.IsCocomm R (ReducedEnvelopingAlgebra p R L 0) :=
   TauCeti.Coalgebra.IsCocomm.of_surjective
     (Bialgebra.Quotient.mkBialgHom (LieAlgebra.reducedEnvelopingIdeal p R 0))
     fun u ↦ Ideal.Quotient.mk_surjective u
+
 @[simp] theorem comul_ι_zero (x : L) :
     Coalgebra.comul (R := R) (ι p R L 0 x) = ι p R L 0 x ⊗ₜ[R] 1 + 1 ⊗ₜ[R] ι p R L 0 x := by
   let q : UEA R L →ₐc[R] ReducedEnvelopingAlgebra p R L 0 :=
@@ -765,11 +856,13 @@ noncomputable instance instIsCocommZero :
   have hq := CoalgHomClass.map_comp_comul_apply q (UniversalEnvelopingAlgebra.ι R x)
   rw [TauCeti.UniversalEnvelopingAlgebra.comul_ι, map_add, TensorProduct.map_tmul,
     TensorProduct.map_tmul] at hq; exact hq.symm
+
 @[simp] theorem counit_ι_zero (x : L) : Coalgebra.counit (R := R) (ι p R L 0 x) = 0 := by
   let q : UEA R L →ₐc[R] ReducedEnvelopingAlgebra p R L 0 :=
     Bialgebra.Quotient.mkBialgHom (LieAlgebra.reducedEnvelopingIdeal p R 0)
   change Coalgebra.counit (R := R) (q (UniversalEnvelopingAlgebra.ι R x)) = 0
   rw [CoalgHomClass.counit_comp_apply, TauCeti.UniversalEnvelopingAlgebra.counit_ι]
+
 @[simp] theorem antipode_ι_zero (x : L) : HopfAlgebra.antipode R (ι p R L 0 x) = -ι p R L 0 x := by
   rw [ι_def, HopfAlgebra.Quotient.antipode_mk]
   change Ideal.Quotient.mk _ (antipode R (UniversalEnvelopingAlgebra.ι R x)) = _
@@ -804,11 +897,13 @@ private noncomputable def basisOfSubSupportDegLt {R M ι : Type*} [CommRing R] [
     simp only [hi_mem, ↓reduceIte] at h0; exact (Finsupp.mem_support_iff.mp hi_mem) h0
   · rw [← B.span_eq, Submodule.span_le]; rintro _ ⟨i, rfl⟩
     exact hspan (deg i + 1) i (Nat.lt_succ_self _)
+
 @[simp] private lemma basisOfSubSupportDegLt_apply {R M ι : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] (B : Module.Basis ι R M) (v : ι → M) (deg : ι → ℕ)
     (hsub : ∀ i, ∀ j ∈ (B.repr (v i - B i)).support, deg j < deg i) (i : ι) :
     basisOfSubSupportDegLt B v deg hsub i = v i := by
   delta basisOfSubSupportDegLt; exact Module.Basis.mk_apply (R := R) (M := M) _ _ i
+
 private noncomputable def restrictExpEquiv (p n : ℕ) [Fact p.Prime] :
     ((Fin n → ℕ) × (Fin n → Fin p)) ≃ (Fin n →₀ ℕ) where
   toFun qc := Finsupp.equivFunOnFinite.symm fun k ↦ p * qc.1 k + (qc.2 k : ℕ)
@@ -819,11 +914,13 @@ private noncomputable def restrictExpEquiv (p n : ℕ) [Fact p.Prime] :
     · rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (c k).isLt]
   right_inv d := by
     ext k; simp only [Finsupp.equivFunOnFinite_symm_apply_apply]; exact Nat.div_add_mod (d k) p
+
 private noncomputable def modifiedMonomial {p n : ℕ} {R : Type u} {L : Type v} [CommRing R]
     [LieRing L] [LieAlgebra R L] (b : Module.Basis (Fin n) R L) (z : Fin n → UEA R L)
     (qc : (Fin n → ℕ) × (Fin n → Fin p)) : UEA R L :=
   ((List.finRange n).map fun k ↦ z k ^ qc.1 k).prod *
     ((List.finRange n).map fun k ↦ UniversalEnvelopingAlgebra.ι R (b k) ^ (qc.2 k : ℕ)).prod
+
 private noncomputable def modifiedPBWBasis {p n : ℕ} [Fact p.Prime] {R : Type u} {L : Type v}
     [CommRing R] [LieRing L] [LieAlgebra R L] (b : Module.Basis (Fin n) R L) (z : Fin n → UEA R L)
     (hz_center : ∀ k, z k ∈ Subalgebra.center R (UEA R L))
@@ -872,6 +969,7 @@ private noncomputable def modifiedPBWBasis {p n : ℕ} [Fact p.Prime] {R : Type 
       | succ m =>
         rw [hdeg, pbwFiltrationPrevious_succ, b.mem_pbwFiltration_iff_pbwBasis_repr] at hdiff
         exact Nat.lt_succ_of_le (hdiff _ (by simpa using hmem))
+
 @[simp] private lemma modifiedPBWBasis_apply {p n : ℕ} [Fact p.Prime] {R : Type u} {L : Type v}
     [CommRing R] [LieRing L] [LieAlgebra R L] (b : Module.Basis (Fin n) R L) (z : Fin n → UEA R L)
     (hz_center : ∀ k, z k ∈ Subalgebra.center R (UEA R L))
@@ -879,6 +977,7 @@ private noncomputable def modifiedPBWBasis {p n : ℕ} [Fact p.Prime] {R : Type 
     (qc : (Fin n → ℕ) × (Fin n → Fin p)) :
     modifiedPBWBasis b z hz_center hz_lead qc = modifiedMonomial b z qc :=
   basisOfSubSupportDegLt_apply _ _ _ _ qc
+
 private lemma z_mul_modifiedMonomial {p n : ℕ} {R : Type u} {L : Type v} [CommRing R] [LieRing L]
     [LieAlgebra R L] (b : Module.Basis (Fin n) R L) (z : Fin n → UEA R L)
     (hz_center : ∀ k, z k ∈ Subalgebra.center R (UEA R L))
@@ -898,6 +997,7 @@ private lemma z_mul_modifiedMonomial {p n : ℕ} {R : Type u} {L : Type v} [Comm
       · rw [← mul_assoc, Subalgebra.mem_center_iff.mp (pow_mem (hz_center j) (q j)) (z k),
           mul_assoc, ih hkl' hnd.2, Pi.single_eq_of_ne fun h : j = k ↦ hnd.1 (h ▸ hkl'), add_zero]
   exact haux (List.finRange n) (List.mem_finRange k) (List.nodup_finRange n)
+
 private lemma span_range_z_eq_span_modifiedPBWBasis_ne_zero {p n : ℕ} [Fact p.Prime] {R : Type u}
     {L : Type v} [CommRing R] [LieRing L] [LieAlgebra R L] (b : Module.Basis (Fin n) R L)
     (z : Fin n → UEA R L) (hz_center : ∀ k, z k ∈ Subalgebra.center R (UEA R L))
@@ -953,6 +1053,7 @@ theorem _root_.LieAlgebra.reducedEnvelopingIdeal_eq_span_basis {n : ℕ}
     | insert k s hks ih => rw [Finset.sum_insert hks, hφ_add, hφ_smul, ih, Finset.sum_insert hks]
   change φ x ∈ _; rw [← b.sum_repr x, hφ_sum]; refine Ideal.sum_mem _ fun k _ ↦ ?_
   rw [Algebra.smul_def]; exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨k, rfl⟩)
+
 /-- **Restricted Poincaré--Birkhoff--Witt basis**: for an `R`-basis `b` of `L` indexed by `Fin n`,
 the `p`-bounded ordered monomials `∏ j_χ(b_k)^{c_k}` (`c : Fin n → Fin p`) form an `R`-basis of
 `u_χ(L)`. -/
@@ -998,22 +1099,26 @@ attribute [local instance 100] LieRing.ofAssociativeRing
   change mkAlgHom p R L χ
     (((List.finRange n).map fun k ↦ UniversalEnvelopingAlgebra.ι R (b k) ^ (c k : ℕ)).prod) = _
   rw [map_list_prod]; congr 1; simp only [List.map_map, Function.comp_def, map_pow]; rfl
+
 /-- Evaluating `pbwBasis` at the zero exponent tuple gives `1 ∈ u_χ(L)`. -/
 theorem pbwBasis_zero {n : ℕ} (χ : Module.Dual R L) (b : Module.Basis (Fin n) R L) :
     pbwBasis p χ b 0 = 1 := by
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩; simp [pbwBasis_apply]
+
 /-- When `L` is finitely generated and free over `R`, `u_χ(L)` is a free `R`-module. -/
 instance instModuleFree [Module.Free R L] [Module.Finite R L] (χ : Module.Dual R L) :
     Module.Free R (ReducedEnvelopingAlgebra p R L χ) := by
   rcases subsingleton_or_nontrivial R with _ | _
   · have := Module.subsingleton R (ReducedEnvelopingAlgebra p R L χ); infer_instance
   · exact Module.Free.of_basis (pbwBasis p χ (Module.finBasis R L))
+
 /-- When `L` is finitely generated and free over `R`, `u_χ(L)` is module-finite over `R`. -/
 instance instModuleFinite [Module.Free R L] [Module.Finite R L] (χ : Module.Dual R L) :
     Module.Finite R (ReducedEnvelopingAlgebra p R L χ) := by
   rcases subsingleton_or_nontrivial R with _ | _
   · have := Module.subsingleton R (ReducedEnvelopingAlgebra p R L χ); infer_instance
   · exact Module.Finite.of_basis (pbwBasis p χ (Module.finBasis R L))
+
 /-- **Exact rank `p^n` of `u_χ(L)`**: over a nontrivial ring `R` of characteristic `p`, `finrank R
 u_χ(L) = p ^ finrank R L` for every finite free restricted Lie algebra `L`. -/
 @[simp] theorem finrank_eq [Nontrivial R] [Module.Free R L] [Module.Finite R L]
@@ -1021,6 +1126,7 @@ u_χ(L) = p ^ finrank R L` for every finite free restricted Lie algebra `L`. -/
     Module.finrank R (ReducedEnvelopingAlgebra p R L χ) = p ^ Module.finrank R L := by
   rw [Module.finrank_eq_card_basis (pbwBasis p χ (Module.finBasis R L)), Fintype.card_fun,
     Fintype.card_fin, Fintype.card_fin]
+
 /-- When `L` is finitely generated and free over `R`, `j_χ : L →ₗ⁅R⁆ u_χ(L)` is injective. -/
 theorem ι_injective [Module.Free R L] [Module.Finite R L] (χ : Module.Dual R L) :
     Function.Injective (ι p R L χ) := by

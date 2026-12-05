@@ -67,6 +67,7 @@ def addTransMulAction {G X : Type u} [AddCommGroup G] [AddCommGroup X] (f : G �
     change x + f (Multiplicative.toAdd g₁ + Multiplicative.toAdd g₂) =
       (x + f (Multiplicative.toAdd g₂)) + f (Multiplicative.toAdd g₁)
     rw [map_add, add_assoc, add_comm (f (Multiplicative.toAdd g₂))]
+
 /-- Definitional evaluation of `addTransMulAction`. -/
 lemma addTransMulAction_smul {G X : Type u} [AddCommGroup G] [AddCommGroup X] (f : G →+ X)
     (g : Multiplicative G) (x : X) :
@@ -79,6 +80,7 @@ given by `(b, c) • a = a + φ b + ψ c`. -/
 def doubleAddTransMulAction {A B C : Type u} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
     (φ : B →+ A) (ψ : C →+ A) : MulAction (Multiplicative (B × C)) A :=
   addTransMulAction (φ.coprod ψ)
+
 /-- Definitional evaluation of `doubleAddTransMulAction`. -/
 lemma doubleAddTransMulAction_smul {A B C : Type u} [AddCommGroup A] [AddCommGroup B]
     [AddCommGroup C] (φ : B →+ A) (ψ : C →+ A) (bc : Multiplicative (B × C)) (a : A) :
@@ -140,6 +142,7 @@ noncomputable def trivialStabilizerActionGrpdEquivDiscrete {A B Q : Type u}
       counitIso := NatIso.ofComponents (fun q ↦ eqToIso (Discrete.ext (hs q.as)))
         (fun _ ↦ Subsingleton.elim _ _)
       functor_unitIso_comp := fun _ ↦ Subsingleton.elim _ _ }
+
 /-- Forward object formula for `trivialStabilizerActionGrpdEquivDiscrete`. -/
 lemma trivialStabilizerActionGrpdEquivDiscrete_functor_obj {A B Q : Type u}
     [AddCommGroup A] [AddCommGroup B] [AddCommGroup Q] (φ : B →+ A) (π : A →+ Q)
@@ -205,6 +208,7 @@ noncomputable def surjectiveActionGrpdEquivClassifying {A C : Type u}
           change liftC 0 + (k'.1 + liftC 0 - liftC 0) = k'.1 + liftC 0; abel)
       functor_unitIso_comp := fun x ↦ Multiplicative.toAdd.injective <| Subtype.ext <| by
         change liftC 0 + ((-liftC x.obj) + liftC x.obj - liftC 0) = 0; abel }
+
 /-- Morphism formula for the inverse functor of `surjectiveActionGrpdEquivClassifying`. -/
 lemma surjectiveActionGrpdEquivClassifying_inverse_map_val {A C : Type u}
     [AddCommGroup A] [AddCommGroup C] (ψ : C →+ A) (hψ : Function.Surjective ψ)
@@ -346,6 +350,7 @@ lemma doubleActionGrpdEquivLeft_functor_obj (φ : B →+ A) (ψ : C →+ A)
     @ActionGrpd.obj (Multiplicative C) _ Q_B (addTransMulAction (π_B.comp ψ))
         ((doubleActionGrpdEquivLeft φ ψ π_B hφ hπ_B hex_B).functor.obj x) =
       π_B (@ActionGrpd.obj (Multiplicative (B × C)) _ A (doubleAddTransMulAction φ ψ) x) := rfl
+
 /-- Forward morphism formula for `doubleActionGrpdEquivLeft`. -/
 lemma doubleActionGrpdEquivLeft_functor_map_val (φ : B →+ A) (ψ : C →+ A)
     (π_B : A →+ Q_B) (hφ : Function.Injective φ) (hπ_B : Function.Surjective π_B)
@@ -399,6 +404,7 @@ noncomputable def doubleActionGrpdEquivRight (φ : B →+ A) (ψ : C →+ A) (π
     @ActionGrpd (Multiplicative (B × C)) _ A (doubleAddTransMulAction φ ψ) ≌
       @ActionGrpd (Multiplicative B) _ Q_C (addTransMulAction (π_C.comp φ)) :=
   (doubleActionGrpdSwapEquiv φ ψ).trans (doubleActionGrpdEquivLeft ψ φ π_C hψ hπ_C hex_C)
+
 /-- Forward object formula for `doubleActionGrpdEquivRight`. -/
 lemma doubleActionGrpdEquivRight_functor_obj (φ : B →+ A) (ψ : C →+ A)
     (π_C : A →+ Q_C) (hψ : Function.Injective ψ) (hπ_C : Function.Surjective π_C)
@@ -407,6 +413,7 @@ lemma doubleActionGrpdEquivRight_functor_obj (φ : B →+ A) (ψ : C →+ A)
     @ActionGrpd.obj (Multiplicative B) _ Q_C (addTransMulAction (π_C.comp φ))
         ((doubleActionGrpdEquivRight φ ψ π_C hψ hπ_C hex_C).functor.obj x) =
       π_C (@ActionGrpd.obj (Multiplicative (B × C)) _ A (doubleAddTransMulAction φ ψ) x) := rfl
+
 /-- Forward morphism formula for `doubleActionGrpdEquivRight`. -/
 lemma doubleActionGrpdEquivRight_functor_map_val (φ : B →+ A) (ψ : C →+ A)
     (π_C : A →+ Q_C) (hψ : Function.Injective ψ) (hπ_C : Function.Surjective π_C)
@@ -442,12 +449,15 @@ noncomputable def wittFrobeniusIter : ℕ → (WittVector p R →+* WittVector p
   | 0 => RingHom.id (WittVector p R)
   | m + 1 => (WittVector.frobenius : WittVector p R →+* WittVector p R).comp
       (wittFrobeniusIter m)
+
 @[simp, grind =] lemma wittFrobeniusIter_zero :
     wittFrobeniusIter p R 0 = RingHom.id (WittVector p R) := rfl
+
 @[simp, grind =] lemma wittFrobeniusIter_succ (m : ℕ) :
     wittFrobeniusIter p R (m + 1) =
       (WittVector.frobenius : WittVector p R →+* WittVector p R).comp
         (wittFrobeniusIter p R m) := rfl
+
 @[grind =] lemma wittFrobeniusIter_apply (m : ℕ) (x : WittVector p R) :
     wittFrobeniusIter p R m x = (WittVector.frobenius (p := p) (R := R))^[m] x := by
   induction m with
@@ -458,13 +468,17 @@ noncomputable def wittFrobeniusIter : ℕ → (WittVector p R →+* WittVector p
 /-- The additive kernel `W(R)[F^m] = ker(F^m : W(R) →+ W(R))`. -/
 noncomputable def wittFrobeniusKernel (m : ℕ) : AddSubgroup (WittVector p R) :=
   (wittFrobeniusIter p R m).toAddMonoidHom.ker
+
 /-- Definitional unfolding of `wittFrobeniusKernel`. -/
 lemma wittFrobeniusKernel_def (m : ℕ) :
     wittFrobeniusKernel p R m = (wittFrobeniusIter p R m).toAddMonoidHom.ker := rfl
+
 @[simp, grind =] lemma mem_wittFrobeniusKernel_iff (m : ℕ) (x : WittVector p R) :
     x ∈ wittFrobeniusKernel p R m ↔ wittFrobeniusIter p R m x = 0 := Iff.rfl
+
 @[simp, grind =] lemma wittFrobeniusKernel_zero :
     wittFrobeniusKernel p R 0 = ⊥ := by ext x; simp
+
 /-- Monotonicity of the Frobenius kernel filtration: `n ≤ m → W(R)[F^n] ≤ W(R)[F^m]`. -/
 theorem wittFrobeniusKernel_mono {n m : ℕ} (hnm : n ≤ m) :
     wittFrobeniusKernel p R n ≤ wittFrobeniusKernel p R m := by
@@ -474,6 +488,7 @@ theorem wittFrobeniusKernel_mono {n m : ℕ} (hnm : n ≤ m) :
   | succ k ih =>
     rw [mem_wittFrobeniusKernel_iff] at ih ⊢
     rw [← Nat.add_assoc, wittFrobeniusIter_succ, RingHom.comp_apply, ih, map_zero]
+
 /-- Exactness of `0 → W(R) →[V] W(R) →[coeff_0] R → 0`: the additive kernel of `constantCoeff`
 equals the range of `WittVector.verschiebung`. -/
 theorem ker_wittConstantCoeff_eq_range_verschiebung :
@@ -484,6 +499,7 @@ theorem ker_wittConstantCoeff_eq_range_verschiebung :
   obtain ⟨u, hu⟩ := WittVector.exists_eq_teichmuller_add_verschiebung x
   have hx0 : x.coeff 0 = 0 := hx
   rw [hx0, WittVector.teichmuller_zero, zero_add] at hu; exact ⟨u, hu.symm⟩
+
 /-- Unconditional kernel exactness for `F^m` onto its subring range:
 `ker(F^m.rangeRestrict) = range(W(R)[F^m].subtype)`. -/
 theorem ker_wittFrobeniusIter_rangeRestrict (m : ℕ) :
@@ -497,18 +513,21 @@ variable [CharP R p]
 @[simp, grind =] lemma coeff_wittFrobeniusIter (m : ℕ) (x : WittVector p R) (k : ℕ) :
     (wittFrobeniusIter p R m x).coeff k = x.coeff k ^ p ^ m := by
   rw [wittFrobeniusIter_apply, WittVector.iterate_frobenius_coeff]
+
 /-- In characteristic `p`, `F^m ∘ V = V ∘ F^m` on `WittVector p R`. -/
 @[simp, grind =] theorem wittFrobeniusIter_verschiebung (m : ℕ) (x : WittVector p R) :
     wittFrobeniusIter p R m (WittVector.verschiebung x) =
       WittVector.verschiebung (wittFrobeniusIter p R m x) := by
   rw [wittFrobeniusIter_apply, wittFrobeniusIter_apply]
   exact WittVector.verschiebung_frobenius_comm.symm.iterate_left m x
+
 /-- For all `m : ℕ` in characteristic `p`, `F^{m+1}(V x) = p * F^m(x)`. -/
 theorem wittFrobeniusIter_succ_verschiebung (m : ℕ) (x : WittVector p R) :
     wittFrobeniusIter p R (m + 1) (WittVector.verschiebung x) =
       (p : WittVector p R) * wittFrobeniusIter p R m x := by
   rw [wittFrobeniusIter_verschiebung, wittFrobeniusIter_succ, RingHom.comp_apply,
     WittVector.verschiebung_frobenius, mul_comm]
+
 /-- If Frobenius `r ↦ r ^ p` is surjective on `R` (semiperfect `R`), then every iterate
 `F^m : W(R) →+* W(R)` is surjective. -/
 theorem wittFrobeniusIter_surjective (hF : Function.Surjective (frobenius R p)) (m : ℕ) :
@@ -604,17 +623,22 @@ noncomputable def teichmullerVerschiebungEquiv : R × WittVector p R ≃ WittVec
     cases n with
     | zero => exact WittVector.teichmuller_add_verschiebung_coeff_zero _ _
     | succ k => rw [WittVector.teichmuller_add_verschiebung_coeff_succ, WittVector.coeff_mk]
+
 /-- Definitional forward formula for `teichmullerVerschiebungEquiv`. -/
 lemma teichmullerVerschiebungEquiv_def (ry : R × WittVector p R) :
     teichmullerVerschiebungEquiv p R ry =
       WittVector.teichmuller p ry.1 + WittVector.verschiebung ry.2 := rfl
+
 @[simp, grind =] lemma teichmullerVerschiebungEquiv_apply (r : R) (y : WittVector p R) :
     teichmullerVerschiebungEquiv p R (r, y) =
       WittVector.teichmuller p r + WittVector.verschiebung y := rfl
+
 @[simp, grind =] lemma teichmullerVerschiebungEquiv_symm_fst (x : WittVector p R) :
     ((teichmullerVerschiebungEquiv p R).symm x).1 = x.coeff 0 := rfl
+
 @[simp, grind =] lemma teichmullerVerschiebungEquiv_symm_snd_coeff (x : WittVector p R) (n : ℕ) :
     ((teichmullerVerschiebungEquiv p R).symm x).2.coeff n = x.coeff (n + 1) := rfl
+
 /-- Equivariance identity for the Teichmüller–Verschiebung decomposition: translating `[r] + V y`
 by `V z` leaves the Teichmüller coordinate `r` fixed and translates `y` by `z`. -/
 theorem teichmuller_add_verschiebung_add_verschiebung (r : R) (y z : WittVector p R) :
@@ -715,6 +739,7 @@ noncomputable def wittQuotientSplitEquiv (hF : Function.Surjective (frobenius R 
       (wittFrobeniusIter p R m).toAddMonoidHom
       (wittFrobeniusIter_surjective p R hF m)
   split1.trans (CategoryTheory.Equivalence.prod CategoryTheory.Equivalence.refl split2)
+
 /-- Forward first-component formula for `wittQuotientSplitEquiv`: extracts `x.coeff 0`. -/
 lemma wittQuotientSplitEquiv_functor_obj_fst
     (hF : Function.Surjective (frobenius R p)) (m : ℕ)
@@ -749,9 +774,11 @@ variable (p : ℕ) [hp : Fact p.Prime]
 separation witnesses. -/
 noncomputable def polyTruncIdeal (n : ℕ) : Ideal (Polynomial (ZMod p)) :=
   Ideal.span {Polynomial.X ^ p ^ (n + 1)}
+
 /-- Definitional unfolding of `polyTruncIdeal`. -/
 lemma polyTruncIdeal_def (n : ℕ) :
     polyTruncIdeal p n = Ideal.span {Polynomial.X ^ p ^ (n + 1)} := rfl
+
 private lemma one_not_mem_polyTruncIdeal (n : ℕ) :
     (1 : Polynomial (ZMod p)) ∉ polyTruncIdeal p n := by
   intro h1; rw [polyTruncIdeal_def, Ideal.mem_span_singleton] at h1
@@ -759,6 +786,7 @@ private lemma one_not_mem_polyTruncIdeal (n : ℕ) :
   rw [Polynomial.natDegree_one, Polynomial.natDegree_X_pow] at hdeg
   have hgt : 1 < p ^ (n + 1) := one_lt_pow₀ hp.out.one_lt (Nat.succ_ne_zero n)
   omega
+
 /-- The quotient `𝔽_p[X] / (X^{p^{n+1}})` has characteristic `p`. -/
 instance instCharPPolyTruncQuot (n : ℕ) :
     CharP (Polynomial (ZMod p) ⧸ polyTruncIdeal p n) p := by
@@ -769,6 +797,7 @@ instance instCharPPolyTruncQuot (n : ℕ) :
   have hu : IsUnit (k : Polynomial (ZMod p)) := by
     rw [← Polynomial.C_eq_natCast]; exact (IsUnit.mk0 (k : ZMod p) hzk).map Polynomial.C
   exact one_not_mem_polyTruncIdeal p n (Ideal.eq_top_of_isUnit_mem _ hk hu ▸ Submodule.mem_top)
+
 /-- Over `R = 𝔽_p[X] / (X^{p^{n+1}})`, the Teichmüller lift `[X̄]` lies in `W(R)[F^{n+1}]`. -/
 theorem teichmuller_mem_wittFrobeniusKernel_succ (n : ℕ) :
     WittVector.teichmuller p
@@ -783,6 +812,7 @@ theorem teichmuller_mem_wittFrobeniusKernel_succ (n : ℕ) :
   | succ j =>
     rw [WittVector.teichmuller_coeff_pos p _ _ (Nat.succ_pos j),
       zero_pow (pow_ne_zero _ hp.out.ne_zero)]
+
 /-- Over `R = 𝔽_p[X] / (X^{p^{n+1}})`, the Teichmüller lift `[X̄]` does NOT lie in `W(R)[F^n]`. -/
 theorem teichmuller_not_mem_wittFrobeniusKernel (n : ℕ) :
     WittVector.teichmuller p
@@ -796,6 +826,7 @@ theorem teichmuller_not_mem_wittFrobeniusKernel (n : ℕ) :
   rw [Polynomial.natDegree_X_pow, Polynomial.natDegree_X_pow] at hdeg
   have hlt : p ^ n < p ^ (n + 1) := Nat.pow_lt_pow_right hp.out.one_lt (Nat.lt_succ_self n)
   omega
+
 /-- Strict inclusion `W(R)[F^n] < W(R)[F^{n+1}]` over `R = 𝔽_p[X] / (X^{p^{n+1}})` for every
 prime `p` and every `n : ℕ`. -/
 theorem wittFrobeniusKernel_lt_succ_polyQuot (n : ℕ) :
@@ -804,6 +835,7 @@ theorem wittFrobeniusKernel_lt_succ_polyQuot (n : ℕ) :
   lt_of_le_of_ne (wittFrobeniusKernel_mono p _ (Nat.le_succ n))
     (fun heq ↦ teichmuller_not_mem_wittFrobeniusKernel p n
       (heq ▸ teichmuller_mem_wittFrobeniusKernel_succ p n))
+
 /-- Strict filtration separation theorem: for every prime `p` and every `n : ℕ`, there exists a
 nontrivial characteristic-`p` ring `R` such that `W(R)[F^n] < W(R)[F^{n+1}]`. -/
 theorem wittFrobeniusKernel_strictMono (n : ℕ) :
@@ -828,18 +860,22 @@ def nnRatTruncIdeal (n : ℕ) : Ideal (AddMonoidAlgebra (ZMod p) NNRat) where
     · have hbq : b < (p ^ (n + 1) : NNRat) := lt_of_le_of_lt (by rw [← hab]; exact le_add_self) hq
       rw [hx b hbq, mul_zero]
     · rfl
+
 /-- Membership characterization for `nnRatTruncIdeal`. -/
 lemma mem_nnRatTruncIdeal_iff (n : ℕ) (f : AddMonoidAlgebra (ZMod p) NNRat) :
     f ∈ nnRatTruncIdeal p n ↔ ∀ q : NNRat, q < (p ^ (n + 1) : NNRat) → f.coeff q = 0 := Iff.rfl
+
 /-- Concrete semiperfect `𝔽_p`-algebra `𝔽_p[t^{ℚ≥0}] / (t^{\ge p^{n+1}})` whose Frobenius is
 surjective and whose Witt Frobenius kernel `W(R)[F^{n+1}]` strictly contains `W(R)[F^n]`. -/
 abbrev SemiperfectTruncRing (n : ℕ) : Type :=
   AddMonoidAlgebra (ZMod p) NNRat ⧸ nnRatTruncIdeal p n
+
 private lemma addMonoidAlgebra_natCast (k : ℕ) :
     (k : AddMonoidAlgebra (ZMod p) NNRat) = AddMonoidAlgebra.single 0 (k : ZMod p) := by
   induction k with
   | zero => simp
   | succ k ih => rw [Nat.cast_succ, ih, Nat.cast_succ, AddMonoidAlgebra.single_add]; rfl
+
 private instance instCharPAddMonoidAlgebraNNRat :
     CharP (AddMonoidAlgebra (ZMod p) NNRat) p where
   cast_eq_zero_iff k := by
@@ -847,6 +883,7 @@ private instance instCharPAddMonoidAlgebraNNRat :
     refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, AddMonoidAlgebra.single_zero]⟩
     have h0 := congrArg (fun f : AddMonoidAlgebra (ZMod p) NNRat ↦ f.coeff 0) h
     simpa [AddMonoidAlgebra.coeff_single] using h0
+
 /-- `SemiperfectTruncRing p n` is nontrivial. -/
 instance instNontrivialSemiperfectTruncRing (n : ℕ) :
     Nontrivial (SemiperfectTruncRing p n) := by
@@ -854,6 +891,7 @@ instance instNontrivialSemiperfectTruncRing (n : ℕ) :
   rw [Ideal.Quotient.eq_zero_iff_mem, mem_nnRatTruncIdeal_iff] at h
   have h0 := h 0 (pow_pos (Nat.cast_pos.mpr hp.out.pos) (n + 1))
   rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same] at h0; exact one_ne_zero h0
+
 /-- `SemiperfectTruncRing p n` has characteristic `p`. -/
 instance instCharPSemiperfectTruncRing (n : ℕ) :
     CharP (SemiperfectTruncRing p n) p := by
@@ -862,6 +900,7 @@ instance instCharPSemiperfectTruncRing (n : ℕ) :
   have h0 := hk 0 (pow_pos (Nat.cast_pos.mpr hp.out.pos) (n + 1))
   rw [addMonoidAlgebra_natCast p k, AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same] at h0
   rw [addMonoidAlgebra_natCast p k, h0, AddMonoidAlgebra.single_zero]
+
 private lemma addMonoidAlgebra_single_pow_p (q : NNRat) (c : ZMod p) :
     (AddMonoidAlgebra.single (q / (p : NNRat)) c : AddMonoidAlgebra (ZMod p) NNRat) ^ p =
       AddMonoidAlgebra.single q c := by
@@ -873,6 +912,7 @@ private lemma addMonoidAlgebra_single_pow_p (q : NNRat) (c : ZMod p) :
     | zero => simp only [pow_zero, zero_smul]; rfl
     | succ k ih => rw [pow_succ, ih, AddMonoidAlgebra.single_mul_single, succ_nsmul, pow_succ]
   rw [hpow p, ZMod.pow_card, nsmul_eq_mul, mul_div_cancel₀ q hp0]
+
 /-- Frobenius on `SemiperfectTruncRing p n` is surjective (making it a concrete semiperfect
 characteristic-`p` ring). -/
 theorem semiperfectTruncRing_frobenius_surjective (n : ℕ) :
@@ -888,6 +928,7 @@ theorem semiperfectTruncRing_frobenius_surjective (n : ℕ) :
       exact ⟨AddMonoidAlgebra.single (q / (p : NNRat)) c, addMonoidAlgebra_single_pow_p p q c⟩
   obtain ⟨g, hg⟩ := hsurj
   exact ⟨Ideal.Quotient.mk (nnRatTruncIdeal p n) g, by rw [frobenius_def, ← map_pow, hg]⟩
+
 /-- Over the semiperfect ring `R = SemiperfectTruncRing p n`, the Witt Frobenius kernel
 `W(R)[F^{n+1}]` strictly contains `W(R)[F^n]` and is therefore nontrivial (with explicit
 Teichmüller witness `[t̄] ∈ W(R)[F^{n+1}] \ W(R)[F^n]`). -/

@@ -45,6 +45,7 @@ open scoped InnerProductSpace
 open _root_.HyperbolicGeometry (HyperbolicTriangulation)
 
 private abbrev E₂ := EuclideanSpace ℝ (Fin 2)
+
 private abbrev mkE2 (x y : ℝ) : E₂ := WithLp.toLp 2 ![x, y]
 
 private lemma e2_ext {x y : E₂} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by
@@ -596,21 +597,28 @@ private lemma vertex_mem_starOpen_self (C : RegTriChart) (v : C.V) : (v : E₂) 
 
 private lemma fin_val_one {k : ℕ} (hk : 3 ≤ k) [NeZero k] : (1 : Fin k).1 = 1 :=
   (Fin.val_one' k).trans (Nat.mod_eq_of_lt (by omega))
+
 private lemma fin_val_neg_add {k : ℕ} [NeZero k] {r : Fin k} (hr : r ≠ 0) : (-r).1 + r.1 = k := by
   rw [Fin.val_neg, ite_eq_right_iff.mpr fun h ↦ False.elim (hr h)]; have := r.isLt; omega
+
 private lemma fin_one_ne_zero {k : ℕ} (hk : 3 ≤ k) [NeZero k] : (1 : Fin k) ≠ 0 := fun h ↦ by
   have := congrArg Fin.val h; rw [fin_val_one hk, Fin.val_zero] at this; omega
+
 private lemma fin_val_add_one {k : ℕ} (hk : 3 ≤ k) [NeZero k] (s : Fin k) :
     (s + 1).1 = (s.1 + 1) % k := by rw [Fin.val_add, fin_val_one hk]
+
 private lemma fin_val_sub_one_add {k : ℕ} (hk : 3 ≤ k) [NeZero k] (s : Fin k) :
     ((s - 1).1 + 1) % k = s.1 := by
   have h := congrArg Fin.val (sub_add_cancel s 1); rwa [Fin.val_add, fin_val_one hk] at h
 
 private abbrev CDart (C : RegTriChart) := {e : C.V × C.V // C.G.Adj e.1 e.2}
+
 private noncomputable def dAlpha {C : RegTriChart} (d : CDart C) : CDart C :=
   ⟨(d.1.2, d.1.1), d.2.symm⟩
+
 @[simp] private lemma dAlpha_dAlpha {C : RegTriChart} (d : CDart C) :
     dAlpha (dAlpha d) = d := Subtype.ext rfl
+
 private noncomputable def dRho {C : RegTriChart} (d : CDart C) : CDart C :=
   ⟨(d.1.1, (C.nextNeighbor d.1.1 (mkNbr d.2)).1), (C.nextNeighbor d.1.1 (mkNbr d.2)).2⟩
 
@@ -618,35 +626,45 @@ private lemma dRho_iterate_fst {C : RegTriChart} (d : CDart C) (m : ℕ) :
     (dRho^[m] d).1.1 = d.1.1 := by
   induction m generalizing d with
   | zero => rfl | succ m ih => rw [Function.iterate_succ_apply]; exact ih (dRho d)
+
 private lemma dRho_iterate_snd {C : RegTriChart} (d : CDart C) (m : ℕ) :
     (dRho^[m] d).1.2 = ((C.nextNeighbor d.1.1)^[m] (mkNbr d.2)).1 := by
   induction m generalizing d with
   | zero => rfl
   | succ m ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply]; exact ih (dRho d)
+
 private lemma dRho_iterate_add_fin {C : RegTriChart} {k : ℕ} (hC : C.deg = k)
     (d : CDart C) (s₁ s₂ : Fin k) : dRho^[s₂.1] (dRho^[s₁.1] d) = dRho^[(s₁ + s₂).1] d := by
   rw [← Function.iterate_add_apply, add_comm]
   refine Subtype.ext (Prod.ext (by simp [dRho_iterate_fst]) ?_)
   rw [dRho_iterate_snd, dRho_iterate_snd, nextNeighbor_iterate_mod_k hC,
     nextNeighbor_iterate_mod_k hC (m := (s₁ + s₂).1)]; simp [Fin.val_add]
+
 private lemma dRho_neg_cancel {C : RegTriChart} {k : ℕ} [NeZero k] (hC : C.deg = k)
     (r : Fin k) (d : CDart C) : dRho^[(-r).1] (dRho^[r.1] d) = d := by
   rw [dRho_iterate_add_fin hC, add_neg_cancel]; rfl
 
 private noncomputable def dStep {C : RegTriChart} (k : ℕ) (s : Fin k) (d : CDart C) : CDart C :=
   dAlpha (dRho^[s.1] d)
+
 private noncomputable def dEval {C : RegTriChart} (k : ℕ) (w : List (Fin k))
     (d : CDart C) : CDart C := w.foldl (fun x s ↦ dStep k s x) d
+
 @[simp] private lemma dEval_nil {C : RegTriChart} (k : ℕ) (d : CDart C) :
     dEval k [] d = d := rfl
+
 @[simp] private lemma dEval_cons {C : RegTriChart} (k : ℕ) (s : Fin k) (w : List (Fin k))
     (d : CDart C) : dEval k (s :: w) d = dEval k w (dStep k s d) := rfl
+
 private lemma dEval_append {C : RegTriChart} (k : ℕ) (w₁ w₂ : List (Fin k)) (d : CDart C) :
     dEval k (w₁ ++ w₂) d = dEval k w₂ (dEval k w₁ d) := List.foldl_append
+
 @[simp] private lemma dStep_zero {C : RegTriChart} (k : ℕ) [NeZero k] (d : CDart C) :
     dStep k 0 d = dAlpha d := rfl
+
 private lemma dEval_step_zero {C : RegTriChart} (k : ℕ) [NeZero k] (s : Fin k) (d : CDart C) :
     dEval k [s, 0] d = dRho^[s.1] d := by simp [dEval, dStep]
+
 private lemma dStep_add_rho {C : RegTriChart} {k : ℕ} (hC : C.deg = k)
     (d : CDart C) (s₁ s₂ : Fin k) : dStep k s₁ (dRho^[s₂.1] d) = dStep k (s₂ + s₁) d := by
   simp only [dStep, dRho_iterate_add_fin hC]
@@ -777,11 +795,13 @@ private noncomputable def step1 (C₁ C₂ : RegTriChart) {k : ℕ} [NeZero k] (
 private lemma step1_self {C₁ C₂ : RegTriChart} {k : ℕ} [NeZero k] {h₁ : C₁.deg = k}
     {a : C₁.V} {p : CDart C₁ × CDart C₂} (h : p.1.1.1 = a) : step1 C₁ C₂ h₁ a p = p := by
   dsimp only [step1]; exact ite_eq_left_iff.mpr fun h' ↦ False.elim (h' h)
+
 private lemma step1_ne {C₁ C₂ : RegTriChart} {k : ℕ} [NeZero k] {h₁ : C₁.deg = k}
     {a : C₁.V} {p : CDart C₁ × CDart C₂} (h : p.1.1.1 ≠ a) :
     step1 C₁ C₂ h₁ a p =
       (dStep k (edgeStepIndex C₁ h₁ p.1 a) p.1, dStep k (edgeStepIndex C₁ h₁ p.1 a) p.2) := by
   dsimp only [step1]; exact ite_eq_right_iff.mpr fun h' ↦ False.elim (h h')
+
 private lemma step1_fst_eq {C₁ C₂ : RegTriChart} {k : ℕ} [NeZero k] (h₁ : C₁.deg = k)
     {a : C₁.V} {p : CDart C₁ × CDart C₂} (h : p.1.1.1 = a ∨ C₁.G.Adj p.1.1.1 a) :
     (step1 C₁ C₂ h₁ a p).1.1.1 = a := by

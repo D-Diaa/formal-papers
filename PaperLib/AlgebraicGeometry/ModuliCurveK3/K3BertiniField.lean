@@ -477,7 +477,7 @@ theorem hurwitz_finrank_eq_one_of_unramified_finite {k L : Type*} [Field k] [Cha
 
 end HurwitzCriterion
 
-/-! ### 3. Algebraic Closure of the Shear Subfield `k(T, y - T x)` in `K(T)` -/
+/-! ### 3. Shear Polynomial Equivalence and the Shear Subfield `k(T, y - T x)` -/
 
 section ShearSubfieldClosure
 

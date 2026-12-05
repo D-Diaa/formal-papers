@@ -249,6 +249,7 @@ instance instRingHomClass : RingHomClass (PrismHom p I J) A B where
 
 /-- The underlying `δ`-ring homomorphism of a prism morphism coerces to the same function. -/
 @[simp, grind =] theorem coe_toDeltaRingHom (g : PrismHom p I J) : ⇑g.toDeltaRingHom = g := rfl
+
 /-- Applying the underlying `δ`-ring homomorphism of `g : PrismHom p I J` agrees with `g`. -/
 @[simp, grind =] theorem toDeltaRingHom_apply (g : PrismHom p I J) (x : A) :
     g.toDeltaRingHom x = g x := rfl
@@ -279,8 +280,10 @@ theorem ideal_map_le (g : PrismHom p I J) : Ideal.map g.toRingHom I ≤ J :=
 /-- Pointwise evaluation of a composition of prism morphisms. -/
 @[simp, grind =] theorem comp_apply (g₂ : PrismHom p J K) (g₁ : PrismHom p I J) (x : A) :
     g₂.comp g₁ x = g₂ (g₁ x) := rfl
+
 /-- Post-composing a prism morphism with `PrismHom.id` leaves it unchanged. -/
 @[simp, grind =] theorem id_comp (g : PrismHom p I J) : (PrismHom.id p J).comp g = g := by ext; rfl
+
 /-- Pre-composing a prism morphism with `PrismHom.id` leaves it unchanged. -/
 @[simp, grind =] theorem comp_id (g : PrismHom p I J) : g.comp (PrismHom.id p I) = g := by ext; rfl
 end API

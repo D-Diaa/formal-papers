@@ -91,6 +91,7 @@ noncomputable def qpMinimizer (H : Matrix ι ι ℝ) (g : ι → ℝ) (A : Matri
     ι → ℝ :=
   @dite _ (H.PosDef ∧ ∃ p₀ : ι → ℝ, IsQPFeasible A b p₀) (Classical.dec _)
     (fun h ↦ (existsUnique_isQPPrimalOpt_of_posDef h.1 g A b h.2).choose) (fun _ ↦ 0)
+
 theorem qpMinimizer_def (H : Matrix ι ι ℝ) (g : ι → ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ) :
     qpMinimizer H g A b = @dite _ (H.PosDef ∧ ∃ p₀ : ι → ℝ, IsQPFeasible A b p₀) (Classical.dec _)
       (fun h ↦ (existsUnique_isQPPrimalOpt_of_posDef h.1 g A b h.2).choose) (fun _ ↦ 0) := rfl
@@ -102,35 +103,42 @@ theorem isQPPrimalOpt_qpMinimizer {H : Matrix ι ι ℝ} (hH : H.PosDef) (g : ι
   have h : H.PosDef ∧ ∃ p₀ : ι → ℝ, IsQPFeasible A b p₀ := ⟨hH, hfeas⟩
   simpa only [qpMinimizer_def, dite_eq_left_of_eq_true (eq_true h)] using
     (existsUnique_isQPPrimalOpt_of_posDef h.1 g A b h.2).choose_spec.1
+
 /-- When `H` is positive definite and the feasible set is nonempty, `qpMinimizer` is feasible. -/
 theorem isQPFeasible_qpMinimizer {H : Matrix ι ι ℝ} (hH : H.PosDef) (g : ι → ℝ)
     {A : Matrix κ ι ℝ} {b : κ → ℝ} (hfeas : ∃ p₀ : ι → ℝ, IsQPFeasible A b p₀) :
     IsQPFeasible A b (qpMinimizer H g A b) := (isQPPrimalOpt_qpMinimizer hH g hfeas).feasible
+
 /-- For positive definite `H`, `qpObj H g (qpMinimizer H g A b) ≤ qpObj H g q` on feasible `q`. -/
 theorem qpObj_qpMinimizer_le {H : Matrix ι ι ℝ} (hH : H.PosDef) (g : ι → ℝ)
     {A : Matrix κ ι ℝ} {b : κ → ℝ} {q : ι → ℝ} (hq : IsQPFeasible A b q) :
     qpObj H g (qpMinimizer H g A b) ≤ qpObj H g q :=
   (isQPPrimalOpt_qpMinimizer hH g ⟨q, hq⟩).le_of_feasible hq
+
 /-- Uniqueness identification: for positive definite `H`, any globally primal optimal `p` equals
 `qpMinimizer H g A b`. -/
 theorem eq_qpMinimizer_of_isQPPrimalOpt {H : Matrix ι ι ℝ} (hH : H.PosDef) {g : ι → ℝ}
     {A : Matrix κ ι ℝ} {b : κ → ℝ} {p : ι → ℝ} (hp : IsQPPrimalOpt H g A b p) :
     p = qpMinimizer H g A b :=
   eq_of_isQPPrimalOpt_of_posDef hH hp (isQPPrimalOpt_qpMinimizer hH g ⟨p, hp.feasible⟩)
+
 /-- KKT identification: for positive definite `H` and finite `κ`, any `p` admitting a KKT
 multiplier `lam` equals `qpMinimizer H g A b`. -/
 theorem eq_qpMinimizer_of_isQPKKT [Fintype κ] {H : Matrix ι ι ℝ} (hH : H.PosDef) {g : ι → ℝ}
     {A : Matrix κ ι ℝ} {b : κ → ℝ} {p : ι → ℝ} {lam : κ → ℝ} (hkkt : IsQPKKT H g A b p lam) :
     p = qpMinimizer H g A b :=
   eq_qpMinimizer_of_isQPPrimalOpt hH (isQPPrimalOpt_of_isQPKKT hH.posSemidef hkkt)
+
 /-- Fallback value of `qpMinimizer` when `H` is not positive definite. -/
 theorem qpMinimizer_of_not_posDef {H : Matrix ι ι ℝ} (hH : ¬ H.PosDef) (g : ι → ℝ)
     (A : Matrix κ ι ℝ) (b : κ → ℝ) : qpMinimizer H g A b = 0 :=
   dite_eq_right_of_eq_false (eq_false fun h ↦ hH h.1)
+
 /-- Fallback value of `qpMinimizer` when `A p ≤ b` is infeasible. -/
 theorem qpMinimizer_of_infeasible (H : Matrix ι ι ℝ) (g : ι → ℝ) {A : Matrix κ ι ℝ} {b : κ → ℝ}
     (hinf : ¬ ∃ p₀ : ι → ℝ, IsQPFeasible A b p₀) : qpMinimizer H g A b = 0 :=
   dite_eq_right_of_eq_false (eq_false fun h ↦ hinf h.2)
+
 /-- Unconstrained recovery: if `H` is positive definite and `qpUnconstrainedMin H g` is feasible,
 then `qpMinimizer H g A b = qpUnconstrainedMin H g`. -/
 theorem qpMinimizer_eq_qpUnconstrainedMin [DecidableEq ι] {H : Matrix ι ι ℝ} (hH : H.PosDef)
@@ -148,10 +156,13 @@ variable {ι κ : Type*} [Fintype ι]
 
 /-- Active inequality constraint index set $\{i \in \kappa \mid (A p)_i = b_i\}$ at `p`. -/
 def qpActiveSet (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ) : Set κ := {i | (A *ᵥ p) i = b i}
+
 theorem qpActiveSet_def (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ) :
     qpActiveSet A b p = {i | (A *ᵥ p) i = b i} := rfl
+
 @[simp, grind =] theorem mem_qpActiveSet_iff {A : Matrix κ ι ℝ} {b : κ → ℝ} {p : ι → ℝ} {i : κ} :
     i ∈ qpActiveSet A b p ↔ (A *ᵥ p) i = b i := Iff.rfl
+
 /-- At a feasible point `p`, every inactive constraint satisfies `(A *ᵥ p) i < b i`. -/
 theorem lt_of_isQPFeasible_of_notMem_qpActiveSet {A : Matrix κ ι ℝ} {b : κ → ℝ} {p : ι → ℝ}
     (hp : IsQPFeasible A b p) {i : κ} (hi : i ∉ qpActiveSet A b p) : (A *ᵥ p) i < b i :=
@@ -160,10 +171,13 @@ theorem lt_of_isQPFeasible_of_notMem_qpActiveSet {A : Matrix κ ι ℝ} {b : κ 
 /-- Linear independence constraint qualification (LICQ) for the active rows of `A` at `p`. -/
 def HasQPActiveLICQ (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ) : Prop :=
   LinearIndependent ℝ (fun i : qpActiveSet A b p ↦ A i.1)
+
 theorem hasQPActiveLICQ_def (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ) :
     HasQPActiveLICQ A b p = LinearIndependent ℝ (fun i : qpActiveSet A b p ↦ A i.1) := rfl
+
 @[simp, grind =] theorem hasQPActiveLICQ_iff {A : Matrix κ ι ℝ} {b : κ → ℝ} {p : ι → ℝ} :
     HasQPActiveLICQ A b p ↔ LinearIndependent ℝ (fun i : qpActiveSet A b p ↦ A i.1) := Iff.rfl
+
 /-- When no inequality constraints are active at `p`, active LICQ holds vacuously. -/
 theorem hasQPActiveLICQ_of_empty {A : Matrix κ ι ℝ} {b : κ → ℝ} {p : ι → ℝ}
     (hemp : qpActiveSet A b p = ∅) : HasQPActiveLICQ A b p := by
@@ -173,16 +187,20 @@ theorem hasQPActiveLICQ_of_empty {A : Matrix κ ι ℝ} {b : κ → ℝ} {p : ι
 /-- Strict complementarity at `(p, lam)`: every active constraint at `p` has `0 < lam i`. -/
 def HasQPStrictComplementarity (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ) (lam : κ → ℝ) : Prop :=
   ∀ i ∈ qpActiveSet A b p, 0 < lam i
+
 theorem hasQPStrictComplementarity_def (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ)
     (lam : κ → ℝ) :
     HasQPStrictComplementarity A b p lam = (∀ i ∈ qpActiveSet A b p, 0 < lam i) := rfl
+
 theorem hasQPStrictComplementarity_iff {A : Matrix κ ι ℝ} {b : κ → ℝ}
     {p : ι → ℝ} {lam : κ → ℝ} :
     HasQPStrictComplementarity A b p lam ↔ ∀ i ∈ qpActiveSet A b p, 0 < lam i := Iff.rfl
+
 /-- When no inequality constraints are active at `p`, strict complementarity holds vacuously. -/
 theorem hasQPStrictComplementarity_of_empty {A : Matrix κ ι ℝ} {b : κ → ℝ} {p : ι → ℝ}
     (hemp : qpActiveSet A b p = ∅) (lam : κ → ℝ) : HasQPStrictComplementarity A b p lam := by
   simp [hasQPStrictComplementarity_iff, hemp]
+
 /-- Strict complementarity with zero dual multiplier `lam = 0` forces `qpActiveSet A b p = ∅`. -/
 theorem qpActiveSet_eq_empty_of_hasQPStrictComplementarity_zero {A : Matrix κ ι ℝ} {b : κ → ℝ}
     {p : ι → ℝ} (hsc : HasQPStrictComplementarity A b p 0) : qpActiveSet A b p = ∅ := by
@@ -245,6 +263,7 @@ first-order KKT optimality, active-constraint LICQ, and strict complementarity. 
 def IsNondegenerateQPKKT (H : Matrix ι ι ℝ) (g : ι → ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) : Prop :=
   H.PosDef ∧ IsQPKKT H g A b p lam ∧ HasQPActiveLICQ A b p ∧ HasQPStrictComplementarity A b p lam
+
 theorem isNondegenerateQPKKT_def (H : Matrix ι ι ℝ) (g : ι → ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) : IsNondegenerateQPKKT H g A b p lam =
       (H.PosDef ∧ IsQPKKT H g A b p lam ∧ HasQPActiveLICQ A b p ∧
@@ -255,20 +274,26 @@ variable {H : Matrix ι ι ℝ} {g : ι → ℝ} {A : Matrix κ ι ℝ} {b : κ 
 @[simp, grind =] theorem isNondegenerateQPKKT_iff :
     IsNondegenerateQPKKT H g A b p lam ↔ H.PosDef ∧ IsQPKKT H g A b p lam ∧
       HasQPActiveLICQ A b p ∧ HasQPStrictComplementarity A b p lam := Iff.rfl
+
 /-- Positive-definiteness projection from `IsNondegenerateQPKKT`. -/
 theorem IsNondegenerateQPKKT.posDef (h : IsNondegenerateQPKKT H g A b p lam) : H.PosDef := h.1
+
 /-- First-order KKT projection from `IsNondegenerateQPKKT`. -/
 theorem IsNondegenerateQPKKT.isQPKKT (h : IsNondegenerateQPKKT H g A b p lam) :
     IsQPKKT H g A b p lam := h.2.1
+
 /-- Active-constraint LICQ projection from `IsNondegenerateQPKKT`. -/
 theorem IsNondegenerateQPKKT.hasQPActiveLICQ (h : IsNondegenerateQPKKT H g A b p lam) :
     HasQPActiveLICQ A b p := h.2.2.1
+
 /-- Strict complementarity projection from `IsNondegenerateQPKKT`. -/
 theorem IsNondegenerateQPKKT.hasQPStrictComplementarity (h : IsNondegenerateQPKKT H g A b p lam) :
     HasQPStrictComplementarity A b p lam := h.2.2.2
+
 /-- Every nondegenerate QP KKT point is globally primal optimal. -/
 theorem IsNondegenerateQPKKT.isQPPrimalOpt (h : IsNondegenerateQPKKT H g A b p lam) :
     IsQPPrimalOpt H g A b p := isQPPrimalOpt_of_isQPKKT h.posDef.posSemidef h.isQPKKT
+
 /-- Every nondegenerate QP KKT point coincides with `qpMinimizer H g A b`. -/
 theorem IsNondegenerateQPKKT.eq_qpMinimizer (h : IsNondegenerateQPKKT H g A b p lam) :
     p = qpMinimizer H g A b := eq_qpMinimizer_of_isQPKKT h.posDef h.isQPKKT
@@ -298,12 +323,15 @@ parameter differentials `(dH, dg, dA, db)` at `(p, lam)`. -/
 def qpKKTRhs (p : ι → ℝ) (lam : κ → ℝ) (dH : Matrix ι ι ℝ) (dg : ι → ℝ) (dA : Matrix κ ι ℝ)
     (db : κ → ℝ) : ι ⊕ κ → ℝ :=
   Sum.elim (-(dH *ᵥ p + dg + dAᵀ *ᵥ lam)) (-(lam * (dA *ᵥ p - db)))
+
 theorem qpKKTRhs_def (p : ι → ℝ) (lam : κ → ℝ) (dH : Matrix ι ι ℝ) (dg : ι → ℝ)
     (dA : Matrix κ ι ℝ) (db : κ → ℝ) : qpKKTRhs p lam dH dg dA db =
       Sum.elim (-(dH *ᵥ p + dg + dAᵀ *ᵥ lam)) (-(lam * (dA *ᵥ p - db))) := rfl
+
 @[simp, grind =] theorem qpKKTRhs_inl (p : ι → ℝ) (lam : κ → ℝ) (dH : Matrix ι ι ℝ) (dg : ι → ℝ)
     (dA : Matrix κ ι ℝ) (db : κ → ℝ) (i : ι) :
     qpKKTRhs p lam dH dg dA db (Sum.inl i) = -((dH *ᵥ p) i + dg i + (dAᵀ *ᵥ lam) i) := rfl
+
 @[simp, grind =] theorem qpKKTRhs_inr (p : ι → ℝ) (lam : κ → ℝ) (dH : Matrix ι ι ℝ) (dg : ι → ℝ)
     (dA : Matrix κ ι ℝ) (db : κ → ℝ) (j : κ) :
     qpKKTRhs p lam dH dg dA db (Sum.inr j) = -(lam j * ((dA *ᵥ p) j - db j)) := rfl
@@ -323,15 +351,18 @@ theorem qpKKTRhs_eq_sum_elim_diagonal (p : ι → ℝ) (lam : κ → ℝ) (dH : 
 def qpKKTMatrix (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ)
     (lam : κ → ℝ) : Matrix (ι ⊕ κ) (ι ⊕ κ) ℝ :=
   Matrix.fromBlocks H Aᵀ (Matrix.diagonal lam * A) (Matrix.diagonal (A *ᵥ p - b))
+
 theorem qpKKTMatrix_def (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ)
     (lam : κ → ℝ) : qpKKTMatrix H A b p lam =
       Matrix.fromBlocks H Aᵀ (Matrix.diagonal lam * A) (Matrix.diagonal (A *ᵥ p - b)) := rfl
+
 @[simp, grind =] theorem mulVec_qpKKTMatrix_inl (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) (v : ι ⊕ κ → ℝ) (i : ι) :
     (qpKKTMatrix H A b p lam *ᵥ v) (Sum.inl i) =
       (H *ᵥ (v ∘ Sum.inl)) i + (Aᵀ *ᵥ (v ∘ Sum.inr)) i := by
   conv_lhs => rw [← Sum.elim_comp_inl_inr v, qpKKTMatrix_def, fromBlocks_mulVec]
   rfl
+
 @[simp, grind =] theorem mulVec_qpKKTMatrix_inr (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) (v : ι ⊕ κ → ℝ) (j : κ) :
     (qpKKTMatrix H A b p lam *ᵥ v) (Sum.inr j) =
@@ -388,6 +419,7 @@ theorem isUnit_qpKKTMatrix_of_isNondegenerateQPKKT {H : Matrix ι ι ℝ} {g : �
     (hnd : IsNondegenerateQPKKT H g A b p lam) : IsUnit (qpKKTMatrix H A b p lam) :=
   (qpKKTMatrix H A b p lam).mulVec_injective_iff_isUnit.mp
     (mulVec_qpKKTMatrix_injective_of_isNondegenerateQPKKT hnd)
+
 /-- Under `IsNondegenerateQPKKT`, `(qpKKTMatrix H A b p lam).det` is a unit (nonzero in `ℝ`). -/
 theorem isUnit_det_qpKKTMatrix_of_isNondegenerateQPKKT {H : Matrix ι ι ℝ} {g : ι → ℝ}
     {A : Matrix κ ι ℝ} {b : κ → ℝ} {p : ι → ℝ} {lam : κ → ℝ}
@@ -541,6 +573,7 @@ private def matrixEntryCLM {m n : Type*} (i : m) (j : n) :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   cont := (continuous_apply j).comp (continuous_apply i)
+
 @[simp] private lemma matrixEntryCLM_apply {m n : Type*}
     (i : m) (j : n) (M : Matrix m n ℝ) : matrixEntryCLM i j M = M i j := rfl
 
@@ -954,9 +987,11 @@ constraint right-hand side perturbations `db`. -/
 noncomputable def qpSensB (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ)
     (lam : κ → ℝ) : Matrix ι κ ℝ :=
   Matrix.of fun i k ↦ (qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inr k) * lam k
+
 theorem qpSensB_def (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ)
     (lam : κ → ℝ) : qpSensB H A b p lam =
       Matrix.of fun i k ↦ (qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inr k) * lam k := rfl
+
 @[simp, grind =] theorem qpSensB_apply (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) (i : ι) (k : κ) :
     qpSensB H A b p lam i k = (qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inr k) * lam k := rfl
@@ -966,9 +1001,11 @@ linear objective gradient perturbations `dg`. -/
 noncomputable def qpSensC (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ)
     (lam : κ → ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun i r ↦ -((qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inl r))
+
 theorem qpSensC_def (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ)
     (lam : κ → ℝ) : qpSensC H A b p lam =
       Matrix.of fun i r ↦ -((qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inl r)) := rfl
+
 @[simp, grind =] theorem qpSensC_apply (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) (i r : ι) :
     qpSensC H A b p lam i r = -((qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inl r)) := rfl
@@ -980,10 +1017,12 @@ noncomputable def qpSensA (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ 
   Matrix.of fun i jk ↦
     -((qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inl jk.1) * lam jk.2 +
       (qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inr jk.2) * lam jk.2 * p jk.1)
+
 theorem qpSensA_def (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ)
     (lam : κ → ℝ) : qpSensA H A b p lam = Matrix.of fun i jk ↦
       -((qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inl jk.1) * lam jk.2 +
         (qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inr jk.2) * lam jk.2 * p jk.1) := rfl
+
 @[simp, grind =] theorem qpSensA_apply (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) (i : ι) (jk : ι × κ) :
     qpSensA H A b p lam i jk =
@@ -995,9 +1034,11 @@ with respect to column-stacked Hessian perturbations `dH.vec`. -/
 noncomputable def qpSensG (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ)
     (lam : κ → ℝ) : Matrix ι (ι × ι) ℝ :=
   Matrix.of fun i jr ↦ -((qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inl jr.2) * p jr.1)
+
 theorem qpSensG_def (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ)
     (lam : κ → ℝ) : qpSensG H A b p lam = Matrix.of fun i jr ↦
       -((qpKKTMatrix H A b p lam)⁻¹ (Sum.inl i) (Sum.inl jr.2) * p jr.1) := rfl
+
 @[simp, grind =] theorem qpSensG_apply (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) (i : ι) (jr : ι × ι) :
     qpSensG H A b p lam i jr =
@@ -1063,6 +1104,7 @@ theorem primal_qpKKTSolution_eq_sum_sens (H : Matrix ι ι ℝ) (A : Matrix κ �
 
 @[simp, grind =] theorem qpSensB_zero_lam (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) : qpSensB H A b p 0 = 0 := by ext i k; simp
+
 @[simp, grind =] theorem qpSensA_zero_lam (H : Matrix ι ι ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) : qpSensA H A b p 0 = 0 := by ext i jk; simp
 
@@ -1135,6 +1177,7 @@ section Witnesses
 
 private def sensHessianFin2 : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 2 else 1
+
 private def sensConstraintFin2 : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 then 1 else if j = 0 then 1 else 0
 

@@ -99,8 +99,10 @@ def SubtypeQuasilinear [AddCommMonoid E] [SMul ℝ E] [LE β] (D : Set E) (q : D
 
 theorem subtypeQuasiconvex_def [AddCommMonoid E] [SMul ℝ E] [LE β] (D : Set E) (q : D → β) :
     SubtypeQuasiconvex D q ↔ ∀ r : β, Convex ℝ {x : E | ∃ hx : x ∈ D, q ⟨x, hx⟩ ≤ r} := Iff.rfl
+
 theorem subtypeQuasiconcave_def [AddCommMonoid E] [SMul ℝ E] [LE β] (D : Set E) (q : D → β) :
     SubtypeQuasiconcave D q ↔ ∀ r : β, Convex ℝ {x : E | ∃ hx : x ∈ D, r ≤ q ⟨x, hx⟩} := Iff.rfl
+
 theorem subtypeQuasilinear_def [AddCommMonoid E] [SMul ℝ E] [LE β] (D : Set E) (q : D → β) :
     SubtypeQuasilinear D q ↔ SubtypeQuasiconvex D q ∧ SubtypeQuasiconcave D q := Iff.rfl
 
@@ -180,21 +182,28 @@ variable [TopologicalSpace E] [AddCommMonoid E] [SMul ℝ E] [Preorder β]
 
 @[simp, grind =] theorem mem_lscQuasiconvexSet_iff {f : E → β} :
     f ∈ lscQuasiconvexSet E β ↔ LowerSemicontinuous f ∧ QuasiconvexOn ℝ Set.univ f := Iff.rfl
+
 @[simp, grind =] theorem mem_lscQuasiaffineSet_iff {q : E → β} :
     q ∈ lscQuasiaffineSet E β ↔ LowerSemicontinuous q ∧ QuasilinearOn ℝ Set.univ q := Iff.rfl
+
 @[simp, grind =] theorem mem_bddBelowLscQuasiconvexSet_iff {f : E → ℝ} :
     f ∈ bddBelowLscQuasiconvexSet E ↔
       BddBelow (Set.range f) ∧ LowerSemicontinuous f ∧ QuasiconvexOn ℝ Set.univ f := Iff.rfl
+
 @[simp, grind =] theorem mem_bddBelowLscQuasiaffineSet_iff {q : E → ℝ} :
     q ∈ bddBelowLscQuasiaffineSet E ↔
       BddBelow (Set.range q) ∧ LowerSemicontinuous q ∧ QuasilinearOn ℝ Set.univ q := Iff.rfl
+
 @[simp, grind =] theorem mem_lscQuasiconvexOnSet_iff {D : Set E} {f : D → β} :
     f ∈ lscQuasiconvexOnSet D β ↔ LowerSemicontinuous f ∧ SubtypeQuasiconvex D f := Iff.rfl
+
 @[simp, grind =] theorem mem_lscQuasiaffineOnSet_iff {D : Set E} {q : D → β} :
     q ∈ lscQuasiaffineOnSet D β ↔ LowerSemicontinuous q ∧ SubtypeQuasilinear D q := Iff.rfl
+
 @[simp, grind =] theorem mem_bddBelowLscQuasiconvexOnSet_iff {D : Set E} {f : D → ℝ} :
     f ∈ bddBelowLscQuasiconvexOnSet D ↔
       BddBelow (Set.range f) ∧ LowerSemicontinuous f ∧ SubtypeQuasiconvex D f := Iff.rfl
+
 @[simp, grind =] theorem mem_bddBelowLscQuasiaffineOnSet_iff {D : Set E} {q : D → ℝ} :
     q ∈ bddBelowLscQuasiaffineOnSet D ↔
       BddBelow (Set.range q) ∧ LowerSemicontinuous q ∧ SubtypeQuasilinear D q := Iff.rfl

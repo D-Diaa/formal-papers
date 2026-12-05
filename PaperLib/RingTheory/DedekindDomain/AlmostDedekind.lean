@@ -36,6 +36,7 @@ open Ideal IsLocalRing
 
 /-- The maximal spectrum $\mathrm{Max}(D)$ of nonzero maximal ideals of a commutative ring $D$. -/
 def Ideal.maxSpectrum (D : Type*) [CommRing D] : Set (Ideal D) := {M | M.IsMaximal ∧ M ≠ ⊥}
+
 /-- Definitional characterization of the nonzero maximal spectrum $\mathrm{Max}(D)$. -/
 lemma Ideal.maxSpectrum_def (D : Type*) [CommRing D] :
     maxSpectrum D = {M : Ideal D | M.IsMaximal ∧ M ≠ ⊥} := rfl
@@ -48,6 +49,7 @@ namespace Ideal
 
 /-- An element of the nonzero maximal spectrum $\mathrm{Max}(D)$ is a maximal ideal. -/
 instance instIsMaximalCoeMaxSpectrum (M : maxSpectrum D) : M.1.IsMaximal := M.2.1
+
 /-- An element of the nonzero maximal spectrum $\mathrm{Max}(D)$ is a prime ideal. -/
 instance instIsPrimeCoeMaxSpectrum (M : maxSpectrum D) : M.1.IsPrime := M.2.1.isPrime
 
@@ -55,16 +57,20 @@ end Ideal
 
 /-- The canonical inclusion from $\mathrm{Max}(D)$ into `MaximalSpectrum` of $D$. -/
 def Ideal.maxSpectrum.toMaximalSpectrum (M : maxSpectrum D) : MaximalSpectrum D := ⟨M.1, M.2.1⟩
+
 /-- Definitional characterization of `Ideal.maxSpectrum.toMaximalSpectrum`. -/
 lemma Ideal.maxSpectrum.toMaximalSpectrum_def (M : maxSpectrum D) :
     maxSpectrum.toMaximalSpectrum M = ⟨M.1, M.2.1⟩ := rfl
+
 /-- The underlying ideal of `Ideal.maxSpectrum.toMaximalSpectrum M` is `M.1`. -/
 @[simp, grind =] lemma Ideal.maxSpectrum.asIdeal_toMaximalSpectrum (M : maxSpectrum D) :
     (maxSpectrum.toMaximalSpectrum M).asIdeal = M.1 := rfl
+
 /-- The canonical inclusion from $\mathrm{Max}(D)$ into `MaximalSpectrum` of $D$ is injective. -/
 theorem Ideal.maxSpectrum.toMaximalSpectrum_injective :
     Function.Injective (maxSpectrum.toMaximalSpectrum (D := D)) :=
   fun _ _ h ↦ Subtype.ext (congr_arg MaximalSpectrum.asIdeal h)
+
 /-- $\mathrm{Max}(D)$ is the image of nonzero points of `MaximalSpectrum` under `asIdeal`. -/
 theorem Ideal.maxSpectrum_eq_image_maximalSpectrum :
     maxSpectrum D = MaximalSpectrum.asIdeal '' {M : MaximalSpectrum D | M.asIdeal ≠ ⊥} := by
@@ -84,10 +90,12 @@ def Ideal.maxSpectrum.equivMaximalSpectrum (hD : ¬ IsField D) :
     have := M.isMaximal; ne_bot_of_isMaximal_of_not_isField hD M.asIdeal⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Evaluation of `Ideal.maxSpectrum.equivMaximalSpectrum` on $M \in \mathrm{Max}(D)$. -/
 @[simp, grind =] lemma Ideal.maxSpectrum.equivMaximalSpectrum_apply (hD : ¬ IsField D)
     (M : maxSpectrum D) : maxSpectrum.equivMaximalSpectrum hD M = maxSpectrum.toMaximalSpectrum M :=
   rfl
+
 /-- The underlying ideal of the inverse of `Ideal.maxSpectrum.equivMaximalSpectrum` at $M$ is
 `M.asIdeal`. -/
 @[simp, grind =] lemma Ideal.maxSpectrum.coe_equivMaximalSpectrum_symm_apply (hD : ¬ IsField D)
@@ -98,6 +106,7 @@ def Ideal.maxSpectrum.equivMaximalSpectrum (hD : ¬ IsField D) :
 @[simp] lemma Ideal.maxSpectrum_eq_empty_of_isField (hD : IsField D) : maxSpectrum D = ∅ := by
   ext M; simp only [mem_maxSpectrum_iff, Set.mem_empty_iff_false, iff_false, not_and]
   intro _; let : Field D := hD.toField; exact not_not.mpr (eq_bot_of_prime M)
+
 /-- For a nontrivial commutative ring $D$, $\mathrm{Max}(D) = \emptyset$ iff $D$ is a field. -/
 theorem Ideal.maxSpectrum_eq_empty_iff_isField [Nontrivial D] : maxSpectrum D = ∅ ↔ IsField D := by
   refine ⟨fun h ↦ ?_, maxSpectrum_eq_empty_of_isField⟩; by_contra hD
@@ -115,15 +124,18 @@ theorem Ideal.maxSpectrum_nonempty_iff_not_isField [Nontrivial D] :
 /-- An integral domain $D$ is *almost Dedekind* if $D_M$ is a DVR for all maximal $M \neq (0)$. -/
 def IsAlmostDedekindDomain [IsDomain D] : Prop :=
   ∀ (M : Ideal D) [M.IsMaximal], M ≠ ⊥ → IsDiscreteValuationRing (Localization.AtPrime M)
+
 /-- An integral domain $D$ is almost Dedekind iff $D_M$ is a DVR for every nonzero maximal ideal
 $M$ of $D$. -/
 @[grind =] lemma isAlmostDedekindDomain_iff [IsDomain D] : IsAlmostDedekindDomain D ↔
     ∀ (M : Ideal D) [M.IsMaximal], M ≠ ⊥ →
       IsDiscreteValuationRing (Localization.AtPrime M) := Iff.rfl
+
 /-- An integral domain $D$ is almost Dedekind iff $D_M$ is a DVR for all $M \in \mathrm{Max}(D)$. -/
 theorem isAlmostDedekindDomain_iff_maxSpectrum [IsDomain D] : IsAlmostDedekindDomain D ↔
     ∀ M : maxSpectrum D, IsDiscreteValuationRing (Localization.AtPrime M.1) :=
   ⟨fun h M ↦ h M.1 M.2.2, fun h M _ hM0 ↦ h ⟨M, ⟨‹_›, hM0⟩⟩⟩
+
 /-- Every Dedekind domain is an almost Dedekind domain. -/
 theorem IsAlmostDedekindDomain.of_isDedekindDomain [IsDedekindDomain D] :
     IsAlmostDedekindDomain D := fun M _ hM0 ↦
@@ -154,6 +166,7 @@ theorem IsAlmostDedekindDomain.isMaximal_of_isPrime [IsDomain D] (hD : IsAlmostD
     rw [← IsLocalization.under_map_of_isPrime_disjoint M.primeCompl (Localization.AtPrime M) hP
         hdisj, heq, IsLocalization.under_map_of_isPrime_disjoint M.primeCompl
         (Localization.AtPrime M) hM.isPrime (Set.disjoint_left.mpr fun _ hx hxM ↦ hx hxM)]) ▸ hM
+
 /-- Every almost Dedekind domain has Krull dimension at most $1$. -/
 theorem IsAlmostDedekindDomain.dimensionLEOne [IsDomain D] (hD : IsAlmostDedekindDomain D) :
     Ring.DimensionLEOne D := ⟨by intro _ hp0 _; exact hD.isMaximal_of_isPrime hp0⟩
@@ -177,6 +190,7 @@ theorem Polynomial.not_isAlmostDedekindDomain_int : ¬ IsAlmostDedekindDomain �
 theorem exists_nontrivial_isAlmostDedekindDomain :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R), IsAlmostDedekindDomain R :=
   ⟨ℤ, inferInstance, inferInstance, IsAlmostDedekindDomain.of_isDedekindDomain ℤ⟩
+
 /-- There exists an integral domain that is not an almost Dedekind domain. -/
 theorem exists_nontrivial_not_isAlmostDedekindDomain :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R), ¬ IsAlmostDedekindDomain R :=
@@ -260,12 +274,15 @@ open Ideal IsDiscreteValuationRing IsLocalRing
 /-- The extended local valuation $v_M(I) = \sup \{k \in \mathbb{N} \mid I \subseteq M^k\}$. -/
 noncomputable def Ideal.localVal (D : Type*) [CommRing D] (M I : Ideal D) : ℕ∞ :=
   sSup ((Nat.cast : ℕ → ℕ∞) '' {k : ℕ | I ≤ M ^ k})
+
 /-- Definitional characterization of the extended local valuation `Ideal.localVal`. -/
 lemma Ideal.localVal_def (D : Type*) [CommRing D] (M I : Ideal D) :
     localVal D M I = sSup ((Nat.cast : ℕ → ℕ∞) '' {k : ℕ | I ≤ M ^ k}) := rfl
+
 /-- The ideal valuation function $\nu_I : \mathrm{Max}(D) \to \mathbb{N} \cup \{\infty\}$. -/
 noncomputable def Ideal.idealValFunc (D : Type*) [CommRing D] (I : Ideal D) : maxSpectrum D → ℕ∞ :=
   fun M ↦ localVal D M.1 I
+
 /-- Definitional characterization of the ideal valuation function `Ideal.idealValFunc`. -/
 lemma Ideal.idealValFunc_def (D : Type*) [CommRing D] (I : Ideal D) :
     idealValFunc D I = fun M ↦ localVal D M.1 I := rfl
@@ -293,9 +310,11 @@ private lemma Ideal.localVal_eq_top_of_forall_le_pow {M I : Ideal D} (h : ∀ k 
 /-- The extended local valuation of the zero ideal at any ideal $M$ is $\infty$. -/
 @[simp, grind =] theorem Ideal.localVal_bot (M : Ideal D) : localVal D M ⊥ = ⊤ :=
   localVal_eq_top_of_forall_le_pow fun _ ↦ bot_le
+
 /-- The extended local valuation of any ideal at the unit ideal $\top$ is $\infty$. -/
 @[simp, grind =] theorem Ideal.localVal_top_left (I : Ideal D) : localVal D ⊤ I = ⊤ :=
   localVal_eq_top_of_forall_le_pow fun _ ↦ by rw [← one_eq_top, one_pow, one_eq_top]; exact le_top
+
 /-- A bijective ring homomorphism preserves extended local ideal valuations. -/
 theorem Ideal.localVal_map_of_bijective {T : Type*} [CommRing T] {f : D →+* T}
     (hf : Function.Bijective f) (M I : Ideal D) :
@@ -309,6 +328,7 @@ theorem Ideal.localVal_map_of_bijective {T : Type*} [CommRing T] {f : D →+* T}
     (k : ℕ∞) < localVal D M I ↔ I ≤ M ^ (k + 1) := by
   rw [← coe_le_localVal_iff, Nat.cast_add, Nat.cast_one,
     ENat.add_one_le_iff (ENat.natCast_ne_top k)]
+
 /-- For ideals $M, I \subseteq D$, $v_M(I) < \infty$ iff $\{k \mid I \subseteq M^k\}$ is bounded. -/
 theorem Ideal.localVal_lt_top_iff {M I : Ideal D} :
     localVal D M I < ⊤ ↔ BddAbove {k : ℕ | I ≤ M ^ k} := by
@@ -316,6 +336,7 @@ theorem Ideal.localVal_lt_top_iff {M I : Ideal D} :
   · lift localVal D M I to ℕ using hlt.ne with n hn
     exact ⟨n, fun k hk ↦ Nat.cast_le.mp (hn ▸ coe_le_localVal_iff.mpr hk)⟩
   · rintro _ ⟨k, hk, rfl⟩; exact Nat.cast_le.mpr (hB hk)
+
 /-- If $\{k \mid I \subseteq M^k\}$ is bounded above, $I \subseteq M^{\mathrm{toNat}(v_M(I))}$. -/
 theorem Ideal.le_pow_toNat_localVal {M I : Ideal D} (hbdd : BddAbove {k : ℕ | I ≤ M ^ k}) :
     I ≤ M ^ (localVal D M I).toNat := by
@@ -326,6 +347,7 @@ theorem Ideal.under_map_pow_of_isMaximal (M : Ideal D) [M.IsMaximal] (k : ℕ) :
     ((M ^ k).map (algebraMap D (Localization.AtPrime M))).under D = M ^ k := by
   rw [Ideal.map_pow, IsLocalization.AtPrime.map_eq_maximalIdeal M (Localization.AtPrime M),
     IsLocalization.AtPrime.under_maximalIdeal_pow M]
+
 /-- For a maximal ideal $M$ of $D$, $I \subseteq M^k$ iff $I D_M \subseteq (M D_M)^k$. -/
 theorem Ideal.le_pow_iff_map_le_maximalIdeal_pow (M I : Ideal D) [hM : M.IsMaximal] (k : ℕ) :
     I ≤ M ^ k ↔ I.map (algebraMap D (Localization.AtPrime M)) ≤
@@ -347,6 +369,7 @@ theorem Ideal.localVal_le_one_of_isMaximal {M N : Ideal D}
   by_contra! hlt; have hle2 : M ≤ N ^ 2 := coe_lt_localVal_iff.mp (by exact_mod_cast hlt)
   obtain rfl : M = N := hM.eq_of_le hN.ne_top (le_trans hle2 (pow_le_self two_ne_zero))
   rcases hbdd with ⟨B, hB⟩; exact Nat.not_succ_le_self B (hB (le_pow_of_le_sq hle2 (B + 1)))
+
 /-- In a domain, no nonzero finitely generated maximal ideal satisfies $M \subseteq M^2$. -/
 theorem Ideal.not_le_sq_of_isMaximal_of_fg [IsDomain D] {M : Ideal D} (hM : M.IsMaximal)
     (hM0 : M ≠ ⊥) (hFG : M.FG) : ¬ M ≤ M ^ 2 := fun hle ↦ by
@@ -355,6 +378,7 @@ theorem Ideal.not_le_sq_of_isMaximal_of_fg [IsDomain D] {M : Ideal D} (hM : M.Is
   obtain ⟨x, hxM, hx0⟩ := M.ne_bot_iff.mp hM0
   rw [(mul_eq_zero.mp (hrann x hxM)).resolve_right hx0, zero_sub, neg_mem_iff] at hrM
   exact hM.ne_top ((eq_top_iff_one M).mpr hrM)
+
 /-- For maximal ideals $M, N$ of a domain with $M \neq (0)$ finitely generated, $v_N(M) \le 1$. -/
 theorem Ideal.localVal_le_one_of_isMaximal_of_fg [IsDomain D] {M N : Ideal D} (hM : M.IsMaximal)
     (hM0 : M ≠ ⊥) (hFG : M.FG) (hN : N.IsMaximal) : localVal D N M ≤ 1 := by
@@ -380,10 +404,12 @@ theorem Ideal.bddAbove_pow_le_of_dvr [IsDomain D] (M I : Ideal D) [M.IsMaximal]
   rw [hϖ.maximalIdeal_eq, span_singleton_pow, mem_span_singleton,
     ← addVal_le_iff_dvd, hϖ.addVal_pow, addVal_def x u hϖ n hu] at hmem
   exact WithTop.coe_le_coe.mp hmem
+
 /-- In a domain $D$, for maximal $M$ with $D_M$ a DVR and $I \neq (0)$, $v_M(I) < \infty$. -/
 theorem Ideal.localVal_lt_top_of_dvr [IsDomain D] (M I : Ideal D) [M.IsMaximal]
     [IsDiscreteValuationRing (Localization.AtPrime M)] (hI : I ≠ ⊥) : localVal D M I < ⊤ :=
   localVal_lt_top_iff.mpr (bddAbove_pow_le_of_dvr M I hI)
+
 /-- In an almost Dedekind domain, $v_M(I) < \infty$ for $M \in \mathrm{Max}(D)$ and $I \neq (0)$. -/
 theorem IsAlmostDedekindDomain.localVal_lt_top [IsDomain D] (hD : IsAlmostDedekindDomain D)
     {M I : Ideal D} (hM : M ∈ maxSpectrum D) (hI : I ≠ ⊥) : localVal D M I < ⊤ := by
@@ -433,6 +459,7 @@ theorem IsAlmostDedekindDomain.map_eq_maximalIdeal_pow_toNat_localVal [IsDomain 
     I.map (algebraMap D (Localization.AtPrime M)) =
       (maximalIdeal (Localization.AtPrime M)) ^ (localVal D M I).toNat := by
   have := hD M hM0; exact Ideal.map_eq_maximalIdeal_pow_toNat_localVal M I hI
+
 /-- In an almost Dedekind domain, for maximal $M \neq (0)$ and $I \neq (0)$,
 $I D_M = (M D_M)^k \iff v_M(I) = k$. -/
 theorem IsAlmostDedekindDomain.map_eq_maximalIdeal_pow_iff_localVal_eq [IsDomain D]
@@ -505,13 +532,16 @@ theorem IsAlmostDedekindDomain.radical_eq_self_iff [IsDomain D] (hD : IsAlmostDe
 generated ideal $I \subseteq M$ lies in $N^2$ for some $N \in \mathrm{Max}(D)$. -/
 def Ideal.IsCriticalMaximal (M : Ideal D) : Prop :=
   M ∈ maxSpectrum D ∧ ∀ I : Ideal D, I.FG → I ≤ M → ∃ N ∈ maxSpectrum D, I ≤ N ^ 2
+
 /-- Characterization of a critical maximal ideal $M$ of $D$. -/
 @[grind =] lemma Ideal.isCriticalMaximal_iff {M : Ideal D} : IsCriticalMaximal M ↔
     M ∈ maxSpectrum D ∧ ∀ I : Ideal D, I.FG → I ≤ M → ∃ N ∈ maxSpectrum D, I ≤ N ^ 2 := Iff.rfl
+
 /-- An ideal $M$ of $D$ is a *radical-critical maximal ideal* if $M \in \mathrm{Max}(D)$ and $M$
 contains no nonzero finitely generated radical ideal of $D$. -/
 def Ideal.IsCriticalMaximalRad (M : Ideal D) : Prop :=
   M ∈ maxSpectrum D ∧ ∀ I : Ideal D, I.FG → I ≠ ⊥ → I ≤ M → I.radical ≠ I
+
 /-- Characterization of a radical-critical maximal ideal $M$ of $D$. -/
 @[grind =] lemma Ideal.isCriticalMaximalRad_iff {M : Ideal D} : IsCriticalMaximalRad M ↔
     M ∈ maxSpectrum D ∧ ∀ I : Ideal D, I.FG → I ≠ ⊥ → I ≤ M → I.radical ≠ I := Iff.rfl
@@ -519,9 +549,11 @@ def Ideal.IsCriticalMaximalRad (M : Ideal D) : Prop :=
 variable (D) in
 /-- The *critical spectrum* $\mathrm{Crit}(D)$ of critical maximal ideals of $D$. -/
 def Ideal.critSpectrum : Set (Ideal D) := {M | IsCriticalMaximal M}
+
 variable (D) in
 /-- Definitional characterization of the critical spectrum $\mathrm{Crit}(D)$. -/
 lemma Ideal.critSpectrum_def : critSpectrum D = {M : Ideal D | IsCriticalMaximal M} := rfl
+
 /-- An ideal $M$ of $D$ belongs to $\mathrm{Crit}(D)$ iff $M$ is a critical maximal ideal. -/
 @[simp, grind =] lemma Ideal.mem_critSpectrum_iff {M : Ideal D} :
     M ∈ critSpectrum D ↔ IsCriticalMaximal M := Iff.rfl
@@ -549,10 +581,12 @@ theorem Ideal.not_isCriticalMaximal_of_isPrincipal [IsDomain D] {M : Ideal D} [h
   have h1 : x * 1 = x * (x * y) := by rw [mul_one, ← mul_assoc, ← sq, ← hy]
   exact hM_max.ne_top (hxM ▸ span_singleton_eq_top.mpr
     (isUnit_iff_exists_inv.mpr ⟨y, (mul_left_cancel₀ hx0 h1).symm⟩))
+
 /-- In a commutative ring $D$, no finitely generated ideal is a radical-critical maximal ideal. -/
 theorem Ideal.not_isCriticalMaximalRad_of_fg {M : Ideal D} (hFG : M.FG) :
     ¬ IsCriticalMaximalRad M :=
   fun ⟨⟨hM_max, hM_ne_bot⟩, hrad⟩ ↦ hrad M hFG hM_ne_bot le_rfl hM_max.isPrime.radical
+
 /-- In an almost Dedekind domain $D$, no finitely generated ideal is a critical maximal ideal. -/
 theorem IsAlmostDedekindDomain.not_isCriticalMaximal_of_fg [IsDomain D]
     (hD : IsAlmostDedekindDomain D) {M : Ideal D} (hFG : M.FG) : ¬ IsCriticalMaximal M :=
@@ -569,10 +603,12 @@ variable (D)
 /-- A commutative ring $D$ is an *SP-domain* if every nonzero ideal factors into radical ideals. -/
 def IsSPDomain : Prop :=
   ∀ I : Ideal D, I ≠ ⊥ → ∃ L : Multiset (Ideal D), (∀ J ∈ L, J.radical = J) ∧ L.prod = I
+
 /-- A commutative ring $D$ is an SP-domain iff every nonzero ideal factors into radical ideals. -/
 @[grind =] lemma isSPDomain_iff : IsSPDomain D ↔
     ∀ I : Ideal D, I ≠ ⊥ → ∃ L : Multiset (Ideal D), (∀ J ∈ L, J.radical = J) ∧ L.prod = I :=
   Iff.rfl
+
 /-- Every Dedekind domain is an SP-domain. -/
 theorem IsSPDomain.of_isDedekindDomain [IsDedekindDomain D] : IsSPDomain D := by
   classical
@@ -582,6 +618,7 @@ theorem IsSPDomain.of_isDedekindDomain [IsDedekindDomain D] : IsSPDomain D := by
   exact Ideal.IsMaximal.isPrime ⟨⟨mt Ideal.isUnit_iff.mpr hirr.not_isUnit, fun J hJ ↦ by
     obtain ⟨_, _, hunit, P_eq⟩ := Ideal.dvdNotUnit_iff_lt.mpr hJ
     exact Ideal.isUnit_iff.mp ((hirr.isUnit_or_isUnit P_eq).resolve_right hunit)⟩⟩ |>.radical
+
 /-- Every principal ideal domain is an SP-domain. -/
 theorem IsSPDomain.of_isPrincipalIdealRing [IsDomain D] [IsPrincipalIdealRing D] : IsSPDomain D :=
   IsSPDomain.of_isDedekindDomain D
@@ -624,6 +661,7 @@ theorem IsSPDomain.not_isCriticalMaximalRad [IsDomain D] (hSP : IsSPDomain D) (M
       (fun _ _ ⟨z₁, hz₁, h₁⟩ ⟨z₂, hz₂, h₂⟩ ↦ ⟨z₁ + z₂, I'.add_mem hz₁ hz₂, by rw [h₁, h₂]; ring⟩)
     exact (mul_right_cancel₀ hx0 hyz) ▸ hz) hle
   exact hrad J (hJI' ▸ hfg) hJ_ne hJM (hL_rad J hJL)
+
 /-- In an almost Dedekind SP-domain, the critical spectrum $\mathrm{Crit}(D)$ is empty. -/
 theorem IsSPDomain.critSpectrum_eq_empty [IsDomain D] (hD : IsAlmostDedekindDomain D)
     (hSP : IsSPDomain D) : critSpectrum D = ∅ := by
@@ -697,6 +735,7 @@ theorem Polynomial.not_isSPDomain_int : ¬ IsSPDomain ℤ[X] := by
 theorem exists_nontrivial_isSPDomain :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R), IsSPDomain R :=
   ⟨ℤ, inferInstance, inferInstance, IsSPDomain.of_isPrincipalIdealRing ℤ⟩
+
 /-- There exists an integral domain that is not an SP-domain. -/
 theorem exists_nontrivial_not_isSPDomain :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R), ¬ IsSPDomain R :=
@@ -712,17 +751,21 @@ generated ideal $I \subseteq M$ satisfies $v_N(I) > n$ for some $N \in \mathrm{M
 def Ideal.IsNCriticalMaximal (n : ℕ) (M : Ideal D) : Prop :=
   M ∈ maxSpectrum D ∧
     ∀ I : Ideal D, I.FG → I ≠ ⊥ → I ≤ M → ∃ N ∈ maxSpectrum D, (n : ℕ∞) < localVal D N I
+
 /-- Characterization of an $n$-critical maximal ideal $M$ of $D$. -/
 @[grind =] lemma Ideal.isNCriticalMaximal_iff (n : ℕ) (M : Ideal D) :
     IsNCriticalMaximal n M ↔ M ∈ maxSpectrum D ∧
       ∀ I : Ideal D, I.FG → I ≠ ⊥ → I ≤ M → ∃ N ∈ maxSpectrum D, (n : ℕ∞) < localVal D N I :=
   Iff.rfl
+
 variable (D) in
 /-- The *$n$-critical spectrum* ${}^n\mathrm{Crit}(D)$ of $n$-critical maximal ideals of $D$. -/
 def Ideal.nCritSpectrum (n : ℕ) : Set (Ideal D) := {M | IsNCriticalMaximal n M}
+
 variable (D) in
 /-- Definitional characterization of the $n$-critical spectrum ${}^n\mathrm{Crit}(D)$. -/
 lemma Ideal.nCritSpectrum_def (n : ℕ) : nCritSpectrum D n = {M | IsNCriticalMaximal n M} := rfl
+
 /-- An ideal $M$ of $D$ belongs to ${}^n\mathrm{Crit}(D)$ iff $M$ is $n$-critical. -/
 @[simp, grind =] lemma Ideal.mem_nCritSpectrum_iff {n : ℕ} {M : Ideal D} :
     M ∈ nCritSpectrum D n ↔ IsNCriticalMaximal n M := Iff.rfl
@@ -733,16 +776,20 @@ $I \subseteq M$. -/
 def Ideal.IsOmegaCriticalMaximal (M : Ideal D) : Prop :=
   M ∈ maxSpectrum D ∧
     ∀ I : Ideal D, I.FG → I ≠ ⊥ → I ≤ M → sSup (Set.range (idealValFunc D I)) = ⊤
+
 /-- Characterization of an $\omega$-critical maximal ideal $M$ of $D$. -/
 @[grind =] lemma Ideal.isOmegaCriticalMaximal_iff (M : Ideal D) :
     IsOmegaCriticalMaximal M ↔ M ∈ maxSpectrum D ∧
       ∀ I : Ideal D, I.FG → I ≠ ⊥ → I ≤ M → sSup (Set.range (idealValFunc D I)) = ⊤ := Iff.rfl
+
 variable (D) in
 /-- The *$\omega$-critical spectrum* ${}^\omega\mathrm{Crit}(D)$ of $D$. -/
 def Ideal.omegaCritSpectrum : Set (Ideal D) := {M | IsOmegaCriticalMaximal M}
+
 variable (D) in
 /-- Definitional characterization of the $\omega$-critical spectrum ${}^\omega\mathrm{Crit}(D)$. -/
 lemma Ideal.omegaCritSpectrum_def : omegaCritSpectrum D = {M | IsOmegaCriticalMaximal M} := rfl
+
 /-- An ideal $M$ of $D$ belongs to ${}^\omega\mathrm{Crit}(D)$ iff $M$ is $\omega$-critical. -/
 @[simp, grind =] lemma Ideal.mem_omegaCritSpectrum_iff {M : Ideal D} :
     M ∈ omegaCritSpectrum D ↔ IsOmegaCriticalMaximal M := Iff.rfl
@@ -756,11 +803,13 @@ theorem Ideal.isNCriticalMaximal_iff_pow (n : ℕ) (M : Ideal D) : IsNCriticalMa
     · exact ⟨M, hM, bot_le⟩
     · obtain ⟨N, hN, hlt⟩ := h I hFG hI0 hIM; exact ⟨N, hN, coe_lt_localVal_iff.mp hlt⟩
   · obtain ⟨N, hN, hle⟩ := h I hFG hIM; exact ⟨N, hN, coe_lt_localVal_iff.mpr hle⟩
+
 variable (D) in
 /-- For any commutative ring $D$, ${}^0\mathrm{Crit}(D) = \mathrm{Max}(D)$. -/
 @[simp] theorem Ideal.nCritSpectrum_zero_eq_maxSpectrum : nCritSpectrum D 0 = maxSpectrum D := by
   ext M; rw [mem_nCritSpectrum_iff, isNCriticalMaximal_iff_pow 0 M, and_iff_left_iff_imp]
   exact fun hM I _ hIM ↦ ⟨M, hM, by simpa using hIM⟩
+
 variable (D) in
 /-- For any commutative ring $D$, ${}^1\mathrm{Crit}(D) = \mathrm{Crit}(D)$. -/
 @[simp] theorem Ideal.nCritSpectrum_one_eq_critSpectrum : nCritSpectrum D 1 = critSpectrum D := by
@@ -778,6 +827,7 @@ theorem Ideal.isNCriticalMaximal_iff_not_exists_sSup_idealValFunc_le (n : ℕ) (
     ⟨fun h N hN ↦ h _ ⟨⟨N, hN⟩, rfl⟩, by rintro h _ ⟨N, rfl⟩; exact h N.1 N.2⟩
   simp only [not_and, hsup]
   refine imp_congr_right fun _ ↦ imp_congr_right fun _ ↦ imp_congr_right fun _ ↦ ?_; push Not; rfl
+
 /-- An ideal $M$ of $D$ is $\omega$-critical iff $M \in \mathrm{Max}(D)$ and no nonzero finitely
 generated ideal $I \subseteq M$ has $\sup_{N \in \mathrm{Max}(D)} v_N(I) < \infty$. -/
 theorem Ideal.isOmegaCriticalMaximal_iff_not_exists_sSup_idealValFunc_lt_top (M : Ideal D) :
@@ -785,6 +835,7 @@ theorem Ideal.isOmegaCriticalMaximal_iff_not_exists_sSup_idealValFunc_lt_top (M 
       sSup (Set.range (idealValFunc D I)) < ⊤ := by
   rw [isOmegaCriticalMaximal_iff]; refine and_congr_right fun _ ↦ ?_
   rw [not_exists]; exact forall_congr' fun _ ↦ by simp only [not_and, lt_top_iff_ne_top, not_not]
+
 /-- An ideal $M$ of $D$ is critical iff $M \in \mathrm{Max}(D)$ and no nonzero finitely generated
 ideal $I \subseteq M$ has $\sup_{N \in \mathrm{Max}(D)} v_N(I) = 1$. -/
 theorem Ideal.isCriticalMaximal_iff_not_exists_sSup_idealValFunc_eq_one (M : Ideal D) :
@@ -803,12 +854,14 @@ theorem Ideal.nCritSpectrum_antitone {m n : ℕ} (hmn : m ≤ n) :
     nCritSpectrum D n ⊆ nCritSpectrum D m := fun _ ⟨hM, hcrit⟩ ↦
   ⟨hM, fun I hFG hI0 hIM ↦ let ⟨N, hN, hlt⟩ := hcrit I hFG hI0 hIM
     ⟨N, hN, lt_of_le_of_lt (Nat.cast_le.mpr hmn) hlt⟩⟩
+
 /-- For every $n \in \mathbb{N}$, ${}^\omega\mathrm{Crit}(D) \subseteq {}^n\mathrm{Crit}(D)$. -/
 theorem Ideal.omegaCritSpectrum_subset_nCritSpectrum (n : ℕ) :
     omegaCritSpectrum D ⊆ nCritSpectrum D n := by
   rintro M ⟨hM, homega⟩; refine ⟨hM, fun I hFG hI0 hIM ↦ ?_⟩; by_contra! hle
   exact ENat.natCast_ne_top n (top_unique (homega I hFG hI0 hIM ▸
     sSup_le (by rintro _ ⟨N, rfl⟩; exact hle N.1 N.2)))
+
 variable (D) in
 /-- The $\omega$-critical spectrum equals $\bigcap_{n \in \mathbb{N}} {}^n\mathrm{Crit}(D)$. -/
 theorem Ideal.omegaCritSpectrum_eq_iInter : omegaCritSpectrum D = ⋂ n : ℕ, nCritSpectrum D n := by
@@ -824,10 +877,12 @@ theorem Ideal.not_isNCriticalMaximal_of_fg [IsDomain D] {n : ℕ} (hn : 1 ≤ n)
   obtain ⟨N, ⟨hN_max, _⟩, hlt⟩ := hcrit M hFG hM0 le_rfl
   exact absurd (Nat.cast_lt.mp (lt_of_lt_of_le hlt
     (localVal_le_one_of_isMaximal_of_fg hM_max hM0 hFG hN_max) : (n : ℕ∞) < (1 : ℕ))) (by omega)
+
 /-- In an integral domain $D$, no finitely generated ideal $M$ is $\omega$-critical. -/
 theorem Ideal.not_isOmegaCriticalMaximal_of_fg [IsDomain D] {M : Ideal D} (hFG : M.FG) :
     ¬ IsOmegaCriticalMaximal M :=
   fun h ↦ not_isNCriticalMaximal_of_fg le_rfl hFG (omegaCritSpectrum_subset_nCritSpectrum 1 h)
+
 /-- Any nonzero maximal ideal $M$ satisfying $M \le M^2$ is $\omega$-critical. -/
 theorem Ideal.isOmegaCriticalMaximal_of_le_sq {M : Ideal D} (hM : M ∈ maxSpectrum D)
     (hle2 : M ≤ M ^ 2) : IsOmegaCriticalMaximal M :=
@@ -915,33 +970,40 @@ theorem exists_nontrivial_isCriticalMaximalRad :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (M : Ideal R), IsCriticalMaximalRad M :=
   let ⟨R, _, _, _, _, hrad, _, _⟩ := exists_valuationRing_criticalMaximalRad_and_omegaCritical
   ⟨R, inferInstance, inferInstance, maximalIdeal R, hrad⟩
+
 /-- There exists an integral domain with an ideal that is not radical-critical. -/
 theorem exists_nontrivial_not_isCriticalMaximalRad :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (M : Ideal R), ¬ IsCriticalMaximalRad M :=
   ⟨ℤ, inferInstance, inferInstance, span {2}, not_isCriticalMaximalRad_of_fg ⟨{2}, by simp⟩⟩
+
 /-- There exists an integral domain with an $\omega$-critical maximal ideal. -/
 theorem exists_nontrivial_isOmegaCriticalMaximal :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (M : Ideal R), IsOmegaCriticalMaximal M :=
   let ⟨R, _, _, _, hM, hle2, _⟩ := exists_domain_maximal_forall_exists_sq
   ⟨R, inferInstance, inferInstance, maximalIdeal R, isOmegaCriticalMaximal_of_le_sq hM hle2⟩
+
 /-- There exists an integral domain with an ideal that is not $\omega$-critical. -/
 theorem exists_nontrivial_not_isOmegaCriticalMaximal :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (M : Ideal R), ¬ IsOmegaCriticalMaximal M :=
   ⟨ℤ, inferInstance, inferInstance, span {2}, not_isOmegaCriticalMaximal_of_fg ⟨{2}, by simp⟩⟩
+
 /-- For every $n \in \mathbb{N}$, there is an integral domain with an $n$-critical maximal ideal. -/
 theorem exists_nontrivial_isNCriticalMaximal (n : ℕ) :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (M : Ideal R), IsNCriticalMaximal n M :=
   let ⟨R, _, _, _, _, _, hn, _⟩ := exists_valuationRing_criticalMaximalRad_and_omegaCritical
   ⟨R, inferInstance, inferInstance, maximalIdeal R, hn n⟩
+
 /-- For $n \ge 1$, there exists an integral domain with an ideal that is not $n$-critical. -/
 theorem exists_nontrivial_not_isNCriticalMaximal {n : ℕ} (hn : 1 ≤ n) :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (M : Ideal R), ¬ IsNCriticalMaximal n M :=
   ⟨ℤ, inferInstance, inferInstance, span {2}, not_isNCriticalMaximal_of_fg hn ⟨{2}, by simp⟩⟩
+
 /-- There exists an integral domain with a critical maximal ideal. -/
 theorem exists_nontrivial_isCriticalMaximal :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (M : Ideal R), IsCriticalMaximal M :=
   let ⟨R, _, _, M, hM⟩ := exists_nontrivial_isNCriticalMaximal 1
   ⟨R, inferInstance, inferInstance, M, (nCritSpectrum_one_eq_critSpectrum R).subset hM⟩
+
 /-- There exists an integral domain with an ideal that is not critical. -/
 theorem exists_nontrivial_not_isCriticalMaximal :
     ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (M : Ideal R), ¬ IsCriticalMaximal M :=

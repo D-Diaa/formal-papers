@@ -459,13 +459,17 @@ theorem relabelFreeCode_encode {L : Language.{0, 0}} [ComputableLanguage L]
 
 /-- Gödel code of the conjunction `BoundedFormula.listInf` of a list of formula codes. -/
 def listInfCode (cs : List ℕ) : ℕ := cs.foldr andCode topCode
+
 @[simp] theorem listInfCode_nil : listInfCode [] = topCode := by rfl
+
 @[simp] theorem listInfCode_cons (c : ℕ) (cs : List ℕ) :
     listInfCode (c :: cs) = andCode c (listInfCode cs) := by rfl
 
 /-- Gödel code of the disjunction `BoundedFormula.listSup` of a list of formula codes. -/
 def listSupCode (cs : List ℕ) : ℕ := cs.foldr orCode falsumCode
+
 @[simp] theorem listSupCode_nil : listSupCode [] = falsumCode := by rfl
+
 @[simp] theorem listSupCode_cons (c : ℕ) (cs : List ℕ) :
     listSupCode (c :: cs) = orCode c (listSupCode cs) := by rfl
 
@@ -501,6 +505,7 @@ theorem listSupCode_encode {L : Language.{0, 0}} [ComputableLanguage L]
 
 /-- Gödel-code combinator realizing `BoundedFormula.existsTuple`. -/
 def existsTupleCode (d c : ℕ) : ℕ := exCode^[d] (relabelFormulaCode d (fun v ↦ v) c)
+
 /-- Gödel-code combinator realizing `BoundedFormula.forallTuple`. -/
 def forallTupleCode (d c : ℕ) : ℕ := allCode^[d] (relabelFormulaCode d (fun v ↦ v) c)
 
@@ -635,6 +640,7 @@ def allTupleLists (numPieces : ℕ) : ℕ → List (List ℕ)
   | m + 1 => (List.range numPieces).flatMap fun p ↦ (allTupleLists numPieces m).map (p :: ·)
 
 @[simp] theorem allTupleLists_zero (numPieces : ℕ) : allTupleLists numPieces 0 = [ [] ] := by rfl
+
 @[simp] theorem allTupleLists_succ (numPieces m : ℕ) :
     allTupleLists numPieces (m + 1) =
       (List.range numPieces).flatMap fun p ↦ (allTupleLists numPieces m).map (p :: ·) := by rfl

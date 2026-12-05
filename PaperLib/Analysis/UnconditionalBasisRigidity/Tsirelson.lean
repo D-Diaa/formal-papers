@@ -70,11 +70,14 @@ noncomputable def restrict {𝕜 : Type*} [Zero 𝕜] (E : Finset ℕ) (x : ℕ 
 
 @[simp] theorem restrict_apply {𝕜 : Type*} [Zero 𝕜] (E : Finset ℕ) (x : ℕ → 𝕜) (n : ℕ) :
     restrict E x n = if n ∈ E then x n else 0 := by rfl
+
 @[simp] theorem restrict_zero {𝕜 : Type*} [Zero 𝕜] (E : Finset ℕ) :
     restrict E (0 : ℕ → 𝕜) = 0 := by ext n; simp [restrict]
+
 @[simp] theorem restrict_add {𝕜 : Type*} [AddZeroClass 𝕜] (E : Finset ℕ) (x y : ℕ → 𝕜) :
     restrict E (x + y) = restrict E x + restrict E y := by
   ext n; simp only [restrict_apply, Pi.add_apply]; split_ifs <;> simp
+
 @[simp] theorem restrict_smul {R 𝕜 : Type*} [Zero 𝕜] [SMulZeroClass R 𝕜] (E : Finset ℕ) (c : R)
     (x : ℕ → 𝕜) : restrict E (c • x) = c • restrict E x := by
   ext n; simp only [restrict_apply, Pi.smul_apply]; split_ifs <;> simp
@@ -413,10 +416,14 @@ instance : SMul 𝕜 (TsirelsonConvexified 𝕜 p) :=
     rw [Tsirelson.convexENorm_smul]; exact ENNReal.mul_lt_top eNorm_lt_top x.mem_convex⟩⟩
 
 @[simp] theorem zero_apply (n : ℕ) : (0 : TsirelsonConvexified 𝕜 p) n = 0 := by rfl
+
 @[simp] theorem add_apply (x y : TsirelsonConvexified 𝕜 p) (n : ℕ) : (x + y) n = x n + y n := by rfl
+
 @[simp] theorem neg_apply (x : TsirelsonConvexified 𝕜 p) (n : ℕ) : (-x) n = -x n := by rfl
+
 @[simp] theorem sub_apply (x y : TsirelsonConvexified 𝕜 p) (n : ℕ) : (x - y) n = x n - y n :=
   (sub_eq_add_neg (x n) (y n)).symm
+
 @[simp] theorem smul_apply (c : 𝕜) (x : TsirelsonConvexified 𝕜 p) (n : ℕ) :
     (c • x) n = c * x n := by rfl
 

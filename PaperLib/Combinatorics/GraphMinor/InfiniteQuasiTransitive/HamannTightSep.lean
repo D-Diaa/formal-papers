@@ -5,20 +5,21 @@ public import PaperLib.Combinatorics.GraphMinor.InfiniteEnds.Rays
 public import PaperLib.Combinatorics.GraphMinor.InfiniteEnds.Tangles
 
 /-!
-# Locally Finite Rays, Thomassen–Woess Separation Finiteness, and End Separations
+# Locally Finite Rays, Separation Lattices, and Thomassen–Woess Finiteness
 
 Under standard Lean axioms, separation and end infrastructure for locally finite connected graphs:
 
 1. **Locally finite balls and rays**: finiteness of graph metric balls, König-style ray
    extraction in infinite connected graphs and infinite complement components, and realization of
    compatible `ComponentCompl` families as `SimpleGraph.GraphEnd`.
-2. **Thomassen–Woess finiteness of tight separations**: induction on separator order proving that
+2. **Separation lattice, submodularity, and automorphism action**: partial order `HLe`,
+   nesting/crossing predicates `HNest`/`SepCrosses`, meet/join operations `hInf`/`hSup`,
+   submodularity of separator cardinality, crossing double-counting, and the automorphism action
+   `hMap`.
+3. **Thomassen–Woess finiteness of tight separations**: induction on separator order proving that
    only finitely many tight separations of order at most $k$ contain a given vertex $v$, yielding
-   automatic finite crossing, finite intervals, and finite automorphism orbits under
-   quasi-transitivity.
-3. **Separation lattice, submodularity, and efficient end separations**: partial order `HLe`,
-   nesting/crossing predicates `HNest`/`SepCrosses`, submodularity of separator cardinality,
-   and automatic tightness of minimum-order end-separating separations.
+   finitely many tight separations separating two vertices, finite crossing, and finite
+   automorphism orbits under quasi-transitivity.
 -/
 
 @[expose] public section
@@ -448,11 +449,15 @@ def hInf (p q : Set V × Set V) : Set V × Set V := (p.1 ∩ q.1, p.2 ∪ q.2)
 def hSup (p q : Set V × Set V) : Set V × Set V := (p.1 ∪ q.1, p.2 ∩ q.2)
 
 @[simp] lemma hInf_fst (p q : Set V × Set V) : (hInf p q).1 = p.1 ∩ q.1 := rfl
+
 @[simp] lemma hInf_snd (p q : Set V × Set V) : (hInf p q).2 = p.2 ∪ q.2 := rfl
+
 @[simp] lemma hSup_fst (p q : Set V × Set V) : (hSup p q).1 = p.1 ∪ q.1 := rfl
+
 @[simp] lemma hSup_snd (p q : Set V × Set V) : (hSup p q).2 = p.2 ∩ q.2 := rfl
 
 lemma hInf_swap (p q : Set V × Set V) : (hInf p q).swap = hSup p.swap q.swap := rfl
+
 lemma hSup_swap (p q : Set V × Set V) : (hSup p q).swap = hInf p.swap q.swap := rfl
 
 theorem hInf_le_left (p q : Set V × Set V) : HLe (hInf p q) p :=

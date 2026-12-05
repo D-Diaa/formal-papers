@@ -407,17 +407,24 @@ lemma lt_iff {n : ℕ} {x y : StandardExample n} :
 
 @[simp, grind =] theorem atom_le_atom_iff {n : ℕ} {i j : Fin n} : atom i ≤ atom j ↔ i = j := by
   simp [le_def]
+
 @[simp, grind =] theorem coatom_le_coatom_iff {n : ℕ} {i j : Fin n} :
     coatom i ≤ coatom j ↔ i = j := by simp [le_def]
+
 @[simp, grind =] theorem atom_le_coatom_iff {n : ℕ} {i j : Fin n} : atom i ≤ coatom j ↔ i ≠ j := by
   simp [le_def, atom_ne_coatom]
+
 @[simp] theorem not_coatom_le_atom {n : ℕ} (i j : Fin n) : ¬ coatom i ≤ atom j := by
   simp [le_def, coatom_ne_atom]
+
 @[simp] theorem not_atom_lt_atom {n : ℕ} (i j : Fin n) : ¬ atom i < atom j := by simp [lt_iff]
+
 @[simp] theorem not_coatom_lt_coatom {n : ℕ} (i j : Fin n) : ¬ coatom i < coatom j := by
   simp [lt_iff]
+
 @[simp, grind =] theorem atom_lt_coatom_iff {n : ℕ} {i j : Fin n} : atom i < coatom j ↔ i ≠ j := by
   simp [lt_iff]
+
 @[simp] theorem not_coatom_lt_atom {n : ℕ} (i j : Fin n) : ¬ coatom i < atom j := by simp [lt_iff]
 
 /-- Self-duality of `Order.StandardExample n` exchanging `atom i` and `coatom i`. -/
@@ -485,18 +492,25 @@ def _root_.OrderIso.standardExampleTwo : StandardExample 2 ≃o Fin 2 ⊕ Fin 2 
 
 @[simp] lemma _root_.OrderIso.standardExampleTwo_atom_zero :
     OrderIso.standardExampleTwo (StandardExample.atom 0) = Sum.inl 0 := rfl
+
 @[simp] lemma _root_.OrderIso.standardExampleTwo_coatom_one :
     OrderIso.standardExampleTwo (StandardExample.coatom 1) = Sum.inl 1 := rfl
+
 @[simp] lemma _root_.OrderIso.standardExampleTwo_atom_one :
     OrderIso.standardExampleTwo (StandardExample.atom 1) = Sum.inr 0 := rfl
+
 @[simp] lemma _root_.OrderIso.standardExampleTwo_coatom_zero :
     OrderIso.standardExampleTwo (StandardExample.coatom 0) = Sum.inr 1 := rfl
+
 @[simp] lemma _root_.OrderIso.standardExampleTwo_symm_inl_zero :
     OrderIso.standardExampleTwo.symm (Sum.inl 0) = StandardExample.atom 0 := rfl
+
 @[simp] lemma _root_.OrderIso.standardExampleTwo_symm_inl_one :
     OrderIso.standardExampleTwo.symm (Sum.inl 1) = StandardExample.coatom 1 := rfl
+
 @[simp] lemma _root_.OrderIso.standardExampleTwo_symm_inr_zero :
     OrderIso.standardExampleTwo.symm (Sum.inr 0) = StandardExample.atom 1 := rfl
+
 @[simp] lemma _root_.OrderIso.standardExampleTwo_symm_inr_one :
     OrderIso.standardExampleTwo.symm (Sum.inr 1) = StandardExample.coatom 0 := rfl
 

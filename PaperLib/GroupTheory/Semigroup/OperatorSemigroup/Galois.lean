@@ -32,36 +32,49 @@ variable {D : Type*}
 /-- Elements of `S : Set D` fixed pointwise by every endomorphism in `H`. -/
 def fixedBy (S : Set D) (H : Set (Function.End S)) : Set D :=
   {a : D | ∃ ha : a ∈ S, ∀ σ ∈ H, σ ⟨a, ha⟩ = ⟨a, ha⟩}
+
 theorem fixedBy_def (S : Set D) (H : Set (Function.End S)) :
     fixedBy S H = {a : D | ∃ ha : a ∈ S, ∀ σ ∈ H, σ ⟨a, ha⟩ = ⟨a, ha⟩} := by rfl
+
 @[simp, grind =] theorem mem_fixedBy_iff {S : Set D} {H : Set (Function.End S)} {a : D} :
     a ∈ fixedBy S H ↔ ∃ ha : a ∈ S, ∀ σ ∈ H, σ ⟨a, ha⟩ = ⟨a, ha⟩ := by rfl
 
 /-- Elements of `K` fixed pointwise by `H : Set (Function.End S)`. -/
 def fixedIn (S K : Set D) (H : Set (Function.End S)) : Set D := K ∩ fixedBy S H
+
 theorem fixedIn_def (S K : Set D) (H : Set (Function.End S)) :
     fixedIn S K H = K ∩ fixedBy S H := by rfl
+
 @[simp, grind =] theorem mem_fixedIn_iff {S K : Set D} {H : Set (Function.End S)} {a : D} :
     a ∈ fixedIn S K H ↔ a ∈ K ∧ a ∈ fixedBy S H := by rfl
 
 /-- Elements of `S` fixed pointwise by every permutation in `H : Set (Equiv.Perm S)`. -/
 def fixedByAut (S : Set D) (H : Set (Equiv.Perm S)) : Set D := fixedBy S (permToEndHom S '' H)
+
 theorem fixedByAut_def (S : Set D) (H : Set (Equiv.Perm S)) :
     fixedByAut S H = fixedBy S (permToEndHom S '' H) := by rfl
+
 @[simp, grind =] theorem mem_fixedByAut_iff {S : Set D} {H : Set (Equiv.Perm S)} {a : D} :
     a ∈ fixedByAut S H ↔ ∃ ha : a ∈ S, ∀ e ∈ H, e ⟨a, ha⟩ = ⟨a, ha⟩ := by simp [fixedByAut_def]
 
 theorem fixedBy_subset (S : Set D) (H : Set (Function.End S)) : fixedBy S H ⊆ S := fun _ h ↦ h.1
+
 theorem fixedIn_subset_left (S K : Set D) (H : Set (Function.End S)) : fixedIn S K H ⊆ K :=
   Set.inter_subset_left
+
 theorem fixedIn_subset_right (S K : Set D) (H : Set (Function.End S)) : fixedIn S K H ⊆ S :=
   Set.inter_subset_right.trans (fixedBy_subset S H)
+
 theorem fixedByAut_subset (S : Set D) (H : Set (Equiv.Perm S)) : fixedByAut S H ⊆ S :=
   fixedBy_subset S _
+
 @[simp] theorem fixedBy_empty (S : Set D) : fixedBy S ∅ = S := by ext a; simp
+
 @[simp] theorem fixedByAut_empty (S : Set D) : fixedByAut S ∅ = S := by ext a; simp
+
 theorem fixedBy_anti (S : Set D) {H₁ H₂ : Set (Function.End S)} (h : H₁ ⊆ H₂) :
     fixedBy S H₂ ⊆ fixedBy S H₁ := fun _ ⟨ha, hx⟩ ↦ ⟨ha, fun σ hσ ↦ hx σ (h hσ)⟩
+
 theorem fixedByAut_anti (S : Set D) {H₁ H₂ : Set (Equiv.Perm S)} (h : H₁ ⊆ H₂) :
     fixedByAut S H₂ ⊆ fixedByAut S H₁ := fixedBy_anti S (Set.image_mono h)
 
@@ -70,13 +83,16 @@ theorem fixedBy_iUnion (S : Set D) {ι : Sort*} (H : ι → Set (Function.End S)
   ext a; simp only [mem_fixedBy_iff, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_iInter]
   exact ⟨fun ⟨ha, h⟩ ↦ ⟨ha, fun i ↦ ⟨ha, fun σ hσ ↦ h σ ⟨i, hσ⟩⟩⟩,
     fun ⟨ha, h⟩ ↦ ⟨ha, fun σ ⟨i, hσ⟩ ↦ (h i).2 σ hσ⟩⟩
+
 theorem fixedBy_iUnion_nonempty (S : Set D) {ι : Sort*} [Nonempty ι]
     (H : ι → Set (Function.End S)) : fixedBy S (⋃ i, H i) = ⋂ i, fixedBy S (H i) := by
   rw [fixedBy_iUnion]; obtain ⟨i₀⟩ := ‹Nonempty ι›
   exact Set.inter_eq_right.2 ((Set.iInter_subset _ i₀).trans (fixedBy_subset S (H i₀)))
+
 theorem fixedByAut_iUnion (S : Set D) {ι : Sort*} (H : ι → Set (Equiv.Perm S)) :
     fixedByAut S (⋃ i, H i) = S ∩ ⋂ i, fixedByAut S (H i) := by
   rw [fixedByAut_def, Set.image_iUnion, fixedBy_iUnion]; rfl
+
 theorem fixedByAut_iUnion_nonempty (S : Set D) {ι : Sort*} [Nonempty ι]
     (H : ι → Set (Equiv.Perm S)) : fixedByAut S (⋃ i, H i) = ⋂ i, fixedByAut S (H i) := by
   rw [fixedByAut_iUnion]; obtain ⟨i₀⟩ := ‹Nonempty ι›
@@ -89,15 +105,19 @@ theorem fixedBy_isQuasiTSpace (hS : T.IsTSpace S) {H : Set (Function.End S)}
   rw [isQuasiTSpace_iff]; rintro f hf a ⟨ha, hfix⟩
   refine ⟨hS.apply_mem ha hf, fun σ hσ ↦ Subtype.ext ?_⟩
   have hc := (mem_endSubmonoid_iff hS).1 (hH hσ) f hf ⟨a, ha⟩; rwa [hfix σ hσ] at hc
+
 theorem fixedBy_isTSpace_of_id_mem (hS : T.IsTSpace S) {H : Set (Function.End S)}
     (hH : H ⊆ T.endSubmonoid hS) (hid : id ∈ T) : T.IsTSpace (fixedBy S H) :=
   (fixedBy_isQuasiTSpace hS hH).isTSpace_of_id_mem hid
+
 theorem fixedBy_isTSpace_of_subset_tSpan (hS : T.IsTSpace S) {H : Set (Function.End S)}
     (hH : H ⊆ T.endSubmonoid hS) (hsub : fixedBy S H ⊆ T.tSpan (fixedBy S H)) :
     T.IsTSpace (fixedBy S H) := (fixedBy_isQuasiTSpace hS hH).isTSpace_of_subset_tSpan hsub
+
 theorem fixedByAut_isQuasiTSpace (hS : T.IsTSpace S) {H : Set (Equiv.Perm S)}
     (hH : H ⊆ T.autSubgroup hS) : T.IsQuasiTSpace (fixedByAut S H) :=
   fixedBy_isQuasiTSpace hS fun _ ⟨_, he, hEq⟩ ↦ hEq ▸ mem_endSubmonoid_of_mem_autSubgroup (hH he)
+
 theorem fixedByAut_isTSpace_of_id_mem (hS : T.IsTSpace S) {H : Set (Equiv.Perm S)}
     (hH : H ⊆ T.autSubgroup hS) (hid : id ∈ T) : T.IsTSpace (fixedByAut S H) :=
   (fixedByAut_isQuasiTSpace hS hH).isTSpace_of_id_mem hid
@@ -110,9 +130,11 @@ def galoisSubmonoid (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (K
   one_mem' := ⟨(T.endSubmonoid hS).one_mem, fun _ _ _ ↦ rfl⟩
   mul_mem' {σ τ} hσ hτ := ⟨(T.endSubmonoid hS).mul_mem hσ.1 hτ.1, fun a ha haK ↦ by
     change σ (τ ⟨a, ha⟩) = ⟨a, ha⟩; rw [hτ.2 a ha haK, hσ.2 a ha haK]⟩
+
 theorem galoisSubmonoid_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (K : Set D) : (T.galoisSubmonoid hS K : Set (Function.End S)) =
       {σ | σ ∈ T.endSubmonoid hS ∧ ∀ a (ha : a ∈ S), a ∈ K → σ ⟨a, ha⟩ = ⟨a, ha⟩} := by rfl
+
 @[simp, grind =] theorem mem_galoisSubmonoid_iff {T : OperatorSemigroup D} {S : Set D}
     (hS : T.IsTSpace S) {K : Set D} {σ : Function.End S} : σ ∈ T.galoisSubmonoid hS K ↔
       σ ∈ T.endSubmonoid hS ∧ ∀ a (ha : a ∈ S), a ∈ K → σ ⟨a, ha⟩ = ⟨a, ha⟩ := by rfl
@@ -128,9 +150,11 @@ def galoisSubgroup (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (K 
     refine ⟨mem_endSubmonoid_of_mem_autSubgroup ((T.autSubgroup hS).inv_mem heAut), fun a ha hk ↦
       by rw [permToEndHom_apply]
          exact e.symm_apply_eq.mpr ((permToEndHom_apply S e ⟨a, ha⟩ ▸ he.2 a ha hk).symm)⟩
+
 theorem galoisSubgroup_toSubmonoid (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (K : Set D) :
     (T.galoisSubgroup hS K).toSubmonoid = (T.galoisSubmonoid hS K).comap (permToEndHom S) := by rfl
+
 @[simp, grind =] theorem mem_galoisSubgroup_iff {T : OperatorSemigroup D} {S : Set D}
     (hS : T.IsTSpace S) {K : Set D} {e : Equiv.Perm S} : e ∈ T.galoisSubgroup hS K ↔
       e ∈ T.autSubgroup hS ∧ ∀ a (ha : a ∈ S), a ∈ K → e ⟨a, ha⟩ = ⟨a, ha⟩ := by
@@ -140,11 +164,14 @@ theorem galoisSubgroup_toSubmonoid (T : OperatorSemigroup D) {S : Set D} (hS : T
 
 theorem galoisSubmonoid_le_endSubmonoid (T : OperatorSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (K : Set D) : T.galoisSubmonoid hS K ≤ T.endSubmonoid hS := fun _ h ↦ h.1
+
 theorem galoisSubgroup_le_autSubgroup (T : OperatorSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (K : Set D) : T.galoisSubgroup hS K ≤ T.autSubgroup hS :=
   fun _ he ↦ ((mem_galoisSubgroup_iff hS).1 he).1
+
 @[simp] theorem galoisSubmonoid_empty (T : OperatorSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) : T.galoisSubmonoid hS ∅ = T.endSubmonoid hS := by ext σ; simp
+
 @[simp] theorem galoisSubgroup_empty (T : OperatorSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) : T.galoisSubgroup hS ∅ = T.autSubgroup hS := by ext e; simp
 
@@ -153,35 +180,44 @@ variable {T : OperatorSemigroup D} {S : Set D}
 theorem subset_fixedBy_galoisSubmonoid (hS : T.IsTSpace S) {K : Set D} (hKS : K ⊆ S) :
     K ⊆ fixedBy S (T.galoisSubmonoid hS K : Set (Function.End S)) :=
   fun a ha ↦ ⟨hKS ha, fun _ hσ ↦ hσ.2 a (hKS ha) ha⟩
+
 theorem subset_fixedByAut_galoisSubgroup (hS : T.IsTSpace S) {K : Set D} (hKS : K ⊆ S) :
     K ⊆ fixedByAut S (T.galoisSubgroup hS K : Set (Equiv.Perm S)) :=
   fun _ ha ↦ mem_fixedByAut_iff.2 ⟨hKS ha, fun _ he ↦ ((mem_galoisSubgroup_iff hS).1 he).2 _ _ ha⟩
+
 theorem subset_galoisSubmonoid_fixedBy (hS : T.IsTSpace S) {H : Set (Function.End S)}
     (hH : H ⊆ T.endSubmonoid hS) :
     H ⊆ (T.galoisSubmonoid hS (fixedBy S H) : Set (Function.End S)) :=
   fun σ hσ ↦ ⟨hH hσ, fun _ _ ⟨_, hfix⟩ ↦ hfix σ hσ⟩
+
 theorem subset_galoisSubgroup_fixedByAut (hS : T.IsTSpace S) {H : Set (Equiv.Perm S)}
     (hH : H ⊆ T.autSubgroup hS) :
     H ⊆ (T.galoisSubgroup hS (fixedByAut S H) : Set (Equiv.Perm S)) := fun e he ↦
   (mem_galoisSubgroup_iff hS).2 ⟨hH he, fun _ _ hfix ↦ (mem_fixedByAut_iff.1 hfix).2 e he⟩
+
 theorem galoisSubmonoid_anti (hS : T.IsTSpace S) {K₁ K₂ : Set D} (h : K₁ ⊆ K₂) :
     T.galoisSubmonoid hS K₂ ≤ T.galoisSubmonoid hS K₁ :=
   fun _ hσ ↦ ⟨hσ.1, fun a ha ha₁ ↦ hσ.2 a ha (h ha₁)⟩
+
 theorem galoisSubgroup_anti (hS : T.IsTSpace S) {K₁ K₂ : Set D} (h : K₁ ⊆ K₂) :
     T.galoisSubgroup hS K₂ ≤ T.galoisSubgroup hS K₁ := by
   intro e he; rw [mem_galoisSubgroup_iff] at he ⊢; exact ⟨he.1, fun a ha ha₁ ↦ he.2 a ha (h ha₁)⟩
+
 theorem galoisSubmonoid_iUnion (hS : T.IsTSpace S) {ι : Sort*} (K : ι → Set D) :
     T.galoisSubmonoid hS (⋃ i, K i) = T.endSubmonoid hS ⊓ ⨅ i, T.galoisSubmonoid hS (K i) := by
   ext σ; simp only [mem_galoisSubmonoid_iff, Set.mem_iUnion, Submonoid.mem_inf, Submonoid.mem_iInf]
   exact ⟨fun ⟨hσ, h⟩ ↦ ⟨hσ, fun i ↦ ⟨hσ, fun a ha hk ↦ h a ha ⟨i, hk⟩⟩⟩,
     fun ⟨hσ, h⟩ ↦ ⟨hσ, fun a ha ⟨i, hk⟩ ↦ (h i).2 a ha hk⟩⟩
+
 theorem galoisSubmonoid_iUnion_nonempty (hS : T.IsTSpace S) {ι : Sort*} [Nonempty ι]
     (K : ι → Set D) : T.galoisSubmonoid hS (⋃ i, K i) = ⨅ i, T.galoisSubmonoid hS (K i) := by
   rw [galoisSubmonoid_iUnion]; obtain ⟨i₀⟩ := ‹Nonempty ι›
   exact inf_eq_right.2 ((iInf_le _ i₀).trans (T.galoisSubmonoid_le_endSubmonoid hS (K i₀)))
+
 theorem iInter_coe_galoisSubmonoid (hS : T.IsTSpace S) {ι : Sort*} [Nonempty ι] (K : ι → Set D) :
     (⋂ i, (T.galoisSubmonoid hS (K i) : Set (Function.End S))) =
       T.galoisSubmonoid hS (⋃ i, K i) := by rw [galoisSubmonoid_iUnion_nonempty, Submonoid.coe_iInf]
+
 theorem iInf_galoisSubmonoid (hS : T.IsTSpace S) {ι : Sort*} (K : ι → Set D) :
     (T.galoisSubmonoid hS (⋃ i, K i)).comap (T.endSubmonoid hS).subtype =
       ⨅ i, (T.galoisSubmonoid hS (K i)).comap (T.endSubmonoid hS).subtype := by
@@ -189,18 +225,22 @@ theorem iInf_galoisSubmonoid (hS : T.IsTSpace S) {ι : Sort*} (K : ι → Set D)
     Set.mem_iUnion, Submonoid.mem_iInf]
   exact ⟨fun ⟨_, h⟩ i ↦ ⟨σ.2, fun a ha hk ↦ h a ha ⟨i, hk⟩⟩,
     fun h ↦ ⟨σ.2, fun a ha ⟨i, hk⟩ ↦ (h i).2 a ha hk⟩⟩
+
 theorem galoisSubgroup_iUnion (hS : T.IsTSpace S) {ι : Sort*} (K : ι → Set D) :
     T.galoisSubgroup hS (⋃ i, K i) = T.autSubgroup hS ⊓ ⨅ i, T.galoisSubgroup hS (K i) := by
   ext e; simp only [mem_galoisSubgroup_iff, Set.mem_iUnion, Subgroup.mem_inf, Subgroup.mem_iInf]
   exact ⟨fun ⟨he, h⟩ ↦ ⟨he, fun i ↦ ⟨he, fun a ha hk ↦ h a ha ⟨i, hk⟩⟩⟩,
     fun ⟨he, h⟩ ↦ ⟨he, fun a ha ⟨i, hk⟩ ↦ (h i).2 a ha hk⟩⟩
+
 theorem galoisSubgroup_iUnion_nonempty (hS : T.IsTSpace S) {ι : Sort*} [Nonempty ι]
     (K : ι → Set D) : T.galoisSubgroup hS (⋃ i, K i) = ⨅ i, T.galoisSubgroup hS (K i) := by
   rw [galoisSubgroup_iUnion]; obtain ⟨i₀⟩ := ‹Nonempty ι›
   exact inf_eq_right.2 ((iInf_le _ i₀).trans (T.galoisSubgroup_le_autSubgroup hS (K i₀)))
+
 theorem iInter_coe_galoisSubgroup (hS : T.IsTSpace S) {ι : Sort*} [Nonempty ι] (K : ι → Set D) :
     (⋂ i, (T.galoisSubgroup hS (K i) : Set (Equiv.Perm S))) =
       T.galoisSubgroup hS (⋃ i, K i) := by rw [galoisSubgroup_iUnion_nonempty, Subgroup.coe_iInf]
+
 theorem iInf_galoisSubgroup (hS : T.IsTSpace S) {ι : Sort*} (K : ι → Set D) :
     (T.galoisSubgroup hS (⋃ i, K i)).comap (T.autSubgroup hS).subtype =
       ⨅ i, (T.galoisSubgroup hS (K i)).comap (T.autSubgroup hS).subtype := by
@@ -208,9 +248,11 @@ theorem iInf_galoisSubgroup (hS : T.IsTSpace S) {ι : Sort*} (K : ι → Set D) 
     Set.mem_iUnion, Subgroup.mem_iInf]
   exact ⟨fun ⟨_, h⟩ i ↦ ⟨e.2, fun a ha hk ↦ h a ha ⟨i, hk⟩⟩,
     fun h ↦ ⟨e.2, fun a ha ⟨i, hk⟩ ↦ (h i).2 a ha hk⟩⟩
+
 theorem closure_le_endSubmonoid (hS : T.IsTSpace S) {X : Set (Function.End S)}
     (hX : X ⊆ T.endSubmonoid hS) : Submonoid.closure X ≤ T.endSubmonoid hS :=
   Submonoid.closure_le.2 hX
+
 theorem closure_le_autSubgroup (hS : T.IsTSpace S) {X : Set (Equiv.Perm S)}
     (hX : X ⊆ T.autSubgroup hS) : Subgroup.closure X ≤ T.autSubgroup hS :=
   (Subgroup.closure_le (T.autSubgroup hS)).2 hX
@@ -277,19 +319,30 @@ variable {T : OperatorSemigroup D} {S : Set D} {hS : T.IsQuasiTSpace S}
 
 instance instSetLike : SetLike (T.SubTSpace hS) D where
   coe := SubTSpace.carrier; coe_injective := fun ⟨_, _, _⟩ ⟨_, _, _⟩ h ↦ by congr!
+
 instance instPartialOrder : PartialOrder (T.SubTSpace hS) := .ofSetLike (T.SubTSpace hS)
+
 @[simp] theorem mem_carrier {K : T.SubTSpace hS} {a : D} : a ∈ K.carrier ↔ a ∈ K := by rfl
+
 theorem coe_carrier (K : T.SubTSpace hS) : (K : Set D) = K.carrier := by rfl
+
 @[simp] theorem mem_mk {s : Set D} {hq hs} {a : D} :
     a ∈ (mk s hq hs : T.SubTSpace hS) ↔ a ∈ s := by rfl
+
 @[simp, norm_cast] theorem coe_mk {s : Set D} {hq hs} :
     ((mk s hq hs : T.SubTSpace hS) : Set D) = s := by rfl
+
 @[ext] theorem ext {K₁ K₂ : T.SubTSpace hS} (h : ∀ a, a ∈ K₁ ↔ a ∈ K₂) : K₁ = K₂ := SetLike.ext h
+
 theorem ext' {K₁ K₂ : T.SubTSpace hS} (h : (K₁ : Set D) = K₂) : K₁ = K₂ := SetLike.ext' h
+
 theorem le_def {K₁ K₂ : T.SubTSpace hS} : K₁ ≤ K₂ ↔ (K₁ : Set D) ⊆ K₂ :=
   SetLike.coe_subset_coe.symm
+
 theorem isQuasiTSpace (K : T.SubTSpace hS) : T.IsQuasiTSpace (K : Set D) := K.isQuasiTSpace'
+
 theorem subset (K : T.SubTSpace hS) : (K : Set D) ⊆ S := K.subset'
+
 theorem isQuasiTSpace_inter {A B : Set D} (hA : T.IsQuasiTSpace A) (hB : T.IsQuasiTSpace B) :
     T.IsQuasiTSpace (A ∩ B) :=
   isQuasiTSpace_iff.2 fun _ hf _ ha ↦ ⟨hA.apply_mem ha.1 hf, hB.apply_mem ha.2 hf⟩
@@ -324,22 +377,30 @@ instance instCompleteLattice : CompleteLattice (T.SubTSpace hS) where
 
 @[simp, grind =] theorem coe_inf (K₁ K₂ : T.SubTSpace hS) :
     ((K₁ ⊓ K₂ : T.SubTSpace hS) : Set D) = (K₁ : Set D) ∩ K₂ := by rfl
+
 @[simp, grind =] theorem coe_sup (K₁ K₂ : T.SubTSpace hS) :
     ((K₁ ⊔ K₂ : T.SubTSpace hS) : Set D) = (K₁ : Set D) ∪ K₂ := by rfl
+
 @[simp, grind =] theorem coe_bot (T : OperatorSemigroup D) {S : Set D}
     (hS : T.IsQuasiTSpace S) : ((⊥ : T.SubTSpace hS) : Set D) = ∅ := by rfl
+
 @[simp, grind =] theorem coe_top (T : OperatorSemigroup D) {S : Set D}
     (hS : T.IsQuasiTSpace S) : ((⊤ : T.SubTSpace hS) : Set D) = S := by rfl
+
 @[simp, grind =] theorem coe_sSup (𝒞 : Set (T.SubTSpace hS)) :
     ((sSup 𝒞 : T.SubTSpace hS) : Set D) = ⋃ K ∈ 𝒞, (K : Set D) := by rfl
+
 @[simp, grind =] theorem coe_sInf (𝒞 : Set (T.SubTSpace hS)) :
     ((sInf 𝒞 : T.SubTSpace hS) : Set D) = S ∩ ⋂ K ∈ 𝒞, (K : Set D) := by rfl
+
 theorem coe_iSup {ι : Sort*} (K : ι → T.SubTSpace hS) :
     ((⨆ i, K i : T.SubTSpace hS) : Set D) = ⋃ i, (K i : Set D) := by
   rw [iSup, coe_sSup, Set.biUnion_range]
+
 theorem coe_iInf {ι : Sort*} (K : ι → T.SubTSpace hS) :
     ((⨅ i, K i : T.SubTSpace hS) : Set D) = S ∩ ⋂ i, (K i : Set D) := by
   rw [iInf, coe_sInf, Set.biInter_range]
+
 theorem coe_iInf_nonempty {ι : Sort*} [Nonempty ι] (K : ι → T.SubTSpace hS) :
     ((⨅ i, K i : T.SubTSpace hS) : Set D) = ⋂ i, (K i : Set D) := by
   rw [coe_iInf]; obtain ⟨i₀⟩ := ‹Nonempty ι›
@@ -355,6 +416,7 @@ theorem endSubmonoid_iInf_map (hS : T.IsTSpace S) {ι : Sort*} [Nonempty ι]
   refine ⟨fun ⟨τ, hτ, hEq⟩ i ↦ ⟨τ, hτ i, hEq⟩, fun h ↦ ?_⟩
   obtain ⟨i₀⟩ := ‹Nonempty ι›; rcases h i₀ with ⟨τ, _, rfl⟩
   exact ⟨τ, fun i ↦ by rcases h i with ⟨_, hτ', hEq⟩; exact Subtype.ext hEq ▸ hτ', rfl⟩
+
 theorem autSubgroup_iInf_map (hS : T.IsTSpace S) {ι : Sort*} [Nonempty ι]
     (H : ι → Subgroup ↥(T.autSubgroup hS)) :
     (⨅ i, H i).map (T.autSubgroup hS).subtype = ⨅ i, (H i).map (T.autSubgroup hS).subtype := by
@@ -362,11 +424,13 @@ theorem autSubgroup_iInf_map (hS : T.IsTSpace S) {ι : Sort*} [Nonempty ι]
   refine ⟨fun ⟨g, hg, hEq⟩ i ↦ ⟨g, hg i, hEq⟩, fun h ↦ ?_⟩
   obtain ⟨i₀⟩ := ‹Nonempty ι›; rcases h i₀ with ⟨g, _, rfl⟩
   exact ⟨g, fun i ↦ by rcases h i with ⟨_, hg', hEq⟩; exact Subtype.ext hEq ▸ hg', rfl⟩
+
 theorem autSubgroup_iSup_toSubmonoid (hS : T.IsTSpace S) {ι : Sort*}
     (H : ι → Subgroup ↥(T.autSubgroup hS)) : (⨆ i, H i).toSubmonoid = ⨆ i, (H i).toSubmonoid := by
   rw [Subgroup.iSup_eq_closure, Submonoid.iSup_eq_closure]
   refine subgroup_closure_toSubmonoid_of_inv fun g hg ↦ ?_
   rw [Set.mem_iUnion] at hg ⊢; rcases hg with ⟨i, hi⟩; exact ⟨i, (H i).inv_mem hi⟩
+
 theorem autSubgroup_sup_toSubmonoid (hS : T.IsTSpace S) (H₁ H₂ : Subgroup ↥(T.autSubgroup hS)) :
     (H₁ ⊔ H₂).toSubmonoid = H₁.toSubmonoid ⊔ H₂.toSubmonoid := by
   simpa [iSup_bool_eq] using autSubgroup_iSup_toSubmonoid hS (Bool.rec H₂ H₁)
@@ -382,13 +446,16 @@ variable {D : Type*}
 /-- Intermediate subsets of `S` containing `B` fixed by their Galois submonoid. -/
 def intEnd (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) : Set (Set D) :=
   {K | B ⊆ K ∧ K ⊆ S ∧ fixedBy S (T.galoisSubmonoid hS K : Set (Function.End S)) = K}
+
 /-- Intermediate subsets of `S` containing `B` fixed by their Galois subgroup. -/
 def intAut (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) : Set (Set D) :=
   {K | B ⊆ K ∧ K ⊆ S ∧ fixedByAut S (T.galoisSubgroup hS K : Set (Equiv.Perm S)) = K}
+
 /-- Galois-closed submonoids of `T.endSubmonoid hS` fixing `B` pointwise. -/
 def gSMn (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Submonoid (Function.End S)) :=
   {M | M ≤ T.endSubmonoid hS ∧ B ⊆ fixedBy S M ∧ T.galoisSubmonoid hS (fixedBy S M) = M}
+
 /-- Galois-closed subgroups of `T.autSubgroup hS` fixing `B` pointwise. -/
 def gSGr (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Subgroup (Equiv.Perm S)) :=
@@ -398,14 +465,17 @@ theorem intEnd_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B 
     T.intEnd hS B =
       {K | B ⊆ K ∧ K ⊆ S ∧ fixedBy S (T.galoisSubmonoid hS K : Set (Function.End S)) = K} :=
   by rfl
+
 theorem intAut_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.intAut hS B =
       {K | B ⊆ K ∧ K ⊆ S ∧ fixedByAut S (T.galoisSubgroup hS K : Set (Equiv.Perm S)) = K} :=
   by rfl
+
 theorem gSMn_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.gSMn hS B =
       {M | M ≤ T.endSubmonoid hS ∧ B ⊆ fixedBy S M ∧ T.galoisSubmonoid hS (fixedBy S M) = M} :=
   by rfl
+
 theorem gSGr_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.gSGr hS B =
       {G | G ≤ T.autSubgroup hS ∧ B ⊆ fixedByAut S G ∧ T.galoisSubgroup hS (fixedByAut S G) = G} :=
@@ -415,11 +485,14 @@ section CorrProps
 variable {T : OperatorSemigroup D} {S : Set D}
 @[simp, grind =] theorem mem_intEnd_iff (hS : T.IsTSpace S) {B K : Set D} : K ∈ T.intEnd hS B ↔
     B ⊆ K ∧ K ⊆ S ∧ fixedBy S (T.galoisSubmonoid hS K : Set (Function.End S)) = K := by rfl
+
 @[simp, grind =] theorem mem_intAut_iff (hS : T.IsTSpace S) {B K : Set D} : K ∈ T.intAut hS B ↔
     B ⊆ K ∧ K ⊆ S ∧ fixedByAut S (T.galoisSubgroup hS K : Set (Equiv.Perm S)) = K := by rfl
+
 @[simp, grind =] theorem mem_gSMn_iff (hS : T.IsTSpace S) {B : Set D}
     {M : Submonoid (Function.End S)} : M ∈ T.gSMn hS B ↔
       M ≤ T.endSubmonoid hS ∧ B ⊆ fixedBy S M ∧ T.galoisSubmonoid hS (fixedBy S M) = M := by rfl
+
 @[simp, grind =] theorem mem_gSGr_iff (hS : T.IsTSpace S) {B : Set D}
     {G : Subgroup (Equiv.Perm S)} : G ∈ T.gSGr hS B ↔
       G ≤ T.autSubgroup hS ∧ B ⊆ fixedByAut S G ∧ T.galoisSubgroup hS (fixedByAut S G) = G := by rfl
@@ -431,6 +504,7 @@ theorem mem_intEnd_iff_exists (hS : T.IsTSpace S) {B K : Set D} : K ∈ T.intEnd
       exact ⟨hBK, fixedBy_subset S _, Set.Subset.antisymm
         (fixedBy_anti S (subset_galoisSubmonoid_fixedBy hS hM))
         (subset_fixedBy_galoisSubmonoid hS (fixedBy_subset S _))⟩⟩
+
 theorem mem_intAut_iff_exists (hS : T.IsTSpace S) {B K : Set D} : K ∈ T.intAut hS B ↔
     ∃ G : Subgroup (Equiv.Perm S), G ≤ T.autSubgroup hS ∧ B ⊆ K ∧ fixedByAut S G = K :=
   ⟨fun ⟨hBK, _, h⟩ ↦ ⟨T.galoisSubgroup hS K, T.galoisSubgroup_le_autSubgroup hS K, hBK, h⟩,
@@ -438,6 +512,7 @@ theorem mem_intAut_iff_exists (hS : T.IsTSpace S) {B K : Set D} : K ∈ T.intAut
       exact ⟨hBK, fixedByAut_subset S _, Set.Subset.antisymm
         (fixedByAut_anti S (subset_galoisSubgroup_fixedByAut hS hG))
         (subset_fixedByAut_galoisSubgroup hS (fixedByAut_subset S _))⟩⟩
+
 theorem mem_gSMn_iff_exists (hS : T.IsTSpace S) {B : Set D} {M : Submonoid (Function.End S)} :
     M ∈ T.gSMn hS B ↔ ∃ K : Set D, B ⊆ K ∧ K ⊆ S ∧ T.galoisSubmonoid hS K = M :=
   ⟨fun ⟨_, hBM, hEq⟩ ↦ ⟨fixedBy S M, hBM, fixedBy_subset S _, hEq⟩,
@@ -446,6 +521,7 @@ theorem mem_gSMn_iff_exists (hS : T.IsTSpace S) {B : Set D} {M : Submonoid (Func
         hBK.trans (subset_fixedBy_galoisSubmonoid hS hKS),
         le_antisymm (T.galoisSubmonoid_anti hS (subset_fixedBy_galoisSubmonoid hS hKS))
           (subset_galoisSubmonoid_fixedBy hS (T.galoisSubmonoid_le_endSubmonoid hS K))⟩⟩
+
 theorem mem_gSGr_iff_exists (hS : T.IsTSpace S) {B : Set D} {G : Subgroup (Equiv.Perm S)} :
     G ∈ T.gSGr hS B ↔ ∃ K : Set D, B ⊆ K ∧ K ⊆ S ∧ T.galoisSubgroup hS K = G :=
   ⟨fun ⟨_, hBG, hEq⟩ ↦ ⟨fixedByAut S G, hBG, fixedByAut_subset S _, hEq⟩,
@@ -458,9 +534,11 @@ theorem mem_gSGr_iff_exists (hS : T.IsTSpace S) {B : Set D} {G : Subgroup (Equiv
 theorem self_mem_intEnd (hS : T.IsTSpace S) {B : Set D} (hB : B ⊆ S) : S ∈ T.intEnd hS B :=
   ⟨hB, Set.Subset.rfl, Set.Subset.antisymm (fixedBy_subset S _)
     (subset_fixedBy_galoisSubmonoid hS Set.Subset.rfl)⟩
+
 theorem self_mem_intAut (hS : T.IsTSpace S) {B : Set D} (hB : B ⊆ S) : S ∈ T.intAut hS B :=
   ⟨hB, Set.Subset.rfl, Set.Subset.antisymm (fixedByAut_subset S _)
     (subset_fixedByAut_galoisSubgroup hS Set.Subset.rfl)⟩
+
 theorem sInter_mem_intEnd (hS : T.IsTSpace S) {B : Set D} {𝒞 : Set (Set D)} (hne : 𝒞.Nonempty)
     (h𝒞 : ∀ K ∈ 𝒞, K ∈ T.intEnd hS B) : ⋂₀ 𝒞 ∈ T.intEnd hS B := by
   rcases hne with ⟨K₀, hK₀⟩
@@ -469,10 +547,12 @@ theorem sInter_mem_intEnd (hS : T.IsTSpace S) {B : Set D} {𝒞 : Set (Set D)} (
     (subset_fixedBy_galoisSubmonoid hS hsub)⟩
   have h := fixedBy_anti S (T.galoisSubmonoid_anti hS (Set.sInter_subset_of_mem hK)) ha
   rwa [(h𝒞 K hK).2.2] at h
+
 theorem iInter_mem_intEnd (hS : T.IsTSpace S) {B : Set D} {ι : Sort*} [Nonempty ι]
     {K : ι → Set D} (hK : ∀ i, K i ∈ T.intEnd hS B) : (⋂ i, K i) ∈ T.intEnd hS B := by
   rw [← Set.sInter_range]; exact sInter_mem_intEnd hS (Set.range_nonempty K)
     (Set.forall_mem_range.2 hK)
+
 theorem sInter_mem_intAut (hS : T.IsTSpace S) {B : Set D} {𝒞 : Set (Set D)} (hne : 𝒞.Nonempty)
     (h𝒞 : ∀ K ∈ 𝒞, K ∈ T.intAut hS B) : ⋂₀ 𝒞 ∈ T.intAut hS B := by
   rcases hne with ⟨K₀, hK₀⟩
@@ -481,16 +561,20 @@ theorem sInter_mem_intAut (hS : T.IsTSpace S) {B : Set D} {𝒞 : Set (Set D)} (
     (subset_fixedByAut_galoisSubgroup hS hsub)⟩
   have h := fixedByAut_anti S (T.galoisSubgroup_anti hS (Set.sInter_subset_of_mem hK)) ha
   rwa [(h𝒞 K hK).2.2] at h
+
 theorem iInter_mem_intAut (hS : T.IsTSpace S) {B : Set D} {ι : Sort*} [Nonempty ι]
     {K : ι → Set D} (hK : ∀ i, K i ∈ T.intAut hS B) : (⋂ i, K i) ∈ T.intAut hS B := by
   rw [← Set.sInter_range]; exact sInter_mem_intAut hS (Set.range_nonempty K)
     (Set.forall_mem_range.2 hK)
+
 theorem galoisSubmonoid_mem_gSMn (hS : T.IsTSpace S) {B : Set D} (hB : B ⊆ S) :
     T.galoisSubmonoid hS B ∈ T.gSMn hS B :=
   (mem_gSMn_iff_exists hS).2 ⟨B, Set.Subset.rfl, hB, rfl⟩
+
 theorem le_galoisSubmonoid_of_mem_gSMn (hS : T.IsTSpace S) {B : Set D}
     {M : Submonoid (Function.End S)} (hM : M ∈ T.gSMn hS B) : M ≤ T.galoisSubmonoid hS B := by
   rw [← hM.2.2]; exact T.galoisSubmonoid_anti hS hM.2.1
+
 theorem sInf_mem_gSMn (hS : T.IsTSpace S) {B : Set D} {𝒞 : Set (Submonoid (Function.End S))}
     (hne : 𝒞.Nonempty) (h𝒞 : ∀ M ∈ 𝒞, M ∈ T.gSMn hS B) : sInf 𝒞 ∈ T.gSMn hS B := by
   rcases hne with ⟨M₀, hM₀⟩
@@ -501,16 +585,20 @@ theorem sInf_mem_gSMn (hS : T.IsTSpace S) {B : Set D} {𝒞 : Set (Submonoid (Fu
   have h := T.galoisSubmonoid_anti hS
     (fixedBy_anti S (SetLike.coe_subset_coe.2 (_root_.sInf_le hM)))
   rwa [(h𝒞 M hM).2.2] at h
+
 theorem iInf_mem_gSMn (hS : T.IsTSpace S) {B : Set D} {ι : Sort*} [Nonempty ι]
     {M : ι → Submonoid (Function.End S)} (hM : ∀ i, M i ∈ T.gSMn hS B) :
     (⨅ i, M i) ∈ T.gSMn hS B := by
   rw [iInf]; exact sInf_mem_gSMn hS (Set.range_nonempty M) (Set.forall_mem_range.2 hM)
+
 theorem galoisSubgroup_mem_gSGr (hS : T.IsTSpace S) {B : Set D} (hB : B ⊆ S) :
     T.galoisSubgroup hS B ∈ T.gSGr hS B :=
   (mem_gSGr_iff_exists hS).2 ⟨B, Set.Subset.rfl, hB, rfl⟩
+
 theorem le_galoisSubgroup_of_mem_gSGr (hS : T.IsTSpace S) {B : Set D}
     {G : Subgroup (Equiv.Perm S)} (hG : G ∈ T.gSGr hS B) : G ≤ T.galoisSubgroup hS B := by
   rw [← hG.2.2]; exact T.galoisSubgroup_anti hS hG.2.1
+
 theorem sInf_mem_gSGr (hS : T.IsTSpace S) {B : Set D} {𝒞 : Set (Subgroup (Equiv.Perm S))}
     (hne : 𝒞.Nonempty) (h𝒞 : ∀ G ∈ 𝒞, G ∈ T.gSGr hS B) : sInf 𝒞 ∈ T.gSGr hS B := by
   rcases hne with ⟨G₀, hG₀⟩
@@ -521,6 +609,7 @@ theorem sInf_mem_gSGr (hS : T.IsTSpace S) {B : Set D} {𝒞 : Set (Subgroup (Equ
   have h := T.galoisSubgroup_anti hS
     (fixedByAut_anti S (SetLike.coe_subset_coe.2 (_root_.sInf_le hG)))
   rwa [(h𝒞 G hG).2.2] at h
+
 theorem iInf_mem_gSGr (hS : T.IsTSpace S) {B : Set D} {ι : Sort*} [Nonempty ι]
     {G : ι → Subgroup (Equiv.Perm S)} (hG : ∀ i, G i ∈ T.gSGr hS B) :
     (⨅ i, G i) ∈ T.gSGr hS B := by
@@ -566,20 +655,25 @@ variable {T : OperatorSemigroup D} {S : Set D}
 theorem galoisEndOrderIso_apply (hS : T.IsTSpace S) {B : Set D} (K : (T.intEnd hS B)ᵒᵈ) :
     ((T.galoisEndOrderIso hS B K : T.gSMn hS B) : Submonoid (Function.End S)) =
       T.galoisSubmonoid hS (OrderDual.ofDual K).1 := by rfl
+
 @[simp, grind =] theorem galoisEndOrderIso_apply_coe (hS : T.IsTSpace S) {B : Set D}
     (K : (T.intEnd hS B)ᵒᵈ) : (((T.galoisEndOrderIso hS B K : T.gSMn hS B) :
       Submonoid (Function.End S)) : Set (Function.End S)) =
       T.galoisSubmonoid hS (OrderDual.ofDual K).1 := by rfl
+
 @[simp, grind =] theorem galoisEndOrderIso_symm_apply_coe (hS : T.IsTSpace S) {B : Set D}
     (M : T.gSMn hS B) : ((OrderDual.ofDual ((T.galoisEndOrderIso hS B).symm M) :
       T.intEnd hS B) : Set D) = fixedBy S (M.1 : Set (Function.End S)) := by rfl
+
 theorem galoisAutOrderIso_apply (hS : T.IsTSpace S) {B : Set D} (K : (T.intAut hS B)ᵒᵈ) :
     ((T.galoisAutOrderIso hS B K : T.gSGr hS B) : Subgroup (Equiv.Perm S)) =
       T.galoisSubgroup hS (OrderDual.ofDual K).1 := by rfl
+
 @[simp, grind =] theorem galoisAutOrderIso_apply_coe (hS : T.IsTSpace S) {B : Set D}
     (K : (T.intAut hS B)ᵒᵈ) : (((T.galoisAutOrderIso hS B K : T.gSGr hS B) :
       Subgroup (Equiv.Perm S)) : Set (Equiv.Perm S)) =
       T.galoisSubgroup hS (OrderDual.ofDual K).1 := by rfl
+
 @[simp, grind =] theorem galoisAutOrderIso_symm_apply_coe (hS : T.IsTSpace S) {B : Set D}
     (G : T.gSGr hS B) : ((OrderDual.ofDual ((T.galoisAutOrderIso hS B).symm G) :
       T.intAut hS B) : Set D) = fixedByAut S (G.1 : Set (Equiv.Perm S)) := by rfl
@@ -592,6 +686,7 @@ theorem mem_extentsAbove_of_mem_intEnd (hS : T.IsTSpace S) {B : Set D} (K : T.in
       ((mem_galoisSubmonoid_iff hS).2 ⟨σ.2, fun x hx hK ↦ hσ (a := ⟨x, hx⟩) hK⟩)⟩⟩
   refine K.2.2.2 ▸ mem_fixedBy_iff.2 ⟨a.2, fun σ hσ ↦ ?_⟩
   exact h (b := ⟨σ, hσ.1⟩) fun _ hx ↦ hσ.2 _ _ hx
+
 theorem galoisEndOrderIso_coe_eq_extentsAbove (hS : T.IsTSpace S) {B : Set D} (K : T.intEnd hS B) :
     ((T.endSubmonoid hS).subtype '' ((Order.extentsAboveOrderIsoIntentsOfAbove
       (fun (a : S) (σ : T.endSubmonoid hS) ↦ σ.1 a = a) {a : S | (a : D) ∈ B}
@@ -614,6 +709,7 @@ theorem mem_extentsAbove_of_mem_intAut (hS : T.IsTSpace S) {B : Set D} (K : T.in
   refine K.2.2.2 ▸ mem_fixedByAut_iff.2 ⟨a.2, fun e he ↦ ?_⟩
   have he' := (mem_galoisSubgroup_iff hS).1 he
   exact h (b := ⟨e, he'.1⟩) fun _ hx ↦ he'.2 _ _ hx
+
 theorem galoisAutOrderIso_coe_eq_extentsAbove (hS : T.IsTSpace S) {B : Set D} (K : T.intAut hS B) :
     ((T.autSubgroup hS).subtype '' ((Order.extentsAboveOrderIsoIntentsOfAbove
       (fun (a : S) (e : T.autSubgroup hS) ↦ e.1 a = a) {a : S | (a : D) ∈ B}
@@ -638,24 +734,30 @@ variable {D : Type*}
 /-- Subsets of `↥S` corresponding to `T.intEnd hS B`. -/
 def intEndOn (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) : Set (Set S) :=
   {K' | Subtype.val '' K' ∈ T.intEnd hS B}
+
 /-- Subsets of `↥S` corresponding to `T.intAut hS B`. -/
 def intAutOn (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) : Set (Set S) :=
   {K' | Subtype.val '' K' ∈ T.intAut hS B}
+
 /-- Quasi-`T`-subspaces of `S` containing `B ∩ S`, viewed as subsets of `↥S`. -/
 def quasiTSpacesOn (T : OperatorSemigroup D) (S B : Set D) : Set (Set S) :=
   {K' | T.IsQuasiTSpace (Subtype.val '' K') ∧ {a : S | (a : D) ∈ B} ⊆ K'}
+
 /-- Subsets of `↥(T.endSubmonoid hS)` corresponding to `T.gSMn hS B`. -/
 def gSMnSet (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Set ↥(T.endSubmonoid hS)) :=
   {H | ∃ M ∈ T.gSMn hS B, (T.endSubmonoid hS).subtype ⁻¹' (M : Set (Function.End S)) = H}
+
 /-- Submonoids of `↥(T.endSubmonoid hS)` fixing `B` pointwise. -/
 def submonoidsFixing (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Set ↥(T.endSubmonoid hS)) :=
   {H | ∃ M ≤ (T.galoisSubmonoid hS B).comap (T.endSubmonoid hS).subtype, (M : Set _) = H}
+
 /-- Subsets of `↥(T.autSubgroup hS)` corresponding to `T.gSGr hS B`. -/
 def gSGrSet (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Set ↥(T.autSubgroup hS)) :=
   {H | ∃ G ∈ T.gSGr hS B, (T.autSubgroup hS).subtype ⁻¹' (G : Set (Equiv.Perm S)) = H}
+
 /-- Subgroups of `↥(T.autSubgroup hS)` fixing `B` pointwise. -/
 def subgroupsFixing (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Set ↥(T.autSubgroup hS)) :=
@@ -663,22 +765,28 @@ def subgroupsFixing (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B
 
 theorem intEndOn_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.intEndOn hS B = {K' | Subtype.val '' K' ∈ T.intEnd hS B} := by rfl
+
 theorem intAutOn_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.intAutOn hS B = {K' | Subtype.val '' K' ∈ T.intAut hS B} := by rfl
+
 theorem quasiTSpacesOn_def (T : OperatorSemigroup D) (S B : Set D) : T.quasiTSpacesOn S B =
     {K' | T.IsQuasiTSpace (Subtype.val '' K') ∧ {a : S | (a : D) ∈ B} ⊆ K'} := by rfl
+
 theorem gSMnSet_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.gSMnSet hS B =
       {H | ∃ M ∈ T.gSMn hS B, (T.endSubmonoid hS).subtype ⁻¹' (M : Set (Function.End S)) = H} :=
   by rfl
+
 theorem submonoidsFixing_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : T.submonoidsFixing hS B =
       {H | ∃ M ≤ (T.galoisSubmonoid hS B).comap (T.endSubmonoid hS).subtype, (M : Set _) = H} :=
   by rfl
+
 theorem gSGrSet_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.gSGrSet hS B =
       {H | ∃ G ∈ T.gSGr hS B, (T.autSubgroup hS).subtype ⁻¹' (G : Set (Equiv.Perm S)) = H} := by
   rfl
+
 theorem subgroupsFixing_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.subgroupsFixing hS B =
       {H | ∃ G ≤ (T.galoisSubgroup hS B).comap (T.autSubgroup hS).subtype, (G : Set _) = H} := by
@@ -687,13 +795,16 @@ theorem subgroupsFixing_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpa
 /-- Coarsest topology on `↥S` making every member of `T.intEndOn hS B` closed. -/
 @[instance_reducible] def topoIntEnd (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : TopologicalSpace S := TopologicalSpace.ofClosedSubbasis (T.intEndOn hS B)
+
 /-- Coarsest topology on `↥S` making every member of `T.intAutOn hS B` closed. -/
 @[instance_reducible] def topoIntAut (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : TopologicalSpace S := TopologicalSpace.ofClosedSubbasis (T.intAutOn hS B)
+
 /-- Coarsest topology on `↥(T.endSubmonoid hS)` making every member of `gSMnSet` closed. -/
 @[instance_reducible] def topoGSMn (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : TopologicalSpace ↥(T.endSubmonoid hS) :=
   TopologicalSpace.ofClosedSubbasis (T.gSMnSet hS B)
+
 /-- Coarsest topology on `↥(T.autSubgroup hS)` making every member of `gSGrSet` closed. -/
 @[instance_reducible] def topoGSGr (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : TopologicalSpace ↥(T.autSubgroup hS) :=
@@ -701,10 +812,13 @@ theorem subgroupsFixing_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpa
 
 theorem topoIntEnd_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.topoIntEnd hS B = TopologicalSpace.ofClosedSubbasis (T.intEndOn hS B) := by rfl
+
 theorem topoIntAut_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.topoIntAut hS B = TopologicalSpace.ofClosedSubbasis (T.intAutOn hS B) := by rfl
+
 theorem topoGSMn_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.topoGSMn hS B = TopologicalSpace.ofClosedSubbasis (T.gSMnSet hS B) := by rfl
+
 theorem topoGSGr_def (T : OperatorSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     T.topoGSGr hS B = TopologicalSpace.ofClosedSubbasis (T.gSGrSet hS B) := by rfl
 
@@ -712,46 +826,60 @@ section TopoAPI
 variable {T : OperatorSemigroup D} {S : Set D}
 @[simp, grind =] theorem mem_intEndOn_iff (hS : T.IsTSpace S) {B : Set D} {K' : Set S} :
     K' ∈ T.intEndOn hS B ↔ Subtype.val '' K' ∈ T.intEnd hS B := by rfl
+
 @[simp, grind =] theorem mem_intAutOn_iff (hS : T.IsTSpace S) {B : Set D} {K' : Set S} :
     K' ∈ T.intAutOn hS B ↔ Subtype.val '' K' ∈ T.intAut hS B := by rfl
+
 @[simp, grind =] theorem mem_quasiTSpacesOn_iff {B : Set D} {K' : Set S} :
     K' ∈ T.quasiTSpacesOn S B ↔
       T.IsQuasiTSpace (Subtype.val '' K') ∧ {a : S | (a : D) ∈ B} ⊆ K' := by rfl
+
 @[simp, grind =] theorem mem_gSMnSet_iff (hS : T.IsTSpace S) {B : Set D}
     {H : Set ↥(T.endSubmonoid hS)} : H ∈ T.gSMnSet hS B ↔
       ∃ M ∈ T.gSMn hS B, (T.endSubmonoid hS).subtype ⁻¹' (M : Set (Function.End S)) = H := by rfl
+
 @[simp, grind =] theorem mem_submonoidsFixing_iff (hS : T.IsTSpace S) {B : Set D}
     {H : Set ↥(T.endSubmonoid hS)} : H ∈ T.submonoidsFixing hS B ↔
       ∃ M ≤ (T.galoisSubmonoid hS B).comap (T.endSubmonoid hS).subtype, (M : Set _) = H := by rfl
+
 @[simp, grind =] theorem mem_gSGrSet_iff (hS : T.IsTSpace S) {B : Set D}
     {H : Set ↥(T.autSubgroup hS)} : H ∈ T.gSGrSet hS B ↔
       ∃ G ∈ T.gSGr hS B, (T.autSubgroup hS).subtype ⁻¹' (G : Set (Equiv.Perm S)) = H := by rfl
+
 @[simp, grind =] theorem mem_subgroupsFixing_iff (hS : T.IsTSpace S) {B : Set D}
     {H : Set ↥(T.autSubgroup hS)} : H ∈ T.subgroupsFixing hS B ↔
       ∃ G ≤ (T.galoisSubgroup hS B).comap (T.autSubgroup hS).subtype, (G : Set _) = H := by rfl
+
 theorem le_topoIntEnd_iff (hS : T.IsTSpace S) {B : Set D} {t : TopologicalSpace S} :
     t ≤ T.topoIntEnd hS B ↔ ∀ K' ∈ T.intEndOn hS B, IsClosed[t] K' :=
   TopologicalSpace.le_ofClosedSubbasis_iff
+
 theorem le_topoIntAut_iff (hS : T.IsTSpace S) {B : Set D} {t : TopologicalSpace S} :
     t ≤ T.topoIntAut hS B ↔ ∀ K' ∈ T.intAutOn hS B, IsClosed[t] K' :=
   TopologicalSpace.le_ofClosedSubbasis_iff
+
 theorem le_topoGSMn_iff (hS : T.IsTSpace S) {B : Set D}
     {t : TopologicalSpace ↥(T.endSubmonoid hS)} :
     t ≤ T.topoGSMn hS B ↔ ∀ H ∈ T.gSMnSet hS B, IsClosed[t] H :=
   TopologicalSpace.le_ofClosedSubbasis_iff
+
 theorem le_topoGSGr_iff (hS : T.IsTSpace S) {B : Set D}
     {t : TopologicalSpace ↥(T.autSubgroup hS)} :
     t ≤ T.topoGSGr hS B ↔ ∀ H ∈ T.gSGrSet hS B, IsClosed[t] H :=
   TopologicalSpace.le_ofClosedSubbasis_iff
+
 theorem topoIntEnd_subset_le (hS : T.IsTSpace S) (B : Set D) (𝒜 : Set (Set S)) :
     {t | {K' ∈ 𝒜 | IsClosed[t] K'} = T.intEndOn hS B} ⊆ {t | t ≤ T.topoIntEnd hS B} :=
   TopologicalSpace.subset_le_ofClosedSubbasis _ _
+
 theorem topoIntAut_subset_le (hS : T.IsTSpace S) (B : Set D) (𝒜 : Set (Set S)) :
     {t | {K' ∈ 𝒜 | IsClosed[t] K'} = T.intAutOn hS B} ⊆ {t | t ≤ T.topoIntAut hS B} :=
   TopologicalSpace.subset_le_ofClosedSubbasis _ _
+
 theorem topoGSMn_subset_le (hS : T.IsTSpace S) (B : Set D) (𝒜 : Set (Set ↥(T.endSubmonoid hS))) :
     {t | {H ∈ 𝒜 | IsClosed[t] H} = T.gSMnSet hS B} ⊆ {t | t ≤ T.topoGSMn hS B} :=
   TopologicalSpace.subset_le_ofClosedSubbasis _ _
+
 theorem topoGSGr_subset_le (hS : T.IsTSpace S) (B : Set D) (𝒜 : Set (Set ↥(T.autSubgroup hS))) :
     {t | {H ∈ 𝒜 | IsClosed[t] H} = T.gSGrSet hS B} ⊆ {t | t ≤ T.topoGSGr hS B} :=
   TopologicalSpace.subset_le_ofClosedSubbasis _ _

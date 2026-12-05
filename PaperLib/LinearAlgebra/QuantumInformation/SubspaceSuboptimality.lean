@@ -74,18 +74,23 @@ def conjOp (e : H ≃ₗᵢ[ℂ] K) (A : H →ₗ[ℂ] H) : K →ₗ[ℂ] K :=
 
 theorem conjOp_def (e : H ≃ₗᵢ[ℂ] K) (A : H →ₗ[ℂ] H) :
     conjOp e A = e.toLinearMap ∘ₗ A ∘ₗ e.symm.toLinearMap := rfl
+
 @[simp, grind =]
 theorem conjOp_apply (e : H ≃ₗᵢ[ℂ] K) (A : H →ₗ[ℂ] H) (x : K) :
     conjOp e A x = e (A (e.symm x)) := rfl
+
 @[simp]
 theorem conjOp_zero (e : H ≃ₗᵢ[ℂ] K) : conjOp e (0 : H →ₗ[ℂ] H) = 0 :=
   LinearMap.ext fun _ ↦ by simp
+
 @[simp]
 theorem conjOp_one (e : H ≃ₗᵢ[ℂ] K) : conjOp e (1 : H →ₗ[ℂ] H) = 1 :=
   LinearMap.ext fun _ ↦ by simp
+
 @[simp]
 theorem conjOp_mul (e : H ≃ₗᵢ[ℂ] K) (A B : H →ₗ[ℂ] H) :
     conjOp e (A * B) = conjOp e A * conjOp e B := LinearMap.ext fun _ ↦ by simp
+
 @[simp]
 theorem conjOp_symm_conjOp (e : H ≃ₗᵢ[ℂ] K) (A : H →ₗ[ℂ] H) :
     conjOp e.symm (conjOp e A) = A := LinearMap.ext fun _ ↦ by simp
@@ -118,6 +123,7 @@ def conjUnitary {ι : Type*} (e : H ≃ₗᵢ[ℂ] K) (P : ι → (H →ₗ[ℂ]
 
 theorem conjUnitary_def {ι : Type*} (e : H ≃ₗᵢ[ℂ] K) (P : ι → (H →ₗ[ℂ] H)) :
     conjUnitary e P = fun i ↦ conjOp e (P i) := rfl
+
 @[simp, grind =]
 theorem conjUnitary_apply {ι : Type*} (e : H ≃ₗᵢ[ℂ] K) (P : ι → (H →ₗ[ℂ] H)) (i : ι) :
     conjUnitary e P i = conjOp e (P i) := rfl
@@ -155,6 +161,7 @@ noncomputable def ofOrthonormalBasis (b : OrthonormalBasis ι ℂ H) : ι → (H
 
 theorem ofOrthonormalBasis_def (b : OrthonormalBasis ι ℂ H) :
     ofOrthonormalBasis b = fun i ↦ (InnerProductSpace.rankOne ℂ (b i) (b i) : H →ₗ[ℂ] H) := rfl
+
 @[simp, grind =]
 theorem ofOrthonormalBasis_apply (b : OrthonormalBasis ι ℂ H) (i : ι) :
     ofOrthonormalBasis b i = (InnerProductSpace.rankOne ℂ (b i) (b i) : H →ₗ[ℂ] H) := rfl
@@ -164,6 +171,7 @@ noncomputable def toFinsupp (P : ι → (H →ₗ[ℂ] H)) : ι →₀ (H →ₗ
   Finsupp.equivFunOnFinite.symm P
 
 theorem toFinsupp_def (P : ι → (H →ₗ[ℂ] H)) : toFinsupp P = Finsupp.equivFunOnFinite.symm P := rfl
+
 @[simp, grind =]
 theorem toFinsupp_apply (P : ι → (H →ₗ[ℂ] H)) (i : ι) : toFinsupp P i = P i := rfl
 
@@ -176,15 +184,20 @@ variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Finite
 
 lemma IsRankOnePMFamily.isStarProjection {P : ι → (H →ₗ[ℂ] H)}
     (hP : IsRankOnePMFamily P) (i : ι) : IsStarProjection (P i) := hP.1 i
+
 lemma IsRankOnePMFamily.finrank_range_eq_one {P : ι → (H →ₗ[ℂ] H)}
     (hP : IsRankOnePMFamily P) (i : ι) : Module.finrank ℂ (LinearMap.range (P i)) = 1 := hP.2.1 i
+
 lemma IsRankOnePMFamily.mul_eq_zero_of_ne {P : ι → (H →ₗ[ℂ] H)}
     (hP : IsRankOnePMFamily P) {i j : ι} (hij : i ≠ j) : P i * P j = 0 := hP.2.2.1 hij
+
 lemma IsRankOnePMFamily.sum_eq_one {P : ι → (H →ₗ[ℂ] H)}
     (hP : IsRankOnePMFamily P) : ∑ i, P i = 1 := hP.2.2.2
+
 lemma IsRankOnePMFamily.isPositive {P : ι → (H →ₗ[ℂ] H)}
     (hP : IsRankOnePMFamily P) (i : ι) : (P i).IsPositive :=
   (LinearMap.isStarProjection_iff_isSymmetricProjection.mp (hP.isStarProjection i)).isPositive
+
 lemma IsRankOnePMFamily.isSymmetric {P : ι → (H →ₗ[ℂ] H)}
     (hP : IsRankOnePMFamily P) (i : ι) : (P i).IsSymmetric := (hP.isPositive i).isSymmetric
 
@@ -320,17 +333,21 @@ def pmChannel {H ι : Type*} [AddCommMonoid H] [Module ℂ H] [Fintype ι]
 
 theorem pmChannel_def {H ι : Type*} [AddCommMonoid H] [Module ℂ H] [Fintype ι]
     (P : ι → (H →ₗ[ℂ] H)) (A : H →ₗ[ℂ] H) : pmChannel P A = ∑ i, P i * A * P i := rfl
+
 @[simp, grind =]
 theorem pmChannel_apply {H ι : Type*} [AddCommMonoid H] [Module ℂ H] [Fintype ι]
     (P : ι → (H →ₗ[ℂ] H)) (A : H →ₗ[ℂ] H) (x : H) :
     pmChannel P A x = ∑ i, P i (A (P i x)) := by simp [pmChannel_def]
+
 @[simp]
 theorem pmChannel_zero {H ι : Type*} [AddCommMonoid H] [Module ℂ H] [Fintype ι]
     (P : ι → (H →ₗ[ℂ] H)) : pmChannel P (0 : H →ₗ[ℂ] H) = 0 := by simp [pmChannel_def]
+
 theorem pmChannel_add {H ι : Type*} [AddCommMonoid H] [Module ℂ H] [Fintype ι]
     (P : ι → (H →ₗ[ℂ] H)) (A B : H →ₗ[ℂ] H) :
     pmChannel P (A + B) = pmChannel P A + pmChannel P B := by
   simp [pmChannel_def, mul_add, add_mul, Finset.sum_add_distrib]
+
 theorem pmChannel_smul {H ι : Type*} [AddCommMonoid H] [Module ℂ H] [Fintype ι]
     (P : ι → (H →ₗ[ℂ] H)) (c : ℂ) (A : H →ₗ[ℂ] H) :
     pmChannel P (c • A) = c • pmChannel P A := by simp [pmChannel_def, Finset.smul_sum]
@@ -436,8 +453,10 @@ noncomputable def frobeniusNormSq (A : H →ₗ[ℂ] H) : ℝ :=
 
 theorem frobeniusNormSq_def (A : H →ₗ[ℂ] H) :
     frobeniusNormSq A = (LinearMap.trace ℂ H (A * LinearMap.adjoint A)).re := rfl
+
 @[simp, grind =]
 theorem frobeniusNormSq_zero : frobeniusNormSq (0 : H →ₗ[ℂ] H) = 0 := by simp [frobeniusNormSq_def]
+
 @[simp, grind =]
 theorem frobeniusNormSq_adjoint (A : H →ₗ[ℂ] H) :
     frobeniusNormSq (LinearMap.adjoint A) = frobeniusNormSq A := by
@@ -508,6 +527,7 @@ def IsSupportedOnSubspace {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
 theorem isSupportedOnSubspace_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (S : Submodule ℂ H) (ρ : H →ₗ[ℂ] H) :
     IsSupportedOnSubspace S ρ = ∀ v ∈ Sᗮ, ρ v = 0 := rfl
+
 @[simp, grind =]
 theorem isSupportedOnSubspace_iff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (S : Submodule ℂ H) (ρ : H →ₗ[ℂ] H) :
@@ -565,12 +585,15 @@ noncomputable def restrictSubmodule (S : Submodule ℂ H) [S.HasOrthogonalProjec
 
 theorem restrictSubmodule_def (S : Submodule ℂ H) [S.HasOrthogonalProjection] (ρ : H →ₗ[ℂ] H) :
     restrictSubmodule S ρ = S.orthogonalProjectionOnto.toLinearMap ∘ₗ ρ ∘ₗ S.subtype := rfl
+
 @[simp, grind =]
 theorem restrictSubmodule_apply (S : Submodule ℂ H) [S.HasOrthogonalProjection]
     (ρ : H →ₗ[ℂ] H) (x : S) : restrictSubmodule S ρ x = S.orthogonalProjectionOnto (ρ x) := rfl
+
 @[simp]
 theorem restrictSubmodule_zero (S : Submodule ℂ H) [S.HasOrthogonalProjection] :
     restrictSubmodule S (0 : H →ₗ[ℂ] H) = 0 := LinearMap.ext fun _ ↦ by simp
+
 theorem inner_restrictSubmodule (S : Submodule ℂ H) [S.HasOrthogonalProjection]
     (ρ : H →ₗ[ℂ] H) (x y : S) : ⟪x, restrictSubmodule S ρ y⟫_ℂ = ⟪(x : H), ρ y⟫_ℂ :=
   S.inner_orthogonalProjectionOnto_eq_of_mem_left x (ρ y)
@@ -609,15 +632,19 @@ noncomputable def liftSubmodule (S : Submodule ℂ H) [S.HasOrthogonalProjection
 
 theorem liftSubmodule_def (S : Submodule ℂ H) [S.HasOrthogonalProjection] (σ : S →ₗ[ℂ] S) :
     liftSubmodule S σ = S.subtype ∘ₗ σ ∘ₗ S.orthogonalProjectionOnto.toLinearMap := rfl
+
 @[simp, grind =]
 theorem liftSubmodule_apply (S : Submodule ℂ H) [S.HasOrthogonalProjection]
     (σ : S →ₗ[ℂ] S) (x : H) : liftSubmodule S σ x = (σ (S.orthogonalProjectionOnto x) : H) := rfl
+
 @[simp]
 theorem liftSubmodule_zero (S : Submodule ℂ H) [S.HasOrthogonalProjection] :
     liftSubmodule S (0 : S →ₗ[ℂ] S) = 0 := LinearMap.ext fun _ ↦ by simp
+
 @[simp]
 theorem liftSubmodule_one (S : Submodule ℂ H) [S.HasOrthogonalProjection] :
     liftSubmodule S (1 : S →ₗ[ℂ] S) = S.starProjection.toLinearMap := LinearMap.ext fun _ ↦ rfl
+
 theorem liftSubmodule_mul (S : Submodule ℂ H) [S.HasOrthogonalProjection] (σ₁ σ₂ : S →ₗ[ℂ] S) :
     liftSubmodule S σ₁ * liftSubmodule S σ₂ = liftSubmodule S (σ₁ * σ₂) :=
   LinearMap.ext fun _ ↦ by simp
@@ -694,6 +721,7 @@ theorem subspaceExtendPM_def (S : Submodule ℂ H)
       (fun j ↦ liftSubmodule Sᗮ (ofOrthonormalBasis (stdOrthonormalBasis ℂ Sᗮ) j))
       ((finSumFinEquiv.trans
         (Fin.castOrderIso (Submodule.finrank_add_finrank_orthogonal S)).toEquiv).symm k) := rfl
+
 @[simp, grind =]
 theorem subspaceExtendPM_apply (S : Submodule ℂ H)
     (Q : Fin (Module.finrank ℂ S) → (S →ₗ[ℂ] S)) (k : Fin (Module.finrank ℂ H)) :
@@ -892,14 +920,17 @@ private lemma ambientPMOpt_eq_zero_of_forall {ρ τ : H →ₗ[ℂ] H}
 @[simp, grind =]
 theorem ambientPMOpt_zero_left (τ : H →ₗ[ℂ] H) : ambientPMOpt H 0 τ = 0 :=
   ambientPMOpt_eq_zero_of_forall fun _ ↦ by simp
+
 @[simp, grind =]
 theorem ambientPMOpt_zero_right (ρ : H →ₗ[ℂ] H) : ambientPMOpt H ρ 0 = 0 :=
   ambientPMOpt_eq_zero_of_forall fun _ ↦ by simp
+
 @[simp, grind =]
 theorem subspacePMOpt_zero_left (S : Submodule ℂ H) (τ : H →ₗ[ℂ] H) :
     subspacePMOpt H S 0 τ = 0 := by
   rw [subspacePMOpt_eq_ambientPMOpt_restrictSubmodule, restrictSubmodule_zero,
     ambientPMOpt_zero_left]
+
 @[simp, grind =]
 theorem subspacePMOpt_zero_right (S : Submodule ℂ H) (ρ : H →ₗ[ℂ] H) :
     subspacePMOpt H S ρ 0 = 0 := by
@@ -1366,6 +1397,7 @@ def SubspacePMSuboptimalityConjecture : Prop :=
 
 theorem subspaceSuboptimalityConjecture_def : SubspacePMSuboptimalityConjecture =
     (∃ C : ℝ, 1 ≤ C ∧ ∀ n r : ℕ, 1 ≤ r → r ≤ n → subspaceSuboptimalityRatio n r ≤ C) := rfl
+
 @[simp, grind =]
 theorem subspaceSuboptimalityConjecture_iff : SubspacePMSuboptimalityConjecture ↔
     ∃ C : ℝ, 1 ≤ C ∧ ∀ n r : ℕ, 1 ≤ r → r ≤ n → subspaceSuboptimalityRatio n r ≤ C := Iff.rfl

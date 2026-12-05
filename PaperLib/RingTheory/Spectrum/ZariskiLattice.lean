@@ -86,13 +86,18 @@ theorem isJoyalSupport_iff {d : R → L} :
 namespace IsJoyalSupport
 
 theorem map_one {d : R → L} (hd : IsJoyalSupport d) : d 1 = ⊤ := hd.1.1
+
 theorem map_zero {d : R → L} (hd : IsJoyalSupport d) : d 0 = ⊥ := hd.1.2
+
 theorem map_mul {d : R → L} (hd : IsJoyalSupport d) (f g : R) : d (f * g) = d f ⊓ d g :=
   hd.2.1 f g
+
 theorem map_add_le {d : R → L} (hd : IsJoyalSupport d) (f g : R) : d (f + g) ≤ d f ⊔ d g :=
   hd.2.2 f g
+
 theorem map_mul_left_le {d : R → L} (hd : IsJoyalSupport d) (r f : R) : d (r * f) ≤ d f :=
   (hd.map_mul r f).trans_le inf_le_right
+
 theorem map_mul_right_le {d : R → L} (hd : IsJoyalSupport d) (f r : R) : d (f * r) ≤ d f :=
   (hd.map_mul f r).trans_le inf_le_left
 
@@ -197,6 +202,7 @@ instance instFunLike : FunLike (JoyalSupport R L) R L where
   coe_injective d₁ d₂ h := by cases d₁; cases d₂; congr
 
 @[simp] theorem toFun_eq_coe (d : JoyalSupport R L) : d.toFun = d := rfl
+
 @[simp, grind =] theorem mk_apply (f : R → L) (h1 : f 1 = ⊤) (h0 : f 0 = ⊥)
     (hm : ∀ a b, f (a * b) = f a ⊓ f b) (ha : ∀ a b, f (a + b) ≤ f a ⊔ f b) (r : R) :
     (mk f h1 h0 hm ha) r = f r := rfl
@@ -211,10 +217,14 @@ def ofIsJoyalSupport (d : R → L) (hd : IsJoyalSupport d) : JoyalSupport R L :=
 
 @[simp, grind =] theorem ofIsJoyalSupport_apply (d : R → L) (hd : IsJoyalSupport d) (r : R) :
     ofIsJoyalSupport d hd r = d r := rfl
+
 @[simp, grind =] theorem map_one (d : JoyalSupport R L) : d 1 = ⊤ := d.map_one'
+
 @[simp, grind =] theorem map_zero (d : JoyalSupport R L) : d 0 = ⊥ := d.map_zero'
+
 @[simp, grind =] theorem map_mul (d : JoyalSupport R L) (f g : R) : d (f * g) = d f ⊓ d g :=
   d.map_mul' f g
+
 theorem map_add_le (d : JoyalSupport R L) (f g : R) : d (f + g) ≤ d f ⊔ d g := d.map_add_le' f g
 
 /-- Precompose a bundled Joyal support with a semiring homomorphism. -/
@@ -262,14 +272,17 @@ variable {R : Type u} [CommSemiring R]
 
 /-- Element of `ZariskiLattice R` represented by a finite list of generators. -/
 def ofList (l : List R) : ZariskiLattice R := Quotient.mk (zariskiListSetoid R) l
+
 theorem ofList_surjective : Function.Surjective (ofList (R := R)) := Quotient.mk_surjective
 
 /-- Basic Joyal generator `D(f)` of `ZariskiLattice R`, represented by `[f]`. -/
 def basic (f : R) : ZariskiLattice R := ofList [f]
+
 theorem basic_def (f : R) : basic f = ofList [f] := rfl
 
 /-- Element of `ZariskiLattice R` represented by a `Fin n`-indexed family of generators. -/
 def ofFin {n : ℕ} (f : Fin n → R) : ZariskiLattice R := ofList (List.ofFn f)
+
 theorem ofFin_def {n : ℕ} (f : Fin n → R) : ofFin f = ofList (List.ofFn f) := rfl
 
 theorem ofList_eq_ofList_iff_radical_eq {l₁ l₂ : List R} :
@@ -298,13 +311,16 @@ def radicalIdeal : ZariskiLattice R → Ideal R :=
 
 theorem radicalIdeal_injective : Function.Injective (radicalIdeal (R := R)) :=
   Quotient.ind₂ fun _ _ h ↦ Quotient.sound h
+
 theorem isRadical_radicalIdeal (u : ZariskiLattice R) : (radicalIdeal u).IsRadical :=
   Quotient.inductionOn u fun l ↦ Ideal.radical_isRadical (Ideal.span {x : R | x ∈ l})
 
 @[simp, grind =] theorem radicalIdeal_ofList (l : List R) :
     radicalIdeal (ofList l) = (Ideal.span {x : R | x ∈ l}).radical := rfl
+
 @[simp, grind =] theorem radicalIdeal_basic (f : R) :
     radicalIdeal (basic f) = (Ideal.span ({f} : Set R)).radical := by simp [basic_def]
+
 @[simp, grind =] theorem radicalIdeal_ofFin {n : ℕ} (f : Fin n → R) :
     radicalIdeal (ofFin f) = (Ideal.span (Set.range f)).radical := by
   have hset : {x : R | x ∈ List.ofFn f} = Set.range f := by ext x; simp
@@ -418,14 +434,17 @@ theorem le_iff_radicalIdeal_le {u v : ZariskiLattice R} :
 
 @[simp, grind =] theorem ofList_sup_ofList (l₁ l₂ : List R) :
     ofList l₁ ⊔ ofList l₂ = ofList (l₁ ++ l₂) := rfl
+
 @[simp, grind =] theorem radicalIdeal_sup (u v : ZariskiLattice R) :
     radicalIdeal (u ⊔ v) = (radicalIdeal u ⊔ radicalIdeal v).radical := by
   rcases ofList_surjective u with ⟨l₁, rfl⟩; rcases ofList_surjective v with ⟨l₂, rfl⟩
   exact radical_span_append l₁ l₂
+
 @[simp, grind =] theorem radicalIdeal_inf (u v : ZariskiLattice R) :
     radicalIdeal (u ⊓ v) = radicalIdeal u ⊓ radicalIdeal v := by
   rcases ofList_surjective u with ⟨l₁, rfl⟩; rcases ofList_surjective v with ⟨l₂, rfl⟩
   exact radical_span_mulList l₁ l₂
+
 @[simp, grind =] theorem basic_mul (f g : R) : basic (f * g) = basic f ⊓ basic g := rfl
 
 /-- `ZariskiLattice R` is a bounded lattice with `⊥ = ofList []` and `⊤ = ofList [1]`. -/
@@ -445,15 +464,20 @@ instance instBoundedOrder : BoundedOrder (ZariskiLattice R) where
 instance instInhabited : Inhabited (ZariskiLattice R) where default := ⊥
 
 theorem bot_eq_ofList_nil : (⊥ : ZariskiLattice R) = ofList [] := rfl
+
 theorem top_eq_ofList_one : (⊤ : ZariskiLattice R) = ofList [1] := rfl
+
 @[simp, grind =] theorem basic_one : basic (1 : R) = ⊤ := rfl
+
 @[simp, grind =] theorem radicalIdeal_bot :
     radicalIdeal (⊥ : ZariskiLattice R) = nilradical R := by
   have hset : {x : R | x ∈ ([] : List R)} = ∅ := by ext x; simp
   rw [bot_eq_ofList_nil, radicalIdeal_ofList, hset, Ideal.span_empty]; rfl
+
 @[simp, grind =] theorem basic_zero : basic (0 : R) = ⊥ := by
   apply radicalIdeal_injective
   rw [radicalIdeal_basic, Ideal.span_singleton_eq_bot.mpr rfl, radicalIdeal_bot]; rfl
+
 @[simp, grind =] theorem radicalIdeal_top : radicalIdeal (⊤ : ZariskiLattice R) = ⊤ := by
   rw [← basic_one, radicalIdeal_basic, Ideal.span_singleton_one, Ideal.radical_top]
 
@@ -590,8 +614,10 @@ def lift (d : JoyalSupport R L) : BoundedLatticeHom (ZariskiLattice R) L where
 
 @[simp, grind =] theorem lift_ofList (d : JoyalSupport R L) (l : List R) :
     lift d (ofList l) = l.foldr (fun x acc ↦ d x ⊔ acc) ⊥ := rfl
+
 @[simp, grind =] theorem lift_basic (d : JoyalSupport R L) (f : R) : lift d (basic f) = d f := by
   simp [basic_def]
+
 @[simp, grind =] theorem lift_ofFin (d : JoyalSupport R L) {n : ℕ} (f : Fin n → R) :
     lift d (ofFin f) = Finset.univ.sup (fun i ↦ d (f i)) := by
   rw [ofFin_eq_finset_sup_basic, map_finset_sup]; congr 1; ext i; exact lift_basic d (f i)
@@ -612,6 +638,7 @@ def liftEquiv : JoyalSupport R L ≃ BoundedLatticeHom (ZariskiLattice R) L wher
   right_inv φ := hom_ext fun f ↦ by simp
 
 @[simp, grind =] theorem liftEquiv_apply (d : JoyalSupport R L) : liftEquiv d = lift d := rfl
+
 @[simp, grind =] theorem liftEquiv_symm_apply (φ : BoundedLatticeHom (ZariskiLattice R) L)
     (f : R) : liftEquiv.symm φ f = φ (basic f) := rfl
 
@@ -628,19 +655,24 @@ def map {S : Type v} [CommSemiring S] (φ : R →+* S) :
 
 @[simp, grind =] theorem map_basic {S : Type v} [CommSemiring S] (φ : R →+* S) (f : R) :
     map φ (basic f) = basic (φ f) := by simp [map]
+
 @[simp, grind =] theorem map_ofList {S : Type v} [CommSemiring S] (φ : R →+* S) (l : List R) :
     map φ (ofList l) = ofList (l.map φ) := by
   rw [ofList_eq_foldr_basic, ofList_eq_foldr_basic]
   induction l with
   | nil => simp
   | cons a tl ih => simp [map_sup, ih]
+
 @[simp, grind =] theorem map_ofFin {S : Type v} [CommSemiring S] (φ : R →+* S) {n : ℕ}
     (f : Fin n → R) : map φ (ofFin f) = ofFin (φ ∘ f) := by
   rw [ofFin_def, map_ofList, List.map_ofFn, ofFin_def]
+
 @[simp] theorem map_id : map (RingHom.id R) = BoundedLatticeHom.id (ZariskiLattice R) :=
   hom_ext fun f ↦ by simp
+
 theorem map_comp {S : Type v} {T : Type w} [CommSemiring S] [CommSemiring T] (ψ : S →+* T)
     (φ : R →+* S) : map (ψ.comp φ) = (map ψ).comp (map φ) := hom_ext fun f ↦ by simp
+
 @[simp] theorem map_comp_apply {S : Type v} {T : Type w} [CommSemiring S] [CommSemiring T]
     (ψ : S →+* T) (φ : R →+* S) (u : ZariskiLattice R) : map ψ (map φ u) = map (ψ.comp φ) u := by
   rw [map_comp]; rfl
@@ -657,6 +689,7 @@ def congrRingEquiv {S : Type v} [CommSemiring S] (e : R ≃+* S) :
 
 @[simp, grind =] theorem congrRingEquiv_apply {S : Type v} [CommSemiring S] (e : R ≃+* S)
     (u : ZariskiLattice R) : congrRingEquiv e u = map e.toRingHom u := rfl
+
 @[simp, grind =] theorem congrRingEquiv_symm {S : Type v} [CommSemiring S] (e : R ≃+* S) :
     (congrRingEquiv e).symm = congrRingEquiv e.symm := rfl
 
@@ -777,9 +810,11 @@ def awaySupport (f : R) : JoyalSupport (Localization.Away f) (Set.Iic (basic f))
 
 @[simp, grind =] theorem coe_awaySupport_mk (f a : R) (b : Submonoid.powers f) :
     (awaySupport f (Localization.mk a b) : ZariskiLattice R) = basic a ⊓ basic f := rfl
+
 @[simp, grind =] theorem coe_awaySupport_mk' (f a : R) (b : Submonoid.powers f) :
     (awaySupport f (IsLocalization.mk' (Localization.Away f) a b) : ZariskiLattice R) =
       basic a ⊓ basic f := by rw [← Localization.mk_eq_mk'_apply, coe_awaySupport_mk]
+
 @[simp, grind =] theorem coe_awaySupport_algebraMap (f a : R) :
     (awaySupport f (algebraMap R (Localization.Away f) a) : ZariskiLattice R) =
       basic a ⊓ basic f := by rw [← Localization.mk_one_eq_algebraMap, coe_awaySupport_mk]
@@ -856,6 +891,7 @@ def awayOrderIsoIic (f : R) : ZariskiLattice (Localization.Away f) ≃o Set.Iic 
 
 @[simp, grind =] theorem awayOrderIsoIic_apply (f : R)
     (w : ZariskiLattice (Localization.Away f)) : awayOrderIsoIic f w = awayToIic f w := rfl
+
 @[simp, grind =] theorem awayOrderIsoIic_symm_apply (f : R) (v : Set.Iic (basic f)) :
     (awayOrderIsoIic f).symm v = map (algebraMap R (Localization.Away f)) v.1 := rfl
 
@@ -953,6 +989,7 @@ variable {R : Type u} [CommSemiring R]
 @[simp, grind =] theorem coe_toCompactOpens (u : ZariskiLattice R) :
     (toCompactOpens R u : Set (PrimeSpectrum R)) = (PrimeSpectrum.zeroLocus (radicalIdeal u))ᶜ :=
   lift_basicOpenSetSupport_eq_zeroLocus_compl u
+
 @[simp, grind =] theorem toCompactOpens_basic (f : R) :
     toCompactOpens R (basic f) =
       ⟨⟨PrimeSpectrum.basicOpen f, PrimeSpectrum.isCompact_basicOpen f⟩,
@@ -1011,9 +1048,11 @@ variable {R : Type u} [CommSemiring R]
 
 @[simp, grind =] theorem orderIsoCompactOpens_apply (u : ZariskiLattice R) :
     orderIsoCompactOpens R u = toCompactOpens R u := rfl
+
 theorem coe_orderIsoCompactOpens (u : ZariskiLattice R) :
     (orderIsoCompactOpens R u : Set (PrimeSpectrum R)) =
       (PrimeSpectrum.zeroLocus (radicalIdeal u))ᶜ := coe_toCompactOpens u
+
 theorem orderIsoCompactOpens_basic (f : R) :
     orderIsoCompactOpens R (basic f) =
       ⟨⟨PrimeSpectrum.basicOpen f, PrimeSpectrum.isCompact_basicOpen f⟩,

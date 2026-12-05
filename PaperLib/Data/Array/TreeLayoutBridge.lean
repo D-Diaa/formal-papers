@@ -915,10 +915,12 @@ private theorem ternaryNodePath_map_left {l m r : SignedTernaryTree.TernaryTree}
     (u : SignedTernaryTree.Node l) :
     ternaryNodePath (T := .branch l m r) (Sum.map .left .left u) = 0 :: ternaryNodePath u := by
   cases u <;> rfl
+
 private theorem ternaryNodePath_map_mid {l m r : SignedTernaryTree.TernaryTree}
     (u : SignedTernaryTree.Node m) :
     ternaryNodePath (T := .branch l m r) (Sum.map .mid .mid u) = 1 :: ternaryNodePath u := by
   cases u <;> rfl
+
 private theorem ternaryNodePath_map_right {l m r : SignedTernaryTree.TernaryTree}
     (u : SignedTernaryTree.Node r) :
     ternaryNodePath (T := .branch l m r) (Sum.map .right .right u) = 2 :: ternaryNodePath u := by

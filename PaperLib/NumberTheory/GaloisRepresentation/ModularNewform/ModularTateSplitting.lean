@@ -37,21 +37,30 @@ import TauCeti.Analysis.SpecificLimits.Normed
 import TauCeti.NumberTheory.TsumDivisorsAntidiagonal
 
 /-!
-# Formal Tate Curve Splitting of `Y₁(L)` at Infinity
+# Formal Tate Curve Infrastructure for `Y₁(L)` at Infinity
 
-Over any integral domain `R` in which `L ≥ 4` is invertible and a primitive `L`-th root of unity
-`ζ ∈ R` exists, this module constructs the complete splitting of the finite étale cover
-`Y₁(L)_R → 𝔸¹_j` over the punctured formal disc `S_L := Localization.Away (X : R⟦X⟧)` via the
-Tate curve `W_q` (`q = X ^ L`):
+This module builds the formal Tate curve and ultrametric evaluation infrastructure over a
+commutative ring `R` and its punctured formal disc `TateLaurentRing R := Localization.Away X`:
 
-1. **Canonical `L`-torsion index set `TateIndex L`** and explicit formal points
-   `(tatePointX, tatePointY) ∈ R⟦X⟧ × R⟦X⟧` on `W_q`, matching `TauCeti.tateUniformizationHom`
-   under the ultrametric embedding `S_L ↪ WithAbs (laurentAbs (FractionRing R))`.
-2. **Complete étale splitting**: `S_L ⊗[R[X]] Y1CoordRing R L ≃ₐ[S_L] (TateIndex L → S_L)` via
-   `bijective_pi_of_finiteEtale_sections`.
-3. **Descent along `G = Multiplicative (ZMod L)`**: taking `G`-invariants yields an isomorphism
-   between `R⟦t⟧[t⁻¹] ⊗[R[X]] Y1CoordRing R L` (`t = 1/j`) and the localization of the finite
-   product of power series rings `(TateIndex L → R⟦X⟧)^G ≃+* ∏_O R⟦Y_O⟧`.
+1. **Canonical `L`-torsion index set `TateIndex L`**: lexicographically normalized
+   representatives of elements of `(ZMod L)²` of exact order `L ≥ 4` modulo `{±1}` (`tateRep`,
+   `tateRep_eq_iff`).
+2. **Formal Tate curve over `R⟦X⟧` and `TateLaurentRing R`**: base change of `TauCeti.tateCurve`
+   along `q = X ^ L` (`tateQMap`, `tateCurvePS`, `tateCurveSL`), ellipticity over
+   `TateLaurentRing R` (`isElliptic_tateCurveSL`), and properties of the reciprocal `j`-invariant
+   (`tateRecipJPS`, `isUnit_tateCurveSL_j_mul_sub`).
+3. **Ultrametric embedding and specialization**: the injective embedding `tateLaurentToAbs` into
+   `WithAbs (laurentAbs (FractionRing R))` for an integral domain `R`, identifying `tateCurveSL`
+   with `TauCeti.tateCurveAt` (`tateCurveSL_map_tateLaurentToAbs`), together with convergence
+   bridges for power series substitution (`powerSeriesToLaurentAbs_subst_eq_tsum`,
+   `powerSeriesToLaurentAbs_subst_int_eq_evalIntSeries`).
+4. **Bivariate and cleared coordinate evaluations**: formal evaluation homomorphisms
+   `evalAtZeroConst`, `bivariateSubst`, and `clearedSubst` (with `PowerSeries.rescale`
+   equivariance), and their ultrametric comparison with `TauCeti.evalIntBivariateSeries`,
+   `TauCeti.tateUniformizationX`, and `TauCeti.tateUniformizationY`
+   (`powerSeriesToLaurentAbs_bivariateSubst_eq`,
+   `powerSeriesToLaurentAbs_clearedSubst_tateClearedX`,
+   `powerSeriesToLaurentAbs_clearedSubst_tateClearedY`).
 
 ## References
 

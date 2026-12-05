@@ -246,6 +246,7 @@ section OrderCongrDefs
 noncomputable def jimboOrderCongr (R : Type*) [Semiring R] {ι κ : Type*} [LE ι] [LE κ] (n : ℕ)
     (e : ι ≃o κ) : ((Fin n → ι) →₀ R) ≃ₗ[R] ((Fin n → κ) →₀ R) :=
   Finsupp.domLCongr (Equiv.piCongrRight fun _ ↦ e.toEquiv)
+
 /-- Defining equation for `PaperLib.KnotTheory.jimboOrderCongr`. -/
 theorem jimboOrderCongr_def (R : Type*) [Semiring R] {ι κ : Type*} [LE ι] [LE κ] (n : ℕ)
     (e : ι ≃o κ) :
@@ -369,6 +370,7 @@ private theorem units_map_eq_of_map_val (φ : R →+* S) {q : Rˣ} {q' : Sˣ}
   have hmul : (q' : S) * φ ((q⁻¹ : Rˣ) : R) = 1 := by rw [← hq, ← map_mul, Units.mul_inv, map_one]
   have _hinv : ((q'⁻¹ : Sˣ) : S) = φ ((q⁻¹ : Rˣ) : R) := Units.inv_eq_of_mul_eq_one_right hmul
   exact hq
+
 /-- Scalar base change for `jimboWeight` along `φ : R →+* S` via `Units.map φ.toMonoidHom`. -/
 @[simp] theorem map_jimboWeight_unitsMap {N : ℕ} (φ : R →+* S) (q : Rˣ) (a : Fin N) :
     φ (jimboWeight q a) = jimboWeight (Units.map φ.toMonoidHom q) a := by
@@ -570,6 +572,7 @@ theorem jimboGenerator_antisymEigenvector (q : Rˣ) {j k : Fin n} {w : Fin n →
 noncomputable def jimboSymIdempotent (q u : Rˣ) (j k : Fin n) :
     Module.End R ((Fin n → ι) →₀ R) :=
   ((u⁻¹ : Rˣ) : R) • (jimboGenerator q j k + ((q⁻¹ : Rˣ) : R) • 1)
+
 /-- Defining equation for `PaperLib.KnotTheory.jimboSymIdempotent`. -/
 theorem jimboSymIdempotent_def (q u : Rˣ) (j k : Fin n) :
     jimboSymIdempotent (ι := ι) q u j k =

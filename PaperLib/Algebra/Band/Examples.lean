@@ -113,6 +113,7 @@ instance : Fintype KrasnerBand :=
       fun a ↦ by cases a <;> rfl⟩
 
 instance : Zero KrasnerBand := ⟨.zero⟩
+
 instance : One KrasnerBand := ⟨.one⟩
 
 /-- Definitional identification of `KrasnerBand.zero` with `0`. -/
@@ -197,8 +198,11 @@ structure TropicalBand : Type where
 namespace TropicalBand
 
 instance : Zero TropicalBand := ⟨⟨0⟩⟩
+
 instance : One TropicalBand := ⟨⟨1⟩⟩
+
 instance : Mul TropicalBand := ⟨fun a b ↦ ⟨a.val * b.val⟩⟩
+
 noncomputable instance : Inv TropicalBand := ⟨fun a ↦ ⟨a.val⁻¹⟩⟩
 
 /-- Underlying value of `0 : TropicalBand`. -/
@@ -385,9 +389,13 @@ structure TriangularBand : Type where
 namespace TriangularBand
 
 instance : Zero TriangularBand := ⟨⟨0⟩⟩
+
 instance : One TriangularBand := ⟨⟨1⟩⟩
+
 instance : Add TriangularBand := ⟨fun a b ↦ ⟨a.val + b.val⟩⟩
+
 instance : Mul TriangularBand := ⟨fun a b ↦ ⟨a.val * b.val⟩⟩
+
 noncomputable instance : Inv TriangularBand := ⟨fun a ↦ ⟨a.val⁻¹⟩⟩
 
 /-- Underlying value of `0 : TriangularBand`. -/

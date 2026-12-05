@@ -74,6 +74,7 @@ theorem iteratedNumKnots_def (p m₀ : ℕ) :
   funext ℓ; induction ℓ with | zero => rfl | succ _ ih => dsimp; rw [iteratedNumKnots, ih]
 
 @[simp, grind =] theorem iteratedNumKnots_zero (p m₀ : ℕ) : iteratedNumKnots p m₀ 0 = m₀ := rfl
+
 @[simp, grind =] theorem iteratedNumKnots_succ (p m₀ ℓ : ℕ) :
     iteratedNumKnots p m₀ (ℓ + 1) =
       iteratedNumKnots p m₀ ℓ + numSpans p (iteratedNumKnots p m₀ ℓ) := rfl
@@ -90,6 +91,7 @@ theorem iteratedBisectKnot_def (k₀ : ℕ → ℝ) (p m₀ : ℕ) :
 
 @[simp, grind =] theorem iteratedBisectKnot_zero (k₀ : ℕ → ℝ) (p m₀ : ℕ) :
     iteratedBisectKnot k₀ p m₀ 0 = k₀ := rfl
+
 @[simp, grind =] theorem iteratedBisectKnot_succ (k₀ : ℕ → ℝ) (p m₀ ℓ : ℕ) :
     iteratedBisectKnot k₀ p m₀ (ℓ + 1) =
       bisectKnot (iteratedBisectKnot k₀ p m₀ ℓ) p (iteratedNumKnots p m₀ ℓ) := rfl
@@ -100,6 +102,7 @@ noncomputable def basisAtLevel (k₀ : ℕ → ℝ) (p m₀ ℓ j : ℕ) (x : �
 
 theorem basisAtLevel_def (k₀ : ℕ → ℝ) (p m₀ ℓ j : ℕ) :
     basisAtLevel k₀ p m₀ ℓ j = basis (iteratedBisectKnot k₀ p m₀ ℓ) p j := rfl
+
 @[simp, grind =] theorem basisAtLevel_apply (k₀ : ℕ → ℝ) (p m₀ ℓ j : ℕ) (x : ℝ) :
     basisAtLevel k₀ p m₀ ℓ j x = basis (iteratedBisectKnot k₀ p m₀ ℓ) p j x := rfl
 
@@ -108,6 +111,7 @@ def closedCell (k : ℕ → ℝ) (p c : ℕ) : Set ℝ := Set.Icc (k (p + c)) (k
 
 theorem closedCell_def (k : ℕ → ℝ) (p c : ℕ) :
     closedCell k p c = Set.Icc (k (p + c)) (k (p + c + 1)) := rfl
+
 @[simp, grind =] theorem mem_closedCell (k : ℕ → ℝ) (p c : ℕ) (x : ℝ) :
     x ∈ closedCell k p c ↔ k (p + c) ≤ x ∧ x ≤ k (p + c + 1) := Iff.rfl
 
@@ -116,6 +120,7 @@ def openCell (k : ℕ → ℝ) (p c : ℕ) : Set ℝ := Set.Ioo (k (p + c)) (k (
 
 theorem openCell_def (k : ℕ → ℝ) (p c : ℕ) :
     openCell k p c = Set.Ioo (k (p + c)) (k (p + c + 1)) := rfl
+
 @[simp, grind =] theorem mem_openCell (k : ℕ → ℝ) (p c : ℕ) (x : ℝ) :
     x ∈ openCell k p c ↔ k (p + c) < x ∧ x < k (p + c + 1) := Iff.rfl
 
@@ -645,6 +650,7 @@ noncomputable def hierarchicalBasis (k₀ : ℕ → ℝ) (p m₀ ℓ j : ℕ) (x
 
 theorem hierarchicalBasis_def (k₀ : ℕ → ℝ) (p m₀ ℓ j : ℕ) :
     hierarchicalBasis k₀ p m₀ ℓ j = basisAtLevel k₀ p m₀ ℓ j := rfl
+
 @[simp, grind =] theorem hierarchicalBasis_apply (k₀ : ℕ → ℝ) (p m₀ ℓ j : ℕ) (x : ℝ) :
     hierarchicalBasis k₀ p m₀ ℓ j x = basisAtLevel k₀ p m₀ ℓ j x := rfl
 
@@ -997,8 +1003,10 @@ theorem isPeriodicCompatKnot_def (t : ℕ → ℝ) (d N : ℕ) :
 
 theorem IsPeriodicCompatKnot.le {t : ℕ → ℝ} {d N : ℕ} (ht : IsPeriodicCompatKnot t d N) :
     d ≤ N := ht.1
+
 theorem IsPeriodicCompatKnot.monotone {t : ℕ → ℝ} {d N : ℕ} (ht : IsPeriodicCompatKnot t d N) :
     Monotone t := ht.2.1
+
 theorem IsPeriodicCompatKnot.lt_endpoints {t : ℕ → ℝ} {d N : ℕ}
     (ht : IsPeriodicCompatKnot t d N) : t d < t N := ht.2.2.1
 

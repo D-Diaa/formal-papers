@@ -55,10 +55,12 @@ variable {R S 𝒪 : Type*} [CommRing R] [AddCommGroup S] [Module R S] [CommRing
 
 /-- Wraps an element of `𝒪 ⊗[R] S` into `BaseChange R S 𝒪`. -/
 def of (z : 𝒪 ⊗[R] S) : BaseChange R S 𝒪 := z
+
 /-- Unwraps an element of `BaseChange R S 𝒪` back to `𝒪 ⊗[R] S`. -/
 def toTensor (z : BaseChange R S 𝒪) : 𝒪 ⊗[R] S := z
 
 @[simp] theorem toTensor_of (z : 𝒪 ⊗[R] S) : toTensor (of z) = z := rfl
+
 @[simp] theorem of_toTensor (z : BaseChange R S 𝒪) : of (toTensor z) = z := rfl
 
 /-- Pure tensor `x ⊗ₜ f` inside `BaseChange R S 𝒪` (with algebra element `x : S` and scalar
@@ -84,35 +86,51 @@ instance instIsScalarTowerRO : IsScalarTower R 𝒪 (BaseChange R S 𝒪) :=
   inferInstanceAs (IsScalarTower R 𝒪 (𝒪 ⊗[R] S))
 
 @[simp] theorem of_zero : of (0 : 𝒪 ⊗[R] S) = 0 := rfl
+
 @[simp] theorem toTensor_zero : toTensor (0 : BaseChange R S 𝒪) = 0 := rfl
+
 @[simp] theorem of_add (a b : 𝒪 ⊗[R] S) : of (a + b) = of a + of b := rfl
+
 @[simp] theorem toTensor_add (a b : BaseChange R S 𝒪) :
     toTensor (a + b) = toTensor a + toTensor b := rfl
+
 @[simp] theorem of_neg (a : 𝒪 ⊗[R] S) : of (-a) = -of a := rfl
+
 @[simp] theorem toTensor_neg (a : BaseChange R S 𝒪) : toTensor (-a) = -toTensor a := rfl
+
 @[simp] theorem of_sub (a b : 𝒪 ⊗[R] S) : of (a - b) = of a - of b := rfl
+
 @[simp] theorem toTensor_sub (a b : BaseChange R S 𝒪) :
     toTensor (a - b) = toTensor a - toTensor b := rfl
+
 @[simp] theorem of_smul (c : 𝒪) (a : 𝒪 ⊗[R] S) : of (c • a) = c • of a := rfl
+
 @[simp] theorem toTensor_smul (c : 𝒪) (a : BaseChange R S 𝒪) :
     toTensor (c • a) = c • toTensor a := rfl
 
 @[simp, grind =] theorem zero_tmul (f : 𝒪) : tmul (R := R) (0 : S) f = 0 :=
   congrArg of (TensorProduct.tmul_zero S f)
+
 @[simp, grind =] theorem tmul_zero (x : S) : tmul (R := R) x (0 : 𝒪) = 0 :=
   congrArg of (TensorProduct.zero_tmul 𝒪 x)
+
 theorem add_tmul (x y : S) (f : 𝒪) :
     tmul (R := R) (x + y) f = tmul x f + tmul y f :=
   congrArg of (TensorProduct.tmul_add f x y)
+
 theorem tmul_add (x : S) (f g : 𝒪) :
     tmul (R := R) x (f + g) = tmul x f + tmul x g :=
   congrArg of (TensorProduct.add_tmul f g x)
+
 @[simp, grind =] theorem neg_tmul (x : S) (f : 𝒪) : tmul (R := R) (-x) f = -tmul x f :=
   congrArg of (TensorProduct.tmul_neg f x)
+
 @[simp, grind =] theorem tmul_neg (x : S) (f : 𝒪) : tmul (R := R) x (-f) = -tmul x f :=
   congrArg of (TensorProduct.neg_tmul f x)
+
 @[simp, grind =] theorem smul_tmul (c : 𝒪) (x : S) (f : 𝒪) :
     c • tmul (R := R) x f = tmul x (c * f) := rfl
+
 theorem rsmul_tmul (r : R) (x : S) (f : 𝒪) :
     tmul (R := R) (r • x) f = tmul x (algebraMap R 𝒪 r * f) := by
   change of (f ⊗ₜ[R] (r • x)) = of ((algebraMap R 𝒪 r * f) ⊗ₜ[R] x)
@@ -130,6 +148,7 @@ def linearEquivTensor : BaseChange R S 𝒪 ≃ₗ[𝒪] 𝒪 ⊗[R] S := Linear
 
 @[simp] theorem linearEquivTensor_apply (z : BaseChange R S 𝒪) :
     linearEquivTensor z = toTensor z := rfl
+
 @[simp] theorem linearEquivTensor_symm_apply (z : 𝒪 ⊗[R] S) :
     (linearEquivTensor (R := R) (S := S) (𝒪 := 𝒪)).symm z = of z := rfl
 

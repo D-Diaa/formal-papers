@@ -227,30 +227,39 @@ local notation "UHP2Lp" => lp (fun _ : closedUpperHalfPlane × closedUpperHalfPl
 /-- The open upper half-plane bidomain $\mathbb{C}_+^2 = \mathbb{C}_+ \times \mathbb{C}_+$. -/
 def openUpperHalfPlaneSq : Set (ℂ × ℂ) :=
   UpperHalfPlane.upperHalfPlaneSet ×ˢ UpperHalfPlane.upperHalfPlaneSet
+
 lemma openUpperHalfPlaneSq_def : openUpperHalfPlaneSq =
     UpperHalfPlane.upperHalfPlaneSet ×ˢ UpperHalfPlane.upperHalfPlaneSet := by rfl
+
 @[simp, grind =] lemma mem_openUpperHalfPlaneSq_iff {p : ℂ × ℂ} :
     p ∈ openUpperHalfPlaneSq ↔
       p.1 ∈ UpperHalfPlane.upperHalfPlaneSet ∧ p.2 ∈ UpperHalfPlane.upperHalfPlaneSet := by rfl
+
 /-- `Complex.openUpperHalfPlaneSq` is an open subset of `ℂ × ℂ`. -/
 theorem isOpen_openUpperHalfPlaneSq : IsOpen openUpperHalfPlaneSq :=
   UpperHalfPlane.isOpen_upperHalfPlaneSet.prod UpperHalfPlane.isOpen_upperHalfPlaneSet
 
 /-- The closed upper half-plane bidomain $\overline{\mathbb{C}_+}^2$. -/
 def closedUpperHalfPlaneSq : Set (ℂ × ℂ) := closedUpperHalfPlane ×ˢ closedUpperHalfPlane
+
 lemma closedUpperHalfPlaneSq_def :
     closedUpperHalfPlaneSq = closedUpperHalfPlane ×ˢ closedUpperHalfPlane := by rfl
+
 @[simp, grind =] lemma mem_closedUpperHalfPlaneSq_iff {p : ℂ × ℂ} :
     p ∈ closedUpperHalfPlaneSq ↔ p.1 ∈ closedUpperHalfPlane ∧ p.2 ∈ closedUpperHalfPlane := by rfl
+
 /-- `Complex.closedUpperHalfPlaneSq` is a closed subset of `ℂ × ℂ`. -/
 theorem isClosed_closedUpperHalfPlaneSq : IsClosed closedUpperHalfPlaneSq :=
   isClosed_closedUpperHalfPlane.prod isClosed_closedUpperHalfPlane
+
 /-- The closure of `Complex.openUpperHalfPlaneSq` equals `Complex.closedUpperHalfPlaneSq`. -/
 theorem closure_openUpperHalfPlaneSq : closure openUpperHalfPlaneSq = closedUpperHalfPlaneSq := by
   rw [openUpperHalfPlaneSq_def, closedUpperHalfPlaneSq_def, closure_prod_eq,
     closedUpperHalfPlane_def]
+
 lemma openUpperHalfPlaneSq_subset_closedUpperHalfPlaneSq :
     openUpperHalfPlaneSq ⊆ closedUpperHalfPlaneSq := closure_openUpperHalfPlaneSq ▸ subset_closure
+
 /-- Extension by zero to `ℂ × ℂ` of `Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ`. -/
 noncomputable def uhpTwoZeroExtend
     (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ) (p : ℂ × ℂ) : ℂ := by
@@ -258,23 +267,28 @@ noncomputable def uhpTwoZeroExtend
   exact if hp : p ∈ closedUpperHalfPlaneSq then
     Φ (⟨p.1, (mem_closedUpperHalfPlaneSq_iff.mp hp).1⟩,
       ⟨p.2, (mem_closedUpperHalfPlaneSq_iff.mp hp).2⟩) else 0
+
 lemma uhpTwoZeroExtend_def (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ) (p : ℂ × ℂ) :
     uhpTwoZeroExtend Φ p = by
       classical
       exact if hp : p ∈ closedUpperHalfPlaneSq then
         Φ (⟨p.1, (mem_closedUpperHalfPlaneSq_iff.mp hp).1⟩,
           ⟨p.2, (mem_closedUpperHalfPlaneSq_iff.mp hp).2⟩) else 0 := by rfl
+
 @[grind =] lemma uhpTwoZeroExtend_of_mem (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ)
     {p : ℂ × ℂ} (hp : p ∈ closedUpperHalfPlaneSq) :
     uhpTwoZeroExtend Φ p = Φ (⟨p.1, (mem_closedUpperHalfPlaneSq_iff.mp hp).1⟩,
       ⟨p.2, (mem_closedUpperHalfPlaneSq_iff.mp hp).2⟩) := by
   classical rw [uhpTwoZeroExtend_def, dite_eq_left hp]
+
 @[grind =] lemma uhpTwoZeroExtend_of_notMem (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ)
     {p : ℂ × ℂ} (hp : p ∉ closedUpperHalfPlaneSq) : uhpTwoZeroExtend Φ p = 0 := by
   classical rw [uhpTwoZeroExtend_def, dite_eq_right hp]
+
 @[simp, grind =] lemma uhpTwoZeroExtend_coe (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ)
     (z w : closedUpperHalfPlane) : uhpTwoZeroExtend Φ (z.1, w.1) = Φ (z, w) :=
   uhpTwoZeroExtend_of_mem Φ (mem_closedUpperHalfPlaneSq_iff.mpr ⟨z.2, w.2⟩)
+
 lemma uhpTwoZeroExtend_coe_right (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ)
     (z : ℂ) (w : closedUpperHalfPlane) :
     uhpTwoZeroExtend Φ (z, w.1) = uhpZeroExtend (fun u ↦ Φ (u, w)) z := by
@@ -283,6 +297,7 @@ lemma uhpTwoZeroExtend_coe_right (Φ : closedUpperHalfPlane × closedUpperHalfPl
       uhpZeroExtend_of_mem _ hz]
   · rw [uhpTwoZeroExtend_of_notMem Φ fun h ↦ hz (mem_closedUpperHalfPlaneSq_iff.mp h).1,
       uhpZeroExtend_of_notMem _ hz]
+
 lemma uhpTwoZeroExtend_coe_left (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ)
     (z : closedUpperHalfPlane) (w : ℂ) :
     uhpTwoZeroExtend Φ (z.1, w) = uhpZeroExtend (fun v ↦ Φ (z, v)) w := by
@@ -294,14 +309,18 @@ lemma uhpTwoZeroExtend_coe_left (Φ : closedUpperHalfPlane × closedUpperHalfPla
 
 /-! ### The Two-Variable Radial-Limit Algebra $H^\infty_{\mathrm{r}}(\mathbb{C}_+^2)$ -/
 private def invAddOne (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
+
 private lemma invAddOne_pos (n : ℕ) : 0 < invAddOne n := by dsimp [invAddOne]; positivity
+
 private lemma tendsto_invAddOne_nhdsGT : Tendsto invAddOne atTop (𝓝[>] (0 : ℝ)) :=
   tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
     tendsto_one_div_add_atTop_nhds_zero_nat (.of_forall invAddOne_pos)
+
 private def uhpSliceLp (ι : closedUpperHalfPlane → closedUpperHalfPlane × closedUpperHalfPlane)
     (Φ : UHP2Lp) : lp (fun _ : closedUpperHalfPlane ↦ ℂ) ∞ :=
   ⟨fun u ↦ Φ (ι u), memℓp_infty ⟨‖Φ‖, by
     rintro _ ⟨u, rfl⟩; exact lp.norm_apply_le_norm ENNReal.top_ne_zero Φ (ι u)⟩⟩
+
 private lemma continuous_uhpSliceLp
     (ι : closedUpperHalfPlane → closedUpperHalfPlane × closedUpperHalfPlane) :
     Continuous (uhpSliceLp ι) :=
@@ -318,6 +337,7 @@ def MemHalfPlaneRadialTwo (Φ : closedUpperHalfPlane × closedUpperHalfPlane →
       (𝓝[>] (0 : ℝ)) (𝓝 (Φ (z, w)))) ∧
     (∀ z w, Tendsto (fun t : ℝ ↦ if ht : 0 < t then Φ (z, shiftClosedUHP w ht.le) else 0)
       (𝓝[>] (0 : ℝ)) (𝓝 (Φ (z, w))))
+
 lemma memHalfPlaneRadialTwo_iff (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ) :
     MemHalfPlaneRadialTwo Φ ↔
       Memℓp Φ ∞ ∧ DifferentiableOn ℂ (uhpTwoZeroExtend Φ) openUpperHalfPlaneSq ∧
@@ -329,20 +349,25 @@ lemma memHalfPlaneRadialTwo_iff (Φ : closedUpperHalfPlane × closedUpperHalfPla
 section Projections
 variable {Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ}
 lemma MemHalfPlaneRadialTwo.memℓp (hΦ : MemHalfPlaneRadialTwo Φ) : Memℓp Φ ∞ := hΦ.1
+
 lemma MemHalfPlaneRadialTwo.differentiableOn (hΦ : MemHalfPlaneRadialTwo Φ) :
     DifferentiableOn ℂ (uhpTwoZeroExtend Φ) openUpperHalfPlaneSq := hΦ.2.1
+
 lemma MemHalfPlaneRadialTwo.tendsto_vertical_left (hΦ : MemHalfPlaneRadialTwo Φ)
     (z w : closedUpperHalfPlane) :
     Tendsto (fun t : ℝ ↦ if ht : 0 < t then Φ (shiftClosedUHP z ht.le, w) else 0)
       (𝓝[>] (0 : ℝ)) (𝓝 (Φ (z, w))) := hΦ.2.2.1 z w
+
 lemma MemHalfPlaneRadialTwo.tendsto_vertical_right (hΦ : MemHalfPlaneRadialTwo Φ)
     (z w : closedUpperHalfPlane) :
     Tendsto (fun t : ℝ ↦ if ht : 0 < t then Φ (z, shiftClosedUHP w ht.le) else 0)
       (𝓝[>] (0 : ℝ)) (𝓝 (Φ (z, w))) := hΦ.2.2.2 z w
+
 lemma MemHalfPlaneRadialTwo.exists_norm_le (hΦ : MemHalfPlaneRadialTwo Φ) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ p : closedUpperHalfPlane × closedUpperHalfPlane, ‖Φ p‖ ≤ B := by
   obtain ⟨B, hB⟩ := hΦ.memℓp.bddAbove
   exact ⟨max B 0, le_max_right B 0, fun p ↦ (hB ⟨p, rfl⟩).trans (le_max_left B 0)⟩
+
 private lemma MemHalfPlaneRadialTwo.comp_swap (hΦ : MemHalfPlaneRadialTwo Φ) :
     MemHalfPlaneRadialTwo (Φ ∘ Prod.swap) := by
   obtain ⟨B, _, hB⟩ := hΦ.exists_norm_le
@@ -382,11 +407,13 @@ theorem MemHalfPlaneRadialTwo.memHalfPlaneRadial_left (hΦ : MemHalfPlaneRadialT
     refine ((hΦ.tendsto_vertical_right ⟨z, hzc⟩ w).comp tendsto_invAddOne_nhdsGT).congr fun n ↦ ?_
     simp only [Function.comp_apply, invAddOne_pos n, ↓reduceDIte]
     exact (uhpTwoZeroExtend_coe Φ ⟨z, hzc⟩ (shiftClosedUHP w (invAddOne_pos n).le)).symm
+
 /-- The second-variable slice `w ↦ Φ (z, w)` of `MemHalfPlaneRadialTwo Φ` is in
 `MemHalfPlaneRadial`. -/
 theorem MemHalfPlaneRadialTwo.memHalfPlaneRadial_right (hΦ : MemHalfPlaneRadialTwo Φ)
     (z : closedUpperHalfPlane) : MemHalfPlaneRadial (fun w ↦ Φ (z, w)) :=
   hΦ.comp_swap.memHalfPlaneRadial_left z
+
 /-- **Osgood slice criterion** for $H^\infty_{\mathrm{r}}(\mathbb{C}_+^2)$. -/
 theorem memHalfPlaneRadialTwo_iff_separately
     (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ) :
@@ -437,8 +464,10 @@ noncomputable def HalfPlaneRadialTwoAlg : Subalgebra ℂ UHP2Lp where
     have hconst : ⇑(algebraMap ℂ UHP2Lp c) = fun _ ↦ c := by
       ext p; simp [Algebra.algebraMap_eq_smul_one]
     simpa only [Set.mem_ofPred_eq, hconst] using memHalfPlaneRadialTwo_const c
+
 lemma halfPlaneRadialTwoAlg_def :
     (HalfPlaneRadialTwoAlg : Set UHP2Lp) = {Φ : UHP2Lp | MemHalfPlaneRadialTwo Φ} := by rfl
+
 @[simp, grind =] lemma mem_halfPlaneRadialTwoAlg_iff {Φ : UHP2Lp} :
     Φ ∈ HalfPlaneRadialTwoAlg ↔ MemHalfPlaneRadialTwo Φ := by rfl
 
@@ -460,10 +489,12 @@ instance instCompleteSpaceHalfPlaneRadialTwoAlg : CompleteSpace HalfPlaneRadialT
 /-- Construct an element of `HalfPlaneRadialTwoAlg` from `MemHalfPlaneRadialTwo`. -/
 noncomputable def HalfPlaneRadialTwoAlg.of {Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ}
     (hΦ : MemHalfPlaneRadialTwo Φ) : HalfPlaneRadialTwoAlg := ⟨⟨Φ, hΦ.memℓp⟩, hΦ⟩
+
 @[simp, grind =] lemma HalfPlaneRadialTwoAlg.of_apply
     {Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ} (hΦ : MemHalfPlaneRadialTwo Φ)
     (p : closedUpperHalfPlane × closedUpperHalfPlane) :
     (HalfPlaneRadialTwoAlg.of hΦ).1 p = Φ p := by rfl
+
 lemma norm_halfPlaneRadialTwoAlg_apply_le (Φ : HalfPlaneRadialTwoAlg)
     (p : closedUpperHalfPlane × closedUpperHalfPlane) : ‖Φ.1 p‖ ≤ ‖Φ‖ :=
   lp.norm_apply_le_norm ENNReal.top_ne_zero Φ.1 p
@@ -507,6 +538,7 @@ theorem eq_of_eqOn_ofReal_of_separately_memHalfPlaneRadial
   exact congrArg (fun u : HalfPlaneRadialAlg ↦ u.1 z)
     (eq_of_ae_eq_ofReal_halfPlaneRadialAlg (f := HalfPlaneRadialAlg.of (hΦ₁ w))
       (g := HalfPlaneRadialAlg.of (hΨ₁ w)) (Eventually.of_forall fun x ↦ hstep1 x w))
+
 /-- **Distinguished-boundary uniqueness** on $H^\infty_{\mathrm{r}}(\mathbb{C}_+^2)$. -/
 theorem eq_of_eqOn_ofReal_halfPlaneRadialTwo {Φ Ψ : HalfPlaneRadialTwoAlg}
     (h : ∀ x y : ℝ, Φ.1 (ofRealClosedUHP x, ofRealClosedUHP y) =
@@ -514,6 +546,7 @@ theorem eq_of_eqOn_ofReal_halfPlaneRadialTwo {Φ Ψ : HalfPlaneRadialTwoAlg}
   apply Subtype.ext; apply lp.ext
   exact eq_of_eqOn_ofReal_of_separately_memHalfPlaneRadial Φ.2.memHalfPlaneRadial_left
     Φ.2.memHalfPlaneRadial_right Ψ.2.memHalfPlaneRadial_left Ψ.2.memHalfPlaneRadial_right h
+
 /-- **Boundary supremum principle** for `Complex.MemHalfPlaneRadialTwo`. -/
 theorem norm_le_of_forall_ofReal_norm_le_halfPlaneRadialTwo
     {Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ} (hΦ : MemHalfPlaneRadialTwo Φ) {M : ℝ}
@@ -522,6 +555,7 @@ theorem norm_le_of_forall_ofReal_norm_le_halfPlaneRadialTwo
   norm_le_of_forall_ofReal_norm_le_halfPlaneRadial (hΦ.memHalfPlaneRadial_left w)
     (fun x ↦ norm_le_of_forall_ofReal_norm_le_halfPlaneRadial
       (hΦ.memHalfPlaneRadial_right (ofRealClosedUHP x)) (fun y ↦ hM x y) w) z
+
 /-- **Boundary supremum norm identity** on $H^\infty_{\mathrm{r}}(\mathbb{C}_+^2)$. -/
 theorem norm_halfPlaneRadialTwo_eq_iSup_ofReal (Φ : HalfPlaneRadialTwoAlg) :
     ‖Φ‖ = ⨆ p : ℝ × ℝ, ‖Φ.1 (ofRealClosedUHP p.1, ofRealClosedUHP p.2)‖ := by
@@ -532,6 +566,7 @@ theorem norm_halfPlaneRadialTwo_eq_iSup_ofReal (Φ : HalfPlaneRadialTwoAlg) :
   exact lp.norm_le_of_forall_le (Real.iSup_nonneg fun _ ↦ norm_nonneg _) fun q ↦
     norm_le_of_forall_ofReal_norm_le_halfPlaneRadialTwo Φ.2
       (fun x y ↦ le_ciSup hbdd (x, y)) q.1 q.2
+
 /-- **Joint Borel measurability** of boundary traces on $\mathbb{R} \times \mathbb{R}$. -/
 theorem measurable_restrict_of_memHalfPlaneRadialTwo
     {Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ} (hΦ : MemHalfPlaneRadialTwo Φ) :
@@ -568,10 +603,12 @@ membership in `Complex.HalfPlaneContBoundaryAlg`. -/
 def MemHalfPlaneContBoundaryTwo (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ) : Prop :=
   Memℓp Φ ∞ ∧ (∀ w, ∃ f : HalfPlaneContBoundaryAlg, ∀ z, f.1 z = Φ (z, w)) ∧
     (∀ z, ∃ g : HalfPlaneContBoundaryAlg, ∀ w, g.1 w = Φ (z, w))
+
 lemma memHalfPlaneContBoundaryTwo_iff (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ) :
     MemHalfPlaneContBoundaryTwo Φ ↔ Memℓp Φ ∞ ∧
       (∀ w, ∃ f : HalfPlaneContBoundaryAlg, ∀ z, f.1 z = Φ (z, w)) ∧
       (∀ z, ∃ g : HalfPlaneContBoundaryAlg, ∀ w, g.1 w = Φ (z, w)) := by rfl
+
 /-- By Osgood's theorem, `MemHalfPlaneContBoundaryTwo` implies `MemHalfPlaneRadialTwo`. -/
 theorem MemHalfPlaneContBoundaryTwo.memHalfPlaneRadialTwo
     {Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ}
@@ -583,6 +620,7 @@ theorem MemHalfPlaneContBoundaryTwo.memHalfPlaneRadialTwo
   · obtain ⟨g, hg⟩ := hΦ.2.2 z
     exact (funext fun w ↦ ((HalfPlaneContBoundaryAlg.toHalfPlaneRadialAlg_apply g w).trans
       (hg w)).symm) ▸ (HalfPlaneContBoundaryAlg.toHalfPlaneRadialAlg g).2
+
 private lemma exists_contBoundary_of_radial_of_continuous {g : closedUpperHalfPlane → ℂ} {B : ℝ}
     (hg_rad : MemHalfPlaneRadial g) (hg_cont : Continuous g)
     (hg_bdd : ∀ u : closedUpperHalfPlane, ‖g u‖ ≤ B) :
@@ -591,6 +629,7 @@ private lemma exists_contBoundary_of_radial_of_continuous {g : closedUpperHalfPl
   rw [mem_domainAlg_iff]; refine hg_rad.differentiableOn.congr fun u hu ↦ ?_
   have huc := upperHalfPlaneSet_subset_closedUpperHalfPlane hu
   rw [bcfZeroExtendOn_of_mem _ _ huc, uhpZeroExtend_of_mem _ huc]; rfl
+
 /-- Slice-continuity criterion for `MemHalfPlaneContBoundaryTwo` in `MemHalfPlaneRadialTwo`. -/
 theorem memHalfPlaneContBoundaryTwo_iff_continuous_slices
     (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ) :
@@ -606,6 +645,7 @@ theorem memHalfPlaneContBoundaryTwo_iff_continuous_slices
       fun z ↦ hB (z, w),
     fun z ↦ exists_contBoundary_of_radial_of_continuous (hΦ.memHalfPlaneRadial_right z) (hc₂ z)
       fun w ↦ hB (z, w)⟩
+
 /-- The Banach subalgebra $C^{\mathrm{S}}_{\mathrm{A},\infty}(\mathbb{C}_+^2) \subseteq
 \ell^\infty(\overline{\mathbb{C}_+}^2)$. -/
 noncomputable def HalfPlaneContBoundaryTwoAlg : Subalgebra ℂ UHP2Lp where
@@ -627,11 +667,14 @@ noncomputable def HalfPlaneContBoundaryTwoAlg : Subalgebra ℂ UHP2Lp where
       simp [Algebra.algebraMap_eq_smul_one]⟩,
     fun _ ↦ ⟨algebraMap ℂ HalfPlaneContBoundaryAlg c, fun _ ↦ by
       simp [Algebra.algebraMap_eq_smul_one]⟩⟩
+
 lemma halfPlaneContBoundaryTwoAlg_def :
     (HalfPlaneContBoundaryTwoAlg : Set UHP2Lp) =
       {Φ : UHP2Lp | MemHalfPlaneContBoundaryTwo Φ} := by rfl
+
 @[simp, grind =] lemma mem_halfPlaneContBoundaryTwoAlg_iff {Φ : UHP2Lp} :
     Φ ∈ HalfPlaneContBoundaryTwoAlg ↔ MemHalfPlaneContBoundaryTwo Φ := by rfl
+
 /-- Inclusion $C^{\mathrm{S}}_{\mathrm{A},\infty}(\mathbb{C}_+^2) \le
 H^\infty_{\mathrm{r}}(\mathbb{C}_+^2)$. -/
 theorem halfPlaneContBoundaryTwoAlg_le_halfPlaneRadialTwoAlg :
@@ -639,6 +682,7 @@ theorem halfPlaneContBoundaryTwoAlg_le_halfPlaneRadialTwoAlg :
 
 private def contBoundaryToLp (f : HalfPlaneContBoundaryAlg) :
     lp (fun _ : closedUpperHalfPlane ↦ ℂ) ∞ := (HalfPlaneContBoundaryAlg.toHalfPlaneRadialAlg f).1
+
 private lemma isometry_contBoundaryToLp : Isometry contBoundaryToLp :=
   (Isometry.of_dist_eq fun _ _ ↦ rfl).comp isometry_halfPlaneContBoundaryAlg_toHalfPlaneRadialAlg
 
@@ -676,6 +720,7 @@ private lemma tendsto_shiftClosedUHP_nhdsGT_local (z : closedUpperHalfPlane) :
 def MemHalfPlaneVanishingTwo (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ) : Prop :=
   Memℓp Φ ∞ ∧ (∀ w, ∃ f : HalfPlaneVanishingAlg, ∀ z, f.1.1 z = Φ (z, w)) ∧
     (∀ z, ∃ g : HalfPlaneVanishingAlg, ∀ w, g.1.1 w = Φ (z, w))
+
 lemma memHalfPlaneVanishingTwo_iff (Φ : closedUpperHalfPlane × closedUpperHalfPlane → ℂ) :
     MemHalfPlaneVanishingTwo Φ ↔ Memℓp Φ ∞ ∧
       (∀ w, ∃ f : HalfPlaneVanishingAlg, ∀ z, f.1.1 z = Φ (z, w)) ∧
@@ -730,15 +775,19 @@ noncomputable def HalfPlaneVanishingTwoAlg : Subalgebra ℂ UHP2Lp where
       simp [Algebra.algebraMap_eq_smul_one]⟩,
     fun _ ↦ ⟨algebraMap ℂ HalfPlaneVanishingAlg c, fun _ ↦ by
       simp [Algebra.algebraMap_eq_smul_one]⟩⟩
+
 lemma halfPlaneVanishingTwoAlg_def :
     (HalfPlaneVanishingTwoAlg : Set UHP2Lp) = {Φ : UHP2Lp | MemHalfPlaneVanishingTwo Φ} := by rfl
+
 @[simp, grind =] lemma mem_halfPlaneVanishingTwoAlg_iff {Φ : UHP2Lp} :
     Φ ∈ HalfPlaneVanishingTwoAlg ↔ MemHalfPlaneVanishingTwo Φ := by rfl
+
 /-- Inclusion $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{C}_+^2) \le
 C^{\mathrm{S}}_{\mathrm{A},\infty}(\mathbb{C}_+^2)$. -/
 theorem halfPlaneVanishingTwoAlg_le_halfPlaneContBoundaryTwoAlg :
     HalfPlaneVanishingTwoAlg ≤ HalfPlaneContBoundaryTwoAlg :=
   fun _ hΦ ↦ hΦ.memHalfPlaneContBoundaryTwo
+
 /-- Inclusion $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{C}_+^2) \le
 H^\infty_{\mathrm{r}}(\mathbb{C}_+^2)$. -/
 theorem halfPlaneVanishingTwoAlg_le_halfPlaneRadialTwoAlg :
@@ -748,6 +797,7 @@ theorem halfPlaneVanishingTwoAlg_le_halfPlaneRadialTwoAlg :
 
 private def vanishingToLp (f : HalfPlaneVanishingAlg) :
     lp (fun _ : closedUpperHalfPlane ↦ ℂ) ∞ := contBoundaryToLp f.1
+
 private lemma isometry_vanishingToLp : Isometry vanishingToLp :=
   isometry_contBoundaryToLp.comp (Isometry.of_dist_eq fun _ _ ↦ rfl)
 
@@ -808,9 +858,11 @@ noncomputable def HalfPlaneContBoundaryTwoAlg.ofHInfty : HalfPlaneContBoundaryTw
         filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t); simp [ht]),
       fun z w ↦ (((hc₂ z).tendsto w).comp (tendsto_shiftClosedUHP_nhdsGT_local w)).congr' (by
         filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t); simp [ht])⟩, hc₁, hc₂⟩⟩
+
 @[simp, grind =] lemma HalfPlaneContBoundaryTwoAlg.ofHInfty_apply
     (p : closedUpperHalfPlane × closedUpperHalfPlane) :
     (HalfPlaneContBoundaryTwoAlg.ofHInfty F heq hc₁ hc₂).1 p = Φ p := by rfl
+
 /-- Construct an element of `HalfPlaneVanishingTwoAlg` from `F : HInftyAlg openUpperHalfPlaneSq`
 and a separately continuous extension `Φ` whose slices admit limits along `cobounded ℝ`. -/
 noncomputable def HalfPlaneVanishingTwoAlg.ofHInfty
@@ -819,6 +871,7 @@ noncomputable def HalfPlaneVanishingTwoAlg.ofHInfty
     HalfPlaneVanishingTwoAlg :=
   let G := HalfPlaneContBoundaryTwoAlg.ofHInfty F heq hc₁ hc₂
   ⟨G.1, (memHalfPlaneVanishingTwo_iff_tendsto_ofReal Φ).mpr ⟨G.2, hL₁, hL₂⟩⟩
+
 @[simp, grind =] lemma HalfPlaneVanishingTwoAlg.ofHInfty_apply
     (hL₁ : ∀ w, ∃ L : ℂ, Tendsto (fun x : ℝ ↦ Φ (ofRealClosedUHP x, w)) (cobounded ℝ) (𝓝 L))
     (hL₂ : ∀ z, ∃ L : ℂ, Tendsto (fun y : ℝ ↦ Φ (z, ofRealClosedUHP y)) (cobounded ℝ) (𝓝 L))
@@ -837,14 +890,17 @@ noncomputable def uhpShiftTwo (t : ℝ) (ht : 0 < t) : UHP2Lp →ₐ[ℂ] UHP2Lp
   map_zero' := by apply lp.ext; funext p; rfl
   map_add' _ _ := by apply lp.ext; funext p; rfl
   commutes' c := by apply lp.ext; funext p; simp [Algebra.algebraMap_eq_smul_one]
+
 @[simp, grind =] lemma uhpShiftTwo_apply (t : ℝ) (ht : 0 < t) (Φ : UHP2Lp)
     (p : closedUpperHalfPlane × closedUpperHalfPlane) :
     uhpShiftTwo t ht Φ p = Φ (shiftClosedUHP p.1 ht.le, shiftClosedUHP p.2 ht.le) := by rfl
+
 /-- `Complex.uhpShiftTwo` is norm-contractive: `‖uhpShiftTwo t ht Φ‖ ≤ ‖Φ‖`. -/
 theorem norm_uhpShiftTwo_le (t : ℝ) (ht : 0 < t) (Φ : UHP2Lp) : ‖uhpShiftTwo t ht Φ‖ ≤ ‖Φ‖ :=
   lp.norm_le_of_forall_le (norm_nonneg Φ) fun p ↦
     lp.norm_apply_le_norm ENNReal.top_ne_zero Φ
       (shiftClosedUHP p.1 ht.le, shiftClosedUHP p.2 ht.le)
+
 /-- For `Φ ∈ HalfPlaneRadialTwoAlg` and `0 < t`, `uhpShiftTwo t ht Φ` is jointly continuous. -/
 theorem continuous_uhpShiftTwo {Φ : UHP2Lp} (hΦ : Φ ∈ HalfPlaneRadialTwoAlg) {t : ℝ}
     (ht : 0 < t) : Continuous (uhpShiftTwo t ht Φ) := by
@@ -862,6 +918,7 @@ theorem continuous_uhpShiftTwo {Φ : UHP2Lp} (hΦ : Φ ∈ HalfPlaneRadialTwoAlg
   · change 0 < (p.2.1 + (t : ℂ) * I).im
     simpa [Complex.add_im, Complex.mul_im] using
       add_pos_of_nonneg_of_pos (mem_closedUpperHalfPlane_iff.mp p.2.2) ht
+
 /-- **Smoothing into $C^{\mathrm{S}}_{\mathrm{A},\infty}(\mathbb{C}_+^2)$** by `uhpShiftTwo`. -/
 theorem uhpShiftTwo_mem_halfPlaneContBoundaryTwoAlg {Φ : UHP2Lp} (hΦ : Φ ∈ HalfPlaneRadialTwoAlg)
     {t : ℝ} (ht : 0 < t) : uhpShiftTwo t ht Φ ∈ HalfPlaneContBoundaryTwoAlg := by
@@ -892,6 +949,7 @@ theorem uhpShiftTwo_mem_halfPlaneContBoundaryTwoAlg {Φ : UHP2Lp} (hΦ : Φ ∈ 
   · refine ((hc.tendsto (z, w)).comp
       (tendsto_const_nhds.prodMk_nhds (tendsto_shiftClosedUHP_nhdsGT_local w))).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < s); simp [hs]
+
 /-- **Interior convergence** of `uhpShiftTwo` on `openUpperHalfPlaneSq` as $t \to 0^+$. -/
 theorem tendsto_uhpShiftTwo_of_mem_openUpperHalfPlaneSq {Φ : UHP2Lp}
     (hΦ : Φ ∈ HalfPlaneRadialTwoAlg) {z w : closedUpperHalfPlane}
@@ -911,21 +969,25 @@ theorem tendsto_uhpShiftTwo_of_mem_openUpperHalfPlaneSq {Φ : UHP2Lp}
   filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
   simp only [ht, ↓reduceDIte, uhpShiftTwo_apply, ← coe_shiftClosedUHP z ht.le,
     ← coe_shiftClosedUHP w ht.le, uhpTwoZeroExtend_coe]
+
 /-- Nonnegativity of the two-dimensional Poisson kernel $P_{w_1}(p_1) P_{w_2}(p_2)$. -/
 theorem poissonKernelUHPTwo_nonneg {w₁ w₂ : ℂ} (hw₁ : 0 < w₁.im) (hw₂ : 0 < w₂.im) (p : ℝ × ℝ) :
     0 ≤ poissonKernelUHP w₁ p.1 * poissonKernelUHP w₂ p.2 :=
   mul_nonneg (poissonKernelUHP_nonneg hw₁ p.1) (poissonKernelUHP_nonneg hw₂ p.2)
+
 /-- Integrability of $(p_1, p_2) \mapsto P_{w_1}(p_1) P_{w_2}(p_2)$ on $\mathbb{R}^2$. -/
 theorem integrable_poissonKernelUHPTwo {w₁ w₂ : ℂ} (hw₁ : 0 < w₁.im) (hw₂ : 0 < w₂.im) :
     Integrable (fun p : ℝ × ℝ ↦
       poissonKernelUHP w₁ p.1 * poissonKernelUHP w₂ p.2) :=
   Measure.volume_eq_prod (α := ℝ) (β := ℝ) ▸
     (integrable_poissonKernelUHP hw₁).mul_prod (integrable_poissonKernelUHP hw₂)
+
 /-- Unit-mass identity $\iint_{\mathbb{R}^2} P_{w_1}(p_1) P_{w_2}(p_2)\,dp_1\,dp_2 = 1$. -/
 theorem integral_poissonKernelUHPTwo {w₁ w₂ : ℂ} (hw₁ : 0 < w₁.im) (hw₂ : 0 < w₂.im) :
     (∫ p : ℝ × ℝ, poissonKernelUHP w₁ p.1 * poissonKernelUHP w₂ p.2) = 1 := by
   rw [Measure.volume_eq_prod, integral_prod_mul, integral_poissonKernelUHP hw₁,
     integral_poissonKernelUHP hw₂, mul_one]
+
 private lemma poissonConv_one_dim {f : closedUpperHalfPlane → ℂ} (hf : MemHalfPlaneRadial f)
     {t : ℝ} (ht : 0 < t) (x : ℝ) :
     f (shiftClosedUHP (ofRealClosedUHP x) ht.le) =
@@ -941,6 +1003,7 @@ private lemma poissonConv_one_dim {f : closedUpperHalfPlane → ℂ} (hf : MemHa
   simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
     Complex.ofReal_im, Complex.I_im, mul_one, sub_zero, add_zero, Complex.add_im, Complex.mul_im,
     zero_add]; ring
+
 /-- Joint integrability on $\mathbb{R}^2$ of the 2D Poisson convolution integrand. -/
 theorem integrable_poissonKernelUHPTwo_mul_ofReal_sub {Φ : UHP2Lp}
     (hΦ : Φ ∈ HalfPlaneRadialTwoAlg) {t : ℝ} (ht : 0 < t) (x y : ℝ) :
@@ -967,6 +1030,7 @@ theorem integrable_poissonKernelUHPTwo_mul_ofReal_sub {Φ : UHP2Lp}
     Real.norm_of_nonneg (poissonKernelUHP_nonneg ht_im p.2), mul_comm]
   exact mul_le_mul_of_nonneg_right (lp.norm_apply_le_norm ENNReal.top_ne_zero Φ _)
     (poissonKernelUHPTwo_nonneg ht_im ht_im p)
+
 /-- **Two-dimensional Poisson convolution identity** for `uhpShiftTwo` on $\mathbb{R}^2$. -/
 theorem uhpShiftTwo_ofReal_eq_poissonConv {Φ : UHP2Lp} (hΦ : Φ ∈ HalfPlaneRadialTwoAlg)
     {t : ℝ} (ht : 0 < t) (x y : ℝ) :
@@ -992,8 +1056,10 @@ noncomputable def halfPlaneRadialTwoProd (f g : HalfPlaneRadialAlg) : UHP2Lp :=
     rintro _ ⟨p, rfl⟩; dsimp only; rw [norm_mul]
     exact mul_le_mul (norm_halfPlaneRadialAlg_apply_le f p.1)
       (norm_halfPlaneRadialAlg_apply_le g p.2) (norm_nonneg _) (norm_nonneg _)⟩⟩
+
 lemma halfPlaneRadialTwoProd_def (f g : HalfPlaneRadialAlg) :
     ⇑(halfPlaneRadialTwoProd f g) = fun p ↦ f.1 p.1 * g.1 p.2 := by rfl
+
 @[simp, grind =] lemma halfPlaneRadialTwoProd_apply (f g : HalfPlaneRadialAlg)
     (p : closedUpperHalfPlane × closedUpperHalfPlane) :
     halfPlaneRadialTwoProd f g p = f.1 p.1 * g.1 p.2 := by rfl
@@ -1030,8 +1096,10 @@ $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{C}_+^2)$. -/
 noncomputable def invAddITwoProd : UHP2Lp :=
   halfPlaneRadialTwoProd (HalfPlaneContBoundaryAlg.toHalfPlaneRadialAlg invAddIContBoundary)
     (HalfPlaneContBoundaryAlg.toHalfPlaneRadialAlg invAddIContBoundary)
+
 @[simp, grind =] lemma invAddITwoProd_apply (z w : closedUpperHalfPlane) :
     invAddITwoProd (z, w) = (1 / (z.1 + I)) * (1 / (w.1 + I)) := by simp [invAddITwoProd]
+
 /-- `Complex.invAddITwoProd` belongs to $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{C}_+^2)$. -/
 theorem invAddITwoProd_mem_halfPlaneVanishingTwoAlg :
     invAddITwoProd ∈ HalfPlaneVanishingTwoAlg :=
@@ -1043,14 +1111,17 @@ $C^{\mathrm{S}}_{\mathrm{A},\infty}(\mathbb{C}_+^2) \setminus
 C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{C}_+^2)$. -/
 noncomputable def expIMulLeftTwo : UHP2Lp :=
   halfPlaneRadialTwoProd (HalfPlaneContBoundaryAlg.toHalfPlaneRadialAlg expIMulContBoundary) 1
+
 @[simp, grind =] lemma expIMulLeftTwo_apply (z w : closedUpperHalfPlane) :
     expIMulLeftTwo (z, w) = Complex.exp (I * z.1) := by simp [expIMulLeftTwo]
+
 /-- `Complex.expIMulLeftTwo` belongs to $C^{\mathrm{S}}_{\mathrm{A},\infty}(\mathbb{C}_+^2)$. -/
 theorem expIMulLeftTwo_mem_halfPlaneContBoundaryTwoAlg :
     expIMulLeftTwo ∈ HalfPlaneContBoundaryTwoAlg := by
   have h1 : (1 : HalfPlaneRadialAlg) = HalfPlaneContBoundaryAlg.toHalfPlaneRadialAlg 1 :=
     (map_one HalfPlaneContBoundaryAlg.toHalfPlaneRadialAlg).symm
   simpa only [expIMulLeftTwo, h1] using halfPlaneContBoundaryTwoProd_mem expIMulContBoundary 1
+
 /-- Negative witness: `Complex.expIMulLeftTwo` lies outside
 $C^{\mathrm{S}}_{\mathrm{A}}(\mathbb{C}_+^2)$. -/
 theorem expIMulLeftTwo_notMem_halfPlaneVanishingTwoAlg :
@@ -1064,13 +1135,16 @@ theorem expIMulLeftTwo_notMem_halfPlaneVanishingTwoAlg :
 $H^\infty_{\mathrm{r}}(\mathbb{C}_+^2) \setminus
 C^{\mathrm{S}}_{\mathrm{A},\infty}(\mathbb{C}_+^2)$. -/
 noncomputable def expNegIDivLeftTwo : UHP2Lp := halfPlaneRadialTwoProd expNegIDivRadial 1
+
 @[simp, grind =] lemma expNegIDivLeftTwo_apply (z w : closedUpperHalfPlane) :
     expNegIDivLeftTwo (z, w) = if z.1 = 0 then 0 else Complex.exp (-I / z.1) := by
   simp [expNegIDivLeftTwo]
+
 /-- `Complex.expNegIDivLeftTwo` belongs to $H^\infty_{\mathrm{r}}(\mathbb{C}_+^2)$. -/
 theorem expNegIDivLeftTwo_mem_halfPlaneRadialTwoAlg :
     expNegIDivLeftTwo ∈ HalfPlaneRadialTwoAlg :=
   halfPlaneRadialTwoProd_mem_halfPlaneRadialTwoAlg expNegIDivRadial 1
+
 /-- Negative separation witness: `Complex.expNegIDivLeftTwo` lies outside
 `Complex.HalfPlaneContBoundaryTwoAlg`. -/
 theorem expNegIDivLeftTwo_notMem_halfPlaneContBoundaryTwoAlg :

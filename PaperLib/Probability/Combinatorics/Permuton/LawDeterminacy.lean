@@ -50,13 +50,16 @@ namespace PaperLib.ProbabilityTheory
 
 private def dyadicCell (n : ℕ) (k : Fin (2 ^ n)) : Set ℝ :=
   Set.Ico ((k : ℝ) / (2 : ℝ) ^ n) (((k : ℝ) + 1) / (2 : ℝ) ^ n)
+
 private lemma measurableSet_dyadicCell (n : ℕ) (k : Fin (2 ^ n)) :
     MeasurableSet (dyadicCell n k) := measurableSet_Ico
+
 private lemma dyadicCell_subset_Ico (n : ℕ) (k : Fin (2 ^ n)) :
     dyadicCell n k ⊆ Set.Ico (0 : ℝ) 1 := fun _ hx ↦ by
   have h2 : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
   refine ⟨le_trans (div_nonneg (Nat.cast_nonneg _) h2.le) hx.1, lt_of_lt_of_le hx.2 ?_⟩
   rw [div_le_one h2]; exact_mod_cast Nat.succ_le_of_lt k.isLt
+
 private lemma pairwise_disjoint_dyadicCell (n : ℕ) :
     Pairwise fun k₁ k₂ : Fin (2 ^ n) ↦ Disjoint (dyadicCell n k₁) (dyadicCell n k₂) := by
   intro k₁ k₂ hne; rw [Set.disjoint_left]; intro _ hx₁ hx₂
@@ -68,6 +71,7 @@ private lemma pairwise_disjoint_dyadicCell (n : ℕ) :
   · have := div_le_div_of_nonneg_right
       (show ((k₂ : ℝ) + 1) ≤ (k₁ : ℝ) by exact_mod_cast Nat.succ_le_of_lt hgt) h2.le
     linarith [hx₂.2, hx₁.1]
+
 private lemma iUnion_dyadicCell (n : ℕ) : (⋃ k : Fin (2 ^ n), dyadicCell n k) =
     Set.Ico (0 : ℝ) 1 := by
   ext x; simp only [Set.mem_iUnion, dyadicCell, Set.mem_Ico]
@@ -78,6 +82,7 @@ private lemma iUnion_dyadicCell (n : ℕ) : (⋃ k : Fin (2 ^ n), dyadicCell n k
     rw [Nat.floor_lt hmul0]; exact_mod_cast (by nlinarith : x * (2 : ℝ) ^ n < (2 : ℝ) ^ n)
   exact ⟨⟨Nat.floor (x * (2 : ℝ) ^ n), hfl⟩, (div_le_iff₀ h2).mpr (Nat.floor_le hmul0),
     (lt_div_iff₀ h2).mpr (Nat.lt_floor_add_one _)⟩
+
 private lemma unitUniformMeasure_real_dyadicCell (n : ℕ) (k : Fin (2 ^ n)) :
     unitUniformMeasure.real (dyadicCell n k) = ((2 : ℝ) ^ n)⁻¹ := by
   have h2 : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
@@ -86,18 +91,23 @@ private lemma unitUniformMeasure_real_dyadicCell (n : ℕ) (k : Fin (2 ^ n)) :
     Set.inter_eq_left.mpr ((dyadicCell_subset_Ico n k).trans Set.Ico_subset_Icc_self), dyadicCell,
     Real.volume_Ico, show (((k : ℝ) + 1) / (2 : ℝ) ^ n - (k : ℝ) / (2 : ℝ) ^ n) = ((2 : ℝ) ^ n)⁻¹
       by field_simp [h2.ne']; ring, ENNReal.toReal_ofReal (by positivity)]
+
 private lemma ae_mem_Ico_unitUniformMeasure : ∀ᵐ x ∂unitUniformMeasure, x ∈ Set.Ico (0 : ℝ) 1 :=
   ae_mem_Ioo_unitUniformMeasure.mono fun _ hx ↦ ⟨hx.1.le, hx.2⟩
+
 private def dyadicStepFun (n : ℕ) (a : Fin (2 ^ n) → ℝ) (x : ℝ) : ℝ :=
   ∑ k : Fin (2 ^ n), (dyadicCell n k).indicator (fun _ ↦ a k) x
+
 private lemma measurable_dyadicStepFun (n : ℕ) (a : Fin (2 ^ n) → ℝ) :
     Measurable (dyadicStepFun n a) :=
   Finset.measurable_sum _ fun k _ ↦ measurable_const.indicator (measurableSet_dyadicCell n k)
+
 private lemma dyadicStepFun_eq_of_mem {n : ℕ} {a : Fin (2 ^ n) → ℝ} {k : Fin (2 ^ n)} {x : ℝ}
     (hx : x ∈ dyadicCell n k) : dyadicStepFun n a x = a k := by
   rw [dyadicStepFun, Finset.sum_eq_single k (fun j _ hjk ↦ by
       simp [Set.indicator_of_notMem (Set.disjoint_left.mp (pairwise_disjoint_dyadicCell n hjk.symm)
         hx)]) (fun h ↦ absurd (Finset.mem_univ k) h), Set.indicator_of_mem hx]
+
 private lemma memLp_dyadicStepFun (n : ℕ) (a : Fin (2 ^ n) → ℝ) :
     MemLp (dyadicStepFun n a) 2 unitUniformMeasure := by
   refine MemLp.of_bound (measurable_dyadicStepFun n a).aestronglyMeasurable
@@ -108,15 +118,20 @@ private lemma memLp_dyadicStepFun (n : ℕ) (a : Fin (2 ^ n) → ℝ) :
 
 private def dyadicCoeff (n : ℕ) (k : Fin (2 ^ n)) (μ : Permuton) : ℝ :=
   (2 : ℝ) ^ n * ∫ p in dyadicCell n k ×ˢ Set.univ, p.2 ∂μ.toMeasure
+
 private def dyadicStep (n : ℕ) (μ : Permuton) : ℝ → ℝ := dyadicStepFun n (fun k ↦ dyadicCoeff n k μ)
+
 private def dyadicEnergy (n : ℕ) (μ : Permuton) : ℝ :=
   ∫ p, (p.2 - dyadicStep n μ p.1) ^ 2 ∂μ.toMeasure
+
 private lemma memLp_snd_permuton (μ : Permuton) : MemLp (fun p : ℝ × ℝ ↦ p.2) 2 μ.toMeasure :=
   MemLp.of_bound measurable_snd.aestronglyMeasurable 1 (μ.ae_mem_Icc.mono fun _ hp ↦ by
     rw [Real.norm_eq_abs, abs_of_nonneg hp.2.1]; exact hp.2.2)
+
 private lemma memLp_fst_comp_permuton (μ : Permuton) {g : ℝ → ℝ}
     (hg : MemLp g 2 unitUniformMeasure) : MemLp (fun p : ℝ × ℝ ↦ g p.1) 2 μ.toMeasure :=
   hg.comp_measurePreserving μ.isPermuton.isCoupling.measurePreserving_fst
+
 private lemma memLp_dyadicStep_fst (n : ℕ) (μ : Permuton) :
     MemLp (fun p : ℝ × ℝ ↦ dyadicStep n μ p.1) 2 μ.toMeasure :=
   memLp_fst_comp_permuton μ (memLp_dyadicStepFun n _)

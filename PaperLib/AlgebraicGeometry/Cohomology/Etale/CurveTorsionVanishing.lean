@@ -36,22 +36,35 @@ universe u
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 private local instance (priority := high) instHasSheafifySmallEtaleAbTV (X : Scheme.{u}) :
   HasSheafify X.smallEtaleTopology AddCommGrpCat.{u} := inferInstance
+
 private local instance (priority := high) instHasExtSmallEtaleAbTV (X : Scheme.{u}) : @HasExt.{u}
   (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) _ CategoryTheory.sheafIsAbelian :=
   (inferInstance : HasExt.{u} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}))
+
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev EtSh (X : Scheme.{u}) := Sheaf X.smallEtaleTopology Ab.{u}
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
+
 private abbrev cAp := @ConcreteCategory.comp_apply
+
 private abbrev etMk := @Scheme.Etale.mk
+
 private abbrev hMk := @MorphismProperty.Over.homMk
+
 private abbrev oExt := @MorphismProperty.Over.Hom.ext
+
 private abbrev omExt := @Over.OverMorphism.ext
+
 private abbrev crH := @CommRingCat.ofHom
+
 private lemma overW {X : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     {s : Spec (.of Ω) ⟶ X} {V : X.Etale} (φ : (Scheme.pointSmallEtale s).fiber.obj V) :
     φ.left ≫ V.hom = s := Over.w (φ : Over.mk s ⟶ (Scheme.Etale.forget X).obj V)
+
 private def isLimitKernelForkOfPreserves {C D : Type*} [Category* C] [Category* D]
     [HasZeroMorphisms C] [HasZeroMorphisms D] (H : C ⥤ D) [H.PreservesZeroMorphisms]
     {X Y Z : C} {f : X ⟶ Y} {g : Y ⟶ Z} (w : f ≫ g = 0)
@@ -68,6 +81,7 @@ private def isLimitKernelForkOfPreserves {C D : Type*} [Category* C] [Category* 
       | .zero => hm
       | .one => by
         change m ≫ H.map (f ≫ g) = 0; rw [w, H.map_zero, Limits.comp_zero])
+
 private lemma mono_cokernelDesc_of_isLimit_kernel {D : Type*} [Category* D] [Abelian D]
     {A B C : D} (f : A ⟶ B) (g : B ⟶ C) (w : f ≫ g = 0)
     (hker : IsLimit (KernelFork.ofι f w)) : Mono (cokernel.desc f g w) := by
@@ -80,6 +94,7 @@ private lemma mono_cokernelDesc_of_isLimit_kernel {D : Type*} [Category* D] [Abe
     rw [pullback.condition]; change p₂ ≫ cokernel.π f = 0
     rw [← hu, assoc, cokernel.condition, Limits.comp_zero]
   exact (cancel_epi p₁).mp (hp₁h1.trans Limits.comp_zero.symm)
+
 private lemma tensorMap_comp_apply_tv {R A B C S : Type u} [CommRing R] [CommRing A] [CommRing B]
     [CommRing C] [CommRing S] [Algebra R A] [Algebra R B] [Algebra R C] [Algebra R S]
     (f : A →ₐ[R] B) (g : B →ₐ[R] C) (x : A ⊗[R] S) :
@@ -88,6 +103,7 @@ private lemma tensorMap_comp_apply_tv {R A B C S : Type u} [CommRing R] [CommRin
   induction x using TensorProduct.inductionOn with
   | tmul _ _ => rfl
   | add _ _ h₁ h₂ => simp only [map_add, h₁, h₂]
+
 private lemma strictHenselization_tensor_functionField_equiv (U : Scheme.{u}) [IsIntegral U]
     (U₀ : U.Opens) (hU₀ : IsAffineOpen U₀) (hηU₀ : genericPoint U ∈ U₀) :
     let j := genericPointHom U; let gPt := Scheme.GeometricPoint.ofPoint (genericPoint U)
@@ -246,6 +262,7 @@ private lemma strictHenselization_tensor_functionField_equiv (U : Scheme.{u}) [I
     CommRingCat.hom_ext (RingHom.ext fun _ ↦ rfl)
   rw [h1, Spec.map_comp, assoc]; change Spec.map (resK ≫ resΩ) ≫ Spec.map _ ≫ hXU₀.fromSpec = _
   rw [htop (j ⁻¹ᵁ U₀) hXU₀ hjpre, comp_id]
+
 /-- Pushforward along the generic point inclusion `j : Spec K(U) ⟶ U` preserves epimorphisms on
 the geometric generic stalk. -/
 theorem epi_genStalk_pushforward_genericPoint (U : Scheme.{u}) [IsIntegral U]
@@ -278,6 +295,7 @@ theorem epi_genStalk_pushforward_genericPoint (U : Scheme.{u}) [IsIntegral U]
     isSepClosed_residueField_strictHenselization Γ(U, U₀) gPt.Ω
   exact ⟨1, fun _ ↦ A_sh, fun _ ↦ inferInstance, fun _ ↦ inferInstance, fun _ ↦ inferInstance,
     ⟨eAsh.trans (RingEquiv.piUnique fun _ : Fin 1 ↦ A_sh).symm⟩⟩
+
 /-- The generic stalk of `R^{q+1} j_* G` vanishes for every abelian étale sheaf `G` on `Spec K(U)`.
 -/
 theorem subsingleton_genStalk_higherDirectImage_genericPoint (U : Scheme.{u}) [IsIntegral U]
@@ -302,6 +320,7 @@ theorem subsingleton_genStalk_higherDirectImage_genericPoint (U : Scheme.{u}) [I
       (HomologicalComplex.homologyFunctor Ab.{u} _ (q + 1)).mapIso
         ((Functor.mapHomologicalComplexCompIso (Iso.refl H) _).symm.app I.cocomplex)
   exact ⟨fun a b ↦ (cH (hZ'.eq_of_src (𝟙 _) 0) a).trans (cH (hZ'.eq_of_src (𝟙 _) 0) b).symm⟩
+
 private lemma exists_algHom_of_etale_of_strictlyHenselian {R A : Type u} [CommRing R]
     [HenselianLocalRing R] [IsSepClosed (ResidueField R)] [CommRing A] [Algebra R A]
     [Algebra.Etale R A] (hnt : Nontrivial (ResidueField R ⊗[R] A)) : Nonempty (A →ₐ[R] R) := by
@@ -321,6 +340,7 @@ private lemma exists_algHom_of_etale_of_strictlyHenselian {R A : Type u} [CommRi
     ((eLi.toAlgHom.comp ((Pi.evalAlgHom (ResidueField R) Li i).comp eProd.toAlgHom)).restrictScalars
       R).comp Algebra.TensorProduct.includeRight
   obtain ⟨sA, _⟩ := (TauCeti.HenselianLocalRing.comp_bijective (R := R) (S := A)).2 ψ; exact ⟨sA⟩
+
 private lemma exists_nbhd_section_of_etale_tensor {R Ω S : Type u} [CommRing R] [Field Ω]
     [IsSepClosed Ω] [Algebra R Ω] [CommRing S] [Algebra R S]
     (B₀ : StrictHenselization.Neighbourhood R Ω)
@@ -438,6 +458,7 @@ private lemma exists_nbhd_section_of_etale_tensor {R Ω S : Type u} [CommRing R]
     eD.injective ((RingEquiv.apply_symm_apply eD _).trans (fD.commutes z).symm)
   change liftQ (eD.symm (algebraMap (B₀.obj.left ⊗[R] S) D z)) = b01 z
   rw [hC]; exact MvPolynomial.eval₂_C ..
+
 private lemma comap_counit_stalk_apply {X Y : Scheme.{u}} (f : X ⟶ Y) {Ω : Type u} [Field Ω]
     [IsSepClosed Ω] (s_X : Spec (.of Ω) ⟶ X)
     [InitiallySmall.{u} (f.smallEtaleBaseChange ⋙ (Scheme.pointSmallEtale s_X).fiber).Elements]
@@ -524,6 +545,7 @@ private lemma comap_counit_stalk_apply {X Y : Scheme.{u}} (f : X ⟶ Y) {Ω : Ty
     exact (Ψ.skyscraperPresheafHomEquiv_app_π (𝟙 (Ψ.sheafFiber.obj G))
       (f.smallEtaleBaseChange.obj W) φ).trans (comp_id _)
   exact (cH hL s).symm.trans (h1.trans (cH hR s))
+
 private lemma genericPoint_etale_comm_aux (U : Scheme.{u}) [IsIntegral U]
     (U₀ : U.Opens) (hU₀ : IsAffineOpen U₀) (hXU₀ : IsAffineOpen (genericPointHom U ⁻¹ᵁ U₀))
     [Algebra Γ(U, U₀) (Scheme.GeometricPoint.ofPoint (genericPoint U)).Ω]
@@ -615,6 +637,7 @@ private lemma genericPoint_etale_comm_aux (U : Scheme.{u}) [IsIntegral U]
       ·) (affineEtalePullbackSpecIso j U₀ hU₀ hXU₀ B₀).2.2).trans <|
       (assoc ..).symm.trans <| (cA (· ≫ hXU₀.isoSpec.inv ≫ (j ⁻¹ᵁ U₀).ι) <|
       (Spec.map_comp ..).symm.trans hR_eq).trans <| heAshR.trans (pullback.lift_snd ..).symm
+
 /-- The adjunction unit `F ⟶ j_* j^* F` induces an isomorphism on the geometric generic stalk. -/
 theorem isIso_genStalk_unit_genericPoint (U : Scheme.{u}) [IsIntegral U]
     (F : Sheaf U.smallEtaleTopology AddCommGrpCat.{u}) :
@@ -938,6 +961,7 @@ theorem isIso_genStalk_unit_genericPoint (U : Scheme.{u}) [IsIntegral U]
     rw [eΦc.hom.naturality η, ← assoc, eΦc.inv_hom_id_app F, id_comp]
   have _ : IsIso (Φ.sheafFiber.map η) := by rw [hnat]; infer_instance
   rw [← hsK_j]; exact inferInstance
+
 private lemma subsingleton_sliceH_of_torsion_genericStalk (Ω : Type u) [Field Ω] [IsAlgClosed Ω]
     {U : Scheme.{u}} [U.Over (Spec (.of Ω))] [SmoothOfRelativeDimension 1 (U ↘ Spec (.of Ω))]
     [IsIntegral U]
@@ -1100,6 +1124,7 @@ private lemma subsingleton_sliceH_of_torsion_genericStalk (Ω : Type u) [Field �
     exact hx.symm.trans ((cA eCC.inv.hom h1).trans hy)⟩
   exact (etaleCohomologyEquivContCohomology L (SeparableClosure L) G_L (k +
     2)).injective.subsingleton
+
 /-- **Generic-point cohomology comparison in degrees `≥ 2`**: for any smooth QCQS integral curve
 `U / Ω` over an algebraically closed field `Ω` and any abelian étale sheaf `F` on `U`,
 `H^q_ét(U, F) = 0` if and only if `H^q_ét(U, j_* j^* F) = 0` for every `q ≥ 2`. -/
@@ -1151,6 +1176,7 @@ theorem curve_smallEtaleH_subsingleton_iff_pushforward_genericPoint (Ω : Type u
       (subsingleton_H_succ_of_isZero_genericStalk Ω _ hcoker_gen r) hjG
   exact Sheaf.H.subsingleton_X₂ hSE_ker (r + 2)
     (subsingleton_H_succ_of_isZero_genericStalk Ω _ hker_gen (r + 1)) hIm
+
 /-- **Grothendieck–Artin `cd ≤ 2` bound for torsion sheaves on smooth curves** (SGA 4 IX):
 `H^q_ét(U, F) = 0` for every `q ≥ 3`, every smooth QCQS integral curve `U / Ω` over an
 algebraically closed field `Ω`,

@@ -55,6 +55,7 @@ variable (G B : Type*) [Group G] [CommRing B] [MulSemiringAction G B]
 /-- A map $c : G \to B^\times$ is a multiplicative *unit $1$-cocycle* if $c(g h) = c(g)\,(g \cdot
 c(h))$ for all $g, h \in G$ (`Units.mulDistribMulActionRight`). -/
 def IsUnitOneCocycle (c : G → Bˣ) : Prop := ∀ g h : G, c (g * h) = c g * (g • c h)
+
 /-- Explicit unfolding of `MulSemiringAction.IsUnitOneCocycle`. -/
 theorem isUnitOneCocycle_def (c : G → Bˣ) :
     IsUnitOneCocycle G B c = ∀ g h : G, c (g * h) = c g * (g • c h) := rfl
@@ -70,18 +71,23 @@ variable {G B}
 /-- Every multiplicative unit $1$-cocycle sends $1 \in G$ to $1 \in B^\times$. -/
 theorem map_one {c : G → Bˣ} (hc : IsUnitOneCocycle G B c) : c 1 = 1 :=
   mul_left_cancel (a := c 1) (by simpa only [mul_one, one_smul] using (hc 1 1).symm)
+
 /-- Inversion identity $c(g^{-1}) = (g^{-1} \cdot c(g))^{-1}$ for a unit $1$-cocycle. -/
 theorem map_inv {c : G → Bˣ} (hc : IsUnitOneCocycle G B c) (g : G) : c g⁻¹ = (g⁻¹ • c g)⁻¹ :=
   mul_right_cancel (b := g⁻¹ • c g) (by rw [inv_mul_cancel, ← hc g⁻¹ g, inv_mul_cancel, hc.map_one])
+
 /-- Equivalent form $g \cdot c(g^{-1}) = c(g)^{-1}$ of the cocycle inversion law. -/
 theorem smul_map_inv {c : G → Bˣ} (hc : IsUnitOneCocycle G B c) (g : G) : g • c g⁻¹ = (c g)⁻¹ :=
   mul_left_cancel (a := c g) (by rw [mul_inv_cancel, ← hc g g⁻¹, mul_inv_cancel, hc.map_one])
+
 /-- The constant map $1 : G \to B^\times$ is a unit $1$-cocycle. -/
 theorem one : IsUnitOneCocycle G B (1 : G → Bˣ) := fun _ _ ↦ by simp
+
 /-- Pointwise product of two unit $1$-cocycles over a commutative ring is a unit $1$-cocycle. -/
 theorem mul {c₁ c₂ : G → Bˣ} (hc₁ : IsUnitOneCocycle G B c₁) (hc₂ : IsUnitOneCocycle G B c₂) :
     IsUnitOneCocycle G B (c₁ * c₂) := fun g h ↦ by
   simp only [Pi.mul_apply, hc₁ g h, hc₂ g h, smul_mul']; ac_rfl
+
 /-- Pointwise inverse of a unit $1$-cocycle over a commutative ring is a unit $1$-cocycle. -/
 theorem inv {c : G → Bˣ} (hc : IsUnitOneCocycle G B c) : IsUnitOneCocycle G B c⁻¹ :=
   fun g h ↦ by simp only [Pi.inv_apply, hc g h, mul_inv, smul_inv']
@@ -149,13 +155,16 @@ variable {G B}
 theorem isUnitOneCocycle {c : G → Bˣ} (hc : IsUnitOneCoboundary G B c) :
     IsUnitOneCocycle G B c := by
   obtain ⟨u, hu⟩ := hc; exact funext hu ▸ (unitOneCoboundaryHom G B u).2
+
 /-- The constant map $1 : G \to B^\times$ is a unit $1$-coboundary. -/
 theorem one : IsUnitOneCoboundary G B (1 : G → Bˣ) := ⟨1, fun _ ↦ by simp⟩
+
 /-- Pointwise product of two unit $1$-coboundaries is a unit $1$-coboundary. -/
 theorem mul {c₁ c₂ : G → Bˣ} (hc₁ : IsUnitOneCoboundary G B c₁)
     (hc₂ : IsUnitOneCoboundary G B c₂) : IsUnitOneCoboundary G B (c₁ * c₂) := by
   obtain ⟨u₁, hu₁⟩ := hc₁; obtain ⟨u₂, hu₂⟩ := hc₂
   exact ⟨u₁ * u₂, fun g ↦ by simp only [Pi.mul_apply, hu₁ g, hu₂ g, smul_mul', mul_inv]; ac_rfl⟩
+
 /-- Pointwise inverse of a unit $1$-coboundary is a unit $1$-coboundary. -/
 theorem inv {c : G → Bˣ} (hc : IsUnitOneCoboundary G B c) : IsUnitOneCoboundary G B c⁻¹ := by
   obtain ⟨u, hu⟩ := hc
@@ -183,6 +192,7 @@ theorem mem_unitOneCoboundarySubgroup_iff {c : unitOneCocycleSubgroup G B} :
 /-- The *first unit cohomology group* $H^1(G, B^\times) := Z^1(G, B^\times) / B^1(G, B^\times)$
 of a group $G$ acting by ring automorphisms on a commutative ring $B$. -/
 abbrev UnitFirstCohomology : Type _ := unitOneCocycleSubgroup G B ⧸ unitOneCoboundarySubgroup G B
+
 /-- The first unit cohomology group $H^1(G, B^\times)$ is trivial (`Subsingleton`) if and only if
 every unit $1$-cocycle $c : G \to B^\times$ is a unit $1$-coboundary. -/
 theorem subsingleton_unitFirstCohomology_iff :
@@ -221,12 +231,14 @@ theorem isUnit_coe_subring_iff {a : subring B G} : IsUnit (a : B) ↔ IsUnit a :
       _ = (u⁻¹ : Bˣ).val * (a : B) := by rw [← hu, Units.inv_mul, smul_one]
   exact ⟨⟨a, ⟨(u⁻¹ : Bˣ).val, hu_inv⟩,
     Subtype.ext (by simp [← hu]), Subtype.ext (by simp [← hu])⟩, rfl⟩
+
 @[simp, grind =]
 private lemma isUnit_coe_subalgebra_iff {R : Type*} [CommSemiring R] [Algebra R B]
     [SMulCommClass G R B] {a : subalgebra R B G} : IsUnit (a : B) ↔ IsUnit a := by
   let e := subringMulEquivSubalgebra (B := B) (G := G) R
   change IsUnit ((e.symm a : subring B G) : B) ↔ IsUnit a
   rw [isUnit_coe_subring_iff, MulEquiv.isUnit_map]
+
 private lemma dvd_subring_of_dvd_coe {a b : subring B G} (ha : a ≠ 0) (h : (a : B) ∣ (b : B)) :
     a ∣ b := by
   obtain ⟨d, hd⟩ := h
@@ -239,6 +251,7 @@ theorem dvdNotUnit_coe_subring {a₁ a₂ : subring B G} (h : DvdNotUnit a₁ a�
     DvdNotUnit (a₁ : B) (a₂ : B) := by
   obtain ⟨ha₁, c, hc, rfl⟩ := h
   exact ⟨Subtype.coe_ne_coe.mpr ha₁, c, by rwa [isUnit_coe_subring_iff], rfl⟩
+
 variable (B G) in
 /-- **Unconditional descent of `WfDvdMonoid` to $B^G$** without finiteness or cohomology
 assumptions on $G$. -/
@@ -246,6 +259,7 @@ theorem wfDvdMonoid_subring [WfDvdMonoid B] : WfDvdMonoid (subring B G) :=
   Subrelation.wf (r := InvImage DvdNotUnit ((↑) : subring B G → B))
     (fun {_ _} h ↦ dvdNotUnit_coe_subring h)
     (InvImage.wf ((↑) : subring B G → B) wellFounded_dvdNotUnit)
+
 variable (B G) in
 /-- **Unconditional descent of `WfDvdMonoid` to the invariant subalgebra $B^G$.** -/
 theorem wfDvdMonoid_subalgebra (R : Type*) [CommSemiring R] [Algebra R B] [SMulCommClass G R B]
@@ -407,6 +421,7 @@ theorem uniqueFactorizationMonoid_subring_of_forall_isUnitOneCoboundary
   rcases hp.dvd_or_dvd hp_yz with hpy | hpz
   · exact Or.inl (dvd_subring_of_dvd_coe hq.ne_zero (hqa_assoc_B.dvd.trans (hx_dvd_b hpy)))
   · exact Or.inr (dvd_subring_of_dvd_coe hq.ne_zero (hqa_assoc_B.dvd.trans (hx_dvd_b hpz)))
+
 variable (B G) in
 /-- **Samuel's Galois descent of unique factorization ($H^1(G, B^\times) = 1$).** -/
 theorem uniqueFactorizationMonoid_subring_of_subsingleton_unitFirstCohomology
@@ -414,6 +429,7 @@ theorem uniqueFactorizationMonoid_subring_of_subsingleton_unitFirstCohomology
     UniqueFactorizationMonoid (subring B G) :=
   uniqueFactorizationMonoid_subring_of_forall_isUnitOneCoboundary B G
     ((MulSemiringAction.subsingleton_unitFirstCohomology_iff G B).mp inferInstance)
+
 variable (B G) in
 /-- **Samuel's Galois descent of unique factorization for `FixedPoints.subalgebra R B G`.** -/
 theorem uniqueFactorizationMonoid_subalgebra_of_subsingleton_unitFirstCohomology
@@ -470,6 +486,7 @@ def unitOneCocycleEquivMonoidHom (htriv : ∀ (g : G) (u : Bˣ), g • u = u) :
                        map_mul' := fun g h ↦ by rw [c.2 g h, htriv] }
     invFun := fun χ ↦ ⟨χ, fun g h ↦ by rw [map_mul, htriv]⟩
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_mul' := fun _ _ ↦ rfl }
+
 /-- Pointwise evaluation of `MulSemiringAction.unitOneCocycleEquivMonoidHom`. -/
 @[simp, grind =]
 theorem unitOneCocycleEquivMonoidHom_apply_apply (htriv : ∀ (g : G) (u : Bˣ), g • u = u)
@@ -535,6 +552,7 @@ private lemma subsingleton_monoidHom_of_commutator_eq_top {G M : Type*} [Group G
       (Group.Abelianization.commutator_le_ker f₁ (hG ▸ Subgroup.mem_top g))).trans
       (MonoidHom.mem_ker.mp
         (Group.Abelianization.commutator_le_ker f₂ (hG ▸ Subgroup.mem_top g))).symm⟩
+
 private lemma subsingleton_monoidHom_of_pow_natCard_eq_one {G M : Type*} [Group G]
     [Group M] (hM : ∀ u : M, u ^ Nat.card G = 1 → u = 1) : Subsingleton (G →* M) := by
   refine ⟨fun f₁ f₂ ↦ ?_⟩
@@ -583,6 +601,7 @@ theorem uniqueFactorizationMonoid_subring_of_commutator_eq_top {B G : Type*} [Co
     UniqueFactorizationMonoid (subring B G) := by
   have := subsingleton_monoidHom_of_commutator_eq_top (M := Bˣ) hperf
   exact uniqueFactorizationMonoid_subring_of_subsingleton_monoidHom htriv
+
 /-- **Perfect-group polynomial UFD descent** for $[G, G] = G$ on $k[X_\sigma]$. -/
 theorem uniqueFactorizationMonoid_mvPolynomial_subalgebra_of_commutator_eq_top (σ k G : Type*)
     [CommRing k] [IsDomain k] [UniqueFactorizationMonoid k] [Group G] [Finite G]
@@ -599,6 +618,7 @@ theorem uniqueFactorizationMonoid_subring_of_pow_natCard_eq_one {B G : Type*} [C
     UniqueFactorizationMonoid (subring B G) := by
   have := subsingleton_monoidHom_of_pow_natCard_eq_one htors
   exact uniqueFactorizationMonoid_subring_of_subsingleton_monoidHom htriv
+
 /-- **Torsion-free scalar unit polynomial UFD descent** over a UFD $k$. -/
 theorem uniqueFactorizationMonoid_mvPolynomial_subalgebra_of_pow_natCard_eq_one (σ k G : Type*)
     [CommRing k] [IsDomain k] [UniqueFactorizationMonoid k] [Group G] [Finite G]
@@ -701,6 +721,7 @@ attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSM
 theorem neg_one_smul_C (σ R : Type*) [CommRing R] (r : R) :
     (-1 : ℤˣ) • (MvPolynomial.C r : MvPolynomial σ R) = MvPolynomial.C r := by
   rw [smul_def, intUnitsNegActionHom_neg_one, negVarsAlgEquiv_C]
+
 attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSMulUnits
   Units.instMulAction Units.instDistribMulAction Units.instMulDistribMulAction in
 private lemma even_totalDegree_of_mem_fixedPoints {σ : Type*} {p : MvPolynomial σ ℚ}
@@ -770,6 +791,7 @@ theorem not_isUnitOneCoboundary_intUnitsSignCocycle :
   rw [intUnitsSignCocycle_neg_one, Pi.one_apply, Units.val_neg, Units.val_one] at hval
   have h0 := congrArg (MvPolynomial.constantCoeff (R := ℚ) (σ := Fin 2)) hval
   simp only [map_neg, map_one] at h0; norm_num at h0
+
 attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSMulUnits
   Units.instMulAction Units.instDistribMulAction Units.instMulDistribMulAction in
 /-- The first unit cohomology group $H^1(\mathbb{Z}^\times, \mathbb{Q}[X_0, X_1]^\times)$ is
@@ -780,6 +802,7 @@ theorem nontrivial_unitFirstCohomology_rat :
   push Not
   exact ⟨intUnitsSignCocycle (Fin 2) ℚ, isUnitOneCocycle_intUnitsSignCocycle (Fin 2) ℚ,
     not_isUnitOneCoboundary_intUnitsSignCocycle⟩
+
 attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSMulUnits
   Units.instMulAction Units.instDistribMulAction Units.instMulDistribMulAction in
 /-- The principal ideal $X_0 \mathbb{Q}[X_0, X_1]$ is $\mathbb{Z}^\times$-stable under coordinate
@@ -791,6 +814,7 @@ theorem map_span_X_zero_eq (g : ℤˣ) :
   rcases Int.units_eq_one_or g with rfl | rfl
   · rw [one_smul]
   · rw [neg_one_smul_X, Ideal.span_singleton_neg]
+
 attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSMulUnits
   Units.instMulAction Units.instDistribMulAction Units.instMulDistribMulAction in
 /-- Despite being $\mathbb{Z}^\times$-stable, the principal ideal $X_0 \mathbb{Q}[X_0, X_1]$
@@ -807,6 +831,7 @@ theorem not_exists_mem_fixedPoints_span_eq_span_X_zero :
   rw [MvPolynomial.totalDegree_mul_of_isDomain ha0 u.ne_zero, hru, MvPolynomial.totalDegree_C,
     add_zero] at hdeg
   exact Nat.not_even_one (hdeg ▸ even_totalDegree_of_mem_fixedPoints ha_mem)
+
 attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSMulUnits
   Units.instMulAction Units.instDistribMulAction Units.instMulDistribMulAction in
 /-- The quadratic invariant monomial $v := X_0 X_1 \in \mathbb{Q}[X_0, X_1]^{\{\pm 1\}}$. -/
@@ -822,6 +847,7 @@ attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSM
 @[simp, grind =]
 theorem coe_quadricCrossTerm :
     (quadricCrossTerm : MvPolynomial (Fin 2) ℚ) = MvPolynomial.X 0 * MvPolynomial.X 1 := rfl
+
 attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSMulUnits
   Units.instMulAction Units.instDistribMulAction Units.instMulDistribMulAction in
 private lemma isUnit_of_totalDegree_eq_zero
@@ -857,6 +883,7 @@ theorem irreducible_quadricCrossTerm : Irreducible quadricCrossTerm := by
   rcases (by omega : ka = 0 ∨ kb = 0) with rfl | rfl
   · exact Or.inl (isUnit_of_totalDegree_eq_zero ha0 (by omega))
   · exact Or.inr (isUnit_of_totalDegree_eq_zero hb0 (by omega))
+
 attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSMulUnits
   Units.instMulAction Units.instDistribMulAction Units.instMulDistribMulAction in
 /-- The quadratic invariant $X_0 X_1$ is *not* prime in $\mathbb{Q}[X_0, X_1]^{\{\pm 1\}}$,
@@ -882,6 +909,7 @@ theorem not_prime_quadricCrossTerm : ¬ Prime quadricCrossTerm := by
   rcases hp.dvd_or_dvd hdvd with ⟨q, hq⟩ | ⟨q, hq⟩
   · exact hndvd 0 _ (congrArg Subtype.val hq)
   · exact hndvd 1 _ (congrArg Subtype.val hq)
+
 attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSMulUnits
   Units.instMulAction Units.instDistribMulAction Units.instMulDistribMulAction in
 /-- **Non-factoriality of $\mathbb{Q}[X_0, X_1]^{\{\pm 1\}}$ (`FixedPoints.subalgebra`).** -/
@@ -889,6 +917,7 @@ theorem not_uniqueFactorizationMonoid_fixedPoints_rat :
     ¬ UniqueFactorizationMonoid (FixedPoints.subalgebra ℚ (MvPolynomial (Fin 2) ℚ) ℤˣ) :=
   fun hufd ↦ not_prime_quadricCrossTerm
     ((@UniqueFactorizationMonoid.irreducible_iff_prime _ _ hufd _).mp irreducible_quadricCrossTerm)
+
 attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSMulUnits
   Units.instMulAction Units.instDistribMulAction Units.instMulDistribMulAction in
 /-- **Non-factoriality of $\mathbb{Q}[X_0, X_1]^{\{\pm 1\}}$ (`FixedPoints.subring`).** -/
@@ -918,6 +947,7 @@ theorem exists_isUnitOneCocycle_and_exists_not_isUnitOneCocycle :
   have hval := congrArg (MvPolynomial.constantCoeff (R := ℚ) (σ := Fin 2))
     (congrArg Units.val hc₂.map_one)
   simp only [Units.val_neg, Units.val_one, map_neg, map_one] at hval; norm_num at hval
+
 attribute [-instance] Units.instSMul Units.instSMulZeroClass Units.instDistribSMulUnits
   Units.instMulAction Units.instDistribMulAction Units.instMulDistribMulAction in
 /-- Non-vacuity and non-tautology witnesses for `IsUnitOneCoboundary` on the nontrivial carrier

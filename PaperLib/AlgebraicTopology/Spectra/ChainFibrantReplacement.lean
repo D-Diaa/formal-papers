@@ -49,37 +49,45 @@ def stemChainStep (X : ChainSpectrum.{u} R) (s : ℤ) (r : ℕ) :
     ↥((X.level r).X (s + r)) →ₗ[R] ↥((X.level (r + 1)).X (s + ↑(r + 1))) :=
   (X.bondingMap r (s + r) ≫
     ((X.level (r + 1)).XIsoOfEq (by omega : s + ↑r + 1 = s + ↑(r + 1))).hom).hom
+
 /-- Definition of `stemChainStep X s r` via `X.bondingMap` and `XIsoOfEq`. -/
 theorem stemChainStep_def (X : ChainSpectrum.{u} R) (s : ℤ) (r : ℕ) :
     stemChainStep X s r = (X.bondingMap r (s + r) ≫
       ((X.level (r + 1)).XIsoOfEq (by omega : s + ↑r + 1 = s + ↑(r + 1))).hom).hom := rfl
+
 /-- The `s`-th stem direct limit `R`-module `\varinjlim_{r \in \mathbb{N}} X_{r, s+r}`. -/
 def stemChainModule (X : ChainSpectrum.{u} R) (s : ℤ) : Type u :=
   Module.DirectLimit (fun r : ℕ ↦ ↥((X.level r).X (s + r)))
     (stepLinearSystem (stemChainStep X s))
+
 /-- Definition of `stemChainModule X s` via `Module.DirectLimit`. -/
 theorem stemChainModule_def (X : ChainSpectrum.{u} R) (s : ℤ) :
     stemChainModule X s = Module.DirectLimit (fun r : ℕ ↦ ↥((X.level r).X (s + r)))
       (stepLinearSystem (stemChainStep X s)) := rfl
+
 /-- Abelian group structure on `stemChainModule X s`. -/
 noncomputable instance instAddCommGroupStemChainModule (X : ChainSpectrum.{u} R) (s : ℤ) :
     AddCommGroup (stemChainModule X s) :=
   inferInstanceAs <| AddCommGroup (Module.DirectLimit (fun r : ℕ ↦ ↥((X.level r).X (s + r)))
     (stepLinearSystem (stemChainStep X s)))
+
 /-- `R`-module structure on `stemChainModule X s`. -/
 noncomputable instance instModuleStemChainModule (X : ChainSpectrum.{u} R) (s : ℤ) :
     Module R (stemChainModule X s) :=
   inferInstanceAs <| Module R (Module.DirectLimit (fun r : ℕ ↦ ↥((X.level r).X (s + r)))
     (stepLinearSystem (stemChainStep X s)))
+
 /-- Colimit insertion `X_{r, s+r} →ₗ[R] stemChainModule X s` at stage `r : ℕ`. -/
 noncomputable def stemChainOf (X : ChainSpectrum.{u} R) (s : ℤ) (r : ℕ) :
     ↥((X.level r).X (s + r)) →ₗ[R] stemChainModule X s :=
   Module.DirectLimit.of R ℕ (fun m : ℕ ↦ ↥((X.level m).X (s + m)))
     (stepLinearSystem (stemChainStep X s)) r
+
 /-- Definition of `stemChainOf X s r` as `Module.DirectLimit.of`. -/
 theorem stemChainOf_def (X : ChainSpectrum.{u} R) (s : ℤ) (r : ℕ) :
     stemChainOf X s r = Module.DirectLimit.of R ℕ (fun m : ℕ ↦ ↥((X.level m).X (s + m)))
       (stepLinearSystem (stemChainStep X s)) r := rfl
+
 private theorem stemDiff_intertwine (X : ChainSpectrum.{u} R) (s t : ℤ) (hst : s = t + 1) (r : ℕ) :
     (((X.level (r + 1)).d (s + ↑(r + 1)) (t + ↑(r + 1))).hom).comp (stemChainStep X s r) =
       (stemChainStep X t r).comp (((X.level r).d (s + r) (t + r)).hom) := by
@@ -98,6 +106,7 @@ private theorem stemDiff_intertwine (X : ChainSpectrum.{u} R) (s t : ℤ) (hst :
         ((X.level (r + 1)).XIsoOfEq (by omega : t + ↑r + 1 = t + ↑(r + 1))).hom) := by
     rw [assoc, hd, ← assoc, ← hcd, assoc]
   ext x; exact congr($(hmor).hom x)
+
 /-- Directed-system compatibility of levelwise differentials with `stemChainStep`. -/
 theorem stemDiff_intertwine_system (X : ChainSpectrum.{u} R) (s t : ℤ) (hst : s = t + 1) :
     ∀ i j (hij : i ≤ j),
@@ -106,6 +115,7 @@ theorem stemDiff_intertwine_system (X : ChainSpectrum.{u} R) (s t : ℤ) (hst : 
           (((X.level i).d (s + i) (t + i)).hom) :=
   intertwine_stepLinearSystem (fun r ↦ ((X.level r).d (s + r) (t + r)).hom)
     (stemDiff_intertwine X s t hst)
+
 /-- Induced differential `stemChainModule X s ⟶ stemChainModule X t` when `s = t + 1`, else `0`.
 -/
 noncomputable def stemChainDiff (X : ChainSpectrum.{u} R) (s t : ℤ) :
@@ -114,6 +124,7 @@ noncomputable def stemChainDiff (X : ChainSpectrum.{u} R) (s t : ℤ) :
     ModuleCat.ofHom <| Module.DirectLimit.map (fun r : ℕ ↦ ((X.level r).d (s + r) (t + r)).hom)
       (stemDiff_intertwine_system X s t hst)
   else 0
+
 /-- Definition of `stemChainDiff X s t` via `Module.DirectLimit.map`. -/
 theorem stemChainDiff_def (X : ChainSpectrum.{u} R) (s t : ℤ) :
     stemChainDiff X s t = if hst : s = t + 1 then
@@ -170,6 +181,7 @@ theorem stemCongr_intertwine_system (X : ChainSpectrum.{u} R) {s s' : ℤ} (h : 
   intertwine_stepLinearSystem
     (fun r ↦ ((X.level r).XIsoOfEq (by omega : s + r = s' + r)).toLinearEquiv.toLinearMap)
     fun r ↦ by subst h; ext x; simp [stemChainStep]
+
 /-- Canonical `R`-linear isomorphism `stemChainModule X s ≃ₗ[R] stemChainModule X s'`. -/
 noncomputable def stemChainModuleCongr (X : ChainSpectrum.{u} R) {s s' : ℤ} (h : s = s') :
     stemChainModule X s ≃ₗ[R] stemChainModule X s' :=
@@ -195,14 +207,17 @@ private theorem fibrantXIsoOfEq_eq_stemChainModuleCongr (X : ChainSpectrum.{u} R
   subst hab; apply ModuleCat.hom_ext; apply Module.DirectLimit.hom_ext; intro q; ext y
   change stemChainOf X (a - n) q y = stemChainModuleCongr X rfl (stemChainOf X (a - n) q y)
   rw [stemChainModuleCongr_of]; simp
+
 private theorem xIsoOfEq_apply_xIsoOfEq_apply (C : ChainComplex (ModuleCat.{u} R) ℤ) {a b c : ℤ}
     (h₁ : a = b) (h₂ : b = c) (y : ↥(C.X a)) :
     ((C.XIsoOfEq h₂).hom).hom (((C.XIsoOfEq h₁).hom).hom y) =
       ((C.XIsoOfEq (h₁.trans h₂)).hom).hom y := by subst h₁ h₂; simp
+
 private theorem xIsoOfEq_d_apply (C : ChainComplex (ModuleCat.{u} R) ℤ) {i j i' j' : ℤ}
     (hi : i = i') (hj : j = j') (x : ↥(C.X i)) :
     ((C.XIsoOfEq hj).hom).hom ((C.d i j).hom x) =
       (C.d i' j').hom (((C.XIsoOfEq hi).hom).hom x) := by subst hi hj; rfl
+
 /-- Stemwise $\Omega$-fibrant replacement `X^{\mathrm{fib}}` of a sequential chain spectrum `X`. -/
 noncomputable def fibrantReplacement (X : ChainSpectrum.{u} R) : ChainSpectrum.{u} R where
   level := fibrantLevelComplex X
@@ -235,10 +250,12 @@ isomorphism. -/
 instance instIsIsoFibrantReplacementBondingMap (X : ChainSpectrum.{u} R) (n : ℕ) (k : ℤ) :
     IsIso ((fibrantReplacement X).bondingMap n k) :=
   Iso.isIso_hom (stemChainModuleCongr X (by omega : k - ↑n = (k + 1) - ↑(n + 1))).toModuleIso
+
 /-- Every stemwise fibrant replacement `fibrantReplacement X` is $\Omega$-fibrant. -/
 instance instIsOmegaFibrantFibrantReplacement (X : ChainSpectrum.{u} R) :
     (fibrantReplacement X).IsOmegaFibrant :=
   isOmegaFibrant_of_isIso_bondingMap (fibrantReplacement X)
+
 /-- Directed-system compatibility of a chain-spectrum morphism `f : X ⟶ Y` with `stemChainStep`. -/
 theorem fibrantMap_intertwine_system {X Y : ChainSpectrum.{u} R} (f : X ⟶ Y) (n : ℕ) (k : ℤ) :
     ∀ i j (hij : i ≤ j),
@@ -352,6 +369,7 @@ noncomputable def toFibrantReplacementApp (X : ChainSpectrum.{u} R) (n : ℕ) :
 private theorem stemChainOf_succ_step (X : ChainSpectrum.{u} R) (s : ℤ) (r : ℕ)
     (x : ↥((X.level r).X (s + r))) : stemChainOf X s (r + 1) (stemChainStep X s r x) =
       stemChainOf X s r x := directLimit_of_step_succ (stemChainStep X s) r x
+
 /-- Bonding compatibility for `toFibrantReplacementApp`. -/
 theorem toFibrantReplacementApp_comm_bonding (X : ChainSpectrum.{u} R) (n : ℕ) (k : ℤ) :
     X.bondingMap n k ≫ (toFibrantReplacementApp X (n + 1)).f (k + 1) =
@@ -384,6 +402,7 @@ theorem toFibrantReplacementApp_comm_bonding (X : ChainSpectrum.{u} R) (n : ℕ)
     exact (xIsoOfEq_comp_bondingMap_comp_xIsoOfEq X n (by omega : k = (k + 1 - ↑(n + 1)) + ↑n)
       (by omega : (k + 1 - ↑(n + 1)) + ↑n + 1 = (k + 1 - ↑(n + 1)) + ↑(n + 1))).symm
   exact hmor
+
 /-- Natural colimit-insertion morphism `η_X : X ⟶ fibrantReplacement X`. -/
 noncomputable def toFibrantReplacement (X : ChainSpectrum.{u} R) : X ⟶ fibrantReplacement X where
   app := toFibrantReplacementApp X
@@ -422,11 +441,13 @@ private noncomputable def sc'Congr {C : ChainComplex (ModuleCat.{u} R) ℤ} {i�
     (hi : i₁ = i₂) (hj : j₁ = j₂) (hk : k₁ = k₂) : C.sc' i₁ j₁ k₁ ≅ C.sc' i₂ j₂ k₂ :=
   ShortComplex.isoMk (C.XIsoOfEq hi) (C.XIsoOfEq hj) (C.XIsoOfEq hk)
     (by subst hi hj; simp) (by subst hj hk; simp)
+
 private noncomputable def stemShortComplexStep (X : ChainSpectrum.{u} R) (t : ℤ) (r : ℕ) :
     (X.level r).sc' ((t + 1) + r) (t + r) ((t - 1) + r) ⟶
       (X.level (r + 1)).sc' ((t + 1) + ↑(r + 1)) (t + ↑(r + 1)) ((t - 1) + ↑(r + 1)) :=
   (sc'Congr (by omega) rfl (by omega)).hom ≫ X.bondingSc'Hom r (t + r) ≫
     (sc'Congr (by omega) (by omega) (by omega)).hom
+
 private theorem stemShortComplexStep_τ₁ (X : ChainSpectrum.{u} R) (t : ℤ) (r : ℕ) :
     (stemShortComplexStep X t r).τ₁.hom = stemChainStep X (t + 1) r := by
   have hτ : (stemShortComplexStep X t r).τ₁ =
@@ -436,12 +457,14 @@ private theorem stemShortComplexStep_τ₁ (X : ChainSpectrum.{u} R) (t : ℤ) (
     simp [stemShortComplexStep, sc'Congr]
   rw [hτ, xIsoOfEq_comp_bondingMap_comp_xIsoOfEq X r (by omega : (t + 1) + (r : ℤ) = t + r + 1)
     (by omega : t + ↑r + 1 + 1 = (t + 1) + ↑(r + 1))]; rfl
+
 private theorem stemShortComplexStep_τ₂ (X : ChainSpectrum.{u} R) (t : ℤ) (r : ℕ) :
     (stemShortComplexStep X t r).τ₂.hom = stemChainStep X t r := by
   have hτ : (stemShortComplexStep X t r).τ₂ = X.bondingMap r (t + r) ≫
       ((X.level (r + 1)).XIsoOfEq (by omega : t + ↑r + 1 = t + ↑(r + 1))).hom := by
     simp [stemShortComplexStep, sc'Congr]
   rw [hτ]; rfl
+
 private theorem stemShortComplexStep_τ₃ (X : ChainSpectrum.{u} R) (t : ℤ) (r : ℕ) :
     (stemShortComplexStep X t r).τ₃.hom = stemChainStep X (t - 1) r := by
   have hτ : (stemShortComplexStep X t r).τ₃ =
@@ -460,6 +483,7 @@ private theorem stemShortComplexStep_τ₃ (X : ChainSpectrum.{u} R) (t : ℤ) (
     exact xIsoOfEq_comp_bondingMap_comp_xIsoOfEq X r
       (by omega : (t - 1) + (r : ℤ) = t + r - 1) (by omega : t + ↑r - 1 + 1 = (t - 1) + ↑(r + 1))
   rw [hτ, hcomp]; rfl
+
 private noncomputable def stemZeroEquiv (X : ChainSpectrum.{u} R) (s : ℤ)
     (τ : ∀ r : ℕ, ↥((X.level r).X (s + r)) →ₗ[R] ↥((X.level (r + 1)).X (s + ↑(r + 1))))
     (hτ : ∀ r : ℕ, τ r = stemChainStep X s r) :
@@ -471,6 +495,7 @@ private noncomputable def stemZeroEquiv (X : ChainSpectrum.{u} R) (s : ℤ)
         (by omega : s + ↑r = (s - (0 : ℕ)) + ↑r)).toLinearEquiv.toLinearMap) fun r ↦ by
       rw [hτ r]; simpa only [stepLinearSystem_succ] using
         stemCongr_intertwine_system X (by omega : s = s - (0 : ℕ)) r (r + 1) (Nat.le_succ r))
+
 private theorem stemZeroEquiv_of (X : ChainSpectrum.{u} R) (s : ℤ)
     (τ : ∀ r : ℕ, ↥((X.level r).X (s + r)) →ₗ[R] ↥((X.level (r + 1)).X (s + ↑(r + 1))))
     (hτ : ∀ r : ℕ, τ r = stemChainStep X s r) (r : ℕ) (x : ↥((X.level r).X (s + r))) :
@@ -483,6 +508,7 @@ private theorem stemZeroEquiv_of (X : ChainSpectrum.{u} R) (s : ℤ)
     (G' := fun m ↦ ↥((X.level m).X ((s - (0 : ℕ)) + m)))
     (f' := stepLinearSystem (stemChainStep X (s - (0 : ℕ))))
     (fun m ↦ ((X.level m).XIsoOfEq (by omega : s + ↑m = (s - (0 : ℕ)) + ↑m)).toLinearEquiv) _ x
+
 private theorem stemZeroEquiv_diff_comm (X : ChainSpectrum.{u} R) (s₁ s₂ : ℤ) (hs : s₁ = s₂ + 1)
     (τ₁ : ∀ r : ℕ, ↥((X.level r).X (s₁ + r)) →ₗ[R] ↥((X.level (r + 1)).X (s₁ + ↑(r + 1))))
     (hτ₁ : ∀ r : ℕ, τ₁ r = stemChainStep X s₁ r)
@@ -504,6 +530,7 @@ private theorem stemZeroEquiv_diff_comm (X : ChainSpectrum.{u} R) (s₁ s₂ : �
     (congrArg (stemChainOf X (s₂ - (0 : ℕ)) r)
       (xIsoOfEq_d_apply (X.level r) (by omega) (by omega) x).symm).trans <|
       hc₂.symm.trans (congrArg (stemZeroEquiv X s₂ τ₂ hτ₂) hm.symm)
+
 private noncomputable def fibrantLevelZeroScIso (X : ChainSpectrum.{u} R) (t : ℤ) :
     shortComplexOfStepDirectLimit
         (fun r : ℕ ↦ (X.level r).sc' ((t + 1) + r) (t + r) ((t - 1) + r))
@@ -517,15 +544,18 @@ private noncomputable def fibrantLevelZeroScIso (X : ChainSpectrum.{u} R) (t : �
       (stemShortComplexStep_τ₂ X t) (stepShortComplex_intertwine_f _ (stemShortComplexStep X t)))
     (stemZeroEquiv_diff_comm X t (t - 1) (by omega) _ (stemShortComplexStep_τ₂ X t) _
       (stemShortComplexStep_τ₃ X t) (stepShortComplex_intertwine_g _ (stemShortComplexStep X t)))
+
 private theorem sc'Congr_comp {C : ChainComplex (ModuleCat.{u} R) ℤ}
     {i₁ j₁ k₁ i₂ j₂ k₂ i₃ j₃ k₃ : ℤ} (hi₁ : i₁ = i₂) (hj₁ : j₁ = j₂) (hk₁ : k₁ = k₂)
     (hi₂ : i₂ = i₃) (hj₂ : j₂ = j₃) (hk₂ : k₂ = k₃) :
     (sc'Congr (C := C) hi₁ hj₁ hk₁).hom ≫ (sc'Congr (C := C) hi₂ hj₂ hk₂).hom =
       (sc'Congr (C := C) (hi₁.trans hi₂) (hj₁.trans hj₂) (hk₁.trans hk₂)).hom := by
   ext <;> simp [sc'Congr]
+
 private theorem sc'Congr_refl {C : ChainComplex (ModuleCat.{u} R) ℤ} (i j k : ℤ) :
     (sc'Congr (C := C) (rfl : i = i) (rfl : j = j) (rfl : k = k)).hom = 𝟙 _ := by
   ext <;> simp [sc'Congr]
+
 private theorem homologyIsoSc'_inv_comp_homologyEqIso_comp_hom
     (C : ChainComplex (ModuleCat.{u} R) ℤ) {a b : ℤ} (hab : a = b) :
     (ChainSpectrum.homologyIsoSc' C a).inv ≫ (homologyEqIso C hab).hom ≫
@@ -534,18 +564,21 @@ private theorem homologyIsoSc'_inv_comp_homologyEqIso_comp_hom
         (sc'Congr (C := C) (by omega : a + 1 = b + 1) hab (by omega : a - 1 = b - 1)).hom := by
   subst hab; rw [homologyEqIso_refl, Iso.refl_hom, id_comp, Iso.inv_hom_id, sc'Congr_refl,
     ShortComplex.homologyMap_id]
+
 private noncomputable def levelToFibrantZeroScHom (X : ChainSpectrum.{u} R) (t : ℤ) (r : ℕ) :
     (X.level r).sc' (t + r + 1) (t + r) (t + r - 1) ⟶
       ((fibrantReplacement X).level 0).sc' (t + 1) t (t - 1) :=
   (sc'Congr (by omega) rfl (by omega)).hom ≫ shortComplexOfStepDirectLimitOf
     (fun m : ℕ ↦ (X.level m).sc' ((t + 1) + m) (t + m) ((t - 1) + m))
     (stemShortComplexStep X t) r ≫ (fibrantLevelZeroScIso X t).hom
+
 private noncomputable def levelToFibrantZeroHomology (X : ChainSpectrum.{u} R) (t : ℤ) (r : ℕ) :
     (X.level r).homology (t + r) ⟶ ((fibrantReplacement X).level 0).homology (t + (0 : ℕ)) :=
   (ChainSpectrum.homologyIsoSc' (X.level r) (t + r)).hom ≫
     ShortComplex.homologyMap (levelToFibrantZeroScHom X t r) ≫
     (ChainSpectrum.homologyIsoSc' ((fibrantReplacement X).level 0) t).inv ≫
     (homologyEqIso ((fibrantReplacement X).level 0) (by omega : t = t + (0 : ℕ))).hom
+
 private theorem levelToFibrantZeroHomology_step (X : ChainSpectrum.{u} R) (t : ℤ) (r : ℕ) :
     ((levelToFibrantZeroHomology X t (r + 1)).hom).comp (X.stemHomologyStep t r) =
       (levelToFibrantZeroHomology X t r).hom := by
@@ -579,6 +612,7 @@ private theorem levelToFibrantZeroHomology_step (X : ChainSpectrum.{u} R) (t : �
       ← assoc (homologyIsoSc' (X.level (r + 1)) (t + r + 1)).inv, hmid]
     simp only [← assoc (ShortComplex.homologyMap _), ← ShortComplex.homologyMap_comp]; rw [hsc]
   rw [stemHomologyStep_def]; ext x; exact congr($(hcat).hom x)
+
 private theorem bijective_stableHomologyToFibrantLevelZero (X : ChainSpectrum.{u} R) (t : ℤ) :
     Function.Bijective (Module.DirectLimit.lift R ℕ (fun r : ℕ ↦ ↥((X.level r).homology (t + r)))
       (stepLinearSystem (X.stemHomologyStep t)) (fun r : ℕ ↦ (levelToFibrantZeroHomology X t r).hom)
@@ -641,6 +675,7 @@ private theorem bijective_stableHomologyToFibrantLevelZero (X : ChainSpectrum.{u
     dsimp only [e_cod, e_stage, levelToFibrantZeroHomology, levelToFibrantZeroScHom]
     rw [ShortComplex.homologyMap_comp, ShortComplex.homologyMap_comp]; rfl
   rw [hfactor]; exact e_cod.bijective.comp (hbij_core.comp e_colim.bijective)
+
 private noncomputable def fibrantIteratedBondingScHom (X : ChainSpectrum.{u} R) (t : ℤ) : ∀ r : ℕ,
     ((fibrantReplacement X).level 0).sc' (t + 1) t (t - 1) ⟶
       ((fibrantReplacement X).level r).sc' (t + r + 1) (t + r) (t + r - 1)
@@ -648,6 +683,7 @@ private noncomputable def fibrantIteratedBondingScHom (X : ChainSpectrum.{u} R) 
   | r + 1 => fibrantIteratedBondingScHom X t r ≫
       (fibrantReplacement X).bondingSc'Hom r (t + r) ≫
       (sc'Congr (by omega) (by omega) (by omega)).hom
+
 private theorem stemChainModuleCongr_comp_eq (X : ChainSpectrum.{u} R) {a b c : ℤ}
     (h₁ : a = b) (h₂ : b = c) :
     (stemChainModuleCongr X h₁).toModuleIso.hom ≫
@@ -658,6 +694,7 @@ private theorem stemChainModuleCongr_comp_eq (X : ChainSpectrum.{u} R) {a b c : 
     stemChainModuleCongr X (h₁.trans h₂) (stemChainOf X a q y)
   rw [stemChainModuleCongr_of, stemChainModuleCongr_of, stemChainModuleCongr_of,
     xIsoOfEq_apply_xIsoOfEq_apply]
+
 private theorem fibrantIteratedBondingScHom_τ (X : ChainSpectrum.{u} R) (t : ℤ) (r : ℕ) :
     (fibrantIteratedBondingScHom X t r).τ₁ =
         (stemChainModuleCongr X (by omega : (t + 1) - (0 : ℕ) = (t + ↑r + 1) - ↑r)).toModuleIso.hom
@@ -702,6 +739,7 @@ private theorem fibrantIteratedBondingScHom_τ (X : ChainSpectrum.{u} R) (t : �
         (by omega : (t + ↑r - 1) - ↑r = (t + ↑r + 1 - 1) - ↑(r + 1))
         (by omega : (t + ↑r + 1 - 1) - ↑(r + 1) = (t + ↑(r + 1) - 1) - ↑(r + 1)))
       exact (congrArg _ h₂).trans (stemChainModuleCongr_comp_eq X _ _)
+
 private theorem stemZeroEquiv_comp_stemChainModuleCongr (X : ChainSpectrum.{u} R) (a s : ℤ) (r : ℕ)
     (has : a = s + r)
     (τ : ∀ m : ℕ, ↥((X.level m).X (s + m)) →ₗ[R] ↥((X.level (m + 1)).X (s + ↑(m + 1))))
@@ -724,6 +762,7 @@ private theorem stemZeroEquiv_comp_stemChainModuleCongr (X : ChainSpectrum.{u} R
   rw [← ModuleCat.ofHom_comp, hlin₁, ModuleCat.ofHom_comp, ModuleCat.ofHom_hom, assoc, assoc,
     ← ModuleCat.ofHom_comp, hlin₂, ModuleCat.ofHom_comp, ModuleCat.ofHom_hom, ← assoc, ← assoc,
     XIsoOfEq_hom_comp_XIsoOfEq_hom, XIsoOfEq_hom_comp_XIsoOfEq_hom]
+
 private theorem levelToFibrantZero_comp_iterated (X : ChainSpectrum.{u} R) (t : ℤ) (r : ℕ) :
     stepLinearSystem ((fibrantReplacement X).stemHomologyStep t) 0 r (Nat.zero_le r) ∘ₗ
       (levelToFibrantZeroHomology X t r).hom =
@@ -791,6 +830,7 @@ private theorem levelToFibrantZero_comp_iterated (X : ChainSpectrum.{u} R) (t : 
       ← ShortComplex.homologyMap_comp, hsc_eq,
       homologyMap_shortComplexFunctor'_comp_homologyIsoSc'_inv, ← assoc, Iso.hom_inv_id, id_comp]
   ext x; exact congr($(hcat_final).hom x)
+
 /-- For every `X : ChainSpectrum R`, `toFibrantReplacement X` is a stable weak equivalence. -/
 theorem stableWeakEquivalences_toFibrantReplacement (X : ChainSpectrum.{u} R) :
     stableWeakEquivalences R (toFibrantReplacement X) := by
@@ -828,22 +868,27 @@ def positiveLevelTruncatedConst : ChainSpectrum.{u} R where
   comm_d
     | 0, _ => by rw [zeroDiffChainComplex_d, Limits.zero_comp, Limits.zero_comp]
     | n + 1, k => (constChainSpectrum R).comm_d (n + 1) k
+
 /-- Level `0` of `positiveLevelTruncatedConst R` is the zero chain complex. -/
 @[simp, grind =] theorem positiveLevelTruncatedConst_level_zero :
     (positiveLevelTruncatedConst R).level 0 =
       zeroDiffChainComplex fun _ ↦ ModuleCat.of R PUnit.{u + 1} := rfl
+
 /-- Level `n + 1` of `positiveLevelTruncatedConst R` agrees with
 `(constChainSpectrum R).level (n + 1)`. -/
 @[simp, grind =] theorem positiveLevelTruncatedConst_level_succ (n : ℕ) :
     (positiveLevelTruncatedConst R).level (n + 1) = (constChainSpectrum R).level (n + 1) := rfl
+
 /-- The level-`0` bonding map of `positiveLevelTruncatedConst R` in degree `k` is zero. -/
 @[simp, grind =] theorem positiveLevelTruncatedConst_bondingMap_zero (k : ℤ) :
     (positiveLevelTruncatedConst R).bondingMap 0 k = 0 := rfl
+
 /-- The level-`(n + 1)` bonding map of `positiveLevelTruncatedConst R` agrees with
 `constChainSpectrum R`. -/
 @[simp, grind =] theorem positiveLevelTruncatedConst_bondingMap_succ (n : ℕ) (k : ℤ) :
     (positiveLevelTruncatedConst R).bondingMap (n + 1) k =
       (constChainSpectrum R).bondingMap (n + 1) k := rfl
+
 /-- Over `[Nontrivial R]`, `positiveLevelTruncatedConst R` is not $\Omega$-fibrant, its fibrant
 replacement is $\Omega$-fibrant, and `toFibrantReplacement` is a non-iso stable weak equivalence. -/
 theorem not_isOmegaFibrant_positiveLevelTruncatedConst_and_fibrantReplacement [Nontrivial R] :

@@ -84,14 +84,18 @@ theorem constantField_apply (U : Opens E) (v : E) (x : U) :
 
 @[simp] theorem constantField_zero (U : Opens E) : U.constantField (0 : E) = 0 := by
   funext x; exact map_zero _
+
 theorem constantField_add (U : Opens E) (u v : E) :
     U.constantField (u + v) = U.constantField u + U.constantField v := by
   funext x; exact map_add _ u v
+
 theorem constantField_sub (U : Opens E) (u v : E) :
     U.constantField (u - v) = U.constantField u - U.constantField v := by
   funext x; exact map_sub _ u v
+
 theorem constantField_neg (U : Opens E) (v : E) :
     U.constantField (-v) = -U.constantField v := by funext x; exact map_neg _ v
+
 theorem constantField_smul (U : Opens E) (c : ℝ) (v : E) :
     U.constantField (c • v) = c • U.constantField v := by funext x; exact map_smul _ c v
 

@@ -107,29 +107,35 @@ for a polarized family of fiber dimension `n` with total intersection numbers
 theorem paulTianCmDegree_def (n : ℕ) (L_top K_L_top L_fib_top K_fib_top : ℝ) :
     paulTianCmDegree n L_top K_L_top L_fib_top K_fib_top =
       (n : ℝ) * ((-K_fib_top) / L_fib_top) * L_top + ((n : ℝ) + 1) * K_L_top := rfl
+
 /-- The CM degree vanishes when both total-space top intersection numbers vanish. -/
 @[simp, grind =] theorem paulTianCmDegree_zero_top (n : ℕ) (L_fib_top K_fib_top : ℝ) :
     paulTianCmDegree n 0 0 L_fib_top K_fib_top = 0 := by simp [paulTianCmDegree_def]
+
 /-- In fiber dimension `n = 0`, the CM degree equals `K_L_top`. -/
 @[simp, grind =] theorem paulTianCmDegree_zero_dim (L_top K_L_top L_fib_top K_fib_top : ℝ) :
     paulTianCmDegree 0 L_top K_L_top L_fib_top K_fib_top = K_L_top := by simp [paulTianCmDegree_def]
+
 /-- Calabi–Yau specialization ($K_X \cdot L^{n-1} = 0$):
 $\deg \lambda_{\mathrm{CM}} = (n + 1)(K_{\mathcal{X}/C} \cdot \mathcal{L}^n)$. -/
 @[simp, grind =] theorem paulTianCmDegree_calabiYau (n : ℕ) (L_top K_L_top L_fib_top : ℝ) :
     paulTianCmDegree n L_top K_L_top L_fib_top 0 = ((n : ℝ) + 1) * K_L_top := by
   simp [paulTianCmDegree_def]
+
 /-- Additivity of `paulTianCmDegree` in `(L_top, K_L_top)` for fixed fiber invariants. -/
 theorem paulTianCmDegree_add (n : ℕ) (L_top₁ K_L_top₁ L_top₂ K_L_top₂ L_fib_top K_fib_top : ℝ) :
     paulTianCmDegree n (L_top₁ + L_top₂) (K_L_top₁ + K_L_top₂) L_fib_top K_fib_top =
       paulTianCmDegree n L_top₁ K_L_top₁ L_fib_top K_fib_top +
         paulTianCmDegree n L_top₂ K_L_top₂ L_fib_top K_fib_top := by
   simp only [paulTianCmDegree_def]; ring
+
 /-- Subtraction law of `paulTianCmDegree` in `(L_top, K_L_top)` for fixed fiber invariants. -/
 theorem paulTianCmDegree_sub (n : ℕ) (L_top₁ K_L_top₁ L_top₂ K_L_top₂ L_fib_top K_fib_top : ℝ) :
     paulTianCmDegree n (L_top₁ - L_top₂) (K_L_top₁ - K_L_top₂) L_fib_top K_fib_top =
       paulTianCmDegree n L_top₁ K_L_top₁ L_fib_top K_fib_top -
         paulTianCmDegree n L_top₂ K_L_top₂ L_fib_top K_fib_top := by
   simp only [paulTianCmDegree_def]; ring
+
 /-- Base-change scaling: a degree-$d$ finite base change scales both total-space intersection
 numbers by $d$, hence scales `paulTianCmDegree` by $d$. -/
 @[simp, grind =] theorem paulTianCmDegree_baseChange (n : ℕ) (d L_top K_L_top L_fib_top
@@ -258,23 +264,28 @@ section FujitaOkounkovValuative
 /-- Explicit integral formula for `PaperLib.AlgebraicGeometry.expectedVanishingOrder`. -/
 theorem expectedVanishingOrder_def (v : ℝ → ℝ) (V T : ℝ) :
     expectedVanishingOrder v V T = V⁻¹ * ∫ x in (0 : ℝ)..T, v x := rfl
+
 /-- The identically zero volume profile has expected vanishing order `0`. -/
 @[simp, grind =] theorem expectedVanishingOrder_zero_fun (V T : ℝ) :
     expectedVanishingOrder (fun _ ↦ 0) V T = 0 := by simp [expectedVanishingOrder_def]
+
 /-- At vanishing threshold `T = 0`, the expected vanishing order is `0`. -/
 @[simp, grind =] theorem expectedVanishingOrder_zero_threshold (v : ℝ → ℝ) (V : ℝ) :
     expectedVanishingOrder v V 0 = 0 := by simp [expectedVanishingOrder_def]
+
 /-- Scaling the volume profile scales `expectedVanishingOrder` linearly. -/
 theorem expectedVanishingOrder_smul (c : ℝ) (v : ℝ → ℝ) (V T : ℝ) :
     expectedVanishingOrder (fun x ↦ c * v x) V T = c * expectedVanishingOrder v V T := by
   rw [expectedVanishingOrder_def, expectedVanishingOrder_def, intervalIntegral.integral_const_mul]
   ring
+
 /-- Jointly rescaling `v` and `V` by `c ≠ 0` leaves `expectedVanishingOrder` invariant. -/
 theorem expectedVanishingOrder_rescale_volume {c : ℝ} (hc : c ≠ 0) (v : ℝ → ℝ) (V T : ℝ) :
     expectedVanishingOrder (fun x ↦ c * v x) (c * V) T = expectedVanishingOrder v V T := by
   rw [expectedVanishingOrder_def, expectedVanishingOrder_def, intervalIntegral.integral_const_mul,
     mul_inv]
   field_simp [hc]
+
 /-- Expected vanishing order of a constant profile `v ≡ c`. -/
 theorem expectedVanishingOrder_const (c V T : ℝ) :
     expectedVanishingOrder (fun _ ↦ c) V T = V⁻¹ * (T * c) := by simp [expectedVanishingOrder_def]
@@ -376,21 +387,27 @@ theorem fujita_lower_bound_le_expectedVanishingOrder {v : ℝ → ℝ} {V T : �
 
 /-- Explicit subtraction formula for `PaperLib.AlgebraicGeometry.valuativeBeta`. -/
 theorem valuativeBeta_def (A S : ℝ) : valuativeBeta A S = A - S := rfl
+
 /-- When $A = S$, `valuativeBeta` vanishes. -/
 @[simp, grind =] theorem valuativeBeta_self (A : ℝ) : valuativeBeta A A = 0 := by
   simp [valuativeBeta_def]
+
 /-- When $S = 0$, `valuativeBeta A 0 = A`. -/
 @[simp, grind =] theorem valuativeBeta_zero_right (A : ℝ) : valuativeBeta A 0 = A := by
   simp [valuativeBeta_def]
+
 /-- When $A = 0$, `valuativeBeta 0 S = -S`. -/
 @[simp, grind =] theorem valuativeBeta_zero_left (S : ℝ) : valuativeBeta 0 S = -S := by
   simp [valuativeBeta_def]
+
 /-- `0 ≤ valuativeBeta A S ↔ S ≤ A`. -/
 @[grind =] theorem valuativeBeta_nonneg_iff (A S : ℝ) :
     0 ≤ valuativeBeta A S ↔ S ≤ A := sub_nonneg
+
 /-- `0 < valuativeBeta A S ↔ S < A`. -/
 @[grind =] theorem valuativeBeta_pos_iff (A S : ℝ) :
     0 < valuativeBeta A S ↔ S < A := sub_pos
+
 /-- Scalar homogeneity of `valuativeBeta`. -/
 theorem valuativeBeta_scale (c A S : ℝ) :
     valuativeBeta (c * A) (c * S) = c * valuativeBeta A S := by simp only [valuativeBeta_def]; ring
@@ -444,22 +461,27 @@ A - (1 - \beta)\,\mathrm{ord}_D - \bigl(1 - r(1 - \beta)\bigr) S$. -/
 /-- Explicit formula for `PaperLib.AlgebraicGeometry.conicalBeta`. -/
 theorem conicalBeta_def (A ordD S r β : ℝ) :
     conicalBeta A ordD S r β = A - (1 - β) * ordD - (1 - r * (1 - β)) * S := rfl
+
 /-- At cone angle $\beta = 1$, `conicalBeta` reduces to `valuativeBeta A S`. -/
 @[simp, grind =] theorem conicalBeta_one (A ordD S r : ℝ) :
     conicalBeta A ordD S r 1 = valuativeBeta A S := by simp [conicalBeta_def, valuativeBeta_def]
+
 /-- For anticanonical boundary $r = 1$ at $\beta = 0$, `conicalBeta` equals $A - \mathrm{ord}_D$. -/
 @[simp, grind =] theorem conicalBeta_zero_r_one (A ordD S : ℝ) :
     conicalBeta A ordD S 1 0 = A - ordD := by simp [conicalBeta_def]
+
 /-- For $r = 1$, `conicalBeta` is the exact affine combination
 $(1 - \beta)(A - \mathrm{ord}_D) + \beta (A - S)$. -/
 theorem conicalBeta_r_one_eq_convex (A ordD S β : ℝ) :
     conicalBeta A ordD S 1 β = (1 - β) * (A - ordD) + β * valuativeBeta A S := by
   simp only [conicalBeta_def, valuativeBeta_def]; ring
+
 /-- At the log Calabi–Yau boundary $\beta = 1 - r^{-1}$ ($r \neq 0$), `conicalBeta` equals the
 log discrepancy $A - r^{-1}\mathrm{ord}_D$ of $(X, r^{-1} D)$. -/
 theorem conicalBeta_logCY_threshold {r : ℝ} (hr : r ≠ 0) (A ordD S : ℝ) :
     conicalBeta A ordD S r (1 - r⁻¹) = A - r⁻¹ * ordD := by
   simp only [conicalBeta_def]; field_simp [hr]; ring
+
 /-- General convex interpolation between the log Calabi–Yau threshold ($c = 0$) and the unperturbed
 Fano threshold ($c = 1$) via $c = 1 - r(1 - \beta)$ ($r \neq 0$). -/
 theorem conicalBeta_eq_convex_logCY {r : ℝ} (hr : r ≠ 0) (A ordD S β : ℝ) :
@@ -467,6 +489,7 @@ theorem conicalBeta_eq_convex_logCY {r : ℝ} (hr : r ≠ 0) (A ordD S β : ℝ)
       (1 - (1 - r * (1 - β))) * (A - r⁻¹ * ordD) +
         (1 - r * (1 - β)) * valuativeBeta A S := by
   simp only [conicalBeta_def, valuativeBeta_def]; field_simp [hr]; ring
+
 /-- Affine interpolation identity for `conicalBeta` in the cone-angle parameter $\beta$. -/
 theorem conicalBeta_affine_comb (A ordD S r β₀ β₁ t : ℝ) :
     conicalBeta A ordD S r ((1 - t) * β₀ + t * β₁) =
@@ -800,6 +823,7 @@ theorem paulTianCmDegree_canonical_lt_of_roof {L_fib_top : ℝ} (hL : L_fib_top 
 theorem isStrictMinimizerMod_def {α β : Type*} [LT β] (R : α → α → Prop) (S : Set α)
     (f : α → β) (x : α) :
     IsStrictMinimizerMod R S f x = (x ∈ S ∧ ∀ y ∈ S, ¬ R x y → f x < f y) := rfl
+
 /-- Characterization of `PaperLib.AlgebraicGeometry.IsStrictMinimizerMod`. -/
 @[grind =] theorem isStrictMinimizerMod_iff {α β : Type*} [LT β] {R : α → α → Prop}
     {S : Set α} {f : α → β} {x : α} :

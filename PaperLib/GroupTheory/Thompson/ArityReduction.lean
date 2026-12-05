@@ -70,18 +70,22 @@ variable {ι : Type*} [LinearOrder ι] [Fintype ι] [Nonempty ι]
 /-- `IsConeAffine g u v` holds when `g` maps cylinder `u` affinely onto `v`. -/
 def IsConeAffine (g : ThompsonGroupVn ι) (u v : List ι) : Prop :=
   ∀ w : ℕ → ι, g • PiNat.prependWord u w = PiNat.prependWord v w
+
 /-- Definitional expansion of `ThompsonGroupVn.IsConeAffine`. -/
 theorem isConeAffine_def (g : ThompsonGroupVn ι) (u v : List ι) :
     IsConeAffine g u v = ∀ w : ℕ → ι, g • PiNat.prependWord u w = PiNat.prependWord v w := by rfl
+
 /-- Logical equivalence unfolding `ThompsonGroupVn.IsConeAffine`. -/
 @[grind =] theorem isConeAffine_iff {g : ThompsonGroupVn ι} {u v : List ι} :
     IsConeAffine g u v ↔ ∀ w : ℕ → ι, g • PiNat.prependWord u w = PiNat.prependWord v w := Iff.rfl
 
 /-- `InAffineSet g u` asserts that `g` maps cone `u` affinely onto some cone `v`. -/
 def InAffineSet (g : ThompsonGroupVn ι) (u : List ι) : Prop := ∃ v : List ι, IsConeAffine g u v
+
 /-- Definitional expansion of `ThompsonGroupVn.InAffineSet`. -/
 theorem inAffineSet_def (g : ThompsonGroupVn ι) (u : List ι) :
     InAffineSet g u = ∃ v : List ι, IsConeAffine g u v := by rfl
+
 /-- Logical equivalence unfolding `ThompsonGroupVn.InAffineSet`. -/
 @[grind =] theorem inAffineSet_iff {g : ThompsonGroupVn ι} {u : List ι} :
     InAffineSet g u ↔ ∃ v : List ι, IsConeAffine g u v := Iff.rfl
@@ -115,12 +119,14 @@ simultaneous single-leaf splitting. -/
 def IsReducedTreePair (D R : ArityTree ι) (σ : Fin D.numLeaves ≃ Fin R.numLeaves) : Prop :=
   ∀ (D₀ R₀ : ArityTree ι) (σ₀ : Fin D₀.numLeaves ≃ Fin R₀.numLeaves) (i₀ : Fin D₀.numLeaves),
     ¬ (D = D₀.splitLeaf i₀ ∧ R = R₀.splitLeaf (σ₀ i₀) ∧ HEq σ (splitLeafEquiv D₀ R₀ σ₀ i₀))
+
 /-- Definitional expansion of `ThompsonGroupVn.IsReducedTreePair`. -/
 theorem isReducedTreePair_def (D R : ArityTree ι) (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     IsReducedTreePair D R σ =
       ∀ (D₀ R₀ : ArityTree ι) (σ₀ : Fin D₀.numLeaves ≃ Fin R₀.numLeaves) (i₀ : Fin D₀.numLeaves),
         ¬ (D = D₀.splitLeaf i₀ ∧ R = R₀.splitLeaf (σ₀ i₀) ∧
           HEq σ (splitLeafEquiv D₀ R₀ σ₀ i₀)) := by rfl
+
 /-- Logical equivalence unfolding `ThompsonGroupVn.IsReducedTreePair`. -/
 @[grind =] theorem isReducedTreePair_iff {D R : ArityTree ι}
     {σ : Fin D.numLeaves ≃ Fin R.numLeaves} :
@@ -385,6 +391,7 @@ end NontrivialReduction
 /-- Minimal caret (internal-vertex) count `numCarets g` of `g : ThompsonGroupVn ι`. -/
 noncomputable def numCarets (g : ThompsonGroupVn ι) : ℕ :=
   (exists_reducedTreePair g).choose.numInternal
+
 /-- Definitional expansion of `ThompsonGroupVn.numCarets`. -/
 theorem numCarets_def (g : ThompsonGroupVn ι) :
     numCarets g = (exists_reducedTreePair g).choose.numInternal := by rfl
@@ -469,6 +476,7 @@ variable {ι₁ ι₂ : Type*} [LinearOrder ι₁] [Fintype ι₁] [LinearOrder 
 /-- Canonical bijection between the leaves of `β : ArityTree ι₂` and `ι₁`. -/
 def replaceLeafEquiv (β : ArityTree ι₂) (hβ : β.numLeaves = Fintype.card ι₁) :
     Fin β.numLeaves ≃ ι₁ := (finCongr hβ).trans (branchOrderEquiv ι₁).symm
+
 omit [LinearOrder ι₂] in
 /-- Definitional expansion of `ArityTree.replaceLeafEquiv`. -/
 theorem replaceLeafEquiv_def (β : ArityTree ι₂) (hβ : β.numLeaves = Fintype.card ι₁) :
@@ -479,15 +487,18 @@ def replaceCarets (β : ArityTree ι₂) (hβ : β.numLeaves = Fintype.card ι�
     ArityTree ι₁ → ArityTree ι₂
   | .leaf => .leaf
   | .node c => β.graftLeaves fun j ↦ replaceCarets β hβ (c (replaceLeafEquiv β hβ j))
+
 /-- Definitional expansion of `ArityTree.replaceCarets`. -/
 theorem replaceCarets_def (β : ArityTree ι₂) (hβ : β.numLeaves = Fintype.card ι₁)
     (t : ArityTree ι₁) : replaceCarets β hβ t = match t with
       | .leaf => .leaf
       | .node c => β.graftLeaves fun j ↦
           replaceCarets β hβ (c (replaceLeafEquiv β hβ j)) := by cases t <;> rfl
+
 /-- `ArityTree.replaceCarets` sends `.leaf` to `.leaf`. -/
 @[simp, grind =] theorem replaceCarets_leaf (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) : replaceCarets β hβ .leaf = .leaf := by rfl
+
 /-- `ArityTree.replaceCarets` expands on `.node c`. -/
 @[simp, grind =] theorem replaceCarets_node (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) (c : ι₁ → ArityTree ι₁) :
@@ -498,15 +509,18 @@ theorem replaceCarets_def (β : ArityTree ι₂) (hβ : β.numLeaves = Fintype.c
 def replaceWord (β : ArityTree ι₂) (hβ : β.numLeaves = Fintype.card ι₁) : List ι₁ → List ι₂
   | [] => []
   | a :: u => β.leafAddr ((replaceLeafEquiv β hβ).symm a) ++ replaceWord β hβ u
+
 /-- Definitional expansion of `ArityTree.replaceWord`. -/
 theorem replaceWord_def (β : ArityTree ι₂) (hβ : β.numLeaves = Fintype.card ι₁) (u : List ι₁) :
     replaceWord β hβ u = match u with
       | [] => []
       | a :: u' => β.leafAddr ((replaceLeafEquiv β hβ).symm a) ++ replaceWord β hβ u' := by
   cases u <;> rfl
+
 /-- `ArityTree.replaceWord` maps `[]` to `[]`. -/
 @[simp, grind =] theorem replaceWord_nil (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) : replaceWord β hβ [] = [] := by rfl
+
 /-- `ArityTree.replaceWord` expands on `a :: u`. -/
 @[simp, grind =] theorem replaceWord_cons (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) (a : ι₁) (u : List ι₁) :
@@ -764,6 +778,7 @@ def graftAtLeafEquiv (D R : ArityTree ι) (σ : Fin D.numLeaves ≃ Fin R.numLea
     ((Equiv.subtypeEquiv σ (p := (· ≠ i)) (q := (· ≠ σ i))
       fun _ ↦ σ.injective.ne_iff.symm).sumCongr (Equiv.refl (Fin β.numLeaves))).trans
       (R.graftAtLeafSumEquiv (σ i) β).symm
+
 /-- Definitional expansion of `ThompsonGroupVn.graftAtLeafEquiv`. -/
 theorem graftAtLeafEquiv_def (D R : ArityTree ι) (σ : Fin D.numLeaves ≃ Fin R.numLeaves)
     (i : Fin D.numLeaves) (β : ArityTree ι) :
@@ -1074,15 +1089,18 @@ noncomputable def caretEmbed_thompsonTn (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) : thompsonTn ι₁ →* thompsonTn ι₂ :=
   ((caretEmbed β hβ).comp (thompsonTn ι₁).subtype).codRestrict (thompsonTn ι₂)
     fun g ↦ caretEmbed_mem_thompsonTn_of_mem β hβ g.2
+
 /-- Definitional expansion of `ThompsonGroupVn.caretEmbed_thompsonTn`. -/
 theorem caretEmbed_thompsonTn_def (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) (g : thompsonTn ι₁) :
     caretEmbed_thompsonTn β hβ g =
       ⟨caretEmbed β hβ g.1, caretEmbed_mem_thompsonTn_of_mem β hβ g.2⟩ := by rfl
+
 /-- Underlying group element of `caretEmbed_thompsonTn β hβ g`. -/
 @[simp] theorem coe_caretEmbed_thompsonTn (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) (g : thompsonTn ι₁) :
     (caretEmbed_thompsonTn β hβ g : ThompsonGroupVn ι₂) = caretEmbed β hβ g := by rfl
+
 /-- `ThompsonGroupVn.caretEmbed_thompsonTn` is injective. -/
 theorem caretEmbed_thompsonTn_injective (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) : Function.Injective (caretEmbed_thompsonTn β hβ) :=
@@ -1094,15 +1112,18 @@ noncomputable def caretEmbed_thompsonFn (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) : thompsonFn ι₁ →* thompsonFn ι₂ :=
   ((caretEmbed β hβ).comp (thompsonFn ι₁).subtype).codRestrict (thompsonFn ι₂)
     fun g ↦ caretEmbed_mem_thompsonFn_of_mem β hβ g.2
+
 /-- Definitional expansion of `ThompsonGroupVn.caretEmbed_thompsonFn`. -/
 theorem caretEmbed_thompsonFn_def (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) (g : thompsonFn ι₁) :
     caretEmbed_thompsonFn β hβ g =
       ⟨caretEmbed β hβ g.1, caretEmbed_mem_thompsonFn_of_mem β hβ g.2⟩ := by rfl
+
 /-- Underlying group element of `caretEmbed_thompsonFn β hβ g`. -/
 @[simp] theorem coe_caretEmbed_thompsonFn (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) (g : thompsonFn ι₁) :
     (caretEmbed_thompsonFn β hβ g : ThompsonGroupVn ι₂) = caretEmbed β hβ g := by rfl
+
 /-- `ThompsonGroupVn.caretEmbed_thompsonFn` is injective. -/
 theorem caretEmbed_thompsonFn_injective (β : ArityTree ι₂)
     (hβ : β.numLeaves = Fintype.card ι₁) : Function.Injective (caretEmbed_thompsonFn β hβ) :=

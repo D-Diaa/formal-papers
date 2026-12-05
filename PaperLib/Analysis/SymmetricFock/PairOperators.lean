@@ -81,17 +81,23 @@ def antiConjOp (J : H ≃ₗᵢ⋆[ℂ] H) (A : H →L[ℂ] H) : H →L[ℂ] H w
 
 theorem antiConjOp_def (J : H ≃ₗᵢ⋆[ℂ] H) (A : H →L[ℂ] H) (x : H) :
     antiConjOp J A x = J (A (J.symm x)) := by rfl
+
 @[simp, grind =] theorem antiConjOp_apply (J : H ≃ₗᵢ⋆[ℂ] H) (A : H →L[ℂ] H) (x : H) :
     antiConjOp J A x = J (A (J.symm x)) := by rfl
+
 /-- When `J` is an involution (`IsConjugation J`), `antiConjOp J A = conjOp J A`. -/
 theorem antiConjOp_eq_conjOp {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) (A : H →L[ℂ] H) :
     antiConjOp J A = conjOp J A := by ext x; simp [hJ.symm_eq]
+
 @[simp] theorem antiConjOp_zero (J : H ≃ₗᵢ⋆[ℂ] H) : antiConjOp J (0 : H →L[ℂ] H) = 0 := by
   ext x; simp
+
 @[simp] theorem antiConjOp_add (J : H ≃ₗᵢ⋆[ℂ] H) (A B : H →L[ℂ] H) :
     antiConjOp J (A + B) = antiConjOp J A + antiConjOp J B := by ext x; simp
+
 @[simp] theorem antiConjOp_smul (J : H ≃ₗᵢ⋆[ℂ] H) (c : ℂ) (A : H →L[ℂ] H) :
     antiConjOp J (c • A) = starRingEnd ℂ c • antiConjOp J A := by ext x; simp [map_smulₛₗ]
+
 @[simp] theorem norm_antiConjOp (J : H ≃ₗᵢ⋆[ℂ] H) (A : H →L[ℂ] H) : ‖antiConjOp J A‖ = ‖A‖ :=
   le_antisymm
     (opNorm_le_bound _ (norm_nonneg A) fun x ↦ by
@@ -99,6 +105,7 @@ theorem antiConjOp_eq_conjOp {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) 
     (opNorm_le_bound _ (norm_nonneg _) fun x ↦ by
       have h := (antiConjOp J A).le_opNorm (J x)
       rwa [antiConjOp_apply, J.symm_apply_apply, J.norm_map, J.norm_map] at h)
+
 @[simp] theorem antiConjOp_adjoint [CompleteSpace H] (J : H ≃ₗᵢ⋆[ℂ] H) (A : H →L[ℂ] H) :
     (antiConjOp J A)† = antiConjOp J (A†) := by
   refine ((ContinuousLinearMap.eq_adjoint_iff _ _).2 fun x y ↦ ?_).symm
@@ -120,22 +127,27 @@ def qMapAdjoint (J : H ≃ₗᵢ⋆[ℂ] H) : WithLp 2 (H × H) →ₗ[ℝ] H wh
 
 theorem qMapAdjoint_def (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H)) :
     qMapAdjoint J F = F.fst + J F.snd := by rfl
+
 @[simp, grind =] theorem qMapAdjoint_apply (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H)) :
     qMapAdjoint J F = F.fst + J F.snd := by rfl
+
 /-- Real inner-product adjointness between `qMap J` and `qMapAdjoint J`. -/
 theorem re_inner_qMap_eq {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) (x : H)
     (F : WithLp 2 (H × H)) : (⟪qMap J x, F⟫_ℂ).re = (⟪x, qMapAdjoint J F⟫_ℂ).re := by
   rw [qMap_apply, qMapAdjoint_apply, WithLp.prod_inner_apply, inner_add_right]
   simp only [WithLp.ofLp_fst, WithLp.ofLp_snd, Complex.add_re]
   rw [hJ.inner_left x F.snd, ← inner_conj_symm x (J F.snd), Complex.conj_re]
+
 theorem qMapAdjoint_qMap {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) (x : H) :
     qMapAdjoint J (qMap J x) = (2 : ℂ) • x := by
   rw [qMapAdjoint_apply, qMap_apply, WithLp.toLp_fst, WithLp.toLp_snd, hJ.apply_apply, two_smul]
+
 theorem qMap_qMapAdjoint {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) (F : WithLp 2 (H × H)) :
     qMap J (qMapAdjoint J F) = F + swapConj J F :=
   WithLp.ofLp_injective 2 <| Prod.ext
     (by simp [qMap_apply, qMapAdjoint_apply, swapConj_apply])
     (by simp [qMap_apply, qMapAdjoint_apply, swapConj_apply, hJ.apply_apply, add_comm])
+
 theorem qMap_half_qMapAdjoint_of_swapConj_eq {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J)
     {F : WithLp 2 (H × H)} (hF : swapConj J F = F) :
     qMap J ((1 / 2 : ℂ) • qMapAdjoint J F) = F := by
@@ -145,6 +157,7 @@ theorem qMap_half_qMapAdjoint_of_swapConj_eq {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : I
   rw [hhalf, (qMap J).map_smul, qMap_qMapAdjoint hJ, hF]
   change (((1 / 2 : ℝ) : ℂ) • (F + F)) = F
   rw [← two_smul ℂ F, smul_smul]; norm_num
+
 /-- Every Bogoliubov block operator commutes with `swapConj J`. -/
 theorem swapConj_toBlockOp [CompleteSpace H] {J : H ≃ₗᵢ⋆[ℂ] H} {hJ : IsConjugation J}
     (B : BogoliubovMap J hJ) (F : WithLp 2 (H × H)) :
@@ -154,6 +167,7 @@ theorem swapConj_toBlockOp [CompleteSpace H] {J : H ≃ₗᵢ⋆[ℂ] H} {hJ : I
       add_comm])
     (by simp [swapConj_apply, BogoliubovMap.toBlockOp_apply, conjOp_apply, hJ.apply_apply,
       add_comm])
+
 theorem qMap_half_qMapAdjoint_toBlockOp_qMap [CompleteSpace H] {J : H ≃ₗᵢ⋆[ℂ] H}
     {hJ : IsConjugation J} (B : BogoliubovMap J hJ) (y : H) :
     qMap J ((1 / 2 : ℂ) • qMapAdjoint J (B.toBlockOp (qMap J y))) = B.toBlockOp (qMap J y) :=
@@ -161,22 +175,30 @@ theorem qMap_half_qMapAdjoint_toBlockOp_qMap [CompleteSpace H] {J : H ≃ₗᵢ�
 
 private lemma blockEntry12_add (S T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (S + T).blockEntry12 = S.blockEntry12 + T.blockEntry12 := by ext x; simp
+
 private lemma blockEntry21_add (S T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (S + T).blockEntry21 = S.blockEntry21 + T.blockEntry21 := by ext x; simp
+
 private lemma blockEntry22_add (S T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (S + T).blockEntry22 = S.blockEntry22 + T.blockEntry22 := by ext x; simp
+
 private lemma blockEntry12_smul (c : ℂ) (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (c • T).blockEntry12 = c • T.blockEntry12 := by ext x; simp
+
 private lemma blockEntry21_smul (c : ℂ) (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (c • T).blockEntry21 = c • T.blockEntry21 := by ext x; simp
+
 private lemma blockEntry22_smul (c : ℂ) (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (c • T).blockEntry22 = c • T.blockEntry22 := by ext x; simp
+
 private lemma blockEntry12_rankOne (F G : WithLp 2 (H × H)) :
     (rankOne ℂ F G).blockEntry12 = rankOne ℂ F.fst G.snd := by
   ext x; simp [rankOne_apply, WithLp.prod_inner_apply]
+
 private lemma blockEntry21_rankOne (F G : WithLp 2 (H × H)) :
     (rankOne ℂ F G).blockEntry21 = rankOne ℂ F.snd G.fst := by
   ext x; simp [rankOne_apply, WithLp.prod_inner_apply]
+
 private lemma blockEntry22_rankOne (F G : WithLp 2 (H × H)) :
     (rankOne ℂ F G).blockEntry22 = rankOne ℂ F.snd G.snd := by
   ext x; simp [rankOne_apply, WithLp.prod_inner_apply]
@@ -193,12 +215,14 @@ private lemma isHilbertSchmidt_of_mem_traceClass {E F : Type*} [NormedAddCommGro
   obtain ⟨S₁, S₂, hS₁, _, hfac, -, -, -⟩ :=
     exists_isHilbertSchmidt_adjoint_comp_of_mem_traceClass hT
   exact hfac ▸ IsHilbertSchmidt.comp_left (S₂†) hS₁
+
 /-- Every rank-one operator `rankOne ℂ v u` between complete complex Hilbert spaces is
 Hilbert–Schmidt. -/
 theorem isHilbertSchmidt_rankOne {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
     (v : F) (u : E) : (rankOne ℂ v u).IsHilbertSchmidt :=
   isHilbertSchmidt_of_mem_traceClass (rankOne_mem_traceClass v u)
+
 private lemma adjoint_mem_traceClass {E F : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] [NormedAddCommGroup F] [InnerProductSpace ℂ F]
     [CompleteSpace F] {T : E →L[ℂ] F}
@@ -207,6 +231,7 @@ private lemma adjoint_mem_traceClass {E F : Type*} [NormedAddCommGroup E]
   obtain ⟨S₁, S₂, hS₁, hS₂, hfac, -, -, -⟩ :=
     exists_isHilbertSchmidt_adjoint_comp_of_mem_traceClass hT
   rw [hfac, adjoint_comp, adjoint_adjoint]; exact hS₁.adjoint.comp_mem_traceClass hS₂
+
 private lemma comp_left_mem_traceClass {E F G : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] [NormedAddCommGroup F] [InnerProductSpace ℂ F]
     [CompleteSpace F] [NormedAddCommGroup G] [InnerProductSpace ℂ G] [CompleteSpace G]
@@ -216,6 +241,7 @@ private lemma comp_left_mem_traceClass {E F G : Type*} [NormedAddCommGroup E]
   obtain ⟨S₁, S₂, hS₁, hS₂, hfac, -, -, -⟩ :=
     exists_isHilbertSchmidt_adjoint_comp_of_mem_traceClass hT
   rw [hfac, ← comp_assoc]; exact (hS₂.adjoint.comp_left A).comp_mem_traceClass hS₁
+
 private lemma comp_right_mem_traceClass {E F G : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] [NormedAddCommGroup F] [InnerProductSpace ℂ F]
     [CompleteSpace F] [NormedAddCommGroup G] [InnerProductSpace ℂ G] [CompleteSpace G]
@@ -226,12 +252,15 @@ private lemma comp_right_mem_traceClass {E F G : Type*} [NormedAddCommGroup E]
   obtain ⟨S₁, S₂, hS₁, hS₂, hfac, -, -, -⟩ :=
     exists_isHilbertSchmidt_adjoint_comp_of_mem_traceClass hT
   rw [hfac, comp_assoc]; exact hS₂.adjoint.comp_mem_traceClass (hS₁.comp_right B)
+
 private lemma blockEntry12_adjoint (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (T†).blockEntry12 = T.blockEntry21† := by
   conv_lhs => rw [← blockOp_blockEntries T, adjoint_blockOp, blockEntry12_blockOp]
+
 private lemma blockEntry21_adjoint (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (T†).blockEntry21 = T.blockEntry12† := by
   conv_lhs => rw [← blockOp_blockEntries T, adjoint_blockOp, blockEntry21_blockOp]
+
 private lemma blockEntry22_adjoint (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (T†).blockEntry22 = T.blockEntry22† := by
   conv_lhs => rw [← blockOp_blockEntries T, adjoint_blockOp, blockEntry22_blockOp]
@@ -253,21 +282,25 @@ theorem isGenSecondQuantAdmissible_blockOp_iff (T₁₁ T₁₂ T₂₁ T₂₂ 
         T₂₂ ∈ ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule :=
   ⟨fun ⟨h12, h21, h22⟩ ↦ ⟨by simpa using h12, by simpa using h21, by simpa using h22⟩,
     fun ⟨h12, h21, h22⟩ ↦ ⟨by simpa using h12, by simpa using h21, by simpa using h22⟩⟩
+
 theorem isGenSecondQuantAdmissible_zero :
     IsGenSecondQuantAdmissible (0 : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) := by
   rw [show (0 : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) = blockOp 0 0 0 0 from
     blockOp_zero.symm]
   exact (isGenSecondQuantAdmissible_blockOp_iff ..).mpr
     ⟨isHilbertSchmidt_zero, isHilbertSchmidt_zero, Submodule.zero_mem _⟩
+
 theorem isGenSecondQuantAdmissible_block11 (A : H →L[ℂ] H) :
     IsGenSecondQuantAdmissible (blockOp A 0 0 0) :=
   (isGenSecondQuantAdmissible_blockOp_iff ..).mpr
     ⟨isHilbertSchmidt_zero, isHilbertSchmidt_zero, Submodule.zero_mem _⟩
+
 theorem isGenSecondQuantAdmissible_rankOne (F G : WithLp 2 (H × H)) :
     IsGenSecondQuantAdmissible (rankOne ℂ F G) :=
   ⟨by rw [blockEntry12_rankOne]; exact isHilbertSchmidt_rankOne F.fst G.snd,
    by rw [blockEntry21_rankOne]; exact isHilbertSchmidt_rankOne F.snd G.fst,
    by rw [blockEntry22_rankOne]; exact rankOne_mem_traceClass F.snd G.snd⟩
+
 theorem isGenSecondQuantAdmissible_of_mem_traceClass
     {T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)}
     (hT : T ∈ ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge
@@ -276,6 +309,7 @@ theorem isGenSecondQuantAdmissible_of_mem_traceClass
   ⟨isHilbertSchmidt_of_mem_traceClass (comp_left_mem_traceClass _ (comp_right_mem_traceClass hT _)),
    isHilbertSchmidt_of_mem_traceClass (comp_left_mem_traceClass _ (comp_right_mem_traceClass hT _)),
    comp_left_mem_traceClass _ (comp_right_mem_traceClass hT _)⟩
+
 theorem IsGenSecondQuantAdmissible.add {S T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)}
     (hS : IsGenSecondQuantAdmissible S) (hT : IsGenSecondQuantAdmissible T) :
     IsGenSecondQuantAdmissible (S + T) :=
@@ -285,17 +319,21 @@ theorem IsGenSecondQuantAdmissible.add {S T : WithLp 2 (H × H) →L[ℂ] WithLp
       exact hS.isHilbertSchmidt_blockEntry21.add hT.isHilbertSchmidt_blockEntry21,
    by rw [blockEntry22_add]
       exact Submodule.add_mem _ hS.mem_traceClass_blockEntry22 hT.mem_traceClass_blockEntry22⟩
+
 theorem IsGenSecondQuantAdmissible.smul {T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)}
     (hT : IsGenSecondQuantAdmissible T) (c : ℂ) : IsGenSecondQuantAdmissible (c • T) :=
   ⟨by rw [blockEntry12_smul]; exact hT.isHilbertSchmidt_blockEntry12.smul c,
    by rw [blockEntry21_smul]; exact hT.isHilbertSchmidt_blockEntry21.smul c,
    by rw [blockEntry22_smul]; exact Submodule.smul_mem _ c hT.mem_traceClass_blockEntry22⟩
+
 theorem IsGenSecondQuantAdmissible.neg {T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)}
     (hT : IsGenSecondQuantAdmissible T) : IsGenSecondQuantAdmissible (-T) := by
   rw [← neg_one_smul ℂ T]; exact hT.smul (-1 : ℂ)
+
 theorem IsGenSecondQuantAdmissible.sub {S T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)}
     (hS : IsGenSecondQuantAdmissible S) (hT : IsGenSecondQuantAdmissible T) :
     IsGenSecondQuantAdmissible (S - T) := by rw [sub_eq_add_neg]; exact hS.add hT.neg
+
 theorem IsGenSecondQuantAdmissible.adjoint {T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)}
     (hT : IsGenSecondQuantAdmissible T) : IsGenSecondQuantAdmissible (T†) :=
   ⟨by rw [blockEntry12_adjoint]; exact hT.isHilbertSchmidt_blockEntry21.adjoint,
@@ -545,18 +583,22 @@ theorem norm_pairAnnihilSector_le (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (K : H �
       Real.sqrt (((n : ℝ) + 1) * ((n : ℝ) + 2)) * K.hilbertSchmidtNorm :=
   LinearMap.mkContinuous_norm_le _ (mul_nonneg (Real.sqrt_nonneg _) K.hilbertSchmidtNorm_nonneg)
     (fun ψ ↦ (pairAnnihilTerm_sum_le _ n J hK ψ).2)
+
 @[simp] theorem pairAnnihilSector_zero (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) :
     pairAnnihilSector n J (0 : H →L[ℂ] H) isHilbertSchmidt_zero = 0 :=
   ext_symSector_clm fun _ ↦ by simp
+
 theorem pairAnnihilSector_add (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) {K₁ K₂ : H →L[ℂ] H}
     (h₁ : K₁.IsHilbertSchmidt) (h₂ : K₂.IsHilbertSchmidt) :
     pairAnnihilSector n J (K₁ + K₂) (h₁.add h₂) =
       pairAnnihilSector n J K₁ h₁ + pairAnnihilSector n J K₂ h₂ :=
   ext_symSector_clm fun _ ↦ by simp [mul_add, add_smul]
+
 theorem pairAnnihilSector_smul (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (c : ℂ) {K : H →L[ℂ] H}
     (hK : K.IsHilbertSchmidt) :
     pairAnnihilSector n J (c • K) (hK.smul c) = c • pairAnnihilSector n J K hK :=
   ext_symSector_clm fun _ ↦ by simp [smul_smul]; ring_nf
+
 theorem pairAnnihilSector_rankOne (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (a b : H) :
     pairAnnihilSector n J (rankOne ℂ a b) (isHilbertSchmidt_rankOne a b) =
       annihilSector n (J a) ∘L annihilSector (n + 1) b := ext_symSector_clm fun u ↦ by
@@ -576,10 +618,12 @@ def pairCreateSector (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (K : H →L[ℂ] H) (
 
 theorem pairCreateSector_def (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (K : H →L[ℂ] H) (hK : K.IsHilbertSchmidt) :
     pairCreateSector n J K hK = (pairAnnihilSector n J (K†) hK.adjoint).adjoint := by rfl
+
 @[simp, grind =] theorem pairCreateSector_adjoint (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (K : H →L[ℂ] H)
     (hK : K.IsHilbertSchmidt) :
     (pairCreateSector n J K hK).adjoint = pairAnnihilSector n J (K†) hK.adjoint :=
   ContinuousLinearMap.adjoint_adjoint _
+
 @[simp, grind =] theorem pairAnnihilSector_adjoint (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (K : H →L[ℂ] H)
     (hK : K.IsHilbertSchmidt) :
     (pairAnnihilSector n J K hK).adjoint = pairCreateSector n J (K†) hK.adjoint := by
@@ -588,21 +632,25 @@ theorem pairCreateSector_def (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (K : H →L[�
     rintro _ _ _ _ rfl; rfl
   rw [pairCreateSector_def,
     heq hK.adjoint.adjoint hK (ContinuousLinearMap.adjoint_adjoint K)]
+
 theorem norm_pairCreateSector_le (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (K : H →L[ℂ] H)
     (hK : K.IsHilbertSchmidt) :
     ‖pairCreateSector n J K hK‖ ≤
       Real.sqrt (((n : ℝ) + 1) * ((n : ℝ) + 2)) * K.hilbertSchmidtNorm := by
   rw [pairCreateSector_def, ContinuousLinearMap.adjoint.norm_map, ← K.hilbertSchmidtNorm_adjoint]
   exact norm_pairAnnihilSector_le n J (K†) hK.adjoint
+
 @[simp] theorem pairCreateSector_zero (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) :
     pairCreateSector n J (0 : H →L[ℂ] H) isHilbertSchmidt_zero = 0 := by
   rw [pairCreateSector_def]; have h0 : (0 : H →L[ℂ] H)† = 0 := map_zero _; simp [h0]
+
 theorem pairCreateSector_add (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) {K₁ K₂ : H →L[ℂ] H}
     (h₁ : K₁.IsHilbertSchmidt) (h₂ : K₂.IsHilbertSchmidt) :
     pairCreateSector n J (K₁ + K₂) (h₁.add h₂) =
       pairCreateSector n J K₁ h₁ + pairCreateSector n J K₂ h₂ := by
   rw [pairCreateSector_def, pairCreateSector_def, pairCreateSector_def, ← map_add]
   congr 1; simpa [map_add] using pairAnnihilSector_add n J h₁.adjoint h₂.adjoint
+
 theorem pairCreateSector_smul (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (c : ℂ) {K : H →L[ℂ] H}
     (hK : K.IsHilbertSchmidt) :
     pairCreateSector n J (c • K) (hK.smul c) = c • pairCreateSector n J K hK := by
@@ -611,6 +659,7 @@ theorem pairCreateSector_smul (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (c : ℂ) {K
       starRingEnd ℂ c • pairAnnihilSector n J (K†) hK.adjoint := by
     simpa [map_smulₛₗ] using pairAnnihilSector_smul n J (starRingEnd ℂ c) hK.adjoint
   rw [h1, ContinuousLinearMap.adjoint.map_smulₛₗ, Complex.conj_conj]
+
 theorem pairCreateSector_rankOne (n : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (a b : H) :
     pairCreateSector n J (rankOne ℂ a b) (isHilbertSchmidt_rankOne a b) =
       createSector (n + 1) a ∘L createSector n (J b) := by

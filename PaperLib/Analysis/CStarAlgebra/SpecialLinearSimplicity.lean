@@ -372,14 +372,19 @@ private def toRealMat (g : SpecialLinearGroup (Fin 3) ℤ) : Matrix (Fin 3) (Fin
   ((map (Int.castRingHom ℝ) g : SpecialLinearGroup (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ)
 
 private lemma toRealMat_one : toRealMat 1 = 1 := by simp [toRealMat]
+
 private lemma toRealMat_mul (g h : SpecialLinearGroup (Fin 3) ℤ) :
     toRealMat (g * h) = toRealMat g * toRealMat h := by simp [toRealMat, map_mul, coe_mul]
+
 private lemma toRealMat_pow (g : SpecialLinearGroup (Fin 3) ℤ) (n : ℕ) :
     toRealMat (g ^ n) = toRealMat g ^ n := by simp [toRealMat, map_pow, coe_pow]
+
 private lemma toRealMat_det (g : SpecialLinearGroup (Fin 3) ℤ) :
     Matrix.det (toRealMat g) = 1 := det_coe _
+
 private lemma toRealMat_inv_mul (g : SpecialLinearGroup (Fin 3) ℤ) :
     toRealMat g⁻¹ * toRealMat g = 1 := by rw [← toRealMat_mul, inv_mul_cancel, toRealMat_one]
+
 private lemma toRealMat_injective : Function.Injective toRealMat := fun _ _ hgh ↦
   map_intCast_inj.mp (Subtype.ext hgh)
 
@@ -463,13 +468,21 @@ private lemma isMatrixPoly_cross {u w : Matrix (Fin 3) (Fin 3) ℝ → Fin 3 →
     exact ((hu 0).mul (hw 1)).sub ((hu 1).mul (hw 0))
 
 private noncomputable def phi : ℝ := (1 + Real.sqrt 5) / 2
+
 private noncomputable def psi : ℝ := (1 - Real.sqrt 5) / 2
+
 private noncomputable def lam1 : ℝ := (3 + Real.sqrt 5) / 2
+
 private noncomputable def lam3 : ℝ := (3 - Real.sqrt 5) / 2
+
 private noncomputable def n1 : ℝ := (5 + Real.sqrt 5) / 2
+
 private noncomputable def n3 : ℝ := (5 - Real.sqrt 5) / 2
+
 private noncomputable def v1 : Fin 3 → ℝ := ![phi, 1, 0]
+
 private def v2 : Fin 3 → ℝ := ![0, 0, 1]
+
 private noncomputable def v3 : Fin 3 → ℝ := ![psi, 1, 0]
 
 private lemma sqrt5_sq : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
@@ -483,9 +496,13 @@ private lemma sqrt5_lt_three : Real.sqrt 5 < 3 := by
   exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
 
 private lemma sqrt5_pos : 0 < Real.sqrt 5 := by linarith [two_lt_sqrt5]
+
 private lemma v1_ne_zero : v1 ≠ 0 := fun h ↦ by have := congr_fun h 1; norm_num [v1] at this
+
 private lemma v3_ne_zero : v3 ≠ 0 := fun h ↦ by have := congr_fun h 1; norm_num [v3] at this
+
 private lemma n1_pos : 0 < n1 := by dsimp [n1]; linarith [two_lt_sqrt5]
+
 private lemma n3_pos : 0 < n3 := by dsimp [n3]; linarith [sqrt5_lt_three]
 
 private lemma v1_dot_v1 : v1 ⬝ᵥ v1 = n1 := by
@@ -1014,11 +1031,17 @@ private lemma toRealMat_h0_eq : toRealMat h0 = !![2, 1, 0; 1, 1, 0; 0, 0, 1] := 
     norm_num [Matrix.mul_apply, Fin.sum_univ_three, Matrix.single_apply]
 
 private lemma two_lt_lam1 : 2 < lam1 := by dsimp [lam1]; linarith [two_lt_sqrt5]
+
 private lemma lam1_pos : 0 < lam1 := by linarith [two_lt_lam1]
+
 private lemma lam3_pos : 0 < lam3 := by dsimp [lam3]; linarith [sqrt5_lt_three]
+
 private lemma lam3_lt_one : lam3 < 1 := by dsimp [lam3]; linarith [two_lt_sqrt5]
+
 private lemma three_lt_n1 : 3 < n1 := by dsimp [n1]; linarith [two_lt_sqrt5]
+
 private lemma one_lt_n3 : 1 < n3 := by dsimp [n3]; linarith [sqrt5_lt_three]
+
 private lemma n3_lt_two : n3 < 2 := by dsimp [n3]; linarith [two_lt_sqrt5]
 
 private lemma lam1_inv_lt_half : lam1⁻¹ < 1 / 2 := by

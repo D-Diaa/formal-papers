@@ -55,6 +55,7 @@ private lemma norm_orth_starProjection_eq_infDist {E : Type*} [NormedAddCommGrou
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (W : Submodule ℝ E) (v : E) :
     ‖Wᗮ.starProjection v‖ = infDist v (W : Set E) := by
   rw [Wᗮ.norm_starProjection_eq_infDist, Submodule.orthogonal_orthogonal]
+
 private lemma norm_starProjection_apply_le {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (W : Submodule ℝ E) (v : E) :
     ‖W.starProjection v‖ ≤ ‖v‖ :=
@@ -140,6 +141,7 @@ theorem IsApproximateTangentPlaneAt.eq_bot_of_disjoint {k : ℕ} {M : Set E} {x 
     exact ((measure_mono (hcov r)).trans (measure_union_le _ _)).trans
       (by rw [hsing, zero_add]; exact measure_union_le _ _)
   exact lt_irrefl 0 (hlim0.limsup_eq ▸ h₁.2.1)
+
 /-- Pointwise uniqueness of approximate tangent `k`-planes for `k ≤ 1`. -/
 theorem IsApproximateTangentPlaneAt.unique_of_le_one {k : ℕ} {M : Set E} {x : E}
     {P₁ P₂ : Submodule ℝ E} (hk : k ≤ 1) (h₁ : IsApproximateTangentPlaneAt k M x P₁)
@@ -156,6 +158,7 @@ theorem IsApproximateTangentPlaneAt.unique_of_le_one {k : ℕ} {M : Set E} {x : 
     have heq_dim : finrank ℝ ↥(P₁ ⊓ P₂) = 1 := by omega
     exact hne ((Submodule.eq_of_le_of_finrank_eq inf_le_left (heq_dim.trans hdim₁.symm)).symm.trans
       (Submodule.eq_of_le_of_finrank_eq inf_le_right (heq_dim.trans hdim₂.symm)))
+
 /-- Pointwise uniqueness of approximate tangent `k`-planes in top dimension `k = finrank ℝ E`. -/
 theorem IsApproximateTangentPlaneAt.unique_of_finrank_eq {M : Set E} {x : E}
     {P₁ P₂ : Submodule ℝ E} (h₁ : IsApproximateTangentPlaneAt (finrank ℝ E) M x P₁)
@@ -381,6 +384,7 @@ theorem ae_unique_isApproximateTangentPlaneAt {k : ℕ} {M : Set E}
     · exact Or.inr ⟨u, huR, rfl⟩
   filter_upwards [measure_eq_zero_iff_ae_notMem.mp hcovB, ae_all_iff.mpr hpatch] with x hcov hx hxM
   obtain ⟨n, hxn⟩ := mem_iUnion.mp (not_not.mp fun h ↦ hcov ⟨hxM, h⟩); exact hx n hxn
+
 /-- `approxTangentPlane k M x` is `μHE[k]`-a.e. the unique approximate tangent `k`-plane of `M`. -/
 theorem ae_isApproximateTangentPlaneAt_approxTangentPlane {k : ℕ} {M : Set E}
     [IsLocallyFiniteMeasure (μHE[k].restrict M)] (hM : TauCeti.CountablyRectifiable k M)
@@ -394,6 +398,7 @@ theorem ae_isApproximateTangentPlaneAt_approxTangentPlane {k : ℕ} {M : Set E}
   obtain ⟨P₀, hP₀, _⟩ := hx hxM
   have heq := MeasureTheory.approxTangentPlane_eq_of_unique hP₀ fun Q hQ ↦ huniq hxM Q P₀ hQ hP₀
   exact ⟨heq ▸ hP₀, fun P hP ↦ (huniq hxM P P₀ hP hP₀).trans heq.symm⟩
+
 /-- Borel measurable `Q` agreeing `(μHE[k].restrict M)`-a.e. with `approxTangentProjection k M`. -/
 theorem exists_measurable_ae_eq_approxTangentProjection {k : ℕ} {M : Set E}
     [IsLocallyFiniteMeasure (μHE[k].restrict M)] (hM : TauCeti.CountablyRectifiable k M)
@@ -411,6 +416,7 @@ theorem exists_measurable_ae_eq_approxTangentProjection {k : ℕ} {M : Set E}
       (MeasureTheory.isApproximateTangentPlaneAt_iff.mp hTan).1⟩
   refine ⟨Q, hQm, ?_, hae.mono fun x hx hxM ↦ (hx hxM).2⟩
   rw [Filter.EventuallyEq, ae_restrict_iff'₀ hMm]; exact hae.mono fun x hx hxM ↦ (hx hxM).1
+
 /-- Strong measurability of `approxTangentProjection k M` with respect to `μHE[k].restrict M`. -/
 theorem aestronglyMeasurable_approxTangentProjection {k : ℕ} {M : Set E}
     [IsLocallyFiniteMeasure (μHE[k].restrict M)] (hM : TauCeti.CountablyRectifiable k M)
@@ -427,23 +433,28 @@ section LipschitzGraphDefs
 /-- The `ℓ²`-graph `Γ_Φ(s) := {(x, Φ x) ∈ E ×₂ F | x ∈ s}` of a map `Φ : E → F` over `s ⊆ E`. -/
 def lipschitzGraph {E F : Type*} (Φ : E → F) (s : Set E) : Set (WithLp 2 (E × F)) :=
   (fun x ↦ WithLp.toLp 2 (x, Φ x)) '' s
+
 /-- Unfolding definition of `MeasureTheory.lipschitzGraph`. -/
 theorem lipschitzGraph_def {E F : Type*} (Φ : E → F) (s : Set E) :
     lipschitzGraph Φ s = (fun x ↦ WithLp.toLp 2 (x, Φ x)) '' s := rfl
+
 /-- Membership characterization of `MeasureTheory.lipschitzGraph`. -/
 @[simp, grind =] theorem mem_lipschitzGraph {E F : Type*} {Φ : E → F} {s : Set E}
     {p : WithLp 2 (E × F)} : p ∈ lipschitzGraph Φ s ↔ ∃ x ∈ s, WithLp.toLp 2 (x, Φ x) = p := Iff.rfl
+
 /-- Linear graph subspace `{(u, L u) ∈ E ×₂ F | u ∈ E}` of `L : E →L[ℝ] F` in `WithLp 2 (E × F)`. -/
 noncomputable def lipschitzGraphLinearSubspace {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) :
     Submodule ℝ (WithLp 2 (E × F)) :=
   LinearMap.range (((WithLp.prodContinuousLinearEquiv 2 ℝ E F).symm.toContinuousLinearMap.comp
     ((ContinuousLinearMap.id ℝ E).prod L)).toLinearMap)
+
 /-- Unfolding definition of `MeasureTheory.lipschitzGraphLinearSubspace`. -/
 theorem lipschitzGraphLinearSubspace_def {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) : lipschitzGraphLinearSubspace L =
       LinearMap.range (((WithLp.prodContinuousLinearEquiv 2 ℝ E F).symm.toContinuousLinearMap.comp
         ((ContinuousLinearMap.id ℝ E).prod L)).toLinearMap) := rfl
+
 /-- Membership characterization of `MeasureTheory.lipschitzGraphLinearSubspace`. -/
 @[simp, grind =] theorem mem_lipschitzGraphLinearSubspace {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {L : E →L[ℝ] F}
@@ -452,6 +463,7 @@ theorem lipschitzGraphLinearSubspace_def {E F : Type*} [NormedAddCommGroup E] [N
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply, ContinuousLinearMap.id_apply,
     ContinuousLinearEquiv.coe_coe]
   exact ⟨by rintro ⟨u, rfl⟩; rfl, fun h ↦ ⟨p.ofLp.1, WithLp.ofLp_injective 2 (Prod.ext rfl h.symm)⟩⟩
+
 /-- For `K`-Lipschitz `Φ` on `s`, `x ↦ WithLp.toLp 2 (x, Φ x)` is `(1, √(1 + K²))`-bi-Lipschitz. -/
 theorem biLipschitzOnWith_lipschitzGraph {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
     {Φ : E → F} {s : Set E} {K : ℝ≥0} (hΦ : LipschitzOnWith K Φ s) :
@@ -467,6 +479,7 @@ theorem biLipschitzOnWith_lipschitzGraph {E F : Type*} [NormedAddCommGroup E] [N
       simpa only [dist_eq_norm] using hΦ.dist_le_mul x hx y hy
     have hsq := (pow_le_pow_left₀ (norm_nonneg _) hlip 2).trans_eq (mul_pow _ _ 2)
     change ‖x - y‖ ^ 2 + ‖Φ x - Φ y‖ ^ 2 ≤ _; nlinarith
+
 /-- If `Φ` is `K`-Lipschitz on `s ⊆ E`, `lipschitzGraph Φ s` is `(finrank ℝ E)`-rectifiable. -/
 theorem isCountableLipschitzImage_lipschitzGraph {E F : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup F] {Φ : E → F} {s : Set E}
@@ -510,6 +523,7 @@ theorem ae_approxTangentPlane_lipschitzGraph {Φ Φ' : E → F} {s : Set E} {K K
   obtain ⟨hTan, hall⟩ := patch_isApproximateTangentPlaneAt_and_unique hbi.2 hanti Subset.rfl hxs
     (hdens hxs) hγ_fderiv hinjG
   exact ⟨hTan, hall, approxTangentPlane_eq_of_unique hTan hall⟩
+
 /-- **Existence of a global Lipschitz extension with graph approximate tangent formula.** Given only
 `hΦ : LipschitzOnWith K Φ s`, there exists a globally Lipschitz map `Φ' : E → F` agreeing with `Φ`
 on `s` (with Lipschitz constant `lipschitzExtensionConstant F * K`) whose Fréchet derivative yields

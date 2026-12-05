@@ -67,20 +67,25 @@ variable {G : MetricGraph V BEdge Ray}
 def Walk.length : ∀ {u v : V}, G.Walk u v → ℝ
   | _, _, .nil _ => 0
   | _, _, .consFwd e _ _ p | _, _, .consBwd e _ _ p => G.edgeLen e + p.length
+
 /-- Definitional unfolding of `Walk.length` by cases on the walk. -/
 lemma Walk.length_def {u v : V} (p : G.Walk u v) : p.length = match p with
     | .nil _ => 0 | .consFwd e _ _ q | .consBwd e _ _ q => G.edgeLen e + q.length := by
   cases p <;> rfl
+
 /-- A zero-step combinatorial walk has length `0`. -/
 @[simp, grind =] lemma Walk.length_nil (u : V) : (Walk.nil (G := G) u).length = 0 := rfl
+
 /-- Prepending a forward edge step adds the edge length to a combinatorial walk. -/
 @[simp, grind =] lemma Walk.length_consFwd {u v w : V} (e : BEdge) (hs : G.src e = u)
     (ht : G.tgt e = v) (p : G.Walk v w) :
     (Walk.consFwd e hs ht p).length = G.edgeLen e + p.length := rfl
+
 /-- Prepending a backward edge step adds the edge length to a combinatorial walk. -/
 @[simp, grind =] lemma Walk.length_consBwd {u v w : V} (e : BEdge) (ht : G.tgt e = u)
     (hs : G.src e = v) (p : G.Walk v w) :
     (Walk.consBwd e ht hs p).length = G.edgeLen e + p.length := rfl
+
 /-- Every combinatorial walk has nonnegative length. -/
 lemma Walk.length_nonneg {u v : V} (p : G.Walk u v) : 0 ≤ p.length := by
   induction p with
@@ -92,20 +97,25 @@ def Walk.append : ∀ {u v w : V}, G.Walk u v → G.Walk v w → G.Walk u w
   | _, _, _, .nil _, q => q
   | _, _, _, .consFwd e hs ht p, q => .consFwd e hs ht (p.append q)
   | _, _, _, .consBwd e ht hs p, q => .consBwd e ht hs (p.append q)
+
 /-- Definitional unfolding of `Walk.append` by cases on the first walk. -/
 lemma Walk.append_def {u v w : V} (p : G.Walk u v) (q : G.Walk v w) : p.append q = match p with
     | .nil _ => q | .consFwd e hs ht r => .consFwd e hs ht (r.append q)
     | .consBwd e ht hs r => .consBwd e ht hs (r.append q) := by cases p <;> rfl
+
 /-- Left identity for combinatorial walk concatenation. -/
 @[simp, grind =] lemma Walk.nil_append {u v : V} (q : G.Walk u v) : (Walk.nil u).append q = q := rfl
+
 /-- Concatenating after a forward step prepends that step to the concatenated tail. -/
 @[simp, grind =] lemma Walk.consFwd_append {u v w z : V} (e : BEdge) (hs : G.src e = u)
     (ht : G.tgt e = v) (p : G.Walk v w) (q : G.Walk w z) :
     (Walk.consFwd e hs ht p).append q = .consFwd e hs ht (p.append q) := rfl
+
 /-- Concatenating after a backward step prepends that step to the concatenated tail. -/
 @[simp, grind =] lemma Walk.consBwd_append {u v w z : V} (e : BEdge) (ht : G.tgt e = u)
     (hs : G.src e = v) (p : G.Walk v w) (q : G.Walk w z) :
     (Walk.consBwd e ht hs p).append q = .consBwd e ht hs (p.append q) := rfl
+
 /-- Concatenation adds combinatorial walk lengths. -/
 @[simp, grind =] lemma Walk.length_append {u v w : V} (p : G.Walk u v) (q : G.Walk v w) :
     (p.append q).length = p.length + q.length := by
@@ -116,21 +126,26 @@ def Walk.reverse : ∀ {u v : V}, G.Walk u v → G.Walk v u
   | _, _, .nil u => .nil u
   | _, _, .consFwd e hs ht p => p.reverse.append (.consBwd e ht hs (.nil _))
   | _, _, .consBwd e ht hs p => p.reverse.append (.consFwd e hs ht (.nil _))
+
 /-- Definitional unfolding of `Walk.reverse` by cases on the walk. -/
 lemma Walk.reverse_def {u v : V} (p : G.Walk u v) : p.reverse = match p with
     | .nil w => .nil w | .consFwd e hs ht q => q.reverse.append (.consBwd e ht hs (.nil _))
     | .consBwd e ht hs q => q.reverse.append (.consFwd e hs ht (.nil _)) := by cases p <;> rfl
+
 /-- Reversing a zero-step combinatorial walk returns the same zero-step walk. -/
 @[simp, grind =] lemma Walk.reverse_nil (u : V) :
     (Walk.nil (G := G) u).reverse = .nil u := rfl
+
 /-- Reversing a forward-step walk appends the matching backward step to the reversed tail. -/
 @[simp, grind =] lemma Walk.reverse_consFwd {u v w : V} (e : BEdge) (hs : G.src e = u)
     (ht : G.tgt e = v) (p : G.Walk v w) :
     (Walk.consFwd e hs ht p).reverse = p.reverse.append (.consBwd e ht hs (.nil _)) := rfl
+
 /-- Reversing a backward-step walk appends the matching forward step to the reversed tail. -/
 @[simp, grind =] lemma Walk.reverse_consBwd {u v w : V} (e : BEdge) (ht : G.tgt e = u)
     (hs : G.src e = v) (p : G.Walk v w) :
     (Walk.consBwd e ht hs p).reverse = p.reverse.append (.consFwd e hs ht (.nil _)) := rfl
+
 /-- Reversing a combinatorial walk preserves its length. -/
 @[simp, grind =] lemma Walk.length_reverse {u v : V} (p : G.Walk u v) :
     p.reverse.length = p.length := by
@@ -142,20 +157,25 @@ lemma Walk.reverse_def {u v : V} (p : G.Walk u v) : p.reverse = match p with
 noncomputable def Walk.toChain : ∀ {u v : V}, G.Walk u v → BEdge → ZMod 2
   | _, _, .nil _ => 0
   | _, _, .consFwd e _ _ p | _, _, .consBwd e _ _ p => p.toChain + singleChain e
+
 /-- Definitional unfolding of `Walk.toChain` by cases on the walk. -/
 lemma Walk.toChain_def {u v : V} (p : G.Walk u v) : p.toChain = match p with
     | .nil _ => 0 | .consFwd e _ _ q | .consBwd e _ _ q => q.toChain + singleChain e := by
   cases p <;> rfl
+
 /-- A zero-step combinatorial walk induces the zero binary `1`-chain. -/
 @[simp, grind =] lemma Walk.toChain_nil (u : V) : (Walk.nil (G := G) u).toChain = 0 := rfl
+
 /-- Prepending a forward edge step adds `singleChain e` to the walk chain. -/
 @[simp, grind =] lemma Walk.toChain_consFwd {u v w : V} (e : BEdge) (hs : G.src e = u)
     (ht : G.tgt e = v) (p : G.Walk v w) :
     (Walk.consFwd e hs ht p).toChain = p.toChain + singleChain e := rfl
+
 /-- Prepending a backward edge step adds `singleChain e` to the walk chain. -/
 @[simp, grind =] lemma Walk.toChain_consBwd {u v w : V} (e : BEdge) (ht : G.tgt e = u)
     (hs : G.src e = v) (p : G.Walk v w) :
     (Walk.consBwd e ht hs p).toChain = p.toChain + singleChain e := rfl
+
 /-- Concatenation of combinatorial walks maps to addition of binary `1`-chains. -/
 @[simp, grind =] lemma Walk.toChain_append {u v w : V} (p : G.Walk u v) (q : G.Walk v w) :
     (p.append q).toChain = p.toChain + q.toChain := by
@@ -163,6 +183,7 @@ lemma Walk.toChain_def {u v : V} (p : G.Walk u v) : p.toChain = match p with
   | nil _ => simp [Walk.append]
   | consFwd _ _ _ _ ih => rw [Walk.append, toChain_consFwd, toChain_consFwd, ih]; abel
   | consBwd _ _ _ _ ih => rw [Walk.append, toChain_consBwd, toChain_consBwd, ih]; abel
+
 /-- Reversing a combinatorial walk preserves its modulo-`2` binary `1`-chain. -/
 @[simp, grind =] lemma Walk.toChain_reverse {u v : V} (p : G.Walk u v) :
     p.reverse.toChain = p.toChain := by
@@ -185,11 +206,13 @@ theorem edgeBoundary_walk_toChain [Fintype BEdge] {u v : V} (p : G.Walk u v) :
     rw [Walk.toChain_consBwd, map_add, ih, edgeBoundary_singleChain, ht, hs]
     ext x; simp only [Finsupp.add_apply]
     rw [add_assoc, add_left_comm, CharTwo.add_cancel_left, add_comm]
+
 /-- Every closed combinatorial walk `p : G.Walk u u` induces a cycle in `G.cycleSpace`. -/
 theorem Walk.toChain_mem_cycleSpace [Fintype BEdge] {u : V} (p : G.Walk u u) :
     p.toChain ∈ G.cycleSpace := by
   rw [G.mem_cycleSpace_iff, edgeBoundary_walk_toChain]
   ext x; by_cases hx : u = x <;> simp [hx, CharTwo.add_self_eq_zero]
+
 /-- The modulo-`2` chain length of any walk is bounded above by its walk length. -/
 theorem chainLength_walk_toChain_le [Fintype BEdge] {u v : V} (p : G.Walk u v) :
     G.chainLength p.toChain ≤ p.length := by
@@ -230,10 +253,12 @@ noncomputable def CombIso.walkMap {V₁ BEdge₁ Ray₁ V₂ BEdge₂ Ray₂ : T
     else .consFwd (φ.bEdgeEquiv e)
       (((φ.endpoints_or e).resolve_left hc).1.trans (congrArg φ.vEquiv ht))
       (((φ.endpoints_or e).resolve_left hc).2.trans (congrArg φ.vEquiv hs)) (φ.walkMap p)
+
 /-- Pushing forward a zero-step walk along `φ` yields the zero-step walk at `φ.vEquiv u`. -/
 @[simp, grind =] lemma CombIso.walkMap_nil {V₁ BEdge₁ Ray₁ V₂ BEdge₂ Ray₂ : Type*}
     {G₁ : MetricGraph V₁ BEdge₁ Ray₁} {G₂ : MetricGraph V₂ BEdge₂ Ray₂}
     (φ : G₁.CombIso G₂) (u : V₁) : φ.walkMap (.nil u) = .nil (φ.vEquiv u) := rfl
+
 /-- Pushing forward a combinatorial walk along `φ : G₁.CombIso G₂` preserves walk length. -/
 @[simp, grind =] lemma CombIso.length_walkMap {V₁ BEdge₁ Ray₁ V₂ BEdge₂ Ray₂ : Type*}
     {G₁ : MetricGraph V₁ BEdge₁ Ray₁} {G₂ : MetricGraph V₂ BEdge₂ Ray₂}
@@ -261,18 +286,22 @@ variable {G : MetricGraph V BEdge Ray}
 noncomputable def SegWalk.length : ∀ {x y : G.Point}, G.SegWalk x y → ℝ
   | _, _, .nil _ => 0
   | _, _, .edgeSeg _ s t _ _ p | _, _, .raySeg _ s t _ _ p => |t - s| + p.length
+
 /-- Definitional unfolding of `SegWalk.length` by cases on the segment walk. -/
 lemma SegWalk.length_def {x y : G.Point} (p : G.SegWalk x y) :
     p.length = match p with
       | .nil _ => 0 | .edgeSeg _ s t _ _ q | .raySeg _ s t _ _ q => |t - s| + q.length := by
   cases p <;> rfl
+
 /-- A zero-step piecewise segment walk has length `0`. -/
 @[simp, grind =] lemma SegWalk.length_nil (x : G.Point) : (SegWalk.nil (G := G) x).length = 0 := rfl
+
 /-- Prepending a bounded-edge segment adds `|t - s|` to a piecewise segment walk. -/
 @[simp, grind =] lemma SegWalk.length_edgeSeg (e : BEdge) (s t : ℝ)
     (hs : s ∈ Set.Icc 0 (G.edgeLen e)) (ht : t ∈ Set.Icc 0 (G.edgeLen e)) {z : G.Point}
     (p : G.SegWalk (G.edgeMap e t) z) :
     (SegWalk.edgeSeg e s t hs ht p).length = |t - s| + p.length := rfl
+
 /-- Prepending a ray segment adds `|t - s|` to a piecewise segment walk. -/
 @[simp, grind =] lemma SegWalk.length_raySeg (r : Ray) (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t)
     {z : G.Point} (p : G.SegWalk (G.rayMap r t) z) :
@@ -287,12 +316,15 @@ theorem SegWalk.length_nonneg {x y : G.Point} (p : G.SegWalk x y) : 0 ≤ p.leng
 /-- Cast a piecewise segment walk along endpoint equalities without changing its length. -/
 noncomputable def SegWalk.cast {x x' y y' : G.Point} (p : G.SegWalk x y) (hx : x = x')
     (hy : y = y') : G.SegWalk x' y' := hx ▸ hy ▸ p
+
 /-- Definitional unfolding of `SegWalk.cast` via endpoint transports. -/
 lemma SegWalk.cast_def {x x' y y' : G.Point} (p : G.SegWalk x y) (hx : x = x') (hy : y = y') :
     p.cast hx hy = (hx ▸ hy ▸ p) := rfl
+
 /-- Casting a piecewise segment walk along reflexive endpoint equalities is the identity. -/
 @[simp, grind =] lemma SegWalk.cast_rfl {x y : G.Point} (p : G.SegWalk x y) :
     p.cast rfl rfl = p := rfl
+
 /-- Casting a piecewise segment walk along endpoint equalities preserves its length. -/
 @[simp, grind =] lemma SegWalk.length_cast {x x' y y' : G.Point} (p : G.SegWalk x y) (hx : x = x')
     (hy : y = y') : (p.cast hx hy).length = p.length := by subst hx; subst hy; rfl
@@ -309,14 +341,17 @@ lemma SegWalk.append_def {x y z : G.Point} (p : G.SegWalk x y) (q : G.SegWalk y 
     p.append q = match p with
       | .nil _ => q | .edgeSeg e s t hs ht r => .edgeSeg e s t hs ht (r.append q)
       | .raySeg r s t hs ht p' => .raySeg r s t hs ht (p'.append q) := by cases p <;> rfl
+
 /-- Left identity for piecewise segment-walk concatenation. -/
 @[simp, grind =] lemma SegWalk.nil_append {x y : G.Point} (q : G.SegWalk x y) :
     (SegWalk.nil x).append q = q := rfl
+
 /-- Concatenating after an edge segment prepends that segment to the concatenated tail. -/
 @[simp, grind =] lemma SegWalk.edgeSeg_append (e : BEdge) (s t : ℝ)
     (hs : s ∈ Set.Icc 0 (G.edgeLen e)) (ht : t ∈ Set.Icc 0 (G.edgeLen e)) {z w : G.Point}
     (p : G.SegWalk (G.edgeMap e t) z) (q : G.SegWalk z w) :
     (SegWalk.edgeSeg e s t hs ht p).append q = .edgeSeg e s t hs ht (p.append q) := rfl
+
 /-- Concatenating after a ray segment prepends that segment to the concatenated tail. -/
 @[simp, grind =] lemma SegWalk.raySeg_append (r : Ray) (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t)
     {z w : G.Point} (p : G.SegWalk (G.rayMap r t) z) (q : G.SegWalk z w) :
@@ -339,6 +374,7 @@ noncomputable def SegWalk.reverse : ∀ {x y : G.Point}, G.SegWalk x y → G.Seg
 lemma SegWalk.reverse_def {x y : G.Point} (p : G.SegWalk x y) : p.reverse = match p with
     | .nil z => .nil z | .edgeSeg e s t hs ht q => q.reverse.append (.edgeSeg e t s ht hs (.nil _))
     | .raySeg r s t hs ht q => q.reverse.append (.raySeg r t s ht hs (.nil _)) := by cases p <;> rfl
+
 /-- Reversing a zero-step piecewise segment walk returns the same zero-step walk. -/
 @[simp, grind =] lemma SegWalk.reverse_nil (x : G.Point) :
     (SegWalk.nil (G := G) x).reverse = .nil x := rfl
@@ -362,9 +398,11 @@ noncomputable def Walk.toSegWalk : ∀ {u v : V}, G.Walk u v → G.SegWalk (.ver
     (SegWalk.edgeSeg e (G.edgeLen e) 0 (Set.right_mem_Icc.mpr (G.edgeLen_nonneg e))
       (Set.left_mem_Icc.mpr (G.edgeLen_nonneg e))
       (p.toSegWalk.cast (by rw [G.edgeMap_zero, hs]) rfl)).cast (by rw [G.edgeMap_edgeLen, ht]) rfl
+
 /-- The segment-walk embedding of a zero-step combinatorial walk is the zero-step walk. -/
 @[simp, grind =] lemma Walk.toSegWalk_nil (u : V) :
     (Walk.nil (G := G) u).toSegWalk = .nil (.vertex u) := rfl
+
 /-- Embedding a combinatorial walk as a piecewise segment walk preserves its length. -/
 @[simp, grind =] lemma Walk.length_toSegWalk {u v : V} (p : G.Walk u v) :
     p.toSegWalk.length = p.length := by
@@ -381,12 +419,15 @@ def Point.anchorVertex : G.Point → V
 lemma Point.anchorVertex_def (x : G.Point) :
     x.anchorVertex = match x with
       | .vertex v => v | .edge e _ => G.src e | .ray r _ => G.rayOrigin r := by cases x <;> rfl
+
 /-- The anchor vertex of a vertex point `v` is `v`. -/
 @[simp, grind =] lemma Point.anchorVertex_vertex (v : V) :
     (Point.vertex (G := G) v).anchorVertex = v := rfl
+
 /-- The anchor vertex of an interior edge point on `e` is `G.src e`. -/
 @[simp, grind =] lemma Point.anchorVertex_edge (e : BEdge) (t : Set.Ioo (0 : ℝ) (G.edgeLen e)) :
     (Point.edge (G := G) e t).anchorVertex = G.src e := rfl
+
 /-- The anchor vertex of an interior ray point on `r` is `G.rayOrigin r`. -/
 @[simp, grind =] lemma Point.anchorVertex_ray (r : Ray) (t : Set.Ioi (0 : ℝ)) :
     (Point.ray (G := G) r t).anchorVertex = G.rayOrigin r := rfl
@@ -404,15 +445,18 @@ noncomputable def Point.segWalkToAnchor : ∀ x : G.Point, G.SegWalk x (.vertex 
 /-- The anchor segment walk from a vertex point `v` is the zero-step walk at `v`. -/
 @[simp, grind =] lemma Point.segWalkToAnchor_vertex (v : V) :
     (Point.vertex (G := G) v).segWalkToAnchor = .nil (.vertex v) := rfl
+
 /-- The anchor segment walk from a vertex point has length `0`. -/
 @[grind =] lemma Point.length_segWalkToAnchor_vertex (v : V) :
     (Point.vertex (G := G) v).segWalkToAnchor.length = 0 := rfl
+
 /-- The anchor segment walk from an interior edge point `(e, t)` has length `t`. -/
 @[grind =] lemma Point.length_segWalkToAnchor_edge (e : BEdge)
     (t : Set.Ioo (0 : ℝ) (G.edgeLen e)) :
     (Point.edge (G := G) e t).segWalkToAnchor.length = t.1 := by
   dsimp only [Point.segWalkToAnchor]; erw [SegWalk.length_cast, SegWalk.length_edgeSeg]
   simp [abs_of_pos t.2.1]
+
 /-- The anchor segment walk from an interior ray point `(r, t)` has length `t`. -/
 @[grind =] lemma Point.length_segWalkToAnchor_ray (r : Ray) (t : Set.Ioi (0 : ℝ)) :
     (Point.ray (G := G) r t).segWalkToAnchor.length = t.1 := by
@@ -440,32 +484,40 @@ section Predicates
 variable (G : MetricGraph V BEdge Ray)
 /-- `G` is walk-preconnected if every pair of vertices is joined by a combinatorial walk. -/
 def IsPreconnected : Prop := ∀ u v : V, Nonempty (G.Walk u v)
+
 /-- Definitional unfolding of `G.IsPreconnected`. -/
 lemma isPreconnected_def : G.IsPreconnected = ∀ u v : V, Nonempty (G.Walk u v) := rfl
+
 /-- Characterization of `G.IsPreconnected` as universal walk reachability between vertices. -/
 @[grind =] lemma isPreconnected_iff : G.IsPreconnected ↔ ∀ u v : V, Nonempty (G.Walk u v) :=
   Iff.rfl
 
 /-- `G` is connected if `V` is nonempty and `G` is walk-preconnected. -/
 def IsConnected : Prop := Nonempty V ∧ G.IsPreconnected
+
 /-- Definitional unfolding of `G.IsConnected`. -/
 lemma isConnected_def : G.IsConnected = (Nonempty V ∧ G.IsPreconnected) := rfl
+
 /-- Characterization of `G.IsConnected` as nonempty vertex set and walk-preconnectedness. -/
 @[grind =] lemma isConnected_iff : G.IsConnected ↔ Nonempty V ∧ G.IsPreconnected := Iff.rfl
 
 /-- `G` is locally finite if every vertex has finitely many incident half-edges. -/
 def IsLocallyFinite : Prop := ∀ v : V, Finite (G.IncidHalfEdge v)
+
 /-- Definitional unfolding of `G.IsLocallyFinite`. -/
 lemma isLocallyFinite_def : G.IsLocallyFinite = ∀ v : V, Finite (G.IncidHalfEdge v) := rfl
+
 /-- Characterization of `G.IsLocallyFinite` via finiteness of `G.IncidHalfEdge v` for all `v`. -/
 @[grind =] lemma isLocallyFinite_iff :
     G.IsLocallyFinite ↔ ∀ v : V, Finite (G.IncidHalfEdge v) := Iff.rfl
 
 /-- `G` has positive infimal edge length if $\exists \ell_0 > 0, \forall e, \ell_0 \le \ell_e$. -/
 def HasPosInfEdgeLen : Prop := ∃ ℓ₀ : ℝ, 0 < ℓ₀ ∧ ∀ e : BEdge, ℓ₀ ≤ G.edgeLen e
+
 /-- Definitional unfolding of `G.HasPosInfEdgeLen`. -/
 lemma hasPosInfEdgeLen_def :
     G.HasPosInfEdgeLen = ∃ ℓ₀ : ℝ, 0 < ℓ₀ ∧ ∀ e : BEdge, ℓ₀ ≤ G.edgeLen e := rfl
+
 /-- Characterization of `G.HasPosInfEdgeLen` via a uniform positive lower bound on edge lengths. -/
 @[grind =] lemma hasPosInfEdgeLen_iff :
     G.HasPosInfEdgeLen ↔ ∃ ℓ₀ : ℝ, 0 < ℓ₀ ∧ ∀ e : BEdge, ℓ₀ ≤ G.edgeLen e := Iff.rfl
@@ -485,10 +537,12 @@ theorem hasPosInfEdgeLen_of_finite [Finite BEdge] : G.HasPosInfEdgeLen := by
 def IsAdmissible : Prop :=
   G.IsConnected ∧ Nonempty (BEdge ⊕ Ray) ∧ Countable BEdge ∧ Countable Ray ∧
     G.IsLocallyFinite ∧ G.HasPosInfEdgeLen
+
 /-- Definitional unfolding of `G.IsAdmissible`. -/
 lemma isAdmissible_def :
     G.IsAdmissible = (G.IsConnected ∧ Nonempty (BEdge ⊕ Ray) ∧ Countable BEdge ∧ Countable Ray ∧
       G.IsLocallyFinite ∧ G.HasPosInfEdgeLen) := rfl
+
 /-- Characterization of `G.IsAdmissible` as the six defining admissibility conditions. -/
 @[grind =] lemma isAdmissible_iff :
     G.IsAdmissible ↔ G.IsConnected ∧ Nonempty (BEdge ⊕ Ray) ∧ Countable BEdge ∧ Countable Ray ∧
@@ -496,9 +550,11 @@ lemma isAdmissible_def :
 
 /-- Finite metric multigraph class $\mathbf{G}_{\mathrm{fin}}$. -/
 def IsFiniteGraph : Prop := G.IsAdmissible ∧ Finite V ∧ Finite BEdge ∧ Finite Ray
+
 /-- Definitional unfolding of `G.IsFiniteGraph`. -/
 lemma isFiniteGraph_def :
     G.IsFiniteGraph = (G.IsAdmissible ∧ Finite V ∧ Finite BEdge ∧ Finite Ray) := rfl
+
 /-- Characterization of `G.IsFiniteGraph` as admissibility with finite `V`, `BEdge`, and `Ray`. -/
 @[grind =] lemma isFiniteGraph_iff :
     G.IsFiniteGraph ↔ G.IsAdmissible ∧ Finite V ∧ Finite BEdge ∧ Finite Ray := Iff.rfl
@@ -506,9 +562,11 @@ end Predicates
 
 /-- Combinatorial compactness predicate: `BEdge` is finite and `Ray` is empty. -/
 def IsCompactGraph (_ : MetricGraph V BEdge Ray) : Prop := Finite BEdge ∧ IsEmpty Ray
+
 /-- Definitional unfolding of `G.IsCompactGraph`. -/
 lemma isCompactGraph_def (G : MetricGraph V BEdge Ray) :
     G.IsCompactGraph = (Finite BEdge ∧ IsEmpty Ray) := rfl
+
 /-- Characterization of `G.IsCompactGraph` as finite `BEdge` and empty `Ray`. -/
 @[grind =] lemma isCompactGraph_iff (G : MetricGraph V BEdge Ray) :
     G.IsCompactGraph ↔ Finite BEdge ∧ IsEmpty Ray := Iff.rfl
@@ -519,18 +577,25 @@ variable {G : MetricGraph V BEdge Ray}
 theorem exists_segWalk (hG : G.IsPreconnected) (x y : G.Point) : Nonempty (G.SegWalk x y) := by
   obtain ⟨p⟩ := hG x.anchorVertex y.anchorVertex
   exact ⟨x.segWalkToAnchor.append (p.toSegWalk.append y.segWalkToAnchor.reverse)⟩
+
 /-- A connected metric multigraph has a nonempty vertex type `V`. -/
 lemma IsConnected.nonempty (hG : G.IsConnected) : Nonempty V := hG.1
+
 /-- Every connected metric multigraph is walk-preconnected. -/
 lemma IsConnected.isPreconnected (hG : G.IsConnected) : G.IsPreconnected := hG.2
+
 /-- Every admissible metric multigraph is connected. -/
 lemma IsAdmissible.isConnected (h : G.IsAdmissible) : G.IsConnected := h.1
+
 /-- Every admissible metric multigraph is walk-preconnected. -/
 lemma IsAdmissible.isPreconnected (h : G.IsAdmissible) : G.IsPreconnected := h.1.2
+
 /-- Every admissible metric multigraph has at least one bounded edge or ray. -/
 lemma IsAdmissible.nonempty_edge (h : G.IsAdmissible) : Nonempty (BEdge ⊕ Ray) := h.2.1
+
 /-- Every admissible metric multigraph is locally finite. -/
 lemma IsAdmissible.isLocallyFinite (h : G.IsAdmissible) : G.IsLocallyFinite := h.2.2.2.2.1
+
 /-- Every admissible metric multigraph has positive infimal edge length. -/
 lemma IsAdmissible.hasPosInfEdgeLen (h : G.IsAdmissible) : G.HasPosInfEdgeLen := h.2.2.2.2.2
 
@@ -591,6 +656,7 @@ theorem IsPreconnected.one_le_vertexDegree (hpre : G.IsPreconnected)
 /-- Every vertex of an admissible metric multigraph has at least one incident half-edge. -/
 theorem IsAdmissible.nonempty_incidHalfEdge (hG : G.IsAdmissible) (v : V) :
     Nonempty (G.IncidHalfEdge v) := hG.isPreconnected.nonempty_incidHalfEdge hG.nonempty_edge v
+
 /-- Every vertex of an admissible metric multigraph has degree at least `1`. -/
 theorem IsAdmissible.one_le_vertexDegree (hG : G.IsAdmissible) (v : V) : 1 ≤ G.vertexDegree v :=
   hG.isPreconnected.one_le_vertexDegree hG.nonempty_edge hG.isLocallyFinite v
@@ -668,30 +734,39 @@ theorem isFiniteGraph_tfae :
 /-- Automatic `Fact G.IsPreconnected` from `Fact G.IsConnected`. -/
 instance instFactIsPreconnectedOfIsConnected [Fact G.IsConnected] : Fact G.IsPreconnected :=
   ⟨IsConnected.isPreconnected Fact.out⟩
+
 /-- Automatic `Nonempty G.Point` from `Fact G.IsConnected`. -/
 instance instNonemptyPointOfIsConnected [Fact G.IsConnected] : Nonempty G.Point :=
   ⟨.vertex (Classical.choice (Fact.out (p := G.IsConnected)).nonempty)⟩
+
 /-- Automatic `Fact G.IsConnected` from `Fact G.IsAdmissible`. -/
 instance instFactIsConnectedOfIsAdmissible [Fact G.IsAdmissible] : Fact G.IsConnected :=
   ⟨IsAdmissible.isConnected Fact.out⟩
+
 /-- Automatic `Fact G.HasPosInfEdgeLen` from `Fact G.IsAdmissible`. -/
 instance instFactHasPosInfEdgeLenOfIsAdmissible [Fact G.IsAdmissible] : Fact G.HasPosInfEdgeLen :=
   ⟨IsAdmissible.hasPosInfEdgeLen Fact.out⟩
+
 /-- Automatic `Fact G.IsLocallyFinite` from `Fact G.IsAdmissible`. -/
 instance instFactIsLocallyFiniteOfIsAdmissible [Fact G.IsAdmissible] : Fact G.IsLocallyFinite :=
   ⟨IsAdmissible.isLocallyFinite Fact.out⟩
+
 /-- Automatic `Fact G.IsAdmissible` from `Fact G.IsFiniteGraph`. -/
 instance instFactIsAdmissibleOfIsFiniteGraph [Fact G.IsFiniteGraph] : Fact G.IsAdmissible :=
   ⟨IsFiniteGraph.isAdmissible Fact.out⟩
+
 /-- Automatic `Fact G.HasPosInfEdgeLen` when `BEdge` is finite. -/
 instance instFactHasPosInfEdgeLenOfFinite [Finite BEdge] : Fact G.HasPosInfEdgeLen :=
   ⟨G.hasPosInfEdgeLen_of_finite⟩
+
 /-- Automatic `Finite (G.IncidHalfEdge v)` from `Fact G.IsLocallyFinite`. -/
 instance instFiniteIncidHalfEdgeOfIsLocallyFinite [Fact G.IsLocallyFinite] (v : V) :
     Finite (G.IncidHalfEdge v) := (Fact.out : G.IsLocallyFinite) v
+
 /-- Automatic `Nonempty (G.IncidHalfEdge v)` from `Fact G.IsAdmissible`. -/
 instance instNonemptyIncidHalfEdgeOfIsAdmissible [Fact G.IsAdmissible] (v : V) :
     Nonempty (G.IncidHalfEdge v) := (Fact.out : G.IsAdmissible).nonempty_incidHalfEdge v
+
 /-- Whenever `V` is nontrivial, `G.Point` is nontrivial. -/
 instance instNontrivialPointOfVertex [Nontrivial V] : Nontrivial G.Point := by
   obtain ⟨u, v, huv⟩ := exists_pair_ne V
@@ -753,6 +828,7 @@ end WalksSegWalksAndClasses
 section ClassWitnesses
 private def twoEdgeWitnessGraph : MetricGraph Bool Bool Empty :=
   ofEdgeLen (fun _ ↦ false) (fun _ ↦ true) (fun _ ↦ 1) (fun _ ↦ zero_lt_one) Empty.elim
+
 private lemma isFiniteGraph_twoEdgeWitnessGraph : twoEdgeWitnessGraph.IsFiniteGraph := by
   rw [isFiniteGraph_iff_connected_and_finite]
   refine ⟨⟨inferInstance, fun u v ↦ ?_⟩, ⟨.inl false⟩, inferInstance, inferInstance, inferInstance⟩
@@ -761,6 +837,7 @@ private lemma isFiniteGraph_twoEdgeWitnessGraph : twoEdgeWitnessGraph.IsFiniteGr
   · exact ⟨.consFwd false rfl rfl (.nil true)⟩
   · exact ⟨.consBwd false rfl rfl (.nil false)⟩
   · exact ⟨.nil true⟩
+
 private lemma isCompactGraph_twoEdgeWitnessGraph : twoEdgeWitnessGraph.IsCompactGraph :=
   ⟨inferInstance, inferInstance⟩
 

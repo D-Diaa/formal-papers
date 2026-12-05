@@ -129,26 +129,33 @@ theorem inl_rightUnit (a : A) : H.inl (H.rightUnit a) = H.inr (H.leftUnit a) :=
 /-- Pointwise left counit retraction `ε(η_L(a)) = a`. -/
 @[simp, grind =] theorem counit_leftUnit (a : A) : H.counit (H.leftUnit a) = a :=
   RingHom.congr_fun H.counit_comp_leftUnit a
+
 /-- Pointwise right counit retraction `ε(η_R(a)) = a`. -/
 @[simp, grind =] theorem counit_rightUnit (a : A) : H.counit (H.rightUnit a) = a :=
   RingHom.congr_fun H.counit_comp_rightUnit a
+
 /-- Pointwise left unit compatibility `Δ(η_L(a)) = ι₁(η_L(a))`. -/
 @[simp, grind =] theorem coproduct_leftUnit (a : A) :
     H.coproduct (H.leftUnit a) = H.inl (H.leftUnit a) :=
   RingHom.congr_fun H.coproduct_comp_leftUnit a
+
 /-- Pointwise right unit compatibility `Δ(η_R(a)) = ι₂(η_R(a))`. -/
 @[simp, grind =] theorem coproduct_rightUnit (a : A) :
     H.coproduct (H.rightUnit a) = H.inr (H.rightUnit a) :=
   RingHom.congr_fun H.coproduct_comp_rightUnit a
+
 /-- Pointwise conjugation swap `c(η_L(a)) = η_R(a)`. -/
 @[simp, grind =] theorem conjugation_leftUnit (a : A) :
     H.conjugation (H.leftUnit a) = H.rightUnit a := RingHom.congr_fun H.conjugation_comp_leftUnit a
+
 /-- Pointwise conjugation swap `c(η_R(a)) = η_L(a)`. -/
 @[simp, grind =] theorem conjugation_rightUnit (a : A) :
     H.conjugation (H.rightUnit a) = H.leftUnit a := RingHom.congr_fun H.conjugation_comp_rightUnit a
+
 /-- Pointwise involution law `c(c(x)) = x`. -/
 @[simp, grind =] theorem conjugation_conjugation (x : Γ) : H.conjugation (H.conjugation x) = x :=
   RingHom.congr_fun H.conjugation_comp_conjugation x
+
 /-- Pointwise counit invariance `ε(c(x)) = ε(x)`. -/
 @[simp, grind =] theorem counit_conjugation (x : Γ) : H.counit (H.conjugation x) = H.counit x :=
   RingHom.congr_fun H.counit_comp_conjugation x
@@ -177,6 +184,7 @@ noncomputable def desc {R : Type u} [CommRing R] (f g : Γ →+* R)
 @[simp, grind =] theorem desc_inl {R : Type u} [CommRing R] (f g : Γ →+* R)
     (hfg : f.comp H.rightUnit = g.comp H.leftUnit) (x : Γ) : H.desc f g hfg (H.inl x) = f x :=
   RingHom.congr_fun (H.desc_comp_inl f g hfg) x
+
 /-- Pointwise evaluation of `H.desc f g hfg` on `H.inr x`. -/
 @[simp, grind =] theorem desc_inr {R : Type u} [CommRing R] (f g : Γ →+* R)
     (hfg : f.comp H.rightUnit = g.comp H.leftUnit) (x : Γ) : H.desc f g hfg (H.inr x) = g x :=
@@ -206,14 +214,17 @@ noncomputable def descEquiv (R : Type u) [CommRing R] :
     by rw [RingHom.comp_assoc, RingHom.comp_assoc, H.inl_comp_rightUnit]⟩
   left_inv _ := Subtype.ext (Prod.ext (H.desc_comp_inl _ _ _) (H.desc_comp_inr _ _ _))
   right_inv _ := H.ringHom_ext (H.desc_comp_inl _ _ _) (H.desc_comp_inr _ _ _)
+
 /-- Forward evaluation of `H.descEquiv R` sends a compatible pair `p` to
 `H.desc p.1.1 p.1.2 p.2`. -/
 @[simp, grind =] theorem descEquiv_apply {R : Type u} [CommRing R]
     (p : {p : (Γ →+* R) × (Γ →+* R) // p.1.comp H.rightUnit = p.2.comp H.leftUnit}) :
     H.descEquiv R p = H.desc p.1.1 p.1.2 p.2 := by rw [descEquiv]; rfl
+
 /-- First component of `(H.descEquiv R).symm h` is `h.comp H.inl`. -/
 @[simp, grind =] theorem descEquiv_symm_apply_fst {R : Type u} [CommRing R] (h : T →+* R) :
     ((H.descEquiv R).symm h).1.1 = h.comp H.inl := by rw [descEquiv]; rfl
+
 /-- Second component of `(H.descEquiv R).symm h` is `h.comp H.inr`. -/
 @[simp, grind =] theorem descEquiv_symm_apply_snd {R : Type u} [CommRing R] (h : T →+* R) :
     ((H.descEquiv R).symm h).1.2 = h.comp H.inr := by rw [descEquiv]; rfl
@@ -263,6 +274,7 @@ variable (H : CommHopfAlgebroid A Γ T)
 def CorepHom.id {R : Type u} [CommRing R] (x : H.CorepObj R) : H.CorepHom x x :=
   ⟨x.hom.comp H.counit, by rw [RingHom.comp_assoc, H.counit_comp_leftUnit, RingHom.comp_id],
     by rw [RingHom.comp_assoc, H.counit_comp_rightUnit, RingHom.comp_id]⟩
+
 /-- Composition `⟨γ₁, γ₂⟩ ∘ Δ` of morphisms `γ₁ : x ⟶ y` and `γ₂ : y ⟶ z`. -/
 noncomputable def CorepHom.comp {R : Type u} [CommRing R] {x y z : H.CorepObj R}
     (γ₁ : H.CorepHom x y) (γ₂ : H.CorepHom y z) : H.CorepHom x z :=
@@ -271,21 +283,25 @@ noncomputable def CorepHom.comp {R : Type u} [CommRing R] {x y z : H.CorepObj R}
       γ₁.comp_leftUnit],
     by rw [RingHom.comp_assoc, H.coproduct_comp_rightUnit, ← RingHom.comp_assoc, H.desc_comp_inr,
       γ₂.comp_rightUnit]⟩
+
 /-- Inverse morphism `γ ∘ c : y ⟶ x` of `γ : x ⟶ y`. -/
 def CorepHom.inv {R : Type u} [CommRing R] {x y : H.CorepObj R}
     (γ : H.CorepHom x y) : H.CorepHom y x :=
   ⟨γ.hom.comp H.conjugation,
     by rw [RingHom.comp_assoc, H.conjugation_comp_leftUnit, γ.comp_rightUnit],
     by rw [RingHom.comp_assoc, H.conjugation_comp_rightUnit, γ.comp_leftUnit]⟩
+
 /-- Underlying ring homomorphism of the identity morphism `CorepHom.id H x`. -/
 @[simp, grind =] theorem CorepHom.id_hom {R : Type u} [CommRing R] (x : H.CorepObj R) :
     (CorepHom.id H x).hom = x.hom.comp H.counit := by rw [CorepHom.id]
+
 /-- Underlying ring homomorphism of the composite morphism `CorepHom.comp H γ₁ γ₂`. -/
 @[simp, grind =] theorem CorepHom.comp_hom {R : Type u} [CommRing R] {x y z : H.CorepObj R}
     (γ₁ : H.CorepHom x y) (γ₂ : H.CorepHom y z) :
     (CorepHom.comp H γ₁ γ₂).hom =
       (H.desc γ₁.hom γ₂.hom (γ₁.comp_rightUnit.trans γ₂.comp_leftUnit.symm)).comp H.coproduct := by
   rw [CorepHom.comp]
+
 /-- Underlying ring homomorphism of the inverse morphism `CorepHom.inv H γ`. -/
 @[simp, grind =] theorem CorepHom.inv_hom {R : Type u} [CommRing R] {x y : H.CorepObj R}
     (γ : H.CorepHom x y) : (CorepHom.inv H γ).hom = γ.hom.comp H.conjugation := by rw [CorepHom.inv]
@@ -336,6 +352,7 @@ noncomputable instance instGroupoidCorepObj (R : Type u) [CommRing R] :
 @[simp] private lemma comp_eqToHom_hom {R : Type u} [CommRing R] {x y z : H.CorepObj R}
     (γ : x ⟶ y) (h : y = z) : (γ ≫ eqToHom h).hom = γ.hom := by
   cases h; rw [eqToHom_refl, Category.comp_id]
+
 @[simp] private lemma eqToHom_comp_hom {R : Type u} [CommRing R] {x y z : H.CorepObj R}
     (h : x = y) (γ : y ⟶ z) : (eqToHom h ≫ γ).hom = γ.hom := by
   cases h; rw [eqToHom_refl, Category.id_comp]
@@ -352,14 +369,17 @@ noncomputable def mapCorepFunctor {R S : Type u} [CommRing R] [CommRing S]
   map_comp γ₁ γ₂ := CorepHom.ext <| by
     change φ.comp (CorepHom.comp H γ₁ γ₂).hom = (CorepHom.comp H _ _).hom
     rw [CorepHom.comp_hom, CorepHom.comp_hom, ← RingHom.comp_assoc, H.comp_desc]
+
 /-- Object action of `H.mapCorepFunctor φ`: postcomposes `x.hom` with `φ`. -/
 @[simp, grind =] theorem mapCorepFunctor_obj_hom {R S : Type u} [CommRing R] [CommRing S]
     (φ : R →+* S) (x : H.CorepObj R) :
     ((H.mapCorepFunctor φ).obj x).hom = φ.comp x.hom := by rw [mapCorepFunctor]
+
 /-- Morphism action of `H.mapCorepFunctor φ`: postcomposes `γ.hom` with `φ`. -/
 @[simp, grind =] theorem mapCorepFunctor_map_hom {R S : Type u} [CommRing R] [CommRing S]
     (φ : R →+* S) {x y : H.CorepObj R} (γ : x ⟶ y) :
     ((H.mapCorepFunctor φ).map γ).hom = φ.comp γ.hom := by rw [mapCorepFunctor]
+
 /-- Identity law for `mapCorepFunctor`: `H.mapCorepFunctor (RingHom.id R) = 𝟭 (H.CorepObj R)`. -/
 @[simp, grind =] theorem mapCorepFunctor_id (R : Type u) [CommRing R] :
     H.mapCorepFunctor (RingHom.id R) = 𝟭 (H.CorepObj R) := by
@@ -369,6 +389,7 @@ noncomputable def mapCorepFunctor {R S : Type u} [CommRing R] [CommRing S]
     (NatIso.ofComponents (fun x ↦ eqToIso (hobj x)) fun _ ↦ CorepHom.ext ?_) hobj (fun _ ↦ rfl)
   simp only [eqToIso.hom, comp_eqToHom_hom, eqToHom_comp_hom, Functor.id_map,
     mapCorepFunctor_map_hom, RingHom.id_comp]
+
 /-- Functoriality of `mapCorepFunctor` under ring homomorphism composition `ψ ∘ φ`. -/
 theorem mapCorepFunctor_comp {R S Q : Type u}
     [CommRing R] [CommRing S] [CommRing Q] (φ : R →+* S) (ψ : S →+* Q) :
@@ -387,6 +408,7 @@ variable {A Γ T : Type u} [CommRing A] [CommRing Γ] [CommRing T] (H : CommHopf
 
 /-- An ideal `I` of `A` is **invariant** for `H` if `I.map H.leftUnit = I.map H.rightUnit`. -/
 def IsInvariantIdeal (I : Ideal A) : Prop := I.map H.leftUnit = I.map H.rightUnit
+
 /-- Unfold `CommHopfAlgebroid.IsInvariantIdeal`. -/
 @[simp, grind =] theorem isInvariantIdeal_iff (I : Ideal A) :
     H.IsInvariantIdeal I ↔ I.map H.leftUnit = I.map H.rightUnit := Iff.rfl
@@ -395,12 +417,14 @@ variable {H}
 /-- Equality `I.map H.leftUnit = I.map H.rightUnit` extracted from `H.IsInvariantIdeal I`. -/
 theorem IsInvariantIdeal.map_leftUnit_eq_map_rightUnit {I : Ideal A} (hI : H.IsInvariantIdeal I) :
     I.map H.leftUnit = I.map H.rightUnit := hI
+
 /-- For any invariant ideal `I` and `γ : Γ →+* R`, `I ≤ ker(γ ∘ η_L) ↔ I ≤ ker(γ ∘ η_R)`. -/
 theorem IsInvariantIdeal.le_ker_comp_leftUnit_iff {R : Type*} [CommRing R] {I : Ideal A}
     (hI : H.IsInvariantIdeal I) (γ : Γ →+* R) :
     I ≤ RingHom.ker (γ.comp H.leftUnit) ↔ I ≤ RingHom.ker (γ.comp H.rightUnit) := by
   rw [← RingHom.comap_ker, ← RingHom.comap_ker, ← Ideal.map_le_iff_le_comap,
     ← Ideal.map_le_iff_le_comap, hI.map_leftUnit_eq_map_rightUnit]
+
 /-- **Kernel invariance characterization**: `I` is invariant for `H` iff for every commutative ring
 `R` (at universe `u`) and every `γ : Γ →+* R`, `I ≤ ker(γ ∘ η_L) ↔ I ≤ ker(γ ∘ η_R)`. -/
 theorem isInvariantIdeal_iff_ker (H : CommHopfAlgebroid A Γ T) (I : Ideal A) :
@@ -413,35 +437,43 @@ theorem isInvariantIdeal_iff_ker (H : CommHopfAlgebroid A Γ T) (I : Ideal A) :
   · have hR := (hker (Ideal.Quotient.mk (I.map H.leftUnit))).mp
       (by rw [← RingHom.comap_ker, ← Ideal.map_le_iff_le_comap, Ideal.mk_ker])
     rwa [← RingHom.comap_ker, ← Ideal.map_le_iff_le_comap, Ideal.mk_ker] at hR
+
 /-- The zero ideal `⊥` is invariant for every commutative Hopf algebroid. -/
 theorem IsInvariantIdeal.bot (H : CommHopfAlgebroid A Γ T) : H.IsInvariantIdeal ⊥ := by
   simp [IsInvariantIdeal]
+
 /-- The unit ideal `⊤` is invariant for every commutative Hopf algebroid. -/
 theorem IsInvariantIdeal.top (H : CommHopfAlgebroid A Γ T) : H.IsInvariantIdeal ⊤ := by
   rw [isInvariantIdeal_iff, Ideal.map_top, Ideal.map_top]
+
 /-- Binary sums `I ⊔ J` of invariant ideals are invariant. -/
 theorem IsInvariantIdeal.sup {I J : Ideal A} (hI : H.IsInvariantIdeal I)
     (hJ : H.IsInvariantIdeal J) : H.IsInvariantIdeal (I ⊔ J) := by
   rw [isInvariantIdeal_iff, Ideal.map_sup, Ideal.map_sup, hI.map_leftUnit_eq_map_rightUnit,
     hJ.map_leftUnit_eq_map_rightUnit]
+
 /-- Arbitrary suprema `⨆ i, I i` of invariant ideals are invariant. -/
 theorem IsInvariantIdeal.iSup {ι : Sort*} {I : ι → Ideal A}
     (hI : ∀ i, H.IsInvariantIdeal (I i)) : H.IsInvariantIdeal (⨆ i, I i) := by
   rw [isInvariantIdeal_iff, Ideal.map_iSup, Ideal.map_iSup]
   exact iSup_congr fun i ↦ (hI i).map_leftUnit_eq_map_rightUnit
+
 /-- Products `I * J` of invariant ideals are invariant. -/
 theorem IsInvariantIdeal.mul {I J : Ideal A} (hI : H.IsInvariantIdeal I)
     (hJ : H.IsInvariantIdeal J) : H.IsInvariantIdeal (I * J) := by
   rw [isInvariantIdeal_iff, Ideal.map_mul, Ideal.map_mul, hI.map_leftUnit_eq_map_rightUnit,
     hJ.map_leftUnit_eq_map_rightUnit]
+
 /-- **Conjugation symmetry**: `(I.map H.leftUnit).map H.conjugation = I.map H.leftUnit`. -/
 theorem IsInvariantIdeal.map_conjugation {I : Ideal A} (hI : H.IsInvariantIdeal I) :
     (I.map H.leftUnit).map H.conjugation = I.map H.leftUnit := by
   rw [Ideal.map_map, H.conjugation_comp_leftUnit, ← hI.map_leftUnit_eq_map_rightUnit]
+
 /-- **Counit retraction**: for every ideal `I` of `A`, `(I.map H.leftUnit).map H.counit = I`. -/
 @[simp, grind =] theorem map_counit_map_leftUnit (H : CommHopfAlgebroid A Γ T) (I : Ideal A) :
     (I.map H.leftUnit).map H.counit = I := by
   rw [Ideal.map_map, H.counit_comp_leftUnit, Ideal.map_id]
+
 /-- Counit retraction along the right unit for an invariant ideal `I`. -/
 theorem IsInvariantIdeal.map_counit {I : Ideal A} (hI : H.IsInvariantIdeal I) :
     (I.map H.rightUnit).map H.counit = I := by
@@ -454,10 +486,12 @@ variable {A Γ T : Type u} [CommRing A] [CommRing Γ] [CommRing T] (H : CommHopf
 /-- Pushout ideal `IT = ι₁(IΓ)T ⊔ ι₂(IΓ)T` in `T` associated to an ideal `I` of `A`. -/
 def quotientPushoutIdeal (I : Ideal A) : Ideal T :=
   (I.map H.leftUnit).map H.inl ⊔ (I.map H.leftUnit).map H.inr
+
 /-- Unfold `CommHopfAlgebroid.quotientPushoutIdeal`. -/
 theorem quotientPushoutIdeal_def (I : Ideal A) :
     H.quotientPushoutIdeal I = (I.map H.leftUnit).map H.inl ⊔ (I.map H.leftUnit).map H.inr := by
   rw [quotientPushoutIdeal]
+
 /-- **Unconditional coproduct invariance**: `Δ(I.map H.leftUnit) ≤ H.quotientPushoutIdeal I`. -/
 theorem map_coproduct_le_quotientPushoutIdeal (I : Ideal A) :
     (I.map H.leftUnit).map H.coproduct ≤ H.quotientPushoutIdeal I := by
@@ -468,6 +502,7 @@ private def quotLiftMap {R₁ R₂ : Type u} [CommRing R₁] [CommRing R₂]
     (J₁ : Ideal R₁) (J₂ : Ideal R₂) (φ : R₁ →+* R₂) (hJ : J₁.map φ ≤ J₂) : R₁ ⧸ J₁ →+* R₂ ⧸ J₂ :=
   Ideal.Quotient.lift J₁ ((Ideal.Quotient.mk J₂).comp φ) fun _ hx ↦
     Ideal.Quotient.eq_zero_iff_mem.mpr (hJ (Ideal.mem_map_of_mem φ hx))
+
 @[simp] private lemma quotLiftMap_mk {R₁ R₂ : Type u} [CommRing R₁] [CommRing R₂]
     (J₁ : Ideal R₁) (J₂ : Ideal R₂) (φ : R₁ →+* R₂) (hJ : J₁.map φ ≤ J₂) (x : R₁) :
     quotLiftMap J₁ J₂ φ hJ (Ideal.Quotient.mk J₁ x) = Ideal.Quotient.mk J₂ (φ x) := rfl
@@ -592,18 +627,22 @@ noncomputable def quotient {I : Ideal A} (hI : H.IsInvariantIdeal I) :
 @[simp, grind =] theorem quotient_leftUnit_mk {I : Ideal A} (hI : H.IsInvariantIdeal I) (a : A) :
     (H.quotient hI).leftUnit (Ideal.Quotient.mk I a) =
       Ideal.Quotient.mk (I.map H.leftUnit) (H.leftUnit a) := by rw [quotient]; rfl
+
 /-- Evaluation of the right unit of `H.quotient hI` on a quotient class. -/
 @[simp, grind =] theorem quotient_rightUnit_mk {I : Ideal A} (hI : H.IsInvariantIdeal I) (a : A) :
     (H.quotient hI).rightUnit (Ideal.Quotient.mk I a) =
       Ideal.Quotient.mk (I.map H.leftUnit) (H.rightUnit a) := by rw [quotient]; rfl
+
 /-- Evaluation of the counit of `H.quotient hI` on a quotient class. -/
 @[simp, grind =] theorem quotient_counit_mk {I : Ideal A} (hI : H.IsInvariantIdeal I) (x : Γ) :
     (H.quotient hI).counit (Ideal.Quotient.mk (I.map H.leftUnit) x) =
       Ideal.Quotient.mk I (H.counit x) := by rw [quotient]; rfl
+
 /-- Evaluation of the conjugation of `H.quotient hI` on a quotient class. -/
 @[simp, grind =] theorem quotient_conjugation_mk {I : Ideal A} (hI : H.IsInvariantIdeal I) (x : Γ) :
     (H.quotient hI).conjugation (Ideal.Quotient.mk (I.map H.leftUnit) x) =
       Ideal.Quotient.mk (I.map H.leftUnit) (H.conjugation x) := by rw [quotient]; rfl
+
 /-- Evaluation of the coproduct of `H.quotient hI` on a quotient class. -/
 @[simp, grind =] theorem quotient_coproduct_mk {I : Ideal A} (hI : H.IsInvariantIdeal I) (x : Γ) :
     (H.quotient hI).coproduct (Ideal.Quotient.mk (I.map H.leftUnit) x) =
@@ -613,19 +652,25 @@ end QuotientHopfAlgebroid
 section PairGroupoidWitness
 private def pairLeftUnit : (Bool → ℤ) →+* (Bool × Bool → ℤ) where
   toFun a p := a p.1; map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl
+
 private def pairRightUnit : (Bool → ℤ) →+* (Bool × Bool → ℤ) where
   toFun a p := a p.2; map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl
+
 private def pairCounit : (Bool × Bool → ℤ) →+* (Bool → ℤ) where
   toFun g i := g (i, i); map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl
+
 private def pairConj : (Bool × Bool → ℤ) →+* (Bool × Bool → ℤ) where
   toFun g p := g (p.2, p.1)
   map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl
+
 private def pairInl : (Bool × Bool → ℤ) →+* (Bool × Bool × Bool → ℤ) where
   toFun g p := g (p.1, p.2.1)
   map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl
+
 private def pairInr : (Bool × Bool → ℤ) →+* (Bool × Bool × Bool → ℤ) where
   toFun g p := g (p.2.1, p.2.2)
   map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl
+
 private def pairCoprod : (Bool × Bool → ℤ) →+* (Bool × Bool × Bool → ℤ) where
   toFun g p := g (p.1, p.2.2)
   map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl
@@ -658,6 +703,7 @@ private lemma map_sumB {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (u
     f (sumB u) = sumB fun x ↦ f (u x) := by simp [sumB, map_add]
 
 private def pairE (a b : Bool) : Bool × Bool → ℤ := fun p ↦ if p = (a, b) then 1 else 0
+
 private def pairA (j : Bool) : Bool → ℤ := fun i ↦ if i = j then 1 else 0
 
 private lemma pairE_mul (a b a' b' : Bool) :

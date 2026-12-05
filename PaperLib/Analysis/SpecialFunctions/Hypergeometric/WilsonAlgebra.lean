@@ -167,15 +167,22 @@ private lemma prod_triple {α : Type*} [DecidableEq α] {a b c : α} (hab : a �
     Finset.prod_singleton, mul_assoc]
 
 private lemma fin4_erase_0 : Finset.univ.erase (0 : Fin 4) = {1, 2, 3} := by decide
+
 private lemma fin4_erase_1 : Finset.univ.erase (1 : Fin 4) = {0, 2, 3} := by decide
+
 private lemma fin4_erase_2 : Finset.univ.erase (2 : Fin 4) = {0, 1, 3} := by decide
+
 private lemma fin4_erase_3 : Finset.univ.erase (3 : Fin 4) = {0, 1, 2} := by decide
+
 private lemma fin4_pairs_0 : ((Finset.univ.erase (0 : Fin 4)).offDiag.filter
     (fun p ↦ p.1 < p.2)) = {(1, 2), (1, 3), (2, 3)} := by decide
+
 private lemma fin4_pairs_1 : ((Finset.univ.erase (1 : Fin 4)).offDiag.filter
     (fun p ↦ p.1 < p.2)) = {(0, 2), (0, 3), (2, 3)} := by decide
+
 private lemma fin4_pairs_2 : ((Finset.univ.erase (2 : Fin 4)).offDiag.filter
     (fun p ↦ p.1 < p.2)) = {(0, 1), (0, 3), (1, 3)} := by decide
+
 private lemma fin4_pairs_3 : ((Finset.univ.erase (3 : Fin 4)).offDiag.filter
     (fun p ↦ p.1 < p.2)) = {(0, 1), (0, 2), (1, 2)} := by decide
 

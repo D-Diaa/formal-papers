@@ -66,9 +66,11 @@ private lemma norm_lp_rpow_eq_integral {ν : Measure α} {r : ℝ} (hr : 0 < r)
 
 private def toLpFun (u : DoublePhaseLp E μ p q a) : Lp E (ENNReal.ofReal p) μ :=
   (memDoublePhaseLp_iff_memLp_and_weighted.mp (DoublePhaseLp.memDoublePhaseLp u)).1.toLp u
+
 private def toWeightedLpFun (u : DoublePhaseLp E μ p q a) :
     Lp E (ENNReal.ofReal q) (weightedMeasure μ a) :=
   (memDoublePhaseLp_iff_memLp_and_weighted.mp (DoublePhaseLp.memDoublePhaseLp u)).2.toLp u
+
 private def toSubLpFun [IsFiniteMeasure μ] (r : ℝ) (hrp : r ≤ p) (u : DoublePhaseLp E μ p q a) :
     Lp E (ENNReal.ofReal r) μ :=
   ((memDoublePhaseLp_iff_memLp_and_weighted.mp (DoublePhaseLp.memDoublePhaseLp u)).1.mono_exponent
@@ -76,8 +78,10 @@ private def toSubLpFun [IsFiniteMeasure μ] (r : ℝ) (hrp : r ≤ p) (u : Doubl
 
 private lemma coeFn_toLpFun (u : DoublePhaseLp E μ p q a) : ⇑(toLpFun u) =ᵐ[μ] u :=
   MemLp.coeFn_toLp _
+
 private lemma coeFn_toWeightedLpFun (u : DoublePhaseLp E μ p q a) :
     ⇑(toWeightedLpFun u) =ᵐ[weightedMeasure μ a] u := MemLp.coeFn_toLp _
+
 private lemma coeFn_toSubLpFun [IsFiniteMeasure μ] (r : ℝ) (hrp : r ≤ p)
     (u : DoublePhaseLp E μ p q a) : ⇑(toSubLpFun r hrp u) =ᵐ[μ] u := MemLp.coeFn_toLp _
 
@@ -224,6 +228,7 @@ private lemma memDoublePhaseLp_of_lpQ [IsFiniteMeasure μ] (ha_bdd : ∃ M ≥ 0
 private def ofLpQFun [IsFiniteMeasure μ] (ha_bdd : ∃ M ≥ 0, ∀ᵐ x ∂μ, a x ≤ M)
     (f : Lp E (ENNReal.ofReal q) μ) : DoublePhaseLp E μ p q a :=
   (memDoublePhaseLp_of_lpQ ha_bdd f).toDoublePhaseLp f
+
 private lemma coeFn_ofLpQFun [IsFiniteMeasure μ] (ha_bdd : ∃ M ≥ 0, ∀ᵐ x ∂μ, a x ≤ M)
     (f : Lp E (ENNReal.ofReal q) μ) : ⇑(ofLpQFun (p := p) ha_bdd f) =ᵐ[μ] f :=
   coeFn_toDoublePhaseLp _
@@ -246,10 +251,13 @@ def toLpCLM [Fact (1 ≤ ENNReal.ofReal p)] :
     DoublePhaseLp E μ p q a →L[ℝ] Lp E (ENNReal.ofReal p) μ :=
   LinearMap.mkContinuous
     (mkToLpLinear toLpFun coeFn_toLpFun .rfl) 1 fun u ↦ by rw [one_mul]; exact norm_toLpFun_le u
+
 theorem coeFn_toLpCLM [Fact (1 ≤ ENNReal.ofReal p)] (u : DoublePhaseLp E μ p q a) :
     ⇑(toLpCLM u) =ᵐ[μ] u := by exact coeFn_toLpFun u
+
 theorem norm_toLpCLM_le [Fact (1 ≤ ENNReal.ofReal p)] (u : DoublePhaseLp E μ p q a) :
     ‖toLpCLM u‖ ≤ ‖u‖ := by exact norm_toLpFun_le u
+
 theorem norm_toLpCLM_rpow [Fact (1 ≤ ENNReal.ofReal p)] (u : DoublePhaseLp E μ p q a) :
     ‖toLpCLM u‖ ^ p = ∫ x, ‖u x‖ ^ p ∂μ := by exact norm_toLpFun_rpow u
 
@@ -273,6 +281,7 @@ def toSubLpCLM [IsFiniteMeasure μ] (r : ℝ) [Fact (1 ≤ ENNReal.ofReal r)] (h
     (ENNReal.mul_ne_top (Lp.memLp (toLpFun u)).eLpNorm_ne_top hfin) hle
   rw [ENNReal.toReal_mul, ← Lp.norm_def (toLpFun u), mul_comm] at htr
   exact htr.trans (mul_le_mul_of_nonneg_left (norm_toLpFun_le u) ENNReal.toReal_nonneg)
+
 theorem coeFn_toSubLpCLM [IsFiniteMeasure μ] (r : ℝ) [Fact (1 ≤ ENNReal.ofReal r)]
     (hr1 : 1 ≤ r) (hrp : r ≤ p) (u : DoublePhaseLp E μ p q a) :
     ⇑(toSubLpCLM r hr1 hrp u) =ᵐ[μ] u := by exact coeFn_toSubLpFun r hrp u
@@ -284,10 +293,13 @@ def toWeightedLpCLM [Fact (1 ≤ ENNReal.ofReal q)] :
     (mkToLpLinear toWeightedLpFun coeFn_toWeightedLpFun
       (weightedMeasure_absolutelyContinuous μ a)) 1
     fun u ↦ by rw [one_mul]; exact norm_toWeightedLpFun_le u
+
 theorem coeFn_toWeightedLpCLM [Fact (1 ≤ ENNReal.ofReal q)] (u : DoublePhaseLp E μ p q a) :
     ⇑(toWeightedLpCLM u) =ᵐ[weightedMeasure μ a] u := by exact coeFn_toWeightedLpFun u
+
 theorem norm_toWeightedLpCLM_le [Fact (1 ≤ ENNReal.ofReal q)] (u : DoublePhaseLp E μ p q a) :
     ‖toWeightedLpCLM u‖ ≤ ‖u‖ := by exact norm_toWeightedLpFun_le u
+
 theorem norm_toWeightedLpCLM_rpow [Fact (1 ≤ ENNReal.ofReal q)] (u : DoublePhaseLp E μ p q a) :
     ‖toWeightedLpCLM u‖ ^ q = ∫ x, a x * ‖u x‖ ^ q ∂μ := by exact norm_toWeightedLpFun_rpow u
 
@@ -348,6 +360,7 @@ def ofLpQCLM [IsFiniteMeasure μ] [Fact (1 ≤ ENNReal.ofReal q)]
       hae_uf) (hfq_int.const_mul M)
       (haM.mono fun _ hx ↦ mul_le_mul_of_nonneg_right hx (by positivity))
   linarith [norm_le_add_toLpFun u]
+
 theorem coeFn_ofLpQCLM [IsFiniteMeasure μ] [Fact (1 ≤ ENNReal.ofReal q)]
     (ha_bdd : ∃ M ≥ 0, ∀ᵐ x ∂μ, a x ≤ M) (f : Lp E (ENNReal.ofReal q) μ) :
     ⇑(ofLpQCLM (p := p) ha_bdd f) =ᵐ[μ] f := by exact coeFn_ofLpQFun ha_bdd f
@@ -358,15 +371,19 @@ def productEmbedCLM [Fact (1 ≤ ENNReal.ofReal p)] [Fact (1 ≤ ENNReal.ofReal 
       Lp E (ENNReal.ofReal p) μ × Lp E (ENNReal.ofReal q) (weightedMeasure μ a) :=
   (toLpCLM (E := E) (μ := μ) (p := p) (q := q) (a := a)).prod
     (toWeightedLpCLM (E := E) (μ := μ) (p := p) (q := q) (a := a))
+
 @[simp] theorem productEmbedCLM_apply [Fact (1 ≤ ENNReal.ofReal p)] [Fact (1 ≤ ENNReal.ofReal q)]
     (u : DoublePhaseLp E μ p q a) : productEmbedCLM u = (toLpCLM u, toWeightedLpCLM u) := by rfl
+
 theorem lipschitzWith_productEmbedCLM [Fact (1 ≤ ENNReal.ofReal p)] [Fact (1 ≤ ENNReal.ofReal q)] :
     LipschitzWith 1 (productEmbedCLM (E := E) (μ := μ) (p := p) (q := q) (a := a)) := by
   exact lipschitzWith_productEmbedAddHom
+
 theorem antilipschitzWith_productEmbedCLM [Fact (1 ≤ ENNReal.ofReal p)]
     [Fact (1 ≤ ENNReal.ofReal q)] :
     AntilipschitzWith 2 (productEmbedCLM (E := E) (μ := μ) (p := p) (q := q) (a := a)) := by
   exact antilipschitzWith_productEmbedAddHom
+
 theorem isClosed_range_productEmbedCLM [Fact (1 ≤ ENNReal.ofReal p)]
     [Fact (1 ≤ ENNReal.ofReal q)] :
     IsClosed (range (productEmbedCLM (E := E) (μ := μ) (p := p) (q := q) (a := a))) := by
@@ -472,13 +489,16 @@ theorem secondCountableTopology_of_isSeparable [IsSeparable μ]
   exact (antilipschitzWith_productEmbedAddHom (E := E) (μ := μ) (p := p) (q := q) (a := a)
     |>.isUniformInducing lipschitzWith_productEmbedAddHom.uniformContinuous
     |>.isInducing.secondCountableTopology)
+
 theorem separableSpace_of_isSeparable [IsSeparable μ] [IsSeparable (weightedMeasure μ a)]
     [SeparableSpace E] : SeparableSpace (DoublePhaseLp E μ p q a) := by
   have := secondCountableTopology_of_isSeparable (E := E) (μ := μ) (p := p) (q := q) (a := a)
   infer_instance
+
 instance instSecondCountableTopology [MeasurableSpace.CountablyGenerated α] [SigmaFinite μ]
     [SeparableSpace E] : SecondCountableTopology (DoublePhaseLp E μ p q a) :=
   secondCountableTopology_of_isSeparable
+
 instance instSeparableSpace [MeasurableSpace.CountablyGenerated α] [SigmaFinite μ]
     [SeparableSpace E] : SeparableSpace (DoublePhaseLp E μ p q a) := inferInstance
 

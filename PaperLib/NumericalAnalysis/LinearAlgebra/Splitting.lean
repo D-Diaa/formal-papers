@@ -58,6 +58,7 @@ section GeneralSplitting
 variable {I R : Type*} [Fintype I] [DecidableEq I] [CommRing R]
 /-- A pair `(M, N)` is a nonsingular matrix splitting of `A` if `IsUnit M` and `A = M - N`. -/
 def IsMatrixSplitting (A M N : Matrix I I R) : Prop := IsUnit M ∧ A = M - N
+
 /-- Definitional unfolding of `Matrix.IsMatrixSplitting`. -/
 theorem isMatrixSplitting_def (A M N : Matrix I I R) :
     A.IsMatrixSplitting M N ↔ IsUnit M ∧ A = M - N := by rfl
@@ -168,6 +169,7 @@ theorem IsPRegularSplitting.isMatrixSplitting {A M N : Matrix I I 𝕜}
 /-- In a `P`-regular splitting `(M, N)`, the matrix `Mᴴ + N` is positive definite. -/
 theorem IsPRegularSplitting.posDef {A M N : Matrix I I 𝕜}
     (h : A.IsPRegularSplitting M N) : (Mᴴ + N).PosDef := by exact h.2
+
 /-- Non-vacuity positive witness on `Fin 2`: `(2 • 1, 1)` is a `P`-regular splitting of `1`. -/
 theorem exists_isPRegularSplitting_fin_two :
     ∃ A M N : Matrix (Fin 2) (Fin 2) 𝕜, A.IsPRegularSplitting M N := by
@@ -178,6 +180,7 @@ theorem exists_isPRegularSplitting_fin_two :
       ext i j; by_cases hij : i = j; · simp [hij]; norm_num
       · simp [hij]]
     exact PosDef.diagonal fun _ ↦ by norm_num
+
 /-- Negative witness on `Fin 2`: `((-1) • 1, (-2) • 1)` splits `1` without `P`-regularity. -/
 theorem exists_isMatrixSplitting_and_not_isPRegularSplitting_fin_two :
     ∃ A M N : Matrix (Fin 2) (Fin 2) 𝕜, A.IsMatrixSplitting M N ∧ ¬ A.IsPRegularSplitting M N := by
@@ -188,11 +191,13 @@ theorem exists_isMatrixSplitting_and_not_isPRegularSplitting_fin_two :
   · have hdiag := hP.posDef.diag_pos (i := (0 : Fin 2))
     rw [show (((-1 : 𝕜) • (1 : Matrix (Fin 2) (Fin 2) 𝕜))ᴴ + (-2 : 𝕜) • 1) 0 0 = (-3 : 𝕜) by
       simp; norm_num, RCLike.pos_iff] at hdiag; norm_num at hdiag
+
 /-- Non-tautology witness on `Fin 2`: there exist `2 × 2` matrices failing `IsPRegularSplitting`. -/
 theorem exists_not_isPRegularSplitting_fin_two :
     ∃ A M N : Matrix (Fin 2) (Fin 2) 𝕜, ¬ A.IsPRegularSplitting M N :=
   let ⟨A, M, N, _, hnot⟩ := exists_isMatrixSplitting_and_not_isPRegularSplitting_fin_two (𝕜 := 𝕜)
   ⟨A, M, N, hnot⟩
+
 /-- Non-tautology witness on `Fin 2`: `(0, 0)` is not a nonsingular matrix splitting of `1`. -/
 theorem exists_not_isMatrixSplitting_fin_two :
     ∃ A M N : Matrix (Fin 2) (Fin 2) 𝕜, ¬ A.IsMatrixSplitting M N :=
@@ -208,6 +213,7 @@ private lemma inv_smul_matrix {c : K} (hc : c ≠ 0) (X : Matrix I I K) : (c •
     have hdet0 : X.det = 0 := by by_contra hne; exact hnotX (Ne.isUnit hne)
     rw [nonsing_inv_apply_not_isUnit X hnotX, nonsing_inv_apply_not_isUnit (c • X)
       (by rw [det_smul, hdet0, mul_zero]; exact not_isUnit_zero), smul_zero]
+
 /-- For `ω ≠ 0`, `(ω⁻¹ • 1, ω⁻¹ • 1 - A)` is a nonsingular matrix splitting of `A`. -/
 theorem isMatrixSplitting_richardson (A : Matrix I I K) {ω : K} (hω : ω ≠ 0) :
     A.IsMatrixSplitting (ω⁻¹ • 1) (ω⁻¹ • 1 - A) :=
@@ -220,6 +226,7 @@ theorem splittingIterMatrix_richardson (A : Matrix I I K) {ω : K} (hω : ω ≠
     splittingIterMatrix (ω⁻¹ • (1 : Matrix I I K)) (ω⁻¹ • 1 - A) = 1 - ω • A := by
   rw [splittingIterMatrix_def, inv_smul_matrix (inv_ne_zero hω), inv_inv, inv_one, smul_one_mul,
     smul_sub, smul_smul, mul_inv_cancel₀ hω, one_smul]
+
 /-- For `ω ≠ 0`, `splittingStep` for `(ω⁻¹ • 1, ω⁻¹ • 1 - A)` agrees with `A.richardsonStep ω`. -/
 theorem splittingStep_richardson (A : Matrix I I K) {ω : K} (hω : ω ≠ 0) (b x : I → K) :
     splittingStep (ω⁻¹ • (1 : Matrix I I K)) (ω⁻¹ • 1 - A) b x = A.richardsonStep ω b x := by
@@ -271,6 +278,7 @@ variable [Fintype I]
     IsUnit A.diagPart ↔ ∀ i : I, A i i ≠ 0 := by
   rw [A.diagPart.isUnit_iff_isUnit_det, det_diagPart, isUnit_iff_ne_zero, Finset.prod_ne_zero_iff]
   simp
+
 /-- The Jacobi iteration matrix `D⁻¹ * (D - A)` of a square matrix `A`. -/
 noncomputable def jacobiMatrix {R : Type*} [CommRing R] (A : Matrix I I R) : Matrix I I R :=
   A.diagPart⁻¹ * (A.diagPart - A)
@@ -282,6 +290,7 @@ theorem jacobiMatrix_def {R : Type*} [CommRing R] (A : Matrix I I R) :
 /-- The Jacobi iteration matrix of the zero matrix is `0`. -/
 @[simp, grind =] theorem jacobiMatrix_zero {R : Type*} [CommRing R] :
     (0 : Matrix I I R).jacobiMatrix = 0 := by simp [jacobiMatrix_def]
+
 /-- When `∀ i, A i i ≠ 0`, `(A.diagPart, A.diagPart - A)` is a nonsingular splitting of `A`. -/
 theorem isMatrixSplitting_jacobi {K : Type*} [Field K] {A : Matrix I I K}
     (hdiag : ∀ i : I, A i i ≠ 0) : A.IsMatrixSplitting A.diagPart (A.diagPart - A) :=
@@ -307,6 +316,7 @@ theorem strictLowerNegPart_def (A : Matrix I I R) :
 theorem isLowerTriangular_strictLowerNegPart (A : Matrix I I R) :
     A.strictLowerNegPart.IsLowerTriangular := fun i j hij ↦ by
   change i < j at hij; simp [not_lt_of_gt hij]
+
 /-- The negated strictly upper-triangular part `U` of `A` (`U i j = -A i j` for `i < j`). -/
 def strictUpperNegPart (A : Matrix I I R) : Matrix I I R := of fun i j ↦ if i < j then -A i j else 0
 
@@ -341,6 +351,7 @@ end NegZero
 @[simp, grind =] theorem strictUpperNegPart_conjTranspose {R : Type*} [AddGroup R] [StarAddMonoid R]
     (A : Matrix I I R) : Aᴴ.strictUpperNegPart = (A.strictLowerNegPart)ᴴ := by
   ext i j; by_cases h : i < j <;> simp [conjTranspose_apply, h]
+
 /-- Standard `D - L - U` decomposition `A = A.diagPart - A.strictLowerNegPart -
 A.strictUpperNegPart`. -/
 theorem eq_diagPart_sub_strictLowerNegPart_sub_strictUpperNegPart {R : Type*} [AddCommGroup R]
@@ -354,6 +365,7 @@ theorem eq_diagPart_sub_strictLowerNegPart_sub_strictUpperNegPart {R : Type*} [A
 theorem diagPart_sub_self_eq_add {R : Type*} [AddCommGroup R] (A : Matrix I I R) :
     A.diagPart - A = A.strictLowerNegPart + A.strictUpperNegPart := by
   nth_rw 2 [eq_diagPart_sub_strictLowerNegPart_sub_strictUpperNegPart A]; abel
+
 /-- The SOR preconditioner `M_ω = ω⁻¹ • D - L`. -/
 def sorM {K : Type*} [Field K] (A : Matrix I I K) (ω : K) : Matrix I I K :=
   ω⁻¹ • A.diagPart - A.strictLowerNegPart
@@ -365,6 +377,7 @@ theorem sorM_def {K : Type*} [Field K] (A : Matrix I I K) (ω : K) :
 /-- At `ω = 1`, `A.sorM 1` reduces to the Gauss–Seidel preconditioner `D - L`. -/
 @[simp, grind =] theorem sorM_one {K : Type*} [Field K] (A : Matrix I I K) :
     A.sorM 1 = A.diagPart - A.strictLowerNegPart := by simp [sorM_def]
+
 /-- The SOR remainder matrix `N_ω = (ω⁻¹ - 1) • D + U`. -/
 def sorN {K : Type*} [Field K] (A : Matrix I I K) (ω : K) : Matrix I I K :=
   (ω⁻¹ - 1) • A.diagPart + A.strictUpperNegPart
@@ -383,6 +396,7 @@ variable [Fintype I] {R : Type*} [CommRing R]
 theorem jacobiMatrix_eq_diagPart_inv_mul_add (A : Matrix I I R) :
     A.jacobiMatrix = A.diagPart⁻¹ * (A.strictLowerNegPart + A.strictUpperNegPart) := by
   rw [jacobiMatrix_def, diagPart_sub_self_eq_add]
+
 /-- The forward Gauss–Seidel iteration matrix `(D - L)⁻¹ * U` of `A`. -/
 noncomputable def gaussSeidelMatrix (A : Matrix I I R) : Matrix I I R :=
   (A.diagPart - A.strictLowerNegPart)⁻¹ * A.strictUpperNegPart
@@ -398,6 +412,7 @@ theorem gaussSeidelMatrix_eq_splittingIterMatrix (A : Matrix I I R) : A.gaussSei
 /-- The forward Gauss–Seidel iteration matrix of `0` is `0`. -/
 @[simp, grind =] theorem gaussSeidelMatrix_zero : (0 : Matrix I I R).gaussSeidelMatrix = 0 := by
   simp [gaussSeidelMatrix_def]
+
 /-- The SOR iteration matrix `(D - ω • L)⁻¹ * ((1 - ω) • D + ω • U)`. -/
 noncomputable def sorMatrix (A : Matrix I I R) (ω : R) : Matrix I I R :=
   (A.diagPart - ω • A.strictLowerNegPart)⁻¹ * ((1 - ω) • A.diagPart + ω • A.strictUpperNegPart)
@@ -406,6 +421,7 @@ noncomputable def sorMatrix (A : Matrix I I R) (ω : R) : Matrix I I R :=
 theorem sorMatrix_def (A : Matrix I I R) (ω : R) :
     A.sorMatrix ω = (A.diagPart - ω • A.strictLowerNegPart)⁻¹ *
       ((1 - ω) • A.diagPart + ω • A.strictUpperNegPart) := by rfl
+
 /-- At `ω = 1`, `A.sorMatrix 1` specializes to `A.gaussSeidelMatrix`. -/
 @[simp, grind =] theorem sorMatrix_one (A : Matrix I I R) :
     A.sorMatrix 1 = A.gaussSeidelMatrix := by simp [sorMatrix_def, gaussSeidelMatrix_def]
@@ -425,6 +441,7 @@ theorem splittingIterMatrix_sor (A : Matrix I I K) {ω : K} (hω : ω ≠ 0) :
 theorem isMatrixSplitting_jacobi_strictParts {A : Matrix I I K} (hdiag : ∀ i : I, A i i ≠ 0) :
     A.IsMatrixSplitting A.diagPart (A.strictLowerNegPart + A.strictUpperNegPart) := by
   rw [← diagPart_sub_self_eq_add]; exact isMatrixSplitting_jacobi hdiag
+
 /-- Forward Gauss–Seidel splitting: when `∀ i, A i i ≠ 0`, `(D - L, U)` splits `A`. -/
 theorem isMatrixSplitting_gaussSeidel {A : Matrix I I K} (hdiag : ∀ i : I, A i i ≠ 0) :
     A.IsMatrixSplitting (A.diagPart - A.strictLowerNegPart) A.strictUpperNegPart := by
@@ -433,6 +450,7 @@ theorem isMatrixSplitting_gaussSeidel {A : Matrix I I K} (hdiag : ∀ i : I, A i
   rw [det_of_isLowerTriangular _ fun i j hij ↦ by
     change i < j at hij; simp [hij.ne, not_lt_of_gt hij]]
   exact isUnit_iff_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr fun i _ ↦ by simpa using hdiag i)
+
 /-- SOR splitting: when `∀ i, A i i ≠ 0` and `ω ≠ 0`, `(A.sorM ω, A.sorN ω)` splits `A`. -/
 theorem isMatrixSplitting_sor {A : Matrix I I K} (hdiag : ∀ i : I, A i i ≠ 0) {ω : K}
     (hω : ω ≠ 0) : A.IsMatrixSplitting (A.sorM ω) (A.sorN ω) := by
@@ -455,6 +473,7 @@ theorem splittingStep_inv_mulVec {A M N : Matrix I I R} (hsplit : A.IsMatrixSpli
     (hA : IsUnit A) (b : I → R) : splittingStep M N b (A⁻¹ *ᵥ b) = A⁻¹ *ᵥ b :=
   (splittingStep_fixed_iff hsplit b (A⁻¹ *ᵥ b)).mpr
     (by rw [mulVec_mulVec, mul_nonsing_inv A (A.isUnit_iff_isUnit_det.mp hA), one_mulVec])
+
 /-- **Exact stationary splitting error recurrence**: `(splittingStep M N b)^[k] x₀ - A⁻¹ *ᵥ b =
 (splittingIterMatrix M N) ^ k *ᵥ (x₀ - A⁻¹ *ᵥ b)`. -/
 theorem splittingStep_iterate_sub_inv_mulVec {A M N : Matrix I I R}
@@ -493,6 +512,7 @@ private lemma l2_opNorm_le_sum_norm (E : Matrix I I ℂ) : ‖E‖ ≤ ∑ i : I
     exact hmul.trans_le ((mul_le_mul_of_nonneg_right hsum_sq (sq_nonneg _)).trans_eq
       (mul_pow M ‖x‖ 2).symm)
   nlinarith [norm_nonneg y, mul_nonneg hM (norm_nonneg x)]
+
 private lemma exists_mem_spectrum_eq_spectralRadius [Nonempty I] (T : Matrix I I ℂ) :
     ∃ μ₀ ∈ spectrum ℂ T, (‖μ₀‖₊ : ℝ≥0∞) = spectralRadius ℂ T ∧ ∀ μ ∈ spectrum ℂ T, ‖μ‖ ≤ ‖μ₀‖ := by
   have hdeg : T.charpoly.degree ≠ 0 := by
@@ -506,6 +526,7 @@ private lemma exists_mem_spectrum_eq_spectralRadius [Nonempty I] (T : Matrix I I
     rw [hμ₀_eq, spectralRadius_eq_of_unital]
     exact le_iSup₂ (f := fun k (_ : k ∈ spectrum ℂ T) ↦ (‖k‖₊ : ℝ≥0∞)) μ hμ
   exact_mod_cast hle
+
 /-- **Householder extremal norm theorem (real bound form)**: if `0 ≤ r` bounds `‖μ‖` on
 `spectrum ℂ T` and `0 < ε`, there exists `IsUnit S` with `‖S * T * S⁻¹‖ ≤ r + ε`. -/
 theorem exists_isUnit_l2_opNorm_conj_le_of_forall_mem_spectrum (T : Matrix I I ℂ) {r ε : ℝ}
@@ -582,6 +603,7 @@ theorem exists_isUnit_l2_opNorm_conj_le_of_forall_mem_spectrum (T : Matrix I I �
       simp only [S, R, Matrix.mul_assoc], hDRD]
     exact (norm_add_le _ _).trans (add_le_add
       (by rw [l2_opNorm_diagonal]; exact (pi_norm_le_iff_of_nonneg hr).mpr hR_diag_le) hnorm_E)
+
 /-- **Householder extremal norm theorem (`spectralRadius` form)**: for every `T : Matrix I I ℂ` and
 `0 < ε`, there exists `IsUnit S` with `((‖S * T * S⁻¹‖₊ : ℝ≥0) : ℝ≥0∞) ≤ spectralRadius ℂ T +
 ENNReal.ofReal ε`. -/
@@ -599,6 +621,7 @@ theorem exists_isUnit_l2_opNNNorm_conj_le_spectralRadius_add (T : Matrix I I ℂ
     exact (ENNReal.ofReal_le_ofReal hS_norm).trans_eq (by
       rw [ENNReal.ofReal_add (norm_nonneg μ₀) hε.le, ← coe_nnNorm μ₀, ENNReal.ofReal_coe_nnreal,
         hμ₀_eq])
+
 private lemma exists_eigenvector_of_mem_spectrum {T : Matrix I I ℂ} {μ : ℂ}
     (hμ : μ ∈ spectrum ℂ T) : ∃ v : I → ℂ, v ≠ 0 ∧ T *ᵥ v = μ • v := by
   have hroot : T.charpoly.eval μ = 0 := mem_spectrum_iff_isRoot_charpoly.mp hμ
@@ -607,6 +630,7 @@ private lemma exists_eigenvector_of_mem_spectrum {T : Matrix I I ℂ} {μ : ℂ}
   obtain ⟨v, hv_ne, hv_ker⟩ :=
     exists_mulVec_eq_zero_iff.mpr (hroot.resolve_left (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero)))
   exact ⟨v, hv_ne, sub_eq_zero.mp (by simpa [sub_mulVec, smul_mulVec, one_mulVec] using hv_ker)⟩
+
 /-- **Oldenburger–Householder four-way convergence equivalence (`List.TFAE`)**: for any
 `T : Matrix I I ℂ`, `T ^ k → 0`, `∀ v, (T ^ k) *ᵥ v → 0`, `spectralRadius ℂ T < 1`, and
 `∃ S, IsUnit S ∧ ‖S * T * S⁻¹‖ < 1` are equivalent. -/
@@ -673,23 +697,28 @@ theorem tendsto_pow_atTop_nhds_zero_tfae (T : Matrix I I ℂ) :
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hzero_rhs
       (fun _ ↦ norm_nonneg _) hupper
   tfae_finish
+
 /-- Matrix-power convergence `T ^ k → 0` is equivalent to `(T ^ k) *ᵥ v → 0` for all `v`. -/
 theorem tendsto_pow_atTop_nhds_zero_iff_forall_mulVec (T : Matrix I I ℂ) :
     Tendsto (fun k : ℕ ↦ T ^ k) atTop (nhds 0) ↔
       ∀ v : I → ℂ, Tendsto (fun k : ℕ ↦ (T ^ k) *ᵥ v) atTop (nhds 0) :=
   (tendsto_pow_atTop_nhds_zero_tfae T).out 1 2
+
 /-- **Oldenburger theorem**: `T ^ k → 0` as `k → ∞` iff `spectralRadius ℂ T < 1`. -/
 theorem tendsto_pow_atTop_nhds_zero_iff_spectralRadius_lt_one (T : Matrix I I ℂ) :
     Tendsto (fun k : ℕ ↦ T ^ k) atTop (nhds 0) ↔ spectralRadius ℂ T < 1 :=
   (tendsto_pow_atTop_nhds_zero_tfae T).out 1 3
+
 /-- `T ^ k → 0` as `k → ∞` iff there exists a nonsingular `S` with `‖S * T * S⁻¹‖ < 1`. -/
 theorem tendsto_pow_atTop_nhds_zero_iff_exists_isUnit_l2_opNorm_conj_lt_one (T : Matrix I I ℂ) :
     Tendsto (fun k : ℕ ↦ T ^ k) atTop (nhds 0) ↔ ∃ S : Matrix I I ℂ, IsUnit S ∧ ‖S * T * S⁻¹‖ < 1 :=
   (tendsto_pow_atTop_nhds_zero_tfae T).out 1 4
+
 /-- `(T ^ k) *ᵥ v → 0` for all `v : I → ℂ` iff `spectralRadius ℂ T < 1`. -/
 theorem forall_tendsto_pow_mulVec_atTop_nhds_zero_iff_spectralRadius_lt_one (T : Matrix I I ℂ) :
     (∀ v : I → ℂ, Tendsto (fun k : ℕ ↦ (T ^ k) *ᵥ v) atTop (nhds 0)) ↔ spectralRadius ℂ T < 1 :=
   (tendsto_pow_atTop_nhds_zero_tfae T).out 2 3
+
 /-- **Stationary splitting global convergence equivalence**: `(splittingStep M N b)^[k] x₀ →
 A⁻¹ *ᵥ b` for all `b, x₀ : I → ℂ` iff `spectralRadius ℂ (splittingIterMatrix M N) < 1`. -/
 theorem forall_tendsto_splittingStep_iterate_iff_spectralRadius_lt_one {A M N : Matrix I I ℂ}
@@ -726,11 +755,13 @@ theorem IsHermitian.l2_opNorm_one_sub_smul_le {A : Matrix I I 𝕜} (hA : A.IsHe
       by nlinarith [hj.1, le_abs_self (1 - ω * μ), le_max_left |1 - ω * μ| |1 - ω * L|]⟩
   · exact ⟨by nlinarith [hj.1, hj.2, neg_abs_le (1 - ω * μ), le_max_left |1 - ω * μ| |1 - ω * L|],
       by nlinarith [hj.1, hj.2, le_abs_self (1 - ω * L), le_max_right |1 - ω * μ| |1 - ω * L|]⟩
+
 /-- Positive-definite specialization of `IsHermitian.l2_opNorm_one_sub_smul_le`. -/
 theorem PosDef.l2_opNorm_one_sub_smul_le {A : Matrix I I 𝕜} (hA : A.PosDef) {μ L : ℝ}
     (hspec : spectrum ℝ A ⊆ Set.Icc μ L) (ω : ℝ) :
     ‖(1 : Matrix I I 𝕜) - (ω : 𝕜) • A‖ ≤ max |1 - ω * μ| |1 - ω * L| :=
   hA.isHermitian.l2_opNorm_one_sub_smul_le hspec ω
+
 /-- **Hermitian positive-definite Richardson contraction**: if `A.PosDef`, `0 < μ ≤ L`,
 `spectrum ℝ A ⊆ Set.Icc μ L`, and `ω ∈ Set.Ioo 0 (2 / L)`, then
 `‖1 - (ω : 𝕜) • A‖ ≤ max |1 - ω * μ| |1 - ω * L| < 1`. -/
@@ -746,6 +777,7 @@ theorem PosDef.l2_opNorm_one_sub_smul_lt_one {A : Matrix I I 𝕜} (hA : A.PosDe
     max_lt (abs_lt.mpr ⟨by linarith, by nlinarith [hω.1, hμ]⟩)
       (abs_lt.mpr ⟨by linarith, by nlinarith [hω.1, hL_pos]⟩)
   exact ⟨hle, hmax_lt, hle.trans_lt hmax_lt⟩
+
 /-- **Optimal Hermitian Richardson step bound**: at `ω_* = 2 / (μ + L)` for `0 < μ ≤ L` and
 `spectrum ℝ A ⊆ Set.Icc μ L`, `‖1 - ((2 / (μ + L) : ℝ) : 𝕜) • A‖ ≤ (L - μ) / (L + μ)`. -/
 theorem PosDef.l2_opNorm_one_sub_optimal_smul_le {A : Matrix I I 𝕜} (hA : A.PosDef)
@@ -759,6 +791,7 @@ theorem PosDef.l2_opNorm_one_sub_optimal_smul_le {A : Matrix I I 𝕜} (hA : A.P
     show 1 - (2 / (μ + L)) * L = -((L - μ) / (L + μ)) by
       rw [div_mul_eq_mul_div, sub_div' hs1, ← neg_div, div_eq_div_iff hs1 hs2]; ring,
     abs_neg, max_self, abs_of_nonneg (div_nonneg (by linarith) (by linarith))]
+
 /-- For `A.PosDef` with minimum eigenvalue `μ` and maximum eigenvalue `L`, `A.l2CondNumber =
 L / μ`. -/
 theorem PosDef.l2CondNumber_eq_div_of_isLeast_isGreatest {A : Matrix I I 𝕜} (hA : A.PosDef)
@@ -804,6 +837,7 @@ theorem PosDef.l2CondNumber_eq_div_of_isLeast_isGreatest {A : Matrix I I 𝕜} (
       change ‖((hA.isHermitian.eigenvalues i_min : 𝕜))⁻¹‖ ≤ ‖dinv‖ at hle
       rwa [hi_min, norm_inv, RCLike.norm_ofReal, abs_of_nonneg hμ_pos.le] at hle
   rw [l2CondNumber_def, hnorm_A, hnorm_Ainv, div_eq_mul_inv]
+
 /-- **Exact optimal Richardson contraction rate**: at `ω_* = 2 / (μ + L)` for extremal eigenvalues
 `μ` and `L` of `A.PosDef`, `‖1 - (ω_* : 𝕜) • A‖ = (L - μ) / (L + μ) =
 (A.l2CondNumber - 1) / (A.l2CondNumber + 1)`. -/
@@ -842,6 +876,7 @@ private lemma linfty_opNorm_eq_sup'_sum {I K : Type*} [Fintype I] [Nonempty I]
   rw [linfty_opNorm_def, ← Finset.sup'_eq_sup Finset.univ_nonempty]
   exact (Finset.apply_sup'_eq_sup'_comp Finset.univ_nonempty NNReal.toReal fun _ _ ↦ rfl).trans
     (Finset.sup'_congr Finset.univ_nonempty rfl fun i _ ↦ by simp [NNReal.coe_sum])
+
 /-- **Jacobi `ℓ_∞` operator norm formula under strict row diagonal dominance**. -/
 theorem IsStrictlyRowDiagDominant.linfty_opNorm_jacobiMatrix_eq {I K : Type*}
     [Fintype I] [DecidableEq I] [Nonempty I] [NormedField K] {A : Matrix I I K}
@@ -859,6 +894,7 @@ theorem IsStrictlyRowDiagDominant.linfty_opNorm_jacobiMatrix_eq {I K : Type*}
   simp only [diagPart_apply_eq, sub_self, mul_zero, norm_zero, zero_add]
   rw [offDiagRowSum_def, Finset.mul_sum]; refine Finset.sum_congr rfl fun j hj ↦ ?_
   rw [diagPart_apply_ne A (Finset.ne_of_mem_erase hj).symm, zero_sub, norm_mul, norm_inv, norm_neg]
+
 /-- **Jacobi `ℓ_∞` strict contraction**: on `[Nonempty I]`, strict row diagonal dominance implies
 `‖A.jacobiMatrix‖ < 1`. -/
 theorem IsStrictlyRowDiagDominant.linfty_opNorm_jacobiMatrix_lt_one {I K : Type*}
@@ -867,6 +903,7 @@ theorem IsStrictlyRowDiagDominant.linfty_opNorm_jacobiMatrix_lt_one {I K : Type*
   rw [hA.linfty_opNorm_jacobiMatrix_eq, Finset.sup'_lt_iff]; intro i _
   exact (inv_mul_lt_iff₀ (hA.norm_diag_pos i)).mpr
     (by simpa using isStrictlyRowDiagDominant_iff.mp hA i)
+
 /-- **Stein–Rosenberg / Gauss–Seidel `ℓ_∞` domination**: under strict row diagonal dominance on a
 finite linearly ordered index set, `‖A.gaussSeidelMatrix‖ ≤ ‖A.jacobiMatrix‖`. -/
 theorem IsStrictlyRowDiagDominant.linfty_opNorm_gaussSeidelMatrix_le {I K : Type*}
@@ -928,6 +965,7 @@ theorem IsStrictlyRowDiagDominant.linfty_opNorm_gaussSeidelMatrix_le {I K : Type
     exact Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦
       (hrow_G i).trans (Finset.le_sup' (fun j : I ↦ ‖A j j‖⁻¹ * A.offDiagRowSum j)
         (Finset.mem_univ i))
+
 /-- **Gauss–Seidel `ℓ_∞` strict contraction**: on `[Nonempty I]` with a linear order, strict row
 diagonal dominance implies `‖A.gaussSeidelMatrix‖ < 1`. -/
 theorem IsStrictlyRowDiagDominant.linfty_opNorm_gaussSeidelMatrix_lt_one {I K : Type*}
@@ -956,6 +994,7 @@ theorem det_sorMatrix {I K : Type*} [Fintype I] [LinearOrder I] [Field K] {A : M
   rw [sorMatrix_def, det_mul, det_nonsing_inv, hdet_M, hdet_N, Ring.inverse_eq_inv',
     mul_comm ((1 - ω) ^ Fintype.card I),
     inv_mul_cancel_left₀ (Finset.prod_ne_zero_iff.mpr fun i _ ↦ hdiag i)]
+
 /-- **Kahan SOR spectral-radius lower bound (`nnnorm` form)**: on `[Nonempty I]` with a linear
 order, if `∀ i, A i i ≠ 0`, then `(‖ω - 1‖₊ : ℝ≥0∞) ≤ spectralRadius ℂ (A.sorMatrix ω)`. -/
 theorem nnnorm_sub_one_le_spectralRadius_sorMatrix {I : Type*} [Fintype I] [LinearOrder I]
@@ -981,12 +1020,14 @@ theorem nnnorm_sub_one_le_spectralRadius_sorMatrix {I : Type*} [Fintype I] [Line
     rw [det_sorMatrix hdiag ω, nnNorm_pow, ENNReal.coe_pow,
       show ‖1 - ω‖₊ = ‖ω - 1‖₊ from Subtype.ext (norm_sub_rev 1 ω)]
   exact (ENNReal.pow_le_pow_left_iff Fintype.card_pos.ne').mp (hlhs ▸ hprod_det ▸ hbound)
+
 /-- `ENNReal.ofReal` form of Kahan SOR spectral-radius lower bound. -/
 theorem ofReal_norm_sub_one_le_spectralRadius_sorMatrix {I : Type*} [Fintype I] [LinearOrder I]
     [Nonempty I] {A : Matrix I I ℂ} (hdiag : ∀ i : I, A i i ≠ 0) (ω : ℂ) :
     ENNReal.ofReal ‖ω - 1‖ ≤ spectralRadius ℂ (A.sorMatrix ω) := by
   rw [← coe_nnNorm, ENNReal.ofReal_coe_nnreal]
   exact nnnorm_sub_one_le_spectralRadius_sorMatrix hdiag ω
+
 /-- **Kahan real relaxation barrier**: on `[Nonempty I]` with a linear order, if `∀ i, A i i ≠ 0`
 and `spectralRadius ℂ (A.sorMatrix (ω : ℂ)) < 1` for `ω : ℝ`, then `0 < ω ∧ ω < 2`. -/
 theorem mem_Ioo_zero_two_of_spectralRadius_sorMatrix_lt_one {I : Type*} [Fintype I] [LinearOrder I]
@@ -1022,10 +1063,12 @@ theorem IsHermitian.stein_lyapunov_splittingIterMatrix {I R : Type*} [Fintype I]
       A * H + Hᴴ * A - Hᴴ * A * H = Hᴴ * Mᴴ * H + Hᴴ * (M * H) - Hᴴ * A * H := by rw [ht1, ht2]
       _ = Hᴴ * (Mᴴ + M - A) * H := by noncomm_ring
   rw [hstep1, hstep2, ← hsplit.sub_eq, add_sub_assoc]
+
 private lemma quad_conjTranspose_mul_mul {I : Type*} [Fintype I] (P X : Matrix I I ℂ)
     (u : I → ℂ) : star u ⬝ᵥ ((Xᴴ * P * X) *ᵥ u) = star (X *ᵥ u) ⬝ᵥ (P *ᵥ (X *ᵥ u)) := by
   rw [Matrix.mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec, vecMul_conjTranspose,
     star_star]
+
 /-- **Householder–John `P`-regular splitting theorem**: for Hermitian `A : Matrix I I ℂ` and
 `A.IsPRegularSplitting M N`, `A.PosDef ↔ spectralRadius ℂ (splittingIterMatrix M N) < 1`. -/
 theorem IsHermitian.posDef_iff_spectralRadius_splittingIterMatrix_lt_one {I : Type*}
@@ -1107,6 +1150,7 @@ theorem IsHermitian.posDef_iff_spectralRadius_splittingIterMatrix_lt_one {I : Ty
         simpa using ge_of_tendsto (tendsto_const_nhds.sub hquad_zero) (Eventually.of_forall hstep)
       exact RCLike.pos_iff.mpr ⟨(hQ_pos.re_dotProduct_pos hx).trans_le hle_re,
         RCLike.conj_eq_iff_im.mp (hA.star_dotProduct_mulVec_comm x x)⟩
+
 /-- **P-regularity of Hermitian SOR splittings**: if `A : Matrix I I ℂ` is Hermitian with
 `∀ i, 0 < A i i` and `ω ∈ Set.Ioo (0 : ℝ) 2`, `(A.sorM (ω : ℂ), A.sorN (ω : ℂ))` is `P`-regular. -/
 theorem IsHermitian.isPRegularSplitting_sor {I : Type*} [Fintype I] [LinearOrder I]
@@ -1127,6 +1171,7 @@ theorem IsHermitian.isPRegularSplitting_sor {I : Type*} [Fintype I] [LinearOrder
   rw [hsum]; refine PosDef.diagonal fun i ↦ ?_
   exact mul_pos (RCLike.pos_iff.mpr ⟨by simpa using div_pos (by linarith [hω.2]) hω.1, by simp⟩)
     (hdiag i)
+
 /-- **Ostrowski–Reich SOR theorem**: for Hermitian `A : Matrix I I ℂ` with `∀ i, 0 < A i i` and
 `ω ∈ Set.Ioo (0 : ℝ) 2`, `spectralRadius ℂ (A.sorMatrix (ω : ℂ)) < 1 ↔ A.PosDef`. -/
 theorem IsHermitian.spectralRadius_sorMatrix_lt_one_iff_posDef {I : Type*} [Fintype I]
@@ -1136,12 +1181,14 @@ theorem IsHermitian.spectralRadius_sorMatrix_lt_one_iff_posDef {I : Type*} [Fint
   rw [← splittingIterMatrix_sor A (Complex.ofReal_ne_zero.mpr hω.1.ne')]
   exact (hA.posDef_iff_spectralRadius_splittingIterMatrix_lt_one
     (hA.isPRegularSplitting_sor hdiag hω)).symm
+
 /-- Real-part diagonal form of Ostrowski–Reich (`∀ i, 0 < (A i i).re`). -/
 theorem IsHermitian.spectralRadius_sorMatrix_lt_one_iff_posDef_of_re_pos {I : Type*} [Fintype I]
     [LinearOrder I] {A : Matrix I I ℂ} (hA : A.IsHermitian) (hdiag : ∀ i : I, 0 < (A i i).re)
     {ω : ℝ} (hω : ω ∈ Set.Ioo (0 : ℝ) 2) : spectralRadius ℂ (A.sorMatrix (ω : ℂ)) < 1 ↔ A.PosDef :=
   hA.spectralRadius_sorMatrix_lt_one_iff_posDef
     (fun i ↦ RCLike.pos_iff.mpr ⟨hdiag i, RCLike.conj_eq_iff_im.mp (hA.apply i i)⟩) hω
+
 /-- **Ostrowski–Reich Gauss–Seidel corollary (`ω = 1`)**: for Hermitian `A : Matrix I I ℂ` with
 `∀ i, 0 < A i i`, `spectralRadius ℂ A.gaussSeidelMatrix < 1 ↔ A.PosDef`. -/
 theorem IsHermitian.spectralRadius_gaussSeidelMatrix_lt_one_iff_posDef {I : Type*} [Fintype I]

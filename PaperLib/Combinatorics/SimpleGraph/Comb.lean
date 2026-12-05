@@ -83,11 +83,14 @@ def deleteSubgraphEdges (G' : SimpleGraph V) (G : G'.Subgraph) : SimpleGraph V w
 
 theorem deleteSubgraphEdges_def (G' : SimpleGraph V) (G : G'.Subgraph) (u v : V) :
     (G'.deleteSubgraphEdges G).Adj u v ↔ G'.Adj u v ∧ ¬ G.Adj u v := Iff.rfl
+
 @[simp, grind =] theorem deleteSubgraphEdges_adj (G' : SimpleGraph V) (G : G'.Subgraph) (u v : V) :
     (G'.deleteSubgraphEdges G).Adj u v ↔ G'.Adj u v ∧ ¬ G.Adj u v := Iff.rfl
+
 /-- Deleting the edges of `G` yields a subgraph of `G'`. -/
 theorem deleteSubgraphEdges_le (G' : SimpleGraph V) (G : G'.Subgraph) :
     G'.deleteSubgraphEdges G ≤ G' := fun _ _ h ↦ h.1
+
 /-- Decidability of adjacency in `G'.deleteSubgraphEdges G`. -/
 instance instDecidableRelDeleteSubgraphEdgesAdj (G' : SimpleGraph V) (G : G'.Subgraph)
     [DecidableRel G'.Adj] [DecidableRel G.Adj] :
@@ -140,13 +143,17 @@ theorem isCombOver_def (G' : SimpleGraph V) (G : G'.Subgraph) :
       G'.Connected ∧ G.Connected ∧
         Function.Bijective
           (fun x : G.verts ↦ (G'.deleteSubgraphEdges G).connectedComponentMk x.1) := Iff.rfl
+
 theorem isCombOver_iff :
     G'.IsCombOver G ↔
       G'.Connected ∧ G.Connected ∧
         Function.Bijective
           (fun x : G.verts ↦ (G'.deleteSubgraphEdges G).connectedComponentMk x.1) := Iff.rfl
+
 theorem IsCombOver.connected (h : G'.IsCombOver G) : G'.Connected := h.1
+
 theorem IsCombOver.subgraph_connected (h : G'.IsCombOver G) : G.Connected := h.2.1
+
 theorem IsCombOver.bijective (h : G'.IsCombOver G) :
     Function.Bijective (fun x : G.verts ↦ (G'.deleteSubgraphEdges G).connectedComponentMk x.1) :=
   h.2.2
@@ -181,20 +188,25 @@ noncomputable def IsCombOver.proj (h : G'.IsCombOver G) (v : V) : G.verts :=
 theorem IsCombOver.proj_def (h : G'.IsCombOver G) (v : V) :
     h.proj v = (Equiv.ofBijective _ h.bijective).symm
       ((G'.deleteSubgraphEdges G).connectedComponentMk v) := by rfl
+
 @[simp, grind =] theorem IsCombOver.proj_of_mem (h : G'.IsCombOver G) {x : V} (hx : x ∈ G.verts) :
     h.proj x = ⟨x, hx⟩ := (Equiv.ofBijective _ h.bijective).symm_apply_apply ⟨x, hx⟩
+
 theorem IsCombOver.reachable_deleteSubgraphEdges_proj (h : G'.IsCombOver G) (v : V) :
     (G'.deleteSubgraphEdges G).Reachable (h.proj v).1 v :=
   ConnectedComponent.eq.mp ((Equiv.ofBijective _ h.bijective).apply_symm_apply
     ((G'.deleteSubgraphEdges G).connectedComponentMk v))
+
 theorem IsCombOver.proj_eq_iff (h : G'.IsCombOver G) (v : V) (x : G.verts) :
     h.proj v = x ↔ (G'.deleteSubgraphEdges G).Reachable x.1 v := by
   refine ⟨fun hv ↦ hv ▸ h.reachable_deleteSubgraphEdges_proj v, fun hreach ↦ ?_⟩
   rw [IsCombOver.proj_def, ← ConnectedComponent.eq.mpr hreach]
   exact (Equiv.ofBijective _ h.bijective).symm_apply_apply x
+
 theorem IsCombOver.proj_eq_of_deleteSubgraphEdges_reachable (h : G'.IsCombOver G) {u v : V}
     (hreach : (G'.deleteSubgraphEdges G).Reachable u v) : h.proj u = h.proj v := by
   rw [IsCombOver.proj_def, IsCombOver.proj_def, ConnectedComponent.eq.mpr hreach]
+
 theorem IsCombOver.proj_eq_of_deleteSubgraphEdges_adj (h : G'.IsCombOver G) {u v : V}
     (hadj : (G'.deleteSubgraphEdges G).Adj u v) : h.proj u = h.proj v :=
   h.proj_eq_of_deleteSubgraphEdges_reachable hadj.reachable
@@ -206,25 +218,32 @@ def combToothVerts (G' : SimpleGraph V) (G : G'.Subgraph) (x : V) : Set V :=
 
 theorem combToothVerts_def (G' : SimpleGraph V) (G : G'.Subgraph) (x : V) :
     G'.combToothVerts G x = {v : V | (G'.deleteSubgraphEdges G).Reachable x v} := by rfl
+
 @[simp, grind =] theorem mem_combToothVerts_iff (G' : SimpleGraph V) (G : G'.Subgraph) {x v : V} :
     v ∈ G'.combToothVerts G x ↔ (G'.deleteSubgraphEdges G).Reachable x v := Iff.rfl
+
 theorem self_mem_combToothVerts (G' : SimpleGraph V) (G : G'.Subgraph) (x : V) :
     x ∈ G'.combToothVerts G x := Reachable.rfl
+
 theorem IsCombOver.mem_combToothVerts_iff_proj_eq (h : G'.IsCombOver G) {x : G.verts} {v : V} :
     v ∈ G'.combToothVerts G x.1 ↔ h.proj v = x := (h.proj_eq_iff v x).symm
+
 theorem IsCombOver.mem_combToothVerts_proj (h : G'.IsCombOver G) (v : V) :
     v ∈ G'.combToothVerts G (h.proj v).1 := h.reachable_deleteSubgraphEdges_proj v
+
 /-- Distinct base vertices of a comb have disjoint teeth. -/
 theorem IsCombOver.disjoint_combToothVerts (h : G'.IsCombOver G) {x y : G.verts} (hxy : x ≠ y) :
     Disjoint (G'.combToothVerts G x.1) (G'.combToothVerts G y.1) :=
   Set.disjoint_left.mpr fun _ hx hy ↦
     hxy (((h.mem_combToothVerts_iff_proj_eq.mp hx).symm).trans
       (h.mem_combToothVerts_iff_proj_eq.mp hy))
+
 /-- The teeth of a comb partition the entire vertex set `V`. -/
 theorem IsCombOver.iUnion_combToothVerts (h : G'.IsCombOver G) :
     (⋃ x : G.verts, G'.combToothVerts G x.1) = Set.univ := by
   ext v; simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
   exact ⟨h.proj v, h.mem_combToothVerts_proj v⟩
+
 /-- In a comb, the intersection of a tooth with `G.verts` is the singleton base vertex. -/
 theorem IsCombOver.combToothVerts_inter_verts (h : G'.IsCombOver G) (x : G.verts) :
     G'.combToothVerts G x.1 ∩ G.verts = {x.1} := by
@@ -236,10 +255,13 @@ theorem IsCombOver.combToothVerts_inter_verts (h : G'.IsCombOver G) (x : G.verts
 /-- The induced tooth subgraph of `G'` attached at vertex `x : V`. -/
 def combTooth (G' : SimpleGraph V) (G : G'.Subgraph) (x : V) :
     SimpleGraph (G'.combToothVerts G x) := G'.induce (G'.combToothVerts G x)
+
 theorem combTooth_def (G' : SimpleGraph V) (G : G'.Subgraph) (x : V) :
     G'.combTooth G x = G'.induce (G'.combToothVerts G x) := by rfl
+
 @[simp, grind =] theorem combTooth_adj (G' : SimpleGraph V) (G : G'.Subgraph) (x : V)
     (u v : G'.combToothVerts G x) : (G'.combTooth G x).Adj u v ↔ G'.Adj u.1 v.1 := Iff.rfl
+
 /-- Decidability of adjacency in `G'.combTooth G x`. -/
 instance instDecidableRelCombToothAdj (G' : SimpleGraph V) (G : G'.Subgraph) (x : V)
     [DecidableRel G'.Adj] : DecidableRel (G'.combTooth G x).Adj :=
@@ -296,10 +318,12 @@ theorem IsCombOver.not_subgraph_adj_of_proj_eq (h : G'.IsCombOver G) {u v : V}
 /-- Finite vertex set of the tooth attached at `x`. -/
 noncomputable def combToothVertsFinset [Fintype V] (G' : SimpleGraph V) (G : G'.Subgraph) (x : V) :
     Finset V := by classical exact Finset.univ.filter (fun v ↦ v ∈ G'.combToothVerts G x)
+
 theorem combToothVertsFinset_def [Fintype V] (G' : SimpleGraph V) (G : G'.Subgraph) (x : V)
     [DecidablePred (· ∈ G'.combToothVerts G x)] :
     G'.combToothVertsFinset G x = Finset.univ.filter (fun v ↦ v ∈ G'.combToothVerts G x) := by
   ext v; simp [combToothVertsFinset]
+
 @[simp, grind =] theorem mem_combToothVertsFinset_iff [Fintype V] (G' : SimpleGraph V)
     (G : G'.Subgraph) {x v : V} : v ∈ G'.combToothVertsFinset G x ↔ v ∈ G'.combToothVerts G x := by
   classical simp [combToothVertsFinset]
@@ -308,10 +332,12 @@ theorem combToothVertsFinset_def [Fintype V] (G' : SimpleGraph V) (G : G'.Subgra
 noncomputable def combToothBoundary (G' : SimpleGraph V) (G : G'.Subgraph)
     (B' : Finset V) (x : V) : Finset V := by
   classical exact B'.filter (fun v ↦ v ∈ G'.combToothVerts G x)
+
 theorem combToothBoundary_def (G' : SimpleGraph V) (G : G'.Subgraph) (B' : Finset V)
     (x : V) [DecidablePred (· ∈ G'.combToothVerts G x)] :
     G'.combToothBoundary G B' x = B'.filter (fun v ↦ v ∈ G'.combToothVerts G x) := by
   ext v; simp [combToothBoundary]
+
 @[simp, grind =] theorem mem_combToothBoundary_iff (G' : SimpleGraph V)
     (G : G'.Subgraph) (B' : Finset V) {x v : V} :
     v ∈ G'.combToothBoundary G B' x ↔ v ∈ B' ∧ v ∈ G'.combToothVerts G x := by
@@ -376,20 +402,27 @@ theorem degree_eq_subgraph_of_combToothVerts_eq_singleton [Fintype V]
 -/
 noncomputable def IsCombOver.constExtend (h : G'.IsCombOver G) (f : G.verts → ℝ) (v : V) : ℝ :=
   f (h.proj v)
+
 theorem IsCombOver.constExtend_def (h : G'.IsCombOver G) (f : G.verts → ℝ) (v : V) :
     h.constExtend f v = f (h.proj v) := by rfl
+
 @[simp, grind =] theorem IsCombOver.constExtend_of_mem (h : G'.IsCombOver G) (f : G.verts → ℝ)
     {x : V} (hx : x ∈ G.verts) : h.constExtend f x = f ⟨x, hx⟩ := by
   rw [constExtend_def, h.proj_of_mem hx]
+
 theorem IsCombOver.constExtend_eq_of_mem_combToothVerts (h : G'.IsCombOver G) (f : G.verts → ℝ)
     {x : G.verts} {v : V} (hv : v ∈ G'.combToothVerts G x.1) : h.constExtend f v = f x := by
   rw [constExtend_def, h.mem_combToothVerts_iff_proj_eq.mp hv]
+
 @[simp] theorem IsCombOver.constExtend_add (h : G'.IsCombOver G) (f g : G.verts → ℝ) (v : V) :
     h.constExtend (f + g) v = h.constExtend f v + h.constExtend g v := by rfl
+
 @[simp] theorem IsCombOver.constExtend_smul (h : G'.IsCombOver G) (c : ℝ) (f : G.verts → ℝ)
     (v : V) : h.constExtend (c • f) v = c * h.constExtend f v := by rfl
+
 @[simp] theorem IsCombOver.constExtend_const (h : G'.IsCombOver G) (c : ℝ) (v : V) :
     h.constExtend (fun _ ↦ c) v = c := by rfl
+
 /-- Constant extension takes identical values on endpoints of every non-subgraph edge of `G'`. -/
 theorem IsCombOver.constExtend_adj_eq_of_not_adj (h : G'.IsCombOver G) (f : G.verts → ℝ)
     {u v : V} (huv : G'.Adj u v) (hnotG : ¬ G.Adj u v) :
@@ -502,8 +535,10 @@ theorem Subgraph.oneComplexIncl_def (G : G'.Subgraph) :
       (fun e t ↦ edgePath (G.adj_sub (G.coe.defaultOrientation.adj_src_dst e)) t)
       (fun e ↦ (edgePath (G.adj_sub (G.coe.defaultOrientation.adj_src_dst e))).source)
       (fun e ↦ (edgePath (G.adj_sub (G.coe.defaultOrientation.adj_src_dst e))).target) := by rfl
+
 @[simp, grind =] theorem Subgraph.oneComplexIncl_vertexMap (G : G'.Subgraph) (x : G.verts) :
     G.oneComplexIncl (G.coe.vertexMap x) = G'.vertexMap x.1 := by rfl
+
 @[continuity, fun_prop] theorem Subgraph.continuous_oneComplexIncl (G : G'.Subgraph) :
     Continuous G.oneComplexIncl :=
   G.coe.continuous_descend _ _ _ _ fun e ↦
@@ -516,6 +551,7 @@ noncomputable def Subgraph.oneComplexInclFundamentalGroupHom (G : G'.Subgraph) (
       FundamentalGroup G'.OneComplex (G'.vertexMap x₀.1) :=
   FundamentalGroup.mapOfEq ⟨G.oneComplexIncl, G.continuous_oneComplexIncl⟩
     (G.oneComplexIncl_vertexMap x₀)
+
 theorem Subgraph.oneComplexInclFundamentalGroupHom_def (G : G'.Subgraph) (x₀ : G.verts) :
     G.oneComplexInclFundamentalGroupHom x₀ =
       FundamentalGroup.mapOfEq ⟨G.oneComplexIncl, G.continuous_oneComplexIncl⟩
@@ -843,6 +879,7 @@ def wedgeSwapIso (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (z₁ : V�
 @[simp, grind =] theorem wedgeSwapIso_inl (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂)
     (z₁ : V₁) (z₂ : V₂) (a : V₁) :
     wedgeSwapIso G₁ G₂ z₁ z₂ (wedgeInl z₁ z₂ a) = wedgeInr z₂ z₁ a := by simp [wedgeSwapIso]
+
 @[simp, grind =] theorem wedgeSwapIso_inr (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂)
     (z₁ : V₁) (z₂ : V₂) (b : V₂) :
     wedgeSwapIso G₁ G₂ z₁ z₂ (wedgeInr z₁ z₂ b) = wedgeInl z₂ z₁ b := by simp [wedgeSwapIso]
@@ -927,6 +964,7 @@ def wedgePowerPermIso (G : SimpleGraph V) (z : V) {r : ℕ} (σ : Equiv.Perm (Fi
 
 @[simp, grind =] theorem wedgePowerPermIso_none (G : SimpleGraph V) (z : V) {r : ℕ}
     (σ : Equiv.Perm (Fin r)) : wedgePowerPermIso G z σ none = none := by rfl
+
 @[simp, grind =] theorem wedgePowerPermIso_some (G : SimpleGraph V) (z : V) {r : ℕ}
     (σ : Equiv.Perm (Fin r)) (i : Fin r) (v : {x : V // x ≠ z}) :
     wedgePowerPermIso G z σ (some ⟨i, v⟩) = some ⟨σ i, v⟩ := by rfl
@@ -1003,6 +1041,7 @@ def wedgePowerSubEmb (G : SimpleGraph V) (z : V) {r₁ r₂ : ℕ} (h : r₁ ≤
 
 @[simp, grind =] theorem wedgePowerSubEmb_none (G : SimpleGraph V) (z : V) {r₁ r₂ : ℕ}
     (h : r₁ ≤ r₂) : wedgePowerSubEmb G z h none = none := by rfl
+
 @[simp, grind =] theorem wedgePowerSubEmb_some (G : SimpleGraph V) (z : V) {r₁ r₂ : ℕ}
     (h : r₁ ≤ r₂) (i : Fin r₁) (v : {x : V // x ≠ z}) :
     wedgePowerSubEmb G z h (some ⟨i, v⟩) = some ⟨Fin.castLE h i, v⟩ := by rfl

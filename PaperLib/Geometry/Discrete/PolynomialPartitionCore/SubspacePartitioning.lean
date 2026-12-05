@@ -39,28 +39,34 @@ namespace PaperLib.PlanarIncidence.PolynomialPartitionCore
 section SubspacePartitioningAndSlicing
 private lemma fin2_eta {α : Type*} (z : Fin 2 → α) : ![z 0, z 1] = z := by
   ext i; fin_cases i <;> rfl
+
 private lemma eval_of_mem_zl {σ K : Type*} [Field K] {g : MvPolynomial σ K} {z : σ → K}
     (hz : z ∈ zeroLocus K (Ideal.span {g})) : eval z g = 0 := by
   rw [zeroLocus_span] at hz; simpa [aeval_eq_eval] using hz
+
 private lemma eval_conjPoly_star {g : MvPolynomial (Fin 2) ℂ} {z : Fin 2 → ℂ}
     (hz : eval z g = 0) : eval ![star (z 0), star (z 1)] (conjPoly g) = 0 := by
   rw [show (![star (z 0), star (z 1)] : Fin 2 → ℂ) = star ∘ z from
     _root_.funext fun i ↦ by fin_cases i <;> rfl, eval_conjPoly,
     show star ∘ (star ∘ z) = z from _root_.funext fun _ ↦ star_star _, hz, star_zero]
+
 private noncomputable def mapCR {σ : Type*} (φ : ℂ → ℝ) (f : MvPolynomial σ ℂ) :
     MvPolynomial σ ℝ :=
   ∑ s ∈ f.support, monomial s (φ (f.coeff s))
+
 private lemma coeff_mapCR {σ : Type*} {φ : ℂ → ℝ} (h0 : φ 0 = 0) (f : MvPolynomial σ ℂ)
     (m : σ →₀ ℕ) : (mapCR φ f).coeff m = φ (f.coeff m) := by
   classical
   rw [mapCR, coeff_sum]; simp only [coeff_monomial, sum_ite_eq']
   split_ifs with hm <;> [rfl; rw [notMem_support_iff.mp hm, h0]]
+
 private lemma mapCR_re_map_mul {σ : Type*} (H : MvPolynomial σ ℝ) (W : MvPolynomial σ ℂ) :
     mapCR Complex.re (H.map (algebraMap ℝ ℂ) * W) = H * mapCR Complex.re W := by
   classical
   ext m; rw [coeff_mapCR Complex.zero_re, coeff_mul, coeff_mul, Complex.re_sum]
   refine sum_congr rfl fun ab _ ↦ ?_; rw [coeff_map, coeff_mapCR Complex.zero_re]
   simp [Complex.mul_re]
+
 private lemma eq_map_mapCR_re_of_conjPoly_eq {σ : Type*} {G : MvPolynomial σ ℂ}
     (hG : conjPoly G = G) : (mapCR Complex.re G).map (algebraMap ℝ ℂ) = G := by
   ext m; have hm := congrArg (fun p : MvPolynomial σ ℂ ↦ p.coeff m) hG
@@ -68,6 +74,7 @@ private lemma eq_map_mapCR_re_of_conjPoly_eq {σ : Type*} {G : MvPolynomial σ �
   have him : -(G.coeff m).im = (G.coeff m).im := by simpa using congrArg Complex.im hm
   have him0 : (G.coeff m).im = 0 := by linarith
   exact Complex.ext (by simp) (by simp [him0])
+
 private lemma degreeOf_eq_zero_of_pderiv_eq_zero {n : ℕ} {p : MvPolynomial (Fin n) ℝ}
     {i : Fin n} (hp : pderiv i p = 0) : p.degreeOf i = 0 := by
   refine Nat.eq_zero_of_le_zero (degreeOf_le_iff.mpr fun m hm ↦ ?_); by_contra hpos
@@ -79,6 +86,7 @@ private lemma degreeOf_eq_zero_of_pderiv_eq_zero {n : ℕ} {p : MvPolynomial (Fi
   have hc := congrArg (fun q : MvPolynomial (Fin n) ℝ ↦ q.coeff m') hp
   rw [coeff_pderiv, hm_eq, show (0 : MvPolynomial (Fin n) ℝ).coeff m' = 0 from rfl] at hc
   exact (mem_support_iff.mp hm) ((mul_eq_zero.mp hc).resolve_right (by positivity))
+
 private lemma degreeOf_eq_zero_of_dvd {n : ℕ} {P Q : MvPolynomial (Fin n) ℂ} {i : Fin n}
     (hQ_ne : Q ≠ 0) (hQ : Q.degreeOf i = 0) (hPQ : P ∣ Q) : P.degreeOf i = 0 := by
   obtain ⟨W, rfl⟩ := hPQ
@@ -234,17 +242,21 @@ theorem exists_two_algIndep_coords_of_varietyDim_eq_two {n : ℕ} {S : Set (Fin 
 
 private noncomputable def projCoords {d k : ℕ} (ι : Fin k ↪ Fin d) (x : Fin d → ℝ) : Fin k → ℝ :=
   fun j ↦ x (ι j)
+
 private noncomputable def monLe (k D : ℕ) : Finset (Fin k →₀ ℕ) :=
   ((Fintype.piFinset fun _ : Fin k ↦ range (D + 1)).image
     Finsupp.equivFunOnFinite.symm).filter fun α ↦ α.sum (fun _ m ↦ m) ≤ D
+
 private noncomputable def polyOf {k D : ℕ} (c : ↥(monLe k D) → ℝ) : MvPolynomial (Fin k) ℝ :=
   ∑ α : ↥(monLe k D), monomial α.1 (c α)
+
 private lemma coeff_polyOf {k D : ℕ} (c : ↥(monLe k D) → ℝ) (α : ↥(monLe k D)) :
     (polyOf c).coeff α.1 = c α := by
   rw [polyOf, coeff_sum, sum_eq_single α
     (fun β _ hne ↦ by rw [coeff_monomial, ite_eq_right_iff.mpr fun h ↦ absurd (Subtype.ext h) hne])
     (fun h ↦ absurd (Finset.mem_univ α) h)]
   simp [coeff_monomial]
+
 private lemma polyOf_smul_coeff {k D : ℕ} {p : MvPolynomial (Fin k) ℝ} (hp : p.totalDegree ≤ D)
     (r : ℝ) : polyOf (fun α : ↥(monLe k D) ↦ r * p.coeff α.1) = r • p := by
   have hsub : p.support ⊆ monLe k D := fun α hα ↦
@@ -259,6 +271,7 @@ private lemma polyOf_smul_coeff {k D : ℕ} {p : MvPolynomial (Fin k) ℝ} (hp :
   · rw [notMem_support_iff.mp (fun h ↦ hm (hsub h)), mul_zero, polyOf, coeff_sum]
     exact sum_eq_zero fun β _ ↦ by
       rw [coeff_monomial]; split_ifs with h <;> [exact False.elim (hm (h ▸ β.2)); rfl]
+
 private lemma continuous_finset_sum_eval {X ι : Type*} [TopologicalSpace X] (s : Finset ι)
     {f : ι → X → ℝ} (hf : ∀ i ∈ s, Continuous (f i)) :
     Continuous (fun x ↦ ∑ i ∈ s, f i x) := by
@@ -269,6 +282,7 @@ private lemma continuous_finset_sum_eval {X ι : Type*} [TopologicalSpace X] (s 
     simp_rw [Finset.sum_insert has]
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma continuous_polyOf_eval (k D : ℕ) :
     Continuous fun p : (↥(monLe k D) → ℝ) × (Fin k → ℝ) ↦ eval p.2 (polyOf p.1) := by
   rw [show (fun p : (↥(monLe k D) → ℝ) × (Fin k → ℝ) ↦ eval p.2 (polyOf p.1)) =

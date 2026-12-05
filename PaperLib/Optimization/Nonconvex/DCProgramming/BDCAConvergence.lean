@@ -568,10 +568,13 @@ private noncomputable def bdcaWitnessProgram : BDCAProgram (EuclideanSpace ℝ (
 
 private lemma bdcaWitnessProgram_g :
     bdcaWitnessProgram.g = fun x : EuclideanSpace ℝ (Fin 2) ↦ ((‖x‖ ^ 2 : ℝ) : EReal) := rfl
+
 private lemma bdcaWitnessProgram_h :
     bdcaWitnessProgram.h =
       fun x : EuclideanSpace ℝ (Fin 2) ↦ (((1 / 2 : ℝ) * ‖x‖ ^ 2 + |x 0| : ℝ) : EReal) := rfl
+
 private lemma bdcaWitnessProgram_U : bdcaWitnessProgram.U = Set.univ := rfl
+
 private lemma bdcaWitnessProgram_ρ : bdcaWitnessProgram.ρ = 1 := rfl
 
 /-- Exact gradient of `bdcaWitnessProgram.g`: $\nabla g(x) = 2x$. -/

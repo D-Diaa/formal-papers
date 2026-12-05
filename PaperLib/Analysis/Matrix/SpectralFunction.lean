@@ -63,6 +63,7 @@ private lemma dslope_pow (n : ℕ) (a b : ℝ) :
         (by rw [Nat.add_sub_of_le (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))])]; simp
   · rw [dslope_of_ne _ hne, slope_def_field, div_eq_iff (sub_ne_zero.mpr hne)]
     linear_combination geom_sum₂_mul a b n
+
 private lemma dslope_eq_integral_of_hasDerivAt {f f' : ℝ → ℝ} {a b : ℝ}
     (hdiff : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt f (f' (a + t * (b - a))) (a + t * (b - a)))
     (hcont : ContinuousOn (fun t : ℝ ↦ f' (a + t * (b - a))) (Set.Icc 0 1)) :
@@ -75,6 +76,7 @@ private lemma dslope_eq_integral_of_hasDerivAt {f f' : ℝ → ℝ} {a b : ℝ}
     simp only [sub_self, mul_zero, add_zero] at h0 ⊢; rw [dslope_same, h0]; simp
   · rw [dslope_of_ne f hne, slope_def_field, div_eq_iff (sub_ne_zero.mpr hne)]
     simpa only [mul_comm] using hftc.symm
+
 private lemma dslope_eq_integral_of_contDiffOn {f : ℝ → ℝ} {s : Set ℝ} (hs_open : IsOpen s)
     (hs_conv : Convex ℝ s) (hf : ContDiffOn ℝ 1 f s) {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s) :
     dslope f a b = ∫ t in (0 : ℝ)..1, deriv f ((1 - t) * a + t * b) := by
@@ -85,6 +87,7 @@ private lemma dslope_eq_integral_of_contDiffOn {f : ℝ → ℝ} {s : Set ℝ} (
     ).differentiableAt (hs_open.mem_nhds (hseg t ht))).hasDerivAt)
     ((hf.deriv_of_isOpen hs_open (by simp : (0 : WithTop ℕ∞) + 1 ≤ 1)).continuousOn.comp
       (by fun_prop) fun _ ht ↦ hseg _ ht)
+
 private lemma exists_poly_c1_approx_Icc {f : ℝ → ℝ} {s : Set ℝ} {a b : ℝ} (hs_open : IsOpen s)
     (hf : ContDiffOn ℝ 1 f s) (hIcc : Set.Icc a b ⊆ s) (n : ℕ) :
     ∃ p : ℝ[X], (∀ x ∈ Set.Icc a b, |p.derivative.eval x - deriv f x| ≤ 1 / ((n : ℝ) + 1)) ∧
@@ -117,6 +120,7 @@ private lemma exists_poly_c1_approx_Icc {f : ℝ → ℝ} {s : Set ℝ} {a b : �
     exact (hq t ⟨ht.1.le, ht.2.trans hx.2⟩).le).trans ?_
   rw [abs_of_nonneg (sub_nonneg.mpr hx.1), one_div, inv_mul_eq_div]
   exact div_le_div_of_nonneg_right (sub_le_sub_right hx.2 a) (by positivity)
+
 private lemma exists_nat_div_lt {ε C : ℝ} (hε : 0 < ε) (hC : 0 ≤ C) :
     ∃ N : ℕ, ∀ n ≥ N, C / ((n : ℝ) + 1) < ε := by
   have hC1 : 0 < C + 1 := by linarith
@@ -134,6 +138,7 @@ variable {ι 𝕜 : Type*} [RCLike 𝕜] [Fintype ι]
 private lemma trace_conj_mul_eq (U D B : Matrix ι ι 𝕜) :
     (U * D * Uᴴ * B).trace = (D * (Uᴴ * B * U)).trace := by
   rw [Matrix.mul_assoc U, Matrix.mul_assoc U, trace_mul_comm]; simp only [Matrix.mul_assoc]
+
 private lemma isHermitian_conj_unitary (U : Matrix ι ι 𝕜) (H : selfAdjoint (Matrix ι ι 𝕜)) :
     (Uᴴ * (H : Matrix ι ι 𝕜) * U).IsHermitian := by
   have hH : (H : Matrix ι ι 𝕜)ᴴ = H := isHermitian_iff_isSelfAdjoint.mpr H.2
@@ -143,15 +148,18 @@ private lemma eigUnitary_conj_mul {A : Matrix ι ι 𝕜} (hA : A.IsHermitian) :
     (hA.eigenvectorUnitary : Matrix ι ι 𝕜)ᴴ * (hA.eigenvectorUnitary : Matrix ι ι 𝕜) = 1 := by
   simpa only [Unitary.coe_star, star_eq_conjTranspose] using
     Unitary.coe_star_mul_self hA.eigenvectorUnitary
+
 private lemma eigUnitary_mul_conj {A : Matrix ι ι 𝕜} (hA : A.IsHermitian) :
     (hA.eigenvectorUnitary : Matrix ι ι 𝕜) * (hA.eigenvectorUnitary : Matrix ι ι 𝕜)ᴴ = 1 := by
   simpa only [Unitary.coe_star, star_eq_conjTranspose] using
     Unitary.coe_mul_star_self hA.eigenvectorUnitary
+
 private lemma l2_opNorm_conj_unitary {U : Matrix ι ι 𝕜} (hU : U ∈ unitary (Matrix ι ι 𝕜))
     (B : Matrix ι ι 𝕜) : open scoped Matrix.Norms.L2Operator in ‖Uᴴ * B * U‖ = ‖B‖ := by
   open scoped Matrix.Norms.L2Operator in
   rw [CStarRing.norm_mul_mem_unitary _ hU,
     CStarRing.norm_mem_unitary_mul _ (by simpa [star_eq_conjTranspose] using Unitary.star_mem hU)]
+
 private lemma abs_eigenvalues_sub_le_l2_opNorm {A B : Matrix ι ι 𝕜}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (i : ι) :
     open scoped Matrix.Norms.L2Operator in |hB.eigenvalues i - hA.eigenvalues i| ≤ ‖B - A‖ := by
@@ -169,43 +177,53 @@ variable {ι 𝕜 : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
 `A`: $\Gamma(f, A)_{ij} = f[\lambda_i(A), \lambda_j(A)]$. -/
 def dividedDiffMatrix (f : ℝ → ℝ) (A : Matrix ι ι 𝕜) (hA : A.IsHermitian) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ dslope f (hA.eigenvalues i) (hA.eigenvalues j)
+
 theorem dividedDiffMatrix_def (f : ℝ → ℝ) (A : Matrix ι ι 𝕜) (hA : A.IsHermitian) :
     dividedDiffMatrix f A hA =
       Matrix.of fun i j ↦ dslope f (hA.eigenvalues i) (hA.eigenvalues j) := by rfl
+
 @[simp, grind =] theorem dividedDiffMatrix_apply (f : ℝ → ℝ) (A : Matrix ι ι 𝕜)
     (hA : A.IsHermitian) (i j : ι) :
     dividedDiffMatrix f A hA i j = dslope f (hA.eigenvalues i) (hA.eigenvalues j) := by rfl
+
 theorem dividedDiffMatrix_apply_diag (f : ℝ → ℝ) (A : Matrix ι ι 𝕜) (hA : A.IsHermitian) (i : ι) :
     dividedDiffMatrix f A hA i i = deriv f (hA.eigenvalues i) := by simp [dslope_same]
+
 theorem dividedDiffMatrix_apply_of_ne (f : ℝ → ℝ) (A : Matrix ι ι 𝕜) (hA : A.IsHermitian)
     {i j : ι} (hne : hA.eigenvalues i ≠ hA.eigenvalues j) :
     dividedDiffMatrix f A hA i j =
       (f (hA.eigenvalues j) - f (hA.eigenvalues i)) / (hA.eigenvalues j - hA.eigenvalues i) := by
   rw [dividedDiffMatrix_apply, dslope_of_ne f hne.symm, slope_def_field]
+
 @[simp] theorem dividedDiffMatrix_transpose (f : ℝ → ℝ) (A : Matrix ι ι 𝕜) (hA : A.IsHermitian) :
     (dividedDiffMatrix f A hA)ᵀ = dividedDiffMatrix f A hA := by
   ext i j; simp only [transpose_apply, dividedDiffMatrix_apply]
   rcases eq_or_ne (hA.eigenvalues i) (hA.eigenvalues j) with h | h
   · rw [h]
   · rw [dslope_of_ne f h, dslope_of_ne f h.symm, slope_comm]
+
 theorem isHermitian_dividedDiffMatrix (f : ℝ → ℝ) (A : Matrix ι ι 𝕜) (hA : A.IsHermitian) :
     (dividedDiffMatrix f A hA).IsHermitian := by
   simp [IsHermitian, conjTranspose_eq_transpose_of_trivial]
+
 theorem dividedDiffMatrix_pow (n : ℕ) (A : Matrix ι ι 𝕜) (hA : A.IsHermitian) (i j : ι) :
     dividedDiffMatrix (fun x : ℝ ↦ x ^ n) A hA i j =
       ∑ k ∈ Finset.range n, hA.eigenvalues i ^ k * hA.eigenvalues j ^ (n - 1 - k) :=
   dslope_pow n (hA.eigenvalues i) (hA.eigenvalues j)
+
 theorem dividedDiffMatrix_eq_integral {f : ℝ → ℝ} {s : Set ℝ} (hs_open : IsOpen s)
     (hs_conv : Convex ℝ s) (hf : ContDiffOn ℝ 1 f s) (A : Matrix ι ι 𝕜) (hA : A.IsHermitian)
     (hspec : spectrum ℝ A ⊆ s) (i j : ι) : dividedDiffMatrix f A hA i j =
       ∫ t in (0 : ℝ)..1, deriv f ((1 - t) * hA.eigenvalues i + t * hA.eigenvalues j) :=
   dslope_eq_integral_of_contDiffOn hs_open hs_conv hf
     (hspec (hA.eigenvalues_mem_spectrum_real i)) (hspec (hA.eigenvalues_mem_spectrum_real j))
+
 private lemma eig_seg_mem {s : Set ℝ} (hs_conv : Convex ℝ s) {A : Matrix ι ι 𝕜}
     (hA : A.IsHermitian) (hspec : spectrum ℝ A ⊆ s) (i j : ι) {t : ℝ}
     (ht : t ∈ Set.Icc (0 : ℝ) 1) : (1 - t) * hA.eigenvalues i + t * hA.eigenvalues j ∈ s :=
   hs_conv (hspec (hA.eigenvalues_mem_spectrum_real i))
     (hspec (hA.eigenvalues_mem_spectrum_real j)) (sub_nonneg.mpr ht.2) ht.1 (by ring)
+
 private lemma dividedDiffMatrix_seg_int {f : ℝ → ℝ} {s : Set ℝ} (hs_open : IsOpen s)
     (hs_conv : Convex ℝ s) (hf : ContDiffOn ℝ 1 f s) (A : Matrix ι ι 𝕜) (hA : A.IsHermitian)
     (hspec : spectrum ℝ A ⊆ s) (i j : ι) : IntervalIntegrable
@@ -213,6 +231,7 @@ private lemma dividedDiffMatrix_seg_int {f : ℝ → ℝ} {s : Set ℝ} (hs_open
       MeasureTheory.volume 0 1 := ContinuousOn.intervalIntegrable_of_Icc zero_le_one <|
     (hf.deriv_of_isOpen hs_open (by simp : (0 : WithTop ℕ∞) + 1 ≤ 1)).continuousOn.comp
       (by fun_prop) fun _ ht ↦ eig_seg_mem hs_conv hA hspec i j ht
+
 theorem dividedDiffMatrix_le_of_deriv_le {f : ℝ → ℝ} {s : Set ℝ} {M : ℝ} (hs_open : IsOpen s)
     (hs_conv : Convex ℝ s) (hf : ContDiffOn ℝ 1 f s) (hM : ∀ x ∈ s, deriv f x ≤ M)
     (A : Matrix ι ι 𝕜) (hA : A.IsHermitian) (hspec : spectrum ℝ A ⊆ s) (i j : ι) :
@@ -221,6 +240,7 @@ theorem dividedDiffMatrix_le_of_deriv_le {f : ℝ → ℝ} {s : Set ℝ} {M : �
   exact (intervalIntegral.integral_mono_on zero_le_one
     (dividedDiffMatrix_seg_int hs_open hs_conv hf A hA hspec i j) intervalIntegrable_const
     fun _ ht ↦ hM _ (eig_seg_mem hs_conv hA hspec i j ht)).trans_eq (by simp)
+
 theorem le_dividedDiffMatrix_of_le_deriv {f : ℝ → ℝ} {s : Set ℝ} {m : ℝ} (hs_open : IsOpen s)
     (hs_conv : Convex ℝ s) (hf : ContDiffOn ℝ 1 f s) (hm : ∀ x ∈ s, m ≤ deriv f x)
     (A : Matrix ι ι 𝕜) (hA : A.IsHermitian) (hspec : spectrum ℝ A ⊆ s) (i j : ι) :
@@ -263,8 +283,10 @@ variable {ι 𝕜 : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
 /-- The matrix spectral function `X ↦ cfc f X` on `selfAdjoint (Matrix ι ι 𝕜)`. -/
 def spectralFun (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) : Matrix ι ι 𝕜 :=
   cfc f (A : Matrix ι ι 𝕜)
+
 @[simp, grind =] theorem spectralFun_def (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) :
     spectralFun f A = cfc f (A : Matrix ι ι 𝕜) := by rfl
+
 theorem isHermitian_spectralFun (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) :
     (spectralFun f A).IsHermitian :=
   isHermitian_iff_isSelfAdjoint.mpr (cfc_predicate f (A : Matrix ι ι 𝕜))
@@ -284,12 +306,14 @@ def daleckiiKreinCLM (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) :
     cont := (continuous_const.matrix_mul (continuous_matrix fun i j ↦ continuous_const.mul
       (((continuous_const.matrix_mul continuous_subtype_val).matrix_mul
         continuous_const).matrix_elem i j))).matrix_mul continuous_const }
+
 @[simp, grind =] theorem daleckiiKreinCLM_apply (f : ℝ → ℝ) (A H : selfAdjoint (Matrix ι ι 𝕜)) :
     daleckiiKreinCLM f A H =
       let hA : (A : Matrix ι ι 𝕜).IsHermitian := isHermitian_iff_isSelfAdjoint.mpr A.2
       let U : Matrix ι ι 𝕜 := hA.eigenvectorUnitary
       U * ((dividedDiffMatrix f (A : Matrix ι ι 𝕜) hA).map (algebraMap ℝ 𝕜) ⊙
         (Uᴴ * (H : Matrix ι ι 𝕜) * U)) * Uᴴ := by rfl
+
 private lemma l2_opNorm_hadamard_map_le (Γ : Matrix ι ι ℝ) (M : Matrix ι ι 𝕜)
     {C : ℝ} (hC : 0 ≤ C) (hΓ : ∀ i j, |Γ i j| ≤ C) : open scoped Matrix.Norms.L2Operator in
     ‖Γ.map (algebraMap ℝ 𝕜) ⊙ M‖ ≤ C * (Fintype.card ι : ℝ) * ‖M‖ := by
@@ -310,6 +334,7 @@ private lemma l2_opNorm_hadamard_map_le (Γ : Matrix ι ι ℝ) (M : Matrix ι �
       _ ≤ (∑ _j : ι, (C * ‖M‖) ^ 2) * ∑ j : ι, ‖y.ofLp j‖ ^ 2 := Finset.sum_mul_sq_le_sq_mul_sq ..
       _ = _ := by simp [EuclideanSpace.norm_sq_eq]
   exact (Finset.sum_le_sum fun i _ ↦ hrow i).trans_eq (by simp; ring)
+
 private lemma l2_opNorm_daleckiiKreinCLM_sub_le (f g : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜))
     {C : ℝ} (hC : 0 ≤ C) (hfg : ∀ i j,
       let hA : (A : Matrix ι ι 𝕜).IsHermitian := isHermitian_iff_isSelfAdjoint.mpr A.2
@@ -333,6 +358,7 @@ private lemma l2_opNorm_daleckiiKreinCLM_sub_le (f g : ℝ → ℝ) (A : selfAdj
     CStarRing.norm_mul_mem_unitary _ (by simpa [star_eq_conjTranspose] using Unitary.star_mem hU),
     CStarRing.norm_mem_unitary_mul _ hU]
   exact (l2_opNorm_hadamard_map_le _ _ hC hfg).trans_eq (by rw [l2_opNorm_conj_unitary hU]; rfl)
+
 private lemma hasFDerivAt_pow_matrix (n : ℕ) (A : Matrix ι ι 𝕜) :
     open scoped Matrix.Norms.L2Operator in
     let : NormedAlgebra ℝ (Matrix ι ι 𝕜) := Matrix.l2OpNormedAlgebraReal
@@ -359,6 +385,7 @@ private lemma hasFDerivAt_pow_matrix (n : ℕ) (A : Matrix ι ι 𝕜) :
       have hkn : 1 ≤ n - k := by have := Finset.mem_range.mp hk; omega
       rw [Matrix.mul_assoc, Matrix.mul_assoc, ← pow_succ, Nat.sub_sub, Nat.add_comm 1 k,
         ← Nat.sub_sub, Nat.sub_add_cancel hkn]
+
 private lemma daleckiiKreinCLM_pow_eq_sum (n : ℕ) (A H : selfAdjoint (Matrix ι ι 𝕜)) :
     daleckiiKreinCLM (fun x : ℝ ↦ x ^ n) A H = ∑ k ∈ Finset.range n,
       (A : Matrix ι ι 𝕜) ^ k * (H : Matrix ι ι 𝕜) * (A : Matrix ι ι 𝕜) ^ (n - 1 - k) := by
@@ -386,6 +413,7 @@ private lemma daleckiiKreinCLM_pow_eq_sum (n : ℕ) (A H : selfAdjoint (Matrix �
     Matrix.sum_apply, diagonal_pow, diagonal_mul, mul_diagonal, Pi.pow_apply, map_sum,
     RCLike.ofReal_mul, RCLike.ofReal_pow, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma daleckiiKreinCLM_linear (a b : ℝ) {f g : ℝ → ℝ} (A : selfAdjoint (Matrix ι ι 𝕜))
     (hf : ∀ x, DifferentiableAt ℝ f x) (hg : ∀ x, DifferentiableAt ℝ g x) :
     daleckiiKreinCLM (fun x ↦ a * f x + b * g x) A =
@@ -410,6 +438,7 @@ private lemma daleckiiKreinCLM_linear (a b : ℝ) {f g : ℝ → ℝ} (A : selfA
     · simp only [dslope_of_ne _ h, slope_def_field]; ring
   rw [hd, RCLike.ofReal_add, RCLike.ofReal_mul, RCLike.ofReal_mul, RCLike.real_smul_eq_coe_mul,
     RCLike.real_smul_eq_coe_mul]; ring
+
 private lemma hasFDerivAt_spectralFun_polynomial (p : ℝ[X]) (A : selfAdjoint (Matrix ι ι 𝕜)) :
     HasFDerivAt (spectralFun (fun x : ℝ ↦ p.eval x))
       (daleckiiKreinCLM (fun x : ℝ ↦ p.eval x) A) A := by
@@ -530,16 +559,20 @@ theorem hasFDerivAt_spectralFun {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
 /-- The trace spectral function $\Phi_f(A) = \mathrm{tr}(f(A)) = \sum_i f(\lambda_i(A))$. -/
 def traceSpectralFun (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) : 𝕜 :=
   (cfc f (A : Matrix ι ι 𝕜)).trace
+
 @[simp, grind =] theorem traceSpectralFun_def (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) :
     traceSpectralFun f A = (cfc f (A : Matrix ι ι 𝕜)).trace := by rfl
+
 theorem traceSpectralFun_eq_sum_eigenvalues (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) :
     traceSpectralFun f A =
       ∑ i : ι, (f ((isHermitian_iff_isSelfAdjoint.mpr A.2).eigenvalues i) : 𝕜) :=
   (isHermitian_iff_isSelfAdjoint.mpr A.2).trace_cfc f
+
 private def matrixTraceCLM : Matrix ι ι 𝕜 →L[ℝ] 𝕜 where
   toFun := Matrix.trace; map_add' := trace_add
   map_smul' _ _ := by simp [RCLike.real_smul_eq_coe_mul]
   cont := by unfold Matrix.trace; fun_prop
+
 private def traceMulLeftCLM : Matrix ι ι 𝕜 →L[ℝ] (selfAdjoint (Matrix ι ι 𝕜) →L[ℝ] 𝕜) := by
   open scoped Matrix.Norms.L2Operator in
   let : NormedAlgebra ℝ (Matrix ι ι 𝕜) := Matrix.l2OpNormedAlgebraReal
@@ -564,15 +597,18 @@ private def traceMulLeftCLM : Matrix ι ι 𝕜 →L[ℝ] (selfAdjoint (Matrix �
 /-- The gradient functional $H \mapsto \mathrm{tr}(f'(A) H)$ of `Matrix.traceSpectralFun f`. -/
 def traceSpectralGradCLM (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) :
     selfAdjoint (Matrix ι ι 𝕜) →L[ℝ] 𝕜 := traceMulLeftCLM (spectralFun (deriv f) A)
+
 @[simp, grind =] theorem traceSpectralGradCLM_apply (f : ℝ → ℝ)
     (A H : selfAdjoint (Matrix ι ι 𝕜)) : traceSpectralGradCLM f A H =
       (cfc (deriv f) (A : Matrix ι ι 𝕜) * (H : Matrix ι ι 𝕜)).trace := by rfl
+
 theorem traceSpectralGradCLM_eq_inner (f : ℝ → ℝ) (A H : selfAdjoint (Matrix ι ι 𝕜)) :
     open scoped Matrix.Norms.Frobenius in
     traceSpectralGradCLM f A H = ⟪cfc (deriv f) (A : Matrix ι ι 𝕜), (H : Matrix ι ι 𝕜)⟫_𝕜 := by
   open scoped Matrix.Norms.Frobenius in
   rw [traceSpectralGradCLM_apply, frobenius_inner_eq_trace_conjTranspose_mul,
     isHermitian_iff_isSelfAdjoint.mpr (cfc_predicate (deriv f) (A : Matrix ι ι 𝕜))]
+
 theorem trace_daleckiiKreinCLM (f : ℝ → ℝ) (A H : selfAdjoint (Matrix ι ι 𝕜)) :
     (daleckiiKreinCLM f A H).trace =
       (cfc (deriv f) (A : Matrix ι ι 𝕜) * (H : Matrix ι ι 𝕜)).trace := by
@@ -601,6 +637,7 @@ theorem hasFDerivAt_traceSpectralFun_of_contDiffOn {f : ℝ → ℝ} {s : Set �
       ContinuousLinearMap.ext fun H ↦ (trace_daleckiiKreinCLM f A H).symm]
   exact (matrixTraceCLM (ι := ι) (𝕜 := 𝕜)).hasFDerivAt.comp A
     (hasFDerivAt_spectralFun_of_contDiffOn hs_open hs_conv hf hspec)
+
 theorem hasFDerivAt_traceSpectralFun {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (A : selfAdjoint (Matrix ι ι 𝕜)) :
     HasFDerivAt (traceSpectralFun f) (traceSpectralGradCLM f A) A :=
@@ -613,6 +650,7 @@ theorem hasFDerivAt_traceSpectralFun {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
 def traceSpectralHessianCLM (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) :
     selfAdjoint (Matrix ι ι 𝕜) →L[ℝ] (selfAdjoint (Matrix ι ι 𝕜) →L[ℝ] 𝕜) :=
   (traceMulLeftCLM (ι := ι) (𝕜 := 𝕜)).comp (daleckiiKreinCLM (deriv f) A)
+
 @[simp, grind =] theorem traceSpectralHessianCLM_apply (f : ℝ → ℝ)
     (A G H : selfAdjoint (Matrix ι ι 𝕜)) : traceSpectralHessianCLM f A G H =
       (daleckiiKreinCLM (deriv f) A G * (H : Matrix ι ι 𝕜)).trace := by rfl
@@ -648,6 +686,7 @@ theorem re_traceSpectralHessianCLM_self_eq_sum (f : ℝ → ℝ) (A H : selfAdjo
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
     rw [((isHermitian_conj_unitary U H).apply j i).symm, mul_assoc, RCLike.star_def,
       RCLike.mul_conj, ← RCLike.ofReal_pow, ← RCLike.ofReal_mul, RCLike.ofReal_re]
+
 theorem traceSpectralHessianCLM_self_real_eq_sum (f : ℝ → ℝ) (A H : selfAdjoint (Matrix ι ι ℝ)) :
     traceSpectralHessianCLM f A H H =
       let hA : (A : Matrix ι ι ℝ).IsHermitian := isHermitian_iff_isSelfAdjoint.mpr A.2
@@ -667,11 +706,13 @@ theorem hasFDerivAt_traceSpectralGradCLM_of_contDiffOn {f : ℝ → ℝ} {s : Se
   exact (traceMulLeftCLM (ι := ι) (𝕜 := 𝕜)).hasFDerivAt.comp A
     (hasFDerivAt_spectralFun_of_contDiffOn hs_open hs_conv
       (hf.deriv_of_isOpen hs_open (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)) hspec)
+
 theorem hasFDerivAt_traceSpectralGradCLM {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f)
     (A : selfAdjoint (Matrix ι ι 𝕜)) :
     HasFDerivAt (traceSpectralGradCLM f) (traceSpectralHessianCLM f A) A :=
   hasFDerivAt_traceSpectralGradCLM_of_contDiffOn isOpen_univ convex_univ hf.contDiffOn
     (Set.subset_univ _)
+
 /-- **Second Fréchet derivative in terms of `fderiv ℝ` (global $C^2$ form)**. -/
 theorem hasFDerivAt_fderiv_traceSpectralFun {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f)
     (A : selfAdjoint (Matrix ι ι 𝕜)) :
@@ -681,6 +722,7 @@ theorem hasFDerivAt_fderiv_traceSpectralFun {f : ℝ → ℝ} (hf : ContDiff ℝ
   exact (hasFDerivAt_traceSpectralGradCLM hf A).congr_of_eventuallyEq <|
     Filter.Eventually.of_forall fun X ↦
       (hasFDerivAt_traceSpectralFun (hf.of_le (by norm_num)) X).fderiv
+
 theorem re_traceSpectralHessianCLM_self_nonneg {f : ℝ → ℝ} {A : selfAdjoint (Matrix ι ι 𝕜)}
     (hnonneg : ∀ i j,
       let hA : (A : Matrix ι ι 𝕜).IsHermitian := isHermitian_iff_isSelfAdjoint.mpr A.2
@@ -689,6 +731,7 @@ theorem re_traceSpectralHessianCLM_self_nonneg {f : ℝ → ℝ} {A : selfAdjoin
   rw [re_traceSpectralHessianCLM_self_eq_sum]
   exact Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦
     mul_nonneg (hnonneg i j) (sq_nonneg _)
+
 private lemma re_trace_cfc_mul_sq_eq_sum (g : ℝ → ℝ) (A H : selfAdjoint (Matrix ι ι 𝕜)) :
     let hA : (A : Matrix ι ι 𝕜).IsHermitian := isHermitian_iff_isSelfAdjoint.mpr A.2
     let U : Matrix ι ι 𝕜 := hA.eigenvectorUnitary
@@ -800,13 +843,18 @@ variable {R : Type*} [Zero R] [Star R]
 /-- The Jordan–Wielandt Hermitian block dilation
 $S(X) = \begin{pmatrix} 0 & X \\ X^* & 0 \end{pmatrix}$ of a rectangular matrix `X`. -/
 def blockDilation (X : Matrix m n R) : Matrix (m ⊕ n) (m ⊕ n) R := fromBlocks 0 X Xᴴ 0
+
 theorem blockDilation_def (X : Matrix m n R) : blockDilation X = fromBlocks 0 X Xᴴ 0 := by rfl
+
 @[simp, grind =] theorem blockDilation_apply_inl_inl (X : Matrix m n R) (i j : m) :
     blockDilation X (Sum.inl i) (Sum.inl j) = 0 := by rfl
+
 @[simp, grind =] theorem blockDilation_apply_inl_inr (X : Matrix m n R) (i : m) (j : n) :
     blockDilation X (Sum.inl i) (Sum.inr j) = X i j := by rfl
+
 @[simp, grind =] theorem blockDilation_apply_inr_inl (X : Matrix m n R) (i : n) (j : m) :
     blockDilation X (Sum.inr i) (Sum.inl j) = star (X j i) := by rfl
+
 @[simp, grind =] theorem blockDilation_apply_inr_inr (X : Matrix m n R) (i j : n) :
     blockDilation X (Sum.inr i) (Sum.inr j) = 0 := by rfl
 end BlockDef
@@ -815,10 +863,13 @@ section BlockAlg
 variable {R : Type*} [AddMonoid R] [StarAddMonoid R]
 @[simp] theorem blockDilation_zero :
     blockDilation (0 : Matrix m n R) = 0 := by ext (i | i) (j | j) <;> simp
+
 @[simp] theorem blockDilation_add (X Y : Matrix m n R) :
     blockDilation (X + Y) = blockDilation X + blockDilation Y := by ext (i | i) (j | j) <;> simp
+
 @[simp] theorem blockDilation_smul [SMulZeroClass ℝ R] [StarModule ℝ R] (r : ℝ) (X : Matrix m n R) :
     blockDilation (r • X) = r • blockDilation X := by ext (i | i) (j | j) <;> simp [star_smul]
+
 theorem isHermitian_blockDilation (X : Matrix m n R) : (blockDilation X).IsHermitian := by
   simp only [IsHermitian, blockDilation_def, fromBlocks_conjTranspose, conjTranspose_zero,
     conjTranspose_conjTranspose]
@@ -844,9 +895,11 @@ theorem frobenius_re_inner_blockDilation (X Y : Matrix m n 𝕜) :
     rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
       rw [← RCLike.conj_re (X i j * (starRingEnd 𝕜) (Y i j)), map_mul,
         RingHomCompTriple.comp_apply, RingHom.id_apply], two_mul]
+
 theorem frobenius_real_inner_blockDilation (X Y : Matrix m n ℝ) :
     ⟪blockDilation X, blockDilation Y⟫_ℝ = 2 * ⟪X, Y⟫_ℝ := by
   simpa only [RCLike.re_to_real] using frobenius_re_inner_blockDilation X Y
+
 theorem frobenius_norm_sq_blockDilation (X : Matrix m n 𝕜) :
     ‖blockDilation X‖ ^ 2 = 2 * ‖X‖ ^ 2 := by
   rw [norm_sq_eq_re_inner (𝕜 := 𝕜), norm_sq_eq_re_inner (𝕜 := 𝕜), frobenius_re_inner_blockDilation]
@@ -903,6 +956,7 @@ private lemma isSymmetric_eigenvalues_congr {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace 𝕜 E] [FiniteDimensional 𝕜 E] {T₁ T₂ : E →ₗ[𝕜] E} (hT : T₁ = T₂)
     (h₁ : T₁.IsSymmetric) (h₂ : T₂.IsSymmetric) {d : ℕ} (hd : Module.finrank 𝕜 E = d) (i : Fin d) :
     h₁.eigenvalues hd i = h₂.eigenvalues hd i := by subst hT; rfl
+
 private lemma cfc_fromBlocks_diag {A : Matrix m m 𝕜} {B : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (g : ℝ → ℝ) :
     cfc g (fromBlocks A 0 0 B) = fromBlocks (cfc g A) 0 0 (cfc g B) := by
@@ -921,6 +975,7 @@ private lemma cfc_fromBlocks_diag {A : Matrix m m 𝕜} {B : Matrix n n 𝕜}
   · simpa [P₂, Matrix.mul_apply, Fintype.sum_sum_type] using congrFun (congrFun hc2 (Sum.inl i)) j
   · simpa [P₁, Matrix.mul_apply, Fintype.sum_sum_type] using congrFun (congrFun hc1 (Sum.inr i)) j
   · simpa [P₂, Matrix.mul_apply, Fintype.sum_sum_type] using congrFun (congrFun hc2 (Sum.inr i)) j
+
 omit [DecidableEq m] in
 private lemma trace_cfc_conjTranspose_mul_self (X : Matrix m n 𝕜) (g : ℝ → ℝ) (hg0 : g 0 = 0) :
     (cfc g (Xᴴ * X)).trace =

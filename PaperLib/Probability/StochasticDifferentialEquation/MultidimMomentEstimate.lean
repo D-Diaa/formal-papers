@@ -43,8 +43,10 @@ local notation "Euc(" n ")" => EuclideanSpace ℝ (Fin n)
 
 private lemma isFiniteMeasure_timeMeasure (s : ℝ≥0) : IsFiniteMeasure (timeMeasure s) :=
   ⟨by rw [timeMeasure_univ]; exact ENNReal.coe_lt_top⟩
+
 private lemma disjoint_Ioc_Ioc (a b c : ℝ≥0) : Disjoint (Set.Ioc a b) (Set.Ioc b c) :=
   Set.disjoint_left.mpr fun _ h1 h2 ↦ h1.2.not_gt h2.1
+
 private lemma nnvolume_Ioc_toReal {r s : ℝ≥0} (hrs : r ≤ s) :
     (nnvolume (Set.Ioc r s)).toReal = (s : ℝ) - (r : ℝ) := by
   rw [nnvolume_Ioc, ENNReal.coe_toReal, NNReal.coe_sub hrs]
@@ -72,15 +74,19 @@ private lemma sq_setIntegral_Ioc_le {r s : ℝ≥0} (hrs : r ≤ s) {f : ℝ≥0
 private lemma fun_eq_sum_single {α : Type*} {d : ℕ} (f : α → Euc(d)) :
     f = fun x ↦ ∑ i : Fin d, (f x).ofLp i • EuclideanSpace.single i (1 : ℝ) := by
   ext x j; simp [EuclideanSpace.single, Pi.single_apply]
+
 private lemma memLp_smul_single {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {d : ℕ}
     (i : Fin d) {f : Ω → ℝ} (hf : MemLp f 2 P) :
     MemLp (fun ω ↦ f ω • EuclideanSpace.single i (1 : ℝ)) 2 P :=
   (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (EuclideanSpace.single i (1 : ℝ))).comp_memLp' hf
+
 private lemma norm_sq_eq_sum_sq {d : ℕ} (v : Euc(d)) : ‖v‖ ^ 2 = ∑ i : Fin d, (v.ofLp i) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]; exact Finset.sum_congr rfl fun i _ ↦ by simp [sq_abs]
+
 private lemma integrable_norm_sq_of_memLp {α : Type*} [MeasurableSpace α] {μ : Measure α} {d : ℕ}
     {f : α → Euc(d)} (hf : MemLp f 2 μ) : Integrable (fun x ↦ ‖f x‖ ^ 2) μ :=
   (memLp_two_iff_integrable_sq_norm hf.aestronglyMeasurable).mp hf
+
 private lemma integral_norm_sq_eq_sum {α : Type*} [MeasurableSpace α] {μ : Measure α} {d : ℕ}
     {f : α → Euc(d)} (hf : ∀ i : Fin d, MemLp (fun x ↦ (f x).ofLp i) 2 μ) :
     ∫ x, ‖f x‖ ^ 2 ∂μ = ∑ i : Fin d, ∫ x, ((f x).ofLp i) ^ 2 ∂μ := by
@@ -92,6 +98,7 @@ private lemma sum_integral_le_mul {α ι : Type*} [Fintype ι] [MeasurableSpace 
   rw [← integral_finsetSum Finset.univ fun i _ ↦ hf i, ← integral_const_mul]
   exact integral_mono_ae (integrable_finsetSum Finset.univ fun i _ ↦ hf i) (hw.const_mul C)
     (.of_forall hle)
+
 private lemma sum_sum_integral_le_mul {α ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     [MeasurableSpace α] {μ : Measure α} {f : ι₁ → ι₂ → α → ℝ} {w : α → ℝ} {C : ℝ}
     (hf : ∀ i k, Integrable (f i k) μ) (hw : Integrable w μ)
@@ -155,21 +162,28 @@ theorem isMultiItoSDESolution_def (ℱ : Filtration ℝ≥0 mΩ) (B : κ → ℝ
         (∀ᵐ ω ∂P, Continuous (fun t ↦ ξ t ω)) ∧ (∀ t : ℝ≥0, MemLp (ξ t) 2 P) ∧
         ∀ i : Fin d, IsMultiItoProcess ℱ B P hB (fun t ω ↦ (ξ t ω).ofLp i) (fun ω ↦ (ξ₀ ω).ofLp i)
           (fun t ω ↦ (b (ξ t ω)).ofLp i) (fun k t ω ↦ σ (ξ t ω) i k)) := by rfl
+
 @[simp, grind =] theorem isMultiItoSDESolution_iff : IsMultiItoSDESolution ℱ B P hB b σ ξ₀ ξ ↔
     StronglyMeasurable[ℱ 0] ξ₀ ∧ MemLp ξ₀ 2 P ∧ IsStronglyPredictable ℱ ξ ∧
       (∀ᵐ ω ∂P, Continuous (fun t ↦ ξ t ω)) ∧ (∀ t : ℝ≥0, MemLp (ξ t) 2 P) ∧
       ∀ i : Fin d, IsMultiItoProcess ℱ B P hB (fun t ω ↦ (ξ t ω).ofLp i) (fun ω ↦ (ξ₀ ω).ofLp i)
         (fun t ω ↦ (b (ξ t ω)).ofLp i) (fun k t ω ↦ σ (ξ t ω) i k) := by rfl
+
 theorem IsMultiItoSDESolution.stronglyMeasurable_init
     (hξ : IsMultiItoSDESolution ℱ B P hB b σ ξ₀ ξ) : StronglyMeasurable[ℱ 0] ξ₀ := hξ.1
+
 theorem IsMultiItoSDESolution.memLp_init
     (hξ : IsMultiItoSDESolution ℱ B P hB b σ ξ₀ ξ) : MemLp ξ₀ 2 P := hξ.2.1
+
 theorem IsMultiItoSDESolution.isStronglyPredictable
     (hξ : IsMultiItoSDESolution ℱ B P hB b σ ξ₀ ξ) : IsStronglyPredictable ℱ ξ := hξ.2.2.1
+
 theorem IsMultiItoSDESolution.ae_continuous (hξ : IsMultiItoSDESolution ℱ B P hB b σ ξ₀ ξ) :
     ∀ᵐ ω ∂P, Continuous (fun t ↦ ξ t ω) := hξ.2.2.2.1
+
 theorem IsMultiItoSDESolution.memLp (hξ : IsMultiItoSDESolution ℱ B P hB b σ ξ₀ ξ) (t : ℝ≥0) :
     MemLp (ξ t) 2 P := hξ.2.2.2.2.1 t
+
 theorem IsMultiItoSDESolution.coord (hξ : IsMultiItoSDESolution ℱ B P hB b σ ξ₀ ξ) (i : Fin d) :
     IsMultiItoProcess ℱ B P hB (fun t ω ↦ (ξ t ω).ofLp i) (fun ω ↦ (ξ₀ ω).ofLp i)
       (fun t ω ↦ (b (ξ t ω)).ofLp i) (fun k t ω ↦ σ (ξ t ω) i k) := hξ.2.2.2.2.2 i
@@ -202,12 +216,14 @@ theorem IsMultiItoSDESolution.zero_ae_eq (hB_cont : ∀ k, ∀ᵐ ω ∂P, Conti
     (hξ : IsMultiItoSDESolution ℱ B P hB b σ ξ₀ ξ) : ξ 0 =ᵐ[P] ξ₀ := by
   filter_upwards [ae_all_iff.mpr fun i ↦ (hξ.coord i).zero_ae_eq hB_cont] with ω h
   ext i; exact h i
+
 /-- Coordinatewise almost-sure integral decomposition of an `IsMultiItoSDESolution`. -/
 theorem IsMultiItoSDESolution.ae_eq_coord
     (hξ : IsMultiItoSDESolution ℱ B P hB b σ ξ₀ ξ) (i : Fin d) (t : ℝ≥0) :
     (fun ω ↦ (ξ t ω).ofLp i) =ᵐ[P] fun ω ↦
       (ξ₀ ω).ofLp i + (∫ s in Set.Ioc 0 t, (b (ξ s ω)).ofLp i ∂nnvolume) +
         ∑ k : κ, (hB k).itoIntegral (fun s ω' ↦ σ (ξ s ω') i k) t ω := (hξ.coord i).ae_eq t
+
 /-- Integrability of the squared Euclidean increment `ω ↦ ‖ξ s ω - ξ r ω‖ ^ 2` for any `s, r`. -/
 theorem IsMultiItoSDESolution.integrable_norm_sub_sq
     (hξ : IsMultiItoSDESolution ℱ B P hB b σ ξ₀ ξ) (s r : ℝ≥0) :
@@ -553,8 +569,10 @@ end MomentAndUniqueness
 /-- `i`-th Euclidean coordinate partial derivative `(∂_i φ)(z) = Dφ(z)(e_i)` on `ℝ^N`. -/
 def eucCoordPartial {N : ℕ} (i : Fin N) (φ : Euc(N) → ℝ) (z : Euc(N)) : ℝ :=
   fderiv ℝ φ z (EuclideanSpace.single i 1)
+
 theorem eucCoordPartial_def {N : ℕ} (i : Fin N) (φ : Euc(N) → ℝ) :
     eucCoordPartial i φ = fun z ↦ fderiv ℝ φ z (EuclideanSpace.single i 1) := by rfl
+
 @[simp, grind =] theorem eucCoordPartial_apply {N : ℕ} (i : Fin N) (φ : Euc(N) → ℝ) (z : Euc(N)) :
     eucCoordPartial i φ z = fderiv ℝ φ z (EuclideanSpace.single i 1) := by rfl
 
@@ -569,11 +587,13 @@ def parabolicGenerator (b : Euc(N) → Euc(N)) (σ : Euc(N) → Matrix (Fin N) �
   (1 / 2 : ℝ) * (∑ i : Fin N, ∑ j : Fin N,
       (σ z * (σ z)ᵀ) i j * eucCoordPartial i (eucCoordPartial j φ) z) +
     (∑ i : Fin N, (b z).ofLp i * eucCoordPartial i φ z) + c z * φ z
+
 theorem parabolicGenerator_def (b : Euc(N) → Euc(N)) (σ : Euc(N) → Matrix (Fin N) κ ℝ)
     (c φ : Euc(N) → ℝ) : parabolicGenerator b σ c φ = fun z ↦
       (1 / 2 : ℝ) * (∑ i : Fin N, ∑ j : Fin N,
           (σ z * (σ z)ᵀ) i j * eucCoordPartial i (eucCoordPartial j φ) z) +
         (∑ i : Fin N, (b z).ofLp i * eucCoordPartial i φ z) + c z * φ z := by rfl
+
 @[simp, grind =] theorem parabolicGenerator_apply (b : Euc(N) → Euc(N))
     (σ : Euc(N) → Matrix (Fin N) κ ℝ) (c φ : Euc(N) → ℝ) (z : Euc(N)) :
     parabolicGenerator b σ c φ z = (1 / 2 : ℝ) * (∑ i : Fin N, ∑ j : Fin N,
@@ -595,6 +615,7 @@ def IsClassicalParabolicCauchySolution (b : Euc(N) → Euc(N)) (σ : Euc(N) → 
     (∃ C_u : ℝ, 0 ≤ C_u ∧ ∀ t ∈ Icc 0 T, ∀ z : Euc(N), |u t z| ≤ C_u * (1 + ‖z‖ ^ 2)) ∧
     (∀ t ∈ Set.Ioc 0 T, ∀ z, deriv (fun s ↦ u s z) t = parabolicGenerator b σ c (u t) z) ∧
     (∀ z : Euc(N), u 0 z = g z)
+
 theorem isClassicalParabolicCauchySolution_def (b : Euc(N) → Euc(N))
     (σ : Euc(N) → Matrix (Fin N) κ ℝ) (c g : Euc(N) → ℝ) (T : ℝ) (u : ℝ → Euc(N) → ℝ) :
     IsClassicalParabolicCauchySolution b σ c g T u =
@@ -609,6 +630,7 @@ theorem isClassicalParabolicCauchySolution_def (b : Euc(N) → Euc(N))
         (∃ C_u : ℝ, 0 ≤ C_u ∧ ∀ t ∈ Icc 0 T, ∀ z : Euc(N), |u t z| ≤ C_u * (1 + ‖z‖ ^ 2)) ∧
         (∀ t ∈ Set.Ioc 0 T, ∀ z, deriv (fun s ↦ u s z) t = parabolicGenerator b σ c (u t) z) ∧
         (∀ z : Euc(N), u 0 z = g z)) := by rfl
+
 @[simp, grind =] theorem isClassicalParabolicCauchySolution_iff {b : Euc(N) → Euc(N)}
     {σ : Euc(N) → Matrix (Fin N) κ ℝ} {c g : Euc(N) → ℝ} {T : ℝ} {u : ℝ → Euc(N) → ℝ} :
     IsClassicalParabolicCauchySolution b σ c g T u ↔

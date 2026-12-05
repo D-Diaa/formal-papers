@@ -76,6 +76,7 @@ lemma axisRot_def (C : ℝ³) (θ : ℝ) (v : ℝ³) : axisRot C θ v =
     Real.cos θ • v + Real.sin θ • cross3 C v + ((1 - Real.cos θ) * ⟪C, v⟫) • C := by rfl
 
 @[simp] theorem axisRot_zero (C v : ℝ³) : axisRot C 0 v = v := by simp [axisRot_def]
+
 @[simp] theorem axisRot_two_pi (C v : ℝ³) : axisRot C (2 * Real.pi) v = v := by simp [axisRot_def]
 
 /-- Integer multiples of `2π` act trivially under `axisRot`. -/
@@ -147,10 +148,13 @@ def axisRotIso (C : ℝ³) (hC : ‖C‖ = 1) (θ : ℝ) : ℝ³ ≃ₗᵢ[ℝ] 
 
 @[simp] theorem axisRotIso_apply (C : ℝ³) (hC : ‖C‖ = 1) (θ : ℝ) (v : ℝ³) :
     axisRotIso C hC θ v = axisRot C θ v := by rfl
+
 @[simp] theorem axisRotIso_zero (C : ℝ³) (hC : ‖C‖ = 1) : axisRotIso C hC 0 = 1 :=
   LinearIsometryEquiv.ext fun v ↦ axisRot_zero C v
+
 @[simp] theorem axisRotIso_two_pi (C : ℝ³) (hC : ‖C‖ = 1) :
     axisRotIso C hC (2 * Real.pi) = 1 := LinearIsometryEquiv.ext fun v ↦ axisRot_two_pi C v
+
 @[simp] theorem axisRotIso_symm (C : ℝ³) (hC : ‖C‖ = 1) (θ : ℝ) :
     (axisRotIso C hC θ).symm = axisRotIso C hC (-θ) := LinearIsometryEquiv.ext fun _ ↦ rfl
 

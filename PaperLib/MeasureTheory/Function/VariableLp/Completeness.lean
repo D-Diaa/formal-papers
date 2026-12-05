@@ -566,13 +566,17 @@ def constEquivLp (r : ℝ) [Fact (1 ≤ r)] (μ : Measure α) :
 @[simp, grind =] theorem toAEEqFun_constEquivLp (r : ℝ) [Fact (1 ≤ r)] {μ : Measure α}
     (u : VariableExponentLp (fun _ : α ↦ r) μ) :
     ((constEquivLp r μ u : Lp ℝ (ENNReal.ofReal r) μ) : α →ₘ[μ] ℝ) = u.toAEEqFun := by rfl
+
 @[simp, grind =] theorem toAEEqFun_constEquivLp_symm (r : ℝ) [Fact (1 ≤ r)] {μ : Measure α}
     (v : Lp ℝ (ENNReal.ofReal r) μ) :
     ((constEquivLp r μ).symm v).toAEEqFun = (v : α →ₘ[μ] ℝ) := by rfl
+
 @[grind =] theorem coeFn_constEquivLp (r : ℝ) [Fact (1 ≤ r)] {μ : Measure α}
     (u : VariableExponentLp (fun _ : α ↦ r) μ) : ⇑(constEquivLp r μ u) = ⇑u := by rfl
+
 @[grind =] theorem coeFn_constEquivLp_symm (r : ℝ) [Fact (1 ≤ r)] {μ : Measure α}
     (v : Lp ℝ (ENNReal.ofReal r) μ) : ⇑((constEquivLp r μ).symm v) = ⇑v := by rfl
+
 @[simp, grind =] theorem constEquivLp_le_iff (r : ℝ) [Fact (1 ≤ r)] {μ : Measure α}
     {u v : VariableExponentLp (fun _ : α ↦ r) μ} :
     constEquivLp r μ u ≤ constEquivLp r μ v ↔ u ≤ v := by rfl
@@ -610,12 +614,16 @@ private lemma oneEquivLp_norm_map (μ : Measure α)
 @[simp, grind =] theorem toAEEqFun_oneEquivLp {μ : Measure α}
     (u : VariableExponentLp (fun _ : α ↦ (1 : ℝ)) μ) :
     ((oneEquivLp μ u : Lp ℝ 1 μ) : α →ₘ[μ] ℝ) = u.toAEEqFun := rfl
+
 @[simp, grind =] theorem toAEEqFun_oneEquivLp_symm {μ : Measure α} (v : Lp ℝ 1 μ) :
     ((oneEquivLp μ).symm v).toAEEqFun = (v : α →ₘ[μ] ℝ) := rfl
+
 @[simp, grind =] theorem coeFn_oneEquivLp {μ : Measure α}
     (u : VariableExponentLp (fun _ : α ↦ (1 : ℝ)) μ) : ⇑(oneEquivLp μ u) = ⇑u := rfl
+
 @[simp, grind =] theorem coeFn_oneEquivLp_symm {μ : Measure α} (v : Lp ℝ 1 μ) :
     ⇑((oneEquivLp μ).symm v) = ⇑v := rfl
+
 @[simp, grind =] theorem oneEquivLp_le_iff {μ : Measure α}
     {u v : VariableExponentLp (fun _ : α ↦ (1 : ℝ)) μ} :
     oneEquivLp μ u ≤ oneEquivLp μ v ↔ u ≤ v := Iff.rfl
@@ -638,25 +646,32 @@ section NakanoSequence
 
 /-- The Nakano sequence modular `∑' n, ENNReal.ofReal (|x n| ^ p n)`. -/
 def nakanoSeqModular (p : ℕ → ℝ) (x : ℕ → ℝ) : ℝ≥0∞ := ∑' n, ENNReal.ofReal (|x n| ^ p n)
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.nakanoSeqModular`. -/
 theorem nakanoSeqModular_def (p : ℕ → ℝ) (x : ℕ → ℝ) :
     nakanoSeqModular p x = ∑' n, ENNReal.ofReal (|x n| ^ p n) := by rfl
+
 /-- The extended Luxemburg sequence norm
 `⨅ (c : ℝ≥0) (_ : 0 < c) (_ : nakanoSeqModular p (fun n ↦ x n / c) ≤ 1), (c : ℝ≥0∞)`. -/
 def eNakanoSeqNorm (p : ℕ → ℝ) (x : ℕ → ℝ) : ℝ≥0∞ :=
   ⨅ (c : ℝ≥0) (_ : 0 < c) (_ : nakanoSeqModular p (fun n ↦ x n / c) ≤ 1), (c : ℝ≥0∞)
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.eNakanoSeqNorm`. -/
 theorem eNakanoSeqNorm_def (p : ℕ → ℝ) (x : ℕ → ℝ) :
     eNakanoSeqNorm p x =
       ⨅ (c : ℝ≥0) (_ : 0 < c) (_ : nakanoSeqModular p (fun n ↦ x n / c) ≤ 1),
         (c : ℝ≥0∞) := by rfl
+
 /-- The real-valued Luxemburg sequence norm `(eNakanoSeqNorm p x).toReal`. -/
 def nakanoSeqNorm (p : ℕ → ℝ) (x : ℕ → ℝ) : ℝ := (eNakanoSeqNorm p x).toReal
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.nakanoSeqNorm`. -/
 theorem nakanoSeqNorm_def (p : ℕ → ℝ) (x : ℕ → ℝ) :
     nakanoSeqNorm p x = (eNakanoSeqNorm p x).toReal := by rfl
+
 /-- Membership predicate for the Nakano sequence space `ℓ^{p(·)}`. -/
 def MemNakanoSeq (p : ℕ → ℝ) (x : ℕ → ℝ) : Prop := eNakanoSeqNorm p x < ∞
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.MemNakanoSeq`. -/
 theorem memNakanoSeq_def (p : ℕ → ℝ) (x : ℕ → ℝ) :
     MemNakanoSeq p x ↔ eNakanoSeqNorm p x < ∞ := by rfl
@@ -666,16 +681,19 @@ theorem nakanoSeqModular_eq_variableLpModular_count (p : ℕ → ℝ) [IsExponen
     nakanoSeqModular p x = eVarLpModular p x Measure.count := by
   rw [nakanoSeqModular_def, eVarLpModular_eq_lintegral_ofReal IsExponent.nonneg,
     lintegral_count]
+
 /-- Bridge `eNakanoSeqNorm p x = eVarLpNorm p x Measure.count`. -/
 theorem eNakanoSeqNorm_eq_eVariableLpNorm_count (p : ℕ → ℝ) [IsExponent p] (x : ℕ → ℝ) :
     eNakanoSeqNorm p x = eVarLpNorm p x Measure.count := by
   rw [eNakanoSeqNorm_def, eVarLpNorm_def]
   refine iInf_congr fun c ↦ iInf_congr fun hc ↦ ?_
   rw [nakanoSeqModular_eq_variableLpModular_count, eVarLpModular_div_coe_eq p x Measure.count hc]
+
 /-- Bridge `nakanoSeqNorm p x = varLpNorm p x Measure.count`. -/
 theorem nakanoSeqNorm_eq_variableLpNorm_count (p : ℕ → ℝ) [IsExponent p] (x : ℕ → ℝ) :
     nakanoSeqNorm p x = varLpNorm p x Measure.count := by
   rw [nakanoSeqNorm_def, varLpNorm_def, eNakanoSeqNorm_eq_eVariableLpNorm_count]
+
 /-- Membership bridge `MemNakanoSeq p x ↔ MemVarLp p x Measure.count`. -/
 @[simp, grind =]
 theorem memNakanoSeq_iff_memVariableLp_count (p : ℕ → ℝ) [IsExponent p] (x : ℕ → ℝ) :
@@ -685,24 +703,29 @@ theorem memNakanoSeq_iff_memVariableLp_count (p : ℕ → ℝ) [IsExponent p] (x
 
 theorem MemNakanoSeq.zero (p : ℕ → ℝ) [IsExponent p] : MemNakanoSeq p 0 :=
   (memNakanoSeq_iff_memVariableLp_count p 0).mpr (MemVarLp.zero IsExponent.ae_pos)
+
 theorem MemNakanoSeq.add {p : ℕ → ℝ} [IsExponent p] {x y : ℕ → ℝ}
     (hx : MemNakanoSeq p x) (hy : MemNakanoSeq p y) : MemNakanoSeq p (x + y) :=
   (memNakanoSeq_iff_memVariableLp_count p _).mpr <|
     MemVarLp.add_of_isExponent ((memNakanoSeq_iff_memVariableLp_count p x).mp hx)
       ((memNakanoSeq_iff_memVariableLp_count p y).mp hy)
+
 theorem MemNakanoSeq.neg {p : ℕ → ℝ} [IsExponent p] {x : ℕ → ℝ}
     (hx : MemNakanoSeq p x) : MemNakanoSeq p (-x) :=
   (memNakanoSeq_iff_memVariableLp_count p _).mpr
     ((memNakanoSeq_iff_memVariableLp_count p x).mp hx).neg
+
 theorem MemNakanoSeq.sub {p : ℕ → ℝ} [IsExponent p] {x y : ℕ → ℝ}
     (hx : MemNakanoSeq p x) (hy : MemNakanoSeq p y) : MemNakanoSeq p (x - y) :=
   (memNakanoSeq_iff_memVariableLp_count p _).mpr <|
     MemVarLp.sub_of_isExponent ((memNakanoSeq_iff_memVariableLp_count p x).mp hx)
       ((memNakanoSeq_iff_memVariableLp_count p y).mp hy)
+
 theorem MemNakanoSeq.const_smul {p : ℕ → ℝ} [IsExponent p] (c : ℝ) {x : ℕ → ℝ}
     (hx : MemNakanoSeq p x) : MemNakanoSeq p (c • x) :=
   (memNakanoSeq_iff_memVariableLp_count p _).mpr
     (((memNakanoSeq_iff_memVariableLp_count p x).mp hx).const_smul IsExponent.ae_pos c)
+
 theorem MemNakanoSeq.abs {p : ℕ → ℝ} [IsExponent p] {x : ℕ → ℝ}
     (hx : MemNakanoSeq p x) : MemNakanoSeq p |x| :=
   (memNakanoSeq_iff_memVariableLp_count p _).mpr
@@ -720,6 +743,7 @@ theorem MemNakanoSeq.sup {p : ℕ → ℝ} [IsExponent p] {x y : ℕ → ℝ}
   memNakanoSeq_of_abs_le (hx.abs.add hy.abs) fun n ↦ by
     simpa [Real.norm_eq_abs, abs_of_nonneg (add_nonneg (abs_nonneg (x n)) (abs_nonneg (y n)))]
       using norm_sup_le_add (x n) (y n)
+
 theorem MemNakanoSeq.inf {p : ℕ → ℝ} [IsExponent p] {x y : ℕ → ℝ}
     (hx : MemNakanoSeq p x) (hy : MemNakanoSeq p y) : MemNakanoSeq p (x ⊓ y) :=
   memNakanoSeq_of_abs_le (hx.abs.add hy.abs) fun n ↦ by
@@ -747,33 +771,47 @@ instance instFunLike : FunLike (NakanoSeq p) ℕ ℝ where
     (⟨x, hx⟩ : NakanoSeq p) n = x n := rfl
 
 instance instZero : Zero (NakanoSeq p) := ⟨⟨0, MemNakanoSeq.zero p⟩⟩
+
 instance instInhabited : Inhabited (NakanoSeq p) := ⟨0⟩
+
 instance instAdd : Add (NakanoSeq p) :=
   ⟨fun x y ↦ ⟨x + y, x.memNakanoSeq'.add y.memNakanoSeq'⟩⟩
+
 instance instNeg : Neg (NakanoSeq p) := ⟨fun x ↦ ⟨-x, x.memNakanoSeq'.neg⟩⟩
+
 instance instSub : Sub (NakanoSeq p) :=
   ⟨fun x y ↦ ⟨x - y, x.memNakanoSeq'.sub y.memNakanoSeq'⟩⟩
+
 instance instSMul : SMul ℝ (NakanoSeq p) :=
   ⟨fun c x ↦ ⟨c • ⇑x, x.memNakanoSeq'.const_smul c⟩⟩
+
 instance instSMulNat : SMul ℕ (NakanoSeq p) :=
   ⟨fun n x ↦ ⟨(n : ℝ) • ⇑x, x.memNakanoSeq'.const_smul n⟩⟩
+
 instance instSMulInt : SMul ℤ (NakanoSeq p) :=
   ⟨fun z x ↦ ⟨(z : ℝ) • ⇑x, x.memNakanoSeq'.const_smul z⟩⟩
 
 @[simp, grind =] theorem coe_zero (n : ℕ) : (0 : NakanoSeq p) n = 0 := rfl
+
 @[simp, grind =] theorem coe_add (x y : NakanoSeq p) (n : ℕ) : (x + y) n = x n + y n := rfl
+
 @[simp, grind =] theorem coe_neg (x : NakanoSeq p) (n : ℕ) : (-x) n = -x n := rfl
+
 @[simp, grind =] theorem coe_sub (x y : NakanoSeq p) (n : ℕ) : (x - y) n = x n - y n := rfl
+
 @[simp, grind =] theorem coe_smul (c : ℝ) (x : NakanoSeq p) (n : ℕ) : (c • x) n = c * x n := rfl
 
 instance instAddCommGroup : AddCommGroup (NakanoSeq p) :=
   DFunLike.coe_injective.addCommGroup DFunLike.coe rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun n x ↦ by ext k; rw [Pi.smul_apply, nsmul_eq_mul]; rfl)
     (fun z x ↦ by ext k; rw [Pi.smul_apply, zsmul_eq_mul]; rfl)
+
 instance instModule : Module ℝ (NakanoSeq p) :=
   DFunLike.coe_injective.module ℝ
     { toFun := DFunLike.coe, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } (fun _ _ ↦ rfl)
+
 instance instNorm : Norm (NakanoSeq p) := ⟨fun x ↦ nakanoSeqNorm p x⟩
+
 theorem norm_def (x : NakanoSeq p) : ‖x‖ = nakanoSeqNorm p x := rfl
 
 instance instNormedAddCommGroup : NormedAddCommGroup (NakanoSeq p) :=
@@ -809,22 +847,33 @@ instance instNormedSpace : NormedSpace ℝ (NakanoSeq p) where
       ENNReal.toReal_mul, toReal_eNorm]
 
 instance instLE : LE (NakanoSeq p) := ⟨fun x y ↦ ∀ n, x n ≤ y n⟩
+
 instance instLT : LT (NakanoSeq p) :=
   ⟨fun x y ↦ (∀ n, x n ≤ y n) ∧ ¬ ∀ n, y n ≤ x n⟩
+
 instance instMax : Max (NakanoSeq p) :=
   ⟨fun x y ↦ ⟨x ⊔ y, x.memNakanoSeq'.sup y.memNakanoSeq'⟩⟩
+
 instance instMin : Min (NakanoSeq p) :=
   ⟨fun x y ↦ ⟨x ⊓ y, x.memNakanoSeq'.inf y.memNakanoSeq'⟩⟩
+
 @[simp, grind =] theorem coe_sup (x y : NakanoSeq p) (n : ℕ) : (x ⊔ y) n = max (x n) (y n) := rfl
+
 @[simp, grind =] theorem coe_inf (x y : NakanoSeq p) (n : ℕ) : (x ⊓ y) n = min (x n) (y n) := rfl
+
 theorem le_def {x y : NakanoSeq p} : x ≤ y ↔ ∀ n, x n ≤ y n := Iff.rfl
+
 instance instLattice : Lattice (NakanoSeq p) :=
   DFunLike.coe_injective.lattice DFunLike.coe .rfl .rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 @[simp, grind =] theorem coe_abs (x : NakanoSeq p) (n : ℕ) : |x| n = |x n| := rfl
+
 instance instIsOrderedAddMonoid : IsOrderedAddMonoid (NakanoSeq p) where
   add_le_add_left _ _ h c n := add_le_add_left (h n) (c n)
+
 instance instPosSMulMono : PosSMulMono ℝ (NakanoSeq p) where
   smul_le_smul_of_nonneg_left _ hc _ _ h n := mul_le_mul_of_nonneg_left (h n) hc
+
 instance instHasSolidNorm : HasSolidNorm (NakanoSeq p) where
   solid x y hxy := by
     simp only [norm_def, nakanoSeqNorm_eq_variableLpNorm_count, varLpNorm_def]
@@ -856,10 +905,12 @@ def countEquivNakanoSeq (p : ℕ → ℝ) [IsExponent p] :
 
 @[simp, grind =] theorem countEquivNakanoSeq_apply (p : ℕ → ℝ) [IsExponent p]
     (u : VariableExponentLp p Measure.count) (n : ℕ) : countEquivNakanoSeq p u n = u n := by rfl
+
 @[simp, grind =] theorem coe_countEquivNakanoSeq_symm_apply (p : ℕ → ℝ) [IsExponent p]
     (x : NakanoSeq p) (n : ℕ) : ((countEquivNakanoSeq p).symm x : ℕ → ℝ) n = x n :=
   Measure.ae_count_iff.mp (coeFn_toVariableExponentLp ((memNakanoSeq_iff_memVariableLp_count p x).mp
     x.memNakanoSeq')) n
+
 @[simp, grind =] theorem countEquivNakanoSeq_le_iff {p : ℕ → ℝ} [IsExponent p]
     {u v : VariableExponentLp p Measure.count} :
     countEquivNakanoSeq p u ≤ countEquivNakanoSeq p v ↔ u ≤ v :=
@@ -885,7 +936,9 @@ variable {p : ℕ → ℝ} [IsExponent p]
 
 @[simp, grind =] theorem single_apply (n k : ℕ) :
     single p n k = if k = n then 1 else 0 := by rfl
+
 theorem single_apply_self (n : ℕ) : single p n n = 1 := by simp
+
 theorem single_apply_of_ne {n k : ℕ} (hk : k ≠ n) : single p n k = 0 := by simp [hk]
 
 /-- Every canonical coordinate unit vector `NakanoSeq.single p n` has exact Luxemburg norm `1`. -/

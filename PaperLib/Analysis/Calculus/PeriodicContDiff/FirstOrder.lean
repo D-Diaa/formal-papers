@@ -393,23 +393,37 @@ section AlgSimp
 variable (u v : PeriodicC1Space T E) (c t : ℝ) (n : ℕ) (m : ℤ)
 
 @[simp] theorem toC0_zero : (0 : PeriodicC1Space T E).toC0 = 0 := rfl
+
 @[simp] theorem toC0_add : (u + v).toC0 = u.toC0 + v.toC0 := rfl
+
 @[simp] theorem toC0_neg : (-u).toC0 = -u.toC0 := rfl
+
 @[simp] theorem toC0_sub : (u - v).toC0 = u.toC0 - v.toC0 := rfl
+
 @[simp] theorem toC0_smul : (c • u).toC0 = c • u.toC0 := rfl
+
 @[simp] theorem toC0_nsmul : (n • u).toC0 = n • u.toC0 := rfl
+
 @[simp] theorem toC0_zsmul : (m • u).toC0 = m • u.toC0 := rfl
 
 @[simp] theorem derivC0_zero : (0 : PeriodicC1Space T E).derivC0 = 0 := rfl
+
 @[simp] theorem derivC0_add : (u + v).derivC0 = u.derivC0 + v.derivC0 := rfl
+
 @[simp] theorem derivC0_neg : (-u).derivC0 = -u.derivC0 := rfl
+
 @[simp] theorem derivC0_sub : (u - v).derivC0 = u.derivC0 - v.derivC0 := rfl
+
 @[simp] theorem derivC0_smul : (c • u).derivC0 = c • u.derivC0 := rfl
 
 @[simp, grind =] theorem zero_apply : (0 : PeriodicC1Space T E) t = 0 := rfl
+
 @[simp, grind =] theorem add_apply : (u + v) t = u t + v t := rfl
+
 @[simp, grind =] theorem neg_apply : (-u) t = -u t := rfl
+
 @[simp, grind =] theorem sub_apply : (u - v) t = u t - v t := rfl
+
 @[simp, grind =] theorem smul_apply : (c • u) t = c • u t := rfl
 
 end AlgSimp
@@ -594,9 +608,12 @@ theorem derivC0_const (a : E) : (const (T := T) a).derivC0 = 0 := by rfl
 theorem norm_const (a : E) : ‖const (T := T) a‖ = ‖a‖ := by simp [norm_def]
 
 @[simp] theorem const_zero : const (T := T) (0 : E) = 0 := ext fun _ ↦ by simp
+
 @[simp] theorem const_neg (a : E) : const (T := T) (-a) = -const a := ext fun _ ↦ by simp
+
 @[simp] theorem const_add (a b : E) :
     const (T := T) (a + b) = const a + const b := ext fun _ ↦ by simp
+
 @[simp] theorem const_smul (c : ℝ) (a : E) :
     const (T := T) (c • a) = c • const a := ext fun _ ↦ by simp
 

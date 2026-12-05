@@ -37,6 +37,7 @@ namespace CategoryTheory
 /-- Every division ring `K` viewed as `ModuleCat.of K K` is simple in `ModuleCat.{v} K`. -/
 instance instSimpleModuleCatSelf (K : Type v) [DivisionRing K] : Simple (ModuleCat.of K K) :=
   inferInstance
+
 /-- For any simple `S : A`, `S[0]` is simple in the canonical heart of `DerivedCategory A`. -/
 theorem simple_derivedCategory_heart_singleFunctor_zero {A : Type u} [Category.{v} A] [Abelian A]
     [HasDerivedCategory.{w} A] (S : A) [Simple S] :
@@ -59,6 +60,7 @@ variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasShift C
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [IsTriangulated C]
 private def subHomEquiv {D : Type*} [Category* D] (P : ObjectProperty D) (X Y : P.FullSubcategory) :
     (X ⟶ Y) ≃ (X.obj ⟶ Y.obj) := ⟨(·.hom), ObjectProperty.homMk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private noncomputable def homEquivH0LE (t : TStructure C) (X : C) [t.IsLE X 0]
     (G : t.heart.FullSubcategory) : (t.heartCohomology₀.obj X ⟶ G) ≃ (X ⟶ G.obj) where
   toFun φ := inv ((t.truncLEι 0).app X) ≫ (t.truncGEπ 0).app ((t.truncLE 0).obj X) ≫ φ.hom
@@ -73,6 +75,7 @@ private noncomputable def homEquivH0LE (t : TStructure C) (X : C) [t.IsLE X 0]
     have : t.IsGE G.obj 0 := ((t.mem_heart_iff G.obj).mp G.2).2
     change inv ((t.truncLEι 0).app X) ≫ (t.truncGEπ 0).app _ ≫ t.descTruncGE _ 0 = ψ
     rw [t.π_descTruncGE, IsIso.inv_hom_id_assoc]
+
 private lemma homEquivH0LE_nat_left (t : TStructure C) {X₁ X₂ : C} [t.IsLE X₁ 0] [t.IsLE X₂ 0]
     (u : X₁ ⟶ X₂) (G : t.heart.FullSubcategory) (φ : t.heartCohomology₀.obj X₂ ⟶ G) :
     homEquivH0LE t X₁ G (t.heartCohomology₀.map u ≫ φ) = u ≫ homEquivH0LE t X₂ G φ := by
@@ -86,11 +89,13 @@ private lemma homEquivH0LE_nat_left (t : TStructure C) {X₁ X₂ : C} [t.IsLE X
       = ((t.truncLE 0).map u ≫ (t.truncLEι 0).app X₂) ≫ inv ((t.truncLEι 0).app X₂) ≫
           (t.truncGEπ 0).app _ ≫ φh := by rw [assoc, assoc, IsIso.hom_inv_id_assoc]
     _ = _ := by rw [hL, assoc]
+
 private lemma homEquivH0LE_nat_right (t : TStructure C) (X : C) [t.IsLE X 0]
     {G₁ G₂ : t.heart.FullSubcategory} (φ : t.heartCohomology₀.obj X ⟶ G₁) (v : G₁ ⟶ G₂) :
     homEquivH0LE t X G₂ (φ ≫ v) = homEquivH0LE t X G₁ φ ≫ v.hom := by
   let φh : (t.truncGE 0).obj ((t.truncLE 0).obj X) ⟶ G₁.obj := φ.hom
   change inv ((t.truncLEι 0).app X) ≫ _ ≫ (φh ≫ v.hom) = (_ ≫ _ ≫ φh) ≫ v.hom; rw [assoc, assoc]
+
 private noncomputable def homEquivH0GE (t : TStructure C) (G : t.heart.FullSubcategory) (Y : C)
     [t.IsGE Y 0] : (G ⟶ t.heartCohomology₀.obj Y) ≃ (G.obj ⟶ Y) where
   toFun φ := let φh : G.obj ⟶ (t.truncGE 0).obj ((t.truncLE 0).obj Y) := φ.hom
@@ -107,11 +112,13 @@ private noncomputable def homEquivH0GE (t : TStructure C) (G : t.heart.FullSubca
     have : t.IsLE G.obj 0 := ((t.mem_heart_iff G.obj).mp G.2).1
     change (t.liftTruncLE ψ 0 ≫ _) ≫ inv ((t.truncGEπ 0).app _) ≫ (t.truncLEι 0).app Y = ψ
     rw [assoc, IsIso.hom_inv_id_assoc, t.liftTruncLE_ι]
+
 private lemma homEquivH0GE_nat_left (t : TStructure C) {G₁ G₂ : t.heart.FullSubcategory}
     (u : G₁ ⟶ G₂) (Y : C) [t.IsGE Y 0] (φ : G₂ ⟶ t.heartCohomology₀.obj Y) :
     homEquivH0GE t G₁ Y (u ≫ φ) = u.hom ≫ homEquivH0GE t G₂ Y φ := by
   let φh : G₂.obj ⟶ (t.truncGE 0).obj ((t.truncLE 0).obj Y) := φ.hom
   change (u.hom ≫ φh) ≫ _ ≫ _ = u.hom ≫ φh ≫ _ ≫ _; rw [assoc]
+
 private lemma homEquivH0GE_nat_right (t : TStructure C) (G : t.heart.FullSubcategory) {Y₁ Y₂ : C}
     [t.IsGE Y₁ 0] [t.IsGE Y₂ 0] (φ : G ⟶ t.heartCohomology₀.obj Y₁) (v : Y₁ ⟶ Y₂) :
     homEquivH0GE t G Y₂ (φ ≫ t.heartCohomology₀.map v) = homEquivH0GE t G Y₁ φ ≫ v := by
@@ -123,6 +130,7 @@ private lemma homEquivH0GE_nat_right (t : TStructure C) (G : t.heart.FullSubcate
   rw [assoc, ← IsIso.inv_hom_id_assoc ((t.truncGEπ 0).app ((t.truncLE 0).obj Y₁))
       ((t.truncGE 0).map _ ≫ _), ← assoc ((t.truncGEπ 0).app _), hπ,
     assoc ((t.truncLE 0).map v), IsIso.hom_inv_id_assoc, hL, assoc, assoc]
+
 private lemma heartCohomology₀_pentagon (t : TStructure C) {X Y : C} [t.IsLE X 0] [t.IsGE Y 0]
     (f : X ⟶ Y) : inv ((t.truncLEι 0).app X) ≫ (t.truncGEπ 0).app ((t.truncLE 0).obj X) ≫
       (t.truncGE 0).map ((t.truncLE 0).map f) ≫
@@ -149,12 +157,15 @@ variable {D_Z : Type u₁} {D_X : Type u₂} {D_U : Type u₃} [Category.{v₁} 
     have hnat := R.adjJStarJLowerStar.counit.naturality f; dsimp at hnat
     rw [← cancel_mono (R.adjJStarJLowerStar.counit.app B₂), assoc, assoc, hnat,
       IsIso.inv_hom_id_assoc, IsIso.inv_hom_id, comp_id]
+
 /-- Unfolding identity for `R.jShriekToJLowerStar`. -/
 lemma jShriekToJLowerStar_def : R.jShriekToJLowerStar = ⟨fun B ↦ (R.adjJShriekJStar.homEquiv B
     _).symm (inv (R.adjJStarJLowerStar.counit.app B)), R.jShriekToJLowerStar.naturality⟩ := rfl
+
 /-- Component formula for `R.jShriekToJLowerStar.app B`. -/
 @[grind =] lemma jShriekToJLowerStar_app (B : D_U) : R.jShriekToJLowerStar.app B =
     (R.adjJShriekJStar.homEquiv B _).symm (inv (R.adjJStarJLowerStar.counit.app B)) := rfl
+
 /-- Applying `j^*` to `R.jShriekToJLowerStar.app B` factors as `(η_B)⁻¹ ≫ (ε_B)⁻¹`. -/
 @[simp, grind =] lemma jStar_map_jShriekToJLowerStar_app (B : D_U) :
     R.jStar.map (R.jShriekToJLowerStar.app B) =
@@ -162,6 +173,7 @@ lemma jShriekToJLowerStar_def : R.jShriekToJLowerStar = ⟨fun B ↦ (R.adjJShri
   rw [jShriekToJLowerStar_app, ← cancel_epi (R.adjJShriekJStar.unit.app B), IsIso.hom_inv_id_assoc]
   have h := (R.adjJShriekJStar.homEquiv B (R.jLowerStar.obj B)).apply_symm_apply
     (inv (R.adjJStarJLowerStar.counit.app B)); rwa [Adjunction.homEquiv_unit] at h
+
 /-- Open restriction carries every component of `R.jShriekToJLowerStar` to an isomorphism. -/
 instance instIsIsoJStarMapJShriekToJLowerStarApp (B : D_U) :
     IsIso (R.jStar.map (R.jShriekToJLowerStar.app B)) := by
@@ -172,88 +184,111 @@ variable [_root_.CategoryTheory.IsTriangulated D_X] (t_Z : TStructure D_Z) (t_U 
 @[expose] noncomputable def jStarHeart :
     (R.gluedTStructure t_Z t_U).heart.FullSubcategory ⥤ t_U.heart.FullSubcategory :=
   R.jStar.mapHeart (R.gluedTStructure t_Z t_U) t_U deriving Functor.Additive
+
 /-- Unfolding identity for `R.jStarHeart t_Z t_U`. -/
 lemma jStarHeart_def :
     R.jStarHeart t_Z t_U = R.jStar.mapHeart (R.gluedTStructure t_Z t_U) t_U := rfl
+
 /-- Underlying object of `(R.jStarHeart t_Z t_U).obj G`. -/
 @[simp, grind =] lemma jStarHeart_obj_obj (G : (R.gluedTStructure t_Z t_U).heart.FullSubcategory) :
     ((R.jStarHeart t_Z t_U).obj G).obj = R.jStar.obj G.obj := rfl
+
 /-- Underlying morphism of `(R.jStarHeart t_Z t_U).map f`. -/
 @[simp, grind =] lemma jStarHeart_map_hom
     {G₁ G₂ : (R.gluedTStructure t_Z t_U).heart.FullSubcategory} (f : G₁ ⟶ G₂) :
     ((R.jStarHeart t_Z t_U).map f).hom = R.jStar.map f.hom := rfl
+
 /-- Exact closed-pushforward functor `i_{* ♡}` induced by `i_*` into the glued heart. -/
 @[expose] noncomputable def iLowerStarHeart :
     t_Z.heart.FullSubcategory ⥤ (R.gluedTStructure t_Z t_U).heart.FullSubcategory :=
   R.iLowerStar.mapHeart t_Z (R.gluedTStructure t_Z t_U) deriving Functor.Additive
+
 /-- Unfolding identity for `R.iLowerStarHeart t_Z t_U`. -/
 lemma iLowerStarHeart_def :
     R.iLowerStarHeart t_Z t_U = R.iLowerStar.mapHeart t_Z (R.gluedTStructure t_Z t_U) := rfl
+
 /-- Underlying object of `(R.iLowerStarHeart t_Z t_U).obj A`. -/
 @[simp, grind =] lemma iLowerStarHeart_obj_obj (A : t_Z.heart.FullSubcategory) :
     ((R.iLowerStarHeart t_Z t_U).obj A).obj = R.iLowerStar.obj A.obj := rfl
+
 /-- Underlying morphism of `(R.iLowerStarHeart t_Z t_U).map f`. -/
 @[simp, grind =] lemma iLowerStarHeart_map_hom {A₁ A₂ : t_Z.heart.FullSubcategory} (f : A₁ ⟶ A₂) :
     ((R.iLowerStarHeart t_Z t_U).map f).hom = R.iLowerStar.map f.hom := rfl
+
 /-- Closed pushforward `R.iLowerStarHeart t_Z t_U` on hearts is faithful. -/
 instance instFaithfulILowerStarHeart : (R.iLowerStarHeart t_Z t_U).Faithful where
   map_injective {_ _ _ _} h := ObjectProperty.hom_ext _ <|
     R.iLowerStar.map_injective (by simpa [iLowerStarHeart_map_hom] using congrArg (·.hom) h)
+
 /-- Closed pushforward `R.iLowerStarHeart t_Z t_U` on hearts is full. -/
 instance instFullILowerStarHeart : (R.iLowerStarHeart t_Z t_U).Full where
   map_surjective g := ⟨ObjectProperty.homMk (R.iLowerStar.preimage g.hom),
     ObjectProperty.hom_ext _ (R.iLowerStar.map_preimage g.hom)⟩
+
 /-- Open restriction `R.jStarHeart` vanishes on every closed pushforward `R.iLowerStarHeart A`. -/
 theorem isZero_jStarHeart_iLowerStarHeart (A : t_Z.heart.FullSubcategory) :
     IsZero ((R.jStarHeart t_Z t_U).obj ((R.iLowerStarHeart t_Z t_U).obj A)) :=
   IsZero.of_full_of_faithful_of_isZero t_U.heart.ι _ (R.isZero_jStar_iLowerStar A.obj)
+
 /-- Heart standard extension functor `^p j_! = H^0_{t_X} ∘ j_! ∘ ι_U`. -/
 @[expose] noncomputable def heartJShriek :
     t_U.heart.FullSubcategory ⥤ (R.gluedTStructure t_Z t_U).heart.FullSubcategory :=
   t_U.heart.ι ⋙ R.jShriek ⋙ (R.gluedTStructure t_Z t_U).heartCohomology₀ deriving Functor.Additive
+
 /-- Unfolding identity for `R.heartJShriek t_Z t_U`. -/
 lemma heartJShriek_def : R.heartJShriek t_Z t_U =
     t_U.heart.ι ⋙ R.jShriek ⋙ (R.gluedTStructure t_Z t_U).heartCohomology₀ := rfl
+
 /-- Object action of `R.heartJShriek t_Z t_U`. -/
 @[simp, grind =] lemma heartJShriek_obj (F : t_U.heart.FullSubcategory) :
     (R.heartJShriek t_Z t_U).obj F =
       (R.gluedTStructure t_Z t_U).heartCohomology₀.obj (R.jShriek.obj F.obj) := rfl
+
 /-- Morphism action of `R.heartJShriek t_Z t_U`. -/
 @[simp, grind =] lemma heartJShriek_map {F₁ F₂ : t_U.heart.FullSubcategory} (f : F₁ ⟶ F₂) :
     (R.heartJShriek t_Z t_U).map f =
       (R.gluedTStructure t_Z t_U).heartCohomology₀.map (R.jShriek.map f.hom) := rfl
+
 /-- Heart costandard extension functor `^p j_* = H^0_{t_X} ∘ j_* ∘ ι_U`. -/
 @[expose] noncomputable def heartJLowerStar :
     t_U.heart.FullSubcategory ⥤ (R.gluedTStructure t_Z t_U).heart.FullSubcategory :=
   t_U.heart.ι ⋙ R.jLowerStar ⋙ (R.gluedTStructure t_Z t_U).heartCohomology₀
   deriving Functor.Additive
+
 /-- Unfolding identity for `R.heartJLowerStar t_Z t_U`. -/
 lemma heartJLowerStar_def : R.heartJLowerStar t_Z t_U =
     t_U.heart.ι ⋙ R.jLowerStar ⋙ (R.gluedTStructure t_Z t_U).heartCohomology₀ := rfl
+
 /-- Object action of `R.heartJLowerStar t_Z t_U`. -/
 @[simp, grind =] lemma heartJLowerStar_obj (F : t_U.heart.FullSubcategory) :
     (R.heartJLowerStar t_Z t_U).obj F =
       (R.gluedTStructure t_Z t_U).heartCohomology₀.obj (R.jLowerStar.obj F.obj) := rfl
+
 /-- Morphism action of `R.heartJLowerStar t_Z t_U`. -/
 @[simp, grind =] lemma heartJLowerStar_map {F₁ F₂ : t_U.heart.FullSubcategory} (f : F₁ ⟶ F₂) :
     (R.heartJLowerStar t_Z t_U).map f =
       (R.gluedTStructure t_Z t_U).heartCohomology₀.map (R.jLowerStar.map f.hom) := rfl
+
 /-- Canonical standard-to-costandard natural transformation `γ : ^p j_! ⟹ ^p j_*`. -/
 @[expose] noncomputable def heartStdToCostd : R.heartJShriek t_Z t_U ⟶ R.heartJLowerStar t_Z t_U :=
   Functor.whiskerLeft t_U.heart.ι
     (Functor.whiskerRight R.jShriekToJLowerStar (R.gluedTStructure t_Z t_U).heartCohomology₀)
+
 /-- Unfolding identity for `R.heartStdToCostd t_Z t_U`. -/
 lemma heartStdToCostd_def : R.heartStdToCostd t_Z t_U = Functor.whiskerLeft t_U.heart.ι
     (Functor.whiskerRight R.jShriekToJLowerStar (R.gluedTStructure t_Z t_U).heartCohomology₀) := rfl
+
 /-- Component formula for `(R.heartStdToCostd t_Z t_U).app F`. -/
 @[simp, grind =] lemma heartStdToCostd_app (F : t_U.heart.FullSubcategory) :
     (R.heartStdToCostd t_Z t_U).app F =
       (R.gluedTStructure t_Z t_U).heartCohomology₀.map (R.jShriekToJLowerStar.app F.obj) := rfl
+
 private noncomputable abbrev stdToCostdArr {F₁ F₂ : t_U.heart.FullSubcategory} (f : F₁ ⟶ F₂) :
     Arrow.mk ((R.heartStdToCostd t_Z t_U).app F₁) ⟶ Arrow.mk ((R.heartStdToCostd t_Z t_U).app F₂) :=
   Arrow.homMk (f := Arrow.mk ((R.heartStdToCostd t_Z t_U).app F₁))
     (g := Arrow.mk ((R.heartStdToCostd t_Z t_U).app F₂)) ((R.heartJShriek t_Z t_U).map f)
     ((R.heartJLowerStar t_Z t_U).map f) ((R.heartStdToCostd t_Z t_U).naturality f)
+
 /-- The Beilinson–Bernstein–Deligne–Gabber intermediate extension functor `j_{!*}`. -/
 @[expose] noncomputable def intermediateExtension :
     t_U.heart.FullSubcategory ⥤ (R.gluedTStructure t_Z t_U).heart.FullSubcategory where
@@ -269,16 +304,19 @@ private noncomputable abbrev stdToCostdArr {F₁ F₂ : t_U.heart.FullSubcategor
     have h : stdToCostdArr R t_Z t_U (f ≫ g) =
         stdToCostdArr R t_Z t_U f ≫ stdToCostdArr R t_Z t_U g := by ext <;> simp [stdToCostdArr]
     change image.map (stdToCostdArr R t_Z t_U (f ≫ g)) = _; rw [h, image.map_comp]
+
 /-- Unfolding identity for `R.intermediateExtension t_Z t_U`. -/
 lemma intermediateExtension_def : R.intermediateExtension t_Z t_U =
     { obj := fun F ↦ image ((R.heartStdToCostd t_Z t_U).app F)
       map := (R.intermediateExtension t_Z t_U).map
       map_id := (R.intermediateExtension t_Z t_U).map_id
       map_comp := (R.intermediateExtension t_Z t_U).map_comp } := rfl
+
 /-- Object action of `R.intermediateExtension t_Z t_U` as
 `image ((R.heartStdToCostd t_Z t_U).app F)`. -/
 @[grind =] lemma intermediateExtension_obj (F : t_U.heart.FullSubcategory) :
     (R.intermediateExtension t_Z t_U).obj F = image ((R.heartStdToCostd t_Z t_U).app F) := rfl
+
 /-- Canonical quotient natural transformation `π : ^p j_! ⟹ j_{!*}`. -/
 @[expose] noncomputable def intermediateExtensionπ :
     R.heartJShriek t_Z t_U ⟶ R.intermediateExtension t_Z t_U where
@@ -287,17 +325,21 @@ lemma intermediateExtension_def : R.intermediateExtension t_Z t_U =
     (Arrow.homMk (f := Arrow.mk ((R.heartStdToCostd t_Z t_U).app F₁))
       (g := Arrow.mk ((R.heartStdToCostd t_Z t_U).app F₂)) ((R.heartJShriek t_Z t_U).map f)
       ((R.heartJLowerStar t_Z t_U).map f) ((R.heartStdToCostd t_Z t_U).naturality f))).symm
+
 /-- Unfolding identity for `R.intermediateExtensionπ t_Z t_U`. -/
 lemma intermediateExtensionπ_def : R.intermediateExtensionπ t_Z t_U = ⟨fun F ↦ factorThruImage
     ((R.heartStdToCostd t_Z t_U).app F), (R.intermediateExtensionπ t_Z t_U).naturality⟩ := rfl
+
 /-- Component formula for `(R.intermediateExtensionπ t_Z t_U).app F`. -/
 @[grind =] lemma intermediateExtensionπ_app (F : t_U.heart.FullSubcategory) :
     (R.intermediateExtensionπ t_Z t_U).app F =
       factorThruImage ((R.heartStdToCostd t_Z t_U).app F) := rfl
+
 /-- Every component `π_F : ^p j_! F ⟶ j_{!*} F` is an epimorphism. -/
 instance instEpiIntermediateExtensionπApp (F : t_U.heart.FullSubcategory) :
     Epi ((R.intermediateExtensionπ t_Z t_U).app F) :=
   inferInstanceAs (Epi (factorThruImage ((R.heartStdToCostd t_Z t_U).app F)))
+
 /-- Canonical subobject natural transformation `ι : j_{!*} ⟹ ^p j_*`. -/
 @[expose] noncomputable def intermediateExtensionι :
     R.intermediateExtension t_Z t_U ⟶ R.heartJLowerStar t_Z t_U where
@@ -306,42 +348,51 @@ instance instEpiIntermediateExtensionπApp (F : t_U.heart.FullSubcategory) :
     (Arrow.homMk (f := Arrow.mk ((R.heartStdToCostd t_Z t_U).app F₁))
       (g := Arrow.mk ((R.heartStdToCostd t_Z t_U).app F₂)) ((R.heartJShriek t_Z t_U).map f)
       ((R.heartJLowerStar t_Z t_U).map f) ((R.heartStdToCostd t_Z t_U).naturality f))
+
 /-- Unfolding identity for `R.intermediateExtensionι t_Z t_U`. -/
 lemma intermediateExtensionι_def : R.intermediateExtensionι t_Z t_U = ⟨fun F ↦ image.ι
     ((R.heartStdToCostd t_Z t_U).app F), (R.intermediateExtensionι t_Z t_U).naturality⟩ := rfl
+
 /-- Component formula for `(R.intermediateExtensionι t_Z t_U).app F`. -/
 @[grind =] lemma intermediateExtensionι_app (F : t_U.heart.FullSubcategory) :
     (R.intermediateExtensionι t_Z t_U).app F = image.ι ((R.heartStdToCostd t_Z t_U).app F) := rfl
+
 /-- Every component `ι_F : j_{!*} F ⟶ ^p j_* F` is a monomorphism. -/
 instance instMonoIntermediateExtensionιApp (F : t_U.heart.FullSubcategory) :
     Mono ((R.intermediateExtensionι t_Z t_U).app F) :=
   inferInstanceAs (Mono (image.ι ((R.heartStdToCostd t_Z t_U).app F)))
+
 /-- Canonical epic–monic factorization `π_F ≫ ι_F = γ_F` through `j_{!*} F`. -/
 @[reassoc (attr := simp)] theorem intermediateExtension_fac (F : t_U.heart.FullSubcategory) :
     (R.intermediateExtensionπ t_Z t_U).app F ≫ (R.intermediateExtensionι t_Z t_U).app F =
       (R.heartStdToCostd t_Z t_U).app F := image.fac ((R.heartStdToCostd t_Z t_U).app F)
+
 /-- Naturality of `ι : j_{!*} ⟹ ^p j_*` on morphisms. -/
 @[reassoc (attr := simp)] theorem intermediateExtension_map_comp_ι
     {F₁ F₂ : t_U.heart.FullSubcategory} (f : F₁ ⟶ F₂) :
     (R.intermediateExtension t_Z t_U).map f ≫ (R.intermediateExtensionι t_Z t_U).app F₂ =
       (R.intermediateExtensionι t_Z t_U).app F₁ ≫ (R.heartJLowerStar t_Z t_U).map f :=
   (R.intermediateExtensionι t_Z t_U).naturality f
+
 /-- Naturality of `π : ^p j_! ⟹ j_{!*}` on morphisms. -/
 @[reassoc (attr := simp)] theorem π_comp_intermediateExtension_map
     {F₁ F₂ : t_U.heart.FullSubcategory} (f : F₁ ⟶ F₂) :
     (R.intermediateExtensionπ t_Z t_U).app F₁ ≫ (R.intermediateExtension t_Z t_U).map f =
       (R.heartJShriek t_Z t_U).map f ≫ (R.intermediateExtensionπ t_Z t_U).app F₂ :=
   ((R.intermediateExtensionπ t_Z t_U).naturality f).symm
+
 /-- The intermediate extension functor `j_{!*}` sends zero objects to zero objects. -/
 theorem isZero_intermediateExtension_of_isZero {F : t_U.heart.FullSubcategory} (hF : IsZero F) :
     IsZero ((R.intermediateExtension t_Z t_U).obj F) := by
   rw [IsZero.iff_id_eq_zero, ← cancel_mono ((R.intermediateExtensionι t_Z t_U).app F), id_comp,
     zero_comp]; exact ((R.heartJLowerStar t_Z t_U).map_isZero hF).eq_of_tgt _ _
+
 /-- The intermediate extension functor `j_{!*}` preserves zero morphisms. -/
 instance instPreservesZeroMorphismsIntermediateExtension :
     (R.intermediateExtension t_Z t_U).PreservesZeroMorphisms where
   map_zero _ F₂ := by rw [← cancel_mono ((R.intermediateExtensionι t_Z t_U).app F₂),
       intermediateExtension_map_comp_ι, Functor.map_zero, comp_zero, zero_comp]
+
 /-- Left heart adjunction `^p j_! ⊣ j^*_♡`. -/
 noncomputable def adjHeartJShriekJStarHeart : R.heartJShriek t_Z t_U ⊣ R.jStarHeart t_Z t_U :=
   let t_X := R.gluedTStructure t_Z t_U
@@ -370,6 +421,7 @@ noncomputable def adjHeartJShriekJStarHeart : R.heartJShriek t_Z t_U ⊣ R.jStar
         change R.adjJShriekJStar.homEquiv F.obj G₂.obj (homEquivH0LE t_X _ G₂ (f' ≫ g)) =
           R.adjJShriekJStar.homEquiv F.obj G₁.obj (homEquivH0LE t_X _ G₁ f') ≫ R.jStar.map g.hom
         rw [homEquivH0LE_nat_right, R.adjJShriekJStar.homEquiv_naturality_right] }
+
 /-- Right heart adjunction `j^*_♡ ⊣ ^p j_*`. -/
 noncomputable def adjJStarHeartHeartJLowerStar : R.jStarHeart t_Z t_U ⊣ R.heartJLowerStar t_Z t_U :=
   let t_X := R.gluedTStructure t_Z t_U
@@ -399,26 +451,31 @@ noncomputable def adjJStarHeartHeartJLowerStar : R.jStarHeart t_Z t_U ⊣ R.hear
             t_X.heartCohomology₀.map (R.jLowerStar.map g.hom))
         rw [homEquivH0GE_nat_right, e₁.apply_symm_apply, e₂.apply_symm_apply]
         exact R.adjJStarJLowerStar.homEquiv_naturality_right f.hom g.hom }
+
 /-- Heart standard extensions have no non-zero morphisms to closed pushforwards. -/
 theorem hom_heartJShriek_iLowerStarHeart_eq_zero (F : t_U.heart.FullSubcategory) (A)
     (f : (R.heartJShriek t_Z t_U).obj F ⟶ (R.iLowerStarHeart t_Z t_U).obj A) : f = 0 :=
   ((R.adjHeartJShriekJStarHeart t_Z t_U).homEquiv F _).injective
     ((R.isZero_jStarHeart_iLowerStarHeart t_Z t_U A).eq_of_tgt _ _)
+
 /-- Closed pushforwards have no non-zero morphisms to heart costandard extensions. -/
 theorem hom_iLowerStarHeart_heartJLowerStar_eq_zero (A : t_Z.heart.FullSubcategory) (F)
     (f : (R.iLowerStarHeart t_Z t_U).obj A ⟶ (R.heartJLowerStar t_Z t_U).obj F) : f = 0 :=
   ((R.adjJStarHeartHeartJLowerStar t_Z t_U).homEquiv _ F).symm.injective
     ((R.isZero_jStarHeart_iLowerStarHeart t_Z t_U A).eq_of_src _ _)
+
 /-- Intermediate extensions have no non-zero morphisms to closed pushforwards. -/
 theorem hom_intermediateExtension_iLowerStarHeart_eq_zero (F : t_U.heart.FullSubcategory) (A)
     (f : (R.intermediateExtension t_Z t_U).obj F ⟶ (R.iLowerStarHeart t_Z t_U).obj A) : f = 0 := by
   rw [← cancel_epi ((R.intermediateExtensionπ t_Z t_U).app F), comp_zero]
   exact R.hom_heartJShriek_iLowerStarHeart_eq_zero t_Z t_U F A _
+
 /-- Closed pushforwards have no non-zero morphisms to intermediate extensions. -/
 theorem hom_iLowerStarHeart_intermediateExtension_eq_zero (A : t_Z.heart.FullSubcategory) (F)
     (f : (R.iLowerStarHeart t_Z t_U).obj A ⟶ (R.intermediateExtension t_Z t_U).obj F) : f = 0 := by
   rw [← cancel_mono ((R.intermediateExtensionι t_Z t_U).app F), zero_comp]
   exact R.hom_iLowerStarHeart_heartJLowerStar_eq_zero t_Z t_U A F _
+
 /-- The intermediate extension functor `j_{!*}` preserves monomorphisms. -/
 instance instPreservesMonomorphismsIntermediateExtension :
     (R.intermediateExtension t_Z t_U).PreservesMonomorphisms where
@@ -431,6 +488,7 @@ instance instPreservesMonomorphismsIntermediateExtension :
         (R.intermediateExtensionι t_Z t_U).app F₂) := by
       rw [R.intermediateExtension_map_comp_ι t_Z t_U f]; exact mono_comp _ _
     exact mono_of_mono _ ((R.intermediateExtensionι t_Z t_U).app F₂)
+
 /-- The intermediate extension functor `j_{!*}` preserves epimorphisms. -/
 instance instPreservesEpimorphismsIntermediateExtension :
     (R.intermediateExtension t_Z t_U).PreservesEpimorphisms where
@@ -442,18 +500,22 @@ instance instPreservesEpimorphismsIntermediateExtension :
         (R.intermediateExtension t_Z t_U).map f) := by
       rw [R.π_comp_intermediateExtension_map t_Z t_U f]; exact epi_comp _ _
     exact epi_of_epi ((R.intermediateExtensionπ t_Z t_U).app F₁) _
+
 /-- Predicate expressing that `G` in the glued heart satisfies both Goresky–MacPherson bounds. -/
 @[expose] def HasICStalkCostalkBounds
     (G : (R.gluedTStructure t_Z t_U).heart.FullSubcategory) : Prop :=
   t_Z.IsLE (R.iStar.obj G.obj) (-1) ∧ t_Z.IsGE (R.iShriek.obj G.obj) 1
+
 /-- Unfolding identity for `R.HasICStalkCostalkBounds t_Z t_U`. -/
 lemma hasICStalkCostalkBounds_def (G : (R.gluedTStructure t_Z t_U).heart.FullSubcategory) :
     R.HasICStalkCostalkBounds t_Z t_U G =
       (t_Z.IsLE (R.iStar.obj G.obj) (-1) ∧ t_Z.IsGE (R.iShriek.obj G.obj) 1) := rfl
+
 /-- Definitional characterization of `R.HasICStalkCostalkBounds t_Z t_U G`. -/
 @[simp, grind =] lemma hasICStalkCostalkBounds_iff
     (G : (R.gluedTStructure t_Z t_U).heart.FullSubcategory) : R.HasICStalkCostalkBounds t_Z t_U G ↔
       t_Z.IsLE (R.iStar.obj G.obj) (-1) ∧ t_Z.IsGE (R.iShriek.obj G.obj) 1 := Iff.rfl
+
 /-- Isomorphism invariance of `R.HasICStalkCostalkBounds t_Z t_U` in the glued heart. -/
 theorem hasICStalkCostalkBounds_iff_of_iso
     {G₁ G₂ : (R.gluedTStructure t_Z t_U).heart.FullSubcategory} (e : G₁ ≅ G₂) :
@@ -463,6 +525,7 @@ theorem hasICStalkCostalkBounds_iff_of_iso
       t_Z.isGE_of_iso (R.iShriek.mapIso eObj) 1⟩,
     fun ⟨_, _⟩ ↦ ⟨t_Z.isLE_of_iso (R.iStar.mapIso eObj.symm) (-1),
       t_Z.isGE_of_iso (R.iShriek.mapIso eObj.symm) 1⟩⟩
+
 private lemma exists_iso_iLowerStarHeart {K : (R.gluedTStructure t_Z t_U).heart.FullSubcategory}
     (hK : IsZero ((R.jStarHeart t_Z t_U).obj K)) :
     ∃ A : t_Z.heart.FullSubcategory, Nonempty (K ≅ (R.iLowerStarHeart t_Z t_U).obj A) := by
@@ -475,6 +538,7 @@ private lemma exists_iso_iLowerStarHeart {K : (R.gluedTStructure t_Z t_U).heart.
     R.iShriek.mapIso eU ≪≫ (asIso (R.adjILowerStarIShriek.unit.app (R.iStar.obj K.obj))).symm
   exact ⟨⟨R.iStar.obj K.obj, (t_Z.mem_heart_iff _).mpr ⟨hiStar, t_Z.isGE_of_iso eZ 0⟩⟩,
     ⟨(R.gluedTStructure t_Z t_U).heart.isoMk eU⟩⟩
+
 private lemma unit_adjHeartJShriek_hom (F : t_U.heart.FullSubcategory)
     [hX : (R.gluedTStructure t_Z t_U).IsLE (R.jShriek.obj F.obj) 0] :
     (((R.adjHeartJShriekJStarHeart t_Z t_U).unit.app F).hom :
@@ -486,6 +550,7 @@ private lemma unit_adjHeartJShriek_hom (F : t_U.heart.FullSubcategory)
   change R.adjJShriekJStar.homEquiv F.obj _ (homEquivH0LE t_X _ _ (𝟙 _)) = _
   rw [Adjunction.homEquiv_unit]; apply congrArg (R.adjJShriekJStar.unit.app F.obj ≫ R.jStar.map ·)
   change inv ((t_X.truncLEι 0).app _) ≫ _ ≫ 𝟙 ((t_X.truncGE 0).obj _) = _; rw [comp_id]
+
 private lemma counit_adjHeartJLowerStar_hom (F : t_U.heart.FullSubcategory)
     [hX : (R.gluedTStructure t_Z t_U).IsGE (R.jLowerStar.obj F.obj) 0] :
     (((R.adjJStarHeartHeartJLowerStar t_Z t_U).counit.app F).hom :
@@ -511,6 +576,7 @@ theorem isLE_iStar_neg_one_iff_isZero_heartCohomology₀ : t_Z.IsLE (R.iStar.obj
   exact ⟨fun h ↦ @TStructure.isZero_heartCohomology₀_obj_of_isLE _ _ _ _ _ _ _ _ t_Z _ h, fun hZ ↦
     (t_Z.isLE_iff_isZero_truncGE_obj (-1) 0 (by lia) _).mpr <| (t_Z.heart.ι.map_isZero hZ).of_iso
       ((t_Z.truncGE 0).mapIso (asIso ((t_Z.truncLEι 0).app (R.iStar.obj G.obj)))).symm⟩
+
 /-- For `G` in the glued heart, `i^*(ι_X G) ∈ D_Z^{≤ -1}` iff every `G ⟶ i_{* ♡} A` vanishes. -/
 theorem isLE_iStar_neg_one_iff_forall_hom_iLowerStarHeart_eq_zero :
     t_Z.IsLE (R.iStar.obj G.obj) (-1) ↔
@@ -525,6 +591,7 @@ theorem isLE_iStar_neg_one_iff_forall_hom_iLowerStarHeart_eq_zero :
     rw [comp_zero, comp_zero, Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
   exact ⟨fun hZ A f ↦ let ⟨φ, hφ⟩ := (e A).surjective f; hφ ▸ (hZ.eq_of_src φ 0) ▸ he0 A,
     fun hall ↦ (IsZero.iff_id_eq_zero _).2 ((e _).injective ((hall _ _).trans (he0 _).symm))⟩
+
 /-- For `G` in the glued heart, `i^!(ι_X G) ∈ D_Z^{≥ 1}` iff `H^0_{t_Z}(i^! ι_X G)` is zero. -/
 theorem isGE_iShriek_one_iff_isZero_heartCohomology₀ : t_Z.IsGE (R.iShriek.obj G.obj) 1 ↔
     IsZero (t_Z.heartCohomology₀.obj (R.iShriek.obj G.obj)) := by
@@ -536,6 +603,7 @@ theorem isGE_iShriek_one_iff_isZero_heartCohomology₀ : t_Z.IsGE (R.iShriek.obj
     fun hZ ↦ (t_Z.isGE_iff_isZero_truncLE_obj 0 1 rfl _).mpr ?_⟩
   have hZ0 : IsZero ((t_Z.truncGE 0).obj ((t_Z.truncLE 0).obj (R.iShriek.obj G.obj))) :=
     t_Z.heart.ι.map_isZero hZ; exact hZ0.of_iso (asIso ((t_Z.truncGEπ 0).app _))
+
 /-- For `G` in the glued heart, `i^!(ι_X G) ∈ D_Z^{≥ 1}` iff every `i_{* ♡} A ⟶ G` vanishes. -/
 theorem isGE_iShriek_one_iff_forall_hom_from_iLowerStarHeart_eq_zero :
     t_Z.IsGE (R.iShriek.obj G.obj) 1 ↔
@@ -569,9 +637,11 @@ variable [_root_.CategoryTheory.IsTriangulated D_X] [_root_.CategoryTheory.IsTri
 /-- When `D_U` is triangulated, `R.jStarHeart t_Z t_U` preserves finite limits. -/
 noncomputable instance instPreservesFiniteLimitsJStarHeart :
     PreservesFiniteLimits (R.jStarHeart t_Z t_U) := by rw [jStarHeart_def]; infer_instance
+
 /-- When `D_U` is triangulated, `R.jStarHeart t_Z t_U` preserves finite colimits. -/
 noncomputable instance instPreservesFiniteColimitsJStarHeart :
     PreservesFiniteColimits (R.jStarHeart t_Z t_U) := by rw [jStarHeart_def]; infer_instance
+
 private lemma isIso_jStar_truncGEπ (X : D_X) [t_U.IsGE (R.jStar.obj X) 0] :
     IsIso (R.jStar.map (((R.gluedTStructure t_Z t_U).truncGEπ 0).app X)) := by
   let t_X := R.gluedTStructure t_Z t_U
@@ -588,6 +658,7 @@ private lemma isIso_jStar_truncGEπ (X : D_X) [t_U.IsGE (R.jStar.obj X) 0] :
       (t_U.truncGEπ 0).app (R.jStar.obj ((t_X.truncGE 0).obj X))) := by rw [← hnat]; infer_instance
   exact IsIso.of_isIso_comp_right (R.jStar.map ((t_X.truncGEπ 0).app X))
     ((t_U.truncGEπ 0).app (R.jStar.obj ((t_X.truncGE 0).obj X)))
+
 private lemma isIso_jStar_truncLEι (Y : D_X) [t_U.IsLE (R.jStar.obj Y) 0] :
     IsIso (R.jStar.map (((R.gluedTStructure t_Z t_U).truncLEι 0).app Y)) := by
   let t_X := R.gluedTStructure t_Z t_U
@@ -603,6 +674,7 @@ private lemma isIso_jStar_truncLEι (Y : D_X) [t_U.IsLE (R.jStar.obj Y) 0] :
       R.jStar.map ((t_X.truncLEι 0).app Y)) := by rw [← hnat]; infer_instance
   exact IsIso.of_isIso_comp_left ((t_U.truncLEι 0).app (R.jStar.obj ((t_X.truncLE 0).obj Y)))
     (R.jStar.map ((t_X.truncLEι 0).app Y))
+
 /-- Every component of the unit `F ⟶ j^*_♡(^p j_! F)` is an isomorphism. -/
 instance instIsIsoUnitAppAdjHeartJShriekJStarHeart (F : t_U.heart.FullSubcategory) :
     IsIso ((R.adjHeartJShriekJStarHeart t_Z t_U).unit.app F) := by
@@ -615,9 +687,11 @@ instance instIsIsoUnitAppAdjHeartJShriekJStarHeart (F : t_U.heart.FullSubcategor
   have : t_U.IsGE (R.jStar.obj ((t_X.truncLE 0).obj (R.jShriek.obj F.obj))) 0 := t_U.isGE_of_iso e 0
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance (@IsIso.comp_isIso _ _ _ _ _ _ _
     (R.jStar.map_isIso _) (isIso_jStar_truncGEπ R t_Z t_U ((t_X.truncLE 0).obj _)))
+
 /-- The unit `𝟭 ⟹ ^p j_! ⋙ j^*_♡` is a natural isomorphism. -/
 instance instIsIsoUnitAdjHeartJShriekJStarHeart :
     IsIso (R.adjHeartJShriekJStarHeart t_Z t_U).unit := NatIso.isIso_of_isIso_app _
+
 /-- Every component of the counit `j^*_♡(^p j_* F) ⟶ F` is an isomorphism. -/
 instance instIsIsoCounitAppAdjJStarHeartHeartJLowerStar (F : t_U.heart.FullSubcategory) :
     IsIso ((R.adjJStarHeartHeartJLowerStar t_Z t_U).counit.app F) := by
@@ -630,35 +704,43 @@ instance instIsIsoCounitAppAdjJStarHeartHeartJLowerStar (F : t_U.heart.FullSubca
   have : t_U.IsLE (R.jStar.obj (R.jLowerStar.obj F.obj)) 0 := t_U.isLE_of_iso e.symm 0
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ (@IsIso.comp_isIso _ _ _ _ _ _ _ (R.jStar.map_isIso _)
     (isIso_jStar_truncLEι R t_Z t_U (R.jLowerStar.obj F.obj))) inferInstance
+
 /-- The counit `^p j_* ⋙ j^*_♡ ⟹ 𝟭` is a natural isomorphism. -/
 instance instIsIsoCounitAdjJStarHeartHeartJLowerStar :
     IsIso (R.adjJStarHeartHeartJLowerStar t_Z t_U).counit := NatIso.isIso_of_isIso_app _
+
 /-- Canonical natural isomorphism `^p j_! ⋙ j^*_♡ ≅ 𝟭` inverse to the unit. -/
 @[expose] noncomputable def heartJShriekCompJStarHeartIso :
     R.heartJShriek t_Z t_U ⋙ R.jStarHeart t_Z t_U ≅ 𝟭 t_U.heart.FullSubcategory :=
   (asIso (R.adjHeartJShriekJStarHeart t_Z t_U).unit).symm
+
 /-- Inverse component of `R.heartJShriekCompJStarHeartIso` equals the adjunction unit. -/
 @[simp, grind =] lemma heartJShriekCompJStarHeartIso_inv_app (F : t_U.heart.FullSubcategory) :
     (R.heartJShriekCompJStarHeartIso t_Z t_U).inv.app F =
       (R.adjHeartJShriekJStarHeart t_Z t_U).unit.app F := rfl
+
 /-- Forward component of `R.heartJShriekCompJStarHeartIso` equals the inverse adjunction unit. -/
 @[simp, grind =] lemma heartJShriekCompJStarHeartIso_hom_app (F : t_U.heart.FullSubcategory) :
     (R.heartJShriekCompJStarHeartIso t_Z t_U).hom.app F =
       inv ((R.adjHeartJShriekJStarHeart t_Z t_U).unit.app F) :=
   by simp [heartJShriekCompJStarHeartIso]
+
 /-- Canonical natural isomorphism `𝟭 ≅ ^p j_* ⋙ j^*_♡` inverse to the counit. -/
 @[expose] noncomputable def idIsoHeartJLowerStarCompJStarHeart :
     𝟭 t_U.heart.FullSubcategory ≅ R.heartJLowerStar t_Z t_U ⋙ R.jStarHeart t_Z t_U :=
   (asIso (R.adjJStarHeartHeartJLowerStar t_Z t_U).counit).symm
+
 /-- Inverse component of `R.idIsoHeartJLowerStarCompJStarHeart` equals the adjunction counit. -/
 @[simp, grind =] lemma idIsoHeartJLowerStarCompJStarHeart_inv_app (F : t_U.heart.FullSubcategory) :
     (R.idIsoHeartJLowerStarCompJStarHeart t_Z t_U).inv.app F =
       (R.adjJStarHeartHeartJLowerStar t_Z t_U).counit.app F := rfl
+
 /-- Forward component of `R.idIsoHeartJLowerStarCompJStarHeart` is the inverse counit. -/
 @[simp, grind =] lemma idIsoHeartJLowerStarCompJStarHeart_hom_app (F : t_U.heart.FullSubcategory) :
     (R.idIsoHeartJLowerStarCompJStarHeart t_Z t_U).hom.app F =
       inv ((R.adjJStarHeartHeartJLowerStar t_Z t_U).counit.app F) :=
   by simp [idIsoHeartJLowerStarCompJStarHeart]
+
 /-- Open heart restriction of `γ_F` factors as `j^*_♡(^p j_! F) ≅ F ≅ j^*_♡(^p j_* F)`. -/
 theorem jStarHeart_map_heartStdToCostd_app (F : t_U.heart.FullSubcategory) :
     (R.jStarHeart t_Z t_U).map ((R.heartStdToCostd t_Z t_U).app F) =
@@ -686,10 +768,12 @@ theorem jStarHeart_map_heartStdToCostd_app (F : t_U.heart.FullSubcategory) :
     _ = 𝟙 F.obj := by
         rw [R.jStar_map_jShriekToJLowerStar_app, IsIso.hom_inv_id_assoc]
         exact IsIso.inv_hom_id (R.adjJStarJLowerStar.counit.app F.obj)
+
 /-- Open heart restriction carries every component of `R.heartStdToCostd t_Z t_U` to an `IsIso`. -/
 instance instIsIsoJStarHeartMapHeartStdToCostdApp (F : t_U.heart.FullSubcategory) :
     IsIso ((R.jStarHeart t_Z t_U).map ((R.heartStdToCostd t_Z t_U).app F)) :=
   by rw [R.jStarHeart_map_heartStdToCostd_app]; infer_instance
+
 /-- Open heart restriction carries `π_F : ^p j_! F ⟶ j_{!*} F` to an isomorphism. -/
 instance instIsIsoJStarHeartMapIntermediateExtensionπApp (F : t_U.heart.FullSubcategory) :
     IsIso ((R.jStarHeart t_Z t_U).map ((R.intermediateExtensionπ t_Z t_U).app F)) := by
@@ -700,6 +784,7 @@ instance instIsIsoJStarHeartMapIntermediateExtensionπApp (F : t_U.heart.FullSub
     mono_of_mono ((R.jStarHeart t_Z t_U).map ((R.intermediateExtensionπ t_Z t_U).app F))
       ((R.jStarHeart t_Z t_U).map ((R.intermediateExtensionι t_Z t_U).app F))
   exact isIso_of_mono_of_epi _
+
 /-- Open heart restriction carries `ι_F : j_{!*} F ⟶ ^p j_* F` to an isomorphism. -/
 instance instIsIsoJStarHeartMapIntermediateExtensionιApp (F : t_U.heart.FullSubcategory) :
     IsIso ((R.jStarHeart t_Z t_U).map ((R.intermediateExtensionι t_Z t_U).app F)) := by
@@ -708,6 +793,7 @@ instance instIsIsoJStarHeartMapIntermediateExtensionιApp (F : t_U.heart.FullSub
     rw [← Functor.map_comp, R.intermediateExtension_fac]; infer_instance
   exact IsIso.of_isIso_comp_left ((R.jStarHeart t_Z t_U).map
     ((R.intermediateExtensionπ t_Z t_U).app F)) _
+
 /-- Canonical open-restriction natural isomorphism `j_{!*} ⋙ j^*_♡ ≅ 𝟭`. -/
 @[expose] noncomputable def jStarIntermediateExtensionIso :
     R.intermediateExtension t_Z t_U ⋙ R.jStarHeart t_Z t_U ≅ 𝟭 t_U.heart.FullSubcategory :=
@@ -725,11 +811,13 @@ instance instIsIsoJStarHeartMapIntermediateExtensionιApp (F : t_U.heart.FullSub
           (R.adjJStarHeartHeartJLowerStar t_Z t_U).counit.app F₁) ≫ f
       rw [← assoc, ← Functor.map_comp, R.intermediateExtension_map_comp_ι, Functor.map_comp,
         assoc, hnat, assoc]
+
 /-- Forward component formula for `(R.jStarIntermediateExtensionIso t_Z t_U).hom.app F`. -/
 @[simp, grind =] lemma jStarIntermediateExtensionIso_hom_app (F : t_U.heart.FullSubcategory) :
     (R.jStarIntermediateExtensionIso t_Z t_U).hom.app F =
       (R.jStarHeart t_Z t_U).map ((R.intermediateExtensionι t_Z t_U).app F) ≫
         (R.adjJStarHeartHeartJLowerStar t_Z t_U).counit.app F := rfl
+
 /-- Inverse component formula for `(R.jStarIntermediateExtensionIso t_Z t_U).inv.app F`. -/
 @[simp, grind =] lemma jStarIntermediateExtensionIso_inv_app (F : t_U.heart.FullSubcategory) :
     (R.jStarIntermediateExtensionIso t_Z t_U).inv.app F =
@@ -739,6 +827,7 @@ instance instIsIsoJStarHeartMapIntermediateExtensionιApp (F : t_U.heart.FullSub
   rw [← cancel_mono ((R.jStarIntermediateExtensionIso t_Z t_U).hom.app F), hid,
     jStarIntermediateExtensionIso_hom_app, assoc, ← assoc (inv ((R.jStarHeart t_Z t_U).map _)),
     IsIso.inv_hom_id, id_comp, IsIso.inv_hom_id]
+
 /-- Compatibility of `R.jStarIntermediateExtensionIso` with `π_F`. -/
 @[reassoc] theorem jStarHeart_map_π_comp_jStarIntermediateExtensionIso_hom
     (F : t_U.heart.FullSubcategory) :
@@ -748,6 +837,7 @@ instance instIsIsoJStarHeartMapIntermediateExtensionιApp (F : t_U.heart.FullSub
   rw [jStarIntermediateExtensionIso_hom_app, ← assoc, ← Functor.map_comp,
     R.intermediateExtension_fac, R.jStarHeart_map_heartStdToCostd_app,
     idIsoHeartJLowerStarCompJStarHeart_hom_app, assoc, IsIso.inv_hom_id, comp_id]
+
 private lemma epi_of_isIso_jStarHeart_map
     {G₁ G₂ : (R.gluedTStructure t_Z t_U).heart.FullSubcategory} (p : G₁ ⟶ G₂)
     [IsIso ((R.jStarHeart t_Z t_U).map p)]
@@ -760,6 +850,7 @@ private lemma epi_of_isIso_jStarHeart_map
   obtain ⟨A₁, ⟨eQ⟩⟩ := exists_iso_iLowerStarHeart R t_Z t_U hZQ
   exact Abelian.epi_of_cokernel_π_eq_zero p ((cancel_mono eQ.hom).mp ((hG₂ A₁ _).trans
     zero_comp.symm))
+
 private lemma mono_of_isIso_jStarHeart_map
     {G₁ G₂ : (R.gluedTStructure t_Z t_U).heart.FullSubcategory} (q : G₁ ⟶ G₂)
     [IsIso ((R.jStarHeart t_Z t_U).map q)]
@@ -772,6 +863,7 @@ private lemma mono_of_isIso_jStarHeart_map
   obtain ⟨A₂, ⟨eK⟩⟩ := exists_iso_iLowerStarHeart R t_Z t_U hZK
   exact Abelian.mono_of_kernel_ι_eq_zero q ((cancel_epi eK.inv).mp ((hG₁ A₂ _).trans
     comp_zero.symm))
+
 private lemma map_jStarHeart_injective {G₁ G₂ : (R.gluedTStructure t_Z t_U).heart.FullSubcategory}
     (h₁ : ∀ (A : t_Z.heart.FullSubcategory) (u : G₁ ⟶ (R.iLowerStarHeart t_Z t_U).obj A), u = 0)
     {f₁ f₂ : G₁ ⟶ G₂} (hf : (R.jStarHeart t_Z t_U).map f₁ = (R.jStarHeart t_Z t_U).map f₂) :
@@ -784,6 +876,7 @@ private lemma map_jStarHeart_injective {G₁ G₂ : (R.gluedTStructure t_Z t_U).
   obtain ⟨A, ⟨eI⟩⟩ := exists_iso_iLowerStarHeart R t_Z t_U hZI
   have hp0 : factorThruImage f = 0 := (cancel_mono eI.hom).mp ((h₁ A _).trans zero_comp.symm)
   change f = 0; rw [← image.fac f, hp0, zero_comp]
+
 /-- Simplicity preservation: if `F` is simple in `t_U.heart`, then `j_{!*} F` is simple. -/
 theorem simple_intermediateExtension (F : t_U.heart.FullSubcategory) [Simple F] :
     Simple ((R.intermediateExtension t_Z t_U).obj F) where
@@ -849,16 +942,19 @@ private lemma exists_iso_ic {G : (R.gluedTStructure t_Z t_U).heart.FullSubcatego
     image.isoStrongEpiMono_hom_comp_ι p q hpq
   refine ⟨e, ?_⟩; rw [jStarIntermediateExtensionIso_hom_app, ← assoc, ← Functor.map_comp, heι, hq,
     idIsoHeartJLowerStarCompJStarHeart_hom_app, assoc, IsIso.inv_hom_id, comp_id]
+
 /-- Canonical unique isomorphism `G ≅ j_{!*} F` for `G` with `HasICStalkCostalkBounds` and `α`. -/
 noncomputable def intermediateExtensionUniqueIso {G} (hG : R.HasICStalkCostalkBounds t_Z t_U G)
     {F} (α : (R.jStarHeart t_Z t_U).obj G ≅ F) : G ≅ (R.intermediateExtension t_Z t_U).obj F :=
   (exists_iso_ic R t_Z t_U hG α).choose
+
 /-- Open restriction of `R.intermediateExtensionUniqueIso` recovers `α`. -/
 @[reassoc] theorem jStarHeart_map_intermediateExtensionUniqueIso_hom {G}
     (hG : R.HasICStalkCostalkBounds t_Z t_U G) {F} (α : (R.jStarHeart t_Z t_U).obj G ≅ F) :
     (R.jStarHeart t_Z t_U).map (R.intermediateExtensionUniqueIso t_Z t_U hG α).hom ≫
       (R.jStarIntermediateExtensionIso t_Z t_U).hom.app F = α.hom :=
   (exists_iso_ic R t_Z t_U hG α).choose_spec
+
 /-- Uniqueness of `R.intermediateExtensionUniqueIso` among morphisms `G ⟶ j_{!*} F` over `α`. -/
 theorem intermediateExtensionUniqueIso_hom_eq {G} (hG : R.HasICStalkCostalkBounds t_Z t_U G) {F}
     (α : (R.jStarHeart t_Z t_U).obj G ≅ F) (β : G ⟶ (R.intermediateExtension t_Z t_U).obj F)
@@ -868,6 +964,7 @@ theorem intermediateExtensionUniqueIso_hom_eq {G} (hG : R.HasICStalkCostalkBound
     ((R.isLE_iStar_neg_one_iff_forall_hom_iLowerStarHeart_eq_zero t_Z t_U G).mp hG.1)
     ((cancel_mono ((R.jStarIntermediateExtensionIso t_Z t_U).hom.app F)).mp <|
       hβ.trans (R.jStarHeart_map_intermediateExtensionUniqueIso_hom t_Z t_U hG α).symm)
+
 /-- Existence and uniqueness of `β : G ⟶ j_{!*} F` over `α : j^*_♡ G ≅ F` under IC bounds. -/
 theorem existsUnique_hom_intermediateExtension_of_bounds {G}
     (hG : R.HasICStalkCostalkBounds t_Z t_U G) {F} (α : (R.jStarHeart t_Z t_U).obj G ≅ F) :
@@ -935,14 +1032,17 @@ variable (D_U_dual : D_Uᵒᵖ ⥤ D_U) [Functor.CommShift D_U_dual ℤ] [D_U_du
       (R.jStarHeart t_Z t_U).op ⋙ D_U_dual.dualHeart t_U :=
   NatIso.ofComponents (fun G ↦ t_U.heart.isoMk (ej.app (Opposite.op G.unop.obj))) fun f ↦
     ObjectProperty.hom_ext _ (ej.hom.naturality f.unop.hom.op)
+
 /-- Forward underlying morphism of `R.dualHeartCompJStarHeartIso`. -/
 @[simp, grind =] lemma dualHeartCompJStarHeartIso_hom_app_hom (G) :
     ((R.dualHeartCompJStarHeartIso t_Z t_U D_X_dual D_U_dual ej).hom.app G).hom =
       ej.hom.app (Opposite.op G.unop.obj) := rfl
+
 /-- Inverse underlying morphism of `R.dualHeartCompJStarHeartIso`. -/
 @[simp, grind =] lemma dualHeartCompJStarHeartIso_inv_app_hom (G) :
     ((R.dualHeartCompJStarHeartIso t_Z t_U D_X_dual D_U_dual ej).inv.app G).hom =
       ej.inv.app (Opposite.op G.unop.obj) := rfl
+
 /-- Intermediate extension `j_{!*}` commutes with contravariant Verdier heart duality. -/
 noncomputable def dualHeartIntermediateExtensionIso
     [_root_.CategoryTheory.IsTriangulated D_Z] [_root_.CategoryTheory.IsTriangulated D_U]
@@ -996,37 +1096,46 @@ variable {D_Z : Type u₁} {D_U : Type u₂} [Category.{v₁} D_Z] [Preadditive 
       ((Recollement.prod D_Z D_U).gluedTStructure t_Z t_U).heart.FullSubcategory :=
   Prod.sectR (⟨0, t_Z.heart_zero⟩ : t_Z.heart.FullSubcategory) t_U.heart.FullSubcategory ⋙
     (prodHeartEquiv t_Z t_U).inverse
+
 /-- Unfolding identity for `prodOpenHeartSection t_Z t_U`. -/
 lemma prodOpenHeartSection_def : prodOpenHeartSection t_Z t_U = Prod.sectR
     (⟨0, t_Z.heart_zero⟩ : t_Z.heart.FullSubcategory) _ ⋙ (prodHeartEquiv t_Z t_U).inverse := rfl
+
 /-- Underlying object of `(prodOpenHeartSection t_Z t_U).obj F`. -/
 @[simp, grind =] lemma prodOpenHeartSection_obj_obj (F : t_U.heart.FullSubcategory) :
     ((prodOpenHeartSection t_Z t_U).obj F).obj = ((0 : D_Z), F.obj) := rfl
+
 /-- Underlying morphism of `(prodOpenHeartSection t_Z t_U).map f`. -/
 @[simp, grind =] lemma prodOpenHeartSection_map_hom {F₁ F₂ : t_U.heart.FullSubcategory}
     (f : F₁ ⟶ F₂) : ((prodOpenHeartSection t_Z t_U).map f).hom = (0, f.hom) :=
   Prod.hom_ext ((isZero_zero D_Z).eq_of_src _ _) rfl
+
 /-- Closed-supported section functor `D_Z^♡ ⥤ (D_Z × D_U)^♡` sending `A` to `(A, 0)`. -/
 @[expose] noncomputable def prodClosedHeartSection : t_Z.heart.FullSubcategory ⥤
       ((Recollement.prod D_Z D_U).gluedTStructure t_Z t_U).heart.FullSubcategory :=
   Prod.sectL t_Z.heart.FullSubcategory (⟨0, t_U.heart_zero⟩ : t_U.heart.FullSubcategory) ⋙
     (prodHeartEquiv t_Z t_U).inverse
+
 /-- Unfolding identity for `prodClosedHeartSection t_Z t_U`. -/
 lemma prodClosedHeartSection_def : prodClosedHeartSection t_Z t_U = Prod.sectL _
     (⟨0, t_U.heart_zero⟩ : t_U.heart.FullSubcategory) ⋙ (prodHeartEquiv t_Z t_U).inverse := rfl
+
 /-- Underlying object of `(prodClosedHeartSection t_Z t_U).obj A`. -/
 @[simp, grind =] lemma prodClosedHeartSection_obj_obj (A : t_Z.heart.FullSubcategory) :
     ((prodClosedHeartSection t_Z t_U).obj A).obj = (A.obj, (0 : D_U)) := rfl
+
 /-- Underlying morphism of `(prodClosedHeartSection t_Z t_U).map f`. -/
 @[simp, grind =] lemma prodClosedHeartSection_map_hom {A₁ A₂ : t_Z.heart.FullSubcategory}
     (f : A₁ ⟶ A₂) : ((prodClosedHeartSection t_Z t_U).map f).hom = (f.hom, 0) :=
   Prod.hom_ext rfl ((isZero_zero D_U).eq_of_src _ _)
+
 /-- On `Recollement.prod D_Z D_U`, every `(0, F)` satisfies `HasICStalkCostalkBounds`. -/
 theorem hasICStalkCostalkBounds_prodOpenHeartSection (F : t_U.heart.FullSubcategory) :
     (Recollement.prod D_Z D_U).HasICStalkCostalkBounds t_Z t_U
       ((prodOpenHeartSection t_Z t_U).obj F) := by
   rw [hasICStalkCostalkBounds_iff, prod_iStar, prod_iShriek, prodOpenHeartSection_obj_obj,
     Prod.fst_obj]; exact ⟨inferInstance, inferInstance⟩
+
 /-- On `Recollement.prod D_Z D_U`, `^p j_!` is naturally isomorphic to `prodOpenHeartSection`. -/
 noncomputable def prodHeartJShriekIso :
     (Recollement.prod D_Z D_U).heartJShriek t_Z t_U ≅ prodOpenHeartSection t_Z t_U :=
@@ -1036,6 +1145,7 @@ noncomputable def prodHeartJShriekIso :
           (t_X.heart.ι ⋙ t_X.heartCohomology₀).map ((prodOpenHeartSection t_Z t_U).map f) :=
         congrArg t_X.heartCohomology₀.map (Prod.hom_ext ((isZero_zero D_Z).eq_of_src _ _) rfl)
       exact (congrArg (· ≫ _) h).trans (t_X.ιCompHeartCohomology₀Iso.hom.naturality _)
+
 /-- On `Recollement.prod D_Z D_U`, `^p j_*` is naturally isomorphic to `prodOpenHeartSection`. -/
 noncomputable def prodHeartJLowerStarIso :
     (Recollement.prod D_Z D_U).heartJLowerStar t_Z t_U ≅ prodOpenHeartSection t_Z t_U :=
@@ -1045,6 +1155,7 @@ noncomputable def prodHeartJLowerStarIso :
           (t_X.heart.ι ⋙ t_X.heartCohomology₀).map ((prodOpenHeartSection t_Z t_U).map f) :=
         congrArg t_X.heartCohomology₀.map (Prod.hom_ext ((isZero_zero D_Z).eq_of_src _ _) rfl)
       exact (congrArg (· ≫ _) h).trans (t_X.ιCompHeartCohomology₀Iso.hom.naturality _)
+
 /-- On `Recollement.prod D_Z D_U`, `j_{!*}` is naturally isomorphic to `prodOpenHeartSection`. -/
 noncomputable def prodIntermediateExtensionIso :
     (Recollement.prod D_Z D_U).intermediateExtension t_Z t_U ≅ prodOpenHeartSection t_Z t_U :=
@@ -1062,6 +1173,7 @@ noncomputable def prodIntermediateExtensionIso :
           assoc, R₀.jStarHeart_map_intermediateExtensionUniqueIso_hom, Functor.map_comp, assoc,
           hnat, ← assoc, R₀.jStarHeart_map_intermediateExtensionUniqueIso_hom]
         exact ObjectProperty.hom_ext _ ((comp_id f.hom).trans (id_comp f.hom).symm)).symm
+
 /-- On `Recollement.prod D_Z D_U`, `(A, 0)` satisfies `HasICStalkCostalkBounds` iff `IsZero A`. -/
 theorem hasICStalkCostalkBounds_prodClosedHeartSection_iff (A : t_Z.heart.FullSubcategory) :
     (Recollement.prod D_Z D_U).HasICStalkCostalkBounds t_Z t_U

@@ -118,6 +118,7 @@ def otherIdx (j : Fin 2) : Fin 2 := 1 - j
 theorem otherIdx_def (j : Fin 2) : otherIdx j = 1 - j := by rfl
 
 @[simp, grind =] theorem otherIdx_zero : otherIdx 0 = 1 := by rfl
+
 @[simp, grind =] theorem otherIdx_one : otherIdx 1 = 0 := by rfl
 
 @[simp, grind =] theorem otherIdx_otherIdx (j : Fin 2) :
@@ -172,13 +173,21 @@ def examplePreference : EpsteinZinPreference where
   ux := -3 / 20
 
 @[simp, grind =] theorem examplePreference_rho : examplePreference.rho = 1 / 20 := by rfl
+
 @[simp, grind =] theorem examplePreference_gamma : examplePreference.gamma = 2 := by rfl
+
 @[simp, grind =] theorem examplePreference_psi : examplePreference.psi = 2 / 5 := by rfl
+
 @[simp, grind =] theorem examplePreference_r : examplePreference.r = 288 / 10000 := by rfl
+
 @[simp, grind =] theorem examplePreference_y1 : examplePreference.y1 = 1 / 2 := by rfl
+
 @[simp, grind =] theorem examplePreference_y2 : examplePreference.y2 = 3 / 2 := by rfl
+
 @[simp, grind =] theorem examplePreference_lam1 : examplePreference.lam1 = 1 / 5 := by rfl
+
 @[simp, grind =] theorem examplePreference_lam2 : examplePreference.lam2 = 1 / 5 := by rfl
+
 @[simp, grind =] theorem examplePreference_ux : examplePreference.ux = -3 / 20 := by rfl
 
 /-- Admissibility of `examplePreference`. -/
@@ -193,16 +202,27 @@ namespace IsAdmissible
 variable {P : EpsteinZinPreference}
 
 theorem one_lt_gamma (hP : P.IsAdmissible) : 1 < P.gamma := hP.1
+
 theorem psi_pos (hP : P.IsAdmissible) : 0 < P.psi := hP.2.1
+
 theorem psi_lt_one (hP : P.IsAdmissible) : P.psi < 1 := hP.2.2.1
+
 theorem r_pos (hP : P.IsAdmissible) : 0 < P.r := hP.2.2.2.1
+
 theorem r_lt_rho (hP : P.IsAdmissible) : P.r < P.rho := hP.2.2.2.2.1
+
 theorem rho_pos (hP : P.IsAdmissible) : 0 < P.rho := (r_pos hP).trans (r_lt_rho hP)
+
 theorem y1_pos (hP : P.IsAdmissible) : 0 < P.y1 := hP.2.2.2.2.2.1
+
 theorem y1_lt_y2 (hP : P.IsAdmissible) : P.y1 < P.y2 := hP.2.2.2.2.2.2.1
+
 theorem y2_pos (hP : P.IsAdmissible) : 0 < P.y2 := (y1_pos hP).trans (y1_lt_y2 hP)
+
 theorem lam1_pos (hP : P.IsAdmissible) : 0 < P.lam1 := hP.2.2.2.2.2.2.2.1
+
 theorem lam2_pos (hP : P.IsAdmissible) : 0 < P.lam2 := hP.2.2.2.2.2.2.2.2.1
+
 theorem rho_mul_ux_add_y1_pos (hP : P.IsAdmissible) : 0 < P.rho * P.ux + P.y1 :=
   hP.2.2.2.2.2.2.2.2.2
 

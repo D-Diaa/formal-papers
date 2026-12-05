@@ -60,6 +60,7 @@ noncomputable def teichmullerUnits : (ZMod p)ˣ →* ℤ_[p]ˣ :=
 theorem teichmullerUnits_def : teichmullerUnits p =
     (TauCeti.teichmuller ℤ_[p]).comp (Units.mapEquiv residueField.symm.toMulEquiv).toMonoidHom := by
   rfl
+
 /-- `PadicInt.teichmullerUnits p` is injective. -/
 theorem teichmullerUnits_injective : Function.Injective (teichmullerUnits p) :=
   (TauCeti.teichmuller_injective ℤ_[p]).comp (Units.mapEquiv residueField.symm.toMulEquiv).injective
@@ -71,12 +72,14 @@ variable {p}
   have h := RingHom.congr_fun (toZMod_eq_residueField_comp_residue (p := p))
     ((teichmullerUnits p u : ℤ_[p]ˣ) : ℤ_[p])
   simpa [teichmullerUnits_def] using h
+
 @[simp, grind =] theorem teichmullerUnits_pow_sub_one (u : (ZMod p)ˣ) :
     teichmullerUnits p u ^ (p - 1) = 1 := by
   rw [teichmullerUnits_def, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
   have h := TauCeti.teichmuller_pow_card_sub_one ℤ_[p]
     (Units.mapEquiv residueField.symm.toMulEquiv u)
   rwa [card_residueField p] at h
+
 theorem teichmullerUnits_eq_iff {x : (ZMod p)ˣ} {u : ℤ_[p]ˣ} :
     teichmullerUnits p x = u ↔ u ^ (p - 1) = 1 ∧ (u : ℤ_[p]).toZMod = (x : ZMod p) := by
   rw [teichmullerUnits_def, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
@@ -85,8 +88,10 @@ theorem teichmullerUnits_eq_iff {x : (ZMod p)ˣ} {u : ℤ_[p]ˣ} :
   have h := RingHom.congr_fun (toZMod_eq_residueField_comp_residue (p := p)) (u : ℤ_[p])
   rw [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe] at h
   exact ⟨fun hr ↦ by rw [h, hr]; simp, fun ht ↦ residueField.injective (by rw [← h, ht]; simp)⟩
+
 @[simp] theorem teichmullerUnits_two (x : (ZMod 2)ˣ) : teichmullerUnits 2 x = 1 := by
   rw [Subsingleton.elim x 1, map_one]
+
 @[simp] theorem teichmullerUnits_neg_one (hp2 : p ≠ 2) : teichmullerUnits p (-1) = -1 :=
   teichmullerUnits_eq_iff.mpr
     ⟨(Nat.Odd.sub_odd (hp.out.odd_of_ne_two hp2) odd_one).neg_one_pow, by simp⟩
@@ -96,21 +101,26 @@ variable (p) in
 `PadicInt.teichmullerUnits p` by zero at `0`. -/
 noncomputable def teichmullerMulChar : MulChar (ZMod p) ℤ_[p] :=
   MulChar.ofUnitHom (teichmullerUnits p)
+
 variable (p) in
 /-- Definitional unfolding of `PadicInt.teichmullerMulChar`. -/
 theorem teichmullerMulChar_def : teichmullerMulChar p = MulChar.ofUnitHom (teichmullerUnits p) := by
   rfl
+
 @[simp, grind =] theorem teichmullerMulChar_zero : teichmullerMulChar p 0 = 0 := by
   have : Fact (1 < p) := ⟨hp.out.one_lt⟩; exact (teichmullerMulChar p).map_zero
+
 @[simp, grind =] theorem teichmullerMulChar_coe_unit (u : (ZMod p)ˣ) :
     teichmullerMulChar p (u : ZMod p) = ((teichmullerUnits p u : ℤ_[p]ˣ) : ℤ_[p]) := by
   rw [teichmullerMulChar_def, MulChar.ofUnitHom_coe]
+
 /-- On any nonzero `x : ZMod p`, `teichmullerMulChar p x` lifts via `Units.mk0 x hx`. -/
 theorem teichmullerMulChar_of_ne_zero {x : ZMod p} (hx : x ≠ 0) :
     teichmullerMulChar p x = ((teichmullerUnits p (Units.mk0 x hx) : ℤ_[p]ˣ) : ℤ_[p]) := by
   have : NeZero p := ⟨hp.out.ne_zero⟩
   conv_lhs => rw [← Units.val_mk0 hx]
   exact teichmullerMulChar_coe_unit (Units.mk0 x hx)
+
 /-- Reducing `teichmullerMulChar p x` modulo `p` recovers `x` for all `x : ZMod p`. -/
 @[simp, grind =] theorem toZMod_teichmullerMulChar (x : ZMod p) :
     (teichmullerMulChar p x).toZMod = x := by
@@ -118,11 +128,13 @@ theorem teichmullerMulChar_of_ne_zero {x : ZMod p} (hx : x ≠ 0) :
   by_cases hx : x = 0
   · subst hx; simp
   · rw [teichmullerMulChar_of_ne_zero hx, toZMod_teichmullerUnits, Units.val_mk0]
+
 /-- On any nonzero residue `x : ZMod p`, `teichmullerMulChar p x ^ (p - 1) = 1`. -/
 theorem teichmullerMulChar_pow_sub_one {x : ZMod p} (hx : x ≠ 0) :
     teichmullerMulChar p x ^ (p - 1) = 1 := by
   rw [teichmullerMulChar_of_ne_zero hx, ← Units.val_pow_eq_pow_val,
     teichmullerUnits_pow_sub_one, Units.val_one]
+
 /-- Every value of `teichmullerMulChar p` equals its own `p`-th power in `ℤ_[p]`. -/
 theorem teichmullerMulChar_pow_prime (x : ZMod p) :
     teichmullerMulChar p x ^ p = teichmullerMulChar p x := by
@@ -131,6 +143,7 @@ theorem teichmullerMulChar_pow_prime (x : ZMod p) :
   · calc teichmullerMulChar p x ^ p
         = teichmullerMulChar p x ^ (p - 1 + 1) := by rw [Nat.sub_add_cancel hp.out.one_lt.le]
       _ = teichmullerMulChar p x := by rw [pow_succ, teichmullerMulChar_pow_sub_one hx, one_mul]
+
 /-- For an odd prime `p ≠ 2`, `teichmullerMulChar p (-1) = -1`. -/
 theorem teichmullerMulChar_neg_one (hp2 : p ≠ 2) : teichmullerMulChar p (-1) = -1 := by
   rw [show (-1 : ZMod p) = ((-1 : (ZMod p)ˣ) : ZMod p) by simp,
@@ -266,8 +279,10 @@ noncomputable def ofRat (q : ℚ) (hq : ¬ p ∣ q.den) : ℤ_[p] :=
 /-- Definitional unfolding of `PadicInt.GrossKoblitz.ofRat`. -/
 theorem ofRat_def (q : ℚ) (hq : ¬ p ∣ q.den) :
     ofRat q hq = (⟨(q : ℚ_[p]), Padic.norm_rat_le_one hq⟩ : ℤ_[p]) := by rfl
+
 @[simp, grind =] theorem coe_ofRat (q : ℚ) (hq : ¬ p ∣ q.den) :
     ((ofRat q hq : ℤ_[p]) : ℚ_[p]) = (q : ℚ_[p]) := by rfl
+
 @[simp] theorem ofRat_inj {q₁ q₂ : ℚ} {h₁ : ¬ p ∣ q₁.den} {h₂ : ¬ p ∣ q₂.den} :
     ofRat q₁ h₁ = ofRat q₂ h₂ ↔ q₁ = q₂ := Subtype.ext_iff.trans Rat.cast_inj
 
@@ -280,25 +295,32 @@ private lemma norm_rat_le_one_iff {q : ℚ} : ‖(q : ℚ_[p])‖ ≤ 1 ↔ ¬ p
 
 /-- A natural number cast to `ℚ` has denominator `1`, hence not divisible by `p`. -/
 theorem not_dvd_den_natCast (n : ℕ) : ¬ p ∣ (n : ℚ).den := Rat.den_natCast n ▸ hp.out.not_dvd_one
+
 /-- An integer cast to `ℚ` has denominator `1`, hence not divisible by `p`. -/
 theorem not_dvd_den_intCast (n : ℤ) : ¬ p ∣ (n : ℚ).den := Rat.den_intCast n ▸ hp.out.not_dvd_one
+
 omit hp in
 /-- Negating a `p`-integral rational preserves `¬ p ∣ den`. -/
 theorem not_dvd_den_neg {q : ℚ} (hq : ¬ p ∣ q.den) : ¬ p ∣ (-q).den := by rwa [Rat.den_neg_eq_den]
+
 /-- Adding two `p`-integral rationals preserves `¬ p ∣ den`. -/
 theorem not_dvd_den_add {q₁ q₂ : ℚ} (h₁ : ¬ p ∣ q₁.den) (h₂ : ¬ p ∣ q₂.den) :
     ¬ p ∣ (q₁ + q₂).den := by
   rw [← norm_rat_le_one_iff (p := p), Rat.cast_add]; exact (ofRat q₁ h₁ + ofRat q₂ h₂).2
+
 /-- Subtracting two `p`-integral rationals preserves `¬ p ∣ den`. -/
 theorem not_dvd_den_sub {q₁ q₂ : ℚ} (h₁ : ¬ p ∣ q₁.den) (h₂ : ¬ p ∣ q₂.den) :
     ¬ p ∣ (q₁ - q₂).den := by rw [sub_eq_add_neg]; exact not_dvd_den_add h₁ (not_dvd_den_neg h₂)
+
 /-- Multiplying two `p`-integral rationals preserves `¬ p ∣ den`. -/
 theorem not_dvd_den_mul {q₁ q₂ : ℚ} (h₁ : ¬ p ∣ q₁.den) (h₂ : ¬ p ∣ q₂.den) :
     ¬ p ∣ (q₁ * q₂).den := by
   rw [← norm_rat_le_one_iff (p := p), Rat.cast_mul]; exact (ofRat q₁ h₁ * ofRat q₂ h₂).2
+
 /-- Taking the fractional part `Int.fract q = q - ⌊q⌋` preserves `¬ p ∣ den`. -/
 theorem not_dvd_den_fract {q : ℚ} (hq : ¬ p ∣ q.den) : ¬ p ∣ (Int.fract q).den :=
   not_dvd_den_sub hq (not_dvd_den_intCast ⌊q⌋)
+
 /-- Dividing a `p`-integral rational by `m : ℕ` with `¬ p ∣ m` preserves `¬ p ∣ den`. -/
 theorem not_dvd_den_div_natCast {q : ℚ} (hq : ¬ p ∣ q.den) {m : ℕ} (hm : ¬ p ∣ m) :
     ¬ p ∣ (q / (m : ℚ)).den := by
@@ -307,6 +329,7 @@ theorem not_dvd_den_div_natCast {q : ℚ} (hq : ¬ p ∣ q.den) {m : ℕ} (hm : 
     simpa only [PadicInt.coe_natCast, PadicInt.norm_def] using
       (PadicInt.norm_natCast_eq_one_iff (p := p) (n := m)).mpr (hp.out.coprime_iff_not_dvd.mpr hm)
   rw [hm1, div_one]; exact Padic.norm_rat_le_one hq
+
 /-- Dividing a `p`-integral rational by `p - 1` preserves `¬ p ∣ den`. -/
 theorem not_dvd_den_div_prime_sub_one {q : ℚ} (hq : ¬ p ∣ q.den) :
     ¬ p ∣ (q / ((p : ℚ) - 1)).den := by
@@ -316,20 +339,27 @@ theorem not_dvd_den_div_prime_sub_one {q : ℚ} (hq : ¬ p ∣ q.den) :
 
 @[simp, grind =] theorem ofRat_zero (h : ¬ p ∣ (0 : ℚ).den := not_dvd_den_natCast 0) :
     ofRat (0 : ℚ) h = (0 : ℤ_[p]) := Subtype.ext (by simp)
+
 @[simp, grind =] theorem ofRat_one (h : ¬ p ∣ (1 : ℚ).den := not_dvd_den_natCast 1) :
     ofRat (1 : ℚ) h = (1 : ℤ_[p]) := Subtype.ext (by simp)
+
 @[simp, grind =] theorem ofRat_natCast (n : ℕ) (h : ¬ p ∣ (n : ℚ).den := not_dvd_den_natCast n) :
     ofRat (n : ℚ) h = (n : ℤ_[p]) := Subtype.ext (by simp)
+
 @[simp, grind =] theorem ofRat_intCast (n : ℤ) (h : ¬ p ∣ (n : ℚ).den := not_dvd_den_intCast n) :
     ofRat (n : ℚ) h = (n : ℤ_[p]) := Subtype.ext (by simp)
+
 theorem ofRat_neg {q : ℚ} (hq : ¬ p ∣ q.den) (hneg : ¬ p ∣ (-q).den := not_dvd_den_neg hq) :
     ofRat (-q) hneg = -ofRat q hq := Subtype.ext (by simp)
+
 theorem ofRat_add {q₁ q₂ : ℚ} (h₁ : ¬ p ∣ q₁.den) (h₂ : ¬ p ∣ q₂.den)
     (hadd : ¬ p ∣ (q₁ + q₂).den := not_dvd_den_add h₁ h₂) :
     ofRat (q₁ + q₂) hadd = ofRat q₁ h₁ + ofRat q₂ h₂ := Subtype.ext (by simp)
+
 theorem ofRat_sub {q₁ q₂ : ℚ} (h₁ : ¬ p ∣ q₁.den) (h₂ : ¬ p ∣ q₂.den)
     (hsub : ¬ p ∣ (q₁ - q₂).den := not_dvd_den_sub h₁ h₂) :
     ofRat (q₁ - q₂) hsub = ofRat q₁ h₁ - ofRat q₂ h₂ := Subtype.ext (by simp)
+
 theorem ofRat_mul {q₁ q₂ : ℚ} (h₁ : ¬ p ∣ q₁.den) (h₂ : ¬ p ∣ q₂.den)
     (hmul : ¬ p ∣ (q₁ * q₂).den := not_dvd_den_mul h₁ h₂) :
     ofRat (q₁ * q₂) hmul = ofRat q₁ h₁ * ofRat q₂ h₂ := Subtype.ext (by simp)
@@ -401,11 +431,13 @@ variable {p : ℕ} [hp : Fact p.Prime]
 private lemma moritaGamma_ofRat_congr {q₁ q₂ : ℚ} {h₁ : ¬ p ∣ q₁.den} {h₂ : ¬ p ∣ q₂.den}
     (hq : q₁ = q₂) : moritaGamma (ofRat q₁ h₁) = moritaGamma (ofRat q₂ h₂) :=
   congrArg moritaGamma (ofRat_inj.mpr hq)
+
 private noncomputable def moritaGammaRatio {m : ℕ} (hm : ¬ p ∣ m) (z : ℤ_[p]) : ℤ_[p]ˣ :=
   (∏ h ∈ Finset.range m, moritaGammaUnits
       ((z + (h : ℤ_[p])) * ((((isUnit_natCast_iff.mpr hm).unit)⁻¹ : ℤ_[p]ˣ) : ℤ_[p]))) *
     (moritaGammaUnits z * ∏ h ∈ Finset.Ico 1 m, moritaGammaUnits
       ((h : ℤ_[p]) * ((((isUnit_natCast_iff.mpr hm).unit)⁻¹ : ℤ_[p]ˣ) : ℤ_[p])))⁻¹
+
 private lemma continuous_moritaGammaRatio {m : ℕ} (hm : ¬ p ∣ m) :
     Continuous (moritaGammaRatio (p := p) hm) := by
   refine Continuous.mul ?_ (Continuous.inv (moritaGammaUnits.continuous.mul continuous_const))
@@ -419,12 +451,14 @@ private lemma continuous_moritaGammaRatio {m : ℕ} (hm : ¬ p ∣ m) :
       (fun z : ℤ_[p] ↦ ∏ h ∈ Finset.range m, moritaGammaUnits ((z + (h : ℤ_[p])) * ui)) :=
     funext fun z ↦ Finset.prod_apply z _ _
   exact hfun ▸ hprod
+
 private lemma moritaGammaRatio_zero {m : ℕ} (hm0 : 0 < m) (hm : ¬ p ∣ m) :
     moritaGammaRatio (p := p) hm 0 = 1 := by
   have hrange : Finset.range m = insert 0 (Finset.Ico 1 m) := by
     ext x; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]; omega
   dsimp only [moritaGammaRatio]; rw [hrange, Finset.prod_insert (by simp)]
   simp only [Nat.cast_zero, add_zero, zero_mul, zero_add]; exact mul_inv_cancel _
+
 private lemma moritaGammaRatio_add_one {m : ℕ} (hm0 : 0 < m) (hm : ¬ p ∣ m) (z : ℤ_[p]) :
     moritaGammaRatio (p := p) hm (z + 1) =
       if IsUnit z then ((isUnit_natCast_iff.mpr hm).unit)⁻¹ * moritaGammaRatio hm z
@@ -511,6 +545,7 @@ private lemma moritaGammaRatio_natCast_succ {m : ℕ} (hm0 : 0 < m) (hm : ¬ p �
           Nat.add_mul_div_left _ _ hp.out.pos, Nat.div_eq_of_lt hmod_lt, zero_add]
       rw [hdiv, show -(((k + 1 : ℕ) : ℤ) - ((k / p : ℕ) : ℤ)) =
         -1 + -((k : ℤ) - ((k / p : ℕ) : ℤ)) by push_cast; ring, zpow_add, zpow_neg_one]
+
 private lemma dvd_pow_sub_one_of_dvd_sub_one {v : ℤ_[p]ˣ} (hv : (p : ℤ_[p]) ∣ (v : ℤ_[p]) - 1)
     (k : ℕ) : (p : ℤ_[p]) ^ (k + 1) ∣ ((v ^ (p ^ k) : ℤ_[p]ˣ) : ℤ_[p]) - 1 := by
   induction k with
@@ -533,6 +568,7 @@ private lemma dvd_pow_sub_one_of_dvd_sub_one {v : ℤ_[p]ˣ} (hv : (p : ℤ_[p])
       rw [show i + 1 + 1 = 2 + i by omega, pow_add y 2 i]
       exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hy2 _) _
     · rw [show k + 2 = (k + 1) + 1 by rfl, pow_succ]; exact mul_dvd_mul ih dvd_rfl
+
 private lemma tendsto_zpow_one_of_dvd_sub_one {v : ℤ_[p]ˣ} (hv : (p : ℤ_[p]) ∣ (v : ℤ_[p]) - 1)
     {e : ℕ → ℤ} (he : Filter.Tendsto (fun k ↦ (p : ℤ_[p]) * (e k : ℤ_[p])) Filter.atTop (nhds 0)) :
     Filter.Tendsto (fun k ↦ v ^ e k) Filter.atTop (nhds 1) := by
@@ -857,6 +893,7 @@ private lemma not_dvd_six_of_three_lt (hp3 : 3 < p) : ¬ p ∣ 6 := fun hdvd ↦
   rcases hp.out.dvd_mul.mp (show p ∣ 2 * 3 from hdvd) with h2 | h3
   · have := Nat.le_of_dvd (by omega) h2; omega
   · have := Nat.le_of_dvd (by omega) h3; omega
+
 omit hp in
 private lemma not_dvd_three_of_three_lt (hp3 : 3 < p) : ¬ p ∣ 3 := fun hd ↦ by
   have := Nat.le_of_dvd (by omega) hd; omega

@@ -47,20 +47,24 @@ def orientedPath (k : ℕ) (dirs : Fin k → Bool) : Digraph (Fin (k + 1)) where
   Adj i j :=
     (∃ h : i.val < k, j.val = i.val + 1 ∧ dirs ⟨i.val, h⟩ = true) ∨
       (∃ h : j.val < k, i.val = j.val + 1 ∧ dirs ⟨j.val, h⟩ = false)
+
 lemma orientedPath_def (k : ℕ) (dirs : Fin k → Bool) :
     orientedPath k dirs =
       ⟨fun i j ↦ (∃ h : i.val < k, j.val = i.val + 1 ∧ dirs ⟨i.val, h⟩ = true) ∨
         (∃ h : j.val < k, i.val = j.val + 1 ∧ dirs ⟨j.val, h⟩ = false)⟩ := rfl
+
 @[simp, grind =] theorem orientedPath_adj (k : ℕ) (dirs : Fin k → Bool) (i j : Fin (k + 1)) :
     (orientedPath k dirs).Adj i j ↔
       (∃ h : i.val < k, j.val = i.val + 1 ∧ dirs ⟨i.val, h⟩ = true) ∨
         (∃ h : j.val < k, i.val = j.val + 1 ∧ dirs ⟨j.val, h⟩ = false) := .rfl
+
 /-- Decidable adjacency instance for `Digraph.orientedPath`. -/
 instance instDecidableRelOrientedPathAdj (k : ℕ) (dirs : Fin k → Bool) :
     DecidableRel (orientedPath k dirs).Adj := fun i j ↦ decidable_of_iff
   ((if h : i.val < k then j.val = i.val + 1 ∧ dirs ⟨i.val, h⟩ = true else False) ∨
     (if h : j.val < k then i.val = j.val + 1 ∧ dirs ⟨j.val, h⟩ = false else False))
   (by rw [orientedPath_adj]; by_cases hi : i.val < k <;> by_cases hj : j.val < k <;> simp [hi, hj])
+
 /-- The direction tuple of `orientedPath k dirs` is uniquely determined by its digraph. -/
 theorem orientedPath_injective (k : ℕ) : Injective (orientedPath k) := by
   intro d₁ d₂ hEq; funext i
@@ -74,15 +78,19 @@ theorem orientedPath_injective (k : ℕ) : Injective (orientedPath k) := by
       (orientedPath k b).Adj i.castSucc i.succ) with ⟨_, _, hd⟩ | ⟨_, hval, _⟩
   · exact hd
   · simp at hval; omega
+
 @[simp] theorem orientedPath_inj {k : ℕ} {d₁ d₂ : Fin k → Bool} :
     orientedPath k d₁ = orientedPath k d₂ ↔ d₁ = d₂ := (orientedPath_injective k).eq_iff
+
 @[simp] theorem orientedPath_reverse (k : ℕ) (dirs : Fin k → Bool) :
     (orientedPath k dirs).reverse = orientedPath k (fun i ↦ !dirs i) := by
   ext i j; simp only [reverse_adj, orientedPath_adj, Bool.not_eq_true', Bool.not_eq_false']
   exact or_comm
+
 /-- Every canonical oriented path is loopless. -/
 theorem orientedPath_isLoopless (k : ℕ) (dirs : Fin k → Bool) : (orientedPath k dirs).IsLoopless :=
   fun _ hi ↦ by rcases hi with ⟨_, h, _⟩ | ⟨_, h, _⟩ <;> omega
+
 /-- Every canonical oriented path is an oriented (asymmetric) digraph. -/
 theorem orientedPath_isOriented (k : ℕ) (dirs : Fin k → Bool) :
     (orientedPath k dirs).IsOriented := fun i j hij hji ↦ by
@@ -122,6 +130,7 @@ theorem orientedPath_isAcyclic (k : ℕ) (dirs : Fin k → Bool) : (orientedPath
   rcases orientedPath_reflTransGen_step hvw hwv with rfl | ⟨_, _, ⟨_, _, _⟩ | ⟨_, _, _⟩⟩
   · exact orientedPath_isLoopless k dirs v hvw
   all_goals rcases hvw with ⟨_, _, _⟩ | ⟨_, _, _⟩ <;> omega
+
 /-- `orientedPath k dirs` is an orientation of `SimpleGraph.pathGraph (k + 1)`. -/
 theorem orientedPath_isOrientationOf_pathGraph (k : ℕ) (dirs : Fin k → Bool) :
     (orientedPath k dirs).IsOrientationOf (SimpleGraph.pathGraph (k + 1)) := by
@@ -165,6 +174,7 @@ theorem existsUnique_eq_orientedPath_of_isOrientationOf {k : ℕ} {P : Digraph (
         exact (hP.adj_or_adj_of_adj
           (by rw [SimpleGraph.pathGraph_adj]; exact .inl h1.symm)).resolve_left hnot
   exact ⟨dirs, hEq, fun dirs' hdirs' ↦ (orientedPath_injective k) (hdirs'.symm.trans hEq)⟩
+
 /-- Existence form of `existsUnique_eq_orientedPath_of_isOrientationOf`. -/
 theorem exists_eq_orientedPath_of_isOrientationOf {k : ℕ} {P : Digraph (Fin (k + 1))}
     (hP : P.IsOrientationOf (SimpleGraph.pathGraph (k + 1))) :
@@ -176,9 +186,11 @@ that `P.mapEquiv e` is an orientation of `SimpleGraph.pathGraph |U|`. -/
 def IsOrientedPath {U : Type*} [Fintype U] (P : Digraph U) : Prop :=
   ∃ e : U ≃ Fin (Fintype.card U),
     (P.mapEquiv e).IsOrientationOf (SimpleGraph.pathGraph (Fintype.card U))
+
 lemma isOrientedPath_def {U : Type*} [Fintype U] (P : Digraph U) :
     P.IsOrientedPath = ∃ e : U ≃ Fin (Fintype.card U),
       (P.mapEquiv e).IsOrientationOf (SimpleGraph.pathGraph (Fintype.card U)) := rfl
+
 @[grind =] theorem isOrientedPath_iff {U : Type*} [Fintype U] {P : Digraph U} :
     P.IsOrientedPath ↔ ∃ e : U ≃ Fin (Fintype.card U),
       (P.mapEquiv e).IsOrientationOf (SimpleGraph.pathGraph (Fintype.card U)) := .rfl
@@ -188,12 +200,14 @@ private lemma pathGraph_mapEquiv_finCongr {m n : ℕ} (h : m = n) {D : Digraph (
     (D.mapEquiv (finCongr h)).IsOrientationOf (SimpleGraph.pathGraph n) := by
   subst h; refine ⟨fun _ _ huv hvu ↦ hD.1 huv hvu, ?_⟩
   rw [toSimpleGraphInclusive_mapEquiv, ← hD.2]; ext i j; simp
+
 /-- Every canonical oriented path `orientedPath k dirs` satisfies `IsOrientedPath`. -/
 theorem isOrientedPath_orientedPath (k : ℕ) (dirs : Fin k → Bool) :
     (orientedPath k dirs).IsOrientedPath :=
   ⟨finCongr (Fintype.card_fin (k + 1)).symm,
     pathGraph_mapEquiv_finCongr (Fintype.card_fin (k + 1)).symm
       (orientedPath_isOrientationOf_pathGraph k dirs)⟩
+
 /-- Every nonempty oriented path `P` on `U` is isomorphic to `orientedPath (|U| - 1) dirs`. -/
 theorem IsOrientedPath.exists_iso_orientedPath {U : Type*} [Fintype U] {P : Digraph U}
     (hP : P.IsOrientedPath) (hne : 1 ≤ Fintype.card U) :
@@ -204,13 +218,16 @@ theorem IsOrientedPath.exists_iso_orientedPath {U : Type*} [Fintype U] {P : Digr
   obtain ⟨dirs, hdirs, _⟩ :=
     existsUnique_eq_orientedPath_of_isOrientationOf (pathGraph_mapEquiv_finCongr hcard he)
   exact ⟨dirs, ⟨hdirs ▸ P.isoMapEquiv (e.trans (finCongr hcard))⟩⟩
+
 /-- Every oriented path is an oriented (asymmetric) digraph. -/
 theorem IsOrientedPath.isOriented {U : Type*} [Fintype U] {P : Digraph U}
     (hP : P.IsOrientedPath) : P.IsOriented :=
   let ⟨e, he⟩ := hP
   fun u v huv hvu ↦ he.isOriented (u := e u) (v := e v) (by simpa using huv) (by simpa using hvu)
+
 theorem IsOrientedPath.isLoopless {U : Type*} [Fintype U] {P : Digraph U}
     (hP : P.IsOrientedPath) : P.IsLoopless := hP.isOriented.isLoopless
+
 theorem IsOrientedPath.isAcyclic {U : Type*} [Fintype U] {P : Digraph U}
     (hP : P.IsOrientedPath) : P.IsAcyclic := by
   by_cases h0 : Fintype.card U = 0
@@ -225,9 +242,11 @@ private lemma isOrientedPath_of_iso {A B : Type*} [Fintype A] [Fintype B] {D : D
   rw [show E.mapEquiv (ψ.symm.toEquiv.trans (e.trans (finCongr hcard))) =
       (D.mapEquiv e).mapEquiv (finCongr hcard) from by ext i j; simp [RelIso.symm, ψ.map_rel_iff]]
   exact pathGraph_mapEquiv_finCongr hcard he
+
 theorem Iso.isOrientedPath_iff {U W : Type*} [Fintype U] [Fintype W] {P : Digraph U}
     {Q : Digraph W} (φ : P.Iso Q) : P.IsOrientedPath ↔ Q.IsOrientedPath :=
   ⟨isOrientedPath_of_iso φ, isOrientedPath_of_iso φ.symm⟩
+
 @[simp] theorem isOrientedPath_reverse_iff {U : Type*} [Fintype U] {P : Digraph U} :
     P.reverse.IsOrientedPath ↔ P.IsOrientedPath := by
   suffices h : ∀ {Q : Digraph U}, Q.IsOrientedPath → Q.reverse.IsOrientedPath from
@@ -241,19 +260,24 @@ starting at `x` and ending at `y`. -/
 def ContainsOrientedPathFromTo {V : Type*} (D : Digraph V) {k : ℕ} (dirs : Fin k → Bool)
     (x y : V) : Prop :=
   ∃ f : (orientedPath k dirs).Copy D, f 0 = x ∧ f (Fin.last k) = y
+
 lemma containsOrientedPathFromTo_def {V : Type*} (D : Digraph V) {k : ℕ} (dirs : Fin k → Bool)
     (x y : V) : D.ContainsOrientedPathFromTo dirs x y =
       ∃ f : (orientedPath k dirs).Copy D, f 0 = x ∧ f (Fin.last k) = y := rfl
+
 @[grind =] theorem containsOrientedPathFromTo_iff {V : Type*} {D : Digraph V} {k : ℕ}
     {dirs : Fin k → Bool} {x y : V} : D.ContainsOrientedPathFromTo dirs x y ↔
       ∃ f : (orientedPath k dirs).Copy D, f 0 = x ∧ f (Fin.last k) = y := .rfl
+
 theorem ContainsOrientedPathFromTo.mono {V : Type*} {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {k : ℕ}
     {dirs : Fin k → Bool} {x y : V} (h : D₁.ContainsOrientedPathFromTo dirs x y) :
     D₂.ContainsOrientedPathFromTo dirs x y :=
   let ⟨f, h0, hlast⟩ := h; ⟨(Copy.ofLE hle).comp f, h0, hlast⟩
+
 theorem ContainsOrientedPathFromTo.containsCopy {V : Type*} {D : Digraph V} {k : ℕ}
     {dirs : Fin k → Bool} {x y : V} (h : D.ContainsOrientedPathFromTo dirs x y) :
     (orientedPath k dirs).ContainsCopy D := let ⟨f, _⟩ := h; ⟨f⟩
+
 @[simp] theorem containsOrientedPathFromTo_reverse_iff {V : Type*} (D : Digraph V) {k : ℕ}
     (dirs : Fin k → Bool) (x y : V) :
     D.reverse.ContainsOrientedPathFromTo dirs x y ↔
@@ -290,6 +314,7 @@ private lemma appendPathFun_of_le {V : Type*} {k₁ k₂ : ℕ} (f₁ : Fin (k�
     (f₂ : Fin (k₂ + 1) → V) {t : Fin (k₁ + k₂ + 1)} (ht : t.val ≤ k₁) :
     (if h : t.val ≤ k₁ then f₁ ⟨t.val, Nat.lt_succ_of_le h⟩ else f₂ ⟨t.val - k₁, by omega⟩) =
       f₁ ⟨t.val, Nat.lt_succ_of_le ht⟩ := by split_ifs; rfl
+
 private lemma appendPathFun_of_ge {V : Type*} {k₁ k₂ : ℕ} (f₁ : Fin (k₁ + 1) → V)
     (f₂ : Fin (k₂ + 1) → V) (hjoin : f₁ (Fin.last k₁) = f₂ 0) {t : Fin (k₁ + k₂ + 1)}
     (ht : k₁ ≤ t.val) :
@@ -347,12 +372,14 @@ def Copy.appendOrientedPath {V : Type*} {D : Digraph V} {k₁ k₂ : ℕ} {dirs�
     (hdisj : ∀ i j, f₁ i = f₂ j → i = Fin.last k₁ ∧ j = 0) :
     Copy.appendOrientedPath f₁ f₂ hjoin hdisj 0 = f₁ 0 :=
   appendPathFun_of_le f₁ f₂ (t := 0) (Nat.zero_le k₁)
+
 @[simp] theorem Copy.appendOrientedPath_last {V : Type*} {D : Digraph V} {k₁ k₂ : ℕ}
     {dirs₁ : Fin k₁ → Bool} {dirs₂ : Fin k₂ → Bool} (f₁ : (orientedPath k₁ dirs₁).Copy D)
     (f₂ : (orientedPath k₂ dirs₂).Copy D) (hjoin : f₁ (Fin.last k₁) = f₂ 0)
     (hdisj : ∀ i j, f₁ i = f₂ j → i = Fin.last k₁ ∧ j = 0) :
     Copy.appendOrientedPath f₁ f₂ hjoin hdisj (Fin.last (k₁ + k₂)) = f₂ (Fin.last k₂) :=
   (appendPathFun_of_ge f₁ f₂ hjoin (by simp)).trans (by congr 1; ext; simp)
+
 /-- Concatenation of two endpoint-pinned oriented paths lying in induced subdigraphs `S₁, S₂`
 whose only common vertex is the junction `y`. -/
 theorem ContainsOrientedPathFromTo.append_induce {V : Type*} {D : Digraph V} {S₁ S₂ : Set V}
@@ -382,12 +409,15 @@ section OrientedCycle
 `{i, i + 1}` as `i → i + 1` if `dirs i = true` and `i + 1 → i` if `dirs i = false`. -/
 def orientedCycle (n : ℕ) (dirs : ZMod n → Bool) : Digraph (ZMod n) where
   Adj i j := (j = i + 1 ∧ dirs i = true) ∨ (i = j + 1 ∧ dirs j = false)
+
 lemma orientedCycle_def (n : ℕ) (dirs : ZMod n → Bool) :
     orientedCycle n dirs =
       ⟨fun i j ↦ (j = i + 1 ∧ dirs i = true) ∨ (i = j + 1 ∧ dirs j = false)⟩ := rfl
+
 @[simp, grind =] theorem orientedCycle_adj (n : ℕ) (dirs : ZMod n → Bool) (i j : ZMod n) :
     (orientedCycle n dirs).Adj i j ↔
       (j = i + 1 ∧ dirs i = true) ∨ (i = j + 1 ∧ dirs j = false) := .rfl
+
 /-- Decidable adjacency instance for `Digraph.orientedCycle`. -/
 instance instDecidableRelOrientedCycleAdj (n : ℕ) (dirs : ZMod n → Bool) :
     DecidableRel (orientedCycle n dirs).Adj := fun i j ↦ by rw [orientedCycle_adj]; infer_instance
@@ -396,14 +426,17 @@ private lemma zmod_add_ne_self {n m : ℕ} (hm0 : 0 < m) (hmn : m < n) (i : ZMod
     i + (m : ZMod n) ≠ i := fun h ↦ by
   have hm : (m : ZMod n) = 0 := add_left_cancel (a := i) (b := m) (c := 0) (by simpa using h)
   have := Nat.le_of_dvd hm0 ((ZMod.natCast_eq_zero_iff m n).mp hm); omega
+
 @[simp] theorem orientedCycle_reverse (n : ℕ) (dirs : ZMod n → Bool) :
     (orientedCycle n dirs).reverse = orientedCycle n (fun i ↦ !dirs i) := by
   ext i j; simp only [reverse_adj, orientedCycle_adj, Bool.not_eq_true', Bool.not_eq_false']
   exact or_comm
+
 /-- For `2 ≤ n`, every canonical oriented cycle is loopless. -/
 theorem orientedCycle_isLoopless {n : ℕ} (hn : 2 ≤ n) (dirs : ZMod n → Bool) :
     (orientedCycle n dirs).IsLoopless := fun i hi ↦ by
   rcases hi with ⟨h, _⟩ | ⟨h, _⟩ <;> exact zmod_add_ne_self Nat.one_pos hn i (by simpa using h.symm)
+
 /-- For `3 ≤ n`, every canonical oriented cycle is an oriented (asymmetric) digraph. -/
 theorem orientedCycle_isOriented {n : ℕ} (hn : 3 ≤ n) (dirs : ZMod n → Bool) :
     (orientedCycle n dirs).IsOriented := fun i j hij hji ↦ by
@@ -414,6 +447,7 @@ theorem orientedCycle_isOriented {n : ℕ} (hn : 3 ≤ n) (dirs : ZMod n → Boo
   · simp_all
   · exact zmod_add_ne_self (by decide) hn j (by
       rw [Nat.cast_ofNat, show (2 : ZMod n) = 1 + 1 by ring, ← add_assoc, ← h2])
+
 /-- For `3 ≤ n`, the direction tuple of `orientedCycle n dirs` is uniquely determined. -/
 theorem orientedCycle_injective {n : ℕ} (hn : 3 ≤ n) : Injective (orientedCycle n) := by
   intro d₁ d₂ hEq; funext i
@@ -428,6 +462,7 @@ theorem orientedCycle_injective {n : ℕ} (hn : 3 ≤ n) : Injective (orientedCy
   · exact hd
   · exact (zmod_add_ne_self (by decide) hn i (by
       rw [Nat.cast_ofNat, show (2 : ZMod n) = 1 + 1 by ring, ← add_assoc, ← h])).elim
+
 @[simp] theorem orientedCycle_inj {n : ℕ} (hn : 3 ≤ n) {d₁ d₂ : ZMod n → Bool} :
     orientedCycle n d₁ = orientedCycle n d₂ ↔ d₁ = d₂ := (orientedCycle_injective hn).eq_iff
 
@@ -436,6 +471,7 @@ private lemma cycleGraph_adj_iff_add_one {k : ℕ} (i j : Fin (k + 3)) :
   have h1 : ∀ a b : Fin (k + 3), a - b = 1 ↔ a = b + 1 := fun a b ↦ by
     rw [sub_eq_iff_eq_add, add_comm 1 b]
   rw [SimpleGraph.cycleGraph_adj, h1, h1, or_comm]
+
 /-- For `3 ≤ n`, transporting `orientedCycle n dirs` along `(ZMod.finEquiv n).symm` is an
 orientation of `SimpleGraph.cycleGraph n`. -/
 theorem orientedCycle_isOrientationOf_cycleGraph {n : ℕ} (hn : 3 ≤ n) (dirs : ZMod n → Bool) :
@@ -494,9 +530,11 @@ def IsOrientedCycle {U : Type*} [Fintype U] (C : Digraph U) : Prop :=
   3 ≤ Fintype.card U ∧
     ∃ e : U ≃ Fin (Fintype.card U),
       (C.mapEquiv e).IsOrientationOf (SimpleGraph.cycleGraph (Fintype.card U))
+
 lemma isOrientedCycle_def {U : Type*} [Fintype U] (C : Digraph U) :
     C.IsOrientedCycle = (3 ≤ Fintype.card U ∧ ∃ e : U ≃ Fin (Fintype.card U),
       (C.mapEquiv e).IsOrientationOf (SimpleGraph.cycleGraph (Fintype.card U))) := rfl
+
 @[grind =] theorem isOrientedCycle_iff {U : Type*} [Fintype U] {C : Digraph U} :
     C.IsOrientedCycle ↔ 3 ≤ Fintype.card U ∧ ∃ e : U ≃ Fin (Fintype.card U),
       (C.mapEquiv e).IsOrientationOf (SimpleGraph.cycleGraph (Fintype.card U)) := .rfl
@@ -506,6 +544,7 @@ private lemma cycleGraph_mapEquiv_finCongr {m n : ℕ} (h : m = n) {D : Digraph 
     (D.mapEquiv (finCongr h)).IsOrientationOf (SimpleGraph.cycleGraph n) := by
   subst h; refine ⟨fun _ _ huv hvu ↦ hD.1 huv hvu, ?_⟩
   rw [toSimpleGraphInclusive_mapEquiv, ← hD.2]; ext i j; simp
+
 theorem isOrientedCycle_iff_exists_zmod_equiv {U : Type*} [Fintype U] {C : Digraph U} :
     C.IsOrientedCycle ↔
       ∃ h3 : 3 ≤ Fintype.card U, ∃ e : U ≃ ZMod (Fintype.card U),
@@ -515,6 +554,7 @@ theorem isOrientedCycle_iff_exists_zmod_equiv {U : Type*} [Fintype U] {C : Digra
       rwa [show (e.trans (@ZMod.finEquiv (Fintype.card U) ⟨by omega⟩).toEquiv).trans
         (@ZMod.finEquiv (Fintype.card U) ⟨by omega⟩).symm.toEquiv = e from by ext u; simp]⟩,
    fun ⟨h3, e, he⟩ ↦ ⟨h3, e.trans (@ZMod.finEquiv (Fintype.card U) ⟨by omega⟩).symm.toEquiv, he⟩⟩
+
 /-- Every canonical oriented cycle `orientedCycle n dirs` with `3 ≤ n` satisfies
 `IsOrientedCycle`. -/
 theorem isOrientedCycle_orientedCycle {n : ℕ} [NeZero n] (hn : 3 ≤ n) (dirs : ZMod n → Bool) :
@@ -522,6 +562,7 @@ theorem isOrientedCycle_orientedCycle {n : ℕ} [NeZero n] (hn : 3 ≤ n) (dirs 
   ⟨by simpa using hn, (ZMod.finEquiv n).symm.toEquiv.trans (finCongr (ZMod.card n).symm),
     cycleGraph_mapEquiv_finCongr (ZMod.card n).symm
       (orientedCycle_isOrientationOf_cycleGraph hn dirs)⟩
+
 /-- Every oriented cycle `C` on `U` is isomorphic to `orientedCycle (Fintype.card U) dirs`. -/
 theorem IsOrientedCycle.exists_iso_orientedCycle {U : Type*} [Fintype U] {C : Digraph U}
     (hC : C.IsOrientedCycle) :
@@ -531,12 +572,15 @@ theorem IsOrientedCycle.exists_iso_orientedCycle {U : Type*} [Fintype U] {C : Di
   rw [mapEquiv_trans] at he
   obtain ⟨dirs, hdirs, _⟩ := existsUnique_eq_orientedCycle_of_isOrientationOf h3 he
   exact ⟨dirs, ⟨hdirs ▸ C.isoMapEquiv e⟩⟩
+
 theorem IsOrientedCycle.three_le_card {U : Type*} [Fintype U] {C : Digraph U}
     (hC : C.IsOrientedCycle) : 3 ≤ Fintype.card U := hC.1
+
 theorem IsOrientedCycle.isOriented {U : Type*} [Fintype U] {C : Digraph U}
     (hC : C.IsOrientedCycle) : C.IsOriented :=
   let ⟨dirs, ⟨φ⟩⟩ := hC.exists_iso_orientedCycle
   φ.isOriented_iff.mpr (orientedCycle_isOriented hC.three_le_card dirs)
+
 theorem IsOrientedCycle.isLoopless {U : Type*} [Fintype U] {C : Digraph U}
     (hC : C.IsOrientedCycle) : C.IsLoopless := hC.isOriented.isLoopless
 
@@ -548,9 +592,11 @@ private lemma isOrientedCycle_of_iso {A B : Type*} [Fintype A] [Fintype B] {D : 
   rw [show E.mapEquiv (ψ.symm.toEquiv.trans (e.trans (finCongr hcard))) =
       (D.mapEquiv e).mapEquiv (finCongr hcard) from by ext i j; simp [RelIso.symm, ψ.map_rel_iff]]
   exact cycleGraph_mapEquiv_finCongr hcard he
+
 theorem Iso.isOrientedCycle_iff {U W : Type*} [Fintype U] [Fintype W] {C₁ : Digraph U}
     {C₂ : Digraph W} (φ : C₁.Iso C₂) : C₁.IsOrientedCycle ↔ C₂.IsOrientedCycle :=
   ⟨isOrientedCycle_of_iso φ, isOrientedCycle_of_iso φ.symm⟩
+
 @[simp] theorem isOrientedCycle_reverse_iff {U : Type*} [Fintype U] {C : Digraph U} :
     C.reverse.IsOrientedCycle ↔ C.IsOrientedCycle := by
   suffices h : ∀ {D : Digraph U}, D.IsOrientedCycle → D.reverse.IsOrientedCycle from
@@ -563,8 +609,10 @@ theorem Iso.isOrientedCycle_iff {U W : Type*} [Fintype U] [Fintype W] {C₁ : Di
 if all edges point forward or all edges point backward. -/
 def IsDirectedCycleOrientation (n : ℕ) (dirs : ZMod n → Bool) : Prop :=
   (∀ i, dirs i = true) ∨ (∀ i, dirs i = false)
+
 lemma isDirectedCycleOrientation_def (n : ℕ) (dirs : ZMod n → Bool) :
     IsDirectedCycleOrientation n dirs = ((∀ i, dirs i = true) ∨ (∀ i, dirs i = false)) := rfl
+
 @[grind =] theorem isDirectedCycleOrientation_iff {n : ℕ} {dirs : ZMod n → Bool} :
     IsDirectedCycleOrientation n dirs ↔ (∀ i, dirs i = true) ∨ (∀ i, dirs i = false) := .rfl
 
@@ -587,6 +635,7 @@ theorem containsCopy_orientedCycle_all_true_iff_hasDirectedHamiltonCycle {V : Ty
     · rintro ⟨ψ, hψ⟩; refine ⟨⟨⟨ψ, fun {i j} hij ↦ ?_⟩, ψ.injective⟩⟩
       simp only [orientedCycle_adj, Bool.true_eq_false, and_false, or_false] at hij
       rcases hij with ⟨rfl, _⟩; exact hψ i
+
 /-- Containing a copy of `orientedCycle n (fun _ ↦ false)` inside `D` on `V` with `|V| = n` is
 equivalent to `D.HasDirectedHamiltonCycle`. -/
 theorem containsCopy_orientedCycle_all_false_iff_hasDirectedHamiltonCycle {V : Type*} [Fintype V]
@@ -654,6 +703,7 @@ theorem exists_nonSwitch_orientedCycle_of_odd {n : ℕ} [NeZero n] (hodd : Odd n
         simp only [Function.iterate_succ_apply', ih, Nat.even_add_one]; split_ifs <;> simp
   have hmod := hiter n; rw [ZMod.natCast_self, hflip n] at hmod
   simp [Nat.not_even_iff_odd.mpr hodd] at hmod
+
 /-- Every oriented cycle `C` of odd order contains a vertex of outdegree `1` and indegree `1`. -/
 theorem exists_nonSwitch_of_odd {U : Type*} [Fintype U] {C : Digraph U} (hC : C.IsOrientedCycle)
     (hodd : Odd (Fintype.card U)) :
@@ -671,24 +721,33 @@ section AntiDirectedAndSegments
 
 /-- A digraph `D` is **anti-directed** if it contains no directed path of two consecutive arcs. -/
 def IsAntiDirected {V : Type*} (D : Digraph V) : Prop := ∀ u v w : V, ¬ (D.Adj u v ∧ D.Adj v w)
+
 lemma isAntiDirected_def {V : Type*} (D : Digraph V) :
     D.IsAntiDirected = ∀ u v w : V, ¬ (D.Adj u v ∧ D.Adj v w) := rfl
+
 @[grind =] theorem isAntiDirected_iff {V : Type*} {D : Digraph V} :
     D.IsAntiDirected ↔ ∀ u v w : V, ¬ (D.Adj u v ∧ D.Adj v w) := .rfl
+
 theorem IsAntiDirected.isLoopless {V : Type*} {D : Digraph V} (h : D.IsAntiDirected) :
     D.IsLoopless := fun v hv ↦ h v v v ⟨hv, hv⟩
+
 theorem IsAntiDirected.isOriented {V : Type*} {D : Digraph V} (h : D.IsAntiDirected) :
     D.IsOriented := fun u v huv hvu ↦ h u v u ⟨huv, hvu⟩
+
 theorem IsAntiDirected.reverse {V : Type*} {D : Digraph V} (h : D.IsAntiDirected) :
     D.reverse.IsAntiDirected := fun u v w ⟨huv, hvw⟩ ↦ h w v u ⟨hvw, huv⟩
+
 @[simp] theorem isAntiDirected_reverse_iff {V : Type*} {D : Digraph V} :
     D.reverse.IsAntiDirected ↔ D.IsAntiDirected := ⟨fun h ↦ h.reverse, IsAntiDirected.reverse⟩
+
 theorem IsAntiDirected.induce {V : Type*} {D : Digraph V} (h : D.IsAntiDirected) (S : Set V) :
     (D.induce S).IsAntiDirected :=
   fun u v w ⟨huv, hvw⟩ ↦ h u.1 v.1 w.1 ⟨induce_adj.mp huv, induce_adj.mp hvw⟩
+
 theorem IsAntiDirected.mono {V : Type*} {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂)
     (h : D₂.IsAntiDirected) : D₁.IsAntiDirected :=
   fun u v w ⟨huv, hvw⟩ ↦ h u v w ⟨hle huv, hle hvw⟩
+
 /-- `orientedPath k dirs` is anti-directed iff consecutive edges alternate directions. -/
 theorem isAntiDirected_orientedPath_iff {k : ℕ} {dirs : Fin k → Bool} :
     (orientedPath k dirs).IsAntiDirected ↔
@@ -715,11 +774,14 @@ theorem isAntiDirected_orientedPath_iff {k : ℕ} {dirs : Fin k → Bool} :
 represented by its `(len - 1)` consecutive edge orientations `Fin (len - 1) → Bool`. -/
 def orientedCycleSegment (n : ℕ) (dirs : ZMod n → Bool) (start : ZMod n) (len : ℕ) :
     Fin (len - 1) → Bool := fun i ↦ dirs (start + (i.val : ZMod n))
+
 lemma orientedCycleSegment_def (n : ℕ) (dirs : ZMod n → Bool) (start : ZMod n) (len : ℕ) :
     orientedCycleSegment n dirs start len = fun i ↦ dirs (start + (i.val : ZMod n)) := rfl
+
 @[simp] theorem orientedCycleSegment_apply (n : ℕ) (dirs : ZMod n → Bool) (start : ZMod n)
     (len : ℕ) (i : Fin (len - 1)) :
     orientedCycleSegment n dirs start len i = dirs (start + (i.val : ZMod n)) := rfl
+
 /-- When `1 ≤ len ≤ n`, `orientedCycleSegment n dirs start len` embeds as a copy of
 `orientedPath (len - 1)` inside `orientedCycle n dirs`. -/
 def Copy.orientedCycleSegment {n : ℕ} (dirs : ZMod n → Bool) (start : ZMod n) {len : ℕ}
@@ -737,6 +799,7 @@ def Copy.orientedCycleSegment {n : ℕ} (dirs : ZMod n → Bool) (start : ZMod n
     have hltj : j.val < n := by have := j.isLt; omega
     have hval := congrArg ZMod.val (add_left_cancel hij)
     rw [ZMod.val_natCast_of_lt hlti, ZMod.val_natCast_of_lt hltj] at hval; exact Fin.ext hval
+
 theorem containsCopy_orientedPath_orientedCycleSegment {n : ℕ} (dirs : ZMod n → Bool)
     (start : ZMod n) {len : ℕ} (hlen1 : 1 ≤ len) (hlenn : len ≤ n) :
     (orientedPath (len - 1) (orientedCycleSegment n dirs start len)).ContainsCopy
@@ -746,18 +809,24 @@ theorem containsCopy_orientedPath_orientedCycleSegment {n : ℕ} (dirs : ZMod n 
 edges point backward. -/
 def IsDirectedDirs (k : ℕ) (dirs : Fin k → Bool) : Prop :=
   (∀ i, dirs i = true) ∨ (∀ i, dirs i = false)
+
 lemma isDirectedDirs_def (k : ℕ) (dirs : Fin k → Bool) :
     IsDirectedDirs k dirs = ((∀ i, dirs i = true) ∨ (∀ i, dirs i = false)) := rfl
+
 @[grind =] theorem isDirectedDirs_iff {k : ℕ} {dirs : Fin k → Bool} :
     IsDirectedDirs k dirs ↔ (∀ i, dirs i = true) ∨ (∀ i, dirs i = false) := .rfl
+
 /-- A direction sequence `dirs : Fin k → Bool` **has a switch** if two consecutive edges have
 opposite orientations. -/
 def HasSwitch (k : ℕ) (dirs : Fin k → Bool) : Prop :=
   ∃ (i : ℕ) (hi : i + 1 < k), dirs ⟨i, Nat.lt_of_succ_lt hi⟩ ≠ dirs ⟨i + 1, hi⟩
+
 lemma hasSwitch_def (k : ℕ) (dirs : Fin k → Bool) : HasSwitch k dirs =
     ∃ (i : ℕ) (hi : i + 1 < k), dirs ⟨i, Nat.lt_of_succ_lt hi⟩ ≠ dirs ⟨i + 1, hi⟩ := rfl
+
 @[grind =] theorem hasSwitch_iff {k : ℕ} {dirs : Fin k → Bool} : HasSwitch k dirs ↔
     ∃ (i : ℕ) (hi : i + 1 < k), dirs ⟨i, Nat.lt_of_succ_lt hi⟩ ≠ dirs ⟨i + 1, hi⟩ := .rfl
+
 /-- A direction sequence is directed if and only if it has no switch. -/
 theorem isDirectedDirs_iff_not_hasSwitch (k : ℕ) (dirs : Fin k → Bool) :
     IsDirectedDirs k dirs ↔ ¬ HasSwitch k dirs := by
@@ -777,6 +846,7 @@ theorem isDirectedDirs_iff_not_hasSwitch (k : ℕ) (dirs : Fin k → Bool) :
       cases h0 : dirs 0
       · exact .inr fun i ↦ (hconst i.val i.isLt).trans h0
       · exact .inl fun i ↦ (hconst i.val i.isLt).trans h0
+
 theorem hasSwitch_iff_not_isDirectedDirs (k : ℕ) (dirs : Fin k → Bool) :
     HasSwitch k dirs ↔ ¬ IsDirectedDirs k dirs := by rw [isDirectedDirs_iff_not_hasSwitch, not_not]
 
@@ -790,6 +860,7 @@ theorem exists_directedSegment_or_forall_segment_hasSwitch (n : ℕ) (dirs : ZMo
   by_cases h : ∃ start : ZMod n, IsDirectedDirs (len - 1) (orientedCycleSegment n dirs start len)
   · exact .inl h
   · exact .inr fun start ↦ (hasSwitch_iff_not_isDirectedDirs _ _).mpr fun hd ↦ h ⟨start, hd⟩
+
 /-- Copy-embedded version of `exists_directedSegment_or_forall_segment_hasSwitch` for segments of
 order `⌊β * n⌋₊` with `β ≤ 1` and `1 ≤ ⌊β * n⌋₊`. -/
 theorem exists_directedSegment_copy_or_forall_segment_hasSwitch {n : ℕ} (dirs : ZMod n → Bool)
@@ -853,6 +924,7 @@ private lemma card_highOutDegree_bipartite_ge {V : Type*} [Fintype V] [Nonempty 
       _ ≤ (1 / ρ) * (Fintype.card V : ℝ) := mul_le_mul_of_nonneg_left hcard_union (by positivity)
       _ = (Fintype.card V : ℝ) / ρ := by ring
   linarith
+
 /-- **Bipartite high-degree vertex count**: in a nonempty finite digraph `D`, if disjoint vertex
 subsets `X, Y` satisfy `|V| / ρ ≤ e_D(X, Y)` for `ρ > 0`, then at least `1 / ρ` vertices in `X`
 have at least `1 / ρ` out-neighbors in `Y`, and at least `1 / ρ` vertices in `Y` have at least
@@ -867,12 +939,14 @@ theorem card_highDegree_bipartite_ge {V : Type*} [Fintype V] [Nonempty V] (D : D
   ⟨card_highOutDegree_bipartite_ge D hdisj hρ he, by
     simpa [outNeighborSet_reverse] using
       card_highOutDegree_bipartite_ge D.reverse hdisj.symm hρ (by simpa using he)⟩
+
 /-- Every finite transitive tournament `T` on `V` contains a copy of every oriented path `P` on
 `U` with `Fintype.card U ≤ Fintype.card V`. -/
 theorem containsCopy_orientedPath_of_isTournament_isTrans {U V : Type*} [Fintype U] [Fintype V]
     {P : Digraph U} {T : Digraph V} (hP : P.IsOrientedPath) (hT : T.IsTournament)
     (htrans : IsTrans V T.Adj) (hcard : Fintype.card U ≤ Fintype.card V) : P.ContainsCopy T :=
   containsCopy_of_isAcyclic_of_isTournament_of_isTrans hP.isAcyclic hT htrans hcard
+
 /-- Every finite transitive tournament `T` on `V` contains a copy of `orientedPath k dirs`
 whenever `k + 1 ≤ Fintype.card V`. -/
 theorem orientedPath_containsCopy_of_isTournament_isTrans {V : Type*} [Fintype V] (k : ℕ)
@@ -895,6 +969,7 @@ theorem exists_fin_three_isOrientedPath_and_not :
   have h01 : (SimpleGraph.pathGraph (Fintype.card (Fin 3))).Adj ⟨0, by decide⟩ ⟨1, by decide⟩ := by
     rw [SimpleGraph.pathGraph_adj]; decide
   rw [← he.2] at h01; rcases h01.2 with hadj | hadj <;> exact hadj
+
 /-- Positive and negative witnesses on `Fin 3` for `Digraph.IsOrientedCycle`. -/
 theorem exists_fin_three_isOrientedCycle_and_not :
     (∃ C : Digraph (ZMod 3), C.IsOrientedCycle) ∧ ∃ D : Digraph (Fin 3), ¬ D.IsOrientedCycle := by
@@ -903,6 +978,7 @@ theorem exists_fin_three_isOrientedCycle_and_not :
   have h01 : (SimpleGraph.cycleGraph (Fintype.card (Fin 3))).Adj
       ⟨0, by decide⟩ ⟨1, by decide⟩ := by decide
   rw [← he.2] at h01; rcases h01.2 with hadj | hadj <;> exact hadj
+
 /-- Positive and negative witnesses on `Fin 4` and `Fin 3` for `Digraph.IsAntiDirected` and
 `Digraph.IsOrientedCycle`. -/
 theorem exists_fin_four_isAntiDirected_isOrientedCycle_and_not :

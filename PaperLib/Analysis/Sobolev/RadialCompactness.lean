@@ -43,29 +43,37 @@ local notation "H¹ℝ³" =>
 
 private lemma volume_restrict_top_eq :
     (volume : Measure ℝ³).restrict ((⊤ : Opens ℝ³) : Set ℝ³) = volume := by simp [Opens.coe_top]
+
 private lemma ae_top_iff {P : ℝ³ → Prop} :
     (∀ᵐ x ∂((volume : Measure ℝ³).restrict ((⊤ : Opens ℝ³) : Set ℝ³)), P x) ↔
       ∀ᵐ x ∂(volume : Measure ℝ³), P x := by rw [volume_restrict_top_eq]
+
 private lemma ae_eq_top_iff {F : Type*} {f g : ℝ³ → F} :
     (f =ᵐ[(volume : Measure ℝ³).restrict ((⊤ : Opens ℝ³) : Set ℝ³)] g) ↔ (f =ᵐ[volume] g) :=
   ae_top_iff
+
 private lemma integral_top_eq {f : ℝ³ → ℝ} :
     (∫ x in ((⊤ : Opens ℝ³) : Set ℝ³), f x) = ∫ x, f x := by rw [volume_restrict_top_eq]
+
 private lemma memLp_top_iff {F : Type*} [NormedAddCommGroup F] {f : ℝ³ → F} {p : ℝ≥0∞} :
     MemLp f p ((volume : Measure ℝ³).restrict ((⊤ : Opens ℝ³) : Set ℝ³)) ↔ MemLp f p volume := by
   rw [volume_restrict_top_eq]
+
 private lemma w1p_norm_sq_eq (u : H¹ℝ³) : ‖u‖ ^ 2 = ‖W1p.value u‖ ^ 2 + ‖W1p.gradient u‖ ^ 2 := by
   rw [← Submodule.norm_coe u, Sobolev1JetLp.norm_sq_eq_norm_value_sq_add_norm_gradient_sq,
     ← W1p.value_coe, ← W1p.gradient_coe]
+
 private lemma rpow_sub_two_mul_sq {x p : ℝ} (hx : 0 ≤ x) (hp : 2 < p) :
     x ^ (p - 2) * x ^ 2 = x ^ p := by
   rcases hx.eq_or_lt with rfl | hpos
   · simp [Real.zero_rpow (by linarith : p ≠ 0)]
   · rw [← Real.rpow_two, ← Real.rpow_add hpos]; congr 1; ring
+
 private lemma integrable_rpow_vol_of_memLp {f : ℝ³ → ℝ} {p : ℝ} (hp : 0 < p)
     (hf : MemLp f (ENNReal.ofReal p) volume) : Integrable (fun x ↦ |f x| ^ p) volume := by
   simpa only [Real.norm_eq_abs, ENNReal.toReal_ofReal hp.le] using (integrable_norm_rpow_iff
     hf.aestronglyMeasurable (ENNReal.ofReal_ne_zero_iff.mpr hp) ENNReal.ofReal_ne_top).mpr hf
+
 private lemma integral_rpow_eq_eLpNorm_rpow {s : Set ℝ³} {f : ℝ³ → ℝ} {p : ℝ} (hp : 0 < p)
     (hf : MemLp f (ENNReal.ofReal p) (volume.restrict s)) :
     ∫ x in s, |f x| ^ p = (eLpNorm f (ENNReal.ofReal p) (volume.restrict s)).toReal ^ p := by
@@ -73,14 +81,17 @@ private lemma integral_rpow_eq_eLpNorm_rpow {s : Set ℝ³} {f : ℝ³ → ℝ} 
   rw [hf.eLpNorm_eq_integral_rpow_norm (ENNReal.ofReal_ne_zero_iff.mpr hp) ENNReal.ofReal_ne_top]
   simp only [ENNReal.toReal_ofReal hp.le, Real.norm_eq_abs]
   rw [ENNReal.toReal_ofReal (Real.rpow_nonneg hI _), Real.rpow_inv_rpow hI hp.ne']
+
 private lemma value_sub_ae_vol (u v : H¹ℝ³) :
     ∀ᵐ x ∂(volume : Measure ℝ³), W1p.value (u - v) x = W1p.value u x - W1p.value v x :=
   ae_top_iff.mp (W1p.value_sub_ae (mu := volume) (Omega := ⊤) (p := 2) u v)
+
 private lemma gradient_sub_ae_vol (u v : H¹ℝ³) :
     ∀ᵐ x ∂(volume : Measure ℝ³), W1p.gradient (u - v) x = W1p.gradient u x - W1p.gradient v x := by
   have h : W1p.gradient (u - v) = W1p.gradient u - W1p.gradient v := by
     rw [← W1p.gradientL_apply, map_sub, W1p.gradientL_apply, W1p.gradientL_apply]
   exact ae_top_iff.mp (h ▸ Lp.coeFn_sub (W1p.gradient u) (W1p.gradient v))
+
 private lemma hasCompactSupport_of_eq_zero_outside {E : Type*} [SeminormedAddCommGroup E]
     [ProperSpace E] {f : E → ℝ} (c : E) (R : ℝ) (hz : ∀ x, R < dist x c → f x = 0) :
     HasCompactSupport f :=
@@ -91,10 +102,12 @@ private lemma hasCompactSupport_of_eq_zero_outside {E : Type*} [SeminormedAddCom
 equivalence `Q : ℝ³ ≃ₗᵢ[ℝ] ℝ³` leaves `u` invariant. -/
 def IsRadialW1p (u : H¹ℝ³) : Prop := ∀ Q : ℝ³ ≃ₗᵢ[ℝ] ℝ³,
   W1p.compAffineIsometryEquivL (U := ⊤) (V := ⊤) Q.toAffineIsometryEquiv (by simp) u = u
+
 /-- Unfolding identity for `TauCeti.IsRadialW1p`. -/
 theorem isRadialW1p_def (u : H¹ℝ³) : IsRadialW1p u ↔ ∀ Q : ℝ³ ≃ₗᵢ[ℝ] ℝ³,
     W1p.compAffineIsometryEquivL (U := ⊤) (V := ⊤) Q.toAffineIsometryEquiv (by simp) u = u :=
   Iff.rfl
+
 /-- Characterization of `TauCeti.IsRadialW1p` by a.e. orthogonal invariance of `u.value`. -/
 theorem isRadialW1p_iff_value_ae (u : H¹ℝ³) :
     IsRadialW1p u ↔ ∀ Q : ℝ³ ≃ₗᵢ[ℝ] ℝ³, (fun x ↦ W1p.value u (Q x)) =ᵐ[volume] W1p.value u := by
@@ -104,22 +117,28 @@ theorem isRadialW1p_iff_value_ae (u : H¹ℝ³) :
     rw [hu Q] at hval; exact hval.symm
   · exact (ae_eq_top_iff.mp (W1p.value_compAffineIsometryEquivL_ae (U := ⊤) (V := ⊤) (p := 2)
       Q.toAffineIsometryEquiv (by simp) u)).trans (h Q)
+
 /-- Zero is radial in `H¹(ℝ³)`. -/
 @[simp] theorem isRadialW1p_zero : IsRadialW1p (0 : H¹ℝ³) := fun Q ↦
   map_zero (W1p.compAffineIsometryEquivL (U := ⊤) (V := ⊤) (p := 2)
     Q.toAffineIsometryEquiv (by simp))
+
 /-- Radiality in `H¹(ℝ³)` is preserved under addition. -/
 theorem IsRadialW1p.add {u v : H¹ℝ³} (hu : IsRadialW1p u) (hv : IsRadialW1p v) :
     IsRadialW1p (u + v) := fun Q ↦ by rw [map_add, hu Q, hv Q]
+
 /-- Radiality in `H¹(ℝ³)` is preserved under negation. -/
 theorem IsRadialW1p.neg {u : H¹ℝ³} (hu : IsRadialW1p u) : IsRadialW1p (-u) :=
   fun Q ↦ by rw [map_neg, hu Q]
+
 /-- Radiality in `H¹(ℝ³)` is preserved under subtraction. -/
 theorem IsRadialW1p.sub {u v : H¹ℝ³} (hu : IsRadialW1p u) (hv : IsRadialW1p v) :
     IsRadialW1p (u - v) := fun Q ↦ by rw [map_sub, hu Q, hv Q]
+
 /-- Radiality in `H¹(ℝ³)` is preserved under scalar multiplication. -/
 theorem IsRadialW1p.smul {u : H¹ℝ³} (c : ℝ) (hu : IsRadialW1p u) :
     IsRadialW1p (c • u) := fun Q ↦ by rw [map_smul, hu Q]
+
 /-- The set of radial functions in `H¹(ℝ³)` is norm-closed. -/
 theorem isClosed_setOf_isRadialW1p : IsClosed {u : H¹ℝ³ | IsRadialW1p u} := by
   have heq : {u : H¹ℝ³ | IsRadialW1p u} = ⋂ Q : ℝ³ ≃ₗᵢ[ℝ] ℝ³, {u | W1p.compAffineIsometryEquivL
@@ -127,6 +146,7 @@ theorem isClosed_setOf_isRadialW1p : IsClosed {u : H¹ℝ³ | IsRadialW1p u} := 
     ext u; simp [IsRadialW1p]
   rw [heq]; exact isClosed_iInter fun Q ↦ isClosed_eq (W1p.compAffineIsometryEquivL (U := ⊤)
     (V := ⊤) (p := 2) Q.toAffineIsometryEquiv (by simp)).continuous continuous_id
+
 /-- Radiality in `H¹(ℝ³)` is weakly sequentially closed. -/
 theorem isRadialW1p_of_tendsto_toWeakSpace {u : ℕ → H¹ℝ³} {u₀ : H¹ℝ³}
     (hrad : ∀ n, IsRadialW1p (u n))
@@ -143,16 +163,19 @@ theorem isRadialW1p_of_tendsto_toWeakSpace {u : ℕ → H¹ℝ³} {u₀ : H¹ℝ
 /-- The canonical element of `W^{1,2}(ℝ³)` represented by a compactly supported `C¹` function. -/
 def w1pOfC1Compact {φ : ℝ³ → ℝ} (hφ : ContDiff ℝ 1 φ) (hsupp : HasCompactSupport φ) : H¹ℝ³ :=
   (W1p.exists_value_gradient_ae_eq_of_hasCompactSupport (mu := volume) (p := 2) hφ hsupp).choose
+
 /-- The value component of `w1pOfC1Compact hφ hsupp` agrees almost everywhere with `φ`. -/
 theorem w1pOfC1Compact_value_ae {φ : ℝ³ → ℝ} (hφ : ContDiff ℝ 1 φ) (hsupp : HasCompactSupport φ) :
     W1p.value (w1pOfC1Compact hφ hsupp) =ᵐ[volume] φ :=
   (W1p.exists_value_gradient_ae_eq_of_hasCompactSupport (mu := volume) (p := 2)
     hφ hsupp).choose_spec.1
+
 /-- The weak gradient of `w1pOfC1Compact hφ hsupp` agrees almost everywhere with `∇ φ`. -/
 theorem w1pOfC1Compact_gradient_ae {φ : ℝ³ → ℝ} (hφ : ContDiff ℝ 1 φ)
     (hsupp : HasCompactSupport φ) : W1p.gradient (w1pOfC1Compact hφ hsupp) =ᵐ[volume] ∇ φ :=
   (W1p.exists_value_gradient_ae_eq_of_hasCompactSupport (mu := volume) (p := 2)
     hφ hsupp).choose_spec.2.1
+
 /-- The squared `H¹(ℝ³)` norm of `w1pOfC1Compact hφ hsupp` equals `∫ φ² + ∫ ‖∇ φ‖²`. -/
 theorem norm_sq_w1pOfC1Compact {φ : ℝ³ → ℝ} (hφ : ContDiff ℝ 1 φ) (hsupp : HasCompactSupport φ) :
     ‖w1pOfC1Compact hφ hsupp‖ ^ 2 = (∫ x, φ x ^ 2) + (∫ x, ‖∇ φ x‖ ^ 2) := by
@@ -162,6 +185,7 @@ theorem norm_sq_w1pOfC1Compact {φ : ℝ³ → ℝ} (hφ : ContDiff ℝ 1 φ) (h
       dsimp only; rw [hx, Real.norm_eq_abs, sq_abs]))
     (integral_congr_ae ((w1pOfC1Compact_gradient_ae hφ hsupp).mono fun _ hx ↦ by
       dsimp only; rw [hx]))
+
 /-- A radially invariant `C¹_c` function defines a radial element of `H¹(ℝ³)`. -/
 theorem isRadialW1p_w1pOfC1Compact {φ : ℝ³ → ℝ} (hφ : ContDiff ℝ 1 φ)
     (hsupp : HasCompactSupport φ) (hrad : ∀ Q : ℝ³ ≃ₗᵢ[ℝ] ℝ³, ∀ x, φ (Q x) = φ x) :
@@ -172,13 +196,21 @@ theorem isRadialW1p_w1pOfC1Compact {φ : ℝ³ → ℝ} (hφ : ContDiff ℝ 1 φ
     rw [hx1, hrad Q x, hx2]
 
 private abbrev O3 := Matrix.unitaryGroup (Fin 3) ℝ
+
 private abbrev o3Equiv : O3 →* (ℝ³ ≃ₗᵢ[ℝ] ℝ³) := Matrix.UnitaryGroup.toLinearIsometryEquiv
+
 private local instance instMeasurableSpaceO3 : MeasurableSpace O3 := borel O3
+
 private local instance instBorelSpaceO3 : BorelSpace O3 := ⟨rfl⟩
+
 private def haarO3 : Measure O3 := Measure.haarMeasure ⟨⟨univ, isCompact_univ⟩, by simp⟩
+
 private local instance : IsProbabilityMeasure haarO3 := ⟨Measure.haarMeasure_self⟩
+
 private local instance : haarO3.IsMulLeftInvariant := Measure.isMulLeftInvariant_haarMeasure _
+
 private def radialAvg (ψ : ℝ³ → ℝ) (x : ℝ³) : ℝ := ∫ U : O3, ψ (o3Equiv U⁻¹ x) ∂haarO3
+
 private lemma radialAvg_invariant (ψ : ℝ³ → ℝ) (Q : ℝ³ ≃ₗᵢ[ℝ] ℝ³) (x : ℝ³) :
     radialAvg ψ (Q x) = radialAvg ψ x := by
   obtain ⟨V, rfl⟩ := Matrix.UnitaryGroup.toLinearIsometryEquiv_surjective Q
@@ -186,6 +218,7 @@ private lemma radialAvg_invariant (ψ : ℝ³ → ℝ) (Q : ℝ³ ≃ₗᵢ[ℝ]
     rw [← Matrix.UnitaryGroup.toLinearIsometryEquiv_mul_apply, mul_inv_rev, inv_inv]
   unfold radialAvg; simp_rw [hrew]
   exact MeasureTheory.integral_mul_left_eq_self (fun U : O3 ↦ ψ (o3Equiv U⁻¹ x)) V⁻¹
+
 private lemma hasCompactSupport_radialAvg {ψ : ℝ³ → ℝ} (hsupp : HasCompactSupport ψ) :
     HasCompactSupport (radialAvg ψ) := by
   obtain ⟨R, hR⟩ := hsupp.isBounded.subset_closedBall (0 : ℝ³)
@@ -193,12 +226,16 @@ private lemma hasCompactSupport_radialAvg {ψ : ℝ³ → ℝ} (hsupp : HasCompa
   rw [dist_zero_right] at hx; unfold radialAvg
   simp_rw [show ∀ U : O3, ψ (o3Equiv U⁻¹ x) = 0 from fun U ↦ image_eq_zero_of_notMem_tsupport
     fun hm ↦ hx.not_ge (by simpa [mem_closedBall_zero_iff] using hR hm)]; simp
+
 private lemma continuous_o3_clm_pos : Continuous (fun U : O3 ↦ (o3Equiv U : ℝ³ →L[ℝ] ℝ³)) :=
   Matrix.UnitaryGroup.continuous_toLinearIsometryEquiv
+
 private lemma continuous_o3_clm : Continuous (fun U : O3 ↦ (o3Equiv U⁻¹ : ℝ³ →L[ℝ] ℝ³)) :=
   continuous_o3_clm_pos.comp continuous_inv
+
 private lemma continuous_o3_act_pos : Continuous (fun p : O3 × ℝ³ ↦ o3Equiv p.1 p.2) :=
   (continuous_o3_clm_pos.comp continuous_fst).clm_apply continuous_snd
+
 private lemma continuous_o3_act : Continuous (fun p : O3 × ℝ³ ↦ o3Equiv p.1⁻¹ p.2) :=
   (continuous_o3_clm.comp continuous_fst).clm_apply continuous_snd
 
@@ -239,10 +276,12 @@ private lemma hasFDerivAt_and_contDiff_integral_isometry {α : Type*} [Topologic
     (integrable_const _) (Eventually.of_forall fun a ↦
       (ContinuousLinearMap.compL ℝ ℝ³ ℝ³ ℝ).continuous₂.comp
         (((hψ.continuous_fderiv one_ne_zero).comp (act a).continuous).prodMk continuous_const))
+
 private lemma contDiff_radialAvg {ψ : ℝ³ → ℝ} (hψ : ContDiff ℝ 1 ψ)
     (hsupp : HasCompactSupport ψ) : ContDiff ℝ 1 (radialAvg ψ) :=
   (hasFDerivAt_and_contDiff_integral_isometry (μ := haarO3) (fun U : O3 ↦ o3Equiv U⁻¹)
     continuous_o3_act continuous_o3_clm hψ hsupp).2
+
 private lemma gradient_radialAvg {ψ : ℝ³ → ℝ} (hψ : ContDiff ℝ 1 ψ)
     (hsupp : HasCompactSupport ψ) (x : ℝ³) :
     ∇ (radialAvg ψ) x = ∫ U : O3, o3Equiv U (∇ ψ (o3Equiv U⁻¹ x)) ∂haarO3 := by
@@ -265,6 +304,7 @@ private lemma gradient_radialAvg {ψ : ℝ³ → ℝ} (hψ : ContDiff ℝ 1 ψ)
   change (fderiv ℝ ψ (o3Equiv U⁻¹ x)) (o3Equiv U⁻¹ v) = _
   rw [← inner_gradient_left, Matrix.UnitaryGroup.toLinearIsometryEquiv_inv_apply U v]
   exact ((o3Equiv U).inner_map_eq_flip _ _).symm
+
 private lemma lintegral_norm_sq_avg_sub_le {α F : Type*} [TopologicalSpace α] [CompactSpace α]
     [MeasurableSpace α] [BorelSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace F] [BorelSpace F]
@@ -320,6 +360,7 @@ private lemma lintegral_norm_sq_avg_sub_le {α F : Type*} [TopologicalSpace α] 
         lintegral_congr fun a ↦ (act a).measurePreserving.lintegral_comp_emb
           (act a).toHomeomorph.measurableEmbedding (fun y ↦ ENNReal.ofReal (‖ψ_f y - u_f y‖ ^ 2))
     _ = ∫⁻ y, ENNReal.ofReal (‖ψ_f y - u_f y‖ ^ 2) ∂volume := by simp
+
 private lemma norm_sq_lp_le_of_avg {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [MeasurableSpace F] [BorelSpace F] [SecondCountableTopology F] [CompleteSpace F]
     (v₁ v₂ uL : Lp F 2 ((volume : Measure ℝ³).restrict ((⊤ : Opens ℝ³) : Set ℝ³)))
@@ -352,6 +393,7 @@ private lemma norm_sq_lp_le_of_avg {F : Type*} [NormedAddCommGroup F] [NormedSpa
       filter_upwards [hu_inv U, (o3Equiv U⁻¹).measurePreserving.quasiMeasurePreserving.ae
         hm_u.ae_eq_mk, hm_u.ae_eq_mk] with x h1x h2x h3x
       dsimp only [u_mk]; rw [← h2x]; exact h1x.trans h3x) havg
+
 private lemma norm_radialAvg_sub_le {u : H¹ℝ³} (hu : IsRadialW1p u) (ψ : 𝓓((⊤ : Opens ℝ³), ℝ)) :
     let hφ := contDiff_radialAvg (ψ.contDiff.of_le (by simp)) ψ.hasCompactSupport
     let hsupp := hasCompactSupport_radialAvg ψ.hasCompactSupport
@@ -405,11 +447,14 @@ theorem exists_radial_c1_compactSupport_approx {u : H¹ℝ³} (hu : IsRadialW1p 
 
 /-- The explicit Strauss radial decay constant `(2 √π)⁻¹` in dimension three. -/
 def straussConst : ℝ := (2 * Real.sqrt Real.pi)⁻¹
+
 /-- Unfolding identity for `TauCeti.straussConst`. -/
 theorem straussConst_def : straussConst = (2 * Real.sqrt Real.pi)⁻¹ := rfl
+
 /-- `TauCeti.straussConst` is strictly positive. -/
 theorem straussConst_pos : 0 < straussConst := by
   rw [straussConst_def]; have := Real.pi_pos; positivity
+
 /-- **Pointwise Strauss radial decay for `C¹_c` functions in `ℝ³`.** -/
 theorem strauss_radial_c1_le {φ : ℝ³ → ℝ} (hφ : ContDiff ℝ 1 φ) (hsupp : HasCompactSupport φ)
     (hrad : ∀ Q : ℝ³ ≃ₗᵢ[ℝ] ℝ³, ∀ x, φ (Q x) = φ x) (x : ℝ³) :
@@ -510,6 +555,7 @@ theorem strauss_radial_c1_le {φ : ℝ³ → ℝ} (hφ : ContDiff ℝ 1 φ) (hsu
       hnorm_sq, inv_mul_cancel_left₀ (by positivity : (4 * Real.pi : ℝ) ≠ 0)]; exact hr_sq_le
   nlinarith [mul_nonneg (norm_nonneg x) (abs_nonneg (φ x)),
     mul_nonneg straussConst_pos.le (norm_nonneg (w1pOfC1Compact hφ hsupp))]
+
 /-- **Strauss Radial Decay Lemma in `H¹_r(ℝ³)`.** Every radial `u ∈ H¹(ℝ³)` satisfies
 `‖x‖ * |u(x)| ≤ (2 √π)⁻¹ ‖u‖_{H¹}` for Lebesgue-almost every `x ∈ ℝ³`. -/
 theorem strauss_radial_ae_le {u : H¹ℝ³} (hu : IsRadialW1p u) :
@@ -551,6 +597,7 @@ private lemma memLp_value_six (u : H¹ℝ³) :
   refine ⟨(memLp_top_iff.mp (Lp.memLp (S u))).ae_eq hae, ?_⟩; rw [← eLpNorm_congr_ae hae, ← hSn]
   exact (W1p.norm_sobolevEmbeddingTopL_le ENNReal.ofNat_ne_top hexp u).trans
     (mul_le_mul_of_nonneg_left (W1p.norm_gradient_le u) (NNReal.coe_nonneg _))
+
 private lemma toReal_eLpNorm_le_two_six {μ : Measure ℝ³} {f : ℝ³ → ℝ}
     (hf2 : MemLp f 2 μ) (hf6 : MemLp f 6 μ) {p : ℝ} (hp2 : 2 ≤ p) (hp6 : p ≤ 6) :
     (eLpNorm f (ENNReal.ofReal p) μ).toReal ≤
@@ -572,6 +619,7 @@ private lemma toReal_eLpNorm_le_two_six {μ : Measure ℝ³} {f : ℝ³ → ℝ}
     (ENNReal.rpow_ne_top_of_nonneg hθ0 hf6.eLpNorm_ne_top))
     (eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow ⟨hθ0, sub_nonneg.1 h1θ0⟩ hexp)
   rwa [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ← ENNReal.toReal_rpow] at hr
+
 private lemma setIntegral_rpow_le_two_six {s : Set ℝ³} {f : ℝ³ → ℝ}
     (hf2 : MemLp f 2 (volume.restrict s)) (hf6 : MemLp f 6 (volume.restrict s))
     {p : ℝ} (hp2 : 2 ≤ p) (hp6 : p ≤ 6) :
@@ -599,6 +647,7 @@ theorem memLp_value_of_two_le_le_six {p : ℝ} (hp2 : 2 ≤ p) (hp6 : p ≤ 6) (
   (memLp_top_iff.mp (Lp.memLp (W1p.value u))).of_le_of_le (memLp_value_six u).1 two_ne_zero
     (by rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num]; exact ENNReal.ofReal_le_ofReal hp2)
     (by rw [show (6 : ℝ≥0∞) = ENNReal.ofReal 6 by norm_num]; exact ENNReal.ofReal_le_ofReal hp6)
+
 private lemma exists_toReal_eLpNorm_value_le {p : ℝ} (hp2 : 2 ≤ p) (hp6 : p ≤ 6) :
     ∃ C : ℝ, 0 < C ∧ ∀ u : H¹ℝ³,
       (eLpNorm (W1p.value u : ℝ³ → ℝ) (ENNReal.ofReal p) volume).toReal ≤ C * ‖u‖ := by
@@ -626,6 +675,7 @@ private lemma exists_toReal_eLpNorm_value_le {p : ℝ} (hp2 : 2 ≤ p) (hp6 : p 
       (by positivity) (by positivity)).trans_eq ?_)
   rw [Real.mul_rpow hCs_pos.le (norm_nonneg u), mul_left_comm,
     ← Real.rpow_add (norm_pos_iff.mpr hu), sub_add_cancel, Real.rpow_one]
+
 /-- **Whole-space `H¹(ℝ³) ↪ L^p(ℝ³)` integral bound (`2 ≤ p ≤ 6`).** -/
 theorem exists_integral_rpow_value_le_of_two_le_le_six {p : ℝ} (hp2 : 2 ≤ p) (hp6 : p ≤ 6) :
     ∃ C : ℝ, 0 < C ∧ ∀ u : H¹ℝ³, ∫ x : ℝ³, |W1p.value u x| ^ p ≤ C * ‖u‖ ^ p := by
@@ -636,6 +686,7 @@ theorem exists_integral_rpow_value_le_of_two_le_le_six {p : ℝ} (hp2 : 2 ≤ p)
     (by rw [Measure.restrict_univ]; exact memLp_value_of_two_le_le_six hp2 hp6 u)
   rw [Measure.restrict_univ] at hi; rw [hi, ← Real.mul_rpow hC₀.le (norm_nonneg u)]
   exact Real.rpow_le_rpow ENNReal.toReal_nonneg (hbd u) hp_pos.le
+
 /-- **Whole-space `eLpNorm` Sobolev bound (`2 ≤ p ≤ 6`) in `H¹(ℝ³)`.** -/
 theorem exists_eLpNorm_value_le_of_two_le_le_six {p : ℝ} (hp2 : 2 ≤ p) (hp6 : p ≤ 6) :
     ∃ C : ℝ≥0, 0 < C ∧ ∀ u : H¹ℝ³,
@@ -645,6 +696,7 @@ theorem exists_eLpNorm_value_le_of_two_le_le_six {p : ℝ} (hp2 : 2 ≤ p) (hp6 
   rw [← ENNReal.ofReal_toReal (memLp_value_of_two_le_le_six hp2 hp6 u).eLpNorm_ne_top]
   exact (ENNReal.ofReal_le_ofReal (hbd u)).trans_eq
     (by rw [ENNReal.ofReal_mul hC₀.le, ← ofReal_norm]; rfl)
+
 /-- **Uniform radial tail decay.** For `2 < p`, `R > 0`, and radial `u ∈ H¹_r(ℝ³)`, `|u|ᵖ` is
 integrable on `{x | R ≤ ‖x‖}` with `∫_{‖x‖ ≥ R} |u|ᵖ ≤ (straussConst / R)^(p - 2) * ‖u‖ᵖ`. -/
 theorem radial_tail_integral_le {p R : ℝ} (hp : 2 < p) (hR : 0 < R) {u : H¹ℝ³}
@@ -684,6 +736,7 @@ theorem radial_tail_integral_le {p R : ℝ} (hp : 2 < p) (hR : 0 < R) {u : H¹�
     (mul_nonneg (div_nonneg straussConst_pos.le hR.le) (norm_nonneg u)) _)).trans_eq ?_)⟩
   rw [Real.mul_rpow (div_nonneg straussConst_pos.le hR.le) (norm_nonneg u), mul_assoc,
     rpow_sub_two_mul_sq (norm_nonneg u) hp]
+
 /-- **Weak-to-strong `L^p` convergence for radial sequences (`2 < p < 6`).** -/
 theorem tendsto_integral_rpow_sub_of_weak_isRadialW1p {u : ℕ → H¹ℝ³} {u₀ : H¹ℝ³}
     (hrad : ∀ n, IsRadialW1p (u n))
@@ -775,6 +828,7 @@ theorem tendsto_integral_rpow_sub_of_weak_isRadialW1p {u : ℕ → H¹ℝ³} {u�
       (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (norm_nonneg _) (hM_le n) (by linarith))
         (Real.rpow_nonneg (div_nonneg straussConst_pos.le hR_pos.le) _))
   exact (add_le_add hball_le htail_le).trans_lt ((add_lt_add hn htail_eps).trans_eq (add_halves ε))
+
 /-- **Strauss Compact Embedding `H¹_r(ℝ³) ↪ L^p(ℝ³)` (`2 < p < 6`).** -/
 theorem exists_subseq_tendsto_Lp_of_isRadialW1p {u : ℕ → H¹ℝ³}
     (hbdd : IsBounded (range u)) (hrad : ∀ n, IsRadialW1p (u n)) :
@@ -791,15 +845,18 @@ theorem exists_subseq_tendsto_Lp_of_isRadialW1p {u : ℕ → H¹ℝ³}
 private def radialShellBump (i : ℕ) (x : ℝ³) : ℝ :=
   Real.smoothTransition (‖x‖ ^ 2 - (2 * (i : ℝ) + 1) ^ 2) *
     Real.smoothTransition ((2 * (i : ℝ) + 3) ^ 2 - ‖x‖ ^ 2)
+
 private lemma contDiff_radialShellBump (i : ℕ) : ContDiff ℝ 1 (radialShellBump i) := by
   have hsq : ContDiff ℝ (⊤ : ℕ∞) (fun x : ℝ³ ↦ ‖x‖ ^ 2) := contDiff_id.norm_sq ℝ
   exact ((Real.smoothTransition.contDiff.comp (hsq.sub contDiff_const)).mul
     (Real.smoothTransition.contDiff.comp (contDiff_const.sub hsq))).of_le (by simp)
+
 private lemma hasCompactSupport_radialShellBump (i : ℕ) :
     HasCompactSupport (radialShellBump i) :=
   hasCompactSupport_of_eq_zero_outside 0 (2 * (i : ℝ) + 3) fun x hx ↦ by
     rw [dist_zero_right] at hx; simp [radialShellBump, Real.smoothTransition.zero_of_nonpos
       (show (2 * (i : ℝ) + 3) ^ 2 - ‖x‖ ^ 2 ≤ 0 by nlinarith [norm_nonneg x])]
+
 private lemma lp_coeFn_sum {ι : Type*} (s : Finset ι)
     (f : ι → Lp ℝ 2 ((volume : Measure ℝ³).restrict ((⊤ : Opens ℝ³) : Set ℝ³))) :
     ((∑ i ∈ s, f i : Lp ℝ 2 _) : ℝ³ → ℝ) =ᵐ[volume] fun x ↦ ∑ i ∈ s, f i x := by
@@ -811,10 +868,12 @@ private lemma lp_coeFn_sum {ι : Type*} (s : Finset ι)
   | insert a s ha ih =>
     filter_upwards [ae_eq_top_iff.mp (Lp.coeFn_add (f a) (∑ i ∈ s, f i)), ih] with x hx hih
     simp only [Finset.sum_insert ha, hx, Pi.add_apply, hih]
+
 private lemma exists_mem_of_open_ae {U : Set ℝ³} (hU : IsOpen U) (hne : U.Nonempty)
     {P : ℝ³ → Prop} (hae : ∀ᵐ x ∂(volume : Measure ℝ³), P x) : ∃ x ∈ U, P x := by
   by_contra hnone; push Not at hnone
   exact (hU.measure_pos volume hne).ne' (measure_mono_null (fun x hx ↦ hnone x hx) (ae_iff.mp hae))
+
 /-- **Infinite-dimensionality of `H¹_r(ℝ³)`.** For every `m : ℕ`, there exist `m` linearly
 independent radial functions in `H¹(ℝ³)`, supported on pairwise disjoint spherical shells. -/
 theorem exists_linearIndependent_radialW1p (m : ℕ) :
@@ -861,10 +920,12 @@ theorem exists_linearIndependent_radialW1p (m : ℕ) :
   exact (mul_eq_zero.mp hxsum).resolve_right (mul_pos
     (Real.smoothTransition.pos_of_pos (by nlinarith))
     (Real.smoothTransition.pos_of_pos (by nlinarith))).ne'
+
 /-- Non-vacuity witness: there exists a nonzero radial function in `H¹(ℝ³)`. -/
 theorem exists_isRadialW1p_ne_zero : ∃ u : H¹ℝ³, IsRadialW1p u ∧ u ≠ 0 := by
   obtain ⟨v, hrad, hlin⟩ := exists_linearIndependent_radialW1p 1
   exact ⟨v 0, hrad 0, hlin.ne_zero 0⟩
+
 /-- Non-tautology witness: there exists a function in `H¹(ℝ³)` that is not radial. -/
 theorem exists_not_isRadialW1p : ∃ u : H¹ℝ³, ¬ IsRadialW1p u := by
   let e₀ : ℝ³ := EuclideanSpace.single 0 (1 : ℝ); have he₀ : ‖e₀‖ = 1 := by simp [e₀]

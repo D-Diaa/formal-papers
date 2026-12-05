@@ -42,7 +42,9 @@ namespace HardySpace
 open TauCeti
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
 
 private lemma piLp_sum_apply {r : ℕ} {ι : Type*} (s : Finset ι)

@@ -28,7 +28,9 @@ namespace TauCeti.PDE.ChannelStokes
 /-! ### Private Sobolev, Conjugation, and Integral Helpers -/
 
 private abbrev I1 : Set ℝ := Set.Icc (-1 : ℝ) 1
+
 private abbrev O1 : Set ℝ := Set.Ioo (-1 : ℝ) 1
+
 private abbrev μY : Measure ℝ := volume.restrict O1
 
 private lemma neg_one_le_one : (-1 : ℝ) ≤ 1 := by norm_num

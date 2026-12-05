@@ -143,7 +143,9 @@ def id (X : FintypeCat.{u}) : CospanRep X X := ⟨X, 𝟙 X, 𝟙 X⟩
 theorem id_def (X : FintypeCat.{u}) : id X = ⟨X, 𝟙 X, 𝟙 X⟩ := rfl
 
 @[simp, grind =] theorem id_apex (X : FintypeCat.{u}) : (id X).apex = X := rfl
+
 @[simp, grind =] theorem id_inl (X : FintypeCat.{u}) : (id X).inl = 𝟙 X := rfl
+
 @[simp, grind =] theorem id_inr (X : FintypeCat.{u}) : (id X).inr = 𝟙 X := rfl
 
 /-- Pushout composition of cospan representatives `X → P.apex ← Y` and `Y → Q.apex ← Z`. -/
@@ -161,8 +163,10 @@ theorem comp_def {X Y Z : FintypeCat.{u}} (P : CospanRep X Y) (Q : CospanRep Y Z
 
 @[simp, grind =] theorem comp_apex {X Y Z : FintypeCat.{u}} (P : CospanRep X Y)
     (Q : CospanRep Y Z) : (P.comp Q).apex = pushoutObj P.inr Q.inl := rfl
+
 @[simp, grind =] theorem comp_inl {X Y Z : FintypeCat.{u}} (P : CospanRep X Y)
     (Q : CospanRep Y Z) : (P.comp Q).inl = P.inl ≫ pushoutInl P.inr Q.inl := rfl
+
 @[simp, grind =] theorem comp_inr {X Y Z : FintypeCat.{u}} (P : CospanRep X Y)
     (Q : CospanRep Y Z) : (P.comp Q).inr = Q.inr ≫ pushoutInr P.inr Q.inl := rfl
 
@@ -182,8 +186,10 @@ theorem sum_def {X₁ Y₁ X₂ Y₂ : FintypeCat.{u}} (P : CospanRep X₁ Y₁)
 
 @[simp, grind =] theorem sum_apex {X₁ Y₁ X₂ Y₂ : FintypeCat.{u}} (P : CospanRep X₁ Y₁)
     (Q : CospanRep X₂ Y₂) : (P.sum Q).apex = FintypeCat.of (P.apex ⊕ Q.apex) := rfl
+
 @[simp, grind =] theorem sum_inl {X₁ Y₁ X₂ Y₂ : FintypeCat.{u}} (P : CospanRep X₁ Y₁)
     (Q : CospanRep X₂ Y₂) : (P.sum Q).inl = homMk (Sum.map P.inl Q.inl) := rfl
+
 @[simp, grind =] theorem sum_inr {X₁ Y₁ X₂ Y₂ : FintypeCat.{u}} (P : CospanRep X₁ Y₁)
     (Q : CospanRep X₂ Y₂) : (P.sum Q).inr = homMk (Sum.map P.inr Q.inr) := rfl
 
@@ -197,8 +203,10 @@ theorem flip_def {X Y : FintypeCat.{u}} (P : CospanRep X Y) :
 
 @[simp, grind =] theorem flip_apex {X Y : FintypeCat.{u}} (P : CospanRep X Y) :
     P.flip.apex = P.apex := rfl
+
 @[simp, grind =] theorem flip_inl {X Y : FintypeCat.{u}} (P : CospanRep X Y) :
     P.flip.inl = P.inr := rfl
+
 @[simp, grind =] theorem flip_inr {X Y : FintypeCat.{u}} (P : CospanRep X Y) :
     P.flip.inr = P.inl := rfl
 

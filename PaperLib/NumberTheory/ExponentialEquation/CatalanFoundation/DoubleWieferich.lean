@@ -36,6 +36,7 @@ namespace CatalanFoundation
 open NumberField IsCyclotomicExtension.Rat
 
 private abbrev OK (p : ℕ) := 𝓞 (CyclotomicField p ℚ)
+
 private abbrev GalP (p : ℕ) := Gal(CyclotomicField p ℚ/ℚ)
 
 /-! ### 1. Double Wieferich Prime Pairs -/
@@ -44,16 +45,19 @@ private abbrev GalP (p : ℕ) := Gal(CyclotomicField p ℚ/ℚ)
 $q^{p-1} \equiv 1 \pmod{p^2}$. -/
 @[expose] def IsDoubleWieferichPair (p q : ℕ) : Prop :=
   p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ^ (q - 1) ≡ 1 [MOD q ^ 2] ∧ q ^ (p - 1) ≡ 1 [MOD p ^ 2]
+
 /-- Definitional unfolding of `IsDoubleWieferichPair`. -/
 theorem isDoubleWieferichPair_def (p q : ℕ) :
     IsDoubleWieferichPair p q =
       (p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ^ (q - 1) ≡ 1 [MOD q ^ 2] ∧ q ^ (p - 1) ≡ 1 [MOD p ^ 2]) :=
   rfl
+
 /-- Logical characterization of `IsDoubleWieferichPair`. -/
 @[simp, grind =] theorem isDoubleWieferichPair_iff (p q : ℕ) :
     IsDoubleWieferichPair p q ↔
       p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ^ (q - 1) ≡ 1 [MOD q ^ 2] ∧ q ^ (p - 1) ≡ 1 [MOD p ^ 2] :=
   Iff.rfl
+
 /-- Symmetry of the double Wieferich relation. -/
 theorem IsDoubleWieferichPair.symm {p q : ℕ} (h : IsDoubleWieferichPair p q) :
     IsDoubleWieferichPair q p := ⟨h.2.1, h.1, h.2.2.1.symm, h.2.2.2.2, h.2.2.2.1⟩
@@ -66,29 +70,36 @@ private noncomputable abbrev ζ₀ (p : ℕ) [Fact p.Prime] : OK p :=
   have : IsCyclotomicExtension {p} ℚ (CyclotomicField p ℚ) :=
     CyclotomicField.isCyclotomicExtension p ℚ
   (IsCyclotomicExtension.zeta_spec p ℚ (CyclotomicField p ℚ)).toInteger
+
 private noncomputable abbrev galZMod (p : ℕ) [Fact p.Prime] : GalP p ≃* (ZMod p)ˣ :=
   have : IsCyclotomicExtension {p} ℚ (CyclotomicField p ℚ) :=
     CyclotomicField.isCyclotomicExtension p ℚ
   galEquivZMod p (CyclotomicField p ℚ)
+
 private noncomputable abbrev cyclotomicPB (p : ℕ) [Fact p.Prime] : PowerBasis ℤ (OK p) :=
   have : IsCyclotomicExtension {p} ℚ (CyclotomicField p ℚ) :=
     CyclotomicField.isCyclotomicExtension p ℚ
   (IsCyclotomicExtension.zeta_spec p ℚ (CyclotomicField p ℚ)).integralPowerBasis
+
 private lemma cyclotomicPB_gen (p : ℕ) [Fact p.Prime] : (cyclotomicPB p).gen = ζ₀ p := by
   have _ : IsCyclotomicExtension {p} ℚ (CyclotomicField p ℚ) :=
     CyclotomicField.isCyclotomicExtension p ℚ
   exact IsPrimitiveRoot.integralPowerBasis_gen _
+
 private lemma cyclotomicPB_dim (p : ℕ) [hp : Fact p.Prime] : (cyclotomicPB p).dim = p - 1 := by
   have _ : IsCyclotomicExtension {p} ℚ (CyclotomicField p ℚ) :=
     CyclotomicField.isCyclotomicExtension p ℚ
   exact (IsPrimitiveRoot.integralPowerBasis_dim _).trans (Nat.totient_prime hp.out)
+
 private lemma zeta₀_pow_p {p : ℕ} [Fact p.Prime] : ζ₀ p ^ p = 1 := by
   have _ : IsCyclotomicExtension {p} ℚ (CyclotomicField p ℚ) :=
     CyclotomicField.isCyclotomicExtension p ℚ
   exact NumberField.RingOfIntegers.coe_injective
     (by push_cast; exact (IsCyclotomicExtension.zeta_spec p ℚ (CyclotomicField p ℚ)).pow_eq_one)
+
 private lemma zeta₀_pow_eq_one_of_dvd {p n : ℕ} [Fact p.Prime] (hdvd : p ∣ n) : ζ₀ p ^ n = 1 := by
   rcases hdvd with ⟨k, rfl⟩; rw [pow_mul, zeta₀_pow_p, one_pow]
+
 private lemma gal_smul_intCast {p : ℕ} (σ : GalP p) (m : ℤ) : σ • (m : OK p) = (m : OK p) :=
   map_intCast (MulSemiringAction.toRingHom _ _ σ) m
 
@@ -121,6 +132,7 @@ private def iterFrob {R : Type*} [CommRing R] (q : ℕ) [Fact q.Prime] [CharP R 
     ℕ → (R →+* R)
   | 0 => RingHom.id R
   | k + 1 => (frobenius R q).comp (iterFrob q k)
+
 private lemma iterFrob_apply {R : Type*} [CommRing R] (q : ℕ) [Fact q.Prime] [CharP R q]
     (k : ℕ) (x : R) : iterFrob q k x = x ^ (q ^ k) := by
   induction k with
@@ -242,6 +254,7 @@ theorem dvd_coeff_of_sum_zeta_pow_mem_span {p : ℕ} [hp : Fact p.Prime]
 
 private noncomputable abbrev conjGal (p : ℕ) [Fact p.Prime] : GalP p :=
   (galZMod p).symm (-1)
+
 private lemma cyclotomicComplexConj_smul_zeta {p : ℕ} [hp : Fact p.Prime] :
     conjGal p • ζ₀ p = ζ₀ p ^ (p - 1) := by
   have _ : IsCyclotomicExtension {p} ℚ (CyclotomicField p ℚ) :=
@@ -255,12 +268,15 @@ private lemma cyclotomicComplexConj_smul_zeta {p : ℕ} [hp : Fact p.Prime] :
     rcases Nat.exists_eq_succ_of_ne_zero hp.out.ne_zero with ⟨k, rfl⟩
     exact ZMod.val_neg_one k
   exact h1.trans (congrArg (ζ₀ p ^ ·) hval)
+
 private lemma cyclotomicComplexConj_mul_self {p : ℕ} [Fact p.Prime] :
     conjGal p * conjGal p = 1 := by
   apply (galZMod p).injective
   rw [map_mul, conjGal, MulEquiv.apply_symm_apply, map_one]; simp
+
 private lemma gal_mul_comm {p : ℕ} [Fact p.Prime] (σ τ : GalP p) : σ * τ = τ * σ :=
   (galZMod p).injective (by rw [map_mul, map_mul, mul_comm])
+
 private lemma val_galZMod_pos {p : ℕ} [Fact p.Prime] (τ : GalP p) :
     0 < ((galZMod p τ : (ZMod p)ˣ) : ZMod p).val :=
   Nat.pos_of_ne_zero fun h0 ↦ Units.ne_zero (galZMod p τ) ((ZMod.val_eq_zero _).mp h0)
@@ -710,6 +726,7 @@ private def modPowAux : ℕ → ℕ → ℕ → ℕ → ℕ
       let half := modPowAux fuel b (e / 2) m
       let sq := (half * half) % m
       if e % 2 = 0 then sq else (sq * b) % m
+
 private lemma modPowAux_eq (fuel b e m : ℕ) (h : e < 2 ^ fuel) :
     modPowAux fuel b e m = b ^ e % m := by
   induction fuel generalizing e with

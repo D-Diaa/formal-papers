@@ -841,7 +841,9 @@ theorem odd_metacyclic_coprime_cases {P Γ : Type*} [Group P] [Group Γ]
 /-! ### 2. Coprime Frattini-quotient automorphisms on metacyclic $3$-groups -/
 
 private lemma zmod_three_neg_one_ne_one : (-1 : ZMod 3) ≠ (1 : ZMod 3) := by decide
+
 private lemma zmod_three_eq_neg_self (c : ZMod 3) (h : c = -c) : c = 0 := by revert c h; decide
+
 private lemma zmod_three_ne_zero (c : ZMod 3) (h : c ≠ 0) : c = 1 ∨ c = -1 := by
   revert c h; decide
 

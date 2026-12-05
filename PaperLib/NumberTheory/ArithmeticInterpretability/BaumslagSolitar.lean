@@ -53,6 +53,7 @@ namespace Group
 /-- A group `G` is *virtually abelian* if it admits a commutative subgroup of finite index. -/
 def IsVirtuallyAbelian (G : Type*) [Group G] : Prop :=
   ∃ H : Subgroup G, IsMulCommutative H ∧ H.FiniteIndex
+
 /-- Definitional equality unfolding `Group.IsVirtuallyAbelian`. -/
 lemma isVirtuallyAbelian_def (G : Type*) [Group G] :
     IsVirtuallyAbelian G = ∃ H : Subgroup G, IsMulCommutative H ∧ H.FiniteIndex := rfl
@@ -114,6 +115,7 @@ noncomputable def scaleUnit (k : ℕ) : (Localization.Away (k : ℤ))ˣ where
   inv_val := by
     rw [mul_comm]
     simpa using IsLocalization.Away.mul_invSelf (S := Localization.Away (k : ℤ)) (k : ℤ)
+
 /-- Definitional characterization of `BaumslagSolitarOne.scaleUnit`. -/
 lemma scaleUnit_def (k : ℕ) :
     scaleUnit k =

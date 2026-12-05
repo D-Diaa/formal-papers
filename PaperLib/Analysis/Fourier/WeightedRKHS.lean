@@ -99,8 +99,10 @@ instance instSMulInt : SMul ℤ (WeightedFourierSpace d r) := ⟨fun n f ↦ (n 
 
 @[simp, grind =] theorem coeff_zero (h : Fin d → ℤ) :
     (0 : WeightedFourierSpace d r).coeff h = 0 := by rfl
+
 @[simp, grind =] theorem coeff_neg (f : WeightedFourierSpace d r) (h : Fin d → ℤ) :
     (-f).coeff h = -f.coeff h := by rfl
+
 @[simp, grind =] theorem coeff_smul (c : ℂ) (f : WeightedFourierSpace d r) (h : Fin d → ℤ) :
     (c • f).coeff h = c * f.coeff h := by rfl
 
@@ -159,6 +161,7 @@ instance instSub : Sub (WeightedFourierSpace d r) :=
 
 @[simp, grind =] theorem coeff_add (f g : WeightedFourierSpace d r) (h : Fin d → ℤ) :
     (f + g).coeff h = f.coeff h + g.coeff h := by rfl
+
 @[simp, grind =] theorem coeff_sub (f g : WeightedFourierSpace d r) (h : Fin d → ℤ) :
     (f - g).coeff h = f.coeff h - g.coeff h := by rfl
 

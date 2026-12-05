@@ -131,6 +131,7 @@ instance instGroupAffineSL (d : ℕ) : Group (AffineSL d) where
     exact neg_add_cancel _
 
 @[simp] theorem affineSL_one_linear (d : ℕ) : (1 : AffineSL d).linear = 1 := by rfl
+
 @[simp] theorem affineSL_one_trans (d : ℕ) : (1 : AffineSL d).trans = 0 := by rfl
 
 @[simp] theorem affineSL_mul_linear {d : ℕ} (g h : AffineSL d) :

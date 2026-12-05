@@ -61,7 +61,9 @@ namespace ProbabilityTheory
 
 private abbrev diagℂ {N : ℕ} (a : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.diagonal fun i ↦ (a i : ℂ)
+
 private abbrev UMat (N : ℕ) := Matrix (Fin N) (Fin N) ℂ
+
 private abbrev UGroup (N : ℕ) := Matrix.unitaryGroup (Fin N) ℂ
 
 /-- The **complex-coupling Harish-Chandra--Itzykson--Zuber (HCIZ) orbital integral** over `U(N)`

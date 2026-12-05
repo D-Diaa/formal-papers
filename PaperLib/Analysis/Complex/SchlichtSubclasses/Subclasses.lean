@@ -129,36 +129,45 @@ def IsStarlikeUnivalent (f : ℂ → ℂ) : Prop :=
 /-- Definitional formula for `PaperLib.Complex.IsStarlikeUnivalent`. -/
 theorem isStarlikeUnivalent_def {f : ℂ → ℂ} :
     IsStarlikeUnivalent f ↔ IsSchlicht f ∧ StarConvex ℝ (0 : ℂ) (f '' Metric.ball 0 1) := Iff.rfl
+
 /-- Definitional characterization of `PaperLib.Complex.IsStarlikeUnivalent`. -/
 @[simp, grind =]
 theorem isStarlikeUnivalent_iff {f : ℂ → ℂ} :
     IsStarlikeUnivalent f ↔ IsSchlicht f ∧ StarConvex ℝ (0 : ℂ) (f '' Metric.ball 0 1) := Iff.rfl
+
 /-- Every function in `PaperLib.Complex.IsStarlikeUnivalent` belongs to `Complex.IsSchlicht`. -/
 theorem IsStarlikeUnivalent.isSchlicht {f : ℂ → ℂ} (hf : IsStarlikeUnivalent f) : IsSchlicht f :=
   hf.1
+
 /-- Every function in `PaperLib.Complex.IsStarlikeUnivalent` belongs to
 `Complex.IsNormalizedAnalytic`. -/
 theorem IsStarlikeUnivalent.isNormalizedAnalytic {f : ℂ → ℂ} (hf : IsStarlikeUnivalent f) :
     IsNormalizedAnalytic f := hf.isSchlicht.isNormalizedAnalytic
+
 /-- Every function in `PaperLib.Complex.IsStarlikeUnivalent` maps `Metric.ball (0 : ℂ) 1` onto a
 set star-convex over `ℝ` with respect to `0`. -/
 theorem IsStarlikeUnivalent.starConvex_image_ball {f : ℂ → ℂ} (hf : IsStarlikeUnivalent f) :
     StarConvex ℝ (0 : ℂ) (f '' Metric.ball 0 1) := hf.2
+
 /-- Membership in `PaperLib.Complex.IsStarlikeUnivalent` is preserved by agreement on
 `Metric.ball (0 : ℂ) 1`. -/
 theorem IsStarlikeUnivalent.congr {f₁ f₂ : ℂ → ℂ} (hf : IsStarlikeUnivalent f₁)
     (heq : Set.EqOn f₁ f₂ (Metric.ball 0 1)) : IsStarlikeUnivalent f₂ :=
   ⟨hf.isSchlicht.congr heq, heq.image_eq ▸ hf.starConvex_image_ball⟩
+
 /-- The identity map belongs to `PaperLib.Complex.IsStarlikeUnivalent`. -/
 theorem isStarlikeUnivalent_id : IsStarlikeUnivalent id :=
   ⟨isSchlicht_id, by
     rw [Set.image_id]; exact (convex_ball (0 : ℂ) 1).starConvex (mem_ball_self one_pos)⟩
+
 /-- No constant function belongs to `PaperLib.Complex.IsStarlikeUnivalent`. -/
 theorem not_isStarlikeUnivalent_const (c : ℂ) : ¬ IsStarlikeUnivalent (fun _ ↦ c) :=
   fun hf ↦ not_isNormalizedAnalytic_const c hf.isNormalizedAnalytic
+
 /-- Positive non-vacuity witness for `PaperLib.Complex.IsStarlikeUnivalent`. -/
 theorem exists_isStarlikeUnivalent : ∃ f : ℂ → ℂ, IsStarlikeUnivalent f :=
   ⟨id, isStarlikeUnivalent_id⟩
+
 /-- Negative non-tautology witness for `PaperLib.Complex.IsStarlikeUnivalent`. -/
 theorem exists_not_isStarlikeUnivalent : ∃ f : ℂ → ℂ, ¬ IsStarlikeUnivalent f :=
   ⟨fun _ ↦ 0, not_isStarlikeUnivalent_const 0⟩
@@ -751,20 +760,24 @@ theorem isAksentievClassU_def {f : ℂ → ℂ} :
     IsAksentievClassU f ↔ IsNormalizedAnalytic f ∧
       (∀ z ∈ Metric.ball (0 : ℂ) 1, dslope f 0 z ≠ 0) ∧
       ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖deriv f z / (dslope f 0 z) ^ 2 - 1‖ < 1 := Iff.rfl
+
 /-- Definitional characterization of `PaperLib.Complex.IsAksentievClassU`. -/
 @[grind =]
 theorem isAksentievClassU_iff {f : ℂ → ℂ} :
     IsAksentievClassU f ↔ IsNormalizedAnalytic f ∧
       (∀ z ∈ Metric.ball (0 : ℂ) 1, dslope f 0 z ≠ 0) ∧
       ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖deriv f z / (dslope f 0 z) ^ 2 - 1‖ < 1 := Iff.rfl
+
 /-- Every function in `PaperLib.Complex.IsAksentievClassU` belongs to
 `Complex.IsNormalizedAnalytic`. -/
 theorem IsAksentievClassU.isNormalizedAnalytic {f : ℂ → ℂ} (hf : IsAksentievClassU f) :
     IsNormalizedAnalytic f := hf.1
+
 /-- Every function in `PaperLib.Complex.IsAksentievClassU` has nonvanishing difference quotient
 `dslope f 0` on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsAksentievClassU.dslope_ne_zero {f : ℂ → ℂ} (hf : IsAksentievClassU f) {z : ℂ}
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : dslope f 0 z ≠ 0 := hf.2.1 z hz
+
 /-- Every function in `PaperLib.Complex.IsAksentievClassU` satisfies
 `‖deriv f z / (dslope f 0 z) ^ 2 - 1‖ < 1` on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsAksentievClassU.norm_deriv_div_dslope_sq_sub_one_lt {f : ℂ → ℂ}

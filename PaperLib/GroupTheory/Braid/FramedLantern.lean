@@ -38,6 +38,7 @@ open Multiplicative (ofAdd toAdd)
 
 private lemma perm_apply_inv {α : Type*} (π : Equiv.Perm α) (x : α) : π (π⁻¹ x) = x := by
   rw [← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply]
+
 private lemma perm_inv_apply {α : Type*} (π : Equiv.Perm α) (x : α) : π⁻¹ (π x) = x := by
   rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
 
@@ -68,6 +69,7 @@ theorem framedPrefixIncl_bdyTwist {m n : ℕ} (h : m ≤ n) (j : Fin m) :
   · simp only [framedPrefixIncl, MonoidHom.coe_mk, OneHom.coe_mk, bdyTwist_left, Fin.ext_iff]
     have hj := j.isLt; split_ifs <;> first | rfl | omega
   · simp [framedPrefixIncl]
+
 /-- `framedPrefixIncl m n h` preserves standard prefix twists. -/
 theorem framedPrefixIncl_stdTwist {m n k : ℕ} (h : m ≤ n) (hk : k ≤ m) :
     framedPrefixIncl m n h (stdTwist m k hk) = stdTwist n k (hk.trans h) := by
@@ -75,16 +77,19 @@ theorem framedPrefixIncl_stdTwist {m n k : ℕ} (h : m ≤ n) (hk : k ≤ m) :
   · simp only [framedPrefixIncl, MonoidHom.coe_mk, OneHom.coe_mk, stdTwist_left]
     split_ifs <;> first | rfl | omega
   · simp [framedPrefixIncl, prefixFullTwist_def, prefixIncl_trans]
+
 /-- `framedPrefixIncl m n h` preserves membership in the pure framed braid subgroup. -/
 theorem framedPrefixIncl_mem_pure {m n : ℕ} (h : m ≤ n) {x : FramedBraid m}
     (hx : x ∈ FramedPureBraid m) : framedPrefixIncl m n h x ∈ FramedPureBraid n :=
   mem_framedPureBraid.mpr (prefixIncl_mem_pureSubgroup h (mem_framedPureBraid.mp hx))
+
 /-- `framedPrefixIncl m n h` preserves positive Dehn twists. -/
 theorem framedPrefixIncl_preserves_isPositiveDehnTwist {m n : ℕ} (h : m ≤ n) {x : FramedBraid m}
     (hx : IsPositiveDehnTwist x) : IsPositiveDehnTwist (framedPrefixIncl m n h x) := by
   rcases isPositiveDehnTwist_iff.mp hx with ⟨g, k, hk1, hkm, rfl⟩
   exact isPositiveDehnTwist_iff.mpr ⟨framedPrefixIncl m n h g, k, hk1, hkm.trans h,
     by rw [map_mul, map_mul, map_inv, framedPrefixIncl_stdTwist]⟩
+
 /-- `framedPrefixIncl m n h` preserves positive Dehn-twist factorizations and their length. -/
 theorem framedPrefixIncl_preserves_hasPositiveFactorization {m n len : ℕ} (h : m ≤ n)
     {x : FramedBraid m} (hx : HasPositiveFactorization x len) :
@@ -105,10 +110,12 @@ section StrandDoublingCabling
 /-- Permutation action of `Equiv.Perm (Fin n)` on tuples `Fin n → BraidGroup (n + 1)`. -/
 def permActionBraid (n : ℕ) : Equiv.Perm (Fin n) →* MulAut (Fin n → BraidGroup (n + 1)) :=
   permActionOn (BraidGroup (n + 1)) n
+
 /-- Evaluation of `permActionBraid n π` on a braid tuple `f` at index `j`. -/
 @[simp, grind =] theorem permActionBraid_apply (n : ℕ) (π : Equiv.Perm (Fin n))
     (f : Fin n → BraidGroup (n + 1)) (j : Fin n) : permActionBraid n π f j = f (π⁻¹ j) :=
   permActionOn_apply (BraidGroup (n + 1)) n π f j
+
 /-- Target wreath product `(Fin n → BraidGroup (n + 1)) ⋊[permActionBraid n] Equiv.Perm (Fin n)`. -/
 abbrev CableTarget (n : ℕ) : Type :=
   (Fin n → BraidGroup (n + 1)) ⋊[permActionBraid n] Equiv.Perm (Fin n)
@@ -118,28 +125,36 @@ private def cableGenTuple {n : ℕ} (i : Fin (n - 1)) (j : Fin n) : BraidGroup (
   else if j.1 = i.1 then sigma ⟨i.1 + 1, by omega⟩ * sigma ⟨i.1, by omega⟩
   else if j.1 = i.1 + 1 then sigma ⟨i.1, by omega⟩ * sigma ⟨i.1 + 1, by omega⟩
   else sigma ⟨i.1, by omega⟩
+
 private lemma cgt_lt {n : ℕ} {i : Fin (n - 1)} {j : Fin n} (h : j.1 < i.1) :
     cableGenTuple i j = sigma ⟨i.1 + 1, by omega⟩ := by simp only [cableGenTuple, h, ↓reduceIte]
+
 private lemma cgt_eq {n : ℕ} {i : Fin (n - 1)} {j : Fin n} (h : j.1 = i.1) :
     cableGenTuple i j = sigma ⟨i.1 + 1, by omega⟩ * sigma ⟨i.1, by omega⟩ := by
   simp only [cableGenTuple, h, lt_irrefl, ↓reduceIte]
+
 private lemma cgt_succ {n : ℕ} {i : Fin (n - 1)} {j : Fin n} (h : j.1 = i.1 + 1) :
     cableGenTuple i j = sigma ⟨i.1, by omega⟩ * sigma ⟨i.1 + 1, by omega⟩ := by
   simp only [cableGenTuple, h, show ¬i.1 + 1 < i.1 by omega, show i.1 + 1 ≠ i.1 by omega,
     ↓reduceIte]
+
 private lemma cgt_gt {n : ℕ} {i : Fin (n - 1)} {j : Fin n} (h : i.1 + 1 < j.1) :
     cableGenTuple i j = sigma ⟨i.1, by omega⟩ := by
   simp only [cableGenTuple, show ¬j.1 < i.1 by omega, show j.1 ≠ i.1 by omega,
     show j.1 ≠ i.1 + 1 by omega, ↓reduceIte]
+
 private def cableGen {n : ℕ} (i : Fin (n - 1)) : CableTarget n :=
   ⟨cableGenTuple i, transposition i⟩
+
 private lemma tvi_eq {n : ℕ} {i : Fin (n - 1)} {j : Fin n} (h : j.1 = i.1) :
     ((transposition i)⁻¹ j : ℕ) = i.1 + 1 := by
   rw [inv_eq_of_mul_eq_one_right (transposition_mul_self i), val_transposition_apply]; simp [h]
+
 private lemma tvi_succ {n : ℕ} {i : Fin (n - 1)} {j : Fin n} (h : j.1 = i.1 + 1) :
     ((transposition i)⁻¹ j : ℕ) = i.1 := by
   rw [inv_eq_of_mul_eq_one_right (transposition_mul_self i), val_transposition_apply]
   split_ifs <;> omega
+
 private lemma tvi_ne {n : ℕ} {i : Fin (n - 1)} {j : Fin n} (h1 : j.1 ≠ i.1) (h2 : j.1 ≠ i.1 + 1) :
     ((transposition i)⁻¹ j : ℕ) = j.1 := by
   rw [inv_eq_of_mul_eq_one_right (transposition_mul_self i), val_transposition_apply]
@@ -242,19 +257,23 @@ private lemma cableGen_braid_aux {n : ℕ} {i k : Fin (n - 1)} (hik : i.1 + 1 = 
 def cableWreathHom (n : ℕ) : BraidGroup n →* CableTarget n :=
   lift cableGen (fun hc ↦ cableGen_comm hc) (fun hb ↦ hb.elim cableGen_braid_aux
     fun h ↦ (cableGen_braid_aux h).symm)
+
 private lemma cw_sigma {n : ℕ} (i : Fin (n - 1)) (j : Fin n) :
     (cableWreathHom n (sigma i)).left j = cableGenTuple i j := by
   rw [cableWreathHom, lift_sigma]; rfl
+
 /-- The permutation component of `cableWreathHom n b` is `permHom n b`. -/
 @[simp, grind =] theorem cableWreathHom_right (n : ℕ) (b : BraidGroup n) :
     (cableWreathHom n b).right = permHom n b :=
   DFunLike.congr_fun (show SemidirectProduct.rightHom.comp (cableWreathHom n) = permHom n from
     hom_ext fun i ↦ by rw [MonoidHom.comp_apply, SemidirectProduct.rightHom_eq_right,
       cableWreathHom, lift_sigma, permHom_sigma]; rfl) b
+
 private lemma cw_mul {n : ℕ} (b₁ b₂ : BraidGroup n) (j : Fin n) :
     (cableWreathHom n (b₁ * b₂)).left j =
       (cableWreathHom n b₁).left j * (cableWreathHom n b₂).left ((permHom n b₁)⁻¹ j) := by
   simp [SemidirectProduct.mul_left]
+
 private lemma cw_inv {n : ℕ} (b : BraidGroup n) (j : Fin n) :
     (cableWreathHom n b⁻¹).left j = ((cableWreathHom n b).left (permHom n b j))⁻¹ := by
   have h1 := congrArg (fun t : CableTarget n ↦ t.left (permHom n b j))
@@ -309,6 +328,7 @@ theorem cableWreath_ribbon_slide (n : ℕ) (b : BraidGroup n) (j : Fin n) :
 
 private def collapse {n : ℕ} (j : Fin n) (x : Fin (n + 1)) : Fin n :=
   if h : x.1 ≤ j.1 then ⟨x.1, by omega⟩ else ⟨x.1 - 1, by omega⟩
+
 private lemma collapse_val {n : ℕ} (j : Fin n) (x : Fin (n + 1)) :
     (collapse j x : ℕ) = if x.1 ≤ j.1 then x.1 else x.1 - 1 := by unfold collapse; split_ifs <;> rfl
 
@@ -356,9 +376,11 @@ def pureCableHom (n : ℕ) (j : Fin n) : pureSubgroup n →* BraidGroup (n + 1) 
   map_one' := by simp
   map_mul' b₁ b₂ := by simp only [Subgroup.coe_mul, cw_mul, mem_pureSubgroup.mp b₁.2, inv_one,
     Equiv.Perm.one_apply]
+
 /-- Defining formula for `pureCableHom`. -/
 theorem pureCableHom_def (n : ℕ) (j : Fin n) (b : pureSubgroup n) :
     pureCableHom n j b = (cableWreathHom n b.1).left j := (rfl)
+
 /-- Every braid in the image of `pureCableHom n j` is a pure braid in `BraidGroup (n + 1)`. -/
 theorem pureCableHom_mem_pureSubgroup (n : ℕ) (j : Fin n) (b : pureSubgroup n) :
     pureCableHom n j b ∈ pureSubgroup (n + 1) := by
@@ -588,6 +610,7 @@ def framedCableHom (n : ℕ) (j : Fin n) : FramedPureBraid n →* FramedPureBrai
 
 @[simp] private lemma fch_left {n : ℕ} (j : Fin n) (x : FramedPureBraid n) (i : Fin (n + 1)) :
     (framedCableHom n j x).1.left i = x.1.left (collapse j i) := rfl
+
 @[simp] private lemma fch_right {n : ℕ} (j : Fin n) (x : FramedPureBraid n) :
     (framedCableHom n j x).1.right = pureCableHom n j ⟨x.1.right, mem_framedPureBraid.mp x.2⟩ *
       (sigma ⟨j.1, by omega⟩ ^ 2) ^ toAdd (x.1.left j) := rfl
@@ -600,6 +623,7 @@ theorem framedCableHom_bdyTwist_eq (n : ℕ) (j : Fin n) :
   · simp only [fch_left, bdyTwist_left, pairTwist_left, Fin.ext_iff, collapse_val]
     split_ifs <;> first | rfl | omega
   · simp [pureCableHom_def]
+
 /-- Doubling strand `j` sends `bdyTwist n k` (`k < j`) to `bdyTwist (n + 1) ⟨k.1, _⟩`. -/
 theorem framedCableHom_bdyTwist_lt {n : ℕ} (j k : Fin n) (hkj : k.1 < j.1) :
     (framedCableHom n j ⟨bdyTwist n k, bdyTwist_mem_pure n k⟩).1 =
@@ -609,6 +633,7 @@ theorem framedCableHom_bdyTwist_lt {n : ℕ} (j k : Fin n) (hkj : k.1 < j.1) :
   · simp only [fch_left, bdyTwist_left, Fin.ext_iff, collapse_val]
     split_ifs <;> first | rfl | omega
   · simp [pureCableHom_def, hne]
+
 /-- Doubling strand `j` sends `bdyTwist n k` (`j < k`) to `bdyTwist (n + 1) ⟨k.1 + 1, _⟩`. -/
 theorem framedCableHom_bdyTwist_gt {n : ℕ} (j k : Fin n) (hjk : j.1 < k.1) :
     (framedCableHom n j ⟨bdyTwist n k, bdyTwist_mem_pure n k⟩).1 =
@@ -618,6 +643,7 @@ theorem framedCableHom_bdyTwist_gt {n : ℕ} (j k : Fin n) (hjk : j.1 < k.1) :
   · simp only [fch_left, bdyTwist_left, Fin.ext_iff, collapse_val]
     split_ifs <;> first | rfl | omega
   · simp [pureCableHom_def, hne]
+
 /-- Doubling a strand `j < m` sends `stdTwist n m h` to `stdTwist (n + 1) (m + 1)`. -/
 theorem framedCableHom_stdTwist_of_lt {n m : ℕ} (h : m ≤ n) (j : Fin n) (hj : j.1 < m) :
     (framedCableHom n j ⟨stdTwist n m h, stdTwist_mem_pure h⟩).1 =
@@ -626,6 +652,7 @@ theorem framedCableHom_stdTwist_of_lt {n m : ℕ} (h : m ≤ n) (j : Fin n) (hj 
   · simp only [fch_left, stdTwist_left, collapse_val]; split_ifs <;> first | rfl | omega
   · simp only [fch_right, stdTwist_left, stdTwist_right, hj, ↓reduceIte, toAdd_ofAdd, zpow_one]
     exact pureCableHom_prefixFullTwist_of_lt h j hj
+
 /-- Doubling a strand `j ≥ m` sends `stdTwist n m h` to `stdTwist (n + 1) m`. -/
 theorem framedCableHom_stdTwist_of_le {n m : ℕ} (h : m ≤ n) (j : Fin n) (hj : m ≤ j.1) :
     (framedCableHom n j ⟨stdTwist n m h, stdTwist_mem_pure h⟩).1 =

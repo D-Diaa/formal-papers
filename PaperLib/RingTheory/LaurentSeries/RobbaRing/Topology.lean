@@ -561,13 +561,17 @@ instance instSMul (m : ℕ) : SMul K (NegPartStep K m) :=
     exact mul_le_mul_of_nonneg_left (hC ⟨n, rfl⟩) (norm_nonneg c)⟩⟩
 
 @[simp] theorem zero_toNegPart (m : ℕ) : (0 : NegPartStep K m).toNegPart = 0 := rfl
+
 @[simp] theorem add_toNegPart (m : ℕ) (f g : NegPartStep K m) :
     (f + g).toNegPart = f.toNegPart + g.toNegPart := rfl
+
 @[simp] theorem neg_toNegPart (m : ℕ) (f : NegPartStep K m) :
     (-f).toNegPart = -f.toNegPart := rfl
+
 @[simp] theorem sub_toNegPart (m : ℕ) (f g : NegPartStep K m) :
     (f - g).toNegPart = f.toNegPart - g.toNegPart := by
   change f.toNegPart + -g.toNegPart = _; rw [sub_eq_add_neg]
+
 @[simp] theorem smul_toNegPart (m : ℕ) (c : K) (f : NegPartStep K m) :
     (c • f).toNegPart = c • f.toNegPart := rfl
 

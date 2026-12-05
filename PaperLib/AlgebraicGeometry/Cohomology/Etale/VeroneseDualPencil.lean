@@ -26,17 +26,39 @@ import Mathlib.Tactic.Ring
 import PaperLib.AlgebraicGeometry.ProjectiveSpectrum.BertiniPencil
 
 /-!
-# Lefschetz Pencils, Transverse Dual Lines, and Vanishing-Cycle Monodromy Irreducibility
+# Lefschetz Pencils, Generic Dual Lines, and Vanishing-Cycle Monodromy Irreducibility
 
-Lefschetz-pencil and vanishing-cycle monodromy machinery of Deligne–Katz (*SGA 7 II*, Exposés
-XVII–XVIII) and Deligne (*La conjecture de Weil. I*, §§4–5) built on `VeroneseDualVariety` under
-standard Lean axioms: (1) Frobenius norm-weight invariance, direct proper-smooth `IsCharted` and
-blow-up transfers, `pencilIncidence`, radical Bertini pencil sections, finite-field degree bounds,
-and Katz–Bertini transverse dual-line existence (*SGA 7 II*, Exp. XVII Thm. 2.5); (2) smooth-locus
-specialization of simple critical roots, transitive Galois monodromy on critical roots, and
-Picard–Lefschetz irreducibility of `Van / (Van ∩ Van^⊥)` (*Weil I*, Cor. 5.5; *SGA 7 II*, Exp. XVIII
-§6); (3) closed `0`-binder `ν₂ : ℙ²_ℚ ↪ ℙ⁵_ℚ` cubic dual realization and drop-one sharpness
-(`k = 1`, char `2` at `k = 2`).
+Lefschetz-pencil and vanishing-cycle monodromy machinery following Deligne–Katz (*SGA 7 II*,
+Exposés XVII–XVIII) and Deligne (*La conjecture de Weil. I*, §§4–5), built on
+`VeroneseDualVariety`.
+
+## Main results
+
+* **Weight preservation, pencil incidence, and generic dual lines**:
+  * `norm_pow_eq_rpow_iff`: Frobenius norm-weight invariance under finite field extensions.
+  * `pencilIncidence`, `pencilIncidence_fiber_unique_off_axis`,
+    `pencilIncidence_fiber_univ_on_axis`: projective pencil incidence and its fibers off and on
+    the axis.
+  * `transverse_hyperplane_of_notMem_dualVariety`: hyperplanes outside `dualVariety` meet `Y`
+    transversely at smooth points.
+  * `exists_radical_veronese_pencil_section`: radical Bertini Veronese hyperplane sections in
+    characteristic `0`.
+  * `exists_eval_ne_zero_of_totalDegree_lt_card`: finite-field non-vanishing for polynomials of
+    total degree `< |K|`.
+  * `dualLinePoly`, `genericPencilPoly`, `irreducible_and_coprime_genericPencilPoly`:
+    irreducibility and separability of `Δ(Y + T • H_∞)` over `FractionRing K[Y]`.
+* **Critical roots and vanishing-cycle monodromy irreducibility**:
+  * `mem_dualHypersurfaceSmoothLocus_of_simple_root`: simple roots of `dualLinePoly` lie in
+    `dualHypersurfaceSmoothLocus`.
+  * `transitive_gal_on_critical_roots`: transitive Galois action on roots of `genericPencilPoly`.
+  * `submodule_le_radical_or_eq_vanishing_of_single_orbit`,
+    `mem_vanishingRadical_iff_fixed_by_picardLefschetz`,
+    `isSimple_vanishingQuotient_of_single_orbit`: Picard–Lefschetz irreducibility of
+    `Van ⧸ (Van ∩ Van^⊥)` (*Weil I*, Cor. 5.5; *SGA 7 II*, Exp. XVIII §6).
+* **Quadratic Veronese data and characteristic-`2` sharpness**:
+  * `veroneseSurfacePatch`, `veroneseSurfaceConormal`, `veroneseDualCubic`: explicit affine patch,
+    conormal frame, and dual cubic polynomial for `ν₂ : ℙ²_ℚ ↪ ℙ⁵_ℚ`.
+  * `dropOne_charTwo_veroneseTwo_sharpness`: drop-one sharpness in characteristic `2` at `k = 2`.
 
 ## References
 * P. Deligne and N. M. Katz (eds.), *Groupes de monodromie en géométrie algébrique. II* (SGA 7 II),
@@ -54,7 +76,7 @@ open scoped BigOperators LinearAlgebra.Projectivization Matrix
 
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 
-/-! ### Section 1: Weight Preservation, Charted Transfer, and Katz–Bertini Lefschetz Pencils -/
+/-! ### Section 1: Weight Preservation, Pencil Incidence, and Generic Dual Lines -/
 
 section WeightPreservationLefschetzPencil
 
@@ -578,7 +600,7 @@ end VanishingOrbitIrreducibility
 
 end MonodromyOrbitVanishingCycles
 
-/-! ### Section 3: Closed `0`-Binder Ground Realizations and Drop-One Sharpness -/
+/-! ### Section 3: Quadratic Veronese Dual Data and Characteristic-`2` Sharpness -/
 
 section GroundRealizationsSharpness
 
@@ -596,10 +618,10 @@ section GroundRealizationsSharpness
   4 * X 0 * X 3 * X 5 + X 1 * X 2 * X 4 - X 0 * X 4 ^ 2 - X 3 * X 2 ^ 2 - X 5 * X 1 ^ 2
 
 
-/-- **Drop-one sharpness (b): char `2` at `k = 2` (Frobenius inseparability)**:
+/-- **Drop-one sharpness in char `2` at `k = 2` (Frobenius inseparability)**:
 `¬ IsLefschetzVeroneseDegree 2 2`, Frobenius-inseparable subspaces are nontrivial with every member
 reducible, the Hessian determinant of `ν₂` at `u = (0, 0)` for the diagonal hyperplane
-`H = (0, 0, 0, 1, 0, 1)` vanishes over `ZMod 2`, and `veroneseMinDegree 2 = 3` restores
+`H = (0, 0, 0, 1, 0, 1)` vanishes over `ZMod 2`, and `veroneseMinDegree 2` restores
 `allPderivZeroSubmodule = ⊥`. -/
 theorem dropOne_charTwo_veroneseTwo_sharpness :
     ¬ IsLefschetzVeroneseDegree 2 2 ∧ IsLefschetzVeroneseDegree 2 (veroneseMinDegree 2) ∧

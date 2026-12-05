@@ -79,6 +79,7 @@ theorem naturality_right (P : SerrePairing k S) {X Y₁ Y₂ : C} (g : Y₁ ⟶ 
 /-- The *trace functional* `P.equiv X (S.obj X) (𝟙 (S.obj X))` at `X : C`. -/
 def trace (P : SerrePairing k S) (X : C) : Module.Dual k (X ⟶ S.obj X) :=
   P.equiv X (S.obj X) (𝟙 (S.obj X))
+
 /-- Definitional equality expanding `SerrePairing.trace`. -/
 lemma trace_def (P : SerrePairing k S) (X : C) :
     P.trace X = P.equiv X (S.obj X) (𝟙 (S.obj X)) := rfl
@@ -210,9 +211,11 @@ theorem unique_intertwining_natTrans :
       P₂.equiv X Y (φ ≫ θ.app X) = P₁.equiv X Y φ :=
   ⟨P₁.intertwiningNatTrans P₂, P₁.equiv_comp_intertwiningNatTrans P₂,
     fun _ hθ ↦ P₁.eq_intertwiningNatTrans P₂ hθ⟩
+
 /-- The intertwining natural transformation of a Serre pairing with itself is the identity. -/
 @[simp, grind =] lemma intertwiningNatTrans_self : P₁.intertwiningNatTrans P₁ = 𝟙 S₁ :=
   (P₁.eq_intertwiningNatTrans P₁ fun _ _ φ ↦ by rw [NatTrans.id_app, Category.comp_id]).symm
+
 /-- Intertwining natural transformations compose transitively. -/
 @[simp, grind =] lemma intertwiningNatTrans_comp {S₃ : C ⥤ C} (P₃ : SerrePairing k S₃) :
     P₁.intertwiningNatTrans P₂ ≫ P₂.intertwiningNatTrans P₃ = P₁.intertwiningNatTrans P₃ :=
@@ -229,12 +232,15 @@ def uniqueIso : S₁ ≅ S₂ :=
 
 /-- The forward morphism of `SerrePairing.uniqueIso` is `intertwiningNatTrans`. -/
 @[grind =] lemma uniqueIso_hom : (P₁.uniqueIso P₂).hom = P₁.intertwiningNatTrans P₂ := rfl
+
 /-- The inverse morphism of `SerrePairing.uniqueIso` is the reversed `intertwiningNatTrans`. -/
 @[grind =] lemma uniqueIso_inv : (P₁.uniqueIso P₂).inv = P₂.intertwiningNatTrans P₁ := rfl
+
 /-- Postcomposition with `(P₁.uniqueIso P₂).hom` intertwines `P₁` and `P₂`. -/
 @[simp, grind =] lemma equiv_comp_uniqueIso_hom (X Y : C) (φ : Y ⟶ S₁.obj X) :
     P₂.equiv X Y (φ ≫ (P₁.uniqueIso P₂).hom.app X) = P₁.equiv X Y φ :=
   P₁.equiv_comp_intertwiningNatTrans P₂ X Y φ
+
 /-- Postcomposition with `(P₁.uniqueIso P₂).inv` intertwines `P₂` and `P₁`. -/
 @[simp, grind =] lemma equiv_comp_uniqueIso_inv (X Y : C) (φ : Y ⟶ S₂.obj X) :
     P₁.equiv X Y (φ ≫ (P₁.uniqueIso P₂).inv.app X) = P₂.equiv X Y φ :=
@@ -317,10 +323,12 @@ def Equivalence.homInverseLinearEquiv (e : C ≌ D)
     right_inv := fun _ ↦ by simp
     map_add' := fun _ _ ↦ by rw [e.functor.map_add, Preadditive.add_comp]
     map_smul' := fun _ _ ↦ by rw [e.functor.map_smul, Linear.smul_comp, RingHom.id_apply] }
+
 /-- Forward evaluation of `Equivalence.homInverseLinearEquiv`. -/
 @[simp, grind =] lemma Equivalence.homInverseLinearEquiv_apply (e : C ≌ D)
     [Functor.Additive e.functor] [Functor.Linear k e.functor] (Y : C) (Z : D) (φ) :
     e.homInverseLinearEquiv (k := k) Y Z φ = e.functor.map φ ≫ e.counit.app Z := rfl
+
 /-- Inverse evaluation of `Equivalence.homInverseLinearEquiv`. -/
 @[simp, grind =] lemma Equivalence.homInverseLinearEquiv_symm_apply (e : C ≌ D)
     [Functor.Additive e.functor] [Functor.Linear k e.functor] (Y : C) (Z : D) (ψ) :
@@ -354,6 +362,7 @@ noncomputable def SerreFunctor.transport (e : C ≌ D)
     (S_D : SerreFunctor k D) : SerreFunctor k C :=
   SerreFunctor.ofEquivalencePairing ((e.trans S_D.toEquivalence).trans e.symm)
     (S_D.toSerrePairing.transport e)
+
 /-- The underlying functor of `S_D.transport e` is `(e.functor ⋙ S_D.functor) ⋙ e.inverse`. -/
 @[simp, grind =]
 lemma SerreFunctor.transport_functor (e : C ≌ D)
@@ -381,10 +390,12 @@ def Functor.iterCommIso {C' D' : Type*} [Category* C'] [Category* D']
   | m + 1 => Functor.associator (iter F m) F G ≪≫ Functor.isoWhiskerLeft (iter F m) γ ≪≫
       (Functor.associator (iter F m) G H).symm ≪≫ Functor.isoWhiskerRight (iterCommIso γ m) H ≪≫
       Functor.associator G (iter H m) H
+
 /-- The degree-`0` component of `Functor.iterCommIso γ` is the identity. -/
 @[simp, grind =] lemma Functor.iterCommIso_zero_hom_app {C' D' : Type*} [Category* C']
     [Category* D'] {F : C' ⥤ C'} {H : D' ⥤ D'} {G : C' ⥤ D'} (γ : F ⋙ G ≅ G ⋙ H) (X : C') :
     (Functor.iterCommIso γ 0).hom.app X = 𝟙 (G.obj X) := Category.comp_id (𝟙 (G.obj X))
+
 /-- Recursive component formula for `Functor.iterCommIso γ (m + 1)`. -/
 @[simp, grind =] lemma Functor.iterCommIso_succ_hom_app {C' D' : Type*} [Category* C']
     [Category* D'] {F : C' ⥤ C'} {H : D' ⥤ D'} {G : C' ⥤ D'} (γ : F ⋙ G ≅ G ⋙ H) (m : ℕ) (X : C') :
@@ -605,6 +616,7 @@ private noncomputable def gradedToKb :
 
 private instance : (gradedToKb k).Additive :=
   ⟨ObjectProperty.hom_ext _ ((HomotopyCategory.quotient _ (.up ℤ)).map_add)⟩
+
 private instance : (gradedToKb k).Linear k :=
   ⟨fun f r ↦ ObjectProperty.hom_ext _ ((HomotopyCategory.quotient _ (.up ℤ)).map_smul r f.hom)⟩
 
@@ -623,6 +635,7 @@ private instance : (gradedToKb k).Faithful where
 private instance : (gradedToKb k).Full :=
   ⟨fun φ ↦ let ⟨h, hh⟩ := (HomotopyCategory.quotient _ (.up ℤ)).map_surjective φ.hom
     ⟨ObjectProperty.homMk h, ObjectProperty.hom_ext _ hh⟩⟩
+
 private instance : (gradedToKb k).EssSurj where
   mem_essImage X := by
     obtain ⟨a, b, _, _⟩ := (CochainComplex.bounded_iff _ X.rep).mp X.bounded_rep
@@ -647,6 +660,7 @@ private instance : (gradedToKb k).EssSurj where
     exact ⟨⟨G, (CochainComplex.bounded_iff _ _).mpr ⟨a, b, inferInstance, inferInstance⟩,
       fun _ _ ↦ rfl⟩, ⟨(TauCeti.HomotopyCategory.Bounded.fullyFaithfulι _).preimageIso
       (@asIso _ _ _ _ _ hIso ≪≫ eqToIso X.quotient_obj_rep)⟩⟩
+
 private instance : (gradedToKb k).IsEquivalence := {}
 
 private noncomputable def gradedTrace
@@ -821,6 +835,7 @@ noncomputable def serreFunctor [HasDerivedCategory.{w} (_root_.FGModuleCat.{u} k
     SerreFunctor k (DerivedCategory.Bounded (_root_.FGModuleCat.{u} k)) :=
   SerreFunctor.ofEquivalencePairing Equivalence.refl
     (dbIdentitySerrePairing.{w, u} k (instIsEquivalenceQh k) (instLinearQh k))
+
 /-- The underlying functor of `BoundedDerivedFGMod.serreFunctor k` is the identity functor. -/
 @[simp, grind =] lemma serreFunctor_functor [HasDerivedCategory.{w} (_root_.FGModuleCat.{u} k)] :
     (serreFunctor.{w, u} k).functor =

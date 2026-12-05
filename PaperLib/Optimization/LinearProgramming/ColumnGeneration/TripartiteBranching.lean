@@ -995,7 +995,9 @@ private lemma sum_two_ite {α : Type*} [Fintype α] [DecidableEq α]
   simp [hpt, Finset.sum_add_distrib]
 
 private def witnessV0 : Fin 1 → ℝ := fun _ ↦ 0
+
 private def witnessV1 : Fin 1 → ℝ := fun _ ↦ 1
+
 private def witnessV2 : Fin 1 → ℝ := fun _ ↦ 2
 
 private noncomputable def witnessProgram : BlockAllocationProgram 1 2 0 0 (fun _ _ ↦ 1) where

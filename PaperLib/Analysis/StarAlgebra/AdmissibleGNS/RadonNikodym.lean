@@ -78,44 +78,54 @@ local instance instCFCComplexHilbertGNSCLM (φ : StarPositiveFunctional A) :
 def gnsCommutant (φ : StarPositiveFunctional A) (hφ : φ.IsAdmissible) :
     Set (φ.HilbertGNS →L[ℂ] φ.HilbertGNS) :=
   {T | ∀ a : A, T * φ.boundedRepresentation hφ a = φ.boundedRepresentation hφ a * T}
+
 /-- Definitional equality unfolding `φ.gnsCommutant hφ`. -/
 theorem gnsCommutant_def (φ : StarPositiveFunctional A) (hφ : φ.IsAdmissible) :
     φ.gnsCommutant hφ =
       {T | ∀ a : A, T * φ.boundedRepresentation hφ a = φ.boundedRepresentation hφ a * T} := rfl
+
 /-- Membership characterization of `φ.gnsCommutant hφ`. -/
 @[simp, grind =] theorem mem_gnsCommutant_iff {φ : StarPositiveFunctional A} {hφ : φ.IsAdmissible}
     {T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS} :
     T ∈ φ.gnsCommutant hφ ↔
       ∀ a : A, T * φ.boundedRepresentation hφ a = φ.boundedRepresentation hφ a * T := Iff.rfl
+
 /-- The zero operator belongs to `φ.gnsCommutant hφ`. -/
 theorem zero_mem_gnsCommutant (φ : StarPositiveFunctional A) (hφ : φ.IsAdmissible) :
     (0 : φ.HilbertGNS →L[ℂ] φ.HilbertGNS) ∈ φ.gnsCommutant hφ := fun _ ↦ by simp
+
 /-- The identity operator belongs to `φ.gnsCommutant hφ`. -/
 theorem one_mem_gnsCommutant (φ : StarPositiveFunctional A) (hφ : φ.IsAdmissible) :
     (1 : φ.HilbertGNS →L[ℂ] φ.HilbertGNS) ∈ φ.gnsCommutant hφ := fun _ ↦ by simp
+
 /-- Every scalar operator `algebraMap ℂ _ c` belongs to `φ.gnsCommutant hφ`. -/
 theorem algebraMap_mem_gnsCommutant (φ : StarPositiveFunctional A) (hφ : φ.IsAdmissible)
     (c : ℂ) : algebraMap ℂ (φ.HilbertGNS →L[ℂ] φ.HilbertGNS) c ∈ φ.gnsCommutant hφ :=
   fun a ↦ Algebra.commutes c (φ.boundedRepresentation hφ a)
+
 /-- The GNS commutant `φ.gnsCommutant hφ` is closed under operator addition. -/
 theorem add_mem_gnsCommutant {φ : StarPositiveFunctional A} {hφ : φ.IsAdmissible}
     {S T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS} (hS : S ∈ φ.gnsCommutant hφ)
     (hT : T ∈ φ.gnsCommutant hφ) : S + T ∈ φ.gnsCommutant hφ :=
   fun a ↦ by rw [add_mul, mul_add, hS a, hT a]
+
 /-- The GNS commutant `φ.gnsCommutant hφ` is closed under operator subtraction. -/
 theorem sub_mem_gnsCommutant {φ : StarPositiveFunctional A} {hφ : φ.IsAdmissible}
     {S T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS} (hS : S ∈ φ.gnsCommutant hφ)
     (hT : T ∈ φ.gnsCommutant hφ) : S - T ∈ φ.gnsCommutant hφ :=
   fun a ↦ by rw [sub_mul, mul_sub, hS a, hT a]
+
 /-- The GNS commutant `φ.gnsCommutant hφ` is closed under operator composition. -/
 theorem mul_mem_gnsCommutant {φ : StarPositiveFunctional A} {hφ : φ.IsAdmissible}
     {S T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS} (hS : S ∈ φ.gnsCommutant hφ)
     (hT : T ∈ φ.gnsCommutant hφ) : S * T ∈ φ.gnsCommutant hφ :=
   fun a ↦ by rw [mul_assoc, hT a, ← mul_assoc, hS a, mul_assoc]
+
 /-- The GNS commutant `φ.gnsCommutant hφ` is closed under complex scalar multiplication. -/
 theorem smul_mem_gnsCommutant {φ : StarPositiveFunctional A} {hφ : φ.IsAdmissible}
     (c : ℂ) {T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS} (hT : T ∈ φ.gnsCommutant hφ) :
     c • T ∈ φ.gnsCommutant hφ := fun a ↦ by rw [smul_mul_assoc, mul_smul_comm, hT a]
+
 /-- Because `π_φ(A)` is $*$-closed, `gnsCommutant` is closed under `star` (adjoint). -/
 theorem star_mem_gnsCommutant {φ : StarPositiveFunctional A} {hφ : φ.IsAdmissible}
     {T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS} (hT : T ∈ φ.gnsCommutant hφ) :
@@ -126,20 +136,24 @@ theorem star_mem_gnsCommutant {φ : StarPositiveFunctional A} {hφ : φ.IsAdmiss
     ← ContinuousLinearMap.star_eq_adjoint, ← StarHomClass.map_star, star_star,
     ← ContinuousLinearMap.mul_def, ← ContinuousLinearMap.mul_def] at h
   exact h.symm
+
 /-- The GNS commutant `φ.gnsCommutant hφ` is closed under the Hilbert-space adjoint `T†`. -/
 theorem adjoint_mem_gnsCommutant {φ : StarPositiveFunctional A} {hφ : φ.IsAdmissible}
     {T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS} (hT : T ∈ φ.gnsCommutant hφ) :
     T† ∈ φ.gnsCommutant hφ := ContinuousLinearMap.star_eq_adjoint T ▸ star_mem_gnsCommutant hT
+
 /-- `gnsCommutant` is closed under complex continuous functional calculus `cfc`. -/
 theorem cfc_mem_gnsCommutant {φ : StarPositiveFunctional A} {hφ : φ.IsAdmissible}
     {T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS} (hT : T ∈ φ.gnsCommutant hφ) (f : ℂ → ℂ) :
     cfc f T ∈ φ.gnsCommutant hφ := fun a ↦ by
   have hs : Commute (star T) (φ.boundedRepresentation hφ a) := φ.star_mem_gnsCommutant hT a
   exact Commute.cfc (hT a) hs f
+
 /-- `gnsCommutant` is closed under real continuous functional calculus `cfc`. -/
 theorem cfc_real_mem_gnsCommutant {φ : StarPositiveFunctional A} {hφ : φ.IsAdmissible}
     {T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS} (hT : T ∈ φ.gnsCommutant hφ) (f : ℝ → ℝ) :
     cfc f T ∈ φ.gnsCommutant hφ := fun a ↦ Commute.cfc_real (hT a) f
+
 /-- `gnsCommutant` is closed under the positive C⋆-algebra square root `CFC.sqrt`. -/
 theorem sqrt_mem_gnsCommutant {φ : StarPositiveFunctional A} {hφ : φ.IsAdmissible}
     {T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS} (hT : T ∈ φ.gnsCommutant hφ) :
@@ -161,12 +175,14 @@ def functionalOfCommutant {φ : StarPositiveFunctional A} (hφ : φ.IsAdmissible
       ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
       φ.boundedRepresentation_hilbertCyclicVector hφ]
     exact (ContinuousLinearMap.nonneg_iff_isPositive.mp hT_pos).inner_nonneg_right _
+
 /-- Pointwise evaluation of `φ.functionalOfCommutant hφ T hT_comm hT_pos`. -/
 @[simp, grind =] theorem functionalOfCommutant_apply {φ : StarPositiveFunctional A}
     (hφ : φ.IsAdmissible) (T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS) (hT_comm : T ∈ φ.gnsCommutant hφ)
     (hT_pos : 0 ≤ T) (a : A) :
     φ.functionalOfCommutant hφ T hT_comm hT_pos a =
       ⟪φ.hilbertCyclicVector, T (φ.hilbertClassMap a)⟫_ℂ := rfl
+
 /-- Sesquilinear evaluation of `functionalOfCommutant` on `star a * b`. -/
 theorem functionalOfCommutant_star_mul {φ : StarPositiveFunctional A} (hφ : φ.IsAdmissible)
     (T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS) (hT_comm : T ∈ φ.gnsCommutant hφ) (hT_pos : 0 ≤ T)
@@ -178,6 +194,7 @@ theorem functionalOfCommutant_star_mul {φ : StarPositiveFunctional A} (hφ : φ
     StarHomClass.map_star, ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_right, φ.boundedRepresentation_hilbertCyclicVector hφ,
     φ.boundedRepresentation_hilbertCyclicVector hφ]
+
 /-- Order-embedding property of `functionalOfCommutant` on positive operators in the commutant. -/
 theorem functionalOfCommutant_le_iff {φ : StarPositiveFunctional A} (hφ : φ.IsAdmissible)
     {T₁ T₂ : φ.HilbertGNS →L[ℂ] φ.HilbertGNS}
@@ -203,9 +220,11 @@ theorem functionalOfCommutant_le_iff {φ : StarPositiveFunctional A} (hφ : φ.I
       ← functionalOfCommutant_star_mul hφ T₂ hT₂_comm hT₂_pos,
       ← functionalOfCommutant_star_mul hφ T₁ hT₁_comm hT₁_pos] at ha
     exact sub_nonneg.mp ha
+
 /-- Applying `functionalOfCommutant` to the identity operator `1` recovers `φ`. -/
 @[simp] theorem functionalOfCommutant_one {φ : StarPositiveFunctional A} (hφ : φ.IsAdmissible) :
     φ.functionalOfCommutant hφ 1 (φ.one_mem_gnsCommutant hφ) zero_le_one = φ := by ext a; simp
+
 /-- Any positive commutant contraction `0 ≤ T ≤ 1` induces a functional dominated by `φ`. -/
 theorem functionalOfCommutant_le_self {φ : StarPositiveFunctional A} (hφ : φ.IsAdmissible)
     (T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS) (hT_comm : T ∈ φ.gnsCommutant hφ)
@@ -224,6 +243,7 @@ associated with a dominated positive functional `ψ ≤ φ`. -/
 def radonNikodymOperator (φ ψ : StarPositiveFunctional A) : φ.HilbertGNS →L[ℂ] φ.HilbertGNS :=
   (ψ.hilbertClassMap.extendOfNorm φ.hilbertClassMap)† ∘L
     ψ.hilbertClassMap.extendOfNorm φ.hilbertClassMap
+
 /-- Matrix-element identity for `φ.radonNikodymOperator ψ` when `ψ ≤ φ`. -/
 theorem radonNikodymOperator_inner_hilbertClassMap {φ ψ : StarPositiveFunctional A} (hψ : ψ ≤ φ)
     (a b : A) :
@@ -232,17 +252,20 @@ theorem radonNikodymOperator_inner_hilbertClassMap {φ ψ : StarPositiveFunction
     LinearMap.extendOfNorm_eq φ.denseRange_hilbertClassMap ⟨1, domExtension_bound hψ⟩,
     LinearMap.extendOfNorm_eq φ.denseRange_hilbertClassMap ⟨1, domExtension_bound hψ⟩,
     ψ.inner_hilbertClassMap]
+
 /-- The Radon–Nikodym operator `φ.radonNikodymOperator ψ` is positive (`0 ≤ T_ψ`). -/
 theorem radonNikodymOperator_nonneg (φ ψ : StarPositiveFunctional A) :
     0 ≤ φ.radonNikodymOperator ψ :=
   ContinuousLinearMap.nonneg_iff_isPositive.mpr
     (ContinuousLinearMap.isPositive_adjoint_comp_self _)
+
 /-- When `ψ ≤ φ`, the Radon–Nikodym operator satisfies `φ.radonNikodymOperator ψ ≤ 1`. -/
 theorem radonNikodymOperator_le_one {φ ψ : StarPositiveFunctional A} (hψ : ψ ≤ φ) :
     φ.radonNikodymOperator ψ ≤ 1 :=
   clm_le_one_of_opNorm_le <|
     LinearMap.opNorm_extendOfNorm_le φ.denseRange_hilbertClassMap zero_le_one
       (domExtension_bound hψ)
+
 /-- When `φ` is admissible and `ψ ≤ φ`, `φ.radonNikodymOperator ψ` lies in `φ.gnsCommutant hφ`. -/
 theorem radonNikodymOperator_mem_gnsCommutant {φ ψ : StarPositiveFunctional A}
     (hφ : φ.IsAdmissible) (hψ : ψ ≤ φ) : φ.radonNikodymOperator ψ ∈ φ.gnsCommutant hφ := fun a ↦
@@ -255,6 +278,7 @@ theorem radonNikodymOperator_mem_gnsCommutant {φ ψ : StarPositiveFunctional A}
         ContinuousLinearMap.adjoint_inner_right,
         φ.boundedRepresentation_hilbertClassMap hφ (star a) x,
         radonNikodymOperator_inner_hilbertClassMap hψ, star_mul, star_star, mul_assoc]
+
 /-- Evaluating `functionalOfCommutant` at `φ.radonNikodymOperator ψ` recovers `ψ`. -/
 @[simp] theorem functionalOfCommutant_radonNikodymOperator {φ ψ : StarPositiveFunctional A}
     (hφ : φ.IsAdmissible) (hψ : ψ ≤ φ) :
@@ -309,6 +333,7 @@ theorem norm_boundedRepresentation_le_of_le {φ ψ : StarPositiveFunctional A}
   rw [ψ.boundedRepresentation_apply (hA := hφ.of_le hψ),
     ψ.norm_hilbertLeftMul_le_iff (hφ.of_le hψ a) (norm_nonneg (φ.boundedRepresentation hφ a))]
   exact dominated_apply_star_mul_self_le hφ hψ a
+
 /-- **Sakai–Radon–Nikodym commutant order isomorphism** between
 `{T ∈ φ.gnsCommutant hφ // 0 ≤ T ∧ T ≤ 1}` and `{ψ : StarPositiveFunctional A // ψ ≤ φ}`. -/
 def commutantUnitIntervalOrderIso {φ : StarPositiveFunctional A} (hφ : φ.IsAdmissible) :
@@ -326,17 +351,20 @@ def commutantUnitIntervalOrderIso {φ : StarPositiveFunctional A} (hφ : φ.IsAd
       ((φ.functionalOfCommutant_le_iff hφ T.2.1 T.2.2.1 _ _).mp hfunc.ge)
   right_inv ψ := Subtype.ext (φ.functionalOfCommutant_radonNikodymOperator hφ ψ.2)
   map_rel_iff' {T₁ T₂} := φ.functionalOfCommutant_le_iff hφ T₁.2.1 T₁.2.2.1 T₂.2.1 T₂.2.2.1
+
 /-- Pointwise evaluation of the forward Sakai–Radon–Nikodym order isomorphism. -/
 @[simp, grind =] theorem commutantUnitIntervalOrderIso_apply {φ : StarPositiveFunctional A}
     (hφ : φ.IsAdmissible)
     (T : {T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS // T ∈ φ.gnsCommutant hφ ∧ 0 ≤ T ∧ T ≤ 1}) (a : A) :
     ((φ.commutantUnitIntervalOrderIso hφ T : {ψ : StarPositiveFunctional A // ψ ≤ φ}) :
       StarPositiveFunctional A) a = ⟪φ.hilbertCyclicVector, T.1 (φ.hilbertClassMap a)⟫_ℂ := rfl
+
 /-- The inverse of `commutantUnitIntervalOrderIso` evaluates to `φ.radonNikodymOperator ψ.1`. -/
 @[simp, grind =] theorem commutantUnitIntervalOrderIso_symm_apply {φ : StarPositiveFunctional A}
     (hφ : φ.IsAdmissible) (ψ : {ψ : StarPositiveFunctional A // ψ ≤ φ}) :
     ((φ.commutantUnitIntervalOrderIso hφ).symm ψ : φ.HilbertGNS →L[ℂ] φ.HilbertGNS) =
       φ.radonNikodymOperator ψ.1 := rfl
+
 /-- Sesquilinear matrix-element identity for the inverse of `commutantUnitIntervalOrderIso`. -/
 theorem inner_commutantUnitIntervalOrderIso_symm {φ : StarPositiveFunctional A}
     (hφ : φ.IsAdmissible) (ψ : {ψ : StarPositiveFunctional A // ψ ≤ φ}) (a b : A) :

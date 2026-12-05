@@ -158,18 +158,23 @@ variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W
 /-- Construct a flat of `A` from a subspace `W ∈ flatFinset A`. -/
 def Flat.ofSubspace {A : Finset (ℙ K (Dual K V))} (W : Submodule K V) (hW : W ∈ flatFinset A) :
     Flat A := ⟨OrderDual.toDual W, hW⟩
+
 @[simp, grind =] theorem Flat.subspace_ofSubspace {A : Finset (ℙ K (Dual K V))}
     (W : Submodule K V) (hW : W ∈ flatFinset A) : (Flat.ofSubspace W hW).subspace = W := by rfl
+
 /-- Characterization of the upper interval above `Flat.ofHyperplane A hH`. -/
 theorem Flat.ofHyperplane_le_iff {A : Finset (ℙ K (Dual K V))} {H : ℙ K (Dual K V)} (hH : H ∈ A)
     {Y : Flat A} : Flat.ofHyperplane A hH ≤ Y ↔ Y.subspace ≤ hyperplane H := by
   rw [Flat.le_iff, Flat.subspace_ofHyperplane]
+
 /-- Locally finite order structure on the intersection lattice `Flat A`. -/
 noncomputable instance instLocallyFiniteOrderFlat (A : Finset (ℙ K (Dual K V))) :
     LocallyFiniteOrder (Flat A) := by classical exact Fintype.toLocallyFiniteOrder
+
 /-- Integer-valued Möbius function `μ(X, Y)` on `Flat A` without decidability arguments. -/
 noncomputable def mobius (A : Finset (ℙ K (Dual K V))) (X Y : Flat A) : ℤ := by
   classical exact (IncidenceAlgebra.mu ℤ : IncidenceAlgebra ℤ (Flat A)) X Y
+
 lemma mobius_def (A : Finset (ℙ K (Dual K V))) [DecidableEq (Flat A)] (X Y : Flat A) :
     mobius A X Y = (IncidenceAlgebra.mu ℤ : IncidenceAlgebra ℤ (Flat A)) X Y :=
   mu_congr_decEq _ _ X Y
@@ -179,35 +184,42 @@ variable {A : Finset (ℙ K (Dual K V))}
 @[simp] theorem mobius_self (A : Finset (ℙ K (Dual K V))) (X : Flat A) : mobius A X X = 1 := by
   classical
   rw [mobius_def]; exact IncidenceAlgebra.mu_self X
+
 theorem mobius_of_not_le {X Y : Flat A} (h : ¬ X ≤ Y) : mobius A X Y = 0 := by
   classical
   rw [mobius_def]
   exact IncidenceAlgebra.apply_eq_zero_of_not_le
     (f := (IncidenceAlgebra.mu ℤ : IncidenceAlgebra ℤ (Flat A))) h
+
 theorem sum_mobius_Icc (X Y : Flat A) [Decidable (X = Y)] :
     ∑ Z ∈ Finset.Icc X Y, mobius A X Z = if X = Y then 1 else 0 := by
   split_ifs with h
   · subst h; simp
   · classical
     simp only [mobius_def]; rw [IncidenceAlgebra.sum_Icc_mu_right (𝕜 := ℤ), ite_eq_right h]
+
 theorem sum_mobius_Icc_left (X Y : Flat A) [Decidable (X = Y)] :
     ∑ Z ∈ Finset.Icc X Y, mobius A Z Y = if X = Y then 1 else 0 := by
   split_ifs with h
   · subst h; simp
   · classical
     simp only [mobius_def]; rw [IncidenceAlgebra.sum_Icc_mu_left (𝕜 := ℤ), ite_eq_right h]
+
 theorem sum_mobius_Icc_of_ne {X Y : Flat A} (hne : X ≠ Y) :
     ∑ Z ∈ Finset.Icc X Y, mobius A X Z = 0 := by
   classical
   rw [sum_mobius_Icc, ite_eq_right hne]
+
 theorem sum_mobius_Icc_left_of_ne {X Y : Flat A} (hne : X ≠ Y) :
     ∑ Z ∈ Finset.Icc X Y, mobius A Z Y = 0 := by
   classical
   rw [sum_mobius_Icc_left, ite_eq_right hne]
+
 theorem mobius_eq_neg_sum_Ico {X Y : Flat A} (h : X < Y) :
     mobius A X Y = -∑ Z ∈ Finset.Ico X Y, mobius A X Z := by
   classical
   simp only [mobius_def]; exact IncidenceAlgebra.mu_eq_neg_sum_Ico_of_ne h.ne
+
 theorem mobius_eq_neg_sum_Ioc {X Y : Flat A} (h : X < Y) :
     mobius A X Y = -∑ Z ∈ Finset.Ioc X Y, mobius A Z Y := by
   classical
@@ -235,11 +247,14 @@ noncomputable def flatOrderIsoLocalize (A : Finset (ℙ K (Dual K V))) (X : Flat
   left_inv _ := Subtype.ext (Flat.ext rfl)
   right_inv _ := Flat.ext rfl
   map_rel_iff' := Iff.rfl
+
 @[simp, grind =] theorem subspace_flatOrderIsoLocalize (A : Finset (ℙ K (Dual K V))) (X : Flat A)
     (Y : Set.Iic X) : (flatOrderIsoLocalize A X Y).subspace = Y.1.subspace := by rfl
+
 @[simp, grind =] theorem subspace_flatOrderIsoLocalize_symm (A : Finset (ℙ K (Dual K V)))
     (X : Flat A) (Z : Flat (localize A X.subspace)) :
     ((flatOrderIsoLocalize A X).symm Z).1.subspace = Z.subspace := by rfl
+
 theorem mobius_interval_localize (A : Finset (ℙ K (Dual K V))) (X : Flat A)
     {Y Z : Flat A} (hY : Y ≤ X) (hZ : Z ≤ X) :
     mobius (localize A X.subspace)
@@ -320,14 +335,18 @@ noncomputable def flatOrderIsoProdCentral :
     have h2 : ((0 : V₁), v₂) ∈ X.subspace := by
       simpa [Submodule.mem_comap] using hr (Submodule.mem_comap.mpr (by simpa using hSY ▸ hv2))
     simpa using X.subspace.add_mem h1 h2
+
 @[simp, grind =] theorem subspace_flatOrderIsoProdCentral_fst (X : Flat (prodCentral A₁ A₂)) :
     (flatOrderIsoProdCentral A₁ A₂ X).1.subspace =
       X.subspace.comap (LinearMap.inl K V₁ V₂) := by rfl
+
 @[simp, grind =] theorem subspace_flatOrderIsoProdCentral_snd (X : Flat (prodCentral A₁ A₂)) :
     (flatOrderIsoProdCentral A₁ A₂ X).2.subspace =
       X.subspace.comap (LinearMap.inr K V₁ V₂) := by rfl
+
 @[simp, grind =] theorem subspace_flatOrderIsoProdCentral_symm (P : Flat A₁ × Flat A₂) :
     ((flatOrderIsoProdCentral A₁ A₂).symm P).subspace = P.1.subspace.prod P.2.subspace := by rfl
+
 /-- The Möbius function of a direct product of central arrangements factors multiplicatively. -/
 theorem mobius_prodCentral (X Y : Flat (prodCentral A₁ A₂)) :
     mobius (prodCentral A₁ A₂) X Y =
@@ -336,6 +355,7 @@ theorem mobius_prodCentral (X Y : Flat (prodCentral A₁ A₂)) :
   classical
   rw [mobius_def, mobius_def, mobius_def]
   rw [← mu_congr_orderIso (flatOrderIsoProdCentral A₁ A₂) X Y, ← IncidenceAlgebra.mu_prod_mu]; rfl
+
 theorem mobius_prodCentral_symm (X₁ Y₁ : Flat A₁) (X₂ Y₂ : Flat A₂) :
     mobius (prodCentral A₁ A₂) ((flatOrderIsoProdCentral A₁ A₂).symm (X₁, X₂))
       ((flatOrderIsoProdCentral A₁ A₂).symm (Y₁, Y₂)) = mobius A₁ X₁ Y₁ * mobius A₂ X₂ Y₂ := by
@@ -397,9 +417,11 @@ noncomputable def flatOrderIsoRestrict {A : Finset (ℙ K (Dual K V))} {H : ℙ 
       fun hv ↦ Submodule.mem_map.mpr ⟨⟨v, ((Flat.ofHyperplane_le_iff hH).mp Y.2) hv⟩, hv, rfl⟩⟩))
   map_rel_iff' := fun {Z₁ Z₂} ↦
     Submodule.map_le_map_iff_of_injective Subtype.val_injective Z₂.subspace Z₁.subspace
+
 @[simp, grind =] theorem subspace_flatOrderIsoRestrict {A : Finset (ℙ K (Dual K V))}
     {H : ℙ K (Dual K V)} (hH : H ∈ A) (Z : Flat (restrictCentral A H)) :
     (flatOrderIsoRestrict hH Z).1.subspace = Z.subspace.map (hyperplane H).subtype := by rfl
+
 @[simp, grind =] theorem subspace_flatOrderIsoRestrict_symm {A : Finset (ℙ K (Dual K V))}
     {H : ℙ K (Dual K V)} (hH : H ∈ A) (Y : Set.Ici (Flat.ofHyperplane A hH)) :
     ((flatOrderIsoRestrict hH).symm Y).subspace =
@@ -414,6 +436,7 @@ theorem sum_Icc_filter_sup_mobius [DecidablePred fun Z : Flat A ↦ Z ⊔ a = Y]
   classical
   have h := ClosureOperator.sum_Icc_filter_sup_eq_mu_eq_zero (𝕜 := ℤ) (a := a) (u := X) ha Y
   simp only [mobius_def]; convert h
+
 /-- **Weisner's theorem (join form)** on `Flat A`: for `¬ a ≤ X`,
 `∑_{Z ⊔ a = Y, X ≤ Z} mobius A X Z = 0`. -/
 theorem weisner_sup [DecidableEq (Flat A)] [DecidableLE (Flat A)] (ha : ¬ a ≤ X) :
@@ -423,6 +446,7 @@ theorem weisner_sup [DecidableEq (Flat A)] [DecidableLE (Flat A)] (ha : ¬ a ≤
     ext Z; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Icc]
     exact ⟨fun ⟨hs, hl⟩ ↦ ⟨⟨hl, hs ▸ le_sup_left⟩, hs⟩, fun ⟨⟨hl, _⟩, hs⟩ ↦ ⟨hs, hl⟩⟩
   rw [hset]; exact sum_Icc_filter_sup_mobius ha
+
 /-- **Interval Weisner's theorem (dual meet form)** on `Flat A`: if `¬ Y ≤ a` (e.g. `a < Y`),
 then `∑ Z ∈ (Icc X Y).filter (Z ⊓ a = X), mobius A Z Y = 0`. -/
 theorem sum_Icc_filter_inf_mobius [DecidablePred fun Z : Flat A ↦ Z ⊓ a = X] (ha : ¬ Y ≤ a) :
@@ -441,6 +465,7 @@ theorem sum_Icc_filter_inf_mobius [DecidablePred fun Z : Flat A ↦ Z ⊓ a = X]
       exact ⟨OrderDual.ofDual w, Finset.mem_filter.mpr
         ⟨Finset.mem_Icc.mpr ⟨hw.1.2, hw.1.1⟩, congrArg OrderDual.ofDual hw.2⟩, rfl⟩)
     (fun Z _ ↦ by rw [mobius_def, IncidenceAlgebra.mu_toDual])).trans h
+
 /-- **Weisner's theorem (dual meet form)** on `Flat A`: for `¬ Y ≤ a`,
 `∑_{Z ⊓ a = X, Z ≤ Y} mobius A Z Y = 0`. -/
 theorem weisner_inf [DecidableEq (Flat A)] [DecidableLE (Flat A)] (ha : ¬ Y ≤ a) :
@@ -567,6 +592,7 @@ theorem mobius_deletion_restriction {A : Finset (ℙ K (Dual K V))} [DecidableEq
 arrangement `A` in a vector space `V`. -/
 noncomputable def charPolyCentral (A : Finset (ℙ K (Dual K V))) : Polynomial ℤ :=
   ∑ X : Flat A, C (mobius A ⊥ X) * Polynomial.X ^ (finrank K X.subspace)
+
 lemma charPolyCentral_def (A : Finset (ℙ K (Dual K V))) :
     charPolyCentral A = ∑ X : Flat A, C (mobius A ⊥ X) * Polynomial.X ^ (finrank K X.subspace) := by
   rfl
@@ -811,8 +837,10 @@ variable {K V ι : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 /-- The affine hyperplane `{v : V | h.1 v = h.2}` cut out by `(h.1, h.2) : (V →ₗ[K] K) × K`. -/
 def affineHyperplaneSet (h : (V →ₗ[K] K) × K) : Set V := {v : V | h.1 v = h.2}
+
 lemma affineHyperplaneSet_def (h : (V →ₗ[K] K) × K) :
     affineHyperplaneSet h = {v : V | h.1 v = h.2} := by rfl
+
 @[simp, grind =] theorem mem_affineHyperplaneSet_iff {h : (V →ₗ[K] K) × K} {v : V} :
     v ∈ affineHyperplaneSet h ↔ h.1 v = h.2 := by rfl
 
@@ -901,40 +929,50 @@ noncomputable def affineFlatFinset : Finset (Set V) := by
   classical
   exact ((Finset.univ : Finset ι).powerset.image fun S ↦
     ⋂ i ∈ S.filter (fun i ↦ (A i).1 ≠ 0), affineHyperplaneSet (A i)).filter Set.Nonempty
+
 lemma affineFlatFinset_def [DecidableEq (Set V)] [DecidablePred fun i : ι ↦ (A i).1 ≠ 0]
     [DecidablePred (Set.Nonempty : Set V → Prop)] :
     affineFlatFinset A = ((Finset.univ : Finset ι).powerset.image fun S ↦
       ⋂ i ∈ S.filter (fun i ↦ (A i).1 ≠ 0), affineHyperplaneSet (A i)).filter Set.Nonempty := by
   classical
   ext X; simp [affineFlatFinset]
+
 theorem univ_mem_affineFlatFinset : (Set.univ : Set V) ∈ affineFlatFinset A := by
   classical
   simp only [affineFlatFinset, Finset.mem_filter, Finset.mem_image, Finset.mem_powerset,
     Finset.subset_univ, true_and]
   exact ⟨⟨∅, by simp⟩, ⟨0, trivial⟩⟩
+
 /-- The intersection poset `L(A)` of an affine hyperplane arrangement `A` (reverse inclusion). -/
 @[expose] def AffineFlat : Type _ := {X : (Set V)ᵒᵈ // OrderDual.ofDual X ∈ affineFlatFinset A}
+
 /-- Finite type instance on the affine intersection poset `AffineFlat A`. -/
 noncomputable instance instFintypeAffineFlat : Fintype (AffineFlat A) :=
   Fintype.ofEquiv {X : Set V // X ∈ affineFlatFinset A}
     { toFun := fun X ↦ ⟨OrderDual.toDual X.1, X.2⟩,
       invFun := fun X ↦ ⟨OrderDual.ofDual X.1, X.2⟩, left_inv := fun _ ↦ rfl,
       right_inv := fun _ ↦ rfl }
+
 /-- Partial order on `AffineFlat A` ordered by reverse inclusion. -/
 instance instPartialOrderAffineFlat : PartialOrder (AffineFlat A) := Subtype.partialOrder _
+
 /-- Bottom element of `AffineFlat A`, corresponding to the ambient space `Set.univ`. -/
 instance instOrderBotAffineFlat : OrderBot (AffineFlat A) where
   bot := ⟨OrderDual.toDual Set.univ, univ_mem_affineFlatFinset A⟩
   bot_le _ := Set.subset_univ _
+
 /-- Locally finite order structure on `AffineFlat A`. -/
 noncomputable instance instLocallyFiniteOrderAffineFlat : LocallyFiniteOrder (AffineFlat A) := by
   classical exact Fintype.toLocallyFiniteOrder
+
 /-- The integer-valued Möbius function on the affine intersection poset `AffineFlat A`. -/
 noncomputable def affineMobius (X Y : AffineFlat A) : ℤ := by
   classical exact (IncidenceAlgebra.mu ℤ : IncidenceAlgebra ℤ (AffineFlat A)) X Y
+
 lemma affineMobius_def [DecidableEq (AffineFlat A)] (X Y : AffineFlat A) :
     affineMobius A X Y = (IncidenceAlgebra.mu ℤ : IncidenceAlgebra ℤ (AffineFlat A)) X Y :=
   mu_congr_decEq _ _ X Y
+
 @[simp] theorem affineMobius_self (X : AffineFlat A) : affineMobius A X X = 1 := by
   classical
   rw [affineMobius_def]; exact IncidenceAlgebra.mu_self X
@@ -958,35 +996,47 @@ end AffineDefs
 /-- Underlying subset of `V` corresponding to an affine flat `X : AffineFlat A`. -/
 @[expose] def AffineFlat.set {A : ι → (V →ₗ[K] K) × K} (X : AffineFlat A) : Set V :=
   OrderDual.ofDual X.1
+
 lemma AffineFlat.set_def {A : ι → (V →ₗ[K] K) × K} (X : AffineFlat A) :
     X.set = OrderDual.ofDual X.1 := rfl
+
 @[ext] theorem AffineFlat.ext {A : ι → (V →ₗ[K] K) × K} {X Y : AffineFlat A}
     (h : X.set = Y.set) : X = Y := Subtype.ext (OrderDual.ofDual_inj.mp h)
+
 theorem AffineFlat.set_injective (A : ι → (V →ₗ[K] K) × K) :
     Function.Injective (AffineFlat.set (A := A)) := fun _ _ h ↦ AffineFlat.ext h
+
 theorem AffineFlat.set_nonempty {A : ι → (V →ₗ[K] K) × K} (X : AffineFlat A) : X.set.Nonempty :=
   (mem_affineFlatFinset_iff.mp X.2).1
+
 @[simp, grind =] theorem AffineFlat.le_iff {A : ι → (V →ₗ[K] K) × K} {X Y : AffineFlat A} :
     X ≤ Y ↔ Y.set ⊆ X.set := Iff.rfl
+
 @[simp, grind =] theorem AffineFlat.lt_iff {A : ι → (V →ₗ[K] K) × K} {X Y : AffineFlat A} :
     X < Y ↔ Y.set ⊂ X.set := Iff.rfl
+
 @[simp, grind =] theorem AffineFlat.set_bot (A : ι → (V →ₗ[K] K) × K) :
     (⊥ : AffineFlat A).set = Set.univ := rfl
+
 /-- The affine dimension `dim(X) = finrank K (vectorSpan K X.set)` of an affine flat. -/
 noncomputable def affineFlatDim {A : ι → (V →ₗ[K] K) × K} (X : AffineFlat A) : ℕ :=
   finrank K (vectorSpan K X.set)
+
 lemma affineFlatDim_def {A : ι → (V →ₗ[K] K) × K} (X : AffineFlat A) :
     affineFlatDim X = finrank K (vectorSpan K X.set) := by rfl
+
 theorem affineMobius_of_not_le {A : ι → (V →ₗ[K] K) × K} {X Y : AffineFlat A} (h : ¬ X ≤ Y) :
     affineMobius A X Y = 0 := by
   classical
   rw [affineMobius_def]
   exact IncidenceAlgebra.apply_eq_zero_of_not_le
     (f := (IncidenceAlgebra.mu ℤ : IncidenceAlgebra ℤ (AffineFlat A))) h
+
 /-- Characteristic polynomial `χ(A, t) = ∑_{X ∈ L(A)} μ(⊥, X) t^{dim X}` of an affine
 arrangement `A`. -/
 noncomputable def charPolyAffine (A : ι → (V →ₗ[K] K) × K) : Polynomial ℤ :=
   ∑ X : AffineFlat A, C (affineMobius A ⊥ X) * Polynomial.X ^ (affineFlatDim X)
+
 lemma charPolyAffine_def (A : ι → (V →ₗ[K] K) × K) :
     charPolyAffine A = ∑ X : AffineFlat A,
       C (affineMobius A ⊥ X) * Polynomial.X ^ (affineFlatDim X) := by rfl
@@ -1062,9 +1112,11 @@ noncomputable def affineFlatOrderIsoCone (A : ι → (V →ₗ[K] K) × K) :
     refine ⟨fun h v hv ↦ ?_, fun h ↦ Submodule.span_mono (Set.image_mono h)⟩
     have hv' := h (Submodule.subset_span ⟨v, hv, rfl⟩)
     change v ∈ OrderDual.ofDual X₁.1; rw [← slice_span_homog hS₁ hne₁ hSX₁]; exact hv'
+
 @[simp, grind =] theorem subspace_affineFlatOrderIsoCone (A : ι → (V →ₗ[K] K) × K)
     (X : AffineFlat A) : (affineFlatOrderIsoCone A X).1.subspace =
       Submodule.span K ((fun v : V ↦ (v, (1 : K))) '' X.set) := by rfl
+
 @[simp, grind =] theorem set_affineFlatOrderIsoCone_symm (A : ι → (V →ₗ[K] K) × K)
     (Y : {X : Flat (cone A) // ¬ X.subspace ≤ hyperplane (infHyperplane K V)}) :
     ((affineFlatOrderIsoCone A).symm Y).set = {v : V | (v, (1 : K)) ∈ Y.1.subspace} := by rfl

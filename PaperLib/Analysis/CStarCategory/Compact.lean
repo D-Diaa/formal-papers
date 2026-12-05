@@ -152,22 +152,31 @@ noncomputable def rankOne {x : A.Obj} (f : F.carrier x) (e : E.carrier x) : Adjo
 
 @[simp, grind =] lemma rankOne_app {x : A.Obj} (f : F.carrier x) (e : E.carrier x) (y : A.Obj)
     (e' : E.carrier y) : (rankOne f e).app y e' = F.act f (E.inner e e') := by simp [rankOne]
+
 @[simp, grind =] lemma rankOne_adj {x : A.Obj} (f : F.carrier x) (e : E.carrier x) (y : A.Obj)
     (f' : F.carrier y) : (rankOne f e).adj y f' = E.act e (F.inner f f') := by simp [rankOne]
+
 @[simp, grind =] lemma rankOne_zero_left {x : A.Obj} (e : E.carrier x) :
     rankOne (0 : F.carrier x) e = 0 := by ext y e'; simp
+
 @[simp, grind =] lemma rankOne_zero_right {x : A.Obj} (f : F.carrier x) :
     rankOne f (0 : E.carrier x) = 0 := by ext y e'; simp
+
 @[simp, grind =] lemma rankOne_add_left {x : A.Obj} (f₁ f₂ : F.carrier x) (e : E.carrier x) :
     rankOne (f₁ + f₂) e = rankOne f₁ e + rankOne f₂ e := by ext y e'; simp
+
 @[simp, grind =] lemma rankOne_add_right {x : A.Obj} (f : F.carrier x) (e₁ e₂ : E.carrier x) :
     rankOne f (e₁ + e₂) = rankOne f e₁ + rankOne f e₂ := by ext y e'; simp
+
 @[simp, grind =] lemma rankOne_neg_left {x : A.Obj} (f : F.carrier x) (e : E.carrier x) :
     rankOne (-f) e = -rankOne f e := by ext y e'; simp
+
 @[simp, grind =] lemma rankOne_neg_right {x : A.Obj} (f : F.carrier x) (e : E.carrier x) :
     rankOne f (-e) = -rankOne f e := by ext y e'; simp
+
 @[simp, grind =] lemma rankOne_smul_left {x : A.Obj} (c : ℂ) (f : F.carrier x) (e : E.carrier x) :
     rankOne (c • f) e = c • rankOne f e := by ext y e'; simp
+
 @[simp, grind =] lemma rankOne_smul_right {x : A.Obj} (c : ℂ) (f : F.carrier x) (e : E.carrier x) :
     rankOne f (c • e) = star c • rankOne f e := by ext y e'; simp
 
@@ -187,9 +196,11 @@ theorem norm_rankOne_le {x : A.Obj} (f : F.carrier x) (e : E.carrier x) :
 
 @[simp, grind =] lemma symm_rankOne {x : A.Obj} (f : F.carrier x) (e : E.carrier x) :
     (rankOne f e).symm = rankOne e f := by ext y f'; simp
+
 @[simp, grind =] lemma comp_rankOne (T : AdjointableOp F G) {x : A.Obj} (f : F.carrier x)
     (e : E.carrier x) : T.comp (rankOne f e) = rankOne (T.app x f) e := by
   ext y e'; simp [T.map_act]
+
 @[simp, grind =] lemma rankOne_comp {x : A.Obj} (f : F.carrier x) (e : E.carrier x)
     (T : AdjointableOp D E) : (rankOne f e).comp T = rankOne f (T.adj x e) := by
   ext y d'; rw [comp_app, rankOne_app, rankOne_app]; congr 1
@@ -210,6 +221,7 @@ lemma finiteRankSubmodule_def (E F : RightHilbertModule A) :
     finiteRankSubmodule E F = Submodule.span ℂ
       { T : AdjointableOp E F |
         ∃ (x : A.Obj) (f : F.carrier x) (e : E.carrier x), T = rankOne f e } := rfl
+
 lemma rankOne_mem_finiteRankSubmodule {x : A.Obj} (f : F.carrier x) (e : E.carrier x) :
     rankOne f e ∈ finiteRankSubmodule E F := Submodule.subset_span ⟨x, f, e, rfl⟩
 
@@ -242,12 +254,15 @@ noncomputable def compactSubmodule (E F : RightHilbertModule A) :
 
 lemma compactSubmodule_def (E F : RightHilbertModule A) :
     compactSubmodule E F = (finiteRankSubmodule E F).topologicalClosure := rfl
+
 lemma isClosed_compactSubmodule (E F : RightHilbertModule A) :
     IsClosed (compactSubmodule E F : Set (AdjointableOp E F)) :=
   (finiteRankSubmodule E F).isClosed_topologicalClosure
+
 lemma finiteRankSubmodule_le_compactSubmodule (E F : RightHilbertModule A) :
     finiteRankSubmodule E F ≤ compactSubmodule E F :=
   (finiteRankSubmodule E F).le_topologicalClosure
+
 lemma rankOne_mem_compactSubmodule {x : A.Obj} (f : F.carrier x) (e : E.carrier x) :
     rankOne f e ∈ compactSubmodule E F :=
   finiteRankSubmodule_le_compactSubmodule E F (rankOne_mem_finiteRankSubmodule f e)
@@ -265,17 +280,24 @@ theorem dense_finiteRankSubmodule_in_compactSubmodule (E F : RightHilbertModule 
 def IsCompact (T : AdjointableOp E F) : Prop := T ∈ compactSubmodule E F
 
 lemma isCompact_def (T : AdjointableOp E F) : T.IsCompact = (T ∈ compactSubmodule E F) := rfl
+
 @[simp, grind =] lemma isCompact_iff (T : AdjointableOp E F) :
     T.IsCompact ↔ T ∈ compactSubmodule E F := Iff.rfl
+
 lemma isCompact_zero : (0 : AdjointableOp E F).IsCompact := (compactSubmodule E F).zero_mem
+
 lemma isCompact_rankOne {x : A.Obj} (f : F.carrier x) (e : E.carrier x) :
     (rankOne f e).IsCompact := rankOne_mem_compactSubmodule f e
+
 lemma IsCompact.add {S T : AdjointableOp E F} (hS : S.IsCompact) (hT : T.IsCompact) :
     (S + T).IsCompact := (compactSubmodule E F).add_mem hS hT
+
 lemma IsCompact.neg {T : AdjointableOp E F} (hT : T.IsCompact) : (-T).IsCompact :=
   (compactSubmodule E F).neg_mem hT
+
 lemma IsCompact.sub {S T : AdjointableOp E F} (hS : S.IsCompact) (hT : T.IsCompact) :
     (S - T).IsCompact := (compactSubmodule E F).sub_mem hS hT
+
 lemma IsCompact.smul (c : ℂ) {T : AdjointableOp E F} (hT : T.IsCompact) : (c • T).IsCompact :=
   (compactSubmodule E F).smul_mem c hT
 
@@ -393,6 +415,7 @@ noncomputable def kHilbCategory : CStarCategory.{max u (v + 1), v} where
   exists_star_comp_self T := A.kHilbIdeal.toCStarCategory.exists_star_comp_self T
 
 @[simp, grind =] lemma kHilbCategory_obj : A.kHilbCategory.Obj = RightHilbertModule A := rfl
+
 lemma kHilbCategory_hom_def (E F : RightHilbertModule A) :
     A.kHilbCategory.Hom E F = ↥(AdjointableOp.compactSubmodule E F) := rfl
 
@@ -401,23 +424,31 @@ variable {A} {E : RightHilbertModule A}
 noncomputable instance AdjointableOp.instNonUnitalNormedRingCompact :
     NonUnitalNormedRing ↥(AdjointableOp.compactSubmodule E E) :=
   A.kHilbCategory.instNonUnitalNormedRingEnd E
+
 noncomputable instance AdjointableOp.instStarRingCompact :
     StarRing ↥(AdjointableOp.compactSubmodule E E) := A.kHilbCategory.instStarRingEnd E
+
 noncomputable instance AdjointableOp.instIsScalarTowerCompact :
     IsScalarTower ℂ ↥(AdjointableOp.compactSubmodule E E) ↥(AdjointableOp.compactSubmodule E E) :=
   A.kHilbCategory.instIsScalarTowerEnd E
+
 noncomputable instance AdjointableOp.instSMulCommClassCompact :
     SMulCommClass ℂ ↥(AdjointableOp.compactSubmodule E E) ↥(AdjointableOp.compactSubmodule E E) :=
   A.kHilbCategory.instSMulCommClassEnd E
+
 noncomputable instance AdjointableOp.instStarModuleCompact :
     StarModule ℂ ↥(AdjointableOp.compactSubmodule E E) := A.kHilbCategory.instStarModuleEnd E
+
 noncomputable instance AdjointableOp.instCStarRingCompact :
     CStarRing ↥(AdjointableOp.compactSubmodule E E) := A.kHilbCategory.instCStarRingEnd E
+
 noncomputable instance AdjointableOp.instNonUnitalCStarAlgebraCompact :
     NonUnitalCStarAlgebra ↥(AdjointableOp.compactSubmodule E E) :=
   A.kHilbCategory.instNonUnitalCStarAlgebraEnd E
+
 noncomputable instance AdjointableOp.instPartialOrderCompact :
     PartialOrder ↥(AdjointableOp.compactSubmodule E E) := A.kHilbCategory.instPartialOrderEnd E
+
 noncomputable instance AdjointableOp.instStarOrderedRingCompact :
     StarOrderedRing ↥(AdjointableOp.compactSubmodule E E) :=
   A.kHilbCategory.instStarOrderedRingEnd E
@@ -429,6 +460,7 @@ noncomputable def kHilbIncl : CStarFunctor A.kHilbCategory A.hilbCategory where
   map_add _ _ := rfl; map_smul _ _ := rfl; map_comp _ _ := rfl; map_starHom _ := rfl
 
 @[simp, grind =] lemma kHilbIncl_obj (E : RightHilbertModule A) : A.kHilbIncl.obj E = E := rfl
+
 @[simp, grind =] lemma kHilbIncl_map {E F : RightHilbertModule A} (K : A.kHilbCategory.Hom E F) :
     A.kHilbIncl.map K = K.1 := rfl
 
@@ -551,10 +583,12 @@ noncomputable def yonedaFunctor : CStarFunctor A A.hilbCategory where
       AdjointableOp.ofAdjoint_adj]
 
 @[simp, grind =] lemma yonedaFunctor_obj (x : A.Obj) : A.yonedaFunctor.obj x = A.repModule x := rfl
+
 lemma yonedaFunctor_map_app {x y : A.Obj} (a : A.Hom x y) (z : A.Obj)
     (b : (A.repModule x).carrier z) : (A.yonedaFunctor.map a).app z b = A.comp a b :=
   congrArg (fun g : (A.repModule x).carrier z →L[ℂ] (A.repModule y).carrier z ↦ g b)
     (AdjointableOp.ofAdjoint_app z)
+
 lemma yonedaFunctor_map_adj {x y : A.Obj} (a : A.Hom x y) (z : A.Obj)
     (c : (A.repModule y).carrier z) :
     (A.yonedaFunctor.map a).adj z c = A.comp (A.starHom a) c :=
@@ -633,8 +667,10 @@ noncomputable def yonedaCompactFunctor : CStarFunctor A A.kHilbCategory where
 
 @[simp, grind =] lemma yonedaCompactFunctor_obj (x : A.Obj) :
     A.yonedaCompactFunctor.obj x = A.repModule x := rfl
+
 @[simp, grind =] lemma yonedaCompactFunctor_map_coe {x y : A.Obj} (a : A.Hom x y) :
     (A.yonedaCompactFunctor.map a).1 = A.yonedaFunctor.map a := rfl
+
 @[simp, grind =] lemma kHilbIncl_comp_yonedaCompactFunctor :
     A.kHilbIncl.comp A.yonedaCompactFunctor = A.yonedaFunctor := rfl
 
@@ -677,6 +713,7 @@ noncomputable def fgProjCategory : CStarCategory.{max u (v + 1), v} :=
 
 lemma fgProjCategory_obj_def :
     A.fgProjCategory.Obj = { E : RightHilbertModule A // E.IsFinGenProjective } := rfl
+
 lemma fgProjCategory_hom_def (E F : A.fgProjCategory.Obj) :
     A.fgProjCategory.Hom E F = ↥(⊤ : Submodule ℂ (AdjointableOp E.1 F.1)) := rfl
 
@@ -694,6 +731,7 @@ noncomputable def fgProjIncl : CStarFunctor A.fgProjCategory A.hilbCategory :=
   (SubCStarCategory.full A.hilbCategory { E : RightHilbertModule A | E.IsFinGenProjective }).incl
 
 @[simp, grind =] lemma fgProjIncl_obj (E : A.fgProjCategory.Obj) : A.fgProjIncl.obj E = E.1 := rfl
+
 @[simp, grind =] lemma fgProjIncl_map {E F : A.fgProjCategory.Obj} (f : A.fgProjCategory.Hom E F) :
     A.fgProjIncl.map f = f.1 := rfl
 
@@ -991,22 +1029,28 @@ noncomputable def yonedaOp {x : A.Obj} (f : F.carrier x) : AdjointableOp (A.repM
 lemma yonedaOp_app {x : A.Obj} (f : F.carrier x) (y : A.Obj)
     (a : (A.repModule x).carrier y) : (yonedaOp f).app y a = F.act f a := by
   change ((ofAdjoint _ _ _ _).app y) a = _; rw [ofAdjoint_app]; rfl
+
 lemma yonedaOp_adj {x : A.Obj} (f : F.carrier x) (y : A.Obj) (f' : F.carrier y) :
     (yonedaOp f).adj y f' = F.inner f f' := by
   change ((ofAdjoint _ _ _ _).adj y) f' = _; rw [ofAdjoint_adj]; rfl
+
 @[simp, grind =] lemma yonedaOp_zero {x : A.Obj} : yonedaOp (0 : F.carrier x) = 0 := by
   ext y a; rw [yonedaOp_app, zero_app, zero_apply]; exact F.act_zero_left a
+
 @[simp, grind =] lemma yonedaOp_add {x : A.Obj} (f₁ f₂ : F.carrier x) :
     yonedaOp (f₁ + f₂) = yonedaOp f₁ + yonedaOp f₂ := by
   ext y a; rw [add_app, add_apply, yonedaOp_app, yonedaOp_app, yonedaOp_app]
   exact F.act_add_left ..
+
 @[simp, grind =] lemma yonedaOp_neg {x : A.Obj} (f : F.carrier x) :
     yonedaOp (-f) = -yonedaOp f := by
   ext y a; rw [neg_app, neg_apply, yonedaOp_app, yonedaOp_app]; exact F.act_neg_left f a
+
 @[simp, grind =] lemma yonedaOp_sub {x : A.Obj} (f₁ f₂ : F.carrier x) :
     yonedaOp (f₁ - f₂) = yonedaOp f₁ - yonedaOp f₂ := by
   ext y a; rw [sub_app, sub_apply, yonedaOp_app, yonedaOp_app, yonedaOp_app]
   exact F.act_sub_left ..
+
 @[simp, grind =] lemma yonedaOp_smul {x : A.Obj} (c : ℂ) (f : F.carrier x) :
     yonedaOp (c • f) = c • yonedaOp f := by
   ext y a; rw [smul_app, smul_apply, yonedaOp_app, yonedaOp_app]; exact F.act_smul_left c f a
@@ -1085,9 +1129,11 @@ noncomputable def yonedaCompactEquiv (x : A.Obj) (F : RightHilbertModule A) :
 
 @[simp, grind =] lemma yonedaCompactEquiv_symm_coe (x : A.Obj) (F : RightHilbertModule A)
     (f : F.carrier x) : ((yonedaCompactEquiv x F).symm f).1 = yonedaOp f := rfl
+
 @[simp, grind =] lemma yonedaCompactEquiv_yonedaOp {x : A.Obj} (f : F.carrier x) :
     yonedaCompactEquiv x F ⟨yonedaOp f, yonedaOp_isCompact f⟩ = f :=
   (yonedaCompactEquiv x F).apply_symm_apply f
+
 @[simp, grind =] lemma yonedaOp_yonedaCompactEquiv (x : A.Obj)
     (K : A.kHilbCategory.Hom (A.repModule x) F) : yonedaOp (yonedaCompactEquiv x F K) = K.1 :=
   congrArg Subtype.val ((yonedaCompactEquiv x F).symm_apply_apply K)

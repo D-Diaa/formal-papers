@@ -82,23 +82,27 @@ namespace PosArithFormula
 
 /-- Default $X$-positive arithmetical formula `base .bot`. -/
 instance instInhabited (m k : ℕ) : Inhabited (PosArithFormula m k) := ⟨.base .bot⟩
+
 /-- `PosArithFormula m k` is nontrivial, witnessed by `base .bot` and `memTarget (.const 0)`. -/
 instance instNontrivial (m k : ℕ) : Nontrivial (PosArithFormula m k) :=
   ⟨⟨.base .bot, .memTarget (.const 0), fun h ↦ by nomatch h⟩⟩
 
 /-- Derived falsity constant $\bot$ in `PosArithFormula m k`. -/
 def bot {m k : ℕ} : PosArithFormula m k := .base .bot
+
 /-- Definitional unfolding of `PosArithFormula.bot`. -/
 theorem bot_def {m k : ℕ} : (bot : PosArithFormula m k) = .base .bot := rfl
 
 /-- Derived truth constant $\top$ in `PosArithFormula m k`. -/
 def top {m k : ℕ} : PosArithFormula m k := .base .top
+
 /-- Definitional unfolding of `PosArithFormula.top`. -/
 theorem top_def {m k : ℕ} : (top : PosArithFormula m k) = .base .top := rfl
 
 /-- Negation-normal-form bounded universal quantifier $\forall x < b,\; \varphi(x, \dots)$. -/
 def ball {m k : ℕ} (b : ArithTerm m) (φ : PosArithFormula (m + 1) k) : PosArithFormula m k :=
   .all (.or (.base (.le b.lift (.var 0))) φ)
+
 /-- Definitional unfolding of `PosArithFormula.ball`. -/
 theorem ball_def {m k : ℕ} (b : ArithTerm m) (φ : PosArithFormula (m + 1) k) :
     ball b φ = .all (.or (.base (.le b.lift (.var 0))) φ) := rfl
@@ -106,6 +110,7 @@ theorem ball_def {m k : ℕ} (b : ArithTerm m) (φ : PosArithFormula (m + 1) k) 
 /-- Bounded existential quantifier $\exists x < b,\; \varphi(x, \dots)$. -/
 def bex {m k : ℕ} (b : ArithTerm m) (φ : PosArithFormula (m + 1) k) : PosArithFormula m k :=
   .ex (.and (.base (.lt (.var 0) b.lift)) φ)
+
 /-- Definitional unfolding of `PosArithFormula.bex`. -/
 theorem bex_def {m k : ℕ} (b : ArithTerm m) (φ : PosArithFormula (m + 1) k) :
     bex b φ = .ex (.and (.base (.lt (.var 0) b.lift)) φ) := rfl
@@ -126,26 +131,34 @@ variable {m k : ℕ} (φ₁ φ₂ : PosArithFormula m k) (v : Fin m → ℕ) (X 
 /-- Satisfaction of `base ψ` agrees with `ψ.Holds v Y`. -/
 @[simp, grind =] theorem holds_base (ψ : ArithFormula m k) :
     (base ψ).Holds v X Y ↔ ψ.Holds v Y := Iff.rfl
+
 /-- Satisfaction of `memTarget t` holds iff `t.eval v ∈ X`. -/
 @[simp, grind =] theorem holds_memTarget (t : ArithTerm m) :
     (memTarget (k := k) t).Holds v X Y ↔ t.eval v ∈ X := Iff.rfl
+
 /-- Satisfaction of `and φ₁ φ₂` is conjunction of satisfaction. -/
 @[simp, grind =] theorem holds_and :
     (and φ₁ φ₂).Holds v X Y ↔ φ₁.Holds v X Y ∧ φ₂.Holds v X Y := Iff.rfl
+
 /-- Satisfaction of `or φ₁ φ₂` is disjunction of satisfaction. -/
 @[simp, grind =] theorem holds_or :
     (or φ₁ φ₂).Holds v X Y ↔ φ₁.Holds v X Y ∨ φ₂.Holds v X Y := Iff.rfl
+
 /-- Satisfaction of `φ.all` universally quantifies over `ℕ` in variable $0$. -/
 @[simp, grind =] theorem holds_all (φ : PosArithFormula (m + 1) k) :
     φ.all.Holds v X Y ↔ ∀ x : ℕ, φ.Holds (Fin.cons x v) X Y := Iff.rfl
+
 /-- Satisfaction of `φ.ex` existentially quantifies over `ℕ` in variable $0$. -/
 @[simp, grind =] theorem holds_ex (φ : PosArithFormula (m + 1) k) :
     φ.ex.Holds v X Y ↔ ∃ x : ℕ, φ.Holds (Fin.cons x v) X Y := Iff.rfl
+
 /-- Satisfaction of `PosArithFormula.bot` is `False`. -/
 @[simp, grind =] theorem holds_bot : (bot : PosArithFormula m k).Holds v X Y ↔ False := Iff.rfl
+
 /-- Satisfaction of `PosArithFormula.top` is `True`. -/
 @[simp, grind =] theorem holds_top : (top : PosArithFormula m k).Holds v X Y ↔ True := by
   simp [top_def]
+
 /-- Satisfaction of `ball b φ` universally quantifies over `x < b.eval v`. -/
 @[simp, grind =] theorem holds_ball (b : ArithTerm m) (φ : PosArithFormula (m + 1) k) :
     (ball b φ).Holds v X Y ↔ ∀ x < b.eval v, φ.Holds (Fin.cons x v) X Y := by
@@ -156,6 +169,7 @@ variable {m k : ℕ} (φ₁ φ₂ : PosArithFormula m k) (v : Fin m → ℕ) (X 
   rcases le_or_gt (b.eval v) x with hle | hlt
   · exact Or.inl hle
   · exact Or.inr (h hlt)
+
 /-- Satisfaction of `bex b φ` existentially quantifies over `x < b.eval v`. -/
 @[simp, grind =] theorem holds_bex (b : ArithTerm m) (φ : PosArithFormula (m + 1) k) :
     (bex b φ).Holds v X Y ↔ ∃ x < b.eval v, φ.Holds (Fin.cons x v) X Y := by
@@ -203,9 +217,11 @@ def substVars {m m' k : ℕ} (σ : Fin m → ArithTerm m') : PosArithFormula m k
 /-- Renames free variables in $\varphi$ along $\rho : \mathrm{Fin}\;m \to \mathrm{Fin}\;m'$. -/
 def renameVars {m m' k : ℕ} (ρ : Fin m → Fin m') (φ : PosArithFormula m k) : PosArithFormula m' k :=
   φ.substVars (fun i ↦ .var (ρ i))
+
 /-- Definitional unfolding of `PosArithFormula.renameVars`. -/
 theorem renameVars_def {m m' k : ℕ} (ρ : Fin m → Fin m') (φ : PosArithFormula m k) :
     φ.renameVars ρ = φ.substVars (fun i ↦ .var (ρ i)) := rfl
+
 /-- Satisfaction of a variable-renamed positive formula composes the valuation with $\rho$. -/
 @[simp, grind =] theorem holds_renameVars {m m' k : ℕ} (ρ : Fin m → Fin m')
     (φ : PosArithFormula m k) (v : Fin m' → ℕ) (X : Set ℕ) (Y : Fin k → Set ℕ) :
@@ -215,13 +231,16 @@ theorem renameVars_def {m m' k : ℕ} (ρ : Fin m → Fin m') (φ : PosArithForm
 /-- Lifts $\varphi \in \mathrm{PosArithFormula}\;m\;k$ across a bound variable at index $0$. -/
 def liftVar {m k : ℕ} (φ : PosArithFormula m k) : PosArithFormula (m + 1) k :=
   φ.renameVars Fin.succ
+
 /-- Definitional unfolding of `PosArithFormula.liftVar`. -/
 theorem liftVar_def {m k : ℕ} (φ : PosArithFormula m k) : φ.liftVar = φ.renameVars Fin.succ := rfl
+
 /-- Satisfaction of `φ.liftVar` under `Fin.cons x v` ignores $x$ and evaluates at $v$. -/
 @[simp, grind =] theorem holds_liftVar {m k : ℕ} (φ : PosArithFormula m k) (x : ℕ)
     (v : Fin m → ℕ) (X : Set ℕ) (Y : Fin k → Set ℕ) :
     φ.liftVar.Holds (Fin.cons x v) X Y ↔ φ.Holds v X Y := by
   rw [liftVar_def, holds_renameVars]; rfl
+
 /-- Satisfaction of `φ.liftVar` under `Matrix.vecCons x v` ignores $x$ and evaluates at $v$. -/
 @[simp, grind =] theorem holds_liftVar_vecCons {m k : ℕ} (φ : PosArithFormula m k) (x : ℕ)
     (v : Fin m → ℕ) (X : Set ℕ) (Y : Fin k → Set ℕ) :
@@ -231,9 +250,11 @@ theorem liftVar_def {m k : ℕ} (φ : PosArithFormula m k) : φ.liftVar = φ.ren
 /-- Specializes the second free variable of $\varphi(x_0, x_1, X; Y)$ to $b \in \mathbb{N}$. -/
 def specSecond {k : ℕ} (φ : PosArithFormula 2 k) (b : ℕ) : PosArithFormula 1 k :=
   φ.substVars ![.var 0, .const b]
+
 /-- Definitional unfolding of `PosArithFormula.specSecond`. -/
 theorem specSecond_def {k : ℕ} (φ : PosArithFormula 2 k) (b : ℕ) :
     φ.specSecond b = φ.substVars ![.var 0, .const b] := rfl
+
 /-- Satisfaction of `φ.specSecond b` evaluates $\varphi$ at `![v 0, b]`. -/
 @[simp, grind =] theorem holds_specSecond {k : ℕ} (φ : PosArithFormula 2 k) (b : ℕ)
     (v : Fin 1 → ℕ) (X : Set ℕ) (Y : Fin k → Set ℕ) :
@@ -249,6 +270,7 @@ def mapParams {m k k' : ℕ} (π : Fin k → Fin k') : PosArithFormula m k → P
   | .or φ₁ φ₂ => .or (φ₁.mapParams π) (φ₂.mapParams π)
   | .all φ => .all (φ.mapParams π)
   | .ex φ => .ex (φ.mapParams π)
+
 /-- Satisfaction of `φ.mapParams π` composes the set-parameter tuple with $\pi$. -/
 @[simp, grind =] theorem holds_mapParams {m k k' : ℕ} (π : Fin k → Fin k')
     (φ : PosArithFormula m k) (v : Fin m → ℕ) (X : Set ℕ) (Y : Fin k' → Set ℕ) :
@@ -258,14 +280,17 @@ def mapParams {m k k' : ℕ} (π : Fin k → Fin k') : PosArithFormula m k → P
 /-- Shifts set-parameter indices in $\varphi$ by $j \mapsto j + 1$ so parameter $0$ is ignored. -/
 def shiftParams {m k : ℕ} (φ : PosArithFormula m k) : PosArithFormula m (k + 1) :=
   φ.mapParams Fin.succ
+
 /-- Definitional unfolding of `PosArithFormula.shiftParams`. -/
 theorem shiftParams_def {m k : ℕ} (φ : PosArithFormula m k) :
     φ.shiftParams = φ.mapParams Fin.succ := rfl
+
 /-- Satisfaction of `φ.shiftParams` under `Fin.cons Y₀ Y` ignores $Y_0$. -/
 @[simp, grind =] theorem holds_shiftParams {m k : ℕ} (φ : PosArithFormula m k) (v : Fin m → ℕ)
     (X Y₀ : Set ℕ) (Y : Fin k → Set ℕ) :
     φ.shiftParams.Holds v X (Fin.cons Y₀ Y) ↔ φ.Holds v X Y := by
   rw [shiftParams_def, holds_mapParams]; rfl
+
 /-- Satisfaction of `φ.shiftParams` under `Matrix.vecCons Y₀ Y` ignores $Y_0$. -/
 @[simp, grind =] theorem holds_shiftParams_vecCons {m k : ℕ} (φ : PosArithFormula m k)
     (v : Fin m → ℕ) (X Y₀ : Set ℕ) (Y : Fin k → Set ℕ) :
@@ -378,6 +403,7 @@ def operator {k : ℕ} (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ) (X : S
 /-- Definitional unfolding of `PosArithFormula.operator`. -/
 theorem operator_def {k : ℕ} (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ) (X : Set ℕ) :
     φ.operator Y X = {n : ℕ | φ.Holds ![n] X Y} := rfl
+
 /-- Membership characterization of `φ.operator Y X`. -/
 @[simp, grind =] theorem mem_operator_iff {k : ℕ} (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ)
     (X : Set ℕ) (n : ℕ) : n ∈ φ.operator Y X ↔ φ.Holds ![n] X Y := Iff.rfl
@@ -394,9 +420,11 @@ def orderHom {k : ℕ} (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ) : Set 
 /-- Definitional unfolding of `PosArithFormula.orderHom`. -/
 theorem orderHom_def {k : ℕ} (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ) :
     φ.orderHom Y = ⟨φ.operator Y, φ.operator_mono Y⟩ := rfl
+
 /-- Coercing `φ.orderHom Y` to a function recovers `φ.operator Y`. -/
 @[simp, grind =] theorem coe_orderHom {k : ℕ} (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ) :
     (φ.orderHom Y : Set ℕ → Set ℕ) = φ.operator Y := rfl
+
 /-- Pointwise application of `φ.orderHom Y` equals `φ.operator Y`. -/
 @[grind =] theorem orderHom_apply {k : ℕ} (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ)
     (X : Set ℕ) : φ.orderHom Y X = φ.operator Y X := rfl
@@ -409,9 +437,11 @@ def lfp {k : ℕ} (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ) : Set ℕ :
 /-- Definitional unfolding of `PosArithFormula.lfp`. -/
 theorem lfp_def {k : ℕ} (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ) :
     φ.lfp Y = opLfp (φ.operator Y) := rfl
+
 /-- Membership characterization of `φ.lfp Y` via pre-fixed points. -/
 @[grind =] theorem mem_lfp_iff {k : ℕ} (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ) (n : ℕ) :
     n ∈ φ.lfp Y ↔ ∀ S : Set ℕ, φ.operator Y S ⊆ S → n ∈ S := mem_opLfp_iff
+
 /-- `φ.lfp Y` agrees with `OrderHom.lfp` of `φ.orderHom Y`. -/
 theorem lfp_eq_orderHom_lfp {k : ℕ} (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ) :
     φ.lfp Y = (φ.orderHom Y).lfp := rfl
@@ -464,6 +494,7 @@ theorem isPosArithOperatorOver_def (M : Set (Set ℕ)) (Φ : Set ℕ → Set ℕ
     IsPosArithOperatorOver M Φ =
       ∃ (k : ℕ) (φ : PosArithFormula 1 k) (Y : Fin k → Set ℕ),
         (∀ i, Y i ∈ M) ∧ Φ = φ.operator Y := rfl
+
 /-- Equivalence characterization of `IsPosArithOperatorOver`. -/
 @[simp, grind =] theorem isPosArithOperatorOver_iff {M : Set (Set ℕ)} {Φ : Set ℕ → Set ℕ} :
     IsPosArithOperatorOver M Φ ↔
@@ -544,6 +575,7 @@ def IsFPModel (M : Set (Set ℕ)) : Prop :=
 theorem isFPModel_def (M : Set (Set ℕ)) :
     IsFPModel M =
       (∅ ∈ M ∧ ∀ ⦃Φ : Set ℕ → Set ℕ⦄, IsPosArithOperatorOver M Φ → ∃ X ∈ M, Φ X = X) := rfl
+
 /-- Equivalence characterization of `IsFPModel`. -/
 @[simp, grind =] theorem isFPModel_iff {M : Set (Set ℕ)} :
     IsFPModel M ↔ ∅ ∈ M ∧ ∀ ⦃Φ : Set ℕ → Set ℕ⦄, IsPosArithOperatorOver M Φ → ∃ X ∈ M, Φ X = X :=
@@ -576,8 +608,10 @@ theorem isACA0Model {M : Set (Set ℕ)} (hM : IsFPModel M) : IsACA0Model M := by
 
 /-- Every $\mathsf{FP}$ $\omega$-model contains $\mathbb{N} = \mathrm{Set.univ}$. -/
 theorem univ_mem {M : Set (Set ℕ)} (hM : IsFPModel M) : Set.univ ∈ M := hM.isACA0Model.univ_mem
+
 /-- Every $\mathsf{FP}$ $\omega$-model is nonempty. -/
 theorem nonempty {M : Set (Set ℕ)} (hM : IsFPModel M) : M.Nonempty := hM.isACA0Model.nonempty
+
 /-- Every $\mathsf{FP}$ $\omega$-model has at least two distinct elements. -/
 theorem nontrivial {M : Set (Set ℕ)} (hM : IsFPModel M) : M.Nontrivial := hM.isACA0Model.nontrivial
 
@@ -589,9 +623,11 @@ theorem isFPModel_univ : IsFPModel Set.univ :=
 
 /-- The empty collection $\emptyset \subseteq \mathcal{P}(\mathbb{N})$ fails $\mathsf{FP}$. -/
 theorem not_isFPModel_empty : ¬ IsFPModel ∅ := fun h ↦ not_isACA0Model_empty h.isACA0Model
+
 /-- The singleton $\{\mathbb{N}\}$ fails $\mathsf{FP}$ since it omits $\emptyset$. -/
 theorem not_isFPModel_singleton_univ : ¬ IsFPModel {Set.univ} :=
   fun h ↦ not_isACA0Model_singleton_univ h.isACA0Model
+
 /-- The singleton $\{\emptyset\}$ fails $\mathsf{FP}$ since it fails $\mathsf{ACA}_0$. -/
 theorem not_isFPModel_singleton_empty : ¬ IsFPModel {∅} :=
   fun h ↦ not_isACA0Model_singleton_empty h.isACA0Model
@@ -600,9 +636,11 @@ theorem not_isFPModel_singleton_empty : ¬ IsFPModel {∅} :=
 $\mathsf{FP}$. -/
 theorem exists_isFPModel_nontrivial : ∃ M : Set (Set ℕ), M.Nontrivial ∧ IsFPModel M :=
   ⟨Set.univ, isFPModel_univ.nontrivial, isFPModel_univ⟩
+
 /-- Nonempty negative witness: there exists a nonempty $\omega$-model failing $\mathsf{FP}$. -/
 theorem exists_not_isFPModel_nonempty : ∃ M : Set (Set ℕ), M.Nonempty ∧ ¬ IsFPModel M :=
   ⟨{∅}, ⟨∅, Set.mem_singleton ∅⟩, not_isFPModel_singleton_empty⟩
+
 /-- Nontrivial negative witness: there exists a nontrivial $\omega$-model failing $\mathsf{FP}$. -/
 theorem exists_not_isFPModel_nontrivial : ∃ M : Set (Set ℕ), M.Nontrivial ∧ ¬ IsFPModel M := by
   obtain ⟨M, hnt, hnot⟩ := exists_not_isACA0Model_nontrivial

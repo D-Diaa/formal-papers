@@ -192,13 +192,16 @@ def adjHomLinearEquiv {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.Additive] [
   { adj.homEquiv X Y with
     map_add' := adj.homAddEquiv_add X Y
     map_smul' := fun _ _ ↦ by simp [Adjunction.homEquiv_unit] }
+
 lemma adjHomLinearEquiv_def {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.Additive] [F.Linear Λ]
     (X : C) (Y : D) :
     (adjHomLinearEquiv (Λ := Λ) adj X Y : (F.obj X ⟶ Y) → (X ⟶ G.obj Y)) =
       adj.homEquiv X Y := (rfl)
+
 @[simp] lemma adjHomLinearEquiv_apply {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
     [F.Additive] [F.Linear Λ] (X : C) (Y : D) (f : F.obj X ⟶ Y) :
     adjHomLinearEquiv (Λ := Λ) adj X Y f = adj.homEquiv X Y f := (rfl)
+
 @[simp] lemma adjHomLinearEquiv_symm_apply {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
     [F.Additive] [F.Linear Λ] (X : C) (Y : D) (g : X ⟶ G.obj Y) :
     (adjHomLinearEquiv (Λ := Λ) adj X Y).symm g = (adj.homEquiv X Y).symm g := (rfl)
@@ -217,10 +220,13 @@ def isoPrecompLinearEquiv {A A' : C} (e : A ≅ A') (B : C) : (A ⟶ B) ≃ₗ[�
   map_smul' _ _ := by simp
   left_inv _ := by simp [← Category.assoc]
   right_inv _ := by simp [← Category.assoc]
+
 lemma isoPrecompLinearEquiv_def {A A' : C} (e : A ≅ A') (B : C) :
     (isoPrecompLinearEquiv (Λ := Λ) e B : (A ⟶ B) → (A' ⟶ B)) = fun f ↦ e.inv ≫ f := (rfl)
+
 @[simp] lemma isoPrecompLinearEquiv_apply {A A' : C} (e : A ≅ A') (B : C) (f : A ⟶ B) :
     isoPrecompLinearEquiv (Λ := Λ) e B f = e.inv ≫ f := (rfl)
+
 @[simp] lemma isoPrecompLinearEquiv_symm_apply {A A' : C} (e : A ≅ A') (B : C) (g : A' ⟶ B) :
     (isoPrecompLinearEquiv (Λ := Λ) e B).symm g = e.hom ≫ g := (rfl)
 
@@ -232,10 +238,13 @@ def isoPostcompLinearEquiv (A : C) {B B' : C} (e : B ≅ B') : (A ⟶ B) ≃ₗ[
   map_smul' _ _ := by simp
   left_inv _ := by simp
   right_inv _ := by simp
+
 lemma isoPostcompLinearEquiv_def (A : C) {B B' : C} (e : B ≅ B') :
     (isoPostcompLinearEquiv (Λ := Λ) A e : (A ⟶ B) → (A ⟶ B')) = fun f ↦ f ≫ e.hom := (rfl)
+
 @[simp] lemma isoPostcompLinearEquiv_apply (A : C) {B B' : C} (e : B ≅ B') (f : A ⟶ B) :
     isoPostcompLinearEquiv (Λ := Λ) A e f = f ≫ e.hom := (rfl)
+
 @[simp] lemma isoPostcompLinearEquiv_symm_apply (A : C) {B B' : C} (e : B ≅ B') (g : A ⟶ B') :
     (isoPostcompLinearEquiv (Λ := Λ) A e).symm g = g ≫ e.inv := (rfl)
 
@@ -255,14 +264,17 @@ def homShriekPushStarPushDiagLinearEquiv :
     ((shriekPush μ).obj L ⟶ (starPush μ).obj M) ≃ₗ[Λ] (L ⟶ M) :=
   (adjHomLinearEquiv (Λ := Λ) adj ((shriekPush μ).obj L) M).symm.trans
     (isoPrecompLinearEquiv diagIso M)
+
 lemma homShriekPushStarPushDiagLinearEquiv_def :
     homShriekPushStarPushDiagLinearEquiv (Λ := Λ) shriekPush starPull starPush μ adj diagIso =
       (adjHomLinearEquiv (Λ := Λ) adj ((shriekPush μ).obj L) M).symm.trans
         (isoPrecompLinearEquiv diagIso M) := (rfl)
+
 @[simp] lemma homShriekPushStarPushDiagLinearEquiv_apply
     (f : (shriekPush μ).obj L ⟶ (starPush μ).obj M) :
     homShriekPushStarPushDiagLinearEquiv (Λ := Λ) shriekPush starPull starPush μ adj diagIso f =
       diagIso.inv ≫ (adj.homEquiv ((shriekPush μ).obj L) M).symm f := (rfl)
+
 @[simp] lemma homShriekPushStarPushDiagLinearEquiv_symm_apply (g : L ⟶ M) :
     (homShriekPushStarPushDiagLinearEquiv (Λ := Λ)
       shriekPush starPull starPush μ adj diagIso).symm g =

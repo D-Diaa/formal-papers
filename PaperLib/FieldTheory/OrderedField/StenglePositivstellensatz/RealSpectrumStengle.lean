@@ -70,45 +70,56 @@ section PreorderingCones
 square (`a ^ 2 ∈ T`) and excludes `-1` (`-1 ∉ T`). -/
 @[expose] def IsPreorderingCone {A : Type u} [CommRing A] (T : Subsemiring A) : Prop :=
   T.IsPreordering
+
 /-- Definitional equality for `IsPreorderingCone`. -/
 theorem isPreorderingCone_def {A : Type u} [CommRing A] (T : Subsemiring A) :
     IsPreorderingCone T = T.IsPreordering := rfl
+
 /-- Characterization of `IsPreorderingCone` in terms of `Subsemiring.IsPreordering`. -/
 @[simp, grind =] theorem isPreorderingCone_iff {A : Type u} [CommRing A] {T : Subsemiring A} :
     IsPreorderingCone T ↔ T.IsPreordering := Iff.rfl
+
 /-- Elementwise square-closure and `-1` exclusion characterization of `IsPreorderingCone`. -/
 theorem isPreorderingCone_iff_sq_and_neg_one {A : Type u} [CommRing A] {T : Subsemiring A} :
     IsPreorderingCone T ↔ (∀ a : A, a ^ 2 ∈ T) ∧ (-1 : A) ∉ T :=
   ⟨fun h ↦ ⟨fun a ↦ h.pow_two_mem a, h.2⟩,
     fun ⟨hsq, hn1⟩ ↦ ⟨by rintro x ⟨a, rfl⟩; simpa [sq] using hsq a, hn1⟩⟩
+
 /-- Sums-of-squares characterization of `IsPreorderingCone`. -/
 theorem isPreorderingCone_iff_sumSq_le {A : Type u} [CommRing A] {T : Subsemiring A} :
     IsPreorderingCone T ↔ Subsemiring.sumSq A ≤ T ∧ (-1 : A) ∉ T :=
   ⟨fun h ↦ ⟨h.sumSq_le, h.2⟩, fun ⟨hsum, hn1⟩ ↦ Subsemiring.IsPreordering.of_sumSq_le hsum hn1⟩
+
 /-- Every preordering cone contains `Subsemiring.sumSq A`. -/
 theorem IsPreorderingCone.sumSq_le {A : Type u} [CommRing A] {T : Subsemiring A}
     (hT : IsPreorderingCone T) : Subsemiring.sumSq A ≤ T := Subsemiring.IsPreordering.sumSq_le hT
+
 /-- Every preordering cone contains every square. -/
 theorem IsPreorderingCone.sq_mem {A : Type u} [CommRing A] {T : Subsemiring A}
     (hT : IsPreorderingCone T) (a : A) : a ^ 2 ∈ T := hT.pow_two_mem a
+
 /-- Every preordering cone contains every sum of squares. -/
 theorem IsPreorderingCone.mem_of_isSumSq {A : Type u} [CommRing A] {T : Subsemiring A}
     (hT : IsPreorderingCone T) {s : A} (hs : IsSumSq s) : s ∈ T :=
   Subsemiring.IsPreordering.mem_of_isSumSq hT hs
+
 /-- Every preordering cone excludes `-1`. -/
 theorem IsPreorderingCone.neg_one_notMem {A : Type u} [CommRing A] {T : Subsemiring A}
     (hT : IsPreorderingCone T) : (-1 : A) ∉ T := hT.2
+
 /-- Contravariant pullback of a preordering cone along a ring homomorphism. -/
 theorem IsPreorderingCone.comap {A : Type u} {B : Type v} [CommRing A] [CommRing B]
     (f : A →+* B) {T : Subsemiring B} (hT : IsPreorderingCone T) : IsPreorderingCone (T.comap f) :=
   ⟨by rintro x ⟨a, rfl⟩; exact hT.mem_of_isSquare ⟨f a, by simp [map_mul]⟩,
     fun h ↦ hT.neg_one_notMem (by simpa [Subsemiring.mem_comap] using h)⟩
+
 /-- `Subsemiring.preorderingClosure G` is a preordering cone iff `-1` lies outside it. -/
 theorem isPreorderingCone_preorderingClosure_iff {A : Type u} [CommRing A] (G : Set A) :
     IsPreorderingCone (Subsemiring.preorderingClosure G) ↔
       (-1 : A) ∉ Subsemiring.preorderingClosure G :=
   ⟨fun h ↦ h.neg_one_notMem, fun hn1 ↦
     Subsemiring.IsPreordering.of_sumSq_le (Subsemiring.sumSq_le_preorderingClosure G) hn1⟩
+
 /-- Over a field `K`, adjoining `a` to a preordering cone `T` preserves preordering iff `-a ∉ T`. -/
 theorem IsPreorderingCone.adjoin_of_neg_notMem_field {K : Type u} [Field K] {T : Subsemiring K}
     (hT : IsPreorderingCone T) {a : K} (hna : -a ∉ T) :
@@ -145,6 +156,7 @@ variable {A : Type u} {B : Type v} [CommRing A] [CommRing B]
 instance instSetLike : SetLike (Sper A) A where
   coe α := α.asSubsemiring
   coe_injective α β h := by cases α; cases β; congr 1; exact SetLike.coe_injective h
+
 /-- Every prime cone `α : Sper A` is a subsemiring of `A`. -/
 instance instSubsemiringClass : SubsemiringClass (Sper A) A where
   add_mem {α} := α.asSubsemiring.add_mem; zero_mem {α} := α.asSubsemiring.zero_mem
@@ -152,20 +164,26 @@ instance instSubsemiringClass : SubsemiringClass (Sper A) A where
 
 /-- Membership in `α.asSubsemiring` coincides with `a ∈ α`. -/
 @[simp] theorem mem_asSubsemiring {α : Sper A} {a : A} : a ∈ α.asSubsemiring ↔ a ∈ α := Iff.rfl
+
 /-- Membership in `Sper.mk P hP`. -/
 @[simp] theorem mem_mk (P : Subsemiring A) (hP : P.IsOrdering) (a : A) :
     a ∈ (⟨P, hP⟩ : Sper A) ↔ a ∈ P := Iff.rfl
+
 /-- Every point of `Sper A` is a preordering cone. -/
 theorem isPreorderingCone (α : Sper A) : IsPreorderingCone α.asSubsemiring :=
   α.isOrdering.isPreordering
+
 /-- `-1` does not belong to any prime cone. -/
 @[simp] theorem neg_one_notMem (α : Sper A) : (-1 : A) ∉ α :=
   α.isOrdering.isPreordering.neg_one_notMem
+
 /-- Total cone property: `a ∈ α ∨ -a ∈ α`. -/
 theorem mem_or_neg_mem (α : Sper A) (a : A) : a ∈ α ∨ -a ∈ α :=
   Subsemiring.isSpanning_def.mp α.isOrdering.isSpanning a
+
 /-- Squares lie in every prime cone. -/
 theorem sq_mem (α : Sper A) (a : A) : a ^ 2 ∈ α := α.isOrdering.isPreordering.pow_two_mem a
+
 /-- Prime-cone property: `-(a * b) ∈ α → a ∈ α ∨ b ∈ α`. -/
 theorem mem_or_mem_of_neg_mul_mem (α : Sper A) {a b : A} (h : -(a * b) ∈ α) : a ∈ α ∨ b ∈ α :=
   (α.isOrdering.isPreordering.isOrdering_iff.mp α.isOrdering) a b h
@@ -177,6 +195,7 @@ instance instPartialOrder : PartialOrder (Sper A) :=
 /-- Support ideal `α ∩ (-α)` of a prime cone `α : Sper A`. -/
 @[expose] def supportIdeal (α : Sper A) : Ideal A :=
   α.asSubsemiring.supportIdeal α.isOrdering.isSpanning
+
 /-- Characterization of membership in `α.supportIdeal`. -/
 @[simp, grind =] theorem mem_supportIdeal_iff {α : Sper A} {a : A} :
     a ∈ α.supportIdeal ↔ a ∈ α ∧ -a ∈ α := by
@@ -188,23 +207,29 @@ instance isPrime_supportIdeal (α : Sper A) : α.supportIdeal.IsPrime :=
 
 /-- Support map `Sper A → PrimeSpectrum A`. -/
 @[expose] def support (α : Sper A) : PrimeSpectrum A := ⟨α.supportIdeal, α.isPrime_supportIdeal⟩
+
 /-- Underlying ideal of `α.support`. -/
 @[simp] theorem asIdeal_support (α : Sper A) : α.support.asIdeal = α.supportIdeal := rfl
+
 /-- Basic positivity locus `{α : Sper A | -f ∉ α}`. -/
 @[expose] def posLocus (f : A) : Set (Sper A) := {α : Sper A | -f ∉ α}
+
 /-- Membership in `posLocus f`. -/
 @[simp, grind =] theorem mem_posLocus_iff {f : A} {α : Sper A} : α ∈ posLocus f ↔ -f ∉ α := Iff.rfl
+
 /-- Equivalence between `α ∈ posLocus f` and `f ∈ α ∧ f ∉ α.supportIdeal`. -/
 theorem mem_posLocus_iff_mem_and_notMem_supportIdeal {f : A} {α : Sper A} :
     α ∈ posLocus f ↔ f ∈ α ∧ f ∉ α.supportIdeal := by
   rw [mem_posLocus_iff, mem_supportIdeal_iff]
   exact ⟨fun h ↦ ⟨(α.mem_or_neg_mem f).resolve_right h, fun ⟨_, hn⟩ ↦ h hn⟩, fun ⟨_,
     hn⟩ h ↦ hn ⟨‹_›, h⟩⟩
+
 /-- Disjointness of `posLocus f` and `posLocus (-f)`. -/
 theorem posLocus_inter_neg (f : A) : posLocus f ∩ posLocus (-f) = ∅ := by
   ext α; simp only [Set.mem_inter_iff, mem_posLocus_iff, neg_neg, Set.mem_empty_iff_false,
     iff_false]
   exact fun ⟨h1, h2⟩ ↦ (α.mem_or_neg_mem f).elim h2 h1
+
 /-- Multiplicative decomposition of `posLocus (f * g)`. -/
 theorem posLocus_mul (f g : A) :
     posLocus (f * g) = (posLocus f ∩ posLocus g) ∪ (posLocus (-f) ∩ posLocus (-g)) := by
@@ -218,9 +243,11 @@ theorem posLocus_mul (f g : A) :
       fun hng ↦ hfg (by simpa [mul_neg] using mul_mem hf hng)⟩
   · exact Or.inr ⟨hf, fun hg ↦ hfg (by
       simpa [neg_mul] using mul_mem ((α.mem_or_neg_mem f).resolve_left hf) hg)⟩
+
 /-- Square identity `posLocus (f ^ 2) = posLocus f ∪ posLocus (-f)`. -/
 theorem posLocus_sq (f : A) : posLocus (f ^ 2) = posLocus f ∪ posLocus (-f) := by
   rw [sq, posLocus_mul, Set.inter_self, Set.inter_self]
+
 /-- Preimage of Zariski basic opens under `Sper.support`. -/
 theorem support_preimage_basicOpen (f : A) :
     support ⁻¹' (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum A)) = posLocus (f ^ 2) := by
@@ -228,20 +255,26 @@ theorem support_preimage_basicOpen (f : A) :
     posLocus_sq, Set.mem_union, mem_posLocus_iff, neg_neg, mem_supportIdeal_iff]
   exact ⟨fun h ↦ by by_cases hf : f ∈ α <;> [exact Or.inl fun hn ↦ h ⟨hf, hn⟩; exact Or.inr hf],
     by rintro (hnf | hf) ⟨h1, h2⟩ <;> contradiction⟩
+
 /-- Basic Harrison open `⋂ f ∈ s, posLocus f`. -/
 @[expose] def basicOpen (s : Finset A) : Set (Sper A) := ⋂ f ∈ s, posLocus f
+
 /-- Membership characterization for `Sper.basicOpen`. -/
 theorem mem_basicOpen_iff {s : Finset A} {α : Sper A} :
     α ∈ basicOpen s ↔ ∀ f ∈ s, -f ∉ α := by simp [basicOpen]
+
 /-- Union of generator finsets intersects basic Harrison opens. -/
 theorem basicOpen_union [DecidableEq A] (s₁ s₂ : Finset A) :
     basicOpen (s₁ ∪ s₂) = basicOpen s₁ ∩ basicOpen s₂ := by
   ext α; simp [mem_basicOpen_iff, or_imp, forall_and]
+
 /-- Nonnegativity locus `{α : Sper A | S ⊆ α}`. -/
 @[expose] def nonnegLocus (S : Set A) : Set (Sper A) := {α : Sper A | S ⊆ (α : Set A)}
+
 /-- Membership in `Sper.nonnegLocus`. -/
 @[simp, grind =] theorem mem_nonnegLocus_iff {S : Set A} {α : Sper A} :
     α ∈ nonnegLocus S ↔ S ⊆ (α : Set A) := Iff.rfl
+
 /-- Nonnegativity locus of `preorderingClosure G` agrees with that of `G`. -/
 theorem nonnegLocus_preorderingClosure (G : Set A) :
     nonnegLocus (Subsemiring.preorderingClosure G : Set A) = nonnegLocus G := by
@@ -249,12 +282,15 @@ theorem nonnegLocus_preorderingClosure (G : Set A) :
   change (Subsemiring.preorderingClosure G : Set A) ⊆ (α.asSubsemiring : Set A) ↔ _
   rw [SetLike.coe_subset_coe, Subsemiring.preorderingClosure_le_iff]
   exact ⟨fun ⟨_, hG⟩ ↦ hG, fun hG ↦ ⟨α.isPreorderingCone.sumSq_le, hG⟩⟩
+
 /-- The **Harrison topology** on `Sper A`. -/
 instance instTopologicalSpace : TopologicalSpace (Sper A) :=
   TopologicalSpace.generateFrom (Set.range (posLocus (A := A)))
+
 /-- Every `posLocus f` is open in the Harrison topology. -/
 @[simp] theorem isOpen_posLocus (f : A) : IsOpen (posLocus f) :=
   TopologicalSpace.isOpen_generateFrom_of_mem ⟨f, rfl⟩
+
 /-- Basic Harrison opens form a topological basis for `Sper A`. -/
 theorem isTopologicalBasis_range_basicOpen :
     IsTopologicalBasis (Set.range (basicOpen (A := A))) where
@@ -268,13 +304,16 @@ theorem isTopologicalBasis_range_basicOpen :
   eq_generateFrom := le_antisymm
     (le_generateFrom fun _ ⟨_, h⟩ ↦ h ▸ isOpen_biInter_finset fun _ _ ↦ isOpen_posLocus _)
     (TopologicalSpace.generateFrom_anti fun _ ⟨f, h⟩ ↦ ⟨{f}, h ▸ by simp [basicOpen]⟩)
+
 /-- Every `basicOpen s` is open in the Harrison topology. -/
 @[simp] theorem isOpen_basicOpen (s : Finset A) : IsOpen (basicOpen s) :=
   isTopologicalBasis_range_basicOpen.isOpen ⟨s, rfl⟩
+
 /-- Continuity of `Sper.support : Sper A → PrimeSpectrum A`. -/
 @[continuity, fun_prop] theorem continuous_support : Continuous (support (A := A)) :=
   PrimeSpectrum.isTopologicalBasis_basic_opens.continuous_iff.mpr fun _ ⟨f, h⟩ ↦ by
     subst h; rw [support_preimage_basicOpen f]; exact isOpen_posLocus (f ^ 2)
+
 /-- Specialization order in `Sper A` coincides with prime-cone inclusion. -/
 @[simp, grind =] theorem specializes_iff_le {α β : Sper A} : α ⤳ β ↔ α ≤ β := by
   rw [specializes_iff_forall_open]
@@ -284,17 +323,22 @@ theorem isTopologicalBasis_range_basicOpen :
   obtain ⟨_, ⟨s, rfl⟩, hβs, hsU⟩ :=
     isTopologicalBasis_range_basicOpen.exists_subset_of_mem_open hβU hU
   exact hsU (mem_basicOpen_iff.mpr fun f hf hn ↦ mem_basicOpen_iff.mp hβs f hf (h hn))
+
 /-- The Harrison topology on `Sper A` is Kolmogorov (`T0Space`). -/
 instance instT0Space : T0Space (Sper A) :=
   ⟨OrderEmbedding.ofMapLEIff nhds (fun {_ _} ↦ specializes_iff_le) |>.inj'⟩
+
 /-- Characteristic Boolean indicator `Sper A → (A → Bool)`. -/
 @[expose] noncomputable def charMap (α : Sper A) (a : A) : Bool := by classical exact decide (a ∈ α)
+
 /-- `charMap α a = true ↔ a ∈ α`. -/
 @[simp] theorem charMap_eq_true_iff {α : Sper A} {a : A} : charMap α a = true ↔ a ∈ α := by
   classical simp [charMap]
+
 /-- `charMap α a = false ↔ a ∉ α`. -/
 @[simp] theorem charMap_eq_false_iff {α : Sper A} {a : A} : charMap α a = false ↔ a ∉ α := by
   classical simp [charMap]
+
 /-- Injectivity of `charMap`. -/
 theorem charMap_injective : Function.Injective (charMap (A := A)) := fun _ _ h ↦
   SetLike.ext' <| Set.ext fun a ↦ by simpa [charMap] using congrFun h a
@@ -347,20 +391,24 @@ theorem isClosed_range_charMap : IsClosed (Set.range (charMap (A := A))) := by
   rw [heq]; refine ((((((hc 0 true).inter (hc 1 true)).inter (hc (-1) false)).inter ?_).inter
     ?_).inter (isClosed_iInter fun a ↦ (hc a true).union (hc (-a) true))).inter ?_ <;>
     exact isClosed_iInter fun _ ↦ isClosed_iInter fun _ ↦ ((hc _ _).union (hc _ _)).union (hc _ _)
+
 /-- Closed embedding of `(Sper A, constructibleTopology A)` into `A → Bool`. -/
 theorem isClosedEmbedding_charMap :
     @Topology.IsClosedEmbedding (Sper A) (A → Bool) (constructibleTopology A) inferInstance
       charMap :=
   let _ := constructibleTopology A
   { eq_induced := rfl, injective := charMap_injective, isClosed_range := isClosed_range_charMap }
+
 /-- Compactness of the constructible topology on `Sper A`. -/
 theorem compactSpace_constructible : @CompactSpace (Sper A) (constructibleTopology A) :=
   let _ := constructibleTopology A
   ⟨by rw [← Set.preimage_univ (f := charMap (A := A))]
       exact isClosedEmbedding_charMap.isCompact_preimage isCompact_univ⟩
+
 /-- Hausdorffness of the constructible topology on `Sper A`. -/
 theorem t2Space_constructible : @T2Space (Sper A) (constructibleTopology A) :=
   let _ := constructibleTopology A; isClosedEmbedding_charMap.isEmbedding.t2Space
+
 /-- Every `posLocus f` is clopen in `constructibleTopology A`. -/
 theorem isClopen_constructible_posLocus (f : A) :
     @IsClopen (Sper A) (constructibleTopology A) (posLocus f) :=
@@ -369,21 +417,25 @@ theorem isClopen_constructible_posLocus (f : A) :
     (continuous_apply (-f)).comp (@continuous_induced_dom (Sper A) (A → Bool) charMap inferInstance)
   by rw [show posLocus f = (fun α : Sper A ↦ charMap α (-f)) ⁻¹' {false} from by ext α; simp]
      exact ⟨(isClosed_discrete _).preimage hc, (isOpen_discrete _).preimage hc⟩
+
 /-- `Sper A` equipped with the Harrison topology is a `SpectralSpace`. -/
 instance instSpectralSpace : SpectralSpace (Sper A) :=
   TauCeti.spectralSpace_of_isClopen_generateFrom rfl compactSpace_constructible
     (by rintro _ ⟨f, rfl⟩; exact isClopen_constructible_posLocus f)
+
 /-- Every basic Harrison open `basicOpen s` is quasi-compact. -/
 theorem isCompact_basicOpen (s : Finset A) : IsCompact (basicOpen s) := by
   rw [show basicOpen s = ⋂₀ (posLocus '' (s : Set A)) from by ext α; simp [mem_basicOpen_iff]]
   exact TauCeti.isCompact_sInter_of_isClopen_generateFrom (t := instTopologicalSpace) rfl
     compactSpace_constructible (by rintro _ ⟨f, rfl⟩; exact isClopen_constructible_posLocus f)
     (by rintro _ ⟨f, _, rfl⟩; exact ⟨f, rfl⟩)
+
 /-- Every `posLocus f` is quasi-compact. -/
 theorem isCompact_posLocus (f : A) : IsCompact (posLocus f) :=
   TauCeti.isCompact_of_isClopen_generateFrom (t := instTopologicalSpace) rfl
     compactSpace_constructible (by rintro _ ⟨g, rfl⟩; exact isClopen_constructible_posLocus g)
     ⟨f, rfl⟩
+
 /-- Compact opens in `Sper A` are precisely finite unions of `basicOpen`s. -/
 theorem isCompact_open_iff_finite_union_basicOpen {U : Set (Sper A)} (hU : IsOpen U) :
     IsCompact U ↔ ∃ I : Finset (Finset A), U = ⋃ s ∈ I, basicOpen s := by
@@ -399,22 +451,28 @@ theorem isCompact_open_iff_finite_union_basicOpen {U : Set (Sper A)} (hU : IsOpe
     exact Set.mem_iUnion₂.mpr ⟨s.1, Finset.mem_image_of_mem _ hst, hαs⟩
   · obtain ⟨_, hsI, hαs⟩ := Set.mem_iUnion₂.mp hαI
     obtain ⟨s', -, rfl⟩ := Finset.mem_image.mp hsI; exact s'.2 hαs
+
 /-- Contravariant functoriality `Sper.comap`. -/
 @[expose] def comap (φ : A →+* B) (β : Sper B) : Sper A :=
   ⟨β.asSubsemiring.comap φ, β.isOrdering.comap φ⟩
+
 /-- Membership in `comap φ β`. -/
 @[simp] theorem mem_comap_iff {φ : A →+* B} {β : Sper B} {a : A} :
     a ∈ comap φ β ↔ φ a ∈ β := Iff.rfl
+
 /-- Preimage of `posLocus` under `comap`. -/
 @[simp] theorem preimage_comap_posLocus (φ : A →+* B) (f : A) :
     comap φ ⁻¹' posLocus f = posLocus (φ f) := by ext β; simp
+
 /-- Preimage of `basicOpen` under `comap`. -/
 theorem preimage_comap_basicOpen [DecidableEq B] (φ : A →+* B) (s : Finset A) :
     comap φ ⁻¹' basicOpen s = basicOpen (s.image φ) := by ext β; simp [mem_basicOpen_iff]
+
 /-- Continuity of `Sper.comap`. -/
 @[continuity, fun_prop] theorem continuous_comap (φ : A →+* B) : Continuous (comap φ) :=
   continuous_generateFrom_iff.mpr fun _ ⟨f, h⟩ ↦
     (h ▸ preimage_comap_posLocus φ f).symm ▸ isOpen_posLocus (φ f)
+
 /-- Real spectrum point induced by a homomorphism into a linearly ordered ring. -/
 @[expose] def ofRingHom {F : Type*} [CommRing F] [LinearOrder F] [IsStrictOrderedRing F]
     (φ : A →+* F) : Sper A :=
@@ -426,6 +484,7 @@ theorem preimage_comap_basicOpen [DecidableEq B] (φ : A →+* B) (s : Finset A)
         ext a; simp only [Subsemiring.mem_supportIdeal, Subsemiring.mem_support,
           Subsemiring.mem_nonneg, neg_nonneg, Ideal.mem_bot]
         exact ⟨fun ⟨h1, h2⟩ ↦ le_antisymm h2 h1, fun h ↦ by simp [h]⟩]; exact Ideal.isPrime_bot)⟩
+
 /-- Membership in `ofRingHom φ`. -/
 @[simp] theorem mem_ofRingHom_iff {F : Type*} [CommRing F] [LinearOrder F] [IsStrictOrderedRing F]
     {φ : A →+* F} {a : A} : a ∈ ofRingHom φ ↔ 0 ≤ φ a := Iff.rfl
@@ -467,6 +526,7 @@ theorem realSpectrum_constructibleTopology_eq (A : Type u) [CommRing A] :
   exact (@isClosed_compl_iff (Sper A) (Sper.constructibleTopology A) S).mp
     (@IsCompact.isClosed (Sper A) (Sper.constructibleTopology A) Sper.t2Space_constructible _
       (by simpa using hSc2))
+
 /-- Functorial pullback `Sper.comap φ` is a spectral map. -/
 theorem realSpectrum_isSpectralMap_comap {A : Type u} {B : Type v} [CommRing A] [CommRing B]
     (φ : A →+* B) : IsSpectralMap (Sper.comap φ) := by
@@ -476,6 +536,7 @@ theorem realSpectrum_isSpectralMap_comap {A : Type u} {B : Type v} [CommRing A] 
   rw [hIU, Set.preimage_iUnion₂]
   exact I.isCompact_biUnion fun s _ ↦ by
     rw [Sper.preimage_comap_basicOpen]; exact Sper.isCompact_basicOpen (s.image φ)
+
 /-- Support map `Sper.support : Sper A → PrimeSpectrum A` is a spectral map. -/
 theorem realSpectrum_isSpectralMap_support (A : Type u) [CommRing A] :
     IsSpectralMap (Sper.support (A := A)) := by
@@ -492,6 +553,7 @@ theorem realSpectrum_isSpectralMap_support (A : Type u) [CommRing A] :
       let ⟨r, _, hpr⟩ := Set.mem_iUnion₂.mp hp; r.2 hpr, Set.preimage_iUnion₂]
   exact t.isCompact_biUnion fun r _ ↦ by
     rw [Sper.support_preimage_basicOpen]; exact Sper.isCompact_posLocus (r.1 ^ 2)
+
 /-- **Hochster Spectrality of Coste–Roy's Real Spectrum**.
 See also `realSpectrum_isSpectralMap_comap` for spectrality of the pullback map `Sper.comap`. -/
 theorem realSpectrum_constructibleHarrison_spectral (A : Type u) [CommRing A] :
@@ -1366,14 +1428,17 @@ example :
   ⟨⟨Sper.ofRingHom (RingHom.id ℤ)⟩, ⟨Sper.ofRingHom (RingHom.id ℚ)⟩,
     ⟨fun α ↦ α.neg_one_notMem ((by decide : (-1 : ZMod 2) = 1 ^ 2) ▸ α.sq_mem 1)⟩,
     Sper.instSpectralSpace⟩
+
 /-- The classical **Motzkin polynomial** `X₀⁴ X₁² + X₀² X₁⁴ - 3 X₀² X₁² + 1 ∈ ℝ[X₀, X₁]`. -/
 @[expose] noncomputable def motzkinPolynomial : MvPolynomial (Fin 2) ℝ :=
   MvPolynomial.X 0 ^ 4 * MvPolynomial.X 1 ^ 2 + MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 ^ 4 -
     3 * MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 ^ 2 + 1
+
 /-- Definitional formula for `motzkinPolynomial`. -/
 theorem motzkinPolynomial_def : motzkinPolynomial =
     MvPolynomial.X 0 ^ 4 * MvPolynomial.X 1 ^ 2 + MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 ^ 4 -
       3 * MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 ^ 2 + 1 := rfl
+
 /-- Sharpness witness for Hilbert's 17th problem via the Motzkin polynomial. -/
 theorem motzkinPoly_psd_not_sumSq_yet_ratFunc_sumSq :
     (∀ x : Fin 2 → ℝ, 0 ≤ MvPolynomial.eval x motzkinPolynomial) ∧
@@ -1391,6 +1456,7 @@ theorem motzkinPoly_psd_not_sumSq_yet_ratFunc_sumSq :
       obtain ⟨_, p, hp⟩ := exists_fin_sum_sq_of_isSumSq hsq
       exact QuadraticForm.not_exists_sum_sq_eq_motzkinPoly ⟨p, hp.symm.trans hmotz_eq⟩,
     (artinSeventeenth_psdRatFunc_sumOfSquares motzkinPolynomial).mp hpsd⟩
+
 -- Concrete rational witness for Hilbert's 17th problem over `ℚ`.
 example :
     (∀ x : Fin 1 → ℚ, 0 ≤ MvPolynomial.eval x (MvPolynomial.X 0 ^ 2 + MvPolynomial.C 2)) ∧

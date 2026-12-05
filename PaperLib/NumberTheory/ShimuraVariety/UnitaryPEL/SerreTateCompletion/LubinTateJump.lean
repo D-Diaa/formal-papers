@@ -83,6 +83,7 @@ theorem natCard_residueField_unramifiedQuad : Nat.card 𝓀[L] = p ^ 2 := by
   let : Fintype 𝓀[ℚ_[p]] := Fintype.ofFinite 𝓀[ℚ_[p]]; let : Fintype 𝓀[L] := Fintype.ofFinite 𝓀[L]
   rw [Nat.card_eq_fintype_card (α := 𝓀[L]), Module.card_eq_pow_finrank (K := 𝓀[ℚ_[p]]) (V := 𝓀[L]),
     ← Nat.card_eq_fintype_card (α := 𝓀[ℚ_[p]]), hfin, Padic.natCard_residueField]
+
 /-- In `𝒪[L]` for an unramified quadratic `L / ℚ_[p]`, `p` is a height-$2$ uniformizer. -/
 theorem isLubinTateUniformizer_unramifiedQuad : IsLubinTateUniformizer p 2 (p : 𝒪[L]) := by
   have hirr := irreducible_prime_unramifiedQuadInt p L
@@ -103,12 +104,14 @@ def lubinTateFrobSeries : FrobeniusSeries p 2 (p : A) :=
 variable [IsLubinTateUniformizer p 2 (p : A)]
 /-- The bivariate supersingular height-$2$ Lubin–Tate formal group law `F_{p, 2}(X, Y)`. -/
 def lubinTateHeightTwoFormalGroup : FormalGroup A := (lubinTateFrobSeries p A).formalGroup
+
 /-- Multiplication by `p` on `lubinTateHeightTwoFormalGroup p A` is `p • X + X ^ (p ^ 2)`. -/
 @[simp] theorem lubinTateHeightTwo_nsmulSeries :
     (lubinTateHeightTwoFormalGroup p A).nsmulSeries p =
       (p : A) • PowerSeries.X + PowerSeries.X ^ (p ^ 2) := by
   rw [lubinTateHeightTwoFormalGroup, FrobeniusSeries.nsmulSeries_formalGroup,
     FrobeniusSeries.intertwineHom_pi, lubinTateFrobSeries, FrobeniusSeries.polynomial_toPowerSeries]
+
 /-- The residue-field reduction of `lubinTateHeightTwoFormalGroup p A` has exact height `2`. -/
 theorem lubinTateHeightTwo_height_residue [IsLocalRing A]
     (hmax : IsLocalRing.maximalIdeal A = Ideal.span {(p : A)})
@@ -117,6 +120,7 @@ theorem lubinTateHeightTwo_height_residue [IsLocalRing A]
   simpa [lubinTateHeightTwoFormalGroup] using FrobeniusSeries.height_map_residue_formalGroup
     (A := A) (p := p) (r := 2) (e := 1) (π := (p : A)) (u := (1 : A))
     hmax isUnit_one (by simp) (lubinTateFrobSeries p A)
+
 /-- Supersingular Hasse vanishing: `[T^p]([p]_F(T) mod p) = 0`. -/
 theorem lubinTateHeightTwo_hasseCoeff_zero :
     coeff p (PowerSeries.map (Ideal.Quotient.mk (Ideal.span {(p : A)}))
@@ -136,14 +140,17 @@ noncomputable section
 /-- The normalized invariant derivation coefficient `u_F(T) := F_X(0, T)`. -/
 def invariantDerivCoeff {A : Type*} [CommRing A] (F : FormalGroup A) : PowerSeries A :=
   MvPowerSeries.subst ![(0 : PowerSeries A), PowerSeries.X] (MvPowerSeries.pderiv 0 F.toPowerSeries)
+
 private lemma constantCoeff_invariantDerivCoeff {A : Type*} [CommRing A] (F : FormalGroup A) :
     constantCoeff (invariantDerivCoeff F) = 1 := by
   have h := congrArg constantCoeff F.invariantDifferential_mul_subst_pderiv
   rw [map_mul, FormalGroup.constantCoeff_invariantDifferential, one_mul, map_one] at h; exact h
+
 /-- The invariant derivation coefficient `u_F(T)` is an ordinary Hasse unit power series. -/
 theorem isOrdinaryHasseSeries_invariantDerivCoeff {A : Type*} [CommRing A] (F : FormalGroup A) :
     IsOrdinaryHasseSeries (invariantDerivCoeff F) :=
   isOrdinaryHasseSeries_of_constantCoeff_eq_one (constantCoeff_invariantDerivCoeff F)
+
 private lemma pderiv_hom_at_zero {A : Type*} [CommRing A] {F G : FormalGroup A}
     (hom : FormalGroupHom F G) :
     derivative hom.toPowerSeries * invariantDerivCoeff F =
@@ -189,6 +196,7 @@ private lemma pderiv_hom_at_zero {A : Type*} [CommRing A] {F G : FormalGroup A}
   simpa only [invariantDerivCoeff, Algebra.algebraMap_self, RingHom.id_apply,
     ← coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_derivative, Nat.cast_zero, zero_add,
     mul_one, MvPowerSeries.map_id, PowerSeries.C_apply] using h
+
 private lemma coeff_subst_X_pow_eq {R : Type*} [CommRing R] {d : ℕ} (hd : 1 ≤ d)
     (g : PowerSeries R) (n : ℕ) :
     coeff n (subst (PowerSeries.X ^ d) g) = if d ∣ n then coeff (n / d) g else 0 := by
@@ -227,6 +235,7 @@ theorem invariantDerivCoeff_functional_eq :
   ext n; have hn := congrArg (coeff n) hhom
   rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul] at hn
   exact PaperLib.mul_left_cancel_of_isLubinTateUniformizer p 2 hn
+
 /-- Mod-$p$ trivialization: `u_F ≡ 1 (mod (p))`. -/
 theorem invariantDerivCoeff_congruent_one_mod_prime :
     SeriesCongruentMod (Ideal.span {(p : A)})
@@ -260,6 +269,7 @@ theorem invariantDerivCoeff_congruent_one_mod_prime :
   · rw [PowerSeries.coeff_map, coeff_zero_eq_constantCoeff_apply,
       show constantCoeff u = 1 from constantCoeff_invariantDerivCoeff _, map_one]; simp
   · simp [hn.ne', hzero n hn]
+
 /-- Every `k`-th iterate of `D_F` agrees with `(d / dT)^[k]` modulo `(p)`. -/
 theorem iteratedInvariantDerivation_congruent_iteratedDerivative (k : ℕ) (g : PowerSeries A) :
     SeriesCongruentMod (Ideal.span {(p : A)})
@@ -298,6 +308,7 @@ theorem invariantDerivation_intertwine_strictIso {p : ℕ} [Fact p.Prime] {A : T
     change invariantDerivCoeff f₁.formalGroup * (subst hom.toPowerSeries (derivative _) *
       derivative hom.toPowerSeries) = subst hom.toPowerSeries (invariantDerivCoeff f₂.formalGroup) *
       subst hom.toPowerSeries (derivative _); rw [← heq]; ring
+
 /-- **Sharp Cartier–Hasse jump for height-$2$ Lubin–Tate formal groups**:
 `f.formalGroup.invariantDerivation^[p] g ≡ 0 (mod p)` for every Frobenius series `f`. -/
 theorem lubinTate_heightTwo_cartier_jump (p : ℕ) [Fact p.Prime] {A : Type*} [CommRing A]
@@ -327,6 +338,7 @@ theorem lubinTate_heightTwo_cartier_jump (p : ℕ) [Fact p.Prime] {A : Type*} [C
   change subst (PowerSeries.map π iso.invHom.toPowerSeries) (MvPowerSeries.map π
     (subst iso.toHom.toPowerSeries (f.formalGroup.invariantDerivation^[p] g))) = 0
   rw [hzero, PowerSeries.subst_zero]
+
 /-- Cartier–Hasse jump specialized to `𝒪[L]` for an unramified quadratic `L / ℚ_[p]`. -/
 theorem lubinTate_heightTwo_cartier_jump_unramifiedQuad (p : ℕ) [Fact p.Prime]
     (L : Type*) [Field L] [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L]
@@ -347,10 +359,12 @@ private lemma sum_exists_eq_mul_map {A K α : Type*} [CommRing A] [CommRing K] (
   choose cf hcf using hf
   exact ⟨∑ x ∈ s.attach, cf x.1 x.2, by
     rw [map_sum, mul_sum, ← sum_attach s]; exact sum_congr rfl fun x _ ↦ hcf x.1 x.2⟩
+
 private lemma rat_inv_pow_mul_cancel {K : Type*} [CommRing K] [Algebra ℚ K] {p : ℕ}
     (hp : p ≠ 0) (e : ℕ) (x : K) : (((p : ℚ) ^ e)⁻¹ : ℚ) • ((p : K) ^ e * x) = x := by
   rw [Algebra.smul_def, ← mul_assoc, ← map_natCast (algebraMap ℚ K), ← map_pow, ← map_mul,
     inv_mul_cancel₀ (pow_ne_zero e (Nat.cast_ne_zero.mpr hp)), map_one, one_mul]
+
 private lemma exists_mem_of_p_mul_one_sub_pow_mul {p : ℕ} [Fact p.Prime] {A K : Type*} [CommRing A]
     [IsLubinTateUniformizer p 2 (p : A)] [CommRing K] [Algebra ℚ K] (ι : A →+* K)
     {k : ℕ} (hk : 1 ≤ k) {x : K} {c : A}
@@ -365,12 +379,15 @@ private lemma exists_mem_of_p_mul_one_sub_pow_mul {p : ℕ} [Fact p.Prime] {A K 
     have : ι (↑u⁻¹ : A) * ι (1 - (p : A) ^ k) = 1 := by rw [← map_mul, ← hu, Units.inv_mul, map_one]
     simpa [map_sub, map_one, map_pow, map_natCast] using this
   exact ⟨(↑u⁻¹ : A) * c, by rw [← one_mul x, ← hinv, mul_assoc, hcancel, map_mul]⟩
+
 /-- The odd-power Frobenius valuation sum `∑_{1 ≤ i ≤ a, i odd} max(⌊a / p^i⌋ - w, 0)`. -/
 @[expose] def oddFrobeniusValuationSum (p a w : ℕ) : ℕ :=
   ∑ i ∈ Icc 1 a, if Odd i then a / p ^ i - w else 0
+
 /-- The even-power Frobenius valuation sum `∑_{1 ≤ i ≤ a, i even} ⌊a / p^i⌋`. -/
 @[expose] def evenFrobeniusValuationSum (p a : ℕ) : ℕ :=
   ∑ i ∈ Icc 1 a, if Even i then a / p ^ i else 0
+
 /-- Cutoff invariance: for `2 ≤ p` and `Nat.log p a ≤ N`, `oddFrobeniusValuationSum` sums to `N`. -/
 theorem oddFrobeniusValuationSum_eq_sum_Icc {p : ℕ} (hp : 2 ≤ p) {a N : ℕ}
     (hN : Nat.log p a ≤ N) (w : ℕ) :
@@ -387,6 +404,7 @@ theorem oddFrobeniusValuationSum_eq_sum_Icc {p : ℕ} (hp : 2 ≤ p) {a N : ℕ}
       simp [Nat.div_eq_of_lt (lt_of_lt_of_le (Nat.lt_pow_succ_log_self (by omega) a)
         (Nat.pow_le_pow_right (by omega) (by omega : Nat.log p a + 1 ≤ i)))]).symm
   rw [oddFrobeniusValuationSum, hsub a hle, hsub N hN]
+
 /-- Legendre parity splitting: `multiplicity p a! = O_p(a, 0) + E_p(a)`. -/
 theorem multiplicity_factorial_eq_odd_add_even (p : ℕ) [Fact p.Prime] (a : ℕ) :
     multiplicity p a.factorial =
@@ -399,12 +417,14 @@ theorem multiplicity_factorial_eq_odd_add_even (p : ℕ) [Fact p.Prime] (a : ℕ
       (Nat.pow_le_pow_left hp.two_le _)),
     oddFrobeniusValuationSum, evenFrobeniusValuationSum, ← sum_add_distrib]
   exact sum_congr rfl fun i _ ↦ by by_cases hi : Even i <;> simp [hi, Nat.not_odd_iff_even]
+
 private lemma evenFrobeniusValuationSum_eq_sum_Icc {p : ℕ} (hp : 2 ≤ p) {a N : ℕ} (hN : a ≤ N) :
     evenFrobeniusValuationSum p a = ∑ i ∈ Icc 1 N, if Even i then a / p ^ i else 0 :=
   sum_subset (Icc_subset_Icc_right hN) fun i hi hnot ↦ by
     rw [mem_Icc] at hi hnot
     simp [Nat.div_eq_of_lt (lt_of_lt_of_le (lt_trans (by omega : a < i) Nat.lt_two_pow_self)
       (Nat.pow_le_pow_left hp i))]
+
 private lemma evenFrobeniusValuationSum_add_le {p : ℕ} (hp : 2 ≤ p) (a b : ℕ) :
     evenFrobeniusValuationSum p a + evenFrobeniusValuationSum p b ≤
       evenFrobeniusValuationSum p (a + b) := by
@@ -412,6 +432,7 @@ private lemma evenFrobeniusValuationSum_add_le {p : ℕ} (hp : 2 ≤ p) (a b : �
     evenFrobeniusValuationSum_eq_sum_Icc hp (Nat.le_add_left b a),
     evenFrobeniusValuationSum, ← sum_add_distrib]
   exact sum_le_sum fun i _ ↦ by split_ifs <;> [exact Nat.div_add_div_le_add_div; simp]
+
 private lemma mul_evenFrobeniusValuationSum_le {p : ℕ} (hp : 2 ≤ p) (m a : ℕ) :
     m * evenFrobeniusValuationSum p a ≤ evenFrobeniusValuationSum p (m * a) := by
   induction m with
@@ -419,6 +440,7 @@ private lemma mul_evenFrobeniusValuationSum_le {p : ℕ} (hp : 2 ≤ p) (m a : �
   | succ m ih =>
     rw [Nat.succ_mul, Nat.succ_mul]
     exact (Nat.add_le_add_right ih _).trans (evenFrobeniusValuationSum_add_le hp (m * a) a)
+
 private lemma evenFrobeniusValuationSum_eq_div_add {p : ℕ} (hp : 2 ≤ p) (r : ℕ) :
     evenFrobeniusValuationSum p r = r / p ^ 2 + evenFrobeniusValuationSum p (r / p ^ 2) := by
   rw [evenFrobeniusValuationSum_eq_sum_Icc hp (N := r + 2) (by omega),
@@ -432,12 +454,14 @@ private lemma evenFrobeniusValuationSum_eq_div_add {p : ℕ} (hp : 2 ≤ p) (r :
     (fun j h ↦ ⟨j + 2, by rw [mem_Icc] at h ⊢; omega, by omega⟩) fun i h ↦ ?_
   rw [mem_Icc] at h; obtain ⟨j, rfl⟩ : ∃ j, i = j + 2 := ⟨i - 2, by omega⟩
   rw [pow_add, mul_comm (p ^ j) (p ^ 2), ← Nat.div_div_eq_div_mul]; simp [Nat.even_add]
+
 private lemma evenFrobeniusValuationSum_eq_zero_of_lt_sq {p r : ℕ} (hp : 2 ≤ p) (hr : r < p ^ 2) :
     evenFrobeniusValuationSum p r = 0 := sum_eq_zero fun i hi ↦ by
   split_ifs with hev
   · obtain ⟨k, _⟩ := hev; rw [mem_Icc] at hi
     exact Nat.div_eq_of_lt (lt_of_lt_of_le hr (Nat.pow_le_pow_right (by omega) (by omega)))
   · rfl
+
 private lemma sq_mul_evenFrobeniusValuationSum_lt {p : ℕ} (hp : 2 ≤ p) {r : ℕ} (hr : 1 ≤ r) :
     p ^ 2 * evenFrobeniusValuationSum p r + 1 ≤ evenFrobeniusValuationSum p (p ^ 2 * r) := by
   rw [evenFrobeniusValuationSum_eq_div_add hp (p ^ 2 * r),
@@ -473,6 +497,7 @@ private lemma lubinTateHeightTwo_log_functional_eq :
   rw [FormalGroupHom.comp_toPowerSeries, F_K.logHom_toPowerSeries, F_K.nsmulHom_toPowerSeries,
     PowerSeries.coeff_one_subst (F_K.constantCoeff_nsmulSeries p), F_K.coeff_one_log,
     F_K.coeff_one_nsmulSeries] at heq; simpa [Algebra.algebraMap_self, hns] using heq
+
 /-- Exponential functional equation: `p • exp_F + exp_F ^ (p ^ 2) = rescale p exp_F`. -/
 theorem lubinTateHeightTwo_exp_functional_eq :
     let F_K := (lubinTateHeightTwoFormalGroup p A).map ι
@@ -501,17 +526,20 @@ section EvenPowIntegral
 variable {A K : Type*} [CommRing A] [CommRing K] (ι : A →+* K)
 private def IsEvenPowIntegral (p : ℕ) (h : PowerSeries K) : Prop :=
   constantCoeff h = 0 ∧ ∀ n : ℕ, ∃ c : A, (p : K) ^ evenFrobeniusValuationSum p n * coeff n h = ι c
+
 private lemma isEvenPowIntegral_add {p : ℕ} {h₁ h₂ : PowerSeries K}
     (hh₁ : IsEvenPowIntegral ι p h₁) (hh₂ : IsEvenPowIntegral ι p h₂) :
     IsEvenPowIntegral ι p (h₁ + h₂) :=
   ⟨by rw [map_add, hh₁.1, hh₂.1, add_zero], fun n ↦
     let ⟨c₁, hc₁⟩ := hh₁.2 n; let ⟨c₂, hc₂⟩ := hh₂.2 n
     ⟨c₁ + c₂, by rw [map_add, mul_add, hc₁, hc₂, map_add]⟩⟩
+
 private lemma isEvenPowIntegral_nsmul {p : ℕ} (k : ℕ) {h : PowerSeries K}
     (hh : IsEvenPowIntegral ι p h) : IsEvenPowIntegral ι p (k • h) :=
   ⟨by rw [map_nsmul, hh.1, smul_zero], fun n ↦ let ⟨c, hc⟩ := hh.2 n
     ⟨k • c, by rw [map_nsmul, nsmul_eq_mul, nsmul_eq_mul, mul_left_comm, hc, map_mul,
       map_natCast]⟩⟩
+
 private lemma isEvenPowIntegral_sum {α : Type*} {p : ℕ} (s : Finset α) (f : α → PowerSeries K)
     (hf : ∀ i ∈ s, IsEvenPowIntegral ι p (f i)) : IsEvenPowIntegral ι p (∑ i ∈ s, f i) := by
   classical
@@ -520,6 +548,7 @@ private lemma isEvenPowIntegral_sum {α : Type*} {p : ℕ} (s : Finset α) (f : 
   | insert a s ha ih =>
     rw [sum_insert ha]; exact isEvenPowIntegral_add ι (hf a (mem_insert_self a s))
       (ih fun i h ↦ hf i (mem_insert_of_mem h))
+
 private lemma isEvenPowIntegral_mul {p : ℕ} (hp : 2 ≤ p) {h₁ h₂ : PowerSeries K}
     (hh₁ : IsEvenPowIntegral ι p h₁) (hh₂ : IsEvenPowIntegral ι p h₂) :
     IsEvenPowIntegral ι p (h₁ * h₂) := by
@@ -531,17 +560,20 @@ private lemma isEvenPowIntegral_mul {p : ℕ} (hp : 2 ≤ p) {h₁ h₂ : PowerS
     exact ⟨(p : A) ^ d * (c₁ * c₂), by
       rw [hd, pow_add, pow_add, one_mul, map_mul, map_mul, map_pow, map_natCast, ← hc₁, ← hc₂]
       ring⟩
+
 private lemma isEvenPowIntegral_pow {p : ℕ} (hp : 2 ≤ p) {h : PowerSeries K}
     (hh : IsEvenPowIntegral ι p h) {k : ℕ} (hk : 1 ≤ k) : IsEvenPowIntegral ι p (h ^ k) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk; clear hk; rw [add_comm 1 m]
   induction m with
   | zero => simpa using hh
   | succ m ih => rw [pow_succ]; exact isEvenPowIntegral_mul ι hp ih hh
+
 private lemma isEvenPowIntegral_monomial {p r : ℕ} (hr : 1 ≤ r) {a : K}
     (ha : ∃ c : A, (p : K) ^ evenFrobeniusValuationSum p r * a = ι c) :
     IsEvenPowIntegral ι p (monomial r a) :=
   ⟨by rw [← coeff_zero_eq_constantCoeff_apply, coeff_monomial]; simp [show (0 : ℕ) ≠ r by omega],
    fun n ↦ by rw [coeff_monomial]; split_ifs with h <;> [subst h; exact ⟨0, by simp⟩]; exact ha⟩
+
 private lemma add_pow_prime_sub {p : ℕ} [Fact p.Prime] {x y : PowerSeries K}
     (hx : IsEvenPowIntegral ι p x) (hy : IsEvenPowIntegral ι p y) :
     ∃ z : PowerSeries K, IsEvenPowIntegral ι p z ∧ (x + y) ^ p = x ^ p + y ^ p + (p : K) • z := by
@@ -561,6 +593,7 @@ private lemma add_pow_prime_sub {p : ℕ} [Fact p.Prime] {x y : PowerSeries K}
     sum_congr rfl fun j _ ↦ by
       rw [Nat.cast_smul_eq_nsmul K p, ← mul_smul, ← hdf j.1 j.2, nsmul_eq_mul, mul_comm]]
   abel
+
 private lemma sum_pow_prime_sub {α : Type*} {p : ℕ} [Fact p.Prime] (s : Finset α)
     (f : α → PowerSeries K) (hf : ∀ i ∈ s, IsEvenPowIntegral ι p (f i)) :
     ∃ z : PowerSeries K, IsEvenPowIntegral ι p z ∧
@@ -604,6 +637,7 @@ private lemma coeff_pow_eq_trunc_pow {K : Type*} [CommRing K] {h : PowerSeries K
               zero_mul]
           · rw [ih x.1 (by omega) (fun _ ↦ by omega), htr_lt x.2 (by omega)]
   exact hgen q N le_rfl (by omega)
+
 private lemma isEvenPowIntegral_pow_prime_sq_div {A K : Type*} [CommRing A] [CommRing K]
     (ι : A →+* K) {p : ℕ} [Fact p.Prime] {h : PowerSeries K} (hh : IsEvenPowIntegral ι p h)
     (n : ℕ) :
@@ -683,6 +717,7 @@ theorem pow_evenFrobenius_mul_coeff_exp_mem (n : ℕ) :
         ((p : K) ^ N - (p : K)) * coeff N F_K.exp by linear_combination hfe,
       show (p : K) ^ N = (p : K) * (p : K) ^ (N - 1) by
         rw [← pow_succ', Nat.sub_add_cancel (by omega)]]; ring
+
 /-- **Sharp even-power exponential-power bound**:
 `p ^ E_p(n) * [z^n] (exp_F(z) ^ m) = p ^ E_p(m) * ι c`. -/
 theorem pow_evenFrobenius_sub_mul_coeff_exp_pow_mem (m n : ℕ) :
@@ -756,6 +791,7 @@ theorem constantCoeff_iteratedInvariantDerivation_eq_factorial_mul_coeff_exp
     simp [coeff_zero_eq_constantCoeff_apply]] at h0
   rw [h0, ← PowerSeries.factorial_smul_hasseDeriv, map_nsmul, ← coeff_zero_eq_constantCoeff_apply,
     PowerSeries.coeff_hasseDeriv, zero_add, Nat.choose_self, Nat.cast_one, one_mul, nsmul_eq_mul]
+
 private lemma map_iteratedInvariantDerivation {A K : Type*} [CommRing A] [CommRing K]
     (F : FormalGroup A) (ι : A →+* K) (k : ℕ) (h : PowerSeries A) :
     PowerSeries.map ι (F.invariantDerivation^[k] h) =
@@ -774,10 +810,12 @@ variable {A K : Type*} [CommRing A] [CommRing K] (ι : A →+* K)
 /-- **Bounded logarithmic jet order `w`**: `p ^ (w * ⌊log_{p^2}(n)⌋) * [T^n] g ∈ ι(A)`. -/
 def HasLogJetOrder (p w : ℕ) (g : PowerSeries K) : Prop :=
   ∀ n : ℕ, ∃ c : A, (p : K) ^ (w * Nat.log (p ^ 2) n) * coeff n g = ι c
+
 /-- Logarithmic jet order `0` is integrality (`g ∈ ι(A)⟦T⟧`). -/
 theorem hasLogJetOrder_zero_iff (p : ℕ) (g : PowerSeries K) :
     HasLogJetOrder ι p 0 g ↔ ∀ n : ℕ, coeff n g ∈ Set.range ι := by
   simp only [HasLogJetOrder, zero_mul, pow_zero, one_mul, Set.mem_range, eq_comm]
+
 /-- Monotonicity of `HasLogJetOrder` in `w`. -/
 theorem hasLogJetOrder_mono {p w₁ w₂ : ℕ} (hw : w₁ ≤ w₂) {g : PowerSeries K}
     (hg : HasLogJetOrder ι p w₁ g) : HasLogJetOrder ι p w₂ g := fun n ↦ by
@@ -785,11 +823,13 @@ theorem hasLogJetOrder_mono {p w₁ w₂ : ℕ} (hw : w₁ ≤ w₂) {g : PowerS
   obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le (Nat.mul_le_mul_right (Nat.log (p ^ 2) n) hw)
   exact ⟨(p : A) ^ d * c, by rw [hd, pow_add, mul_comm ((p : K) ^ _), mul_assoc, hc, map_mul,
     map_pow, map_natCast]⟩
+
 /-- Additive closure of `HasLogJetOrder`. -/
 theorem hasLogJetOrder_add {p w : ℕ} {g₁ g₂ : PowerSeries K} (hg₁ : HasLogJetOrder ι p w g₁)
     (hg₂ : HasLogJetOrder ι p w g₂) : HasLogJetOrder ι p w (g₁ + g₂) := fun n ↦ by
   obtain ⟨c₁, hc₁⟩ := hg₁ n; obtain ⟨c₂, hc₂⟩ := hg₂ n
   exact ⟨c₁ + c₂, by rw [map_add, mul_add, hc₁, hc₂, map_add]⟩
+
 /-- Multiplicative filtration property of `HasLogJetOrder`: products add jet orders. -/
 theorem hasLogJetOrder_mul {p w₁ w₂ : ℕ} {g₁ g₂ : PowerSeries K} (hg₁ : HasLogJetOrder ι p w₁ g₁)
     (hg₂ : HasLogJetOrder ι p w₂ g₂) : HasLogJetOrder ι p (w₁ + w₂) (g₁ * g₂) := fun n ↦ by
@@ -920,6 +960,7 @@ theorem hasLogJetOrder_one_lubinTateLog :
         ((p : K) - (p : K) ^ n) * coeff n F_K.log by linear_combination hfe,
       show (p : K) ^ n = (p : K) * (p : K) ^ (n - 1) by
         rw [← pow_succ', Nat.sub_add_cancel (by omega)]]; ring
+
 /-- The `w`-th power of `F_K.log` has logarithmic jet order `w`. -/
 theorem hasLogJetOrder_pow_lubinTateLog (w : ℕ) :
     HasLogJetOrder ι p w (((lubinTateHeightTwoFormalGroup p A).map ι).log ^ w) := by
@@ -928,6 +969,7 @@ theorem hasLogJetOrder_pow_lubinTateLog (w : ℕ) :
     rw [pow_zero, hasLogJetOrder_zero_iff]; intro n; rw [PowerSeries.coeff_one]
     split_ifs <;> [exact ⟨1, map_one ι⟩; exact ⟨0, map_zero ι⟩]
   | succ w ih => rw [pow_succ]; exact hasLogJetOrder_mul ι ih (hasLogJetOrder_one_lubinTateLog p ι)
+
 /-- **Integral divisibility under bounded logarithmic jet order**: for `w ≤ p + 1` and `g` of
 logarithmic jet order `w`, `(D_{F_K}^[a] g)(0) = p ^ O_p(a, w) * ι c`. -/
 theorem iteratedDerivation_oddFrobenius_divisibility {a w : ℕ} (hw : w ≤ p + 1)
@@ -1018,6 +1060,7 @@ private lemma coeff_exp_pow_self {K : Type*} [CommRing K] [Algebra ℚ K] (F : F
             mul_zero])
       (fun hnot ↦ absurd (mem_antidiagonal.mpr (rfl : n + 1 = n + 1)) hnot),
       ih, F.coeff_one_exp, mul_one]
+
 private lemma constantCoeff_iteratedDerivation_smul_X_pow {K : Type*} [CommRing K] [Algebra ℚ K]
     (F : FormalGroup K) (c : K) (n : ℕ) :
     constantCoeff (F.invariantDerivation^[n] (c • PowerSeries.X ^ n)) = c * (n.factorial : K) := by
@@ -1031,6 +1074,7 @@ private lemma constantCoeff_iteratedDerivation_smul_X_pow {K : Type*} [CommRing 
   rw [hlin n, smul_eq_C_mul, map_mul, PowerSeries.constantCoeff_C,
     constantCoeff_iteratedInvariantDerivation_eq_factorial_mul_coeff_exp, PowerSeries.subst_pow hs,
     PowerSeries.subst_X hs, coeff_exp_pow_self, mul_one]
+
 private lemma multiplicity_factorial_sq (p : ℕ) [Fact p.Prime] :
     multiplicity p (p ^ 2).factorial = p + 1 := by
   have hp : p.Prime := Fact.out
@@ -1039,6 +1083,7 @@ private lemma multiplicity_factorial_sq (p : ℕ) [Fact p.Prime] :
     exact Nat.pow_lt_pow_right hp.one_lt (by decide)),
     show Ico 1 3 = {1, 2} by decide, sum_pair (by decide : (1 : ℕ) ≠ 2), pow_one, sq,
     Nat.mul_div_cancel p hp.pos, Nat.div_self (mul_pos hp.pos hp.pos)]
+
 private lemma hasLogJetOrder_inv_pow_smul_X_pow_sq (p : ℕ) [Fact p.Prime] (L : Type*) [Field L]
     [ValuativeRel L] [Algebra ℚ_[p] L] (w : ℕ) :
     HasLogJetOrder (algebraMap 𝒪[L] L) p w (((p : L) ^ w)⁻¹ • PowerSeries.X ^ (p ^ 2)) := by
@@ -1062,6 +1107,7 @@ private lemma toAdd_normalizedValuation_natCast_unramifiedQuad (n : ℕ) (hn : (
       Units.mk0 (n : L) hn by ext; simp,
     TauCeti.IsUnramified.normalizedValuation_algebraMap (K := ℚ_[p]) (L := L),
     Padic.toAdd_normalizedValuation_eq_valuation, Units.val_mk0, Padic.valuation_natCast]
+
 /-- **Drop-one counterexample (drop height `2`)**: `FormalGroup.𝔾ₘ` fails `D^p ≡ 0 (mod p)`. -/
 theorem not_cartier_jump_multiplicative :
     ¬ SeriesCongruentMod (Ideal.span {(p : 𝒪[L])})
@@ -1123,6 +1169,7 @@ private lemma not_cartier_jump_X_pow_aux {k e : ℕ} (hlt : multiplicity p k.fac
       (irreducible_prime_unramifiedQuadInt p L), toAdd_ofAdd, nsmul_eq_mul, mul_one] at hv
   have := (TauCeti.mem_integer_iff_toAdd_normalizedValuation_nonneg
     (Units.mk0 (c : L) hc_ne)).mp c.2; omega
+
 private lemma valuation_iteratedDerivation_inv_pow_X_pow_sq (e : ℕ) :
     let _ : IsLubinTateUniformizer p 2 (p : 𝒪[L]) := isLubinTateUniformizer_unramifiedQuad p L
     let F_L := (lubinTateHeightTwoFormalGroup p 𝒪[L]).map (algebraMap 𝒪[L] L)
@@ -1146,6 +1193,7 @@ private lemma valuation_iteratedDerivation_inv_pow_X_pow_sq (e : ℕ) :
     toAdd_normalizedValuation_natCast_unramifiedQuad p L (p ^ 2).factorial hfac_ne,
     Nat.multiplicity_self hp.one_lt, multiplicity_factorial_sq p, Nat.cast_add, Nat.cast_one,
     nsmul_eq_mul, mul_one]; ring
+
 /-- **Drop-one counterexample (drop order `p`)**: for `k < p`, `D_F^[k] (X ^ k) ≢ 0 (mod p)`. -/
 theorem not_cartier_jump_of_lt_prime {k : ℕ} (hk : k < p) :
     let _ : IsLubinTateUniformizer p 2 (p : 𝒪[L]) := isLubinTateUniformizer_unramifiedQuad p L
@@ -1154,6 +1202,7 @@ theorem not_cartier_jump_of_lt_prime {k : ℕ} (hk : k < p) :
   have hp : p.Prime := Fact.out
   simpa only [pow_one] using not_cartier_jump_X_pow_aux p L (k := k) (e := 1) (by
     rw [multiplicity_eq_zero_of_not_dvd (by rw [hp.dvd_factorial]; omega)]; decide)
+
 /-- **Drop-one counterexample (drop modulus `(p)`)**: `D_F^[p] (X ^ p) ≢ 0 (mod p ^ 2)`. -/
 theorem not_cartier_jump_mod_prime_sq :
     let _ : IsLubinTateUniformizer p 2 (p : 𝒪[L]) := isLubinTateUniformizer_unramifiedQuad p L
@@ -1164,6 +1213,7 @@ theorem not_cartier_jump_mod_prime_sq :
   rw [multiplicity_factorial (p := p) (n := p) (b := 2) (by
     rw [Nat.log_lt_iff_lt_pow hp.one_lt hp.ne_zero]; exact lt_self_pow₀ hp.one_lt (by decide)),
     show Ico 1 2 = {1} by decide, sum_singleton, pow_one, Nat.div_self hp.pos]; decide
+
 /-- **Drop-one counterexample (drop odd-Frobenius restriction)**: at `a = p ^ 2` on `g = X`,
 `(D_{F_L}^[p^2] X)(0)` has exact valuation `p = O_p(p^2, 0) < p + 1 = multiplicity p (p^2)!`. -/
 theorem exact_valuation_even_drop_at_prime_sq :
@@ -1217,6 +1267,7 @@ theorem exact_valuation_even_drop_at_prime_sq :
     TauCeti.normalizedValuation_irreducible (irreducible_prime_unramifiedQuadInt p L), toAdd_ofAdd,
     hv_u, add_zero, toAdd_normalizedValuation_natCast_unramifiedQuad p L (p ^ 2).factorial hfac_ne,
     multiplicity_factorial_sq p] at hv; omega
+
 /-- **Drop-one counterexample (drop `HasLogJetOrder`)**: at `w = 1, a = p ^ 2`,
 `p ^ (-3) • X ^ (p ^ 2)` fails `HasLogJetOrder` and attains valuation `p - 2 < O_p(p^2, 1)`. -/
 theorem not_valuation_bound_of_drop_logJetOrder :
@@ -1253,6 +1304,7 @@ theorem not_valuation_bound_of_drop_logJetOrder :
       simp [show Odd (1 : ℕ) by decide, show ¬ Odd (2 : ℕ) by decide, sq,
         Nat.mul_div_cancel p hp.pos]
     rw [hv, hO1]; have hp2 : 2 ≤ p := hp.two_le; omega
+
 /-- **Exact tightness at `w = p + 1`**: `p ^ (-(p + 1)) • X ^ (p ^ 2)` attains valuation `0`. -/
 theorem exact_attainment_at_threshold_prime_add_one :
     let _ : IsLubinTateUniformizer p 2 (p : 𝒪[L]) := isLubinTateUniformizer_unramifiedQuad p L
@@ -1271,6 +1323,7 @@ theorem exact_attainment_at_threshold_prime_add_one :
     · rfl
   obtain ⟨hnz, hv⟩ := valuation_iteratedDerivation_inv_pow_X_pow_sq p L (p + 1)
   exact ⟨hasLogJetOrder_inv_pow_smul_X_pow_sq p L (p + 1), hO0, hnz, by rw [hv]; simp⟩
+
 /-- **Drop-one counterexample (drop `w ≤ p + 1`)**: at `w = p + 2`, `p ^ (-(p + 2)) • X ^ (p ^ 2)`
 satisfies `HasLogJetOrder` yet attains valuation `-1 < O_p(p^2, p + 2)`. -/
 theorem not_valuation_bound_of_drop_jetOrder_threshold :

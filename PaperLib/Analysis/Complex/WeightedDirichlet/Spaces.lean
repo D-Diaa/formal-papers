@@ -297,13 +297,18 @@ instance instSMulReal : SMul ℝ (WeightedDirichletSpace μ m) where
     fun _ hz ↦ by simp [f.apply_of_notMem hz]⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : WeightedDirichletSpace μ m) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : WeightedDirichletSpace μ m) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : WeightedDirichletSpace μ m) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : WeightedDirichletSpace μ m) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : WeightedDirichletSpace μ m) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem real_smul_apply (c : ℝ) (f : WeightedDirichletSpace μ m) (z : ℂ) :
     (c • f) z = (c : ℂ) * f z := by change c • f z = _; rw [Complex.real_smul]
 
@@ -908,26 +913,36 @@ instance instSMulReal : SMul ℝ (ZeroWeightedDirichletSpace μ m) where
       diskTaylorCoeff_smul, f.coeff_eq_zero' hk, mul_zero]⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : ZeroWeightedDirichletSpace μ m) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : ZeroWeightedDirichletSpace μ m) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : ZeroWeightedDirichletSpace μ m) (z : ℂ) :
     (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : ZeroWeightedDirichletSpace μ m) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : ZeroWeightedDirichletSpace μ m) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem real_smul_apply (c : ℝ) (f : ZeroWeightedDirichletSpace μ m) (z : ℂ) :
     (c • f) z = (c : ℂ) * f z := by change c • f.toSpace z = _; simp
 
 @[simp, grind =] theorem toSpace_zero : ((0 : ZeroWeightedDirichletSpace μ m).toSpace) = 0 := rfl
+
 @[simp, grind =] theorem toSpace_add (f g : ZeroWeightedDirichletSpace μ m) :
     (f + g).toSpace = f.toSpace + g.toSpace := rfl
+
 @[simp, grind =] theorem toSpace_neg (f : ZeroWeightedDirichletSpace μ m) :
     (-f).toSpace = -f.toSpace := rfl
+
 @[simp, grind =] theorem toSpace_sub (f g : ZeroWeightedDirichletSpace μ m) :
     (f - g).toSpace = f.toSpace - g.toSpace := rfl
+
 @[simp, grind =] theorem toSpace_smul (c : ℂ) (f : ZeroWeightedDirichletSpace μ m) :
     (c • f).toSpace = c • f.toSpace := rfl
+
 @[simp, grind =] theorem toSpace_real_smul (c : ℝ) (f : ZeroWeightedDirichletSpace μ m) :
     (c • f).toSpace = c • f.toSpace := rfl
 

@@ -63,32 +63,41 @@ section PolarModes
 /-- Polar coordinate point `polarPt r θ = (r cos θ, r sin θ) ∈ EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def polarPt (r θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   planarRealVecMk (r * Real.cos θ) (r * Real.sin θ)
+
 /-- Definitional unfolding of `polarPt`. -/
 lemma polarPt_def (r θ : ℝ) :
     polarPt r θ = planarRealVecMk (r * Real.cos θ) (r * Real.sin θ) := rfl
+
 /-- Zeroth coordinate of `polarPt r θ`. -/
 @[simp, grind =] lemma polarPt_zero_apply (r θ : ℝ) : polarPt r θ 0 = r * Real.cos θ := rfl
+
 /-- First coordinate of `polarPt r θ`. -/
 @[simp, grind =] lemma polarPt_one_apply (r θ : ℝ) : polarPt r θ 1 = r * Real.sin θ := rfl
+
 /-- At radius `0`, `polarPt 0 θ = 0`. -/
 @[simp, grind =] lemma polarPt_zero_radius (θ : ℝ) : polarPt 0 θ = 0 :=
   euclideanRealFinTwo_ext (by simp) (by simp)
+
 /-- Expansion of `polarPt r θ` in the standard planar basis. -/
 lemma polarPt_eq_smul (r θ : ℝ) :
     polarPt r θ = (r * Real.cos θ) • planarBasis 0 + (r * Real.sin θ) • planarBasis 1 :=
   euclideanRealFinTwo_ext (by simp) (by simp)
+
 /-- Squared Euclidean norm `‖polarPt r θ‖² = r²`. -/
 @[simp, grind =] lemma norm_sq_polarPt (r θ : ℝ) : ‖polarPt r θ‖ ^ 2 = r ^ 2 := by
   rw [polarPt_def, norm_sq_planarRealVecMk]
   calc (r * Real.cos θ) ^ 2 + (r * Real.sin θ) ^ 2
       = r ^ 2 * (Real.cos θ ^ 2 + Real.sin θ ^ 2) := by ring
     _ = r ^ 2 := by rw [Real.cos_sq_add_sin_sq, mul_one]
+
 /-- Euclidean norm of `polarPt r θ` for `r ≥ 0`. -/
 lemma norm_polarPt {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) : ‖polarPt r θ‖ = r := by
   nlinarith [norm_sq_polarPt r θ, norm_nonneg (polarPt r θ)]
+
 /-- `2π`-periodicity of `polarPt r θ` in the angle `θ`. -/
 lemma polarPt_add_two_pi (r θ : ℝ) : polarPt r (θ + 2 * π) = polarPt r θ :=
   euclideanRealFinTwo_ext (by simp [Real.cos_add_two_pi]) (by simp [Real.sin_add_two_pi])
+
 /-- Every point `x ∈ EuclideanSpace ℝ (Fin 2)` admits a polar representation `polarPt ‖x‖ θ = x`. -/
 lemma exists_polarPt (x : EuclideanSpace ℝ (Fin 2)) : ∃ θ : ℝ, polarPt ‖x‖ θ = x := by
   by_cases hx : x = 0
@@ -104,6 +113,7 @@ lemma exists_polarPt (x : EuclideanSpace ℝ (Fin 2)) : ∃ θ : ℝ, polarPt �
     refine ⟨z.arg, euclideanRealFinTwo_ext ?_ ?_⟩
     · simp only [polarPt_zero_apply, Complex.cos_arg hz0, hnz]; field_simp [hxn]; rfl
     · simp only [polarPt_one_apply, Complex.sin_arg, hnz]; field_simp [hxn]; rfl
+
 /-- Smoothness of `(r, θ) ↦ polarPt r θ` on `ℝ × ℝ`. -/
 lemma contDiff_polarPt {m : ℕ∞ω} : ContDiff ℝ m (fun p : ℝ × ℝ ↦ polarPt p.1 p.2) := by
   have heq : (fun p : ℝ × ℝ ↦ polarPt p.1 p.2) =
@@ -112,6 +122,7 @@ lemma contDiff_polarPt {m : ℕ∞ω} : ContDiff ℝ m (fun p : ℝ × ℝ ↦ p
   rw [heq]
   exact ((contDiff_fst.mul (Real.contDiff_cos.comp contDiff_snd)).smul contDiff_const).add
     ((contDiff_fst.mul (Real.contDiff_sin.comp contDiff_snd)).smul contDiff_const)
+
 /-- Continuity of `(r, θ) ↦ polarPt r θ` on `ℝ × ℝ`. -/
 lemma continuous_polarPt : Continuous (fun p : ℝ × ℝ ↦ polarPt p.1 p.2) :=
   (contDiff_polarPt (m := 0)).continuous
@@ -120,11 +131,13 @@ lemma continuous_polarPt : Continuous (fun p : ℝ × ℝ ↦ polarPt p.1 p.2) :
 noncomputable def angularMode (v : EuclideanSpace ℝ (Fin 2) → ℂ) (n : ℤ) (r : ℝ) : ℂ :=
   (2 * π : ℂ)⁻¹ *
     ∫ θ in (0 : ℝ)..(2 * π), v (polarPt r θ) * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ))
+
 /-- Definitional unfolding of `angularMode`. -/
 lemma angularMode_def (v : EuclideanSpace ℝ (Fin 2) → ℂ) (n : ℤ) (r : ℝ) :
     angularMode v n r = (2 * π : ℂ)⁻¹ *
       ∫ θ in (0 : ℝ)..(2 * π),
         v (polarPt r θ) * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ)) := rfl
+
 /-- Every angular Fourier mode of the zero function vanishes. -/
 @[simp, grind =] lemma angularMode_zero (n : ℤ) (r : ℝ) : angularMode 0 n r = 0 := by
   simp [angularMode_def]
@@ -134,20 +147,25 @@ lemma angularMode_def (v : EuclideanSpace ℝ (Fin 2) → ℂ) (n : ℤ) (r : �
 noncomputable def radialDerivScalar (v : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   if x = 0 then 0 else fderiv ℝ v x (‖x‖⁻¹ • x)
+
 /-- Definitional unfolding of `radialDerivScalar`. -/
 lemma radialDerivScalar_def (v : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     radialDerivScalar v x = if x = 0 then 0 else fderiv ℝ v x (‖x‖⁻¹ • x) := rfl
+
 /-- At the origin `x = 0`, `radialDerivScalar v 0 = 0`. -/
 @[simp, grind =] lemma radialDerivScalar_zero_pt (v : EuclideanSpace ℝ (Fin 2) → ℂ) :
     radialDerivScalar v 0 = 0 := by simp [radialDerivScalar_def]
+
 /-- Away from the origin (`x ≠ 0`), `radialDerivScalar v x = fderiv ℝ v x (‖x‖⁻¹ • x)`. -/
 lemma radialDerivScalar_of_ne_zero (v : EuclideanSpace ℝ (Fin 2) → ℂ)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
     radialDerivScalar v x = fderiv ℝ v x (‖x‖⁻¹ • x) := by simp [radialDerivScalar_def, hx]
+
 /-- The radial derivative of a constant scalar function vanishes everywhere. -/
 @[simp] lemma radialDerivScalar_const (c : ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     radialDerivScalar (fun _ ↦ c) x = 0 := by simp [radialDerivScalar_def]
+
 /-- The radial derivative of the identically zero scalar function vanishes everywhere. -/
 @[simp, grind =] lemma radialDerivScalar_zero (x : EuclideanSpace ℝ (Fin 2)) :
     radialDerivScalar 0 x = 0 := by simp [radialDerivScalar_def]

@@ -130,6 +130,7 @@ variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq
 multiplicity. -/
 noncomputable def nonnegSpectrum (A : Matrix ι ι ℝ) : Multiset ℂ :=
   (A.map Complex.ofReal).charpoly.roots
+
 theorem nonnegSpectrum_def (A : Matrix ι ι ℝ) :
     A.nonnegSpectrum = (A.map Complex.ofReal).charpoly.roots := by rfl
 
@@ -139,19 +140,24 @@ theorem nonnegSpectrum_eq_roots_map_charpoly (A : Matrix ι ι ℝ) :
     A.nonnegSpectrum = (A.charpoly.map Complex.ofRealHom).roots := by
   rw [nonnegSpectrum_def, show A.map Complex.ofReal = A.map Complex.ofRealHom from rfl,
     Matrix.charpoly_map]
+
 @[simp, grind =] theorem card_nonnegSpectrum (A : Matrix ι ι ℝ) :
     A.nonnegSpectrum.card = Fintype.card ι := by
   rw [nonnegSpectrum_def, IsAlgClosed.card_roots_eq_natDegree, Matrix.charpoly_natDegree_eq_dim]
+
 @[simp, grind =] theorem nonnegSpectrum_of_isEmpty [IsEmpty ι] (A : Matrix ι ι ℝ) :
     A.nonnegSpectrum = 0 := by
   rw [← Multiset.card_eq_zero, card_nonnegSpectrum, Fintype.card_eq_zero]
+
 /-- Reindexing rows and columns by the same equivalence preserves `nonnegSpectrum`. -/
 @[grind =] theorem nonnegSpectrum_reindex (e : ι ≃ κ) (A : Matrix ι ι ℝ) :
     (reindex e e A).nonnegSpectrum = A.nonnegSpectrum := by
   rw [nonnegSpectrum_eq_roots_map_charpoly, nonnegSpectrum_eq_roots_map_charpoly,
     Matrix.charpoly_reindex]
+
 @[simp, grind =] theorem nonnegSpectrum_submatrix_equiv (e : κ ≃ ι) (A : Matrix ι ι ℝ) :
     (A.submatrix e e).nonnegSpectrum = A.nonnegSpectrum := nonnegSpectrum_reindex e.symm A
+
 @[simp, grind =] theorem nonnegSpectrum_fromBlocks_zero₁₂
     (A₁ : Matrix ι ι ℝ) (B : Matrix κ ι ℝ) (A₂ : Matrix κ κ ℝ) :
     (fromBlocks A₁ 0 B A₂).nonnegSpectrum = A₁.nonnegSpectrum + A₂.nonnegSpectrum := by
@@ -159,6 +165,7 @@ theorem nonnegSpectrum_eq_roots_map_charpoly (A : Matrix ι ι ℝ) :
     nonnegSpectrum_eq_roots_map_charpoly, Matrix.charpoly_fromBlocks_zero₁₂, Polynomial.map_mul,
     Polynomial.roots_mul
       (mul_ne_zero ((A₁.charpoly_monic.map _).ne_zero) ((A₂.charpoly_monic.map _).ne_zero))]
+
 @[simp, grind =] theorem nonnegSpectrum_fromBlocks_zero₂₁
     (A₁ : Matrix ι ι ℝ) (B : Matrix ι κ ℝ) (A₂ : Matrix κ κ ℝ) :
     (fromBlocks A₁ B 0 A₂).nonnegSpectrum = A₁.nonnegSpectrum + A₂.nonnegSpectrum := by
@@ -180,6 +187,7 @@ section RealizableAndPerron
 `A : Matrix (Fin n) (Fin n) ℝ`. -/
 def IsNonnegSpectrumRealizable (Λ : Multiset ℂ) : Prop :=
   ∃ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ), (∀ i j, 0 ≤ A i j) ∧ A.nonnegSpectrum = Λ
+
 theorem isNonnegSpectrumRealizable_def (Λ : Multiset ℂ) :
     IsNonnegSpectrumRealizable Λ ↔
       ∃ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ), (∀ i j, 0 ≤ A i j) ∧ A.nonnegSpectrum = Λ := by
@@ -219,10 +227,13 @@ theorem IsNonnegSpectrumRealizable.sum_re_nonneg {Λ : Multiset ℂ}
 /-- `r : ℝ` is the Perron root of a complex multiset `Λ` if `(r : ℂ) ∈ Λ` and every element of `Λ`
 has complex modulus at most `r`. -/
 def IsPerronRootMultiset (Λ : Multiset ℂ) (r : ℝ) : Prop := (r : ℂ) ∈ Λ ∧ ∀ μ ∈ Λ, ‖μ‖ ≤ r
+
 theorem isPerronRootMultiset_def (Λ : Multiset ℂ) (r : ℝ) :
     IsPerronRootMultiset Λ r ↔ (r : ℂ) ∈ Λ ∧ ∀ μ ∈ Λ, ‖μ‖ ≤ r := by rfl
+
 theorem isPerronRootMultiset_iff {Λ : Multiset ℂ} {r : ℝ} :
     IsPerronRootMultiset Λ r ↔ (r : ℂ) ∈ Λ ∧ ∀ μ ∈ Λ, ‖μ‖ ≤ r := by rfl
+
 @[simp] theorem not_isPerronRootMultiset_zero (r : ℝ) : ¬ IsPerronRootMultiset 0 r := by
   simp [isPerronRootMultiset_def]
 
@@ -240,6 +251,7 @@ theorem IsPerronRootMultiset.unique {Λ : Multiset ℂ} {r₁ r₂ : ℝ}
   have hle : ∀ {a b : ℝ}, IsPerronRootMultiset Λ a → IsPerronRootMultiset Λ b → a ≤ b :=
     fun ha hb ↦ by simpa [Complex.norm_real, Real.norm_of_nonneg ha.nonneg] using hb.2 _ ha.1
   exact le_antisymm (hle h₁ h₂) (hle h₂ h₁)
+
 @[simp, grind =] theorem isPerronRootMultiset_cons_self_iff {Δ : Multiset ℂ} {r : ℝ} :
     IsPerronRootMultiset ((r : ℂ) ::ₘ Δ) r ↔ 0 ≤ r ∧ ∀ μ ∈ Δ, ‖μ‖ ≤ r := by
   rw [isPerronRootMultiset_def]
@@ -965,11 +977,13 @@ theorem isNonnegSpectrumRealizable_three_neg_one_neg_one :
   have ha3 : (((2 + 1 : ℝ) : ℂ) ::ₘ ((-1 : ℝ) : ℂ) ::ₘ {((-1 : ℝ) : ℂ)}) =
       {(3 : ℂ), (-1 : ℂ), (-1 : ℂ)} := by norm_num
   rwa [ha3] at h3
+
 /-- The multiset `{(-2 : ℂ), (1 : ℂ)}` is not realizable because its trace sum `-1` has negative
 real part. -/
 theorem not_isNonnegSpectrumRealizable_neg_two_one :
     ¬ IsNonnegSpectrumRealizable {(-2 : ℂ), (1 : ℂ)} := by
   intro h; have hsum := h.sum_re_nonneg; norm_num at hsum
+
 /-- The multiset `{(-2 : ℂ), (1 : ℂ)}` possesses no Perron root, illustrating sharpness of the
 Perron-root dominance hypothesis in Brauer's and Guo's perturbation theorems. -/
 theorem not_exists_isPerronRootMultiset_neg_two_one :

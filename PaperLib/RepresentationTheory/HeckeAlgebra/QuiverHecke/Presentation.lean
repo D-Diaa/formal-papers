@@ -378,21 +378,26 @@ variable (R : Type*) [CommRing R] {I : Type*} [Fintype I] [DecidableEq I]
 /-- Unital associative ring structure on `QuiverHeckeAlgebra R Q n`. -/
 instance instRing : Ring (QuiverHeckeAlgebra R Q n) :=
   inferInstanceAs (Ring (RingQuot (Rel R Q n)))
+
 /-- Inhabited instance on `QuiverHeckeAlgebra R Q n` with default `0`. -/
 instance instInhabited : Inhabited (QuiverHeckeAlgebra R Q n) :=
   inferInstanceAs (Inhabited (RingQuot (Rel R Q n)))
+
 /-- Algebra structure on `QuiverHeckeAlgebra R Q n` over any commutative semiring `S` with
 `[Algebra S R]`, registered at priority `900` so the canonical `R`-algebra instance
 `QuiverHeckeAlgebra.instAlgebra` is preferred without typeclass diamonds. -/
 instance (priority := 900) instAlgebra' {S : Type*} [CommSemiring S] [Algebra S R] :
     Algebra S (QuiverHeckeAlgebra R Q n) := inferInstanceAs (Algebra S (RingQuot (Rel R Q n)))
+
 /-- Canonical `R`-algebra structure on `QuiverHeckeAlgebra R Q n`. -/
 instance instAlgebra : Algebra R (QuiverHeckeAlgebra R Q n) := inferInstance
+
 /-- Scalar-tower compatibility on `QuiverHeckeAlgebra R Q n`. -/
 instance instIsScalarTower {S T : Type*} [CommSemiring S] [CommSemiring T] [SMul S T]
     [Algebra S R] [Algebra T R] [IsScalarTower S T R] :
     IsScalarTower S T (QuiverHeckeAlgebra R Q n) :=
   inferInstanceAs (IsScalarTower S T (RingQuot (Rel R Q n)))
+
 /-- Commuting scalar-action compatibility on `QuiverHeckeAlgebra R Q n`. -/
 instance instSMulCommClass {S T : Type*} [CommSemiring S] [CommSemiring T]
     [Algebra S R] [Algebra T R] :
@@ -462,6 +467,7 @@ variable (R Q)
 @[simp, grind =] theorem sum_e (n : ℕ) : (∑ i : Fin n → I, e R Q i) = 1 := by
   simpa only [map_sum, map_one, mkAlgHom_ι_e] using
     mkAlgHom_rel (Rel.sum_e (R := R) (Q := Q) (n := n))
+
 /-- Orthogonality and idempotency relation `e(i) * e(j) = δ_{i, j} e(i)`. -/
 @[simp, grind =] theorem e_mul_e {n : ℕ} (i j : Fin n → I) :
     e R Q i * e R Q j = if i = j then e R Q i else 0 := by
@@ -483,6 +489,7 @@ theorem completeOrthogonalIdempotents_e (n : ℕ) :
     CompleteOrthogonalIdempotents (e R Q (I := I) (n := n)) :=
   CompleteOrthogonalIdempotents.iff_ortho_complete.mpr
     ⟨fun _ _ hij ↦ e_mul_e_of_ne R Q hij, sum_e R Q n⟩
+
 /-- Dot-idempotent commutation `y_k * e(i) = e(i) * y_k`. -/
 theorem y_mul_e {n : ℕ} (k : Fin n) (i : Fin n → I) : y R Q k * e R Q i = e R Q i * y R Q k := by
   simpa only [map_mul, mkAlgHom_ι_y, mkAlgHom_ι_e] using
@@ -520,6 +527,7 @@ theorem psi_y_sub_mul_e {n : ℕ} (r : Fin (n - 1)) (k : Fin n) (i : Fin n → I
   have h := mkAlgHom_rel (Rel.psi_y_e (R := R) (Q := Q) r k i)
   rw [map_mul, map_sub, map_mul, map_mul, mkAlgHom_ι_psi, mkAlgHom_ι_y, mkAlgHom_ι_e] at h
   refine h.trans ?_; split_ifs <;> simp
+
 /-- Quadratic crossing relation `ψ_r^2 e(i) = evalPair (y_r) (y_{r+1}) (Q_{i_r, i_{r+1}}) e(i)`. -/
 theorem psi_sq_mul_e {n : ℕ} (r : Fin (n - 1)) (i : Fin n → I) :
     psi R Q r * psi R Q r * e R Q i =
@@ -528,10 +536,12 @@ theorem psi_sq_mul_e {n : ℕ} (r : Fin (n - 1)) (i : Fin n → I) :
         (Q (i (TauCeti.BraidGroup.strand r)) (i (TauCeti.BraidGroup.strandSucc r))) * e R Q i := by
   simpa only [map_mul, QuiverHecke.map_evalPair, mkAlgHom_ι_psi, mkAlgHom_ι_y, mkAlgHom_ι_e] using
     mkAlgHom_rel (Rel.psi_sq_e (R := R) (Q := Q) r i)
+
 /-- Distant crossing commutation `ψ_r * ψ_t = ψ_t * ψ_r` when `r + 2 ≤ t` or `t + 2 ≤ r`. -/
 theorem psi_mul_psi_of_distant {n : ℕ} {r t : Fin (n - 1)}
     (h : (r : ℕ) + 2 ≤ t ∨ (t : ℕ) + 2 ≤ r) : psi R Q r * psi R Q t = psi R Q t * psi R Q r := by
   simpa only [map_mul, mkAlgHom_ι_psi] using mkAlgHom_rel (Rel.psi_comm (R := R) (Q := Q) r t h)
+
 /-- Deformed KLR braid relation on `(ψ_{r+1} ψ_r ψ_{r+1} - ψ_r ψ_{r+1} ψ_r) e(i)`. -/
 theorem psi_braid_mul_e {n : ℕ} (r : Fin (n - 2)) (i : Fin n → I) :
     (psi R Q (QuiverHecke.braidRightIdx r) * psi R Q (QuiverHecke.braidLeftIdx r) *
@@ -679,6 +689,7 @@ theorem isIdempotentElem_blockIdemp (n : ℕ) (β : I → ℕ) :
 @[simp, grind =] lemma blockIdemp_mul_self (n : ℕ) (β : I → ℕ) :
     blockIdemp R Q n β * blockIdemp R Q n β = blockIdemp R Q n β :=
   isIdempotentElem_blockIdemp R Q n β
+
 /-- Distinct content weights yield orthogonal block idempotents (`β ≠ γ → e_β * e_γ = 0`). -/
 theorem blockIdemp_mul_blockIdemp_of_ne (n : ℕ) {β γ : I → ℕ} (hβγ : β ≠ γ) :
     blockIdemp R Q n β * blockIdemp R Q n γ = 0 := by
@@ -687,6 +698,7 @@ theorem blockIdemp_mul_blockIdemp_of_ne (n : ℕ) {β γ : I → ℕ} (hβγ : �
   rw [Finset.mul_sum]
   refine Finset.sum_eq_zero fun j hj ↦ e_mul_e_of_ne R Q fun h ↦ hβγ ?_
   rw [← QuiverHecke.mem_weightFiber_iff.mp hi, h, QuiverHecke.mem_weightFiber_iff.mp hj]
+
 /-- The block idempotents indexed by the image of `QuiverHecke.wordWeight` sum to `1`. -/
 @[simp, grind =] theorem sum_blockIdemp (n : ℕ) :
     ∑ β ∈ Finset.univ.image (QuiverHecke.wordWeight (I := I) (n := n)),
@@ -696,6 +708,7 @@ theorem blockIdemp_mul_blockIdemp_of_ne (n : ℕ) {β γ : I → ℕ} (hβγ : �
       (t := Finset.univ.image (QuiverHecke.wordWeight (I := I) (n := n)))
       (g := QuiverHecke.wordWeight) (fun i _ ↦ Finset.mem_image_of_mem _ (Finset.mem_univ i))
       (e R Q)
+
 /-- Every element of `QuiverHeckeAlgebra R Q n` commutes with `blockIdemp R Q n β`. -/
 theorem commute_blockIdemp {n : ℕ} (h : QuiverHeckeAlgebra R Q n) (β : I → ℕ) :
     Commute h (blockIdemp R Q n β) := by
@@ -721,6 +734,7 @@ theorem commute_blockIdemp {n : ℕ} (h : QuiverHeckeAlgebra R Q n) (β : I → 
         QuiverHecke.permAct_transposition_self r j⟩) (fun _ _ ↦ rfl)
   | add _ _ ha hb => exact ha.add_left hb
   | mul _ _ ha hb => exact ha.mul_left hb
+
 /-- Every block idempotent `blockIdemp R Q n β` lies in the center of `QuiverHeckeAlgebra R Q n`. -/
 theorem blockIdemp_mem_center (n : ℕ) (β : I → ℕ) :
     blockIdemp R Q n β ∈ Subalgebra.center R (QuiverHeckeAlgebra R Q n) :=
@@ -773,6 +787,7 @@ private lemma e_mul_psi_y_flip {n : ℕ} (r : Fin (n - 1)) (k : Fin n) (i : Fin 
           hk0 (by simpa [hsr_inv, sr] using congrArg sr h)
         simp [hk0, hk1, hsr0, hsr1]
   · simp [hiseq]
+
 private lemma e_mul_psi_sq_flip {n : ℕ} (r : Fin (n - 1)) (i : Fin n → I) :
     e R Q i * (psi R Q r * psi R Q r) =
       e R Q i * QuiverHecke.evalPair (y R Q (TauCeti.BraidGroup.strand r))
@@ -783,6 +798,7 @@ private lemma e_mul_psi_sq_flip {n : ℕ} (r : Fin (n - 1)) (i : Fin n → I) :
       ← mul_assoc]
   rw [hshift, psi_sq_mul_e, (QuiverHecke.commute_evalPair_right (commute_y_e R Q _ i).symm
     (commute_y_e R Q _ i).symm _).symm.eq]
+
 private lemma e_mul_psi_braid_flip {n : ℕ} (r : Fin (n - 2)) (i : Fin n → I) :
     e R Q i * (psi R Q (QuiverHecke.braidRightIdx r) * psi R Q (QuiverHecke.braidLeftIdx r) *
           psi R Q (QuiverHecke.braidRightIdx r) -
@@ -897,12 +913,15 @@ section FlipAPI
 lemma flip_def (n : ℕ) : flip R Q n = AlgEquiv.ofAlgHom (flipHom R Q n)
     (AlgHom.opComm (flipHom R Q n)) (flipHom_comp_opComm_flipHom R Q n)
     (opComm_flipHom_comp_flipHom R Q n) := (rfl)
+
 /-- `QuiverHeckeAlgebra.flip` fixes every weight idempotent `e R Q i`. -/
 @[simp, grind =] theorem flip_e {n : ℕ} (i : Fin n → I) :
     flip R Q n (e R Q i) = MulOpposite.op (e R Q i) := flipHom_e R Q i
+
 /-- `QuiverHeckeAlgebra.flip` fixes every polynomial dot generator `y R Q k`. -/
 @[simp, grind =] theorem flip_y {n : ℕ} (k : Fin n) :
     flip R Q n (y R Q k) = MulOpposite.op (y R Q k) := flipHom_y R Q k
+
 /-- `QuiverHeckeAlgebra.flip` fixes every crossing generator `psi R Q r`. -/
 @[simp, grind =] theorem flip_psi {n : ℕ} (r : Fin (n - 1)) :
     flip R Q n (psi R Q r) = MulOpposite.op (psi R Q r) := flipHom_psi R Q r
@@ -942,11 +961,13 @@ private lemma singleVertex_e_eq_one {n : ℕ} (i : Fin n → I) :
   have hsum := sum_e R (0 : Matrix I I (MvPolynomial (Fin 2) R)) n
   rwa [Finset.sum_eq_single i (fun j _ hji ↦ absurd (Subsingleton.elim j i) hji)
     (fun hni ↦ absurd (Finset.mem_univ i) hni)] at hsum
+
 private lemma singleVertex_psi_sq {n : ℕ} (r : Fin (n - 1)) :
     psi R (0 : Matrix I I (MvPolynomial (Fin 2) R)) r *
       psi R (0 : Matrix I I (MvPolynomial (Fin 2) R)) r = 0 := by
   have h := psi_sq_mul_e R (0 : Matrix I I (MvPolynomial (Fin 2) R)) r (fun _ ↦ default)
   rwa [singleVertex_e_eq_one R I, mul_one, Matrix.zero_apply, map_zero, zero_mul] at h
+
 private lemma singleVertex_psi_braid_adj {n : ℕ} {r s : Fin (n - 1)}
     (h : (r : ℕ) + 1 = s ∨ (s : ℕ) + 1 = r) :
     psi R (0 : Matrix I I (MvPolynomial (Fin 2) R)) r *
@@ -975,6 +996,7 @@ private lemma singleVertex_psi_braid_adj {n : ℕ} {r s : Fin (n - 1)}
     have hs : s = QuiverHecke.braidLeftIdx u := Fin.ext rfl
     have hr : r = QuiverHecke.braidRightIdx u := Fin.ext hsr.symm
     rw [hr, hs]; exact hb u
+
 private lemma singleVertex_psi_braidWord {n : ℕ} (r s : Fin (n - 1)) :
     ((braidWord (CoxeterMatrix.A (n - 1)) r s).map
         (psi R (0 : Matrix I I (MvPolynomial (Fin 2) R)))).prod =
@@ -992,6 +1014,7 @@ private lemma singleVertex_psi_braidWord {n : ℕ} (r s : Fin (n - 1)) :
       rw [braidWord, coxeterMatrixA_eq_two hdist, braidWord, coxeterMatrixA_eq_two hdist.symm,
         prod_map_alternatingWord_two, prod_map_alternatingWord_two]
       exact psi_mul_psi_of_distant R (0 : Matrix I I (MvPolynomial (Fin 2) R)) hdist
+
 private noncomputable def nilHeckeToSingleVertexHom (n : ℕ) :
     NilHeckeAlgebra R n →ₐ[R] QuiverHeckeAlgebra R (0 : Matrix I I (MvPolynomial (Fin 2) R)) n :=
   NilHeckeAlgebra.lift
@@ -1028,6 +1051,7 @@ private noncomputable def nilHeckeToSingleVertexHom (n : ℕ) :
         ite_eq_right_iff.mpr fun hc ↦ absurd hc hk₁,
         ite_eq_right_iff.mpr fun hc ↦ absurd hc hk₂, hfix] at h
       rw [mul_neg, neg_mul, sub_eq_zero.mp h])
+
 private noncomputable def singleVertexToNilHeckeHom (n : ℕ) :
     QuiverHeckeAlgebra R (0 : Matrix I I (MvPolynomial (Fin 2) R)) n →ₐ[R] NilHeckeAlgebra R n :=
   lift (fun _ ↦ 1) (fun k ↦ -NilHeckeAlgebra.x R k) (fun r ↦ NilHeckeAlgebra.t R r)
@@ -1066,6 +1090,7 @@ private noncomputable def singleVertexToNilHeckeHom (n : ℕ) :
       rw [ite_eq_left_iff.mpr fun hc ↦ absurd hi hc, mul_one, QuiverHecke.braidDiffMatrix_apply,
         Matrix.zero_apply, map_zero, map_zero, zero_mul, sub_eq_zero]
       exact NilHeckeAlgebra.t_braid (Or.inr (by simp)))
+
 /-- Single-vertex `R`-algebra isomorphism `NilHeckeAlgebra R n ≃ₐ[R] QuiverHeckeAlgebra R 0 n`
 under `[Unique I]`, matching `x_k ↔ -y_k` and `t_r ↔ ψ_r`. -/
 noncomputable def nilHeckeAlgEquiv (n : ℕ) :

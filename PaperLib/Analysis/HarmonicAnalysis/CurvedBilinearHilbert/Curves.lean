@@ -78,21 +78,29 @@ def nonposInt : Set ℤ := {j : ℤ | j ≤ 0}
 
 @[simp, grind =] lemma mem_annulusI_iff {s : ℝ} :
     s ∈ annulusI ↔ (1 : ℝ) / 4 ≤ |s| ∧ |s| ≤ 4 := Iff.rfl
+
 @[simp, grind =] lemma mem_annulusIPos_iff {s : ℝ} :
     s ∈ annulusIPos ↔ (1 : ℝ) / 4 ≤ s ∧ s ≤ 4 := Iff.rfl
+
 @[simp, grind =] lemma mem_annulusINeg_iff {s : ℝ} :
     s ∈ annulusINeg ↔ -4 ≤ s ∧ s ≤ -(1 : ℝ) / 4 := Iff.rfl
+
 @[simp, grind =] lemma mem_annulusIOpen_iff {s : ℝ} :
     s ∈ annulusIOpen ↔ (-4 < s ∧ s < -(1 : ℝ) / 4) ∨ ((1 : ℝ) / 4 < s ∧ s < 4) := Iff.rfl
+
 @[simp, grind =] lemma mem_puncturedOriginNbhd_iff {δ t : ℝ} :
     t ∈ puncturedOriginNbhd δ ↔ (-δ < t ∧ t < δ) ∧ t ≠ 0 := Iff.rfl
+
 @[simp, grind =] lemma mem_puncturedInftyNbhd_iff {δ t : ℝ} :
     t ∈ puncturedInftyNbhd δ ↔ t < -δ ∨ δ < t := Iff.rfl
+
 @[simp, grind =] lemma mem_nonnegInt_iff {j : ℤ} : j ∈ nonnegInt ↔ 0 ≤ j := Iff.rfl
+
 @[simp, grind =] lemma mem_nonposInt_iff {j : ℤ} : j ∈ nonposInt ↔ j ≤ 0 := Iff.rfl
 
 lemma annulusIPos_subset_annulusI : annulusIPos ⊆ annulusI := fun s ⟨h1, h2⟩ ↦ by
   simp only [mem_annulusI_iff, abs_of_nonneg (by linarith : 0 ≤ s)]; exact ⟨h1, h2⟩
+
 lemma annulusINeg_subset_annulusI : annulusINeg ⊆ annulusI := fun s ⟨h1, h2⟩ ↦ by
   simp only [mem_annulusI_iff, abs_of_nonpos (by linarith : s ≤ 0)]
   exact ⟨by linarith, by linarith⟩
@@ -110,24 +118,37 @@ lemma isCompact_annulusI : IsCompact annulusI := by
   rw [annulusI_eq_union]; exact isCompact_Icc.union isCompact_Icc
 
 lemma isOpen_annulusIOpen : IsOpen annulusIOpen := isOpen_Ioo.union isOpen_Ioo
+
 lemma annulusIOpen_subset_annulusI : annulusIOpen ⊆ annulusI := fun _ h ↦
   h.elim (fun ⟨h1, h2⟩ ↦ annulusINeg_subset_annulusI ⟨h1.le, h2.le⟩)
     (fun ⟨h1, h2⟩ ↦ annulusIPos_subset_annulusI ⟨h1.le, h2.le⟩)
+
 lemma annulusI_mem_nhds {t : ℝ} (ht : t ∈ annulusIOpen) : annulusI ∈ 𝓝 t :=
   Filter.mem_of_superset (isOpen_annulusIOpen.mem_nhds ht) annulusIOpen_subset_annulusI
+
 lemma one_mem_annulusIOpen : (1 : ℝ) ∈ annulusIOpen := Or.inr ⟨by norm_num, by norm_num⟩
+
 lemma two_mem_annulusIOpen : (2 : ℝ) ∈ annulusIOpen := Or.inr ⟨by norm_num, by norm_num⟩
+
 lemma half_mem_annulusIOpen : ((1 : ℝ) / 2) ∈ annulusIOpen := Or.inr ⟨by norm_num, by norm_num⟩
+
 lemma one_mem_annulusI : (1 : ℝ) ∈ annulusI := annulusIOpen_subset_annulusI one_mem_annulusIOpen
+
 lemma two_mem_annulusI : (2 : ℝ) ∈ annulusI := annulusIOpen_subset_annulusI two_mem_annulusIOpen
+
 lemma half_mem_annulusI : ((1 : ℝ) / 2) ∈ annulusI :=
   annulusIOpen_subset_annulusI half_mem_annulusIOpen
+
 lemma annulusI_nonempty : annulusI.Nonempty := ⟨1, one_mem_annulusI⟩
+
 lemma ne_zero_of_mem_annulusI {s : ℝ} (hs : s ∈ annulusI) : s ≠ 0 := by
   rintro rfl; have := hs.1; norm_num at this
+
 lemma neg_mem_annulusI_iff {s : ℝ} : -s ∈ annulusI ↔ s ∈ annulusI := by simp [mem_annulusI_iff]
+
 lemma isOpen_puncturedOriginNbhd (δ : ℝ) : IsOpen (puncturedOriginNbhd δ) :=
   isOpen_Ioo.sdiff isClosed_singleton
+
 lemma isOpen_puncturedInftyNbhd (δ : ℝ) : IsOpen (puncturedInftyNbhd δ) :=
   isOpen_Iio.union isOpen_Ioi
 
@@ -422,10 +443,13 @@ variable {γ : ℝ → ℝ} (W : NonFlatOriginWitness γ)
 
 lemma contDiffOn_Q : ContDiffOn ℝ W.N W.Q annulusI :=
   fun t ht ↦ (W.contDiffAt_Q t ht).contDiffWithinAt
+
 lemma contDiffOn_QSeq (j : ℕ) : ContDiffOn ℝ W.N (W.QSeq j) annulusI :=
   fun t ht ↦ (W.contDiffAt_QSeq j t ht).contDiffWithinAt
+
 lemma contDiffOn_r : ContDiffOn ℝ (W.N - 1 : ℕ) W.r (deriv W.Q '' annulusI) :=
   fun s hs ↦ (W.contDiffAt_r s hs).contDiffWithinAt
+
 lemma contDiffOn_rSeq (j : ℕ) : ContDiffOn ℝ (W.N - 1 : ℕ) (W.rSeq j) (deriv W.Q '' annulusI) :=
   fun s hs ↦ (W.contDiffAt_rSeq j s hs).contDiffWithinAt
 
@@ -728,10 +752,13 @@ variable {γ : ℝ → ℝ} (W : NonFlatInftyWitness γ)
 
 lemma contDiffOn_Q : ContDiffOn ℝ W.N W.Q annulusI :=
   fun t ht ↦ (W.contDiffAt_Q t ht).contDiffWithinAt
+
 lemma contDiffOn_QSeq (k : ℕ) : ContDiffOn ℝ W.N (W.QSeq k) annulusI :=
   fun t ht ↦ (W.contDiffAt_QSeq k t ht).contDiffWithinAt
+
 lemma contDiffOn_r : ContDiffOn ℝ (W.N - 1 : ℕ) W.r (deriv W.Q '' annulusI) :=
   fun s hs ↦ (W.contDiffAt_r s hs).contDiffWithinAt
+
 lemma contDiffOn_rSeq (k : ℕ) : ContDiffOn ℝ (W.N - 1 : ℕ) (W.rSeq k) (deriv W.Q '' annulusI) :=
   fun s hs ↦ (W.contDiffAt_rSeq k s hs).contDiffWithinAt
 
@@ -837,12 +864,16 @@ def IsNonFlatCurveUpToConst (γ : ℝ → ℝ) : Prop :=
 
 lemma IsNonFlatCurve.continuousOn {γ : ℝ → ℝ} (hγ : IsNonFlatCurve γ) :
     ContinuousOn γ {0}ᶜ := hγ.1
+
 lemma IsNonFlatCurve.isNonFlatOrigin {γ : ℝ → ℝ} (hγ : IsNonFlatCurve γ) :
     IsNonFlatOrigin γ := hγ.2.1
+
 lemma IsNonFlatCurve.isNonFlatInfty {γ : ℝ → ℝ} (hγ : IsNonFlatCurve γ) :
     IsNonFlatInfty γ := hγ.2.2
+
 lemma IsNonFlatCurve.isNonFlatCurveUpToConst {γ : ℝ → ℝ} (hγ : IsNonFlatCurve γ) :
     IsNonFlatCurveUpToConst γ := ⟨γ, 0, hγ, by ext t; simp⟩
+
 lemma IsNonFlatCurve.add_const {γ : ℝ → ℝ} (hγ : IsNonFlatCurve γ) (c : ℝ) :
     IsNonFlatCurveUpToConst (fun t ↦ γ t + c) := ⟨γ, c, hγ, rfl⟩
 
@@ -908,13 +939,17 @@ theorem not_isNonFlatCurveUpToConst_id : ¬ IsNonFlatCurveUpToConst id := by
   exact not_isNonFlatOrigin_affine 1 (-c) hγ₀.isNonFlatOrigin
 
 private lemma deriv_sq_fun : deriv (fun t : ℝ ↦ t ^ 2) = fun t ↦ 2 * t := by ext t; simp
+
 private lemma deriv_sq_div_two : deriv (fun u : ℝ ↦ u ^ 2 / 2) = fun u ↦ u := by
   ext u; rw [deriv_div_const, deriv_sq_fun]; ring
+
 private lemma injOn_deriv_sq (S : Set ℝ) : Set.InjOn (deriv (fun s : ℝ ↦ s ^ 2)) S := by
   rw [deriv_sq_fun]; intro x _ y _ hxy; linarith
+
 private lemma asymptotic_Q_sq {s t : ℝ} (hs : s ≠ 0) :
     (s * t) ^ 2 / (s * deriv (fun u : ℝ ↦ u ^ 2) s) = t ^ 2 / 2 + 0 := by
   rw [deriv_sq_fun]; field_simp; ring
+
 private lemma dual_phase_lip_id {t₁ t₂ : ℝ} (hne : t₁ ≠ t₂) :
     (1 : ℝ) / 2 ≤ |t₁ * deriv (fun s : ℝ ↦ s) t₁ - t₂ * deriv (fun s : ℝ ↦ s) t₂| / |t₁ - t₂| := by
   rw [deriv_id'', mul_one, mul_one, div_self (abs_ne_zero.mpr (sub_ne_zero.mpr hne))]; norm_num
@@ -1053,11 +1088,14 @@ private noncomputable def nonFlatInftyWitnessSq : NonFlatInftyWitness (fun t ↦
 
 /-- The parabola $\gamma(t) = t^2$ belongs to $\mathcal{NF}_0$. -/
 theorem isNonFlatOrigin_sq : IsNonFlatOrigin (fun t ↦ t ^ 2) := ⟨nonFlatOriginWitnessSq⟩
+
 /-- The parabola $\gamma(t) = t^2$ belongs to $\mathcal{NF}_\infty$. -/
 theorem isNonFlatInfty_sq : IsNonFlatInfty (fun t ↦ t ^ 2) := ⟨nonFlatInftyWitnessSq⟩
+
 /-- The parabola $\gamma(t) = t^2$ belongs to $\mathcal{NF}$. -/
 theorem isNonFlatCurve_sq : IsNonFlatCurve (fun t ↦ t ^ 2) :=
   ⟨(continuous_pow 2).continuousOn, isNonFlatOrigin_sq, isNonFlatInfty_sq⟩
+
 /-- The parabola $\gamma(t) = t^2$ belongs to $\mathcal{NF}^C$. -/
 theorem isNonFlatCurveUpToConst_sq : IsNonFlatCurveUpToConst (fun t ↦ t ^ 2) :=
   isNonFlatCurve_sq.isNonFlatCurveUpToConst
@@ -1253,11 +1291,14 @@ private noncomputable def nonFlatInftyWitnessCube : NonFlatInftyWitness (fun t �
 
 /-- The cubic monomial $\gamma(t) = t^3$ belongs to $\mathcal{NF}_0$. -/
 theorem isNonFlatOrigin_cube : IsNonFlatOrigin (fun t ↦ t ^ 3) := ⟨nonFlatOriginWitnessCube⟩
+
 /-- The cubic monomial $\gamma(t) = t^3$ belongs to $\mathcal{NF}_\infty$. -/
 theorem isNonFlatInfty_cube : IsNonFlatInfty (fun t ↦ t ^ 3) := ⟨nonFlatInftyWitnessCube⟩
+
 /-- The cubic monomial $\gamma(t) = t^3$ belongs to $\mathcal{NF}$. -/
 theorem isNonFlatCurve_cube : IsNonFlatCurve (fun t ↦ t ^ 3) :=
   ⟨(continuous_pow 3).continuousOn, isNonFlatOrigin_cube, isNonFlatInfty_cube⟩
+
 /-- The cubic monomial $\gamma(t) = t^3$ belongs to $\mathcal{NF}^C$. -/
 theorem isNonFlatCurveUpToConst_cube : IsNonFlatCurveUpToConst (fun t ↦ t ^ 3) :=
   isNonFlatCurve_cube.isNonFlatCurveUpToConst

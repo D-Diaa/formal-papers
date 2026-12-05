@@ -115,23 +115,33 @@ private structure TrivialWeightedPlane where
   snd : TrivialRat
 
 private instance instZeroTrivialWeightedPlane : Zero TrivialWeightedPlane := ⟨⟨0, 0⟩⟩
+
 private instance instAddTrivialWeightedPlane : Add TrivialWeightedPlane :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 private instance instNegTrivialWeightedPlane : Neg TrivialWeightedPlane :=
   ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 private instance instSubTrivialWeightedPlane : Sub TrivialWeightedPlane :=
   ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
 
 private lemma trivialWeightedPlane_zero_fst : (0 : TrivialWeightedPlane).fst = 0 := rfl
+
 private lemma trivialWeightedPlane_zero_snd : (0 : TrivialWeightedPlane).snd = 0 := rfl
+
 private lemma trivialWeightedPlane_add_fst (x y : TrivialWeightedPlane) :
     (x + y).fst = x.fst + y.fst := rfl
+
 private lemma trivialWeightedPlane_add_snd (x y : TrivialWeightedPlane) :
     (x + y).snd = x.snd + y.snd := rfl
+
 private lemma trivialWeightedPlane_neg_fst (x : TrivialWeightedPlane) : (-x).fst = -x.fst := rfl
+
 private lemma trivialWeightedPlane_neg_snd (x : TrivialWeightedPlane) : (-x).snd = -x.snd := rfl
+
 private lemma trivialWeightedPlane_sub_fst (x y : TrivialWeightedPlane) :
     (x - y).fst = x.fst - y.fst := rfl
+
 private lemma trivialWeightedPlane_sub_snd (x y : TrivialWeightedPlane) :
     (x - y).snd = x.snd - y.snd := rfl
 
@@ -162,6 +172,7 @@ private instance instSMulTrivialWeightedPlane : SMul TrivialRat TrivialWeightedP
 
 private lemma trivialWeightedPlane_smul_fst (c : TrivialRat) (x : TrivialWeightedPlane) :
     (c • x).fst = c * x.fst := rfl
+
 private lemma trivialWeightedPlane_smul_snd (c : TrivialRat) (x : TrivialWeightedPlane) :
     (c • x).snd = c * x.snd := rfl
 

@@ -324,25 +324,31 @@ variable {F : P → ℝ → E → E} {S : Set P} {Ω M_exit : Set E}
 /-- Openness of `Ω`. -/
 theorem IsParamStrictIsolatingBlock.isOpen (h : IsParamStrictIsolatingBlock F S Ω M_exit) :
     IsOpen Ω := h.1.1
+
 /-- Boundedness of `Ω`. -/
 theorem IsParamStrictIsolatingBlock.isBounded (h : IsParamStrictIsolatingBlock F S Ω M_exit) :
     Bornology.IsBounded Ω := h.1.2.1
+
 /-- Closedness of `M_exit`. -/
 theorem IsParamStrictIsolatingBlock.isClosed_exit (h : IsParamStrictIsolatingBlock F S Ω M_exit) :
     IsClosed M_exit := h.1.2.2.1
+
 /-- Inclusion `M_exit ⊆ frontier Ω`. -/
 theorem IsParamStrictIsolatingBlock.exit_subset_frontier
     (h : IsParamStrictIsolatingBlock F S Ω M_exit) : M_exit ⊆ frontier Ω := h.1.2.2.2
+
 /-- Strict forward egress on `M_exit`. -/
 theorem IsParamStrictIsolatingBlock.strict_egress (h : IsParamStrictIsolatingBlock F S Ω M_exit)
     {p : P} (hp : p ∈ S) {x : E} (hx : x ∈ M_exit) (t₀ : ℝ) :
     ∃ ε > 0, ∀ s ∈ Set.Ioo 0 ε, nonautFlowGlobal (F p) t₀ x (t₀ + s) ∉ closure Ω :=
   h.2.1 p hp x hx t₀
+
 /-- Backward non-tangency on `frontier Ω \ M_exit`. -/
 theorem IsParamStrictIsolatingBlock.backward_nonTangency
     (h : IsParamStrictIsolatingBlock F S Ω M_exit) {p : P} (hp : p ∈ S) {x : E} (hx : x ∈ closure Ω)
     {t : ℝ} (ht : 0 < t) (hstay : ∀ s ∈ Set.Icc 0 t, nonautFlowGlobal (F p) 0 x s ∈ closure Ω) :
     nonautFlowGlobal (F p) 0 x t ∉ frontier Ω \ M_exit := h.2.2.1 p hp x hx t ht hstay
+
 /-- Initial ingress stability on `closure Ω \ M_exit`. -/
 theorem IsParamStrictIsolatingBlock.ingress_stability
     (h : IsParamStrictIsolatingBlock F S Ω M_exit) {p₀ : P} (hp₀ : p₀ ∈ S)

@@ -161,6 +161,7 @@ private def pow3Pair {R : Type*} [CommRing R] (x y : R) : ℕ → R × R
     (x * p.1 + 3 * y * p.2, y * p.1 + x * p.2)
 
 private def pow3X {R : Type*} [CommRing R] (e : ℕ) (x y : R) : R := (pow3Pair x y e).1
+
 private def pow3Y {R : Type*} [CommRing R] (e : ℕ) (x y : R) : R := (pow3Pair x y e).2
 
 private lemma map_pow3Pair {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)

@@ -524,15 +524,20 @@ namespace MaximalSubgroupConjClasses
 /-- Canonical projection from maximal subgroups to their conjugacy classes. -/
 def mk (M : {M : Subgroup G // IsCoatom M}) : MaximalSubgroupConjClasses G :=
   Quotient.mk (maximalSubgroupConjSetoid G) M
+
 theorem mk_def (M : {M : Subgroup G // IsCoatom M}) :
     mk M = Quotient.mk (maximalSubgroupConjSetoid G) M := rfl
+
 @[simp, grind =]
 theorem mk_eq_mk_iff {M₁ M₂ : {M : Subgroup G // IsCoatom M}} :
     mk M₁ = mk M₂ ↔ ∃ g : G, ConjAct.toConjAct g • M₁.1 = M₂.1 := Quotient.eq'
+
 /-- The quotient projection `MaximalSubgroupConjClasses.mk` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk (G := G)) := Quotient.mk_surjective
+
 instance instFinite [Finite G] : Finite (MaximalSubgroupConjClasses G) :=
   Finite.of_surjective mk mk_surjective
+
 /-- For finite `G`, the number of conjugacy classes of maximal subgroups is at most the number of
 maximal subgroups. -/
 theorem natCard_le [Finite G] :
@@ -574,9 +579,11 @@ section CountingBoundPredicates
 /-- **Wall's bound predicate** for `G`: `G` is finite and `|{M ≤ G | M maximal}| < |G|`. -/
 def SatisfiesWallBound (G : Type*) [Group G] : Prop :=
   Finite G ∧ Nat.card {M : Subgroup G // IsCoatom M} < Nat.card G
+
 theorem satisfiesWallBound_def (G : Type*) [Group G] :
     SatisfiesWallBound G =
       (Finite G ∧ Nat.card {M : Subgroup G // IsCoatom M} < Nat.card G) := rfl
+
 @[simp, grind =] theorem satisfiesWallBound_iff (G : Type*) [Group G] :
     SatisfiesWallBound G ↔
       Finite G ∧ Nat.card {M : Subgroup G // IsCoatom M} < Nat.card G := Iff.rfl
@@ -585,9 +592,11 @@ theorem satisfiesWallBound_def (G : Type*) [Group G] :
 `|{M maximal | H < M}| < [G : H]`. -/
 def SatisfiesRelativeWallBound {G : Type*} [Group G] (H : Subgroup G) : Prop :=
   Finite G ∧ Nat.card {M : Subgroup G // IsCoatom M ∧ H < M} < H.index
+
 theorem satisfiesRelativeWallBound_def {G : Type*} [Group G] (H : Subgroup G) :
     SatisfiesRelativeWallBound H =
       (Finite G ∧ Nat.card {M : Subgroup G // IsCoatom M ∧ H < M} < H.index) := rfl
+
 @[simp, grind =] theorem satisfiesRelativeWallBound_iff {G : Type*} [Group G]
     (H : Subgroup G) :
     SatisfiesRelativeWallBound H ↔
@@ -597,9 +606,11 @@ theorem satisfiesRelativeWallBound_def {G : Type*} [Group G] (H : Subgroup G) :
 `|{M maximal | H ≤ M}| < [G : H]`. -/
 def SatisfiesStrongRelativeWallBound {G : Type*} [Group G] (H : Subgroup G) : Prop :=
   Finite G ∧ Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M} < H.index
+
 theorem satisfiesStrongRelativeWallBound_def {G : Type*} [Group G] (H : Subgroup G) :
     SatisfiesStrongRelativeWallBound H =
       (Finite G ∧ Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M} < H.index) := rfl
+
 @[simp, grind =] theorem satisfiesStrongRelativeWallBound_iff {G : Type*} [Group G]
     (H : Subgroup G) :
     SatisfiesStrongRelativeWallBound H ↔
@@ -650,9 +661,11 @@ theorem satisfiesStrongRelativeWallBound_of_isCoatom {G : Type*} [Group G] [Fini
 `|MaximalSubgroupConjClasses G| ≤ |ConjClasses G|`. -/
 def SatisfiesAschbacherGuralnickBound (G : Type*) [Group G] : Prop :=
   Finite G ∧ Nat.card (MaximalSubgroupConjClasses G) ≤ Nat.card (ConjClasses G)
+
 theorem satisfiesAschbacherGuralnickBound_def (G : Type*) [Group G] :
     SatisfiesAschbacherGuralnickBound G =
       (Finite G ∧ Nat.card (MaximalSubgroupConjClasses G) ≤ Nat.card (ConjClasses G)) := rfl
+
 @[simp, grind =] theorem satisfiesAschbacherGuralnickBound_iff (G : Type*) [Group G] :
     SatisfiesAschbacherGuralnickBound G ↔
       Finite G ∧ Nat.card (MaximalSubgroupConjClasses G) ≤ Nat.card (ConjClasses G) := Iff.rfl
@@ -661,9 +674,11 @@ theorem satisfiesAschbacherGuralnickBound_def (G : Type*) [Group G] :
 `|MaximalSubgroupConjClasses G| < |ConjClasses G|`. -/
 def SatisfiesStrictAschbacherGuralnickBound (G : Type*) [Group G] : Prop :=
   Finite G ∧ Nat.card (MaximalSubgroupConjClasses G) < Nat.card (ConjClasses G)
+
 theorem satisfiesStrictAschbacherGuralnickBound_def (G : Type*) [Group G] :
     SatisfiesStrictAschbacherGuralnickBound G =
       (Finite G ∧ Nat.card (MaximalSubgroupConjClasses G) < Nat.card (ConjClasses G)) := rfl
+
 @[simp, grind =] theorem satisfiesStrictAschbacherGuralnickBound_iff (G : Type*) [Group G] :
     SatisfiesStrictAschbacherGuralnickBound G ↔
       Finite G ∧ Nat.card (MaximalSubgroupConjClasses G) < Nat.card (ConjClasses G) := Iff.rfl

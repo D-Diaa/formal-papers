@@ -61,26 +61,34 @@ def IsLeastPosPeriod (T : ℝ) (w : ℝ → ℝ) : Prop :=
 theorem isLeastPosPeriod_def (T : ℝ) (w : ℝ → ℝ) :
     IsLeastPosPeriod T w =
       (0 < T ∧ Function.Periodic w T ∧ ∀ P : ℝ, 0 < P → Function.Periodic w P → T ≤ P) := rfl
+
 @[grind =] theorem isLeastPosPeriod_iff (T : ℝ) (w : ℝ → ℝ) :
     IsLeastPosPeriod T w ↔
       0 < T ∧ Function.Periodic w T ∧ ∀ P : ℝ, 0 < P → Function.Periodic w P → T ≤ P := Iff.rfl
+
 theorem IsLeastPosPeriod.pos {T : ℝ} {w : ℝ → ℝ} (h : IsLeastPosPeriod T w) : 0 < T := h.1
+
 theorem IsLeastPosPeriod.periodic {T : ℝ} {w : ℝ → ℝ} (h : IsLeastPosPeriod T w) :
     Function.Periodic w T := h.2.1
+
 theorem IsLeastPosPeriod.le_of_periodic {T P : ℝ} {w : ℝ → ℝ} (h : IsLeastPosPeriod T w)
     (hP : 0 < P) (hper : Function.Periodic w P) : T ≤ P := h.2.2 P hP hper
+
 theorem IsLeastPosPeriod.exists_ne {T : ℝ} {w : ℝ → ℝ} (h : IsLeastPosPeriod T w) :
     ∃ t₁ t₂ : ℝ, w t₁ ≠ w t₂ := by
   by_contra hconst; push Not at hconst
   linarith [h.le_of_periodic (half_pos h.pos) (fun t ↦ hconst (t + T / 2) t), h.pos]
+
 theorem IsLeastPosPeriod.eq_of_isLeastPosPeriod {T₁ T₂ : ℝ} {w : ℝ → ℝ}
     (h₁ : IsLeastPosPeriod T₁ w) (h₂ : IsLeastPosPeriod T₂ w) : T₁ = T₂ :=
   le_antisymm (h₁.le_of_periodic h₂.pos h₂.periodic) (h₂.le_of_periodic h₁.pos h₁.periodic)
+
 theorem IsLeastPosPeriod.shift {T : ℝ} {w : ℝ → ℝ} (h : IsLeastPosPeriod T w) (τ : ℝ) :
     IsLeastPosPeriod T (fun t ↦ w (t + τ)) := by
   refine ⟨h.pos, fun t ↦ by simpa [add_assoc, add_comm τ] using h.periodic (t + τ),
     fun P hP hp ↦ h.le_of_periodic hP fun t ↦ ?_⟩
   simpa [add_assoc, sub_add_cancel] using hp (t - τ)
+
 theorem IsLeastPosPeriod.neg {T : ℝ} {w : ℝ → ℝ} (h : IsLeastPosPeriod T w) :
     IsLeastPosPeriod T (fun t ↦ -w t) :=
   ⟨h.pos, fun t ↦ by simp [h.periodic t],

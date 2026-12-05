@@ -62,6 +62,7 @@ private lemma natCard_subtype_finset_eq_card_filter {α : Type*} (C : Finset α)
 `p : P` lies on `α` blocks in `C`. -/
 def IsResolutionClass (P : Type*) {L : Type*} [Membership P L] (C : Finset L) (α : ℕ) : Prop :=
   C.Nonempty ∧ 0 < α ∧ ∀ p : P, Nat.card {l : C // p ∈ l.1} = α
+
 /-- Definitional expansion of `Configuration.IsResolutionClass`. -/
 lemma isResolutionClass_def (P : Type*) {L : Type*} [Membership P L] (C : Finset L) (α : ℕ) :
     IsResolutionClass P C α = (C.Nonempty ∧ 0 < α ∧ ∀ p : P, Nat.card {l : C // p ∈ l.1} = α) :=
@@ -72,6 +73,7 @@ an `α`-resolution class for some `α : ℕ`. -/
 def IsResolution (P : Type*) {L : Type*} [Fintype L] [DecidableEq L] [Membership P L]
     (R : Finpartition (Finset.univ : Finset L)) : Prop :=
   ∀ C ∈ R.parts, ∃ α : ℕ, IsResolutionClass P C α
+
 /-- Definitional expansion of `Configuration.IsResolution`. -/
 lemma isResolution_def (P : Type*) {L : Type*} [Fintype L] [DecidableEq L] [Membership P L]
     (R : Finpartition (Finset.univ : Finset L)) :
@@ -82,6 +84,7 @@ is an `α`-resolution class. -/
 def IsAlphaResolution (P : Type*) {L : Type*} [Fintype L] [DecidableEq L] [Membership P L]
     (R : Finpartition (Finset.univ : Finset L)) (α : ℕ) : Prop :=
   ∀ C ∈ R.parts, IsResolutionClass P C α
+
 /-- Definitional expansion of `Configuration.IsAlphaResolution`. -/
 lemma isAlphaResolution_def (P : Type*) {L : Type*} [Fintype L] [DecidableEq L] [Membership P L]
     (R : Finpartition (Finset.univ : Finset L)) (α : ℕ) :
@@ -90,10 +93,12 @@ lemma isAlphaResolution_def (P : Type*) {L : Type*} [Fintype L] [DecidableEq L] 
 /-- A configuration `(P, L)` is *`α`-resolvable* if it admits an `α`-resolution. -/
 def IsAlphaResolvable (P L : Type*) [Fintype L] [DecidableEq L] [Membership P L] (α : ℕ) :
     Prop := ∃ R : Finpartition (Finset.univ : Finset L), IsAlphaResolution P R α
+
 /-- Definitional expansion of `Configuration.IsAlphaResolvable`. -/
 lemma isAlphaResolvable_def (P L : Type*) [Fintype L] [DecidableEq L] [Membership P L] (α : ℕ) :
     IsAlphaResolvable P L α =
       ∃ R : Finpartition (Finset.univ : Finset L), IsAlphaResolution P R α := by rfl
+
 /-- Logical characterization of `Configuration.IsAlphaResolvable`. -/
 lemma isAlphaResolvable_iff (P L : Type*) [Fintype L] [DecidableEq L] [Membership P L] (α : ℕ) :
     IsAlphaResolvable P L α ↔
@@ -102,9 +107,11 @@ lemma isAlphaResolvable_iff (P L : Type*) [Fintype L] [DecidableEq L] [Membershi
 /-- A configuration `(P, L)` is *resolvable* if it is `1`-resolvable. -/
 def IsResolvable (P L : Type*) [Fintype L] [DecidableEq L] [Membership P L] : Prop :=
   IsAlphaResolvable P L 1
+
 /-- Definitional expansion of `Configuration.IsResolvable`. -/
 lemma isResolvable_def (P L : Type*) [Fintype L] [DecidableEq L] [Membership P L] :
     IsResolvable P L = IsAlphaResolvable P L 1 := by rfl
+
 /-- Logical characterization of `Configuration.IsResolvable`. -/
 lemma isResolvable_iff (P L : Type*) [Fintype L] [DecidableEq L] [Membership P L] :
     IsResolvable P L ↔ IsAlphaResolvable P L 1 := by exact Iff.rfl
@@ -112,9 +119,11 @@ lemma isResolvable_iff (P L : Type*) [Fintype L] [DecidableEq L] [Membership P L
 /-- A configuration `(P, L)` *has a resolution* if it admits some resolution. -/
 def HasResolution (P L : Type*) [Fintype L] [DecidableEq L] [Membership P L] : Prop :=
   ∃ R : Finpartition (Finset.univ : Finset L), IsResolution P R
+
 /-- Definitional expansion of `Configuration.HasResolution`. -/
 lemma hasResolution_def (P L : Type*) [Fintype L] [DecidableEq L] [Membership P L] :
     HasResolution P L = ∃ R : Finpartition (Finset.univ : Finset L), IsResolution P R := by rfl
+
 /-- Logical characterization of `Configuration.HasResolution`. -/
 lemma hasResolution_iff (P L : Type*) [Fintype L] [DecidableEq L] [Membership P L] :
     HasResolution P L ↔ ∃ R : Finpartition (Finset.univ : Finset L), IsResolution P R :=
@@ -127,6 +136,7 @@ variable {P L : Type*} [Membership P L]
 @[simp, grind =] lemma isResolutionClass_iff {C : Finset L} {α : ℕ} :
     IsResolutionClass P C α ↔ C.Nonempty ∧ 0 < α ∧ ∀ p : P, Nat.card {l : C // p ∈ l.1} = α :=
   by exact Iff.rfl
+
 /-- Filter-cardinality characterization of `Configuration.IsResolutionClass`. -/
 lemma isResolutionClass_iff_filter [∀ p : P, DecidablePred (p ∈ · : L → Prop)]
     {C : Finset L} {α : ℕ} :
@@ -134,15 +144,19 @@ lemma isResolutionClass_iff_filter [∀ p : P, DecidablePred (p ∈ · : L → P
   rw [isResolutionClass_iff]
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ forall_congr' fun p ↦ ?_
   rw [← natCard_subtype_finset_eq_card_filter C (p ∈ ·)]
+
 /-- Every `α`-resolution class is nonempty. -/
 lemma IsResolutionClass.nonempty {C : Finset L} {α : ℕ} (hC : IsResolutionClass P C α) :
     C.Nonempty := hC.1
+
 /-- The replication index `α` of a resolution class is positive. -/
 lemma IsResolutionClass.alpha_pos {C : Finset L} {α : ℕ} (hC : IsResolutionClass P C α) :
     0 < α := hC.2.1
+
 /-- Every point lies on `α` blocks of an `α`-resolution class `C`. -/
 lemma IsResolutionClass.card_eq {C : Finset L} {α : ℕ} (hC : IsResolutionClass P C α) (p : P) :
     Nat.card {l : C // p ∈ l.1} = α := hC.2.2 p
+
 /-- Filter-cardinality form of `IsResolutionClass.card_eq`. -/
 lemma IsResolutionClass.card_filter_eq {C : Finset L} {α : ℕ} (hC : IsResolutionClass P C α)
     (p : P) [DecidablePred (p ∈ · : L → Prop)] : (C.filter (p ∈ ·)).card = α := by
@@ -153,6 +167,7 @@ variable [Fintype L] [DecidableEq L]
 /-- Logical characterization of `Configuration.IsResolution`. -/
 lemma isResolution_iff {R : Finpartition (Finset.univ : Finset L)} :
     IsResolution P R ↔ ∀ C ∈ R.parts, ∃ α : ℕ, IsResolutionClass P C α := by exact Iff.rfl
+
 /-- Every part `C ∈ R.parts` of a resolution admits an index `α` with `IsResolutionClass P C α`. -/
 lemma IsResolution.exists_isResolutionClass {R : Finpartition (Finset.univ : Finset L)}
     (hR : IsResolution P R) {C : Finset L} (hC : C ∈ R.parts) :
@@ -161,13 +176,16 @@ lemma IsResolution.exists_isResolutionClass {R : Finpartition (Finset.univ : Fin
 /-- Logical characterization of `Configuration.IsAlphaResolution`. -/
 lemma isAlphaResolution_iff {R : Finpartition (Finset.univ : Finset L)} {α : ℕ} :
     IsAlphaResolution P R α ↔ ∀ C ∈ R.parts, IsResolutionClass P C α := by exact Iff.rfl
+
 /-- Every part of an `α`-resolution is an `α`-resolution class. -/
 lemma IsAlphaResolution.isResolutionClass {R : Finpartition (Finset.univ : Finset L)} {α : ℕ}
     (hR : IsAlphaResolution P R α) {C : Finset L} (hC : C ∈ R.parts) :
     IsResolutionClass P C α := hR C hC
+
 /-- Every `α`-resolution is a resolution. -/
 lemma IsAlphaResolution.isResolution {R : Finpartition (Finset.univ : Finset L)} {α : ℕ}
     (hR : IsAlphaResolution P R α) : IsResolution P R := fun C hC ↦ ⟨α, hR C hC⟩
+
 /-- If `Nonempty L` and `R` is an `α`-resolution, then `0 < α`. -/
 lemma IsAlphaResolution.alpha_pos [Nonempty L] {R : Finpartition (Finset.univ : Finset L)}
     {α : ℕ} (hR : IsAlphaResolution P R α) : 0 < α :=
@@ -176,9 +194,11 @@ lemma IsAlphaResolution.alpha_pos [Nonempty L] {R : Finpartition (Finset.univ : 
 /-- Every `α`-resolvable configuration has a resolution. -/
 lemma IsAlphaResolvable.hasResolution {α : ℕ} (h : IsAlphaResolvable P L α) : HasResolution P L :=
   let ⟨R, hR⟩ := h; ⟨R, hR.isResolution⟩
+
 /-- Every resolvable configuration has a resolution. -/
 lemma IsResolvable.hasResolution (h : IsResolvable P L) : HasResolution P L :=
   IsAlphaResolvable.hasResolution h
+
 /-- If `Nonempty L` and `(P, L)` is `α`-resolvable, then `0 < α`. -/
 lemma IsAlphaResolvable.alpha_pos [Nonempty L] {α : ℕ} (h : IsAlphaResolvable P L α) : 0 < α :=
   let ⟨_, hR⟩ := h; hR.alpha_pos
@@ -195,9 +215,11 @@ def lineFinsetOrderIso (e : Iso P₁ L₁ P₂ L₂) : Finset L₁ ≃o Finset L
   left_inv C := by ext l; simp
   right_inv D := by ext l; simp
   map_rel_iff' := Finset.map_subset_map
+
 /-- Evaluation of `Configuration.Iso.lineFinsetOrderIso` on `C : Finset L₁`. -/
 @[simp, grind =] lemma lineFinsetOrderIso_apply (e : Iso P₁ L₁ P₂ L₂) (C : Finset L₁) :
     e.lineFinsetOrderIso C = C.map e.lineEquiv.toEmbedding := by rfl
+
 /-- Evaluation of `Configuration.Iso.lineFinsetOrderIso.symm` on `D : Finset L₂`. -/
 @[simp, grind =] lemma lineFinsetOrderIso_symm_apply (e : Iso P₁ L₁ P₂ L₂) (D : Finset L₂) :
     e.lineFinsetOrderIso.symm D = D.map e.lineEquiv.symm.toEmbedding := by rfl
@@ -218,6 +240,7 @@ lemma isResolutionClass_map_iff (e : Iso P₁ L₁ P₂ L₂) {C : Finset L₁} 
       fun l ↦ Subtype.ext (Subtype.ext (e.lineEquiv.symm_apply_apply l.1.1))⟩
   refine ⟨fun h p₁ ↦ (heq p₁).symm.trans (h (e.pointEquiv p₁)), fun h p₂ ↦ ?_⟩
   obtain ⟨p₁, rfl⟩ := e.pointEquiv.surjective p₂; exact (heq p₁).trans (h p₁)
+
 /-- Forward-direction alias for `Configuration.Iso.isResolutionClass_map_iff`. -/
 lemma isResolutionClass_iff (e : Iso P₁ L₁ P₂ L₂) {C : Finset L₁} {α : ℕ} :
     IsResolutionClass P₁ C α ↔ IsResolutionClass P₂ (C.map e.lineEquiv.toEmbedding) α :=
@@ -234,6 +257,7 @@ def mapFinpartition (e : Iso P₁ L₁ P₂ L₂) (R : Finpartition (Finset.univ
     simp only [lineFinsetOrderIso_apply, Finset.mem_map, Finset.mem_univ,
       Function.Embedding.coeFn_mk, true_and, iff_true]
     exact ⟨e.lineEquiv.symm l, e.lineEquiv.apply_symm_apply l⟩
+
 /-- Parts of `e.mapFinpartition R` are images under `e.lineFinsetOrderIso.toOrderEmbedding`. -/
 @[simp, grind =]
 lemma parts_mapFinpartition (e : Iso P₁ L₁ P₂ L₂) (R : Finpartition (Finset.univ : Finset L₁)) :
@@ -261,32 +285,38 @@ lemma parts_mapFinpartition (e : Iso P₁ L₁ P₂ L₂) (R : Finpartition (Fin
       ext l
       simp
     rwa [heq]
+
 private lemma mem_parts_mapFinpartition_iff (e : Iso P₁ L₁ P₂ L₂)
     (R : Finpartition (Finset.univ : Finset L₁)) {D : Finset L₂} :
     D ∈ (e.mapFinpartition R).parts ↔ ∃ C ∈ R.parts, C.map e.lineEquiv.toEmbedding = D := by
   rw [parts_mapFinpartition, Finset.mem_map]
   exact exists_congr fun C ↦ and_congr_right fun _ ↦ by
     change e.lineFinsetOrderIso C = D ↔ _; rw [lineFinsetOrderIso_apply]
+
 /-- Resolutions are preserved and reflected under `Configuration.Iso.mapFinpartition`. -/
 lemma isResolution_iff (e : Iso P₁ L₁ P₂ L₂) (R : Finpartition (Finset.univ : Finset L₁)) :
     IsResolution P₁ R ↔ IsResolution P₂ (e.mapFinpartition R) := by
   simp only [Configuration.isResolution_iff, mem_parts_mapFinpartition_iff,
     forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
   exact forall₂_congr fun C _ ↦ exists_congr fun α ↦ e.isResolutionClass_iff
+
 /-- `α`-resolutions are preserved and reflected under `Configuration.Iso.mapFinpartition`. -/
 lemma isAlphaResolution_iff (e : Iso P₁ L₁ P₂ L₂) (R : Finpartition (Finset.univ : Finset L₁))
     (α : ℕ) : IsAlphaResolution P₁ R α ↔ IsAlphaResolution P₂ (e.mapFinpartition R) α := by
   simp only [Configuration.isAlphaResolution_iff, mem_parts_mapFinpartition_iff,
     forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
   exact forall₂_congr fun C _ ↦ e.isResolutionClass_iff
+
 /-- `α`-resolvability is invariant under incidence isomorphism. -/
 lemma isAlphaResolvable_iff (e : Iso P₁ L₁ P₂ L₂) (α : ℕ) :
     IsAlphaResolvable P₁ L₁ α ↔ IsAlphaResolvable P₂ L₂ α :=
   ⟨fun ⟨R, hR⟩ ↦ ⟨e.mapFinpartition R, (e.isAlphaResolution_iff R α).mp hR⟩,
    fun ⟨R, hR⟩ ↦ ⟨e.symm.mapFinpartition R, (e.symm.isAlphaResolution_iff R α).mp hR⟩⟩
+
 /-- Resolvability is invariant under incidence isomorphism. -/
 lemma isResolvable_iff (e : Iso P₁ L₁ P₂ L₂) : IsResolvable P₁ L₁ ↔ IsResolvable P₂ L₂ :=
   e.isAlphaResolvable_iff 1
+
 /-- Existence of a resolution is invariant under incidence isomorphism. -/
 lemma hasResolution_iff (e : Iso P₁ L₁ P₂ L₂) : HasResolution P₁ L₁ ↔ HasResolution P₂ L₂ :=
   ⟨fun ⟨R, hR⟩ ↦ ⟨e.mapFinpartition R, (e.isResolution_iff R).mp hR⟩,
@@ -315,6 +345,7 @@ lemma sum_natCard_parts_eq_lineCount [Fintype L] [DecidableEq L]
 theorem IsResolution.sum_card_parts_eq [Fintype L] [DecidableEq L]
     {R : Finpartition (Finset.univ : Finset L)} (_hR : IsResolution P R) :
     ∑ C ∈ R.parts, C.card = Fintype.card L := R.sum_card_parts.trans Finset.card_univ
+
 /-- For any resolution `R` with class indices `αFn`, `∑ C ∈ R.parts, αFn C = lineCount L p`. -/
 theorem IsResolution.sum_alpha_eq_lineCount [Fintype L] [DecidableEq L]
     {R : Finpartition (Finset.univ : Finset L)} {αFn : Finset L → ℕ}
@@ -322,6 +353,7 @@ theorem IsResolution.sum_alpha_eq_lineCount [Fintype L] [DecidableEq L]
     ∑ C ∈ R.parts, αFn C = lineCount L p := by
   rw [← sum_natCard_parts_eq_lineCount R p]
   exact Finset.sum_congr rfl fun C hC ↦ ((hR C hC).card_eq p).symm
+
 /-- For an `r`-point-regular configuration with resolution `R` and indices `αFn`,
 `∑ C ∈ R.parts, αFn C = r`. -/
 theorem IsResolution.sum_alpha_eq_of_isPointRegular [Fintype L] [DecidableEq L] {r : ℕ}
@@ -330,6 +362,7 @@ theorem IsResolution.sum_alpha_eq_of_isPointRegular [Fintype L] [DecidableEq L] 
     ∑ C ∈ R.parts, αFn C = r :=
   let ⟨p⟩ := ‹Nonempty P›
   (IsResolution.sum_alpha_eq_lineCount hR p).trans (IsPointRegular.lineCount_eq p)
+
 /-- Every configuration admitting a resolution is `r`-point-regular. -/
 theorem IsResolution.exists_isPointRegular [Fintype L] [DecidableEq L]
     {R : Finpartition (Finset.univ : Finset L)} (hR : IsResolution P R) :
@@ -340,17 +373,20 @@ theorem IsResolution.exists_isPointRegular [Fintype L] [DecidableEq L]
     simpa [αFn, hC] using (hR C hC).choose_spec
   exact ⟨∑ C ∈ R.parts, αFn C, ⟨fun _ ↦ inferInstance, fun p ↦
     (IsResolution.sum_alpha_eq_lineCount hα p).symm⟩⟩
+
 /-- In an `α`-resolution `R`, every point `p : P` has `lineCount L p = R.parts.card * α`. -/
 theorem IsAlphaResolution.lineCount_eq [Fintype L] [DecidableEq L]
     {R : Finpartition (Finset.univ : Finset L)} {α : ℕ} (hR : IsAlphaResolution P R α) (p : P) :
     lineCount L p = R.parts.card * α := by
   rw [← IsResolution.sum_alpha_eq_lineCount (αFn := fun _ ↦ α) hR p,
     Finset.sum_const, smul_eq_mul]
+
 /-- Every configuration with an `α`-resolution `R` is `(R.parts.card * α)`-point-regular. -/
 theorem IsAlphaResolution.isPointRegular [Fintype L] [DecidableEq L]
     {R : Finpartition (Finset.univ : Finset L)} {α : ℕ} (hR : IsAlphaResolution P R α) :
     IsPointRegular P L (R.parts.card * α) where
   finite_linesThrough _ := inferInstance; lineCount_eq p := hR.lineCount_eq p
+
 /-- In an `r`-point-regular configuration on `[Nonempty P]` with an `α`-resolution `R`,
 `R.parts.card * α = r`. -/
 theorem IsAlphaResolution.card_parts_mul_alpha_eq [Fintype L] [DecidableEq L] {r α : ℕ}
@@ -395,28 +431,33 @@ theorem IsResolutionClass.div_gcd_dvd_alpha [Fintype P] {k α : ℕ}
     [IsLineRegular P L k] (hk : 0 < k) {C : Finset L} (hC : IsResolutionClass P C α) :
     k / Nat.gcd (Fintype.card P) k ∣ α :=
   (div_gcd_coprime_mul_eq hk hC.card_mul_eq_card_mul_alpha).1
+
 /-- Lower bound `k / Nat.gcd (Fintype.card P) k ≤ α` for every `α`-resolution class `C`. -/
 theorem IsResolutionClass.div_gcd_le_alpha [Fintype P] {k α : ℕ}
     [IsLineRegular P L k] (hk : 0 < k) {C : Finset L} (hC : IsResolutionClass P C α) :
     k / Nat.gcd (Fintype.card P) k ≤ α :=
   Nat.le_of_dvd hC.alpha_pos (hC.div_gcd_dvd_alpha hk)
+
 /-- Every `α`-resolution class `C` satisfies `Fintype.card P / Nat.gcd (Fintype.card P) k ∣ C.card`.
 -/
 theorem IsResolutionClass.card_div_gcd_dvd_card [Fintype P] {k α : ℕ}
     [IsLineRegular P L k] (hk : 0 < k) {C : Finset L} (hC : IsResolutionClass P C α) :
     Fintype.card P / Nat.gcd (Fintype.card P) k ∣ C.card :=
   (div_gcd_coprime_mul_eq hk hC.card_mul_eq_card_mul_alpha).2
+
 /-- Lower bound `Fintype.card P / Nat.gcd (Fintype.card P) k ≤ C.card` on resolution classes. -/
 theorem IsResolutionClass.card_div_gcd_le_card [Fintype P] {k α : ℕ}
     [IsLineRegular P L k] (hk : 0 < k) {C : Finset L} (hC : IsResolutionClass P C α) :
     Fintype.card P / Nat.gcd (Fintype.card P) k ≤ C.card :=
   Nat.le_of_dvd hC.nonempty.card_pos (hC.card_div_gcd_dvd_card hk)
+
 /-- Necessary divisibility condition for resolvability: `k ∣ Fintype.card P`. -/
 theorem IsResolvable.dvd_card_points [Fintype P] [Fintype L] [DecidableEq L] [Nonempty L] {k : ℕ}
     [IsLineRegular P L k] (_hk : 0 < k) (hres : IsResolvable P L) : k ∣ Fintype.card P := by
   obtain ⟨R, hR⟩ := hres; obtain ⟨C, hC⟩ := R.parts_nonempty Finset.univ_nonempty.ne_empty
   have hmul := (hR C hC).card_mul_eq_card_mul_alpha (k := k)
   rw [mul_one] at hmul; exact ⟨C.card, hmul.symm⟩
+
 /-- In a finite `(k, m)`-block design on `[Nonempty P]` with `2 ≤ k`,
 `replicationNumber P k m * (k - 1) = (Fintype.card P - 1) * m`. -/
 theorem IsBlockDesign.replicationNumber_mul_pred_eq_fintypeCard [Fintype P] [Finite L]
@@ -424,6 +465,7 @@ theorem IsBlockDesign.replicationNumber_mul_pred_eq_fintypeCard [Fintype P] [Fin
     replicationNumber P k m * (k - 1) = (Fintype.card P - 1) * m := by
   simpa only [Nat.card_eq_fintype_card] using
     IsBlockDesign.replicationNumber_mul_pred_eq (P := P) (L := L) (k := k) (m := m) hk
+
 /-- A finite `(k, m)`-block design with `2 ≤ Fintype.card P` and `1 ≤ m` has
 `0 < Fintype.card L`. -/
 theorem IsBlockDesign.fintypeCard_lines_pos [Fintype P] [Fintype L] {k m : ℕ}
@@ -435,6 +477,7 @@ theorem IsBlockDesign.fintypeCard_lines_pos [Fintype P] [Fintype L] {k m : ℕ}
     rw [← Nat.card_eq_fintype_card, ← pairLineCount_def,
       IsPairwiseBalanced.pairLineCount_eq (m := m) hne]; exact hm
   obtain ⟨⟨l, -⟩⟩ := Fintype.card_pos_iff.mp hpos; exact Fintype.card_pos_iff.mpr ⟨l⟩
+
 /-- In a finite `(k, m)`-block design with `2 ≤ Fintype.card P`, `k ≤ Fintype.card P`, and
 `1 ≤ m`, `replicationNumber P k m ≤ Fintype.card L`. -/
 theorem IsBlockDesign.replicationNumber_le_fintypeCard_lines [Fintype P] [Fintype L] {k m : ℕ}
@@ -459,6 +502,7 @@ theorem isLineRegular_powersetCard (k : ℕ) :
     Configuration.IsLineRegular V ↥((Finset.univ : Finset V).powersetCard k) k where
   finite_pointsOn _ := inferInstance
   pointCount_eq s := (Finset.pointCount_blockSubtype _ s).trans (Finset.mem_powersetCard.mp s.2).2
+
 /-- For `1 ≤ k`, `(V, ↥((Finset.univ : Finset V).powersetCard k))` is point-regular of degree
 `(Fintype.card V - 1).choose (k - 1)`. -/
 theorem isPointRegular_powersetCard {k : ℕ} (hk₁ : 1 ≤ k) :
@@ -472,12 +516,14 @@ theorem isPointRegular_powersetCard {k : ℕ} (hk₁ : 1 ≤ k) :
         ((Finset.univ : Finset V).powersetCard k).filter ({p} ⊆ ·) := by ext s; simp
     rw [hfilt, Finset.card_filter_powersetCard_subset {p} Finset.univ k (Finset.subset_univ _)
       (by simpa using hk₁), Finset.card_univ, Finset.card_singleton]
+
 /-- For `1 ≤ k`, `(V, ↥((Finset.univ : Finset V).powersetCard k))` is tactical. -/
 theorem isTactical_powersetCard {k : ℕ} (hk₁ : 1 ≤ k) :
     Configuration.IsTactical V ↥((Finset.univ : Finset V).powersetCard k)
       ((Fintype.card V - 1).choose (k - 1)) k :=
   { toIsPointRegular := isPointRegular_powersetCard hk₁
     toIsLineRegular := isLineRegular_powersetCard k }
+
 /-- For `1 ≤ k ≤ Fintype.card V`, `(V, ↥((Finset.univ : Finset V).powersetCard k))` is a
 `(k, if 2 ≤ k then (Fintype.card V - 2).choose (k - 2) else 0)`-block design. -/
 theorem isBlockDesign_powersetCard {k : ℕ} (hk₁ : 1 ≤ k) (hk₂ : k ≤ Fintype.card V) :
@@ -562,6 +608,7 @@ theorem isAlphaResolvable_powersetCard [DecidableEq V] {k : ℕ} (hk₁ : 1 ≤ 
     Configuration.IsAlphaResolvable V ↥((Finset.univ : Finset V).powersetCard k)
       (k / Nat.gcd (Fintype.card V) k) := by
   obtain ⟨R, hR, -, -⟩ := exists_alphaResolution_powersetCard hk₁ hk₂; exact ⟨R, hR⟩
+
 /-- If `1 ≤ k ≤ Fintype.card V` and `k ∣ Fintype.card V`, `(V, powersetCard k)` is
 resolvable. -/
 theorem isResolvable_powersetCard_of_dvd [DecidableEq V] {k : ℕ} (hk₁ : 1 ≤ k)
@@ -570,6 +617,7 @@ theorem isResolvable_powersetCard_of_dvd [DecidableEq V] {k : ℕ} (hk₁ : 1 �
   have hdiv : k / Nat.gcd (Fintype.card V) k = 1 := by
     rw [Nat.gcd_eq_right hdvd, Nat.div_self hk₁]
   simpa [Configuration.IsResolvable, hdiv] using isAlphaResolvable_powersetCard hk₁ hk₂
+
 /-- For `1 ≤ k ≤ Fintype.card V`, `(V, ↥((Finset.univ : Finset V).powersetCard k))` is
 resolvable iff `k ∣ Fintype.card V`. -/
 theorem isResolvable_powersetCard_iff_dvd [DecidableEq V] {k : ℕ} (hk₁ : 1 ≤ k)
@@ -603,20 +651,25 @@ structure HammingWeightVec (V : Type*) [Fintype V] (k : ℕ) where
 theorem HammingWeightVec.ext {V : Type*} [Fintype V] {k : ℕ} {z₁ z₂ : HammingWeightVec V k}
     (h : ∀ x : V, z₁.vec x = z₂.vec x) : z₁ = z₂ := by
   cases z₁; cases z₂; congr 1; exact funext h
+
 /-- Extensionality characterization of `HammingWeightVec`. -/
 theorem HammingWeightVec.ext_iff {V : Type*} [Fintype V] {k : ℕ} {z₁ z₂ : HammingWeightVec V k} :
     z₁ = z₂ ↔ ∀ x : V, z₁.vec x = z₂.vec x :=
   ⟨fun h x ↦ congrArg (·.vec x) h, HammingWeightVec.ext⟩
+
 /-- Decidable equality on `HammingWeightVec V k`. -/
 instance instDecidableEqHammingWeightVec (V : Type*) [Fintype V] (k : ℕ) :
     DecidableEq (HammingWeightVec V k) := fun z₁ z₂ ↦
   decidable_of_iff (∀ x : V, z₁.vec x = z₂.vec x) HammingWeightVec.ext_iff.symm
+
 /-- Point-block incidence on `HammingWeightVec V k`: `x ∈ z` iff `z.vec x = true`. -/
 instance instMembershipHammingWeightVec (V : Type*) [Fintype V] (k : ℕ) :
     Membership V (HammingWeightVec V k) := ⟨fun z x ↦ z.vec x = true⟩
+
 /-- Characterization of point-block incidence on `HammingWeightVec V k`. -/
 @[simp, grind =] lemma mem_hammingWeightVec_iff {V : Type*} [Fintype V] {k : ℕ} {x : V}
     {z : HammingWeightVec V k} : x ∈ z ↔ z.vec x = true := by exact Iff.rfl
+
 /-- Decidable point-block incidence on `HammingWeightVec V k`. -/
 instance instDecidableMemHammingWeightVec (V : Type*) [Fintype V] (k : ℕ)
     (x : V) (z : HammingWeightVec V k) : Decidable (x ∈ z) :=
@@ -632,21 +685,25 @@ def hammingWeightVecEquivPowersetCard (V : Type*) [Fintype V] [DecidableEq V] (k
     rw [hfilt]; exact (Finset.mem_powersetCard.mp s.2).2⟩
   left_inv z := by ext x; cases h : z.vec x <;> simp [h]
   right_inv s := by apply Subtype.ext; ext x; simp
+
 /-- Support set of `hammingWeightVecEquivPowersetCard V k z`. -/
 @[simp, grind =]
 lemma hammingWeightVecEquivPowersetCard_apply_val {V : Type*} [Fintype V] [DecidableEq V] {k : ℕ}
     (z : HammingWeightVec V k) :
     (hammingWeightVecEquivPowersetCard V k z).1 = Finset.univ.filter (fun x ↦ z.vec x = true) :=
   by rfl
+
 /-- Coordinate evaluation of `(hammingWeightVecEquivPowersetCard V k).symm`. -/
 @[simp, grind =]
 lemma hammingWeightVecEquivPowersetCard_symm_vec {V : Type*} [Fintype V] [DecidableEq V] {k : ℕ}
     (s : ↥((Finset.univ : Finset V).powersetCard k)) (x : V) :
     ((hammingWeightVecEquivPowersetCard V k).symm s).vec x = decide (x ∈ s.1) := by rfl
+
 /-- `Fintype` instance on `HammingWeightVec V k`. -/
 instance instFintypeHammingWeightVec (V : Type*) [Fintype V] [DecidableEq V] (k : ℕ) :
     Fintype (HammingWeightVec V k) :=
   Fintype.ofEquiv _ (hammingWeightVecEquivPowersetCard V k).symm
+
 /-- Number of Hamming-weight-`k` binary vectors on `V` equals `(Fintype.card V).choose k`. -/
 theorem card_hammingWeightVec (V : Type*) [Fintype V] [DecidableEq V] (k : ℕ) :
     Fintype.card (HammingWeightVec V k) = (Fintype.card V).choose k := by
@@ -661,10 +718,12 @@ def hammingWeightVecIso (V : Type*) [Fintype V] [DecidableEq V] (k : ℕ) :
   mem_iff' {p s} := by
     change p ∈ (hammingWeightVecEquivPowersetCard V k).symm s ↔ p ∈ s
     simp [mem_hammingWeightVec_iff, Finset.mem_blockSubtype_iff]
+
 /-- Point equivalence of `hammingWeightVecIso V k` is `Equiv.refl V`. -/
 @[simp, grind =]
 lemma hammingWeightVecIso_pointEquiv (V : Type*) [Fintype V] [DecidableEq V] (k : ℕ) :
     (hammingWeightVecIso V k).pointEquiv = Equiv.refl V := by rfl
+
 /-- Line equivalence of `hammingWeightVecIso V k` is
 `(hammingWeightVecEquivPowersetCard V k).symm`. -/
 @[simp, grind =]
@@ -677,6 +736,7 @@ theorem isLineRegular_hammingWeightVec (V : Type*) [Fintype V] (k : ℕ) :
   classical
   have := Finset.isLineRegular_powersetCard (V := V) k
   exact ((hammingWeightVecIso V k).isLineRegular_iff).mp this
+
 /-- For `1 ≤ k`, `(V, HammingWeightVec V k)` is point-regular of degree
 `(Fintype.card V - 1).choose (k - 1)`. -/
 theorem isPointRegular_hammingWeightVec (V : Type*) [Fintype V] {k : ℕ} (hk₁ : 1 ≤ k) :
@@ -684,6 +744,7 @@ theorem isPointRegular_hammingWeightVec (V : Type*) [Fintype V] {k : ℕ} (hk₁
   classical
   have := Finset.isPointRegular_powersetCard (V := V) hk₁
   exact ((hammingWeightVecIso V k).isPointRegular_iff).mp this
+
 /-- For `1 ≤ k`, `(V, HammingWeightVec V k)` is tactical of bidegree
 `((Fintype.card V - 1).choose (k - 1), k)`. -/
 theorem isTactical_hammingWeightVec (V : Type*) [Fintype V] {k : ℕ} (hk₁ : 1 ≤ k) :
@@ -691,6 +752,7 @@ theorem isTactical_hammingWeightVec (V : Type*) [Fintype V] {k : ℕ} (hk₁ : 1
   classical
   have := Finset.isTactical_powersetCard (V := V) hk₁
   exact ((hammingWeightVecIso V k).isTactical_iff).mp this
+
 /-- For `1 ≤ k ≤ Fintype.card V`, `(V, HammingWeightVec V k)` is a
 `(k, if 2 ≤ k then (Fintype.card V - 2).choose (k - 2) else 0)`-block design. -/
 theorem isBlockDesign_hammingWeightVec (V : Type*) [Fintype V] {k : ℕ}
@@ -700,6 +762,7 @@ theorem isBlockDesign_hammingWeightVec (V : Type*) [Fintype V] {k : ℕ}
   classical
   have := Finset.isBlockDesign_powersetCard (V := V) hk₁ hk₂
   exact ((hammingWeightVecIso V k).isBlockDesign_iff).mp this
+
 /-- For `1 ≤ k ≤ Fintype.card V`, `(V, HammingWeightVec V k)` is
 `(k / Nat.gcd (Fintype.card V) k)`-resolvable. -/
 theorem isAlphaResolvable_hammingWeightVec (V : Type*) [Fintype V] [DecidableEq V] {k : ℕ}
@@ -707,6 +770,7 @@ theorem isAlphaResolvable_hammingWeightVec (V : Type*) [Fintype V] [DecidableEq 
     IsAlphaResolvable V (HammingWeightVec V k) (k / Nat.gcd (Fintype.card V) k) :=
   ((hammingWeightVecIso V k).isAlphaResolvable_iff _).mp
     (Finset.isAlphaResolvable_powersetCard hk₁ hk₂)
+
 /-- For `1 ≤ k ≤ Fintype.card V`, `(V, HammingWeightVec V k)` is resolvable iff
 `k ∣ Fintype.card V`. -/
 theorem isResolvable_hammingWeightVec_iff_dvd (V : Type*) [Fintype V] [DecidableEq V] {k : ℕ}
@@ -730,9 +794,11 @@ scoped instance instMulActionPowersetCard {G V : Type*} [Group G] [MulAction G V
   mul_smul g₁ g₂ s := by
     apply Subtype.ext; ext x
     change x ∈ s.1.image ((g₁ * g₂) • ·) ↔ x ∈ (s.1.image (g₂ • ·)).image (g₁ • ·); simp [mul_smul]
+
 private lemma val_smul_powersetCard {G V : Type*} [Group G] [MulAction G V] [Fintype V]
     [DecidableEq V] {k : ℕ} (g : G) (s : ↥((Finset.univ : Finset V).powersetCard k)) :
     (g • s).1 = s.1.image (g • ·) := by rfl
+
 /-- Incidence preservation under `instMulActionPowersetCard`: `g • x ∈ g • s ↔ x ∈ s`. -/
 lemma smul_mem_smul_powersetCard_iff {G V : Type*} [Group G] [MulAction G V] [Fintype V]
     [DecidableEq V] {k : ℕ} (g : G) (x : V)
@@ -753,14 +819,17 @@ instance instMulActionHammingWeightVec {G V : Type*} [Group G] [MulAction G V] [
   one_smul z := by ext x; change z.vec ((1 : G)⁻¹ • x) = z.vec x; simp
   mul_smul g₁ g₂ z := by
     ext x; change z.vec ((g₁ * g₂)⁻¹ • x) = z.vec (g₂⁻¹ • (g₁⁻¹ • x)); rw [mul_inv_rev, mul_smul]
+
 /-- Coordinate formula `(g • z).vec x = z.vec (g⁻¹ • x)` on `HammingWeightVec V k`. -/
 @[simp, grind =]
 lemma smul_hammingWeightVec_vec {G V : Type*} [Group G] [MulAction G V] [Fintype V] {k : ℕ}
     (g : G) (z : HammingWeightVec V k) (x : V) : (g • z).vec x = z.vec (g⁻¹ • x) := by rfl
+
 /-- Incidence equivariance on `HammingWeightVec V k`: `g • x ∈ g • z ↔ x ∈ z`. -/
 lemma smul_mem_smul_hammingWeightVec_iff {G V : Type*} [Group G] [MulAction G V] [Fintype V]
     {k : ℕ} (g : G) (x : V) (z : HammingWeightVec V k) : g • x ∈ g • z ↔ x ∈ z := by
   simp [mem_hammingWeightVec_iff, inv_smul_smul]
+
 /-- `hammingWeightVecEquivPowersetCard V k` commutes with the group action of `G`. -/
 lemma hammingWeightVecEquivPowersetCard_smul {G V : Type*} [Group G] [MulAction G V]
     [Fintype V] [DecidableEq V] {k : ℕ} (g : G) (z : HammingWeightVec V k) :
@@ -776,11 +845,13 @@ lemma hammingWeightVecEquivPowersetCard_smul {G V : Type*} [Group G] [MulAction 
 noncomputable def orbitResolution (G : Type*) {L : Type*} [Group G] [MulAction G L]
     [Fintype L] [DecidableEq L] : Finpartition (Finset.univ : Finset L) := by
   classical exact Finpartition.ofSetoid (MulAction.orbitRel G L)
+
 /-- Definitional unfolding of `Configuration.orbitResolution`. -/
 lemma orbitResolution_def (G : Type*) {L : Type*} [Group G] [MulAction G L]
     [Fintype L] [DecidableEq L] :
     orbitResolution G (L := L) =
       @Finpartition.ofSetoid L _ _ (MulAction.orbitRel G L) (Classical.decRel _) := by rfl
+
 /-- Membership in the `orbitResolution G` part of `s` coincides with `MulAction.orbit G s`. -/
 @[simp, grind =]
 lemma mem_part_orbitResolution_iff {G L : Type*} [Group G] [MulAction G L]
@@ -789,11 +860,13 @@ lemma mem_part_orbitResolution_iff {G L : Type*} [Group G] [MulAction G L]
   classical
   rw [orbitResolution_def, Finpartition.mem_part_ofSetoid_iff_rel, MulAction.orbitRel_apply,
     MulAction.mem_orbit_symm]
+
 /-- Any part `C ∈ (orbitResolution G).parts` containing `s` equals `(orbitResolution G).part s`. -/
 lemma part_orbitResolution_eq_of_mem {G L : Type*} [Group G] [MulAction G L]
     [Fintype L] [DecidableEq L] {C : Finset L} (hC : C ∈ (orbitResolution G (L := L)).parts)
     {s : L} (hs : s ∈ C) : (orbitResolution G (L := L)).part s = C :=
   (orbitResolution G).part_eq_of_mem hC hs
+
 private def orbitPartEquivOrbit {G L : Type*} [Group G] [MulAction G L] [Fintype L] [DecidableEq L]
     {C : Finset L} (hC : C ∈ (orbitResolution G (L := L)).parts) {s : L} (hs : s ∈ C) :
     ↥C ≃ MulAction.orbit G s :=
@@ -812,6 +885,7 @@ theorem card_orbit_mul_card_stabilizer {G L : Type*} [Group G] [Fintype G] [MulA
     rw [← Fintype.card_coe C, Fintype.card_congr (orbitPartEquivOrbit hC hs)]
   rw [h1, Nat.card_eq_fintype_card]
   exact MulAction.card_orbit_mul_card_stabilizer_eq_card_group G s
+
 /-- Division form of the orbit-stabilizer formula for any orbit part `C` containing `s`. -/
 theorem card_orbit_eq_card_div_stabilizer {G L : Type*} [Group G] [Fintype G] [MulAction G L]
     [Fintype L] [DecidableEq L] {C : Finset L} (hC : C ∈ (orbitResolution G (L := L)).parts)
@@ -852,11 +926,13 @@ theorem orbitResolution_isResolution_powersetCard (G V : Type*) [Group G] [MulAc
     IsResolution V (orbitResolution G (L := ↥((Finset.univ : Finset V).powersetCard k))) :=
   orbitResolution_isResolution G smul_mem_smul_powersetCard_iff fun s ↦
     Finset.card_pos.mp (by rw [(Finset.mem_powersetCard.mp s.2).2]; exact hk)
+
 /-- Transitive actions on `V` witness `HasResolution` for `(V, powersetCard k)` (`1 ≤ k`). -/
 theorem orbitResolution_hasResolution_powersetCard (G V : Type*) [Group G] [MulAction G V]
     [MulAction.IsPretransitive G V] [Fintype V] [DecidableEq V] {k : ℕ} (hk : 1 ≤ k) :
     HasResolution V ↥((Finset.univ : Finset V).powersetCard k) :=
   ⟨orbitResolution G, orbitResolution_isResolution_powersetCard G V hk⟩
+
 /-- Transitive actions on `V` induce an orbit resolution on `HammingWeightVec V k` (`1 ≤ k`). -/
 theorem orbitResolution_isResolution_hammingWeightVec (G V : Type*) [Group G] [MulAction G V]
     [MulAction.IsPretransitive G V] [Fintype V] [DecidableEq V] {k : ℕ} (hk : 1 ≤ k) :
@@ -865,11 +941,13 @@ theorem orbitResolution_isResolution_hammingWeightVec (G V : Type*) [Group G] [M
     fun z ↦ ?_
   obtain ⟨x, hx⟩ := Finset.card_pos.mp (by rw [z.card_eq]; exact hk)
   exact ⟨x, (Finset.mem_filter.mp hx).2⟩
+
 /-- Transitive actions on `V` witness `HasResolution` for `HammingWeightVec V k` (`1 ≤ k`). -/
 theorem orbitResolution_hasResolution_hammingWeightVec (G V : Type*) [Group G] [MulAction G V]
     [MulAction.IsPretransitive G V] [Fintype V] [DecidableEq V] {k : ℕ} (hk : 1 ≤ k) :
     HasResolution V (HammingWeightVec V k) :=
   ⟨orbitResolution G, orbitResolution_isResolution_hammingWeightVec G V hk⟩
+
 /-- Orbit-class parameter relation:
 `Fintype.card V * α = k * (Fintype.card G / Nat.card (MulAction.stabilizer G s))`. -/
 theorem orbitPart_card_points_mul_alpha_eq {G V L : Type*} [Group G] [Fintype G] [MulAction G L]
@@ -885,10 +963,12 @@ section RoundRobinDesign
 /-- Point-block incidence on replicated block families `ι × B`: `p ∈ (j, b) ↔ p ∈ b`. -/
 scoped instance instMembershipProdRight {P ι B : Type*} [Membership P B] :
     Membership P (ι × B) := ⟨fun l p ↦ p ∈ l.2⟩
+
 /-- Characterization of incidence on replicated block families `ι × B`. -/
 @[scoped simp, scoped grind =]
 lemma mem_prodRight_iff {P ι B : Type*} [Membership P B] {p : P} {j : ι}
     {b : B} : p ∈ (j, b) ↔ p ∈ b := by exact Iff.rfl
+
 /-- Decidable point-block incidence on `ι × B`. -/
 scoped instance instDecidableMemProdRight {P ι B : Type*} [Membership P B]
     [∀ (p : P) (b : B), Decidable (p ∈ b)] (p : P) (l : ι × B) : Decidable (p ∈ l) :=
@@ -949,6 +1029,7 @@ theorem card_replicatedPair (V : Type*) [Fintype V] (lam : ℕ) :
 noncomputable def factorClass {V : Type*} [Fintype V] [DecidableEq V] (H : SimpleGraph V) :
     Finset ↥((Finset.univ : Finset V).powersetCard 2) := by
   classical exact Finset.univ.filter fun s ↦ ∃ a b : V, s.1 = {a, b} ∧ H.Adj a b
+
 /-- Membership characterization for `Configuration.factorClass H`. -/
 @[simp, grind =]
 lemma mem_factorClass_iff {V : Type*} [Fintype V] [DecidableEq V] {H : SimpleGraph V}
@@ -1021,6 +1102,7 @@ noncomputable def finpartitionOfOneFactorization {V ι : Type*} [Fintype V] [Dec
       obtain ⟨i, -, hi⟩ := Finset.mem_image.mp hmem
       obtain ⟨s, hs⟩ := (factorClass_isResolutionClass (hH.isKFactor i)).nonempty
       rw [hi] at hs; exact Finset.notMem_empty s hs)
+
 /-- Parts of `finpartitionOfOneFactorization hH` are the classes `factorClass (H i)`. -/
 @[simp, grind =]
 lemma parts_finpartitionOfOneFactorization {V ι : Type*} [Fintype V] [DecidableEq V]
@@ -1028,6 +1110,7 @@ lemma parts_finpartitionOfOneFactorization {V ι : Type*} [Fintype V] [Decidable
     (hH : (⊤ : SimpleGraph V).IsKFactorization 1 H) :
     (finpartitionOfOneFactorization hH).parts = Finset.univ.image fun i ↦ factorClass (H i) := by
   rw [finpartitionOfOneFactorization, Finpartition.ofExistsUnique_parts]
+
 /-- Any `1`-factorization of `⊤ : SimpleGraph V` induces a `1`-resolution. -/
 theorem finpartitionOfOneFactorization_isAlphaResolution {V ι : Type*} [Fintype V] [DecidableEq V]
     [Nonempty V] [Fintype ι] [DecidableEq ι] {H : ι → SimpleGraph V}
@@ -1035,6 +1118,7 @@ theorem finpartitionOfOneFactorization_isAlphaResolution {V ι : Type*} [Fintype
     IsAlphaResolution V (finpartitionOfOneFactorization hH) 1 := by
   intro C hC; simp only [parts_finpartitionOfOneFactorization, Finset.mem_image] at hC
   obtain ⟨i, -, rfl⟩ := hC; exact factorClass_isResolutionClass (hH.isKFactor i)
+
 /-- Every `1`-factorization of `⊤ : SimpleGraph V` witnesses resolvability of
 `(V, ↥((Finset.univ : Finset V).powersetCard 2))`. -/
 theorem isResolvable_of_isKFactorization_top {V ι : Type*} [Fintype V] [DecidableEq V]
@@ -1069,6 +1153,7 @@ def replicateFinpartition {B : Type*} [Fintype B] [DecidableEq B]
       have hmem' : (j, b) ∈ C.map ⟨(j, ·), Prod.mk_right_injective j⟩ :=
         Finset.mem_map.mpr ⟨b, hb, rfl⟩
       rw [hCE] at hmem'; exact Finset.notMem_empty _ hmem')
+
 /-- Parts of `Configuration.replicateFinpartition R₀ lam`. -/
 @[simp, grind =]
 lemma parts_replicateFinpartition {B : Type*} [Fintype B] [DecidableEq B]
@@ -1076,6 +1161,7 @@ lemma parts_replicateFinpartition {B : Type*} [Fintype B] [DecidableEq B]
     (replicateFinpartition R₀ lam).parts = (Finset.univ : Finset (Fin lam)).biUnion fun j ↦
       R₀.parts.image fun C ↦ C.map ⟨(j, ·), Prod.mk_right_injective j⟩ := by
   rw [replicateFinpartition, Finpartition.ofExistsUnique_parts]
+
 /-- Replicating an `α`-resolution `R₀` on `(P, B)` across `Fin lam` yields an `α`-resolution
 on `(P, Fin lam × B)`. -/
 theorem IsAlphaResolution.replicate {P B : Type*} [Membership P B] [Fintype B] [DecidableEq B]
@@ -1096,6 +1182,7 @@ theorem IsAlphaResolution.replicate {P B : Type*} [Membership P B] [Fintype B] [
         have hj := (congrArg Prod.fst hb').symm; subst hj; rfl,
       fun _ ↦ rfl⟩
   rw [Nat.card_congr e, hCR₀.card_eq p]
+
 /-- If `(P, B)` is `α`-resolvable, then `(P, Fin lam × B)` is `α`-resolvable. -/
 theorem IsAlphaResolvable.replicate {P B : Type*} [Membership P B] [Fintype B] [DecidableEq B]
     {α : ℕ} (h : IsAlphaResolvable P B α) (lam : ℕ) : IsAlphaResolvable P (Fin lam × B) α :=
@@ -1108,11 +1195,13 @@ noncomputable def roundRobinResolutionOptionZMod (m lam : ℕ) :
       (Fin lam × ↥((Finset.univ : Finset (Option (ZMod (2 * m + 1)))).powersetCard 2))) :=
   replicateFinpartition
     (finpartitionOfOneFactorization (SimpleGraph.isKFactorization_top_option_zmod m)) lam
+
 /-- `roundRobinResolutionOptionZMod m lam` is a `1`-resolution on `Option (ZMod (2 * m + 1))`. -/
 theorem isAlphaResolution_roundRobinResolutionOptionZMod (m lam : ℕ) :
     IsAlphaResolution (Option (ZMod (2 * m + 1))) (roundRobinResolutionOptionZMod m lam) 1 :=
   (finpartitionOfOneFactorization_isAlphaResolution
     (SimpleGraph.isKFactorization_top_option_zmod m)).replicate lam
+
 /-- For every `m lam : ℕ`, `(Option (ZMod (2 * m + 1)), Fin lam × powersetCard 2)` is
 resolvable. -/
 theorem isResolvable_roundRobin_optionZMod (m lam : ℕ) :
@@ -1132,6 +1221,7 @@ private def replicatedPairIsoOfEquiv {V W : Type*} [Fintype V] [Fintype W] (e : 
         ⟨Finset.subset_univ _, by rw [Finset.card_map, (Finset.mem_powersetCard.mp s.2).2]⟩⟩,
       fun s ↦ Subtype.ext (by ext x; simp), fun s ↦ Subtype.ext (by ext x; simp)⟩
   mem_iff' {p l} := by change e p ∈ (l.2.1.map e.toEmbedding) ↔ p ∈ l.2.1; simp
+
 /-- Round-robin `1`-resolution of `(V, Fin lam × ↥((Finset.univ : Finset V).powersetCard 2))`
 for any finite `V` of even cardinality `2 ≤ Fintype.card V`. -/
 noncomputable def roundRobinResolution {V : Type*} [Fintype V] [DecidableEq V]
@@ -1142,6 +1232,7 @@ noncomputable def roundRobinResolution {V : Type*} [Fintype V] [DecidableEq V]
     rw [Fintype.card_option, ZMod.card]; obtain ⟨t, ht⟩ := heven; omega
   (replicatedPairIsoOfEquiv (Fintype.equivOfCardEq hcard) lam).mapFinpartition
     (roundRobinResolutionOptionZMod m lam)
+
 /-- `roundRobinResolution` is a `1`-resolution of
 `(V, Fin lam × ↥((Finset.univ : Finset V).powersetCard 2))`. -/
 theorem isAlphaResolution_roundRobinResolution {V : Type*} [Fintype V] [DecidableEq V]
@@ -1150,6 +1241,7 @@ theorem isAlphaResolution_roundRobinResolution {V : Type*} [Fintype V] [Decidabl
   dsimp only [roundRobinResolution]
   exact ((replicatedPairIsoOfEquiv _ lam).isAlphaResolution_iff _ 1).mp
     (isAlphaResolution_roundRobinResolutionOptionZMod ((Fintype.card V - 2) / 2) lam)
+
 /-- **Round-robin resolvability theorem**: for finite `V` with `Even (Fintype.card V)`,
 `2 ≤ Fintype.card V`, and `1 ≤ lam`, `(V, Fin lam × ↥((Finset.univ : Finset V).powersetCard 2))`
 is a resolvable `(2, lam)`-block design. -/
@@ -1157,6 +1249,7 @@ theorem isResolvable_roundRobin {V : Type*} [Fintype V] [DecidableEq V]
     (heven : Even (Fintype.card V)) (hv : 2 ≤ Fintype.card V) {lam : ℕ} (_hlam : 1 ≤ lam) :
     IsResolvable V (Fin lam × ↥((Finset.univ : Finset V).powersetCard 2)) :=
   ⟨roundRobinResolution heven hv lam, isAlphaResolution_roundRobinResolution heven hv lam⟩
+
 /-- Strict design parameter inequalities for the round-robin block design when
 `4 ≤ Fintype.card V` and `1 ≤ lam`: `0 < 2 < v` and `b > r > lam ≥ 1`. -/
 theorem roundRobin_strict_ineq {V : Type*} [Fintype V] (hv : 4 ≤ Fintype.card V) {lam : ℕ}
@@ -1185,10 +1278,12 @@ section Witnesses
 theorem isResolvable_powersetCard_two_fin_four :
     IsResolvable (Fin 4) ↥((Finset.univ : Finset (Fin 4)).powersetCard 2) :=
   Finset.isResolvable_powersetCard_of_dvd (by decide) (by decide) (by decide)
+
 /-- Positive resolvability witness on `Fin 4` in the Hamming-weight vector model. -/
 theorem isResolvable_hammingWeightVec_two_fin_four :
     IsResolvable (Fin 4) (HammingWeightVec (Fin 4) 2) :=
   (isResolvable_hammingWeightVec_iff_dvd (Fin 4) (by decide) (by decide)).mpr (by decide)
+
 /-- Positive round-robin witness on `Fin 4` with `λ = 2`. -/
 theorem isResolvable_roundRobin_fin_four_two :
     IsResolvable (Fin 4) (Fin 2 × ↥((Finset.univ : Finset (Fin 4)).powersetCard 2)) ∧
@@ -1199,6 +1294,7 @@ theorem isResolvable_roundRobin_fin_four_two :
     isBlockDesign_replicatedPair (Fin 4) 2,
     by simpa using isTactical_replicatedPair (Fin 4) 2,
     by rw [card_replicatedPair]; decide⟩
+
 /-- Divisibility lower bound on `Fin 5` (`k = 2`): `2 ≤ α` and `5 ≤ C.card`. -/
 theorem two_le_alpha_of_isResolutionClass_fin_five
     {C : Finset ↥((Finset.univ : Finset (Fin 5)).powersetCard 2)} {α : ℕ}
@@ -1207,18 +1303,22 @@ theorem two_le_alpha_of_isResolutionClass_fin_five
   have h1 := hC.div_gcd_le_alpha (k := 2) (by decide)
   have h2 := hC.card_div_gcd_le_card (k := 2) (by decide)
   norm_num at h1 h2; exact ⟨h1, h2⟩
+
 /-- Negative witness on `Fin 5`: `(Fin 5, powersetCard 2)` is not resolvable (`2 ∤ 5`). -/
 theorem not_isResolvable_powersetCard_two_fin_five :
     ¬ IsResolvable (Fin 5) ↥((Finset.univ : Finset (Fin 5)).powersetCard 2) := by
   rw [Finset.isResolvable_powersetCard_iff_dvd (by decide) (by decide)]; decide
+
 /-- Positive `2`-resolvability witness on `Fin 5`: `2 / gcd(5, 2) = 2`-resolvable. -/
 theorem isAlphaResolvable_powersetCard_two_fin_five :
     IsAlphaResolvable (Fin 5) ↥((Finset.univ : Finset (Fin 5)).powersetCard 2) 2 := by
   simpa using Finset.isAlphaResolvable_powersetCard (V := Fin 5) (k := 2) (by decide) (by decide)
+
 /-- Negative witness on `Fin 5` in the Hamming-weight vector model. -/
 theorem not_isResolvable_hammingWeightVec_two_fin_five :
     ¬ IsResolvable (Fin 5) (HammingWeightVec (Fin 5) 2) := by
   rw [isResolvable_hammingWeightVec_iff_dvd (Fin 5) (by decide) (by decide)]; decide
+
 /-- Positive `2`-resolvability witness on `Fin 5` in the Hamming-weight vector model. -/
 theorem isAlphaResolvable_hammingWeightVec_two_fin_five :
     IsAlphaResolvable (Fin 5) (HammingWeightVec (Fin 5) 2) 2 := by

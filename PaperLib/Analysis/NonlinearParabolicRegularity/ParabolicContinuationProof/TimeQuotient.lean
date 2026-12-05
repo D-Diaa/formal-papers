@@ -41,6 +41,7 @@ variable {n : ℕ}
 section TimeBootstrapHelpersLocal
 
 private lemma half_pos_nn' : (0 : ℝ≥0) < 1 / 2 := by norm_num
+
 private lemma half_le_one_nn' : (1 / 2 : ℝ≥0) ≤ 1 := by norm_num
 
 /-- Matrix partial derivative along `R` equals `fderiv F_ext` on `Matrix.single i j 1`. -/

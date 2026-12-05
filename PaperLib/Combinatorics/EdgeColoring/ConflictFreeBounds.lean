@@ -331,8 +331,11 @@ end CycleGraphs
 section CompleteGraphs
 
 private def cliqueK (t : ℕ) : ℕ := Nat.clog 2 (2 * t)
+
 private def cliqueTa (t : ℕ) : ℕ := 2 ^ (cliqueK t - 2)
+
 private def cliqueTb (t : ℕ) : ℕ := t - cliqueTa t
+
 private def cliqueA (t : ℕ) : ℕ := 2 * cliqueTa t
 
 private lemma even_clog_split {t : ℕ} (ht : 2 ≤ t) :

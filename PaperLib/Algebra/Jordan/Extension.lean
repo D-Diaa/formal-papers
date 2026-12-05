@@ -61,38 +61,55 @@ variable {L M : Type*}
 
 /-- Zero element `⟨0, 0⟩` of `ProdAlg L M`. -/
 instance [Zero L] [Zero M] : Zero (ProdAlg L M) := ⟨⟨0, 0⟩⟩
+
 /-- Default inhabited element `0` of `ProdAlg L M`. -/
 instance [Zero L] [Zero M] : Inhabited (ProdAlg L M) := ⟨0⟩
+
 /-- Componentwise addition on `ProdAlg L M`. -/
 instance [Add L] [Add M] : Add (ProdAlg L M) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 /-- Componentwise negation on `ProdAlg L M`. -/
 instance [Neg L] [Neg M] : Neg (ProdAlg L M) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 /-- Componentwise subtraction on `ProdAlg L M`. -/
 instance [Sub L] [Sub M] : Sub (ProdAlg L M) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 /-- Componentwise multiplication on `ProdAlg L M`. -/
 instance [Mul L] [Mul M] : Mul (ProdAlg L M) := ⟨fun x y ↦ ⟨x.fst * y.fst, x.snd * y.snd⟩⟩
+
 /-- Componentwise scalar multiplication on `ProdAlg L M`. -/
 instance {S : Type*} [SMul S L] [SMul S M] : SMul S (ProdAlg L M) :=
   ⟨fun s x ↦ ⟨s • x.fst, s • x.snd⟩⟩
 
 @[simp, grind =] theorem zero_fst [Zero L] [Zero M] : (0 : ProdAlg L M).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd [Zero L] [Zero M] : (0 : ProdAlg L M).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst [Add L] [Add M] (x y : ProdAlg L M) :
     (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] theorem add_snd [Add L] [Add M] (x y : ProdAlg L M) :
     (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] theorem neg_fst [Neg L] [Neg M] (x : ProdAlg L M) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =] theorem neg_snd [Neg L] [Neg M] (x : ProdAlg L M) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =] theorem sub_fst [Sub L] [Sub M] (x y : ProdAlg L M) :
     (x - y).fst = x.fst - y.fst := rfl
+
 @[simp, grind =] theorem sub_snd [Sub L] [Sub M] (x y : ProdAlg L M) :
     (x - y).snd = x.snd - y.snd := rfl
+
 @[simp, grind =] theorem mul_fst [Mul L] [Mul M] (x y : ProdAlg L M) :
     (x * y).fst = x.fst * y.fst := rfl
+
 @[simp, grind =] theorem mul_snd [Mul L] [Mul M] (x y : ProdAlg L M) :
     (x * y).snd = x.snd * y.snd := rfl
+
 @[simp, grind =] theorem smul_fst {S : Type*} [SMul S L] [SMul S M] (s : S) (x : ProdAlg L M) :
     (s • x).fst = s • x.fst := rfl
+
 @[simp, grind =] theorem smul_snd {S : Type*} [SMul S L] [SMul S M] (s : S) (x : ProdAlg L M) :
     (s • x).snd = s • x.snd := rfl
 
@@ -212,10 +229,15 @@ def toProdLinearEquiv : ProdAlg L M ≃ₗ[R] L × M where
 variable {R L M}
 
 @[simp, grind =] theorem inl_apply (l : L) : inl R L M l = ⟨l, 0⟩ := rfl
+
 @[simp, grind =] theorem inr_apply (m : M) : inr R L M m = ⟨0, m⟩ := rfl
+
 @[simp, grind =] theorem fstHom_apply (x : ProdAlg L M) : fstHom R L M x = x.fst := rfl
+
 @[simp, grind =] theorem sndHom_apply (x : ProdAlg L M) : sndHom R L M x = x.snd := rfl
+
 @[simp, grind =] theorem comm_apply (x : ProdAlg L M) : comm R L M x = ⟨x.snd, x.fst⟩ := rfl
+
 @[simp, grind =] theorem comm_symm_apply (x : ProdAlg M L) :
     (comm R L M).symm x = ⟨x.snd, x.fst⟩ := rfl
 

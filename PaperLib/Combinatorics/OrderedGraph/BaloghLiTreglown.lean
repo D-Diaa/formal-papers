@@ -66,6 +66,7 @@ private lemma exists_finset_partition_card_eq {α : Type*} [DecidableEq α] {h :
       rcases Finset.mem_insert.mp hB with rfl | hBm <;>
       first | exact (hne rfl).elim | exact hS_disj B hBm | exact (hS_disj A hAm).symm |
         exact hdisj hAm hBm hne
+
 /-- Any vertex set `U` whose cardinality is divisible by `h` admits a perfect ordered `⊥`-tiling. -/
 private lemma hasPerfectOrderedTilingOn_bot {h n : ℕ} (G : SimpleGraph (Fin n))
     {U : Finset (Fin n)} (hdvd : h ∣ #U) :
@@ -80,12 +81,14 @@ private lemma hasPerfectOrderedTilingOn_bot {h n : ℕ} (G : SimpleGraph (Fin n)
     rw [Finset.image_orderEmbOfFin_univ]
   rw [hmem, Finset.mem_image]
   exact ⟨fun ⟨i, hi⟩ ↦ ⟨i, Finset.mem_univ i, hi⟩, fun ⟨i, _, hi⟩ ↦ ⟨i, hi⟩⟩
+
 /-- Nearly balanced consecutive interval partition of `Fin n` into `t` intervals. -/
 private def intervalPartition (n t : ℕ) (i : Fin t) : Finset (Fin n) :=
   let q := n / t
   let rem := n % t
   Finset.univ.filter fun v : Fin n ↦
     i.1 * q + min i.1 rem ≤ v.1 ∧ v.1 < (i.1 + 1) * q + min (i.1 + 1) rem
+
 private lemma intervalPartition_strictOrd (n t : ℕ) {i j : Fin t} (hij : i < j)
     {u v : Fin n} (hu : u ∈ intervalPartition n t i) (hv : v ∈ intervalPartition n t j) :
     u < v := by
@@ -93,12 +96,14 @@ private lemma intervalPartition_strictOrd (n t : ℕ) {i j : Fin t} (hij : i < j
   have hmul : (i.1 + 1) * (n / t) ≤ j.1 * (n / t) := Nat.mul_le_mul_right _ hij
   have hmin : min (i.1 + 1) (n % t) ≤ min j.1 (n % t) := min_le_min_right _ hij
   exact Fin.lt_def.mpr (by omega)
+
 private lemma intervalPartition_pairwiseDisjoint (n t : ℕ) :
     (Set.univ : Set (Fin t)).PairwiseDisjoint (intervalPartition n t) := fun i _ j _ hij ↦ by
   change Disjoint _ _; rw [Finset.disjoint_left]; intro x hxi hxj
   rcases lt_or_gt_of_ne hij with hlt | hgt
   · exact lt_irrefl x (intervalPartition_strictOrd n t hlt hxi hxj)
   · exact lt_irrefl x (intervalPartition_strictOrd n t hgt hxj hxi)
+
 private lemma intervalPartition_biUnion {n t : ℕ} (ht : 0 < t) :
     Finset.univ.biUnion (intervalPartition n t) = Finset.univ := by
   ext v; simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, iff_true, intervalPartition,
@@ -116,6 +121,7 @@ private lemma intervalPartition_biUnion {n t : ℕ} (ht : 0 < t) :
       (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hge⟩)) (Fin.lt_def.mpr (Nat.lt_succ_self _))
   · have hi₀_eq : i₀.1 + 1 = t := by have := i₀.isLt; omega
     rw [hi₀_eq, hstart_t] at hge; exact not_lt_of_ge hge v.isLt
+
 private lemma card_intervalPartition {n t : ℕ} (_ht : 0 < t) (i : Fin t) :
     #(intervalPartition n t i) = n / t + if i.1 < n % t then 1 else 0 := by
   set q := n / t; set rem := n % t
@@ -370,6 +376,7 @@ private lemma exists_clique_extend {V : Type*} [Fintype V]
         Finset.insert_subset_iff.mpr ⟨hvS, hQS⟩,
         by rw [Finset.card_insert_of_notMem hvnotQ, hQc], ?_⟩
       rw [Finset.coe_insert]; exact hQcl.insert fun u hu _ ↦ (hvQ u hu).symm
+
 /-- In a graph `R` with `δ(R) > |V| / 2`, any two vertices have a common neighbor. -/
 private lemma exists_common_neighbor_of_minDegree_gt_half {V : Type*} [Fintype V]
     (R : SimpleGraph V) [DecidableRel R.Adj]
@@ -393,6 +400,7 @@ private lemma exists_common_neighbor_of_minDegree_gt_half {V : Type*} [Fintype V
   obtain ⟨u, hu⟩ := Finset.card_pos.mp (Nat.cast_pos.mp hreal)
   obtain ⟨hpu, hqu⟩ := Finset.mem_inter.mp hu
   exact ⟨u, (R.mem_neighborFinset p u).mp hpu, (R.mem_neighborFinset q u).mp hqu⟩
+
 /-- Sort a `k`-clique `Q` of `R` whose adjacent pairs have distinct first coordinates into a
 strictly increasing sequence `f : Fin k → Fin t × Fin ℓ`. -/
 private lemma exists_sorted_clique_of_ne_fst {t ℓ k : ℕ} {R : SimpleGraph (Fin t × Fin ℓ)}

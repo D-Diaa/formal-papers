@@ -211,19 +211,27 @@ instance : Union LusztigSymbol := ⟨fun Λ₁ Λ₂ ↦ ⟨Λ₁.fst ∪ Λ₂.
 instance : Inter LusztigSymbol := ⟨fun Λ₁ Λ₂ ↦ ⟨Λ₁.fst ∩ Λ₂.fst, Λ₁.snd ∩ Λ₂.snd⟩⟩
 
 @[simp, grind =] theorem empty_fst : (∅ : LusztigSymbol).fst = ∅ := rfl
+
 @[simp, grind =] theorem empty_snd : (∅ : LusztigSymbol).snd = ∅ := rfl
+
 @[simp, grind =] theorem subset_iff {Λ₁ Λ₂ : LusztigSymbol} :
     Λ₁ ⊆ Λ₂ ↔ Λ₁.fst ⊆ Λ₂.fst ∧ Λ₁.snd ⊆ Λ₂.snd := Iff.rfl
+
 @[simp, grind =] theorem sdiff_fst (Λ₁ Λ₂ : LusztigSymbol) :
     (Λ₁ \ Λ₂).fst = Λ₁.fst \ Λ₂.fst := rfl
+
 @[simp, grind =] theorem sdiff_snd (Λ₁ Λ₂ : LusztigSymbol) :
     (Λ₁ \ Λ₂).snd = Λ₁.snd \ Λ₂.snd := rfl
+
 @[simp, grind =] theorem union_fst (Λ₁ Λ₂ : LusztigSymbol) :
     (Λ₁ ∪ Λ₂).fst = Λ₁.fst ∪ Λ₂.fst := rfl
+
 @[simp, grind =] theorem union_snd (Λ₁ Λ₂ : LusztigSymbol) :
     (Λ₁ ∪ Λ₂).snd = Λ₁.snd ∪ Λ₂.snd := rfl
+
 @[simp, grind =] theorem inter_fst (Λ₁ Λ₂ : LusztigSymbol) :
     (Λ₁ ∩ Λ₂).fst = Λ₁.fst ∩ Λ₂.fst := rfl
+
 @[simp, grind =] theorem inter_snd (Λ₁ Λ₂ : LusztigSymbol) :
     (Λ₁ ∩ Λ₂).snd = Λ₁.snd ∩ Λ₂.snd := rfl
 
@@ -231,21 +239,30 @@ instance : Inter LusztigSymbol := ⟨fun Λ₁ Λ₂ ↦ ⟨Λ₁.fst ∩ Λ₂.
 def transpose (Λ : LusztigSymbol) : LusztigSymbol := ⟨Λ.snd, Λ.fst⟩
 
 theorem transpose_def (Λ : LusztigSymbol) : Λ.transpose = ⟨Λ.snd, Λ.fst⟩ := rfl
+
 @[simp, grind =] theorem transpose_fst (Λ : LusztigSymbol) : Λ.transpose.fst = Λ.snd := rfl
+
 @[simp, grind =] theorem transpose_snd (Λ : LusztigSymbol) : Λ.transpose.snd = Λ.fst := rfl
+
 @[simp, grind =] theorem transpose_transpose (Λ : LusztigSymbol) :
     Λ.transpose.transpose = Λ := rfl
+
 theorem transpose_involutive : Function.Involutive transpose := transpose_transpose
+
 theorem transpose_injective : Function.Injective transpose := transpose_involutive.injective
 
 theorem transpose_subset_transpose {Λ₁ Λ₂ : LusztigSymbol} :
     Λ₁.transpose ⊆ Λ₂.transpose ↔ Λ₁ ⊆ Λ₂ := by simp [and_comm]
+
 @[simp] theorem transpose_sdiff (Λ₁ Λ₂ : LusztigSymbol) :
     (Λ₁ \ Λ₂).transpose = Λ₁.transpose \ Λ₂.transpose := rfl
+
 @[simp] theorem transpose_union (Λ₁ Λ₂ : LusztigSymbol) :
     (Λ₁ ∪ Λ₂).transpose = Λ₁.transpose ∪ Λ₂.transpose := rfl
+
 @[simp] theorem transpose_inter (Λ₁ Λ₂ : LusztigSymbol) :
     (Λ₁ ∩ Λ₂).transpose = Λ₁.transpose ∩ Λ₂.transpose := rfl
+
 @[simp] theorem transpose_empty : (∅ : LusztigSymbol).transpose = ∅ := rfl
 
 /-- A Lusztig symbol `Λ` is **degenerate** if $\Lambda^t = \Lambda$. -/
@@ -294,9 +311,12 @@ theorem defectShift_def (d : ℤ) : defectShift d = (d ^ 2 / 4).toNat := rfl
 
 @[simp, grind =] theorem defectShift_neg (d : ℤ) : defectShift (-d) = defectShift d := by
   simp [defectShift_def]
+
 @[simp, grind =] theorem defectShift_zero : defectShift 0 = 0 := rfl
+
 @[grind =] theorem rankShift_comm (m₁ m₂ : ℕ) : rankShift m₁ m₂ = rankShift m₂ m₁ := by
   rw [rankShift_def, rankShift_def, add_comm (m₁ : ℤ) (m₂ : ℤ)]
+
 @[simp] theorem rankShift_zero_zero : rankShift 0 0 = 0 := rfl
 
 private lemma int_ediv_four_toNat_eq_floor (k : ℤ) :
@@ -412,8 +432,10 @@ def shift (Λ : LusztigSymbol) : LusztigSymbol :=
 
 theorem shift_def (Λ : LusztigSymbol) :
     Λ.shift = ⟨insert 0 (Λ.fst.image (· + 1)), insert 0 (Λ.snd.image (· + 1))⟩ := rfl
+
 @[simp, grind =] theorem shift_fst (Λ : LusztigSymbol) :
     Λ.shift.fst = insert 0 (Λ.fst.image (· + 1)) := rfl
+
 @[simp, grind =] theorem shift_snd (Λ : LusztigSymbol) :
     Λ.shift.snd = insert 0 (Λ.snd.image (· + 1)) := rfl
 
@@ -471,6 +493,7 @@ def IsReduced (Λ : LusztigSymbol) : Prop := ¬ (0 ∈ Λ.fst ∧ 0 ∈ Λ.snd)
 
 theorem isReduced_def (Λ : LusztigSymbol) :
     Λ.IsReduced ↔ ¬ (0 ∈ Λ.fst ∧ 0 ∈ Λ.snd) := Iff.rfl
+
 theorem isReduced_iff {Λ : LusztigSymbol} :
     Λ.IsReduced ↔ ¬ (0 ∈ Λ.fst ∧ 0 ∈ Λ.snd) := Iff.rfl
 
@@ -479,6 +502,7 @@ instance instDecidablePredIsReduced : DecidablePred IsReduced :=
   fun Λ ↦ inferInstanceAs (Decidable (¬ (0 ∈ Λ.fst ∧ 0 ∈ Λ.snd)))
 
 @[simp] theorem isReduced_empty : (∅ : LusztigSymbol).IsReduced := by simp [isReduced_iff]
+
 @[simp] theorem isReduced_transpose {Λ : LusztigSymbol} :
     Λ.transpose.IsReduced ↔ Λ.IsReduced := by simp [isReduced_iff, and_comm]
 
@@ -752,6 +776,7 @@ theorem transpose_transpose (c : LusztigSymbolClass) : c.transpose.transpose = c
   exact Quotient.sound (by simp)
 
 theorem transpose_involutive : Function.Involutive transpose := transpose_transpose
+
 theorem transpose_injective : Function.Injective transpose := transpose_involutive.injective
 
 @[simp, grind =]
@@ -934,16 +959,22 @@ def phiMinus (n : ℕ) : Set LusztigSymbolClass := {c | c.rank = n ∧ c.defect 
 def phiEven (n : ℕ) : Set LusztigSymbolClass := {c | c.rank = n ∧ Even c.defect}
 
 theorem phi_def (n : ℕ) (d : ℤ) : phi n d = {c | c.rank = n ∧ c.defect = d} := rfl
+
 theorem phiPlus_def (n : ℕ) : phiPlus n = {c | c.rank = n ∧ c.defect ≡ 0 [ZMOD 4]} := rfl
+
 theorem phiMinus_def (n : ℕ) : phiMinus n = {c | c.rank = n ∧ c.defect ≡ 2 [ZMOD 4]} := rfl
+
 theorem phiEven_def (n : ℕ) : phiEven n = {c | c.rank = n ∧ Even c.defect} := rfl
 
 @[simp, grind =] theorem mem_phi_iff {n : ℕ} {d : ℤ} {c : LusztigSymbolClass} :
     c ∈ phi n d ↔ c.rank = n ∧ c.defect = d := Iff.rfl
+
 @[simp, grind =] theorem mem_phiPlus_iff {n : ℕ} {c : LusztigSymbolClass} :
     c ∈ phiPlus n ↔ c.rank = n ∧ c.defect ≡ 0 [ZMOD 4] := Iff.rfl
+
 @[simp, grind =] theorem mem_phiMinus_iff {n : ℕ} {c : LusztigSymbolClass} :
     c ∈ phiMinus n ↔ c.rank = n ∧ c.defect ≡ 2 [ZMOD 4] := Iff.rfl
+
 @[simp, grind =] theorem mem_phiEven_iff {n : ℕ} {c : LusztigSymbolClass} :
     c ∈ phiEven n ↔ c.rank = n ∧ Even c.defect := Iff.rfl
 

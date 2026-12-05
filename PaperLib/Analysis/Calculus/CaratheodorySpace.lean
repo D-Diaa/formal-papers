@@ -364,16 +364,22 @@ theorem ofQuot_injective : Function.Injective (ofQuot (μ := μ) (E := E) (F := 
 
 /-- Zero element of `CaratheodoryCk μ E F k`. -/
 instance instZero : Zero (CaratheodoryCk μ E F k) := ⟨⟨0⟩⟩
+
 /-- Addition on `CaratheodoryCk μ E F k`. -/
 instance instAdd : Add (CaratheodoryCk μ E F k) := ⟨fun g₁ g₂ ↦ ⟨g₁.ofQuot + g₂.ofQuot⟩⟩
+
 /-- Negation on `CaratheodoryCk μ E F k`. -/
 instance instNeg : Neg (CaratheodoryCk μ E F k) := ⟨fun g ↦ ⟨-g.ofQuot⟩⟩
+
 /-- Subtraction on `CaratheodoryCk μ E F k`. -/
 instance instSub : Sub (CaratheodoryCk μ E F k) := ⟨fun g₁ g₂ ↦ ⟨g₁.ofQuot - g₂.ofQuot⟩⟩
+
 /-- Natural-number scalar multiplication on `CaratheodoryCk μ E F k`. -/
 instance instNSMul : SMul ℕ (CaratheodoryCk μ E F k) := ⟨fun n g ↦ ⟨n • g.ofQuot⟩⟩
+
 /-- Integer scalar multiplication on `CaratheodoryCk μ E F k`. -/
 instance instZSMul : SMul ℤ (CaratheodoryCk μ E F k) := ⟨fun z g ↦ ⟨z • g.ofQuot⟩⟩
+
 /-- Real scalar multiplication on `CaratheodoryCk μ E F k`. -/
 instance instSMul : SMul ℝ (CaratheodoryCk μ E F k) := ⟨fun c g ↦ ⟨c • g.ofQuot⟩⟩
 

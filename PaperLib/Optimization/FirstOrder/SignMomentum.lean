@@ -298,7 +298,9 @@ theorem signumDefaultParams_def :
     signumDefaultParams = { lr := 1 / 1000, beta1 := 9 / 10, weightDecay := 1 / 100 } := rfl
 
 @[simp, grind =] theorem signumDefaultParams_lr : signumDefaultParams.lr = 1 / 1000 := rfl
+
 @[simp, grind =] theorem signumDefaultParams_beta1 : signumDefaultParams.beta1 = 9 / 10 := rfl
+
 @[simp, grind =] theorem signumDefaultParams_weightDecay :
     signumDefaultParams.weightDecay = 1 / 100 := rfl
 
@@ -325,8 +327,10 @@ theorem SignumState.init_def {ι : Type*} (θ₀ : ι → ℝ) :
 
 @[simp, grind =] theorem SignumState.init_step {ι : Type*} (θ₀ : ι → ℝ) :
     (SignumState.init θ₀).step = 0 := rfl
+
 @[simp, grind =] theorem SignumState.init_params {ι : Type*} (θ₀ : ι → ℝ) :
     (SignumState.init θ₀).params = θ₀ := rfl
+
 @[simp, grind =] theorem SignumState.init_firstMoment {ι : Type*} (θ₀ : ι → ℝ) :
     (SignumState.init θ₀).firstMoment = 0 := rfl
 

@@ -762,12 +762,15 @@ private theorem koenigsbergGraph_degree_eq (x : Fin 4) :
 /-- Vertex `0` of `koenigsbergGraph` has degree `5`. -/
 theorem koenigsbergGraph_degree_zero : koenigsbergGraph.degree 0 = 5 := by
   rw [koenigsbergGraph_degree_eq]; decide
+
 /-- Vertex `1` of `koenigsbergGraph` has degree `3`. -/
 theorem koenigsbergGraph_degree_one : koenigsbergGraph.degree 1 = 3 := by
   rw [koenigsbergGraph_degree_eq]; decide
+
 /-- Vertex `2` of `koenigsbergGraph` has degree `3`. -/
 theorem koenigsbergGraph_degree_two : koenigsbergGraph.degree 2 = 3 := by
   rw [koenigsbergGraph_degree_eq]; decide
+
 /-- Vertex `3` of `koenigsbergGraph` has degree `3`. -/
 theorem koenigsbergGraph_degree_three : koenigsbergGraph.degree 3 = 3 := by
   rw [koenigsbergGraph_degree_eq]; decide

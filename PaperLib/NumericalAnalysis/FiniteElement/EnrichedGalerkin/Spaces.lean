@@ -87,18 +87,23 @@ noncomputable def facetAvg (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (v : BrokenVelocity M) (e : IntFacet) :
     facetAvg M v (Sum.inl e) = ((1 / 2 : ℝ)) • (v (M.intElemPos e) + v (M.intElemNeg e)) := by
   unfold facetAvg; rfl
+
 @[simp, grind =] theorem facetAvg_inr (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (v : BrokenVelocity M) (e : BdryFacet) :
     facetAvg M v (Sum.inr e) = v (M.bdryElem e) := by unfold facetAvg; rfl
+
 @[simp] theorem facetAvg_zero (M : SimplicialMesh d Elem IntFacet BdryFacet) :
     facetAvg M (0 : BrokenVelocity M) = 0 := by
   ext e; cases e <;> simp
+
 @[simp] theorem facetAvg_add (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (u v : BrokenVelocity M) : facetAvg M (u + v) = facetAvg M u + facetAvg M v := by
   ext e x; cases e <;> simp [smul_add]; abel
+
 @[simp] theorem facetAvg_smul (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (c : ℝ) (v : BrokenVelocity M) : facetAvg M (c • v) = c • facetAvg M v := by
   ext e x; cases e <;> simp [smul_add]; ring
+
 @[simp] theorem facetAvg_sub (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (u v : BrokenVelocity M) : facetAvg M (u - v) = facetAvg M u - facetAvg M v := by
   ext e x; cases e <;> simp [smul_sub]; ring
@@ -114,18 +119,23 @@ noncomputable def facetJump (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (v : BrokenVelocity M) (e : IntFacet) :
     facetJump M v (Sum.inl e) = v (M.intElemPos e) - v (M.intElemNeg e) := by
   unfold facetJump; rfl
+
 @[simp, grind =] theorem facetJump_inr (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (v : BrokenVelocity M) (e : BdryFacet) :
     facetJump M v (Sum.inr e) = v (M.bdryElem e) := by unfold facetJump; rfl
+
 @[simp] theorem facetJump_zero (M : SimplicialMesh d Elem IntFacet BdryFacet) :
     facetJump M (0 : BrokenVelocity M) = 0 := by
   ext e; cases e <;> simp
+
 @[simp] theorem facetJump_add (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (u v : BrokenVelocity M) : facetJump M (u + v) = facetJump M u + facetJump M v := by
   ext e x; cases e <;> simp; abel
+
 @[simp] theorem facetJump_smul (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (c : ℝ) (v : BrokenVelocity M) : facetJump M (c • v) = c • facetJump M v := by
   ext e x; cases e <;> simp [smul_sub]
+
 @[simp] theorem facetJump_sub (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (u v : BrokenVelocity M) : facetJump M (u - v) = facetJump M u - facetJump M v := by
   ext e x; cases e <;> simp; abel
@@ -142,6 +152,7 @@ noncomputable def pressureFacetAvg (M : SimplicialMesh d Elem IntFacet BdryFacet
     pressureFacetAvg M q (Sum.inl e) =
       (1 / 2 : ℝ) * (q (M.intElemPos e) + q (M.intElemNeg e)) := by
   unfold pressureFacetAvg; rfl
+
 @[simp, grind =] theorem pressureFacetAvg_inr (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (q : BrokenPressure M) (e : BdryFacet) :
     pressureFacetAvg M q (Sum.inr e) = q (M.bdryElem e) := by unfold pressureFacetAvg; rfl
@@ -177,8 +188,10 @@ noncomputable def brokenVecNorm (M : SimplicialMesh d Elem IntFacet BdryFacet)
 theorem brokenVecNorm_def (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (u : BrokenVelocity M) : brokenVecNorm M u = Real.sqrt (brokenVecInner M u u) := by
   unfold brokenVecNorm; rfl
+
 theorem brokenVecNorm_nonneg (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (u : BrokenVelocity M) : 0 ≤ brokenVecNorm M u := Real.sqrt_nonneg _
+
 @[simp] theorem brokenVecNorm_sq (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (u : BrokenVelocity M) : brokenVecNorm M u ^ 2 = brokenVecInner M u u :=
   Real.sq_sqrt (brokenVecInner_self_nonneg M u)
@@ -209,8 +222,10 @@ noncomputable def brokenGradNorm (M : SimplicialMesh d Elem IntFacet BdryFacet)
 theorem brokenGradNorm_def (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (u : BrokenVelocity M) : brokenGradNorm M u = Real.sqrt (brokenGradInner M u u) := by
   unfold brokenGradNorm; rfl
+
 theorem brokenGradNorm_nonneg (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (u : BrokenVelocity M) : 0 ≤ brokenGradNorm M u := Real.sqrt_nonneg _
+
 @[simp] theorem brokenGradNorm_sq (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (u : BrokenVelocity M) : brokenGradNorm M u ^ 2 = brokenGradInner M u u :=
   Real.sq_sqrt (brokenGradInner_self_nonneg M u)
@@ -412,8 +427,10 @@ noncomputable def energyNorm (M : SimplicialMesh d Elem IntFacet BdryFacet)
 theorem energyNorm_def (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (v : BrokenVelocity M) : energyNorm M v = Real.sqrt (energyNormSq M v) := by
   unfold energyNorm; rfl
+
 theorem energyNorm_nonneg (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (v : BrokenVelocity M) : 0 ≤ energyNorm M v := Real.sqrt_nonneg _
+
 @[simp] theorem energyNorm_sq (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (v : BrokenVelocity M) : energyNorm M v ^ 2 = energyNormSq M v :=
   Real.sq_sqrt (energyNormSq_nonneg M v)
@@ -520,6 +537,7 @@ noncomputable def enrichmentCoeffMap (M : SimplicialMesh d Elem IntFacet BdryFac
 theorem enrichmentCoeffMap_def (M : SimplicialMesh d Elem IntFacet BdryFacet) (c : Elem → ℝ) :
     enrichmentCoeffMap M c = fun K ↦ c K • centroidEnrichmentBasis M K := by
   unfold enrichmentCoeffMap; rfl
+
 @[simp, grind =] theorem enrichmentCoeffMap_apply (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (c : Elem → ℝ) (K : Elem) :
     enrichmentCoeffMap M c K = c K • centroidEnrichmentBasis M K := by

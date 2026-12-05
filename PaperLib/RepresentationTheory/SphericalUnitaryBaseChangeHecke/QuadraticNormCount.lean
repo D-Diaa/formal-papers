@@ -56,6 +56,7 @@ namespace UnramifiedQuadraticDVR
 
 /-- The finite residue field `k = A ⧸ (ϖ)`. -/
 abbrev residueField (D : UnramifiedQuadraticDVR) := D.A ⧸ Ideal.span {D.ϖ}
+
 /-- The cardinality `q = |A ⧸ (ϖ)|` of the residue field. -/
 def residueCard (D : UnramifiedQuadraticDVR) : ℕ := Fintype.card D.residueField
 
@@ -66,16 +67,21 @@ theorem residueCard_pos (D : UnramifiedQuadraticDVR) : 0 < D.residueCard :=
 /-- The residue field has nonzero cardinality. -/
 theorem residueCard_ne_zero (D : UnramifiedQuadraticDVR) : D.residueCard ≠ 0 :=
   D.residueCard_pos.ne'
+
 /-- The quotient ring `A ⧸ (ϖ ^ d)`. -/
 abbrev modPow (D : UnramifiedQuadraticDVR) (d : ℕ) := D.A ⧸ Ideal.span {D.ϖ ^ d}
+
 /-- The quadratic algebra `QuadraticAlgebra (A ⧸ (ϖ ^ d)) ε̄ 0`. -/
 abbrev quadModPow (D : UnramifiedQuadraticDVR) (d : ℕ) :=
   QuadraticAlgebra (D.modPow d) (Ideal.Quotient.mk (Ideal.span {D.ϖ ^ d}) (D.ε : D.A)) 0
+
 /-- The unramified quadratic ring of integers `B = QuadraticAlgebra A ε 0`. -/
 abbrev quadRing (D : UnramifiedQuadraticDVR) := QuadraticAlgebra D.A (D.ε : D.A) 0
+
 /-- The unramified quadratic field extension `E = QuadraticAlgebra (FractionRing A) ε 0`. -/
 abbrev quadField (D : UnramifiedQuadraticDVR) :=
   QuadraticAlgebra (FractionRing D.A) (algebraMap D.A (FractionRing D.A) (D.ε : D.A)) 0
+
 /-- The uniformizer `ϖ` viewed in `D.quadRing`. -/
 def ϖQuad (D : UnramifiedQuadraticDVR) : D.quadRing := algebraMap D.A D.quadRing D.ϖ
 
@@ -84,7 +90,9 @@ theorem ϖQuad_def (D : UnramifiedQuadraticDVR) : D.ϖQuad = algebraMap D.A D.qu
   rfl
 
 @[simp] theorem re_ϖQuad (D : UnramifiedQuadraticDVR) : D.ϖQuad.re = D.ϖ := by rfl
+
 @[simp] theorem im_ϖQuad (D : UnramifiedQuadraticDVR) : D.ϖQuad.im = 0 := by rfl
+
 theorem ϖ_ne_zero (D : UnramifiedQuadraticDVR) : D.ϖ ≠ 0 := D.irreducible_ϖ.ne_zero
 
 /-- Field structure on `D.residueField`. -/
@@ -108,6 +116,7 @@ scoped instance instAlgebraQuadRingQuadField (D : UnramifiedQuadraticDVR) :
 
 @[simp] theorem re_algebraMap_quad (D : UnramifiedQuadraticDVR) (z : D.quadRing) :
     (algebraMap D.quadRing D.quadField z).re = algebraMap D.A (FractionRing D.A) z.re := by rfl
+
 @[simp] theorem im_algebraMap_quad (D : UnramifiedQuadraticDVR) (z : D.quadRing) :
     (algebraMap D.quadRing D.quadField z).im = algebraMap D.A (FractionRing D.A) z.im := by rfl
 
@@ -128,6 +137,7 @@ def quadToModPow (D : UnramifiedQuadraticDVR) (d : ℕ) : D.quadRing →+* D.qua
 
 @[simp] theorem re_quadToModPow (D : UnramifiedQuadraticDVR) (d : ℕ) (z : D.quadRing) :
     (D.quadToModPow d z).re = Ideal.Quotient.mk (Ideal.span {D.ϖ ^ d}) z.re := by rfl
+
 @[simp] theorem im_quadToModPow (D : UnramifiedQuadraticDVR) (d : ℕ) (z : D.quadRing) :
     (D.quadToModPow d z).im = Ideal.Quotient.mk (Ideal.span {D.ϖ ^ d}) z.im := by rfl
 

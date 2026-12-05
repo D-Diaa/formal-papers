@@ -89,13 +89,21 @@ private lemma sum_mul_kron {d : ℕ} {R : Type*} [NonAssocSemiring R] (i : Fin d
   rw [h1, kron_self, mul_one]
 
 private lemma vec2_zero {α : Type*} (a b : α) : (![a, b] : Fin 2 → α) 0 = a := rfl
+
 private lemma vec2_one {α : Type*} (a b : α) : (![a, b] : Fin 2 → α) 1 = b := rfl
+
 private lemma vec3_zero {α : Type*} (a b c : α) : (![a, b, c] : Fin 3 → α) 0 = a := rfl
+
 private lemma vec3_one {α : Type*} (a b c : α) : (![a, b, c] : Fin 3 → α) 1 = b := rfl
+
 private lemma vec3_two {α : Type*} (a b c : α) : (![a, b, c] : Fin 3 → α) 2 = c := rfl
+
 private lemma vec4_zero {α : Type*} (a b c e : α) : (![a, b, c, e] : Fin 4 → α) 0 = a := rfl
+
 private lemma vec4_one {α : Type*} (a b c e : α) : (![a, b, c, e] : Fin 4 → α) 1 = b := rfl
+
 private lemma vec4_two {α : Type*} (a b c e : α) : (![a, b, c, e] : Fin 4 → α) 2 = c := rfl
+
 private lemma vec4_three {α : Type*} (a b c e : α) : (![a, b, c, e] : Fin 4 → α) 3 = e := rfl
 
 private lemma sum_mul_transpose_of_eq_one {d : ℕ} {K : Type*} [CommRing K]

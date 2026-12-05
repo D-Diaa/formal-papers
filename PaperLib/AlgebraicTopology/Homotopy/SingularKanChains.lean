@@ -80,6 +80,7 @@ theorem cubeSignToUnitInterval_def (ε : CubeSign) :
     cubeSignToUnitInterval ε = match ε with | .neg => 0 | .pos => 1 := by rfl
 
 @[simp, grind =] theorem cubeSignToUnitInterval_neg : cubeSignToUnitInterval .neg = 0 := by rfl
+
 @[simp, grind =] theorem cubeSignToUnitInterval_pos : cubeSignToUnitInterval .pos = 1 := by rfl
 
 @[simp, grind =] theorem cubeSignToUnitInterval_opp (ε : CubeSign) :
@@ -213,10 +214,12 @@ faces at $0$ (`.neg`) and $1$ (`.pos`) and degeneracies `SingularCube.degeneracy
 
 @[simp, grind =] theorem tauCetiSingularCubicalSet_obj (X : Type u) [TopologicalSpace X]
     (n : ℕ) : (tauCetiSingularCubicalSet X).obj n = SingularCube X n := rfl
+
 @[simp, grind =] theorem tauCetiSingularCubicalSet_face {X : Type u} [TopologicalSpace X] {n : ℕ}
     (i : Fin (n + 1)) (ε : CubeSign) (c : SingularCube X (n + 1)) :
     (tauCetiSingularCubicalSet X).face i ε c =
       SingularCube.face i (cubeSignToUnitInterval ε) c := rfl
+
 @[simp, grind =] theorem tauCetiSingularCubicalSet_degen {X : Type u} [TopologicalSpace X] {n : ℕ}
     (i : Fin (n + 1)) (c : SingularCube X n) :
     (tauCetiSingularCubicalSet X).degen i c = SingularCube.degeneracy c i := rfl
@@ -239,6 +242,7 @@ def tauCetiSingularIsoKan (X : Type u) [TopologicalSpace X] :
 @[simp, grind =] theorem tauCetiSingularIsoKan_hom_app {X : Type u} [TopologicalSpace X] (n : ℕ)
     (c : SingularCube X n) :
     (tauCetiSingularIsoKan X).hom.app n c = singularCubeEquivKanObj X n c := by rfl
+
 @[simp, grind =] theorem tauCetiSingularIsoKan_inv_app {X : Type u} [TopologicalSpace X] (n : ℕ)
     (s : (singularCubicalSet X).obj n) :
     (tauCetiSingularIsoKan X).inv.app n s = (singularCubeEquivKanObj X n).symm s := by rfl
@@ -255,10 +259,13 @@ def cubeSignRingSign (R : Type v) [Ring R] : CubeSign → R | .neg => 1 | .pos =
 
 @[simp, grind =] theorem cubeSignRingSign_neg (R : Type v) [Ring R] :
     cubeSignRingSign R .neg = 1 := by rfl
+
 @[simp, grind =] theorem cubeSignRingSign_pos (R : Type v) [Ring R] :
     cubeSignRingSign R .pos = -1 := by rfl
+
 @[simp, grind =] theorem cubeSignRingSign_opp (R : Type v) [Ring R] (ε : CubeSign) :
     cubeSignRingSign R ε.opp = -cubeSignRingSign R ε := by cases ε <;> simp
+
 @[simp, grind =] theorem cubeSignRingSign_sq (R : Type v) [Ring R] (ε : CubeSign) :
     cubeSignRingSign R ε * cubeSignRingSign R ε = 1 := by cases ε <;> simp
 
@@ -368,6 +375,7 @@ a ring $R$, as an object of `ChainComplex (ModuleCat R) ℕ`. -/
 
 @[simp, grind =] theorem kanChainComplex_X (K : KanCubicalSet.{u}) (R : Type v) [Ring R]
     (n : ℕ) : (kanChainComplex K R).X n = ModuleCat.of R (KanCubicalChain K R n) := rfl
+
 @[simp, grind =] theorem kanChainComplex_d (K : KanCubicalSet.{u}) (R : Type v) [Ring R]
     (n : ℕ) : (kanChainComplex K R).d (n + 1) n = ModuleCat.ofHom (kanBoundary K R n) := by
   simp [kanChainComplex]
@@ -381,9 +389,11 @@ def kanChainComplexMap (R : Type v) [Ring R] {K L : KanCubicalSet.{u}} (f : K �
 @[simp, grind =] theorem kanChainComplexMap_f (R : Type v) [Ring R] {K L : KanCubicalSet.{u}}
     (f : K ⟶ L) (n : ℕ) :
     (kanChainComplexMap R f).f n = ModuleCat.ofHom (kanChainMap R f n) := by rfl
+
 @[simp, grind =] theorem kanChainComplexMap_id (R : Type v) [Ring R] (K : KanCubicalSet.{u}) :
     kanChainComplexMap R (𝟙 K) = 𝟙 (kanChainComplex K R) := by
   ext n : 1; simp only [kanChainComplexMap_f, kanChainMap_id, HomologicalComplex.id_f]; rfl
+
 @[simp, grind =] theorem kanChainComplexMap_comp (R : Type v) [Ring R] {K L M : KanCubicalSet.{u}}
     (f : K ⟶ L) (g : L ⟶ M) :
     kanChainComplexMap R (f ≫ g) = kanChainComplexMap R f ≫ kanChainComplexMap R g := by
@@ -400,6 +410,7 @@ def singularKanChainEquiv (X : Type u) [TopologicalSpace X] (R : Type v) [Semiri
     (R : Type v) [Semiring R] {n : ℕ} (s : (singularCubicalSet X).obj n) (a : R) :
     singularKanChainEquiv X R n (single s a) =
       single ((singularCubeEquivKanObj X n).symm s) a := by simp [singularKanChainEquiv]
+
 @[simp, grind =] theorem singularKanChainEquiv_symm_single {X : Type u} [TopologicalSpace X]
     (R : Type v) [Semiring R] {n : ℕ} (c : SingularCube X n) (a : R) :
     (singularKanChainEquiv X R n).symm (single c a) =
@@ -630,6 +641,7 @@ $g_\bullet : Y_\bullet \to Z_\bullet$. -/
 
 @[simp, grind =] theorem zigZagPostComp_domain {X Y Z : KanCubicalSet.{u}} (z : ZigZagHom X Y)
     (g : Y ⟶ Z) : (zigZagPostComp z g).domain = z.domain := rfl
+
 @[simp, grind =] theorem zigZagPostComp_map {X Y Z : KanCubicalSet.{u}} (z : ZigZagHom X Y)
     (g : Y ⟶ Z) : (zigZagPostComp z g).map = z.map ≫ g := rfl
 
@@ -674,22 +686,29 @@ theorem zigZagHom_isWeakEquiv_iff_piMaps {X Y : KanCubicalSet.{u}} (z : ZigZagHo
 /-! ### 5. Box-Category Contravariant Action, Cubical Yoneda Lemma, and Kan Horn Lifting -/
 
 private lemma boxHom_id_coord {n : ℕ} (a : Fin n) : (BoxHom.id n).coord a = Sum.inr a := rfl
+
 private lemma boxHom_comp_coord {m n l : ℕ} (ψ : BoxHom n l) (φ : BoxHom m n) (c : Fin l) :
     (BoxHom.comp ψ φ).coord c =
       match ψ.coord c with | Sum.inl ε => Sum.inl ε | Sum.inr b => φ.coord b := rfl
+
 private lemma boxHom_insert_coord {n : ℕ} (i : Fin (n + 1)) (ε : CubeSign) (k : Fin (n + 1)) :
     (BoxHom.insert i ε).coord k =
       i.insertNth (α := fun _ ↦ CubeSign ⊕ Fin n) (Sum.inl ε) Sum.inr k := rfl
+
 private lemma boxHom_proj_coord {n : ℕ} (i : Fin (n + 1)) (j : Fin n) :
     (BoxHom.proj i).coord j = Sum.inr (i.succAbove j) := rfl
+
 private lemma standardCube_face_down {k m : ℕ} (i : Fin (m + 1)) (ε : CubeSign)
     (φ : (standardCube.{u} k).obj (m + 1)) :
     ((standardCube.{u} k).face i ε φ).down = BoxHom.comp φ.down (BoxHom.insert i ε) := rfl
+
 private lemma standardCube_degen_down {k m : ℕ} (i : Fin (m + 1))
     (φ : (standardCube.{u} k).obj m) :
     ((standardCube.{u} k).degen i φ).down = BoxHom.comp φ.down (BoxHom.proj i) := rfl
+
 private lemma succAbove_succ_zero {m : ℕ} (i : Fin (m + 1)) :
     i.succ.succAbove (0 : Fin (m + 1)) = 0 := Fin.succAbove_succ_of_le i 0 (Fin.zero_le i)
+
 private lemma succAbove_castSucc_succAbove_eq {k : ℕ} {i j : Fin (k + 1)} (hij : i ≤ j)
     (r : Fin k) : i.castSucc.succAbove (j.succAbove r) = j.succ.succAbove (i.succAbove r) := by
   ext; simp only [Fin.succAbove, Fin.lt_def]
@@ -713,6 +732,7 @@ private def boxHomShift {m k : ℕ} (φ : BoxHom (m + 1) (k + 1))
 private lemma boxHomShift_coord_inl {m k : ℕ} (φ : BoxHom (m + 1) (k + 1))
     (h0 : φ.coord 0 = Sum.inr 0) {j : Fin k} {ε : CubeSign} (hj : φ.coord j.succ = Sum.inl ε) :
     (boxHomShift φ h0).coord j = Sum.inl ε := by dsimp only [boxHomShift]; split <;> simp_all
+
 private lemma boxHomShift_coord_inr {m k : ℕ} (φ : BoxHom (m + 1) (k + 1))
     (h0 : φ.coord 0 = Sum.inr 0) {j : Fin k} {a : Fin m} (hj : φ.coord j.succ = Sum.inr a.succ) :
     (boxHomShift φ h0).coord j = Sum.inr a := by dsimp only [boxHomShift]; split <;> simp_all
@@ -741,6 +761,7 @@ private lemma boxHomLower_coord_inl {m k : ℕ} (φ : BoxHom (m + 1) (k + 1)) {a
     (h0 : φ.coord 0 = Sum.inr a.succ) {b : Fin (k + 1)} {ε : CubeSign}
     (hb : φ.coord b = Sum.inl ε) :
     (boxHomLower φ h0).coord b = Sum.inl ε := by dsimp only [boxHomLower]; split <;> simp_all
+
 private lemma boxHomLower_coord_inr {m k : ℕ} (φ : BoxHom (m + 1) (k + 1)) {a : Fin m}
     (h0 : φ.coord 0 = Sum.inr a.succ) {b : Fin (k + 1)} {c : Fin m}
     (hb : φ.coord b = Sum.inr c.succ) :
@@ -771,6 +792,7 @@ termination_by m k _ _ _ => m + k
 
 private lemma boxHomAct_zero {m : ℕ} (K : KanCubicalSet.{u}) (φ : BoxHom m 0) (x : K.obj 0) :
     boxHomAct K φ x = K.baseCube x m := by rw [boxHomAct]
+
 private lemma boxHomAct_inl {m k : ℕ} (K : KanCubicalSet.{u}) (φ : BoxHom m (k + 1))
     {ε : CubeSign} (h : φ.coord 0 = Sum.inl ε) (x : K.obj (k + 1)) :
     boxHomAct K φ x = boxHomAct K (boxHomTail φ) (K.face 0 ε x) := by
@@ -778,10 +800,12 @@ private lemma boxHomAct_inl {m k : ℕ} (K : KanCubicalSet.{u}) (φ : BoxHom m (
   | zero => (conv_lhs => rw [boxHomAct]); rw [h]
   | succ _ =>
     (conv_lhs => rw [boxHomAct]); split <;> rename_i heq <;> rw [h] at heq <;> cases heq; rfl
+
 private lemma boxHomAct_inr_zero {m k : ℕ} (K : KanCubicalSet.{u}) (φ : BoxHom (m + 1) (k + 1))
     (h : φ.coord 0 = Sum.inr 0) (x : K.obj (k + 1)) :
     boxHomAct K φ x = boxHomAct (shiftedPathCubicalSet K) (boxHomShift φ h) x := by
   (conv_lhs => rw [boxHomAct]); split <;> rename_i heq <;> rw [h] at heq <;> cases heq
+
 private lemma boxHomAct_inr_succ {m k : ℕ} (K : KanCubicalSet.{u}) (φ : BoxHom (m + 1) (k + 1))
     {a : Fin m} (h : φ.coord 0 = Sum.inr a.succ) (x : K.obj (k + 1)) :
     boxHomAct K φ x = K.degen 0 (boxHomAct K (boxHomLower φ h) x) := by
@@ -1079,6 +1103,7 @@ def standardCubeHomEquiv (K : KanCubicalSet.{u}) (k : ℕ) : (standardCube.{u} k
 
 @[simp, grind =] theorem standardCubeHomEquiv_apply (K : KanCubicalSet.{u}) {k : ℕ}
     (f : standardCube.{u} k ⟶ K) : standardCubeHomEquiv K k f = f.app k ⟨BoxHom.id k⟩ := by rfl
+
 @[simp, grind =] theorem standardCubeHomEquiv_symm_apply (K : KanCubicalSet.{u}) {k : ℕ}
     (x : K.obj k) : (standardCubeHomEquiv K k).symm x = standardCubeMap K x := by rfl
 
@@ -1114,9 +1139,11 @@ theorem mem_standardHorn_iff {n m : ℕ} {i₀ : Fin (n + 1)} {ε₀ : CubeSign}
     {φ : (standardCube.{u} (n + 1)).obj m} :
     φ ∈ (standardHorn.{u} n i₀ ε₀).carrier m ↔
       ∃ p : Fin (n + 1) × CubeSign, p ≠ (i₀, ε₀) ∧ φ.down.coord p.1 = Sum.inl p.2 := Iff.rfl
+
 theorem mem_standardBoundary_iff {n m : ℕ} {φ : (standardCube.{u} (n + 1)).obj m} :
     φ ∈ (standardBoundary.{u} n).carrier m ↔
       ∃ p : Fin (n + 1) × CubeSign, φ.down.coord p.1 = Sum.inl p.2 := Iff.rfl
+
 theorem standardHorn_le_standardBoundary (n : ℕ) (i₀ : Fin (n + 1)) (ε₀ : CubeSign) :
     standardHorn.{u} n i₀ ε₀ ≤ standardBoundary.{u} n := fun _ _ ⟨p, _, hp⟩ ↦ ⟨p, hp⟩
 

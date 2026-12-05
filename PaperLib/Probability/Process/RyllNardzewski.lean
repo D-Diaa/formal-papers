@@ -266,7 +266,9 @@ private lemma norm_multilinear_eq_norm_apply_one {n : ℕ} (q : ℂ [×n]→L[�
   exact ContinuousMultilinearMap.norm_mkPiRing (q fun _ ↦ 1)
 
 private noncomputable def tailRho (k : ℕ) : ℝ := 1 / (k + 4 : ℝ)
+
 private noncomputable def tailSRad (k : ℕ) : ℝ := tailRho k / 2
+
 private noncomputable def tailROne (k : ℕ) : ℝ := 3 / 4 * tailRho k
 
 private noncomputable def tailCenter (q : ℚ) (k : ℕ) : ℂ :=

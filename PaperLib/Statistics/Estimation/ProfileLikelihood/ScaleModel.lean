@@ -76,8 +76,10 @@ noncomputable def scaleFamilyDensity (g₀ : ℝ → ℝ → ℝ) (ψ σ y : ℝ
 /-- Defining formula for `PaperLib.ProbabilityTheory.scaleFamilyDensity`. -/
 theorem scaleFamilyDensity_def (g₀ : ℝ → ℝ → ℝ) (ψ σ : ℝ) :
     scaleFamilyDensity g₀ ψ σ = fun y ↦ σ⁻¹ * g₀ (y / σ) ψ := by rfl
+
 @[simp, grind =] theorem scaleFamilyDensity_apply (g₀ : ℝ → ℝ → ℝ) (ψ σ y : ℝ) :
     scaleFamilyDensity g₀ ψ σ y = σ⁻¹ * g₀ (y / σ) ψ := by rfl
+
 @[simp high] theorem scaleFamilyDensity_one (g₀ : ℝ → ℝ → ℝ) (ψ y : ℝ) :
     scaleFamilyDensity g₀ ψ 1 y = g₀ y ψ := by simp [scaleFamilyDensity_apply]
 
@@ -132,8 +134,10 @@ def scaleVec {n : Type*} (σ : ℝ) (y : n → ℝ) : n → ℝ := fun j ↦ σ 
 
 /-- Defining formula for `PaperLib.ProbabilityTheory.scaleVec`. -/
 theorem scaleVec_def {n : Type*} (σ : ℝ) : scaleVec (n := n) σ = fun y j ↦ σ * y j := by rfl
+
 @[simp, grind =] theorem scaleVec_apply {n : Type*} (σ : ℝ) (y : n → ℝ) (j : n) :
     scaleVec σ y j = σ * y j := by rfl
+
 @[simp, grind =] theorem scaleVec_one {n : Type*} (y : n → ℝ) : scaleVec 1 y = y := by ext j; simp
 
 /-- Multiplicative composition of `PaperLib.ProbabilityTheory.scaleVec`. -/
@@ -164,8 +168,10 @@ def scaleStratifiedSample {m : ι → Type*} (σ : ι → ℝ) (y : ∀ i, m i �
 /-- Defining formula for `PaperLib.ProbabilityTheory.scaleStratifiedSample`. -/
 theorem scaleStratifiedSample_def {m : ι → Type*} (σ : ι → ℝ) :
     scaleStratifiedSample (m := m) σ = fun y i j ↦ σ i * y i j := by rfl
+
 @[simp, grind =] theorem scaleStratifiedSample_apply {m : ι → Type*} (σ : ι → ℝ) (y : ∀ i, m i → ℝ)
     (i : ι) (j : m i) : scaleStratifiedSample σ y i j = σ i * y i j := by rfl
+
 @[simp, grind =] theorem scaleStratifiedSample_one {m : ι → Type*} (y : ∀ i, m i → ℝ) :
     scaleStratifiedSample 1 y = y := by ext i j; simp
 
@@ -198,6 +204,7 @@ noncomputable def scaleStratifiedSampleEquiv (m : ι → Type*) (σ : ι → ℝ
 @[simp, grind =] theorem scaleStratifiedSampleEquiv_apply (m : ι → Type*) (σ : ι → ℝ)
     (hσ : ∀ i, 0 < σ i) (y : ∀ i, m i → ℝ) :
     scaleStratifiedSampleEquiv m σ hσ y = scaleStratifiedSample σ y := by rfl
+
 @[simp, grind =] theorem scaleStratifiedSampleEquiv_symm_apply (m : ι → Type*) (σ : ι → ℝ)
     (hσ : ∀ i, 0 < σ i) (y : ∀ i, m i → ℝ) :
     (scaleStratifiedSampleEquiv m σ hσ).symm y =
@@ -214,10 +221,12 @@ noncomputable def scaleStratifiedSampleMeasurableEquiv (m : ι → Type*) (σ : 
 @[simp, grind =] theorem scaleStratifiedSampleMeasurableEquiv_apply (m : ι → Type*) (σ : ι → ℝ)
     (hσ : ∀ i, 0 < σ i) (y : ∀ i, m i → ℝ) :
     scaleStratifiedSampleMeasurableEquiv m σ hσ y = scaleStratifiedSample σ y := by rfl
+
 @[simp, grind =] theorem scaleStratifiedSampleMeasurableEquiv_symm_apply (m : ι → Type*)
     (σ : ι → ℝ) (hσ : ∀ i, 0 < σ i) (y : ∀ i, m i → ℝ) :
     (scaleStratifiedSampleMeasurableEquiv m σ hσ).symm y =
       scaleStratifiedSample (fun i ↦ (σ i)⁻¹) y := by rfl
+
 @[simp] theorem scaleStratifiedSampleMeasurableEquiv_toEquiv (m : ι → Type*) (σ : ι → ℝ)
     (hσ : ∀ i, 0 < σ i) :
     (scaleStratifiedSampleMeasurableEquiv m σ hσ).toEquiv =
@@ -252,8 +261,10 @@ noncomputable def scaleLogLik {n : Type*} [Fintype n] (g₀ : ℝ → ℝ → �
 /-- Defining formula for `PaperLib.ProbabilityTheory.scaleLogLik`. -/
 theorem scaleLogLik_def {n : Type*} [Fintype n] (g₀ : ℝ → ℝ → ℝ) (ψ σ : ℝ) :
     scaleLogLik (n := n) g₀ ψ σ = fun y ↦ ∑ j, Real.log (scaleFamilyDensity g₀ ψ σ (y j)) := by rfl
+
 @[simp, grind =] theorem scaleLogLik_apply {n : Type*} [Fintype n] (g₀ : ℝ → ℝ → ℝ) (ψ σ : ℝ)
     (y : n → ℝ) : scaleLogLik g₀ ψ σ y = ∑ j, Real.log (scaleFamilyDensity g₀ ψ σ (y j)) := by rfl
+
 @[simp high] theorem scaleLogLik_one {n : Type*} [Fintype n] (g₀ : ℝ → ℝ → ℝ) (ψ : ℝ)
     (y : n → ℝ) : scaleLogLik g₀ ψ 1 y = ∑ j, Real.log (g₀ (y j) ψ) := by simp [scaleLogLik_apply]
 
@@ -281,10 +292,12 @@ noncomputable def stratifiedScaleLogLik (g₀ : ∀ i, m i → ℝ → ℝ → �
 theorem stratifiedScaleLogLik_def (g₀ : ∀ i, m i → ℝ → ℝ → ℝ) (ψ : ℝ) (σ : ι → ℝ) :
     stratifiedScaleLogLik g₀ ψ σ =
       fun y ↦ ∑ i, ∑ j, Real.log (scaleFamilyDensity (g₀ i j) ψ (σ i) (y i j)) := by rfl
+
 @[simp, grind =] theorem stratifiedScaleLogLik_apply (g₀ : ∀ i, m i → ℝ → ℝ → ℝ) (ψ : ℝ)
     (σ : ι → ℝ) (y : ∀ i, m i → ℝ) :
     stratifiedScaleLogLik g₀ ψ σ y =
       ∑ i, ∑ j, Real.log (scaleFamilyDensity (g₀ i j) ψ (σ i) (y i j)) := by rfl
+
 @[simp high] theorem stratifiedScaleLogLik_one (g₀ : ∀ i, m i → ℝ → ℝ → ℝ) (ψ : ℝ)
     (y : ∀ i, m i → ℝ) :
     stratifiedScaleLogLik g₀ ψ 1 y = ∑ i, ∑ j, Real.log (g₀ i j (y i j) ψ) := by
@@ -475,6 +488,7 @@ theorem isStratifiedScaleInvariant_def {ι : Type*} {m : ι → Type*} {α : Typ
     IsStratifiedScaleInvariant W =
       ∀ (σ : ι → ℝ) (y : ∀ i, m i → ℝ), (∀ i, 0 < σ i) → W (scaleStratifiedSample σ y) = W y := by
   rfl
+
 @[grind =] theorem isStratifiedScaleInvariant_iff {ι : Type*} {m : ι → Type*} {α : Type*}
     {W : (∀ i, m i → ℝ) → α} :
     IsStratifiedScaleInvariant W ↔
@@ -495,6 +509,7 @@ noncomputable def stratifiedScaleMeasure (μ₀ : ∀ i, m i → Measure ℝ) (�
 theorem stratifiedScaleMeasure_def (μ₀ : ∀ i, m i → Measure ℝ) (σ : ι → ℝ) :
     stratifiedScaleMeasure μ₀ σ =
       Measure.pi fun i ↦ Measure.pi fun j ↦ Measure.map (fun u ↦ σ i * u) (μ₀ i j) := by rfl
+
 @[simp, grind =] theorem stratifiedScaleMeasure_one (μ₀ : ∀ i, m i → Measure ℝ) :
     stratifiedScaleMeasure μ₀ 1 = Measure.pi fun i ↦ Measure.pi fun j ↦ μ₀ i j := by
   simp [stratifiedScaleMeasure_def]

@@ -1171,8 +1171,11 @@ end AutonomousODE
 section Witnesses
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable def e₀2 : E2 := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private noncomputable def e₁2 : E2 := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
+
 private noncomputable def proj₀ : E2 →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 2)
 
 private lemma sqrt_five_fourths_sq_sub_one :

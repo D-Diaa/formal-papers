@@ -954,25 +954,34 @@ theorem conj_mem_sp4LieSubmodule {M : Matrix.GeneralLinearGroup (Fin 4) k} {μ :
 
 instance instZeroSp4AdjointModule : Zero (Sp4AdjointModule ρ₀ ν₀ hρ₀) :=
   ⟨⟨0, (sp4LieSubmodule k).zero_mem⟩⟩
+
 instance instAddSp4AdjointModule : Add (Sp4AdjointModule ρ₀ ν₀ hρ₀) :=
   ⟨fun x y ↦ ⟨x.val + y.val, (sp4LieSubmodule k).add_mem x.mem y.mem⟩⟩
+
 instance instNegSp4AdjointModule : Neg (Sp4AdjointModule ρ₀ ν₀ hρ₀) :=
   ⟨fun x ↦ ⟨-x.val, (sp4LieSubmodule k).neg_mem x.mem⟩⟩
+
 instance instSubSp4AdjointModule : Sub (Sp4AdjointModule ρ₀ ν₀ hρ₀) :=
   ⟨fun x y ↦ ⟨x.val - y.val, (sp4LieSubmodule k).sub_mem x.mem y.mem⟩⟩
+
 instance instSMulNatSp4AdjointModule : SMul ℕ (Sp4AdjointModule ρ₀ ν₀ hρ₀) :=
   ⟨fun n x ↦ ⟨n • x.val, (sp4LieSubmodule k).nsmul_mem x.mem n⟩⟩
+
 instance instSMulIntSp4AdjointModule : SMul ℤ (Sp4AdjointModule ρ₀ ν₀ hρ₀) :=
   ⟨fun z x ↦ ⟨z • x.val, (sp4LieSubmodule k).toAddSubgroup.zsmul_mem x.mem z⟩⟩
+
 instance instAddCommGroupSp4AdjointModule : AddCommGroup (Sp4AdjointModule ρ₀ ν₀ hρ₀) :=
   Function.Injective.addCommGroup Sp4AdjointModule.val (fun _ _ ↦ Sp4AdjointModule.ext)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instSMulFieldSp4AdjointModule : SMul k (Sp4AdjointModule ρ₀ ν₀ hρ₀) :=
   ⟨fun c x ↦ ⟨c • x.val, (sp4LieSubmodule k).smul_mem c x.mem⟩⟩
+
 instance instModuleSp4AdjointModule : Module k (Sp4AdjointModule ρ₀ ν₀ hρ₀) :=
   Function.Injective.module k
     { toFun := Sp4AdjointModule.val, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     (fun _ _ ↦ Sp4AdjointModule.ext) fun _ _ ↦ rfl
+
 instance instSMulGroupSp4AdjointModule : SMul G (Sp4AdjointModule ρ₀ ν₀ hρ₀) :=
   ⟨fun g x ↦ ⟨g • x.val, conj_mem_sp4LieSubmodule (hρ₀ g) x.mem⟩⟩
 

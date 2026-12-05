@@ -46,6 +46,7 @@ private lemma norm_sphericalDualVec_mul_inner_faceNormal (hv : IsNondegenerateSp
     ‖sphericalDualVec v i‖ * ⟪y, sphericalFaceNormal v i⟫ = ⟪y, sphericalDualVec v i⟫ := by
   rw [sphericalFaceNormal_def, real_inner_smul_right, ← mul_assoc,
     mul_inv_cancel₀ (norm_sphericalDualVec_pos hv i).ne', one_mul]
+
 /-- **Uniqueness of dual-basis coordinates** `t i = -⟪y, sphericalDualVec v i⟫`. -/
 theorem eq_neg_inner_sphericalDualVec_of_eq_sum_smul (hv : IsNondegenerateSphericalSimplex v)
     {y : EuclideanSpace ℝ (Fin (n + 1))} {t : Fin (n + 1) → ℝ}
@@ -57,6 +58,7 @@ theorem eq_neg_inner_sphericalDualVec_of_eq_sum_smul (hv : IsNondegenerateSpheri
       simp [hji.symm]), real_inner_smul_left, real_inner_comm, inner_sphericalDualVec_vertex hv i i]
     simp
   linarith
+
 /-- Coordinate expansion `y = -∑ i, ⟪y, sphericalDualVec v i⟫ • (v i).1` for nondegenerate `v`. -/
 theorem eq_neg_sum_inner_sphericalDualVec_smul (hv : IsNondegenerateSphericalSimplex v)
     (y : EuclideanSpace ℝ (Fin (n + 1))) :
@@ -71,6 +73,7 @@ theorem eq_neg_sum_inner_sphericalDualVec_smul (hv : IsNondegenerateSphericalSim
   have ht := eq_neg_inner_sphericalDualVec_of_eq_sum_smul hv hy
   conv_lhs => rw [hy]
   rw [Finset.sum_congr rfl fun i _ ↦ by rw [ht i]]; simp [neg_smul, Finset.sum_neg_distrib]
+
 /-- Expansion of `y ∈ EuclideanSpace ℝ (Fin (n + 1))` in terms of `sphericalFaceNormal v i`. -/
 theorem eq_neg_sum_norm_mul_inner_sphericalFaceNormal_smul (hv : IsNondegenerateSphericalSimplex v)
     (y : EuclideanSpace ℝ (Fin (n + 1))) : y = -∑ i : Fin (n + 1),
@@ -78,6 +81,7 @@ theorem eq_neg_sum_norm_mul_inner_sphericalFaceNormal_smul (hv : IsNondegenerate
   conv_lhs => rw [eq_neg_sum_inner_sphericalDualVec_smul hv y]
   congr 1; exact Finset.sum_congr rfl fun i _ ↦
     congrArg (· • (v i).1) (norm_sphericalDualVec_mul_inner_faceNormal hv y i).symm
+
 /-- **Half-space characterization of the simplicial cone** `cone(v)` via `sphericalFaceNormal`. -/
 theorem exists_nonneg_sum_smul_iff_inner_sphericalFaceNormal_nonpos
     (hv : IsNondegenerateSphericalSimplex v) {y : EuclideanSpace ℝ (Fin (n + 1))} :
@@ -91,6 +95,7 @@ theorem exists_nonneg_sum_smul_iff_inner_sphericalFaceNormal_nonpos
   · linarith [mul_nonpos_of_nonneg_of_nonpos (norm_sphericalDualVec_pos hv i).le (h i)]
   · simpa only [neg_smul, Finset.sum_neg_distrib] using
       eq_neg_sum_norm_mul_inner_sphericalFaceNormal_smul hv y
+
 /-- **Half-space characterization of `closedSphericalSimplexHull`** via `sphericalFaceNormal`. -/
 theorem mem_closedSphericalSimplexHull_iff_inner_sphericalFaceNormal_nonpos
     (hv : IsNondegenerateSphericalSimplex v)
@@ -98,6 +103,7 @@ theorem mem_closedSphericalSimplexHull_iff_inner_sphericalFaceNormal_nonpos
     x ∈ closedSphericalSimplexHull v ↔ ∀ i : Fin (n + 1), ⟪x.1, sphericalFaceNormal v i⟫ ≤ 0 := by
   rw [mem_closedSphericalSimplexHull_iff,
     exists_nonneg_sum_smul_iff_inner_sphericalFaceNormal_nonpos hv]
+
 /-- **Strict half-space characterization** of positive vertex combinations on `S^n`. -/
 theorem exists_pos_sum_smul_iff_inner_sphericalFaceNormal_neg
     (hv : IsNondegenerateSphericalSimplex v)
@@ -112,6 +118,7 @@ theorem exists_pos_sum_smul_iff_inner_sphericalFaceNormal_neg
   · linarith [mul_neg_of_pos_of_neg (norm_sphericalDualVec_pos hv i) (h i)]
   · simpa only [neg_smul, Finset.sum_neg_distrib] using
       eq_neg_sum_norm_mul_inner_sphericalFaceNormal_smul hv x.1
+
 /-- For any nondegenerate spherical `n`-simplex `v`, `closedSphericalSimplexHull v` is compact. -/
 theorem isCompact_closedSphericalSimplexHull (hv : IsNondegenerateSphericalSimplex v) :
     IsCompact (closedSphericalSimplexHull v) := by
@@ -130,22 +137,29 @@ section NorthPoleAlignment
 /-- Prepends a head scalar `c : ℝ` at index `0` to `y : EuclideanSpace ℝ (Fin n)`. -/
 def euclideanCons {n : ℕ} (c : ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin (n + 1)) := WithLp.toLp 2 (Fin.cons c y.ofLp)
+
 theorem euclideanCons_def {n : ℕ} (c : ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     euclideanCons c y = WithLp.toLp 2 (Fin.cons c y.ofLp) := by rfl
+
 @[simp, grind =] theorem ofLp_euclideanCons {n : ℕ} (c : ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     (euclideanCons c y).ofLp = Fin.cons c y.ofLp := by rfl
+
 theorem euclideanCons_zero {n : ℕ} (c : ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     (euclideanCons c y).ofLp 0 = c := by rfl
+
 theorem euclideanCons_succ {n : ℕ} (c : ℝ) (y : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     (euclideanCons c y).ofLp i.succ = y.ofLp i := by rfl
+
 /-- `euclideanCons 1 0` equals the north-pole vertex `(orthogonalSphericalSimplex n 0).1`. -/
 theorem euclideanCons_one_zero {n : ℕ} :
     euclideanCons (1 : ℝ) (0 : EuclideanSpace ℝ (Fin n)) = (orthogonalSphericalSimplex n 0).1 := by
   ext i; refine Fin.cases ?_ ?_ i <;> simp [EuclideanSpace.single]
+
 /-- Inner product of two `euclideanCons` vectors splits into head and tail parts. -/
 theorem inner_euclideanCons {n : ℕ} (c₁ c₂ : ℝ) (y₁ y₂ : EuclideanSpace ℝ (Fin n)) :
     ⟪euclideanCons c₁ y₁, euclideanCons c₂ y₂⟫ = c₁ * c₂ + ⟪y₁, y₂⟫ := by
   rw [PiLp.inner_apply, PiLp.inner_apply, Fin.sum_univ_succ]; simp [mul_comm]
+
 /-- Squared Euclidean norm of `euclideanCons c y` equals `c ^ 2 + ‖y‖ ^ 2`. -/
 theorem norm_sq_euclideanCons {n : ℕ} (c : ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     ‖euclideanCons c y‖ ^ 2 = c ^ 2 + ‖y‖ ^ 2 := by
@@ -154,6 +168,7 @@ theorem norm_sq_euclideanCons {n : ℕ} (c : ℝ) (y : EuclideanSpace ℝ (Fin n
 private lemma eq_euclideanCons_ofLp_zero_tail {n : ℕ} (x : EuclideanSpace ℝ (Fin (n + 1))) :
     x = euclideanCons (x.ofLp 0) (WithLp.toLp 2 (Fin.tail x.ofLp)) := by
   ext i; exact Fin.cases rfl (fun _ ↦ rfl) i
+
 private lemma det_linearIsometryEquiv_eq_det_orthogonal {n : ℕ}
     (R : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1))) :
     LinearMap.det R.toLinearEquiv.toLinearMap =
@@ -163,6 +178,7 @@ private lemma det_linearIsometryEquiv_eq_det_orthogonal {n : ℕ}
     ← det_transpose (sphericalVertexMatrix _)]
   congr 1; ext i j
   simp [b, LinearMap.toMatrix_apply, EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_repr]
+
 private lemma det_linearIsometryEquiv_eq_one_or_neg_one {n : ℕ}
     (R : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1))) :
     LinearMap.det R.toLinearEquiv.toLinearMap = 1 ∨
@@ -170,6 +186,7 @@ private lemma det_linearIsometryEquiv_eq_one_or_neg_one {n : ℕ}
   refine sq_eq_one_iff.mp ?_
   rw [det_linearIsometryEquiv_eq_det_orthogonal R, ← det_sphericalGramMatrix,
     sphericalGramMatrix_sphereEquiv, sphericalGramMatrix_orthogonalSphericalSimplex, det_one]
+
 /-- Transforming `v` by `R.sphereEquiv 1` multiplies `(sphericalVertexMatrix v).det` by `det R`. -/
 theorem det_sphericalVertexMatrix_sphereEquiv {n : ℕ}
     (R : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1)))
@@ -201,6 +218,7 @@ private noncomputable def coordReflOne {n : ℕ} (hn : 1 ≤ n) :
         PiLp.inner_apply]
       exact Finset.sum_congr rfl fun i _ ↦ by dsimp [y]; split_ifs <;> simp
     nlinarith [norm_nonneg y, norm_nonneg x]
+
 private lemma det_coordReflOne {n : ℕ} (hn : 1 ≤ n) :
     LinearMap.det (coordReflOne hn).toLinearEquiv.toLinearMap = -1 := by
   rw [det_linearIsometryEquiv_eq_det_orthogonal]
@@ -209,12 +227,14 @@ private lemma det_coordReflOne {n : ℕ} (hn : 1 ≤ n) :
       Matrix.diagonal (fun k : Fin (n + 1) ↦ if k = ⟨1, by omega⟩ then (-1 : ℝ) else 1) := by
     ext i j; by_cases hij : i = j <;> simp [coordReflOne, EuclideanSpace.single, hij, eq_comm]
   rw [hdiag, det_diagonal]; simp [Finset.prod_ite_eq']
+
 private lemma coordReflOne_sphereEquiv_zero {n : ℕ} (hn : 1 ≤ n) :
     (coordReflOne hn).sphereEquiv 1 (orthogonalSphericalSimplex n 0) =
       orthogonalSphericalSimplex n 0 := by
   apply Subtype.ext; ext i
   have h01 : (0 : Fin (n + 1)) ≠ ⟨1, by omega⟩ := by simp [Fin.ext_iff]
   by_cases hi : i = ⟨1, by omega⟩ <;> simp [coordReflOne, EuclideanSpace.single, hi, Ne.symm h01]
+
 /-- **Transitivity of `SO(n + 1)` to the north pole** for `1 ≤ n`. -/
 theorem exists_specialOrthogonal_sphereEquiv_eq_zero {n : ℕ} (hn : 1 ≤ n)
     (p : Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) :
@@ -232,6 +252,7 @@ theorem exists_specialOrthogonal_sphereEquiv_eq_zero {n : ℕ} (hn : 1 ≤ n)
       rw [LinearMap.det_comp, det_coordReflOne hn, hdet]; ring
     · rw [LinearIsometryEquiv.sphereEquiv_trans, Equiv.trans_apply, hp₀,
         coordReflOne_sphereEquiv_zero hn]
+
 /-- **North-pole alignment in `SO(4)`**: any `p ∈ S^3` maps to `orthogonalSphericalSimplex 3 0`. -/
 theorem exists_specialOrthogonal_fin4_sphereEquiv_eq_zero
     (p : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :
@@ -248,6 +269,7 @@ private lemma map_vertex_zero_eq_euclideanCons
     R (v 0).1 = euclideanCons 1 0 := by
   have h := congrArg Subtype.val hR0
   rwa [LinearIsometryEquiv.coe_sphereEquiv_apply, ← euclideanCons_one_zero] at h
+
 private lemma ofLp_zero_map_vertex_succ
     (hR0 : R.sphereEquiv 1 (v 0) = orthogonalSphericalSimplex 3 0) (k : Fin 3) :
     (R (v k.succ).1).ofLp 0 = Real.cos (sphericalEdgeLength v 0 k.succ) := by
@@ -255,6 +277,7 @@ private lemma ofLp_zero_map_vertex_succ
     rw [map_vertex_zero_eq_euclideanCons hR0, eq_euclideanCons_ofLp_zero_tail (R (v k.succ).1),
       inner_euclideanCons]; simp
   rw [← hinner, R.inner_map_map, ← sphericalGramMatrix_eq_inner, sphericalGramMatrix_apply]
+
 /-- Rescaling the equatorial tail of `R (v k.succ).1` by `(sin l_{0,k+1})⁻¹` gives a unit vector. -/
 theorem northPoleLinkSimplex_mem (hv : IsNondegenerateSphericalSimplex v)
     (hR0 : R.sphereEquiv 1 (v 0) = orthogonalSphericalSimplex 3 0) (k : Fin 3) :
@@ -273,21 +296,25 @@ theorem northPoleLinkSimplex_mem (hv : IsNondegenerateSphericalSimplex v)
     nlinarith [norm_nonneg y, hsin]
   rw [mem_sphere_zero_iff_norm, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hsin, hy_norm,
     inv_mul_cancel₀ hsin.ne']
+
 /-- Equatorial `S^2` **north-pole link simplex** associated to `v` and `R` with `R v_0 = e_0`. -/
 noncomputable def northPoleLinkSimplex (hv : IsNondegenerateSphericalSimplex v)
     (hR0 : R.sphereEquiv 1 (v 0) = orthogonalSphericalSimplex 3 0) :
     Fin 3 → Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 :=
   fun k ↦ ⟨(Real.sin (sphericalEdgeLength v 0 k.succ))⁻¹ •
       WithLp.toLp 2 (Fin.tail (R (v k.succ).1).ofLp), northPoleLinkSimplex_mem hv hR0 k⟩
+
 theorem northPoleLinkSimplex_def (hv : IsNondegenerateSphericalSimplex v)
     (hR0 : R.sphereEquiv 1 (v 0) = orthogonalSphericalSimplex 3 0) :
     northPoleLinkSimplex hv hR0 = fun k ↦ ⟨(Real.sin (sphericalEdgeLength v 0 k.succ))⁻¹ •
       WithLp.toLp 2 (Fin.tail (R (v k.succ).1).ofLp), northPoleLinkSimplex_mem hv hR0 k⟩ := by rfl
+
 @[simp, grind =] theorem coe_northPoleLinkSimplex_apply (hv : IsNondegenerateSphericalSimplex v)
     (hR0 : R.sphereEquiv 1 (v 0) = orthogonalSphericalSimplex 3 0) (k : Fin 3) :
     (northPoleLinkSimplex hv hR0 k : EuclideanSpace ℝ (Fin 3)) =
       (Real.sin (sphericalEdgeLength v 0 k.succ))⁻¹ •
         WithLp.toLp 2 (Fin.tail (R (v k.succ).1).ofLp) := by rfl
+
 /-- Polar coordinate decomposition `R (v k.succ).1 = (cos l_{0,k+1}, sin l_{0,k+1} • u_k)`. -/
 theorem map_vertex_succ_eq_euclideanCons_northPoleLinkSimplex
     (hv : IsNondegenerateSphericalSimplex v)
@@ -297,6 +324,7 @@ theorem map_vertex_succ_eq_euclideanCons_northPoleLinkSimplex
   have hsin := (sin_sphericalEdgeLength_pos hv (Fin.succ_ne_zero k).symm).ne'
   rw [coe_northPoleLinkSimplex_apply, smul_inv_smul₀ hsin, ← ofLp_zero_map_vertex_succ hR0 k]
   exact eq_euclideanCons_ofLp_zero_tail (R (v k.succ).1)
+
 /-- **Existence and uniqueness of north-pole link vertices** `northPoleLinkSimplex hv hR0`. -/
 theorem existsUnique_northPole_linkVertices (hv : IsNondegenerateSphericalSimplex v)
     (hR0 : R.sphereEquiv 1 (v 0) = orthogonalSphericalSimplex 3 0) :
@@ -312,6 +340,7 @@ theorem existsUnique_northPole_linkVertices (hv : IsNondegenerateSphericalSimple
     ext i; simpa [euclideanCons_succ] using
       congrArg (fun z : EuclideanSpace ℝ (Fin 4) ↦ z.ofLp i.succ) heq
   exact smul_right_injective (EuclideanSpace ℝ (Fin 3)) hsin hsmul
+
 /-- **North-pole vertex matrix determinant factorization** along row `0`. -/
 theorem det_sphericalVertexMatrix_northPole (hv : IsNondegenerateSphericalSimplex v)
     (hR0 : R.sphereEquiv 1 (v 0) = orthogonalSphericalSimplex 3 0) :
@@ -334,6 +363,7 @@ theorem det_sphericalVertexMatrix_northPole (hv : IsNondegenerateSphericalSimple
       Matrix.diagonal_mul, PiLp.smul_apply, smul_eq_mul, sphericalVertexMatrix_apply]
   change M.det = _; rw [Matrix.det_succ_row_zero M, Fin.sum_univ_succ]
   simp [hM00, hM0s, Fin.succAbove_zero, hsub, det_mul, det_diagonal]
+
 /-- For `R ∈ SO(4)` (`det R = 1`) with `R v_0 = e_0`, `det V(v) = (∏ sin l_{0,k+1}) * det V(u)`. -/
 theorem det_sphericalVertexMatrix_eq_prod_sin_mul_northPole (hv : IsNondegenerateSphericalSimplex v)
     (hR_det : LinearMap.det R.toLinearEquiv.toLinearMap = 1)
@@ -342,6 +372,7 @@ theorem det_sphericalVertexMatrix_eq_prod_sin_mul_northPole (hv : IsNondegenerat
         (sphericalVertexMatrix (northPoleLinkSimplex hv hR0)).det := by
   have h := det_sphericalVertexMatrix_northPole hv hR0
   rwa [det_sphericalVertexMatrix_sphereEquiv, hR_det, mul_one] at h
+
 /-- The equatorial `S^2` north-pole link simplex `northPoleLinkSimplex hv hR0` is nondegenerate. -/
 theorem isNondegenerateSphericalSimplex_northPoleLinkSimplex
     (hv : IsNondegenerateSphericalSimplex v)
@@ -351,6 +382,7 @@ theorem isNondegenerateSphericalSimplex_northPoleLinkSimplex
   have hRv := (isNondegenerateSphericalSimplex_sphereEquiv R v).mpr hv
   have hdet := det_sphericalVertexMatrix_northPole hv hR0
   rw [hzero, mul_zero] at hdet; exact hRv.det_ne_zero hdet
+
 /-- **Face-to-edge normal reduction**: `R (sphericalFaceNormal v k.succ) = (0, a_k)` on `S^3`. -/
 theorem sphericalFaceNormal_eq_euclideanCons_northPoleLinkSimplex
     (hv : IsNondegenerateSphericalSimplex v)
@@ -389,39 +421,53 @@ variable (v : Fin 4 → Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
 /-- The **initial unit tangent vector** at `v i` toward `v j` on `S^3 ⊂ ℝ^4`. -/
 noncomputable def sphericalInitialTangent (i j : Fin 4) : EuclideanSpace ℝ (Fin 4) :=
   ‖(v j).1 - ⟪(v i).1, (v j).1⟫ • (v i).1‖⁻¹ • ((v j).1 - ⟪(v i).1, (v j).1⟫ • (v i).1)
+
 theorem sphericalInitialTangent_def (i j : Fin 4) : sphericalInitialTangent v i j =
     ‖(v j).1 - ⟪(v i).1, (v j).1⟫ • (v i).1‖⁻¹ • ((v j).1 - ⟪(v i).1, (v j).1⟫ • (v i).1) := by rfl
+
 /-- `sphericalInitialTangent v i j` lies in the tangent hyperplane `((v i).1)⊥`. -/
 @[simp, grind =] theorem inner_sphericalInitialTangent_vertex_self (i j : Fin 4) :
     ⟪sphericalInitialTangent v i j, (v i).1⟫ = 0 := by
   rw [sphericalInitialTangent_def, real_inner_smul_left, inner_sub_left, real_inner_smul_left,
     real_inner_self_eq_norm_sq, norm_coe_sphere_one (v i), one_pow, mul_one,
     real_inner_comm (v i).1 (v j).1, sub_self, mul_zero]
+
 /-- The `3 × 3` **vertex-link cosine Gram matrix** of `v` at vertex `i` with link `(j, k, m)`. -/
 noncomputable def sphericalVertexLinkGram (i j k m : Fin 4) : Matrix (Fin 3) (Fin 3) ℝ :=
   triangleGramMatrix (sphericalAngle (v k) (v i) (v m))
     (sphericalAngle (v j) (v i) (v m)) (sphericalAngle (v j) (v i) (v k))
+
 theorem sphericalVertexLinkGram_def (i j k m : Fin 4) :
     sphericalVertexLinkGram v i j k m = triangleGramMatrix (sphericalAngle (v k) (v i) (v m))
       (sphericalAngle (v j) (v i) (v m)) (sphericalAngle (v j) (v i) (v k)) := by rfl
+
 @[simp, grind =] theorem sphericalVertexLinkGram_zero_zero (i j k m : Fin 4) :
     sphericalVertexLinkGram v i j k m 0 0 = 1 := by rfl
+
 @[simp, grind =] theorem sphericalVertexLinkGram_zero_one (i j k m : Fin 4) :
     sphericalVertexLinkGram v i j k m 0 1 = Real.cos (sphericalAngle (v j) (v i) (v k)) := by rfl
+
 @[simp, grind =] theorem sphericalVertexLinkGram_zero_two (i j k m : Fin 4) :
     sphericalVertexLinkGram v i j k m 0 2 = Real.cos (sphericalAngle (v j) (v i) (v m)) := by rfl
+
 @[simp, grind =] theorem sphericalVertexLinkGram_one_zero (i j k m : Fin 4) :
     sphericalVertexLinkGram v i j k m 1 0 = Real.cos (sphericalAngle (v j) (v i) (v k)) := by rfl
+
 @[simp, grind =] theorem sphericalVertexLinkGram_one_one (i j k m : Fin 4) :
     sphericalVertexLinkGram v i j k m 1 1 = 1 := by rfl
+
 @[simp, grind =] theorem sphericalVertexLinkGram_one_two (i j k m : Fin 4) :
     sphericalVertexLinkGram v i j k m 1 2 = Real.cos (sphericalAngle (v k) (v i) (v m)) := by rfl
+
 @[simp, grind =] theorem sphericalVertexLinkGram_two_zero (i j k m : Fin 4) :
     sphericalVertexLinkGram v i j k m 2 0 = Real.cos (sphericalAngle (v j) (v i) (v m)) := by rfl
+
 @[simp, grind =] theorem sphericalVertexLinkGram_two_one (i j k m : Fin 4) :
     sphericalVertexLinkGram v i j k m 2 1 = Real.cos (sphericalAngle (v k) (v i) (v m)) := by rfl
+
 @[simp, grind =] theorem sphericalVertexLinkGram_two_two (i j k m : Fin 4) :
     sphericalVertexLinkGram v i j k m 2 2 = 1 := by rfl
+
 /-- `sphericalVertexLinkGram v i j k m` is a symmetric `3 × 3` matrix. -/
 theorem isSymm_sphericalVertexLinkGram (i j k m : Fin 4) :
     (sphericalVertexLinkGram v i j k m).IsSymm := isSymm_triangleGramMatrix _ _ _
@@ -441,6 +487,7 @@ private lemma norm_sub_proj_eq_sin (hv : IsNondegenerateSphericalSimplex v) {i j
       real_inner_comm (v i).1 (v j).1, hinner]
     linarith [Real.sin_sq_add_cos_sq (sphericalEdgeLength v i j)]
   nlinarith [norm_nonneg ((v j).1 - ⟪(v i).1, (v j).1⟫ • (v i).1), hsin]
+
 /-- For `i ≠ j` of a nondegenerate spherical tetrahedron, `‖sphericalInitialTangent v i j‖ = 1`. -/
 theorem norm_sphericalInitialTangent (hv : IsNondegenerateSphericalSimplex v) {i j : Fin 4}
     (hij : i ≠ j) : ‖sphericalInitialTangent v i j‖ = 1 := by
@@ -448,6 +495,7 @@ theorem norm_sphericalInitialTangent (hv : IsNondegenerateSphericalSimplex v) {i
     rw [norm_sub_proj_eq_sin hv hij]; exact sin_sphericalEdgeLength_pos hv hij
   rw [sphericalInitialTangent_def, norm_smul, Real.norm_eq_abs, abs_inv, abs_norm,
     inv_mul_cancel₀ hpos.ne']
+
 /-- Edge-length formula `(sin l_{ij})⁻¹ • ((v j).1 - cos l_{ij} • (v i).1)` for initial tangents. -/
 theorem sphericalInitialTangent_eq_inv_sin_smul (hv : IsNondegenerateSphericalSimplex v)
     {i j : Fin 4} (hij : i ≠ j) : sphericalInitialTangent v i j =
@@ -455,6 +503,7 @@ theorem sphericalInitialTangent_eq_inv_sin_smul (hv : IsNondegenerateSphericalSi
         ((v j).1 - Real.cos (sphericalEdgeLength v i j) • (v i).1) := by
   rw [sphericalInitialTangent_def, norm_sub_proj_eq_sin hv hij, ← sphericalGramMatrix_eq_inner,
     sphericalGramMatrix_apply]
+
 /-- Quotient formula for the inner product of initial unit tangents in terms of edge lengths. -/
 theorem inner_sphericalInitialTangent_eq_div (hv : IsNondegenerateSphericalSimplex v)
     {i r s : Fin 4} (hr : r ≠ i) (hs : s ≠ i) :
@@ -470,6 +519,7 @@ theorem inner_sphericalInitialTangent_eq_div (hv : IsNondegenerateSphericalSimpl
   have hcos (a b : Fin 4) : ⟪(v a).1, (v b).1⟫ = Real.cos (sphericalEdgeLength v a b) := by
     rw [← sphericalGramMatrix_eq_inner, sphericalGramMatrix_apply]
   rw [hcos r s, real_inner_comm (v i).1 (v r).1, hcos i r, hcos i s]; ring
+
 /-- Inner product of two initial unit tangents at `i` equals `1` on the diagonal and `cos ∠` off. -/
 theorem inner_sphericalInitialTangent (hv : IsNondegenerateSphericalSimplex v) {i r s : Fin 4}
     (hr : r ≠ i) (hs : s ≠ i) : ⟪sphericalInitialTangent v i r, sphericalInitialTangent v i s⟫ =
@@ -478,6 +528,7 @@ theorem inner_sphericalInitialTangent (hv : IsNondegenerateSphericalSimplex v) {
   · subst hrs; rw [real_inner_self_eq_norm_sq, norm_sphericalInitialTangent hv hr.symm, one_pow]
   · rw [sphericalAngle_def, cos_angle, sphericalInitialTangent_def, sphericalInitialTangent_def,
       real_inner_smul_left, real_inner_smul_right]; ring
+
 /-- Spherical law of cosines quotient formula for `cos (sphericalAngle (v r) (v i) (v s))`. -/
 theorem cos_sphericalAngle_eq_div (hv : IsNondegenerateSphericalSimplex v) {i r s : Fin 4}
     (hr : r ≠ i) (hs : s ≠ i) (hrs : r ≠ s) : Real.cos (sphericalAngle (v r) (v i) (v s)) =
@@ -486,6 +537,7 @@ theorem cos_sphericalAngle_eq_div (hv : IsNondegenerateSphericalSimplex v) {i r 
         (Real.sin (sphericalEdgeLength v i r) * Real.sin (sphericalEdgeLength v i s)) := by
   have h := inner_sphericalInitialTangent hv hr hs; simp only [hrs, ↓reduceIte] at h
   rw [inner_sphericalInitialTangent_eq_div hv hr hs] at h; exact h.symm
+
 /-- For pairwise distinct `(i, j, k, m)`, `sphericalVertexLinkGram v i j k m` equals the `3 × 3`
 Euclidean inner-product Gram matrix of the three initial unit tangents at `v i`. -/
 theorem sphericalVertexLinkGram_eq_inner (hv : IsNondegenerateSphericalSimplex v) {i j k m : Fin 4}
@@ -506,6 +558,7 @@ theorem sphericalVertexLinkGram_eq_inner (hv : IsNondegenerateSphericalSimplex v
       hji, hki, hmi, hjk, hjk.symm, hjm, hjm.symm, hkm, hkm.symm,
       sphericalAngle_comm (v k) (v i) (v j), sphericalAngle_comm (v m) (v i) (v j),
       sphericalAngle_comm (v m) (v i) (v k)]
+
 /-- Under north-pole alignment, `R` maps `sphericalInitialTangent v 0 k.succ` to `(0, u_k)`. -/
 theorem map_sphericalInitialTangent_eq_euclideanCons_northPoleLinkSimplex
     {R : EuclideanSpace ℝ (Fin 4) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 4)}
@@ -518,6 +571,7 @@ theorem map_sphericalInitialTangent_eq_euclideanCons_northPoleLinkSimplex
     map_smul, map_vertex_succ_eq_euclideanCons_northPoleLinkSimplex hv hR0 k,
     map_vertex_zero_eq_euclideanCons hR0]
   ext m; refine Fin.cases ?_ ?_ m <;> simp [mul_inv_cancel_left₀ hsin]
+
 /-- The Gram matrix of `northPoleLinkSimplex hv hR0` equals `sphericalVertexLinkGram v 0 1 2 3`. -/
 theorem sphericalGramMatrix_northPoleLinkSimplex
     {R : EuclideanSpace ℝ (Fin 4) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 4)}
@@ -533,6 +587,7 @@ theorem sphericalGramMatrix_northPoleLinkSimplex
     map_sphericalInitialTangent_eq_euclideanCons_northPoleLinkSimplex hv hR0 r,
     map_sphericalInitialTangent_eq_euclideanCons_northPoleLinkSimplex hv hR0 s,
     inner_euclideanCons, zero_mul, zero_add]
+
 /-- Off-diagonal edge lengths of `northPoleLinkSimplex hv hR0` equal face angles at `v 0`. -/
 theorem sphericalEdgeLength_northPoleLinkSimplex
     {R : EuclideanSpace ℝ (Fin 4) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 4)}
@@ -555,6 +610,7 @@ section DihedralAndFreidelLouapre
 private lemma linearIndependent_cycle3_vec {E : Type*} [AddCommGroup E] [Module ℝ E]
     {a b c : E} (h : LinearIndependent ℝ ![a, b, c]) : LinearIndependent ℝ ![b, c, a] := by
   convert h.comp ![1, 2, 0] (by decide) using 1; ext i; fin_cases i <;> rfl
+
 /-- **Dihedral-to-vertex-angle bridge on `S^2`**: for any nondegenerate spherical `2`-simplex `u`
 on `S^2`, `sphericalDihedralAngle u 1 2` equals `sphericalAngle (u 1) (u 0) (u 2)`. -/
 theorem sphericalDihedralAngle_fin3_one_two
@@ -600,6 +656,7 @@ theorem sphericalDihedralAngle_fin3_one_two
 private noncomputable def permOfInjective4 {i j k m : Fin 4}
     (hdist : Function.Injective ![i, j, k, m]) : Equiv.Perm (Fin 4) :=
   Equiv.ofBijective ![i, j, k, m] (Finite.injective_iff_bijective.mp hdist)
+
 private lemma det_sphericalGramMatrix_comp_perm {n : ℕ}
     (w : Fin (n + 1) → Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1)
     (σ : Equiv.Perm (Fin (n + 1))) :
@@ -607,10 +664,12 @@ private lemma det_sphericalGramMatrix_comp_perm {n : ℕ}
   rw [det_sphericalGramMatrix, det_sphericalVertexMatrix_comp_perm, mul_pow,
     ← det_sphericalGramMatrix]
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
+
 private lemma injective_perm_link_ikmj {i j k m : Fin 4}
     (hdist : Function.Injective ![i, j, k, m]) : Function.Injective ![i, k, m, j] := by
   have h : ![i, k, m, j] = ![i, j, k, m] ∘ ![(0 : Fin 4), 2, 3, 1] := by ext r; fin_cases r <;> rfl
   rw [h]; exact hdist.comp (by decide)
+
 private lemma injective_perm_link_imjk {i j k m : Fin 4}
     (hdist : Function.Injective ![i, j, k, m]) : Function.Injective ![i, m, j, k] := by
   have h : ![i, m, j, k] = ![i, j, k, m] ∘ ![(0 : Fin 4), 3, 1, 2] := by ext r; fin_cases r <;> rfl
@@ -626,6 +685,7 @@ theorem linearIndependent_three_of_isNondegenerateSphericalSimplex
     intro a b hab; fin_cases a <;> fin_cases b <;> simp_all [hij.symm, hik.symm, hjk.symm]
   convert (isNondegenerateSphericalSimplex_iff.mp hv).comp ![i, j, k] hinj using 1
   ext r; fin_cases r <;> rfl
+
 /-- Any three pairwise distinct vertices of nondegenerate `v` have admissible face side lengths. -/
 theorem isSphericalTriangleSides_face (hv : IsNondegenerateSphericalSimplex v) {i j k : Fin 4}
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) : IsSphericalTriangleSides
@@ -633,6 +693,7 @@ theorem isSphericalTriangleSides_face (hv : IsNondegenerateSphericalSimplex v) {
   rw [sphericalEdgeLength_def, sphericalEdgeLength_def, sphericalEdgeLength_def]
   exact IsSphericalTriangleSides.of_linearIndependent
     (linearIndependent_three_of_isNondegenerateSphericalSimplex hv hij hik hjk)
+
 /-- Any three pairwise distinct vertices of nondegenerate `v` have admissible face angles. -/
 theorem isSphericalTriangleAngles_face (hv : IsNondegenerateSphericalSimplex v) {i j k : Fin 4}
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) : IsSphericalTriangleAngles
@@ -644,6 +705,7 @@ theorem isSphericalTriangleAngles_face (hv : IsNondegenerateSphericalSimplex v) 
       (linearIndependent_cycle3_vec (linearIndependent_cycle3_vec hli)),
     sphericalAngle_eq_sphericalTriangleAngle hli]
   exact (IsSphericalTriangleSides.of_linearIndependent hli).angles
+
 /-- Under north-pole alignment, the link angle at `u 0` equals `sphericalEdgeDihedralAngle`. -/
 theorem sphericalAngle_northPoleLinkSimplex_eq_edgeDihedralAngle
     {R : EuclideanSpace ℝ (Fin 4) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 4)}
@@ -663,6 +725,7 @@ theorem sphericalAngle_northPoleLinkSimplex_eq_edgeDihedralAngle
   have hw3 : R (sphericalFaceNormal v 3) = euclideanCons 0 (sphericalFaceNormal u 2) :=
     sphericalFaceNormal_eq_euclideanCons_northPoleLinkSimplex hv hR0 2
   rw [← R.inner_map_map, hw2, hw3, inner_euclideanCons, zero_mul, zero_add]
+
 /-- **Schur-complement Gram determinant factorization at vertex `0`** (`(0, 1, 2, 3)`). -/
 theorem det_sphericalGramMatrix_eq_sin_sq_mul_vertexLinkGram_zero
     (hv : IsNondegenerateSphericalSimplex v) : (sphericalGramMatrix v).det =
@@ -675,6 +738,7 @@ theorem det_sphericalGramMatrix_eq_sin_sq_mul_vertexLinkGram_zero
   rw [← sphericalGramMatrix_sphereEquiv R v, det_sphericalGramMatrix,
     det_sphericalVertexMatrix_northPole hv hR0, mul_pow, ← det_sphericalGramMatrix,
     sphericalGramMatrix_northPoleLinkSimplex hv hR0, hprod]; ring
+
 /-- **Schur-complement Gram determinant factorization** for any permutation `(i, j, k, m)`. -/
 theorem det_sphericalGramMatrix_eq_sin_sq_mul_vertexLinkGram
     (hv : IsNondegenerateSphericalSimplex v) {i j k m : Fin 4}
@@ -695,6 +759,7 @@ private lemma sin_edgeLengths_incident_pos (hv : IsNondegenerateSphericalSimplex
   ⟨sin_sphericalEdgeLength_pos hv (hdist.ne (by decide : (0 : Fin 4) ≠ 1)),
     sin_sphericalEdgeLength_pos hv (hdist.ne (by decide : (0 : Fin 4) ≠ 2)),
     sin_sphericalEdgeLength_pos hv (hdist.ne (by decide : (0 : Fin 4) ≠ 3))⟩
+
 /-- For pairwise distinct `(i, j, k, m)` of nondegenerate `v`, `0 < det (G(Lk(v_i)))`. -/
 theorem det_sphericalVertexLinkGram_pos (hv : IsNondegenerateSphericalSimplex v) {i j k m : Fin 4}
     (hdist : Function.Injective ![i, j, k, m]) : 0 < (sphericalVertexLinkGram v i j k m).det := by
@@ -724,6 +789,7 @@ private lemma northPole_link_sides_and_angle_zero (hv : IsNondegenerateSpherical
   rw [sphericalEdgeLength_def] at he12 he01; rw [he12, he02, he01] at hs
   rw [he02, he01, he12, sphericalAngle_northPoleLinkSimplex_eq_edgeDihedralAngle hv hR0] at hang
   exact ⟨hs, hang.symm⟩
+
 /-- **Admissibility of vertex-link side lengths** for pairwise distinct `(i, j, k, m)`. -/
 theorem isSphericalTriangleSides_vertexLink (hv : IsNondegenerateSphericalSimplex v)
     {i j k m : Fin 4} (hdist : Function.Injective ![i, j, k, m]) :
@@ -731,12 +797,14 @@ theorem isSphericalTriangleSides_vertexLink (hv : IsNondegenerateSphericalSimple
       (sphericalAngle (v j) (v i) (v m)) (sphericalAngle (v j) (v i) (v k)) :=
   (northPole_link_sides_and_angle_zero
     ((isNondegenerateSphericalSimplex_comp_perm (permOfInjective4 hdist)).mpr hv)).1
+
 /-- **Vertex-link dihedral angle identity at vertex `0`** (`(0, 1, 2, 3)`). -/
 theorem sphericalTriangleAngle_vertexLink_eq_edgeDihedralAngle_zero
     (hv : IsNondegenerateSphericalSimplex v) :
     sphericalTriangleAngle (sphericalAngle (v 1) (v 0) (v 3))
         (sphericalAngle (v 1) (v 0) (v 2)) (sphericalAngle (v 2) (v 0) (v 3)) =
       sphericalEdgeDihedralAngle v 0 1 := (northPole_link_sides_and_angle_zero hv).2
+
 /-- **Vertex-link dihedral angle identity (`Γ = E`)** for any pairwise distinct `(i, j, k, m)`. -/
 theorem sphericalTriangleAngle_vertexLink_eq_edgeDihedralAngle
     (hv : IsNondegenerateSphericalSimplex v) {i j k m : Fin 4}
@@ -768,6 +836,7 @@ private lemma edgeDihedralAngles_eq_vertexLinkAngles (hv : IsNondegenerateSpheri
   rw [sphericalAngle_comm (v k) (v i) (v j), sphericalAngle_comm (v m) (v i) (v j)] at hik
   rw [sphericalAngle_comm (v m) (v i) (v k), sphericalAngle_comm (v m) (v i) (v j)] at him
   exact ⟨hij, hik, him⟩
+
 /-- **Admissibility of incident tetrahedral edge dihedral angles** at vertex `i`. -/
 theorem isSphericalTriangleAngles_edgeDihedralAngles (hv : IsNondegenerateSphericalSimplex v)
     {i j k m : Fin 4} (hdist : Function.Injective ![i, j, k, m]) :
@@ -775,6 +844,7 @@ theorem isSphericalTriangleAngles_edgeDihedralAngles (hv : IsNondegenerateSpheri
       (sphericalEdgeDihedralAngle v i k) (sphericalEdgeDihedralAngle v i m) := by
   obtain ⟨hij, hik, him⟩ := edgeDihedralAngles_eq_vertexLinkAngles hv hdist
   rw [← hij, ← hik, ← him]; exact (isSphericalTriangleSides_vertexLink hv hdist).angles
+
 /-- **Dual cosine-law recovery of face angles from incident edge dihedral angles** at vertex `i`. -/
 theorem sphericalAngle_eq_sphericalTriangleSide_edgeDihedralAngles
     (hv : IsNondegenerateSphericalSimplex v) {i j k m : Fin 4}
@@ -785,6 +855,7 @@ theorem sphericalAngle_eq_sphericalTriangleSide_edgeDihedralAngles
   rw [← hij, ← hik, ← him]
   exact (sphericalTriangleSide_of_isSphericalTriangleSides
     (isSphericalTriangleSides_vertexLink hv hdist)).1.symm
+
 /-- **Freidel–Louapre Gram determinant square-root formula** for any permutation `(i, j, k, m)`. -/
 theorem sqrt_det_sphericalGramMatrix_eq_freidel_louapre (hv : IsNondegenerateSphericalSimplex v)
     {i j k m : Fin 4} (hdist : Function.Injective ![i, j, k, m]) :
@@ -806,6 +877,7 @@ theorem sqrt_det_sphericalGramMatrix_eq_freidel_louapre (hv : IsNondegenerateSph
     sqrt_det_triangleGramMatrix_eq hs_link,
     sphericalTriangleAngle_vertexLink_eq_edgeDihedralAngle hv hdist]
   ring
+
 /-- **Freidel–Louapre Gram determinant square-root formula at vertex `0`** (`(0, 1, 2, 3)`). -/
 theorem sqrt_det_sphericalGramMatrix_eq_freidel_louapre_zero
     (hv : IsNondegenerateSphericalSimplex v) : Real.sqrt (sphericalGramMatrix v).det =
@@ -834,6 +906,7 @@ theorem mem_closedSphericalSimplexHull_orthogonalSphericalSimplex_iff {n : ℕ}
   rw [mem_closedSphericalSimplexHull_iff_inner_sphericalFaceNormal_nonpos hv]
   refine forall_congr' fun i ↦ ?_
   rw [hw i, inner_neg_right, PiLp.inner_apply]; simp [EuclideanSpace.single]
+
 /-- North-pole vertex link of `orthogonalSphericalSimplex 3` is `orthogonalSphericalSimplex 2`. -/
 theorem northPoleLinkSimplex_orthogonalSphericalSimplex :
     northPoleLinkSimplex (R := LinearIsometryEquiv.refl ℝ (EuclideanSpace ℝ (Fin 4)))
@@ -868,6 +941,7 @@ private lemma sin_edgeLength_acuteRational_zero :
     rw [← sphericalGramMatrix_apply, sphericalGramMatrix_eq_inner, hc] at hsq; nlinarith
   refine ⟨haux (by decide) ?_, haux (by decide) ?_, haux (by decide) ?_⟩ <;>
     simp [hc0, hc1, hc2, hc3, PiLp.inner_apply, Fin.sum_univ_four]
+
 /-- Exact Gram determinant `(36 / 125) ^ 2` of the vertex link of `acuteRationalTetrahedron`. -/
 theorem det_sphericalVertexLinkGram_acuteRationalTetrahedron :
     (sphericalVertexLinkGram acuteRationalTetrahedron 0 1 2 3).det = (36 / 125 : ℝ) ^ 2 := by
@@ -875,6 +949,7 @@ theorem det_sphericalVertexLinkGram_acuteRationalTetrahedron :
   have hschur := det_sphericalGramMatrix_eq_sin_sq_mul_vertexLinkGram_zero
     isNondegenerateSphericalSimplex_acuteRationalTetrahedron
   rw [det_sphericalGramMatrix_acuteRationalTetrahedron, hs1, hs2, hs3] at hschur; linarith
+
 /-- Exact rational dihedral cosine `3 / 5` along edge `{0, 1}` of `acuteRationalTetrahedron`. -/
 theorem cos_sphericalEdgeDihedralAngle_acuteRationalTetrahedron_zero_one :
     Real.cos (sphericalEdgeDihedralAngle acuteRationalTetrahedron 0 1) = 3 / 5 := by

@@ -853,12 +853,15 @@ lemma uStatScoreCovMatrix_def (μ : Measure α) (h : (Fin (r + 1) → α) → �
 @[simp] lemma uStatScoreCovMatrix_zero_zero (μ : Measure α) (h : (Fin (r + 1) → α) → ℝ)
     (s : α → ℝ) :
     uStatScoreCovMatrix μ h s 0 0 = ((r + 1 : ℝ) ^ 2) * ∫ a, (uStatProj1 μ h a) ^ 2 ∂μ := rfl
+
 @[simp] lemma uStatScoreCovMatrix_zero_one (μ : Measure α) (h : (Fin (r + 1) → α) → ℝ)
     (s : α → ℝ) :
     uStatScoreCovMatrix μ h s 0 1 = (r + 1 : ℝ) * ∫ a, uStatProj1 μ h a * s a ∂μ := rfl
+
 @[simp] lemma uStatScoreCovMatrix_one_zero (μ : Measure α) (h : (Fin (r + 1) → α) → ℝ)
     (s : α → ℝ) :
     uStatScoreCovMatrix μ h s 1 0 = (r + 1 : ℝ) * ∫ a, uStatProj1 μ h a * s a ∂μ := rfl
+
 @[simp] lemma uStatScoreCovMatrix_one_one (μ : Measure α) (h : (Fin (r + 1) → α) → ℝ)
     (s : α → ℝ) :
     uStatScoreCovMatrix μ h s 1 1 = ∫ a, (s a) ^ 2 ∂μ := rfl

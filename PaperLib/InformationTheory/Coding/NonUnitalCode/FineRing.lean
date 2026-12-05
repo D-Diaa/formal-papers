@@ -230,34 +230,49 @@ open scoped Matrix
 
 /-- Coordinatewise `res` projection of `0 : FineRingE`. -/
 @[simp] theorem zero_res : (0 : FineRingE).res = 0 := rfl
+
 /-- Coordinatewise `tor` projection of `0 : FineRingE`. -/
 @[simp] theorem zero_tor : (0 : FineRingE).tor = 0 := rfl
+
 /-- Coordinatewise `res` projection of addition in `FineRingE`. -/
 @[simp] theorem add_res (x y : FineRingE) : (x + y).res = x.res + y.res := rfl
+
 /-- Coordinatewise `tor` projection of addition in `FineRingE`. -/
 @[simp] theorem add_tor (x y : FineRingE) : (x + y).tor = x.tor + y.tor := rfl
+
 /-- Coordinatewise `res` projection of multiplication in `FineRingE`. -/
 @[simp] theorem mul_res (x y : FineRingE) : (x * y).res = x.res * y.res := rfl
+
 /-- Coordinatewise `tor` projection of multiplication in `FineRingE`. -/
 @[simp] theorem mul_tor (x y : FineRingE) : (x * y).tor = x.tor * y.res := rfl
+
 /-- Coordinatewise `res` projection of scalar multiplication by `ZMod 2`. -/
 @[simp] theorem smul_res (c : ZMod 2) (x : FineRingE) : (c • x).res = c * x.res := rfl
+
 /-- Coordinatewise `tor` projection of scalar multiplication by `ZMod 2`. -/
 @[simp] theorem smul_tor (c : ZMod 2) (x : FineRingE) : (c • x).tor = c * x.tor := rfl
+
 /-- Residue coordinate of `kappa`. -/
 @[simp] theorem kappa_res : kappa.res = 1 := rfl
+
 /-- Torsion coordinate of `kappa`. -/
 @[simp] theorem kappa_tor : kappa.tor = 0 := rfl
+
 /-- Residue coordinate of `tau`. -/
 @[simp] theorem tau_res : tau.res = 1 := rfl
+
 /-- Torsion coordinate of `tau`. -/
 @[simp] theorem tau_tor : tau.tor = 1 := rfl
+
 /-- Residue coordinate of `zeta`. -/
 @[simp] theorem zeta_res : zeta.res = 0 := rfl
+
 /-- Torsion coordinate of `zeta`. -/
 @[simp] theorem zeta_tor : zeta.tor = 1 := rfl
+
 /-- Evaluation of `pi` on `x : FineRingE`. -/
 @[simp] theorem pi_apply (x : FineRingE) : pi x = x.res := rfl
+
 /-- Evaluation of `zetaPart` on `x : FineRingE`. -/
 @[simp] theorem zetaPart_apply (x : FineRingE) : zetaPart x = x.tor := rfl
 
@@ -334,27 +349,37 @@ theorem zetaPart_surjective : Function.Surjective zetaPart :=
 
 /-- `kappa + tau = zeta` in `FineRingE`. -/
 @[simp] theorem kappa_add_tau : kappa + tau = zeta := by decide
+
 /-- `kappa + zeta = tau` in `FineRingE`. -/
 @[simp] theorem kappa_add_zeta : kappa + zeta = tau := by decide
+
 /-- `tau + zeta = kappa` in `FineRingE`. -/
 @[simp] theorem tau_add_zeta : tau + zeta = kappa := by decide
+
 /-- `tau + kappa = zeta` in `FineRingE`. -/
 @[simp] theorem tau_add_kappa : tau + kappa = zeta := by decide
+
 /-- `zeta + kappa = tau` in `FineRingE`. -/
 @[simp] theorem zeta_add_kappa : zeta + kappa = tau := by decide
+
 /-- `zeta + tau = kappa` in `FineRingE`. -/
 @[simp] theorem zeta_add_tau : zeta + tau = kappa := by decide
 
 /-- `kappa` is nonzero in `FineRingE`. -/
 theorem kappa_ne_zero : kappa ≠ 0 := by decide
+
 /-- `tau` is nonzero in `FineRingE`. -/
 theorem tau_ne_zero : tau ≠ 0 := by decide
+
 /-- `zeta` is nonzero in `FineRingE`. -/
 theorem zeta_ne_zero : zeta ≠ 0 := by decide
+
 /-- `kappa ≠ tau` in `FineRingE`. -/
 theorem kappa_ne_tau : kappa ≠ tau := by decide
+
 /-- `kappa ≠ zeta` in `FineRingE`. -/
 theorem kappa_ne_zeta : kappa ≠ zeta := by decide
+
 /-- `tau ≠ zeta` in `FineRingE`. -/
 theorem tau_ne_zeta : tau ≠ zeta := by decide
 
@@ -376,20 +401,28 @@ theorem mul_eq_smul_pi (x y : FineRingE) : x * y = y.res • x := by
 
 /-- Multiplication table entry `kappa * kappa = kappa`. -/
 theorem kappa_mul_kappa : kappa * kappa = kappa := by simp
+
 /-- Multiplication table entry `kappa * tau = kappa`. -/
 theorem kappa_mul_tau : kappa * tau = kappa := by simp
+
 /-- Multiplication table entry `kappa * zeta = 0`. -/
 theorem kappa_mul_zeta : kappa * zeta = 0 := by simp
+
 /-- Multiplication table entry `tau * kappa = tau`. -/
 theorem tau_mul_kappa : tau * kappa = tau := by simp
+
 /-- Multiplication table entry `tau * tau = tau`. -/
 theorem tau_mul_tau : tau * tau = tau := by simp
+
 /-- Multiplication table entry `tau * zeta = 0`. -/
 theorem tau_mul_zeta : tau * zeta = 0 := by simp
+
 /-- Multiplication table entry `zeta * kappa = zeta`. -/
 theorem zeta_mul_kappa : zeta * kappa = zeta := by simp
+
 /-- Multiplication table entry `zeta * tau = zeta`. -/
 theorem zeta_mul_tau : zeta * tau = zeta := by simp
+
 /-- Multiplication table entry `zeta * zeta = 0`. -/
 theorem zeta_mul_zeta : zeta * zeta = 0 := by simp
 
@@ -476,20 +509,27 @@ theorem kappaVec_def : (kappaVec : (ι → ZMod 2) → (ι → FineRingE)) = fun
 theorem zetaVec_def : (zetaVec : (ι → ZMod 2) → (ι → FineRingE)) = fun v i ↦ v i • zeta := rfl
 
 @[simp] theorem piVec_apply (x : ι → FineRingE) (i : ι) : piVec x i = (x i).res := rfl
+
 @[simp] theorem zetaPartVec_apply (x : ι → FineRingE) (i : ι) : zetaPartVec x i = (x i).tor := rfl
+
 @[simp] theorem kappaVec_apply (u : ι → ZMod 2) (i : ι) : kappaVec u i = u i • kappa := rfl
+
 @[simp] theorem zetaVec_apply (v : ι → ZMod 2) (i : ι) : zetaVec v i = v i • zeta := rfl
 
 @[simp] theorem piVec_zero : piVec (0 : ι → FineRingE) = 0 := rfl
+
 @[simp] theorem piVec_add (x y : ι → FineRingE) : piVec (x + y) = piVec x + piVec y := rfl
+
 @[simp] theorem piVec_smul (c : ZMod 2) (x : ι → FineRingE) : piVec (c • x) = c • piVec x := rfl
 
 /-- `piVec` commutes with subtraction. -/
 theorem piVec_sub (x y : ι → FineRingE) : piVec (x - y) = piVec x - piVec y := rfl
 
 @[simp] theorem zetaPartVec_zero : zetaPartVec (0 : ι → FineRingE) = 0 := rfl
+
 @[simp] theorem zetaPartVec_add (x y : ι → FineRingE) :
     zetaPartVec (x + y) = zetaPartVec x + zetaPartVec y := rfl
+
 @[simp] theorem zetaPartVec_smul (c : ZMod 2) (x : ι → FineRingE) :
     zetaPartVec (c • x) = c • zetaPartVec x := rfl
 

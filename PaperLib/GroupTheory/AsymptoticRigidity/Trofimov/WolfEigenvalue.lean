@@ -29,7 +29,7 @@ Under standard Lean axioms, algebraic pillars for the inductive descent of Trofi
 open Set Finset BigOperators Matrix Polynomial IntermediateField
 open scoped Pointwise commutatorElement
 
-/-! ### 1. standard Lean axioms Closure Properties of `Group.IsVirtuallyNilpotent` -/
+/-! ### 1. Closure Properties of `Group.IsVirtuallyNilpotent` -/
 
 section VirtualNilpotencyClosure
 
@@ -175,7 +175,7 @@ end Group
 
 end VirtualNilpotencyClosure
 
-/-! ### 2. Maximal Normal Finite-Orbit Subgroup -/
+/-! ### 2. Normal Finite-Orbit Subgroup -/
 
 section MaximalFiniteOrbit
 
@@ -200,10 +200,9 @@ theorem mem_sup_of_normal {G : Type*} [Group G] {M₁ M₂ : Subgroup G} [hM₁ 
     (fun b hb ↦ ⟨1, one_mem M₁, b, hb, (one_mul b).symm⟩)
   exact hle hg
 
-/-- **Maximal normal finite-orbit subgroup**: if `N ◁ H₀`, `H₀` acts on `V`, and `K_N ◁ N` has
-finite orbits on `V` with `N ⧸ K_N` finitely generated virtually nilpotent, then there is a subgroup
-`K_max ◁ H₀` with `K_N ≤ K_max ≤ N`, finite orbits on `V`, and `N ⧸ K_max` finitely generated
-virtually nilpotent. -/
+/-- If `N ◁ H₀`, `H₀` acts on `V`, and `K_N ◁ N` has finite orbits on `V` with `N ⧸ K_N` finitely
+generated virtually nilpotent, then there is a normal subgroup `K_max ◁ H₀` with `K_N ≤ K_max ≤ N`,
+finite orbits on `V`, and `N ⧸ K_max` finitely generated virtually nilpotent. -/
 theorem exists_maximal_normal_finite_orbit_subgroup {H₀ V : Type*} [Group H₀] [MulAction H₀ V]
     (N : Subgroup H₀) [hN : N.Normal] (K_N : Subgroup N) [hK_N : K_N.Normal]
     (hfg : Group.FG (N ⧸ K_N)) (hvn : Group.IsVirtuallyNilpotent (N ⧸ K_N))
@@ -310,7 +309,7 @@ theorem exists_maximal_normal_finite_orbit_subgroup {H₀ V : Type*} [Group H₀
 
 end MaximalFiniteOrbit
 
-/-! ### 3. Wolf Eigenvalue Bound, Kronecker, and Semidirect Cyclic Nilpotency -/
+/-! ### 3. Kronecker Unipotent Power and Wolf Eigenvalue Bound -/
 
 
 section SemidirectCyclicNilpotent

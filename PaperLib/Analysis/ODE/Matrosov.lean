@@ -140,12 +140,14 @@ private lemma exists_neg_off_nhd {E : Type*} [NormedAddCommGroup E] [ProperSpace
       hy₀K.2 (mem_iUnion₂.mpr ⟨y₀, ⟨hKD hy₀K, h0⟩, mem_ball_self hρ⟩)
     exact ⟨-Vstar y₀, neg_pos.mpr hy₀_neg, fun y hyα hyA hyN ↦ by
       simpa using hy₀_max ⟨⟨mem_closedBall_zero_iff.mpr hyA, hyα⟩, hyN⟩⟩
+
 private lemma gt_on_Icc_of_abs_gt {g : ℝ → ℝ} {a b ξ : ℝ} (hξ : 0 < ξ)
     (hcont : ContinuousOn g (Icc a b)) (habs : ∀ τ ∈ Icc a b, ξ < |g τ|) (hga : ξ < g a) :
     ∀ τ ∈ Icc a b, ξ < g τ := fun τ hτ ↦ (lt_abs.mp (habs τ hτ)).resolve_right fun hgτ_neg ↦ by
   obtain ⟨s, hsI, hgs⟩ := intermediate_value_Icc' hτ.1 (hcont.mono (Icc_subset_Icc_right hτ.2))
     (⟨by linarith, by linarith⟩ : (0 : ℝ) ∈ Icc (g τ) (g a))
   linarith [habs s ⟨hsI.1, hsI.2.trans hτ.2⟩, show |g s| = 0 by simp [hgs]]
+
 private lemma dwell_time_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     {f : ℝ → E → E} {W : ℝ → E → ℝ} {H L ξ a b : ℝ} {x : ℝ → E} (hξ : 0 < ξ)
     (hf_cont : ContinuousOn (Function.uncurry f) (Ici 0 ×ˢ ball 0 H))
@@ -320,19 +322,28 @@ end MatrosovTheorem
 section PlanarWitnesses
 
 private abbrev E2 : Type := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev proj0 : E2 →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) 0
+
 private noncomputable abbrev proj1 : E2 →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) 1
+
 private noncomputable def e2 (a b : ℝ) : E2 := WithLp.toLp 2 ![a, b]
+
 private lemma e2_apply_zero (a b : ℝ) : e2 a b 0 = a := rfl
+
 private lemma e2_apply_one (a b : ℝ) : e2 a b 1 = b := rfl
+
 private lemma e2_decomp (a b : ℝ) : e2 a b = a • e2 1 0 + b • e2 0 1 := by
   ext i; fin_cases i <;> simp [e2]
+
 private lemma norm_sq_e2_eq (x : E2) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]; simp [Real.norm_eq_abs, sq_abs]
+
 private lemma norm_rot_e2 (x : E2) : ‖e2 (-x 1) (x 0)‖ = ‖x‖ := by
   have : ‖e2 (-x 1) (x 0)‖ ^ 2 = ‖x‖ ^ 2 := by
     rw [norm_sq_e2_eq, norm_sq_e2_eq, e2_apply_zero, e2_apply_one]; ring
   nlinarith [norm_nonneg (e2 (-x 1) (x 0)), norm_nonneg x]
+
 private lemma norm_e2_cos_sin {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) :
     ‖e2 (r * Real.cos θ) (r * Real.sin θ)‖ = r := by
   have : ‖e2 (r * Real.cos θ) (r * Real.sin θ)‖ ^ 2 = r ^ 2 := by
@@ -340,35 +351,45 @@ private lemma norm_e2_cos_sin {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) :
       (r * Real.sin θ) ^ 2 = r ^ 2 * (Real.cos θ ^ 2 + Real.sin θ ^ 2) by ring,
       Real.cos_sq_add_sin_sq, mul_one]
   nlinarith [norm_nonneg (e2 (r * Real.cos θ) (r * Real.sin θ))]
+
 private lemma abs_coord_le_norm (x : E2) (i : Fin 2) : |x i| ≤ ‖x‖ := by
   have hsq : x i ^ 2 ≤ ‖x‖ ^ 2 := by
     rw [norm_sq_e2_eq]; fin_cases i <;> dsimp <;> nlinarith [sq_nonneg (x 0), sq_nonneg (x 1)]
   simpa [Real.sqrt_sq_eq_abs, Real.sqrt_sq (norm_nonneg x)] using Real.sqrt_le_sqrt hsq
+
 private lemma contDiff_e2 {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {f g : X → ℝ} {n : WithTop ℕ∞} (hf : ContDiff ℝ n f) (hg : ContDiff ℝ n g) :
     ContDiff ℝ n (fun u ↦ e2 (f u) (g u)) := by
   rw [show (fun u ↦ e2 (f u) (g u)) = fun u ↦ f u • e2 1 0 + g u • e2 0 1 from
     funext fun u ↦ e2_decomp (f u) (g u)]
   exact (hf.smul contDiff_const).add (hg.smul contDiff_const)
+
 private lemma continuousOn_e2 {s : Set ℝ} {f g : ℝ → ℝ}
     (hf : ContinuousOn f s) (hg : ContinuousOn g s) : ContinuousOn (fun t ↦ e2 (f t) (g t)) s :=
   ((hf.smul continuousOn_const).add (hg.smul continuousOn_const)).congr fun _ _ ↦ e2_decomp _ _
+
 private lemma hasDerivAt_e2 {f g : ℝ → ℝ} {f' g' t : ℝ}
     (hf : HasDerivAt f f' t) (hg : HasDerivAt g g' t) :
     HasDerivAt (fun s ↦ e2 (f s) (g s)) (e2 f' g') t := by
   rw [show (fun s ↦ e2 (f s) (g s)) = fun s ↦ f s • e2 1 0 + g s • e2 0 1 from
     funext fun s ↦ e2_decomp (f s) (g s), e2_decomp f' g']
   exact (hf.smul_const (e2 1 0)).add (hg.smul_const (e2 0 1))
+
 private noncomputable def hNSq (x : E2) : ℝ := (1 / 2 : ℝ) * ‖x‖ ^ 2
+
 private noncomputable def cProd (x : E2) : ℝ := x 0 * x 1
+
 private lemma isPosDef_hNSq (D : Set E2) : IsPositiveDefiniteOn hNSq D :=
   isPositiveDefiniteOn_iff.mpr ⟨by simp [hNSq],
     fun x _ hne ↦ by dsimp only [hNSq]; positivity [norm_pos_iff.mpr hne]⟩
+
 private lemma contDiff_hNSq : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × E2 ↦ hNSq p.2) := by
   rw [show (fun p : ℝ × E2 ↦ hNSq p.2) = fun p ↦ (1 / 2 : ℝ) * (proj0 p.2 ^ 2 + proj1 p.2 ^ 2)
     by ext p; simp [hNSq, norm_sq_e2_eq]]; fun_prop
+
 private lemma contDiff_cProd : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × E2 ↦ cProd p.2) := by
   rw [show (fun p : ℝ × E2 ↦ cProd p.2) = fun p ↦ proj0 p.2 * proj1 p.2 from rfl]; fun_prop
+
 private lemma lyap_hNSq (f : ℝ → E2 → E2) (t : ℝ) (x : E2) :
     lyapunovDeriv (fun _ y ↦ hNSq y) f t x = x 0 * (f t x) 0 + x 1 * (f t x) 1 := by
   rw [lyapunovDeriv_const_time]
@@ -381,6 +402,7 @@ private lemma lyap_hNSq (f : ℝ → E2 → E2) (t : ℝ) (x : E2) :
   rw [hd.fderiv]; simp only [smul_apply, add_apply, smul_eq_mul]
   change (1 / 2 : ℝ) * ((x 0 * (f t x) 0 + x 0 * (f t x) 0) +
     (x 1 * (f t x) 1 + x 1 * (f t x) 1)) = x 0 * (f t x) 0 + x 1 * (f t x) 1; ring
+
 private lemma lyap_cProd (f : ℝ → E2 → E2) (t : ℝ) (x : E2) :
     lyapunovDeriv (fun _ y ↦ cProd y) f t x = x 1 * (f t x) 0 + x 0 * (f t x) 1 := by
   have hd : HasFDerivAt cProd (proj0 x • proj1 + proj1 x • proj0) x :=
@@ -390,6 +412,7 @@ private lemma lyap_cProd (f : ℝ → E2 → E2) (t : ℝ) (x : E2) :
   rw [hd.fderiv]
   simp only [add_apply, smul_apply, smul_eq_mul]
   change x 0 * (f t x) 1 + x 1 * (f t x) 0 = x 1 * (f t x) 0 + x 0 * (f t x) 1; ring
+
 private lemma abs_cProd_le (x : E2) : |cProd x| ≤ (1 / 2 : ℝ) * ‖x‖ ^ 2 := by
   rw [cProd, norm_sq_e2_eq, abs_mul]
   nlinarith [sq_nonneg (|x 0| - |x 1|), sq_abs (x 0), sq_abs (x 1)]
@@ -397,10 +420,13 @@ private lemma abs_cProd_le (x : E2) : |cProd x| ≤ (1 / 2 : ℝ) * ‖x‖ ^ 2 
 /-- Planar linear damped-oscillator vector field `x' = (x 1, -x 0 - x 1)` on `ℝ²`. -/
 noncomputable def planarDampedOscillator (_ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![x 1, -x 0 - x 1]
+
 theorem planarDampedOscillator_def (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     planarDampedOscillator t x = WithLp.toLp 2 ![x 1, -x 0 - x 1] := by rfl
+
 @[simp, grind =] theorem planarDampedOscillator_apply_zero (t : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : planarDampedOscillator t x 0 = x 1 := by rfl
+
 @[simp, grind =] theorem planarDampedOscillator_apply_one (t : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : planarDampedOscillator t x 1 = -x 0 - x 1 := by rfl
 
@@ -472,17 +498,21 @@ theorem isNonautUniformlyAsymptoticallyStable_planarDampedOscillator :
 noncomputable def planarCubicRotField (rate : ℝ → ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-rate t * x 1 - x 0 * x 1 ^ 2, rate t * x 0 - x 1 ^ 3]
+
 theorem planarCubicRotField_def (rate : ℝ → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     planarCubicRotField rate t x =
       WithLp.toLp 2 ![-rate t * x 1 - x 0 * x 1 ^ 2, rate t * x 0 - x 1 ^ 3] := by rfl
+
 @[simp, grind =] theorem planarCubicRotField_apply_zero (rate : ℝ → ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     planarCubicRotField rate t x 0 = -rate t * x 1 - x 0 * x 1 ^ 2 := by rfl
+
 @[simp, grind =] theorem planarCubicRotField_apply_one (rate : ℝ → ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     planarCubicRotField rate t x 1 = rate t * x 0 - x 1 ^ 3 := by rfl
 
 private noncomputable abbrev cRot := planarCubicRotField
+
 private lemma lyap_hNSq_le_pow4 (rate : ℝ → ℝ) (t : ℝ) (x : E2) :
     lyapunovDeriv (fun _ y ↦ hNSq y) (cRot rate) t x ≤ -(x 1) ^ 4 := by
   rw [lyap_hNSq, planarCubicRotField_apply_zero, planarCubicRotField_apply_one]
@@ -544,9 +574,11 @@ private lemma ftc_off_finset_e2 {g g' : ℝ → E2} (S : Finset ℝ) {a b : ℝ}
           (fun t ht ↦ hd t ⟨⟨hs.1.trans ht.1.1, ht.1.2⟩, by simp [ht.1.1.ne', ht.2]⟩)]; abel
     · exact ih hab hg hg' fun t ht ↦
         hd t ⟨ht.1, by simp [show t ≠ s from fun h ↦ hs (h ▸ ht.1), ht.2]⟩
+
 private lemma cubicRot_decomp (rate : ℝ → ℝ) (t : ℝ) (x : E2) :
     cRot rate t x = rate t • e2 (-x 1) (x 0) + e2 (-x 0 * x 1 ^ 2) (-x 1 ^ 3) := by
   ext i; fin_cases i <;> simp [planarCubicRotField_def, e2] <;> ring
+
 private lemma norm_cubicRot_le {rate : ℝ → ℝ} {t B : ℝ} {x : E2}
     (hB : |rate t| ≤ B) (hx : x ∈ ball (0 : E2) 2) : ‖cRot rate t x‖ ≤ 2 * max B 0 + 8 := by
   have hx2 : ‖x‖ < 2 := mem_ball_zero_iff.mp hx
@@ -562,6 +594,7 @@ private lemma norm_cubicRot_le {rate : ℝ → ℝ} {t B : ℝ} {x : E2}
   rw [cubicRot_decomp]; refine (norm_add_le _ _).trans ?_
   rw [norm_smul, Real.norm_eq_abs, norm_rot_e2]
   nlinarith [hB.trans (le_max_left B 0), norm_nonneg x, le_max_right B 0]
+
 private lemma int_sin_sq_le_half {Θ g g' : ℝ → ℝ} {t₀ t : ℝ} (ht : t₀ ≤ t)
     (hΘ : Continuous Θ) (hg_cont : ContinuousOn g (Icc t₀ t)) (hg2 : 2 ≤ g t₀)
     (hg_ge : ∀ τ ∈ Icc t₀ t, 2 ≤ g τ) (hg_d : ∀ τ ∈ Ioo t₀ t, HasDerivAt g (g' τ) τ)
@@ -582,6 +615,7 @@ private lemma int_sin_sq_le_half {Θ g g' : ℝ → ℝ} {t₀ t : ℝ} (ht : t�
     intervalIntegral.integral_mono_on ht hint1 hg'_int hle
   linarith [hmono, hftc, hgt0_inv,
     show 0 ≤ (g t)⁻¹ from inv_nonneg.mpr (by linarith [hg_ge t (right_mem_Icc.mpr ht)])]
+
 private lemma not_uas_of_phase {Θ rate : ℝ → ℝ} {t₀ : ℝ} (ht₀ : 0 ≤ t₀) (hΘ : Continuous Θ)
     (hpiece : ∀ b ≥ t₀, ∃ S : Finset ℝ, ContinuousOn rate (Icc t₀ b \ S) ∧
       (∃ B : ℝ, ∀ t ∈ Icc t₀ b, |rate t| ≤ B) ∧ ∀ t ∈ Ioo t₀ b \ S, HasDerivAt Θ (rate t) t)
@@ -663,10 +697,12 @@ private lemma not_uas_of_phase {Θ rate : ℝ → ℝ} {t₀ : ℝ} (ht₀ : 0 �
     (lt_div_iff₀ (Real.sqrt_pos.mpr (lt_of_lt_of_le zero_lt_one (hq_ge1 htT)))).mpr
       (by nlinarith [hqT, hr₀_pos])
   linarith
+
 private lemma contDiff_cubicDamp : ContDiff ℝ (⊤ : ℕ∞)
     (Function.uncurry fun (_ : ℝ) (x : E2) ↦ e2 (-x 0 * x 1 ^ 2) (-x 1 ^ 3)) :=
   contDiff_e2 ((proj0.contDiff.comp (contDiff_snd (E := ℝ) (F := E2))).neg.mul
     ((proj1.contDiff.comp contDiff_snd).pow 2)) (((proj1.contDiff.comp contDiff_snd).pow 3).neg)
+
 private lemma locLip_cubicRot {rate : ℝ → ℝ}
     (hbnd : ∀ b ≥ 0, ∃ B : ℝ, ∀ t ∈ Icc 0 b, |rate t| ≤ B) :
     IsLocallyLipschitzInState (cRot rate) (ball 0 2) := by
@@ -683,6 +719,7 @@ private lemma locLip_cubicRot {rate : ℝ → ℝ}
     funext fun t ↦ funext (cubicRot_decomp rate t)]
   exact hrot.add (IsLocallyLipschitzInState.of_contDiffOn (D := ball (0 : E2) 2) isOpen_ball
     ((contDiff_cubicDamp.of_le (by norm_num)).contDiffOn))
+
 private lemma cubicRot_core {f : ℝ → E2 → E2} {rate : ℝ → ℝ}
     (hf : f = cRot rate) (hrate : ∀ t ≥ 0, 1 ≤ |rate t|)
     (hnuas : ¬ IsNonautUniformlyAsymptoticallyStable f (ball 0 2)) :
@@ -704,12 +741,16 @@ private lemma cubicRot_core {f : ℝ → E2 → E2} {rate : ℝ → ℝ}
     fun t _ x _ ↦ lyap_hNSq_le_pow4 rate t x, fun x _ ↦ neg_nonpos.mpr (by positivity),
     fun _ _ x hx ↦ (abs_cProd_le x).trans (by nlinarith [mem_ball_zero_iff.mp hx, norm_nonneg x]),
     isDefinitelyNonzeroOn_planarCubicRotField hrate, hnuas⟩
+
 private noncomputable def parW (u : ℝ) : ℝ := if Int.floor u % 2 = 0 then 1 else -1
+
 private noncomputable def triW (u : ℝ) : ℝ :=
   if Int.floor u % 2 = 0 then u - Int.floor u else Int.floor u + 1 - u
+
 private lemma tri_bnds (u : ℝ) : 0 ≤ triW u ∧ triW u ≤ 1 := by
   dsimp only [triW]; split_ifs <;> constructor <;>
     linarith [Int.floor_le u, Int.lt_floor_add_one u]
+
 private lemma cont_tri : Continuous triW := by
   let br : ℤ → ℝ → ℝ := fun k v ↦ if k % 2 = 0 then v - (k : ℝ) else (k : ℝ) + 1 - v
   have hbr : ∀ k : ℤ, Continuous (br k) := fun k ↦ by dsimp only [br]; split_ifs <;> fun_prop
@@ -742,6 +783,7 @@ private lemma cont_tri : Continuous triW := by
 /-- Piecewise-continuous bounded chirp switching rate on `[0, ∞)`. -/
 noncomputable def switchedMatrosovRate (t : ℝ) : ℝ :=
   if t < 0 then 2 else 2 * parW ((t + 4) ^ 2) - triW ((t + 4) ^ 2) / (t + 4) ^ 2
+
 theorem switchedMatrosovRate_def (t : ℝ) :
     switchedMatrosovRate t = (if t < 0 then 2 else
       2 * (if Int.floor ((t + 4) ^ 2) % 2 = 0 then 1 else -1) -
@@ -749,9 +791,13 @@ theorem switchedMatrosovRate_def (t : ℝ) :
           else Int.floor ((t + 4) ^ 2) + 1 - (t + 4) ^ 2) / (t + 4) ^ 2) := by rfl
 
 private noncomputable abbrev swRt := switchedMatrosovRate
+
 private noncomputable def cPh (t : ℝ) : ℝ := (max t 0 + 4)⁻¹ * triW ((max t 0 + 4) ^ 2)
+
 private def cC1 (m : ℕ) : ℝ := if (m : ℤ) % 2 = 0 then 1 else -1
+
 private def cC2 (m : ℕ) : ℝ := if (m : ℤ) % 2 = 0 then -(m : ℝ) else (m : ℝ) + 1
+
 private lemma swRate_bnds {t : ℝ} (ht : 0 ≤ t) : 1 ≤ |swRt t| ∧ |swRt t| ≤ 3 := by
   have hdiv0 : 0 ≤ triW ((t + 4) ^ 2) / (t + 4) ^ 2 := div_nonneg (tri_bnds _).1 (by positivity)
   have hdiv1 : triW ((t + 4) ^ 2) / (t + 4) ^ 2 ≤ 1 / 16 := (div_le_div_iff₀ (by positivity)
@@ -761,6 +807,7 @@ private lemma swRate_bnds {t : ℝ} (ht : 0 ≤ t) : 1 ≤ |swRt t| ∧ |swRt t|
   have hsub := abs_sub_abs_le_abs_sub (2 * parW ((t + 4) ^ 2)) (triW ((t + 4) ^ 2) / (t + 4) ^ 2)
   have hadd := abs_sub (2 * parW ((t + 4) ^ 2)) (triW ((t + 4) ^ 2) / (t + 4) ^ 2)
   rw [hp, abs_of_nonneg hdiv0] at hsub hadd; constructor <;> linarith
+
 private lemma chirp_cell_eq (m : ℕ) {s : ℝ}
     (hs : s ∈ Ioo (Real.sqrt m - 4) (Real.sqrt ((m + 1 : ℕ) : ℝ) - 4)) (hs0 : 0 ≤ s) :
     swRt s = cC1 m - cC2 m / (s + 4) ^ 2 ∧ cPh s = cC1 m * (s + 4) + cC2 m * (s + 4)⁻¹ := by
@@ -773,6 +820,7 @@ private lemma chirp_cell_eq (m : ℕ) {s : ℝ}
   dsimp only [swRt, switchedMatrosovRate, cPh, parW, triW, cC1, cC2]
   rw [ite_eq_right_iff.mpr fun h ↦ False.elim (not_lt.mpr hs0 h), max_eq_left hs0]
   simp only [hfl]; constructor <;> (split_ifs <;> (push_cast; field_simp [hs4.ne']; ring))
+
 private lemma pcScalar_swRate :
     IsPiecewiseContinuousScalar swRt ∧ ∀ b ≥ 0, ∃ S : Finset ℝ,
       ContinuousOn swRt (Icc 0 b \ S) ∧ ∀ t ∈ Ioo 0 b \ S, HasDerivAt cPh (swRt t) t := by
@@ -848,8 +896,10 @@ private lemma pcScalar_swRate :
 /-- Piecewise-continuous bounded planar vector field showing joint continuity in `t` is needed. -/
 noncomputable def switchedMatrosovField (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := planarCubicRotField switchedMatrosovRate t x
+
 theorem switchedMatrosovField_def (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     switchedMatrosovField t x = planarCubicRotField switchedMatrosovRate t x := by rfl
+
 @[simp, grind =] theorem switchedMatrosovField_apply (t : ℝ) (x : EuclideanSpace ℝ (Fin 2))
     (i : Fin 2) : switchedMatrosovField t x i =
       planarCubicRotField switchedMatrosovRate t x i := by rfl
@@ -928,20 +978,27 @@ theorem exists_piecewiseContinuous_matrosov_not_uas :
 /-- Inverse burst-phase integral `u ↦ ∫ s in 0..u, (1 + s ^ 2 * Real.sin s ^ 2)⁻¹`. -/
 noncomputable def smoothBurstInvPhase (u : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..u, (1 + s ^ 2 * Real.sin s ^ 2)⁻¹
+
 theorem smoothBurstInvPhase_def (u : ℝ) :
     smoothBurstInvPhase u = ∫ s in (0 : ℝ)..u, (1 + s ^ 2 * Real.sin s ^ 2)⁻¹ := by rfl
 
 private noncomputable abbrev bInv := smoothBurstInvPhase
+
 private noncomputable def invK (s : ℝ) : ℝ := (1 + s ^ 2 * Real.sin s ^ 2)⁻¹
+
 private lemma invK_pos (s : ℝ) : 0 < invK s := by dsimp only [invK]; positivity
+
 private lemma cont_invK : Continuous invK :=
   (continuous_const.add ((continuous_id'.pow 2).mul (Real.continuous_sin.pow 2))).inv₀
     fun _ ↦ (by positivity : 0 < 1 + _ ^ 2 * Real.sin _ ^ 2).ne'
+
 private lemma deriv_invPhase (u : ℝ) : HasDerivAt bInv (invK u) u :=
   intervalIntegral.integral_hasDerivAt_right (cont_invK.intervalIntegrable 0 u)
     (cont_invK.stronglyMeasurableAtFilter volume (𝓝 u)) cont_invK.continuousAt
+
 private lemma strictMono_invPhase : StrictMono bInv :=
   strictMono_of_deriv_pos fun u ↦ by rw [(deriv_invPhase u).deriv]; exact invK_pos u
+
 private lemma surj_invPhase : Function.Surjective bInv := by
   have hpi_pos : 0 < Real.pi := Real.pi_pos
   have hpi_gt3 : (3 : ℝ) < Real.pi := by linarith [Real.pi_gt_d2]
@@ -1013,6 +1070,7 @@ private lemma surj_invPhase : Function.Surjective bInv := by
   intro y; rcases le_total 0 y with hy | hy
   · exact hnonneg hy
   · obtain ⟨u, hu⟩ := hnonneg (neg_nonneg.mpr hy); exact ⟨-u, by rw [hodd, hu, neg_neg]⟩
+
 private noncomputable def burstIso : ℝ ≃o ℝ :=
   StrictMono.orderIsoOfSurjective bInv strictMono_invPhase surj_invPhase
 
@@ -1022,18 +1080,25 @@ noncomputable def smoothBurstPhase : ℝ → ℝ := burstIso.symm
 /-- Smooth unbounded rate `1 + smoothBurstPhase t ^ 2 * Real.sin (smoothBurstPhase t) ^ 2`. -/
 noncomputable def smoothBurstRate (t : ℝ) : ℝ :=
   1 + smoothBurstPhase t ^ 2 * Real.sin (smoothBurstPhase t) ^ 2
+
 theorem smoothBurstRate_def (t : ℝ) :
     smoothBurstRate t = 1 + smoothBurstPhase t ^ 2 * Real.sin (smoothBurstPhase t) ^ 2 := by rfl
 
 private noncomputable abbrev bPh := smoothBurstPhase
+
 private noncomputable abbrev bRt := smoothBurstRate
+
 private lemma bPhase_linv (u : ℝ) : bPh (bInv u) = u := burstIso.symm_apply_apply u
+
 private lemma bPhase_rinv (t : ℝ) : bInv (bPh t) = t := burstIso.apply_symm_apply t
+
 private lemma cont_bPhase : Continuous bPh := burstIso.symm.toHomeomorph.continuous
+
 private lemma deriv_bPhase (t : ℝ) : HasDerivAt bPh (bRt t) t := by
   simpa only [invK, inv_inv, bRt, smoothBurstRate_def] using
     HasDerivAt.of_local_left_inverse cont_bPhase.continuousAt (deriv_invPhase (bPh t))
       (invK_pos (bPh t)).ne' (Filter.Eventually.of_forall bPhase_rinv)
+
 private lemma smooth_bPhase : ContDiff ℝ (⊤ : ℕ∞) bPh :=
   contDiff_infty.mpr <| Nat.rec (contDiff_zero.mpr cont_bPhase) fun n ih ↦ by
     refine (contDiff_succ_iff_deriv (n := (n : ℕ∞))).mpr
@@ -1044,8 +1109,10 @@ private lemma smooth_bPhase : ContDiff ℝ (⊤ : ℕ∞) bPh :=
 /-- Smooth unbounded planar vector field showing `‖f t x‖ ≤ X` cannot be omitted. -/
 noncomputable def unboundedMatrosovField (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := planarCubicRotField smoothBurstRate t x
+
 theorem unboundedMatrosovField_def (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     unboundedMatrosovField t x = planarCubicRotField smoothBurstRate t x := by rfl
+
 @[simp, grind =] theorem unboundedMatrosovField_apply (t : ℝ) (x : EuclideanSpace ℝ (Fin 2))
     (i : Fin 2) : unboundedMatrosovField t x i =
       planarCubicRotField smoothBurstRate t x i := by rfl

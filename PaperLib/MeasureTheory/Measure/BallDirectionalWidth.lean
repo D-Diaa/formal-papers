@@ -108,12 +108,14 @@ theorem gamma_ratio_sq_zero_gt :
 
 private lemma nontrivial_of_norm_eq_one {E : Type*} [NormedAddCommGroup E] {e : E} (he : ‖e‖ = 1) :
     Nontrivial E := ⟨⟨0, e, fun h ↦ by simp [← h] at he⟩⟩
+
 private lemma finrank_orthogonal_span_add_one {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {e : E} (he : ‖e‖ = 1) :
     Module.finrank ℝ (ℝ ∙ e)ᗮ + 1 = Module.finrank ℝ E := by
   have hspan : Module.finrank ℝ (ℝ ∙ e) = 1 :=
     finrank_span_singleton (K := ℝ) (V := E) fun h ↦ by simp [h] at he
   have horth := (ℝ ∙ e).finrank_add_finrank_orthogonal; omega
+
 private lemma norm_le_norm_add_smul {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {e : E} (he : ‖e‖ = 1) (y : (ℝ ∙ e)ᗮ) (t : ℝ) : ‖y‖ ≤ ‖(y : E) + t • e‖ :=
   (sq_le_sq₀ (norm_nonneg y) (norm_nonneg _)).mp <| by
@@ -130,12 +132,14 @@ private lemma volume_real_ball_formula (x : E) {r : ℝ} (hr : 0 < r) :
       finrank_zero_of_subsingleton]
   · rw [measureReal_def, InnerProductSpace.volume_ball, ENNReal.toReal_mul, ENNReal.toReal_pow,
       ENNReal.toReal_ofReal hr.le, ENNReal.toReal_ofReal (by positivity)]
+
 private lemma volume_real_closedBall_eq_ball (x : E) {r : ℝ} (hr : 0 < r) :
     volume.real (Metric.closedBall x r) = volume.real (Metric.ball x r) := by
   rcases subsingleton_or_nontrivial E with hV | hV
   · simp [measureReal_def, TauCeti.volume_eq_one_of_subsingleton ⟨x, mem_closedBall_self hr.le⟩,
       TauCeti.volume_eq_one_of_subsingleton ⟨x, mem_ball_self hr⟩]
   · rw [measureReal_def, measureReal_def, Measure.addHaar_closedBall_eq_addHaar_ball]
+
 private lemma volume_real_ball_pos {e : E} (he : ‖e‖ = 1) (x₀ : E) {r : ℝ} (hr : 0 < r) :
     0 < volume.real (Metric.ball x₀ r) := by
   have : Nontrivial E := nontrivial_of_norm_eq_one he

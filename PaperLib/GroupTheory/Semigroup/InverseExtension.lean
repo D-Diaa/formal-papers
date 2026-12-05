@@ -78,6 +78,7 @@ semigroup $S$. -/
 def ranIdem (s : S) : S := s * star s
 
 lemma domIdem_def (s : S) : domIdem s = star s * s := rfl
+
 lemma ranIdem_def (s : S) : ranIdem s = s * star s := rfl
 
 /-- The domain idempotent $\mathbf{d}(s) = s^* s$ is idempotent. -/

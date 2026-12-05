@@ -104,30 +104,37 @@ theorem torusCharacterPairing_def (r : ℕ) (χ : CharacterLattice r) (t : Compa
 
 @[simp] theorem torusCharacterPairing_zero_left (r : ℕ) (t : CompactTorus r) :
     torusCharacterPairing r 0 t = 0 := by simp [torusCharacterPairing_def]
+
 @[simp] theorem torusCharacterPairing_zero_right (r : ℕ) (χ : CharacterLattice r) :
     torusCharacterPairing r χ 0 = 0 := by simp [torusCharacterPairing_def]
+
 @[simp] theorem torusCharacterPairing_add_left (r : ℕ) (χ₁ χ₂ : CharacterLattice r)
     (t : CompactTorus r) :
     torusCharacterPairing r (χ₁ + χ₂) t =
       torusCharacterPairing r χ₁ t + torusCharacterPairing r χ₂ t := by
   simp [torusCharacterPairing_def, add_zsmul, Finset.sum_add_distrib]
+
 @[simp] theorem torusCharacterPairing_add_right (r : ℕ) (χ : CharacterLattice r)
     (t₁ t₂ : CompactTorus r) :
     torusCharacterPairing r χ (t₁ + t₂) =
       torusCharacterPairing r χ t₁ + torusCharacterPairing r χ t₂ := by
   simp [torusCharacterPairing_def, smul_add, Finset.sum_add_distrib]
+
 @[simp] theorem torusCharacterPairing_neg_left (r : ℕ) (χ : CharacterLattice r)
     (t : CompactTorus r) :
     torusCharacterPairing r (-χ) t = -torusCharacterPairing r χ t := by
   simp [torusCharacterPairing_def, Finset.sum_neg_distrib]
+
 @[simp] theorem torusCharacterPairing_neg_right (r : ℕ) (χ : CharacterLattice r)
     (t : CompactTorus r) :
     torusCharacterPairing r χ (-t) = -torusCharacterPairing r χ t := by
   simp [torusCharacterPairing_def, Finset.sum_neg_distrib]
+
 theorem torusCharacterPairing_zsmul_left (r : ℕ) (n : ℤ) (χ : CharacterLattice r)
     (t : CompactTorus r) :
     torusCharacterPairing r (n • χ) t = n • torusCharacterPairing r χ t := by
   simp [torusCharacterPairing_def, Finset.smul_sum, mul_zsmul]
+
 @[simp] theorem torusCharacterPairing_zsmul_right (r : ℕ) (n : ℤ) (χ : CharacterLattice r)
     (t : CompactTorus r) :
     torusCharacterPairing r χ (n • t) = n • torusCharacterPairing r χ t := by
@@ -842,28 +849,40 @@ noncomputable def ClosedTorusSubgroup.dim {r : ℕ} (K : ClosedTorusSubgroup r) 
 
 theorem ClosedTorusSubgroup.codim_def {r : ℕ} (K : ClosedTorusSubgroup r) :
     K.codim = latticeRank r (characterAnnihilator r K.subgroup) := by rfl
+
 theorem ClosedTorusSubgroup.dim_def {r : ℕ} (K : ClosedTorusSubgroup r) :
     K.dim = r - K.codim := by rfl
+
 theorem ClosedTorusSubgroup.codim_le {r : ℕ} (K : ClosedTorusSubgroup r) :
     K.codim ≤ r := latticeRank_le r _
+
 theorem ClosedTorusSubgroup.dim_le {r : ℕ} (K : ClosedTorusSubgroup r) :
     K.dim ≤ r := Nat.sub_le r K.codim
+
 theorem ClosedTorusSubgroup.dim_add_codim {r : ℕ} (K : ClosedTorusSubgroup r) :
     K.dim + K.codim = r := Nat.sub_add_cancel K.codim_le
+
 @[simp] theorem ClosedTorusSubgroup.codim_identityComponent {r : ℕ} (K : ClosedTorusSubgroup r) :
     K.identityComponent.codim = K.codim := by simp [codim_def]
+
 @[simp] theorem ClosedTorusSubgroup.dim_identityComponent {r : ℕ} (K : ClosedTorusSubgroup r) :
     K.identityComponent.dim = K.dim := by simp [dim_def]
+
 theorem ClosedTorusSubgroup.codim_anti {r : ℕ} {K₁ K₂ : ClosedTorusSubgroup r} (h : K₁ ≤ K₂) :
     K₂.codim ≤ K₁.codim := latticeRank_mono (characterAnnihilator_anti h)
+
 theorem ClosedTorusSubgroup.dim_mono {r : ℕ} {K₁ K₂ : ClosedTorusSubgroup r} (h : K₁ ≤ K₂) :
     K₁.dim ≤ K₂.dim := Nat.sub_le_sub_left (codim_anti h) r
+
 @[simp] theorem ClosedTorusSubgroup.codim_bot (r : ℕ) : (⊥ : ClosedTorusSubgroup r).codim = r := by
   simp [codim_def]
+
 @[simp] theorem ClosedTorusSubgroup.dim_bot (r : ℕ) : (⊥ : ClosedTorusSubgroup r).dim = 0 := by
   simp [dim_def]
+
 @[simp] theorem ClosedTorusSubgroup.codim_top (r : ℕ) : (⊤ : ClosedTorusSubgroup r).codim = 0 := by
   simp [codim_def]
+
 @[simp] theorem ClosedTorusSubgroup.dim_top (r : ℕ) : (⊤ : ClosedTorusSubgroup r).dim = r := by
   simp [dim_def]
 

@@ -73,51 +73,61 @@ defaults to `x` otherwise. -/
 noncomputable def metricProj (Ω : Set H) (x : H) : H :=
   @dite H (Ω.Nonempty ∧ IsClosed Ω ∧ Convex ℝ Ω) (Classical.propDecidable _)
     (fun h ↦ GameTheory.hilbertProjection Ω h.1 h.2.1.isComplete h.2.2 x) (fun _ ↦ x)
+
 /-- Definitional unfolding of `Optimization.metricProj`. -/
 theorem metricProj_def (Ω : Set H) (x : H) :
     metricProj Ω x = @dite H (Ω.Nonempty ∧ IsClosed Ω ∧ Convex ℝ Ω) (Classical.propDecidable _)
       (fun h ↦ GameTheory.hilbertProjection Ω h.1 h.2.1.isComplete h.2.2 x) (fun _ ↦ x) := rfl
+
 /-- On a nonempty closed convex set `Ω`, `metricProj` agrees with `GameTheory.hilbertProjection`. -/
 theorem metricProj_eq_hilbertProjection {Ω : Set H} (hne : Ω.Nonempty) (hclosed : IsClosed Ω)
     (hconv : Convex ℝ Ω) (x : H) :
     metricProj Ω x = GameTheory.hilbertProjection Ω hne hclosed.isComplete hconv x := by
   rw [metricProj_def, dite_eq_left ⟨hne, hclosed, hconv⟩]
+
 /-- Outside the nonempty closed convex hypothesis, `metricProj Ω` defaults to the identity. -/
 theorem metricProj_of_not {Ω : Set H} (h : ¬ (Ω.Nonempty ∧ IsClosed Ω ∧ Convex ℝ Ω)) (x : H) :
     metricProj Ω x = x := by rw [metricProj_def, dite_eq_right h]
+
 /-- The metric projection onto a nonempty closed convex set `Ω` belongs to `Ω`. -/
 theorem metricProj_mem {Ω : Set H} (hne : Ω.Nonempty) (hclosed : IsClosed Ω)
     (hconv : Convex ℝ Ω) (x : H) : metricProj Ω x ∈ Ω := by
   rw [metricProj_eq_hilbertProjection hne hclosed hconv]
   exact GameTheory.hilbertProjection_mem Ω hne hclosed.isComplete hconv x
+
 /-- Obtuse-angle variational inequality for `Optimization.metricProj`. -/
 theorem inner_sub_metricProj_le_zero {Ω : Set H} (hne : Ω.Nonempty) (hclosed : IsClosed Ω)
     (hconv : Convex ℝ Ω) (x : H) {y : H} (hy : y ∈ Ω) :
     ⟪x - metricProj Ω x, y - metricProj Ω x⟫_ℝ ≤ 0 := by
   rw [metricProj_eq_hilbertProjection hne hclosed hconv]
   exact GameTheory.inner_hilbertProjection_le_zero hne hclosed.isComplete hconv x hy
+
 /-- Variational equivalence characterizing `Optimization.metricProj`. -/
 theorem eq_metricProj_iff {Ω : Set H} (hne : Ω.Nonempty) (hclosed : IsClosed Ω)
     (hconv : Convex ℝ Ω) {x p : H} :
     p = metricProj Ω x ↔ p ∈ Ω ∧ ∀ y ∈ Ω, ⟪x - p, y - p⟫_ℝ ≤ 0 := by
   rw [metricProj_eq_hilbertProjection hne hclosed hconv]
   exact GameTheory.eq_hilbertProjection_iff hne hclosed.isComplete hconv
+
 /-- Points in `Ω` are fixed by `Optimization.metricProj Ω`, unconditionally. -/
 @[simp] theorem metricProj_eq_self {Ω : Set H} {x : H} (hx : x ∈ Ω) : metricProj Ω x = x := by
   by_cases h : Ω.Nonempty ∧ IsClosed Ω ∧ Convex ℝ Ω
   · rw [metricProj_eq_hilbertProjection h.1 h.2.1 h.2.2]
     exact GameTheory.hilbertProjection_eq_self h.1 h.2.1.isComplete h.2.2 hx
   · exact metricProj_of_not h x
+
 /-- Idempotence of `Optimization.metricProj Ω`, unconditionally. -/
 @[simp, grind =] theorem metricProj_idem (Ω : Set H) (x : H) :
     metricProj Ω (metricProj Ω x) = metricProj Ω x := by
   by_cases h : Ω.Nonempty ∧ IsClosed Ω ∧ Convex ℝ Ω
   · exact metricProj_eq_self (metricProj_mem h.1 h.2.1 h.2.2 x)
   · simp [metricProj_of_not h]
+
 /-- Fixed-point characterization of membership in a nonempty closed convex set `Ω`. -/
 theorem metricProj_eq_self_iff {Ω : Set H} (hne : Ω.Nonempty) (hclosed : IsClosed Ω)
     (hconv : Convex ℝ Ω) {x : H} : metricProj Ω x = x ↔ x ∈ Ω :=
   ⟨fun hx ↦ hx ▸ metricProj_mem hne hclosed hconv x, metricProj_eq_self⟩
+
 /-- Firm non-expansiveness of `Optimization.metricProj Ω`, unconditionally. -/
 theorem norm_metricProj_sub_sq_le_inner (Ω : Set H) (x y : H) :
     ‖metricProj Ω x - metricProj Ω y‖ ^ 2 ≤ ⟪x - y, metricProj Ω x - metricProj Ω y⟫_ℝ := by
@@ -126,6 +136,7 @@ theorem norm_metricProj_sub_sq_le_inner (Ω : Set H) (x y : H) :
       metricProj_eq_hilbertProjection h.1 h.2.1 h.2.2 y]
     exact GameTheory.norm_hilbertProjection_sub_sq_le_inner h.1 h.2.1.isComplete h.2.2 x y
   · rw [metricProj_of_not h x, metricProj_of_not h y, real_inner_self_eq_norm_sq]
+
 /-- Global `1`-Lipschitz continuity (non-expansiveness) of `Optimization.metricProj Ω`. -/
 theorem lipschitzWith_one_metricProj (Ω : Set H) : LipschitzWith 1 (metricProj Ω) := by
   by_cases h : Ω.Nonempty ∧ IsClosed Ω ∧ Convex ℝ Ω
@@ -133,9 +144,11 @@ theorem lipschitzWith_one_metricProj (Ω : Set H) : LipschitzWith 1 (metricProj 
       funext (metricProj_eq_hilbertProjection h.1 h.2.1 h.2.2)]
     exact GameTheory.lipschitzWith_one_hilbertProjection Ω h.1 h.2.1.isComplete h.2.2
   · rw [show metricProj Ω = id from funext (metricProj_of_not h)]; exact LipschitzWith.id
+
 /-- Global continuity of `Optimization.metricProj Ω`. -/
 theorem continuous_metricProj (Ω : Set H) : Continuous (metricProj Ω) :=
   (lipschitzWith_one_metricProj Ω).continuous
+
 /-- On any `K : ProperCone ℝ H`, `Optimization.metricProj (K : Set H)` equals `ProperCone.proj`. -/
 theorem metricProj_eq_properCone_proj (K : ProperCone ℝ H) (x : H) :
     metricProj (K : Set H) x = K.proj x :=
@@ -196,6 +209,7 @@ theorem norm_metricProj_sub_smul_mono {Ω : Set H} (hclosed : IsClosed Ω) (hcon
   by_contra hlt; push Not at hlt
   have h₂ : α₁ * d₂ - α₂ * d₁ < 0 := by nlinarith [norm_nonneg (metricProj Ω (x - α₁ • g) - x)]
   nlinarith
+
 /-- **Calamai–Moré antitonicity**: `‖metricProj Ω (x - α • g) - x‖ / α` is nonincreasing for
 `0 < α₁ ≤ α₂`. -/
 theorem norm_metricProj_sub_smul_div_antitone {Ω : Set H} (hclosed : IsClosed Ω)
@@ -216,21 +230,27 @@ section IndicatorAndSubdifferential
 /-- Extended-real indicator function `ι_Ω : X → EReal`, taking `0` on `Ω` and `⊤` off `Ω`. -/
 noncomputable def erealIndicator {X : Type*} (Ω : Set X) (x : X) : EReal :=
   @ite EReal (x ∈ Ω) (Classical.propDecidable _) 0 ⊤
+
 /-- Definitional unfolding of `Optimization.erealIndicator`. -/
 theorem erealIndicator_def {X : Type*} (Ω : Set X) (x : X) :
     erealIndicator Ω x = @ite EReal (x ∈ Ω) (Classical.propDecidable _) 0 ⊤ := rfl
+
 /-- On `Ω`, `Optimization.erealIndicator Ω` equals `0`. -/
 @[simp, grind =] theorem erealIndicator_of_mem {X : Type*} {Ω : Set X} {x : X} (hx : x ∈ Ω) :
     erealIndicator Ω x = 0 := by rw [erealIndicator_def]; exact ite_eq_left hx
+
 /-- Outside `Ω`, `Optimization.erealIndicator Ω` equals `⊤`. -/
 @[simp, grind =] theorem erealIndicator_of_notMem {X : Type*} {Ω : Set X} {x : X} (hx : x ∉ Ω) :
     erealIndicator Ω x = ⊤ := by rw [erealIndicator_def]; exact ite_eq_right hx
+
 /-- `Optimization.erealIndicator` never attains `⊥`. -/
 @[simp] theorem erealIndicator_ne_bot {X : Type*} (Ω : Set X) (x : X) :
     erealIndicator Ω x ≠ ⊥ := by by_cases hx : x ∈ Ω <;> simp [hx]
+
 /-- `Optimization.erealIndicator Ω x = 0` holds if and only if `x ∈ Ω`. -/
 @[simp, grind =] theorem erealIndicator_eq_zero_iff {X : Type*} {Ω : Set X} {x : X} :
     erealIndicator Ω x = 0 ↔ x ∈ Ω := by by_cases hx : x ∈ Ω <;> simp [hx]
+
 /-- `Optimization.erealIndicator Ω x = ⊤` holds if and only if `x ∉ Ω`. -/
 @[simp, grind =] theorem erealIndicator_eq_top_iff {X : Type*} {Ω : Set X} {x : X} :
     erealIndicator Ω x = ⊤ ↔ x ∉ Ω := by by_cases hx : x ∈ Ω <;> simp [hx]
@@ -240,10 +260,12 @@ pairing `innerₗ H`, defined via `TauCeti.subdifferential`. -/
 noncomputable def erealSubdifferential {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (f : H → EReal) (x : H) : Set H :=
   TauCeti.subdifferential (innerₗ H) f x
+
 /-- Definitional unfolding of `Optimization.erealSubdifferential`. -/
 theorem erealSubdifferential_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (f : H → EReal) (x : H) :
     erealSubdifferential f x = TauCeti.subdifferential (innerₗ H) f x := rfl
+
 /-- Membership in `erealSubdifferential f x` is finiteness of `f x` and the affine minorant
 inequality `f x + ⟪v, y - x⟫_ℝ ≤ f y`. -/
 @[simp, grind =] theorem mem_erealSubdifferential_iff {H : Type*} [NormedAddCommGroup H]
@@ -260,27 +282,34 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The convex normal cone `N_Ω(x) = {v | x ∈ Ω ∧ ∀ y ∈ Ω, ⟪v, y - x⟫_ℝ ≤ 0}` to `Ω` at `x`. -/
 def normalCone (Ω : Set H) (x : H) : Set H := {v | x ∈ Ω ∧ ∀ y ∈ Ω, ⟪v, y - x⟫_ℝ ≤ 0}
+
 /-- Definitional unfolding of `Optimization.normalCone`. -/
 theorem normalCone_def (Ω : Set H) (x : H) :
     normalCone Ω x = {v | x ∈ Ω ∧ ∀ y ∈ Ω, ⟪v, y - x⟫_ℝ ≤ 0} := rfl
+
 /-- Membership characterization for `Optimization.normalCone`. -/
 @[simp, grind =] theorem mem_normalCone_iff {Ω : Set H} {x v : H} :
     v ∈ normalCone Ω x ↔ x ∈ Ω ∧ ∀ y ∈ Ω, ⟪v, y - x⟫_ℝ ≤ 0 := Iff.rfl
+
 /-- Outside `Ω`, `Optimization.normalCone Ω x` is empty. -/
 theorem normalCone_of_notMem {Ω : Set H} {x : H} (hx : x ∉ Ω) : normalCone Ω x = ∅ :=
   Set.eq_empty_of_forall_notMem fun _ hv ↦ hx hv.1
+
 /-- `0` belongs to `Optimization.normalCone Ω x` whenever `x ∈ Ω`. -/
 theorem zero_mem_normalCone {Ω : Set H} {x : H} (hx : x ∈ Ω) : (0 : H) ∈ normalCone Ω x :=
   ⟨hx, fun _ _ ↦ by simp⟩
+
 /-- `Optimization.normalCone Ω x` is closed under nonnegative scalar multiplication. -/
 theorem smul_mem_normalCone {Ω : Set H} {x v : H} {c : ℝ} (hc : 0 ≤ c)
     (hv : v ∈ normalCone Ω x) : c • v ∈ normalCone Ω x :=
   ⟨hv.1, fun y hy ↦ by
     rw [real_inner_smul_left]; exact mul_nonpos_of_nonneg_of_nonpos hc (hv.2 y hy)⟩
+
 /-- `Optimization.normalCone Ω x` is closed under addition. -/
 theorem add_mem_normalCone {Ω : Set H} {x u v : H} (hu : u ∈ normalCone Ω x)
     (hv : v ∈ normalCone Ω x) : u + v ∈ normalCone Ω x :=
   ⟨hu.1, fun y hy ↦ by rw [inner_add_left]; exact add_nonpos (hu.2 y hy) (hv.2 y hy)⟩
+
 /-- `Optimization.normalCone Ω x` is always closed. -/
 theorem isClosed_normalCone (Ω : Set H) (x : H) : IsClosed (normalCone Ω x) := by
   by_cases hx : x ∈ Ω
@@ -288,6 +317,7 @@ theorem isClosed_normalCone (Ω : Set H) (x : H) : IsClosed (normalCone Ω x) :=
     exact isClosed_biInter fun y _ ↦
       isClosed_le (continuous_id.inner continuous_const) continuous_const
   · rw [normalCone_of_notMem hx]; exact isClosed_empty
+
 /-- `Optimization.normalCone Ω x` is always convex. -/
 theorem convex_normalCone (Ω : Set H) (x : H) : Convex ℝ (normalCone Ω x) :=
   fun _ hu _ hv _ _ ha hb _ ↦
@@ -300,9 +330,11 @@ def normalConeProperCone {Ω : Set H} {x : H} (hx : x ∈ Ω) : ProperCone ℝ H
   zero_mem' := zero_mem_normalCone hx
   smul_mem' c _ hv := smul_mem_normalCone c.2 hv
   isClosed' := isClosed_normalCone Ω x
+
 /-- Definitional carrier equality for `Optimization.normalConeProperCone`. -/
 theorem normalConeProperCone_def {Ω : Set H} {x : H} (hx : x ∈ Ω) :
     (normalConeProperCone hx : Set H) = normalCone Ω x := rfl
+
 /-- Membership in `Optimization.normalConeProperCone hx` coincides with `normalCone Ω x`. -/
 @[simp, grind =] theorem mem_normalConeProperCone_iff {Ω : Set H} {x v : H} (hx : x ∈ Ω) :
     v ∈ normalConeProperCone hx ↔ v ∈ normalCone Ω x := Iff.rfl
@@ -323,39 +355,49 @@ theorem erealSubdifferential_erealIndicator_eq_normalCone (Ω : Set H) (x : H) :
 
 /-- The polar cone `S° = {v | ∀ y ∈ S, ⟪v, y⟫_ℝ ≤ 0}` of a subset `S : Set H`. -/
 def polarCone (S : Set H) : Set H := {v | ∀ y ∈ S, ⟪v, y⟫_ℝ ≤ 0}
+
 /-- Definitional unfolding of `Optimization.polarCone`. -/
 theorem polarCone_def (S : Set H) : polarCone S = {v | ∀ y ∈ S, ⟪v, y⟫_ℝ ≤ 0} := rfl
+
 /-- Membership characterization for `Optimization.polarCone`. -/
 @[simp, grind =] theorem mem_polarCone_iff {S : Set H} {v : H} :
     v ∈ polarCone S ↔ ∀ y ∈ S, ⟪v, y⟫_ℝ ≤ 0 := Iff.rfl
+
 /-- `0` belongs to `Optimization.polarCone S` for every set `S`. -/
 theorem zero_mem_polarCone (S : Set H) : (0 : H) ∈ polarCone S := fun _ _ ↦ by simp
+
 /-- `Optimization.polarCone S` is closed under nonnegative scaling. -/
 theorem smul_mem_polarCone {S : Set H} {v : H} {c : ℝ} (hc : 0 ≤ c) (hv : v ∈ polarCone S) :
     c • v ∈ polarCone S := fun y hy ↦ by
   rw [real_inner_smul_left]; exact mul_nonpos_of_nonneg_of_nonpos hc (hv y hy)
+
 /-- `Optimization.polarCone S` is closed under addition. -/
 theorem add_mem_polarCone {S : Set H} {u v : H} (hu : u ∈ polarCone S) (hv : v ∈ polarCone S) :
     u + v ∈ polarCone S := fun y hy ↦ by
   rw [inner_add_left]; exact add_nonpos (hu y hy) (hv y hy)
+
 /-- `Optimization.polarCone S` is closed. -/
 theorem isClosed_polarCone (S : Set H) : IsClosed (polarCone S) := by
   rw [show polarCone S = ⋂ y ∈ S, {v : H | ⟪v, y⟫_ℝ ≤ 0} by ext v; simp]
   exact isClosed_biInter fun y _ ↦
     isClosed_le (continuous_id.inner continuous_const) continuous_const
+
 /-- `Optimization.polarCone S` is convex. -/
 theorem convex_polarCone (S : Set H) : Convex ℝ (polarCone S) :=
   fun _ hu _ hv _ _ ha hb _ ↦
     add_mem_polarCone (smul_mem_polarCone ha hu) (smul_mem_polarCone hb hv)
+
 /-- Polarity is antitone with respect to set inclusion. -/
 theorem polarCone_antitone {S T : Set H} (hST : S ⊆ T) : polarCone T ⊆ polarCone S :=
   fun _ hv _ hy ↦ hv _ (hST hy)
+
 /-- Taking the closure preserves the polar cone: `polarCone (closure S) = polarCone S`. -/
 @[simp] theorem polarCone_closure (S : Set H) : polarCone (closure S) = polarCone S := by
   refine Set.Subset.antisymm (polarCone_antitone subset_closure) fun v hv y hy ↦ ?_
   have hcl : IsClosed {w : H | ⟪v, w⟫_ℝ ≤ 0} :=
     isClosed_le (continuous_const.inner continuous_id) continuous_const
   exact closure_minimal (fun w hw ↦ hv w hw) hcl hy
+
 /-- Any set is contained in its bipolar cone `polarCone (polarCone S)`. -/
 theorem subset_polarCone_polarCone (S : Set H) : S ⊆ polarCone (polarCone S) :=
   fun y hy v hv ↦ by rw [real_inner_comm]; exact hv y hy
@@ -363,23 +405,29 @@ theorem subset_polarCone_polarCone (S : Set H) : S ⊆ polarCone (polarCone S) :
 /-- The radial cone `{d | x ∈ Ω ∧ ∃ t ≥ 0, ∃ y ∈ Ω, d = t • (y - x)}` of `Ω` at `x`. -/
 def radialCone (Ω : Set H) (x : H) : Set H :=
   {d | x ∈ Ω ∧ ∃ t : ℝ, 0 ≤ t ∧ ∃ y ∈ Ω, d = t • (y - x)}
+
 /-- Definitional unfolding of `Optimization.radialCone`. -/
 theorem radialCone_def (Ω : Set H) (x : H) :
     radialCone Ω x = {d | x ∈ Ω ∧ ∃ t : ℝ, 0 ≤ t ∧ ∃ y ∈ Ω, d = t • (y - x)} := rfl
+
 /-- Membership characterization for `Optimization.radialCone`. -/
 @[simp, grind =] theorem mem_radialCone_iff {Ω : Set H} {x d : H} :
     d ∈ radialCone Ω x ↔ x ∈ Ω ∧ ∃ t : ℝ, 0 ≤ t ∧ ∃ y ∈ Ω, d = t • (y - x) := Iff.rfl
+
 /-- `0` belongs to `Optimization.radialCone Ω x` whenever `x ∈ Ω`. -/
 theorem zero_mem_radialCone {Ω : Set H} {x : H} (hx : x ∈ Ω) : (0 : H) ∈ radialCone Ω x :=
   ⟨hx, 0, le_rfl, x, hx, by simp⟩
+
 /-- Every displacement `y - x` with `x, y ∈ Ω` lies in `Optimization.radialCone Ω x`. -/
 theorem sub_mem_radialCone {Ω : Set H} {x y : H} (hx : x ∈ Ω) (hy : y ∈ Ω) :
     y - x ∈ radialCone Ω x := ⟨hx, 1, zero_le_one, y, hy, by simp⟩
+
 /-- `Optimization.radialCone Ω x` is closed under nonnegative scaling. -/
 theorem smul_mem_radialCone {Ω : Set H} {x d : H} {c : ℝ} (hc : 0 ≤ c)
     (hd : d ∈ radialCone Ω x) : c • d ∈ radialCone Ω x := by
   rcases hd with ⟨hx, t, ht, y, hy, rfl⟩
   exact ⟨hx, c * t, mul_nonneg hc ht, y, hy, by rw [mul_smul]⟩
+
 /-- For convex `Ω`, `Optimization.radialCone Ω x` is closed under addition. -/
 theorem add_mem_radialCone {Ω : Set H} (hconv : Convex ℝ Ω) {x d₁ d₂ : H}
     (hd₁ : d₁ ∈ radialCone Ω x) (hd₂ : d₂ ∈ radialCone Ω x) : d₁ + d₂ ∈ radialCone Ω x := by
@@ -394,10 +442,12 @@ theorem add_mem_radialCone {Ω : Set H} (hconv : Convex ℝ Ω) {x d₁ d₂ : H
     refine ⟨hx, s, hpos.le, (t₁ / s) • y₁ + (t₂ / s) • y₂, hmem, ?_⟩
     simp only [smul_sub, smul_add, ← mul_smul, mul_div_cancel₀ _ hs]
     dsimp only [s]; rw [add_smul]; abel
+
 /-- For convex `Ω`, `Optimization.radialCone Ω x` is convex. -/
 theorem convex_radialCone {Ω : Set H} (hconv : Convex ℝ Ω) (x : H) : Convex ℝ (radialCone Ω x) :=
   fun _ hu _ hv _ _ ha hb _ ↦
     add_mem_radialCone hconv (smul_mem_radialCone ha hu) (smul_mem_radialCone hb hv)
+
 /-- For any set `Ω` and `x ∈ Ω`, `polarCone (radialCone Ω x) = normalCone Ω x`. -/
 theorem polarCone_radialCone_eq_normalCone {Ω : Set H} {x : H} (hx : x ∈ Ω) :
     polarCone (radialCone Ω x) = normalCone Ω x := by
@@ -408,12 +458,15 @@ theorem polarCone_radialCone_eq_normalCone {Ω : Set H} {x : H} (hx : x ∈ Ω) 
 
 /-- The Bouligand (contingent) tangent cone to `Ω` at `x`, via Mathlib's `tangentConeAt ℝ≥0 Ω x`. -/
 def bouligandTangentCone (Ω : Set H) (x : H) : Set H := tangentConeAt ℝ≥0 Ω x
+
 /-- Definitional unfolding of `Optimization.bouligandTangentCone`. -/
 theorem bouligandTangentCone_def (Ω : Set H) (x : H) :
     bouligandTangentCone Ω x = tangentConeAt ℝ≥0 Ω x := rfl
+
 /-- Membership equivalence linking `bouligandTangentCone` to `tangentConeAt ℝ≥0`. -/
 @[simp, grind =] theorem mem_bouligandTangentCone_iff {Ω : Set H} {x d : H} :
     d ∈ bouligandTangentCone Ω x ↔ d ∈ tangentConeAt ℝ≥0 Ω x := Iff.rfl
+
 /-- Sequential characterization of `Optimization.bouligandTangentCone`. -/
 theorem mem_bouligandTangentCone_iff_exists_seq {Ω : Set H} {x d : H} :
     d ∈ bouligandTangentCone Ω x ↔
@@ -421,11 +474,13 @@ theorem mem_bouligandTangentCone_iff_exists_seq {Ω : Set H} {x d : H} :
         (∀ᶠ n in Filter.atTop, x + u n ∈ Ω) ∧
         Filter.Tendsto (fun n ↦ c n • u n) Filter.atTop (𝓝 d) :=
   mem_tangentConeAt_iff_exists_seq
+
 /-- The Bouligand tangent cone is always closed. -/
 theorem isClosed_bouligandTangentCone (Ω : Set H) (x : H) :
     IsClosed (bouligandTangentCone Ω x) := by
   rw [bouligandTangentCone_def, tangentConeAt_eq_biInter_closure]
   exact isClosed_biInter fun _ _ ↦ isClosed_closure
+
 /-- For any set `Ω` and `x ∈ Ω`, `bouligandTangentCone Ω x ⊆ closure (radialCone Ω x)`. -/
 theorem bouligandTangentCone_subset_closure_radialCone {Ω : Set H} {x : H} (hx : x ∈ Ω) :
     bouligandTangentCone Ω x ⊆ closure (radialCone Ω x) := by
@@ -433,6 +488,7 @@ theorem bouligandTangentCone_subset_closure_radialCone {Ω : Set H} {x : H} (hx 
   rcases mem_bouligandTangentCone_iff_exists_seq.mp hd with ⟨c, u, _, hmem, hlim⟩
   exact mem_closure_of_tendsto hlim (hmem.mono fun n hn ↦
     ⟨hx, (c n : ℝ), (c n).2, x + u n, hn, by simp [NNReal.smul_def]⟩)
+
 /-- For convex `Ω` and `x ∈ Ω`, `radialCone Ω x ⊆ bouligandTangentCone Ω x`. -/
 theorem radialCone_subset_bouligandTangentCone {Ω : Set H} (hconv : Convex ℝ Ω) {x : H}
     (hx : x ∈ Ω) : radialCone Ω x ⊆ bouligandTangentCone Ω x := by
@@ -454,26 +510,31 @@ theorem radialCone_subset_bouligandTangentCone {Ω : Set H} (hconv : Convex ℝ 
     rw [smul_smul, mul_assoc, mul_inv_cancel₀ (by positivity), mul_one]
   exact mem_bouligandTangentCone_iff_exists_seq.mpr
     ⟨c, u, hu_lim, Filter.Eventually.of_forall hu_mem, by simp [hcu]⟩
+
 /-- For convex `Ω` and `x ∈ Ω`, `bouligandTangentCone Ω x = closure (radialCone Ω x)`. -/
 theorem bouligandTangentCone_eq_closure_radialCone {Ω : Set H} (hconv : Convex ℝ Ω) {x : H}
     (hx : x ∈ Ω) : bouligandTangentCone Ω x = closure (radialCone Ω x) :=
   Set.Subset.antisymm (bouligandTangentCone_subset_closure_radialCone hx)
     (closure_minimal (radialCone_subset_bouligandTangentCone hconv hx)
       (isClosed_bouligandTangentCone Ω x))
+
 /-- `0` belongs to `Optimization.bouligandTangentCone Ω x` whenever `x ∈ Ω`. -/
 theorem zero_mem_bouligandTangentCone {Ω : Set H} {x : H} (hx : x ∈ Ω) :
     (0 : H) ∈ bouligandTangentCone Ω x := zero_mem_tangentConeAt (subset_closure hx)
+
 /-- `bouligandTangentCone Ω x` is closed under nonnegative scaling for convex `Ω` and `x ∈ Ω`. -/
 theorem smul_mem_bouligandTangentCone {Ω : Set H} (hconv : Convex ℝ Ω) {x d : H} (hx : x ∈ Ω)
     {c : ℝ} (hc : 0 ≤ c) (hd : d ∈ bouligandTangentCone Ω x) :
     c • d ∈ bouligandTangentCone Ω x := by
   rw [bouligandTangentCone_eq_closure_radialCone hconv hx] at hd ⊢
   exact map_mem_closure (continuous_const_smul c) hd fun _ hu ↦ smul_mem_radialCone hc hu
+
 /-- For convex `Ω` and `x ∈ Ω`, `bouligandTangentCone Ω x` is convex. -/
 theorem convex_bouligandTangentCone {Ω : Set H} (hconv : Convex ℝ Ω) {x : H} (hx : x ∈ Ω) :
     Convex ℝ (bouligandTangentCone Ω x) := by
   rw [bouligandTangentCone_eq_closure_radialCone hconv hx]
   exact (convex_radialCone hconv x).closure
+
 /-- For convex `Ω` and `x ∈ Ω`, `bouligandTangentCone Ω x` is closed under addition. -/
 theorem add_mem_bouligandTangentCone {Ω : Set H} (hconv : Convex ℝ Ω) {x u v : H} (hx : x ∈ Ω)
     (hu : u ∈ bouligandTangentCone Ω x) (hv : v ∈ bouligandTangentCone Ω x) :
@@ -491,14 +552,17 @@ def bouligandTangentConeProperCone {Ω : Set H} (hconv : Convex ℝ Ω) {x : H} 
   zero_mem' := zero_mem_bouligandTangentCone hx
   smul_mem' c _ hd := smul_mem_bouligandTangentCone hconv hx c.2 hd
   isClosed' := isClosed_bouligandTangentCone Ω x
+
 /-- Definitional carrier equality for `Optimization.bouligandTangentConeProperCone`. -/
 theorem bouligandTangentConeProperCone_def {Ω : Set H} (hconv : Convex ℝ Ω) {x : H}
     (hx : x ∈ Ω) : (bouligandTangentConeProperCone hconv hx : Set H) = bouligandTangentCone Ω x :=
   rfl
+
 /-- Membership in `bouligandTangentConeProperCone hconv hx` equals `bouligandTangentCone Ω x`. -/
 @[simp, grind =] theorem mem_bouligandTangentConeProperCone_iff {Ω : Set H} (hconv : Convex ℝ Ω)
     {x d : H} (hx : x ∈ Ω) :
     d ∈ bouligandTangentConeProperCone hconv hx ↔ d ∈ bouligandTangentCone Ω x := Iff.rfl
+
 /-- For convex `Ω` and `x ∈ Ω`, the polar of the Bouligand tangent cone is the normal cone. -/
 theorem polarCone_bouligandTangentCone_eq_normalCone {Ω : Set H} (hconv : Convex ℝ Ω) {x : H}
     (hx : x ∈ Ω) : polarCone (bouligandTangentCone Ω x) = normalCone Ω x := by
@@ -532,10 +596,12 @@ private lemma mkProperCone_proj {K : Set H} (hne : K.Nonempty) (hclosed : IsClos
     (hconv : Convex ℝ K) (hcone : ∀ c : ℝ, 0 ≤ c → ∀ u ∈ K, c • u ∈ K) (z : H) :
     metricProj K z = (mkProperCone hne hclosed hconv hcone).proj z :=
   metricProj_eq_properCone_proj (mkProperCone hne hclosed hconv hcone) z
+
 private lemma mkProperCone_polar {K : Set H} (hne : K.Nonempty) (hclosed : IsClosed K)
     (hconv : Convex ℝ K) (hcone : ∀ c : ℝ, 0 ≤ c → ∀ u ∈ K, c • u ∈ K) :
     polarCone K = ((mkProperCone hne hclosed hconv hcone).polar : Set H) :=
   polarCone_eq_properCone_polar (mkProperCone hne hclosed hconv hcone)
+
 private lemma mkProperCone_polar_proj {K : Set H} (hne : K.Nonempty) (hclosed : IsClosed K)
     (hconv : Convex ℝ K) (hcone : ∀ c : ℝ, 0 ≤ c → ∀ u ∈ K, c • u ∈ K) (z : H) :
     metricProj (polarCone K) z = (mkProperCone hne hclosed hconv hcone).polar.proj z := by
@@ -547,6 +613,7 @@ theorem polarCone_polarCone {K : Set H} (hne : K.Nonempty) (hclosed : IsClosed K
     polarCone (polarCone K) = K := by
   rw [mkProperCone_polar hne hclosed hconv hcone, polarCone_eq_properCone_polar,
     ProperCone.polar_polar]; rfl
+
 /-- For convex `Ω` and `x ∈ Ω`, the polar of `normalCone Ω x` is `bouligandTangentCone Ω x`. -/
 theorem polarCone_normalCone_eq_bouligandTangentCone {Ω : Set H} (hconv : Convex ℝ Ω) {x : H}
     (hx : x ∈ Ω) : polarCone (normalCone Ω x) = bouligandTangentCone Ω x := by
@@ -554,6 +621,7 @@ theorem polarCone_normalCone_eq_bouligandTangentCone {Ω : Set H} (hconv : Conve
   rw [← polarCone_bouligandTangentCone_eq_normalCone hconv hx,
     ← bouligandTangentConeProperCone_def hconv hx, polarCone_eq_properCone_polar T,
     polarCone_eq_properCone_polar T.polar, ProperCone.polar_polar]
+
 /-- **Moreau's orthogonal cone decomposition** for a nonempty closed convex cone `K : Set H`,
 reduced directly to `ProperCone.eq_proj_and_polar_proj_iff`. -/
 theorem moreau_decomp_metricProj_iff {K : Set H} (hne : K.Nonempty) (hclosed : IsClosed K)
@@ -563,18 +631,21 @@ theorem moreau_decomp_metricProj_iff {K : Set H} (hne : K.Nonempty) (hclosed : I
   rw [mkProperCone_proj hne hclosed hconv hcone, mkProperCone_polar_proj hne hclosed hconv hcone,
     mkProperCone_polar hne hclosed hconv hcone]
   exact ProperCone.eq_proj_and_polar_proj_iff (K := mkProperCone hne hclosed hconv hcone)
+
 /-- Every `z : H` decomposes as `metricProj K z + metricProj (polarCone K) z = z`. -/
 theorem add_polarCone_metricProj_eq_self {K : Set H} (hne : K.Nonempty) (hclosed : IsClosed K)
     (hconv : Convex ℝ K) (hcone : ∀ c : ℝ, 0 ≤ c → ∀ u ∈ K, c • u ∈ K) (z : H) :
     metricProj K z + metricProj (polarCone K) z = z := by
   rw [mkProperCone_proj hne hclosed hconv hcone, mkProperCone_polar_proj hne hclosed hconv hcone]
   exact (mkProperCone hne hclosed hconv hcone).add_polar_proj_eq_self z
+
 /-- Orthogonality of `metricProj K z` and `metricProj (polarCone K) z`. -/
 theorem inner_metricProj_polarCone_metricProj {K : Set H} (hne : K.Nonempty) (hclosed : IsClosed K)
     (hconv : Convex ℝ K) (hcone : ∀ c : ℝ, 0 ≤ c → ∀ u ∈ K, c • u ∈ K) (z : H) :
     ⟪metricProj K z, metricProj (polarCone K) z⟫_ℝ = 0 := by
   rw [mkProperCone_proj hne hclosed hconv hcone, mkProperCone_polar_proj hne hclosed hconv hcone]
   exact (mkProperCone hne hclosed hconv hcone).inner_proj_polar_proj z
+
 /-- Pythagorean identity for Moreau's orthogonal cone decomposition. -/
 theorem norm_sq_eq_norm_metricProj_sq_add_norm_polarCone_metricProj_sq {K : Set H}
     (hne : K.Nonempty) (hclosed : IsClosed K) (hconv : Convex ℝ K)
@@ -593,14 +664,17 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 `bouligandTangentCone Ω x`. -/
 noncomputable def projectedGradient (Ω : Set H) (g x : H) : H :=
   metricProj (bouligandTangentCone Ω x) (-g)
+
 /-- Definitional unfolding of `Optimization.projectedGradient`. -/
 theorem projectedGradient_def (Ω : Set H) (g x : H) :
     projectedGradient Ω g x = metricProj (bouligandTangentCone Ω x) (-g) := rfl
+
 private lemma projectedGradient_eq_cone_proj {Ω : Set H} (hconv : Convex ℝ Ω) {x : H}
     (hx : x ∈ Ω) (g : H) :
     projectedGradient Ω g x = (bouligandTangentConeProperCone hconv hx).proj (-g) := by
   rw [projectedGradient_def, ← bouligandTangentConeProperCone_def hconv hx,
     metricProj_eq_properCone_proj]
+
 /-- Zero gradient yields zero projected gradient, unconditionally. -/
 @[simp, grind =] theorem projectedGradient_zero (Ω : Set H) (x : H) :
     projectedGradient Ω 0 x = 0 := by
@@ -609,11 +683,13 @@ private lemma projectedGradient_eq_cone_proj {Ω : Set H} (hconv : Convex ℝ Ω
       Convex ℝ (bouligandTangentCone Ω x)
   · exact metricProj_eq_self (zero_mem_tangentConeAt (mem_closure_of_nonempty_tangentConeAt h.1))
   · exact metricProj_of_not h 0
+
 /-- For convex `Ω` and `x ∈ Ω`, `projectedGradient Ω g x ∈ bouligandTangentCone Ω x`. -/
 theorem projectedGradient_mem {Ω : Set H} (hconv : Convex ℝ Ω) {x : H} (hx : x ∈ Ω) (g : H) :
     projectedGradient Ω g x ∈ bouligandTangentCone Ω x := by
   rw [projectedGradient_eq_cone_proj hconv hx]
   exact (bouligandTangentConeProperCone hconv hx).proj_mem (-g)
+
 /-- Moreau orthogonality: `‖projectedGradient Ω g x‖ ^ 2 = ⟪-g, projectedGradient Ω g x⟫_ℝ`. -/
 theorem norm_projectedGradient_sq_eq_inner {Ω : Set H} (hconv : Convex ℝ Ω) {x : H} (hx : x ∈ Ω)
     (g : H) : ‖projectedGradient Ω g x‖ ^ 2 = ⟪-g, projectedGradient Ω g x⟫_ℝ := by
@@ -621,11 +697,13 @@ theorem norm_projectedGradient_sq_eq_inner {Ω : Set H} (hconv : Convex ℝ Ω) 
   rw [projectedGradient_eq_cone_proj hconv hx]
   have horth : ⟪-g - T.proj (-g), T.proj (-g)⟫_ℝ = 0 := T.inner_sub_proj_self (-g)
   rw [inner_sub_left, real_inner_self_eq_norm_sq] at horth; linarith
+
 /-- Descent identity: `⟪g, projectedGradient Ω g x⟫_ℝ = -(‖projectedGradient Ω g x‖ ^ 2)`. -/
 theorem inner_projectedGradient_eq_neg_norm_sq {Ω : Set H} (hconv : Convex ℝ Ω) {x : H}
     (hx : x ∈ Ω) (g : H) :
     ⟪g, projectedGradient Ω g x⟫_ℝ = -(‖projectedGradient Ω g x‖ ^ 2) := by
   have h := norm_projectedGradient_sq_eq_inner hconv hx g; rw [inner_neg_left] at h; linarith
+
 /-- Non-expansiveness bound: `‖projectedGradient Ω g x‖ ≤ ‖g‖`. -/
 theorem norm_projectedGradient_le_norm {Ω : Set H} (hconv : Convex ℝ Ω) {x : H} (hx : x ∈ Ω)
     (g : H) : ‖projectedGradient Ω g x‖ ≤ ‖g‖ := by
@@ -635,6 +713,7 @@ theorem norm_projectedGradient_le_norm {Ω : Set H} (hconv : Convex ℝ Ω) {x :
   rcases eq_or_lt_of_le (norm_nonneg (projectedGradient Ω g x)) with h0 | hpos
   · rw [← h0]; exact norm_nonneg g
   · nlinarith
+
 /-- The residual `-g - projectedGradient Ω g x` belongs to `normalCone Ω x`. -/
 theorem neg_sub_projectedGradient_mem_normalCone {Ω : Set H} (hconv : Convex ℝ Ω) {x : H}
     (hx : x ∈ Ω) (g : H) : -g - projectedGradient Ω g x ∈ normalCone Ω x := by
@@ -643,6 +722,7 @@ theorem neg_sub_projectedGradient_mem_normalCone {Ω : Set H} (hconv : Convex �
     ← polarCone_bouligandTangentCone_eq_normalCone hconv hx,
     ← bouligandTangentConeProperCone_def hconv hx, polarCone_eq_properCone_polar T]
   exact T.sub_proj_mem_polar (-g)
+
 /-- `projectedGradient Ω g x = 0` holds if and only if `-g ∈ normalCone Ω x`. -/
 theorem projectedGradient_eq_zero_iff {Ω : Set H} (hconv : Convex ℝ Ω) {x : H} (hx : x ∈ Ω)
     (g : H) : projectedGradient Ω g x = 0 ↔ -g ∈ normalCone Ω x := by
@@ -650,6 +730,7 @@ theorem projectedGradient_eq_zero_iff {Ω : Set H} (hconv : Convex ℝ Ω) {x : 
   rw [projectedGradient_eq_cone_proj hconv hx, T.proj_eq_zero_iff, ← SetLike.mem_coe,
     ← polarCone_eq_properCone_polar T, bouligandTangentConeProperCone_def hconv hx,
     polarCone_bouligandTangentCone_eq_normalCone hconv hx]
+
 /-- **4-way criticality equivalence** (`List.TFAE`): for closed convex `Ω`, `x ∈ Ω`, and `g : H`,
 fixed-point stationarity, variational inequality stationarity, normal-cone inclusion, and vanishing
 projected gradient are all equivalent. -/
@@ -672,6 +753,7 @@ theorem criticality_tfae {Ω : Set H} (hclosed : IsClosed Ω) (hconv : Convex �
       fun h y hy ↦ by have hy' := h.2 y hy; rwa [inner_neg_left, neg_nonpos] at hy'⟩
   tfae_have 3 ↔ 4 := (projectedGradient_eq_zero_iff hconv hx g).symm
   tfae_finish
+
 /-- Step-length upper bound via `projectedGradient`: for closed convex `Ω`, `x ∈ Ω`, `g : H`, and
 `0 ≤ α`, `‖metricProj Ω (x - α • g) - x‖ ≤ α * ‖projectedGradient Ω g x‖`. -/
 theorem norm_metricProj_sub_le_norm_projectedGradient {Ω : Set H} (hclosed : IsClosed Ω)
@@ -694,6 +776,7 @@ theorem norm_metricProj_sub_le_norm_projectedGradient {Ω : Set H} (hclosed : Is
     rcases eq_or_lt_of_le (norm_nonneg d) with h0 | hdpos
     · rw [← h0]; exact mul_nonneg hpos.le (norm_nonneg u)
     · nlinarith
+
 /-- Scaled step-length upper bound: for `0 < α`,
 `‖metricProj Ω (x - α • g) - x‖ / α ≤ ‖projectedGradient Ω g x‖`. -/
 theorem norm_metricProj_sub_div_le_norm_projectedGradient {Ω : Set H} (hclosed : IsClosed Ω)
@@ -709,22 +792,27 @@ section ProductSetBasic
 variable {ι : Type*} {E : ι → Type*}
 /-- The coordinatewise product set `{x : PiLp 2 E | ∀ k, x k ∈ Ω k}` inside `PiLp 2 E`. -/
 def productSet (Ω : ∀ k : ι, Set (E k)) : Set (PiLp 2 E) := {x | ∀ k, x k ∈ Ω k}
+
 /-- Definitional unfolding of `Optimization.productSet`. -/
 theorem productSet_def (Ω : ∀ k : ι, Set (E k)) :
     productSet Ω = {x : PiLp 2 E | ∀ k, x k ∈ Ω k} := rfl
+
 /-- Membership characterization for `Optimization.productSet`. -/
 @[simp, grind =] theorem mem_productSet_iff {Ω : ∀ k : ι, Set (E k)} {x : PiLp 2 E} :
     x ∈ productSet Ω ↔ ∀ k, x k ∈ Ω k := Iff.rfl
+
 /-- `Optimization.productSet Ω` is nonempty if and only if every factor `Ω k` is nonempty. -/
 theorem nonempty_productSet_iff {Ω : ∀ k : ι, Set (E k)} :
     (productSet Ω).Nonempty ↔ ∀ k, (Ω k).Nonempty :=
   ⟨fun ⟨x, hx⟩ k ↦ ⟨x k, hx k⟩, fun h ↦
     ⟨WithLp.toLp 2 fun k ↦ (h k).some, fun k ↦ (h k).some_mem⟩⟩
+
 /-- A `PiLp 2` product of closed sets is closed. -/
 theorem isClosed_productSet [∀ k, TopologicalSpace (E k)] {Ω : ∀ k : ι, Set (E k)}
     (hclosed : ∀ k, IsClosed (Ω k)) : IsClosed (productSet Ω) := by
   rw [show productSet Ω = ⋂ k : ι, (fun x : PiLp 2 E ↦ x k) ⁻¹' Ω k by ext x; simp]
   exact isClosed_iInter fun k ↦ (hclosed k).preimage (PiLp.continuous_apply 2 E k)
+
 /-- A `PiLp 2` product of convex sets is convex. -/
 theorem convex_productSet [∀ k, AddCommGroup (E k)] [∀ k, Module ℝ (E k)]
     {Ω : ∀ k : ι, Set (E k)} (hconv : ∀ k, Convex ℝ (Ω k)) : Convex ℝ (productSet Ω) :=
@@ -752,6 +840,7 @@ theorem polarCone_productSet {K : ∀ k : ι, Set (E k)} (h0 : ∀ k, (0 : E k) 
         (by simp)).trans (by simp [y])
     rwa [hsum] at hle
   · rw [PiLp.inner_apply]; exact Finset.sum_nonpos fun k _ ↦ h k (y k) (hy k)
+
 /-- The normal cone of `productSet Ω` splits coordinatewise at every point `x : PiLp 2 E`. -/
 theorem normalCone_productSet (Ω : ∀ k : ι, Set (E k)) (x : PiLp 2 E) :
     normalCone (productSet Ω) x = productSet (fun k ↦ normalCone (Ω k) (x k)) := by
@@ -784,6 +873,7 @@ theorem metricProj_productSet {Ω : ∀ k : ι, Set (E k)} (hne : ∀ k, (Ω k).
   rw [PiLp.inner_apply]
   exact Finset.sum_nonpos fun j _ ↦
     inner_sub_metricProj_le_zero (hne j) (hclosed j) (hconv j) (x j) (hy j)
+
 /-- For convex factor sets `Ω k` and `x ∈ productSet Ω`, `bouligandTangentCone` splits
 coordinatewise on `PiLp 2 E`. -/
 theorem bouligandTangentCone_productSet {Ω : ∀ k : ι, Set (E k)}
@@ -795,6 +885,7 @@ theorem bouligandTangentCone_productSet {Ω : ∀ k : ι, Set (E k)}
   ext v; simp only [mem_productSet_iff]
   exact forall_congr' fun k ↦ by
     rw [polarCone_normalCone_eq_bouligandTangentCone (hconv k) (hx k)]
+
 /-- For convex factor sets `Ω k` and `x ∈ productSet Ω`, `projectedGradient` splits
 coordinatewise on `PiLp 2 E`. -/
 theorem projectedGradient_productSet {Ω : ∀ k : ι, Set (E k)} (hconv : ∀ k, Convex ℝ (Ω k))
@@ -805,6 +896,7 @@ theorem projectedGradient_productSet {Ω : ∀ k : ι, Set (E k)} (hconv : ∀ k
       (fun j ↦ isClosed_bouligandTangentCone (Ω j) (x j))
       (fun j ↦ convex_bouligandTangentCone (hconv j) (hx j))]
   rfl
+
 /-- Squared norm decomposition of `projectedGradient` on `productSet Ω`. -/
 theorem norm_projectedGradient_productSet_sq {Ω : ∀ k : ι, Set (E k)}
     (hconv : ∀ k, Convex ℝ (Ω k)) {x : PiLp 2 E} (hx : x ∈ productSet Ω) (g : PiLp 2 E) :
@@ -821,23 +913,30 @@ section Witnesses
 /-- The closed unit box `[0, 1]²` in `EuclideanSpace ℝ (Fin 2)`. -/
 def unitBox : Set (EuclideanSpace ℝ (Fin 2)) :=
   productSet (fun _ : Fin 2 ↦ Set.Icc (0 : ℝ) 1)
+
 /-- Definitional unfolding of `Optimization.unitBox`. -/
 theorem unitBox_def : unitBox = productSet (fun _ : Fin 2 ↦ Set.Icc (0 : ℝ) 1) := rfl
+
 /-- Membership characterization for `Optimization.unitBox`. -/
 @[simp, grind =] theorem mem_unitBox_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ unitBox ↔ ∀ i : Fin 2, 0 ≤ x i ∧ x i ≤ 1 := Iff.rfl
+
 private lemma isClosed_unitBox : IsClosed unitBox := isClosed_productSet fun _ ↦ isClosed_Icc
+
 private lemma convex_unitBox : Convex ℝ unitBox := convex_productSet fun _ ↦ convex_Icc (0 : ℝ) 1
 
 /-- The open right half-plane augmented with `{0}` in `EuclideanSpace ℝ (Fin 2)`: a nonempty
 convex cone that is not closed and fails bipolar duality. -/
 def openHalfspaceCone : Set (EuclideanSpace ℝ (Fin 2)) := {x | 0 < x 0 ∨ x = 0}
+
 /-- Definitional unfolding of `Optimization.openHalfspaceCone`. -/
 theorem openHalfspaceCone_def :
     openHalfspaceCone = {x : EuclideanSpace ℝ (Fin 2) | 0 < x 0 ∨ x = 0} := rfl
+
 /-- Membership characterization for `Optimization.openHalfspaceCone`. -/
 @[simp, grind =] theorem mem_openHalfspaceCone_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ openHalfspaceCone ↔ 0 < x 0 ∨ x = 0 := Iff.rfl
+
 private lemma inner_fin2 (u v : EuclideanSpace ℝ (Fin 2)) :
     ⟪u, v⟫_ℝ = u 0 * v 0 + u 1 * v 1 := by
   simp only [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, conj_trivial]; ring
@@ -867,6 +966,7 @@ theorem moreau_decomp_nonnegOrthant_witness :
     rw [hdecomp.1, hdecomp.2]
     exact norm_sq_eq_norm_metricProj_sq_add_norm_polarCone_metricProj_sq
       P.nonempty P.isClosed P.convex (fun c hc _ hu ↦ P.smul_mem hu hc) z⟩
+
 /-- Positive criticality witness on `unitBox`: at corner `x₀ = (0, 1)` with nonzero gradient
 `g = (1, -1)`, all four criticality conditions hold simultaneously. -/
 theorem critical_unitBox_corner_witness :
@@ -883,6 +983,7 @@ theorem critical_unitBox_corner_witness :
   have htfae := criticality_tfae isClosed_unitBox convex_unitBox hx₀ g
   exact ⟨hx₀, ne_zero_of_coord_one (i := 0) rfl, (htfae.out 1 2).mpr hvi, hvi,
     (htfae.out 3 2).mpr hvi, (htfae.out 4 2).mpr hvi⟩
+
 /-- Negative criticality witness on `unitBox`: at corner `x₀ = (0, 1)` with `g = (-1, -1)`, all
 four criticality conditions fail, and `projectedGradient unitBox g x₀ = (1, 0)` is nonzero. -/
 theorem not_critical_unitBox_corner_witness :
@@ -916,6 +1017,7 @@ theorem not_critical_unitBox_corner_witness :
   have htfae := criticality_tfae isClosed_unitBox convex_unitBox hx₀ g
   exact ⟨hx₀, mt (htfae.out 1 2).mp hnot_vi, hnot_vi, mt (htfae.out 3 2).mp hnot_vi, hp_eq,
     hp_eq ▸ ne_zero_of_coord_one (i := 0) rfl⟩
+
 /-- Sharpness witness for closedness in the bipolar theorem: `openHalfspaceCone` is a nonempty
 convex cone in `EuclideanSpace ℝ (Fin 2)` that is not closed and satisfies
 `polarCone (polarCone openHalfspaceCone) ≠ openHalfspaceCone`. -/

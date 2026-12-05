@@ -85,9 +85,12 @@ namespace PlanarParabola
 
 /-- The nondegeneracy determinant `δ = a * d - b * c` of a planar parabola. -/
 def delta (P : PlanarParabola) : ℝ := P.a * P.d - P.b * P.c
+
 /-- Definitional unfolding of `PlanarParabola.delta`. -/
 theorem delta_def : delta = fun P ↦ P.a * P.d - P.b * P.c := by rfl
+
 @[simp] theorem delta_apply (P : PlanarParabola) : P.delta = P.a * P.d - P.b * P.c := by rfl
+
 /-- The nondegeneracy determinant `P.delta` is nonzero. -/
 theorem delta_ne_zero' (P : PlanarParabola) : P.delta ≠ 0 := P.delta_ne_zero
 
@@ -104,24 +107,30 @@ theorem sq_add_sq_pos (P : PlanarParabola) : 0 < P.a ^ 2 + P.b ^ 2 := by
 /-- The defining implicit quadratic polynomial `(a * x + b * y)^2 + c * x + d * y + e`. -/
 def eval (P : PlanarParabola) (p : ℝ × ℝ) : ℝ :=
   (P.a * p.1 + P.b * p.2) ^ 2 + P.c * p.1 + P.d * p.2 + P.e
+
 /-- Definitional unfolding of `PlanarParabola.eval`. -/
 theorem eval_def :
     eval = fun P p ↦ (P.a * p.1 + P.b * p.2) ^ 2 + P.c * p.1 + P.d * p.2 + P.e := by rfl
+
 @[simp] theorem eval_apply (P : PlanarParabola) (p : ℝ × ℝ) :
     P.eval p = (P.a * p.1 + P.b * p.2) ^ 2 + P.c * p.1 + P.d * p.2 + P.e := by rfl
 
 /-- Membership of a planar point `p : ℝ × ℝ` in the locus of `P`. -/
 def mem (P : PlanarParabola) (p : ℝ × ℝ) : Prop := P.eval p = 0
+
 /-- Definitional unfolding of `PlanarParabola.mem`. -/
 theorem mem_def : mem = fun P p ↦ P.eval p = 0 := by rfl
+
 @[simp] theorem mem_iff (P : PlanarParabola) (p : ℝ × ℝ) : P.mem p ↔ P.eval p = 0 := by rfl
 
 /-- The radius of curvature at the vertex of a planar parabola. -/
 def vertexCurvatureRadius (P : PlanarParabola) : ℝ :=
   |P.delta| / (2 * (P.a ^ 2 + P.b ^ 2) ^ ((3 : ℝ) / 2))
+
 /-- Definitional unfolding of `PlanarParabola.vertexCurvatureRadius`. -/
 theorem vertexCurvatureRadius_def : vertexCurvatureRadius =
     fun P ↦ |P.delta| / (2 * (P.a ^ 2 + P.b ^ 2) ^ ((3 : ℝ) / 2)) := by rfl
+
 @[simp] theorem vertexCurvatureRadius_apply (P : PlanarParabola) :
     P.vertexCurvatureRadius = |P.delta| / (2 * (P.a ^ 2 + P.b ^ 2) ^ ((3 : ℝ) / 2)) := by rfl
 
@@ -134,45 +143,55 @@ theorem vertexCurvatureRadius_pos (P : PlanarParabola) : 0 < P.vertexCurvatureRa
 /-- Explicit vertical-axis graph `y = verticalGraph x` when `P.b = 0`. -/
 def verticalGraph (P : PlanarParabola) (x : ℝ) : ℝ :=
   -P.e / P.d - P.c / P.d * x - P.a ^ 2 / P.d * x ^ 2
+
 /-- Definitional unfolding of `PlanarParabola.verticalGraph`. -/
 theorem verticalGraph_def :
     verticalGraph = fun P x ↦ -P.e / P.d - P.c / P.d * x - P.a ^ 2 / P.d * x ^ 2 := by rfl
+
 @[simp] theorem verticalGraph_apply (P : PlanarParabola) (x : ℝ) :
     P.verticalGraph x = -P.e / P.d - P.c / P.d * x - P.a ^ 2 / P.d * x ^ 2 := by rfl
 
 /-- Discriminant in `y` for the implicit equation of `P` at abscissa `x`. -/
 def branchDisc (P : PlanarParabola) (x : ℝ) : ℝ :=
   4 * P.b * (P.delta * x - P.b * P.e) + P.d ^ 2
+
 /-- Definitional unfolding of `PlanarParabola.branchDisc`. -/
 theorem branchDisc_def :
     branchDisc = fun P x ↦ 4 * P.b * (P.delta * x - P.b * P.e) + P.d ^ 2 := by rfl
+
 @[simp] theorem branchDisc_apply (P : PlanarParabola) (x : ℝ) :
     P.branchDisc x = 4 * P.b * (P.delta * x - P.b * P.e) + P.d ^ 2 := by rfl
 
 /-- Upper graph branch `y = branchPlus x` when `P.b ≠ 0`. -/
 def branchPlus (P : PlanarParabola) (x : ℝ) : ℝ :=
   -P.a / P.b * x - P.d / (2 * P.b ^ 2) + √(P.branchDisc x) / (2 * P.b ^ 2)
+
 /-- Definitional unfolding of `PlanarParabola.branchPlus`. -/
 theorem branchPlus_def : branchPlus =
     fun P x ↦ -P.a / P.b * x - P.d / (2 * P.b ^ 2) + √(P.branchDisc x) / (2 * P.b ^ 2) := by rfl
+
 @[simp] theorem branchPlus_apply (P : PlanarParabola) (x : ℝ) : P.branchPlus x =
     -P.a / P.b * x - P.d / (2 * P.b ^ 2) + √(P.branchDisc x) / (2 * P.b ^ 2) := by rfl
 
 /-- Lower graph branch `y = branchMinus x` when `P.b ≠ 0`. -/
 def branchMinus (P : PlanarParabola) (x : ℝ) : ℝ :=
   -P.a / P.b * x - P.d / (2 * P.b ^ 2) - √(P.branchDisc x) / (2 * P.b ^ 2)
+
 /-- Definitional unfolding of `PlanarParabola.branchMinus`. -/
 theorem branchMinus_def : branchMinus =
     fun P x ↦ -P.a / P.b * x - P.d / (2 * P.b ^ 2) - √(P.branchDisc x) / (2 * P.b ^ 2) := by rfl
+
 @[simp] theorem branchMinus_apply (P : PlanarParabola) (x : ℝ) : P.branchMinus x =
     -P.a / P.b * x - P.d / (2 * P.b ^ 2) - √(P.branchDisc x) / (2 * P.b ^ 2) := by rfl
 
 /-- Vertical-tangent `x`-coordinate where `branchDisc` vanishes when `P.b ≠ 0`. -/
 def vertexX (P : PlanarParabola) : ℝ :=
   (4 * P.b ^ 2 * P.e - P.d ^ 2) / (4 * P.b * P.delta)
+
 /-- Definitional unfolding of `PlanarParabola.vertexX`. -/
 theorem vertexX_def :
     vertexX = fun P ↦ (4 * P.b ^ 2 * P.e - P.d ^ 2) / (4 * P.b * P.delta) := by rfl
+
 @[simp] theorem vertexX_apply (P : PlanarParabola) :
     P.vertexX = (4 * P.b ^ 2 * P.e - P.d ^ 2) / (4 * P.b * P.delta) := by rfl
 
@@ -324,9 +343,11 @@ theorem deriv_deriv_branchPlus_neg (P : PlanarParabola) (hb : P.b ≠ 0) {x : �
 /-- Canonical affine transformation mapping `P` to the standard parabola `v^2 = u`. -/
 def toStandard (P : PlanarParabola) (p : ℝ × ℝ) : ℝ × ℝ :=
   (-P.c * p.1 - P.d * p.2 - P.e, P.a * p.1 + P.b * p.2)
+
 /-- Definitional unfolding of `PlanarParabola.toStandard`. -/
 theorem toStandard_def :
     toStandard = fun P p ↦ (-P.c * p.1 - P.d * p.2 - P.e, P.a * p.1 + P.b * p.2) := by rfl
+
 @[simp] theorem toStandard_apply (P : PlanarParabola) (p : ℝ × ℝ) :
     P.toStandard p = (-P.c * p.1 - P.d * p.2 - P.e, P.a * p.1 + P.b * p.2) := by rfl
 
@@ -350,9 +371,11 @@ end PlanarParabola
 
 /-- Secant chord line connecting `(u, f u)` and `(v, f v)`. -/
 def chordLine (f : ℝ → ℝ) (u v x : ℝ) : ℝ := f u + ((f v - f u) / (v - u)) * (x - u)
+
 /-- Definitional unfolding of `Geometry.chordLine`. -/
 theorem chordLine_def :
     chordLine = fun f u v x ↦ f u + ((f v - f u) / (v - u)) * (x - u) := by rfl
+
 @[simp] theorem chordLine_apply (f : ℝ → ℝ) (u v x : ℝ) :
     chordLine f u v x = f u + ((f v - f u) / (v - u)) * (x - u) := by rfl
 
@@ -382,18 +405,22 @@ theorem convexOn_le_chordLine {f : ℝ → ℝ} {s : Set ℝ} (hf : ConvexOn ℝ
 /-- Planar region bounded between the graph of `f` and the secant chord on `[u, v]`. -/
 def chordSegment (f : ℝ → ℝ) (u v : ℝ) : Set (ℝ × ℝ) :=
   regionBetween f (chordLine f u v) (Set.Icc u v)
+
 /-- Definitional unfolding of `Geometry.chordSegment`. -/
 theorem chordSegment_def :
     chordSegment = fun f u v ↦ regionBetween f (chordLine f u v) (Set.Icc u v) := by rfl
+
 @[simp] theorem chordSegment_apply (f : ℝ → ℝ) (u v : ℝ) :
     chordSegment f u v = regionBetween f (chordLine f u v) (Set.Icc u v) := by rfl
 
 /-- Lower boundary of the inscribed triangle with vertices at `u`, `c`, `v`. -/
 def chordTriangleLower (f : ℝ → ℝ) (u c v x : ℝ) : ℝ :=
   if x ≤ c then chordLine f u c x else chordLine f c v x
+
 /-- Definitional unfolding of `Geometry.chordTriangleLower`. -/
 theorem chordTriangleLower_def : chordTriangleLower =
     fun f u c v x ↦ if x ≤ c then chordLine f u c x else chordLine f c v x := by rfl
+
 @[simp] theorem chordTriangleLower_apply (f : ℝ → ℝ) (u c v x : ℝ) :
     chordTriangleLower f u c v x =
       if x ≤ c then chordLine f u c x else chordLine f c v x := by rfl
@@ -401,28 +428,34 @@ theorem chordTriangleLower_def : chordTriangleLower =
 /-- Planar triangle enclosed by vertices `(u, f u)`, `(c, f c)`, and `(v, f v)`. -/
 def chordTriangleSet (f : ℝ → ℝ) (u c v : ℝ) : Set (ℝ × ℝ) :=
   regionBetween (chordTriangleLower f u c v) (chordLine f u v) (Set.Icc u v)
+
 /-- Definitional unfolding of `Geometry.chordTriangleSet`. -/
 theorem chordTriangleSet_def : chordTriangleSet =
     fun f u c v ↦ regionBetween (chordTriangleLower f u c v) (chordLine f u v) (Set.Icc u v) := by
   rfl
+
 @[simp] theorem chordTriangleSet_apply (f : ℝ → ℝ) (u c v : ℝ) : chordTriangleSet f u c v =
     regionBetween (chordTriangleLower f u c v) (chordLine f u v) (Set.Icc u v) := by rfl
 
 /-- Two-dimensional Lebesgue area of `chordSegment f u v`. -/
 def chordSegmentArea (f : ℝ → ℝ) (u v : ℝ) : ℝ :=
   (MeasureTheory.volume.prod MeasureTheory.volume).real (chordSegment f u v)
+
 /-- Definitional unfolding of `Geometry.chordSegmentArea`. -/
 theorem chordSegmentArea_def : chordSegmentArea = fun f u v ↦
     (MeasureTheory.volume.prod MeasureTheory.volume).real (chordSegment f u v) := by rfl
+
 @[simp] theorem chordSegmentArea_apply (f : ℝ → ℝ) (u v : ℝ) : chordSegmentArea f u v =
     (MeasureTheory.volume.prod MeasureTheory.volume).real (chordSegment f u v) := by rfl
 
 /-- Two-dimensional Lebesgue area of `chordTriangleSet f u c v`. -/
 def chordTriangleArea (f : ℝ → ℝ) (u c v : ℝ) : ℝ :=
   (MeasureTheory.volume.prod MeasureTheory.volume).real (chordTriangleSet f u c v)
+
 /-- Definitional unfolding of `Geometry.chordTriangleArea`. -/
 theorem chordTriangleArea_def : chordTriangleArea = fun f u c v ↦
     (MeasureTheory.volume.prod MeasureTheory.volume).real (chordTriangleSet f u c v) := by rfl
+
 @[simp] theorem chordTriangleArea_apply (f : ℝ → ℝ) (u c v : ℝ) : chordTriangleArea f u c v =
     (MeasureTheory.volume.prod MeasureTheory.volume).real (chordTriangleSet f u c v) := by rfl
 
@@ -568,12 +601,14 @@ def HasArchimedesPropertyOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
   ∀ u ∈ I, ∀ v ∈ I, u < v → ∀ c ∈ Set.Ioo u v,
     deriv f c = (f v - f u) / (v - u) →
       chordTriangleArea f u c v = (3 / 4) * chordSegmentArea f u v
+
 /-- Definitional unfolding of `Geometry.HasArchimedesPropertyOn`. -/
 theorem hasArchimedesPropertyOn_def :
     HasArchimedesPropertyOn = fun f I ↦
       ∀ u ∈ I, ∀ v ∈ I, u < v → ∀ c ∈ Set.Ioo u v,
         deriv f c = (f v - f u) / (v - u) →
           chordTriangleArea f u c v = (3 / 4) * chordSegmentArea f u v := by rfl
+
 /-- Pointwise characterization of `Geometry.HasArchimedesPropertyOn`. -/
 theorem hasArchimedesPropertyOn_iff (f : ℝ → ℝ) (I : Set ℝ) :
     HasArchimedesPropertyOn f I ↔

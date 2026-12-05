@@ -7,7 +7,8 @@ public import PaperLib.Computability.Circuit.AlgebraicFormula.Normalize
 
 This module defines `PaperLib.AlgFormula.collapseSums`, which flattens nested `+`-gates (`sum`
 children feeding directly into parent `sum` gates) by multiplying parent-to-child edge weights into
-the summands, producing a formula satisfying `PaperLib.AlgFormula.NoAdjacentSums`.
+the summands. For well-formed formulas over a field, the resulting formula satisfies
+`PaperLib.AlgFormula.NoAdjacentSums`.
 
 ## Main definitions
 
@@ -15,19 +16,27 @@ the summands, producing a formula satisfying `PaperLib.AlgFormula.NoAdjacentSums
 
 ## Main results
 
+For a well-formed formula `f` over a field `F`:
+
 - `PaperLib.AlgFormula.collapseSums_noAdjacentSums`,
   `PaperLib.AlgFormula.collapseSums_depth_le_two_mul_prodDepth_add_one`: adjacent-sum exclusion
   and alternating depth bound `depth ≤ 2 * prodDepth + 1`.
 - `PaperLib.AlgFormula.collapseSums_evalNC`, `PaperLib.AlgFormula.collapseSums_evalComm`:
   evaluation preservation in `FreeAlgebra F ι` and `MvPolynomial ι F`.
 - `PaperLib.AlgFormula.collapseSums_isWellFormed`, `PaperLib.AlgFormula.collapseSums_size_eq`,
-  `PaperLib.AlgFormula.collapseSums_prodDepth_eq`,
+  `PaperLib.AlgFormula.collapseSums_depth_le`, `PaperLib.AlgFormula.collapseSums_prodDepth_eq`,
+  `PaperLib.AlgFormula.collapseSums_sumDepth_le`,
   `PaperLib.AlgFormula.collapseSums_syntacticDegree_eq`: well-formedness and complexity invariants.
+- `PaperLib.AlgFormula.collapseSums_hasMinFanIn`,
+  `PaperLib.AlgFormula.collapseSums_hasMinProdFanIn`,
+  `PaperLib.AlgFormula.collapseSums_hasExactProdFanIn`, `PaperLib.AlgFormula.collapseSums_isSkew`:
+  fan-in and skewness preservation.
 - `PaperLib.AlgFormula.collapseSums_noZeroGateNC`,
   `PaperLib.AlgFormula.collapseSums_noZeroGateComm`,
   `PaperLib.AlgFormula.collapseSums_isSyntacticallyHomogeneous`,
+  `PaperLib.AlgFormula.collapseSums_parseTree_word`,
   `PaperLib.AlgFormula.collapseSums_isMonotoneNC`,
-  `PaperLib.AlgFormula.collapseSums_isMonotoneComm`: semantic class preservation.
+  `PaperLib.AlgFormula.collapseSums_isMonotoneComm`: semantic class and parse-tree preservation.
 
 ## References
 
@@ -54,10 +63,13 @@ private def expandSumChild [Mul F] (w : F) : AlgFormula F ι → List (F × AlgF
 
 private lemma expandSumChild_constOne [Mul F] (w : F) :
     expandSumChild w (.constOne : AlgFormula F ι) = [(w, .constOne)] := rfl
+
 private lemma expandSumChild_var [Mul F] (w : F) (x : ι) :
     expandSumChild w (.var x : AlgFormula F ι) = [(w, .var x)] := rfl
+
 private lemma expandSumChild_sum [Mul F] (w : F) (sub : List (F × AlgFormula F ι)) :
     expandSumChild w (.sum sub : AlgFormula F ι) = sub.map fun x ↦ (w * x.1, x.2) := rfl
+
 private lemma expandSumChild_prod [Mul F] (w : F) (sub : List (F × AlgFormula F ι)) :
     expandSumChild w (.prod sub : AlgFormula F ι) = [(w, .prod sub)] := rfl
 

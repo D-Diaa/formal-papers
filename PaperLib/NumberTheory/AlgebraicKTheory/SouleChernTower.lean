@@ -830,8 +830,11 @@ def souleFactorialFactor (i : ℕ) : ℤ :=
   (-1 : ℤ) ^ (i - 1) * ((i - 1).factorial : ℤ)
 
 @[scoped simp] theorem souleFactorialFactor_two : souleFactorialFactor 2 = -1 := by decide
+
 @[scoped simp] theorem souleFactorialFactor_three : souleFactorialFactor 3 = 2 := by decide
+
 @[scoped simp] theorem souleFactorialFactor_four : souleFactorialFactor 4 = -6 := by decide
+
 @[scoped simp] theorem souleFactorialFactor_five : souleFactorialFactor 5 = 24 := by decide
 
 /-- Soulé's signed factorial factor `souleFactorialFactor i` is non-zero for every `i : ℕ`. -/

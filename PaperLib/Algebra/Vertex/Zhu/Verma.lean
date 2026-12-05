@@ -322,14 +322,19 @@ structure VermaModule where
 
 /-- Zero element of `VermaModule hgr Z`. -/
 instance instZeroVermaModule : Zero (VermaModule hgr Z) := ⟨⟨0⟩⟩
+
 /-- Addition on `VermaModule hgr Z`. -/
 instance instAddVermaModule : Add (VermaModule hgr Z) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `VermaModule hgr Z`. -/
 instance instNegVermaModule : Neg (VermaModule hgr Z) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `VermaModule hgr Z`. -/
 instance instSubVermaModule : Sub (VermaModule hgr Z) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication by `K` on `VermaModule hgr Z`. -/
 instance instSMulVermaModule : SMul K (VermaModule hgr Z) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 /-- Additive commutative group structure on `VermaModule hgr Z`. -/
 instance instAddCommGroupVermaModule : AddCommGroup (VermaModule hgr Z) where
   add_assoc x y z := VermaModule.ext (add_assoc x.val y.val z.val)
@@ -345,6 +350,7 @@ instance instAddCommGroupVermaModule : AddCommGroup (VermaModule hgr Z) where
   sub_eq_add_neg x y := VermaModule.ext (sub_eq_add_neg x.val y.val)
   neg_add_cancel x := VermaModule.ext (neg_add_cancel x.val)
   add_comm x y := VermaModule.ext (add_comm x.val y.val)
+
 /-- `K`-module structure on `VermaModule hgr Z`. -/
 instance instModuleVermaModule : Module K (VermaModule hgr Z) where
   one_smul x := VermaModule.ext (one_smul K x.val)

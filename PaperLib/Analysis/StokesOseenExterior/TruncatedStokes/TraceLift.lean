@@ -32,7 +32,9 @@ open scoped ContDiff ENNReal NNReal Topology
 section Helpers
 
 private abbrev e3TL (k : Fin 3) : Euclid3 := EuclideanSpace.single k (1 : ℝ)
+
 private abbrev pQTL (r : ℝ) : ℝ≥0∞ := ENNReal.ofReal r
+
 private abbrev μHsTL : Measure Euclid3 := volume.restrict halfSpace3
 
 private lemma fact_one_le_ofReal_tl {r : ℝ} (hr : 1 < r) : Fact (1 ≤ ENNReal.ofReal r) :=

@@ -73,8 +73,10 @@ def betaDiagram {n : ℕ} {η : Fin n → ℕ} (hη : StrictAnti η) : YoungDiag
       have := hη.add_sub_le_nat hij
       have := sub_le_of_strictAnti hη i; have := sub_le_of_strictAnti hη j
       have : (i : ℕ) ≤ (j : ℕ) := Fin.le_def.mp hij; have : (j : ℕ) < n := j.isLt; omega)
+
 theorem betaDiagram_colLen_le {n : ℕ} {η : Fin n → ℕ} (hη : StrictAnti η) :
     (betaDiagram hη).colLen 0 ≤ n := YoungDiagram.colLen_zero_ofRowLensFin_le _ _
+
 @[simp] theorem betaDiagram_betaNumber {n : ℕ} {η : Fin n → ℕ} (hη : StrictAnti η) (j : Fin n) :
     (betaDiagram hη).betaNumber n j = η j := by
   have := sub_le_of_strictAnti hη j
@@ -144,21 +146,25 @@ theorem alternant_staircase_eq_prod_sub (n : ℕ) :
 noncomputable def bialternantMatrix {n : ℕ} (f : Fin n → Polynomial R) :
     Matrix (Fin n) (Fin n) (MvPolynomial (Fin n) R) :=
   Matrix.of fun i j => Polynomial.aeval (X j : MvPolynomial (Fin n) R) (f i)
+
 theorem bialternantMatrix_def {n : ℕ} (f : Fin n → Polynomial R) :
     bialternantMatrix f =
       Matrix.of fun i j => Polynomial.aeval (X j : MvPolynomial (Fin n) R) (f i) := rfl
+
 @[simp, grind =] theorem bialternantMatrix_apply {n : ℕ} (f : Fin n → Polynomial R) (i j : Fin n) :
     bialternantMatrix f i j = Polynomial.aeval (X j : MvPolynomial (Fin n) R) (f i) := rfl
 
 theorem alternantQuotientTerm_eq_zero_of_not_injective {n : ℕ} {k : Fin n → ℕ}
     (hk : ¬ Function.Injective k) : alternantQuotientTerm n R k = 0 := by
   simp [alternantQuotientTerm, hk]
+
 /-- Each single-tuple quotient term `TauCeti.alternantQuotientTerm` is symmetric. -/
 theorem isSymmetric_alternantQuotientTerm (n : ℕ) (k : Fin n → ℕ) :
     (alternantQuotientTerm n R k).IsSymmetric := by
   unfold alternantQuotientTerm; split_ifs with hk
   · intro e; rw [Units.smul_def, map_zsmul, isSymmetric_diagramSchurPoly _ _ _ e, ← Units.smul_def]
   · intro e; simp
+
 /-- Multiplying `alternantQuotientTerm n R k` by the staircase alternant recovers `alternant k`. -/
 theorem alternantQuotientTerm_mul_alternant (n : ℕ) (k : Fin n → ℕ) :
     alternantQuotientTerm n R k * alternant (Fin n) R (fun j => n - 1 - (j : ℕ)) =
@@ -172,6 +178,7 @@ theorem alternantQuotientTerm_mul_alternant (n : ℕ) (k : Fin n → ℕ) :
         funext (betaDiagram_betaNumber hanti),
       alternant_comp_perm, smul_smul, Int.units_mul_self, one_smul]
   · rw [zero_mul, alternant_eq_zero_of_not_injective hk]
+
 /-- Changing coefficients commutes with `alternantQuotientTerm`. -/
 theorem map_alternantQuotientTerm {S : Type*} [CommRing S] (φ : R →+* S) (n : ℕ) (k : Fin n → ℕ) :
     MvPolynomial.map φ (alternantQuotientTerm n R k) = alternantQuotientTerm n S k := by
@@ -185,9 +192,11 @@ noncomputable def bialternantQuotient {n : ℕ} (f : Fin n → Polynomial R) :
     MvPolynomial (Fin n) R :=
   ∑ k ∈ Fintype.piFinset (fun i : Fin n => (f i).support),
     (∏ i : Fin n, (f i).coeff (k i)) • alternantQuotientTerm n R k
+
 theorem bialternantQuotient_def {n : ℕ} (f : Fin n → Polynomial R) :
     bialternantQuotient f = ∑ k ∈ Fintype.piFinset (fun i : Fin n => (f i).support),
       (∏ i : Fin n, (f i).coeff (k i)) • alternantQuotientTerm n R k := rfl
+
 /-- `bialternantQuotient f` is a symmetric polynomial in `MvPolynomial (Fin n) R`. -/
 theorem isSymmetric_bialternantQuotient {n : ℕ} (f : Fin n → Polynomial R) :
     (bialternantQuotient f).IsSymmetric := fun e => by
@@ -309,8 +318,10 @@ open Polynomial
 
 private theorem unit_mul_inv {K : Type*} [CommRing K] (u : Kˣ) :
     (u : K) * ((u⁻¹ : Kˣ) : K) = 1 := by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+
 private theorem unit_sq_mul_inv_sq {K : Type*} [CommRing K] (u : Kˣ) :
     (u : K) ^ 2 * ((u⁻¹ : Kˣ) : K) ^ 2 = 1 := by rw [← mul_pow, unit_mul_inv, one_pow]
+
 private theorem mul_sq_pow {K : Type*} [CommRing K] (z : K) (m : ℕ) :
     z * (z ^ 2) ^ m = z ^ (2 * m + 1) := by rw [← pow_mul, ← pow_succ']
 
@@ -350,11 +361,16 @@ noncomputable def chebyshevS : ℕ → Polynomial ℤ
   | 0 => 0
   | 1 => 1
   | m + 2 => X * chebyshevS (m + 1) - chebyshevS m
+
 @[simp, grind =] theorem chebyshevS_zero : chebyshevS 0 = 0 := rfl
+
 @[simp, grind =] theorem chebyshevS_one : chebyshevS 1 = 1 := rfl
+
 @[simp, grind =] theorem chebyshevS_add_two (m : ℕ) :
     chebyshevS (m + 2) = X * chebyshevS (m + 1) - chebyshevS m := rfl
+
 theorem chebyshevS_two : chebyshevS 2 = X := by simp
+
 /-- Bridge to Mathlib's `Polynomial.Chebyshev.S`: `chebyshevS m = S ℤ (m - 1)`. -/
 theorem chebyshevS_eq_mathlib (m : ℕ) : chebyshevS m = Chebyshev.S ℤ ((m : ℤ) - 1) := by
   induction m using Nat.twoStepInduction with
@@ -366,28 +382,36 @@ theorem chebyshevS_eq_mathlib (m : ℕ) : chebyshevS m = Chebyshev.S ℤ ((m : �
     rw [show ((m : ℤ) - 1) + 2 = ((m + 2 : ℕ) : ℤ) - 1 by omega,
       show ((m : ℤ) - 1) + 1 = ((m + 1 : ℕ) : ℤ) - 1 by omega] at h
     exact h.symm
+
 /-- Laurent evaluation identity for `chebyshevS` over an arbitrary commutative ring `K`. -/
 theorem sub_inv_mul_aeval_chebyshevS {K : Type*} [CommRing K] (u : Kˣ) (m : ℕ) :
     ((u : K) - ((u⁻¹ : Kˣ) : K)) * aeval ((u : K) + ((u⁻¹ : Kˣ) : K)) (chebyshevS m) =
       (u : K) ^ m - ((u⁻¹ : Kˣ) : K) ^ m := by
   simpa [sub_eq_add_neg] using mul_aeval_of_chebyshev_rec chebyshevS_add_two (unit_mul_inv u)
     (c := (u : K) - ↑u⁻¹) (a := (1 : K)) (b := -1) (by simp) (by simp; ring) m
+
 @[simp] theorem chebyshevS_eval_two (m : ℕ) : (chebyshevS m).eval 2 = (m : ℤ) := by
   rw [chebyshevS_eq_mathlib, Chebyshev.S_eval_two]; simp
+
 private theorem monic_and_degree_chebyshevS_succ (m : ℕ) :
     (chebyshevS (m + 1)).Monic ∧ (chebyshevS (m + 1)).degree = WithBot.some m := by
   simpa [Nat.zero_add] using monic_and_degree_of_chebyshev_rec (P := fun k => chebyshevS (k + 1))
     (fun k => chebyshevS_add_two (k + 1)) (d := 0) ⟨monic_one, degree_one⟩
     ⟨by rw [show chebyshevS 2 = X from chebyshevS_two]; exact monic_X,
       by rw [show chebyshevS 2 = X from chebyshevS_two]; exact degree_X⟩ m
+
 theorem monic_chebyshevS_succ (m : ℕ) : (chebyshevS (m + 1)).Monic :=
   (monic_and_degree_chebyshevS_succ m).1
+
 theorem degree_chebyshevS_succ (m : ℕ) : (chebyshevS (m + 1)).degree = WithBot.some m :=
   (monic_and_degree_chebyshevS_succ m).2
+
 @[simp] theorem natDegree_chebyshevS_succ (m : ℕ) : (chebyshevS (m + 1)).natDegree = m :=
   natDegree_eq_of_degree_eq_some (degree_chebyshevS_succ m)
+
 theorem chebyshevS_ne_zero {m : ℕ} (hm : m ≠ 0) : chebyshevS m ≠ 0 := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm; exact (monic_chebyshevS_succ k).ne_zero
+
 private theorem degree_chebyshevS_lt_succ (m : ℕ) :
     (chebyshevS m).degree < (chebyshevS (m + 1)).degree := by
   cases m with
@@ -401,11 +425,16 @@ noncomputable def chebyshevC : ℕ → Polynomial ℤ
   | 0 => 2
   | 1 => X
   | m + 2 => X * chebyshevC (m + 1) - chebyshevC m
+
 @[simp, grind =] theorem chebyshevC_zero : chebyshevC 0 = 2 := rfl
+
 @[simp, grind =] theorem chebyshevC_one : chebyshevC 1 = X := rfl
+
 @[simp, grind =] theorem chebyshevC_add_two (m : ℕ) :
     chebyshevC (m + 2) = X * chebyshevC (m + 1) - chebyshevC m := rfl
+
 theorem chebyshevC_two : chebyshevC 2 = X ^ 2 - 2 := by simp [sq]
+
 /-- Bridge to Mathlib's `Polynomial.Chebyshev.C`: `chebyshevC m = C ℤ m`. -/
 theorem chebyshevC_eq_mathlib (m : ℕ) : chebyshevC m = Chebyshev.C ℤ m := by
   induction m using Nat.twoStepInduction with
@@ -413,13 +442,16 @@ theorem chebyshevC_eq_mathlib (m : ℕ) : chebyshevC m = Chebyshev.C ℤ m := by
   | more m ih₀ ih₁ =>
     rw [chebyshevC_add_two, ih₀, ih₁]
     have h := Chebyshev.C_add_two ℤ (m : ℤ); push_cast at h ⊢; exact h.symm
+
 /-- Laurent evaluation identity for `chebyshevC` over an arbitrary commutative ring `K`. -/
 theorem aeval_chebyshevC {K : Type*} [CommRing K] (u : Kˣ) (m : ℕ) :
     aeval ((u : K) + ((u⁻¹ : Kˣ) : K)) (chebyshevC m) = (u : K) ^ m + ((u⁻¹ : Kˣ) : K) ^ m := by
   simpa using mul_aeval_of_chebyshev_rec chebyshevC_add_two (unit_mul_inv u) (c := (1 : K))
     (a := 1) (b := 1) (by rw [chebyshevC_zero, map_ofNat]; ring) (by simp) m
+
 @[simp] theorem chebyshevC_eval_two (m : ℕ) : (chebyshevC m).eval 2 = 2 := by
   rw [chebyshevC_eq_mathlib, Chebyshev.C_eval_two]
+
 private theorem monic_and_degree_chebyshevC_succ (m : ℕ) :
     (chebyshevC (m + 1)).Monic ∧ (chebyshevC (m + 1)).degree = WithBot.some (m + 1) := by
   have h2lt : (2 : Polynomial ℤ).degree < (X ^ 2 : Polynomial ℤ).degree := by
@@ -430,12 +462,15 @@ private theorem monic_and_degree_chebyshevC_succ (m : ℕ) :
       by rw [degree_sub_eq_left_of_degree_lt h2lt, degree_X_pow]; rfl⟩
   simpa [add_comm] using monic_and_degree_of_chebyshev_rec (P := fun k => chebyshevC (k + 1))
     (fun k => chebyshevC_add_two (k + 1)) (d := 1) ⟨monic_X, degree_X⟩ h2 m
+
 theorem monic_chebyshevC_succ (m : ℕ) : (chebyshevC (m + 1)).Monic :=
   (monic_and_degree_chebyshevC_succ m).1
+
 @[simp] theorem natDegree_chebyshevC (m : ℕ) : (chebyshevC m).natDegree = m := by
   cases m with
   | zero => simp [chebyshevC_zero]
   | succ m => exact natDegree_eq_of_degree_eq_some (monic_and_degree_chebyshevC_succ m).2
+
 theorem chebyshevC_ne_zero (m : ℕ) : chebyshevC m ≠ 0 := fun h => by
   have h2 := chebyshevC_eval_two m; rw [h, eval_zero] at h2; omega
 
@@ -445,10 +480,14 @@ noncomputable def chebyshevOdd : ℕ → Polynomial ℤ
   | 0 => 1
   | 1 => X + 1
   | m + 2 => X * chebyshevOdd (m + 1) - chebyshevOdd m
+
 @[simp, grind =] theorem chebyshevOdd_zero : chebyshevOdd 0 = 1 := rfl
+
 @[simp, grind =] theorem chebyshevOdd_one : chebyshevOdd 1 = X + 1 := rfl
+
 @[simp, grind =] theorem chebyshevOdd_add_two (m : ℕ) :
     chebyshevOdd (m + 2) = X * chebyshevOdd (m + 1) - chebyshevOdd m := rfl
+
 /-- Exact sum identity `chebyshevOdd m = chebyshevS (m + 1) + chebyshevS m`. -/
 theorem chebyshevOdd_eq_chebyshevS_add (m : ℕ) :
     chebyshevOdd m = chebyshevS (m + 1) + chebyshevS m := by
@@ -457,6 +496,7 @@ theorem chebyshevOdd_eq_chebyshevS_add (m : ℕ) :
   | more m ih₀ ih₁ =>
     rw [chebyshevOdd_add_two, ih₀, ih₁]
     linear_combination -(chebyshevS_add_two (m + 1)) - chebyshevS_add_two m
+
 /-- Laurent evaluation identity for `chebyshevOdd` over an arbitrary commutative ring `K`. -/
 theorem sub_inv_mul_aeval_chebyshevOdd {K : Type*} [CommRing K] (u : Kˣ) (m : ℕ) :
     ((u : K) - ((u⁻¹ : Kˣ) : K)) *
@@ -467,16 +507,20 @@ theorem sub_inv_mul_aeval_chebyshevOdd {K : Type*} [CommRing K] (u : Kˣ) (m : �
     (by simp [sub_eq_add_neg])
     (by rw [chebyshevOdd_one, map_add, aeval_X, map_one]
         linear_combination -((u : K) - ((u⁻¹ : Kˣ) : K)) * unit_mul_inv u) m
+
 @[simp] theorem chebyshevOdd_eval_two (m : ℕ) : (chebyshevOdd m).eval 2 = 2 * (m : ℤ) + 1 := by
   rw [chebyshevOdd_eq_chebyshevS_add, eval_add, chebyshevS_eval_two, chebyshevS_eval_two]
   push_cast; ring
+
 theorem monic_chebyshevOdd (m : ℕ) : (chebyshevOdd m).Monic := by
   rw [chebyshevOdd_eq_chebyshevS_add]
   exact (monic_chebyshevS_succ m).add_of_left (degree_chebyshevS_lt_succ m)
+
 @[simp] theorem natDegree_chebyshevOdd (m : ℕ) : (chebyshevOdd m).natDegree = m := by
   rw [chebyshevOdd_eq_chebyshevS_add]
   exact natDegree_eq_of_degree_eq_some (by
     rw [degree_add_eq_left_of_degree_lt (degree_chebyshevS_lt_succ m), degree_chebyshevS_succ]; rfl)
+
 theorem chebyshevOdd_ne_zero (m : ℕ) : chebyshevOdd m ≠ 0 := (monic_chebyshevOdd m).ne_zero
 
 /-- Chebyshev-type polynomials of the fourth kind (`Spin` / half-integer orthogonal numerators):
@@ -485,10 +529,14 @@ noncomputable def chebyshevSpinPlus : ℕ → Polynomial ℤ
   | 0 => 1
   | 1 => X - 1
   | m + 2 => X * chebyshevSpinPlus (m + 1) - chebyshevSpinPlus m
+
 @[simp, grind =] theorem chebyshevSpinPlus_zero : chebyshevSpinPlus 0 = 1 := rfl
+
 @[simp, grind =] theorem chebyshevSpinPlus_one : chebyshevSpinPlus 1 = X - 1 := rfl
+
 @[simp, grind =] theorem chebyshevSpinPlus_add_two (m : ℕ) :
     chebyshevSpinPlus (m + 2) = X * chebyshevSpinPlus (m + 1) - chebyshevSpinPlus m := rfl
+
 /-- Exact difference identity `chebyshevSpinPlus m = chebyshevS (m + 1) - chebyshevS m`. -/
 theorem chebyshevSpinPlus_eq_chebyshevS_sub (m : ℕ) :
     chebyshevSpinPlus m = chebyshevS (m + 1) - chebyshevS m := by
@@ -497,6 +545,7 @@ theorem chebyshevSpinPlus_eq_chebyshevS_sub (m : ℕ) :
   | more m ih₀ ih₁ =>
     rw [chebyshevSpinPlus_add_two, ih₀, ih₁]
     linear_combination -(chebyshevS_add_two (m + 1)) + chebyshevS_add_two m
+
 /-- Laurent evaluation identity for `chebyshevSpinPlus` over an arbitrary commutative ring `K`. -/
 theorem add_inv_mul_aeval_chebyshevSpinPlus {K : Type*} [CommRing K] (u : Kˣ) (m : ℕ) :
     ((u : K) + ((u⁻¹ : Kˣ) : K)) *
@@ -506,16 +555,20 @@ theorem add_inv_mul_aeval_chebyshevSpinPlus {K : Type*} [CommRing K] (u : Kˣ) (
     (unit_sq_mul_inv_sq u) (c := (u : K) + ↑u⁻¹) (a := (u : K)) (b := ((u⁻¹ : Kˣ) : K)) (by simp)
     (by rw [chebyshevSpinPlus_one, map_sub, aeval_X, map_one]
         linear_combination ((u : K) + ((u⁻¹ : Kˣ) : K)) * unit_mul_inv u) m
+
 @[simp] theorem chebyshevSpinPlus_eval_two (m : ℕ) : (chebyshevSpinPlus m).eval 2 = 1 := by
   rw [chebyshevSpinPlus_eq_chebyshevS_sub, eval_sub, chebyshevS_eval_two, chebyshevS_eval_two]
   push_cast; ring
+
 theorem monic_chebyshevSpinPlus (m : ℕ) : (chebyshevSpinPlus m).Monic := by
   rw [chebyshevSpinPlus_eq_chebyshevS_sub]
   exact (monic_chebyshevS_succ m).sub_of_left (degree_chebyshevS_lt_succ m)
+
 @[simp] theorem natDegree_chebyshevSpinPlus (m : ℕ) : (chebyshevSpinPlus m).natDegree = m := by
   rw [chebyshevSpinPlus_eq_chebyshevS_sub]
   exact natDegree_eq_of_degree_eq_some (by
     rw [degree_sub_eq_left_of_degree_lt (degree_chebyshevS_lt_succ m), degree_chebyshevS_succ]; rfl)
+
 theorem chebyshevSpinPlus_ne_zero (m : ℕ) : chebyshevSpinPlus m ≠ 0 :=
   (monic_chebyshevSpinPlus m).ne_zero
 
@@ -529,12 +582,17 @@ open MvPolynomial
 
 /-- The integral staircase shift for `GL n`: `glRho n i = n - 1 - i`. -/
 def glRho (n : ℕ) (i : Fin n) : ℤ := (n : ℤ) - 1 - i
+
 theorem glRho_def (n : ℕ) : glRho n = fun i : Fin n => (n : ℤ) - 1 - i := rfl
+
 @[simp, grind =] theorem glRho_apply (n : ℕ) (i : Fin n) : glRho n i = (n : ℤ) - 1 - i := rfl
+
 theorem strictAnti_glRho (n : ℕ) : StrictAnti (glRho n) := fun i j hij => by
   have : (i : ℕ) < (j : ℕ) := hij; simp only [glRho_apply]; omega
+
 theorem glRho_nonneg (n : ℕ) (i : Fin n) : 0 ≤ glRho n i := by
   have := i.isLt; simp only [glRho_apply]; omega
+
 theorem glRho_eq_natCast (n : ℕ) (i : Fin n) : glRho n i = ((n - 1 - (i : ℕ) : ℕ) : ℤ) := by
   have := i.isLt; simp only [glRho_apply]; omega
 
@@ -545,21 +603,26 @@ variable {K : Type*} [CommRing K]
 coordinates `t : Fin n → Kˣ`. -/
 def glAlternantMatrix (n : ℕ) (e : Fin n → ℤ) (t : Fin n → Kˣ) : Matrix (Fin n) (Fin n) K :=
   Matrix.of fun i j => ((t j ^ e i : Kˣ) : K)
+
 theorem glAlternantMatrix_def (n : ℕ) (e : Fin n → ℤ) (t : Fin n → Kˣ) :
     glAlternantMatrix n e t = Matrix.of fun i j => ((t j ^ e i : Kˣ) : K) := rfl
+
 @[simp, grind =] theorem glAlternantMatrix_apply (n : ℕ) (e : Fin n → ℤ) (t : Fin n → Kˣ)
     (i j : Fin n) : glAlternantMatrix n e t i j = ((t j ^ e i : Kˣ) : K) := rfl
 
 /-- The `GL n` Weyl character numerator `det (t_j ^ (λ_i + n - 1 - i))`. -/
 def glWeylNum (n : ℕ) (lam : Fin n → ℤ) (t : Fin n → Kˣ) : K :=
   (glAlternantMatrix n (lam + glRho n) t).det
+
 theorem glWeylNum_def (n : ℕ) (lam : Fin n → ℤ) (t : Fin n → Kˣ) :
     glWeylNum n lam t = (glAlternantMatrix n (lam + glRho n) t).det := rfl
 
 /-- The `GL n` Weyl character denominator `det (t_j ^ (n - 1 - i))`. -/
 def glWeylDenom (n : ℕ) (t : Fin n → Kˣ) : K := (glAlternantMatrix n (glRho n) t).det
+
 theorem glWeylDenom_def (n : ℕ) (t : Fin n → Kˣ) :
     glWeylDenom n t = (glAlternantMatrix n (glRho n) t).det := rfl
+
 @[simp] theorem glWeylNum_zero (n : ℕ) (t : Fin n → Kˣ) : glWeylNum n 0 t = glWeylDenom n t := by
   rw [glWeylNum_def, zero_add, glWeylDenom_def]
 
@@ -680,7 +743,9 @@ private theorem prod_sub_fin_two {R : Type*} [CommRing R] (a : Fin 2 → R) :
 /-- Dominant weight `(1, 0)` of the standard representation of `GL 2`. -/
 def stdWeightTwo : DominantWeight 2 :=
   ⟨![1, 0], fun i j hij => by fin_cases i <;> fin_cases j <;> simp_all⟩
+
 @[simp] theorem stdWeightTwo_zero : stdWeightTwo.1 0 = 1 := rfl
+
 @[simp] theorem stdWeightTwo_one : stdWeightTwo.1 1 = 0 := rfl
 
 /-- Explicit `n = 2` Weyl denominator witness: `Δ(t₀, t₁) = t₀ - t₁`. -/

@@ -133,10 +133,13 @@ lemma order4RepOneTable_def (i : Fin 4) :
 
 @[simp, grind =] lemma order4RepOneTable_zero (j : Fin 4) :
     order4RepOneTable 0 j = ![0, 1, 2, 3] j := rfl
+
 @[simp, grind =] lemma order4RepOneTable_one (j : Fin 4) :
     order4RepOneTable 1 j = ![1, 0, 3, 2] j := rfl
+
 @[simp, grind =] lemma order4RepOneTable_two (j : Fin 4) :
     order4RepOneTable 2 j = ![2, 3, 0, 1] j := rfl
+
 @[simp, grind =] lemma order4RepOneTable_three (j : Fin 4) :
     order4RepOneTable 3 j = ![3, 2, 1, 0] j := rfl
 
@@ -259,9 +262,12 @@ lemma order4Reduced_three_def :
     order4Reduced 3 = LatinSquare.ofIsLatinRectangle isLatinRectangle_order4ReducedThreeTable := rfl
 
 @[simp, grind =] lemma order4Reduced_zero : order4Reduced 0 = order4Rep 0 := rfl
+
 @[simp, grind =] lemma order4Reduced_one : order4Reduced 1 = order4Rep 1 := rfl
+
 @[simp, grind =] lemma order4Reduced_two_apply (i j : Fin 4) :
     order4Reduced 2 i j = order4ReducedTwoTable i j := rfl
+
 @[simp, grind =] lemma order4Reduced_three_apply (i j : Fin 4) :
     order4Reduced 3 i j = order4ReducedThreeTable i j := rfl
 

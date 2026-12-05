@@ -224,6 +224,7 @@ private lemma integral_scaledHermite_mul {B : ℝ} (hB : 0 < B) (j k : ℕ) :
     TauCeti.integral_hermiteFunction_mul_hermiteFunction]
 
 private lemma e2_symm_zero (p : ℝ × ℝ) : e2.symm p 0 = p.1 := rfl
+
 private lemma e2_symm_one (p : ℝ × ℝ) : e2.symm p 1 = p.2 := rfl
 
 private lemma e2_symm_eq (p : ℝ × ℝ) :

@@ -1236,10 +1236,14 @@ theorem infty_def : infty = ⟨OnePoint.infty⟩ := by rfl
 theorem ofInt_def : ofInt = fun n : ℤ ↦ ⟨(n : OnePoint ℤ)⟩ := by rfl
 
 @[simp, grind =] theorem raw_infty : infty.raw = OnePoint.infty := by rfl
+
 @[simp, grind =] theorem raw_ofInt (n : ℤ) : (ofInt n).raw = (n : OnePoint ℤ) := by rfl
+
 @[simp] theorem ofInt_ne_infty (n : ℤ) : ofInt n ≠ infty :=
   fun h ↦ OnePoint.coe_ne_infty n (congrArg raw h)
+
 @[simp] theorem infty_ne_ofInt (n : ℤ) : infty ≠ ofInt n := (ofInt_ne_infty n).symm
+
 @[simp] theorem ofInt_inj {m n : ℤ} : ofInt m = ofInt n ↔ m = n :=
   ⟨fun h ↦ OnePoint.coe_injective (congrArg raw h), congrArg ofInt⟩
 
@@ -1250,14 +1254,18 @@ def mulOp (x y : OnePointAddInt) : OnePointAddInt :=
 
 /-- Multiplication instance on `Semigroup.OnePointAddInt`. -/
 instance instMul : Mul OnePointAddInt := ⟨mulOp⟩
+
 /-- Identity element `ofInt 0` on `Semigroup.OnePointAddInt`. -/
 instance instOne : One OnePointAddInt := ⟨ofInt 0⟩
 
 @[simp, grind =] theorem one_eq_ofInt_zero : (1 : OnePointAddInt) = ofInt 0 := by rfl
+
 @[simp, grind =] theorem ofInt_mul_ofInt (m n : ℤ) : ofInt m * ofInt n = ofInt (m + n) := by
   ext; simp [HMul.hMul, Mul.mul, mulOp, ofInt, OnePoint.elim_some]
+
 @[simp, grind =] theorem infty_mul (x : OnePointAddInt) : infty * x = infty := by
   ext; simp [HMul.hMul, Mul.mul, mulOp, infty, OnePoint.elim_infty]
+
 @[simp, grind =] theorem mul_infty (x : OnePointAddInt) : x * infty = infty := by
   rcases x with ⟨z⟩; cases z using OnePoint.rec
   · exact infty_mul infty
@@ -1293,6 +1301,7 @@ instance instCommMonoid : CommMonoid OnePointAddInt where
 
 /-- Nontriviality of `Semigroup.OnePointAddInt` (`ofInt 0 ≠ infty`). -/
 instance instNontrivial : Nontrivial OnePointAddInt := ⟨ofInt 0, infty, ofInt_ne_infty 0⟩
+
 /-- Alexandroff one-point compactification topology on `Semigroup.OnePointAddInt`. -/
 instance instTopologicalSpace : TopologicalSpace OnePointAddInt :=
   TopologicalSpace.induced raw inferInstance
@@ -1308,6 +1317,7 @@ def homeomorphOnePoint : OnePointAddInt ≃ₜ OnePoint ℤ where
 
 /-- Compactness of `Semigroup.OnePointAddInt`. -/
 instance instCompactSpace : CompactSpace OnePointAddInt := homeomorphOnePoint.symm.compactSpace
+
 /-- Hausdorff separation on `Semigroup.OnePointAddInt`. -/
 instance instT2Space : T2Space OnePointAddInt := homeomorphOnePoint.symm.t2Space
 
@@ -1348,6 +1358,7 @@ def invOp (x : OnePointAddInt) : OnePointAddInt :=
 
 @[simp, grind =] theorem invOp_infty : invOp infty = infty := by
   ext; simp [invOp, infty, OnePoint.elim_infty]
+
 @[simp, grind =] theorem invOp_ofInt (n : ℤ) : invOp (ofInt n) = ofInt (-n) := by
   ext; simp [invOp, ofInt, OnePoint.elim_some]
 

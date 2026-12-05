@@ -48,38 +48,51 @@ section StepSeq
 
 /-- Displacement vector of a single step: `false` is East `(1, 0)` and `true` is North `(0, 1)`. -/
 @[expose] def stepDelta (b : Bool) : ℤ × ℤ := if b then (0, 1) else (1, 0)
+
 theorem stepDelta_def (b : Bool) : stepDelta b = if b then (0, 1) else (1, 0) := rfl
+
 @[simp, grind =] theorem stepDelta_false : stepDelta false = (1, 0) := rfl
+
 @[simp, grind =] theorem stepDelta_true : stepDelta true = (0, 1) := rfl
 
 /-- Endpoint reached from `A : ℤ × ℤ` by following the step list `s : List Bool`. -/
 @[expose] def endPoint (A : ℤ × ℤ) (s : List Bool) : ℤ × ℤ :=
   (A.1 + (s.count false : ℤ), A.2 + (s.count true : ℤ))
+
 theorem endPoint_def (A : ℤ × ℤ) (s : List Bool) :
     endPoint A s = (A.1 + (s.count false : ℤ), A.2 + (s.count true : ℤ)) := rfl
+
 @[simp, grind =] theorem endPoint_nil (A : ℤ × ℤ) : endPoint A [] = A := by simp [endPoint_def]
+
 @[simp, grind =] theorem endPoint_cons_false (A : ℤ × ℤ) (s : List Bool) :
     endPoint A (false :: s) = endPoint (A.1 + 1, A.2) s := by ext <;> simp [endPoint_def]; omega
+
 @[simp, grind =] theorem endPoint_cons_true (A : ℤ × ℤ) (s : List Bool) :
     endPoint A (true :: s) = endPoint (A.1, A.2 + 1) s := by ext <;> simp [endPoint_def]; omega
+
 /-- Stepping by `b :: s` from `A` equals stepping by `s` from `A + stepDelta b`. -/
 theorem endPoint_cons (A : ℤ × ℤ) (b : Bool) (s : List Bool) :
     endPoint A (b :: s) = endPoint (A.1 + (stepDelta b).1, A.2 + (stepDelta b).2) s := by
   cases b <;> simp
+
 @[simp, grind =] theorem endPoint_append (A : ℤ × ℤ) (s₁ s₂ : List Bool) :
     endPoint A (s₁ ++ s₂) = endPoint (endPoint A s₁) s₂ := by
   ext <;> simp [endPoint_def, List.count_append] <;> omega
+
 /-- Translating the starting point by `v` translates `endPoint` by `v`. -/
 theorem endPoint_translate (A v : ℤ × ℤ) (s : List Bool) :
     endPoint (A.1 + v.1, A.2 + v.2) s = ((endPoint A s).1 + v.1, (endPoint A s).2 + v.2) := by
   ext <;> simp [endPoint_def] <;> omega
+
 /-- Total number of `false` and `true` entries in `s` equals `s.length`. -/
 theorem count_false_add_count_true (s : List Bool) :
     s.count false + s.count true = s.length := by
   induction s with | nil => simp | cons b s ih => cases b <;> simp <;> omega
+
 /-- Following East--North steps never decreases the first coordinate. -/
 theorem endPoint_le_fst (A : ℤ × ℤ) (s : List Bool) : A.1 ≤ (endPoint A s).1 := by
   simp [endPoint_def]
+
 /-- Following East--North steps never decreases the second coordinate. -/
 theorem endPoint_le_snd (A : ℤ × ℤ) (s : List Bool) : A.2 ≤ (endPoint A s).2 := by
   simp [endPoint_def]
@@ -90,17 +103,22 @@ step sequence `s`. -/
   | _, [] => 0
   | A, false :: s => A.2 + eastHeightSum (A.1 + 1, A.2) s
   | A, true :: s => eastHeightSum (A.1, A.2 + 1) s
+
 theorem eastHeightSum_def (A : ℤ × ℤ) (s : List Bool) :
     eastHeightSum A s = match s with
       | [] => 0
       | false :: t => A.2 + eastHeightSum (A.1 + 1, A.2) t
       | true :: t => eastHeightSum (A.1, A.2 + 1) t := by
   cases s with | nil => rfl | cons b t => cases b <;> rfl
+
 @[simp, grind =] theorem eastHeightSum_nil (A : ℤ × ℤ) : eastHeightSum A [] = 0 := rfl
+
 @[simp, grind =] theorem eastHeightSum_cons_false (A : ℤ × ℤ) (s : List Bool) :
     eastHeightSum A (false :: s) = A.2 + eastHeightSum (A.1 + 1, A.2) s := rfl
+
 @[simp, grind =] theorem eastHeightSum_cons_true (A : ℤ × ℤ) (s : List Bool) :
     eastHeightSum A (true :: s) = eastHeightSum (A.1, A.2 + 1) s := rfl
+
 @[simp, grind =] theorem eastHeightSum_append (A : ℤ × ℤ) (s₁ s₂ : List Bool) :
     eastHeightSum A (s₁ ++ s₂) = eastHeightSum A s₁ + eastHeightSum (endPoint A s₁) s₂ := by
   induction s₁ generalizing A with
@@ -145,17 +163,22 @@ private theorem eastHeightSum_replicate_false (A : ℤ × ℤ) (m : ℕ) :
   | _, [] => []
   | y₀, false :: s => y₀ :: eastHeights y₀ s
   | y₀, true :: s => eastHeights (y₀ + 1) s
+
 theorem eastHeights_def (y₀ : ℤ) (s : List Bool) :
     eastHeights y₀ s = match s with
       | [] => []
       | false :: t => y₀ :: eastHeights y₀ t
       | true :: t => eastHeights (y₀ + 1) t := by
   cases s with | nil => rfl | cons b t => cases b <;> rfl
+
 @[simp, grind =] theorem eastHeights_nil (y₀ : ℤ) : eastHeights y₀ [] = [] := rfl
+
 @[simp, grind =] theorem eastHeights_cons_false (y₀ : ℤ) (s : List Bool) :
     eastHeights y₀ (false :: s) = y₀ :: eastHeights y₀ s := rfl
+
 @[simp, grind =] theorem eastHeights_cons_true (y₀ : ℤ) (s : List Bool) :
     eastHeights y₀ (true :: s) = eastHeights (y₀ + 1) s := rfl
+
 @[simp, grind =] theorem eastHeights_length (y₀ : ℤ) (s : List Bool) :
     (eastHeights y₀ s).length = s.count false := by
   induction s generalizing y₀ with | nil => simp | cons b s ih => cases b <;> simp [ih]
@@ -197,8 +220,10 @@ weakly increasing East-step heights in `[y₀, y₁]`. -/
 @[expose] def stepsOfEastHeights : ℤ → ℤ → List ℤ → List Bool
   | y₀, y₁, [] => List.replicate (y₁ - y₀).toNat true
   | y₀, y₁, h :: hs => List.replicate (h - y₀).toNat true ++ false :: stepsOfEastHeights h y₁ hs
+
 theorem stepsOfEastHeights_nil (y₀ y₁ : ℤ) :
     stepsOfEastHeights y₀ y₁ [] = List.replicate (y₁ - y₀).toNat true := rfl
+
 theorem stepsOfEastHeights_cons (y₀ y₁ h : ℤ) (hs : List ℤ) :
     stepsOfEastHeights y₀ y₁ (h :: hs) =
       List.replicate (h - y₀).toNat true ++ false :: stepsOfEastHeights h y₁ hs := rfl
@@ -300,27 +325,36 @@ instance : DecidableEq (LatticePath A E) := fun P Q ↦
 /-- If `LatticePath A E` is inhabited, then `A.1 ≤ E.1`. -/
 theorem fst_le (P : LatticePath A E) : A.1 ≤ E.1 := by
   rw [← P.endPoint_eq]; exact endPoint_le_fst A _
+
 /-- If `LatticePath A E` is inhabited, then `A.2 ≤ E.2`. -/
 theorem snd_le (P : LatticePath A E) : A.2 ≤ E.2 := by
   rw [← P.endPoint_eq]; exact endPoint_le_snd A _
+
 /-- Total number of East steps along `P` equals `E.1 - A.1`. -/
 theorem count_false (P : LatticePath A E) : (P.steps.count false : ℤ) = E.1 - A.1 := by
   have h := congrArg Prod.fst P.endPoint_eq; simp only [endPoint_def] at h; omega
+
 /-- Total number of North steps along `P` equals `E.2 - A.2`. -/
 theorem count_true (P : LatticePath A E) : (P.steps.count true : ℤ) = E.2 - A.2 := by
   have h := congrArg Prod.snd P.endPoint_eq; simp only [endPoint_def] at h; omega
+
 /-- Total step count of `P` equals `((E.1 - A.1) + (E.2 - A.2)).toNat`. -/
 theorem length_eq (P : LatticePath A E) : P.steps.length = (E.1 - A.1 + (E.2 - A.2)).toNat := by
   have := P.count_false; have := P.count_true; have := count_false_add_count_true P.steps; omega
 
 /-- The `k`-th vertex visited along `P` (`0 ≤ k ≤ P.steps.length`). -/
 @[expose] def vertex (P : LatticePath A E) (k : ℕ) : ℤ × ℤ := endPoint A (P.steps.take k)
+
 theorem vertex_def (P : LatticePath A E) (k : ℕ) : P.vertex k = endPoint A (P.steps.take k) := rfl
+
 @[simp, grind =] theorem vertex_zero (P : LatticePath A E) : P.vertex 0 = A := by simp [vertex_def]
+
 @[simp, grind =] theorem vertex_length (P : LatticePath A E) : P.vertex P.steps.length = E := by
   simp [vertex_def, P.endPoint_eq]
+
 /-- Every vertex of `P` has first coordinate at least `A.1`. -/
 theorem vertex_le_fst (P : LatticePath A E) (k : ℕ) : A.1 ≤ (P.vertex k).1 := endPoint_le_fst A _
+
 /-- Every vertex of `P` has second coordinate at least `A.2`. -/
 theorem vertex_le_snd (P : LatticePath A E) (k : ℕ) : A.2 ≤ (P.vertex k).2 := endPoint_le_snd A _
 
@@ -386,29 +420,37 @@ theorem potential_strictMono (P : LatticePath A E) {a b : ℤ} (ha : 0 < a) (hb 
 /-- Finite set of all vertices visited by `P`. -/
 @[expose] def vertices (P : LatticePath A E) : Finset (ℤ × ℤ) :=
   (Finset.range (P.steps.length + 1)).image P.vertex
+
 theorem vertices_def (P : LatticePath A E) :
     P.vertices = (Finset.range (P.steps.length + 1)).image P.vertex := rfl
+
 theorem mem_vertices (P : LatticePath A E) {p : ℤ × ℤ} :
     p ∈ P.vertices ↔ ∃ k ≤ P.steps.length, P.vertex k = p := by
   simp only [vertices_def, Finset.mem_image, Finset.mem_range, Nat.lt_succ_iff]
+
 @[simp] theorem start_mem_vertices (P : LatticePath A E) : A ∈ P.vertices :=
   P.mem_vertices.mpr ⟨0, Nat.zero_le _, P.vertex_zero⟩
+
 @[simp] theorem end_mem_vertices (P : LatticePath A E) : E ∈ P.vertices :=
   P.mem_vertices.mpr ⟨P.steps.length, le_rfl, P.vertex_length⟩
 
 /-- Prefix of `P` up to its `k`-th vertex. -/
 @[expose] def head (P : LatticePath A E) (k : ℕ) : LatticePath A (P.vertex k) :=
   ⟨P.steps.take k, rfl⟩
+
 /-- Suffix of `P` starting from its `k`-th vertex. -/
 @[expose] def tail (P : LatticePath A E) (k : ℕ) : LatticePath (P.vertex k) E :=
   ⟨P.steps.drop k, by rw [vertex_def, ← endPoint_append, List.take_append_drop, P.endPoint_eq]⟩
+
 /-- Concatenation of two lattice paths `P : LatticePath A B` and `Q : LatticePath B E`. -/
 @[expose] def append (P : LatticePath A B) (Q : LatticePath B E) : LatticePath A E :=
   ⟨P.steps ++ Q.steps, by rw [endPoint_append, P.endPoint_eq, Q.endPoint_eq]⟩
+
 /-- Translation of a lattice path by vector `v : ℤ × ℤ`. -/
 @[expose] def translate (P : LatticePath A E) (v : ℤ × ℤ) :
     LatticePath (A.1 + v.1, A.2 + v.2) (E.1 + v.1, E.2 + v.2) :=
   ⟨P.steps, by rw [endPoint_translate, P.endPoint_eq]⟩
+
 /-- Translate `P` by `v` and reindex endpoints along `hA` and `hE`. -/
 @[expose] def translateCast (P : LatticePath A E) (v : ℤ × ℤ) {A' E' : ℤ × ℤ}
     (hA : (A.1 + v.1, A.2 + v.2) = A') (hE : (E.1 + v.1, E.2 + v.2) = E') :
@@ -417,29 +459,37 @@ theorem mem_vertices (P : LatticePath A E) {p : ℤ × ℤ} :
 
 @[simp, grind =] theorem head_steps (P : LatticePath A E) (k : ℕ) :
     (P.head k).steps = P.steps.take k := rfl
+
 @[simp, grind =] theorem tail_steps (P : LatticePath A E) (k : ℕ) :
     (P.tail k).steps = P.steps.drop k := rfl
+
 @[simp, grind =] theorem append_steps (P : LatticePath A B) (Q : LatticePath B E) :
     (P.append Q).steps = P.steps ++ Q.steps := rfl
+
 @[simp, grind =] theorem translate_steps (P : LatticePath A E) (v : ℤ × ℤ) :
     (P.translate v).steps = P.steps := rfl
+
 @[simp, grind =] theorem translateCast_steps (P : LatticePath A E) (v : ℤ × ℤ) {A' E' : ℤ × ℤ}
     (hA : (A.1 + v.1, A.2 + v.2) = A') (hE : (E.1 + v.1, E.2 + v.2) = E') :
     (P.translateCast v hA hE).steps = P.steps := rfl
+
 @[simp, grind =] theorem head_append_tail (P : LatticePath A E) (k : ℕ) :
     (P.head k).append (P.tail k) = P := LatticePath.ext (List.take_append_drop k P.steps)
 
 /-- Length of `P.head k` for `k ≤ P.steps.length`. -/
 theorem head_length (P : LatticePath A E) {k : ℕ} (hk : k ≤ P.steps.length) :
     (P.head k).steps.length = k := by simp [head_steps, List.length_take_of_le hk]
+
 /-- Vertices of `P.head k` agree with those of `P` up to index `k`. -/
 theorem vertex_head (P : LatticePath A E) {k m : ℕ} (hm : m ≤ k) :
     (P.head k).vertex m = P.vertex m := by
   rw [vertex_def, head_steps, List.take_take, Nat.min_eq_left hm, vertex_def]
+
 /-- The `m`-th vertex of `P.tail k` is `P.vertex (k + m)`. -/
 theorem vertex_tail (P : LatticePath A E) (k m : ℕ) :
     (P.tail k).vertex m = P.vertex (k + m) := by
   rw [vertex_def, tail_steps, vertex_def, ← endPoint_append, vertex_def, ← List.take_add]
+
 /-- Vertices of `P.translate v` are translated by `v`. -/
 theorem vertex_translate (P : LatticePath A E) (v : ℤ × ℤ) (k : ℕ) :
     (P.translate v).vertex k = ((P.vertex k).1 + v.1, (P.vertex k).2 + v.2) := by
@@ -498,7 +548,9 @@ theorem isEmpty_of_not_le {A E : ℤ × ℤ} (h : ¬ (A.1 ≤ E.1 ∧ A.2 ≤ E.
 
 /-- Unique empty path when `E = A`. -/
 @[expose] def nilPath (A : ℤ × ℤ) : LatticePath A A := ⟨[], by simp⟩
+
 @[simp, grind =] theorem nilPath_steps (A : ℤ × ℤ) : (nilPath A).steps = [] := rfl
+
 /-- Every path from `A` to `A` equals `nilPath A`. -/
 theorem eq_nilPath (P : LatticePath A A) : P = nilPath A := by
   apply LatticePath.ext
@@ -510,6 +562,7 @@ theorem eq_nilPath (P : LatticePath A A) : P = nilPath A := by
 /-- The `t`-th East-step `y`-height (`0 ≤ t < (E.1 - A.1).toNat`) of `P`. -/
 @[expose] def eastHeight (P : LatticePath A E) (t : Fin (E.1 - A.1).toNat) : ℤ :=
   (eastHeights A.2 P.steps)[t.val]'(by rw [eastHeights_length]; have := P.count_false; omega)
+
 theorem eastHeight_def (P : LatticePath A E) (t : Fin (E.1 - A.1).toNat) :
     P.eastHeight t = (eastHeights A.2 P.steps)[t.val]'(by
       rw [eastHeights_length]; have := P.count_false; omega) := rfl
@@ -591,6 +644,7 @@ increasing sequences `h : Fin (E.1 - A.1).toNat → ℤ` bounded in `[A.2, E.2]`
 @[expose] def yMin (P : LatticePath A E) (x : ℤ) : ℤ :=
   if h : A.1 < x ∧ x ≤ E.1 then P.eastHeight ⟨(x - A.1 - 1).toNat, by omega⟩
   else if x ≤ A.1 then A.2 else E.2
+
 /-- Maximum `y`-coordinate attained by `P` at column `x`. -/
 @[expose] def yMax (P : LatticePath A E) (x : ℤ) : ℤ :=
   if h : A.1 ≤ x ∧ x < E.1 then P.eastHeight ⟨(x - A.1).toNat, by omega⟩
@@ -599,11 +653,14 @@ increasing sequences `h : Fin (E.1 - A.1).toNat → ℤ` bounded in `[A.2, E.2]`
 theorem yMin_def (P : LatticePath A E) (x : ℤ) :
     P.yMin x = if h : A.1 < x ∧ x ≤ E.1 then P.eastHeight ⟨(x - A.1 - 1).toNat, by omega⟩
     else if x ≤ A.1 then A.2 else E.2 := rfl
+
 theorem yMax_def (P : LatticePath A E) (x : ℤ) :
     P.yMax x = if h : A.1 ≤ x ∧ x < E.1 then P.eastHeight ⟨(x - A.1).toNat, by omega⟩
     else if E.1 ≤ x then E.2 else A.2 := rfl
+
 /-- At the starting column `A.1`, `P.yMin A.1 = A.2`. -/
 theorem yMin_start (P : LatticePath A E) : P.yMin A.1 = A.2 := by simp [yMin_def]
+
 /-- At the ending column `E.1`, `P.yMax E.1 = E.2`. -/
 theorem yMax_end (P : LatticePath A E) : P.yMax E.1 = E.2 := by simp [yMax_def]
 

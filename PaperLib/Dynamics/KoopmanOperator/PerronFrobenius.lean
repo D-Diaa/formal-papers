@@ -88,29 +88,35 @@ def perronFrobeniusMeasure (T : X → X) (μ : Measure X) : Measure X := μ.map 
 /-- Definitional unfolding of `MeasureTheory.perronFrobeniusMeasure`. -/
 lemma perronFrobeniusMeasure_def (T : X → X) (μ : Measure X) :
     perronFrobeniusMeasure T μ = μ.map T := rfl
+
 /-- Evaluation of `MeasureTheory.perronFrobeniusMeasure` on a measurable set. -/
 @[simp]
 theorem perronFrobeniusMeasure_apply {T : X → X} (hT : Measurable T) {μ : Measure X}
     {s : Set X} (hs : MeasurableSet s) : perronFrobeniusMeasure T μ s = μ (T ⁻¹' s) :=
   Measure.map_apply hT hs
+
 /-- Evaluation of `MeasureTheory.perronFrobeniusMeasure` under a.e.-measurable `T`. -/
 theorem perronFrobeniusMeasure_apply₀ {T : X → X} {μ : Measure X} (hT : AEMeasurable T μ)
     {s : Set X} (hs : MeasurableSet s) : perronFrobeniusMeasure T μ s = μ (T ⁻¹' s) :=
   Measure.map_apply_of_aemeasurable hT hs
+
 /-- The identity map induces the identity on measures. -/
 @[simp]
 theorem perronFrobeniusMeasure_id (μ : Measure X) : perronFrobeniusMeasure id μ = μ :=
   Measure.map_id
+
 /-- Functoriality of `MeasureTheory.perronFrobeniusMeasure` under measurable composition. -/
 theorem perronFrobeniusMeasure_comp {S T : X → X} (hS : Measurable S) (hT : Measurable T)
     (μ : Measure X) :
     perronFrobeniusMeasure (S ∘ T) μ = perronFrobeniusMeasure S (perronFrobeniusMeasure T μ) :=
   (Measure.map_map hS hT).symm
+
 /-- Functoriality of `MeasureTheory.perronFrobeniusMeasure` under a.e.-measurable composition. -/
 theorem perronFrobeniusMeasure_comp₀ {S T : X → X} {μ : Measure X}
     (hS : AEMeasurable S (μ.map T)) (hT : AEMeasurable T μ) :
     perronFrobeniusMeasure (S ∘ T) μ = perronFrobeniusMeasure S (perronFrobeniusMeasure T μ) :=
   (AEMeasurable.map_map_of_aemeasurable hS hT).symm
+
 /-- Iterated action of `MeasureTheory.perronFrobeniusMeasure` matches `T^[n]`. -/
 theorem perronFrobeniusMeasure_iterate {T : X → X} (hT : Measurable T) (n : ℕ) (μ : Measure X) :
     perronFrobeniusMeasure (T^[n]) μ = (perronFrobeniusMeasure T)^[n] μ := by
@@ -119,60 +125,74 @@ theorem perronFrobeniusMeasure_iterate {T : X → X} (hT : Measurable T) (n : �
   | succ n ih =>
       rw [Function.iterate_succ', Function.iterate_succ', Function.comp_apply,
         perronFrobeniusMeasure_comp hT (hT.iterate n), ih]
+
 /-- Additivity of `MeasureTheory.perronFrobeniusMeasure` for measurable `T`. -/
 theorem perronFrobeniusMeasure_add {T : X → X} (hT : Measurable T) (μ ν : Measure X) :
     perronFrobeniusMeasure T (μ + ν) =
       perronFrobeniusMeasure T μ + perronFrobeniusMeasure T ν := Measure.map_add μ ν hT
+
 /-- `ℝ≥0∞`-homogeneity of `MeasureTheory.perronFrobeniusMeasure` for measurable `T`. -/
 theorem perronFrobeniusMeasure_smul {T : X → X} (hT : Measurable T) (c : ℝ≥0∞) (μ : Measure X) :
     perronFrobeniusMeasure T (c • μ) = c • perronFrobeniusMeasure T μ := by
   rw [perronFrobeniusMeasure_def, Measure.map_smul, perronFrobeniusMeasure_def]
   exact hT.aemeasurable
+
 /-- Fixed-point characterization: `perronFrobeniusMeasure T μ = μ` iff `T` preserves `μ`. -/
 theorem perronFrobeniusMeasure_eq_self_iff {T : X → X} (hT : Measurable T) (μ : Measure X) :
     perronFrobeniusMeasure T μ = μ ↔ MeasurePreserving T μ μ :=
   ⟨fun h ↦ ⟨hT, h⟩, fun h ↦ h.map_eq⟩
+
 /-- A `μ`-preserving map fixes `μ` under `MeasureTheory.perronFrobeniusMeasure`. -/
 theorem MeasurePreserving.perronFrobeniusMeasure_eq {T : X → X} {μ : Measure X}
     (hT : MeasurePreserving T μ μ) : perronFrobeniusMeasure T μ = μ := hT.map_eq
+
 /-- Absolute-continuity characterization: `perronFrobeniusMeasure T μ ≪ μ` iff `T` is QMP. -/
 theorem perronFrobeniusMeasure_absolutelyContinuous_iff {T : X → X} (hT : Measurable T)
     (μ : Measure X) : perronFrobeniusMeasure T μ ≪ μ ↔ QuasiMeasurePreserving T μ μ :=
   ⟨fun h ↦ ⟨hT.aemeasurable, h⟩, fun h ↦ h.absolutelyContinuous⟩
+
 /-- A quasi-measure-preserving map yields `perronFrobeniusMeasure T μ ≪ μ`. -/
 theorem QuasiMeasurePreserving.perronFrobeniusMeasure_absolutelyContinuous {T : X → X}
     {μ : Measure X} (hT : QuasiMeasurePreserving T μ μ) :
     perronFrobeniusMeasure T μ ≪ μ := hT.absolutelyContinuous
+
 /-- `MeasureTheory.perronFrobeniusMeasure` preserves finiteness of measures. -/
 instance instIsFiniteMeasurePerronFrobeniusMeasure (T : X → X) (μ : Measure X)
     [IsFiniteMeasure μ] : IsFiniteMeasure (perronFrobeniusMeasure T μ) :=
   Measure.isFiniteMeasure_map μ T
+
 /-- `MeasureTheory.perronFrobeniusMeasure` preserves probability measures. -/
 theorem isProbabilityMeasure_perronFrobeniusMeasure {T : X → X} {μ : Measure X}
     [IsProbabilityMeasure μ] (hT : AEMeasurable T μ) :
     IsProbabilityMeasure (perronFrobeniusMeasure T μ) :=
   ⟨by rw [perronFrobeniusMeasure_apply₀ hT MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+
 /-- Integral duality for `MeasureTheory.perronFrobeniusMeasure`. -/
 theorem integral_perronFrobeniusMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {T : X → X} {μ : Measure X} (hT : AEMeasurable T μ) {f : X → E}
     (hf : AEStronglyMeasurable f (perronFrobeniusMeasure T μ)) :
     ∫ x, f x ∂(perronFrobeniusMeasure T μ) = ∫ x, f (T x) ∂μ := integral_map hT hf
+
 /-- The **complex-measure Perron–Frobenius operator** associated with a measurable self-map
 `T : X → X`, acting linearly on `ComplexMeasure X` via `VectorMeasure.mapₗ`. -/
 def perronFrobeniusComplex (T : X → X) (_hT : Measurable T) :
     ComplexMeasure X →ₗ[ℂ] ComplexMeasure X := VectorMeasure.mapₗ T
+
 /-- Definitional unfolding of `MeasureTheory.perronFrobeniusComplex`. -/
 lemma perronFrobeniusComplex_def (T : X → X) (hT : Measurable T) :
     perronFrobeniusComplex T hT = VectorMeasure.mapₗ T := rfl
+
 /-- Evaluation of `MeasureTheory.perronFrobeniusComplex` on a measurable set. -/
 @[simp]
 theorem perronFrobeniusComplex_apply {T : X → X} (hT : Measurable T) (ν : ComplexMeasure X)
     {s : Set X} (hs : MeasurableSet s) : perronFrobeniusComplex T hT ν s = ν (T ⁻¹' s) :=
   VectorMeasure.map_apply ν hT hs
+
 /-- Total mass preservation for `MeasureTheory.perronFrobeniusComplex`. -/
 theorem perronFrobeniusComplex_univ {T : X → X} (hT : Measurable T) (ν : ComplexMeasure X) :
     perronFrobeniusComplex T hT ν Set.univ = ν Set.univ := by
   rw [perronFrobeniusComplex_apply hT ν MeasurableSet.univ, Set.preimage_univ]
+
 /-- The identity map induces the identity on `ComplexMeasure X`. -/
 @[simp]
 theorem perronFrobeniusComplex_id :
@@ -265,16 +285,19 @@ private lemma setIntegral_toReal_rnDeriv_map_posPart {T : X → X}
     Measure.map_apply_of_aemeasurable hTν.aemeasurable hs, withDensity_apply' _ (T ⁻¹' s)]
   exact (integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun _ ↦ le_max_right _ _)
     hg.pos_part.integrableOn.aestronglyMeasurable).symm
+
 /-- Pointwise Radon–Nikodym density representative of the real Perron–Frobenius operator. -/
 def perronFrobeniusL1RealFun (T : X → X) (μ : Measure X) (g : Lp ℝ 1 μ) (x : X) : ℝ :=
   (((μ.withDensity (fun y ↦ ENNReal.ofReal (max (g y) 0))).map T).rnDeriv μ x).toReal -
     (((μ.withDensity (fun y ↦ ENNReal.ofReal (max (-g y) 0))).map T).rnDeriv μ x).toReal
+
 omit [SigmaFinite μ] in
 /-- Integrability of `MeasureTheory.perronFrobeniusL1RealFun`. -/
 lemma integrable_perronFrobeniusL1RealFun (T : X → X) (g : Lp ℝ 1 μ) :
     Integrable (perronFrobeniusL1RealFun T μ g) μ :=
   (integrable_toReal_rnDeriv_map_posPart T (L1.integrable_coeFn g)).sub
     (integrable_toReal_rnDeriv_map_posPart T (L1.integrable_coeFn g).neg)
+
 private lemma setIntegral_perronFrobeniusL1RealFun {T : X → X}
     (hT : QuasiMeasurePreserving T μ μ) (g : Lp ℝ 1 μ) {s : Set X} (hs : MeasurableSet s) :
     ∫ x in s, perronFrobeniusL1RealFun T μ g x ∂μ = ∫ x in T ⁻¹' s, g x ∂μ := by
@@ -405,12 +428,14 @@ theorem setIntegral_perronFrobeniusL1Real (T : X → X) (hT : QuasiMeasurePreser
     ∫ x in s, (perronFrobeniusL1Real T hT g) x ∂μ = ∫ x in T ⁻¹' s, g x ∂μ := by
   rw [setIntegral_congr_ae hs ((perronFrobeniusL1Real_ae_eq T hT g).mono fun x hx _ ↦ hx)]
   exact setIntegral_perronFrobeniusL1RealFun hT g hs
+
 private lemma setIntegral_perronFrobeniusL1Real₀ (T : X → X) (hT : QuasiMeasurePreserving T μ μ)
     (g : Lp ℝ 1 μ) {s : Set X} (hs : NullMeasurableSet s μ) :
     ∫ x in s, (perronFrobeniusL1Real T hT g) x ∂μ = ∫ x in T ⁻¹' s, g x ∂μ := by
   obtain ⟨t, ht, hst⟩ := hs
   rw [setIntegral_congr_set hst, setIntegral_perronFrobeniusL1Real T hT g ht,
     setIntegral_congr_set (hT.preimage_ae_eq hst.symm)]
+
 /-- Markov integral preservation for `MeasureTheory.perronFrobeniusL1Real`. -/
 @[simp]
 theorem integral_perronFrobeniusL1Real (T : X → X) (hT : QuasiMeasurePreserving T μ μ)
@@ -459,6 +484,7 @@ theorem perronFrobeniusL1Real_comp {S T : X → X}
     setIntegral_perronFrobeniusL1Real S hS _ hs,
     setIntegral_perronFrobeniusL1Real₀ T hT g (hs.nullMeasurableSet.preimage hS),
     Set.preimage_comp]
+
 /-- Iterated action of `MeasureTheory.perronFrobeniusL1Real` matches the operator power. -/
 theorem perronFrobeniusL1Real_iterate {T : X → X} (hT : QuasiMeasurePreserving T μ μ) (n : ℕ) :
     perronFrobeniusL1Real (T^[n]) (hT.iterate n) = (perronFrobeniusL1Real T hT) ^ n := by
@@ -541,6 +567,7 @@ private lemma integral_simpleFunc_comp_mul {𝕜 : Type*} [RCLike 𝕜] {T : X �
       ext x; by_cases hx : T x ∈ s ⁻¹' {c} <;> simp [hx]
     rw [heq]; exact (hg.const_mul c).integrableOn.integrable_indicator₀
       (hTmeas.nullMeasurableSet_preimage (s.measurableSet_preimage {c}))
+
 omit [SigmaFinite μ] in
 private lemma integral_comp_mul_of_setIntegral {𝕜 : Type*} [RCLike 𝕜] {T : X → X}
     (hT : QuasiMeasurePreserving T μ μ) {g Pg : X → 𝕜} (hg : Integrable g μ)
@@ -761,18 +788,21 @@ theorem setIntegral_perronFrobeniusL1 (T : X → X) (hT : QuasiMeasurePreserving
     (g : Lp ℂ 1 μ) {s : Set X} (hs : MeasurableSet s) :
     ∫ x in s, (perronFrobeniusL1 T hT g) x ∂μ = ∫ x in T ⁻¹' s, g x ∂μ :=
   setIntegral_perronFrobeniusL1Fun hT g hs
+
 private lemma setIntegral_perronFrobeniusL1₀ (T : X → X) (hT : QuasiMeasurePreserving T μ μ)
     (g : Lp ℂ 1 μ) {s : Set X} (hs : NullMeasurableSet s μ) :
     ∫ x in s, (perronFrobeniusL1 T hT g) x ∂μ = ∫ x in T ⁻¹' s, g x ∂μ := by
   obtain ⟨t, ht, hst⟩ := hs
   rw [setIntegral_congr_set hst, setIntegral_perronFrobeniusL1 T hT g ht,
     setIntegral_congr_set (hT.preimage_ae_eq hst.symm)]
+
 /-- Markov integral preservation for `MeasureTheory.perronFrobeniusL1`. -/
 @[simp]
 theorem integral_perronFrobeniusL1 (T : X → X) (hT : QuasiMeasurePreserving T μ μ)
     (g : Lp ℂ 1 μ) : ∫ x, (perronFrobeniusL1 T hT g) x ∂μ = ∫ x, g x ∂μ := by
   rw [← setIntegral_univ, setIntegral_perronFrobeniusL1 T hT g MeasurableSet.univ,
     Set.preimage_univ, setIntegral_univ]
+
 private lemma compLpL_perronFrobeniusL1 (L : ℂ →L[ℝ] ℝ) (T : X → X)
     (hT : QuasiMeasurePreserving T μ μ) (g : Lp ℂ 1 μ) :
     L.compLpL 1 μ (perronFrobeniusL1 T hT g) =
@@ -821,6 +851,7 @@ theorem perronFrobeniusL1_comp {S T : X → X}
   rw [ContinuousLinearMap.comp_apply, setIntegral_perronFrobeniusL1 _ _ g hs,
     setIntegral_perronFrobeniusL1 S hS _ hs,
     setIntegral_perronFrobeniusL1₀ T hT g (hs.nullMeasurableSet.preimage hS), Set.preimage_comp]
+
 /-- Iterated action of `MeasureTheory.perronFrobeniusL1` matches the operator power. -/
 theorem perronFrobeniusL1_iterate {T : X → X} (hT : QuasiMeasurePreserving T μ μ) (n : ℕ) :
     perronFrobeniusL1 (T^[n]) (hT.iterate n) = (perronFrobeniusL1 T hT) ^ n := by

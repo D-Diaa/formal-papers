@@ -56,44 +56,59 @@ namespace SolidPartition
 instance instFunLike : FunLike SolidPartition ℕ (ℕ → ℕ → ℕ) where
   coe π := π.entry
   coe_injective π₁ π₂ h := by cases π₁; cases π₂; congr
+
 /-- The `entry` field of a `SolidPartition` agrees with its `FunLike` coercion. -/
 @[simp] theorem entry_eq_coe (π : SolidPartition) : π.entry = (π : ℕ → ℕ → ℕ → ℕ) := rfl
+
 /-- Evaluating `SolidPartition.mk e ha hf` at `(i, j, k)` returns `e i j k`. -/
 @[simp] theorem mk_apply (e : ℕ → ℕ → ℕ → ℕ) (ha hf) (i j k : ℕ) :
     (mk e ha hf : SolidPartition) i j k = e i j k := rfl
+
 /-- Pointwise extensionality of solid partitions. -/
 theorem ext_iff_apply {π₁ π₂ : SolidPartition} : π₁ = π₂ ↔ ∀ i j k, π₁ i j k = π₂ i j k :=
   ⟨fun h _ _ _ ↦ h ▸ rfl, fun h ↦ SolidPartition.ext (funext fun i ↦ funext fun j ↦ funext (h i j))⟩
+
 /-- Pointwise partial order on `SolidPartition`. -/
 instance instPartialOrder : PartialOrder SolidPartition where
   le π₁ π₂ := ∀ i j k, π₁ i j k ≤ π₂ i j k
   le_refl _ _ _ _ := le_rfl
   le_trans _ _ _ h₁₂ h₂₃ i j k := (h₁₂ i j k).trans (h₂₃ i j k)
   le_antisymm _ _ h₁₂ h₂₁ := ext_iff_apply.mpr fun i j k ↦ le_antisymm (h₁₂ i j k) (h₂₁ i j k)
+
 /-- Pointwise characterization of the partial order on `SolidPartition`. -/
 @[grind =] theorem le_def {π₁ π₂ : SolidPartition} :
     π₁ ≤ π₂ ↔ ∀ i j k, π₁ i j k ≤ π₂ i j k := Iff.rfl
+
 /-- The identically zero solid partition as bottom element. -/
 instance instOrderBot : OrderBot SolidPartition where
   bot := ⟨fun _ _ _ ↦ 0, fun _ _ _ _ _ _ _ _ _ ↦ le_rfl, by simp⟩
   bot_le _ _ _ _ := Nat.zero_le _
+
 /-- Every entry of the empty solid partition `⊥` equals `0`. -/
 @[simp] theorem bot_apply (i j k : ℕ) : (⊥ : SolidPartition) i j k = 0 := rfl
+
 /-- The finite support $\{(i, j, k) \in \mathbb{N}^3 \mid \pi(i, j, k) \neq 0\}$. -/
 noncomputable def support (π : SolidPartition) : Finset (ℕ × ℕ × ℕ) := π.finite_support.toFinset
+
 /-- Explicit finset formula for `SolidPartition.support`. -/
 theorem support_def (π : SolidPartition) : π.support = π.finite_support.toFinset := rfl
+
 /-- A triple `(i, j, k)` lies in `π.support` if and only if `π i j k ≠ 0`. -/
 @[simp, grind =] theorem mem_support {π : SolidPartition} {p : ℕ × ℕ × ℕ} :
     p ∈ π.support ↔ π p.1 p.2.1 p.2.2 ≠ 0 := π.finite_support.mem_toFinset
+
 /-- The support of the empty solid partition `⊥` is `∅`. -/
 @[simp] theorem support_bot : (⊥ : SolidPartition).support = ∅ := by ext; simp
+
 /-- The **volume** $|\pi| = \sum_{(i, j, k) \in \mathrm{supp}(\pi)} \pi(i, j, k)$. -/
 noncomputable def volume (π : SolidPartition) : ℕ := ∑ p ∈ π.support, π p.1 p.2.1 p.2.2
+
 /-- Explicit support-sum formula for `SolidPartition.volume`. -/
 theorem volume_def (π : SolidPartition) : π.volume = ∑ p ∈ π.support, π p.1 p.2.1 p.2.2 := rfl
+
 /-- The empty solid partition `⊥` has volume `0`. -/
 @[simp] theorem volume_bot : (⊥ : SolidPartition).volume = 0 := by simp [volume_def]
+
 /-- A solid partition has volume `0` if and only if it is the empty solid partition `⊥`. -/
 theorem volume_eq_zero_iff {π : SolidPartition} : π.volume = 0 ↔ π = ⊥ := by
   refine ⟨fun h ↦ ext_iff_apply.mpr fun i j k ↦ ?_, fun h ↦ by subst h; exact volume_bot⟩
@@ -102,12 +117,14 @@ theorem volume_eq_zero_iff {π : SolidPartition} : π.volume = 0 ↔ π = ⊥ :=
   have hle : π i j k ≤ π.volume :=
     Finset.single_le_sum (f := fun p : ℕ × ℕ × ℕ ↦ π p.1 p.2.1 p.2.2) (fun _ _ ↦ Nat.zero_le _) hm
   omega
+
 /-- Volume is monotone with respect to the pointwise partial order on solid partitions. -/
 theorem volume_mono {π₁ π₂ : SolidPartition} (h : π₁ ≤ π₂) : π₁.volume ≤ π₂.volume := by
   have hsub : π₁.support ⊆ π₂.support := fun p hp ↦ by
     rw [mem_support] at hp ⊢; have := h p.1 p.2.1 p.2.2; omega
   rw [volume_def, volume_def]
   exact (Finset.sum_le_sum fun p _ ↦ h p.1 p.2.1 p.2.2).trans (Finset.sum_le_sum_of_subset hsub)
+
 /-- Single-cell solid partition of height $1$ at $(0, 0, 0)$. -/
 def unitPart : SolidPartition :=
   ⟨fun i j k ↦ if i = 0 ∧ j = 0 ∧ k = 0 then 1 else 0,
@@ -116,16 +133,20 @@ def unitPart : SolidPartition :=
       simp only [Set.mem_ofPred_eq, ne_eq, ite_eq_right_iff, Classical.not_forall, one_ne_zero,
         not_false_eq_true, exists_prop, and_true] at h
       exact Prod.ext h.1 (Prod.ext h.2.1 h.2.2)⟩
+
 /-- Function-level formula for `SolidPartition.unitPart`. -/
 theorem unitPart_def :
     (unitPart : ℕ → ℕ → ℕ → ℕ) = fun i j k ↦ if i = 0 ∧ j = 0 ∧ k = 0 then 1 else 0 := rfl
+
 /-- Entry values of the single-cell solid partition `unitPart`. -/
 @[simp, grind =] theorem unitPart_apply (i j k : ℕ) :
     unitPart i j k = if i = 0 ∧ j = 0 ∧ k = 0 then 1 else 0 := rfl
+
 /-- The single-cell solid partition `unitPart` has volume `1`. -/
 @[simp] theorem volume_unitPart : unitPart.volume = 1 := by
   have hs : unitPart.support = {(0, 0, 0)} := by ext ⟨i, j, k⟩; simp
   rw [volume_def, hs, Finset.sum_singleton]; rfl
+
 /-- Distinct solid partitions (`⊥` vs `unitPart`). -/
 instance instNontrivial : Nontrivial SolidPartition :=
   ⟨⟨⊥, unitPart, fun h ↦ by have := congrArg volume h; simp at this⟩⟩
@@ -134,17 +155,21 @@ instance instNontrivial : Nontrivial SolidPartition :=
 box: $\pi(i, j, k) = 0$ whenever $a \le i$, $b \le j$, or $c \le k$, and $\pi(i, j, k) \le d$. -/
 def FitsInBox (a b c d : ℕ) (π : SolidPartition) : Prop :=
   ∀ i j k, (a ≤ i ∨ b ≤ j ∨ c ≤ k → π i j k = 0) ∧ π i j k ≤ d
+
 /-- Explicit proposition formula for `SolidPartition.FitsInBox`. -/
 theorem fitsInBox_def (a b c d : ℕ) (π : SolidPartition) :
     π.FitsInBox a b c d =
       ∀ i j k, (a ≤ i ∨ b ≤ j ∨ c ≤ k → π i j k = 0) ∧ π i j k ≤ d := rfl
+
 /-- Pointwise characterization of `SolidPartition.FitsInBox`. -/
 @[grind =] theorem fitsInBox_iff {a b c d : ℕ} {π : SolidPartition} :
     π.FitsInBox a b c d ↔
       ∀ i j k, (a ≤ i ∨ b ≤ j ∨ c ≤ k → π i j k = 0) ∧ π i j k ≤ d := Iff.rfl
+
 /-- The empty solid partition fits inside every $a \times b \times c \times d$ box. -/
 theorem fitsInBox_bot (a b c d : ℕ) : (⊥ : SolidPartition).FitsInBox a b c d :=
   fun _ _ _ ↦ ⟨fun _ ↦ rfl, Nat.zero_le d⟩
+
 /-- When $\pi$ fits inside the $a \times b \times c \times d$ box, its volume equals the triple sum
 $\sum_{i < a} \sum_{j < b} \sum_{k < c} \pi(i, j, k)$. -/
 theorem volume_eq_sum_range_of_fitsInBox {a b c d : ℕ} {π : SolidPartition}
@@ -207,21 +232,27 @@ theorem finite_fitsInBox (a b c d : ℕ) : {π : SolidPartition | π.FitsInBox a
         rw [(π₁.2 i j k).1 hge, (π₂.2 i j k).1 hge]
   have : Finite {π : SolidPartition | π.FitsInBox a b c d} := Finite.of_injective encode hinj
   exact Set.toFinite _
+
 /-- For every $n \in \mathbb{N}$, the set $\{\pi \mid |\pi| = n\}$ is finite. -/
 theorem finite_volume_eq (n : ℕ) : {π : SolidPartition | π.volume = n}.Finite :=
   (finite_fitsInBox n n n n).subset fun _ hπ ↦ fitsInBox_of_volume_le hπ.le
+
 /-- Finite-type instance on `{π : SolidPartition // π.volume = n}`. -/
 instance instFiniteVolumeSubtype (n : ℕ) : Finite {π : SolidPartition // π.volume = n} :=
   finite_volume_eq n
+
 /-- The number of solid partitions of volume $n$. -/
 noncomputable def count (n : ℕ) : ℕ := Nat.card {π : SolidPartition // π.volume = n}
+
 /-- Explicit cardinality formula for `SolidPartition.count`. -/
 theorem count_def (n : ℕ) : count n = Nat.card {π : SolidPartition // π.volume = n} := rfl
+
 /-- Positive `[Nontrivial]` witness for `SolidPartition.FitsInBox`. -/
 theorem exists_nontrivial_fitsInBox : ∃ π : SolidPartition, π ≠ ⊥ ∧ π.FitsInBox 1 1 1 1 :=
   ⟨unitPart, fun h ↦ by have := congrArg volume h; simp at this,
     fun i j k ↦ ⟨fun h ↦ by simp only [unitPart_apply]; exact ite_eq_right_iff.mpr fun _ ↦ by omega,
       by simp only [unitPart_apply]; split_ifs <;> omega⟩⟩
+
 /-- Negative `[Nontrivial]` witness for `SolidPartition.FitsInBox`. -/
 theorem exists_nontrivial_not_fitsInBox (a b c d : ℕ) :
     ∃ π : SolidPartition, ¬ π.FitsInBox a b c d :=
@@ -259,18 +290,23 @@ def ofPlanePartition : PlanePartition ↪o SolidPartition where
       split_ifs
       · exact PlanePartition.le_def.mp h i j
       · exact le_rfl⟩
+
 /-- Explicit entry formula for `SolidPartition.ofPlanePartition`. -/
 theorem ofPlanePartition_apply (π : PlanePartition) (i j k : ℕ) :
     ofPlanePartition π i j k = if k = 0 then π i j else 0 := rfl
+
 /-- At layer `0`, `ofPlanePartition π` returns `π i j`. -/
 @[simp, grind =] theorem ofPlanePartition_apply_zero (π : PlanePartition) (i j : ℕ) :
     ofPlanePartition π i j 0 = π i j := rfl
+
 /-- At every layer `k + 1`, `ofPlanePartition π` vanishes. -/
 @[simp, grind =] theorem ofPlanePartition_apply_succ (π : PlanePartition) (i j k : ℕ) :
     ofPlanePartition π i j (k + 1) = 0 := rfl
+
 /-- Embedding the empty plane partition yields the empty solid partition. -/
 @[simp] theorem ofPlanePartition_bot : ofPlanePartition ⊥ = ⊥ :=
   ext_iff_apply.mpr fun _ _ k ↦ by cases k <;> simp
+
 /-- Support of `ofPlanePartition π` is the image of `π.support` in the $k = 0$ plane. -/
 theorem support_ofPlanePartition (π : PlanePartition) :
     (ofPlanePartition π).support =
@@ -288,6 +324,7 @@ theorem support_ofPlanePartition (π : PlanePartition) :
       not_and]
     intro ⟨u, v⟩ _ heq; change (u, v, 0) = (i, j, k + 1) at heq
     injection heq with _ heq'; injection heq' with _ h3; exact Nat.succ_ne_zero k h3.symm
+
 /-- Embedding a plane partition into `SolidPartition` preserves volume. -/
 @[simp, grind =] theorem volume_ofPlanePartition (π : PlanePartition) :
     (ofPlanePartition π).volume = π.volume := by
@@ -301,29 +338,37 @@ def layer (π : SolidPartition) (k : ℕ) : PlanePartition where
   finite_support :=
     (π.finite_support.image fun p : ℕ × ℕ × ℕ ↦ (p.1, p.2.1)).subset fun ⟨i, j⟩ h ↦
       ⟨(i, j, k), h, rfl⟩
+
 /-- Entries of the $k$-th layer `π.layer k` agree with `π i j k`. -/
 @[simp, grind =] theorem layer_apply (π : SolidPartition) (k i j : ℕ) :
     π.layer k i j = π i j k := rfl
+
 /-- The layer family `k ↦ π.layer k` is antitone in `k`. -/
 theorem antitone_layer (π : SolidPartition) : Antitone π.layer :=
   fun _ _ hk ↦ PlanePartition.le_def.mpr fun _ _ ↦ π.antitone le_rfl le_rfl hk
+
 /-- Every layer of the empty solid partition `⊥` is the empty plane partition `⊥`. -/
 @[simp] theorem layer_bot (k : ℕ) : (⊥ : SolidPartition).layer k = ⊥ :=
   PlanePartition.ext_iff_apply.mpr fun _ _ ↦ rfl
+
 /-- The $0$-th layer of `ofPlanePartition π` recovers `π`. -/
 @[simp, grind =] theorem layer_ofPlanePartition_zero (π : PlanePartition) :
     (ofPlanePartition π).layer 0 = π := PlanePartition.ext_iff_apply.mpr fun _ _ ↦ rfl
+
 /-- Every higher layer `k + 1` of `ofPlanePartition π` is empty. -/
 @[simp, grind =] theorem layer_ofPlanePartition_succ (π : PlanePartition) (k : ℕ) :
     (ofPlanePartition π).layer (k + 1) = ⊥ := PlanePartition.ext_iff_apply.mpr fun _ _ ↦ rfl
+
 /-- If layer $N$ vanishes, then every layer $k \ge N$ vanishes. -/
 theorem layer_eq_bot_of_le {π : SolidPartition} {N k : ℕ} (hN : π.layer N = ⊥) (hk : N ≤ k) :
     π.layer k = ⊥ := le_bot_iff.mp ((π.antitone_layer hk).trans hN.le)
+
 /-- Every layer at height $N \ge |\pi|$ vanishes. -/
 theorem layer_eq_bot_of_volume_le {π : SolidPartition} {N : ℕ} (hvol : π.volume ≤ N) :
     π.layer N = ⊥ :=
   PlanePartition.ext_iff_apply.mpr fun i j ↦
     (fitsInBox_of_volume_le hvol i j N).1 (Or.inr (Or.inr le_rfl))
+
 /-- Layer decomposition of volume: if layer $N$ vanishes, then the volume of $\pi$ is the sum of
 the volumes of its first $N$ plane-partition layers. -/
 theorem volume_eq_sum_layer {π : SolidPartition} {N : ℕ} (hN : π.layer N = ⊥) :
@@ -350,10 +395,12 @@ theorem volume_eq_sum_layer {π : SolidPartition} {N : ℕ} (hN : π.layer N = �
     injection heq with h1 heq'; injection heq' with h2 h3; subst h1 h2 h3; exact ⟨hne, rfl⟩
   rw [hfib, Finset.sum_map, PlanePartition.volume_def]
   exact Finset.sum_congr rfl fun _ _ ↦ rfl
+
 /-- Volume of $\pi$ equals the sum of volumes of its layers `0, ..., π.volume - 1`. -/
 theorem volume_eq_sum_layer_volume (π : SolidPartition) :
     π.volume = ∑ k ∈ Finset.range π.volume, (π.layer k).volume :=
   volume_eq_sum_layer (layer_eq_bot_of_volume_le le_rfl)
+
 /-- Every plane partition of volume $n$ embeds as a solid partition of volume $n$. -/
 theorem natCard_planePartition_le_count (n : ℕ) :
     Nat.card {π : PlanePartition // π.volume = n} ≤ count n := by
@@ -372,12 +419,15 @@ def twoStackPart : SolidPartition :=
         not_false_eq_true, exists_prop, and_true] at h
       rcases h with ⟨rfl, rfl, hk⟩; have : k = 0 ∨ k = 1 := by omega
       rcases this with rfl | rfl <;> simp⟩
+
 /-- Function-level formula for `SolidPartition.twoStackPart`. -/
 theorem twoStackPart_def :
     (twoStackPart : ℕ → ℕ → ℕ → ℕ) = fun i j k ↦ if i = 0 ∧ j = 0 ∧ k ≤ 1 then 1 else 0 := rfl
+
 /-- Entry values of `twoStackPart`. -/
 @[simp, grind =] theorem twoStackPart_apply (i j k : ℕ) :
     twoStackPart i j k = if i = 0 ∧ j = 0 ∧ k ≤ 1 then 1 else 0 := rfl
+
 /-- The two-layer stacked solid partition `twoStackPart` has volume `2`. -/
 @[simp] theorem volume_twoStackPart : twoStackPart.volume = 2 := by
   have hs : twoStackPart.support = {(0, 0, 0), (0, 0, 1)} := by
@@ -387,10 +437,12 @@ theorem twoStackPart_def :
       Finset.mem_singleton, Prod.mk.injEq]
     omega
   rw [volume_def, hs, Finset.sum_pair (by decide)]; rfl
+
 /-- `twoStackPart` does not lie in the range of `ofPlanePartition`. -/
 theorem twoStackPart_not_mem_range_ofPlanePartition :
     twoStackPart ∉ Set.range ofPlanePartition := by
   rintro ⟨_, hπ⟩; have h1 := congrArg (fun σ : SolidPartition ↦ σ 0 0 1) hπ; simp at h1
+
 /-- Existence witness of a volume-$2$ solid partition outside the embedded plane partitions. -/
 theorem exists_volume_two_not_mem_range_ofPlanePartition :
     ∃ π : SolidPartition, π.volume = 2 ∧ π ∉ Set.range ofPlanePartition :=
@@ -402,27 +454,34 @@ section ChainHelpers
 variable {α : Type}
 private def listLe (le : α → α → Bool) : List α → List α → Bool
   | [], _ => true | _ :: _, [] => false | a :: as, b :: bs => le a b && listLe le as bs
+
 private def listSize (size : α → ℕ) : List α → ℕ
   | [] => 0 | a :: as => size a + listSize size as
+
 private def nthDef (d : α) : List α → ℕ → α
   | [], _ => d | a :: _, 0 => a | _ :: as, i + 1 => nthDef d as i
+
 private lemma nthDef_mem (d : α) : ∀ {xs : List α} {i : ℕ}, i < xs.length → nthDef d xs i ∈ xs
   | _ :: _, 0, _ => List.mem_cons_self
   | _ :: _, _ + 1, h => List.mem_cons_of_mem _ (nthDef_mem d (Nat.lt_of_succ_lt_succ h))
+
 private lemma nthDef_eq_of_length_le (d : α) {xs : List α} {i : ℕ} (h : xs.length ≤ i) :
     nthDef d xs i = d := by
   induction xs generalizing i with
   | nil => rfl
   | cons _ _ ih => cases i with | zero => simp at h | succ _ => exact ih (by simp at h; omega)
+
 private lemma listSize_mem_le {size : α → ℕ} :
     ∀ {xs : List α} {a : α}, a ∈ xs → size a ≤ listSize size xs
   | _ :: _, _, h => by
     rcases List.mem_cons.mp h with rfl | hm
     · exact Nat.le_add_right _ _
     · exact (listSize_mem_le hm).trans (Nat.le_add_left _ _)
+
 private lemma listLe_refl {le : α → α → Bool} (hr : ∀ a, le a a = true) :
     ∀ xs : List α, listLe le xs xs = true
   | [] => rfl | a :: as => by simp [listLe, hr a, listLe_refl hr as]
+
 private lemma listLe_trans {le : α → α → Bool}
     (ht : ∀ a b c, le a b = true → le b c = true → le a c = true) :
     ∀ {xs ys zs : List α}, listLe le xs ys = true → listLe le ys zs = true → listLe le xs zs = true
@@ -431,9 +490,11 @@ private lemma listLe_trans {le : α → α → Bool}
   | a :: _, b :: _, c :: _, h₁, h₂ => by
     simp only [listLe, Bool.and_eq_true] at h₁ h₂ ⊢
     exact ⟨ht a b c h₁.1 h₂.1, listLe_trans ht h₁.2 h₂.2⟩
+
 private lemma listLe_nil_eq_true {le : α → α → Bool} {xs : List α}
     (h : listLe le xs [] = true) : xs = [] := by
   cases xs with | nil => rfl | cons _ _ => simp [listLe] at h
+
 private lemma listSize_le_of_listLe {size : α → ℕ} {le : α → α → Bool}
     (hle : ∀ a b, le a b = true → size a ≤ size b) :
     ∀ {xs ys : List α}, listLe le xs ys = true → listSize size xs ≤ listSize size ys
@@ -441,6 +502,7 @@ private lemma listSize_le_of_listLe {size : α → ℕ} {le : α → α → Bool
   | a :: _, b :: _, h => by
     simp only [listLe, Bool.and_eq_true] at h
     exact Nat.add_le_add (hle a b h.1) (listSize_le_of_listLe hle h.2)
+
 private lemma listSize_eq_sum_range {size : α → ℕ} {d : α} (hd : size d = 0)
     {xs : List α} {M : ℕ} (h : xs.length ≤ M) :
     listSize size xs = ∑ i ∈ Finset.range M, size (nthDef d xs i) := by
@@ -452,12 +514,15 @@ private lemma listSize_eq_sum_range {size : α → ℕ} {d : α} (hd : size d = 
     | succ M =>
       rw [Finset.sum_range_succ']
       simp only [listSize, nthDef, ← ih (by simp at h; omega), Nat.add_comm]
+
 private def IsChain (valid : α → Prop) (le : α → α → Bool) : Option α → List α → Prop
   | _, [] => True
   | b, a :: as => valid a ∧ (∀ u, b = some u → le a u = true) ∧ IsChain valid le (some a) as
+
 private lemma isChain_none {valid : α → Prop} {le : α → α → Bool} {b : Option α} {xs : List α}
     (h : IsChain valid le b xs) : IsChain valid le none xs := by
   cases xs with | nil => trivial | cons _ _ => exact ⟨h.1, (fun _ hu ↦ by cases hu), h.2.2⟩
+
 private lemma length_le_listSize {valid : α → Prop} {size : α → ℕ} {le : α → α → Bool}
     (hpos : ∀ a, valid a → 1 ≤ size a) :
     ∀ {xs : List α}, IsChain valid le none xs → xs.length ≤ listSize size xs
@@ -465,6 +530,7 @@ private lemma length_le_listSize {valid : α → Prop} {size : α → ℕ} {le :
   | a :: _, hc => by
     have := hpos a hc.1; have := length_le_listSize hpos (isChain_none hc.2.2)
     simp only [List.length_cons, listSize]; omega
+
 private lemma valid_of_mem_isChain {valid : α → Prop} {le : α → α → Bool} :
     ∀ {xs : List α}, IsChain valid le none xs → ∀ a ∈ xs, valid a
   | [], _, _, h => by simp at h
@@ -472,6 +538,7 @@ private lemma valid_of_mem_isChain {valid : α → Prop} {le : α → α → Boo
     rcases List.mem_cons.mp h with rfl | hm
     · exact hc.1
     · exact valid_of_mem_isChain (isChain_none hc.2.2) _ hm
+
 private lemma isChain_nthDef_list {β : Type} {v : β → Prop} {l : β → β → Bool}
     {valid : List β → Prop} {le : List β → List β → Bool}
     (hv : ∀ a, valid a → IsChain v l none a) {xs : List (List β)}
@@ -479,6 +546,7 @@ private lemma isChain_nthDef_list {β : Type} {v : β → Prop} {l : β → β �
   by_cases hi : i < xs.length
   · exact hv _ (valid_of_mem_isChain hc _ (nthDef_mem [] hi))
   · rw [nthDef_eq_of_length_le [] (Nat.le_of_not_lt hi)]; trivial
+
 private lemma listLe_iff_nthDef {d : α} {valid : α → Prop} {le : α → α → Bool}
     (hdL : ∀ a, le d a = true) (hdR : ∀ a, valid a → le a d = false) :
     ∀ {xs ys : List α}, IsChain valid le none xs →
@@ -491,6 +559,7 @@ private lemma listLe_iff_nthDef {d : α} {valid : α → Prop} {le : α → α �
     simp only [listLe, Bool.and_eq_true, listLe_iff_nthDef hdL hdR (isChain_none hc.2.2)]
     exact ⟨fun ⟨h1, h2⟩ i ↦ by cases i with | zero => exact h1 | succ i => exact h2 i,
       fun h ↦ ⟨h 0, fun i ↦ h (i + 1)⟩⟩
+
 private lemma nthDef_le_of_chain_some {d : α} {valid : α → Prop} {le : α → α → Bool}
     (hdL : ∀ a, le d a = true) (ht : ∀ a b c, le a b = true → le b c = true → le a c = true) :
     ∀ {u : α} {xs : List α}, IsChain valid le (some u) xs → ∀ i, le (nthDef d xs i) u = true
@@ -500,6 +569,7 @@ private lemma nthDef_le_of_chain_some {d : α} {valid : α → Prop} {le : α �
     cases i with
     | zero => exact hau
     | succ i => exact ht _ a u (nthDef_le_of_chain_some hdL ht hc.2.2 i) hau
+
 private lemma antitone_nthDef {d : α} {valid : α → Prop} {le : α → α → Bool}
     (hr : ∀ a, le a a = true) (hdL : ∀ a, le d a = true)
     (ht : ∀ a b c, le a b = true → le b c = true → le a c = true) :
@@ -509,6 +579,7 @@ private lemma antitone_nthDef {d : α} {valid : α → Prop} {le : α → α →
   | _ :: _, hc, 0, i₂ + 1, _ => nthDef_le_of_chain_some hdL ht hc.2.2 i₂
   | _ :: _, hc, _ + 1, _ + 1, h =>
     antitone_nthDef hr hdL ht (isChain_none hc.2.2) (Nat.le_of_succ_le_succ h)
+
 private lemma eq_of_nthDef_eq {d : α} {valid : α → Prop} {le : α → α → Bool}
     (hne : ∀ a, valid a → a ≠ d) :
     ∀ {xs ys : List α}, IsChain valid le none xs → IsChain valid le none ys →
@@ -520,6 +591,7 @@ private lemma eq_of_nthDef_eq {d : α} {valid : α → Prop} {le : α → α →
 
 private def mkList [DecidableEq α] (d : α) (f : ℕ → α) : ℕ → List α
   | 0 => [] | n + 1 => if f 0 = d then [] else f 0 :: mkList d (fun i ↦ f (i + 1)) n
+
 private lemma nthDef_mkList [DecidableEq α] {d : α} {n : ℕ} {f : ℕ → α}
     (hdown : ∀ {i₁ i₂}, i₁ ≤ i₂ → f i₁ = d → f i₂ = d) (hn : f n = d) (i : ℕ) :
     nthDef d (mkList d f n) i = f i := by
@@ -532,6 +604,7 @@ private lemma nthDef_mkList [DecidableEq α] {d : α} {n : ℕ} {f : ℕ → α}
       cases i with
       | zero => rfl
       | succ i => exact ih (fun h ↦ hdown (Nat.add_le_add_right h 1)) hn i
+
 private lemma isChain_mkList [DecidableEq α] {d : α} {valid : α → Prop} {le : α → α → Bool}
     {n : ℕ} {f : ℕ → α} {b : Option α} (hv : ∀ i, f i ≠ d → valid (f i))
     (hant : ∀ {i₁ i₂}, i₁ ≤ i₂ → le (f i₂) (f i₁) = true)
@@ -546,6 +619,7 @@ private lemma isChain_mkList [DecidableEq α] {d : α} {valid : α → Prop} {le
       exact ⟨hv 0 h0, fun u hu ↦ hb u hu h0,
         ih (fun i ↦ hv (i + 1)) (fun h ↦ hant (Nat.add_le_add_right h 1))
           (fun _ hu _ ↦ by cases hu; exact hant (Nat.zero_le 1))⟩
+
 private lemma mkList_chain_spec [DecidableEq α] {valid : α → Prop} {size : α → ℕ}
     {le : α → α → Bool} {N : ℕ} {f : ℕ → List α} (hpos : ∀ a, valid a → 0 < size a)
     (hch : ∀ i, IsChain valid le none (f i))
@@ -570,10 +644,13 @@ private def enumChainsAux (size : α → ℕ) (genAll : ℕ → List α)
       ((genAll (k + 1)).filter fun a ↦
         match b with | none => true | some u => le a u).flatMap fun a ↦
           (enumChainsAux size genAll le fuel (some a) (n - k)).map (a :: ·)
+
 private def sumMap (f : α → ℕ) : List α → ℕ
   | [] => 0 | a :: as => f a + sumMap f as
+
 private def countRange (f : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0 | n + 1 => countRange f n + f n
+
 private def countChainsAux (size : α → ℕ) (genAll : ℕ → List α)
     (le : α → α → Bool) : ℕ → Option α → ℕ → ℕ
   | _, _, 0 => 1 | 0, _, _ + 1 => 0
@@ -583,16 +660,19 @@ private def countChainsAux (size : α → ℕ) (genAll : ℕ → List α)
       | none => countChainsAux size genAll le fuel (some a) (n - k)
       | some u => if le a u then countChainsAux size genAll le fuel (some a) (n - k) else 0)
       (genAll (k + 1))) cap
+
 private lemma length_flatMap_filter {β : Type} (p : α → Bool) (f : α → List β) :
     ∀ xs : List α,
       ((xs.filter p).flatMap f).length = sumMap (fun a ↦ if p a then (f a).length else 0) xs
   | [] => rfl | a :: as => by cases hp : p a <;> simp [hp, sumMap, length_flatMap_filter p f as]
+
 private lemma length_flatMap_range (f : ℕ → List α) :
     ∀ n : ℕ, ((List.range n).flatMap f).length = countRange (fun k ↦ (f k).length) n
   | 0 => rfl
   | n + 1 => by
     rw [List.range_succ, List.flatMap_append, List.length_append, List.flatMap_singleton,
       countRange, length_flatMap_range f n]
+
 private lemma length_enumChainsAux (size : α → ℕ) (genAll : ℕ → List α) (le : α → α → Bool) :
     ∀ (fuel : ℕ) (b : Option α) (n : ℕ),
       (enumChainsAux size genAll le fuel b n).length = countChainsAux size genAll le fuel b n
@@ -608,6 +688,7 @@ private lemma length_enumChainsAux (size : α → ℕ) (genAll : ℕ → List α
     | some u =>
       refine congrArg (fun g ↦ sumMap g (genAll (k + 1))) (funext fun a ↦ ?_)
       cases hle : le a u <;> simp [length_enumChainsAux size genAll le fuel (some a) (n - k)]
+
 private lemma mem_enumChainsAux_iff {valid : α → Prop} {size : α → ℕ} {genAll : ℕ → List α}
     {le : α → α → Bool} (hpos : ∀ a, valid a → 0 < size a)
     (hsize : ∀ a b, le a b = true → size a ≤ size b)
@@ -651,6 +732,7 @@ private lemma mem_enumChainsAux_iff {valid : α → Prop} {size : α → ℕ} {g
           have hsu := hsize a u (hbu u rfl)
           exact ⟨k, lt_min (by omega) (by omega), a,
             ⟨(hgen (k + 1) (Nat.succ_pos k) a).mpr ⟨hva, hk1.symm⟩, hbu u rfl⟩, as, has, rfl⟩
+
 private lemma nodup_enumChainsAux {valid : α → Prop} {size : α → ℕ} {genAll : ℕ → List α}
     {le : α → α → Bool} (hgen : ∀ s ≥ 1, ∀ a, a ∈ genAll s ↔ valid a ∧ size a = s)
     (hnodup : ∀ s ≥ 1, (genAll s).Nodup) :
@@ -677,68 +759,98 @@ end ChainHelpers
 /-! #### Instantiating rows, planes, and solids; bijection with `SolidPartition` -/
 
 private def gen0 (s : ℕ) : List ℕ := if s = 0 then [] else [s]
+
 private abbrev size0 (x : ℕ) : ℕ := x
+
 private abbrev rowSize : List ℕ → ℕ := listSize size0
+
 private abbrev rowLe : List ℕ → List ℕ → Bool := listLe Nat.ble
+
 private def enumRows (n : ℕ) : List (List ℕ) := enumChainsAux size0 gen0 Nat.ble n none n
+
 private abbrev validRow (r : List ℕ) : Prop := IsChain (0 < ·) Nat.ble none r ∧ 0 < rowSize r
+
 private abbrev planeSize : List (List ℕ) → ℕ := listSize rowSize
+
 private abbrev planeLe : List (List ℕ) → List (List ℕ) → Bool := listLe rowLe
+
 private def enumPlanes (n : ℕ) : List (List (List ℕ)) :=
   enumChainsAux rowSize enumRows rowLe n none n
+
 private abbrev validPlane (p : List (List ℕ)) : Prop :=
   IsChain validRow rowLe none p ∧ 0 < planeSize p
+
 private abbrev solidSize : List (List (List ℕ)) → ℕ := listSize planeSize
+
 private def enumSolids (n : ℕ) : List (List (List (List ℕ))) :=
   enumChainsAux planeSize enumPlanes planeLe n none n
+
 private def countSolids (n : ℕ) : ℕ := countChainsAux planeSize enumPlanes planeLe n none n
+
 private abbrev IsCanonSolid (s : List (List (List ℕ))) : Prop := IsChain validPlane planeLe none s
 
 private lemma ble_trans (a b c : ℕ) (h₁ : Nat.ble a b = true) (h₂ : Nat.ble b c = true) :
     Nat.ble a c = true := Nat.ble_eq.mpr ((Nat.ble_eq.mp h₁).trans (Nat.ble_eq.mp h₂))
+
 private lemma ble_zero_false {a : ℕ} (ha : 0 < a) : Nat.ble a 0 = false := by
   cases a with | zero => exact absurd ha (Nat.lt_irrefl 0) | succ _ => rfl
+
 private lemma rowLe_refl (r : List ℕ) : rowLe r r = true :=
   listLe_refl (fun _ ↦ Nat.ble_eq.mpr le_rfl) r
+
 private lemma rowLe_trans (r₁ r₂ r₃ : List ℕ) (h₁ : rowLe r₁ r₂ = true)
     (h₂ : rowLe r₂ r₃ = true) : rowLe r₁ r₃ = true := listLe_trans ble_trans h₁ h₂
+
 private lemma rowLe_size (r₁ r₂ : List ℕ) (h : rowLe r₁ r₂ = true) : rowSize r₁ ≤ rowSize r₂ :=
   listSize_le_of_listLe (fun _ _ hab ↦ Nat.ble_eq.mp hab) h
+
 private lemma planeLe_refl (p : List (List ℕ)) : planeLe p p = true := listLe_refl rowLe_refl p
+
 private lemma planeLe_trans (p₁ p₂ p₃ : List (List ℕ)) (h₁ : planeLe p₁ p₂ = true)
     (h₂ : planeLe p₂ p₃ = true) : planeLe p₁ p₃ = true := listLe_trans rowLe_trans h₁ h₂
+
 private lemma planeLe_size (p₁ p₂ : List (List ℕ)) (h : planeLe p₁ p₂ = true) :
     planeSize p₁ ≤ planeSize p₂ := listSize_le_of_listLe rowLe_size h
+
 private lemma rowLe_nil_false {r : List ℕ} (h : validRow r) : rowLe r [] = false := by
   cases r with | nil => exact absurd h.2 (by decide) | cons _ _ => rfl
+
 private lemma row_ne_nil {r : List ℕ} (h : validRow r) : r ≠ [] := by
   rintro rfl; exact absurd h.2 (by decide)
+
 private lemma plane_ne_nil {p : List (List ℕ)} (h : validPlane p) : p ≠ [] := by
   rintro rfl; exact absurd h.2 (by decide)
+
 private lemma mem_gen0_iff {s : ℕ} (hs : s ≥ 1) (a : ℕ) : a ∈ gen0 s ↔ 0 < a ∧ size0 a = s := by
   have hs0 : s ≠ 0 := by omega
   simp only [gen0, hs0, ↓reduceIte, List.mem_singleton, size0]; omega
+
 private lemma mem_enumRows_valid_iff {s : ℕ} (hs : s ≥ 1) (r : List ℕ) :
     r ∈ enumRows s ↔ validRow r ∧ rowSize r = s := by
   rw [enumRows, mem_enumChainsAux_iff (fun _ h ↦ h) (fun _ _ h ↦ Nat.ble_eq.mp h)
     (fun _ h a ↦ mem_gen0_iff h a) le_rfl]
   exact ⟨fun ⟨hc, hsz⟩ ↦ ⟨⟨hc, Nat.lt_of_lt_of_eq (Nat.pos_of_ne_zero (by omega)) hsz.symm⟩, hsz⟩,
     fun ⟨⟨hc, _⟩, hsz⟩ ↦ ⟨hc, hsz⟩⟩
+
 private lemma nodup_enumRows (n : ℕ) : (enumRows n).Nodup :=
   nodup_enumChainsAux (fun _ hs a ↦ mem_gen0_iff hs a)
     (fun s hs ↦ by simp [gen0, show s ≠ 0 by omega]) le_rfl
+
 private lemma mem_enumPlanes_valid_iff {s : ℕ} (hs : s ≥ 1) (p : List (List ℕ)) :
     p ∈ enumPlanes s ↔ validPlane p ∧ planeSize p = s := by
   rw [enumPlanes, mem_enumChainsAux_iff (fun _ h ↦ h.2) rowLe_size
     (fun _ h r ↦ mem_enumRows_valid_iff h r) le_rfl]
   exact ⟨fun ⟨hc, hsz⟩ ↦ ⟨⟨hc, Nat.lt_of_lt_of_eq (Nat.pos_of_ne_zero (by omega)) hsz.symm⟩, hsz⟩,
     fun ⟨⟨hc, _⟩, hsz⟩ ↦ ⟨hc, hsz⟩⟩
+
 private lemma nodup_enumPlanes (n : ℕ) : (enumPlanes n).Nodup :=
   nodup_enumChainsAux (fun _ hs r ↦ mem_enumRows_valid_iff hs r) (fun s _ ↦ nodup_enumRows s) le_rfl
+
 private lemma mem_enumSolids_iff (n : ℕ) (s : List (List (List ℕ))) :
     s ∈ enumSolids n ↔ IsCanonSolid s ∧ solidSize s = n :=
   mem_enumChainsAux_iff (fun _ h ↦ h.2) planeLe_size
     (fun _ hs p ↦ mem_enumPlanes_valid_iff hs p) le_rfl
+
 private lemma nodup_enumSolids (n : ℕ) : (enumSolids n).Nodup :=
   nodup_enumChainsAux (fun _ hs p ↦ mem_enumPlanes_valid_iff hs p)
     (fun s _ ↦ nodup_enumPlanes s) le_rfl
@@ -768,6 +880,7 @@ private lemma plane_len_le {s : List (List (List ℕ))} (hc : IsCanonSolid s) (k
   · exact (length_le_listSize (fun _ h ↦ h.2)
       (valid_of_mem_isChain hc _ (nthDef_mem [] hk)).1).trans (listSize_mem_le (nthDef_mem [] hk))
   · rw [nthDef_eq_of_length_le [] (Nat.le_of_not_lt hk)]; exact Nat.zero_le _
+
 private lemma row_len_le {s : List (List (List ℕ))} (hc : IsCanonSolid s) (k i : ℕ) :
     (nthDef [] (nthDef [] s k) i).length ≤ solidSize s := by
   by_cases hk : k < s.length
@@ -912,25 +1025,34 @@ private lemma count_eq_countSolids (n : ℕ) : count n = countSolids n := by
 
 /-- There is $1$ solid partition of volume $0$. -/
 @[simp] theorem count_zero : count 0 = 1 := by rw [count_eq_countSolids]; rfl
+
 /-- There is $1$ solid partition of volume $1$. -/
 @[simp] theorem count_one : count 1 = 1 := by rw [count_eq_countSolids]; rfl
+
 /-- There are $4$ solid partitions of volume $2$. -/
 @[simp] theorem count_two : count 2 = 4 := by rw [count_eq_countSolids]; rfl
+
 /-- There are $10$ solid partitions of volume $3$. -/
 @[simp] theorem count_three : count 3 = 10 := by rw [count_eq_countSolids]; rfl
+
 /-- There are $26$ solid partitions of volume $4$. -/
 @[simp] theorem count_four : count 4 = 26 := by rw [count_eq_countSolids]; rfl
+
 /-- There are $59$ solid partitions of volume $5$. -/
 @[simp] theorem count_five : count 5 = 59 := by rw [count_eq_countSolids]; rfl
+
 /-- There are $140$ solid partitions of volume $6$. -/
 @[simp] theorem count_six : count 6 = 140 := by rw [count_eq_countSolids]; rfl
+
 /-- Exact solid partition counts for $0 \le n \le 6$: $1, 1, 4, 10, 26, 59, 140$. -/
 theorem count_fin_seven (i : Fin 7) : count i.val = ![1, 1, 4, 10, 26, 59, 140] i := by
   fin_cases i <;> simp
+
 /-- At volume $2$, solid partitions strictly outnumber plane partitions ($4 \neq 3$). -/
 theorem count_two_ne_natCard_planePartition_two :
     count 2 ≠ Nat.card {π : PlanePartition // π.volume = 2} := by
   rw [count_two, PlanePartition.natCard_volume_two]; omega
+
 /-- At volume $2$, there are strictly fewer plane partitions ($3$) than solid partitions ($4$). -/
 theorem natCard_planePartition_two_lt_count_two :
     Nat.card {π : PlanePartition // π.volume = 2} < count 2 := by

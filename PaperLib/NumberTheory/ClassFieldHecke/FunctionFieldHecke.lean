@@ -164,6 +164,7 @@ lemma placeAbs_def (w : Place Fq K) (x : K) :
       if x = 0 then 0 else (Nat.card Fq : ℝ) ^ (-((w.degree : ℤ) * w.ord x)) := rfl
 
 @[simp, grind =] lemma placeAbs_zero (w : Place Fq K) : placeAbs Fq w 0 = 0 := ite_eq_left rfl
+
 @[simp, grind =] lemma placeAbs_one (w : Place Fq K) : placeAbs Fq w 1 = 1 := by
   rw [placeAbs_def, ite_eq_right one_ne_zero, w.ord_one, mul_zero, neg_zero, zpow_zero]
 

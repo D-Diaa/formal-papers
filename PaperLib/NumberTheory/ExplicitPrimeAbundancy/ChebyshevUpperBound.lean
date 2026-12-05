@@ -603,58 +603,92 @@ private lemma checkCertInterval_sound (c : CertInterval) (hchk : checkCertInterv
 
 private def cInt0 : CertInterval :=
   ⟨  10048,   10500, 2075,   75,   5000,  8519, 2309, 5012,  6806, 51761⟩
+
 private def cInt1 : CertInterval :=
   ⟨  10500,   11300, 2097,   75,   5000,  8519, 2353, 5012,  6806, 46749⟩
+
 private def cInt2 : CertInterval :=
   ⟨  11300,   14100, 2183,   75,   5000,  8519, 2426, 5012,  6806, 40281⟩
+
 private def cInt3 : CertInterval :=
   ⟨  14100,   21000, 2438,   75,   5000,  8519, 2648, 5012,  6806, 30379⟩
+
 private def cInt4 : CertInterval :=
   ⟨  21000,   31500, 2887,   75,   3000,  8008, 3046, 5012, 30667, 26775⟩
+
 private def cInt5 : CertInterval :=
   ⟨  31500,   47000, 3333,   80,   3000,  8008, 3451, 5077, 30667, 25801⟩
+
 private def cInt6 : CertInterval :=
   ⟨  47000,   70500, 3764,   80,   3000,  8008, 3852, 5077, 30667, 24596⟩
+
 private def cInt7 : CertInterval :=
   ⟨  70500,  105000, 4193,   90,   3000,  8008, 4257, 5194, 30667, 22779⟩
+
 private def cInt8 : CertInterval :=
   ⟨ 105000,  157000, 4608,  100,   3000,  8008, 4655, 5300, 30667, 20442⟩
+
 private def cInt9 : CertInterval :=
   ⟨ 157000,  204000, 5023,  120,   3000,  8008, 5058, 5482, 30667, 17478⟩
+
 private def cInt10 : CertInterval :=
   ⟨ 204000,  255000, 5291,  140,   3000,  8008, 5320, 5636, 30667, 15318⟩
+
 private def cInt11 : CertInterval :=
   ⟨ 255000,  306000, 5519,  140,   5000,  8519, 5543, 5636,  6806, 13377⟩
+
 private def cInt12 : CertInterval :=
   ⟨ 306000,  367000, 5704,  170,   5000,  8519, 5725, 5830,  6806, 11491⟩
+
 private def cInt13 : CertInterval :=
   ⟨ 367000,  458000, 5889,  200,   5000,  8519, 5907, 5993,  6806,  9804⟩
+
 private def cInt14 : CertInterval :=
   ⟨ 458000,  595000, 6113,  250,   8000,  8989, 6128, 6216,  1723,  7824⟩
+
 private def cInt15 : CertInterval :=
   ⟨ 595000,  833000, 6377,  400,  14000,  9548, 6390, 6686,   339,  5926⟩
+
 private def cInt16 : CertInterval :=
   ⟨ 833000, 1249000, 6716,  500,  25000, 10128, 6727, 6909,    63,  3587⟩
+
 private def cInt17 : CertInterval :=
   ⟨1249000, 1800000, 7124, 1500,  50000, 10822, 7132, 8008,     9,  1705⟩
 
 private lemma chk0 : checkCertInterval cInt0 = true := by decide
+
 private lemma chk1 : checkCertInterval cInt1 = true := by decide
+
 private lemma chk2 : checkCertInterval cInt2 = true := by decide
+
 private lemma chk3 : checkCertInterval cInt3 = true := by decide
+
 private lemma chk4 : checkCertInterval cInt4 = true := by decide
+
 private lemma chk5 : checkCertInterval cInt5 = true := by decide
+
 private lemma chk6 : checkCertInterval cInt6 = true := by decide
+
 private lemma chk7 : checkCertInterval cInt7 = true := by decide
+
 private lemma chk8 : checkCertInterval cInt8 = true := by decide
+
 private lemma chk9 : checkCertInterval cInt9 = true := by decide
+
 private lemma chk10 : checkCertInterval cInt10 = true := by decide
+
 private lemma chk11 : checkCertInterval cInt11 = true := by decide
+
 private lemma chk12 : checkCertInterval cInt12 = true := by decide
+
 private lemma chk13 : checkCertInterval cInt13 = true := by decide
+
 private lemma chk14 : checkCertInterval cInt14 = true := by decide
+
 private lemma chk15 : checkCertInterval cInt15 = true := by decide
+
 private lemma chk16 : checkCertInterval cInt16 = true := by decide
+
 private lemma chk17 : checkCertInterval cInt17 = true := by decide
 
 private def certIntervals : List CertInterval :=

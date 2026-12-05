@@ -931,6 +931,7 @@ end FractionalGmaOrders
 section ConcreteProducersAndSharpness
 
 local instance instFactPrimeTwoBridge : Fact (Nat.Prime 2) := ⟨by decide⟩
+
 local instance instFactPrimeThreeBridge : Fact (Nat.Prime 3) := ⟨by decide⟩
 
 /-- **Producer 1 (`p = 2`) for Fractional GMA Orders and Non-Integral Scaling Sharpness**:

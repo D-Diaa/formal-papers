@@ -120,7 +120,9 @@ instance instInhabited : Inhabited (GalileanGroup E) := ⟨1⟩
 theorem one_def : (1 : GalileanGroup E) = ⟨0, 0, 0⟩ := rfl
 
 @[simp, grind =] theorem one_t : (1 : GalileanGroup E).t = 0 := rfl
+
 @[simp, grind =] theorem one_x : (1 : GalileanGroup E).x = 0 := rfl
+
 @[simp, grind =] theorem one_v : (1 : GalileanGroup E).v = 0 := rfl
 
 end OneStructure
@@ -144,12 +146,16 @@ theorem mul_def (z₁ z₂ : GalileanGroup E) :
 theorem inv_def (z : GalileanGroup E) : z⁻¹ = ⟨-z.t, z.t • z.v - z.x, -z.v⟩ := rfl
 
 @[simp, grind =] theorem mul_t (z₁ z₂ : GalileanGroup E) : (z₁ * z₂).t = z₁.t + z₂.t := rfl
+
 @[simp, grind =]
 theorem mul_x (z₁ z₂ : GalileanGroup E) : (z₁ * z₂).x = z₁.x + z₂.x + z₂.t • z₁.v := rfl
+
 @[simp, grind =] theorem mul_v (z₁ z₂ : GalileanGroup E) : (z₁ * z₂).v = z₁.v + z₂.v := rfl
 
 @[simp, grind =] theorem inv_t (z : GalileanGroup E) : z⁻¹.t = -z.t := rfl
+
 @[simp, grind =] theorem inv_x (z : GalileanGroup E) : z⁻¹.x = z.t • z.v - z.x := rfl
+
 @[simp, grind =] theorem inv_v (z : GalileanGroup E) : z⁻¹.v = -z.v := rfl
 
 /-- Non-abelian Galilean group structure on `GalileanGroup E`. -/
@@ -348,7 +354,9 @@ theorem expZ_def (h : E) (τ : ℝ) (z : GalileanGroup E) :
     expZ h τ z = ⟨z.t, z.x, z.v + τ • h⟩ := rfl
 
 @[simp, grind =] theorem expZ_t (h : E) (τ : ℝ) (z : GalileanGroup E) : (expZ h τ z).t = z.t := rfl
+
 @[simp, grind =] theorem expZ_x (h : E) (τ : ℝ) (z : GalileanGroup E) : (expZ h τ z).x = z.x := rfl
+
 @[simp, grind =]
 theorem expZ_v (h : E) (τ : ℝ) (z : GalileanGroup E) : (expZ h τ z).v = z.v + τ • h := rfl
 
@@ -361,8 +369,10 @@ theorem expY_def (τ : ℝ) (z : GalileanGroup E) :
     expY τ z = ⟨z.t + τ, z.x + τ • z.v, z.v⟩ := rfl
 
 @[simp, grind =] theorem expY_t (τ : ℝ) (z : GalileanGroup E) : (expY τ z).t = z.t + τ := rfl
+
 @[simp, grind =]
 theorem expY_x (τ : ℝ) (z : GalileanGroup E) : (expY τ z).x = z.x + τ • z.v := rfl
+
 @[simp, grind =] theorem expY_v (τ : ℝ) (z : GalileanGroup E) : (expY τ z).v = z.v := rfl
 
 /-- Right-translation representation `expZ h τ z = z * ⟨0, 0, τ • h⟩`. -/
@@ -1011,14 +1021,17 @@ theorem inv_def (z : KolmogorovGroup B) :
     z⁻¹ = ⟨-z.t, -((NormedSpace.exp ((-z.t) • B)) z.ξ)⟩ := rfl
 
 @[simp, grind =] theorem one_t : (1 : KolmogorovGroup B).t = 0 := rfl
+
 @[simp, grind =] theorem one_ξ : (1 : KolmogorovGroup B).ξ = 0 := rfl
 
 @[simp, grind =] theorem mul_t (z₁ z₂ : KolmogorovGroup B) : (z₁ * z₂).t = z₁.t + z₂.t := rfl
+
 @[simp, grind =]
 theorem mul_ξ (z₁ z₂ : KolmogorovGroup B) :
     (z₁ * z₂).ξ = z₂.ξ + (NormedSpace.exp (z₂.t • B)) z₁.ξ := rfl
 
 @[simp, grind =] theorem inv_t (z : KolmogorovGroup B) : z⁻¹.t = -z.t := rfl
+
 @[simp, grind =]
 theorem inv_ξ (z : KolmogorovGroup B) :
     z⁻¹.ξ = -((NormedSpace.exp ((-z.t) • B)) z.ξ) := rfl
@@ -1063,6 +1076,7 @@ theorem expYB_def (τ : ℝ) (z : KolmogorovGroup B) :
     expYB τ z = ⟨z.t + τ, (NormedSpace.exp (τ • B)) z.ξ⟩ := rfl
 
 @[simp, grind =] theorem expYB_t (τ : ℝ) (z : KolmogorovGroup B) : (expYB τ z).t = z.t + τ := rfl
+
 @[simp, grind =]
 theorem expYB_ξ (τ : ℝ) (z : KolmogorovGroup B) :
     (expYB τ z).ξ = (NormedSpace.exp (τ • B)) z.ξ := rfl

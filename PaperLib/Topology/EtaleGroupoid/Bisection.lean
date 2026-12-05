@@ -61,17 +61,25 @@ section Quiver
 variable {X : Type*} [Quiver X]
 /-- Source-restricted arrow subset $\Xi_M = d^{-1}(M)$ for $M \subseteq X$. -/
 def sourceSet (M : Set X) : Set (Quiver.Total X) := Quiver.Total.left ⁻¹' M
+
 theorem sourceSet_def (M : Set X) : sourceSet M = Quiver.Total.left ⁻¹' M := rfl
+
 @[simp, grind =] theorem mem_sourceSet_iff {M : Set X} {ξ : Quiver.Total X} :
     ξ ∈ sourceSet M ↔ ξ.left ∈ M := Iff.rfl
+
 /-- Target-restricted arrow subset $\Xi^N = r^{-1}(N)$ for $N \subseteq X$. -/
 def targetSet (N : Set X) : Set (Quiver.Total X) := Quiver.Total.right ⁻¹' N
+
 theorem targetSet_def (N : Set X) : targetSet N = Quiver.Total.right ⁻¹' N := rfl
+
 @[simp, grind =] theorem mem_targetSet_iff {N : Set X} {ξ : Quiver.Total X} :
     ξ ∈ targetSet N ↔ ξ.right ∈ N := Iff.rfl
+
 /-- Two-sided reduction subset $\Xi_M^N = \Xi_M \cap \Xi^N$ of total arrows from $M$ into $N$. -/
 def reductionSet (M N : Set X) : Set (Quiver.Total X) := sourceSet M ∩ targetSet N
+
 theorem reductionSet_def (M N : Set X) : reductionSet M N = sourceSet M ∩ targetSet N := rfl
+
 @[simp, grind =] theorem mem_reductionSet_iff {M N : Set X} {ξ : Quiver.Total X} :
     ξ ∈ reductionSet M N ↔ ξ.left ∈ M ∧ ξ.right ∈ N := Iff.rfl
 end Quiver
@@ -80,35 +88,48 @@ section Category
 variable {X : Type*} [Category X]
 /-- Identity total arrow $\langle x, x, \mathbb{1}_x \rangle \in \mathrm{Total}(X)$ at $x \in X$. -/
 def unit (x : X) : Quiver.Total X := ⟨x, x, 𝟙 x⟩
+
 theorem unit_def (x : X) : unit x = ⟨x, x, 𝟙 x⟩ := rfl
+
 @[simp, grind =] theorem unit_left (x : X) : (unit x).left = x := rfl
+
 @[simp, grind =] theorem unit_right (x : X) : (unit x).right = x := rfl
+
 @[simp, grind =] theorem unit_hom (x : X) : (unit x).hom = 𝟙 x := rfl
+
 /-- The unit section `Quiver.Total.unit` is injective on objects. -/
 theorem unit_injective : Function.Injective (unit (X := X)) :=
   fun _ _ h ↦ congrArg Quiver.Total.left h
+
 @[simp, grind =] theorem unit_inj {x y : X} : unit x = unit y ↔ x = y := unit_injective.eq_iff
 
 /-- Geometric left-action product $\xi \eta = \eta \mathbin{\gg} \xi$ for $d(\xi) = r(\eta)$. -/
 def geomComp {ξ η : Quiver.Total X} (h : ξ.left = η.right) : Quiver.Total X := η.comp ξ h.symm
+
 theorem geomComp_def {ξ η : Quiver.Total X} (h : ξ.left = η.right) :
     geomComp h = η.comp ξ h.symm := rfl
+
 @[simp, grind =] theorem geomComp_left {ξ η : Quiver.Total X} (h : ξ.left = η.right) :
     (geomComp h).left = η.left := Quiver.Total.comp_left η ξ h.symm
+
 @[simp, grind =] theorem geomComp_right {ξ η : Quiver.Total X} (h : ξ.left = η.right) :
     (geomComp h).right = ξ.right := Quiver.Total.comp_right η ξ h.symm
+
 /-- Geometric composition depends only on the two total arrows, not on the proof. -/
 theorem geomComp_congr {ξ ξ' η η' : Quiver.Total X} (hξ : ξ = ξ') (hη : η = η')
     (h : ξ.left = η.right) (h' : ξ'.left = η'.right) : geomComp h = geomComp h' := by
   subst hξ hη; rfl
+
 @[simp, grind =] theorem geomComp_unit_right (ξ : Quiver.Total X) {x : X}
     (h : ξ.left = (unit x).right) : geomComp h = ξ := by
   rcases ξ with ⟨a, b, f⟩; dsimp only [unit_right] at h; subst h
   simp [geomComp_def, Quiver.Total.comp_def, unit_def]
+
 @[simp, grind =] theorem unit_geomComp_left (ξ : Quiver.Total X) {y : X}
     (h : (unit y).left = ξ.right) : geomComp h = ξ := by
   rcases ξ with ⟨a, b, f⟩; dsimp only [unit_left] at h; subst h
   simp [geomComp_def, Quiver.Total.comp_def, unit_def]
+
 /-- Associativity $(\xi \eta) \zeta = \xi (\eta \zeta)$ of the geometric product. -/
 theorem geomComp_assoc {ξ η ζ : Quiver.Total X} (hξη : ξ.left = η.right)
     (hηζ : η.left = ζ.right) :
@@ -120,10 +141,13 @@ theorem geomComp_assoc {ξ η ζ : Quiver.Total X} (hξη : ξ.left = η.right)
 /-- Setwise geometric product $\mathsf{A}\mathsf{B}$ of subsets of `Quiver.Total X`. -/
 def setMul (A B : Set (Quiver.Total X)) : Set (Quiver.Total X) :=
   {ζ | ∃ ξ ∈ A, ∃ η ∈ B, ∃ h : ξ.left = η.right, geomComp h = ζ}
+
 theorem setMul_def (A B : Set (Quiver.Total X)) :
     setMul A B = {ζ | ∃ ξ ∈ A, ∃ η ∈ B, ∃ h : ξ.left = η.right, geomComp h = ζ} := rfl
+
 @[simp, grind =] theorem mem_setMul_iff {A B : Set (Quiver.Total X)} {ζ : Quiver.Total X} :
     ζ ∈ setMul A B ↔ ∃ ξ ∈ A, ∃ η ∈ B, ∃ h : ξ.left = η.right, geomComp h = ζ := Iff.rfl
+
 /-- Associativity of setwise geometric arrow multiplication. -/
 theorem setMul_assoc (A B C : Set (Quiver.Total X)) :
     setMul (setMul A B) C = setMul A (setMul B C) := by
@@ -136,12 +160,14 @@ theorem setMul_assoc (A B C : Set (Quiver.Total X)) :
     have hξη' : ξ.left = η.right := hξη.trans (geomComp_right hηζ)
     exact ⟨geomComp hξη', ⟨ξ, hξ, η, hη, hξη', rfl⟩, ζ, hζ, (geomComp_left hξη').trans hηζ,
       (geomComp_assoc hξη' hηζ).trans (geomComp_congr rfl rfl _ hξη)⟩
+
 /-- Right multiplication of a set of arrows by `unit '' U` restricts sources to `U`. -/
 theorem setMul_unit_image (A : Set (Quiver.Total X)) (U : Set X) :
     setMul A (unit '' U) = A ∩ sourceSet U := by
   ext ξ; simp only [mem_setMul_iff, mem_image, mem_inter_iff, mem_sourceSet_iff]; constructor
   · rintro ⟨α, hα, _, ⟨x, hxU, rfl⟩, h, rfl⟩; rw [geomComp_unit_right]; exact ⟨hα, h.symm ▸ hxU⟩
   · exact fun ⟨hξA, hξU⟩ ↦ ⟨ξ, hξA, unit ξ.left, ⟨ξ.left, hξU, rfl⟩, rfl, geomComp_unit_right ξ rfl⟩
+
 /-- Left multiplication of a set of arrows by `unit '' U` restricts targets to `U`. -/
 theorem unit_image_setMul (U : Set X) (A : Set (Quiver.Total X)) :
     setMul (unit '' U) A = A ∩ targetSet U := by
@@ -149,9 +175,11 @@ theorem unit_image_setMul (U : Set X) (A : Set (Quiver.Total X)) :
   · rintro ⟨_, ⟨y, hyU, rfl⟩, α, hα, h, rfl⟩; rw [unit_geomComp_left]; exact ⟨hα, h ▸ hyU⟩
   · exact fun ⟨hξA, hξU⟩ ↦
       ⟨unit ξ.right, ⟨ξ.right, hξU, rfl⟩, ξ, hξA, rfl, unit_geomComp_left ξ rfl⟩
+
 @[simp, grind =] theorem setMul_range_unit (A : Set (Quiver.Total X)) :
     setMul A (Set.range unit) = A := by
   rw [← image_univ, setMul_unit_image, sourceSet_def, preimage_univ, inter_univ]
+
 @[simp, grind =] theorem range_unit_setMul (A : Set (Quiver.Total X)) :
     setMul (Set.range unit) A = A := by
   rw [← image_univ, unit_image_setMul, targetSet_def, preimage_univ, inter_univ]
@@ -161,24 +189,33 @@ section Groupoid
 variable {X : Type*} [Category X] [IsGroupoid X]
 /-- Total-arrow inverse $\xi^{-1} = \langle r(\xi), d(\xi), \xi^{-1} \rangle$ in a groupoid. -/
 noncomputable def geomInv (ξ : Quiver.Total X) : Quiver.Total X := ⟨ξ.right, ξ.left, inv ξ.hom⟩
+
 theorem geomInv_def (ξ : Quiver.Total X) : ξ.geomInv = ⟨ξ.right, ξ.left, inv ξ.hom⟩ := rfl
+
 @[simp, grind =] theorem geomInv_left (ξ : Quiver.Total X) : ξ.geomInv.left = ξ.right := rfl
+
 @[simp, grind =] theorem geomInv_right (ξ : Quiver.Total X) : ξ.geomInv.right = ξ.left := rfl
+
 @[simp, grind =] theorem geomInv_geomInv (ξ : Quiver.Total X) : ξ.geomInv.geomInv = ξ := by
   rcases ξ with ⟨a, b, f⟩; simp [geomInv_def]
+
 @[simp, grind =] theorem geomInv_unit (x : X) : (unit x).geomInv = unit x := by
   simp [unit_def, geomInv_def]
+
 @[simp, grind =] theorem geomInv_geomComp_self (ξ : Quiver.Total X) :
     geomComp (ξ := ξ.geomInv) (η := ξ) rfl = unit ξ.left := by
   rcases ξ with ⟨a, b, f⟩; simp [geomComp_def, geomInv_def, unit_def, Quiver.Total.comp_def]
+
 @[simp, grind =] theorem self_geomComp_geomInv (ξ : Quiver.Total X) :
     geomComp (ξ := ξ) (η := ξ.geomInv) rfl = unit ξ.right := by
   rcases ξ with ⟨a, b, f⟩; simp [geomComp_def, geomInv_def, unit_def, Quiver.Total.comp_def]
+
 /-- Inversion reverses geometric arrow products: $(\xi \eta)^{-1} = \eta^{-1} \xi^{-1}$. -/
 theorem geomInv_geomComp {ξ η : Quiver.Total X} (h : ξ.left = η.right) :
     (geomComp h).geomInv = geomComp (ξ := η.geomInv) (η := ξ.geomInv) h.symm := by
   rcases ξ with ⟨x₂, x₃, f⟩; rcases η with ⟨x₁, x₂', g⟩
   dsimp only at h; subst h; simp [geomComp_def, geomInv_def, Quiver.Total.comp_def]
+
 /-- Conjugation formula $(\xi \cdot x) \cdot \xi^{-1} = r(\xi)$ for $d(\xi) = x$. -/
 theorem geomComp_unit_geomInv (ξ : Quiver.Total X) {x : X} (hx : ξ.left = x) :
     geomComp (ξ := geomComp (ξ := ξ) (η := unit x) hx) (η := ξ.geomInv)
@@ -188,12 +225,16 @@ theorem geomComp_unit_geomInv (ξ : Quiver.Total X) {x : X} (hx : ξ.left = x) :
 
 /-- Setwise arrow inverse $\mathsf{A}^{-1} = \{\xi^{-1} \mid \xi \in \mathsf{A}\}$. -/
 noncomputable def setInv (A : Set (Quiver.Total X)) : Set (Quiver.Total X) := geomInv '' A
+
 theorem setInv_def (A : Set (Quiver.Total X)) : setInv A = geomInv '' A := rfl
+
 @[simp, grind =] theorem mem_setInv_iff {A : Set (Quiver.Total X)} {ξ : Quiver.Total X} :
     ξ ∈ setInv A ↔ ξ.geomInv ∈ A :=
   ⟨fun ⟨η, hη, h⟩ ↦ h ▸ (geomInv_geomInv η).symm ▸ hη, fun h ↦ ⟨ξ.geomInv, h, geomInv_geomInv ξ⟩⟩
+
 @[simp, grind =] theorem setInv_setInv (A : Set (Quiver.Total X)) : setInv (setInv A) = A := by
   ext ξ; simp
+
 /-- Setwise arrow inversion is anti-multiplicative. -/
 theorem setInv_setMul (A B : Set (Quiver.Total X)) :
     setInv (setMul A B) = setMul (setInv B) (setInv A) := by
@@ -203,13 +244,16 @@ theorem setInv_setMul (A B : Set (Quiver.Total X)) :
     have hinv := congrArg geomInv hcomp; rwa [geomInv_geomInv, geomInv_geomComp] at hinv
   · rintro ⟨η', hη', ξ', hξ', h', rfl⟩
     exact ⟨ξ'.geomInv, hξ', η'.geomInv, hη', h'.symm, (geomInv_geomComp h').symm⟩
+
 @[simp, grind =] theorem left_image_setInv (A : Set (Quiver.Total X)) :
     Quiver.Total.left '' setInv A = Quiver.Total.right '' A := by
   ext x; simp only [mem_image, mem_setInv_iff]
   exact ⟨fun ⟨ξ, hξ, hx⟩ ↦ ⟨ξ.geomInv, hξ, hx⟩, fun ⟨ξ, hξ, hx⟩ ↦ ⟨ξ.geomInv, by simpa, hx⟩⟩
+
 @[simp, grind =] theorem right_image_setInv (A : Set (Quiver.Total X)) :
     Quiver.Total.right '' setInv A = Quiver.Total.left '' A := by
   simpa only [setInv_setInv] using (left_image_setInv (setInv A)).symm
+
 /-- Continuity of geometric composition on $\{(\xi, \eta) \mid d(\xi) = r(\eta)\}$. -/
 theorem continuous_geomComp [TopologicalSpace X] [TopologicalSpace (Quiver.Total X)]
     [TauCeti.IsTopologicalGroupoid X] :
@@ -258,8 +302,10 @@ variable {X S : Type*} [Category X] [IsGroupoid X] [TopologicalSpace X]
 
 /-- Surjectivity predicate on the anchor map $\rho : \Sigma \to X$ of a groupoid action. -/
 def IsSurjectiveAnchor (κ : TopologicalGroupoidAction X S) : Prop := Function.Surjective κ.anchor
+
 theorem isSurjectiveAnchor_def (κ : TopologicalGroupoidAction X S) :
     κ.IsSurjectiveAnchor = Function.Surjective κ.anchor := rfl
+
 @[simp, grind =] theorem isSurjectiveAnchor_iff {κ : TopologicalGroupoidAction X S} :
     κ.IsSurjectiveAnchor ↔ Function.Surjective κ.anchor := Iff.rfl
 
@@ -285,23 +331,30 @@ def mkOfComposable (ρ : S → X) (hρ : Continuous ρ)
 /-- Pointwise partial action $\xi \bullet_\kappa \sigma$ for $d(\xi) = \rho(\sigma)$. -/
 def smul (κ : TopologicalGroupoidAction X S) (ξ : Quiver.Total X) (σ : S)
     (h : ξ.left = κ.anchor σ) : S := κ.act ⟨(ξ, σ), h⟩
+
 theorem smul_def (κ : TopologicalGroupoidAction X S) (ξ : Quiver.Total X) (σ : S)
     (h : ξ.left = κ.anchor σ) : κ.smul ξ σ h = κ.act ⟨(ξ, σ), h⟩ := rfl
+
 @[simp, grind =] theorem act_mk (κ : TopologicalGroupoidAction X S) (ξ : Quiver.Total X) (σ : S)
     (h : ξ.left = κ.anchor σ) : κ.act ⟨(ξ, σ), h⟩ = κ.smul ξ σ h := rfl
+
 /-- `smul` depends only on the arrow and the point, not on the proof of anchor compatibility. -/
 theorem smul_congr (κ : TopologicalGroupoidAction X S) {ξ ξ' : Quiver.Total X} {σ σ' : S}
     (hξ : ξ = ξ') (hσ : σ = σ') (h : ξ.left = κ.anchor σ) (h' : ξ'.left = κ.anchor σ') :
     κ.smul ξ σ h = κ.smul ξ' σ' h' := by subst hξ hσ; rfl
+
 @[simp, grind =] theorem smul_unit (κ : TopologicalGroupoidAction X S) (σ : S) :
     κ.smul (Quiver.Total.unit (κ.anchor σ)) σ rfl = σ := κ.act_unit σ
+
 @[simp, grind =] theorem anchor_smul (κ : TopologicalGroupoidAction X S) (ξ : Quiver.Total X)
     (σ : S) (h : ξ.left = κ.anchor σ) : κ.anchor (κ.smul ξ σ h) = ξ.right := κ.anchor_act ξ σ h
+
 /-- Associativity $(\xi \eta) \bullet \sigma = \xi \bullet (\eta \bullet \sigma)$ for `smul`. -/
 theorem smul_geomComp (κ : TopologicalGroupoidAction X S) {ξ η : Quiver.Total X} {σ : S}
     (hξη : ξ.left = η.right) (hη : η.left = κ.anchor σ) :
     κ.smul (Quiver.Total.geomComp hξη) σ ((Quiver.Total.geomComp_left hξη).trans hη) =
       κ.smul ξ (κ.smul η σ hη) (hξη.trans (κ.anchor_smul η σ hη).symm) := κ.act_geomComp hξη hη
+
 /-- Inversion cancellation $\xi^{-1} \bullet (\xi \bullet \sigma) = \sigma$. -/
 @[simp, grind =] theorem smul_geomInv_smul (κ : TopologicalGroupoidAction X S) (ξ : Quiver.Total X)
     (σ : S) (h : ξ.left = κ.anchor σ) :
@@ -313,20 +366,26 @@ theorem smul_geomComp (κ : TopologicalGroupoidAction X S) {ξ η : Quiver.Total
 /-- Setwise groupoid action $\mathsf{A} \bullet M$. -/
 def setAction (κ : TopologicalGroupoidAction X S) (A : Set (Quiver.Total X)) (M : Set S) : Set S :=
   {τ | ∃ ξ ∈ A, ∃ σ ∈ M, ∃ h : ξ.left = κ.anchor σ, κ.smul ξ σ h = τ}
+
 theorem setAction_def (κ : TopologicalGroupoidAction X S) (A : Set (Quiver.Total X)) (M : Set S) :
     κ.setAction A M = {τ | ∃ ξ ∈ A, ∃ σ ∈ M, ∃ h : ξ.left = κ.anchor σ, κ.smul ξ σ h = τ} := rfl
+
 @[simp, grind =] theorem mem_setAction_iff {κ : TopologicalGroupoidAction X S}
     {A : Set (Quiver.Total X)} {M : Set S} {τ : S} :
     τ ∈ κ.setAction A M ↔ ∃ ξ ∈ A, ∃ σ ∈ M, ∃ h : ξ.left = κ.anchor σ, κ.smul ξ σ h = τ := Iff.rfl
+
 /-- Single-arrow image $\xi \bullet M = \{\xi\} \bullet M$. -/
 def arrowImage (κ : TopologicalGroupoidAction X S) (ξ : Quiver.Total X) (M : Set S) : Set S :=
   κ.setAction {ξ} M
+
 theorem arrowImage_def (κ : TopologicalGroupoidAction X S) (ξ : Quiver.Total X) (M : Set S) :
     κ.arrowImage ξ M = κ.setAction {ξ} M := rfl
+
 @[simp, grind =] theorem mem_arrowImage_iff {κ : TopologicalGroupoidAction X S}
     {ξ : Quiver.Total X} {M : Set S} {τ : S} :
     τ ∈ κ.arrowImage ξ M ↔ ∃ σ ∈ M, ∃ h : ξ.left = κ.anchor σ, κ.smul ξ σ h = τ := by
   simp [arrowImage_def]
+
 /-- Compatibility $(\mathsf{A}\mathsf{B}) \bullet M = \mathsf{A} \bullet (\mathsf{B} \bullet M)$. -/
 theorem setAction_setMul (κ : TopologicalGroupoidAction X S) (A B : Set (Quiver.Total X))
     (M : Set S) : κ.setAction (Quiver.Total.setMul A B) M = κ.setAction A (κ.setAction B M) := by
@@ -344,17 +403,22 @@ theorem setAction_setMul (κ : TopologicalGroupoidAction X S) (A B : Set (Quiver
 /-- Orbit equivalence relation $\sigma \mathrel{\sim_\kappa} \tau$. -/
 def OrbitRel (κ : TopologicalGroupoidAction X S) (σ τ : S) : Prop :=
   ∃ (ξ : Quiver.Total X) (h : ξ.left = κ.anchor σ), κ.smul ξ σ h = τ
+
 theorem orbitRel_def (κ : TopologicalGroupoidAction X S) (σ τ : S) :
     κ.OrbitRel σ τ = ∃ (ξ : Quiver.Total X) (h : ξ.left = κ.anchor σ), κ.smul ξ σ h = τ := rfl
+
 @[simp, grind =] theorem orbitRel_iff {κ : TopologicalGroupoidAction X S} {σ τ : S} :
     κ.OrbitRel σ τ ↔ ∃ (ξ : Quiver.Total X) (h : ξ.left = κ.anchor σ), κ.smul ξ σ h = τ := Iff.rfl
+
 /-- Reflexivity of `OrbitRel` via the unit arrow at $\rho(\sigma)$. -/
 @[refl] theorem OrbitRel.refl (κ : TopologicalGroupoidAction X S) (σ : S) : κ.OrbitRel σ σ :=
   ⟨Quiver.Total.unit (κ.anchor σ), rfl, κ.smul_unit σ⟩
+
 /-- Symmetry of `OrbitRel` via arrow inversion `Quiver.Total.geomInv`. -/
 theorem OrbitRel.symm {κ : TopologicalGroupoidAction X S} {σ τ : S} (h : κ.OrbitRel σ τ) :
     κ.OrbitRel τ σ :=
   let ⟨ξ, hξ, hτ⟩ := h; hτ ▸ ⟨ξ.geomInv, (κ.anchor_smul ξ σ hξ).symm, κ.smul_geomInv_smul ξ σ hξ⟩
+
 /-- Transitivity of `OrbitRel` via geometric arrow composition `Quiver.Total.geomComp`. -/
 theorem OrbitRel.trans {κ : TopologicalGroupoidAction X S} {σ τ υ : S} (h₁ : κ.OrbitRel σ τ)
     (h₂ : κ.OrbitRel τ υ) : κ.OrbitRel σ υ := by
@@ -362,20 +426,27 @@ theorem OrbitRel.trans {κ : TopologicalGroupoidAction X S} {σ τ υ : S} (h₁
   have hξη : ξ.left = η.right := hξ.trans (κ.anchor_smul η σ hη)
   exact ⟨Quiver.Total.geomComp hξη, (Quiver.Total.geomComp_left hξη).trans hη,
     κ.smul_geomComp hξη hη⟩
+
 /-- `OrbitRel` is an equivalence relation on `S`. -/
 theorem equivalence_orbitRel (κ : TopologicalGroupoidAction X S) : _root_.Equivalence κ.OrbitRel :=
   ⟨OrbitRel.refl κ, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- Orbit equivalence bundled as a `Setoid`. -/
 def orbitSetoid (κ : TopologicalGroupoidAction X S) : Setoid S :=
   ⟨κ.OrbitRel, equivalence_orbitRel κ⟩
+
 theorem orbitSetoid_def (κ : TopologicalGroupoidAction X S) :
     κ.orbitSetoid = ⟨κ.OrbitRel, equivalence_orbitRel κ⟩ := rfl
+
 /-- Orbit $\mathfrak{O}_\sigma = \{\tau \in \Sigma \mid \sigma \mathrel{\sim_\kappa} \tau\}$. -/
 def orbit (κ : TopologicalGroupoidAction X S) (σ : S) : Set S := {τ | κ.OrbitRel σ τ}
+
 theorem orbit_def (κ : TopologicalGroupoidAction X S) (σ : S) :
     κ.orbit σ = {τ | κ.OrbitRel σ τ} := rfl
+
 @[simp, grind =] theorem mem_orbit_iff {κ : TopologicalGroupoidAction X S} {σ τ : S} :
     τ ∈ κ.orbit σ ↔ κ.OrbitRel σ τ := Iff.rfl
+
 /-- Source-fiber description $\mathfrak{O}_\sigma = \Xi_{\rho(\sigma)} \bullet \{\sigma\}$. -/
 theorem orbit_eq_setAction_sourceSet (κ : TopologicalGroupoidAction X S) (σ : S) :
     κ.orbit σ = κ.setAction (Quiver.Total.sourceSet {κ.anchor σ}) {σ} := by
@@ -386,32 +457,39 @@ theorem orbit_eq_setAction_sourceSet (κ : TopologicalGroupoidAction X S) (σ : 
 /-- Invariance of $M \subseteq \Sigma$: $\xi \bullet M \subseteq M$ for every arrow $\xi$. -/
 def IsInvariant (κ : TopologicalGroupoidAction X S) (M : Set S) : Prop :=
   ∀ ξ : Quiver.Total X, κ.arrowImage ξ M ⊆ M
+
 theorem isInvariant_def (κ : TopologicalGroupoidAction X S) (M : Set S) :
     κ.IsInvariant M = ∀ ξ : Quiver.Total X, κ.arrowImage ξ M ⊆ M := rfl
+
 @[simp, grind =] theorem isInvariant_iff {κ : TopologicalGroupoidAction X S} {M : Set S} :
     κ.IsInvariant M ↔ ∀ ξ : Quiver.Total X, κ.arrowImage ξ M ⊆ M := Iff.rfl
+
 /-- A subset $M \subseteq \Sigma$ is $\kappa$-invariant iff it is saturated under `OrbitRel`. -/
 theorem isInvariant_iff_orbitRel {κ : TopologicalGroupoidAction X S} {M : Set S} :
     κ.IsInvariant M ↔ ∀ ⦃σ τ : S⦄, σ ∈ M → κ.OrbitRel σ τ → τ ∈ M :=
   ⟨fun hM σ _ hσ ⟨ξ, hξ, hτ⟩ ↦ hτ ▸ hM ξ (mem_arrowImage_iff.mpr ⟨σ, hσ, hξ, rfl⟩),
     fun hsat _ _ hτ ↦
       let ⟨_, hσ, hξ, hEq⟩ := mem_arrowImage_iff.mp hτ; hEq ▸ hsat hσ ⟨_, hξ, rfl⟩⟩
+
 /-- Binary unions of invariant subsets are invariant. -/
 theorem IsInvariant.union {κ : TopologicalGroupoidAction X S} {M N : Set S}
     (hM : κ.IsInvariant M) (hN : κ.IsInvariant N) : κ.IsInvariant (M ∪ N) :=
   isInvariant_iff_orbitRel.mpr fun _ _ hστ hrel ↦
     hστ.elim (fun h ↦ Or.inl (isInvariant_iff_orbitRel.mp hM h hrel))
       (fun h ↦ Or.inr (isInvariant_iff_orbitRel.mp hN h hrel))
+
 /-- Binary intersections of invariant subsets are invariant. -/
 theorem IsInvariant.inter {κ : TopologicalGroupoidAction X S} {M N : Set S}
     (hM : κ.IsInvariant M) (hN : κ.IsInvariant N) : κ.IsInvariant (M ∩ N) :=
   isInvariant_iff_orbitRel.mpr fun _ _ hστ hrel ↦
     ⟨isInvariant_iff_orbitRel.mp hM hστ.1 hrel, isInvariant_iff_orbitRel.mp hN hστ.2 hrel⟩
+
 /-- Complements of invariant subsets are invariant. -/
 theorem IsInvariant.compl {κ : TopologicalGroupoidAction X S} {M : Set S}
     (hM : κ.IsInvariant M) : κ.IsInvariant Mᶜ :=
   isInvariant_iff_orbitRel.mpr fun _ _ hσ hrel hτ ↦
     hσ (isInvariant_iff_orbitRel.mp hM hτ hrel.symm)
+
 /-- When the groupoid source map is open, topological `closure` preserves invariance. -/
 theorem IsInvariant.closure_of_isOpenMap_source {κ : TopologicalGroupoidAction X S}
     (hs : IsOpenMap (Quiver.Total.left : Quiver.Total X → X)) {M : Set S}
@@ -429,6 +507,7 @@ theorem IsInvariant.closure_of_isOpenMap_source {κ : TopologicalGroupoidAction 
   have hmem : (⟨(ξ', σ'), hξ'⟩ : {p : Quiver.Total X × S // p.1.left = κ.anchor p.2}) ∈
       Subtype.val ⁻¹' O := hUV ⟨hξ'U, hσ'V⟩
   rwa [hOeq] at hmem
+
 /-- Over an étale topological groupoid, topological `closure` preserves invariance. -/
 theorem IsInvariant.closure {κ : TopologicalGroupoidAction X S} [IsEtaleCategory X] {M : Set S}
     (hM : κ.IsInvariant M) : κ.IsInvariant (closure M) :=
@@ -453,12 +532,15 @@ def unitSpaceAction : TopologicalGroupoidAction X X where
 
 variable (X) in
 @[simp, grind =] theorem unitSpaceAction_anchor : (unitSpaceAction X).anchor = (id : X → X) := rfl
+
 @[simp, grind =] theorem unitSpaceAction_smul (ξ : Quiver.Total X) (x : X) (h : ξ.left = x) :
     (unitSpaceAction X).smul ξ x h = ξ.right := rfl
+
 variable (X) in
 /-- The canonical action on the unit space has surjective anchor. -/
 theorem isSurjectiveAnchor_unitSpaceAction : (unitSpaceAction X).IsSurjectiveAnchor :=
   Function.surjective_id
+
 /-- Conjugation formula $\xi x \xi^{-1} = \xi * x$ for the canonical action on the unit space. -/
 theorem unit_unitSpaceAction_smul_eq_conj (ξ : Quiver.Total X) (x : X) (h : ξ.left = x) :
     Quiver.Total.unit ((unitSpaceAction X).smul ξ x h) =
@@ -481,8 +563,10 @@ def selfLeftAction : TopologicalGroupoidAction X (Quiver.Total X) where
 variable (X) in
 @[simp, grind =] theorem selfLeftAction_anchor :
     (selfLeftAction X).anchor = (Quiver.Total.right : Quiver.Total X → X) := rfl
+
 @[simp, grind =] theorem selfLeftAction_smul (ξ η : Quiver.Total X) (h : ξ.left = η.right) :
     (selfLeftAction X).smul ξ η h = Quiver.Total.geomComp h := rfl
+
 variable (X) in
 /-- The left multiplication action of a topological groupoid on itself has surjective anchor. -/
 theorem isSurjectiveAnchor_selfLeftAction : (selfLeftAction X).IsSurjectiveAnchor :=
@@ -514,36 +598,48 @@ variable {X : Type*} [Category X] [IsGroupoid X] [TopologicalSpace X]
 instance instSetLike : SetLike (Bisection X) (Quiver.Total X) where
   coe := carrier
   coe_injective _ _ := Bisection.ext
+
 @[simp, grind =] theorem coe_mk (c : Set (Quiver.Total X)) (ho : IsOpen c)
     (hl : Set.InjOn Quiver.Total.left c) (hr : Set.InjOn Quiver.Total.right c) :
     ((⟨c, ho, hl, hr⟩ : Bisection X) : Set (Quiver.Total X)) = c := rfl
+
 @[simp, grind =] theorem mem_mk {c : Set (Quiver.Total X)} {ho : IsOpen c}
     {hl : Set.InjOn Quiver.Total.left c} {hr : Set.InjOn Quiver.Total.right c}
     {ξ : Quiver.Total X} : ξ ∈ (⟨c, ho, hl, hr⟩ : Bisection X) ↔ ξ ∈ c := Iff.rfl
+
 /-- Every bundled `Bisection X` is open in `Quiver.Total X`. -/
 theorem isOpen (A : Bisection X) : IsOpen (A : Set (Quiver.Total X)) := A.isOpen'
+
 /-- The source map `Quiver.Total.left` is injective on every bisection. -/
 theorem injOn_left (A : Bisection X) : Set.InjOn Quiver.Total.left (A : Set (Quiver.Total X)) :=
   A.injOn_left'
+
 /-- The target map `Quiver.Total.right` is injective on every bisection. -/
 theorem injOn_right (A : Bisection X) : Set.InjOn Quiver.Total.right (A : Set (Quiver.Total X)) :=
   A.injOn_right'
 
 /-- Source domain $d(\mathsf{A}) \subseteq X$ of an open bisection $\mathsf{A}$. -/
 def sourceDom (A : Bisection X) : Set X := Quiver.Total.left '' (A : Set (Quiver.Total X))
+
 theorem sourceDom_def (A : Bisection X) :
     A.sourceDom = Quiver.Total.left '' (A : Set (Quiver.Total X)) := rfl
+
 @[simp, grind =] theorem mem_sourceDom_iff {A : Bisection X} {x : X} :
     x ∈ A.sourceDom ↔ ∃ ξ ∈ A, ξ.left = x := Iff.rfl
+
 /-- The source domain $d(\mathsf{A})$ of an open bisection is open in $X$. -/
 theorem isOpen_sourceDom (A : Bisection X) : IsOpen A.sourceDom :=
   (IsEtaleCategory.isLocalHomeomorph_source (C := X)).isOpenMap (A : Set (Quiver.Total X)) A.isOpen
+
 /-- Target domain $r(\mathsf{A}) \subseteq X$ of an open bisection $\mathsf{A}$. -/
 def targetDom (A : Bisection X) : Set X := Quiver.Total.right '' (A : Set (Quiver.Total X))
+
 theorem targetDom_def (A : Bisection X) :
     A.targetDom = Quiver.Total.right '' (A : Set (Quiver.Total X)) := rfl
+
 @[simp, grind =] theorem mem_targetDom_iff {A : Bisection X} {y : X} :
     y ∈ A.targetDom ↔ ∃ ξ ∈ A, ξ.right = y := Iff.rfl
+
 /-- The target domain $r(\mathsf{A})$ of an open bisection is open in $X$. -/
 theorem isOpen_targetDom (A : Bisection X) : IsOpen A.targetDom :=
   (IsEtaleCategory.isLocalHomeomorph_target (C := X)).isOpenMap (A : Set (Quiver.Total X)) A.isOpen
@@ -551,31 +647,41 @@ theorem isOpen_targetDom (A : Bisection X) : IsOpen A.targetDom :=
 /-- Empty bisection $\emptyset \in \mathrm{Bis}(\Xi)$. -/
 instance instEmptyCollection : EmptyCollection (Bisection X) where
   emptyCollection := ⟨∅, isOpen_empty, Set.injOn_empty _, Set.injOn_empty _⟩
+
 @[simp, norm_cast, grind =] theorem coe_empty :
     ((∅ : Bisection X) : Set (Quiver.Total X)) = ∅ := rfl
+
 /-- Inclusion partial order on `Bisection X`. -/
 instance instPartialOrder : PartialOrder (Bisection X) := PartialOrder.ofSetLike (Bisection X)
+
 /-- Bottom (empty) bisection on `Bisection X`. -/
 instance instOrderBot : OrderBot (Bisection X) where
   bot := ∅
   bot_le _ _ := False.elim
+
 @[simp, norm_cast, grind =] theorem coe_bot :
     ((⊥ : Bisection X) : Set (Quiver.Total X)) = ∅ := rfl
+
 @[simp] theorem notMem_bot (ξ : Quiver.Total X) : ξ ∉ (⊥ : Bisection X) := id
+
 /-- Binary intersection of open bisections. -/
 instance instInter : Inter (Bisection X) where
   inter A B := ⟨(A : Set (Quiver.Total X)) ∩ B, A.isOpen.inter B.isOpen,
     A.injOn_left.mono inter_subset_left, A.injOn_right.mono inter_subset_left⟩
+
 @[simp, norm_cast, grind =] theorem coe_inter (A B : Bisection X) :
     ((A ∩ B : Bisection X) : Set (Quiver.Total X)) = (A : Set (Quiver.Total X)) ∩ B := rfl
+
 @[simp, grind =] theorem mem_inter_iff {A B : Bisection X} {ξ : Quiver.Total X} :
     ξ ∈ (A ∩ B : Bisection X) ↔ ξ ∈ A ∧ ξ ∈ B := Iff.rfl
+
 /-- Semilattice-infimum structure on `Bisection X` given by binary set intersection. -/
 instance instSemilatticeInf : SemilatticeInf (Bisection X) where
   inf A B := A ∩ B
   inf_le_left _ _ := inter_subset_left
   inf_le_right _ _ := inter_subset_right
   le_inf _ _ _ h₁ h₂ := subset_inter h₁ h₂
+
 @[simp, norm_cast, grind =] theorem coe_inf (A B : Bisection X) :
     ((A ⊓ B : Bisection X) : Set (Quiver.Total X)) = (A : Set (Quiver.Total X)) ∩ B := rfl
 
@@ -586,18 +692,24 @@ def ofOpen (U : TopologicalSpace.Opens X) : Bisection X where
     (IsTopologicalCategory.isOpenEmbedding_unit_of_isEtaleCategory (C := X)).isOpenMap U U.isOpen
   injOn_left' := by rintro _ ⟨x, _, rfl⟩ _ ⟨y, _, rfl⟩ (h : x = y); exact congrArg _ h
   injOn_right' := by rintro _ ⟨x, _, rfl⟩ _ ⟨y, _, rfl⟩ (h : x = y); exact congrArg _ h
+
 theorem ofOpen_def (U : TopologicalSpace.Opens X) :
     (ofOpen U : Set (Quiver.Total X)) = Quiver.Total.unit '' (U : Set X) := rfl
+
 @[simp, norm_cast, grind =] theorem coe_ofOpen (U : TopologicalSpace.Opens X) :
     ((ofOpen U : Bisection X) : Set (Quiver.Total X)) = Quiver.Total.unit '' (U : Set X) := rfl
+
 @[simp, grind =] theorem mem_ofOpen_iff {U : TopologicalSpace.Opens X} {ξ : Quiver.Total X} :
     ξ ∈ ofOpen U ↔ ∃ x ∈ U, Quiver.Total.unit x = ξ := Iff.rfl
+
 @[simp, grind =] theorem sourceDom_ofOpen (U : TopologicalSpace.Opens X) :
     (ofOpen U).sourceDom = (U : Set X) :=
   Set.ext fun x ↦ ⟨fun ⟨_, ⟨y, hy, rfl⟩, h⟩ ↦ h ▸ hy, fun hx ↦ ⟨_, ⟨x, hx, rfl⟩, rfl⟩⟩
+
 @[simp, grind =] theorem targetDom_ofOpen (U : TopologicalSpace.Opens X) :
     (ofOpen U).targetDom = (U : Set X) :=
   Set.ext fun x ↦ ⟨fun ⟨_, ⟨y, hy, rfl⟩, h⟩ ↦ h ▸ hy, fun hx ↦ ⟨_, ⟨x, hx, rfl⟩, rfl⟩⟩
+
 @[simp, grind =] theorem ofOpen_le_ofOpen_iff {U V : TopologicalSpace.Opens X} :
     ofOpen U ≤ ofOpen V ↔ U ≤ V := by
   refine ⟨fun h x hx ↦ ?_, fun h ↦ ?_⟩
@@ -626,8 +738,10 @@ instance instSemigroup : Semigroup (Bisection X) where
         have hξ : ξ₁ = ξ₂ := A.injOn_right hξ₁ hξ₂ hr; subst hξ
         exact Quiver.Total.geomComp_congr rfl (B.injOn_right hη₁ hη₂ (h₁.symm.trans h₂)) h₁ h₂ }
   mul_assoc A B C := SetLike.ext' (Quiver.Total.setMul_assoc (A : Set (Quiver.Total X)) B C)
+
 @[simp, norm_cast, grind =] theorem coe_mul (A B : Bisection X) :
     ((A * B : Bisection X) : Set (Quiver.Total X)) = Quiver.Total.setMul A B := rfl
+
 @[simp, grind =] theorem mem_mul_iff {A B : Bisection X} {ζ : Quiver.Total X} :
     ζ ∈ A * B ↔ ∃ ξ ∈ A, ∃ η ∈ B, ∃ h : ξ.left = η.right, Quiver.Total.geomComp h = ζ := Iff.rfl
 
@@ -639,12 +753,16 @@ instance instOne : One (Bisection X) where
         (IsTopologicalCategory.isOpenEmbedding_unit_of_isEtaleCategory (C := X)).isOpen_range
       injOn_left' := by rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ (h : x = y); exact congrArg _ h
       injOn_right' := by rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ (h : x = y); exact congrArg _ h }
+
 @[simp, norm_cast, grind =] theorem coe_one :
     ((1 : Bisection X) : Set (Quiver.Total X)) = Set.range Quiver.Total.unit := rfl
+
 @[simp, grind =] theorem mem_one_iff {ξ : Quiver.Total X} :
     ξ ∈ (1 : Bisection X) ↔ ξ ∈ Set.range Quiver.Total.unit := Iff.rfl
+
 @[simp, grind =] theorem sourceDom_one : (1 : Bisection X).sourceDom = Set.univ :=
   Set.ext fun x ↦ ⟨fun _ ↦ trivial, fun _ ↦ ⟨Quiver.Total.unit x, ⟨x, rfl⟩, rfl⟩⟩
+
 @[simp, grind =] theorem targetDom_one : (1 : Bisection X).targetDom = Set.univ :=
   Set.ext fun x ↦ ⟨fun _ ↦ trivial, fun _ ↦ ⟨Quiver.Total.unit x, ⟨x, rfl⟩, rfl⟩⟩
 
@@ -681,12 +799,16 @@ noncomputable instance instStarMul : StarMul (Bisection X) where
           (A.injOn_left (Quiver.Total.mem_setInv_iff.mp ha) (Quiver.Total.mem_setInv_iff.mp hb) h) }
   star_involutive A := SetLike.ext' (Quiver.Total.setInv_setInv (A : Set (Quiver.Total X)))
   star_mul A B := SetLike.ext' (Quiver.Total.setInv_setMul (A : Set (Quiver.Total X)) B)
+
 @[simp, norm_cast, grind =] theorem coe_star (A : Bisection X) :
     ((star A : Bisection X) : Set (Quiver.Total X)) = Quiver.Total.setInv A := rfl
+
 @[simp, grind =] theorem mem_star_iff {A : Bisection X} {ξ : Quiver.Total X} :
     ξ ∈ star A ↔ ξ.geomInv ∈ A := Quiver.Total.mem_setInv_iff
+
 @[simp, grind =] theorem sourceDom_star (A : Bisection X) : (star A).sourceDom = A.targetDom :=
   Quiver.Total.left_image_setInv (A : Set (Quiver.Total X))
+
 @[simp, grind =] theorem targetDom_star (A : Bisection X) : (star A).targetDom = A.sourceDom :=
   Quiver.Total.right_image_setInv (A : Set (Quiver.Total X))
 
@@ -766,9 +888,11 @@ def opensOrderIsoIdempotents :
   right_inv E := Subtype.ext
     (eq_ofOpen_sourceDom_of_mul_self (InverseSemigroup.mem_idempotents_iff.mp E.prop)).symm
   map_rel_iff' := ofOpen_le_ofOpen_iff
+
 @[simp, grind =] theorem coe_opensOrderIsoIdempotents_apply (U : TopologicalSpace.Opens X) :
     ((opensOrderIsoIdempotents X U : InverseSemigroup.idempotents (Bisection X)) : Bisection X) =
       ofOpen U := rfl
+
 @[simp, grind =] theorem coe_opensOrderIsoIdempotents_symm_apply
     (E : InverseSemigroup.idempotents (Bisection X)) :
     (((opensOrderIsoIdempotents X).symm E : TopologicalSpace.Opens X) : Set X) =
@@ -797,16 +921,21 @@ theorem exists_bisection_mem (ξ : Quiver.Total X) : ∃ A : Bisection X, ξ ∈
 /-- Unique arrow $\xi_x^{\mathsf{A}} \in \mathsf{A}$ with source $x$ for $x \in d(\mathsf{A})$. -/
 noncomputable def arrowAt (A : Bisection X) (x : X) (hx : x ∈ A.sourceDom) : Quiver.Total X :=
   hx.choose
+
 theorem arrowAt_def (A : Bisection X) (x : X) (hx : x ∈ A.sourceDom) :
     A.arrowAt x hx = hx.choose := rfl
+
 /-- The section value `A.arrowAt x hx` belongs to the bisection `A`. -/
 theorem arrowAt_mem (A : Bisection X) {x : X} (hx : x ∈ A.sourceDom) : A.arrowAt x hx ∈ A :=
   hx.choose_spec.1
+
 @[simp, grind =] theorem arrowAt_left (A : Bisection X) {x : X} (hx : x ∈ A.sourceDom) :
     (A.arrowAt x hx).left = x := hx.choose_spec.2
+
 /-- The target of `A.arrowAt x hx` belongs to `A.targetDom`. -/
 theorem arrowAt_right_mem_targetDom (A : Bisection X) {x : X} (hx : x ∈ A.sourceDom) :
     (A.arrowAt x hx).right ∈ A.targetDom := ⟨A.arrowAt x hx, A.arrowAt_mem hx, rfl⟩
+
 /-- Uniqueness of the source section: any $\xi \in \mathsf{A}$ with $d(\xi) = x$ equals
 `A.arrowAt x hx`. -/
 theorem eq_arrowAt_of_mem (A : Bisection X) {ξ : Quiver.Total X} {x : X} (hξ : ξ ∈ A)
@@ -874,11 +1003,13 @@ noncomputable def bisectionFun (κ : TopologicalGroupoidAction X S) (A : Bisecti
   classical
   exact if hσ : κ.anchor σ ∈ A.sourceDom then
     κ.smul (A.arrowAt (κ.anchor σ) hσ) σ (A.arrowAt_left hσ) else σ
+
 /-- On `κ.anchor ⁻¹' A.sourceDom`, `bisectionFun` acts via `A.arrowAt`. -/
 theorem bisectionFun_of_mem (κ : TopologicalGroupoidAction X S) (A : Bisection X)
     {σ : S} (hσ : κ.anchor σ ∈ A.sourceDom) :
     κ.bisectionFun A σ = κ.smul (A.arrowAt (κ.anchor σ) hσ) σ (A.arrowAt_left hσ) := by
   classical simp only [bisectionFun, hσ, ↓reduceDIte]
+
 /-- Continuity of `bisectionFun` on `κ.anchor ⁻¹' A.sourceDom`. -/
 theorem continuousOn_bisectionFun (κ : TopologicalGroupoidAction X S) (A : Bisection X) :
     ContinuousOn (κ.bisectionFun A) (κ.anchor ⁻¹' A.sourceDom) := by
@@ -890,6 +1021,7 @@ theorem continuousOn_bisectionFun (κ : TopologicalGroupoidAction X S) (A : Bise
         {p : Quiver.Total X × S // p.1.left = κ.anchor p.2})) :=
     ((A.continuous_arrowAt.comp hα).prodMk continuous_subtype_val).subtype_mk _
   exact (κ.continuous_act.comp hγ).congr fun s ↦ (κ.bisectionFun_of_mem A s.2).symm
+
 /-- Left-inverse law `(star A) (A σ) = σ` for `bisectionFun` on `κ.anchor ⁻¹' A.sourceDom`. -/
 theorem bisectionFun_star_bisectionFun (κ : TopologicalGroupoidAction X S) (A : Bisection X)
     {σ : S} (hσ : κ.anchor σ ∈ A.sourceDom) :
@@ -931,13 +1063,16 @@ noncomputable def bisectionPartialHomeomorph (κ : TopologicalGroupoidAction X S
 
 @[simp, grind =] theorem bisectionPartialHomeomorph_source (κ : TopologicalGroupoidAction X S)
     (A : Bisection X) : (κ.bisectionPartialHomeomorph A).source = κ.anchor ⁻¹' A.sourceDom := rfl
+
 @[simp, grind =] theorem bisectionPartialHomeomorph_target (κ : TopologicalGroupoidAction X S)
     (A : Bisection X) : (κ.bisectionPartialHomeomorph A).target = κ.anchor ⁻¹' A.targetDom := rfl
+
 /-- Evaluation of `κ.bisectionPartialHomeomorph A` on a point $\sigma$ in its source. -/
 theorem bisectionPartialHomeomorph_apply (κ : TopologicalGroupoidAction X S) (A : Bisection X)
     {σ : S} (hσ : κ.anchor σ ∈ A.sourceDom) :
     κ.bisectionPartialHomeomorph A σ =
       κ.smul (A.arrowAt (κ.anchor σ) hσ) σ (A.arrowAt_left hσ) := κ.bisectionFun_of_mem A hσ
+
 @[simp, grind =] theorem bisectionPartialHomeomorph_symm (κ : TopologicalGroupoidAction X S)
     (A : Bisection X) :
     (κ.bisectionPartialHomeomorph A).symm = κ.bisectionPartialHomeomorph (star A) := by
@@ -999,15 +1134,18 @@ theorem orbitRel_iff_exists_bisectionPartialHomeomorph (κ : TopologicalGroupoid
 noncomputable def bisectionOph (κ : TopologicalGroupoidAction X S) (A : Bisection X) :
     (OpenPartialHomeo S)ᵐᵒᵖ :=
   MulOpposite.op (OpenPartialHomeo.ofOpenPartialHomeomorph (κ.bisectionPartialHomeomorph A))
+
 theorem bisectionOph_def (κ : TopologicalGroupoidAction X S) (A : Bisection X) :
     κ.bisectionOph A =
       MulOpposite.op
         (OpenPartialHomeo.ofOpenPartialHomeomorph (κ.bisectionPartialHomeomorph A)) := rfl
+
 @[simp, grind =] theorem bisectionOph_one (κ : TopologicalGroupoidAction X S) :
     κ.bisectionOph 1 = 1 := by
   rw [bisectionOph_def,
     OpenPartialHomeo.ofOpenPartialHomeomorph_eq_iff.mpr κ.bisectionPartialHomeomorph_one_eqOnSource,
     OpenPartialHomeo.ofOpenPartialHomeomorph_refl, MulOpposite.op_one]
+
 /-- Multiplicativity $\theta_{\mathsf{A}\mathsf{B}} = \theta_{\mathsf{A}} \theta_{\mathsf{B}}$ in
 `(OpenPartialHomeo S)ᵐᵒᵖ`. -/
 theorem bisectionOph_mul (κ : TopologicalGroupoidAction X S) (A B : Bisection X) :
@@ -1016,12 +1154,14 @@ theorem bisectionOph_mul (κ : TopologicalGroupoidAction X S) (A B : Bisection X
     ← OpenPartialHomeo.ofOpenPartialHomeomorph_trans]
   exact congrArg MulOpposite.op (OpenPartialHomeo.ofOpenPartialHomeomorph_eq_iff.mpr
     (κ.bisectionPartialHomeomorph_mul_eqOnSource A B))
+
 /-- Star compatibility $\theta_{\mathsf{A}^{-1}} = \theta_{\mathsf{A}}^*$ in
 `(OpenPartialHomeo S)ᵐᵒᵖ`. -/
 @[simp, grind =] theorem bisectionOph_star (κ : TopologicalGroupoidAction X S) (A : Bisection X) :
     κ.bisectionOph (star A) = star (κ.bisectionOph A) := by
   rw [bisectionOph_def, ← κ.bisectionPartialHomeomorph_symm,
     OpenPartialHomeo.ofOpenPartialHomeomorph_symm, MulOpposite.op_star, bisectionOph_def]
+
 /-- Monoid homomorphism `Bisection X →* (OpenPartialHomeo S)ᵐᵒᵖ` packaging the genuine left action
 of open bisections on $\Sigma$. -/
 noncomputable def bisectionMulHom (κ : TopologicalGroupoidAction X S) :
@@ -1029,8 +1169,10 @@ noncomputable def bisectionMulHom (κ : TopologicalGroupoidAction X S) :
   toFun := κ.bisectionOph
   map_one' := κ.bisectionOph_one
   map_mul' := κ.bisectionOph_mul
+
 theorem bisectionMulHom_def (κ : TopologicalGroupoidAction X S) :
     ⇑κ.bisectionMulHom = κ.bisectionOph := rfl
+
 @[simp, grind =] theorem bisectionMulHom_apply (κ : TopologicalGroupoidAction X S)
     (A : Bisection X) : κ.bisectionMulHom A = κ.bisectionOph A := rfl
 end BisectionAction
@@ -1056,6 +1198,7 @@ def Bisection.singleObjSingleton {G : Type*} [Group G] [TopologicalSpace G] [Dis
     isOpen_discrete _
   injOn_left' := Set.injOn_singleton _ _
   injOn_right' := Set.injOn_singleton _ _
+
 @[simp, norm_cast, grind =] theorem Bisection.coe_singleObjSingleton {G : Type*} [Group G]
     [TopologicalSpace G] [DiscreteTopology G] (g : G) :
     ((Bisection.singleObjSingleton g : Bisection (SingleObj G)) :

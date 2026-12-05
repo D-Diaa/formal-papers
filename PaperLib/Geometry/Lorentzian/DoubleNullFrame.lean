@@ -200,8 +200,11 @@ theorem frameVec_def (x : M) :
       | ⟨3, _⟩ => F.e 1 x := by rfl
 
 @[simp] theorem frameVec_zero (x : M) : F.frameVec x 0 = F.L x := by rfl
+
 @[simp] theorem frameVec_one (x : M) : F.frameVec x 1 = F.Lbar x := by rfl
+
 @[simp] theorem frameVec_two (x : M) : F.frameVec x 2 = F.e 0 x := by rfl
+
 @[simp] theorem frameVec_three (x : M) : F.frameVec x 3 = F.e 1 x := by rfl
 
 /-- The metric-dual 4-tuple `(-(1/2) • Lbar, -(1/2) • L, e₀, e₁)` at `x`. -/
@@ -222,9 +225,12 @@ theorem dualFrameVec_def (x : M) :
 
 @[simp] theorem dualFrameVec_zero (x : M) : F.dualFrameVec x 0 = (-(1 / 2 : ℝ)) • F.Lbar x := by
   rfl
+
 @[simp] theorem dualFrameVec_one (x : M) : F.dualFrameVec x 1 = (-(1 / 2 : ℝ)) • F.L x := by
   rfl
+
 @[simp] theorem dualFrameVec_two (x : M) : F.dualFrameVec x 2 = F.e 0 x := by rfl
+
 @[simp] theorem dualFrameVec_three (x : M) : F.dualFrameVec x 3 = F.e 1 x := by rfl
 
 /-- Duality pairing `g(frameVec i, dualFrameVec j) = δ_{ij}` on `U`. -/
@@ -342,8 +348,11 @@ theorem areaForm2_def (A B : Fin 2) :
     areaForm2 A B = if A = 0 ∧ B = 1 then 1 else if A = 1 ∧ B = 0 then -1 else 0 := by rfl
 
 theorem areaForm2_zero_zero : areaForm2 0 0 = 0 := by simp [areaForm2_def]
+
 @[simp] theorem areaForm2_zero_one : areaForm2 0 1 = 1 := by simp [areaForm2_def]
+
 @[simp] theorem areaForm2_one_zero : areaForm2 1 0 = -1 := by simp [areaForm2_def]
+
 theorem areaForm2_one_one : areaForm2 1 1 = 0 := by simp [areaForm2_def]
 
 /-- Antisymmetry of `areaForm2`: `ε_{BA} = -ε_{AB}`. -/

@@ -85,22 +85,27 @@ private lemma d0_lt {k : ℕ} (a b : Language.arithmetic.Term (Empty ⊕ Fin k))
 def sigma1InductionSchema : Language.arithmetic.Theory :=
   {σ | ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
     φ.IsArithSigma 1 ∧ σ = inductionSentence φ}
+
 /-- Definitional equation unfolding `sigma1InductionSchema`. -/
 theorem sigma1InductionSchema_def : sigma1InductionSchema =
     {σ | ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
       φ.IsArithSigma 1 ∧ σ = inductionSentence φ} := rfl
+
 /-- Membership characterization for `sigma1InductionSchema`. -/
 @[simp, grind =] theorem mem_sigma1InductionSchema_iff {σ : Language.arithmetic.Sentence} :
     σ ∈ sigma1InductionSchema ↔ ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
       φ.IsArithSigma 1 ∧ σ = inductionSentence φ := Iff.rfl
+
 /-- Every `IsArithSigma 1` induction sentence belongs to `sigma1InductionSchema`. -/
 theorem inductionSentence_mem_sigma1InductionSchema {k : ℕ}
     {φ : Language.arithmetic.BoundedFormula Empty (k + 1)} (hφ : φ.IsArithSigma 1) :
     inductionSentence φ ∈ sigma1InductionSchema := ⟨k, φ, hφ, rfl⟩
+
 /-- `delta0InductionSchema` is contained in `sigma1InductionSchema`. -/
 theorem delta0InductionSchema_subset_sigma1InductionSchema :
     delta0InductionSchema ⊆ sigma1InductionSchema :=
   fun _ ⟨k, φ, hφ, h⟩ ↦ ⟨k, φ, hφ.isArithSigma 1, h⟩
+
 /-- `sigma1InductionSchema` is contained in `peanoInductionSchema`. -/
 theorem sigma1InductionSchema_subset_peanoInductionSchema :
     sigma1InductionSchema ⊆ peanoInductionSchema :=
@@ -109,41 +114,52 @@ theorem sigma1InductionSchema_subset_peanoInductionSchema :
 /-- First-order arithmetic fragment `iSigma1Theory` ($\mathrm{I}\Sigma_1$): `paMinusTheory` together
 with `sigma1InductionSchema`. -/
 def iSigma1Theory : Language.arithmetic.Theory := paMinusTheory ∪ sigma1InductionSchema
+
 /-- Definitional equation unfolding `iSigma1Theory`. -/
 theorem iSigma1Theory_def : iSigma1Theory = paMinusTheory ∪ sigma1InductionSchema := rfl
+
 /-- Membership characterization for `iSigma1Theory`. -/
 @[simp, grind =] theorem mem_iSigma1Theory_iff {σ : Language.arithmetic.Sentence} :
     σ ∈ iSigma1Theory ↔ σ ∈ paMinusTheory ∨ σ ∈ sigma1InductionSchema := Iff.rfl
+
 /-- Model characterization for `iSigma1Theory`. -/
 theorem models_iSigma1Theory_iff {M : Type*} [Language.arithmetic.Structure M] :
     M ⊨ iSigma1Theory ↔ M ⊨ paMinusTheory ∧ M ⊨ sigma1InductionSchema :=
   Language.Theory.model_union_iff
+
 /-- `paMinusTheory` is a subtheory of `iSigma1Theory`. -/
 theorem paMinusTheory_subset_iSigma1Theory : paMinusTheory ⊆ iSigma1Theory := Set.subset_union_left
+
 /-- `sigma1InductionSchema` is a subtheory of `iSigma1Theory`. -/
 theorem sigma1InductionSchema_subset_iSigma1Theory :
     sigma1InductionSchema ⊆ iSigma1Theory := Set.subset_union_right
+
 /-- Every `IsArithSigma 1` induction sentence belongs to `iSigma1Theory`. -/
 theorem inductionSentence_mem_iSigma1Theory {k : ℕ}
     {φ : Language.arithmetic.BoundedFormula Empty (k + 1)} (hφ : φ.IsArithSigma 1) :
     inductionSentence φ ∈ iSigma1Theory :=
   sigma1InductionSchema_subset_iSigma1Theory (inductionSentence_mem_sigma1InductionSchema hφ)
+
 /-- `iDelta0Theory` is a subtheory of `iSigma1Theory`. -/
 theorem iDelta0Theory_subset_iSigma1Theory : iDelta0Theory ⊆ iSigma1Theory :=
   Set.union_subset paMinusTheory_subset_iSigma1Theory
     (delta0InductionSchema_subset_sigma1InductionSchema.trans
       sigma1InductionSchema_subset_iSigma1Theory)
+
 /-- `iSigma1Theory` is a subtheory of `peanoTheory`. -/
 theorem iSigma1Theory_subset_peanoTheory : iSigma1Theory ⊆ peanoTheory :=
   Set.union_subset paMinusTheory_subset_peanoTheory
     (sigma1InductionSchema_subset_peanoInductionSchema.trans
       peanoInductionSchema_subset_peanoTheory)
+
 /-- Every model of `iSigma1Theory` canonically models `paMinusTheory`. -/
 instance instModelsPaMinusOfISigma1 (M : Type*) [Language.arithmetic.Structure M]
     [h : M ⊨ iSigma1Theory] : M ⊨ paMinusTheory := h.mono paMinusTheory_subset_iSigma1Theory
+
 /-- Every model of `iSigma1Theory` canonically models `iDelta0Theory`. -/
 instance instModelsIDelta0OfISigma1 (M : Type*) [Language.arithmetic.Structure M]
     [h : M ⊨ iSigma1Theory] : M ⊨ iDelta0Theory := h.mono iDelta0Theory_subset_iSigma1Theory
+
 /-- Every model of `peanoTheory` models `iSigma1Theory`. -/
 theorem models_iSigma1Theory_of_models_peanoTheory (M : Type*) [Language.arithmetic.Structure M]
     [h : M ⊨ peanoTheory] : M ⊨ iSigma1Theory := h.mono iSigma1Theory_subset_peanoTheory

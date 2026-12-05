@@ -49,7 +49,9 @@ instance instDecidableIsCoordLe (I H : Finset α) : Decidable (IsCoordLe I H) :=
 
 /-- Strict coordinatewise partial order `I < H`: `IsCoordLe I H` and `I ≠ H`. -/
 def IsCoordLt (I H : Finset α) : Prop := IsCoordLe I H ∧ I ≠ H
+
 theorem isCoordLt_def (I H : Finset α) : IsCoordLt I H = (IsCoordLe I H ∧ I ≠ H) := rfl
+
 @[grind =] theorem isCoordLt_iff {I H : Finset α} : IsCoordLt I H ↔ IsCoordLe I H ∧ I ≠ H :=
   Iff.rfl
 
@@ -59,19 +61,24 @@ instance instDecidableIsCoordLt (I H : Finset α) : Decidable (IsCoordLt I H) :=
 
 /-- Irreflexivity of `Finset.IsCoordLt`. -/
 @[simp] theorem isCoordLt_irrefl (H : Finset α) : ¬ IsCoordLt H H := fun h ↦ h.2 rfl
+
 /-- Asymmetry of `Finset.IsCoordLt`. -/
 theorem IsCoordLt.asymm {I H : Finset α} (h : IsCoordLt I H) : ¬ IsCoordLt H I :=
   fun h' ↦ h.2 (isCoordLe_antisymm h.1 h'.1)
+
 private lemma IsCoordLt.not_isCoordLe {I H : Finset α} (h : IsCoordLt I H) : ¬ IsCoordLe H I :=
   fun h' ↦ h.2 (isCoordLe_antisymm h.1 h')
+
 /-- Right mixed transitivity of `IsCoordLt` with `IsCoordLe`. -/
 theorem IsCoordLt.trans_isCoordLe {I J H : Finset α} (hIJ : IsCoordLt I J) (hJH : IsCoordLe J H) :
     IsCoordLt I H :=
   ⟨isCoordLe_trans hIJ.1 hJH, fun heq ↦ hIJ.2 (isCoordLe_antisymm hIJ.1 (heq ▸ hJH))⟩
+
 /-- Left mixed transitivity of `IsCoordLe` with `IsCoordLt`. -/
 theorem IsCoordLe.trans_isCoordLt {I J H : Finset α} (hIJ : IsCoordLe I J) (hJH : IsCoordLt J H) :
     IsCoordLt I H :=
   ⟨isCoordLe_trans hIJ hJH.1, fun heq ↦ hJH.2 (isCoordLe_antisymm hJH.1 (heq.symm ▸ hIJ))⟩
+
 /-- Transitivity of `Finset.IsCoordLt`. -/
 theorem IsCoordLt.trans {I J H : Finset α} (hIJ : IsCoordLt I J) (hJH : IsCoordLt J H) :
     IsCoordLt I H := hIJ.trans_isCoordLe hJH.1
@@ -125,6 +132,7 @@ variable {α : Type*} [LinearOrder α] [Fintype α]
 `IsCoordLe S A`. -/
 def leftCompClosure (A : Finset α) : Finset (Finset α) :=
   (univ.powersetCard #A).filter fun S ↦ IsCoordLe S A
+
 theorem leftCompClosure_def (A : Finset α) :
     leftCompClosure A = (univ.powersetCard #A).filter fun S ↦ IsCoordLe S A := rfl
 
@@ -133,27 +141,34 @@ theorem leftCompClosure_def (A : Finset α) :
     S ∈ leftCompClosure A ↔ IsCoordLe S A := by
   simp only [leftCompClosure_def, mem_filter, mem_powersetCard_univ]
   exact ⟨And.right, fun h ↦ ⟨h.card_eq, h⟩⟩
+
 /-- The left-compression closure of `∅` is `{∅}`. -/
 @[simp] theorem leftCompClosure_empty : leftCompClosure (∅ : Finset α) = {∅} := by
   ext S; simp only [mem_leftCompClosure, mem_singleton]
   exact ⟨fun h ↦ card_eq_zero.mp (h.card_eq.trans card_empty), fun h ↦ h ▸ isCoordLe_refl ∅⟩
+
 /-- Every finite set `A` belongs to its own left-compression closure `leftCompClosure A`. -/
 theorem self_mem_leftCompClosure (A : Finset α) : A ∈ leftCompClosure A :=
   mem_leftCompClosure.mpr (isCoordLe_refl A)
+
 /-- Every member of `leftCompClosure A` has cardinality `#A`. -/
 theorem sized_leftCompClosure (A : Finset α) : (leftCompClosure A : Set (Finset α)).Sized #A :=
   fun _S hS ↦ (mem_leftCompClosure.mp hS).card_eq
+
 /-- `leftCompClosure A` is coordinatewise shifted (`IsCoordShifted`). -/
 theorem isCoordShifted_leftCompClosure (A : Finset α) : IsCoordShifted (leftCompClosure A) :=
   fun _H _I hH hIH ↦ mem_leftCompClosure.mpr (isCoordLe_trans hIH (mem_leftCompClosure.mp hH))
+
 /-- `leftCompClosure A` is left-compressed (`IsLeftCompressed`). -/
 theorem isLeftCompressed_leftCompClosure (A : Finset α) : IsLeftCompressed (leftCompClosure A) :=
   isCoordShifted_iff_isLeftCompressed.mp (isCoordShifted_leftCompClosure A)
+
 /-- Inclusion of left-compression closures characterizes `IsCoordLe`. -/
 @[simp] theorem leftCompClosure_subset_iff {A B : Finset α} :
     leftCompClosure A ⊆ leftCompClosure B ↔ IsCoordLe A B :=
   ⟨fun h ↦ mem_leftCompClosure.mp (h (self_mem_leftCompClosure A)),
     fun hAB _S hS ↦ mem_leftCompClosure.mpr (isCoordLe_trans (mem_leftCompClosure.mp hS) hAB)⟩
+
 /-- Equality of left-compression closures is injective. -/
 @[simp] theorem leftCompClosure_eq_iff {A B : Finset α} :
     leftCompClosure A = leftCompClosure B ↔ A = B :=
@@ -183,12 +198,15 @@ variable {α : Type*} [LinearOrder α]
 def IsPrefixCoordLe (A B : Finset α) : Prop :=
   #B ≤ #A ∧ ∀ (r : ℕ) (hA : r < #A) (hB : r < #B),
     A.orderEmbOfFin rfl ⟨r, hA⟩ ≤ B.orderEmbOfFin rfl ⟨r, hB⟩
+
 theorem isPrefixCoordLe_def (A B : Finset α) :
     IsPrefixCoordLe A B = (#B ≤ #A ∧ ∀ (r : ℕ) (hA : r < #A) (hB : r < #B),
       A.orderEmbOfFin rfl ⟨r, hA⟩ ≤ B.orderEmbOfFin rfl ⟨r, hB⟩) := rfl
+
 @[grind =] theorem isPrefixCoordLe_iff {A B : Finset α} :
     IsPrefixCoordLe A B ↔ #B ≤ #A ∧ ∀ (r : ℕ) (hA : r < #A) (hB : r < #B),
       A.orderEmbOfFin rfl ⟨r, hA⟩ ≤ B.orderEmbOfFin rfl ⟨r, hB⟩ := Iff.rfl
+
 /-- Cardinality comparison `#B ≤ #A` extracted from `IsPrefixCoordLe A B`. -/
 theorem IsPrefixCoordLe.card_le {A B : Finset α} (h : IsPrefixCoordLe A B) : #B ≤ #A := h.1
 
@@ -196,10 +214,12 @@ private lemma card_filter_le_eq_card_orderEmb (S : Finset α) {k : ℕ} (hS : #S
     #{x ∈ S | x ≤ m} = #{r : Fin k | S.orderEmbOfFin hS r ≤ m} := by
   conv_lhs => rw [← map_orderEmbOfFin_univ S hS]
   rw [filter_map, card_map]; rfl
+
 private lemma card_filter_lt_eq_card_orderEmb (S : Finset α) {k : ℕ} (hS : #S = k) (m : α) :
     #{x ∈ S | x < m} = #{r : Fin k | S.orderEmbOfFin hS r < m} := by
   conv_lhs => rw [← map_orderEmbOfFin_univ S hS]
   rw [filter_map, card_map]; rfl
+
 private lemma card_filter_le_of_isPrefixCoordLe {A B : Finset α} (h : IsPrefixCoordLe A B)
     (m : α) : #{x ∈ B | x ≤ m} ≤ #{x ∈ A | x ≤ m} := by
   rw [card_filter_le_eq_card_orderEmb B rfl m, card_filter_le_eq_card_orderEmb A rfl m]
@@ -237,41 +257,52 @@ theorem isPrefixCoordLe_iff_card_filter_le {A B : Finset α} :
     IsPrefixCoordLe A B ↔ #B ≤ #A ∧ ∀ m : α, #{x ∈ B | x ≤ m} ≤ #{x ∈ A | x ≤ m} :=
   ⟨fun h ↦ ⟨h.1, card_filter_le_of_isPrefixCoordLe h⟩,
     fun ⟨hBA, hcnt⟩ ↦ isPrefixCoordLe_iff_forall_mem_card_filter_le.mpr ⟨hBA, fun m _ ↦ hcnt m⟩⟩
+
 /-- Decidability of `Finset.IsPrefixCoordLe`. -/
 instance instDecidableIsPrefixCoordLe (A B : Finset α) : Decidable (IsPrefixCoordLe A B) :=
   decidable_of_iff _ isPrefixCoordLe_iff_forall_mem_card_filter_le.symm
+
 /-- Reflexivity of `Finset.IsPrefixCoordLe`. -/
 @[simp] theorem isPrefixCoordLe_refl (A : Finset α) : IsPrefixCoordLe A A :=
   ⟨le_rfl, fun _ _ _ ↦ le_rfl⟩
+
 /-- Transitivity of `Finset.IsPrefixCoordLe`. -/
 theorem IsPrefixCoordLe.trans {A B C : Finset α} (hAB : IsPrefixCoordLe A B)
     (hBC : IsPrefixCoordLe B C) : IsPrefixCoordLe A C :=
   ⟨hBC.1.trans hAB.1, fun r hA hC ↦
     (hAB.2 r hA (lt_of_lt_of_le hC hBC.1)).trans (hBC.2 r (lt_of_lt_of_le hC hBC.1) hC)⟩
+
 /-- Antisymmetry of `Finset.IsPrefixCoordLe`. -/
 theorem IsPrefixCoordLe.antisymm {A B : Finset α} (hAB : IsPrefixCoordLe A B)
     (hBA : IsPrefixCoordLe B A) : A = B :=
   isCoordLe_antisymm ⟨le_antisymm hBA.1 hAB.1, hAB.2⟩ ⟨le_antisymm hAB.1 hBA.1, hBA.2⟩
+
 /-- Every finite set prefix-dominates the empty set. -/
 @[simp] theorem isPrefixCoordLe_empty_right (A : Finset α) : IsPrefixCoordLe A ∅ :=
   ⟨Nat.zero_le _, fun _ _ h ↦ (Nat.not_lt_zero _ h).elim⟩
+
 /-- The empty set prefix-dominates `B` iff `B = ∅`. -/
 @[simp] theorem isPrefixCoordLe_empty_left {B : Finset α} : IsPrefixCoordLe ∅ B ↔ B = ∅ :=
   ⟨fun h ↦ card_eq_zero.mp (Nat.eq_zero_of_le_zero h.1), fun h ↦ h ▸ isPrefixCoordLe_refl ∅⟩
+
 /-- `IsCoordLe A B` implies `IsPrefixCoordLe A B`. -/
 theorem IsCoordLe.isPrefixCoordLe {A B : Finset α} (h : IsCoordLe A B) : IsPrefixCoordLe A B :=
   ⟨h.1.symm.le, h.2⟩
+
 /-- For finite sets of equal cardinality, `IsPrefixCoordLe` and `IsCoordLe` coincide. -/
 theorem isPrefixCoordLe_iff_isCoordLe_of_card_eq {A B : Finset α} (h : #A = #B) :
     IsPrefixCoordLe A B ↔ IsCoordLe A B :=
   ⟨fun hp ↦ ⟨h, hp.2⟩, IsCoordLe.isPrefixCoordLe⟩
+
 /-- Subset inclusion reverses into prefix dominance: if `A ⊆ B`, then `IsPrefixCoordLe B A`. -/
 theorem isPrefixCoordLe_of_subset {A B : Finset α} (h : A ⊆ B) : IsPrefixCoordLe B A :=
   isPrefixCoordLe_iff_card_filter_le.mpr
     ⟨card_le_card h, fun _ ↦ card_le_card (filter_subset_filter _ h)⟩
+
 /-- Mixed transitivity: `IsCoordLe S A` and `IsPrefixCoordLe A G` imply `IsPrefixCoordLe S G`. -/
 theorem IsCoordLe.isPrefixCoordLe_trans {S A G : Finset α} (hSA : IsCoordLe S A)
     (hAG : IsPrefixCoordLe A G) : IsPrefixCoordLe S G := hSA.isPrefixCoordLe.trans hAG
+
 private lemma isPrefixCoordLe_iff_exists_subset_isCoordLe {A B : Finset α} :
     IsPrefixCoordLe A B ↔ ∃ A' ⊆ A, IsCoordLe A' B := by
   refine ⟨fun h ↦ ?_,
@@ -284,6 +315,7 @@ private lemma isPrefixCoordLe_iff_exists_subset_isCoordLe {A B : Finset α} :
     have huniq := (orderEmbOfFin_unique hcard (fun i ↦ mem_map_of_mem e (mem_univ i))
       ((A.orderEmbOfFin rfl).strictMono.comp (Fin.castLEOrderEmb h.1).strictMono)).symm
     intro i; rw [congrFun huniq i]; exact h.2 i.1 _ i.2
+
 private lemma eq_of_card_eq_of_card_filter_le_eq {X Y : Finset α} (hc : #X = #Y)
     (hf : ∀ m : α, #{x ∈ X | x ≤ m} = #{x ∈ Y | x ≤ m}) : X = Y :=
   isCoordLe_antisymm (isCoordLe_iff_card_filter_le.mpr ⟨hc, fun m ↦ (hf m).ge⟩)
@@ -397,68 +429,86 @@ theorem card_filter_le_coordMeet (A B : Finset α) (m : α) :
 /-- Idempotence of `Finset.coordMeet`. -/
 @[simp] theorem coordMeet_self (A : Finset α) : coordMeet A A = A :=
   eq_of_card_eq_of_card_filter_le_eq (by simp) (fun m ↦ by simp [card_filter_le_coordMeet])
+
 /-- Commutativity of `Finset.coordMeet`. -/
 theorem coordMeet_comm (A B : Finset α) : coordMeet A B = coordMeet B A :=
   eq_of_card_eq_of_card_filter_le_eq (by simp [max_comm])
     (fun m ↦ by simp [card_filter_le_coordMeet, max_comm])
+
 /-- Associativity of `Finset.coordMeet`. -/
 theorem coordMeet_assoc (A B C : Finset α) :
     coordMeet (coordMeet A B) C = coordMeet A (coordMeet B C) :=
   eq_of_card_eq_of_card_filter_le_eq (by simp [max_assoc])
     (fun m ↦ by simp [card_filter_le_coordMeet, max_assoc])
+
 /-- Left identity `∅` for `Finset.coordMeet`. -/
 @[simp] theorem coordMeet_empty_left (A : Finset α) : coordMeet ∅ A = A :=
   eq_of_card_eq_of_card_filter_le_eq (by simp) (fun m ↦ by simp [card_filter_le_coordMeet])
+
 /-- Right identity `∅` for `Finset.coordMeet`. -/
 @[simp] theorem coordMeet_empty_right (A : Finset α) : coordMeet A ∅ = A :=
   eq_of_card_eq_of_card_filter_le_eq (by simp) (fun m ↦ by simp [card_filter_le_coordMeet])
+
 /-- Left absorption of `coordMeet` under `IsPrefixCoordLe B A`. -/
 theorem IsPrefixCoordLe.coordMeet_eq_left {A B : Finset α} (h : IsPrefixCoordLe B A) :
     coordMeet B A = B := by
   rw [isPrefixCoordLe_iff_card_filter_le] at h
   exact eq_of_card_eq_of_card_filter_le_eq (by simp [max_eq_left h.1])
     (fun m ↦ by simp [card_filter_le_coordMeet, max_eq_left (h.2 m)])
+
 /-- Right absorption of `coordMeet` under `IsPrefixCoordLe B A`. -/
 theorem IsPrefixCoordLe.coordMeet_eq_right {A B : Finset α} (h : IsPrefixCoordLe B A) :
     coordMeet A B = B := coordMeet_comm A B ▸ h.coordMeet_eq_left
+
 /-- Greatest-lower-bound universal property of `coordMeet` with respect to `IsPrefixCoordLe`. -/
 @[simp] theorem isPrefixCoordLe_coordMeet_iff {C A B : Finset α} :
     IsPrefixCoordLe C (coordMeet A B) ↔ IsPrefixCoordLe C A ∧ IsPrefixCoordLe C B := by
   simp only [isPrefixCoordLe_iff_card_filter_le, card_coordMeet, card_filter_le_coordMeet,
     max_le_iff, forall_and]; tauto
+
 private lemma isPrefixCoordLe_coordMeet_left (A B : Finset α) : IsPrefixCoordLe (coordMeet A B) A :=
   (isPrefixCoordLe_coordMeet_iff.mp (isPrefixCoordLe_refl (coordMeet A B))).1
+
 /-- Commutativity instance for `Finset.coordMeet`. -/
 instance instCommutativeCoordMeet : Std.Commutative (coordMeet (α := α)) := ⟨coordMeet_comm⟩
+
 /-- Associativity instance for `Finset.coordMeet`. -/
 instance instAssociativeCoordMeet : Std.Associative (coordMeet (α := α)) := ⟨coordMeet_assoc⟩
+
 /-- Idempotence instance for `Finset.coordMeet`. -/
 instance instIdempotentOpCoordMeet : Std.IdempotentOp (coordMeet (α := α)) := ⟨coordMeet_self⟩
 
 /-- Coordinatewise meet `\bigwedge_{i \in s} f(i)` of an indexed finite family of finite sets. -/
 def coordMeetFam {ι : Type*} (s : Finset ι) (f : ι → Finset α) : Finset α :=
   s.fold coordMeet ∅ f
+
 theorem coordMeetFam_def {ι : Type*} (s : Finset ι) (f : ι → Finset α) :
     coordMeetFam s f = s.fold coordMeet ∅ f := rfl
+
 /-- Coordinatewise meet over the empty index set is `∅`. -/
 @[simp] theorem coordMeetFam_empty {ι : Type*} (f : ι → Finset α) :
     coordMeetFam (∅ : Finset ι) f = ∅ := rfl
+
 /-- Coordinatewise meet over a singleton index `{i}` is `f i`. -/
 @[simp] theorem coordMeetFam_singleton {ι : Type*} (i : ι) (f : ι → Finset α) :
     coordMeetFam {i} f = f i := by simp [coordMeetFam_def]
+
 @[simp] theorem coordMeetFam_cons {ι : Type*} {i : ι} {s : Finset ι} (hi : i ∉ s)
     (f : ι → Finset α) : coordMeetFam (cons i s hi) f = coordMeet (f i) (coordMeetFam s f) := by
   simp [coordMeetFam_def]
+
 /-- Inserting an index folds `coordMeet` unconditionally by idempotence. -/
 @[simp] theorem coordMeetFam_insert {ι : Type*} [DecidableEq ι] (i : ι) (s : Finset ι)
     (f : ι → Finset α) : coordMeetFam (insert i s) f = coordMeet (f i) (coordMeetFam s f) :=
   fold_insert_idem
+
 /-- Cardinality of `coordMeetFam s f` equals `s.sup (fun i ↦ #(f i))`. -/
 theorem card_coordMeetFam {ι : Type*} (s : Finset ι) (f : ι → Finset α) :
     #(coordMeetFam s f) = s.sup fun i ↦ #(f i) := by
   induction s using Finset.cons_induction with
   | empty => simp
   | cons i s hi ih => simp [ih, sup_eq_maxDefault, maxDefault]
+
 /-- Prefix count of `coordMeetFam s f` at threshold `m` equals
 `s.sup (fun i ↦ #{x ∈ f i | x ≤ m})`. -/
 theorem card_filter_le_coordMeetFam {ι : Type*} (s : Finset ι) (f : ι → Finset α) (m : α) :
@@ -466,6 +516,7 @@ theorem card_filter_le_coordMeetFam {ι : Type*} (s : Finset ι) (f : ι → Fin
   induction s using Finset.cons_induction with
   | empty => simp
   | cons i s hi ih => simp [card_filter_le_coordMeet, ih, sup_eq_maxDefault, maxDefault]
+
 /-- Universal property of `coordMeetFam` with respect to `IsPrefixCoordLe`. -/
 @[simp] theorem isPrefixCoordLe_coordMeetFam_iff {ι : Type*} {C : Finset α} {s : Finset ι}
     {f : ι → Finset α} :
@@ -507,9 +558,11 @@ theorem genSetFamily_def (k : ℕ) (𝒢 : Finset (Finset α)) :
 /-- The family generated by `∅` is empty. -/
 @[simp] theorem genSetFamily_empty (k : ℕ) : genSetFamily k (∅ : Finset (Finset α)) = ∅ := by
   ext S; simp
+
 /-- The family generated by `{G}` equals `genSetSingle k G`. -/
 @[simp] theorem genSetFamily_singleton (k : ℕ) (G : Finset α) :
     genSetFamily k {G} = genSetSingle k G := by ext S; simp
+
 /-- `genSetFamily` distributes over binary unions of generator families. -/
 theorem genSetFamily_union (k : ℕ) (𝒢₁ 𝒢₂ : Finset (Finset α)) :
     genSetFamily k (𝒢₁ ∪ 𝒢₂) = genSetFamily k 𝒢₁ ∪ genSetFamily k 𝒢₂ := by
@@ -518,45 +571,55 @@ theorem genSetFamily_union (k : ℕ) (𝒢₁ 𝒢₂ : Finset (Finset α)) :
     (fun h₂ ↦ Or.inr ⟨hS, G, h₂, hp⟩),
     fun h ↦ h.elim (fun ⟨hS, G, h₁, hp⟩ ↦ ⟨hS, G, Or.inl h₁, hp⟩)
       (fun ⟨hS, G, h₂, hp⟩ ↦ ⟨hS, G, Or.inr h₂, hp⟩)⟩
+
 /-- `genSetFamily k 𝒢` equals the `biUnion` of `genSetSingle k G` over `G ∈ 𝒢`. -/
 theorem genSetFamily_eq_biUnion (k : ℕ) (𝒢 : Finset (Finset α)) :
     genSetFamily k 𝒢 = 𝒢.biUnion (genSetSingle k) := by
   ext S; simp only [mem_genSetFamily, mem_biUnion, mem_genSetSingle]; tauto
+
 /-- `genSetSingle k G` is `k`-uniform (`Set.Sized k`). -/
 theorem sized_genSetSingle (k : ℕ) (G : Finset α) :
     (genSetSingle k G : Set (Finset α)).Sized k := fun _S hS ↦ (mem_genSetSingle.mp hS).1
+
 /-- `genSetFamily k 𝒢` is `k`-uniform (`Set.Sized k`). -/
 theorem sized_genSetFamily (k : ℕ) (𝒢 : Finset (Finset α)) :
     (genSetFamily k 𝒢 : Set (Finset α)).Sized k := fun _S hS ↦ (mem_genSetFamily.mp hS).1
+
 /-- `genSetSingle k G` is coordinatewise shifted (`IsCoordShifted`). -/
 theorem isCoordShifted_genSetSingle (k : ℕ) (G : Finset α) :
     IsCoordShifted (genSetSingle k G) := fun _H _I hH hIH ↦
   let ⟨hcard, hHG⟩ := mem_genSetSingle.mp hH
   mem_genSetSingle.mpr ⟨hIH.card_eq.trans hcard, hIH.isPrefixCoordLe_trans hHG⟩
+
 /-- `genSetSingle k G` is left-compressed (`IsLeftCompressed`). -/
 theorem isLeftCompressed_genSetSingle (k : ℕ) (G : Finset α) :
     IsLeftCompressed (genSetSingle k G) :=
   isCoordShifted_iff_isLeftCompressed.mp (isCoordShifted_genSetSingle k G)
+
 /-- `genSetFamily k 𝒢` is coordinatewise shifted (`IsCoordShifted`). -/
 theorem isCoordShifted_genSetFamily (k : ℕ) (𝒢 : Finset (Finset α)) :
     IsCoordShifted (genSetFamily k 𝒢) := fun _H _I hH hIH ↦
   let ⟨hcard, G, hG, hHG⟩ := mem_genSetFamily.mp hH
   mem_genSetFamily.mpr ⟨hIH.card_eq.trans hcard, G, hG, hIH.isPrefixCoordLe_trans hHG⟩
+
 /-- `genSetFamily k 𝒢` is left-compressed (`IsLeftCompressed`). -/
 theorem isLeftCompressed_genSetFamily (k : ℕ) (𝒢 : Finset (Finset α)) :
     IsLeftCompressed (genSetFamily k 𝒢) :=
   isCoordShifted_iff_isLeftCompressed.mp (isCoordShifted_genSetFamily k 𝒢)
+
 /-- When `k < #G`, no `k`-subset can prefix-dominate `G`, so `genSetSingle k G = ∅`. -/
 theorem genSetSingle_eq_empty_of_lt {k : ℕ} {G : Finset α} (h : k < #G) :
     genSetSingle k G = ∅ :=
   eq_empty_iff_forall_notMem.mpr fun _S hS ↦
     let ⟨hc, hSG⟩ := mem_genSetSingle.mp hS; h.not_ge (hc ▸ hSG.card_le)
+
 /-- When `#G = k`, `genSetSingle k G` coincides with `leftCompClosure G`. -/
 theorem genSetSingle_eq_leftCompClosure {k : ℕ} {G : Finset α} (h : #G = k) :
     genSetSingle k G = leftCompClosure G := by
   ext S; simp only [mem_genSetSingle, mem_leftCompClosure]
   exact ⟨fun ⟨hS, hp⟩ ↦ (isPrefixCoordLe_iff_isCoordLe_of_card_eq (hS.trans h.symm)).mp hp,
     fun hc ↦ ⟨hc.card_eq.trans h, hc.isPrefixCoordLe⟩⟩
+
 /-- Binary intersections of single-generator families correspond to `coordMeet`. -/
 @[simp] theorem genSetSingle_inter_genSetSingle (k : ℕ) (A B : Finset α) :
     genSetSingle k A ∩ genSetSingle k B = genSetSingle k (coordMeet A B) := by
@@ -574,25 +637,33 @@ variable {α : Type*} [LinearOrder α]
 `G'` with `IsCoordLe G' G` and `H'` with `IsCoordLe H' H` have nonempty intersection. -/
 def StronglyIntersecting (G H : Finset α) : Prop :=
   ∀ ⦃G' H' : Finset α⦄, IsCoordLe G' G → IsCoordLe H' H → ¬ Disjoint G' H'
+
 theorem stronglyIntersecting_def (G H : Finset α) :
     StronglyIntersecting G H =
       (∀ ⦃G' H' : Finset α⦄, IsCoordLe G' G → IsCoordLe H' H → ¬ Disjoint G' H') := rfl
+
 @[grind =] theorem stronglyIntersecting_iff {G H : Finset α} :
     StronglyIntersecting G H ↔
       ∀ ⦃G' H' : Finset α⦄, IsCoordLe G' G → IsCoordLe H' H → ¬ Disjoint G' H' := Iff.rfl
+
 /-- Symmetry of `Finset.StronglyIntersecting`. -/
 theorem StronglyIntersecting.symm {G H : Finset α} (h : StronglyIntersecting G H) :
     StronglyIntersecting H G := fun _H' _G' hH hG hd ↦ h hG hH hd.symm
+
 /-- Commutativity equivalence for `Finset.StronglyIntersecting`. -/
 theorem stronglyIntersecting_comm {G H : Finset α} :
     StronglyIntersecting G H ↔ StronglyIntersecting H G :=
   ⟨StronglyIntersecting.symm, StronglyIntersecting.symm⟩
+
 private lemma StronglyIntersecting.not_disjoint {G H : Finset α} (h : StronglyIntersecting G H) :
     ¬ Disjoint G H := h (isCoordLe_refl G) (isCoordLe_refl H)
+
 @[simp] theorem not_stronglyIntersecting_empty_left (H : Finset α) : ¬ StronglyIntersecting ∅ H :=
   fun h ↦ h.not_disjoint (disjoint_empty_left H)
+
 @[simp] theorem not_stronglyIntersecting_empty_right (G : Finset α) : ¬ StronglyIntersecting G ∅ :=
   fun h ↦ h.not_disjoint (disjoint_empty_right G)
+
 /-- Downward monotonicity of `StronglyIntersecting` with respect to `IsPrefixCoordLe`. -/
 theorem StronglyIntersecting.mono {G₁ G₂ H₁ H₂ : Finset α} (hG : IsPrefixCoordLe G₁ G₂)
     (hH : IsPrefixCoordLe H₁ H₂) (h : StronglyIntersecting G₂ H₂) :
@@ -608,14 +679,18 @@ theorem StronglyIntersecting.mono {G₁ G₂ H₁ H₂ : Finset α} (hG : IsPref
 `G, H ∈ 𝒢` satisfies `StronglyIntersecting G H`. -/
 def IsStronglyIntersectingFamily (𝒢 : Set (Finset α)) : Prop :=
   ∀ ⦃G⦄, G ∈ 𝒢 → ∀ ⦃H⦄, H ∈ 𝒢 → StronglyIntersecting G H
+
 theorem isStronglyIntersectingFamily_def (𝒢 : Set (Finset α)) :
     IsStronglyIntersectingFamily 𝒢 =
       (∀ ⦃G⦄, G ∈ 𝒢 → ∀ ⦃H⦄, H ∈ 𝒢 → StronglyIntersecting G H) := rfl
+
 @[grind =] theorem isStronglyIntersectingFamily_iff {𝒢 : Set (Finset α)} :
     IsStronglyIntersectingFamily 𝒢 ↔
       ∀ ⦃G⦄, G ∈ 𝒢 → ∀ ⦃H⦄, H ∈ 𝒢 → StronglyIntersecting G H := Iff.rfl
+
 @[simp] theorem isStronglyIntersectingFamily_empty :
     IsStronglyIntersectingFamily (∅ : Set (Finset α)) := fun _ ↦ False.elim
+
 /-- Subset monotonicity of `Finset.IsStronglyIntersectingFamily`. -/
 theorem IsStronglyIntersectingFamily.mono {𝒢₁ 𝒢₂ : Set (Finset α)} (hsub : 𝒢₁ ⊆ 𝒢₂)
     (h : IsStronglyIntersectingFamily 𝒢₂) : IsStronglyIntersectingFamily 𝒢₁ :=

@@ -260,8 +260,11 @@ def compCLM : Fin 4 → BiharmonicAlgebra →L[ℝ] ℝ
   | 3 => comp4CLM
 
 @[simp] theorem compCLM_zero : compCLM 0 = comp1CLM := rfl
+
 @[simp] theorem compCLM_one : compCLM 1 = comp2CLM := rfl
+
 @[simp] theorem compCLM_two : compCLM 2 = comp3CLM := rfl
+
 @[simp] theorem compCLM_three : compCLM 3 = comp4CLM := rfl
 
 /-- The `l`-th real component (`l : Fin 4`) of `Φ ζ`. -/

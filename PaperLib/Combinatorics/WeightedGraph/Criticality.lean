@@ -131,8 +131,10 @@ variable {X : Type*} {b : X → X → ℝ} {q : X → ℝ}
 $h_{b, q}(\varphi) \ge 0$ for every finitely supported $\varphi : X \to_0 \mathbb{R}$. -/
 def IsNonnegForm (b : X → X → ℝ) (q : X → ℝ) : Prop :=
   ∀ φ : X →₀ ℝ, 0 ≤ schrodingerForm b q φ
+
 lemma isNonnegForm_def (b : X → X → ℝ) (q : X → ℝ) :
     IsNonnegForm b q = ∀ φ : X →₀ ℝ, 0 ≤ schrodingerForm b q φ := rfl
+
 @[simp, grind =] lemma isNonnegForm_iff (b : X → X → ℝ) (q : X → ℝ) :
     IsNonnegForm b q ↔ ∀ φ : X →₀ ℝ, 0 ≤ schrodingerForm b q φ := Iff.rfl
 
@@ -142,9 +144,11 @@ $\sum_x w(x) \varphi(x)^2 \le h_{b, q}(\varphi)$ for all $\varphi \in C_c(X)$. -
 def IsSubcriticalForm (b : X → X → ℝ) (q : X → ℝ) : Prop :=
   IsNonnegForm b q ∧ ∃ w : X → ℝ, (∀ x, 0 ≤ w x) ∧ (∃ x, 0 < w x) ∧
     ∀ φ : X →₀ ℝ, ∑ x ∈ φ.support, w x * (φ x) ^ 2 ≤ schrodingerForm b q φ
+
 lemma isSubcriticalForm_def (b : X → X → ℝ) (q : X → ℝ) :
     IsSubcriticalForm b q = (IsNonnegForm b q ∧ ∃ w : X → ℝ, (∀ x, 0 ≤ w x) ∧ (∃ x, 0 < w x) ∧
       ∀ φ : X →₀ ℝ, ∑ x ∈ φ.support, w x * (φ x) ^ 2 ≤ schrodingerForm b q φ) := rfl
+
 lemma isSubcriticalForm_iff (b : X → X → ℝ) (q : X → ℝ) :
     IsSubcriticalForm b q ↔ IsNonnegForm b q ∧ ∃ w : X → ℝ, (∀ x, 0 ≤ w x) ∧ (∃ x, 0 < w x) ∧
       ∀ φ : X →₀ ℝ, ∑ x ∈ φ.support, w x * (φ x) ^ 2 ≤ schrodingerForm b q φ := Iff.rfl
@@ -153,8 +157,10 @@ lemma isSubcriticalForm_iff (b : X → X → ℝ) (q : X → ℝ) :
 -/
 def IsCriticalForm (b : X → X → ℝ) (q : X → ℝ) : Prop :=
   IsNonnegForm b q ∧ ¬ IsSubcriticalForm b q
+
 lemma isCriticalForm_def (b : X → X → ℝ) (q : X → ℝ) :
     IsCriticalForm b q = (IsNonnegForm b q ∧ ¬ IsSubcriticalForm b q) := rfl
+
 lemma isCriticalForm_iff (b : X → X → ℝ) (q : X → ℝ) :
     IsCriticalForm b q ↔ IsNonnegForm b q ∧ ¬ IsSubcriticalForm b q := Iff.rfl
 
@@ -164,10 +170,12 @@ def IsNullSeq (b : X → X → ℝ) (q : X → ℝ) (v : X → ℝ) (e : ℕ →
   (∀ n x, 0 ≤ e n x) ∧ (∀ n x, e n x ≤ v x) ∧
     (∀ x, Filter.Tendsto (fun n ↦ e n x) Filter.atTop (nhds (v x))) ∧
     Filter.Tendsto (fun n ↦ schrodingerForm b q (e n)) Filter.atTop (nhds 0)
+
 lemma isNullSeq_def (b : X → X → ℝ) (q : X → ℝ) (v : X → ℝ) (e : ℕ → X →₀ ℝ) :
     IsNullSeq b q v e = ((∀ n x, 0 ≤ e n x) ∧ (∀ n x, e n x ≤ v x) ∧
       (∀ x, Filter.Tendsto (fun n ↦ e n x) Filter.atTop (nhds (v x))) ∧
       Filter.Tendsto (fun n ↦ schrodingerForm b q (e n)) Filter.atTop (nhds 0)) := rfl
+
 @[simp, grind =] lemma isNullSeq_iff (b : X → X → ℝ) (q : X → ℝ) (v : X → ℝ) (e : ℕ → X →₀ ℝ) :
     IsNullSeq b q v e ↔ (∀ n x, 0 ≤ e n x) ∧ (∀ n x, e n x ≤ v x) ∧
       (∀ x, Filter.Tendsto (fun n ↦ e n x) Filter.atTop (nhds (v x))) ∧
@@ -177,9 +185,11 @@ lemma isNullSeq_def (b : X → X → ℝ) (q : X → ℝ) (v : X → ℝ) (e : �
 $v > 0$ everywhere, and $H_{b, q} v = 0$ everywhere. -/
 def IsGroundState (b : X → X → ℝ) (q : X → ℝ) (v : X → ℝ) : Prop :=
   InFormalDomain b v ∧ (∀ x, 0 < v x) ∧ (∀ x, formalSchrodinger b q v x = 0)
+
 lemma isGroundState_def (b : X → X → ℝ) (q : X → ℝ) (v : X → ℝ) :
     IsGroundState b q v =
       (InFormalDomain b v ∧ (∀ x, 0 < v x) ∧ (∀ x, formalSchrodinger b q v x = 0)) := rfl
+
 @[simp, grind =] lemma isGroundState_iff (b : X → X → ℝ) (q : X → ℝ) (v : X → ℝ) :
     IsGroundState b q v ↔
       InFormalDomain b v ∧ (∀ x, 0 < v x) ∧ (∀ x, formalSchrodinger b q v x = 0) := Iff.rfl
@@ -189,9 +199,11 @@ critical and every ground state $\psi$ satisfies $\sum_x (w(x) \psi(x)^2)_+ = \i
 def IsNullCriticalForm (b : X → X → ℝ) (q : X → ℝ) (w : X → ℝ) : Prop :=
   IsCriticalForm b q ∧ ∀ ψ : X → ℝ, IsGroundState b q ψ →
     ∑' x : X, ENNReal.ofReal (w x * (ψ x) ^ 2) = ⊤
+
 lemma isNullCriticalForm_def (b : X → X → ℝ) (q : X → ℝ) (w : X → ℝ) :
     IsNullCriticalForm b q w = (IsCriticalForm b q ∧ ∀ ψ : X → ℝ, IsGroundState b q ψ →
       ∑' x : X, ENNReal.ofReal (w x * (ψ x) ^ 2) = ⊤) := rfl
+
 lemma isNullCriticalForm_iff (b : X → X → ℝ) (q : X → ℝ) (w : X → ℝ) :
     IsNullCriticalForm b q w ↔ IsCriticalForm b q ∧ ∀ ψ : X → ℝ, IsGroundState b q ψ →
       ∑' x : X, ENNReal.ofReal (w x * (ψ x) ^ 2) = ⊤ := Iff.rfl
@@ -201,21 +213,27 @@ critical and every ground state $\psi$ satisfies $\sum_x (w(x) \psi(x)^2)_+ < \i
 def IsPosCriticalForm (b : X → X → ℝ) (q : X → ℝ) (w : X → ℝ) : Prop :=
   IsCriticalForm b q ∧ ∀ ψ : X → ℝ, IsGroundState b q ψ →
     ∑' x : X, ENNReal.ofReal (w x * (ψ x) ^ 2) ≠ ⊤
+
 lemma isPosCriticalForm_def (b : X → X → ℝ) (q : X → ℝ) (w : X → ℝ) :
     IsPosCriticalForm b q w = (IsCriticalForm b q ∧ ∀ ψ : X → ℝ, IsGroundState b q ψ →
       ∑' x : X, ENNReal.ofReal (w x * (ψ x) ^ 2) ≠ ⊤) := rfl
+
 lemma isPosCriticalForm_iff (b : X → X → ℝ) (q : X → ℝ) (w : X → ℝ) :
     IsPosCriticalForm b q w ↔ IsCriticalForm b q ∧ ∀ ψ : X → ℝ, IsGroundState b q ψ →
       ∑' x : X, ENNReal.ofReal (w x * (ψ x) ^ 2) ≠ ⊤ := Iff.rfl
 
 lemma IsGroundState.inFormalDomain {v : X → ℝ} (hv : IsGroundState b q v) : InFormalDomain b v :=
   hv.1
+
 lemma IsGroundState.pos {v : X → ℝ} (hv : IsGroundState b q v) (x : X) : 0 < v x := hv.2.1 x
+
 lemma IsGroundState.harmonic {v : X → ℝ} (hv : IsGroundState b q v) (x : X) :
     formalSchrodinger b q v x = 0 := hv.2.2 x
+
 lemma IsGroundState.isNonnegForm (hb : IsGraphWeight b) {v : X → ℝ} (hv : IsGroundState b q v) :
     IsNonnegForm b q := fun φ ↦
   schrodingerForm_nonneg_of_superharmonic hb ⟨v, hv.1, hv.2.1, fun x ↦ (hv.2.2 x).ge⟩ φ
+
 lemma IsGroundState.smul {v : X → ℝ} (hv : IsGroundState b q v) {c : ℝ} (hc : 0 < c) :
     IsGroundState b q (c • v) :=
   ⟨inFormalDomain_smul c hv.1, fun x ↦ mul_pos hc (hv.2.1 x), fun x ↦ by

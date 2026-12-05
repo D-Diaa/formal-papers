@@ -443,8 +443,10 @@ theorem isHyperplane_def {H : Set α} :
 
 /-- Every hyperplane of `M` is a flat of `M`. -/
 lemma IsHyperplane.isFlat {H : Set α} (hH : M.IsHyperplane H) : M.IsFlat H := hH.prop.1
+
 /-- Every hyperplane of `M` is a strict subset of the ground set `M.E`. -/
 lemma IsHyperplane.ssubset_ground {H : Set α} (hH : M.IsHyperplane H) : H ⊂ M.E := hH.prop.2
+
 /-- Every hyperplane of `M` is contained in the ground set `M.E`. -/
 lemma IsHyperplane.subset_ground {H : Set α} (hH : M.IsHyperplane H) : H ⊆ M.E :=
   hH.ssubset_ground.subset
@@ -676,6 +678,7 @@ theorem isCyclic_def {X : Set α} : M.IsCyclic X ↔ X ⊆ M.E ∧ M.cyclicCore 
 
 /-- Every cyclic set `X` of `M` is contained in the ground set `M.E`. -/
 lemma IsCyclic.subset_ground {X : Set α} (hX : M.IsCyclic X) : X ⊆ M.E := hX.1
+
 /-- A cyclic set `X` of `M` coincides with its cyclic core `M.cyclicCore X`. -/
 lemma IsCyclic.cyclicCore_eq {X : Set α} (hX : M.IsCyclic X) : M.cyclicCore X = X := hX.2
 
@@ -780,8 +783,10 @@ theorem isCyclicFlat_def {Z : Set α} : M.IsCyclicFlat Z ↔ M.IsFlat Z ∧ M.Is
 
 /-- Every cyclic flat of `M` is a flat of `M`. -/
 lemma IsCyclicFlat.isFlat {Z : Set α} (hZ : M.IsCyclicFlat Z) : M.IsFlat Z := hZ.1
+
 /-- Every cyclic flat of `M` is a cyclic set of `M`. -/
 lemma IsCyclicFlat.isCyclic {Z : Set α} (hZ : M.IsCyclicFlat Z) : M.IsCyclic Z := hZ.2
+
 /-- Every cyclic flat of `M` is contained in the ground set `M.E`. -/
 lemma IsCyclicFlat.subset_ground {Z : Set α} (hZ : M.IsCyclicFlat Z) : Z ⊆ M.E :=
   hZ.1.subset_ground

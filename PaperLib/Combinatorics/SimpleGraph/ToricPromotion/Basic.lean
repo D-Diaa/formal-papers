@@ -113,22 +113,29 @@ private lemma fin_subsingleton_of_card_one (h1 : Fintype.card V = 1) :
 /-- Advancing the label after stepping back recovers the original label. -/
 @[simp] theorem nextLabel_prevLabel (s : ToricState V) :
     (⟨s.labeling, s.prevLabel⟩ : ToricState V).nextLabel = s.label := by have := s.neZeroCard; simp
+
 /-- Stepping back after advancing the label recovers the original label. -/
 @[simp] theorem prevLabel_nextLabel (s : ToricState V) :
     (⟨s.labeling, s.nextLabel⟩ : ToricState V).prevLabel = s.label := by have := s.neZeroCard; simp
+
 /-- Applying `finRotate (Fintype.card V)` to `s.label` yields `s.nextLabel`. -/
 theorem finRotate_label (s : ToricState V) :
     finRotate (Fintype.card V) s.label = s.nextLabel := by have := s.neZeroCard; simp
+
 /-- The vertex holding the active label `s.label` (the coin location). -/
 def coin (s : ToricState V) : V := s.labeling.symm s.label
+
 /-- The vertex holding the next label `s.nextLabel`. -/
 def nextCoin (s : ToricState V) : V := s.labeling.symm s.nextLabel
+
 /-- Evaluating `s.labeling` at `s.coin` returns `s.label`. -/
 @[simp] theorem labeling_coin (s : ToricState V) : s.labeling s.coin = s.label :=
   s.labeling.apply_symm_apply s.label
+
 /-- Evaluating `s.labeling` at `s.nextCoin` returns `s.nextLabel`. -/
 @[simp] theorem labeling_nextCoin (s : ToricState V) : s.labeling s.nextCoin = s.nextLabel :=
   s.labeling.apply_symm_apply s.nextLabel
+
 /-- When `2 ≤ Fintype.card V`, the coin vertex `s.coin` differs from `s.nextCoin`. -/
 theorem coin_ne_nextCoin (s : ToricState V) (hcard : 2 ≤ Fintype.card V) :
     s.coin ≠ s.nextCoin := by
@@ -141,46 +148,61 @@ theorem coin_ne_nextCoin (s : ToricState V) (hcard : 2 ≤ Fintype.card V) :
 
 /-- Advance only the active label of `s` to `s.nextLabel`, leaving the labeling unchanged. -/
 def advanceLabel (s : ToricState V) : ToricState V := ⟨s.labeling, s.nextLabel⟩
+
 /-- Definitional expansion of `ToricState.advanceLabel`. -/
 theorem advanceLabel_def (s : ToricState V) : s.advanceLabel = ⟨s.labeling, s.nextLabel⟩ := rfl
+
 /-- `advanceLabel` preserves the vertex labeling. -/
 @[simp] theorem advanceLabel_labeling (s : ToricState V) :
     s.advanceLabel.labeling = s.labeling := rfl
+
 /-- `advanceLabel` replaces `s.label` with `s.nextLabel`. -/
 @[simp] theorem advanceLabel_label (s : ToricState V) : s.advanceLabel.label = s.nextLabel := rfl
+
 /-- The coin of `s.advanceLabel` is `s.nextCoin`. -/
 @[simp] theorem advanceLabel_coin (s : ToricState V) : s.advanceLabel.coin = s.nextCoin := rfl
+
 /-- Swap the labels assigned to vertices `u` and `v` while keeping `s.label` fixed. -/
 def swapVertices (s : ToricState V) (u v : V) : ToricState V :=
   ⟨s.labeling.trans (Equiv.swap (s.labeling u) (s.labeling v)), s.label⟩
+
 /-- Definitional expansion of `ToricState.swapVertices`. -/
 theorem swapVertices_def (s : ToricState V) (u v : V) : s.swapVertices u v =
     ⟨s.labeling.trans (Equiv.swap (s.labeling u) (s.labeling v)), s.label⟩ := rfl
+
 /-- Swapping `u` and `v` sends `u` to the old label of `v`. -/
 @[simp, grind =] theorem swapVertices_labeling_apply_left (s : ToricState V) (u v : V) :
     (s.swapVertices u v).labeling u = s.labeling v := by simp [swapVertices]
+
 /-- Swapping `u` and `v` sends `v` to the old label of `u`. -/
 @[simp, grind =] theorem swapVertices_labeling_apply_right (s : ToricState V) (u v : V) :
     (s.swapVertices u v).labeling v = s.labeling u := by simp [swapVertices]
+
 /-- Swapping `u` and `v` preserves the label of any vertex distinct from both `u` and `v`. -/
 @[simp, grind =] theorem swapVertices_labeling_apply_of_ne (s : ToricState V) {u v w : V}
     (hwu : w ≠ u) (hwv : w ≠ v) : (s.swapVertices u v).labeling w = s.labeling w :=
   Equiv.swap_apply_of_ne_of_ne (s.labeling.injective.ne hwu) (s.labeling.injective.ne hwv)
+
 /-- Swapping a vertex with itself leaves the state unchanged. -/
 @[simp, grind =] theorem swapVertices_self (s : ToricState V) (u : V) :
     s.swapVertices u u = s := by ext w <;> simp [swapVertices]
+
 /-- Swapping `u` and `v` is symmetric in `u` and `v`. -/
 theorem swapVertices_symm (s : ToricState V) (u v : V) :
     s.swapVertices u v = s.swapVertices v u := by ext w <;> simp [swapVertices, Equiv.swap_comm]
+
 /-- Swapping `u` and `v` twice restores the original state. -/
 @[simp, grind =] theorem swapVertices_swapVertices (s : ToricState V) (u v : V) :
     (s.swapVertices u v).swapVertices u v = s := by ext w <;> simp [swapVertices, Equiv.swap_comm]
+
 /-- `swapVertices` preserves the active label `s.label`. -/
 @[simp, grind =] theorem swapVertices_label (s : ToricState V) (u v : V) :
     (s.swapVertices u v).label = s.label := rfl
+
 /-- Cyclic shift of a toric state: rotate all labels and the active label one step clockwise. -/
 def cyc (s : ToricState V) : ToricState V :=
   ⟨s.labeling.trans (finRotate (Fintype.card V)), s.nextLabel⟩
+
 /-- Definitional expansion of `ToricState.cyc`. -/
 theorem cyc_def (s : ToricState V) :
     s.cyc = ⟨s.labeling.trans (finRotate (Fintype.card V)), s.nextLabel⟩ := rfl
@@ -195,6 +217,7 @@ def cycEquiv : ToricState V ≃ ToricState V where
 /-- Evaluating the labeling of `s.cyc` at `v` applies `finRotate (Fintype.card V)`. -/
 @[simp, grind =] theorem cyc_labeling_apply (s : ToricState V) (v : V) :
     s.cyc.labeling v = finRotate (Fintype.card V) (s.labeling v) := rfl
+
 /-- The active label of `s.cyc` is `s.nextLabel`. -/
 @[simp, grind =] theorem cyc_label (s : ToricState V) : s.cyc.label = s.nextLabel := rfl
 
@@ -249,12 +272,15 @@ def mapEquiv (e : V ≃ W) (s : ToricState V) : ToricState W where
 theorem mapEquiv_def (e : V ≃ W) (s : ToricState V) :
     s.mapEquiv e = ⟨e.symm.trans (s.labeling.trans (finCongr (Fintype.card_congr e))),
       finCongr (Fintype.card_congr e) s.label⟩ := rfl
+
 /-- Evaluation of the transported labeling `(s.mapEquiv e).labeling`. -/
 @[simp] theorem mapEquiv_labeling (e : V ≃ W) (s : ToricState V) (w : W) :
     (s.mapEquiv e).labeling w = finCongr (Fintype.card_congr e) (s.labeling (e.symm w)) := rfl
+
 /-- Active label of `s.mapEquiv e`. -/
 @[simp] theorem mapEquiv_label (e : V ≃ W) (s : ToricState V) :
     (s.mapEquiv e).label = finCongr (Fintype.card_congr e) s.label := rfl
+
 /-- Transport along `e` sends `s.coin` to `e s.coin`. -/
 @[simp] theorem mapEquiv_coin (e : V ≃ W) (s : ToricState V) : (s.mapEquiv e).coin = e s.coin := by
   simp [coin, mapEquiv]
@@ -267,9 +293,11 @@ private lemma finCongr_nextLabel (e : V ≃ W) (s : ToricState V) :
 @[simp] theorem mapEquiv_nextCoin (e : V ≃ W) (s : ToricState V) :
     (s.mapEquiv e).nextCoin = e s.nextCoin := by
   simp only [nextCoin, finCongr_nextLabel]; simp [mapEquiv]
+
 /-- Transporting along `Equiv.refl V` is the identity on `ToricState V`. -/
 @[simp] theorem mapEquiv_refl (s : ToricState V) : s.mapEquiv (Equiv.refl V) = s := by
   ext v <;> rfl
+
 /-- Transporting along `e₁.trans e₂` equals sequential transport along `e₁` then `e₂`. -/
 theorem mapEquiv_trans (e₁ : V ≃ W) (e₂ : W ≃ X) (s : ToricState V) :
     (s.mapEquiv e₁).mapEquiv e₂ = s.mapEquiv (e₁.trans e₂) := by ext x <;> simp
@@ -319,9 +347,11 @@ variable {V : Type*} [Fintype V] (G : SimpleGraph V)
 `G.Adj u v`. -/
 def ToricState.MovesTo (s : ToricState V) (u v : V) : Prop :=
   s.coin = u ∧ s.nextCoin = v ∧ G.Adj u v
+
 /-- Definitional expansion of `ToricState.MovesTo`. -/
 theorem ToricState.movesTo_def (s : ToricState V) (u v : V) :
     s.MovesTo G u v = (s.coin = u ∧ s.nextCoin = v ∧ G.Adj u v) := rfl
+
 /-- Logical characterization of `ToricState.MovesTo`. -/
 @[simp, grind =] theorem ToricState.movesTo_iff (s : ToricState V) (u v : V) :
     s.MovesTo G u v ↔ s.coin = u ∧ s.nextCoin = v ∧ G.Adj u v := Iff.rfl
@@ -339,47 +369,58 @@ def toricPromotion (s : ToricState V) : ToricState V :=
 theorem toricPromotion_def (s : ToricState V) :
     G.toricPromotion s = if G.Adj s.coin s.nextCoin then ⟨s.labeling, s.nextLabel⟩
       else ⟨s.labeling.trans (Equiv.swap s.label s.nextLabel), s.nextLabel⟩ := rfl
+
 /-- When `s.coin` and `s.nextCoin` are adjacent in `G`, `G.toricPromotion s` advances only the
 active label. -/
 theorem toricPromotion_eq_of_adj (s : ToricState V) (h : G.Adj s.coin s.nextCoin) :
     G.toricPromotion s = s.advanceLabel := by simp [toricPromotion, h, ToricState.advanceLabel]
+
 /-- When `s.coin` and `s.nextCoin` are not adjacent in `G`, `G.toricPromotion s` swaps the
 labels `s.label` and `s.nextLabel` and advances the active label. -/
 theorem toricPromotion_eq_of_not_adj (s : ToricState V) (h : ¬ G.Adj s.coin s.nextCoin) :
     G.toricPromotion s = ⟨s.labeling.trans (Equiv.swap s.label s.nextLabel), s.nextLabel⟩ := by
   simp [toricPromotion, h]
+
 /-- When `s.coin` and `s.nextCoin` are adjacent in `G`, the coin moves to `s.nextCoin`. -/
 theorem toricPromotion_coin_of_adj (s : ToricState V) (h : G.Adj s.coin s.nextCoin) :
     (G.toricPromotion s).coin = s.nextCoin := by
   rw [toricPromotion_eq_of_adj G s h, ToricState.advanceLabel_coin]
+
 /-- When `s.coin` and `s.nextCoin` are not adjacent in `G`, the coin stays on `s.coin`. -/
 theorem toricPromotion_coin_of_not_adj (s : ToricState V) (h : ¬ G.Adj s.coin s.nextCoin) :
     (G.toricPromotion s).coin = s.coin := by
   rw [toricPromotion_eq_of_not_adj G s h]; simp [ToricState.coin]
+
 /-- Toric promotion always advances the active label to `s.nextLabel`. -/
 @[simp] theorem toricPromotion_label (s : ToricState V) :
     (G.toricPromotion s).label = s.nextLabel := by
   by_cases h : G.Adj s.coin s.nextCoin <;> simp [toricPromotion, h]
+
 /-- When `s.coin` and `s.nextCoin` are adjacent in `G`, toric promotion preserves `s.labeling`. -/
 theorem toricPromotion_labeling_of_adj (s : ToricState V) (h : G.Adj s.coin s.nextCoin) :
     (G.toricPromotion s).labeling = s.labeling := by
   rw [toricPromotion_eq_of_adj G s h, ToricState.advanceLabel_labeling]
+
 /-- When `s.coin` and `s.nextCoin` are not adjacent in `G`, toric promotion composes
 `s.labeling` with `Equiv.swap s.label s.nextLabel`. -/
 theorem toricPromotion_labeling_of_not_adj (s : ToricState V) (h : ¬ G.Adj s.coin s.nextCoin) :
     (G.toricPromotion s).labeling = s.labeling.trans (Equiv.swap s.label s.nextLabel) := by
   rw [toricPromotion_eq_of_not_adj G s h]
+
 /-- If the coin moves from `u` to `v` at `s`, then the coin after promotion is at `v`. -/
 theorem ToricState.MovesTo.toricPromotion_coin {s : ToricState V} {u v : V} (h : s.MovesTo G u v) :
     (G.toricPromotion s).coin = v := by
   rcases h with ⟨hcoin, rfl, hadj⟩; exact toricPromotion_coin_of_adj G s (hcoin.symm ▸ hadj)
+
 /-- If the coin moves from `u` to `v` at `s`, then `G.toricPromotion s = s.advanceLabel`. -/
 theorem ToricState.MovesTo.toricPromotion_eq {s : ToricState V} {u v : V} (h : s.MovesTo G u v) :
     G.toricPromotion s = s.advanceLabel := by
   rcases h with ⟨rfl, rfl, hadj⟩; exact toricPromotion_eq_of_adj G s hadj
+
 /-- The orbit length of `s` under `G.toricPromotion`, defined as its minimal period. -/
 noncomputable def toricOrbitLength (s : ToricState V) : ℕ :=
   Function.minimalPeriod G.toricPromotion s
+
 /-- Definitional expansion of `SimpleGraph.toricOrbitLength`. -/
 theorem toricOrbitLength_def (s : ToricState V) :
     G.toricOrbitLength s = Function.minimalPeriod G.toricPromotion s := rfl
@@ -430,24 +471,30 @@ def toricPromotionEquiv : Equiv.Perm (ToricState V) where
 
 @[simp] theorem toricPromotionEquiv_apply (s : ToricState V) :
     G.toricPromotionEquiv s = G.toricPromotion s := rfl
+
 /-- `G.toricPromotion` is bijective on `ToricState V`. -/
 theorem toricPromotion_bijective : Function.Bijective G.toricPromotion :=
   G.toricPromotionEquiv.bijective
+
 /-- Every state has strictly positive orbit length under toric promotion. -/
 theorem toricOrbitLength_pos (s : ToricState V) : 0 < G.toricOrbitLength s :=
   Function.minimalPeriod_pos_of_mem_periodicPts
     (G.toricPromotion_bijective.injective.mem_periodicPts s)
+
 /-- Iterating `G.toricPromotion` `G.toricOrbitLength s` times returns `s`. -/
 theorem iterate_toricOrbitLength (s : ToricState V) :
     G.toricPromotion^[G.toricOrbitLength s] s = s := Function.iterate_minimalPeriod
+
 /-- `G.toricPromotion^[k] s = s` if and only if `G.toricOrbitLength s` divides `k`. -/
 theorem toricOrbitLength_dvd_iff_iterate_eq (s : ToricState V) (k : ℕ) :
     G.toricOrbitLength s ∣ k ↔ G.toricPromotion^[k] s = s :=
   Function.isPeriodicPt_iff_minimalPeriod_dvd.symm
+
 /-- If `k > 0` and `G.toricPromotion^[k] s = s`, then `G.toricOrbitLength s ≤ k`. -/
 theorem toricOrbitLength_le_of_iterate_eq {s : ToricState V} {k : ℕ} (hk : 0 < k)
     (h : G.toricPromotion^[k] s = s) : G.toricOrbitLength s ≤ k :=
   Function.IsPeriodicPt.minimalPeriod_le hk h
+
 /-- If `k > 0` is the first return time of `s` under `G.toricPromotion`, `toricOrbitLength = k`. -/
 theorem toricOrbitLength_eq_of_first_return {s : ToricState V} {k : ℕ} (hk : 0 < k)
     (hreturn : G.toricPromotion^[k] s = s)
@@ -455,10 +502,12 @@ theorem toricOrbitLength_eq_of_first_return {s : ToricState V} {k : ℕ} (hk : 0
   refine le_antisymm (G.toricOrbitLength_le_of_iterate_eq hk hreturn) ?_
   by_contra! hlt
   exact hmin (G.toricOrbitLength s) (G.toricOrbitLength_pos s) hlt (G.iterate_toricOrbitLength s)
+
 /-- All states on an orbit have the same orbit length. -/
 theorem toricOrbitLength_toricPromotion (s : ToricState V) :
     G.toricOrbitLength (G.toricPromotion s) = G.toricOrbitLength s :=
   Function.minimalPeriod_apply_iterate (G.toricPromotion_bijective.injective.mem_periodicPts s) 1
+
 /-- Every iterate `G.toricPromotion^[k] s` has the same orbit length as `s`. -/
 theorem toricOrbitLength_iterate (s : ToricState V) (k : ℕ) :
     G.toricOrbitLength (G.toricPromotion^[k] s) = G.toricOrbitLength s :=
@@ -608,9 +657,11 @@ def stepDisp (s : ToricState V) (t : ℕ) (v : V) : ℤ :=
 
 /-- Step displacement at time `0` is `0`. -/
 @[simp] theorem stepDisp_zero (s : ToricState V) (v : V) : stepDisp G s 0 v = 0 := rfl
+
 /-- One-step recurrence for `stepDisp`. -/
 theorem stepDisp_succ (s : ToricState V) (t : ℕ) (v : V) :
     stepDisp G s (t + 1) v = stepDisp G s t v + (G.toricPromotion^[t] s).stepDelta G v := rfl
+
 /-- Additivity of `stepDisp` in the step count. -/
 theorem stepDisp_add (s : ToricState V) (t₁ t₂ : ℕ) (v : V) :
     stepDisp G s (t₁ + t₂) v = stepDisp G s t₁ v + stepDisp G (G.toricPromotion^[t₁] s) t₂ v := by
@@ -625,13 +676,16 @@ def cumDisp (s : ToricState V) (t : ℕ) (v : V) : ℤ := (s.labeling v).val + s
 /-- Definitional expansion of `SimpleGraph.cumDisp`. -/
 theorem cumDisp_def (s : ToricState V) (t : ℕ) (v : V) :
     cumDisp G s t v = (s.labeling v).val + stepDisp G s t v := rfl
+
 /-- Cumulative displacement at time `0` equals `(s.labeling v).val`. -/
 @[simp] theorem cumDisp_zero (s : ToricState V) (v : V) :
     cumDisp G s 0 v = (s.labeling v).val := by simp [cumDisp]
+
 /-- One-step recurrence for `cumDisp`. -/
 theorem cumDisp_succ (s : ToricState V) (t : ℕ) (v : V) :
     cumDisp G s (t + 1) v = cumDisp G s t v + (G.toricPromotion^[t] s).stepDelta G v := by
   simp [cumDisp, stepDisp_succ, add_assoc]
+
 /-- Splitting `cumDisp` at intermediate time `t₁`. -/
 theorem cumDisp_add (s : ToricState V) (t₁ t₂ : ℕ) (v : V) :
     cumDisp G s (t₁ + t₂) v = cumDisp G s t₁ v + stepDisp G (G.toricPromotion^[t₁] s) t₂ v := by

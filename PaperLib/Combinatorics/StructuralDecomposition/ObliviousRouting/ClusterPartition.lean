@@ -7,27 +7,37 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
-# Variational Cluster Decomposition for Harrelson–Hildrum–Rao Routing
+# Balanced Cluster Partition for Harrelson–Hildrum–Rao Routing
 
-This module implements the two-step variational hierarchical cluster decomposition of
-Harrelson–Hildrum–Rao (`[HHR03]`) on any finite connected simple graph `G : SimpleGraph V`
-with `2 ≤ Fintype.card V`, entirely under standard Lean axioms.
+This module formalizes the foundational cluster-partition machinery and Step 1 (balanced
+minimum-cut partition) of the Harrelson–Hildrum–Rao (`[HHR03]`) cluster decomposition on
+finite simple graphs `G : SimpleGraph V`.
 
-Given a connected cluster `C ⊆ Finset.univ` (`2 ≤ C.card`):
-1. **Step 1 (Balanced minimum-cut partition)**: Choose a partition `P₀` of `C` minimizing
-   `twoCut G C P` subject to `4 * A.card ≤ 3 * C.card` for all `A ∈ P₀`. The induced internal
-   cut-degree weight `nu0` satisfies `∑ u ∈ T, nu0 u ≤ 2 * |∂_{G[C]} T|` for all `T ⊆ C` with
-   `4 * T.card ≤ 3 * C.card`.
-2. **Step 2 (Log-potential variational refinement)**: For each `A ∈ P₀`, minimize
-   `Ψ_A(Q) := (∑ B ∈ Q, W_B * log (W_B * |B|)) + (M₀ / 2) * twoCut G A Q` over all partitions `Q`
-   of `A`, where `W_B := |∂_G B|` and `M₀ := 4 * log (4 * |V| ^ 3)`. Every part `B ∈ Q_A` is
-   connected, satisfies both logarithmic cut-expansion properties (Property 1 for small boundary
-   weight and Property 2 for small cardinality), and the combined child boundary weight `μ_C`
-   satisfies the master cut bound
-   `∑ u ∈ T, μ_C u ≤ 2 * w_C(T) + 2 * nu0(T) + 4 * |∂_{G[C]} T|` for every `T ⊆ C`.
-3. **Recursive hierarchy (`buildClusterTree`)**: Recursing on child clusters produces a laminar,
-   `(3 / 4)`-ratio-balanced family of connected clusters of height at most `4 * log (|V| + 2)`,
-   with every non-leaf cluster carrying its Step 1 and Step 2 witnesses.
+Given a connected cluster `C : Finset V` with `2 ≤ C.card`, choosing a partition `P₀` of `C`
+that minimizes `twoCut G C P` subject to `4 * A.card ≤ 3 * C.card` for all `A ∈ P₀` yields an
+internal cut-degree weight `nu0` satisfying
+`∑ u ∈ T, nu0 u ≤ 2 * |∂_{G[C]} T|` for all `T ⊆ C` with `4 * T.card ≤ 3 * C.card`.
+
+## Main definitions
+
+- `PaperLib.SimpleGraph.hhrLog`, `PaperLib.SimpleGraph.hhrM0`, `PaperLib.SimpleGraph.hhrAlpha`:
+  logarithmic scale and scaling constants for HHR cluster decompositions.
+- `PaperLib.SimpleGraph.bWeight`: external boundary degree of a vertex with respect to a cluster.
+- `PaperLib.SimpleGraph.IsPartition`, `PaperLib.SimpleGraph.mergePartition`,
+  `PaperLib.SimpleGraph.splitPartition`: finite cluster partitions and merge/split operations.
+- `PaperLib.SimpleGraph.twoCut`: twice the number of internal cut edges of a partition inside
+  `G[C]`.
+- `PaperLib.SimpleGraph.BalancedCutWitness`: Step 1 witness packaging a `(3 / 4)`-balanced
+  partition of `C` and its internal cut-degree weight `nu0`.
+
+## Main results
+
+- `PaperLib.SimpleGraph.twoCut_mergePartition_add`: exact `twoCut` identity for merging a subset
+  `T ⊆ C` into a partition.
+- `PaperLib.SimpleGraph.twoCut_splitPartition`: exact `twoCut` identity for splitting a part `B`
+  into `S` and `B \ S`.
+- `PaperLib.SimpleGraph.exists_balancedCutWitness`: every connected cluster `C` with
+  `2 ≤ C.card` admits a `BalancedCutWitness G C`.
 
 ## References
 

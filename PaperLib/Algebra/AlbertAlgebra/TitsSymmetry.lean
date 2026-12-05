@@ -73,11 +73,13 @@ def detTwistEquiv (g : Matrix.GeneralLinearGroup (Fin 3) R) (μ : Rˣ) :
     (u : TitsFirstConstruction R (Matrix.GeneralLinearGroup.det g * μ)) :
     detTwistEquiv g μ u = ⟨u.fst, u.snd * (g : Matrix (Fin 3) (Fin 3) R),
       (↑g⁻¹ : Matrix (Fin 3) (Fin 3) R) * u.trd⟩ := by rfl
+
 /-- Definitional evaluation formula for `(detTwistEquiv g μ).symm`. -/
 @[simp, grind =] theorem detTwistEquiv_symm_apply (g : Matrix.GeneralLinearGroup (Fin 3) R) (μ : Rˣ)
     (v : TitsFirstConstruction R μ) :
     (detTwistEquiv g μ).symm v = ⟨v.fst, v.snd * (↑g⁻¹ : Matrix (Fin 3) (Fin 3) R),
       (g : Matrix (Fin 3) (Fin 3) R) * v.trd⟩ := by rfl
+
 /-- `detTwistEquiv g μ` preserves the basepoint `1`. -/
 @[grind =] theorem detTwistEquiv_one (g : Matrix.GeneralLinearGroup (Fin 3) R) (μ : Rˣ) :
     detTwistEquiv g μ 1 = 1 := by ext : 1 <;> simp
@@ -156,9 +158,11 @@ def splitDiagUnit (μ : Rˣ) : Matrix.GeneralLinearGroup (Fin 3) R where
 theorem splitDiagUnit_val (μ : Rˣ) :
     ((splitDiagUnit μ : Matrix.GeneralLinearGroup (Fin 3) R) : Matrix (Fin 3) (Fin 3) R) =
       Matrix.diagonal ![μ.val, 1, 1] := by rfl
+
 /-- Definitional unfolding of `(splitDiagUnit μ)⁻¹` on its underlying matrix. -/
 @[grind =] theorem splitDiagUnit_inv_val (μ : Rˣ) :
     (↑(splitDiagUnit μ)⁻¹ : Matrix (Fin 3) (Fin 3) R) = Matrix.diagonal ![μ⁻¹.val, 1, 1] := by rfl
+
 /-- The determinant of `splitDiagUnit μ` in `Rˣ` is `μ`. -/
 @[simp, grind =] theorem det_splitDiagUnit (μ : Rˣ) :
     Matrix.GeneralLinearGroup.det (splitDiagUnit μ) = μ := by
@@ -186,10 +190,12 @@ def splitEquiv (μ : Rˣ) : TitsFirstConstruction R μ ≃ₗ[R] TitsFirstConstr
 @[simp, grind =] theorem splitEquiv_apply (μ : Rˣ) (u : TitsFirstConstruction R μ) :
     splitEquiv μ u = ⟨u.fst, u.snd * Matrix.diagonal ![μ.val, 1, 1],
       Matrix.diagonal ![μ⁻¹.val, 1, 1] * u.trd⟩ := by rfl
+
 /-- Definitional evaluation formula for `(splitEquiv μ).symm`. -/
 @[simp, grind =] theorem splitEquiv_symm_apply (μ : Rˣ) (v : TitsFirstConstruction R 1) :
     (splitEquiv μ).symm v = ⟨v.fst, v.snd * Matrix.diagonal ![μ⁻¹.val, 1, 1],
       Matrix.diagonal ![μ.val, 1, 1] * v.trd⟩ := by rfl
+
 /-- `splitEquiv μ` preserves the basepoint `1`. -/
 @[grind =] theorem splitEquiv_one (μ : Rˣ) : splitEquiv μ 1 = 1 := by ext : 1 <;> simp
 
@@ -259,16 +265,19 @@ private lemma linearEquiv_map_springer_mul [Invertible (2 : R)] {J₁ J₂ : Typ
     (u : TitsFirstConstruction R (Matrix.GeneralLinearGroup.det g * μ)) :
     norm R (detTwistEquiv g μ u) = norm R u := by
   simpa only [norm_eq_titsNorm] using titsNorm_detTwistEquiv_aux g μ u
+
 /-- `detTwistEquiv` intertwines the quadratic adjoint: $(\Theta_g(u))^\# = \Theta_g(u^\#)$. -/
 @[grind =] theorem adjoint_detTwistEquiv (g : Matrix.GeneralLinearGroup (Fin 3) R) (μ : Rˣ)
     (u : TitsFirstConstruction R (Matrix.GeneralLinearGroup.det g * μ)) :
     adjoint R (detTwistEquiv g μ u) = detTwistEquiv g μ (adjoint R u) := by
   simpa only [adjoint_eq_titsAdjoint] using titsAdjoint_detTwistEquiv_aux g μ u
+
 /-- `detTwistEquiv` preserves `traceForm`. -/
 @[grind =] theorem traceForm_detTwistEquiv (g : Matrix.GeneralLinearGroup (Fin 3) R) (μ : Rˣ)
     (u v : TitsFirstConstruction R (Matrix.GeneralLinearGroup.det g * μ)) :
     traceForm R (detTwistEquiv g μ u) (detTwistEquiv g μ v) = traceForm R u v := by
   simpa only [traceForm_eq_titsTraceForm] using titsTraceForm_detTwistEquiv_aux g μ u v
+
 /-- `detTwistEquiv` commutes with `freudenthalProd`. -/
 @[grind =] theorem freudenthalProd_detTwistEquiv (g : Matrix.GeneralLinearGroup (Fin 3) R)
     (μ : Rˣ) (u v : TitsFirstConstruction R (Matrix.GeneralLinearGroup.det g * μ)) :
@@ -276,6 +285,7 @@ private lemma linearEquiv_map_springer_mul [Invertible (2 : R)] {J₁ J₂ : Typ
       detTwistEquiv g μ (freudenthalProd R u v) :=
   (cubicNorm_preserve_derived (detTwistEquiv g μ).toLinearMap
     (adjoint_detTwistEquiv g μ) (traceForm_detTwistEquiv g μ)).1 u v
+
 /-- `detTwistEquiv` commutes with `springerQuadOp`. -/
 @[grind =] theorem springerQuadOp_detTwistEquiv (g : Matrix.GeneralLinearGroup (Fin 3) R)
     (μ : Rˣ) (u v : TitsFirstConstruction R (Matrix.GeneralLinearGroup.det g * μ)) :
@@ -292,11 +302,13 @@ def detTwistRingEquiv [Invertible (2 : R)] (g : Matrix.GeneralLinearGroup (Fin 3
   { detTwistEquiv g μ with
     map_mul' := linearEquiv_map_springer_mul (detTwistEquiv g μ) (detTwistEquiv_one g μ)
       (adjoint_detTwistEquiv g μ) (traceForm_detTwistEquiv g μ) }
+
 /-- Definitional evaluation formula for `detTwistRingEquiv` via `detTwistEquiv`. -/
 @[simp, grind =] theorem detTwistRingEquiv_apply [Invertible (2 : R)]
     (g : Matrix.GeneralLinearGroup (Fin 3) R) (μ : Rˣ)
     (u : TitsFirstConstruction R (Matrix.GeneralLinearGroup.det g * μ)) :
     detTwistRingEquiv g μ u = detTwistEquiv g μ u := by rfl
+
 /-- Definitional evaluation formula for `(detTwistRingEquiv g μ).symm` via
 `(detTwistEquiv g μ).symm`. -/
 @[simp, grind =] theorem detTwistRingEquiv_symm_apply [Invertible (2 : R)]
@@ -318,9 +330,11 @@ def cubeScaleEquiv (c μ : Rˣ) :
 @[simp, grind =] theorem cubeScaleEquiv_apply (c μ : Rˣ)
     (u : TitsFirstConstruction R (c ^ 3 * μ)) :
     cubeScaleEquiv c μ u = ⟨u.fst, (c : R) • u.snd, (↑c⁻¹ : R) • u.trd⟩ := by rfl
+
 /-- Definitional evaluation formula for `(cubeScaleEquiv c μ).symm`. -/
 @[simp, grind =] theorem cubeScaleEquiv_symm_apply (c μ : Rˣ) (v : TitsFirstConstruction R μ) :
     (cubeScaleEquiv c μ).symm v = ⟨v.fst, (↑c⁻¹ : R) • v.snd, (c : R) • v.trd⟩ := by rfl
+
 /-- `cubeScaleEquiv c μ` preserves the basepoint `1`. -/
 @[grind =] theorem cubeScaleEquiv_one (c μ : Rˣ) : cubeScaleEquiv c μ 1 = 1 := by
   ext : 1 <;> simp
@@ -359,6 +373,7 @@ private lemma cubeScale_eq_detTwist (c μ : Rˣ) (u : TitsFirstConstruction R (c
     (u v : TitsFirstConstruction R (c ^ 3 * μ)) :
     traceForm R (cubeScaleEquiv c μ u) (cubeScaleEquiv c μ v) = traceForm R u v := by
   simp [smul_smul]
+
 /-- `cubeScaleEquiv` commutes with `freudenthalProd`. -/
 @[grind =] theorem freudenthalProd_cubeScaleEquiv (c μ : Rˣ)
     (u v : TitsFirstConstruction R (c ^ 3 * μ)) :
@@ -366,6 +381,7 @@ private lemma cubeScale_eq_detTwist (c μ : Rˣ) (u : TitsFirstConstruction R (c
       cubeScaleEquiv c μ (freudenthalProd R u v) :=
   (cubicNorm_preserve_derived (cubeScaleEquiv c μ).toLinearMap
     (adjoint_cubeScaleEquiv c μ) (traceForm_cubeScaleEquiv c μ)).1 u v
+
 /-- `cubeScaleEquiv` commutes with `springerQuadOp`. -/
 @[grind =] theorem springerQuadOp_cubeScaleEquiv (c μ : Rˣ)
     (u v : TitsFirstConstruction R (c ^ 3 * μ)) :
@@ -381,10 +397,12 @@ def cubeScaleRingEquiv [Invertible (2 : R)] (c μ : Rˣ) :
   { cubeScaleEquiv c μ with
     map_mul' := linearEquiv_map_springer_mul (cubeScaleEquiv c μ) (cubeScaleEquiv_one c μ)
       (adjoint_cubeScaleEquiv c μ) (traceForm_cubeScaleEquiv c μ) }
+
 /-- Definitional evaluation formula for `cubeScaleRingEquiv` via `cubeScaleEquiv`. -/
 @[simp, grind =] theorem cubeScaleRingEquiv_apply [Invertible (2 : R)] (c μ : Rˣ)
     (u : TitsFirstConstruction R (c ^ 3 * μ)) : cubeScaleRingEquiv c μ u = cubeScaleEquiv c μ u :=
   by rfl
+
 /-- Definitional evaluation formula for `(cubeScaleRingEquiv c μ).symm` via
 `(cubeScaleEquiv c μ).symm`. -/
 @[simp, grind =] theorem cubeScaleRingEquiv_symm_apply [Invertible (2 : R)] (c μ : Rˣ)
@@ -405,9 +423,11 @@ def invParamEquiv (μ : Rˣ) :
 /-- Definitional evaluation formula for `invParamEquiv`. -/
 @[simp, grind =] theorem invParamEquiv_apply (μ : Rˣ) (u : TitsFirstConstruction R μ⁻¹) :
     invParamEquiv μ u = ⟨u.fst.transpose, u.trd.transpose, u.snd.transpose⟩ := by rfl
+
 /-- Definitional evaluation formula for `(invParamEquiv μ).symm`. -/
 @[simp, grind =] theorem invParamEquiv_symm_apply (μ : Rˣ) (v : TitsFirstConstruction R μ) :
     (invParamEquiv μ).symm v = ⟨v.fst.transpose, v.trd.transpose, v.snd.transpose⟩ := by rfl
+
 /-- `invParamEquiv μ` preserves the basepoint `1`. -/
 @[grind =] theorem invParamEquiv_one (μ : Rˣ) : invParamEquiv μ 1 = 1 := by ext : 1 <;> simp
 
@@ -446,6 +466,7 @@ def invParamEquiv (μ : Rˣ) :
       invParamEquiv μ (freudenthalProd R u v) :=
   (cubicNorm_preserve_derived (invParamEquiv μ).toLinearMap
     (adjoint_invParamEquiv μ) (traceForm_invParamEquiv μ)).1 u v
+
 /-- `invParamEquiv` commutes with `springerQuadOp`. -/
 @[grind =] theorem springerQuadOp_invParamEquiv (μ : Rˣ)
     (u v : TitsFirstConstruction R μ⁻¹) :
@@ -461,9 +482,11 @@ def invParamRingEquiv [Invertible (2 : R)] (μ : Rˣ) :
   { invParamEquiv μ with
     map_mul' := linearEquiv_map_springer_mul (invParamEquiv μ) (invParamEquiv_one μ)
       (adjoint_invParamEquiv μ) (traceForm_invParamEquiv μ) }
+
 /-- Definitional evaluation formula for `invParamRingEquiv` via `invParamEquiv`. -/
 @[simp, grind =] theorem invParamRingEquiv_apply [Invertible (2 : R)] (μ : Rˣ)
     (u : TitsFirstConstruction R μ⁻¹) : invParamRingEquiv μ u = invParamEquiv μ u := by rfl
+
 /-- Definitional evaluation formula for `(invParamRingEquiv μ).symm` via
 `(invParamEquiv μ).symm`. -/
 @[simp, grind =] theorem invParamRingEquiv_symm_apply [Invertible (2 : R)] (μ : Rˣ)
@@ -473,13 +496,16 @@ def invParamRingEquiv [Invertible (2 : R)] (μ : Rˣ) :
 /-- Cubic norm of a pure first-grade triple: $N_\mu(0, a_1, 0) = \mu \det(a_1)$. -/
 @[grind =] theorem norm_pureFirst (μ : Rˣ) (a₁ : Matrix (Fin 3) (Fin 3) R) :
     norm R (⟨0, a₁, 0⟩ : TitsFirstConstruction R μ) = (μ : R) * a₁.det := by simp [titsNorm_def]
+
 /-- Quadratic adjoint of a pure first-grade triple: $(0, a_1, 0)^\# = (0, 0, \mu a_1^\#)$. -/
 @[grind =] theorem adjoint_pureFirst (μ : Rˣ) (a₁ : Matrix (Fin 3) (Fin 3) R) :
     adjoint R (⟨0, a₁, 0⟩ : TitsFirstConstruction R μ) = ⟨0, 0, (μ : R) • a₁.adjugate⟩ := by
   ext : 1 <;> simp [titsAdjoint_def]
+
 /-- Cubic norm of a pure second-grade triple: $N_\mu(0, 0, a_2) = \mu^{-1} \det(a_2)$. -/
 @[grind =] theorem norm_pureSecond (μ : Rˣ) (a₂ : Matrix (Fin 3) (Fin 3) R) :
     norm R (⟨0, 0, a₂⟩ : TitsFirstConstruction R μ) = (↑μ⁻¹ : R) * a₂.det := by simp [titsNorm_def]
+
 /-- Quadratic adjoint of a pure second-grade triple: $(0, 0, a_2)^\# = (0, \mu^{-1} a_2^\#, 0)$. -/
 @[grind =] theorem adjoint_pureSecond (μ : Rˣ) (a₂ : Matrix (Fin 3) (Fin 3) R) :
     adjoint R (⟨0, 0, a₂⟩ : TitsFirstConstruction R μ) = ⟨0, (↑μ⁻¹ : R) • a₂.adjugate, 0⟩ := by
@@ -535,20 +561,24 @@ theorem isJordanInverse_pureSecond [Invertible (2 : R)] (μ : Rˣ)
 @[grind =] theorem norm_splitEquiv (μ : Rˣ) (u : TitsFirstConstruction R μ) :
     norm R (splitEquiv μ u) = norm R u := by
   simpa only [norm_eq_titsNorm] using titsNorm_splitEquiv_aux μ u
+
 /-- `splitEquiv` intertwines the quadratic adjoint. -/
 @[grind =] theorem adjoint_splitEquiv (μ : Rˣ) (u : TitsFirstConstruction R μ) :
     adjoint R (splitEquiv μ u) = splitEquiv μ (adjoint R u) := by
   simpa only [adjoint_eq_titsAdjoint] using titsAdjoint_splitEquiv_aux μ u
+
 /-- `splitEquiv` preserves `traceForm`. -/
 @[grind =] theorem traceForm_splitEquiv (μ : Rˣ) (u v : TitsFirstConstruction R μ) :
     traceForm R (splitEquiv μ u) (splitEquiv μ v) = traceForm R u v := by
   simpa only [traceForm_eq_titsTraceForm] using titsTraceForm_splitEquiv_aux μ u v
+
 /-- `splitEquiv` commutes with `freudenthalProd`. -/
 @[grind =] theorem freudenthalProd_splitEquiv (μ : Rˣ) (u v : TitsFirstConstruction R μ) :
     freudenthalProd R (splitEquiv μ u) (splitEquiv μ v) =
       splitEquiv μ (freudenthalProd R u v) :=
   (cubicNorm_preserve_derived (splitEquiv μ).toLinearMap
     (adjoint_splitEquiv μ) (traceForm_splitEquiv μ)).1 u v
+
 /-- `splitEquiv` commutes with `springerQuadOp`. -/
 @[grind =] theorem springerQuadOp_splitEquiv (μ : Rˣ) (u v : TitsFirstConstruction R μ) :
     springerQuadOp R (splitEquiv μ u) (splitEquiv μ v) =
@@ -562,9 +592,11 @@ def splitRingEquiv [Invertible (2 : R)] (μ : Rˣ) :
   { splitEquiv μ with
     map_mul' := linearEquiv_map_springer_mul (splitEquiv μ) (splitEquiv_one μ)
       (adjoint_splitEquiv μ) (traceForm_splitEquiv μ) }
+
 /-- Definitional evaluation formula for `splitRingEquiv` via `splitEquiv`. -/
 @[simp, grind =] theorem splitRingEquiv_apply [Invertible (2 : R)] (μ : Rˣ)
     (u : TitsFirstConstruction R μ) : splitRingEquiv μ u = splitEquiv μ u := by rfl
+
 /-- Definitional evaluation formula for `(splitRingEquiv μ).symm` via `(splitEquiv μ).symm`. -/
 @[simp, grind =] theorem splitRingEquiv_symm_apply [Invertible (2 : R)] (μ : Rˣ)
     (v : TitsFirstConstruction R 1) : (splitRingEquiv μ).symm v = (splitEquiv μ).symm v := by rfl
@@ -583,6 +615,7 @@ theorem isRankOneIdempotent_single_zero (μ : Rˣ) :
 theorem exists_isRankOneIdempotent (μ : Rˣ) :
     ∃ e : TitsFirstConstruction R μ, IsRankOneIdempotent R e :=
   ⟨⟨Matrix.single 0 0 1, 0, 0⟩, isRankOneIdempotent_single_zero μ⟩
+
 /-- Over any nontrivial commutative ring `R`, `1` is not a rank-one idempotent. -/
 theorem exists_not_isRankOneIdempotent [Nontrivial R] (μ : Rˣ) :
     ∃ u : TitsFirstConstruction R μ, ¬ IsRankOneIdempotent R u :=
@@ -591,9 +624,11 @@ theorem exists_not_isRankOneIdempotent [Nontrivial R] (μ : Rˣ) :
 /-- Explicit mixed-grade isotropic element `⟨-1, diag(μ⁻¹, 1, 1), 0⟩`. -/
 def splitIsotropicWitness (μ : Rˣ) : TitsFirstConstruction R μ :=
   ⟨-1, Matrix.diagonal ![μ⁻¹.val, 1, 1], 0⟩
+
 /-- Definitional unfolding of `splitIsotropicWitness`. -/
 theorem splitIsotropicWitness_def (μ : Rˣ) :
     splitIsotropicWitness μ = ⟨-1, Matrix.diagonal ![μ⁻¹.val, 1, 1], 0⟩ := by rfl
+
 /-- `splitIsotropicWitness μ` has vanishing cubic norm $N_\mu = 0$. -/
 @[grind =] theorem norm_splitIsotropicWitness (μ : Rˣ) :
     norm R (splitIsotropicWitness μ) = 0 := by
@@ -617,6 +652,7 @@ theorem not_isJordanInvertible_splitIsotropicWitness [Nontrivial R] [Invertible 
 
 /-- Explicit cube-splitting isotropic vector `⟨-(c : R) • 1, 1, 0⟩`. -/
 def cubeSplitWitness (c μ : Rˣ) : TitsFirstConstruction R μ := ⟨-(c : R) • 1, 1, 0⟩
+
 /-- Definitional unfolding of `cubeSplitWitness`. -/
 theorem cubeSplitWitness_def (c μ : Rˣ) : cubeSplitWitness c μ = ⟨-(c : R) • 1, 1, 0⟩ := by rfl
 

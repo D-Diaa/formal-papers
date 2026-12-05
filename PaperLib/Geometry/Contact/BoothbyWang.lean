@@ -308,6 +308,7 @@ variable {EP HP P EB HB B : Type*}
   [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
 
 private instance instIsManifoldTwoP : IsManifold IP 2 P := .of_le (n := ∞) (by norm_num)
+
 private instance instIsManifoldTwoB : IsManifold IB 2 B := .of_le (n := ∞) (by norm_num)
 
 variable (IB) in

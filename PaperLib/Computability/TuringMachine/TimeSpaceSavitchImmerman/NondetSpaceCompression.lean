@@ -914,6 +914,7 @@ private lemma compOff_step {K H₀ : ℕ} (hK : 0 < K) (p : ℤ) (d : HeadMove) 
         Fin.ext (by dsimp [compOff]; rw [hp, hd.2, Int.toNat_natCast]; simp [hlt])⟩
 
 private abbrev s2K (c d : ℕ) : ℕ := 2 * (c + d) + 1
+
 private lemma s2K_pos (c d : ℕ) : 0 < s2K c d := by dsimp [s2K]; omega
 
 @[reducible] private def s2Machine {αΓ : Type} (M₁ : SpaceTM αΓ) (c d : ℕ) : SpaceTM αΓ where

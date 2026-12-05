@@ -102,12 +102,17 @@ variable {L} {ι : Type uι} {α : Type u'} {n : ℕ}
 namespace GeometricFormula
 
 instance : Top (L.GeometricFormula ι α n) := ⟨.top⟩
+
 instance : Bot (L.GeometricFormula ι α n) := ⟨.bot⟩
+
 instance : Min (L.GeometricFormula ι α n) := ⟨.inf⟩
+
 instance : Inhabited (L.GeometricFormula ι α n) := ⟨⊤⟩
 
 theorem top_eq : (.top : L.GeometricFormula ι α n) = ⊤ := rfl
+
 theorem bot_eq : (.bot : L.GeometricFormula ι α n) = ⊥ := rfl
+
 theorem inf_eq (φ ψ : L.GeometricFormula ι α n) : φ.inf ψ = φ ⊓ ψ := rfl
 
 /-- Finite conjunction of bounded geometric formulas over a `Finset`. -/
@@ -127,6 +132,7 @@ def exFin : ∀ {n : ℕ} (k : ℕ), L.GeometricFormula ι α (n + k) → L.Geom
   | _, k + 1, φ => exFin k φ.ex
 
 @[simp] theorem exFin_zero (φ : L.GeometricFormula ι α (n + 0)) : exFin 0 φ = φ := rfl
+
 @[simp] theorem exFin_succ {k : ℕ} (φ : L.GeometricFormula ι α (n + (k + 1))) :
     exFin (k + 1) φ = exFin k φ.ex := rfl
 
@@ -136,6 +142,7 @@ def exs : ∀ {n : ℕ}, L.GeometricFormula ι α n → L.GeometricFormula ι α
   | _ + 1, φ => exs φ.ex
 
 @[simp] theorem exs_zero (φ : L.GeometricFormula ι α 0) : φ.exs = φ := rfl
+
 @[simp] theorem exs_succ (φ : L.GeometricFormula ι α (n + 1)) : φ.exs = φ.ex.exs := rfl
 
 /-- Relabels the bound-variable slots of a bounded geometric formula along `f : Fin m → Fin n`. -/
@@ -194,19 +201,25 @@ variable {M : Type w} [L.Structure M] {v : α → M} {xs : Fin n → M}
 
 @[simp, grind =] theorem realize_top :
     (⊤ : L.GeometricFormula ι α n).Realize v xs ↔ True := Iff.rfl
+
 @[simp, grind =] theorem realize_bot :
     (⊥ : L.GeometricFormula ι α n).Realize v xs ↔ False := Iff.rfl
+
 @[simp, grind =] theorem realize_equal {t₁ t₂ : L.Term (α ⊕ Fin n)} :
     (equal t₁ t₂ : L.GeometricFormula ι α n).Realize v xs ↔
       t₁.realize (Sum.elim v xs) = t₂.realize (Sum.elim v xs) := Iff.rfl
+
 @[simp, grind =] theorem realize_rel {l : ℕ} {R : L.Relations l}
     {ts : Fin l → L.Term (α ⊕ Fin n)} :
     (rel R ts : L.GeometricFormula ι α n).Realize v xs ↔
       Structure.RelMap R fun i ↦ (ts i).realize (Sum.elim v xs) := Iff.rfl
+
 @[simp, grind =] theorem realize_inf {φ ψ : L.GeometricFormula ι α n} :
     (φ ⊓ ψ).Realize v xs ↔ φ.Realize v xs ∧ ψ.Realize v xs := Iff.rfl
+
 @[simp, grind =] theorem realize_iSup {φs : ι → L.GeometricFormula ι α n} :
     (iSup φs).Realize v xs ↔ ∃ i, (φs i).Realize v xs := Iff.rfl
+
 @[simp, grind =] theorem realize_ex {φ : L.GeometricFormula ι α (n + 1)} :
     φ.ex.Realize v xs ↔ ∃ y : M, φ.Realize v (Fin.snoc xs y) := Iff.rfl
 
@@ -1080,8 +1093,10 @@ scoped instance instCommGroupBoundedSupportSeq (m : ℕ) :
   mul_comm f g := Subtype.ext (funext fun k ↦ mul_comm _ _)
 
 @[simp] theorem coe_one (m k : ℕ) : (1 : BoundedSupportSeq G m).1 k = 1 := rfl
+
 @[simp] theorem coe_mul (m : ℕ) (f g : BoundedSupportSeq G m) (k : ℕ) :
     (f * g).1 k = f.1 k * g.1 k := rfl
+
 @[simp] theorem coe_pow (m : ℕ) (f : BoundedSupportSeq G m) (n k : ℕ) :
     (f ^ n).1 k = (f.1 k) ^ n := by
   induction n with | zero => simp | succ n ih => simp [pow_succ, ih]

@@ -102,17 +102,23 @@ section TileNegAndLoopMultiedge
 theorem Tile.neg_def (t : Tile) : Tile.neg t = t.map (-·) := rfl
 
 @[simp, grind =] theorem Tile.neg_zero : Tile.neg 0 = 0 := rfl
+
 @[simp, grind =] theorem Tile.neg_cons (z : ℤ) (t : Tile) :
     Tile.neg (z ::ₘ t) = (-z) ::ₘ Tile.neg t := Multiset.map_cons _ z t
+
 @[simp, grind =] theorem Tile.neg_singleton (z : ℤ) :
     Tile.neg ({z} : Tile) = ({-z} : Tile) := rfl
+
 @[simp, grind =] theorem Tile.neg_add (s t : Tile) :
     Tile.neg (s + t) = Tile.neg s + Tile.neg t := Multiset.map_add _ s t
+
 @[simp, grind =] theorem Tile.card_neg (t : Tile) : (Tile.neg t).card = t.card :=
   Multiset.card_map _ t
+
 @[simp, grind =] theorem Tile.mem_neg {t : Tile} {z : ℤ} : z ∈ Tile.neg t ↔ -z ∈ t := by
   simp only [Tile.neg_def, Multiset.mem_map]
   exact ⟨fun ⟨w, hw, h⟩ ↦ by simpa [← h] using hw, fun h ↦ ⟨-z, h, neg_neg z⟩⟩
+
 @[simp, grind =] theorem Tile.count_neg (t : Tile) (z : ℤ) :
     (Tile.neg t).count z = t.count (-z) := by
   induction t using Multiset.induction_on with
@@ -123,8 +129,10 @@ theorem Tile.neg_def (t : Tile) : Tile.neg t = t.map (-·) := rfl
     · subst h; simp
     · have h' : -z ≠ a := fun h0 ↦ h (by omega)
       simp [h, h']
+
 @[simp, grind =] theorem Tile.neg_neg (t : Tile) : Tile.neg (Tile.neg t) = t := by
   ext z; simp
+
 @[simp, grind =] theorem Tile.absTile_neg_eq (t : Tile) : absTile (Tile.neg t) = absTile t :=
   absTile_neg t
 

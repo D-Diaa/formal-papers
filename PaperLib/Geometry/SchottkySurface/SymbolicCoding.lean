@@ -47,10 +47,13 @@ open FreeGroup.SignedGen (bar bar_bar bar_fst bar_snd bar_mk bar_ne_self)
 
 /-- Positive generator $a$ of $F_2$. -/
 abbrev genA : Fin 2 × Bool := (0, true)
+
 /-- Inverse generator $\bar{a}$ of $F_2$. -/
 abbrev genABar : Fin 2 × Bool := (0, false)
+
 /-- Positive generator $b$ of $F_2$. -/
 abbrev genB : Fin 2 × Bool := (1, true)
+
 /-- Inverse generator $\bar{b}$ of $F_2$. -/
 abbrev genBBar : Fin 2 × Bool := (1, false)
 
@@ -59,14 +62,20 @@ variable {α : Type*}
 
 /-- Formal word involution reversing a list and applying `bar` to each letter. -/
 def invWord (w : List (α × Bool)) : List (α × Bool) := (w.map bar).reverse
+
 lemma invWord_def (w : List (α × Bool)) : invWord w = (w.map bar).reverse := rfl
+
 @[simp, grind =] lemma invWord_length (w : List (α × Bool)) : (invWord w).length = w.length := by
   simp [invWord]
+
 @[simp, grind =] lemma invWord_invWord (w : List (α × Bool)) : invWord (invWord w) = w :=
   invRev_invRev
+
 @[simp, grind =] lemma invWord_eq_nil_iff {w : List (α × Bool)} : invWord w = [] ↔ w = [] := by
   simp [invWord]
+
 @[simp, grind =] lemma mk_invWord (w : List (α × Bool)) : mk (invWord w) = (mk w)⁻¹ := inv_mk.symm
+
 lemma getElem_invWord (w : List (α × Bool)) (i : ℕ) (hi : i < w.length) :
     (invWord w)[i]'(by simpa using hi) = bar (w[w.length - 1 - i]'(by omega)) := by simp [invWord]
 
@@ -79,6 +88,7 @@ theorem isCyclicallyReduced_invWord {w : List (α × Bool)} (h : IsCyclicallyRed
     List.head?_map, Option.map_eq_some_iff] at ha hb
   obtain ⟨x, hx, rfl⟩ := ha; obtain ⟨y, hy, rfl⟩ := hb
   rw [bar_bar] at heq; exact h.2 y x hy hx heq.symm
+
 @[simp, grind =] lemma isCyclicallyReduced_invWord_iff {w : List (α × Bool)} :
     IsCyclicallyReduced (invWord w) ↔ IsCyclicallyReduced w :=
   ⟨fun h ↦ by simpa using isCyclicallyReduced_invWord h, isCyclicallyReduced_invWord⟩
@@ -113,19 +123,26 @@ theorem isCyclicallyReduced_iff_forall_fin (w : List (α × Bool)) :
 variable {L : ℕ}
 /-- Cyclic successor on `Fin L`. -/
 def finNext (i : Fin L) : Fin L := ⟨(i.val + 1) % L, Nat.mod_lt _ (Fin.pos i)⟩
+
 /-- Cyclic predecessor on `Fin L`. -/
 def finPrev (i : Fin L) : Fin L := ⟨(i.val + (L - 1)) % L, Nat.mod_lt _ (Fin.pos i)⟩
+
 @[simp, grind =] lemma finNext_val (i : Fin L) : (finNext i).val = (i.val + 1) % L := rfl
+
 @[simp, grind =] lemma finPrev_val (i : Fin L) : (finPrev i).val = (i.val + (L - 1)) % L := rfl
+
 @[simp, grind =] lemma finNext_finPrev (i : Fin L) : finNext (finPrev i) = i := by
   ext; simp only [finNext_val, finPrev_val, Nat.mod_add_mod]
   rw [Nat.add_assoc, Nat.sub_add_cancel (Fin.pos i), Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
+
 @[simp, grind =] lemma finPrev_finNext (i : Fin L) : finPrev (finNext i) = i := by
   ext; simp only [finNext_val, finPrev_val, Nat.mod_add_mod]
   rw [Nat.add_assoc, Nat.add_comm 1, Nat.sub_add_cancel (Fin.pos i), Nat.add_mod_right,
     Nat.mod_eq_of_lt i.isLt]
+
 lemma finPrev_injective : Function.Injective (finPrev (L := L)) :=
   Function.LeftInverse.injective finNext_finPrev
+
 lemma finNext_injective : Function.Injective (finNext (L := L)) :=
   Function.LeftInverse.injective finPrev_finNext
 end WordInvolution
@@ -139,45 +156,62 @@ structure InfiniteReducedWord (α : Type*) where
   toFun : ℕ → α × Bool
   /-- Adjacent letters do not cancel. -/
   reduced : ∀ n : ℕ, toFun (n + 1) ≠ bar (toFun n)
+
 instance : CoeFun (InfiniteReducedWord α) (fun _ ↦ ℕ → α × Bool) := ⟨InfiniteReducedWord.toFun⟩
+
 @[ext] lemma InfiniteReducedWord.ext {u v : InfiniteReducedWord α} (h : ∀ n, u n = v n) : u = v :=
   by cases u; cases v; congr; exact funext h
+
 /-- Prepending a signed letter `e` to an `InfiniteReducedWord α` when `u 0 ≠ bar e`. -/
 def consWord (e : α × Bool) (u : InfiniteReducedWord α) (h : u 0 ≠ bar e) :
     InfiniteReducedWord α := ⟨fun | 0 => e | n + 1 => u n, fun | 0 => h | n + 1 => u.reduced n⟩
+
 @[simp, grind =] lemma consWord_zero (e) (u : InfiniteReducedWord α) (h : u 0 ≠ bar e) :
     consWord e u h 0 = e := rfl
+
 @[simp, grind =] lemma consWord_succ (e) (u : InfiniteReducedWord α) (h : u 0 ≠ bar e) (n : ℕ) :
     consWord e u h (n + 1) = u n := rfl
+
 /-- Bi-infinite reduced word in $W$ over $\alpha \times \mathrm{Bool}$. -/
 structure BiInfiniteReducedWord (α : Type*) where
   /-- Bi-infinite sequence indexed by $\mathbb{Z}$. -/
   toFun : ℤ → α × Bool
   /-- Adjacent letters do not cancel. -/
   reduced : ∀ n : ℤ, toFun (n + 1) ≠ bar (toFun n)
+
 instance : CoeFun (BiInfiniteReducedWord α) (fun _ ↦ ℤ → α × Bool) := ⟨BiInfiniteReducedWord.toFun⟩
+
 @[ext] lemma BiInfiniteReducedWord.ext {u v : BiInfiniteReducedWord α} (h : ∀ n, u n = v n) :
     u = v := by cases u; cases v; congr; exact funext h
+
 /-- Two-sided shift by an integer offset $p \in \mathbb{Z}$ on `BiInfiniteReducedWord α`. -/
 def shiftInt (p : ℤ) : BiInfiniteReducedWord α ≃ BiInfiniteReducedWord α :=
   ⟨fun w ↦ ⟨fun n ↦ w (n + p), fun n ↦ by simpa [add_right_comm] using w.reduced (n + p)⟩,
    fun w ↦ ⟨fun n ↦ w (n - p), fun n ↦ by simpa [sub_eq_add_neg, add_right_comm] using w.reduced _⟩,
    fun w ↦ BiInfiniteReducedWord.ext fun _ ↦ congrArg w (by omega),
    fun w ↦ BiInfiniteReducedWord.ext fun _ ↦ congrArg w (by omega)⟩
+
 @[simp, grind =] lemma shiftInt_apply (p : ℤ) (w : BiInfiniteReducedWord α) (n : ℤ) :
     shiftInt p w n = w (n + p) := rfl
+
 @[simp, grind =] lemma shiftInt_zero (w : BiInfiniteReducedWord α) : shiftInt 0 w = w :=
   BiInfiniteReducedWord.ext fun _ ↦ congrArg w (by omega)
+
 @[simp, grind =] lemma shiftInt_add (p q : ℤ) (w : BiInfiniteReducedWord α) :
     shiftInt p (shiftInt q w) = shiftInt (p + q) w :=
   BiInfiniteReducedWord.ext fun _ ↦ congrArg w (by omega)
+
 @[grind =] lemma shiftInt_neg (p : ℤ) (w : BiInfiniteReducedWord α) :
     shiftInt (-p) (shiftInt p w) = w := by rw [shiftInt_add]; simp
+
 /-- Unit left shift $\sigma((e_i)) = (e_{i+1})$ on `BiInfiniteReducedWord α`. -/
 def shift : BiInfiniteReducedWord α ≃ BiInfiniteReducedWord α := shiftInt 1
+
 lemma shift_def : (shift (α := α)) = shiftInt 1 := rfl
+
 @[simp, grind =] lemma shift_apply (w : BiInfiniteReducedWord α) (n : ℤ) : shift w n = w (n + 1) :=
   rfl
+
 /-- Orientation reversal on `BiInfiniteReducedWord α`: $n \mapsto \overline{w(-1 - n)}$. -/
 def revBi : BiInfiniteReducedWord α ≃ BiInfiniteReducedWord α :=
   let f (w : BiInfiniteReducedWord α) : BiInfiniteReducedWord α :=
@@ -186,29 +220,41 @@ def revBi : BiInfiniteReducedWord α ≃ BiInfiniteReducedWord α :=
       simpa [show -2 - n + 1 = -1 - n by omega, show -1 - (n + 1) = -2 - n by omega] using h.symm⟩
   Function.Involutive.toPerm f fun w ↦ BiInfiniteReducedWord.ext fun n ↦ by
     dsimp only [f]; rw [bar_bar, show -1 - (-1 - n) = n by omega]
+
 @[simp, grind =] lemma revBi_apply (w : BiInfiniteReducedWord α) (n : ℤ) :
     revBi w n = bar (w (-1 - n)) := rfl
+
 @[simp, grind =] lemma revBi_revBi (w : BiInfiniteReducedWord α) : revBi (revBi w) = w :=
   revBi.left_inv w
+
 lemma revBi_shiftInt (p : ℤ) (w : BiInfiniteReducedWord α) :
     revBi (shiftInt p w) = shiftInt (-p) (revBi w) :=
   BiInfiniteReducedWord.ext fun _ ↦ congrArg (fun k ↦ bar (w k)) (by omega)
+
 lemma shiftInt_revBi (p : ℤ) (w : BiInfiniteReducedWord α) :
     shiftInt p (revBi w) = revBi (shiftInt (-p) w) := by rw [revBi_shiftInt, neg_neg]
+
 /-- Forward ray $w^+ \in W^+$ of a bi-infinite reduced word at the origin. -/
 def posRay (w : BiInfiniteReducedWord α) : InfiniteReducedWord α :=
   ⟨fun n ↦ w (n : ℤ), fun n ↦ by simpa using w.reduced (n : ℤ)⟩
+
 /-- Backward ray $w^- \in W^+$ of a bi-infinite reduced word at the origin. -/
 def negRay (w : BiInfiniteReducedWord α) : InfiniteReducedWord α := posRay (revBi w)
+
 @[simp, grind =] lemma posRay_apply (w : BiInfiniteReducedWord α) (n : ℕ) : posRay w n = w n := rfl
+
 @[simp, grind =] lemma negRay_apply (w : BiInfiniteReducedWord α) (n : ℕ) :
     negRay w n = bar (w (-1 - n)) := rfl
+
 @[simp, grind =] lemma posRay_revBi (w : BiInfiniteReducedWord α) : posRay (revBi w) = negRay w :=
   rfl
+
 @[simp, grind =] lemma negRay_revBi (w : BiInfiniteReducedWord α) : negRay (revBi w) = posRay w :=
   by simp [negRay]
+
 lemma negRay_zero_ne_posRay_zero (w : BiInfiniteReducedWord α) : negRay w 0 ≠ posRay w 0 :=
   fun h ↦ w.reduced (-1) (by simpa using h.symm)
+
 /-- Splicing two infinite reduced rays with distinct initial letters into a bi-infinite word. -/
 def splice (wNeg wPos : InfiniteReducedWord α) (h : wNeg 0 ≠ wPos 0) : BiInfiniteReducedWord α where
   toFun n := if 0 ≤ n then wPos n.toNat else bar (wNeg (-1 - n).toNat)
@@ -221,17 +267,21 @@ def splice (wNeg wPos : InfiniteReducedWord α) (h : wNeg 0 ≠ wPos 0) : BiInfi
       · simp only [h0, h1, ↓reduceIte, bar_bar]
         rw [show (-1 - n).toNat = (-1 - (n + 1)).toNat + 1 by omega]
         exact fun heq ↦ wNeg.reduced _ heq.symm
+
 @[simp, grind =] lemma posRay_splice (wNeg wPos : InfiniteReducedWord α) (h : wNeg 0 ≠ wPos 0) :
     posRay (splice wNeg wPos h) = wPos := InfiniteReducedWord.ext fun _ ↦ by simp [splice]
+
 @[simp, grind =] lemma negRay_splice (wNeg wPos : InfiniteReducedWord α) (h : wNeg 0 ≠ wPos 0) :
     negRay (splice wNeg wPos h) = wNeg := InfiniteReducedWord.ext fun n ↦ by
   simp only [negRay_apply, splice, show ¬ (0 : ℤ) ≤ -1 - (n : ℤ) by omega, ↓reduceIte, bar_bar]
   exact congrArg wNeg (by omega)
+
 @[simp, grind =] lemma splice_negRay_posRay (w : BiInfiniteReducedWord α) :
     splice (negRay w) (posRay w) (negRay_zero_ne_posRay_zero w) = w :=
   BiInfiniteReducedWord.ext fun n ↦ by
     by_cases hn : 0 ≤ n <;> simp only [splice, hn, ↓reduceIte, posRay_apply, negRay_apply,
       bar_bar] <;> exact congrArg w (by omega)
+
 /-- No bi-infinite reduced word is invariant under any reversed shift `i ↦ bar (W (c - i))`. -/
 theorem no_rev_shift_eq (W : BiInfiniteReducedWord α) (c : ℤ) :
     ¬ ∀ i : ℤ, bar (W (c - i)) = W i := fun h ↦ by
@@ -239,13 +289,16 @@ theorem no_rev_shift_eq (W : BiInfiniteReducedWord α) (c : ℤ) :
   · exact bar_ne_self (W (c / 2)) (by simpa [show c - c / 2 = c / 2 by omega] using h (c / 2))
   · have hk := h ((c - 1) / 2); rw [show c - (c - 1) / 2 = (c - 1) / 2 + 1 by omega] at hk
     exact W.reduced ((c - 1) / 2) (by rw [← hk, bar_bar])
+
 lemma revBi_shiftInt_ne (W : BiInfiniteReducedWord α) (p : ℤ) : revBi (shiftInt p W) ≠ W :=
   fun h ↦ no_rev_shift_eq W (p - 1) fun i ↦ by
     simpa [show -1 - i + p = p - 1 - i by omega] using
       congrArg (fun f : BiInfiniteReducedWord α ↦ f i) h
+
 lemma mod_toNat_lt {L : ℕ} (hL : 0 < L) (n : ℤ) : (n % (L : ℤ)).toNat < L := by
   have hp : (0 : ℤ) < L := by exact_mod_cast hL
   have := Int.emod_nonneg n (ne_of_gt hp); have := Int.emod_lt_of_pos n hp; omega
+
 private lemma emod_add_nat_toNat {L : ℕ} (hL : 0 < L) (n : ℤ) (k : ℕ) :
     ((n + k) % (L : ℤ)).toNat = ((n % (L : ℤ)).toNat + k) % L := by
   have hp : (0 : ℤ) < L := by exact_mod_cast hL
@@ -265,21 +318,27 @@ def periodicBiWord : BiInfiniteReducedWord α where
     have h1 : ((n + 1) % (w.length : ℤ)).toNat = ((n % (w.length : ℤ)).toNat + 1) % w.length := by
       simpa using emod_add_nat_toNat hp n 1
     simpa [h1] using (isCyclicallyReduced_iff_forall_fin w).mp hcr ⟨_, mod_toNat_lt hp n⟩
+
 lemma periodicBiWord_apply (n : ℤ) : periodicBiWord w hne hcr n =
     w[(n % (w.length : ℤ)).toNat]'(mod_toNat_lt (List.length_pos_iff.mpr hne) n) := rfl
+
 /-- Forward periodic ray of a nonempty cyclically reduced word. -/
 def periodicRay : InfiniteReducedWord α := posRay (periodicBiWord w hne hcr)
+
 /-- Backward periodic ray of a nonempty cyclically reduced word. -/
 def periodicBackRay : InfiniteReducedWord α := negRay (periodicBiWord w hne hcr)
+
 @[simp] lemma shiftInt_length_periodicBiWord :
     shiftInt (w.length : ℤ) (periodicBiWord w hne hcr) = periodicBiWord w hne hcr :=
   BiInfiniteReducedWord.ext fun _ ↦ by simp [periodicBiWord_apply]
+
 lemma periodicBiWord_rotate (k : ℕ) :
     periodicBiWord (w.rotate k) (by simpa using hne) (IsCyclicallyReduced.rotate hcr k) =
       shiftInt (k : ℤ) (periodicBiWord w hne hcr) :=
   BiInfiniteReducedWord.ext fun n ↦ by
     simp only [periodicBiWord_apply, shiftInt_apply, List.length_rotate, List.getElem_rotate]
     congr 1; exact (emod_add_nat_toNat (List.length_pos_iff.mpr hne) n k).symm
+
 lemma periodicBiWord_invWord :
     periodicBiWord (invWord w) (by simpa using hne) (isCyclicallyReduced_invWord hcr) =
       revBi (periodicBiWord w hne hcr) :=
@@ -304,11 +363,13 @@ private lemma shiftInt_mul_eq_self {p : ℤ} {W : BiInfiniteReducedWord α}
   | pred m ih =>
     rw [show (-(↑m) - 1) * p = -p + (-(↑m)) * p by ring, ← shiftInt_add, ih]
     simpa using (congrArg (shiftInt (-p)) h).symm
+
 private lemma mk_flatten_replicate (u : List (α × Bool)) (n : ℕ) :
     mk (List.replicate n u).flatten = (mk u) ^ n := by
   induction n with
   | zero => simp [one_eq_mk]
   | succ k ih => rw [List.replicate_succ, List.flatten_cons, ← mul_mk, ih, pow_succ']
+
 /-- A nonempty cyclically reduced word represents a non-proper-power element of `FreeGroup α`
 iff its periodic bi-infinite word has no nontrivial period strictly less than `w.length`. -/
 theorem not_isProperPower_mk_iff_minimal_period {w : List (α × Bool)} (hne : w ≠ [])
@@ -370,6 +431,7 @@ theorem not_isProperPower_mk_iff_minimal_period {w : List (α × Bool)} (hne : w
       rw [← hk, List.rotate_rotate, Nat.add_comm, ← List.rotate_rotate, hrr]
     exact hmin u.length hupos hult
       (by simpa [hrw] using (periodicBiWord_rotate w hne hcr u.length).symm)
+
 lemma shiftInt_periodicBiWord_ne_of_not_isProperPower {w : List (α × Bool)} (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) (hprim : ¬ Group.IsProperPower (mk w))
     {d : ℕ} (hd0 : 0 < d) (hdl : d < w.length) :
@@ -385,44 +447,57 @@ def pantsOrder : Fin 2 × Bool ≃ Fin 4 :=
    fun | 0 => genA | 1 => genBBar | 2 => genB | 3 => genABar,
    fun | (⟨0, _⟩, true) | (⟨0, _⟩, false) | (⟨1, _⟩, true) | (⟨1, _⟩, false) => rfl,
    fun | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ | ⟨3, _⟩ => rfl⟩
+
 /-- Cyclic half-edge order for the once-punctured torus: $a <_A \bar{b} <_A \bar{a} <_A b$. -/
 def torusOrder : Fin 2 × Bool ≃ Fin 4 :=
   ⟨fun | (0, true) => 0 | (1, false) => 1 | (0, false) => 2 | (1, true) => 3,
    fun | 0 => genA | 1 => genBBar | 2 => genABar | 3 => genB,
    fun | (⟨0, _⟩, true) | (⟨0, _⟩, false) | (⟨1, _⟩, true) | (⟨1, _⟩, false) => rfl,
    fun | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ | ⟨3, _⟩ => rfl⟩
+
 /-- Cyclic rotation of a half-edge order `ord` by `c : Fin 4`. -/
 def rotOrder (c : Fin 4) (ord : Fin 2 × Bool ≃ Fin 4) : Fin 2 × Bool ≃ Fin 4 :=
   ⟨fun x ↦ ord x + c, fun i ↦ ord.symm (i - c), fun _ ↦ by simp, fun _ ↦ by simp⟩
+
 /-- Reflection (reversal) of a half-edge order `ord`, sending $i \mapsto 3 - i$. -/
 def revOrder (ord : Fin 2 × Bool ≃ Fin 4) : Fin 2 × Bool ≃ Fin 4 :=
   ⟨fun x ↦ (ord x).rev, fun i ↦ ord.symm i.rev, fun _ ↦ by simp, fun _ ↦ by simp⟩
+
 @[simp, grind =] lemma rotOrder_apply (c : Fin 4) (ord : Fin 2 × Bool ≃ Fin 4) (x) :
     rotOrder c ord x = ord x + c := rfl
+
 @[simp, grind =] lemma revOrder_apply (ord : Fin 2 × Bool ≃ Fin 4) (x) :
     revOrder ord x = (ord x).rev := rfl
 
 variable (ord : Fin 2 × Bool ≃ Fin 4)
 /-- Shifted cyclic rank in `{0, 1, 2, 3}` of `x` starting from `base` under `ord`. -/
 def cyclicRank (base x : Fin 2 × Bool) : ℕ := ((ord x).val + 4 - (ord base).val) % 4
+
 lemma cyclicRank_def (base x) :
     cyclicRank ord base x = ((ord x).val + 4 - (ord base).val) % 4 := rfl
+
 lemma cyclicRank_lt_four (base x) : cyclicRank ord base x < 4 := Nat.mod_lt _ (by decide)
+
 @[simp, grind =] lemma cyclicRank_self (base) : cyclicRank ord base base = 0 := by
   simp only [cyclicRank]; have := (ord base).isLt; omega
+
 @[simp, grind =] lemma cyclicRank_eq_zero_iff (base x) : cyclicRank ord base x = 0 ↔ x = base := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ cyclicRank_self ord base⟩
   simp only [cyclicRank] at h; have := (ord x).isLt; have := (ord base).isLt
   exact ord.injective (Fin.ext (by omega))
+
 lemma cyclicRank_injective (base) : Function.Injective (cyclicRank ord base) := fun x y h ↦ by
   simp only [cyclicRank] at h; have := (ord x).isLt; have := (ord y).isLt; have := (ord base).isLt
   exact ord.injective (Fin.ext (by omega))
+
 lemma cyclicRank_pos_of_ne {base x} (h : x ≠ base) : 0 < cyclicRank ord base x :=
   Nat.pos_of_ne_zero (mt (cyclicRank_eq_zero_iff ord base x).mp h)
+
 lemma cyclicRank_rotOrder (c : Fin 4) (base x) :
     cyclicRank (rotOrder c ord) base x = cyclicRank ord base x := by
   simp only [cyclicRank, rotOrder_apply, Fin.val_add]
   have := (ord x).isLt; have := (ord base).isLt; have := c.isLt; omega
+
 lemma cyclicRank_revOrder_of_ne {base x} (h : x ≠ base) :
     cyclicRank (revOrder ord) base x = 4 - cyclicRank ord base x := by
   have : (ord x).val ≠ (ord base).val := fun hv ↦ h (ord.injective (Fin.ext hv))
@@ -434,10 +509,12 @@ def birmanSeriesLt (base : Fin 2 × Bool) (u v : InfiniteReducedWord (Fin 2)) : 
   ∃ k : ℕ, (∀ i < k, u i = v i) ∧
     cyclicRank ord (if k = 0 then base else bar (u (k - 1))) (u k) <
       cyclicRank ord (if k = 0 then base else bar (u (k - 1))) (v k)
+
 lemma birmanSeriesLt_def (base) (u v : InfiniteReducedWord (Fin 2)) :
     birmanSeriesLt ord base u v ↔ ∃ k : ℕ, (∀ i < k, u i = v i) ∧
       cyclicRank ord (if k = 0 then base else bar (u (k - 1))) (u k) <
         cyclicRank ord (if k = 0 then base else bar (u (k - 1))) (v k) := Iff.rfl
+
 /-- Sharp `0`-indexed two-branch characterization of `SymbolicCoding.birmanSeriesLt`. -/
 lemma birmanSeriesLt_iff (base) (u v : InfiniteReducedWord (Fin 2)) :
     birmanSeriesLt ord base u v ↔
@@ -451,12 +528,15 @@ lemma birmanSeriesLt_iff (base) (u v : InfiniteReducedWord (Fin 2)) :
   · rintro (⟨_, hlt⟩ | ⟨k, hk, heq, hlt⟩)
     · exact ⟨0, fun _ hi ↦ absurd hi (Nat.not_lt_zero _), by simpa using hlt⟩
     · exact ⟨k, heq, by simp [Nat.ne_of_gt hk, hlt]⟩
+
 private lemma anchor_eq {base : Fin 2 × Bool} {u v : InfiniteReducedWord (Fin 2)} {k : ℕ}
     (heq : ∀ i < k, u i = v i) : (if k = 0 then base else bar (u (k - 1))) =
       (if k = 0 then base else bar (v (k - 1))) := by
   split_ifs with hk <;> [rfl; rw [heq (k - 1) (by omega)]]
+
 lemma birmanSeriesLt_irrefl (base) (u : InfiniteReducedWord (Fin 2)) :
     ¬ birmanSeriesLt ord base u u := fun ⟨_, _, h⟩ ↦ lt_irrefl _ h
+
 lemma birmanSeriesLt_asymm {base} {u v : InfiniteReducedWord (Fin 2)}
     (huv : birmanSeriesLt ord base u v) : ¬ birmanSeriesLt ord base v u := by
   rintro ⟨k₂, heq₂, hlt₂⟩; obtain ⟨k₁, heq₁, hlt₁⟩ := huv
@@ -464,6 +544,7 @@ lemma birmanSeriesLt_asymm {base} {u v : InfiniteReducedWord (Fin 2)}
   · rw [heq₂ k₁ h] at hlt₁; exact lt_irrefl _ hlt₁
   · rw [anchor_eq heq₁] at hlt₁; exact lt_asymm hlt₁ hlt₂
   · rw [heq₁ k₂ h] at hlt₂; exact lt_irrefl _ hlt₂
+
 lemma birmanSeriesLt_trans {base} {u v w : InfiniteReducedWord (Fin 2)}
     (huv : birmanSeriesLt ord base u v) (hvw : birmanSeriesLt ord base v w) :
     birmanSeriesLt ord base u w := by
@@ -473,6 +554,7 @@ lemma birmanSeriesLt_trans {base} {u v w : InfiniteReducedWord (Fin 2)}
   · exact ⟨k₁, fun i hi ↦ (heq₁ i hi).trans (heq₂ i hi), by rw [anchor_eq heq₁] at hlt₁ ⊢; omega⟩
   · refine ⟨k₂, fun i hi ↦ (heq₁ i (hi.trans h)).trans (heq₂ i hi), ?_⟩
     rw [anchor_eq (fun i hi ↦ heq₁ i (hi.trans h)), heq₁ k₂ h]; exact hlt₂
+
 lemma birmanSeriesLt_trichotomy (base) (u v : InfiniteReducedWord (Fin 2)) :
     birmanSeriesLt ord base u v ∨ u = v ∨ birmanSeriesLt ord base v u := by
   classical
@@ -485,6 +567,7 @@ lemma birmanSeriesLt_trichotomy (base) (u v : InfiniteReducedWord (Fin 2)) :
     rcases lt_or_gt_of_ne (fun h ↦ Nat.find_spec hex (cyclicRank_injective ord b h)) with h | h
     · exact Or.inl ⟨k, heq, h⟩
     · exact Or.inr (Or.inr ⟨k, fun i hi ↦ (heq i hi).symm, by rwa [← anchor_eq heq]⟩)
+
 lemma birmanSeriesLt_consWord (base e) {x y : InfiniteReducedWord (Fin 2)}
     (hx : x 0 ≠ bar e) (hy : y 0 ≠ bar e) :
     birmanSeriesLt ord base (consWord e x hx) (consWord e y hy) ↔
@@ -494,14 +577,17 @@ lemma birmanSeriesLt_consWord (base e) {x y : InfiniteReducedWord (Fin 2)}
   rintro ⟨_ | m, heq, hlt⟩
   · simp at hlt
   · exact ⟨m, fun i hi ↦ by simpa using heq (i + 1) (by omega), by cases m <;> simpa using hlt⟩
+
 private lemma birmanSeriesLt_of_rank_lt (base) {u v : InfiniteReducedWord (Fin 2)}
     (h : cyclicRank ord base (u 0) < cyclicRank ord base (v 0)) : birmanSeriesLt ord base u v :=
   ⟨0, fun _ hi ↦ absurd hi (Nat.not_lt_zero _), by simpa using h⟩
+
 private lemma birmanSeriesLt_of_zero_ne (base) {u v : InfiniteReducedWord (Fin 2)}
     (h0 : u 0 ≠ v 0) :
     birmanSeriesLt ord base u v ↔ cyclicRank ord base (u 0) < cyclicRank ord base (v 0) :=
   ⟨fun h ↦ ((birmanSeriesLt_iff ord base u v).mp h).elim (·.2)
     fun ⟨_, hk, heq, _⟩ ↦ (h0 (heq 0 hk)).elim, birmanSeriesLt_of_rank_lt ord base⟩
+
 private lemma birmanSeriesLt_revOrder_same_zero (base) {u v : InfiniteReducedWord (Fin 2)}
     (h0 : u 0 = v 0) : birmanSeriesLt (revOrder ord) base u v ↔ birmanSeriesLt ord base v u := by
   have dir o (a b : InfiniteReducedWord (Fin 2)) (hab : a 0 = b 0) :
@@ -532,16 +618,20 @@ def IsCyclicThreeLt (x y z : InfiniteReducedWord (Fin 2)) : Prop :=
   (birmanSeriesLt ord genA x y ∧ birmanSeriesLt ord genA y z) ∨
     (birmanSeriesLt ord genA y z ∧ birmanSeriesLt ord genA z x) ∨
     (birmanSeriesLt ord genA z x ∧ birmanSeriesLt ord genA x y)
+
 lemma isCyclicThreeLt_def (x y z : InfiniteReducedWord (Fin 2)) :
     IsCyclicThreeLt ord x y z ↔ (birmanSeriesLt ord genA x y ∧ birmanSeriesLt ord genA y z) ∨
       (birmanSeriesLt ord genA y z ∧ birmanSeriesLt ord genA z x) ∨
       (birmanSeriesLt ord genA z x ∧ birmanSeriesLt ord genA x y) := Iff.rfl
+
 lemma isCyclicThreeLt_cyclic (x y z : InfiniteReducedWord (Fin 2)) :
     IsCyclicThreeLt ord x y z ↔ IsCyclicThreeLt ord y z x := by simp only [IsCyclicThreeLt]; tauto
+
 lemma isCyclicThreeLt_ne_left {x y z : InfiniteReducedWord (Fin 2)}
     (h : IsCyclicThreeLt ord x y z) : x ≠ y := by
   rintro rfl; have := birmanSeriesLt_irrefl ord genA x
   have := @birmanSeriesLt_asymm ord genA; simp only [IsCyclicThreeLt] at h; grind
+
 /-- Independence of `SymbolicCoding.IsCyclicThreeLt` from the anchor base letter. -/
 theorem isCyclicThreeLt_indep_base (base : Fin 2 × Bool) (x y z : InfiniteReducedWord (Fin 2)) :
     IsCyclicThreeLt ord x y z ↔
@@ -564,10 +654,12 @@ theorem isCyclicThreeLt_indep_base (base : Fin 2 × Bool) (x y z : InfiniteReduc
     refine ⟨birmanSeriesLt_of_rank_lt ord genA (by omega), birmanSeriesLt_of_rank_lt ord base ?_⟩
     simp only [cyclicRank] at ha hb ⊢; have := (ord (a 0)).isLt; have := (ord (b 0)).isLt
     have := (ord genA).isLt; have := (ord base).isLt; omega
+
 /-- Independence of `SymbolicCoding.IsCyclicThreeLt` under cyclic rotation of `ord`. -/
 theorem isCyclicThreeLt_indep_rot (c : Fin 4) (x y z : InfiniteReducedWord (Fin 2)) :
     IsCyclicThreeLt (rotOrder c ord) x y z ↔ IsCyclicThreeLt ord x y z := by
   simp only [IsCyclicThreeLt, birmanSeriesLt, cyclicRank_rotOrder]
+
 /-- Reflection of `ord` reverses `SymbolicCoding.IsCyclicThreeLt`. -/
 theorem isCyclicThreeLt_revOrder (x y z : InfiniteReducedWord (Fin 2)) :
     IsCyclicThreeLt (revOrder ord) x y z ↔ IsCyclicThreeLt ord z y x := by
@@ -592,6 +684,7 @@ theorem isCyclicThreeLt_revOrder (x y z : InfiniteReducedWord (Fin 2)) :
         (by rw [hb, cyclicRank_self]; exact cyclicRank_pos_of_ne ord ha),
       birmanSeriesLt_of_rank_lt (revOrder ord) genA
         (by rw [hb, cyclicRank_self]; exact cyclicRank_pos_of_ne (revOrder ord) ha)⟩
+
 /-- Prefix equivariance: prepending a common signed letter preserves `IsCyclicThreeLt`. -/
 theorem isCyclicThreeLt_consWord (e : Fin 2 × Bool) {x y z : InfiniteReducedWord (Fin 2)}
     (hx : x 0 ≠ bar e) (hy : y 0 ≠ bar e) (hz : z 0 ≠ bar e) :
@@ -606,17 +699,20 @@ def IsChordLinking (u v : BiInfiniteReducedWord (Fin 2)) : Prop :=
     IsCyclicThreeLt ord (posRay u) (posRay v) (negRay u)) ∨
   (IsCyclicThreeLt ord (negRay u) (posRay v) (posRay u) ∧
     IsCyclicThreeLt ord (posRay u) (negRay v) (negRay u))
+
 lemma isChordLinking_def (u v : BiInfiniteReducedWord (Fin 2)) :
     IsChordLinking ord u v ↔ (IsCyclicThreeLt ord (negRay u) (negRay v) (posRay u) ∧
       IsCyclicThreeLt ord (posRay u) (posRay v) (negRay u)) ∨
       (IsCyclicThreeLt ord (negRay u) (posRay v) (posRay u) ∧
         IsCyclicThreeLt ord (posRay u) (negRay v) (negRay u)) := Iff.rfl
+
 private lemma cyclic_alt_swap {a b c d : InfiniteReducedWord (Fin 2)}
     (h1 : IsCyclicThreeLt ord a c b) (h2 : IsCyclicThreeLt ord b d a) :
     IsCyclicThreeLt ord c b d ∧ IsCyclicThreeLt ord d a c := by
   have := birmanSeriesLt_irrefl ord genA; have {x y} := @birmanSeriesLt_asymm ord genA x y
   have {x y z} := @birmanSeriesLt_trans ord genA x y z
   have := birmanSeriesLt_trichotomy ord genA a b; simp only [IsCyclicThreeLt] at h1 h2 ⊢; grind
+
 /-- Symmetry of `SymbolicCoding.IsChordLinking`. -/
 theorem isChordLinking_symm (u v : BiInfiniteReducedWord (Fin 2)) :
     IsChordLinking ord u v ↔ IsChordLinking ord v u := by
@@ -624,26 +720,32 @@ theorem isChordLinking_symm (u v : BiInfiniteReducedWord (Fin 2)) :
     h.elim (fun ⟨h1, h2⟩ ↦ Or.inr (cyclic_alt_swap ord h1 h2))
       (fun ⟨h1, h2⟩ ↦ Or.inl (cyclic_alt_swap ord h1 h2).symm)
   exact ⟨mp u v, mp v u⟩
+
 /-- Irreflexivity of `SymbolicCoding.IsChordLinking`. -/
 @[simp] theorem isChordLinking_irrefl (u : BiInfiniteReducedWord (Fin 2)) :
     ¬ IsChordLinking ord u u := by
   rintro (⟨h1, _⟩ | ⟨_, h2⟩)
   · exact isCyclicThreeLt_ne_left ord h1 rfl
   · exact isCyclicThreeLt_ne_left ord ((isCyclicThreeLt_cyclic ord _ _ _).mp h2) rfl
+
 @[simp] lemma isChordLinking_revBi_left (u v : BiInfiniteReducedWord (Fin 2)) :
     IsChordLinking ord (revBi u) v ↔ IsChordLinking ord u v := by
   simp only [IsChordLinking, negRay_revBi, posRay_revBi]; tauto
+
 @[simp] lemma isChordLinking_revBi_right (u v : BiInfiniteReducedWord (Fin 2)) :
     IsChordLinking ord u (revBi v) ↔ IsChordLinking ord u v := by
   simp only [IsChordLinking, negRay_revBi, posRay_revBi]; tauto
+
 /-- Rotation invariance of `SymbolicCoding.IsChordLinking`. -/
 theorem isChordLinking_indep_rot (c : Fin 4) (u v : BiInfiniteReducedWord (Fin 2)) :
     IsChordLinking (rotOrder c ord) u v ↔ IsChordLinking ord u v := by
   simp only [IsChordLinking, isCyclicThreeLt_indep_rot]
+
 /-- Reflection (mirror) invariance of `SymbolicCoding.IsChordLinking`. -/
 theorem isChordLinking_revOrder (u v : BiInfiniteReducedWord (Fin 2)) :
     IsChordLinking (revOrder ord) u v ↔ IsChordLinking ord u v := by
   simp only [IsChordLinking, isCyclicThreeLt_revOrder]; tauto
+
 private lemma isChordLinking_iff_of_base_lt {base : Fin 2 × Bool}
     {u v : BiInfiniteReducedWord (Fin 2)} (hu0 : posRay u 0 = base) (hv0 : posRay v 0 = base)
     (hnu : negRay u 0 ≠ base) (hnv : negRay v 0 ≠ base) :
@@ -658,6 +760,7 @@ private lemma isChordLinking_iff_of_base_lt {base : Fin 2 × Bool}
   have := mk hu0 hnu; have := mk hu0 hnv; have := mk hv0 hnu; have := mk hv0 hnv
   have {x y} := @birmanSeriesLt_asymm ord base x y
   simp only [IsChordLinking, isCyclicThreeLt_indep_base ord base]; grind
+
 /-- Key one-step shift equivariance: if `u 0 = v 0`, shifting both geodesics by `+1` preserves
 `SymbolicCoding.IsChordLinking`. -/
 theorem isChordLinking_shift_step {u v : BiInfiniteReducedWord (Fin 2)} (h0 : u 0 = v 0) :
@@ -678,6 +781,7 @@ theorem isChordLinking_shift_step {u v : BiInfiniteReducedWord (Fin 2)} (h0 : u 
     InfiniteReducedWord.ext fun | 0 => hx | _ + 1 => by simp
   rw [hnc u rfl, hnc v hv0, hpc u rfl, hpc v hv0]
   simp only [birmanSeriesLt_consWord, bar_bar]; tauto
+
 /-- Opposite-orientation one-step shift equivariance: if `u 0 = bar (v (-1))`, shifting `u` by
 `+1` and `v` by `-1` preserves `SymbolicCoding.IsChordLinking`. -/
 theorem isChordLinking_shift_rev_step {u v : BiInfiniteReducedWord (Fin 2)}
@@ -692,8 +796,10 @@ end BirmanSeriesOrder
 section UnorientedCurves
 /-- Equivalence relation identifying conjugate and inverse elements in a group `G`. -/
 def conjOrInvRel (G : Type*) [Group G] (x y : G) : Prop := IsConj x y ∨ IsConj x y⁻¹
+
 private lemma isConj_inv_inv {G : Type*} [Group G] {x y : G} (h : IsConj x y) :
     IsConj x⁻¹ y⁻¹ := by obtain ⟨g, rfl⟩ := isConj_iff.mp h; exact isConj_iff.mpr ⟨g, by group⟩
+
 /-- Setoid on a group `G` identifying conjugate and inverse elements. -/
 def conjOrInvSetoid (G : Type*) [Group G] : Setoid G where
   r := conjOrInvRel G
@@ -706,20 +812,26 @@ def conjOrInvSetoid (G : Type*) [Group G] : Setoid G where
       · exact Or.inr (h.trans k)
       · exact Or.inr (h.trans (isConj_inv_inv k))
       · exact Or.inl (h.trans (by simpa using isConj_inv_inv k))⟩
+
 /-- Set of unoriented free homotopy classes of closed curves in a group `G`. -/
 def UnorientedCurve (G : Type*) [Group G] : Type _ := Quotient (conjOrInvSetoid G)
 section GroupCurve
 variable {G : Type*} [Group G]
 @[simp, grind =] lemma conjOrInvRel_iff (x y : G) :
     conjOrInvRel G x y ↔ IsConj x y ∨ IsConj x y⁻¹ := Iff.rfl
+
 /-- Quotient projection sending $x \in G$ to its unoriented curve class. -/
 def mkCurve (x : G) : UnorientedCurve G := Quotient.mk (conjOrInvSetoid G) x
+
 lemma mkCurve_eq_iff (x y : G) : mkCurve x = mkCurve y ↔ IsConj x y ∨ IsConj x y⁻¹ :=
   Quotient.eq (r := conjOrInvSetoid G)
+
 @[simp, grind =] lemma mkCurve_conj (g x : G) : mkCurve (g * x * g⁻¹) = mkCurve x :=
   (mkCurve_eq_iff _ _).mpr (Or.inl (isConj_iff.mpr ⟨g, rfl⟩).symm)
+
 @[simp, grind =] lemma mkCurve_inv (x : G) : mkCurve x⁻¹ = mkCurve x :=
   (mkCurve_eq_iff _ _).mpr (Or.inr (by simpa using IsConj.refl x⁻¹))
+
 /-- An unoriented curve class is **primitive** (non-proper-power) iff `¬ Group.IsProperPower x`. -/
 def IsPrimitiveCurve : UnorientedCurve G → Prop :=
   Quotient.lift (fun x : G ↦ ¬ Group.IsProperPower x) fun x y h ↦ propext <| by
@@ -727,6 +839,7 @@ def IsPrimitiveCurve : UnorientedCurve G → Prop :=
     · obtain ⟨g, rfl⟩ := isConj_iff.mp h; simp
     · obtain ⟨g, hg⟩ := isConj_iff.mp h; have h1 := Group.isProperPower_conj_iff g x
       rw [hg, Group.isProperPower_inv] at h1; exact h1.symm.not
+
 @[simp, grind =] lemma isPrimitiveCurve_mkCurve (x : G) :
     IsPrimitiveCurve (mkCurve x) ↔ ¬ Group.IsProperPower x := Iff.rfl
 end GroupCurve
@@ -737,8 +850,10 @@ noncomputable def combinatorialLength {α : Type*} : UnorientedCurve (FreeGroup 
     · obtain ⟨g, rfl⟩ := isConj_iff.mp h; exact (cyclicNorm_conj g x).symm
     · obtain ⟨g, hg⟩ := isConj_iff.mp h; have := cyclicNorm_conj g x
       rw [hg, cyclicNorm_inv] at this; exact this.symm
+
 @[simp, grind =] lemma combinatorialLength_mkCurve {α : Type*} (x : FreeGroup α) :
     combinatorialLength (mkCurve x) = x.cyclicNorm := rfl
+
 /-- Every primitive unoriented curve class in `FreeGroup α` has positive combinatorial length. -/
 theorem combinatorialLength_pos_of_isPrimitiveCurve {α : Type*}
     {γ : UnorientedCurve (FreeGroup α)} (h : IsPrimitiveCurve γ) : 0 < combinatorialLength γ := by
@@ -749,11 +864,14 @@ end UnorientedCurves
 section SelfIntersectionQuotient
 /-- Type of unordered pairs of distinct indices in `Fin L`. -/
 def DistinctPair (L : ℕ) : Type := {p : Sym2 (Fin L) // ¬ p.IsDiag}
+
 instance (L : ℕ) : Finite (DistinctPair L) :=
   inferInstanceAs (Finite {p : Sym2 (Fin L) // ¬ p.IsDiag})
+
 /-- Constructor for an unordered pair of distinct indices in `Fin L`. -/
 def mkPair {L : ℕ} {i j : Fin L} (h : i ≠ j) : DistinctPair L :=
   ⟨s(i, j), by simpa [Sym2.mk_isDiag_iff] using h⟩
+
 @[simp, grind =] lemma mkPair_val {L : ℕ} {i j : Fin L} (h : i ≠ j) : (mkPair h).val = s(i, j) :=
   rfl
 
@@ -762,9 +880,11 @@ variable {α : Type*} (w : List (α × Bool)) (hne : w ≠ []) (hcr : IsCyclical
 /-- The `i`-th cyclic lift of a nonempty cyclically reduced word `w`. -/
 def liftWord (i : Fin w.length) : BiInfiniteReducedWord α :=
   shiftInt (i.val : ℤ) (periodicBiWord w hne hcr)
+
 lemma liftWord_zero (i : Fin w.length) : liftWord w hne hcr i 0 = w[i.val] := by
   simp only [liftWord, shiftInt_apply, zero_add, periodicBiWord_apply]; congr 1
   rw [Int.emod_eq_of_lt (by omega) (by exact_mod_cast i.isLt), Int.toNat_natCast]
+
 lemma shift_liftWord (i : Fin w.length) :
     shift (liftWord w hne hcr i) = liftWord w hne hcr (finNext i) :=
   BiInfiniteReducedWord.ext fun n ↦ by
@@ -773,6 +893,7 @@ lemma shift_liftWord (i : Fin w.length) :
     rw [show n + 1 + (i.val : ℤ) = (n + i.val) + (1 : ℕ) by omega,
       emod_add_nat_toNat hp, emod_add_nat_toNat hp, emod_add_nat_toNat hp, Nat.mod_add_mod,
       Nat.add_mod_mod, Nat.add_assoc]
+
 lemma shiftInt_neg_one_liftWord (i : Fin w.length) :
     shiftInt (-1) (liftWord w hne hcr i) = liftWord w hne hcr (finPrev i) := by
   simpa [shift_def] using (congrArg (shiftInt (-1)) (shift_liftWord w hne hcr (finPrev i))).symm
@@ -784,14 +905,17 @@ def pairStep {α : Type*} (w : List (α × Bool)) (p q : DistinctPair w.length) 
     p.val = s(k, m) ∧ q.val = s(finNext k, finNext m)) ∨
   (∃ k m : Fin w.length, k ≠ m ∧ w[k.val] = bar (w[m.val]) ∧
     p.val = s(k, finNext m) ∧ q.val = s(finNext k, m))
+
 lemma pairStep_def {α : Type*} (w : List (α × Bool)) (p q : DistinctPair w.length) :
     pairStep w p q ↔ (∃ k m : Fin w.length, k ≠ m ∧ w[k.val] = w[m.val] ∧
       p.val = s(k, m) ∧ q.val = s(finNext k, finNext m)) ∨
       (∃ k m : Fin w.length, k ≠ m ∧ w[k.val] = bar (w[m.val]) ∧
         p.val = s(k, finNext m) ∧ q.val = s(finNext k, m)) := Iff.rfl
+
 /-- Equivalence relation generated by `SymbolicCoding.pairStep` on `DistinctPair w.length`. -/
 def pairEquiv {α : Type*} (w : List (α × Bool)) :
     DistinctPair w.length → DistinctPair w.length → Prop := Relation.EqvGen (pairStep w)
+
 /-- Setoid on `DistinctPair w.length` generated by `SymbolicCoding.pairStep`. -/
 def pairEquivSetoid {α : Type*} (w : List (α × Bool)) : Setoid (DistinctPair w.length) :=
   ⟨pairEquiv w, Relation.EqvGen.is_equivalence _⟩
@@ -803,9 +927,11 @@ variable (ord : Fin 2 × Bool ≃ Fin 4) (w : List (Fin 2 × Bool)) (hne : w ≠
 def isLinkingPair (p : DistinctPair w.length) : Prop :=
   Sym2.lift ⟨fun i j ↦ IsChordLinking ord (liftWord w hne hcr i) (liftWord w hne hcr j),
     fun _ _ ↦ propext (isChordLinking_symm ord _ _)⟩ p.val
+
 @[simp, grind =] lemma isLinkingPair_mk {i j : Fin w.length} (h : i ≠ j) :
     isLinkingPair ord w hne hcr (mkPair h) ↔
       IsChordLinking ord (liftWord w hne hcr i) (liftWord w hne hcr j) := Iff.rfl
+
 /-- Invariance of `SymbolicCoding.isLinkingPair` under a single `pairStep`. -/
 theorem isLinkingPair_of_pairStep {p q : DistinctPair w.length} (hstep : pairStep w p q) :
     isLinkingPair ord w hne hcr p ↔ isLinkingPair ord w hne hcr q := by
@@ -820,12 +946,14 @@ theorem isLinkingPair_of_pairStep {p q : DistinctPair w.length} (hstep : pairSte
       show liftWord w hne hcr m = shiftInt (-1) (liftWord w hne hcr (finNext m)) by
         rw [shiftInt_neg_one_liftWord, finPrev_finNext]]
     exact (isChordLinking_shift_rev_step ord (by rw [liftWord_zero, hm1]; exact hkm)).symm
+
 /-- Descended chord-linking predicate on `Quotient (pairEquivSetoid w)`. -/
 def isLinkingClass : Quotient (pairEquivSetoid w) → Prop :=
   Quotient.lift (isLinkingPair ord w hne hcr) fun _ _ h ↦ by
     induction h with
     | rel _ _ hs => exact propext (isLinkingPair_of_pairStep ord w hne hcr hs)
     | refl _ => rfl | symm _ _ _ ih => exact ih.symm | trans _ _ _ _ _ h1 h2 => exact h1.trans h2
+
 @[simp, grind =] lemma isLinkingClass_mk (p : DistinctPair w.length) :
     isLinkingClass ord w hne hcr (Quotient.mk (pairEquivSetoid w) p) ↔
       isLinkingPair ord w hne hcr p := Iff.rfl
@@ -838,10 +966,12 @@ on empty or non-cyclically-reduced words). -/
 noncomputable def wordSelfIntersection (w : List (Fin 2 × Bool)) : ℕ := by
   classical exact if h : w ≠ [] ∧ IsCyclicallyReduced w then
     Nat.card {c : Quotient (pairEquivSetoid w) // isLinkingClass ord w h.1 h.2 c} else 0
+
 lemma wordSelfIntersection_eq {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) : wordSelfIntersection ord w =
       Nat.card {c : Quotient (pairEquivSetoid w) // isLinkingClass ord w hne hcr c} := by
   classical dsimp only [wordSelfIntersection]; split_ifs with h <;> [rfl; exact (h ⟨hne, hcr⟩).elim]
+
 lemma wordSelfIntersection_nil : wordSelfIntersection ord [] = 0 := by
   classical simp [wordSelfIntersection]
 
@@ -852,8 +982,10 @@ private def mapDistinctPair {L₁ L₂ : ℕ} (e : Fin L₁ ≃ Fin L₂) :
       | _ i j => simpa [Sym2.mk_isDiag_iff, f.injective.eq_iff] using hs⟩
   ⟨m e, m e.symm, fun _ ↦ Subtype.ext (by simp [m, Sym2.map_map]),
     fun _ ↦ Subtype.ext (by simp [m, Sym2.map_map])⟩
+
 private lemma mapDistinctPair_val {L₁ L₂ : ℕ} (e : Fin L₁ ≃ Fin L₂) (p : DistinctPair L₁) :
     (mapDistinctPair e p).val = Sym2.map e p.val := rfl
+
 private lemma mapDistinctPair_eqv_congr {u v : List (Fin 2 × Bool)}
     (hu : u ≠ []) (hucr : IsCyclicallyReduced u) (hv : v ≠ []) (hvcr : IsCyclicallyReduced v)
     (e : Fin u.length ≃ Fin v.length)
@@ -921,6 +1053,7 @@ theorem wordSelfIntersection_rotate (w : List (Fin 2 × Bool)) (r : ℕ) :
     rw [hlift i, hlift j]
   · have h' : ¬ (w.rotate r ≠ [] ∧ IsCyclicallyReduced (w.rotate r)) := by simpa using h
     classical simp only [wordSelfIntersection, h, h', ↓reduceDIte]
+
 lemma wordSelfIntersection_of_isRotated {u v : List (Fin 2 × Bool)} (h : u.IsRotated v) :
     wordSelfIntersection ord u = wordSelfIntersection ord v := by
   obtain ⟨r, rfl⟩ := h; exact (wordSelfIntersection_rotate ord u r).symm
@@ -1001,17 +1134,21 @@ private lemma wordSelfIntersection_congr_ord {o₁ o₂ : Fin 2 × Bool ≃ Fin 
     induction d using Quotient.inductionOn with
     | _ p => rcases p with ⟨s, hs⟩; induction s using Sym2.ind with | _ i j => exact hord _ _
   · classical simp only [wordSelfIntersection, h, ↓reduceDIte]
+
 /-- Rotation invariance of `SymbolicCoding.wordSelfIntersection`. -/
 theorem wordSelfIntersection_rotOrder (c : Fin 4) (w : List (Fin 2 × Bool)) :
     wordSelfIntersection (rotOrder c ord) w = wordSelfIntersection ord w :=
   wordSelfIntersection_congr_ord (isChordLinking_indep_rot ord c) w
+
 /-- Reflection invariance of `SymbolicCoding.wordSelfIntersection`. -/
 theorem wordSelfIntersection_revOrder (w : List (Fin 2 × Bool)) :
     wordSelfIntersection (revOrder ord) w = wordSelfIntersection ord w :=
   wordSelfIntersection_congr_ord (isChordLinking_revOrder ord) w
+
 private lemma isConj_reduce (x : FreeGroup (Fin 2)) :
     IsConj (mk (reduceCyclically x.toWord)) x := by
   have := (isConj_mk_reduceCyclically x.toWord).symm; rwa [mk_toWord] at this
+
 /-- Well-defined combinatorial self-intersection number on unoriented curve classes in
 `FreeGroup (Fin 2)` with respect to the cyclic half-edge order `ord`. -/
 noncomputable def curveSelfIntersection : UnorientedCurve (FreeGroup (Fin 2)) → ℕ :=
@@ -1025,6 +1162,7 @@ noncomputable def curveSelfIntersection : UnorientedCurve (FreeGroup (Fin 2)) �
           (((isConj_reduce x).trans h).trans
             (by rw [mk_invWord]; exact (isConj_inv_inv (isConj_reduce y)).symm))
         rw [wordSelfIntersection_of_isRotated ord hrot, wordSelfIntersection_invWord]
+
 /-- Evaluation of `SymbolicCoding.curveSelfIntersection` on a cyclically reduced word. -/
 theorem curveSelfIntersection_mk_of_isCyclicallyReduced {w : List (Fin 2 × Bool)}
     (hcr : IsCyclicallyReduced w) :
@@ -1033,6 +1171,7 @@ theorem curveSelfIntersection_mk_of_isCyclicallyReduced {w : List (Fin 2 × Bool
   exact wordSelfIntersection_of_isRotated ord ((isConj_mk_iff_isRotated
     (reduceCyclically.isCyclicallyReduced (isReduced_toWord (x := mk w))) hcr).mp
     (isConj_reduce (mk w)))
+
 @[simp] lemma curveSelfIntersection_one :
     curveSelfIntersection ord (mkCurve (1 : FreeGroup (Fin 2))) = 0 := by
   rw [one_eq_mk, curveSelfIntersection_mk_of_isCyclicallyReduced ord .nil, wordSelfIntersection_nil]
@@ -1064,10 +1203,12 @@ theorem isPrimitiveCurve_genA (ord : Fin 2 × Bool ≃ Fin 4) :
             have : i.val < 1 := i.isLt; have : j.val < 1 := j.isLt
             simp [Fin.ext (by omega : i.val = j.val)])⟩
     exact Nat.card_of_isEmpty
+
 /-- The square `a * a` is not a primitive unoriented curve class. -/
 theorem not_isPrimitiveCurve_genA_sq :
     ¬ IsPrimitiveCurve (mkCurve (of (0 : Fin 2) * of (0 : Fin 2))) := by
   rw [isPrimitiveCurve_mkCurve, not_not, ← sq]; exact Group.isProperPower_pow _ le_rfl
+
 /-- Positive witness for `IsChordLinking`: `[genA]` and `[genB]` link under `torusOrder`. -/
 theorem isChordLinking_torusOrder_genA_genB :
     IsChordLinking torusOrder (periodicBiWord [genA] (List.cons_ne_nil _ _) .singleton)
@@ -1076,6 +1217,7 @@ theorem isChordLinking_torusOrder_genA_genB :
     birmanSeriesLt_of_rank_lt torusOrder genA (by decide)⟩),
     Or.inl ⟨birmanSeriesLt_of_rank_lt torusOrder genA (by decide),
     birmanSeriesLt_of_rank_lt torusOrder genA (by decide)⟩⟩
+
 /-- Negative witness for `IsChordLinking`: `[genA]` and `[genB]` do not link under `pantsOrder`. -/
 theorem not_isChordLinking_pantsOrder_genA_genB :
     ¬ IsChordLinking pantsOrder (periodicBiWord [genA] (List.cons_ne_nil _ _) .singleton)
@@ -1088,6 +1230,7 @@ theorem not_isChordLinking_pantsOrder_genA_genB :
   have {x y} := @birmanSeriesLt_asymm pantsOrder genA x y
   have {x y z} := @birmanSeriesLt_trans pantsOrder genA x y z
   simp only [IsChordLinking, IsCyclicThreeLt]; grind
+
 /-- Positive and negative witnesses for `SymbolicCoding.IsCyclicThreeLt`. -/
 theorem exists_isCyclicThreeLt_and_not :
     (∃ x y z : InfiniteReducedWord (Fin 2), IsCyclicThreeLt torusOrder x y z) ∧

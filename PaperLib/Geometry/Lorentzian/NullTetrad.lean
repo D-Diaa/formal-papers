@@ -64,29 +64,37 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Pointwise rotated spacelike vector $\hat s = \cos\Theta\, s + \sin\Theta\, \alpha$. -/
 def rotatedSFun (s α : TVec(I, E, M)) (Θ : M → ℝ) (x : M) : TangentSpace I x :=
   Real.cos (Θ x) • s x + Real.sin (Θ x) • α x
+
 @[simp, grind =] theorem rotatedSFun_apply (s α : TVec(I, E, M)) (Θ : M → ℝ) (x : M) :
     rotatedSFun s α Θ x = Real.cos (Θ x) • s x + Real.sin (Θ x) • α x := by rfl
+
 /-- Pointwise rotated spacelike vector $\hat\alpha = -\sin\Theta\, s + \cos\Theta\, \alpha$. -/
 def rotatedAlphaFun (s α : TVec(I, E, M)) (Θ : M → ℝ) (x : M) : TangentSpace I x :=
   (-Real.sin (Θ x)) • s x + Real.cos (Θ x) • α x
+
 @[simp, grind =] theorem rotatedAlphaFun_apply (s α : TVec(I, E, M)) (Θ : M → ℝ) (x : M) :
     rotatedAlphaFun s α Θ x = (-Real.sin (Θ x)) • s x + Real.cos (Θ x) • α x := by rfl
+
 /-- Smooth rotated spacelike vector field $\hat s = \cos\Theta\, s + \sin\Theta\, \alpha$. -/
 def rotatedS (s α : TVec(I, E, M)) (Θ : M → ℝ) (hΘ : ContMDiff I 𝓘(ℝ, ℝ) ∞ Θ) : TVec(I, E, M) :=
   ⟨rotatedSFun s α Θ, (ContMDiff.smul_section ((Real.contDiff_cos (n := ∞)).contMDiff.comp hΘ)
     s.contMDiff).add_section
     (ContMDiff.smul_section ((Real.contDiff_sin (n := ∞)).contMDiff.comp hΘ) α.contMDiff)⟩
+
 @[simp, grind =] theorem rotatedS_apply (s α : TVec(I, E, M)) (Θ : M → ℝ)
     (hΘ : ContMDiff I 𝓘(ℝ, ℝ) ∞ Θ) (x : M) :
     rotatedS s α Θ hΘ x = Real.cos (Θ x) • s x + Real.sin (Θ x) • α x := by rfl
+
 /-- Smooth rotated spacelike vector field $\hat\alpha = -\sin\Theta\, s + \cos\Theta\, \alpha$. -/
 def rotatedAlpha (s α : TVec(I, E, M)) (Θ : M → ℝ) (hΘ : ContMDiff I 𝓘(ℝ, ℝ) ∞ Θ) : TVec(I, E, M) :=
   ⟨rotatedAlphaFun s α Θ, (ContMDiff.smul_section
     ((Real.contDiff_sin (n := ∞)).contMDiff.comp hΘ).neg s.contMDiff).add_section
     (ContMDiff.smul_section ((Real.contDiff_cos (n := ∞)).contMDiff.comp hΘ) α.contMDiff)⟩
+
 @[simp, grind =] theorem rotatedAlpha_apply (s α : TVec(I, E, M)) (Θ : M → ℝ)
     (hΘ : ContMDiff I 𝓘(ℝ, ℝ) ∞ Θ) (x : M) :
     rotatedAlpha s α Θ hΘ x = (-Real.sin (Θ x)) • s x + Real.cos (Θ x) • α x := by rfl
+
 private theorem contMDiffAt_symm_tangentSpaceOpenEquiv {U : Opens M} {x₀ : U}
     (w : Π y : U, TangentSpace I (y : M))
     (hw : ContMDiffAt I I.tangent ∞ (fun y : U ↦ TotalSpace.mk' E (y : M) (w y)) x₀) :
@@ -111,6 +119,7 @@ private theorem contMDiffAt_symm_tangentSpaceOpenEquiv {U : Opens M} {x₀ : U}
         rw [ContinuousLinearEquiv.apply_symm_apply, hsymm z, hMz])
     rw [hUz, eU.symmL_apply hyU, eU.apply_mk_symm hyU]
   exact ContMDiffAt.congr_of_eventuallyEq (contMDiffAt_totalSpace_iff.mp hw).2 hev
+
 private theorem contMDiffAt_g_apply {N : Type*} [TopologicalSpace N] [ChartedSpace H N]
     [IsManifold I ∞ N] (gN : ContMDiffNondegenerateMetric (I := I) (M := N))
     {A B : Π y : N, TangentSpace I y} {y₀ : N}
@@ -118,23 +127,28 @@ private theorem contMDiffAt_g_apply {N : Type*} [TopologicalSpace N] [ChartedSpa
     ContMDiffAt I 𝓘(ℝ, ℝ) ∞ (fun y : N ↦ gN y (A y) (B y)) y₀ :=
   (contMDiffAt_totalSpace_iff.mp
     (ContMDiffAt.clm_bundle_apply₂ (F₃ := ℝ) (E₃ := fun _ : N ↦ ℝ) (gN.contMDiff y₀) hA hB)).2
+
 /-- Restriction of a smooth tangent vector field on $M$ to an open submanifold $U$. -/
 def restrictSection (U : Opens M) (X : TVec(I, E, M)) : TVec(I, E, U) :=
   ⟨fun x ↦ (tangentSpaceOpenEquiv (I := I) x).symm (X x.1), fun x₀ ↦
     contMDiffAt_symm_tangentSpaceOpenEquiv (fun y ↦ X y.1)
       ((X.contMDiff (x₀ : M)).comp x₀ contMDiff_subtype_val.contMDiffAt)⟩
+
 /-- Evaluation of `tangentSpaceOpenEquiv` on `restrictSection U X x`. -/
 theorem tangentSpaceOpenEquiv_restrictSection (U : Opens M) (X : TVec(I, E, M)) (x : U) :
     tangentSpaceOpenEquiv (I := I) x (restrictSection U X x) = X x.1 := by
   exact (tangentSpaceOpenEquiv (I := I) x).apply_symm_apply (X x.1)
+
 @[simp, grind =] theorem restrictSection_apply (U : Opens M) (X : TVec(I, E, M)) (x : U) :
     restrictSection U X x = X x.1 := by
   exact (tangentSpaceOpenEquiv_apply x (restrictSection U X x)).symm.trans
     (tangentSpaceOpenEquiv_restrictSection U X x)
+
 /-- Pointwise identification of `restrictSection U X` with `VectorField.mpullback`. -/
 theorem restrictSection_eq_mpullback (U : Opens M) (X : TVec(I, E, M)) (x : U) :
     restrictSection U X x = VectorField.mpullback I I Subtype.val X x := by
   rw [VectorField.mpullback_apply, mfderiv_subtype_val, ContinuousLinearMap.inverse_equiv]; rfl
+
 /-- Compatibility of the Lie bracket of smooth tangent vector fields with `restrictSection`. -/
 theorem mlieBracket_restrictSection [CompleteSpace E] (U : Opens M) (X Y : TVec(I, E, M)) (x : U) :
     tangentSpaceOpenEquiv (I := I) x
@@ -153,14 +167,18 @@ theorem mlieBracket_restrictSection [CompleteSpace E] (U : Opens M) (X Y : TVec(
   rw [← hXeq, ← hYeq] at hmb; refine (congrArg (tangentSpaceOpenEquiv (I := I) x) hmb.symm).trans ?_
   rw [VectorField.mpullback_apply, mfderiv_subtype_val, ContinuousLinearMap.inverse_equiv]
   exact (tangentSpaceOpenEquiv (I := I) x).apply_symm_apply _
+
 /-- Complex screen polarization vector $m = \frac{1}{\sqrt{2}}(s + i\alpha)$. -/
 def npPolarizationM (s α : TVec(I, E, M)) (x : M) : TangentSpace I x × TangentSpace I x :=
   ((1 / Real.sqrt 2) • s x, (1 / Real.sqrt 2) • α x)
+
 @[simp, grind =] theorem npPolarizationM_apply (s α : TVec(I, E, M)) (x : M) :
     npPolarizationM s α x = ((1 / Real.sqrt 2) • s x, (1 / Real.sqrt 2) • α x) := by rfl
+
 /-- Conjugate complex screen polarization vector $\bar m = \frac{1}{\sqrt{2}}(s - i\alpha)$. -/
 def npPolarizationMBar (s α : TVec(I, E, M)) (x : M) : TangentSpace I x × TangentSpace I x :=
   ((1 / Real.sqrt 2) • s x, (-(1 / Real.sqrt 2)) • α x)
+
 @[simp, grind =] theorem npPolarizationMBar_apply (s α : TVec(I, E, M)) (x : M) :
     npPolarizationMBar s α x = ((1 / Real.sqrt 2) • s x, (-(1 / Real.sqrt 2)) • α x) := by rfl
 variable (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -169,11 +187,13 @@ def IsNullTetrad (s l α n : TVec(I, E, M)) : Prop :=
   ∀ x : M, g x (s x) (s x) = 1 ∧ g x (α x) (α x) = 1 ∧ g x (n x) (l x) = -1 ∧
     g x (l x) (l x) = 0 ∧ g x (n x) (n x) = 0 ∧ g x (s x) (l x) = 0 ∧
     g x (s x) (α x) = 0 ∧ g x (s x) (n x) = 0 ∧ g x (l x) (α x) = 0 ∧ g x (α x) (n x) = 0
+
 @[simp, grind =] theorem isNullTetrad_iff (s l α n : TVec(I, E, M)) :
     IsNullTetrad g s l α n ↔ ∀ x : M, g x (s x) (s x) = 1 ∧ g x (α x) (α x) = 1 ∧
       g x (n x) (l x) = -1 ∧ g x (l x) (l x) = 0 ∧ g x (n x) (n x) = 0 ∧ g x (s x) (l x) = 0 ∧
       g x (s x) (α x) = 0 ∧ g x (s x) (n x) = 0 ∧ g x (l x) (α x) = 0 ∧ g x (α x) (n x) = 0 := by
   rfl
+
 /-- Expansion $w = g(w, s) s - g(w, n) l + g(w, \alpha) \alpha - g(w, l) n$ in a 4D null tetrad. -/
 theorem tetrad_expand (h4 : Module.finrank ℝ E = 4) {s l α n : TVec(I, E, M)}
     (htet : IsNullTetrad g s l α n) (x : M) (w : TangentSpace I x) :
@@ -192,6 +212,7 @@ theorem tetrad_expand (h4 : Module.finrank ℝ E = 4) {s l α n : TVec(I, E, M)}
     simpa [b, Fin.sum_univ_four, add_assoc] using (b.sum_repr w).symm
   rw [hw]; simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
     hss, hsl, hsα, hsn, hls, hll, hlα, hln, hαs, hαl, hαα, hαn, hns, hnl, hnα, hnn]; module
+
 /-- At every point $x \in M$, the four vectors $(s_x, l_x, \alpha_x, n_x)$ of a smooth null
 tetrad are linearly independent over $\mathbb{R}$. -/
 theorem linearIndependent_of_isNullTetrad {s l α n : TVec(I, E, M)}
@@ -205,6 +226,7 @@ theorem linearIndependent_of_isNullTetrad {s l α n : TVec(I, E, M)}
     hsn ((g.apply_comm x (n x) (s x)).trans hsn)
     hlα ((g.apply_comm x (α x) (l x)).trans hlα)
     hαn ((g.apply_comm x (n x) (α x)).trans hαn)
+
 /-- In any smooth null tetrad $(s, l, \alpha, n)$, $(l_x, s_x)$ is linearly independent. -/
 theorem linearIndependent_l_s_of_isNullTetrad {s l α n : TVec(I, E, M)}
     (htet : IsNullTetrad g s l α n) (x : M) : LinearIndependent ℝ ![l x, s x] := by
@@ -216,6 +238,7 @@ theorem linearIndependent_l_s_of_isNullTetrad {s l α n : TVec(I, E, M)}
     smul_eq_mul, hnl, (g.apply_comm x (n x) (s x)).trans hsn, hsl, hss, mul_neg, mul_one,
     mul_zero, add_zero, zero_add] at hn0 hs0
   exact Fin.forall_fin_two.mpr ⟨neg_eq_zero.mp hn0, hs0⟩
+
 /-- Pointwise orthogonal screen rotation $(c^2 + s_n^2 = 1)$ preserves all null-tetrad pairings. -/
 theorem isNullTetradAt_orthoRotation {x : M} (s l α n : TangentSpace I x)
     (htet : g x s s = 1 ∧ g x α α = 1 ∧ g x n l = -1 ∧ g x l l = 0 ∧ g x n n = 0 ∧
@@ -231,11 +254,13 @@ theorem isNullTetradAt_orthoRotation {x : M} (s l α n : TangentSpace I x)
     simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
       hss, hαα, hsl, hls, hsα, hαs, hsn, hlα, hαl, hαn] <;>
     (first | linear_combination hcs | linear_combination -hcs | ring)
+
 /-- Rotating $(s, \alpha)$ by a smooth angle $\Theta$ preserves `IsNullTetrad`. -/
 theorem isNullTetrad_rotatedFrame {s l α n : TVec(I, E, M)} (htet : IsNullTetrad g s l α n)
     (Θ : M → ℝ) (hΘ : ContMDiff I 𝓘(ℝ, ℝ) ∞ Θ) :
     IsNullTetrad g (rotatedS s α Θ hΘ) l (rotatedAlpha s α Θ hΘ) n := fun x ↦
   isNullTetradAt_orthoRotation g (s x) (l x) (α x) (n x) (htet x) (Real.cos_sq_add_sin_sq (Θ x))
+
 /-- Restricting a smooth null tetrad to an open subset $U$ yields a smooth null tetrad on $U$. -/
 theorem isNullTetrad_restrict (U : Opens M) {s l α n : TVec(I, E, M)}
     (htet : IsNullTetrad g s l α n) :
@@ -243,20 +268,26 @@ theorem isNullTetrad_restrict (U : Opens M) {s l α n : TVec(I, E, M)}
       (restrictSection U s) (restrictSection U l) (restrictSection U α) (restrictSection U n) := by
   intro x; simp only [ContMDiffNondegenerateMetric.restrictOpenTangentSpace_apply,
     tangentSpaceOpenEquiv_restrictSection]; exact htet x.1
+
 /-- Transverse screen projector $h(u) = g(s, u) s + g(\alpha, u) \alpha$. -/
 def transverseProj (s α : TVec(I, E, M)) (x : M) (u : TangentSpace I x) : TangentSpace I x :=
   g x (s x) u • s x + g x (α x) u • α x
+
 @[simp, grind =] theorem transverseProj_apply (s α : TVec(I, E, M)) (x : M) (u : TangentSpace I x) :
     transverseProj g s α x u = g x (s x) u • s x + g x (α x) u • α x := by rfl
+
 /-- Transverse screen metric $h(u, v) = g(s, u) g(s, v) + g(\alpha, u) g(\alpha, v)$. -/
 def transverseMetric (s α : TVec(I, E, M)) (x : M) (u v : TangentSpace I x) : ℝ :=
   g x (s x) u * g x (s x) v + g x (α x) u * g x (α x) v
+
 @[simp, grind =] theorem transverseMetric_apply (s α : TVec(I, E, M)) (x : M)
     (u v : TangentSpace I x) :
     transverseMetric g s α x u v = g x (s x) u * g x (s x) v + g x (α x) u * g x (α x) v := by rfl
+
 /-- Complexified metric pairing $g_{\mathbb{C}}(u_1 + i u_2, v_1 + i v_2)$ at $x$. -/
 def complexMetricPair (x : M) (u v : TangentSpace I x × TangentSpace I x) : ℂ :=
   ⟨g x u.1 v.1 - g x u.2 v.2, g x u.1 v.2 + g x u.2 v.1⟩
+
 @[simp, grind =] theorem complexMetricPair_apply (x : M)
     (u v : TangentSpace I x × TangentSpace I x) :
     complexMetricPair g x u v = ⟨g x u.1 v.1 - g x u.2 v.2, g x u.1 v.2 + g x u.2 v.1⟩ := by rfl
@@ -273,6 +304,7 @@ theorem mvfderiv_g_eq (Y Z : TVec(I, E, M)) (x : M) (v : TangentSpace I x) :
   (g.isLeviCivitaConnection_leviCivitaConnection).isMetricCompatible.mvfderiv_eq
     ((Y.contMDiff.mdifferentiable (by simp)).mdifferentiableAt)
     ((Z.contMDiff.mdifferentiable (by simp)).mdifferentiableAt) v
+
 /-- Torsion-free identity $\nabla_X Y - \nabla_Y X = [X, Y]$ for `g.leviCivitaConnection`. -/
 theorem leviCivita_torsionFree (X Y : TVec(I, E, M)) (x : M) :
     g.leviCivitaConnection Y x (X x) - g.leviCivitaConnection X x (Y x) = mlieBracket I X Y x :=
@@ -281,6 +313,7 @@ theorem leviCivita_torsionFree (X Y : TVec(I, E, M)) (x : M) :
       (g.isLeviCivitaConnection_leviCivitaConnection).torsion)
     ((X.contMDiff.mdifferentiable (by simp)).mdifferentiableAt)
     ((Y.contMDiff.mdifferentiable (by simp)).mdifferentiableAt)
+
 /-- If $g(U, U)$ is constant on $M$, then $g(\nabla_v U, U) = 0$ for every tangent vector $v$. -/
 theorem g_leviCivita_self_eq_zero_of_const (U : TVec(I, E, M)) {c : ℝ}
     (hUU : ∀ x, g x (U x) (U x) = c) (x : M) (v : TangentSpace I x) :
@@ -288,6 +321,7 @@ theorem g_leviCivita_self_eq_zero_of_const (U : TVec(I, E, M)) {c : ℝ}
   have hder : mvfderiv I (fun y ↦ g y (U y) (U y)) x v = 0 := by
     rw [show (fun y ↦ g y (U y) (U y)) = fun _ ↦ c from funext hUU, mvfderiv_const]; simp
   linarith [mvfderiv_g_eq g U U x v, g.apply_comm x (U x) (g.leviCivitaConnection U x v)]
+
 /-- If $g(U, V) = 0$ everywhere on $M$, then $g(\nabla_w U, V) + g(U, \nabla_w V) = 0$. -/
 theorem g_leviCivita_add_symm_eq_zero_of_ortho (U V : TVec(I, E, M))
     (hUV : ∀ x, g x (U x) (V x) = 0) (x : M) (w : TangentSpace I x) :
@@ -295,6 +329,7 @@ theorem g_leviCivita_add_symm_eq_zero_of_ortho (U V : TVec(I, E, M))
   have hder : mvfderiv I (fun y ↦ g y (U y) (V y)) x w = 0 := by
     rw [show (fun y ↦ g y (U y) (V y)) = fun _ ↦ (0 : ℝ) from funext hUV, mvfderiv_const]; simp
   rwa [mvfderiv_g_eq g U V x w] at hder
+
 /-- If $l$ is null and geodesic ($\nabla_l l = 0$) and $g(l, u) = 0$, then $g([l, u], l) = 0$. -/
 theorem g_mlieBracket_null_eq_zero (l u : TVec(I, E, M)) (hll : ∀ x, g x (l x) (l x) = 0)
     (hgeod : ∀ x, g.leviCivitaConnection l x (l x) = 0) (hlu : ∀ x, g x (l x) (u x) = 0) (x : M) :
@@ -303,18 +338,22 @@ theorem g_mlieBracket_null_eq_zero (l u : TVec(I, E, M)) (hll : ∀ x, g x (l x)
     (fun y ↦ (g.apply_comm y (u y) (l y)).trans (hlu y)) x (l x)
   rw [hgeod x, map_zero, add_zero] at hs; rw [← leviCivita_torsionFree g l u x, map_sub, sub_apply,
     hs, g_leviCivita_self_eq_zero_of_const g l hll x (u x), sub_zero]
+
 /-- Smoothness of $x \mapsto g_x((\nabla_X Y)_x, Z_x)$ for smooth tangent vector fields. -/
 theorem contMDiff_g_leviCivita_pair (Y X Z : TVec(I, E, M)) :
     ContMDiff I 𝓘(ℝ, ℝ) ∞ (fun x ↦ g x (g.leviCivitaConnection Y x (X x)) (Z x)) := by
   let _ := (g.isLeviCivitaConnection_leviCivitaConnection).contMDiffCovariantDerivative le_rfl
   have hcov := CovariantDerivative.contMDiff_apply g.leviCivitaConnection X.contMDiff Y.contMDiff
   exact fun x ↦ contMDiffAt_g_apply g (hcov x) (Z.contMDiff x)
+
 /-- An affinely parameterized smooth null geodesic vector field $l$ on $(M, g)$. -/
 def IsNullGeodesicField (l : TVec(I, E, M)) : Prop :=
   ∀ x : M, g x (l x) (l x) = 0 ∧ l x ≠ 0 ∧ g.leviCivitaConnection l x (l x) = 0
+
 @[simp, grind =] theorem isNullGeodesicField_iff (l : TVec(I, E, M)) :
     IsNullGeodesicField g l ↔
       ∀ x : M, g x (l x) (l x) = 0 ∧ l x ≠ 0 ∧ g.leviCivitaConnection l x (l x) = 0 := by rfl
+
 /-- Diagonal covariant derivative identity for $u = c_1 s + c_2 \alpha$. -/
 theorem cov_diag_linear_comb (l s α : TVec(I, E, M)) (x : M) (c₁ c₂ : ℝ) :
     g x (g.leviCivitaConnection l x (c₁ • s x + c₂ • α x)) (c₁ • s x + c₂ • α x) =
@@ -323,6 +362,7 @@ theorem cov_diag_linear_comb (l s α : TVec(I, E, M)) (x : M) (c₁ c₂ : ℝ) 
         c₁ * c₂ * (g x (g.leviCivitaConnection l x (s x)) (α x) +
           g x (g.leviCivitaConnection l x (α x)) (s x)) := by
   simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul]; ring
+
 /-- Difference of diagonal covariant derivatives under a spatial screen rotation by $\theta$. -/
 theorem rotated_cov_diag_diff_eq (l s α : TVec(I, E, M)) (x : M) (θ : ℝ) :
     g x (g.leviCivitaConnection l x (Real.cos θ • s x + Real.sin θ • α x))
@@ -336,25 +376,31 @@ theorem rotated_cov_diag_diff_eq (l s α : TVec(I, E, M)) (x : M) (θ : ℝ) :
   rw [cov_diag_linear_comb g l s α x (Real.cos θ) (Real.sin θ),
     cov_diag_linear_comb g l s α x (-Real.sin θ) (Real.cos θ),
     Real.cos_two_mul', Real.sin_two_mul]; ring
+
 /-- Sachs expansion scalar $\theta = \frac{1}{2}(g(\nabla_s l, s) + g(\nabla_\alpha l, \alpha))$. -/
 def nullExpansionScalar (l s α : TVec(I, E, M)) (x : M) : ℝ :=
   (1 / 2 : ℝ) *
     (g x (g.leviCivitaConnection l x (s x)) (s x) + g x (g.leviCivitaConnection l x (α x)) (α x))
+
 theorem nullExpansionScalar_def (l s α : TVec(I, E, M)) :
     nullExpansionScalar g l s α = fun x ↦ (1 / 2 : ℝ) *
       (g x (g.leviCivitaConnection l x (s x)) (s x) +
         g x (g.leviCivitaConnection l x (α x)) (α x)) := by rfl
+
 @[simp, grind =] theorem nullExpansionScalar_apply (l s α : TVec(I, E, M)) (x : M) :
     nullExpansionScalar g l s α x = (1 / 2 : ℝ) *
       (g x (g.leviCivitaConnection l x (s x)) (s x) +
         g x (g.leviCivitaConnection l x (α x)) (α x)) := by rfl
+
 /-- Projected optical deformation tensor $B(u, v) = g(\nabla_{h(u)} l, h(v))$. -/
 def opticalDecompTensor (l s α : TVec(I, E, M)) (x : M) (u v : TangentSpace I x) : ℝ :=
   g x (g.leviCivitaConnection l x (transverseProj g s α x u)) (transverseProj g s α x v)
+
 theorem opticalDecompTensor_def (l s α : TVec(I, E, M)) (x : M) (u v : TangentSpace I x) :
     opticalDecompTensor g l s α x u v =
       g x (g.leviCivitaConnection l x (transverseProj g s α x u))
         (transverseProj g s α x v) := by rfl
+
 /-- Expansion of the projected optical deformation tensor in the screen basis $(s, \alpha)$. -/
 theorem opticalDecompTensor_eq (l s α : TVec(I, E, M)) (x : M) (u v : TangentSpace I x) :
     opticalDecompTensor g l s α x u v =
@@ -364,12 +410,15 @@ theorem opticalDecompTensor_eq (l s α : TVec(I, E, M)) (x : M) (u v : TangentSp
         g x (α x) u * g x (α x) v * g x (g.leviCivitaConnection l x (α x)) (α x) := by
   simp only [opticalDecompTensor, transverseProj_apply, map_add, map_smul,
     add_apply, smul_apply, smul_eq_mul]; ring
+
 /-- Sachs null twist (vorticity) tensor $\omega(u, v) = \frac{1}{2}(B(v, u) - B(u, v))$. -/
 def nullTwistTensor (l s α : TVec(I, E, M)) (x : M) (u v : TangentSpace I x) : ℝ :=
   (1 / 2 : ℝ) * (opticalDecompTensor g l s α x v u - opticalDecompTensor g l s α x u v)
+
 theorem nullTwistTensor_def (l s α : TVec(I, E, M)) (x : M) (u v : TangentSpace I x) :
     nullTwistTensor g l s α x u v = (1 / 2 : ℝ) *
       (opticalDecompTensor g l s α x v u - opticalDecompTensor g l s α x u v) := by rfl
+
 /-- Screen expansion of twice the null twist tensor in $(s, \alpha)$. -/
 theorem nullTwistTensor_eq_tetrad (l s α : TVec(I, E, M)) (x : M) (u v : TangentSpace I x) :
     2 * nullTwistTensor g l s α x u v =
@@ -377,14 +426,17 @@ theorem nullTwistTensor_eq_tetrad (l s α : TVec(I, E, M)) (x : M) (u v : Tangen
         g x (g.leviCivitaConnection l x (s x)) (α x)) *
         (g x (s x) u * g x (α x) v - g x (α x) u * g x (s x) v) := by
   rw [nullTwistTensor, opticalDecompTensor_eq, opticalDecompTensor_eq]; ring
+
 /-- Sachs null shear tensor $\sigma(u, v) = \frac{1}{2}(B(u, v) + B(v, u)) - \theta h(u, v)$. -/
 def nullShearTensor (l s α : TVec(I, E, M)) (x : M) (u v : TangentSpace I x) : ℝ :=
   (1 / 2 : ℝ) * (opticalDecompTensor g l s α x u v + opticalDecompTensor g l s α x v u) -
     nullExpansionScalar g l s α x * transverseMetric g s α x u v
+
 theorem nullShearTensor_def (l s α : TVec(I, E, M)) (x : M) (u v : TangentSpace I x) :
     nullShearTensor g l s α x u v =
       (1 / 2 : ℝ) * (opticalDecompTensor g l s α x u v + opticalDecompTensor g l s α x v u) -
         nullExpansionScalar g l s α x * transverseMetric g s α x u v := by rfl
+
 /-- Screen expansion of twice the null shear tensor in $(s, \alpha)$. -/
 theorem nullShearTensor_eq_tetrad (l s α : TVec(I, E, M)) (x : M) (u v : TangentSpace I x) :
     2 * nullShearTensor g l s α x u v =
@@ -396,11 +448,14 @@ theorem nullShearTensor_eq_tetrad (l s α : TVec(I, E, M)) (x : M) (u v : Tangen
         (g x (s x) u * g x (α x) v + g x (α x) u * g x (s x) v) := by
   rw [nullShearTensor, opticalDecompTensor_eq g l s α x u v, opticalDecompTensor_eq g l s α x v u,
     nullExpansionScalar_apply, transverseMetric_apply]; ring
+
 /-- Vanishing of the Sachs null shear tensor with respect to $(s, \alpha)$. -/
 def IsShearFree (l s α : TVec(I, E, M)) : Prop :=
   ∀ x (u v : TangentSpace I x), nullShearTensor g l s α x u v = 0
+
 @[simp, grind =] theorem isShearFree_iff (l s α : TVec(I, E, M)) :
     IsShearFree g l s α ↔ ∀ x (u v : TangentSpace I x), nullShearTensor g l s α x u v = 0 := by rfl
+
 /-- In a null tetrad $(s, l, \alpha, n)$, zero shear is equivalent to $g(\nabla_s l, s) =
 g(\nabla_\alpha l, \alpha)$ and $g(\nabla_s l, \alpha) + g(\nabla_\alpha l, s) = 0$. -/
 theorem isShearFree_iff_tetrad_eq {s l α n : TVec(I, E, M)} (htet : IsNullTetrad g s l α n) :
@@ -417,6 +472,7 @@ theorem isShearFree_iff_tetrad_eq {s l α n : TVec(I, E, M)} (htet : IsNullTetra
     exact ⟨by linarith, by linarith⟩
   · have hexp := nullShearTensor_eq_tetrad g l s α x u v
     rw [(h x).1, sub_self, zero_mul, zero_add, add_comm, (h x).2, zero_mul] at hexp; linarith
+
 private theorem g_restrict_leviCivita_eq_ambient (Q : Opens M) (Y : TVec(I, E, M))
     (X Z : Π z : Q, TangentSpace I z) (z : Q) :
     (g.restrictOpenTangentSpace Q) z
@@ -431,6 +487,7 @@ private theorem g_restrict_leviCivita_eq_ambient (Q : Opens M) (Y : TVec(I, E, M
       g (U := Q) (g.restrictOpenTangentSpace Q).isLeviCivitaConnection_leviCivitaConnection
       g.isLeviCivitaConnection_leviCivitaConnection
       ((Y.contMDiff.mdifferentiable (by simp)).mdifferentiableAt) (X z)]
+
 /-- Compatibility of the restricted metric and its Levi-Civita connection with `restrictSection`. -/
 theorem g_restrictOpenTangentSpace_leviCivita (U : Opens M) (Y X Z : TVec(I, E, M)) (x : U) :
     (g.restrictOpenTangentSpace U) x
@@ -439,6 +496,7 @@ theorem g_restrictOpenTangentSpace_leviCivita (U : Opens M) (Y X Z : TVec(I, E, 
       g x.1 (g.leviCivitaConnection Y x.1 (X x.1)) (Z x.1) := by
   rw [g_restrict_leviCivita_eq_ambient, tangentSpaceOpenEquiv_restrictSection,
     tangentSpaceOpenEquiv_restrictSection]
+
 /-- Restricting a null geodesic vector field $l$ to $U$ yields a null geodesic field on $U$. -/
 theorem isNullGeodesicField_restrict (U : Opens M) {l : TVec(I, E, M)}
     (hgeod : IsNullGeodesicField g l) :
@@ -455,6 +513,7 @@ theorem isNullGeodesicField_restrict (U : Opens M) {l : TVec(I, E, M)}
         g.isLeviCivitaConnection_leviCivitaConnection
         ((l.contMDiff.mdifferentiable (by simp)).mdifferentiableAt) _,
       ← hleq, tangentSpaceOpenEquiv_restrictSection, hnab, map_zero]
+
 /-- Restricting a shear-free null tetrad to an open subset $U$ preserves `IsShearFree`. -/
 theorem isShearFree_restrict (U : Opens M) {s l α n : TVec(I, E, M)}
     (htet : IsNullTetrad g s l α n) (hshear : IsShearFree g l s α) :
@@ -465,6 +524,7 @@ theorem isShearFree_restrict (U : Opens M) {s l α n : TVec(I, E, M)}
   refine ⟨fun x ↦ ?_, fun x ↦ ?_⟩ <;>
     rw [g_restrictOpenTangentSpace_leviCivita, g_restrictOpenTangentSpace_leviCivita]
   exacts [h1 x.1, h2 x.1]
+
 /-- Any affinely parameterized null geodesic vector field $l$ on a 4D Lorentzian manifold $(M, g)$
 of signature $(3, 1)$ locally extends around every $x_0 \in M$ to a smooth null tetrad. -/
 theorem exists_nullTetrad_near_of_isNullGeodesicField
@@ -633,6 +693,7 @@ theorem exists_nullTetrad_near_of_isNullGeodesicField
     (g.apply_comm y.1 (s_raw y.1) (α_raw y.1)).trans hαs, hsN,
     (g.apply_comm y.1 (l y.1) (α_raw y.1)).trans (hP₂_orth (hsProj_orth A₀).1 hsl),
     hP₂_orth (hsProj_orth A₀).2 hsN⟩
+
 /-- Screen-independence of zero null shear for a 4D null geodesic congruence $l$. -/
 theorem isShearFree_of_same_null (h4 : Module.finrank ℝ E = 4)
     {s₁ l α₁ n₁ s₂ α₂ n₂ : TVec(I, E, M)}
@@ -670,22 +731,26 @@ theorem isShearFree_of_same_null (h4 : Module.finrank ℝ E = 4)
   refine ⟨?_, ?_⟩ <;> rw [hs₂_exp, hα₂_exp, hbilin, hbilin, ← heq₁ x, hRS]
   · linear_combination P * hss₂ - P * hαα₂
   · linear_combination 2 * P * hsα₂
+
 /-- Screen-independent shear-free null congruence $l$: locally admits a shear-free null tetrad. -/
 def IsShearFreeNullCongruence (l : TVec(I, E, M)) : Prop :=
   ∀ x₀ : M, ∃ (U : Opens M) (_ : x₀ ∈ U) (s α n : TVec(I, E, U)),
     IsNullTetrad (g.restrictOpenTangentSpace U) s (restrictSection U l) α n ∧
       IsShearFree (g.restrictOpenTangentSpace U) (restrictSection U l) s α
+
 @[simp, grind =] theorem isShearFreeNullCongruence_iff (l : TVec(I, E, M)) :
     IsShearFreeNullCongruence g l ↔
       ∀ x₀ : M, ∃ (U : Opens M) (_ : x₀ ∈ U) (s α n : TVec(I, E, U)),
         IsNullTetrad (g.restrictOpenTangentSpace U) s (restrictSection U l) α n ∧
           IsShearFree (g.restrictOpenTangentSpace U) (restrictSection U l) s α := by rfl
+
 /-- Any globally defined shear-free null tetrad witnesses `IsShearFreeNullCongruence g l`. -/
 theorem isShearFreeNullCongruence_of_global_tetrad {s l α n : TVec(I, E, M)}
     (htet : IsNullTetrad g s l α n) (hshear : IsShearFree g l s α) :
     IsShearFreeNullCongruence g l := fun _ ↦
   ⟨⊤, trivial, restrictSection ⊤ s, restrictSection ⊤ α, restrictSection ⊤ n,
     isNullTetrad_restrict g ⊤ htet, isShearFree_restrict g ⊤ htet hshear⟩
+
 /-- On a 4D Lorentzian manifold $(M, g)$, a null geodesic congruence $l$ satisfies
 `IsShearFreeNullCongruence` iff every local smooth null tetrad completion of $l$ is shear-free. -/
 theorem isShearFreeNullCongruence_iff_forall
@@ -746,24 +811,30 @@ theorem isShearFreeNullCongruence_iff_forall
   · obtain ⟨U, hx₀U, s, α, n, htet⟩ :=
       exists_nullTetrad_near_of_isNullGeodesicField g hg h4 l hgeod x₀
     exact ⟨U, hx₀U, s, α, n, htet, h U s α n htet⟩
+
 /-- Newman--Penrose spin coefficient $\rho = -m^a \bar m^b \nabla_b l_a$. -/
 def npRho (l s α : TVec(I, E, M)) (x : M) : ℂ :=
   -complexMetricPair g x (g.leviCivitaConnection l x (npPolarizationMBar s α x).1,
     g.leviCivitaConnection l x (npPolarizationMBar s α x).2) (npPolarizationM s α x)
+
 theorem npRho_def (l s α : TVec(I, E, M)) (x : M) :
     npRho g l s α x = -complexMetricPair g x
       (g.leviCivitaConnection l x (npPolarizationMBar s α x).1,
         g.leviCivitaConnection l x (npPolarizationMBar s α x).2) (npPolarizationM s α x) := by rfl
+
 /-- Newman--Penrose shear spin coefficient $\sigma_{\mathrm{NP}} = -m^a m^b \nabla_b l_a$. -/
 def npSigma (l s α : TVec(I, E, M)) (x : M) : ℂ :=
   -complexMetricPair g x (g.leviCivitaConnection l x (npPolarizationM s α x).1,
     g.leviCivitaConnection l x (npPolarizationM s α x).2) (npPolarizationM s α x)
+
 theorem npSigma_def (l s α : TVec(I, E, M)) (x : M) :
     npSigma g l s α x = -complexMetricPair g x
       (g.leviCivitaConnection l x (npPolarizationM s α x).1,
         g.leviCivitaConnection l x (npPolarizationM s α x).2) (npPolarizationM s α x) := by rfl
+
 private theorem inv_sqrt_two_sq : (Real.sqrt 2)⁻¹ ^ 2 = (1 / 2 : ℝ) := by
   rw [inv_pow, Real.sq_sqrt (by norm_num), one_div]
+
 /-- Explicit real and imaginary parts of $\rho$ in the real screen frame $(s, \alpha)$. -/
 theorem npRho_eq (l s α : TVec(I, E, M)) (x : M) :
     npRho g l s α x = ⟨-(1 / 2 : ℝ) * (g x (g.leviCivitaConnection l x (s x)) (s x) +
@@ -773,10 +844,12 @@ theorem npRho_eq (l s α : TVec(I, E, M)) (x : M) :
   apply Complex.ext <;> simp only [npRho, npPolarizationM_apply, npPolarizationMBar_apply,
     complexMetricPair_apply, Complex.neg_re, Complex.neg_im, map_smul, smul_apply, smul_eq_mul] <;>
     (ring_nf; rw [inv_sqrt_two_sq]; ring)
+
 /-- Real part identity $\mathrm{Re}(\rho) = -\theta$. -/
 theorem npRho_re_eq_neg_nullExpansionScalar (l s α : TVec(I, E, M)) (x : M) :
     (npRho g l s α x).re = -nullExpansionScalar g l s α x := by
   rw [npRho_eq, nullExpansionScalar_apply]; simp [neg_mul]
+
 /-- Explicit real and imaginary parts of $\sigma_{\mathrm{NP}}$ in $(s, \alpha)$. -/
 theorem npSigma_eq (l s α : TVec(I, E, M)) (x : M) :
     npSigma g l s α x = ⟨-(1 / 2 : ℝ) * (g x (g.leviCivitaConnection l x (s x)) (s x) -
@@ -786,6 +859,7 @@ theorem npSigma_eq (l s α : TVec(I, E, M)) (x : M) :
   apply Complex.ext <;> simp only [npSigma, npPolarizationM_apply, complexMetricPair_apply,
     Complex.neg_re, Complex.neg_im, map_smul, smul_apply, smul_eq_mul] <;>
     (ring_nf; rw [inv_sqrt_two_sq]; ring)
+
 /-- In a null tetrad $(s, l, \alpha, n)$, $\sigma_{\mathrm{NP}} = 0$ iff `IsShearFree g l s α`. -/
 theorem npSigma_eq_zero_iff_isShearFree {s l α n : TVec(I, E, M)} (htet : IsNullTetrad g s l α n) :
     (∀ x : M, npSigma g l s α x = 0) ↔ IsShearFree g l s α := by

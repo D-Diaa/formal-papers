@@ -11,13 +11,34 @@ import TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 
 /-!
-# Slice-Mollified Vorticity Energy Inequality on Zero-Component Cylinders
+# Smooth Cutoffs, $L^2$ Convergence, and Slice-Mollification Helpers
 
-Constructs explicit smooth spatial/temporal cutoffs on $Q(0, R)$ ($1/2 \le R' < R < 3/4$),
-passes $\varepsilon \to 0^+$ in the mollified vorticity PDE tested against
-$\theta \psi_{p,M}(\omega_{r,\varepsilon})$, and takes the slice-averaged limit $\kappa \to 0^+$
-to obtain uniform-in-time $L^2$ and spatial gradient $L^2$ bounds for $H_{p,M}(\omega_r)$ in terms
-of $\omega_r$ and $v$.
+Provides explicit smooth spatial and temporal cutoffs on parabolic cylinders together with $L^2$
+convergence, vorticity-test Lipschitz, and spacetime-to-slice mollification helpers.
+
+## Main definitions
+
+* `IncompressibleNavierStokes.radCut`: smooth radial spatial cutoff equal to `1` on
+  `euclidBall 0 R'` and compactly supported inside `euclidBall 0 R`.
+* `IncompressibleNavierStokes.timeRamp`: smooth temporal ramp equal to `0` for
+  `t ≤ -R ^ 2 + (R ^ 2 - R' ^ 2) / 4` and `1` for `t ≥ -R' ^ 2`.
+
+## Main results
+
+* `IncompressibleNavierStokes.radCut_fderiv_laplacian_bound`,
+  `IncompressibleNavierStokes.timeRamp_deriv_bound`: quantitative derivative and Laplacian bounds
+  for `radCut` and `timeRamp` when `1 / 2 ≤ R' < R ≤ 3 / 4`.
+* `IncompressibleNavierStokes.tendsto_setIntegral_mul_of_l2_both`,
+  `IncompressibleNavierStokes.tendsto_setIntegral_bdd_lip_sq_of_l2`: $L^2$ convergence helpers for
+  products and bounded Lipschitz compositions under set integrals.
+* `IncompressibleNavierStokes.vortPhi_lipschitz`,
+  `IncompressibleNavierStokes.vortHWeight_bdd_lip`,
+  `IncompressibleNavierStokes.vortPsi_lipschitz`: Lipschitz and boundedness estimates for the
+  vorticity test functions.
+* `IncompressibleNavierStokes.tendsto_sq_stMollify_sub_sliceConv_on`,
+  `IncompressibleNavierStokes.tendsto_sq_fderiv_stMollify_sub_sliceConvDeriv_on`: $L^2$
+  convergence on `euclidBall 0 R ×ˢ I` as $\varepsilon \to 0^+$ of `stMollify` and its spatial
+  derivatives to `sliceConv` and `sliceConvDeriv`.
 -/
 
 @[expose] public section

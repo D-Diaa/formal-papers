@@ -651,8 +651,8 @@ private lemma green_ball_integral_of_lintegral (hadm : IsAdmissibleJumpKernel β
     exact hbound
   exact (ENNReal.ofReal_le_ofReal_iff hM).mp hofReal
 
-/-- Uniform small-ball integrability of `greenFunction (pCan hadm)`:
-for `0 < r ≤ 1`, `∫ z in B(y₀, r), G(x, z) ≤ C_B * r ^ α`, and for `1 ≤ r`,
+/-- Uniform ball integrability of `greenFunction (pCan hadm)` under transience:
+for `0 < r ≤ 1`, `∫ z in B(y₀, r), G(x, z) ≤ C_B * r ^ α`, and for `1 < r`,
 `∫ z in B(y₀, r), G(x, z) ≤ C_B * r ^ b` where `b = if β = 0 then α else 2`. -/
 theorem exists_integral_ball_greenFunction_pCan_le (hadm : IsAdmissibleJumpKernel β α ψ κ)
     (htrans : (if β = 0 then α else 2) < (d : ℝ)) :

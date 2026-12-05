@@ -63,6 +63,7 @@ def lowerBorelGL (R : Type*) [CommRing R] (n : ℕ) :
     have hinv := Matrix.blockTriangular_inv_of_blockTriangular (b := OrderDual.toDual)
       (M := g.val) (fun p q h ↦ hg p q h)
     simpa only [Matrix.coe_units_inv] using @hinv i j hij
+
 @[simp, grind =] theorem mem_lowerBorelGL_iff {R : Type*} [CommRing R] {n : ℕ}
     {g : Matrix.GeneralLinearGroup (Fin n) R} :
     g ∈ lowerBorelGL R n ↔ ∀ i j : Fin n, i < j → g.val i j = 0 := Iff.rfl
@@ -74,12 +75,15 @@ section BottSamelsonHelpers
 
 private lemma fin_succ_ne {n : ℕ} (k : Fin n) (hk : k.1 + 1 < n) :
     (⟨k.1 + 1, hk⟩ : Fin n) ≠ k := by intro h; have hv := congrArg Fin.val h; dsimp at hv; omega
+
 private def parabolicRank {n : ℕ} (k : Fin n) (i : Fin n) : ℕᵒᵈ :=
   OrderDual.toDual (if i.1 = k.1 + 1 then k.1 else i.1)
+
 private lemma parabolicRank_lt_iff {n : ℕ} (k : Fin n) (i j : Fin n) :
     parabolicRank k j < parabolicRank k i ↔ i < j ∧ ¬ (i.1 = k.1 ∧ j.1 = k.1 + 1) := by
   change (if i.1 = k.1 + 1 then k.1 else i.1) < (if j.1 = k.1 + 1 then k.1 else j.1) ↔ _
   rw [Fin.lt_def]; split_ifs <;> omega
+
 private def embedEquiv (n : ℕ) (k : Fin n) (hk : k.1 + 1 < n) :
     Fin 2 ⊕ {i : Fin n // i ≠ k ∧ i ≠ ⟨k.1 + 1, hk⟩} ≃ Fin n where
   toFun | Sum.inl 0 => k | Sum.inl 1 => ⟨k.1 + 1, hk⟩ | Sum.inr u => u.1
@@ -104,14 +108,17 @@ private def minLowerParabolic (k : Fin n) (_hk : k.1 + 1 < n) :
   inv_mem' hg := by
     simpa only [Set.mem_ofPred_eq, Matrix.coe_units_inv] using
       Matrix.blockTriangular_inv_of_blockTriangular hg
+
 private lemma mem_minLowerParabolic_iff {k : Fin n} {hk : k.1 + 1 < n}
     {g : Matrix.GeneralLinearGroup (Fin n) R} : g ∈ minLowerParabolic R n k hk ↔
       ∀ i j : Fin n, i < j → ¬ (i.1 = k.1 ∧ j.1 = k.1 + 1) → g.val i j = 0 :=
   ⟨fun hg i j hij hne ↦ hg ((parabolicRank_lt_iff k i j).mpr ⟨hij, hne⟩),
     fun hg _ _ hlt ↦ have ⟨hij, hne⟩ := (parabolicRank_lt_iff k _ _).mp hlt; hg _ _ hij hne⟩
+
 private lemma lowerBorelGL_le_minLowerParabolic (k : Fin n) (hk : k.1 + 1 < n) :
     lowerBorelGL R n ≤ minLowerParabolic R n k hk :=
   fun _ hg ↦ mem_minLowerParabolic_iff.mpr fun i j hij _ ↦ hg i j hij
+
 variable (R n) in
 private def embedGL2MatHom (k : Fin n) (hk : k.1 + 1 < n) :
     Matrix (Fin 2) (Fin 2) R →* Matrix (Fin n) (Fin n) R where
@@ -125,15 +132,18 @@ private def embedGL2MatHom (k : Fin n) (hk : k.1 + 1 < n) :
           Matrix.fromBlocks B 0 0 (1 : Matrix Rest Rest R) := by simp [Matrix.fromBlocks_multiply]
     rw [hmul]; exact (Matrix.reindexLinearEquiv_mul R R
       (embedEquiv n k hk) (embedEquiv n k hk) (embedEquiv n k hk) _ _).symm
+
 variable (R n) in
 private def embedGL2 (k : Fin n) (hk : k.1 + 1 < n) :
     Matrix.GeneralLinearGroup (Fin 2) R →* Matrix.GeneralLinearGroup (Fin n) R :=
   Units.map (embedGL2MatHom R n k hk)
+
 private lemma det_embedGL2 (k : Fin n) (hk : k.1 + 1 < n)
     (h : Matrix.GeneralLinearGroup (Fin 2) R) : (embedGL2 R n k hk h).val.det = h.val.det := by
   change (Matrix.reindex (embedEquiv n k hk) (embedEquiv n k hk)
     (Matrix.fromBlocks h.val 0 0 1)).det = h.val.det
   rw [Matrix.det_reindex_self, Matrix.det_fromBlocks_zero₂₁, Matrix.det_one, mul_one]
+
 private lemma embedGL2_apply_eq (k : Fin n) (hk : k.1 + 1 < n)
     (h : Matrix.GeneralLinearGroup (Fin 2) R) (i j : Fin n) :
     (embedGL2 R n k hk h).val i j =
@@ -147,6 +157,7 @@ private lemma embedGL2_apply_eq (k : Fin n) (hk : k.1 + 1 < n)
   change Matrix.fromBlocks h.val 0 0 1
     ((embedEquiv n k hk).symm i) ((embedEquiv n k hk).symm j) = _
   rw [hsymm i, hsymm j]; split_ifs <;> simp_all [Subtype.ext_iff]
+
 private lemma embedGL2_mem_minLowerParabolic (k : Fin n) (hk : k.1 + 1 < n)
     (h : Matrix.GeneralLinearGroup (Fin 2) R) :
     embedGL2 R n k hk h ∈ minLowerParabolic R n k hk := by
@@ -161,6 +172,7 @@ private lemma embedGL2_mem_minLowerParabolic (k : Fin n) (hk : k.1 + 1 < n)
       have hjk' : j ≠ ⟨k.1 + 1, hk⟩ := fun hj ↦ hij_ne (hik'.trans hj.symm)
       simp only [hik', fin_succ_ne k hk, ↓reduceIte, hjk, hjk']
     · simp only [hik, hik', hij_ne, ↓reduceIte]
+
 private lemma embedGL2_mul_apply_pair (k : Fin n) (hk : k.1 + 1 < n)
     (h : Matrix.GeneralLinearGroup (Fin 2) R) (A : Matrix (Fin n) (Fin n) R) (j : Fin n) :
     (((embedGL2 R n k hk h).val * A) k j =
@@ -178,6 +190,7 @@ private lemma embedGL2_mul_apply_pair (k : Fin n) (hk : k.1 + 1 < n)
         simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hr
         rw [embedGL2_apply_eq]; simp only [fin_succ_ne k hk, ↓reduceIte, hr.1, hr.2, zero_mul])]
     rw [Finset.sum_pair hkk', embedGL2_apply_eq, embedGL2_apply_eq]; simp [fin_succ_ne k hk]
+
 private lemma embedGL2_mul_apply_other (k : Fin n) (hk : k.1 + 1 < n)
     (h : Matrix.GeneralLinearGroup (Fin 2) R) (A : Matrix (Fin n) (Fin n) R)
     {i : Fin n} (hik : i ≠ k) (hik' : i ≠ ⟨k.1 + 1, hk⟩) (j : Fin n) :
@@ -185,12 +198,15 @@ private lemma embedGL2_mul_apply_other (k : Fin n) (hk : k.1 + 1 < n)
   have hrow (r : Fin n) : (embedGL2 R n k hk h).val i r * A r j =
       if i = r then A r j else 0 := by rw [embedGL2_apply_eq]; simp [hik, hik', ite_mul]
   rw [Matrix.mul_apply]; simp [hrow]
+
 variable (R n) in
 private def revPermGL : Matrix.GeneralLinearGroup (Fin n) R :=
   let W : Matrix (Fin n) (Fin n) R := (1 : Matrix (Fin n) (Fin n) R).submatrix Fin.rev id
   have hsq : W * W = 1 := by ext; rw [Matrix.mul_apply]; simp [W, Matrix.one_apply, Fin.rev_eq_iff]
   ⟨W, W, hsq, hsq⟩
+
 private lemma revPermGL_sq : revPermGL R n * revPermGL R n = 1 := Units.ext (revPermGL R n).val_inv
+
 private lemma revPermGL_conj_mem_upperTriangularGroup {b : Matrix.GeneralLinearGroup (Fin n) R}
     (hb : b ∈ lowerBorelGL R n) :
     revPermGL R n * b * revPermGL R n ∈ TauCeti.upperTriangularGroup (Fin n) R := by
@@ -215,15 +231,18 @@ private lemma embedGL2_mem_lowerBorelGL (k : Fin n) (hk : k.1 + 1 < n)
   · rw [Fin.ext hpair.1, show j = ⟨k.1 + 1, hk⟩ from Fin.ext hpair.2, embedGL2_apply_eq]
     simpa [fin_succ_ne k hk] using AlgebraicGeometry.mem_lowerBorelGL2_iff.mp hb
   · exact mem_minLowerParabolic_iff.mp (embedGL2_mem_minLowerParabolic k hk b) i j hij hpair
+
 private noncomputable def rowClearGL2 (u v : K) : Matrix.GeneralLinearGroup (Fin 2) K := by
   classical
   exact if hu : u = 0 then 1 else Matrix.GeneralLinearGroup.mkOfDetNeZero
     (Matrix.of fun i j ↦ if i = 0 then (if j = 0 then -v else u) else if j = 0 then 1 else 0)
     (by rw [Matrix.det_fin_two]; simp [hu])
+
 private lemma rowClearGL2_kill (u v : K) :
     (rowClearGL2 u v).val 0 0 * u + (rowClearGL2 u v).val 0 1 * v = 0 := by
   classical dsimp only [rowClearGL2]
   split_ifs with hu <;> [simp [hu]; (change (-v) * u + u * v = 0; ring)]
+
 private lemma minLowerParabolic_factor_right (k : Fin n) (hk : k.1 + 1 < n)
     {p : Matrix.GeneralLinearGroup (Fin n) K} (hp : p ∈ minLowerParabolic K n k hk) :
     ∃ b ∈ lowerBorelGL K n, ∃ h : Matrix.GeneralLinearGroup (Fin 2) K,
@@ -244,21 +263,26 @@ private lemma minLowerParabolic_factor_right (k : Fin n) (hk : k.1 + 1 < n)
   have hq_eq : q = (embedGL2 K n k hk m)⁻¹ * b₁ := by simp [b₁]
   calc p = q⁻¹ := by simp [q]
     _ = b₁⁻¹ * embedGL2 K n k hk m := by rw [hq_eq, mul_inv_rev, inv_inv]
+
 private def LeftClear : List {k : Fin n // k.1 + 1 < n} →
     Matrix.GeneralLinearGroup (Fin n) K → Matrix.GeneralLinearGroup (Fin n) K → Prop
   | [], M, M' => M' = M
   | idx :: L, M, M' =>
       ∃ h : Matrix.GeneralLinearGroup (Fin 2) K, LeftClear L (embedGL2 K n idx.1 idx.2 h * M) M'
+
 private lemma LeftClear.append {L₁ L₂ : List {k : Fin n // k.1 + 1 < n}}
     {M M₁ M₂ : Matrix.GeneralLinearGroup (Fin n) K}
     (h₁ : LeftClear L₁ M M₁) (h₂ : LeftClear L₂ M₁ M₂) : LeftClear (L₁ ++ L₂) M M₂ := by
   induction L₁ generalizing M with
   | nil => subst h₁; exact h₂
   | cons _ _ ih => rcases h₁ with ⟨h, hh⟩; exact ⟨h, ih hh⟩
+
 private def ClearedAbove (c : ℕ) (A : Matrix (Fin n) (Fin n) K) : Prop :=
   ∀ i j : Fin n, i < j → c ≤ j.1 → A i j = 0
+
 private def PartiallyCleared (c : ℕ) (hc : c < n) (r : ℕ) (A : Matrix (Fin n) (Fin n) K) : Prop :=
   ClearedAbove (c + 1) A ∧ ∀ i : Fin n, i.1 < r → A i ⟨c, hc⟩ = 0
+
 private lemma exists_inner_leftClear (c : ℕ) (hc : c < n) :
     ∀ r ≤ c, ∃ L : List {k : Fin n // k.1 + 1 < n},
       ∀ A : Matrix.GeneralLinearGroup (Fin n) K, PartiallyCleared c hc 0 A.val →
@@ -290,6 +314,7 @@ private lemma exists_inner_leftClear (c : ℕ) (hc : c < n) :
           rw [embedGL2_mul_apply_other k hk h A₁.val hik hik' ⟨c, hc⟩]; exact hpart₁.2 i hir
         · rw [show i = k from Fin.ext (by dsimp [k]; omega),
             (embedGL2_mul_apply_pair k hk h A₁.val ⟨c, hc⟩).1]; exact rowClearGL2_kill _ _
+
 private lemma exists_outer_leftClear :
     ∀ c ≤ n, ∃ L : List {k : Fin n // k.1 + 1 < n},
       ∀ A : Matrix.GeneralLinearGroup (Fin n) K, ClearedAbove c A.val →
@@ -308,6 +333,7 @@ private lemma exists_outer_leftClear :
         · rw [show j = ⟨c, hc⟩ from Fin.ext (by dsimp; omega)] at hij ⊢
           exact hpart₁.2 i (Fin.lt_def.mp hij)
       obtain ⟨A', hL₂, hclear'⟩ := hrest A₁ hclear₁; exact ⟨A', hL₁.append hL₂, hclear'⟩
+
 private lemma exists_list_leftClear_lowerBorelGL :
     ∃ L : List {k : Fin n // k.1 + 1 < n},
       ∀ M : Matrix.GeneralLinearGroup (Fin n) K, ∃ b ∈ lowerBorelGL K n, LeftClear L M b := by
@@ -321,12 +347,14 @@ variable {K : Type*} [Field K] {n : ℕ} {σ : Type*}
   [MulAction (Matrix.GeneralLinearGroup (Fin n) K) (σ → K)]
 private def parabolicSat (k : Fin n) (hk : k.1 + 1 < n) (Z : Set (σ → K)) : Set (σ → K) :=
   {x : σ → K | ∃ p ∈ minLowerParabolic K n k hk, p • x ∈ Z}
+
 private lemma lowerBorelStable_parabolicSat (k : Fin n) (hk : k.1 + 1 < n) (Z : Set (σ → K)) :
     ∀ b ∈ lowerBorelGL K n, ∀ x ∈ parabolicSat k hk Z, b • x ∈ parabolicSat k hk Z := by
   rintro b hb x ⟨p, hp, hpx⟩
   exact ⟨p * b⁻¹, (minLowerParabolic K n k hk).mul_mem hp
     ((minLowerParabolic K n k hk).inv_mem (lowerBorelGL_le_minLowerParabolic k hk hb)),
     by rwa [mul_smul, inv_smul_smul]⟩
+
 private lemma parabolicSat_eq_exists_embedGL2 (k : Fin n) (hk : k.1 + 1 < n) {Z : Set (σ → K)}
     (hB : ∀ b ∈ lowerBorelGL K n, ∀ x ∈ Z, b • x ∈ Z) : parabolicSat k hk Z =
       {x : σ → K | ∃ h : Matrix.GeneralLinearGroup (Fin 2) K, embedGL2 K n k hk h • x ∈ Z} := by
@@ -334,6 +362,7 @@ private lemma parabolicSat_eq_exists_embedGL2 (k : Fin n) (hk : k.1 + 1 < n) {Z 
   rintro ⟨p, hp, hpx⟩; obtain ⟨b, hb, h, rfl⟩ := minLowerParabolic_factor_right k hk hp
   have hbx := hB b⁻¹ ((lowerBorelGL K n).inv_mem hb) _ hpx
   exact ⟨h, by rwa [← mul_smul, inv_mul_cancel_left] at hbx⟩
+
 private lemma isClosed_parabolicSat [IsAlgClosed K]
     (P : σ → MvPolynomial ((Fin n × Fin n) ⊕ σ) K) (N : σ → ℕ)
     (hact : ∀ (g : Matrix.GeneralLinearGroup (Fin n) K) (x : σ → K) (s : σ),
@@ -415,6 +444,7 @@ theorem isClosed_affineZariski_glAction_of_lowerBorelStable
     Set.Subset.antisymm (fun x ⟨g, hgx⟩ ↦ by
       obtain ⟨b, hb, hclear⟩ := hL g⁻¹; exact hmem_fold L g b x hb hclear hgx) (hfold_sub L)
   rw [heq]; exact (hfold_cs L).1
+
 /-- **Bott–Samelson `GL_n` Borel saturation theorem (upper-triangular Borel).** -/
 theorem isClosed_affineZariski_glAction_of_upperBorelStable
     (P : σ → MvPolynomial ((Fin n × Fin n) ⊕ σ) K) (N : σ → ℕ)
@@ -459,12 +489,14 @@ private lemma isZariskiClosed_iff_isClosed_affineZariski {K : Type*} [Field K] {
     {S : Set (AlgStruct K n)} : IsZariskiClosed S ↔ @IsClosed (AlgStruct K n)
       (AlgebraicGeometry.affineZariskiTopology K (Fin n × Fin n × Fin n)) S :=
   isZariskiClosed_iff_exists_ideal.trans AlgebraicGeometry.isClosed_affineZariski_iff.symm
+
 private noncomputable def conjActionPoly (K : Type*) [Field K] (n : ℕ)
     (s : Fin n × Fin n × Fin n) :
     MvPolynomial ((Fin n × Fin n) ⊕ (Fin n × Fin n × Fin n)) K :=
   let M : Matrix (Fin n) (Fin n) _ := Matrix.of fun p q ↦ MvPolynomial.X (Sum.inl (p, q))
   ∑ a, ∑ b, ∑ r,
     M s.2.2 r * M.adjugate a s.1 * M.adjugate b s.2.1 * MvPolynomial.X (Sum.inr (a, b, r))
+
 private lemma conjAction_eq_aeval_div_det_sq {K : Type*} [Field K] {n : ℕ}
     (g : Matrix.GeneralLinearGroup (Fin n) K) (c : AlgStruct K n) (s : Fin n × Fin n × Fin n) :
     conjAction g c s = MvPolynomial.aeval
@@ -495,6 +527,7 @@ private lemma conjAction_eq_aeval_div_det_sq {K : Type*} [Field K] {n : ℕ}
   simp only [map_mul]; rw [show ev (M k r) = g.val k r by simp [M, ev], hadj_a, hadj_b,
     show ev (MvPolynomial.X (Sum.inr (a, b, r))) = c (a, b, r) by simp [ev],
     hinv_entry a i, hinv_entry b j]; field_simp [hdet]
+
 private lemma exists_isomorphic_mem_of_closed_saturation {K : Type*} [Field K] {n : ℕ}
     {R : Set (AlgStruct K n)} (hS : IsZariskiClosed
       {c : AlgStruct K n | ∃ g : Matrix.GeneralLinearGroup (Fin n) K, conjAction g c ∈ R})
@@ -519,6 +552,7 @@ theorem isZariskiClosed_glSaturation_of_lowerBorelStable {R : Set (AlgStruct K n
   rw [isZariskiClosed_iff_isClosed_affineZariski] at hR ⊢
   exact @isClosed_affineZariski_glAction_of_lowerBorelStable K _ _ n (Fin n × Fin n × Fin n) act
     (conjActionPoly K n) (fun _ ↦ 2) conjAction_eq_aeval_div_det_sq R hR hB
+
 /-- Over `[IsAlgClosed K]`, the `GL_n(K)`-saturation of a `TauCeti.upperTriangularGroup`-stable
 closed set is Zariski-closed. -/
 theorem isZariskiClosed_glSaturation_of_upperBorelStable {R : Set (AlgStruct K n)}
@@ -531,12 +565,14 @@ theorem isZariskiClosed_glSaturation_of_upperBorelStable {R : Set (AlgStruct K n
   rw [isZariskiClosed_iff_isClosed_affineZariski] at hR ⊢
   exact @isClosed_affineZariski_glAction_of_upperBorelStable K _ _ n (Fin n × Fin n × Fin n) act
     (conjActionPoly K n) (fun _ ↦ 2) conjAction_eq_aeval_div_det_sq R hR hB
+
 /-- **Grunewald–O'Halloran Borel non-degeneration lemma (lower-triangular Borel).** -/
 theorem exists_isomorphic_mem_of_degeneratesTo_of_lowerBorelStable {R : Set (AlgStruct K n)}
     (hR : IsZariskiClosed R) (hB : ∀ b ∈ lowerBorelGL K n, ∀ c ∈ R, conjAction b c ∈ R)
     {c₁ c₂ : AlgStruct K n} (hc₁ : ∃ d₁ ∈ R, Isomorphic c₁ d₁) (hdeg : DegeneratesTo c₁ c₂) :
     ∃ d₂ ∈ R, Isomorphic c₂ d₂ := exists_isomorphic_mem_of_closed_saturation
   (isZariskiClosed_glSaturation_of_lowerBorelStable hR hB) hc₁ hdeg
+
 /-- **Grunewald–O'Halloran Borel non-degeneration criterion (contrapositive, lower Borel).** -/
 theorem not_degeneratesTo_of_lowerBorelStable {R : Set (AlgStruct K n)}
     (hR : IsZariskiClosed R) (hB : ∀ b ∈ lowerBorelGL K n, ∀ c ∈ R, conjAction b c ∈ R)
@@ -546,6 +582,7 @@ theorem not_degeneratesTo_of_lowerBorelStable {R : Set (AlgStruct K n)}
   rcases hc₁ with ⟨g₁, hg₁⟩; obtain ⟨_, hd₂, g₂, rfl⟩ :=
     exists_isomorphic_mem_of_degeneratesTo_of_lowerBorelStable hR hB ⟨_, hg₁, g₁, rfl⟩ hdeg
   exact hc₂ g₂ hd₂
+
 /-- **Grunewald–O'Halloran Borel non-degeneration lemma (upper-triangular Borel).** -/
 theorem exists_isomorphic_mem_of_degeneratesTo_of_upperBorelStable {R : Set (AlgStruct K n)}
     (hR : IsZariskiClosed R)
@@ -553,6 +590,7 @@ theorem exists_isomorphic_mem_of_degeneratesTo_of_upperBorelStable {R : Set (Alg
     {c₁ c₂ : AlgStruct K n} (hc₁ : ∃ d₁ ∈ R, Isomorphic c₁ d₁) (hdeg : DegeneratesTo c₁ c₂) :
     ∃ d₂ ∈ R, Isomorphic c₂ d₂ := exists_isomorphic_mem_of_closed_saturation
   (isZariskiClosed_glSaturation_of_upperBorelStable hR hB) hc₁ hdeg
+
 /-- Contrapositive Borel non-degeneration criterion for `TauCeti.upperTriangularGroup (Fin n) K`. -/
 theorem not_degeneratesTo_of_upperBorelStable {R : Set (AlgStruct K n)}
     (hR : IsZariskiClosed R)
@@ -563,6 +601,7 @@ theorem not_degeneratesTo_of_upperBorelStable {R : Set (AlgStruct K n)}
   rcases hc₁ with ⟨g₁, hg₁⟩; obtain ⟨_, hd₂, g₂, rfl⟩ :=
     exists_isomorphic_mem_of_degeneratesTo_of_upperBorelStable hR hB ⟨_, hg₁, g₁, rfl⟩ hdeg
   exact hc₂ g₂ hd₂
+
 /-- **Grunewald–O'Halloran Borel non-degeneration lemma** for any Borel subgroup of `GL_n`. -/
 theorem exists_isomorphic_mem_of_degeneratesTo_of_isBorelOverAlgClosed
     {I : TauCeti.HopfIdeal K (TauCeti.GeneralLinear.coordinateHopfAlgebra K n)}
@@ -626,6 +665,7 @@ def twistedCenter (R : Type*) [CommRing R] (ξ : R) (A : Type*)
   add_mem' hx₁ hx₂ y := by rw [add_mul, mul_add, smul_add, hx₁ y, hx₂ y]
   smul_mem' r {x} hx y := by
     rw [smul_mul_assoc, hx y, smul_smul, mul_comm r ξ, ← smul_smul, ← mul_smul_comm]
+
 @[simp, grind =] theorem mem_twistedCenter_iff {R : Type*} [CommRing R] {ξ : R} {A : Type*}
     [NonUnitalNonAssocRing A] [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] {x : A} :
     x ∈ twistedCenter R ξ A ↔ ∀ y : A, x * y = ξ • (y * x) := Iff.rfl
@@ -644,8 +684,10 @@ def twistedCenterLinearEquivOfAlgEquiv (e : A ≃ₙₐ[R] B) :
   right_inv y := Subtype.ext (e.apply_symm_apply y.1)
   map_add' x₁ x₂ := Subtype.ext (map_add e x₁.1 x₂.1)
   map_smul' r x := Subtype.ext (map_smul e r x.1)
+
 @[simp, grind =] theorem coe_twistedCenterLinearEquivOfAlgEquiv_apply (e : A ≃ₙₐ[R] B)
     (x : twistedCenter R ξ A) : (twistedCenterLinearEquivOfAlgEquiv ξ e x : B) = e x.1 := rfl
+
 @[simp, grind =] theorem coe_twistedCenterLinearEquivOfAlgEquiv_symm_apply (e : A ≃ₙₐ[R] B)
     (y : twistedCenter R ξ B) :
     ((twistedCenterLinearEquivOfAlgEquiv ξ e).symm y : A) = e.symm y.1 := rfl
@@ -663,10 +705,13 @@ variable {R : Type*} [CommRing R] {n : ℕ}
 /-- The `n² × n` coefficient matrix for `twistedCenter R ξ` (`(j,k), i ↦ c(i,j,k) - ξ c(j,i,k)`). -/
 def twistedCenterSystemMatrix (c : AlgStruct R n) (ξ : R) : Matrix (Fin n × Fin n) (Fin n) R :=
   Matrix.of fun jk i ↦ c (i, jk.1, jk.2) - ξ * c (jk.1, i, jk.2)
+
 theorem twistedCenterSystemMatrix_def (c : AlgStruct R n) (ξ : R) : twistedCenterSystemMatrix c ξ =
     Matrix.of fun jk i ↦ c (i, jk.1, jk.2) - ξ * c (jk.1, i, jk.2) := rfl
+
 @[simp, grind =] theorem twistedCenterSystemMatrix_apply (c : AlgStruct R n) (ξ : R)
     (j k i : Fin n) : twistedCenterSystemMatrix c ξ (j, k) i = c (i, j, k) - ξ * c (j, i, k) := rfl
+
 /-- Canonical `R`-linear equivalence identifying `twistedCenter R ξ c.Alg` with `ker M_ξ(c)`. -/
 def twistedCenterEquivKer (c : AlgStruct R n) (ξ : R) :
     twistedCenter R ξ c.Alg ≃ₗ[R] LinearMap.ker (twistedCenterSystemMatrix c ξ).mulVecLin := by
@@ -691,8 +736,10 @@ def twistedCenterEquivKer (c : AlgStruct R n) (ξ : R) :
           left_inv := fun _ ↦ Subtype.ext (LinearMap.BilinAlg.ext rfl)
           right_inv := fun _ ↦ Subtype.ext rfl
           map_add' := fun _ _ ↦ Subtype.ext rfl, map_smul' := fun _ _ ↦ Subtype.ext rfl }
+
 @[simp, grind =] theorem coe_twistedCenterEquivKer_apply (c : AlgStruct R n) (ξ : R)
     (x : twistedCenter R ξ c.Alg) : (twistedCenterEquivKer c ξ x : Fin n → R) = x.1.val := rfl
+
 @[simp, grind =] theorem coe_twistedCenterEquivKer_symm_apply (c : AlgStruct R n) (ξ : R)
     (v : LinearMap.ker (twistedCenterSystemMatrix c ξ).mulVecLin) :
     ((twistedCenterEquivKer c ξ).symm v : c.Alg) = LinearMap.toBilinAlg c.toBilinMap v.1 := rfl
@@ -708,10 +755,12 @@ theorem finrank_twistedCenter_eq_sub_rank (c : AlgStruct K n) (ξ : K) :
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h
   change (twistedCenterSystemMatrix c ξ).rank +
     Module.finrank K (LinearMap.ker (twistedCenterSystemMatrix c ξ).mulVecLin) = n at h; omega
+
 /-- Over a field `K`, the `ξ`-twisted center of an `n`-dimensional algebra has dimension `≤ n`. -/
 theorem finrank_twistedCenter_le (c : AlgStruct K n) (ξ : K) :
     Module.finrank K (twistedCenter K ξ c.Alg) ≤ n := by
   rw [finrank_twistedCenter_eq_sub_rank]; exact Nat.sub_le _ _
+
 variable (K n) in
 /-- Over a field `K`, the `ξ`-twisted center of `(0 : AlgStruct K n).Alg` has dimension `n`. -/
 @[simp] theorem finrank_twistedCenter_zero (ξ : K) :
@@ -719,14 +768,17 @@ variable (K n) in
   have h0 : twistedCenterSystemMatrix (0 : AlgStruct K n) ξ = 0 := by
     ext ⟨j, k⟩ i; simp [twistedCenterSystemMatrix_apply]
   rw [finrank_twistedCenter_eq_sub_rank, h0, Matrix.rank_zero, Nat.sub_zero]
+
 variable (K n) in
 private noncomputable def univTwistedCenterMatrix (ξ : K) :
     Matrix (Fin n × Fin n) (Fin n) (MvPolynomial (Fin n × Fin n × Fin n) K) :=
   Matrix.of fun jk i ↦
     MvPolynomial.X (i, jk.1, jk.2) - MvPolynomial.C ξ * MvPolynomial.X (jk.1, i, jk.2)
+
 private lemma univTwistedCenterMatrix_map_aeval (c : AlgStruct K n) (ξ : K) :
     (univTwistedCenterMatrix K n ξ).map (MvPolynomial.aeval c) = twistedCenterSystemMatrix c ξ := by
   ext ⟨j, k⟩ i; simp [univTwistedCenterMatrix, twistedCenterSystemMatrix_apply]
+
 /-- Over any field `K`, `{c | d ≤ finrank K (twistedCenter K ξ c.Alg)}` is Zariski-closed. -/
 theorem isZariskiClosed_finrank_twistedCenter_ge (ξ : K) (d : ℕ) :
     IsZariskiClosed {c : AlgStruct K n | d ≤ Module.finrank K (twistedCenter K ξ c.Alg)} := by
@@ -754,6 +806,7 @@ theorem isZariskiClosed_finrank_twistedCenter_ge (ξ : K) (d : ℕ) :
         ← Matrix.submatrix_map, univTwistedCenterMatrix_map_aeval]
     exact ⟨fun h r col ↦ (hdet r col).symm.trans (h _ ⟨r, col, rfl⟩),
       fun h _ ⟨r, col, hq⟩ ↦ hq ▸ (hdet r col).trans (h r col)⟩
+
 /-- **Upper semicontinuity of twisted-center dimension** along degenerations. -/
 theorem finrank_twistedCenter_le_of_degeneratesTo (ξ : K) {c₁ c₂ : AlgStruct K n}
     (hdeg : DegeneratesTo c₁ c₂) :
@@ -762,6 +815,7 @@ theorem finrank_twistedCenter_le_of_degeneratesTo (ξ : K) {c₁ c₂ : AlgStruc
   exact DegeneratesTo.mem_of_isZariskiClosed (isZariskiClosed_finrank_twistedCenter_ge ξ d)
     (fun g c hc ↦ le_trans hc (finrank_twistedCenter_eq_of_isomorphic ξ ⟨g, rfl⟩).le)
     (show d ≤ Module.finrank K (twistedCenter K ξ c₁.Alg) from le_rfl) hdeg
+
 private lemma forall_mul_eq_smul_swap_iff_finrank_ge (c : AlgStruct K n) (ξ : K) :
     (∀ x y : c.Alg, x * y = ξ • (y * x)) ↔ n ≤ Module.finrank K (twistedCenter K ξ c.Alg) := by
   let _ : Module.Finite K c.Alg := Module.Finite.of_basis c.basis
@@ -772,6 +826,7 @@ private lemma forall_mul_eq_smul_swap_iff_finrank_ge (c : AlgStruct K n) (ξ : K
       fun h x y ↦ mem_twistedCenter_iff.mp (h ▸ Submodule.mem_top) y⟩
   rw [htop]; exact ⟨fun h ↦ by rw [h, finrank_top, hdim], fun h ↦ Submodule.eq_top_of_finrank_eq
     ((le_antisymm (finrank_twistedCenter_le c ξ) h).trans hdim.symm)⟩
+
 /-- Over any field `K`, the commutative locus `{c | ∀ x y : c.Alg, x * y = y * x}` is closed. -/
 theorem isZariskiClosed_isCommutative :
     IsZariskiClosed {c : AlgStruct K n | ∀ x y : c.Alg, x * y = y * x} := by
@@ -779,12 +834,14 @@ theorem isZariskiClosed_isCommutative :
       {c : AlgStruct K n | n ≤ Module.finrank K (twistedCenter K 1 c.Alg)} := by
     ext c; simpa only [Set.mem_ofPred_eq, one_smul] using forall_mul_eq_smul_swap_iff_finrank_ge c 1
   rw [heq]; exact isZariskiClosed_finrank_twistedCenter_ge 1 n
+
 /-- Commutativity is preserved under degenerations over any field `K`. -/
 theorem DegeneratesTo.comm_of_comm {c₁ c₂ : AlgStruct K n} (hdeg : DegeneratesTo c₁ c₂)
     (hcomm : ∀ x y : c₁.Alg, x * y = y * x) : ∀ x y : c₂.Alg, x * y = y * x := by
   have h₁ := (forall_mul_eq_smul_swap_iff_finrank_ge c₁ 1).mp (by simpa [one_smul] using hcomm)
   simpa [one_smul] using (forall_mul_eq_smul_swap_iff_finrank_ge c₂ 1).mpr
     (h₁.trans (finrank_twistedCenter_le_of_degeneratesTo 1 hdeg))
+
 /-- Over any field `K`, `{c | ∀ x y : c.Alg, x * y = -(y * x)}` is Zariski-closed. -/
 theorem isZariskiClosed_isAnticommutative :
     IsZariskiClosed {c : AlgStruct K n | ∀ x y : c.Alg, x * y = -(y * x)} := by
@@ -793,6 +850,7 @@ theorem isZariskiClosed_isAnticommutative :
     ext c; simpa only [Set.mem_ofPred_eq, neg_one_smul] using
       forall_mul_eq_smul_swap_iff_finrank_ge c (-1)
   rw [heq]; exact isZariskiClosed_finrank_twistedCenter_ge (-1) n
+
 /-- Anticommutativity (`x * y = -(y * x)`) is preserved under degenerations over any field `K`. -/
 theorem DegeneratesTo.anticomm_of_anticomm {c₁ c₂ : AlgStruct K n} (hdeg : DegeneratesTo c₁ c₂)
     (hanti : ∀ x y : c₁.Alg, x * y = -(y * x)) : ∀ x y : c₂.Alg, x * y = -(y * x) := by
@@ -844,21 +902,28 @@ theorem heisenbergStruct_anticomm_and_twistedCenter_witness (K : Type*) [Field K
   refine ⟨hanti, hdim_neg, hnot_comm, ?_⟩; rw [finrank_twistedCenter_zero]
   refine lt_of_le_of_ne (finrank_twistedCenter_le (heisenbergStruct K) 1) fun heq ↦ hnot_comm ?_
   simpa [one_smul] using (forall_mul_eq_smul_swap_iff_finrank_ge _ 1).mpr heq.ge
+
 /-- Structure constant tensor on `R³` with single nonzero product `e₀ * e₁ = e₂`. -/
 def rankOneProdStruct (R : Type*) [CommRing R] : AlgStruct R 3 :=
   fun p ↦ if p = (0, 1, 2) then 1 else 0
+
 theorem rankOneProdStruct_def (R : Type*) [CommRing R] :
     rankOneProdStruct R = fun p ↦ if p = (0, 1, 2) then 1 else 0 := rfl
+
 @[simp, grind =] theorem rankOneProdStruct_apply (R : Type*) [CommRing R]
     (p : Fin 3 × Fin 3 × Fin 3) : rankOneProdStruct R p = if p = (0, 1, 2) then 1 else 0 := rfl
+
 /-- Structure constant tensor on `R³` with `e₀ * e₁ = e₁` and `e₀ * e₂ = e₂` (derived rank 2). -/
 def rankTwoProdStruct (R : Type*) [CommRing R] : AlgStruct R 3 :=
   fun p ↦ if p = (0, 1, 1) ∨ p = (0, 2, 2) then 1 else 0
+
 theorem rankTwoProdStruct_def (R : Type*) [CommRing R] :
     rankTwoProdStruct R = fun p ↦ if p = (0, 1, 1) ∨ p = (0, 2, 2) then 1 else 0 := rfl
+
 @[simp, grind =] theorem rankTwoProdStruct_apply (R : Type*) [CommRing R]
     (p : Fin 3 × Fin 3 × Fin 3) :
     rankTwoProdStruct R p = if p = (0, 1, 1) ∨ p = (0, 2, 2) then 1 else 0 := rfl
+
 /-- Concrete witness for `not_degeneratesTo_of_lowerBorelStable` over `[IsAlgClosed K]`. -/
 theorem not_degeneratesTo_rankOneProdStruct_rankTwoProdStruct
     (K : Type*) [Field K] [IsAlgClosed K] :

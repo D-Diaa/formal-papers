@@ -226,18 +226,24 @@ variable {ι : Type*}
 
 /-- Coordinatewise (Hadamard) Jordan product on `ι → ℝ` for the nonnegative orthant LP cone. -/
 def lpJordanMul (x z : ι → ℝ) : ι → ℝ := fun i ↦ x i * z i
+
 lemma lpJordanMul_def (x z : ι → ℝ) : lpJordanMul x z = fun i ↦ x i * z i := rfl
+
 @[simp, grind =] lemma lpJordanMul_apply (x z : ι → ℝ) (i : ι) :
     lpJordanMul x z i = x i * z i := rfl
 
 /-- Jordan identity element `fun _ ↦ 1` on `ι → ℝ` for the nonnegative orthant LP cone. -/
 def lpJordanOne (ι : Type*) : ι → ℝ := fun _ ↦ 1
+
 lemma lpJordanOne_def (ι : Type*) : lpJordanOne ι = fun _ ↦ 1 := rfl
+
 @[simp, grind =] lemma lpJordanOne_apply (i : ι) : lpJordanOne ι i = 1 := rfl
 
 /-- Coordinatewise Jordan inverse `fun i ↦ (z i)⁻¹` on `ι → ℝ`. -/
 noncomputable def lpJordanInv (z : ι → ℝ) : ι → ℝ := fun i ↦ (z i)⁻¹
+
 lemma lpJordanInv_def (z : ι → ℝ) : lpJordanInv z = fun i ↦ (z i)⁻¹ := rfl
+
 @[simp, grind =] lemma lpJordanInv_apply (z : ι → ℝ) (i : ι) :
     lpJordanInv z i = (z i)⁻¹ := rfl
 
@@ -623,12 +629,15 @@ lemma insertIsolatedDiag_def (i : Fin (n + 1)) (Xbar : Matrix (Fin n) (Fin n) �
 @[simp, grind =] lemma insertIsolatedDiag_self (i : Fin (n + 1))
     (Xbar : Matrix (Fin n) (Fin n) ℝ) (d : ℝ) :
     insertIsolatedDiag i Xbar d i i = d := by simp [insertIsolatedDiag_def]
+
 @[simp, grind =] lemma insertIsolatedDiag_left_succAbove (i : Fin (n + 1))
     (Xbar : Matrix (Fin n) (Fin n) ℝ) (d : ℝ) (b : Fin n) :
     insertIsolatedDiag i Xbar d i (i.succAbove b) = 0 := by simp [insertIsolatedDiag_def]
+
 @[simp, grind =] lemma insertIsolatedDiag_succAbove_right (i : Fin (n + 1))
     (Xbar : Matrix (Fin n) (Fin n) ℝ) (d : ℝ) (a : Fin n) :
     insertIsolatedDiag i Xbar d (i.succAbove a) i = 0 := by simp [insertIsolatedDiag_def]
+
 @[simp, grind =] lemma insertIsolatedDiag_succAbove (i : Fin (n + 1))
     (Xbar : Matrix (Fin n) (Fin n) ℝ) (d : ℝ) (a b : Fin n) :
     insertIsolatedDiag i Xbar d (i.succAbove a) (i.succAbove b) = Xbar a b := by
@@ -737,8 +746,10 @@ variable {n : Type*}
 
 /-- Symmetric row-and-column permutation `(permuteMatrix σ A) i j = A (σ i) (σ j)`. -/
 def permuteMatrix (σ : Equiv.Perm n) (A : Matrix n n ℝ) : Matrix n n ℝ := A.submatrix σ σ
+
 lemma permuteMatrix_def (σ : Equiv.Perm n) (A : Matrix n n ℝ) :
     permuteMatrix σ A = A.submatrix σ σ := rfl
+
 @[simp, grind =] lemma permuteMatrix_apply (σ : Equiv.Perm n) (A : Matrix n n ℝ) (i j : n) :
     permuteMatrix σ A i j = A (σ i) (σ j) := rfl
 

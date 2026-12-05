@@ -18,7 +18,7 @@ This module develops characteristic-zero embedding product formulas for the fiel
 `Algebra.norm`, integral-closure range containment for field norms and rings of algebraic integers,
 Galois properties of degree-two separable extensions, Galois-restriction invariance and conjugate
 product formulas for the integral norm `Algebra.intNorm`, and fraction-field finiteness, degree
-preservation, and scalar evaluation on integral closures:
+preservation, and natural-number evaluation of `Algebra.intNorm ℤ R`:
 
 1. **Characteristic-zero embedding products**: when $F / K$ is a finite field extension and
    $\Omega / K$ is a characteristic-zero algebraically closed field extension, the image of
@@ -35,11 +35,10 @@ preservation, and scalar evaluation on integral closures:
    $x \in R$ divides $\prod_{\sigma \in \mathrm{Gal}(F/K)} \sigma|_R(x)$, and when $F / K$ is
    Galois the image of $N_D^R(x)$ in $R$ equals that conjugate product. Moreover, when $F / K$ is
    finite-dimensional, $\mathrm{Frac}(R) / \mathrm{Frac}(D)$ is finite-dimensional of the same
-   degree $[F : K]$, and on integrally closed domains $R$ integral and torsion-free over an
-   integrally closed domain $D$ with $[\mathrm{Frac}(R) : \mathrm{Frac}(D)] < \infty$,
-   $N_D^R(\iota_R(d)) = d^{[\mathrm{Frac}(R) : \mathrm{Frac}(D)]}$ for all $d \in D$ (and in
-   particular $N_{\mathbb{Z}}^R(m) = m^{[\mathrm{Frac}(R) : \mathrm{Frac}(\mathbb{Z})]}$ for
-   $m \in \mathbb{N}$).
+   degree $[F : K]$, and on an integrally closed domain $R$ that is integral and torsion-free over
+   $\mathbb{Z}$ with $[\mathrm{Frac}(R) : \mathrm{Frac}(\mathbb{Z})] < \infty$,
+   $N_{\mathbb{Z}}^R(m) = m^{[\mathrm{Frac}(R) : \mathrm{Frac}(\mathbb{Z})]}$ for all
+   $m \in \mathbb{N}$.
 
 Note that the fraction-ring results in the last section use the `local instance`
 `FractionRing.liftAlgebra` (and `FractionRing.isScalarTower_liftAlgebra`) for the canonical
@@ -64,10 +63,9 @@ Note that the fraction-ring results in the last section use the `local instance`
   and divisibility of the conjugate product by $x$.
 * `PaperLib.Algebra.finiteDimensional_fractionRing_of_isIntegralClosure`,
   `PaperLib.Algebra.finrank_fractionRing_of_isIntegralClosure`,
-  `PaperLib.Algebra.intNorm_algebraMap`, `PaperLib.Algebra.intNorm_natCast_eq_pow_finrank`:
-  finite-dimensionality and `Module.finrank` equality for $\mathrm{Frac}(R) / \mathrm{Frac}(D)$
-  in an AKLB setup, and the scalar formula for `Algebra.intNorm D R` (with specialization to
-  `Algebra.intNorm ℤ R` on natural numbers).
+  `PaperLib.Algebra.intNorm_natCast_eq_pow_finrank`: finite-dimensionality and `Module.finrank`
+  equality for $\mathrm{Frac}(R) / \mathrm{Frac}(D)$ in an AKLB setup, and the formula for
+  `Algebra.intNorm ℤ R` on natural numbers.
 
 ## References
 

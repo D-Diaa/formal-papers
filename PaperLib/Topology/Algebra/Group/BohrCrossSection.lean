@@ -890,7 +890,9 @@ section DirectSumZModFourNonSplitting
 def zmodTwoToFour : ZMod 2 →+ ZMod 4 := ZMod.lift 2 ⟨zmultiplesHom (ZMod 4) 2, by decide⟩
 
 lemma zmodTwoToFour_def : zmodTwoToFour = ZMod.lift 2 ⟨zmultiplesHom (ZMod 4) 2, by decide⟩ := rfl
+
 @[simp, grind =] lemma zmodTwoToFour_zero : zmodTwoToFour 0 = 0 := map_zero _
+
 @[simp, grind =] lemma zmodTwoToFour_one : zmodTwoToFour 1 = 2 := by decide
 
 /-- The canonical surjective reduction homomorphism $\beta : \mathbb{Z}/4\mathbb{Z} \to_+
@@ -900,10 +902,13 @@ def zmodFourToTwo : ZMod 4 →+ ZMod 2 :=
 
 lemma zmodFourToTwo_def :
     zmodFourToTwo = (ZMod.castHom (show 2 ∣ 4 by decide) (ZMod 2)).toAddMonoidHom := rfl
+
 @[simp, grind =] lemma zmodFourToTwo_zero : zmodFourToTwo 0 = 0 := map_zero _
+
 @[simp, grind =] lemma zmodFourToTwo_one : zmodFourToTwo 1 = 1 := by decide
 
 private lemma zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by decide +revert
+
 private lemma zmod4_cases (a : ZMod 4) : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by decide +revert
 
 /-- `Bohr.zmodTwoToFour` is injective. -/

@@ -62,10 +62,12 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 built over a subspace $Y \le H$ in direction $e \in H$. -/
 def linkingCylinder (Y : Submodule ℝ H) (e : H) (R : ℝ) : Set H :=
   {u : H | ∃ y ∈ Y, ‖y‖ ≤ R ∧ ∃ s ∈ Icc (0 : ℝ) R, u = y + s • e}
+
 /-- Definitional unfolding of `PaperLib.CriticalPoint.linkingCylinder`. -/
 theorem linkingCylinder_def (Y : Submodule ℝ H) (e : H) (R : ℝ) :
     linkingCylinder Y e R = {u : H | ∃ y ∈ Y, ‖y‖ ≤ R ∧ ∃ s ∈ Icc (0 : ℝ) R, u = y + s • e} := by
   rfl
+
 /-- Membership characterization for `PaperLib.CriticalPoint.linkingCylinder`. -/
 @[grind =] theorem mem_linkingCylinder_iff {Y : Submodule ℝ H} {e u : H} {R : ℝ} :
     u ∈ linkingCylinder Y e R ↔ ∃ y ∈ Y, ‖y‖ ≤ R ∧ ∃ s ∈ Icc (0 : ℝ) R, u = y + s • e := by rfl
@@ -74,11 +76,13 @@ theorem linkingCylinder_def (Y : Submodule ℝ H) (e : H) (R : ℝ) :
 $y + s e \in Q$ where $\|y\| = R$, $s = 0$, or $s = R$. -/
 def linkingCylinderBoundary (Y : Submodule ℝ H) (e : H) (R : ℝ) : Set H :=
   {u : H | ∃ y ∈ Y, ‖y‖ ≤ R ∧ ∃ s ∈ Icc (0 : ℝ) R, (‖y‖ = R ∨ s = 0 ∨ s = R) ∧ u = y + s • e}
+
 /-- Definitional unfolding of `PaperLib.CriticalPoint.linkingCylinderBoundary`. -/
 theorem linkingCylinderBoundary_def (Y : Submodule ℝ H) (e : H) (R : ℝ) :
     linkingCylinderBoundary Y e R =
       {u : H | ∃ y ∈ Y, ‖y‖ ≤ R ∧ ∃ s ∈ Icc (0 : ℝ) R,
         (‖y‖ = R ∨ s = 0 ∨ s = R) ∧ u = y + s • e} := by rfl
+
 /-- Membership characterization for `PaperLib.CriticalPoint.linkingCylinderBoundary`. -/
 @[grind =] theorem mem_linkingCylinderBoundary_iff {Y : Submodule ℝ H} {e u : H} {R : ℝ} :
     u ∈ linkingCylinderBoundary Y e R ↔
@@ -87,9 +91,11 @@ theorem linkingCylinderBoundary_def (Y : Submodule ℝ H) (e : H) (R : ℝ) :
 /-- The orthogonal sphere $S_\rho = \{z \in Y^\perp \mid \|z\| = \rho\}$ complementary to $Y$. -/
 def linkingOrthogonalSphere (Y : Submodule ℝ H) (ρ : ℝ) : Set H :=
   {z : H | z ∈ Yᗮ ∧ ‖z‖ = ρ}
+
 /-- Definitional unfolding of `PaperLib.CriticalPoint.linkingOrthogonalSphere`. -/
 theorem linkingOrthogonalSphere_def (Y : Submodule ℝ H) (ρ : ℝ) :
     linkingOrthogonalSphere Y ρ = {z : H | z ∈ Yᗮ ∧ ‖z‖ = ρ} := by rfl
+
 /-- Membership characterization for `PaperLib.CriticalPoint.linkingOrthogonalSphere`. -/
 @[simp, grind =] theorem mem_linkingOrthogonalSphere_iff {Y : Submodule ℝ H} {z : H} {ρ : ℝ} :
     z ∈ linkingOrthogonalSphere Y ρ ↔ z ∈ Yᗮ ∧ ‖z‖ = ρ := by rfl
@@ -103,6 +109,7 @@ theorem linkingCylinderBoundary_subset_linkingCylinder (Y : Submodule ℝ H) (e 
 theorem zero_mem_linkingCylinderBoundary (Y : Submodule ℝ H) (e : H) {R : ℝ} (hR : 0 ≤ R) :
     (0 : H) ∈ linkingCylinderBoundary Y e R :=
   ⟨0, Y.zero_mem, by simp [hR], 0, ⟨le_rfl, hR⟩, Or.inr (Or.inl rfl), by simp⟩
+
 /-- When $R \ge 0$, the origin belongs to `linkingCylinder Y e R`. -/
 theorem zero_mem_linkingCylinder (Y : Submodule ℝ H) (e : H) {R : ℝ} (hR : 0 ≤ R) :
     (0 : H) ∈ linkingCylinder Y e R :=
@@ -140,9 +147,11 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- The parameter cylinder $B_Y(0, R) \times [0, R] \subseteq Y \times \mathbb{R}$. -/
 def linkingCylinderParamSet (Y : Submodule ℝ H) (R : ℝ) : Set (Y × ℝ) :=
   Metric.closedBall (0 : Y) R ×ˢ Icc (0 : ℝ) R
+
 /-- Definitional unfolding of `PaperLib.CriticalPoint.linkingCylinderParamSet`. -/
 theorem linkingCylinderParamSet_def (Y : Submodule ℝ H) (R : ℝ) :
     linkingCylinderParamSet Y R = Metric.closedBall (0 : Y) R ×ˢ Icc (0 : ℝ) R := by rfl
+
 /-- Membership characterization for `PaperLib.CriticalPoint.linkingCylinderParamSet`. -/
 @[simp, grind =] theorem mem_linkingCylinderParamSet_iff {Y : Submodule ℝ H} {R : ℝ} {q : Y × ℝ} :
     q ∈ linkingCylinderParamSet Y R ↔ ‖q.1‖ ≤ R ∧ q.2 ∈ Icc (0 : ℝ) R := by
@@ -153,9 +162,11 @@ s = R \}$. -/
 def linkingCylinderParamBoundary (Y : Submodule ℝ H) (R : ℝ) :
     Set ↥(linkingCylinderParamSet Y R) :=
   {p | ‖p.1.1‖ = R ∨ p.1.2 = 0 ∨ p.1.2 = R}
+
 /-- Definitional unfolding of `PaperLib.CriticalPoint.linkingCylinderParamBoundary`. -/
 theorem linkingCylinderParamBoundary_def (Y : Submodule ℝ H) (R : ℝ) :
     linkingCylinderParamBoundary Y R = {p | ‖p.1.1‖ = R ∨ p.1.2 = 0 ∨ p.1.2 = R} := by rfl
+
 /-- Membership characterization for `PaperLib.CriticalPoint.linkingCylinderParamBoundary`. -/
 @[simp, grind =] theorem mem_linkingCylinderParamBoundary_iff {Y : Submodule ℝ H} {R : ℝ}
     {p : ↥(linkingCylinderParamSet Y R)} :
@@ -182,10 +193,12 @@ def linkingCylinderEmbedding (Y : Submodule ℝ H) (e : H) (R : ℝ) :
   continuous_toFun :=
     (continuous_subtype_val.comp (continuous_fst.comp continuous_subtype_val)).add
       ((continuous_snd.comp continuous_subtype_val).smul continuous_const)
+
 /-- Definitional unfolding of `PaperLib.CriticalPoint.linkingCylinderEmbedding`. -/
 theorem linkingCylinderEmbedding_def (Y : Submodule ℝ H) (e : H) (R : ℝ) :
     (linkingCylinderEmbedding Y e R : ↥(linkingCylinderParamSet Y R) → H) =
       fun p ↦ (p.1.1 : H) + p.1.2 • e := by rfl
+
 /-- Pointwise evaluation of `PaperLib.CriticalPoint.linkingCylinderEmbedding`. -/
 @[simp, grind =] theorem linkingCylinderEmbedding_apply (Y : Submodule ℝ H) (e : H) (R : ℝ)
     (p : ↥(linkingCylinderParamSet Y R)) :
@@ -217,16 +230,19 @@ parameter cylinder agreeing with `linkingCylinderEmbedding Y e R` on the paramet
 def rabinowitzLinkingPaths (Y : Submodule ℝ H) (e : H) (R : ℝ) :
     Set C(↥(linkingCylinderParamSet Y R), H) :=
   TauCeti.minimaxPathSpace (linkingCylinderParamBoundary Y R) (linkingCylinderEmbedding Y e R)
+
 /-- Definitional unfolding of `PaperLib.CriticalPoint.rabinowitzLinkingPaths`. -/
 theorem rabinowitzLinkingPaths_def (Y : Submodule ℝ H) (e : H) (R : ℝ) :
     rabinowitzLinkingPaths Y e R =
       TauCeti.minimaxPathSpace (linkingCylinderParamBoundary Y R)
         (linkingCylinderEmbedding Y e R) := by rfl
+
 /-- Membership characterization for `PaperLib.CriticalPoint.rabinowitzLinkingPaths`. -/
 @[grind =] theorem mem_rabinowitzLinkingPaths_iff {Y : Submodule ℝ H} {e : H} {R : ℝ}
     {γ : C(↥(linkingCylinderParamSet Y R), H)} :
     γ ∈ rabinowitzLinkingPaths Y e R ↔
       ∀ p ∈ linkingCylinderParamBoundary Y R, γ p = linkingCylinderEmbedding Y e R p := by rfl
+
 /-- The canonical embedding `linkingCylinderEmbedding Y e R` belongs to
 `rabinowitzLinkingPaths Y e R`. -/
 theorem linkingCylinderEmbedding_mem_rabinowitzLinkingPaths (Y : Submodule ℝ H) (e : H) (R : ℝ) :
@@ -236,6 +252,7 @@ theorem linkingCylinderEmbedding_mem_rabinowitzLinkingPaths (Y : Submodule ℝ H
 /-- The minimax critical value of $I$ across `rabinowitzLinkingPaths Y e R`. -/
 def rabinowitzLinkingLevel (I : H → ℝ) (Y : Submodule ℝ H) (e : H) (R : ℝ) : ℝ :=
   TauCeti.minimaxValue I (linkingCylinderParamBoundary Y R) (linkingCylinderEmbedding Y e R)
+
 /-- Definitional unfolding of `PaperLib.CriticalPoint.rabinowitzLinkingLevel`. -/
 theorem rabinowitzLinkingLevel_def (I : H → ℝ) (Y : Submodule ℝ H) (e : H) (R : ℝ) :
     rabinowitzLinkingLevel I Y e R =

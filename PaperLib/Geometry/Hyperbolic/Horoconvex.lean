@@ -51,34 +51,43 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 private lemma norm_inv_smul_eq_one {v : E} (hv : v ≠ 0) : ‖‖v‖⁻¹ • v‖ = 1 := by
   rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos (norm_pos_iff.mpr hv),
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv)]
+
 private lemma exists_unit [Nontrivial E] : ∃ u : E, ‖u‖ = 1 := by
   obtain ⟨v, hv⟩ := exists_ne (0 : E); exact ⟨‖v‖⁻¹ • v, norm_inv_smul_eq_one hv⟩
+
 /-- For unit `u : E` and `p : HyperboloidSpace E`, `p.1 - ⟪p.2, u⟫_ℝ` is strictly positive. -/
 theorem time_sub_inner_pos {u : E} (hu : ‖u‖ = 1) (p : HyperboloidSpace E) :
     0 < (p.toHyperboloid : ℝ × E).1 - ⟪(p.toHyperboloid : ℝ × E).2, u⟫_ℝ := by
   have hcs := real_inner_le_norm (p.toHyperboloid : ℝ × E).2 u; rw [hu, mul_one] at hcs
   linarith [TauCeti.mem_futureCone.mp p.mem_futureCone]
+
 /-- The **ideal-direction Busemann function** `b_u(p) = log (p₀ - ⟪p̄, u⟫_ℝ)`. -/
 @[expose] noncomputable def busemann (u : E) (p : HyperboloidSpace E) : ℝ :=
   Real.log ((p.toHyperboloid : ℝ × E).1 - ⟪(p.toHyperboloid : ℝ × E).2, u⟫_ℝ)
+
 /-- Definitional unfolding of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace.busemann`. -/
 lemma busemann_def (u : E) (p : HyperboloidSpace E) :
     busemann u p =
       Real.log ((p.toHyperboloid : ℝ × E).1 - ⟪(p.toHyperboloid : ℝ × E).2, u⟫_ℝ) := rfl
+
 /-- At `origin = (1, 0)`, every Busemann function vanishes. -/
 @[simp, grind =] theorem busemann_origin (u : E) :
     busemann u (origin : HyperboloidSpace E) = 0 := by rw [busemann_def, val_origin]; simp
+
 /-- Exponential identity `exp (busemann u p) = p₀ - ⟪p̄, u⟫_ℝ` for unit `u`. -/
 @[simp, grind =] theorem exp_busemann {u : E} (hu : ‖u‖ = 1) (p : HyperboloidSpace E) :
     Real.exp (busemann u p) = (p.toHyperboloid : ℝ × E).1 - ⟪(p.toHyperboloid : ℝ × E).2, u⟫_ℝ :=
   Real.exp_log (time_sub_inner_pos hu p)
+
 private lemma lorentzForm_null_self {u : E} (hu : ‖u‖ = 1) :
     lorentzForm ((1 : ℝ), u) ((1 : ℝ), u) = 0 := by
   rw [lorentzForm_apply, real_inner_self_eq_norm_sq, hu]; norm_num
+
 private lemma lorentzForm_null_eq_neg_exp_busemann {u : E} (hu : ‖u‖ = 1)
     (p : HyperboloidSpace E) :
     lorentzForm (p.toHyperboloid : ℝ × E) ((1 : ℝ), u) = -Real.exp (busemann u p) := by
   rw [exp_busemann hu, lorentzForm_apply]; simp
+
 private lemma exp_busemann_le_exp_dist_mul {u : E} (hu : ‖u‖ = 1) (p q : HyperboloidSpace E) :
     Real.exp (busemann u p) ≤ Real.exp (dist p q) * Real.exp (busemann u q) := by
   by_cases hpq0 : p = q
@@ -106,6 +115,7 @@ private lemma exp_busemann_le_exp_dist_mul {u : E} (hu : ‖u‖ = 1) (p q : Hyp
     rw [← Real.cosh_add_sinh (dist p q)]
     nlinarith [Real.cosh_sq_sub_sinh_sq (dist p q), sq_nonneg (Real.exp (busemann u q))]
   nlinarith [mul_pos (mul_pos two_pos (Real.exp_pos (busemann u q))) hsh]
+
 /-- Every ideal-direction Busemann function (`‖u‖ = 1`) is `1`-Lipschitz. -/
 theorem abs_busemann_sub_le_dist {u : E} (hu : ‖u‖ = 1) (p q : HyperboloidSpace E) :
     |busemann u p - busemann u q| ≤ dist p q := by
@@ -113,11 +123,13 @@ theorem abs_busemann_sub_le_dist {u : E} (hu : ‖u‖ = 1) (p q : HyperboloidSp
     have h := exp_busemann_le_exp_dist_mul hu a b
     rw [← Real.exp_add] at h; linarith [Real.exp_le_exp.mp h]
   exact abs_le.mpr ⟨by linarith [hle q p, dist_comm q p], hle p q⟩
+
 /-- Every ideal-direction Busemann function (`‖u‖ = 1`) is continuous. -/
 theorem continuous_busemann {u : E} (hu : ‖u‖ = 1) :
     Continuous (busemann u : HyperboloidSpace E → ℝ) :=
   (LipschitzWith.of_dist_le_mul (K := 1) fun p q ↦ by
     simpa [Real.dist_eq] using abs_busemann_sub_le_dist hu p q).continuous
+
 /-- Equivariance of `busemann` under an orthochronous Lorentz isometry `L`. -/
 theorem busemann_lorentzIsometry {L : (ℝ × E) →L[ℝ] ℝ × E}
     (hq : ∀ v, minkowskiNormSq (L v) = minkowskiNormSq v)
@@ -130,18 +142,23 @@ theorem busemann_lorentzIsometry {L : (ℝ × E) →L[ℝ] ℝ × E}
   rw [← val_lorentzIsometry hq hL p, lorentzForm_null_eq_neg_exp_busemann hu,
     lorentzForm_null_eq_neg_exp_busemann hw] at h
   linarith
+
 /-- The **closed horoball** `{p | busemann u p ≤ c}` in ideal direction `u` at level `c`. -/
 @[expose] def closedHoroball (u : E) (c : ℝ) : Set (HyperboloidSpace E) := {p | busemann u p ≤ c}
+
 /-- Definitional unfolding of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace.closedHoroball`. -/
 lemma closedHoroball_def (u : E) (c : ℝ) :
     closedHoroball u c = {p : HyperboloidSpace E | busemann u p ≤ c} := rfl
+
 /-- Membership characterization for
   `PaperLib.Geometry.Hyperbolic.HyperboloidSpace.closedHoroball`. -/
 @[simp, grind =] theorem mem_closedHoroball_iff {u : E} {c : ℝ} {p : HyperboloidSpace E} :
     p ∈ closedHoroball u c ↔ busemann u p ≤ c := Iff.rfl
+
 /-- Every closed horoball in a unit direction `u` is closed. -/
 theorem isClosed_closedHoroball {u : E} (hu : ‖u‖ = 1) (c : ℝ) : IsClosed (closedHoroball u c) :=
   isClosed_le (continuous_busemann hu) continuous_const
+
 private theorem exists_point_dist_and_busemann {u : E} (hu : ‖u‖ = 1) (p : HyperboloidSpace E)
     (s : ℝ) : ∃ q : HyperboloidSpace E, dist p q = |s| ∧ busemann u q = busemann u p + s := by
   let a : ℝ := Real.exp (busemann u p); have ha : a ≠ 0 := (Real.exp_pos _).ne'
@@ -162,6 +179,7 @@ private theorem exists_point_dist_and_busemann {u : E} (hu : ‖u‖ = 1) (p : H
   simp only [val_geodesicLine, map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
     v, map_sub, sub_apply, hpl, hll] at h
   linarith
+
 /-- A closed ball `closedBall p r` (`0 ≤ r`) lies in `closedHoroball u c` iff `b_u(p) + r ≤ c`. -/
 theorem closedBall_subset_closedHoroball_iff {u : E} (hu : ‖u‖ = 1) (p : HyperboloidSpace E)
     {r : ℝ} (hr : 0 ≤ r) (c : ℝ) :
@@ -172,6 +190,7 @@ theorem closedBall_subset_closedHoroball_iff {u : E} (hu : ‖u‖ = 1) (p : Hyp
       (hsub (by rw [mem_closedBall, dist_comm, hd, abs_of_nonneg hr]))]
   · rw [mem_closedBall] at hq; rw [mem_closedHoroball_iff]
     linarith [(abs_le.mp (abs_busemann_sub_le_dist hu q p)).2]
+
 /-- The closed `ε`-thickening (`0 ≤ ε`) of `closedHoroball u c` is `closedHoroball u (c + ε)`. -/
 theorem cthickening_closedHoroball {u : E} (hu : ‖u‖ = 1) (c : ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
     Metric.cthickening ε (closedHoroball u c) = closedHoroball u (c + ε) := by
@@ -199,45 +218,54 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 point `q ∉ A` is strictly separated from `A` by a closed horoball. -/
 def IsHConvex (A : Set (HyperboloidSpace E)) : Prop :=
   ∀ q, q ∉ A → ∃ u : E, ‖u‖ = 1 ∧ ∃ c : ℝ, (∀ x ∈ A, busemann u x ≤ c) ∧ c < busemann u q
+
 /-- Characterization of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace.IsHConvex`. -/
 @[simp, grind =] theorem isHConvex_iff {A : Set (HyperboloidSpace E)} :
     IsHConvex A ↔
       ∀ q, q ∉ A → ∃ u : E, ‖u‖ = 1 ∧ ∃ c : ℝ, (∀ x ∈ A, busemann u x ≤ c) ∧ c < busemann u q :=
   Iff.rfl
+
 /-- Every horoconvex subset of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E` is closed. -/
 theorem isClosed_of_isHConvex {A : Set (HyperboloidSpace E)} (hA : IsHConvex A) : IsClosed A := by
   rw [← isOpen_compl_iff, isOpen_iff_forall_mem_open]; intro q hq
   obtain ⟨u, hu, c, hAc, hcq⟩ := hA q hq
   exact ⟨{x | c < busemann u x}, fun x hx hxA ↦ not_le_of_gt hx (hAc x hxA),
     isOpen_lt continuous_const (continuous_busemann hu), hcq⟩
+
 /-- Every closed horoball in a unit direction `u` is horoconvex. -/
 theorem isHConvex_closedHoroball {u : E} (hu : ‖u‖ = 1) (c : ℝ) :
     IsHConvex (closedHoroball u c) := fun _ hq ↦ ⟨u, hu, c, fun _ hx ↦ hx, not_le.mp hq⟩
+
 /-- Any intersection of horoconvex sets is horoconvex. -/
 theorem isHConvex_sInter {S : Set (Set (HyperboloidSpace E))} (hS : ∀ A ∈ S, IsHConvex A) :
     IsHConvex (⋂₀ S) := fun q hq ↦ by
   simp only [mem_sInter, not_forall] at hq
   obtain ⟨A, hAS, hqA⟩ := hq; obtain ⟨u, hu, c, hAc, hcq⟩ := hS A hAS q hqA
   exact ⟨u, hu, c, fun x hx ↦ hAc x (hx A hAS), hcq⟩
+
 /-- Any indexed intersection of horoconvex sets is horoconvex. -/
 theorem isHConvex_iInter {ι : Sort*} {A : ι → Set (HyperboloidSpace E)}
     (hA : ∀ i, IsHConvex (A i)) : IsHConvex (⋂ i, A i) := fun q hq ↦ by
   simp only [mem_iInter, not_forall] at hq
   obtain ⟨i, hqi⟩ := hq; obtain ⟨u, hu, c, hic, hcq⟩ := hA i q hqi
   exact ⟨u, hu, c, fun x hx ↦ hic x (mem_iInter.mp hx i), hcq⟩
+
 /-- The whole space `Set.univ` is horoconvex. -/
 theorem isHConvex_univ : IsHConvex (Set.univ : Set (HyperboloidSpace E)) :=
   fun _ hq ↦ absurd (mem_univ _) hq
+
 /-- The empty set `∅` is horoconvex whenever `E` is nontrivial. -/
 theorem isHConvex_empty [Nontrivial E] : IsHConvex (∅ : Set (HyperboloidSpace E)) := by
   obtain ⟨u, hu⟩ := exists_unit (E := E)
   exact fun q _ ↦ ⟨u, hu, busemann u q - 1, fun _ hx ↦ False.elim hx, by linarith⟩
+
 private lemma lorentzForm_map_eq {L : (ℝ × E) →L[ℝ] ℝ × E}
     (hq : ∀ v, minkowskiNormSq (L v) = minkowskiNormSq v) (a b : ℝ × E) :
     lorentzForm (L a) (L b) = lorentzForm a b := by
   have h1 := hq (a + b); have h2 := hq a; have h3 := hq b; rw [map_add] at h1
   have hp1 := lorentzForm_self (L a + L b); have hp2 := lorentzForm_self (a + b)
   simp only [map_add, add_apply, lorentzForm_self, lorentzForm_comm] at hp1 hp2; linarith
+
 private lemma exists_busemann_pullback {L Li : (ℝ × E) →L[ℝ] ℝ × E}
     (hqL : ∀ v, minkowskiNormSq (L v) = minkowskiNormSq v)
     (hLC : MapsTo L (futureCone E) (futureCone E))
@@ -264,6 +292,7 @@ private lemma exists_busemann_pullback {L Li : (ℝ × E) →L[ℝ] ℝ × E}
   have hl0_eq : l0 = l0.1 • ((1 : ℝ), u) := Prod.ext (by simp) (by simp [u, smul_smul, hl0_pos.ne'])
   conv_lhs => rw [hl0_eq]
   rw [map_smul, smul_eq_mul]
+
 private lemma isHConvex_image_lorentzIsometry {L Li : (ℝ × E) →L[ℝ] ℝ × E}
     (hqL : ∀ v, minkowskiNormSq (L v) = minkowskiNormSq v)
     (hLC : MapsTo L (futureCone E) (futureCone E))
@@ -280,6 +309,7 @@ private lemma isHConvex_image_lorentzIsometry {L Li : (ℝ × E) →L[ℝ] ℝ �
   refine ⟨w, hw, c - Real.log k, ?_, by linarith [hbi q']⟩
   rintro _ ⟨y, hy, rfl⟩
   have h1 := hbi (lorentzIsometry hqL hLC y); rw [hLiL_pt] at h1; linarith [hAc y hy]
+
 private lemma exists_lorentzIsometry_to_origin (p : HyperboloidSpace E) :
     ∃ (L : (ℝ × E) →L[ℝ] ℝ × E) (hq : ∀ v, minkowskiNormSq (L v) = minkowskiNormSq v)
       (hL : MapsTo L (futureCone E) (futureCone E)), lorentzIsometry hq hL p = origin ∧
@@ -348,6 +378,7 @@ private lemma exists_lorentzIsometry_to_origin (p : HyperboloidSpace E) :
     refine Prod.ext (by change t * t + (-1) * r * ⟪e, x⟫_ℝ = 1; rw [hex]; linarith) ?_
     change x + ((-1) * r * t + (t - 1) * ⟪e, x⟫_ℝ) • e = 0
     rw [hex, hx_eq, ← add_smul, show r + ((-1) * r * t + (t - 1) * r) = 0 by ring, zero_smul]
+
 private lemma exists_unit_polar_of_ne_origin {p : HyperboloidSpace E} (hp : p ≠ origin) :
     ∃ e : E, ‖e‖ = 1 ∧
       (p.toHyperboloid : ℝ × E) = (Real.cosh (dist origin p), Real.sinh (dist origin p) • e) := by
@@ -361,6 +392,7 @@ private lemma exists_unit_polar_of_ne_origin {p : HyperboloidSpace E} (hp : p �
   refine ⟨‖(p.toHyperboloid : ℝ × E).2‖⁻¹ • (p.toHyperboloid : ℝ × E).2,
     norm_inv_smul_eq_one hne, Prod.ext (cosh_dist_origin_left p).symm ?_⟩
   rw [smul_smul, ← hnorm, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hne), one_smul]
+
 /-- Every closed geodesic ball `Metric.closedBall p r` (`0 ≤ r`) is horoconvex. -/
 theorem isHConvex_closedBall (p : HyperboloidSpace E) {r : ℝ} (hr : 0 ≤ r) :
     IsHConvex (Metric.closedBall p r) := fun q hq ↦ by
@@ -379,10 +411,12 @@ theorem isHConvex_closedBall (p : HyperboloidSpace E) {r : ℝ} (hr : 0 ≤ r) :
     fun x hx ↦ (closedBall_subset_closedHoroball_iff hu p hr _).mpr le_rfl hx, ?_⟩
   have hbp := hb_eq p; rw [hp0, busemann_origin] at hbp
   have hbq := hb_eq q; change busemann (-e) q' = _ at hbq; rw [hq'_bus] at hbq; linarith
+
 /-- Positive witness: `closedBall origin 1` is nonempty and horoconvex. -/
 theorem exists_isHConvex : ∃ A : Set (HyperboloidSpace E), A.Nonempty ∧ IsHConvex A :=
   ⟨Metric.closedBall origin 1, ⟨origin, mem_closedBall_self zero_le_one⟩,
     isHConvex_closedBall origin zero_le_one⟩
+
 /-- Negative witness: for nontrivial `E`, a two-point set `{origin, p}` is not horoconvex. -/
 theorem exists_not_isHConvex [Nontrivial E] :
     ∃ A : Set (HyperboloidSpace E), A.Nonempty ∧ ¬ IsHConvex A := by
@@ -408,6 +442,7 @@ theorem exists_not_isHConvex [Nontrivial E] :
   refine not_le_of_gt hcm (Real.exp_le_exp.mp ?_)
   rw [hm_exp, div_le_iff₀ (by positivity)]
   nlinarith [Real.one_le_cosh (dist origin p / 2), (Real.exp_pos c).le]
+
 private theorem exists_horosphere_interp_closer {e : E} (he : ‖e‖ = 1) {R : ℝ} (hR : 0 < R)
     {y : HyperboloidSpace E} (hy : 0 < busemann e y) :
     ∃ z : HyperboloidSpace E,
@@ -490,6 +525,7 @@ private theorem exists_horosphere_interp_closer {e : E} (he : ‖e‖ = 1) {R : 
     have hneg : lam * Real.exp R * tY * (y0 - 1) - (1 - tY) * Real.sinh R < 0 := by
       nlinarith [mul_pos hlam0 (Real.exp_pos R)]
     linarith [mul_neg_of_pos_of_neg (inv_pos.mpr htL) (mul_neg_of_pos_of_neg hlam0 hneg)]
+
 /-- **Supporting horoball theorem**: if `A` is horoconvex and `a ∈ A` is a nearest point of `A` to
 `x ≠ a`, there exists unit `u` with `A ⊆ closedHoroball u (b_u(a))` and
 `b_u(x) = b_u(a) + dist x a`. -/
@@ -529,6 +565,7 @@ theorem exists_supporting_closedHoroball_of_nearest {A : Set (HyperboloidSpace E
     simp only [real_inner_smul_left, real_inner_self_eq_norm_sq, he]; ring
   refine ⟨u, hu, fun y hy ↦ by rw [mem_closedHoroball_iff]; linarith [hb_pull y, hA'_sub y hy], ?_⟩
   have h1 := hb_pull x; change busemann e x' = _ at h1; rw [hbx'] at h1; linarith
+
 /-- **Horoconvexity of parallel sets**: for nonempty compact horoconvex `A` and `0 ≤ ε`,
 `Metric.cthickening ε A` is horoconvex. -/
 theorem isHConvex_cthickening {A : Set (HyperboloidSpace E)} (hAne : A.Nonempty)
@@ -583,6 +620,7 @@ instance instProperSpace [FiniteDimensional ℝ E] : ProperSpace (HyperboloidSpa
         exact (dist_triangle origin p q).trans (by rw [dist_comm p q]; linarith)
       exact (sq_le_sq₀ (norm_nonneg _) (Real.sinh_nonneg_iff.mpr (by positivity))).mp
         (by nlinarith [q.time_sq, Real.cosh_sq_sub_sinh_sq (dist origin p + r), q.time_pos])
+
 /-- Horoconvex nonempty compacta form a closed subset in the Hausdorff metric topology. -/
 theorem isClosed_setOf_isHConvex :
     IsClosed {K : NonemptyCompacts (HyperboloidSpace E) |
@@ -608,24 +646,31 @@ theorem isClosed_setOf_isHConvex :
   obtain ⟨u, hu, c, hsub, hcq⟩ := isHConvex_cthickening (Kseq n).nonempty (Kseq n).isCompact
     (hKseq n) (by positivity : 0 ≤ r / 3) q hq_not
   exact ⟨u, hu, c, fun x hx ↦ hsub x (hK_sub hx), hcq⟩
+
 /-- The **hyperbolic inner radius** (inradius): supremum of radii `r ≥ 0` of inscribed balls. -/
 @[expose] noncomputable def innerRadius (A : Set (HyperboloidSpace E)) : ℝ :=
   sSup {r : ℝ | 0 ≤ r ∧ ∃ p, Metric.closedBall p r ⊆ A}
+
 /-- Definitional unfolding of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace.innerRadius`. -/
 lemma innerRadius_def (A : Set (HyperboloidSpace E)) :
     innerRadius A = sSup {r : ℝ | 0 ≤ r ∧ ∃ p, Metric.closedBall p r ⊆ A} := rfl
+
 /-- The **hyperbolic outer radius** (circumradius): infimum of radii `r ≥ 0` of enclosing balls. -/
 @[expose] noncomputable def outerRadius (A : Set (HyperboloidSpace E)) : ℝ :=
   sInf {r : ℝ | 0 ≤ r ∧ ∃ p, A ⊆ Metric.closedBall p r}
+
 /-- Definitional unfolding of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace.outerRadius`. -/
 lemma outerRadius_def (A : Set (HyperboloidSpace E)) :
     outerRadius A = sInf {r : ℝ | 0 ≤ r ∧ ∃ p, A ⊆ Metric.closedBall p r} := rfl
+
 /-- `innerRadius A` is always nonnegative. -/
 theorem innerRadius_nonneg (A : Set (HyperboloidSpace E)) : 0 ≤ innerRadius A :=
   Real.sSup_nonneg fun _ hr ↦ hr.1
+
 /-- `outerRadius A` is always nonnegative. -/
 theorem outerRadius_nonneg (A : Set (HyperboloidSpace E)) : 0 ≤ outerRadius A :=
   Real.sInf_nonneg fun _ hr ↦ hr.1
+
 private lemma bddAbove_innerRadius_set [Nontrivial E] {A : Set (HyperboloidSpace E)}
     (hA : Bornology.IsBounded A) : BddAbove {r : ℝ | 0 ≤ r ∧ ∃ p, Metric.closedBall p r ⊆ A} := by
   obtain ⟨u, hu⟩ := exists_unit (E := E); obtain ⟨C, hC⟩ := Metric.isBounded_iff.mp hA
@@ -634,6 +679,7 @@ private lemma bddAbove_innerRadius_set [Nontrivial E] {A : Set (HyperboloidSpace
   have hle : dist p q ≤ C := hC (hsub (mem_closedBall_self hr))
     (hsub (by rw [mem_closedBall, dist_comm, hd, abs_of_nonneg hr]))
   rw [hd, abs_of_nonneg hr] at hle; exact hle.trans (le_max_left _ _)
+
 /-- Monotonicity of `innerRadius` for bounded sets. -/
 theorem innerRadius_mono [Nontrivial E] {A B : Set (HyperboloidSpace E)} (hAB : A ⊆ B)
     (hB : Bornology.IsBounded B) : innerRadius A ≤ innerRadius B := by
@@ -646,6 +692,7 @@ theorem innerRadius_mono [Nontrivial E] {A B : Set (HyperboloidSpace E)} (hAB : 
       ext r; simp only [Set.mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and, not_exists]
       exact fun hr p hsub ↦ hsub (mem_closedBall_self hr)
     rw [innerRadius_def, hempty, Real.sSup_empty]; exact innerRadius_nonneg B
+
 /-- Monotonicity of `outerRadius` for bounded sets. -/
 theorem outerRadius_mono {A B : Set (HyperboloidSpace E)} (hAB : A ⊆ B)
     (hB : Bornology.IsBounded B) : outerRadius A ≤ outerRadius B := by
@@ -653,6 +700,7 @@ theorem outerRadius_mono {A B : Set (HyperboloidSpace E)} (hAB : A ⊆ B)
   exact le_csInf ⟨max R 0, le_max_right _ _, origin,
     hR.trans (closedBall_subset_closedBall (le_max_left _ _))⟩ fun r ⟨hr, p, hsub⟩ ↦
     csInf_le ⟨0, fun _ hx ↦ hx.1⟩ ⟨hr, p, hAB.trans hsub⟩
+
 private lemma radius_le_of_closedBall_subset [Nontrivial E] {p q : HyperboloidSpace E}
     {r R : ℝ} (hr : 0 ≤ r) (hsub : Metric.closedBall p r ⊆ Metric.closedBall q R) : r ≤ R := by
   obtain ⟨u, hu⟩ := exists_unit (E := E)
@@ -663,6 +711,7 @@ private lemma radius_le_of_closedBall_subset [Nontrivial E] {p q : HyperboloidSp
     hsub (by rw [mem_closedBall, dist_comm, hd₂, abs_neg, abs_of_nonneg hr])
   linarith [(abs_le.mp (abs_busemann_sub_le_dist hu p₁ p₂)).2, dist_triangle p₁ q p₂,
     dist_comm q p₂]
+
 /-- For every bounded subset `A`, `innerRadius A ≤ outerRadius A`. -/
 theorem innerRadius_le_outerRadius [Nontrivial E] {A : Set (HyperboloidSpace E)}
     (hA : Bornology.IsBounded A) : innerRadius A ≤ outerRadius A := by
@@ -673,17 +722,20 @@ theorem innerRadius_le_outerRadius [Nontrivial E] {A : Set (HyperboloidSpace E)}
   · exact csSup_le hne_in fun r ⟨hr, _, hp⟩ ↦ radius_le_of_closedBall_subset hr (hp.trans hq)
   · rw [Set.not_nonempty_iff_eq_empty] at hne_in
     rw [innerRadius_def, hne_in, Real.sSup_empty]; exact hR₀
+
 /-- The inner radius of `Metric.closedBall p r` (`0 ≤ r`) is `r`. -/
 @[simp, grind =] theorem innerRadius_closedBall [Nontrivial E] (p : HyperboloidSpace E) {r : ℝ}
     (hr : 0 ≤ r) : innerRadius (Metric.closedBall p r) = r :=
   le_antisymm (csSup_le ⟨r, hr, p, Subset.rfl⟩ fun _ ⟨hs, _, hsub⟩ ↦
       radius_le_of_closedBall_subset hs hsub)
     (le_csSup (bddAbove_innerRadius_set isBounded_closedBall) ⟨hr, p, Subset.rfl⟩)
+
 /-- The outer radius of `Metric.closedBall p r` (`0 ≤ r`) is `r`. -/
 @[simp, grind =] theorem outerRadius_closedBall [Nontrivial E] (p : HyperboloidSpace E) {r : ℝ}
     (hr : 0 ≤ r) : outerRadius (Metric.closedBall p r) = r :=
   le_antisymm (csInf_le ⟨0, fun _ hx ↦ hx.1⟩ ⟨hr, p, Subset.rfl⟩)
     (le_csInf ⟨r, hr, p, Subset.rfl⟩ fun _ ⟨_, _, hsub⟩ ↦ radius_le_of_closedBall_subset hr hsub)
+
 private lemma closedBall_subset_of_isClosed_of_ball_subset {A : Set (HyperboloidSpace E)}
     (hAcl : IsClosed A) {o : HyperboloidSpace E} {r : ℝ} (hr : 0 < r)
     (hball : Metric.ball o r ⊆ A) : Metric.closedBall o r ⊆ A := fun x hx ↦ by
@@ -716,6 +768,7 @@ private lemma closedBall_subset_of_isClosed_of_ball_subset {A : Set (Hyperboloid
       rw [geodesicLine_zero, sub_zero, abs_of_pos ht.1] at hdt
       rw [mem_ball, hdt]; exact ht.2.trans_le (by rwa [dist_comm] at hx)
     rwa [mem_preimage, hgx] at hmem
+
 /-- **Existence of a maximal inscribed ball** for compact `A` with `0 < innerRadius A`. -/
 theorem exists_inscribed_closedBall {A : Set (HyperboloidSpace E)}
     (hAc : IsCompact A) (hr : 0 < innerRadius A) :
@@ -740,6 +793,7 @@ theorem exists_inscribed_closedBall {A : Set (HyperboloidSpace E)}
     rwa [mul_inv_cancel₀ hδ.ne'] at h)
   refine hpBall (φ k) ((dist_triangle y o (p (φ k))).trans (le_trans ?_ (le_max_right _ _)))
   rw [dist_comm o (p (φ k))]; linarith [show 2 * δ = ρ - dist y o by simp only [δ]; ring]
+
 /-- **Blaschke Selection Theorem for horoconvex domains** with uniform positive inradius bound. -/
 theorem blaschke_selection_isHConvex [FiniteDimensional ℝ E] [Nontrivial E]
     {K : ℕ → NonemptyCompacts (HyperboloidSpace E)} {R r₀ : ℝ} (hr₀ : 0 < r₀)
@@ -787,6 +841,7 @@ end ProperAndBlaschke
 section BorisenkoMiquel
 private lemma tanh_nonneg_of_nonneg {u : ℝ} (hu : 0 ≤ u) : 0 ≤ Real.tanh u :=
   Real.tanh_eq_sinh_div_cosh u ▸ div_nonneg (Real.sinh_nonneg_iff.mpr hu) (Real.cosh_pos u).le
+
 private lemma tanh_le_self_of_nonneg {u : ℝ} (hu : 0 ≤ u) : Real.tanh u ≤ u := by
   rw [Real.tanh_eq_sinh_div_cosh, div_le_iff₀ (Real.cosh_pos u)]
   let f : ℝ → ℝ := fun x ↦ x * Real.cosh x - Real.sinh x
@@ -802,6 +857,7 @@ private lemma tanh_le_self_of_nonneg {u : ℝ} (hu : 0 ≤ u) : Real.tanh u ≤ 
       exact mul_nonneg (interior_subset hx) (Real.sinh_nonneg_iff.mpr (interior_subset hx)))
     (show (0 : ℝ) ∈ Set.Ici 0 from le_rfl) hu hu
   simp only [f, zero_mul, Real.sinh_zero, sub_zero] at hfu; linarith
+
 /-- Exact Borisenko–Miquel identity for `arcosh (exp ρ)` (`0 ≤ ρ`). -/
 theorem arcosh_exp_eq {ρ : ℝ} (hρ : 0 ≤ ρ) :
     Real.arcosh (Real.exp ρ) =
@@ -830,6 +886,7 @@ theorem arcosh_exp_eq {ρ : ℝ} (hρ : 0 ≤ ρ) :
       1 + 2 * Real.sqrt (Real.tanh (ρ / 2)) + Real.tanh (ρ / 2) by
     nlinarith [Real.sq_sqrt ht_nn], ht_eq]
   field_simp [hden]; ring
+
 /-- Sharp Borisenko–Miquel bound `arcosh (exp ρ) < ρ + log 2` for `0 < ρ`. -/
 theorem arcosh_exp_lt_add_log_two {ρ : ℝ} (hρ : 0 < ρ) :
     Real.arcosh (Real.exp ρ) < ρ + Real.log 2 := by
@@ -837,6 +894,7 @@ theorem arcosh_exp_lt_add_log_two {ρ : ℝ} (hρ : 0 < ρ) :
     Real.exp_log two_pos]
   linarith [(Real.sqrt_lt' (Real.exp_pos ρ)).mpr
     (by linarith : Real.exp ρ ^ 2 - 1 < Real.exp ρ ^ 2)]
+
 /-- Linear-plus-square-root bound `arcosh (exp ρ) ≤ ρ + √2 * √ρ` for `0 ≤ ρ`. -/
 theorem arcosh_exp_le_linear_sqrt {ρ : ℝ} (hρ : 0 ≤ ρ) :
     Real.arcosh (Real.exp ρ) ≤ ρ + Real.sqrt 2 * Real.sqrt ρ := by
@@ -954,6 +1012,7 @@ theorem borisenkoMiquel_cosh_dist_le_exp_innerRadius [Nontrivial E]
   have hle_inrad : ρ + δ ≤ ρ :=
     le_csSup (bddAbove_innerRadius_set hAc.isBounded) ⟨by positivity, Limap o_s, hbiggerA⟩
   linarith
+
 /-- **Borisenko–Miquel distance bound**: `dist o p ≤ arcosh (exp (innerRadius A))`. -/
 theorem borisenkoMiquel_dist_le [Nontrivial E]
     {A : Set (HyperboloidSpace E)} (hAc : IsCompact A) (hA : IsHConvex A)
@@ -963,6 +1022,7 @@ theorem borisenkoMiquel_dist_le [Nontrivial E]
   have h1 := (Real.arcosh_le_arcosh (Real.cosh_pos (dist o p)) (Real.exp_pos _)).mpr
     (borisenkoMiquel_cosh_dist_le_exp_innerRadius hAc hA hρ hball hp)
   rwa [Real.arcosh_cosh dist_nonneg] at h1
+
 /-- **Borisenko–Miquel logarithmic excess bound**: `dist o p < innerRadius A + log 2`. -/
 theorem borisenkoMiquel_dist_lt_add_log_two [Nontrivial E]
     {A : Set (HyperboloidSpace E)} (hAc : IsCompact A) (hA : IsHConvex A)
@@ -970,6 +1030,7 @@ theorem borisenkoMiquel_dist_lt_add_log_two [Nontrivial E]
     (hball : Metric.closedBall o (innerRadius A) ⊆ A) {p : HyperboloidSpace E} (hp : p ∈ A) :
     dist o p < innerRadius A + Real.log 2 :=
   (borisenkoMiquel_dist_le hAc hA hρ hball hp).trans_lt (arcosh_exp_lt_add_log_two hρ)
+
 /-- **Borisenko–Miquel outer-radius bound**: `outerRadius A ≤ 2 * (ρ + √ρ)`. -/
 theorem borisenkoMiquel_outerRadius_le [Nontrivial E]
     {A : Set (HyperboloidSpace E)} (hAc : IsCompact A) (hA : IsHConvex A)
@@ -1009,6 +1070,7 @@ theorem borisenkoMiquel_support_angle_ge {r d pPar : ℝ} (hr : 0 < r) (hrd : r 
       mul_pow, Real.sq_sqrt hrad_pos.le,
       show Real.exp (-2 * r) = Real.exp (-r) ^ 2 by rw [sq, ← Real.exp_add]; congr 1; ring]
     nlinarith [Real.cosh_sq_sub_sinh_sq d, sq_nonneg (Real.exp (-r) * Real.cosh d - 1)]
+
 /-- **Geometric Borisenko–Miquel support-angle bound**: if `closedBall p r ⊆ closedHoroball u c`
 (`0 < r`, `‖u‖ = 1`) and `busemann u q = c`, then for the unit inward horosphere normal
 `n := (exp (b_u(q)))⁻¹ • (1, u) - q`, `tanh r < √(1 - exp (-2 * r)) ≤ ⟪proj_q(p), n⟫ / sinh d`. -/

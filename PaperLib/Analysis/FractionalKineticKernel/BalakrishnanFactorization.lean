@@ -1051,6 +1051,7 @@ def iterConv {d : ℕ} (f : ProdEuc d → ℝ) : ℕ → ProdEuc d → ℝ
   | n + 2 => iterConv f (n + 1) ⋆ f
 
 @[simp, grind =] theorem iterConv_zero {d : ℕ} (f : ProdEuc d → ℝ) : iterConv f 0 = 0 := by rfl
+
 @[simp, grind =] theorem iterConv_one {d : ℕ} (f : ProdEuc d → ℝ) : iterConv f 1 = f := by rfl
 
 /-- Recursion step `iterConv f (n + 1) = iterConv f n ⋆ f` for `1 ≤ n`. -/

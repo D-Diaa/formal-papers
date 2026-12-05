@@ -131,9 +131,11 @@ private lemma continuous_sum_finset {X ι : Type*} [TopologicalSpace X] (s : Fin
 noncomputable def vilenkinMartingaleFourierCoeff (m : ℕ → ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (i : ℕ) : ℂ :=
   limUnder atTop (fun k ↦ vilenkinFourierCoeff m (f k) i)
+
 theorem vilenkinMartingaleFourierCoeff_def (m : ℕ → ℕ) (f : ℕ → VilenkinGroup m → ℂ) (i : ℕ) :
     vilenkinMartingaleFourierCoeff m f i =
       limUnder atTop (fun k ↦ vilenkinFourierCoeff m (f k) i) := rfl
+
 @[simp, grind =] theorem vilenkinMartingaleFourierCoeff_zero (m : ℕ → ℕ) (i : ℕ) :
     vilenkinMartingaleFourierCoeff m 0 i = 0 := by
   simpa [vilenkinMartingaleFourierCoeff_def] using
@@ -143,24 +145,30 @@ theorem vilenkinMartingaleFourierCoeff_def (m : ℕ → ℕ) (f : ℕ → Vilenk
 noncomputable def vilenkinMartingalePartialSum (m : ℕ → ℕ) (n : ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) : ℂ :=
   ∑ i ∈ Finset.range n, vilenkinMartingaleFourierCoeff m f i * vilenkinChar m i x
+
 theorem vilenkinMartingalePartialSum_def (m : ℕ → ℕ) (n : ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) : vilenkinMartingalePartialSum m n f x =
       ∑ i ∈ Finset.range n, vilenkinMartingaleFourierCoeff m f i * vilenkinChar m i x := rfl
+
 @[simp, grind =] theorem vilenkinMartingalePartialSum_zero (m : ℕ → ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) :
     vilenkinMartingalePartialSum m 0 f x = 0 := by simp [vilenkinMartingalePartialSum_def]
+
 @[simp, grind =] theorem vilenkinMartingalePartialSum_zero_fun (m : ℕ → ℕ) (n : ℕ)
     (x : VilenkinGroup m) : vilenkinMartingalePartialSum m n 0 x = 0 := by
   simp [vilenkinMartingalePartialSum_def]
+
 /-- Recurrence `S_{n + 1} f(x) = S_n f(x) + f̂(n) * ψ_n(x)` for martingale partial sums. -/
 theorem vilenkinMartingalePartialSum_succ (m : ℕ → ℕ) (n : ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) :
     vilenkinMartingalePartialSum m (n + 1) f x = vilenkinMartingalePartialSum m n f x +
       vilenkinMartingaleFourierCoeff m f n * vilenkinChar m n x := Finset.sum_range_succ _ n
+
 /-- Continuity of `vilenkinMartingalePartialSum m n f` on `VilenkinGroup m`. -/
 @[fun_prop] theorem continuous_vilenkinMartingalePartialSum (m : ℕ → ℕ) (n : ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) : Continuous (vilenkinMartingalePartialSum m n f) :=
   continuous_sum_finset _ fun i _ ↦ continuous_const.mul (continuous_vilenkinChar m i)
+
 /-- Measurability of `vilenkinMartingalePartialSum m n f` on `VilenkinGroup m`. -/
 @[fun_prop] theorem measurable_vilenkinMartingalePartialSum (m : ℕ → ℕ) (n : ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) : Measurable (vilenkinMartingalePartialSum m n f) :=
@@ -170,23 +178,29 @@ theorem vilenkinMartingalePartialSum_succ (m : ℕ → ℕ) (n : ℕ)
 noncomputable def vilenkinMartingaleFejerMean (m : ℕ → ℕ) (n : ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) : ℂ :=
   (n : ℂ)⁻¹ * ∑ k ∈ Finset.range n, vilenkinMartingalePartialSum m k f x
+
 theorem vilenkinMartingaleFejerMean_def (m : ℕ → ℕ) (n : ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) : vilenkinMartingaleFejerMean m n f x =
       (n : ℂ)⁻¹ * ∑ k ∈ Finset.range n, vilenkinMartingalePartialSum m k f x := rfl
+
 @[simp, grind =] theorem vilenkinMartingaleFejerMean_zero (m : ℕ → ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) :
     vilenkinMartingaleFejerMean m 0 f x = 0 := by simp [vilenkinMartingaleFejerMean_def]
+
 @[simp, grind =] theorem vilenkinMartingaleFejerMean_one (m : ℕ → ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) :
     vilenkinMartingaleFejerMean m 1 f x = 0 := by simp [vilenkinMartingaleFejerMean_def]
+
 @[simp, grind =] theorem vilenkinMartingaleFejerMean_zero_fun (m : ℕ → ℕ) (n : ℕ)
     (x : VilenkinGroup m) : vilenkinMartingaleFejerMean m n 0 x = 0 := by
   simp [vilenkinMartingaleFejerMean_def]
+
 /-- Continuity of `vilenkinMartingaleFejerMean m n f` on `VilenkinGroup m`. -/
 @[fun_prop] theorem continuous_vilenkinMartingaleFejerMean (m : ℕ → ℕ) (n : ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) : Continuous (vilenkinMartingaleFejerMean m n f) :=
   continuous_const.mul
     (continuous_sum_finset _ fun k _ ↦ continuous_vilenkinMartingalePartialSum m k f)
+
 /-- Measurability of `vilenkinMartingaleFejerMean m n f` on `VilenkinGroup m`. -/
 @[fun_prop] theorem measurable_vilenkinMartingaleFejerMean (m : ℕ → ℕ) (n : ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) : Measurable (vilenkinMartingaleFejerMean m n f) :=
@@ -196,22 +210,28 @@ theorem vilenkinMartingaleFejerMean_def (m : ℕ → ℕ) (n : ℕ)
 noncomputable def vilenkinMartingaleFejerMax (m : ℕ → ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) : ℝ≥0∞ :=
   ⨆ n : ℕ, ‖vilenkinMartingaleFejerMean m n f x‖ₑ
+
 theorem vilenkinMartingaleFejerMax_def (m : ℕ → ℕ) (f : ℕ → VilenkinGroup m → ℂ) :
     vilenkinMartingaleFejerMax m f = fun x ↦ ⨆ n : ℕ, ‖vilenkinMartingaleFejerMean m n f x‖ₑ := rfl
+
 @[simp, grind =] theorem vilenkinMartingaleFejerMax_apply (m : ℕ → ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) :
     vilenkinMartingaleFejerMax m f x = ⨆ n : ℕ, ‖vilenkinMartingaleFejerMean m n f x‖ₑ := rfl
+
 @[simp] theorem vilenkinMartingaleFejerMax_zero (m : ℕ → ℕ) :
     vilenkinMartingaleFejerMax m 0 = 0 := by ext x; simp
+
 /-- Each Fejér mean norm `‖σ_n f(x)‖ₑ` is bounded by `vilenkinMartingaleFejerMax m f x`. -/
 theorem le_vilenkinMartingaleFejerMax (m : ℕ → ℕ) (f : ℕ → VilenkinGroup m → ℂ) (n : ℕ)
     (x : VilenkinGroup m) :
     ‖vilenkinMartingaleFejerMean m n f x‖ₑ ≤ vilenkinMartingaleFejerMax m f x :=
   le_iSup (fun k ↦ ‖vilenkinMartingaleFejerMean m k f x‖ₑ) n
+
 /-- Measurability of `vilenkinMartingaleFejerMax m f` on `VilenkinGroup m`. -/
 @[fun_prop] theorem measurable_vilenkinMartingaleFejerMax (m : ℕ → ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) : Measurable (vilenkinMartingaleFejerMax m f) :=
   .iSup fun n ↦ (measurable_vilenkinMartingaleFejerMean m n f).eNorm
+
 /-- Since `σ_0 f = 0`, the supremum in `vilenkinMartingaleFejerMax` agrees with `⨆ n ≥ 1`. -/
 theorem vilenkinMartingaleFejerMax_eq_iSup_Ici_one (m : ℕ → ℕ)
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) :
@@ -384,16 +404,19 @@ theorem vilenkinMartingaleFejerMax_smul (c : ℂ) {f : ℕ → VilenkinGroup m �
   have hi := Nat.lt_two_pow_self.trans_le (two_pow_le_vilenkinModulus hm i)
   rw [vilenkinMartingaleFourierCoeff_eq_of_lt hm (martingale_vilenkinIntervalAvg m hg) hi,
     vilenkinFourierCoeff_vilenkinIntervalAvg_eq_of_lt hi hg]
+
 @[simp] theorem vilenkinMartingalePartialSum_vilenkinIntervalAvg (n : ℕ) {g : VilenkinGroup m → ℂ}
     (hg : Integrable g (vilenkinMeasure m)) (x : VilenkinGroup m) :
     vilenkinMartingalePartialSum m n (fun k ↦ vilenkinIntervalAvg m k g) x =
       vilenkinPartialSum m n g x := by
   simp [vilenkinMartingalePartialSum_def, vilenkinPartialSum_def, hm, hg]
+
 @[simp] theorem vilenkinMartingaleFejerMean_vilenkinIntervalAvg (n : ℕ) {g : VilenkinGroup m → ℂ}
     (hg : Integrable g (vilenkinMeasure m)) (x : VilenkinGroup m) :
     vilenkinMartingaleFejerMean m n (fun k ↦ vilenkinIntervalAvg m k g) x =
       vilenkinFejerMean m n g x := by
   simp [vilenkinMartingaleFejerMean_def, vilenkinFejerMean_def, hm, hg]
+
 /-- Agreement of `vilenkinMartingaleFejerMax` on `fun k ↦ vilenkinIntervalAvg m k g` with
 `σ^* g`. -/
 theorem vilenkinMartingaleFejerMax_vilenkinIntervalAvg {g : VilenkinGroup m → ℂ}
@@ -410,16 +433,19 @@ theorem vilenkinMartingaleFejerMax_vilenkinIntervalAvg {g : VilenkinGroup m → 
       fun k ↦ vilenkinIntervalAvg m k g from
       funext fun k ↦ funext (vilenkinPartialSum_vilenkinModulus_eq_vilenkinIntervalAvg k hg),
     vilenkinMartingaleFourierCoeff_vilenkinIntervalAvg hm hg i]
+
 @[simp] theorem vilenkinMartingalePartialSum_vilenkinPartialSum_vilenkinModulus (n : ℕ)
     {g : VilenkinGroup m → ℂ} (hg : Integrable g (vilenkinMeasure m)) (x : VilenkinGroup m) :
     vilenkinMartingalePartialSum m n (fun k ↦ vilenkinPartialSum m (vilenkinModulus m k) g) x =
       vilenkinPartialSum m n g x := by
   simp [vilenkinMartingalePartialSum_def, vilenkinPartialSum_def, hm, hg]
+
 @[simp] theorem vilenkinMartingaleFejerMean_vilenkinPartialSum_vilenkinModulus (n : ℕ)
     {g : VilenkinGroup m → ℂ} (hg : Integrable g (vilenkinMeasure m)) (x : VilenkinGroup m) :
     vilenkinMartingaleFejerMean m n (fun k ↦ vilenkinPartialSum m (vilenkinModulus m k) g) x =
       vilenkinFejerMean m n g x := by
   simp [vilenkinMartingaleFejerMean_def, vilenkinFejerMean_def, hm, hg]
+
 /-- Agreement of `vilenkinMartingaleFejerMax` on `fun k ↦ S_{M_k} g` with `σ^* g`. -/
 theorem vilenkinMartingaleFejerMax_vilenkinPartialSum_vilenkinModulus
     {g : VilenkinGroup m → ℂ} (hg : Integrable g (vilenkinMeasure m)) (x : VilenkinGroup m) :

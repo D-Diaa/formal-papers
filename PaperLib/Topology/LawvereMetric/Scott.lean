@@ -124,6 +124,7 @@ section ZeroSets
 def weightZeroSet {X : Type*} (φ : X → ℝ≥0∞) : Set X := { x : X | φ x = 0 }
 
 lemma weightZeroSet_def {X : Type*} (φ : X → ℝ≥0∞) : weightZeroSet φ = { x : X | φ x = 0 } := rfl
+
 @[simp, grind =] lemma mem_weightZeroSet_iff {X : Type*} {φ : X → ℝ≥0∞} {x : X} :
     x ∈ weightZeroSet φ ↔ φ x = 0 := Iff.rfl
 
@@ -351,8 +352,10 @@ section YonedaLimits
 `d a y = ⨅ i : I, ⨆ (j : I) (_ : i ≤ j), d (x j) y` for all `y : X`. -/
 def IsYonedaLimit {X I : Type*} [LE I] (d : X → X → ℝ≥0∞) (x : I → X) (a : X) : Prop :=
   ∀ y : X, d a y = ⨅ i : I, ⨆ (j : I) (_ : i ≤ j), d (x j) y
+
 lemma isYonedaLimit_def {X I : Type*} [LE I] (d : X → X → ℝ≥0∞) (x : I → X) (a : X) :
     IsYonedaLimit d x a = (∀ y : X, d a y = ⨅ i : I, ⨆ (j : I) (_ : i ≤ j), d (x j) y) := rfl
+
 @[simp, grind =] lemma isYonedaLimit_iff {X I : Type*} [LE I] {d : X → X → ℝ≥0∞} {x : I → X}
     {a : X} : IsYonedaLimit d x a ↔ ∀ y : X, d a y = ⨅ i : I, ⨆ (j : I) (_ : i ≤ j), d (x j) y :=
   Iff.rfl
@@ -445,16 +448,20 @@ def IsLawvereScottContinuous {X : Type u} {Y : Type v}
     (dX : X → X → ℝ≥0∞) (dY : Y → Y → ℝ≥0∞) (f : X → Y) : Prop :=
   IsNonExpansive dX dY f ∧ ∀ φ : X → ℝ≥0∞, IsWeightIdeal dX φ →
     ∀ a : X, IsColimit dX φ a → IsColimit dY (pushWeight dY f φ) (f a)
+
 lemma isLawvereScottContinuous_def (dX : X → X → ℝ≥0∞) (dY : Y → Y → ℝ≥0∞) (f : X → Y) :
     IsLawvereScottContinuous dX dY f =
       (IsNonExpansive dX dY f ∧ ∀ φ : X → ℝ≥0∞, IsWeightIdeal dX φ →
         ∀ a : X, IsColimit dX φ a → IsColimit dY (pushWeight dY f φ) (f a)) := rfl
+
 @[simp, grind =] lemma isLawvereScottContinuous_iff {dX : X → X → ℝ≥0∞} {dY : Y → Y → ℝ≥0∞}
     {f : X → Y} : IsLawvereScottContinuous dX dY f ↔
       IsNonExpansive dX dY f ∧ ∀ φ : X → ℝ≥0∞, IsWeightIdeal dX φ →
         ∀ a : X, IsColimit dX φ a → IsColimit dY (pushWeight dY f φ) (f a) := Iff.rfl
+
 lemma IsLawvereScottContinuous.isNonExpansive {dX : X → X → ℝ≥0∞} {dY : Y → Y → ℝ≥0∞}
     {f : X → Y} (hf : IsLawvereScottContinuous dX dY f) : IsNonExpansive dX dY f := hf.1
+
 lemma IsLawvereScottContinuous.isColimit_pushWeight {dX : X → X → ℝ≥0∞} {dY : Y → Y → ℝ≥0∞}
     {f : X → Y} (hf : IsLawvereScottContinuous dX dY f) {φ : X → ℝ≥0∞} (hφ : IsWeightIdeal dX φ)
     {a : X} (ha : IsColimit dX φ a) : IsColimit dY (pushWeight dY f φ) (f a) := hf.2 φ hφ a ha
@@ -558,16 +565,20 @@ def IsLawvereLimitPreserving {X : Type u} {Y : Type v}
     (dX : X → X → ℝ≥0∞) (dY : Y → Y → ℝ≥0∞) (f : X → Y) : Prop :=
   IsNonExpansive dX dY f ∧ ∀ lam : X → ℝ≥0∞, IsWeightFilter dX lam →
     ∀ a : X, IsLimit dX lam a → IsLimit dY (pushWeight (lawvereOp dY) f lam) (f a)
+
 lemma isLawvereLimitPreserving_def (dX : X → X → ℝ≥0∞) (dY : Y → Y → ℝ≥0∞) (f : X → Y) :
     IsLawvereLimitPreserving dX dY f =
       (IsNonExpansive dX dY f ∧ ∀ lam : X → ℝ≥0∞, IsWeightFilter dX lam →
         ∀ a : X, IsLimit dX lam a → IsLimit dY (pushWeight (lawvereOp dY) f lam) (f a)) := rfl
+
 @[simp, grind =] lemma isLawvereLimitPreserving_iff {dX : X → X → ℝ≥0∞} {dY : Y → Y → ℝ≥0∞}
     {f : X → Y} : IsLawvereLimitPreserving dX dY f ↔
       IsNonExpansive dX dY f ∧ ∀ lam : X → ℝ≥0∞, IsWeightFilter dX lam →
         ∀ a : X, IsLimit dX lam a → IsLimit dY (pushWeight (lawvereOp dY) f lam) (f a) := Iff.rfl
+
 lemma IsLawvereLimitPreserving.isNonExpansive {dX : X → X → ℝ≥0∞} {dY : Y → Y → ℝ≥0∞}
     {f : X → Y} (hf : IsLawvereLimitPreserving dX dY f) : IsNonExpansive dX dY f := hf.1
+
 lemma IsLawvereLimitPreserving.isLimit_pushWeight {dX : X → X → ℝ≥0∞} {dY : Y → Y → ℝ≥0∞}
     {f : X → Y} (hf : IsLawvereLimitPreserving dX dY f) {lam : X → ℝ≥0∞}
     (hlam : IsWeightFilter dX lam) {a : X} (ha : IsLimit dX lam a) :
@@ -627,14 +638,18 @@ variable {X : Type u}
 `[0, ∞]`-Scott continuous into `(ℝ≥0∞, lawvereLeft)`. -/
 def IsOpenWeightFilter {X : Type u} (d : X → X → ℝ≥0∞) (lam : X → ℝ≥0∞) : Prop :=
   IsWeightFilter d lam ∧ IsLawvereScottContinuous d lawvereLeft lam
+
 lemma isOpenWeightFilter_def (d : X → X → ℝ≥0∞) (lam : X → ℝ≥0∞) :
     IsOpenWeightFilter d lam =
       (IsWeightFilter d lam ∧ IsLawvereScottContinuous d lawvereLeft lam) := rfl
+
 @[simp, grind =] lemma isOpenWeightFilter_iff {d : X → X → ℝ≥0∞} {lam : X → ℝ≥0∞} :
     IsOpenWeightFilter d lam ↔
       IsWeightFilter d lam ∧ IsLawvereScottContinuous d lawvereLeft lam := Iff.rfl
+
 lemma IsOpenWeightFilter.isWeightFilter {d : X → X → ℝ≥0∞} {lam : X → ℝ≥0∞}
     (h : IsOpenWeightFilter d lam) : IsWeightFilter d lam := h.1
+
 lemma IsOpenWeightFilter.isLawvereScottContinuous {d : X → X → ℝ≥0∞} {lam : X → ℝ≥0∞}
     (h : IsOpenWeightFilter d lam) : IsLawvereScottContinuous d lawvereLeft lam := h.2
 
@@ -679,9 +694,11 @@ section Precompact
 exists a finite subset `F : Finset X` such that every `y : X` admits `x ∈ F` with `d x y < r`. -/
 def IsPrecompact {X : Type*} (d : X → X → ℝ≥0∞) : Prop :=
   ∀ r : ℝ≥0, 0 < r → ∃ F : Finset X, ∀ y : X, ∃ x ∈ F, d x y < (r : ℝ≥0∞)
+
 lemma isPrecompact_def {X : Type*} (d : X → X → ℝ≥0∞) :
     IsPrecompact d = (∀ r : ℝ≥0, 0 < r → ∃ F : Finset X, ∀ y : X, ∃ x ∈ F, d x y < (r : ℝ≥0∞)) :=
   rfl
+
 @[simp, grind =] lemma isPrecompact_iff {X : Type*} {d : X → X → ℝ≥0∞} :
     IsPrecompact d ↔ ∀ r : ℝ≥0, 0 < r → ∃ F : Finset X, ∀ y : X, ∃ x ∈ F, d x y < (r : ℝ≥0∞) :=
   Iff.rfl
@@ -697,6 +714,7 @@ theorem isPrecompact_of_finite {X : Type*} [Finite X] {d : X → X → ℝ≥0�
 precompact. -/
 def IsPrecompactSubset {X : Type*} (d : X → X → ℝ≥0∞) (K : Set X) : Prop :=
   IsPrecompact (fun a b : K ↦ d a.1 b.1)
+
 lemma isPrecompactSubset_def {X : Type*} (d : X → X → ℝ≥0∞) (K : Set X) :
     IsPrecompactSubset d K = IsPrecompact (fun a b : K ↦ d a.1 b.1) := rfl
 
@@ -728,16 +746,19 @@ def IsSmythComplete {X : Type u} (d : X → X → ℝ≥0∞) : Prop :=
   IsSeparated d ∧ ∀ {I : Type u} [Preorder I] (x : I → X), IsForwardCauchy d x →
     ∃ a : X, ∀ ε : ℝ≥0, 0 < ε →
       ∃ i₀ : I, ∀ j : I, i₀ ≤ j → d (x j) a < (ε : ℝ≥0∞) ∧ d a (x j) < (ε : ℝ≥0∞)
+
 lemma isSmythComplete_def (d : X → X → ℝ≥0∞) :
     IsSmythComplete d =
       (IsSeparated d ∧ ∀ {I : Type u} [Preorder I] (x : I → X), IsForwardCauchy d x →
         ∃ a : X, ∀ ε : ℝ≥0, 0 < ε →
           ∃ i₀ : I, ∀ j : I, i₀ ≤ j → d (x j) a < (ε : ℝ≥0∞) ∧ d a (x j) < (ε : ℝ≥0∞)) := rfl
+
 @[simp, grind =] lemma isSmythComplete_iff {d : X → X → ℝ≥0∞} :
     IsSmythComplete d ↔
       IsSeparated d ∧ ∀ {I : Type u} [Preorder I] (x : I → X), IsForwardCauchy d x →
         ∃ a : X, ∀ ε : ℝ≥0, 0 < ε →
           ∃ i₀ : I, ∀ j : I, i₀ ≤ j → d (x j) a < (ε : ℝ≥0∞) ∧ d a (x j) < (ε : ℝ≥0∞) := Iff.rfl
+
 lemma IsSmythComplete.isSeparated {d : X → X → ℝ≥0∞} (hs : IsSmythComplete d) : IsSeparated d :=
   hs.1
 

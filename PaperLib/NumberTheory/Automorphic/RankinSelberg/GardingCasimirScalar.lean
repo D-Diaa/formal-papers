@@ -95,6 +95,7 @@ private lemma integral_finset_sum_real {X ι : Type*} [MeasurableSpace X] (μ : 
     have ha := hf a (Finset.mem_insert_self a t)
     simp_rw [Finset.sum_insert hat]
     exact ⟨ha.add hint_t, (integral_add ha hint_t).trans (congrArg _ heq_t)⟩
+
 private lemma norm_sq_sum_smul_orthonormal {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {d : ℕ} {e : Fin d → H} (he : Orthonormal ℂ e) (c : Fin d → ℂ) :
     ‖∑ i : Fin d, c i • e i‖ ^ 2 = ∑ i : Fin d, ‖c i‖ ^ 2 := by
@@ -111,6 +112,7 @@ private lemma norm_sq_sum_smul_orthonormal {H : Type*} [NormedAddCommGroup H]
     simp [Complex.conj_mul']
   rw [← inner_self_eq_norm_sq (𝕜 := ℂ), hinner]
   exact Complex.ofReal_re _
+
 /-- **Bergman–Parseval Orthonormal Square-Sum Bound**: if $F : H \to_{\mathbb{C}} (X \to
 \mathbb{C})$ has measurable outputs on a finite measure space $(X, \mu)$, satisfies
 $\int_X \|F x z\|^2 \, \mathrm{d}\mu = C \|T x\|^2$ ($C > 0$) and $\|F x z\| \le B \|x\|$
@@ -168,6 +170,7 @@ theorem sum_normSq_le_of_bergman_parseval {X H : Type*} [MeasurableSpace X] (μ 
       _ = B ^ 2 * (μ Set.univ).toReal := by
           rw [integral_const, smul_eq_mul, mul_comm, Measure.real_def]
   exact (le_div_iff₀ hC).mpr (by linarith)
+
 private lemma orthonormal_fin_cons {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {k : ℕ} {e : Fin k → H} (he : Orthonormal ℂ e) {u : H} (hu_norm : ‖u‖ = 1)
     (hu_orth : ∀ i : Fin k, ⟪e i, u⟫_ℂ = 0) :
@@ -184,6 +187,7 @@ private lemma orthonormal_fin_cons {H : Type*} [NormedAddCommGroup H] [InnerProd
     · simp [Fin.cons_zero, Fin.cons_succ, Fin.succ_ne_zero, hu_orth i']
     · simp only [Fin.cons_succ, Fin.succ_inj]
       exact orthonormal_iff_ite.mp he i' j'
+
 private lemma exists_finite_orthonormal_tail_le {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] (T : H →L[ℂ] H) {M : ℝ}
     (hsum : ∀ (d : ℕ) (e : Fin d → H), Orthonormal ℂ e → ∑ i : Fin d, ‖T (e i)‖ ^ 2 ≤ M)
@@ -243,6 +247,7 @@ private lemma exists_finite_orthonormal_tail_le {H : Type*} [NormedAddCommGroup 
       exact Nat.lt_floor_add_one (M / ε ^ 2)
     have hM_lt : M < (N : ℝ) * ε ^ 2 := (div_lt_iff₀ (sq_pos_of_pos hε)).mp hN_gt
     linarith
+
 /-- Any bounded operator on a complex Hilbert space whose square-norms over finite orthonormal
 systems are uniformly bounded is a compact operator (`IsCompactOperator`). -/
 theorem isCompactOperator_of_orthonormal_sum_le {H : Type*} [NormedAddCommGroup H]
@@ -302,6 +307,7 @@ theorem isCompactOperator_of_orthonormal_sum_le {H : Type*} [NormedAddCommGroup 
       _ ≤ (ε / 2) * ‖x - P x‖ := htail (x - P x) hy_orth
       _ ≤ (ε / 2) * ‖x‖ := mul_le_mul_of_nonneg_left hpyth (half_pos hε).le
   exact hop.trans_lt (half_lt_self hε)
+
 /-- **Bergman–Parseval Compactness Theorem**: under the hypotheses of
 `sum_normSq_le_of_bergman_parseval` on a complete complex Hilbert space $H$, $T$ is a compact
 operator. -/
@@ -314,6 +320,7 @@ theorem isCompactOperator_of_bergman_parseval {X H : Type*} [MeasurableSpace X] 
     IsCompactOperator T :=
   isCompactOperator_of_orthonormal_sum_le T fun _ _ he ↦
     sum_normSq_le_of_bergman_parseval μ T F hC hmeas hl2 hsup he
+
 /-- **Gelfand–Piatetski-Shapiro Compactness of Adelic Convolution Operators**: any compactly
 supported continuous kernel $\Phi$ whose smoothed automorphic convolution on dense $W \le H$ is
 uniformly bounded in $L^\infty$ defines a compact operator $\pi(\Phi)$ on $H$. -/
@@ -378,6 +385,7 @@ theorem isCompactOperator_adelicConvOp {F : Type*} [Field F] [NumberField F] {n 
   simp_rw [hlce]
   exact (integral_normSq_adelicExtendedConv μG hω π hunit hcont μQ hW_inv ι hι_eqv hι_cont hγ hz
     hint_sq hl2_sq hW_dense Φ hΦ_cont hΦ_supp hbound x).2
+
 /-- **Positive Compact Self-Adjoint Eigenspace Theorem**: for any nonzero compact operator
 $T : H \to_L[\mathbb{C}] H$ on a complex Hilbert space $H$, $A := T \circ T^\dagger$ admits a
 strictly positive eigenvalue $\lambda_0 > 0$ whose eigenspace $\ker(A - \lambda_0 I)$ is nonzero
@@ -800,6 +808,7 @@ private lemma fderiv_archOrbitMap_placeFactorKernel_one [μG.IsMulLeftInvariant]
       rfl
     exact (hrhs_eq ▸ hd_rhs).congr_of_eventuallyEq (Eventually.of_forall heq_fn)
   exact hd_lhs.unique hd_rhs'
+
 private lemma adelicConvOp_placeFactorKernel_add (he : Continuous e)
     (he_symm : Continuous e.symm)
     (φ₁ φ₂ : smoothUGLSubmodule 𝕂 n) {ψ : AwayArchFinGL F n w → ℂ}
@@ -828,6 +837,7 @@ private lemma adelicConvOp_placeFactorKernel_add (he : Continuous e)
   rw [← integral_add (hint φ₁) (hint φ₂)]
   refine integral_congr_ae (Eventually.of_forall fun g ↦ ?_)
   simp only [placeFactorKernel_apply, Submodule.coe_add, Pi.add_apply, add_mul, add_smul]
+
 private lemma adelicConvOp_placeFactorKernel_smul (he : Continuous e)
     (he_symm : Continuous e.symm)
     (c : ℂ) (φ : smoothUGLSubmodule 𝕂 n) {ψ : AwayArchFinGL F n w → ℂ}
@@ -842,6 +852,7 @@ private lemma adelicConvOp_placeFactorKernel_smul (he : Continuous e)
   refine integral_congr_ae (Eventually.of_forall fun g ↦ ?_)
   simp only [placeFactorKernel_apply, Submodule.coe_smul_of_tower, Pi.smul_apply, smul_eq_mul,
     mul_assoc, mul_smul]
+
 private lemma archUEA_placeFactorKernel_adelicConvOp_aux [μG.IsMulLeftInvariant] (he : Continuous e)
     (he_symm : Continuous e.symm)
     (D_orb : UniversalEnvelopingAlgebra ℂ (Matrix (Fin n) (Fin n) ℂ) →ₐ[ℂ]
@@ -1191,6 +1202,7 @@ private lemma adelicArchPlace_central_enveloping_scalar_aux
     simp_rw [adelicExtendedConv_coe_mem]
     exact hsm_sub u g
   exact sub_eq_zero.mp ((hlin_all x).symm.trans hzero_d)
+
 /-- **Archimedean Central Enveloping Scalar Theorem (Real Place)**: on a topologically irreducible
 unitary representation $\pi$ admitting an $L^2(\mu_Q)$-isometric realization on dense $W \le H$ with
 a nonzero smooth factorized convolution bounded in $L^\infty$, every
@@ -1281,6 +1293,7 @@ theorem adelicRealPlace_central_enveloping_scalar
       (fun X v ↦ by rw [archUEAEndReal_ι_apply, one_smul]; rfl)
       (fun X φ₀ ↦ by rw [ueaMatEndReal_ι, LinearMap.add_apply, LinearMap.smul_apply, one_smul])
       hc hs Z φ x)
+
 /-- **Archimedean Central Enveloping Scalar Theorem (Complex Place)**: on a topologically
 irreducible unitary representation $\pi$ admitting an $L^2(\mu_Q)$-isometric realization on dense
 $W \le H$ with a nonzero smooth factorized convolution bounded in $L^\infty$, every

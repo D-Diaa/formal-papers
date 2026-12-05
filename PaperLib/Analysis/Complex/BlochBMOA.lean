@@ -282,7 +282,9 @@ private lemma ibp_twice_zero_boundary {f f₁ f₂ g g₁ g₂ : ℝ → ℝ} {A
   linarith [c1, c2, s1, s2]
 
 private noncomputable def cutoffX (c R x : ℝ) : ℝ := (1 - ((x - c) / R) ^ 2) ^ 2
+
 private noncomputable def cutoffX1 (c R x : ℝ) : ℝ := -4 * (x - c) * (R ^ 2 - (x - c) ^ 2) / R ^ 4
+
 private noncomputable def cutoffX2 (c R x : ℝ) : ℝ := (12 * (x - c) ^ 2 - 4 * R ^ 2) / R ^ 4
 
 private lemma hasDerivAt_cutoffX (c R : ℝ) (hR : R ≠ 0) (x : ℝ) :
@@ -321,7 +323,9 @@ private lemma cutoffX_props (c R : ℝ) (hR : 0 < R) :
       div_le_div_of_nonneg_right (by nlinarith) (by positivity)⟩
 
 private noncomputable def cutoffY (H y : ℝ) : ℝ := y * (1 - (y / H) ^ 2) ^ 2
+
 private noncomputable def cutoffY1 (H y : ℝ) : ℝ := (H ^ 4 - 6 * H ^ 2 * y ^ 2 + 5 * y ^ 4) / H ^ 4
+
 private noncomputable def cutoffY2 (H y : ℝ) : ℝ := (-12 * H ^ 2 * y + 20 * y ^ 3) / H ^ 4
 
 private lemma hasDerivAt_cutoffY (H : ℝ) (hH : H ≠ 0) (y : ℝ) :
@@ -376,13 +380,17 @@ private lemma hasDerivAt_holo_slice {f : ℂ → ℂ} {x y : ℝ}
     (Complex.reCLM.hasFDerivAt.comp_hasDerivAt y hcy).congr_deriv (by simp [smul_eq_mul, mul_re])⟩
 
 private noncomputable def holoImSq (g : ℂ → ℂ) (x y : ℝ) : ℝ := (g ((x : ℂ) + (y : ℂ) * I)).im ^ 2
+
 private noncomputable def holoImSqX (g : ℂ → ℂ) (x y : ℝ) : ℝ :=
   2 * (g ((x : ℂ) + (y : ℂ) * I)).im * (deriv g ((x : ℂ) + (y : ℂ) * I)).im
+
 private noncomputable def holoImSqXX (g : ℂ → ℂ) (x y : ℝ) : ℝ :=
   2 * (deriv g ((x : ℂ) + (y : ℂ) * I)).im ^ 2 +
     2 * (g ((x : ℂ) + (y : ℂ) * I)).im * (deriv (deriv g) ((x : ℂ) + (y : ℂ) * I)).im
+
 private noncomputable def holoImSqY (g : ℂ → ℂ) (x y : ℝ) : ℝ :=
   2 * (g ((x : ℂ) + (y : ℂ) * I)).im * (deriv g ((x : ℂ) + (y : ℂ) * I)).re
+
 private noncomputable def holoImSqYY (g : ℂ → ℂ) (x y : ℝ) : ℝ :=
   2 * (deriv g ((x : ℂ) + (y : ℂ) * I)).re ^ 2 -
     2 * (g ((x : ℂ) + (y : ℂ) * I)).im * (deriv (deriv g) ((x : ℂ) + (y : ℂ) * I)).im

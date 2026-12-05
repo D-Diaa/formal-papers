@@ -32,6 +32,7 @@ open Filter TopologicalSpace
 namespace CStarAlgebra
 
 private abbrev Espace (d : ℕ) := EuclideanSpace ℂ (Fin d)
+
 private abbrev EndE (d : ℕ) := Espace d →L[ℂ] Espace d
 
 /-! ### Section 1: $C_{qa} \subseteq C_{qc}$ via Sequential GNS Limit -/

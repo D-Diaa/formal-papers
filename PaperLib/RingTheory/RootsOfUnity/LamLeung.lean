@@ -119,9 +119,13 @@ section InternalLamLeungHelpers
 namespace IsPrimitiveRoot
 
 private def posPart (z : ℤ) : ℕ := (max z 0).natAbs
+
 private def negPart (z : ℤ) : ℕ := (max (-z) 0).natAbs
+
 private def posWt {m : ℕ} (D : Fin m → ℤ) : ℕ := ∑ x : Fin m, posPart (D x)
+
 private def negWt {m : ℕ} (D : Fin m → ℤ) : ℕ := ∑ x : Fin m, negPart (D x)
+
 private def vecWt {m : ℕ} (g : Fin m → ℕ) : ℕ := ∑ x : Fin m, g x
 
 private def evalRoot {R : Type*} [CommRing R] {m : ℕ} (η : R) (D : Fin m → ℤ) : R :=

@@ -47,11 +47,14 @@ lemma evalStarWord_def {R : Type*} [Monoid R] [Star R] (A : R) :
 
 @[simp, grind =] theorem evalStarWord_one {R : Type*} [Monoid R] [Star R] (A : R) :
     evalStarWord A 1 = 1 := map_one _
+
 @[simp, grind =] theorem evalStarWord_mul {R : Type*} [Monoid R] [Star R] (A : R)
     (w₁ w₂ : FreeMonoid Bool) : evalStarWord A (w₁ * w₂) = evalStarWord A w₁ * evalStarWord A w₂ :=
   map_mul _ _ _
+
 @[simp, grind =] theorem evalStarWord_of_false {R : Type*} [Monoid R] [Star R] (A : R) :
     evalStarWord A (FreeMonoid.of false) = A := by rfl
+
 @[simp, grind =] theorem evalStarWord_of_true {R : Type*} [Monoid R] [Star R] (A : R) :
     evalStarWord A (FreeMonoid.of true) = star A := by rfl
 

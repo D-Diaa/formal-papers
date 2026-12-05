@@ -11,16 +11,19 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
-# Perturbation Bounds and Directional Second Derivatives for Wide Neural Tangent Kernels
+# Perturbation and Adjoint Bounds for Wide Neural Tangent Kernels
 
-Under standard Lean axioms, this internal support module proves:
-1. Pre-activation perturbation bounds (`norm_ntkPreAct_sub_le_of_ball`), backward adjoint norm and
-   perturbation bounds (`norm_ntkAdjPre_le_of_ball`, `norm_ntkAdjPre_sub_le_of_ball`,
-   `norm_ntkBackVec_le_of_ball`), and gradient norm bounds (`norm_ntkGrad_le_of_ball`) on
-   parameter balls `Metric.closedBall θ₀ R`.
-2. Exact 1D directional first and second derivatives along `t ↦ θ + t • w`
-   (`hasDerivAt_ntkHidden_line`, `secondDeriv_ntkEval_line_eq`), the telescoping second-derivative
-   formula (`ntkEvalD2_eq_sum`), and the unit-direction bound `abs_ntkEvalD2_le_balanced`.
+This internal support module proves perturbation and backward adjoint bounds on parameter balls
+`Metric.closedBall θ₀ R` for wide neural tangent kernels:
+
+## Main results
+
+- `NeuralNetwork.norm_ntkPreAct_sub_le_of_ball`: pre-activation perturbation bound on a parameter
+  ball.
+- `NeuralNetwork.norm_ntkAdjPre_le_of_ball`: backward adjoint norm bound on a parameter ball.
+- `NeuralNetwork.norm_ntkAdjPre_sub_le_of_ball`: backward adjoint perturbation bound on a parameter
+  ball.
+- `NeuralNetwork.norm_ntkBackVec_le_of_ball`: backward vector norm bound on a parameter ball.
 -/
 
 @[expose] public section

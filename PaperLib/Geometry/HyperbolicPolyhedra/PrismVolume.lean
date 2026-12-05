@@ -51,9 +51,11 @@ section Helpers
 private lemma hasDerivAt_fn {f g : ℝ → ℝ} {f' d x : ℝ} (h : HasDerivAt f f' x)
     (heq : ∀ t, f t = g t) (hd : f' = d) : HasDerivAt g d x := by
   rwa [show f = g from funext heq, hd] at h
+
 private lemma strict_tri_of_abs_lt {a b c : ℝ} (hsub : |a - b| < c) (hadd : c < a + b) :
     a < b + c ∧ b < a + c ∧ c < a + b := by
   have habs := abs_lt.mp hsub; exact ⟨by linarith, by linarith, hadd⟩
+
 private lemma two_side_deriv_linkTriangleAngle {f g : ℝ → ℝ} {f' g' c x₀ : ℝ}
     (hab : f x₀ < g x₀ + c) (hbc : g x₀ < f x₀ + c) (hca : c < f x₀ + g x₀)
     (hf : HasDerivAt f f' x₀) (hg : HasDerivAt g g' x₀) :
@@ -92,6 +94,7 @@ private lemma two_side_deriv_linkTriangleAngle {f g : ℝ → ℝ} {f' g' c x₀
       (by linarith) (by linarith) (by linarith),
     hsin₁, hsin₂, hsqrt, linkTriangleCos_def, linkTriangleCos_def]
   field_simp [hpos.1.ne', hpos.2.1.ne', hpos.2.2.ne', (Real.sqrt_pos.mpr hΔ).ne']; ring
+
 private lemma hasDerivAt_trapezoidHorocycleArc_diag (t l : ℝ) :
     HasDerivAt (fun s ↦ trapezoidHorocycleArc s s l)
       (-Real.exp (-2 * t) / trapezoidHorocycleArc t t l) t := by
@@ -105,6 +108,7 @@ private lemma hasDerivAt_trapezoidHorocycleArc_diag (t l : ℝ) :
   refine hasDerivAt_fn (hsq.sqrt (trapezoidHorocycleArcSq_pos t t l).ne')
     (fun s ↦ (trapezoidHorocycleArc_def s s l).symm) ?_
   rw [← trapezoidHorocycleArc_def]; field_simp [(trapezoidHorocycleArc_pos t t l).ne']
+
 /-- Scaling symmetry `exp r₁ * α₁₂ = exp r₂ * α₂₁` across endpoints of a semi-ideal trapezoid. -/
 theorem exp_mul_trapezoidHorocycleArc_comm (r₁ r₂ l₁₂ : ℝ) :
     Real.exp r₁ * trapezoidHorocycleArc r₁ r₂ l₁₂ =
@@ -118,6 +122,7 @@ theorem exp_mul_trapezoidHorocycleArc_comm (r₁ r₂ l₁₂ : ℝ) :
     show (2 : ℕ) * r₁ + -2 * r₁ = 0 by push_cast; ring,
     show (2 : ℕ) * r₂ + (r₁ - r₂ - l₁₂) = r₁ + r₂ - l₁₂ by push_cast; ring,
     show (2 : ℕ) * r₂ + -2 * r₂ = 0 by push_cast; ring]
+
 /-- Endpoint symmetry of the off-diagonal Hessian weight `exp (r₂ - r₁ - l₁₂) / α₁₂²`. -/
 theorem exp_div_trapezoidHorocycleArc_sq_comm (r₁ r₂ l₁₂ : ℝ) :
     Real.exp (r₂ - r₁ - l₁₂) / trapezoidHorocycleArc r₁ r₂ l₁₂ ^ 2 =
@@ -160,119 +165,190 @@ section Defs
 variable (P : SemiIdealPrism)
 /-- Cyclic vertex permutation `(1, 2, 3) ↦ (2, 3, 1)` of a semi-ideal prism. -/
 def cycle : SemiIdealPrism := ⟨P.l₂₃, P.l₃₁, P.l₁₂, P.r₂, P.r₃, P.r₁⟩
+
 theorem cycle_def : P.cycle = ⟨P.l₂₃, P.l₃₁, P.l₁₂, P.r₂, P.r₃, P.r₁⟩ := rfl
+
 private def swap₁₂ : SemiIdealPrism := ⟨P.l₁₂, P.l₃₁, P.l₂₃, P.r₂, P.r₁, P.r₃⟩
+
 /-- Horocycle arc length `exp ((l₂₃ - l₁₂ - l₃₁) / 2)` on the upper ideal face at vertex `A₁`. -/
 noncomputable def upperArc₁ : ℝ := Real.exp ((P.l₂₃ - P.l₁₂ - P.l₃₁) / 2)
+
 /-- Horocycle arc length `exp ((l₃₁ - l₁₂ - l₂₃) / 2)` on the upper ideal face at vertex `A₂`. -/
 noncomputable def upperArc₂ : ℝ := Real.exp ((P.l₃₁ - P.l₁₂ - P.l₂₃) / 2)
+
 /-- Horocycle arc length `exp ((l₁₂ - l₂₃ - l₃₁) / 2)` on the upper ideal face at vertex `A₃`. -/
 noncomputable def upperArc₃ : ℝ := Real.exp ((P.l₁₂ - P.l₂₃ - P.l₃₁) / 2)
+
 theorem upperArc₁_def : P.upperArc₁ = Real.exp ((P.l₂₃ - P.l₁₂ - P.l₃₁) / 2) := rfl
+
 theorem upperArc₂_def : P.upperArc₂ = Real.exp ((P.l₃₁ - P.l₁₂ - P.l₂₃) / 2) := rfl
+
 theorem upperArc₃_def : P.upperArc₃ = Real.exp ((P.l₁₂ - P.l₂₃ - P.l₃₁) / 2) := rfl
+
 theorem upperArc₁_pos : 0 < P.upperArc₁ := Real.exp_pos _
+
 theorem upperArc₂_pos : 0 < P.upperArc₂ := Real.exp_pos _
+
 theorem upperArc₃_pos : 0 < P.upperArc₃ := Real.exp_pos _
+
 @[simp, grind =] theorem sq_upperArc₁ : P.upperArc₁ ^ 2 = Real.exp (P.l₂₃ - P.l₁₂ - P.l₃₁) := by
   rw [upperArc₁_def, ← Real.exp_nat_mul]; congr 1; push_cast; ring
+
 @[simp, grind =] theorem sq_upperArc₂ : P.upperArc₂ ^ 2 = Real.exp (P.l₃₁ - P.l₁₂ - P.l₂₃) := by
   rw [upperArc₂_def, ← Real.exp_nat_mul]; congr 1; push_cast; ring
+
 @[simp, grind =] theorem sq_upperArc₃ : P.upperArc₃ ^ 2 = Real.exp (P.l₁₂ - P.l₂₃ - P.l₃₁) := by
   rw [upperArc₃_def, ← Real.exp_nat_mul]; congr 1; push_cast; ring
+
 /-- Lateral horocycle arc `α₁₂` at vertex `A₁` in lateral trapezoid `A₁A₂B₂B₁`. -/
 noncomputable def latArc₁₂ : ℝ := trapezoidHorocycleArc P.r₁ P.r₂ P.l₁₂
+
 /-- Lateral horocycle arc `α₁₃` at vertex `A₁` in lateral trapezoid `A₁A₃B₃B₁`. -/
 noncomputable def latArc₁₃ : ℝ := trapezoidHorocycleArc P.r₁ P.r₃ P.l₃₁
+
 /-- Lateral horocycle arc `α₂₁` at vertex `A₂` in lateral trapezoid `A₂A₁B₁B₂`. -/
 noncomputable def latArc₂₁ : ℝ := trapezoidHorocycleArc P.r₂ P.r₁ P.l₁₂
+
 /-- Lateral horocycle arc `α₂₃` at vertex `A₂` in lateral trapezoid `A₂A₃B₃B₂`. -/
 noncomputable def latArc₂₃ : ℝ := trapezoidHorocycleArc P.r₂ P.r₃ P.l₂₃
+
 /-- Lateral horocycle arc `α₃₁` at vertex `A₃` in lateral trapezoid `A₃A₁B₁B₃`. -/
 noncomputable def latArc₃₁ : ℝ := trapezoidHorocycleArc P.r₃ P.r₁ P.l₃₁
+
 /-- Lateral horocycle arc `α₃₂` at vertex `A₃` in lateral trapezoid `A₃A₂B₂B₃`. -/
 noncomputable def latArc₃₂ : ℝ := trapezoidHorocycleArc P.r₃ P.r₂ P.l₂₃
+
 theorem latArc₁₂_def : P.latArc₁₂ = trapezoidHorocycleArc P.r₁ P.r₂ P.l₁₂ := rfl
+
 theorem latArc₁₃_def : P.latArc₁₃ = trapezoidHorocycleArc P.r₁ P.r₃ P.l₃₁ := rfl
+
 theorem latArc₂₁_def : P.latArc₂₁ = trapezoidHorocycleArc P.r₂ P.r₁ P.l₁₂ := rfl
+
 theorem latArc₂₃_def : P.latArc₂₃ = trapezoidHorocycleArc P.r₂ P.r₃ P.l₂₃ := rfl
+
 theorem latArc₃₁_def : P.latArc₃₁ = trapezoidHorocycleArc P.r₃ P.r₁ P.l₃₁ := rfl
+
 theorem latArc₃₂_def : P.latArc₃₂ = trapezoidHorocycleArc P.r₃ P.r₂ P.l₂₃ := rfl
+
 theorem latArc₁₂_pos : 0 < P.latArc₁₂ := trapezoidHorocycleArc_pos _ _ _
+
 theorem latArc₁₃_pos : 0 < P.latArc₁₃ := trapezoidHorocycleArc_pos _ _ _
+
 theorem latArc₂₁_pos : 0 < P.latArc₂₁ := trapezoidHorocycleArc_pos _ _ _
+
 theorem latArc₂₃_pos : 0 < P.latArc₂₃ := trapezoidHorocycleArc_pos _ _ _
+
 theorem latArc₃₁_pos : 0 < P.latArc₃₁ := trapezoidHorocycleArc_pos _ _ _
+
 theorem latArc₃₂_pos : 0 < P.latArc₃₂ := trapezoidHorocycleArc_pos _ _ _
+
 /-- Lower hyperbolic base edge length `B₁B₂` of `P`. -/
 noncomputable def lowerEdge₁₂ : ℝ := semiIdealLowerEdge P.r₁ P.r₂ P.l₁₂
+
 /-- Lower hyperbolic base edge length `B₂B₃` of `P`. -/
 noncomputable def lowerEdge₂₃ : ℝ := semiIdealLowerEdge P.r₂ P.r₃ P.l₂₃
+
 /-- Lower hyperbolic base edge length `B₃B₁` of `P`. -/
 noncomputable def lowerEdge₃₁ : ℝ := semiIdealLowerEdge P.r₃ P.r₁ P.l₃₁
+
 theorem lowerEdge₁₂_def : P.lowerEdge₁₂ = semiIdealLowerEdge P.r₁ P.r₂ P.l₁₂ := rfl
+
 theorem lowerEdge₂₃_def : P.lowerEdge₂₃ = semiIdealLowerEdge P.r₂ P.r₃ P.l₂₃ := rfl
+
 theorem lowerEdge₃₁_def : P.lowerEdge₃₁ = semiIdealLowerEdge P.r₃ P.r₁ P.l₃₁ := rfl
+
 theorem lowerEdge₁₂_pos : 0 < P.lowerEdge₁₂ := semiIdealLowerEdge_pos _ _ _
+
 theorem lowerEdge₂₃_pos : 0 < P.lowerEdge₂₃ := semiIdealLowerEdge_pos _ _ _
+
 theorem lowerEdge₃₁_pos : 0 < P.lowerEdge₃₁ := semiIdealLowerEdge_pos _ _ _
+
 @[simp, grind =] theorem cycle_upperArc₁ : P.cycle.upperArc₁ = P.upperArc₂ := by
   simp only [upperArc₁_def, upperArc₂_def, cycle]; congr 1; ring
+
 @[simp, grind =] theorem cycle_upperArc₂ : P.cycle.upperArc₂ = P.upperArc₃ := rfl
+
 @[simp, grind =] theorem cycle_upperArc₃ : P.cycle.upperArc₃ = P.upperArc₁ := by
   simp only [upperArc₃_def, upperArc₁_def, cycle]; congr 1; ring
+
 private lemma swap₁₂_upperArc₁ : P.swap₁₂.upperArc₁ = P.upperArc₂ := rfl
+
 private lemma swap₁₂_upperArc₂ : P.swap₁₂.upperArc₂ = P.upperArc₁ := rfl
+
 private lemma swap₁₂_upperArc₃ : P.swap₁₂.upperArc₃ = P.upperArc₃ := by
   simp only [upperArc₃_def, swap₁₂]; congr 1; ring
+
 /-- Strict Euclidean horosphere link-triangle inequalities at `A₁, A₂, A₃`. -/
 def IsAdmissible : Prop :=
   (|P.latArc₁₂ - P.latArc₁₃| < P.upperArc₁ ∧ P.upperArc₁ < P.latArc₁₂ + P.latArc₁₃) ∧
   (|P.latArc₂₃ - P.latArc₂₁| < P.upperArc₂ ∧ P.upperArc₂ < P.latArc₂₃ + P.latArc₂₁) ∧
   (|P.latArc₃₁ - P.latArc₃₂| < P.upperArc₃ ∧ P.upperArc₃ < P.latArc₃₁ + P.latArc₃₂)
+
 theorem isAdmissible_def : P.IsAdmissible =
     ((|P.latArc₁₂ - P.latArc₁₃| < P.upperArc₁ ∧ P.upperArc₁ < P.latArc₁₂ + P.latArc₁₃) ∧
     (|P.latArc₂₃ - P.latArc₂₁| < P.upperArc₂ ∧ P.upperArc₂ < P.latArc₂₃ + P.latArc₂₁) ∧
     (|P.latArc₃₁ - P.latArc₃₂| < P.upperArc₃ ∧ P.upperArc₃ < P.latArc₃₁ + P.latArc₃₂)) := rfl
+
 @[simp, grind =] theorem isAdmissible_iff : P.IsAdmissible ↔
     (|P.latArc₁₂ - P.latArc₁₃| < P.upperArc₁ ∧ P.upperArc₁ < P.latArc₁₂ + P.latArc₁₃) ∧
     (|P.latArc₂₃ - P.latArc₂₁| < P.upperArc₂ ∧ P.upperArc₂ < P.latArc₂₃ + P.latArc₂₁) ∧
     (|P.latArc₃₁ - P.latArc₃₂| < P.upperArc₃ ∧ P.upperArc₃ < P.latArc₃₁ + P.latArc₃₂) := Iff.rfl
+
 /-- Lateral interior dihedral angle `ω₁` along `A₁B₁` (opposite `upperArc₁` at `A₁`). -/
 noncomputable def omega₁ : ℝ := linkTriangleAngle P.latArc₁₂ P.latArc₁₃ P.upperArc₁
+
 /-- Lateral interior dihedral angle `ω₂` along `A₂B₂` (opposite `upperArc₂` at `A₂`). -/
 noncomputable def omega₂ : ℝ := linkTriangleAngle P.latArc₂₃ P.latArc₂₁ P.upperArc₂
+
 /-- Lateral interior dihedral angle `ω₃` along `A₃B₃` (opposite `upperArc₃` at `A₃`). -/
 noncomputable def omega₃ : ℝ := linkTriangleAngle P.latArc₃₁ P.latArc₃₂ P.upperArc₃
+
 /-- Upper interior dihedral angle `φ₁` along `A₂A₃` (opposite vertex `A₁`). -/
 noncomputable def phi₁ : ℝ := linkTriangleAngle P.latArc₂₃ P.upperArc₂ P.latArc₂₁
+
 /-- Upper interior dihedral angle `φ₂` along `A₃A₁` (opposite vertex `A₂`). -/
 noncomputable def phi₂ : ℝ := linkTriangleAngle P.latArc₃₁ P.upperArc₃ P.latArc₃₂
+
 /-- Upper interior dihedral angle `φ₃` along `A₁A₂` (opposite vertex `A₃`). -/
 noncomputable def phi₃ : ℝ := linkTriangleAngle P.latArc₁₂ P.upperArc₁ P.latArc₁₃
+
 theorem omega₁_def : P.omega₁ = linkTriangleAngle P.latArc₁₂ P.latArc₁₃ P.upperArc₁ := rfl
+
 theorem omega₂_def : P.omega₂ = linkTriangleAngle P.latArc₂₃ P.latArc₂₁ P.upperArc₂ := rfl
+
 theorem omega₃_def : P.omega₃ = linkTriangleAngle P.latArc₃₁ P.latArc₃₂ P.upperArc₃ := rfl
+
 theorem phi₁_def : P.phi₁ = linkTriangleAngle P.latArc₂₃ P.upperArc₂ P.latArc₂₁ := rfl
+
 theorem phi₂_def : P.phi₂ = linkTriangleAngle P.latArc₃₁ P.upperArc₃ P.latArc₃₂ := rfl
+
 theorem phi₃_def : P.phi₃ = linkTriangleAngle P.latArc₁₂ P.upperArc₁ P.latArc₁₃ := rfl
+
 @[simp, grind =] theorem cycle_omega₁ : P.cycle.omega₁ = P.omega₂ := by
   rw [omega₁_def, cycle_upperArc₁]; rfl
+
 @[simp, grind =] theorem cycle_omega₂ : P.cycle.omega₂ = P.omega₃ := rfl
+
 @[simp, grind =] theorem cycle_omega₃ : P.cycle.omega₃ = P.omega₁ := by
   rw [omega₃_def, cycle_upperArc₃]; rfl
+
 @[simp, grind =] theorem cycle_phi₁ : P.cycle.phi₁ = P.phi₂ := rfl
+
 @[simp, grind =] theorem cycle_phi₂ : P.cycle.phi₂ = P.phi₃ := by
   rw [phi₂_def, cycle_upperArc₃]; rfl
+
 @[simp, grind =] theorem cycle_phi₃ : P.cycle.phi₃ = P.phi₁ := by
   rw [phi₃_def, cycle_upperArc₁]; rfl
+
 /-- Cyclic permutation preserves prism admissibility. -/
 theorem IsAdmissible.cycle_prism {P : SemiIdealPrism} (h : P.IsAdmissible) :
     P.cycle.IsAdmissible := by
   rw [isAdmissible_iff] at h ⊢
   rw [cycle_upperArc₁, cycle_upperArc₃]; exact ⟨h.2.1, h.2.2, h.1⟩
+
 private lemma swap₁₂_omega₁ : P.swap₁₂.omega₁ = P.omega₂ := by
   rw [omega₁_def, swap₁₂_upperArc₁]; exact linkTriangleAngle_comm _ _ _
+
 /-- **Exact vertex-swap cosine identity**: link-triangle cosines of `φ₃` at `A₁` and `A₂` agree. -/
 theorem upperDihedralCos_eq_of_swap :
     linkTriangleCos P.latArc₁₂ P.upperArc₁ P.latArc₁₃ =
@@ -312,14 +388,18 @@ theorem upperDihedralCos_eq_of_swap :
   change _ = _ / (2 * (Real.exp P.swap₁₂.r₁ * P.latArc₂₁)); rw [← hden]; congr 1
   simp only [swap₁₂]
   rw [show P.r₃ + (P.l₁₂ - P.l₃₁ - P.l₂₃) / 2 = P.r₃ + (P.l₁₂ - P.l₂₃ - P.l₃₁) / 2 by ring]; ring
+
 /-- The upper dihedral angle `φ₃` along `A₁A₂` agrees with the link-triangle angle at `A₂`. -/
 theorem phi₃_eq_at_vertex₂ : P.phi₃ = linkTriangleAngle P.latArc₂₁ P.upperArc₂ P.latArc₂₃ := by
   rw [phi₃_def, linkTriangleAngle_def, linkTriangleAngle_def, upperDihedralCos_eq_of_swap]
+
 theorem phi₁_eq_at_vertex₃ : P.phi₁ = linkTriangleAngle P.latArc₃₂ P.upperArc₃ P.latArc₃₁ := by
   have h := P.cycle.phi₃_eq_at_vertex₂; rw [cycle_phi₃, cycle_upperArc₂] at h; exact h
+
 theorem phi₂_eq_at_vertex₁ : P.phi₂ = linkTriangleAngle P.latArc₁₃ P.upperArc₁ P.latArc₁₂ := by
   have h := P.cycle.cycle.phi₃_eq_at_vertex₂
   rw [cycle_phi₃, cycle_phi₁, cycle_upperArc₂, cycle_upperArc₃] at h; exact h
+
 private lemma swap₁₂_phi₃ : P.swap₁₂.phi₃ = P.phi₃ := by
   rw [phi₃_def, swap₁₂_upperArc₁]; exact (phi₃_eq_at_vertex₂ P).symm
 end Defs
@@ -328,6 +408,7 @@ variable {P : SemiIdealPrism}
 private lemma IsAdmissible.cycle (h : P.IsAdmissible) : P.cycle.IsAdmissible :=
   ⟨by rw [cycle_upperArc₁]; exact h.2.1, by rw [cycle_upperArc₂]; exact h.2.2,
    by rw [cycle_upperArc₃]; exact h.1⟩
+
 private lemma IsAdmissible.swap₁₂ (h : P.IsAdmissible) : P.swap₁₂.IsAdmissible :=
   ⟨by rw [swap₁₂_upperArc₁]; change |P.latArc₂₁ - P.latArc₂₃| < _ ∧ _ < P.latArc₂₁ + P.latArc₂₃
       rw [abs_sub_comm, add_comm]; exact h.2.1,
@@ -335,41 +416,57 @@ private lemma IsAdmissible.swap₁₂ (h : P.IsAdmissible) : P.swap₁₂.IsAdmi
       rw [abs_sub_comm, add_comm]; exact h.1,
    by rw [swap₁₂_upperArc₃]; change |P.latArc₃₂ - P.latArc₃₁| < _ ∧ _ < P.latArc₃₂ + P.latArc₃₁
       rw [abs_sub_comm, add_comm]; exact h.2.2⟩
+
 theorem omega₁_pos (h : P.IsAdmissible) : 0 < P.omega₁ :=
   let ht := strict_tri_of_abs_lt h.1.1 h.1.2; linkTriangleAngle_pos ht.1 ht.2.1 ht.2.2
+
 theorem omega₁_lt_pi (h : P.IsAdmissible) : P.omega₁ < Real.pi :=
   let ht := strict_tri_of_abs_lt h.1.1 h.1.2; linkTriangleAngle_lt_pi ht.1 ht.2.1 ht.2.2
+
 theorem omega₂_pos (h : P.IsAdmissible) : 0 < P.omega₂ := by
   rw [← cycle_omega₁]; exact omega₁_pos h.cycle
+
 theorem omega₂_lt_pi (h : P.IsAdmissible) : P.omega₂ < Real.pi := by
   rw [← cycle_omega₁]; exact omega₁_lt_pi h.cycle
+
 theorem omega₃_pos (h : P.IsAdmissible) : 0 < P.omega₃ := by
   rw [← cycle_omega₂, ← cycle_omega₁]; exact omega₁_pos h.cycle.cycle
+
 theorem omega₃_lt_pi (h : P.IsAdmissible) : P.omega₃ < Real.pi := by
   rw [← cycle_omega₂, ← cycle_omega₁]; exact omega₁_lt_pi h.cycle.cycle
+
 theorem phi₃_pos (h : P.IsAdmissible) : 0 < P.phi₃ := by
   have ht := strict_tri_of_abs_lt h.1.1 h.1.2
   exact linkTriangleAngle_pos (by linarith) (by linarith) (by linarith)
+
 theorem phi₃_lt_pi (h : P.IsAdmissible) : P.phi₃ < Real.pi := by
   have ht := strict_tri_of_abs_lt h.1.1 h.1.2
   exact linkTriangleAngle_lt_pi (by linarith) (by linarith) (by linarith)
+
 theorem phi₁_pos (h : P.IsAdmissible) : 0 < P.phi₁ := by rw [← cycle_phi₃]; exact phi₃_pos h.cycle
+
 theorem phi₁_lt_pi (h : P.IsAdmissible) : P.phi₁ < Real.pi := by
   rw [← cycle_phi₃]; exact phi₃_lt_pi h.cycle
+
 theorem phi₂_pos (h : P.IsAdmissible) : 0 < P.phi₂ := by
   rw [← cycle_phi₁, ← cycle_phi₃]; exact phi₃_pos h.cycle.cycle
+
 theorem phi₂_lt_pi (h : P.IsAdmissible) : P.phi₂ < Real.pi := by
   rw [← cycle_phi₁, ← cycle_phi₃]; exact phi₃_lt_pi h.cycle.cycle
+
 /-- Euclidean horosphere link angle-sum identity at ideal vertex `A₁`: `ω₁ + φ₂ + φ₃ = π`. -/
 theorem omega₁_add_phi₂_add_phi₃ (h : P.IsAdmissible) : P.omega₁ + P.phi₂ + P.phi₃ = Real.pi := by
   have ht := strict_tri_of_abs_lt h.1.1 h.1.2
   rw [omega₁_def, phi₂_eq_at_vertex₁, phi₃_def,
     linkTriangleAngle_comm P.latArc₁₂ P.upperArc₁ P.latArc₁₃]
   exact linkTriangleAngle_sum_eq_pi ht.1 ht.2.1 ht.2.2
+
 theorem omega₂_add_phi₃_add_phi₁ (h : P.IsAdmissible) : P.omega₂ + P.phi₃ + P.phi₁ = Real.pi := by
   rw [← cycle_omega₁, ← cycle_phi₂, ← cycle_phi₃]; exact omega₁_add_phi₂_add_phi₃ h.cycle
+
 theorem omega₃_add_phi₁_add_phi₂ (h : P.IsAdmissible) : P.omega₃ + P.phi₁ + P.phi₂ = Real.pi := by
   rw [← cycle_omega₂, ← cycle_phi₃, ← cycle_phi₁]; exact omega₂_add_phi₃_add_phi₁ h.cycle
+
 /-- Exact diagonal partial derivative `∂ω₁ / ∂r₁` of the lateral angle `ω₁` with respect to `r₁`. -/
 theorem hasDerivAt_omega₁_r₁ (h : P.IsAdmissible) :
     HasDerivAt (fun x ↦ ({ P with r₁ := x } : SemiIdealPrism).omega₁)
@@ -382,6 +479,7 @@ theorem hasDerivAt_omega₁_r₁ (h : P.IsAdmissible) :
     (hasDerivAt_trapezoidHorocycleArc_r₁ P.r₁ P.r₃ P.l₃₁)) (fun _ ↦ rfl) ?_
   rw [← latArc₁₂_def, ← latArc₁₃_def, ← phi₃_def, ← phi₂_eq_at_vertex₁]
   field_simp [P.latArc₁₂_pos.ne', P.latArc₁₃_pos.ne']; ring
+
 /-- Exact off-diagonal partial derivative `∂ω₁ / ∂r₂` in horocycle-arc form. -/
 theorem hasDerivAt_omega₁_r₂ (h : P.IsAdmissible) :
     HasDerivAt (fun y ↦ ({ P with r₂ := y } : SemiIdealPrism).omega₁)
@@ -391,12 +489,14 @@ theorem hasDerivAt_omega₁_r₂ (h : P.IsAdmissible) :
     (hasDerivAt_trapezoidHorocycleArc_r₂ P.r₁ P.r₂ P.l₁₂) (hasDerivAt_const P.r₂ P.latArc₁₃))
     (fun _ ↦ rfl) ?_
   rw [← latArc₁₂_def, ← phi₃_def]; field_simp [P.latArc₁₂_pos.ne']; ring
+
 theorem hasDerivAt_omega₁_r₂_exp (h : P.IsAdmissible) :
     HasDerivAt (fun y ↦ ({ P with r₂ := y } : SemiIdealPrism).omega₁)
       (-Real.cot P.phi₃ / (2 * P.latArc₁₂ ^ 2) * Real.exp (P.r₂ - P.r₁ - P.l₁₂)) P.r₂ := by
   refine hasDerivAt_fn (hasDerivAt_omega₁_r₂ h) (fun _ ↦ rfl) ?_
   rw [show -P.latArc₁₂ ^ 2 + Real.exp (-2 * P.r₁) = -Real.exp (P.r₂ - P.r₁ - P.l₁₂) by
     rw [latArc₁₂_def, sq_trapezoidHorocycleArc, trapezoidHorocycleArcSq_def]; ring]; ring
+
 /-- Exact off-diagonal partial derivative `∂ω₁ / ∂r₃` in horocycle-arc form. -/
 theorem hasDerivAt_omega₁_r₃ (h : P.IsAdmissible) :
     HasDerivAt (fun z ↦ ({ P with r₃ := z } : SemiIdealPrism).omega₁)
@@ -406,12 +506,14 @@ theorem hasDerivAt_omega₁_r₃ (h : P.IsAdmissible) :
     (hasDerivAt_const P.r₃ P.latArc₁₂) (hasDerivAt_trapezoidHorocycleArc_r₂ P.r₁ P.r₃ P.l₃₁))
     (fun _ ↦ rfl) ?_
   rw [← latArc₁₃_def, ← phi₂_eq_at_vertex₁]; field_simp [P.latArc₁₃_pos.ne']; ring
+
 theorem hasDerivAt_omega₁_r₃_exp (h : P.IsAdmissible) :
     HasDerivAt (fun z ↦ ({ P with r₃ := z } : SemiIdealPrism).omega₁)
       (-Real.cot P.phi₂ / (2 * P.latArc₁₃ ^ 2) * Real.exp (P.r₃ - P.r₁ - P.l₃₁)) P.r₃ := by
   refine hasDerivAt_fn (hasDerivAt_omega₁_r₃ h) (fun _ ↦ rfl) ?_
   rw [show -P.latArc₁₃ ^ 2 + Real.exp (-2 * P.r₁) = -Real.exp (P.r₃ - P.r₁ - P.l₃₁) by
     rw [latArc₁₃_def, sq_trapezoidHorocycleArc, trapezoidHorocycleArcSq_def]; ring]; ring
+
 /-- Loop specialization of `∂ω₁`: when `r₁ = r₂ = t`, varying both simultaneously cancels `α₁₂²`. -/
 theorem hasDerivAt_omega₁_loop_r₁₂ (h : P.IsAdmissible) (hr : P.r₁ = P.r₂) :
     HasDerivAt (fun t ↦ ({ P with r₁ := t, r₂ := t } : SemiIdealPrism).omega₁)
@@ -427,6 +529,7 @@ theorem hasDerivAt_omega₁_loop_r₁₂ (h : P.IsAdmissible) (hr : P.r₁ = P.r
     (hasDerivAt_trapezoidHorocycleArc_r₁ P.r₁ P.r₃ P.l₃₁)) (fun _ ↦ rfl) ?_
   rw [ht, ← latArc₁₃_def, ← phi₃_def, ← phi₂_eq_at_vertex₁]
   field_simp [P.latArc₁₂_pos.ne', P.latArc₁₃_pos.ne']; ring
+
 theorem hasDerivAt_omega₂_r₂ (h : P.IsAdmissible) :
     HasDerivAt (fun y ↦ ({ P with r₂ := y } : SemiIdealPrism).omega₂)
       (Real.cot P.phi₁ / (2 * P.latArc₂₃ ^ 2) * (P.latArc₂₃ ^ 2 + Real.exp (-2 * P.r₂)) +
@@ -434,16 +537,19 @@ theorem hasDerivAt_omega₂_r₂ (h : P.IsAdmissible) :
   hasDerivAt_fn (hasDerivAt_omega₁_r₁ h.cycle)
     (fun y ↦ ({ P with r₂ := y } : SemiIdealPrism).cycle_omega₁)
     (by rw [cycle_phi₃, cycle_phi₂]; rfl)
+
 theorem hasDerivAt_omega₂_r₁_exp (h : P.IsAdmissible) :
     HasDerivAt (fun x ↦ ({ P with r₁ := x } : SemiIdealPrism).omega₂)
       (-Real.cot P.phi₃ / (2 * P.latArc₂₁ ^ 2) * Real.exp (P.r₁ - P.r₂ - P.l₁₂)) P.r₁ :=
   hasDerivAt_fn (hasDerivAt_omega₁_r₂_exp h.swap₁₂)
     (fun x ↦ ({ P with r₁ := x } : SemiIdealPrism).swap₁₂_omega₁) (by rw [swap₁₂_phi₃]; rfl)
+
 theorem hasDerivAt_omega₂_r₃_exp (h : P.IsAdmissible) :
     HasDerivAt (fun z ↦ ({ P with r₃ := z } : SemiIdealPrism).omega₂)
       (-Real.cot P.phi₁ / (2 * P.latArc₂₃ ^ 2) * Real.exp (P.r₃ - P.r₂ - P.l₂₃)) P.r₃ :=
   hasDerivAt_fn (hasDerivAt_omega₁_r₂_exp h.cycle)
     (fun z ↦ ({ P with r₃ := z } : SemiIdealPrism).cycle_omega₁) (by rw [cycle_phi₃]; rfl)
+
 theorem hasDerivAt_omega₃_r₃ (h : P.IsAdmissible) :
     HasDerivAt (fun z ↦ ({ P with r₃ := z } : SemiIdealPrism).omega₃)
       (Real.cot P.phi₂ / (2 * P.latArc₃₁ ^ 2) * (P.latArc₃₁ ^ 2 + Real.exp (-2 * P.r₃)) +
@@ -452,18 +558,21 @@ theorem hasDerivAt_omega₃_r₃ (h : P.IsAdmissible) :
     (fun z ↦ (({ P with r₃ := z } : SemiIdealPrism).cycle.cycle_omega₁).trans
       (({ P with r₃ := z } : SemiIdealPrism).cycle_omega₂))
     (by rw [cycle_phi₃, cycle_phi₁, cycle_phi₂, cycle_phi₃]; rfl)
+
 theorem hasDerivAt_omega₃_r₁_exp (h : P.IsAdmissible) :
     HasDerivAt (fun x ↦ ({ P with r₁ := x } : SemiIdealPrism).omega₃)
       (-Real.cot P.phi₂ / (2 * P.latArc₃₁ ^ 2) * Real.exp (P.r₁ - P.r₃ - P.l₃₁)) P.r₁ :=
   hasDerivAt_fn (hasDerivAt_omega₁_r₂_exp h.cycle.cycle)
     (fun x ↦ (({ P with r₁ := x } : SemiIdealPrism).cycle.cycle_omega₁).trans
       (({ P with r₁ := x } : SemiIdealPrism).cycle_omega₂)) (by rw [cycle_phi₃, cycle_phi₁]; rfl)
+
 theorem hasDerivAt_omega₃_r₂_exp (h : P.IsAdmissible) :
     HasDerivAt (fun y ↦ ({ P with r₂ := y } : SemiIdealPrism).omega₃)
       (-Real.cot P.phi₁ / (2 * P.latArc₃₂ ^ 2) * Real.exp (P.r₂ - P.r₃ - P.l₂₃)) P.r₂ :=
   hasDerivAt_fn (hasDerivAt_omega₁_r₃_exp h.cycle.cycle)
     (fun y ↦ (({ P with r₂ := y } : SemiIdealPrism).cycle.cycle_omega₁).trans
       (({ P with r₂ := y } : SemiIdealPrism).cycle_omega₂)) (by rw [cycle_phi₂, cycle_phi₃]; rfl)
+
 /-- **Symmetry of mixed off-diagonal partial derivatives**: `∂ω₁ / ∂r₂ = ∂ω₂ / ∂r₁`. -/
 theorem deriv_omega₁_r₂_eq_deriv_omega₂_r₁ (h : P.IsAdmissible) :
     deriv (fun y ↦ ({ P with r₂ := y } : SemiIdealPrism).omega₁) P.r₂ =
@@ -472,6 +581,7 @@ theorem deriv_omega₁_r₂_eq_deriv_omega₂_r₁ (h : P.IsAdmissible) :
   have hcomm := exp_div_trapezoidHorocycleArc_sq_comm P.r₁ P.r₂ P.l₁₂
   rw [← latArc₁₂_def, ← latArc₂₁_def] at hcomm
   linear_combination (-Real.cot P.phi₃ / 2) * hcomm
+
 theorem deriv_omega₂_r₃_eq_deriv_omega₃_r₂ (h : P.IsAdmissible) :
     deriv (fun z ↦ ({ P with r₃ := z } : SemiIdealPrism).omega₂) P.r₃ =
       deriv (fun y ↦ ({ P with r₂ := y } : SemiIdealPrism).omega₃) P.r₂ := by
@@ -479,6 +589,7 @@ theorem deriv_omega₂_r₃_eq_deriv_omega₃_r₂ (h : P.IsAdmissible) :
   have hcomm := exp_div_trapezoidHorocycleArc_sq_comm P.r₂ P.r₃ P.l₂₃
   rw [← latArc₂₃_def, ← latArc₃₂_def] at hcomm
   linear_combination (-Real.cot P.phi₁ / 2) * hcomm
+
 theorem deriv_omega₃_r₁_eq_deriv_omega₁_r₃ (h : P.IsAdmissible) :
     deriv (fun x ↦ ({ P with r₁ := x } : SemiIdealPrism).omega₃) P.r₁ =
       deriv (fun z ↦ ({ P with r₃ := z } : SemiIdealPrism).omega₁) P.r₃ := by
@@ -493,20 +604,25 @@ end SemiIdealPrism
 
 /-- The **Lobachevsky function** `Λ(θ) = -∫₀^θ log |2 sin t| dt`. -/
 noncomputable def lobachevsky (θ : ℝ) : ℝ := -∫ t in (0 : ℝ)..θ, Real.log |2 * Real.sin t|
+
 theorem lobachevsky_def (θ : ℝ) : lobachevsky θ = -∫ t in (0 : ℝ)..θ, Real.log |2 * Real.sin t| :=
   rfl
+
 @[simp, grind =] theorem lobachevsky_zero : lobachevsky 0 = 0 := by simp [lobachevsky_def]
+
 @[simp, grind =] theorem lobachevsky_neg (θ : ℝ) : lobachevsky (-θ) = -lobachevsky θ := by
   have hcomp := intervalIntegral.integral_comp_neg (fun t ↦ Real.log |2 * Real.sin t|)
     (a := 0) (b := -θ)
   simp only [neg_neg, neg_zero, Real.sin_neg, mul_neg, abs_neg] at hcomp
   rw [lobachevsky_def, lobachevsky_def, hcomp, intervalIntegral.integral_symm 0 θ]
+
 private lemma intervalIntegrable_log_two_sin (a b : ℝ) :
     IntervalIntegrable (fun t ↦ Real.log |2 * Real.sin t|) MeasureTheory.volume a b := by
   rw [show (fun t ↦ Real.log |2 * Real.sin t|) = fun t ↦ Real.log (2 * Real.sin t) from
     funext fun _ ↦ Real.log_abs _]
   exact ((analyticOnNhd_const (v := (2 : ℝ))).mul
     Real.analyticOnNhd_sin).meromorphicOn.intervalIntegrable_log
+
 /-- Fundamental theorem of calculus for `lobachevsky` on `(0, π)`: `Λ'(θ) = -log (2 sin θ)`. -/
 theorem hasDerivAt_lobachevsky {θ : ℝ} (hθ : θ ∈ Ioo 0 Real.pi) :
     HasDerivAt lobachevsky (-Real.log (2 * Real.sin θ)) θ := by
@@ -526,10 +642,12 @@ noncomputable def volume (P : SemiIdealPrism) : ℝ :=
   (lobachevsky P.phi₁ + lobachevsky P.phi₂ + lobachevsky P.phi₃ +
     lobachevsky P.omega₁ + lobachevsky P.omega₂ + lobachevsky P.omega₃ +
     lobachevsky (P.phi₁ + P.phi₂ + P.phi₃ - Real.pi)) / 2
+
 theorem volume_def (P : SemiIdealPrism) :
     P.volume = (lobachevsky P.phi₁ + lobachevsky P.phi₂ + lobachevsky P.phi₃ +
       lobachevsky P.omega₁ + lobachevsky P.omega₂ + lobachevsky P.omega₃ +
       lobachevsky (P.phi₁ + P.phi₂ + P.phi₃ - Real.pi)) / 2 := rfl
+
 /-- Weight law `exp (l₁₂ - r₁ - r₂) = sin φ₃ sin (φ₁ + φ₂ + φ₃ - π) / (sin ω₁ sin ω₂)`. -/
 theorem exp_upper_sub_weights_eq_sin {P : SemiIdealPrism} (h : P.IsAdmissible) :
     Real.exp (P.l₁₂ - P.r₁ - P.r₂) =
@@ -596,6 +714,7 @@ theorem exp_upper_sub_weights_eq_sin {P : SemiIdealPrism} (h : P.IsAdmissible) :
     linear_combination -Real.sin P.phi₁ * Real.sin P.phi₂ * Real.sin_sq_add_cos_sq P.phi₃
   rw [eq_div_iff (mul_pos (Real.sin_pos_of_pos_of_lt_pi (omega₁_pos h) (omega₁_lt_pi h))
     (Real.sin_pos_of_pos_of_lt_pi (omega₂_pos h) (omega₂_lt_pi h))).ne']; linarith
+
 /-- In any admissible semi-ideal prism, `π < φ₁ + φ₂ + φ₃ < 3π / 2`. -/
 theorem upper_dihedral_sum_sub_pi_mem_Ioo {P : SemiIdealPrism} (h : P.IsAdmissible) :
     P.phi₁ + P.phi₂ + P.phi₃ - Real.pi ∈ Ioo 0 (Real.pi / 2) := by
@@ -616,10 +735,12 @@ theorem upper_dihedral_sum_sub_pi_mem_Ioo {P : SemiIdealPrism} (h : P.IsAdmissib
       (mul_pos (Real.sin_pos_of_pos_of_lt_pi (omega₁_pos h) (omega₁_lt_pi h))
         (Real.sin_pos_of_pos_of_lt_pi (omega₂_pos h) (omega₂_lt_pi h))).le
   linarith [exp_upper_sub_weights_eq_sin h, Real.exp_pos (P.l₁₂ - P.r₁ - P.r₂)]
+
 theorem omega_sum_lt_pi {P : SemiIdealPrism} (h : P.IsAdmissible) :
     P.omega₁ + P.omega₂ + P.omega₃ < Real.pi := by
   linarith [omega₁_add_phi₂_add_phi₃ h, omega₂_add_phi₃_add_phi₁ h, omega₃_add_phi₁_add_phi₂ h,
     (upper_dihedral_sum_sub_pi_mem_Ioo h).1]
+
 private lemma log_sin_dihedral_eq {P : SemiIdealPrism} (h : P.IsAdmissible) :
     P.l₁₂ - P.r₁ - P.r₂ = Real.log (2 * Real.sin P.phi₃) +
       Real.log (2 * Real.sin (P.phi₁ + P.phi₂ + P.phi₃ - Real.pi)) -
@@ -638,6 +759,7 @@ private lemma log_sin_dihedral_eq {P : SemiIdealPrism} (h : P.IsAdmissible) :
     rw [sub_sub, ← Real.log_mul hsφ.ne' hsδ.ne', ← Real.log_mul hsω₁.ne' hsω₂.ne',
       ← Real.log_div (mul_pos hsφ hsδ).ne' (mul_pos hsω₁ hsω₂).ne']; congr 1; ring
   rw [hrhs, ← exp_upper_sub_weights_eq_sin h, Real.log_exp]
+
 /-- **Rivin–Leibon Generalized Schläfli Formula** along `r₁`. -/
 theorem hasDerivAt_volume_r₁ {P : SemiIdealPrism} (h : P.IsAdmissible) :
     let F := fun x : ℝ ↦ ({ P with r₁ := x } : SemiIdealPrism)
@@ -725,10 +847,12 @@ end SemiIdealPrism
 noncomputable def prismHilbertEinstein (V : (Fin 3 → ℝ) → ℝ) (ω φ : (Fin 3 → ℝ) → Fin 3 → ℝ)
     (l r : Fin 3 → ℝ) : ℝ :=
   -2 * V r + (∑ m : Fin 3, r m * (2 * Real.pi - ω r m)) + ∑ m : Fin 3, l m * (Real.pi / 2 - φ r m)
+
 theorem prismHilbertEinstein_def (V : (Fin 3 → ℝ) → ℝ) (ω φ : (Fin 3 → ℝ) → Fin 3 → ℝ)
     (l r : Fin 3 → ℝ) : prismHilbertEinstein V ω φ l r =
       -2 * V r + (∑ m : Fin 3, r m * (2 * Real.pi - ω r m)) +
         ∑ m : Fin 3, l m * (Real.pi / 2 - φ r m) := rfl
+
 /-- **Schläfli / Hilbert–Einstein First-Variation Equivalence**: `∂S₁₂₃ / ∂r_k = 2π - ω_k` holds if
 and only if `-2 ∂V / ∂r_k = ∑_m r_m ∂ω_m / ∂r_k + ∑_m l_m ∂φ_m / ∂r_k`. -/
 theorem hasDerivAt_prismHilbertEinstein_iff_schlafli
@@ -763,6 +887,7 @@ theorem hasDerivAt_prismHilbertEinstein_iff_schlafli
       (-2 * V' + ((2 * Real.pi - ω r k) - ∑ m, r m * ω' m) + -∑ m, l m * φ' m) (r k) :=
     hasDerivAt_fn (((hV.const_mul (-2 : ℝ)).add hsum_ω).add hsum_φ) (fun _ ↦ rfl) rfl
   exact ⟨fun h ↦ by linarith [h.unique htot], fun hsch ↦ by convert htot using 1; linarith⟩
+
 /-- **Congruence invariance of Hessian negative definiteness** under `J : (ι → ℝ) ≃ₗ[ℝ] (ι → ℝ)`. -/
 theorem quadraticForm_neg_of_linearEquiv_congruence {ι : Type*} [Fintype ι]
     (H X : ι → ι → ℝ) (J : (ι → ℝ) ≃ₗ[ℝ] (ι → ℝ))
@@ -771,6 +896,7 @@ theorem quadraticForm_neg_of_linearEquiv_congruence {ι : Type*} [Fintype ι]
     {v : ι → ℝ} (hv : v ≠ 0) :
     ∑ i, ∑ j, X i j * v i * v j < 0 := by
   rw [hX v]; exact hH (J.symm v) (J.symm.map_ne_zero_iff.mpr hv)
+
 /-- **Legendre-dual Hessian negative definiteness** (`X = -Jᵀ (-H)⁻¹ J`). -/
 theorem quadraticForm_neg_of_legendreDual_inv {ι : Type*} [Fintype ι]
     (H Hinv J : ι → ι → ℝ) (hH_symm : ∀ i j, H i j = H j i)
@@ -816,18 +942,24 @@ variable {g n : ℕ} {F E : Type*} [Fintype F] [Fintype E] [DecidableEq E]
   (T : IdealTriangulation g n F E)
 /-- The finset of undirected edges incident to at least one triangle in `X ⊆ F`. -/
 def edgesOf (X : Finset F) : Finset E := (X ×ˢ (Finset.univ : Finset (Fin 3))).image T.edgeOf
+
 theorem edgesOf_def (X : Finset F) :
     T.edgesOf X = (X ×ˢ (Finset.univ : Finset (Fin 3))).image T.edgeOf := rfl
+
 @[simp, grind =] theorem mem_edgesOf {X : Finset F} {e : E} :
     e ∈ T.edgesOf X ↔ ∃ f ∈ X, ∃ k : Fin 3, T.edgeOf (f, k) = e := by simp [edgesOf_def]
+
 @[simp, grind =] theorem edgesOf_empty : T.edgesOf ∅ = ∅ := by simp [edgesOf_def]
+
 @[simp, grind =] theorem edgesOf_univ : T.edgesOf Finset.univ = Finset.univ := by
   ext e; simp only [mem_edgesOf, Finset.mem_univ, true_and, iff_true]
   obtain ⟨⟨f, k⟩, hfk⟩ := T.surjective_edgeOf e; exact ⟨f, k, hfk⟩
+
 @[simp, grind =] theorem edgesOf_nonempty {X : Finset F} :
     (T.edgesOf X).Nonempty ↔ X.Nonempty :=
   ⟨fun ⟨_, he⟩ ↦ let ⟨f, hf, _, _⟩ := T.mem_edgesOf.mp he; ⟨f, hf⟩,
    fun ⟨f, hf⟩ ↦ ⟨T.edgeOf (f, 0), T.mem_edgesOf.mpr ⟨f, hf, 0, rfl⟩⟩⟩
+
 /-- **Edge–face double-counting inequality**: `3 |X| ≤ 2 |edgesOf X|` for every `X ⊆ F`. -/
 theorem three_mul_card_le_two_mul_card_edgesOf (X : Finset F) :
     3 * X.card ≤ 2 * (T.edgesOf X).card := by
@@ -845,14 +977,19 @@ end IdealTriangulation
 
 /-- An exterior dihedral angle assignment `θ : E → ℝ` is **Delaunay** if `θ e ∈ (0, π)`. -/
 def IsDelaunayAngle {E : Type*} (θ : E → ℝ) : Prop := ∀ e : E, 0 < θ e ∧ θ e < Real.pi
+
 theorem isDelaunayAngle_def {E : Type*} (θ : E → ℝ) :
     IsDelaunayAngle θ = ∀ e : E, 0 < θ e ∧ θ e < Real.pi := rfl
+
 @[simp, grind =] theorem isDelaunayAngle_iff {E : Type*} {θ : E → ℝ} :
     IsDelaunayAngle θ ↔ ∀ e : E, 0 < θ e ∧ θ e < Real.pi := Iff.rfl
+
 theorem IsDelaunayAngle.pos {E : Type*} {θ : E → ℝ} (h : IsDelaunayAngle θ) (e : E) : 0 < θ e :=
   (h e).1
+
 theorem IsDelaunayAngle.lt_pi {E : Type*} {θ : E → ℝ} (h : IsDelaunayAngle θ) (e : E) :
     θ e < Real.pi := (h e).2
+
 theorem IsDelaunayAngle.pi_sub_pos {E : Type*} {θ : E → ℝ} (h : IsDelaunayAngle θ) (e : E) :
     0 < Real.pi - θ e := sub_pos.mpr (h e).2
 
@@ -861,11 +998,14 @@ variable {g n : ℕ} {F E : Type*} [Fintype F] [Fintype E]
 /-- Outgoing oriented turning-angle sum at each cusp `i : Fin n` equals `2π`. -/
 def IsNonSingularAngle (T : IdealTriangulation g n F E) (θ : E → ℝ) : Prop :=
   ∀ i : Fin n, ∑ e ∈ T.orientedEdgesFrom i, θ e.1 = 2 * Real.pi
+
 theorem isNonSingularAngle_def (T : IdealTriangulation g n F E) (θ : E → ℝ) :
     IsNonSingularAngle T θ = ∀ i : Fin n, ∑ e ∈ T.orientedEdgesFrom i, θ e.1 = 2 * Real.pi := rfl
+
 @[simp, grind =] theorem isNonSingularAngle_iff {T : IdealTriangulation g n F E} {θ : E → ℝ} :
     IsNonSingularAngle T θ ↔ ∀ i : Fin n, ∑ e ∈ T.orientedEdgesFrom i, θ e.1 = 2 * Real.pi :=
   Iff.rfl
+
 /-- For any non-singular angle assignment on `T`, `∑_{e : E} θ e = n * π`. -/
 theorem IsNonSingularAngle.sum_angle_eq {T : IdealTriangulation g n F E} {θ : E → ℝ}
     (h : IsNonSingularAngle T θ) : ∑ e : E, θ e = (n : ℝ) * Real.pi := by
@@ -877,6 +1017,7 @@ theorem IsNonSingularAngle.sum_angle_eq {T : IdealTriangulation g n F E} {θ : E
     rw [Finset.sum_congr rfl fun i _ ↦ h i, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
   linarith
+
 theorem IsNonSingularAngle.sum_pi_sub_eq {T : IdealTriangulation g n F E} {θ : E → ℝ}
     (h : IsNonSingularAngle T θ) :
     ∑ e : E, (Real.pi - θ e) = (Fintype.card F : ℝ) * Real.pi + 2 * ((g : ℝ) - 1) * Real.pi := by
@@ -889,15 +1030,19 @@ theorem IsNonSingularAngle.sum_pi_sub_eq {T : IdealTriangulation g n F E} {θ : 
     push_cast; rw [Nat.cast_sub h2]; push_cast; ring
   rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, h.sum_angle_eq,
     hE, hF]; ring
+
 /-- Subsurface Rivin–Leibon feasibility `∑_{e ∈ edgesOf X} (π - θ e) > |X| π` for `X ≠ ∅`. -/
 def IsFeasibleAngle [DecidableEq E] (T : IdealTriangulation g n F E) (θ : E → ℝ) : Prop :=
   ∀ X : Finset F, X.Nonempty → (X.card : ℝ) * Real.pi < ∑ e ∈ T.edgesOf X, (Real.pi - θ e)
+
 theorem isFeasibleAngle_def [DecidableEq E] (T : IdealTriangulation g n F E) (θ : E → ℝ) :
     IsFeasibleAngle T θ = ∀ X : Finset F, X.Nonempty →
       (X.card : ℝ) * Real.pi < ∑ e ∈ T.edgesOf X, (Real.pi - θ e) := rfl
+
 @[simp, grind =] theorem isFeasibleAngle_iff [DecidableEq E] {T : IdealTriangulation g n F E}
     {θ : E → ℝ} : IsFeasibleAngle T θ ↔ ∀ X : Finset F, X.Nonempty →
       (X.card : ℝ) * Real.pi < ∑ e ∈ T.edgesOf X, (Real.pi - θ e) := Iff.rfl
+
 /-- Sufficient condition for `IsFeasibleAngle`: `θ e < π / 3` for all `e : E`. -/
 theorem isFeasibleAngle_of_lt_pi_div_three [DecidableEq E] (T : IdealTriangulation g n F E)
     {θ : E → ℝ} (hθ : ∀ e, θ e < Real.pi / 3) : IsFeasibleAngle T θ := fun X hX ↦ by
@@ -909,15 +1054,19 @@ theorem isFeasibleAngle_of_lt_pi_div_three [DecidableEq E] (T : IdealTriangulati
   have hcard : (3 : ℝ) * (X.card : ℝ) ≤ 2 * ((T.edgesOf X).card : ℝ) := by
     exact_mod_cast T.three_mul_card_le_two_mul_card_edgesOf X
   nlinarith [Real.pi_pos]
+
 /-- **Leibon angle assignment** on `T`: Delaunay, non-singular, and feasible. -/
 def IsLeibonAngleAssignment [DecidableEq E] (T : IdealTriangulation g n F E) (θ : E → ℝ) : Prop :=
   IsDelaunayAngle θ ∧ IsNonSingularAngle T θ ∧ IsFeasibleAngle T θ
+
 theorem isLeibonAngleAssignment_def [DecidableEq E] (T : IdealTriangulation g n F E) (θ : E → ℝ) :
     IsLeibonAngleAssignment T θ =
       (IsDelaunayAngle θ ∧ IsNonSingularAngle T θ ∧ IsFeasibleAngle T θ) := rfl
+
 @[simp, grind =] theorem isLeibonAngleAssignment_iff [DecidableEq E]
     {T : IdealTriangulation g n F E} {θ : E → ℝ} : IsLeibonAngleAssignment T θ ↔
       IsDelaunayAngle θ ∧ IsNonSingularAngle T θ ∧ IsFeasibleAngle T θ := Iff.rfl
+
 /-- **Loop-asymmetry topological obstruction** on `2`-cusp ideal triangulations. -/
 theorem not_exists_isLeibonAngleAssignment_of_loop_asymmetry [DecidableEq E]
     (T : IdealTriangulation g 2 F E) (hloop₁ : T.loopOrientedEdgesAt 1 = ∅)
@@ -953,11 +1102,14 @@ end LeibonAngles
 
 /-- **Equilateral semi-ideal prism** with equal upper lengths `l` and equal cusp weights `r`. -/
 def equilateralSemiIdealPrism (l r : ℝ) : SemiIdealPrism := ⟨l, l, l, r, r, r⟩
+
 theorem equilateralSemiIdealPrism_def (l r : ℝ) :
     equilateralSemiIdealPrism l r = ⟨l, l, l, r, r, r⟩ := rfl
+
 instance : Nontrivial SemiIdealPrism :=
   ⟨⟨equilateralSemiIdealPrism 0 0, equilateralSemiIdealPrism 1 0, fun h ↦ by
     have := congrArg SemiIdealPrism.l₁₂ h; norm_num [equilateralSemiIdealPrism] at this⟩⟩
+
 theorem isAdmissible_equilateralSemiIdealPrism (l r : ℝ) :
     (equilateralSemiIdealPrism l r).IsAdmissible := by
   let P := equilateralSemiIdealPrism l r
@@ -974,12 +1126,15 @@ theorem isAdmissible_equilateralSemiIdealPrism (l r : ℝ) :
     hup.1, hup.2, sub_self, abs_zero]
   exact ⟨⟨P.upperArc₁_pos, by linarith⟩, ⟨P.upperArc₁_pos, by linarith⟩,
     ⟨P.upperArc₁_pos, by linarith⟩⟩
+
 theorem omega_eq_equilateralSemiIdealPrism (l r : ℝ) :
     (equilateralSemiIdealPrism l r).omega₁ = (equilateralSemiIdealPrism l r).omega₂ ∧
       (equilateralSemiIdealPrism l r).omega₂ = (equilateralSemiIdealPrism l r).omega₃ := ⟨rfl, rfl⟩
+
 theorem phi_eq_equilateralSemiIdealPrism (l r : ℝ) :
     (equilateralSemiIdealPrism l r).phi₁ = (equilateralSemiIdealPrism l r).phi₂ ∧
       (equilateralSemiIdealPrism l r).phi₂ = (equilateralSemiIdealPrism l r).phi₃ := ⟨rfl, rfl⟩
+
 theorem exists_not_isAdmissible_semiIdealPrism : ∃ P : SemiIdealPrism, ¬ P.IsAdmissible := by
   let P : SemiIdealPrism := ⟨0, 6, 0, 0, 0, 0⟩
   refine ⟨P, fun h ↦ ?_⟩
@@ -990,6 +1145,7 @@ theorem exists_not_isAdmissible_semiIdealPrism : ∃ P : SemiIdealPrism, ¬ P.Is
     rw [SemiIdealPrism.latArc₁₂_def, sq_trapezoidHorocycleArc, trapezoidHorocycleArcSq_def]
     simp [P]; norm_num)
   have hlat' : P.latArc₁₃ = P.latArc₁₂ := rfl; linarith [h.1.2]
+
 theorem isDelaunayAngle_and_isFeasibleAngle_genusTwoTwoCuspTriangulation :
     IsDelaunayAngle (fun _ : Fin 12 ↦ Real.pi / 4) ∧
       IsFeasibleAngle genusTwoTwoCuspTriangulation (fun _ ↦ Real.pi / 4) ∧
@@ -999,6 +1155,7 @@ theorem isDelaunayAngle_and_isFeasibleAngle_genusTwoTwoCuspTriangulation :
   have hsum := hNS.sum_angle_eq
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
   linarith [Real.pi_pos]
+
 theorem isDelaunayAngle_and_not_isFeasibleAngle_genusTwoTwoCuspTriangulation :
     IsDelaunayAngle (fun _ : Fin 12 ↦ 5 * Real.pi / 6) ∧
       ¬ IsFeasibleAngle genusTwoTwoCuspTriangulation (fun _ ↦ 5 * Real.pi / 6) := by
@@ -1020,6 +1177,7 @@ private def s22BalGlue (s : Fin 8 × Fin 3) : Fin 8 × Fin 3 :=
     else if s.1 = 0 then (7, 2) else (s.1 - 1, 1)
   else if s.2 = 1 then if s.1 = 4 then (3, 1) else (s.1 - 1, 2)
     else if s.1 = 7 then (0, 2) else (s.1 + 1, 1)
+
 private def s22BalEdgeOf (s : Fin 8 × Fin 3) : Fin 12 :=
   if s.2 = 0 then if s.1.val = 0 ∨ s.1.val = 2 then 8 else if s.1.val = 1 ∨ s.1.val = 3 then 9
     else if s.1.val = 4 ∨ s.1.val = 6 then 10 else 11
@@ -1027,6 +1185,7 @@ private def s22BalEdgeOf (s : Fin 8 × Fin 3) : Fin 12 :=
     if s.2 = 1 then Fin.castLE (by decide) (s.1 + 1) else Fin.castLE (by decide) s.1
   else if s.2 = 1 then Fin.castLE (by decide) s.1
     else if s.1 = 7 then 0 else Fin.castLE (by decide) (s.1 + 1)
+
 private theorem s22Bal_connected (f₁ f₂ : Fin 8) :
     Relation.ReflTransGen (fun a b : Fin 8 ↦ ∃ k : Fin 3, (s22BalGlue (a, k)).1 = b) f₁ f₂ := by
   let R : Fin 8 → Fin 8 → Prop := fun a b ↦ ∃ k : Fin 3, (s22BalGlue (a, k)).1 = b
@@ -1042,6 +1201,7 @@ private theorem s22Bal_connected (f₁ f₂ : Fin 8) :
   rw [← show f₁ + Fin.ofNat 8 (f₂.val + 8 - f₁.val) = f₂ by
     ext; simp only [Fin.val_add, Fin.val_ofNat]; omega]
   exact hadd f₁ (f₂.val + 8 - f₁.val)
+
 /-- Balanced ideal triangulation of `S_{2, 2}` (`8` proper edges, `2` loops per cusp). -/
 def balancedGenusTwoTwoCuspTriangulation : IdealTriangulation 2 2 (Fin 8) (Fin 12) where
   one_lt_genus := by decide
@@ -1066,6 +1226,7 @@ def balancedGenusTwoTwoCuspTriangulation : IdealTriangulation 2 2 (Fin 8) (Fin 1
   card_faces := by decide
   card_edges := by decide
   connected := s22Bal_connected
+
 /-- **Positive non-vacuity witness for `IsLeibonAngleAssignment`** (`θ = π / 6`). -/
 theorem isLeibonAngleAssignment_balancedGenusTwoTwoCuspTriangulation :
     IsLeibonAngleAssignment balancedGenusTwoTwoCuspTriangulation (fun _ ↦ Real.pi / 6) := by

@@ -56,6 +56,7 @@ variable (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
 
 /-- The Lie ideal of *inner derivations* of an `R`-Lie algebra `L`. -/
 def innerIdeal : LieIdeal R (LieDerivation R L L) := (LieDerivation.ad R L).idealRange
+
 /-- Unfolded definition of `LieDerivation.innerIdeal`. -/
 theorem innerIdeal_def : innerIdeal R L = (LieDerivation.ad R L).idealRange := (rfl)
 variable {R L}
@@ -73,11 +74,14 @@ abbrev OuterDerivation := LieDerivation R L L ⧸ innerIdeal R L
 
 /-- Canonical surjective projection `LieDerivation R L L →ₗ⁅R⁆ OuterDerivation R L`. -/
 def outerMk : LieDerivation R L L →ₗ⁅R⁆ OuterDerivation R L := (innerIdeal R L).mkQ
+
 /-- Unfolded definition of `LieDerivation.outerMk`. -/
 theorem outerMk_def : outerMk R L = (innerIdeal R L).mkQ := (rfl)
+
 /-- The canonical outer projection `LieDerivation.outerMk R L` is surjective. -/
 theorem outerMk_surjective : Function.Surjective (outerMk R L) :=
   (innerIdeal R L).surjective_mkQ
+
 /-- The kernel of `LieDerivation.outerMk R L` is `LieDerivation.innerIdeal R L`. -/
 @[simp, grind =] theorem ker_outerMk : (outerMk R L).ker = innerIdeal R L :=
   (innerIdeal R L).mkQ_ker
@@ -85,6 +89,7 @@ variable {R L}
 /-- Every inner derivation vanishes in the outer derivation Lie algebra `OuterDerivation R L`. -/
 @[simp, grind =] theorem outerMk_ad (x : L) : outerMk R L (LieDerivation.ad R L x) = 0 := by
   rw [← LieHom.mem_ker, ker_outerMk]; exact ad_mem_innerIdeal x
+
 /-- A derivation has trivial outer class if and only if it is inner. -/
 @[simp, grind =] theorem outerMk_eq_zero_iff {D : LieDerivation R L L} :
     outerMk R L D = 0 ↔ ∃ x : L, LieDerivation.ad R L x = D := by
@@ -237,6 +242,7 @@ def mapCharacteristic (J : LieIdeal R L) (K : LieIdeal R J) [K.IsCharacteristic]
 @[simp] theorem mapCharacteristic_toSubmodule (J : LieIdeal R L) (K : LieIdeal R J)
     [K.IsCharacteristic] :
     (J.mapCharacteristic K).toSubmodule = K.toSubmodule.map J.incl.toLinearMap := (rfl)
+
 @[simp, grind =] theorem mem_mapCharacteristic_iff (J : LieIdeal R L) (K : LieIdeal R J)
     [K.IsCharacteristic] {x : L} :
     x ∈ J.mapCharacteristic K ↔ ∃ k : J, k ∈ K ∧ (k : L) = x := by
@@ -288,10 +294,12 @@ def quotientCharacteristic (I : LieIdeal R L) [I.IsCharacteristic] :
     (D : LieDerivation R L L) (x : L) :
     quotientCharacteristic I D (LieSubmodule.Quotient.mk x) = LieSubmodule.Quotient.mk (D x) :=
   (rfl)
+
 /-- Evaluation of `LieDerivation.quotientCharacteristic` on `I.mkQ x`. -/
 theorem quotientCharacteristic_apply_mkQ (I : LieIdeal R L) [I.IsCharacteristic]
     (D : LieDerivation R L L) (x : L) :
     quotientCharacteristic I D (I.mkQ x) = I.mkQ (D x) := (rfl)
+
 @[simp] theorem quotientCharacteristic_ad (I : LieIdeal R L) [I.IsCharacteristic] (x : L) :
     quotientCharacteristic I (LieDerivation.ad R L x) = LieDerivation.ad R (L ⧸ I) (I.mkQ x) := by
   ext q; obtain ⟨y, rfl⟩ := I.surjective_mkQ q
@@ -309,6 +317,7 @@ theorem innerIdeal_le_ker_restrictCharacteristic_center :
     innerIdeal R L ≤ (restrictCharacteristic (LieAlgebra.center R L)).ker := by
   intro D hD; rw [LieHom.mem_ker]
   obtain ⟨x, rfl⟩ := mem_innerIdeal_iff.mp hD; exact restrictCharacteristic_center_ad x
+
 variable (R L) in
 /-- Canonical `R`-Lie algebra homomorphism `OuterDerivation R L →ₗ⁅R⁆ LieDerivation R Z(L) Z(L)`
 obtained by descending restriction to the center along `outerMk R L`. -/
@@ -323,6 +332,7 @@ theorem outerRestrictCenter_def :
     outerRestrictCenter R L =
       (innerIdeal R L).liftQ (restrictCharacteristic (LieAlgebra.center R L))
         innerIdeal_le_ker_restrictCharacteristic_center := (rfl)
+
 @[simp, grind =] theorem outerRestrictCenter_outerMk (D : LieDerivation R L L) :
     outerRestrictCenter R L (outerMk R L D) =
       restrictCharacteristic (LieAlgebra.center R L) D :=

@@ -73,6 +73,7 @@ variable {p q a b : ℝ}
 of `betaMeasure p q` under `x ↦ a + (b - a) * x`. -/
 noncomputable def fourParamBetaMeasure (p q a b : ℝ) : Measure ℝ :=
   (betaMeasure p q).map (fun x ↦ a + (b - a) * x)
+
 theorem fourParamBetaMeasure_def (p q a b : ℝ) :
     fourParamBetaMeasure p q a b = (betaMeasure p q).map (fun x ↦ a + (b - a) * x) := rfl
 
@@ -225,6 +226,7 @@ theorem centralMoment_id_four_betaMeasure (hp : 0 < p) (hq : 0 < q) :
 /-- Closed-form skewness of a Beta distribution with shape parameters `p` and `q`. -/
 noncomputable def betaSkewness (p q : ℝ) : ℝ :=
   2 * (q - p) * √(p + q + 1) / ((p + q + 2) * √(p * q))
+
 theorem betaSkewness_def (p q : ℝ) :
     betaSkewness p q = 2 * (q - p) * √(p + q + 1) / ((p + q + 2) * √(p * q)) := rfl
 
@@ -244,6 +246,7 @@ theorem betaSkewness_sq (hp : 0 < p) (hq : 0 < q) :
 /-- Closed-form excess kurtosis of a Beta distribution with shape parameters `p` and `q`. -/
 noncomputable def betaExcessKurtosis (p q : ℝ) : ℝ :=
   6 * ((p - q) ^ 2 * (p + q + 1) - p * q * (p + q + 2)) / (p * q * (p + q + 2) * (p + q + 3))
+
 theorem betaExcessKurtosis_def (p q : ℝ) :
     betaExcessKurtosis p q =
       6 * ((p - q) ^ 2 * (p + q + 1) - p * q * (p + q + 2)) /
@@ -332,6 +335,7 @@ section MethodOfMoments
 /-- Shape sum `s = p + q` recovered from skewness `γ₁` and excess kurtosis `γ₂`. -/
 noncomputable def betaShapeSumOfMoments (γ₁ γ₂ : ℝ) : ℝ :=
   6 * (γ₂ - γ₁ ^ 2 + 2) / (3 * γ₁ ^ 2 - 2 * γ₂)
+
 theorem betaShapeSumOfMoments_def (γ₁ γ₂ : ℝ) :
     betaShapeSumOfMoments γ₁ γ₂ = 6 * (γ₂ - γ₁ ^ 2 + 2) / (3 * γ₁ ^ 2 - 2 * γ₂) := rfl
 
@@ -339,6 +343,7 @@ theorem betaShapeSumOfMoments_def (γ₁ γ₂ : ℝ) :
 noncomputable def betaShapeProdOfMoments (γ₁ γ₂ : ℝ) : ℝ :=
   let s := betaShapeSumOfMoments γ₁ γ₂
   s ^ 2 / (4 + γ₁ ^ 2 * (s + 2) ^ 2 / (4 * (s + 1)))
+
 theorem betaShapeProdOfMoments_def (γ₁ γ₂ : ℝ) :
     betaShapeProdOfMoments γ₁ γ₂ = betaShapeSumOfMoments γ₁ γ₂ ^ 2 /
       (4 + γ₁ ^ 2 * (betaShapeSumOfMoments γ₁ γ₂ + 2) ^ 2 /
@@ -348,6 +353,7 @@ theorem betaShapeProdOfMoments_def (γ₁ γ₂ : ℝ) :
 noncomputable def betaShapeP (γ₁ γ₂ : ℝ) : ℝ :=
   let s := betaShapeSumOfMoments γ₁ γ₂; let pq := betaShapeProdOfMoments γ₁ γ₂
   (s - (if 0 ≤ γ₁ then (1 : ℝ) else -1) * √(s ^ 2 - 4 * pq)) / 2
+
 theorem betaShapeP_def (γ₁ γ₂ : ℝ) :
     betaShapeP γ₁ γ₂ = (betaShapeSumOfMoments γ₁ γ₂ - (if 0 ≤ γ₁ then (1 : ℝ) else -1) *
       √(betaShapeSumOfMoments γ₁ γ₂ ^ 2 - 4 * betaShapeProdOfMoments γ₁ γ₂)) / 2 := rfl
@@ -356,6 +362,7 @@ theorem betaShapeP_def (γ₁ γ₂ : ℝ) :
 noncomputable def betaShapeQ (γ₁ γ₂ : ℝ) : ℝ :=
   let s := betaShapeSumOfMoments γ₁ γ₂; let pq := betaShapeProdOfMoments γ₁ γ₂
   (s + (if 0 ≤ γ₁ then (1 : ℝ) else -1) * √(s ^ 2 - 4 * pq)) / 2
+
 theorem betaShapeQ_def (γ₁ γ₂ : ℝ) :
     betaShapeQ γ₁ γ₂ = (betaShapeSumOfMoments γ₁ γ₂ + (if 0 ≤ γ₁ then (1 : ℝ) else -1) *
       √(betaShapeSumOfMoments γ₁ γ₂ ^ 2 - 4 * betaShapeProdOfMoments γ₁ γ₂)) / 2 := rfl
@@ -364,6 +371,7 @@ theorem betaShapeQ_def (γ₁ γ₂ : ℝ) :
 noncomputable def betaSpanOfMoments (σ γ₁ γ₂ : ℝ) : ℝ :=
   let s := betaShapeSumOfMoments γ₁ γ₂
   σ * s * √(s + 1) / √(betaShapeProdOfMoments γ₁ γ₂)
+
 theorem betaSpanOfMoments_def (σ γ₁ γ₂ : ℝ) :
     betaSpanOfMoments σ γ₁ γ₂ = σ * betaShapeSumOfMoments γ₁ γ₂ *
       √(betaShapeSumOfMoments γ₁ γ₂ + 1) / √(betaShapeProdOfMoments γ₁ γ₂) := rfl
@@ -371,6 +379,7 @@ theorem betaSpanOfMoments_def (σ γ₁ γ₂ : ℝ) :
 /-- Lower support endpoint `a` recovered from `(μ, σ, γ₁, γ₂)`. -/
 noncomputable def betaLowerOfMoments (μ σ γ₁ γ₂ : ℝ) : ℝ :=
   μ - betaSpanOfMoments σ γ₁ γ₂ * (betaShapeP γ₁ γ₂ / betaShapeSumOfMoments γ₁ γ₂)
+
 theorem betaLowerOfMoments_def (μ σ γ₁ γ₂ : ℝ) :
     betaLowerOfMoments μ σ γ₁ γ₂ =
       μ - betaSpanOfMoments σ γ₁ γ₂ * (betaShapeP γ₁ γ₂ / betaShapeSumOfMoments γ₁ γ₂) := rfl
@@ -378,6 +387,7 @@ theorem betaLowerOfMoments_def (μ σ γ₁ γ₂ : ℝ) :
 /-- Upper support endpoint `b` recovered from `(μ, σ, γ₁, γ₂)`. -/
 noncomputable def betaUpperOfMoments (μ σ γ₁ γ₂ : ℝ) : ℝ :=
   betaLowerOfMoments μ σ γ₁ γ₂ + betaSpanOfMoments σ γ₁ γ₂
+
 theorem betaUpperOfMoments_def (μ σ γ₁ γ₂ : ℝ) :
     betaUpperOfMoments μ σ γ₁ γ₂ =
       betaLowerOfMoments μ σ γ₁ γ₂ + betaSpanOfMoments σ γ₁ γ₂ := rfl
@@ -624,6 +634,7 @@ section SqExpAndKL
 
 /-- Squared-exponential covariance kernel `K_ℓ(x₁, x₂) = exp (-(x₁ - x₂) ^ 2 / (2 * ℓ ^ 2))`. -/
 noncomputable def sqExpCov (ℓ x₁ x₂ : ℝ) : ℝ := Real.exp (-(x₁ - x₂) ^ 2 / (2 * ℓ ^ 2))
+
 theorem sqExpCov_def (ℓ x₁ x₂ : ℝ) :
     sqExpCov ℓ x₁ x₂ = Real.exp (-(x₁ - x₂) ^ 2 / (2 * ℓ ^ 2)) := rfl
 
@@ -676,6 +687,7 @@ variable {N : ℕ}
 /-- Truncated `N`-term Karhunen–Loève expansion `∑ n, √(lam n) * φ n x * y n`. -/
 noncomputable def truncatedKL (lam : Fin N → ℝ) (φ : Fin N → ℝ → ℝ) (x : ℝ)
     (y : Fin N → ℝ) : ℝ := ∑ n, √(lam n) * φ n x * y n
+
 theorem truncatedKL_def (lam : Fin N → ℝ) (φ : Fin N → ℝ → ℝ) (x : ℝ) (y : Fin N → ℝ) :
     truncatedKL lam φ x y = ∑ n, √(lam n) * φ n x * y n := rfl
 
@@ -694,12 +706,14 @@ theorem truncatedKL_def (lam : Fin N → ℝ) (φ : Fin N → ℝ → ℝ) (x : 
 /-- Variance retention ratio `(∑ n, lam n) / totalVar` of a truncated KL expansion. -/
 noncomputable def klVarianceRetention (totalVar : ℝ) (lam : Fin N → ℝ) : ℝ :=
   (∑ n, lam n) / totalVar
+
 theorem klVarianceRetention_def (totalVar : ℝ) (lam : Fin N → ℝ) :
     klVarianceRetention totalVar lam = (∑ n, lam n) / totalVar := rfl
 
 /-- Standard-deviation retention ratio `√(klVarianceRetention totalVar lam)`. -/
 noncomputable def klStdDevRetention (totalVar : ℝ) (lam : Fin N → ℝ) : ℝ :=
   √(klVarianceRetention totalVar lam)
+
 theorem klStdDevRetention_def (totalVar : ℝ) (lam : Fin N → ℝ) :
     klStdDevRetention totalVar lam = √(klVarianceRetention totalVar lam) := rfl
 
@@ -744,6 +758,7 @@ private lemma cdf_stdGauss_mem_Ioo (z : ℝ) : cdf (gaussianReal 0 1) z ∈ Ioo 
 
 /-- General marginal translation field `x, ω ↦ ΨInv (Φ (G x ω))`. -/
 def translationField (ΨInv Φ : ℝ → ℝ) (G : ι → Ω → ℝ) (x : ι) (ω : Ω) : ℝ := ΨInv (Φ (G x ω))
+
 theorem translationField_def (ΨInv Φ : ℝ → ℝ) (G : ι → Ω → ℝ) (x : ι) (ω : Ω) :
     translationField ΨInv Φ G x ω = ΨInv (Φ (G x ω)) := rfl
 
@@ -756,6 +771,7 @@ theorem translationField_mono {ΨInv Φ : ℝ → ℝ} (hΨ : Monotone ΨInv) (h
 target lower quantile `ν.quantile`. -/
 noncomputable def natafTranslation (ν : Measure ℝ) (G : ι → Ω → ℝ) (x : ι) (ω : Ω) : ℝ :=
   ν.quantile (cdf (gaussianReal 0 1) (G x ω))
+
 theorem natafTranslation_def (ν : Measure ℝ) (G : ι → Ω → ℝ) (x : ι) (ω : Ω) :
     natafTranslation ν G x ω = ν.quantile (cdf (gaussianReal 0 1) (G x ω)) := rfl
 

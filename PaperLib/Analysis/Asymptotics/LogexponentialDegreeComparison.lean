@@ -490,16 +490,19 @@ theorem logExpDegreeOn_mono_set {X Y : Set ℝ} (hXY : X ⊆ Y) (f : ℝ → ℝ
 theorem logDegree_le_of_isBigO {f g : ℝ → ℝ} (h : f =O[atTop] g) :
     logDegree f ≤ logDegree g := by
   rw [logDegree_def, logDegree_def]; exact logDegreeOn_le_of_isBigO (by simpa using h)
+
 /-- `f =Θ[atTop] g` implies `logDegree f = logDegree g`. -/
 theorem logDegree_eq_of_isTheta {f g : ℝ → ℝ} (h : f =Θ[atTop] g) :
     logDegree f = logDegree g := by
   rw [logDegree_def, logDegree_def]; exact logDegreeOn_eq_of_isTheta (by simpa using h)
+
 /-- `f =O[atTop] g` implies `logExpDegree f ≤ logExpDegree g`. -/
 theorem logExpDegree_le_of_isBigO {f g : ℝ → ℝ} (h : f =O[atTop] g) :
     logExpDegree f ≤ logExpDegree g := by
   have hU : (atTop ⊓ 𝓟 (Set.univ : Set ℝ)).NeBot := by
     rw [principal_univ, inf_top_eq]; infer_instance
   rw [logExpDegree_def, logExpDegree_def]; exact logExpDegreeOn_le_of_isBigO hU (by simpa using h)
+
 /-- `f =Θ[atTop] g` implies `logExpDegree f = logExpDegree g`. -/
 theorem logExpDegree_eq_of_isTheta {f g : ℝ → ℝ} (h : f =Θ[atTop] g) :
     logExpDegree f = logExpDegree g :=
@@ -511,14 +514,17 @@ section ElementaryEvaluations
 
 private lemma neBot_atTop_inf_univ : (atTop ⊓ 𝓟 (Set.univ : Set ℝ)).NeBot := by
   rw [principal_univ, inf_top_eq]; infer_instance
+
 private lemma exp_rpow_mul_exp_neg (a x : ℝ) : Real.exp x ^ a * Real.exp (-(a * x)) = 1 := by
   rw [← Real.exp_mul, ← Real.exp_add, show x * a + -(a * x) = 0 by ring, Real.exp_zero]
+
 private lemma toLex_eq_finTailSeq_cons {c : ℕ → EReal} {a : EReal} {v : List EReal}
     (h0 : c 0 = a) (hs : ∀ k, c (1 + k) = finTailSeq v k) :
     toLex c = toLex (finTailSeq (a :: v)) := by
   congr 1; ext (_ | k)
   · simpa [finTailSeq_apply] using h0
   · rw [finTailSeq_cons_succ, Nat.add_comm k 1]; exact hs k
+
 private lemma logExpDegree_eq_of_logDegree_eq_finite {f : ℝ → ℝ} {c : ℕ → EReal}
     (h : logDegree f = toLex c) (hfin : ∀ k, c k ≠ ⊥ ∧ c k ≠ ⊤) : logExpDegree f = toLex c := by
   rw [logDegree_def, logDegreeOn_def] at h
@@ -531,6 +537,7 @@ private lemma logExpDegree_eq_of_logDegree_eq_finite {f : ℝ → ℝ} {c : ℕ 
   rw [logDegree_def, logDegreeOn_def]; congr 1; ext k
   exact logDegreeCoordOn_eq_bot_of_le
     (by rw [logDegreeCoordOn_zero]; exact asymptoticDegreeOn_zero Set.univ) (Nat.zero_le k)
+
 /-- The zero function has logexponential degree `(⊥, ⊥, ...)`. -/
 @[simp] theorem logExpDegree_zero : logExpDegree (0 : ℝ → ℝ) = toLex (fun _ ↦ (⊥ : EReal)) := by
   have hstep : ∀ k : ℕ, logExpDegreeStepOn Set.univ (0 : ℝ → ℝ) k = (Set.univ, 0) := by
@@ -541,6 +548,7 @@ private lemma logExpDegree_eq_of_logDegree_eq_finite {f : ℝ → ℝ} {c : ℕ 
       simp [show (fun _ : ℝ ↦ (0 : ℝ)) = (0 : ℝ → ℝ) from rfl]
   rw [logExpDegree_def, logExpDegreeOn_def]; congr 1; ext k
   rw [logExpDegreeCoordOn_def, hstep k, asymptoticDegreeOn_zero]
+
 /-- The zero function has lower logexponential degree `(⊥, ⊥, ...)`. -/
 @[simp] theorem lowerLogExpDegree_zero :
     lowerLogExpDegree (0 : ℝ → ℝ) = toLex (fun _ ↦ (⊥ : EReal)) := by
@@ -566,10 +574,12 @@ theorem logDegree_const_of_ne_zero {c : ℝ} (hc : c ≠ 0) :
       rw [ih, asymptoticDegreeOn_const_of_ne_zero Set.univ hc]; simp
   rw [logDegree_def, logDegreeOn_def]; congr 1; ext k
   rw [logDegreeCoordOn_def, hstep k, asymptoticDegreeOn_const_of_ne_zero Set.univ hc]
+
 /-- Any nonzero constant function has logexponential degree `(0, 0, ...)`. -/
 theorem logExpDegree_const_of_ne_zero {c : ℝ} (hc : c ≠ 0) :
     logExpDegree (fun _ : ℝ ↦ c) = toLex (fun _ ↦ (0 : EReal)) :=
   logExpDegree_eq_of_logDegree_eq_finite (logDegree_const_of_ne_zero hc) fun _ ↦ by simp
+
 /-- Any nonzero constant function has lower logexponential degree `(0, 0, ...)`. -/
 theorem lowerLogExpDegree_const_of_ne_zero {c : ℝ} (hc : c ≠ 0) :
     lowerLogExpDegree (fun _ : ℝ ↦ c) = toLex (fun _ ↦ (0 : EReal)) := by
@@ -599,12 +609,14 @@ theorem logDegree_rpow (a : ℝ) :
       rw [logDegreeCoordOn_add, h1]
       have hc := congrFun (congrArg ofLex (logDegree_const_of_ne_zero (c := (1 : ℝ)) one_ne_zero)) k
       simpa [logDegree_def, logDegreeOn_def, finTailSeq_apply] using hc
+
 /-- The real power `x ↦ x ^ a` has logexponential degree `(a, 0, 0, ...)`. -/
 theorem logExpDegree_rpow (a : ℝ) :
     logExpDegree (fun x : ℝ ↦ x ^ a) = toLex (finTailSeq [(a : EReal)]) :=
   logExpDegree_eq_of_logDegree_eq_finite (logDegree_rpow a) fun
     | 0 => by simp [finTailSeq_apply]
     | _ + 1 => by simp [finTailSeq_apply]
+
 /-- The real power `x ↦ x ^ a` has lower logexponential degree `(a, 0, 0, ...)`. -/
 theorem lowerLogExpDegree_rpow (a : ℝ) :
     lowerLogExpDegree (fun x : ℝ ↦ x ^ a) = toLex (finTailSeq [(a : EReal)]) := by
@@ -626,10 +638,12 @@ theorem lowerLogExpDegree_rpow (a : ℝ) :
 theorem logDegree_id : logDegree (id : ℝ → ℝ) = toLex (finTailSeq [1]) := by
   rw [logDegree_congr (Eventually.of_forall fun x : ℝ ↦ by simp :
     (id : ℝ → ℝ) =ᶠ[atTop] fun x ↦ x ^ (1 : ℝ)), logDegree_rpow 1]; rfl
+
 /-- The identity function `id : ℝ → ℝ` has logexponential degree `(1, 0, 0, ...)`. -/
 theorem logExpDegree_id : logExpDegree (id : ℝ → ℝ) = toLex (finTailSeq [1]) := by
   rw [logExpDegree_congr (Eventually.of_forall fun x : ℝ ↦ by simp :
     (id : ℝ → ℝ) =ᶠ[atTop] fun x ↦ x ^ (1 : ℝ)), logExpDegree_rpow 1]; rfl
+
 /-- The identity function `id : ℝ → ℝ` has lower logexponential degree `(1, 0, 0, ...)`. -/
 theorem lowerLogExpDegree_id : lowerLogExpDegree (id : ℝ → ℝ) = toLex (finTailSeq [1]) := by
   rw [lowerLogExpDegree_congr (Eventually.of_forall fun x : ℝ ↦ by simp :
@@ -648,6 +662,7 @@ theorem logDegree_log : logDegree Real.log = toLex (finTailSeq [0, 1]) := by
       have hid := logDegree_id
       rw [logDegree_def, logDegreeOn_def] at hid
       exact congrFun (congrArg ofLex hid) k
+
 /-- `Real.log` has logexponential degree `(0, 1, 0, 0, ...)`. -/
 theorem logExpDegree_log : logExpDegree Real.log = toLex (finTailSeq [0, 1]) :=
   logExpDegree_eq_of_logDegree_eq_finite logDegree_log fun
@@ -663,6 +678,7 @@ theorem logDegree_exp : logDegree Real.exp = toLex (fun _ ↦ (⊤ : EReal)) := 
   rw [logDegree_def, logDegreeOn_def]; congr 1; ext k
   exact logDegreeCoordOn_eq_top_of_le
     (by rw [logDegreeCoordOn_zero]; exact asymptoticDegreeOn_exp Set.univ) (Nat.zero_le k)
+
 /-- `Real.exp` has logexponential degree `(⊤, 1, 0, 0, ...)`. -/
 theorem logExpDegree_exp : logExpDegree Real.exp = toLex (finTailSeq [⊤, 1]) := by
   have hU := neBot_atTop_inf_univ
@@ -678,6 +694,7 @@ theorem logExpDegree_exp : logExpDegree Real.exp = toLex (finTailSeq [⊤, 1]) :
       have h' := hmax_id.trans logExpDegree_id
       rw [logExpDegree_def, logExpDegreeOn_def] at h'
       exact congrFun (congrArg ofLex h') k
+
 /-- `Real.exp` has lower logexponential degree `(⊤, 1, 0, 0, ...)`. -/
 theorem lowerLogExpDegree_exp : lowerLogExpDegree Real.exp = toLex (finTailSeq [⊤, 1]) := by
   have hU := neBot_atTop_inf_univ

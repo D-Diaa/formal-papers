@@ -178,6 +178,7 @@ lemma memDiskHardySpace_iff {f : ℂ → ℂ} {p : ℝ} :
 /-- Every function in $H^p(\mathbb{D})$ is complex differentiable on `Metric.ball 0 1`. -/
 lemma MemDiskHardySpace.differentiableOn {f : ℂ → ℂ} {p : ℝ} (hf : MemDiskHardySpace f p) :
     DifferentiableOn ℂ f (Metric.ball 0 1) := hf.1
+
 lemma MemDiskHardySpace.pos {f : ℂ → ℂ} {p : ℝ} (hf : MemDiskHardySpace f p) : 0 < p := hf.2.1
 
 /-- Every constant function belongs to $H^p(\mathbb{D})$ for every $p > 0$. -/
@@ -203,25 +204,31 @@ lemma isDiskInnerFunction_def (Θ : ℂ → ℂ) :
         ∀ᵐ θ : ℝ ∂MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi)),
           Filter.Tendsto (fun r : ℝ ↦ ‖Θ ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))‖)
             (nhdsWithin 1 (Set.Iio 1)) (nhds 1) := Iff.rfl
+
 @[simp, grind =] lemma isDiskInnerFunction_iff {Θ : ℂ → ℂ} :
     IsDiskInnerFunction Θ ↔
       DifferentiableOn ℂ Θ (Metric.ball 0 1) ∧ (∀ z ∈ Metric.ball (0 : ℂ) 1, ‖Θ z‖ ≤ 1) ∧
         ∀ᵐ θ : ℝ ∂MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi)),
           Filter.Tendsto (fun r : ℝ ↦ ‖Θ ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))‖)
             (nhdsWithin 1 (Set.Iio 1)) (nhds 1) := Iff.rfl
+
 lemma IsDiskInnerFunction.differentiableOn {Θ : ℂ → ℂ} (hΘ : IsDiskInnerFunction Θ) :
     DifferentiableOn ℂ Θ (Metric.ball 0 1) := hΘ.1
+
 lemma IsDiskInnerFunction.norm_le_one {Θ : ℂ → ℂ} (hΘ : IsDiskInnerFunction Θ) {z : ℂ}
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : ‖Θ z‖ ≤ 1 := hΘ.2.1 z hz
+
 lemma IsDiskInnerFunction.ae_tendsto_norm_one {Θ : ℂ → ℂ} (hΘ : IsDiskInnerFunction Θ) :
     ∀ᵐ θ : ℝ ∂MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi)),
       Filter.Tendsto (fun r : ℝ ↦ ‖Θ ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))‖)
         (nhdsWithin 1 (Set.Iio 1)) (nhds 1) := hΘ.2.2
+
 lemma IsDiskInnerFunction.memDiskHardySpace {Θ : ℂ → ℂ} (hΘ : IsDiskInnerFunction Θ) {p : ℝ}
     (hp : 0 < p) : MemDiskHardySpace Θ p :=
   ⟨hΘ.differentiableOn, hp, 1, zero_le_one, fun r hr ↦
     diskIntegralMeanLp_le_of_norm_le_const (r := r) hp zero_le_one
       fun θ _ ↦ hΘ.norm_le_one (diskRay_mem_ball hr.1 hr.2 θ)⟩
+
 lemma IsDiskInnerFunction.const_mul {c : ℂ} (hc : ‖c‖ = 1) {Θ : ℂ → ℂ}
     (hΘ : IsDiskInnerFunction Θ) : IsDiskInnerFunction (fun z ↦ c * Θ z) :=
   ⟨hΘ.differentiableOn.const_mul c,
@@ -268,9 +275,12 @@ section MobiusAndBlaschke
 noncomputable def diskMobiusSub (a z : ℂ) : ℂ := (z - a) / (1 - star a * z)
 
 lemma diskMobiusSub_def (a z : ℂ) : diskMobiusSub a z = (z - a) / (1 - star a * z) := rfl
+
 @[simp, grind =] lemma diskMobiusSub_self (a : ℂ) : diskMobiusSub a a = 0 := by simp [diskMobiusSub]
+
 @[simp, grind =] lemma diskMobiusSub_zero_left (z : ℂ) : diskMobiusSub 0 z = z := by
   simp [diskMobiusSub]
+
 @[simp, grind =] lemma diskMobiusSub_zero_right (a : ℂ) : diskMobiusSub a 0 = -a := by
   simp [diskMobiusSub]
 
@@ -312,11 +322,15 @@ lemma norm_diskMobiusSub_lt_one {a z : ℂ}
 noncomputable def diskPseudoDist (z w : ℂ) : ℝ := ‖diskMobiusSub w z‖
 
 lemma diskPseudoDist_def (z w : ℂ) : diskPseudoDist z w = ‖diskMobiusSub w z‖ := rfl
+
 lemma diskPseudoDist_nonneg (z w : ℂ) : 0 ≤ diskPseudoDist z w := norm_nonneg _
+
 @[simp, grind =] lemma diskPseudoDist_self (z : ℂ) : diskPseudoDist z z = 0 := by
   simp [diskPseudoDist]
+
 @[simp, grind =] lemma diskPseudoDist_zero_right (z : ℂ) : diskPseudoDist z 0 = ‖z‖ := by
   simp [diskPseudoDist]
+
 @[simp, grind =] lemma diskPseudoDist_zero_left (w : ℂ) : diskPseudoDist 0 w = ‖w‖ := by
   simp [diskPseudoDist]
 
@@ -388,11 +402,14 @@ def SatisfiesDiskBlaschkeCondition {ι : Type*} (z : ι → ℂ) : Prop :=
 lemma satisfiesDiskBlaschkeCondition_def {ι : Type*} (z : ι → ℂ) :
     SatisfiesDiskBlaschkeCondition z ↔
       (∀ k, z k ∈ Metric.ball (0 : ℂ) 1) ∧ Summable (fun k ↦ 1 - ‖z k‖) := Iff.rfl
+
 @[simp, grind =] lemma satisfiesDiskBlaschkeCondition_iff {ι : Type*} {z : ι → ℂ} :
     SatisfiesDiskBlaschkeCondition z ↔
       (∀ k, z k ∈ Metric.ball (0 : ℂ) 1) ∧ Summable (fun k ↦ 1 - ‖z k‖) := Iff.rfl
+
 lemma SatisfiesDiskBlaschkeCondition.mem_ball {ι : Type*} {z : ι → ℂ}
     (hz : SatisfiesDiskBlaschkeCondition z) (k : ι) : z k ∈ Metric.ball (0 : ℂ) 1 := hz.1 k
+
 lemma SatisfiesDiskBlaschkeCondition.summable {ι : Type*} {z : ι → ℂ}
     (hz : SatisfiesDiskBlaschkeCondition z) : Summable (fun k ↦ 1 - ‖z k‖) := hz.2
 
@@ -514,18 +531,24 @@ lemma memAnalyticBesovSpace_def (f : ℂ → ℂ) (α p q : ℝ) :
     MemAnalyticBesovSpace f α p q ↔
       DifferentiableOn ℂ f (Metric.ball 0 1) ∧ 0 ≤ α ∧ 0 < p ∧ 0 < q ∧
         analyticBesovNormRpow f α p q < ⊤ := Iff.rfl
+
 @[simp, grind =] lemma memAnalyticBesovSpace_iff {f : ℂ → ℂ} {α p q : ℝ} :
     MemAnalyticBesovSpace f α p q ↔
       DifferentiableOn ℂ f (Metric.ball 0 1) ∧ 0 ≤ α ∧ 0 < p ∧ 0 < q ∧
         analyticBesovNormRpow f α p q < ⊤ := Iff.rfl
+
 lemma MemAnalyticBesovSpace.differentiableOn {f : ℂ → ℂ} {α p q : ℝ}
     (hf : MemAnalyticBesovSpace f α p q) : DifferentiableOn ℂ f (Metric.ball 0 1) := hf.1
+
 lemma MemAnalyticBesovSpace.alpha_nonneg {f : ℂ → ℂ} {α p q : ℝ}
     (hf : MemAnalyticBesovSpace f α p q) : 0 ≤ α := hf.2.1
+
 lemma MemAnalyticBesovSpace.p_pos {f : ℂ → ℂ} {α p q : ℝ}
     (hf : MemAnalyticBesovSpace f α p q) : 0 < p := hf.2.2.1
+
 lemma MemAnalyticBesovSpace.q_pos {f : ℂ → ℂ} {α p q : ℝ}
     (hf : MemAnalyticBesovSpace f α p q) : 0 < q := hf.2.2.2.1
+
 lemma MemAnalyticBesovSpace.analyticBesovNormRpow_lt_top {f : ℂ → ℂ} {α p q : ℝ}
     (hf : MemAnalyticBesovSpace f α p q) : analyticBesovNormRpow f α p q < ⊤ := hf.2.2.2.2
 
@@ -659,31 +682,44 @@ noncomputable def arcMeasure : DiskCarlesonSubarc → Measure ℂ
 
 @[simp, grind =] lemma inUnitDisc_radial (r₁ r₂ θ : ℝ) :
     (radial r₁ r₂ θ).InUnitDisc ↔ 0 ≤ r₁ ∧ r₁ < r₂ ∧ r₂ < 1 := Iff.rfl
+
 @[simp, grind =] lemma inUnitDisc_circular (r θ₁ θ₂ : ℝ) :
     (circular r θ₁ θ₂).InUnitDisc ↔ 0 < r ∧ r < 1 ∧ 0 < θ₂ - θ₁ ∧ θ₂ - θ₁ ≤ Real.pi := Iff.rfl
+
 @[simp, grind =] lemma arc_radial (r₁ r₂ θ : ℝ) : (radial r₁ r₂ θ).arc =
     (fun r : ℝ ↦ (r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) '' Set.Icc r₁ r₂ := rfl
+
 @[simp, grind =] lemma arc_circular (r θ₁ θ₂ : ℝ) : (circular r θ₁ θ₂).arc =
     (fun θ : ℝ ↦ (r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) '' Set.Icc θ₁ θ₂ := rfl
+
 @[simp, grind =] lemma openArc_radial (r₁ r₂ θ : ℝ) : (radial r₁ r₂ θ).openArc =
     (fun r : ℝ ↦ (r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) '' Set.Ioo r₁ r₂ := rfl
+
 @[simp, grind =] lemma openArc_circular (r θ₁ θ₂ : ℝ) : (circular r θ₁ θ₂).openArc =
     (fun θ : ℝ ↦ (r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) '' Set.Ioo θ₁ θ₂ := rfl
+
 @[simp, grind =] lemma leftEndpoint_radial (r₁ r₂ θ : ℝ) :
     (radial r₁ r₂ θ).leftEndpoint = (r₁ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I) := rfl
+
 @[simp, grind =] lemma leftEndpoint_circular (r θ₁ θ₂ : ℝ) :
     (circular r θ₁ θ₂).leftEndpoint = (r : ℂ) * Complex.exp ((θ₁ : ℂ) * Complex.I) := rfl
+
 @[simp, grind =] lemma rightEndpoint_radial (r₁ r₂ θ : ℝ) :
     (radial r₁ r₂ θ).rightEndpoint = (r₂ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I) := rfl
+
 @[simp, grind =] lemma rightEndpoint_circular (r θ₁ θ₂ : ℝ) :
     (circular r θ₁ θ₂).rightEndpoint = (r : ℂ) * Complex.exp ((θ₂ : ℂ) * Complex.I) := rfl
+
 @[simp, grind =] lemma midpoint_radial (r₁ r₂ θ : ℝ) : (radial r₁ r₂ θ).midpoint =
     (((r₁ + r₂) / 2 : ℝ) : ℂ) * Complex.exp ((θ : ℂ) * Complex.I) := rfl
+
 @[simp, grind =] lemma midpoint_circular (r θ₁ θ₂ : ℝ) : (circular r θ₁ θ₂).midpoint =
     (r : ℂ) * Complex.exp ((((θ₁ + θ₂) / 2 : ℝ) : ℂ) * Complex.I) := rfl
+
 @[simp, grind =] lemma arcMeasure_radial (r₁ r₂ θ : ℝ) : (radial r₁ r₂ θ).arcMeasure =
     Measure.map (fun r : ℝ ↦ (r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
       (volume.restrict (Set.Icc r₁ r₂)) := rfl
+
 @[simp, grind =] lemma arcMeasure_circular (r θ₁ θ₂ : ℝ) : (circular r θ₁ θ₂).arcMeasure =
     ENNReal.ofReal r • Measure.map (fun θ : ℝ ↦ (r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
       (volume.restrict (Set.Icc θ₁ θ₂)) := rfl

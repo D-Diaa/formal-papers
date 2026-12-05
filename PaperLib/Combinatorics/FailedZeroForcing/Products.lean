@@ -188,12 +188,15 @@ def Iso.lexProdCongr (e₁ : G ≃g G') (e₂ : H ≃g H') : G.lexProd H ≃g G'
 
 @[simp] lemma Iso.lexProdCongr_apply (e₁ : G ≃g G') (e₂ : H ≃g H') (p : V × W) :
     Iso.lexProdCongr e₁ e₂ p = (e₁ p.1, e₂ p.2) := rfl
+
 @[simp] lemma Iso.lexProdCongr_symm (e₁ : G ≃g G') (e₂ : H ≃g H') :
     (Iso.lexProdCongr e₁ e₂).symm = Iso.lexProdCongr e₁.symm e₂.symm := by
   ext ⟨u, w⟩ <;> rfl
+
 @[simp] lemma Iso.lexProdCongr_refl (G : SimpleGraph V) (H : SimpleGraph W) :
     Iso.lexProdCongr (Iso.refl (G := G)) (Iso.refl (G := H)) = Iso.refl := by
   ext ⟨u, w⟩ <;> rfl
+
 lemma Iso.lexProdCongr_trans (e₁ : G ≃g G') (e₂ : H ≃g H')
     (f₁ : G' ≃g G'') (f₂ : H' ≃g H'') :
     (Iso.lexProdCongr e₁ e₂).trans (Iso.lexProdCongr f₁ f₂) =
@@ -211,6 +214,7 @@ def Iso.lexProdAssoc (G : SimpleGraph V) (H : SimpleGraph W) (I : SimpleGraph U)
 
 @[simp] lemma Iso.lexProdAssoc_apply (G : SimpleGraph V) (H : SimpleGraph W) (I : SimpleGraph U)
     (u : V) (w : W) (z : U) : Iso.lexProdAssoc G H I ((u, w), z) = (u, (w, z)) := rfl
+
 @[simp] lemma Iso.lexProdAssoc_symm_apply (G : SimpleGraph V) (H : SimpleGraph W)
     (I : SimpleGraph U) (u : V) (w : W) (z : U) :
     (Iso.lexProdAssoc G H I).symm (u, (w, z)) = ((u, w), z) := rfl
@@ -227,6 +231,7 @@ def lexProdUniqueLeftIso [Unique V] (G : SimpleGraph V) (H : SimpleGraph W) :
 
 @[simp] lemma lexProdUniqueLeftIso_apply [Unique V] (G : SimpleGraph V) (H : SimpleGraph W)
     (p : V × W) : lexProdUniqueLeftIso G H p = p.2 := rfl
+
 @[simp] lemma lexProdUniqueLeftIso_symm_apply [Unique V] (G : SimpleGraph V) (H : SimpleGraph W)
     (w : W) : (lexProdUniqueLeftIso G H).symm w = (default, w) := rfl
 
@@ -242,6 +247,7 @@ def lexProdUniqueRightIso [Unique W] (G : SimpleGraph V) (H : SimpleGraph W) :
 
 @[simp] lemma lexProdUniqueRightIso_apply [Unique W] (G : SimpleGraph V) (H : SimpleGraph W)
     (p : V × W) : lexProdUniqueRightIso G H p = p.1 := rfl
+
 @[simp] lemma lexProdUniqueRightIso_symm_apply [Unique W] (G : SimpleGraph V) (H : SimpleGraph W)
     (u : V) : (lexProdUniqueRightIso G H).symm u = (u, default) := rfl
 
@@ -451,10 +457,13 @@ lemma corona_def (G : SimpleGraph V) (H : SimpleGraph W) :
 
 @[simp, grind =] lemma corona_adj_inl_inl {u v : V} :
     (G.corona H).Adj (Sum.inl u) (Sum.inl v) ↔ G.Adj u v := Iff.rfl
+
 @[simp, grind =] lemma corona_adj_inl_inr {u : V} {p : V × W} :
     (G.corona H).Adj (Sum.inl u) (Sum.inr p) ↔ u = p.1 := Iff.rfl
+
 @[simp, grind =] lemma corona_adj_inr_inl {p : V × W} {v : V} :
     (G.corona H).Adj (Sum.inr p) (Sum.inl v) ↔ p.1 = v := Iff.rfl
+
 @[simp, grind =] lemma corona_adj_inr_inr {p q : V × W} :
     (G.corona H).Adj (Sum.inr p) (Sum.inr q) ↔ p.1 = q.1 ∧ H.Adj p.2 q.2 := Iff.rfl
 
@@ -496,14 +505,18 @@ def Iso.coronaCongr (e₁ : G ≃g G') (e₂ : H ≃g H') : G.corona H ≃g G'.c
 
 @[simp] lemma Iso.coronaCongr_apply_inl (e₁ : G ≃g G') (e₂ : H ≃g H') (u : V) :
     Iso.coronaCongr e₁ e₂ (Sum.inl u) = Sum.inl (e₁ u) := rfl
+
 @[simp] lemma Iso.coronaCongr_apply_inr (e₁ : G ≃g G') (e₂ : H ≃g H') (p : V × W) :
     Iso.coronaCongr e₁ e₂ (Sum.inr p) = Sum.inr (e₁ p.1, e₂ p.2) := rfl
+
 @[simp] lemma Iso.coronaCongr_symm (e₁ : G ≃g G') (e₂ : H ≃g H') :
     (Iso.coronaCongr e₁ e₂).symm = Iso.coronaCongr e₁.symm e₂.symm := by
   ext (u | ⟨u, w⟩) <;> rfl
+
 @[simp] lemma Iso.coronaCongr_refl (G : SimpleGraph V) (H : SimpleGraph W) :
     Iso.coronaCongr (Iso.refl (G := G)) (Iso.refl (G := H)) = Iso.refl := by
   ext (u | ⟨u, w⟩) <;> rfl
+
 lemma Iso.coronaCongr_trans (e₁ : G ≃g G') (e₂ : H ≃g H')
     (f₁ : G' ≃g G'') (f₂ : H' ≃g H'') :
     (Iso.coronaCongr e₁ e₂).trans (Iso.coronaCongr f₁ f₂) =
@@ -730,8 +743,10 @@ lemma wheelGraph_def (n : ℕ) :
 
 @[simp, grind .] lemma wheelGraph_adj_none_some (n : ℕ) (i : Fin n) :
     (wheelGraph n).Adj none (some i) := trivial
+
 @[simp, grind .] lemma wheelGraph_adj_some_none (n : ℕ) (i : Fin n) :
     (wheelGraph n).Adj (some i) none := trivial
+
 @[simp, grind =] lemma wheelGraph_adj_some_some (n : ℕ) (i j : Fin n) :
     (wheelGraph n).Adj (some i) (some j) ↔ (cycleGraph n).Adj i j := Iff.rfl
 
@@ -790,6 +805,7 @@ def wheelGraphThreeIsoTop : wheelGraph 3 ≃g (⊤ : SimpleGraph (Option (Fin 3)
 
 @[simp] lemma wheelGraphThreeIsoTop_apply (x : Option (Fin 3)) :
     wheelGraphThreeIsoTop x = x := rfl
+
 @[simp] lemma wheelGraphThreeIsoTop_symm_apply (x : Option (Fin 3)) :
     wheelGraphThreeIsoTop.symm x = x := rfl
 
@@ -808,10 +824,13 @@ def wheelGraphThreeIsoFinFour : wheelGraph 3 ≃g (⊤ : SimpleGraph (Fin 4)) wh
 
 @[simp] lemma wheelGraphThreeIsoFinFour_apply_none :
     wheelGraphThreeIsoFinFour none = 0 := rfl
+
 @[simp] lemma wheelGraphThreeIsoFinFour_apply_some (i : Fin 3) :
     wheelGraphThreeIsoFinFour (some i) = i.succ := rfl
+
 @[simp] lemma wheelGraphThreeIsoFinFour_symm_apply_zero :
     wheelGraphThreeIsoFinFour.symm 0 = none := rfl
+
 @[simp] lemma wheelGraphThreeIsoFinFour_symm_apply_succ (i : Fin 3) :
     wheelGraphThreeIsoFinFour.symm i.succ = some i := rfl
 

@@ -35,12 +35,17 @@ open scoped Ordinal
 
 private theorem kEncode_pair (c₁ c₂ : KCode) :
     (KCode.pair c₁ c₂).encode = Nat.pair 6 (Nat.pair c₁.encode c₂.encode) := rfl
+
 private theorem kEncode_comp (c₁ c₂ : KCode) :
     (KCode.comp c₁ c₂).encode = Nat.pair 7 (Nat.pair c₁.encode c₂.encode) := rfl
+
 private theorem kEncode_prec (c₁ c₂ : KCode) :
     (KCode.prec c₁ c₂).encode = Nat.pair 8 (Nat.pair c₁.encode c₂.encode) := rfl
+
 private theorem kEncode_s9 : KCode.s9.encode = Nat.pair 9 0 := rfl
+
 private theorem kEncode_s8Base (c : KCode) : (KCode.s8Base c).encode = Nat.pair 10 c.encode := rfl
+
 private theorem kEncode_s8Inj (c : KCode) : (KCode.s8Inj c).encode = Nat.pair 11 c.encode := rfl
 
 private theorem kStageEvalStep_iff (Fbase : (ℕ → ℕ) → ℕ) (α : Ordinal.{0})
@@ -71,19 +76,28 @@ private theorem kStageEvalStep_iff (Fbase : (ℕ → ℕ) → ℕ) (α : Ordinal
 section StageComparison
 
 private def kTag (e : ℕ) : ℕ := (KCode.decodeTotal e).encode.unpair.1
+
 private def kSub (e : ℕ) : ℕ := (KCode.decodeTotal e).encode.unpair.2
+
 private def kSub₁ (e : ℕ) : ℕ := (kSub e).unpair.1
+
 private def kSub₂ (e : ℕ) : ℕ := (kSub e).unpair.2
+
 private theorem p_kTag : Primrec kTag :=
   (Primrec.fst.comp Primrec.unpair).comp (KCode.primrec_encode.comp KCode.primrec_decodeTotal)
+
 private theorem p_kSub : Primrec kSub :=
   (Primrec.snd.comp Primrec.unpair).comp (KCode.primrec_encode.comp KCode.primrec_decodeTotal)
+
 private theorem p_kSub₁ : Primrec kSub₁ := (Primrec.fst.comp Primrec.unpair).comp p_kSub
+
 private theorem p_kSub₂ : Primrec kSub₂ := (Primrec.snd.comp Primrec.unpair).comp p_kSub
+
 private def disp7Sel (cB cP cC cP0 cPS c9 c8 : KCode) (e x : ℕ) : KCode :=
   let t := kTag e
   if t ≤ 5 then cB else if t = 6 then cP else if t = 7 then cC
   else if t = 8 then if x.unpair.2 = 0 then cP0 else cPS else if t = 9 then c9 else c8
+
 private theorem p_disp7Sel {getE getX : ℕ → ℕ} (hE : Primrec getE) (hX : Primrec getX)
     (cB cP cC cP0 cPS c9 c8 : KCode) :
     Primrec (fun z ↦ (disp7Sel cB cP cC cP0 cPS c9 c8 (getE z) (getX z)).encode) := by
@@ -95,37 +109,51 @@ private theorem p_disp7Sel {getE getX : ℕ → ℕ} (hE : Primrec getE) (hX : P
       (Primrec.ite (Primrec.eq.comp hx (.const 0)) (.const cP0.encode) (.const cPS.encode)) <|
     Primrec.ite (Primrec.eq.comp ht (.const 9)) (.const c9.encode) (.const c8.encode)).of_eq
       fun z ↦ by dsimp only [disp7Sel]; split_ifs <;> rfl
+
 private noncomputable def kDispatch7 (getE getX : ℕ → ℕ) (hE : Primrec getE) (hX : Primrec getX)
     (cB cP cC cP0 cPS c9 c8 : KCode) : KCode :=
   kDispatch (fun z ↦ disp7Sel cB cP cC cP0 cPS c9 c8 (getE z) (getX z))
     (p_disp7Sel hE hX cB cP cC cP0 cPS c9 c8)
+
 private theorem kTree_kDispatch7_iff {getE getX : ℕ → ℕ} {hE : Primrec getE} {hX : Primrec getX}
     {cB cP cC cP0 cPS c9 c8 : KCode} {Fbase Finj : (ℕ → ℕ) → ℕ} {z y} :
     KTree Fbase Finj (kDispatch7 getE getX hE hX cB cP cC cP0 cPS c9 c8).encode z y ↔
       KTree Fbase Finj (disp7Sel cB cP cC cP0 cPS c9 c8 (getE z) (getX z)).encode z y :=
   kTree_kDispatch_iff _
+
 private noncomputable def flipBitCode : KCode :=
   primrecCode (Primrec.nat_sub.comp (.const 1) Primrec.id)
+
 private theorem kTree_flipBit_iff {c : KCode} {Fbase Finj : (ℕ → ℕ) → ℕ} {x y} :
     KTree Fbase Finj (KCode.comp flipBitCode c).encode x y ↔
       ∃ v, KTree Fbase Finj c.encode x v ∧ y = 1 - v := by
   simp only [KTree.comp_iff, flipBitCode, kTree_primrecCode_iff]; rfl
+
 private theorem p_fst : Primrec (fun z : ℕ ↦ z.unpair.1) := Primrec.fst.comp Primrec.unpair
+
 private theorem p_snd : Primrec (fun z : ℕ ↦ z.unpair.2) := Primrec.snd.comp Primrec.unpair
+
 private theorem p_snd_fst : Primrec (fun z : ℕ ↦ z.unpair.2.unpair.1) := p_fst.comp p_snd
+
 private theorem p_snd_snd : Primrec (fun z : ℕ ↦ z.unpair.2.unpair.2) := p_snd.comp p_snd
+
 private theorem p_snd_snd_fst : Primrec (fun z : ℕ ↦ z.unpair.2.unpair.2.unpair.1) :=
   p_fst.comp p_snd_snd
+
 private theorem p_snd_snd_snd : Primrec (fun z : ℕ ↦ z.unpair.2.unpair.2.unpair.2) :=
   p_snd.comp p_snd_snd
+
 private theorem prPair {f g : ℕ → ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec (fun z ↦ Nat.pair (f z) (g z)) := Primrec₂.natPair.comp hf hg
+
 private theorem prWrap {f : ℕ → ℕ} (hf : Primrec f) :
     Primrec (fun z ↦ Nat.pair z.unpair.1 (Nat.pair z.unpair.2.unpair.1 (f z))) :=
   prPair p_fst (prPair p_snd_fst hf)
+
 private theorem prWrap0 {f : ℕ → ℕ} (hf : Primrec f) : Primrec (fun z ↦
     Nat.pair z.unpair.1.unpair.1 (Nat.pair z.unpair.1.unpair.2.unpair.1 (f z))) :=
   prPair (p_fst.comp p_fst) (prPair (p_snd_fst.comp p_fst) hf)
+
 private noncomputable def cmpRightCode : KCode :=
   let s1 := p_kSub₁.comp p_snd_snd_fst; let s2 := p_kSub₂.comp p_snd_snd_fst
   let x2a := p_fst.comp p_snd_snd_snd
@@ -147,16 +175,20 @@ private noncomputable def cmpRightCode : KCode :=
     (kCall hPrec0)
     (kIfZero (kCall hPrecPrev) (.const 0) (kLet (kCall hPrecEval) (kCall hPrecStep)))
     (kCall hS9) (kExists2Shift (kCall hS8Body))
+
 private theorem prCr {f : ℕ → ℕ} (hf : Primrec f) : Primrec (fun z ↦
     Nat.pair cmpRightCode.encode (Nat.pair z.unpair.1 (Nat.pair (f z) z.unpair.2.unpair.2))) :=
   prPair (.const cmpRightCode.encode) (prPair p_fst (prPair hf p_snd_snd))
+
 private theorem prCr0 {f : ℕ → ℕ} (hf : Primrec f) : Primrec (fun z ↦
     Nat.pair cmpRightCode.encode
       (Nat.pair z.unpair.1.unpair.1 (Nat.pair (f z) z.unpair.1.unpair.2.unpair.2))) :=
   prPair (.const cmpRightCode.encode) (prPair (p_fst.comp p_fst) (prPair hf (p_snd_snd.comp p_fst)))
+
 private theorem prChk {e : ℕ → ℕ} (he : Primrec e) :
     Primrec (fun z ↦ if kTag (e z) ≤ 5 then 0 else 1) :=
   Primrec.ite (Primrec.nat_le.comp (p_kTag.comp he) (.const 5)) (.const 0) (.const 1)
+
 private noncomputable def stageCmpBody : KCode :=
   let pE1 := p_fst.comp p_snd_fst; let pX1 := p_snd.comp p_snd_fst
   let x1a := p_fst.comp pX1; let prev := Primrec.nat_sub.comp (p_snd.comp pX1) (.const 1)
@@ -187,35 +219,43 @@ private theorem kStageEval_primrecCode_eq {f : ℕ → ℕ} (hf : Primrec f)
     {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}} {x y}
     (h : KStageEval Fbase β (primrecCode hf).encode x y) : y = f x :=
   let ⟨_, _, hγ⟩ := kTree_iff_exists_stage.mp (kTree_primrecCode hf x); KStageEval.det_two h hγ
+
 private theorem kStageEval_id_eq {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}} {x y}
     (h : KStageEval Fbase β KCode.id.encode x y) : y = x := by
   rw [KStageEval_eq, kStageEvalStep_iff] at h; simpa using h
+
 private theorem kStageEval_const_eq {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}} {n x y}
     (h : KStageEval Fbase β (KCode.const n).encode x y) : y = n := by
   rw [KStageEval_eq, kStageEvalStep_iff] at h; simpa using h
+
 private theorem kStageEval_right_eq {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}} {x y}
     (h : KStageEval Fbase β KCode.right.encode x y) : y = x.unpair.2 := by
   rw [KStageEval_eq, kStageEvalStep_iff] at h; simpa using h
+
 private theorem kStageEval_pair_inv {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}} {c₁ c₂ : KCode}
     {x y} (h : KStageEval Fbase β (KCode.pair c₁ c₂).encode x y) :
     ∃ β₁ < β, ∃ β₂ < β, ∃ y₁ y₂, KStageEval Fbase β₁ c₁.encode x y₁ ∧
       KStageEval Fbase β₂ c₂.encode x y₂ ∧ y = Nat.pair y₁ y₂ := by
   rw [KStageEval_eq, kStageEvalStep_iff] at h; simpa using h
+
 private theorem kStageEval_comp_inv {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}} {c₁ c₂ : KCode}
     {x y} (h : KStageEval Fbase β (KCode.comp c₁ c₂).encode x y) :
     ∃ β₁ < β, ∃ β₂ < β, ∃ z, KStageEval Fbase β₂ c₂.encode x z ∧
       KStageEval Fbase β₁ c₁.encode z y := by
   rw [KStageEval_eq, kStageEvalStep_iff] at h; simpa using h
+
 private theorem kStageEval_s9_inv {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}} {x y}
     (h : KStageEval Fbase β KCode.s9.encode x y) :
     ∃ γ < β, KStageEval Fbase γ x.unpair.1 x.unpair.2 y := by
   rw [KStageEval_eq, kStageEvalStep_iff] at h; simpa using h
+
 private theorem kStageEval_smn_inv {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}} {c : KCode} {a x y}
     (h : KStageEval Fbase β (KCode.smn c a).encode x y) :
     ∃ γ < β, KStageEval Fbase γ c.encode (Nat.pair a x) y := by
   obtain ⟨β₁, hβ₁, _, _, _, hz, hc⟩ := kStageEval_comp_inv h
   obtain ⟨_, _, _, _, _, _, h₁, h₂, hp⟩ := kStageEval_pair_inv hz
   rw [hp, kStageEval_const_eq h₁, kStageEval_id_eq h₂] at hc; exact ⟨β₁, hβ₁, hc⟩
+
 private theorem kStageEval_kleeneFixCode_inv {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}} {e x y}
     (h : KStageEval Fbase β (kleeneFixCode e).encode x y) :
     ∃ γ < β, KStageEval Fbase γ e (Nat.pair (kleeneFixCode e).encode x) y := by
@@ -224,6 +264,7 @@ private theorem kStageEval_kleeneFixCode_inv {Fbase : (ℕ → ℕ) → ℕ} {β
   rw [kStageEval_primrecCode_eq _ hz] at hs9; obtain ⟨γ₃, hγ₃, h₃⟩ := kStageEval_s9_inv hs9
   simp only [Nat.unpair_pair, recStepEncode_def, KCode.decodeTotal_encode] at h₃
   exact ⟨γ₃, lt_trans hγ₃ (lt_trans hβ₁ (lt_trans hγ₂ hγ₁)), h₃⟩
+
 private theorem kStageEval_kDispatch_inv {f : ℕ → KCode} (hf : Primrec (fun x ↦ (f x).encode))
     {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}} {x y}
     (h : KStageEval Fbase β (kDispatch f hf).encode x y) :
@@ -233,12 +274,14 @@ private theorem kStageEval_kDispatch_inv {f : ℕ → KCode} (hf : Primrec (fun 
   rw [hp, kStageEval_primrecCode_eq hf h₁, kStageEval_id_eq h₂] at hs9
   obtain ⟨γ, hγ, hg⟩ := kStageEval_s9_inv hs9; simp only [Nat.unpair_pair] at hg
   exact ⟨γ, lt_trans hγ hβ₁, hg⟩
+
 private theorem kStageEval_kCall_inv {f : ℕ → ℕ} (hf : Primrec f) {Fbase : (ℕ → ℕ) → ℕ}
     {β : Ordinal.{0}} {x y} (h : KStageEval Fbase β (kCall hf).encode x y) :
     ∃ γ < β, KStageEval Fbase γ (f x).unpair.1 (f x).unpair.2 y := by
   obtain ⟨β₁, hβ₁, _, _, _, hz, hs9⟩ := kStageEval_comp_inv h
   rw [kStageEval_primrecCode_eq hf hz] at hs9
   obtain ⟨γ, hγ, hg⟩ := kStageEval_s9_inv hs9; exact ⟨γ, lt_trans hγ hβ₁, hg⟩
+
 private theorem kStageEval_kIfZero_inv {cCond cZero cNonzero : KCode} {Fbase : (ℕ → ℕ) → ℕ}
     {β : Ordinal.{0}} {x y} (h : KStageEval Fbase β (kIfZero cCond cZero cNonzero).encode x y) :
     ∃ β₁ < β, ∃ β₂ < β, ∃ b : ℕ, KStageEval Fbase β₁ cCond.encode x b ∧
@@ -255,6 +298,7 @@ private theorem kStageEval_kIfZero_inv {cCond cZero cNonzero : KCode} {Fbase : (
   by_cases hb : b = 0 <;> simp only [hb, ↓reduceIte] at hg
   · exact .inl ⟨hb, hg⟩
   · exact .inr ⟨hb, hg⟩
+
 private theorem kStageEval_kLet_inv {cFirst cSecond : KCode} {Fbase : (ℕ → ℕ) → ℕ}
     {β : Ordinal.{0}} {x y} (h : KStageEval Fbase β (kLet cFirst cSecond).encode x y) :
     ∃ β₁ < β, ∃ β₂ < β, ∃ z, KStageEval Fbase β₁ cFirst.encode x z ∧
@@ -262,11 +306,13 @@ private theorem kStageEval_kLet_inv {cFirst cSecond : KCode} {Fbase : (ℕ → �
   obtain ⟨β₂, hβ₂, βp, hβp, _, hw, h₂⟩ := kStageEval_comp_inv h
   obtain ⟨_, _, β₁, hβ₁, _, z, hid, h₁, hp⟩ := kStageEval_pair_inv hw
   rw [hp, kStageEval_id_eq hid] at h₂; exact ⟨β₁, lt_trans hβ₁ hβp, β₂, hβ₂, z, h₁, h₂⟩
+
 private theorem kStageEval_flipBit_inv {c : KCode} {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}}
     {x y} (h : KStageEval Fbase β (KCode.comp flipBitCode c).encode x y) :
     ∃ γ < β, ∃ v, KStageEval Fbase γ c.encode x v ∧ y = 1 - v := by
   obtain ⟨_, _, γ, hγ, v, hv, hf⟩ := kStageEval_comp_inv h
   exact ⟨γ, hγ, v, hv, kStageEval_primrecCode_eq _ hf⟩
+
 private theorem kStageEval_kExists2Shift_inv {cBody : KCode} {Fbase : (ℕ → ℕ) → ℕ}
     (hEx : HasExists2Prefix Fbase) {β : Ordinal.{0}} {x y}
     (h : KStageEval Fbase β (kExists2Shift cBody).encode x y) :
@@ -289,15 +335,18 @@ private theorem kStageEval_kExists2Shift_inv {cBody : KCode} {Fbase : (ℕ → �
   obtain ⟨δ₂, hδ₂, _, _, _, hz, hc⟩ := kStageEval_comp_inv hδ
   rw [kStageEval_primrecCode_eq _ hz] at hc; simp only [Nat.unpair_pair, Nat.add_sub_cancel] at hc
   exact ⟨δ₂, lt_trans hδ₂ (lt_trans hδ₁ hγ), hc⟩
+
 private theorem kRank_le_omega_one {Fbase : (ℕ → ℕ) → ℕ} (e x : ℕ) : kRank Fbase e x ≤ ω₁ :=
   (em (∃ y : ℕ, KEval Fbase e x y)).elim (fun h ↦ (kRank_lt_omega_one_iff.mpr h).le)
     fun h ↦ (kRank_eq_omega_one_of_not_converges (not_exists.mp h)).le
+
 private theorem kRank_pair_sub {Fbase : (ℕ → ℕ) → ℕ} {e x} {d₁ d₂ : KCode}
     (he : e = (KCode.pair d₁ d₂).encode) (h : ∃ y, KEval Fbase e x y) :
     kRank Fbase d₁.encode x < kRank Fbase e x ∧ kRank Fbase d₂.encode x < kRank Fbase e x := by
   subst he; obtain ⟨_, _, h₁, h₂, _⟩ := KTree.pair_iff.mp (kTree_iff_kEval.mpr h.choose_spec)
   rw [kRank_pair (kTree_iff_kEval.mp h₁) (kTree_iff_kEval.mp h₂)]
   exact ⟨Order.lt_succ_of_le (le_max_left _ _), Order.lt_succ_of_le (le_max_right _ _)⟩
+
 private theorem kRank_comp_sub {Fbase : (ℕ → ℕ) → ℕ} {e x} {d₁ d₂ : KCode}
     (he : e = (KCode.comp d₁ d₂).encode) (h : ∃ y, KEval Fbase e x y) :
     ∃ z, KEval Fbase d₂.encode x z ∧
@@ -305,11 +354,13 @@ private theorem kRank_comp_sub {Fbase : (ℕ → ℕ) → ℕ} {e x} {d₁ d₂ 
   subst he; obtain ⟨z, hz, hy⟩ := KTree.comp_iff.mp (kTree_iff_kEval.mpr h.choose_spec)
   have kez := kTree_iff_kEval.mp hz; rw [kRank_comp kez (kTree_iff_kEval.mp hy)]
   exact ⟨z, kez, Order.lt_succ_of_le (le_max_left _ _), Order.lt_succ_of_le (le_max_right _ _)⟩
+
 private theorem kRank_prec0_sub {Fbase : (ℕ → ℕ) → ℕ} {e a} {d₁ d₂ : KCode}
     (he : e = (KCode.prec d₁ d₂).encode) (h : ∃ y, KEval Fbase e (Nat.pair a 0) y) :
     kRank Fbase d₁.encode a < kRank Fbase e (Nat.pair a 0) := by
   subst he; rw [kRank_prec_zero (kTree_iff_kEval.mp (KTree.prec_zero_iff.mp
     (kTree_iff_kEval.mpr h.choose_spec)))]; exact Order.lt_succ _
+
 private theorem kRank_precS_sub {Fbase : (ℕ → ℕ) → ℕ} {e a k} {d₁ d₂ : KCode}
     (he : e = (KCode.prec d₁ d₂).encode) (h : ∃ y, KEval Fbase e (Nat.pair a (k + 1)) y) :
     ∃ r, KEval Fbase e (Nat.pair a k) r ∧
@@ -318,11 +369,13 @@ private theorem kRank_precS_sub {Fbase : (ℕ → ℕ) → ℕ} {e a k} {d₁ d�
   subst he; obtain ⟨r, hr, hy⟩ := KTree.prec_succ_iff.mp (kTree_iff_kEval.mpr h.choose_spec)
   have ker := kTree_iff_kEval.mp hr; rw [kRank_prec_succ ker (kTree_iff_kEval.mp hy)]
   exact ⟨r, ker, Order.lt_succ_of_le (le_max_left _ _), Order.lt_succ_of_le (le_max_right _ _)⟩
+
 private theorem kRank_s9_sub {Fbase : (ℕ → ℕ) → ℕ} {e a b} (he : e = KCode.s9.encode)
     (h : ∃ y, KEval Fbase e (Nat.pair a b) y) :
     kRank Fbase a b < kRank Fbase e (Nat.pair a b) := by
   subst he; have key := kTree_iff_kEval.mp (KTree.s9_iff.mp (kTree_iff_kEval.mpr h.choose_spec))
   simp only [Nat.unpair_pair] at key; rw [kRank_s9 key]; exact Order.lt_succ _
+
 private theorem kRank_pair_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {c₁ c₂ : KCode} {x} {r : Ordinal.{0}}
     (hr : r < ω₁) : r < kRank Fbase (KCode.pair c₁ c₂).encode x ↔
       r ≤ kRank Fbase c₁.encode x ∨ r ≤ kRank Fbase c₂.encode x :=
@@ -335,6 +388,7 @@ private theorem kRank_pair_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {c₁ c₂ : K
     obtain ⟨h₁, h₂⟩ := kRank_pair_sub rfl (kRank_lt_omega_one_iff.mp (lt_of_le_of_lt hle hr))
     exact h.elim (fun h ↦ not_le_of_gt (lt_of_lt_of_le h₁ hle) h)
       fun h ↦ not_le_of_gt (lt_of_lt_of_le h₂ hle) h⟩
+
 private theorem kRank_one_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {e x e' x'} {r : Ordinal.{0}}
     (hr : r < ω₁)
     (heq : ∀ y, KEval Fbase e' x' y → kRank Fbase e x = Order.succ (kRank Fbase e' x'))
@@ -347,6 +401,7 @@ private theorem kRank_one_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {e x e' x'} {r 
     push Not at hle
     exact not_le_of_gt
       (lt_of_lt_of_le (hsub (kRank_lt_omega_one_iff.mp (lt_of_le_of_lt hle hr))) hle) h⟩
+
 private theorem kRank_seq_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {e x e₁ x₁} {e₂ x₂ : ℕ → ℕ}
     {r : Ordinal.{0}} (hr : r < ω₁)
     (heq : ∀ z y, KEval Fbase e₁ x₁ z → KEval Fbase (e₂ z) (x₂ z) y →
@@ -365,15 +420,18 @@ private theorem kRank_seq_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {e x e₁ x₁}
       obtain ⟨z', hz', hd1, hd2⟩ := hsub (kRank_lt_omega_one_iff.mp (lt_of_le_of_lt hle hr))
     · exact not_le_of_gt (lt_of_lt_of_le hd1 hle) h₁
     · obtain rfl : z' = z := KEval.det hz' hz; exact not_le_of_gt (lt_of_lt_of_le hd2 hle) h₂
+
 private theorem kRank_comp_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {c₁ c₂ : KCode} {x} {r : Ordinal.{0}}
     (hr : r < ω₁) : r < kRank Fbase (KCode.comp c₁ c₂).encode x ↔
       r ≤ kRank Fbase c₂.encode x ∨
         ∃ z : ℕ, KEval Fbase c₂.encode x z ∧ r ≤ kRank Fbase c₁.encode z :=
   kRank_seq_lt_iff hr (fun _ _ hz hy ↦ kRank_comp hz hy) (kRank_comp_sub rfl)
+
 private theorem kRank_prec_zero_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {c₁ c₂ : KCode} {a} {r : Ordinal.{0}}
     (hr : r < ω₁) :
     r < kRank Fbase (KCode.prec c₁ c₂).encode (Nat.pair a 0) ↔ r ≤ kRank Fbase c₁.encode a :=
   kRank_one_lt_iff hr (fun _ hy ↦ kRank_prec_zero hy) (kRank_prec0_sub rfl)
+
 private theorem kRank_prec_succ_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {c₁ c₂ : KCode} {a k}
     {r : Ordinal.{0}} (hr : r < ω₁) :
     r < kRank Fbase (KCode.prec c₁ c₂).encode (Nat.pair a (k + 1)) ↔
@@ -381,13 +439,16 @@ private theorem kRank_prec_succ_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {c₁ c�
         ∃ r₀ : ℕ, KEval Fbase (KCode.prec c₁ c₂).encode (Nat.pair a k) r₀ ∧
           r ≤ kRank Fbase c₂.encode (Nat.pair a (Nat.pair k r₀)) :=
   kRank_seq_lt_iff hr (fun _ _ hr₀ hy ↦ kRank_prec_succ hr₀ hy) (kRank_precS_sub rfl)
+
 private theorem kRank_s9_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {e' x'} {r : Ordinal.{0}} (hr : r < ω₁) :
     r < kRank Fbase KCode.s9.encode (Nat.pair e' x') ↔ r ≤ kRank Fbase e' x' :=
   kRank_one_lt_iff hr (fun _ hy ↦ kRank_s9 hy) (kRank_s9_sub rfl)
+
 private abbrev S8Spec (Fbase : (ℕ → ℕ) → ℕ) (e : ℕ) (d : KCode) (x : ℕ) : Prop :=
   (∀ g : ℕ → ℕ, (∀ k, KEval Fbase d.encode (Nat.pair x k) (g k)) → (∃ y, KEval Fbase e x y) ∧
     kRank Fbase e x = Order.succ (⨆ k, kRank Fbase d.encode (Nat.pair x k))) ∧
   (∀ y, KEval Fbase e x y → ∃ g : ℕ → ℕ, ∀ k, KEval Fbase d.encode (Nat.pair x k) (g k))
+
 private theorem kRank_s8_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {e x} {d : KCode} (hs : S8Spec Fbase e d x)
     {r : Ordinal.{0}} (hr : r < ω₁) (hlim : ¬ Order.IsSuccLimit r) :
     r < kRank Fbase e x ↔ ∃ k : ℕ, r ≤ kRank Fbase d.encode (Nat.pair x k) := by
@@ -399,39 +460,52 @@ private theorem kRank_s8_lt_iff {Fbase : (ℕ → ℕ) → ℕ} {e x} {d : KCode
   · obtain ⟨y, hy⟩ := kRank_lt_omega_one_iff.mp (lt_of_le_of_lt hle hr)
     obtain ⟨g, hg⟩ := hs.2 y hy; rw [(hs.1 g hg).2, Order.succ_le_iff] at hle
     exact not_le_of_gt (lt_of_le_of_lt (Ordinal.le_iSup _ k) hle) hk
+
 private theorem dec_eq {e} {c : KCode} (hc : c ≠ .zero) (h : KCode.decodeTotal e = c) :
     e = c.encode := (KCode.decodeTotal_eq_iff_of_ne_zero hc).mp h
+
 private theorem kSub_pair {e} {d₁ d₂ : KCode} (h : KCode.decodeTotal e = .pair d₁ d₂) :
     kSub₁ e = d₁.encode ∧ kSub₂ e = d₂.encode := by
   simp [kSub₁, kSub₂, kSub, h, kEncode_pair]
+
 private theorem kSub_comp {e} {d₁ d₂ : KCode} (h : KCode.decodeTotal e = .comp d₁ d₂) :
     kSub₁ e = d₁.encode ∧ kSub₂ e = d₂.encode := by
   simp [kSub₁, kSub₂, kSub, h, kEncode_comp]
+
 private theorem kSub_prec {e} {d₁ d₂ : KCode} (h : KCode.decodeTotal e = .prec d₁ d₂) :
     kSub₁ e = d₁.encode ∧ kSub₂ e = d₂.encode := by
   simp [kSub₁, kSub₂, kSub, h, kEncode_prec]
+
 private theorem kSub_s8Base {e} {d : KCode} (h : KCode.decodeTotal e = .s8Base d) :
     kSub e = d.encode := by simp [kSub, h, kEncode_s8Base]
+
 private theorem kSub_s8Inj {e} {d : KCode} (h : KCode.decodeTotal e = .s8Inj d) :
     kSub e = d.encode := by simp [kSub, h, kEncode_s8Inj]
+
 private theorem kTag_eq {e} {c : KCode} (h : KCode.decodeTotal e = c) :
     kTag e = c.encode.unpair.1 := by simp [kTag, h]
 section
 variable {cB cP cC cP0 cPS c9 c8 : KCode}
 private theorem disp7Sel_base {e x} (h : isBaseCode (KCode.decodeTotal e) = true) :
     disp7Sel cB cP cC cP0 cPS c9 c8 e x = cB := by simp [disp7Sel, kTag, isBaseCode_iff_tag.mp h]
+
 private theorem disp7Sel_pair {e x} {d₁ d₂ : KCode} (h : KCode.decodeTotal e = .pair d₁ d₂) :
     disp7Sel cB cP cC cP0 cPS c9 c8 e x = cP := by simp [disp7Sel, kTag_eq h, kEncode_pair]
+
 private theorem disp7Sel_comp {e x} {d₁ d₂ : KCode} (h : KCode.decodeTotal e = .comp d₁ d₂) :
     disp7Sel cB cP cC cP0 cPS c9 c8 e x = cC := by simp [disp7Sel, kTag_eq h, kEncode_comp]
+
 private theorem disp7Sel_prec0 {e x} {d₁ d₂ : KCode} (h : KCode.decodeTotal e = .prec d₁ d₂)
     (hx : x.unpair.2 = 0) :
     disp7Sel cB cP cC cP0 cPS c9 c8 e x = cP0 := by simp [disp7Sel, kTag_eq h, kEncode_prec, hx]
+
 private theorem disp7Sel_precS {e x} {d₁ d₂ : KCode} (h : KCode.decodeTotal e = .prec d₁ d₂)
     (hx : x.unpair.2 ≠ 0) :
     disp7Sel cB cP cC cP0 cPS c9 c8 e x = cPS := by simp [disp7Sel, kTag_eq h, kEncode_prec, hx]
+
 private theorem disp7Sel_s9 {e x} (h : KCode.decodeTotal e = .s9) :
     disp7Sel cB cP cC cP0 cPS c9 c8 e x = c9 := by simp [disp7Sel, kTag_eq h, kEncode_s9]
+
 private theorem disp7Sel_s8 {e x} (ht : kTag e = 10 ∨ kTag e = 11) :
     disp7Sel cB cP cC cP0 cPS c9 c8 e x = c8 := by rcases ht with h | h <;> simp [disp7Sel, h]
 end
@@ -442,6 +516,7 @@ private theorem kRank_s8Base_spec {Fbase : (ℕ → ℕ) → ℕ} {e x} {d : KCo
     he ▸ kRank_s8Base hg⟩, fun _ hy ↦
     let ⟨g, hg, _⟩ := KTree.s8Base_iff.mp (kTree_iff_kEval.mpr (he ▸ hy))
     ⟨g, fun k ↦ kTree_iff_kEval.mp (hg k)⟩⟩
+
 private theorem kRank_s8Inj_spec {Fbase : (ℕ → ℕ) → ℕ} {e x} {d : KCode}
     (h : KCode.decodeTotal e = .s8Inj d) : S8Spec Fbase e d x :=
   have he := dec_eq (by simp) h
@@ -452,6 +527,7 @@ private theorem kRank_s8Inj_spec {Fbase : (ℕ → ℕ) → ℕ} {e x} {d : KCod
 
 private abbrev CmpCall (Fbase : (ℕ → ℕ) → ℕ) (e₁ x₁ e₂ x₂ b : ℕ) : Prop :=
   KTree Fbase (kStageInj Fbase) stageCmpCode.encode (Nat.pair (Nat.pair e₁ x₁) (Nat.pair e₂ x₂)) b
+
 private abbrev CmpRCall (Fbase : (ℕ → ℕ) → ℕ) (e₁ x₁ e₂ x₂ b : ℕ) : Prop :=
   KTree Fbase (kStageInj Fbase) cmpRightCode.encode
     (Nat.pair stageCmpCode.encode (Nat.pair (Nat.pair e₁ x₁) (Nat.pair e₂ x₂))) b
@@ -492,6 +568,7 @@ private theorem kStageCmp_right_s8 {Fbase : (ℕ → ℕ) → ℕ} (hEx : HasExi
     have hklt := (kRank_s8_lt_iff hs (kRank_lt_omega_one (hg k))
       (not_isSuccLimit_kRank (hg k))).mpr ⟨k, le_rfl⟩
     rw [hf_eq k]; simpa using callR (Nat.pair x₂ k) hklt (lt_of_lt_of_le hklt hle)
+
 private theorem kStageCmp_right_seq_lt {Fbase : (ℕ → ℕ) → ℕ} {e₁ x₁ eA xA} {eB xB : ℕ → ℕ}
     (callL : ∀ e' x',
       (kRank Fbase e₁ x₁ ≤ kRank Fbase e' x' → CmpCall Fbase e₁ x₁ e' x' 0) ∧
@@ -505,6 +582,7 @@ private theorem kStageCmp_right_seq_lt {Fbase : (ℕ → ℕ) → ℕ} {e₁ x�
     fun hk ↦ let ⟨z, hz, hk₁⟩ := hlt_mp.resolve_left hk
       ⟨1, (callL _ _).2 (lt_of_not_ge hk), .inr ⟨one_ne_zero, z, kTree_iff_kEval.mpr hz,
         (callL _ _).1 hk₁⟩⟩
+
 private theorem kStageCmp_right_step {Fbase : (ℕ → ℕ) → ℕ} (hEx : HasExists2Prefix Fbase)
     {α : Ordinal.{0}} (hα : α < ω₁)
     (ih : ∀ {δ : Ordinal.{0}}, δ < α → ∀ e₁ x₁ e₂ x₂ : ℕ,
@@ -585,6 +663,7 @@ private theorem kStageCmp_right_step {Fbase : (ℕ → ℕ) → ℕ} (hEx : HasE
     rw [disp7Sel_s8 (.inr (by simp [kTag, hdec₂, kEncode_s8Inj]))]
     exact kStageCmp_right_s8 hEx hα (fun k ↦ by simp [kSub_s8Inj hdec₂])
       callL (callR d.encode) leftLt (kRank_s8Inj_spec hdec₂) conv2
+
 private theorem kStageCmp_left_s8 {Fbase : (ℕ → ℕ) → ℕ} (hEx : HasExists2Prefix Fbase)
     {e₁ x₁ e₂ x₂} {d : KCode} {α : Ordinal.{0}} (hα : α < ω₁) {f : ℕ → ℕ} {hf : Primrec f}
     (hf_eq : ∀ k, f (Nat.pair (Nat.pair stageCmpCode.encode
@@ -622,6 +701,7 @@ private theorem kStageCmp_left_s8 {Fbase : (ℕ → ℕ) → ℕ} (hEx : HasExis
       rw [hf_eq k]; simpa using (cmpR _ (.inr h2le)).1 hk'
     · refine kTree_flipBit_iff.mpr ⟨1, (kTree_kCall_iff hf).mpr ?_, rfl⟩
       rw [hf_eq k]; simpa using (cmpR _ (.inr h2le)).2 (le_of_not_gt hk')
+
 private theorem kStageCmp_left_seq_gt {Fbase : (ℕ → ℕ) → ℕ} {e₂ x₂ eA xA} {eB xB : ℕ → ℕ}
     (cmpR0 : ∀ q₁ y₁, kRank Fbase q₁ y₁ < kRank Fbase e₂ x₂ → CmpRCall Fbase q₁ y₁ e₂ x₂ 0)
     (cmpR1 : ∀ q₁ y₁, kRank Fbase e₂ x₂ ≤ kRank Fbase q₁ y₁ → CmpRCall Fbase q₁ y₁ e₂ x₂ 1)
@@ -746,26 +826,33 @@ private theorem kEval_of_isBase {Fbase : (ℕ → ℕ) → ℕ} {e x}
     (hb : isBaseCode (KCode.decodeTotal e) = true) : ∃ y, KEval Fbase e x y :=
   kRank_lt_omega_one_iff.mp <| by
     rw [kRank_eq_zero_of_isBase hb]; exact (Cardinal.isSuccLimit_omega 1).bot_lt
+
 private abbrev StageConvDisj (Fbase : (ℕ → ℕ) → ℕ) (e₁ x₁ e₂ x₂ b : ℕ) : Prop :=
   (b = 0 ∧ ∃ y₁, KEval Fbase e₁ x₁ y₁) ∨ (b = 1 ∧ ∃ y₂, KEval Fbase e₂ x₂ y₂)
+
 private abbrev StageLeftIH (Fbase : (ℕ → ℕ) → ℕ) (β : Ordinal.{0}) : Prop :=
   ∀ {γ : Ordinal.{0}}, γ < β → ∀ q₁ y₁ q₂ y₂ r, KStageEval Fbase γ stageCmpCode.encode
     (Nat.pair (Nat.pair q₁ y₁) (Nat.pair q₂ y₂)) r → StageConvDisj Fbase q₁ y₁ q₂ y₂ r
+
 private abbrev StageRightIH (Fbase : (ℕ → ℕ) → ℕ) (β : Ordinal.{0}) : Prop :=
   ∀ {γ : Ordinal.{0}}, γ < β → ∀ q₁ y₁ q₂ y₂ r, KStageEval Fbase γ cmpRightCode.encode
     (Nat.pair stageCmpCode.encode (Nat.pair (Nat.pair q₁ y₁) (Nat.pair q₂ y₂))) r →
     StageConvDisj Fbase q₁ y₁ q₂ y₂ r
+
 private theorem StageConvDisj.mapR {Fbase : (ℕ → ℕ) → ℕ} {e₁ x₁ e₂ x₂ e₂' x₂' b}
     (h : StageConvDisj Fbase e₁ x₁ e₂' x₂' b)
     (f : (∃ y, KEval Fbase e₂' x₂' y) → ∃ y, KEval Fbase e₂ x₂ y) :
     StageConvDisj Fbase e₁ x₁ e₂ x₂ b := h.elim .inl fun ⟨h1, hy⟩ ↦ .inr ⟨h1, f hy⟩
+
 private theorem StageConvDisj.mapL {Fbase : (ℕ → ℕ) → ℕ} {e₁ x₁ e₂ x₂ e₁' x₁' b}
     (h : StageConvDisj Fbase e₁' x₁' e₂ x₂ b)
     (f : (∃ y, KEval Fbase e₁' x₁' y) → ∃ y, KEval Fbase e₁ x₁ y) :
     StageConvDisj Fbase e₁ x₁ e₂ x₂ b := h.elim (fun ⟨h0, hy⟩ ↦ .inl ⟨h0, f hy⟩) .inr
+
 private theorem kEval_of_tree {Fbase : (ℕ → ℕ) → ℕ} {e x y} {c : KCode} (he : e = c.encode)
     (h : KTree Fbase (kStageInj Fbase) c.encode x y) : ∃ z, KEval Fbase e x z :=
   ⟨_, he ▸ kTree_iff_kEval.mp h⟩
+
 private theorem kEval_s8 {Fbase : (ℕ → ℕ) → ℕ} {e x} {d c : KCode} (he : e = c.encode)
     (hs : ∀ g : ℕ → ℕ, (∀ k, KTree Fbase (kStageInj Fbase) d.encode (Nat.pair x k) (g k)) →
       ∃ y, KTree Fbase (kStageInj Fbase) c.encode x y)
@@ -773,6 +860,7 @@ private theorem kEval_s8 {Fbase : (ℕ → ℕ) → ℕ} {e x} {d c : KCode} (he
   let ⟨g, hg⟩ := Classical.axiomOfChoice h
   let ⟨_, hy⟩ := hs g fun k ↦ kTree_iff_kEval.mpr (hg k)
   ⟨_, he ▸ kTree_iff_kEval.mp hy⟩
+
 private theorem kStageEval_chkBase {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal.{0}} {f : ℕ → ℕ}
     {hf : Primrec f} {b₀ : ℕ} {cNz : KCode} {x b} (e : ℕ)
     (hfe : f x = if kTag e ≤ 5 then 0 else 1)
@@ -787,6 +875,7 @@ private theorem kStageEval_chkBase {Fbase : (ℕ → ℕ) → ℕ} {β : Ordinal
   · have ht : kTag e ≤ 5 := isBaseCode_iff_tag.mp hbe
     exact hb.elim (fun ⟨_, hz⟩ ↦ .inl ⟨rfl, kStageEval_const_eq hz⟩)
       fun ⟨hn, _⟩ ↦ by simp [ht] at hn
+
 private theorem kStageEval_ifCallZero {Fbase : (ℕ → ℕ) → ℕ} {f : ℕ → ℕ} (hf : Primrec f)
     {cNz : KCode} {γ : Ordinal.{0}} {x b} (e₁ x₁ e₂ x₂) (ih : StageLeftIH Fbase γ)
     (h : KStageEval Fbase γ (kIfZero (kCall hf) (.const 0) cNz).encode x b)
@@ -799,6 +888,7 @@ private theorem kStageEval_ifCallZero {Fbase : (ℕ → ℕ) → ℕ} {f : ℕ �
     (fun ⟨h0, h1⟩ ↦ hb.elim (fun ⟨_, hz⟩ ↦ .inl ⟨kStageEval_const_eq hz, h1⟩) (absurd h0 ·.1))
     fun ⟨h1, h2⟩ ↦ hb.elim (fun ⟨h0, _⟩ ↦ absurd (h0.symm.trans h1) zero_ne_one)
       fun ⟨_, hn⟩ ↦ .inr ⟨h2, β₂, hβ₂, hn⟩
+
 private theorem kStageEval_ifCallOne {Fbase : (ℕ → ℕ) → ℕ} {f : ℕ → ℕ} (hf : Primrec f)
     {cZ : KCode} {γ : Ordinal.{0}} {x b} (e₁ x₁ e₂ x₂) (ih : StageRightIH Fbase γ)
     (h : KStageEval Fbase γ (kIfZero (kCall hf) cZ (.const 1)).encode x b)
@@ -812,6 +902,7 @@ private theorem kStageEval_ifCallOne {Fbase : (ℕ → ℕ) → ℕ} {f : ℕ �
     (fun ⟨h0, h1⟩ ↦ hb.elim (fun ⟨_, hz⟩ ↦ .inl ⟨h1, β₂, hβ₂, hz⟩) (absurd h0 ·.1))
     fun ⟨h1, h2⟩ ↦ hb.elim (fun ⟨h0, _⟩ ↦ absurd (h0.symm.trans h1) zero_ne_one)
       fun ⟨_, hn⟩ ↦ .inr ⟨kStageEval_const_eq hn, h2⟩
+
 private theorem kStageEval_kLet_call {Fbase : (ℕ → ℕ) → ℕ} {f g : ℕ → ℕ}
     (hf : Primrec f) (hg : Primrec g) {β γ : Ordinal.{0}} (hβγ : γ ≤ β) (hβ : β < ω₁)
     {x b} (e' x') (h : KStageEval Fbase γ (kLet (kCall hf) (kCall hg)).encode x b)
@@ -823,6 +914,7 @@ private theorem kStageEval_kLet_call {Fbase : (ℕ → ℕ) → ℕ} {f g : ℕ 
   obtain ⟨ζ₂, hζ₂, hc'⟩ := kStageEval_kCall_inv hg hc
   exact ⟨z, kEval_iff_exists_stage.mpr
     ⟨ζ₁, lt_trans hζ₁ (lt_trans hδ₁ (lt_of_le_of_lt hβγ hβ)), hz'⟩, ζ₂, lt_trans hζ₂ hδ₂, hc'⟩
+
 private theorem kStageCmp_conv_or_right_s8 {Fbase : (ℕ → ℕ) → ℕ} (hEx : HasExists2Prefix Fbase)
     {β : Ordinal.{0}} (ihL : StageLeftIH Fbase β) {e₁ x₁ e₂ x₂ b} (d : KCode) {f : ℕ → ℕ}
     {hf : Primrec f}
@@ -843,6 +935,7 @@ private theorem kStageCmp_conv_or_right_s8 {Fbase : (ℕ → ℕ) → ℕ} (hEx 
       h1⟩) fun ⟨h1, _⟩ ↦ absurd (hk ▸ h1) zero_ne_one)
     fun hex ↦ .inr ⟨(kleeneExists2_eq_one_iff g).mpr (not_exists.mp hex), hs8 fun k ↦
       (hdisj k).elim (fun ⟨h0, _⟩ ↦ absurd h0 (not_exists.mp hex k)) fun ⟨_, hv⟩ ↦ hv⟩
+
 private theorem kStageCmp_conv_or_right_step {Fbase : (ℕ → ℕ) → ℕ} (hEx : HasExists2Prefix Fbase)
     {β : Ordinal.{0}} (hβ : β < ω₁) (ihL : StageLeftIH Fbase β) {e₁ x₁ e₂ x₂ b}
     (h : KStageEval Fbase β cmpRightCode.encode
@@ -904,6 +997,7 @@ private theorem kStageCmp_conv_or_right_step {Fbase : (ℕ → ℕ) → ℕ} (hE
     rw [disp7Sel_s8 (.inr (by simp [kTag_eq hdec₂, kEncode_s8Inj]))] at h
     exact kStageCmp_conv_or_right_s8 hEx ih d (fun k ↦ by simp [kSub_s8Inj hdec₂])
       (kEval_s8 (dec_eq (by simp) hdec₂) fun _ hg ↦ ⟨_, KTree.s8Inj hg⟩) h
+
 private theorem kStageCmp_conv_or_left_s8 {Fbase : (ℕ → ℕ) → ℕ} (hEx : HasExists2Prefix Fbase)
     {β : Ordinal.{0}} (ihR : StageRightIH Fbase β) {e₁ x₁ e₂ x₂ b} (d : KCode) {f : ℕ → ℕ}
     {hf : Primrec f}
@@ -930,6 +1024,7 @@ private theorem kStageCmp_conv_or_left_s8 {Fbase : (ℕ → ℕ) → ℕ} (hEx :
       let ⟨v, hgk, hv⟩ := hdisj k
       hv.elim (fun ⟨_, hw⟩ ↦ hw)
         fun ⟨h1, _⟩ ↦ absurd (by rw [h1, Nat.sub_self] at hgk; exact hgk) (not_exists.mp hex k)⟩
+
 private theorem kStageCmp_conv_or_left_step {Fbase : (ℕ → ℕ) → ℕ} (hEx : HasExists2Prefix Fbase)
     {β : Ordinal.{0}} (hβ : β < ω₁) (ihR : StageRightIH Fbase β) {e₁ x₁ e₂ x₂ b}
     (h : KStageEval Fbase β stageCmpCode.encode (Nat.pair (Nat.pair e₁ x₁) (Nat.pair e₂ x₂)) b) :
@@ -999,6 +1094,7 @@ private theorem kStageCmp_conv_or_left_step {Fbase : (ℕ → ℕ) → ℕ} (hEx
     exact kStageCmp_conv_or_left_s8 hEx ih d
       (fun k ↦ by simp [stageCmpCode, stageCmpBody, kSub_s8Inj hdec₁])
       (kEval_s8 (dec_eq (by simp) hdec₁) fun _ hg ↦ ⟨_, KTree.s8Inj hg⟩) hd
+
 private theorem kStageCmp_conv_or {Fbase : (ℕ → ℕ) → ℕ} (hEx : HasExists2Prefix Fbase)
     {e₁ x₁ e₂ x₂ b} (h : CmpCall Fbase e₁ x₁ e₂ x₂ b) : StageConvDisj Fbase e₁ x₁ e₂ x₂ b :=
   let hmain : ∀ β : Ordinal.{0}, β < ω₁ →
@@ -1083,9 +1179,11 @@ section GandySelection
 private theorem prNext : Primrec (fun z : ℕ ↦ Nat.pair z.unpair.1 (Nat.pair z.unpair.2.unpair.1
     (Nat.pair z.unpair.2.unpair.2.unpair.1 (Nat.succ z.unpair.2.unpair.2.unpair.2)))) :=
   prPair p_fst (prPair p_snd_fst (prPair p_snd_snd_fst (Primrec.succ.comp p_snd_snd_snd)))
+
 private noncomputable def gandySelectStep : KCode :=
   kIfZero (kCall <| prPair (.const stageCmpCode.encode) (prPair (prPair p_snd_fst p_snd_snd)
     prNext)) (primrecCode p_snd_snd_snd) (kCall prNext)
+
 private noncomputable def gandySelectCore : KCode := kleeneFixCode gandySelectStep.encode
 
 /-- Uniform Gandy selection `KCode` taking `Nat.pair e x` and returning a witness `y` such that
@@ -1116,6 +1214,7 @@ private theorem kGandySelect_for_iff {Fbase Finj : (ℕ → ℕ) → ℕ} {e x y
       KTree Fbase Finj gandySelectCore.encode (Nat.pair e (Nat.pair x 0)) y := by
   simp only [gandySelectFor_def, gandySelectCode, KTree.smn, KTree.comp_iff, kTree_primrecCode_iff,
     Nat.unpair_pair]; exact ⟨fun ⟨_, rfl, h⟩ ↦ h, fun h ↦ ⟨_, rfl, h⟩⟩
+
 private theorem kGandySelect_core_iff {Fbase Finj : (ℕ → ℕ) → ℕ} {e x k y} :
     KTree Fbase Finj gandySelectCore.encode (Nat.pair e (Nat.pair x k)) y ↔
       ∃ b, KTree Fbase Finj stageCmpCode.encode (Nat.pair (Nat.pair e (Nat.pair x k))
@@ -1125,6 +1224,7 @@ private theorem kGandySelect_core_iff {Fbase Finj : (ℕ → ℕ) → ℕ} {e x 
   rw [gandySelectCore, kleene_recursion_theorem_uniform]; dsimp only [gandySelectStep]
   simp only [kTree_kIfZero_iff, kTree_kCall_iff, kTree_primrecCode_iff, Nat.unpair_pair,
     Nat.succ_eq_add_one]
+
 private theorem kGandySelect_core_sound {Fbase : (ℕ → ℕ) → ℕ} (hEx : HasExists2Prefix Fbase) :
     ∀ α : Ordinal.{0}, α < ω₁ → ∀ e x k y,
       KStageEval Fbase α gandySelectCore.encode (Nat.pair e (Nat.pair x k)) y →
@@ -1185,6 +1285,7 @@ section TotalSearch
 
 private noncomputable def totalSearchStep : KCode :=
   kIfZero (kCall (prPair p_snd_fst p_snd_snd)) (primrecCode p_snd_snd_snd) (kCall prNext)
+
 private noncomputable def totalSearchCore : KCode := kleeneFixCode totalSearchStep.encode
 
 /-- Uniform Kleene `KCode` implementing unbounded `μ`-search on `Nat.pair e x`, testing

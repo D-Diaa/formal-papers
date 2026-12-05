@@ -47,14 +47,17 @@ private lemma degree_tsub_single {W : Type*} {α : W →₀ ℕ} {i : W} (hi : 1
     (α - Finsupp.single i 1).degree + 1 = α.degree := by
   have h := congrArg Finsupp.degree (tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr hi))
   rwa [map_add, Finsupp.degree_single] at h
+
 private lemma degree_step {W : Type*} {α : W →₀ ℕ} {i j : W} (hi : 1 ≤ α i) :
     (α - Finsupp.single i 1 + Finsupp.single j 1).degree = α.degree := by
   have := degree_tsub_single hi; rw [map_add, Finsupp.degree_single]; omega
+
 private lemma minimalMonomialExponents_top :
     minimalMonomialExponents (⊤ : Ideal (MvPolynomial V R)) = {0} := by
   ext α; have h0 : (0 : V →₀ ℕ) ∈ monomialUpperSet (⊤ : Ideal (MvPolynomial V R)) :=
     mem_monomialUpperSet_iff.mpr Submodule.mem_top
   exact ⟨fun h ↦ (h.eq_of_le h0 bot_le).symm, fun h ↦ h ▸ ⟨h0, fun _ _ _ ↦ bot_le⟩⟩
+
 private lemma ne_zero_of_mem_minExp_ne_top {I : Ideal (MvPolynomial V R)} (hne : I ≠ ⊤)
     {α : V →₀ ℕ} (hα : α ∈ minimalMonomialExponents I) : α ≠ 0 := fun h0 ↦
   hne <| Ideal.eq_top_of_isUnit_mem I (one_def (R := R) (σ := V) ▸ (h0 ▸ hα).prop) isUnit_one
@@ -66,39 +69,47 @@ def IsPolymatroidalIdeal (I : Ideal (MvPolynomial V R)) : Prop :=
     ∀ α ∈ minimalMonomialExponents I, ∀ β ∈ minimalMonomialExponents I, ∀ i : V,
       β i < α i → ∃ j : V, α j < β j ∧
         α - Finsupp.single i 1 + Finsupp.single j 1 ∈ minimalMonomialExponents I
+
 /-- Definitional unfolding of `MvPolynomial.IsPolymatroidalIdeal`. -/
 lemma isPolymatroidalIdeal_def (I : Ideal (MvPolynomial V R)) : IsPolymatroidalIdeal I =
     ((∃ d : ℕ, IsGeneratedInSingleDegree I d) ∧
       ∀ α ∈ minimalMonomialExponents I, ∀ β ∈ minimalMonomialExponents I, ∀ i : V,
         β i < α i → ∃ j : V, α j < β j ∧
           α - Finsupp.single i 1 + Finsupp.single j 1 ∈ minimalMonomialExponents I) := (rfl)
+
 /-- Characterization of `MvPolynomial.IsPolymatroidalIdeal`. -/
 @[grind =] theorem isPolymatroidalIdeal_iff (I : Ideal (MvPolynomial V R)) :
     IsPolymatroidalIdeal I ↔ (∃ d : ℕ, IsGeneratedInSingleDegree I d) ∧
       ∀ α ∈ minimalMonomialExponents I, ∀ β ∈ minimalMonomialExponents I, ∀ i : V,
         β i < α i → ∃ j : V, α j < β j ∧
           α - Finsupp.single i 1 + Finsupp.single j 1 ∈ minimalMonomialExponents I := Iff.rfl
+
 /-- Every polymatroidal ideal is a monomial ideal. -/
 theorem IsPolymatroidalIdeal.isMonomialIdeal {I : Ideal (MvPolynomial V R)}
     (hI : IsPolymatroidalIdeal I) : IsMonomialIdeal I := hI.1.choose_spec.1
+
 /-- Every polymatroidal ideal is generated in some single degree `d`. -/
 theorem IsPolymatroidalIdeal.exists_isGeneratedInSingleDegree {I : Ideal (MvPolynomial V R)}
     (hI : IsPolymatroidalIdeal I) : ∃ d : ℕ, IsGeneratedInSingleDegree I d := hI.1
+
 /-- Every nonzero monomial ideal has at least one minimal monomial exponent. -/
 theorem IsMonomialIdeal.minimalMonomialExponents_nonempty {I : Ideal (MvPolynomial V R)}
     (hI : IsMonomialIdeal I) (hne : I ≠ ⊥) : (minimalMonomialExponents I).Nonempty := by
   by_contra h; rw [Set.not_nonempty_iff_eq_empty] at h
   exact hne (by rw [hI.eq_span_minimalMonomialExponents, h, Set.image_empty, Ideal.span_empty])
+
 /-- Every nonzero polymatroidal ideal has at least one minimal monomial exponent. -/
 theorem IsPolymatroidalIdeal.minimalMonomialExponents_nonempty {I : Ideal (MvPolynomial V R)}
     (hI : IsPolymatroidalIdeal I) (hne : I ≠ ⊥) : (minimalMonomialExponents I).Nonempty :=
   hI.isMonomialIdeal.minimalMonomialExponents_nonempty hne
+
 /-- Uniqueness of the generating degree of a nonzero ideal generated in a single degree. -/
 theorem IsGeneratedInSingleDegree.eq_of_ne_bot {I : Ideal (MvPolynomial V R)} (hne : I ≠ ⊥)
     {d₁ d₂ : ℕ} (h₁ : IsGeneratedInSingleDegree I d₁) (h₂ : IsGeneratedInSingleDegree I d₂) :
     d₁ = d₂ := by
   obtain ⟨α, hα⟩ := h₁.1.minimalMonomialExponents_nonempty hne
   exact (h₁.2 α hα).symm.trans (h₂.2 α hα)
+
 /-- The unit ideal `⊤` is polymatroidal. -/
 @[simp] theorem isPolymatroidalIdeal_top : IsPolymatroidalIdeal (⊤ : Ideal (MvPolynomial V R)) :=
   ⟨⟨0, isMonomialIdeal_top, fun _ hα ↦ by
@@ -106,9 +117,11 @@ theorem IsGeneratedInSingleDegree.eq_of_ne_bot {I : Ideal (MvPolynomial V R)} (h
     fun α hα β hβ _ hi ↦ by
       rw [minimalMonomialExponents_top, Set.mem_singleton_iff] at hα hβ
       rw [hα, hβ] at hi; exact absurd hi (lt_irrefl _)⟩
+
 /-- Over a subsingleton semiring, every ideal is polymatroidal. -/
 theorem isPolymatroidalIdeal_of_subsingleton [Subsingleton R] (I : Ideal (MvPolynomial V R)) :
     IsPolymatroidalIdeal I := (Subsingleton.elim I ⊤).symm ▸ isPolymatroidalIdeal_top
+
 /-- The zero ideal `⊥` is polymatroidal. -/
 @[simp] theorem isPolymatroidalIdeal_bot : IsPolymatroidalIdeal (⊥ : Ideal (MvPolynomial V R)) := by
   rcases subsingleton_or_nontrivial R with _ | _
@@ -116,6 +129,7 @@ theorem isPolymatroidalIdeal_of_subsingleton [Subsingleton R] (I : Ideal (MvPoly
   · have hemp : minimalMonomialExponents (⊥ : Ideal (MvPolynomial V R)) = ∅ := by
       ext α; simp [mem_minimalMonomialExponents_iff, minimal_iff]
     exact ⟨⟨0, isMonomialIdeal_bot, fun _ h ↦ by simp [hemp] at h⟩, fun _ h ↦ by simp [hemp] at h⟩
+
 /-- Ideal-membership characterization of `IsPolymatroidalIdeal`. -/
 theorem isPolymatroidalIdeal_iff_mem_ideal (I : Ideal (MvPolynomial V R)) :
     IsPolymatroidalIdeal I ↔ (∃ d : ℕ, IsGeneratedInSingleDegree I d) ∧
@@ -133,58 +147,76 @@ theorem isPolymatroidalIdeal_iff_mem_ideal (I : Ideal (MvPolynomial V R)) :
     hε ▸ map_add Finsupp.degree δ ε
   have hε0 : ε = 0 := (Finsupp.degree_eq_zero_iff ε).mp (by rw [hdeg, hd.2 δ hδ] at hsum; omega)
   rw [hε0, add_zero] at hε; exact ⟨j, hj, hε ▸ hδ⟩
+
 /-- A **matroidal ideal** is a squarefree polymatroidal ideal. -/
 def IsMatroidalIdeal (I : Ideal (MvPolynomial V R)) : Prop :=
   IsPolymatroidalIdeal I ∧ IsSquarefreeMonomialIdeal I
+
 /-- Definitional unfolding of `MvPolynomial.IsMatroidalIdeal`. -/
 lemma isMatroidalIdeal_def (I : Ideal (MvPolynomial V R)) :
     IsMatroidalIdeal I = (IsPolymatroidalIdeal I ∧ IsSquarefreeMonomialIdeal I) := (rfl)
+
 /-- Characterization of `MvPolynomial.IsMatroidalIdeal`. -/
 @[grind =] theorem isMatroidalIdeal_iff (I : Ideal (MvPolynomial V R)) :
     IsMatroidalIdeal I ↔ IsPolymatroidalIdeal I ∧ IsSquarefreeMonomialIdeal I := Iff.rfl
+
 /-- Every matroidal ideal is polymatroidal. -/
 theorem IsMatroidalIdeal.isPolymatroidalIdeal {I : Ideal (MvPolynomial V R)}
     (hI : IsMatroidalIdeal I) : IsPolymatroidalIdeal I := hI.1
+
 /-- Every matroidal ideal is a squarefree monomial ideal. -/
 theorem IsMatroidalIdeal.isSquarefreeMonomialIdeal {I : Ideal (MvPolynomial V R)}
     (hI : IsMatroidalIdeal I) : IsSquarefreeMonomialIdeal I := hI.2
+
 /-- Over `[Nontrivial R]`, minimal monomial exponents of a matroidal ideal are `≤ 1`. -/
 theorem IsMatroidalIdeal.le_one_of_mem_minimalMonomialExponents [Nontrivial R]
     {I : Ideal (MvPolynomial V R)} (hI : IsMatroidalIdeal I) {α : V →₀ ℕ}
     (hα : α ∈ minimalMonomialExponents I) (v : V) : α v ≤ 1 :=
   hI.2.le_one_of_mem_minimalMonomialExponents hα v
+
 /-- The zero ideal `⊥` is matroidal. -/
 @[simp] theorem isMatroidalIdeal_bot : IsMatroidalIdeal (⊥ : Ideal (MvPolynomial V R)) :=
   ⟨isPolymatroidalIdeal_bot, isSquarefreeMonomialIdeal_bot⟩
+
 /-- The unit ideal `⊤` is matroidal. -/
 @[simp] theorem isMatroidalIdeal_top : IsMatroidalIdeal (⊤ : Ideal (MvPolynomial V R)) :=
   ⟨isPolymatroidalIdeal_top, isSquarefreeMonomialIdeal_top⟩
+
 /-- The **variable support** of `I`: variables appearing in some minimal monomial exponent. -/
 def idealVarSupport (I : Ideal (MvPolynomial V R)) : Set V :=
   {v : V | ∃ α ∈ minimalMonomialExponents I, v ∈ α.support}
+
 /-- Definitional unfolding of `MvPolynomial.idealVarSupport`. -/
 lemma idealVarSupport_def (I : Ideal (MvPolynomial V R)) :
     idealVarSupport I = {v : V | ∃ α ∈ minimalMonomialExponents I, v ∈ α.support} := (rfl)
+
 /-- Membership characterization for `MvPolynomial.idealVarSupport`. -/
 @[simp, grind =] theorem mem_idealVarSupport_iff {I : Ideal (MvPolynomial V R)} {v : V} :
     v ∈ idealVarSupport I ↔ ∃ α ∈ minimalMonomialExponents I, v ∈ α.support := Iff.rfl
+
 /-- Over `[Nontrivial R]`, the variable support of `⊥` is empty. -/
 @[simp] theorem idealVarSupport_bot [Nontrivial R] :
     idealVarSupport (⊥ : Ideal (MvPolynomial V R)) = ∅ := by ext v; simp [minimal_iff]
+
 /-- The variable support of `⊤` is empty. -/
 @[simp] theorem idealVarSupport_top : idealVarSupport (⊤ : Ideal (MvPolynomial V R)) = ∅ := by
   ext v; simp [minimalMonomialExponents_top]
+
 /-- `I` is **fully supported** if every `v : V` belongs to `idealVarSupport I`. -/
 def IsFullSupported (I : Ideal (MvPolynomial V R)) : Prop := ∀ v : V, v ∈ idealVarSupport I
+
 /-- Definitional unfolding of `MvPolynomial.IsFullSupported`. -/
 lemma isFullSupported_def (I : Ideal (MvPolynomial V R)) :
     IsFullSupported I = ∀ v : V, v ∈ idealVarSupport I := (rfl)
+
 /-- Characterization of `MvPolynomial.IsFullSupported`. -/
 @[grind =] theorem isFullSupported_iff (I : Ideal (MvPolynomial V R)) :
     IsFullSupported I ↔ ∀ v : V, v ∈ idealVarSupport I := Iff.rfl
+
 /-- `IsFullSupported I` holds iff `idealVarSupport I = Set.univ`. -/
 theorem isFullSupported_iff_idealVarSupport_eq_univ (I : Ideal (MvPolynomial V R)) :
     IsFullSupported I ↔ idealVarSupport I = Set.univ := Set.eq_univ_iff_forall.symm
+
 /-- On any nonempty `V`, a fully supported ideal is nonzero. -/
 theorem IsFullSupported.ne_bot [Nonempty V] {I : Ideal (MvPolynomial V R)}
     (hfull : IsFullSupported I) : I ≠ ⊥ := by
@@ -193,6 +225,7 @@ theorem IsFullSupported.ne_bot [Nonempty V] {I : Ideal (MvPolynomial V R)}
   · rw [Subsingleton.elim I ⊤, minimalMonomialExponents_top] at hα
     rw [hα, Finsupp.support_zero] at hv; exact Finset.notMem_empty v hv
   · exact UpperSet.notMem_top (monomialUpperSet_bot (σ := V) (R := R) ▸ hbot ▸ hα.prop)
+
 /-- On any nonempty `V`, a fully supported ideal generated in degree `d` satisfies `1 ≤ d`. -/
 theorem IsFullSupported.one_le_degree [Nonempty V] {I : Ideal (MvPolynomial V R)}
     (hfull : IsFullSupported I) {d : ℕ}
@@ -202,20 +235,26 @@ theorem IsFullSupported.one_le_degree [Nonempty V] {I : Ideal (MvPolynomial V R)
   have hle : α v ≤ α.degree := by
     rw [Finsupp.degree_apply]; exact Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) hv
   rw [← hdeg α hα]; omega
+
 /-- `I` is **gcd-free** if `I ≠ ⊥` and for every `v : V` some minimal exponent has `α v = 0`. -/
 def IsGcdFree (I : Ideal (MvPolynomial V R)) : Prop :=
   I ≠ ⊥ ∧ ∀ v : V, ∃ α ∈ minimalMonomialExponents I, α v = 0
+
 /-- Definitional unfolding of `MvPolynomial.IsGcdFree`. -/
 lemma isGcdFree_def (I : Ideal (MvPolynomial V R)) :
     IsGcdFree I = (I ≠ ⊥ ∧ ∀ v : V, ∃ α ∈ minimalMonomialExponents I, α v = 0) := (rfl)
+
 /-- Characterization of `MvPolynomial.IsGcdFree`. -/
 @[grind =] theorem isGcdFree_iff (I : Ideal (MvPolynomial V R)) :
     IsGcdFree I ↔ I ≠ ⊥ ∧ ∀ v : V, ∃ α ∈ minimalMonomialExponents I, α v = 0 := Iff.rfl
+
 /-- Every gcd-free ideal is nonzero. -/
 theorem IsGcdFree.ne_bot {I : Ideal (MvPolynomial V R)} (hgcd : IsGcdFree I) : I ≠ ⊥ := hgcd.1
+
 /-- For any `v : V`, a gcd-free ideal has a minimal monomial exponent vanishing at `v`. -/
 theorem IsGcdFree.exists_apply_eq_zero {I : Ideal (MvPolynomial V R)} (hgcd : IsGcdFree I)
     (v : V) : ∃ α ∈ minimalMonomialExponents I, α v = 0 := hgcd.2 v
+
 /-- A proper gcd-free monomial ideal forces `V` to be nontrivial. -/
 theorem IsGcdFree.nontrivial_of_ne_top {I : Ideal (MvPolynomial V R)} (hI : IsMonomialIdeal I)
     (hgcd : IsGcdFree I) (hne_top : I ≠ ⊤) : Nontrivial V := by
@@ -224,10 +263,12 @@ theorem IsGcdFree.nontrivial_of_ne_top {I : Ideal (MvPolynomial V R)} (hI : IsMo
   obtain ⟨β, hβ, hβv⟩ := hgcd.exists_apply_eq_zero v
   obtain ⟨w, hw⟩ := Finsupp.support_nonempty_iff.mpr (ne_zero_of_mem_minExp_ne_top hne_top hβ)
   exact ⟨⟨w, v, fun h ↦ Finsupp.mem_support_iff.mp hw (h ▸ hβv)⟩⟩
+
 /-- On a `[Fintype V]`, a proper gcd-free monomial ideal forces `2 ≤ Fintype.card V`. -/
 theorem IsGcdFree.two_le_card_of_ne_top [Fintype V] {I : Ideal (MvPolynomial V R)}
     (hI : IsMonomialIdeal I) (hgcd : IsGcdFree I) (hne_top : I ≠ ⊤) : 2 ≤ Fintype.card V :=
   have := hgcd.nontrivial_of_ne_top hI hne_top; Fintype.one_lt_card
+
 /-- Over `[Nontrivial R]` and `[Fintype V]`, any proper gcd-free matroidal ideal generated in
 degree `d` satisfies `1 ≤ d ∧ d < Fintype.card V`. -/
 theorem IsMatroidalIdeal.one_le_degree_and_lt_card [Nontrivial R] [Fintype V]
@@ -256,10 +297,12 @@ section HerzogHibiExchange
 
 private noncomputable def finsuppIntDist {α : Type*} [DecidableEq α] (u v : α →₀ ℤ) : ℕ :=
   ∑ e ∈ u.support ∪ v.support, (u e - v e).natAbs
+
 private lemma finsuppIntDist_comm {α : Type*} [DecidableEq α] (u v : α →₀ ℤ) :
     finsuppIntDist u v = finsuppIntDist v u := by
   simp only [finsuppIntDist, Finset.union_comm u.support v.support]
   exact Finset.sum_congr rfl fun e _ ↦ by rw [← Int.natAbs_neg, neg_sub]
+
 private lemma finsuppIntDist_eq_sum_of_subset {α : Type*} [DecidableEq α] {u v : α →₀ ℤ}
     {S : Finset α} (hS : u.support ∪ v.support ⊆ S) :
     finsuppIntDist u v = ∑ e ∈ S, (u e - v e).natAbs := by
@@ -268,6 +311,7 @@ private lemma finsuppIntDist_eq_sum_of_subset {α : Type*} [DecidableEq α] {u v
   rw [Finsupp.notMem_support_iff.mp (fun h ↦ he (Finset.mem_union_left _ h)),
     Finsupp.notMem_support_iff.mp (fun h ↦ he (Finset.mem_union_right _ h)), sub_zero,
     Int.natAbs_zero]
+
 private lemma finsuppIntDist_elemStep_right {α : Type*} [DecidableEq α] (u v : α →₀ ℤ) {j l : α}
     (huj : u j < v j) (hvl : v l < u l) :
     finsuppIntDist u (v - Finsupp.single j 1 + Finsupp.single l 1) + 2 = finsuppIntDist u v := by
@@ -291,6 +335,7 @@ private lemma finsuppIntDist_elemStep_right {α : Type*} [DecidableEq α] (u v :
   have hv'j : v' j = v j - 1 := by simp [v', hjl]
   have hv'l : v' l = v l + 1 := by simp [v', hjl.symm]
   rw [hrest, hv'j, hv'l]; omega
+
 private lemma symm_exchange_of_oneSided_finsuppInt {α : Type*} {B : Set (α →₀ ℤ)}
     (hexch : ∀ u ∈ B, ∀ v ∈ B, ∀ i : α, v i < u i →
       ∃ j : α, u j < v j ∧ u - Finsupp.single i 1 + Finsupp.single j 1 ∈ B)
@@ -335,12 +380,15 @@ private lemma symm_exchange_of_oneSided_finsuppInt {α : Type*} {B : Set (α →
       · exact False.elim (hji_mem ((by simp only [w, v']; abel :
           w - Finsupp.single l 1 + Finsupp.single r 1 =
             v - Finsupp.single j 1 + Finsupp.single i 1) ▸ hw'B))
+
 private noncomputable def resFinset {α : Type*} [DecidableEq α] (E : Finset α) (a : α → ℤ) :
     α →₀ ℤ :=
   Finsupp.onFinset E (fun e ↦ if e ∈ E then a e else 0) fun e hne ↦ by
     by_contra he; simp [he] at hne
+
 private lemma resFinset_apply {α : Type*} [DecidableEq α] {E : Finset α} (a : α → ℤ) (e : α) :
     resFinset E a e = if e ∈ E then a e else 0 := by simp [resFinset]
+
 private lemma resFinset_elemStep {α : Type*} [DecidableEq α] {E : Finset α} (a : α → ℤ) {i j : α}
     (hi : i ∈ E) (hj : j ∈ E) :
     resFinset E (BasePolymatroid.elemStep a i j) =
@@ -348,6 +396,7 @@ private lemma resFinset_elemStep {α : Type*} [DecidableEq α] {E : Finset α} (
   ext e; simp only [resFinset_apply, BasePolymatroid.elemStep_apply, Finsupp.add_apply,
     Finsupp.sub_apply, Finsupp.single_apply]
   split_ifs <;> subst_vars <;> first | contradiction | rfl
+
 private lemma resFinset_step_recover {α : Type*} [DecidableEq α] {E : Finset α}
     {c c' : α → ℤ} {x y : α} (hx : x ∈ E) (hy : y ∈ E) (hc : ∀ e ∉ E, c e = 0)
     (hc' : ∀ e ∉ E, c' e = 0)
@@ -361,6 +410,7 @@ private lemma resFinset_step_recover {α : Type*} [DecidableEq α] {E : Finset �
     split_ifs <;> subst_vars <;> first | contradiction | rfl
   · rw [hc' e he, BasePolymatroid.elemStep_apply_of_ne c
       (fun h : e = x ↦ he (h ▸ hx)) (fun h : e = y ↦ he (h ▸ hy)), hc e he]
+
 private lemma finset_hex_to_finsuppInt {α : Type*} [DecidableEq α] {E : Finset α}
     {B : Finset (α → ℤ)}
     (hex : ∀ a ∈ B, ∀ b ∈ B, ∀ k ∈ E, b k < a k →
@@ -374,16 +424,20 @@ private lemma finset_hex_to_finsuppInt {α : Type*} [DecidableEq α] {E : Finset
   obtain ⟨j, hjE, huj, hu'B⟩ := hex u hu v hv k hkE hvk
   exact ⟨j, by simpa [resFinset_apply, hjE] using huj,
     ⟨BasePolymatroid.elemStep u k j, hu'B, resFinset_elemStep u hkE hjE⟩⟩
+
 private noncomputable def toIntFinsupp {α : Type*} (u : α →₀ ℕ) : α →₀ ℤ := u.mapRange Int.ofNat rfl
+
 private lemma toIntFinsupp_injective {α : Type*} :
     Function.Injective (toIntFinsupp (α := α)) := fun _ _ h ↦ by
   ext a; exact Int.ofNat.inj (Finsupp.ext_iff.mp h a)
+
 private lemma toIntFinsupp_step {α : Type*} {u : α →₀ ℕ} {i j : α} (hi : 1 ≤ u i) :
     toIntFinsupp (u - Finsupp.single i 1 + Finsupp.single j 1) =
       toIntFinsupp u - Finsupp.single i 1 + Finsupp.single j 1 := by
   classical ext k
   rcases eq_or_ne k i with rfl | hki <;> rcases eq_or_ne k j with rfl | hkj <;>
     simp [toIntFinsupp, *]
+
 private lemma toIntFinsupp_hex {V R : Type*} [CommSemiring R] {I : Ideal (MvPolynomial V R)}
     (hI : IsPolymatroidalIdeal I) :
     ∀ u ∈ toIntFinsupp '' minimalMonomialExponents I,
@@ -394,6 +448,7 @@ private lemma toIntFinsupp_hex {V R : Type*} [CommSemiring R] {I : Ideal (MvPoly
   obtain ⟨j, huj, hu'⟩ := hI.2 u hu v hv k (Int.ofNat_lt.mp hvk)
   exact ⟨j, Int.ofNat_lt.mpr huj, u - Finsupp.single k 1 + Finsupp.single j 1, hu',
     toIntFinsupp_step (by have := Int.ofNat_lt.mp hvk; omega)⟩
+
 /-- **Herzog–Hibi Symmetric Exchange Theorem (`[HH1, Lem 2.1]`)** on `Finset (α → ℤ)`. -/
 theorem isBasePolymatroidSet_of_oneSidedExchange {α : Type*} {E : Finset α} {B : Finset (α → ℤ)}
     (hne : B.Nonempty) (hsupp : ∀ a ∈ B, ∀ e ∉ E, a e = 0)
@@ -413,6 +468,7 @@ theorem isBasePolymatroidSet_of_oneSidedExchange {α : Type*} {E : Finset α} {B
     exact ⟨j, hjE, huj,
       resFinset_step_recover hi hjE (hsupp a ha) (hsupp a' ha'B) ha'eq ▸ ha'B,
       resFinset_step_recover hjE hi (hsupp b hb) (hsupp b' hb'B) hb'eq ▸ hb'B⟩
+
 /-- **Symmetric exchange for polymatroidal ideals** (valid for arbitrary variable types `V`). -/
 theorem IsPolymatroidalIdeal.symmetric_exchange {V R : Type*} [CommSemiring R]
     {I : Ideal (MvPolynomial V R)} (hI : IsPolymatroidalIdeal I)
@@ -436,14 +492,17 @@ variable {V R : Type*} [CommSemiring R]
 noncomputable def polymatroidBaseSet [Finite V] (I : Ideal (MvPolynomial V R)) :
     Finset (V → ℤ) := by
   classical exact (minimalMonomialFinset I).image fun α v ↦ (α v : ℤ)
+
 /-- Definitional unfolding of `MvPolynomial.polymatroidBaseSet`. -/
 lemma polymatroidBaseSet_def [Finite V] (I : Ideal (MvPolynomial V R)) : polymatroidBaseSet I =
     by classical exact (minimalMonomialFinset I).image fun α v ↦ (α v : ℤ) := (rfl)
+
 /-- Membership characterization for `MvPolynomial.polymatroidBaseSet`. -/
 @[simp, grind =] theorem mem_polymatroidBaseSet_iff [Finite V] {I : Ideal (MvPolynomial V R)}
     {a : V → ℤ} :
     a ∈ polymatroidBaseSet I ↔ ∃ α ∈ minimalMonomialExponents I, (fun v ↦ (α v : ℤ)) = a := by
   classical rw [polymatroidBaseSet_def, Finset.mem_image]; simp only [mem_minimalMonomialFinset_iff]
+
 /-- If `I ≠ ⊥` is polymatroidal on `[Fintype V]`, then `polymatroidBaseSet I` satisfies
 `BasePolymatroid.IsBasePolymatroidSet Finset.univ`. -/
 theorem isBasePolymatroidSet_polymatroidBaseSet [Fintype V] {I : Ideal (MvPolynomial V R)}
@@ -469,20 +528,24 @@ theorem isBasePolymatroidSet_polymatroidBaseSet [Fintype V] {I : Ideal (MvPolyno
       ⟨α - Finsupp.single i 1 + Finsupp.single j 1, hstep, ?_⟩⟩
     ext k; rcases eq_or_ne k i with rfl | hki <;> rcases eq_or_ne k j with rfl | hkj <;>
       simp [BasePolymatroid.elemStep_apply, *] <;> omega
+
 /-- The signed integer `BasePolymatroid` associated to a nonzero polymatroidal ideal `I`. -/
 noncomputable def toBasePolymatroid [Fintype V] (I : Ideal (MvPolynomial V R))
     (hI : IsPolymatroidalIdeal I) (hne : I ≠ ⊥) : BasePolymatroid V :=
   BasePolymatroid.ofBaseSet Finset.univ (polymatroidBaseSet I)
     (isBasePolymatroidSet_polymatroidBaseSet hI hne)
+
 /-- The ground set of `toBasePolymatroid I hI hne` is `Finset.univ`. -/
 @[simp, grind =] theorem toBasePolymatroid_E [Fintype V] (I : Ideal (MvPolynomial V R))
     (hI : IsPolymatroidalIdeal I) (hne : I ≠ ⊥) :
     (toBasePolymatroid I hI hne).E = Finset.univ := (rfl)
+
 /-- The integer bases of `toBasePolymatroid I hI hne` coincide with `polymatroidBaseSet I`. -/
 @[simp, grind =] theorem toBasePolymatroid_basesFinset [Fintype V] (I : Ideal (MvPolynomial V R))
     (hI : IsPolymatroidalIdeal I) (hne : I ≠ ⊥) :
     (toBasePolymatroid I hI hne).basesFinset = polymatroidBaseSet I :=
   BasePolymatroid.ofBaseSet_basesFinset _ _ _
+
 variable (R) in
 /-- The monomial ideal generated by the nonnegative integer bases of `P : BasePolymatroid V`. -/
 noncomputable def basePolymatroidIdeal [Finite V] (P : BasePolymatroid V) :
@@ -490,17 +553,20 @@ noncomputable def basePolymatroidIdeal [Finite V] (P : BasePolymatroid V) :
   Ideal.span ((fun a : V → ℤ ↦
     monomial (Finsupp.equivFunOnFinite.symm fun v ↦ (a v).toNat) (1 : R)) ''
       (P.basesFinset : Set (V → ℤ)))
+
 variable (R) in
 /-- Definitional unfolding of `MvPolynomial.basePolymatroidIdeal`. -/
 lemma basePolymatroidIdeal_def [Finite V] (P : BasePolymatroid V) : basePolymatroidIdeal R P =
     Ideal.span ((fun a : V → ℤ ↦
       monomial (Finsupp.equivFunOnFinite.symm fun v ↦ (a v).toNat) (1 : R)) ''
         (P.basesFinset : Set (V → ℤ))) := (rfl)
+
 /-- `basePolymatroidIdeal R P` is always a monomial ideal. -/
 theorem isMonomialIdeal_basePolymatroidIdeal [Finite V] (P : BasePolymatroid V) :
     IsMonomialIdeal (basePolymatroidIdeal R P) := by
   rw [basePolymatroidIdeal_def, ← Set.image_image (g := fun α : V →₀ ℕ ↦ monomial α (1 : R))]
   exact isMonomialIdeal_span_monomial_image _
+
 private lemma basePolymatroid_degree_toNat [Finite V] {P : BasePolymatroid V}
     (hnn : ∀ a ∈ P.basesFinset, ∀ v : V, 0 ≤ a v) {a : V → ℤ} (ha : a ∈ P.basesFinset) :
     (Finsupp.equivFunOnFinite.symm fun v ↦ (a v).toNat).degree = (P.rk P.E).toNat := by
@@ -517,6 +583,7 @@ private lemma basePolymatroid_degree_toNat [Finite V] {P : BasePolymatroid V}
   rw [Finsupp.degree_eq_sum]; simp only [Finsupp.equivFunOnFinite_symm_apply_apply]
   exact Int.ofNat.inj (show ((∑ v : V, (a v).toNat : ℕ) : ℤ) = ((P.rk P.E).toNat : ℤ) by
     rw [hsum_int, Int.toNat_of_nonneg (hsum_int ▸ Int.natCast_nonneg _)])
+
 /-- Minimal monomial exponents of `basePolymatroidIdeal R P` when bases are nonnegative. -/
 theorem minimalMonomialExponents_basePolymatroidIdeal [Finite V] [Nontrivial R]
     (P : BasePolymatroid V) (hnn : ∀ a ∈ P.basesFinset, ∀ v : V, 0 ≤ a v) :
@@ -526,6 +593,7 @@ theorem minimalMonomialExponents_basePolymatroidIdeal [Finite V] [Nontrivial R]
   refine minimalMonomialExponents_eq_of_span_same_degree (d := (P.rk P.E).toNat)
     (by rw [basePolymatroidIdeal_def, Set.image_image]) ?_
   rintro _ ⟨a, ha, rfl⟩; exact basePolymatroid_degree_toNat hnn ha
+
 /-- Any `BasePolymatroid V` with nonnegative bases induces a polymatroidal ideal. -/
 theorem isPolymatroidalIdeal_basePolymatroidIdeal [Finite V] [Nontrivial R]
     (P : BasePolymatroid V) (hnn : ∀ a ∈ P.basesFinset, ∀ v : V, 0 ≤ a v) :
@@ -560,6 +628,7 @@ theorem isPolymatroidalIdeal_basePolymatroidIdeal [Finite V] [Nontrivial R]
         Finsupp.single_eq_same]; omega
     · rw [BasePolymatroid.elemStep_apply_of_ne a hki hkj, Finsupp.single_eq_of_ne hki,
         Finsupp.single_eq_of_ne hkj]; omega
+
 /-- Round-trip identity: `basePolymatroidIdeal R (toBasePolymatroid I hI hne) = I`. -/
 @[simp] theorem basePolymatroidIdeal_toBasePolymatroid [Fintype V] (I : Ideal (MvPolynomial V R))
     (hI : IsPolymatroidalIdeal I) (hne : I ≠ ⊥) :
@@ -570,6 +639,7 @@ theorem isPolymatroidalIdeal_basePolymatroidIdeal [Finite V] [Nontrivial R]
   constructor
   · rintro ⟨_, ⟨α, hα, rfl⟩, rfl⟩; refine ⟨α, hα, congrArg (monomial · (1 : R)) (by ext; simp)⟩
   · rintro ⟨α, hα, rfl⟩; refine ⟨_, ⟨α, hα, rfl⟩, congrArg (monomial · (1 : R)) (by ext; simp)⟩
+
 /-- Round-trip identity: if `P.E = Finset.univ` and `P` has nonnegative bases, then
 `toBasePolymatroid (basePolymatroidIdeal R P) ... = P`. -/
 theorem toBasePolymatroid_basePolymatroidIdeal [Fintype V] [Nontrivial R]
@@ -652,6 +722,7 @@ private lemma minkowskiSum_oneSidedExchange_finsuppInt {α : Type*} {B₁ B₂ :
     obtain ⟨u'', hu''B, v'', hv''B, m, heq, hdec⟩ := step_ex u' hu'B v' hv'B _ k hcand_sum hlt_k
     have := hcand_min u'' hu''B v'' hv''B m (by rw [heq]; abel) (by omega); omega
   exact ⟨k, hak, u', hu'B, v', hv'B, hcand_sum⟩
+
 /-- **Conca–Herzog Minkowski-Sum Exchange Theorem (`[CH, Thm 5.3]`)** on `Finset (α → ℤ)`. -/
 theorem minkowskiSum_oneSidedExchange {α : Type*} {E : Finset α} {B₁ B₂ : Finset (α → ℤ)}
     (hsupp₁ : ∀ a ∈ B₁, ∀ e ∉ E, a e = 0) (hsupp₂ : ∀ a ∈ B₂, ∀ e ∉ E, a e = 0)
@@ -687,6 +758,7 @@ theorem minkowskiSum_oneSidedExchange {α : Type*} {E : Finset α} {B₁ B₂ : 
     (fun e he ↦ by simp [hsupp₁ u' hu'B e he, hsupp₂ v' hv'B e he])
     (by rw [← hres_add, hu'eq, hv'eq]; exact huv_eq)
   exact ⟨j, hjE, haj, Finset.mem_image.mpr ⟨(u', v'), Finset.mem_product.mpr ⟨hu'B, hv'B⟩, heq⟩⟩
+
 /-- The Minkowski sum of two `IsBasePolymatroidSet`s on `E` is an `IsBasePolymatroidSet` on `E`. -/
 theorem isBasePolymatroidSet_minkowskiSum {α : Type*} {E : Finset α} {B₁ B₂ : Finset (α → ℤ)}
     (h₁ : BasePolymatroid.IsBasePolymatroidSet E B₁)
@@ -710,14 +782,17 @@ theorem isBasePolymatroidSet_minkowskiSum {α : Type*} {E : Finset α} {B₁ B�
         ⟨j, hj, haj, ha'⟩)
       (fun a ha b hb i hi hbi ↦ let ⟨j, hj, haj, ha', _⟩ := h₂.exchange a ha b hb i hi hbi
         ⟨j, hj, haj, ha'⟩)
+
 /-- Rank-sum `BasePolymatroid` `P₁ + P₂` on `P₁.E ∪ P₂.E` with rank `X ↦ P₁.rk X + P₂.rk X`. -/
 noncomputable def basePolymatroidAdd {α : Type*} [DecidableEq α] (P₁ P₂ : BasePolymatroid α) :
     BasePolymatroid α :=
   BasePolymatroid.ofFinsetRank (P₁.E ∪ P₂.E) (fun X ↦ P₁.rk X + P₂.rk X)
     (by simp) fun X Y _ _ ↦ by have h₁ := P₁.rk_submod X Y; have h₂ := P₂.rk_submod X Y; omega
+
 /-- Ground set of `basePolymatroidAdd P₁ P₂`. -/
 @[simp, grind =] theorem basePolymatroidAdd_E {α : Type*} [DecidableEq α]
     (P₁ P₂ : BasePolymatroid α) : (basePolymatroidAdd P₁ P₂).E = P₁.E ∪ P₂.E := (rfl)
+
 /-- Rank evaluation of `basePolymatroidAdd P₁ P₂`. -/
 @[simp, grind =] theorem basePolymatroidAdd_rk {α : Type*} [DecidableEq α]
     (P₁ P₂ : BasePolymatroid α) (X : Finset α) :
@@ -725,6 +800,7 @@ noncomputable def basePolymatroidAdd {α : Type*} [DecidableEq α] (P₁ P₂ : 
   rw [basePolymatroidAdd, BasePolymatroid.ofFinsetRank_rk,
     P₁.rk_eq_of_inter_eq (Y := X) (fun e he ↦ by simp [he]),
     P₂.rk_eq_of_inter_eq (Y := X) (fun e he ↦ by simp [he])]
+
 private lemma isBasePolymatroidSet_widen {α : Type*} {E₁ E₂ : Finset α} (hsub : E₁ ⊆ E₂)
     {B : Finset (α → ℤ)} (hB : BasePolymatroid.IsBasePolymatroidSet E₁ B) :
     BasePolymatroid.IsBasePolymatroidSet E₂ B where
@@ -740,6 +816,7 @@ private lemma isBasePolymatroidSet_widen {α : Type*} {E₁ E₂ : Finset α} (h
       rw [hB.support a ha i hi_not, hB.support b hb i hi_not] at hbi; exact lt_irrefl _ hbi
     obtain ⟨j, hj1, haj, ha', hb'⟩ := hB.exchange a ha b hb i hi1 hbi
     exact ⟨j, hsub hj1, haj, ha', hb'⟩
+
 private lemma rk_eq_sup'_sum_any {α : Type*} (P : BasePolymatroid α) (I : Finset α) :
     P.rk I = P.basesFinset.sup' P.basesFinset_nonempty fun a ↦ ∑ e ∈ I, a e := by
   classical
@@ -748,6 +825,7 @@ private lemma rk_eq_sup'_sum_any {α : Type*} (P : BasePolymatroid α) (I : Fins
     Finset.sum_subset Finset.inter_subset_left fun e _ he ↦
       (BasePolymatroid.mem_basesFinset_iff.mp ha).apply_eq_zero_of_notMem
         fun heP ↦ he (Finset.mem_inter.mpr ⟨‹_›, heP⟩)
+
 /-- The integer base finset of `basePolymatroidAdd P₁ P₂` equals the Minkowski sum of
 `P₁.basesFinset` and `P₂.basesFinset`. -/
 @[simp] theorem basePolymatroidAdd_basesFinset {α : Type*} [DecidableEq α]
@@ -779,6 +857,7 @@ private lemma rk_eq_sup'_sum_any {α : Type*} (P : BasePolymatroid α) (I : Fins
       rw [show ∑ e ∈ I, (a + b) e = (∑ e ∈ I, a e) + ∑ e ∈ I, b e by simp [Finset.sum_add_distrib]]
       exact add_le_add (Finset.le_sup' _ ha) (Finset.le_sup' _ hb)
   rw [heq, BasePolymatroid.ofBaseSet_basesFinset]
+
 /-- Over `[Nontrivial R]`, minimal monomial exponents of `I₁ * I₂` equal the Minkowski sum. -/
 theorem minimalMonomialExponents_mul_of_isGeneratedInSingleDegree {V R : Type*} [CommSemiring R]
     [Nontrivial R] {I₁ I₂ : Ideal (MvPolynomial V R)} {d₁ d₂ : ℕ}
@@ -791,6 +870,7 @@ theorem minimalMonomialExponents_mul_of_isGeneratedInSingleDegree {V R : Type*} 
     exact span_monomial_image_mul_span_monomial_image _ _
   refine minimalMonomialExponents_eq_of_span_same_degree (d := d₁ + d₂) hspan ?_
   rintro _ ⟨α, hα, β, hβ, rfl⟩; rw [map_add, h₁.2 α hα, h₂.2 β hβ]
+
 /-- **Conca–Herzog Product Closure**: the product of two polymatroidal ideals is polymatroidal. -/
 theorem IsPolymatroidalIdeal.mul {V R : Type*} [CommSemiring R]
     {I₁ I₂ : Ideal (MvPolynomial V R)} (h₁ : IsPolymatroidalIdeal I₁)
@@ -822,6 +902,7 @@ theorem IsPolymatroidalIdeal.mul {V R : Type*} [CommSemiring R]
       dsimp only at huv_eq
       exact ⟨j, Int.ofNat_lt.mp haj, hmin ▸ ⟨u₁', hu₁', v₁', hv₁',
         toIntFinsupp_injective (by rw [hadd, huv_eq, ← toIntFinsupp_step (by omega)])⟩⟩
+
 /-- **Conca–Herzog Power Closure**: every natural power `I ^ n` is polymatroidal. -/
 theorem IsPolymatroidalIdeal.pow {V R : Type*} [CommSemiring R] {I : Ideal (MvPolynomial V R)}
     (hI : IsPolymatroidalIdeal I) (n : ℕ) : IsPolymatroidalIdeal (I ^ n) := by
@@ -837,11 +918,15 @@ section Witnesses
 private lemma X_mul_X_eq_monomial {V R : Type*} [CommSemiring R] (i j : V) :
     X i * X j = monomial (Finsupp.single i 1 + Finsupp.single j 1) (1 : R) := by
   rw [X, X, monomial_mul_monomial, mul_one]
+
 private lemma X_sq_eq_monomial {V R : Type*} [CommSemiring R] (i : V) :
     X i ^ 2 = monomial (Finsupp.single i 2) (1 : R) := by
   rw [sq, X, monomial_mul_monomial, mul_one, ← Finsupp.single_add]
+
 private lemma fin2_cases (i : Fin 2) : i = 0 ∨ i = 1 := by fin_cases i <;> simp
+
 private lemma fin4_cases (i : Fin 4) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by fin_cases i <;> simp
+
 private lemma eq_fin2 {u v : Fin 2 →₀ ℕ} (h0 : u 0 = v 0) (h1 : u 1 = v 1) : u = v := by
   ext k; rcases fin2_cases k with rfl | rfl <;> assumption
 
@@ -849,20 +934,24 @@ private lemma eq_fin2 {u v : Fin 2 →₀ ℕ} (h0 : u 0 = v 0) (h1 : u 1 = v 1)
 showing squarefreeness is necessary for `d < Fintype.card V`. -/
 noncomputable def nonSquarefreePolymatroidalWitnessIdeal : Ideal (MvPolynomial (Fin 2) ℚ) :=
   Ideal.span {X 0 ^ 2, X 0 * X 1, X 1 ^ 2}
+
 /-- Definitional unfolding of `MvPolynomial.nonSquarefreePolymatroidalWitnessIdeal`. -/
 lemma nonSquarefreePolymatroidalWitnessIdeal_def :
     nonSquarefreePolymatroidalWitnessIdeal = Ideal.span {X 0 ^ 2, X 0 * X 1, X 1 ^ 2} := (rfl)
+
 private lemma span_nonSquarefreeWitness :
     nonSquarefreePolymatroidalWitnessIdeal =
       Ideal.span ((fun α : Fin 2 →₀ ℕ ↦ monomial α (1 : ℚ)) ''
         {Finsupp.single 0 2, Finsupp.single 0 1 + Finsupp.single 1 1, Finsupp.single 1 2}) := by
   rw [nonSquarefreePolymatroidalWitnessIdeal_def, Set.image_insert_eq, Set.image_insert_eq,
     Set.image_singleton, X_sq_eq_monomial, X_mul_X_eq_monomial, X_sq_eq_monomial]
+
 private lemma minExp_nonSquarefreeWitness :
     minimalMonomialExponents nonSquarefreePolymatroidalWitnessIdeal =
       {Finsupp.single 0 2, Finsupp.single 0 1 + Finsupp.single 1 1, Finsupp.single 1 2} :=
   minimalMonomialExponents_eq_of_span_same_degree (d := 2) span_nonSquarefreeWitness
     (by rintro α (rfl | rfl | rfl) <;> simp [map_add, Finsupp.degree_single])
+
 /-- `nonSquarefreePolymatroidalWitnessIdeal` is polymatroidal. -/
 theorem isPolymatroidalIdeal_nonSquarefreePolymatroidalWitnessIdeal :
     IsPolymatroidalIdeal nonSquarefreePolymatroidalWitnessIdeal := by
@@ -879,19 +968,23 @@ theorem isPolymatroidalIdeal_nonSquarefreePolymatroidalWitnessIdeal :
     · exact ⟨1, by simp, Or.inr (Or.inr (eq_fin2 (by simp) (by simp)))⟩
     · exact ⟨0, by simp, Or.inr (Or.inl (eq_fin2 (by simp) (by simp)))⟩
     · exact ⟨0, by simp, Or.inr (Or.inl (eq_fin2 (by simp) (by simp)))⟩
+
 /-- `nonSquarefreePolymatroidalWitnessIdeal` is NOT matroidal. -/
 theorem not_isMatroidalIdeal_nonSquarefreePolymatroidalWitnessIdeal :
     ¬ IsMatroidalIdeal nonSquarefreePolymatroidalWitnessIdeal := fun h ↦ by
   have hle := h.le_one_of_mem_minimalMonomialExponents
     (minExp_nonSquarefreeWitness ▸ Set.mem_insert _ _) 0
   simp at hle
+
 /-- Negative witness `(X 0 * X 1, X 2 * X 3) ⊆ ℚ[X_0, X_1, X_2, X_3]`: generated in single
 degree `2` yet NOT polymatroidal. -/
 noncomputable def nonPolymatroidalWitnessIdeal : Ideal (MvPolynomial (Fin 4) ℚ) :=
   Ideal.span {X 0 * X 1, X 2 * X 3}
+
 /-- Definitional unfolding of `MvPolynomial.nonPolymatroidalWitnessIdeal`. -/
 lemma nonPolymatroidalWitnessIdeal_def :
     nonPolymatroidalWitnessIdeal = Ideal.span {X 0 * X 1, X 2 * X 3} := (rfl)
+
 /-- `nonPolymatroidalWitnessIdeal` is NOT polymatroidal. -/
 theorem not_isPolymatroidalIdeal_nonPolymatroidalWitnessIdeal :
     ¬ IsPolymatroidalIdeal nonPolymatroidalWitnessIdeal := by

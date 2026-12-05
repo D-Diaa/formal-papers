@@ -176,12 +176,16 @@ instance {S R : Type*} [SMul S R] {a b : R} :
 
 @[simp, grind =] theorem smul_c1 {S R : Type*} [SMul S R] {a b : R}
     (s : S) (x : PateraWinternitzA519 R a b) : (s • x).c1 = s • x.c1 := rfl
+
 @[simp, grind =] theorem smul_c2 {S R : Type*} [SMul S R] {a b : R}
     (s : S) (x : PateraWinternitzA519 R a b) : (s • x).c2 = s • x.c2 := rfl
+
 @[simp, grind =] theorem smul_c3 {S R : Type*} [SMul S R] {a b : R}
     (s : S) (x : PateraWinternitzA519 R a b) : (s • x).c3 = s • x.c3 := rfl
+
 @[simp, grind =] theorem smul_c4 {S R : Type*} [SMul S R] {a b : R}
     (s : S) (x : PateraWinternitzA519 R a b) : (s • x).c4 = s • x.c4 := rfl
+
 @[simp, grind =] theorem smul_c5 {S R : Type*} [SMul S R] {a b : R}
     (s : S) (x : PateraWinternitzA519 R a b) : (s • x).c5 = s • x.c5 := rfl
 
@@ -189,44 +193,66 @@ variable {R : Type*} [AddCommGroup R] {a b : R}
 
 /-- Zero element of `PateraWinternitzA519 R a b`. -/
 instance : Zero (PateraWinternitzA519 R a b) := ⟨⟨0, 0, 0, 0, 0⟩⟩
+
 /-- Componentwise addition on `PateraWinternitzA519 R a b`. -/
 instance : Add (PateraWinternitzA519 R a b) :=
   ⟨fun x y ↦ ⟨x.c1 + y.c1, x.c2 + y.c2, x.c3 + y.c3, x.c4 + y.c4, x.c5 + y.c5⟩⟩
+
 /-- Componentwise negation on `PateraWinternitzA519 R a b`. -/
 instance : Neg (PateraWinternitzA519 R a b) :=
   ⟨fun x ↦ ⟨-x.c1, -x.c2, -x.c3, -x.c4, -x.c5⟩⟩
+
 /-- Componentwise subtraction on `PateraWinternitzA519 R a b`. -/
 instance : Sub (PateraWinternitzA519 R a b) :=
   ⟨fun x y ↦ ⟨x.c1 - y.c1, x.c2 - y.c2, x.c3 - y.c3, x.c4 - y.c4, x.c5 - y.c5⟩⟩
 
 @[simp, grind =] theorem zero_c1 : (0 : PateraWinternitzA519 R a b).c1 = 0 := rfl
+
 @[simp, grind =] theorem zero_c2 : (0 : PateraWinternitzA519 R a b).c2 = 0 := rfl
+
 @[simp, grind =] theorem zero_c3 : (0 : PateraWinternitzA519 R a b).c3 = 0 := rfl
+
 @[simp, grind =] theorem zero_c4 : (0 : PateraWinternitzA519 R a b).c4 = 0 := rfl
+
 @[simp, grind =] theorem zero_c5 : (0 : PateraWinternitzA519 R a b).c5 = 0 := rfl
+
 @[simp, grind =] theorem add_c1 (x y : PateraWinternitzA519 R a b) :
     (x + y).c1 = x.c1 + y.c1 := rfl
+
 @[simp, grind =] theorem add_c2 (x y : PateraWinternitzA519 R a b) :
     (x + y).c2 = x.c2 + y.c2 := rfl
+
 @[simp, grind =] theorem add_c3 (x y : PateraWinternitzA519 R a b) :
     (x + y).c3 = x.c3 + y.c3 := rfl
+
 @[simp, grind =] theorem add_c4 (x y : PateraWinternitzA519 R a b) :
     (x + y).c4 = x.c4 + y.c4 := rfl
+
 @[simp, grind =] theorem add_c5 (x y : PateraWinternitzA519 R a b) :
     (x + y).c5 = x.c5 + y.c5 := rfl
+
 @[simp, grind =] theorem neg_c1 (x : PateraWinternitzA519 R a b) : (-x).c1 = -x.c1 := rfl
+
 @[simp, grind =] theorem neg_c2 (x : PateraWinternitzA519 R a b) : (-x).c2 = -x.c2 := rfl
+
 @[simp, grind =] theorem neg_c3 (x : PateraWinternitzA519 R a b) : (-x).c3 = -x.c3 := rfl
+
 @[simp, grind =] theorem neg_c4 (x : PateraWinternitzA519 R a b) : (-x).c4 = -x.c4 := rfl
+
 @[simp, grind =] theorem neg_c5 (x : PateraWinternitzA519 R a b) : (-x).c5 = -x.c5 := rfl
+
 @[simp, grind =] theorem sub_c1 (x y : PateraWinternitzA519 R a b) :
     (x - y).c1 = x.c1 - y.c1 := rfl
+
 @[simp, grind =] theorem sub_c2 (x y : PateraWinternitzA519 R a b) :
     (x - y).c2 = x.c2 - y.c2 := rfl
+
 @[simp, grind =] theorem sub_c3 (x y : PateraWinternitzA519 R a b) :
     (x - y).c3 = x.c3 - y.c3 := rfl
+
 @[simp, grind =] theorem sub_c4 (x y : PateraWinternitzA519 R a b) :
     (x - y).c4 = x.c4 - y.c4 := rfl
+
 @[simp, grind =] theorem sub_c5 (x y : PateraWinternitzA519 R a b) :
     (x - y).c5 = x.c5 - y.c5 := rfl
 
@@ -273,12 +299,16 @@ instance : Bracket (PateraWinternitzA519 R a b) (PateraWinternitzA519 R a b) whe
 
 @[simp, grind =] theorem lie_c1 (x y : PateraWinternitzA519 R a b) :
     ⁅x, y⁆.c1 = (x.c2 * y.c3 - y.c2 * x.c3) + a * (x.c1 * y.c5 - y.c1 * x.c5) := rfl
+
 @[simp, grind =] theorem lie_c2 (x y : PateraWinternitzA519 R a b) :
     ⁅x, y⁆.c2 = x.c2 * y.c5 - y.c2 * x.c5 := rfl
+
 @[simp, grind =] theorem lie_c3 (x y : PateraWinternitzA519 R a b) :
     ⁅x, y⁆.c3 = (a - 1) * (x.c3 * y.c5 - y.c3 * x.c5) := rfl
+
 @[simp, grind =] theorem lie_c4 (x y : PateraWinternitzA519 R a b) :
     ⁅x, y⁆.c4 = b * (x.c4 * y.c5 - y.c4 * x.c5) := rfl
+
 @[simp, grind =] theorem lie_c5 (x y : PateraWinternitzA519 R a b) : ⁅x, y⁆.c5 = 0 := rfl
 
 /-- Lie ring structure on `PateraWinternitzA519 R a b`. -/
@@ -296,23 +326,31 @@ variable (R a b)
 
 /-- First standard basis vector `e1` of `PateraWinternitzA519 R a b`. -/
 @[expose] def e1 : PateraWinternitzA519 R a b := ⟨1, 0, 0, 0, 0⟩
+
 /-- Second standard basis vector `e2` of `PateraWinternitzA519 R a b`. -/
 @[expose] def e2 : PateraWinternitzA519 R a b := ⟨0, 1, 0, 0, 0⟩
+
 /-- Third standard basis vector `e3` of `PateraWinternitzA519 R a b`. -/
 @[expose] def e3 : PateraWinternitzA519 R a b := ⟨0, 0, 1, 0, 0⟩
+
 /-- Fourth standard basis vector `e4` of `PateraWinternitzA519 R a b`. -/
 @[expose] def e4 : PateraWinternitzA519 R a b := ⟨0, 0, 0, 1, 0⟩
+
 /-- Fifth standard basis vector `e5` of `PateraWinternitzA519 R a b`. -/
 @[expose] def e5 : PateraWinternitzA519 R a b := ⟨0, 0, 0, 0, 1⟩
 
 /-- Definitional expansion of `e1` in `PateraWinternitzA519 R a b`. -/
 theorem e1_def : e1 R a b = ⟨1, 0, 0, 0, 0⟩ := rfl
+
 /-- Definitional expansion of `e2` in `PateraWinternitzA519 R a b`. -/
 theorem e2_def : e2 R a b = ⟨0, 1, 0, 0, 0⟩ := rfl
+
 /-- Definitional expansion of `e3` in `PateraWinternitzA519 R a b`. -/
 theorem e3_def : e3 R a b = ⟨0, 0, 1, 0, 0⟩ := rfl
+
 /-- Definitional expansion of `e4` in `PateraWinternitzA519 R a b`. -/
 theorem e4_def : e4 R a b = ⟨0, 0, 0, 1, 0⟩ := rfl
+
 /-- Definitional expansion of `e5` in `PateraWinternitzA519 R a b`. -/
 theorem e5_def : e5 R a b = ⟨0, 0, 0, 0, 1⟩ := rfl
 
@@ -351,8 +389,10 @@ theorem lie_e4_e5 : ⁅e4 R a b, e5 R a b⁆ = b • e4 R a b := by
 
 instance : Module.Free R (PateraWinternitzA519 R a b) :=
   Module.Free.of_equiv (toFunLinearEquiv R a b).symm
+
 instance : Module.Finite R (PateraWinternitzA519 R a b) :=
   Module.Finite.equiv (toFunLinearEquiv R a b).symm
+
 instance [Nontrivial R] : Nontrivial (PateraWinternitzA519 R a b) :=
   (toFunLinearEquiv R a b).symm.injective.nontrivial
 
@@ -442,12 +482,16 @@ instance {S R : Type*} [SMul S R] {b : R} : SMul S (PateraWinternitzA523 R b) :=
 
 @[simp, grind =] theorem smul_c1 {S R : Type*} [SMul S R] {b : R}
     (s : S) (x : PateraWinternitzA523 R b) : (s • x).c1 = s • x.c1 := rfl
+
 @[simp, grind =] theorem smul_c2 {S R : Type*} [SMul S R] {b : R}
     (s : S) (x : PateraWinternitzA523 R b) : (s • x).c2 = s • x.c2 := rfl
+
 @[simp, grind =] theorem smul_c3 {S R : Type*} [SMul S R] {b : R}
     (s : S) (x : PateraWinternitzA523 R b) : (s • x).c3 = s • x.c3 := rfl
+
 @[simp, grind =] theorem smul_c4 {S R : Type*} [SMul S R] {b : R}
     (s : S) (x : PateraWinternitzA523 R b) : (s • x).c4 = s • x.c4 := rfl
+
 @[simp, grind =] theorem smul_c5 {S R : Type*} [SMul S R] {b : R}
     (s : S) (x : PateraWinternitzA523 R b) : (s • x).c5 = s • x.c5 := rfl
 
@@ -455,44 +499,66 @@ variable {R : Type*} [AddCommGroup R] {b : R}
 
 /-- Zero element of `PateraWinternitzA523 R b`. -/
 instance : Zero (PateraWinternitzA523 R b) := ⟨⟨0, 0, 0, 0, 0⟩⟩
+
 /-- Componentwise addition on `PateraWinternitzA523 R b`. -/
 instance : Add (PateraWinternitzA523 R b) :=
   ⟨fun x y ↦ ⟨x.c1 + y.c1, x.c2 + y.c2, x.c3 + y.c3, x.c4 + y.c4, x.c5 + y.c5⟩⟩
+
 /-- Componentwise negation on `PateraWinternitzA523 R b`. -/
 instance : Neg (PateraWinternitzA523 R b) :=
   ⟨fun x ↦ ⟨-x.c1, -x.c2, -x.c3, -x.c4, -x.c5⟩⟩
+
 /-- Componentwise subtraction on `PateraWinternitzA523 R b`. -/
 instance : Sub (PateraWinternitzA523 R b) :=
   ⟨fun x y ↦ ⟨x.c1 - y.c1, x.c2 - y.c2, x.c3 - y.c3, x.c4 - y.c4, x.c5 - y.c5⟩⟩
 
 @[simp, grind =] theorem zero_c1 : (0 : PateraWinternitzA523 R b).c1 = 0 := rfl
+
 @[simp, grind =] theorem zero_c2 : (0 : PateraWinternitzA523 R b).c2 = 0 := rfl
+
 @[simp, grind =] theorem zero_c3 : (0 : PateraWinternitzA523 R b).c3 = 0 := rfl
+
 @[simp, grind =] theorem zero_c4 : (0 : PateraWinternitzA523 R b).c4 = 0 := rfl
+
 @[simp, grind =] theorem zero_c5 : (0 : PateraWinternitzA523 R b).c5 = 0 := rfl
+
 @[simp, grind =] theorem add_c1 (x y : PateraWinternitzA523 R b) :
     (x + y).c1 = x.c1 + y.c1 := rfl
+
 @[simp, grind =] theorem add_c2 (x y : PateraWinternitzA523 R b) :
     (x + y).c2 = x.c2 + y.c2 := rfl
+
 @[simp, grind =] theorem add_c3 (x y : PateraWinternitzA523 R b) :
     (x + y).c3 = x.c3 + y.c3 := rfl
+
 @[simp, grind =] theorem add_c4 (x y : PateraWinternitzA523 R b) :
     (x + y).c4 = x.c4 + y.c4 := rfl
+
 @[simp, grind =] theorem add_c5 (x y : PateraWinternitzA523 R b) :
     (x + y).c5 = x.c5 + y.c5 := rfl
+
 @[simp, grind =] theorem neg_c1 (x : PateraWinternitzA523 R b) : (-x).c1 = -x.c1 := rfl
+
 @[simp, grind =] theorem neg_c2 (x : PateraWinternitzA523 R b) : (-x).c2 = -x.c2 := rfl
+
 @[simp, grind =] theorem neg_c3 (x : PateraWinternitzA523 R b) : (-x).c3 = -x.c3 := rfl
+
 @[simp, grind =] theorem neg_c4 (x : PateraWinternitzA523 R b) : (-x).c4 = -x.c4 := rfl
+
 @[simp, grind =] theorem neg_c5 (x : PateraWinternitzA523 R b) : (-x).c5 = -x.c5 := rfl
+
 @[simp, grind =] theorem sub_c1 (x y : PateraWinternitzA523 R b) :
     (x - y).c1 = x.c1 - y.c1 := rfl
+
 @[simp, grind =] theorem sub_c2 (x y : PateraWinternitzA523 R b) :
     (x - y).c2 = x.c2 - y.c2 := rfl
+
 @[simp, grind =] theorem sub_c3 (x y : PateraWinternitzA523 R b) :
     (x - y).c3 = x.c3 - y.c3 := rfl
+
 @[simp, grind =] theorem sub_c4 (x y : PateraWinternitzA523 R b) :
     (x - y).c4 = x.c4 - y.c4 := rfl
+
 @[simp, grind =] theorem sub_c5 (x y : PateraWinternitzA523 R b) :
     (x - y).c5 = x.c5 - y.c5 := rfl
 
@@ -539,12 +605,16 @@ instance : Bracket (PateraWinternitzA523 R b) (PateraWinternitzA523 R b) where
 
 @[simp, grind =] theorem lie_c1 (x y : PateraWinternitzA523 R b) :
     ⁅x, y⁆.c1 = (x.c2 * y.c3 - y.c2 * x.c3) + 2 * (x.c1 * y.c5 - y.c1 * x.c5) := rfl
+
 @[simp, grind =] theorem lie_c2 (x y : PateraWinternitzA523 R b) :
     ⁅x, y⁆.c2 = x.c2 * y.c5 - y.c2 * x.c5 := rfl
+
 @[simp, grind =] theorem lie_c3 (x y : PateraWinternitzA523 R b) :
     ⁅x, y⁆.c3 = (x.c2 * y.c5 - y.c2 * x.c5) + (x.c3 * y.c5 - y.c3 * x.c5) := rfl
+
 @[simp, grind =] theorem lie_c4 (x y : PateraWinternitzA523 R b) :
     ⁅x, y⁆.c4 = b * (x.c4 * y.c5 - y.c4 * x.c5) := rfl
+
 @[simp, grind =] theorem lie_c5 (x y : PateraWinternitzA523 R b) : ⁅x, y⁆.c5 = 0 := rfl
 
 /-- Lie ring structure on `PateraWinternitzA523 R b`. -/
@@ -562,23 +632,31 @@ variable (R b)
 
 /-- First standard basis vector `e1` of `PateraWinternitzA523 R b`. -/
 @[expose] def e1 : PateraWinternitzA523 R b := ⟨1, 0, 0, 0, 0⟩
+
 /-- Second standard basis vector `e2` of `PateraWinternitzA523 R b`. -/
 @[expose] def e2 : PateraWinternitzA523 R b := ⟨0, 1, 0, 0, 0⟩
+
 /-- Third standard basis vector `e3` of `PateraWinternitzA523 R b`. -/
 @[expose] def e3 : PateraWinternitzA523 R b := ⟨0, 0, 1, 0, 0⟩
+
 /-- Fourth standard basis vector `e4` of `PateraWinternitzA523 R b`. -/
 @[expose] def e4 : PateraWinternitzA523 R b := ⟨0, 0, 0, 1, 0⟩
+
 /-- Fifth standard basis vector `e5` of `PateraWinternitzA523 R b`. -/
 @[expose] def e5 : PateraWinternitzA523 R b := ⟨0, 0, 0, 0, 1⟩
 
 /-- Definitional expansion of `e1` in `PateraWinternitzA523 R b`. -/
 theorem e1_def : e1 R b = ⟨1, 0, 0, 0, 0⟩ := rfl
+
 /-- Definitional expansion of `e2` in `PateraWinternitzA523 R b`. -/
 theorem e2_def : e2 R b = ⟨0, 1, 0, 0, 0⟩ := rfl
+
 /-- Definitional expansion of `e3` in `PateraWinternitzA523 R b`. -/
 theorem e3_def : e3 R b = ⟨0, 0, 1, 0, 0⟩ := rfl
+
 /-- Definitional expansion of `e4` in `PateraWinternitzA523 R b`. -/
 theorem e4_def : e4 R b = ⟨0, 0, 0, 1, 0⟩ := rfl
+
 /-- Definitional expansion of `e5` in `PateraWinternitzA523 R b`. -/
 theorem e5_def : e5 R b = ⟨0, 0, 0, 0, 1⟩ := rfl
 
@@ -617,8 +695,10 @@ theorem lie_e4_e5 : ⁅e4 R b, e5 R b⁆ = b • e4 R b := by
 
 instance : Module.Free R (PateraWinternitzA523 R b) :=
   Module.Free.of_equiv (toFunLinearEquiv R b).symm
+
 instance : Module.Finite R (PateraWinternitzA523 R b) :=
   Module.Finite.equiv (toFunLinearEquiv R b).symm
+
 instance [Nontrivial R] : Nontrivial (PateraWinternitzA523 R b) :=
   (toFunLinearEquiv R b).symm.injective.nontrivial
 
@@ -683,57 +763,85 @@ end PateraWinternitzA523
 section Examples
 
 example : Module.Free ℤ (PateraWinternitzA519 ℤ 2 3) := inferInstance
+
 example : Module.Finite ℤ (PateraWinternitzA519 ℤ 2 3) := inferInstance
+
 example : Module.finrank ℤ (PateraWinternitzA519 ℤ 2 3) = 5 :=
   PateraWinternitzA519.finrank_eq_five ℤ 2 3
+
 example : (LieAlgebra.derivedSeries ℤ (PateraWinternitzA519 ℤ 2 3) 2).toSubmodule ≤
     Submodule.span ℤ {PateraWinternitzA519.e1 ℤ 2 3} :=
   PateraWinternitzA519.derivedSeries_two_le_span ℤ 2 3
+
 example : LieAlgebra.derivedSeries ℤ (PateraWinternitzA519 ℤ 2 3) 3 = ⊥ :=
   PateraWinternitzA519.derivedSeries_three_eq_bot ℤ 2 3
+
 example : LieAlgebra.IsSolvable (PateraWinternitzA519 ℤ 2 3) := inferInstance
+
 example : ¬ IsLieAbelian (PateraWinternitzA519 ℤ 2 3) := PateraWinternitzA519.not_isLieAbelian ℤ 2 3
+
 example : ¬ LieRing.IsNilpotent (PateraWinternitzA519 ℤ 2 3) :=
   PateraWinternitzA519.not_isNilpotent ℤ 2 3
+
 example : ¬ LieRing.IsNilpotent (PateraWinternitzA519 ℚ 2 3) :=
   PateraWinternitzA519.not_isNilpotent ℚ 2 3
+
 example : Module.finrank ℚ (PateraWinternitzA519 ℚ 2 3) = 5 :=
   PateraWinternitzA519.finrank_eq_five ℚ 2 3
+
 example : Module.finrank ℚ (LieAlgebra.derivedSeries ℚ (PateraWinternitzA519 ℚ 2 3) 2) ≤ 1 :=
   PateraWinternitzA519.finrank_derivedSeries_two_le_one ℚ 2 3
+
 example (n : ℕ) (x : PateraWinternitzA519 ℤ 2 3) : (n • x).c1 = n • x.c1 := by simp
+
 example (k : ℤ) (x : PateraWinternitzA519 ℤ 2 3) : (k • x).c1 = k • x.c1 := by simp
+
 example (k : ℤ) (x : PateraWinternitzA519 ℤ 2 3) :
     (PateraWinternitzA519.toFunLinearEquiv ℤ 2 3) (k • x) =
       k • (PateraWinternitzA519.toFunLinearEquiv ℤ 2 3 x) := map_smul _ _ _
+
 example (x : PateraWinternitzA519 ℤ 2 3) :
     (PateraWinternitzA519.basis ℤ 2 3).repr x 0 = x.c1 := by
   simp [PateraWinternitzA519.basis, PateraWinternitzA519.toFunLinearEquiv]
 
 example : Module.Free ℤ (PateraWinternitzA523 ℤ 3) := inferInstance
+
 example : Module.Finite ℤ (PateraWinternitzA523 ℤ 3) := inferInstance
+
 example : Module.finrank ℤ (PateraWinternitzA523 ℤ 3) = 5 :=
   PateraWinternitzA523.finrank_eq_five ℤ 3
+
 example : (LieAlgebra.derivedSeries ℤ (PateraWinternitzA523 ℤ 3) 2).toSubmodule ≤
     Submodule.span ℤ {PateraWinternitzA523.e1 ℤ 3} :=
   PateraWinternitzA523.derivedSeries_two_le_span ℤ 3
+
 example : LieAlgebra.derivedSeries ℤ (PateraWinternitzA523 ℤ 3) 3 = ⊥ :=
   PateraWinternitzA523.derivedSeries_three_eq_bot ℤ 3
+
 example : LieAlgebra.IsSolvable (PateraWinternitzA523 ℤ 3) := inferInstance
+
 example : ¬ IsLieAbelian (PateraWinternitzA523 ℤ 3) := PateraWinternitzA523.not_isLieAbelian ℤ 3
+
 example : ¬ LieRing.IsNilpotent (PateraWinternitzA523 ℤ 3) :=
   PateraWinternitzA523.not_isNilpotent ℤ 3
+
 example : ¬ LieRing.IsNilpotent (PateraWinternitzA523 ℚ 3) :=
   PateraWinternitzA523.not_isNilpotent ℚ 3
+
 example : Module.finrank ℚ (PateraWinternitzA523 ℚ 3) = 5 :=
   PateraWinternitzA523.finrank_eq_five ℚ 3
+
 example : Module.finrank ℚ (LieAlgebra.derivedSeries ℚ (PateraWinternitzA523 ℚ 3) 2) ≤ 1 :=
   PateraWinternitzA523.finrank_derivedSeries_two_le_one ℚ 3
+
 example (n : ℕ) (x : PateraWinternitzA523 ℤ 3) : (n • x).c1 = n • x.c1 := by simp
+
 example (k : ℤ) (x : PateraWinternitzA523 ℤ 3) : (k • x).c1 = k • x.c1 := by simp
+
 example (k : ℤ) (x : PateraWinternitzA523 ℤ 3) :
     (PateraWinternitzA523.toFunLinearEquiv ℤ 3) (k • x) =
       k • (PateraWinternitzA523.toFunLinearEquiv ℤ 3 x) := map_smul _ _ _
+
 example (x : PateraWinternitzA523 ℤ 3) :
     (PateraWinternitzA523.basis ℤ 3).repr x 0 = x.c1 := by
   simp [PateraWinternitzA523.basis, PateraWinternitzA523.toFunLinearEquiv]

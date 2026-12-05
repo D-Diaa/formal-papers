@@ -99,6 +99,7 @@ period-shift equivalence classes of paracyclic morphisms. -/
 namespace CyclicCategory
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := (rfl)
+
 @[simp] theorem mk_len (x : CyclicCategory) : mk x.len = x := (rfl)
 
 /-- Period-shift equivalence `f ~ g` iff `g l = f l + q * (m.len + 1)` for some `q : ℤ`. -/
@@ -139,14 +140,17 @@ instance smallCategory : SmallCategory.{0} CyclicCategory where
 
 @[simp] theorem mkHom_id (n : CyclicCategory) : mkHom (𝟙 (ParacyclicCategory.mk n.len)) = 𝟙 n :=
   (rfl)
+
 @[simp] theorem mkHom_comp {n m k : CyclicCategory}
     (f : ParacyclicCategory.mk n.len ⟶ ParacyclicCategory.mk m.len)
     (g : ParacyclicCategory.mk m.len ⟶ ParacyclicCategory.mk k.len) :
     mkHom (f ≫ g) = mkHom f ≫ mkHom g := (rfl)
+
 theorem mkHom_mk_comp {n m k : ℕ} (f : ParacyclicCategory.mk n ⟶ ParacyclicCategory.mk m)
     (g : ParacyclicCategory.mk m ⟶ ParacyclicCategory.mk k) :
     mkHom (n := mk n) (m := mk k) (f ≫ g) =
       mkHom (n := mk n) (m := mk m) f ≫ mkHom (n := mk m) (m := mk k) g := (rfl)
+
 theorem mkHom_eq_iff {n m : CyclicCategory}
     (f g : ParacyclicCategory.mk n.len ⟶ ParacyclicCategory.mk m.len) :
     mkHom f = mkHom g ↔ periodShiftRel f g := Quotient.eq (r := periodShiftSetoid n m)
@@ -157,8 +161,10 @@ theorem mkHom_eq_iff {n m : CyclicCategory}
 
 @[simp, grind =] theorem paracyclicToCyclic_obj (n : ParacyclicCategory) :
     paracyclicToCyclic.obj n = mk n.len := (rfl)
+
 @[simp, grind =] theorem paracyclicToCyclic_map {n m : ParacyclicCategory} (f : n ⟶ m) :
     paracyclicToCyclic.map f = mkHom f := (rfl)
+
 theorem paracyclicToCyclic_map_eq_iff {n m : ℕ}
     (f g : ParacyclicCategory.mk n ⟶ ParacyclicCategory.mk m) :
     paracyclicToCyclic.map f = paracyclicToCyclic.map g ↔ periodShiftRel f g := mkHom_eq_iff f g
@@ -169,8 +175,10 @@ instance instFullParacyclicToCyclic : paracyclicToCyclic.Full where
 /-- Lift of a simplex morphism `g : a ⟶ b` to `mk a.len ⟶ mk b.len` in `CyclicCategory`. -/
 @[expose] def ofSimplexHom {a b : SimplexCategory} (g : a ⟶ b) : mk a.len ⟶ mk b.len :=
   mkHom (ParacyclicCategory.ofSimplexHom g)
+
 @[simp] theorem ofSimplexHom_id (a : SimplexCategory) : ofSimplexHom (𝟙 a) = 𝟙 (mk a.len) := by
   rw [ofSimplexHom, ParacyclicCategory.ofSimplexHom_id]; rfl
+
 @[simp] theorem ofSimplexHom_comp {a b c : SimplexCategory} (f : a ⟶ b) (g : b ⟶ c) :
     ofSimplexHom (f ≫ g) = ofSimplexHom f ≫ ofSimplexHom g := by
   rw [ofSimplexHom, ofSimplexHom, ofSimplexHom, ParacyclicCategory.ofSimplexHom_comp]; rfl
@@ -181,9 +189,12 @@ instance instFullParacyclicToCyclic : paracyclicToCyclic.Full where
   map_comp := ofSimplexHom_comp
 
 @[simp, grind =] theorem toCyclic_obj (a : SimplexCategory) : toCyclic.obj a = mk a.len := (rfl)
+
 theorem toCyclic_map_def {a b : SimplexCategory} (g : a ⟶ b) :
     (toCyclic.map g : mk a.len ⟶ mk b.len) = ofSimplexHom g := (rfl)
+
 theorem toCyclic_map_id (n : ℕ) : toCyclic.map (𝟙 ⦋n⦌) = 𝟙 (mk n) := ofSimplexHom_id ⦋n⦌
+
 theorem toCyclic_map_comp {a b c : SimplexCategory} (f : a ⟶ b) (g : b ⟶ c) :
     (toCyclic.map (f ≫ g) : mk a.len ⟶ mk c.len) = toCyclic.map f ≫ toCyclic.map g :=
   ofSimplexHom_comp f g
@@ -206,39 +217,53 @@ instance instFaithfulToCyclic : toCyclic.Faithful where
 
 /-- Coface morphism `mk n ⟶ mk (n + 1)` in `CyclicCategory`. -/
 def δ {n : ℕ} (i : Fin (n + 2)) : mk n ⟶ mk (n + 1) := ofSimplexHom (SimplexCategory.δ i)
+
 /-- Codegeneracy morphism `mk (n + 1) ⟶ mk n` in `CyclicCategory`. -/
 def σ {n : ℕ} (i : Fin (n + 1)) : mk (n + 1) ⟶ mk n := ofSimplexHom (SimplexCategory.σ i)
+
 theorem δ_def {n : ℕ} (i : Fin (n + 2)) : δ i = mkHom (ParacyclicCategory.δ i) := by
   rw [ParacyclicCategory.δ_def]; rfl
+
 theorem σ_def {n : ℕ} (i : Fin (n + 1)) : σ i = mkHom (ParacyclicCategory.σ i) := by
   rw [ParacyclicCategory.σ_def]; rfl
+
 @[grind =] theorem paracyclicToCyclic_map_δ {n : ℕ} (i : Fin (n + 2)) :
     paracyclicToCyclic.map (ParacyclicCategory.δ i) = δ i := (δ_def i).symm
+
 @[grind =] theorem paracyclicToCyclic_map_σ {n : ℕ} (i : Fin (n + 1)) :
     paracyclicToCyclic.map (ParacyclicCategory.σ i) = σ i := (σ_def i).symm
+
 @[simp, grind =] theorem toCyclic_map_δ {n : ℕ} (i : Fin (n + 2)) :
     toCyclic.map (SimplexCategory.δ i) = δ i := (rfl)
+
 @[simp, grind =] theorem toCyclic_map_σ {n : ℕ} (i : Fin (n + 1)) :
     toCyclic.map (SimplexCategory.σ i) = σ i := (rfl)
 
 /-- Integer power `τPow n k : mk n ≅ mk n` of the cyclic shift in `CyclicCategory`. -/
 @[expose] def τPow (n : ℕ) (k : ℤ) : mk n ≅ mk n :=
   paracyclicToCyclic.mapIso (ParacyclicCategory.τPow n k)
+
 theorem τPow_hom_def (n : ℕ) (k : ℤ) :
     (τPow n k).hom = mkHom (ParacyclicCategory.τPow n k).hom := (rfl)
+
 theorem τPow_inv_def (n : ℕ) (k : ℤ) :
     (τPow n k).inv = mkHom (ParacyclicCategory.τPow n k).inv := (rfl)
+
 @[simp] theorem τPow_zero (n : ℕ) : τPow n 0 = Iso.refl (mk n) := by
   ext; rw [τPow_hom_def, ParacyclicCategory.τPow_zero, Iso.refl_hom, mkHom_id]; rfl
+
 @[simp] theorem τPow_symm (n : ℕ) (k : ℤ) : (τPow n k).symm = τPow n (-k) := by
   ext; rw [Iso.symm_hom, τPow_inv_def, τPow_hom_def, ← ParacyclicCategory.τPow_symm]; rfl
+
 @[simp, reassoc] theorem τPow_hom_comp (n : ℕ) (a b : ℤ) :
     (τPow n a).hom ≫ (τPow n b).hom = (τPow n (a + b)).hom := by
   rw [τPow_hom_def, τPow_hom_def, ← mkHom_mk_comp, ParacyclicCategory.τPow_hom_comp]; rfl
+
 @[simp] theorem τPow_period (n : ℕ) : τPow n (n + 1 : ℤ) = Iso.refl (mk n) := by
   ext; rw [τPow_hom_def, Iso.refl_hom, ← mkHom_id, mkHom_eq_iff]
   exact ⟨1, fun l ↦ by
     simp only [ParacyclicCategory.id_apply, ParacyclicCategory.τPow_hom_apply]; ring⟩
+
 theorem τPow_hom_eq_of_modeq {n : ℕ} {a b : ℤ} (h : a ≡ b [ZMOD (n + 1 : ℕ)]) :
     (τPow n a).hom = (τPow n b).hom := by
   rw [τPow_hom_def, τPow_hom_def, mkHom_eq_iff]; obtain ⟨q, hq⟩ := Int.modEq_iff_dvd.mp h
@@ -248,9 +273,13 @@ theorem τPow_hom_eq_of_modeq {n : ℕ} {a b : ℤ} (h : a ≡ b [ZMOD (n + 1 : 
 
 /-- Fundamental cyclic shift automorphism `τ n : mk n ≅ mk n` in `CyclicCategory`. -/
 @[expose] def τ (n : ℕ) : mk n ≅ mk n := τPow n 1
+
 theorem τ_def (n : ℕ) : τ n = τPow n 1 := (rfl)
+
 theorem τPow_one (n : ℕ) : τPow n 1 = τ n := (rfl)
+
 theorem τ_hom_def (n : ℕ) : (τ n).hom = mkHom (ParacyclicCategory.τ n).hom := (rfl)
+
 theorem τ_inv_def (n : ℕ) : (τ n).inv = mkHom (ParacyclicCategory.τ n).inv := (rfl)
 
 theorem end_τ_pow_eq_τPow (n m : ℕ) : ((End.of (τ n).hom) ^ m).asHom = (τPow n m).hom := by
@@ -278,24 +307,31 @@ theorem aut_τ_zpow_eq_τPow (n : ℕ) (k : ℤ) : ((Aut.of (τ n)) ^ k).asIso =
 /-- Cyclic order relation `(End.of (τ n).hom) ^ (n + 1) = 1`. -/
 @[simp] theorem end_τ_pow_succ (n : ℕ) : (End.of (τ n).hom) ^ (n + 1) = 1 := by
   ext1; rw [end_τ_pow_eq_τPow, Nat.cast_add, Nat.cast_one, τPow_period, Iso.refl_hom]; rfl
+
 @[simp] theorem aut_τ_pow_succ (n : ℕ) : (Aut.of (τ n)) ^ (n + 1) = 1 := by
   ext1; rw [← zpow_natCast, aut_τ_zpow_eq_τPow]; simp
 
 /-- Canonical shift isomorphism indexed by `ZMod (n + 1)`. -/
 @[expose] def τZMod (n : ℕ) (k : ZMod (n + 1)) : mk n ≅ mk n := τPow n (ZMod.cast k : ℤ)
+
 theorem τZMod_def (n : ℕ) (k : ZMod (n + 1)) : τZMod n k = τPow n (ZMod.cast k : ℤ) := (rfl)
+
 @[simp] theorem τZMod_zero (n : ℕ) : τZMod n 0 = Iso.refl (mk n) := by simp [τZMod_def]
+
 @[simp] theorem τZMod_intCast (n : ℕ) (a : ℤ) : τZMod n (a : ZMod (n + 1)) = τPow n a := by
   apply Iso.ext; apply τPow_hom_eq_of_modeq
   rw [← ZMod.intCast_eq_intCast_iff, ZMod.intCast_zmod_cast]
+
 @[simp] theorem τZMod_one (n : ℕ) : τZMod n 1 = τ n := by
   rw [τ_def]; simpa using τZMod_intCast n 1
+
 @[simp, reassoc] theorem τZMod_hom_comp (n : ℕ) (a b : ZMod (n + 1)) :
     (τZMod n a).hom ≫ (τZMod n b).hom = (τZMod n (a + b)).hom := by
   rw [τZMod_def, τZMod_def, τPow_hom_comp]
   have hcast : ((ZMod.cast a + ZMod.cast b : ℤ) : ZMod (n + 1)) = a + b := by
     rw [Int.cast_add, ZMod.intCast_zmod_cast, ZMod.intCast_zmod_cast]
   rw [← hcast, τZMod_intCast]
+
 @[simp] theorem τZMod_symm (n : ℕ) (k : ZMod (n + 1)) : (τZMod n k).symm = τZMod n (-k) := by
   rw [τZMod_def, τPow_symm]
   have hcast : ((-(ZMod.cast k : ℤ) : ℤ) : ZMod (n + 1)) = -k := by
@@ -307,42 +343,53 @@ theorem τZMod_def (n : ℕ) (k : ZMod (n + 1)) : τZMod n k = τPow n (ZMod.cas
 @[reassoc] theorem δ_comp_δ {n : ℕ} {i j : Fin (n + 2)} (H : i ≤ j) :
     δ i ≫ δ j.succ = δ j ≫ δ i.castSucc := by
   rw [δ_def, δ_def, δ_def, δ_def, ← mkHom_mk_comp, ← mkHom_mk_comp, ParacyclicCategory.δ_comp_δ H]
+
 @[reassoc] theorem δ_comp_σ_of_le {n : ℕ} {i : Fin (n + 2)} {j : Fin (n + 1)} (H : i ≤ j.castSucc) :
     δ i.castSucc ≫ σ j.succ = σ j ≫ δ i := by
   rw [δ_def, σ_def, σ_def, δ_def, ← mkHom_mk_comp, ← mkHom_mk_comp,
     ParacyclicCategory.δ_comp_σ_of_le H]
+
 @[simp, reassoc] theorem δ_comp_σ_self {n : ℕ} {i : Fin (n + 1)} :
     δ i.castSucc ≫ σ i = 𝟙 (mk n) := by
   rw [δ_def, σ_def, ← mkHom_mk_comp, ParacyclicCategory.δ_comp_σ_self]; rfl
+
 @[simp, reassoc] theorem δ_comp_σ_succ {n : ℕ} {i : Fin (n + 1)} :
     δ i.succ ≫ σ i = 𝟙 (mk n) := by
   rw [δ_def, σ_def, ← mkHom_mk_comp, ParacyclicCategory.δ_comp_σ_succ]; rfl
+
 @[reassoc] theorem δ_comp_σ_of_gt {n : ℕ} {i : Fin (n + 2)} {j : Fin (n + 1)} (H : j.castSucc < i) :
     δ i.succ ≫ σ j.castSucc = σ j ≫ δ i := by
   rw [δ_def, σ_def, σ_def, δ_def, ← mkHom_mk_comp, ← mkHom_mk_comp,
     ParacyclicCategory.δ_comp_σ_of_gt H]
+
 @[reassoc] theorem σ_comp_σ {n : ℕ} {i j : Fin (n + 1)} (H : i ≤ j) :
     σ i.castSucc ≫ σ j = σ j.succ ≫ σ i := by
   rw [σ_def, σ_def, σ_def, σ_def, ← mkHom_mk_comp, ← mkHom_mk_comp, ParacyclicCategory.σ_comp_σ H]
+
 @[reassoc] theorem δ_succ_comp_τ {n : ℕ} (i : Fin (n + 1)) :
     δ i.succ ≫ (τ (n + 1)).hom = (τ n).hom ≫ δ i.castSucc := by
   rw [δ_def, τ_hom_def, τ_hom_def, δ_def, ← mkHom_mk_comp, ← mkHom_mk_comp,
     ParacyclicCategory.δ_succ_comp_τ i]
+
 @[reassoc] theorem δ_comp_τ_of_pos {n : ℕ} (i : Fin (n + 2)) (hi : 0 < i.val) :
     δ i ≫ (τ (n + 1)).hom = (τ n).hom ≫ δ (i.pred (Fin.pos_iff_ne_zero.mp hi)).castSucc := by
   rw [δ_def, τ_hom_def, τ_hom_def, δ_def, ← mkHom_mk_comp, ← mkHom_mk_comp,
     ParacyclicCategory.δ_comp_τ_of_pos i hi]
+
 @[reassoc] theorem δ_zero_comp_τ (n : ℕ) :
     δ (0 : Fin (n + 2)) ≫ (τ (n + 1)).hom = δ (Fin.last (n + 1)) := by
   rw [δ_def, τ_hom_def, δ_def, ← mkHom_mk_comp, ParacyclicCategory.δ_zero_comp_τ n]
+
 @[reassoc] theorem σ_succ_comp_τ {n : ℕ} (i : Fin n) :
     σ i.succ ≫ (τ n).hom = (τ (n + 1)).hom ≫ σ i.castSucc := by
   rw [σ_def, τ_hom_def, τ_hom_def, σ_def, ← mkHom_mk_comp, ← mkHom_mk_comp,
     ParacyclicCategory.σ_succ_comp_τ i]
+
 @[reassoc] theorem σ_comp_τ_of_pos {n : ℕ} (i : Fin (n + 1)) (hi : 0 < i.val) :
     σ i ≫ (τ n).hom = (τ (n + 1)).hom ≫ σ (i.pred (Fin.pos_iff_ne_zero.mp hi)).castSucc := by
   rw [σ_def, τ_hom_def, τ_hom_def, σ_def, ← mkHom_mk_comp, ← mkHom_mk_comp,
     ParacyclicCategory.σ_comp_τ_of_pos i hi]
+
 @[reassoc] theorem σ_zero_comp_τ (n : ℕ) :
     σ (0 : Fin (n + 1)) ≫ (τ n).hom = ((τ (n + 1)).hom ≫ (τ (n + 1)).hom) ≫ σ (Fin.last n) := by
   rw [σ_def, τ_hom_def, τ_hom_def, σ_def, ← mkHom_mk_comp, ← mkHom_mk_comp, ← mkHom_mk_comp,
@@ -455,7 +502,9 @@ theorem eq_τZMod_comp_toCyclic {n m : ℕ} (f : mk n ⟶ mk m) :
     cyclicShift (τPow n k).hom = (k : ZMod (n + 1)) := by
   have h := cyclicShift_τZMod_comp_toCyclic (k : ZMod (n + 1)) (𝟙 ⦋n⦌)
   rwa [τZMod_intCast, toCyclic_map_id, Category.comp_id] at h
+
 @[simp] theorem cyclicShift_τ_hom (n : ℕ) : cyclicShift (τ n).hom = 1 := by simp [τ_def]
+
 @[simp] theorem cyclicShift_τ_inv (n : ℕ) : cyclicShift (τ n).inv = -1 := by
   simpa [τ_def, ← τPow_symm] using cyclicShift_τPow_hom n (-1)
 
@@ -469,6 +518,7 @@ def homEquiv (n m : ℕ) : (mk n ⟶ mk m) ≃ ZMod (n + 1) × (⦋n⦌ ⟶ ⦋m
 
 @[simp, grind =] theorem homEquiv_apply {n m : ℕ} (f : mk n ⟶ mk m) :
     homEquiv n m f = (cyclicShift f, simplexPart f) := (rfl)
+
 @[simp, grind =] theorem homEquiv_symm_apply {n m : ℕ} (p : ZMod (n + 1) × (⦋n⦌ ⟶ ⦋m⦌)) :
     (homEquiv n m).symm p = (τZMod n p.1).hom ≫ toCyclic.map p.2 := (rfl)
 
@@ -551,8 +601,10 @@ def autMulEquiv (n : ℕ) : Aut (mk n) ≃* Multiplicative (ZMod (n + 1)) where
 
 @[simp, grind =] theorem autMulEquiv_apply (n : ℕ) (e : Aut (mk n)) :
     autMulEquiv n e = Multiplicative.ofAdd (cyclicShift e.asIso.hom) := (rfl)
+
 @[simp, grind =] theorem autMulEquiv_symm_apply (n : ℕ) (k : Multiplicative (ZMod (n + 1))) :
     (autMulEquiv n).symm k = Aut.of (τZMod n (Multiplicative.toAdd k)) := (rfl)
+
 theorem autMulEquiv_τ (n : ℕ) : autMulEquiv n (Aut.of (τ n)) = Multiplicative.ofAdd 1 := by
   change Multiplicative.ofAdd (cyclicShift (τ n).hom) = _; simp
 
@@ -609,9 +661,11 @@ def dualHom {n m : CyclicCategory} (f : n ⟶ m) : m ⟶ n :=
 @[simp, grind =] theorem dualHom_mk {n m : CyclicCategory}
     (p : ParacyclicCategory.mk n.len ⟶ ParacyclicCategory.mk m.len) :
     dualHom (mkHom p) = mkHom (n := m) (m := n) (ParacyclicCategory.dualHom p) := (rfl)
+
 @[simp] theorem dualHom_id (n : CyclicCategory) : dualHom (𝟙 n) = 𝟙 n := by
   change dualHom (mkHom (𝟙 (ParacyclicCategory.mk n.len))) = _
   rw [dualHom_mk, ParacyclicCategory.dualHom_id]; rfl
+
 @[simp] theorem dualHom_comp {n m k : CyclicCategory} (f : n ⟶ m) (g : m ⟶ k) :
     dualHom (f ≫ g) = dualHom g ≫ dualHom f := by
   refine Quotient.inductionOn₂ f g fun p q ↦ ?_
@@ -625,16 +679,20 @@ def dualInvHom {n m : CyclicCategory} (h : m ⟶ n) : n ⟶ m :=
 @[simp, grind =] theorem dualInvHom_mk {n m : CyclicCategory}
     (p : ParacyclicCategory.mk m.len ⟶ ParacyclicCategory.mk n.len) :
     dualInvHom (mkHom p) = mkHom (n := n) (m := m) (ParacyclicCategory.dualInvHom p) := (rfl)
+
 @[simp] theorem dualInvHom_dualHom {n m : CyclicCategory} (f : n ⟶ m) :
     dualInvHom (dualHom f) = f := by
   refine Quotient.inductionOn f fun p ↦ ?_; change dualInvHom (dualHom (mkHom p)) = _
   rw [dualHom_mk, dualInvHom_mk, ParacyclicCategory.dualInvHom_dualHom]; rfl
+
 @[simp] theorem dualHom_dualInvHom {n m : CyclicCategory} (h : m ⟶ n) :
     dualHom (dualInvHom h) = h := by
   refine Quotient.inductionOn h fun p ↦ ?_; change dualHom (dualInvHom (mkHom p)) = _
   rw [dualInvHom_mk, dualHom_mk, ParacyclicCategory.dualHom_dualInvHom]; rfl
+
 @[simp] theorem dualInvHom_id (n : CyclicCategory) : dualInvHom (𝟙 n) = 𝟙 n := by
   have h := dualInvHom_dualHom (𝟙 n); rwa [dualHom_id] at h
+
 @[simp] theorem dualInvHom_comp {n m k : CyclicCategory} (f : m ⟶ n) (g : k ⟶ m) :
     dualInvHom (g ≫ f) = dualInvHom f ≫ dualInvHom g := by
   have h : dualHom (dualInvHom f ≫ dualInvHom g) = g ≫ f := by simp
@@ -645,6 +703,7 @@ def dualInvHom {n m : CyclicCategory} (h : m ⟶ n) : n ⟶ m :=
   obj x := op x; map f := (dualHom f).op
   map_id _ := by simp
   map_comp _ _ := by simp
+
 /-- Quasi-inverse `CyclicCategoryᵒᵖ ⥤ CyclicCategory` via `dualInvHom`. -/
 @[expose] def dualInv : CyclicCategoryᵒᵖ ⥤ CyclicCategory where
   obj x := x.unop; map f := dualInvHom f.unop
@@ -652,9 +711,12 @@ def dualInvHom {n m : CyclicCategory} (h : m ⟶ n) : n ⟶ m :=
   map_comp _ _ := by simp
 
 @[simp, grind =] theorem dual_obj (x : CyclicCategory) : dual.obj x = op x := (rfl)
+
 @[simp, grind =] theorem dual_map {n m : CyclicCategory} (f : n ⟶ m) :
     dual.map f = (dualHom f).op := (rfl)
+
 @[simp, grind =] theorem dualInv_obj (x : CyclicCategoryᵒᵖ) : dualInv.obj x = x.unop := (rfl)
+
 @[simp, grind =] theorem dualInv_map {n m : CyclicCategoryᵒᵖ} (f : n ⟶ m) :
     dualInv.map f = dualInvHom f.unop := (rfl)
 
@@ -671,33 +733,43 @@ def dualInvHom {n m : CyclicCategory} (h : m ⟶ n) : n ⟶ m :=
     change 𝟙 X ≫ dualHom (𝟙 X) = 𝟙 X; rw [Category.id_comp, dualHom_id])
 
 instance instIsEquivalenceDual : dual.IsEquivalence := dualEquiv.isEquivalence_functor
+
 instance instIsEquivalenceDualInv : dualInv.IsEquivalence := dualEquiv.isEquivalence_inverse
 
 @[simp, grind =] theorem dualHom_τPow_hom (n : ℕ) (k : ℤ) :
     dualHom (τPow n k).hom = (τPow n (-k)).hom := by
   rw [τPow_hom_def, dualHom_mk, ParacyclicCategory.dualHom_τPow_hom]; rfl
+
 @[simp, grind =] theorem dualHom_τ_hom (n : ℕ) : dualHom (τ n).hom = (τ n).inv := by
   rw [τ_hom_def, dualHom_mk, ParacyclicCategory.dualHom_τ_hom]; rfl
+
 @[simp, grind =] theorem dualHom_τ_inv (n : ℕ) : dualHom (τ n).inv = (τ n).hom := by
   rw [τ_inv_def, dualHom_mk, ParacyclicCategory.dualHom_τ_inv]; rfl
+
 @[simp, grind =] theorem dualHom_δ_castSucc {n : ℕ} (i : Fin (n + 1)) :
     dualHom (δ i.castSucc) = σ i := by
   rw [δ_def, dualHom_mk, ParacyclicCategory.dualHom_δ_castSucc, ← σ_def]
+
 theorem dualHom_δ_last (n : ℕ) :
     dualHom (δ (Fin.last (n + 1))) = (τ (n + 1)).inv ≫ σ (0 : Fin (n + 1)) := by
   rw [δ_def, dualHom_mk, ParacyclicCategory.dualHom_δ_last, mkHom_mk_comp, ← τ_inv_def, ← σ_def]
+
 @[simp, grind =] theorem dualHom_σ {n : ℕ} (i : Fin (n + 1)) : dualHom (σ i) = δ i.succ := by
   rw [σ_def, dualHom_mk, ParacyclicCategory.dualHom_σ, ← δ_def]
 
 theorem dual_map_δ_castSucc {n : ℕ} (i : Fin (n + 1)) :
     dual.map (δ i.castSucc) = (σ i).op := congrArg Quiver.Hom.op (dualHom_δ_castSucc i)
+
 theorem dual_map_δ_last (n : ℕ) :
     dual.map (δ (Fin.last (n + 1))) = ((τ (n + 1)).inv ≫ σ (0 : Fin (n + 1))).op :=
   congrArg Quiver.Hom.op (dualHom_δ_last n)
+
 theorem dual_map_σ {n : ℕ} (i : Fin (n + 1)) : dual.map (σ i) = (δ i.succ).op :=
   congrArg Quiver.Hom.op (dualHom_σ i)
+
 theorem dual_map_τ_hom (n : ℕ) : dual.map (τ n).hom = (τ n).inv.op :=
   congrArg Quiver.Hom.op (dualHom_τ_hom n)
+
 theorem dual_map_τ_inv (n : ℕ) : dual.map (τ n).inv = (τ n).hom.op :=
   congrArg Quiver.Hom.op (dualHom_τ_inv n)
 
@@ -738,10 +810,13 @@ def conjRev {n m : ParacyclicCategory} (f : n ⟶ m) : n ⟶ m :=
 
 @[simp, grind =] theorem conjRev_apply {n m : ParacyclicCategory} (f : n ⟶ m) (l : ℤ) :
     conjRev f l = (m.len : ℤ) - f ((n.len : ℤ) - l) := (rfl)
+
 @[simp] theorem conjRev_id (n : ParacyclicCategory) : conjRev (𝟙 n) = 𝟙 n :=
   hom_ext fun l ↦ by simp
+
 @[simp] theorem conjRev_comp {n m k : ParacyclicCategory} (f : n ⟶ m) (g : m ⟶ k) :
     conjRev (f ≫ g) = conjRev f ≫ conjRev g := hom_ext fun l ↦ by simp
+
 @[simp] theorem conjRev_conjRev {n m : ParacyclicCategory} (f : n ⟶ m) :
     conjRev (conjRev f) = f := hom_ext fun l ↦ by simp
 
@@ -761,13 +836,17 @@ def conjRev {n m : ParacyclicCategory} (f : n ⟶ m) : n ⟶ m :=
 @[simp] theorem conjRev_δ {n : ℕ} (i : Fin (n + 2)) : conjRev (δ i) = δ i.rev := by
   rw [δ_def, δ_def]; exact (conjRev_ofSimplexHom (SimplexCategory.δ i)).trans
     (congrArg toParacyclic.map (SimplexCategory.rev_map_δ i))
+
 @[simp] theorem conjRev_σ {n : ℕ} (i : Fin (n + 1)) : conjRev (σ i) = σ i.rev := by
   rw [σ_def, σ_def]; exact (conjRev_ofSimplexHom (SimplexCategory.σ i)).trans
     (congrArg toParacyclic.map (SimplexCategory.rev_map_σ i))
+
 @[simp] theorem conjRev_τPow_hom (n : ℕ) (k : ℤ) : conjRev (τPow n k).hom = (τPow n (-k)).hom :=
   hom_ext fun l ↦ by simp; ring
+
 @[simp] theorem conjRev_τ_hom (n : ℕ) : conjRev (τ n).hom = (τ n).inv :=
   hom_ext fun l ↦ by simp; ring
+
 @[simp] theorem conjRev_τ_inv (n : ℕ) : conjRev (τ n).inv = (τ n).hom :=
   hom_ext fun l ↦ by simp; ring
 
@@ -810,32 +889,43 @@ def conjRev {n m : CyclicCategory} (f : n ⟶ m) : n ⟶ m :=
 @[simp, grind =] theorem conjRev_mk {n m : CyclicCategory}
     (p : ParacyclicCategory.mk n.len ⟶ ParacyclicCategory.mk m.len) :
     conjRev (mkHom p) = mkHom (n := n) (m := m) (ParacyclicCategory.conjRev p) := (rfl)
+
 @[simp] theorem conjRev_id (n : CyclicCategory) : conjRev (𝟙 n) = 𝟙 n := by
   change conjRev (mkHom (𝟙 (ParacyclicCategory.mk n.len))) = _
   rw [conjRev_mk, ParacyclicCategory.conjRev_id]; rfl
+
 @[simp] theorem conjRev_comp {n m k : CyclicCategory} (f : n ⟶ m) (g : m ⟶ k) :
     conjRev (f ≫ g) = conjRev f ≫ conjRev g := by
   refine Quotient.inductionOn₂ f g fun p q ↦ ?_
   change conjRev (mkHom (p ≫ q)) = _; rw [conjRev_mk, ParacyclicCategory.conjRev_comp]; rfl
+
 @[simp] theorem conjRev_conjRev {n m : CyclicCategory} (f : n ⟶ m) : conjRev (conjRev f) = f := by
   refine Quotient.inductionOn f fun p ↦ ?_; change conjRev (conjRev (mkHom p)) = _
   rw [conjRev_mk, conjRev_mk, ParacyclicCategory.conjRev_conjRev]; rfl
+
 @[simp] theorem conjRev_ofSimplexHom {a b : SimplexCategory} (φ : a ⟶ b) :
     conjRev (ofSimplexHom φ) = ofSimplexHom (SimplexCategory.rev.map φ) := by
   change conjRev (mkHom (n := mk a.len) (m := mk b.len) (ParacyclicCategory.ofSimplexHom φ)) = _
   rw [conjRev_mk, ParacyclicCategory.conjRev_ofSimplexHom]; rfl
+
 @[simp] theorem conjRev_toCyclic {a b : SimplexCategory} (φ : a ⟶ b) :
     conjRev (toCyclic.map φ) = toCyclic.map (SimplexCategory.rev.map φ) := conjRev_ofSimplexHom φ
+
 @[simp] theorem conjRev_δ {n : ℕ} (i : Fin (n + 2)) : conjRev (δ i) = δ i.rev := by
   rw [δ_def, δ_def, conjRev_mk, ParacyclicCategory.conjRev_δ]
+
 @[simp] theorem conjRev_σ {n : ℕ} (i : Fin (n + 1)) : conjRev (σ i) = σ i.rev := by
   rw [σ_def, σ_def, conjRev_mk, ParacyclicCategory.conjRev_σ]
+
 @[simp] theorem conjRev_τPow_hom (n : ℕ) (k : ℤ) : conjRev (τPow n k).hom = (τPow n (-k)).hom := by
   rw [τPow_hom_def, τPow_hom_def, conjRev_mk, ParacyclicCategory.conjRev_τPow_hom]
+
 @[simp] theorem conjRev_τ_hom (n : ℕ) : conjRev (τ n).hom = (τ n).inv := by
   rw [τ_hom_def, τ_inv_def, conjRev_mk, ParacyclicCategory.conjRev_τ_hom]
+
 @[simp] theorem conjRev_τ_inv (n : ℕ) : conjRev (τ n).inv = (τ n).hom := by
   rw [τ_inv_def, τ_hom_def, conjRev_mk, ParacyclicCategory.conjRev_τ_inv]
+
 @[simp] theorem conjRev_τZMod_hom (n : ℕ) (k : ZMod (n + 1)) :
     conjRev (τZMod n k).hom = (τZMod n (-k)).hom := by
   rw [τZMod_def, conjRev_τPow_hom]

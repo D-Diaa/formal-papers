@@ -336,16 +336,21 @@ instance : SMul ℂ (ExponentialKorobov a b ω) :=
 
 /-- Natural-number scalar multiplication on `ExponentialKorobov a b ω`. -/
 instance : SMul ℕ (ExponentialKorobov a b ω) := ⟨fun n u ↦ (n : ℂ) • u⟩
+
 /-- Integer scalar multiplication on `ExponentialKorobov a b ω`. -/
 instance : SMul ℤ (ExponentialKorobov a b ω) := ⟨fun n u ↦ (n : ℂ) • u⟩
 
 @[simp] theorem zero_coeff (h : Fin d → ℤ) : (0 : ExponentialKorobov a b ω).coeff h = 0 := by rfl
+
 @[simp] theorem add_coeff (u v : ExponentialKorobov a b ω) (h : Fin d → ℤ) :
     (u + v).coeff h = u.coeff h + v.coeff h := by rfl
+
 @[simp] theorem neg_coeff (u : ExponentialKorobov a b ω) (h : Fin d → ℤ) :
     (-u).coeff h = -u.coeff h := by rfl
+
 @[simp] theorem sub_coeff (u v : ExponentialKorobov a b ω) (h : Fin d → ℤ) :
     (u - v).coeff h = u.coeff h - v.coeff h := by rfl
+
 @[simp] theorem smul_coeff (c : ℂ) (u : ExponentialKorobov a b ω) (h : Fin d → ℤ) :
     (c • u).coeff h = c * u.coeff h := by rfl
 
@@ -438,6 +443,7 @@ instance : InnerProductSpace ℂ (ExponentialKorobov a b ω) :=
   InnerProductSpace.induced (toℓ2Equiv : ExponentialKorobov a b ω ≃ₗ[ℂ] _)
 
 @[simp] theorem norm_toℓ2 (u : ExponentialKorobov a b ω) : ‖toℓ2 u‖ = ‖u‖ := by rfl
+
 @[simp] theorem inner_toℓ2 (u v : ExponentialKorobov a b ω) : ⟪toℓ2 u, toℓ2 v⟫_ℂ = ⟪u, v⟫_ℂ :=
   by rfl
 

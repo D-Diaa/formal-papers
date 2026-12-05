@@ -557,8 +557,10 @@ private def witnessRankTwoProfile (k : Fin 3) : ℕ :=
   if k.1 = 0 ∨ k.1 = 2 then 1 else 2
 
 private instance : NeZero (witnessRankTwoProfile 0) := ⟨by simp [witnessRankTwoProfile]⟩
+
 private instance : NeZero (witnessRankTwoProfile (Fin.last 2)) :=
   ⟨by simp [witnessRankTwoProfile]⟩
+
 private instance (k : Fin 3) : NeZero (witnessRankTwoProfile k) :=
   ⟨by fin_cases k <;> simp [witnessRankTwoProfile]⟩
 

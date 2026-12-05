@@ -149,10 +149,13 @@ theorem isHadamard_int_iff_isPmOneMatrix {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The square `n × n` all-ones matrix with every entry equal to `1`. -/
 def allOnesSquare (n R : Type*) [One R] : Matrix n n R := Matrix.of fun _ _ ↦ 1
+
 theorem allOnesSquare_def (n R : Type*) [One R] :
     allOnesSquare n R = Matrix.of fun _ _ ↦ 1 := by rfl
+
 @[simp, grind =] theorem allOnesSquare_apply (n R : Type*) [One R] (i j : n) :
     allOnesSquare n R i j = 1 := by rfl
+
 @[simp] theorem allOnesSquare_transpose (n R : Type*) [One R] :
     (allOnesSquare n R)ᵀ = allOnesSquare n R := by
   ext; simp
@@ -213,9 +216,11 @@ variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 at least the determinant of every `{±1}`-matrix of the same order. -/
 def IsDOptimalMatrix (M : Matrix n n ℤ) : Prop :=
   M.IsPmOneMatrix ∧ ∀ N : Matrix n n ℤ, N.IsPmOneMatrix → N.det ≤ M.det
+
 theorem isDOptimalMatrix_def (M : Matrix n n ℤ) :
     M.IsDOptimalMatrix =
       (M.IsPmOneMatrix ∧ ∀ N : Matrix n n ℤ, N.IsPmOneMatrix → N.det ≤ M.det) := by rfl
+
 @[simp, grind =] theorem isDOptimalMatrix_iff {M : Matrix n n ℤ} :
     M.IsDOptimalMatrix ↔
       M.IsPmOneMatrix ∧ ∀ N : Matrix n n ℤ, N.IsPmOneMatrix → N.det ≤ M.det := by rfl
@@ -223,6 +228,7 @@ theorem isDOptimalMatrix_def (M : Matrix n n ℤ) :
 /-- Every D-optimal matrix is a `{±1}`-matrix. -/
 theorem IsDOptimalMatrix.isPmOneMatrix {M : Matrix n n ℤ} (hM : M.IsDOptimalMatrix) :
     M.IsPmOneMatrix := hM.1
+
 /-- Every `{±1}`-matrix has determinant at most that of any D-optimal matrix of the same order. -/
 theorem IsDOptimalMatrix.det_ge {M N : Matrix n n ℤ} (hM : M.IsDOptimalMatrix)
     (hN : N.IsPmOneMatrix) : N.det ≤ M.det := hM.2 N hN
@@ -236,6 +242,7 @@ theorem IsDOptimalMatrix.det_eq_of_isDOptimalMatrix {M N : Matrix n n ℤ}
 theorem IsDOptimalMatrix.transpose {M : Matrix n n ℤ} (hM : M.IsDOptimalMatrix) :
     Mᵀ.IsDOptimalMatrix :=
   ⟨hM.isPmOneMatrix.transpose, fun N hN ↦ by rw [det_transpose]; exact hM.det_ge hN⟩
+
 theorem isDOptimalMatrix_transpose_iff {M : Matrix n n ℤ} :
     Mᵀ.IsDOptimalMatrix ↔ M.IsDOptimalMatrix := ⟨fun h ↦ h.transpose, fun h ↦ h.transpose⟩
 
@@ -592,10 +599,13 @@ theorem twoBlockArray_def [Neg R] (A B : Matrix n n R) :
 
 @[simp, grind =] theorem twoBlockArray_apply_inl_inl [Neg R] (A B : Matrix n n R) (i j : n) :
     twoBlockArray A B (.inl i) (.inl j) = A i j := by rfl
+
 @[simp, grind =] theorem twoBlockArray_apply_inl_inr [Neg R] (A B : Matrix n n R) (i j : n) :
     twoBlockArray A B (.inl i) (.inr j) = B i j := by rfl
+
 @[simp, grind =] theorem twoBlockArray_apply_inr_inl [Neg R] (A B : Matrix n n R) (i j : n) :
     twoBlockArray A B (.inr i) (.inl j) = -B j i := by rfl
+
 @[simp, grind =] theorem twoBlockArray_apply_inr_inr [Neg R] (A B : Matrix n n R) (i j : n) :
     twoBlockArray A B (.inr i) (.inr j) = A j i := by rfl
 
@@ -668,10 +678,13 @@ theorem whitemanArray_def [Neg R] (S : Matrix n n R) :
 
 @[simp, grind =] theorem whitemanArray_apply_inl_inl [Neg R] (S : Matrix n n R) (i j : n) :
     whitemanArray S (.inl i) (.inl j) = S i j := by rfl
+
 @[simp, grind =] theorem whitemanArray_apply_inl_inr [Neg R] (S : Matrix n n R) (i j : n) :
     whitemanArray S (.inl i) (.inr j) = S i j := by rfl
+
 @[simp, grind =] theorem whitemanArray_apply_inr_inl [Neg R] (S : Matrix n n R) (i j : n) :
     whitemanArray S (.inr i) (.inl j) = -S i j := by rfl
+
 @[simp, grind =] theorem whitemanArray_apply_inr_inr [Neg R] (S : Matrix n n R) (i j : n) :
     whitemanArray S (.inr i) (.inr j) = S i j := by rfl
 

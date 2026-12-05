@@ -47,61 +47,77 @@ section TensorLagrange2D
 /-- Physical tensor-product Lagrange node `(localNode k ax bx s, localNode k ay by_ t)`. -/
 noncomputable def rectNode (k : ℕ) (ax bx ay by_ : ℝ) (s t : Fin (k + 1)) : ℝ × ℝ :=
   (localNode k ax bx s, localNode k ay by_ t)
+
 theorem rectNode_def (k : ℕ) (ax bx ay by_ : ℝ) (s t : Fin (k + 1)) :
     rectNode k ax bx ay by_ s t = (localNode k ax bx s, localNode k ay by_ t) := rfl
+
 /-- Tensor-product degree-$k$ Lagrange basis function on `[ax, bx] × [ay, by_]`. -/
 noncomputable def rectBasis (k : ℕ) (ax bx ay by_ : ℝ) (s t : Fin (k + 1)) (p : ℝ × ℝ) : ℝ :=
   scaledBasis k ax bx s p.1 * scaledBasis k ay by_ t p.2
+
 theorem rectBasis_def (k : ℕ) (ax bx ay by_ : ℝ) (s t : Fin (k + 1)) (p : ℝ × ℝ) :
     rectBasis k ax bx ay by_ s t p =
       scaledBasis k ax bx s p.1 * scaledBasis k ay by_ t p.2 := rfl
+
 /-- Two-dimensional $\mathcal{Q}_k$ nodal Lagrange interpolant on `[ax, bx] × [ay, by_]`. -/
 noncomputable def lagrangeInterp2D (k : ℕ) (ax bx ay by_ : ℝ) (v : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   ∑ s : Fin (k + 1), ∑ t : Fin (k + 1),
     v (rectNode k ax bx ay by_ s t) * rectBasis k ax bx ay by_ s t p
+
 theorem lagrangeInterp2D_def (k : ℕ) (ax bx ay by_ : ℝ) (v : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     lagrangeInterp2D k ax bx ay by_ v p = ∑ s : Fin (k + 1), ∑ t : Fin (k + 1),
       v (rectNode k ax bx ay by_ s t) * rectBasis k ax bx ay by_ s t p := rfl
+
 /-- Evaluation of a bivariate polynomial `∑ m, ∑ n, c m n * x ^ m * y ^ n`. -/
 def evalBivariatePoly {k : ℕ} (c : Fin (k + 1) → Fin (k + 1) → ℝ) (p : ℝ × ℝ) : ℝ :=
   ∑ m : Fin (k + 1), ∑ n : Fin (k + 1), c m n * p.1 ^ (m : ℕ) * p.2 ^ (n : ℕ)
+
 theorem evalBivariatePoly_def {k : ℕ} (c : Fin (k + 1) → Fin (k + 1) → ℝ) (p : ℝ × ℝ) :
     evalBivariatePoly c p =
       ∑ m : Fin (k + 1), ∑ n : Fin (k + 1), c m n * p.1 ^ (m : ℕ) * p.2 ^ (n : ℕ) := rfl
+
 /-- Membership of `v` in $\mathcal{Q}_k$ restricted to `s`. -/
 def IsQkOn (k : ℕ) (s : Set (ℝ × ℝ)) (v : ℝ × ℝ → ℝ) : Prop :=
   ∃ c : Fin (k + 1) → Fin (k + 1) → ℝ, ∀ p ∈ s, v p = evalBivariatePoly c p
+
 theorem isQkOn_def (k : ℕ) (s : Set (ℝ × ℝ)) (v : ℝ × ℝ → ℝ) :
     IsQkOn k s v ↔ ∃ c : Fin (k + 1) → Fin (k + 1) → ℝ, ∀ p ∈ s, v p = evalBivariatePoly c p :=
   Iff.rfl
+
 @[simp, grind =] theorem isQkOn_iff {k : ℕ} {s : Set (ℝ × ℝ)} {v : ℝ × ℝ → ℝ} :
     IsQkOn k s v ↔ ∃ c : Fin (k + 1) → Fin (k + 1) → ℝ, ∀ p ∈ s, v p = evalBivariatePoly c p :=
   Iff.rfl
 
 @[simp, grind =] theorem rectNode_swap (k : ℕ) (ax bx ay by_ : ℝ) (s t : Fin (k + 1)) :
     (rectNode k ax bx ay by_ s t).swap = rectNode k ay by_ ax bx t s := rfl
+
 @[simp, grind =] theorem rectBasis_comp_swap (k : ℕ) (ax bx ay by_ : ℝ) (s t : Fin (k + 1))
     (p : ℝ × ℝ) : rectBasis k ax bx ay by_ s t p.swap = rectBasis k ay by_ ax bx t s p := by
   simp [rectBasis_def, mul_comm]
+
 theorem sum_rectBasis_eq_one (k : ℕ) (ax bx ay by_ : ℝ) (p : ℝ × ℝ) :
     ∑ s : Fin (k + 1), ∑ t : Fin (k + 1), rectBasis k ax bx ay by_ s t p = 1 := by
   simp only [rectBasis_def, ← Finset.mul_sum, sum_scaledBasis_eq_one, mul_one]
+
 /-- Smoothness (`ContDiff ℝ n`) of `rectBasis k ax bx ay by_ s t`. -/
 theorem contDiff_rectBasis {n : WithTop ℕ∞} (k : ℕ) (ax bx ay by_ : ℝ) (s t : Fin (k + 1)) :
     ContDiff ℝ n (rectBasis k ax bx ay by_ s t) :=
   ((contDiff_scaledBasis k ax bx s).comp contDiff_fst).mul
     ((contDiff_scaledBasis k ay by_ t).comp contDiff_snd)
+
 /-- Smoothness (`ContDiff ℝ n`) of `lagrangeInterp2D k ax bx ay by_ v`. -/
 theorem contDiff_lagrangeInterp2D {n : WithTop ℕ∞} (k : ℕ) (ax bx ay by_ : ℝ) (v : ℝ × ℝ → ℝ) :
     ContDiff ℝ n (lagrangeInterp2D k ax bx ay by_ v) :=
   ContDiff.sum fun s _ ↦ ContDiff.sum fun t _ ↦
     contDiff_const.mul (contDiff_rectBasis k ax bx ay by_ s t)
+
 @[simp, grind =] theorem partialDerivX_rectBasis (k : ℕ) (ax bx ay by_ : ℝ)
     (s t : Fin (k + 1)) (p : ℝ × ℝ) : partialDerivX (rectBasis k ax bx ay by_ s t) p =
       deriv (scaledBasis k ax bx s) p.1 * scaledBasis k ay by_ t p.2 := by
   rw [partialDerivX_def]
   change deriv (fun x ↦ scaledBasis k ax bx s x * scaledBasis k ay by_ t p.2) p.1 = _
   rw [deriv_mul_const_field]
+
 @[simp, grind =] theorem partialDerivY_rectBasis (k : ℕ) (ax bx ay by_ : ℝ)
     (s t : Fin (k + 1)) (p : ℝ × ℝ) : partialDerivY (rectBasis k ax bx ay by_ s t) p =
       scaledBasis k ax bx s p.1 * deriv (scaledBasis k ay by_ t) p.2 := by
@@ -114,16 +130,19 @@ theorem lagrangeInterp2D_add (k : ℕ) (ax bx ay by_ : ℝ) (u v : ℝ × ℝ �
     lagrangeInterp2D k ax bx ay by_ (fun q ↦ u q + v q) p =
       lagrangeInterp2D k ax bx ay by_ u p + lagrangeInterp2D k ax bx ay by_ v p := by
   simp only [lagrangeInterp2D_def, add_mul, Finset.sum_add_distrib]
+
 /-- Subtraction linearity of `lagrangeInterp2D` in the interpolated function. -/
 theorem lagrangeInterp2D_sub (k : ℕ) (ax bx ay by_ : ℝ) (u v : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     lagrangeInterp2D k ax bx ay by_ (fun q ↦ u q - v q) p =
       lagrangeInterp2D k ax bx ay by_ u p - lagrangeInterp2D k ax bx ay by_ v p := by
   simp only [lagrangeInterp2D_def, sub_mul, Finset.sum_sub_distrib]
+
 /-- Scalar homogeneity of `lagrangeInterp2D` in the interpolated function. -/
 theorem lagrangeInterp2D_const_mul (k : ℕ) (ax bx ay by_ c : ℝ) (v : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     lagrangeInterp2D k ax bx ay by_ (fun q ↦ c * v q) p =
       c * lagrangeInterp2D k ax bx ay by_ v p := by
   simp only [lagrangeInterp2D_def, mul_assoc, ← Finset.mul_sum]
+
 /-- `lagrangeInterp2D` reproduces constant functions identically on `ℝ × ℝ`. -/
 @[simp] theorem lagrangeInterp2D_const (k : ℕ) (ax bx ay by_ c : ℝ) (p : ℝ × ℝ) :
     lagrangeInterp2D k ax bx ay by_ (fun _ ↦ c) p = c := by
@@ -131,15 +150,18 @@ theorem lagrangeInterp2D_const_mul (k : ℕ) (ax bx ay by_ c : ℝ) (v : ℝ × 
   have h1 : ∀ s : Fin (k + 1), (∑ t : Fin (k + 1), c * rectBasis k ax bx ay by_ s t p) =
       c * ∑ t : Fin (k + 1), rectBasis k ax bx ay by_ s t p := fun s ↦ by rw [Finset.mul_sum]
   simp_rw [h1]; rw [← Finset.mul_sum, sum_rectBasis_eq_one, mul_one]
+
 /-- `lagrangeInterp2D` maps the zero function to `0`. -/
 theorem lagrangeInterp2D_zero (k : ℕ) (ax bx ay by_ : ℝ) (p : ℝ × ℝ) :
     lagrangeInterp2D k ax bx ay by_ (fun _ ↦ 0) p = 0 := lagrangeInterp2D_const k ax bx ay by_ 0 p
+
 @[simp, grind =] theorem lagrangeInterp2D_comp_swap (k : ℕ) (ax bx ay by_ : ℝ)
     (v : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : lagrangeInterp2D k ax bx ay by_ (v ∘ Prod.swap) p =
       lagrangeInterp2D k ay by_ ax bx v p.swap := by
   rw [lagrangeInterp2D_def, lagrangeInterp2D_def, Finset.sum_comm]
   exact Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun s _ ↦ by
     rw [Function.comp_apply, rectNode_swap, rectBasis_comp_swap]
+
 /-- Factorization of `lagrangeInterp2D` on separable products `q ↦ f q.1 * g q.2`. -/
 theorem lagrangeInterp2D_mul_prod (k : ℕ) (ax bx ay by_ : ℝ) (f g : ℝ → ℝ) (p : ℝ × ℝ) :
     lagrangeInterp2D k ax bx ay by_ (fun q ↦ f q.1 * g q.2) p =
@@ -147,6 +169,7 @@ theorem lagrangeInterp2D_mul_prod (k : ℕ) (ax bx ay by_ : ℝ) (f g : ℝ → 
   simp only [lagrangeInterp2D_def, lagrangeInterp1D_def, rectNode_def, rectBasis_def]
   rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun s _ ↦ ?_
   rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun t _ ↦ by ring
+
 /-- Iterated 1D factorization: outer `x`-interpolation of inner `y`-interpolation. -/
 theorem lagrangeInterp2D_eq_iterated (k : ℕ) (ax bx ay by_ : ℝ) (v : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     lagrangeInterp2D k ax bx ay by_ v p = lagrangeInterp1D k ax bx
@@ -154,6 +177,7 @@ theorem lagrangeInterp2D_eq_iterated (k : ℕ) (ax bx ay by_ : ℝ) (v : ℝ × 
   simp only [lagrangeInterp2D_def, lagrangeInterp1D_def, rectNode_def, rectBasis_def,
     Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Iterated 1D factorization: outer `y`-interpolation of inner `x`-interpolation. -/
 theorem lagrangeInterp2D_eq_iterated_swap (k : ℕ) (ax bx ay by_ : ℝ) (v : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     lagrangeInterp2D k ax bx ay by_ v p = lagrangeInterp1D k ay by_
@@ -167,6 +191,7 @@ theorem rectNode_mem_rectSet (k : ℕ) {ax bx ay by_ : ℝ} (hx : ax ≤ bx) (hy
     (s t : Fin (k + 1)) : rectNode k ax bx ay by_ s t ∈ rectSet ax bx ay by_ := by
   have hs := localNode_mem_Icc k hx s; have ht := localNode_mem_Icc k hy t
   rw [rectNode_def, mem_rectSet_iff]; exact ⟨hs.1, hs.2, ht.1, ht.2⟩
+
 @[simp, grind =] theorem rectBasis_eval_rectNode (k : ℕ) {ax bx ay by_ : ℝ} (hx : ax ≠ bx)
     (hy : ay ≠ by_) (s t s' t' : Fin (k + 1)) :
     rectBasis k ax bx ay by_ s t (rectNode k ax bx ay by_ s' t') =
@@ -174,12 +199,14 @@ theorem rectNode_mem_rectSet (k : ℕ) {ax bx ay by_ : ℝ} (hx : ax ≤ bx) (hy
   rw [rectBasis_def, rectNode_def, scaledBasis_eval_localNode k hx,
     scaledBasis_eval_localNode k hy]
   split_ifs with h1 h2 h2 <;> simp_all
+
 @[simp, grind =] theorem lagrangeInterp2D_eval_rectNode (k : ℕ) {ax bx ay by_ : ℝ}
     (hx : ax ≠ bx) (hy : ay ≠ by_) (v : ℝ × ℝ → ℝ) (s t : Fin (k + 1)) :
     lagrangeInterp2D k ax bx ay by_ v (rectNode k ax bx ay by_ s t) =
       v (rectNode k ax bx ay by_ s t) := by
   rw [lagrangeInterp2D_eq_iterated, rectNode_def,
     lagrangeInterp1D_eval_localNode k hx _ s, lagrangeInterp1D_eval_localNode k hy _ t]
+
 /-- Congruence of `lagrangeInterp2D` when two functions agree on `rectSet ax bx ay by_`. -/
 theorem lagrangeInterp2D_congr (k : ℕ) {ax bx ay by_ : ℝ} (hx : ax ≤ bx) (hy : ay ≤ by_)
     {u v : ℝ × ℝ → ℝ} (hEq : Set.EqOn u v (rectSet ax bx ay by_)) (p : ℝ × ℝ) :
@@ -267,32 +294,39 @@ theorem isQkOn_lagrangeInterp2D (k : ℕ) (ax bx ay by_ : ℝ) (v : ℝ × ℝ �
 section IsQkOnClosure
 theorem isQkOn_zero (k : ℕ) (s : Set (ℝ × ℝ)) : IsQkOn k s 0 :=
   ⟨0, fun p _ ↦ by simp [evalBivariatePoly_def]⟩
+
 theorem isQkOn_add {k : ℕ} {s : Set (ℝ × ℝ)} {u v : ℝ × ℝ → ℝ}
     (hu : IsQkOn k s u) (hv : IsQkOn k s v) : IsQkOn k s (u + v) := by
   rcases hu with ⟨c₁, hc₁⟩; rcases hv with ⟨c₂, hc₂⟩
   exact ⟨fun m n ↦ c₁ m n + c₂ m n, fun p hp ↦ by
     simp only [Pi.add_apply, hc₁ p hp, hc₂ p hp, evalBivariatePoly_def, add_mul,
       Finset.sum_add_distrib]⟩
+
 theorem isQkOn_sub {k : ℕ} {s : Set (ℝ × ℝ)} {u v : ℝ × ℝ → ℝ}
     (hu : IsQkOn k s u) (hv : IsQkOn k s v) : IsQkOn k s (u - v) := by
   rcases hu with ⟨c₁, hc₁⟩; rcases hv with ⟨c₂, hc₂⟩
   exact ⟨fun m n ↦ c₁ m n - c₂ m n, fun p hp ↦ by
     simp only [Pi.sub_apply, hc₁ p hp, hc₂ p hp, evalBivariatePoly_def, sub_mul,
       Finset.sum_sub_distrib]⟩
+
 theorem isQkOn_neg {k : ℕ} {s : Set (ℝ × ℝ)} {u : ℝ × ℝ → ℝ} (hu : IsQkOn k s u) :
     IsQkOn k s (-u) := by
   rcases hu with ⟨c, hc⟩; exact ⟨fun m n ↦ -c m n, fun p hp ↦ by
     simp only [Pi.neg_apply, hc p hp, evalBivariatePoly_def, neg_mul, Finset.sum_neg_distrib]⟩
+
 theorem isQkOn_const_mul {k : ℕ} {s : Set (ℝ × ℝ)} (a : ℝ) {u : ℝ × ℝ → ℝ}
     (hu : IsQkOn k s u) : IsQkOn k s (fun p ↦ a * u p) := by
   rcases hu with ⟨c, hc⟩; exact ⟨fun m n ↦ a * c m n, fun p hp ↦ by
     simp only [hc p hp, evalBivariatePoly_def, mul_assoc, ← Finset.mul_sum]⟩
+
 theorem isQkOn_mono {k : ℕ} {s t : Set (ℝ × ℝ)} (hst : s ⊆ t) {u : ℝ × ℝ → ℝ}
     (hu : IsQkOn k t u) : IsQkOn k s u := by
   rcases hu with ⟨c, hc⟩; exact ⟨c, fun p hp ↦ hc p (hst hp)⟩
+
 theorem isQkOn_congr {k : ℕ} {s : Set (ℝ × ℝ)} {u v : ℝ × ℝ → ℝ}
     (huv : Set.EqOn u v s) (hu : IsQkOn k s u) : IsQkOn k s v := by
   rcases hu with ⟨c, hc⟩; exact ⟨c, fun p hp ↦ (huv hp).symm.trans (hc p hp)⟩
+
 theorem isQkOn_comp_swap {k : ℕ} {s : Set (ℝ × ℝ)} {u : ℝ × ℝ → ℝ} (hu : IsQkOn k s u) :
     IsQkOn k (Prod.swap ⁻¹' s) (u ∘ Prod.swap) := by
   rcases hu with ⟨c, hc⟩; refine ⟨fun m n ↦ c n m, fun p hp ↦ ?_⟩
@@ -363,8 +397,10 @@ section StabilityAndInverse2D
 /-- Explicit positive $k$-only constant in the 2D directional $C^1$ derivative stability bound. -/
 noncomputable def c1Deriv2DConst (k : ℕ) : ℝ :=
   (k + 1 : ℝ) ^ 2 * refBasisLinfConst k * refBasisDerivLinfConst k
+
 theorem c1Deriv2DConst_def (k : ℕ) :
     c1Deriv2DConst k = (k + 1 : ℝ) ^ 2 * refBasisLinfConst k * refBasisDerivLinfConst k := rfl
+
 theorem c1Deriv2DConst_pos (k : ℕ) : 0 < c1Deriv2DConst k := by
   rw [c1Deriv2DConst_def]; have h1 := refBasisLinfConst_pos k
   have h2 := refBasisDerivLinfConst_pos k; positivity
@@ -664,9 +700,11 @@ section ApelError2D
 noncomputable def apelL2Const (k : ℕ) : ℝ :=
   max (2 * lagrangeL2Const1D k)
     (4 * (k + 1 : ℝ) ^ 2 * (refBasisLinfConst k) ^ 2 * lagrangeL2Const1D k)
+
 theorem apelL2Const_def (k : ℕ) :
     apelL2Const k = max (2 * lagrangeL2Const1D k)
       (4 * (k + 1 : ℝ) ^ 2 * (refBasisLinfConst k) ^ 2 * lagrangeL2Const1D k) := rfl
+
 theorem apelL2Const_pos (k : ℕ) : 0 < apelL2Const k := by
   rw [apelL2Const_def]; have h1 := lagrangeL2Const1D_pos k; exact lt_max_of_lt_left (by positivity)
 
@@ -674,9 +712,11 @@ theorem apelL2Const_pos (k : ℕ) : 0 < apelL2Const k := by
 noncomputable def apelH1Const (k : ℕ) : ℝ :=
   max (2 * lagrangeH1Const1D k)
     (2 * (k + 1 : ℝ) ^ 2 * (refBasisDerivLinfConst k) ^ 2 * lagrangeL2Const1D k)
+
 theorem apelH1Const_def (k : ℕ) :
     apelH1Const k = max (2 * lagrangeH1Const1D k)
       (2 * (k + 1 : ℝ) ^ 2 * (refBasisDerivLinfConst k) ^ 2 * lagrangeL2Const1D k) := rfl
+
 theorem apelH1Const_pos (k : ℕ) : 0 < apelH1Const k := by
   rw [apelH1Const_def]; have h1 := lagrangeH1Const1D_pos k; exact lt_max_of_lt_left (by positivity)
 

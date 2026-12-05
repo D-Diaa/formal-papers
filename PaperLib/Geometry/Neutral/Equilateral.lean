@@ -36,6 +36,7 @@ section Helpers
 variable {P : Type*} {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → P → ℝ}
 
 private abbrev mltL (L : Set (Set P)) (a b : P) := mem_lineThrough_left L a b
+
 private abbrev mltR (L : Set (Set P)) (a b : P) := mem_lineThrough_right L a b
 
 private lemma mem_lt_mid (hL : IsIncidenceGeometry L) {a b c : P} (h : MetricBetween L d a b c) :

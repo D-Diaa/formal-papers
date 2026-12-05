@@ -381,44 +381,60 @@ variable {ρ : Rep R L V} {Φ : L [⋀^Fin 3]→ₗ[R] V}
 
 /-- Zero element `(0, 0)` of `TwistedSemidirect R L V ρ Φ`. -/
 instance instZero : Zero (TwistedSemidirect R L V ρ Φ) := ⟨⟨0, 0⟩⟩
+
 /-- Componentwise addition on `TwistedSemidirect R L V ρ Φ`. -/
 instance instAdd : Add (TwistedSemidirect R L V ρ Φ) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 /-- Componentwise negation on `TwistedSemidirect R L V ρ Φ`. -/
 instance instNeg : Neg (TwistedSemidirect R L V ρ Φ) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 /-- Componentwise subtraction on `TwistedSemidirect R L V ρ Φ`. -/
 instance instSub : Sub (TwistedSemidirect R L V ρ Φ) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 /-- Componentwise `ℕ`-scalar multiplication on `TwistedSemidirect R L V ρ Φ`. -/
 instance instSMulNat : SMul ℕ (TwistedSemidirect R L V ρ Φ) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
+
 /-- Componentwise `ℤ`-scalar multiplication on `TwistedSemidirect R L V ρ Φ`. -/
 instance instSMulInt : SMul ℤ (TwistedSemidirect R L V ρ Φ) := ⟨fun k x ↦ ⟨k • x.fst, k • x.snd⟩⟩
+
 /-- Componentwise `R`-scalar multiplication on `TwistedSemidirect R L V ρ Φ`. -/
 instance instSMul : SMul R (TwistedSemidirect R L V ρ Φ) := ⟨fun r x ↦ ⟨r • x.fst, r • x.snd⟩⟩
+
 /-- Default `Inhabited` instance on `TwistedSemidirect R L V ρ Φ`. -/
 instance instInhabited : Inhabited (TwistedSemidirect R L V ρ Φ) := ⟨0⟩
 
 /-- First projection of `0` in `TwistedSemidirect`. -/
 @[simp] theorem zero_fst : (0 : TwistedSemidirect R L V ρ Φ).fst = 0 := rfl
+
 /-- Second projection of `0` in `TwistedSemidirect`. -/
 @[simp] theorem zero_snd : (0 : TwistedSemidirect R L V ρ Φ).snd = 0 := rfl
+
 /-- First projection of addition in `TwistedSemidirect`. -/
 @[simp] theorem add_fst (x y : TwistedSemidirect R L V ρ Φ) :
     (x + y).fst = x.fst + y.fst := rfl
+
 /-- Second projection of addition in `TwistedSemidirect`. -/
 @[simp] theorem add_snd (x y : TwistedSemidirect R L V ρ Φ) :
     (x + y).snd = x.snd + y.snd := rfl
+
 /-- First projection of negation in `TwistedSemidirect`. -/
 @[simp] theorem neg_fst (x : TwistedSemidirect R L V ρ Φ) : (-x).fst = -x.fst := rfl
+
 /-- Second projection of negation in `TwistedSemidirect`. -/
 @[simp] theorem neg_snd (x : TwistedSemidirect R L V ρ Φ) : (-x).snd = -x.snd := rfl
+
 /-- First projection of subtraction in `TwistedSemidirect`. -/
 @[simp] theorem sub_fst (x y : TwistedSemidirect R L V ρ Φ) :
     (x - y).fst = x.fst - y.fst := rfl
+
 /-- Second projection of subtraction in `TwistedSemidirect`. -/
 @[simp] theorem sub_snd (x y : TwistedSemidirect R L V ρ Φ) :
     (x - y).snd = x.snd - y.snd := rfl
+
 /-- First projection of scalar multiplication in `TwistedSemidirect`. -/
 @[simp] theorem smul_fst (r : R) (x : TwistedSemidirect R L V ρ Φ) :
     (r • x).fst = r • x.fst := rfl
+
 /-- Second projection of scalar multiplication in `TwistedSemidirect`. -/
 @[simp] theorem smul_snd (r : R) (x : TwistedSemidirect R L V ρ Φ) :
     (r • x).snd = r • x.snd := rfl
@@ -605,6 +621,7 @@ for the untwisted semidirect product (`Φ = 0`). -/
 
 /-- First projection of `TwistedSemidirect.inlHom`. -/
 @[simp] theorem inlHom_fst (x : L) : (inlHom x : TwistedSemidirect R L V ρ 0).fst = x := rfl
+
 /-- Second projection of `TwistedSemidirect.inlHom`. -/
 @[simp] theorem inlHom_snd (x : L) : (inlHom x : TwistedSemidirect R L V ρ 0).snd = 0 := rfl
 

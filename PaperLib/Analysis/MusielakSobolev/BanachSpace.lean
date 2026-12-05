@@ -57,6 +57,7 @@ namespace MeasureTheory
 private lemma genMono {X : Type*} [MeasurableSpace X] {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ)
     (x : X) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) : Φ x a ≤ Φ x b :=
   (hΦ.isNFunction x).strictMonoOn_Ici.monotoneOn ha (ha.trans hab) hab
+
 private lemma genOfRealMono {X : Type*} [MeasurableSpace X] {Φ : X → ℝ → ℝ}
     (hΦ : IsGenNFunction Φ) (x : X) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     ENNReal.ofReal (Φ x a) ≤ ENNReal.ofReal (Φ x b) :=
@@ -70,53 +71,71 @@ variable {X 𝕜 E E₁ E₂ : Type*} [MeasurableSpace X] [SeminormedAddCommGrou
 /-- The extended *Musielak modular* `ρ_Φ(f; μ) = ∫⁻ x, ENNReal.ofReal (Φ x ‖f x‖) ∂μ`. -/
 def genMusielakModular (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) : ℝ≥0∞ :=
   ∫⁻ x, ENNReal.ofReal (Φ x ‖f x‖) ∂μ
+
 theorem genMusielakModular_def (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) :
     genMusielakModular Φ f μ = ∫⁻ x, ENNReal.ofReal (Φ x ‖f x‖) ∂μ := rfl
+
 @[simp, grind =] theorem genMusielakModular_zero_of_map_zero {Φ : X → ℝ → ℝ} (hΦ0 : ∀ x, Φ x 0 = 0)
     (μ : Measure X) : genMusielakModular Φ (0 : X → E) μ = 0 := by
   simp [genMusielakModular_def, hΦ0]
+
 theorem genMusielakModular_zero {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ) (μ : Measure X) :
     genMusielakModular Φ (0 : X → E) μ = 0 :=
   genMusielakModular_zero_of_map_zero (fun x ↦ (hΦ.isNFunction x).map_zero) μ
+
 @[simp] theorem genMusielakModular_zero_measure (Φ : X → ℝ → ℝ) (f : X → E) :
     genMusielakModular Φ f (0 : Measure X) = 0 := by simp [genMusielakModular_def]
+
 @[simp] theorem genMusielakModular_neg (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) :
     genMusielakModular Φ (-f) μ = genMusielakModular Φ f μ := by simp [genMusielakModular_def]
+
 theorem genMusielakModular_congr_norm_ae {Φ : X → ℝ → ℝ} {f : X → E₁} {g : X → E₂} {μ : Measure X}
     (hfg : ∀ᵐ x ∂μ, ‖f x‖ = ‖g x‖) : genMusielakModular Φ f μ = genMusielakModular Φ g μ :=
   lintegral_congr_ae (hfg.mono fun _ hx ↦ by dsimp only; rw [hx])
+
 theorem genMusielakModular_congr_ae {Φ : X → ℝ → ℝ} {f g : X → E} {μ : Measure X}
     (hfg : f =ᵐ[μ] g) : genMusielakModular Φ f μ = genMusielakModular Φ g μ :=
   genMusielakModular_congr_norm_ae (hfg.mono fun _ hx ↦ by rw [hx])
+
 theorem genMusielakModular_mono_ae {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ) {f : X → E₁} {g : X → E₂}
     {μ : Measure X} (hfg : ∀ᵐ x ∂μ, ‖f x‖ ≤ ‖g x‖) :
     genMusielakModular Φ f μ ≤ genMusielakModular Φ g μ :=
   lintegral_mono_ae (hfg.mono fun x hx ↦ genOfRealMono hΦ x (norm_nonneg _) hx)
+
 /-- The real-valued Bochner *Musielak modular integral* `J_Φ(f; μ) = ∫ x, Φ x ‖f x‖ ∂μ`. -/
 def musielakIntegral (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) : ℝ := ∫ x, Φ x ‖f x‖ ∂μ
+
 theorem musielakIntegral_def (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) :
     musielakIntegral Φ f μ = ∫ x, Φ x ‖f x‖ ∂μ := rfl
+
 theorem musielakIntegral_nonneg {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ) (f : X → E)
     (μ : Measure X) : 0 ≤ musielakIntegral Φ f μ :=
   integral_nonneg fun x ↦ (hΦ.isNFunction x).nonneg _
+
 @[simp] theorem musielakIntegral_neg (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) :
     musielakIntegral Φ (-f) μ = musielakIntegral Φ f μ := by simp [musielakIntegral_def]
+
 theorem musielakIntegral_congr_norm_ae {Φ : X → ℝ → ℝ} {f : X → E₁} {g : X → E₂} {μ : Measure X}
     (hfg : ∀ᵐ x ∂μ, ‖f x‖ = ‖g x‖) : musielakIntegral Φ f μ = musielakIntegral Φ g μ :=
   integral_congr_ae (hfg.mono fun _ hx ↦ by dsimp only; rw [hx])
+
 theorem musielakIntegral_congr_ae {Φ : X → ℝ → ℝ} {f g : X → E} {μ : Measure X}
     (hfg : f =ᵐ[μ] g) : musielakIntegral Φ f μ = musielakIntegral Φ g μ :=
   musielakIntegral_congr_norm_ae (hfg.mono fun _ hx ↦ by rw [hx])
+
 theorem ofReal_musielakIntegral_eq_genMusielakModular {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ)
     {f : X → E} {μ : Measure X} (hf : Integrable (fun x ↦ Φ x ‖f x‖) μ) :
     ENNReal.ofReal (musielakIntegral Φ f μ) = genMusielakModular Φ f μ :=
   ofReal_integral_eq_lintegral_ofReal hf (Eventually.of_forall fun x ↦ (hΦ.isNFunction x).nonneg _)
+
 /-- The extended *Musielak Luxemburg seminorm*. -/
 def eMusielakLuxemburgNorm (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) : ℝ≥0∞ :=
   ⨅ (r : ℝ≥0) (_ : 0 < r) (_ : ∫⁻ x, ENNReal.ofReal (Φ x (‖f x‖ / (r : ℝ))) ∂μ ≤ 1), (r : ℝ≥0∞)
+
 theorem eMusielakLuxemburgNorm_def (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) :
     eMusielakLuxemburgNorm Φ f μ = ⨅ (r : ℝ≥0) (_ : 0 < r)
       (_ : ∫⁻ x, ENNReal.ofReal (Φ x (‖f x‖ / (r : ℝ))) ∂μ ≤ 1), (r : ℝ≥0∞) := rfl
+
 theorem eMusielakLuxemburgNorm_eq_iInf_smul [NormedSpace ℝ E] (Φ : X → ℝ → ℝ) (f : X → E)
     (μ : Measure X) : eMusielakLuxemburgNorm Φ f μ = ⨅ (r : ℝ≥0) (_ : 0 < r)
       (_ : genMusielakModular Φ (fun x ↦ (r : ℝ)⁻¹ • f x) μ ≤ 1), (r : ℝ≥0∞) := by
@@ -124,28 +143,36 @@ theorem eMusielakLuxemburgNorm_eq_iInf_smul [NormedSpace ℝ E] (Φ : X → ℝ 
   rw [show (∫⁻ x, ENNReal.ofReal (Φ x (‖f x‖ / (r : ℝ))) ∂μ) =
     genMusielakModular Φ (fun x ↦ (r : ℝ)⁻¹ • f x) μ from lintegral_congr fun x ↦ by
       rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 r.coe_nonneg), inv_mul_eq_div]]
+
 /-- The real-valued *Musielak Luxemburg norm* `(eMusielakLuxemburgNorm Φ f μ).toReal`. -/
 def musielakLuxemburgNorm (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) : ℝ :=
   (eMusielakLuxemburgNorm Φ f μ).toReal
+
 theorem musielakLuxemburgNorm_def (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) :
     musielakLuxemburgNorm Φ f μ = (eMusielakLuxemburgNorm Φ f μ).toReal := rfl
+
 theorem musielakLuxemburgNorm_nonneg (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) :
     0 ≤ musielakLuxemburgNorm Φ f μ := ENNReal.toReal_nonneg
+
 @[simp, grind =] theorem eMusielakLuxemburgNorm_zero_of_map_zero {Φ : X → ℝ → ℝ}
     (hΦ0 : ∀ x, Φ x 0 = 0) (μ : Measure X) : eMusielakLuxemburgNorm Φ (0 : X → E) μ = 0 :=
   nonpos_iff_eq_zero.1 <| ENNReal.le_of_forall_pos_le_add fun r hr _ ↦ by
     rw [zero_add, eMusielakLuxemburgNorm_def]
     exact iInf₂_le_of_le r hr (iInf_le _ (by simp [hΦ0]))
+
 theorem eMusielakLuxemburgNorm_zero {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ) (μ : Measure X) :
     eMusielakLuxemburgNorm Φ (0 : X → E) μ = 0 :=
   eMusielakLuxemburgNorm_zero_of_map_zero (fun x ↦ (hΦ.isNFunction x).map_zero) μ
+
 @[simp] theorem eMusielakLuxemburgNorm_zero_measure (Φ : X → ℝ → ℝ) (f : X → E) :
     eMusielakLuxemburgNorm Φ f (0 : Measure X) = 0 :=
   nonpos_iff_eq_zero.1 <| ENNReal.le_of_forall_pos_le_add fun r hr _ ↦ by
     rw [zero_add, eMusielakLuxemburgNorm_def]; exact iInf₂_le_of_le r hr (iInf_le _ (by simp))
+
 @[simp, grind =] theorem eMusielakLuxemburgNorm_neg (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) :
     eMusielakLuxemburgNorm Φ (-f) μ = eMusielakLuxemburgNorm Φ f μ := by
   simp [eMusielakLuxemburgNorm_def]
+
 theorem eMusielakLuxemburgNorm_congr_norm_ae {Φ : X → ℝ → ℝ} {f : X → E₁} {g : X → E₂}
     {μ : Measure X} (hfg : ∀ᵐ x ∂μ, ‖f x‖ = ‖g x‖) :
     eMusielakLuxemburgNorm Φ f μ = eMusielakLuxemburgNorm Φ g μ := by
@@ -153,9 +180,11 @@ theorem eMusielakLuxemburgNorm_congr_norm_ae {Φ : X → ℝ → ℝ} {f : X →
     ∫⁻ x, ENNReal.ofReal (Φ x (‖f x‖ / (r : ℝ))) ∂μ =
       ∫⁻ x, ENNReal.ofReal (Φ x (‖g x‖ / (r : ℝ))) ∂μ from
     lintegral_congr_ae (hfg.mono fun _ hx ↦ by dsimp only; rw [hx])]
+
 theorem eMusielakLuxemburgNorm_congr_ae {Φ : X → ℝ → ℝ} {f g : X → E} {μ : Measure X}
     (hfg : f =ᵐ[μ] g) : eMusielakLuxemburgNorm Φ f μ = eMusielakLuxemburgNorm Φ g μ :=
   eMusielakLuxemburgNorm_congr_norm_ae (hfg.mono fun _ hx ↦ by rw [hx])
+
 theorem eMusielakLuxemburgNorm_mono_ae {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ)
     {f : X → E₁} {g : X → E₂} {μ : Measure X} (hfg : ∀ᵐ x ∂μ, ‖f x‖ ≤ ‖g x‖) :
     eMusielakLuxemburgNorm Φ f μ ≤ eMusielakLuxemburgNorm Φ g μ :=
@@ -377,6 +406,7 @@ theorem eMusielakLuxemburgNorm_lt_top_of_genMusielakModular_lt_top {Φ : X → �
     eMusielakLuxemburgNorm Φ f μ < ∞ :=
   (eMusielakLuxemburgNorm_le_genMusielakModular_add_one hΦ f μ).trans_lt
     (ENNReal.add_lt_top.2 ⟨hmod, ENNReal.one_lt_top⟩)
+
 theorem musielakLuxemburgNorm_add_le {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ)
     {f g : X → E} {μ : Measure X} (hf : AEStronglyMeasurable f μ) (hg : AEStronglyMeasurable g μ)
     (hft : eMusielakLuxemburgNorm Φ f μ < ∞) (hgt : eMusielakLuxemburgNorm Φ g μ < ∞) :
@@ -385,11 +415,13 @@ theorem musielakLuxemburgNorm_add_le {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunct
   simp only [musielakLuxemburgNorm_def]; rw [← ENNReal.toReal_add hft.ne hgt.ne]
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hft.ne, hgt.ne⟩)
     (eMusielakLuxemburgNorm_add_le hΦ hf hg)
+
 theorem musielakLuxemburgNorm_const_smul [NormedField 𝕜] [NormedSpace 𝕜 E]
     {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ) (k : 𝕜) (f : X → E) (μ : Measure X) :
     musielakLuxemburgNorm Φ (k • f) μ = ‖k‖ * musielakLuxemburgNorm Φ f μ := by
   simp only [musielakLuxemburgNorm_def, eMusielakLuxemburgNorm_const_smul hΦ,
     ENNReal.toReal_mul, toReal_eNorm]
+
 theorem musielakLuxemburgNorm_eq_zero_iff_ae_eq_zero {F : Type*} [NormedAddCommGroup F]
     {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ) {f : X → F} {μ : Measure X}
     (hf : AEStronglyMeasurable f μ) (hft : eMusielakLuxemburgNorm Φ f μ < ∞) :
@@ -405,39 +437,50 @@ variable {X 𝕜 E : Type*} [MeasurableSpace X] [SeminormedAddCommGroup E] {Φ :
 /-- Membership in `L^Φ(μ; E)`: `AEStronglyMeasurable f μ ∧ eMusielakLuxemburgNorm Φ f μ < ∞`. -/
 def MemGenMusielakOrlicz (Φ : X → ℝ → ℝ) (f : X → E) (μ : Measure X) : Prop :=
   AEStronglyMeasurable f μ ∧ eMusielakLuxemburgNorm Φ f μ < ∞
+
 @[simp, grind =] theorem memGenMusielakOrlicz_iff {f : X → E} {μ : Measure X} :
     MemGenMusielakOrlicz Φ f μ ↔
       AEStronglyMeasurable f μ ∧ eMusielakLuxemburgNorm Φ f μ < ∞ :=
   Iff.rfl
+
 theorem MemGenMusielakOrlicz.aestronglyMeasurable {f : X → E} {μ : Measure X}
     (hf : MemGenMusielakOrlicz Φ f μ) : AEStronglyMeasurable f μ := hf.1
+
 theorem MemGenMusielakOrlicz.eMusielakLuxemburgNorm_lt_top {f : X → E} {μ : Measure X}
     (hf : MemGenMusielakOrlicz Φ f μ) : eMusielakLuxemburgNorm Φ f μ < ∞ := hf.2
+
 theorem MemGenMusielakOrlicz.congr_ae {f g : X → E} {μ : Measure X}
     (hf : MemGenMusielakOrlicz Φ f μ) (hfg : f =ᵐ[μ] g) : MemGenMusielakOrlicz Φ g μ :=
   ⟨hf.1.congr hfg, (eMusielakLuxemburgNorm_congr_ae hfg.symm).trans_lt hf.2⟩
+
 theorem MemGenMusielakOrlicz.zero (hΦ : IsGenNFunction Φ) (μ : Measure X) :
     MemGenMusielakOrlicz Φ (0 : X → E) μ :=
   ⟨aestronglyMeasurable_zero, by simp [eMusielakLuxemburgNorm_zero hΦ]⟩
+
 theorem MemGenMusielakOrlicz.add (hΦ : IsGenNFunction Φ) {f g : X → E} {μ : Measure X}
     (hf : MemGenMusielakOrlicz Φ f μ) (hg : MemGenMusielakOrlicz Φ g μ) :
     MemGenMusielakOrlicz Φ (f + g) μ :=
   ⟨hf.1.add hg.1,
     (eMusielakLuxemburgNorm_add_le hΦ hf.1 hg.1).trans_lt (ENNReal.add_lt_top.2 ⟨hf.2, hg.2⟩)⟩
+
 theorem MemGenMusielakOrlicz.neg {f : X → E} {μ : Measure X} (hf : MemGenMusielakOrlicz Φ f μ) :
     MemGenMusielakOrlicz Φ (-f) μ := ⟨hf.1.neg, by simpa using hf.2⟩
+
 theorem MemGenMusielakOrlicz.sub (hΦ : IsGenNFunction Φ) {f g : X → E} {μ : Measure X}
     (hf : MemGenMusielakOrlicz Φ f μ) (hg : MemGenMusielakOrlicz Φ g μ) :
     MemGenMusielakOrlicz Φ (f - g) μ := by simpa [sub_eq_add_neg] using hf.add hΦ hg.neg
+
 theorem MemGenMusielakOrlicz.const_smul [NormedField 𝕜] [NormedSpace 𝕜 E] (hΦ : IsGenNFunction Φ)
     {f : X → E} {μ : Measure X} (k : 𝕜) (hf : MemGenMusielakOrlicz Φ f μ) :
     MemGenMusielakOrlicz Φ (k • f) μ :=
   ⟨hf.1.const_smul k,
     (eMusielakLuxemburgNorm_const_smul hΦ k f μ).trans_lt (ENNReal.mul_lt_top eNorm_lt_top hf.2)⟩
+
 theorem MemGenMusielakOrlicz.of_genMusielakModular_lt_top (hΦ : IsGenNFunction Φ) {f : X → E}
     {μ : Measure X} (hf : AEStronglyMeasurable f μ) (hmod : genMusielakModular Φ f μ < ∞) :
     MemGenMusielakOrlicz Φ f μ :=
   ⟨hf, eMusielakLuxemburgNorm_lt_top_of_genMusielakModular_lt_top hΦ hmod⟩
+
 /-- Integrability of `x ↦ Φ x ‖f x‖` implies `MemGenMusielakOrlicz Φ f μ`. -/
 theorem MemGenMusielakOrlicz.of_integrable (hΦ : IsGenNFunction Φ) {f : X → E} {μ : Measure X}
     (hf : AEStronglyMeasurable f μ) (hint : Integrable (fun x ↦ Φ x ‖f x‖) μ) :
@@ -470,6 +513,7 @@ end MemGenMusielakOrlicz
 instance fact_isGenNFunction_genComplement {X : Type*} [MeasurableSpace X]
     (Φ : X → ℝ → ℝ) [hΦ : Fact (IsGenNFunction Φ)] :
     Fact (IsGenNFunction (genComplement Φ)) := ⟨hΦ.out.genComplement⟩
+
 /-- Quotient **Musielak--Orlicz space** of a.e. equivalence classes with finite Luxemburg norm. -/
 def MusielakOrliczSpace {X : Type*} (E : Type*) [MeasurableSpace X] [NormedAddCommGroup E]
     (Φ : X → ℝ → ℝ) [hΦ : Fact (IsGenNFunction Φ)] (μ : Measure X := by volume_tac) :
@@ -498,56 +542,80 @@ namespace MusielakOrliczSpace
 /-- Coercion of an element of `MusielakOrliczSpace E Φ μ` to its `AEEqFun` representative. -/
 instance instCoeFun : CoeFun (MusielakOrliczSpace E Φ μ) (fun _ ↦ X → E) :=
   ⟨fun f ↦ ((f : X →ₘ[μ] E) : X → E)⟩
+
 @[ext high] theorem ext {f g : MusielakOrliczSpace E Φ μ} (h : (f : X → E) =ᵐ[μ] g) : f = g := by
   ext; exact h
+
 @[simp, grind =] theorem mem_iff {f : X →ₘ[μ] E} :
     f ∈ MusielakOrliczSpace E Φ μ ↔ eMusielakLuxemburgNorm Φ f μ < ∞ := Iff.rfl
+
 theorem eMusielakLuxemburgNorm_lt_top (f : MusielakOrliczSpace E Φ μ) :
     eMusielakLuxemburgNorm Φ f μ < ∞ := f.prop
+
 theorem eMusielakLuxemburgNorm_ne_top (f : MusielakOrliczSpace E Φ μ) :
     eMusielakLuxemburgNorm Φ f μ ≠ ∞ := f.prop.ne
+
 @[fun_prop] protected theorem stronglyMeasurable (f : MusielakOrliczSpace E Φ μ) :
     StronglyMeasurable f := f.val.stronglyMeasurable
+
 @[fun_prop] protected theorem aestronglyMeasurable (f : MusielakOrliczSpace E Φ μ) :
     AEStronglyMeasurable f μ := f.val.aestronglyMeasurable
+
 protected theorem memGenMusielakOrlicz (f : MusielakOrliczSpace E Φ μ) :
     MemGenMusielakOrlicz Φ f μ :=
   memGenMusielakOrlicz_iff.2 ⟨MusielakOrliczSpace.aestronglyMeasurable f, f.prop⟩
+
 theorem coeFn_zero : ⇑(0 : MusielakOrliczSpace E Φ μ) =ᵐ[μ] 0 := AEEqFun.coeFn_zero
+
 theorem coeFn_neg (f : MusielakOrliczSpace E Φ μ) : ⇑(-f) =ᵐ[μ] -f := AEEqFun.coeFn_neg _
+
 theorem coeFn_add (f g : MusielakOrliczSpace E Φ μ) : ⇑(f + g) =ᵐ[μ] f + g := AEEqFun.coeFn_add _ _
+
 theorem coeFn_sub (f g : MusielakOrliczSpace E Φ μ) : ⇑(f - g) =ᵐ[μ] f - g := AEEqFun.coeFn_sub _ _
+
 theorem coeFn_finsetSum {ι : Type*} (s : Finset ι) (f : ι → MusielakOrliczSpace E Φ μ) :
     ⇑(∑ i ∈ s, f i) =ᵐ[μ] ∑ i ∈ s, ⇑(f i) := by
   simpa using AEEqFun.coeFn_finsetSum s (fun i ↦ (f i : X →ₘ[μ] E))
+
 theorem coeFn_toMusielakOrliczSpace {f : X → E} (hf : MemGenMusielakOrlicz Φ f μ) :
     ⇑(hf.toMusielakOrliczSpace f) =ᵐ[μ] f := AEEqFun.coeFn_mk f hf.aestronglyMeasurable
+
 theorem toMusielakOrliczSpace_congr {f g : X → E} (hf : MemGenMusielakOrlicz Φ f μ)
     (hg : MemGenMusielakOrlicz Φ g μ) (hfg : f =ᵐ[μ] g) :
     hf.toMusielakOrliczSpace f = hg.toMusielakOrliczSpace g :=
   ext <| (coeFn_toMusielakOrliczSpace hf).trans (hfg.trans (coeFn_toMusielakOrliczSpace hg).symm)
+
 @[simp] theorem toMusielakOrliczSpace_eq_iff {f g : X → E} (hf : MemGenMusielakOrlicz Φ f μ)
     (hg : MemGenMusielakOrlicz Φ g μ) :
     hf.toMusielakOrliczSpace f = hg.toMusielakOrliczSpace g ↔ f =ᵐ[μ] g :=
   ⟨fun h ↦ (coeFn_toMusielakOrliczSpace hf).symm.trans
       ((MusielakOrliczSpace.ext_iff.1 h).trans (coeFn_toMusielakOrliczSpace hg)),
     toMusielakOrliczSpace_congr hf hg⟩
+
 @[simp] theorem toMusielakOrliczSpace_coeFn (f : MusielakOrliczSpace E Φ μ) :
     (MusielakOrliczSpace.memGenMusielakOrlicz f).toMusielakOrliczSpace f = f :=
   ext (coeFn_toMusielakOrliczSpace _)
+
 instance instNorm : Norm (MusielakOrliczSpace E Φ μ) where norm f := musielakLuxemburgNorm Φ f μ
+
 instance instNNNorm : NNNorm (MusielakOrliczSpace E Φ μ) where
   nnNorm f := ⟨‖f‖, musielakLuxemburgNorm_nonneg Φ f μ⟩
+
 instance instDist : Dist (MusielakOrliczSpace E Φ μ) where dist f g := ‖-f + g‖
+
 instance instEDist : EDist (MusielakOrliczSpace E Φ μ) where
   edist f g := eMusielakLuxemburgNorm Φ (-⇑f + ⇑g) μ
+
 theorem norm_def (f : MusielakOrliczSpace E Φ μ) : ‖f‖ = musielakLuxemburgNorm Φ f μ := rfl
+
 @[simp] theorem norm_toMusielakOrliczSpace {f : X → E} (hf : MemGenMusielakOrlicz Φ f μ) :
     ‖hf.toMusielakOrliczSpace f‖ = musielakLuxemburgNorm Φ f μ := by
   rw [norm_def, musielakLuxemburgNorm_def, musielakLuxemburgNorm_def,
     eMusielakLuxemburgNorm_congr_ae (coeFn_toMusielakOrliczSpace hf)]
+
 theorem eq_zero_iff_ae_eq_zero {f : MusielakOrliczSpace E Φ μ} : f = 0 ↔ (f : X → E) =ᵐ[μ] 0 :=
   MusielakOrliczSpace.ext_iff.trans (EventuallyEq.congr_right coeFn_zero)
+
 protected theorem edist_dist (f g : MusielakOrliczSpace E Φ μ) :
     edist f g = .ofReal (dist f g) := by
   change eMusielakLuxemburgNorm Φ (-⇑f + ⇑g) μ = .ofReal (musielakLuxemburgNorm Φ ⇑(-f + g) μ)
@@ -577,10 +645,12 @@ instance instNormedAddCommGroup : NormedAddCommGroup (MusielakOrliczSpace E Φ �
 
 theorem enorm_def (f : MusielakOrliczSpace E Φ μ) : ‖f‖ₑ = eMusielakLuxemburgNorm Φ f μ := by
   rw [← ofReal_norm, norm_def, musielakLuxemburgNorm_def, ENNReal.ofReal_toReal f.prop.ne]
+
 /-- Pointwise a.e. norm domination implies Luxemburg norm domination in `MusielakOrliczSpace`. -/
 theorem norm_le_norm_of_ae_le {f : MusielakOrliczSpace E Φ μ} {g : MusielakOrliczSpace F Φ μ}
     (h : ∀ᵐ x ∂μ, ‖f x‖ ≤ ‖g x‖) : ‖f‖ ≤ ‖g‖ :=
   ENNReal.toReal_mono g.prop.ne (eMusielakLuxemburgNorm_mono_ae hΦ.out h)
+
 /-- `MusielakOrliczSpace E Φ μ` as a `𝕜`-submodule of `X →ₘ[μ] E`. -/
 def musielakSubmoduleAEEqFun (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E] :
     Submodule 𝕜 (X →ₘ[μ] E) :=
@@ -589,10 +659,13 @@ def musielakSubmoduleAEEqFun (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜
       change eMusielakLuxemburgNorm Φ ⇑(k • f) μ < ∞
       rw [eMusielakLuxemburgNorm_congr_ae (AEEqFun.coeFn_smul k f),
         eMusielakLuxemburgNorm_const_smul hΦ.out]; exact ENNReal.mul_lt_top eNorm_lt_top hf }
+
 instance instModule [NormedField 𝕜] [NormedSpace 𝕜 E] : Module 𝕜 (MusielakOrliczSpace E Φ μ) :=
   fast_instance% (musielakSubmoduleAEEqFun (E := E) (Φ := Φ) (μ := μ) 𝕜).module
+
 theorem coeFn_smul [NormedField 𝕜] [NormedSpace 𝕜 E] (k : 𝕜) (f : MusielakOrliczSpace E Φ μ) :
     ⇑(k • f) =ᵐ[μ] k • ⇑f := AEEqFun.coeFn_smul k (f : X →ₘ[μ] E)
+
 /-- `MusielakOrliczSpace E Φ μ` is a normed `𝕜`-vector space for any normed field `𝕜`. -/
 instance instNormedSpace [NormedField 𝕜] [NormedSpace 𝕜 E] :
     NormedSpace 𝕜 (MusielakOrliczSpace E Φ μ) where
@@ -600,6 +673,7 @@ instance instNormedSpace [NormedField 𝕜] [NormedSpace 𝕜 E] :
     rw [norm_def, norm_def, musielakLuxemburgNorm_def,
       eMusielakLuxemburgNorm_congr_ae (coeFn_smul k f), ← musielakLuxemburgNorm_def]
     exact (musielakLuxemburgNorm_const_smul hΦ.out k (⇑f) μ).le
+
 /-- Norm bound by `musielakIntegral Φ u μ + 1` whenever `x ↦ Φ x ‖u x‖` is integrable. -/
 theorem norm_le_musielakIntegral_add_one (u : MusielakOrliczSpace E Φ μ)
     (hu : Integrable (fun x ↦ Φ x ‖u x‖) μ) : ‖u‖ ≤ musielakIntegral Φ u μ + 1 := by
@@ -608,6 +682,7 @@ theorem norm_le_musielakIntegral_add_one (u : MusielakOrliczSpace E Φ μ)
     ← ENNReal.ofReal_add (musielakIntegral_nonneg hΦ.out (⇑u) μ) zero_le_one] at h1
   exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top h1).trans_eq
     (ENNReal.toReal_ofReal (by linarith [musielakIntegral_nonneg hΦ.out (⇑u) μ]))
+
 /-- Constant indicator `c • 1_s` as an element of `MusielakOrliczSpace E Φ μ` when `μ s ≠ ∞`
 and `x ↦ Φ x ‖c‖` is bounded above on `s`. -/
 def indicatorConstOfBdd {s : Set X} (hs : MeasurableSet s) (hμs : μ s ≠ ∞) (c : E)
@@ -616,6 +691,7 @@ def indicatorConstOfBdd {s : Set X} (hs : MeasurableSet s) (hμs : μ s ≠ ∞)
     (let ⟨_, hC⟩ := hbd
      MemGenMusielakOrlicz.of_bdd_support hΦ.out (aestronglyMeasurable_const.indicator hs) hs hμs
        (fun _ hx ↦ by rw [indicator_of_mem hx]) (fun _ hx ↦ indicator_of_notMem hx _) hC)
+
 theorem coeFn_indicatorConstOfBdd {s : Set X} (hs : MeasurableSet s) (hμs : μ s ≠ ∞) (c : E)
     (hbd : ∃ C : ℝ, ∀ x ∈ s, Φ x ‖c‖ ≤ C) :
     ⇑(indicatorConstOfBdd (Φ := Φ) hs hμs c hbd) =ᵐ[μ] s.indicator (fun _ ↦ c) :=
@@ -932,11 +1008,13 @@ private lemma integrable_comp_norm_div_of_scaling {Φ : X → ℝ → ℝ} (hΦ 
     _ < ∞ := by simp [ENNReal.ofReal_lt_top]
   exact (lintegral_ofReal_ne_top_iff_integrable (aestronglyMeasurable_comp_norm_div hΦ hf.1 c)
     (Eventually.of_forall fun x ↦ (hΦ.isNFunction x).nonneg _)).1 hlt.ne
+
 /-- Under uniform scaling, `x ↦ Φ x ‖f x‖` is integrable for `f ∈ MemGenMusielakOrlicz Φ · μ`. -/
 theorem integrable_of_memGenMusielakOrlicz {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ) {ℓ m : ℝ}
     (hsc : HasUniformScalingBoundsOn Set.univ Φ ℓ m) {f : X → E} {μ : Measure X}
     (hf : MemGenMusielakOrlicz Φ f μ) : Integrable (fun x ↦ Φ x ‖f x‖) μ := by
   simpa using integrable_comp_norm_div_of_scaling hΦ hsc hf zero_lt_one
+
 /-- Under uniform scaling bounds, `MemGenMusielakOrlicz` equals `genMusielakModular < ∞`. -/
 theorem memGenMusielakOrlicz_iff_genMusielakModular_lt_top {Φ : X → ℝ → ℝ} (hΦ : IsGenNFunction Φ)
     {ℓ m : ℝ} (hsc : HasUniformScalingBoundsOn Set.univ Φ ℓ m) {f : X → E} {μ : Measure X} :
@@ -955,11 +1033,13 @@ theorem integrable_norm_mul (u : MusielakOrliczSpace E₁ Φ μ)
     (v : MusielakOrliczSpace E₂ (genComplement Φ) μ) : Integrable (fun x ↦ ‖u x‖ * ‖v x‖) μ :=
   integrable_norm_mul_of_memGenMusielakOrlicz hΦ.out
     (MusielakOrliczSpace.memGenMusielakOrlicz u) (MusielakOrliczSpace.memGenMusielakOrlicz v)
+
 /-- **Musielak--Orlicz Hölder inequality** on norms: `∫ x, ‖u x‖ * ‖v x‖ ∂μ ≤ 2 * ‖u‖ * ‖v‖`. -/
 theorem integral_norm_mul_le (u : MusielakOrliczSpace E₁ Φ μ)
     (v : MusielakOrliczSpace E₂ (genComplement Φ) μ) : ∫ x, ‖u x‖ * ‖v x‖ ∂μ ≤ 2 * ‖u‖ * ‖v‖ :=
   integral_norm_mul_le_two_mul_musielakLuxemburgNorm hΦ.out
     (MusielakOrliczSpace.memGenMusielakOrlicz u) (MusielakOrliczSpace.memGenMusielakOrlicz v)
+
 /-- Pointwise inner products of elements in dual Musielak--Orlicz spaces are integrable. -/
 theorem integrable_inner {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (u : MusielakOrliczSpace E Φ μ) (v : MusielakOrliczSpace E (genComplement Φ) μ) :
@@ -967,6 +1047,7 @@ theorem integrable_inner {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
   (integrable_norm_mul u v).mono' ((MusielakOrliczSpace.aestronglyMeasurable u).inner
     (MusielakOrliczSpace.aestronglyMeasurable v)) (Eventually.of_forall fun x ↦ by
       rw [Real.norm_eq_abs]; exact abs_real_inner_le_norm (u x) (v x))
+
 /-- **Musielak--Orlicz Hölder inequality** on inner products:
 `|∫ x, ⟪u x, v x⟫ ∂μ| ≤ 2 * ‖u‖ * ‖v‖`. -/
 theorem abs_integral_inner_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -975,10 +1056,12 @@ theorem abs_integral_inner_le {E : Type*} [NormedAddCommGroup E] [InnerProductSp
   rw [← Real.norm_eq_abs]; exact (norm_integral_le_integral_norm _).trans <|
     (integral_mono (integrable_inner u v).norm (integrable_norm_mul u v)
       fun x ↦ abs_real_inner_le_norm (u x) (v x)).trans (integral_norm_mul_le u v)
+
 /-- Pointwise products of real Musielak--Orlicz functions in dual spaces are integrable. -/
 theorem integrable_mul (u : MusielakOrliczSpace ℝ Φ μ)
     (v : MusielakOrliczSpace ℝ (genComplement Φ) μ) : Integrable (fun x ↦ u x * v x) μ := by
   simpa [mul_comm] using integrable_inner u v
+
 /-- **Musielak--Orlicz Hölder inequality** on `ℝ`: `|∫ x, u x * v x ∂μ| ≤ 2 * ‖u‖ * ‖v‖`. -/
 theorem abs_integral_mul_le (u : MusielakOrliczSpace ℝ Φ μ)
     (v : MusielakOrliczSpace ℝ (genComplement Φ) μ) : |∫ x, u x * v x ∂μ| ≤ 2 * ‖u‖ * ‖v‖ := by
@@ -1295,6 +1378,7 @@ private lemma rpow_eMusielakLuxemburgNorm_le (hh₁_meas : Measurable h₁) (hh�
     _ ≤ (|u x| ^ (h₁ x * h₂ x) * h₂ x) * Θ ^ h₂ x :=
         mul_le_mul_of_nonneg_left hΘ_bd (mul_nonneg (Real.rpow_nonneg hux_pos.le _) hx2_pos.le)
     _ = |u x| ^ (h₁ x * h₂ x) * (Θ ^ h₂ x * h₂ x) := by ring
+
 /-- Variable-exponent power embedding: `|u| ^ h₁ ∈ L^B(μ)` for `u ∈ L^P(μ)`. -/
 theorem rpow_memGenMusielakOrlicz (hh₁_meas : Measurable h₁) (hh₂_meas : Measurable h₂)
     (hh₁_lo : 0 < h₁_lo) (hh₁_bd : ∀ x, h₁_lo ≤ h₁ x ∧ h₁ x ≤ h₁_hi)
@@ -1305,6 +1389,7 @@ theorem rpow_memGenMusielakOrlicz (hh₁_meas : Measurable h₁) (hh₂_meas : M
   let ⟨hmeas, hle⟩ := rpow_eMusielakLuxemburgNorm_le hh₁_meas hh₂_meas hh₁_lo hh₁_bd hh₂_lo
     hh₂_bd hh₁₂ hu
   ⟨hmeas, hle.trans_lt ENNReal.ofReal_lt_top⟩
+
 /-- **Variable-exponent power norm bound (`\label{prop:ms-bs-rpow-and-witnesses}`)**:
 `‖|u| ^ h₁‖_{L^B} ≤ max 1 h₁_hi ^ (1 / h₂_lo) * (‖u‖_{L^P} ^ h₁_lo + ‖u‖_{L^P} ^ h₁_hi)`. -/
 theorem norm_rpow_le_add (hh₁_meas : Measurable h₁) (hh₂_meas : Measurable h₂)
@@ -1359,6 +1444,7 @@ instance nontrivial_musielakOrliczSpace_real {Φ : ℝ → ℝ → ℝ} [hΦ : F
   filter_upwards [(MusielakOrliczSpace.coeFn_indicatorConstOfBdd (Φ := Φ) (hS_meas k) (hS_fin k)
     1 _).symm.trans (MusielakOrliczSpace.eq_zero_iff_ae_eq_zero.1 hu0)] with x hx hmem
   simp [hmem] at hx
+
 /-- Negative witness: under uniform scaling `(ℓ, m)` and `c ≤ Φ x 1`, `1 ∉ L^Φ(volume)`. -/
 theorem not_memGenMusielakOrlicz_const_one_volume {Φ : ℝ → ℝ → ℝ} (hΦ : IsGenNFunction Φ)
     {ℓ m c : ℝ} (hsc : HasUniformScalingBoundsOn Set.univ Φ ℓ m) (hc : 0 < c)

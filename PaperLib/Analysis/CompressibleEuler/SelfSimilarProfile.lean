@@ -90,8 +90,10 @@ theorem eval_def (γ : ℝ) (seg : SimilaritySegment) (ξ : ℝ) :
 
 @[simp, grind =] theorem eval_const (γ : ℝ) (s : PrimState) (ξ : ℝ) :
     (SimilaritySegment.const s).eval γ ξ = s := rfl
+
 @[simp, grind =] theorem eval_rare1 (γ : ℝ) (sL : PrimState) (ξ : ℝ) :
     (SimilaritySegment.rare1 sL).eval γ ξ = centeredOneRarefaction γ sL ξ := rfl
+
 @[simp, grind =] theorem eval_rare3 (γ : ℝ) (sR : PrimState) (ξ : ℝ) :
     (SimilaritySegment.rare3 sR).eval γ ξ = centeredThreeRarefaction γ sR ξ := rfl
 
@@ -114,10 +116,12 @@ theorem validOn_def (γ a b : ℝ) (seg : SimilaritySegment) :
 
 @[simp, grind =] theorem validOn_const (γ a b : ℝ) (s : PrimState) :
     (SimilaritySegment.const s).ValidOn γ a b ↔ IsPrimAdmissible γ s := Iff.rfl
+
 @[simp, grind =] theorem validOn_rare1 (γ a b : ℝ) (sL : PrimState) :
     (SimilaritySegment.rare1 sL).ValidOn γ a b ↔
       IsPrimAdmissible γ sL ∧
         ∀ ξ ∈ Set.Icc a b, 0 < ((γ - 1) * (sL.u - ξ) + 2 * sL.soundSpeed γ) / (γ + 1) := Iff.rfl
+
 @[simp, grind =] theorem validOn_rare3 (γ a b : ℝ) (sR : PrimState) :
     (SimilaritySegment.rare3 sR).ValidOn γ a b ↔
       IsPrimAdmissible γ sR ∧
@@ -831,6 +835,7 @@ theorem diatomicBalancedProfile_def :
 
 @[simp] theorem diatomicBalancedProfile_knots :
     diatomicBalancedProfile.knots = ![-5 / 2, 0, 3 / 2, 4] := rfl
+
 @[simp] theorem diatomicBalancedProfile_seg :
     diatomicBalancedProfile.seg = ![
       .const ⟨6 / 5, 5 / 12, 73 / 24⟩,

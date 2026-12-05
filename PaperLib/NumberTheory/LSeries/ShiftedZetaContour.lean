@@ -47,11 +47,13 @@ namespace PaperLib.LSeries
 at `u = ±δ`. -/
 noncomputable def shiftedPoleKernel (δ : ℝ) (u : ℂ) : ℂ :=
   (1 / 2 : ℂ) * ((u - (δ : ℂ))⁻¹ + (u + (δ : ℂ))⁻¹)
+
 /-- Definitional expansion of `shiftedPoleKernel`. -/
 theorem shiftedPoleKernel_def (δ : ℝ) (u : ℂ) :
     shiftedPoleKernel δ u = (1 / 2 : ℂ) * ((u - (δ : ℂ))⁻¹ + (u + (δ : ℂ))⁻¹) := by
   unfold shiftedPoleKernel
   rfl
+
 /-- Oddness `shiftedPoleKernel δ (-u) = -shiftedPoleKernel δ u`. -/
 @[simp]
 theorem shiftedPoleKernel_neg (δ : ℝ) (u : ℂ) :
@@ -60,18 +62,21 @@ theorem shiftedPoleKernel_neg (δ : ℝ) (u : ℂ) :
   rw [show -u - (δ : ℂ) = -(u + (δ : ℂ)) by ring,
     show -u + (δ : ℂ) = -(u - (δ : ℂ)) by ring, inv_neg, inv_neg]
   ring
+
 private noncomputable def shiftedCompletedIntegrand (t δ : ℝ) (u : ℂ) : ℂ :=
   (completedRiemannZeta (RiemannZeta.critPt t + u) *
       completedRiemannZeta (1 - RiemannZeta.critPt t + u)) /
     (Gammaℝ (RiemannZeta.critPt t + (δ : ℂ)) *
       Gammaℝ (1 - RiemannZeta.critPt t + (δ : ℂ))) *
     Complex.exp (u ^ 2 - (δ : ℂ) ^ 2) * shiftedPoleKernel δ u
+
 /-- Stirling-approximated vertical-line integrand on `Re u = 1` for
 `‖riemannZeta ((1 / 2 + δ) + t * I)‖ ^ 2`. -/
 noncomputable def shiftedApproxIntegrand (t δ : ℝ) (u : ℂ) : ℂ :=
   ((t / (2 * Real.pi) : ℝ) : ℂ) ^ (u - (δ : ℂ)) *
     (riemannZeta (RiemannZeta.critPt t + u) * riemannZeta (1 - RiemannZeta.critPt t + u)) *
     Complex.exp (u ^ 2 - (δ : ℂ) ^ 2) * shiftedPoleKernel δ u
+
 /-- Definitional expansion of `shiftedApproxIntegrand`. -/
 theorem shiftedApproxIntegrand_def (t δ : ℝ) (u : ℂ) :
     shiftedApproxIntegrand t δ u =
@@ -80,11 +85,13 @@ theorem shiftedApproxIntegrand_def (t δ : ℝ) (u : ℂ) :
         Complex.exp (u ^ 2 - (δ : ℂ) ^ 2) * shiftedPoleKernel δ u := by
   unfold shiftedApproxIntegrand
   rfl
+
 private lemma re_critPt_one_add_mul_I (t y : ℝ) :
     (RiemannZeta.critPt t + ((1 : ℂ) + (y : ℂ) * Complex.I)).re = 3 / 2 ∧
       (1 - RiemannZeta.critPt t + ((1 : ℂ) + (y : ℂ) * Complex.I)).re = 3 / 2 :=
   ⟨by rw [RiemannZeta.critPt_add_one_add_mul_I]; simp,
     by rw [RiemannZeta.one_sub_critPt_add_one_add_mul_I]; simp⟩
+
 private lemma shiftedCompletedIntegrand_neg (t δ : ℝ) (u : ℂ) :
     shiftedCompletedIntegrand t δ (-u) = -shiftedCompletedIntegrand t δ u := by
   dsimp only [shiftedCompletedIntegrand]
@@ -97,6 +104,7 @@ private lemma shiftedCompletedIntegrand_neg (t δ : ℝ) (u : ℂ) :
   rw [h1, h2, mul_comm (completedRiemannZeta (1 - RiemannZeta.critPt t + u)),
     neg_sq, shiftedPoleKernel_neg]
   ring
+
 /-- On `Re u = 1`, `‖shiftedPoleKernel δ (1 + y * I)‖ ≤ 2` whenever `|δ| ≤ 1 / 2`. -/
 theorem norm_shiftedPoleKernel_one_add_mul_I_le {δ : ℝ} (hδ : |δ| ≤ 1 / 2) (y : ℝ) :
     ‖shiftedPoleKernel δ ((1 : ℂ) + (y : ℂ) * Complex.I)‖ ≤ 2 := by
@@ -118,6 +126,7 @@ theorem norm_shiftedPoleKernel_one_add_mul_I_le {δ : ℝ} (hδ : |δ| ≤ 1 / 2
   have hi2 : ‖(1 : ℂ) + (y : ℂ) * Complex.I + (δ : ℂ)‖⁻¹ ≤ 2 :=
     (inv_anti₀ (by norm_num) h2).trans_eq (by norm_num)
   linarith
+
 private lemma norm_zeta_three_halves_le (v : ℝ) :
     ‖riemannZeta ((3 / 2 : ℂ) + (v : ℂ) * Complex.I)‖ ≤ (riemannZeta (3 / 2)).re := by
   have hhas : HasSum (fun n : ℕ ↦ ((n : ℝ) + 1) ^ (-(3 / 2 : ℝ)))
@@ -224,6 +233,7 @@ theorem integrable_shiftedApproxIntegrand_one {t δ : ℝ} (ht : 0 < t) (hδ : |
           hpk (norm_nonneg _) (by positivity)
     _ = (2 * (t / (2 * Real.pi)) ^ (1 - δ) * (Z32 ^ 2 + 1) * Real.exp 1) *
           Real.exp (-1 * y ^ 2) := by rw [show -(y ^ 2) = -1 * y ^ 2 by ring]; ring
+
 private lemma shiftedCompleted_one_add_mul_I_eq {t δ : ℝ} (ht : 200 ≤ t) (hδ0 : 0 ≤ δ)
     (hδ1 : δ ≤ 1 / 4) (y : ℝ) :
     shiftedCompletedIntegrand t δ ((1 : ℂ) + (y : ℂ) * Complex.I) =
@@ -267,6 +277,7 @@ private lemma shiftedCompleted_one_add_mul_I_eq {t δ : ℝ} (ht : 200 ≤ t) (h
   dsimp only [shiftedCompletedIntegrand]
   rw [RiemannZeta.gammaRatio_def, RiemannZeta.gammaRatio_def, hΛ1, hΛ2]
   field_simp [hd0a, hd0b, hdδa, hdδb]
+
 private lemma rectInt_shiftedCompletedIntegrand_eq {t δ : ℝ} (ht : 200 ≤ t) (hδ0 : 0 < δ)
     (hδ1 : δ ≤ 1 / 6)
     (hdenδ_ne : Gammaℝ (RiemannZeta.critPt t + (δ : ℂ)) *
@@ -383,6 +394,7 @@ private lemma rectInt_shiftedCompletedIntegrand_eq {t δ : ℝ} (ht : 200 ≤ t)
     rw [hmul, Complex.mul_conj', Complex.ofReal_pow]
   rw [hG_even]
   linear_combination 2 * (Real.pi : ℂ) * Complex.I * hG_val
+
 private lemma integrable_y3_exp_half_sq :
     Integrable (fun y : ℝ ↦ (1 + |y| ^ 3) * Real.exp (-(y ^ 2 / 2))) volume := by
   obtain ⟨B_y3, _, hB_y3_bd⟩ :=
@@ -418,6 +430,7 @@ private lemma integrable_y3_exp_half_sq :
       _ = (2 * Real.exp (1 / 4)) * Real.exp (-(1 / 4) * |y|) := by ring
       _ ≤ M_y * Real.exp (-(1 / 4) * |y|) :=
           mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_pos _).le
+
 private lemma exists_abs_zeta_shifted_sq_sub_completed_le :
     ∃ C_c1 : ℝ, 0 < C_c1 ∧ ∀ (t δ : ℝ), 200 ≤ t → 0 < δ → δ ≤ 1 / 6 →
       Integrable
@@ -976,6 +989,7 @@ private lemma exists_abs_zeta_shifted_sq_sub_completed_le :
     calc _ ≤ C_hor / t + C_tail1 / t := by linarith
       _ = (C_hor + C_tail1) / t := by ring
   exact ⟨hint_c1, herr_contour.trans (div_le_div_of_nonneg_right (by linarith) ht_pos.le)⟩
+
 private lemma exists_abs_completed_sub_approx_le :
     ∃ C_st : ℝ, 0 < C_st ∧ ∀ (t δ : ℝ), 200 ≤ t → 0 < δ → δ ≤ 1 / 6 →
       Integrable
@@ -1197,6 +1211,7 @@ private lemma exists_abs_completed_sub_approx_le :
             (by positivity)
       _ = (Real.pi⁻¹ * K_st * I_y3) / t := by ring
   exact herr_stirling.trans (div_le_div_of_nonneg_right (by linarith) ht_pos.le)
+
 /-- Pointwise `O(1 / t)` vertical-line approximation for `‖riemannZeta ((1 / 2 + δ) + t * I)‖ ^ 2`
 across `t ≥ 200` and `0 < δ ≤ 1 / 6`. -/
 theorem exists_abs_zeta_shifted_sq_sub_approx_le :

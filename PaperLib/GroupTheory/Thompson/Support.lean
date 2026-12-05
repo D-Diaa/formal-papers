@@ -364,6 +364,7 @@ theorem hasSmallClopenSupport_iff_exists_wordCylinder_fixed {g : ThompsonGroupV}
     exact hcl (Set.mem_univ _) (PiNat.prependWord_mem_wordCylinder γ fun _ ↦ false)
 
 private def dyadicShiftDom : BinaryTree Unit := .nil △ (.nil △ .nil)
+
 private def dyadicShiftRan : BinaryTree Unit := (.nil △ .nil) △ .nil
 
 /-- The standard dyadic shift in Thompson's group $F$, defined via the 3-leaf tree pair mapping

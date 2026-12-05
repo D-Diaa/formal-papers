@@ -77,8 +77,10 @@ namespace ResiduatedLattice
 /-- An element $f \in A$ is cyclic if $x \backslash f = f / x$ for all $x \in A$. -/
 def IsCyclicElement {A : Type*} [ResiduatedLatticeOps A] (f : A) : Prop :=
   ∀ x : A, ldiv x f = rdiv f x
+
 lemma isCyclicElement_def {A : Type*} [ResiduatedLatticeOps A] (f : A) :
     IsCyclicElement f = (∀ x : A, ldiv x f = rdiv f x) := rfl
+
 @[simp, grind =] lemma isCyclicElement_iff {A : Type*} [ResiduatedLatticeOps A] {f : A} :
     IsCyclicElement f ↔ ∀ x : A, ldiv x f = rdiv f x := Iff.rfl
 
@@ -86,8 +88,10 @@ lemma isCyclicElement_def {A : Type*} [ResiduatedLatticeOps A] (f : A) :
 $x \in A$. -/
 def IsDualizingElement {A : Type*} [ResiduatedLatticeOps A] (f : A) : Prop :=
   ∀ x : A, rdiv f (ldiv x f) = x ∧ ldiv (rdiv f x) f = x
+
 lemma isDualizingElement_def {A : Type*} [ResiduatedLatticeOps A] (f : A) :
     IsDualizingElement f = (∀ x : A, rdiv f (ldiv x f) = x ∧ ldiv (rdiv f x) f = x) := rfl
+
 @[simp, grind =] lemma isDualizingElement_iff {A : Type*} [ResiduatedLatticeOps A] {f : A} :
     IsDualizingElement f ↔ ∀ x : A, rdiv f (ldiv x f) = x ∧ ldiv (rdiv f x) f = x := Iff.rfl
 
@@ -107,25 +111,31 @@ variable {A : Type*} [ResiduatedLattice A] {f : A}
 /-- For a cyclic element $f$, $a \cdot b \le f$ holds if and only if $b \cdot a \le f$. -/
 theorem mul_le_iff_mul_comm_le (hf : IsCyclicElement f) {a b : A} : a * b ≤ f ↔ b * a ≤ f := by
   rw [mul_le_iff_le_ldiv, hf a, le_rdiv_iff]
+
 /-- For a cyclic element $f$, $a \cdot b \sqcup b \cdot a \le f$ holds iff $a \cdot b \le f$. -/
 theorem mul_sup_mul_le_iff_mul_le (hf : IsCyclicElement f) {a b : A} :
     a * b ⊔ b * a ≤ f ↔ a * b ≤ f := by
   rw [sup_le_iff, and_iff_left_iff_imp]; exact hf.mul_le_iff_mul_comm_le.mp
+
 /-- For a cyclic element $f$, $a \cdot b \sqcup b \cdot a \le f$ holds iff $b \cdot a \le f$. -/
 theorem mul_sup_mul_le_iff_mul_comm_le (hf : IsCyclicElement f) {a b : A} :
     a * b ⊔ b * a ≤ f ↔ b * a ≤ f := by
   rw [hf.mul_sup_mul_le_iff_mul_le, hf.mul_le_iff_mul_comm_le]
+
 /-- Galois closure unit for a cyclic element $f$: $x \le (x \backslash f) \backslash f$. -/
 theorem le_ldiv_ldiv (hf : IsCyclicElement f) (x : A) : x ≤ ldiv (ldiv x f) f := by
   rw [le_ldiv_iff, hf.mul_le_iff_mul_comm_le]; exact mul_ldiv_le x f
+
 /-- Dual Galois closure unit for a cyclic element $f$: $x \le f / (f / x)$. -/
 theorem le_rdiv_rdiv (hf : IsCyclicElement f) (x : A) : x ≤ rdiv f (rdiv f x) := by
   rw [← hf (rdiv f x), ← hf x]; exact hf.le_ldiv_ldiv x
+
 /-- Triple left-division stabilization: $(((x \backslash f) \backslash f) \backslash f) = x
 \backslash f$. -/
 theorem ldiv_ldiv_ldiv (hf : IsCyclicElement f) (x : A) :
     ldiv (ldiv (ldiv x f) f) f = ldiv x f :=
   le_antisymm (ldiv_anti_left (hf.le_ldiv_ldiv x) f) (hf.le_ldiv_ldiv (ldiv x f))
+
 /-- For cyclic $f$, `IsDualizingElement f` reduces to $\forall x,\; (x \backslash f) \backslash f
 = x$. -/
 theorem isDualizingElement_iff_ldiv_ldiv (hf : IsCyclicElement f) :
@@ -138,6 +148,7 @@ end IsCyclicElement
 namespace IsDualizingElement
 variable {A : Type*} [ResiduatedLatticeOps A] {f : A}
 lemma rdiv_ldiv (hd : IsDualizingElement f) (x : A) : rdiv f (ldiv x f) = x := (hd x).1
+
 lemma ldiv_rdiv (hd : IsDualizingElement f) (x : A) : ldiv (rdiv f x) f = x := (hd x).2
 end IsDualizingElement
 
@@ -174,28 +185,34 @@ variable {S : Type*} [InvolutiveResiduatedSemigroup S]
 
 @[grind =] lemma inv_eq_inv (x : S) :
     InvolutiveResiduatedSemigroup.inv x = InvolutionLattice.inv x := rfl
+
 /-- Left division into an involuted element: $x \backslash {\sim}y = {\sim}(y \cdot x)$. -/
 theorem ldiv_inv_eq_inv_mul (x y : S) :
     ResiduatedSemigroup.ldiv x (InvolutionLattice.inv y) = InvolutionLattice.inv (y * x) := by
   rw [ldiv_eq_inv_mul, inv_eq_inv, inv_eq_inv, InvolutionLattice.inv_inv]
+
 /-- Right division of an involuted element: ${\sim}x / y = {\sim}(y \cdot x)$. -/
 theorem rdiv_inv_eq_inv_mul (x y : S) :
     ResiduatedSemigroup.rdiv (InvolutionLattice.inv x) y = InvolutionLattice.inv (y * x) := by
   rw [rdiv_eq_inv_mul, inv_eq_inv, inv_eq_inv, InvolutionLattice.inv_inv]
+
 /-- Contraposition in an involutive residuated semigroup: $x \backslash {\sim}y = {\sim}x / y$. -/
 theorem ldiv_inv_eq_rdiv_inv (x y : S) :
     ResiduatedSemigroup.ldiv x (InvolutionLattice.inv y) =
       ResiduatedSemigroup.rdiv (InvolutionLattice.inv x) y := by
   rw [ldiv_inv_eq_inv_mul, rdiv_inv_eq_inv_mul]
+
 /-- Contraposition between left and right residuals: $a \backslash b = {\sim}a / {\sim}b$. -/
 theorem ldiv_eq_rdiv_inv (a b : S) :
     ResiduatedSemigroup.ldiv a b =
       ResiduatedSemigroup.rdiv (InvolutionLattice.inv a) (InvolutionLattice.inv b) := by
   rw [← InvolutionLattice.inv_inv b, ldiv_inv_eq_rdiv_inv, InvolutionLattice.inv_inv]
+
 /-- Multiplication recovery from left division: $x \cdot y = {\sim}(y \backslash {\sim}x)$. -/
 theorem mul_eq_inv_ldiv (x y : S) :
     x * y = InvolutionLattice.inv (ResiduatedSemigroup.ldiv y (InvolutionLattice.inv x)) := by
   rw [ldiv_inv_eq_inv_mul, InvolutionLattice.inv_inv]
+
 /-- Multiplication recovery from right division: $x \cdot y = {\sim}({\sim}y / x)$. -/
 theorem mul_eq_inv_rdiv (x y : S) :
     x * y = InvolutionLattice.inv (ResiduatedSemigroup.rdiv (InvolutionLattice.inv y) x) := by
@@ -244,26 +261,33 @@ section Calculus
 variable {A : Type*} [InvolutiveResiduatedLattice A]
 
 lemma inv_involutive : Function.Involutive (inv : A → A) := inv_inv
+
 lemma inv_bijective : Function.Bijective (inv : A → A) := inv_involutive.bijective
+
 @[simp, grind =] lemma inv_inj {x y : A} : inv x = inv y ↔ x = y :=
   inv_involutive.injective.eq_iff
 
 /-- Left-residual representation of the involution: ${\sim}x = x \backslash {\sim}1$. -/
 theorem inv_eq_ldiv_inv_one (x : A) : inv x = ldiv x (inv 1) :=
   (ResiduatedLattice.rdiv_one_right (inv x)).symm.trans (ldiv_inv_eq_rdiv_inv x 1).symm
+
 /-- Right-residual representation of the involution: ${\sim}x = {\sim}1 / x$. -/
 theorem inv_eq_rdiv_inv_one (x : A) : inv x = rdiv (inv 1) x :=
   (ResiduatedLattice.ldiv_one_left (inv x)).symm.trans (ldiv_inv_eq_rdiv_inv 1 x)
+
 /-- The involution of an involutive residuated lattice reverses the lattice order. -/
 theorem inv_antitone : Antitone (inv : A → A) := fun x y hxy ↦ by
   rw [inv_eq_ldiv_inv_one x, inv_eq_ldiv_inv_one y]
   exact ResiduatedLattice.ldiv_anti_left hxy (inv 1)
+
 /-- Order-reversal equivalence for `inv`: ${\sim}x \le {\sim}y \iff y \le x$. -/
 @[simp, grind =] theorem inv_le_inv_iff {x y : A} : inv x ≤ inv y ↔ y ≤ x :=
   ⟨fun h ↦ by simpa only [inv_inv] using inv_antitone h, fun h ↦ inv_antitone h⟩
+
 lemma inv_le_iff_le_inv {x y : A} : inv x ≤ y ↔ inv y ≤ x :=
   ⟨fun h ↦ by simpa only [inv_inv] using inv_antitone h,
    fun h ↦ by simpa only [inv_inv] using inv_antitone h⟩
+
 lemma le_inv_iff_inv_le {x y : A} : x ≤ inv y ↔ y ≤ inv x :=
   ⟨fun h ↦ by simpa only [inv_inv] using inv_antitone h,
    fun h ↦ by simpa only [inv_inv] using inv_antitone h⟩
@@ -276,9 +300,11 @@ instance (priority := 100) toInvolutionLattice : InvolutionLattice A where
 
 @[simp, grind =] lemma involutionLattice_inv_eq (x : A) :
     InvolutionLattice.inv x = InvolutiveResiduatedLattice.inv x := rfl
+
 /-- De Morgan join law: ${\sim}(x \sqcup y) = {\sim}x \sqcap {\sim}y$. -/
 @[simp, grind =] theorem inv_sup (x y : A) : inv (x ⊔ y) = inv x ⊓ inv y :=
   InvolutionLattice.inv_sup x y
+
 /-- De Morgan meet law: ${\sim}(x \sqcap y) = {\sim}x \sqcup {\sim}y$. -/
 @[simp, grind =] theorem inv_inf (x y : A) : inv (x ⊓ y) = inv x ⊔ inv y :=
   InvolutionLattice.inv_inf x y
@@ -288,22 +314,27 @@ theorem ldiv_eq_inv_mul (x y : A) : ldiv x y = inv (inv y * x) := by
   calc ldiv x y = ldiv x (ldiv (inv y) (inv 1)) := by rw [← inv_eq_ldiv_inv_one, inv_inv]
     _ = ldiv (inv y * x) (inv 1) := ResiduatedLattice.ldiv_ldiv (inv y) x (inv 1)
     _ = inv (inv y * x) := (inv_eq_ldiv_inv_one (inv y * x)).symm
+
 /-- Interdefinability of right division: $y / x = {\sim}(x \cdot {\sim}y)$. -/
 theorem rdiv_eq_inv_mul (x y : A) : rdiv y x = inv (x * inv y) := by
   calc rdiv y x = rdiv (rdiv (inv 1) (inv y)) x := by rw [← inv_eq_rdiv_inv_one, inv_inv]
     _ = rdiv (inv 1) (x * inv y) := ResiduatedLattice.rdiv_rdiv x (inv y) (inv 1)
     _ = inv (x * inv y) := (inv_eq_rdiv_inv_one (x * inv y)).symm
+
 /-- Interdefinability of multiplication from left division:
 $x \cdot y = {\sim}(y \backslash {\sim}x)$. -/
 theorem mul_eq_inv_ldiv (x y : A) : x * y = inv (ldiv y (inv x)) := by
   rw [ldiv_eq_inv_mul, inv_inv, inv_inv]
+
 /-- Interdefinability of multiplication from right division:
 $x \cdot y = {\sim}({\sim}y / x)$. -/
 theorem mul_eq_inv_rdiv (x y : A) : x * y = inv (rdiv (inv y) x) := by
   rw [rdiv_eq_inv_mul, inv_inv, inv_inv]
+
 /-- Contraposition identity: $a \backslash b = {\sim}a / {\sim}b$. -/
 theorem ldiv_eq_rdiv_inv (a b : A) : ldiv a b = rdiv (inv a) (inv b) := by
   rw [← inv_inv b, ldiv_inv_eq_rdiv_inv, inv_inv]
+
 /-- Dual contraposition identity: $b / a = {\sim}b \backslash {\sim}a$. -/
 theorem rdiv_eq_ldiv_inv (a b : A) : rdiv b a = ldiv (inv b) (inv a) := by
   rw [ldiv_eq_rdiv_inv (inv b) (inv a), inv_inv, inv_inv]
@@ -316,6 +347,7 @@ instance (priority := 100) toInvolutiveResiduatedSemigroup : InvolutiveResiduate
 /-- In any involutive residuated lattice, $f = {\sim}1$ is a cyclic element. -/
 theorem isCyclicElement_inv_one : ResiduatedLattice.IsCyclicElement (inv (1 : A)) :=
   fun x ↦ (inv_eq_ldiv_inv_one x).symm.trans (inv_eq_rdiv_inv_one x)
+
 /-- In any involutive residuated lattice, $f = {\sim}1$ is a dualizing element. -/
 theorem isDualizingElement_inv_one : ResiduatedLattice.IsDualizingElement (inv (1 : A)) :=
   fun x ↦ ⟨by rw [← inv_eq_ldiv_inv_one, ← inv_eq_rdiv_inv_one, inv_inv],
@@ -341,9 +373,11 @@ def ofCyclicDualizing (f : A) (hcyc : ResiduatedLattice.IsCyclicElement f)
 lemma ofCyclicDualizing_def (f : A) (hcyc : ResiduatedLattice.IsCyclicElement f)
     (hdual : ResiduatedLattice.IsDualizingElement f) :
     (@inv A (ofCyclicDualizing f hcyc hdual)) = fun x ↦ ldiv x f := rfl
+
 @[simp] lemma inv_ofCyclicDualizing (f : A) (hcyc : ResiduatedLattice.IsCyclicElement f)
     (hdual : ResiduatedLattice.IsDualizingElement f) (x : A) :
     @inv A (ofCyclicDualizing f hcyc hdual) x = ldiv x f := rfl
+
 /-- In `InvolutiveResiduatedLattice.ofCyclicDualizing f hcyc hdual`, ${\sim}1 = f$. -/
 theorem inv_one_ofCyclicDualizing (f : A) (hcyc : ResiduatedLattice.IsCyclicElement f)
     (hdual : ResiduatedLattice.IsDualizingElement f) :
@@ -371,6 +405,7 @@ def invEquivCyclicDualizing :
     (s : {inv : A → A //
       (∀ x : A, inv (inv x) = x) ∧ ∀ x y : A, ldiv x (inv y) = rdiv (inv x) y}) :
     (invEquivCyclicDualizing A s).1 = s.1 1 := rfl
+
 @[simp, grind =] lemma invEquivCyclicDualizing_symm_apply_coe
     (p : {f : A // ResiduatedLattice.IsCyclicElement f ∧ ResiduatedLattice.IsDualizingElement f})
     (x : A) : ((invEquivCyclicDualizing A).symm p).1 x = ldiv x p.1 := rfl
@@ -385,7 +420,9 @@ namespace Order.InvolutiveResiduatedLattice
 
 /-- An involutive residuated lattice $A$ is odd if ${\sim}1 = 1$. -/
 def IsOdd (A : Type*) [InvolutiveResiduatedLattice A] : Prop := inv (1 : A) = 1
+
 lemma isOdd_def (A : Type*) [InvolutiveResiduatedLattice A] : IsOdd A = (inv (1 : A) = 1) := rfl
+
 @[simp, grind =] lemma isOdd_iff {A : Type*} [InvolutiveResiduatedLattice A] :
     IsOdd A ↔ inv (1 : A) = 1 := Iff.rfl
 
@@ -394,12 +431,15 @@ variable {A : Type*} [InvolutiveResiduatedLattice A]
 /-- In an odd involutive residuated lattice, ${\sim}x = x \backslash 1$. -/
 theorem inv_eq_ldiv_one (h : IsOdd A) (x : A) : inv x = ldiv x 1 := by
   rw [inv_eq_ldiv_inv_one, h]
+
 /-- In an odd involutive residuated lattice, ${\sim}x = 1 / x$. -/
 theorem inv_eq_rdiv_one (h : IsOdd A) (x : A) : inv x = rdiv 1 x := by
   rw [inv_eq_rdiv_inv_one, h]
+
 /-- In an odd involutive residuated lattice, $x \backslash 1 = 1 / x$ for all $x \in A$. -/
 theorem ldiv_one_eq_rdiv_one (h : IsOdd A) (x : A) : ldiv x 1 = rdiv 1 x :=
   (h.inv_eq_ldiv_one x).symm.trans (h.inv_eq_rdiv_one x)
+
 /-- In an odd involutive residuated lattice, $(x \backslash 1) \backslash 1 = x$. -/
 theorem ldiv_ldiv_one (h : IsOdd A) (x : A) : ldiv (ldiv x 1) 1 = x := by
   rw [← h.inv_eq_ldiv_one, ← h.inv_eq_ldiv_one, inv_inv]
@@ -412,12 +452,15 @@ def ofOdd {A : Type*} [ResiduatedLattice A]
     (h : ∀ x : A, ldiv x 1 = rdiv 1 x ∧ ldiv (ldiv x 1) 1 = x) : InvolutiveResiduatedLattice A :=
   ofCyclicDualizing 1 (fun x ↦ (h x).1) fun x ↦
     ⟨by rw [← (h (ldiv x 1)).1, (h x).2], by rw [← (h x).1, (h x).2]⟩
+
 lemma ofOdd_def {A : Type*} [ResiduatedLattice A]
     (h : ∀ x : A, ldiv x 1 = rdiv 1 x ∧ ldiv (ldiv x 1) 1 = x) :
     (@inv A (ofOdd h)) = fun x ↦ ldiv x 1 := rfl
+
 @[simp] lemma inv_ofOdd {A : Type*} [ResiduatedLattice A]
     (h : ∀ x : A, ldiv x 1 = rdiv 1 x ∧ ldiv (ldiv x 1) 1 = x) (x : A) :
     @inv A (ofOdd h) x = ldiv x 1 := rfl
+
 /-- The involutive residuated lattice constructed by `ofOdd` satisfies `IsOdd`. -/
 theorem isOdd_ofOdd {A : Type*} [ResiduatedLattice A]
     (h : ∀ x : A, ldiv x 1 = rdiv 1 x ∧ ldiv (ldiv x 1) 1 = x) : @IsOdd A (ofOdd h) :=
@@ -429,10 +472,13 @@ $(x \Rightarrow 1) \Rightarrow 1 = x$ for all $x \in A$. -/
 def ofCommOdd {A : Type*} [CommResiduatedLattice A]
     (h : ∀ x : A, (x ⇨ 1) ⇨ 1 = x) : InvolutiveResiduatedLattice A :=
   ofOdd fun x ↦ ⟨rfl, h x⟩
+
 lemma ofCommOdd_def {A : Type*} [CommResiduatedLattice A] (h : ∀ x : A, (x ⇨ 1) ⇨ 1 = x) :
     (@inv A (ofCommOdd h)) = fun x ↦ x ⇨ 1 := rfl
+
 lemma inv_ofCommOdd {A : Type*} [CommResiduatedLattice A]
     (h : ∀ x : A, (x ⇨ 1) ⇨ 1 = x) (x : A) : @inv A (ofCommOdd h) x = x ⇨ 1 := rfl
+
 /-- The involutive residuated lattice constructed by `ofCommOdd` satisfies `IsOdd`. -/
 theorem isOdd_ofCommOdd {A : Type*} [CommResiduatedLattice A] (h : ∀ x : A, (x ⇨ 1) ⇨ 1 = x) :
     @IsOdd A (ofCommOdd h) := isOdd_ofOdd fun x ↦ ⟨rfl, h x⟩
@@ -445,10 +491,13 @@ instance instInvolutiveResiduatedLattice : InvolutiveResiduatedLattice IntRL whe
   inv x := ⟨-x.val⟩
   inv_inv x := ext (Int.neg_neg x.val)
   ldiv_inv_eq_rdiv_inv x y := ext (show -x.val + -y.val = -x.val - y.val by omega)
+
 @[simp, grind =] lemma val_involutiveInv (x : IntRL) :
     (InvolutiveResiduatedLattice.inv x).val = -x.val := rfl
+
 /-- The integer involutive residuated lattice `IntRL` is odd (${\sim}0 = 0$). -/
 theorem isOdd : InvolutiveResiduatedLattice.IsOdd IntRL := rfl
+
 /-- Every element $k \in \mathbb{Z}$ of `IntRL` is dualizing. -/
 theorem isDualizingElement (f : IntRL) : ResiduatedLattice.IsDualizingElement f :=
   fun x ↦ ⟨ext (show f.val - (-x.val + f.val) = x.val by omega),
@@ -460,6 +509,7 @@ namespace Order.InvolutiveResiduatedLattice
 theorem exists_isOdd :
     ∃ (A : Type) (_ : Nontrivial A) (_ : InvolutiveResiduatedLattice A), IsOdd A :=
   ⟨ResiduatedLattice.IntRL, inferInstance, inferInstance, ResiduatedLattice.IntRL.isOdd⟩
+
 /-- Non-tautology witness: there exists a nontrivial non-odd involutive residuated lattice. -/
 theorem exists_not_isOdd :
     ∃ (A : Type) (_ : Nontrivial A) (_ : InvolutiveResiduatedLattice A), ¬ IsOdd A := by
@@ -515,25 +565,32 @@ variable {A : Type*} [InvolutiveResiduatedLattice A]
 
 /-- Dual addition (multiplicative disjunction) $a \oplus b := {\sim}({\sim}b \cdot {\sim}a)$. -/
 def dualAdd (a b : A) : A := inv (inv b * inv a)
+
 lemma dualAdd_def (a b : A) : dualAdd a b = inv (inv b * inv a) := rfl
+
 @[simp, grind =] lemma inv_dualAdd (a b : A) : inv (dualAdd a b) = inv b * inv a :=
   inv_inv (inv b * inv a)
 
 /-- Dual addition is associative: $(a \oplus b) \oplus c = a \oplus (b \oplus c)$. -/
 theorem dualAdd_assoc (a b c : A) : dualAdd (dualAdd a b) c = dualAdd a (dualAdd b c) := by
   rw [dualAdd_def (dualAdd a b) c, inv_dualAdd, ← mul_assoc, ← inv_dualAdd b c, ← dualAdd_def]
+
 /-- Right identity law for dual addition at $f = {\sim}1$: $a \oplus {\sim}1 = a$. -/
 @[simp, grind =] theorem dualAdd_inv_one_right (a : A) : dualAdd a (inv 1) = a := by
   rw [dualAdd_def, inv_inv, one_mul, inv_inv]
+
 /-- Left identity law for dual addition at $f = {\sim}1$: ${\sim}1 \oplus a = a$. -/
 @[simp, grind =] theorem inv_one_dualAdd_left (a : A) : dualAdd (inv 1) a = a := by
   rw [dualAdd_def, inv_inv, mul_one, inv_inv]
+
 /-- Dual addition is monotone in both arguments. -/
 theorem dualAdd_mono {a₁ a₂ b₁ b₂ : A} (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂) :
     dualAdd a₁ b₁ ≤ dualAdd a₂ b₂ :=
   inv_antitone (ResiduatedLattice.mul_le_mul (inv_antitone hb) (inv_antitone ha))
+
 lemma dualAdd_mono_left {a₁ a₂ : A} (h : a₁ ≤ a₂) (b : A) : dualAdd a₁ b ≤ dualAdd a₂ b :=
   dualAdd_mono h le_rfl
+
 lemma dualAdd_mono_right (a : A) {b₁ b₂ : A} (h : b₁ ≤ b₂) : dualAdd a b₁ ≤ dualAdd a b₂ :=
   dualAdd_mono le_rfl h
 
@@ -541,36 +598,46 @@ lemma dualAdd_mono_right (a : A) {b₁ b₂ : A} (h : b₁ ≤ b₂) : dualAdd a
 @[simp, grind =] theorem dualAdd_inf_left (a b c : A) :
     dualAdd (a ⊓ b) c = dualAdd a c ⊓ dualAdd b c := by
   rw [dualAdd_def, inv_inf, ResiduatedLattice.mul_sup, inv_sup, ← dualAdd_def, ← dualAdd_def]
+
 /-- Dual addition distributes over binary meets on the right. -/
 @[simp, grind =] theorem dualAdd_inf_right (a b c : A) :
     dualAdd a (b ⊓ c) = dualAdd a b ⊓ dualAdd a c := by
   rw [dualAdd_def, inv_inf, ResiduatedLattice.sup_mul, inv_sup, ← dualAdd_def, ← dualAdd_def]
+
 /-- Left-residual representation of dual addition: $a \oplus b = ({\sim}a) \backslash b$. -/
 theorem dualAdd_eq_ldiv_inv (a b : A) : dualAdd a b = ldiv (inv a) b :=
   (ldiv_eq_inv_mul (inv a) b).symm
+
 /-- Right-residual representation of dual addition: $a \oplus b = a / ({\sim}b)$. -/
 theorem dualAdd_eq_rdiv_inv (a b : A) : dualAdd a b = rdiv a (inv b) :=
   (rdiv_eq_inv_mul (inv b) a).symm
+
 /-- Representation of dual addition via left division and ${\sim}1$:
 $a \oplus b = (a \backslash {\sim}1) \backslash b$. -/
 theorem dualAdd_eq_ldiv_ldiv_inv_one (a b : A) : dualAdd a b = ldiv (ldiv a (inv 1)) b := by
   rw [dualAdd_eq_ldiv_inv, ← inv_eq_ldiv_inv_one]
+
 /-- Both left-residual representations $({\sim}a) \backslash b$ and
 $(a \backslash {\sim}1) \backslash b$ equal $a \oplus b$. -/
 theorem dualAdd_eq_ldiv (a b : A) :
     dualAdd a b = ldiv (inv a) b ∧ dualAdd a b = ldiv (ldiv a (inv 1)) b :=
   ⟨dualAdd_eq_ldiv_inv a b, dualAdd_eq_ldiv_ldiv_inv_one a b⟩
+
 /-- Left dual addition with `1`: $1 \oplus b = ({\sim}1) \backslash b$. -/
 theorem one_dualAdd (b : A) : dualAdd 1 b = ldiv (inv 1) b := dualAdd_eq_ldiv_inv 1 b
+
 /-- Right dual addition with `1`: $a \oplus 1 = a / ({\sim}1)$. -/
 theorem dualAdd_one (a : A) : dualAdd a 1 = rdiv a (inv 1) := dualAdd_eq_rdiv_inv a 1
+
 /-- In a commutative involutive residuated lattice, dual addition is commutative. -/
 theorem dualAdd_comm (hcomm : ResiduatedLattice.IsComm A) (a b : A) :
     dualAdd a b = dualAdd b a := by
   rw [dualAdd_def, dualAdd_def, hcomm (inv b) (inv a)]
+
 /-- In a commutative involutive residuated lattice, $a \oplus b = b / ({\sim}a)$. -/
 theorem dualAdd_eq_rdiv_inv_comm (hcomm : ResiduatedLattice.IsComm A) (a b : A) :
     dualAdd a b = rdiv b (inv a) := by rw [dualAdd_comm hcomm, dualAdd_eq_rdiv_inv]
+
 /-- In a commutative involutive residuated lattice, $a \oplus b = ({\sim}b) \backslash a$. -/
 theorem dualAdd_eq_ldiv_inv_comm (hcomm : ResiduatedLattice.IsComm A) (a b : A) :
     dualAdd a b = ldiv (inv b) a := by rw [dualAdd_comm hcomm, dualAdd_eq_ldiv_inv]
@@ -611,21 +678,30 @@ instance instFunLike : FunLike (ResiduatedLatticeHom A B) A B where
 
 @[simp, grind =] lemma mk_apply (f : A → B) (hsup hinf hmul hone hldiv hrdiv) (x : A) :
     (⟨f, hsup, hinf, hmul, hone, hldiv, hrdiv⟩ : ResiduatedLatticeHom A B) x = f x := rfl
+
 @[ext] theorem ext {f g : ResiduatedLatticeHom A B} (h : ∀ x : A, f x = g x) : f = g :=
   DFunLike.ext f g h
 
 section Simp
 variable (f : ResiduatedLatticeHom A B)
 @[simp] lemma toFun_eq_coe : f.toFun = f := rfl
+
 @[simp, grind =] theorem map_sup (x y : A) : f (x ⊔ y) = f x ⊔ f y := f.map_sup' x y
+
 @[simp, grind =] theorem map_inf (x y : A) : f (x ⊓ y) = f x ⊓ f y := f.map_inf' x y
+
 @[simp, grind =] theorem map_mul (x y : A) : f (x * y) = f x * f y := f.map_mul' x y
+
 @[simp, grind =] theorem map_one : f 1 = 1 := f.map_one'
+
 @[simp, grind =] theorem map_ldiv (x y : A) : f (ldiv x y) = ldiv (f x) (f y) := f.map_ldiv' x y
+
 @[simp, grind =] theorem map_rdiv (x y : A) : f (rdiv x y) = rdiv (f x) (f y) := f.map_rdiv' x y
+
 /-- Every residuated lattice homomorphism is order-preserving. -/
 theorem map_le_map {x y : A} (h : x ≤ y) : f x ≤ f y :=
   inf_eq_left.mp (by rw [← f.map_inf, inf_eq_left.mpr h])
+
 /-- Monotonicity of a bundled residuated lattice homomorphism. -/
 theorem monotone : Monotone f := fun _ _ h ↦ f.map_le_map h
 end Simp
@@ -634,6 +710,7 @@ variable (A) in
 /-- Identity homomorphism on an algebra with `ResiduatedLatticeOps`. -/
 protected def id : ResiduatedLatticeHom A A :=
   ⟨fun x ↦ x, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl, rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] theorem id_apply (x : A) : ResiduatedLatticeHom.id A x = x := rfl
 
 /-- Composition of bundled residuated lattice homomorphisms. -/
@@ -643,10 +720,13 @@ def comp (g : ResiduatedLatticeHom B C) (f : ResiduatedLatticeHom A B) :
     fun x y ↦ by rw [f.map_inf, g.map_inf], fun x y ↦ by rw [f.map_mul, g.map_mul],
     by rw [f.map_one, g.map_one], fun x y ↦ by rw [f.map_ldiv, g.map_ldiv],
     fun x y ↦ by rw [f.map_rdiv, g.map_rdiv]⟩
+
 @[simp, grind =] theorem comp_apply (g : ResiduatedLatticeHom B C) (f : ResiduatedLatticeHom A B)
     (x : A) : g.comp f x = g (f x) := rfl
+
 @[simp] theorem comp_id (f : ResiduatedLatticeHom A B) :
     f.comp (ResiduatedLatticeHom.id A) = f := ext fun _ ↦ rfl
+
 @[simp] theorem id_comp (f : ResiduatedLatticeHom A B) :
     (ResiduatedLatticeHom.id B).comp f = f := ext fun _ ↦ rfl
 end Basic
@@ -696,17 +776,26 @@ instance instEquivLike : EquivLike (ResiduatedLatticeEquiv A B) A B where
 section Simp
 variable (e : ResiduatedLatticeEquiv A B)
 @[simp] lemma toEquiv_apply (x : A) : e.toEquiv x = e x := rfl
+
 /-- Underlying `ResiduatedLatticeHom` of a `ResiduatedLatticeEquiv`. -/
 def toResiduatedLatticeHom : ResiduatedLatticeHom A B :=
   ⟨e, e.map_sup', e.map_inf', e.map_mul', e.map_one', e.map_ldiv', e.map_rdiv'⟩
+
 @[simp, grind =] lemma toResiduatedLatticeHom_apply (x : A) : e.toResiduatedLatticeHom x = e x :=
   rfl
+
 @[simp, grind =] theorem map_sup (x y : A) : e (x ⊔ y) = e x ⊔ e y := e.map_sup' x y
+
 @[simp, grind =] theorem map_inf (x y : A) : e (x ⊓ y) = e x ⊓ e y := e.map_inf' x y
+
 @[simp, grind =] theorem map_mul (x y : A) : e (x * y) = e x * e y := e.map_mul' x y
+
 @[simp, grind =] theorem map_one : e 1 = 1 := e.map_one'
+
 @[simp, grind =] theorem map_ldiv (x y : A) : e (ldiv x y) = ldiv (e x) (e y) := e.map_ldiv' x y
+
 @[simp, grind =] theorem map_rdiv (x y : A) : e (rdiv x y) = rdiv (e x) (e y) := e.map_rdiv' x y
+
 @[simp, grind =] theorem map_le_map_iff {x y : A} : e x ≤ e y ↔ x ≤ y :=
   ⟨fun h ↦ inf_eq_left.mp (EquivLike.injective e (by rw [e.map_inf, inf_eq_left.mpr h])),
    fun h ↦ e.toResiduatedLatticeHom.map_le_map h⟩
@@ -718,6 +807,7 @@ def refl : ResiduatedLatticeEquiv A A :=
   { Equiv.refl A with
     map_sup' _ _ := rfl, map_inf' _ _ := rfl, map_mul' _ _ := rfl,
     map_one' := rfl, map_ldiv' _ _ := rfl, map_rdiv' _ _ := rfl }
+
 @[simp, grind =] theorem refl_apply (x : A) : refl A x = x := rfl
 
 /-- Inverse isomorphism of a `ResiduatedLatticeEquiv`. -/
@@ -730,12 +820,16 @@ def symm (e : ResiduatedLatticeEquiv A B) : ResiduatedLatticeEquiv B A :=
     map_one' := EquivLike.injective e <| by rw [e.map_one, hr]
     map_ldiv' _ _ := EquivLike.injective e <| by rw [e.map_ldiv, hr, hr, hr]
     map_rdiv' _ _ := EquivLike.injective e <| by rw [e.map_rdiv, hr, hr, hr] }
+
 @[simp] lemma toEquiv_symm (e : ResiduatedLatticeEquiv A B) :
     (symm e).toEquiv = e.toEquiv.symm := rfl
+
 @[simp, grind =] theorem symm_apply_apply (e : ResiduatedLatticeEquiv A B) (x : A) :
     e.symm (e x) = x := e.left_inv x
+
 @[simp, grind =] theorem apply_symm_apply (e : ResiduatedLatticeEquiv A B) (y : B) :
     e (e.symm y) = y := e.right_inv y
+
 @[simp] theorem symm_symm (e : ResiduatedLatticeEquiv A B) : e.symm.symm = e := ext fun _ ↦ rfl
 
 /-- Transitive composition of two `ResiduatedLatticeEquiv`s. -/
@@ -745,6 +839,7 @@ def trans (e₁ : ResiduatedLatticeEquiv A B) (e₂ : ResiduatedLatticeEquiv B C
   { e₁.toEquiv.trans e₂.toEquiv with
     map_sup' := hom.map_sup, map_inf' := hom.map_inf, map_mul' := hom.map_mul,
     map_one' := hom.map_one, map_ldiv' := hom.map_ldiv, map_rdiv' := hom.map_rdiv }
+
 @[simp, grind =] theorem trans_apply (e₁ : ResiduatedLatticeEquiv A B)
     (e₂ : ResiduatedLatticeEquiv B C) (x : A) : e₁.trans e₂ x = e₂ (e₁ x) := rfl
 
@@ -754,6 +849,7 @@ noncomputable def ofBijective (f : ResiduatedLatticeHom A B) (hf : Function.Bije
   { Equiv.ofBijective f hf with
     map_sup' := f.map_sup, map_inf' := f.map_inf, map_mul' := f.map_mul,
     map_one' := f.map_one, map_ldiv' := f.map_ldiv, map_rdiv' := f.map_rdiv }
+
 @[simp, grind =] theorem ofBijective_apply (f : ResiduatedLatticeHom A B)
     (hf : Function.Bijective f) (x : A) : ofBijective f hf x = f x := rfl
 
@@ -763,6 +859,7 @@ theorem isCyclicElement_map_iff (e : ResiduatedLatticeEquiv A B) {f : A} :
   rw [ResiduatedLattice.isCyclicElement_iff, ResiduatedLattice.isCyclicElement_iff]
   exact ⟨fun h x ↦ EquivLike.injective e (by rw [e.map_ldiv, e.map_rdiv, h (e x)]),
     fun h y ↦ by rw [← e.apply_symm_apply y, ← e.map_ldiv, ← e.map_rdiv, h]⟩
+
 /-- Equivalence transfer for `ResiduatedLattice.IsDualizingElement`. -/
 theorem isDualizingElement_map_iff (e : ResiduatedLatticeEquiv A B) {f : A} :
     ResiduatedLattice.IsDualizingElement (e f) ↔ ResiduatedLattice.IsDualizingElement f := by
@@ -799,21 +896,31 @@ section Simp
 variable (f : InvolutiveResiduatedLatticeHom A B)
 @[simp, grind =] lemma toResiduatedLatticeHom_apply (x : A) :
     f.toResiduatedLatticeHom x = f x := rfl
+
 @[simp, grind =] theorem map_sup (x y : A) : f (x ⊔ y) = f x ⊔ f y := f.map_sup' x y
+
 @[simp, grind =] theorem map_inf (x y : A) : f (x ⊓ y) = f x ⊓ f y := f.map_inf' x y
+
 @[simp, grind =] theorem map_mul (x y : A) : f (x * y) = f x * f y := f.map_mul' x y
+
 @[simp, grind =] theorem map_one : f 1 = 1 := f.map_one'
+
 @[simp, grind =] theorem map_ldiv (x y : A) : f (ldiv x y) = ldiv (f x) (f y) := f.map_ldiv' x y
+
 @[simp, grind =] theorem map_rdiv (x y : A) : f (rdiv x y) = rdiv (f x) (f y) := f.map_rdiv' x y
+
 @[simp, grind =] theorem map_inv (x : A) :
     f (InvolutiveResiduatedLattice.inv x) = InvolutiveResiduatedLattice.inv (f x) := f.map_inv' x
+
 @[simp, grind =] theorem map_dualAdd (x y : A) :
     f (InvolutiveResiduatedLattice.dualAdd x y) =
       InvolutiveResiduatedLattice.dualAdd (f x) (f y) := by
   rw [InvolutiveResiduatedLattice.dualAdd_def, f.map_inv, f.map_mul, f.map_inv, f.map_inv,
     ← InvolutiveResiduatedLattice.dualAdd_def]
+
 /-- Every involutive residuated lattice homomorphism is order-preserving. -/
 theorem map_le_map {x y : A} (h : x ≤ y) : f x ≤ f y := f.toResiduatedLatticeHom.map_le_map h
+
 /-- Monotonicity of a bundled involutive residuated lattice homomorphism. -/
 theorem monotone : Monotone f := f.toResiduatedLatticeHom.monotone
 end Simp
@@ -822,7 +929,9 @@ variable (A) in
 /-- Identity homomorphism on an involutive residuated lattice. -/
 protected def id : InvolutiveResiduatedLatticeHom A A :=
   { ResiduatedLatticeHom.id A with map_inv' _ := rfl }
+
 @[simp, grind =] theorem id_apply (x : A) : InvolutiveResiduatedLatticeHom.id A x = x := rfl
+
 /-- Composition of bundled involutive residuated lattice homomorphisms. -/
 def comp (g : InvolutiveResiduatedLatticeHom B C) (f : InvolutiveResiduatedLatticeHom A B) :
     InvolutiveResiduatedLatticeHom A C :=
@@ -830,10 +939,13 @@ def comp (g : InvolutiveResiduatedLatticeHom B C) (f : InvolutiveResiduatedLatti
     map_inv' x := by
       change g (f (InvolutiveResiduatedLattice.inv x)) = InvolutiveResiduatedLattice.inv (g (f x))
       rw [f.map_inv, g.map_inv] }
+
 @[simp, grind =] theorem comp_apply (g : InvolutiveResiduatedLatticeHom B C)
     (f : InvolutiveResiduatedLatticeHom A B) (x : A) : g.comp f x = g (f x) := rfl
+
 @[simp] theorem comp_id (f : InvolutiveResiduatedLatticeHom A B) :
     f.comp (InvolutiveResiduatedLatticeHom.id A) = f := ext fun _ ↦ rfl
+
 @[simp] theorem id_comp (f : InvolutiveResiduatedLatticeHom A B) :
     (InvolutiveResiduatedLatticeHom.id B).comp f = f := ext fun _ ↦ rfl
 
@@ -853,6 +965,7 @@ def ofMulInv (toFun : A → B) (map_sup' : ∀ x y : A, toFun (x ⊔ y) = toFun 
     map_rdiv' := fun y x ↦ by
       rw [InvolutiveResiduatedLattice.rdiv_eq_inv_mul, map_inv', map_mul', map_inv',
         ← InvolutiveResiduatedLattice.rdiv_eq_inv_mul] }
+
 @[simp, grind =] theorem ofMulInv_apply (toFun : A → B)
     (map_sup' map_inf' map_mul' map_one' map_inv') (x : A) :
     ofMulInv toFun map_sup' map_inf' map_mul' map_one' map_inv' x = toFun x := rfl
@@ -863,6 +976,7 @@ def ofMapInvOne (f : ResiduatedLatticeHom A B)
     (h1 : f (InvolutiveResiduatedLattice.inv 1) = InvolutiveResiduatedLattice.inv 1) :
     InvolutiveResiduatedLatticeHom A B :=
   { f with map_inv' := f.map_inv_iff_map_inv_one.mpr h1 }
+
 @[simp, grind =] theorem ofMapInvOne_apply (f : ResiduatedLatticeHom A B)
     (h1 : f (InvolutiveResiduatedLattice.inv 1) = InvolutiveResiduatedLattice.inv 1) (x : A) :
     ofMapInvOne f h1 x = f x := rfl
@@ -897,23 +1011,34 @@ section Simp
 variable (e : InvolutiveResiduatedLatticeEquiv A B)
 @[simp, grind =] lemma toResiduatedLatticeEquiv_apply (x : A) :
     e.toResiduatedLatticeEquiv x = e x := rfl
+
 /-- Underlying `InvolutiveResiduatedLatticeHom` of an `InvolutiveResiduatedLatticeEquiv`. -/
 def toInvolutiveResiduatedLatticeHom : InvolutiveResiduatedLatticeHom A B :=
   { e.toResiduatedLatticeEquiv.toResiduatedLatticeHom with map_inv' := e.map_inv' }
+
 @[simp, grind =] lemma toInvolutiveResiduatedLatticeHom_apply (x : A) :
     e.toInvolutiveResiduatedLatticeHom x = e x := rfl
+
 @[simp, grind =] theorem map_sup (x y : A) : e (x ⊔ y) = e x ⊔ e y := e.map_sup' x y
+
 @[simp, grind =] theorem map_inf (x y : A) : e (x ⊓ y) = e x ⊓ e y := e.map_inf' x y
+
 @[simp, grind =] theorem map_mul (x y : A) : e (x * y) = e x * e y := e.map_mul' x y
+
 @[simp, grind =] theorem map_one : e 1 = 1 := e.map_one'
+
 @[simp, grind =] theorem map_ldiv (x y : A) : e (ldiv x y) = ldiv (e x) (e y) := e.map_ldiv' x y
+
 @[simp, grind =] theorem map_rdiv (x y : A) : e (rdiv x y) = rdiv (e x) (e y) := e.map_rdiv' x y
+
 @[simp, grind =] theorem map_inv (x : A) :
     e (InvolutiveResiduatedLattice.inv x) = InvolutiveResiduatedLattice.inv (e x) := e.map_inv' x
+
 @[simp, grind =] theorem map_dualAdd (x y : A) :
     e (InvolutiveResiduatedLattice.dualAdd x y) =
       InvolutiveResiduatedLattice.dualAdd (e x) (e y) :=
   e.toInvolutiveResiduatedLatticeHom.map_dualAdd x y
+
 @[simp, grind =] theorem map_le_map_iff {x y : A} : e x ≤ e y ↔ x ≤ y :=
   e.toResiduatedLatticeEquiv.map_le_map_iff
 end Simp
@@ -922,16 +1047,21 @@ variable (A) in
 /-- Identity isomorphism on an involutive residuated lattice. -/
 def refl : InvolutiveResiduatedLatticeEquiv A A :=
   { ResiduatedLatticeEquiv.refl A with map_inv' _ := rfl }
+
 @[simp, grind =] theorem refl_apply (x : A) : refl A x = x := rfl
+
 /-- Inverse isomorphism of an `InvolutiveResiduatedLatticeEquiv`. -/
 def symm (e : InvolutiveResiduatedLatticeEquiv A B) : InvolutiveResiduatedLatticeEquiv B A :=
   have hr : ∀ z : B, e (e.toResiduatedLatticeEquiv.symm.toFun z) = z := e.right_inv
   { toResiduatedLatticeEquiv := e.toResiduatedLatticeEquiv.symm
     map_inv' _ := EquivLike.injective e <| by rw [e.map_inv, hr, hr] }
+
 @[simp, grind =] theorem symm_apply_apply (e : InvolutiveResiduatedLatticeEquiv A B) (x : A) :
     e.symm (e x) = x := e.left_inv x
+
 @[simp, grind =] theorem apply_symm_apply (e : InvolutiveResiduatedLatticeEquiv A B) (y : B) :
     e (e.symm y) = y := e.right_inv y
+
 @[simp] theorem symm_symm (e : InvolutiveResiduatedLatticeEquiv A B) : e.symm.symm = e :=
   ext fun _ ↦ rfl
 
@@ -941,6 +1071,7 @@ def trans (e₁ : InvolutiveResiduatedLatticeEquiv A B) (e₂ : InvolutiveResidu
   { e₁.toResiduatedLatticeEquiv.trans e₂.toResiduatedLatticeEquiv with
     map_inv' :=
       (e₂.toInvolutiveResiduatedLatticeHom.comp e₁.toInvolutiveResiduatedLatticeHom).map_inv }
+
 @[simp, grind =] theorem trans_apply (e₁ : InvolutiveResiduatedLatticeEquiv A B)
     (e₂ : InvolutiveResiduatedLatticeEquiv B C) (x : A) : e₁.trans e₂ x = e₂ (e₁ x) := rfl
 
@@ -949,6 +1080,7 @@ def trans (e₁ : InvolutiveResiduatedLatticeEquiv A B) (e₂ : InvolutiveResidu
 noncomputable def ofBijective (f : InvolutiveResiduatedLatticeHom A B)
     (hf : Function.Bijective f) : InvolutiveResiduatedLatticeEquiv A B :=
   { ResiduatedLatticeEquiv.ofBijective f.toResiduatedLatticeHom hf with map_inv' := f.map_inv }
+
 @[simp, grind =] theorem ofBijective_apply (f : InvolutiveResiduatedLatticeHom A B)
     (hf : Function.Bijective f) (x : A) : ofBijective f hf x = f x := rfl
 
@@ -965,9 +1097,11 @@ def ofMulInvEquiv (e : A ≃ B) (map_sup' : ∀ x y : A, e (x ⊔ y) = e x ⊔ e
     map_sup' := hom.map_sup, map_inf' := hom.map_inf, map_mul' := hom.map_mul,
     map_one' := hom.map_one, map_ldiv' := hom.map_ldiv, map_rdiv' := hom.map_rdiv,
     map_inv' := hom.map_inv }
+
 @[simp, grind =] theorem ofMulInvEquiv_apply (e : A ≃ B)
     (map_sup' map_inf' map_mul' map_one' map_inv') (x : A) :
     ofMulInvEquiv e map_sup' map_inf' map_mul' map_one' map_inv' x = e x := rfl
+
 @[simp, grind =] theorem ofMulInvEquiv_symm_apply (e : A ≃ B)
     (map_sup' map_inf' map_mul' map_one' map_inv') (y : B) :
     (ofMulInvEquiv e map_sup' map_inf' map_mul' map_one' map_inv').symm y = e.symm y := rfl

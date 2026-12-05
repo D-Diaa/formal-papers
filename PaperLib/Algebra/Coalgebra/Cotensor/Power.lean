@@ -71,6 +71,7 @@ private lemma lTensor_injective {K A B M : Type*} [Field K]
   refine Function.LeftInverse.injective (g := g.lTensor M) fun z ↦ ?_
   rw [← LinearMap.comp_apply, ← LinearMap.lTensor_comp, hg, LinearMap.lTensor_id,
     LinearMap.id_apply]
+
 private lemma lTensor_rTensor_assoc {R : Type*} [CommSemiring R] (A B C : Type*) {D : Type*}
     [AddCommMonoid A] [Module R A] [AddCommMonoid B] [Module R B]
     [AddCommMonoid C] [Module R C] [AddCommMonoid D] [Module R D] (f : B →ₗ[R] D) :
@@ -78,6 +79,7 @@ private lemma lTensor_rTensor_assoc {R : Type*} [CommSemiring R] (A B C : Type*)
       (_root_.TensorProduct.assoc R A D C).toLinearMap ∘ₗ (f.lTensor A).rTensor C :=
   _root_.TensorProduct.map_map_comp_assoc_eq
     (LinearMap.id : A →ₗ[R] A) f (LinearMap.id : C →ₗ[R] C)
+
 private lemma lTensor_lTensor_assoc {R : Type*} [CommSemiring R] (A B : Type*) {C D : Type*}
     [AddCommMonoid A] [Module R A] [AddCommMonoid B] [Module R B]
     [AddCommMonoid C] [Module R C] [AddCommMonoid D] [Module R D] (f : C →ₗ[R] D) :
@@ -86,12 +88,14 @@ private lemma lTensor_lTensor_assoc {R : Type*} [CommSemiring R] (A B : Type*) {
   simpa only [LinearMap.lTensor_def, _root_.TensorProduct.map_id] using
     _root_.TensorProduct.map_map_comp_assoc_eq
       (LinearMap.id : A →ₗ[R] A) (LinearMap.id : B →ₗ[R] B) f
+
 private lemma rTensor_rTensor_assoc {R : Type*} [CommSemiring R] (B C : Type*) {A D : Type*}
     [AddCommMonoid A] [Module R A] [AddCommMonoid B] [Module R B]
     [AddCommMonoid C] [Module R C] [AddCommMonoid D] [Module R D] (f : A →ₗ[R] D) :
     f.rTensor (B ⊗[R] C) ∘ₗ (_root_.TensorProduct.assoc R A B C).toLinearMap =
       (_root_.TensorProduct.assoc R D B C).toLinearMap ∘ₗ (f.rTensor B).rTensor C :=
   _root_.TensorProduct.ext_threefold fun _ _ _ ↦ rfl
+
 private lemma rTensor_lTensor_assoc_symm {R : Type*} [CommSemiring R] (A B C : Type*) {D : Type*}
     [AddCommMonoid A] [Module R A] [AddCommMonoid B] [Module R B]
     [AddCommMonoid C] [Module R C] [AddCommMonoid D] [Module R D] (f : B →ₗ[R] D) :
@@ -99,6 +103,7 @@ private lemma rTensor_lTensor_assoc_symm {R : Type*} [CommSemiring R] (A B C : T
       (_root_.TensorProduct.assoc R A D C).symm.toLinearMap ∘ₗ (f.rTensor C).lTensor A :=
   _root_.TensorProduct.map_map_comp_assoc_symm_eq
     (LinearMap.id : A →ₗ[R] A) f (LinearMap.id : C →ₗ[R] C)
+
 private lemma lTensor_tensor_assoc_symm {R : Type*} [CommSemiring R] (A B : Type*) {C D : Type*}
     [AddCommMonoid A] [Module R A] [AddCommMonoid B] [Module R B]
     [AddCommMonoid C] [Module R C] [AddCommMonoid D] [Module R D] (f : C →ₗ[R] D) :
@@ -107,6 +112,7 @@ private lemma lTensor_tensor_assoc_symm {R : Type*} [CommSemiring R] (A B : Type
   simpa only [LinearMap.lTensor_def, _root_.TensorProduct.map_id] using
     _root_.TensorProduct.map_map_comp_assoc_symm_eq
       (LinearMap.id : A →ₗ[R] A) (LinearMap.id : B →ₗ[R] B) f
+
 private lemma pentagon_assoc_symm {R : Type*} [CommSemiring R] (A B C D : Type*)
     [AddCommMonoid A] [Module R A] [AddCommMonoid B] [Module R B]
     [AddCommMonoid C] [Module R C] [AddCommMonoid D] [Module R D] :

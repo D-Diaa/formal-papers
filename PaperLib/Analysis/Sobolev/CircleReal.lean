@@ -141,6 +141,7 @@ theorem isClosed_evenRealSubmodule (s : ℝ) :
 end Subspace
 
 local instance instFactTwoPiPosCircleReal : Fact (0 < 2 * π) := ⟨Real.two_pi_pos⟩
+
 local instance instFactHalfLtOneCircleReal : Fact ((1 / 2 : ℝ) < 1) := ⟨by norm_num⟩
 
 private lemma weight_zero_right (r : ℝ) : weight r 0 = 1 := by simp [weight_def]
@@ -192,32 +193,42 @@ theorem ext_realCoeff {a b : EvenCircleSobolev s}
 
 instance : Zero (EvenCircleSobolev s) :=
   ⟨⟨0, isEvenReal_zero.im_coeff_eq_zero, isEvenReal_zero.coeff_neg⟩⟩
+
 instance : Add (EvenCircleSobolev s) :=
   ⟨fun a b ↦
     let h := isEvenReal_add a.isEvenReal_toCircleSobolev b.isEvenReal_toCircleSobolev
     ⟨a.toCircleSobolev + b.toCircleSobolev, h.im_coeff_eq_zero, h.coeff_neg⟩⟩
+
 instance : Neg (EvenCircleSobolev s) :=
   ⟨fun a ↦
     let h := isEvenReal_neg a.isEvenReal_toCircleSobolev
     ⟨-a.toCircleSobolev, h.im_coeff_eq_zero, h.coeff_neg⟩⟩
+
 instance : Sub (EvenCircleSobolev s) :=
   ⟨fun a b ↦
     let h := isEvenReal_sub a.isEvenReal_toCircleSobolev b.isEvenReal_toCircleSobolev
     ⟨a.toCircleSobolev - b.toCircleSobolev, h.im_coeff_eq_zero, h.coeff_neg⟩⟩
+
 instance : SMul ℝ (EvenCircleSobolev s) :=
   ⟨fun r a ↦
     let h := isEvenReal_smul_real r a.isEvenReal_toCircleSobolev
     ⟨r • a.toCircleSobolev, h.im_coeff_eq_zero, h.coeff_neg⟩⟩
+
 instance : SMul ℕ (EvenCircleSobolev s) := ⟨fun k a ↦ (k : ℝ) • a⟩
+
 instance : SMul ℤ (EvenCircleSobolev s) := ⟨fun k a ↦ (k : ℝ) • a⟩
 
 @[simp] theorem toCircleSobolev_zero : (0 : EvenCircleSobolev s).toCircleSobolev = 0 := (rfl)
+
 @[simp] theorem toCircleSobolev_add (a b : EvenCircleSobolev s) :
     (a + b).toCircleSobolev = a.toCircleSobolev + b.toCircleSobolev := (rfl)
+
 @[simp] theorem toCircleSobolev_neg (a : EvenCircleSobolev s) :
     (-a).toCircleSobolev = -a.toCircleSobolev := (rfl)
+
 @[simp] theorem toCircleSobolev_sub (a b : EvenCircleSobolev s) :
     (a - b).toCircleSobolev = a.toCircleSobolev - b.toCircleSobolev := (rfl)
+
 @[simp] theorem toCircleSobolev_smul (r : ℝ) (a : EvenCircleSobolev s) :
     (r • a).toCircleSobolev = r • a.toCircleSobolev := (rfl)
 
@@ -237,12 +248,16 @@ instance : Module ℝ (EvenCircleSobolev s) :=
 
 @[simp] theorem realCoeff_zero (n : ℤ) : (0 : EvenCircleSobolev s).realCoeff n = 0 := by
   simp [realCoeff_def]
+
 @[simp] theorem realCoeff_add (a b : EvenCircleSobolev s) (n : ℤ) :
     (a + b).realCoeff n = a.realCoeff n + b.realCoeff n := by simp [realCoeff_def]
+
 @[simp] theorem realCoeff_neg (a : EvenCircleSobolev s) (n : ℤ) :
     (-a).realCoeff n = -a.realCoeff n := by simp [realCoeff_def]
+
 @[simp] theorem realCoeff_sub (a b : EvenCircleSobolev s) (n : ℤ) :
     (a - b).realCoeff n = a.realCoeff n - b.realCoeff n := by simp [realCoeff_def]
+
 @[simp] theorem realCoeff_smul (r : ℝ) (a : EvenCircleSobolev s) (n : ℤ) :
     (r • a).realCoeff n = r * a.realCoeff n := by simp [realCoeff_def]
 
@@ -283,8 +298,10 @@ theorem toℓ2ₗ_injective : Function.Injective (toℓ2ₗ : EvenCircleSobolev 
 
 instance : NormedAddCommGroup (EvenCircleSobolev s) :=
   NormedAddCommGroup.induced _ _ (toℓ2ₗ : EvenCircleSobolev s →ₗ[ℝ] _) toℓ2ₗ_injective
+
 instance : NormedSpace ℝ (EvenCircleSobolev s) :=
   NormedSpace.induced ℝ _ _ (toℓ2ₗ : EvenCircleSobolev s →ₗ[ℝ] _)
+
 instance : InnerProductSpace ℝ (EvenCircleSobolev s) where
   inner a b := ⟪toℓ2ₗ a, toℓ2ₗ b⟫_ℝ
   norm_sq_eq_re_inner a := norm_sq_eq_re_inner (toℓ2ₗ a)
@@ -401,6 +418,7 @@ instance : One (EvenCircleSobolev s) :=
   ⟨⟨1, isEvenReal_one.im_coeff_eq_zero, isEvenReal_one.coeff_neg⟩⟩
 
 @[simp] theorem toCircleSobolev_one : (1 : EvenCircleSobolev s).toCircleSobolev = 1 := (rfl)
+
 @[simp] theorem realCoeff_one (n : ℤ) :
     (1 : EvenCircleSobolev s).realCoeff n = if n = 0 then 1 else 0 := by
   rcases eq_or_ne n 0 with rfl | hn
@@ -796,12 +814,16 @@ def inclusion (h : t ≤ s) : EvenCircleSobolev s →L[ℝ] EvenCircleSobolev t 
 
 @[simp] theorem toCircleSobolev_inclusion (h : t ≤ s) (a : EvenCircleSobolev s) :
     (inclusion h a).toCircleSobolev = CircleSobolev.inclusion h a.toCircleSobolev := (rfl)
+
 @[simp] theorem realCoeff_inclusion (h : t ≤ s) (a : EvenCircleSobolev s) (n : ℤ) :
     (inclusion h a).realCoeff n = a.realCoeff n := by simp [realCoeff_def]
+
 @[simp] theorem inclusion_refl (a : EvenCircleSobolev s) : inclusion le_rfl a = a :=
   ext_realCoeff fun _ ↦ by simp
+
 @[simp] theorem inclusion_inclusion {u : ℝ} (h₁ : u ≤ t) (h₂ : t ≤ s) (a : EvenCircleSobolev s) :
     inclusion h₁ (inclusion h₂ a) = inclusion (h₁.trans h₂) a := ext_realCoeff fun _ ↦ by simp
+
 @[simp] theorem inclusion_cosMode (h : t ≤ s) (k : ℕ) : inclusion h (cosMode s k) = cosMode t k :=
   ext_realCoeff fun _ ↦ by simp
 

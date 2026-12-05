@@ -167,9 +167,13 @@ def powDeriv2 (n : ℕ) (x : ℝ) : ℝ :=
   | m + 2 => ((m + 2 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) * x ^ m
 
 @[simp] lemma powDeriv_zero (x : ℝ) : powDeriv 0 x = 0 := rfl
+
 @[simp] lemma powDeriv_succ (m : ℕ) (x : ℝ) : powDeriv (m + 1) x = ((m + 1 : ℕ) : ℝ) * x ^ m := rfl
+
 @[simp] lemma powDeriv2_zero (x : ℝ) : powDeriv2 0 x = 0 := rfl
+
 @[simp] lemma powDeriv2_one (x : ℝ) : powDeriv2 1 x = 0 := rfl
+
 @[simp] lemma powDeriv2_add_two (m : ℕ) (x : ℝ) :
     powDeriv2 (m + 2) x = ((m + 2 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) * x ^ m := rfl
 

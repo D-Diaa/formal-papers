@@ -54,28 +54,35 @@ variable {Y : Type*} [MeasurableSpace Y]
 `\mu(s) = 0` or `\mu(s) = \infty`. -/
 def setIntegralMean (μ : Measure Y) (s : Set Y) (f : Y → ℝ) : ℝ :=
   (μ s).toReal⁻¹ * ∫ x in s, f x ∂μ
+
 /-- Explicit definitional formula for `TauCeti.setIntegralMean`. -/
 theorem setIntegralMean_def (μ : Measure Y) (s : Set Y) (f : Y → ℝ) :
     setIntegralMean μ s f = (μ s).toReal⁻¹ * ∫ x in s, f x ∂μ := by rfl
+
 /-- The integral mean of the zero function is `0`. -/
 @[simp] theorem setIntegralMean_zero (μ : Measure Y) (s : Set Y) :
     setIntegralMean μ s 0 = 0 := by simp [setIntegralMean_def]
+
 /-- The integral mean on the empty set is `0`. -/
 @[simp] theorem setIntegralMean_empty (μ : Measure Y) (f : Y → ℝ) :
     setIntegralMean μ ∅ f = 0 := by simp [setIntegralMean_def]
+
 /-- The integral mean vanishes on any set of measure zero. -/
 theorem setIntegralMean_eq_zero_of_measure_zero {μ : Measure Y} {s : Set Y}
     (hs : μ s = 0) (f : Y → ℝ) : setIntegralMean μ s f = 0 := by simp [setIntegralMean_def, hs]
+
 /-- Almost-everywhere congruence of `TauCeti.setIntegralMean` on `s`. -/
 theorem setIntegralMean_congr_ae {μ : Measure Y} {s : Set Y} {f g : Y → ℝ}
     (h : f =ᵐ[μ.restrict s] g) : setIntegralMean μ s f = setIntegralMean μ s g := by
   rw [setIntegralMean_def, setIntegralMean_def, integral_congr_ae h]
+
 /-- The integral mean of a constant function `c` on a set `s` with `0 < \mu(s) < \infty` is `c`. -/
 theorem setIntegralMean_const {μ : Measure Y} {s : Set Y}
     (hpos : 0 < μ s) (hfin : μ s ≠ ⊤) (c : ℝ) : setIntegralMean μ s (fun _ ↦ c) = c := by
   have hreal : 0 < (μ s).toReal := ENNReal.toReal_pos hpos.ne' hfin
   rw [setIntegralMean_def, setIntegral_const, smul_eq_mul, Measure.real,
     ← mul_assoc, inv_mul_cancel₀ hreal.ne', one_mul]
+
 /-- Elementwise Lipschitz oscillation bound: if `\alpha` is `L_\alpha`-Lipschitz and integrable on a
 measurable set `s` with `0 < \mu(s) < \infty` and pairwise distances bounded by `h_\kappa`, then
 `|\alpha(x) - \mathrm{avg}_{\mu, s}(\alpha)| \le L_\alpha h_\kappa` for every `x \in s`. -/
@@ -113,6 +120,7 @@ private lemma integrableOn_sq_sub_const {μ : Measure Y} {e : Set Y}
   rw [heq]
   exact (hg.integrable_sq.sub ((hg.integrable one_le_two).const_mul (2 * m))).add
     (integrableOn_const hfin)
+
 private lemma inner_setIntegral_sq_sub_eq {μ : Measure Y} {e : Set Y}
     (hpos : 0 < μ e) (hfin : μ e ≠ ⊤) {g : Y → ℝ} (hg : MemLp g 2 (μ.restrict e)) (x : Y) :
     ∫ y in e, (g x - g y) ^ 2 ∂μ = (μ e).toReal * (g x - setIntegralMean μ e g) ^ 2 +
@@ -136,6 +144,7 @@ private lemma inner_setIntegral_sq_sub_eq {μ : Measure Y} {e : Set Y}
   rw [hexp, integral_add hint12 (integrableOn_sq_sub_const hfin hg m), integral_sub hint1 hint2,
     setIntegral_const, smul_eq_mul, Measure.real, integral_const_mul, hmean_zero, mul_zero,
     sub_zero]
+
 /-- Exact variance identity `2 \mu(e) \int_e (g - \mathrm{avg}_{\mu, e}(g))^2\,d\mu =
 \int_e \int_e (g(x) - g(y))^2\,d\mu(y)\,d\mu(x)` on any finite-measure subset `e` with
 `0 < \mu(e) < \infty` and `g \in L^2(\mu|_e)`. -/
@@ -162,20 +171,24 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 def piecewiseBoundaryConst (Ω : Set (WithLp 2 (ℝ × E))) (F : Finset ι)
     (e : ι → Set (WithLp 2 (ℝ × E))) (g : WithLp 2 (ℝ × E) → ℝ) (x : WithLp 2 (ℝ × E)) : ℝ :=
   ∑ k ∈ F, (e k).indicator (fun _ ↦ setIntegralMean (frontierSurfaceMeasure Ω) (e k) g) x
+
 /-- Explicit definitional formula for `TauCeti.piecewiseBoundaryConst`. -/
 theorem piecewiseBoundaryConst_def (Ω : Set (WithLp 2 (ℝ × E))) (F : Finset ι)
     (e : ι → Set (WithLp 2 (ℝ × E))) (g : WithLp 2 (ℝ × E) → ℝ) (x : WithLp 2 (ℝ × E)) :
     piecewiseBoundaryConst Ω F e g x =
       ∑ k ∈ F, (e k).indicator (fun _ ↦ setIntegralMean (frontierSurfaceMeasure Ω) (e k) g) x := by
   rfl
+
 /-- On an empty face index set, `TauCeti.piecewiseBoundaryConst` vanishes identically. -/
 @[simp] theorem piecewiseBoundaryConst_empty (Ω : Set (WithLp 2 (ℝ × E)))
     (e : ι → Set (WithLp 2 (ℝ × E))) (g : WithLp 2 (ℝ × E) → ℝ) (x : WithLp 2 (ℝ × E)) :
     piecewiseBoundaryConst Ω (∅ : Finset ι) e g x = 0 := by simp [piecewiseBoundaryConst_def]
+
 /-- `TauCeti.piecewiseBoundaryConst` of the zero function vanishes identically. -/
 @[simp] theorem piecewiseBoundaryConst_zero (Ω : Set (WithLp 2 (ℝ × E))) (F : Finset ι)
     (e : ι → Set (WithLp 2 (ℝ × E))) (x : WithLp 2 (ℝ × E)) :
     piecewiseBoundaryConst Ω F e 0 x = 0 := by simp [piecewiseBoundaryConst_def]
+
 /-- On a pairwise disjoint family of faces, `TauCeti.piecewiseBoundaryConst` evaluates to the
 face integral mean on each face `e_k`. -/
 theorem piecewiseBoundaryConst_apply_of_pairwiseDisjoint {Ω : Set (WithLp 2 (ℝ × E))}
@@ -189,6 +202,7 @@ theorem piecewiseBoundaryConst_apply_of_pairwiseDisjoint {Ω : Set (WithLp 2 (�
     Finset.sum_eq_zero fun j hj ↦ indicator_of_notMem
       (Set.disjoint_left.mp (hdisj hk (Finset.mem_of_mem_erase hj)
         (Finset.ne_of_mem_erase hj).symm) hx) _, add_zero]
+
 /-- On a `\sigma_\Omega`-almost-disjoint family of faces, `TauCeti.piecewiseBoundaryConst` agrees
 almost everywhere on each measurable face `e_k` with the constant face mean
 `\mathrm{avg}_{\sigma_\Omega, e_k}(g)`. -/

@@ -121,6 +121,7 @@ lemma mobiusDenom_def (x y : E) :
     mobiusDenom x y = 1 + 2 * ⟪x, y⟫_ℝ + ‖x‖ ^ 2 * ‖y‖ ^ 2 := by rfl
 
 @[simp] lemma mobiusDenom_zero_left (y : E) : mobiusDenom 0 y = 1 := by simp [mobiusDenom]
+
 @[simp] lemma mobiusDenom_zero_right (x : E) : mobiusDenom x 0 = 1 := by simp [mobiusDenom]
 
 /-- Symmetry of the Möbius denominator: `mobiusDenom x y = mobiusDenom y x`. -/
@@ -178,6 +179,7 @@ theorem mobiusAdd_mem_ball {x y : E} (hx : ‖x‖ < 1) (hy : ‖y‖ < 1) :
     mobiusAdd x y ∈ Metric.ball (0 : E) 1 := mem_ball_zero_iff.mpr (norm_mobiusAdd_lt_one hx hy)
 
 @[simp] theorem zero_mobiusAdd (y : E) : mobiusAdd 0 y = y := by simp [mobiusAdd]
+
 @[simp] theorem mobiusAdd_zero (x : E) : mobiusAdd x 0 = x := by simp [mobiusAdd]
 
 /-- Left inverse property for Möbius addition: `mobiusAdd (-x) x = 0`. -/
@@ -282,6 +284,7 @@ lemma mobiusSmul_def (t : ℝ) (x : E) :
       ((Real.tanh (t * Real.artanh ‖x‖) / ‖x‖) • x) := by rfl
 
 @[simp] theorem mobiusSmul_zero (t : ℝ) : mobiusSmul t (0 : E) = 0 := by simp [mobiusSmul]
+
 @[simp] theorem zero_mobiusSmul (x : E) : mobiusSmul 0 x = 0 := by simp [mobiusSmul]
 
 /-- Unit scalar multiplication on the open unit ball: `mobiusSmul 1 x = x`. -/
@@ -427,6 +430,7 @@ theorem norm_poincareExp_lt_one {x : E} (hx : ‖x‖ < 1) (v : E) : ‖poincare
   norm_mobiusAdd_lt_one hx (norm_poincareExpDir_lt_one x v)
 
 @[simp] theorem poincareExp_zero (x : E) : poincareExp x 0 = x := by simp [poincareExp]
+
 @[simp] theorem poincareLog_self (x : E) : poincareLog x x = 0 := by simp [poincareLog]
 
 /-- Exponential map at the origin: `poincareExp 0 v`. -/
@@ -822,6 +826,7 @@ theorem add_mobiusSmulR {r : ℝ} (hr : r ≠ 0) (s t : ℝ) (x : E) :
     inv_smul_smul₀ hr, inv_smul_smul₀ hr, add_mobiusSmul]
 
 @[simp] theorem mobiusAddR_one (x y : E) : mobiusAddR 1 x y = mobiusAdd x y := by simp [mobiusAddR]
+
 @[simp] theorem mobiusSmulR_one (t : ℝ) (x : E) : mobiusSmulR 1 t x = mobiusSmul t x := by
   simp [mobiusSmulR]
 

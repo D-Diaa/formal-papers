@@ -132,10 +132,12 @@ $P(\mathrm{D})y(x) = \sum_{k=0}^{\deg_{\mathbb{N}}(P)} p_k y^{(k)}(x)$ acting on
 $y : \mathbb{R} \to \mathbb{C}$. -/
 noncomputable def polyDiffOp (P : ℂ[X]) (y : ℝ → ℂ) (x : ℝ) : ℂ :=
   ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y x
+
 /-- Function-level defining formula for `PaperLib.ODE.polyDiffOp`. -/
 theorem polyDiffOp_def (P : ℂ[X]) (y : ℝ → ℂ) :
     polyDiffOp P y =
       fun x ↦ ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y x := by rfl
+
 @[simp, grind =] theorem polyDiffOp_apply (P : ℂ[X]) (y : ℝ → ℂ) (x : ℝ) :
     polyDiffOp P y x =
       ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y x := by rfl
@@ -145,10 +147,12 @@ $P(\mathrm{D})y(x) = \sum_{k=0}^{\deg_{\mathbb{N}}(P)} p_k y^{(k)}(x)$ acting on
 $y : \mathbb{R} \to \mathbb{R}$. -/
 noncomputable def realPolyDiffOp (P : ℝ[X]) (y : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y x
+
 /-- Function-level defining formula for `PaperLib.ODE.realPolyDiffOp`. -/
 theorem realPolyDiffOp_def (P : ℝ[X]) (y : ℝ → ℝ) :
     realPolyDiffOp P y =
       fun x ↦ ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y x := by rfl
+
 @[simp, grind =] theorem realPolyDiffOp_apply (P : ℝ[X]) (y : ℝ → ℝ) (x : ℝ) :
     realPolyDiffOp P y x =
       ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y x := by rfl
@@ -177,21 +181,26 @@ theorem realPolyDiffOp_eq_sum_range {P : ℝ[X]} {m : ℕ} (hm : P.natDegree ≤
 /-- The zero complex polynomial induces the zero differential operator. -/
 @[simp high] theorem polyDiffOp_zero (y : ℝ → ℂ) (x : ℝ) : polyDiffOp 0 y x = 0 := by
   simp [polyDiffOp_apply]
+
 /-- A constant complex polynomial $C(a)$ acts by pointwise multiplication by $a$. -/
 @[simp high] theorem polyDiffOp_C (a : ℂ) (y : ℝ → ℂ) (x : ℝ) :
     polyDiffOp (C a) y x = a * y x := by
   rw [polyDiffOp_eq_sum_range (m := 0) (natDegree_C a).le]; simp
+
 /-- The unit polynomial $1 \in \mathbb{C}[X]$ induces the identity operator. -/
 @[simp high] theorem polyDiffOp_one (y : ℝ → ℂ) (x : ℝ) : polyDiffOp 1 y x = y x := by
   have h := polyDiffOp_C 1 y x; rwa [map_one, one_mul] at h
+
 /-- The indeterminate $X \in \mathbb{C}[X]$ induces first-order differentiation `deriv`. -/
 @[simp high] theorem polyDiffOp_X (y : ℝ → ℂ) (x : ℝ) : polyDiffOp X y x = deriv y x := by
   rw [polyDiffOp_eq_sum_range (m := 1) natDegree_X_le, Finset.sum_range_succ,
     Finset.sum_range_one]; simp
+
 /-- A monomial $X^k \in \mathbb{C}[X]$ induces the $k$-th iterated derivative `iteratedDeriv k`. -/
 @[simp high] theorem polyDiffOp_X_pow (k : ℕ) (y : ℝ → ℂ) (x : ℝ) :
     polyDiffOp (X ^ k) y x = iteratedDeriv k y x := by
   rw [polyDiffOp_eq_sum_range (m := k) (natDegree_X_pow_le k)]; simp [coeff_X_pow]
+
 /-- A monic linear factor $X - C(r) \in \mathbb{C}[X]$ acts as $y'(x) - r y(x)$. -/
 theorem polyDiffOp_X_sub_C (r : ℂ) (y : ℝ → ℂ) (x : ℝ) :
     polyDiffOp (X - C r) y x = deriv y x - r * y x := by
@@ -204,21 +213,26 @@ theorem polyDiffOp_X_sub_C (r : ℂ) (y : ℝ → ℂ) (x : ℝ) :
 /-- The zero real polynomial induces the zero differential operator. -/
 @[simp high] theorem realPolyDiffOp_zero (y : ℝ → ℝ) (x : ℝ) : realPolyDiffOp 0 y x = 0 := by
   simp [realPolyDiffOp_apply]
+
 /-- A constant real polynomial $C(a)$ acts by pointwise multiplication by $a$. -/
 @[simp high] theorem realPolyDiffOp_C (a : ℝ) (y : ℝ → ℝ) (x : ℝ) :
     realPolyDiffOp (C a) y x = a * y x := by
   rw [realPolyDiffOp_eq_sum_range (m := 0) (natDegree_C a).le]; simp
+
 /-- The unit polynomial $1 \in \mathbb{R}[X]$ induces the identity operator. -/
 @[simp high] theorem realPolyDiffOp_one (y : ℝ → ℝ) (x : ℝ) : realPolyDiffOp 1 y x = y x := by
   have h := realPolyDiffOp_C 1 y x; rwa [map_one, one_mul] at h
+
 /-- The indeterminate $X \in \mathbb{R}[X]$ induces first-order differentiation `deriv`. -/
 @[simp high] theorem realPolyDiffOp_X (y : ℝ → ℝ) (x : ℝ) : realPolyDiffOp X y x = deriv y x := by
   rw [realPolyDiffOp_eq_sum_range (m := 1) natDegree_X_le, Finset.sum_range_succ,
     Finset.sum_range_one]; simp
+
 /-- A monomial $X^k \in \mathbb{R}[X]$ induces the $k$-th iterated derivative `iteratedDeriv k`. -/
 @[simp high] theorem realPolyDiffOp_X_pow (k : ℕ) (y : ℝ → ℝ) (x : ℝ) :
     realPolyDiffOp (X ^ k) y x = iteratedDeriv k y x := by
   rw [realPolyDiffOp_eq_sum_range (m := k) (natDegree_X_pow_le k)]; simp [coeff_X_pow]
+
 /-- A monic linear factor $X - C(r) \in \mathbb{R}[X]$ acts as $y'(x) - r y(x)$. -/
 theorem realPolyDiffOp_X_sub_C (r : ℝ) (y : ℝ → ℝ) (x : ℝ) :
     realPolyDiffOp (X - C r) y x = deriv y x - r * y x := by
@@ -240,6 +254,7 @@ theorem polyDiffOp_add_left (P Q : ℂ[X]) (y : ℝ → ℂ) (x : ℝ) :
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [coeff_add, add_mul]
+
 /-- Left scalar-polynomial homogeneity $(C(a) P)(\mathrm{D})y(x) = a\, P(\mathrm{D})y(x)$ for
 `PaperLib.ODE.polyDiffOp`. -/
 theorem polyDiffOp_C_mul (a : ℂ) (P : ℂ[X]) (y : ℝ → ℂ) (x : ℝ) :
@@ -248,10 +263,12 @@ theorem polyDiffOp_C_mul (a : ℂ) (P : ℂ[X]) (y : ℝ → ℂ) (x : ℝ) :
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [coeff_C_mul, mul_assoc]
+
 /-- Negation in the polynomial symbol for `PaperLib.ODE.polyDiffOp`. -/
 theorem polyDiffOp_neg_left (P : ℂ[X]) (y : ℝ → ℂ) (x : ℝ) :
     polyDiffOp (-P) y x = -polyDiffOp P y x := by
   simpa only [map_neg, map_one, neg_one_mul] using polyDiffOp_C_mul (-1) P y x
+
 /-- Subtractitivity in the polynomial symbol $P - Q$ for `PaperLib.ODE.polyDiffOp`. -/
 theorem polyDiffOp_sub_left (P Q : ℂ[X]) (y : ℝ → ℂ) (x : ℝ) :
     polyDiffOp (P - Q) y x = polyDiffOp P y x - polyDiffOp Q y x := by
@@ -267,6 +284,7 @@ theorem realPolyDiffOp_add_left (P Q : ℝ[X]) (y : ℝ → ℝ) (x : ℝ) :
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [coeff_add, add_mul]
+
 /-- Left scalar-polynomial homogeneity $(C(a) P)(\mathrm{D})y(x) = a\, P(\mathrm{D})y(x)$ for
 `PaperLib.ODE.realPolyDiffOp`. -/
 theorem realPolyDiffOp_C_mul (a : ℝ) (P : ℝ[X]) (y : ℝ → ℝ) (x : ℝ) :
@@ -275,10 +293,12 @@ theorem realPolyDiffOp_C_mul (a : ℝ) (P : ℝ[X]) (y : ℝ → ℝ) (x : ℝ) 
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [coeff_C_mul, mul_assoc]
+
 /-- Negation in the polynomial symbol for `PaperLib.ODE.realPolyDiffOp`. -/
 theorem realPolyDiffOp_neg_left (P : ℝ[X]) (y : ℝ → ℝ) (x : ℝ) :
     realPolyDiffOp (-P) y x = -realPolyDiffOp P y x := by
   simpa only [map_neg, map_one, neg_one_mul] using realPolyDiffOp_C_mul (-1) P y x
+
 /-- Subtractitivity in the polynomial symbol $P - Q$ for `PaperLib.ODE.realPolyDiffOp`. -/
 theorem realPolyDiffOp_sub_left (P Q : ℝ[X]) (y : ℝ → ℝ) (x : ℝ) :
     realPolyDiffOp (P - Q) y x = realPolyDiffOp P y x - realPolyDiffOp Q y x := by
@@ -287,19 +307,23 @@ theorem realPolyDiffOp_sub_left (P Q : ℝ[X]) (y : ℝ → ℝ) (x : ℝ) :
 /-- `PaperLib.ODE.polyDiffOp` maps the zero function to $0$. -/
 @[simp high] theorem polyDiffOp_zero_fun (P : ℂ[X]) (x : ℝ) : polyDiffOp P 0 x = 0 := by
   simp [polyDiffOp_apply]
+
 /-- Unconditional complex-scalar homogeneity of `PaperLib.ODE.polyDiffOp` in the function
 argument. -/
 theorem polyDiffOp_const_mul (P : ℂ[X]) (c : ℂ) (y : ℝ → ℂ) (x : ℝ) :
     polyDiffOp P (fun t ↦ c * y t) x = c * polyDiffOp P y x := by
   simp only [polyDiffOp_apply, iteratedDeriv_const_mul_field, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by ring
+
 /-- Pointwise scalar-multiplication homogeneity of `PaperLib.ODE.polyDiffOp`. -/
 theorem polyDiffOp_smul (P : ℂ[X]) (c : ℂ) (y : ℝ → ℂ) (x : ℝ) :
     polyDiffOp P (c • y) x = c * polyDiffOp P y x := polyDiffOp_const_mul P c y x
+
 /-- Function negation commutes with `PaperLib.ODE.polyDiffOp`. -/
 theorem polyDiffOp_neg (P : ℂ[X]) (y : ℝ → ℂ) (x : ℝ) :
     polyDiffOp P (-y) x = -polyDiffOp P y x := by
   simpa only [neg_one_smul, neg_one_mul] using polyDiffOp_smul P (-1) y x
+
 /-- Pointwise additivity of `PaperLib.ODE.polyDiffOp` for functions that are
 $C^{\deg_{\mathbb{N}}(P)}$ at $x$. -/
 theorem polyDiffOp_add (P : ℂ[X]) {y₁ y₂ : ℝ → ℂ} {x : ℝ}
@@ -310,6 +334,7 @@ theorem polyDiffOp_add (P : ℂ[X]) {y₁ y₂ : ℝ → ℂ} {x : ℝ}
   have hle : (k : ℕ∞ω) ≤ (P.natDegree : ℕ∞ω) := by
     exact_mod_cast Nat.le_of_lt_succ (Finset.mem_range.mp hk)
   rw [iteratedDeriv_add (hy₁.of_le hle) (hy₂.of_le hle), mul_add]
+
 /-- Pointwise subtractitivity of `PaperLib.ODE.polyDiffOp` for functions that are
 $C^{\deg_{\mathbb{N}}(P)}$ at $x$. -/
 theorem polyDiffOp_sub (P : ℂ[X]) {y₁ y₂ : ℝ → ℂ} {x : ℝ}
@@ -317,6 +342,7 @@ theorem polyDiffOp_sub (P : ℂ[X]) {y₁ y₂ : ℝ → ℂ} {x : ℝ}
     polyDiffOp P (y₁ - y₂) x = polyDiffOp P y₁ x - polyDiffOp P y₂ x := by
   have hy₂_neg : ContDiffAt ℝ P.natDegree (-y₂) x := hy₂.neg
   rw [sub_eq_add_neg, polyDiffOp_add P hy₁ hy₂_neg, polyDiffOp_neg, sub_eq_add_neg]
+
 /-- Finite-sum linearity of `PaperLib.ODE.polyDiffOp` for families of functions that are
 $C^{\deg_{\mathbb{N}}(P)}$ at $x$. -/
 theorem polyDiffOp_sum {ι : Type*} (P : ℂ[X]) (I : Finset ι) {y : ι → ℝ → ℂ} {x : ℝ}
@@ -337,19 +363,23 @@ theorem polyDiffOp_sum {ι : Type*} (P : ℂ[X]) (I : Finset ι) {y : ι → ℝ
 /-- `PaperLib.ODE.realPolyDiffOp` maps the zero function to $0$. -/
 @[simp high] theorem realPolyDiffOp_zero_fun (P : ℝ[X]) (x : ℝ) : realPolyDiffOp P 0 x = 0 := by
   simp [realPolyDiffOp_apply]
+
 /-- Unconditional real-scalar homogeneity of `PaperLib.ODE.realPolyDiffOp` in the function
 argument. -/
 theorem realPolyDiffOp_const_mul (P : ℝ[X]) (c : ℝ) (y : ℝ → ℝ) (x : ℝ) :
     realPolyDiffOp P (fun t ↦ c * y t) x = c * realPolyDiffOp P y x := by
   simp only [realPolyDiffOp_apply, iteratedDeriv_const_mul_field, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by ring
+
 /-- Pointwise scalar-multiplication homogeneity of `PaperLib.ODE.realPolyDiffOp`. -/
 theorem realPolyDiffOp_smul (P : ℝ[X]) (c : ℝ) (y : ℝ → ℝ) (x : ℝ) :
     realPolyDiffOp P (c • y) x = c * realPolyDiffOp P y x := realPolyDiffOp_const_mul P c y x
+
 /-- Function negation commutes with `PaperLib.ODE.realPolyDiffOp`. -/
 theorem realPolyDiffOp_neg (P : ℝ[X]) (y : ℝ → ℝ) (x : ℝ) :
     realPolyDiffOp P (-y) x = -realPolyDiffOp P y x := by
   simpa only [neg_one_smul, neg_one_mul] using realPolyDiffOp_smul P (-1) y x
+
 /-- Pointwise additivity of `PaperLib.ODE.realPolyDiffOp` for functions that are
 $C^{\deg_{\mathbb{N}}(P)}$ at $x$. -/
 theorem realPolyDiffOp_add (P : ℝ[X]) {y₁ y₂ : ℝ → ℝ} {x : ℝ}
@@ -360,6 +390,7 @@ theorem realPolyDiffOp_add (P : ℝ[X]) {y₁ y₂ : ℝ → ℝ} {x : ℝ}
   have hle : (k : ℕ∞ω) ≤ (P.natDegree : ℕ∞ω) := by
     exact_mod_cast Nat.le_of_lt_succ (Finset.mem_range.mp hk)
   rw [iteratedDeriv_add (hy₁.of_le hle) (hy₂.of_le hle), mul_add]
+
 /-- Pointwise subtractitivity of `PaperLib.ODE.realPolyDiffOp` for functions that are
 $C^{\deg_{\mathbb{N}}(P)}$ at $x$. -/
 theorem realPolyDiffOp_sub (P : ℝ[X]) {y₁ y₂ : ℝ → ℝ} {x : ℝ}
@@ -367,6 +398,7 @@ theorem realPolyDiffOp_sub (P : ℝ[X]) {y₁ y₂ : ℝ → ℝ} {x : ℝ}
     realPolyDiffOp P (y₁ - y₂) x = realPolyDiffOp P y₁ x - realPolyDiffOp P y₂ x := by
   have hy₂_neg : ContDiffAt ℝ P.natDegree (-y₂) x := hy₂.neg
   rw [sub_eq_add_neg, realPolyDiffOp_add P hy₁ hy₂_neg, realPolyDiffOp_neg, sub_eq_add_neg]
+
 /-- Finite-sum linearity of `PaperLib.ODE.realPolyDiffOp` for families of functions that are
 $C^{\deg_{\mathbb{N}}(P)}$ at $x$. -/
 theorem realPolyDiffOp_sum {ι : Type*} (P : ℝ[X]) (I : Finset ι) {y : ι → ℝ → ℝ} {x : ℝ}

@@ -400,6 +400,7 @@ private lemma infinite_pos_discreteDyadicMaximalPosENorm_of_ne_zero {a : ℤ →
 private lemma encard_lt_mono {F G : ℤ → ℝ≥0∞} {a b : ℝ} (hab : a ≤ b) (hFG : ∀ m, F m ≤ G m) :
     {m : ℤ | ENNReal.ofReal b < F m}.encard ≤ {m : ℤ | ENNReal.ofReal a < G m}.encard :=
   Set.encard_le_encard fun m hm ↦ ((ENNReal.ofReal_le_ofReal hab).trans_lt hm).trans_le (hFG m)
+
 private lemma count_lt_of_encard {S T : Set ℤ} (h : S.encard ≤ 3 * T.encard) :
     Measure.count S ≤ 3 * Measure.count T := by
   rw [Measure.count_apply MeasurableSet.of_discrete, Measure.count_apply MeasurableSet.of_discrete]
@@ -418,45 +419,54 @@ theorem encard_lt_discreteUncenteredMaximalENorm_le (a : ℤ → ℝ) (lam : ℝ
     · exact (encard_lt_discreteUncenteredMaximalENorm_le_of_finite hlam hfin).2
     · have hinf : {m : ℤ | ENNReal.ofReal lam < discreteDyadicMaximalPosENorm a m}.Infinite := hfin
       rw [hinf.encard_eq]; simp
+
 theorem encard_lt_discreteUncenteredMaximalENorm_le_dyadic (a : ℤ → ℝ) (lam : ℝ) :
     {m : ℤ | ENNReal.ofReal (4 * lam) < discreteUncenteredMaximalENorm a m}.encard ≤
       3 * {m : ℤ | ENNReal.ofReal lam < discreteDyadicMaximalENorm a m}.encard :=
   (encard_lt_discreteUncenteredMaximalENorm_le a lam).trans (mul_le_mul_right
     (encard_lt_mono le_rfl (discreteDyadicMaximalPosENorm_le_discreteDyadicMaximalENorm a)) 3)
+
 theorem count_lt_discreteUncenteredMaximalENorm_le (a : ℤ → ℝ) (lam : ℝ) :
     Measure.count {m : ℤ | ENNReal.ofReal (4 * lam) < discreteUncenteredMaximalENorm a m} ≤
       3 * Measure.count {m : ℤ | ENNReal.ofReal lam < discreteDyadicMaximalPosENorm a m} :=
   count_lt_of_encard (encard_lt_discreteUncenteredMaximalENorm_le a lam)
+
 theorem count_lt_discreteUncenteredMaximalENorm_le_dyadic (a : ℤ → ℝ) (lam : ℝ) :
     Measure.count {m : ℤ | ENNReal.ofReal (4 * lam) < discreteUncenteredMaximalENorm a m} ≤
       3 * Measure.count {m : ℤ | ENNReal.ofReal lam < discreteDyadicMaximalENorm a m} :=
   count_lt_of_encard (encard_lt_discreteUncenteredMaximalENorm_le_dyadic a lam)
+
 theorem encard_lt_discreteCenteredPosMaximalENorm_le (a : ℤ → ℝ) (lam : ℝ) :
     {m : ℤ | ENNReal.ofReal (4 * lam) < discreteCenteredPosMaximalENorm a m}.encard ≤
       3 * {m : ℤ | ENNReal.ofReal lam < discreteDyadicMaximalPosENorm a m}.encard :=
   (encard_lt_mono le_rfl
     (discreteCenteredPosMaximalENorm_le_discreteUncenteredMaximalENorm a)).trans
     (encard_lt_discreteUncenteredMaximalENorm_le a lam)
+
 theorem encard_lt_discreteCenteredPosMaximalENorm_le_dyadic (a : ℤ → ℝ) (lam : ℝ) :
     {m : ℤ | ENNReal.ofReal (4 * lam) < discreteCenteredPosMaximalENorm a m}.encard ≤
       3 * {m : ℤ | ENNReal.ofReal lam < discreteDyadicMaximalENorm a m}.encard :=
   (encard_lt_mono le_rfl
     (discreteCenteredPosMaximalENorm_le_discreteUncenteredMaximalENorm a)).trans
     (encard_lt_discreteUncenteredMaximalENorm_le_dyadic a lam)
+
 theorem count_lt_discreteCenteredPosMaximalENorm_le (a : ℤ → ℝ) (lam : ℝ) :
     Measure.count {m : ℤ | ENNReal.ofReal (4 * lam) < discreteCenteredPosMaximalENorm a m} ≤
       3 * Measure.count {m : ℤ | ENNReal.ofReal lam < discreteDyadicMaximalPosENorm a m} :=
   count_lt_of_encard (encard_lt_discreteCenteredPosMaximalENorm_le a lam)
+
 theorem count_lt_discreteCenteredPosMaximalENorm_le_dyadic (a : ℤ → ℝ) (lam : ℝ) :
     Measure.count {m : ℤ | ENNReal.ofReal (4 * lam) < discreteCenteredPosMaximalENorm a m} ≤
       3 * Measure.count {m : ℤ | ENNReal.ofReal lam < discreteDyadicMaximalENorm a m} :=
   count_lt_of_encard (encard_lt_discreteCenteredPosMaximalENorm_le_dyadic a lam)
+
 theorem finite_lt_discreteUncenteredMaximalENorm {a : ℤ → ℝ} {p lam : ℝ} (hp : 1 ≤ p)
     (ha : Memℓp a (ENNReal.ofReal p)) (hlam : 0 < lam) :
     {m : ℤ | ENNReal.ofReal lam < discreteUncenteredMaximalENorm a m}.Finite := by
   rw [show lam = 4 * (lam / 4) by ring]
   exact (encard_lt_discreteUncenteredMaximalENorm_le_of_finite (by positivity)
     (finite_lt_discreteDyadicMaximalPosENorm hp ha (by positivity))).1
+
 theorem finite_lt_discreteCenteredPosMaximalENorm {a : ℤ → ℝ} {p lam : ℝ} (hp : 1 ≤ p)
     (ha : Memℓp a (ENNReal.ofReal p)) (hlam : 0 < lam) :
     {m : ℤ | ENNReal.ofReal lam < discreteCenteredPosMaximalENorm a m}.Finite :=

@@ -56,19 +56,23 @@ namespace Group
 class IsDivisible (G : Type*) [Group G] : Prop where
   /-- Existence of an $n$-th root in $G$ for every $g \in G$ and $n > 0$. -/
   exists_pow_eq : ∀ (g : G) (n : ℕ), 0 < n → ∃ h : G, h ^ n = g
+
 /-- Elementwise characterization of `Group.IsDivisible G`. -/
 @[simp, grind =] lemma isDivisible_iff (G : Type*) [Group G] :
     IsDivisible G ↔ ∀ (g : G) (n : ℕ), 0 < n → ∃ h : G, h ^ n = g :=
   ⟨fun h ↦ h.exists_pow_eq, fun h ↦ ⟨h⟩⟩
+
 /-- A group $G$ satisfies `Group.IsDivisible` iff it admits a `RootableBy G ℕ` structure. -/
 theorem isDivisible_iff_rootableByNat (G : Type*) [Group G] :
     IsDivisible G ↔ Nonempty (RootableBy G ℕ) :=
   ⟨fun h ↦ ⟨rootableByOfPowLeftSurj G ℕ fun hn g ↦
       h.exists_pow_eq g _ (Nat.pos_of_ne_zero hn)⟩,
     fun ⟨_⟩ ↦ ⟨fun g _ hn ↦ RootableBy.surjective_pow G ℕ hn.ne' g⟩⟩
+
 /-- Every `RootableBy G ℕ` group satisfies `Group.IsDivisible`. -/
 instance instIsDivisibleOfRootableByNat (G : Type*) [Group G] [RootableBy G ℕ] : IsDivisible G :=
   (isDivisible_iff_rootableByNat G).mpr ⟨inferInstance⟩
+
 /-- Group divisibility is invariant under multiplicative group isomorphisms. -/
 theorem isDivisible_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     IsDivisible G ↔ IsDivisible H := by
@@ -77,12 +81,14 @@ theorem isDivisible_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
       ⟨e x, by rw [← map_pow, hx, e.apply_symm_apply]⟩,
     fun h x n hn ↦ let ⟨y, hy⟩ := h (e x) n hn
       ⟨e.symm y, by rw [← map_pow, hy, e.symm_apply_apply]⟩⟩
+
 /-- `Group.IsDivisible` descends along surjective group homomorphisms. -/
 theorem IsDivisible.of_surjective {G H : Type*} [Group G] [Group H] (hG : IsDivisible G)
     (f : G →* H) (hf : Function.Surjective f) : IsDivisible H := by
   rw [isDivisible_iff] at hG ⊢
   intro y n hn; obtain ⟨x, rfl⟩ := hf y; obtain ⟨z, rfl⟩ := hG x n hn
   exact ⟨f z, (map_pow f z n).symm⟩
+
 /-- Image `K.map f` of a divisible subgroup `K ≤ G` under `f : G →* H` is divisible. -/
 instance instIsDivisibleMap {G H : Type*} [Group G] [Group H] (K : Subgroup G)
     [hK : IsDivisible K] (f : G →* H) : IsDivisible (K.map f) :=
@@ -91,11 +97,13 @@ instance instIsDivisibleMap {G H : Type*} [Group G] [Group H] (K : Subgroup G)
       map_one' := Subtype.ext (map_one f)
       map_mul' := fun x y ↦ Subtype.ext (map_mul f x.1 y.1) }
   hK.of_surjective g fun ⟨_, x, hx, hfx⟩ ↦ ⟨⟨x, hx⟩, Subtype.ext hfx⟩
+
 /-- Every quotient $G \mathbin{/} N$ of a divisible group $G$ by a normal subgroup $N$ is
 divisible. -/
 instance instIsDivisibleQuotient (G : Type*) [Group G] [hG : IsDivisible G]
     (N : Subgroup G) [N.Normal] : IsDivisible (G ⧸ N) :=
   hG.of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
+
 /-- Binary products of divisible groups are divisible. -/
 instance instIsDivisibleProd (G H : Type*) [Group G] [Group H] [hG : IsDivisible G]
     [hH : IsDivisible H] : IsDivisible (G × H) where
@@ -103,14 +111,17 @@ instance instIsDivisibleProd (G H : Type*) [Group G] [Group H] [hG : IsDivisible
     let ⟨x, hx⟩ := hG.exists_pow_eq p.1 n hn
     let ⟨y, hy⟩ := hH.exists_pow_eq p.2 n hn
     ⟨(x, y), Prod.ext hx hy⟩
+
 /-- Arbitrary indexed products of divisible groups are divisible. -/
 instance instIsDivisiblePi {ι : Type*} (G : ι → Type*) [∀ i, Group (G i)]
     [hG : ∀ i, IsDivisible (G i)] : IsDivisible (∀ i, G i) where
   exists_pow_eq f n hn := by
     choose g hg using fun i ↦ (hG i).exists_pow_eq (f i) n hn; exact ⟨g, funext hg⟩
+
 /-- Every subsingleton group is divisible. -/
 instance instIsDivisibleSubsingleton (G : Type*) [Group G] [Subsingleton G] : IsDivisible G where
   exists_pow_eq _ _ _ := ⟨1, Subsingleton.elim _ _⟩
+
 /-- `Multiplicative A` is multiplicatively divisible iff $A$ is additively divisible. -/
 theorem isDivisible_multiplicative_iff {A : Type*} [AddCommGroup A] :
     IsDivisible (Multiplicative A) ↔ PaperLib.AddCommGroup.IsDivisible A := by
@@ -120,6 +131,7 @@ theorem isDivisible_multiplicative_iff {A : Type*} [AddCommGroup A] :
         simpa only [toAdd_pow, toAdd_ofAdd] using congrArg Multiplicative.toAdd hy⟩,
     fun h x n hn ↦ let ⟨y, hy⟩ := h (Multiplicative.toAdd x) n hn
       ⟨Multiplicative.ofAdd y, by rw [← ofAdd_nsmul, hy, ofAdd_toAdd]⟩⟩
+
 /-- When an additive commutative group $A$ is divisible, `Multiplicative A` is divisible. -/
 instance instIsDivisibleMultiplicative {A : Type*} [AddCommGroup A]
     [hA : PaperLib.AddCommGroup.IsDivisible A] : IsDivisible (Multiplicative A) :=
@@ -129,51 +141,63 @@ instance instIsDivisibleMultiplicative {A : Type*} [AddCommGroup A]
 $n \in S$. -/
 def IsSetDivisible (S : Set ℕ) (G : Type*) [Group G] : Prop :=
   ∀ n ∈ S, 0 < n → Function.Surjective (fun g : G ↦ g ^ n)
+
 /-- Definitional unfolding of `Group.IsSetDivisible`. -/
 lemma isSetDivisible_def (S : Set ℕ) (G : Type*) [Group G] :
     IsSetDivisible S G = ∀ n ∈ S, 0 < n → Function.Surjective (fun g : G ↦ g ^ n) := rfl
+
 /-- Elementwise characterization of `Group.IsSetDivisible S G`. -/
 @[simp, grind =] theorem isSetDivisible_iff {S : Set ℕ} {G : Type*} [Group G] :
     IsSetDivisible S G ↔ ∀ n ∈ S, 0 < n → ∀ g : G, ∃ h : G, h ^ n = g := Iff.rfl
+
 /-- Every group is $\emptyset$-divisible. -/
 theorem isSetDivisible_empty (G : Type*) [Group G] : IsSetDivisible ∅ G := by simp
+
 /-- Antitonicity of `Group.IsSetDivisible` in $S$. -/
 theorem IsSetDivisible.anti {S T : Set ℕ} {G : Type*} [Group G] (hST : S ⊆ T)
     (hT : IsSetDivisible T G) : IsSetDivisible S G := fun n hn hp ↦ hT n (hST hn) hp
+
 /-- $\{n \in \mathbb{N} \mid 0 < n\}$-divisibility on $G$ is equivalent to `Group.IsDivisible G`. -/
 @[grind =] theorem isSetDivisible_pos_iff_isDivisible (G : Type*) [Group G] :
     IsSetDivisible {n : ℕ | 0 < n} G ↔ IsDivisible G := by
   rw [isSetDivisible_iff, isDivisible_iff]
   exact ⟨fun h g n hn ↦ h n hn hn g, fun h n _ hn g ↦ h g n hn⟩
+
 /-- `Set.univ`-divisibility on $G$ is equivalent to `Group.IsDivisible G`. -/
 @[grind =] theorem isSetDivisible_univ_iff_isDivisible (G : Type*) [Group G] :
     IsSetDivisible Set.univ G ↔ IsDivisible G := by
   rw [isSetDivisible_iff, isDivisible_iff]
   exact ⟨fun h g n hn ↦ h n trivial hn g, fun h n _ hn g ↦ h g n hn⟩
+
 /-- Every `Group.IsDivisible` group is $S$-divisible for any $S \subseteq \mathbb{N}$. -/
 theorem IsDivisible.isSetDivisible (S : Set ℕ) (G : Type*) [Group G] [hG : IsDivisible G] :
     IsSetDivisible S G :=
   ((isSetDivisible_univ_iff_isDivisible G).mpr hG).anti (Set.subset_univ S)
+
 /-- `Group.IsSetDivisible S` descends along surjective group homomorphisms. -/
 theorem IsSetDivisible.of_surjective {S : Set ℕ} {G H : Type*} [Group G] [Group H]
     (hG : IsSetDivisible S G) (f : G →* H) (hf : Function.Surjective f) : IsSetDivisible S H := by
   rw [isSetDivisible_iff] at hG ⊢
   intro n hn hp y; obtain ⟨x, rfl⟩ := hf y; obtain ⟨z, rfl⟩ := hG n hn hp x
   exact ⟨f z, (map_pow f z n).symm⟩
+
 /-- Normal quotients of $S$-divisible groups are $S$-divisible. -/
 theorem IsSetDivisible.quotient {S : Set ℕ} {G : Type*} [Group G] (hG : IsSetDivisible S G)
     (N : Subgroup G) [N.Normal] : IsSetDivisible S (G ⧸ N) :=
   hG.of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
+
 /-- Binary products of $S$-divisible groups are $S$-divisible. -/
 theorem IsSetDivisible.prod {S : Set ℕ} {G H : Type*} [Group G] [Group H]
     (hG : IsSetDivisible S G) (hH : IsSetDivisible S H) : IsSetDivisible S (G × H) := by
   rw [isSetDivisible_iff] at hG hH ⊢; rintro n hn hp ⟨g, h⟩
   obtain ⟨g', rfl⟩ := hG n hn hp g; obtain ⟨h', rfl⟩ := hH n hn hp h; exact ⟨(g', h'), rfl⟩
+
 /-- Indexed products of $S$-divisible groups are $S$-divisible. -/
 theorem IsSetDivisible.pi {S : Set ℕ} {ι : Type*} {G : ι → Type*} [∀ i, Group (G i)]
     (hG : ∀ i, IsSetDivisible S (G i)) : IsSetDivisible S (∀ i, G i) := by
   rw [isSetDivisible_iff]; intro n hn hp f
   choose g hg using fun i ↦ isSetDivisible_iff.mp (hG i) n hn hp (f i); exact ⟨g, funext hg⟩
+
 /-- `Multiplicative A` is multiplicatively $S$-divisible iff $A$ is additively $S$-divisible. -/
 theorem isSetDivisible_multiplicative_iff {S : Set ℕ} {A : Type*} [AddCommGroup A] :
     IsSetDivisible S (Multiplicative A) ↔ AddCommGroup.IsSetDivisible S A := by
@@ -197,9 +221,11 @@ theorem isDivisible_additive_iff {G : Type*} [CommGroup G] :
       ⟨Additive.toMul y, by simpa only [toMul_nsmul, toMul_ofMul] using congrArg Additive.toMul hy⟩,
     fun h x n hn ↦ let ⟨y, hy⟩ := h (Additive.toMul x) n hn
       ⟨Additive.ofMul y, by rw [← ofMul_pow, hy, ofMul_toMul]⟩⟩
+
 /-- When a commutative group $G$ is divisible, `Additive G` is additively divisible. -/
 instance instIsDivisibleAdditive {G : Type*} [CommGroup G] [hG : Group.IsDivisible G] :
     IsDivisible (Additive G) := isDivisible_additive_iff.mpr hG
+
 /-- `Additive G` is additively $S$-divisible iff $G$ is multiplicatively $S$-divisible. -/
 theorem isSetDivisible_additive_iff {S : Set ℕ} {G : Type*} [CommGroup G] :
     IsSetDivisible S (Additive G) ↔ Group.IsSetDivisible S G := by
@@ -210,21 +236,25 @@ theorem isSetDivisible_additive_iff {S : Set ℕ} {G : Type*} [CommGroup G] :
       simpa only [toMul_nsmul, toMul_ofMul] using congrArg Additive.toMul hy⟩
   · obtain ⟨y, hy⟩ := h n hn hp (Additive.toMul x)
     exact ⟨Additive.ofMul y, by rw [← ofMul_pow, hy, ofMul_toMul]⟩
+
 /-- `PaperLib.AddCommGroup.IsDivisible` descends along surjective additive homomorphisms. -/
 theorem IsDivisible.of_surjective {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     [IsDivisible A] (f : A →+ B) (hf : Function.Surjective f) : IsDivisible B :=
   (isSetDivisible_univ_iff_isDivisible B).mp
     ((IsDivisible.isSetDivisible Set.univ A).of_surjective f hf)
+
 /-- Binary products of divisible additive commutative groups are divisible. -/
 instance instIsDivisibleProd (A B : Type*) [AddCommGroup A] [AddCommGroup B]
     [IsDivisible A] [IsDivisible B] : IsDivisible (A × B) :=
   (isSetDivisible_univ_iff_isDivisible _).mp
     ((IsDivisible.isSetDivisible Set.univ A).prod (IsDivisible.isSetDivisible Set.univ B))
+
 /-- Indexed products of divisible additive commutative groups are divisible. -/
 instance instIsDivisiblePi {ι : Type*} (A : ι → Type*) [∀ i, AddCommGroup (A i)]
     [∀ i, IsDivisible (A i)] : IsDivisible (∀ i, A i) :=
   (isSetDivisible_univ_iff_isDivisible _).mp
     (IsSetDivisible.pi fun i ↦ IsDivisible.isSetDivisible Set.univ (A i))
+
 /-- Every subsingleton additive commutative group is divisible. -/
 instance instIsDivisibleSubsingleton (A : Type*) [AddCommGroup A] [Subsingleton A] :
     IsDivisible A where exists_nsmul_eq _ _ _ := ⟨0, Subsingleton.elim _ _⟩
@@ -240,9 +270,11 @@ namespace AddCommGroup
 /-- Greatest divisible subgroup $D_{\max}(A) := \bigsqcup \{H \le A \mid H \text{ divisible}\}$. -/
 def maxDivisibleSubgroup (A : Type*) [AddCommGroup A] : AddSubgroup A :=
   sSup {H : AddSubgroup A | IsDivisible H}
+
 /-- Definitional unfolding of `AddCommGroup.maxDivisibleSubgroup`. -/
 lemma maxDivisibleSubgroup_def (A : Type*) [AddCommGroup A] :
     maxDivisibleSubgroup A = sSup {H : AddSubgroup A | IsDivisible H} := rfl
+
 /-- The greatest divisible subgroup `maxDivisibleSubgroup A` is itself divisible. -/
 instance instIsDivisibleMaxDivisibleSubgroup (A : Type*) [AddCommGroup A] :
     IsDivisible (maxDivisibleSubgroup A) := by
@@ -252,9 +284,11 @@ instance instIsDivisibleMaxDivisibleSubgroup (A : Type*) [AddCommGroup A] :
     rw [maxDivisibleSubgroup_def, sSup_eq_iSup']
     exact iSup_congr fun i ↦ (AddSubgroup.map_id i.1).symm
   exact (isDivisible_congr (AddEquiv.addSubgroupCongr heq)).mpr inferInstance
+
 /-- Every divisible subgroup $H \le A$ is contained in `maxDivisibleSubgroup A`. -/
 theorem le_maxDivisibleSubgroup {A : Type*} [AddCommGroup A] (H : AddSubgroup A)
     (hH : IsDivisible H) : H ≤ maxDivisibleSubgroup A := le_sSup hH
+
 /-- `maxDivisibleSubgroup A = ⊤` if and only if $A$ is divisible. -/
 @[simp, grind =] theorem maxDivisibleSubgroup_eq_top_iff (A : Type*) [AddCommGroup A] :
     maxDivisibleSubgroup A = ⊤ ↔ IsDivisible A :=
@@ -267,15 +301,18 @@ theorem le_maxDivisibleSubgroup {A : Type*} [AddCommGroup A] (H : AddSubgroup A)
 class IsReduced (A : Type*) [AddCommGroup A] : Prop where
   /-- Every divisible subgroup of $A$ is trivial. -/
   eq_bot_of_isDivisible : ∀ H : AddSubgroup A, IsDivisible H → H = ⊥
+
 /-- Characterization of `AddCommGroup.IsReduced A` by triviality of divisible subgroups. -/
 @[simp, grind =] lemma isReduced_iff (A : Type*) [AddCommGroup A] :
     IsReduced A ↔ ∀ H : AddSubgroup A, IsDivisible H → H = ⊥ :=
   ⟨fun h ↦ h.eq_bot_of_isDivisible, fun h ↦ ⟨h⟩⟩
+
 /-- An additive commutative group $A$ is reduced iff `maxDivisibleSubgroup A = ⊥`. -/
 theorem isReduced_iff_maxDivisibleSubgroup_eq_bot (A : Type*) [AddCommGroup A] :
     IsReduced A ↔ maxDivisibleSubgroup A = ⊥ :=
   ⟨fun h ↦ h.eq_bot_of_isDivisible (maxDivisibleSubgroup A) inferInstance,
     fun h ↦ ⟨fun H hH ↦ eq_bot_iff.mpr ((le_maxDivisibleSubgroup H hH).trans h.le)⟩⟩
+
 /-- Reducedness descends along injective additive homomorphisms. -/
 theorem IsReduced.of_injective {A B : Type*} [AddCommGroup A] [AddCommGroup B] (hB : IsReduced B)
     (f : A →+ B) (hf : Function.Injective f) : IsReduced A where
@@ -283,9 +320,11 @@ theorem IsReduced.of_injective {A B : Type*} [AddCommGroup A] [AddCommGroup B] (
     have hmap : H.map f = ⊥ := hB.eq_bot_of_isDivisible (H.map f) inferInstance
     refine eq_bot_iff.mpr fun x hx ↦ hf ?_
     exact (AddSubgroup.mem_bot.mp (hmap ▸ ⟨x, hx, rfl⟩)).trans (map_zero f).symm
+
 /-- Every additive subgroup of a reduced additive commutative group is reduced. -/
 instance instIsReducedSubgroup {A : Type*} [AddCommGroup A] [hA : IsReduced A]
     (K : AddSubgroup A) : IsReduced K := hA.of_injective K.subtype K.subtype_injective
+
 /-- Binary products of reduced additive commutative groups are reduced. -/
 instance instIsReducedProd (A B : Type*) [AddCommGroup A] [AddCommGroup B] [hA : IsReduced A]
     [hB : IsReduced B] : IsReduced (A × B) where
@@ -294,20 +333,24 @@ instance instIsReducedProd (A B : Type*) [AddCommGroup A] [AddCommGroup B] [hA :
     have h2 : H.map (AddMonoidHom.snd A B) = ⊥ := hB.eq_bot_of_isDivisible _ inferInstance
     exact eq_bot_iff.mpr fun p hp ↦ Prod.ext
       (AddSubgroup.mem_bot.mp (h1 ▸ ⟨p, hp, rfl⟩)) (AddSubgroup.mem_bot.mp (h2 ▸ ⟨p, hp, rfl⟩))
+
 /-- Indexed products of reduced additive commutative groups are reduced. -/
 instance instIsReducedPi {ι : Type*} (A : ι → Type*) [∀ i, AddCommGroup (A i)]
     [hA : ∀ i, IsReduced (A i)] : IsReduced (∀ i, A i) where
   eq_bot_of_isDivisible H _ := eq_bot_iff.mpr fun f hf ↦ funext fun i ↦ by
     have hi : H.map (Pi.evalAddMonoidHom A i) = ⊥ := (hA i).eq_bot_of_isDivisible _ inferInstance
     exact AddSubgroup.mem_bot.mp (hi ▸ ⟨f, hf, rfl⟩)
+
 /-- Every subsingleton additive commutative group is reduced. -/
 instance instIsReducedSubsingleton (A : Type*) [AddCommGroup A] [Subsingleton A] : IsReduced A where
   eq_bot_of_isDivisible _ _ := eq_bot_iff.mpr fun x _ ↦ Subsingleton.elim x 0
+
 /-- `AddCommGroup.IsReduced` is invariant under additive group isomorphisms. -/
 theorem isReduced_congr {A B : Type*} [AddCommGroup A] [AddCommGroup B] (e : A ≃+ B) :
     IsReduced A ↔ IsReduced B :=
   ⟨fun h ↦ h.of_injective e.symm.toAddMonoidHom e.symm.injective,
     fun h ↦ h.of_injective e.toAddMonoidHom e.injective⟩
+
 /-- Any additive commutative group that is both divisible and reduced is a subsingleton. -/
 theorem subsingleton_of_isDivisible_of_isReduced (A : Type*) [AddCommGroup A]
     [IsDivisible A] [hR : IsReduced A] : Subsingleton A := by
@@ -355,6 +398,7 @@ instance instIsReducedQuotientMaxDivisibleSubgroup (A : Type*) [AddCommGroup A] 
 noncomputable def maxDivisibleProdQuotientEquiv (A : Type*) [AddCommGroup A] :
     A ≃+ maxDivisibleSubgroup A × (A ⧸ maxDivisibleSubgroup A) :=
   (maxDivisibleSubgroup A).divisibleProdQuotientEquiv
+
 /-- Definitional unfolding of `AddCommGroup.maxDivisibleProdQuotientEquiv`. -/
 lemma maxDivisibleProdQuotientEquiv_def (A : Type*) [AddCommGroup A] :
     maxDivisibleProdQuotientEquiv A = (maxDivisibleSubgroup A).divisibleProdQuotientEquiv := rfl
@@ -379,6 +423,7 @@ theorem map_bot_prod_top_eq_maxDivisibleSubgroup (e : C × D ≃+ A) :
     IsReduced.eq_bot_of_isDivisible _ inferInstance
   have hc0 : (e.symm a).1 = 0 := AddSubgroup.mem_bot.mp (hfst ▸ ⟨e.symm a, ⟨a, ha, rfl⟩, rfl⟩)
   exact ⟨e.symm a, ⟨hc0, trivial⟩, e.apply_symm_apply a⟩
+
 /-- Canonical isomorphism $C \simeq^+ A \mathbin{/} D_{\max}(A)$ for $e : C \times D \simeq^+ A$
 with $C$ reduced and $D$ divisible. -/
 noncomputable def reducedPartEquivOfProdEquiv (e : C × D ≃+ A) :
@@ -403,12 +448,15 @@ noncomputable def reducedPartEquivOfProdEquiv (e : C × D ≃+ A) :
   map_add' c₁ c₂ := by
     have h : (c₁ + c₂, (0 : D)) = (c₁, 0) + (c₂, 0) := Prod.ext rfl (add_zero 0).symm
     rw [h, map_add, QuotientAddGroup.mk_add]
+
 /-- Forward evaluation of `AddCommGroup.reducedPartEquivOfProdEquiv`. -/
 @[simp, grind =] theorem reducedPartEquivOfProdEquiv_apply (e : C × D ≃+ A) (c : C) :
     reducedPartEquivOfProdEquiv e c = QuotientAddGroup.mk (e (c, 0)) := rfl
+
 /-- Inverse evaluation of `AddCommGroup.reducedPartEquivOfProdEquiv` on `QuotientAddGroup.mk a`. -/
 @[simp, grind =] theorem reducedPartEquivOfProdEquiv_symm_mk (e : C × D ≃+ A) (a : A) :
     (reducedPartEquivOfProdEquiv e).symm (QuotientAddGroup.mk a) = (e.symm a).1 := rfl
+
 /-- Boundedness of exponent transfers between $C$ and $A \mathbin{/} D_{\max}(A)$ along
 $e : C \times D \simeq^+ A$. -/
 theorem exponentExists_of_prodEquiv_iff (e : C × D ≃+ A) :
@@ -435,9 +483,11 @@ private lemma isDivisible_toAddSubgroup_iff {G : Type*} [CommGroup G] (H : Subgr
 /-- Greatest divisible subgroup $D_{\max}(G) := \bigsqcup \{H \le G \mid H \text{ divisible}\}$. -/
 def maxDivisibleSubgroup (G : Type*) [CommGroup G] : Subgroup G :=
   sSup {H : Subgroup G | Group.IsDivisible H}
+
 /-- Definitional unfolding of `CommGroup.maxDivisibleSubgroup`. -/
 lemma maxDivisibleSubgroup_def (G : Type*) [CommGroup G] :
     maxDivisibleSubgroup G = sSup {H : Subgroup G | Group.IsDivisible H} := rfl
+
 /-- `Subgroup.toAddSubgroup` maps `CommGroup.maxDivisibleSubgroup G` to
 `AddCommGroup.maxDivisibleSubgroup (Additive G)`. -/
 theorem toAddSubgroup_maxDivisibleSubgroup (G : Type*) [CommGroup G] :
@@ -449,15 +499,18 @@ theorem toAddSubgroup_maxDivisibleSubgroup (G : Type*) [CommGroup G] :
   · have hK' : PaperLib.AddCommGroup.IsDivisible (Subgroup.toAddSubgroup.symm K).toAddSubgroup := by
       rwa [Subgroup.toAddSubgroup.apply_symm_apply K]
     exact (isDivisible_toAddSubgroup_iff _).mp hK'
+
 /-- The greatest divisible subgroup `CommGroup.maxDivisibleSubgroup G` is divisible. -/
 instance instIsDivisibleMaxDivisibleSubgroup (G : Type*) [CommGroup G] :
     Group.IsDivisible (maxDivisibleSubgroup G) := by
   rw [← isDivisible_toAddSubgroup_iff]
   exact (PaperLib.AddCommGroup.isDivisible_congr
     (AddEquiv.addSubgroupCongr (toAddSubgroup_maxDivisibleSubgroup G))).mpr inferInstance
+
 /-- Every divisible subgroup $H \le G$ is contained in `CommGroup.maxDivisibleSubgroup G`. -/
 theorem le_maxDivisibleSubgroup {G : Type*} [CommGroup G] (H : Subgroup G)
     (hH : Group.IsDivisible H) : H ≤ maxDivisibleSubgroup G := le_sSup hH
+
 /-- `CommGroup.maxDivisibleSubgroup G = ⊤` if and only if $G$ is divisible. -/
 @[simp, grind =] theorem maxDivisibleSubgroup_eq_top_iff (G : Type*) [CommGroup G] :
     maxDivisibleSubgroup G = ⊤ ↔ Group.IsDivisible G :=
@@ -470,10 +523,12 @@ theorem le_maxDivisibleSubgroup {G : Type*} [CommGroup G] (H : Subgroup G)
 class IsReduced (G : Type*) [CommGroup G] : Prop where
   /-- Every divisible subgroup of $G$ is trivial. -/
   eq_bot_of_isDivisible : ∀ H : Subgroup G, Group.IsDivisible H → H = ⊥
+
 /-- Characterization of `CommGroup.IsReduced G` by triviality of divisible subgroups. -/
 @[simp, grind =] lemma isReduced_iff (G : Type*) [CommGroup G] :
     IsReduced G ↔ ∀ H : Subgroup G, Group.IsDivisible H → H = ⊥ :=
   ⟨fun h ↦ h.eq_bot_of_isDivisible, fun h ↦ ⟨h⟩⟩
+
 /-- A commutative group $G$ is reduced iff `CommGroup.maxDivisibleSubgroup G = ⊥`. -/
 theorem isReduced_iff_maxDivisibleSubgroup_eq_bot (G : Type*) [CommGroup G] :
     IsReduced G ↔ maxDivisibleSubgroup G = ⊥ :=
@@ -490,6 +545,7 @@ theorem AddCommGroup.isReduced_additive_iff {G : Type*} [CommGroup G] :
     ← CommGroup.toAddSubgroup_maxDivisibleSubgroup G]
   exact ⟨fun h ↦ Subgroup.toAddSubgroup.injective (h.trans Subgroup.toAddSubgroup.map_bot.symm),
     fun h ↦ by rw [h, Subgroup.toAddSubgroup.map_bot]⟩
+
 /-- When a commutative group $G$ is reduced, `Additive G` is reduced. -/
 instance AddCommGroup.instIsReducedAdditive {G : Type*} [CommGroup G] [hG : CommGroup.IsReduced G] :
     AddCommGroup.IsReduced (Additive G) := AddCommGroup.isReduced_additive_iff.mpr hG
@@ -500,17 +556,21 @@ namespace CommGroup
 theorem isReduced_multiplicative_iff {A : Type*} [AddCommGroup A] :
     IsReduced (Multiplicative A) ↔ AddCommGroup.IsReduced A :=
   AddCommGroup.isReduced_additive_iff.symm
+
 /-- When an additive commutative group $A$ is reduced, `Multiplicative A` is reduced. -/
 instance instIsReducedMultiplicative {A : Type*} [AddCommGroup A] [hA : AddCommGroup.IsReduced A] :
     IsReduced (Multiplicative A) := isReduced_multiplicative_iff.mpr hA
+
 /-- Multiplicative reducedness descends along injective group homomorphisms. -/
 theorem IsReduced.of_injective {G H : Type*} [CommGroup G] [CommGroup H] (hH : IsReduced H)
     (f : G →* H) (hf : Function.Injective f) : IsReduced G := by
   rw [← AddCommGroup.isReduced_additive_iff] at hH ⊢
   exact hH.of_injective (MonoidHom.toAdditive f) hf
+
 /-- Every subgroup of a reduced commutative group is reduced. -/
 instance instIsReducedSubgroup {G : Type*} [CommGroup G] [hG : IsReduced G] (K : Subgroup G) :
     IsReduced K := hG.of_injective K.subtype K.subtype_injective
+
 /-- Binary products of reduced commutative groups are reduced. -/
 instance instIsReducedProd (G H : Type*) [CommGroup G] [CommGroup H] [hG : IsReduced G]
     [hH : IsReduced H] : IsReduced (G × H) where
@@ -519,20 +579,24 @@ instance instIsReducedProd (G H : Type*) [CommGroup G] [CommGroup H] [hG : IsRed
     have h2 : K.map (MonoidHom.snd G H) = ⊥ := hH.eq_bot_of_isDivisible _ inferInstance
     exact eq_bot_iff.mpr fun p hp ↦ Prod.ext
       (Subgroup.mem_bot.mp (h1 ▸ ⟨p, hp, rfl⟩)) (Subgroup.mem_bot.mp (h2 ▸ ⟨p, hp, rfl⟩))
+
 /-- Indexed products of reduced commutative groups are reduced. -/
 instance instIsReducedPi {ι : Type*} (G : ι → Type*) [∀ i, CommGroup (G i)]
     [hG : ∀ i, IsReduced (G i)] : IsReduced (∀ i, G i) where
   eq_bot_of_isDivisible K _ := eq_bot_iff.mpr fun f hf ↦ funext fun i ↦ by
     have hi : K.map (Pi.evalMonoidHom G i) = ⊥ := (hG i).eq_bot_of_isDivisible _ inferInstance
     exact Subgroup.mem_bot.mp (hi ▸ ⟨f, hf, rfl⟩)
+
 /-- Every subsingleton commutative group is reduced. -/
 instance instIsReducedSubsingleton (G : Type*) [CommGroup G] [Subsingleton G] : IsReduced G where
   eq_bot_of_isDivisible _ _ := eq_bot_iff.mpr fun x _ ↦ Subsingleton.elim x 1
+
 /-- `CommGroup.IsReduced` is invariant under multiplicative group isomorphisms. -/
 theorem isReduced_congr {G H : Type*} [CommGroup G] [CommGroup H] (e : G ≃* H) :
     IsReduced G ↔ IsReduced H :=
   ⟨fun h ↦ h.of_injective e.symm.toMonoidHom e.symm.injective,
     fun h ↦ h.of_injective e.toMonoidHom e.injective⟩
+
 /-- Any commutative group that is both divisible and reduced is a subsingleton. -/
 theorem subsingleton_of_isDivisible_of_isReduced (G : Type*) [CommGroup G]
     [Group.IsDivisible G] [IsReduced G] : Subsingleton G :=
@@ -619,6 +683,7 @@ noncomputable def maxDivisibleProdQuotientEquiv (G : Type*) [CommGroup G] :
           (QuotientGroup.eq_one_iff _).mpr d.2, (QuotientGroup.eq_one_iff _).mpr (rMul g).2,
           one_mul, inv_one, mul_one]
     map_mul' := fun a b ↦ Prod.ext (map_mul rMul a b) rfl }
+
 /-- Second projection of `CommGroup.maxDivisibleProdQuotientEquiv` is `QuotientGroup.mk`. -/
 lemma maxDivisibleProdQuotientEquiv_def (G : Type*) [CommGroup G] (g : G) :
     (maxDivisibleProdQuotientEquiv G g).2 = QuotientGroup.mk g := rfl
@@ -642,6 +707,7 @@ theorem map_bot_prod_top_eq_maxDivisibleSubgroup (e : C × D ≃* G) :
     IsReduced.eq_bot_of_isDivisible _ inferInstance
   have hc1 : (e.symm g).1 = 1 := Subgroup.mem_bot.mp (hfst ▸ ⟨e.symm g, ⟨g, hg, rfl⟩, rfl⟩)
   exact ⟨e.symm g, ⟨hc1, trivial⟩, e.apply_symm_apply g⟩
+
 /-- Canonical isomorphism $C \simeq^* G \mathbin{/} D_{\max}(G)$ for $e : C \times D \simeq^* G$
 with $C$ reduced and $D$ divisible. -/
 noncomputable def reducedPartEquivOfProdEquiv (e : C × D ≃* G) :
@@ -666,12 +732,15 @@ noncomputable def reducedPartEquivOfProdEquiv (e : C × D ≃* G) :
   map_mul' c₁ c₂ := by
     have h : (c₁ * c₂, (1 : D)) = (c₁, 1) * (c₂, 1) := Prod.ext rfl (mul_one 1).symm
     rw [h, map_mul, QuotientGroup.mk_mul]
+
 /-- Forward evaluation of `CommGroup.reducedPartEquivOfProdEquiv`. -/
 @[simp, grind =] theorem reducedPartEquivOfProdEquiv_apply (e : C × D ≃* G) (c : C) :
     reducedPartEquivOfProdEquiv e c = QuotientGroup.mk (e (c, 1)) := rfl
+
 /-- Inverse evaluation of `CommGroup.reducedPartEquivOfProdEquiv` on `QuotientGroup.mk g`. -/
 @[simp, grind =] theorem reducedPartEquivOfProdEquiv_symm_mk (e : C × D ≃* G) (g : G) :
     (reducedPartEquivOfProdEquiv e).symm (QuotientGroup.mk g) = (e.symm g).1 := rfl
+
 /-- Boundedness of exponent transfers between $C$ and $G \mathbin{/} D_{\max}(G)$ along
 $e : C \times D \simeq^* G$. -/
 theorem exponentExists_of_prodEquiv_iff (e : C × D ≃* G) :
@@ -694,9 +763,11 @@ namespace AddCommGroup
 /-- The *first Ulm subgroup* $A^1 := \bigcap_{n > 0} n \cdot A$ of $A$. -/
 def firstUlmSubgroup (A : Type*) [AddCommGroup A] : AddSubgroup A :=
   ⨅ (n : ℕ) (_ : 0 < n), n • (⊤ : AddSubgroup A)
+
 /-- Definitional unfolding of `AddCommGroup.firstUlmSubgroup`. -/
 lemma firstUlmSubgroup_def (A : Type*) [AddCommGroup A] :
     firstUlmSubgroup A = ⨅ (n : ℕ) (_ : 0 < n), n • (⊤ : AddSubgroup A) := rfl
+
 /-- Membership in `AddCommGroup.firstUlmSubgroup A`. -/
 @[simp, grind =] theorem mem_firstUlmSubgroup_iff {A : Type*} [AddCommGroup A] {x : A} :
     x ∈ firstUlmSubgroup A ↔ ∀ n : ℕ, 0 < n → ∃ y : A, n • y = x := by
@@ -706,9 +777,11 @@ lemma firstUlmSubgroup_def (A : Type*) [AddCommGroup A] :
 /-- The *$p$-first Ulm subgroup* $A^{1, p} := \bigcap_{k \in \mathbb{N}} p^k \cdot A$ of $A$. -/
 def pUlmSubgroup (p : ℕ) (A : Type*) [AddCommGroup A] : AddSubgroup A :=
   ⨅ k : ℕ, (p ^ k) • (⊤ : AddSubgroup A)
+
 /-- Definitional unfolding of `AddCommGroup.pUlmSubgroup`. -/
 lemma pUlmSubgroup_def (p : ℕ) (A : Type*) [AddCommGroup A] :
     pUlmSubgroup p A = ⨅ k : ℕ, (p ^ k) • (⊤ : AddSubgroup A) := rfl
+
 /-- Membership in `AddCommGroup.pUlmSubgroup p A`. -/
 @[simp, grind =] theorem mem_pUlmSubgroup_iff {p : ℕ} {A : Type*} [AddCommGroup A] {x : A} :
     x ∈ pUlmSubgroup p A ↔ ∀ k : ℕ, ∃ y : A, (p ^ k) • y = x := by
@@ -762,6 +835,7 @@ theorem firstUlmSubgroup_eq_pUlmSubgroup_of_isAddPGroup {p : ℕ} (hp : p.Prime)
       hq', sub_self]
   obtain ⟨z, hz⟩ := mem_firstUlmSubgroup_iff.mp hdiff n hn
   exact ⟨y + z, by rw [nsmul_add, hz, add_sub_cancel]⟩
+
 /-- **Kurosh's $p$-Ulm quotient theorem**: $(A \mathbin{/} A^{1, p})^{1, p} = \bot$. -/
 @[simp] theorem pUlmSubgroup_quotient_eq_bot (p : ℕ) (A : Type*) [AddCommGroup A] :
     pUlmSubgroup p (A ⧸ pUlmSubgroup p A) = ⊥ := by
@@ -775,6 +849,7 @@ theorem firstUlmSubgroup_eq_pUlmSubgroup_of_isAddPGroup {p : ℕ} (hp : p.Prime)
       hq', sub_self]
   obtain ⟨z, hz⟩ := mem_pUlmSubgroup_iff.mp hdiff k
   exact ⟨y + z, by rw [nsmul_add, hz, add_sub_cancel]⟩
+
 /-- Every additive commutative group with `firstUlmSubgroup A = ⊥` is reduced. -/
 theorem isReduced_of_firstUlmSubgroup_eq_bot {A : Type*} [AddCommGroup A]
     (h : firstUlmSubgroup A = ⊥) : IsReduced A where
@@ -782,6 +857,7 @@ theorem isReduced_of_firstUlmSubgroup_eq_bot {A : Type*} [AddCommGroup A]
     have hxU : x ∈ firstUlmSubgroup A := mem_firstUlmSubgroup_iff.mpr fun n hn ↦
       let ⟨y, hy⟩ := hH.exists_nsmul_eq ⟨x, hx⟩ n hn; ⟨y.1, congrArg Subtype.val hy⟩
     exact h ▸ hxU
+
 /-- Every additive commutative group with `pUlmSubgroup p A = ⊥` ($0 < p$) is reduced. -/
 theorem isReduced_of_pUlmSubgroup_eq_bot {p : ℕ} {A : Type*} [AddCommGroup A] (hp : 0 < p)
     (h : pUlmSubgroup p A = ⊥) : IsReduced A :=
@@ -817,6 +893,7 @@ theorem not_exponentExists_quotient_pUlmSubgroup {p : ℕ} {A : Type*} [AddCommG
   have hHbot : H = ⊥ := hRed.eq_bot_of_isDivisible H hHdiv
   exact hunb ⟨p ^ m, pow_pos hp.pos m, fun a ↦
     AddSubgroup.mem_bot.mp (hHbot ▸ AddSubgroup.smul_mem_pointwise_smul a (p ^ m) ⊤ trivial)⟩
+
 /-- Corollary of `not_exponentExists_quotient_pUlmSubgroup` for `firstUlmSubgroup A`. -/
 theorem not_exponentExists_quotient_firstUlmSubgroup {p : ℕ} {A : Type*} [AddCommGroup A]
     [IsReduced A] (hp : p.Prime) (hpA : IsAddPGroup p A) (hunb : ¬ AddMonoid.ExponentExists A) :
@@ -1021,10 +1098,12 @@ instance instIsReducedInt : IsReduced ℤ where
     have hle : 2 ^ x.natAbs ≤ x.natAbs :=
       (Nat.le_mul_of_pos_right (2 ^ x.natAbs) hy_pos).trans_eq habs
     exact (lt_two_pow_self x.natAbs).not_ge hle
+
 /-- The additive group $\mathbb{Q}$ of rational numbers is not reduced. -/
 theorem not_isReduced_rat : ¬ IsReduced ℚ := fun h ↦
   let _ : Subsingleton ℚ := @subsingleton_of_isDivisible_of_isReduced ℚ _ inferInstance h
   zero_ne_one (Subsingleton.elim (0 : ℚ) 1)
+
 /-- $\bigoplus_{n \in \mathbb{N}} \mathbb{Z}/2^{n + 1}\mathbb{Z}$ is an additive $2$-group. -/
 theorem isAddPGroup_two_directSum_zmod_pow_succ :
     IsAddPGroup 2 (⨁ n : ℕ, ZMod (2 ^ (n + 1))) := fun x ↦ by
@@ -1037,6 +1116,7 @@ theorem isAddPGroup_two_directSum_zmod_pow_succ :
       rw [← Nat.cast_smul_eq_nsmul (ZMod (2 ^ (n + 1))), ZMod.natCast_self, zero_smul]
     rw [hd, mul_comm, mul_smul, hkill, nsmul_zero]
   · rw [DFinsupp.notMem_support_iff.mp hn, nsmul_zero]
+
 /-- The $2$-first Ulm subgroup of $\bigoplus_{n \in \mathbb{N}} \mathbb{Z}/2^{n + 1}\mathbb{Z}$ is
 trivial. -/
 theorem pUlmSubgroup_two_directSum_zmod_pow_succ :
@@ -1047,9 +1127,11 @@ theorem pUlmSubgroup_two_directSum_zmod_pow_succ :
   rw [DFinsupp.nsmul_apply, ← Nat.cast_smul_eq_nsmul (ZMod (2 ^ (n + 1))), ZMod.natCast_self,
     zero_smul] at hyn
   exact hyn.symm
+
 /-- $\bigoplus_{n \in \mathbb{N}} \mathbb{Z}/2^{n + 1}\mathbb{Z}$ is reduced. -/
 theorem isReduced_directSum_zmod_pow_succ : IsReduced (⨁ n : ℕ, ZMod (2 ^ (n + 1))) :=
   isReduced_of_pUlmSubgroup_eq_bot Nat.two_pos pUlmSubgroup_two_directSum_zmod_pow_succ
+
 /-- $\bigoplus_{n \in \mathbb{N}} \mathbb{Z}/2^{n + 1}\mathbb{Z}$ has unbounded exponent. -/
 theorem not_exponentExists_directSum_zmod_pow_succ :
     ¬ AddMonoid.ExponentExists (⨁ n : ℕ, ZMod (2 ^ (n + 1))) := by

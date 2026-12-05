@@ -95,20 +95,27 @@ def IsConvexBody (K : Set E) : Prop :=
 
 theorem isConvexBody_def (K : Set E) :
     IsConvexBody K = (Convex ℝ K ∧ IsCompact K ∧ (interior K).Nonempty) := rfl
+
 @[simp, grind =]
 theorem isConvexBody_iff {K : Set E} :
     IsConvexBody K ↔ Convex ℝ K ∧ IsCompact K ∧ (interior K).Nonempty := Iff.rfl
 
 theorem IsConvexBody.convex {K : Set E} (hK : IsConvexBody K) : Convex ℝ K := hK.1
+
 theorem IsConvexBody.isCompact {K : Set E} (hK : IsConvexBody K) : IsCompact K := hK.2.1
+
 theorem IsConvexBody.nonempty_interior {K : Set E} (hK : IsConvexBody K) :
     (interior K).Nonempty := hK.2.2
+
 theorem IsConvexBody.nonempty {K : Set E} (hK : IsConvexBody K) : K.Nonempty :=
   hK.nonempty_interior.mono interior_subset
+
 theorem IsConvexBody.isClosed [T2Space E] {K : Set E} (hK : IsConvexBody K) : IsClosed K :=
   hK.isCompact.isClosed
+
 theorem IsConvexBody.measurableSet [T2Space E] [MeasurableSpace E] [BorelSpace E]
     {K : Set E} (hK : IsConvexBody K) : MeasurableSet K := hK.isClosed.measurableSet
+
 theorem IsConvexBody.nullMeasurableSet [T2Space E] [MeasurableSpace E] [BorelSpace E]
     {K : Set E} (hK : IsConvexBody K) {μ : Measure E} : NullMeasurableSet K μ :=
   hK.measurableSet.nullMeasurableSet
@@ -119,9 +126,11 @@ def IsConvexBody.toConvexBody {K : Set E} (hK : IsConvexBody K) : ConvexBody E :
 
 theorem IsConvexBody.toConvexBody_def {K : Set E} (hK : IsConvexBody K) :
     hK.toConvexBody = ⟨K, hK.convex, hK.isCompact, hK.nonempty⟩ := rfl
+
 @[simp, grind =]
 theorem IsConvexBody.coe_toConvexBody {K : Set E} (hK : IsConvexBody K) :
     (hK.toConvexBody : Set E) = K := rfl
+
 @[simp, grind =]
 theorem IsConvexBody.mem_toConvexBody_iff {K : Set E} (hK : IsConvexBody K) {x : E} :
     x ∈ hK.toConvexBody ↔ x ∈ K := Iff.rfl
@@ -244,6 +253,7 @@ theorem IsConvexBody.volume_pos {K : Set E} (hK : IsConvexBody K) : 0 < volume K
 
 theorem IsConvexBody.volume_ne_zero {K : Set E} (hK : IsConvexBody K) : volume K ≠ 0 :=
   hK.volume_pos.ne'
+
 theorem IsConvexBody.volume_ne_top {K : Set E} (hK : IsConvexBody K) : volume K ≠ ∞ :=
   hK.isCompact.measure_lt_top.ne
 
@@ -298,11 +308,14 @@ def symmUnitCube (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) := {x | ∀ i, |x 
 
 theorem symmUnitCube_def (n : ℕ) :
     symmUnitCube n = {x : EuclideanSpace ℝ (Fin n) | ∀ i, |x i| ≤ 1} := rfl
+
 @[simp, grind =]
 theorem mem_symmUnitCube_iff {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ symmUnitCube n ↔ ∀ i, |x i| ≤ 1 := Iff.rfl
+
 theorem zero_mem_symmUnitCube (n : ℕ) :
     (0 : EuclideanSpace ℝ (Fin n)) ∈ symmUnitCube n := fun _ ↦ by simp
+
 theorem neg_symmUnitCube (n : ℕ) : -symmUnitCube n = symmUnitCube n := by
   ext x; simp [mem_symmUnitCube_iff]
 
@@ -375,6 +388,7 @@ def differenceJoin (K : Set E) : Set (E × ℝ) :=
 
 theorem differenceJoin_def (K : Set E) :
     differenceJoin K = convexHull ℝ ((K ×ˢ {(0 : ℝ)}) ∪ ((-K) ×ˢ {(1 : ℝ)})) := rfl
+
 theorem convex_differenceJoin (K : Set E) : Convex ℝ (differenceJoin K) :=
   convex_convexHull ℝ _
 

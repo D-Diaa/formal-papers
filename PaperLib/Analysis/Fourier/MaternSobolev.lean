@@ -826,19 +826,29 @@ theorem toSobolev_injective : Function.Injective (toSobolev (E := E) (hν := hν
   fun _ _ h ↦ MaternRKHS.ext h
 
 instance : Zero (MaternRKHS E hν ha) where zero := ⟨0⟩
+
 instance : Add (MaternRKHS E hν ha) where add u v := ⟨u.toSobolev + v.toSobolev⟩
+
 instance : Neg (MaternRKHS E hν ha) where neg u := ⟨-u.toSobolev⟩
+
 instance : Sub (MaternRKHS E hν ha) where sub u v := ⟨u.toSobolev - v.toSobolev⟩
+
 instance : SMul ℝ (MaternRKHS E hν ha) where smul c u := ⟨c • u.toSobolev⟩
+
 instance : SMul ℕ (MaternRKHS E hν ha) where smul n u := ⟨n • u.toSobolev⟩
+
 instance : SMul ℤ (MaternRKHS E hν ha) where smul n u := ⟨n • u.toSobolev⟩
 
 @[simp] theorem toSobolev_zero : (0 : MaternRKHS E hν ha).toSobolev = 0 := by rfl
+
 @[simp] theorem toSobolev_add (u v : MaternRKHS E hν ha) :
     (u + v).toSobolev = u.toSobolev + v.toSobolev := by rfl
+
 @[simp] theorem toSobolev_neg (u : MaternRKHS E hν ha) : (-u).toSobolev = -u.toSobolev := by rfl
+
 @[simp] theorem toSobolev_sub (u v : MaternRKHS E hν ha) :
     (u - v).toSobolev = u.toSobolev - v.toSobolev := by rfl
+
 @[simp] theorem toSobolev_smul (c : ℝ) (u : MaternRKHS E hν ha) :
     (c • u).toSobolev = c • u.toSobolev := by rfl
 

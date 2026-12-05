@@ -436,8 +436,11 @@ noncomputable def dyckQWeight : ℕ → ℕ → ℤ[X]
 
 /-- Defining equations for `dyckQWeight`. -/
 theorem dyckQWeight_zero_zero : dyckQWeight 0 0 = 1 := rfl
+
 @[simp] theorem dyckQWeight_zero_succ (h : ℕ) : dyckQWeight 0 (h + 1) = 0 := rfl
+
 theorem dyckQWeight_succ_zero (k : ℕ) : dyckQWeight (k + 1) 0 = dyckQWeight k 1 := rfl
+
 theorem dyckQWeight_succ_succ (k h : ℕ) :
     dyckQWeight (k + 1) (h + 1) =
       dyckQWeight k h + QAnalogue.qInt (X : ℤ[X]) (h + 2) * dyckQWeight k (h + 2) := rfl

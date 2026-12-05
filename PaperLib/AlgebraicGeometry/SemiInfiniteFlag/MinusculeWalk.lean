@@ -249,9 +249,11 @@ variable {ι R M N : Type*} [CommRing R] [CharZero R] [IsDomain R] [AddCommGroup
 `ωx, ωy`. -/
 noncomputable def minusculeAlcovePath (ωx ωy : List b.support) : List ι :=
   (minusculePrefixRoots P b ωx).map (negRoot P) ++ minusculeSuffixRoots P b ωy
+
 lemma minusculeAlcovePath_def (ωx ωy : List b.support) :
     minusculeAlcovePath P b ωx ωy =
       (minusculePrefixRoots P b ωx).map (negRoot P) ++ minusculeSuffixRoots P b ωy := (rfl)
+
 @[simp] theorem length_minusculeAlcovePath (ωx ωy : List b.support) :
     (minusculeAlcovePath P b ωx ωy).length = ωx.length + ωy.length := by
   simp [minusculeAlcovePath_def]
@@ -416,9 +418,12 @@ private lemma weylGroup_mem_flip_affineWeylGroup (w : P.weylGroup) :
 
 private noncomputable def weylToAffine (w : P.weylGroup) : P.flip.affineWeylGroup :=
   ⟨((w : P.Aut).weightEquiv).toAffineEquiv, weylGroup_mem_flip_affineWeylGroup P b w⟩
+
 private lemma weylToAffine_apply (w : P.weylGroup) (x : M) : (weylToAffine P b w).1 x = w • x := rfl
+
 private lemma weylToAffine_one : weylToAffine P b 1 = 1 :=
   Subtype.ext (AffineEquiv.ext fun _ ↦ by simp [weylToAffine_apply])
+
 private lemma weylToAffine_mul (u v : P.weylGroup) :
     weylToAffine P b (u * v) = weylToAffine P b u * weylToAffine P b v :=
   Subtype.ext (AffineEquiv.ext fun _ ↦ by simp [weylToAffine_apply, mul_smul])

@@ -77,40 +77,51 @@ instance instCoeFun {A B C : UnitalPOGroup.{u}} :
     (hnonneg : ∀ ⦃a : A⦄ ⦃b : B⦄, 0 ≤ a → 0 ≤ b → 0 ≤ f a b)
     (hunit : f A.unit B.unit = C.unit) (a : A) (b : B) :
     (UnitalPOGBihom.mk f haddL haddR hnonneg hunit) a b = f a b := (rfl)
+
 @[simp, grind =] theorem map_add_left {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C)
     (a₁ a₂ : A) (b : B) : β (a₁ + a₂) b = β a₁ b + β a₂ b := β.map_add_left' a₁ a₂ b
+
 @[simp, grind =] theorem map_add_right {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C)
     (a : A) (b₁ b₂ : B) : β a (b₁ + b₂) = β a b₁ + β a b₂ := β.map_add_right' a b₁ b₂
+
 @[simp, grind =] theorem map_zero_left {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C)
     (b : B) : β 0 b = 0 := add_left_cancel (by rw [← β.map_add_left, zero_add, add_zero])
+
 @[simp, grind =] theorem map_zero_right {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C)
     (a : A) : β a 0 = 0 := add_left_cancel (by rw [← β.map_add_right, zero_add, add_zero])
 
 /-- View `β a` as an additive group homomorphism `B →+ C`. -/
 def toAddMonoidHomRight {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C) (a : A) :
     B →+ C := ⟨⟨β a, β.map_zero_right a⟩, β.map_add_right a⟩
+
 @[simp, grind =] theorem toAddMonoidHomRight_apply {A B C : UnitalPOGroup.{u}}
     (β : UnitalPOGBihom A B C) (a : A) (b : B) : β.toAddMonoidHomRight a b = β a b := (rfl)
 
 /-- View `β` as a biadditive homomorphism `A →+ B →+ C`. -/
 def toBiAddHom {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C) : A →+ B →+ C :=
   ⟨⟨β.toAddMonoidHomRight, by ext b; simp⟩, fun a₁ a₂ ↦ by ext b; simp⟩
+
 @[simp, grind =] theorem toBiAddHom_apply {A B C : UnitalPOGroup.{u}}
     (β : UnitalPOGBihom A B C) (a : A) (b : B) : β.toBiAddHom a b = β a b := (rfl)
+
 @[simp, grind =] theorem map_neg_left {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C)
     (a : A) (b : B) : β (-a) b = -(β a b) :=
   eq_neg_of_add_eq_zero_left (by rw [← β.map_add_left, neg_add_cancel, β.map_zero_left])
+
 @[simp, grind =] theorem map_neg_right {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C)
     (a : A) (b : B) : β a (-b) = -(β a b) := map_neg (β.toAddMonoidHomRight a) b
+
 @[simp, grind =] theorem map_zsmul_left {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C)
     (k : ℤ) (a : A) (b : B) : β (k • a) b = k • β a b := by
   change (β.toBiAddHom (k • a)) b = (k • β.toBiAddHom a) b; rw [map_zsmul]
+
 @[simp, grind =] theorem map_zsmul_right {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C)
     (a : A) (k : ℤ) (b : B) : β a (k • b) = k • β a b := map_zsmul (β.toAddMonoidHomRight a) k b
 
 /-- Positivity of `β a b` when `0 ≤ a` and `0 ≤ b`. -/
 theorem map_nonneg {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C)
     {a : A} {b : B} (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ β a b := β.map_nonneg' ha hb
+
 @[simp, grind =] theorem map_unit {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C) :
     β A.unit B.unit = C.unit := β.map_unit'
 
@@ -119,6 +130,7 @@ noncomputable def toTensorAddHom {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBiho
     A ⊗[ℤ] B →+ C :=
   TensorProduct.liftAddHom β.toBiAddHom fun k a b ↦ by
     change β (k • a) b = β a (k • b); rw [β.map_zsmul_left, β.map_zsmul_right]
+
 @[simp, grind =] theorem toTensorAddHom_tmul {A B C : UnitalPOGroup.{u}} (β : UnitalPOGBihom A B C)
     (a : A) (b : B) : β.toTensorAddHom (a ⊗ₜ[ℤ] b) = β a b := TensorProduct.liftAddHom_tmul _ _ a b
 
@@ -127,6 +139,7 @@ def postcomp {A B C D : UnitalPOGroup.{u}} (f : UnitalPOGroupHom C D)
     (β : UnitalPOGBihom A B C) : UnitalPOGBihom A B D :=
   ⟨fun a b ↦ f (β a b), fun a₁ a₂ b ↦ by simp [map_add], fun a b₁ b₂ ↦ by simp [map_add],
     fun _ _ ha hb ↦ by simpa using OrderHomClass.mono f (β.map_nonneg ha hb), by simp⟩
+
 @[simp, grind =] theorem postcomp_apply {A B C D : UnitalPOGroup.{u}} (f : UnitalPOGroupHom C D)
     (β : UnitalPOGBihom A B C) (a : A) (b : B) : β.postcomp f a b = f (β a b) := (rfl)
 
@@ -595,12 +608,14 @@ private noncomputable def evalSub {A B : Type*} [AddCommGroup A] [AddCommGroup B
     (A₀ : Submodule ℤ A) (B₀ : Submodule ℤ B) : FreeAddMonoid (A × B) →+ A₀ ⊗[ℤ] B₀ := by
   classical exact FreeAddMonoid.lift fun p ↦
     if h : p.1 ∈ A₀ ∧ p.2 ∈ B₀ then (⟨p.1, h.1⟩ : A₀) ⊗ₜ[ℤ] (⟨p.2, h.2⟩ : B₀) else 0
+
 private lemma evalSub_of {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (A₀ : Submodule ℤ A) (B₀ : Submodule ℤ B) {a : A} {b : B} (ha : a ∈ A₀) (hb : b ∈ B₀) :
     evalSub A₀ B₀ (FreeAddMonoid.of (a, b)) = (⟨a, ha⟩ : A₀) ⊗ₜ[ℤ] (⟨b, hb⟩ : B₀) := by
   classical
   change (if h : a ∈ A₀ ∧ b ∈ B₀ then (⟨a, h.1⟩ : A₀) ⊗ₜ[ℤ] (⟨b, h.2⟩ : B₀) else 0) = _
   simp [ha, hb]
+
 private lemma evalSub_mono {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     {A₀ A₁ : Submodule ℤ A} {B₀ B₁ : Submodule ℤ B} (hA : A₀ ≤ A₁) (hB : B₀ ≤ B₁)
     (x : FreeAddMonoid (A × B)) (hx : ∀ p ∈ x.toList, p.1 ∈ A₀ ∧ p.2 ∈ B₀) :
@@ -615,6 +630,7 @@ private lemma evalSub_mono {A B : Type*} [AddCommGroup A] [AddCommGroup B]
   | add x y ihx ihy =>
     rw [map_add, map_add, map_add, ihx (fun p hp ↦ hx p (by simp [hp])),
       ihy (fun p hp ↦ hx p (by simp [hp]))]
+
 private lemma mem_span_toList {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (z : FreeAddMonoid (A × B)) :
     ∃ (A₀ : Submodule ℤ A) (B₀ : Submodule ℤ B), Module.Finite ℤ A₀ ∧ Module.Finite ℤ B₀ ∧
@@ -843,6 +859,7 @@ theorem le_iff {A B : UnitalPOGroup.{u}} {x y : POGTensor A B} :
     x ≤ y ↔ Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B) y -
       Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B) x ∈ cone A B :=
   @Order.WithCone.le_iff_sub_mem (A ⊗[ℤ] B) _ (cone A B) _ x y
+
 @[simp, grind =] theorem nonneg_iff_mem_cone {A B : UnitalPOGroup.{u}} {x : POGTensor A B} :
     0 ≤ x ↔ Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B) x ∈ cone A B :=
   @Order.WithCone.nonneg_iff_mem (A ⊗[ℤ] B) _ (cone A B) _ x
@@ -850,55 +867,70 @@ theorem le_iff {A B : UnitalPOGroup.{u}} {x y : POGTensor A B} :
 /-- The canonical pure tensor element `a ⊗ₜ b` in `POGTensor A B`. -/
 noncomputable def tmul {A B : UnitalPOGroup.{u}} (a : A) (b : B) : POGTensor A B :=
   Order.WithCone.toCone (G := A ⊗[ℤ] B) (cone A B) (a ⊗ₜ[ℤ] b)
+
 @[simp, grind =] theorem ofCone_tmul {A B : UnitalPOGroup.{u}} (a : A) (b : B) :
     Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B) (tmul a b) = a ⊗ₜ[ℤ] b := (rfl)
+
 private lemma ofCone_add {A B : UnitalPOGroup.{u}} (x y : POGTensor A B) :
     Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B) (x + y) =
       Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B) x +
       Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B) y :=
   map_add (Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B)) x y
+
 private lemma ofCone_zsmul {A B : UnitalPOGroup.{u}} (k : ℤ) (x : POGTensor A B) :
     Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B) (k • x) =
       k • Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B) x :=
   map_zsmul (Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B)) k x
+
 @[simp, grind =] theorem tmul_add_left {A B : UnitalPOGroup.{u}} (a₁ a₂ : A) (b : B) :
     tmul (a₁ + a₂) b = tmul a₁ b + tmul a₂ b :=
   (Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B)).injective <| by
     rw [ofCone_tmul, ofCone_add, ofCone_tmul, ofCone_tmul, TensorProduct.add_tmul]
+
 @[simp, grind =] theorem tmul_add_right {A B : UnitalPOGroup.{u}} (a : A) (b₁ b₂ : B) :
     tmul a (b₁ + b₂) = tmul a b₁ + tmul a b₂ :=
   (Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B)).injective <| by
     rw [ofCone_tmul, ofCone_add, ofCone_tmul, ofCone_tmul, TensorProduct.tmul_add]
+
 @[simp, grind =] theorem tmul_zero_left {A B : UnitalPOGroup.{u}} (b : B) :
     tmul (0 : A) b = 0 :=
   (Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B)).injective <| by
     rw [ofCone_tmul, TensorProduct.zero_tmul]; exact (map_zero _).symm
+
 @[simp, grind =] theorem tmul_zero_right {A B : UnitalPOGroup.{u}} (a : A) :
     tmul a (0 : B) = 0 :=
   (Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B)).injective <| by
     rw [ofCone_tmul, TensorProduct.tmul_zero]; exact (map_zero _).symm
+
 @[simp, grind =] theorem tmul_neg_left {A B : UnitalPOGroup.{u}} (a : A) (b : B) :
     tmul (-a) b = -tmul a b :=
   eq_neg_of_add_eq_zero_left (by rw [← tmul_add_left, neg_add_cancel, tmul_zero_left])
+
 @[simp, grind =] theorem tmul_neg_right {A B : UnitalPOGroup.{u}} (a : A) (b : B) :
     tmul a (-b) = -tmul a b :=
   eq_neg_of_add_eq_zero_left (by rw [← tmul_add_right, neg_add_cancel, tmul_zero_right])
+
 @[simp, grind =] theorem tmul_sub_left {A B : UnitalPOGroup.{u}} (a₁ a₂ : A) (b : B) :
     tmul (a₁ - a₂) b = tmul a₁ b - tmul a₂ b := by
   rw [sub_eq_add_neg, tmul_add_left, tmul_neg_left, sub_eq_add_neg]
+
 @[simp, grind =] theorem tmul_sub_right {A B : UnitalPOGroup.{u}} (a : A) (b₁ b₂ : B) :
     tmul a (b₁ - b₂) = tmul a b₁ - tmul a b₂ := by
   rw [sub_eq_add_neg, tmul_add_right, tmul_neg_right, sub_eq_add_neg]
+
 @[simp, grind =] theorem tmul_zsmul_left {A B : UnitalPOGroup.{u}} (k : ℤ) (a : A) (b : B) :
     tmul (k • a) b = k • tmul a b :=
   (Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B)).injective <| by
     rw [ofCone_tmul, ofCone_zsmul, ofCone_tmul, TensorProduct.smul_tmul']
+
 @[simp, grind =] theorem tmul_zsmul_right {A B : UnitalPOGroup.{u}} (a : A) (k : ℤ) (b : B) :
     tmul a (k • b) = k • tmul a b :=
   (Order.WithCone.ofCone (G := A ⊗[ℤ] B) (cone A B)).injective <| by
     rw [ofCone_tmul, ofCone_zsmul, ofCone_tmul, TensorProduct.tmul_smul]
+
 theorem tmul_zsmul {A B : UnitalPOGroup.{u}} (k : ℤ) (a : A) (b : B) :
     tmul (k • a) b = tmul a (k • b) := by rw [tmul_zsmul_left, tmul_zsmul_right]
+
 @[simp, grind =] theorem tmul_unit (A B : UnitalPOGroup.{u}) :
     tmul A.unit B.unit = (POGTensor A B).unit := (rfl)
 
@@ -921,6 +953,7 @@ theorem inductionOn {A B : UnitalPOGroup.{u}} {P : POGTensor A B → Prop} (x : 
 /-- The canonical universal unital positive bihomomorphism `A × B → POGTensor A B`. -/
 noncomputable def bihom (A B : UnitalPOGroup.{u}) : UnitalPOGBihom A B (POGTensor A B) :=
   ⟨tmul, tmul_add_left, tmul_add_right, fun _ _ ha hb ↦ tmul_nonneg ha hb, tmul_unit A B⟩
+
 @[simp, grind =] theorem bihom_apply (A B : UnitalPOGroup.{u}) (a : A) (b : B) :
     bihom A B a b = tmul a b := (rfl)
 
@@ -962,6 +995,7 @@ noncomputable def homEquivBihom (A B C : UnitalPOGroup.{u}) :
 @[simp, grind =] theorem homEquivBihom_apply {A B C : UnitalPOGroup.{u}}
     (f : UnitalPOGroupHom (POGTensor A B) C) (a : A) (b : B) :
     homEquivBihom A B C f a b = f (tmul a b) := (rfl)
+
 @[simp, grind =] theorem homEquivBihom_symm_apply {A B C : UnitalPOGroup.{u}}
     (β : UnitalPOGBihom A B C) : (homEquivBihom A B C).symm β = lift β := (rfl)
 
@@ -972,6 +1006,7 @@ noncomputable def mapHom {A₁ B₁ A₂ B₂ : UnitalPOGroup.{u}} (f : UnitalPO
     fun _ _ _ ↦ by simp [map_add], fun _ _ ha₁ ha₂ ↦
       tmul_nonneg (by simpa using OrderHomClass.mono f ha₁)
         (by simpa using OrderHomClass.mono g ha₂), by simp⟩
+
 @[simp, grind =] theorem mapHom_tmul {A₁ B₁ A₂ B₂ : UnitalPOGroup.{u}}
     (f : UnitalPOGroupHom A₁ B₁) (g : UnitalPOGroupHom A₂ B₂) (a₁ : A₁) (a₂ : A₂) :
     mapHom f g (tmul a₁ a₂) = tmul (f a₁) (g a₂) := by simp [mapHom]
@@ -1000,6 +1035,7 @@ noncomputable def assocHom (A B C : UnitalPOGroup.{u}) :
         (nonneg_iff_mem_cone.mp hx)
       map_unit' := by
         change assocSliceL A B C C.unit (A.unit ⊗ₜ[ℤ] B.unit) = _; simp [assocSliceL] }
+
 @[simp, grind =] theorem assocHom_tmul (A B C : UnitalPOGroup.{u}) (a : A) (b : B) (c : C) :
     assocHom A B C (tmul (tmul a b) c) = tmul a (tmul b c) := by simp [assocHom, assocSliceL]
 
@@ -1027,6 +1063,7 @@ noncomputable def assocInv (A B C : UnitalPOGroup.{u}) :
         (nonneg_iff_mem_cone.mp hy)
       map_unit' := by
         change assocSliceR A B C A.unit (B.unit ⊗ₜ[ℤ] C.unit) = _; simp [assocSliceR] }
+
 @[simp, grind =] theorem assocInv_tmul (A B C : UnitalPOGroup.{u}) (a : A) (b : B) (c : C) :
     assocInv A B C (tmul a (tmul b c)) = tmul (tmul a b) c := by simp [assocInv, assocSliceR]
 
@@ -1070,6 +1107,7 @@ noncomputable def leftUnitorHom (A : UnitalPOGroup.{u}) :
     fun {_ _} hk ha ↦ by
       rw [← Int.toNat_of_nonneg (ULift.down_le.mpr hk), natCast_zsmul]; exact nsmul_nonneg ha _,
     one_zsmul A.unit⟩
+
 @[simp, grind =] theorem leftUnitorHom_tmul (A : UnitalPOGroup.{u})
     (k : uliftIntUnitalPOGroup.{u}) (a : A) :
     leftUnitorHom A (tmul k a) = ULift.down k • a := by simp [leftUnitorHom]
@@ -1082,6 +1120,7 @@ noncomputable def leftUnitorInv (A : UnitalPOGroup.{u}) :
       rw [← sub_nonneg, ← tmul_sub_right]
       exact tmul_nonneg uliftIntUnitalPOGroup.{u}.isOrderUnit_unit.nonneg (sub_nonneg.mpr ha)⟩,
     tmul_unit uliftIntUnitalPOGroup.{u} A⟩
+
 @[simp, grind =] theorem leftUnitorInv_apply (A : UnitalPOGroup.{u}) (a : A) :
     leftUnitorInv A a = tmul uliftIntUnitalPOGroup.{u}.unit a := (rfl)
 
@@ -1094,6 +1133,7 @@ noncomputable def rightUnitorHom (A : UnitalPOGroup.{u}) :
     fun {_ _} ha hk ↦ by
       rw [← Int.toNat_of_nonneg (ULift.down_le.mpr hk), natCast_zsmul]; exact nsmul_nonneg ha _,
     one_zsmul A.unit⟩
+
 @[simp, grind =] theorem rightUnitorHom_tmul (A : UnitalPOGroup.{u})
     (a : A) (k : uliftIntUnitalPOGroup.{u}) :
     rightUnitorHom A (tmul a k) = ULift.down k • a := by simp [rightUnitorHom]
@@ -1107,6 +1147,7 @@ noncomputable def rightUnitorInv (A : UnitalPOGroup.{u}) :
       rw [← sub_nonneg, ← tmul_sub_left]
       exact tmul_nonneg (sub_nonneg.mpr ha) uliftIntUnitalPOGroup.{u}.isOrderUnit_unit.nonneg⟩,
     tmul_unit A uliftIntUnitalPOGroup.{u}⟩
+
 @[simp, grind =] theorem rightUnitorInv_apply (A : UnitalPOGroup.{u}) (a : A) :
     rightUnitorInv A a = tmul a uliftIntUnitalPOGroup.{u}.unit := (rfl)
 
@@ -1186,24 +1227,32 @@ theorem tensorUnit_def : (𝟙_ POGUnitCat.{u}) = uliftIntUnitalPOGroup.{u} := r
 @[simp, grind =] theorem tensorHom_tmul {A₁ B₁ A₂ B₂ : POGUnitCat.{u}}
     (f : A₁ ⟶ B₁) (g : A₂ ⟶ B₂) (a₁ : A₁) (a₂ : A₂) :
     (f ⊗ₘ g) (tmul a₁ a₂) = tmul (f a₁) (g a₂) := mapHom_tmul f.hom g.hom a₁ a₂
+
 @[simp, grind =] theorem whiskerLeft_tmul (A : POGUnitCat.{u}) {B₁ B₂ : POGUnitCat.{u}}
     (f : B₁ ⟶ B₂) (a : A) (b : B₁) : (A ◁ f) (tmul a b) = tmul a (f b) := by
   change mapHom (UnitalPOGroupHom.id A) f.hom (tmul a b) = tmul a (f b); simp
+
 @[simp, grind =] theorem whiskerRight_tmul {A₁ A₂ : POGUnitCat.{u}} (f : A₁ ⟶ A₂)
     (B : POGUnitCat.{u}) (a : A₁) (b : B) : (f ▷ B) (tmul a b) = tmul (f a) b := by
   change mapHom f.hom (UnitalPOGroupHom.id B) (tmul a b) = tmul (f a) b; simp
+
 @[simp, grind =] theorem associator_hom_tmul (A B C : POGUnitCat.{u}) (a : A) (b : B) (c : C) :
     (α_ A B C).hom (tmul (tmul a b) c) = tmul a (tmul b c) := assocHom_tmul A B C a b c
+
 @[simp, grind =] theorem associator_inv_tmul (A B C : POGUnitCat.{u}) (a : A) (b : B) (c : C) :
     (α_ A B C).inv (tmul a (tmul b c)) = tmul (tmul a b) c := assocInv_tmul A B C a b c
+
 @[simp, grind =] theorem leftUnitor_hom_tmul (A : POGUnitCat.{u})
     (k : uliftIntUnitalPOGroup.{u}) (a : A) :
     (λ_ A).hom (tmul k a) = ULift.down k • a := leftUnitorHom_tmul A k a
+
 @[simp, grind =] theorem leftUnitor_inv_apply (A : POGUnitCat.{u}) (a : A) :
     (λ_ A).inv a = tmul uliftIntUnitalPOGroup.{u}.unit a := (rfl)
+
 @[simp, grind =] theorem rightUnitor_hom_tmul (A : POGUnitCat.{u})
     (a : A) (k : uliftIntUnitalPOGroup.{u}) :
     (ρ_ A).hom (tmul a k) = ULift.down k • a := rightUnitorHom_tmul A a k
+
 @[simp, grind =] theorem rightUnitor_inv_apply (A : POGUnitCat.{u}) (a : A) :
     (ρ_ A).inv a = tmul a uliftIntUnitalPOGroup.{u}.unit := (rfl)
 
@@ -1280,6 +1329,7 @@ noncomputable def leftUnitorIntIso (A : POGUnitCat.{0}) :
 @[simp, grind =] theorem leftUnitorIntIso_hom_tmul (A : POGUnitCat.{0})
     (k : intUnitalPOGroup) (a : A) :
     (leftUnitorIntIso A).hom (tmul k a) = @id ℤ k • a := lift_tmul _ k a
+
 @[simp, grind =] theorem leftUnitorIntIso_inv_apply (A : POGUnitCat.{0}) (a : A) :
     (leftUnitorIntIso A).inv a = tmul intUnitalPOGroup.unit a := (rfl)
 
@@ -1319,6 +1369,7 @@ noncomputable def rightUnitorIntIso (A : POGUnitCat.{0}) :
 @[simp, grind =] theorem rightUnitorIntIso_hom_tmul (A : POGUnitCat.{0})
     (a : A) (k : intUnitalPOGroup) :
     (rightUnitorIntIso A).hom (tmul a k) = @id ℤ k • a := lift_tmul _ a k
+
 @[simp, grind =] theorem rightUnitorIntIso_inv_apply (A : POGUnitCat.{0}) (a : A) :
     (rightUnitorIntIso A).inv a = tmul a intUnitalPOGroup.unit := (rfl)
 

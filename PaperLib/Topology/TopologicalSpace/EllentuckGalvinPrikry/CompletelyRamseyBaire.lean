@@ -25,9 +25,8 @@ building on `PaperLib.SetTheory.Descriptive.EllentuckTopology` and
   `Descriptive.IsCompletelyRamsey.biInter_countable`,
   `Descriptive.IsRamseyNull.biUnion_countable`: closure lemmas in `Descriptive` (enabling
   dot-notation) for symmetric difference and countable indexed unions/intersections.
-- `completelyRamseyMeasurableSpace`, `measurableSet_completelyRamseyMeasurableSpace_iff`,
-  `isCompletelyRamsey_sigmaAlgebra`: canonical `MeasurableSpace` (`σ`-algebra) of completely
-  Ramsey sets and its bundled 9-operation closure summary.
+- `isCompletelyRamsey_sigmaAlgebra`: bundled 9-operation `σ`-algebra closure summary for
+  completely Ramsey sets.
 - `not_isMeagre_ellentuckSet`, `ellentuckSet_inter_countable_dense_open_nonempty`:
   non-meagerness of `[s, A]` (`s < A`) and intersection with countable families of dense open sets
   in the Ellentuck topology.

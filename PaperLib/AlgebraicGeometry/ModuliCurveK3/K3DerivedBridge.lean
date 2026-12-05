@@ -115,6 +115,7 @@ namespace Scheme.Modules
 noncomputable def structureSectionHom (K : Type u) [Field K] (X : Scheme.{u})
     [Scheme.Over X (Spec (.of K))] (U : X.Opens) : CommRingCat.of K ⟶ Γ(X, U) :=
   (Scheme.ΓSpecIso (.of K)).inv ≫ (X ↘ Spec (.of K)).appTop ≫ X.presheaf.map (homOfLE le_top).op
+
 private lemma structureSectionHom_comp_map {K : Type u} [Field K] {X : Scheme.{u}}
     [Scheme.Over X (Spec (.of K))] {U V : X.Opens} (i : Opposite.op V ⟶ Opposite.op U) :
     structureSectionHom K X V ≫ X.presheaf.map i = structureSectionHom K X U := by
@@ -202,6 +203,7 @@ def AreDerivedEquivOver (K : Type u) [Field K] (X Y : Scheme.{u})
   ∃ (E : (Scheme.Modules.derivedFinitePresentationBounded X).FullSubcategory ≌
          (Scheme.Modules.derivedFinitePresentationBounded Y).FullSubcategory)
     (_ : E.functor.CommShift ℤ), E.functor.Linear K ∧ E.functor.IsTriangulated
+
 /-- Definitional unfolding of `AreDerivedEquivOver K X Y`. -/
 theorem areDerivedEquivOver_def (K : Type u) [Field K] (X Y : Scheme.{u})
     [Scheme.Over X (Spec (.of K))] [Scheme.Over Y (Spec (.of K))]
@@ -252,6 +254,7 @@ theorem AreDerivedEquivOver.trans {K : Type u} [Field K] {X Y Z : Scheme.{u}}
   exact ⟨E₁.trans E₂, Functor.CommShift.comp E₁.functor E₂.functor,
     inferInstanceAs ((E₁.functor ⋙ E₂.functor).Linear K),
     inferInstanceAs ((E₁.functor ⋙ E₂.functor).IsTriangulated)⟩
+
 private noncomputable def isoDerivedEquiv {X Y : Scheme.{u}} (e : X ≅ Y)
     [HasDerivedCategory X.Modules] [HasDerivedCategory Y.Modules] :
     (Scheme.Modules.derivedFinitePresentationBounded X).FullSubcategory ≌

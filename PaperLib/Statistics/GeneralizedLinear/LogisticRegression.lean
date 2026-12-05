@@ -127,8 +127,10 @@ private lemma hasFDerivAt_exp_inner {ι : Type*} [Fintype ι] (a w : EuclideanSp
 /-- Stacked feature matrix `Φ : Matrix ι ν ℝ` with entries `Φ d n = (φ n).ofLp d`. -/
 def logisticFeatureMatrix {ι ν : Type*} (φ : ν → EuclideanSpace ℝ ι) : Matrix ι ν ℝ :=
   Matrix.of fun d n ↦ (φ n).ofLp d
+
 theorem logisticFeatureMatrix_def {ι ν : Type*} (φ : ν → EuclideanSpace ℝ ι) :
     logisticFeatureMatrix φ = Matrix.of fun d n ↦ (φ n).ofLp d := by rfl
+
 @[simp, grind =]
 theorem logisticFeatureMatrix_apply {ι ν : Type*} (φ : ν → EuclideanSpace ℝ ι) (d : ι) (n : ν) :
     logisticFeatureMatrix φ d n = (φ n).ofLp d := by rfl
@@ -138,14 +140,18 @@ variable {ι ν : Type*} [Fintype ι]
 
 /-- Predicted binary logistic probability `σ ⟪φ, θ⟫` on `EuclideanSpace ℝ ι`. -/
 noncomputable def logisticProb (φ θ : EuclideanSpace ℝ ι) : ℝ := Real.sigmoid ⟪φ, θ⟫
+
 theorem logisticProb_def (φ θ :
     EuclideanSpace ℝ ι) : logisticProb φ θ = Real.sigmoid ⟪φ, θ⟫ := by rfl
+
 @[simp, grind =]
 theorem logisticProb_zero_right (φ : EuclideanSpace ℝ ι) : logisticProb φ 0 = (2 : ℝ)⁻¹ := by
   simp [logisticProb_def]
+
 private lemma logisticProb_var_pos (φ θ : EuclideanSpace ℝ ι) :
     0 < logisticProb φ θ * (1 - logisticProb φ θ) :=
   mul_pos (Real.sigmoid_pos _) (sub_pos.mpr (Real.sigmoid_lt_one _))
+
 private lemma logisticProb_var_le (φ θ : EuclideanSpace ℝ ι) :
     logisticProb φ θ * (1 - logisticProb φ θ) ≤ (1 / 4 : ℝ) := by
   nlinarith [sq_nonneg (logisticProb φ θ - 1 / 2)]
@@ -153,8 +159,10 @@ private lemma logisticProb_var_le (φ θ : EuclideanSpace ℝ ι) :
 /-- Sample innovation (residual) vector `n ↦ logisticProb (φ n) θ - t n`. -/
 noncomputable def logisticInnovation (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (θ : EuclideanSpace ℝ ι) : ν → ℝ := fun n ↦ logisticProb (φ n) θ - t n
+
 theorem logisticInnovation_def (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ) (θ : EuclideanSpace ℝ ι) :
     logisticInnovation φ t θ = fun n ↦ logisticProb (φ n) θ - t n := by rfl
+
 @[simp, grind =]
 theorem logisticInnovation_apply (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (θ : EuclideanSpace ℝ ι) (n : ν) :
@@ -164,18 +172,22 @@ theorem logisticInnovation_apply (φ : ν → EuclideanSpace ℝ ι) (t : ν →
 noncomputable def logisticVarMatrix [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
     (θ : EuclideanSpace ℝ ι) : Matrix ν ν ℝ :=
   Matrix.diagonal fun n ↦ logisticProb (φ n) θ * (1 - logisticProb (φ n) θ)
+
 theorem logisticVarMatrix_def [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
     (θ : EuclideanSpace ℝ ι) : logisticVarMatrix φ θ =
       Matrix.diagonal fun n ↦ logisticProb (φ n) θ * (1 - logisticProb (φ n) θ) := by rfl
+
 @[simp, grind =]
 theorem logisticVarMatrix_apply_same [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
     (θ : EuclideanSpace ℝ ι) (n : ν) :
     logisticVarMatrix φ θ n n = logisticProb (φ n) θ * (1 - logisticProb (φ n) θ) := by
   simp [logisticVarMatrix_def]
+
 /-- Positive definiteness of `logisticVarMatrix φ θ`. -/
 theorem posDef_logisticVarMatrix [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
     (θ : EuclideanSpace ℝ ι) : (logisticVarMatrix φ θ).PosDef :=
   Matrix.PosDef.diagonal fun n ↦ logisticProb_var_pos (φ n) θ
+
 /-- Loewner upper bound `(1 / 4) • 1 - logisticVarMatrix φ θ ≽ 0`. -/
 theorem posSemidef_quarter_smul_one_sub_logisticVarMatrix [DecidableEq ν]
     (φ : ν → EuclideanSpace ℝ ι) (θ : EuclideanSpace ℝ ι) :
@@ -192,13 +204,16 @@ variable [Fintype ν]
 /-- Empirical binary logistic negative log-likelihood `∑ n : ν, bernoulliNLL (t n) ⟪φ n, θ⟫`. -/
 noncomputable def logisticDataNLL (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (θ : EuclideanSpace ℝ ι) : ℝ := ∑ n : ν, bernoulliNLL (t n) ⟪φ n, θ⟫
+
 theorem logisticDataNLL_def (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ) (θ : EuclideanSpace ℝ ι) :
     logisticDataNLL φ t θ = ∑ n : ν, bernoulliNLL (t n) ⟪φ n, θ⟫ := by rfl
+
 /-- Nonnegativity of `logisticDataNLL φ t θ` when `t n ∈ Set.Icc 0 1` for all `n`. -/
 theorem logisticDataNLL_nonneg (φ : ν → EuclideanSpace ℝ ι) {t : ν → ℝ}
     (ht : ∀ n, t n ∈ Set.Icc (0 : ℝ) 1) (θ : EuclideanSpace ℝ ι) : 0 ≤ logisticDataNLL φ t θ := by
   simpa [logisticDataNLL_def, ridgeSumBernoulliNLL_def] using
     ridgeSumBernoulliNLL_nonneg Finset.univ (fun n _ ↦ ht n) φ le_rfl θ
+
 /-- Continuity of `logisticDataNLL φ t`. -/
 @[fun_prop]
 theorem continuous_logisticDataNLL (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ) :
@@ -206,9 +221,11 @@ theorem continuous_logisticDataNLL (φ : ν → EuclideanSpace ℝ ι) (t : ν �
   rw [show logisticDataNLL φ t = ridgeSumBernoulliNLL Finset.univ t φ 0 by
     ext u; simp [logisticDataNLL_def, ridgeSumBernoulliNLL_def]]
   exact continuous_ridgeSumBernoulliNLL Finset.univ t φ 0
+
 /-- Global convexity of `logisticDataNLL φ t`. -/
 theorem convexOn_univ_logisticDataNLL (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ) :
     ConvexOn ℝ Set.univ (logisticDataNLL φ t) := convexOn_univ_sum_bernoulliNLL Finset.univ t φ
+
 /-- Exact gradient of `logisticDataNLL φ t` as an innovation-weighted covariate sum. -/
 theorem hasGradientAt_logisticDataNLL (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (θ : EuclideanSpace ℝ ι) :
@@ -217,6 +234,7 @@ theorem hasGradientAt_logisticDataNLL (φ : ν → EuclideanSpace ℝ ι) (t : �
     ext u; simp [logisticDataNLL_def, ridgeSumBernoulliNLL_def]]
   simpa only [logisticProb_def, zero_smul, add_zero] using
     hasGradientAt_ridgeSumBernoulliNLL Finset.univ t φ 0 θ
+
 /-- Matrix-vector bridge `Φ (y(θ) - t) = ∑ n : ν, (logisticProb (φ n) θ - t n) • φ n`. -/
 theorem toEuclideanLin_logisticFeatureMatrix_innovation [DecidableEq ν]
     (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ) (θ : EuclideanSpace ℝ ι) :
@@ -228,9 +246,11 @@ theorem toEuclideanLin_logisticFeatureMatrix_innovation [DecidableEq ν]
 noncomputable def logisticHessian [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
     (θ : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   logisticFeatureMatrix φ * logisticVarMatrix φ θ * (logisticFeatureMatrix φ)ᵀ
+
 theorem logisticHessian_def [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
     (θ : EuclideanSpace ℝ ι) : logisticHessian φ θ =
       logisticFeatureMatrix φ * logisticVarMatrix φ θ * (logisticFeatureMatrix φ)ᵀ := by rfl
+
 /-- Sum-of-rank-one outer-product expansion of `logisticHessian φ θ`. -/
 theorem logisticHessian_eq_sum [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
     (θ : EuclideanSpace ℝ ι) : logisticHessian φ θ =
@@ -243,12 +263,14 @@ theorem logisticHessian_eq_sum [DecidableEq ν] (φ : ν → EuclideanSpace ℝ 
   simp only [logisticHessian_def, hmul, Matrix.mul_apply, Matrix.of_apply, Matrix.transpose_apply,
     logisticFeatureMatrix_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Positive semidefiniteness of `logisticHessian φ θ`. -/
 theorem posSemidef_logisticHessian [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
     (θ : EuclideanSpace ℝ ι) : (logisticHessian φ θ).PosSemidef := by
   rw [logisticHessian_def, ← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact (posDef_logisticVarMatrix φ θ).posSemidef.mul_mul_conjTranspose_same
     (logisticFeatureMatrix φ)
+
 /-- Loewner curvature bound `(1 / 4) • (Φ * Φᵀ) - logisticHessian φ θ ≽ 0`. -/
 theorem posSemidef_quarter_smul_featureGram_sub_logisticHessian [DecidableEq ν]
     (φ : ν → EuclideanSpace ℝ ι) (θ : EuclideanSpace ℝ ι) :
@@ -262,6 +284,7 @@ theorem posSemidef_quarter_smul_featureGram_sub_logisticHessian [DecidableEq ν]
       Matrix.smul_mul], ← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact (posSemidef_quarter_smul_one_sub_logisticVarMatrix φ θ).mul_mul_conjTranspose_same
     (logisticFeatureMatrix φ)
+
 private lemma toEuclideanLin_logisticHessian [DecidableEq ι] [DecidableEq ν]
     (φ : ν → EuclideanSpace ℝ ι) (θ v : EuclideanSpace ℝ ι) :
     (logisticHessian φ θ).toEuclideanLin v =
@@ -269,6 +292,7 @@ private lemma toEuclideanLin_logisticHessian [DecidableEq ι] [DecidableEq ν]
   rw [logisticHessian_eq_sum, map_sum, LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun n _ ↦ by
     rw [map_smul, LinearMap.smul_apply, toEuclideanLin_outerProd, smul_smul]
+
 /-- Exact Fréchet derivative of `gradient (logisticDataNLL φ t)` at `θ`. -/
 theorem hasFDerivAt_gradient_logisticDataNLL [DecidableEq ι] [DecidableEq ν]
     (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ) (θ : EuclideanSpace ℝ ι) :
@@ -279,6 +303,7 @@ theorem hasFDerivAt_gradient_logisticDataNLL [DecidableEq ι] [DecidableEq ν]
     ((((Real.hasDerivAt_sigmoid ⟪φ n, θ⟫).sub_const (t n)).comp_hasFDerivAt θ
       (innerSL ℝ (φ n)).hasFDerivAt).smul_const (φ n))).congr_fderiv ?_
   ext v d; simp [toEuclideanLin_logisticHessian, logisticProb_def]
+
 /-- Uniform operator-norm bound `‖fderiv ℝ (gradient (logisticDataNLL φ t)) θ‖ ≤ (1/4) ∑ ‖φ n‖²`. -/
 theorem norm_fderiv_gradient_logisticDataNLL_le (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (θ : EuclideanSpace ℝ ι) :
@@ -306,13 +331,16 @@ variable {ι ν : Type*} [Fintype ι] [DecidableEq ι]
 /-- Quadratic Gaussian prior potential `(1 / 2) * ⟪θ - m₀, S₀⁻¹ (θ - m₀)⟫`. -/
 noncomputable def gaussianPriorPotential (m₀ : EuclideanSpace ℝ ι) (S₀ : Matrix ι ι ℝ)
     (θ : EuclideanSpace ℝ ι) : ℝ := (1 / 2 : ℝ) * ⟪θ - m₀, S₀⁻¹.toEuclideanLin (θ - m₀)⟫
+
 theorem gaussianPriorPotential_def (m₀ : EuclideanSpace ℝ ι) (S₀ : Matrix ι ι ℝ)
     (θ : EuclideanSpace ℝ ι) :
     gaussianPriorPotential m₀ S₀ θ = (1 / 2 : ℝ) * ⟪θ - m₀, S₀⁻¹.toEuclideanLin (θ - m₀)⟫ := by rfl
+
 /-- Nonnegativity of `gaussianPriorPotential m₀ S₀` when `S₀.PosDef`. -/
 theorem gaussianPriorPotential_nonneg (m₀ : EuclideanSpace ℝ ι) {S₀ : Matrix ι ι ℝ}
     (hS : S₀.PosDef) (θ : EuclideanSpace ℝ ι) : 0 ≤ gaussianPriorPotential m₀ S₀ θ :=
   mul_nonneg (by positivity) (inner_toEuclideanLin_nonneg_of_posDef hS.inv (θ - m₀))
+
 /-- Exact gradient `S₀⁻¹ (θ - m₀)` of `gaussianPriorPotential m₀ S₀` when `S₀.PosDef`. -/
 theorem hasGradientAt_gaussianPriorPotential (m₀ : EuclideanSpace ℝ ι) {S₀ : Matrix ι ι ℝ}
     (hS : S₀.PosDef) (θ : EuclideanSpace ℝ ι) :
@@ -382,15 +410,18 @@ variable [Fintype ν]
 noncomputable def logisticPostPotential (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (m₀ : EuclideanSpace ℝ ι) (S₀ : Matrix ι ι ℝ) (θ : EuclideanSpace ℝ ι) : ℝ :=
   logisticDataNLL φ t θ + gaussianPriorPotential m₀ S₀ θ
+
 theorem logisticPostPotential_def (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (m₀ : EuclideanSpace ℝ ι) (S₀ : Matrix ι ι ℝ) (θ : EuclideanSpace ℝ ι) :
     logisticPostPotential φ t m₀ S₀ θ =
       logisticDataNLL φ t θ + gaussianPriorPotential m₀ S₀ θ := by rfl
+
 /-- Nonnegativity of `logisticPostPotential` when `t n ∈ Set.Icc 0 1` and `S₀.PosDef`. -/
 theorem logisticPostPotential_nonneg (φ : ν → EuclideanSpace ℝ ι) {t : ν → ℝ}
     (ht : ∀ n, t n ∈ Set.Icc (0 : ℝ) 1) (m₀ : EuclideanSpace ℝ ι) {S₀ : Matrix ι ι ℝ}
     (hS : S₀.PosDef) (θ : EuclideanSpace ℝ ι) : 0 ≤ logisticPostPotential φ t m₀ S₀ θ :=
   add_nonneg (logisticDataNLL_nonneg φ ht θ) (gaussianPriorPotential_nonneg m₀ hS θ)
+
 /-- Continuity of `logisticPostPotential φ t m₀ S₀`. -/
 @[fun_prop]
 theorem continuous_logisticPostPotential (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
@@ -402,6 +433,7 @@ theorem continuous_logisticPostPotential (φ : ν → EuclideanSpace ℝ ι) (t 
     ((continuous_id.sub continuous_const).inner
       (S₀⁻¹.toEuclideanLin.toContinuousLinearMap.continuous.comp
         (continuous_id.sub continuous_const))))
+
 /-- Exact gradient of `logisticPostPotential φ t m₀ S₀` when `S₀.PosDef`. -/
 theorem hasGradientAt_logisticPostPotential (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (m₀ : EuclideanSpace ℝ ι) {S₀ : Matrix ι ι ℝ} (hS : S₀.PosDef) (θ : EuclideanSpace ℝ ι) :
@@ -410,6 +442,7 @@ theorem hasGradientAt_logisticPostPotential (φ : ν → EuclideanSpace ℝ ι) 
   rw [hasGradientAt_iff_hasFDerivAt, map_add]
   exact (hasGradientAt_iff_hasFDerivAt.mp (hasGradientAt_logisticDataNLL φ t θ)).add
     (hasGradientAt_iff_hasFDerivAt.mp (hasGradientAt_gaussianPriorPotential m₀ hS θ))
+
 /-- Global Lipschitz bound for `gradient (logisticPostPotential φ t m₀ S₀)` when `S₀.PosDef`. -/
 theorem norm_gradient_logisticPostPotential_sub_le (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (m₀ : EuclideanSpace ℝ ι) {S₀ : Matrix ι ι ℝ} (hS : S₀.PosDef)
@@ -488,15 +521,18 @@ theorem existsUnique_isMinOn_univ_logisticPostPotential (φ : ν → EuclideanSp
 noncomputable def logisticMAP (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (m₀ : EuclideanSpace ℝ ι) (S₀ : Matrix ι ι ℝ) : EuclideanSpace ℝ ι :=
   Classical.epsilon fun θ ↦ IsMinOn (logisticPostPotential φ t m₀ S₀) Set.univ θ
+
 theorem logisticMAP_def (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ) (m₀ : EuclideanSpace ℝ ι)
     (S₀ : Matrix ι ι ℝ) : logisticMAP φ t m₀ S₀ =
       Classical.epsilon fun θ ↦ IsMinOn (logisticPostPotential φ t m₀ S₀) Set.univ θ := by rfl
+
 /-- Global minimality of `logisticMAP φ t m₀ S₀` when `S₀.PosDef`. -/
 theorem isMinOn_univ_logisticMAP (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (m₀ : EuclideanSpace ℝ ι) {S₀ : Matrix ι ι ℝ} (hS : S₀.PosDef) :
     IsMinOn (logisticPostPotential φ t m₀ S₀) Set.univ (logisticMAP φ t m₀ S₀) := by
   obtain ⟨θStar, hmin, _⟩ := existsUnique_isMinOn_univ_logisticPostPotential φ t m₀ hS
   exact Classical.epsilon_spec ⟨θStar, hmin⟩
+
 /-- First-order stationarity characterization `θ = logisticMAP ↔ ∇ logisticPostPotential θ = 0`. -/
 theorem eq_logisticMAP_iff_gradient_eq_zero (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (m₀ : EuclideanSpace ℝ ι) {S₀ : Matrix ι ι ℝ} (hS : S₀.PosDef) (θ : EuclideanSpace ℝ ι) :
@@ -519,6 +555,7 @@ theorem eq_logisticMAP_iff_gradient_eq_zero (φ : ν → EuclideanSpace ℝ ι) 
     simpa only [g, sub_sub_cancel_left] using hvi (θ - g) (Set.mem_univ _)
   rw [inner_neg_right, real_inner_self_eq_norm_sq, neg_nonneg] at hneg
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hneg (sq_nonneg _)))
+
 /-- Matrix-vector stationarity characterization `Φ (y(θ) - t) + S₀⁻¹ (θ - m₀) = 0` of `logisticMAP`.
 -/
 theorem eq_logisticMAP_iff_stationarity [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
@@ -529,6 +566,7 @@ theorem eq_logisticMAP_iff_stationarity [DecidableEq ν] (φ : ν → EuclideanS
   rw [eq_logisticMAP_iff_gradient_eq_zero φ t m₀ hS θ,
     (hasGradientAt_logisticPostPotential φ t m₀ hS θ).gradient,
     toEuclideanLin_logisticFeatureMatrix_innovation]
+
 /-- Exact Fréchet second derivative `(logisticHessian φ θ + S₀⁻¹).toEuclideanLin.toCLM` of
 `logisticPostPotential`. -/
 theorem hasFDerivAt_gradient_logisticPostPotential [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
@@ -542,6 +580,7 @@ theorem hasFDerivAt_gradient_logisticPostPotential [DecidableEq ν] (φ : ν →
       (hasGradientAt_logisticDataNLL φ t u).gradient]]
   refine ((hasFDerivAt_gradient_logisticDataNLL φ t θ).add
     (hasFDerivAt_toEuclideanLin_sub_const S₀⁻¹ m₀ θ)).congr_fderiv ?_; ext v d; simp
+
 /-- Uniform operator-norm bound on `fderiv ℝ (gradient (logisticPostPotential φ t m₀ S₀)) θ`. -/
 theorem norm_fderiv_gradient_logisticPostPotential_le (φ : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (m₀ : EuclideanSpace ℝ ι) {S₀ : Matrix ι ι ℝ} (hS : S₀.PosDef) (θ : EuclideanSpace ℝ ι) :
@@ -563,13 +602,16 @@ theorem norm_fderiv_gradient_logisticPostPotential_le (φ : ν → EuclideanSpac
 /-- Laplace posterior covariance matrix `(logisticHessian φ θ + S₀⁻¹)⁻¹`. -/
 noncomputable def logisticLaplaceCov [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
     (S₀ : Matrix ι ι ℝ) (θ : EuclideanSpace ℝ ι) : Matrix ι ι ℝ := (logisticHessian φ θ + S₀⁻¹)⁻¹
+
 theorem logisticLaplaceCov_def [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι) (S₀ : Matrix ι ι ℝ)
     (θ : EuclideanSpace ℝ ι) : logisticLaplaceCov φ S₀ θ = (logisticHessian φ θ + S₀⁻¹)⁻¹ := by rfl
+
 /-- Strict positive definiteness of `logisticHessian φ θ + S₀⁻¹` when `S₀.PosDef`. -/
 theorem posDef_logisticHessian_add_inv [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
     {S₀ : Matrix ι ι ℝ} (hS : S₀.PosDef) (θ : EuclideanSpace ℝ ι) :
     (logisticHessian φ θ + S₀⁻¹).PosDef :=
   hS.inv.posSemidef_add (posSemidef_logisticHessian φ θ)
+
 /-- Strict positive definiteness of `logisticLaplaceCov φ S₀ θ` when `S₀.PosDef`. -/
 theorem posDef_logisticLaplaceCov [DecidableEq ν] (φ : ν → EuclideanSpace ℝ ι)
     {S₀ : Matrix ι ι ℝ} (hS : S₀.PosDef) (θ : EuclideanSpace ℝ ι) :
@@ -581,8 +623,10 @@ end BayesianPosteriorAndLaplace
 /-- Empirical class-`1` prior `(∑ n : ν, t n) / Fintype.card ν`. -/
 noncomputable def empiricalLogisticPrior {ν : Type*} [Fintype ν] (t : ν → ℝ) : ℝ :=
   (∑ n : ν, t n) / (Fintype.card ν : ℝ)
+
 theorem empiricalLogisticPrior_def {ν : Type*} [Fintype ν] (t : ν → ℝ) :
     empiricalLogisticPrior t = (∑ n : ν, t n) / (Fintype.card ν : ℝ) := by rfl
+
 /-- When `0 < ∑ n, t n < Fintype.card ν`, `empiricalLogisticPrior t ∈ Set.Ioo 0 1`. -/
 theorem empiricalLogisticPrior_mem_Ioo {ν : Type*} [Fintype ν] {t : ν → ℝ}
     (hpos : 0 < ∑ n : ν, t n) (hlt : ∑ n : ν, t n < (Fintype.card ν : ℝ)) :
@@ -592,12 +636,14 @@ theorem empiricalLogisticPrior_mem_Ioo {ν : Type*} [Fintype ν] {t : ν → ℝ
 /-- Empirical class-`1` mean `(∑ n, t n)⁻¹ • ∑ n, t n • x n`. -/
 noncomputable def empiricalClassOneMean {ι ν : Type*} [Fintype ν] (x : ν → EuclideanSpace ℝ ι)
     (t : ν → ℝ) : EuclideanSpace ℝ ι := (∑ n : ν, t n)⁻¹ • ∑ n : ν, t n • x n
+
 theorem empiricalClassOneMean_def {ι ν : Type*} [Fintype ν] (x : ν → EuclideanSpace ℝ ι)
     (t : ν → ℝ) : empiricalClassOneMean x t = (∑ n : ν, t n)⁻¹ • ∑ n : ν, t n • x n := by rfl
 
 /-- Empirical class-`0` mean `(∑ n, (1 - t n))⁻¹ • ∑ n, (1 - t n) • x n`. -/
 noncomputable def empiricalClassZeroMean {ι ν : Type*} [Fintype ν] (x : ν → EuclideanSpace ℝ ι)
     (t : ν → ℝ) : EuclideanSpace ℝ ι := (∑ n : ν, (1 - t n))⁻¹ • ∑ n : ν, (1 - t n) • x n
+
 theorem empiricalClassZeroMean_def {ι ν : Type*} [Fintype ν] (x : ν → EuclideanSpace ℝ ι)
     (t : ν → ℝ) :
     empiricalClassZeroMean x t = (∑ n : ν, (1 - t n))⁻¹ • ∑ n : ν, (1 - t n) • x n := by rfl
@@ -608,6 +654,7 @@ variable {ι ν : Type*} [Fintype ι] [DecidableEq ι]
 /-- Linear discriminant weight `Sx⁻¹ (μ₁ - μ₀)` of a shared-covariance Gaussian classifier. -/
 noncomputable def gaussianDiscriminantWeight (μ₁ μ₀ : EuclideanSpace ℝ ι)
     (Sx : Matrix ι ι ℝ) : EuclideanSpace ℝ ι := Sx⁻¹.toEuclideanLin (μ₁ - μ₀)
+
 theorem gaussianDiscriminantWeight_def (μ₁ μ₀ : EuclideanSpace ℝ ι) (Sx : Matrix ι ι ℝ) :
     gaussianDiscriminantWeight μ₁ μ₀ Sx = Sx⁻¹.toEuclideanLin (μ₁ - μ₀) := by rfl
 
@@ -616,9 +663,11 @@ noncomputable def gaussianDiscriminantBias (p : ℝ) (μ₁ μ₀ : EuclideanSpa
     (Sx : Matrix ι ι ℝ) : ℝ :=
   -(1 / 2 : ℝ) * ⟪μ₁, Sx⁻¹.toEuclideanLin μ₁⟫ +
     (1 / 2 : ℝ) * ⟪μ₀, Sx⁻¹.toEuclideanLin μ₀⟫ + Real.log (p / (1 - p))
+
 theorem gaussianDiscriminantBias_def (p : ℝ) (μ₁ μ₀ : EuclideanSpace ℝ ι) (Sx : Matrix ι ι ℝ) :
     gaussianDiscriminantBias p μ₁ μ₀ Sx = -(1 / 2 : ℝ) * ⟪μ₁, Sx⁻¹.toEuclideanLin μ₁⟫ +
       (1 / 2 : ℝ) * ⟪μ₀, Sx⁻¹.toEuclideanLin μ₀⟫ + Real.log (p / (1 - p)) := by rfl
+
 /-- Equal-prior (`p = 1 / 2`) simplification of `gaussianDiscriminantBias` for symmetric `Sx`. -/
 theorem gaussianDiscriminantBias_half (μ₁ μ₀ : EuclideanSpace ℝ ι) {Sx : Matrix ι ι ℝ}
     (hSx : Sx.IsHermitian) : gaussianDiscriminantBias (1 / 2) μ₁ μ₀ Sx =
@@ -633,11 +682,13 @@ noncomputable def gaussianBayesPosterior (p : ℝ) (μ₁ μ₀ : EuclideanSpace
   p * TauCeti.Probability.multivariateGaussianPDFReal μ₁ Sx x /
     (p * TauCeti.Probability.multivariateGaussianPDFReal μ₁ Sx x +
       (1 - p) * TauCeti.Probability.multivariateGaussianPDFReal μ₀ Sx x)
+
 theorem gaussianBayesPosterior_def (p : ℝ) (μ₁ μ₀ : EuclideanSpace ℝ ι) (Sx : Matrix ι ι ℝ)
     (x : EuclideanSpace ℝ ι) : gaussianBayesPosterior p μ₁ μ₀ Sx x =
       p * TauCeti.Probability.multivariateGaussianPDFReal μ₁ Sx x /
         (p * TauCeti.Probability.multivariateGaussianPDFReal μ₁ Sx x +
           (1 - p) * TauCeti.Probability.multivariateGaussianPDFReal μ₀ Sx x) := by rfl
+
 /-- Exact Bayes-to-logistic equivalence for `p ∈ Set.Ioo 0 1` and `Sx.PosDef`. -/
 theorem gaussianBayesPosterior_eq_sigmoid {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1)
     (μ₁ μ₀ : EuclideanSpace ℝ ι) {Sx : Matrix ι ι ℝ} (hSx : Sx.PosDef)
@@ -679,12 +730,14 @@ noncomputable def gaussianGenerativeLogLik (x : ν → EuclideanSpace ℝ ι) (t
     (t n * (Real.log p + Real.log (TauCeti.Probability.multivariateGaussianPDFReal μ₁ Sx (x n))) +
       (1 - t n) *
         (Real.log (1 - p) + Real.log (TauCeti.Probability.multivariateGaussianPDFReal μ₀ Sx (x n))))
+
 theorem gaussianGenerativeLogLik_def (x : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     (Sx : Matrix ι ι ℝ) (p : ℝ) (μ₁ μ₀ : EuclideanSpace ℝ ι) :
     gaussianGenerativeLogLik x t Sx p μ₁ μ₀ = ∑ n : ν,
       (t n * (Real.log p + Real.log (TauCeti.Probability.multivariateGaussianPDFReal μ₁ Sx (x n))) +
         (1 - t n) * (Real.log (1 - p) +
           Real.log (TauCeti.Probability.multivariateGaussianPDFReal μ₀ Sx (x n)))) := by rfl
+
 /-- Exact Bernoulli + quadratic Mahalanobis expansion of `gaussianGenerativeLogLik`. -/
 theorem gaussianGenerativeLogLik_eq (x : ν → EuclideanSpace ℝ ι) (t : ν → ℝ)
     {Sx : Matrix ι ι ℝ} (hSx : Sx.PosDef) (p : ℝ) (μ₁ μ₀ : EuclideanSpace ℝ ι) :
@@ -801,6 +854,7 @@ theorem gaussianGenerativeLogLik_le_empirical (x : ν → EuclideanSpace ℝ ι)
       (inner_toEuclideanLin_nonneg_of_posDef hSx.inv (μ₁ - empiricalClassOneMean x t)),
     mul_nonneg (by positivity : 0 ≤ (1 / 2 : ℝ) * ∑ n : ν, (1 - t n))
       (inner_toEuclideanLin_nonneg_of_posDef hSx.inv (μ₀ - empiricalClassZeroMean x t))]
+
 /-- Equality in `gaussianGenerativeLogLik_le_empirical` iff `(p, μ₁, μ₀) = (p̂, μ̂₁, μ̂₀)`. -/
 theorem gaussianGenerativeLogLik_eq_empirical_iff (x : ν → EuclideanSpace ℝ ι) {t : ν → ℝ}
     (hN₁ : 0 < ∑ n : ν, t n) (hN₁_lt : ∑ n : ν, t n < (Fintype.card ν : ℝ))
@@ -841,6 +895,7 @@ theorem gaussianGenerativeLogLik_eq_empirical_iff (x : ν → EuclideanSpace ℝ
     sub_eq_zero.mp ((inner_toEuclideanLin_eq_zero_iff_of_posDef hSx.inv _).mp
       ((mul_eq_zero.mp (by linarith : ((1 / 2 : ℝ) * ∑ n, (1 - t n)) * _ = 0)).resolve_left
         hc0.ne'))⟩
+
 /-- Unique joint MLE optimality of `(empiricalLogisticPrior t, empiricalClassOneMean x t,
 empiricalClassZeroMean x t)` on `{q | q.1 ∈ Set.Ioo 0 1}`. -/
 theorem existsUnique_isMaxOn_gaussianGenerativeLogLik (x : ν → EuclideanSpace ℝ ι) {t : ν → ℝ}
@@ -869,25 +924,31 @@ variable {ι ν Λ : Type*} [Fintype ι] [Fintype Λ]
 /-- Multinomial softmax probability `exp ⟪x, θ l⟫ / ∑ j : Λ, exp ⟪x, θ j⟫` of class `l : Λ`. -/
 noncomputable def multinomialLogisticProb (x : EuclideanSpace ℝ ι)
     (θ : Λ → EuclideanSpace ℝ ι) (l : Λ) : ℝ := Real.exp ⟪x, θ l⟫ / ∑ j : Λ, Real.exp ⟪x, θ j⟫
+
 theorem multinomialLogisticProb_def (x : EuclideanSpace ℝ ι) (θ : Λ → EuclideanSpace ℝ ι) :
     multinomialLogisticProb x θ = fun l ↦ Real.exp ⟪x, θ l⟫ / ∑ j : Λ, Real.exp ⟪x, θ j⟫ := by rfl
+
 @[simp, grind =]
 theorem multinomialLogisticProb_apply (x : EuclideanSpace ℝ ι) (θ : Λ → EuclideanSpace ℝ ι)
     (l :
     Λ) : multinomialLogisticProb x θ l = Real.exp ⟪x, θ l⟫ / ∑ j : Λ, Real.exp ⟪x, θ j⟫ := by rfl
+
 /-- Nonnegativity of `multinomialLogisticProb x θ l`. -/
 theorem multinomialLogisticProb_nonneg (x : EuclideanSpace ℝ ι)
     (θ : Λ → EuclideanSpace ℝ ι) (l : Λ) : 0 ≤ multinomialLogisticProb x θ l :=
   Finset.softmax_nonneg Finset.univ (fun j ↦ ⟪x, θ j⟫) l
+
 /-- Strict positivity `0 < multinomialLogisticProb x θ l` when `[Nonempty Λ]`. -/
 theorem multinomialLogisticProb_pos [Nonempty Λ] (x : EuclideanSpace ℝ ι)
     (θ : Λ → EuclideanSpace ℝ ι) (l : Λ) : 0 < multinomialLogisticProb x θ l :=
   Finset.softmax_pos Finset.univ_nonempty (fun j ↦ ⟪x, θ j⟫) l
+
 /-- Softmax probabilities `multinomialLogisticProb x θ` sum to `1` when `[Nonempty Λ]`. -/
 @[grind =]
 theorem sum_multinomialLogisticProb [Nonempty Λ] (x : EuclideanSpace ℝ ι)
     (θ : Λ → EuclideanSpace ℝ ι) : ∑ l : Λ, multinomialLogisticProb x θ l = 1 :=
   Finset.sum_softmax Finset.univ_nonempty (fun j ↦ ⟪x, θ j⟫)
+
 /-- Log-softmax identity `log (y_l(θ)) = ⟪x, θ l⟫ - logSumExp (j ↦ ⟪x, θ j⟫)`. -/
 theorem log_multinomialLogisticProb [Nonempty Λ] (x : EuclideanSpace ℝ ι)
     (θ : Λ → EuclideanSpace ℝ ι) (l : Λ) : Real.log (multinomialLogisticProb x θ l) =
@@ -923,9 +984,11 @@ variable [Fintype ν]
 noncomputable def multinomialLogisticNLL (x : ν → EuclideanSpace ℝ ι) (t : ν → Λ → ℝ)
     (θ : Λ → EuclideanSpace ℝ ι) : ℝ :=
   -∑ n : ν, ∑ l : Λ, t n l * Real.log (multinomialLogisticProb (x n) θ l)
+
 theorem multinomialLogisticNLL_def (x : ν → EuclideanSpace ℝ ι) (t : ν → Λ → ℝ)
     (θ : Λ → EuclideanSpace ℝ ι) : multinomialLogisticNLL x t θ =
       -∑ n : ν, ∑ l : Λ, t n l * Real.log (multinomialLogisticProb (x n) θ l) := by rfl
+
 /-- General log-sum-exp identity for `multinomialLogisticNLL` (arbitrary soft targets `t`). -/
 theorem multinomialLogisticNLL_eq_sum_logSumExp [Nonempty Λ] (x : ν → EuclideanSpace ℝ ι)
     (t : ν → Λ → ℝ) (θ : Λ → EuclideanSpace ℝ ι) : multinomialLogisticNLL x t θ = ∑ n : ν,
@@ -935,12 +998,14 @@ theorem multinomialLogisticNLL_eq_sum_logSumExp [Nonempty Λ] (x : ν → Euclid
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   simp_rw [log_multinomialLogisticProb (x n) θ, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
   ring
+
 /-- Normalized log-sum-exp identity for `multinomialLogisticNLL` when `∑ l : Λ, t n l = 1`. -/
 theorem multinomialLogisticNLL_eq_sum_logSumExp_of_sum_eq_one [Nonempty Λ]
     (x : ν → EuclideanSpace ℝ ι) {t : ν → Λ → ℝ} (ht : ∀ n, ∑ l : Λ, t n l = 1)
     (θ : Λ → EuclideanSpace ℝ ι) : multinomialLogisticNLL x t θ = ∑ n : ν,
       ((Finset.univ : Finset Λ).logSumExp (fun j ↦ ⟪x n, θ j⟫) - ∑ l : Λ, t n l * ⟪x n, θ l⟫) := by
   simpa only [ht, one_mul] using multinomialLogisticNLL_eq_sum_logSumExp x t θ
+
 /-- Global joint convexity of `multinomialLogisticNLL x t` whenever `0 ≤ ∑ l : Λ, t n l`. -/
 theorem convexOn_univ_multinomialLogisticNLL_of_sum_nonneg [Nonempty Λ]
     (x : ν → EuclideanSpace ℝ ι) {t : ν → Λ → ℝ} (ht : ∀ n, 0 ≤ ∑ l : Λ, t n l) :
@@ -961,6 +1026,7 @@ theorem convexOn_univ_multinomialLogisticNLL_of_sum_nonneg [Nonempty Λ]
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [harg, hlin]; simp only [smul_eq_mul] at hlse
   nlinarith [ht n, mul_le_mul_of_nonneg_left hlse (ht n)]
+
 /-- Global joint convexity of `multinomialLogisticNLL x t` when `∑ l : Λ, t n l = 1`. -/
 theorem convexOn_univ_multinomialLogisticNLL [Nonempty Λ] (x : ν → EuclideanSpace ℝ ι)
     {t : ν → Λ → ℝ} (ht : ∀ n, ∑ l : Λ, t n l = 1) :
@@ -988,6 +1054,7 @@ theorem hasGradientAt_multinomialLogisticNLL_update [DecidableEq Λ] [Nonempty �
     simpa only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] using hs
   refine (((hasFDerivAt_logSumExp_update (x n) θ l).const_mul (∑ j : Λ, t n j)).sub
     hlin).congr_fderiv ?_; ext v; simp; ring
+
 /-- Normalized partial gradient of `multinomialLogisticNLL` when `∑ j : Λ, t n j = 1`. -/
 theorem hasGradientAt_multinomialLogisticNLL_update_of_sum_eq_one [DecidableEq Λ] [Nonempty Λ]
     (x : ν → EuclideanSpace ℝ ι) {t : ν → Λ → ℝ} (ht : ∀ n, ∑ j : Λ, t n j = 1)
@@ -1002,11 +1069,13 @@ noncomputable def multinomialHessianBlock [DecidableEq Λ] (x : ν → Euclidean
   ∑ n : ν, (multinomialLogisticProb (x n) θ l *
     ((if l = j then (1 : ℝ) else 0) - multinomialLogisticProb (x n) θ j)) •
       Matrix.of fun d₁ d₂ ↦ (x n).ofLp d₁ * (x n).ofLp d₂
+
 theorem multinomialHessianBlock_def [DecidableEq Λ] (x : ν → EuclideanSpace ℝ ι)
     (θ : Λ → EuclideanSpace ℝ ι) (l j : Λ) : multinomialHessianBlock x θ l j = ∑ n : ν,
       (multinomialLogisticProb (x n) θ l *
         ((if l = j then (1 : ℝ) else 0) - multinomialLogisticProb (x n) θ j)) •
           Matrix.of fun d₁ d₂ ↦ (x n).ofLp d₁ * (x n).ofLp d₂ := by rfl
+
 @[simp, grind =]
 theorem multinomialHessianBlock_apply [DecidableEq Λ] (x : ν → EuclideanSpace ℝ ι)
     (θ : Λ → EuclideanSpace ℝ ι) (l j : Λ) (d₁ d₂ : ι) :
@@ -1014,6 +1083,7 @@ theorem multinomialHessianBlock_apply [DecidableEq Λ] (x : ν → EuclideanSpac
       multinomialLogisticProb (x n) θ l *
         ((if l = j then (1 : ℝ) else 0) - multinomialLogisticProb (x n) θ j) *
         ((x n).ofLp d₁ * (x n).ofLp d₂) := by simp [multinomialHessianBlock_def, Matrix.sum_apply]
+
 private lemma toEuclideanLin_multinomialHessianBlock [DecidableEq ι] [DecidableEq Λ]
     (x : ν → EuclideanSpace ℝ ι) (θ : Λ → EuclideanSpace ℝ ι) (l j : Λ) (v : EuclideanSpace ℝ ι) :
     (multinomialHessianBlock x θ l j).toEuclideanLin v = ∑ n : ν,
@@ -1022,6 +1092,7 @@ private lemma toEuclideanLin_multinomialHessianBlock [DecidableEq ι] [Decidable
   rw [multinomialHessianBlock_def, map_sum, LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun n _ ↦ by
     rw [map_smul, LinearMap.smul_apply, toEuclideanLin_outerProd, smul_smul]
+
 /-- Exact `(l, j)` block Fréchet derivative of the partial gradient of `multinomialLogisticNLL`
 under `∑ k : Λ, t n k = 1`. -/
 theorem hasFDerivAt_gradient_multinomialLogisticNLL_update [DecidableEq ι] [DecidableEq Λ]
@@ -1060,6 +1131,7 @@ theorem hasFDerivAt_gradient_multinomialLogisticNLL_update [DecidableEq ι] [Dec
     simp only [smul_apply, sub_apply, innerSL_apply_apply, smul_eq_mul]; ring
   refine (HasFDerivAt.fun_sum fun n _ ↦ ((hprob n).sub_const (t n l)).smul_const (x n)).congr_fderiv
     ?_; ext v d; simp [toEuclideanLin_multinomialHessianBlock]
+
 /-- Exact softmax-variance identity for the joint Hessian quadratic form across all class blocks. -/
 theorem sum_inner_multinomialHessianBlock_eq [DecidableEq ι] [DecidableEq Λ] [Nonempty Λ]
     (x : ν → EuclideanSpace ℝ ι) (θ v : Λ → EuclideanSpace ℝ ι) :
@@ -1097,6 +1169,7 @@ theorem sum_inner_multinomialHessianBlock_eq [DecidableEq ι] [DecidableEq Λ] [
     simp_rw [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
     change (∑ l : Λ, y l * a l ^ 2) - 2 * m * m + m ^ 2 * (∑ l : Λ, y l) = _; rw [hy_sum]; ring
   exact hlhs.trans hrhs.symm
+
 /-- Nonnegativity (positive semidefiniteness) of the joint multinomial Hessian quadratic form. -/
 theorem sum_inner_multinomialHessianBlock_nonneg [DecidableEq ι] [DecidableEq Λ] [Nonempty Λ]
     (x : ν → EuclideanSpace ℝ ι) (θ v : Λ → EuclideanSpace ℝ ι) :
@@ -1115,12 +1188,14 @@ theorem multinomialLogisticProb_fin2_one (u : EuclideanSpace ℝ ι)
   rw [multinomialLogisticProb_apply, Fin.sum_univ_two, hθ₀, inner_zero_right, Real.exp_zero,
     Real.sigmoid_def, Real.exp_neg]
   field_simp [(by positivity : 0 < 1 + Real.exp ⟪u, θ 1⟫).ne']; ring
+
 /-- Binary (`Fin 2`, `θ 0 = 0`) reduction of class-`0` softmax probability to `1 - Real.sigmoid`. -/
 theorem multinomialLogisticProb_fin2_zero (u : EuclideanSpace ℝ ι)
     {θ : Fin 2 → EuclideanSpace ℝ ι} (hθ₀ : θ 0 = 0) :
     multinomialLogisticProb u θ 0 = 1 - Real.sigmoid ⟪u, θ 1⟫ := by
   have hsum := sum_multinomialLogisticProb u θ
   rw [Fin.sum_univ_two, multinomialLogisticProb_fin2_one u hθ₀] at hsum; linarith
+
 /-- Exact dataset-level reduction of `multinomialLogisticNLL` on `Fin 2` to `logisticDataNLL`. -/
 theorem multinomialLogisticNLL_fin2_eq_logisticDataNLL [Fintype ν]
     (x : ν → EuclideanSpace ℝ ι) {t : ν → Fin 2 → ℝ} (ht : ∀ n, t n 0 + t n 1 = 1)
@@ -1146,6 +1221,7 @@ theorem logisticMAP_fin2_balanced_eq_zero :
   symm; rw [eq_logisticMAP_iff_gradient_eq_zero _ _ 0 Matrix.PosDef.one 0,
     (hasGradientAt_logisticPostPotential _ _ 0 Matrix.PosDef.one 0).gradient]
   simp [logisticProb_zero_right]
+
 /-- Closed-form Laplace covariance `(4 / 5) • 1` at `θ = 0` on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem logisticLaplaceCov_fin2_zero_eq :
     logisticLaplaceCov (fun i : Fin 2 ↦ EuclideanSpace.single i 1)
@@ -1159,6 +1235,7 @@ theorem logisticLaplaceCov_fin2_zero_eq :
     fin_cases i <;> fin_cases j <;> norm_num
   rw [logisticLaplaceCov_def, hH]
   exact Matrix.inv_eq_right_inv (by rw [smul_mul_smul, mul_one]; norm_num)
+
 /-- Asymmetric-target witness on `EuclideanSpace ℝ (Fin 2)`: for `t = ![1, 0]`, `logisticMAP ≠ 0`.
 -/
 theorem logisticMAP_fin2_asymmetric_ne_zero :
@@ -1169,6 +1246,7 @@ theorem logisticMAP_fin2_asymmetric_ne_zero :
   rw [(hasGradientAt_logisticPostPotential _ ![1, (0 : ℝ)] 0 Matrix.PosDef.one 0).gradient] at hg
   have hc0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) hg
   simp [Fin.sum_univ_two, logisticProb_zero_right] at hc0; norm_num at hc0
+
 /-- Concrete `Fin 2` witness for `gaussianBayesPosterior_eq_sigmoid` at `μ₁ = (1, 0)`,
 `μ₀ = (-1, 0)`, `Sx = 1`, and `p = 1 / 2`. -/
 theorem gaussianBayesPosterior_fin2_half_eq_sigmoid (x : EuclideanSpace ℝ (Fin 2)) :
@@ -1184,6 +1262,7 @@ theorem gaussianBayesPosterior_fin2_half_eq_sigmoid (x : EuclideanSpace ℝ (Fin
       (1 : Matrix (Fin 2) (Fin 2) ℝ).toEuclideanLin v = v := by ext i; simp
   rw [matrix_one_inv_fin2, hone, hsum, inner_zero_left, mul_zero, add_zero]
   simp [PiLp.inner_apply, Fin.sum_univ_two]; ring
+
 /-- Sharpness of `∑ j, t n j = 1` on `Λ = Fin 2`, `ι = Fin 2`: at `t 0 = (1, 1)` (`∑ = 2 ≠ 1`),
 `HasGradientAt` fails for the unnormalized `(y_{n,0} - t_{n,0}) x_n` formula. -/
 theorem not_hasGradientAt_multinomialLogisticNLL_fin2_naive :
@@ -1201,6 +1280,7 @@ theorem not_hasGradientAt_multinomialLogisticNLL_fin2_naive :
     rw [multinomialLogisticProb_fin2_zero _ rfl]; simp; norm_num
   simp only [Fin.sum_univ_one, Fin.sum_univ_two, hy0, PiLp.smul_apply, smul_eq_mul] at hc0
   change ((1 + 1) * (1 / 2 : ℝ) - 1) * 1 = (1 / 2 - 1) * 1 at hc0; norm_num at hc0
+
 /-- Sharpness of `0 ≤ ∑ l, t n l` for convexity: at `t 0 = (-1, -1)` on `Λ = Fin 2`,
 `multinomialLogisticNLL` fails to be convex on `Set.univ`. -/
 theorem not_convexOn_univ_multinomialLogisticNLL_fin2_neg :

@@ -138,10 +138,13 @@ theorem cell_def {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) :
 
 theorem left_lt_right {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) : P.left i < P.right i :=
   P.strictMono (Fin.castSucc_lt_succ (i := i))
+
 theorem left_le_right {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) : P.left i ≤ P.right i :=
   (P.left_lt_right i).le
+
 theorem stepLen_pos {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) : 0 < P.stepLen i :=
   sub_pos.mpr (P.left_lt_right i)
+
 theorem stepLen_nonneg {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) : 0 ≤ P.stepLen i :=
   (P.stepLen_pos i).le
 
@@ -149,28 +152,37 @@ theorem node_mem_Icc {a b : ℝ} (P : Partition1D a b) (i : Fin (P.n + 1)) :
     P.node i ∈ Set.Icc a b :=
   ⟨by simpa [P.node_zero] using P.strictMono.monotone (Fin.zero_le i),
     by simpa [P.node_last] using P.strictMono.monotone (Fin.le_last i)⟩
+
 theorem left_mem_Icc {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) : P.left i ∈ Set.Icc a b :=
   P.node_mem_Icc i.castSucc
+
 theorem right_mem_Icc {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) : P.right i ∈ Set.Icc a b :=
   P.node_mem_Icc i.succ
+
 theorem midpoint_mem_Ioo {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) :
     P.midpoint i ∈ Set.Ioo (P.left i) (P.right i) :=
   ⟨by rw [midpoint_def]; linarith [P.left_lt_right i],
     by rw [midpoint_def]; linarith [P.left_lt_right i]⟩
+
 theorem midpoint_mem_Icc {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) :
     P.midpoint i ∈ Set.Icc a b :=
   ⟨(P.left_mem_Icc i).1.trans (P.midpoint_mem_Ioo i).1.le,
     (P.midpoint_mem_Ioo i).2.le.trans (P.right_mem_Icc i).2⟩
+
 theorem cell_subset_Ico {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) :
     P.cell i ⊆ Set.Ico a b := fun _ hx ↦
   ⟨(P.left_mem_Icc i).1.trans hx.1, hx.2.trans_le (P.right_mem_Icc i).2⟩
+
 theorem Icc_cell_subset_Icc {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) :
     Set.Icc (P.left i) (P.right i) ⊆ Set.Icc a b :=
   Set.Icc_subset_Icc (P.left_mem_Icc i).1 (P.right_mem_Icc i).2
+
 theorem cell_subset_Icc {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) :
     P.cell i ⊆ Set.Icc a b := (P.cell_subset_Ico i).trans Set.Ico_subset_Icc_self
+
 theorem measurableSet_cell {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) :
     MeasurableSet (P.cell i) := measurableSet_Ico
+
 theorem volume_cell {a b : ℝ} (P : Partition1D a b) (i : Fin P.n) :
     volume (P.cell i) = ENNReal.ofReal (P.stepLen i) := Real.volume_Ico
 
@@ -387,10 +399,13 @@ def single {a b : ℝ} (hab : a < b) : Partition1D a b where
   node_last := rfl
 
 @[simp, grind =] theorem single_n {a b : ℝ} (hab : a < b) : (single hab).n = 1 := rfl
+
 @[simp, grind =] theorem single_left {a b : ℝ} (hab : a < b) (i : Fin (single hab).n) :
     (single hab).left i = a := by fin_cases i; rfl
+
 @[simp, grind =] theorem single_right {a b : ℝ} (hab : a < b) (i : Fin (single hab).n) :
     (single hab).right i = b := by fin_cases i; rfl
+
 @[simp, grind =] theorem single_stepLen {a b : ℝ} (hab : a < b) (i : Fin (single hab).n) :
     (single hab).stepLen i = b - a := by simp [stepLen_def]
 
@@ -514,20 +529,26 @@ noncomputable def commonRefinement {a b : ℝ} (P Q : Partition1D a b) : Partiti
 theorem range_commonRefinement {a b : ℝ} (P Q : Partition1D a b) :
     Set.range (P.commonRefinement Q).node = Set.range P.node ∪ Set.range Q.node := by
   rw [commonRefinement, range_ofFinset]; ext x; simp
+
 theorem commonRefinement_refines_left {a b : ℝ} (P Q : Partition1D a b) :
     (P.commonRefinement Q).Refines P := by
   rw [refines_iff, range_commonRefinement]; exact Set.subset_union_left
+
 theorem commonRefinement_refines_right {a b : ℝ} (P Q : Partition1D a b) :
     (P.commonRefinement Q).Refines Q := by
   rw [refines_iff, range_commonRefinement]; exact Set.subset_union_right
+
 theorem refines_commonRefinement_of_refines {a b : ℝ} {P Q R : Partition1D a b}
     (hRP : R.Refines P) (hRQ : R.Refines Q) : R.Refines (P.commonRefinement Q) := by
   rw [refines_iff, range_commonRefinement]; exact Set.union_subset hRP hRQ
+
 theorem commonRefinement_comm {a b : ℝ} (P Q : Partition1D a b) :
     P.commonRefinement Q = Q.commonRefinement P := eq_of_range_eq (by simp [Set.union_comm])
+
 theorem meshSize_commonRefinement_le_left {a b : ℝ} (P Q : Partition1D a b) :
     (P.commonRefinement Q).meshSize ≤ P.meshSize :=
   meshSize_le_of_refines (commonRefinement_refines_left P Q)
+
 theorem meshSize_commonRefinement_le_right {a b : ℝ} (P Q : Partition1D a b) :
     (P.commonRefinement Q).meshSize ≤ Q.meshSize :=
   meshSize_le_of_refines (commonRefinement_refines_right P Q)
@@ -541,6 +562,7 @@ instance instPartialOrder (a b : ℝ) : PartialOrder (Partition1D a b) where
 
 @[simp, grind =]
 theorem le_iff_refines {a b : ℝ} {P Q : Partition1D a b} : P ≤ Q ↔ Q.Refines P := Iff.rfl
+
 theorem meshSize_antitone {a b : ℝ} : Antitone (Partition1D.meshSize (a := a) (b := b)) :=
   fun _ _ h ↦ meshSize_le_of_refines h
 
@@ -565,14 +587,17 @@ noncomputable def uniformPartition1D (a b : ℝ) (N : ℕ) (hab : a < b) (hN : 0
 
 @[simp, grind =] theorem uniformPartition1D_n (a b : ℝ) (N : ℕ) (hab : a < b) (hN : 0 < N) :
     (uniformPartition1D a b N hab hN).n = N := rfl
+
 @[simp, grind =] theorem uniformPartition1D_node (a b : ℝ) (N : ℕ) (hab : a < b) (hN : 0 < N)
     (i : Fin ((uniformPartition1D a b N hab hN).n + 1)) :
     (uniformPartition1D a b N hab hN).node i = a + (i.1 : ℝ) * ((b - a) / N) := rfl
+
 @[simp, grind =] theorem uniformPartition1D_stepLen (a b : ℝ) (N : ℕ) (hab : a < b) (hN : 0 < N)
     (i : Fin (uniformPartition1D a b N hab hN).n) :
     (uniformPartition1D a b N hab hN).stepLen i = (b - a) / N := by
   simp only [Partition1D.stepLen_def, Partition1D.right_def, Partition1D.left_def,
     uniformPartition1D_node, Fin.val_succ, Fin.val_castSucc, Nat.cast_add, Nat.cast_one]; ring
+
 @[simp, grind =] theorem uniformPartition1D_meshSize (a b : ℝ) (N : ℕ) (hab : a < b) (hN : 0 < N) :
     (uniformPartition1D a b N hab hN).meshSize = (b - a) / N := by
   refine le_antisymm ?_ ?_
@@ -581,6 +606,7 @@ noncomputable def uniformPartition1D (a b : ℝ) (N : ℕ) (hab : a < b) (hN : 0
   · let i0 : Fin (uniformPartition1D a b N hab hN).n := ⟨0, hN⟩
     exact (uniformPartition1D_stepLen a b N hab hN i0) ▸
       (uniformPartition1D a b N hab hN).stepLen_le_meshSize i0
+
 @[simp, grind =] theorem uniformPartition1D_minStepLen (a b : ℝ) (N : ℕ) (hab : a < b)
     (hN : 0 < N) : (uniformPartition1D a b N hab hN).minStepLen = (b - a) / N := by
   refine le_antisymm ?_ ?_
@@ -590,11 +616,13 @@ noncomputable def uniformPartition1D (a b : ℝ) (N : ℕ) (hab : a < b) (hN : 0
   · have hpos : 0 < (uniformPartition1D a b N hab hN).n := hN
     simp only [Partition1D.minStepLen_def, hpos, ↓reduceDIte]
     exact Finset.le_inf' _ _ fun i _ ↦ by rw [uniformPartition1D_stepLen]
+
 @[simp, grind =] theorem uniformPartition1D_quasiUniformityRatio (a b : ℝ) (N : ℕ) (hab : a < b)
     (hN : 0 < N) : (uniformPartition1D a b N hab hN).quasiUniformityRatio = 1 := by
   rw [Partition1D.quasiUniformityRatio_def, uniformPartition1D_meshSize,
     uniformPartition1D_minStepLen]
   exact div_self (div_pos (sub_pos.mpr hab) (Nat.cast_pos.mpr hN)).ne'
+
 theorem isQuasiUniform_uniformPartition1D (a b : ℝ) (N : ℕ) (hab : a < b) (hN : 0 < N) :
     (uniformPartition1D a b N hab hN).IsQuasiUniform 1 := by
   rw [Partition1D.isQuasiUniform_iff_ratio_le _ hN, uniformPartition1D_quasiUniformityRatio]
@@ -611,17 +639,20 @@ noncomputable def cellMean {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
 theorem cellMean_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {a b : ℝ} (P : Partition1D a b) (f : ℝ → E) (i : Fin P.n) :
     P.cellMean f i = (P.stepLen i)⁻¹ • ∫ x in P.left i..P.right i, f x := rfl
+
 @[simp] theorem cellMean_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] {a b : ℝ} (P : Partition1D a b) (c : E) (i : Fin P.n) :
     P.cellMean (fun _ ↦ c) i = c := by
   rw [cellMean_def, intervalIntegral.integral_const, smul_smul, ← stepLen_def,
     inv_mul_cancel₀ (P.stepLen_pos i).ne', one_smul]
+
 theorem cellMean_add {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {a b : ℝ} (P : Partition1D a b) {f g : ℝ → E} (i : Fin P.n)
     (hf : IntervalIntegrable f volume (P.left i) (P.right i))
     (hg : IntervalIntegrable g volume (P.left i) (P.right i)) :
     P.cellMean (fun x ↦ f x + g x) i = P.cellMean f i + P.cellMean g i := by
   rw [cellMean_def, intervalIntegral.integral_add hf hg, smul_add]; rfl
+
 theorem cellMean_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {a b : ℝ} (P : Partition1D a b) (c : ℝ) (f : ℝ → E) (i : Fin P.n) :
     P.cellMean (fun x ↦ c • f x) i = c • P.cellMean f i := by
@@ -1277,6 +1308,7 @@ noncomputable def midpointTagged {a b : ℝ} (P : Partition1D a b) : TaggedParti
 /-- Left Riemann sum `∑ i, stepLen i • f (P.left i)`. -/
 def leftRiemannSum {E : Type*} [AddCommMonoid E] [Module ℝ E] {a b : ℝ}
     (P : Partition1D a b) (f : ℝ → E) : E := P.leftTagged.riemannSum f
+
 theorem leftRiemannSum_def {E : Type*} [AddCommMonoid E] [Module ℝ E] {a b : ℝ}
     (P : Partition1D a b) (f : ℝ → E) :
     P.leftRiemannSum f = ∑ i : Fin P.n, P.stepLen i • f (P.left i) := rfl
@@ -1284,6 +1316,7 @@ theorem leftRiemannSum_def {E : Type*} [AddCommMonoid E] [Module ℝ E] {a b : �
 /-- Right Riemann sum `∑ i, stepLen i • f (P.right i)`. -/
 def rightRiemannSum {E : Type*} [AddCommMonoid E] [Module ℝ E] {a b : ℝ}
     (P : Partition1D a b) (f : ℝ → E) : E := P.rightTagged.riemannSum f
+
 theorem rightRiemannSum_def {E : Type*} [AddCommMonoid E] [Module ℝ E] {a b : ℝ}
     (P : Partition1D a b) (f : ℝ → E) :
     P.rightRiemannSum f = ∑ i : Fin P.n, P.stepLen i • f (P.right i) := rfl

@@ -96,8 +96,10 @@ private instance instAddCommGroupCommMod : AddCommGroup (CommMod G) where
   add_comm a b := CommMod.ext (hcomm.is_comm.comm a.val b.val)
 
 private lemma CommMod.zero_val : ((0 : CommMod G).val : G) = 1 := rfl
+
 private lemma CommMod.add_val (a b : CommMod G) :
     ((a + b).val : G) = (a.val : G) * (b.val : G) := rfl
+
 private lemma CommMod.neg_val (a : CommMod G) : ((-a).val : G) = (a.val : G)⁻¹ := rfl
 
 private lemma CommMod.nsmul_val (n : ℕ) (a : CommMod G) :

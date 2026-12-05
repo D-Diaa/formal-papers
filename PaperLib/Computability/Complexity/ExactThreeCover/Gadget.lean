@@ -59,15 +59,19 @@ lemma clauseSlotPol_def (Φ : ThreeSATInstance) (j r : ℕ) :
 
 @[simp, grind =] lemma clauseSlotVar_zero (Φ : ThreeSATInstance) (j : ℕ) :
     clauseSlotVar Φ j 0 = clauseLit1Var Φ j := rfl
+
 @[simp, grind =] lemma clauseSlotVar_one (Φ : ThreeSATInstance) (j : ℕ) :
     clauseSlotVar Φ j 1 = clauseLit2Var Φ j := rfl
+
 @[simp, grind =] lemma clauseSlotVar_two (Φ : ThreeSATInstance) (j : ℕ) :
     clauseSlotVar Φ j 2 = clauseLit3Var Φ j := rfl
 
 @[simp, grind =] lemma clauseSlotPol_zero (Φ : ThreeSATInstance) (j : ℕ) :
     clauseSlotPol Φ j 0 = clauseLit1Pol Φ j := rfl
+
 @[simp, grind =] lemma clauseSlotPol_one (Φ : ThreeSATInstance) (j : ℕ) :
     clauseSlotPol Φ j 1 = clauseLit2Pol Φ j := rfl
+
 @[simp, grind =] lemma clauseSlotPol_two (Φ : ThreeSATInstance) (j : ℕ) :
     clauseSlotPol Φ j 2 = clauseLit3Pol Φ j := rfl
 
@@ -110,27 +114,32 @@ lemma exists_slot_of_clause_satisfies {Φ : ThreeSATInstance} {j : ℕ}
 
 /-- Clause element index `p_{j, c}` in `[0, 2m)`. -/
 def clIdx (j c : ℕ) : ℕ := 2 * j + c
+
 /-- Definitional unfolding of `Computability.clIdx`. -/
 lemma clIdx_def (j c : ℕ) : clIdx j c = 2 * j + c := rfl
 
 /-- Variable-hub element index `h_{i, k}` in `[2m, 2m + 3nm)`. -/
 def hubIdx (m i k : ℕ) : ℕ := 2 * m + (3 * m * i + k)
+
 /-- Definitional unfolding of `Computability.hubIdx`. -/
 lemma hubIdx_def (m i k : ℕ) : hubIdx m i k = 2 * m + (3 * m * i + k) := rfl
 
 /-- Cycle-link element index `d_{i, k}` in `[2m + 3nm, 2m + 6nm)`. -/
 def linkIdx (n m i k : ℕ) : ℕ := 2 * m + 3 * (n * m) + (3 * m * i + k)
+
 /-- Definitional unfolding of `Computability.linkIdx`. -/
 lemma linkIdx_def (n m i k : ℕ) : linkIdx n m i k = 2 * m + 3 * (n * m) + (3 * m * i + k) := rfl
 
 /-- Literal-slot element index `x_{i, k, b}` in `[2m + 6nm, 2m + 12nm)`. -/
 def litIdx (n m i k b : ℕ) : ℕ := 2 * m + 6 * (n * m) + 2 * (n * k + i) + b
+
 /-- Definitional unfolding of `Computability.litIdx`. -/
 lemma litIdx_def (n m i k b : ℕ) :
     litIdx n m i k b = 2 * m + 6 * (n * m) + 2 * (n * k + i) + b := rfl
 
 /-- Garbage-collector element index `g_{s, c}` in `[2m + 12nm, 18nm)`. -/
 def gbIdx (n m s c : ℕ) : ℕ := 2 * m + 12 * (n * m) + 2 * s + c
+
 /-- Definitional unfolding of `Computability.gbIdx`. -/
 lemma gbIdx_def (n m s c : ℕ) : gbIdx n m s c = 2 * m + 12 * (n * m) + 2 * s + c := rfl
 

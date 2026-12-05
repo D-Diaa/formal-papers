@@ -253,21 +253,31 @@ def equivUnitLp (ν : ℝ) : QuasiPeriodicL2 ν ≃ Lp ℂ 2 unitIntervalMeasure
   right_inv _ := rfl
 
 instance (ν : ℝ) : Zero (QuasiPeriodicL2 ν) := ⟨⟨0⟩⟩
+
 instance (ν : ℝ) : Add (QuasiPeriodicL2 ν) := ⟨fun f g ↦ ⟨f.1 + g.1⟩⟩
+
 instance (ν : ℝ) : Neg (QuasiPeriodicL2 ν) := ⟨fun f ↦ ⟨-f.1⟩⟩
+
 instance (ν : ℝ) : Sub (QuasiPeriodicL2 ν) := ⟨fun f g ↦ ⟨f.1 - g.1⟩⟩
+
 instance (ν : ℝ) : SMul ℕ (QuasiPeriodicL2 ν) := ⟨fun n f ↦ ⟨n • f.1⟩⟩
+
 instance (ν : ℝ) : SMul ℤ (QuasiPeriodicL2 ν) := ⟨fun n f ↦ ⟨n • f.1⟩⟩
+
 instance (ν : ℝ) {R : Type*} [SMul R (Lp ℂ 2 unitIntervalMeasure)] :
     SMul R (QuasiPeriodicL2 ν) := ⟨fun c f ↦ ⟨c • f.1⟩⟩
 
 @[simp] theorem toUnitLp_zero (ν : ℝ) : (0 : QuasiPeriodicL2 ν).toUnitLp = 0 := by rfl
+
 @[simp] theorem toUnitLp_add (ν : ℝ) (f g : QuasiPeriodicL2 ν) :
     (f + g).toUnitLp = f.toUnitLp + g.toUnitLp := by rfl
+
 @[simp] theorem toUnitLp_neg (ν : ℝ) (f : QuasiPeriodicL2 ν) :
     (-f).toUnitLp = -f.toUnitLp := by rfl
+
 @[simp] theorem toUnitLp_sub (ν : ℝ) (f g : QuasiPeriodicL2 ν) :
     (f - g).toUnitLp = f.toUnitLp - g.toUnitLp := by rfl
+
 @[simp] theorem toUnitLp_smul (ν : ℝ) {R : Type*} [SMul R (Lp ℂ 2 unitIntervalMeasure)]
     (c : R) (f : QuasiPeriodicL2 ν) : (c • f).toUnitLp = c • f.toUnitLp := by rfl
 
@@ -291,6 +301,7 @@ instance (ν : ℝ) : NormedAddCommGroup (QuasiPeriodicL2 ν) :=
     (toUnitLpAddMonoidHom ν) (fun _ _ h ↦ toUnitLp_injective ν h)
 
 @[simp] theorem norm_toUnitLp (ν : ℝ) (f : QuasiPeriodicL2 ν) : ‖f.toUnitLp‖ = ‖f‖ := by rfl
+
 @[simp] theorem dist_toUnitLp (ν : ℝ) (f g : QuasiPeriodicL2 ν) :
     dist f.toUnitLp g.toUnitLp = dist f g := by rfl
 

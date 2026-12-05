@@ -410,18 +410,25 @@ lemma outerThetaTableau_def (θ : ℝ) :
 
 @[simp, grind =] lemma outerThetaTableau_matrix_zero_zero (θ : ℝ) :
     (outerThetaTableau θ).matrix 0 0 = 0 := rfl
+
 @[simp, grind =] lemma outerThetaTableau_matrix_zero_one (θ : ℝ) :
     (outerThetaTableau θ).matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma outerThetaTableau_matrix_one_zero (θ : ℝ) :
     (outerThetaTableau θ).matrix 1 0 = 1 - θ := rfl
+
 @[simp, grind =] lemma outerThetaTableau_matrix_one_one (θ : ℝ) :
     (outerThetaTableau θ).matrix 1 1 = θ := rfl
+
 @[simp, grind =] lemma outerThetaTableau_weights_zero (θ : ℝ) :
     (outerThetaTableau θ).weights 0 = 1 - θ := rfl
+
 @[simp, grind =] lemma outerThetaTableau_weights_one (θ : ℝ) :
     (outerThetaTableau θ).weights 1 = θ := rfl
+
 @[simp, grind =] lemma outerThetaTableau_nodes_zero (θ : ℝ) :
     (outerThetaTableau θ).nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma outerThetaTableau_nodes_one (θ : ℝ) :
     (outerThetaTableau θ).nodes 1 = 1 := rfl
 

@@ -1077,20 +1077,25 @@ section Fin4Witnesses
 (`0`-based model of the tree on `{1, 2, 3, 4}` with arc set `{(1, 2), (2, 3), (2, 4)}`). -/
 @[expose] def treeFinFour : Digraph (Fin 4) where
   Adj u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 1 ∧ v = 3)
+
 /-- Definitional unfolding of `PaperLib.Digraph.treeFinFour`. -/
 theorem treeFinFour_def :
     treeFinFour = ⟨fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 1 ∧ v = 3)⟩ := rfl
+
 /-- Adjacency characterization for `PaperLib.Digraph.treeFinFour`. -/
 @[simp, grind =] theorem treeFinFour_adj (u v : Fin 4) :
     treeFinFour.Adj u v ↔ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 1 ∧ v = 3) := .rfl
+
 /-- Decidability of adjacency in `PaperLib.Digraph.treeFinFour`. -/
 instance instDecidableRelTreeFinFourAdj : DecidableRel treeFinFour.Adj :=
   fun u v ↦ inferInstanceAs (Decidable ((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 1 ∧ v = 3)))
+
 /-- Every vertex of `treeFinFour` is reachable along a directed walk from the root `0`. -/
 theorem treeFinFour_reflTransGen_zero (v : Fin 4) :
     Relation.ReflTransGen treeFinFour.Adj 0 v := by
   fin_cases v <;> first | exact .refl | exact .single (by decide) |
     exact (Relation.ReflTransGen.single (by decide : treeFinFour.Adj 0 1)).tail (by decide)
+
 /-- Every vertex of `treeFinFour` is reachable from some vertex in `{0}` (influenceability). -/
 theorem treeFinFour_exists_reflTransGen_singleton_zero (v : Fin 4) :
     ∃ ℓ ∈ ({0} : Finset (Fin 4)), Relation.ReflTransGen treeFinFour.Adj ℓ v :=

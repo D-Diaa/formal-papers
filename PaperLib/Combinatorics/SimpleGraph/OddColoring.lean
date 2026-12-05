@@ -51,20 +51,25 @@ variable {V W C : Type*}
 /-- The subset of a finite vertex set `s` assigned color `α` by `c`. -/
 def colorClassSubFinset [DecidableEq C] (s : Finset V) (c : V → C) (α : C) : Finset V :=
   s.filter (fun u ↦ c u = α)
+
 lemma colorClassSubFinset_def [DecidableEq C] (s : Finset V) (c : V → C) (α : C) :
     colorClassSubFinset s c α = s.filter (fun u ↦ c u = α) := rfl
+
 @[simp, grind =] lemma mem_colorClassSubFinset_iff [DecidableEq C] {s : Finset V} {c : V → C}
     {α : C} {u : V} : u ∈ colorClassSubFinset s c α ↔ u ∈ s ∧ c u = α := Finset.mem_filter
 
 /-- The finite set of neighbors of `v` in `G` receiving color `α` under `c`. -/
 def colorClassNeighbors (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) (α : C) : Finset V := (G.neighborFinset v).filter (fun u ↦ c u = α)
+
 lemma colorClassNeighbors_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) (α : C) :
     G.colorClassNeighbors c v α = (G.neighborFinset v).filter (fun u ↦ c u = α) := rfl
+
 @[simp, grind =] lemma mem_colorClassNeighbors_iff {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {c : V → C} {v u : V} {α : C} :
     u ∈ G.colorClassNeighbors c v α ↔ G.Adj v u ∧ c u = α := by simp [colorClassNeighbors]
+
 lemma colorClassNeighbors_eq_colorClassSubFinset (G : SimpleGraph V) [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] (c : V → C) (v : V) (α : C) :
     G.colorClassNeighbors c v α = colorClassSubFinset (G.neighborFinset v) c α := rfl
@@ -72,9 +77,11 @@ lemma colorClassNeighbors_eq_colorClassSubFinset (G : SimpleGraph V) [Fintype V]
 /-- Color `α` appears an odd number of times in the open neighborhood of `v` under `c`. -/
 def HasOddColorAt (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) (α : C) : Prop := Odd (G.colorClassNeighbors c v α).card
+
 lemma hasOddColorAt_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) (α : C) :
     G.HasOddColorAt c v α = Odd (G.colorClassNeighbors c v α).card := rfl
+
 @[simp, grind =] lemma hasOddColorAt_iff {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] {c : V → C} {v : V} {α : C} :
     G.HasOddColorAt c v α ↔ Odd (G.colorClassNeighbors c v α).card := Iff.rfl
@@ -83,15 +90,19 @@ lemma hasOddColorAt_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [De
 color appears an odd number of times in its open neighborhood. -/
 def AdmitsOddColorAt (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) : Prop := 0 < G.degree v → ∃ α : C, G.HasOddColorAt c v α
+
 lemma admitsOddColorAt_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) :
     G.AdmitsOddColorAt c v = (0 < G.degree v → ∃ α : C, G.HasOddColorAt c v α) := rfl
+
 @[simp, grind =] lemma admitsOddColorAt_iff {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] {c : V → C} {v : V} :
     G.AdmitsOddColorAt c v ↔ (0 < G.degree v → ∃ α : C, G.HasOddColorAt c v α) := Iff.rfl
+
 lemma HasOddColorAt.admitsOddColorAt {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] {c : V → C} {v : V} {α : C} (h : G.HasOddColorAt c v α) :
     G.AdmitsOddColorAt c v := fun _ ↦ ⟨α, h⟩
+
 lemma admitsOddColorAt_of_degree_eq_zero {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] (c : V → C) {v : V} (hv : G.degree v = 0) :
     G.AdmitsOddColorAt c v := fun hpos ↦ absurd (hv ▸ hpos) (lt_irrefl 0)
@@ -100,14 +111,18 @@ lemma admitsOddColorAt_of_degree_eq_zero {G : SimpleGraph V} [Fintype V] [Decida
 a color appearing an odd number of times in its open neighborhood. -/
 def IsOddColoring (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) : Prop := G.IsProperColoring c ∧ ∀ v : V, G.AdmitsOddColorAt c v
+
 lemma isOddColoring_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) :
     G.IsOddColoring c = (G.IsProperColoring c ∧ ∀ v : V, G.AdmitsOddColorAt c v) := rfl
+
 @[simp, grind =] lemma isOddColoring_iff {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] {c : V → C} :
     G.IsOddColoring c ↔ G.IsProperColoring c ∧ ∀ v : V, G.AdmitsOddColorAt c v := Iff.rfl
+
 lemma IsOddColoring.isProperColoring {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] {c : V → C} (hc : G.IsOddColoring c) : G.IsProperColoring c := hc.1
+
 lemma IsOddColoring.admitsOddColorAt {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] {c : V → C} (hc : G.IsOddColoring c) (v : V) :
     G.AdmitsOddColorAt c v := hc.2 v
@@ -117,21 +132,25 @@ theorem colorClassNeighbors_congr_decidable (G : SimpleGraph V) [Fintype V] [Dec
     (c : V → C) (v : V) (α : C) (d₁ d₂ : DecidableRel G.Adj) :
     @colorClassNeighbors V C G _ d₁ _ c v α = @colorClassNeighbors V C G _ d₂ _ c v α := by
   cases Subsingleton.elim d₁ d₂; rfl
+
 /-- `SimpleGraph.HasOddColorAt` is independent of the `DecidableRel G.Adj` instance. -/
 theorem hasOddColorAt_congr_decidable (G : SimpleGraph V) [Fintype V] [DecidableEq C]
     (c : V → C) (v : V) (α : C) (d₁ d₂ : DecidableRel G.Adj) :
     @HasOddColorAt V C G _ d₁ _ c v α ↔ @HasOddColorAt V C G _ d₂ _ c v α := by
   cases Subsingleton.elim d₁ d₂; rfl
+
 /-- `SimpleGraph.AdmitsOddColorAt` is independent of the `DecidableRel G.Adj` instance. -/
 theorem admitsOddColorAt_congr_decidable (G : SimpleGraph V) [Fintype V] [DecidableEq C]
     (c : V → C) (v : V) (d₁ d₂ : DecidableRel G.Adj) :
     @AdmitsOddColorAt V C G _ d₁ _ c v ↔ @AdmitsOddColorAt V C G _ d₂ _ c v := by
   cases Subsingleton.elim d₁ d₂; rfl
+
 /-- `SimpleGraph.IsOddColoring` is independent of the `DecidableRel G.Adj` instance. -/
 theorem isOddColoring_congr_decidable (G : SimpleGraph V) [Fintype V] [DecidableEq C]
     (c : V → C) (d₁ d₂ : DecidableRel G.Adj) :
     @IsOddColoring V C G _ d₁ _ c ↔ @IsOddColoring V C G _ d₂ _ c := by
   cases Subsingleton.elim d₁ d₂; rfl
+
 private lemma isOddColoring_congr_inst (G : SimpleGraph V) [DecidableEq C] (c : V → C)
     (f₁ f₂ : Fintype V) (d₁ d₂ : DecidableRel G.Adj) :
     @IsOddColoring V C G f₁ d₁ _ c ↔ @IsOddColoring V C G f₂ d₂ _ c := by
@@ -142,10 +161,12 @@ private lemma isOddColoring_congr_inst (G : SimpleGraph V) [DecidableEq C] (c : 
 def OddColorable (G : SimpleGraph V) [Finite V] (k : ℕ) : Prop :=
   let _ : Fintype V := Fintype.ofFinite V; let _ : DecidableRel G.Adj := Classical.decRel G.Adj
   ∃ c : V → Fin k, G.IsOddColoring c
+
 lemma oddColorable_def (G : SimpleGraph V) [Finite V] (k : ℕ) :
     G.OddColorable k = (let _ : Fintype V := Fintype.ofFinite V
       let _ : DecidableRel G.Adj := Classical.decRel G.Adj
       ∃ c : V → Fin k, G.IsOddColoring c) := rfl
+
 /-- Characterization of `SimpleGraph.OddColorable` with respect to any `Fintype V` and
 `DecidableRel G.Adj`. -/
 theorem oddColorable_iff {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj] {k : ℕ} :
@@ -156,6 +177,7 @@ theorem oddColorable_iff {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj] {k
 `k` for which `G` is odd `k`-colorable. -/
 noncomputable def oddChromaticNumber (G : SimpleGraph V) [Finite V] : ℕ :=
   sInf {k : ℕ | G.OddColorable k}
+
 lemma oddChromaticNumber_def (G : SimpleGraph V) [Finite V] :
     G.oddChromaticNumber = sInf {k : ℕ | G.OddColorable k} := rfl
 
@@ -175,9 +197,11 @@ theorem oddChromaticNumber_spec (G : SimpleGraph V) [Finite V] :
     G.OddColorable G.oddChromaticNumber := by
   let _ : Fintype V := Fintype.ofFinite V
   exact Nat.sInf_mem (s := {k : ℕ | G.OddColorable k}) ⟨Fintype.card V, G.oddColorable_card⟩
+
 /-- If `G` is odd `k`-colorable, then `G.oddChromaticNumber ≤ k`. -/
 theorem oddChromaticNumber_le {G : SimpleGraph V} [Finite V] {k : ℕ} (hk : G.OddColorable k) :
     G.oddChromaticNumber ≤ k := Nat.sInf_le hk
+
 /-- Monotonicity of `SimpleGraph.OddColorable` in the number of colors. -/
 theorem OddColorable.mono {G : SimpleGraph V} [Finite V] {k l : ℕ}
     (hk : G.OddColorable k) (hkl : k ≤ l) : G.OddColorable l := by
@@ -189,18 +213,22 @@ theorem OddColorable.mono {G : SimpleGraph V} [Finite V] {k l : ℕ}
   have heq : G.colorClassNeighbors (Fin.castLE hkl ∘ c) v (Fin.castLE hkl α) =
       G.colorClassNeighbors c v α := by ext x; simp [(Fin.castLE_injective hkl).eq_iff]
   exact ⟨Fin.castLE hkl α, by rwa [hasOddColorAt_iff, heq]⟩
+
 /-- `G.oddChromaticNumber ≤ k` if and only if `G` is odd `k`-colorable. -/
 theorem oddChromaticNumber_le_iff {G : SimpleGraph V} [Finite V] {k : ℕ} :
     G.oddChromaticNumber ≤ k ↔ G.OddColorable k :=
   ⟨fun h ↦ G.oddChromaticNumber_spec.mono h, oddChromaticNumber_le⟩
+
 /-- `k ≤ G.oddChromaticNumber` if and only if `G` is not odd `l`-colorable for any `l < k`. -/
 theorem le_oddChromaticNumber_iff {G : SimpleGraph V} [Finite V] {k : ℕ} :
     k ≤ G.oddChromaticNumber ↔ ∀ l < k, ¬ G.OddColorable l :=
   ⟨fun hk _ hlt hl ↦ absurd (oddChromaticNumber_le hl) (not_le_of_gt (hlt.trans_le hk)),
     fun h ↦ not_lt.mp fun hlt ↦ h _ hlt G.oddChromaticNumber_spec⟩
+
 /-- The odd chromatic number of a finite simple graph never exceeds its vertex count. -/
 theorem oddChromaticNumber_le_card (G : SimpleGraph V) [Fintype V] :
     G.oddChromaticNumber ≤ Fintype.card V := oddChromaticNumber_le G.oddColorable_card
+
 /-- Every odd `k`-colorable graph is `k`-colorable. -/
 theorem OddColorable.colorable {G : SimpleGraph V} [Finite V] {k : ℕ} (h : G.OddColorable k) :
     G.Colorable k := by
@@ -229,6 +257,7 @@ theorem Iso.isOddColoring_iff {G : SimpleGraph V} {H : SimpleGraph W} [Fintype V
     exact ⟨α, by rw [hasOddColorAt_iff, ← e.apply_symm_apply w, hcard]; exact hα⟩
   · obtain ⟨α, hα⟩ := hH.admitsOddColorAt (e v) (by simpa [e.degree_eq v] using hv)
     exact ⟨α, by rwa [hasOddColorAt_iff, ← hcard v α]⟩
+
 /-- Graph isomorphisms preserve and reflect `SimpleGraph.OddColorable`. -/
 theorem Iso.oddColorable_iff {G : SimpleGraph V} {H : SimpleGraph W} [Finite V] [Finite W]
     (e : G ≃g H) (k : ℕ) : G.OddColorable k ↔ H.OddColorable k := by
@@ -239,10 +268,12 @@ theorem Iso.oddColorable_iff {G : SimpleGraph V} {H : SimpleGraph W} [Finite V] 
   refine ⟨fun ⟨c, hc⟩ ↦ ⟨c ∘ e.symm, (e.isOddColoring_iff (c ∘ e.symm)).mp ?_⟩,
     fun ⟨c, hc⟩ ↦ ⟨c ∘ e, (e.isOddColoring_iff c).mpr hc⟩⟩
   convert hc using 1; ext v; simp
+
 /-- Graph isomorphisms preserve `SimpleGraph.oddChromaticNumber`. -/
 theorem Iso.oddChromaticNumber_eq {G : SimpleGraph V} {H : SimpleGraph W} [Finite V] [Finite W]
     (e : G ≃g H) : G.oddChromaticNumber = H.oddChromaticNumber := by
   simp only [oddChromaticNumber_def]; congr 1; ext k; exact e.oddColorable_iff k
+
 /-- Every simple graph on an empty vertex type is odd `k`-colorable for every `k : ℕ`. -/
 theorem oddColorable_of_isEmpty (G : SimpleGraph V) [Finite V] [IsEmpty V] (k : ℕ) :
     G.OddColorable k := by
@@ -315,6 +346,7 @@ theorem oddColorable_iff_forall_connectedComponent (G : SimpleGraph V) [Finite V
 theorem IsProperColoring.injective_of_top {c : V → C}
     (hc : (⊤ : SimpleGraph V).IsProperColoring c) : Function.Injective c :=
   fun _ _ huv ↦ by_contra fun hne ↦ hc hne huv
+
 /-- The odd chromatic number of the complete graph on a finite type `V` equals `Fintype.card V`. -/
 theorem oddChromaticNumber_top [Fintype V] :
     (⊤ : SimpleGraph V).oddChromaticNumber = Fintype.card V := by
@@ -322,6 +354,7 @@ theorem oddChromaticNumber_top [Fintype V] :
   apply le_antisymm (oddChromaticNumber_le_card ⊤)
   obtain ⟨c, hc⟩ := oddColorable_iff.mp (oddChromaticNumber_spec (⊤ : SimpleGraph V))
   simpa using Fintype.card_le_of_injective c hc.isProperColoring.injective_of_top
+
 /-- The complete graph $K_7$ on `Fin 7` has odd chromatic number `7`. -/
 theorem oddChromaticNumber_top_fin_seven :
     (⊤ : SimpleGraph (Fin 7)).oddChromaticNumber = 7 := by
@@ -399,9 +432,11 @@ theorem admitsOddColorAt_of_degree_two_iff_ne {G : SimpleGraph V} [Fintype V]
 `d` if every color occurs evenly often in `s`. -/
 noncomputable def oddColorWitness [DecidableEq C] (s : Finset V) (c : V → C) (d : C) : C := by
   classical exact if h : ∃ α : C, Odd (colorClassSubFinset s c α).card then h.choose else d
+
 lemma oddColorWitness_def [DecidableEq C] (s : Finset V) (c : V → C) (d : C) :
     oddColorWitness s c d = (by classical
       exact if h : ∃ α : C, Odd (colorClassSubFinset s c α).card then h.choose else d) := rfl
+
 /-- Whenever some color appears oddly often in `s` under `c`, `oddColorWitness s c d` is such a
 color. -/
 theorem oddColorWitness_spec [DecidableEq C] {s : Finset V} {c : V → C} {d : C}
@@ -418,11 +453,13 @@ theorem colorClassNeighbors_update_of_ne {G : SimpleGraph V} [Fintype V] [Decida
   ext u; simp only [mem_colorClassNeighbors_iff]
   by_cases hu : u = w; · subst hu; simp [hcw, hα]
   · simp [Function.update_of_ne hu]
+
 /-- Recoloring `w` to `α` preserves `HasOddColorAt` for any `β` distinct from `c w` and `α`. -/
 theorem hasOddColorAt_update_of_ne {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq V] [DecidableEq C] {c : V → C} {v w : V} {α β : C} (hcw : c w ≠ β) (hα : α ≠ β) :
     G.HasOddColorAt (Function.update c w α) v β ↔ G.HasOddColorAt c v β := by
   rw [hasOddColorAt_iff, hasOddColorAt_iff, colorClassNeighbors_update_of_ne hcw hα]
+
 /-- If `β` is an odd-multiplicity color at `v` distinct from `c w` and `α`, then `v` still admits
 an odd color after recoloring `w` to `α`. -/
 theorem admitsOddColorAt_update_of_ne {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
@@ -439,6 +476,7 @@ private lemma admitsOddColorAt_update_self {G : SimpleGraph V} [Fintype V] [Deci
     ext u; simp only [mem_colorClassNeighbors_iff]
     exact and_congr_right fun hadj ↦ by rw [Function.update_of_ne hadj.ne.symm]
   simp only [admitsOddColorAt_iff, hasOddColorAt_iff, hcol]
+
 private lemma colorClassNeighbors_update_eq_insert {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq V] [DecidableEq C] {c : V → C} {z w : V} {α : C}
     (hzw : G.Adj z w) : G.colorClassNeighbors (Function.update c w α) z α =
@@ -447,6 +485,7 @@ private lemma colorClassNeighbors_update_eq_insert {G : SimpleGraph V} [Fintype 
     Finset.mem_erase, mem_neighborFinset]
   by_cases hu : u = w; · subst hu; simp [hzw]
   · simp [hu]
+
 private lemma colorClassNeighbors_update_of_ne_color {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq V] [DecidableEq C] {c : V → C} {z w : V} {α γ : C}
     (hγα : γ ≠ α) : G.colorClassNeighbors (Function.update c w α) z γ =
@@ -544,8 +583,10 @@ variable {V W C : Type*}
 pairwise adjacent. -/
 def IsThreeCycle (G : SimpleGraph V) (s : Finset V) : Prop :=
   s.card = 3 ∧ (s : Set V).Pairwise G.Adj
+
 lemma isThreeCycle_def (G : SimpleGraph V) (s : Finset V) :
     G.IsThreeCycle s = (s.card = 3 ∧ (s : Set V).Pairwise G.Adj) := rfl
+
 @[simp, grind =] lemma isThreeCycle_iff {G : SimpleGraph V} {s : Finset V} :
     G.IsThreeCycle s ↔ s.card = 3 ∧ (s : Set V).Pairwise G.Adj := Iff.rfl
 
@@ -553,9 +594,11 @@ lemma isThreeCycle_def (G : SimpleGraph V) (s : Finset V) :
 def AdjacentThreeCycles (G : SimpleGraph V) (s₁ s₂ : Finset V) : Prop :=
   let _ : DecidableEq V := Classical.decEq V
   G.IsThreeCycle s₁ ∧ G.IsThreeCycle s₂ ∧ s₁ ≠ s₂ ∧ 2 ≤ (s₁ ∩ s₂).card
+
 lemma adjacentThreeCycles_def (G : SimpleGraph V) (s₁ s₂ : Finset V) :
     G.AdjacentThreeCycles s₁ s₂ = (let _ : DecidableEq V := Classical.decEq V
       G.IsThreeCycle s₁ ∧ G.IsThreeCycle s₂ ∧ s₁ ≠ s₂ ∧ 2 ≤ (s₁ ∩ s₂).card) := rfl
+
 lemma adjacentThreeCycles_iff [DecidableEq V] {G : SimpleGraph V} {s₁ s₂ : Finset V} :
     G.AdjacentThreeCycles s₁ s₂ ↔
       G.IsThreeCycle s₁ ∧ G.IsThreeCycle s₂ ∧ s₁ ≠ s₂ ∧ 2 ≤ (s₁ ∩ s₂).card := by
@@ -564,8 +607,10 @@ lemma adjacentThreeCycles_iff [DecidableEq V] {G : SimpleGraph V} {s₁ s₂ : F
 /-- A simple graph `G` has *no adjacent triangles* if no two distinct triangles share an edge. -/
 def HasNoAdjacentTriangles (G : SimpleGraph V) : Prop :=
   ∀ s₁ s₂ : Finset V, ¬ G.AdjacentThreeCycles s₁ s₂
+
 lemma hasNoAdjacentTriangles_def (G : SimpleGraph V) :
     G.HasNoAdjacentTriangles = ∀ s₁ s₂ : Finset V, ¬ G.AdjacentThreeCycles s₁ s₂ := rfl
+
 @[simp, grind =] lemma hasNoAdjacentTriangles_iff {G : SimpleGraph V} :
     G.HasNoAdjacentTriangles ↔ ∀ s₁ s₂ : Finset V, ¬ G.AdjacentThreeCycles s₁ s₂ := Iff.rfl
 
@@ -620,11 +665,13 @@ theorem HasNoAdjacentTriangles.mono {G H : SimpleGraph V}
     (hG : G.HasNoAdjacentTriangles) (hHG : H ≤ G) : H.HasNoAdjacentTriangles := by
   rw [hasNoAdjacentTriangles_iff_unique_common_neighbor] at hG ⊢
   exact fun _ _ _ _ huv hu₁ hv₁ hu₂ hv₂ ↦ hG (hHG huv) (hHG hu₁) (hHG hv₁) (hHG hu₂) (hHG hv₂)
+
 /-- Having no adjacent triangles is hereditary under induced subgraphs. -/
 theorem HasNoAdjacentTriangles.induce {G : SimpleGraph V}
     (hG : G.HasNoAdjacentTriangles) (S : Set V) : (G.induce S).HasNoAdjacentTriangles := by
   rw [hasNoAdjacentTriangles_iff_unique_common_neighbor] at hG ⊢
   exact fun _ _ _ _ huv hu₁ hv₁ hu₂ hv₂ ↦ Subtype.ext (hG huv hu₁ hv₁ hu₂ hv₂)
+
 /-- Graph isomorphisms preserve and reflect `SimpleGraph.HasNoAdjacentTriangles`. -/
 theorem Iso.hasNoAdjacentTriangles_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.HasNoAdjacentTriangles ↔ H.HasNoAdjacentTriangles := by
@@ -673,8 +720,10 @@ theorem not_hasNoAdjacentTriangles_top_fin_seven :
 /-- The finite set of degree-$2$ neighbors of a vertex `v` in `G`. -/
 def twoNeighborFinset (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (v : V) : Finset V :=
   (G.neighborFinset v).filter (fun u ↦ G.degree u = 2)
+
 lemma twoNeighborFinset_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (v : V) :
     G.twoNeighborFinset v = (G.neighborFinset v).filter (fun u ↦ G.degree u = 2) := rfl
+
 @[simp, grind =] lemma mem_twoNeighborFinset_iff {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] {v u : V} :
     u ∈ G.twoNeighborFinset v ↔ G.Adj v u ∧ G.degree u = 2 := by simp [twoNeighborFinset]
@@ -682,8 +731,10 @@ lemma twoNeighborFinset_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
 /-- The number of degree-$2$ neighbors of `v` in `G`. -/
 def twoNeighborCount (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (v : V) : ℕ :=
   (G.twoNeighborFinset v).card
+
 lemma twoNeighborCount_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (v : V) :
     G.twoNeighborCount v = (G.twoNeighborFinset v).card := rfl
+
 /-- The number of degree-$2$ neighbors of `v` is at most the degree of `v`. -/
 theorem twoNeighborCount_le_degree (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (v : V) :
     G.twoNeighborCount v ≤ G.degree v :=
@@ -692,8 +743,10 @@ theorem twoNeighborCount_le_degree (G : SimpleGraph V) [Fintype V] [DecidableRel
 /-- Vertex `v` is a *$k_i$-vertex* in `G` if `G.degree v = k` and `G.twoNeighborCount v = i`. -/
 def IsKiVertex (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (k i : ℕ) (v : V) : Prop :=
   G.degree v = k ∧ G.twoNeighborCount v = i
+
 lemma isKiVertex_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (k i : ℕ) (v : V) :
     G.IsKiVertex k i v = (G.degree v = k ∧ G.twoNeighborCount v = i) := rfl
+
 @[simp, grind =] lemma isKiVertex_iff {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     {k i : ℕ} {v : V} : G.IsKiVertex k i v ↔ G.degree v = k ∧ G.twoNeighborCount v = i := Iff.rfl
 
@@ -709,6 +762,7 @@ theorem Iso.twoNeighborCount_eq {G : SimpleGraph V} {H : SimpleGraph W} [Fintype
       fun ⟨u, ⟨hadj, hdeg⟩, hw⟩ ↦
         hw ▸ ⟨e.map_adj_iff.mpr hadj, by simpa [e.degree_eq u] using hdeg⟩⟩
   rw [twoNeighborCount_def, twoNeighborCount_def, hmap, Finset.card_map]
+
 /-- Graph isomorphisms preserve and reflect `SimpleGraph.IsKiVertex`. -/
 theorem Iso.isKiVertex_iff {G : SimpleGraph V} {H : SimpleGraph W} [Fintype V] [Fintype W]
     [DecidableRel G.Adj] [DecidableRel H.Adj] (e : G ≃g H) (k i : ℕ) (v : V) :
@@ -723,24 +777,29 @@ private lemma exists_otherNeighbor {G : SimpleGraph V} [Fintype V] [DecidableRel
     rw [Finset.card_erase_of_mem ((G.mem_neighborFinset w u).mpr hu),
       G.card_neighborFinset_eq_degree, hd]; decide)
   exact ⟨v, (G.mem_neighborFinset w v).mp (Finset.mem_of_mem_erase hv), (Finset.mem_erase.mp hv).1⟩
+
 /-- For a degree-$2$ vertex `w` and neighbor `u`, the unique neighbor of `w` distinct from `u`. -/
 noncomputable def otherNeighbor (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     {w u : V} (hd : G.degree w = 2) (hu : G.Adj w u) : V :=
   Exists.choose (p := fun v ↦ G.Adj w v ∧ v ≠ u) (by exact exists_otherNeighbor hd hu)
+
 /-- `G.otherNeighbor hd hu` is adjacent to `w`. -/
 theorem otherNeighbor_adj {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     {w u : V} (hd : G.degree w = 2) (hu : G.Adj w u) : G.Adj w (G.otherNeighbor hd hu) :=
   (Exists.choose_spec (p := fun v ↦ G.Adj w v ∧ v ≠ u) (exists_otherNeighbor hd hu)).1
+
 /-- `G.otherNeighbor hd hu` is distinct from `u`. -/
 theorem otherNeighbor_ne {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     {w u : V} (hd : G.degree w = 2) (hu : G.Adj w u) : G.otherNeighbor hd hu ≠ u :=
   (Exists.choose_spec (p := fun v ↦ G.Adj w v ∧ v ≠ u) (exists_otherNeighbor hd hu)).2
+
 /-- The open neighborhood of a degree-$2$ vertex `w` is `{u, G.otherNeighbor hd hu}`. -/
 theorem neighborFinset_eq_pair_otherNeighbor {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq V] {w u : V} (hd : G.degree w = 2) (hu : G.Adj w u) :
     G.neighborFinset w = {u, G.otherNeighbor hd hu} :=
   neighborFinset_eq_pair_of_degree_two hd hu (otherNeighbor_adj hd hu)
     (otherNeighbor_ne hd hu).symm
+
 /-- Any neighbor `v ≠ u` of a degree-$2$ vertex `w` equals `G.otherNeighbor hd hu`. -/
 theorem otherNeighbor_eq_of_adj {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     {w u v : V} (hd : G.degree w = 2) (hu : G.Adj w u) (hv : G.Adj w v) (hvu : v ≠ u) :
@@ -781,13 +840,16 @@ theorem isOddColoring_top_fin_two_id :
     (⊤ : SimpleGraph (Fin 2)).IsOddColoring (id : Fin 2 → Fin 2) := by
   refine ⟨fun _ _ huv h ↦ huv h, fun v _ ↦ ⟨1 - v, ?_⟩⟩
   rw [hasOddColorAt_iff]; fin_cases v <;> decide
+
 /-- Negative witness for `SimpleGraph.IsOddColoring` on `Fin 2`. -/
 theorem not_isOddColoring_top_fin_two_const :
     ¬ (⊤ : SimpleGraph (Fin 2)).IsOddColoring (fun _ : Fin 2 ↦ (0 : Fin 2)) :=
   fun hc ↦ hc.isProperColoring (u := (0 : Fin 2)) (v := 1) (by decide) rfl
+
 /-- Positive witness for `SimpleGraph.OddColorable` on `Fin 3`. -/
 theorem oddColorable_top_fin_three : (⊤ : SimpleGraph (Fin 3)).OddColorable 3 := by
   simpa using oddColorable_card (⊤ : SimpleGraph (Fin 3))
+
 /-- Negative witness for `SimpleGraph.OddColorable` on `Fin 3`. -/
 theorem not_oddColorable_top_fin_three_two : ¬ (⊤ : SimpleGraph (Fin 3)).OddColorable 2 := by
   intro h; have hle := oddChromaticNumber_le h; rw [oddChromaticNumber_top] at hle; simp at hle
@@ -820,15 +882,18 @@ theorem hasNoAdjacentTriangles_top_fin_three :
   rw [hasNoAdjacentTriangles_iff_unique_common_neighbor]
   intro u v w₁ w₂ huv hu₁ hv₁ hu₂ hv₂
   fin_cases u <;> fin_cases v <;> fin_cases w₁ <;> fin_cases w₂ <;> simp_all
+
 /-- Negative witness for `SimpleGraph.HasNoAdjacentTriangles` on `Fin 4`. -/
 theorem not_hasNoAdjacentTriangles_top_fin_four :
     ¬ (⊤ : SimpleGraph (Fin 4)).HasNoAdjacentTriangles := by
   rw [hasNoAdjacentTriangles_iff_unique_common_neighbor]; intro h
   exact absurd (h (u := (0 : Fin 4)) (v := 1) (w₁ := 2) (w₂ := 3)
     (by decide) (by decide) (by decide) (by decide) (by decide)) (by decide)
+
 /-- Positive witness for `SimpleGraph.IsKiVertex` on `Fin 3`. -/
 theorem isKiVertex_top_fin_three : (⊤ : SimpleGraph (Fin 3)).IsKiVertex 2 2 0 := by
   rw [isKiVertex_iff]; constructor <;> decide
+
 /-- Negative witness for `SimpleGraph.IsKiVertex` on `Fin 3`. -/
 theorem not_isKiVertex_top_fin_three : ¬ (⊤ : SimpleGraph (Fin 3)).IsKiVertex 2 1 0 :=
   fun h ↦ absurd h.2 (by decide)

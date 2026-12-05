@@ -740,166 +740,238 @@ namespace TauCeti.AssociatedBundle
 
 @[reducible] alias AdjointFiber :=
   Bundle.AssociatedBundle.AdjointFiber
+
 @[reducible] alias AdjointFiber.instGroup :=
   Bundle.AssociatedBundle.AdjointFiber.instGroup
+
 @[reducible] alias AdjointFiber.instTopologicalSpace :=
   Bundle.AssociatedBundle.AdjointFiber.instTopologicalSpace
+
 alias AdjointFiber.instIsTopologicalGroup :=
   Bundle.AssociatedBundle.AdjointFiber.instIsTopologicalGroup
+
 @[reducible] alias AdjointFiber.ofAdjointFiber :=
   Bundle.AssociatedBundle.AdjointFiber.ofAdjointFiber
+
 @[reducible] alias AdjointFiber.toAdjointFiber :=
   Bundle.AssociatedBundle.AdjointFiber.toAdjointFiber
+
 @[reducible] alias AdjointFiber.homeomorph :=
   Bundle.AssociatedBundle.AdjointFiber.homeomorph
+
 alias AdjointFiber.toAdjointFiber_ofAdjointFiber :=
   Bundle.AssociatedBundle.AdjointFiber.toAdjointFiber_ofAdjointFiber
+
 alias AdjointFiber.ofAdjointFiber_toAdjointFiber :=
   Bundle.AssociatedBundle.AdjointFiber.ofAdjointFiber_toAdjointFiber
+
 @[reducible] alias AdjointFiber.instMulDistribMulAction :=
   Bundle.AssociatedBundle.AdjointFiber.instMulDistribMulAction
+
 alias AdjointFiber.ofAdjointFiber_smul :=
   Bundle.AssociatedBundle.AdjointFiber.ofAdjointFiber_smul
+
 alias AdjointFiber.smul_toAdjointFiber :=
   Bundle.AssociatedBundle.AdjointFiber.smul_toAdjointFiber
+
 alias AdjointFiber.ofAdjointFiber_smul_eq_conjAct :=
   Bundle.AssociatedBundle.AdjointFiber.ofAdjointFiber_smul_eq_conjAct
+
 alias AdjointFiber.ofAdjointFiber_smul_eq_mulAut_conj :=
   Bundle.AssociatedBundle.AdjointFiber.ofAdjointFiber_smul_eq_mulAut_conj
+
 alias AdjointFiber.instContinuousSMul :=
   Bundle.AssociatedBundle.AdjointFiber.instContinuousSMul
 
 alias isFrameEquivariant_adjointFiber_iff :=
   Bundle.AssociatedBundle.isFrameEquivariant_adjointFiber_iff
+
 alias isFrameEquivariant_toAdjointFiber_iff :=
   Bundle.AssociatedBundle.isFrameEquivariant_toAdjointFiber_iff
+
 @[reducible] alias AdjointBundle :=
   Bundle.AssociatedBundle.AdjointBundle
+
 @[reducible] alias instGroupAdjointBundle :=
   Bundle.AssociatedBundle.instGroupAdjointBundle
+
 alias mk_adjoint_mul :=
   Bundle.AssociatedBundle.mk_adjoint_mul
+
 alias mk_adjoint_one :=
   Bundle.AssociatedBundle.mk_adjoint_one
+
 alias mk_adjoint_inv :=
   Bundle.AssociatedBundle.mk_adjoint_inv
+
 @[reducible] alias adjointContSectionEquiv :=
   Bundle.AssociatedBundle.adjointContSectionEquiv
+
 alias adjointContSectionEquiv_apply :=
   Bundle.AssociatedBundle.adjointContSectionEquiv_apply
+
 @[reducible] alias instGroupAdjointContSection :=
   Bundle.AssociatedBundle.instGroupAdjointContSection
+
 alias adjointContSectionEquiv_symm_apply :=
   Bundle.AssociatedBundle.adjointContSectionEquiv_symm_apply
+
 alias adjointContSection_mul_apply :=
   Bundle.AssociatedBundle.adjointContSection_mul_apply
+
 alias adjointContSection_one_apply :=
   Bundle.AssociatedBundle.adjointContSection_one_apply
+
 @[reducible] alias adjointContSectionMulEquiv :=
   Bundle.AssociatedBundle.adjointContSectionMulEquiv
+
 alias adjointContSectionMulEquiv_apply :=
   Bundle.AssociatedBundle.adjointContSectionMulEquiv_apply
+
 alias adjointContSectionMulEquiv_symm_apply :=
   Bundle.AssociatedBundle.adjointContSectionMulEquiv_symm_apply
+
 @[reducible] alias adjointContSectionMulEquivGaugeGroup :=
   Bundle.AssociatedBundle.adjointContSectionMulEquivGaugeGroup
+
 alias adjointContSectionMulEquivGaugeGroup_equivAt :=
   Bundle.AssociatedBundle.adjointContSectionMulEquivGaugeGroup_equivAt
+
 alias adjointContSectionMulEquivGaugeGroup_symm_apply :=
   Bundle.AssociatedBundle.adjointContSectionMulEquivGaugeGroup_symm_apply
 
 @[reducible] alias frameEquivariantSubmodule :=
   Bundle.AssociatedBundle.frameEquivariantSubmodule
+
 alias mem_frameEquivariantSubmodule_iff :=
   Bundle.AssociatedBundle.mem_frameEquivariantSubmodule_iff
+
 @[reducible] alias instSMulContinuousMapFrameEquivariantSubmodule :=
   Bundle.AssociatedBundle.instSMulContinuousMapFrameEquivariantSubmodule
+
 alias continuousMap_smul_frameEquivariantSubmodule_apply :=
   Bundle.AssociatedBundle.continuousMap_smul_frameEquivariantSubmodule_apply
+
 @[reducible] alias instModuleContinuousMapFrameEquivariantSubmodule :=
   Bundle.AssociatedBundle.instModuleContinuousMapFrameEquivariantSubmodule
 
 alias continuous_zero_associatedSection :=
   Bundle.AssociatedBundle.continuous_zero_associatedSection
+
 alias continuous_add_associatedSection :=
   Bundle.AssociatedBundle.continuous_add_associatedSection
+
 alias continuous_smul_associatedSection :=
   Bundle.AssociatedBundle.continuous_smul_associatedSection
+
 @[reducible] alias instZeroContSection :=
   Bundle.AssociatedBundle.instZeroContSection
+
 @[reducible] alias instAddContSection :=
   Bundle.AssociatedBundle.instAddContSection
+
 @[reducible] alias instNegContSection :=
   Bundle.AssociatedBundle.instNegContSection
+
 @[reducible] alias instSubContSection :=
   Bundle.AssociatedBundle.instSubContSection
+
 @[reducible] alias instSMulNatContSection :=
   Bundle.AssociatedBundle.instSMulNatContSection
+
 @[reducible] alias instSMulIntContSection :=
   Bundle.AssociatedBundle.instSMulIntContSection
+
 @[reducible] alias instAddCommGroupContSection :=
   Bundle.AssociatedBundle.instAddCommGroupContSection
+
 @[reducible] alias instSMulContSection :=
   Bundle.AssociatedBundle.instSMulContSection
+
 @[reducible] alias instModuleContSection :=
   Bundle.AssociatedBundle.instModuleContSection
+
 @[reducible] alias instSMulContinuousMapContSection :=
   Bundle.AssociatedBundle.instSMulContinuousMapContSection
+
 @[reducible] alias instModuleContinuousMapContSection :=
   Bundle.AssociatedBundle.instModuleContinuousMapContSection
+
 alias instIsScalarTowerContSection :=
   Bundle.AssociatedBundle.instIsScalarTowerContSection
 
 alias toEquivariant_zero :=
   Bundle.AssociatedBundle.toEquivariant_zero
+
 alias toEquivariant_add :=
   Bundle.AssociatedBundle.toEquivariant_add
+
 alias toEquivariant_neg :=
   Bundle.AssociatedBundle.toEquivariant_neg
+
 alias toEquivariant_sub :=
   Bundle.AssociatedBundle.toEquivariant_sub
 
 alias toEquivariant_fun_smul :=
   Bundle.AssociatedBundle.toEquivariant_fun_smul
+
 alias toEquivariant_const_smul :=
   Bundle.AssociatedBundle.toEquivariant_const_smul
+
 alias toEquivariant_continuousMap_smul :=
   Bundle.AssociatedBundle.toEquivariant_continuousMap_smul
+
 @[reducible] alias contSectionLinearEquiv :=
   Bundle.AssociatedBundle.contSectionLinearEquiv
+
 alias contSectionLinearEquiv_def :=
   Bundle.AssociatedBundle.contSectionLinearEquiv_def
+
 alias contSectionLinearEquiv_apply :=
   Bundle.AssociatedBundle.contSectionLinearEquiv_apply
+
 alias contSectionLinearEquiv_symm_apply :=
   Bundle.AssociatedBundle.contSectionLinearEquiv_symm_apply
+
 @[reducible] alias contSectionContinuousMapLinearEquiv :=
   Bundle.AssociatedBundle.contSectionContinuousMapLinearEquiv
+
 alias contSectionContinuousMapLinearEquiv_apply :=
   Bundle.AssociatedBundle.contSectionContinuousMapLinearEquiv_apply
+
 alias contSectionContinuousMapLinearEquiv_symm_apply :=
   Bundle.AssociatedBundle.contSectionContinuousMapLinearEquiv_symm_apply
 
 @[reducible] alias realUnitsEquivariantWitness :=
   Bundle.AssociatedBundle.realUnitsEquivariantWitness
+
 alias realUnitsEquivariantWitness_apply :=
   Bundle.AssociatedBundle.realUnitsEquivariantWitness_apply
+
 alias realUnitsEquivariantWitness_ne_zero :=
   Bundle.AssociatedBundle.realUnitsEquivariantWitness_ne_zero
+
 alias isFrameEquivariant_realUnitsEquivariantWitness :=
   Bundle.AssociatedBundle.isFrameEquivariant_realUnitsEquivariantWitness
+
 alias exists_ne_zero_isFrameEquivariant_real_units :=
   Bundle.AssociatedBundle.exists_ne_zero_isFrameEquivariant_real_units
+
 alias instNontrivialFrameEquivariantSubmoduleRealUnits :=
   Bundle.AssociatedBundle.instNontrivialFrameEquivariantSubmoduleRealUnits
+
 alias instNontrivialContSectionRealUnits :=
   Bundle.AssociatedBundle.instNontrivialContSectionRealUnits
+
 @[reducible] alias realUnitsConstOneMap :=
   Bundle.AssociatedBundle.realUnitsConstOneMap
+
 alias realUnitsConstOneMap_apply :=
   Bundle.AssociatedBundle.realUnitsConstOneMap_apply
+
 alias not_isFrameEquivariant_realUnitsConstOneMap :=
   Bundle.AssociatedBundle.not_isFrameEquivariant_realUnitsConstOneMap
+
 alias exists_not_isFrameEquivariant_real_units :=
   Bundle.AssociatedBundle.exists_not_isFrameEquivariant_real_units
 

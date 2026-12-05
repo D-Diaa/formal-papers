@@ -571,7 +571,9 @@ theorem realToEReal_inr_realAtBot : realToEReal (inr (.mk .realAtBot)) = ⊥ := 
   simp [realToEReal, hne]
 
 @[simp, grind =] theorem eRealToReal_coe (x : ℝ) : eRealToReal (x : EReal) = inl x := rfl
+
 @[simp, grind =] theorem eRealToReal_top : eRealToReal ⊤ = inr (.mk .realAtTop) := rfl
+
 @[simp, grind =] theorem eRealToReal_bot : eRealToReal ⊥ = inr (.mk .realAtBot) := rfl
 
 end FreudenthalEndSpace

@@ -221,10 +221,13 @@ theorem gsfStrictUpper_eq_transpose_gsfStrictLower (x : Fin n → R) :
 
 @[simp, grind =] theorem gsfLower_zero : gsfLower (0 : Fin n → R) = 0 := by
   ext i j; simp
+
 @[simp, grind =] theorem gsfUpper_zero : gsfUpper (0 : Fin n → R) = 0 := by
   ext i j; simp
+
 @[simp, grind =] theorem gsfStrictLower_zero : gsfStrictLower (0 : Fin n → R) = 0 := by
   ext i j; simp
+
 @[simp, grind =] theorem gsfStrictUpper_zero : gsfStrictUpper (0 : Fin n → R) = 0 := by
   ext i j; simp
 

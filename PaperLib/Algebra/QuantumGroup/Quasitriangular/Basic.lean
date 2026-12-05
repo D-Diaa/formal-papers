@@ -83,30 +83,39 @@ namespace UniversalRMatrix
 /-- Construct a bundled `UniversalRMatrix R B` from a unit satisfying `IsUniversalRMatrix`. -/
 def ofIsUniversalRMatrix (r : (B ⊗[R] B)ˣ) (hr : IsUniversalRMatrix r) : UniversalRMatrix R B :=
   ⟨r, hr.1, hr.2.1, hr.2.2⟩
+
 /-- The underlying unit of `ofIsUniversalRMatrix r hr` is `r`. -/
 @[simp, grind =] theorem ofIsUniversalRMatrix_rUnit (r : (B ⊗[R] B)ˣ)
     (hr : IsUniversalRMatrix r) : (ofIsUniversalRMatrix r hr).rUnit = r := rfl
+
 /-- The underlying unit of any bundled `UniversalRMatrix` satisfies `IsUniversalRMatrix`. -/
 theorem isUniversalRMatrix_rUnit (𝓡 : UniversalRMatrix R B) : IsUniversalRMatrix 𝓡.rUnit :=
   ⟨𝓡.comulOp_mul_eq, 𝓡.comul_left, 𝓡.comul_right⟩
 
 /-- Underlying tensor element `ℛ ∈ B ⊗[R] B` of a universal $R$-matrix. -/
 def rElem (𝓡 : UniversalRMatrix R B) : B ⊗[R] B := 𝓡.rUnit.val
+
 /-- Underlying inverse tensor element `ℛ⁻¹ ∈ B ⊗[R] B` of a universal $R$-matrix. -/
 def invElem (𝓡 : UniversalRMatrix R B) : B ⊗[R] B := (𝓡.rUnit⁻¹).val
+
 /-- Equational definition of `UniversalRMatrix.rElem`. -/
 theorem rElem_def (𝓡 : UniversalRMatrix R B) : 𝓡.rElem = 𝓡.rUnit.val := rfl
+
 /-- Equational definition of `UniversalRMatrix.invElem`. -/
 theorem invElem_def (𝓡 : UniversalRMatrix R B) : 𝓡.invElem = (𝓡.rUnit⁻¹).val := rfl
+
 /-- Underlying tensor element of `ofIsUniversalRMatrix r hr`. -/
 @[simp, grind =] theorem rElem_ofIsUniversalRMatrix (r : (B ⊗[R] B)ˣ)
     (hr : IsUniversalRMatrix r) : (ofIsUniversalRMatrix r hr).rElem = r.val := rfl
+
 /-- Underlying inverse tensor element of `ofIsUniversalRMatrix r hr`. -/
 @[simp, grind =] theorem invElem_ofIsUniversalRMatrix (r : (B ⊗[R] B)ˣ)
     (hr : IsUniversalRMatrix r) : (ofIsUniversalRMatrix r hr).invElem = (r⁻¹).val := rfl
+
 /-- Right inverse identity `ℛ * ℛ⁻¹ = 1` in `B ⊗[R] B`. -/
 @[simp, grind =] theorem rElem_mul_invElem (𝓡 : UniversalRMatrix R B) : 𝓡.rElem * 𝓡.invElem = 1 :=
   𝓡.rUnit.val_inv
+
 /-- Left inverse identity `ℛ⁻¹ * ℛ = 1` in `B ⊗[R] B`. -/
 @[simp, grind =] theorem invElem_mul_rElem (𝓡 : UniversalRMatrix R B) : 𝓡.invElem * 𝓡.rElem = 1 :=
   𝓡.rUnit.inv_val
@@ -115,10 +124,12 @@ theorem invElem_def (𝓡 : UniversalRMatrix R B) : 𝓡.invElem = (𝓡.rUnit�
 theorem comulOp_mul_rElem (𝓡 : UniversalRMatrix R B) (x : B) :
     _root_.TensorProduct.comm R B B (Coalgebra.comul x) * 𝓡.rElem =
       𝓡.rElem * Coalgebra.comul x := 𝓡.comulOp_mul_eq x
+
 /-- Conjugation form of quasi-cocommutativity: `τ(Δ(x)) = ℛ * Δ(x) * ℛ⁻¹`. -/
 theorem comulOp_eq_conj (𝓡 : UniversalRMatrix R B) (x : B) :
     _root_.TensorProduct.comm R B B (Coalgebra.comul x) = 𝓡.rElem * Coalgebra.comul x * 𝓡.invElem :=
   by rw [← 𝓡.comulOp_mul_rElem x, mul_assoc, 𝓡.rElem_mul_invElem, mul_one]
+
 /-- Inverse quasi-cocommutativity: `Δ(x) * ℛ⁻¹ = ℛ⁻¹ * τ(Δ(x))` for all `x : B`. -/
 theorem comul_mul_invElem (𝓡 : UniversalRMatrix R B) (x : B) :
     Coalgebra.comul x * 𝓡.invElem = 𝓡.invElem * _root_.TensorProduct.comm R B B (Coalgebra.comul x)
@@ -127,11 +138,13 @@ theorem comul_mul_invElem (𝓡 : UniversalRMatrix R B) (x : B) :
     𝓡.rElem * (𝓡.invElem * _root_.TensorProduct.comm R B B (Coalgebra.comul x))
   rw [← mul_assoc, ← 𝓡.comulOp_mul_rElem x, mul_assoc, 𝓡.rElem_mul_invElem, mul_one,
     ← mul_assoc, 𝓡.rElem_mul_invElem, one_mul]
+
 /-- Left hexagon coproduct law stated in terms of `𝓡.rElem`. -/
 theorem comul_left_rElem (𝓡 : UniversalRMatrix R B) : Algebra.TensorProduct.assoc R R R B B B
     ((Algebra.TensorProduct.map (Bialgebra.comulAlgHom R B) (AlgHom.id R B)) 𝓡.rElem) =
     include13 B 𝓡.rElem * include23 B 𝓡.rElem :=
   𝓡.comul_left
+
 /-- Right hexagon coproduct law stated in terms of `𝓡.rElem`. -/
 theorem comul_right_rElem (𝓡 : UniversalRMatrix R B) :
     (Algebra.TensorProduct.map (AlgHom.id R B) (Bialgebra.comulAlgHom R B)) 𝓡.rElem =
@@ -141,29 +154,37 @@ theorem comul_right_rElem (𝓡 : UniversalRMatrix R B) :
 /-- First-two-leg unit `ℛ₁₂ = ι₁₂(ℛ) ∈ (B ⊗[R] (B ⊗[R] B))ˣ`. -/
 def leg12Unit (𝓡 : UniversalRMatrix R B) : (B ⊗[R] (B ⊗[R] B))ˣ :=
   Units.map (include12 B (R := R) (A := B) (B := B)).toMonoidHom 𝓡.rUnit
+
 /-- Outer-two-leg unit `ℛ₁₃ = ι₁₃(ℛ) ∈ (B ⊗[R] (B ⊗[R] B))ˣ`. -/
 def leg13Unit (𝓡 : UniversalRMatrix R B) : (B ⊗[R] (B ⊗[R] B))ˣ :=
   Units.map (include13 B (R := R) (A := B) (C := B)).toMonoidHom 𝓡.rUnit
+
 /-- Last-two-leg unit `ℛ₂₃ = ι₂₃(ℛ) ∈ (B ⊗[R] (B ⊗[R] B))ˣ`. -/
 def leg23Unit (𝓡 : UniversalRMatrix R B) : (B ⊗[R] (B ⊗[R] B))ˣ :=
   Units.map (include23 B (R := R) (B := B) (C := B)).toMonoidHom 𝓡.rUnit
+
 /-- Coercion of `𝓡.leg12Unit` to `B ⊗[R] (B ⊗[R] B)` is `include12 B 𝓡.rElem`. -/
 @[simp, grind =] theorem coe_leg12Unit (𝓡 : UniversalRMatrix R B) :
     (𝓡.leg12Unit : B ⊗[R] (B ⊗[R] B)) = include12 B 𝓡.rElem := rfl
+
 /-- Coercion of `𝓡.leg13Unit` to `B ⊗[R] (B ⊗[R] B)` is `include13 B 𝓡.rElem`. -/
 @[simp, grind =] theorem coe_leg13Unit (𝓡 : UniversalRMatrix R B) :
     (𝓡.leg13Unit : B ⊗[R] (B ⊗[R] B)) = include13 B 𝓡.rElem := rfl
+
 /-- Coercion of `𝓡.leg23Unit` to `B ⊗[R] (B ⊗[R] B)` is `include23 B 𝓡.rElem`. -/
 @[simp, grind =] theorem coe_leg23Unit (𝓡 : UniversalRMatrix R B) :
     (𝓡.leg23Unit : B ⊗[R] (B ⊗[R] B)) = include23 B 𝓡.rElem := rfl
+
 /-- Coercion of `𝓡.leg12Unit⁻¹` to `B ⊗[R] (B ⊗[R] B)` is `include12 B 𝓡.invElem`. -/
 @[simp, grind =] theorem coe_inv_leg12Unit (𝓡 : UniversalRMatrix R B) :
     ((𝓡.leg12Unit⁻¹ : (B ⊗[R] (B ⊗[R] B))ˣ) : B ⊗[R] (B ⊗[R] B)) =
       include12 B 𝓡.invElem := rfl
+
 /-- Coercion of `𝓡.leg13Unit⁻¹` to `B ⊗[R] (B ⊗[R] B)` is `include13 B 𝓡.invElem`. -/
 @[simp, grind =] theorem coe_inv_leg13Unit (𝓡 : UniversalRMatrix R B) :
     ((𝓡.leg13Unit⁻¹ : (B ⊗[R] (B ⊗[R] B))ˣ) : B ⊗[R] (B ⊗[R] B)) =
       include13 B 𝓡.invElem := rfl
+
 /-- Coercion of `𝓡.leg23Unit⁻¹` to `B ⊗[R] (B ⊗[R] B)` is `include23 B 𝓡.invElem`. -/
 @[simp, grind =] theorem coe_inv_leg23Unit (𝓡 : UniversalRMatrix R B) :
     ((𝓡.leg23Unit⁻¹ : (B ⊗[R] (B ⊗[R] B))ˣ) : B ⊗[R] (B ⊗[R] B)) =
@@ -178,6 +199,7 @@ theorem comul_left_invElem (𝓡 : UniversalRMatrix R B) : Algebra.TensorProduct
   have h := congrArg (fun u : (B ⊗[R] (B ⊗[R] B))ˣ ↦ Units.val u⁻¹)
     (Units.ext 𝓡.comul_left : Units.map Φ.toMonoidHom 𝓡.rUnit = 𝓡.leg13Unit * 𝓡.leg23Unit)
   rwa [← map_inv, mul_inv_rev] at h
+
 /-- Right hexagon coproduct law on `ℛ⁻¹`: `(id ⊗ Δ)(ℛ⁻¹) = ℛ₁₂⁻¹ * ℛ₁₃⁻¹`. -/
 theorem comul_right_invElem (𝓡 : UniversalRMatrix R B) :
     (Algebra.TensorProduct.map (AlgHom.id R B) (Bialgebra.comulAlgHom R B)) 𝓡.invElem =
@@ -191,20 +213,25 @@ theorem comul_right_invElem (𝓡 : UniversalRMatrix R B) :
 /-- Flipped tensor unit `ℛ₂₁ = τ(ℛ) ∈ (B ⊗[R] B)ˣ`. -/
 def flipUnit (𝓡 : UniversalRMatrix R B) : (B ⊗[R] B)ˣ :=
   Units.map (Algebra.TensorProduct.comm R B B).toAlgHom.toMonoidHom 𝓡.rUnit
+
 /-- Coercion of `𝓡.flipUnit` to `B ⊗[R] B` is `τ(ℛ)`. -/
 @[simp, grind =] theorem coe_flipUnit (𝓡 : UniversalRMatrix R B) :
     (𝓡.flipUnit : B ⊗[R] B) = _root_.TensorProduct.comm R B B 𝓡.rElem := rfl
+
 /-- Coercion of `𝓡.flipUnit⁻¹` to `B ⊗[R] B` is `τ(ℛ⁻¹)`. -/
 @[simp, grind =] theorem coe_inv_flipUnit (𝓡 : UniversalRMatrix R B) :
     ((𝓡.flipUnit⁻¹ : (B ⊗[R] B)ˣ) : B ⊗[R] B) = _root_.TensorProduct.comm R B B 𝓡.invElem := rfl
 
 /-- Monodromy unit `𝒬 = ℛ₂₁ * ℛ ∈ (B ⊗[R] B)ˣ`. -/
 def monodromyUnit (𝓡 : UniversalRMatrix R B) : (B ⊗[R] B)ˣ := 𝓡.flipUnit * 𝓡.rUnit
+
 /-- Equational definition of `UniversalRMatrix.monodromyUnit`. -/
 theorem monodromyUnit_def (𝓡 : UniversalRMatrix R B) : 𝓡.monodromyUnit = 𝓡.flipUnit * 𝓡.rUnit := rfl
+
 /-- Coercion of `𝓡.monodromyUnit` to `B ⊗[R] B` is `τ(ℛ) * ℛ`. -/
 @[simp, grind =] theorem coe_monodromyUnit (𝓡 : UniversalRMatrix R B) :
     (𝓡.monodromyUnit : B ⊗[R] B) = _root_.TensorProduct.comm R B B 𝓡.rElem * 𝓡.rElem := rfl
+
 /-- Coercion of `𝓡.monodromyUnit⁻¹` to `B ⊗[R] B` is `ℛ⁻¹ * τ(ℛ⁻¹)`. -/
 @[simp, grind =] theorem coe_inv_monodromyUnit (𝓡 : UniversalRMatrix R B) :
     ((𝓡.monodromyUnit⁻¹ : (B ⊗[R] B)ˣ) : B ⊗[R] B) =
@@ -213,12 +240,15 @@ theorem monodromyUnit_def (𝓡 : UniversalRMatrix R B) : 𝓡.monodromyUnit = �
 
 /-- A universal $R$-matrix `𝓡` is **triangular** if `𝓡.flipUnit * 𝓡.rUnit = 1`. -/
 def IsTriangular (𝓡 : UniversalRMatrix R B) : Prop := 𝓡.flipUnit * 𝓡.rUnit = 1
+
 /-- Characterization of `UniversalRMatrix.IsTriangular` as `𝓡.flipUnit * 𝓡.rUnit = 1`. -/
 @[simp, grind =] theorem isTriangular_iff (𝓡 : UniversalRMatrix R B) :
     𝓡.IsTriangular ↔ 𝓡.flipUnit * 𝓡.rUnit = 1 := Iff.rfl
+
 /-- Triangularity is equivalent to `𝓡.flipUnit = 𝓡.rUnit⁻¹`. -/
 theorem isTriangular_iff_flipUnit_eq_inv (𝓡 : UniversalRMatrix R B) :
     𝓡.IsTriangular ↔ 𝓡.flipUnit = 𝓡.rUnit⁻¹ := mul_eq_one_iff_eq_inv
+
 /-- Triangularity in `B ⊗[R] B`: `τ(ℛ) * ℛ = 1`. -/
 theorem isTriangular_iff_comm_rElem_mul_rElem (𝓡 : UniversalRMatrix R B) :
     𝓡.IsTriangular ↔ _root_.TensorProduct.comm R B B 𝓡.rElem * 𝓡.rElem = 1 := by
@@ -269,11 +299,13 @@ theorem yang_baxter_elem (𝓡 : UniversalRMatrix R B) :
 theorem yang_baxter (𝓡 : UniversalRMatrix R B) :
     𝓡.leg12Unit * 𝓡.leg13Unit * 𝓡.leg23Unit = 𝓡.leg23Unit * 𝓡.leg13Unit * 𝓡.leg12Unit :=
   Units.ext 𝓡.yang_baxter_elem
+
 /-- Inverse quantum Yang–Baxter equation in `(B ⊗[R] (B ⊗[R] B))ˣ`. -/
 theorem yang_baxter_inv (𝓡 : UniversalRMatrix R B) :
     𝓡.leg23Unit⁻¹ * 𝓡.leg13Unit⁻¹ * 𝓡.leg12Unit⁻¹ =
       𝓡.leg12Unit⁻¹ * 𝓡.leg13Unit⁻¹ * 𝓡.leg23Unit⁻¹ := by
   simpa only [mul_inv_rev, mul_assoc] using congrArg Inv.inv 𝓡.yang_baxter
+
 /-- Inverse quantum Yang–Baxter equation in `B ⊗[R] (B ⊗[R] B)`. -/
 theorem yang_baxter_inv_elem (𝓡 : UniversalRMatrix R B) :
     include23 B 𝓡.invElem * include13 B 𝓡.invElem *
@@ -292,12 +324,14 @@ theorem comul_mul_comm_rElem (𝓡 : UniversalRMatrix R B) (x : B) :
       _root_.TensorProduct.comm R B B 𝓡.rElem = _root_.TensorProduct.comm R B B 𝓡.rElem *
       _root_.TensorProduct.comm R B B (Coalgebra.comul x) at h
   rwa [_root_.TensorProduct.comm_comm] at h
+
 /-- The monodromy element `𝒬 = τ(ℛ) * ℛ` commutes with `Δ(x)` for every `x : B`. -/
 theorem monodromy_mul_comul (𝓡 : UniversalRMatrix R B) (x : B) :
     (𝓡.monodromyUnit : B ⊗[R] B) * Coalgebra.comul x =
       Coalgebra.comul x * (𝓡.monodromyUnit : B ⊗[R] B) := by
   rw [coe_monodromyUnit, mul_assoc, ← 𝓡.comulOp_mul_rElem x, ← mul_assoc,
     ← 𝓡.comul_mul_comm_rElem x, mul_assoc]
+
 /-- The inverse monodromy element `𝒬⁻¹` commutes with `Δ(x)` for every `x : B`. -/
 theorem monodromy_inv_mul_comul (𝓡 : UniversalRMatrix R B) (x : B) :
     ((𝓡.monodromyUnit⁻¹ : (B ⊗[R] B)ˣ) : B ⊗[R] B) * Coalgebra.comul x =
@@ -405,6 +439,7 @@ private lemma projectLeft_eq_rid (z : B ⊗[R] B) :
       = TauCeti.Bialgebra.TensorProduct.projectRight (R := R) 𝓡.rElem *
           TauCeti.Bialgebra.TensorProduct.projectRight (R := R) 𝓡.invElem := by rw [h1, one_mul]
     _ = 1 := by rw [← map_mul, 𝓡.rElem_mul_invElem, map_one]
+
 /-- Right counit normalization on `ℛ⁻¹`: `ρ_B((id_B ⊗ ε)(ℛ⁻¹)) = 1_B`. -/
 @[simp, grind =] theorem rid_lTensor_counit_invElem (𝓡 : UniversalRMatrix R B) :
     _root_.TensorProduct.rid R B (Coalgebra.counit.lTensor B 𝓡.invElem) = 1 := by
@@ -463,18 +498,22 @@ def symmOp (𝓡 : UniversalRMatrix R B) : UniversalRMatrix R B where
 /-- The underlying unit of `𝓡.symmOp` is `𝓡.flipUnit⁻¹`. -/
 @[simp, grind =] theorem symmOp_rUnit (𝓡 : UniversalRMatrix R B) : 𝓡.symmOp.rUnit = 𝓡.flipUnit⁻¹ :=
   rfl
+
 /-- The underlying tensor element of `𝓡.symmOp` is `τ(ℛ⁻¹)`. -/
 @[simp, grind =] theorem symmOp_rElem (𝓡 : UniversalRMatrix R B) :
     𝓡.symmOp.rElem = _root_.TensorProduct.comm R B B 𝓡.invElem := rfl
+
 /-- The underlying inverse tensor element of `𝓡.symmOp` is `τ(ℛ)`. -/
 @[simp, grind =] theorem symmOp_invElem (𝓡 : UniversalRMatrix R B) :
     𝓡.symmOp.invElem = _root_.TensorProduct.comm R B B 𝓡.rElem := by
   change ((𝓡.flipUnit⁻¹)⁻¹ : (B ⊗[R] B)ˣ).val = _root_.TensorProduct.comm R B B 𝓡.rElem
   rw [inv_inv, coe_flipUnit]
+
 /-- Taking the opposite universal $R$-matrix twice recovers `ℛ`: `(ℛᵒᵖ)ᵒᵖ = ℛ`. -/
 @[simp, grind =] theorem symmOp_symmOp (𝓡 : UniversalRMatrix R B) : 𝓡.symmOp.symmOp = 𝓡 := by
   ext1; apply Units.ext; change _root_.TensorProduct.comm R B B 𝓡.symmOp.invElem = 𝓡.rElem
   rw [symmOp_invElem, _root_.TensorProduct.comm_comm]
+
 /-- A universal $R$-matrix `ℛ` is triangular if and only if `ℛᵒᵖ = ℛ`. -/
 theorem isTriangular_iff_symmOp_eq_self (𝓡 : UniversalRMatrix R B) :
     𝓡.IsTriangular ↔ 𝓡.symmOp = 𝓡 := by
@@ -547,16 +586,19 @@ def mapOfSurjective {B' : Type*} [Semiring B'] [Bialgebra R B'] (𝓡 : Universa
     (𝓡.mapOfSurjective f hf).rUnit =
       Units.map (Algebra.TensorProduct.map (f : B →ₐ[R] B') (f : B →ₐ[R] B')).toMonoidHom 𝓡.rUnit :=
   rfl
+
 /-- The underlying tensor element of `𝓡.mapOfSurjective f hf` is `(f ⊗ f)(ℛ)`. -/
 @[simp, grind =] theorem mapOfSurjective_rElem {B' : Type*} [Semiring B'] [Bialgebra R B']
     (𝓡 : UniversalRMatrix R B) (f : B →ₐc[R] B') (hf : Function.Surjective f) :
     (𝓡.mapOfSurjective f hf).rElem =
       Algebra.TensorProduct.map (f : B →ₐ[R] B') (f : B →ₐ[R] B') 𝓡.rElem := rfl
+
 /-- The underlying inverse tensor element of `𝓡.mapOfSurjective f hf` is `(f ⊗ f)(ℛ⁻¹)`. -/
 @[simp, grind =] theorem mapOfSurjective_invElem {B' : Type*} [Semiring B'] [Bialgebra R B']
     (𝓡 : UniversalRMatrix R B) (f : B →ₐc[R] B') (hf : Function.Surjective f) :
     (𝓡.mapOfSurjective f hf).invElem =
       Algebra.TensorProduct.map (f : B →ₐ[R] B') (f : B →ₐ[R] B') 𝓡.invElem := rfl
+
 /-- Surjective bialgebra homomorphisms preserve triangularity of universal $R$-matrices. -/
 theorem IsTriangular.mapOfSurjective {B' : Type*} [Semiring B'] [Bialgebra R B']
     {𝓡 : UniversalRMatrix R B} (h : 𝓡.IsTriangular) (f : B →ₐc[R] B') (hf : Function.Surjective f) :
@@ -574,23 +616,28 @@ theorem IsTriangular.mapOfSurjective {B' : Type*} [Semiring B'] [Bialgebra R B']
 /-- Transport of a universal $R$-matrix along an `R`-bialgebra equivalence `e : B ≃ₐc[R] B'`. -/
 def congr {B' : Type*} [Semiring B'] [Bialgebra R B'] (𝓡 : UniversalRMatrix R B)
     (e : B ≃ₐc[R] B') : UniversalRMatrix R B' := 𝓡.mapOfSurjective (e : B →ₐc[R] B') e.surjective
+
 /-- Equational definition of `UniversalRMatrix.congr`. -/
 theorem congr_def {B' : Type*} [Semiring B'] [Bialgebra R B'] (𝓡 : UniversalRMatrix R B)
     (e : B ≃ₐc[R] B') : 𝓡.congr e = 𝓡.mapOfSurjective (e : B →ₐc[R] B') e.surjective := rfl
+
 /-- The underlying tensor element of `𝓡.congr e` is `(e ⊗ e)(ℛ)`. -/
 @[simp, grind =] theorem congr_rElem {B' : Type*} [Semiring B'] [Bialgebra R B']
     (𝓡 : UniversalRMatrix R B) (e : B ≃ₐc[R] B') : (𝓡.congr e).rElem =
       Algebra.TensorProduct.map (e : B →ₐ[R] B') (e : B →ₐ[R] B') 𝓡.rElem := rfl
+
 /-- The underlying inverse tensor element of `𝓡.congr e` is `(e ⊗ e)(ℛ⁻¹)`. -/
 @[simp, grind =] theorem congr_invElem {B' : Type*} [Semiring B'] [Bialgebra R B']
     (𝓡 : UniversalRMatrix R B) (e : B ≃ₐc[R] B') : (𝓡.congr e).invElem =
       Algebra.TensorProduct.map (e : B →ₐ[R] B') (e : B →ₐ[R] B') 𝓡.invElem := rfl
+
 /-- Transporting a universal $R$-matrix along `BialgEquiv.refl R B` is the identity. -/
 @[simp, grind =] theorem congr_refl (𝓡 : UniversalRMatrix R B) :
     𝓡.congr (BialgEquiv.refl R B) = 𝓡 := by
   ext1; apply Units.ext
   change (Algebra.TensorProduct.map (AlgHom.id R B) (AlgHom.id R B)) 𝓡.rElem = 𝓡.rElem
   rw [Algebra.TensorProduct.map_id, AlgHom.id_apply]
+
 /-- Functoriality of `UniversalRMatrix.congr` under composition of bialgebra equivalences. -/
 @[simp, grind =] theorem congr_trans {B' B'' : Type*} [Semiring B'] [Bialgebra R B'] [Semiring B'']
     [Bialgebra R B''] (𝓡 : UniversalRMatrix R B) (e₁ : B ≃ₐc[R] B') (e₂ : B' ≃ₐc[R] B'') :
@@ -599,6 +646,7 @@ theorem congr_def {B' : Type*} [Semiring B'] [Bialgebra R B'] (𝓡 : UniversalR
     (Algebra.TensorProduct.map (e₂ : B' →ₐ[R] B'') (e₂ : B' →ₐ[R] B'')).comp
       (Algebra.TensorProduct.map (e₁ : B →ₐ[R] B') (e₁ : B →ₐ[R] B')) =
       Algebra.TensorProduct.map (e₁.trans e₂ : B →ₐ[R] B'') (e₁.trans e₂ : B →ₐ[R] B'')) 𝓡.rElem
+
 /-- Transport along a bialgebra isomorphism preserves and reflects triangularity. -/
 theorem isTriangular_congr_iff {B' : Type*} [Semiring B'] [Bialgebra R B']
     (𝓡 : UniversalRMatrix R B) (e : B ≃ₐc[R] B') : (𝓡.congr e).IsTriangular ↔ 𝓡.IsTriangular := by
@@ -620,15 +668,19 @@ variable (R B) in
 /-- Trivial universal $R$-matrix `1 ⊗ 1` on a cocommutative `R`-bialgebra `B`. -/
 def trivialOfCocomm [Coalgebra.IsCocomm R B] : UniversalRMatrix R B :=
   ofIsUniversalRMatrix 1 (isUniversalRMatrix_one_iff.mpr (Coalgebra.comm_comul R))
+
 /-- The underlying unit of `trivialOfCocomm R B` is `1`. -/
 @[simp, grind =] theorem trivialOfCocomm_rUnit [Coalgebra.IsCocomm R B] :
     (trivialOfCocomm R B).rUnit = 1 := rfl
+
 /-- The underlying tensor element of `trivialOfCocomm R B` is `1`. -/
 @[simp, grind =] theorem trivialOfCocomm_rElem [Coalgebra.IsCocomm R B] :
     (trivialOfCocomm R B).rElem = 1 := rfl
+
 /-- The underlying inverse tensor element of `trivialOfCocomm R B` is `1`. -/
 @[simp, grind =] theorem trivialOfCocomm_invElem [Coalgebra.IsCocomm R B] :
     (trivialOfCocomm R B).invElem = 1 := rfl
+
 /-- The trivial universal $R$-matrix `1 ⊗ 1` on a cocommutative bialgebra is triangular. -/
 theorem isTriangular_trivialOfCocomm [Coalgebra.IsCocomm R B] :
     (trivialOfCocomm R B).IsTriangular := by

@@ -66,6 +66,7 @@ theorem richardsonExtrapStep_def (d : 𝕜) (uFine uCoarse : E) :
 
 @[simp, grind =] theorem richardsonExtrapStep_self (d : 𝕜) (u : E) :
     richardsonExtrapStep d u u = u := by simp [richardsonExtrapStep_def]
+
 @[simp, grind =] theorem richardsonExtrapStep_zero_denom (uFine uCoarse : E) :
     richardsonExtrapStep (0 : 𝕜) uFine uCoarse = uFine := by simp [richardsonExtrapStep_def]
 
@@ -268,12 +269,15 @@ theorem richardsonTableau_def (denom : ℕ → 𝕜) (U : ℕ → E) (g k : ℕ)
 
 @[simp, grind =] theorem richardsonTableau_zero_right (denom : ℕ → 𝕜) (U : ℕ → E) (g : ℕ) :
     richardsonTableau denom U g 0 = U g := rfl
+
 @[simp, grind =] theorem richardsonTableau_zero_left_succ (denom : ℕ → 𝕜) (U : ℕ → E) (k : ℕ) :
     richardsonTableau denom U 0 (k + 1) = 0 := rfl
+
 @[simp, grind =] theorem richardsonTableau_succ_succ (denom : ℕ → 𝕜) (U : ℕ → E) (g k : ℕ) :
     richardsonTableau denom U (g + 1) (k + 1) =
       richardsonExtrapStep (denom k)
         (richardsonTableau denom U (g + 1) k) (richardsonTableau denom U g k) := rfl
+
 @[simp, grind =] theorem richardsonTableau_zero (denom : ℕ → 𝕜) (g k : ℕ) :
     richardsonTableau denom (0 : ℕ → E) g k = 0 := by
   induction k generalizing g with
@@ -679,10 +683,13 @@ def constDenomTableau (d : 𝕜) (U : ℕ → E) : ℕ → ℕ → E := richards
 /-- Definitional expansion of `NumericalAnalysis.constDenomTableau`. -/
 theorem constDenomTableau_def (d : 𝕜) (U : ℕ → E) :
     constDenomTableau d U = richardsonTableau (fun _ ↦ d) U := rfl
+
 @[simp, grind =] theorem constDenomTableau_zero_right (d : 𝕜) (U : ℕ → E) (g : ℕ) :
     constDenomTableau d U g 0 = U g := rfl
+
 @[simp, grind =] theorem constDenomTableau_zero_left_succ (d : 𝕜) (U : ℕ → E) (k : ℕ) :
     constDenomTableau d U 0 (k + 1) = 0 := rfl
+
 @[simp, grind =] theorem constDenomTableau_succ_succ (d : 𝕜) (U : ℕ → E) (g k : ℕ) :
     constDenomTableau d U (g + 1) (k + 1) =
       richardsonExtrapStep d (constDenomTableau d U (g + 1) k) (constDenomTableau d U g k) := rfl
@@ -778,8 +785,10 @@ theorem rk4ScheduleDenom_eq_pow (k : ℕ) : rk4ScheduleDenom k = (2 : ℝ) ^ (4 
 
 @[simp, grind =] theorem rk4ScheduleDenom_zero : rk4ScheduleDenom 0 = 15 := by
   rw [rk4ScheduleDenom_eq_pow]; norm_num
+
 @[simp, grind =] theorem rk4ScheduleDenom_one : rk4ScheduleDenom 1 = 31 := by
   rw [rk4ScheduleDenom_eq_pow]; norm_num
+
 @[simp, grind =] theorem rk4ScheduleDenom_two : rk4ScheduleDenom 2 = 63 := by
   rw [rk4ScheduleDenom_eq_pow]; norm_num
 
@@ -791,6 +800,7 @@ theorem rombergExponent_def (k : ℕ) : rombergExponent k = 2 * ((k : ℝ) + 1) 
 
 private lemma rombergExponent_eq_natCast (k : ℕ) : rombergExponent k = ((2 * (k + 1) : ℕ) : ℝ) := by
   rw [rombergExponent_def]; push_cast; ring
+
 private lemma two_rpow_rombergExponent (k : ℕ) :
     (2 : ℝ) ^ rombergExponent k = (4 : ℝ) ^ (k + 1) := by
   rw [rombergExponent_eq_natCast, Real.rpow_natCast, pow_mul]; norm_num
@@ -812,8 +822,10 @@ theorem rombergScheduleDenom_eq_pow (k : ℕ) : rombergScheduleDenom k = (4 : �
 
 @[simp, grind =] theorem rombergScheduleDenom_zero : rombergScheduleDenom 0 = 3 := by
   rw [rombergScheduleDenom_eq_pow]; norm_num
+
 @[simp, grind =] theorem rombergScheduleDenom_one : rombergScheduleDenom 1 = 15 := by
   rw [rombergScheduleDenom_eq_pow]; norm_num
+
 @[simp, grind =] theorem rombergScheduleDenom_two : rombergScheduleDenom 2 = 63 := by
   rw [rombergScheduleDenom_eq_pow]; norm_num
 

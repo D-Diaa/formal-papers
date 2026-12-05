@@ -260,9 +260,11 @@ theorem nonempty_projectiveZeroSet_X_zero (L : Type*) [Field L] {n : ℕ} (hn : 
 finite subset `S : Finset R`. -/
 @[expose] noncomputable def splitBinaryForm {R : Type*} [CommRing R] (S : Finset R) :
     MvPolynomial (Fin 2) R := ∏ c ∈ S, (X 1 - C c * X 0)
+
 /-- Unfolding formula for `MvPolynomial.splitBinaryForm`. -/
 theorem splitBinaryForm_def {R : Type*} [CommRing R] (S : Finset R) :
     splitBinaryForm S = ∏ c ∈ S, (X 1 - C c * X 0) := rfl
+
 @[simp, grind =] theorem splitBinaryForm_empty {R : Type*} [CommRing R] :
     splitBinaryForm (∅ : Finset R) = 1 := Finset.prod_empty
 
@@ -332,6 +334,7 @@ theorem natCard_projectiveZeroSet_splitBinaryForm {L : Type*} [Field L] (S : Fin
 @[expose]
 noncomputable def binaryNormQuadric (R : Type*) [CommSemiring R] : MvPolynomial (Fin 2) R :=
   X 0 ^ 2 + X 0 * X 1 + X 1 ^ 2
+
 /-- Unfolding formula for `MvPolynomial.binaryNormQuadric`. -/
 theorem binaryNormQuadric_def (R : Type*) [CommSemiring R] :
     binaryNormQuadric R = X 0 ^ 2 + X 0 * X 1 + X 1 ^ 2 := rfl

@@ -151,14 +151,18 @@ variable {n : Type*}
 /-- Coordinate `j` is *dead* for LP upper bound `v`, reduced-cost vector `rc`, and incumbent
 threshold `L` if `v + rc j < L`. -/
 def IsDeadCoord (v : ℝ) (rc : n → ℝ) (L : ℝ) (j : n) : Prop := v + rc j < L
+
 lemma isDeadCoord_def (v : ℝ) (rc : n → ℝ) (L : ℝ) (j : n) :
     IsDeadCoord v rc L j = (v + rc j < L) := rfl
+
 @[simp, grind =] lemma isDeadCoord_iff {v : ℝ} {rc : n → ℝ} {L : ℝ} {j : n} :
     IsDeadCoord v rc L j ↔ v + rc j < L := Iff.rfl
+
 /-- Equivalent gap characterization `rc j < -(v - L)` of `IsDeadCoord v rc L j`. -/
 theorem isDeadCoord_iff_lt_neg_sub {v : ℝ} {rc : n → ℝ} {L : ℝ} {j : n} :
     IsDeadCoord v rc L j ↔ rc j < -(v - L) := by
   rw [isDeadCoord_iff]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 /-- Incumbent monotonicity of `IsDeadCoord`: a coordinate dead at `L₁` remains dead at `L₂ ≥ L₁`. -/
 theorem IsDeadCoord.mono_threshold {v : ℝ} {rc : n → ℝ} {L₁ L₂ : ℝ} {j : n}
     (hL : L₁ ≤ L₂) (h : IsDeadCoord v rc L₁ j) : IsDeadCoord v rc L₂ j := lt_of_lt_of_le h hL
@@ -172,6 +176,7 @@ variable {n : Type*} [Fintype n]
 nonnegative `x ∈ P` satisfies `obj x ≤ v + ∑ j, rc j * x j`. -/
 def HasReducedCostBound (P : Set (n → ℝ)) (obj : (n → ℝ) → ℝ) (v : ℝ) (rc : n → ℝ) : Prop :=
   (∀ j, rc j ≤ 0) ∧ ∀ x ∈ P, (∀ j, 0 ≤ x j) → obj x ≤ v + ∑ j, rc j * x j
+
 lemma hasReducedCostBound_def (P : Set (n → ℝ)) (obj : (n → ℝ) → ℝ) (v : ℝ) (rc : n → ℝ) :
     HasReducedCostBound P obj v rc =
       ((∀ j, rc j ≤ 0) ∧ ∀ x ∈ P, (∀ j, 0 ≤ x j) → obj x ≤ v + ∑ j, rc j * x j) := rfl
@@ -179,6 +184,7 @@ lemma hasReducedCostBound_def (P : Set (n → ℝ)) (obj : (n → ℝ) → ℝ) 
 /-- Classical finite set of dead coordinates `{j : n | IsDeadCoord v rc L j}`. -/
 noncomputable def deadCoords (v : ℝ) (rc : n → ℝ) (L : ℝ) : Finset n :=
   @Finset.filter n (IsDeadCoord v rc L) (Classical.decPred _) Finset.univ
+
 lemma deadCoords_def (v : ℝ) (rc : n → ℝ) (L : ℝ) :
     deadCoords v rc L =
       @Finset.filter n (IsDeadCoord v rc L) (Classical.decPred _) Finset.univ := rfl
@@ -188,12 +194,15 @@ variable {P Q : Set (n → ℝ)} {obj : (n → ℝ) → ℝ} {v L L₁ L₂ : �
 @[simp, grind =] lemma hasReducedCostBound_iff :
     HasReducedCostBound P obj v rc ↔
       (∀ i, rc i ≤ 0) ∧ ∀ y ∈ P, (∀ i, 0 ≤ y i) → obj y ≤ v + ∑ i, rc i * y i := Iff.rfl
+
 /-- Every coordinate of `rc` under `HasReducedCostBound P obj v rc` is nonpositive. -/
 theorem HasReducedCostBound.rc_nonpos (h : HasReducedCostBound P obj v rc) (i : n) : rc i ≤ 0 :=
   h.1 i
+
 /-- Full reduced-cost sum upper bound for a nonnegative vector `x ∈ P`. -/
 theorem HasReducedCostBound.obj_le_add_sum (h : HasReducedCostBound P obj v rc) (hxP : x ∈ P)
     (hx : ∀ i, 0 ≤ x i) : obj x ≤ v + ∑ i, rc i * x i := h.2 x hxP hx
+
 /-- On the empty domain `∅`, `HasReducedCostBound` reduces to coordinatewise nonpositivity. -/
 theorem hasReducedCostBound_empty (obj : (n → ℝ) → ℝ) (v : ℝ) :
     HasReducedCostBound ∅ obj v rc ↔ ∀ i, rc i ≤ 0 := by simp
@@ -225,10 +234,12 @@ theorem HasReducedCostBound.obj_le_add_of_one_le (h : HasReducedCostBound P obj 
 
 @[simp, grind =] lemma mem_deadCoords_iff : j ∈ deadCoords v rc L ↔ IsDeadCoord v rc L j := by
   simp [deadCoords_def]
+
 /-- `deadCoords v rc L` is empty whenever `L ≤ v + rc i` for every `i`. -/
 theorem deadCoords_eq_empty_of_forall_ge (h : ∀ i, L ≤ v + rc i) : deadCoords v rc L = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
   intro i hi; rw [mem_deadCoords_iff, isDeadCoord_iff] at hi; linarith [h i]
+
 /-- Increasing the incumbent threshold `L₁ ≤ L₂` monotonically enlarges `deadCoords v rc`. -/
 theorem deadCoords_mono (hL : L₁ ≤ L₂) : deadCoords v rc L₁ ⊆ deadCoords v rc L₂ :=
   fun _ hj ↦ mem_deadCoords_iff.mpr ((mem_deadCoords_iff.mp hj).mono_threshold hL)
@@ -241,28 +252,33 @@ theorem HasReducedCostBound.eq_zero_of_isDeadCoord_of_ge (h : HasReducedCostBoun
   rcases hxj with h0 | h1
   · exact h0
   · linarith [h.obj_le_add_of_one_le hxP hx h1, isDeadCoord_iff.mp hDead]
+
 /-- Strict-improvement corollary of `HasReducedCostBound.eq_zero_of_isDeadCoord_of_ge`. -/
 theorem HasReducedCostBound.eq_zero_of_isDeadCoord_of_lt (h : HasReducedCostBound P obj v rc)
     (hxP : x ∈ P) (hx : ∀ i, 0 ≤ x i) (hxj : x j = 0 ∨ 1 ≤ x j)
     (hL : L < obj x) (hDead : IsDeadCoord v rc L j) : x j = 0 :=
   h.eq_zero_of_isDeadCoord_of_ge hxP hx hxj hL.le hDead
+
 /-- Binary-coordinate specialization of `HasReducedCostBound.eq_zero_of_isDeadCoord_of_ge`. -/
 theorem HasReducedCostBound.eq_zero_of_isBinary_of_isDeadCoord_of_ge
     (h : HasReducedCostBound P obj v rc) (hxP : x ∈ P) (hx : ∀ i, 0 ≤ x i) (hxj : IsBinary (x j))
     (hL : L ≤ obj x) (hDead : IsDeadCoord v rc L j) : x j = 0 :=
   h.eq_zero_of_isDeadCoord_of_ge hxP hx
     (((isBinary_iff (x j)).mp hxj).imp_right fun h1 ↦ h1.ge) hL hDead
+
 /-- Binary-coordinate specialization of `HasReducedCostBound.eq_zero_of_isDeadCoord_of_lt`. -/
 theorem HasReducedCostBound.eq_zero_of_isBinary_of_isDeadCoord_of_lt
     (h : HasReducedCostBound P obj v rc) (hxP : x ∈ P) (hx : ∀ i, 0 ≤ x i) (hxj : IsBinary (x j))
     (hL : L < obj x) (hDead : IsDeadCoord v rc L j) : x j = 0 :=
   h.eq_zero_of_isBinary_of_isDeadCoord_of_ge hxP hx hxj hL.le hDead
+
 /-- Binary-vector specialization of `HasReducedCostBound.eq_zero_of_isDeadCoord_of_ge`. -/
 theorem HasReducedCostBound.eq_zero_of_isBinaryVec_of_isDeadCoord_of_ge
     (h : HasReducedCostBound P obj v rc) (hxP : x ∈ P) (hx : IsBinaryVec x)
     (hL : L ≤ obj x) (hDead : IsDeadCoord v rc L j) : x j = 0 :=
   h.eq_zero_of_isBinary_of_isDeadCoord_of_ge hxP
     (fun i ↦ (isBinaryVec_iff.mp hx i).nonneg) (isBinaryVec_iff.mp hx j) hL hDead
+
 /-- Binary-vector specialization of `HasReducedCostBound.eq_zero_of_isDeadCoord_of_lt`. -/
 theorem HasReducedCostBound.eq_zero_of_isBinaryVec_of_isDeadCoord_of_lt
     (h : HasReducedCostBound P obj v rc) (hxP : x ∈ P) (hx : IsBinaryVec x)
@@ -277,11 +293,13 @@ theorem HasReducedCostBound.eq_zero_of_le_of_lt (h : HasReducedCostBound P obj v
   rcases hxj with h0 | h1
   · exact h0
   · linarith [h.obj_le_add_of_one_le hxP hx h1]
+
 /-- Binary-coordinate specialization of `HasReducedCostBound.eq_zero_of_le_of_lt`. -/
 theorem HasReducedCostBound.eq_zero_of_isBinary_of_le_of_lt (h : HasReducedCostBound P obj v rc)
     (hxP : x ∈ P) (hx : ∀ i, 0 ≤ x i) (hxj : IsBinary (x j))
     (hrcL : v + rc j ≤ L) (hL : L < obj x) : x j = 0 :=
   h.eq_zero_of_le_of_lt hxP hx (((isBinary_iff (x j)).mp hxj).imp_right fun h1 ↦ h1.ge) hrcL hL
+
 /-- Binary-vector specialization of `HasReducedCostBound.eq_zero_of_le_of_lt`. -/
 theorem HasReducedCostBound.eq_zero_of_isBinaryVec_of_le_of_lt (h : HasReducedCostBound P obj v rc)
     (hxP : x ∈ P) (hx : IsBinaryVec x) (hrcL : v + rc j ≤ L) (hL : L < obj x) : x j = 0 :=
@@ -350,27 +368,35 @@ variable {ι C : Type*} [DecidableEq C]
 /-- Two finite patterns `T` (for block `i`) and `T'` (for block `k`) *agree on the overlap* of
 `R i` and `R k` if `T ∩ R k = T' ∩ R i`. -/
 def AgreeOnOverlap (R : ι → Finset C) (i k : ι) (T T' : Finset C) : Prop := T ∩ R k = T' ∩ R i
+
 lemma agreeOnOverlap_def (R : ι → Finset C) (i k : ι) (T T' : Finset C) :
     AgreeOnOverlap R i k T T' = (T ∩ R k = T' ∩ R i) := rfl
+
 @[simp, grind =] lemma agreeOnOverlap_iff {R : ι → Finset C} {i k : ι} {T T' : Finset C} :
     AgreeOnOverlap R i k T T' ↔ T ∩ R k = T' ∩ R i := Iff.rfl
+
 /-- Decidability of `AgreeOnOverlap R i k T T'` when `C` has decidable equality. -/
 instance instDecidableAgreeOnOverlap (R : ι → Finset C) (i k : ι) (T T' : Finset C) :
     Decidable (AgreeOnOverlap R i k T T') := decEq (T ∩ R k) (T' ∩ R i)
+
 /-- Every pattern agrees with itself on the self-overlap of block `i`. -/
 theorem agreeOnOverlap_refl (R : ι → Finset C) (i : ι) (T : Finset C) :
     AgreeOnOverlap R i i T T := rfl
+
 /-- Overlap agreement is symmetric upon swapping `(i, T)` and `(k, T')`. -/
 theorem agreeOnOverlap_symm {R : ι → Finset C} {i k : ι} {T T' : Finset C}
     (h : AgreeOnOverlap R i k T T') : AgreeOnOverlap R k i T' T := h.symm
+
 /-- Symmetric equivalence for `AgreeOnOverlap`. -/
 theorem agreeOnOverlap_comm {R : ι → Finset C} {i k : ι} {T T' : Finset C} :
     AgreeOnOverlap R i k T T' ↔ AgreeOnOverlap R k i T' T := eq_comm
+
 /-- Local traces `X ∩ R i` and `X ∩ R k` of any global finite set `X : Finset C` agree on the
 overlap of blocks `i` and `k`. -/
 theorem agreeOnOverlap_inter (R : ι → Finset C) (i k : ι) (X : Finset C) :
     AgreeOnOverlap R i k (X ∩ R i) (X ∩ R k) := by
   rw [agreeOnOverlap_iff, Finset.inter_assoc, Finset.inter_comm (R i) (R k), ← Finset.inter_assoc]
+
 /-- When `T ⊆ R i` and `T' ⊆ R k`, `AgreeOnOverlap R i k T T'` is equivalent to equality of
 restrictions to the shared intersection `R i ∩ R k`. -/
 theorem agreeOnOverlap_iff_inter_overlap {R : ι → Finset C} {i k : ι} {T T' : Finset C}
@@ -384,13 +410,16 @@ to blocks `R` if every `T ∈ S i` admits an overlap-compatible partner `T' ∈ 
 `k`. -/
 def IsPairwiseConsistent (R : ι → Finset C) (S : ι → Finset (Finset C)) : Prop :=
   ∀ i, ∀ T ∈ S i, ∀ k, ∃ T' ∈ S k, AgreeOnOverlap R i k T T'
+
 lemma isPairwiseConsistent_def (R : ι → Finset C) (S : ι → Finset (Finset C)) :
     IsPairwiseConsistent R S =
       (∀ i, ∀ T ∈ S i, ∀ k, ∃ T' ∈ S k, AgreeOnOverlap R i k T T') := rfl
+
 @[simp, grind =] lemma isPairwiseConsistent_iff {R : ι → Finset C}
     {S : ι → Finset (Finset C)} :
     IsPairwiseConsistent R S ↔
       ∀ i, ∀ T ∈ S i, ∀ k, ∃ T' ∈ S k, AgreeOnOverlap R i k T T' := Iff.rfl
+
 /-- The empty pattern family is vacuously pairwise consistent. -/
 theorem isPairwiseConsistent_empty (R : ι → Finset C) :
     IsPairwiseConsistent R (fun _ ↦ (∅ : Finset (Finset C))) := by simp
@@ -405,6 +434,7 @@ variable {ι C : Type*} [DecidableEq C] [Fintype ι]
 def pairwiseConsistentStep (R : ι → Finset C) (S : ι → Finset (Finset C)) (i : ι) :
     Finset (Finset C) :=
   (S i).filter fun T ↦ ∀ k : ι, ∃ T' ∈ S k, AgreeOnOverlap R i k T T'
+
 lemma pairwiseConsistentStep_def (R : ι → Finset C) (S : ι → Finset (Finset C)) (i : ι) :
     pairwiseConsistentStep R S i =
       (S i).filter fun T ↦ ∀ k : ι, ∃ T' ∈ S k, AgreeOnOverlap R i k T T' := rfl
@@ -414,17 +444,21 @@ lemma pairwiseConsistentStep_def (R : ι → Finset C) (S : ι → Finset (Finse
 def pairwiseConsistentClosure (R : ι → Finset C) (S : ι → Finset (Finset C)) :
     ι → Finset (Finset C) :=
   (pairwiseConsistentStep R)^[∑ i, (S i).card] S
+
 lemma pairwiseConsistentClosure_def (R : ι → Finset C) (S : ι → Finset (Finset C)) :
     pairwiseConsistentClosure R S = (pairwiseConsistentStep R)^[∑ i, (S i).card] S := rfl
+
 lemma pairwiseConsistentClosure_apply (R : ι → Finset C) (S : ι → Finset (Finset C)) (i : ι) :
     pairwiseConsistentClosure R S i = ((pairwiseConsistentStep R)^[∑ k, (S k).card] S) i := rfl
 
 /-- One-step filtering preserves the empty pattern family. -/
 @[simp] theorem pairwiseConsistentStep_empty (R : ι → Finset C) (i : ι) :
     pairwiseConsistentStep R (fun _ ↦ ∅) i = ∅ := by simp [pairwiseConsistentStep_def]
+
 /-- One step of pairwise consistency filtering shrinks each block's candidate set. -/
 theorem pairwiseConsistentStep_subset (R : ι → Finset C) (S : ι → Finset (Finset C)) (i : ι) :
     pairwiseConsistentStep R S i ⊆ S i := Finset.filter_subset _ _
+
 /-- Pairwise consistency closure preserves the empty pattern family. -/
 @[simp] theorem pairwiseConsistentClosure_empty (R : ι → Finset C) :
     pairwiseConsistentClosure R (fun _ ↦ (∅ : Finset (Finset C))) = fun _ ↦ ∅ := by
@@ -524,10 +558,12 @@ private lemma fixedPoint_iterate_of_sum_card_le (R : ι → Finset C) :
     (U : ι → Finset (Finset C)) :
     pairwiseConsistentStep R (pairwiseConsistentClosure R U) = pairwiseConsistentClosure R U :=
   fixedPoint_iterate_of_sum_card_le R (∑ i, (U i).card) U le_rfl
+
 /-- Finite stabilization theorem: `pairwiseConsistentClosure R U` is pairwise consistent. -/
 theorem isPairwiseConsistent_pairwiseConsistentClosure (R : ι → Finset C)
     (U : ι → Finset (Finset C)) : IsPairwiseConsistent R (pairwiseConsistentClosure R U) :=
   isPairwiseConsistent_iff_fixedPoint.mpr (pairwiseConsistentStep_pairwiseConsistentClosure R U)
+
 /-- Greatest pairwise-consistent subfamily property: every pairwise-consistent `S'` contained in
 `S` is contained in `pairwiseConsistentClosure R S`. -/
 theorem subset_pairwiseConsistentClosure_of_isPairwiseConsistent (hSub : ∀ i, S' i ⊆ S i)
@@ -536,12 +572,14 @@ theorem subset_pairwiseConsistentClosure_of_isPairwiseConsistent (hSub : ∀ i, 
     (∑ k, (S k).card)
   have hMono := iterate_pairwiseConsistentStep_mono (R := R) hSub (∑ k, (S k).card) i
   rwa [hFix] at hMono
+
 /-- Coordinatewise monotonicity of `pairwiseConsistentClosure`. -/
 theorem pairwiseConsistentClosure_mono (h : ∀ i, S₁ i ⊆ S₂ i) (i : ι) :
     pairwiseConsistentClosure R S₁ i ⊆ pairwiseConsistentClosure R S₂ i :=
   subset_pairwiseConsistentClosure_of_isPairwiseConsistent
     (fun k ↦ (pairwiseConsistentClosure_subset R S₁ k).trans (h k))
     (isPairwiseConsistent_pairwiseConsistentClosure R S₁) i
+
 /-- Every pairwise-consistent family equals its own `pairwiseConsistentClosure`. -/
 theorem pairwiseConsistentClosure_eq_self_of_isPairwiseConsistent
     (hCons : IsPairwiseConsistent R S) : pairwiseConsistentClosure R S = S := by
@@ -549,12 +587,14 @@ theorem pairwiseConsistentClosure_eq_self_of_isPairwiseConsistent
   exact Finset.Subset.antisymm (pairwiseConsistentClosure_subset R S i)
     (subset_pairwiseConsistentClosure_of_isPairwiseConsistent
       (fun _ ↦ Finset.Subset.refl _) hCons i)
+
 /-- Idempotence of `pairwiseConsistentClosure`. -/
 @[simp, grind =] theorem pairwiseConsistentClosure_idem (R : ι → Finset C)
     (U : ι → Finset (Finset C)) :
     pairwiseConsistentClosure R (pairwiseConsistentClosure R U) = pairwiseConsistentClosure R U :=
   pairwiseConsistentClosure_eq_self_of_isPairwiseConsistent
     (isPairwiseConsistent_pairwiseConsistentClosure R U)
+
 /-- Membership in `pairwiseConsistentClosure R S i` holds if and only if `T` belongs to some
 pairwise-consistent subfamily `S'` of `S`. -/
 theorem mem_pairwiseConsistentClosure_iff_exists_isPairwiseConsistent {i : ι} :
@@ -574,13 +614,17 @@ on candidate sets `S`. -/
 noncomputable def posSupport {ι α : Type*} (S : ι → Finset α) (lam : ι → α → ℝ) (i : ι) :
     Finset α :=
   @Finset.filter α (fun T ↦ 0 < lam i T) (Classical.decPred _) (S i)
+
 lemma posSupport_def {ι α : Type*} (S : ι → Finset α) (lam : ι → α → ℝ) (i : ι) :
     posSupport S lam i = @Finset.filter α (fun T ↦ 0 < lam i T) (Classical.decPred _) (S i) := rfl
+
 @[simp, grind =] lemma mem_posSupport_iff {ι α : Type*} {S : ι → Finset α} {lam : ι → α → ℝ}
     {i : ι} {T : α} : T ∈ posSupport S lam i ↔ T ∈ S i ∧ 0 < lam i T := by simp [posSupport_def]
+
 /-- `posSupport S lam i` is a subset of `S i`. -/
 theorem posSupport_subset {ι α : Type*} (S : ι → Finset α) (lam : ι → α → ℝ) (i : ι) :
     posSupport S lam i ⊆ S i := fun _ hT ↦ (mem_posSupport_iff.mp hT).1
+
 /-- Zero weights have empty positive support. -/
 @[simp] theorem posSupport_zero {ι α : Type*} (S : ι → Finset α) (i : ι) :
     posSupport S (fun _ _ ↦ 0) i = ∅ := by ext T; simp
@@ -635,11 +679,13 @@ noncomputable def survivingPatterns (R : ι → Finset C) (S : ι → Finset (Fi
     (isDead : ι → Finset C → Prop) : ι → Finset (Finset C) :=
   pairwiseConsistentClosure R fun i ↦
     @Finset.filter (Finset C) (fun T ↦ ¬ isDead i T) (Classical.decPred _) (S i)
+
 lemma survivingPatterns_def (R : ι → Finset C) (S : ι → Finset (Finset C))
     (isDead : ι → Finset C → Prop) :
     survivingPatterns R S isDead =
       pairwiseConsistentClosure R (fun i ↦
         @Finset.filter (Finset C) (fun T ↦ ¬ isDead i T) (Classical.decPred _) (S i)) := rfl
+
 lemma survivingPatterns_apply (R : ι → Finset C) (S : ι → Finset (Finset C))
     (isDead : ι → Finset C → Prop) (i : ι) :
     survivingPatterns R S isDead i =
@@ -672,15 +718,18 @@ theorem survivingPatterns_subset (R : ι → Finset C) (S : ι → Finset (Finse
     (isDead : ι → Finset C → Prop) (i : ι) : survivingPatterns R S isDead i ⊆ S i :=
   fun _ hT ↦ ((@Finset.mem_filter _ _ (Classical.decPred _) _ _).mp
     (pairwiseConsistentClosure_subset R _ i hT)).1
+
 /-- `survivingPatterns R S isDead` is pairwise consistent relative to `R`. -/
 theorem isPairwiseConsistent_survivingPatterns (R : ι → Finset C) (S : ι → Finset (Finset C))
     (isDead : ι → Finset C → Prop) : IsPairwiseConsistent R (survivingPatterns R S isDead) :=
   isPairwiseConsistent_pairwiseConsistentClosure R _
+
 /-- `survivingPatterns` is invariant under one step of pairwise consistency filtering. -/
 @[simp] theorem pairwiseConsistentStep_survivingPatterns (R : ι → Finset C)
     (S : ι → Finset (Finset C)) (isDead : ι → Finset C → Prop) :
     pairwiseConsistentStep R (survivingPatterns R S isDead) = survivingPatterns R S isDead :=
   pairwiseConsistentStep_pairwiseConsistentClosure R _
+
 /-- `survivingPatterns` is invariant under `pairwiseConsistentClosure`. -/
 @[simp] theorem pairwiseConsistentClosure_survivingPatterns (R : ι → Finset C)
     (S : ι → Finset (Finset C)) (isDead : ι → Finset C → Prop) :
@@ -726,6 +775,7 @@ theorem mem_survivingPatterns_isDeadCoord_of_ge {v L objX : ℝ} {rc : ι → Fi
     X ∩ R i ∈ survivingPatterns R S (fun k U ↦ IsDeadCoord v (rc k) L U) i :=
   mem_survivingPatterns_of_global hS
     (fun k hDead ↦ by linarith [hBound k, isDeadCoord_iff.mp hDead]) i
+
 /-- Strict-improvement specialization of `mem_survivingPatterns_isDeadCoord_of_ge`. -/
 theorem mem_survivingPatterns_isDeadCoord_of_lt {v L objX : ℝ} {rc : ι → Finset C → ℝ}
     (hS : ∀ i, X ∩ R i ∈ S i) (hBound : ∀ i, objX ≤ v + rc i (X ∩ R i)) (hL : L < objX) (i : ι) :
@@ -768,14 +818,17 @@ across all `x ∈ Feas`. -/
 theorem le_threshold_of_no_improving_in_reduced (hKeep : ∀ x ∈ Feas, L < E x → x ∈ Reduced)
     (hNoImp : ∀ x ∈ Reduced, E x ≤ L) : ∀ x ∈ Feas, E x ≤ L :=
   le_of_reduced_upperBound hKeep le_rfl hNoImp
+
 /-- If `Reduced = ∅`, then no feasible solution exceeds `L` (`∀ x ∈ Feas, E x ≤ L`). -/
 theorem le_threshold_of_reduced_eq_empty (hKeep : ∀ x ∈ Feas, L < E x → x ∈ Reduced)
     (hEmpty : Reduced = ∅) : ∀ x ∈ Feas, E x ≤ L :=
   le_threshold_of_no_improving_in_reduced hKeep fun _ hx ↦ by simp [hEmpty] at hx
+
 /-- If `∀ x ∈ Reduced, E x ≤ L`, any point `x₀` with `L ≤ E x₀` satisfies `IsMaxOn E Feas x₀`. -/
 theorem isMaxOn_of_no_improving_in_reduced {x₀ : α} (hKeep : ∀ x ∈ Feas, L < E x → x ∈ Reduced)
     (hNoImp : ∀ x ∈ Reduced, E x ≤ L) (hInc : L ≤ E x₀) : IsMaxOn E Feas x₀ :=
   isMaxOn_iff.mpr fun x hx ↦ (le_threshold_of_no_improving_in_reduced hKeep hNoImp x hx).trans hInc
+
 /-- If `∀ x ∈ Reduced, E x ≤ L` and `x₀ ∈ Feas` has `L ≤ E x₀`, then `E x₀ = L` and `x₀`
 maximizes `E` on `Feas`. -/
 theorem eq_and_isMaxOn_of_no_improving_in_reduced {x₀ : α}
@@ -783,10 +836,12 @@ theorem eq_and_isMaxOn_of_no_improving_in_reduced {x₀ : α}
     (hx₀ : x₀ ∈ Feas) (hInc : L ≤ E x₀) : E x₀ = L ∧ IsMaxOn E Feas x₀ :=
   ⟨le_antisymm (le_threshold_of_no_improving_in_reduced hKeep hNoImp x₀ hx₀) hInc,
     isMaxOn_of_no_improving_in_reduced hKeep hNoImp hInc⟩
+
 /-- If `Reduced = ∅`, any point `x₀` with `L ≤ E x₀` satisfies `IsMaxOn E Feas x₀`. -/
 theorem isMaxOn_of_reduced_eq_empty {x₀ : α} (hKeep : ∀ x ∈ Feas, L < E x → x ∈ Reduced)
     (hEmpty : Reduced = ∅) (hInc : L ≤ E x₀) : IsMaxOn E Feas x₀ :=
   isMaxOn_of_no_improving_in_reduced hKeep (fun _ hx ↦ by simp [hEmpty] at hx) hInc
+
 /-- If `Reduced = ∅` and `x₀ ∈ Feas` has `L ≤ E x₀`, then `E x₀ = L` and `x₀` maximizes `E` on
 `Feas`. -/
 theorem eq_and_isMaxOn_of_reduced_eq_empty {x₀ : α} (hKeep : ∀ x ∈ Feas, L < E x → x ∈ Reduced)

@@ -81,6 +81,7 @@ theorem cstarSeminorm_single_one_le_one (p : CStarSeminorm (MonoidAlgebra ℂ G)
       inv_mul_cancel, mul_one, ← one_def]
     exact p.map_one_le_one
   exact (sq_le_one_iff₀ (p.apply_nonneg _)).mp hsq
+
 /-- Every C⋆-seminorm on `MonoidAlgebra ℂ G` satisfies `p (single g c) ≤ ‖c‖`
 (under `open scoped GroupStarAlgebra`). -/
 theorem cstarSeminorm_single_le (p : CStarSeminorm (MonoidAlgebra ℂ G)) (g : G) (c : ℂ) :
@@ -88,6 +89,7 @@ theorem cstarSeminorm_single_le (p : CStarSeminorm (MonoidAlgebra ℂ G)) (g : G
   have hsmul : single g c = c • single g (1 : ℂ) := by rw [smul_single, smul_eq_mul, mul_one]
   rw [hsmul, p.map_smul_eq_mul]
   exact mul_le_of_le_one_right (norm_nonneg c) (cstarSeminorm_single_one_le_one p g)
+
 private lemma cstarSeminorm_sum_le (p : CStarSeminorm (MonoidAlgebra ℂ G)) {ι : Type*}
     (s : Finset ι) (f : ι → MonoidAlgebra ℂ G) :
     p (∑ i ∈ s, f i) ≤ ∑ i ∈ s, p (f i) := by
@@ -97,6 +99,7 @@ private lemma cstarSeminorm_sum_le (p : CStarSeminorm (MonoidAlgebra ℂ G)) {ι
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact (p.map_add_le_add _ _).trans (add_le_add_right ih _)
+
 /-- **ℓ¹-domination of C⋆-seminorms on `ℂ[G]`**: every C⋆-seminorm `p` on `MonoidAlgebra ℂ G`
 satisfies `p a ≤ ∑ g ∈ a.coeff.support, ‖a.coeff g‖` (under `open scoped GroupStarAlgebra`). -/
 theorem cstarSeminorm_le_l1 (p : CStarSeminorm (MonoidAlgebra ℂ G)) (a : MonoidAlgebra ℂ G) :
@@ -105,6 +108,7 @@ theorem cstarSeminorm_le_l1 (p : CStarSeminorm (MonoidAlgebra ℂ G)) (a : Monoi
   rw [Finsupp.sum]
   exact (cstarSeminorm_sum_le p _ _).trans
     (Finset.sum_le_sum fun g _ ↦ cstarSeminorm_single_le p g (a.coeff g))
+
 /-- `MonoidAlgebra ℂ G` is C⋆-bounded for every group `G`.
 Enable with `open scoped GroupStarAlgebra`. -/
 theorem instIsCStarBounded : StarAlgebra.IsCStarBounded (MonoidAlgebra ℂ G) :=
@@ -124,26 +128,32 @@ open scoped GroupStarAlgebra
 universal enveloping C⋆-algebra of the complex group ⋆-algebra `MonoidAlgebra ℂ G`. -/
 def FullGroupCStar (G : Type u) [Group G] : Type u :=
   StarAlgebra.EnvelopingCStarAlgebra (MonoidAlgebra ℂ G)
+
 /-- Canonical unital C⋆-algebra structure on `FullGroupCStar G`. -/
 instance instCStarAlgebraFullGroupCStar (G : Type u) [Group G] :
     CStarAlgebra (FullGroupCStar G) :=
   inferInstanceAs <| CStarAlgebra (StarAlgebra.EnvelopingCStarAlgebra (MonoidAlgebra ℂ G))
+
 /-- Canonical spectral partial order on `FullGroupCStar G`. -/
 instance instPartialOrderFullGroupCStar (G : Type u) [Group G] :
     PartialOrder (FullGroupCStar G) :=
   CStarAlgebra.spectralOrder (FullGroupCStar G)
+
 /-- Canonical `StarOrderedRing` structure on `FullGroupCStar G`. -/
 instance instStarOrderedRingFullGroupCStar (G : Type u) [Group G] :
     StarOrderedRing (FullGroupCStar G) :=
   CStarAlgebra.spectralOrderedRing (FullGroupCStar G)
+
 /-- Canonical unital complex ⋆-algebra homomorphism `ℂ[G] →⋆ₐ[ℂ] C*[G]` into the full group
 C⋆-algebra (under `open scoped GroupStarAlgebra`). -/
 def toFullGroupCStar (G : Type u) [Group G] : MonoidAlgebra ℂ G →⋆ₐ[ℂ] FullGroupCStar G :=
   StarAlgebra.toEnveloping (MonoidAlgebra ℂ G)
+
 /-- Definitional identification of `toFullGroupCStar G` with
 `StarAlgebra.toEnveloping (MonoidAlgebra ℂ G)`. -/
 theorem toFullGroupCStar_def (G : Type u) [Group G] :
     toFullGroupCStar G = StarAlgebra.toEnveloping (MonoidAlgebra ℂ G) := rfl
+
 /-- The canonical image of `MonoidAlgebra ℂ G` is dense in `FullGroupCStar G`. -/
 theorem denseRange_toFullGroupCStar (G : Type u) [Group G] :
     DenseRange (toFullGroupCStar G) :=
@@ -154,11 +164,13 @@ C⋆-seminorm of `MonoidAlgebra ℂ G`. -/
 @[simp, grind =] theorem norm_toFullGroupCStar (a : MonoidAlgebra ℂ G) :
     ‖toFullGroupCStar G a‖ = StarAlgebra.envelopingSeminorm (MonoidAlgebra ℂ G) a :=
   StarAlgebra.norm_toEnveloping a
+
 /-- An element of `MonoidAlgebra ℂ G` vanishes in `FullGroupCStar G` iff its enveloping
 C⋆-seminorm is zero. -/
 @[simp, grind =] theorem toFullGroupCStar_eq_zero_iff {a : MonoidAlgebra ℂ G} :
     toFullGroupCStar G a = 0 ↔ StarAlgebra.envelopingSeminorm (MonoidAlgebra ℂ G) a = 0 :=
   StarAlgebra.toEnveloping_eq_zero_iff
+
 /-- Unital ⋆-homomorphisms out of `FullGroupCStar G` into a C⋆-algebra are determined on
 `MonoidAlgebra ℂ G`. -/
 @[ext] theorem fullGroupCStar_hom_ext {B : Type*} [CStarAlgebra B]
@@ -173,16 +185,19 @@ open scoped GroupStarAlgebra
 to its generating unitary in `FullGroupCStar G`. -/
 def fullGroupCStarGen (G : Type u) [Group G] : G →* unitary (FullGroupCStar G) :=
   (MonoidAlgebra.liftUnitary ℂ).symm (toFullGroupCStar G)
+
 private instance instStarModuleRealFullGroupCStar (G : Type u) [Group G] :
     StarModule ℝ (FullGroupCStar G) where
   star_smul r x := by
     rw [← Complex.coe_smul, star_smul, Complex.star_def, Complex.conj_ofReal,
       Complex.coe_smul, star_trivial r]
+
 /-- Canonical unital real ⋆-algebra homomorphism `ℝ[G] →⋆ₐ[ℝ] C*[G]` sending each basis element
 `single g r` to `(r : ℂ) • (fullGroupCStarGen G g : FullGroupCStar G)`
 (under `open scoped GroupStarAlgebra`). -/
 def realToFullGroupCStar (G : Type u) [Group G] : MonoidAlgebra ℝ G →⋆ₐ[ℝ] FullGroupCStar G :=
   MonoidAlgebra.liftUnitary ℝ (fullGroupCStarGen G)
+
 /-- Definitional formula unfolding `realToFullGroupCStar G`. -/
 theorem realToFullGroupCStar_def (G : Type u) [Group G] :
     realToFullGroupCStar G = MonoidAlgebra.liftUnitary ℝ (fullGroupCStarGen G) := rfl
@@ -192,16 +207,19 @@ variable {G : Type u} [Group G]
 theorem fullGroupCStarGen_coe_eq (g : G) :
     (fullGroupCStarGen G g : FullGroupCStar G) = toFullGroupCStar G (MonoidAlgebra.single g 1) :=
   MonoidAlgebra.coe_liftUnitary_symm_apply ℂ (toFullGroupCStar G) g
+
 /-- The involution of a generating unitary in `FullGroupCStar G` is the generator of the inverse. -/
 @[simp, grind =] theorem star_fullGroupCStarGen (g : G) :
     star (fullGroupCStarGen G g : FullGroupCStar G) = (fullGroupCStarGen G g⁻¹ : _) := by
   rw [fullGroupCStarGen_coe_eq, fullGroupCStarGen_coe_eq, ← map_star,
     MonoidAlgebra.star_single_of_group, star_one]
+
 /-- `toFullGroupCStar G` sends a basis monomial `single g c` to `c • fullGroupCStarGen G g`. -/
 theorem toFullGroupCStar_single (g : G) (c : ℂ) :
     toFullGroupCStar G (MonoidAlgebra.single g c) = c • (fullGroupCStarGen G g : _) := by
   rw [show MonoidAlgebra.single g c = c • MonoidAlgebra.single g (1 : ℂ) by
     rw [MonoidAlgebra.smul_single, smul_eq_mul, mul_one], map_smul, fullGroupCStarGen_coe_eq]
+
 /-- Unital ⋆-homomorphisms out of `FullGroupCStar G` into a C⋆-algebra are determined on the
 generating unitaries `fullGroupCStarGen G g`. -/
 theorem fullGroupCStar_hom_ext_gen {B : Type*} [CStarAlgebra B]
@@ -213,10 +231,12 @@ theorem fullGroupCStar_hom_ext_gen {B : Type*} [CStarAlgebra B]
   | add _ _ hx hy =>
     simp only [StarAlgHom.comp_apply] at hx hy ⊢; rw [map_add, map_add, map_add, hx, hy]
   | single g c => simp [toFullGroupCStar_single, h g]
+
 /-- `realToFullGroupCStar G` sends `single g r` to `(r : ℂ) • (fullGroupCStarGen G g)`. -/
 theorem realToFullGroupCStar_single (g : G) (r : ℝ) :
     realToFullGroupCStar G (MonoidAlgebra.single g r) = (r : ℂ) • (fullGroupCStarGen G g : _) := by
   rw [realToFullGroupCStar_def, MonoidAlgebra.liftUnitary_apply_single, Complex.coe_smul]
+
 /-- Relating `realToFullGroupCStar G` to `toFullGroupCStar G` via scalar extension `ℝ → ℂ`. -/
 theorem realToFullGroupCStar_eq_toFullGroupCStar (a : MonoidAlgebra ℝ G) :
     realToFullGroupCStar G a =
@@ -240,21 +260,25 @@ into any unital C⋆-algebra `B` correspond bijectively to unital ⋆-homomorphi
 def fullGroupCStarLiftUnitary {B : Type*} [CStarAlgebra B] :
     (G →* unitary B) ≃ (FullGroupCStar G →⋆ₐ[ℂ] B) :=
   (MonoidAlgebra.liftUnitary ℂ).trans StarAlgebra.envelopingLiftEquiv.symm
+
 /-- Definitional formula for `fullGroupCStarLiftUnitary`. -/
 theorem fullGroupCStarLiftUnitary_def {B : Type*} [CStarAlgebra B] (ρ : G →* unitary B) :
     fullGroupCStarLiftUnitary ρ =
       StarAlgebra.envelopingLiftEquiv.symm (MonoidAlgebra.liftUnitary ℂ ρ) := rfl
+
 /-- `fullGroupCStarLiftUnitary ρ` agrees with `MonoidAlgebra.liftUnitary ℂ ρ` on `ℂ[G]`. -/
 theorem fullGroupCStarLiftUnitary_apply_toFullGroupCStar {B : Type*} [CStarAlgebra B]
     (ρ : G →* unitary B) (a : MonoidAlgebra ℂ G) :
     fullGroupCStarLiftUnitary ρ (toFullGroupCStar G a) = MonoidAlgebra.liftUnitary ℂ ρ a :=
   StarAlgebra.envelopingLiftEquiv_symm_apply (MonoidAlgebra.liftUnitary ℂ ρ) a
+
 /-- `fullGroupCStarLiftUnitary ρ` sends each generating unitary `fullGroupCStarGen G g` to `ρ g`. -/
 @[simp, grind =] theorem fullGroupCStarLiftUnitary_apply_gen {B : Type*} [CStarAlgebra B]
     (ρ : G →* unitary B) (g : G) :
     fullGroupCStarLiftUnitary ρ (fullGroupCStarGen G g) = (ρ g : B) := by
   rw [fullGroupCStarGen_coe_eq, fullGroupCStarLiftUnitary_apply_toFullGroupCStar,
     MonoidAlgebra.liftUnitary_apply_single, one_smul]
+
 /-- `(fullGroupCStarLiftUnitary).symm Φ` evaluates at `g : G` to `Φ (fullGroupCStarGen G g)`. -/
 @[simp, grind =] theorem fullGroupCStarLiftUnitary_symm_apply {B : Type*} [CStarAlgebra B]
     (Φ : FullGroupCStar G →⋆ₐ[ℂ] B) (g : G) :
@@ -273,21 +297,25 @@ def fullGroupCStarRep (π : ContRepresentation ℂ G H) (hπ : π.IsUnitary) :
     { toFun := fun g ↦ ⟨π g, hπ.mem_unitary g⟩
       map_one' := Subtype.ext (map_one π)
       map_mul' := fun g k ↦ Subtype.ext (map_mul π g k) }
+
 /-- Definitional formula unfolding `fullGroupCStarRep π hπ`. -/
 theorem fullGroupCStarRep_def (π : ContRepresentation ℂ G H) (hπ : π.IsUnitary) :
     fullGroupCStarRep π hπ = fullGroupCStarLiftUnitary
       { toFun := fun g ↦ ⟨π g, hπ.mem_unitary g⟩
         map_one' := Subtype.ext (map_one π)
         map_mul' := fun g k ↦ Subtype.ext (map_mul π g k) } := rfl
+
 /-- `fullGroupCStarRep π hπ` evaluates on `fullGroupCStarGen G g` to `π g`. -/
 @[simp, grind =] theorem fullGroupCStarRep_gen (π : ContRepresentation ℂ G H) (hπ : π.IsUnitary)
     (g : G) : fullGroupCStarRep π hπ (fullGroupCStarGen G g) = π g :=
   fullGroupCStarLiftUnitary_apply_gen _ g
+
 /-- `fullGroupCStarRep π hπ` evaluates on `toFullGroupCStar G (single g c)` to `c • π g`. -/
 @[simp, grind =] theorem fullGroupCStarRep_toFullGroupCStar_single
     (π : ContRepresentation ℂ G H) (hπ : π.IsUnitary) (g : G) (c : ℂ) :
     fullGroupCStarRep π hπ (toFullGroupCStar G (MonoidAlgebra.single g c)) = c • π g := by
   rw [toFullGroupCStar_single, map_smul, fullGroupCStarRep_gen]
+
 /-- `fullGroupCStarRep π hπ` evaluates on `realToFullGroupCStar G (single g r)` to
 `(r : ℂ) • π g`. -/
 @[simp, grind =] theorem fullGroupCStarRep_realToFullGroupCStar_single
@@ -295,12 +323,14 @@ theorem fullGroupCStarRep_def (π : ContRepresentation ℂ G H) (hπ : π.IsUnit
     fullGroupCStarRep π hπ (realToFullGroupCStar G (MonoidAlgebra.single g r)) =
       (r : ℂ) • π g := by
   rw [realToFullGroupCStar_single, map_smul, fullGroupCStarRep_gen]
+
 private def unitaryRepOfStarAlgHom (Φ : FullGroupCStar G →⋆ₐ[ℂ] (H →L[ℂ] H)) :
     ContRepresentation ℂ G H :=
   ContRepresentation.ofMonoidHom
     { toFun := fun g ↦ Φ (fullGroupCStarGen G g)
       map_one' := by simp
       map_mul' := fun g k ↦ by simp }
+
 private lemma unitaryRepOfStarAlgHom_isUnitary (Φ : FullGroupCStar G →⋆ₐ[ℂ] (H →L[ℂ] H)) :
     (unitaryRepOfStarAlgHom Φ).IsUnitary :=
   (ContRepresentation.isUnitary_iff_mem_unitary _).mpr fun g ↦
@@ -311,6 +341,7 @@ private lemma unitaryRepOfStarAlgHom_isUnitary (Φ : FullGroupCStar G →⋆ₐ[
        by change Φ (fullGroupCStarGen G g) * star (Φ (fullGroupCStarGen G g)) = 1
           rw [← map_star, ← map_mul, Unitary.mul_star_self_of_mem (fullGroupCStarGen G g).2,
             map_one]⟩
+
 private lemma fullGroupCStarRep_unitaryRepOfStarAlgHom (Φ : FullGroupCStar G →⋆ₐ[ℂ] (H →L[ℂ] H)) :
     fullGroupCStarRep (unitaryRepOfStarAlgHom Φ) (unitaryRepOfStarAlgHom_isUnitary Φ) = Φ :=
   fullGroupCStar_hom_ext_gen fun g ↦ fullGroupCStarRep_gen _ _ g
@@ -326,14 +357,17 @@ to a group homomorphism `f : G →* K`. -/
 def map {G : Type u} {K : Type v} [Group G] [Group K] (f : G →* K) :
     FullGroupCStar G →⋆ₐ[ℂ] FullGroupCStar K :=
   fullGroupCStarLiftUnitary ((fullGroupCStarGen K).comp f)
+
 /-- Definitional formula unfolding `FullGroupCStar.map f`. -/
 theorem map_def {G : Type u} {K : Type v} [Group G] [Group K] (f : G →* K) :
     map f = fullGroupCStarLiftUnitary ((fullGroupCStarGen K).comp f) := rfl
+
 /-- `FullGroupCStar.map f` sends `fullGroupCStarGen G g` to `fullGroupCStarGen K (f g)`. -/
 @[simp, grind =] theorem map_gen {G : Type u} {K : Type v} [Group G] [Group K]
     (f : G →* K) (g : G) :
     map f (fullGroupCStarGen G g) = (fullGroupCStarGen K (f g) : FullGroupCStar K) :=
   fullGroupCStarLiftUnitary_apply_gen _ g
+
 /-- `FullGroupCStar.map f` intertwines `toFullGroupCStar` with `MonoidAlgebra.mapDomainAlgHom`. -/
 @[simp, grind =] theorem map_toFullGroupCStar {G : Type u} {K : Type v} [Group G] [Group K]
     (f : G →* K) (a : MonoidAlgebra ℂ G) :
@@ -344,6 +378,7 @@ theorem map_def {G : Type u} {K : Type v} [Group G] [Group K] (f : G →* K) :
   | single g c =>
     rw [toFullGroupCStar_single, map_smul, map_gen, MonoidAlgebra.mapDomainAlgHom_apply,
       MonoidAlgebra.mapDomain_single, toFullGroupCStar_single]
+
 /-- `FullGroupCStar.map f` intertwines `realToFullGroupCStar` with
 `MonoidAlgebra.mapDomainAlgHom`. -/
 @[simp, grind =] theorem map_realToFullGroupCStar {G : Type u} {K : Type v} [Group G] [Group K]
@@ -356,10 +391,12 @@ theorem map_def {G : Type u} {K : Type v} [Group G] [Group K] (f : G →* K) :
   | single g r =>
     rw [realToFullGroupCStar_single, map_smul, map_gen, MonoidAlgebra.mapDomainAlgHom_apply,
       MonoidAlgebra.mapDomain_single, realToFullGroupCStar_single]
+
 /-- `FullGroupCStar.map` preserves the identity homomorphism. -/
 @[simp] theorem map_id (G : Type u) [Group G] :
     map (MonoidHom.id G) = StarAlgHom.id ℂ (FullGroupCStar G) :=
   fullGroupCStar_hom_ext_gen fun g ↦ by simp
+
 /-- `FullGroupCStar.map` preserves composition of group homomorphisms. -/
 @[simp] theorem map_comp {G : Type u} {K : Type v} {L : Type w} [Group G] [Group K] [Group L]
     (g : K →* L) (f : G →* K) :
@@ -388,6 +425,7 @@ private lemma clm_nonneg_iff_forall_inner_nonneg {H : Type*} [NormedAddCommGroup
   · intro him
     have him0 : (⟪T v, v⟫_ℂ).im = 0 := neg_eq_zero.mp him.symm
     exact Complex.ext rfl (by simp [him0])
+
 /-- **Order reflection along injective ⋆-homomorphisms**: if `Φ : FullGroupCStar G →⋆ₐ[ℂ] B` is
 injective into a star-ordered C⋆-algebra `B`, then `0 ≤ a ↔ 0 ≤ Φ a`. -/
 theorem nonneg_iff_map_nonneg_of_injective {G : Type u} [Group G] {B : Type*} [CStarAlgebra B]
@@ -395,6 +433,7 @@ theorem nonneg_iff_map_nonneg_of_injective {G : Type u} [Group G] {B : Type*} [C
     (hΦ : Function.Injective Φ) (a : FullGroupCStar G) :
     0 ≤ a ↔ 0 ≤ Φ a := by
   simpa only [map_zero] using (NonUnitalStarAlgHom.map_le_map_iff Φ hΦ (x := 0) (y := a)).symm
+
 /-- **Positivity via all unitary representations**: an element `a : FullGroupCStar G` is
 nonnegative iff `fullGroupCStarRep π hπ a ≥ 0` for every unitary representation `π` of `G` on a
 complex Hilbert space in universe `u`. -/
@@ -409,6 +448,7 @@ theorem nonneg_iff_forall_unitary_rep {G : Type u} [Group G] (a : FullGroupCStar
     rw [fullGroupCStarRep_unitaryRepOfStarAlgHom] at hnonneg
     exact (nonneg_iff_map_nonneg_of_injective
       (StarAlgebra.injective_universalGNSRepresentation (FullGroupCStar G)) a).mpr hnonneg
+
 /-- **Inner-product positivity characterization**: an element `a : FullGroupCStar G` is nonnegative
 iff `0 ≤ ⟪v, fullGroupCStarRep π hπ a v⟫_ℂ` for every unitary representation `π` of `G` on a
 complex Hilbert space `H : Type u` and every `v : H`. -/
@@ -420,6 +460,7 @@ theorem nonneg_iff_forall_unitary_rep_inner {G : Type u} [Group G] (a : FullGrou
   refine forall_congr' fun H ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦
     forall_congr' fun π ↦ forall_congr' fun hπ ↦ ?_
   exact clm_nonneg_iff_forall_inner_nonneg (fullGroupCStarRep π hπ a)
+
 /-- The integrated representation of a Hilbert direct sum acts coordinatewise on `lp H 2`. -/
 theorem fullGroupCStarRep_hilbertSum_apply {G : Type u} [Group G] {ι : Type*}
     {H : ι → Type*} [∀ i, NormedAddCommGroup (H i)] [∀ i, InnerProductSpace ℂ (H i)]
@@ -450,6 +491,7 @@ theorem fullGroupCStarRep_hilbertSum_apply {G : Type u} [Group G] {ι : Type*}
     fullGroupCStar_hom_ext_gen fun g ↦ by ext y j; simp [Φ]
   rw [hEq]
   rfl
+
 private lemma mapCLM_nonneg_iff {ι : Type*} {H : ι → Type*} [∀ i, NormedAddCommGroup (H i)]
     [∀ i, InnerProductSpace ℂ (H i)]
     (T : ∀ i, H i →L[ℂ] H i) {K : ℝ} (hK : 0 ≤ K) (hTK : ∀ i, ‖T i‖ ≤ K) :
@@ -469,6 +511,7 @@ private lemma mapCLM_nonneg_iff {ι : Type*} {H : ι → Type*} [∀ i, NormedAd
     rw [Complex.nonneg_iff, Complex.re_tsum hsum, Complex.im_tsum hsum]
     refine ⟨tsum_nonneg fun i ↦ (Complex.nonneg_iff.mp (hterm i)).1, ?_⟩
     rw [tsum_congr fun i ↦ (Complex.nonneg_iff.mp (hterm i)).2.symm, tsum_zero]
+
 /-- **Positivity via a faithful family of unitary representations**: if the Hilbert direct sum of a
 family `(π i)` of unitary representations is injective on `FullGroupCStar G`, then an element `a`
 is nonnegative iff `0 ≤ fullGroupCStarRep (π i) (hπ i) a` for every `i`. -/
@@ -504,17 +547,20 @@ def fullGroupCStarToReduced : FullGroupCStar G →⋆ₐ[ℂ] PaperLib.ReducedGr
     { toFun := fun g ↦ ⟨PaperLib.leftRegular G g, PaperLib.leftRegular_mem_unitary g⟩
       map_one' := Subtype.ext (PaperLib.leftRegular_one G)
       map_mul' := fun g k ↦ Subtype.ext (PaperLib.leftRegular_mul g k) }
+
 /-- Definitional formula unfolding `fullGroupCStarToReduced G`. -/
 theorem fullGroupCStarToReduced_def :
     fullGroupCStarToReduced G = fullGroupCStarLiftUnitary
       { toFun := fun g ↦ ⟨PaperLib.leftRegular G g, PaperLib.leftRegular_mem_unitary g⟩
         map_one' := Subtype.ext (PaperLib.leftRegular_one G)
         map_mul' := fun g k ↦ Subtype.ext (PaperLib.leftRegular_mul g k) } := rfl
+
 variable {G} in
 /-- `fullGroupCStarToReduced G` sends `fullGroupCStarGen G g` to `PaperLib.leftRegular G g`. -/
 @[simp, grind =] theorem fullGroupCStarToReduced_gen (g : G) :
     fullGroupCStarToReduced G (fullGroupCStarGen G g) = PaperLib.leftRegular G g :=
   fullGroupCStarLiftUnitary_apply_gen _ g
+
 variable {G} in
 /-- `fullGroupCStarToReduced G` intertwines `toFullGroupCStar G` with
 `PaperLib.groupAlgebraToReducedGroupCStar G`. -/
@@ -527,11 +573,13 @@ variable {G} in
   | single g c =>
     rw [toFullGroupCStar_single, map_smul, fullGroupCStarToReduced_gen,
       PaperLib.groupAlgebraToReducedGroupCStar_single]
+
 /-- The canonical complex group-algebra embedding `toFullGroupCStar G` is injective. -/
 theorem injective_toFullGroupCStar : Function.Injective (toFullGroupCStar G) := fun _ _ hab ↦
   PaperLib.groupAlgebraToReducedGroupCStar_injective G (by
     rw [← fullGroupCStarToReduced_toFullGroupCStar, ← fullGroupCStarToReduced_toFullGroupCStar,
       hab])
+
 /-- The canonical real group-algebra embedding `realToFullGroupCStar G` is injective. -/
 theorem injective_realToFullGroupCStar : Function.Injective (realToFullGroupCStar G) := by
   intro a b hab
@@ -542,6 +590,7 @@ theorem injective_realToFullGroupCStar : Function.Injective (realToFullGroupCSta
         hab])
   ext g
   simpa [MonoidAlgebra.coeff_mapAlgHom] using congrArg (fun x : MonoidAlgebra ℂ G ↦ x.coeff g) h1
+
 /-- The generating unitary homomorphism `fullGroupCStarGen G` is injective. -/
 theorem injective_fullGroupCStarGen : Function.Injective (fullGroupCStarGen G) := by
   intro g k hgk
@@ -549,11 +598,13 @@ theorem injective_fullGroupCStarGen : Function.Injective (fullGroupCStarGen G) :
   have hred := congrArg (fun x : unitary (FullGroupCStar G) ↦
     (fullGroupCStarToReduced G x : lp (fun _ : G ↦ ℂ) 2 →L[ℂ] lp (fun _ : G ↦ ℂ) 2)) hgk
   simpa using hred
+
 /-- `FullGroupCStar G` is nontrivial for every group `G`. -/
 instance instNontrivialFullGroupCStar : Nontrivial (FullGroupCStar G) := by
   refine ⟨⟨1, 0, fun h ↦ ?_⟩⟩
   have h1 := congrArg (fun x ↦ PaperLib.canonicalGroupTrace G (fullGroupCStarToReduced G x)) h
   simp at h1
+
 /-- **Surjectivity of the reduced quotient**: `fullGroupCStarToReduced G` is surjective onto
 `PaperLib.ReducedGroupCStar G` for every discrete group `G`. -/
 theorem surjective_fullGroupCStarToReduced : Function.Surjective (fullGroupCStarToReduced G) := by
@@ -584,6 +635,7 @@ private lemma foelner_filter_card_eq {G : Type u} [Group G] [DecidableEq G]
     rw [Finset.mem_inter, Finset.mem_smul_finset] at hx
     obtain ⟨hxF, g, hgF, rfl⟩ := hx
     exact ⟨g, Finset.mem_filter.mpr ⟨hgF, hxF⟩, rfl⟩
+
 private lemma one_sub_card_inter_div_le {G : Type u} [Group G] [DecidableEq G]
     (F : Finset G) (hF : F.Nonempty) (h : G) :
     0 ≤ 1 - ((F ∩ h • F).card : ℝ) / (F.card : ℝ) ∧
@@ -601,6 +653,7 @@ private lemma one_sub_card_inter_div_le {G : Type u} [Group G] [DecidableEq G]
   rw [heq]
   exact ⟨div_nonneg (Nat.cast_nonneg _) hFpos.le,
     div_le_div_of_nonneg_right (Nat.cast_le.mpr hsub) hFpos.le⟩
+
 private lemma foelner_vectors_inner_sum {G : Type u} [Group G] [DecidableEq G] {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (π : ContRepresentation ℂ G H) (hπ : π.IsUnitary) (ξ : H) (F : Finset G) :
@@ -666,6 +719,7 @@ private lemma foelner_vectors_inner_sum {G : Type u} [Group G] [DecidableEq G] {
   rw [Finset.sum_congr rfl hparseval, Finset.sum_const, nsmul_eq_mul, foelner_filter_card_eq,
     ← mul_assoc]
   congr 1; rw [← Complex.ofReal_natCast, ← Complex.ofReal_mul, div_eq_mul_inv]
+
 private lemma norm_rep_toFullGroupCStar_le_reduced_of_amenable {G : Type u} [Group G]
     [TopologicalSpace G] [DiscreteTopology G] [TauCeti.Amenable G] {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -794,24 +848,29 @@ theorem isometry_fullGroupCStarToReduced : Isometry (fullGroupCStarToReduced G) 
   have hcl : IsClosed {y : FullGroupCStar G | ‖fullGroupCStarToReduced G y‖ = ‖y‖} :=
     isClosed_eq ((map_continuous (fullGroupCStarToReduced G)).norm) continuous_norm
   exact (denseRange_toFullGroupCStar G).induction_on x hcl hdense
+
 /-- For every amenable discrete group `G`, `fullGroupCStarToReduced G` is injective. -/
 theorem injective_fullGroupCStarToReduced : Function.Injective (fullGroupCStarToReduced G) :=
   (isometry_fullGroupCStarToReduced G).injective
+
 /-- **Amenability C⋆-isomorphism $C^*[G] \simeq C^*_r(G)$**: for every amenable discrete group `G`,
 the canonical surjection `fullGroupCStarToReduced G` is a unital ⋆-algebra isomorphism. -/
 def fullGroupCStarEquivReduced : FullGroupCStar G ≃⋆ₐ[ℂ] PaperLib.ReducedGroupCStar G :=
   StarAlgEquiv.ofBijective (fullGroupCStarToReduced G)
     ⟨injective_fullGroupCStarToReduced G, surjective_fullGroupCStarToReduced G⟩
+
 /-- Canonical faithful tracial state on `FullGroupCStar G` for an amenable discrete group `G`,
 obtained by pulling back `PaperLib.canonicalGroupTrace G` along `fullGroupCStarEquivReduced G`. -/
 def amenableCanonicalTrace : FullGroupCStar G →L[ℂ] ℂ :=
   (PaperLib.canonicalGroupTrace G).comp
     ((fullGroupCStarEquivReduced G).toStarAlgHom.toLinearMap.mkContinuous 1 fun x ↦ by
       rw [one_mul]; exact NonUnitalStarAlgHom.norm_apply_le (fullGroupCStarEquivReduced G) x)
+
 /-- Definitional formula unfolding `amenableCanonicalTrace G`. -/
 theorem amenableCanonicalTrace_def :
     (amenableCanonicalTrace G : FullGroupCStar G → ℂ) =
       fun a ↦ PaperLib.canonicalGroupTrace G (fullGroupCStarToReduced G a) := rfl
+
 /-- Normalization of `amenableCanonicalTrace G` at `1`. -/
 @[simp, grind =] theorem amenableCanonicalTrace_one : amenableCanonicalTrace G 1 = 1 := by
   change PaperLib.canonicalGroupTrace G (fullGroupCStarToReduced G 1) = 1
@@ -823,10 +882,12 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [DiscreteTopology G] [TauCe
 /-- Definitional evaluation formula for `fullGroupCStarEquivReduced G`. -/
 @[simp, grind =] theorem fullGroupCStarEquivReduced_apply (a : FullGroupCStar G) :
     fullGroupCStarEquivReduced G a = fullGroupCStarToReduced G a := rfl
+
 /-- `fullGroupCStarEquivReduced G` sends `fullGroupCStarGen G g` to `PaperLib.leftRegular G g`. -/
 @[grind =] theorem fullGroupCStarEquivReduced_gen (g : G) :
     fullGroupCStarEquivReduced G (fullGroupCStarGen G g) = PaperLib.leftRegular G g :=
   fullGroupCStarToReduced_gen g
+
 /-- `(fullGroupCStarEquivReduced G).symm` sends `PaperLib.leftRegular G g` to
 `fullGroupCStarGen G g`. -/
 @[simp, grind =] theorem fullGroupCStarEquivReduced_symm_leftRegular (g : G) :
@@ -837,37 +898,44 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [DiscreteTopology G] [TauCe
       (fullGroupCStarGen G g : FullGroupCStar G) :=
     (fullGroupCStarEquivReduced G).symm_apply_apply _
   rwa [fullGroupCStarEquivReduced_gen] at h
+
 /-- Pointwise evaluation of `amenableCanonicalTrace G`. -/
 @[grind =] theorem amenableCanonicalTrace_apply (a : FullGroupCStar G) :
     amenableCanonicalTrace G a = PaperLib.canonicalGroupTrace G (fullGroupCStarToReduced G a) := rfl
+
 /-- `amenableCanonicalTrace G` vanishes on every nontrivial generator `fullGroupCStarGen G g`. -/
 theorem amenableCanonicalTrace_gen_of_ne {g : G} (hg : g ≠ 1) :
     amenableCanonicalTrace G (fullGroupCStarGen G g) = 0 := by
   rw [amenableCanonicalTrace_apply, fullGroupCStarToReduced_gen,
     PaperLib.canonicalGroupTrace_leftRegular_of_ne hg]
+
 /-- `amenableCanonicalTrace G` extracts the identity coefficient on `MonoidAlgebra ℂ G`. -/
 @[simp, grind =] theorem amenableCanonicalTrace_toFullGroupCStar (a : MonoidAlgebra ℂ G) :
     amenableCanonicalTrace G (toFullGroupCStar G a) = a.coeff 1 := by
   rw [amenableCanonicalTrace_apply, fullGroupCStarToReduced_toFullGroupCStar,
     PaperLib.canonicalGroupTrace_groupAlgebraToReducedGroupCStar]
+
 /-- Traciality of `amenableCanonicalTrace G`: `τ (a * b) = τ (b * a)`. -/
 theorem amenableCanonicalTrace_mul_comm (a b : FullGroupCStar G) :
     amenableCanonicalTrace G (a * b) = amenableCanonicalTrace G (b * a) := by
   rw [amenableCanonicalTrace_apply, amenableCanonicalTrace_apply,
     map_mul (fullGroupCStarToReduced G), map_mul (fullGroupCStarToReduced G)]
   exact PaperLib.canonicalGroupTrace_mul_comm _ _
+
 /-- Nonnegativity of `(amenableCanonicalTrace G (star a * a)).re`. -/
 theorem amenableCanonicalTrace_star_mul_self_nonneg (a : FullGroupCStar G) :
     0 ≤ (amenableCanonicalTrace G (star a * a)).re := by
   rw [amenableCanonicalTrace_apply, map_mul (fullGroupCStarToReduced G),
     map_star (fullGroupCStarToReduced G)]
   exact PaperLib.canonicalGroupTrace_star_mul_self_nonneg _
+
 /-- Vanishing of `(amenableCanonicalTrace G (star a * a)).im`. -/
 theorem amenableCanonicalTrace_star_mul_self_im (a : FullGroupCStar G) :
     (amenableCanonicalTrace G (star a * a)).im = 0 := by
   rw [amenableCanonicalTrace_apply, map_mul (fullGroupCStarToReduced G),
     map_star (fullGroupCStarToReduced G)]
   exact PaperLib.canonicalGroupTrace_star_mul_self_im _
+
 /-- **Faithfulness of `amenableCanonicalTrace G`**: for every amenable discrete group `G`,
 `amenableCanonicalTrace G (star a * a) = 0 ↔ a = 0`. -/
 theorem amenableCanonicalTrace_star_mul_self_eq_zero_iff {a : FullGroupCStar G} :
@@ -890,6 +958,7 @@ theorem fullGroupCStarGen_multiplicative_int_ne_one :
   have h1 : Multiplicative.ofAdd (1 : ℤ) = 1 :=
     injective_fullGroupCStarGen (Multiplicative ℤ) (h.trans (map_one _).symm)
   exact one_ne_zero (congrArg (Multiplicative.toAdd : Multiplicative ℤ → ℤ) h1)
+
 /-- Concrete amenability witness on `Multiplicative ℤ`: `fullGroupCStarEquivReduced` is bijective
 and `amenableCanonicalTrace` separates `1` from the generator `ofAdd 1`. -/
 theorem amenableCanonicalTrace_multiplicative_int_witness :
@@ -901,30 +970,37 @@ theorem amenableCanonicalTrace_multiplicative_int_witness :
     amenableCanonicalTrace_one (Multiplicative ℤ)⟩
   exact amenableCanonicalTrace_gen_of_ne fun h ↦
     one_ne_zero (congrArg (Multiplicative.toAdd : Multiplicative ℤ → ℤ) h)
+
 /-- The self-adjoint generating unitary `u` of the nontrivial element `1 ∈ ZMod 2` in
 `FullGroupCStar (Multiplicative (ZMod 2))`. -/
 def zmodTwoSelfAdjointGen : FullGroupCStar (Multiplicative (ZMod 2)) :=
   (fullGroupCStarGen (Multiplicative (ZMod 2)) (Multiplicative.ofAdd (1 : ZMod 2)) : _)
+
 /-- Definitional formula unfolding `zmodTwoSelfAdjointGen`. -/
 theorem zmodTwoSelfAdjointGen_def :
     zmodTwoSelfAdjointGen =
       (fullGroupCStarGen (Multiplicative (ZMod 2)) (Multiplicative.ofAdd (1 : ZMod 2)) : _) := rfl
+
 /-- The explicit nonzero positive element `1 + u` in `FullGroupCStar (Multiplicative (ZMod 2))`. -/
 def zmodTwoPosElem : FullGroupCStar (Multiplicative (ZMod 2)) :=
   1 + zmodTwoSelfAdjointGen
+
 /-- Definitional formula unfolding `zmodTwoPosElem`. -/
 theorem zmodTwoPosElem_def : zmodTwoPosElem = 1 + zmodTwoSelfAdjointGen := rfl
+
 private lemma zmodTwoSelfAdjointGen_isSelfAdjoint : IsSelfAdjoint zmodTwoSelfAdjointGen := by
   rw [IsSelfAdjoint, zmodTwoSelfAdjointGen_def, star_fullGroupCStarGen]
   have hinv : (Multiplicative.ofAdd (1 : ZMod 2))⁻¹ = Multiplicative.ofAdd (1 : ZMod 2) :=
     Multiplicative.toAdd.injective (by decide)
   rw [hinv]
+
 private lemma zmodTwoSelfAdjointGen_mul_self :
     zmodTwoSelfAdjointGen * zmodTwoSelfAdjointGen = 1 := by
   rw [zmodTwoSelfAdjointGen_def, ← Submonoid.coe_mul, ← map_mul]
   have hsq : Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd (1 : ZMod 2) = 1 :=
     Multiplicative.toAdd.injective (by decide)
   rw [hsq, map_one, OneMemClass.coe_one]
+
 /-- Positive nonzero witness in `FullGroupCStar (Multiplicative (ZMod 2))`:
 `0 ≤ zmodTwoPosElem` and `zmodTwoPosElem ≠ 0`. -/
 theorem zmodTwoPosElem_nonneg_and_ne_zero :
@@ -954,6 +1030,7 @@ theorem zmodTwoPosElem_nonneg_and_ne_zero :
       fullGroupCStarLiftUnitary_apply_gen, map_zero] at hval
     have htwo : (1 : ℂ) + 1 = 0 := by simp [χ₁] at hval
     norm_num at htwo
+
 /-- Non-positive self-adjoint witness in `FullGroupCStar (Multiplicative (ZMod 2))`:
 `zmodTwoSelfAdjointGen` is self-adjoint yet `¬ 0 ≤ zmodTwoSelfAdjointGen`. -/
 theorem zmodTwoSelfAdjointGen_isSelfAdjoint_and_not_nonneg :

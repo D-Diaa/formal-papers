@@ -48,11 +48,13 @@ namespace DiscreteHomotopy
 
 /-- Views an object of `C` as an object of `DiscreteHomotopy C`. -/
 def of {C : Type u} (X : C) : DiscreteHomotopy C := X
+
 /-- Underlying object in `C` of an object of `DiscreteHomotopy C`. -/
 def toBase {C : Type u} (X : DiscreteHomotopy C) : C := X
 
 /-- Applying `toBase` after `of` recovers the original object of `C`. -/
 @[simp, grind =] lemma toBase_of {C : Type u} (X : C) : toBase (of X) = X := rfl
+
 /-- Applying `of` after `toBase` recovers the original object of `DiscreteHomotopy C`. -/
 @[simp, grind =] lemma of_toBase {C : Type u} (X : DiscreteHomotopy C) : of (toBase X) = X := rfl
 
@@ -64,46 +66,58 @@ variable {C : Type u} [Category.{v} C]
 
 /-- `DiscreteHomotopy C` inherits its category structure from `C`. -/
 instance instCategory : Category.{v} (DiscreteHomotopy C) := inferInstanceAs (Category.{v} C)
+
 /-- Views a morphism of `C` as a morphism in `DiscreteHomotopy C`. -/
 def homMk {X Y : C} (f : X ⟶ Y) : of X ⟶ of Y := f
+
 /-- Underlying morphism in `C` of a morphism in `DiscreteHomotopy C`. -/
 def homToBase {X Y : DiscreteHomotopy C} (f : X ⟶ Y) : toBase X ⟶ toBase Y := f
 
 /-- `DiscreteHomotopy C` inherits limits of shape `J` from `C`. -/
 instance instHasLimitsOfShape {J : Type w} [Category.{w'} J] [HasLimitsOfShape J C] :
     HasLimitsOfShape J (DiscreteHomotopy C) := inferInstanceAs (HasLimitsOfShape J C)
+
 /-- `DiscreteHomotopy C` inherits colimits of shape `J` from `C`. -/
 instance instHasColimitsOfShape {J : Type w} [Category.{w'} J] [HasColimitsOfShape J C] :
     HasColimitsOfShape J (DiscreteHomotopy C) := inferInstanceAs (HasColimitsOfShape J C)
+
 /-- `DiscreteHomotopy C` inherits finite limits from `C`. -/
 instance instHasFiniteLimits [HasFiniteLimits C] : HasFiniteLimits (DiscreteHomotopy C) :=
   inferInstanceAs (HasFiniteLimits C)
+
 /-- `DiscreteHomotopy C` inherits finite colimits from `C`. -/
 instance instHasFiniteColimits [HasFiniteColimits C] : HasFiniteColimits (DiscreteHomotopy C) :=
   inferInstanceAs (HasFiniteColimits C)
 
 /-- In `DiscreteHomotopy C`, every morphism is a cofibration (`⊤`). -/
 instance instCategoryWithCofibrations : CategoryWithCofibrations (DiscreteHomotopy C) := ⟨⊤⟩
+
 /-- In `DiscreteHomotopy C`, every morphism is a fibration (`⊤`). -/
 instance instCategoryWithFibrations : CategoryWithFibrations (DiscreteHomotopy C) := ⟨⊤⟩
+
 /-- In `DiscreteHomotopy C`, weak equivalences are the isomorphisms. -/
 instance instCategoryWithWeakEquivalences : CategoryWithWeakEquivalences (DiscreteHomotopy C) :=
   ⟨isomorphisms (DiscreteHomotopy C)⟩
 
 /-- Definitional equality identifying `cofibrations (DiscreteHomotopy C)` with `⊤`. -/
 lemma cofibrations_def : cofibrations (DiscreteHomotopy C) = ⊤ := rfl
+
 /-- Definitional equality identifying `fibrations (DiscreteHomotopy C)` with `⊤`. -/
 lemma fibrations_def : fibrations (DiscreteHomotopy C) = ⊤ := rfl
+
 /-- Definitional equality identifying `weakEquivalences (DiscreteHomotopy C)` with
 `isomorphisms (DiscreteHomotopy C)`. -/
 lemma weakEquivalences_def :
     weakEquivalences (DiscreteHomotopy C) = isomorphisms (DiscreteHomotopy C) := rfl
+
 /-- Every morphism in `DiscreteHomotopy C` is a cofibration. -/
 @[simp, grind =] lemma cofibration_iff' {X Y : DiscreteHomotopy C} (f : X ⟶ Y) :
     Cofibration f ↔ True := by rw [cofibration_iff, cofibrations_def]; rfl
+
 /-- Every morphism in `DiscreteHomotopy C` is a fibration. -/
 @[simp, grind =] lemma fibration_iff' {X Y : DiscreteHomotopy C} (f : X ⟶ Y) :
     Fibration f ↔ True := by rw [fibration_iff, fibrations_def]; rfl
+
 /-- A morphism in `DiscreteHomotopy C` is a weak equivalence iff it is an isomorphism. -/
 @[simp, grind =] lemma weakEquivalence_iff' {X Y : DiscreteHomotopy C} (f : X ⟶ Y) :
     WeakEquivalence f ↔ IsIso f := by
@@ -156,11 +170,13 @@ namespace LeftIndiscreteHomotopy
 
 /-- Views an object of `C` as an object of `LeftIndiscreteHomotopy C`. -/
 def of {C : Type u} (X : C) : LeftIndiscreteHomotopy C := X
+
 /-- Underlying object in `C` of an object of `LeftIndiscreteHomotopy C`. -/
 def toBase {C : Type u} (X : LeftIndiscreteHomotopy C) : C := X
 
 /-- Applying `toBase` after `of` recovers the original object of `C`. -/
 @[simp, grind =] lemma toBase_of {C : Type u} (X : C) : toBase (of X) = X := rfl
+
 /-- Applying `of` after `toBase` recovers the original object of `LeftIndiscreteHomotopy C`. -/
 @[simp, grind =]
 lemma of_toBase {C : Type u} (X : LeftIndiscreteHomotopy C) : of (toBase X) = X := rfl
@@ -174,20 +190,25 @@ variable {C : Type u} [Category.{v} C]
 /-- `LeftIndiscreteHomotopy C` inherits its category structure from `C`. -/
 instance instCategory : Category.{v} (LeftIndiscreteHomotopy C) :=
   inferInstanceAs (Category.{v} C)
+
 /-- Views a morphism of `C` as a morphism in `LeftIndiscreteHomotopy C`. -/
 def homMk {X Y : C} (f : X ⟶ Y) : of X ⟶ of Y := f
+
 /-- Underlying morphism in `C` of a morphism in `LeftIndiscreteHomotopy C`. -/
 def homToBase {X Y : LeftIndiscreteHomotopy C} (f : X ⟶ Y) : toBase X ⟶ toBase Y := f
 
 /-- `LeftIndiscreteHomotopy C` inherits limits of shape `J` from `C`. -/
 instance instHasLimitsOfShape {J : Type w} [Category.{w'} J] [HasLimitsOfShape J C] :
     HasLimitsOfShape J (LeftIndiscreteHomotopy C) := inferInstanceAs (HasLimitsOfShape J C)
+
 /-- `LeftIndiscreteHomotopy C` inherits colimits of shape `J` from `C`. -/
 instance instHasColimitsOfShape {J : Type w} [Category.{w'} J] [HasColimitsOfShape J C] :
     HasColimitsOfShape J (LeftIndiscreteHomotopy C) := inferInstanceAs (HasColimitsOfShape J C)
+
 /-- `LeftIndiscreteHomotopy C` inherits finite limits from `C`. -/
 instance instHasFiniteLimits [HasFiniteLimits C] : HasFiniteLimits (LeftIndiscreteHomotopy C) :=
   inferInstanceAs (HasFiniteLimits C)
+
 /-- `LeftIndiscreteHomotopy C` inherits finite colimits from `C`. -/
 instance instHasFiniteColimits [HasFiniteColimits C] :
     HasFiniteColimits (LeftIndiscreteHomotopy C) := inferInstanceAs (HasFiniteColimits C)
@@ -195,8 +216,10 @@ instance instHasFiniteColimits [HasFiniteColimits C] :
 /-- In `LeftIndiscreteHomotopy C`, cofibrations are the isomorphisms. -/
 instance instCategoryWithCofibrations : CategoryWithCofibrations (LeftIndiscreteHomotopy C) :=
   ⟨isomorphisms (LeftIndiscreteHomotopy C)⟩
+
 /-- In `LeftIndiscreteHomotopy C`, every morphism is a fibration (`⊤`). -/
 instance instCategoryWithFibrations : CategoryWithFibrations (LeftIndiscreteHomotopy C) := ⟨⊤⟩
+
 /-- In `LeftIndiscreteHomotopy C`, every morphism is a weak equivalence (`⊤`). -/
 instance instCategoryWithWeakEquivalences :
     CategoryWithWeakEquivalences (LeftIndiscreteHomotopy C) := ⟨⊤⟩
@@ -205,16 +228,21 @@ instance instCategoryWithWeakEquivalences :
 `isomorphisms (LeftIndiscreteHomotopy C)`. -/
 lemma cofibrations_def :
     cofibrations (LeftIndiscreteHomotopy C) = isomorphisms (LeftIndiscreteHomotopy C) := rfl
+
 /-- Definitional equality identifying `fibrations (LeftIndiscreteHomotopy C)` with `⊤`. -/
 lemma fibrations_def : fibrations (LeftIndiscreteHomotopy C) = ⊤ := rfl
+
 /-- Definitional equality identifying `weakEquivalences (LeftIndiscreteHomotopy C)` with `⊤`. -/
 lemma weakEquivalences_def : weakEquivalences (LeftIndiscreteHomotopy C) = ⊤ := rfl
+
 /-- A morphism in `LeftIndiscreteHomotopy C` is a cofibration iff it is an isomorphism. -/
 @[simp, grind =] lemma cofibration_iff' {X Y : LeftIndiscreteHomotopy C} (f : X ⟶ Y) :
     Cofibration f ↔ IsIso f := by rw [cofibration_iff, cofibrations_def, isomorphisms.iff]
+
 /-- Every morphism in `LeftIndiscreteHomotopy C` is a fibration. -/
 @[simp, grind =] lemma fibration_iff' {X Y : LeftIndiscreteHomotopy C} (f : X ⟶ Y) :
     Fibration f ↔ True := by rw [fibration_iff, fibrations_def]; rfl
+
 /-- Every morphism in `LeftIndiscreteHomotopy C` is a weak equivalence. -/
 @[simp, grind =] lemma weakEquivalence_iff' {X Y : LeftIndiscreteHomotopy C} (f : X ⟶ Y) :
     WeakEquivalence f ↔ True := by rw [weakEquivalence_iff, weakEquivalences_def]; rfl
@@ -281,11 +309,13 @@ namespace RightIndiscreteHomotopy
 
 /-- Views an object of `C` as an object of `RightIndiscreteHomotopy C`. -/
 def of {C : Type u} (X : C) : RightIndiscreteHomotopy C := X
+
 /-- Underlying object in `C` of an object of `RightIndiscreteHomotopy C`. -/
 def toBase {C : Type u} (X : RightIndiscreteHomotopy C) : C := X
 
 /-- Applying `toBase` after `of` recovers the original object of `C`. -/
 @[simp, grind =] lemma toBase_of {C : Type u} (X : C) : toBase (of X) = X := rfl
+
 /-- Applying `of` after `toBase` recovers the original object of `RightIndiscreteHomotopy C`. -/
 @[simp, grind =]
 lemma of_toBase {C : Type u} (X : RightIndiscreteHomotopy C) : of (toBase X) = X := rfl
@@ -299,47 +329,59 @@ variable {C : Type u} [Category.{v} C]
 /-- `RightIndiscreteHomotopy C` inherits its category structure from `C`. -/
 instance instCategory : Category.{v} (RightIndiscreteHomotopy C) :=
   inferInstanceAs (Category.{v} C)
+
 /-- Views a morphism of `C` as a morphism in `RightIndiscreteHomotopy C`. -/
 def homMk {X Y : C} (f : X ⟶ Y) : of X ⟶ of Y := f
+
 /-- Underlying morphism in `C` of a morphism in `RightIndiscreteHomotopy C`. -/
 def homToBase {X Y : RightIndiscreteHomotopy C} (f : X ⟶ Y) : toBase X ⟶ toBase Y := f
 
 /-- `RightIndiscreteHomotopy C` inherits limits of shape `J` from `C`. -/
 instance instHasLimitsOfShape {J : Type w} [Category.{w'} J] [HasLimitsOfShape J C] :
     HasLimitsOfShape J (RightIndiscreteHomotopy C) := inferInstanceAs (HasLimitsOfShape J C)
+
 /-- `RightIndiscreteHomotopy C` inherits colimits of shape `J` from `C`. -/
 instance instHasColimitsOfShape {J : Type w} [Category.{w'} J] [HasColimitsOfShape J C] :
     HasColimitsOfShape J (RightIndiscreteHomotopy C) := inferInstanceAs (HasColimitsOfShape J C)
+
 /-- `RightIndiscreteHomotopy C` inherits finite limits from `C`. -/
 instance instHasFiniteLimits [HasFiniteLimits C] : HasFiniteLimits (RightIndiscreteHomotopy C) :=
   inferInstanceAs (HasFiniteLimits C)
+
 /-- `RightIndiscreteHomotopy C` inherits finite colimits from `C`. -/
 instance instHasFiniteColimits [HasFiniteColimits C] :
     HasFiniteColimits (RightIndiscreteHomotopy C) := inferInstanceAs (HasFiniteColimits C)
 
 /-- In `RightIndiscreteHomotopy C`, every morphism is a cofibration (`⊤`). -/
 instance instCategoryWithCofibrations : CategoryWithCofibrations (RightIndiscreteHomotopy C) := ⟨⊤⟩
+
 /-- In `RightIndiscreteHomotopy C`, fibrations are the isomorphisms. -/
 instance instCategoryWithFibrations : CategoryWithFibrations (RightIndiscreteHomotopy C) :=
   ⟨isomorphisms (RightIndiscreteHomotopy C)⟩
+
 /-- In `RightIndiscreteHomotopy C`, every morphism is a weak equivalence (`⊤`). -/
 instance instCategoryWithWeakEquivalences :
     CategoryWithWeakEquivalences (RightIndiscreteHomotopy C) := ⟨⊤⟩
 
 /-- Definitional equality identifying `cofibrations (RightIndiscreteHomotopy C)` with `⊤`. -/
 lemma cofibrations_def : cofibrations (RightIndiscreteHomotopy C) = ⊤ := rfl
+
 /-- Definitional equality identifying `fibrations (RightIndiscreteHomotopy C)` with
 `isomorphisms (RightIndiscreteHomotopy C)`. -/
 lemma fibrations_def :
     fibrations (RightIndiscreteHomotopy C) = isomorphisms (RightIndiscreteHomotopy C) := rfl
+
 /-- Definitional equality identifying `weakEquivalences (RightIndiscreteHomotopy C)` with `⊤`. -/
 lemma weakEquivalences_def : weakEquivalences (RightIndiscreteHomotopy C) = ⊤ := rfl
+
 /-- Every morphism in `RightIndiscreteHomotopy C` is a cofibration. -/
 @[simp, grind =] lemma cofibration_iff' {X Y : RightIndiscreteHomotopy C} (f : X ⟶ Y) :
     Cofibration f ↔ True := by rw [cofibration_iff, cofibrations_def]; rfl
+
 /-- A morphism in `RightIndiscreteHomotopy C` is a fibration iff it is an isomorphism. -/
 @[simp, grind =] lemma fibration_iff' {X Y : RightIndiscreteHomotopy C} (f : X ⟶ Y) :
     Fibration f ↔ IsIso f := by rw [fibration_iff, fibrations_def, isomorphisms.iff]
+
 /-- Every morphism in `RightIndiscreteHomotopy C` is a weak equivalence. -/
 @[simp, grind =] lemma weakEquivalence_iff' {X Y : RightIndiscreteHomotopy C} (f : X ⟶ Y) :
     WeakEquivalence f ↔ True := by rw [weakEquivalence_iff, weakEquivalences_def]; rfl
@@ -423,44 +465,55 @@ variable (C : Type u) [Category.{v} C] [HasFiniteLimits C] [HasFiniteColimits C]
 
 /-- Definitional unfolding of `ModelCategory.discrete C`. -/
 lemma discrete_def : discrete C = DiscreteHomotopy.instModelCategory (C := C) := rfl
+
 /-- Definitional unfolding of `ModelCategory.leftIndiscrete C`. -/
 lemma leftIndiscrete_def :
     leftIndiscrete C = LeftIndiscreteHomotopy.instModelCategory (C := C) := rfl
+
 /-- Definitional unfolding of `ModelCategory.rightIndiscrete C`. -/
 lemma rightIndiscrete_def :
     rightIndiscrete C = RightIndiscreteHomotopy.instModelCategory (C := C) := rfl
+
 /-- Cofibrations of the discrete model structure `discrete C` equal `⊤`. -/
 @[simp, grind =]
 lemma discrete_cofibrations : @cofibrations C _ (discrete C).categoryWithCofibrations = ⊤ := rfl
+
 /-- Fibrations of the discrete model structure `discrete C` equal `⊤`. -/
 @[simp, grind =]
 lemma discrete_fibrations : @fibrations C _ (discrete C).categoryWithFibrations = ⊤ := rfl
+
 /-- Weak equivalences of the discrete model structure `discrete C` equal `isomorphisms C`. -/
 @[simp, grind =]
 lemma discrete_weakEquivalences :
     @weakEquivalences C _ (discrete C).categoryWithWeakEquivalences = isomorphisms C := rfl
+
 /-- Cofibrations of the left-indiscrete model structure `leftIndiscrete C` equal
 `isomorphisms C`. -/
 @[simp, grind =]
 lemma leftIndiscrete_cofibrations :
     @cofibrations C _ (leftIndiscrete C).categoryWithCofibrations = isomorphisms C := rfl
+
 /-- Fibrations of the left-indiscrete model structure `leftIndiscrete C` equal `⊤`. -/
 @[simp, grind =]
 lemma leftIndiscrete_fibrations :
     @fibrations C _ (leftIndiscrete C).categoryWithFibrations = ⊤ := rfl
+
 /-- Weak equivalences of the left-indiscrete model structure `leftIndiscrete C` equal `⊤`. -/
 @[simp, grind =]
 lemma leftIndiscrete_weakEquivalences :
     @weakEquivalences C _ (leftIndiscrete C).categoryWithWeakEquivalences = ⊤ := rfl
+
 /-- Cofibrations of the right-indiscrete model structure `rightIndiscrete C` equal `⊤`. -/
 @[simp, grind =]
 lemma rightIndiscrete_cofibrations :
     @cofibrations C _ (rightIndiscrete C).categoryWithCofibrations = ⊤ := rfl
+
 /-- Fibrations of the right-indiscrete model structure `rightIndiscrete C` equal
 `isomorphisms C`. -/
 @[simp, grind =]
 lemma rightIndiscrete_fibrations :
     @fibrations C _ (rightIndiscrete C).categoryWithFibrations = isomorphisms C := rfl
+
 /-- Weak equivalences of the right-indiscrete model structure `rightIndiscrete C` equal `⊤`. -/
 @[simp, grind =]
 lemma rightIndiscrete_weakEquivalences :

@@ -273,11 +273,13 @@ variable {L : Language.{u, v}} {α : Type u'} {n : ℕ}
 private def varOfGraphTerm {β : Type uβ} : L.graphLanguage.Term β → β
   | .var b => b
   | .func f _ => PEmpty.elim f
+
 private theorem backTranslate_eq_var {β : Type uβ} (t : L.graphLanguage.Term β) :
     t.backTranslate = Term.var (varOfGraphTerm t) := by
   cases t with
   | var b => exact Term.backTranslate_var b
   | func f _ => exact PEmpty.elim f
+
 private theorem graphTerm_eq_var {β : Type uβ} (t : L.graphLanguage.Term β) :
     t = Term.var (varOfGraphTerm t) := by
   cases t with
@@ -443,6 +445,7 @@ private def exsLast {L' : Language} {α : Type u'} :
     ∀ {n k : ℕ}, L'.BoundedFormula α (n + k) → L'.BoundedFormula α n
   | _, 0, φ => φ
   | _, _ + 1, φ => exsLast φ.ex
+
 private theorem realize_exsLast {L' : Language} {M : Type w} [L'.Structure M] {α : Type u'}
     {n : ℕ} :
     ∀ {k : ℕ} (φ : L'.BoundedFormula α (n + k)) (v : α → M) (xs : Fin n → M),
@@ -462,6 +465,7 @@ private theorem realize_exsLast {L' : Language} {M : Type w} [L'.Structure M] {�
 private def finConj {L' : Language} {α : Type u'} {m k : ℕ}
     (P : Fin k → L'.BoundedFormula α m) : L'.BoundedFormula α m :=
   Fin.foldr k (fun i acc ↦ P i ⊓ acc) ⊤
+
 private theorem realize_finConj {L' : Language} {M : Type w} [L'.Structure M] {α : Type u'}
     {m : ℕ} :
     ∀ {k : ℕ} (P : Fin k → L'.BoundedFormula α m) (v : α → M) (xs : Fin m → M),
@@ -483,13 +487,16 @@ private def finitaryTermGraph {β : Type uβ} :
         .rel (GraphRelation.graph f)
           (Fin.snoc (fun i ↦ .var (Sum.inr (Fin.natAdd n i)))
             (.var (Sum.map id (Fin.castAdd k) y))))
+
 private theorem sumElim_append_liftVar {M : Type w} {n k : ℕ} (v : α → M) (xs : Fin n → M)
     (ys : Fin k → M) (z : α ⊕ Fin n) :
     Sum.elim v (Fin.append xs ys) (Sum.map id (Fin.castAdd k) z) = Sum.elim v xs z := by
   rcases z with a | i <;> simp
+
 private theorem sumElim_append_comp_liftVar {M : Type w} {n k : ℕ} (v : α → M) (xs : Fin n → M)
     (ys : Fin k → M) : Sum.elim v (Fin.append xs ys) ∘ Sum.map id (Fin.castAdd k) = Sum.elim v xs :=
   funext (sumElim_append_liftVar v xs ys)
+
 private theorem realize_finitaryTermGraph {M : Type w} [L.Structure M] {β : Type uβ} :
     ∀ {n : ℕ} (t : L.Term β) (ρ : β → α ⊕ Fin n) (y : α ⊕ Fin n) (v : α → M) (xs : Fin n → M),
       (finitaryTermGraph t ρ y).Realize (L.toGraphExpanded ∘ v) (L.toGraphExpanded ∘ xs) ↔
@@ -565,6 +572,7 @@ private def finitaryRelationalize {α : Type u'} :
         .rel (GraphRelation.base R) fun i ↦ .var (Sum.inr (Fin.natAdd n i)))
   | _, .imp φ ψ => φ.finitaryRelationalize.imp ψ.finitaryRelationalize
   | _, .all φ => φ.finitaryRelationalize.all
+
 private theorem realize_finitaryRelationalize {M : Type w} [L.Structure M] :
     ∀ {n : ℕ} (φ : L.BoundedFormula α n) (v : α → M) (xs : Fin n → M),
       φ.finitaryRelationalize.Realize (L.toGraphExpanded ∘ v) (L.toGraphExpanded ∘ xs) ↔
@@ -637,6 +645,7 @@ private def collectVars {β : Type uβ} : ∀ {k : ℕ}, (Fin k → L.Term β) �
     match collectVars (Fin.init ts), ts (Fin.last k) with
     | some us, .var u => some (Fin.snoc us u)
     | _, _ => none
+
 private theorem collectVars_var {β : Type uβ} :
     ∀ {k : ℕ} (us : Fin k → β),
       collectVars (L := L) (fun i ↦ Term.var (us i)) = some us
@@ -647,6 +656,7 @@ private theorem collectVars_var {β : Type uβ} :
     rw [collectVars, hinit, collectVars_var (Fin.init us)]
     dsimp only
     rw [Fin.snoc_init_self]
+
 private theorem collectVars_eq_some_iff {β : Type uβ} :
     ∀ {k : ℕ} {ts : Fin k → L.Term β} {us : Fin k → β},
       collectVars ts = some us ↔ ts = fun i ↦ Term.var (us i)
@@ -926,10 +936,13 @@ namespace SuccModFour
 
 /-- Decidable equality on `SuccModFour`. -/
 instance instDecidableEq : DecidableEq SuccModFour := inferInstanceAs (DecidableEq (ZMod 4))
+
 /-- `SuccModFour` is nontrivial (`0 ≠ 1`). -/
 instance instNontrivial : Nontrivial SuccModFour := ⟨ofZMod 0, ofZMod 1, by decide⟩
+
 /-- `SuccModFour` is finite. -/
 instance instFinite : Finite SuccModFour := inferInstanceAs (Finite (ZMod 4))
+
 /-- Canonical `succLanguage`-structure on `SuccModFour` interpreting `succ` as `x ↦ x + 1`. -/
 instance instStructureSuccLanguage : succLanguage.Structure SuccModFour where
   funMap | .succ, xs => ofZMod (toZMod (xs 0) + 1)

@@ -97,10 +97,13 @@ instance {S R : Type*} [SMul S R] : SMul S (Engel R) :=
 
 @[simp, grind =] theorem smul_c1 {S R : Type*} [SMul S R] (s : S) (x : Engel R) :
     (s • x).c1 = s • x.c1 := rfl
+
 @[simp, grind =] theorem smul_c2 {S R : Type*} [SMul S R] (s : S) (x : Engel R) :
     (s • x).c2 = s • x.c2 := rfl
+
 @[simp, grind =] theorem smul_c3 {S R : Type*} [SMul S R] (s : S) (x : Engel R) :
     (s • x).c3 = s • x.c3 := rfl
+
 @[simp, grind =] theorem smul_c4 {S R : Type*} [SMul S R] (s : S) (x : Engel R) :
     (s • x).c4 = s • x.c4 := rfl
 
@@ -108,30 +111,48 @@ variable {R : Type*} [AddCommGroup R]
 
 /-- Zero element of `Engel R`. -/
 instance : Zero (Engel R) := ⟨⟨0, 0, 0, 0⟩⟩
+
 /-- Componentwise addition on `Engel R`. -/
 instance : Add (Engel R) :=
   ⟨fun x y ↦ ⟨x.c1 + y.c1, x.c2 + y.c2, x.c3 + y.c3, x.c4 + y.c4⟩⟩
+
 /-- Componentwise negation on `Engel R`. -/
 instance : Neg (Engel R) := ⟨fun x ↦ ⟨-x.c1, -x.c2, -x.c3, -x.c4⟩⟩
+
 /-- Componentwise subtraction on `Engel R`. -/
 instance : Sub (Engel R) :=
   ⟨fun x y ↦ ⟨x.c1 - y.c1, x.c2 - y.c2, x.c3 - y.c3, x.c4 - y.c4⟩⟩
 
 @[simp, grind =] theorem zero_c1 : (0 : Engel R).c1 = 0 := rfl
+
 @[simp, grind =] theorem zero_c2 : (0 : Engel R).c2 = 0 := rfl
+
 @[simp, grind =] theorem zero_c3 : (0 : Engel R).c3 = 0 := rfl
+
 @[simp, grind =] theorem zero_c4 : (0 : Engel R).c4 = 0 := rfl
+
 @[simp, grind =] theorem add_c1 (x y : Engel R) : (x + y).c1 = x.c1 + y.c1 := rfl
+
 @[simp, grind =] theorem add_c2 (x y : Engel R) : (x + y).c2 = x.c2 + y.c2 := rfl
+
 @[simp, grind =] theorem add_c3 (x y : Engel R) : (x + y).c3 = x.c3 + y.c3 := rfl
+
 @[simp, grind =] theorem add_c4 (x y : Engel R) : (x + y).c4 = x.c4 + y.c4 := rfl
+
 @[simp, grind =] theorem neg_c1 (x : Engel R) : (-x).c1 = -x.c1 := rfl
+
 @[simp, grind =] theorem neg_c2 (x : Engel R) : (-x).c2 = -x.c2 := rfl
+
 @[simp, grind =] theorem neg_c3 (x : Engel R) : (-x).c3 = -x.c3 := rfl
+
 @[simp, grind =] theorem neg_c4 (x : Engel R) : (-x).c4 = -x.c4 := rfl
+
 @[simp, grind =] theorem sub_c1 (x y : Engel R) : (x - y).c1 = x.c1 - y.c1 := rfl
+
 @[simp, grind =] theorem sub_c2 (x y : Engel R) : (x - y).c2 = x.c2 - y.c2 := rfl
+
 @[simp, grind =] theorem sub_c3 (x y : Engel R) : (x - y).c3 = x.c3 - y.c3 := rfl
+
 @[simp, grind =] theorem sub_c4 (x y : Engel R) : (x - y).c4 = x.c4 - y.c4 := rfl
 
 /-- Componentwise additive commutative group structure on `Engel R`. -/
@@ -163,8 +184,11 @@ instance : Bracket (Engel R) (Engel R) where
   bracket x y := ⟨x.c2 * y.c4 - x.c4 * y.c2, x.c3 * y.c4 - x.c4 * y.c3, 0, 0⟩
 
 @[simp, grind =] theorem lie_c1 (x y : Engel R) : ⁅x, y⁆.c1 = x.c2 * y.c4 - x.c4 * y.c2 := rfl
+
 @[simp, grind =] theorem lie_c2 (x y : Engel R) : ⁅x, y⁆.c2 = x.c3 * y.c4 - x.c4 * y.c3 := rfl
+
 @[simp, grind =] theorem lie_c3 (x y : Engel R) : ⁅x, y⁆.c3 = 0 := rfl
+
 @[simp, grind =] theorem lie_c4 (x y : Engel R) : ⁅x, y⁆.c4 = 0 := rfl
 
 /-- Lie ring structure on `Engel R`. -/
@@ -182,25 +206,38 @@ variable (R)
 
 /-- Canonical first basis vector `e1 = ⟨1, 0, 0, 0⟩` of `Engel R` (central generator). -/
 def e1 : Engel R := ⟨1, 0, 0, 0⟩
+
 /-- Canonical second basis vector `e2 = ⟨0, 1, 0, 0⟩` of `Engel R`. -/
 def e2 : Engel R := ⟨0, 1, 0, 0⟩
+
 /-- Canonical third basis vector `e3 = ⟨0, 0, 1, 0⟩` of `Engel R`. -/
 def e3 : Engel R := ⟨0, 0, 1, 0⟩
+
 /-- Canonical fourth basis vector `e4 = ⟨0, 0, 0, 1⟩` of `Engel R`. -/
 def e4 : Engel R := ⟨0, 0, 0, 1⟩
 
 theorem e1_def : e1 R = ⟨1, 0, 0, 0⟩ := rfl
+
 theorem e2_def : e2 R = ⟨0, 1, 0, 0⟩ := rfl
+
 theorem e3_def : e3 R = ⟨0, 0, 1, 0⟩ := rfl
+
 theorem e4_def : e4 R = ⟨0, 0, 0, 1⟩ := rfl
 
 @[simp] theorem e1_lie (x : Engel R) : ⁅e1 R, x⁆ = 0 := by ext <;> simp [e1_def]
+
 @[simp] theorem lie_e1 (x : Engel R) : ⁅x, e1 R⁆ = 0 := by ext <;> simp [e1_def]
+
 @[simp] theorem lie_e2_e3 : ⁅e2 R, e3 R⁆ = 0 := by ext <;> simp [e2_def, e3_def]
+
 @[simp] theorem lie_e3_e2 : ⁅e3 R, e2 R⁆ = 0 := by ext <;> simp [e2_def, e3_def]
+
 @[simp] theorem lie_e2_e4 : ⁅e2 R, e4 R⁆ = e1 R := by ext <;> simp [e1_def, e2_def, e4_def]
+
 @[simp] theorem lie_e4_e2 : ⁅e4 R, e2 R⁆ = -e1 R := by ext <;> simp [e1_def, e2_def, e4_def]
+
 @[simp] theorem lie_e3_e4 : ⁅e3 R, e4 R⁆ = e2 R := by ext <;> simp [e2_def, e3_def, e4_def]
+
 @[simp] theorem lie_e4_e3 : ⁅e4 R, e3 R⁆ = -e2 R := by ext <;> simp [e2_def, e3_def, e4_def]
 
 /-- Coordinate `R`-linear equivalence `Engel R ≃ₗ[R] (Fin 4 → R)`. -/
@@ -214,8 +251,10 @@ def toFunLinearEquiv : Engel R ≃ₗ[R] (Fin 4 → R) where
 
 theorem toFunLinearEquiv_def (x : Engel R) :
     toFunLinearEquiv R x = ![x.c1, x.c2, x.c3, x.c4] := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_apply (x : Engel R) :
     toFunLinearEquiv R x = ![x.c1, x.c2, x.c3, x.c4] := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_symm_apply (v : Fin 4 → R) :
     (toFunLinearEquiv R).symm v = ⟨v 0, v 1, v 2, v 3⟩ := rfl
 
@@ -224,21 +263,28 @@ noncomputable def basis : Module.Basis (Fin 4) R (Engel R) :=
   Module.Basis.ofEquivFun (toFunLinearEquiv R)
 
 theorem basis_def : basis R = Module.Basis.ofEquivFun (toFunLinearEquiv R) := rfl
+
 @[simp] theorem basis_equivFun : (basis R).equivFun = toFunLinearEquiv R :=
   Module.Basis.equivFun_ofEquivFun _
+
 @[simp] theorem basis_zero : basis R 0 = e1 R := by
   rw [basis, Module.Basis.coe_ofEquivFun]; ext <;> simp [e1_def]
+
 @[simp] theorem basis_one : basis R 1 = e2 R := by
   rw [basis, Module.Basis.coe_ofEquivFun]; ext <;> simp [e2_def]
+
 @[simp] theorem basis_two : basis R 2 = e3 R := by
   rw [basis, Module.Basis.coe_ofEquivFun]; ext <;> simp [e3_def]
+
 @[simp] theorem basis_three : basis R 3 = e4 R := by
   rw [basis, Module.Basis.coe_ofEquivFun]; ext <;> simp [e4_def]
 
 /-- `Engel R` is a free `R`-module of rank `4`. -/
 instance : Module.Free R (Engel R) := Module.Free.of_equiv (toFunLinearEquiv R).symm
+
 /-- `Engel R` is a finite `R`-module. -/
 instance : Module.Finite R (Engel R) := Module.Finite.equiv (toFunLinearEquiv R).symm
+
 /-- `Engel R` is nontrivial whenever `R` is nontrivial. -/
 instance [Nontrivial R] : Nontrivial (Engel R) := (toFunLinearEquiv R).symm.injective.nontrivial
 
@@ -413,8 +459,10 @@ instance {S R : Type*} [SMul S R] : SMul S (JordanSolvable3 R) :=
 
 @[simp, grind =] theorem smul_c1 {S R : Type*} [SMul S R] (s : S) (x : JordanSolvable3 R) :
     (s • x).c1 = s • x.c1 := rfl
+
 @[simp, grind =] theorem smul_c2 {S R : Type*} [SMul S R] (s : S) (x : JordanSolvable3 R) :
     (s • x).c2 = s • x.c2 := rfl
+
 @[simp, grind =] theorem smul_c3 {S R : Type*} [SMul S R] (s : S) (x : JordanSolvable3 R) :
     (s • x).c3 = s • x.c3 := rfl
 
@@ -422,24 +470,38 @@ variable {R : Type*} [AddCommGroup R]
 
 /-- Zero element of `JordanSolvable3 R`. -/
 instance : Zero (JordanSolvable3 R) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Componentwise addition on `JordanSolvable3 R`. -/
 instance : Add (JordanSolvable3 R) := ⟨fun x y ↦ ⟨x.c1 + y.c1, x.c2 + y.c2, x.c3 + y.c3⟩⟩
+
 /-- Componentwise negation on `JordanSolvable3 R`. -/
 instance : Neg (JordanSolvable3 R) := ⟨fun x ↦ ⟨-x.c1, -x.c2, -x.c3⟩⟩
+
 /-- Componentwise subtraction on `JordanSolvable3 R`. -/
 instance : Sub (JordanSolvable3 R) := ⟨fun x y ↦ ⟨x.c1 - y.c1, x.c2 - y.c2, x.c3 - y.c3⟩⟩
 
 @[simp, grind =] theorem zero_c1 : (0 : JordanSolvable3 R).c1 = 0 := rfl
+
 @[simp, grind =] theorem zero_c2 : (0 : JordanSolvable3 R).c2 = 0 := rfl
+
 @[simp, grind =] theorem zero_c3 : (0 : JordanSolvable3 R).c3 = 0 := rfl
+
 @[simp, grind =] theorem add_c1 (x y : JordanSolvable3 R) : (x + y).c1 = x.c1 + y.c1 := rfl
+
 @[simp, grind =] theorem add_c2 (x y : JordanSolvable3 R) : (x + y).c2 = x.c2 + y.c2 := rfl
+
 @[simp, grind =] theorem add_c3 (x y : JordanSolvable3 R) : (x + y).c3 = x.c3 + y.c3 := rfl
+
 @[simp, grind =] theorem neg_c1 (x : JordanSolvable3 R) : (-x).c1 = -x.c1 := rfl
+
 @[simp, grind =] theorem neg_c2 (x : JordanSolvable3 R) : (-x).c2 = -x.c2 := rfl
+
 @[simp, grind =] theorem neg_c3 (x : JordanSolvable3 R) : (-x).c3 = -x.c3 := rfl
+
 @[simp, grind =] theorem sub_c1 (x y : JordanSolvable3 R) : (x - y).c1 = x.c1 - y.c1 := rfl
+
 @[simp, grind =] theorem sub_c2 (x y : JordanSolvable3 R) : (x - y).c2 = x.c2 - y.c2 := rfl
+
 @[simp, grind =] theorem sub_c3 (x y : JordanSolvable3 R) : (x - y).c3 = x.c3 - y.c3 := rfl
 
 /-- Componentwise additive commutative group structure on `JordanSolvable3 R`. -/
@@ -473,8 +535,10 @@ instance : Bracket (JordanSolvable3 R) (JordanSolvable3 R) where
 
 @[simp, grind =] theorem lie_c1 (x y : JordanSolvable3 R) :
     ⁅x, y⁆.c1 = (x.c1 + x.c2) * y.c3 - x.c3 * (y.c1 + y.c2) := rfl
+
 @[simp, grind =] theorem lie_c2 (x y : JordanSolvable3 R) :
     ⁅x, y⁆.c2 = x.c2 * y.c3 - x.c3 * y.c2 := rfl
+
 @[simp, grind =] theorem lie_c3 (x y : JordanSolvable3 R) : ⁅x, y⁆.c3 = 0 := rfl
 
 /-- Lie ring structure on `JordanSolvable3 R`. -/
@@ -492,21 +556,30 @@ variable (R)
 
 /-- Canonical first basis vector `e1 = ⟨1, 0, 0⟩` of `JordanSolvable3 R`. -/
 def e1 : JordanSolvable3 R := ⟨1, 0, 0⟩
+
 /-- Canonical second basis vector `e2 = ⟨0, 1, 0⟩` of `JordanSolvable3 R`. -/
 def e2 : JordanSolvable3 R := ⟨0, 1, 0⟩
+
 /-- Canonical third basis vector `e3 = ⟨0, 0, 1⟩` of `JordanSolvable3 R`. -/
 def e3 : JordanSolvable3 R := ⟨0, 0, 1⟩
 
 theorem e1_def : e1 R = ⟨1, 0, 0⟩ := rfl
+
 theorem e2_def : e2 R = ⟨0, 1, 0⟩ := rfl
+
 theorem e3_def : e3 R = ⟨0, 0, 1⟩ := rfl
 
 @[simp] theorem lie_e1_e2 : ⁅e1 R, e2 R⁆ = 0 := by ext <;> simp [e1_def, e2_def]
+
 @[simp] theorem lie_e2_e1 : ⁅e2 R, e1 R⁆ = 0 := by ext <;> simp [e1_def, e2_def]
+
 @[simp] theorem lie_e1_e3 : ⁅e1 R, e3 R⁆ = e1 R := by ext <;> simp [e1_def, e3_def]
+
 @[simp] theorem lie_e3_e1 : ⁅e3 R, e1 R⁆ = -e1 R := by ext <;> simp [e1_def, e3_def]
+
 @[simp] theorem lie_e2_e3 : ⁅e2 R, e3 R⁆ = e1 R + e2 R := by
   ext <;> simp [e1_def, e2_def, e3_def]
+
 @[simp] theorem lie_e3_e2 : ⁅e3 R, e2 R⁆ = -(e1 R + e2 R) := by
   ext <;> simp [e1_def, e2_def, e3_def]
 
@@ -521,8 +594,10 @@ def toFunLinearEquiv : JordanSolvable3 R ≃ₗ[R] (Fin 3 → R) where
 
 theorem toFunLinearEquiv_def (x : JordanSolvable3 R) :
     toFunLinearEquiv R x = ![x.c1, x.c2, x.c3] := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_apply (x : JordanSolvable3 R) :
     toFunLinearEquiv R x = ![x.c1, x.c2, x.c3] := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_symm_apply (v : Fin 3 → R) :
     (toFunLinearEquiv R).symm v = ⟨v 0, v 1, v 2⟩ := rfl
 
@@ -531,19 +606,25 @@ noncomputable def basis : Module.Basis (Fin 3) R (JordanSolvable3 R) :=
   Module.Basis.ofEquivFun (toFunLinearEquiv R)
 
 theorem basis_def : basis R = Module.Basis.ofEquivFun (toFunLinearEquiv R) := rfl
+
 @[simp] theorem basis_equivFun : (basis R).equivFun = toFunLinearEquiv R :=
   Module.Basis.equivFun_ofEquivFun _
+
 @[simp] theorem basis_zero : basis R 0 = e1 R := by
   rw [basis, Module.Basis.coe_ofEquivFun]; ext <;> simp [e1_def]
+
 @[simp] theorem basis_one : basis R 1 = e2 R := by
   rw [basis, Module.Basis.coe_ofEquivFun]; ext <;> simp [e2_def]
+
 @[simp] theorem basis_two : basis R 2 = e3 R := by
   rw [basis, Module.Basis.coe_ofEquivFun]; ext <;> simp [e3_def]
 
 /-- `JordanSolvable3 R` is a free `R`-module of rank `3`. -/
 instance : Module.Free R (JordanSolvable3 R) := Module.Free.of_equiv (toFunLinearEquiv R).symm
+
 /-- `JordanSolvable3 R` is a finite `R`-module. -/
 instance : Module.Finite R (JordanSolvable3 R) := Module.Finite.equiv (toFunLinearEquiv R).symm
+
 /-- `JordanSolvable3 R` is nontrivial whenever `R` is nontrivial. -/
 instance [Nontrivial R] : Nontrivial (JordanSolvable3 R) :=
   (toFunLinearEquiv R).symm.injective.nontrivial
@@ -694,10 +775,13 @@ instance {S R : Type*} [SMul S R] : SMul S (JordanSolvable3Ext R) :=
 
 @[simp, grind =] theorem smul_c1 {S R : Type*} [SMul S R] (s : S) (x : JordanSolvable3Ext R) :
     (s • x).c1 = s • x.c1 := rfl
+
 @[simp, grind =] theorem smul_c2 {S R : Type*} [SMul S R] (s : S) (x : JordanSolvable3Ext R) :
     (s • x).c2 = s • x.c2 := rfl
+
 @[simp, grind =] theorem smul_c3 {S R : Type*} [SMul S R] (s : S) (x : JordanSolvable3Ext R) :
     (s • x).c3 = s • x.c3 := rfl
+
 @[simp, grind =] theorem smul_c4 {S R : Type*} [SMul S R] (s : S) (x : JordanSolvable3Ext R) :
     (s • x).c4 = s • x.c4 := rfl
 
@@ -705,30 +789,48 @@ variable {R : Type*} [AddCommGroup R]
 
 /-- Zero element of `JordanSolvable3Ext R`. -/
 instance : Zero (JordanSolvable3Ext R) := ⟨⟨0, 0, 0, 0⟩⟩
+
 /-- Componentwise addition on `JordanSolvable3Ext R`. -/
 instance : Add (JordanSolvable3Ext R) :=
   ⟨fun x y ↦ ⟨x.c1 + y.c1, x.c2 + y.c2, x.c3 + y.c3, x.c4 + y.c4⟩⟩
+
 /-- Componentwise negation on `JordanSolvable3Ext R`. -/
 instance : Neg (JordanSolvable3Ext R) := ⟨fun x ↦ ⟨-x.c1, -x.c2, -x.c3, -x.c4⟩⟩
+
 /-- Componentwise subtraction on `JordanSolvable3Ext R`. -/
 instance : Sub (JordanSolvable3Ext R) :=
   ⟨fun x y ↦ ⟨x.c1 - y.c1, x.c2 - y.c2, x.c3 - y.c3, x.c4 - y.c4⟩⟩
 
 @[simp, grind =] theorem zero_c1 : (0 : JordanSolvable3Ext R).c1 = 0 := rfl
+
 @[simp, grind =] theorem zero_c2 : (0 : JordanSolvable3Ext R).c2 = 0 := rfl
+
 @[simp, grind =] theorem zero_c3 : (0 : JordanSolvable3Ext R).c3 = 0 := rfl
+
 @[simp, grind =] theorem zero_c4 : (0 : JordanSolvable3Ext R).c4 = 0 := rfl
+
 @[simp, grind =] theorem add_c1 (x y : JordanSolvable3Ext R) : (x + y).c1 = x.c1 + y.c1 := rfl
+
 @[simp, grind =] theorem add_c2 (x y : JordanSolvable3Ext R) : (x + y).c2 = x.c2 + y.c2 := rfl
+
 @[simp, grind =] theorem add_c3 (x y : JordanSolvable3Ext R) : (x + y).c3 = x.c3 + y.c3 := rfl
+
 @[simp, grind =] theorem add_c4 (x y : JordanSolvable3Ext R) : (x + y).c4 = x.c4 + y.c4 := rfl
+
 @[simp, grind =] theorem neg_c1 (x : JordanSolvable3Ext R) : (-x).c1 = -x.c1 := rfl
+
 @[simp, grind =] theorem neg_c2 (x : JordanSolvable3Ext R) : (-x).c2 = -x.c2 := rfl
+
 @[simp, grind =] theorem neg_c3 (x : JordanSolvable3Ext R) : (-x).c3 = -x.c3 := rfl
+
 @[simp, grind =] theorem neg_c4 (x : JordanSolvable3Ext R) : (-x).c4 = -x.c4 := rfl
+
 @[simp, grind =] theorem sub_c1 (x y : JordanSolvable3Ext R) : (x - y).c1 = x.c1 - y.c1 := rfl
+
 @[simp, grind =] theorem sub_c2 (x y : JordanSolvable3Ext R) : (x - y).c2 = x.c2 - y.c2 := rfl
+
 @[simp, grind =] theorem sub_c3 (x y : JordanSolvable3Ext R) : (x - y).c3 = x.c3 - y.c3 := rfl
+
 @[simp, grind =] theorem sub_c4 (x y : JordanSolvable3Ext R) : (x - y).c4 = x.c4 - y.c4 := rfl
 
 /-- Componentwise additive commutative group structure on `JordanSolvable3Ext R`. -/
@@ -762,9 +864,12 @@ instance : Bracket (JordanSolvable3Ext R) (JordanSolvable3Ext R) where
 
 @[simp, grind =] theorem lie_c1 (x y : JordanSolvable3Ext R) :
     ⁅x, y⁆.c1 = (x.c1 + x.c2) * y.c3 - x.c3 * (y.c1 + y.c2) := rfl
+
 @[simp, grind =] theorem lie_c2 (x y : JordanSolvable3Ext R) :
     ⁅x, y⁆.c2 = x.c2 * y.c3 - x.c3 * y.c2 := rfl
+
 @[simp, grind =] theorem lie_c3 (x y : JordanSolvable3Ext R) : ⁅x, y⁆.c3 = 0 := rfl
+
 @[simp, grind =] theorem lie_c4 (x y : JordanSolvable3Ext R) : ⁅x, y⁆.c4 = 0 := rfl
 
 /-- Lie ring structure on `JordanSolvable3Ext R`. -/
@@ -782,26 +887,39 @@ variable (R)
 
 /-- Canonical first basis vector `e1 = ⟨1, 0, 0, 0⟩` of `JordanSolvable3Ext R`. -/
 def e1 : JordanSolvable3Ext R := ⟨1, 0, 0, 0⟩
+
 /-- Canonical second basis vector `e2 = ⟨0, 1, 0, 0⟩` of `JordanSolvable3Ext R`. -/
 def e2 : JordanSolvable3Ext R := ⟨0, 1, 0, 0⟩
+
 /-- Canonical third basis vector `e3 = ⟨0, 0, 1, 0⟩` of `JordanSolvable3Ext R`. -/
 def e3 : JordanSolvable3Ext R := ⟨0, 0, 1, 0⟩
+
 /-- Canonical fourth basis vector `e4 = ⟨0, 0, 0, 1⟩` of `JordanSolvable3Ext R` (central). -/
 def e4 : JordanSolvable3Ext R := ⟨0, 0, 0, 1⟩
 
 theorem e1_def : e1 R = ⟨1, 0, 0, 0⟩ := rfl
+
 theorem e2_def : e2 R = ⟨0, 1, 0, 0⟩ := rfl
+
 theorem e3_def : e3 R = ⟨0, 0, 1, 0⟩ := rfl
+
 theorem e4_def : e4 R = ⟨0, 0, 0, 1⟩ := rfl
 
 @[simp] theorem e4_lie (x : JordanSolvable3Ext R) : ⁅e4 R, x⁆ = 0 := by ext <;> simp [e4_def]
+
 @[simp] theorem lie_e4 (x : JordanSolvable3Ext R) : ⁅x, e4 R⁆ = 0 := by ext <;> simp [e4_def]
+
 @[simp] theorem lie_e1_e2 : ⁅e1 R, e2 R⁆ = 0 := by ext <;> simp [e1_def, e2_def]
+
 @[simp] theorem lie_e2_e1 : ⁅e2 R, e1 R⁆ = 0 := by ext <;> simp [e1_def, e2_def]
+
 @[simp] theorem lie_e1_e3 : ⁅e1 R, e3 R⁆ = e1 R := by ext <;> simp [e1_def, e3_def]
+
 @[simp] theorem lie_e3_e1 : ⁅e3 R, e1 R⁆ = -e1 R := by ext <;> simp [e1_def, e3_def]
+
 @[simp] theorem lie_e2_e3 : ⁅e2 R, e3 R⁆ = e1 R + e2 R := by
   ext <;> simp [e1_def, e2_def, e3_def]
+
 @[simp] theorem lie_e3_e2 : ⁅e3 R, e2 R⁆ = -(e1 R + e2 R) := by
   ext <;> simp [e1_def, e2_def, e3_def]
 
@@ -816,8 +934,10 @@ def toFunLinearEquiv : JordanSolvable3Ext R ≃ₗ[R] (Fin 4 → R) where
 
 theorem toFunLinearEquiv_def (x : JordanSolvable3Ext R) :
     toFunLinearEquiv R x = ![x.c1, x.c2, x.c3, x.c4] := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_apply (x : JordanSolvable3Ext R) :
     toFunLinearEquiv R x = ![x.c1, x.c2, x.c3, x.c4] := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_symm_apply (v : Fin 4 → R) :
     (toFunLinearEquiv R).symm v = ⟨v 0, v 1, v 2, v 3⟩ := rfl
 
@@ -826,21 +946,28 @@ noncomputable def basis : Module.Basis (Fin 4) R (JordanSolvable3Ext R) :=
   Module.Basis.ofEquivFun (toFunLinearEquiv R)
 
 theorem basis_def : basis R = Module.Basis.ofEquivFun (toFunLinearEquiv R) := rfl
+
 @[simp] theorem basis_equivFun : (basis R).equivFun = toFunLinearEquiv R :=
   Module.Basis.equivFun_ofEquivFun _
+
 @[simp] theorem basis_zero : basis R 0 = e1 R := by
   rw [basis, Module.Basis.coe_ofEquivFun]; ext <;> simp [e1_def]
+
 @[simp] theorem basis_one : basis R 1 = e2 R := by
   rw [basis, Module.Basis.coe_ofEquivFun]; ext <;> simp [e2_def]
+
 @[simp] theorem basis_two : basis R 2 = e3 R := by
   rw [basis, Module.Basis.coe_ofEquivFun]; ext <;> simp [e3_def]
+
 @[simp] theorem basis_three : basis R 3 = e4 R := by
   rw [basis, Module.Basis.coe_ofEquivFun]; ext <;> simp [e4_def]
 
 /-- `JordanSolvable3Ext R` is a free `R`-module of rank `4`. -/
 instance : Module.Free R (JordanSolvable3Ext R) := Module.Free.of_equiv (toFunLinearEquiv R).symm
+
 /-- `JordanSolvable3Ext R` is a finite `R`-module. -/
 instance : Module.Finite R (JordanSolvable3Ext R) := Module.Finite.equiv (toFunLinearEquiv R).symm
+
 /-- `JordanSolvable3Ext R` is nontrivial whenever `R` is nontrivial. -/
 instance [Nontrivial R] : Nontrivial (JordanSolvable3Ext R) :=
   (toFunLinearEquiv R).symm.injective.nontrivial

@@ -96,21 +96,27 @@ variable {k : ℕ} {S R : Type*}
 @[expose] def stpBlockCol (P : Matrix (Fin k) (Fin (k * k)) R) (i : Fin k) :
     Matrix (Fin k) (Fin k) R :=
   Matrix.of fun s j ↦ P s (finProdFinEquiv (i, j))
+
 /-- Definitional expansion of `PaperLib.ProductMatrix.stpBlockCol`. -/
 theorem stpBlockCol_def (P : Matrix (Fin k) (Fin (k * k)) R) (i : Fin k) :
     stpBlockCol P i = Matrix.of fun s j ↦ P s (finProdFinEquiv (i, j)) := rfl
+
 @[simp, grind =] theorem stpBlockCol_apply (P : Matrix (Fin k) (Fin (k * k)) R) (i s j : Fin k) :
     stpBlockCol P i s j = P s (finProdFinEquiv (i, j)) := rfl
+
 /-- Two `k × k²` matrices are equal iff all of their `k × k` block columns agree. -/
 theorem stpBlockCol_ext_iff {P Q : Matrix (Fin k) (Fin (k * k)) R} :
     (∀ i : Fin k, stpBlockCol P i = stpBlockCol Q i) ↔ P = Q := by
   refine ⟨fun h ↦ ext fun s col ↦ ?_, fun h _ ↦ h ▸ rfl⟩
   obtain ⟨⟨i, j⟩, rfl⟩ := finProdFinEquiv.surjective col; exact congr_fun (congr_fun (h i) s) j
+
 @[simp, grind =] theorem stpBlockCol_zero [Zero R] (i : Fin k) :
     stpBlockCol (0 : Matrix (Fin k) (Fin (k * k)) R) i = 0 := by ext s j; rfl
+
 /-- Block-column extraction preserves matrix addition. -/
 theorem stpBlockCol_add [Add R] (P Q : Matrix (Fin k) (Fin (k * k)) R) (i : Fin k) :
     stpBlockCol (P + Q) i = stpBlockCol P i + stpBlockCol Q i := by ext s j; rfl
+
 /-- Block-column extraction commutes with scalar multiplication. -/
 theorem stpBlockCol_smul [SMul S R] (c : S) (P : Matrix (Fin k) (Fin (k * k)) R) (i : Fin k) :
     stpBlockCol (c • P) i = c • stpBlockCol P i := by ext s j; rfl
@@ -120,21 +126,27 @@ variable {k : ℕ} {S R : Type*} [Semiring R] (P : Matrix (Fin k) (Fin (k * k)) 
 /-- Linear left-multiplication matrix pencil `∑ i, x i • stpBlockCol P i`. -/
 @[expose] def stpLeftMul (x : Fin k → R) : Matrix (Fin k) (Fin k) R :=
   ∑ i : Fin k, x i • stpBlockCol P i
+
 /-- Definitional expansion of `PaperLib.ProductMatrix.stpLeftMul`. -/
 theorem stpLeftMul_def (x : Fin k → R) : stpLeftMul P x = ∑ i : Fin k, x i • stpBlockCol P i := rfl
+
 @[simp, grind =] theorem stpLeftMul_apply (x : Fin k → R) (s j : Fin k) :
     stpLeftMul P x s j = ∑ i : Fin k, x i * P s (finProdFinEquiv (i, j)) := by
   rw [stpLeftMul_def, Matrix.sum_apply]; simp
+
 @[simp, grind =] theorem stpLeftMul_zero : stpLeftMul P (0 : Fin k → R) = 0 := by
   simp [stpLeftMul_def]
+
 /-- Additivity of `PaperLib.ProductMatrix.stpLeftMul` in the vector argument. -/
 theorem stpLeftMul_add (x y : Fin k → R) :
     stpLeftMul P (x + y) = stpLeftMul P x + stpLeftMul P y := by
   simp [stpLeftMul_def, add_smul, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `PaperLib.ProductMatrix.stpLeftMul` in the vector argument. -/
 theorem stpLeftMul_smul [Monoid S] [DistribMulAction S R] [IsScalarTower S R R]
     (c : S) (x : Fin k → R) : stpLeftMul P (c • x) = c • stpLeftMul P x := by
   simp [stpLeftMul_def, smul_assoc, Finset.smul_sum]
+
 @[simp, grind =] theorem stpLeftMul_single_one (i : Fin k) :
     stpLeftMul P (Pi.single i 1) = stpBlockCol P i := by ext s j; simp [Pi.single_apply]
 end LeftMulSemiring
@@ -144,16 +156,19 @@ theorem semiTensor_sq_row_eq (k : ℕ) : k * (Nat.lcm (k * k) k / (k * k)) = k :
   by_cases hk : k = 0; · simp [hk]
   rw [Nat.lcm_eq_left (dvd_mul_left k k),
     Nat.div_self (Nat.pos_of_ne_zero (mul_ne_zero hk hk)), mul_one]
+
 /-- Column-dimension simplification `k² * (lcm(k², k) / k) = k * k²`, unconditional for `k : ℕ`. -/
 theorem semiTensor_sq_col_eq (k : ℕ) : k * k * (Nat.lcm (k * k) k / k) = k * (k * k) := by
   by_cases hk : k = 0; · simp [hk]
   rw [Nat.lcm_eq_left (dvd_mul_left k k), Nat.mul_div_cancel_left k (Nat.pos_of_ne_zero hk),
     mul_assoc]
+
 /-- Column-dimension simplification `1 * (lcm(k², k) / k) = k` for `P ⋉ stpColMat x`. -/
 theorem semiTensor_stpColMat_col_eq (k : ℕ) : 1 * (Nat.lcm (k * k) k / k) = k := by
   by_cases hk : k = 0; · simp [hk]
   rw [Nat.lcm_eq_left (dvd_mul_left k k), Nat.mul_div_cancel_left k (Nat.pos_of_ne_zero hk),
     one_mul]
+
 /-- Row-dimension equality for `(P ⋉ stpColMat x) ⋉ stpColMat y`. -/
 theorem semiTensor_stpColMat_stpColMat_left_row_eq (k : ℕ) :
     k * (Nat.lcm (k * k) k / (k * k)) *
@@ -161,33 +176,39 @@ theorem semiTensor_stpColMat_stpColMat_left_row_eq (k : ℕ) :
   by_cases hk : k = 0; · simp [hk]
   rw [semiTensor_sq_row_eq, semiTensor_stpColMat_col_eq, Nat.lcm_self,
     Nat.div_self (Nat.pos_of_ne_zero hk), mul_one]
+
 /-- Column-dimension equality for `(P ⋉ stpColMat x) ⋉ stpColMat y` when `k ≠ 0`. -/
 theorem semiTensor_stpColMat_stpColMat_left_col_eq {k : ℕ} (hk : k ≠ 0) :
     1 * (Nat.lcm (1 * (Nat.lcm (k * k) k / k)) k / k) = 1 := by
   rw [semiTensor_stpColMat_col_eq, Nat.lcm_self, Nat.div_self (Nat.pos_of_ne_zero hk), mul_one]
+
 /-- Row-dimension equality for `P ⋉ (stpColMat x ⋉ stpColMat y)`. -/
 theorem semiTensor_stpColMat_stpColMat_right_row_eq (k : ℕ) :
     k * (Nat.lcm (k * k) (k * (Nat.lcm 1 k / 1)) / (k * k)) = k := by
   by_cases hk : k = 0; · simp [hk]
   rw [Nat.lcm_one_left, Nat.div_one, Nat.lcm_self,
     Nat.div_self (Nat.pos_of_ne_zero (mul_ne_zero hk hk)), mul_one]
+
 /-- Column-dimension equality for `P ⋉ (stpColMat x ⋉ stpColMat y)` when `k ≠ 0`. -/
 theorem semiTensor_stpColMat_stpColMat_right_col_eq {k : ℕ} (hk : k ≠ 0) :
     1 * (Nat.lcm 1 k / k) *
       (Nat.lcm (k * k) (k * (Nat.lcm 1 k / 1)) / (k * (Nat.lcm 1 k / 1))) = 1 := by
   rw [Nat.lcm_one_left, Nat.div_one, Nat.div_self (Nat.pos_of_ne_zero hk), Nat.lcm_self,
     Nat.div_self (Nat.pos_of_ne_zero (mul_ne_zero hk hk)), mul_one, mul_one]
+
 private lemma reindex_finCongr_comp {a a' a'' b b' b'' : ℕ} {R : Type*}
     (ha1 : a = a') (ha2 : a' = a'') (hb1 : b = b') (hb2 : b' = b'')
     (M : Matrix (Fin a) (Fin b) R) :
     reindex (finCongr ha2) (finCongr hb2) (reindex (finCongr ha1) (finCongr hb1) M) =
       reindex (finCongr (ha1.trans ha2)) (finCongr (hb1.trans hb2)) M := by
   subst ha1 ha2 hb1 hb2; rfl
+
 private lemma semiTensor_reindex_left {m m' n n' p q : ℕ} {R : Type*} [Semiring R]
     (hm : m = m') (hn : n = n') (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin p) (Fin q) R) :
     semiTensor (reindex (finCongr hm) (finCongr hn) A) B =
       reindex (finCongr (by rw [hm, hn])) (finCongr (by rw [hn])) (semiTensor A B) := by
   subst hm hn; rfl
+
 private lemma semiTensor_mul_right_aux {m p r q q' : ℕ} {R : Type*} [Semiring R]
     (hp : p ≠ 0) (hr : r ≠ 0) (A : Matrix (Fin m) (Fin (p * r)) R) (B : Matrix (Fin p) (Fin q) R)
     (hm : m * (Nat.lcm (p * r) p / (p * r)) = m) (hq : q * (Nat.lcm (p * r) p / p) = q')
@@ -230,6 +251,7 @@ theorem stpLeftMul_mulVec (x y : Fin k → R) : stpLeftMul P x *ᵥ y = P *ᵥ v
   rw [Finset.sum_comm, ← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
     rw [vecKronecker_finProdFinEquiv]; ring
+
 /-- Reindexed semi-tensor product `P ⋉ stpColMat x` equals `stpLeftMul P x`. -/
 theorem reindex_semiTensor_stpColMat_eq_stpLeftMul (x : Fin k → R) :
     reindex (finCongr (semiTensor_sq_row_eq k)) (finCongr (semiTensor_stpColMat_col_eq k))
@@ -256,10 +278,13 @@ private lemma coe_repr_basis_self (b : Module.Basis (Fin k) R A) (i : Fin k) :
   ext j; simp only [b.repr_self, Finsupp.single_apply, Pi.single_apply]
   by_cases h : i = j; · subst h; simp
   simp [h, Ne.symm h]
+
 private lemma eq_of_coe_repr_eq (b : Module.Basis (Fin k) R A) {x y : A}
     (h : ⇑(b.repr x) = ⇑(b.repr y)) : x = y := b.repr.injective (DFunLike.ext' h)
+
 private lemma coe_repr_equivFun_symm (b : Module.Basis (Fin k) R A) (v : Fin k → R) :
     ⇑(b.repr (b.equivFun.symm v)) = v := by rw [← b.equivFun_apply, b.equivFun.apply_symm_apply]
+
 private lemma repr_sum_apply {ι : Type*} (b : Module.Basis (Fin k) R A) (s : Finset ι)
     (f : ι → A) (r : Fin k) : b.repr (∑ i ∈ s, f i) r = ∑ i ∈ s, b.repr (f i) r :=
   map_sum ((Finsupp.lapply (R := R) r).comp b.repr.toLinearMap) f s
@@ -270,16 +295,21 @@ variable {k : ℕ} {R A : Type*} [CommRing R] [NonUnitalNonAssocRing A] [Module 
 /-- STP product structure matrix `M_A ∈ R^{k × k²}` of `A` in basis `b`. -/
 @[expose] noncomputable def algProductMatrix : Matrix (Fin k) (Fin (k * k)) R :=
   Matrix.of fun s col ↦ b.repr (b (finProdFinEquiv.symm col).1 * b (finProdFinEquiv.symm col).2) s
+
 /-- Definitional expansion of `PaperLib.ProductMatrix.algProductMatrix`. -/
 theorem algProductMatrix_def : algProductMatrix b = Matrix.of fun s col ↦
     b.repr (b (finProdFinEquiv.symm col).1 * b (finProdFinEquiv.symm col).2) s := rfl
+
 @[simp, grind =] theorem algProductMatrix_apply (s : Fin k) (col : Fin (k * k)) :
     algProductMatrix b s col =
       b.repr (b (finProdFinEquiv.symm col).1 * b (finProdFinEquiv.symm col).2) s := rfl
+
 @[grind =] theorem algProductMatrix_apply_finProdFinEquiv (s i j : Fin k) :
     algProductMatrix b s (finProdFinEquiv (i, j)) = b.repr (b i * b j) s := by simp
+
 @[grind =] theorem stpBlockCol_algProductMatrix_apply (i s j : Fin k) :
     stpBlockCol (algProductMatrix b) i s j = b.repr (b i * b j) s := by simp
+
 /-- Basis multiplication expansion `b i * b j = ∑ s, M_A(s, (i, j)) • b s`. -/
 theorem basis_mul_eq_sum_algProductMatrix (i j : Fin k) :
     b i * b j = ∑ s : Fin k, algProductMatrix b s (finProdFinEquiv (i, j)) • b s := by
@@ -301,17 +331,20 @@ theorem repr_mul_eq_algProductMatrix_mulVec (b : Module.Basis (Fin k) R A) (x y 
   rw [hL, mulVec, dotProduct, ← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
     rw [algProductMatrix_apply_finProdFinEquiv, vecKronecker_finProdFinEquiv]; ring
+
 /-- Coordinate product evaluation via the left-multiplication pencil
 `PaperLib.ProductMatrix.stpLeftMul`. -/
 theorem repr_mul_eq_stpLeftMul_mulVec (b : Module.Basis (Fin k) R A) (x y : A) :
     ⇑(b.repr (x * y)) = stpLeftMul (algProductMatrix b) (b.repr x) *ᵥ b.repr y := by
   rw [repr_mul_eq_algProductMatrix_mulVec, stpLeftMul_mulVec]
+
 /-- `stpLeftMul (algProductMatrix b) (b.repr x)` equals `LinearMap.toMatrix b b (mulLeft R x)`. -/
 theorem stpLeftMul_algProductMatrix_eq_toMatrix (b : Module.Basis (Fin k) R A) (x : A) :
     stpLeftMul (algProductMatrix b) (b.repr x) =
       LinearMap.toMatrix b b (LinearMap.mulLeft R x) := by
   ext s j; rw [LinearMap.toMatrix_apply, LinearMap.mulLeft_apply, repr_mul_eq_stpLeftMul_mulVec,
     coe_repr_basis_self]; simp [mulVec, dotProduct, Pi.single_apply]
+
 /-- Left-associated STP column-matrix evaluation `(M_A ⋉ x) ⋉ y = stpColMat (b.repr (x * y))`. -/
 theorem stpColMat_repr_mul_eq_semiTensor_left (hk : k ≠ 0) (b : Module.Basis (Fin k) R A)
     (x y : A) :
@@ -331,6 +364,7 @@ theorem stpColMat_repr_mul_eq_semiTensor_left (hk : k ≠ 0) (b : Module.Basis (
     _ = (stpLeftMul (algProductMatrix b) (b.repr x) * stpColMat (b.repr y)) s 0 := by
           simp [Matrix.mul_apply, mulVec, dotProduct]
     _ = _ := (congr_fun (congr_fun h2 s) 0).symm
+
 /-- Right-associated STP column-matrix evaluation `M_A ⋉ (x ⋉ y) = stpColMat (b.repr (x * y))`. -/
 theorem stpColMat_repr_mul_eq_semiTensor_right (hk : k ≠ 0) (b : Module.Basis (Fin k) R A)
     (x y : A) :
@@ -351,6 +385,7 @@ variable {k : ℕ} {R : Type*} [CommRing R] (P : Matrix (Fin k) (Fin (k * k)) R)
     (fun _ _ _ ↦ by rw [vecKronecker_smul_left, mulVec_smul])
     (fun _ _ _ ↦ by rw [vecKronecker_add_right, mulVec_add])
     (fun _ _ _ ↦ by rw [vecKronecker_smul_right, mulVec_smul])
+
 /-- Definitional expansion of `PaperLib.ProductMatrix.toBilinMapOfProductMatrix`. -/
 theorem toBilinMapOfProductMatrix_def : toBilinMapOfProductMatrix P =
     LinearMap.mk₂ R (fun x y ↦ P *ᵥ vecKronecker x y)
@@ -358,20 +393,27 @@ theorem toBilinMapOfProductMatrix_def : toBilinMapOfProductMatrix P =
       (fun _ _ _ ↦ by rw [vecKronecker_smul_left, mulVec_smul])
       (fun _ _ _ ↦ by rw [vecKronecker_add_right, mulVec_add])
       (fun _ _ _ ↦ by rw [vecKronecker_smul_right, mulVec_smul]) := rfl
+
 @[simp, grind =] theorem toBilinMapOfProductMatrix_apply (x y : Fin k → R) :
     toBilinMapOfProductMatrix P x y = P *ᵥ vecKronecker x y := rfl
+
 /-- Canonical non-unital non-associative `R`-algebra attached to `P`. -/
 abbrev ProductMatrixAlg : Type _ := LinearMap.BilinAlg (toBilinMapOfProductMatrix P)
+
 /-- Standard `Fin k`-indexed `R`-basis of `PaperLib.ProductMatrix.ProductMatrixAlg P`. -/
 @[expose] noncomputable def productMatrixStdBasis : Module.Basis (Fin k) R (ProductMatrixAlg P) :=
   (Pi.basisFun R (Fin k)).map (LinearMap.toBilinAlg (toBilinMapOfProductMatrix P))
+
 /-- Definitional expansion of `PaperLib.ProductMatrix.productMatrixStdBasis`. -/
 theorem productMatrixStdBasis_def : productMatrixStdBasis P =
     (Pi.basisFun R (Fin k)).map (LinearMap.toBilinAlg (toBilinMapOfProductMatrix P)) := rfl
+
 @[simp, grind =] theorem productMatrixStdBasis_val (i : Fin k) :
     (productMatrixStdBasis P i).val = Pi.single i 1 := by simp [productMatrixStdBasis_def]
+
 @[simp, grind =] theorem productMatrixStdBasis_repr_apply (x : ProductMatrixAlg P) (i : Fin k) :
     (productMatrixStdBasis P).repr x i = x.val i := by simp [productMatrixStdBasis_def]; rfl
+
 private lemma vecKronecker_single_single (i j : Fin k) :
     vecKronecker (Pi.single i (1 : R)) (Pi.single j (1 : R)) =
       Pi.single (finProdFinEquiv (i, j)) 1 := by
@@ -381,6 +423,7 @@ private lemma vecKronecker_single_single (i j : Fin k) :
   · subst hi; by_cases hj : j' = j; · subst hj; simp
     simp [hj]
   · simp [Pi.single_apply, hi]
+
 @[simp, grind =] theorem algProductMatrix_productMatrixStdBasis :
     algProductMatrix (productMatrixStdBasis P) = P := by
   rw [← stpBlockCol_ext_iff]; intro i; ext s j
@@ -401,9 +444,11 @@ variable {k : ℕ} {R A : Type*} [CommRing R] [NonUnitalNonAssocRing A] [Module 
   map_add' x y := by ext s; simp
   map_smul' r x := by ext s; simp
   map_mul' x y := by ext s; exact congr_fun (repr_mul_eq_algProductMatrix_mulVec b x y) s
+
 @[simp, grind =] theorem nonUnitalAlgEquivProductMatrixAlg_apply (x : A) :
     nonUnitalAlgEquivProductMatrixAlg b x =
       LinearMap.toBilinAlg (toBilinMapOfProductMatrix (algProductMatrix b)) (b.repr x) := rfl
+
 @[simp, grind =] theorem nonUnitalAlgEquivProductMatrixAlg_symm_apply
     (y : ProductMatrixAlg (algProductMatrix b)) :
     (nonUnitalAlgEquivProductMatrixAlg b).symm y = b.equivFun.symm y.val := rfl
@@ -431,6 +476,7 @@ theorem mul_stpSwapMatrixSq_apply_finProdFinEquiv (P : Matrix (Fin k) (Fin (k * 
   rw [Finset.sum_ite_eq' Finset.univ j]; split_ifs with hm
   · rfl
   · exact absurd (Finset.mem_univ j) hm
+
 /-- Intrinsic matrix form of commutativity: `P * (1 - W_{[k, k]}) = 0` iff `P` is symmetric in the
 two tensor factors of its column index. -/
 theorem productMatrix_sub_stpSwapMatrixSq_eq_zero_iff (P : Matrix (Fin k) (Fin (k * k)) R) :
@@ -441,6 +487,7 @@ theorem productMatrix_sub_stpSwapMatrixSq_eq_zero_iff (P : Matrix (Fin k) (Fin (
   · simpa [mul_stpSwapMatrixSq_apply_finProdFinEquiv] using
       congr_fun (congr_fun h s) (finProdFinEquiv (i, j))
   · rw [stpBlockCol_apply, stpBlockCol_apply, mul_stpSwapMatrixSq_apply_finProdFinEquiv, h i j s]
+
 /-- Commutativity of `A` is equivalent to `algProductMatrix b * (1 - stpSwapMatrixSq k k R) = 0`. -/
 theorem mul_comm_iff_algProductMatrix_sub_stpSwapMatrixSq (b : Module.Basis (Fin k) R A) :
     (∀ x y : A, x * y = y * x) ↔ algProductMatrix b * (1 - stpSwapMatrixSq k k R) = 0 := by
@@ -455,11 +502,13 @@ theorem mul_comm_iff_algProductMatrix_sub_stpSwapMatrixSq (b : Module.Basis (Fin
   exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by
     rw [algProductMatrix_apply_finProdFinEquiv, algProductMatrix_apply_finProdFinEquiv,
       vecKronecker_finProdFinEquiv, vecKronecker_finProdFinEquiv, h i j s, mul_comm (b.repr x i)]
+
 /-- Multiplication in `ProductMatrixAlg P` is commutative iff `P * (1 - W_{[k, k]}) = 0`. -/
 theorem mul_comm_productMatrixAlg_iff (P : Matrix (Fin k) (Fin (k * k)) R) :
     (∀ x y : ProductMatrixAlg P, x * y = y * x) ↔ P * (1 - stpSwapMatrixSq k k R) = 0 := by
   simpa only [algProductMatrix_productMatrixStdBasis] using
     mul_comm_iff_algProductMatrix_sub_stpSwapMatrixSq (productMatrixStdBasis P)
+
 private lemma reindex_semiTensor_self_apply (P : Matrix (Fin k) (Fin (k * k)) R)
     (r i j t : Fin k) :
     reindex (finCongr (semiTensor_sq_row_eq k)) (finCongr (semiTensor_sq_col_eq k))
@@ -478,6 +527,7 @@ private lemma reindex_semiTensor_self_apply (P : Matrix (Fin k) (Fin (k * k)) R)
     Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Matrix.smul_apply, stpBlockCol_apply,
     smul_eq_mul, id_eq]
   exact mul_comm _ _
+
 private lemma mul_kroneckerReindex_one_apply (P : Matrix (Fin k) (Fin (k * k)) R)
     (r i j t : Fin k) :
     (P * kroneckerReindex (1 : Matrix (Fin k) (Fin k) R) P) r
@@ -488,6 +538,7 @@ private lemma mul_kroneckerReindex_one_apply (P : Matrix (Fin k) (Fin (k * k)) R
   refine Finset.sum_congr rfl fun (s : Fin k) _ ↦ ?_
   simp only [kroneckerReindex_apply_finProdFinEquiv, Matrix.one_apply, ite_mul, one_mul, zero_mul,
     mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, stpBlockCol_apply]
+
 /-- Block equivalence for the STP associativity equation `P ⋉ P = P * (I_k ⊗ₗ P)`. -/
 theorem semiTensor_eq_mul_kroneckerReindex_one_iff_blocks (P : Matrix (Fin k) (Fin (k * k)) R) :
     reindex (finCongr (semiTensor_sq_row_eq k)) (finCongr (semiTensor_sq_col_eq k))
@@ -500,6 +551,7 @@ theorem semiTensor_eq_mul_kroneckerReindex_one_iff_blocks (P : Matrix (Fin k) (F
   · obtain ⟨⟨i, col'⟩, rfl⟩ := finProdFinEquiv.surjective col
     obtain ⟨⟨j, t⟩, rfl⟩ := finProdFinEquiv.surjective col'
     rw [reindex_semiTensor_self_apply, mul_kroneckerReindex_one_apply, h i j]
+
 /-- Associativity of `A` is equivalent to `M_A ⋉ M_A = M_A * (I_k ⊗ₗ M_A)`. -/
 theorem mul_assoc_iff_semiTensor_algProductMatrix (b : Module.Basis (Fin k) R A) :
     (∀ x y z : A, (x * y) * z = x * (y * z)) ↔
@@ -527,6 +579,7 @@ theorem mul_assoc_iff_semiTensor_algProductMatrix (b : Module.Basis (Fin k) R A)
         Finset.sum_congr rfl fun i _ ↦ congrArg (b.repr x i • ·) <|
           b.repr.injective <| Finsupp.ext fun r ↦ by
             rw [(hbasis i j t r).1, (hbasis i j t r).2, h i j]
+
 /-- Multiplication in `ProductMatrixAlg P` is associative iff `P ⋉ P = P * (I_k ⊗ₗ P)`. -/
 theorem mul_assoc_productMatrixAlg_iff (P : Matrix (Fin k) (Fin (k * k)) R) :
     (∀ x y z : ProductMatrixAlg P, (x * y) * z = x * (y * z)) ↔
@@ -548,6 +601,7 @@ theorem left_id_iff_stpBlockCol_eq_one :
   · rw [stpBlockCol_algProductMatrix_apply, h (b j), congr_fun (coe_repr_basis_self b j) s,
       Pi.single_apply, Matrix.one_apply]
   · rw [repr_mul_eq_stpLeftMul_mulVec, coe_repr_basis_self, stpLeftMul_single_one, h, one_mulVec]
+
 /-- Basis element `b i₀` is a right identity of `A` iff column `i₀` of `stpBlockCol ... j` equals
 `Pi.single j 1` for every `j`. -/
 theorem right_id_iff_stpBlockCol_col_eq_single :
@@ -572,18 +626,21 @@ variable {n : ℕ} {R : Type*} [CommRing R] (P : Matrix (Fin (n + 1)) (Fin ((n +
     P * (1 - stpSwapMatrixSq (n + 1) (n + 1) R) = 0 ∧
     reindex (finCongr (semiTensor_sq_row_eq (n + 1))) (finCongr (semiTensor_sq_col_eq (n + 1)))
       (semiTensor P P) = P * kroneckerReindex (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) R) P
+
 /-- Definitional expansion of `PaperLib.ProductMatrix.IsCommAssocUnitalProductMatrix`. -/
 theorem isCommAssocUnitalProductMatrix_def : IsCommAssocUnitalProductMatrix P =
     (stpBlockCol P 0 = 1 ∧ (∀ j : Fin (n + 1), (fun r ↦ stpBlockCol P j r 0) = Pi.single j 1) ∧
       P * (1 - stpSwapMatrixSq (n + 1) (n + 1) R) = 0 ∧
       reindex (finCongr (semiTensor_sq_row_eq (n + 1))) (finCongr (semiTensor_sq_col_eq (n + 1)))
         (semiTensor P P) = P * kroneckerReindex (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) R) P) := rfl
+
 @[grind =] theorem isCommAssocUnitalProductMatrix_iff : IsCommAssocUnitalProductMatrix P ↔
     stpBlockCol P 0 = 1 ∧ (∀ j : Fin (n + 1), (fun r ↦ stpBlockCol P j r 0) = Pi.single j 1) ∧
       P * (1 - stpSwapMatrixSq (n + 1) (n + 1) R) = 0 ∧
       reindex (finCongr (semiTensor_sq_row_eq (n + 1))) (finCongr (semiTensor_sq_col_eq (n + 1)))
         (semiTensor P P) = P * kroneckerReindex (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) R) P :=
   Iff.rfl
+
 /-- Coordinate carrier of the commutative unital `R`-algebra defined by `P` (`1 = e_0`). -/
 @[ext] structure CommProductMatrixAlg (hP : IsCommAssocUnitalProductMatrix P) where
   /-- Coordinate vector in `Fin (n + 1) → R`. -/
@@ -591,38 +648,63 @@ theorem isCommAssocUnitalProductMatrix_def : IsCommAssocUnitalProductMatrix P =
 namespace CommProductMatrixAlg
 variable {P} {hP : IsCommAssocUnitalProductMatrix P}
 instance instZero : Zero (CommProductMatrixAlg P hP) := ⟨⟨0⟩⟩
+
 instance instOne : One (CommProductMatrixAlg P hP) := ⟨⟨Pi.single 0 1⟩⟩
+
 instance instInhabited : Inhabited (CommProductMatrixAlg P hP) := ⟨0⟩
+
 instance instAdd : Add (CommProductMatrixAlg P hP) := ⟨fun x y ↦ ⟨x.coords + y.coords⟩⟩
+
 instance instNeg : Neg (CommProductMatrixAlg P hP) := ⟨fun x ↦ ⟨-x.coords⟩⟩
+
 instance instSub : Sub (CommProductMatrixAlg P hP) := ⟨fun x y ↦ ⟨x.coords - y.coords⟩⟩
+
 instance instSMulNat : SMul ℕ (CommProductMatrixAlg P hP) := ⟨fun m x ↦ ⟨m • x.coords⟩⟩
+
 instance instSMulInt : SMul ℤ (CommProductMatrixAlg P hP) := ⟨fun m x ↦ ⟨m • x.coords⟩⟩
+
 instance instSMul : SMul R (CommProductMatrixAlg P hP) := ⟨fun r x ↦ ⟨r • x.coords⟩⟩
+
 instance instMul : Mul (CommProductMatrixAlg P hP) :=
   ⟨fun x y ↦ ⟨P *ᵥ vecKronecker x.coords y.coords⟩⟩
+
 instance instNatCast : NatCast (CommProductMatrixAlg P hP) := ⟨fun m ↦ ⟨(m : R) • Pi.single 0 1⟩⟩
+
 instance instIntCast : IntCast (CommProductMatrixAlg P hP) := ⟨fun m ↦ ⟨(m : R) • Pi.single 0 1⟩⟩
+
 @[simp, grind =] theorem zero_coords : (0 : CommProductMatrixAlg P hP).coords = 0 := rfl
+
 @[simp, grind =] theorem one_coords : (1 : CommProductMatrixAlg P hP).coords = Pi.single 0 1 := rfl
+
 @[simp, grind =] theorem add_coords (x y : CommProductMatrixAlg P hP) :
     (x + y).coords = x.coords + y.coords := rfl
+
 @[simp, grind =] theorem neg_coords (x : CommProductMatrixAlg P hP) : (-x).coords = -x.coords := rfl
+
 @[simp, grind =] theorem sub_coords (x y : CommProductMatrixAlg P hP) :
     (x - y).coords = x.coords - y.coords := rfl
+
 @[simp, grind =] theorem smul_coords (r : R) (x : CommProductMatrixAlg P hP) :
     (r • x).coords = r • x.coords := rfl
+
 @[simp, grind =] theorem mul_coords (x y : CommProductMatrixAlg P hP) :
     (x * y).coords = P *ᵥ vecKronecker x.coords y.coords := rfl
+
 private lemma nsc (m : ℕ) (x : CommProductMatrixAlg P hP) : (m • x).coords = m • x.coords := rfl
+
 private lemma zsc (m : ℤ) (x : CommProductMatrixAlg P hP) : (m • x).coords = m • x.coords := rfl
+
 private lemma nc (m : ℕ) : (m : CommProductMatrixAlg P hP).coords = (m : R) • Pi.single 0 1 := rfl
+
 private lemma ic (m : ℤ) : (m : CommProductMatrixAlg P hP).coords = (m : R) • Pi.single 0 1 := rfl
+
 private theorem mul_comm_aux (x y : CommProductMatrixAlg P hP) : x * y = y * x := by
   ext s; exact congr_fun (congrArg LinearMap.BilinAlg.val
     ((mul_comm_productMatrixAlg_iff P).mpr hP.2.2.1 ⟨x.coords⟩ ⟨y.coords⟩)) s
+
 private theorem one_mul_aux (x : CommProductMatrixAlg P hP) : 1 * x = x := by
   ext s; rw [mul_coords, one_coords, ← stpLeftMul_mulVec, stpLeftMul_single_one, hP.1, one_mulVec]
+
 /-- Commutative ring structure on `PaperLib.ProductMatrix.CommProductMatrixAlg P hP`. -/
 instance instCommRing : CommRing (CommProductMatrixAlg P hP) :=
   { add_assoc := fun _ _ _ ↦ (by ext; simp [add_assoc]), zero_add := fun _ ↦ (by ext; simp)
@@ -643,18 +725,22 @@ instance instCommRing : CommRing (CommProductMatrixAlg P hP) :=
     natCast_zero := (by ext; simp [nc]), natCast_succ := fun _ ↦ (by ext; simp [nc]; ring)
     intCast := (·), intCast_ofNat := fun _ ↦ (by ext; simp [ic, nc])
     intCast_negSucc := fun _ ↦ (by ext; simp [ic, nc]; ring) }
+
 /-- `R`-module structure on `PaperLib.ProductMatrix.CommProductMatrixAlg P hP`. -/
 instance instModule : Module R (CommProductMatrixAlg P hP) :=
   { one_smul := fun _ ↦ (by ext; simp), mul_smul := fun _ _ _ ↦ (by ext; simp [mul_assoc])
     smul_zero := fun _ ↦ (by ext; simp), smul_add := fun _ _ _ ↦ (by ext; simp [mul_add])
     add_smul := fun _ _ _ ↦ (by ext; simp [add_mul]), zero_smul := fun _ ↦ (by ext; simp) }
+
 /-- Commutative `R`-algebra structure on `PaperLib.ProductMatrix.CommProductMatrixAlg P hP`. -/
 instance instAlgebra : Algebra R (CommProductMatrixAlg P hP) :=
   Algebra.ofModule (fun _ _ _ ↦ by ext; simp [vecKronecker_smul_left, mulVec_smul])
     (fun _ _ _ ↦ by ext; simp [vecKronecker_smul_right, mulVec_smul])
+
 @[simp, grind =] theorem algebraMap_coords (r : R) :
     (algebraMap R (CommProductMatrixAlg P hP) r).coords = r • Pi.single 0 1 := by
   rw [Algebra.algebraMap_eq_smul_one, smul_coords, one_coords]
+
 /-- Nontriviality of `PaperLib.ProductMatrix.CommProductMatrixAlg P hP` over any nontrivial
 commutative ring `R`. -/
 @[expose] instance instNontrivial [Nontrivial R] : Nontrivial (CommProductMatrixAlg P hP) :=
@@ -666,22 +752,29 @@ variable (hP : IsCommAssocUnitalProductMatrix P)
   { toFun := CommProductMatrixAlg.mk, invFun := CommProductMatrixAlg.coords
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem commProductMatrixLinearEquiv_apply_coords (v : Fin (n + 1) → R) :
     (commProductMatrixLinearEquiv P hP v).coords = v := rfl
+
 @[simp, grind =] theorem commProductMatrixLinearEquiv_symm_apply (x : CommProductMatrixAlg P hP) :
     (commProductMatrixLinearEquiv P hP).symm x = x.coords := rfl
+
 /-- Standard `Fin (n + 1)`-indexed `R`-basis of
 `PaperLib.ProductMatrix.CommProductMatrixAlg P hP`. -/
 @[expose] noncomputable def commProductMatrixStdBasis :
     Module.Basis (Fin (n + 1)) R (CommProductMatrixAlg P hP) :=
   (Pi.basisFun R (Fin (n + 1))).map (commProductMatrixLinearEquiv P hP)
+
 @[simp, grind =] theorem commProductMatrixStdBasis_coords (i : Fin (n + 1)) :
     (commProductMatrixStdBasis P hP i).coords = Pi.single i 1 := by simp [commProductMatrixStdBasis]
+
 @[simp, grind =] theorem commProductMatrixStdBasis_zero :
     commProductMatrixStdBasis P hP 0 = 1 := by ext j; simp
+
 @[simp, grind =] theorem commProductMatrixStdBasis_repr_apply (x : CommProductMatrixAlg P hP)
     (i : Fin (n + 1)) : (commProductMatrixStdBasis P hP).repr x i = x.coords i := by
   simp [commProductMatrixStdBasis]
+
 @[simp, grind =] theorem algProductMatrix_commProductMatrixStdBasis :
     algProductMatrix (commProductMatrixStdBasis P hP) = P := by
   rw [← stpBlockCol_ext_iff]; intro i; ext s j; simp [stpBlockCol_apply, vecKronecker_single_single]
@@ -700,6 +793,7 @@ variable [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
       left_inv := fun v ↦ by simp [mulVec_mulVec, mul_nonsing_inv T hT]
       right_inv := fun v ↦ by simp [mulVec_mulVec, nonsing_inv_mul T hT] }
   bA.equivFun.trans (eMat.trans bB.equivFun.symm)
+
 /-- Definitional expansion of `PaperLib.ProductMatrix.coordChangeLinearEquiv`. -/
 theorem coordChangeLinearEquiv_def : coordChangeLinearEquiv bA bB T hT =
     (let eMat : (Fin k → R) ≃ₗ[R] (Fin k → R) :=
@@ -707,10 +801,12 @@ theorem coordChangeLinearEquiv_def : coordChangeLinearEquiv bA bB T hT =
         left_inv := fun v ↦ by simp [mulVec_mulVec, mul_nonsing_inv T hT]
         right_inv := fun v ↦ by simp [mulVec_mulVec, nonsing_inv_mul T hT] }
      bA.equivFun.trans (eMat.trans bB.equivFun.symm)) := rfl
+
 @[simp, grind =] theorem repr_coordChangeLinearEquiv (x : A) :
     ⇑(bB.repr (coordChangeLinearEquiv bA bB T hT x)) = T⁻¹ *ᵥ bA.repr x := by
   rw [← bB.equivFun_apply, coordChangeLinearEquiv_def]
   dsimp only [LinearEquiv.trans_apply]; rw [bB.equivFun.apply_symm_apply]; rfl
+
 @[simp, grind =] theorem repr_coordChangeLinearEquiv_symm (y : B) :
     ⇑(bA.repr ((coordChangeLinearEquiv bA bB T hT).symm y)) = T *ᵥ bB.repr y := by
   rw [← bA.equivFun_apply, coordChangeLinearEquiv_def]
@@ -755,34 +851,43 @@ variable {r k : ℕ} {R : Type*} [CommRing R]
 /-- A family `M` is jointly nonsingular if `(∑ i, c i • M i).det = 0 → c = 0`. -/
 @[expose] def IsJointlyNonsingularFamily (M : Fin r → Matrix (Fin k) (Fin k) R) : Prop :=
   ∀ c : Fin r → R, (∑ i : Fin r, c i • M i).det = 0 → c = 0
+
 /-- Definitional expansion of `PaperLib.ProductMatrix.IsJointlyNonsingularFamily`. -/
 theorem isJointlyNonsingularFamily_def (M : Fin r → Matrix (Fin k) (Fin k) R) :
     IsJointlyNonsingularFamily M = (∀ c : Fin r → R, (∑ i : Fin r, c i • M i).det = 0 → c = 0) :=
   rfl
+
 @[grind =] theorem isJointlyNonsingularFamily_iff (M : Fin r → Matrix (Fin k) (Fin k) R) :
     IsJointlyNonsingularFamily M ↔ ∀ c : Fin r → R, (∑ i : Fin r, c i • M i).det = 0 → c = 0 :=
   Iff.rfl
+
 /-- A `k × k²` matrix `A` is jointly nonsingular if `stpBlockCol A` is jointly nonsingular. -/
 @[expose] def IsJointlyNonsingular (A : Matrix (Fin k) (Fin (k * k)) R) : Prop :=
   IsJointlyNonsingularFamily (stpBlockCol A)
+
 /-- Definitional expansion of `PaperLib.ProductMatrix.IsJointlyNonsingular`. -/
 theorem isJointlyNonsingular_def (A : Matrix (Fin k) (Fin (k * k)) R) :
     IsJointlyNonsingular A = IsJointlyNonsingularFamily (stpBlockCol A) := rfl
+
 @[grind =] theorem isJointlyNonsingular_iff (A : Matrix (Fin k) (Fin (k * k)) R) :
     IsJointlyNonsingular A ↔ ∀ c : Fin k → R, (stpLeftMul A c).det = 0 → c = 0 := Iff.rfl
+
 /-- Determinantal characteristic polynomial `det(∑ i, X_i • stpBlockCol A i)`. -/
 @[expose] noncomputable def stpCharMvPoly (A : Matrix (Fin k) (Fin (k * k)) R) :
     MvPolynomial (Fin k) R :=
   (Matrix.of fun r c : Fin k ↦
     ∑ i : Fin k, MvPolynomial.C (stpBlockCol A i r c) * MvPolynomial.X i).det
+
 /-- Definitional expansion of `PaperLib.ProductMatrix.stpCharMvPoly`. -/
 theorem stpCharMvPoly_def (A : Matrix (Fin k) (Fin (k * k)) R) : stpCharMvPoly A =
     (Matrix.of fun r c : Fin k ↦
       ∑ i : Fin k, MvPolynomial.C (stpBlockCol A i r c) * MvPolynomial.X i).det := rfl
+
 @[simp, grind =] theorem eval_stpCharMvPoly (A : Matrix (Fin k) (Fin (k * k)) R) (x : Fin k → R) :
     MvPolynomial.eval x (stpCharMvPoly A) = (stpLeftMul A x).det := by
   rw [stpCharMvPoly_def, RingHom.map_det]
   congr 1; ext r c; simp [RingHom.mapMatrix_apply, stpLeftMul_apply, mul_comm]
+
 /-- `PaperLib.ProductMatrix.stpCharMvPoly A` is homogeneous of total degree `k`. -/
 theorem isHomogeneous_stpCharMvPoly (A : Matrix (Fin k) (Fin (k * k)) R) :
     (stpCharMvPoly A).IsHomogeneous k := by
@@ -795,6 +900,7 @@ theorem isHomogeneous_stpCharMvPoly (A : Matrix (Fin k) (Fin (k * k)) R) :
       MvPolynomial.IsHomogeneous.prod _ _ _ fun _ _ ↦
         MvPolynomial.IsHomogeneous.sum _ _ _ fun _ _ ↦ MvPolynomial.isHomogeneous_C_mul_X _ _
   simpa using hsum
+
 /-- `(stpLeftMul (algProductMatrix b) (b.repr z)).det = Algebra.norm R z`. -/
 theorem det_stpLeftMul_algProductMatrix_eq_norm {B : Type*} [Ring B] [Algebra R B]
     (b : Module.Basis (Fin k) R B) (z : B) :
@@ -808,11 +914,13 @@ private lemma mulVec_eq_zero_of_isUnit {M : Matrix (Fin k) (Fin k) K} {y : Fin k
     (hM : IsUnit M) (hy : M *ᵥ y = 0) : y = 0 := by
   have hu := (isUnit_iff_isUnit_det _).mp hM
   rw [← one_mulVec y, ← nonsing_inv_mul _ hu, ← mulVec_mulVec, hy, mulVec_zero]
+
 /-- Over a field `K`, `IsJointlyNonsingular A` iff `stpLeftMul A x` is a unit for all `x ≠ 0`. -/
 theorem isJointlyNonsingular_iff_forall_isUnit_stpLeftMul (A : Matrix (Fin k) (Fin (k * k)) K) :
     IsJointlyNonsingular A ↔ ∀ x : Fin k → K, x ≠ 0 → IsUnit (stpLeftMul A x) := by
   simp only [isJointlyNonsingular_iff, isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
   exact ⟨fun h x hx hd ↦ hx (h x hd), fun h x hd ↦ by_contra fun hx ↦ h x hx hd⟩
+
 /-- Over a field `K`, `IsJointlyNonsingular A` iff `stpCharMvPoly A` has no nontrivial zeros. -/
 theorem isJointlyNonsingular_iff_forall_eval_stpCharMvPoly_ne_zero
     (A : Matrix (Fin k) (Fin (k * k)) K) :
@@ -820,6 +928,7 @@ theorem isJointlyNonsingular_iff_forall_eval_stpCharMvPoly_ne_zero
       ∀ x : Fin k → K, x ≠ 0 → MvPolynomial.eval x (stpCharMvPoly A) ≠ 0 := by
   simp only [eval_stpCharMvPoly, isJointlyNonsingular_iff]
   exact ⟨fun h x hx hd ↦ hx (h x hd), fun h x hd ↦ by_contra fun hx ↦ h x hx hd⟩
+
 /-- Five-way equivalence characterizing `PaperLib.ProductMatrix.IsJointlyNonsingular` over a
 field `K`. -/
 theorem isJointlyNonsingular_tfae (A : Matrix (Fin k) (Fin (k * k)) K) :
@@ -837,6 +946,7 @@ theorem isJointlyNonsingular_tfae (A : Matrix (Fin k) (Fin (k * k)) K) :
     obtain ⟨y, hy, hxy⟩ := exists_mulVec_eq_zero_iff.mpr hdet
     rw [stpLeftMul_mulVec] at hxy; exact (h x y hxy).elim hx hy
   tfae_finish
+
 private lemma exists_mul_eq_of_isUnit_stpLeftMul {A : Type*} [NonUnitalNonAssocRing A]
     [Module K A] [IsScalarTower K A A] [SMulCommClass K A A] (b : Module.Basis (Fin k) K A)
     (hJ : ∀ v : Fin k → K, v ≠ 0 → IsUnit (stpLeftMul (algProductMatrix b) v))
@@ -847,6 +957,7 @@ private lemma exists_mul_eq_of_isUnit_stpLeftMul {A : Type*} [NonUnitalNonAssocR
     eq_of_coe_repr_eq b ?_⟩
   rw [repr_mul_eq_stpLeftMul_mulVec, coe_repr_equivFun_symm, mulVec_mulVec,
     mul_nonsing_inv _ hu, one_mulVec]
+
 private lemma isUnit_stpLeftMul_of_cancel {A : Type*} [NonUnitalNonAssocRing A] [Module K A]
     [IsScalarTower K A A] [SMulCommClass K A A] (b : Module.Basis (Fin k) K A) {v : Fin k → K}
     {y : A} (hcancel : ∀ j : Fin k, b.equivFun.symm v * (y * b j) = b j) :
@@ -859,6 +970,7 @@ private lemma isUnit_stpLeftMul_of_cancel {A : Type*} [NonUnitalNonAssocRing A] 
       coe_repr_basis_self] at hcol
     simpa [mulVec, dotProduct, Pi.single_apply, Matrix.one_apply] using hcol.symm
   exact (isUnit_iff_isUnit_det _).mpr (IsUnit.of_mul_eq_one _ (by rw [← det_mul, hmul, det_one]))
+
 /-- Over `K`, a nontrivial commutative `K`-algebra `A` with basis `b` is a field iff
 `algProductMatrix b` is jointly nonsingular. -/
 theorem isField_iff_isJointlyNonsingular_algProductMatrix {A : Type*} [CommRing A] [Algebra K A]
@@ -871,6 +983,7 @@ theorem isField_iff_isJointlyNonsingular_algProductMatrix {A : Type*} [CommRing 
   have hz : b.equivFun.symm v ≠ 0 := fun h0 ↦ hv (by rw [← coe_repr_equivFun_symm b v, h0]; simp)
   obtain ⟨w, hzw⟩ := hF.mul_inv_cancel hz
   exact isUnit_stpLeftMul_of_cancel b fun j ↦ by rw [← mul_assoc, hzw, one_mul]
+
 /-- General STP field criterion over `K`: a nontrivial finite-basis `K`-algebra `A` admits a field
 structure iff `algProductMatrix b` satisfies STP commutativity, associativity, and joint
 nonsingularity. -/
@@ -923,6 +1036,7 @@ private theorem isCommAssocUnitalProductMatrix_gaussianRat :
      rw [QuadraticAlgebra.basis_apply_zero, mul_one],
    (mul_comm_iff_algProductMatrix_sub_stpSwapMatrixSq _).mp mul_comm,
    (mul_assoc_iff_semiTensor_algProductMatrix _).mp mul_assoc⟩
+
 /-- Positive field witness: `QuadraticAlgebra ℚ (-1) 0` (`ℚ[i]`) satisfies all three STP field
 conditions, has characteristic polynomial `x₀² + x₁²`, and is a field. -/
 private theorem quadraticAlgebra_gaussianRat_witness :
@@ -954,6 +1068,7 @@ private theorem quadraticAlgebra_gaussianRat_witness :
   exact ⟨isCommAssocUnitalProductMatrix_gaussianRat.2.2.1,
     isCommAssocUnitalProductMatrix_gaussianRat.2.2.2, hchar, hJ,
     (isField_iff_isJointlyNonsingular_algProductMatrix b).mpr hJ, hF_comm⟩
+
 /-- Sharpness witness 1: `DualNumber ℚ` satisfies STP commutativity and STP associativity on
 `TauCeti.dualNumberBasis ℚ`, yet fails `IsJointlyNonsingular` at `![0, 1]`. -/
 private theorem dualNumber_rat_not_jointlyNonsingular :
@@ -973,6 +1088,7 @@ private theorem dualNumber_rat_not_jointlyNonsingular :
   exact ⟨(mul_comm_iff_algProductMatrix_sub_stpSwapMatrixSq b).mp mul_comm,
     (mul_assoc_iff_semiTensor_algProductMatrix b).mp mul_assoc, hc_ne, hdet,
     fun hJ ↦ hc_ne (hJ ![(0 : ℚ), 1] hdet)⟩
+
 /-- Sharpness witness 2: `Quaternion ℚ` satisfies STP associativity and `IsJointlyNonsingular`,
 yet fails STP commutativity `P * (1 - stpSwapMatrixSq 4 4 ℚ) = 0`. -/
 private theorem quaternion_rat_sharpness_witness :

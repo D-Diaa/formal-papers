@@ -53,8 +53,10 @@ namespace TauCeti.PDE
 
 /-- Positivity of the period `2π`. -/
 local instance instFactTwoPiPosSemiclassicalGWP : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
+
 /-- Sobolev threshold `1/2 < 1` for 1D circle algebra. -/
 local instance instFactHalfLtOneSemiclassicalGWP : Fact ((1 / 2 : ℝ) < 1) := ⟨by norm_num⟩
+
 /-- Sobolev threshold `1/2 < 3` for 1D circle algebra. -/
 local instance instFactHalfLtThreeSemiclassicalGWP : Fact ((1 / 2 : ℝ) < 3) := ⟨by norm_num⟩
 

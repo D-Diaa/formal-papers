@@ -548,6 +548,7 @@ def Subgraph.IsUnreachableVertex (M : G.Subgraph) (v : V) : Prop :=
 lemma Subgraph.isEvenVertex_def (M : G.Subgraph) (v : V) :
     M.IsEvenVertex v = (∃ u ∉ M.verts, ∃ p : G.Walk u v,
       p.IsPath ∧ M.IsAlternatingFromUnmatched p ∧ Even p.length) := by rfl
+
 @[grind =] theorem Subgraph.isEvenVertex_iff {M : G.Subgraph} {v : V} :
     M.IsEvenVertex v ↔ ∃ u ∉ M.verts, ∃ p : G.Walk u v,
       p.IsPath ∧ M.IsAlternatingFromUnmatched p ∧ Even p.length := by rw [Subgraph.isEvenVertex_def]
@@ -555,12 +556,14 @@ lemma Subgraph.isEvenVertex_def (M : G.Subgraph) (v : V) :
 lemma Subgraph.isOddVertex_def (M : G.Subgraph) (v : V) :
     M.IsOddVertex v = (∃ u ∉ M.verts, ∃ p : G.Walk u v,
       p.IsPath ∧ M.IsAlternatingFromUnmatched p ∧ Odd p.length) := by rfl
+
 @[grind =] theorem Subgraph.isOddVertex_iff {M : G.Subgraph} {v : V} :
     M.IsOddVertex v ↔ ∃ u ∉ M.verts, ∃ p : G.Walk u v,
       p.IsPath ∧ M.IsAlternatingFromUnmatched p ∧ Odd p.length := by rw [Subgraph.isOddVertex_def]
 
 lemma Subgraph.isUnreachableVertex_def (M : G.Subgraph) (v : V) :
     M.IsUnreachableVertex v = (¬ M.IsEvenVertex v ∧ ¬ M.IsOddVertex v) := by rfl
+
 @[simp, grind =] theorem Subgraph.isUnreachableVertex_iff {M : G.Subgraph} {v : V} :
     M.IsUnreachableVertex v ↔ ¬ M.IsEvenVertex v ∧ ¬ M.IsOddVertex v := by
   rw [Subgraph.isUnreachableVertex_def]
@@ -988,16 +991,19 @@ def IsDMUnreachable (G : SimpleGraph V) (v : V) : Prop :=
 
 lemma isDMEven_def (G : SimpleGraph V) (v : V) :
     G.IsDMEven v = (∃ M : G.Subgraph, M.IsMaxMatching ∧ M.IsEvenVertex v) := by rfl
+
 @[grind =] theorem isDMEven_iff {G : SimpleGraph V} {v : V} :
     G.IsDMEven v ↔ ∃ M : G.Subgraph, M.IsMaxMatching ∧ M.IsEvenVertex v := by rw [isDMEven_def]
 
 lemma isDMOdd_def (G : SimpleGraph V) (v : V) :
     G.IsDMOdd v = (∃ M : G.Subgraph, M.IsMaxMatching ∧ M.IsOddVertex v) := by rfl
+
 @[grind =] theorem isDMOdd_iff {G : SimpleGraph V} {v : V} :
     G.IsDMOdd v ↔ ∃ M : G.Subgraph, M.IsMaxMatching ∧ M.IsOddVertex v := by rw [isDMOdd_def]
 
 lemma isDMUnreachable_def (G : SimpleGraph V) (v : V) :
     G.IsDMUnreachable v = (∃ M : G.Subgraph, M.IsMaxMatching ∧ M.IsUnreachableVertex v) := by rfl
+
 @[grind =] theorem isDMUnreachable_iff {G : SimpleGraph V} {v : V} :
     G.IsDMUnreachable v ↔ ∃ M : G.Subgraph, M.IsMaxMatching ∧ M.IsUnreachableVertex v := by
   rw [isDMUnreachable_def]

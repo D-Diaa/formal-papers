@@ -684,6 +684,7 @@ mutual
 def nnfPos {V : Type*} : Luk2Formula V → Luk2Formula V
   | .var v => .var v | .imp α β => .imp (nnfPos α) (nnfPos β)
   | .sim α => .sim (nnfPos α) | .delta α => .delta (nnfPos α) | .neg α => nnfNeg α
+
 /-- Negative `¬`-negation normal form `φ⁻` of `φ : Luk2Formula V` equivalent to `¬φ`. -/
 def nnfNeg {V : Type*} : Luk2Formula V → Luk2Formula V
   | .var v => .neg (.var v) | .imp α β => .sim (.imp (.sim (nnfNeg α)) (.sim (nnfNeg β)))
@@ -790,13 +791,17 @@ def conflationMap (x : ProductBilattice unitInterval unitInterval) :
 
 lemma conflationMap_def (x : ProductBilattice unitInterval unitInterval) :
     conflationMap x = ⟨MVAlgebra.mvNeg x.snd, MVAlgebra.mvNeg x.fst⟩ := rfl
+
 @[simp, grind =] lemma conflationMap_fst (x : ProductBilattice unitInterval unitInterval) :
     (conflationMap x).fst = MVAlgebra.mvNeg x.snd := rfl
+
 @[simp, grind =] lemma conflationMap_snd (x : ProductBilattice unitInterval unitInterval) :
     (conflationMap x).snd = MVAlgebra.mvNeg x.fst := rfl
+
 @[simp, grind =] lemma conflationMap_conflationMap
     (x : ProductBilattice unitInterval unitInterval) :
     conflationMap (conflationMap x) = x := by ext <;> simp [MVAlgebra.mvNeg_neg]
+
 @[simp, grind =] lemma conflationMap_top :
     conflationMap (⊤ : ProductBilattice unitInterval unitInterval) = ⊤ := by ext <;> simp
 
@@ -1014,6 +1019,7 @@ def nnfPos {V : Type*} : NLukFormula V → NLukFormula V
   | .wimp α β => .wimp (nnfPos α) (nnfPos β)
   | .sim α => .sim (nnfPos α)
   | .neg α => nnfNeg α
+
 /-- Negative normal form `φ⁻` of `φ : NLukFormula V` in `{→△, ~}` over literals. -/
 def nnfNeg {V : Type*} : NLukFormula V → NLukFormula V
   | .var v => .neg (.var v)

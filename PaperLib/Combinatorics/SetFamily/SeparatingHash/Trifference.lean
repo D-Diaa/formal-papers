@@ -241,8 +241,10 @@ theorem trifferCount_comm₁₃ [Fintype ι] [DecidableEq α] (x y z : ι → α
 
 @[simp] theorem trifferCount_self_left [Fintype ι] [DecidableEq α] (x z : ι → α) :
     trifferCount x x z = 0 := by simp [trifferCount_def]
+
 @[simp] theorem trifferCount_self_mid [Fintype ι] [DecidableEq α] (x y : ι → α) :
     trifferCount x y y = 0 := by simp [trifferCount_def]
+
 @[simp] theorem trifferCount_self_right [Fintype ι] [DecidableEq α] (x y : ι → α) :
     trifferCount x y x = 0 := by simp [trifferCount_def]
 

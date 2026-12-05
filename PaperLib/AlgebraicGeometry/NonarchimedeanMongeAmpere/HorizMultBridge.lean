@@ -13,11 +13,12 @@ import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine
 /-!
 # Scheme-Level Horizontal Multiplicity Bridge on Projective Curve Models
 
-Connects the Artinian quotient `Q₁ := Γ(X, D(s₁|_X)) ⧸ (s₀|_X / s₁|_X)` to the Henselian
-connected-component rank theorem (`CurveHorizontalMult.finiteDomainDecomposition_rank_eq`),
-showing that every maximal ideal `𝔪` of `Q₁` has `reductionCenter` lying on a unique
-special-fiber component `η(𝔪) ∈ topSpecialFiberPoints K 𝒳`, and that for every `η`:
-`∑_{η(𝔪) = η} finrank K (Q₁ ⧸ 𝔪.asIdeal ^ n) = mult(η) · (M · V_η)`.
+Sets up the affine chart-1 ring homomorphism `R[X] →+* Γ(𝒳, D(s₁))` induced by a finite
+basepoint-free pair `(s₀, s₁)` on `M : InvertibleSheaf 𝒳` (`modelChart1_isAffineOpen_and_finite`,
+`modelChart1PolyHom_finite`), proves generic-fiber base-change isomorphisms
+(`pullback_tensor_field_iso`, `modelChart1_quot_tensor_field_iso`), and connects
+`Q₁ := Γ(X, D(s₁|_X)) ⧸ (s₀|_X / s₁|_X)` to the Henselian connected-component decomposition over
+`HenselianPolyOrigin` (`chart1_connectedComponent_reductionCenter`).
 -/
 
 public section
@@ -941,6 +942,7 @@ noncomputable def henselianPolyOriginToFieldAlg (K : Type u) [NontriviallyNormed
       change ((henselianPolyOriginToValuationSubring K (polyToHenselianPolyOrigin K P) : R) :
         K) = _
       rw [henselianPolyOriginToValuationSubring_poly P] }
+
 lemma henselianPolyOriginToFieldAlg_apply {K : Type u} [NontriviallyNormedField K]
     [CompleteSpace K] [IsUltrametricDist K]
     (a : HenselianPolyOrigin (NormedField.valuationSubring K)) :

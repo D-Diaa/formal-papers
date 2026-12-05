@@ -82,6 +82,7 @@ private lemma mem_orthogonal_eq_smul_of_finrank_eq_one
 section GeodesicSphereWitness
 
 private abbrev EAmb (n : ℕ) := EuclideanSpace ℝ (Fin (n + 1))
+
 private abbrev SUnit (n : ℕ) := Metric.sphere (0 : EAmb n) 1
 
 /-- **Gauss equation for a geodesic sphere in constant curvature `b`**: the geodesic sphere
@@ -211,9 +212,13 @@ end GeodesicSphereWitness
 section CliffordTorusWitness
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E4 := EuclideanSpace ℝ (Fin 4)
+
 private abbrev S1 := Metric.sphere (0 : E2) 1
+
 private abbrev S3 := Metric.sphere (0 : E4) 1
+
 private abbrev I2 := ModelWithCorners.prod (𝓡 1) (𝓡 1)
 
 private lemma instFactFinrankTwo : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) = 1 + 1) :=

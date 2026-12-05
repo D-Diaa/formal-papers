@@ -158,14 +158,18 @@ instance instIntCast : IntCast TemperedSequence :=
   ⟨fun m ↦ ⟨fun _ ↦ (m : ℂ), by exact exists_growth_const (m : ℂ)⟩⟩
 
 @[simp, grind =] theorem zero_apply (n : ℤ) : (0 : TemperedSequence) n = 0 := rfl
+
 @[simp, grind =] theorem add_apply (a b : TemperedSequence) (n : ℤ) : (a + b) n = a n + b n := rfl
+
 @[simp, grind =] theorem neg_apply (a : TemperedSequence) (n : ℤ) : (-a) n = -a n := rfl
+
 @[simp, grind =] theorem sub_apply (a b : TemperedSequence) (n : ℤ) : (a - b) n = a n - b n := rfl
 
 @[simp, grind =] theorem smul_apply {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ ℂ]
     (r : R) (a : TemperedSequence) (n : ℤ) : (r • a) n = r • a n := rfl
 
 @[simp, grind =] theorem one_apply (n : ℤ) : (1 : TemperedSequence) n = 1 := rfl
+
 @[simp, grind =] theorem mul_apply (a b : TemperedSequence) (n : ℤ) : (a * b) n = a n * b n := rfl
 
 /-- Additive commutative group structure on `TemperedSequence`. -/

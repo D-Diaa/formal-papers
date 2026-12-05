@@ -445,7 +445,7 @@ theorem comp_fst_ae_eq_comp_snd_of_stronglyMeasurable (μ : Measure Ω) [IsProba
 
 end RelProdMeasure
 
-/-! ### 2. Relative Kernel Operator and Relative Weak-Mixing Dichotomy -/
+/-! ### 2. Relative Kernel Operator and Relative Bessel Inequality -/
 
 section MulLpOp
 

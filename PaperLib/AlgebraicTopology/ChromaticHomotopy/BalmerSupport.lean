@@ -83,36 +83,46 @@ def zeroLocus (ℱ : Set C) : Set (BalmerSpectrum C) := {P | ∀ X ∈ ℱ, ¬ P
 /-- Definitional unfolding of `BalmerSpectrum.zeroLocus`. -/
 lemma zeroLocus_def (ℱ : Set C) :
     zeroLocus ℱ = {P : BalmerSpectrum C | ∀ X ∈ ℱ, ¬ P.carrier X} := rfl
+
 @[simp, grind =] lemma mem_zeroLocus_iff (ℱ : Set C) (P : BalmerSpectrum C) :
     P ∈ zeroLocus ℱ ↔ ∀ X ∈ ℱ, ¬ P.carrier X := Iff.rfl
+
 /-- `zeroLocus ℱ` is the intersection of the Balmer supports of objects in `ℱ`. -/
 lemma zeroLocus_eq_biInter_balmerSupport (ℱ : Set C) :
     zeroLocus ℱ = ⋂ X ∈ ℱ, balmerSupport X := by
   ext P; simp only [mem_zeroLocus_iff, Set.mem_iInter, mem_balmerSupport_iff]
+
 @[simp, grind =] lemma zeroLocus_singleton_eq_balmerSupport (X : C) :
     zeroLocus ({X} : Set C) = balmerSupport X := by ext P; simp
+
 @[simp, grind =] lemma zeroLocus_empty : zeroLocus (∅ : Set C) = Set.univ := by ext P; simp
+
 @[simp, grind =] lemma zeroLocus_univ : zeroLocus (Set.univ : Set C) = ∅ := by
   ext P; simp only [mem_zeroLocus_iff, Set.mem_univ, forall_const, Set.mem_empty_iff_false,
     iff_false, not_forall, not_not]
   exact ⟨0, P.carrier.prop_zero⟩
+
 @[simp, grind =] lemma zeroLocus_union (ℱ 𝒢 : Set C) :
     zeroLocus (ℱ ∪ 𝒢) = zeroLocus ℱ ∩ zeroLocus 𝒢 := by
   ext P; simp only [mem_zeroLocus_iff, Set.mem_union, Set.mem_inter_iff]
   exact ⟨fun h ↦ ⟨fun X hX ↦ h X (Or.inl hX), fun X hX ↦ h X (Or.inr hX)⟩,
     fun ⟨h₁, h₂⟩ X hX ↦ hX.elim (h₁ X) (h₂ X)⟩
+
 /-- Zero loci convert indexed unions of object sets into intersections. -/
 lemma zeroLocus_iUnion {ι : Sort*} (ℱ : ι → Set C) :
     zeroLocus (⋃ i, ℱ i) = ⋂ i, zeroLocus (ℱ i) := by
   ext P; simp only [mem_zeroLocus_iff, Set.mem_iUnion, Set.mem_iInter]
   exact ⟨fun h i X hX ↦ h X ⟨i, hX⟩, fun h X ⟨i, hX⟩ ↦ h i X hX⟩
+
 /-- `BalmerSpectrum.zeroLocus` is antitone with respect to inclusion of object sets. -/
 lemma antitone_zeroLocus : Antitone (zeroLocus (C := C)) :=
   fun _ _ h _ hP X hX ↦ hP X (h hX)
+
 /-- Every zero locus `zeroLocus ℱ` is closed in `BalmerSpectrum C`. -/
 theorem isClosed_zeroLocus (ℱ : Set C) : IsClosed (zeroLocus ℱ) := by
   rw [zeroLocus_eq_biInter_balmerSupport]
   exact isClosed_biInter fun X _ ↦ isClosed_balmerSupport X
+
 /-- A subset `Z` of `BalmerSpectrum C` is closed iff `Z = zeroLocus ℱ` for some `ℱ : Set C`. -/
 theorem isClosed_iff_eq_zeroLocus (Z : Set (BalmerSpectrum C)) :
     IsClosed Z ↔ ∃ ℱ : Set C, Z = zeroLocus ℱ := by
@@ -129,11 +139,14 @@ theorem isClosed_iff_eq_zeroLocus (Z : Set (BalmerSpectrum C)) :
 `Z : Set (BalmerSpectrum C)`. -/
 def idealOfSubset (Z : Set (BalmerSpectrum C)) : ObjectProperty C :=
   fun X ↦ balmerSupport X ⊆ Z
+
 /-- Definitional unfolding of `BalmerSpectrum.idealOfSubset`. -/
 lemma idealOfSubset_def (Z : Set (BalmerSpectrum C)) :
     idealOfSubset Z = fun X ↦ balmerSupport X ⊆ Z := rfl
+
 @[simp, grind =] lemma mem_idealOfSubset_iff (Z : Set (BalmerSpectrum C)) (X : C) :
     idealOfSubset Z X ↔ balmerSupport X ⊆ Z := Iff.rfl
+
 /-- `idealOfSubset Z` is the intersection $\bigcap_{\mathcal{P} \notin Z} \mathcal{P}$ of all
 prime thick tensor-ideals outside `Z`. -/
 theorem idealOfSubset_eq_iInf (Z : Set (BalmerSpectrum C)) :
@@ -141,6 +154,7 @@ theorem idealOfSubset_eq_iInf (Z : Set (BalmerSpectrum C)) :
   ext X; rw [mem_idealOfSubset_iff, iInf_apply, iInf_Prop_eq]
   exact ⟨fun h ⟨P, hPZ⟩ ↦ by_contra fun hPX ↦ hPZ (h hPX),
     fun h P hPX ↦ by_contra fun hPZ ↦ hPX (h ⟨P, hPZ⟩)⟩
+
 /-- `idealOfSubset Z` as `sInf` of `{Q | ∃ P ∉ Z, Q = P.carrier}`. -/
 theorem idealOfSubset_eq_sInf (Z : Set (BalmerSpectrum C)) :
     idealOfSubset Z =
@@ -148,22 +162,28 @@ theorem idealOfSubset_eq_sInf (Z : Set (BalmerSpectrum C)) :
   refine le_antisymm (le_sInf ?_) ?_
   · rintro _ ⟨P, hPZ, rfl⟩ X hX; by_contra hPX; exact hPZ (hX hPX)
   · rw [idealOfSubset_eq_iInf]; exact le_iInf fun ⟨P, hPZ⟩ ↦ sInf_le ⟨P, hPZ, rfl⟩
+
 /-- `idealOfSubset Z` is a radical thick tensor-ideal for every `Z : Set (BalmerSpectrum C)`. -/
 instance instIsRadicalTensorIdealIdealOfSubset (Z : Set (BalmerSpectrum C)) :
     (idealOfSubset Z).IsRadicalTensorIdeal := by
   rw [idealOfSubset_eq_iInf]; infer_instance
+
 @[simp, grind =] lemma idealOfSubset_univ :
     idealOfSubset (Set.univ : Set (BalmerSpectrum C)) = ⊤ := by ext X; simp
+
 /-- `idealOfSubset ∅` is the intersection of all prime thick tensor-ideals of `C`. -/
 lemma idealOfSubset_empty :
     idealOfSubset (∅ : Set (BalmerSpectrum C)) = ⨅ P : BalmerSpectrum C, P.carrier := by
   rw [idealOfSubset_eq_iInf]; ext X; simp [iInf_apply, iInf_Prop_eq]
+
 /-- `BalmerSpectrum.idealOfSubset` is monotone. -/
 lemma monotone_idealOfSubset : Monotone (idealOfSubset (C := C)) :=
   fun _ _ h _ hX ↦ hX.trans h
+
 @[simp, grind =] lemma idealOfSubset_inter (Z₁ Z₂ : Set (BalmerSpectrum C)) :
     idealOfSubset (Z₁ ∩ Z₂) = idealOfSubset Z₁ ⊓ idealOfSubset Z₂ := by
   ext X; simp [Set.subset_inter_iff]
+
 /-- `idealOfSubset` preserves arbitrary indexed intersections. -/
 lemma idealOfSubset_iInter {ι : Sort*} (Z : ι → Set (BalmerSpectrum C)) :
     idealOfSubset (⋂ i, Z i) = ⨅ i, idealOfSubset (Z i) := by
@@ -172,42 +192,53 @@ lemma idealOfSubset_iInter {ι : Sort*} (Z : ι → Set (BalmerSpectrum C)) :
 /-- The **open kernel** of `U : Set (BalmerSpectrum C)`: the radical thick tensor-ideal of objects
 vanishing on `U` ($\mathrm{supp}(X) \cap U = \emptyset$, i.e., $\mathrm{supp}(X) \subseteq U^c$). -/
 def openKernel (U : Set (BalmerSpectrum C)) : ObjectProperty C := idealOfSubset Uᶜ
+
 /-- Definitional unfolding of `BalmerSpectrum.openKernel`. -/
 lemma openKernel_def (U : Set (BalmerSpectrum C)) : openKernel U = idealOfSubset Uᶜ := rfl
+
 @[simp, grind =] lemma mem_openKernel_iff (U : Set (BalmerSpectrum C)) (X : C) :
     openKernel U X ↔ ∀ P ∈ U, P.carrier X := by
   rw [openKernel_def, mem_idealOfSubset_iff, Set.subset_def]
   exact ⟨fun h P hPU ↦ by_contra fun hPX ↦ h P hPX hPU, fun h P hPX hPU ↦ hPX (h P hPU)⟩
+
 /-- An object `X` lies in `openKernel U` iff `U ⊆ balmerOpen X`. -/
 lemma mem_openKernel_iff_subset_balmerOpen (U : Set (BalmerSpectrum C)) (X : C) :
     openKernel U X ↔ U ⊆ balmerOpen X := by
   simp only [mem_openKernel_iff, Set.subset_def, mem_balmerOpen_iff]
+
 /-- `openKernel U` is the intersection $\bigcap_{\mathcal{P} \in U} \mathcal{P}$ of all primes in
 `U`. -/
 theorem openKernel_eq_iInf (U : Set (BalmerSpectrum C)) :
     openKernel U = ⨅ P : {P : BalmerSpectrum C // P ∈ U}, P.1.carrier := by
   ext X; rw [mem_openKernel_iff, iInf_apply, iInf_Prop_eq]
   exact ⟨fun h ⟨P, hPU⟩ ↦ h P hPU, fun h P hPU ↦ h ⟨P, hPU⟩⟩
+
 /-- `openKernel U` is a radical thick tensor-ideal for every `U : Set (BalmerSpectrum C)`. -/
 instance instIsRadicalTensorIdealOpenKernel (U : Set (BalmerSpectrum C)) :
     (openKernel U).IsRadicalTensorIdeal := by
   rw [openKernel_def]; infer_instance
+
 @[simp, grind =] lemma openKernel_empty : openKernel (∅ : Set (BalmerSpectrum C)) = ⊤ := by
   ext X; simp
+
 /-- `openKernel Set.univ` is the intersection of all prime thick tensor-ideals of `C`. -/
 lemma openKernel_univ :
     openKernel (Set.univ : Set (BalmerSpectrum C)) = ⨅ P : BalmerSpectrum C, P.carrier := by
   ext X; simp [iInf_apply, iInf_Prop_eq]
+
 /-- `BalmerSpectrum.openKernel` is antitone. -/
 lemma antitone_openKernel : Antitone (openKernel (C := C)) :=
   fun _ _ h ↦ monotone_idealOfSubset (Set.compl_subset_compl.mpr h)
+
 @[simp, grind =] lemma openKernel_union (U₁ U₂ : Set (BalmerSpectrum C)) :
     openKernel (U₁ ∪ U₂) = openKernel U₁ ⊓ openKernel U₂ := by
   simp only [openKernel_def, Set.compl_union, idealOfSubset_inter]
+
 /-- `openKernel` converts indexed unions of subsets into indexed intersections of ideals. -/
 lemma openKernel_iUnion {ι : Sort*} (U : ι → Set (BalmerSpectrum C)) :
     openKernel (⋃ i, U i) = ⨅ i, openKernel (U i) := by
   simp only [openKernel_def, Set.compl_iUnion, idealOfSubset_iInter]
+
 /-- Every object `X` belongs to the open kernel of its own `balmerOpen X`. -/
 lemma mem_openKernel_balmerOpen_self (X : C) : openKernel (balmerOpen X) X :=
   (mem_openKernel_iff_subset_balmerOpen _ _).mpr subset_rfl
@@ -344,8 +375,10 @@ variable {C : Type u} [Category.{v} C] {X : Type*}
 /-- The prime thick tensor-ideal `{P : C | x ∉ σ P}` cut out by a point `x : X` under a support
 assignment `σ : C → Set X`. -/
 def idealAt (σ : C → Set X) (x : X) : ObjectProperty C := fun P ↦ x ∉ σ P
+
 /-- Definitional unfolding of `IsBalmerSupport.idealAt`. -/
 lemma idealAt_def (σ : C → Set X) (x : X) : idealAt σ x = fun P ↦ x ∉ σ P := rfl
+
 @[simp, grind =] lemma mem_idealAt_iff (σ : C → Set X) (x : X) (P : C) :
     idealAt σ x P ↔ x ∉ σ P := Iff.rfl
 end IsBalmerSupport
@@ -387,16 +420,21 @@ def toBalmerSpectrum (hσ : IsBalmerSupport σ) : C(X, BalmerSpectrum C) where
         balmerOpen P = (σ P)ᶜ := by
       ext x; simp only [Set.mem_preimage, mem_balmerOpen_iff, mem_idealAt_iff, Set.mem_compl_iff]
     rw [heq]; exact (hσ.isClosed P).isOpen_compl
+
 /-- Definitional unfolding of `IsBalmerSupport.toBalmerSpectrum`. -/
 lemma toBalmerSpectrum_def (hσ : IsBalmerSupport σ) :
     hσ.toBalmerSpectrum =
       ⟨fun x ↦ ⟨idealAt σ x, inferInstance⟩, hσ.toBalmerSpectrum.continuous_toFun⟩ := rfl
+
 @[simp, grind =] lemma toBalmerSpectrum_apply (hσ : IsBalmerSupport σ) (x : X) :
     (hσ.toBalmerSpectrum x).carrier = idealAt σ x := rfl
+
 @[grind =] lemma toBalmerSpectrum_carrier_apply (hσ : IsBalmerSupport σ) (x : X) (P : C) :
     (hσ.toBalmerSpectrum x).carrier P ↔ x ∉ σ P := Iff.rfl
+
 @[simp, grind =] theorem preimage_balmerSupport (hσ : IsBalmerSupport σ) (P : C) :
     hσ.toBalmerSpectrum ⁻¹' balmerSupport P = σ P := by ext x; simp
+
 @[simp, grind =] theorem preimage_balmerOpen (hσ : IsBalmerSupport σ) (P : C) :
     hσ.toBalmerSpectrum ⁻¹' balmerOpen P = (σ P)ᶜ := by ext x; simp
 
@@ -532,27 +570,34 @@ def principalThick (P : C) : ObjectProperty C := thickClosure (fun X : C ↦ X =
 /-- Definitional unfolding of `ObjectProperty.principalThick`. -/
 lemma principalThick_def (P : C) :
     principalThick P = thickClosure (fun X : C ↦ X = P) := rfl
+
 /-- `principalThick P` is a thick subcategory of `C`. -/
 instance instIsThickPrincipalThick (P : C) : (principalThick P).IsThick :=
   inferInstanceAs (thickClosure (fun X : C ↦ X = P)).IsThick
+
 @[simp] lemma prop_principalThick_self (P : C) : principalThick P P := by
   rw [principalThick_def]; exact le_thickClosure _ P rfl
+
 @[simp, grind =] theorem principalThick_le_iff {P : C} {Q : ObjectProperty C} [Q.IsThick] :
     principalThick P ≤ Q ↔ Q P := by
   rw [principalThick_def, thickClosure_le_iff]
   exact ⟨fun h ↦ h P rfl, fun h _ hX ↦ hX ▸ h⟩
+
 /-- Any zero object generates `IsZero (C := C)`. -/
 theorem principalThick_of_isZero {Z : C} (hZ : IsZero Z) :
     principalThick Z = IsZero (C := C) :=
   le_antisymm (principalThick_le_iff.mpr hZ) (isZero_le_of_isThick _)
+
 @[simp, grind =] theorem principalThick_zero_eq_isZero :
     principalThick (0 : C) = IsZero (C := C) :=
   principalThick_of_isZero (isZero_zero C)
+
 /-- Isomorphic objects generate the same principal thick subcategory. -/
 theorem principalThick_iso {P Q : C} (e : P ≅ Q) : principalThick P = principalThick Q :=
   le_antisymm
     (principalThick_le_iff.mpr ((principalThick Q).prop_of_iso e.symm (prop_principalThick_self Q)))
     (principalThick_le_iff.mpr ((principalThick P).prop_of_iso e (prop_principalThick_self P)))
+
 @[simp, grind =] theorem principalThick_shift (P : C) (n : ℤ) :
     principalThick (P⟦n⟧) = principalThick P :=
   le_antisymm
@@ -560,16 +605,19 @@ theorem principalThick_iso {P Q : C} (e : P ≅ Q) : principalThick P = principa
     (principalThick_le_iff.mpr
       (((principalThick (P⟦n⟧)).prop_shift_iff_of_isStableUnderShift P n).mp
         (prop_principalThick_self (P⟦n⟧))))
+
 /-- `principalThick P ≤ principalThick (P ⊞ Q)`. -/
 theorem principalThick_le_biprod_left (P Q : C) : principalThick P ≤ principalThick (P ⊞ Q) :=
   principalThick_le_iff.mpr
     ((prop_biprod_iff_of_isThick (principalThick (P ⊞ Q)) P Q).mp
       (prop_principalThick_self (P ⊞ Q))).1
+
 /-- `principalThick Q ≤ principalThick (P ⊞ Q)`. -/
 theorem principalThick_le_biprod_right (P Q : C) : principalThick Q ≤ principalThick (P ⊞ Q) :=
   principalThick_le_iff.mpr
     ((prop_biprod_iff_of_isThick (principalThick (P ⊞ Q)) P Q).mp
       (prop_principalThick_self (P ⊞ Q))).2
+
 /-- The principal thick subcategory generated by `P ⊞ Q` is the thick join of `principalThick P`
 and `principalThick Q`. -/
 theorem principalThick_biprod (P Q : C) :
@@ -579,6 +627,7 @@ theorem principalThick_biprod (P Q : C) :
   refine principalThick_le_iff.mpr ((prop_biprod_iff_of_isThick _ P Q).mpr ?_)
   exact ⟨le_thickClosure _ P (Or.inl (prop_principalThick_self P)),
     le_thickClosure _ Q (Or.inr (prop_principalThick_self Q))⟩
+
 /-- In a triangulated category, `principalThick P` coincides with
 `triangEnvelope (fun X : C ↦ X = P)`. -/
 theorem principalThick_eq_triangEnvelope [IsTriangulated C] (P : C) :
@@ -670,20 +719,26 @@ instance instPartialOrder : PartialOrder (PrincipalThickSubcategory C) :=
 
 @[simp, grind =] lemma mem_carrier_iff (A : PrincipalThickSubcategory C) (X : C) :
     A.carrier X ↔ X ∈ A := Iff.rfl
+
 @[simp, grind =] lemma carrier_le_carrier_iff {A B : PrincipalThickSubcategory C} :
     A.carrier ≤ B.carrier ↔ A ≤ B :=
   ⟨fun h _ hX ↦ h _ hX, fun h _ hX ↦ h hX⟩
+
 @[simp, grind =] lemma mem_ofObj_iff (P X : C) :
     X ∈ ofObj P ↔ ObjectProperty.principalThick P X := Iff.rfl
+
 lemma self_mem_ofObj (P : C) : P ∈ ofObj P :=
   ObjectProperty.prop_principalThick_self P
+
 @[simp, grind =] lemma ofObj_le_iff (P : C) (A : PrincipalThickSubcategory C) :
     ofObj P ≤ A ↔ P ∈ A := by
   rw [← carrier_le_carrier_iff, carrier_ofObj, ObjectProperty.principalThick_le_iff,
     mem_carrier_iff]
+
 /-- Isomorphic objects generate the same principal thick subcategory. -/
 lemma ofObj_iso {P Q : C} (e : P ≅ Q) : ofObj P = ofObj Q := by
   ext X; rw [carrier_ofObj, carrier_ofObj, ObjectProperty.principalThick_iso e]
+
 @[simp, grind =] lemma ofObj_shift (P : C) (n : ℤ) : ofObj (P⟦n⟧) = ofObj P := by
   ext X; rw [carrier_ofObj, carrier_ofObj, ObjectProperty.principalThick_shift]
 
@@ -694,11 +749,14 @@ noncomputable instance instOrderBot : OrderBot (PrincipalThickSubcategory C) whe
     change X ∈ ofObj (0 : C) at hX
     rw [mem_ofObj_iff, ObjectProperty.principalThick_zero_eq_isZero] at hX
     exact A.carrier.prop_of_isZero hX
+
 @[simp, grind =] lemma mem_bot_iff (X : C) :
     X ∈ (⊥ : PrincipalThickSubcategory C) ↔ IsZero X := by
   change X ∈ ofObj (0 : C) ↔ _
   rw [mem_ofObj_iff, ObjectProperty.principalThick_zero_eq_isZero]
+
 @[simp, grind =] lemma ofObj_zero : ofObj (0 : C) = ⊥ := rfl
+
 /-- Any zero object generates `⊥ : PrincipalThickSubcategory C`. -/
 lemma ofObj_of_isZero {Z : C} (hZ : IsZero Z) : ofObj Z = ⊥ := by
   ext X; rw [carrier_ofObj, ObjectProperty.principalThick_of_isZero hZ]
@@ -720,8 +778,10 @@ instance instSemilatticeSup : SemilatticeSup (PrincipalThickSubcategory C) where
     rw [← carrier_le_carrier_iff]
     exact ObjectProperty.thickClosure_le_iff.mpr
       (sup_le (carrier_le_carrier_iff.mpr hAC) (carrier_le_carrier_iff.mpr hBC))
+
 @[simp, grind =] lemma carrier_sup (A B : PrincipalThickSubcategory C) :
     (A ⊔ B).carrier = (A.carrier ⊔ B.carrier).thickClosure := rfl
+
 @[simp, grind =] lemma ofObj_biprod (P Q : C) : ofObj (P ⊞ Q) = ofObj P ⊔ ofObj Q := by
   ext X; rw [carrier_ofObj, ObjectProperty.principalThick_biprod]; rfl
 
@@ -730,13 +790,16 @@ def toThickSubcategory : PrincipalThickSubcategory C ↪o ThickSubcategory C whe
   toFun A := ⟨A.carrier, inferInstance⟩
   inj' _ _ h := ext fun X ↦ iff_of_eq (congrArg (fun S : ThickSubcategory C ↦ S.carrier X) h)
   map_rel_iff' := Iff.rfl
+
 @[simp, grind =] lemma toThickSubcategory_apply (A : PrincipalThickSubcategory C) :
     (toThickSubcategory A).carrier = A.carrier := rfl
+
 @[simp, grind =] lemma toThickSubcategory_bot :
     toThickSubcategory (⊥ : PrincipalThickSubcategory C) = ⊥ := by
   refine ThickSubcategory.ext fun X ↦ ?_
   rw [toThickSubcategory_apply, ThickSubcategory.carrier_bot, mem_carrier_iff]
   exact mem_bot_iff X
+
 @[simp, grind =] lemma toThickSubcategory_sup (A B : PrincipalThickSubcategory C) :
     toThickSubcategory (A ⊔ B) = toThickSubcategory A ⊔ toThickSubcategory B := by
   refine ThickSubcategory.ext fun X ↦ ?_
@@ -881,6 +944,7 @@ noncomputable instance instOrderTopPrincipalThickProd (K : Type) [Field K] :
 theorem isBalmerSupport_balmerSupport_ratProd :
     IsBalmerSupport (balmerSupport (C := PeriodicVectorCat ℚ × PeriodicVectorCat ℚ)) :=
   inferInstance
+
 /-- Negative `[Nontrivial]` support-system witness: the constant `Set.univ` assignment on
 `PeriodicVectorCat ℚ × PeriodicVectorCat ℚ` fails `zero` and is not an `IsBalmerSupport`. -/
 theorem not_isBalmerSupport_const_univ_ratProd :
@@ -890,6 +954,7 @@ theorem not_isBalmerSupport_const_univ_ratProd :
   have hmem : fstZeroPrime ℚ ∈ (Set.univ :
       Set (BalmerSpectrum (PeriodicVectorCat ℚ × PeriodicVectorCat ℚ))) := trivial
   rw [h.zero] at hmem; exact hmem
+
 private lemma not_mem_of_principalThick_le_prime {A B : PeriodicVectorCat ℚ × PeriodicVectorCat ℚ}
     (Q : BalmerSpectrum (PeriodicVectorCat ℚ × PeriodicVectorCat ℚ))
     (hle : PrincipalThickSubcategory.ofObj B ≤ PrincipalThickSubcategory.ofObj A)
@@ -897,6 +962,7 @@ private lemma not_mem_of_principalThick_le_prime {A B : PeriodicVectorCat ℚ ×
   have : Q.carrier.IsThick := {}
   exact hnot ((ObjectProperty.principalThick_le_iff.mpr hQ) _
     ((PrincipalThickSubcategory.ofObj_le_iff _ _).mp hle))
+
 /-- In `PrincipalThickSubcategory (PeriodicVectorCat ℚ × PeriodicVectorCat ℚ)`,
 `⊥ < ofObj (𝟙_, 0)`. -/
 theorem bot_lt_ofObj_unit_zero_ratProd :
@@ -908,6 +974,7 @@ theorem bot_lt_ofObj_unit_zero_ratProd :
     h ▸ PrincipalThickSubcategory.self_mem_ofObj _
   exact not_isZero_unit ℚ
     ((CategoryTheory.Prod.fst _ _).map_isZero ((PrincipalThickSubcategory.mem_bot_iff _).mp h0))
+
 /-- In `PrincipalThickSubcategory (PeriodicVectorCat ℚ × PeriodicVectorCat ℚ)`,
 `ofObj (𝟙_, 0) < ⊤`. -/
 theorem ofObj_unit_zero_lt_top_ratProd :
@@ -919,6 +986,7 @@ theorem ofObj_unit_zero_lt_top_ratProd :
     rw [h]; exact le_top
   exact not_mem_of_principalThick_le_prime (sndZeroPrime ℚ) hle
     (Limits.isZero_zero _) (not_isZero_unit ℚ)
+
 /-- Incomparability witness: `ofObj (𝟙_, 0) ≰ ofObj (0, 𝟙_)` in
 `PrincipalThickSubcategory (PeriodicVectorCat ℚ × PeriodicVectorCat ℚ)`. -/
 theorem not_ofObj_unit_zero_le_zero_unit_ratProd :
@@ -926,6 +994,7 @@ theorem not_ofObj_unit_zero_le_zero_unit_ratProd :
       PrincipalThickSubcategory.ofObj ((0 : PeriodicVectorCat ℚ), 𝟙_ (PeriodicVectorCat ℚ)) :=
   fun hle ↦ not_mem_of_principalThick_le_prime (fstZeroPrime ℚ) hle
     (Limits.isZero_zero _) (not_isZero_unit ℚ)
+
 /-- Incomparability witness: `ofObj (0, 𝟙_) ≰ ofObj (𝟙_, 0)` in
 `PrincipalThickSubcategory (PeriodicVectorCat ℚ × PeriodicVectorCat ℚ)`. -/
 theorem not_ofObj_zero_unit_le_unit_zero_ratProd :

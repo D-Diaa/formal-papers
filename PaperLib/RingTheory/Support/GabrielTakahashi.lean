@@ -153,6 +153,7 @@ theorem serreClassToSubExtClosedClass_def (R : Type u) [Ring R] [IsNoetherianRin
     serreClassToSubExtClosedClass.{u, v} R X =
       ⟨X.1, X.2.toContainsZero, X.2.toIsClosedUnderSubobjects,
         X.2.toIsClosedUnderExtensions⟩ := rfl
+
 @[simp, grind =] theorem serreClassToSubExtClosedClass_apply_val {R : Type u} [Ring R]
     [IsNoetherianRing R] (X : SerreClass.{u, v} R) :
     (serreClassToSubExtClosedClass.{u, v} R X).1 = X.1 := rfl
@@ -221,14 +222,17 @@ variable {R : Type u} [CommRing R]
 theorem support_mono {X Y : ObjectProperty (FGModuleCat.{v} R)} (h : X ≤ Y) :
     support X ⊆ support Y := fun _ hp ↦
   let ⟨M, hXM, hpM⟩ := mem_support_iff.mp hp; mem_support_iff.mpr ⟨M, h M hXM, hpM⟩
+
 /-- `FGModuleCat.supportPreimage` is monotone with respect to subset inclusion. -/
 theorem supportPreimage_mono {W₁ W₂ : Set (PrimeSpectrum R)} (h : W₁ ⊆ W₂) :
     supportPreimage.{u, v} W₁ ≤ supportPreimage.{u, v} W₂ := fun _ hM ↦ hM.trans h
+
 /-- `FGModuleCat.associatedPrimeSpectrum` is monotone with respect to subcategory inclusion. -/
 theorem associatedPrimeSpectrum_mono {X Y : ObjectProperty (FGModuleCat.{v} R)} (h : X ≤ Y) :
     associatedPrimeSpectrum X ⊆ associatedPrimeSpectrum Y := fun _ hp ↦
   let ⟨M, hXM, hpM⟩ := mem_associatedPrimeSpectrum_iff.mp hp
   mem_associatedPrimeSpectrum_iff.mpr ⟨M, h M hXM, hpM⟩
+
 /-- `FGModuleCat.associatedPrimesPreimage` is monotone with respect to subset inclusion. -/
 theorem associatedPrimesPreimage_mono {W₁ W₂ : Set (PrimeSpectrum R)} (h : W₁ ⊆ W₂) :
     associatedPrimesPreimage.{u, v} W₁ ≤ associatedPrimesPreimage.{u, v} W₂ :=
@@ -337,6 +341,7 @@ variable (R) in
 
 @[simp, grind =] theorem gabrielSerreOrderIso_apply_val [Small.{v} R] (X : SerreClass.{u, v} R) :
     (gabrielSerreOrderIso.{u, v} R X).1 = support X.1 := rfl
+
 @[simp, grind =] theorem gabrielSerreOrderIso_symm_apply_val [Small.{v} R]
     (W : {W : Set (PrimeSpectrum R) // StableUnderSpecialization W}) :
     ((gabrielSerreOrderIso.{u, v} R).symm W).1 = supportPreimage.{u, v} W.1 := rfl
@@ -523,6 +528,7 @@ and arbitrary subsets of `PrimeSpectrum R`. -/
 
 @[simp, grind =] theorem takahashiOrderIso_apply [Small.{v} R] (X : SubExtClosedClass.{u, v} R) :
     takahashiOrderIso.{u, v} R X = associatedPrimeSpectrum X.1 := rfl
+
 @[simp, grind =] theorem takahashiOrderIso_symm_apply_val [Small.{v} R]
     (W : Set (PrimeSpectrum R)) :
     ((takahashiOrderIso.{u, v} R).symm W).1 = associatedPrimesPreimage.{u, v} W := rfl

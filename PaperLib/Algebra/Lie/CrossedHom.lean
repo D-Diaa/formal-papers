@@ -117,18 +117,30 @@ instance instBracketSelf : Bracket (ActModule ρ) (ActModule ρ) where
 variable {ρ}
 
 @[simp] theorem ofAct_toAct (v : h) : (toAct ρ v).ofAct = v := rfl
+
 @[simp] theorem toAct_ofAct (u : ActModule ρ) : toAct ρ u.ofAct = u := rfl
+
 @[simp, grind =] theorem ofAct_zero : (0 : ActModule ρ).ofAct = 0 := rfl
+
 @[simp, grind =] theorem ofAct_add (u v : ActModule ρ) : (u + v).ofAct = u.ofAct + v.ofAct := rfl
+
 @[simp, grind =] theorem ofAct_sub (u v : ActModule ρ) : (u - v).ofAct = u.ofAct - v.ofAct := rfl
+
 @[simp, grind =] theorem ofAct_neg (u : ActModule ρ) : (-u).ofAct = -u.ofAct := rfl
+
 @[simp, grind =] theorem ofAct_smul (r : R) (u : ActModule ρ) : (r • u).ofAct = r • u.ofAct := rfl
+
 @[simp, grind =] theorem ofAct_lie_self (u v : ActModule ρ) :
     (⁅u, v⁆ : ActModule ρ).ofAct = ⁅u.ofAct, v.ofAct⁆ := rfl
+
 @[simp, grind =] theorem toAct_zero : toAct ρ (0 : h) = 0 := rfl
+
 @[simp, grind =] theorem toAct_add (u v : h) : toAct ρ (u + v) = toAct ρ u + toAct ρ v := rfl
+
 @[simp, grind =] theorem toAct_sub (u v : h) : toAct ρ (u - v) = toAct ρ u - toAct ρ v := rfl
+
 @[simp, grind =] theorem toAct_neg (u : h) : toAct ρ (-u) = -toAct ρ u := rfl
+
 @[simp, grind =] theorem toAct_smul (r : R) (u : h) : toAct ρ (r • u) = r • toAct ρ u := rfl
 
 variable (ρ)
@@ -155,6 +167,7 @@ def equiv : ActModule ρ ≃ₗ⁅R⁆ h where
   right_inv _ := rfl
 
 @[simp, grind =] theorem equiv_apply (u : ActModule ρ) : equiv ρ u = u.ofAct := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (v : h) : (equiv ρ).symm v = toAct ρ v := rfl
 
 /-- `ActModule ρ` is abelian whenever `h` is abelian. -/
@@ -530,6 +543,7 @@ def id (ρ₁ : g₁ →ₗ⁅R⁆ LieDerivation R h₁ h₁) (H₁ : g₁ →�
 
 @[simp, grind =] theorem id_dom (ρ₁ : g₁ →ₗ⁅R⁆ LieDerivation R h₁ h₁) (H₁ : g₁ →ₗ[R] h₁) :
     (id ρ₁ H₁).dom = LieHom.id := rfl
+
 @[simp, grind =] theorem id_cod (ρ₁ : g₁ →ₗ⁅R⁆ LieDerivation R h₁ h₁) (H₁ : g₁ →ₗ[R] h₁) :
     (id ρ₁ H₁).cod = LieHom.id := rfl
 
@@ -542,10 +556,14 @@ def comp (f₂ : Hom ρ₂ H₂ ρ₃ H₃) (f₁ : Hom ρ₁ H₁ ρ₂ H₂) :
 
 @[simp, grind =] theorem comp_dom (f₂ : Hom ρ₂ H₂ ρ₃ H₃) (f₁ : Hom ρ₁ H₁ ρ₂ H₂) :
     (f₂.comp f₁).dom = f₂.dom.comp f₁.dom := rfl
+
 @[simp, grind =] theorem comp_cod (f₂ : Hom ρ₂ H₂ ρ₃ H₃) (f₁ : Hom ρ₁ H₁ ρ₂ H₂) :
     (f₂.comp f₁).cod = f₂.cod.comp f₁.cod := rfl
+
 @[simp] theorem id_comp (f : Hom ρ₁ H₁ ρ₂ H₂) : (id ρ₂ H₂).comp f = f := by ext <;> rfl
+
 @[simp] theorem comp_id (f : Hom ρ₁ H₁ ρ₂ H₂) : f.comp (id ρ₁ H₁) = f := by ext <;> rfl
+
 @[simp] theorem comp_assoc (f₃ : Hom ρ₃ H₃ ρ₄ H₄) (f₂ : Hom ρ₂ H₂ ρ₃ H₃)
     (f₁ : Hom ρ₁ H₁ ρ₂ H₂) :
     (f₃.comp f₂).comp f₁ = f₃.comp (f₂.comp f₁) := by ext <;> rfl
@@ -566,6 +584,7 @@ def toHom (e : Equiv ρ₁ H₁ ρ₂ H₂) : Hom ρ₁ H₁ ρ₂ H₂ where
   action_comm := e.action_comm
 
 @[simp, grind =] theorem toHom_dom (e : Equiv ρ₁ H₁ ρ₂ H₂) : e.toHom.dom = e.dom.toLieHom := rfl
+
 @[simp, grind =] theorem toHom_cod (e : Equiv ρ₁ H₁ ρ₂ H₂) : e.toHom.cod = e.cod.toLieHom := rfl
 
 /-- Linear-map composition form of `Equiv.comp_comm`. -/
@@ -582,8 +601,10 @@ def refl (ρ₁ : g₁ →ₗ⁅R⁆ LieDerivation R h₁ h₁) (H₁ : g₁ →
 
 @[simp, grind =] theorem refl_dom (ρ₁ : g₁ →ₗ⁅R⁆ LieDerivation R h₁ h₁) (H₁ : g₁ →ₗ[R] h₁) :
     (refl ρ₁ H₁).dom = LieEquiv.refl := rfl
+
 @[simp, grind =] theorem refl_cod (ρ₁ : g₁ →ₗ⁅R⁆ LieDerivation R h₁ h₁) (H₁ : g₁ →ₗ[R] h₁) :
     (refl ρ₁ H₁).cod = LieEquiv.refl := rfl
+
 @[simp] theorem refl_toHom (ρ₁ : g₁ →ₗ⁅R⁆ LieDerivation R h₁ h₁) (H₁ : g₁ →ₗ[R] h₁) :
     (refl ρ₁ H₁).toHom = Hom.id ρ₁ H₁ := rfl
 
@@ -595,7 +616,9 @@ def symm (e : Equiv ρ₁ H₁ ρ₂ H₂) : Equiv ρ₂ H₂ ρ₁ H₁ where
   action_comm y v := e.cod.injective <| by simp [e.action_comm]
 
 @[simp, grind =] theorem symm_dom (e : Equiv ρ₁ H₁ ρ₂ H₂) : e.symm.dom = e.dom.symm := rfl
+
 @[simp, grind =] theorem symm_cod (e : Equiv ρ₁ H₁ ρ₂ H₂) : e.symm.cod = e.cod.symm := rfl
+
 @[simp] theorem symm_symm (e : Equiv ρ₁ H₁ ρ₂ H₂) : e.symm.symm = e := by ext <;> rfl
 
 /-- Transitivity of isomorphisms of crossed homomorphisms. -/
@@ -607,12 +630,16 @@ def trans (e₁ : Equiv ρ₁ H₁ ρ₂ H₂) (e₂ : Equiv ρ₂ H₂ ρ₃ H�
 
 @[simp, grind =] theorem trans_dom (e₁ : Equiv ρ₁ H₁ ρ₂ H₂) (e₂ : Equiv ρ₂ H₂ ρ₃ H₃) :
     (e₁.trans e₂).dom = e₁.dom.trans e₂.dom := rfl
+
 @[simp, grind =] theorem trans_cod (e₁ : Equiv ρ₁ H₁ ρ₂ H₂) (e₂ : Equiv ρ₂ H₂ ρ₃ H₃) :
     (e₁.trans e₂).cod = e₁.cod.trans e₂.cod := rfl
+
 @[simp] theorem trans_toHom (e₁ : Equiv ρ₁ H₁ ρ₂ H₂) (e₂ : Equiv ρ₂ H₂ ρ₃ H₃) :
     (e₁.trans e₂).toHom = e₂.toHom.comp e₁.toHom := rfl
+
 @[simp] theorem symm_trans_self (e : Equiv ρ₁ H₁ ρ₂ H₂) :
     e.symm.trans e = refl ρ₂ H₂ := by ext <;> simp
+
 @[simp] theorem self_trans_symm (e : Equiv ρ₁ H₁ ρ₂ H₂) :
     e.trans e.symm = refl ρ₁ H₁ := by ext <;> simp
 
@@ -701,6 +728,7 @@ def CrossedHom.conjEquiv {ρ : g →ₗ⁅R⁆ LieDerivation R h h} (H : g →�
 @[simp, grind =] theorem CrossedHom.conjEquiv_dom {ρ : g →ₗ⁅R⁆ LieDerivation R h h}
     (H : g →ₗ[R] h) (Φ : h ≃ₗ⁅R⁆ h) (hΦ : ∀ (x : g) (u : h), Φ (ρ x u) = ρ x (Φ u)) :
     (CrossedHom.conjEquiv H Φ hΦ).dom = LieEquiv.refl := rfl
+
 @[simp, grind =] theorem CrossedHom.conjEquiv_cod {ρ : g →ₗ⁅R⁆ LieDerivation R h h}
     (H : g →ₗ[R] h) (Φ : h ≃ₗ⁅R⁆ h) (hΦ : ∀ (x : g) (u : h), Φ (ρ x u) = ρ x (Φ u)) :
     (CrossedHom.conjEquiv H Φ hΦ).cod = Φ := rfl
@@ -730,6 +758,7 @@ def CrossedHom.pullbackEquiv {ρ' : g' →ₗ⁅R⁆ LieDerivation R h' h'}
     (dom : g' ≃ₗ⁅R⁆ g) (cod : h' ≃ₗ⁅R⁆ h)
     (hφ : ∀ (x : g') (u : h'), cod (ρ' x u) = ρ (dom x) (cod u)) :
     (CrossedHom.pullbackEquiv H dom cod hφ).dom = dom := rfl
+
 @[simp, grind =] theorem CrossedHom.pullbackEquiv_cod {ρ' : g' →ₗ⁅R⁆ LieDerivation R h' h'}
     {ρ : g →ₗ⁅R⁆ LieDerivation R h h} (H : g →ₗ[R] h)
     (dom : g' ≃ₗ⁅R⁆ g) (cod : h' ≃ₗ⁅R⁆ h)

@@ -60,27 +60,36 @@ section Combinatorics
 /-- Horizontal permutation $\sigma_a = (0, 5, 2, 7)(1, 4, 3, 6)$ of $M_3$ on `Fin 8`. -/
 def wollmilchsauσa : Equiv.Perm (Fin 8) :=
   ⟨![5, 4, 7, 6, 3, 2, 1, 0], ![7, 6, 5, 4, 1, 0, 3, 2], by decide, by decide⟩
+
 lemma wollmilchsauσa_def : wollmilchsauσa =
     ⟨![5, 4, 7, 6, 3, 2, 1, 0], ![7, 6, 5, 4, 1, 0, 3, 2], by decide, by decide⟩ := rfl
+
 @[simp, grind =] lemma wollmilchsauσa_apply (s : Fin 8) :
     wollmilchsauσa s = ![5, 4, 7, 6, 3, 2, 1, 0] s := rfl
+
 @[simp, grind =] lemma wollmilchsauσa_inv_apply (s : Fin 8) :
     wollmilchsauσa⁻¹ s = ![7, 6, 5, 4, 1, 0, 3, 2] s := rfl
 
 /-- Vertical permutation $\sigma_b = (0, 1, 2, 3)(4, 5, 6, 7)$ of $M_3$ on `Fin 8`. -/
 def wollmilchsauσb : Equiv.Perm (Fin 8) :=
   ⟨![1, 2, 3, 0, 5, 6, 7, 4], ![3, 0, 1, 2, 7, 4, 5, 6], by decide, by decide⟩
+
 lemma wollmilchsauσb_def : wollmilchsauσb =
     ⟨![1, 2, 3, 0, 5, 6, 7, 4], ![3, 0, 1, 2, 7, 4, 5, 6], by decide, by decide⟩ := rfl
+
 @[simp, grind =] lemma wollmilchsauσb_apply (s : Fin 8) :
     wollmilchsauσb s = ![1, 2, 3, 0, 5, 6, 7, 4] s := rfl
+
 @[simp, grind =] lemma wollmilchsauσb_inv_apply (s : Fin 8) :
     wollmilchsauσb⁻¹ s = ![3, 0, 1, 2, 7, 4, 5, 6] s := rfl
 
 /-- The $8$-square Eierlegende Wollmilchsau origami $M_3 = (\sigma_a, \sigma_b)$ on `Fin 8`. -/
 def wollmilchsau : Origami (Fin 8) := ⟨wollmilchsauσa, wollmilchsauσb⟩
+
 lemma wollmilchsau_def : wollmilchsau = ⟨wollmilchsauσa, wollmilchsauσb⟩ := rfl
+
 @[simp, grind =] lemma wollmilchsau_σa : wollmilchsau.σa = wollmilchsauσa := rfl
+
 @[simp, grind =] lemma wollmilchsau_σb : wollmilchsau.σb = wollmilchsauσb := rfl
 
 @[simp, grind =] lemma cornerPerm_wollmilchsau_apply (s : Fin 8) :
@@ -121,24 +130,35 @@ theorem isConnected_wollmilchsau : wollmilchsau.IsConnected := by
 
 /-- Canonical vertex $\circ$ (corner cycle $\{0, 2\}$) of `wollmilchsau`. -/
 def wollmilchsauCirc : wollmilchsau.Vertices := wollmilchsau.vertexMk 0
+
 lemma wollmilchsauCirc_def : wollmilchsauCirc = wollmilchsau.vertexMk 0 := rfl
+
 /-- Canonical vertex $\square$ (corner cycle $\{1, 3\}$) of `wollmilchsau`. -/
 def wollmilchsauSquare : wollmilchsau.Vertices := wollmilchsau.vertexMk 1
+
 lemma wollmilchsauSquare_def : wollmilchsauSquare = wollmilchsau.vertexMk 1 := rfl
+
 /-- Canonical vertex $\bullet$ (corner cycle $\{4, 6\}$) of `wollmilchsau`. -/
 def wollmilchsauBullet : wollmilchsau.Vertices := wollmilchsau.vertexMk 4
+
 lemma wollmilchsauBullet_def : wollmilchsauBullet = wollmilchsau.vertexMk 4 := rfl
+
 /-- Canonical vertex $\blacksquare$ (corner cycle $\{5, 7\}$) of `wollmilchsau`. -/
 def wollmilchsauFilledSquare : wollmilchsau.Vertices := wollmilchsau.vertexMk 5
+
 lemma wollmilchsauFilledSquare_def : wollmilchsauFilledSquare = wollmilchsau.vertexMk 5 := rfl
+
 @[simp, grind =] lemma wollmilchsau_vertexMk_two : wollmilchsau.vertexMk 2 = wollmilchsauCirc := by
   rw [wollmilchsauCirc_def, vertexMk_eq_iff, wollmilchsau_sameCycle_iff]; decide
+
 @[simp, grind =] lemma wollmilchsau_vertexMk_three :
     wollmilchsau.vertexMk 3 = wollmilchsauSquare := by
   rw [wollmilchsauSquare_def, vertexMk_eq_iff, wollmilchsau_sameCycle_iff]; decide
+
 @[simp, grind =] lemma wollmilchsau_vertexMk_six :
     wollmilchsau.vertexMk 6 = wollmilchsauBullet := by
   rw [wollmilchsauBullet_def, vertexMk_eq_iff, wollmilchsau_sameCycle_iff]; decide
+
 @[simp, grind =] lemma wollmilchsau_vertexMk_seven :
     wollmilchsau.vertexMk 7 = wollmilchsauFilledSquare := by
   rw [wollmilchsauFilledSquare_def, vertexMk_eq_iff, wollmilchsau_sameCycle_iff]; decide
@@ -158,14 +178,19 @@ def wollmilchsauVerticesEquiv : wollmilchsau.Vertices ≃ Fin 4 where
       first | rfl | exact wollmilchsau_vertexMk_two.symm | exact wollmilchsau_vertexMk_three.symm |
         exact wollmilchsau_vertexMk_six.symm | exact wollmilchsau_vertexMk_seven.symm
   right_inv i := by fin_cases i <;> rfl
+
 lemma wollmilchsauVerticesEquiv_symm_def : wollmilchsauVerticesEquiv.symm =
     ![wollmilchsauCirc, wollmilchsauSquare, wollmilchsauBullet, wollmilchsauFilledSquare] := rfl
+
 @[simp, grind =] lemma wollmilchsauVerticesEquiv_circ :
     wollmilchsauVerticesEquiv wollmilchsauCirc = 0 := rfl
+
 @[simp, grind =] lemma wollmilchsauVerticesEquiv_square :
     wollmilchsauVerticesEquiv wollmilchsauSquare = 1 := rfl
+
 @[simp, grind =] lemma wollmilchsauVerticesEquiv_bullet :
     wollmilchsauVerticesEquiv wollmilchsauBullet = 2 := rfl
+
 @[simp, grind =] lemma wollmilchsauVerticesEquiv_filledSquare :
     wollmilchsauVerticesEquiv wollmilchsauFilledSquare = 3 := rfl
 
@@ -226,26 +251,34 @@ def wollmilchsauAutNegOne : wollmilchsau.autSubgroup :=
   ⟨⟨![2, 3, 0, 1, 6, 7, 4, 5], ![2, 3, 0, 1, 6, 7, 4, 5], by decide, by decide⟩,
     (wollmilchsau.isTranslationAut_iff _).mpr
       ⟨fun s ↦ by fin_cases s <;> decide, fun s ↦ by fin_cases s <;> decide⟩⟩
+
 lemma wollmilchsauAutNegOne_def : (wollmilchsauAutNegOne : Equiv.Perm (Fin 8)) =
     ⟨![2, 3, 0, 1, 6, 7, 4, 5], ![2, 3, 0, 1, 6, 7, 4, 5], by decide, by decide⟩ := rfl
+
 @[simp, grind =] lemma wollmilchsauAutNegOne_apply (s : Fin 8) :
     (wollmilchsauAutNegOne : Equiv.Perm (Fin 8)) s = ![2, 3, 0, 1, 6, 7, 4, 5] s := rfl
+
 /-- Quaternion generator $i \in \mathrm{Aut}(M_3)$ of order $4$. -/
 def wollmilchsauAutI : wollmilchsau.autSubgroup :=
   ⟨⟨![4, 5, 6, 7, 2, 3, 0, 1], ![6, 7, 4, 5, 0, 1, 2, 3], by decide, by decide⟩,
     (wollmilchsau.isTranslationAut_iff _).mpr
       ⟨fun s ↦ by fin_cases s <;> decide, fun s ↦ by fin_cases s <;> decide⟩⟩
+
 lemma wollmilchsauAutI_def : (wollmilchsauAutI : Equiv.Perm (Fin 8)) =
     ⟨![4, 5, 6, 7, 2, 3, 0, 1], ![6, 7, 4, 5, 0, 1, 2, 3], by decide, by decide⟩ := rfl
+
 @[simp, grind =] lemma wollmilchsauAutI_apply (s : Fin 8) :
     (wollmilchsauAutI : Equiv.Perm (Fin 8)) s = ![4, 5, 6, 7, 2, 3, 0, 1] s := rfl
+
 /-- Quaternion generator $j \in \mathrm{Aut}(M_3)$ of order $4$. -/
 def wollmilchsauAutJ : wollmilchsau.autSubgroup :=
   ⟨⟨![1, 2, 3, 0, 7, 4, 5, 6], ![3, 0, 1, 2, 5, 6, 7, 4], by decide, by decide⟩,
     (wollmilchsau.isTranslationAut_iff _).mpr
       ⟨fun s ↦ by fin_cases s <;> decide, fun s ↦ by fin_cases s <;> decide⟩⟩
+
 lemma wollmilchsauAutJ_def : (wollmilchsauAutJ : Equiv.Perm (Fin 8)) =
     ⟨![1, 2, 3, 0, 7, 4, 5, 6], ![3, 0, 1, 2, 5, 6, 7, 4], by decide, by decide⟩ := rfl
+
 @[simp, grind =] lemma wollmilchsauAutJ_apply (s : Fin 8) :
     (wollmilchsauAutJ : Equiv.Perm (Fin 8)) s = ![1, 2, 3, 0, 7, 4, 5, 6] s := rfl
 
@@ -330,17 +363,23 @@ section VeechGroup
 /-- Square permutation lifting `FreeGroup.cpAutA` on `wollmilchsau` and fixing $\circ$. -/
 def wollmilchsauLiftAPerm : Equiv.Perm (Fin 8) :=
   ⟨![3, 0, 1, 2, 4, 5, 6, 7], ![1, 2, 3, 0, 4, 5, 6, 7], by decide, by decide⟩
+
 lemma wollmilchsauLiftAPerm_def : wollmilchsauLiftAPerm =
     ⟨![3, 0, 1, 2, 4, 5, 6, 7], ![1, 2, 3, 0, 4, 5, 6, 7], by decide, by decide⟩ := rfl
+
 @[simp, grind =] lemma wollmilchsauLiftAPerm_apply (s : Fin 8) :
     wollmilchsauLiftAPerm s = ![3, 0, 1, 2, 4, 5, 6, 7] s := rfl
+
 /-- Square permutation lifting `FreeGroup.cpAutB` on `wollmilchsau` and fixing $\circ$. -/
 def wollmilchsauLiftBPerm : Equiv.Perm (Fin 8) :=
   ⟨![5, 1, 7, 3, 4, 2, 6, 0], ![7, 1, 5, 3, 4, 0, 6, 2], by decide, by decide⟩
+
 lemma wollmilchsauLiftBPerm_def : wollmilchsauLiftBPerm =
     ⟨![5, 1, 7, 3, 4, 2, 6, 0], ![7, 1, 5, 3, 4, 0, 6, 2], by decide, by decide⟩ := rfl
+
 @[simp, grind =] lemma wollmilchsauLiftBPerm_apply (s : Fin 8) :
     wollmilchsauLiftBPerm s = ![5, 1, 7, 3, 4, 2, 6, 0] s := rfl
+
 /-- Intertwining property of `wollmilchsauLiftAPerm` with `FreeGroup.cpAutA`. -/
 lemma isAffineIntertwining_wollmilchsauLiftA :
     wollmilchsau.IsAffineIntertwining FreeGroup.cpAutA wollmilchsauLiftAPerm := by
@@ -348,6 +387,7 @@ lemma isAffineIntertwining_wollmilchsauLiftA :
   · rw [FreeGroup.cpAutA_of_zero, map_mul, freeMonodromyHom_of_zero, freeMonodromyHom_of_one,
       Equiv.Perm.mul_apply]; fin_cases s <;> decide
   · rw [FreeGroup.cpAutA_of_one, freeMonodromyHom_of_one]; fin_cases s <;> decide
+
 /-- Intertwining property of `wollmilchsauLiftBPerm` with `FreeGroup.cpAutB`. -/
 lemma isAffineIntertwining_wollmilchsauLiftB :
     wollmilchsau.IsAffineIntertwining FreeGroup.cpAutB wollmilchsauLiftBPerm := by
@@ -355,26 +395,33 @@ lemma isAffineIntertwining_wollmilchsauLiftB :
   · rw [FreeGroup.cpAutB_of_zero, freeMonodromyHom_of_zero]; fin_cases s <;> decide
   · rw [FreeGroup.cpAutB_of_one, map_mul, map_inv, freeMonodromyHom_of_zero,
       freeMonodromyHom_of_one, Equiv.Perm.mul_apply]; fin_cases s <;> decide
+
 /-- Affine automorphism in `wollmilchsau.Aff` lifting `FreeGroup.cpGenA` and fixing $\circ$. -/
 def wollmilchsauLiftA : wollmilchsau.Aff :=
   wollmilchsau.affMk ⟨(FreeGroup.cpGenA, wollmilchsauLiftAPerm),
     isAffineIntertwining_wollmilchsauLiftA⟩
+
 lemma wollmilchsauLiftA_def : wollmilchsauLiftA =
     wollmilchsau.affMk ⟨(FreeGroup.cpGenA, wollmilchsauLiftAPerm),
       isAffineIntertwining_wollmilchsauLiftA⟩ := rfl
+
 @[simp, grind =] lemma affDerivative_wollmilchsauLiftA :
     wollmilchsau.affDerivative wollmilchsauLiftA = FreeGroup.specialAutTwoToSL FreeGroup.cpGenA :=
   rfl
+
 /-- Affine automorphism in `wollmilchsau.Aff` lifting `FreeGroup.cpGenB` and fixing $\circ$. -/
 def wollmilchsauLiftB : wollmilchsau.Aff :=
   wollmilchsau.affMk ⟨(FreeGroup.cpGenB, wollmilchsauLiftBPerm),
     isAffineIntertwining_wollmilchsauLiftB⟩
+
 lemma wollmilchsauLiftB_def : wollmilchsauLiftB =
     wollmilchsau.affMk ⟨(FreeGroup.cpGenB, wollmilchsauLiftBPerm),
       isAffineIntertwining_wollmilchsauLiftB⟩ := rfl
+
 @[simp, grind =] lemma affDerivative_wollmilchsauLiftB :
     wollmilchsau.affDerivative wollmilchsauLiftB = FreeGroup.specialAutTwoToSL FreeGroup.cpGenB :=
   rfl
+
 @[simp, grind =] lemma affVertexHom_wollmilchsauLiftA_circ :
     wollmilchsau.affVertexHom wollmilchsauLiftA wollmilchsauCirc = wollmilchsauCirc := by
   have hγ : FreeGroup.cpAutA FreeGroup.cornerWordTwo =
@@ -383,6 +430,7 @@ lemma wollmilchsauLiftB_def : wollmilchsauLiftB =
   rw [wollmilchsauLiftA_def, wollmilchsauCirc_def,
     wollmilchsau.affVertexHom_affMk_vertexMk _ hγ 0, inv_inv, freeMonodromyHom_of_one]
   exact congrArg wollmilchsau.vertexMk (by decide : wollmilchsau.σb (wollmilchsauLiftAPerm 0) = 0)
+
 @[simp, grind =] lemma affVertexHom_wollmilchsauLiftB_circ :
     wollmilchsau.affVertexHom wollmilchsauLiftB wollmilchsauCirc = wollmilchsauCirc := by
   have hγ : FreeGroup.cpAutB FreeGroup.cornerWordTwo =
@@ -479,9 +527,11 @@ def wollmilchsauFixZeroesSubgroup : Subgroup wollmilchsau.Aff where
   inv_mem' {g} h v := by
     apply (wollmilchsau.affVertexHom g).injective
     rw [← Equiv.Perm.mul_apply, ← map_mul, mul_inv_cancel, map_one, Equiv.Perm.one_apply, h]
+
 lemma wollmilchsauFixZeroesSubgroup_def :
     (wollmilchsauFixZeroesSubgroup : Set wollmilchsau.Aff) =
       {g | ∀ v : wollmilchsau.Vertices, wollmilchsau.affVertexHom g v = v} := rfl
+
 @[simp, grind =] lemma mem_wollmilchsauFixZeroesSubgroup_iff (g : wollmilchsau.Aff) :
     g ∈ wollmilchsauFixZeroesSubgroup ↔
       ∀ v : wollmilchsau.Vertices, wollmilchsau.affVertexHom g v = v := Iff.rfl
@@ -490,9 +540,11 @@ lemma wollmilchsauFixZeroesSubgroup_def :
 $\Gamma_{EW}(4) := \{g \in \mathrm{Aff}_{(1)}(M_3) \mid D_{M_3}(g) \in \Gamma(4)\}$. -/
 def wollmilchsauGamma4Subgroup : Subgroup wollmilchsau.Aff :=
   wollmilchsauFixZeroesSubgroup ⊓ (CongruenceSubgroup.Gamma 4).comap wollmilchsau.affDerivative
+
 lemma wollmilchsauGamma4Subgroup_def : wollmilchsauGamma4Subgroup =
     wollmilchsauFixZeroesSubgroup ⊓
       (CongruenceSubgroup.Gamma 4).comap wollmilchsau.affDerivative := rfl
+
 @[simp, grind =] lemma mem_wollmilchsauGamma4Subgroup_iff (g : wollmilchsau.Aff) :
     g ∈ wollmilchsauGamma4Subgroup ↔
       g ∈ wollmilchsauFixZeroesSubgroup ∧
@@ -503,9 +555,11 @@ noncomputable def wollmilchsauLoopChain (R : Type*) [CommRing R] (s : Fin 8) :
     wollmilchsau.Chain1 R :=
   wollmilchsau.schreierChain R (FreeGroup.of 0 ^ 2) s -
     wollmilchsau.schreierChain R (FreeGroup.of 1 ^ 2) s
+
 lemma wollmilchsauLoopChain_def (R : Type*) [CommRing R] (s : Fin 8) :
     wollmilchsauLoopChain R s = wollmilchsau.schreierChain R (FreeGroup.of 0 ^ 2) s -
       wollmilchsau.schreierChain R (FreeGroup.of 1 ^ 2) s := rfl
+
 private lemma wollmilchsauLoopChain_eq_singles (R : Type*) [CommRing R] (s : Fin 8) :
     wollmilchsauLoopChain R s =
       Finsupp.single (wollmilchsau.σa s, 0) 1 + Finsupp.single (s, 0) 1 -
@@ -530,6 +584,7 @@ noncomputable def wollmilchsauH0BasisChain (R : Type*) [CommRing R] :
   | 1 => wollmilchsauLoopChain R 1 - wollmilchsauLoopChain R 2
   | 2 => wollmilchsauLoopChain R 2 - wollmilchsauLoopChain R 4
   | 3 => wollmilchsauLoopChain R 4 - wollmilchsauLoopChain R 5
+
 lemma wollmilchsauH0BasisChain_def (R : Type*) [CommRing R] (j : Fin 4) :
     wollmilchsauH0BasisChain R j = match j with
       | 0 => wollmilchsauLoopChain R 0 - wollmilchsauLoopChain R 1
@@ -548,6 +603,7 @@ noncomputable def wollmilchsauH0BasisVec (R : Type*) [CommRing R] (j : Fin 4) :
     wollmilchsau.Homology1 R :=
   wollmilchsau.homologyMk R
     ⟨wollmilchsauH0BasisChain R j, wollmilchsauH0BasisChain_mem_cycle1 R j⟩
+
 lemma wollmilchsauH0BasisVec_def (R : Type*) [CommRing R] (j : Fin 4) :
     wollmilchsauH0BasisVec R j = wollmilchsau.homologyMk R
       ⟨wollmilchsauH0BasisChain R j, wollmilchsauH0BasisChain_mem_cycle1 R j⟩ := rfl
@@ -579,9 +635,11 @@ private lemma wollmilchsau_vertexBoundaryChain_eq (R : Type*) [CommRing R] (s : 
         wollmilchsau.schreierChain R cornerWord s := by
   rw [vertexBoundaryChain_vertexMk, vertexRamification_wollmilchsau, pow_two, schreierChain_mul,
     freeMonodromyHom_cornerWord]
+
 private lemma mapRange_zsmul {α : Type*} (R : Type*) [CommRing R] (r : ℤ) (f : α →₀ ℤ) :
     Finsupp.mapRange (Int.castRingHom R) (map_zero _) (r • f) =
       (r : R) • Finsupp.mapRange (Int.castRingHom R) (map_zero _) f := by ext e; simp
+
 private lemma mapRange_boundary2 (R : Type*) [CommRing R] (w : wollmilchsau.Chain2 ℤ) :
     Finsupp.mapRange (Int.castRingHom R) (map_zero _) (wollmilchsau.boundary2 ℤ w) =
       wollmilchsau.boundary2 R (Finsupp.mapRange (Int.castRingHom R) (map_zero _) w) := by
@@ -595,6 +653,7 @@ private lemma mapRange_boundary2 (R : Type*) [CommRing R] (w : wollmilchsau.Chai
     rw [boundary2_single, Finsupp.mapRange_single, boundary2_single, vertexBoundaryChain_vertexMk,
       vertexBoundaryChain_vertexMk, mapRange_zsmul,
       wollmilchsau.mapRange_schreierChain (Int.castRingHom R)]; rfl
+
 private lemma mapRange_affLiftChainMap (R : Type*) [CommRing R]
     (g : wollmilchsau.AffineLiftSubgroup) (x : wollmilchsau.Chain1 ℤ) :
     Finsupp.mapRange (Int.castRingHom R) (map_zero _) (wollmilchsau.affLiftChainMap ℤ g x) =
@@ -608,6 +667,7 @@ private lemma mapRange_affLiftChainMap (R : Type*) [CommRing R]
     rcases e with ⟨s, i⟩
     rw [affLiftChainMap_single, Finsupp.mapRange_single, affLiftChainMap_single, mapRange_zsmul,
       wollmilchsau.mapRange_schreierChain (Int.castRingHom R)]; rfl
+
 private lemma mapRange_basisChain (R : Type*) [CommRing R] (j : Fin 4) :
     Finsupp.mapRange (Int.castRingHom R) (map_zero _) (wollmilchsauH0BasisChain ℤ j) =
       wollmilchsauH0BasisChain R j := by
@@ -732,12 +792,14 @@ section LevelFourRigidity
 /-- Integer $4 \times 4$ matrix of `wollmilchsauLiftA` on $H_1^{(0)}(M_3)$. -/
 def wollmilchsauMatA : Matrix (Fin 4) (Fin 4) ℤ :=
   Matrix.of ![![1, 1, -1, 0], ![0, 1, 0, 0], ![1, 1, 0, -1], ![1, 0, 0, 0]]
+
 lemma wollmilchsauMatA_def : wollmilchsauMatA =
     Matrix.of ![![1, 1, -1, 0], ![0, 1, 0, 0], ![1, 1, 0, -1], ![1, 0, 0, 0]] := rfl
 
 /-- Integer $4 \times 4$ matrix of `wollmilchsauLiftB` on $H_1^{(0)}(M_3)$. -/
 def wollmilchsauMatB : Matrix (Fin 4) (Fin 4) ℤ :=
   Matrix.of ![![1, 0, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0], ![0, -1, 1, 0]]
+
 lemma wollmilchsauMatB_def : wollmilchsauMatB =
     Matrix.of ![![1, 0, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0], ![0, -1, 1, 0]] := rfl
 
@@ -775,14 +837,17 @@ private lemma affLiftChainMap_liftA_single_zero (s : Fin 8) :
       Finsupp.single (wollmilchsau.σb (wollmilchsauLiftAPerm s), 0) 1 +
         Finsupp.single (wollmilchsauLiftAPerm s, 1) 1 := by
   simp [schreierChain_mul, freeMonodromyHom_of_one]
+
 private lemma affLiftChainMap_liftA_single_one (s : Fin 8) :
     wollmilchsau.affLiftChainMap ℤ
       ⟨(FreeGroup.cpGenA, wollmilchsauLiftAPerm), isAffineIntertwining_wollmilchsauLiftA⟩
       (Finsupp.single (s, 1) 1) = Finsupp.single (wollmilchsauLiftAPerm s, 1) 1 := by simp
+
 private lemma affLiftChainMap_liftB_single_zero (s : Fin 8) :
     wollmilchsau.affLiftChainMap ℤ
       ⟨(FreeGroup.cpGenB, wollmilchsauLiftBPerm), isAffineIntertwining_wollmilchsauLiftB⟩
       (Finsupp.single (s, 0) 1) = Finsupp.single (wollmilchsauLiftBPerm s, 0) 1 := by simp
+
 private lemma affLiftChainMap_liftB_single_one (s : Fin 8) :
     wollmilchsau.affLiftChainMap ℤ
       ⟨(FreeGroup.cpGenB, wollmilchsauLiftBPerm), isAffineIntertwining_wollmilchsauLiftB⟩
@@ -790,6 +855,7 @@ private lemma affLiftChainMap_liftB_single_one (s : Fin 8) :
       Finsupp.single (wollmilchsau.σa⁻¹ (wollmilchsauLiftBPerm s), 1) 1 -
         Finsupp.single (wollmilchsau.σa⁻¹ (wollmilchsauLiftBPerm s), 0) 1 := by
   simp [schreierChain_mul, schreierChain_inv, sub_eq_add_neg]
+
 private lemma affLiftChainMap_aut_single (u : wollmilchsau.autSubgroup) (s : Fin 8) (d : Fin 2) :
     wollmilchsau.affLiftChainMap ℤ
       ⟨(1, u.1), (wollmilchsau.isAffineIntertwining_one_left_iff _).mpr
@@ -874,17 +940,25 @@ theorem wollmilchsauAutNegOne_acts_neg_id (K : Type*) [Field K] [CharZero K] :
 
 private def m4I : Matrix (Fin 4) (Fin 4) ℤ :=
   Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, 1]]
+
 private def m4Mul (A B : Matrix (Fin 4) (Fin 4) ℤ) : Matrix (Fin 4) (Fin 4) ℤ :=
   Matrix.of fun i j ↦ A i 0 * B 0 j + A i 1 * B 1 j + A i 2 * B 2 j + A i 3 * B 3 j
+
 private lemma m4Mul_eq (A B : Matrix (Fin 4) (Fin 4) ℤ) : m4Mul A B = A * B := by
   ext i j; simp [m4Mul, Matrix.mul_apply, Fin.sum_univ_four]
+
 private lemma m4I_eq : m4I = 1 := by ext i j; fin_cases i <;> fin_cases j <;> decide
+
 private def wmsMA2 := m4Mul wollmilchsauMatA wollmilchsauMatA
+
 private def wmsMB2 := m4Mul wollmilchsauMatB wollmilchsauMatB
+
 private def wmsMNegI := m4Mul (m4Mul wollmilchsauMatB wmsMA2) (m4Mul wollmilchsauMatB wmsMA2)
+
 private lemma wollmilchsauMatA_pow_four :
     wollmilchsauMatA * (wollmilchsauMatA * (wollmilchsauMatA * wollmilchsauMatA)) = 1 := by
   rw [← m4Mul_eq, ← m4Mul_eq, ← m4Mul_eq, ← m4I_eq]; decide
+
 private lemma wollmilchsauMatB_pow_four :
     wollmilchsauMatB * (wollmilchsauMatB * (wollmilchsauMatB * wollmilchsauMatB)) = 1 := by
   rw [← m4Mul_eq, ← m4Mul_eq, ← m4Mul_eq, ← m4I_eq]; decide
@@ -911,14 +985,18 @@ private def matOfEntries4 (x : ZMod 4 × ZMod 4 × ZMod 4 × ZMod 4) : Matrix (F
 
 private def sl4Entries (X : Matrix.SpecialLinearGroup (Fin 2) (ZMod 4)) :
     ZMod 4 × ZMod 4 × ZMod 4 × ZMod 4 := (X.1 0 0, X.1 0 1, X.1 1 0, X.1 1 1)
+
 private def wollmilchsauMatOfSL4 (X : Matrix.SpecialLinearGroup (Fin 2) (ZMod 4)) :
     Matrix (Fin 4) (Fin 4) ℤ := matOfEntries4 (sl4Entries X)
+
 private def slMod4 :
     Matrix.SpecialLinearGroup (Fin 2) ℤ →* Matrix.SpecialLinearGroup (Fin 2) (ZMod 4) :=
   Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod 4))
+
 private lemma sl4Entries_mul (X Y : Matrix.SpecialLinearGroup (Fin 2) (ZMod 4)) :
     sl4Entries (X * Y) = sl2Mul4 (sl4Entries X) (sl4Entries Y) := by
   simp [sl4Entries, sl2Mul4, Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma wollmilchsauMatOfSL4_one :
     wollmilchsauMatOfSL4 (1 : Matrix.SpecialLinearGroup (Fin 2) (ZMod 4)) = 1 := by
   have h1 : sl4Entries (1 : Matrix.SpecialLinearGroup (Fin 2) (ZMod 4)) = (1, 0, 0, 1) := by
@@ -958,11 +1036,13 @@ private lemma forall_sl2_zmod4 (P : ZMod 4 × ZMod 4 × ZMod 4 × ZMod 4 → Pro
 private lemma sl4Entries_liftA :
     sl4Entries (slMod4 (wollmilchsau.affDerivative wollmilchsauLiftA)) = (1, 0, 1, 1) := by
   simp [sl4Entries, slMod4, FreeGroup.coe_specialAutTwoToSL]
+
 private lemma sl4Entries_liftB :
     sl4Entries (slMod4 (wollmilchsau.affDerivative wollmilchsauLiftB)) = (1, 3, 0, 1) := by
   have h : sl4Entries (slMod4 (wollmilchsau.affDerivative wollmilchsauLiftB)) = (1, -1, 0, 1) := by
     simp [sl4Entries, slMod4, FreeGroup.coe_specialAutTwoToSL]
   rw [h]; decide
+
 private lemma wollmilchsauMatA_mul_matOfSL4 (X : Matrix.SpecialLinearGroup (Fin 2) (ZMod 4)) :
     wollmilchsauMatA * wollmilchsauMatOfSL4 X =
         wollmilchsauMatOfSL4 (slMod4 (wollmilchsau.affDerivative wollmilchsauLiftA) * X) ∨
@@ -973,6 +1053,7 @@ private lemma wollmilchsauMatA_mul_matOfSL4 (X : Matrix.SpecialLinearGroup (Fin 
       matOfEntries4 (sl2Mul4 (1, 0, 1, 1) x) ∨
     m4Mul wollmilchsauMatA (matOfEntries4 x) = -(matOfEntries4 (sl2Mul4 (1, 0, 1, 1) x)))
     (by decide) (by decide) X
+
 private lemma wollmilchsauMatB_mul_matOfSL4 (X : Matrix.SpecialLinearGroup (Fin 2) (ZMod 4)) :
     wollmilchsauMatB * wollmilchsauMatOfSL4 X =
         wollmilchsauMatOfSL4 (slMod4 (wollmilchsau.affDerivative wollmilchsauLiftB) * X) ∨
@@ -1125,10 +1206,12 @@ instance instNontrivialWollmilchsauZeroHolonomySubmodule (K : Type*) [Field K] :
     Nontrivial (wollmilchsau.zeroHolonomySubmodule K) :=
   ⟨⟨wollmilchsauH0BasisVec K 0, wollmilchsauH0BasisVec_mem_zeroHolonomy K 0⟩, 0, fun h ↦
     (linearIndependent_wollmilchsauH0BasisVec K).ne_zero 0 (congrArg Subtype.val h)⟩
+
 /-- The central involution `wollmilchsauAutNegOne` belongs to `wollmilchsauGamma4Subgroup`. -/
 theorem wollmilchsauAutNegOne_mem_gamma4Subgroup :
     wollmilchsau.autToAff wollmilchsauAutNegOne ∈ wollmilchsauGamma4Subgroup :=
   ⟨affVertexHom_wollmilchsauAutNegOne, by simp⟩
+
 /-- The $-\mathrm{id}$ case genuinely occurs in $\Gamma_{EW}(4)$: `wollmilchsauAutNegOne` does not
 act as $+\mathrm{id}$ on $H_1^{(0)}(M_3; K)$ over any characteristic-zero field $K$. -/
 theorem wollmilchsauAutNegOne_not_id (K : Type*) [Field K] [CharZero K] :
@@ -1141,6 +1224,7 @@ theorem wollmilchsauAutNegOne_not_id (K : Type*) [Field K] [CharZero K] :
       -wollmilchsauH0BasisVec K 0 + wollmilchsauH0BasisVec K 0 by rw [h], neg_add_cancel]
   exact (linearIndependent_wollmilchsauH0BasisVec K).ne_zero 0
     ((smul_eq_zero.mp h2).resolve_left (by norm_num))
+
 /-- The quaternion automorphism `wollmilchsauAutI` has trivial derivative (hence in $\Gamma(4)$)
 yet does not fix the zeroes of `wollmilchsau`. -/
 theorem wollmilchsauAutI_notMem_fixZeroesSubgroup :
@@ -1151,6 +1235,7 @@ theorem wollmilchsauAutI_notMem_fixZeroesSubgroup :
   have h0 := h wollmilchsauCirc; rw [wollmilchsauCirc_def, affVertexHom_autToAff_vertexMk] at h0
   exact wollmilchsau_vertices_pairwise_ne.2.1
     (h0.symm.trans (by rw [wollmilchsauBullet_def]; congr 1))
+
 /-- **Sharpness of fixing $\circ$**: `wollmilchsauAutI` has derivative $I \in \Gamma(4)$ yet does
 not act as $\pm\mathrm{id}$ on $H_1^{(0)}(M_3; K)$ over any characteristic-zero field $K$. -/
 theorem wollmilchsauAutI_not_pm_id (K : Type*) [Field K] [CharZero K] :

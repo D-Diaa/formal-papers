@@ -73,18 +73,22 @@ variable {R M N : Type*} [Semiring R] [AddCommMonoid M] [Module R M] [AddCommMon
 if $\ker(T^p) = \ker(T^{p+1})$. -/
 def HasAscentAt (T : Module.End R M) (p : ℕ) : Prop :=
   LinearMap.ker (T ^ p) = LinearMap.ker (T ^ (p + 1))
+
 /-- Definitional expansion of `Module.End.HasAscentAt`. -/
 theorem hasAscentAt_def (T : Module.End R M) (p : ℕ) :
     T.HasAscentAt p = (LinearMap.ker (T ^ p) = LinearMap.ker (T ^ (p + 1))) := rfl
+
 @[simp, grind =] theorem hasAscentAt_iff (T : Module.End R M) (p : ℕ) :
     T.HasAscentAt p ↔ LinearMap.ker (T ^ p) = LinearMap.ker (T ^ (p + 1)) := Iff.rfl
 
 /-- An endomorphism $T \in \mathrm{End}_R(M)$ over a semiring $R$ has *finite ascent* if there
 exists $p \in \mathbb{N}$ such that $\ker(T^p) = \ker(T^{p+1})$. -/
 def HasFiniteAscent (T : Module.End R M) : Prop := ∃ p : ℕ, T.HasAscentAt p
+
 /-- Definitional expansion of `Module.End.HasFiniteAscent`. -/
 theorem hasFiniteAscent_def (T : Module.End R M) :
     T.HasFiniteAscent = ∃ p : ℕ, T.HasAscentAt p := rfl
+
 @[simp, grind =] theorem hasFiniteAscent_iff (T : Module.End R M) :
     T.HasFiniteAscent ↔ ∃ p : ℕ, LinearMap.ker (T ^ p) = LinearMap.ker (T ^ (p + 1)) := Iff.rfl
 
@@ -92,18 +96,22 @@ theorem hasFiniteAscent_def (T : Module.End R M) :
 $q \in \mathbb{N}$ if $\mathrm{im}(T^q) = \mathrm{im}(T^{q+1})$. -/
 def HasDescentAt (T : Module.End R M) (q : ℕ) : Prop :=
   LinearMap.range (T ^ q) = LinearMap.range (T ^ (q + 1))
+
 /-- Definitional expansion of `Module.End.HasDescentAt`. -/
 theorem hasDescentAt_def (T : Module.End R M) (q : ℕ) :
     T.HasDescentAt q = (LinearMap.range (T ^ q) = LinearMap.range (T ^ (q + 1))) := rfl
+
 @[simp, grind =] theorem hasDescentAt_iff (T : Module.End R M) (q : ℕ) :
     T.HasDescentAt q ↔ LinearMap.range (T ^ q) = LinearMap.range (T ^ (q + 1)) := Iff.rfl
 
 /-- An endomorphism $T \in \mathrm{End}_R(M)$ over a semiring $R$ has *finite descent* if there
 exists $q \in \mathbb{N}$ such that $\mathrm{im}(T^q) = \mathrm{im}(T^{q+1})$. -/
 def HasFiniteDescent (T : Module.End R M) : Prop := ∃ q : ℕ, T.HasDescentAt q
+
 /-- Definitional expansion of `Module.End.HasFiniteDescent`. -/
 theorem hasFiniteDescent_def (T : Module.End R M) :
     T.HasFiniteDescent = ∃ q : ℕ, T.HasDescentAt q := rfl
+
 @[simp, grind =] theorem hasFiniteDescent_iff (T : Module.End R M) :
     T.HasFiniteDescent ↔ ∃ q : ℕ, LinearMap.range (T ^ q) = LinearMap.range (T ^ (q + 1)) := Iff.rfl
 
@@ -111,6 +119,7 @@ theorem hasFiniteDescent_def (T : Module.End R M) :
 semiring $R$ is the infimum of all $p \in \mathbb{N}$ with $\ker(T^p) = \ker(T^{p+1})$. -/
 noncomputable def ascent (T : Module.End R M) : ℕ∞ :=
   sInf ((Nat.cast : ℕ → ℕ∞) '' {p : ℕ | T.HasAscentAt p})
+
 /-- Definitional expansion of `Module.End.ascent`. -/
 theorem ascent_def (T : Module.End R M) :
     T.ascent = sInf ((Nat.cast : ℕ → ℕ∞) '' {p : ℕ | T.HasAscentAt p}) := rfl
@@ -119,6 +128,7 @@ theorem ascent_def (T : Module.End R M) :
 semiring $R$ is the infimum of $q \in \mathbb{N}$ with $\mathrm{im}(T^q) = \mathrm{im}(T^{q+1})$. -/
 noncomputable def descent (T : Module.End R M) : ℕ∞ :=
   sInf ((Nat.cast : ℕ → ℕ∞) '' {q : ℕ | T.HasDescentAt q})
+
 /-- Definitional expansion of `Module.End.descent`. -/
 theorem descent_def (T : Module.End R M) :
     T.descent = sInf ((Nat.cast : ℕ → ℕ∞) '' {q : ℕ | T.HasDescentAt q}) := rfl
@@ -154,6 +164,7 @@ theorem HasAscentAt.disjoint_ker_pow_range_pow {T : Module.End R M} {p : ℕ}
 
 @[simp, grind =] theorem ascent_le_natCast_iff (T : Module.End R M) (p : ℕ) :
     T.ascent ≤ p ↔ T.HasAscentAt p := sInf_image_natCast_le_iff (fun _ _ hle h ↦ h.mono hle) p
+
 @[simp, grind =] theorem descent_le_natCast_iff (T : Module.End R M) (q : ℕ) :
     T.descent ≤ q ↔ T.HasDescentAt q := sInf_image_natCast_le_iff (fun _ _ hle h ↦ h.mono hle) q
 
@@ -167,6 +178,7 @@ theorem descent_lt_top_iff (T : Module.End R M) : T.descent < ⊤ ↔ T.HasFinit
 
 @[simp, grind =] theorem ascent_eq_top_iff (T : Module.End R M) :
     T.ascent = ⊤ ↔ ¬ T.HasFiniteAscent := by rw [← ascent_lt_top_iff, lt_top_iff_ne_top, not_not]
+
 @[simp, grind =] theorem descent_eq_top_iff (T : Module.End R M) :
     T.descent = ⊤ ↔ ¬ T.HasFiniteDescent := by rw [← descent_lt_top_iff, lt_top_iff_ne_top, not_not]
 
@@ -200,6 +212,7 @@ theorem descent_eq_natCast_iff (T : Module.End R M) (q : ℕ) :
 
 @[simp, grind =] theorem ascent_zero_of_subsingleton [Subsingleton M] :
     ascent (0 : Module.End R M) = 0 := (ascent_eq_zero_iff _).mpr (Subsingleton.elim _ _)
+
 @[simp, grind =] theorem descent_zero_of_subsingleton [Subsingleton M] :
     descent (0 : Module.End R M) = 0 := (descent_eq_zero_iff _).mpr (Subsingleton.elim _ _)
 
@@ -367,12 +380,14 @@ noncomputable def rieszDecompositionEquiv {T : Module.End R M} {p : ℕ}
     M ≃ₗ[R] LinearMap.ker (T ^ p) × LinearMap.range (T ^ p) :=
   ((LinearMap.ker (T ^ p)).prodEquivOfIsCompl (LinearMap.range (T ^ p))
     (isCompl_ker_pow_range_pow_of_hasAscentAt_of_hasDescentAt ha hd)).symm
+
 /-- Definitional expansion of `Module.End.rieszDecompositionEquiv`. -/
 theorem rieszDecompositionEquiv_def {T : Module.End R M} {p : ℕ}
     (ha : T.HasAscentAt p) (hd : T.HasDescentAt p) :
     rieszDecompositionEquiv ha hd =
       ((LinearMap.ker (T ^ p)).prodEquivOfIsCompl (LinearMap.range (T ^ p))
         (isCompl_ker_pow_range_pow_of_hasAscentAt_of_hasDescentAt ha hd)).symm := rfl
+
 @[simp, grind =] theorem rieszDecompositionEquiv_apply {T : Module.End R M} {p : ℕ}
     (ha : T.HasAscentAt p) (hd : T.HasDescentAt p) (x : M) :
     rieszDecompositionEquiv ha hd x =
@@ -381,6 +396,7 @@ theorem rieszDecompositionEquiv_def {T : Module.End R M} {p : ℕ}
         (LinearMap.range (T ^ p)).projectionOnto (LinearMap.ker (T ^ p))
           (isCompl_ker_pow_range_pow_of_hasAscentAt_of_hasDescentAt ha hd).symm x) :=
   Submodule.prodEquivOfIsCompl_symm_apply _ x
+
 @[simp, grind =] theorem rieszDecompositionEquiv_symm_apply {T : Module.End R M} {p : ℕ}
     (ha : T.HasAscentAt p) (hd : T.HasDescentAt p)
     (uv : LinearMap.ker (T ^ p) × LinearMap.range (T ^ p)) :
@@ -437,12 +453,14 @@ variable {R M N P Q : Type*} [DivisionRing R]
 /-- The *nullity* $\alpha(f) = \dim_R(\ker f) \in \mathbb{N}_\infty$ of $f : M \to_R N$ over a
 division ring $R$. -/
 noncomputable def nullity (f : M →ₗ[R] N) : ℕ∞ := Cardinal.toENat (Module.rank R f.ker)
+
 /-- Definitional expansion of `LinearMap.nullity`. -/
 theorem nullity_def (f : M →ₗ[R] N) : f.nullity = Cardinal.toENat (Module.rank R f.ker) := rfl
 
 /-- The *deficiency* $\beta(f) = \dim_R(N / \mathrm{im}\,f) \in \mathbb{N}_\infty$ of
 $f : M \to_R N$ over a division ring $R$. -/
 noncomputable def deficiency (f : M →ₗ[R] N) : ℕ∞ := Cardinal.toENat (Module.rank R (N ⧸ f.range))
+
 /-- Definitional expansion of `LinearMap.deficiency`. -/
 theorem deficiency_def (f : M →ₗ[R] N) :
     f.deficiency = Cardinal.toENat (Module.rank R (N ⧸ f.range)) := rfl
@@ -450,35 +468,43 @@ theorem deficiency_def (f : M →ₗ[R] N) :
 /-- A linear map $f : M \to_R N$ over a division ring $R$ has *finite kernel* if $\ker f$ is
 finite-dimensional over $R$. -/
 def HasFiniteKernel (f : M →ₗ[R] N) : Prop := Module.Finite R f.ker
+
 /-- Definitional expansion of `LinearMap.HasFiniteKernel`. -/
 theorem hasFiniteKernel_def (f : M →ₗ[R] N) : f.HasFiniteKernel = Module.Finite R f.ker := rfl
+
 @[simp, grind =] theorem hasFiniteKernel_iff (f : M →ₗ[R] N) :
     f.HasFiniteKernel ↔ Module.Finite R f.ker := Iff.rfl
 
 /-- A linear map $f : M \to_R N$ over a division ring $R$ has *finite cokernel* if
 $N / \mathrm{im}\,f$ is finite-dimensional over $R$. -/
 def HasFiniteCokernel (f : M →ₗ[R] N) : Prop := Module.Finite R (N ⧸ f.range)
+
 /-- Definitional expansion of `LinearMap.HasFiniteCokernel`. -/
 theorem hasFiniteCokernel_def (f : M →ₗ[R] N) :
     f.HasFiniteCokernel = Module.Finite R (N ⧸ f.range) := rfl
+
 @[simp, grind =] theorem hasFiniteCokernel_iff (f : M →ₗ[R] N) :
     f.HasFiniteCokernel ↔ Module.Finite R (N ⧸ f.range) := Iff.rfl
 
 /-- A linear map $f : M \to_R N$ over a division ring $R$ is *algebraically Fredholm* if both its
 kernel and cokernel are finite-dimensional. -/
 def IsFredholmLinearMap (f : M →ₗ[R] N) : Prop := f.HasFiniteKernel ∧ f.HasFiniteCokernel
+
 /-- Definitional expansion of `LinearMap.IsFredholmLinearMap`. -/
 theorem isFredholmLinearMap_def (f : M →ₗ[R] N) :
     f.IsFredholmLinearMap = (f.HasFiniteKernel ∧ f.HasFiniteCokernel) := rfl
+
 @[simp, grind =] theorem isFredholmLinearMap_iff (f : M →ₗ[R] N) :
     f.IsFredholmLinearMap ↔ f.HasFiniteKernel ∧ f.HasFiniteCokernel := Iff.rfl
 
 /-- A linear map $f : M \to_R N$ over a division ring $R$ is an *algebraic Weyl linear map* if it
 is algebraically Fredholm and `f.index = 0`. -/
 def IsWeylLinearMap (f : M →ₗ[R] N) : Prop := f.IsFredholmLinearMap ∧ f.index = 0
+
 /-- Definitional expansion of `LinearMap.IsWeylLinearMap`. -/
 theorem isWeylLinearMap_def (f : M →ₗ[R] N) :
     f.IsWeylLinearMap = (f.IsFredholmLinearMap ∧ f.index = 0) := rfl
+
 @[simp, grind =] theorem isWeylLinearMap_iff (f : M →ₗ[R] N) :
     f.IsWeylLinearMap ↔ f.IsFredholmLinearMap ∧ f.index = 0 := Iff.rfl
 
@@ -490,9 +516,11 @@ theorem IsWeylLinearMap.isFredholmLinearMap {f : M →ₗ[R] N} (hf : f.IsWeylLi
 operator* if it is algebraically Fredholm and has both finite ascent and finite descent. -/
 def IsBrowderLinearMap (T : Module.End R M) : Prop :=
   T.IsFredholmLinearMap ∧ T.HasFiniteAscent ∧ T.HasFiniteDescent
+
 /-- Definitional expansion of `LinearMap.IsBrowderLinearMap`. -/
 theorem isBrowderLinearMap_def (T : Module.End R M) :
     T.IsBrowderLinearMap = (T.IsFredholmLinearMap ∧ T.HasFiniteAscent ∧ T.HasFiniteDescent) := rfl
+
 @[simp, grind =] theorem isBrowderLinearMap_iff (T : Module.End R M) :
     T.IsBrowderLinearMap ↔ T.IsFredholmLinearMap ∧ T.HasFiniteAscent ∧ T.HasFiniteDescent := Iff.rfl
 
@@ -510,10 +538,13 @@ theorem deficiency_lt_top_iff (f : M →ₗ[R] N) : f.deficiency < ⊤ ↔ f.Has
 
 @[simp, grind =] theorem nullity_eq_top_iff (f : M →ₗ[R] N) :
     f.nullity = ⊤ ↔ ¬ f.HasFiniteKernel := by rw [← not_lt_top_iff, nullity_lt_top_iff]
+
 @[simp, grind =] theorem deficiency_eq_top_iff (f : M →ₗ[R] N) :
     f.deficiency = ⊤ ↔ ¬ f.HasFiniteCokernel := by rw [← not_lt_top_iff, deficiency_lt_top_iff]
+
 @[simp, grind =] theorem nullity_eq_zero_iff (f : M →ₗ[R] N) : f.nullity = 0 ↔ f.ker = ⊥ := by
   rw [nullity_def, Cardinal.toENat_eq_zero, Submodule.rank_eq_zero]
+
 @[simp, grind =] theorem deficiency_eq_zero_iff (f : M →ₗ[R] N) :
     f.deficiency = 0 ↔ f.range = ⊤ := by
   rw [deficiency_def, Cardinal.toENat_eq_zero, rank_zero_iff, Submodule.Quotient.subsingleton_iff]
@@ -745,11 +776,15 @@ variable {R : Type*} [Semiring R]
 /-- The Jordan-block nilpotent shift $(v_0, v_1) \mapsto (v_1, 0)$ on $\mathrm{Fin}\,2 \to R$. -/
 def nilpotentShift : Module.End R (Fin 2 → R) :=
   LinearMap.pi fun i ↦ if i = 0 then LinearMap.proj 1 else 0
+
 /-- Coordinatewise definitional expansion of `Module.End.nilpotentShift`. -/
 theorem nilpotentShift_def (v : Fin 2 → R) (i : Fin 2) :
     nilpotentShift v i = if i = 0 then v 1 else 0 := by fin_cases i <;> rfl
+
 @[simp, grind =] theorem nilpotentShift_apply_zero (v : Fin 2 → R) : nilpotentShift v 0 = v 1 := rfl
+
 @[simp, grind =] theorem nilpotentShift_apply_one (v : Fin 2 → R) : nilpotentShift v 1 = 0 := rfl
+
 @[simp, grind =] theorem nilpotentShift_sq :
     (nilpotentShift : Module.End R (Fin 2 → R)) ^ 2 = 0 := by ext v i; fin_cases i <;> simp [sq]
 
@@ -786,13 +821,17 @@ theorem nilpotentShift_def (v : Fin 2 → R) (i : Fin 2) :
 /-- The unilateral right shift on $\mathbb{N} \to_0 R$, sending `Finsupp.single n a` to
 `Finsupp.single (n + 1) a`. -/
 noncomputable def finsuppRightShift : Module.End R (ℕ →₀ R) := Finsupp.lmapDomain R R Nat.succ
+
 /-- Definitional expansion of `Module.End.finsuppRightShift`. -/
 theorem finsuppRightShift_def :
     (finsuppRightShift : Module.End R (ℕ →₀ R)) = Finsupp.lmapDomain R R Nat.succ := rfl
+
 @[simp, grind =] theorem finsuppRightShift_single (n : ℕ) (a : R) :
     finsuppRightShift (Finsupp.single n a) = Finsupp.single (n + 1) a := Finsupp.mapDomain_single
+
 @[simp, grind =] theorem finsuppRightShift_apply_zero (f : ℕ →₀ R) : finsuppRightShift f 0 = 0 :=
   Finsupp.mapDomain_of_notMem_range f 0 (by simp)
+
 @[simp, grind =] theorem finsuppRightShift_apply_succ (f : ℕ →₀ R) (n : ℕ) :
     finsuppRightShift f (n + 1) = f n := by
   induction f using Finsupp.induction_linear <;> simp_all [Finsupp.single_apply]
@@ -802,11 +841,14 @@ noncomputable def finsuppLeftShift : Module.End R (ℕ →₀ R) where
   toFun f := Finsupp.comapDomain Nat.succ f Nat.succ_injective.injOn
   map_add' f g := Finsupp.comapDomain_add f g _ _ _
   map_smul' c f := Finsupp.comapDomain_smul c f _
+
 /-- Definitional expansion of `Module.End.finsuppLeftShift`. -/
 theorem finsuppLeftShift_def (f : ℕ →₀ R) :
     finsuppLeftShift f = Finsupp.comapDomain Nat.succ f Nat.succ_injective.injOn := rfl
+
 @[simp, grind =] theorem finsuppLeftShift_apply (f : ℕ →₀ R) (n : ℕ) :
     finsuppLeftShift f n = f (n + 1) := rfl
+
 @[simp, grind =] theorem finsuppLeftShift_comp_finsuppRightShift :
     (finsuppLeftShift : Module.End R (ℕ →₀ R)) ∘ₗ finsuppRightShift = LinearMap.id := by
   ext n k; simp [Finsupp.single_apply]

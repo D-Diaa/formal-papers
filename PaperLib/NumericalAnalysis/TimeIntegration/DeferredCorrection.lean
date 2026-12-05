@@ -70,14 +70,17 @@ variable {s : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
 def stageMapNonauto (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) (Y : Fin s → E)
     (i : Fin s) : E :=
   y₀ + h • ∑ j : Fin s, T.matrix i j • f (t₀ + h * T.nodes j) (Y j)
+
 lemma stageMapNonauto_def (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E)
     (Y : Fin s → E) :
     T.stageMapNonauto f t₀ h y₀ Y =
       fun i ↦ y₀ + h • ∑ j : Fin s, T.matrix i j • f (t₀ + h * T.nodes j) (Y j) := rfl
+
 @[simp, grind =] lemma stageMapNonauto_apply (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ)
     (y₀ : E) (Y : Fin s → E) (i : Fin s) :
     T.stageMapNonauto f t₀ h y₀ Y i =
       y₀ + h • ∑ j : Fin s, T.matrix i j • f (t₀ + h * T.nodes j) (Y j) := rfl
+
 /-- For a time-independent vector field `fun _ ↦ f`, `stageMapNonauto` reduces to `stageMap`. -/
 theorem stageMapNonauto_const (T : ButcherTableau s) (f : E → E) (t₀ h : ℝ) (y₀ : E)
     (Y : Fin s → E) : T.stageMapNonauto (fun _ ↦ f) t₀ h y₀ Y = T.stageMap f h y₀ Y := rfl
@@ -87,13 +90,16 @@ theorem stageMapNonauto_const (T : ButcherTableau s) (f : E → E) (t₀ h : ℝ
 def stageOutNonauto (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E)
     (Y : Fin s → E) : E :=
   y₀ + h • ∑ i : Fin s, T.weights i • f (t₀ + h * T.nodes i) (Y i)
+
 lemma stageOutNonauto_def (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) :
     T.stageOutNonauto f t₀ h =
       fun y₀ Y ↦ y₀ + h • ∑ i : Fin s, T.weights i • f (t₀ + h * T.nodes i) (Y i) := rfl
+
 @[simp, grind =] lemma stageOutNonauto_apply (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ)
     (y₀ : E) (Y : Fin s → E) :
     T.stageOutNonauto f t₀ h y₀ Y =
       y₀ + h • ∑ i : Fin s, T.weights i • f (t₀ + h * T.nodes i) (Y i) := rfl
+
 /-- For a time-independent vector field `fun _ ↦ f`, `stageOutNonauto` reduces to `stageOut`. -/
 theorem stageOutNonauto_const (T : ButcherTableau s) (f : E → E) (t₀ h : ℝ) (y₀ : E)
     (Y : Fin s → E) : T.stageOutNonauto (fun _ ↦ f) t₀ h y₀ Y = T.stageOut f h y₀ Y := rfl
@@ -103,18 +109,22 @@ theorem stageOutNonauto_const (T : ButcherTableau s) (f : E → E) (t₀ h : ℝ
 def IsStageSolutionNonauto (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E)
     (Y : Fin s → E) : Prop :=
   T.stageMapNonauto f t₀ h y₀ Y = Y
+
 lemma isStageSolutionNonauto_def (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E)
     (Y : Fin s → E) :
     T.IsStageSolutionNonauto f t₀ h y₀ Y = (T.stageMapNonauto f t₀ h y₀ Y = Y) := rfl
+
 @[simp, grind =] lemma isStageSolutionNonauto_iff {T : ButcherTableau s} {f : ℝ → E → E}
     {t₀ h : ℝ} {y₀ : E} {Y : Fin s → E} :
     T.IsStageSolutionNonauto f t₀ h y₀ Y ↔ T.stageMapNonauto f t₀ h y₀ Y = Y := Iff.rfl
+
 /-- Componentwise characterization of a non-autonomous Runge–Kutta stage solution. -/
 theorem isStageSolutionNonauto_iff_forall {T : ButcherTableau s} {f : ℝ → E → E} {t₀ h : ℝ}
     {y₀ : E} {Y : Fin s → E} :
     T.IsStageSolutionNonauto f t₀ h y₀ Y ↔
       ∀ i : Fin s, y₀ + h • ∑ j : Fin s, T.matrix i j • f (t₀ + h * T.nodes j) (Y j) = Y i :=
   funext_iff
+
 /-- For a time-independent vector field `fun _ ↦ f`, `IsStageSolutionNonauto` coincides with
 `IsStageSolution`. -/
 theorem isStageSolutionNonauto_const {T : ButcherTableau s} {f : E → E} {t₀ h : ℝ} {y₀ : E}
@@ -131,6 +141,7 @@ def explicitStagesNonauto (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h :
         T.matrix i j • f (t₀ + h * T.nodes j) (T.explicitStagesNonauto f t₀ h y₀ j)
       else 0
 termination_by i => i.1
+
 lemma explicitStagesNonauto_def (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) :
     T.explicitStagesNonauto f t₀ h y₀ = fun i ↦
       y₀ + h • ∑ j : Fin s,
@@ -139,6 +150,7 @@ lemma explicitStagesNonauto_def (T : ButcherTableau s) (f : ℝ → E → E) (t�
         else 0 := by
   ext i; conv_lhs => rw [explicitStagesNonauto]
   rfl
+
 @[grind =] lemma explicitStagesNonauto_apply (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ)
     (y₀ : E) (i : Fin s) :
     T.explicitStagesNonauto f t₀ h y₀ i =
@@ -147,12 +159,15 @@ lemma explicitStagesNonauto_def (T : ButcherTableau s) (f : ℝ → E → E) (t�
           T.matrix i j • f (t₀ + h * T.nodes j) (T.explicitStagesNonauto f t₀ h y₀ j)
         else 0 :=
   congrFun (T.explicitStagesNonauto_def f t₀ h y₀) i
+
 @[simp, grind =] lemma explicitStagesNonauto_zero [NeZero s] (T : ButcherTableau s) (f : ℝ → E → E)
     (t₀ h : ℝ) (y₀ : E) : T.explicitStagesNonauto f t₀ h y₀ 0 = y₀ := by
   rw [explicitStagesNonauto_apply]; simp
+
 @[simp, grind =] lemma explicitStagesNonauto_zero_step (T : ButcherTableau s) (f : ℝ → E → E)
     (t₀ : ℝ) (y₀ : E) (i : Fin s) : T.explicitStagesNonauto f t₀ 0 y₀ i = y₀ := by
   rw [explicitStagesNonauto_apply]; simp
+
 /-- For a time-independent vector field `fun _ ↦ f`, `explicitStagesNonauto` reduces to
 `explicitStages`. -/
 theorem explicitStagesNonauto_const (T : ButcherTableau s) (f : E → E) (t₀ h : ℝ) (y₀ : E) :
@@ -171,6 +186,7 @@ theorem explicitStagesNonauto_const (T : ButcherTableau s) (f : E → E) (t₀ h
     by_cases hj : j.1 < m.1
     · simp [hj, ih j.1 (hm ▸ hj) j rfl]
     · simp [hj]
+
 /-- For an explicit Butcher tableau `T`, `T.explicitStagesNonauto f t₀ h y₀` solves the
 non-autonomous stage equation `T.IsStageSolutionNonauto f t₀ h y₀` over any real module `E`. -/
 theorem isStageSolutionNonauto_explicitStagesNonauto {T : ButcherTableau s} (hT : T.IsExplicit)
@@ -185,6 +201,7 @@ theorem isStageSolutionNonauto_explicitStagesNonauto {T : ButcherTableau s} (hT 
   · simp [hj]
   · have hij : i ≤ j := Fin.le_def.mpr (Nat.le_of_not_lt hj)
     simp [hj, (isExplicit_iff.mp hT) i j hij]
+
 /-- Uniqueness of non-autonomous stage solutions for any explicit Butcher tableau over an arbitrary
 real module `E`. -/
 theorem eq_explicitStagesNonauto_of_isStageSolutionNonauto {T : ButcherTableau s}
@@ -205,6 +222,7 @@ theorem eq_explicitStagesNonauto_of_isStageSolutionNonauto {T : ButcherTableau s
     · simp [hj, ih j.1 (hm ▸ hj) j rfl]
     · have hij : m ≤ j := Fin.le_def.mpr (Nat.le_of_not_lt hj)
       simp [hj, (isExplicit_iff.mp hT) m j hij]
+
 /-- Existence and uniqueness (`∃!`) of non-autonomous stage solutions for any explicit Butcher
 tableau over an arbitrary real module `E`. -/
 theorem existsUnique_isStageSolutionNonauto_of_isExplicit {T : ButcherTableau s}
@@ -218,12 +236,15 @@ theorem existsUnique_isStageSolutionNonauto_of_isExplicit {T : ButcherTableau s}
 `T.stageOutNonauto f t₀ h y₀ (T.explicitStagesNonauto f t₀ h y₀)`. -/
 def explicitStepNonauto (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) : E :=
   T.stageOutNonauto f t₀ h y₀ (T.explicitStagesNonauto f t₀ h y₀)
+
 lemma explicitStepNonauto_def (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) :
     T.explicitStepNonauto f t₀ h =
       fun y₀ ↦ T.stageOutNonauto f t₀ h y₀ (T.explicitStagesNonauto f t₀ h y₀) := rfl
+
 lemma explicitStepNonauto_apply (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) :
     T.explicitStepNonauto f t₀ h y₀ =
       T.stageOutNonauto f t₀ h y₀ (T.explicitStagesNonauto f t₀ h y₀) := rfl
+
 /-- Expanded weighted sum formula for `ButcherTableau.explicitStepNonauto`. -/
 theorem explicitStepNonauto_eq_add_smul (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ)
     (y₀ : E) :
@@ -231,9 +252,11 @@ theorem explicitStepNonauto_eq_add_smul (T : ButcherTableau s) (f : ℝ → E �
       y₀ + h • ∑ i : Fin s,
         T.weights i • f (t₀ + h * T.nodes i) (T.explicitStagesNonauto f t₀ h y₀ i) :=
   T.stageOutNonauto_apply f t₀ h y₀ (T.explicitStagesNonauto f t₀ h y₀)
+
 @[simp, grind =] lemma explicitStepNonauto_zero_step (T : ButcherTableau s) (f : ℝ → E → E)
     (t₀ : ℝ) (y₀ : E) : T.explicitStepNonauto f t₀ 0 y₀ = y₀ := by
   rw [explicitStepNonauto_eq_add_smul, zero_smul, add_zero]
+
 /-- For a time-independent vector field `fun _ ↦ f`, `explicitStepNonauto` reduces to
 `explicitStep`. -/
 theorem explicitStepNonauto_const (T : ButcherTableau s) (f : E → E) (t₀ h : ℝ) (y₀ : E) :
@@ -275,6 +298,7 @@ private lemma norm_stageMapNonauto_sub_le (T : ButcherTableau s) {f : ℝ → E 
             (mul_le_mul_of_nonneg_left (T.sum_abs_matrix_le_rowSumNorm i) (abs_nonneg h)) hL)
           (norm_nonneg _)
     _ ≤ θ * ‖Y - Z‖ := mul_le_mul_of_nonneg_right hh (norm_nonneg _)
+
 /-- Under stage-time `L`-Lipschitz continuity of `f` (`0 ≤ L`), `θ ∈ [0, 1)`, and
 `|h| * T.rowSumNorm * L ≤ θ`, `T.stageMapNonauto f t₀ h y₀` is a `θ`-contraction on `Fin s → E`
 equipped with the supremum norm. -/
@@ -288,6 +312,7 @@ theorem contractingWith_stageMapNonauto (T : ButcherTableau s) {f : ℝ → E �
   rw [dist_eq_norm, dist_eq_norm]
   exact (pi_norm_le_iff_of_nonneg (mul_nonneg hθ.1 (norm_nonneg _))).2 fun i ↦
     T.norm_stageMapNonauto_sub_le hf hL hh y₀ Y Z i
+
 /-- Existence and uniqueness (`∃!`) of non-autonomous Runge–Kutta stage solutions on a Banach
 space `E` under the contraction bound `|h| * T.rowSumNorm * L ≤ θ < 1`. -/
 theorem existsUnique_isStageSolutionNonauto [CompleteSpace E] (T : ButcherTableau s)
@@ -309,27 +334,33 @@ variable {s : ℕ}
 `∑ i, b_i * c_i ^ (k - 1) = k⁻¹` for all `1 ≤ k ≤ p`. -/
 def HasQuadratureOrder (T : ButcherTableau s) (p : ℕ) : Prop :=
   ∀ k : ℕ, 1 ≤ k → k ≤ p → (∑ i : Fin s, T.weights i * T.nodes i ^ (k - 1)) = (k : ℝ)⁻¹
+
 lemma hasQuadratureOrder_def (T : ButcherTableau s) (p : ℕ) :
     T.HasQuadratureOrder p =
       ∀ k : ℕ, 1 ≤ k → k ≤ p → (∑ i : Fin s, T.weights i * T.nodes i ^ (k - 1)) = (k : ℝ)⁻¹ :=
   rfl
+
 @[simp, grind =] lemma hasQuadratureOrder_iff {T : ButcherTableau s} {p : ℕ} :
     T.HasQuadratureOrder p ↔
       ∀ k : ℕ, 1 ≤ k → k ≤ p → (∑ i : Fin s, T.weights i * T.nodes i ^ (k - 1)) = (k : ℝ)⁻¹ :=
   Iff.rfl
+
 /-- Quadrature order $B(p)$ is downward-monotone in `p`. -/
 theorem HasQuadratureOrder.mono {T : ButcherTableau s} {p q : ℕ} (h : T.HasQuadratureOrder p)
     (hqp : q ≤ p) : T.HasQuadratureOrder q :=
   fun k hk1 hkq ↦ h k hk1 (hkq.trans hqp)
+
 /-- Quadrature order $B(p)$ with `1 ≤ p` implies the classical order-1 condition `IsOrderOne`. -/
 theorem HasQuadratureOrder.isOrderOne {T : ButcherTableau s} {p : ℕ} (h : T.HasQuadratureOrder p)
     (hp : 1 ≤ p) : T.IsOrderOne := by
   simpa [isOrderOne_iff] using h 1 le_rfl hp
+
 /-- Quadrature order $B(p)$ with `2 ≤ p` implies the classical order-2 conditions `IsOrderTwo`. -/
 theorem HasQuadratureOrder.isOrderTwo {T : ButcherTableau s} {p : ℕ} (h : T.HasQuadratureOrder p)
     (hp : 2 ≤ p) : T.IsOrderTwo := by
   refine ⟨h.isOrderOne (by omega), ?_⟩
   simpa [one_div] using h 2 (by omega) hp
+
 /-- Quadrature order $B(p)$ with `3 ≤ p` together with the cubic tall-tree condition
 `∑ i, b_i * (∑ j, a_{ij} * c_j) = 1 / 6` implies the classical order-3 conditions
 `IsOrderThree`. -/
@@ -346,22 +377,27 @@ theorem HasQuadratureOrder.isOrderThree {T : ButcherTableau s} {p : ℕ}
 def HasStageOrder (T : ButcherTableau s) (q : ℕ) : Prop :=
   ∀ i : Fin s, ∀ k : ℕ, 1 ≤ k → k ≤ q →
     (∑ j : Fin s, T.matrix i j * T.nodes j ^ (k - 1)) = T.nodes i ^ k / k
+
 lemma hasStageOrder_def (T : ButcherTableau s) (q : ℕ) :
     T.HasStageOrder q =
       ∀ i : Fin s, ∀ k : ℕ, 1 ≤ k → k ≤ q →
         (∑ j : Fin s, T.matrix i j * T.nodes j ^ (k - 1)) = T.nodes i ^ k / k := rfl
+
 @[simp, grind =] lemma hasStageOrder_iff {T : ButcherTableau s} {q : ℕ} :
     T.HasStageOrder q ↔
       ∀ i : Fin s, ∀ k : ℕ, 1 ≤ k → k ≤ q →
         (∑ j : Fin s, T.matrix i j * T.nodes j ^ (k - 1)) = T.nodes i ^ k / k := Iff.rfl
+
 /-- Stage order $C(q)$ is downward-monotone in `q`. -/
 theorem HasStageOrder.mono {T : ButcherTableau s} {q r : ℕ} (h : T.HasStageOrder q)
     (hrq : r ≤ q) : T.HasStageOrder r :=
   fun i k hk1 hkr ↦ h i k hk1 (hkr.trans hrq)
+
 /-- Stage order $C(q)$ with `1 ≤ q` implies node consistency `c_i = ∑ j, a_{ij}`. -/
 theorem HasStageOrder.isNodeConsistent {T : ButcherTableau s} {q : ℕ} (h : T.HasStageOrder q)
     (hq : 1 ≤ q) : T.IsNodeConsistent := fun i ↦ by
   simpa using (h i 1 le_rfl hq).symm
+
 /-- Butcher simplifying assumptions $B(3)$ and $C(2)$ together imply classical order 3
 (`T.IsOrderThree`). -/
 theorem isOrderThree_of_hasStageOrder_two {T : ButcherTableau s} (hB : T.HasQuadratureOrder 3)
@@ -388,40 +424,50 @@ section ButcherSimplifyingWitnesses
 theorem forwardEulerTableau_hasQuadratureOrder_one : forwardEulerTableau.HasQuadratureOrder 1 := by
   intro k hk1 hkp; have hk : k = 1 := by omega
   subst hk; simp
+
 /-- Forward Euler violates quadrature order $B(2)$. -/
 theorem not_forwardEulerTableau_hasQuadratureOrder_two :
     ¬ forwardEulerTableau.HasQuadratureOrder 2 := fun h ↦ by
   have h2 := h 2 (by omega) le_rfl; norm_num at h2
+
 /-- Forward Euler satisfies stage order $C(q)$ for every `q : ℕ`. -/
 theorem forwardEulerTableau_hasStageOrder (q : ℕ) : forwardEulerTableau.HasStageOrder q := by
   intro i k hk1 _; have hk0 : k ≠ 0 := by omega
   simp [zero_pow hk0]
+
 /-- Implicit Midpoint satisfies quadrature order $B(2)$. -/
 theorem implicitMidpointTableau_hasQuadratureOrder_two :
     implicitMidpointTableau.HasQuadratureOrder 2 := by
   intro k hk1 hkp; interval_cases k <;> norm_num
+
 /-- Implicit Midpoint violates quadrature order $B(3)$. -/
 theorem not_implicitMidpointTableau_hasQuadratureOrder_three :
     ¬ implicitMidpointTableau.HasQuadratureOrder 3 := fun h ↦ by
   have h3 := h 3 (by omega) le_rfl; norm_num at h3
+
 /-- Implicit Midpoint satisfies stage order $C(1)$. -/
 theorem implicitMidpointTableau_hasStageOrder_one : implicitMidpointTableau.HasStageOrder 1 := by
   intro i k hk1 hkq; have hk : k = 1 := by omega
   subst hk; simp
+
 /-- Implicit Midpoint violates stage order $C(2)$. -/
 theorem not_implicitMidpointTableau_hasStageOrder_two :
     ¬ implicitMidpointTableau.HasStageOrder 2 := fun h ↦ by
   have h2 := h 0 2 (by omega) le_rfl; norm_num at h2
+
 /-- The 2-stage explicit Heun tableau satisfies quadrature order $B(2)$. -/
 theorem heunTableau_hasQuadratureOrder_two : heunTableau.HasQuadratureOrder 2 := by
   intro k hk1 hkp; interval_cases k <;> norm_num [Fin.sum_univ_two]
+
 /-- The 2-stage explicit Heun tableau violates quadrature order $B(3)$. -/
 theorem not_heunTableau_hasQuadratureOrder_three : ¬ heunTableau.HasQuadratureOrder 3 := fun h ↦ by
   have h3 := h 3 (by omega) le_rfl; norm_num [Fin.sum_univ_two] at h3
+
 /-- The 2-stage explicit Heun tableau satisfies stage order $C(1)$. -/
 theorem heunTableau_hasStageOrder_one : heunTableau.HasStageOrder 1 := by
   intro i k hk1 hkq; have hk : k = 1 := by omega
   subst hk; fin_cases i <;> norm_num [Fin.sum_univ_two]
+
 /-- The 2-stage explicit Heun tableau violates stage order $C(2)$. -/
 theorem not_heunTableau_hasStageOrder_two : ¬ heunTableau.HasStageOrder 2 := fun h ↦ by
   have h2 := h 1 2 (by omega) le_rfl; norm_num [Fin.sum_univ_two] at h2
@@ -437,37 +483,47 @@ variable {E : Type*} [AddCommGroup E]
 `(L₁, L₂)` if `L₁ (c (k + 1)) = L₁ (c k) - L₂ (c k)` for all `k : ℕ`. -/
 def IsIteration (L₁ L₂ : E → E) (c : ℕ → E) : Prop :=
   ∀ k : ℕ, L₁ (c (k + 1)) = L₁ (c k) - L₂ (c k)
+
 lemma isIteration_def (L₁ L₂ : E → E) (c : ℕ → E) :
     IsIteration L₁ L₂ c = ∀ k : ℕ, L₁ (c (k + 1)) = L₁ (c k) - L₂ (c k) := rfl
+
 @[simp, grind =] lemma isIteration_iff {L₁ L₂ : E → E} {c : ℕ → E} :
     IsIteration L₁ L₂ c ↔ ∀ k : ℕ, L₁ (c (k + 1)) = L₁ (c k) - L₂ (c k) := Iff.rfl
+
 /-- Any zero `cStar` of `L₂` generates a constant DeC iteration `fun _ ↦ cStar`. -/
 theorem isIteration_const_of_eq_zero {L₁ L₂ : E → E} {cStar : E} (h : L₂ cStar = 0) :
     IsIteration L₁ L₂ (fun _ ↦ cStar) := fun _ ↦ by simp [h]
 
 /-- Resolved one-step DeC update `x ↦ L₁Inv (L₁ x - L₂ x)` given a solver `L₁Inv` for `L₁`. -/
 def resolvedStep (L₁Inv L₁ L₂ : E → E) (x : E) : E := L₁Inv (L₁ x - L₂ x)
+
 lemma resolvedStep_def (L₁Inv L₁ L₂ : E → E) :
     resolvedStep L₁Inv L₁ L₂ = fun x ↦ L₁Inv (L₁ x - L₂ x) := rfl
+
 @[simp, grind =] lemma resolvedStep_apply (L₁Inv L₁ L₂ : E → E) (x : E) :
     resolvedStep L₁Inv L₁ L₂ x = L₁Inv (L₁ x - L₂ x) := rfl
 
 /-- Resolved DeC iterate sequence `k ↦ (resolvedStep L₁Inv L₁ L₂)^[k] c₀`. -/
 def resolvedIter (L₁Inv L₁ L₂ : E → E) (c₀ : E) (k : ℕ) : E :=
   (resolvedStep L₁Inv L₁ L₂)^[k] c₀
+
 lemma resolvedIter_def (L₁Inv L₁ L₂ : E → E) (c₀ : E) :
     resolvedIter L₁Inv L₁ L₂ c₀ = fun k ↦ (resolvedStep L₁Inv L₁ L₂)^[k] c₀ := rfl
+
 @[simp, grind =] lemma resolvedIter_zero (L₁Inv L₁ L₂ : E → E) (c₀ : E) :
     resolvedIter L₁Inv L₁ L₂ c₀ 0 = c₀ := rfl
+
 @[simp, grind =] lemma resolvedIter_succ (L₁Inv L₁ L₂ : E → E) (c₀ : E) (k : ℕ) :
     resolvedIter L₁Inv L₁ L₂ c₀ (k + 1) =
       resolvedStep L₁Inv L₁ L₂ (resolvedIter L₁Inv L₁ L₂ c₀ k) :=
   Function.iterate_succ_apply' _ k c₀
+
 /-- Whenever `L₁Inv` is a right inverse of `L₁`, `resolvedIter L₁Inv L₁ L₂ c₀` is a DeC
 iteration for `(L₁, L₂)`. -/
 theorem isIteration_resolvedIter {L₁Inv L₁ L₂ : E → E} (hR : Function.RightInverse L₁Inv L₁)
     (c₀ : E) : IsIteration L₁ L₂ (resolvedIter L₁Inv L₁ L₂ c₀) := fun k ↦ by
   rw [resolvedIter_succ, resolvedStep_apply, hR]
+
 /-- Whenever `L₁Inv` is a left inverse of `L₁`, every DeC iteration `c` coincides with
 `resolvedIter L₁Inv L₁ L₂ (c 0)`. -/
 theorem IsIteration.eq_resolvedIter {L₁Inv L₁ L₂ : E → E} {c : ℕ → E}
@@ -477,6 +533,7 @@ theorem IsIteration.eq_resolvedIter {L₁Inv L₁ L₂ : E → E} {c : ℕ → E
   induction k with
   | zero => rfl
   | succ m ih => rw [resolvedIter_succ, resolvedStep_apply, ← ih, ← hc m, hL]
+
 /-- When `L₁` is injective, two DeC iterations sharing the same initial iterate are equal. -/
 theorem IsIteration.eq_of_injective {L₁ L₂ : E → E} {c d : ℕ → E} (hL₁ : Function.Injective L₁)
     (hc : IsIteration L₁ L₂ c) (hd : IsIteration L₁ L₂ d) (h0 : c 0 = d 0) : c = d := by
@@ -484,6 +541,7 @@ theorem IsIteration.eq_of_injective {L₁ L₂ : E → E} {c d : ℕ → E} (hL�
   induction k with
   | zero => exact h0
   | succ m ih => exact hL₁ (by rw [hc m, hd m, ih])
+
 /-- Positive and negative witnesses for `DeferredCorrection.IsIteration` on any nontrivial
 additive commutative group `E`. -/
 theorem exists_isIteration_and_not [Nontrivial E] :
@@ -513,6 +571,7 @@ theorem norm_step_sub_le {L₁ L₂ : E → E} {c : ℕ → E} {cStar : E} {γ�
     _ ≤ η * ‖c k - cStar‖ := hdiff (c k) cStar
   rw [div_mul_eq_mul_div, le_div_iff₀ hγ₁, mul_comm _ γ₁]
   exact hmul
+
 /-- Iterated geometric contraction bound `‖c k - cStar‖ ≤ (η / γ₁) ^ k * ‖c 0 - cStar‖` for an
 abstract DeC iteration (`0 < γ₁`, `0 ≤ η`). -/
 theorem norm_iter_sub_le {L₁ L₂ : E → E} {c : ℕ → E} {cStar : E} {γ₁ η : ℝ} (hγ₁ : 0 < γ₁)
@@ -529,6 +588,7 @@ theorem norm_iter_sub_le {L₁ L₂ : E → E} {c : ℕ → E} {cStar : E} {γ�
       _ ≤ (η / γ₁) * ((η / γ₁) ^ m * ‖c 0 - cStar‖) :=
         mul_le_mul_of_nonneg_left ih (div_nonneg hη hγ₁.le)
       _ = (η / γ₁) ^ (m + 1) * ‖c 0 - cStar‖ := by rw [pow_succ', mul_assoc]
+
 /-- Convergence `c k → cStar` as `k → ∞` for an abstract DeC iteration when `0 ≤ η / γ₁ < 1`. -/
 theorem tendsto_of_lt_one {L₁ L₂ : E → E} {c : ℕ → E} {cStar : E} {γ₁ η : ℝ} (hγ₁ : 0 < γ₁)
     (hη : 0 ≤ η) (hlt : η / γ₁ < 1) (hL₁ : ∀ u v : E, γ₁ * ‖u - v‖ ≤ ‖L₁ u - L₁ v‖)
@@ -541,6 +601,7 @@ theorem tendsto_of_lt_one {L₁ L₂ : E → E} {c : ℕ → E} {cStar : E} {γ�
   have hpow : Filter.Tendsto (fun k : ℕ ↦ (η / γ₁) ^ k) Filter.atTop (𝓝 0) :=
     tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg hη hγ₁.le) hlt
   simpa using hpow.mul_const ‖c 0 - cStar‖
+
 /-- Uniqueness of zeros of `L₂` under coercivity of `L₁` (`0 < γ₁`) and strict contraction
 `η / γ₁ < 1`. -/
 theorem unique_zero {L₁ L₂ : E → E} {u v : E} {γ₁ η : ℝ} (hγ₁ : 0 < γ₁) (hlt : η / γ₁ < 1)
@@ -554,6 +615,7 @@ theorem unique_zero {L₁ L₂ : E → E} {u v : E} {γ₁ η : ℝ} (hγ₁ : 0
     _ ≤ η * ‖u - v‖ := hdiff u v
   have hnorm0 : ‖u - v‖ ≤ 0 := by nlinarith [norm_nonneg (u - v)]
   exact sub_eq_zero.mp (norm_le_zero_iff.mp hnorm0)
+
 /-- When `L₁Equiv : E ≃ E` is coercive with constant `γ₁ > 0` and `0 ≤ η / γ₁ < 1`, the resolved
 DeC step map `resolvedStep L₁Equiv.symm L₁Equiv L₂` is a `ContractingWith` map with constant
 `η / γ₁`. -/
@@ -577,6 +639,7 @@ theorem contractingWith_resolvedStep (L₁Equiv : E ≃ E) {L₂ : E → E} {γ�
     _ ≤ η * ‖u - v‖ := hdiff u v
   rw [div_mul_eq_mul_div, le_div_iff₀ hγ₁, mul_comm _ γ₁]
   exact hmul
+
 /-- Existence and uniqueness (`∃!`) of a zero `cStar : E` of `L₂` on a Banach space `E` when
 `L₁Equiv : E ≃ E` is coercive (`γ₁ > 0`) and `0 ≤ η / γ₁ < 1`. -/
 theorem existsUnique_zero [CompleteSpace E] (L₁Equiv : E ≃ E) {L₂ : E → E} {γ₁ η : ℝ}
@@ -592,6 +655,7 @@ theorem existsUnique_zero [CompleteSpace E] (L₁Equiv : E ≃ E) {L₂ : E → 
     rw [L₁Equiv.apply_symm_apply] at happ
     exact sub_eq_self.mp happ
   exact ⟨cStar, hstar, fun y hy ↦ unique_zero hγ₁ hlt hL₁ hdiff hy hstar⟩
+
 /-- Accuracy order `min R K` for `K` deferred correction iterations against an exact reference
 `cExact` when `‖cStar - cExact‖ ≤ C_L2 * Δ ^ R`, `‖c 0 - cStar‖ ≤ C_0`, and
 `‖c K - cStar‖ ≤ (β * Δ) ^ K * ‖c 0 - cStar‖` (`0 ≤ Δ ≤ 1`). -/
@@ -612,6 +676,7 @@ theorem norm_iter_sub_exact_min_le {c : ℕ → E} {cStar cExact : E} {Δ C_L2 C
   have h2 : ‖cStar - cExact‖ ≤ C_L2 * Δ ^ (min R K) :=
     hL2.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hΔ0 hΔ1 (min_le_left R K)) hC_L2)
   linarith
+
 /-- Local-error accuracy order `min R K + 1` for `K` deferred correction iterations when
 `‖cStar - cExact‖ ≤ C_L2 * Δ ^ (R + 1)` and `‖c 0 - cStar‖ ≤ C_0 * Δ` (`0 ≤ Δ ≤ 1`). -/
 theorem norm_iter_sub_exact_succ_min_le {c : ℕ → E} {cStar cExact : E} {Δ C_L2 C_0 β : ℝ} {R K : ℕ}
@@ -633,6 +698,7 @@ theorem norm_iter_sub_exact_succ_min_le {c : ℕ → E} {cStar cExact : E} {Δ C
     hL2.trans (mul_le_mul_of_nonneg_left
       (pow_le_pow_of_le_one hΔ0 hΔ1 (Nat.add_le_add_right (min_le_left R K) 1)) hC_L2)
   linarith
+
 /-- Higher-order predictor acceleration for abstract DeC iterations: when
 `‖(L₁ u - L₂ u) - (L₁ v - L₂ v)‖ ≤ γ₂ * Δ ^ p * ‖u - v‖`, `k` iterations gain `k * p` powers
 of `Δ`, yielding `‖c k - cStar‖ ≤ ((γ₂ / γ₁) * Δ ^ p) ^ k * ‖c 0 - cStar‖`. -/
@@ -655,16 +721,20 @@ namespace Dahlquist
 /-- The `K`-th complex truncated exponential Taylor polynomial `∑_{j=0}^K (j!)⁻¹ X^j`. -/
 noncomputable def expTaylorPolynomial (K : ℕ) : Polynomial ℂ :=
   ∑ j ∈ Finset.range (K + 1), Polynomial.C (((j.factorial : ℂ))⁻¹) * Polynomial.X ^ j
+
 lemma expTaylorPolynomial_def (K : ℕ) :
     expTaylorPolynomial K =
       ∑ j ∈ Finset.range (K + 1), Polynomial.C (((j.factorial : ℂ))⁻¹) * Polynomial.X ^ j := rfl
+
 @[simp, grind =] lemma expTaylorPolynomial_zero : expTaylorPolynomial 0 = 1 := by
   simp [expTaylorPolynomial]
+
 @[simp, grind =] lemma expTaylorPolynomial_succ (K : ℕ) :
     expTaylorPolynomial (K + 1) =
       expTaylorPolynomial K +
         Polynomial.C ((((K + 1).factorial : ℂ))⁻¹) * Polynomial.X ^ (K + 1) := by
   simp [expTaylorPolynomial, Finset.sum_range_succ]
+
 /-- Explicit coefficient formula for `expTaylorPolynomial K`. -/
 theorem coeff_expTaylorPolynomial (K j : ℕ) :
     (expTaylorPolynomial K).coeff j = if j ≤ K then ((j.factorial : ℂ))⁻¹ else 0 := by
@@ -682,6 +752,7 @@ theorem coeff_expTaylorPolynomial (K j : ℕ) :
       · subst h2; simp
       · have h3 : ¬ j ≤ K + 1 := by omega
         simp [h1, h2, h3]
+
 /-- The natural degree of `expTaylorPolynomial K` is `K`. -/
 theorem natDegree_expTaylorPolynomial (K : ℕ) : (expTaylorPolynomial K).natDegree = K := by
   refine Polynomial.natDegree_eq_of_le_of_coeff_ne_zero ?_ ?_
@@ -689,6 +760,7 @@ theorem natDegree_expTaylorPolynomial (K : ℕ) : (expTaylorPolynomial K).natDeg
     rw [coeff_expTaylorPolynomial, ite_eq_right (not_le.mpr hj)]
   · rw [coeff_expTaylorPolynomial, ite_eq_left le_rfl]
     exact inv_ne_zero (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero K))
+
 /-- The leading coefficient of `expTaylorPolynomial K` is `(K! : ℂ)⁻¹`. -/
 theorem leadingCoeff_expTaylorPolynomial (K : ℕ) :
     (expTaylorPolynomial K).leadingCoeff = ((K.factorial : ℂ))⁻¹ := by
@@ -699,13 +771,17 @@ theorem leadingCoeff_expTaylorPolynomial (K : ℕ) :
 polynomial. -/
 noncomputable def expTaylorPoly (K : ℕ) (z : ℂ) : ℂ :=
   ∑ j ∈ Finset.range (K + 1), z ^ j / (j.factorial : ℂ)
+
 lemma expTaylorPoly_def (K : ℕ) :
     expTaylorPoly K = fun z ↦ ∑ j ∈ Finset.range (K + 1), z ^ j / (j.factorial : ℂ) := rfl
+
 @[simp, grind =] lemma expTaylorPoly_zero (z : ℂ) : expTaylorPoly 0 z = 1 := by
   simp [expTaylorPoly]
+
 @[simp, grind =] lemma expTaylorPoly_succ (K : ℕ) (z : ℂ) :
     expTaylorPoly (K + 1) z = expTaylorPoly K z + z ^ (K + 1) / (((K + 1).factorial : ℂ)) := by
   simp [expTaylorPoly, Finset.sum_range_succ]
+
 /-- `expTaylorPoly K z` agrees with polynomial evaluation `(expTaylorPolynomial K).eval z`. -/
 theorem expTaylorPoly_eq_eval (K : ℕ) (z : ℂ) :
     expTaylorPoly K z = (expTaylorPolynomial K).eval z := by
@@ -715,7 +791,9 @@ theorem expTaylorPoly_eq_eval (K : ℕ) (z : ℂ) :
 
 /-- The linear stability region `{z : ℂ | ‖R z‖ ≤ 1}` of an amplification function `R : ℂ → ℂ`. -/
 def stabilityRegion (R : ℂ → ℂ) : Set ℂ := {z : ℂ | ‖R z‖ ≤ 1}
+
 lemma stabilityRegion_def (R : ℂ → ℂ) : stabilityRegion R = {z : ℂ | ‖R z‖ ≤ 1} := rfl
+
 @[simp, grind =] lemma mem_stabilityRegion_iff {R : ℂ → ℂ} {z : ℂ} :
     z ∈ stabilityRegion R ↔ ‖R z‖ ≤ 1 := Iff.rfl
 
@@ -723,8 +801,10 @@ lemma stabilityRegion_def (R : ℂ → ℂ) : stabilityRegion R = {z : ℂ | ‖
 half-plane `z.re ≤ 0`. -/
 def IsAStableAmplification (R : ℂ → ℂ) : Prop :=
   ∀ z : ℂ, z.re ≤ 0 → ‖R z‖ ≤ 1
+
 lemma isAStableAmplification_def (R : ℂ → ℂ) :
     IsAStableAmplification R = ∀ z : ℂ, z.re ≤ 0 → ‖R z‖ ≤ 1 := rfl
+
 @[simp, grind =] lemma isAStableAmplification_iff {R : ℂ → ℂ} :
     IsAStableAmplification R ↔ ∀ z : ℂ, z.re ≤ 0 → ‖R z‖ ≤ 1 := Iff.rfl
 
@@ -740,6 +820,7 @@ theorem isBounded_stabilityRegion_poly {p : Polynomial ℂ} (hp : 1 ≤ p.natDeg
   have hcompl : (stabilityRegion p.eval)ᶜ = {z : ℂ | 1 < ‖p.eval z‖} := by
     ext z; simp [stabilityRegion_def]
   exact Bornology.isBounded_def.mpr (hcompl ▸ hev)
+
 /-- No nonconstant complex polynomial (`1 ≤ p.natDegree`) is an $A$-stable amplification
 function. -/
 theorem not_isAStableAmplification_poly {p : Polynomial ℂ} (hp : 1 ≤ p.natDegree) :
@@ -752,6 +833,7 @@ theorem not_isAStableAmplification_poly {p : Polynomial ℂ} (hp : 1 ≤ p.natDe
   have hz_norm : ‖z‖ ≤ R := by simpa [Metric.mem_closedBall, dist_zero_right] using hR hz_mem
   have hz_eq : ‖z‖ = t := by simp [z, abs_of_pos ht_pos]
   linarith [le_max_left R 0]
+
 /-- For every `K ≥ 1`, the truncated exponential Taylor polynomial `expTaylorPoly K` has a
 bounded stability region. -/
 theorem isBounded_stabilityRegion_expTaylorPoly {K : ℕ} (hK : 1 ≤ K) :
@@ -762,6 +844,7 @@ theorem isBounded_stabilityRegion_expTaylorPoly {K : ℕ} (hK : 1 ≤ K) :
     ext z; simp [expTaylorPoly_eq_eval]
   rw [heq]
   exact isBounded_stabilityRegion_poly hdeg
+
 /-- For every `K ≥ 1`, the truncated exponential Taylor polynomial `expTaylorPoly K` is not
 $A$-stable. -/
 theorem not_isAStableAmplification_expTaylorPoly {K : ℕ} (hK : 1 ≤ K) :
@@ -771,6 +854,7 @@ theorem not_isAStableAmplification_expTaylorPoly {K : ℕ} (hK : 1 ≤ K) :
   have heq : expTaylorPoly K = (expTaylorPolynomial K).eval := funext (expTaylorPoly_eq_eval K)
   rw [heq]
   exact not_isAStableAmplification_poly hdeg
+
 /-- Positive witness: the degree-0 constant exponential Taylor polynomial `expTaylorPoly 0 = 1` is
 $A$-stable. -/
 theorem isAStableAmplification_expTaylorPoly_zero :

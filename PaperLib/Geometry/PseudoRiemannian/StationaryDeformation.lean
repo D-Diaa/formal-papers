@@ -70,11 +70,15 @@ section ClassicalMinimal
 
 /-- Second Gauss map `ψ = -G⁻¹` of a classical minimal surface in `ℝ³ ⊂ ℝ_1^4`. -/
 noncomputable def classicalMinimalPsi (G : ℂ) : ℂ := -G⁻¹
+
 lemma classicalMinimalPsi_def (G : ℂ) : classicalMinimalPsi G = -G⁻¹ := rfl
+
 @[simp, grind =] lemma classicalMinimalPsi_zero : classicalMinimalPsi 0 = 0 := by
   simp [classicalMinimalPsi_def]
+
 lemma mul_classicalMinimalPsi {G : ℂ} (hG : G ≠ 0) : G * classicalMinimalPsi G = -1 := by
   rw [classicalMinimalPsi_def, mul_neg, mul_inv_cancel₀ hG]
+
 lemma classicalMinimalPsi_mul {G : ℂ} (hG : G ≠ 0) : classicalMinimalPsi G * G = -1 := by
   rw [mul_comm, mul_classicalMinimalPsi hG]
 
@@ -123,23 +127,32 @@ section LorentzDeformation
 
 /-- Lorentz deformation coefficient `a(ζ) = (ζ + ζ⁻¹) / 2`. -/
 noncomputable def lorentzDeformA (ζ : ℂ) : ℂ := (ζ + ζ⁻¹) / 2
+
 /-- Lorentz deformation coefficient `b(ζ) = (ζ - ζ⁻¹) / 2`. -/
 noncomputable def lorentzDeformB (ζ : ℂ) : ℂ := (ζ - ζ⁻¹) / 2
+
 /-- Deformed first Gauss map `φ = G / ζ` of a Lorentz deformation. -/
 noncomputable def lorentzDeformPhi (ζ G : ℂ) : ℂ := G / ζ
+
 /-- Deformed second Gauss map `ψ = -(ζ G)⁻¹` of a Lorentz deformation. -/
 noncomputable def lorentzDeformPsi (ζ G : ℂ) : ℂ := -(ζ * G)⁻¹
+
 /-- Deformed height differential `dh̃ = ζ dh` of a Lorentz deformation. -/
 def lorentzDeformDh (ζ dh : ℂ) : ℂ := ζ * dh
 
 lemma lorentzDeformA_def (ζ : ℂ) : lorentzDeformA ζ = (ζ + ζ⁻¹) / 2 := rfl
+
 lemma lorentzDeformB_def (ζ : ℂ) : lorentzDeformB ζ = (ζ - ζ⁻¹) / 2 := rfl
+
 lemma lorentzDeformPhi_def (ζ G : ℂ) : lorentzDeformPhi ζ G = G / ζ := rfl
+
 lemma lorentzDeformPsi_def (ζ G : ℂ) : lorentzDeformPsi ζ G = -(ζ * G)⁻¹ := rfl
+
 lemma lorentzDeformDh_def (ζ dh : ℂ) : lorentzDeformDh ζ dh = ζ * dh := rfl
 
 lemma lorentzDeformA_add_lorentzDeformB (ζ : ℂ) : lorentzDeformA ζ + lorentzDeformB ζ = ζ := by
   rw [lorentzDeformA_def, lorentzDeformB_def]; ring
+
 lemma lorentzDeformA_sub_lorentzDeformB (ζ : ℂ) : lorentzDeformA ζ - lorentzDeformB ζ = ζ⁻¹ := by
   rw [lorentzDeformA_def, lorentzDeformB_def]; ring
 
@@ -429,22 +442,32 @@ section AliasPalmer
 
 /-- Associated-family / scaling transformation `dh ↦ c * dh`. -/
 def associatedFamilyDh (c dh : ℂ) : ℂ := c * dh
+
 /-- López--Ros Gauss-map scaling `G ↦ c * G`. -/
 def lopezRosPhi (c G : ℂ) : ℂ := c * G
+
 /-- Companion second Gauss map `-(c G)⁻¹` of a López--Ros deformed minimal surface. -/
 noncomputable def lopezRosPsi (c G : ℂ) : ℂ := classicalMinimalPsi (lopezRosPhi c G)
+
 /-- First Gauss map `φ = G` of the Alías--Palmer deformation. -/
 def aliasPalmerPhi (G : ℂ) : ℂ := G
+
 /-- Second Gauss map `ψ = -a / G` of the Alías--Palmer deformation. -/
 noncomputable def aliasPalmerPsi (a G : ℂ) : ℂ := -a / G
+
 /-- Height differential `dh̃ = dh` of the Alías--Palmer deformation. -/
 def aliasPalmerDh (dh : ℂ) : ℂ := dh
 
 lemma associatedFamilyDh_def (c dh : ℂ) : associatedFamilyDh c dh = c * dh := rfl
+
 lemma lopezRosPhi_def (c G : ℂ) : lopezRosPhi c G = c * G := rfl
+
 lemma lopezRosPsi_def (c G : ℂ) : lopezRosPsi c G = classicalMinimalPsi (lopezRosPhi c G) := rfl
+
 lemma aliasPalmerPhi_def (G : ℂ) : aliasPalmerPhi G = G := rfl
+
 lemma aliasPalmerPsi_def (a G : ℂ) : aliasPalmerPsi a G = -a / G := rfl
+
 lemma aliasPalmerDh_def (dh : ℂ) : aliasPalmerDh dh = dh := rfl
 
 /-- **Alías--Palmer 3-step decomposition**: associated-family scaling `dh ↦ s dh`, López--Ros

@@ -70,6 +70,7 @@ def equiv (κ : Type u) (p : ℕ) (B : Type u) : FrobTwist κ p B ≃ B where
   right_inv _ := rfl
 
 @[simp] lemma equiv_apply (x : FrobTwist κ p B) : equiv κ p B x = x.val := rfl
+
 @[simp] lemma equiv_symm_apply (b : B) : (equiv κ p B).symm b = ⟨b⟩ := rfl
 
 /-- Commutative ring structure on `FrobTwist κ p B` transferred from `B`. -/
@@ -112,12 +113,19 @@ instance instCommRing [CommRing B] : CommRing (FrobTwist κ p B) where
   intCast_negSucc n := FrobTwist.ext (Int.cast_negSucc n)
 
 @[simp] lemma val_zero [CommRing B] : (0 : FrobTwist κ p B).val = 0 := rfl
+
 @[simp] lemma val_one [CommRing B] : (1 : FrobTwist κ p B).val = 1 := rfl
+
 @[simp] lemma val_add [CommRing B] (x y : FrobTwist κ p B) : (x + y).val = x.val + y.val := rfl
+
 @[simp] lemma val_neg [CommRing B] (x : FrobTwist κ p B) : (-x).val = -x.val := rfl
+
 @[simp] lemma val_sub [CommRing B] (x y : FrobTwist κ p B) : (x - y).val = x.val - y.val := rfl
+
 @[simp] lemma val_mul [CommRing B] (x y : FrobTwist κ p B) : (x * y).val = x.val * y.val := rfl
+
 @[simp] lemma val_pow [CommRing B] (x : FrobTwist κ p B) (n : ℕ) : (x ^ n).val = x.val ^ n := rfl
+
 @[simp] lemma val_natCast [CommRing B] (n : ℕ) : (n : FrobTwist κ p B).val = (n : B) := rfl
 
 /-- The underlying ring isomorphism `FrobTwist κ p B ≃+* B`. -/

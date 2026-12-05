@@ -220,6 +220,7 @@ theorem isPamMildSolution_zero (χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ) (α 
     ⟨0, by rintro _ ⟨_, _, rfl⟩; simp⟩, fun _ _ ↦ by simp, fun t _ ↦
       ⟨by simp_rw [pamRenormalizedProduct_zero]; exact hasTorusDuhamelIntegral_zero t,
         by simp_rw [pamRenormalizedProduct_zero]; simp⟩⟩
+
 /-- The zero trajectory solves the mollified classical PAM equation for zero initial datum. -/
 theorem isPamClassicalSolution_zero (χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ) (α T : ℝ)
     (ξEps : TorusDistribution d) (cEps : ℝ) :
@@ -255,6 +256,7 @@ private lemma torusHeatSemigroup_singleMode (t : ℝ) (k₀ : Fin d → ℤ) :
     torusHeatSemigroup t (TorusDistribution.singleMode k₀) =
       (Real.exp (-4 * Real.pi ^ 2 * ‖torusFreqVec k₀‖ ^ 2 * max t 0) : ℂ) •
         TorusDistribution.singleMode k₀ := by ext k; by_cases hk : k = k₀ <;> simp [hk]
+
 private lemma torusBesovNorm_heatSemigroup_singleMode_le {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hLP : IsDyadicLPPartition d χ ϱ) (β t : ℝ) (k₀ : Fin d → ℤ) :
     torusBesovNorm χ ϱ β (torusHeatSemigroup t (TorusDistribution.singleMode k₀)) ≤
@@ -266,6 +268,7 @@ private lemma torusBesovNorm_heatSemigroup_singleMode_le {χ ϱ : EuclideanSpace
   rw [Complex.norm_real, Real.norm_of_nonneg (Real.exp_nonneg _)]
   exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg
     (by nlinarith [Real.pi_pos, sq_nonneg ‖torusFreqVec k₀‖]) (le_max_right t 0))
+
 private lemma isContOnTorusBesov_heatSemigroup_singleMode {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hLP : IsDyadicLPPartition d χ ϱ) (β : ℝ) (s : Set ℝ) (k₀ : Fin d → ℤ) :
     IsContOnTorusBesov χ ϱ β s
@@ -540,6 +543,7 @@ private lemma torusBesovNorm_mono_mul_le {d : ℕ} {χ ϱ : EuclideanSpace ℝ (
     (hw : MemTorusBesovHolder χ ϱ β₂ w) (hb : torusBesovNorm χ ϱ β₂ w ≤ M) :
     torusBesovNorm χ ϱ β₁ w ≤ (2 : ℝ) ^ (β₂ - β₁) * M :=
   (torusBesovNorm_le_of_le hβ hw).trans (mul_le_mul_of_nonneg_left hb (by positivity))
+
 private lemma torusBesovNorm_add3_le {d : ℕ} {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ} (β : ℝ)
     {u v w : TorusDistribution d} (hu : MemTorusBesovHolder χ ϱ β u)
     (hv : MemTorusBesovHolder χ ϱ β v) (hw : MemTorusBesovHolder χ ϱ β w) :

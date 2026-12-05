@@ -1203,7 +1203,7 @@ theorem localization_quotient_equiv_subalgebra {B K : Type u} [CommRing B] [Fiel
 
 end LocalizationHelpers
 
-/-! ### 3. Affine Blowup Strict Transforms and Regular-Curve Stability -/
+/-! ### 3. Affine Blowup Strict Transforms -/
 
 section AffineBlowupStrictTransform
 

@@ -80,6 +80,7 @@ abbrev EtSh (R : Type u) [CommRing R] := Sheaf (specScheme R).smallEtaleTopology
 /-- The affine scheme morphism `Spec B ⟶ Spec A` induced by a ring homomorphism `f : A →+* B`. -/
 abbrev specHom {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B) :
     specScheme B ⟶ specScheme A := Spec.map (CommRingCat.ofHom f)
+
 /-- Functoriality of `specHom` under composition of ring homomorphisms. -/
 lemma specHom_comp {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C) : specHom g ≫ specHom f = specHom (g.comp f) :=
@@ -1020,8 +1021,11 @@ lemma fieldStalkAut_toPresheafFiber (σ : AbsoluteGaloisGroup K) (F : EtSh K)
 
 instance (F : EtSh K) : AddCommGroup (FieldEtaleStalk K F) :=
   inferInstanceAs (AddCommGroup (((fieldPoint K).sheafFiber (A := AddCommGrpCat.{u})).obj F))
+
 instance (F : EtSh K) : TopologicalSpace (FieldEtaleStalk K F) := ⊥
+
 instance (F : EtSh K) : DiscreteTopology (FieldEtaleStalk K F) := ⟨rfl⟩
+
 instance (F : EtSh K) : IsTopologicalAddGroup (FieldEtaleStalk K F) := inferInstance
 
 instance (F : EtSh K) : DistribMulAction (AbsoluteGaloisGroup K) (FieldEtaleStalk K F) where

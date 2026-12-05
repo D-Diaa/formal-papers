@@ -100,6 +100,7 @@ theorem upperClosureFamily_minimalElements {ℱ : Set (Finset X)} (hℱ : IsUppe
   have hSA : S ⊆ A := Finset.mem_powerset.mp (Finset.mem_filter.mp hS).1
   refine ⟨S, ⟨(Finset.mem_filter.mp hS).2, fun T hT hTS ↦ Finset.eq_of_subset_of_card_le hTS <|
     hMin T (Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (hTS.trans hSA), hT⟩)⟩, hSA⟩
+
 /-- Membership in the upper closure of the minimal elements of an upper set $\mathcal{F}$ coincides
 with membership in $\mathcal{F}$. -/
 lemma mem_upperClosureFamily_minimalElements_iff {ℱ : Set (Finset X)} (hℱ : IsUpperSet ℱ)
@@ -112,10 +113,12 @@ theorem isPSmall_iff_le_expectationThreshold {ℱ : Set (Finset X)} (hℱ : IsNo
     {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) : IsPSmall p ℱ ↔ p ≤ expectationThreshold ℱ :=
   ⟨le_expectationThreshold_of_isPSmall hp,
     fun hLe ↦ (isGreatest_expectationThreshold hℱ).1.2.anti_left hp.1 hLe⟩
+
 /-- Any subfamily of a fractionally $p$-small family is fractionally $p$-small. -/
 lemma IsFractionallyPSmall.mono_right {p : ℝ} {ℱ₁ ℱ₂ : Set (Finset X)} (hSub : ℱ₁ ⊆ ℱ₂)
     (h : IsFractionallyPSmall p ℱ₂) : IsFractionallyPSmall p ℱ₁ := by
   obtain ⟨g, hg0, hCov, hSum⟩ := h; exact ⟨g, hg0, fun A hA ↦ hCov A (hSub hA), hSum⟩
+
 /-- Fractional $p$-smallness is downward closed in $p \ge 0$. -/
 lemma IsFractionallyPSmall.anti_left {p₁ p₂ : ℝ} {ℱ : Set (Finset X)} (hp₁ : 0 ≤ p₁)
     (hLe : p₁ ≤ p₂) (h : IsFractionallyPSmall p₂ ℱ) : IsFractionallyPSmall p₁ ℱ := by
@@ -127,10 +130,12 @@ lemma IsFractionallyPSmall.anti_left {p₁ p₂ : ℝ} {ℱ : Set (Finset X)} (h
 theorem fractionalExpectationThreshold_pos {ℱ : Set (Finset X)} (hℱ : IsNontrivialUpperSet ℱ) :
     0 < fractionalExpectationThreshold ℱ :=
   (expectationThreshold_pos hℱ).trans_le (expectationThreshold_le_fractionalExpectationThreshold ℱ)
+
 /-- Every nontrivial upper set has fractional expectation threshold strictly less than $1$. -/
 theorem fractionalExpectationThreshold_lt_one {ℱ : Set (Finset X)} (hℱ : IsNontrivialUpperSet ℱ) :
     fractionalExpectationThreshold ℱ < 1 :=
   (fractionalExpectationThreshold_le_criticalProb hℱ).trans_lt (criticalProb_lt_one hℱ)
+
 /-- Every $p \in [0, q_f(\mathcal{F}))$ witnesses fractional $p$-smallness of a nontrivial upper
 set $\mathcal{F}$. -/
 theorem isFractionallyPSmall_of_lt_fractionalExpectationThreshold {ℱ : Set (Finset X)}
@@ -150,9 +155,11 @@ theorem thresholdProb_anti {ℱ₁ ℱ₂ : Set (Finset X)} (h₁ : IsNontrivial
   refine csInf_le_csInf ⟨0, fun _ hp ↦ hp.1.1⟩ ⟨1, ⟨zero_le_one, le_rfl⟩, ?_⟩
     fun p hp ↦ ⟨hp.1, hp.2.trans (pBiasedMeasure_mono hp.1 hSub)⟩
   simpa [h₁.univ_mem] using hα
+
 /-- Antitonicity of the critical probability in the set family $\mathcal{F}$. -/
 theorem criticalProb_anti {ℱ₁ ℱ₂ : Set (Finset X)} (h₁ : IsNontrivialUpperSet ℱ₁)
     (hSub : ℱ₁ ⊆ ℱ₂) : criticalProb ℱ₂ ≤ criticalProb ℱ₁ := thresholdProb_anti h₁ hSub (by norm_num)
+
 /-- Antitonicity of the fractional expectation threshold in the set family $\mathcal{F}$. -/
 theorem fractionalExpectationThreshold_anti {ℱ₁ ℱ₂ : Set (Finset X)} (hSub : ℱ₁ ⊆ ℱ₂) :
     fractionalExpectationThreshold ℱ₂ ≤ fractionalExpectationThreshold ℱ₁ := by
@@ -171,17 +178,21 @@ variable {X Y : Type*}
 /-- Pushforward of $\mathcal{F} \subseteq \mathcal{P}(X)$ along a bijection $e : X \simeq Y$. -/
 def mapFamily (e : X ≃ Y) (ℱ : Set (Finset X)) : Set (Finset Y) :=
   {B | B.map e.symm.toEmbedding ∈ ℱ}
+
 /-- Definitional unfolding of `BooleanFunction.mapFamily`. -/
 lemma mapFamily_def (e : X ≃ Y) (ℱ : Set (Finset X)) :
     mapFamily e ℱ = {B | B.map e.symm.toEmbedding ∈ ℱ} := rfl
+
 /-- Membership characterization for `BooleanFunction.mapFamily`. -/
 @[simp, grind =] lemma mem_mapFamily_iff {e : X ≃ Y} {ℱ : Set (Finset X)} {B : Finset Y} :
     B ∈ mapFamily e ℱ ↔ B.map e.symm.toEmbedding ∈ ℱ := Iff.rfl
 
 private lemma map_symm_map (e : X ≃ Y) (A : Finset X) :
     (A.map e.toEmbedding).map e.symm.toEmbedding = A := by ext x; simp
+
 private lemma map_map_symm (e : X ≃ Y) (B : Finset Y) :
     (B.map e.symm.toEmbedding).map e.toEmbedding = B := by ext y; simp
+
 private def finsetMapEquiv (e : X ≃ Y) : Finset X ≃ Finset Y :=
   ⟨fun A ↦ A.map e.toEmbedding, fun B ↦ B.map e.symm.toEmbedding, map_symm_map e, map_map_symm e⟩
 
@@ -189,6 +200,7 @@ private def finsetMapEquiv (e : X ≃ Y) : Finset X ≃ Finset Y :=
 lemma mapFamily_symm_mapFamily (e : X ≃ Y) (ℱ : Set (Finset X)) :
     mapFamily e.symm (mapFamily e ℱ) = ℱ := by
   ext A; simp only [mem_mapFamily_iff, Equiv.symm_symm, map_symm_map]
+
 /-- Pushing forward along a bijection preserves upward closure. -/
 lemma isUpperSet_mapFamily (e : X ≃ Y) {ℱ : Set (Finset X)} (hℱ : IsUpperSet ℱ) :
     IsUpperSet (mapFamily e ℱ) := fun _ _ hSub hA ↦ hℱ (Finset.map_subset_map.mpr hSub) hA
@@ -201,6 +213,7 @@ private lemma IsPSmall.mapFamily (e : X ≃ Y) {p : ℝ} {ℱ : Set (Finset X)} 
   obtain ⟨S, hS, hSub⟩ := hCov hB
   exact ⟨S.map e.toEmbedding, Finset.mem_map_of_mem _ hS, by
     simpa [map_map_symm] using Finset.map_subset_map (f := e.toEmbedding).mpr hSub⟩
+
 /-- $p$-smallness is invariant under bijections of the ground type. -/
 lemma isPSmall_mapFamily_iff (e : X ≃ Y) {p : ℝ} {ℱ : Set (Finset X)} :
     IsPSmall p (mapFamily e ℱ) ↔ IsPSmall p ℱ :=
@@ -230,6 +243,7 @@ theorem pBiasedMeasure_mapFamily (e : X ≃ Y) (p : ℝ) (ℱ : Set (Finset X)) 
   have hW : pBiasedWeight p B = pBiasedWeight p (B.map e.symm.toEmbedding) := by
     simp [pBiasedWeight_def, Fintype.card_congr e]
   by_cases hB : B.map e.symm.toEmbedding ∈ ℱ <;> simp [finsetMapEquiv, mem_mapFamily_iff, hB, hW]
+
 /-- Coordinate influence is equivariant under bijections of the ground type. -/
 theorem pBiasedCoordInf_mapFamily (e : X ≃ Y) (p : ℝ) (x : X) (ℱ : Set (Finset X)) :
     pBiasedCoordInf p (e x) (mapFamily e ℱ) = pBiasedCoordInf p x ℱ := by
@@ -241,15 +255,18 @@ theorem pBiasedCoordInf_mapFamily (e : X ≃ Y) (p : ℝ) (x : X) (ℱ : Set (Fi
   have hEr : (B.erase (e x)).map e.symm.toEmbedding = (B.map e.symm.toEmbedding).erase x := by
     ext z; simp
   simp only [Set.mem_ofPred_eq, mem_mapFamily_iff, hIns, hEr]
+
 /-- Total influence is invariant under bijections of the ground type. -/
 theorem pBiasedTotalInf_mapFamily (e : X ≃ Y) (p : ℝ) (ℱ : Set (Finset X)) :
     pBiasedTotalInf p (mapFamily e ℱ) = pBiasedTotalInf p ℱ := by
   rw [pBiasedTotalInf_def, pBiasedTotalInf_def, ← e.sum_comp]
   exact Finset.sum_congr rfl fun x _ ↦ pBiasedCoordInf_mapFamily e p x ℱ
+
 /-- The $\alpha$-threshold probability is invariant under bijections of the ground type. -/
 theorem thresholdProb_mapFamily (e : X ≃ Y) (α : ℝ) (ℱ : Set (Finset X)) :
     thresholdProb α (mapFamily e ℱ) = thresholdProb α ℱ := by
   simp only [thresholdProb_def, pBiasedMeasure_mapFamily]
+
 /-- The critical probability is invariant under bijections of the ground type. -/
 theorem criticalProb_mapFamily (e : X ≃ Y) (ℱ : Set (Finset X)) :
     criticalProb (mapFamily e ℱ) = criticalProb ℱ := thresholdProb_mapFamily e (1 / 2) ℱ
@@ -268,11 +285,13 @@ private lemma IsFractionallyPSmall.mapFamily (e : X ≃ Y) {p : ℝ} {ℱ : Set 
       Finset.mem_coe.mpr (Finset.mem_powerset.mpr (Finset.map_subset_map.mpr
         (Finset.mem_powerset.mp (Finset.mem_coe.mp hT)))), map_map_symm e T⟩)
     (fun _ _ ↦ by simp [map_symm_map])
+
 /-- Fractional $p$-smallness is invariant under bijections of the ground type. -/
 lemma isFractionallyPSmall_mapFamily_iff (e : X ≃ Y) {p : ℝ} {ℱ : Set (Finset X)} :
     IsFractionallyPSmall p (mapFamily e ℱ) ↔ IsFractionallyPSmall p ℱ :=
   ⟨fun h ↦ by simpa [mapFamily_symm_mapFamily] using h.mapFamily e.symm,
     IsFractionallyPSmall.mapFamily e⟩
+
 /-- The fractional expectation threshold is invariant under bijections of the ground type. -/
 theorem fractionalExpectationThreshold_mapFamily (e : X ≃ Y) (ℱ : Set (Finset X)) :
     fractionalExpectationThreshold (mapFamily e ℱ) = fractionalExpectationThreshold ℱ := by
@@ -291,6 +310,7 @@ private lemma maxMinimalCard_mapFamily_le (e : X ≃ Y) (ℱ : Set (Finset X)) :
       simpa [map_map_symm] using Finset.map_subset_map (f := e.toEmbedding).mpr hSub
     simpa [map_symm_map] using congrArg (Finset.map e.symm.toEmbedding) (hSMin _ hT' hSub')
   simpa using Finset.le_sup (f := Finset.card) hMem
+
 /-- The floored minimal-element width is invariant under bijections of the ground type. -/
 theorem ellParam_mapFamily (e : X ≃ Y) (ℱ : Set (Finset X)) :
     ellParam (mapFamily e ℱ) = ellParam ℱ := by
@@ -306,6 +326,7 @@ section HarrisAndBollobasThomason
 
 private def sliceZero {n : ℕ} (ℱ : Set (Finset (Fin (n + 1)))) : Set (Finset (Fin n)) :=
   {A | A.map (Fin.succEmb n) ∈ ℱ}
+
 private def sliceOne {n : ℕ} (ℱ : Set (Finset (Fin (n + 1)))) : Set (Finset (Fin n)) :=
   {A | insert 0 (A.map (Fin.succEmb n)) ∈ ℱ}
 
@@ -329,15 +350,18 @@ private lemma sum_finset_fin_succ {n : ℕ} (g : Finset (Fin (n + 1)) → ℝ) :
         · simp only [h0, ↓reduceIte, Sum.elim_inl]; ext j
           exact Fin.cases (by simp [h0]) (fun _ ↦ by simp) j⟩
   rw [← Fintype.sum_equiv e _ _ (fun _ ↦ rfl), Fintype.sum_sum_type]; rfl
+
 private lemma pBiasedWeight_map_succ {n : ℕ} (p : ℝ) (A : Finset (Fin n)) :
     pBiasedWeight p (A.map (Fin.succEmb n)) = (1 - p) * pBiasedWeight p A := by
   rw [pBiasedWeight_def, pBiasedWeight_def, Finset.card_map, Fintype.card_fin, Fintype.card_fin,
     Nat.succ_sub ((Finset.card_le_univ A).trans_eq (Fintype.card_fin n)), pow_succ]; ring
+
 private lemma pBiasedWeight_insert_zero_map_succ {n : ℕ} (p : ℝ) (A : Finset (Fin n)) :
     pBiasedWeight p (insert 0 (A.map (Fin.succEmb n))) = p * pBiasedWeight p A := by
   have h0 : (0 : Fin (n + 1)) ∉ A.map (Fin.succEmb n) := by simp
   rw [pBiasedWeight_def, pBiasedWeight_def, Finset.card_insert_of_notMem h0, Finset.card_map,
     Fintype.card_fin, Fintype.card_fin, Nat.succ_sub_succ, pow_succ]; ring
+
 private lemma pBiasedMeasure_fin_succ {n : ℕ} (p : ℝ) (ℱ : Set (Finset (Fin (n + 1)))) :
     pBiasedMeasure p ℱ =
       (1 - p) * pBiasedMeasure p (sliceZero ℱ) + p * pBiasedMeasure p (sliceOne ℱ) := by
@@ -350,6 +374,7 @@ private lemma pBiasedMeasure_fin_succ {n : ℕ} (p : ℝ) (ℱ : Set (Finset (Fi
   · refine Finset.sum_congr rfl fun A _ ↦ ?_
     by_cases hA : insert 0 (A.map (Fin.succEmb n)) ∈ ℱ <;>
       simp [sliceOne, hA, pBiasedWeight_insert_zero_map_succ]
+
 private lemma pBiasedMeasure_fin_zero (p : ℝ) (ℱ : Set (Finset (Fin 0))) [Decidable (∅ ∈ ℱ)] :
     pBiasedMeasure p ℱ = if ∅ ∈ ℱ then 1 else 0 := by
   classical
@@ -452,6 +477,7 @@ private lemma one_sub_pow_mem_Icc {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (k 
     1 - (1 - p) ^ k ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨sub_nonneg.mpr (pow_le_one₀ (sub_nonneg.mpr hp.2) (by linarith [hp.1])),
     sub_le_self 1 (pow_nonneg (sub_nonneg.mpr hp.2) k)⟩
+
 private lemma one_sub_pow_le_mul {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (k : ℕ) :
     1 - (1 - p) ^ k ≤ (k : ℝ) * p := by
   induction k with
@@ -527,10 +553,12 @@ $|\{A \in \mathcal{H} \mid S \subseteq A\}| \le q^{|S|}\,|\mathcal{H}|$ for all 
 def IsSpreadFamily (q : ℝ) (ℋ : Finset (Finset X)) : Prop :=
   0 ≤ q ∧ ℋ.Nonempty ∧
     ∀ S : Finset X, ((ℋ.filter (fun A ↦ S ⊆ A)).card : ℝ) ≤ q ^ S.card * (ℋ.card : ℝ)
+
 /-- Definitional characterization of `BooleanFunction.IsSpreadFamily`. -/
 lemma isSpreadFamily_def (q : ℝ) (ℋ : Finset (Finset X)) :
     IsSpreadFamily q ℋ ↔ 0 ≤ q ∧ ℋ.Nonempty ∧
       ∀ S : Finset X, ((ℋ.filter (fun A ↦ S ⊆ A)).card : ℝ) ≤ q ^ S.card * (ℋ.card : ℝ) := Iff.rfl
+
 /-- Simp characterization of `BooleanFunction.IsSpreadFamily`. -/
 @[simp, grind =] lemma isSpreadFamily_iff (q : ℝ) (ℋ : Finset (Finset X)) :
     IsSpreadFamily q ℋ ↔ 0 ≤ q ∧ ℋ.Nonempty ∧
@@ -560,11 +588,13 @@ $q$-spread ($q \ge 0$) if $\sum_{A \supseteq S} \mu(A) \le q^{|S|}$ for every $S
 def IsSpreadMeasure (q : ℝ) (ℱ : Set (Finset X)) (μ : Finset X → ℝ) : Prop :=
   0 ≤ q ∧ (∀ A, 0 ≤ μ A) ∧ (∀ A, A ∉ ℱ → μ A = 0) ∧ (∑ A : Finset X, μ A = 1) ∧
     (∀ S : Finset X, ∑ A : Finset X with S ⊆ A, μ A ≤ q ^ S.card)
+
 /-- Definitional characterization of `BooleanFunction.IsSpreadMeasure`. -/
 lemma isSpreadMeasure_def (q : ℝ) (ℱ : Set (Finset X)) (μ : Finset X → ℝ) :
     IsSpreadMeasure q ℱ μ ↔
       0 ≤ q ∧ (∀ A, 0 ≤ μ A) ∧ (∀ A, A ∉ ℱ → μ A = 0) ∧ (∑ A : Finset X, μ A = 1) ∧
         (∀ S : Finset X, ∑ A : Finset X with S ⊆ A, μ A ≤ q ^ S.card) := Iff.rfl
+
 /-- Simp characterization of `BooleanFunction.IsSpreadMeasure`. -/
 @[simp, grind =] lemma isSpreadMeasure_iff (q : ℝ) (ℱ : Set (Finset X)) (μ : Finset X → ℝ) :
     IsSpreadMeasure q ℱ μ ↔
@@ -612,11 +642,13 @@ theorem fractionalExpectationThreshold_le_of_isSpreadMeasure {q : ℝ} {ℱ : Se
       Finset.sum_le_sum fun S _ ↦
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hq0 hGt.le S.card) (hg0 S)
   linarith
+
 /-- Any family supporting a $q$-spread measure has integral expectation threshold at most $q$. -/
 theorem expectationThreshold_le_of_isSpreadMeasure {q : ℝ} {ℱ : Set (Finset X)}
     {μ : Finset X → ℝ} (hμ : IsSpreadMeasure q ℱ μ) : expectationThreshold ℱ ≤ q :=
   (expectationThreshold_le_fractionalExpectationThreshold ℱ).trans
     (fractionalExpectationThreshold_le_of_isSpreadMeasure hμ)
+
 /-- The upper closure of a $q$-spread family has fractional expectation threshold at most $q$. -/
 theorem fractionalExpectationThreshold_le_of_isSpreadFamily {q : ℝ} {ℋ : Finset (Finset X)}
     (hℋ : IsSpreadFamily q ℋ) : fractionalExpectationThreshold (upperClosureFamily ℋ) ≤ q :=
@@ -649,6 +681,7 @@ private lemma isSpreadFamily_singletons_fin_two :
 lemma exists_isSpreadFamily_fin_two :
     ∃ ℋ : Finset (Finset (Fin 2)), IsSpreadFamily (1 / 2 : ℝ) ℋ :=
   ⟨{{0}, {1}}, isSpreadFamily_singletons_fin_two⟩
+
 /-- Negative separation witness for `IsSpreadFamily` on `Fin 2`. -/
 lemma exists_not_isSpreadFamily_fin_two :
     ∃ ℋ : Finset (Finset (Fin 2)), ℋ.Nonempty ∧ ¬ IsSpreadFamily (1 / 2 : ℝ) ℋ := by
@@ -656,6 +689,7 @@ lemma exists_not_isSpreadFamily_fin_two :
   have hS := h.2.2 {(0 : Fin 2)}
   rw [show (({{(0 : Fin 2)}} : Finset (Finset (Fin 2))).filter
       (fun A ↦ ({(0 : Fin 2)} : Finset (Fin 2)) ⊆ A)).card = 1 by decide] at hS; norm_num at hS
+
 /-- Positive non-vacuity witness for `IsSpreadMeasure` on `Fin 2`. -/
 lemma exists_isSpreadMeasure_fin_two :
     ∃ (ℱ : Set (Finset (Fin 2))) (μ : Finset (Fin 2) → ℝ),
@@ -663,6 +697,7 @@ lemma exists_isSpreadMeasure_fin_two :
   ⟨upperClosureFamily ({{0}, {1}} : Finset (Finset (Fin 2))), _,
     isNontrivialUpperSet_upperClosureFamily isSpreadFamily_singletons_fin_two.2.1 (by decide),
     isSpreadFamily_singletons_fin_two.isSpreadMeasure_uniform⟩
+
 /-- Negative separation witness for `IsSpreadMeasure` on `Fin 2`. -/
 lemma exists_not_isSpreadMeasure_fin_two :
     ∃ (ℱ : Set (Finset (Fin 2))) (μ : Finset (Fin 2) → ℝ),
@@ -688,19 +723,23 @@ section PerfectMatchingFamily
 /-- The graph $\{(i, \sigma(i)) \mid i \in \mathrm{Fin}\ n\}$ of a permutation $\sigma \in S_n$. -/
 def permGraph (n : ℕ) (σ : Equiv.Perm (Fin n)) : Finset (Fin n × Fin n) :=
   Finset.univ.image (fun i ↦ (i, σ i))
+
 /-- Definitional unfolding of `BooleanFunction.permGraph`. -/
 lemma permGraph_def (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     permGraph n σ = Finset.univ.image (fun i ↦ (i, σ i)) := rfl
+
 /-- A pair $x = (i, j)$ belongs to `BooleanFunction.permGraph n σ` iff $\sigma(i) = j$. -/
 @[simp, grind =] lemma mem_permGraph_iff {n : ℕ} {σ : Equiv.Perm (Fin n)} {x : Fin n × Fin n} :
     x ∈ permGraph n σ ↔ σ x.1 = x.2 := by
   simp only [permGraph_def, Finset.mem_image, Finset.mem_univ, true_and]
   exact ⟨fun ⟨i, hEq⟩ ↦ by cases x; rcases Prod.mk.inj hEq with ⟨rfl, rfl⟩; rfl,
     fun hEq ↦ ⟨x.1, Prod.ext rfl hEq⟩⟩
+
 /-- Every permutation graph on `Fin n` has exactly $n$ edges. -/
 lemma card_permGraph (n : ℕ) (σ : Equiv.Perm (Fin n)) : (permGraph n σ).card = n := by
   rw [permGraph_def, Finset.card_image_of_injective _ (fun _ _ h ↦ (Prod.mk.inj h).1),
     Finset.card_univ, Fintype.card_fin]
+
 /-- Distinct permutations on `Fin n` have distinct permutation graphs. -/
 lemma permGraph_injective (n : ℕ) : Function.Injective (permGraph n) := fun σ τ hEq ↦
   Equiv.ext fun i ↦ by
@@ -711,13 +750,16 @@ lemma permGraph_injective (n : ℕ) : Function.Injective (permGraph n) := fun σ
 $\mathrm{Fin}\ n \times \mathrm{Fin}\ n$. -/
 def perfectMatchingGraphs (n : ℕ) : Finset (Finset (Fin n × Fin n)) :=
   Finset.univ.image (permGraph n)
+
 /-- Definitional unfolding of `BooleanFunction.perfectMatchingGraphs`. -/
 lemma perfectMatchingGraphs_def (n : ℕ) :
     perfectMatchingGraphs n = Finset.univ.image (permGraph n) := rfl
+
 /-- Membership characterization for `BooleanFunction.perfectMatchingGraphs`. -/
 @[simp, grind =] lemma mem_perfectMatchingGraphs_iff {n : ℕ} {A : Finset (Fin n × Fin n)} :
     A ∈ perfectMatchingGraphs n ↔ ∃ σ : Equiv.Perm (Fin n), permGraph n σ = A := by
   simp [perfectMatchingGraphs_def]
+
 /-- There are exactly $n!$ bipartite perfect matching graphs on `Fin n × Fin n`. -/
 lemma card_perfectMatchingGraphs (n : ℕ) : (perfectMatchingGraphs n).card = n.factorial := by
   rw [perfectMatchingGraphs_def, Finset.card_image_of_injective _ (permGraph_injective n),
@@ -726,9 +768,11 @@ lemma card_perfectMatchingGraphs (n : ℕ) : (perfectMatchingGraphs n).card = n.
 /-- Bipartite perfect matching containment family on $\mathrm{Fin}\ n \times \mathrm{Fin}\ n$. -/
 def perfectMatchingFamily (n : ℕ) : Set (Finset (Fin n × Fin n)) :=
   upperClosureFamily (perfectMatchingGraphs n)
+
 /-- Definitional unfolding of `BooleanFunction.perfectMatchingFamily`. -/
 lemma perfectMatchingFamily_def (n : ℕ) :
     perfectMatchingFamily n = upperClosureFamily (perfectMatchingGraphs n) := rfl
+
 /-- A bipartite edge set $A$ belongs to `BooleanFunction.perfectMatchingFamily n` iff it contains
 the graph of some permutation $\sigma \in S_n$. -/
 @[simp, grind =] lemma mem_perfectMatchingFamily_iff {n : ℕ} {A : Finset (Fin n × Fin n)} :
@@ -874,10 +918,12 @@ of $H$. -/
 def subgraphFamily (V : Type*) {W : Type*} (H : SimpleGraph W) : Set (Finset (GraphEdge V)) :=
   {E | ∃ f : W ↪ V, ∀ ⦃u v : W⦄, (h : H.Adj u v) →
     (⟨s(f u, f v), by simp [f.injective.ne h.ne]⟩ : GraphEdge V) ∈ E}
+
 /-- Definitional unfolding of `BooleanFunction.subgraphFamily`. -/
 lemma subgraphFamily_def (V : Type*) {W : Type*} (H : SimpleGraph W) :
     subgraphFamily V H = {E | ∃ f : W ↪ V, ∀ ⦃u v : W⦄, (h : H.Adj u v) →
       (⟨s(f u, f v), by simp [f.injective.ne h.ne]⟩ : GraphEdge V) ∈ E} := rfl
+
 /-- Membership characterization for `BooleanFunction.subgraphFamily`. -/
 @[simp, grind =] lemma mem_subgraphFamily_iff {V W : Type*} {H : SimpleGraph W}
     {E : Finset (GraphEdge V)} :

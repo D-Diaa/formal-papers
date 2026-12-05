@@ -150,13 +150,21 @@ instance instNormedAddCommGroup : NormedAddCommGroup (Complexify H) :=
         show -x.im + y.im = -(x.im - y.im) by abel, norm_neg, norm_neg] }
 
 @[simp] theorem zero_re : (0 : Complexify H).re = 0 := by rfl
+
 @[simp] theorem zero_im : (0 : Complexify H).im = 0 := by rfl
+
 @[simp] theorem add_re (x y : Complexify H) : (x + y).re = x.re + y.re := by rfl
+
 @[simp] theorem add_im (x y : Complexify H) : (x + y).im = x.im + y.im := by rfl
+
 @[simp] theorem neg_re (x : Complexify H) : (-x).re = -x.re := by rfl
+
 @[simp] theorem neg_im (x : Complexify H) : (-x).im = -x.im := by rfl
+
 @[simp] theorem sub_re (x y : Complexify H) : (x - y).re = x.re - y.re := by rfl
+
 @[simp] theorem sub_im (x y : Complexify H) : (x - y).im = x.im - y.im := by rfl
+
 theorem norm_def (x : Complexify H) : ‖x‖ = Real.sqrt (‖x.re‖ ^ 2 + ‖x.im‖ ^ 2) := by rfl
 
 theorem norm_re_le (x : Complexify H) : ‖x.re‖ ≤ ‖x‖ := by
@@ -225,6 +233,7 @@ instance instNormedSpace : NormedSpace ℂ (Complexify H) where
 
 @[simp] theorem smul_re (c : ℂ) (x : Complexify H) :
     (c • x).re = c.re • x.re - c.im • x.im := by rfl
+
 @[simp] theorem smul_im (c : ℂ) (x : Complexify H) :
     (c • x).im = c.re • x.im + c.im • x.re := by rfl
 
@@ -712,6 +721,7 @@ def listQuad (L : List (↥fr.F × ↥fr.F)) (x : M) : M :=
   L.foldr (fun p y ↦ fr.swapQuad p.1 p.2 y) x
 
 @[simp] theorem listQuad_nil (x : M) : fr.listQuad [] x = x := by rfl
+
 @[simp] theorem listQuad_cons (p : ↥fr.F × ↥fr.F) (L : List (↥fr.F × ↥fr.F)) (x : M) :
     fr.listQuad (p :: L) x = fr.swapQuad p.1 p.2 (fr.listQuad L x) := by rfl
 
@@ -819,6 +829,7 @@ def permList (L : List (↥fr.F × ↥fr.F)) : Equiv.Perm ↥fr.F :=
   L.foldr (fun p σ ↦ Equiv.swap p.1 p.2 * σ) 1
 
 @[simp] theorem permList_nil : fr.permList [] = 1 := by rfl
+
 @[simp] theorem permList_cons (p : ↥fr.F × ↥fr.F) (L : List (↥fr.F × ↥fr.F)) :
     fr.permList (p :: L) = Equiv.swap p.1 p.2 * fr.permList L := by rfl
 

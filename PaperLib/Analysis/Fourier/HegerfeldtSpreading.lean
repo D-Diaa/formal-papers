@@ -42,44 +42,56 @@ open Filter Set Complex Matrix
 open scoped ENNReal FourierTransform InnerProductSpace Topology
 namespace MeasureTheory
 private abbrev Euc (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 /-! ### Section 1: Relativistic dispersion and positive-frequency evolution -/
+
 /-- The relativistic dispersion relation $\omega_m(\xi) = \sqrt{\|\xi\|^2 + m^2}$. -/
 noncomputable def relativisticDispersion (d : ℕ) (m : ℝ) (ξ : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.sqrt (‖ξ‖ ^ 2 + m ^ 2)
+
 /-- Definitional formula for `MeasureTheory.relativisticDispersion`. -/
 @[simp, grind =] theorem relativisticDispersion_def (d : ℕ) (m : ℝ)
     (ξ : EuclideanSpace ℝ (Fin d)) :
     relativisticDispersion d m ξ = Real.sqrt (‖ξ‖ ^ 2 + m ^ 2) := by rw [relativisticDispersion]
+
 /-- `relativisticDispersion` is nonnegative everywhere. -/
 theorem relativisticDispersion_nonneg (d : ℕ) (m : ℝ) (ξ : EuclideanSpace ℝ (Fin d)) :
     0 ≤ relativisticDispersion d m ξ := Real.sqrt_nonneg _
+
 /-- Squaring `relativisticDispersion d m ξ` recovers `‖ξ‖ ^ 2 + m ^ 2`. -/
 theorem sq_relativisticDispersion (d : ℕ) (m : ℝ) (ξ : EuclideanSpace ℝ (Fin d)) :
     relativisticDispersion d m ξ ^ 2 = ‖ξ‖ ^ 2 + m ^ 2 := by
   rw [relativisticDispersion_def]; exact Real.sq_sqrt (by positivity)
+
 /-- For `0 < m`, `relativisticDispersion d m ξ` is strictly positive at every momentum `ξ`. -/
 theorem relativisticDispersion_pos {d : ℕ} {m : ℝ} (hm : 0 < m) (ξ : EuclideanSpace ℝ (Fin d)) :
     0 < relativisticDispersion d m ξ := by
   rw [relativisticDispersion_def]; exact Real.sqrt_pos.mpr (by positivity)
+
 /-- The mass gap lower bound `|m| ≤ relativisticDispersion d m ξ`. -/
 theorem le_relativisticDispersion (d : ℕ) (m : ℝ) (ξ : EuclideanSpace ℝ (Fin d)) :
     |m| ≤ relativisticDispersion d m ξ := by
   rw [relativisticDispersion_def, ← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt (by linarith [sq_nonneg ‖ξ‖])
+
 /-- The light-cone lower bound `‖ξ‖ ≤ relativisticDispersion d m ξ`. -/
 theorem norm_le_relativisticDispersion (d : ℕ) (m : ℝ) (ξ : EuclideanSpace ℝ (Fin d)) :
     ‖ξ‖ ≤ relativisticDispersion d m ξ := by
   rw [relativisticDispersion_def]; conv_lhs => rw [← Real.sqrt_sq (norm_nonneg ξ)]
   exact Real.sqrt_le_sqrt (by linarith [sq_nonneg m])
+
 /-- `relativisticDispersion d m` is continuous on `EuclideanSpace ℝ (Fin d)`. -/
 theorem continuous_relativisticDispersion (d : ℕ) (m : ℝ) :
     Continuous (relativisticDispersion d m) := by
   rw [funext (relativisticDispersion_def d m)]; fun_prop
+
 /-- `relativisticDispersion d m` is Borel measurable on `EuclideanSpace ℝ (Fin d)`. -/
 theorem measurable_relativisticDispersion (d : ℕ) (m : ℝ) :
     Measurable (relativisticDispersion d m) := (continuous_relativisticDispersion d m).measurable
+
 private noncomputable def dispersionCMap (d : ℕ) (m : ℝ) : C(Euc d, ℝ) :=
   ⟨relativisticDispersion d m, continuous_relativisticDispersion d m⟩
+
 /-- Isometric momentum-space multiplier by `exp (I * relativisticDispersion d m ξ * t)`. -/
 noncomputable def posFreqMultiplier (d : ℕ) (m : ℝ) (t : ℝ) :
     Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))) →ₗᵢ[ℂ]
@@ -92,6 +104,7 @@ noncomputable def posFreqMultiplier (d : ℕ) (m : ℝ) (t : ℝ) :
   norm_map' φ := by
     change ‖𝓕 (TauCeti.phasePropagator ℂ (dispersionCMap d m) t _)‖ = ‖φ‖
     rw [Lp.norm_fourier_eq, TauCeti.norm_phasePropagator_apply, LinearIsometryEquiv.norm_map]
+
 /-- Pointwise almost-everywhere action of `posFreqMultiplier d m t`. -/
 theorem coeFn_posFreqMultiplier (d : ℕ) (m : ℝ) (t : ℝ)
     (φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
@@ -103,11 +116,13 @@ theorem coeFn_posFreqMultiplier (d : ℕ) (m : ℝ) (t : ℝ)
   change (𝓕 (TauCeti.phasePropagator ℂ (dispersionCMap d m) t (ℱ.symm φ)) : Lp ℂ 2 volume) ξ = _
   rw [hξ, hsymm, TauCeti.phaseSymbol_apply, smul_eq_mul]
   congr 2; change (((t * relativisticDispersion d m ξ : ℝ) : ℂ) * Complex.I) = _; push_cast; ring
+
 /-- At time `0`, `posFreqMultiplier d m 0` is the identity on $L^2$. -/
 @[simp] theorem posFreqMultiplier_zero (d : ℕ) (m : ℝ)
     (φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) : posFreqMultiplier d m 0 φ = φ := by
   change Lp.fourierTransformₗᵢ (Euc d) ℂ (TauCeti.phasePropagator ℂ
     (dispersionCMap d m) 0 ((Lp.fourierTransformₗᵢ (Euc d) ℂ).symm φ)) = φ; simp
+
 /-- Additive group law for `posFreqMultiplier` on momentum space. -/
 theorem posFreqMultiplier_add (d : ℕ) (m : ℝ) (s t : ℝ)
     (φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
@@ -117,54 +132,65 @@ theorem posFreqMultiplier_add (d : ℕ) (m : ℝ) (s t : ℝ)
     (TauCeti.phasePropagator ℂ (dispersionCMap d m) s
       (ℱ.symm (ℱ (TauCeti.phasePropagator ℂ (dispersionCMap d m) t (ℱ.symm φ)))))
   rw [ℱ.symm_apply_apply, TauCeti.phasePropagator_add_apply]
+
 /-- Strong continuity of `t ↦ posFreqMultiplier d m t φ` in $L^2$. -/
 theorem continuous_posFreqMultiplier (d : ℕ) (m : ℝ)
     (φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
     Continuous fun t ↦ posFreqMultiplier d m t φ := (Lp.fourierTransformₗᵢ _ ℂ).continuous.comp
   (TauCeti.continuous_phasePropagator_apply (dispersionCMap d m) _)
+
 /-- Position-space positive-frequency evolution `U_m(t) φ = ℱ⁻¹ (posFreqMultiplier d m t φ)`. -/
 noncomputable def posFreqEvolution (d : ℕ) (m : ℝ) (t : ℝ)
     (φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
     Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))) :=
   (Lp.fourierTransformₗᵢ (EuclideanSpace ℝ (Fin d)) ℂ).symm (posFreqMultiplier d m t φ)
+
 /-- Definitional formula for `MeasureTheory.posFreqEvolution`. -/
 theorem posFreqEvolution_def (d : ℕ) (m : ℝ) (t : ℝ)
     (φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) : posFreqEvolution d m t φ =
       (Lp.fourierTransformₗᵢ (EuclideanSpace ℝ (Fin d)) ℂ).symm (posFreqMultiplier d m t φ) := by
   rw [posFreqEvolution]
+
 /-- The $L^2$ Fourier transform of `posFreqEvolution d m t φ` is `posFreqMultiplier d m t φ`. -/
 @[simp] theorem fourier_posFreqEvolution (d : ℕ) (m : ℝ) (t : ℝ)
     (φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
     Lp.fourierTransformₗᵢ (EuclideanSpace ℝ (Fin d)) ℂ (posFreqEvolution d m t φ) =
       posFreqMultiplier d m t φ := by
   rw [posFreqEvolution_def]; exact (Lp.fourierTransformₗᵢ _ ℂ).apply_symm_apply _
+
 /-- At time `0`, `posFreqEvolution d m 0 φ` is the inverse $L^2$ Fourier transform of `φ`. -/
 @[simp] theorem posFreqEvolution_zero (d : ℕ) (m : ℝ)
     (φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) : posFreqEvolution d m 0 φ =
       (Lp.fourierTransformₗᵢ (EuclideanSpace ℝ (Fin d)) ℂ).symm φ := by
   rw [posFreqEvolution_def, posFreqMultiplier_zero]
+
 /-- Time-addition law `posFreqEvolution d m (s + t) φ = posFreqEvolution d m s (M_m(t) φ)`. -/
 theorem posFreqEvolution_add (d : ℕ) (m : ℝ) (s t : ℝ)
     (φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
     posFreqEvolution d m (s + t) φ = posFreqEvolution d m s (posFreqMultiplier d m t φ) := by
   rw [posFreqEvolution_def, posFreqEvolution_def, posFreqMultiplier_add]
+
 /-- Conservation of the $L^2$ norm under `posFreqEvolution`. -/
 @[simp] theorem norm_posFreqEvolution (d : ℕ) (m : ℝ) (t : ℝ)
     (φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
     ‖posFreqEvolution d m t φ‖ = ‖φ‖ := by
   rw [posFreqEvolution_def, LinearIsometryEquiv.norm_map, LinearIsometry.norm_map]
+
 /-- Conservation of the $L^2$ inner product under `posFreqEvolution`. -/
 @[simp] theorem inner_posFreqEvolution (d : ℕ) (m : ℝ) (t : ℝ)
     (φ ψ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
     ⟪posFreqEvolution d m t φ, posFreqEvolution d m t ψ⟫_ℂ = ⟪φ, ψ⟫_ℂ := by
   rw [posFreqEvolution_def, posFreqEvolution_def, LinearIsometryEquiv.inner_map_map,
     LinearIsometry.inner_map_map]
+
 /-- Strong continuity of `t ↦ posFreqEvolution d m t φ` in $L^2(\mathbb{R}^d, \mathbb{C})$. -/
 theorem continuous_posFreqEvolution (d : ℕ) (m : ℝ)
     (φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
     Continuous fun t ↦ posFreqEvolution d m t φ :=
   (Lp.fourierTransformₗᵢ _ ℂ).symm.continuous.comp (continuous_posFreqMultiplier d m φ)
+
 /-! ### Private analytic and measure-theoretic helpers -/
+
 private lemma differentiableAt_integral_cexp_mul {X : Type*} [TopologicalSpace X]
     [MeasurableSpace X] [OpensMeasurableSpace X] {μ : Measure X} {a b : X → ℂ} (ha : Continuous a)
     (hb : Continuous b) {g : X → ℂ} (hg : AEStronglyMeasurable g μ) {K : X → ℝ}
@@ -192,6 +218,7 @@ private lemma differentiableAt_integral_cexp_mul {X : Type*} [TopologicalSpace X
       simpa using ((hasDerivAt_id z).const_mul (b x)).const_add (a x)).cexp.mul_const (g x))
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds z₀ hr)
     (Eventually.of_forall hmeas_F) hF_int hF'_meas h_bound hK h_diff).2.differentiableAt
+
 private lemma differentiable_integral_cexp_ofReal_I_add_mul {X : Type*} [TopologicalSpace X]
     [MeasurableSpace X] [OpensMeasurableSpace X] {μ : Measure X} {α : X → ℝ} (hα : Continuous α)
     {b : X → ℂ} (hb : Continuous b) {g : X → ℂ} (hg : AEStronglyMeasurable g μ)
@@ -209,6 +236,7 @@ private lemma differentiable_integral_cexp_ofReal_I_add_mul {X : Type*} [Topolog
       (by rw [norm_mul]; exact mul_le_mul_of_nonneg_left hz_norm (norm_nonneg _)))
   exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexp (by positivity))
     (norm_nonneg _)).trans (hKdom x)
+
 private lemma tendsto_add_inv_mul_nhdsWithin_ne (z₀ : ℂ) {w : ℂ} (hw : w ≠ 0) :
     Tendsto (fun n : ℕ ↦ z₀ + ((1 / ((n : ℝ) + 2) : ℝ) : ℂ) * w) atTop (𝓝[≠] z₀) := by
   have hinv : Tendsto (fun n : ℕ ↦ (1 / ((n : ℝ) + 2) : ℝ)) atTop (𝓝 0) :=
@@ -221,6 +249,7 @@ private lemma tendsto_add_inv_mul_nhdsWithin_ne (z₀ : ℂ) {w : ℂ} (hw : w �
   rw [mem_compl_singleton_iff]; intro heq; exact mul_ne_zero
     (Complex.ofReal_ne_zero.mpr (by positivity)) hw
     (by linear_combination heq : ((1 / ((n : ℝ) + 2) : ℝ) : ℂ) * w = 0)
+
 private lemma eqOn_zero_of_ray {f : ℂ → ℂ} {Ω : Set ℂ} (hf : AnalyticOnNhd ℂ f Ω)
     (hΩ : IsPreconnected Ω) {z₀ w : ℂ} (hz₀ : z₀ ∈ Ω) (hw : w ≠ 0) {δ : ℝ} (hδ : 0 < δ)
     (hray : ∀ t ∈ Set.Ioo 0 δ, f (z₀ + (t : ℂ) * w) = 0) : EqOn f 0 Ω := by
@@ -234,6 +263,7 @@ private lemma eqOn_zero_of_ray {f : ℂ → ℂ} {Ω : Set ℂ} (hf : AnalyticOn
   have hlt : (1 / ((n : ℝ) + 2) : ℝ) < 1 := (div_lt_iff₀ (by positivity)).mpr (by linarith)
   exact hray tn ⟨by dsimp [tn]; positivity,
     by dsimp [tn]; nlinarith [show (0 : ℝ) < 1 / ((n : ℝ) + 2) by positivity]⟩
+
 private lemma eq_zero_on_open_of_ae_zero {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X]
     {μ : Measure X} [Measure.IsOpenPosMeasure μ] [TopologicalSpace Y] [T2Space Y] [Zero Y]
     {U : Set X} (hU : IsOpen U) {f : X → Y} (hf : Continuous f)
@@ -242,27 +272,33 @@ private lemma eq_zero_on_open_of_ae_zero {X Y : Type*} [TopologicalSpace X] [Mea
   have hVempty := ((hU.inter (isOpen_ne_fun hf continuous_const)).measure_eq_zero_iff (μ := μ)).mp
     (nonpos_iff_eq_zero.mp ((measure_mono hsub).trans (mem_ae_iff.mp hae).le))
   intro x hxU; by_contra hne; exact Set.notMem_empty x (hVempty ▸ ⟨hxU, hne⟩)
+
 /-! ### Section 2: Upper-half-plane continuation and Hegerfeldt spreading -/
+
 /-- Complex-time positive-frequency matrix element. -/
 noncomputable def posFreqMatrixElement (d : ℕ) (m : ℝ)
     (χ φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) (z : ℂ) : ℂ :=
   ∫ ξ, Complex.exp (Complex.I * (relativisticDispersion d m ξ : ℂ) * z) *
     (star (Lp.fourierTransformₗᵢ (EuclideanSpace ℝ (Fin d)) ℂ χ ξ) * φ ξ)
+
 /-- Definitional formula for `MeasureTheory.posFreqMatrixElement`. -/
 theorem posFreqMatrixElement_def (d : ℕ) (m : ℝ)
     (χ φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) (z : ℂ) :
     posFreqMatrixElement d m χ φ z = ∫ ξ, Complex.exp (I * (relativisticDispersion d m ξ : ℂ) * z) *
       (star (Lp.fourierTransformₗᵢ (EuclideanSpace ℝ (Fin d)) ℂ χ ξ) * φ ξ) := by
   rw [posFreqMatrixElement]
+
 private lemma integrable_star_fourier_mul {d : ℕ} (χ φ : Lp ℂ 2 (volume : Measure (Euc d))) :
     Integrable (fun ξ ↦ star (Lp.fourierTransformₗᵢ (Euc d) ℂ χ ξ) * φ ξ) volume := by
   simpa only [RCLike.inner_apply', starRingEnd_apply] using
     L2.integrable_inner (𝕜 := ℂ) (Lp.fourierTransformₗᵢ (Euc d) ℂ χ) φ
+
 private lemma norm_cexp_I_dispersion_le_one {d : ℕ} {m : ℝ} (ξ : Euc d) {z : ℂ} (hz : 0 ≤ z.im) :
     ‖Complex.exp (Complex.I * (relativisticDispersion d m ξ : ℂ) * z)‖ ≤ 1 := by
   rw [Complex.norm_exp, show (Complex.I * (relativisticDispersion d m ξ : ℂ) * z).re =
     -relativisticDispersion d m ξ * z.im by simp [mul_assoc, Complex.mul_re], Real.exp_le_one_iff]
   nlinarith [relativisticDispersion_nonneg d m ξ]
+
 /-- On the real axis `z = t`, `posFreqMatrixElement` equals `⟪χ, posFreqEvolution d m t φ⟫_ℂ`. -/
 @[simp] theorem posFreqMatrixElement_ofReal (d : ℕ) (m : ℝ)
     (χ φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) (t : ℝ) :
@@ -272,6 +308,7 @@ private lemma norm_cexp_I_dispersion_le_one {d : ℕ} {m : ℝ} (ξ : Euc d) {z 
     posFreqMatrixElement_def]
   refine integral_congr_ae ((coeFn_posFreqMultiplier d m t φ).mono fun ξ hξ ↦ ?_)
   dsimp only at hξ ⊢; rw [RCLike.inner_apply', hξ, starRingEnd_apply]; ring
+
 /-- Uniform $L^1$ bound on `posFreqMatrixElement` across `{z : ℂ | 0 ≤ z.im}`. -/
 theorem norm_posFreqMatrixElement_le {d : ℕ} {m : ℝ}
     (χ φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) {z : ℂ} (hz : 0 ≤ z.im) :
@@ -282,6 +319,7 @@ theorem norm_posFreqMatrixElement_le {d : ℕ} {m : ℝ}
       (integrable_star_fourier_mul χ φ).norm (Eventually.of_forall fun ξ ↦ ?_))
   dsimp only; rw [norm_mul]
   exact mul_le_of_le_one_left (norm_nonneg _) (norm_cexp_I_dispersion_le_one ξ hz)
+
 /-- `posFreqMatrixElement d m χ φ` is continuous on `{z : ℂ | 0 ≤ z.im}`. -/
 theorem continuousOn_posFreqMatrixElement (d : ℕ) (m : ℝ)
     (χ φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
@@ -297,6 +335,7 @@ theorem continuousOn_posFreqMatrixElement (d : ℕ) (m : ℝ)
         (norm_cexp_I_dispersion_le_one ξ hz)
   · exact Eventually.of_forall fun ξ ↦ (by fun_prop : Continuous fun z : ℂ ↦
       Complex.exp (Complex.I * (relativisticDispersion d m ξ : ℂ) * z) * _).continuousWithinAt
+
 /-- `posFreqMatrixElement d m χ φ` is holomorphic on `{z : ℂ | 0 < z.im}`. -/
 theorem differentiableOn_posFreqMatrixElement (d : ℕ) (m : ℝ)
     (χ φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) :
@@ -337,6 +376,7 @@ theorem differentiableOn_posFreqMatrixElement (d : ℕ) (m : ℝ)
   have heq : posFreqMatrixElement d m χ φ = fun z ↦ ∫ ξ, Complex.exp (0 + b_disp ξ * z) * w ξ := by
     ext z; rw [posFreqMatrixElement_def]; simp only [zero_add, b_disp, w]
   rw [heq]; exact hdiff.differentiableWithinAt
+
 /-- Rigidity: vanishing on `Set.Ioo a b` (`a < b`) forces vanishing on `{z : ℂ | 0 ≤ z.im}`. -/
 theorem posFreqMatrixElement_eq_zero_of_eqOn_Ioo {d : ℕ} {m : ℝ}
     {χ φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))} {a b : ℝ} (hab : a < b)
@@ -393,6 +433,7 @@ theorem posFreqMatrixElement_eq_zero_of_eqOn_Ioo {d : ℕ} {m : ℝ}
       Eventually.of_forall fun n ↦ (him n).le⟩
   exact tendsto_nhds_unique (((continuousOn_posFreqMatrixElement d m χ φ z hz).tendsto.comp
     hseq).congr fun n ↦ hf_Upos (him n)) tendsto_const_nhds
+
 /-- If `⟪χ, posFreqEvolution d m t φ⟫_ℂ = 0` on `Set.Ioo a b` (`a < b`), it vanishes on `ℝ`. -/
 theorem inner_posFreqEvolution_eq_zero_of_eqOn_Ioo {d : ℕ} {m : ℝ}
     {χ φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))} {a b : ℝ} (hab : a < b)
@@ -400,6 +441,7 @@ theorem inner_posFreqEvolution_eq_zero_of_eqOn_Ioo {d : ℕ} {m : ℝ}
     ⟪χ, posFreqEvolution d m t φ⟫_ℂ = 0 := by
   rw [← posFreqMatrixElement_ofReal]; exact posFreqMatrixElement_eq_zero_of_eqOn_Ioo hab
     (fun s hs ↦ by rw [posFreqMatrixElement_ofReal, hzero s hs]) (t : ℂ) (by simp)
+
 private lemma inner_indicator_toLp_eq_zero {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {S : Set X} (hS : MeasurableSet S) (u w : Lp ℂ 2 μ) (hw : ∀ᵐ x ∂μ, x ∈ S → w x = 0) :
     ⟪(MemLp.indicator hS.nullMeasurableSet (Lp.memLp u)).toLp (S.indicator ⇑u), w⟫_ℂ = 0 := by
@@ -407,6 +449,7 @@ private lemma inner_indicator_toLp_eq_zero {X : Type*} [MeasurableSpace X] {μ :
   rw [L2.inner_def]; refine integral_eq_zero_of_ae ?_
   filter_upwards [hχ_mem.coeFn_toLp, hw] with x hxχ hxw
   by_cases hxS : x ∈ S <;> simp [hxS, hxχ, hxw]
+
 private lemma ae_zero_on_of_inner_indicator_eq_zero {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {S : Set X} (hS : MeasurableSet S) {u : Lp ℂ 2 μ}
     (hinner : ⟪(MemLp.indicator hS.nullMeasurableSet (Lp.memLp u)).toLp (S.indicator ⇑u), u⟫_ℂ =
@@ -421,6 +464,7 @@ private lemma ae_zero_on_of_inner_indicator_eq_zero {X : Type*} [MeasurableSpace
   filter_upwards [hχ_mem.coeFn_toLp, Lp.coeFn_zero ℂ 2 μ] with x hxχ hx0 hxS
   have h1 : χ x = 0 := by rw [hχ_zero]; exact hx0
   rwa [hxχ, Set.indicator_of_mem hxS] at h1
+
 /-- **Hegerfeldt's instantaneous spatial spreading theorem (a.e. form)**: vanishing a.e. on `S`
 for a.e. `t ∈ Set.Ioo a b` (`a < b`) forces vanishing a.e. on `S` at every real time `t : ℝ`. -/
 theorem posFreqEvolution_ae_zero_on_of_ae_Ioo {d : ℕ} {m : ℝ}
@@ -433,6 +477,7 @@ theorem posFreqEvolution_ae_zero_on_of_ae_Ioo {d : ℕ} {m : ℝ}
     (eq_zero_on_open_of_ae_zero (μ := volume) isOpen_Ioo
       (continuous_const.inner (continuous_posFreqEvolution d m φ)) (hzero.mono fun _ hs hs_mem ↦
         inner_indicator_toLp_eq_zero hS (posFreqEvolution d m t φ) _ (hs hs_mem))) t)
+
 /-- **Hegerfeldt's instantaneous spatial spreading theorem**: vanishing a.e. on `S` across
 `Set.Ioo a b` (`a < b`) forces vanishing a.e. on `S` at **every** real time `t : ℝ`. -/
 theorem posFreqEvolution_ae_zero_on_of_Ioo {d : ℕ} {m : ℝ}
@@ -441,7 +486,9 @@ theorem posFreqEvolution_ae_zero_on_of_Ioo {d : ℕ} {m : ℝ}
     (hzero : ∀ t ∈ Set.Ioo a b, ∀ᵐ x ∂volume, x ∈ S → posFreqEvolution d m t φ x = 0)
     (t : ℝ) : ∀ᵐ x ∂volume, x ∈ S → posFreqEvolution d m t φ x = 0 :=
   posFreqEvolution_ae_zero_on_of_ae_Ioo hS hab (Eventually.of_forall hzero) t
+
 /-! ### Section 3: Spacetime open-set non-vanishing -/
+
 private lemma coeFn_fourierInv_toLp {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {f : E → ℂ}
     (hf : Integrable f volume) (hf₂ : MemLp f 2 volume) :
@@ -450,6 +497,7 @@ private lemma coeFn_fourierInv_toLp {E : Type*} [NormedAddCommGroup E] [InnerPro
   refine Lp.ae_eq_of_toTemperedDistribution_apply_eq _ hf.continuous_fourierInv.locallyIntegrable
     fun φ ↦ ?_; rw [← Lp.fourierInv_toTemperedDistribution_eq]
   exact Lp.fourierInv_toTemperedDistribution_apply _ hf hf₂.coeFn_toLp φ
+
 private lemma memLp_two_rexp_neg_mul_norm_sq {d : ℕ} {c : ℝ} (hc : 0 < c) :
     MemLp (fun ξ : Euc d ↦ (Real.exp (-c * ‖ξ‖ ^ 2) : ℂ)) 2 volume := by
   have hb_re : 0 < (2 * (c : ℂ)).re := by
@@ -463,6 +511,7 @@ private lemma memLp_two_rexp_neg_mul_norm_sq {d : ℕ} {c : ℝ} (hc : 0 < c) :
     abs_of_pos (Real.exp_pos _), ← Real.exp_nat_mul]
   congr 1; rw [show -(2 * (c : ℂ)) * (‖ξ‖ : ℂ) ^ 2 = ((-(2 * c) * ‖ξ‖ ^ 2 : ℝ) : ℂ) by
     push_cast; ring, Complex.ofReal_re]; ring
+
 /-- **Spacetime open-set non-vanishing (cylinder form)**: if `U` is nonempty and open, `a < b`, and
 `posFreqEvolution d m t φ` vanishes a.e. on `U` for all `t ∈ Set.Ioo a b`, then `φ = 0`. -/
 theorem eq_zero_of_posFreqEvolution_ae_zero_on_open {d : ℕ} {m : ℝ}
@@ -597,6 +646,7 @@ theorem eq_zero_of_posFreqEvolution_ae_zero_on_open {d : ℕ} {m : ℝ}
   have hg0 : damp ξ * φ ξ = 0 := by
     change g_Lp ξ = damp ξ * φ ξ at hgξ; rw [← hgξ, hg_Lp_zero]; exact h0
   exact (mul_eq_zero.mp hg0).resolve_left (Complex.ofReal_ne_zero.mpr (Real.exp_ne_zero _))
+
 /-- **Spacetime open-set non-vanishing (general spacetime domain)**: if `W` is nonempty and open
 in `ℝ × EuclideanSpace ℝ (Fin d)` and `posFreqEvolution d m p.1 φ p.2 = 0` a.e. on `W`, `φ = 0`. -/
 theorem eq_zero_of_posFreqEvolution_ae_zero_on_spacetimeOpen {d : ℕ} {m : ℝ}
@@ -614,7 +664,9 @@ theorem eq_zero_of_posFreqEvolution_ae_zero_on_spacetimeOpen {d : ℕ} {m : ℝ}
     filter_upwards [ht] with x hx hxU using hx (hprod_sub ⟨hIoo_sub htIoo, hxU⟩)
   have hall_t := posFreqEvolution_ae_zero_on_of_ae_Ioo hUopen.measurableSet hab hae_slice
   exact eq_zero_of_posFreqEvolution_ae_zero_on_open hUopen ⟨x₀, hx₀⟩ hab (fun t _ ↦ hall_t t)
+
 /-! ### Section 4: Single-time anti-localization for affine matrix dispersion eigenstates -/
+
 private lemma isPreconnected_slitStrip {a : ℝ} (ha : 0 < a) :
     IsPreconnected {z : ℂ | z.re ≠ 0 ∨ |z.im| < a} := by
   let U_pos : Set ℂ := Complex.reCLM ⁻¹' Set.Ioi 0; let U_neg : Set ℂ := Complex.reCLM ⁻¹' Set.Iio 0
@@ -632,6 +684,7 @@ private lemma isPreconnected_slitStrip {a : ℝ} (ha : 0 < a) :
     ext z; change (z.re ≠ 0 ∨ |z.im| < a) ↔ (0 < z.re ∨ -a < z.im ∧ z.im < a) ∨ z.re < 0
     rw [abs_lt, ne_iff_lt_or_gt]; tauto
   rwa [heq]
+
 /-- **Single-time compact-support impossibility (negative-energy dispersion)**: for `d ≥ 1` and
 `0 < m`, no nonzero state supported in `Metric.ball 0 R` solves `(H₀ + ∑ ξⱼ Hⱼ) 𝓕ψ = -ωₘ 𝓕ψ`. -/
 theorem eq_zero_of_hasCompactSupport_of_negDispersionEigenstate {d k : ℕ} [NeZero d] {m R : ℝ}
@@ -810,6 +863,7 @@ theorem eq_zero_of_hasCompactSupport_of_negDispersionEigenstate {d k : ℕ} [NeZ
     filter_upwards [hfour_ae b, Lp.coeFn_zero ℂ 2 (volume : Measure (Euc d))] with ξ h1 h2
     rw [h1, h2, Pi.zero_apply, hfour_zero ξ b]
   exact (Lp.fourierTransformₗᵢ (Euc d) ℂ).injective (by simp [hℱ_zero])
+
 /-- **Single-time compact-support impossibility (positive-energy dispersion)**: for `d ≥ 1` and
 `0 < m`, no nonzero state supported in `Metric.ball 0 R` solves `(H₀ + ∑ ξⱼ Hⱼ) 𝓕ψ = ωₘ 𝓕ψ`. -/
 theorem eq_zero_of_hasCompactSupport_of_posDispersionEigenstate {d k : ℕ} [NeZero d] {m R : ℝ}
@@ -824,7 +878,9 @@ theorem eq_zero_of_hasCompactSupport_of_posDispersionEigenstate {d k : ℕ} [NeZ
     hsupp <| heig.mono fun ξ hξ ↦ ?_
   rw [show (-H₀ + ∑ j : Fin d, (ξ j : ℂ) • -H_dir j) = -(H₀ + ∑ j : Fin d, (ξ j : ℂ) • H_dir j) by
     simp [Finset.sum_neg_distrib, neg_add_rev, add_comm], Matrix.neg_mulVec, hξ, neg_smul]
+
 /-! ### Section 5: Non-vacuity and sharpness witnesses -/
+
 /-- **Non-vacuity witness**: some Gaussian `φ ≠ 0` satisfies `posFreqEvolution d m t φ ≠ 0`. -/
 theorem exists_ne_zero_posFreqEvolution (d : ℕ) (m : ℝ) :
     ∃ φ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))),
@@ -840,6 +896,7 @@ theorem exists_ne_zero_posFreqEvolution (d : ℕ) (m : ℝ) :
       (((by fun_prop : Continuous _).ae_eq_iff_eq volume continuous_const).mp hae) 0)
   refine ⟨φ, hφ_ne, fun t ht ↦ hφ_ne ?_⟩
   rw [← norm_eq_zero, ← norm_posFreqEvolution d m t φ, ht, norm_zero]
+
 /-- **Sharpness witness**: some `ψ ≠ 0` in `Lp ℂ 2` vanishes a.e. outside `Metric.ball 0 1`. -/
 theorem exists_ne_zero_supported_in_ball (d : ℕ) :
     ∃ ψ : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))),

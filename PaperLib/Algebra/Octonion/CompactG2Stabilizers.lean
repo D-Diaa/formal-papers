@@ -112,6 +112,7 @@ def sp1ToStabPair : unitary ℍ[ℝ] ≃* stabPair stdI stdJ where
 /-- Pointwise evaluation of `sp1ToStabPair`. -/
 @[simp, grind =] theorem sp1ToStabPair_apply (q : unitary ℍ[ℝ]) (x : DivisionOctonionReal) :
     (sp1ToStabPair q : RingAut DivisionOctonionReal) x = ⟨x.fst, q.1 * x.snd⟩ := by rfl
+
 /-- Evaluation of `sp1ToStabPair.symm`. -/
 @[simp, grind =] theorem sp1ToStabPair_symm_apply (g : stabPair stdI stdJ) :
     (sp1ToStabPair.symm g).1 = (g.1 stdL).snd := by rfl
@@ -239,6 +240,7 @@ def imQuatToDer : ↥imQuat ≃ₗ[ℝ] ↥(pairStabDer stdI stdJ) where
 /-- Pointwise evaluation of `imQuatToDer`. -/
 @[simp, grind =] theorem imQuatToDer_apply (x : imQuat) (w : DivisionOctonionReal) :
     (imQuatToDer x : Module.End ℝ DivisionOctonionReal) w = ⟨0, x.1 * w.snd⟩ := by rfl
+
 /-- Evaluation of `imQuatToDer.symm`. -/
 @[simp, grind =] theorem imQuatToDer_symm_apply (D : pairStabDer stdI stdJ) :
     (imQuatToDer.symm D).1 = (D.1 stdL).snd := by rfl
@@ -320,9 +322,11 @@ def stabUnit (n : DivisionOctonionReal) : Subgroup (RingAut DivisionOctonionReal
 /-- Membership criterion for `stabUnit n`. -/
 @[simp, grind =] theorem mem_stabUnit_iff {n : DivisionOctonionReal}
     {g : RingAut DivisionOctonionReal} : g ∈ stabUnit n ↔ g n = n := by rfl
+
 /-- Fixing `(u, v)` is stronger than fixing `u`: `stabPair u v ≤ stabUnit u`. -/
 theorem stabPair_le_stabUnit_left (u v : DivisionOctonionReal) :
     stabPair u v ≤ stabUnit u := fun _ h ↦ h.1
+
 /-- Fixing `(u, v)` is stronger than fixing `v`: `stabPair u v ≤ stabUnit v`. -/
 theorem stabPair_le_stabUnit_right (u v : DivisionOctonionReal) :
     stabPair u v ≤ stabUnit v := fun _ h ↦ h.2
@@ -353,6 +357,7 @@ theorem map_stdPerp_of_mem_stabUnit {g : RingAut DivisionOctonionReal}
   exact ⟨(map_imaginary g x).mp hx.1, by rw [← hg', map_inner, hx.2]⟩
 
 private def octC1 (x : DivisionOctonionReal) : ℂ := ⟨x.fst.re, x.fst.imI⟩
+
 private def octC3 (x : DivisionOctonionReal) : Fin 3 → ℂ :=
   ![⟨x.fst.imJ, x.fst.imK⟩, ⟨x.snd.re, x.snd.imI⟩, ⟨x.snd.imK, x.snd.imJ⟩]
 
@@ -368,8 +373,10 @@ theorem octOfC1C3_def (α : ℂ) (z : Fin 3 → ℂ) :
 
 private theorem octC1_octOfC1C3 (α : ℂ) (z : Fin 3 → ℂ) : octC1 (octOfC1C3 α z) = α := by
   apply Complex.ext <;> rfl
+
 private theorem octC3_octOfC1C3 (α : ℂ) (z : Fin 3 → ℂ) : octC3 (octOfC1C3 α z) = z := by
   ext i; fin_cases i <;> rfl
+
 private theorem octOfC1C3_decomp (x : DivisionOctonionReal) :
     octOfC1C3 (octC1 x) (octC3 x) = x := by ext <;> rfl
 
@@ -391,17 +398,21 @@ def stdPerpEquivC3 : ↥stdPerp ≃ₗ[ℝ] (Fin 3 → ℂ) where
     stdPerpEquivC3 x =
       ![⟨x.1.fst.imJ, x.1.fst.imK⟩, ⟨x.1.snd.re, x.1.snd.imI⟩, ⟨x.1.snd.imK, x.1.snd.imJ⟩] :=
   by rfl
+
 /-- Pointwise formula for `stdPerpEquivC3.symm`. -/
 @[simp, grind =] theorem stdPerpEquivC3_symm_apply (z : Fin 3 → ℂ) :
     (stdPerpEquivC3.symm z).1 = octOfC1C3 0 z := by rfl
+
 /-- `stdJ` maps to `![1, 0, 0]` under `stdPerpEquivC3`. -/
 @[simp, grind =] theorem stdPerpEquivC3_stdJ :
     stdPerpEquivC3 ⟨stdJ, mem_stdPerp_iff_coords.mpr (by simp [stdJ_def])⟩ = ![1, 0, 0] := by
   ext i; fin_cases i <;> (apply Complex.ext <;> simp [stdPerpEquivC3_apply, stdJ_def])
+
 /-- `stdL` maps to `![0, 1, 0]` under `stdPerpEquivC3`. -/
 @[simp, grind =] theorem stdPerpEquivC3_stdL :
     stdPerpEquivC3 ⟨stdL, mem_stdPerp_iff_coords.mpr (by simp [stdL_def])⟩ = ![0, 1, 0] := by
   ext i; fin_cases i <;> (apply Complex.ext <;> simp [stdPerpEquivC3_apply, stdL_def])
+
 /-- `stdK * stdL` maps to `![0, 0, 1]` under `stdPerpEquivC3`. -/
 @[grind =] theorem stdPerpEquivC3_stdK_mul_stdL :
     stdPerpEquivC3 ⟨stdK * stdL, mem_stdPerp_iff_coords.mpr (by simp)⟩ = ![0, 0, 1] := by

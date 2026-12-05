@@ -302,6 +302,7 @@ space `O.Op I`. -/
 
 /-- Underlying set-operad of `TopOperad.discrete O` is `O`. -/
 @[simp, grind =] lemma discrete_toOperad (O : Operad.{v}) : (discrete O).toOperad = O := rfl
+
 /-- Arity space of `TopOperad.discrete O` at input set `I`. -/
 lemma discrete_op (O : Operad.{v}) (I : Type) [Finite I] : (discrete O).Op I = O.Op I := rfl
 

@@ -167,6 +167,7 @@ lemma inLayer_edgeFeat (k : E) :
       ηE (G.edgeFeat k) (G.nodeFeat (G.receiver k)) (G.nodeFeat (G.source k)) := by rfl
 
 @[simp, grind =] lemma inLayer_receiver : (inLayer ηE ηN G).receiver = G.receiver := by rfl
+
 @[simp, grind =] lemma inLayer_source : (inLayer ηE ηN G).source = G.source := by rfl
 
 end InLayer
@@ -333,6 +334,7 @@ lemma eval_def :
         (fun eBar n ↦ L.nodeUpdate.eval eps (Fin.append eBar n)) G := by rfl
 
 @[simp, grind =] lemma eval_receiver : (L.eval eps G).receiver = G.receiver := by rfl
+
 @[simp, grind =] lemma eval_source : (L.eval eps G).source = G.source := by rfl
 
 @[simp, grind =] lemma eval_edgeFeat (k : E) :
@@ -374,6 +376,7 @@ def length : {dN₀ dE₀ dN₁ dE₁ : ℕ} → InteractionChain dN₀ dE₀ dN
 
 @[simp, grind =] lemma length_nil {dN dE : ℕ} :
     (.nil : InteractionChain dN dE dN dE).length = 0 := by rfl
+
 @[simp, grind =] lemma length_cons {dN₀ dE₀ dN₁ dE₁ dN₂ dE₂ : ℕ}
     (layer : InteractionLayer dN₀ dE₀ dN₁ dE₁) (rest : InteractionChain dN₁ dE₁ dN₂ dE₂) :
     (cons layer rest).length = rest.length + 1 := by rfl
@@ -391,6 +394,7 @@ noncomputable def eval :
 
 @[simp, grind =] lemma eval_nil {dN dE : ℕ} (eps : ℝ) (G : AttributedDigraph V E dN dE) :
     (.nil : InteractionChain dN dE dN dE).eval eps G = G := by rfl
+
 @[simp, grind =] lemma eval_cons {dN₀ dE₀ dN₁ dE₁ dN₂ dE₂ : ℕ}
     (layer : InteractionLayer dN₀ dE₀ dN₁ dE₁) (rest : InteractionChain dN₁ dE₁ dN₂ dE₂)
     (eps : ℝ) (G : AttributedDigraph V E dN₀ dE₀) :
@@ -417,13 +421,16 @@ def append : {dN₀ dE₀ dN₁ dE₁ dN₂ dE₂ : ℕ} →
 
 @[simp, grind =] lemma nil_append {dN₀ dE₀ dN₁ dE₁ : ℕ} (C : InteractionChain dN₀ dE₀ dN₁ dE₁) :
     append .nil C = C := by rfl
+
 @[simp, grind =] lemma append_nil {dN₀ dE₀ dN₁ dE₁ : ℕ} (C : InteractionChain dN₀ dE₀ dN₁ dE₁) :
     C.append .nil = C := by
   induction C with | nil => rfl | cons _ _ ih => simp [append, ih]
+
 @[simp, grind =] lemma append_cons {dN₀ dE₀ dN₁ dE₁ dN₂ dE₂ dN₃ dE₃ : ℕ}
     (layer : InteractionLayer dN₀ dE₀ dN₁ dE₁) (rest : InteractionChain dN₁ dE₁ dN₂ dE₂)
     (C₂ : InteractionChain dN₂ dE₂ dN₃ dE₃) :
     (cons layer rest).append C₂ = cons layer (rest.append C₂) := by rfl
+
 @[simp, grind =] lemma length_append {dN₀ dE₀ dN₁ dE₁ dN₂ dE₂ : ℕ}
     (C₁ : InteractionChain dN₀ dE₀ dN₁ dE₁) (C₂ : InteractionChain dN₁ dE₁ dN₂ dE₂) :
     (C₁.append C₂).length = C₁.length + C₂.length := by
@@ -448,9 +455,11 @@ def ofHomogeneous {dN dE : ℕ} :
 
 @[simp, grind =] lemma ofHomogeneous_nil {dN dE : ℕ} :
     ofHomogeneous ([] : List (InteractionLayer dN dE dN dE)) = .nil := by rfl
+
 @[simp, grind =] lemma ofHomogeneous_cons {dN dE : ℕ} (L : InteractionLayer dN dE dN dE)
     (rest : List (InteractionLayer dN dE dN dE)) :
     ofHomogeneous (L :: rest) = .cons L (ofHomogeneous rest) := by rfl
+
 @[simp, grind =] lemma length_ofHomogeneous {dN dE : ℕ}
     (layers : List (InteractionLayer dN dE dN dE)) :
     (ofHomogeneous layers).length = layers.length := by
@@ -475,11 +484,14 @@ def finalReadoutLayer : AttributedDigraph V E 1 1 where
 @[simp, grind =] lemma finalReadoutLayer_nodeFeat (v : V) :
     (finalReadoutLayer nodeReadout edgeReadout G).nodeFeat v =
       nodeReadout.eval (G.nodeFeat v) := by rfl
+
 @[simp, grind =] lemma finalReadoutLayer_edgeFeat (k : E) :
     (finalReadoutLayer nodeReadout edgeReadout G).edgeFeat k =
       edgeReadout.eval (G.edgeFeat k) := by rfl
+
 @[simp, grind =] lemma finalReadoutLayer_receiver :
     (finalReadoutLayer nodeReadout edgeReadout G).receiver = G.receiver := by rfl
+
 @[simp, grind =] lemma finalReadoutLayer_source :
     (finalReadoutLayer nodeReadout edgeReadout G).source = G.source := by rfl
 
@@ -517,10 +529,13 @@ lemma eval_def :
 
 @[simp, grind =] lemma eval_receiver : (θ.eval eps G).receiver = G.receiver := by
   rw [eval_def, finalReadoutLayer_receiver, InteractionChain.eval_receiver]
+
 @[simp, grind =] lemma eval_source : (θ.eval eps G).source = G.source := by
   rw [eval_def, finalReadoutLayer_source, InteractionChain.eval_source]
+
 @[simp, grind =] lemma eval_nodeFeat (v : V) :
     (θ.eval eps G).nodeFeat v = θ.nodeReadout.eval ((θ.layers.eval eps G).nodeFeat v) := by rfl
+
 @[simp, grind =] lemma eval_edgeFeat (k : E) :
     (θ.eval eps G).edgeFeat k = θ.edgeReadout.eval ((θ.layers.eval eps G).edgeFeat k) := by rfl
 

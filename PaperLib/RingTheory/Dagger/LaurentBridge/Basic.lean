@@ -42,6 +42,7 @@ private noncomputable def toTwoSidedRestrictedFun {R : Type*} [NormedCommRing R]
     [IsUltrametricDist R] (f : OverconvergentLaurent R) :
     TauCeti.Huber.twoSidedRestrictedSubmodule R R :=
   ⟨f.coeff, TauCeti.Huber.mem_twoSidedRestrictedSubmodule.mpr f.tendsto_coeff_cofinite⟩
+
 private theorem coe_toTwoSidedRestrictedFun {R : Type*} [NormedCommRing R]
     [IsUltrametricDist R] (f : OverconvergentLaurent R) :
     (toTwoSidedRestrictedFun f : ℤ → R) = f.coeff := rfl
@@ -66,26 +67,32 @@ noncomputable def toTwoSidedRestricted :
 /-- Explicit coefficient characterization of `OverconvergentLaurent.toTwoSidedRestricted`. -/
 theorem toTwoSidedRestricted_def (f : OverconvergentLaurent R) :
     (toTwoSidedRestricted f : ℤ → R) = f.coeff := (rfl)
+
 /-- Pointwise coefficient evaluation of `OverconvergentLaurent.toTwoSidedRestricted`. -/
 @[simp, grind =] theorem coe_toTwoSidedRestricted_apply (f : OverconvergentLaurent R) (n : ℤ) :
     (toTwoSidedRestricted f : ℤ → R) n = f.coeff n := (rfl)
+
 /-- `toTwoSidedRestricted` is injective on `OverconvergentLaurent R`. -/
 theorem toTwoSidedRestricted_injective : Function.Injective (toTwoSidedRestricted (R := R)) :=
   fun _ _ h ↦ ext fun n ↦ congr_fun (congrArg Subtype.val h) n
+
 /-- `toTwoSidedRestricted` sends `monomial k c` to `twoSidedMonomial k c`. -/
 @[simp, grind =] theorem toTwoSidedRestricted_monomial (k : ℤ) (c : R) :
     toTwoSidedRestricted (monomial k c) = TauCeti.Huber.twoSidedMonomial k c :=
   Subtype.ext <| funext fun n ↦ by
     rw [coe_toTwoSidedRestricted_apply, coeff_monomial, TauCeti.Huber.coe_twoSidedMonomial]
+
 /-- `toTwoSidedRestricted` sends constant series `C c` to `algebraMap R _ c`. -/
 @[simp, grind =] theorem toTwoSidedRestricted_C (c : R) :
     toTwoSidedRestricted (C c) =
       algebraMap R (TauCeti.Huber.twoSidedRestrictedSubmodule R R) c :=
   toTwoSidedRestricted.commutes c
+
 /-- `toTwoSidedRestricted` sends `varT R` to the degree-`1` two-sided monomial. -/
 @[simp, grind =] theorem toTwoSidedRestricted_varT :
     toTwoSidedRestricted (varT R) = TauCeti.Huber.twoSidedMonomial 1 (1 : R) := by
   simp [varT_def]
+
 /-- `toTwoSidedRestricted` sends `varTInv R` to the degree-`-1` two-sided monomial. -/
 @[simp, grind =] theorem toTwoSidedRestricted_varTInv :
     toTwoSidedRestricted (varTInv R) = TauCeti.Huber.twoSidedMonomial (-1) (1 : R) := by
@@ -221,21 +228,25 @@ theorem norm_unitCircleEval_le (ι : R →+* A) (hι : ∀ r, ‖ι r‖ ≤ ‖
     unitCircleEval ι hι u hu hu_inv (monomial k c) = ι c * ((u ^ k : Aˣ) : A) := by
   rw [unitCircleEval_def, tsum_eq_single k]; · simp
   intro n hn; simp [Pi.single_eq_of_ne hn]
+
 /-- `unitCircleEval` evaluates constant series `C c` to `ι c`. -/
 @[simp, grind =] theorem unitCircleEval_C (ι : R →+* A) (hι : ∀ r, ‖ι r‖ ≤ ‖r‖)
     (u : Aˣ) (hu : ‖(u : A)‖ ≤ 1) (hu_inv : ‖((u⁻¹ : Aˣ) : A)‖ ≤ 1) (c : R) :
     unitCircleEval ι hι u hu hu_inv (C c) = ι c := by
   rw [C_def, unitCircleEval_monomial, zpow_zero, Units.val_one, mul_one]
+
 /-- `unitCircleEval` evaluates `varT R` to `u`. -/
 @[simp, grind =] theorem unitCircleEval_varT (ι : R →+* A) (hι : ∀ r, ‖ι r‖ ≤ ‖r‖)
     (u : Aˣ) (hu : ‖(u : A)‖ ≤ 1) (hu_inv : ‖((u⁻¹ : Aˣ) : A)‖ ≤ 1) :
     unitCircleEval ι hι u hu hu_inv (varT R) = (u : A) := by
   rw [varT_def, unitCircleEval_monomial, map_one, zpow_one, one_mul]
+
 /-- `unitCircleEval` evaluates `varTInv R` to `u⁻¹`. -/
 @[simp, grind =] theorem unitCircleEval_varTInv (ι : R →+* A) (hι : ∀ r, ‖ι r‖ ≤ ‖r‖)
     (u : Aˣ) (hu : ‖(u : A)‖ ≤ 1) (hu_inv : ‖((u⁻¹ : Aˣ) : A)‖ ≤ 1) :
     unitCircleEval ι hι u hu hu_inv (varTInv R) = ((u⁻¹ : Aˣ) : A) := by
   rw [varTInv_def, unitCircleEval_monomial, map_one, zpow_neg_one, one_mul]
+
 /-- Compatibility of `unitCircleEval` with `involutionAlgEquiv`: `ev_u(f(T⁻¹)) = ev_{u⁻¹}(f)`. -/
 @[simp, grind =] theorem unitCircleEval_involutionAlgEquiv (ι : R →+* A) (hι : ∀ r, ‖ι r‖ ≤ ‖r‖)
     (u : Aˣ) (hu : ‖(u : A)‖ ≤ 1) (hu_inv : ‖((u⁻¹ : Aˣ) : A)‖ ≤ 1) (f : OverconvergentLaurent R) :
@@ -254,19 +265,23 @@ section UnivariateBridge
 open _root_.MvPowerSeries
 private theorem eq_single_zero_of_fin1 (d : Fin 1 →₀ ℕ) : d = Finsupp.single 0 (d 0) :=
   Finsupp.ext fun i ↦ by fin_cases i; simp
+
 private theorem degree_fin1 (d : Fin 1 →₀ ℕ) : d.degree = d 0 := by
   conv_lhs => rw [eq_single_zero_of_fin1 d]
   exact Finsupp.degree_single 0 (d 0)
+
 private noncomputable def univariateRescaleFun {R : Type*} [NormedCommRing R] (c : R)
     (g : MvPowerSeries (Fin 1) R) (hg : IsOverconvergentLaurent (fun n : ℤ ↦
       if 0 ≤ n then coeff (Finsupp.single 0 n.natAbs) g * c ^ n.natAbs else 0)) :
     OverconvergentLaurent R :=
   ⟨fun n : ℤ ↦ if 0 ≤ n then coeff (Finsupp.single 0 n.natAbs) g * c ^ n.natAbs else 0, hg⟩
+
 private theorem coeff_univariateRescaleFun {R : Type*} [NormedCommRing R] (c : R)
     (g : MvPowerSeries (Fin 1) R) (hg : IsOverconvergentLaurent (fun n : ℤ ↦
       if 0 ≤ n then coeff (Finsupp.single 0 n.natAbs) g * c ^ n.natAbs else 0)) (n : ℤ) :
     (univariateRescaleFun c g hg).coeff n =
       if 0 ≤ n then coeff (Finsupp.single 0 n.natAbs) g * c ^ n.natAbs else 0 := rfl
+
 private theorem isOverconvergent_of_washnitzerFin1 {R : Type*} [NormedCommRing R]
     [IsUltrametricDist R] (f : washnitzerAlgebra (Fin 1) R) :
     IsOverconvergentLaurent (fun n : ℤ ↦
@@ -287,13 +302,16 @@ private theorem isOverconvergent_of_washnitzerFin1 {R : Type*} [NormedCommRing R
   split_ifs at hn with hn0
   · exact ⟨n.natAbs, not_lt.mpr hn, Int.natAbs_of_nonneg hn0⟩
   · rw [norm_zero, zero_mul] at hn; exact absurd hn hε.not_ge
+
 private noncomputable def tateSubtypeAlgHom {S : Type*} [NormedCommRing S] [IsUltrametricDist S] :
     IsRestricted.subring (R := S) (fun _ : Fin 1 ↦ (1 : ℝ)) →ₐ[S] MvPowerSeries (Fin 1) S where
   toRingHom := (IsRestricted.subring (R := S) (fun _ : Fin 1 ↦ (1 : ℝ))).subtype
   commutes' r := MvPowerSeries.coe_algebraMap_isRestrictedSubring (c := fun _ : Fin 1 ↦ (1 : ℝ)) r
+
 private theorem tateSubtypeAlgHom_apply {S : Type*} [NormedCommRing S] [IsUltrametricDist S]
     (g : IsRestricted.subring (R := S) (fun _ : Fin 1 ↦ (1 : ℝ))) :
     tateSubtypeAlgHom g = (g : MvPowerSeries (Fin 1) S) := rfl
+
 private theorem isOverconvergent_openDiscRescale {S : Type*} [NormedCommRing S]
     [IsUltrametricDist S] {c : S} (hc : ‖c‖ < 1)
     (g : IsRestricted.subring (R := S) (fun _ : Fin 1 ↦ (1 : ℝ))) :
@@ -399,6 +417,7 @@ private noncomputable def mkUnivariateLaurentAlgHom {S : Type*} [CommRing S] [Al
 noncomputable def washnitzerToOverconvergentLaurent :
     washnitzerAlgebra (Fin 1) R →ₐ[R] OverconvergentLaurent R :=
   mkUnivariateLaurentAlgHom (washnitzerAlgebra (Fin 1) R).val 1 isOverconvergent_of_washnitzerFin1
+
 /-- Coefficient formula for `washnitzerToOverconvergentLaurent`. -/
 @[simp, grind =]
 theorem coeff_washnitzerToOverconvergentLaurent (f : washnitzerAlgebra (Fin 1) R) (n : ℤ) :
@@ -406,6 +425,7 @@ theorem coeff_washnitzerToOverconvergentLaurent (f : washnitzerAlgebra (Fin 1) R
       if 0 ≤ n then coeff (Finsupp.single 0 n.natAbs) (f : MvPowerSeries (Fin 1) R) else 0 := by
   change (if 0 ≤ n then coeff (Finsupp.single 0 n.natAbs) (f : MvPowerSeries (Fin 1) R) *
     (1 : R) ^ n.natAbs else 0) = _; simp
+
 /-- `washnitzerToOverconvergentLaurent` sends the coordinate `X 0` to `varT R`. -/
 @[simp, grind =] theorem washnitzerToOverconvergentLaurent_X :
     washnitzerToOverconvergentLaurent (washnitzerAlgebra.X (Fin 1) R 0) =
@@ -418,6 +438,7 @@ theorem coeff_washnitzerToOverconvergentLaurent (f : washnitzerAlgebra (Fin 1) R
     · simp [coeff_X, show Finsupp.single (0 : Fin 1) n.natAbs ≠ Finsupp.single 0 1 from fun h ↦ by
         have := congrArg (fun x ↦ x 0) h; simp at this; omega]
     · rfl
+
 /-- `washnitzerToOverconvergentLaurent` preserves the Gauss norm isometrically. -/
 @[simp, grind =] theorem norm_washnitzerToOverconvergentLaurent (f : washnitzerAlgebra (Fin 1) R) :
     ‖washnitzerToOverconvergentLaurent f‖ = ‖f‖ := by
@@ -432,18 +453,23 @@ theorem coeff_washnitzerToOverconvergentLaurent (f : washnitzerAlgebra (Fin 1) R
       rw [coeff_washnitzerToOverconvergentLaurent, ite_eq_left (Nat.cast_nonneg _),
         Int.natAbs_natCast, ← eq_single_zero_of_fin1 d]
     rw [hcoeff]; exact OverconvergentLaurent.norm_coeff_le_norm _ _
+
 /-- `washnitzerToOverconvergentLaurent` is an isometry for the Gauss norms. -/
 theorem isometry_washnitzerToOverconvergentLaurent :
     Isometry (washnitzerToOverconvergentLaurent (R := R)) :=
   AddMonoidHomClass.isometry_of_norm _ norm_washnitzerToOverconvergentLaurent
+
 /-- `washnitzerToOverconvergentLaurent` is injective. -/
 theorem washnitzerToOverconvergentLaurent_injective :
     Function.Injective (washnitzerToOverconvergentLaurent (R := R)) :=
   isometry_washnitzerToOverconvergentLaurent.injective
+
 private noncomputable def nonnegToSeries (g : OverconvergentLaurent.nonnegSubalgebra R) :
     MvPowerSeries (Fin 1) R := fun d ↦ g.1.coeff (d 0 : ℤ)
+
 private theorem coeff_nonnegToSeries (g : OverconvergentLaurent.nonnegSubalgebra R)
     (d : Fin 1 →₀ ℕ) : coeff d (nonnegToSeries g) = g.1.coeff (d 0 : ℤ) := rfl
+
 private theorem nonnegToSeries_mem (g : OverconvergentLaurent.nonnegSubalgebra R) :
     nonnegToSeries g ∈ washnitzerAlgebra (Fin 1) R := by
   obtain ⟨r, hr, hg⟩ := g.1.isOverconvergent
@@ -472,10 +498,12 @@ noncomputable def washnitzerToNonnegAlgEquiv :
           · change coeff (Finsupp.single 0 n.natAbs) (nonnegToSeries g) = g.1.coeff n
             rw [coeff_nonnegToSeries, Finsupp.single_eq_same, Int.natAbs_of_nonneg hn]
           · exact (OverconvergentLaurent.mem_nonnegSubalgebra_iff.mp g.2 n (not_le.mp hn)).symm⟩⟩
+
 /-- Underlying `OverconvergentLaurent R` value of `washnitzerToNonnegAlgEquiv`. -/
 @[simp, grind =] theorem coe_washnitzerToNonnegAlgEquiv (f : washnitzerAlgebra (Fin 1) R) :
     ((washnitzerToNonnegAlgEquiv R f : OverconvergentLaurent.nonnegSubalgebra R) :
       OverconvergentLaurent R) = washnitzerToOverconvergentLaurent f := (rfl)
+
 /-- Coefficient formula for `(washnitzerToNonnegAlgEquiv R).symm`. -/
 @[simp, grind =] theorem coeff_coe_washnitzerToNonnegAlgEquiv_symm
     (g : OverconvergentLaurent.nonnegSubalgebra R) (d : Fin 1 →₀ ℕ) :
@@ -501,6 +529,7 @@ noncomputable def intWashnitzerToIntegralOverconvergentLaurent :
         (intWashnitzerAlgebra.toWashnitzerAlgebra (Fin 1) R f)‖ ≤ 1
       rw [norm_washnitzerToOverconvergentLaurent]
       exact intWashnitzerAlgebra.norm_toWashnitzerAlgebra_le_one f
+
 /-- Underlying `OverconvergentLaurent R` value of
 `intWashnitzerToIntegralOverconvergentLaurent`. -/
 @[simp, grind =] theorem coe_intWashnitzerToIntegralOverconvergentLaurent
@@ -509,6 +538,7 @@ noncomputable def intWashnitzerToIntegralOverconvergentLaurent :
       OverconvergentLaurent R) =
       washnitzerToOverconvergentLaurent (intWashnitzerAlgebra.toWashnitzerAlgebra (Fin 1) R f) :=
   (rfl)
+
 /-- `intWashnitzerToIntegralOverconvergentLaurent R` is injective. -/
 theorem intWashnitzerToIntegralOverconvergentLaurent_injective :
     Function.Injective (intWashnitzerToIntegralOverconvergentLaurent R) := fun _ _ h ↦
@@ -520,6 +550,7 @@ end IntegralRestriction
 noncomputable def openDiscRescale {c : R} (hc : ‖c‖ < 1) :
     IsRestricted.subring (R := R) (fun _ : Fin 1 ↦ (1 : ℝ)) →ₐ[R] OverconvergentLaurent R :=
   mkUnivariateLaurentAlgHom tateSubtypeAlgHom c (isOverconvergent_openDiscRescale hc)
+
 /-- Coefficient formula for `openDiscRescale`. -/
 @[simp, grind =] theorem coeff_openDiscRescale {c : R} (hc : ‖c‖ < 1)
     (g : IsRestricted.subring (R := R) (fun _ : Fin 1 ↦ (1 : ℝ))) (n : ℤ) :
@@ -529,6 +560,7 @@ noncomputable def openDiscRescale {c : R} (hc : ‖c‖ < 1) :
   change (univariateRescaleFun c (tateSubtypeAlgHom g)
     (isOverconvergent_openDiscRescale hc g)).coeff n = _
   rw [coeff_univariateRescaleFun, tateSubtypeAlgHom_apply]
+
 /-- `openDiscRescale hc` sends the coordinate `X 0` to `C c * varT R`. -/
 @[simp, grind =] theorem openDiscRescale_X {c : R} (hc : ‖c‖ < 1) :
     openDiscRescale hc ⟨MvPowerSeries.X 0, isRestricted_X _ 0⟩ =
@@ -541,6 +573,7 @@ noncomputable def openDiscRescale {c : R} (hc : ‖c‖ < 1) :
     · simp [coeff_X, show Finsupp.single (0 : Fin 1) n.natAbs ≠ Finsupp.single 0 1 from fun h ↦ by
         have := congrArg (fun x ↦ x 0) h; simp at this; omega]
     · rfl
+
 /-- `openDiscRescale hc` contracts the Gauss norm. -/
 theorem norm_openDiscRescale_le {c : R} (hc : ‖c‖ < 1)
     (g : IsRestricted.subring (R := R) (fun _ : Fin 1 ↦ (1 : ℝ))) :
@@ -552,6 +585,7 @@ theorem norm_openDiscRescale_le {c : R} (hc : ‖c‖ < 1)
         simpa [Finsupp.prod_pow_eq_pow_degree] using
           MvPowerSeries.norm_coeff_mul_prod_le g (Finsupp.single 0 n.natAbs)
     · rw [norm_zero]; exact norm_nonneg g
+
 /-- When `c ∈ R⁰` is a non-zero-divisor of `R`, `openDiscRescale hc` is injective. -/
 theorem openDiscRescale_injective {c : R} (hc : ‖c‖ < 1) (hreg : c ∈ R⁰) :
     Function.Injective (openDiscRescale hc) := fun g₁ g₂ h ↦ Subtype.ext <| MvPowerSeries.ext

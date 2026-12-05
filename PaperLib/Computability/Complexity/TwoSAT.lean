@@ -42,14 +42,19 @@ namespace Computability
 
 /-- A literal `(v, pol)` over `n` Boolean variables indexed by `Fin n`. -/
 abbrev TwoSATLiteral (n : ℕ) : Type := Fin n × Bool
+
 /-- A disjunctive 2-SAT clause consisting of two literals over `Fin n`. -/
 abbrev TwoSATClause (n : ℕ) : Type := TwoSATLiteral n × TwoSATLiteral n
 namespace TwoSATLiteral
 /-- Negates a 2-SAT literal `(v, pol)` to `(v, !pol)`. -/
 def neg {n : ℕ} (l : TwoSATLiteral n) : TwoSATLiteral n := (l.1, !l.2)
+
 lemma neg_def {n : ℕ} (l : TwoSATLiteral n) : l.neg = (l.1, !l.2) := rfl
+
 @[simp, grind =] lemma neg_fst {n : ℕ} (l : TwoSATLiteral n) : l.neg.1 = l.1 := rfl
+
 @[simp, grind =] lemma neg_snd {n : ℕ} (l : TwoSATLiteral n) : l.neg.2 = !l.2 := rfl
+
 @[simp, grind =] lemma neg_neg {n : ℕ} (l : TwoSATLiteral n) : l.neg.neg = l :=
   Prod.ext rfl (Bool.not_not l.2)
 end TwoSATLiteral
@@ -57,10 +62,13 @@ namespace TwoSATClause
 /-- Satisfaction of a 2-SAT clause `c` under truth assignment `τ : Fin n → Bool`. -/
 def Satisfies {n : ℕ} (c : TwoSATClause n) (τ : Fin n → Bool) : Prop :=
   τ c.1.1 = c.1.2 ∨ τ c.2.1 = c.2.2
+
 lemma satisfies_def {n : ℕ} (c : TwoSATClause n) (τ : Fin n → Bool) :
     c.Satisfies τ = (τ c.1.1 = c.1.2 ∨ τ c.2.1 = c.2.2) := rfl
+
 @[simp, grind =] lemma satisfies_iff {n : ℕ} {c : TwoSATClause n} {τ : Fin n → Bool} :
     c.Satisfies τ ↔ τ c.1.1 = c.1.2 ∨ τ c.2.1 = c.2.2 := Iff.rfl
+
 /-- Decidability of `TwoSATClause.Satisfies`. -/
 instance instDecidableSatisfies {n : ℕ} (c : TwoSATClause n) (τ : Fin n → Bool) :
     Decidable (c.Satisfies τ) :=
@@ -84,10 +92,13 @@ namespace TwoSATInstance
 /-- Satisfiability of a `TwoSATInstance`. -/
 def IsSatisfiable (Φ : TwoSATInstance) : Prop :=
   ∃ τ : Fin Φ.numVars → Bool, ∀ c ∈ Φ.clauses, c.Satisfies τ
+
 lemma isSatisfiable_def (Φ : TwoSATInstance) :
     Φ.IsSatisfiable = (∃ τ : Fin Φ.numVars → Bool, ∀ c ∈ Φ.clauses, c.Satisfies τ) := rfl
+
 @[simp, grind =] lemma isSatisfiable_iff {Φ : TwoSATInstance} :
     Φ.IsSatisfiable ↔ ∃ τ : Fin Φ.numVars → Bool, ∀ c ∈ Φ.clauses, c.Satisfies τ := Iff.rfl
+
 /-- Decidability of `TwoSATInstance.IsSatisfiable`. -/
 instance instDecidableIsSatisfiable (Φ : TwoSATInstance) : Decidable Φ.IsSatisfiable :=
   inferInstanceAs (Decidable (∃ τ : Fin Φ.numVars → Bool, ∀ c ∈ Φ.clauses, c.Satisfies τ))
@@ -95,7 +106,9 @@ end TwoSATInstance
 
 /-- The canonical 2-SAT decision language over `TwoSATInstance`. -/
 def twoSATLanguage : Set TwoSATInstance := {Φ | Φ.IsSatisfiable}
+
 lemma twoSATLanguage_def : twoSATLanguage = {Φ : TwoSATInstance | Φ.IsSatisfiable} := rfl
+
 @[simp, grind =] lemma mem_twoSATLanguage_iff {Φ : TwoSATInstance} :
     Φ ∈ twoSATLanguage ↔ Φ.IsSatisfiable := Iff.rfl
 
@@ -103,14 +116,17 @@ lemma twoSATLanguage_def : twoSATLanguage = {Φ : TwoSATInstance | Φ.IsSatisfia
 def satWitnessTwoSAT : TwoSATInstance :=
   ⟨2, [((⟨0, by omega⟩, true), (⟨1, by omega⟩, true)),
        ((⟨0, by omega⟩, false), (⟨1, by omega⟩, true))]⟩
+
 /-- Concrete unsatisfiable 2-SAT witness: `(x₀ ∨ x₀) ∧ (¬x₀ ∨ ¬x₀)`. -/
 def unsatWitnessTwoSAT : TwoSATInstance :=
   ⟨1, [((⟨0, by omega⟩, true), (⟨0, by omega⟩, true)),
        ((⟨0, by omega⟩, false), (⟨0, by omega⟩, false))]⟩
+
 /-- `satWitnessTwoSAT` belongs to `twoSATLanguage`. -/
 theorem satWitnessTwoSAT_mem : satWitnessTwoSAT ∈ twoSATLanguage :=
   ⟨fun _ ↦ true, fun c hc ↦ (List.mem_cons.mp hc).elim (fun h ↦ Or.inl (by subst h; rfl))
     fun hc' ↦ Or.inr (by rcases List.mem_singleton.mp hc' with rfl; rfl)⟩
+
 /-- `unsatWitnessTwoSAT` does not belong to `twoSATLanguage`. -/
 theorem unsatWitnessTwoSAT_not_mem : unsatWitnessTwoSAT ∉ twoSATLanguage := by
   rintro ⟨τ, hτ⟩
@@ -118,6 +134,7 @@ theorem unsatWitnessTwoSAT_not_mem : unsatWitnessTwoSAT ∉ twoSATLanguage := by
   have h2 := (TwoSATClause.satisfies_iff.mp
     (hτ _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)))).elim id id
   exact Bool.noConfusion (h1.symm.trans h2)
+
 /-- Non-vacuity: `twoSATLanguage` is nontrivial (contains both yes- and no-instances). -/
 theorem exists_mem_and_not_mem_twoSATLanguage :
     ∃ Φ₁ Φ₂ : TwoSATInstance, Φ₁ ∈ twoSATLanguage ∧ Φ₂ ∉ twoSATLanguage :=
@@ -129,11 +146,14 @@ theorem exists_mem_and_not_mem_twoSATLanguage :
 the contrapositive arcs `l₁.neg → l₂` and `l₂.neg → l₁`. -/
 def impStep (Φ : TwoSATInstance) (a b : TwoSATLiteral Φ.numVars) : Prop :=
   ∃ c ∈ Φ.clauses, (a = c.1.neg ∧ b = c.2) ∨ (a = c.2.neg ∧ b = c.1)
+
 lemma impStep_def (Φ : TwoSATInstance) (a b : TwoSATLiteral Φ.numVars) :
     impStep Φ a b =
       (∃ c ∈ Φ.clauses, (a = c.1.neg ∧ b = c.2) ∨ (a = c.2.neg ∧ b = c.1)) := rfl
+
 @[simp, grind =] lemma impStep_iff {Φ : TwoSATInstance} {a b : TwoSATLiteral Φ.numVars} :
     impStep Φ a b ↔ ∃ c ∈ Φ.clauses, (a = c.1.neg ∧ b = c.2) ∨ (a = c.2.neg ∧ b = c.1) := Iff.rfl
+
 /-- Decidability of `impStep Φ`. -/
 instance instDecidableRelImpStep (Φ : TwoSATInstance) : DecidableRel (impStep Φ) := fun _ _ ↦
   decidable_of_iff (∃ c ∈ Φ.clauses, (_ = c.1.neg ∧ _ = c.2) ∨ (_ = c.2.neg ∧ _ = c.1))
@@ -142,8 +162,10 @@ instance instDecidableRelImpStep (Φ : TwoSATInstance) : DecidableRel (impStep �
 /-- Reflexive-transitive reachability in the implication graph of `Φ`. -/
 def impReach (Φ : TwoSATInstance) (a b : TwoSATLiteral Φ.numVars) : Prop :=
   Relation.ReflTransGen (impStep Φ) a b
+
 lemma impReach_def (Φ : TwoSATInstance) (a b : TwoSATLiteral Φ.numVars) :
     impReach Φ a b = Relation.ReflTransGen (impStep Φ) a b := rfl
+
 @[simp, grind =] lemma impReach_iff {Φ : TwoSATInstance} {a b : TwoSATLiteral Φ.numVars} :
     impReach Φ a b ↔ Relation.ReflTransGen (impStep Φ) a b := Iff.rfl
 
@@ -153,6 +175,7 @@ theorem impStep.neg_symm {Φ : TwoSATInstance} {a b : TwoSATLiteral Φ.numVars}
   rcases h with ⟨c, hc, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
   · exact ⟨c, hc, Or.inr ⟨rfl, TwoSATLiteral.neg_neg c.1⟩⟩
   · exact ⟨c, hc, Or.inl ⟨rfl, TwoSATLiteral.neg_neg c.2⟩⟩
+
 /-- Skew-symmetry of implication reachability under literal negation. -/
 theorem impReach.neg_symm {Φ : TwoSATInstance} {a b : TwoSATLiteral Φ.numVars}
     (h : impReach Φ a b) : impReach Φ b.neg a.neg := by
@@ -170,6 +193,7 @@ theorem impStep.eval {Φ : TwoSATInstance} {τ : Fin Φ.numVars → Bool}
       (fun h1 ↦ (hbad (ha.symm.trans h1)).elim) id
   · exact (TwoSATClause.satisfies_iff.mp (hτ c hc)).elim
       id (fun h2 ↦ (hbad (ha.symm.trans h2)).elim)
+
 /-- Truth preservation along any path in the implication graph. -/
 theorem impReach.eval {Φ : TwoSATInstance} {τ : Fin Φ.numVars → Bool}
     (hτ : ∀ c ∈ Φ.clauses, c.Satisfies τ) {a b : TwoSATLiteral Φ.numVars}
@@ -276,18 +300,22 @@ def encodeTwoSAT (Φ : TwoSATInstance) : List Bool :=
   encodeUnaryNat Φ.numVars ++ Φ.clauses.flatMap fun c ↦
     encodeUnaryNat c.1.1.1 ++ encodeUnaryNat (cond c.1.2 1 0) ++
     encodeUnaryNat c.2.1.1 ++ encodeUnaryNat (cond c.2.2 1 0)
+
 lemma encodeTwoSAT_def (Φ : TwoSATInstance) :
     encodeTwoSAT Φ = encodeUnaryNat Φ.numVars ++ Φ.clauses.flatMap fun c ↦
       encodeUnaryNat c.1.1.1 ++ encodeUnaryNat (cond c.1.2 1 0) ++
       encodeUnaryNat c.2.1.1 ++ encodeUnaryNat (cond c.2.2 1 0) := rfl
+
 /-- The number of variables of `Φ` is bounded by the bit-length of `encodeTwoSAT Φ`. -/
 theorem le_length_encodeTwoSAT (Φ : TwoSATInstance) :
     Φ.numVars ≤ (encodeTwoSAT Φ).length := by simp [encodeTwoSAT]; omega
 
 private def twoSATClauseRow {n : ℕ} (c : TwoSATClause n) : List ℕ :=
   [c.1.1.1, cond c.1.2 1 0, c.2.1.1, cond c.2.2 1 0]
+
 private def twoSATTokens (Φ : TwoSATInstance) : List ℕ :=
   Φ.numVars :: Φ.clauses.flatMap twoSATClauseRow
+
 private lemma encodeTwoSAT_eq_flatMap_tokens (Φ : TwoSATInstance) :
     encodeTwoSAT Φ = (twoSATTokens Φ).flatMap encodeUnaryNat := by
   rw [encodeTwoSAT_def, twoSATTokens, List.flatMap_cons, List.flatMap_assoc]
@@ -333,8 +361,10 @@ private lemma flatMap_four_getD {α : Type*} (f : α → List ℕ) (hf : ∀ a, 
 private lemma nthUnaryToken_encodeTwoSAT (Φ : TwoSATInstance) (r : ℕ) :
     nthUnaryToken (encodeTwoSAT Φ) r = (twoSATTokens Φ).getD r 0 := by
   rw [encodeTwoSAT_eq_flatMap_tokens, nthUnaryToken_flatMap_encodeUnaryNat]
+
 private lemma decide_cond_one_zero (b : Bool) : decide ((cond b 1 0 : ℕ) = 1) = b := by
   cases b <;> rfl
+
 private lemma clauseToken_eq_map_getD (Φ : TwoSATInstance) (j r : ℕ) (hr : r < 4) :
     nthUnaryToken (encodeTwoSAT Φ) (4 * j + (r + 1)) =
       (Φ.clauses[j]?.map fun c ↦ (twoSATClauseRow c).getD r 0).getD 0 := by
@@ -363,23 +393,30 @@ theorem encodeTwoSAT_injective : Function.Injective encodeTwoSAT := by
 
 private abbrev CIP {α β αΓ βΓ : Type} (ea : α → List αΓ) (eb : β → List βΓ)
     (f : α → β) : Prop := ComputableInPolyTime ea eb f
+
 private abbrev encΦN := encodeProdList encodeTwoSAT unaryUnit
 
 section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] : CIP (encodeProdList ea eb) ea Prod.fst :=
   computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] : CIP (encodeProdList ea eb) eb Prod.snd :=
   computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) : CIP ea eb (fun _ ↦ b) :=
   computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : CIP ea unaryUnit f) (hg : CIP ea unaryUnit g) :
     CIP ea unaryUnit (fun x ↦ f x + g x) := (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : CIP ea unaryUnit f) (hg : CIP ea unaryUnit g) :
     CIP ea unaryUnit (fun x ↦ f x * g x) := (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma peq {f g : α → ℕ} (hf : CIP ea unaryUnit f) (hg : CIP ea unaryUnit g) :
     CIP ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : CIP ea id f)
     (hg : CIP ea unaryUnit g) : CIP ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
@@ -389,11 +426,13 @@ end LocalCombinators
 theorem twoSAT_encode_id :
     ComputableInPolyTime encodeTwoSAT (id : List Bool → List Bool) encodeTwoSAT :=
   (computableInPolyTime_id (id : List Bool → List Bool)).reencode fun _ ↦ rfl
+
 /-- Extracting `Φ.numVars` (in unary) is computable in polynomial time. -/
 theorem computableInPolyTime_numVars_twoSAT :
     ComputableInPolyTime encodeTwoSAT unaryUnit (fun Φ ↦ Φ.numVars) :=
   ((twoSAT_encode_id.prodMk (pconst 0)).comp computableInPolyTime_nthUnaryToken).of_eq
     fun Φ ↦ nthUnaryToken_encodeTwoSAT Φ 0
+
 /-- Extracting `Φ.clauses.length` (in unary) is computable in polynomial time. -/
 theorem computableInPolyTime_numClauses_twoSAT :
     ComputableInPolyTime encodeTwoSAT unaryUnit (fun Φ ↦ Φ.clauses.length) := by
@@ -411,29 +450,40 @@ private lemma computableInPolyTime_clauseToken_twoSAT (off : ℕ) :
 namespace TwoSATInstance
 /-- Variable index of the first literal of clause `j` in `Φ` (`0` if `j` is out of bounds). -/
 def clauseLit1Var (Φ : TwoSATInstance) (j : ℕ) : ℕ := (Φ.clauses[j]?.map fun c ↦ c.1.1.1).getD 0
+
 /-- Polarity bit of the first literal of clause `j` in `Φ` (`false` if `j` is out of bounds). -/
 def clauseLit1Pol (Φ : TwoSATInstance) (j : ℕ) : Bool := (Φ.clauses[j]?.map (·.1.2)).getD false
+
 /-- Variable index of the second literal of clause `j` in `Φ` (`0` if `j` is out of bounds). -/
 def clauseLit2Var (Φ : TwoSATInstance) (j : ℕ) : ℕ := (Φ.clauses[j]?.map fun c ↦ c.2.1.1).getD 0
+
 /-- Polarity bit of the second literal of clause `j` in `Φ` (`false` if `j` is out of bounds). -/
 def clauseLit2Pol (Φ : TwoSATInstance) (j : ℕ) : Bool := (Φ.clauses[j]?.map (·.2.2)).getD false
+
 lemma clauseLit1Var_def (Φ : TwoSATInstance) (j : ℕ) :
     Φ.clauseLit1Var j = (Φ.clauses[j]?.map fun c ↦ c.1.1.val).getD 0 := rfl
+
 lemma clauseLit1Pol_def (Φ : TwoSATInstance) (j : ℕ) :
     Φ.clauseLit1Pol j = (Φ.clauses[j]?.map fun c ↦ c.1.2).getD false := rfl
+
 lemma clauseLit2Var_def (Φ : TwoSATInstance) (j : ℕ) :
     Φ.clauseLit2Var j = (Φ.clauses[j]?.map fun c ↦ c.2.1.val).getD 0 := rfl
+
 lemma clauseLit2Pol_def (Φ : TwoSATInstance) (j : ℕ) :
     Φ.clauseLit2Pol j = (Φ.clauses[j]?.map fun c ↦ c.2.2).getD false := rfl
+
 @[simp, grind =] lemma clauseLit1Var_of_lt {Φ : TwoSATInstance} {j : ℕ}
     (hj : j < Φ.clauses.length) : Φ.clauseLit1Var j = (Φ.clauses[j]'hj).1.1.val := by
   simp [clauseLit1Var, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma clauseLit1Pol_of_lt {Φ : TwoSATInstance} {j : ℕ}
     (hj : j < Φ.clauses.length) : Φ.clauseLit1Pol j = (Φ.clauses[j]'hj).1.2 := by
   simp [clauseLit1Pol, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma clauseLit2Var_of_lt {Φ : TwoSATInstance} {j : ℕ}
     (hj : j < Φ.clauses.length) : Φ.clauseLit2Var j = (Φ.clauses[j]'hj).2.1.val := by
   simp [clauseLit2Var, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma clauseLit2Pol_of_lt {Φ : TwoSATInstance} {j : ℕ}
     (hj : j < Φ.clauses.length) : Φ.clauseLit2Pol j = (Φ.clauses[j]'hj).2.2 := by
   simp [clauseLit2Pol, List.getElem?_eq_getElem hj]
@@ -444,6 +494,7 @@ private lemma poly_twoSATVar (r : ℕ) (hr : r < 4) (f : TwoSATInstance → ℕ 
     CIP encΦN unaryUnit (fun p ↦ f p.1 p.2) :=
   (computableInPolyTime_clauseToken_twoSAT (r + 1)).of_eq fun ⟨Φ, j⟩ ↦ by
     rw [hf, clauseToken_eq_map_getD Φ j r hr]
+
 private lemma poly_twoSATPol (r : ℕ) (hr : r < 4) (f : TwoSATInstance → ℕ → Bool)
     (hf : ∀ Φ j, f Φ j = decide ((Φ.clauses[j]?.map fun c ↦
       (twoSATClauseRow c).getD r 0).getD 0 = 1)) :
@@ -456,6 +507,7 @@ theorem computableInPolyTime_twoSATClauseLit1Var :
     ComputableInPolyTime (encodeProdList encodeTwoSAT unaryUnit) unaryUnit
       (fun p ↦ p.1.clauseLit1Var p.2) :=
   poly_twoSATVar 0 (by omega) TwoSATInstance.clauseLit1Var fun _ _ ↦ rfl
+
 /-- Extracting `TwoSATInstance.clauseLit1Pol` is computable in polynomial time. -/
 theorem computableInPolyTime_twoSATClauseLit1Pol :
     ComputableInPolyTime (encodeProdList encodeTwoSAT unaryUnit) encodeBool
@@ -463,11 +515,13 @@ theorem computableInPolyTime_twoSATClauseLit1Pol :
   poly_twoSATPol 1 (by omega) TwoSATInstance.clauseLit1Pol fun Φ j ↦ by
     rw [TwoSATInstance.clauseLit1Pol_def]
     cases Φ.clauses[j]? <;> [rfl; exact (decide_cond_one_zero _).symm]
+
 /-- Extracting `TwoSATInstance.clauseLit2Var` is computable in polynomial time. -/
 theorem computableInPolyTime_twoSATClauseLit2Var :
     ComputableInPolyTime (encodeProdList encodeTwoSAT unaryUnit) unaryUnit
       (fun p ↦ p.1.clauseLit2Var p.2) :=
   poly_twoSATVar 2 (by omega) TwoSATInstance.clauseLit2Var fun _ _ ↦ rfl
+
 /-- Extracting `TwoSATInstance.clauseLit2Pol` is computable in polynomial time. -/
 theorem computableInPolyTime_twoSATClauseLit2Pol :
     ComputableInPolyTime (encodeProdList encodeTwoSAT unaryUnit) encodeBool
@@ -480,21 +534,28 @@ theorem computableInPolyTime_twoSATClauseLit2Pol :
 
 private def idxToLit (n i : ℕ) (hi : i < 2 * n) : TwoSATLiteral n :=
   (⟨i / 2, by omega⟩, decide (i % 2 = 1))
+
 private def litToIdx {n : ℕ} (l : TwoSATLiteral n) : ℕ := 2 * l.1.1 + if l.2 then 1 else 0
+
 private lemma litToIdx_lt {n : ℕ} (l : TwoSATLiteral n) : litToIdx l < 2 * n := by
   have := l.1.2; cases h : l.2 <;> simp [litToIdx, h]; omega
+
 private lemma litToIdx_neg {n : ℕ} (l : TwoSATLiteral n) :
     litToIdx l.neg = 2 * l.1.1 + if l.2 then 0 else 1 := by
   cases h : l.2 <;> simp [litToIdx, TwoSATLiteral.neg, h]
+
 private lemma litToIdx_eq {n : ℕ} (l : TwoSATLiteral n) :
     litToIdx l = 2 * l.1.1 + if l.2 then 1 else 0 := rfl
+
 private lemma idxToLit_litToIdx {n : ℕ} (l : TwoSATLiteral n) :
     idxToLit n (litToIdx l) (litToIdx_lt l) = l := by
   rcases l with ⟨⟨v, hv⟩, b⟩; cases b
   · exact Prod.ext (Fin.ext (by simp [idxToLit, litToIdx])) (by simp [idxToLit, litToIdx])
   · exact Prod.ext (Fin.ext (by simp [idxToLit, litToIdx]; omega)) (by simp [idxToLit, litToIdx])
+
 private lemma litToIdx_idxToLit {n i : ℕ} (hi : i < 2 * n) : litToIdx (idxToLit n i hi) = i := by
   dsimp only [litToIdx, idxToLit]; by_cases h : i % 2 = 1 <;> simp [h] <;> omega
+
 private lemma idxToLit_var {n v : ℕ} (hv : v < n) (b : Bool)
     (hb : 2 * v + cond b 1 0 < 2 * n) :
     idxToLit n (2 * v + cond b 1 0) hb = (⟨v, hv⟩, b) := by
@@ -505,8 +566,10 @@ private lemma idxToLit_var {n v : ℕ} (hv : v < n) (b : Bool)
       (by simp [idxToLit, show (2 * v + 1) % 2 = 1 by omega])
 
 private def flipIdx (i : ℕ) : ℕ := if i % 2 = 0 then i + 1 else i - 1
+
 private lemma flipIdx_lt {n i : ℕ} (hi : i < 2 * n) : flipIdx i < 2 * n := by
   dsimp only [flipIdx]; split_ifs <;> omega
+
 private lemma idxToLit_flipIdx {n i : ℕ} (hi : i < 2 * n) :
     idxToLit n (flipIdx i) (flipIdx_lt hi) = (idxToLit n i hi).neg := by
   dsimp only [idxToLit, flipIdx, TwoSATLiteral.neg]; split_ifs with h
@@ -514,6 +577,7 @@ private lemma idxToLit_flipIdx {n i : ℕ} (hi : i < 2 * n) :
       (by simp [show (i + 1) % 2 = 1 by omega, show i % 2 ≠ 1 by omega])
   · exact Prod.ext (Fin.ext (by simp; omega))
       (by simp [show i % 2 = 1 by omega, show (i - 1) % 2 = 0 by omega])
+
 private lemma flipIdx_flipIdx (i : ℕ) : flipIdx (flipIdx i) = i := by
   dsimp only [flipIdx]; split_ifs with h1 h2 <;> omega
 
@@ -528,11 +592,13 @@ private lemma getElem?_flatMap_const {α β : Type*} {f : α → List β} {m : �
     rw [List.flatMap_cons, List.getElem?_append_right (by rw [hf]; nlinarith),
       show (k + 1) * m + j - (f a).length = k * m + j by rw [hf, Nat.add_one_mul]; omega]
     exact getElem?_flatMap_const hf as k j hj
+
 private lemma getD_matrix {m a b : ℕ} (f : ℕ → ℕ → Bool) (ha : a < m) (hb : b < m) :
     ((List.range m).flatMap fun i ↦ (List.range m).map fun j ↦ f i j).getD (a * m + b) false =
       f a b := by
   rw [List.getD_eq_getElem?_getD,
     getElem?_flatMap_const (m := m) (fun _ ↦ by simp) (List.range m) a b hb]; simp [ha, hb]
+
 private lemma length_matrix (m : ℕ) (f : ℕ → ℕ → Bool) :
     ((List.range m).flatMap fun i ↦ (List.range m).map fun j ↦ f i j).length = m * m := by
   simp [List.length_flatMap, List.map_const', List.sum_replicate, smul_eq_mul]
@@ -576,14 +642,17 @@ private lemma impEdgeBool_eq_true_iff (Φ : TwoSATInstance) {a b : ℕ} (ha : a 
 def twoSATReachInit (Φ : TwoSATInstance) : List Bool :=
   (List.range (2 * Φ.numVars)).flatMap fun a ↦
     (List.range (2 * Φ.numVars)).map fun b ↦ decide (a = b) || twoSATImpEdgeBool Φ a b
+
 /-- Single Boolean matrix-squaring step for `reachMatrix`. -/
 def twoSATReachStep (p : (TwoSATInstance × ℕ) × List Bool) : List Bool :=
   let n2 := 2 * p.1.1.numVars; let M := p.2
   (List.range n2).flatMap fun a ↦ (List.range n2).map fun b ↦
     (List.range n2).any fun k ↦ M.getD (a * n2 + k) false && M.getD (k * n2 + b) false
+
 /-- Row-major `(2 * Φ.numVars) × (2 * Φ.numVars)` Boolean reachability matrix of `Φ`. -/
 def reachMatrix (Φ : TwoSATInstance) : List Bool :=
   iterUnary twoSATReachStep twoSATReachInit Φ Φ.numVars
+
 lemma reachMatrix_def (Φ : TwoSATInstance) :
     reachMatrix Φ = iterUnary twoSATReachStep twoSATReachInit Φ Φ.numVars := rfl
 
@@ -629,6 +698,7 @@ private lemma getD_reachMatrix_eq_true_iff (Φ : TwoSATInstance) {a b : ℕ}
   exact Relation.savitchReach_iff_reflTransGen_of_card_le (by
     simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
     rw [Nat.mul_comm]; exact h2n Φ.numVars) _ _
+
 private lemma reachVar_iff (Φ : TwoSATInstance) {v : ℕ} (hv : v < Φ.numVars) (b : Bool) :
     (reachMatrix Φ).getD ((2 * v + if b then 1 else 0) * (2 * Φ.numVars) +
       (2 * v + if b then 0 else 1)) false = true ↔
@@ -647,6 +717,7 @@ def decTwoSAT (Φ : TwoSATInstance) : Bool :=
   let M := reachMatrix Φ; let n2 := 2 * Φ.numVars
   (List.range Φ.numVars).all fun v ↦
     !(M.getD ((2 * v + 1) * n2 + 2 * v) false && M.getD (2 * v * n2 + (2 * v + 1)) false)
+
 lemma decTwoSAT_def (Φ : TwoSATInstance) : decTwoSAT Φ = (let M := reachMatrix Φ
     let n2 := 2 * Φ.numVars; (List.range Φ.numVars).all fun v ↦
       !(M.getD ((2 * v + 1) * n2 + 2 * v) false && M.getD (2 * v * n2 + (2 * v + 1)) false)) := rfl
@@ -668,23 +739,36 @@ theorem decTwoSAT_eq_true_iff (Φ : TwoSATInstance) :
     · exact Or.inl (Bool.eq_false_iff.mpr h1)
 
 private abbrev TS0 := (TwoSATInstance × ℕ) × List Bool
+
 private abbrev TS1 := TS0 × ℕ
+
 private abbrev TS2 := TS1 × ℕ
+
 private abbrev TS3 := TS2 × ℕ
+
 private def tsEnc0 := encodeProdList encΦN (id : List Bool → List Bool)
+
 private def tsEnc1 := encodeProdList tsEnc0 unaryUnit
+
 private def tsEnc2 := encodeProdList tsEnc1 unaryUnit
+
 private def tsEnc3 := encodeProdList tsEnc2 unaryUnit
+
 private lemma poly_twoNumVars : CIP encodeTwoSAT unaryUnit (fun Φ ↦ 2 * Φ.numVars) :=
   pmul (pconst 2) computableInPolyTime_numVars_twoSAT
+
 private lemma poly_ts0_n2 : CIP tsEnc0 unaryUnit (fun p : TS0 ↦ 2 * p.1.1.numVars) :=
   (pfst.comp pfst).comp poly_twoNumVars
+
 private lemma poly_ts1_n2 : CIP tsEnc1 unaryUnit (fun q : TS1 ↦ 2 * q.1.1.1.numVars) :=
   pfst.comp poly_ts0_n2
+
 private lemma poly_ts2_n2 : CIP tsEnc2 unaryUnit (fun q : TS2 ↦ 2 * q.1.1.1.1.numVars) :=
   pfst.comp poly_ts1_n2
+
 private lemma poly_ts3_n2 : CIP tsEnc3 unaryUnit (fun q : TS3 ↦ 2 * q.1.1.1.1.1.numVars) :=
   pfst.comp poly_ts2_n2
+
 private lemma length_le_four_sq (Φ : TwoSATInstance) (L : List Bool)
     (hL : L.length = (2 * Φ.numVars) * (2 * Φ.numVars)) :
     L.length ≤ (Polynomial.C 4 * Polynomial.X ^ 2).eval (encodeTwoSAT Φ).length := by
@@ -738,9 +822,11 @@ theorem computableInPolyTime_decTwoSAT :
   exact computableInPolyTime_numVars_twoSAT.forall_lt
     ((pgetD hM (padd (pmul (padd hv2 (pconst 1)) hn2) hv2)).and
       (pgetD hM (padd (pmul hv2 hn2) (padd hv2 (pconst 1))))).not
+
 /-- **2-SAT is in P**: `twoSATLanguage` belongs to `InP encodeTwoSAT`. -/
 theorem twoSATLanguage_inP : InP encodeTwoSAT twoSATLanguage :=
   inP_iff.mpr ⟨decTwoSAT, fun Φ ↦ (decTwoSAT_eq_true_iff Φ).symm, computableInPolyTime_decTwoSAT⟩
+
 /-- `twoSATLanguage` belongs to `InNP encodeTwoSAT`. -/
 theorem twoSATLanguage_inNP : InNP encodeTwoSAT twoSATLanguage := twoSATLanguage_inP.inNP
 
@@ -753,17 +839,21 @@ def twoSATSolveStep (p : (TwoSATInstance × ℕ) × List Bool) : List Bool :=
     if t || f then M.getD (a * n2 + b) false
     else M.getD (a * n2 + b) false ||
       (M.getD (a * n2 + 2 * k) false && M.getD ((2 * k + 1) * n2 + b) false)
+
 /-- Iteratively completed implication reachability matrix for `solveTwoSAT`. -/
 def twoSATSolveMatrix (Φ : TwoSATInstance) : List Bool :=
   iterUnary twoSATSolveStep reachMatrix Φ Φ.numVars
+
 /-- Constructive deterministic polynomial-time 2-SAT solver returning a `List Bool` truth
 assignment of length `Φ.numVars`. -/
 def solveTwoSAT (Φ : TwoSATInstance) : List Bool :=
   let M := twoSATSolveMatrix Φ; let n2 := 2 * Φ.numVars
   (List.range Φ.numVars).map fun v ↦ M.getD (2 * v * n2 + (2 * v + 1)) false
+
 lemma solveTwoSAT_def (Φ : TwoSATInstance) : solveTwoSAT Φ = (let M := twoSATSolveMatrix Φ
     let n2 := 2 * Φ.numVars
     (List.range Φ.numVars).map fun v ↦ M.getD (2 * v * n2 + (2 * v + 1)) false) := rfl
+
 /-- The assignment list produced by `solveTwoSAT Φ` always has length `Φ.numVars`. -/
 @[simp, grind =] theorem length_solveTwoSAT (Φ : TwoSATInstance) :
     (solveTwoSAT Φ).length = Φ.numVars := by rw [solveTwoSAT_def]; simp

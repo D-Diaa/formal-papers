@@ -50,12 +50,16 @@ variable {ι : Type v}
 /-- The finite set of half-edges `(e, i)` of `G` attached to a vertex `v : G.Vertex`. -/
 def halfEdgesAt (G : DualGraph.{u, v} ι) (v : G.Vertex) : Finset (G.Edge × Fin 2) :=
   Finset.univ.filter fun h ↦ G.endpoint h.1 h.2 = v
+
 lemma halfEdgesAt_def (G : DualGraph.{u, v} ι) (v : G.Vertex) :
     G.halfEdgesAt v = Finset.univ.filter (fun h ↦ G.endpoint h.1 h.2 = v) := rfl
+
 @[simp, grind =] theorem mem_halfEdgesAt_iff {G : DualGraph.{u, v} ι} {v : G.Vertex}
     {h : G.Edge × Fin 2} : h ∈ G.halfEdgesAt v ↔ G.endpoint h.1 h.2 = v := by simp [halfEdgesAt_def]
+
 @[simp, grind =] theorem card_halfEdgesAt (G : DualGraph.{u, v} ι) (v : G.Vertex) :
     (G.halfEdgesAt v).card = G.valence v := by rw [halfEdgesAt_def, valence_def]
+
 /-- An **enhanced level graph** on `G` with marking orders `ord : ι → ℤ`. -/
 structure EnhancedLevelGraph [Fintype ι] (G : DualGraph.{u, v} ι) (ord : ι → ℤ) where
   /-- Number `L` of level passages strictly below the top level `0`. -/
@@ -85,116 +89,151 @@ namespace EnhancedLevelGraph
 variable [Fintype ι] {G : DualGraph.{u, v} ι} {ord : ι → ℤ}
 /-- The nonpositive integer **level** `ℓ(v) = -depth(v) ∈ {-L, ..., 0}` of a vertex `v`. -/
 def level (Γ : EnhancedLevelGraph G ord) (v : G.Vertex) : ℤ := -(Γ.depth v : ℤ)
+
 lemma level_def (Γ : EnhancedLevelGraph G ord) (v : G.Vertex) : Γ.level v = -(Γ.depth v : ℤ) := rfl
+
 /-- Every vertex level `Γ.level v` lies in the integer interval `[-(Γ.numPassages : ℤ), 0]`. -/
 theorem level_mem_range (Γ : EnhancedLevelGraph G ord) (v : G.Vertex) :
     -(Γ.numPassages : ℤ) ≤ Γ.level v ∧ Γ.level v ≤ 0 := by
   have := Nat.le_of_lt_succ (Γ.depth v).2; rw [level_def]; omega
+
 /-- Surjectivity of `Γ.level` onto the integer interval `[-(Γ.numPassages : ℤ), 0]`. -/
 theorem surjective_level (Γ : EnhancedLevelGraph G ord) {z : ℤ} (hlo : -(Γ.numPassages : ℤ) ≤ z)
     (hhi : z ≤ 0) : ∃ v : G.Vertex, Γ.level v = z := by
   obtain ⟨v, hv⟩ := Γ.surjective_depth ⟨(-z).toNat, by omega⟩
   exact ⟨v, by rw [level_def, hv]; change -(((-z).toNat : ℕ) : ℤ) = z; omega⟩
+
 /-- An edge `e` is **vertical** if its two endpoints lie at distinct depths. -/
 def IsVerticalEdge (Γ : EnhancedLevelGraph G ord) (e : G.Edge) : Prop :=
   Γ.depth (G.endpoint e 0) ≠ Γ.depth (G.endpoint e 1)
+
 lemma isVerticalEdge_def (Γ : EnhancedLevelGraph G ord) (e : G.Edge) :
     Γ.IsVerticalEdge e = (Γ.depth (G.endpoint e 0) ≠ Γ.depth (G.endpoint e 1)) := rfl
+
 @[simp, grind =] theorem isVerticalEdge_iff {Γ : EnhancedLevelGraph G ord} {e : G.Edge} :
     Γ.IsVerticalEdge e ↔ Γ.depth (G.endpoint e 0) ≠ Γ.depth (G.endpoint e 1) := Iff.rfl
+
 /-- Decidability of `Γ.IsVerticalEdge`. -/
 instance instDecidablePredIsVerticalEdge (Γ : EnhancedLevelGraph G ord) :
     DecidablePred Γ.IsVerticalEdge := fun _ ↦ inferInstanceAs (Decidable (_ ≠ _))
+
 /-- An edge `e` is **horizontal** if its two endpoints lie at the same depth. -/
 def IsHorizontalEdge (Γ : EnhancedLevelGraph G ord) (e : G.Edge) : Prop :=
   Γ.depth (G.endpoint e 0) = Γ.depth (G.endpoint e 1)
+
 lemma isHorizontalEdge_def (Γ : EnhancedLevelGraph G ord) (e : G.Edge) :
     Γ.IsHorizontalEdge e = (Γ.depth (G.endpoint e 0) = Γ.depth (G.endpoint e 1)) := rfl
+
 @[simp, grind =] theorem isHorizontalEdge_iff {Γ : EnhancedLevelGraph G ord} {e : G.Edge} :
     Γ.IsHorizontalEdge e ↔ Γ.depth (G.endpoint e 0) = Γ.depth (G.endpoint e 1) := Iff.rfl
+
 /-- Decidability of `Γ.IsHorizontalEdge`. -/
 instance instDecidablePredIsHorizontalEdge (Γ : EnhancedLevelGraph G ord) :
     DecidablePred Γ.IsHorizontalEdge := fun _ ↦ inferInstanceAs (Decidable (_ = _))
+
 /-- An edge is non-vertical if and only if it is horizontal. -/
 theorem not_isVerticalEdge_iff_isHorizontalEdge {Γ : EnhancedLevelGraph G ord}
     {e : G.Edge} : ¬ Γ.IsVerticalEdge e ↔ Γ.IsHorizontalEdge e := not_not
+
 /-- An edge is vertical if and only if its enhancement is at least `1`. -/
 theorem isVerticalEdge_iff_one_le_enhancement {Γ : EnhancedLevelGraph G ord} {e : G.Edge} :
     Γ.IsVerticalEdge e ↔ 1 ≤ Γ.enhancement e :=
   ⟨Γ.enhancement_pos_of_ne e, fun _ hEq ↦ by have := Γ.enhancement_eq_zero_of_eq e hEq; omega⟩
+
 /-- An edge is horizontal if and only if its enhancement equals `0`. -/
 theorem isHorizontalEdge_iff_enhancement_eq_zero {Γ : EnhancedLevelGraph G ord} {e : G.Edge} :
     Γ.IsHorizontalEdge e ↔ Γ.enhancement e = 0 :=
   ⟨Γ.enhancement_eq_zero_of_eq e, fun _ ↦ by_contra fun hne ↦ by
     have := Γ.enhancement_pos_of_ne e hne; omega⟩
+
 /-- Every loop edge of `G` is horizontal in `Γ`. -/
 theorem isHorizontalEdge_of_isLoop {Γ : EnhancedLevelGraph G ord} {e : G.Edge}
     (hloop : G.IsLoop e) : Γ.IsHorizontalEdge e := by rw [isHorizontalEdge_iff, isLoop_iff.mp hloop]
+
 /-- An enhanced level graph is **purely vertical** if every edge is vertical. -/
 def IsPurelyVertical (Γ : EnhancedLevelGraph G ord) : Prop := ∀ e : G.Edge, Γ.IsVerticalEdge e
+
 lemma isPurelyVertical_def (Γ : EnhancedLevelGraph G ord) :
     Γ.IsPurelyVertical = ∀ e : G.Edge, Γ.IsVerticalEdge e := rfl
+
 /-- The finite set of vertical edges of `Γ`. -/
 def verticalEdgeFinset (Γ : EnhancedLevelGraph G ord) : Finset G.Edge :=
   Finset.univ.filter Γ.IsVerticalEdge
+
 lemma verticalEdgeFinset_def (Γ : EnhancedLevelGraph G ord) :
     Γ.verticalEdgeFinset = Finset.univ.filter Γ.IsVerticalEdge := rfl
+
 @[simp, grind =] theorem mem_verticalEdgeFinset_iff {Γ : EnhancedLevelGraph G ord} {e : G.Edge} :
     e ∈ Γ.verticalEdgeFinset ↔ Γ.IsVerticalEdge e := by simp [verticalEdgeFinset_def]
+
 /-- The finite set of horizontal edges of `Γ`. -/
 def horizontalEdgeFinset (Γ : EnhancedLevelGraph G ord) : Finset G.Edge :=
   Finset.univ.filter Γ.IsHorizontalEdge
+
 lemma horizontalEdgeFinset_def (Γ : EnhancedLevelGraph G ord) :
     Γ.horizontalEdgeFinset = Finset.univ.filter Γ.IsHorizontalEdge := rfl
+
 @[simp, grind =] theorem mem_horizontalEdgeFinset_iff {Γ : EnhancedLevelGraph G ord} {e : G.Edge} :
     e ∈ Γ.horizontalEdgeFinset ↔ Γ.IsHorizontalEdge e := by simp [horizontalEdgeFinset_def]
+
 /-- The vertical and horizontal edge sets of `Γ` are disjoint. -/
 theorem disjoint_verticalEdgeFinset_horizontalEdgeFinset (Γ : EnhancedLevelGraph G ord) :
     Disjoint Γ.verticalEdgeFinset Γ.horizontalEdgeFinset :=
   Finset.disjoint_left.mpr fun _ hv hh ↦
     (mem_verticalEdgeFinset_iff.mp hv) (mem_horizontalEdgeFinset_iff.mp hh)
+
 @[simp] theorem verticalEdgeFinset_union_horizontalEdgeFinset (Γ : EnhancedLevelGraph G ord) :
     Γ.verticalEdgeFinset ∪ Γ.horizontalEdgeFinset = Finset.univ := by
   ext e; simp only [mem_union, mem_verticalEdgeFinset_iff, mem_horizontalEdgeFinset_iff, mem_univ,
     iff_true, isVerticalEdge_iff, isHorizontalEdge_iff]; exact ne_or_eq _ _
+
 /-- The vertical and horizontal edge counts sum to `Fintype.card G.Edge`. -/
 theorem card_verticalEdgeFinset_add_card_horizontalEdgeFinset (Γ : EnhancedLevelGraph G ord) :
     Γ.verticalEdgeFinset.card + Γ.horizontalEdgeFinset.card = Fintype.card G.Edge := by
   rw [← Finset.card_union_of_disjoint Γ.disjoint_verticalEdgeFinset_horizontalEdgeFinset,
     Γ.verticalEdgeFinset_union_horizontalEdgeFinset, Finset.card_univ]
+
 /-- The boundary stratum **codimension** of `Γ`: `numPassages + card horizontalEdgeFinset`. -/
 def codimension (Γ : EnhancedLevelGraph G ord) : ℕ := Γ.numPassages + Γ.horizontalEdgeFinset.card
+
 lemma codimension_def (Γ : EnhancedLevelGraph G ord) :
     Γ.codimension = Γ.numPassages + Γ.horizontalEdgeFinset.card := rfl
+
 /-- Differential order at `h = (e, i)`: `κ_e - 1` down, `-(κ_e + 1)` up, `-1` horizontal. -/
 def halfEdgeOrder (Γ : EnhancedLevelGraph G ord) (h : G.Edge × Fin 2) : ℤ :=
   if Γ.depth (G.endpoint h.1 h.2) < Γ.depth (G.endpoint h.1 h.2.rev) then
     (Γ.enhancement h.1 : ℤ) - 1
   else if Γ.depth (G.endpoint h.1 h.2.rev) < Γ.depth (G.endpoint h.1 h.2) then
     -((Γ.enhancement h.1 : ℤ) + 1) else -1
+
 lemma halfEdgeOrder_def (Γ : EnhancedLevelGraph G ord) (h : G.Edge × Fin 2) :
     Γ.halfEdgeOrder h =
       if Γ.depth (G.endpoint h.1 h.2) < Γ.depth (G.endpoint h.1 h.2.rev) then
         (Γ.enhancement h.1 : ℤ) - 1
       else if Γ.depth (G.endpoint h.1 h.2.rev) < Γ.depth (G.endpoint h.1 h.2) then
         -((Γ.enhancement h.1 : ℤ) + 1) else -1 := rfl
+
 /-- On a downward-pointing half-edge `(e, i)`, `halfEdgeOrder` equals `κ_e - 1`. -/
 theorem halfEdgeOrder_of_lt {Γ : EnhancedLevelGraph G ord} {e : G.Edge} {i : Fin 2}
     (hlt : Γ.depth (G.endpoint e i) < Γ.depth (G.endpoint e i.rev)) :
     Γ.halfEdgeOrder (e, i) = (Γ.enhancement e : ℤ) - 1 := by simp [halfEdgeOrder_def, hlt]
+
 /-- On an upward-pointing half-edge `(e, i)`, `halfEdgeOrder` equals `-(κ_e + 1)`. -/
 theorem halfEdgeOrder_of_gt {Γ : EnhancedLevelGraph G ord} {e : G.Edge} {i : Fin 2}
     (hgt : Γ.depth (G.endpoint e i.rev) < Γ.depth (G.endpoint e i)) :
     Γ.halfEdgeOrder (e, i) = -((Γ.enhancement e : ℤ) + 1) := by
   simp [halfEdgeOrder_def, not_lt_of_gt hgt, hgt]
+
 /-- On a horizontal half-edge `(e, i)`, `halfEdgeOrder` equals `-1`. -/
 theorem halfEdgeOrder_of_eq {Γ : EnhancedLevelGraph G ord} {e : G.Edge} {i : Fin 2}
     (heq : Γ.depth (G.endpoint e i) = Γ.depth (G.endpoint e i.rev)) :
     Γ.halfEdgeOrder (e, i) = -1 := by simp [halfEdgeOrder_def, heq]
+
 /-- Vertex canonical balance rewritten in terms of `halfEdgeOrder`. -/
 theorem vertexCanonicalBalance_eq (Γ : EnhancedLevelGraph G ord) (v : G.Vertex) :
     2 * (G.genus v : ℤ) - 2 = (∑ a ∈ Finset.univ.filter (G.marking · = v), ord a) +
       ∑ h ∈ G.halfEdgesAt v, Γ.halfEdgeOrder h := Γ.vertexCanonicalBalance v
+
 /-- The two half-edge orders along any edge `e` sum to `-2`. -/
 @[simp, grind =] theorem halfEdgeOrder_add_rev (Γ : EnhancedLevelGraph G ord) (e : G.Edge)
     (i : Fin 2) : Γ.halfEdgeOrder (e, i) + Γ.halfEdgeOrder (e, i.rev) = -2 := by
@@ -202,6 +241,7 @@ theorem vertexCanonicalBalance_eq (Γ : EnhancedLevelGraph G ord) (v : G.Vertex)
   · rw [Γ.halfEdgeOrder_of_lt h, Γ.halfEdgeOrder_of_gt (by simpa using h)]; ring
   · rw [Γ.halfEdgeOrder_of_eq h, Γ.halfEdgeOrder_of_eq (by simpa using h.symm)]; ring
   · rw [Γ.halfEdgeOrder_of_gt h, Γ.halfEdgeOrder_of_lt (by simpa using h)]; ring
+
 /-- **Global order-genus theorem**: `∑ a : ι, ord a = 2 * (G.arithmeticGenus : ℤ) - 2`. -/
 theorem sum_ord_eq_two_mul_arithmeticGenus_sub_two (Γ : EnhancedLevelGraph G ord) :
     ∑ a : ι, ord a = 2 * (G.arithmeticGenus : ℤ) - 2 := by
@@ -225,6 +265,7 @@ theorem sum_ord_eq_two_mul_arithmeticGenus_sub_two (Γ : EnhancedLevelGraph G or
     by exact_mod_cast G.arithmeticGenus_add_card_vertex
   rw [hmark, hhalf, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
     Finset.card_univ, nsmul_eq_mul] at hsum; linarith
+
 /-- Transport an enhanced level graph `Γ` along a dual-graph isomorphism `f : G.Iso H`. -/
 def transportIso (Γ : EnhancedLevelGraph G ord) {H : DualGraph.{u', v} ι} (f : G.Iso H) :
     EnhancedLevelGraph H ord where
@@ -261,29 +302,36 @@ def transportIso (Γ : EnhancedLevelGraph G ord) {H : DualGraph.{u', v} ι} (f :
           f.vertexEquiv.injective.eq_iff, halfEdgeOrder_def, add_comm]
     rw [show H.genus w = G.genus v from by simpa [v] using f.genus_vertexEquiv v, hmark, hhalf]
     exact Γ.vertexCanonicalBalance_eq v
+
 @[simp, grind =] theorem transportIso_numPassages (Γ : EnhancedLevelGraph G ord)
     {H : DualGraph.{u', v} ι} (f : G.Iso H) : (Γ.transportIso f).numPassages = Γ.numPassages := rfl
+
 @[simp, grind =] theorem transportIso_depth (Γ : EnhancedLevelGraph G ord)
     {H : DualGraph.{u', v} ι} (f : G.Iso H) (v : G.Vertex) :
     (Γ.transportIso f).depth (f.vertexEquiv v) = Γ.depth v := by simp [transportIso]
+
 @[simp, grind =] theorem transportIso_level (Γ : EnhancedLevelGraph G ord)
     {H : DualGraph.{u', v} ι} (f : G.Iso H) (v : G.Vertex) :
     (Γ.transportIso f).level (f.vertexEquiv v) = Γ.level v := by simp [level_def]
+
 @[simp, grind =] theorem transportIso_enhancement (Γ : EnhancedLevelGraph G ord)
     {H : DualGraph.{u', v} ι} (f : G.Iso H) (e : G.Edge) :
     (Γ.transportIso f).enhancement (f.edgeEquiv e) = Γ.enhancement e := by simp [transportIso]
+
 /-- Transport along a dual-graph isomorphism preserves `IsVerticalEdge`. -/
 theorem transportIso_isVerticalEdge_iff (Γ : EnhancedLevelGraph G ord)
     {H : DualGraph.{u', v} ι} (f : G.Iso H) (e : G.Edge) :
     (Γ.transportIso f).IsVerticalEdge (f.edgeEquiv e) ↔ Γ.IsVerticalEdge e := by
   rw [isVerticalEdge_iff_one_le_enhancement, isVerticalEdge_iff_one_le_enhancement,
     transportIso_enhancement]
+
 /-- Transport along a dual-graph isomorphism preserves `IsHorizontalEdge`. -/
 theorem transportIso_isHorizontalEdge_iff (Γ : EnhancedLevelGraph G ord)
     {H : DualGraph.{u', v} ι} (f : G.Iso H) (e : G.Edge) :
     (Γ.transportIso f).IsHorizontalEdge (f.edgeEquiv e) ↔ Γ.IsHorizontalEdge e := by
   rw [isHorizontalEdge_iff_enhancement_eq_zero, isHorizontalEdge_iff_enhancement_eq_zero,
     transportIso_enhancement]
+
 @[simp, grind =] theorem transportIso_codimension (Γ : EnhancedLevelGraph G ord)
     {H : DualGraph.{u', v} ι} (f : G.Iso H) : (Γ.transportIso f).codimension = Γ.codimension := by
   rw [codimension_def, codimension_def, transportIso_numPassages]; congr 1
@@ -317,6 +365,7 @@ variable {ι : Type v} [Fintype ι] {G : DualGraph.{u, v} ι} {ord : ι → ℤ}
   /-- Vertical top-branch vanishing: the upper half-edge of a vertical edge has residue `0`. -/
   vertical_upper_zero (e : G.Edge) (i : Fin 2) :
     Γ.depth (G.endpoint e i) < Γ.depth (G.endpoint e i.rev) → halfEdgeRes (e, i) = 0
+
 /-- A closed union `(Y, S)` of components strictly above depth `k` avoiding external poles. -/
 def EnhancedLevelGraph.IsClosedUpperCut (Γ : EnhancedLevelGraph G ord) (ℛ : Finset (Finset ι))
     (k : Fin (Γ.numPassages + 1)) (Y : Finset G.Vertex) (S : Finset (Finset ι)) : Prop :=
@@ -325,6 +374,7 @@ def EnhancedLevelGraph.IsClosedUpperCut (Γ : EnhancedLevelGraph G ord) (ℛ : F
     (G.endpoint e 0 ∈ Y ↔ G.endpoint e 1 ∈ Y)) ∧
   (∀ R ∈ ℛ, ∀ a ∈ R, Γ.depth (G.marking a) < k → (R ∈ S ↔ G.marking a ∈ Y)) ∧
   (∀ a : ι, ord a < 0 → G.marking a ∈ Y → ∃ R ∈ S, a ∈ R)
+
 /-- The **$\mathfrak{R}$-global residue condition ($\mathfrak{R}$-GRC)** across all depths `k`. -/
 def TwistedResidue.SatisfiesGRC {Γ : EnhancedLevelGraph G ord} {M : Type w} [AddCommGroup M]
     (ρ : TwistedResidue Γ M) (ℛ : Finset (Finset ι)) : Prop :=
@@ -333,6 +383,7 @@ def TwistedResidue.SatisfiesGRC {Γ : EnhancedLevelGraph G ord} {M : Type w} [Ad
     (∑ h ∈ Finset.univ.filter (fun h : G.Edge × Fin 2 ↦
         Γ.depth (G.endpoint h.1 h.2) = k ∧ G.endpoint h.1 h.2.rev ∈ Y), ρ.halfEdgeRes h) +
       (∑ R ∈ S, ∑ a ∈ R.filter (fun a : ι ↦ Γ.depth (G.marking a) = k), ρ.legRes a) = 0
+
 /-- On a single-level graph (`numPassages = 0`), `SatisfiesGRC ℛ` forces `∑ a ∈ R, legRes a = 0`. -/
 theorem TwistedResidue.SatisfiesGRC.sum_legRes_eq_zero_of_numPassages_eq_zero
     {Γ : EnhancedLevelGraph G ord} {M : Type w} [AddCommGroup M] {ρ : TwistedResidue Γ M}
@@ -345,6 +396,7 @@ theorem TwistedResidue.SatisfiesGRC.sum_legRes_eq_zero_of_numPassages_eq_zero
     ⟨fun _ h ↦ (Finset.notMem_empty _ h).elim, Finset.singleton_subset_iff.mpr hR,
      fun _ h0 _ ↦ absurd h0 (Nat.not_lt_zero _), fun _ _ _ _ ha ↦ absurd ha (Nat.not_lt_zero _),
      fun _ _ h ↦ (Finset.notMem_empty _ h).elim⟩
+
 /-- **Single-level residuelessness**: singleton pole parts `{a} ∈ ℛ` force `ρ.legRes a = 0`. -/
 theorem TwistedResidue.SatisfiesGRC.legRes_eq_zero_of_numPassages_eq_zero
     {Γ : EnhancedLevelGraph G ord} {M : Type w} [AddCommGroup M] {ρ : TwistedResidue Γ M}
@@ -353,6 +405,7 @@ theorem TwistedResidue.SatisfiesGRC.legRes_eq_zero_of_numPassages_eq_zero
   if ha : ord a < 0 then
     by simpa using hGRC.sum_legRes_eq_zero_of_numPassages_eq_zero hL (hsing a ha)
   else ρ.legRes_eq_zero_of_nonneg a (not_lt.mp ha)
+
 /-- Unmarked genus-`1` valence-`1` top tails have `κ_e = 1` and bottom order `-2`. -/
 theorem EnhancedLevelGraph.unmarkedTopEllipticTail_enhancement_and_order
     {Γ : EnhancedLevelGraph G ord} {v : G.Vertex} {e : G.Edge} {i : Fin 2}
@@ -368,6 +421,7 @@ theorem EnhancedLevelGraph.unmarkedTopEllipticTail_enhancement_and_order
     Finset.sum_singleton, Γ.halfEdgeOrder_of_lt (he.symm ▸ hdown)] at hbal
   have henh : Γ.enhancement e = 1 := by omega
   exact ⟨henh, by rw [Γ.halfEdgeOrder_of_gt (by simpa [he] using hdown), henh]; norm_num⟩
+
 /-- **Elliptic-tail global residue vanishing** on the descending lower branch at depth `k`. -/
 theorem TwistedResidue.SatisfiesGRC.halfEdgeRes_eq_zero_of_unmarkedTopTail
     {Γ : EnhancedLevelGraph G ord} {M : Type w} [AddCommGroup M] {ρ : TwistedResidue Γ M}
@@ -403,10 +457,12 @@ namespace EnhancedLevelGraph
 def IsCollapsedEdge (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1)) (e : G.Edge) : Prop :=
   Γ.IsVerticalEdge e ∧ φ (Γ.depth (G.endpoint e 0)) = φ (Γ.depth (G.endpoint e 1))
+
 /-- Decidability of `Γ.IsCollapsedEdge φ`. -/
 instance instDecidablePredIsCollapsedEdge (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1)) : DecidablePred (Γ.IsCollapsedEdge φ) :=
   fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
+
 private lemma consolidate_ite_eq (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     {φ : Fin (Γ.numPassages + 1) → Fin (L' + 1)} (hmono : Monotone φ)
     {e : G.Edge} (hnc : ¬ Γ.IsCollapsedEdge φ e) (i : Fin 2) :
@@ -421,6 +477,7 @@ private lemma consolidate_ite_eq (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
         fin_cases j; exacts [⟨ne_of_lt h, heq⟩, ⟨ne_of_gt h, heq.symm⟩])⟩
   have h1 := hlt i; have h2 := hlt i.rev; rw [Fin.rev_rev] at h2
   simp only [halfEdgeOrder_def, h1, h2]
+
 /-- **Monotone level consolidation on `G`** when `φ` collapses no vertical edge. -/
 def consolidate (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1)) (hmono : Monotone φ)
@@ -436,6 +493,7 @@ def consolidate (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     rw [Γ.vertexCanonicalBalance_eq v]
     exact congrArg _ (Finset.sum_congr rfl fun h _ ↦
       (consolidate_ite_eq Γ hmono (hnc h.1) h.2).symm)
+
 /-- `consolidate` preserves `halfEdgeOrder` at every half-edge `h`. -/
 @[simp, grind =] theorem consolidate_halfEdgeOrder (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1)) (hmono : Monotone φ)
@@ -443,11 +501,13 @@ def consolidate (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (h : G.Edge × Fin 2) :
     (Γ.consolidate φ hmono hsurj hnc).halfEdgeOrder h = Γ.halfEdgeOrder h :=
   consolidate_ite_eq Γ hmono (hnc h.1) h.2
+
 /-- Symmetric adjacency relation generated by vertical edges collapsed by `φ`. -/
 def CollapsedStep (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1)) (v w : G.Vertex) : Prop :=
   ∃ e : G.Edge, Γ.IsCollapsedEdge φ e ∧
     ((G.endpoint e 0 = v ∧ G.endpoint e 1 = w) ∨ (G.endpoint e 0 = w ∧ G.endpoint e 1 = v))
+
 /-- Equivalence setoid on `G.Vertex` generated by vertical edges collapsed by `φ`. -/
 def consolidateSetoid (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1)) : Setoid G.Vertex where
@@ -455,6 +515,7 @@ def consolidateSetoid (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
   iseqv := by
     have _ : Std.Symm (Γ.CollapsedStep φ) := ⟨fun _ _ ⟨e, he, h⟩ ↦ ⟨e, he, h.symm⟩⟩
     exact ⟨fun _ ↦ .refl, fun h ↦ symm_of _ h, fun h1 h2 ↦ h1.trans h2⟩
+
 private lemma consolidate_card_fiber_le (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1))
     [DecidableEq (Quotient (Γ.consolidateSetoid φ))] (C : Quotient (Γ.consolidateSetoid φ)) :
@@ -482,6 +543,7 @@ private lemma consolidate_card_fiber_le (Γ : EnhancedLevelGraph G ord) {L' : �
           · exact (ih hx).tail ⟨⟨e, he, hx0.symm ▸ hx⟩, .inl ⟨Subtype.ext hx0, Subtype.ext hy1⟩⟩
           · exact (ih hx).tail ⟨⟨e, he, hy0.symm ▸ hb⟩, .inr ⟨Subtype.ext hy0, Subtype.ext hx1⟩⟩ }
   simpa [H, Fintype.card_subtype] using H.card_vertex_le_card_edge_add_one
+
 /-- Consolidated dual graph contracting all vertical edges collapsed by `φ`. -/
 noncomputable def consolidateGraph (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1)) : DualGraph.{u, v} ι where
@@ -502,6 +564,7 @@ noncomputable def consolidateGraph (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
       (Quotient.mk _) Quotient.mk_surjective fun e ↦
         if hc : Γ.IsCollapsedEdge φ e then .inl (Quotient.sound (.single ⟨e, hc, .inl ⟨rfl, rfl⟩⟩))
         else .inr ⟨⟨e, hc⟩, .inl ⟨rfl, rfl⟩⟩
+
 private lemma sum_fiber_eq_filter {α β γ : Type*} [Fintype α] [Fintype β] [DecidableEq β]
     [DecidableEq γ] (f : α → β) (q : β → γ) (C : γ) (w : α → ℤ) :
     ∑ v ∈ Finset.univ.filter (q · = C), ∑ a ∈ Finset.univ.filter (f · = v), w a =
@@ -512,6 +575,7 @@ private lemma sum_fiber_eq_filter {α β γ : Type*} [Fintype α] [Fintype β] [
   refine Finset.sum_congr rfl fun v hv ↦ Finset.sum_congr (by
     ext a; simp only [mem_filter, mem_univ, true_and] at hv ⊢
     exact ⟨fun h ↦ ⟨h ▸ hv, h⟩, fun h ↦ h.2⟩) fun _ _ ↦ rfl
+
 /-- **Unconditional contracted level consolidation** for any monotone surjection `φ`. -/
 noncomputable def consolidateContracted (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1)) (hmono : Monotone φ)
@@ -592,11 +656,13 @@ noncomputable def consolidateContracted (Γ : EnhancedLevelGraph G ord) {L' : �
         else if φ (Γ.depth (G.endpoint h.1.1 h.2.rev)) < φ (Γ.depth (G.endpoint h.1.1 h.2)) then
           -((Γ.enhancement h.1.1 : ℤ) + 1) else -1
     linarith
+
 /-- Consolidation preserves `IsPurelyVertical`. -/
 theorem consolidateContracted_isPurelyVertical {Γ : EnhancedLevelGraph G ord}
     (hpv : Γ.IsPurelyVertical) {L' : ℕ} (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1))
     (hmono : Monotone φ) (hsurj : Function.Surjective φ) :
     (Γ.consolidateContracted φ hmono hsurj).IsPurelyVertical := fun e hEq ↦ e.2 ⟨hpv e.1, hEq⟩
+
 /-- Consolidation preserves the arithmetic genus of the underlying dual graph. -/
 theorem consolidateGraph_arithmeticGenus (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1)) (hmono : Monotone φ)
@@ -604,14 +670,17 @@ theorem consolidateGraph_arithmeticGenus (Γ : EnhancedLevelGraph G ord) {L' : �
     (Γ.consolidateGraph φ).arithmeticGenus = G.arithmeticGenus := by
   have h1 := (Γ.consolidateContracted φ hmono hsurj).sum_ord_eq_two_mul_arithmeticGenus_sub_two
   have h2 := Γ.sum_ord_eq_two_mul_arithmeticGenus_sub_two; omega
+
 @[simp] theorem consolidateContracted_halfEdgeOrder (Γ : EnhancedLevelGraph G ord) {L' : ℕ}
     (φ : Fin (Γ.numPassages + 1) → Fin (L' + 1)) (hmono : Monotone φ)
     (hsurj : Function.Surjective φ) (e : (Γ.consolidateGraph φ).Edge) (i : Fin 2) :
     (Γ.consolidateContracted φ hmono hsurj).halfEdgeOrder (e, i) = Γ.halfEdgeOrder (e.1, i) :=
   consolidate_ite_eq Γ hmono e.2 i
+
 /-- The 3-level collapsing map sending depths `< d` to `0`, `d` to `1`, and depths `> d` to `2`. -/
 def threeLevelMap {L : ℕ} (d : Fin (L + 1)) : Fin (L + 1) → Fin 3 :=
   fun x ↦ if x.1 < d.1 then 0 else if x.1 = d.1 then 1 else 2
+
 /-- **Three-level consolidation** around an interior depth `0 < d < Γ.numPassages`. -/
 noncomputable def consolidateThreeLevel (Γ : EnhancedLevelGraph G ord) {d : Fin (Γ.numPassages + 1)}
     (h0 : 0 < d.1) (hL : d.1 < Γ.numPassages) :
@@ -622,6 +691,7 @@ noncomputable def consolidateThreeLevel (Γ : EnhancedLevelGraph G ord) {d : Fin
     fun y ↦ by fin_cases y; exacts [⟨⟨0, Nat.zero_lt_succ _⟩, by simp [threeLevelMap, h0]⟩,
       ⟨d, by simp [threeLevelMap]⟩, ⟨⟨Γ.numPassages, Nat.lt_succ_self _⟩,
         by simp [threeLevelMap, not_lt_of_ge hL.le, ne_of_gt hL]⟩]
+
 /-- Every vertex at depth `d` retains its genus and incident edges in `consolidateThreeLevel`. -/
 theorem consolidateThreeLevel_genus_of_depth_eq (Γ : EnhancedLevelGraph G ord)
     {d : Fin (Γ.numPassages + 1)} {v : G.Vertex} (hv : Γ.depth v = d) :
@@ -658,10 +728,13 @@ theorem consolidateThreeLevel_genus_of_depth_eq (Γ : EnhancedLevelGraph G ord)
     ((Finset.univ.filter (fun e ↦ Γ.IsCollapsedEdge (threeLevelMap d) e ∧
       q (G.endpoint e 0) = q v)).card + 1 - (Finset.univ.filter (q · = q v)).card) = G.genus v
   rw [hsingV, hemptyE]; simp
+
 /-- Two-level top consolidation map (`0 ↦ 0`, `x > 0 ↦ 1`). -/
 def topTwoLevelMap {L : ℕ} : Fin (L + 1) → Fin 2 := fun x ↦ if x.1 = 0 then 0 else 1
+
 /-- Two-level bottom consolidation map (`x < L ↦ 0`, `L ↦ 1`). -/
 def bottomTwoLevelMap {L : ℕ} : Fin (L + 1) → Fin 2 := fun x ↦ if x.1 < L then 0 else 1
+
 /-- **Two-level top consolidation** for `1 ≤ Γ.numPassages`. -/
 noncomputable def consolidateTopTwoLevel (Γ : EnhancedLevelGraph G ord) (hL : 1 ≤ Γ.numPassages) :
     EnhancedLevelGraph (Γ.consolidateGraph (topTwoLevelMap (L := Γ.numPassages))) ord :=
@@ -670,6 +743,7 @@ noncomputable def consolidateTopTwoLevel (Γ : EnhancedLevelGraph G ord) (hL : 1
       have hxy' : x.1 ≤ y.1 := hxy <;> omega)
     fun y ↦ by fin_cases y; exacts [⟨⟨0, Nat.zero_lt_succ _⟩, by simp [topTwoLevelMap]⟩,
       ⟨⟨1, by omega⟩, by simp [topTwoLevelMap]⟩]
+
 /-- **Two-level bottom consolidation** for `1 ≤ Γ.numPassages`. -/
 noncomputable def consolidateBottomTwoLevel (Γ : EnhancedLevelGraph G ord)
     (hL : 1 ≤ Γ.numPassages) :
@@ -691,99 +765,129 @@ variable (Γ : EnhancedLevelGraph G ord)
 instance instNeZeroEnhancementVertical (e : Γ.verticalEdgeFinset) : NeZero (Γ.enhancement e.1) :=
   ⟨Nat.pos_iff_ne_zero.mp (isVerticalEdge_iff_one_le_enhancement.mp
     (mem_verticalEdgeFinset_iff.mp e.2))⟩
+
 /-- The **prong-matching group** $P_\Gamma = \prod_{e \in E^{\mathrm{v}}(\Gamma)}
 \mathbb{Z} / \kappa_e \mathbb{Z}$, written additively. -/
 abbrev ProngGroup : Type u := ∀ e : Γ.verticalEdgeFinset, ZMod (Γ.enhancement e.1)
+
 /-- The **prong product** $K_\Gamma = \prod_{e \in E^{\mathrm{v}}(\Gamma)} \kappa_e$. -/
 def prongProduct : ℕ := ∏ e ∈ Γ.verticalEdgeFinset, Γ.enhancement e
+
 lemma prongProduct_def : Γ.prongProduct = ∏ e ∈ Γ.verticalEdgeFinset, Γ.enhancement e := rfl
+
 /-- The **global enhancement least common multiple** $\ell_\Gamma = \mathrm{lcm}_e \kappa_e$. -/
 def levelLcm : ℕ := Γ.verticalEdgeFinset.lcm Γ.enhancement
+
 lemma levelLcm_def : Γ.levelLcm = Γ.verticalEdgeFinset.lcm Γ.enhancement := rfl
+
 /-- The prong product `Γ.prongProduct` is at least `1`. -/
 theorem one_le_prongProduct : 1 ≤ Γ.prongProduct :=
   Finset.one_le_prod fun _ he ↦
     isVerticalEdge_iff_one_le_enhancement.mp (mem_verticalEdgeFinset_iff.mp he)
+
 /-- The global enhancement least common multiple `Γ.levelLcm` is at least `1`. -/
 theorem one_le_levelLcm : 1 ≤ Γ.levelLcm := by
   rw [levelLcm_def, Nat.one_le_iff_ne_zero]; intro h0
   obtain ⟨_, he, _⟩ := Finset.lcm_eq_zero_iff.mp h0
   have := isVerticalEdge_iff_one_le_enhancement.mp (mem_verticalEdgeFinset_iff.mp he); omega
+
 /-- The global enhancement least common multiple divides the prong product. -/
 theorem levelLcm_dvd_prongProduct : Γ.levelLcm ∣ Γ.prongProduct :=
   Finset.lcm_dvd fun _ he ↦ Finset.dvd_prod_of_mem Γ.enhancement he
+
 /-- Cardinality of `Γ.ProngGroup` equals `Γ.prongProduct`. -/
 theorem card_prongGroup : Fintype.card Γ.ProngGroup = Γ.prongProduct := by
   rw [Fintype.card_pi, prongProduct_def, ← Finset.prod_attach Γ.verticalEdgeFinset]
   exact Finset.prod_congr rfl fun e _ ↦ ZMod.card (Γ.enhancement e.1)
+
 /-- An edge `e` **crosses passage `p`** if `min(d₀, d₁) ≤ p < max(d₀, d₁)`. -/
 def CrossesPassage (e : G.Edge) (p : Fin Γ.numPassages) : Prop :=
   (min (Γ.depth (G.endpoint e 0)) (Γ.depth (G.endpoint e 1))).1 ≤ p.1 ∧
     p.1 < (max (Γ.depth (G.endpoint e 0)) (Γ.depth (G.endpoint e 1))).1
+
 /-- Decidability of `Γ.CrossesPassage e p`. -/
 instance instDecidableCrossesPassage (e : G.Edge) (p : Fin Γ.numPassages) :
     Decidable (Γ.CrossesPassage e p) := inferInstanceAs (Decidable (_ ∧ _))
+
 /-- The vertical edges crossing passage `p`. -/
 def passageEdgeFinset (p : Fin Γ.numPassages) : Finset G.Edge :=
   Γ.verticalEdgeFinset.filter (Γ.CrossesPassage · p)
+
 /-- Product of enhancements of vertical edges crossing passage `p`. -/
 def passageProduct (p : Fin Γ.numPassages) : ℕ := ∏ e ∈ Γ.passageEdgeFinset p, Γ.enhancement e
+
 /-- Least common multiple of enhancements of vertical edges crossing passage `p`. -/
 def passageLcm (p : Fin Γ.numPassages) : ℕ := (Γ.passageEdgeFinset p).lcm Γ.enhancement
+
 /-- `Γ.passageLcm p` is at least `1` for every passage `p`. -/
 theorem one_le_passageLcm (p : Fin Γ.numPassages) : 1 ≤ Γ.passageLcm p := by
   rw [passageLcm, Nat.one_le_iff_ne_zero]; intro h0
   obtain ⟨_, he, _⟩ := Finset.lcm_eq_zero_iff.mp h0
   have := isVerticalEdge_iff_one_le_enhancement.mp
     (mem_verticalEdgeFinset_iff.mp (Finset.mem_filter.mp he).1); omega
+
 /-- `Γ.passageLcm p` is nonzero for every passage `p`. -/
 instance instNeZeroPassageLcm (p : Fin Γ.numPassages) : NeZero (Γ.passageLcm p) :=
   ⟨Nat.pos_iff_ne_zero.mp (Γ.one_le_passageLcm p)⟩
+
 /-- `Γ.passageLcm p` divides `Γ.passageProduct p` for every passage `p`. -/
 theorem passageLcm_dvd_passageProduct (p : Fin Γ.numPassages) :
     Γ.passageLcm p ∣ Γ.passageProduct p :=
   Finset.lcm_dvd fun _ he ↦ Finset.dvd_prod_of_mem Γ.enhancement he
+
 /-- The **level rotation homomorphism** $R_\Gamma = \mathbb{Z}^{L} \to P_\Gamma$. -/
 def levelRotationHom : (Fin Γ.numPassages → ℤ) →+ Γ.ProngGroup where
   toFun a e :=
     ((∑ p ∈ Finset.univ.filter (Γ.CrossesPassage e.1), a p : ℤ) : ZMod (Γ.enhancement e.1))
   map_zero' := by ext e; simp
   map_add' _ _ := by ext e; simp only [Pi.add_apply, Finset.sum_add_distrib, Int.cast_add]
+
 @[simp, grind =] theorem levelRotationHom_apply (a : Fin Γ.numPassages → ℤ)
     (e : Γ.verticalEdgeFinset) : Γ.levelRotationHom a e =
       ((∑ p ∈ Finset.univ.filter (Γ.CrossesPassage e.1), a p : ℤ) : ZMod (Γ.enhancement e.1)) := rfl
+
 /-- The **twist group** $Tw_\Gamma = \ker(R_\Gamma \to P_\Gamma)$. -/
 def twistGroup : AddSubgroup (Fin Γ.numPassages → ℤ) := Γ.levelRotationHom.ker
+
 lemma twistGroup_def : Γ.twistGroup = Γ.levelRotationHom.ker := rfl
+
 /-- Characterization of `Γ.twistGroup` by passage-sum divisibility across every vertical edge. -/
 theorem mem_twistGroup_iff {a : Fin Γ.numPassages → ℤ} :
     a ∈ Γ.twistGroup ↔ ∀ e : Γ.verticalEdgeFinset, (Γ.enhancement e.1 : ℤ) ∣
       ∑ p ∈ Finset.univ.filter (Γ.CrossesPassage e.1), a p := by
   rw [twistGroup_def, AddMonoidHom.mem_ker, funext_iff]
   exact forall_congr' fun _ ↦ ZMod.intCast_zmod_eq_zero_iff_dvd _ _
+
 /-- The **simple twist group** $Tw_\Gamma^s \le Tw_\Gamma$. -/
 def simpleTwistGroup : AddSubgroup (Fin Γ.numPassages → ℤ) :=
   AddSubgroup.closure
     {a : Fin Γ.numPassages → ℤ | a ∈ Γ.twistGroup ∧ ∃ p : Fin Γ.numPassages, ∀ q ≠ p, a q = 0}
+
 lemma simpleTwistGroup_def : Γ.simpleTwistGroup = AddSubgroup.closure
     {a : Fin Γ.numPassages → ℤ | a ∈ Γ.twistGroup ∧ ∃ p : Fin Γ.numPassages, ∀ q ≠ p, a q = 0} :=
   rfl
+
 /-- The simple twist group is an additive subgroup of `Γ.twistGroup`. -/
 theorem simpleTwistGroup_le_twistGroup : Γ.simpleTwistGroup ≤ Γ.twistGroup :=
   (AddSubgroup.closure_le Γ.twistGroup).mpr fun _ h ↦ h.1
+
 /-- Any twist supported on a single passage belongs to `Γ.simpleTwistGroup`. -/
 theorem single_mem_simpleTwistGroup {p : Fin Γ.numPassages} {m : ℤ}
     (hm : Pi.single p m ∈ Γ.twistGroup) : Pi.single p m ∈ Γ.simpleTwistGroup :=
   AddSubgroup.subset_closure ⟨hm, p, fun _ hq ↦ Pi.single_eq_of_ne (M := fun _ ↦ ℤ) hq m⟩
+
 /-- The **ghost automorphism group** $\mathrm{Aut}^{\mathrm{ghost}}(\Gamma) = Tw_\Gamma /
 Tw_\Gamma^s$. -/
 abbrev GhostAutGroup : Type := Γ.twistGroup ⧸ Γ.simpleTwistGroup.addSubgroupOf Γ.twistGroup
+
 /-- The **prong-matching equivalence classes** $P_\Gamma / \mathrm{im}(R_\Gamma)$. -/
 abbrev ProngEquivClass : Type u := Γ.ProngGroup ⧸ Γ.levelRotationHom.range
+
 private def passageModHom :
     (Fin Γ.numPassages → ℤ) →+ ∀ p : Fin Γ.numPassages, ZMod (Γ.passageLcm p) where
   toFun a p := (a p : ZMod (Γ.passageLcm p)); map_zero' := by ext p; simp
   map_add' _ _ := by ext p; simp
+
 /-- `GhostAutGroup Γ` is always finite. -/
 instance instFiniteGhostAutGroup : Finite Γ.GhostAutGroup := by
   let ψ := passageModHom Γ
@@ -815,6 +919,7 @@ instance instFiniteGhostAutGroup : Finite Γ.GhostAutGroup := by
   change QuotientAddGroup.mk (s := Γ.simpleTwistGroup) a.1 =
     QuotientAddGroup.mk (s := Γ.simpleTwistGroup) b.1 at hxy
   rw [QuotientAddGroup.eq] at hxy ⊢; exact hxy
+
 /-- An **automorphism of an enhanced level graph `Γ`**. -/
 @[ext] structure LevelGraphAut where
   /-- Underlying half-edge automorphism of `G`. -/
@@ -830,19 +935,23 @@ instance instMul : Mul Γ.LevelGraphAut where
   mul φ' φ := ⟨φ'.toHalfEdgeAut * φ.toHalfEdgeAut,
     fun v ↦ by simp [φ'.depth_vertexEquiv, φ.depth_vertexEquiv],
     fun e ↦ by simp [φ'.enhancement_edgeEquiv, φ.enhancement_edgeEquiv]⟩
+
 /-- Identity enhanced level-graph automorphism. -/
 instance instOne : One Γ.LevelGraphAut where one := ⟨1, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Inverse of an enhanced level-graph automorphism. -/
 instance instInv : Inv Γ.LevelGraphAut where
   inv φ := ⟨φ.toHalfEdgeAut⁻¹,
     fun v ↦ by simpa using (φ.depth_vertexEquiv (φ.toHalfEdgeAut.vertexEquiv⁻¹ v)).symm,
     fun e ↦ by simpa using (φ.enhancement_edgeEquiv (φ.toHalfEdgeAut.edgeEquiv⁻¹ e)).symm⟩
+
 /-- Group structure on `Γ.LevelGraphAut`. -/
 instance instGroup : Group Γ.LevelGraphAut where
   mul_assoc _ _ _ := LevelGraphAut.ext (mul_assoc _ _ _)
   one_mul _ := LevelGraphAut.ext (one_mul _)
   mul_one _ := LevelGraphAut.ext (mul_one _)
   inv_mul_cancel _ := LevelGraphAut.ext (inv_mul_cancel _)
+
 /-- Computable `Fintype` instance on `Γ.LevelGraphAut`. -/
 instance instFintype : Fintype Γ.LevelGraphAut :=
   Fintype.ofEquiv {φ : HalfEdgeAut G // (∀ v, Γ.depth (φ.vertexEquiv v) = Γ.depth v) ∧
@@ -854,12 +963,16 @@ end LevelGraphAut
 
 /-- Open boundary projection degree $\deg(p_\Gamma^o) = |P_\Gamma / \mathrm{im}(R_\Gamma)|$. -/
 noncomputable def openProjDegree : ℕ := Nat.card Γ.ProngEquivClass
+
 lemma openProjDegree_def : Γ.openProjDegree = Nat.card Γ.ProngEquivClass := rfl
+
 /-- Open boundary covering degree $\deg(c_\Gamma^o) = |\mathrm{Aut}^{\mathrm{ghost}}(\Gamma)| \cdot
 |\mathrm{Aut}(\Gamma)|$. -/
 noncomputable def openCoverDegree : ℕ := Nat.card Γ.GhostAutGroup * Fintype.card Γ.LevelGraphAut
+
 lemma openCoverDegree_def :
     Γ.openCoverDegree = Nat.card Γ.GhostAutGroup * Fintype.card Γ.LevelGraphAut := rfl
+
 /-- **Prong-equivalence Lagrange identity**:
 `Nat.card (ProngEquivClass Γ) * Nat.card (levelRotationHom Γ).range = Γ.prongProduct`. -/
 theorem card_prongEquivClass_mul_card_range :
@@ -867,16 +980,19 @@ theorem card_prongEquivClass_mul_card_range :
   have hlag := AddSubgroup.card_mul_index Γ.levelRotationHom.range
   rw [Nat.card_eq_fintype_card (α := Γ.ProngGroup), Γ.card_prongGroup, mul_comm] at hlag
   simpa [AddSubgroup.index] using hlag
+
 /-- An enhanced level graph `Γ` **has no long edges** if every vertical edge connects consecutive
 depths (`Nat.dist d₀ d₁ = 1`). -/
 def HasNoLongEdges : Prop :=
   ∀ e : G.Edge, Γ.IsVerticalEdge e →
     Nat.dist (Γ.depth (G.endpoint e 0)).1 (Γ.depth (G.endpoint e 1)).1 = 1
+
 /-- Every 2-level enhanced level graph (`Γ.numPassages = 1`) has no long edges. -/
 theorem hasNoLongEdges_of_numPassages_eq_one (hL : Γ.numPassages = 1) : Γ.HasNoLongEdges := by
   intro e hv
   have hne : (Γ.depth (G.endpoint e 0)).1 ≠ (Γ.depth (G.endpoint e 1)).1 := fun h ↦ hv (Fin.ext h)
   have := (Γ.depth (G.endpoint e 0)).2; have := (Γ.depth (G.endpoint e 1)).2; rw [Nat.dist]; omega
+
 private lemma HasNoLongEdges.crossesPassage_iff_and_lt {Γ : EnhancedLevelGraph G ord}
     (hnl : Γ.HasNoLongEdges) {e : G.Edge} (hv : Γ.IsVerticalEdge e) :
     min (Γ.depth (G.endpoint e 0)).1 (Γ.depth (G.endpoint e 1)).1 < Γ.numPassages ∧
@@ -887,6 +1003,7 @@ private lemma HasNoLongEdges.crossesPassage_iff_and_lt {Γ : EnhancedLevelGraph 
   have := (Γ.depth (G.endpoint e 0)).2; have := (Γ.depth (G.endpoint e 1)).2
   rw [Nat.dist] at hdist
   refine ⟨by omega, fun p ↦ ?_⟩; rw [CrossesPassage, Fin.val_min, Fin.val_max]; omega
+
 /-- Under `HasNoLongEdges`, a level rotation lies in `Γ.twistGroup` iff each coordinate `a p` is
 divisible by `Γ.passageLcm p`. -/
 theorem HasNoLongEdges.mem_twistGroup_iff {Γ : EnhancedLevelGraph G ord}
@@ -910,6 +1027,7 @@ theorem HasNoLongEdges.mem_twistGroup_iff {Γ : EnhancedLevelGraph G ord}
     exact (Int.natCast_dvd_natCast.mpr (Finset.dvd_lcm (Finset.mem_filter.mpr ⟨e.2,
       ((hnl.crossesPassage_iff_and_lt (mem_verticalEdgeFinset_iff.mp e.2)).2 (pOf e)).mpr
         rfl⟩))).trans (h (pOf e))
+
 /-- Under `HasNoLongEdges`, `Γ.simpleTwistGroup = Γ.twistGroup`. -/
 theorem HasNoLongEdges.simpleTwistGroup_eq_twistGroup {Γ : EnhancedLevelGraph G ord}
     (hnl : Γ.HasNoLongEdges) : Γ.simpleTwistGroup = Γ.twistGroup := by
@@ -920,6 +1038,7 @@ theorem HasNoLongEdges.simpleTwistGroup_eq_twistGroup {Γ : EnhancedLevelGraph G
   refine AddSubgroup.sum_mem _ fun p _ ↦ Γ.single_mem_simpleTwistGroup
     (hnl.mem_twistGroup_iff.mpr fun q ↦ ?_)
   by_cases hqp : q = p <;> [subst hqp; skip]; exacts [by simpa using hdiv q, by simp [hqp]]
+
 /-- Under `HasNoLongEdges`, `GhostAutGroup Γ` is trivial (`Subsingleton`). -/
 theorem HasNoLongEdges.subsingleton_ghostAutGroup {Γ : EnhancedLevelGraph G ord}
     (hnl : Γ.HasNoLongEdges) : Subsingleton Γ.GhostAutGroup := by
@@ -928,10 +1047,12 @@ theorem HasNoLongEdges.subsingleton_ghostAutGroup {Γ : EnhancedLevelGraph G ord
   refine ⟨fun x y ↦ ?_⟩
   induction x using QuotientAddGroup.induction_on; induction y using QuotientAddGroup.induction_on
   rw [QuotientAddGroup.eq, htop]; trivial
+
 /-- Under `HasNoLongEdges`, `Nat.card Γ.GhostAutGroup = 1`. -/
 theorem HasNoLongEdges.card_ghostAutGroup_eq_one {Γ : EnhancedLevelGraph G ord}
     (hnl : Γ.HasNoLongEdges) : Nat.card Γ.GhostAutGroup = 1 :=
   @Nat.card_unique _ ⟨0⟩ hnl.subsingleton_ghostAutGroup
+
 /-- Under `HasNoLongEdges`, `Γ.levelRotationHom.range` has cardinality `∏ p, Γ.passageLcm p`. -/
 theorem HasNoLongEdges.card_range_levelRotationHom {Γ : EnhancedLevelGraph G ord}
     (hnl : Γ.HasNoLongEdges) :
@@ -946,6 +1067,7 @@ theorem HasNoLongEdges.card_range_levelRotationHom {Γ : EnhancedLevelGraph G or
       (QuotientAddGroup.quotientKerEquivOfSurjective (passageModHom Γ) hsurj))
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_pi]
   exact Finset.prod_congr rfl fun p _ ↦ ZMod.card (Γ.passageLcm p)
+
 /-- **Passage factorization of `openProjDegree`**: under `HasNoLongEdges`,
 `Γ.openProjDegree = ∏ p : Fin Γ.numPassages, Γ.passageProduct p / Γ.passageLcm p`. -/
 theorem HasNoLongEdges.openProjDegree_eq_prod {Γ : EnhancedLevelGraph G ord}
@@ -971,6 +1093,7 @@ theorem HasNoLongEdges.openProjDegree_eq_prod {Γ : EnhancedLevelGraph G ord}
     exact Finset.prod_congr rfl fun p _ ↦ Nat.div_mul_cancel (Γ.passageLcm_dvd_passageProduct p)
   exact Nat.eq_of_mul_eq_mul_right (Finset.one_le_prod fun p _ ↦ Γ.one_le_passageLcm p)
     (hlag.trans hmul.symm)
+
 /-- On any two-level graph (`numPassages = 1`), `Nat.card Γ.levelRotationHom.range = Γ.levelLcm`. -/
 theorem card_range_levelRotationHom_of_numPassages_eq_one (hL : Γ.numPassages = 1) :
     Nat.card Γ.levelRotationHom.range = Γ.levelLcm := by
@@ -982,6 +1105,7 @@ theorem card_range_levelRotationHom_of_numPassages_eq_one (hL : Γ.numPassages =
   refine Finset.filter_true_of_mem fun e he ↦ ?_
   have hve := hnl.crossesPassage_iff_and_lt (mem_verticalEdgeFinset_iff.mp he)
   have := hve.1; exact (hve.2 p0).mpr (by change 0 = _; omega)
+
 /-- On any two-level graph (`numPassages = 1`), `Γ.openProjDegree = Γ.prongProduct / Γ.levelLcm`. -/
 theorem openProjDegree_of_numPassages_eq_one (hL : Γ.numPassages = 1) :
     Γ.openProjDegree = Γ.prongProduct / Γ.levelLcm := by
@@ -989,6 +1113,7 @@ theorem openProjDegree_of_numPassages_eq_one (hL : Γ.numPassages = 1) :
   rw [← openProjDegree_def, Γ.card_range_levelRotationHom_of_numPassages_eq_one hL] at hlag
   exact Nat.eq_of_mul_eq_mul_right Γ.one_le_levelLcm
     (hlag.trans (Nat.div_mul_cancel Γ.levelLcm_dvd_prongProduct).symm)
+
 /-- **Two-level boundary correspondence degree ratio**: for `Γ.numPassages = 1`,
 `(openProjDegree : ℚ) / (openCoverDegree : ℚ) = prongProduct / (levelLcm * card LevelGraphAut)`. -/
 theorem openProjDegree_div_openCoverDegree_of_numPassages_eq_one (hL : Γ.numPassages = 1) :
@@ -1037,6 +1162,7 @@ theorem exists_twistedResidue_satisfiesGRC_and_not_singleton :
       ρ.halfEdgeRes h) = 0 := by simp
   rw [h0, zero_add]
   exact Finset.sum_eq_zero fun R hR ↦ by rw [Finset.mem_singleton.mp (hS hR)]; rfl
+
 /-- Three-vertex, 3-edge dual graph (`g = 2, 0, 0`, `ord = ![1, 3]`, edges `0–1`, `1–2`, `0–2`). -/
 abbrev longEdgeGraph : DualGraph.{0, 0} (Fin 2) where
   Vertex := Fin 3; Edge := Fin 3; genus := ![2, 0, 0]; marking := ![0, 2]
@@ -1046,6 +1172,7 @@ abbrev longEdgeGraph : DualGraph.{0, 0} (Fin 2) where
     exacts [.refl, .single ⟨0, .inl ⟨rfl, rfl⟩⟩, .single ⟨2, .inl ⟨rfl, rfl⟩⟩,
       .single ⟨0, .inr ⟨rfl, rfl⟩⟩, .refl, .single ⟨1, .inl ⟨rfl, rfl⟩⟩,
       .single ⟨2, .inr ⟨rfl, rfl⟩⟩, .single ⟨1, .inr ⟨rfl, rfl⟩⟩, .refl]
+
 /-- Explicit `[Nontrivial]` 3-level enhanced level graph with long-edge enhancement `κ₀₂ = 2`. -/
 abbrev longEdgeThreeLevel : EnhancedLevelGraph longEdgeGraph ![1, 3] where
   numPassages := 2; depth := id; surjective_depth := Function.surjective_id
@@ -1053,9 +1180,11 @@ abbrev longEdgeThreeLevel : EnhancedLevelGraph longEdgeGraph ![1, 3] where
   enhancement_pos_of_ne e _ := by fin_cases e <;> decide
   enhancement_eq_zero_of_eq e h := by fin_cases e <;> exact absurd h (by decide)
   vertexCanonicalBalance v := by fin_cases v <;> decide
+
 /-- Negative witness: `longEdgeThreeLevel` violates `HasNoLongEdges` via edge `0 → 2`. -/
 theorem not_hasNoLongEdges_longEdgeThreeLevel : ¬ longEdgeThreeLevel.HasNoLongEdges := by
   intro hnl; have h := hnl 2 (by decide); revert h; decide
+
 /-- Characterization of `longEdgeThreeLevel.twistGroup` by `2 ∣ a 0 + a 1`. -/
 theorem mem_twistGroup_longEdgeThreeLevel_iff (a : Fin 2 → ℤ) :
     a ∈ longEdgeThreeLevel.twistGroup ↔ (2 : ℤ) ∣ a 0 + a 1 := by
@@ -1066,6 +1195,7 @@ theorem mem_twistGroup_longEdgeThreeLevel_iff (a : Fin 2 → ℤ) :
   fin_cases e; exacts [one_dvd _, one_dvd _, by
     change (2 : ℤ) ∣ ∑ p ∈ Finset.univ.filter (longEdgeThreeLevel.CrossesPassage 2), a p
     rw [hfilt, Fin.sum_univ_two]; exact h]
+
 /-- Canonical additive isomorphism `GhostAutGroup longEdgeThreeLevel ≃+ ZMod 2`. -/
 noncomputable def ghostAutGroupLongEdgeThreeLevelEquiv :
     longEdgeThreeLevel.GhostAutGroup ≃+ ZMod 2 := by
@@ -1102,11 +1232,13 @@ noncomputable def ghostAutGroupLongEdgeThreeLevelEquiv :
         ((mem_twistGroup_longEdgeThreeLevel_iff _).mpr (by simpa using h1)))
   exact (QuotientAddGroup.quotientAddEquivOfEq hker.symm).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective φ hsurj)
+
 /-- **Sharpness of `HasNoLongEdges`**: `Nat.card (GhostAutGroup longEdgeThreeLevel) = 2 ≠ 1`. -/
 theorem card_ghostAutGroup_longEdgeThreeLevel :
     Nat.card longEdgeThreeLevel.GhostAutGroup = 2 := by
   rw [Nat.card_congr ghostAutGroupLongEdgeThreeLevelEquiv.toEquiv, Nat.card_eq_fintype_card,
     ZMod.card]
+
 /-- `[Nontrivial]` instance on `longEdgeThreeLevel.GhostAutGroup`. -/
 scoped instance instNontrivialGhostAutGroupLongEdgeThreeLevel :
     Nontrivial longEdgeThreeLevel.GhostAutGroup := by

@@ -169,12 +169,14 @@ private lemma multiset_count_sum {ι : Type*} (s : Finset ι) (F : ι → Multis
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, Multiset.count_add, ih]
+
 private lemma multiset_card_sum {ι : Type*} (s : Finset ι) (F : ι → Multiset ℝ) :
     Multiset.card (∑ j ∈ s, F j) = ∑ j ∈ s, Multiset.card (F j) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, Multiset.card_add, ih]
+
 private lemma multiset_sum_sum {ι : Type*} (s : Finset ι) (F : ι → Multiset ℝ) :
     (∑ j ∈ s, F j).sum = ∑ j ∈ s, (F j).sum := by
   classical
@@ -700,8 +702,10 @@ def pathFourContractSetoid : Setoid (Fin 4) where
         · exact Or.inr (Or.inr ⟨rfl, rfl⟩)
         · exact Or.inl rfl
         · cases h⟩
+
 instance instDecidableRelPathFourContractSetoid : DecidableRel pathFourContractSetoid.r :=
   fun u v ↦ inferInstanceAs <| Decidable (u = v ∨ (u = 0 ∧ v = 3) ∨ (u = 3 ∧ v = 0))
+
 private lemma pathGraph_four_adj_cases {u v : Fin 4} (h : (pathGraph 4).Adj u v) :
     (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) ∨
       (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 2) := by
@@ -741,6 +745,7 @@ abbrev diamondSetoid : Setoid (Fin 4) := pathFourContractSetoid
 /-- Every vertex of `SimpleGraph.diamondGraph` has positive degree (`2` or `3`). -/
 theorem forall_degree_pos_diamondGraph : ∀ v : Fin 4, 0 < diamondGraph.degree v := fun v ↦ by
   fin_cases v <;> decide
+
 /-- Merging `0` and `3` in `SimpleGraph.diamondGraph` collapses no edge into a self-loop. -/
 theorem diamondSetoid_not_adj :
     ∀ u v : Fin 4, diamondSetoid.r u v → ¬ diamondGraph.Adj u v := fun u v hr hadj ↦ by

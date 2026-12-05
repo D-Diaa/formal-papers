@@ -58,10 +58,12 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
 /-- Image of an open subset under a diffeomorphism, bundled as an open subset of the codomain. -/
 def opensImage (Φ : M ≃ₘ^n⟮I, J⟯ N) (U : Opens M) : Opens N :=
   ⟨Φ '' (U : Set M), Φ.toHomeomorph.isOpenMap _ U.isOpen⟩
+
 @[simp] theorem mem_opensImage (Φ : M ≃ₘ^n⟮I, J⟯ N) (U : Opens M) (y : N) :
     y ∈ Φ.opensImage U ↔ Φ.symm y ∈ U := by
   change y ∈ Φ '' (U : Set M) ↔ Φ.symm y ∈ U
   rw [Φ.image_eq_preimage_symm, mem_preimage, SetLike.mem_coe]
+
 /-- Restriction of `Φ : M ≃ₘ^n⟮I, J⟯ N` to `U : Opens M`, mapping onto `Φ.opensImage U`. -/
 def restrictToOpensImage (Φ : M ≃ₘ^n⟮I, J⟯ N) (U : Opens M) : U ≃ₘ^n⟮I, J⟯ Φ.opensImage U where
   toFun x := ⟨Φ x.1, (Φ.mem_opensImage U (Φ x.1)).mpr (by simp)⟩
@@ -72,6 +74,7 @@ def restrictToOpensImage (Φ : M ≃ₘ^n⟮I, J⟯ N) (U : Opens M) : U ≃ₘ^
     (TauCeti.ContMDiff.subtypeVal_comp_iff _ _).mp (Φ.contMDiff.comp contMDiff_subtype_val)
   contMDiff_invFun :=
     (TauCeti.ContMDiff.subtypeVal_comp_iff _ _).mp (Φ.symm.contMDiff.comp contMDiff_subtype_val)
+
 @[simp] theorem restrictToOpensImage_apply_coe (Φ : M ≃ₘ^n⟮I, J⟯ N) (U : Opens M) (x : U) :
     (Φ.restrictToOpensImage U x : N) = Φ x.1 := by rw [restrictToOpensImage]; rfl
 end Opens
@@ -89,6 +92,7 @@ theorem sigmaCompactSpace_opens_of_locallyCompact {X : Type*} [TopologicalSpace 
     [LocallyCompactSpace X] [SecondCountableTopology X] (W : Opens X) : SigmaCompactSpace W :=
   let _ : LocallyCompactSpace W := W.isOpen.locallyCompactSpace
   sigmaCompactSpace_of_locallyCompact_secondCountable
+
 /-- Every open subset of a σ-compact finite-dimensional manifold is σ-compact. -/
 theorem sigmaCompactSpace_opens {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
@@ -98,14 +102,18 @@ theorem sigmaCompactSpace_opens {E H M : Type*} [NormedAddCommGroup E] [NormedSp
   have := ChartedSpace.locallyCompactSpace H M
   have := ChartedSpace.secondCountable_of_sigmaCompact H M
   exact sigmaCompactSpace_opens_of_locallyCompact W
+
 /-- Pullback of an open subset `U : Opens M` to an open subset `V : Opens M`. -/
 def opensComapSubtype {M : Type*} [TopologicalSpace M] (V U : Opens M) : Opens V :=
   ⟨Subtype.val ⁻¹' (U : Set M), U.isOpen.preimage continuous_subtype_val⟩
+
 @[simp] theorem mem_opensComapSubtype {M : Type*} [TopologicalSpace M] (V U : Opens M) (x : V) :
     x ∈ opensComapSubtype V U ↔ (x : M) ∈ U := Iff.rfl
+
 /-- Image of an open subset `U : Opens V` inside `Opens M`, along the open inclusion `V → M`. -/
 def opensMapSubtype {M : Type*} [TopologicalSpace M] (V : Opens M) (U : Opens V) : Opens M :=
   ⟨Subtype.val '' (U : Set V), V.isOpen.isOpenMap_subtype_val _ U.isOpen⟩
+
 @[simp] theorem mem_opensMapSubtype {M : Type*} [TopologicalSpace M] {V : Opens M} {U : Opens V}
     {x : M} : x ∈ opensMapSubtype V U ↔ ∃ hx : x ∈ V, (⟨x, hx⟩ : V) ∈ U := by
   change x ∈ Subtype.val '' (U : Set V) ↔ _
@@ -121,10 +129,12 @@ def opensSubtypeEquiv {U V : Opens M} (hUV : U ≤ V) : U ≃ₘ^n⟮I, I⟯ ope
     ((TauCeti.ContMDiff.subtypeVal_comp_iff (I := I) V _).mp contMDiff_subtype_val)
   contMDiff_invFun := (TauCeti.ContMDiff.subtypeVal_comp_iff (I := I) U _).mp
     ((contMDiff_subtype_val : ContMDiff I I n (Subtype.val : V → M)).comp contMDiff_subtype_val)
+
 @[simp] theorem opensSubtypeEquiv_symm_apply_coe {U V : Opens M} (hUV : U ≤ V)
     (y : opensComapSubtype V U) :
     (((opensSubtypeEquiv (I := I) (n := n) hUV).symm y : U) : M) = y.1.1 := by
   rw [opensSubtypeEquiv]; rfl
+
 /-- Canonical diffeomorphism between `U : Opens V` and `opensMapSubtype V U`. -/
 def opensMapSubtypeDiffeomorph (V : Opens M) (U : Opens V) : U ≃ₘ^n⟮I, I⟯ opensMapSubtype V U where
   toFun x := ⟨x.1.1, mem_opensMapSubtype.mpr ⟨x.1.2, x.2⟩⟩
@@ -137,29 +147,36 @@ def opensMapSubtypeDiffeomorph (V : Opens M) (U : Opens V) : U ≃ₘ^n⟮I, I�
 end SubtypeDiffeos
 private theorem opensMapSubtype_le {M : Type*} [TopologicalSpace M] (V : Opens M) (U : Opens V) :
     opensMapSubtype V U ≤ V := fun _ ⟨y, _, hy⟩ ↦ hy ▸ y.2
+
 private theorem opensMapSubtype_top {M : Type*} [TopologicalSpace M] (V : Opens M) :
     opensMapSubtype V ⊤ = V := by
   ext x; exact mem_opensMapSubtype.trans ⟨fun ⟨hx, _⟩ ↦ hx, fun hx ↦ ⟨hx, trivial⟩⟩
+
 private theorem opensMapSubtype_bot {M : Type*} [TopologicalSpace M] (V : Opens M) :
     opensMapSubtype V ⊥ = ⊥ := by ext x; simp [opensMapSubtype]
+
 private theorem opensMapSubtype_sup {M : Type*} [TopologicalSpace M] (V : Opens M)
     (U₁ U₂ : Opens V) :
     opensMapSubtype V (U₁ ⊔ U₂) = opensMapSubtype V U₁ ⊔ opensMapSubtype V U₂ := by
   ext x; change x ∈ Subtype.val '' ((U₁ : Set V) ∪ U₂) ↔
     x ∈ Subtype.val '' (U₁ : Set V) ∪ Subtype.val '' (U₂ : Set V); rw [Set.image_union]
+
 private theorem opensMapSubtype_inf {M : Type*} [TopologicalSpace M] (V : Opens M)
     (U₁ U₂ : Opens V) :
     opensMapSubtype V (U₁ ⊓ U₂) = opensMapSubtype V U₁ ⊓ opensMapSubtype V U₂ := by
   ext x; change x ∈ Subtype.val '' ((U₁ : Set V) ∩ U₂) ↔
     x ∈ Subtype.val '' (U₁ : Set V) ∩ Subtype.val '' (U₂ : Set V)
   rw [Set.image_inter Subtype.val_injective]
+
 private theorem opensMapSubtype_iSup {M : Type*} [TopologicalSpace M] (V : Opens M)
     (U : ℕ → Opens V) : opensMapSubtype V (⨆ m, U m) = ⨆ m, opensMapSubtype V (U m) := by
   ext x; simp [opensMapSubtype, Set.image_iUnion]
+
 private theorem pairwise_disjoint_opensMapSubtype {M : Type*} [TopologicalSpace M] (V : Opens M)
     {U : ℕ → Opens V} (hU : Pairwise (Disjoint on U)) :
     Pairwise (Disjoint on fun m ↦ opensMapSubtype V (U m)) := fun i j hij ↦ by
   rw [Function.onFun, disjoint_iff, ← opensMapSubtype_inf, (hU hij).eq_bot, opensMapSubtype_bot]
+
 private theorem pairwise_disjoint_opensComapSubtype {M : Type*} [TopologicalSpace M]
     (W : Opens M) {U : ℕ → Opens M} (hU : Pairwise (Disjoint on U)) :
     Pairwise (Disjoint on fun m ↦ opensComapSubtype W (U m)) := fun i j hij ↦ by
@@ -260,6 +277,7 @@ theorem exists_even_odd_nat_cover_finite_sup {E H M : Type*} [NormedAddCommGroup
     · rintro ⟨m, hxm, hxm1⟩; rcases Nat.even_or_odd' m with ⟨k, hk | hk⟩ <;> subst hk
       · exact ⟨⟨k, hxm⟩, ⟨k, hxm1⟩⟩
       · refine ⟨⟨k + 1, ?_⟩, ⟨k, hxm⟩⟩; convert hxm1 using 2
+
 /-- **Bredon–Lee open-cover bootstrap for the ambient manifold.** On a Hausdorff σ-compact
 finite-dimensional `C^∞` manifold `M`, a property `P : Opens M → Prop` holds on `⊤` if it holds
 on `⊥`, on an intersection-closed basis `B`, and is closed under binary Mayer–Vietoris gluing and
@@ -281,6 +299,7 @@ theorem opens_top_of_basis {E H M : Type*} [NormedAddCommGroup E] [NormedSpace �
   rw [show Ue ⊓ Uo = ⨆ m : ℕ, (s m).sup id ⊓ (s (m + 1)).sup id from hinter_eq]
   exact hiSup_disjoint _ hinter fun m ↦
     opens_finset_sup_inf_induction P hbot hsup hbase hB_inf (hsB m) (hsB (m + 1))
+
 /-- **Open-cover bootstrap on every open subset.** Under the hypotheses of `opens_top_of_basis`,
 `P W` holds for every `W : Opens M`. -/
 theorem opens_induction_of_basis {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -312,6 +331,7 @@ theorem opens_induction_of_basis {E H M : Type*} [NormedAddCommGroup E] [NormedS
     (fun U hUdisj hU ↦ by
       change P (opensMapSubtype W (⨆ m, U m)); rw [opensMapSubtype_iSup]
       exact hiSup_disjoint _ (pairwise_disjoint_opensMapSubtype W hUdisj) hU)
+
 /-- Neighborhood formulation of `opens_induction_of_basis`. -/
 theorem opens_induction_of_forall_mem {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
@@ -336,21 +356,27 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 /-- An open subset `V` of a model space `H` for `I : ModelWithCorners ℝ E H` is relatively convex
 when it is open in `H` and its image `I '' V` in `E` is convex. -/
 def RelativelyConvex (V : Set H) : Prop := IsOpen V ∧ Convex ℝ (I '' V)
+
 theorem relativelyConvex_def (V : Set H) :
     RelativelyConvex I V ↔ IsOpen V ∧ Convex ℝ (I '' V) := Iff.rfl
+
 @[simp] theorem relativelyConvex_modelWithCornersSelf_iff (V : Set E) :
     RelativelyConvex 𝓘(ℝ, E) V ↔ IsOpen V ∧ Convex ℝ V := by simp [RelativelyConvex]
 
 variable {I}
 theorem RelativelyConvex.isOpen {V : Set H} (hV : RelativelyConvex I V) : IsOpen V := hV.1
+
 theorem RelativelyConvex.convex_image {V : Set H} (hV : RelativelyConvex I V) :
     Convex ℝ (I '' V) := hV.2
+
 theorem RelativelyConvex.of_preimage (I : ModelWithCorners ℝ E H) {W : Set E} (hWo : IsOpen W)
     (hWc : Convex ℝ W) : RelativelyConvex I (I ⁻¹' W) := ⟨hWo.preimage I.continuous,
   by rw [Set.image_preimage_eq_inter_range]; exact hWc.inter I.convex_range⟩
+
 theorem RelativelyConvex.ball_preimage (I : ModelWithCorners ℝ E H) (z : E) (r : ℝ) :
     RelativelyConvex I (I ⁻¹' Metric.ball z r) :=
   RelativelyConvex.of_preimage I Metric.isOpen_ball (convex_ball z r)
+
 theorem RelativelyConvex.inter {V₁ V₂ : Set H} (h₁ : RelativelyConvex I V₁)
     (h₂ : RelativelyConvex I V₂) : RelativelyConvex I (V₁ ∩ V₂) :=
   ⟨h₁.1.inter h₂.1, by rw [Set.image_inter I.injective]; exact h₁.2.inter h₂.2⟩

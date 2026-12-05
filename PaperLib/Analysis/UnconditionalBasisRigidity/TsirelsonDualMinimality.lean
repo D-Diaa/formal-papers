@@ -459,10 +459,14 @@ private def cjtState (p : ℕ → ℕ) (hp : StrictMono p) :
     ⟨(b, lastIdx + 1), ⟨by omega, by omega⟩⟩
 
 private def cjtCut (p : ℕ → ℕ) (hp : StrictMono p) (k : ℕ) : ℕ := (cjtState p hp k).1.1
+
 private lemma cjtCut_zero (p : ℕ → ℕ) (hp : StrictMono p) : cjtCut p hp 0 = 1 := rfl
+
 private lemma cjtCut_one (p : ℕ → ℕ) (hp : StrictMono p) : cjtCut p hp 1 = max 2 (p 0 + 1) := rfl
+
 private lemma cjtCut_lt_succ (p : ℕ → ℕ) (hp : StrictMono p) (k : ℕ) :
     cjtCut p hp k < cjtCut p hp (k + 1) := (cjtState p hp k).2.2
+
 private lemma cjtCut_strictMono (p : ℕ → ℕ) (hp : StrictMono p) : StrictMono (cjtCut p hp) :=
   strictMono_nat_of_lt_succ (cjtCut_lt_succ p hp)
 
@@ -474,15 +478,20 @@ private lemma add_one_le_cjtCut (p : ℕ → ℕ) (hp : StrictMono p) (k : ℕ) 
 
 private def cjtCard (p : ℕ → ℕ) (hp : StrictMono p) (k : ℕ) : ℕ :=
   intervalNetCard (cjtCut p hp k) (cjtCut p hp (k + 1))
+
 private lemma one_le_cjtCard (p : ℕ → ℕ) (hp : StrictMono p) (k : ℕ) : 1 ≤ cjtCard p hp k :=
   one_le_intervalNetCard (cjtCut_lt_succ p hp k)
+
 private def cjtSlot (p : ℕ → ℕ) (hp : StrictMono p) (k : ℕ) (m : Fin (cjtCard p hp k)) : ℕ :=
   p (max (cjtCut p hp (k + 1)) (cjtCard p hp k) + m.1)
+
 private lemma cjtSlot_strictMono (p : ℕ → ℕ) (hp : StrictMono p) (k : ℕ) :
     StrictMono (cjtSlot p hp k) := fun _ _ hlt ↦ hp (Nat.add_lt_add_left hlt _)
+
 private lemma cjtCut_succ_le_cjtSlot (p : ℕ → ℕ) (hp : StrictMono p) (k : ℕ)
     (m : Fin (cjtCard p hp k)) : cjtCut p hp (k + 1) ≤ cjtSlot p hp k m :=
   ((le_max_left _ _).trans (Nat.le_add_right _ _)).trans (hp.id_le _)
+
 private lemma cjtCard_le_cjtSlot_zero (p : ℕ → ℕ) (hp : StrictMono p) (k : ℕ) :
     cjtCard p hp k ≤ cjtSlot p hp k ⟨0, one_le_cjtCard p hp k⟩ :=
   ((le_max_right _ _).trans (Nat.le_add_right _ _)).trans (hp.id_le _)

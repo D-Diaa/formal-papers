@@ -47,6 +47,7 @@ private lemma rpow_split_of_nonneg {x θ : ℝ} (hx : 0 ≤ x) (hθ : θ ∈ Ioo
   rcases hx.eq_or_lt with rfl | hxpos
   · rw [Real.zero_rpow hθ.1.ne', zero_mul]
   · rw [← Real.rpow_add hxpos, add_sub_cancel, Real.rpow_one]
+
 private lemma eq_zero_of_forall_Ioo_exp_neg {p q α C h₀ : ℝ} (hp : 0 ≤ p) (hα : 0 < α)
     (hh₀ : 0 < h₀) (hb : ∀ h ∈ Ioo 0 h₀, p ≤ C * (Real.exp (-α / h) * q)) : p = 0 := by
   refine le_antisymm ?_ hp
@@ -132,6 +133,7 @@ theorem le_mul_rpow_of_forall_Ioo_exp {p q r α β C h₀ : ℝ}
         (by linarith [le_max_right C (C * Real.exp (α / h₀)),
           show (0 : ℝ) ≤ C * Real.exp (α / h₀) by positivity])
     gcongr
+
 /-- Uniform exponential interpolation lemma with constants independent of `p, q, r`. -/
 theorem exists_mul_rpow_of_forall_Ioo_exp {α β A h₀ : ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hA : 0 < A) (hh₀ : 0 < h₀) :
@@ -143,6 +145,7 @@ theorem exists_mul_rpow_of_forall_Ioo_exp {α β A h₀ : ℝ}
     fun hp hq hr hpq hb ↦ by
       simpa using le_mul_rpow_of_forall_Ioo_exp_of_le_mul hp hq hr hα hβ hA one_pos hh₀ hpq
         (fun h hh ↦ by simpa using hb h hh)⟩
+
 /-- Squared-norm exponential parameter optimization for `L²` Carleman estimates. -/
 theorem le_mul_rpow_of_forall_Ioo_exp_sq {p q r α β C₀ C h₀ : ℝ}
     (hp : 0 ≤ p) (hq : 0 ≤ q) (hr : 0 ≤ r) (hα : 0 < α) (hβ : 0 < β) (hC₀ : 0 < C₀) (hC : 0 < C)
@@ -159,6 +162,7 @@ theorem le_mul_rpow_of_forall_Ioo_exp_sq {p q r α β C₀ C h₀ : ℝ}
     rw [← Real.rpow_natCast x 2, ← Real.rpow_mul hx, mul_comm, Real.rpow_mul hx, Real.rpow_natCast]
   exact (sq_le_sq₀ hp (by positivity)).mp <| hsq.trans_eq <| by
     rw [h2 hq, h2 hr]; ring_nf; rw [Real.sq_sqrt (by positivity)]; ring
+
 /-- Three-weight squared-norm Carleman interpolation for `b₁ < b₂ < b₃`. -/
 theorem le_mul_rpow_of_forall_Ioo_three_exp_sq {p q r b₁ b₂ b₃ C₀ C h₀ : ℝ}
     (hp : 0 ≤ p) (hq : 0 ≤ q) (hr : 0 ≤ r) (hb₁₂ : b₁ < b₂) (hb₂₃ : b₂ < b₃)
@@ -177,6 +181,7 @@ theorem le_mul_rpow_of_forall_Ioo_three_exp_sq {p q r b₁ b₂ b₃ C₀ C h₀
           show Real.exp (2 * (b₃ - b₂) / h) = Real.exp (-(2 * b₂ / h)) * Real.exp (2 * b₃ / h)
             by rw [← Real.exp_add]; congr 1; ring]; ring
   simpa only [show b₂ - b₁ + (b₃ - b₂) = b₃ - b₁ by ring] using h1
+
 /-- Sharpness counterexample: omitting `p ≤ C₀ * q` breaks uniform interpolation on `(0, h₀)`. -/
 theorem not_exists_mul_rpow_without_apriori_bound {α β C h₀ : ℝ} (hβ : 0 < β) (hC : 0 < C) :
     ¬ ∃ C' > 0, ∃ ν ∈ Ioo (0 : ℝ) 1, ∀ p q r : ℝ, 0 < p → 0 < q → 0 < r →
@@ -308,30 +313,38 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 /-- Convergent hyperbolic sine wave packet `F_t = ∑_{m=0}^∞ (t^{2m+1}/(2m+1)!) B^m σ`. -/
 noncomputable def spectralSinhWave (B : H →L[ℂ] H) (t : ℝ) (σ : H) : H :=
   ∑' m : ℕ, ((t : ℂ) ^ (2 * m + 1) / (Nat.factorial (2 * m + 1) : ℂ)) • (B ^ m) σ
+
 /-- Convergent hyperbolic cosine wave packet `G_t = ∑_{m=0}^∞ (t^{2m}/(2m)!) B^m σ`. -/
 noncomputable def spectralCoshWave (B : H →L[ℂ] H) (t : ℝ) (σ : H) : H :=
   ∑' m : ℕ, ((t : ℂ) ^ (2 * m) / (Nat.factorial (2 * m) : ℂ)) • (B ^ m) σ
+
 /-- Unfolding equation for `TauCeti.PDE.spectralSinhWave`. -/
 theorem spectralSinhWave_def (B : H →L[ℂ] H) (t : ℝ) (σ : H) : spectralSinhWave B t σ =
     ∑' m : ℕ, ((t : ℂ) ^ (2 * m + 1) / (Nat.factorial (2 * m + 1) : ℂ)) • (B ^ m) σ := by rfl
+
 /-- Unfolding equation for `TauCeti.PDE.spectralCoshWave`. -/
 theorem spectralCoshWave_def (B : H →L[ℂ] H) (t : ℝ) (σ : H) : spectralCoshWave B t σ =
     ∑' m : ℕ, ((t : ℂ) ^ (2 * m) / (Nat.factorial (2 * m) : ℂ)) • (B ^ m) σ := by rfl
+
 @[simp, grind =] theorem spectralSinhWave_zero (B : H →L[ℂ] H) (σ : H) :
     spectralSinhWave B 0 σ = 0 := by simp [spectralSinhWave_def]
+
 @[simp, grind =] theorem spectralCoshWave_zero (B : H →L[ℂ] H) (σ : H) :
     spectralCoshWave B 0 σ = σ := by
   rw [spectralCoshWave_def, tsum_eq_single 0]
   · simp
   · intro m hm; simp [Complex.ofReal_zero, zero_pow (show 2 * m ≠ 0 by omega)]
+
 @[simp, grind =] theorem spectralSinhWave_apply_zero (B : H →L[ℂ] H) (t : ℝ) :
     spectralSinhWave B t 0 = 0 := by simp [spectralSinhWave_def]
+
 @[simp, grind =] theorem spectralCoshWave_apply_zero (B : H →L[ℂ] H) (t : ℝ) :
     spectralCoshWave B t 0 = 0 := by simp [spectralCoshWave_def]
 
 private lemma real_div_natCast_smul_eq (r : ℝ) (k : ℕ) (v : H) :
     ((r : ℂ) ^ k / (Nat.factorial k : ℂ)) • v = (r ^ k / (Nat.factorial k : ℝ)) • v := by
   rw [← Complex.ofReal_pow, ← Complex.ofReal_natCast, ← Complex.ofReal_div, Complex.coe_smul]
+
 private lemma norm_pow_apply_le (B : H →L[ℂ] H) {M : ℝ} (hBM : ‖B‖ ≤ M) (σ : H) (m : ℕ) :
     ‖(B ^ m) σ‖ ≤ M ^ m * ‖σ‖ := by
   induction m with
@@ -340,11 +353,13 @@ private lemma norm_pow_apply_le (B : H →L[ℂ] H) {M : ℝ} (hBM : ‖B‖ ≤
     rw [pow_succ', mul_apply_eq_comp, pow_succ']
     exact (B.le_opNorm _).trans <|
       (mul_le_mul hBM ih (norm_nonneg _) (le_trans (norm_nonneg B) hBM)).trans_eq (by ring)
+
 private lemma norm_wave_term_le (B : H →L[ℂ] H) {M : ℝ} (hBM : ‖B‖ ≤ M)
     (t : ℝ) (σ : H) (k m : ℕ) : ‖((t : ℂ) ^ k / (Nat.factorial k : ℂ)) • (B ^ m) σ‖ ≤
       (|t| ^ k / (Nat.factorial k : ℝ)) * M ^ m * ‖σ‖ := by
   rw [norm_smul, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs, Complex.norm_natCast]
   exact (mul_le_mul_of_nonneg_left (norm_pow_apply_le B hBM σ m) (by positivity)).trans_eq (by ring)
+
 private lemma odd_term_le_mul_even (R M C : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M) (hC : 0 ≤ C) (m : ℕ) :
     (R ^ (2 * m + 1) / (Nat.factorial (2 * m + 1) : ℝ)) * M ^ m * C ≤
       R * ((R ^ (2 * m) / (Nat.factorial (2 * m) : ℝ)) * M ^ m * C) := by
@@ -356,14 +371,17 @@ private lemma odd_term_le_mul_even (R M C : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M) (
           rw [pow_succ]; ring
     _ ≤ R * (R ^ (2 * m) * (1 / (Nat.factorial (2 * m) : ℝ)) * M ^ m * C) := by gcongr
     _ = _ := by ring
+
 private lemma summable_even_bound (R M C : ℝ) (hM : 0 ≤ M) :
     Summable fun m : ℕ ↦ (R ^ (2 * m) / (Nat.factorial (2 * m) : ℝ)) * M ^ m * C :=
   ((Real.hasSum_cosh (R * Real.sqrt M)).summable.mul_right C).congr fun m ↦ by
     rw [mul_pow, pow_mul, pow_mul, Real.sq_sqrt hM]; ring
+
 private lemma summable_odd_bound (R M C : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M) (hC : 0 ≤ C) :
     Summable fun m : ℕ ↦ (R ^ (2 * m + 1) / (Nat.factorial (2 * m + 1) : ℝ)) * M ^ m * C :=
   Summable.of_nonneg_of_le (fun _ ↦ by positivity) (odd_term_le_mul_even R M C hR hM hC)
     ((summable_even_bound R M C hM).mul_left R)
+
 private lemma hasDerivAt_pow_div_factorial_smul (k : ℕ) (s : ℝ) (v : H) :
     HasDerivAt (fun z : ℝ ↦ ((z : ℂ) ^ (k + 1) / (Nat.factorial (k + 1) : ℂ)) • v)
       (((s : ℂ) ^ k / (Nat.factorial k : ℂ)) • v) s := by
@@ -372,6 +390,7 @@ private lemma hasDerivAt_pow_div_factorial_smul (k : ℕ) (s : ℝ) (v : H) :
     (Nat.factorial (k + 1) : ℝ)).congr_deriv ?_).smul_const v
   simp only [Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add_one]
   field_simp [show (k : ℝ) + 1 ≠ 0 by positivity, Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)]
+
 private lemma hasDerivAt_re_inner_complex {f g : ℝ → H} {f' g' : H} {t : ℝ}
     (hf : HasDerivAt f f' t) (hg : HasDerivAt g g' t) :
     HasDerivAt (fun s ↦ RCLike.re ⟪f s, g s⟫_ℂ)
@@ -381,6 +400,7 @@ private lemma hasDerivAt_re_inner_complex {f g : ℝ → H} {f' g' : H} {t : ℝ
   refine (Complex.continuous_re.continuousAt.tendsto.comp hprod).congr fun h ↦ ?_
   simp only [Function.comp_apply, RCLike.re_to_complex, smul_eq_mul, Complex.real_smul,
     Complex.re_ofReal_mul, Complex.sub_re]
+
 private lemma re_inner_apply_nonneg_of_nonneg {B : H →L[ℂ] H} (hB : 0 ≤ B) (v : H) :
     0 ≤ RCLike.re ⟪v, B v⟫_ℂ := by
   have hpos := ContinuousLinearMap.nonneg_iff_isPositive.mp hB
@@ -435,16 +455,19 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 noncomputable def spectralSubspace (P : H →ₗ.[ℂ] H) (hP : IsSelfAdjoint P) (lam : ℝ) :
     Submodule ℂ H :=
   LinearMap.range (((P.realSpectralPVM hP).proj (Iic lam) measurableSet_Iic) : H →ₗ[ℂ] H)
+
 /-- Unfolding equation for `TauCeti.PDE.spectralSubspace`. -/
 theorem spectralSubspace_def (P : H →ₗ.[ℂ] H) (hP : IsSelfAdjoint P) (lam : ℝ) :
     spectralSubspace P hP lam =
       LinearMap.range (((P.realSpectralPVM hP).proj (Iic lam) measurableSet_Iic) : H →ₗ[ℂ] H) := by
   rfl
+
 @[simp, grind =] theorem mem_spectralSubspace_iff {P : H →ₗ.[ℂ] H} {hP : IsSelfAdjoint P}
     {lam : ℝ} {σ : H} : σ ∈ spectralSubspace P hP lam ↔
       (P.realSpectralPVM hP).proj (Iic lam) measurableSet_Iic σ = σ :=
   ⟨fun ⟨x, hx⟩ ↦ hx ▸ (P.realSpectralPVM hP).proj_apply_proj (Iic lam) measurableSet_Iic x,
    fun h ↦ ⟨σ, h⟩⟩
+
 /-- Monotonicity of `spectralSubspace P hP lam` in the cutoff `lam`. -/
 theorem spectralSubspace_mono {P : H →ₗ.[ℂ] H} (hP : IsSelfAdjoint P) {lam₁ lam₂ : ℝ}
     (h : lam₁ ≤ lam₂) : spectralSubspace P hP lam₁ ≤ spectralSubspace P hP lam₂ :=
@@ -459,6 +482,7 @@ private lemma realSpectralPVM_diag_proj {P : H →ₗ.[ℂ] H} (hP : IsSelfAdjoi
     set E := P.realSpectralPVM hP
     rw [← E.enorm_sq_proj_apply C hC, ← mul_apply_eq_comp, E.proj_inter C B hC hB,
       E.enorm_sq_proj_apply, Measure.restrict_apply hC]
+
 private noncomputable def idIccSymbol (a b : ℝ) : BoundedBorelFunction ℝ :=
   BoundedBorelFunction.ofFunction (fun t : ℝ ↦ if t ∈ Icc a b then (t : ℂ) else 0)
     (Complex.continuous_ofReal.measurable.ite measurableSet_Icc measurable_const)
@@ -468,12 +492,14 @@ private noncomputable def idIccSymbol (a b : ℝ) : BoundedBorelFunction ℝ :=
         exact abs_le.mpr ⟨by linarith [neg_abs_le a, le_max_left |a| |b|, ht.1],
           by linarith [le_abs_self b, le_max_right |a| |b|, ht.2]⟩
       · simp⟩
+
 private lemma mem_domain_of_proj_Icc_eq_self {P : H →ₗ.[ℂ] H} (hP : IsSelfAdjoint P) {a b : ℝ}
     {σ : H} (hσ : (P.realSpectralPVM hP).proj (Icc a b) measurableSet_Icc σ = σ) :
     σ ∈ P.domain := by
   rw [P.mem_domain_iff_integrable_sq_realSpectralPVM hP, ← hσ,
     realSpectralPVM_diag_proj hP measurableSet_Icc σ]
   exact (continuous_pow 2).integrableOn_Icc
+
 private lemma apply_eq_integral_idIccSymbol {P : H →ₗ.[ℂ] H} (hP : IsSelfAdjoint P) {a b : ℝ}
     {σ : H} (hσ : (P.realSpectralPVM hP).proj (Icc a b) measurableSet_Icc σ = σ) :
     P ⟨σ, mem_domain_of_proj_Icc_eq_self hP hσ⟩ =
@@ -571,16 +597,20 @@ noncomputable def truncatedShiftedSymbol (c' lam : ℝ) : BoundedBorelFunction �
       · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith [ht.1])]
         exact (by linarith [ht.2] : t + c' ≤ lam + c').trans (le_max_left _ _)
       · simp⟩
+
 /-- Unfolding equation for `TauCeti.PDE.truncatedShiftedSymbol`. -/
 theorem truncatedShiftedSymbol_def (c' lam : ℝ) : ⇑(truncatedShiftedSymbol c' lam) =
     fun t : ℝ ↦ if t ∈ Icc (-c') lam then ((t + c' : ℝ) : ℂ) else 0 :=
   funext fun _ ↦ BoundedBorelFunction.ofFunction_apply ..
+
 @[simp, grind =] theorem truncatedShiftedSymbol_apply (c' lam t : ℝ) :
     truncatedShiftedSymbol c' lam t = if t ∈ Icc (-c') lam then ((t + c' : ℝ) : ℂ) else 0 :=
   BoundedBorelFunction.ofFunction_apply ..
+
 /-- Bounded positive self-adjoint operator representing `P + c'` on `spectralSubspace P hP lam`. -/
 noncomputable def truncatedShiftedOp (P : H →ₗ.[ℂ] H) (hP : IsSelfAdjoint P) (c' lam : ℝ) :
     H →L[ℂ] H := (P.realSpectralPVM hP).integral (truncatedShiftedSymbol c' lam)
+
 /-- Unfolding equation for `TauCeti.PDE.truncatedShiftedOp`. -/
 theorem truncatedShiftedOp_def (P : H →ₗ.[ℂ] H) (hP : IsSelfAdjoint P) (c' lam : ℝ) :
     truncatedShiftedOp P hP c' lam =
@@ -658,6 +688,7 @@ private lemma summable_spectralSinhWave_term (B : H →L[ℂ] H) (t : ℝ) (σ :
   Summable.of_norm_bounded
     (summable_odd_bound |t| ‖B‖ ‖σ‖ (abs_nonneg t) (norm_nonneg B) (norm_nonneg σ))
     (fun m ↦ norm_wave_term_le B le_rfl t σ (2 * m + 1) m)
+
 private lemma summable_spectralCoshWave_term (B : H →L[ℂ] H) (t : ℝ) (σ : H) :
     Summable fun m : ℕ ↦ ((t : ℂ) ^ (2 * m) / (Nat.factorial (2 * m) : ℂ)) • (B ^ m) σ :=
   Summable.of_norm_bounded (summable_even_bound |t| ‖B‖ ‖σ‖ (norm_nonneg B))
@@ -726,16 +757,19 @@ private lemma tsum_wave_mem_spectralSubspace {P : H →ₗ.[ℂ] H} (hP : IsSelf
   | succ k =>
     rw [pow_succ', mul_apply_eq_comp]
     exact mem_spectralSubspace_iff.mp (truncatedShiftedOp_mem_spectralSubspace P hP c' lam _)
+
 /-- `spectralSinhWave` preserves `spectralSubspace P hP lam`. -/
 theorem spectralSinhWave_mem_spectralSubspace {P : H →ₗ.[ℂ] H} (hP : IsSelfAdjoint P)
     (c' lam t : ℝ) {σ : H} (hσ : σ ∈ spectralSubspace P hP lam) :
     spectralSinhWave (truncatedShiftedOp P hP c' lam) t σ ∈ spectralSubspace P hP lam :=
   tsum_wave_mem_spectralSubspace hP c' lam hσ (summable_spectralSinhWave_term _ t σ)
+
 /-- `spectralCoshWave` preserves `spectralSubspace P hP lam`. -/
 theorem spectralCoshWave_mem_spectralSubspace {P : H →ₗ.[ℂ] H} (hP : IsSelfAdjoint P)
     (c' lam t : ℝ) {σ : H} (hσ : σ ∈ spectralSubspace P hP lam) :
     spectralCoshWave (truncatedShiftedOp P hP c' lam) t σ ∈ spectralSubspace P hP lam :=
   tsum_wave_mem_spectralSubspace hP c' lam hσ (summable_spectralCoshWave_term _ t σ)
+
 /-- For `σ ∈ spectralSubspace P hP lam`, `spectralSinhWave` stays in `P.domain`. -/
 theorem spectralSinhWave_mem_domain {P : H →ₗ.[ℂ] H} (hP : IsSelfAdjoint P) {c' lam : ℝ}
     (hlower : ∀ ψ : P.domain, -c' * ‖(ψ : H)‖ ^ 2 ≤ RCLike.re ⟪(ψ : H), P ψ⟫_ℂ)
@@ -743,6 +777,7 @@ theorem spectralSinhWave_mem_domain {P : H →ₗ.[ℂ] H} (hP : IsSelfAdjoint P
     spectralSinhWave (truncatedShiftedOp P hP c' lam) t σ ∈ P.domain :=
   mem_domain_of_mem_spectralSubspace hP hlower
     (spectralSinhWave_mem_spectralSubspace hP c' lam t hσ)
+
 /-- Elliptic wave equation `P F_t + c' • F_t = B F_t = ∂_t^2 F_t` for `σ ∈ V_lam`. -/
 theorem apply_spectralSinhWave_add_smul {P : H →ₗ.[ℂ] H} (hP : IsSelfAdjoint P) {c' lam : ℝ}
     (hlower : ∀ ψ : P.domain, -c' * ‖(ψ : H)‖ ^ 2 ≤ RCLike.re ⟪(ψ : H), P ψ⟫_ℂ)
@@ -808,6 +843,7 @@ private lemma energy_factor_le_exp {T c_shift c_inv M : ℝ}
           (Real.exp (2 * T) * Real.exp (2 * T * M)) =
         T * ((1 + c_shift + c_inv) * T ^ 2 + 1) * Real.exp (2 * T) *
           (Real.exp (2 * T * M) * Real.exp M) by ring, ← Real.exp_add]; congr 2; ring
+
 private lemma wave_integral_bounds {B : H →L[ℂ] H} {M T c_shift c_inv : ℝ}
     (hB : 0 ≤ B) (hM : 0 ≤ M) (hBM : ‖B‖ ≤ M) (hT : 0 < T)
     (hc_shift : 0 ≤ c_shift) (hc_inv : 0 ≤ c_inv) (σ : H) :
@@ -929,6 +965,7 @@ private noncomputable def diagTwoCLM : EuclideanSpace ℂ (Fin 2) →L[ℂ] Eucl
     { toFun := fun v ↦ WithLp.toLp 2 ![0, v 1]
       map_add' := fun _ _ ↦ by ext i; fin_cases i <;> simp
       map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> simp }
+
 private lemma isSelfAdjoint_diagTwoCLM : IsSelfAdjoint diagTwoCLM := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff']
   refine ContinuousLinearMap.ext fun u ↦ ext_inner_right ℂ fun v ↦ ?_

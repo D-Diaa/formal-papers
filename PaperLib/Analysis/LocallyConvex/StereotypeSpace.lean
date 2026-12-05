@@ -200,8 +200,11 @@ instance Dual.instSMul {M : Type*} [Monoid M] [DistribMulAction M 𝕜] [SMulCom
   ⟨fun c f ↦ ⟨c • f.toCLM⟩⟩
 
 @[simp] theorem Dual.zero_apply (x : X) : (0 : Dual 𝕜 X) x = 0 := by rfl
+
 @[simp] theorem Dual.add_apply (f g : Dual 𝕜 X) (x : X) : (f + g) x = f x + g x := by rfl
+
 @[simp] theorem Dual.neg_apply (f : Dual 𝕜 X) (x : X) : (-f) x = -f x := by rfl
+
 @[simp] theorem Dual.sub_apply (f g : Dual 𝕜 X) (x : X) : (f - g) x = f x - g x := by rfl
 
 @[simp]

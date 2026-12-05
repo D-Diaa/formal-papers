@@ -115,46 +115,57 @@ variable {ι : Type*} [Fintype ι]
 /-- The **clockwise one-sided Tristram--Levine signature limit** `σ_ω⁻(V)` at `ω : Circle`. -/
 noncomputable def tristramLevineLeftLim (V : Matrix ι ι ℝ) (ω : Circle) : ℤ :=
   leftLim (fun t : ℝ ↦ tristramLevineSignature V ↑(ω * Circle.exp t)) 0
+
 /-- The **counterclockwise one-sided Tristram--Levine limit** `σ_ω⁺(V)` at `ω : Circle`. -/
 noncomputable def tristramLevineRightLim (V : Matrix ι ι ℝ) (ω : Circle) : ℤ :=
   rightLim (fun t : ℝ ↦ tristramLevineSignature V ↑(ω * Circle.exp t)) 0
+
 /-- The **Tristram--Levine signature jump** `j_ω(V) = σ_ω⁺(V) - σ_ω⁻(V)` at `ω : Circle`. -/
 noncomputable def tristramLevineJump (V : Matrix ι ι ℝ) (ω : Circle) : ℤ :=
   tristramLevineRightLim V ω - tristramLevineLeftLim V ω
+
 /-- Defining formula for `tristramLevineLeftLim`. -/
 theorem tristramLevineLeftLim_def (V : Matrix ι ι ℝ) (ω : Circle) : tristramLevineLeftLim V ω =
     leftLim (fun t : ℝ ↦ tristramLevineSignature V ↑(ω * Circle.exp t)) 0 := rfl
+
 /-- Defining formula for `tristramLevineRightLim`. -/
 theorem tristramLevineRightLim_def (V : Matrix ι ι ℝ) (ω : Circle) : tristramLevineRightLim V ω =
     rightLim (fun t : ℝ ↦ tristramLevineSignature V ↑(ω * Circle.exp t)) 0 := rfl
+
 /-- Defining formula for `tristramLevineJump`. -/
 theorem tristramLevineJump_def (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineJump V ω = tristramLevineRightLim V ω - tristramLevineLeftLim V ω := rfl
+
 /-- `averagedTristramLevineSignature V ω = (σ_ω⁻(V) + σ_ω⁺(V)) / 2` in `ℚ`. -/
 theorem averagedTristramLevineSignature_eq_half_add (V : Matrix ι ι ℝ) (ω : Circle) :
     averagedTristramLevineSignature V ω =
       ((tristramLevineLeftLim V ω : ℚ) + tristramLevineRightLim V ω) / 2 := by
   rw [averagedTristramLevineSignature_def, tristramLevineLeftLim_def, tristramLevineRightLim_def]
+
 /-- Rational bridge: `σ_ω⁺(V) = σ_ω^avg(V) + j_ω(V) / 2` in `ℚ`. -/
 theorem tristramLevineRightLim_ratCast (V : Matrix ι ι ℝ) (ω : Circle) :
     (tristramLevineRightLim V ω : ℚ) =
       averagedTristramLevineSignature V ω + (tristramLevineJump V ω : ℚ) / 2 := by
   rw [averagedTristramLevineSignature_eq_half_add, tristramLevineJump_def]; push_cast; ring
+
 /-- Rational bridge: `σ_ω⁻(V) = σ_ω^avg(V) - j_ω(V) / 2` in `ℚ`. -/
 theorem tristramLevineLeftLim_ratCast (V : Matrix ι ι ℝ) (ω : Circle) :
     (tristramLevineLeftLim V ω : ℚ) =
       averagedTristramLevineSignature V ω - (tristramLevineJump V ω : ℚ) / 2 := by
   rw [averagedTristramLevineSignature_eq_half_add, tristramLevineJump_def]; push_cast; ring
+
 /-- Evaluating `tristramLevineLeftLim` from eventual constancy on `t < 0`. -/
 theorem tristramLevineLeftLim_eq_of_eventually {V : Matrix ι ι ℝ} {ω : Circle} {a : ℤ}
     (ha : ∀ᶠ t : ℝ in 𝓝[<] 0, tristramLevineSignature V ↑(ω * Circle.exp t) = a) :
     tristramLevineLeftLim V ω = a :=
   leftLim_eq_of_tendsto (tendsto_const_nhds.congr' (ha.mono fun _ h ↦ h.symm))
+
 /-- Evaluating `tristramLevineRightLim` from eventual constancy on `t > 0`. -/
 theorem tristramLevineRightLim_eq_of_eventually {V : Matrix ι ι ℝ} {ω : Circle} {b : ℤ}
     (hb : ∀ᶠ t : ℝ in 𝓝[>] 0, tristramLevineSignature V ↑(ω * Circle.exp t) = b) :
     tristramLevineRightLim V ω = b :=
   rightLim_eq_of_tendsto (tendsto_const_nhds.congr' (hb.mono fun _ h ↦ h.symm))
+
 /-- Evaluating `tristramLevineJump` from eventual constancy on `t < 0` and `t > 0`. -/
 theorem tristramLevineJump_eq_of_eventually {V : Matrix ι ι ℝ} {ω : Circle} {a b : ℤ}
     (ha : ∀ᶠ t : ℝ in 𝓝[<] 0, tristramLevineSignature V ↑(ω * Circle.exp t) = a)
@@ -172,82 +183,100 @@ variable {ι κ : Type*} [Fintype ι]
 @[simp, grind =] theorem tristramLevineLeftLim_zero_matrix (ω : Circle) :
     tristramLevineLeftLim (0 : Matrix ι ι ℝ) ω = 0 :=
   tristramLevineLeftLim_eq_of_eventually (.of_forall fun _ ↦ tristramLevineSignature_zero_matrix _)
+
 /-- The zero matrix has counterclockwise Tristram--Levine limit `0` everywhere on `Circle`. -/
 @[simp, grind =] theorem tristramLevineRightLim_zero_matrix (ω : Circle) :
     tristramLevineRightLim (0 : Matrix ι ι ℝ) ω = 0 :=
   tristramLevineRightLim_eq_of_eventually (.of_forall fun _ ↦ tristramLevineSignature_zero_matrix _)
+
 /-- The zero matrix has zero Tristram--Levine signature jump everywhere on `Circle`. -/
 @[simp, grind =] theorem tristramLevineJump_zero_matrix (ω : Circle) :
     tristramLevineJump (0 : Matrix ι ι ℝ) ω = 0 := by simp [tristramLevineJump_def]
+
 /-- Transposing a real square matrix preserves its clockwise Tristram--Levine limit. -/
 @[simp, grind =] theorem tristramLevineLeftLim_transpose (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineLeftLim Vᵀ ω = tristramLevineLeftLim V ω := by
   simp only [tristramLevineLeftLim_def, tristramLevineSignature_transpose]
+
 /-- Transposing a real square matrix preserves its counterclockwise Tristram--Levine limit. -/
 @[simp, grind =] theorem tristramLevineRightLim_transpose (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineRightLim Vᵀ ω = tristramLevineRightLim V ω := by
   simp only [tristramLevineRightLim_def, tristramLevineSignature_transpose]
+
 /-- Transposing a Seifert matrix preserves its Tristram--Levine signature jump. -/
 @[simp, grind =] theorem tristramLevineJump_transpose (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineJump Vᵀ ω = tristramLevineJump V ω := by simp [tristramLevineJump_def]
+
 /-- Reindexing along an equivalence preserves the clockwise Tristram--Levine limit. -/
 @[simp, grind =] theorem tristramLevineLeftLim_submatrix_equiv_self [Fintype κ] (e : ι ≃ κ)
     (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineLeftLim (V.submatrix e.symm e.symm) ω = tristramLevineLeftLim V ω := by
   simp only [tristramLevineLeftLim_def, tristramLevineSignature_submatrix_equiv_self]
+
 /-- Reindexing along an equivalence preserves the counterclockwise Tristram--Levine limit. -/
 @[simp, grind =] theorem tristramLevineRightLim_submatrix_equiv_self [Fintype κ] (e : ι ≃ κ)
     (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineRightLim (V.submatrix e.symm e.symm) ω = tristramLevineRightLim V ω := by
   simp only [tristramLevineRightLim_def, tristramLevineSignature_submatrix_equiv_self]
+
 /-- Reindexing along an equivalence preserves the Tristram--Levine signature jump. -/
 @[simp, grind =] theorem tristramLevineJump_submatrix_equiv_self [Fintype κ] (e : ι ≃ κ)
     (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineJump (V.submatrix e.symm e.symm) ω = tristramLevineJump V ω := by
   simp [tristramLevineJump_def]
+
 /-- Negating a real square matrix negates its clockwise Tristram--Levine limit. -/
 @[simp, grind =] theorem tristramLevineLeftLim_neg (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineLeftLim (-V) ω = -tristramLevineLeftLim V ω := by
   simp only [tristramLevineLeftLim_def, tristramLevineSignature_neg]
   exact (Homeomorph.neg ℤ).leftLim_comp _ 0
+
 /-- Negating a real square matrix negates its counterclockwise Tristram--Levine limit. -/
 @[simp, grind =] theorem tristramLevineRightLim_neg (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineRightLim (-V) ω = -tristramLevineRightLim V ω := by
   simp only [tristramLevineRightLim_def, tristramLevineSignature_neg]
   exact (Homeomorph.neg ℤ).rightLim_comp _ 0
+
 /-- Negating a Seifert matrix negates its Tristram--Levine signature jump. -/
 @[simp, grind =] theorem tristramLevineJump_neg (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineJump (-V) ω = -tristramLevineJump V ω := by
   rw [tristramLevineJump_def, tristramLevineRightLim_neg, tristramLevineLeftLim_neg,
     tristramLevineJump_def]; ring
+
 /-- Passing to `-Vᵀ` negates `tristramLevineLeftLim`. -/
 theorem tristramLevineLeftLim_neg_transpose (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineLeftLim (-Vᵀ) ω = -tristramLevineLeftLim V ω := by
   rw [tristramLevineLeftLim_neg, tristramLevineLeftLim_transpose]
+
 /-- Passing to `-Vᵀ` negates `tristramLevineRightLim`. -/
 theorem tristramLevineRightLim_neg_transpose (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineRightLim (-Vᵀ) ω = -tristramLevineRightLim V ω := by
   rw [tristramLevineRightLim_neg, tristramLevineRightLim_transpose]
+
 /-- Passing to the mirror Seifert matrix `-Vᵀ` negates the Tristram--Levine signature jump. -/
 theorem tristramLevineJump_neg_transpose (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineJump (-Vᵀ) ω = -tristramLevineJump V ω := by
   rw [tristramLevineJump_neg, tristramLevineJump_transpose]
+
 /-- Congruence `V ↦ P * V * Pᵀ` (`IsUnit P.det`) preserves `tristramLevineLeftLim`. -/
 theorem tristramLevineLeftLim_congr [DecidableEq ι] {P : Matrix ι ι ℝ} (hP : IsUnit P.det)
     (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineLeftLim (P * V * Pᵀ) ω = tristramLevineLeftLim V ω := by
   simp only [tristramLevineLeftLim_def, tristramLevineSignature_congr hP]
+
 /-- Congruence `V ↦ P * V * Pᵀ` (`IsUnit P.det`) preserves `tristramLevineRightLim`. -/
 theorem tristramLevineRightLim_congr [DecidableEq ι] {P : Matrix ι ι ℝ} (hP : IsUnit P.det)
     (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineRightLim (P * V * Pᵀ) ω = tristramLevineRightLim V ω := by
   simp only [tristramLevineRightLim_def, tristramLevineSignature_congr hP]
+
 /-- Congruence `V ↦ P * V * Pᵀ` (`IsUnit P.det`) preserves `tristramLevineJump`. -/
 theorem tristramLevineJump_congr [DecidableEq ι] {P : Matrix ι ι ℝ} (hP : IsUnit P.det)
     (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineJump (P * V * Pᵀ) ω = tristramLevineJump V ω := by
   rw [tristramLevineJump_def, tristramLevineRightLim_congr hP, tristramLevineLeftLim_congr hP,
     tristramLevineJump_def]
+
 /-- Rotating around `ω⁻¹` by `+t` gives the same Tristram--Levine signature as rotating around
 `ω` by `-t`. -/
 theorem tristramLevineSignature_inv_mul_exp (V : Matrix ι ι ℝ) (ω : Circle) :
@@ -255,6 +284,7 @@ theorem tristramLevineSignature_inv_mul_exp (V : Matrix ι ι ℝ) (ω : Circle)
       fun t : ℝ ↦ tristramLevineSignature V ((ω * Circle.exp (-t) : Circle) : ℂ) := by
   funext t; rw [← tristramLevineSignature_conj V ((ω * Circle.exp (-t) : Circle) : ℂ),
     ← Circle.coe_inv_eq_conj, Circle.exp_neg, _root_.mul_inv_rev, inv_inv, mul_comm]
+
 /-- Inverting `ω` on `Circle` exchanges the clockwise limit with the counterclockwise limit. -/
 @[simp, grind =] theorem tristramLevineLeftLim_inv (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineLeftLim V ω⁻¹ = tristramLevineRightLim V ω := by
@@ -262,6 +292,7 @@ theorem tristramLevineSignature_inv_mul_exp (V : Matrix ι ι ℝ) (ω : Circle)
     (fun t : ℝ ↦ tristramLevineSignature V ((ω * Circle.exp t : Circle) : ℂ)) 0
   rw [neg_zero] at hL; rw [tristramLevineLeftLim_def, tristramLevineSignature_inv_mul_exp, hL,
     tristramLevineRightLim_def]
+
 /-- Inverting `ω` on `Circle` exchanges the counterclockwise limit with the clockwise limit. -/
 @[simp, grind =] theorem tristramLevineRightLim_inv (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineRightLim V ω⁻¹ = tristramLevineLeftLim V ω := by
@@ -269,31 +300,38 @@ theorem tristramLevineSignature_inv_mul_exp (V : Matrix ι ι ℝ) (ω : Circle)
     (fun t : ℝ ↦ tristramLevineSignature V ((ω * Circle.exp t : Circle) : ℂ)) 0
   rw [neg_zero] at hR; rw [tristramLevineRightLim_def, tristramLevineSignature_inv_mul_exp, hR,
     tristramLevineLeftLim_def]
+
 /-- Inverting `ω` on `Circle` negates the Tristram--Levine signature jump. -/
 @[simp, grind =] theorem tristramLevineJump_inv (V : Matrix ι ι ℝ) (ω : Circle) :
     tristramLevineJump V ω⁻¹ = -tristramLevineJump V ω := by
   rw [tristramLevineJump_def, tristramLevineRightLim_inv, tristramLevineLeftLim_inv,
     tristramLevineJump_def, neg_sub]
+
 /-- At `ω = 1`, the clockwise and counterclockwise Tristram--Levine signature limits coincide. -/
 theorem tristramLevineLeftLim_eq_rightLim_one (V : Matrix ι ι ℝ) :
     tristramLevineLeftLim V 1 = tristramLevineRightLim V 1 := by
   simpa using tristramLevineLeftLim_inv V 1
+
 /-- At `ω = 1`, the Tristram--Levine signature jump vanishes unconditionally. -/
 @[simp, grind =] theorem tristramLevineJump_one (V : Matrix ι ι ℝ) :
     tristramLevineJump V 1 = 0 := by
   rw [tristramLevineJump_def, tristramLevineLeftLim_eq_rightLim_one, sub_self]
+
 /-- At `ω = 1`, `averagedTristramLevineSignature V 1` equals `(tristramLevineRightLim V 1 : ℚ)`. -/
 theorem averagedTristramLevineSignature_one_eq_rightLim (V : Matrix ι ι ℝ) :
     averagedTristramLevineSignature V 1 = tristramLevineRightLim V 1 := by
   rw [averagedTristramLevineSignature_eq_half_add, tristramLevineLeftLim_eq_rightLim_one]; ring
+
 /-- At `ω = -1`, the clockwise and counterclockwise Tristram--Levine signature limits coincide. -/
 theorem tristramLevineLeftLim_eq_rightLim_neg_one (V : Matrix ι ι ℝ) :
     tristramLevineLeftLim V (-1) = tristramLevineRightLim V (-1) := by
   simpa [show (-1 : Circle)⁻¹ = -1 by ext; simp] using tristramLevineLeftLim_inv V (-1)
+
 /-- At `ω = -1`, the Tristram--Levine signature jump vanishes unconditionally. -/
 @[simp, grind =] theorem tristramLevineJump_neg_one (V : Matrix ι ι ℝ) :
     tristramLevineJump V (-1) = 0 := by
   rw [tristramLevineJump_def, tristramLevineLeftLim_eq_rightLim_neg_one, sub_self]
+
 /-- At `ω = -1`, `averagedTristramLevineSignature V (-1) = (tristramLevineRightLim V (-1) : ℚ)`. -/
 theorem averagedTristramLevineSignature_neg_one_eq_rightLim (V : Matrix ι ι ℝ) :
     averagedTristramLevineSignature V (-1) = tristramLevineRightLim V (-1) := by
@@ -306,11 +344,13 @@ theorem tristramLevineLeftLim_eq {V W : IntegralSquareMatrix} (h : SEquivalent V
     tristramLevineLeftLim (V.2.map ((↑) : ℤ → ℝ)) ω =
       tristramLevineLeftLim (W.2.map ((↑) : ℤ → ℝ)) ω := by
   simp only [tristramLevineLeftLim_def, h.tristramLevineSignature_eq]
+
 /-- **S-equivalence invariance of `tristramLevineRightLim`** at every `ω : Circle`. -/
 theorem tristramLevineRightLim_eq {V W : IntegralSquareMatrix} (h : SEquivalent V W) (ω : Circle) :
     tristramLevineRightLim (V.2.map ((↑) : ℤ → ℝ)) ω =
       tristramLevineRightLim (W.2.map ((↑) : ℤ → ℝ)) ω := by
   simp only [tristramLevineRightLim_def, h.tristramLevineSignature_eq]
+
 /-- **S-equivalence invariance of `tristramLevineJump`** at every `ω : Circle`. -/
 theorem tristramLevineJump_eq {V W : IntegralSquareMatrix} (h : SEquivalent V W) (ω : Circle) :
     tristramLevineJump (V.2.map ((↑) : ℤ → ℝ)) ω =
@@ -330,33 +370,39 @@ theorem eventually_tristramLevineSignature_mul_exp_eq_of_det_ne_zero
     ∀ᶠ t : ℝ in 𝓝 0, tristramLevineSignature V ↑(ω * Circle.exp t) = tristramLevineSignature V ω :=
   ((by fun_prop : Continuous fun t : ℝ ↦ ((ω * Circle.exp t : Circle) : ℂ)).tendsto'
     0 (ω : ℂ) (by simp)).eventually (eventually_tristramLevineSignature_eq V hdet)
+
 /-- At a nonsingular parameter `ω`, `tristramLevineLeftLim V ω = tristramLevineSignature V ω`. -/
 theorem tristramLevineLeftLim_eq_of_det_ne_zero (hdet : (tristramLevineForm V ω).det ≠ 0) :
     tristramLevineLeftLim V ω = tristramLevineSignature V ω :=
   tristramLevineLeftLim_eq_of_eventually <|
     (eventually_tristramLevineSignature_mul_exp_eq_of_det_ne_zero hdet).filter_mono
       nhdsWithin_le_nhds
+
 /-- At a nonsingular parameter `ω`, `tristramLevineRightLim V ω = tristramLevineSignature V ω`. -/
 theorem tristramLevineRightLim_eq_of_det_ne_zero (hdet : (tristramLevineForm V ω).det ≠ 0) :
     tristramLevineRightLim V ω = tristramLevineSignature V ω :=
   tristramLevineRightLim_eq_of_eventually <|
     (eventually_tristramLevineSignature_mul_exp_eq_of_det_ne_zero hdet).filter_mono
       nhdsWithin_le_nhds
+
 /-- At a nonsingular parameter `ω`, the Tristram--Levine signature jump vanishes. -/
 theorem tristramLevineJump_eq_zero_of_det_ne_zero (hdet : (tristramLevineForm V ω).det ≠ 0) :
     tristramLevineJump V ω = 0 := by
   simp [tristramLevineJump_def, tristramLevineRightLim_eq_of_det_ne_zero hdet,
     tristramLevineLeftLim_eq_of_det_ne_zero hdet]
+
 /-- Away from `1` and Alexander roots on `Circle`, `tristramLevineLeftLim` equals `σ_ω`. -/
 theorem tristramLevineLeftLim_eq_of_alexander_ne_zero (hω : ω ≠ 1)
     (hΔ : eval₂ Complex.ofRealHom (Circle.toUnits ω) (alexander V) ≠ 0) :
     tristramLevineLeftLim V ω = tristramLevineSignature V ω :=
   tristramLevineLeftLim_eq_of_det_ne_zero ((det_tristramLevineForm_ne_zero_iff V ω hω).mpr hΔ)
+
 /-- Away from `1` and Alexander roots on `Circle`, `tristramLevineRightLim` equals `σ_ω`. -/
 theorem tristramLevineRightLim_eq_of_alexander_ne_zero (hω : ω ≠ 1)
     (hΔ : eval₂ Complex.ofRealHom (Circle.toUnits ω) (alexander V) ≠ 0) :
     tristramLevineRightLim V ω = tristramLevineSignature V ω :=
   tristramLevineRightLim_eq_of_det_ne_zero ((det_tristramLevineForm_ne_zero_iff V ω hω).mpr hΔ)
+
 /-- Away from `1` and roots of `alexander V` on `Circle`, `tristramLevineJump V ω = 0`. -/
 theorem tristramLevineJump_eq_zero_of_alexander_ne_zero (hω : ω ≠ 1)
     (hΔ : eval₂ Complex.ofRealHom (Circle.toUnits ω) (alexander V) ≠ 0) :

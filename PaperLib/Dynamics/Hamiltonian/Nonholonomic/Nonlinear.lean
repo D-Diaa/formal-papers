@@ -71,16 +71,20 @@ variable {m κ : ℕ}
 /-- Projection onto the first `m` independent velocity coordinates of `Fin (m + κ) → ℝ`. -/
 def projFirst (m κ : ℕ) (v : Fin (m + κ) → ℝ) : Fin m → ℝ :=
   fun r ↦ v (Fin.castAdd κ r)
+
 theorem projFirst_def (m κ : ℕ) (v : Fin (m + κ) → ℝ) :
     projFirst m κ v = fun r ↦ v (Fin.castAdd κ r) := by rfl
+
 @[simp, grind =] theorem projFirst_apply (m κ : ℕ) (v : Fin (m + κ) → ℝ) (r : Fin m) :
     projFirst m κ v r = v (Fin.castAdd κ r) := by rfl
 
 /-- Projection onto the last `κ` dependent velocity coordinates of `Fin (m + κ) → ℝ`. -/
 def projLast (m κ : ℕ) (v : Fin (m + κ) → ℝ) : Fin κ → ℝ :=
   fun ν ↦ v (Fin.natAdd m ν)
+
 theorem projLast_def (m κ : ℕ) (v : Fin (m + κ) → ℝ) :
     projLast m κ v = fun ν ↦ v (Fin.natAdd m ν) := by rfl
+
 @[simp, grind =] theorem projLast_apply (m κ : ℕ) (v : Fin (m + κ) → ℝ) (ν : Fin κ) :
     projLast m κ v ν = v (Fin.natAdd m ν) := by rfl
 
@@ -88,9 +92,11 @@ theorem projLast_def (m κ : ℕ) (v : Fin (m + κ) → ℝ) :
 def explicitConstraint (α : Fin κ → (Fin (m + κ) → ℝ) → (Fin m → ℝ) → ℝ → ℝ) :
     Fin κ → (Fin (m + κ) → ℝ) → (Fin (m + κ) → ℝ) → ℝ → ℝ :=
   fun ν q v t ↦ v (Fin.natAdd m ν) - α ν q (projFirst m κ v) t
+
 theorem explicitConstraint_def
     (α : Fin κ → (Fin (m + κ) → ℝ) → (Fin m → ℝ) → ℝ → ℝ) : explicitConstraint α =
       fun ν q v t ↦ v (Fin.natAdd m ν) - α ν q (projFirst m κ v) t := by rfl
+
 @[simp, grind =] theorem explicitConstraint_apply
     (α : Fin κ → (Fin (m + κ) → ℝ) → (Fin m → ℝ) → ℝ → ℝ)
     (ν : Fin κ) (q v : Fin (m + κ) → ℝ) (t : ℝ) :
@@ -404,6 +410,7 @@ noncomputable def hamelBoltzmannCoeff
     ∑ μ : Fin κ,
       (partialDeriv (Fin.natAdd m μ) (fun q' ↦ ξ ν r q' t) q * ξ μ s q t -
         partialDeriv (Fin.natAdd m μ) (fun q' ↦ ξ ν s q' t) q * ξ μ r q t)
+
 theorem hamelBoltzmannCoeff_def
     (ξ : Fin κ → Fin m → (Fin (m + κ) → ℝ) → ℝ → ℝ)
     (ν : Fin κ) (s r : Fin m) (q : Fin (m + κ) → ℝ) (t : ℝ) :
@@ -413,6 +420,7 @@ theorem hamelBoltzmannCoeff_def
         ∑ μ : Fin κ,
           (partialDeriv (Fin.natAdd m μ) (fun q' ↦ ξ ν r q' t) q * ξ μ s q t -
             partialDeriv (Fin.natAdd m μ) (fun q' ↦ ξ ν s q' t) q * ξ μ r q t) := by rfl
+
 theorem hamelBoltzmannCoeff_apply
     (ξ : Fin κ → Fin m → (Fin (m + κ) → ℝ) → ℝ → ℝ)
     (ν : Fin κ) (s r : Fin m) (q : Fin (m + κ) → ℝ) (t : ℝ) :
@@ -434,6 +442,7 @@ noncomputable def explicitLinearTimeCoeff
     ∑ μ : Fin κ,
       (partialDeriv (Fin.natAdd m μ) (fun q' ↦ ξ ν r q' t) q * η μ q t -
         partialDeriv (Fin.natAdd m μ) (fun q' ↦ η ν q' t) q * ξ μ r q t)
+
 theorem explicitLinearTimeCoeff_def
     (ξ : Fin κ → Fin m → (Fin (m + κ) → ℝ) → ℝ → ℝ)
     (η : Fin κ → (Fin (m + κ) → ℝ) → ℝ → ℝ)
@@ -444,6 +453,7 @@ theorem explicitLinearTimeCoeff_def
         ∑ μ : Fin κ,
           (partialDeriv (Fin.natAdd m μ) (fun q' ↦ ξ ν r q' t) q * η μ q t -
             partialDeriv (Fin.natAdd m μ) (fun q' ↦ η ν q' t) q * ξ μ r q t) := by rfl
+
 theorem explicitLinearTimeCoeff_apply
     (ξ : Fin κ → Fin m → (Fin (m + κ) → ℝ) → ℝ → ℝ)
     (η : Fin κ → (Fin (m + κ) → ℝ) → ℝ → ℝ)
@@ -794,9 +804,11 @@ variable {n : ℕ}
 $F(q, \lambda v, t) = \lambda^p F(q, v, t)$ for all $\lambda > 0$. -/
 def IsPositiveHomogeneousVel (p : ℝ) (F : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ) : Prop :=
   ∀ q v t (lam : ℝ), 0 < lam → F q (lam • v) t = lam ^ p * F q v t
+
 theorem isPositiveHomogeneousVel_def (p : ℝ) (F : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ) :
     IsPositiveHomogeneousVel p F ↔
       ∀ q v t (lam : ℝ), 0 < lam → F q (lam • v) t = lam ^ p * F q v t := Iff.rfl
+
 theorem isPositiveHomogeneousVel_iff
     {p : ℝ} {F : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ} :
     IsPositiveHomogeneousVel p F ↔
@@ -907,9 +919,11 @@ $F(q, v, t) = \sum_{i, k} \gamma_{ik}(q)\,v_i v_k$. -/
 def quadraticVelConstraint (γ : Fin n → Fin n → (Fin n → ℝ) → ℝ) :
     (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ :=
   fun q v _ ↦ ∑ i : Fin n, ∑ k : Fin n, γ i k q * v i * v k
+
 theorem quadraticVelConstraint_def (γ : Fin n → Fin n → (Fin n → ℝ) → ℝ) :
     quadraticVelConstraint γ =
       fun q v _ ↦ ∑ i : Fin n, ∑ k : Fin n, γ i k q * v i * v k := by rfl
+
 @[simp, grind =] theorem quadraticVelConstraint_apply
     (γ : Fin n → Fin n → (Fin n → ℝ) → ℝ) (q v : Fin n → ℝ) (t : ℝ) :
     quadraticVelConstraint γ q v t = ∑ i : Fin n, ∑ k : Fin n, γ i k q * v i * v k := by rfl
@@ -1042,8 +1056,10 @@ variable {κ n : ℕ}
 def velOnlyConstraint (h : Fin κ → (Fin n → ℝ) → ℝ → ℝ) :
     Fin κ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ :=
   fun ν _ v t ↦ h ν v t
+
 theorem velOnlyConstraint_def (h : Fin κ → (Fin n → ℝ) → ℝ → ℝ) :
     velOnlyConstraint h = fun ν _ v t ↦ h ν v t := by rfl
+
 @[simp, grind =] theorem velOnlyConstraint_apply
     (h : Fin κ → (Fin n → ℝ) → ℝ → ℝ) (ν : Fin κ) (q v : Fin n → ℝ) (t : ℝ) :
     velOnlyConstraint h ν q v t = h ν v t := by rfl

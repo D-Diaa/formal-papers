@@ -34,30 +34,40 @@ namespace TauCeti
 /-! ### Private circle, radial, and Toeplitz helpers -/
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
+
 private abbrev pk (w : ℂ) (t : UnitAddCircle) : ℝ := poissonKernel 0 w (toC t)
 
 private lemma haar_vol : (volume : Measure UnitAddCircle) = μT := by
   simp [μT, AddCircle.volume_eq_smul_haarAddCircle]
+
 private lemma cont_toC : Continuous toC := continuous_subtype_val.comp AddCircle.continuous_toCircle
+
 private lemma cont_int {α E : Type*} [TopologicalSpace α] [CompactSpace α] [MeasurableSpace α]
     [OpensMeasurableSpace α] [NormedAddCommGroup E] (μ : Measure α)
     [IsFiniteMeasure μ] {f : α → E} (hf : Continuous f) : Integrable f μ :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 private def radialSeq (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
+
 private lemma radialSeq_pos (n : ℕ) : 0 < radialSeq n := by
   have : (1 : ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) (by linarith)
   dsimp [radialSeq]; linarith
+
 private lemma radialSeq_lt_one (n : ℕ) : radialSeq n < 1 := sub_lt_self 1 (by positivity)
+
 private lemma tendsto_radialSeq : Tendsto radialSeq atTop (𝓝 1) := by
   have h1 : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 2)) atTop (𝓝 0) :=
     ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 1)).congr
       fun n ↦ by simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]; ring
   change Tendsto (fun n : ℕ ↦ 1 - 1 / ((n : ℝ) + 2)) atTop (𝓝 1)
   simpa only [sub_zero] using (tendsto_const_nhds (x := (1 : ℝ))).sub h1
+
 private lemma tendsto_radialSeq_nhdsLT : Tendsto radialSeq atTop (𝓝[<] (1 : ℝ)) :=
   tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ tendsto_radialSeq
     (Eventually.of_forall radialSeq_lt_one)
@@ -65,31 +75,37 @@ private lemma tendsto_radialSeq_nhdsLT : Tendsto radialSeq atTop (𝓝[<] (1 : �
 private lemma mul_circle_mem_ball {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (z : Circle) :
     (r : ℂ) * (z : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
   rwa [mem_ball_zero_iff, norm_mul, Circle.norm_coe, mul_one, Complex.norm_of_nonneg hr0.le]
+
 private lemma dist_mul_circle_self {r : ℝ} (hr1 : r ≤ 1) (z : Circle) :
     dist ((r : ℂ) * (z : ℂ)) (z : ℂ) = 1 - r := by
   rw [dist_eq_norm, show (r : ℂ) * (z : ℂ) - (z : ℂ) = -(((1 - r : ℝ) : ℂ) * (z : ℂ)) by
     push_cast; ring, norm_neg, norm_mul, Circle.norm_coe, mul_one,
     Complex.norm_of_nonneg (sub_nonneg.mpr hr1)]
+
 private lemma exists_radialSeq_tendsto_ae (x : HardySpace) :
     ∃ ns : ℕ → ℕ, StrictMono ns ∧ ∀ᵐ t ∂μT,
       Tendsto (fun k ↦ x.diskFunction ((radialSeq (ns k) : ℂ) * toC t)) atTop (𝓝 ((x : L2T) t)) :=
   (tendstoInMeasure_of_tendsto_eLpNorm (p := 2) two_ne_zero
     (x.tendsto_eLpNorm_diskFunction_sub.comp tendsto_radialSeq_nhdsLT)).exists_seq_tendsto_ae
+
 private lemma setIntegral_singleton_eq {α E : Type*} [MeasurableSpace α]
     [MeasurableSingletonClass α] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (μ : Measure α) (a : α) (f : α → E) : ∫ x in ({a} : Set α), f x ∂μ = μ.real {a} • f a :=
   (setIntegral_congr_fun (measurableSet_singleton a) fun _ hx ↦ by
     rw [Set.mem_singleton_iff.mp hx]).trans (setIntegral_const _)
+
 private lemma coe_toeplitz_hardyBasis_zero_ae {a : LinfT} (ha : a ∈ hardyMultiplierAlgebra) :
     ((toeplitz a (hardyBasis 0) : HardySpace) : L2T) =ᵐ[μT] (a : UnitAddCircle → ℂ) := by
   rw [coe_toeplitz_apply_of_mem_hardyMultiplierAlgebra ha]
   filter_upwards [Lp.multiplicationOperator_ae a ((hardyBasis 0 : HardySpace) : L2T),
     coeFn_fourierLp (T := 1) 2 0] with t ht h0
   rw [ht, coe_hardyBasis, coe_fourierBasis, Nat.cast_zero, h0, fourier_zero, smul_eq_mul, mul_one]
+
 private lemma toeplitz_circle_smul_one (u : Circle) :
     toeplitz ((u : ℂ) • (1 : LinfT)) = (u : ℂ) • ContinuousLinearMap.id ℂ HardySpace := by
   rw [show ((u : ℂ) • (1 : LinfT)) = algebraMap ℂ _ (u : ℂ) from
     (Algebra.algebraMap_eq_smul_one (u : ℂ)).symm, toeplitz_algebraMap]
+
 private lemma toeplitz_mul_analytic {a b : LinfT} (hb : b ∈ hardyMultiplierAlgebra)
     (f : HardySpace) : toeplitz (a * b) f = toeplitz a (toeplitz b f) := by
   rw [← ContinuousLinearMap.comp_apply,
@@ -454,13 +470,16 @@ private lemma integral_pk_haar {w : ℂ} (hw : w ∈ Metric.ball (0 : ℂ) 1) :
   have h := AddCircle.integral_haarAddCircle_comp_toCircle (T := 1) (poissonKernel 0 w) 0 1
   simp only [Complex.ofReal_one, one_mul, add_zero] at h
   rw [h]; exact TauCeti.circleAverage_poissonKernel (by simpa using hw)
+
 private lemma cont_pk_haar {w : ℂ} (hw : w ∈ Metric.ball (0 : ℂ) 1) : Continuous (pk w) :=
   (TauCeti.continuousOn_poissonKernel (c := 0) (w := w) (s := sphere 0 1) fun h ↦
     (mem_ball_zero_iff.mp hw).ne (mem_sphere_zero_iff_norm.mp h)).comp_continuous cont_toC
     fun _ ↦ by rw [mem_sphere_zero_iff_norm, Circle.norm_coe]
+
 private lemma pk_nonneg {w : ℂ} (hw : w ∈ Metric.ball (0 : ℂ) 1) (s : UnitAddCircle) :
     0 ≤ pk w s :=
   TauCeti.poissonKernel_nonneg (by simpa [Circle.norm_coe] using (mem_ball_zero_iff.mp hw).le)
+
 private lemma int_pk_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {g : UnitAddCircle → E} (hg : Integrable g μT) {w : ℂ} (hw : w ∈ Metric.ball (0 : ℂ) 1) :
     Integrable (fun s : UnitAddCircle ↦ pk w s • g s) μT := by
@@ -469,15 +488,18 @@ private lemma int_pk_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   exact (hg.norm.const_mul MK).mono' (hK.aestronglyMeasurable.smul hg.aestronglyMeasurable)
     (Eventually.of_forall fun s ↦ by
       rw [norm_smul]; exact mul_le_mul_of_nonneg_right (hMK s (mem_univ s)) (norm_nonneg _))
+
 private lemma int_pk_mul {g : UnitAddCircle → ℝ} (hg : Integrable g μT) {w : ℂ}
     (hw : w ∈ Metric.ball (0 : ℂ) 1) : Integrable (fun s : UnitAddCircle ↦ pk w s * g s) μT :=
   int_pk_smul hg hw
+
 private lemma cont_herglotzKernel {w : ℂ} (hw : w ∈ Metric.ball (0 : ℂ) 1) :
     Continuous fun z : Circle ↦ ((z : ℂ) + w) / ((z : ℂ) - w) :=
   (continuous_subtype_val.add continuous_const).div (continuous_subtype_val.sub continuous_const)
     fun z h0 ↦ by
       rw [sub_eq_zero] at h0; rw [← h0, mem_ball_zero_iff] at hw
       have hz1 : ‖(z : ℂ)‖ = 1 := Circle.norm_coe z; linarith
+
 private lemma pk_tail_le {r δ : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (hδ : 0 < δ) {z : Circle}
     {s : UnitAddCircle} (hdist : δ ≤ ‖toC s - (r : ℂ) * (z : ℂ)‖) :
     pk ((r : ℂ) * (z : ℂ)) s ≤ (1 - r ^ 2) / δ ^ 2 := by

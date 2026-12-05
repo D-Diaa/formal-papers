@@ -41,6 +41,7 @@ namespace AlgebraicGeometry.CutkoskyProof
 /-! ### Part 1: Lexicographic Flag Valuation on `FractionRing (MvPolynomial (Fin d) k)` -/
 
 private abbrev PolyR (k : Type u) [CommSemiring k] (d : ℕ) := MvPolynomial (Fin d) k
+
 private abbrev FracF (k : Type u) [Field k] (d : ℕ) := FractionRing (MvPolynomial (Fin d) k)
 
 section LexFlagFrac

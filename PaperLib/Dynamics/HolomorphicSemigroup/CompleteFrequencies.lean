@@ -8,28 +8,32 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Topology.Connected.PathConnected
 
 /-!
-# Complete Exponential Frequencies on Koenigs Domains (Sharpness and Density)
+# Complete Exponential Frequencies on Koenigs Domains: Slit Strip Geometry
 
-This module establishes sharpness of the Carathéodory regularity hypothesis
-$\mathrm{int}(\overline{\Omega}) = \Omega$ in the complete-frequencies theory for Koenigs domains
-developed in `PaperLib.Dynamics.HolomorphicSemigroup.CompleteFrequenciesBase` and
-`PaperLib.Dynamics.HolomorphicSemigroup.CompleteFrequenciesStrip`:
+This module studies the slit horizontal strip `Complex.slitLogKoenigsDomain` in connection with
+the Carathéodory regularity hypothesis `interior (closure Ω) = Ω` in the complete-frequencies
+theory for Koenigs domains developed in
+`PaperLib.Dynamics.HolomorphicSemigroup.CompleteFrequenciesBase` and
+`PaperLib.Dynamics.HolomorphicSemigroup.CompleteFrequenciesStrip`.
 
-- **Sharpness Counterexample (under standard Lean axioms)**:
-  `Complex.slitLogKoenigsDomain` — the slit horizontal strip
-  `{w : ℂ | |w.im| < Real.pi / 2} \ {w : ℂ | w.im = 0 ∧ w.re ≤ 0}` is a Koenigs domain with
-  bounded imaginary projection and `HasAtMostTwoComplComponents (closure slitLogKoenigsDomain)`,
-  yet fails `interior (closure Ω) = Ω` and fails `HasWeakStarCompleteFrequencies` (every bounded
-  exponential on `slitLogKoenigsDomain` extends holomorphically across the slit into the full
-  strip `{|w.im| < π / 2}`, so its boundary values cannot separate the two sides of the slit),
-  while satisfying all other Bracci–Gallardo-Gutiérrez–Yakubovich hypotheses.
+Specifically, we show that `Complex.slitLogKoenigsDomain`, defined as
+`{w : ℂ | |w.im| < Real.pi / 2} \ {w : ℂ | w.im = 0 ∧ w.re ≤ 0}`, is a Koenigs domain with
+bounded imaginary projection whose closure is the closed strip `{w : ℂ | |w.im| ≤ Real.pi / 2}`.
+In particular, it satisfies `HasAtMostTwoComplComponents (closure slitLogKoenigsDomain)` while
+failing `interior (closure Ω) = Ω`, and its bounded exponential frequency set
+`koenigsBoundedExpSet slitLogKoenigsDomain` consists precisely of the purely imaginary numbers
+`{lam : ℂ | lam.re = 0}`.
 
 ## Main declarations
 
-- `Complex.slitLogKoenigsDomain`, `Complex.slitLogKoenigsDomain_isKoenigsDomain`,
-  `Complex.slitLogKoenigsDomain_bdd_koenigsImRange`, `Complex.closure_slitLogKoenigsDomain_eq`,
-  `Complex.slitLogKoenigsDomain_sharpness_geometry`,
-  `Complex.mem_koenigsBoundedExpSet_slitLogKoenigsDomain_iff`
+- `Complex.slitLogKoenigsDomain`: the slit horizontal strip.
+- `Complex.slitLogKoenigsDomain_isKoenigsDomain`: `slitLogKoenigsDomain` is a Koenigs domain.
+- `Complex.slitLogKoenigsDomain_bdd_koenigsImRange`: boundedness of its imaginary projection.
+- `Complex.closure_slitLogKoenigsDomain_eq`: its closure is `{w : ℂ | |w.im| ≤ Real.pi / 2}`.
+- `Complex.slitLogKoenigsDomain_sharpness_geometry`: its closure has at most two complement
+  components, yet `interior (closure slitLogKoenigsDomain) ≠ slitLogKoenigsDomain`.
+- `Complex.mem_koenigsBoundedExpSet_slitLogKoenigsDomain_iff`: membership in
+  `koenigsBoundedExpSet slitLogKoenigsDomain` is equivalent to `lam.re = 0`.
 -/
 
 public section
@@ -196,9 +200,8 @@ theorem slitLogKoenigsDomain_sharpness_geometry :
     rw [heq, mem_slitLogKoenigsDomain_iff] at h0_int
     exact h0_int.2 ⟨rfl, le_rfl⟩
 
-/-- Every bounded exponential on `slitLogKoenigsDomain` has purely imaginary frequency and extends
-holomorphically to the full strip `{w : ℂ | |w.im| < Real.pi / 2}` (cannot separate the two sides
-of the slit `(-∞, 0]`). -/
+/-- A frequency `lam : ℂ` belongs to `koenigsBoundedExpSet slitLogKoenigsDomain` if and only if
+`lam.re = 0` (i.e., `lam` is purely imaginary). -/
 theorem mem_koenigsBoundedExpSet_slitLogKoenigsDomain_iff {lam : ℂ} :
     lam ∈ koenigsBoundedExpSet slitLogKoenigsDomain ↔ lam.re = 0 := by
   constructor

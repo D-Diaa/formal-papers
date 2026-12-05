@@ -63,24 +63,31 @@ structure MultiIndex where
 
 /-- The empty two-sector multi-index `(∅, ∅)`. -/
 instance : EmptyCollection MultiIndex := ⟨⟨∅, ∅⟩⟩
+
 instance : Nontrivial MultiIndex := ⟨⟨⟨∅, ∅⟩, ⟨{1}, ∅⟩, by simp⟩⟩
 
 @[simp, grind =] theorem MultiIndex.dI_empty : (∅ : MultiIndex).dI = ∅ := (rfl)
+
 @[simp, grind =] theorem MultiIndex.dII_empty : (∅ : MultiIndex).dII = ∅ := (rfl)
 
 /-- A multi-index is positive if every seed degree in both sectors is strictly positive. -/
 def MultiIndex.IsPos (D : MultiIndex) : Prop := (∀ d ∈ D.dI, 0 < d) ∧ (∀ d ∈ D.dII, 0 < d)
+
 @[simp, grind =] theorem MultiIndex.isPos_iff (D : MultiIndex) :
     D.IsPos ↔ (∀ d ∈ D.dI, 0 < d) ∧ (∀ d ∈ D.dII, 0 < d) := (Iff.rfl)
+
 theorem MultiIndex.isPos_empty : (∅ : MultiIndex).IsPos := by simp [MultiIndex.isPos_iff]
+
 /-- Negative witness: `⟨{0}, ∅⟩` fails `MultiIndex.IsPos`. -/
 theorem MultiIndex.not_isPos_zero_singleton : ¬ (⟨{0}, ∅⟩ : MultiIndex).IsPos := by
   simp [MultiIndex.isPos_iff]
 
 /-- A multi-index is nonempty if at least one of its two sectors is nonempty. -/
 def MultiIndex.IsNonempty (D : MultiIndex) : Prop := D.dI.Nonempty ∨ D.dII.Nonempty
+
 @[simp, grind =] theorem MultiIndex.isNonempty_iff (D : MultiIndex) :
     D.IsNonempty ↔ D.dI.Nonempty ∨ D.dII.Nonempty := (Iff.rfl)
+
 theorem MultiIndex.not_isNonempty_empty : ¬ (∅ : MultiIndex).IsNonempty := by
   simp [MultiIndex.isNonempty_iff]
 
@@ -97,6 +104,7 @@ theorem sectorEll_def (S : Finset ℕ) :
     sectorEll S = (∑ d ∈ S, d) - S.card * (S.card - 1) / 2 := (rfl)
 
 @[simp, grind =] theorem sectorEll_empty : sectorEll ∅ = 0 := by simp [sectorEll_def]
+
 @[simp, grind =] theorem sectorEll_singleton (d : ℕ) : sectorEll {d} = d := by simp [sectorEll_def]
 
 /-- The total degree shift `ℓ_D = sectorEll D.dI + sectorEll D.dII + |D.dI| * |D.dII|`. -/

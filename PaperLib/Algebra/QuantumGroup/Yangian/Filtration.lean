@@ -69,7 +69,9 @@ def Generator.deg : Generator ι → ℕ
   | .hGen _ r => r
 
 @[simp] theorem Generator.deg_xPos (i : ι) (r : ℕ) : (Generator.xPos i r).deg = r := by rfl
+
 @[simp] theorem Generator.deg_xNeg (i : ι) (r : ℕ) : (Generator.xNeg i r).deg = r := by rfl
+
 @[simp] theorem Generator.deg_hGen (i : ι) (r : ℕ) : (Generator.hGen i r).deg = r := by rfl
 
 /-- The `r`-th degree filtration submodule $Y(\mathfrak{g})_r \subseteq Y(\mathfrak{g})$, spanned
@@ -390,15 +392,20 @@ def rootBracketH (A : Matrix ι ι ℤ) (d : ι → ℂ) (L : List (ι × ℕ)) 
   rootBracketPos A d L0 * rootBracketNeg A d L - rootBracketNeg A d L * rootBracketPos A d L0
 
 @[simp] theorem rootBracketPos_nil : rootBracketPos A d [] = 0 := by rfl
+
 @[simp] theorem rootBracketPos_singleton (i : ι) (r : ℕ) :
     rootBracketPos A d [(i, r)] = xPos A d i r := by rfl
+
 @[simp] theorem rootBracketPos_cons_cons (i : ι) (r : ℕ) (p : ι × ℕ) (rest : List (ι × ℕ)) :
     rootBracketPos A d ((i, r) :: p :: rest) =
       xPos A d i r * rootBracketPos A d (p :: rest) -
         rootBracketPos A d (p :: rest) * xPos A d i r := by rfl
+
 @[simp] theorem rootBracketNeg_nil : rootBracketNeg A d [] = 0 := by rfl
+
 @[simp] theorem rootBracketNeg_singleton (i : ι) (r : ℕ) :
     rootBracketNeg A d [(i, r)] = xNeg A d i r := by rfl
+
 @[simp] theorem rootBracketNeg_cons_cons (i : ι) (r : ℕ) (p : ι × ℕ) (rest : List (ι × ℕ)) :
     rootBracketNeg A d ((i, r) :: p :: rest) =
       xNeg A d i r * rootBracketNeg A d (p :: rest) -

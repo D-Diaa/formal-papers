@@ -41,14 +41,20 @@ section Helpers
 variable {P : Type*} {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → P → ℝ}
 
 private abbrev mltL (L : Set (Set P)) (a b : P) := mem_lineThrough_left L a b
+
 private abbrev mltR (L : Set (Set P)) (a b : P) := mem_lineThrough_right L a b
+
 private abbrev ltm (hL : IsIncidenceGeometry L) {a b : P} (h : a ≠ b) := lineThrough_mem hL h
+
 private abbrev lteq (hL : IsIncidenceGeometry L) {a b c : P} (h : MetricBetween L d a b c) :=
   lineThrough_eq_of_metricBetween hL h
+
 private abbrev sside (hM : IsMetricGeometry L d) {l₁ l₂ : Set P} (h : AreDisjointParallel L l₁ l₂)
     {x y : P} (hx : x ∈ l₂) (hy : y ∈ l₂) := sameSide_of_areDisjointParallel hM h hx hy
+
 private abbrev mray_sub (hL : IsIncidenceGeometry L) {l : Set P} (hl : l ∈ L) {a b : P}
     (ha : a ∈ l) (hb : b ∈ l) (hab : a ≠ b) := @metricRay_subset_of_mem P L d hL l hl a b ha hb hab
+
 private abbrev col_iff (hL : IsIncidenceGeometry L) {a b : P} (hab : a ≠ b) (c : P) :=
   areCollinear_iff_mem_lineThrough hL hab c
 

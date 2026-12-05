@@ -50,8 +50,10 @@ variable {n : ℕ} {k : Fin n → ℕ → ℝ} {p m : Fin n → ℕ} {a b : Fin 
   `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def tensorBasisOn (k : Fin n → ℕ → ℝ) (p : Fin n → ℕ) (j : Fin n → ℕ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ := ∏ i : Fin n, basis (k i) (p i) (j i) (x i)
+
 theorem tensorBasisOn_def (k : Fin n → ℕ → ℝ) (p j : Fin n → ℕ) :
     tensorBasisOn k p j = fun x ↦ ∏ i : Fin n, basis (k i) (p i) (j i) (x i) := rfl
+
 @[simp, grind =] theorem tensorBasisOn_apply (k : Fin n → ℕ → ℝ) (p j : Fin n → ℕ)
     (x : EuclideanSpace ℝ (Fin n)) :
     tensorBasisOn k p j x = ∏ i : Fin n, basis (k i) (p i) (j i) (x i) := rfl
@@ -60,8 +62,10 @@ theorem tensorBasisOn_def (k : Fin n → ℕ → ℝ) (p j : Fin n → ℕ) :
   (Fin n)`. -/
 def openBox (a b : Fin n → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i, x i ∈ Set.Ioo (a i) (b i)}
+
 theorem openBox_def (a b : Fin n → ℝ) :
     openBox a b = {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Set.Ioo (a i) (b i)} := rfl
+
 @[simp, grind =] theorem mem_openBox {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ openBox a b ↔ ∀ i, a i < x i ∧ x i < b i := Iff.rfl
 
@@ -69,8 +73,10 @@ theorem openBox_def (a b : Fin n → ℝ) :
   `EuclideanSpace ℝ (Fin n)`. -/
 def halfOpenBox (a b : Fin n → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i, x i ∈ Set.Ico (a i) (b i)}
+
 theorem halfOpenBox_def (a b : Fin n → ℝ) :
     halfOpenBox a b = {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Set.Ico (a i) (b i)} := rfl
+
 @[simp, grind =] theorem mem_halfOpenBox {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ halfOpenBox a b ↔ ∀ i, a i ≤ x i ∧ x i < b i := Iff.rfl
 
@@ -90,6 +96,7 @@ abbrev LocalIndex (p : Fin n → ℕ) : Type := ∀ i : Fin n, Fin (p i + 1)
 def meshElement (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) (e : CellIndex p m) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   openBox (fun i ↦ k i (p i + (e i).val)) (fun i ↦ k i (p i + (e i).val + 1))
+
 theorem meshElement_def (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) (e : CellIndex p m) :
     meshElement k p m e =
       openBox (fun i ↦ k i (p i + (e i).val)) (fun i ↦ k i (p i + (e i).val + 1)) := rfl
@@ -121,6 +128,7 @@ theorem sum_tensorBasisOn_eq_one (hk : ∀ i, IsSimpleOpenKnot (k i) (p i) (m i)
       exact hx i)
   rw [Fin.sum_univ_eq_sum_range (fun r ↦ basis (k i) (p i) r (x i))] at hsum ⊢
   rwa [show numBasis (p i) (m i) - 1 + 1 = numBasis (p i) (m i) by rw [numBasis_def]; omega] at hsum
+
 private lemma basis_eq_zero_at_simple_left {k : ℕ → ℝ} {p m j : ℕ} {a b : ℝ}
     (hk : IsSimpleOpenKnot k p m a b) (hp : 1 ≤ p) (hj : p < j) (hj_lt : j < m - p - 1) :
     basis k p j (k j) = 0 := by
@@ -159,6 +167,7 @@ theorem measurable_tensorBasisOn (k : Fin n → ℕ → ℝ) (p j : Fin n → �
     Measurable (tensorBasisOn k p j) :=
   Finset.measurable_prod univ fun i _ ↦
     (measurable_basis (k i) (p i) (j i)).comp (EuclideanSpace.proj i).continuous.measurable
+
 private lemma indicator_openBox_prod (a b : Fin n → ℝ) (f : Fin n → ℝ → ℝ) :
     (openBox a b).indicator (fun x : EuclideanSpace ℝ (Fin n) ↦ ∏ i, f i (x i)) =
       (fun y : Fin n → ℝ ↦ ∏ i, (Set.Ioo (a i) (b i)).indicator (f i) (y i)) ∘ WithLp.ofLp := by
@@ -169,6 +178,7 @@ private lemma indicator_openBox_prod (a b : Fin n → ℝ) (f : Fin n → ℝ �
     obtain ⟨i, hi⟩ := not_forall.mp hx
     exact (Finset.prod_eq_zero (mem_univ i)
       (Set.indicator_of_notMem (s := Set.Ioo (a i) (b i)) hi (f i))).symm
+
 private lemma integral_openBox_prod_eq (hab : ∀ i, a i ≤ b i) (f : Fin n → ℝ → ℝ) :
     ∫ x in openBox a b, (∏ i : Fin n, f i (x i)) = ∏ i : Fin n, ∫ t in a i..b i, f i t := by
   rw [← integral_indicator (measurableSet_openBox a b), indicator_openBox_prod]
@@ -180,6 +190,7 @@ private lemma integral_openBox_prod_eq (hab : ∀ i, a i ≤ b i) (f : Fin n →
   exact Finset.prod_congr rfl fun i _ ↦ by
     rw [integral_indicator measurableSet_Ioo, intervalIntegral.integral_of_le (hab i),
       setIntegral_congr_set Ioo_ae_eq_Ioc]
+
 private lemma integrableOn_openBox_prod {f : Fin n → ℝ → ℝ}
     (hf : ∀ i, IntegrableOn (f i) (Set.Ioo (a i) (b i)) volume) :
     IntegrableOn (fun x : EuclideanSpace ℝ (Fin n) ↦ ∏ i, f i (x i)) (openBox a b) volume := by
@@ -298,6 +309,7 @@ theorem existsUnique_prod_poly_eq_sum_tensorBasisOn_meshElement
   i) (q i)`. -/
 noncomputable def tensorRefineCoeff (k : Fin n → ℕ → ℝ) (p m j q : Fin n → ℕ) : ℝ :=
   ∏ i : Fin n, refineCoeff (k i) (p i) (m i) (j i) (q i)
+
 theorem tensorRefineCoeff_def (k : Fin n → ℕ → ℝ) (p m j q : Fin n → ℕ) :
     tensorRefineCoeff k p m j q = ∏ i : Fin n, refineCoeff (k i) (p i) (m i) (j i) (q i) := rfl
 
@@ -406,8 +418,10 @@ theorem tensorRefineCoeff_unique (hk : ∀ i, IsSimpleOpenKnot (k i) (p i) (m i)
 /-- Univariate Bernstein basis polynomial of degree `p` and index `r` rescaled to `[u, v]`. -/
 noncomputable def localBernstein1D (p r : ℕ) (u v t : ℝ) : ℝ :=
   (bernsteinPolynomial ℝ p r).eval ((t - u) / (v - u))
+
 theorem localBernstein1D_def (p r : ℕ) (u v t : ℝ) :
     localBernstein1D p r u v t = (bernsteinPolynomial ℝ p r).eval ((t - u) / (v - u)) := rfl
+
 @[simp, grind =] theorem localBernstein1D_apply (p r : ℕ) (u v t : ℝ) :
     localBernstein1D p r u v t = (bernsteinPolynomial ℝ p r).eval ((t - u) / (v - u)) := rfl
 
@@ -416,10 +430,12 @@ noncomputable def localBernsteinOn (k : Fin n → ℕ → ℝ) (p m : Fin n → 
     (e : CellIndex p m) (r : LocalIndex p) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∏ i : Fin n, localBernstein1D (p i) (r i).val (k i (p i + (e i).val))
     (k i (p i + (e i).val + 1)) (x i)
+
 theorem localBernsteinOn_def (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) (e : CellIndex p m)
     (r : LocalIndex p) (x : EuclideanSpace ℝ (Fin n)) : localBernsteinOn k p m e r x =
       ∏ i : Fin n, localBernstein1D (p i) (r i).val (k i (p i + (e i).val))
         (k i (p i + (e i).val + 1)) (x i) := rfl
+
 @[simp, grind =] theorem localBernsteinOn_apply (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ)
     (e : CellIndex p m) (r : LocalIndex p) (x : EuclideanSpace ℝ (Fin n)) :
     localBernsteinOn k p m e r x = ∏ i : Fin n, localBernstein1D (p i) (r i).val
@@ -452,6 +468,7 @@ theorem sum_localBernsteinOn_eq_one (k : Fin n → ℕ → ℝ) (p m : Fin n →
   simp_rw [localBernstein1D_apply]
   rw [← eval_finsetSum, Fin.sum_univ_eq_sum_range (fun r ↦ bernsteinPolynomial ℝ (p i) r),
     bernsteinPolynomial.sum, eval_one]
+
 private lemma natDegree_bernstein_comp (p r : ℕ) (u v : ℝ) :
     ((bernsteinPolynomial ℝ p r).comp
       (Polynomial.C (1 / (v - u)) * (Polynomial.X - Polynomial.C u))).natDegree ≤ p := by
@@ -468,6 +485,7 @@ private lemma natDegree_bernstein_comp (p r : ℕ) (u v : ℝ) :
   have hdegL : (Polynomial.C (1 / (v - u)) * (Polynomial.X - Polynomial.C u)).natDegree ≤ 1 :=
     Polynomial.natDegree_mul_le.trans (by simp)
   exact Polynomial.natDegree_comp_le.trans (by nlinarith)
+
 private lemma linearIndependent_bernstein_real (p : ℕ) :
     LinearIndependent ℝ (fun r : Fin (p + 1) ↦ bernsteinPolynomial ℝ p r.val) := by
   rw [Fintype.linearIndependent_iff]; intro c hc
@@ -503,6 +521,7 @@ noncomputable def bezierInvExtraction1D (k : ℕ → ℝ) (p e : ℕ) :
   Matrix.of fun r s ↦ deBoorFixDual k p (e + r.val) (k (p + e))
     ((bernsteinPolynomial ℝ p s.val).comp
       (Polynomial.C (1 / (k (p + e + 1) - k (p + e))) * (Polynomial.X - Polynomial.C (k (p + e)))))
+
 theorem bezierInvExtraction1D_def (k : ℕ → ℝ) (p e : ℕ) (r s : Fin (p + 1)) :
     bezierInvExtraction1D k p e r s = deBoorFixDual k p (e + r.val) (k (p + e))
       ((bernsteinPolynomial ℝ p s.val).comp (Polynomial.C (1 / (k (p + e + 1) - k (p + e))) *
@@ -512,6 +531,7 @@ theorem bezierInvExtraction1D_def (k : ℕ → ℝ) (p e : ℕ) (r s : Fin (p + 
 noncomputable def bezierInvExtractionMatrix (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ)
     (e : CellIndex p m) : Matrix (LocalIndex p) (LocalIndex p) ℝ :=
   Matrix.of fun r s ↦ ∏ i : Fin n, bezierInvExtraction1D (k i) (p i) (e i).val (r i) (s i)
+
 theorem bezierInvExtractionMatrix_def (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ)
     (e : CellIndex p m) (r s : LocalIndex p) : bezierInvExtractionMatrix k p m e r s =
       ∏ i : Fin n, bezierInvExtraction1D (k i) (p i) (e i).val (r i) (s i) := rfl
@@ -603,6 +623,7 @@ noncomputable def localGramMatrix (k : Fin n → ℕ → ℝ) (p m : Fin n → �
   Matrix.of fun r s ↦ ∫ x in meshElement k p m e,
     tensorBasisOn k p (fun i ↦ (e i).val + (r i).val) x *
       tensorBasisOn k p (fun i ↦ (e i).val + (s i).val) x
+
 theorem localGramMatrix_def (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) (e : CellIndex p m)
     (r s : LocalIndex p) : localGramMatrix k p m e r s = ∫ x in meshElement k p m e,
       tensorBasisOn k p (fun i ↦ (e i).val + (r i).val) x *
@@ -617,6 +638,7 @@ theorem volume_meshElement_lt_top (k : Fin n → ℕ → ℝ) (e : CellIndex p m
   rw [hpre, (PiLp.volume_preserving_ofLp (Fin n)).measure_preimage
     (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioo).nullMeasurableSet, volume_pi_pi]
   exact ENNReal.prod_lt_top fun i _ ↦ by rw [Real.volume_Ioo]; exact ENNReal.ofReal_lt_top
+
 private lemma integrableOn_prod_basis (hk : ∀ i, IsSimpleOpenKnot (k i) (p i) (m i) (a i) (b i))
     (e : CellIndex p m) (r s : LocalIndex p) :
     IntegrableOn (fun x ↦ tensorBasisOn k p (fun i ↦ (e i).val + (r i).val) x *
@@ -638,6 +660,7 @@ private lemma integrableOn_prod_basis (hk : ∀ i, IsSimpleOpenKnot (k i) (p i) 
         basis_le_one (hk i).monotone (p i) ((e i).val + (r i).val) t,
         basis_nonneg (hk i).monotone (p i) ((e i).val + (s i).val) t,
         basis_le_one (hk i).monotone (p i) ((e i).val + (s i).val) t])
+
 private lemma sq_sum_local_eq (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) (e : CellIndex p m)
     (c : LocalIndex p → ℝ) :
     (fun x ↦ (∑ r : LocalIndex p, c r * tensorBasisOn k p (fun i ↦ (e i).val + (r i).val) x) ^ 2) =
@@ -647,6 +670,7 @@ private lemma sq_sum_local_eq (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) 
   ext x; rw [sq, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma integral_sq_local_comb (hk : ∀ i, IsSimpleOpenKnot (k i) (p i) (m i) (a i) (b i))
     (e : CellIndex p m) (c : LocalIndex p → ℝ) :
     ∫ x in meshElement k p m e,
@@ -703,6 +727,7 @@ noncomputable def localL2ProjCoeff (k : Fin n → ℕ → ℝ) (p m : Fin n → 
     (f : EuclideanSpace ℝ (Fin n) → ℝ) : LocalIndex p → ℝ :=
   (localGramMatrix k p m e)⁻¹ *ᵥ fun r : LocalIndex p ↦
     ∫ x in meshElement k p m e, f x * tensorBasisOn k p (fun i ↦ (e i).val + (r i).val) x
+
 theorem localL2ProjCoeff_def (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) (e : CellIndex p m)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) :
     localL2ProjCoeff k p m e f = (localGramMatrix k p m e)⁻¹ *ᵥ fun r : LocalIndex p ↦
@@ -713,9 +738,11 @@ noncomputable def localL2Proj (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) 
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ r : LocalIndex p,
     localL2ProjCoeff k p m e f r * tensorBasisOn k p (fun i ↦ (e i).val + (r i).val) x
+
 theorem localL2Proj_def (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) (e : CellIndex p m)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) : localL2Proj k p m e f = fun x ↦ ∑ r : LocalIndex p,
       localL2ProjCoeff k p m e f r * tensorBasisOn k p (fun i ↦ (e i).val + (r i).val) x := rfl
+
 @[simp, grind =] theorem localL2Proj_apply (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ)
     (e : CellIndex p m) (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     localL2Proj k p m e f x = ∑ r : LocalIndex p,
@@ -809,6 +836,7 @@ noncomputable def bezierAvgWeight (k : Fin n → ℕ → ℝ) (p m : Fin n → �
     (a b : Fin n → ℝ) (j : TensorIndex p m) (e : CellIndex p m) : ℝ :=
   (∫ x in meshElement k p m e, tensorBasisOn k p (fun i ↦ (j i).val) x) /
     (∫ x in openBox a b, tensorBasisOn k p (fun i ↦ (j i).val) x)
+
 theorem bezierAvgWeight_def (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ)
     (a b : Fin n → ℝ) (j : TensorIndex p m) (e : CellIndex p m) :
     bezierAvgWeight k p m a b j e =
@@ -871,6 +899,7 @@ noncomputable def bezierProjCoeff (k : Fin n → ℕ → ℝ) (p m : Fin n → �
       bezierAvgWeight k p m a b j e *
         localL2ProjCoeff k p m e f (fun i ↦ ⟨(j i).val - (e i).val, by have := h i; omega⟩)
     else 0
+
 theorem bezierProjCoeff_def (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ)
     (a b : Fin n → ℝ) (f : EuclideanSpace ℝ (Fin n) → ℝ) (j : TensorIndex p m) :
     bezierProjCoeff k p m a b f j = ∑ e : CellIndex p m,
@@ -884,10 +913,12 @@ theorem bezierProjCoeff_def (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ)
 noncomputable def bezierProj (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) (a b : Fin n → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ j : TensorIndex p m, bezierProjCoeff k p m a b f j * tensorBasisOn k p (fun i ↦ (j i).val) x
+
 theorem bezierProj_def (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) (a b : Fin n → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) : bezierProj k p m a b f = fun x ↦
       ∑ j : TensorIndex p m,
         bezierProjCoeff k p m a b f j * tensorBasisOn k p (fun i ↦ (j i).val) x := rfl
+
 @[simp, grind =] theorem bezierProj_apply (k : Fin n → ℕ → ℝ) (p m : Fin n → ℕ) (a b : Fin n → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     bezierProj k p m a b f x = ∑ j : TensorIndex p m,

@@ -88,6 +88,7 @@ variable {𝕜 E : Type*}
 def toConj (x : E) : ConjugateSpace 𝕜 E := ⟨x⟩
 
 @[simp] lemma ofConj_toConj (x : E) : (toConj x : ConjugateSpace 𝕜 E).ofConj = x := rfl
+
 @[simp] lemma toConj_ofConj (x : ConjugateSpace 𝕜 E) : toConj x.ofConj = x := rfl
 
 section Seminormed
@@ -120,17 +121,27 @@ instance instSeminormedAddCommGroup : SeminormedAddCommGroup (ConjugateSpace �
   dist_eq x y := dist_eq_norm_neg_add x.ofConj y.ofConj
 
 @[simp] lemma ofConj_zero : (0 : ConjugateSpace 𝕜 E).ofConj = 0 := rfl
+
 @[simp] lemma ofConj_add (x y : ConjugateSpace 𝕜 E) : (x + y).ofConj = x.ofConj + y.ofConj := rfl
+
 @[simp] lemma ofConj_neg (x : ConjugateSpace 𝕜 E) : (-x).ofConj = -x.ofConj := rfl
+
 @[simp] lemma ofConj_sub (x y : ConjugateSpace 𝕜 E) : (x - y).ofConj = x.ofConj - y.ofConj := rfl
+
 @[simp] lemma norm_def (x : ConjugateSpace 𝕜 E) : ‖x‖ = ‖x.ofConj‖ := rfl
+
 @[simp] lemma dist_def (x y : ConjugateSpace 𝕜 E) : dist x y = dist x.ofConj y.ofConj := rfl
+
 @[simp] lemma toConj_zero : (toConj (0 : E) : ConjugateSpace 𝕜 E) = 0 := rfl
+
 @[simp] lemma toConj_add (x y : E) :
     (toConj (x + y) : ConjugateSpace 𝕜 E) = toConj x + toConj y := rfl
+
 @[simp] lemma toConj_neg (x : E) : (toConj (-x) : ConjugateSpace 𝕜 E) = -toConj x := rfl
+
 @[simp] lemma toConj_sub (x y : E) :
     (toConj (x - y) : ConjugateSpace 𝕜 E) = toConj x - toConj y := rfl
+
 @[simp] lemma norm_toConj (x : E) : ‖(toConj x : ConjugateSpace 𝕜 E)‖ = ‖x‖ := rfl
 
 variable (𝕜 E) in

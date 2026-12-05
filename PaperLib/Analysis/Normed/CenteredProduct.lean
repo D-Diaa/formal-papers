@@ -45,31 +45,39 @@ def revOrderedProd (a : ℕ → R) : ℕ → R
   | k + 1 => a k * revOrderedProd a k
 
 @[simp, grind =] theorem revOrderedProd_zero (a : ℕ → R) : revOrderedProd a 0 = 1 := by rfl
+
 @[simp, grind =] theorem revOrderedProd_succ (a : ℕ → R) (k : ℕ) :
     revOrderedProd a (k + 1) = a k * revOrderedProd a k := by rfl
+
 @[grind =] theorem revOrderedProd_one (a : ℕ → R) : revOrderedProd a 1 = a 0 := by
   rw [revOrderedProd_succ, revOrderedProd_zero, mul_one]
+
 @[simp] theorem revOrderedProd_const (x : R) (k : ℕ) : revOrderedProd (fun _ ↦ x) k = x ^ k := by
   induction k with | zero => simp | succ k ih => rw [revOrderedProd_succ, ih, pow_succ']
+
 /-- The reverse-ordered product of the constant `1` sequence equals `1`. -/
 theorem revOrderedProd_const_one (k : ℕ) : revOrderedProd (fun _ ↦ (1 : R)) k = 1 := by
   rw [revOrderedProd_const, one_pow]
+
 /-- Congruence for `revOrderedProd`: equality depends only on indices strictly below `k`. -/
 theorem revOrderedProd_congr {a b : ℕ → R} {k : ℕ} (h : ∀ i < k, a i = b i) :
     revOrderedProd a k = revOrderedProd b k := by
   induction k with | zero => simp | succ k ih =>
     rw [revOrderedProd_succ, revOrderedProd_succ, h k (Nat.lt_succ_self k),
       ih fun i hi ↦ h i (Nat.lt_succ_of_lt hi)]
+
 /-- Multiplicative splitting of `revOrderedProd` at index `m`. -/
 theorem revOrderedProd_split (a : ℕ → R) (m k : ℕ) :
     revOrderedProd a (m + k) = revOrderedProd (fun i ↦ a (m + i)) k * revOrderedProd a m := by
   induction k with | zero => simp | succ k ih =>
     rw [← Nat.add_assoc, revOrderedProd_succ, revOrderedProd_succ, ih, mul_assoc]
+
 /-- Any monoid homomorphism preserves `revOrderedProd`. -/
 theorem map_revOrderedProd {S F : Type*} [Monoid S] [FunLike F R S] [MonoidHomClass F R S]
     (f : F) (a : ℕ → R) (k : ℕ) : f (revOrderedProd a k) = revOrderedProd (fun i ↦ f (a i)) k := by
   induction k with | zero => simp | succ k ih =>
     rw [revOrderedProd_succ, map_mul, ih, revOrderedProd_succ]
+
 private lemma revOrderedProd_shift_succ (a : ℕ → R) {i k : ℕ} (hi : i < k) :
     a k * revOrderedProd (fun j ↦ a (i + 1 + j)) (k - 1 - i) =
       revOrderedProd (fun j ↦ a (i + 1 + j)) (k - i) := by
@@ -82,13 +90,17 @@ variable {α : Type*} {n : ℕ} (a : Fin n → α) (π : Equiv.Perm (Fin n)) (de
 
 /-- Extension of `a : Fin n → α` reordered by `π : Equiv.Perm (Fin n)` to `ℕ → α`. -/
 def permExtend (i : ℕ) : α := if h : i < n then a (π ⟨i, h⟩) else default
+
 theorem permExtend_def (i : ℕ) :
     permExtend a π default i = if h : i < n then a (π ⟨i, h⟩) else default := by rfl
+
 @[simp, grind =] theorem permExtend_of_lt {i : ℕ} (h : i < n) :
     permExtend a π default i = a (π ⟨i, h⟩) := by rw [permExtend_def, dite_eq_left]
+
 @[simp, grind =] theorem permExtend_of_le {i : ℕ} (h : n ≤ i) :
     permExtend a π default i = default := by
   rw [permExtend_def, dite_eq_right]; exact fun hlt ↦ absurd hlt (Nat.not_lt.mpr h)
+
 /-- Summing `permExtend a π default` over `Finset.range n` recovers `∑ i : Fin n, a i`. -/
 theorem sum_range_permExtend {M : Type*} [AddCommMonoid M] {n : ℕ}
     (a : Fin n → M) (π : Equiv.Perm (Fin n)) (default : M) :
@@ -232,6 +244,7 @@ theorem norm_revOrderedProd_one_sub_le (h1 : ‖(1 : R)‖ ≤ 1) (hβ : 0 ≤ �
   calc ‖1 - β • A i‖ ≤ ‖(1 : R)‖ + ‖β • A i‖ := norm_sub_le _ _
     _ ≤ 1 + β * ‖A i‖ := by rw [norm_smul, Real.norm_of_nonneg hβ]; linarith
     _ ≤ 1 + β * M := by gcongr; exact hA i hi
+
 /-- First-order remainder norm bound `‖P k - 1‖ ≤ (1 + β * M) ^ k - 1`. -/
 theorem norm_revOrderedProd_one_sub_sub_one_le (h1 : ‖(1 : R)‖ ≤ 1) (hβ : 0 ≤ β)
     (hA : ∀ i < k, ‖A i‖ ≤ M) :
@@ -242,6 +255,7 @@ theorem norm_revOrderedProd_one_sub_sub_one_le (h1 : ‖(1 : R)‖ ≤ 1) (hβ :
         norm_smul_mul_le hβ (hA i (Finset.mem_range.mp hi))
           (norm_revOrderedProd_one_sub_le h1 hβ fun j hj ↦ hA j (hj.trans (Finset.mem_range.mp hi)))
     _ = (1 + β * M) ^ k - 1 := sum_range_mul_one_add_pow (β * M) k
+
 /-- Second-order remainder norm bound after subtracting `1 - β • ∑ i ∈ Finset.range k, A i`. -/
 theorem norm_revOrderedProd_one_sub_sub_linear_le (h1 : ‖(1 : R)‖ ≤ 1) (hβ : 0 ≤ β)
     (hA : ∀ i < k, ‖A i‖ ≤ M) :
@@ -368,6 +382,7 @@ theorem norm_revOrderedProd_permExtend_one_sub_sub_pow_le (h1 : ‖(1 : R)‖ �
       2 * ((1 + β * M) ^ n - 1 - (n : ℝ) * β * M) :=
   norm_revOrderedProd_one_sub_sub_pow_le h1 hβ
     (sum_range_permExtend_eq_nsmul_avg A π default) (norm_permExtend_le π default hA)
+
 /-- Exponential centered product bound for a permutation `π : Equiv.Perm (Fin n)`. -/
 theorem norm_revOrderedProd_permExtend_one_sub_sub_pow_le_exp (h1 : ‖(1 : R)‖ ≤ 1) (hβ : 0 ≤ β)
     (hA : ∀ i : Fin n, ‖A i‖ ≤ M) :
@@ -376,6 +391,7 @@ theorem norm_revOrderedProd_permExtend_one_sub_sub_pow_le_exp (h1 : ‖(1 : R)�
       2 * (Real.exp (β * (n : ℝ) * M) - 1 - β * (n : ℝ) * M) :=
   norm_revOrderedProd_one_sub_sub_pow_le_exp h1 hβ
     (sum_range_permExtend_eq_nsmul_avg A π default) (norm_permExtend_le π default hA)
+
 /-- Quadratic centered product bound for a permutation `π : Equiv.Perm (Fin n)`. -/
 theorem norm_revOrderedProd_permExtend_one_sub_sub_pow_le_sq (h1 : ‖(1 : R)‖ ≤ 1) (hβ : 0 ≤ β)
     (hA : ∀ i : Fin n, ‖A i‖ ≤ M) (hsmall : β * (n : ℝ) * M ≤ 1) :
@@ -384,6 +400,7 @@ theorem norm_revOrderedProd_permExtend_one_sub_sub_pow_le_sq (h1 : ‖(1 : R)‖
       2 * β ^ 2 * (n : ℝ) ^ 2 * M ^ 2 :=
   norm_revOrderedProd_one_sub_sub_pow_le_sq h1 hβ
     (sum_range_permExtend_eq_nsmul_avg A π default) (norm_permExtend_le π default hA) hsmall
+
 /-- Relaxed quadratic centered product bound with factor `4` for a permutation `π`. -/
 theorem norm_revOrderedProd_permExtend_one_sub_sub_pow_le_four_sq (h1 : ‖(1 : R)‖ ≤ 1)
     (hβ : 0 ≤ β) (hA : ∀ i : Fin n, ‖A i‖ ≤ M) (hsmall : β * (n : ℝ) * M ≤ 1) :
@@ -400,6 +417,7 @@ end CenteredProduct
 section OperatorSpecialization
 variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 private lemma norm_one_clm_le : ‖(1 : E →L[ℝ] E)‖ ≤ 1 := ContinuousLinearMap.norm_id_le
+
 private lemma norm_sub_apply_le_of_opNorm {T S : E →L[ℝ] E} {c : ℝ} (h : ‖T - S‖ ≤ c) (v : E) :
     ‖T v - S v‖ ≤ c * ‖v‖ := by
   rw [← sub_apply]
@@ -414,6 +432,7 @@ theorem norm_revOrderedProd_one_sub_sub_pow_apply_le (hβ : 0 ≤ β)
       2 * ((1 + β * M) ^ n - 1 - (n : ℝ) * β * M) * ‖v‖ :=
   norm_sub_apply_le_of_opNorm
     (norm_revOrderedProd_one_sub_sub_pow_le norm_one_clm_le hβ hsum hH) v
+
 /-- Exponential operator-application centered product bound on any real seminormed space `E`. -/
 theorem norm_revOrderedProd_one_sub_sub_pow_apply_le_exp (hβ : 0 ≤ β)
     (hsum : ∑ i ∈ Finset.range n, H i = (n : ℝ) • H_bar) (hH : ∀ i < n, ‖H i‖ ≤ M) (v : E) :
@@ -421,6 +440,7 @@ theorem norm_revOrderedProd_one_sub_sub_pow_apply_le_exp (hβ : 0 ≤ β)
       2 * (Real.exp (β * (n : ℝ) * M) - 1 - β * (n : ℝ) * M) * ‖v‖ :=
   norm_sub_apply_le_of_opNorm
     (norm_revOrderedProd_one_sub_sub_pow_le_exp norm_one_clm_le hβ hsum hH) v
+
 /-- Quadratic operator-application centered product bound under `β * (n : ℝ) * M ≤ 1`. -/
 theorem norm_revOrderedProd_one_sub_sub_pow_apply_le_sq (hβ : 0 ≤ β)
     (hsum : ∑ i ∈ Finset.range n, H i = (n : ℝ) • H_bar) (hH : ∀ i < n, ‖H i‖ ≤ M)

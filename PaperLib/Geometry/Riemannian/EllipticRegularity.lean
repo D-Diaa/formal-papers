@@ -93,9 +93,12 @@ section PreSchrodingerAPI
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace M] [ChartedSpace E M] {a c : ℝ}
 private def PreSchrodinger.toSmooth (u : PreSchrodinger E M a c) : C^∞⟮𝓘(ℝ, E), M; ℝ⟯ := u
+
 private def PreSchrodinger.ofSmooth (u : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) : PreSchrodinger E M a c := u
+
 private instance instAddCommGroupPreSchrodinger : AddCommGroup (PreSchrodinger E M a c) :=
   inferInstanceAs (AddCommGroup C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
+
 private instance instModulePreSchrodinger : Module ℝ (PreSchrodinger E M a c) :=
   inferInstanceAs (Module ℝ C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
 end PreSchrodingerAPI

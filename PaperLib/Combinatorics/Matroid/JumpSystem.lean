@@ -120,8 +120,10 @@ def l1NormInt (x : ι → ℤ) : ℕ := ∑ i, (x i).natAbs
 theorem l1NormInt_def (x : ι → ℤ) : l1NormInt x = ∑ i, (x i).natAbs := by rfl
 
 @[simp, grind =] theorem l1NormInt_zero : l1NormInt (0 : ι → ℤ) = 0 := by simp [l1NormInt]
+
 @[simp, grind =] theorem l1NormInt_neg (x : ι → ℤ) : l1NormInt (-x) = l1NormInt x := by
   simp [l1NormInt]
+
 @[simp, grind =] theorem l1NormInt_eq_zero_iff {x : ι → ℤ} : l1NormInt x = 0 ↔ x = 0 := by
   simp [l1NormInt, funext_iff]
 
@@ -177,8 +179,10 @@ def l1DistInt (α β : ι → ℤ) : ℕ := l1NormInt (α - β)
 theorem l1DistInt_def (α β : ι → ℤ) : l1DistInt α β = l1NormInt (α - β) := by rfl
 
 @[simp, grind =] theorem l1DistInt_self (α : ι → ℤ) : l1DistInt α α = 0 := by simp [l1DistInt]
+
 @[simp, grind =] theorem l1DistInt_zero_right (α : ι → ℤ) : l1DistInt α 0 = l1NormInt α := by
   simp [l1DistInt]
+
 @[simp, grind =] theorem l1DistInt_zero_left (α : ι → ℤ) : l1DistInt 0 α = l1NormInt α := by
   simp [l1DistInt]
 
@@ -200,14 +204,18 @@ theorem l1DistInt_triangle (α β γ : ι → ℤ) :
 
 @[simp, grind =] theorem l1DistInt_add_left (γ α β : ι → ℤ) :
     l1DistInt (γ + α) (γ + β) = l1DistInt α β := by simp [l1DistInt]
+
 @[simp, grind =] theorem l1DistInt_add_right (α β γ : ι → ℤ) :
     l1DistInt (α + γ) (β + γ) = l1DistInt α β := by simp [l1DistInt]
+
 @[simp, grind =] theorem l1DistInt_sub_left (γ α β : ι → ℤ) :
     l1DistInt (γ - α) (γ - β) = l1DistInt α β := by
   rw [l1DistInt_def, show (γ - α) - (γ - β) = -(α - β) by abel, l1NormInt_neg, l1DistInt_def]
+
 @[simp, grind =] theorem l1DistInt_coordReflect (p : ι → Prop) [DecidablePred p] (α β : ι → ℤ) :
     l1DistInt (coordReflect p α) (coordReflect p β) = l1DistInt α β := by
   rw [l1DistInt_def, ← coordReflect_sub, l1NormInt_coordReflect, l1DistInt_def]
+
 @[simp, grind =] theorem l1DistInt_comp_equiv [Fintype κ] (e : κ ≃ ι) (α β : ι → ℤ) :
     l1DistInt (α ∘ e) (β ∘ e) = l1DistInt α β := by
   rw [l1DistInt_def, show (α ∘ e) - (β ∘ e) = (α - β) ∘ e from rfl, l1NormInt_comp_equiv,

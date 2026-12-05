@@ -96,9 +96,13 @@ theorem isEgyptianTwoSol_iff {a b y z : ℕ} :
     IsEgyptianTwoSol a b y z ↔ 0 < a ∧ 0 < b ∧ 0 < y ∧ 0 < z ∧ a * y * z = b * (y + z) := Iff.rfl
 
 theorem IsEgyptianTwoSol.pos_left {a b y z : ℕ} (h : IsEgyptianTwoSol a b y z) : 0 < a := h.1
+
 theorem IsEgyptianTwoSol.pos_right {a b y z : ℕ} (h : IsEgyptianTwoSol a b y z) : 0 < b := h.2.1
+
 theorem IsEgyptianTwoSol.pos_y {a b y z : ℕ} (h : IsEgyptianTwoSol a b y z) : 0 < y := h.2.2.1
+
 theorem IsEgyptianTwoSol.pos_z {a b y z : ℕ} (h : IsEgyptianTwoSol a b y z) : 0 < z := h.2.2.2.1
+
 theorem IsEgyptianTwoSol.eq {a b y z : ℕ} (h : IsEgyptianTwoSol a b y z) :
     a * y * z = b * (y + z) := h.2.2.2.2
 
@@ -115,7 +119,9 @@ theorem isEgyptianTwo_iff {a b : ℕ} :
 
 theorem IsEgyptianTwoSol.isEgyptianTwo {a b y z : ℕ} (h : IsEgyptianTwoSol a b y z) :
     IsEgyptianTwo a b := ⟨y, z, h⟩
+
 theorem IsEgyptianTwo.pos_left {a b : ℕ} : IsEgyptianTwo a b → 0 < a := fun ⟨_, _, h⟩ ↦ h.pos_left
+
 theorem IsEgyptianTwo.pos_right {a b : ℕ} : IsEgyptianTwo a b → 0 < b :=
   fun ⟨_, _, h⟩ ↦ h.pos_right
 
@@ -260,9 +266,13 @@ theorem isErdosStrausSol_iff {n x y z : ℕ} :
       0 < n ∧ 0 < x ∧ 0 < y ∧ 0 < z ∧ 4 * x * y * z = n * (x * y + x * z + y * z) := Iff.rfl
 
 theorem IsErdosStrausSol.pos_n {n x y z : ℕ} (h : IsErdosStrausSol n x y z) : 0 < n := h.1
+
 theorem IsErdosStrausSol.pos_x {n x y z : ℕ} (h : IsErdosStrausSol n x y z) : 0 < x := h.2.1
+
 theorem IsErdosStrausSol.pos_y {n x y z : ℕ} (h : IsErdosStrausSol n x y z) : 0 < y := h.2.2.1
+
 theorem IsErdosStrausSol.pos_z {n x y z : ℕ} (h : IsErdosStrausSol n x y z) : 0 < z := h.2.2.2.1
+
 theorem IsErdosStrausSol.eq {n x y z : ℕ} (h : IsErdosStrausSol n x y z) :
     4 * x * y * z = n * (x * y + x * z + y * z) := h.2.2.2.2
 
@@ -311,12 +321,16 @@ theorem isErdosStrausTypeISol_iff {a x y z : ℕ} :
 
 theorem IsErdosStrausTypeISol.sol {a x y z : ℕ} (h : IsErdosStrausTypeISol a x y z) :
     IsErdosStrausSol a x y z := h.1
+
 theorem IsErdosStrausTypeISol.gcd_x {a x y z : ℕ} (h : IsErdosStrausTypeISol a x y z) :
     a.gcd x = 1 := h.2.1
+
 theorem IsErdosStrausTypeISol.gcd_y {a x y z : ℕ} (h : IsErdosStrausTypeISol a x y z) :
     a.gcd y = 1 := h.2.2.1
+
 theorem IsErdosStrausTypeISol.gcd_z {a x y z : ℕ} (h : IsErdosStrausTypeISol a x y z) :
     a.gcd z = a := h.2.2.2
+
 theorem IsErdosStrausTypeISol.dvd_z {a x y z : ℕ} (h : IsErdosStrausTypeISol a x y z) :
     a ∣ z := Nat.gcd_eq_left_iff_dvd.mp h.gcd_z
 
@@ -337,14 +351,19 @@ theorem isErdosStrausTypeIISol_iff {a x y z : ℕ} :
 
 theorem IsErdosStrausTypeIISol.sol {a x y z : ℕ} (h : IsErdosStrausTypeIISol a x y z) :
     IsErdosStrausSol a x y z := h.1
+
 theorem IsErdosStrausTypeIISol.gcd_x {a x y z : ℕ} (h : IsErdosStrausTypeIISol a x y z) :
     a.gcd x = 1 := h.2.1
+
 theorem IsErdosStrausTypeIISol.gcd_y {a x y z : ℕ} (h : IsErdosStrausTypeIISol a x y z) :
     a.gcd y = a := h.2.2.1
+
 theorem IsErdosStrausTypeIISol.gcd_z {a x y z : ℕ} (h : IsErdosStrausTypeIISol a x y z) :
     a.gcd z = a := h.2.2.2
+
 theorem IsErdosStrausTypeIISol.dvd_y {a x y z : ℕ} (h : IsErdosStrausTypeIISol a x y z) :
     a ∣ y := Nat.gcd_eq_left_iff_dvd.mp h.gcd_y
+
 theorem IsErdosStrausTypeIISol.dvd_z {a x y z : ℕ} (h : IsErdosStrausTypeIISol a x y z) :
     a ∣ z := Nat.gcd_eq_left_iff_dvd.mp h.gcd_z
 

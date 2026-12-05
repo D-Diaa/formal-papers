@@ -61,10 +61,13 @@ section BirthDeathGenerator
 
 private lemma bdp_natAbs_min_zero_of_nonpos {n : ℤ} (hn : n ≤ 0) :
     Int.natAbs (min n 0) = Int.natAbs n := by rw [min_eq_left hn]
+
 private lemma bdp_natAbs_min_zero_of_nonneg {n : ℤ} (hn : 0 ≤ n) :
     Int.natAbs (min n 0) = 0 := by rw [min_eq_right hn, Int.natAbs_zero]
+
 private lemma bdp_natAbs_max_zero_of_nonpos {n : ℤ} (hn : n ≤ 0) :
     Int.natAbs (max n 0) = 0 := by rw [max_eq_right hn, Int.natAbs_zero]
+
 private lemma bdp_natAbs_max_zero_of_nonneg {n : ℤ} (hn : 0 ≤ n) :
     Int.natAbs (max n 0) = Int.natAbs n := by rw [max_eq_left hn]
 

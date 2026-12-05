@@ -129,19 +129,23 @@ theorem ofContinuousInCompact_def {f : X → Y} (hf : Continuous f) :
     ofContinuousInCompact hf =
       @LocallyBoundedMap.mk X Y (Bornology.inCompact X) (Bornology.inCompact Y) f
         hf.comap_cobounded_inCompact_le := rfl
+
 /-- Coercion of `LocallyBoundedMap.ofContinuousInCompact hf` recovers `f`. -/
 @[simp, grind =]
 theorem coe_ofContinuousInCompact {f : X → Y} (hf : Continuous f) :
     ⇑(ofContinuousInCompact hf) = f := rfl
+
 /-- Pointwise evaluation of `LocallyBoundedMap.ofContinuousInCompact hf`. -/
 @[simp, grind =]
 theorem ofContinuousInCompact_apply {f : X → Y} (hf : Continuous f) (x : X) :
     ofContinuousInCompact hf x = f x := rfl
+
 /-- `LocallyBoundedMap.ofContinuousInCompact` preserves identity maps. -/
 @[simp]
 theorem ofContinuousInCompact_id (T : Type*) [TopologicalSpace T] :
     ofContinuousInCompact (@continuous_id T _) =
       @LocallyBoundedMap.id T (Bornology.inCompact T) := rfl
+
 /-- `LocallyBoundedMap.ofContinuousInCompact` preserves composition of continuous maps. -/
 theorem ofContinuousInCompact_comp {g : Y → Z} {f : X → Y} (hg : Continuous g)
     (hf : Continuous f) :
@@ -166,19 +170,23 @@ theorem ofContinuousRelativelyCompact_def {f : X → Y} (hf : Continuous f) :
     ofContinuousRelativelyCompact hf =
       @LocallyBoundedMap.mk X Y (Bornology.relativelyCompact X) (Bornology.relativelyCompact Y) f
         hf.comap_cobounded_relativelyCompact_le := rfl
+
 /-- Coercion of `LocallyBoundedMap.ofContinuousRelativelyCompact hf` recovers `f`. -/
 @[simp, grind =]
 theorem coe_ofContinuousRelativelyCompact {f : X → Y} (hf : Continuous f) :
     ⇑(ofContinuousRelativelyCompact hf) = f := rfl
+
 /-- Pointwise evaluation of `LocallyBoundedMap.ofContinuousRelativelyCompact hf`. -/
 @[simp, grind =]
 theorem ofContinuousRelativelyCompact_apply {f : X → Y} (hf : Continuous f) (x : X) :
     ofContinuousRelativelyCompact hf x = f x := rfl
+
 /-- `LocallyBoundedMap.ofContinuousRelativelyCompact` preserves identity maps on $R_1$ spaces. -/
 @[simp]
 theorem ofContinuousRelativelyCompact_id (T : Type*) [TopologicalSpace T] [R1Space T] :
     ofContinuousRelativelyCompact (@continuous_id T _) =
       @LocallyBoundedMap.id T (Bornology.relativelyCompact T) := rfl
+
 /-- `LocallyBoundedMap.ofContinuousRelativelyCompact` preserves composition of continuous maps. -/
 theorem ofContinuousRelativelyCompact_comp {g : Y → Z} {f : X → Y} (hg : Continuous g)
     (hf : Continuous f) :
@@ -206,14 +214,17 @@ def relativelyCompactInCompact (X : Type*) [TopologicalSpace X] [R1Space X] :
 theorem relativelyCompactInCompact_def (X : Type*) [TopologicalSpace X] [R1Space X] :
     @BornologyEquiv.toEquiv X X (Bornology.relativelyCompact X) (Bornology.inCompact X)
       (relativelyCompactInCompact X) = Equiv.refl X := rfl
+
 /-- Coercion of `BornologyEquiv.relativelyCompactInCompact X` to a function is `id`. -/
 @[simp, grind =]
 theorem coe_relativelyCompactInCompact (X : Type*) [TopologicalSpace X] [R1Space X] :
     ⇑(relativelyCompactInCompact X) = id := rfl
+
 /-- Pointwise evaluation of `BornologyEquiv.relativelyCompactInCompact X`. -/
 @[simp, grind =]
 theorem relativelyCompactInCompact_apply {X : Type*} [TopologicalSpace X] [R1Space X] (x : X) :
     relativelyCompactInCompact X x = x := rfl
+
 /-- Pointwise evaluation of `(BornologyEquiv.relativelyCompactInCompact X).symm`. -/
 @[simp, grind =]
 theorem relativelyCompactInCompact_symm_apply {X : Type*} [TopologicalSpace X] [R1Space X]
@@ -256,14 +267,17 @@ structure ParticularPointNat where
 /-- Canonical bijection between `ParticularPointNat` and `ℕ`. -/
 def ParticularPointNat.equivNat : ParticularPointNat ≃ ℕ :=
   ⟨ParticularPointNat.val, ParticularPointNat.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Explicit constructor equation for `ParticularPointNat.equivNat`. -/
 theorem ParticularPointNat.equivNat_def :
     ParticularPointNat.equivNat =
       ⟨ParticularPointNat.val, ParticularPointNat.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 /-- Evaluation of `ParticularPointNat.equivNat` extracts `val`. -/
 @[simp, grind =]
 theorem ParticularPointNat.equivNat_apply (x : ParticularPointNat) :
     ParticularPointNat.equivNat x = x.val := rfl
+
 /-- Evaluation of `ParticularPointNat.equivNat.symm` wraps a natural number. -/
 @[simp, grind =]
 theorem ParticularPointNat.equivNat_symm_apply (n : ℕ) :
@@ -358,30 +372,39 @@ structure MultiInfinityNat where
 
 /-- Isolated natural-number point `n` in `MultiInfinityNat`. -/
 def MultiInfinityNat.inl (n : ℕ) : MultiInfinityNat := ⟨Sum.inl n⟩
+
 /-- The `k`-th point at infinity in `MultiInfinityNat`. -/
 def MultiInfinityNat.inr (k : ℕ) : MultiInfinityNat := ⟨Sum.inr k⟩
+
 /-- Definitional equation for `MultiInfinityNat.inl`. -/
 theorem MultiInfinityNat.inl_def (n : ℕ) : MultiInfinityNat.inl n = ⟨Sum.inl n⟩ := rfl
+
 /-- Definitional equation for `MultiInfinityNat.inr`. -/
 theorem MultiInfinityNat.inr_def (k : ℕ) : MultiInfinityNat.inr k = ⟨Sum.inr k⟩ := rfl
+
 /-- Underlying `val` of `MultiInfinityNat.inl n` is `Sum.inl n`. -/
 @[simp, grind =]
 theorem MultiInfinityNat.val_inl (n : ℕ) : (MultiInfinityNat.inl n).val = Sum.inl n := rfl
+
 /-- Underlying `val` of `MultiInfinityNat.inr k` is `Sum.inr k`. -/
 @[simp, grind =]
 theorem MultiInfinityNat.val_inr (k : ℕ) : (MultiInfinityNat.inr k).val = Sum.inr k := rfl
+
 /-- `MultiInfinityNat.inl` is injective. -/
 @[simp, grind =]
 theorem MultiInfinityNat.inl_inj {m n : ℕ} :
     MultiInfinityNat.inl m = MultiInfinityNat.inl n ↔ m = n := by simp [MultiInfinityNat.ext_iff]
+
 /-- `MultiInfinityNat.inr` is injective. -/
 @[simp, grind =]
 theorem MultiInfinityNat.inr_inj {j k : ℕ} :
     MultiInfinityNat.inr j = MultiInfinityNat.inr k ↔ j = k := by simp [MultiInfinityNat.ext_iff]
+
 /-- Isolated points `inl n` and infinity points `inr k` are disjoint. -/
 @[simp]
 theorem MultiInfinityNat.inl_ne_inr {n k : ℕ} :
     MultiInfinityNat.inl n ≠ MultiInfinityNat.inr k := by simp [MultiInfinityNat.ext_iff]
+
 /-- Infinity points `inr k` and isolated points `inl n` are disjoint. -/
 @[simp]
 theorem MultiInfinityNat.inr_ne_inl {k n : ℕ} :
@@ -390,14 +413,17 @@ theorem MultiInfinityNat.inr_ne_inl {k n : ℕ} :
 /-- Canonical bijection between `MultiInfinityNat` and `ℕ ⊕ ℕ`. -/
 def MultiInfinityNat.equivSum : MultiInfinityNat ≃ ℕ ⊕ ℕ :=
   ⟨MultiInfinityNat.val, MultiInfinityNat.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Explicit constructor equation for `MultiInfinityNat.equivSum`. -/
 theorem MultiInfinityNat.equivSum_def :
     MultiInfinityNat.equivSum =
       ⟨MultiInfinityNat.val, MultiInfinityNat.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 /-- Evaluation of `MultiInfinityNat.equivSum` extracts `val`. -/
 @[simp, grind =]
 theorem MultiInfinityNat.equivSum_apply (x : MultiInfinityNat) :
     MultiInfinityNat.equivSum x = x.val := rfl
+
 /-- Evaluation of `MultiInfinityNat.equivSum.symm` wraps a sum element. -/
 @[simp, grind =]
 theorem MultiInfinityNat.equivSum_symm_apply (s : ℕ ⊕ ℕ) :
@@ -451,13 +477,16 @@ theorem not_r1Space_multiInfinityNat : ¬ R1Space MultiInfinityNat := by
 -/
 def multiInfinityInclusion (x : OnePoint ℕ) : MultiInfinityNat :=
   OnePoint.elim x (MultiInfinityNat.inr 0) MultiInfinityNat.inl
+
 /-- Definitional equation for `Bornology.multiInfinityInclusion`. -/
 theorem multiInfinityInclusion_def (x : OnePoint ℕ) :
     multiInfinityInclusion x = OnePoint.elim x (MultiInfinityNat.inr 0) MultiInfinityNat.inl := rfl
+
 /-- Evaluation of `Bornology.multiInfinityInclusion` at `(n : OnePoint ℕ)`. -/
 @[simp, grind =]
 theorem multiInfinityInclusion_coe (n : ℕ) :
     multiInfinityInclusion (n : OnePoint ℕ) = MultiInfinityNat.inl n := rfl
+
 /-- Evaluation of `Bornology.multiInfinityInclusion` at `∞`. -/
 @[simp, grind =]
 theorem multiInfinityInclusion_infty :

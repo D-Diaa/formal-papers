@@ -93,33 +93,42 @@ private lemma toEuclideanLin_single_eq_toLp [Fintype J] [DecidableEq J] {A : Mat
 
 /-- The $M$-weighted inner product $\langle u, v \rangle_M = \langle u, M v \rangle$. -/
 def weightedInner (M : Matrix I I 𝕜) (u v : EuclideanSpace 𝕜 I) : 𝕜 := ⟪u, M.toEuclideanLin v⟫_𝕜
+
 /-- Definitional expansion of `Matrix.weightedInner`. -/
 theorem weightedInner_def (M : Matrix I I 𝕜) (u v : EuclideanSpace 𝕜 I) :
     M.weightedInner u v = ⟪u, M.toEuclideanLin v⟫_𝕜 := by rfl
+
 /-- When $M = I$, `Matrix.weightedInner` reduces to the standard Euclidean inner product. -/
 @[simp, grind =] theorem weightedInner_one (u v : EuclideanSpace 𝕜 I) :
     (1 : Matrix I I 𝕜).weightedInner u v = ⟪u, v⟫_𝕜 := by simp [weightedInner_def]
+
 /-- The zero matrix induces the identically zero weighted inner product. -/
 @[simp, grind =] theorem weightedInner_zero_left (u v : EuclideanSpace 𝕜 I) :
     (0 : Matrix I I 𝕜).weightedInner u v = 0 := by simp [weightedInner_def]
+
 /-- Right-linearity vanishing of `Matrix.weightedInner` at `0`. -/
 @[simp, grind =] theorem weightedInner_zero_right (M : Matrix I I 𝕜)
     (u : EuclideanSpace 𝕜 I) : M.weightedInner u 0 = 0 := by simp [weightedInner_def]
+
 /-- Left-linearity vanishing of `Matrix.weightedInner` at `0`. -/
 @[simp, grind =] theorem weightedInner_zero_vec (M : Matrix I I 𝕜)
     (v : EuclideanSpace 𝕜 I) : M.weightedInner 0 v = 0 := by simp [weightedInner_def]
+
 /-- Left additivity of `Matrix.weightedInner`. -/
 theorem weightedInner_add_left (M : Matrix I I 𝕜) (u₁ u₂ v : EuclideanSpace 𝕜 I) :
     M.weightedInner (u₁ + u₂) v = M.weightedInner u₁ v + M.weightedInner u₂ v := by
   simp [weightedInner_def, inner_add_left]
+
 /-- Right additivity of `Matrix.weightedInner`. -/
 theorem weightedInner_add_right (M : Matrix I I 𝕜) (u v₁ v₂ : EuclideanSpace 𝕜 I) :
     M.weightedInner u (v₁ + v₂) = M.weightedInner u v₁ + M.weightedInner u v₂ := by
   simp [weightedInner_def, map_add, inner_add_right]
+
 /-- Left conjugate-homogeneity of `Matrix.weightedInner`. -/
 theorem weightedInner_smul_left (M : Matrix I I 𝕜) (c : 𝕜) (u v : EuclideanSpace 𝕜 I) :
     M.weightedInner (c • u) v = star c * M.weightedInner u v := by
   simp [weightedInner_def, inner_smul_left]
+
 /-- Right homogeneity of `Matrix.weightedInner`. -/
 theorem weightedInner_smul_right (M : Matrix I I 𝕜) (c : 𝕜) (u v : EuclideanSpace 𝕜 I) :
     M.weightedInner u (c • v) = c * M.weightedInner u v := by
@@ -173,19 +182,23 @@ omit [DecidableEq I] in
 /-- A matrix $W \in M_{I \times J}(\mathbb{K})$ has $M$-orthonormal columns if $W^* M W = I_J$. -/
 def IsWeightedOrthonormalCols [DecidableEq J]
     (M : Matrix I I 𝕜) (W : Matrix I J 𝕜) : Prop := Wᴴ * M * W = 1
+
 omit [DecidableEq I] in
 /-- Definitional expansion of `Matrix.IsWeightedOrthonormalCols`. -/
 theorem isWeightedOrthonormalCols_def [DecidableEq J]
     (M : Matrix I I 𝕜) (W : Matrix I J 𝕜) :
     IsWeightedOrthonormalCols M W ↔ Wᴴ * M * W = 1 := by rfl
+
 omit [DecidableEq I] in
 /-- Characterization of `Matrix.IsWeightedOrthonormalCols`. -/
 @[simp, grind =] theorem isWeightedOrthonormalCols_iff [DecidableEq J]
     (M : Matrix I I 𝕜) (W : Matrix I J 𝕜) :
     IsWeightedOrthonormalCols M W ↔ Wᴴ * M * W = 1 := by rfl
+
 /-- When $M = I$, $M$-orthonormality of columns is $W^* W = I_J$. -/
 theorem isWeightedOrthonormalCols_one_iff [DecidableEq J] (W : Matrix I J 𝕜) :
     IsWeightedOrthonormalCols (1 : Matrix I I 𝕜) W ↔ Wᴴ * W = 1 := by simp
+
 /-- For a square matrix $W$, $I$-orthonormal columns are equivalent to $W \in U(I, \mathbb{K})$. -/
 theorem isWeightedOrthonormalCols_one_square_iff_mem_unitaryGroup (W : Matrix I I 𝕜) :
     IsWeightedOrthonormalCols (1 : Matrix I I 𝕜) W ↔ W ∈ unitaryGroup I 𝕜 := by
@@ -450,14 +463,17 @@ variable {I 𝕜 : Type*} [Fintype I] [DecidableEq I] [RCLike 𝕜]
 /-- The Krylov breakdown index $m(A, b) = \dim_{\mathbb{K}} K_A(b)$. -/
 noncomputable def krylovBreakdownIdx (A : Matrix I I 𝕜) (b : EuclideanSpace 𝕜 I) : ℕ :=
   Module.finrank 𝕜 (Module.End.krylovSubmodule A.toEuclideanLin b)
+
 /-- Definitional expansion of `Matrix.krylovBreakdownIdx`. -/
 theorem krylovBreakdownIdx_def (A : Matrix I I 𝕜) (b : EuclideanSpace 𝕜 I) :
     A.krylovBreakdownIdx b =
       Module.finrank 𝕜 (Module.End.krylovSubmodule A.toEuclideanLin b) := by rfl
+
 /-- The Krylov breakdown index never exceeds the ambient dimension $|I|$. -/
 theorem krylovBreakdownIdx_le_card (A : Matrix I I 𝕜) (b : EuclideanSpace 𝕜 I) :
     A.krylovBreakdownIdx b ≤ Fintype.card I :=
   (Submodule.finrank_le _).trans (finrank_euclideanSpace (𝕜 := 𝕜) (ι := I)).le
+
 /-- The Krylov breakdown index vanishes if and only if $b = 0$. -/
 @[simp, grind =] theorem krylovBreakdownIdx_eq_zero_iff (A : Matrix I I 𝕜)
     (b : EuclideanSpace 𝕜 I) : A.krylovBreakdownIdx b = 0 ↔ b = 0 := by
@@ -911,19 +927,23 @@ variable {𝕜 : Type*}
 first $m$ columns vanish strictly below the diagonal ($T_{i j} = 0$ for $j < m$ and $j < i$). -/
 def IsBlockUpperTriangular {n : ℕ} [Zero 𝕜] (m : ℕ) (T : Matrix (Fin n) (Fin n) 𝕜) :
     Prop := ∀ i j : Fin n, j.1 < m → j.1 < i.1 → T i j = 0
+
 /-- Definitional expansion of `Matrix.IsBlockUpperTriangular`. -/
 theorem isBlockUpperTriangular_def {n : ℕ} [Zero 𝕜] (m : ℕ)
     (T : Matrix (Fin n) (Fin n) 𝕜) :
     IsBlockUpperTriangular m T ↔
       ∀ i j : Fin n, j.1 < m → j.1 < i.1 → T i j = 0 := by rfl
+
 /-- Characterization of `Matrix.IsBlockUpperTriangular`. -/
 @[simp, grind =] theorem isBlockUpperTriangular_iff {n : ℕ} [Zero 𝕜] (m : ℕ)
     (T : Matrix (Fin n) (Fin n) 𝕜) :
     IsBlockUpperTriangular m T ↔ ∀ i j : Fin n, j.1 < m → j.1 < i.1 → T i j = 0 := by rfl
+
 /-- The identity matrix is $m$-block upper triangular for every $m$. -/
 theorem isBlockUpperTriangular_one {n : ℕ} [Zero 𝕜] [One 𝕜] (m : ℕ) :
     IsBlockUpperTriangular m (1 : Matrix (Fin n) (Fin n) 𝕜) :=
   fun _ _ _ hij ↦ Matrix.one_apply_ne (Fin.ne_of_lt hij).symm
+
 /-- Every upper-triangular matrix is $m$-block upper triangular for every $m$. -/
 theorem isBlockUpperTriangular_of_isUpperTriangular {n : ℕ} [Zero 𝕜] (m : ℕ)
     {T : Matrix (Fin n) (Fin n) 𝕜} (hT : T.IsUpperTriangular) :

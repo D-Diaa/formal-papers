@@ -65,6 +65,7 @@ namespace AddSubgroup
 /-- Finite sum of conjugates `∑_{w ∈ ws} (-w + a + w)` along a list `ws : List G`. -/
 def conjSum {H : Type*} [AddGroup H] (a : H) (ws : List H) : H :=
   (ws.map fun w ↦ -w + a + w).sum
+
 /-- Definitional unfolding of `AddSubgroup.conjSum`. -/
 lemma conjSum_def {H : Type*} [AddGroup H] (a : H) (ws : List H) :
     conjSum a ws = (ws.map fun w ↦ -w + a + w).sum := rfl
@@ -614,25 +615,33 @@ private lemma paritySwap_mono (k : ℤ) {q₁ q₂ : ℤ × ℤ} (h : q₁ ≤ q
 
 /-- Zero element `⟨0, (0, 0)⟩` of `ScrimgerLGroup`. -/
 instance instZero : Zero ScrimgerLGroup := ⟨⟨0, 0⟩⟩
+
 /-- Semidirect addition on `ScrimgerLGroup`. -/
 instance instAdd : Add ScrimgerLGroup :=
   ⟨fun x y ↦ ⟨x.n + y.n, x.v + paritySwap x.n y.v⟩⟩
+
 /-- Semidirect negation on `ScrimgerLGroup`. -/
 instance instNeg : Neg ScrimgerLGroup := ⟨fun x ↦ ⟨-x.n, -paritySwap x.n x.v⟩⟩
+
 /-- Semidirect subtraction on `ScrimgerLGroup`. -/
 instance instSub : Sub ScrimgerLGroup := ⟨fun x y ↦ x + -y⟩
 
 /-- Dominating integer coordinate of `0` in `ScrimgerLGroup`. -/
 @[simp, grind =] lemma zero_n : (0 : ScrimgerLGroup).n = 0 := rfl
+
 /-- Fiber coordinate of `0` in `ScrimgerLGroup`. -/
 @[simp, grind =] lemma zero_v : (0 : ScrimgerLGroup).v = 0 := rfl
+
 /-- Dominating integer coordinate of `x + y` in `ScrimgerLGroup`. -/
 @[simp, grind =] lemma add_n (x y : ScrimgerLGroup) : (x + y).n = x.n + y.n := rfl
+
 /-- Fiber coordinate of `x + y` in `ScrimgerLGroup`. -/
 @[simp, grind =] lemma add_v (x y : ScrimgerLGroup) :
     (x + y).v = x.v + paritySwap x.n y.v := rfl
+
 /-- Dominating integer coordinate of `-x` in `ScrimgerLGroup`. -/
 @[simp, grind =] lemma neg_n (x : ScrimgerLGroup) : (-x).n = -x.n := rfl
+
 /-- Fiber coordinate of `-x` in `ScrimgerLGroup`. -/
 @[simp, grind =] lemma neg_v (x : ScrimgerLGroup) : (-x).v = -paritySwap x.n x.v := rfl
 

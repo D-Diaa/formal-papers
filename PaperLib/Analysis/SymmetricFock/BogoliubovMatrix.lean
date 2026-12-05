@@ -490,6 +490,7 @@ def one : BogoliubovMap J hJ where
   U_comp_adjoint_V := by simp
 
 @[simp] theorem one_U : (one J hJ).U = 1 := by rfl
+
 @[simp] theorem one_V : (one J hJ).V = 0 := by rfl
 
 /-- The block operator of `BogoliubovMap.one` is the identity `1`. -/
@@ -533,6 +534,7 @@ def inv (B : BogoliubovMap J hJ) : BogoliubovMap J hJ :=
       exact hσ (B.toBlockOp†) B.toBlockOp B.toBlockOp_symplectic_left)
 
 @[simp] theorem inv_U (B : BogoliubovMap J hJ) : B.inv.U = B.U† := by rfl
+
 @[simp] theorem inv_V (B : BogoliubovMap J hJ) : B.inv.V = -conjOp J (B.V†) := by rfl
 
 /-- The block operator of `B.inv` is `diag(1, -1) ∘L B.toBlockOp† ∘L diag(1, -1)`. -/
@@ -623,6 +625,7 @@ def ofUnitary (W : H ≃ₗᵢ[ℂ] H) : BogoliubovMap J hJ where
   U_comp_adjoint_V := by simp
 
 @[simp] theorem ofUnitary_U (W : H ≃ₗᵢ[ℂ] H) : (ofUnitary J hJ W).U = (W : H →L[ℂ] H) := by rfl
+
 @[simp] theorem ofUnitary_V (W : H ≃ₗᵢ[ℂ] H) : (ofUnitary J hJ W).V = 0 := by rfl
 
 /-- `ofUnitary` maps the identity unitary to `BogoliubovMap.one`. -/

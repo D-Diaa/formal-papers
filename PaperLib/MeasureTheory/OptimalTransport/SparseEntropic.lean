@@ -49,20 +49,25 @@ variable (S : Finset (ι × κ)) (a : ι → ℝ) (b : κ → ℝ)
 /-- Nonnegative matrices with marginals `(a, b)` vanishing outside `S : Finset (ι × κ)`. -/
 def sparseTransportPolytope : Set (Matrix ι κ ℝ) :=
   {P | (∀ i j, 0 ≤ P i j) ∧ HasMarginals P a b ∧ ∀ i j, (i, j) ∉ S → P i j = 0}
+
 theorem sparseTransportPolytope_def : sparseTransportPolytope S a b =
     {P | (∀ i j, 0 ≤ P i j) ∧ HasMarginals P a b ∧ ∀ i j, (i, j) ∉ S → P i j = 0} := rfl
+
 theorem mem_sparseTransportPolytope_iff {S : Finset (ι × κ)} {a : ι → ℝ}
     {b : κ → ℝ} {P : Matrix ι κ ℝ} : P ∈ sparseTransportPolytope S a b ↔
       (∀ i j, 0 ≤ P i j) ∧ HasMarginals P a b ∧ ∀ i j, (i, j) ∉ S → P i j = 0 := Iff.rfl
+
 private lemma sparseTransportPolytope_eq_inter :
     sparseTransportPolytope S a b = {P : Matrix ι κ ℝ | (∀ i j, 0 ≤ P i j) ∧ HasMarginals P a b} ∩
       {P : Matrix ι κ ℝ | ∀ i j, (i, j) ∉ S → P i j = 0} := by
   ext P; simp [mem_sparseTransportPolytope_iff, and_assoc]
+
 /-- The sparse transport polytope `sparseTransportPolytope S a b` is convex. -/
 theorem convex_sparseTransportPolytope : Convex ℝ (sparseTransportPolytope S a b) := by
   rw [sparseTransportPolytope_eq_inter]
   exact (convex_setOf_nonneg_hasMarginals a b).inter fun _ hP _ hQ _ _ _ _ _ i j hij ↦ by
     simp [hP i j hij, hQ i j hij]
+
 /-- The sparse transport polytope `sparseTransportPolytope S a b` is compact. -/
 theorem isCompact_sparseTransportPolytope : IsCompact (sparseTransportPolytope S a b) := by
   rw [sparseTransportPolytope_eq_inter]
@@ -70,6 +75,7 @@ theorem isCompact_sparseTransportPolytope : IsCompact (sparseTransportPolytope S
   simp only [Set.ofPred_forall]
   exact isClosed_iInter fun _ ↦ isClosed_iInter fun _ ↦ isClosed_iInter fun _ ↦
     isClosed_eq (by fun_prop) continuous_const
+
 /-- The sparse transport polytope `sparseTransportPolytope S a b` is closed. -/
 theorem isClosed_sparseTransportPolytope : IsClosed (sparseTransportPolytope S a b) :=
   (isCompact_sparseTransportPolytope S a b).isClosed
@@ -79,6 +85,7 @@ end PolytopeDefs
 theorem sparseTransportPolytope_mono {S T : Finset (ι × κ)} (hST : S ⊆ T) (a : ι → ℝ)
     (b : κ → ℝ) : sparseTransportPolytope S a b ⊆ sparseTransportPolytope T a b :=
   fun _ hP ↦ ⟨hP.1, hP.2.1, fun _ _ h ↦ hP.2.2 _ _ (fun hS ↦ h (hST hS))⟩
+
 /-- Weighted sum over `S` equals the full double sum whenever `P` vanishes outside `S`. -/
 theorem sum_eq_sum_sum_of_support {S : Finset (ι × κ)} {P : Matrix ι κ ℝ}
     (hsupp : ∀ i j, (i, j) ∉ S → P i j = 0) (f : ι × κ → ℝ) :
@@ -91,12 +98,15 @@ private lemma sum_sum_mul_add_split (P : Matrix ι κ ℝ) (u : ι → ℝ) (v :
   simp_rw [mul_add, Finset.sum_add_distrib]; congr 1
   · exact Finset.sum_congr rfl fun _ _ ↦ (Finset.sum_mul _ _ _).symm
   · rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ (Finset.sum_mul _ _ _).symm
+
 private lemma sum_mul_linear_comb {α : Type*} [Fintype α] (w x y : α → ℝ) (c d : ℝ) :
     ∑ i, w i * (c * x i + d * y i) = c * (∑ i, w i * x i) + d * ∑ i, w i * y i := by
   simp only [Finset.mul_sum, ← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma sum_mul_const_mul {α : Type*} [Fintype α] (w x : α → ℝ) (t : ℝ) :
     ∑ i, w i * (t * x i) = t * ∑ i, w i * x i := by
   rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma hasDerivAt_sum_mul_add {α : Type*} [Fintype α] (w x y : α → ℝ) :
     HasDerivAt (fun t : ℝ ↦ ∑ i, w i * (x i + t * y i)) (∑ i, w i * y i) 0 :=
   HasDerivAt.fun_sum fun i _ ↦ by
@@ -109,26 +119,31 @@ theorem sum_eq_sum_row_of_mem_sparseTransportPolytope (hP : P ∈ sparseTranspor
     ∑ p ∈ S, P p.1 p.2 = ∑ i, a i := by
   have h1 := sum_eq_sum_sum_of_support hP.2.2 (fun _ ↦ (1 : ℝ)); simp only [mul_one] at h1
   rw [h1]; exact Finset.sum_congr rfl fun i _ ↦ ((hasMarginals_def P a b).1 hP.2.1).1 i
+
 /-- Feasibility of `sparseTransportPolytope S a b` implies total mass balance `∑ a = ∑ b`. -/
 theorem sum_row_eq_sum_col_of_mem_sparseTransportPolytope (hP : P ∈ sparseTransportPolytope S a b) :
     ∑ i, a i = ∑ j, b j := hP.2.1.sum_eq
+
 /-- A feasible plan with `∑ i, a i = 1` defines a simplex weight vector on `S`. -/
 theorem isSimplexWeightOn_of_mem_sparseTransportPolytope (hP : P ∈ sparseTransportPolytope S a b)
     (ha : ∑ i, a i = 1) : S.IsSimplexWeightOn (fun p ↦ P p.1 p.2) :=
   Finset.isSimplexWeightOn_iff.2
     ⟨fun p _ ↦ hP.1 p.1 p.2, (sum_eq_sum_row_of_mem_sparseTransportPolytope hP).trans ha⟩
+
 /-- Pairing a feasible sparse plan with separable potentials `(u, v)` reduces to the marginals. -/
 theorem sum_mul_add_of_mem_sparseTransportPolytope (hP : P ∈ sparseTransportPolytope S a b)
     (u : ι → ℝ) (v : κ → ℝ) :
     ∑ p ∈ S, P p.1 p.2 * (u p.1 + v p.2) = ∑ i, a i * u i + ∑ j, b j * v j := by
   rw [sum_eq_sum_sum_of_support hP.2.2 (fun p ↦ u p.1 + v p.2), sum_sum_mul_add_split]
   have hm := (hasMarginals_def P a b).1 hP.2.1; simp_rw [hm.1, hm.2]
+
 private lemma sum_filter_eq_sum_sum (hsupp : ∀ i j, (i, j) ∉ S → P i j = 0)
     (q : ι × κ → Prop) [DecidablePred q] :
     ∑ p ∈ S.filter q, P p.1 p.2 = ∑ i, ∑ j, P i j * (if q (i, j) then (1 : ℝ) else 0) := by
   rw [Finset.sum_filter, show ∑ p ∈ S, (if q p then P p.1 p.2 else 0) =
     ∑ p ∈ S, P p.1 p.2 * (if q p then (1 : ℝ) else 0) from
       Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp, sum_eq_sum_sum_of_support hsupp]
+
 /-- Row sum of a feasible plan restricted to indices in `S` equals `a i`. -/
 theorem sum_filter_fst_of_mem_sparseTransportPolytope [DecidableEq ι]
     (hP : P ∈ sparseTransportPolytope S a b) (i : ι) :
@@ -137,6 +152,7 @@ theorem sum_filter_fst_of_mem_sparseTransportPolytope [DecidableEq ι]
     ∑ i', if i' = i then ∑ j, P i' j else 0 from Finset.sum_congr rfl fun _ _ ↦ by
       split_ifs <;> simp, Finset.sum_ite_eq' Finset.univ i]
   simpa using ((hasMarginals_def P a b).1 hP.2.1).1 i
+
 /-- Column sum of a feasible plan restricted to indices in `S` equals `b j`. -/
 theorem sum_filter_snd_of_mem_sparseTransportPolytope [DecidableEq κ]
     (hP : P ∈ sparseTransportPolytope S a b) (j : κ) :
@@ -157,26 +173,34 @@ variable (S : Finset (ι × κ)) (γ : ℝ) (C : Matrix ι κ ℝ)
 /-- Sparse entropic optimal transport objective on support `S` with temperature `γ` and cost `C`. -/
 noncomputable def sparseEntropicObj (P : Matrix ι κ ℝ) : ℝ :=
   ∑ p ∈ S, (C p.1 p.2 * P p.1 p.2 + γ * (P p.1 p.2 * Real.log (P p.1 p.2)))
+
 theorem sparseEntropicObj_def (P : Matrix ι κ ℝ) : sparseEntropicObj S γ C P =
     ∑ p ∈ S, (C p.1 p.2 * P p.1 p.2 + γ * (P p.1 p.2 * Real.log (P p.1 p.2))) := rfl
+
 @[simp, grind =] theorem sparseEntropicObj_zero : sparseEntropicObj S γ C 0 = 0 := by
   simp [sparseEntropicObj_def]
+
 /-- Splits `sparseEntropicObj` into the linear transport cost plus `γ` times negative entropy. -/
 theorem sparseEntropicObj_eq_add (P : Matrix ι κ ℝ) : sparseEntropicObj S γ C P =
     (∑ p ∈ S, C p.1 p.2 * P p.1 p.2) + γ * ∑ p ∈ S, P p.1 p.2 * Real.log (P p.1 p.2) := by
   rw [sparseEntropicObj_def, Finset.sum_add_distrib, ← Finset.mul_sum]
+
 /-- Continuity of `sparseEntropicObj S γ C` on all real matrices `Matrix ι κ ℝ`. -/
 theorem continuous_sparseEntropicObj : Continuous (sparseEntropicObj S γ C) := by
   change Continuous fun P : Matrix ι κ ℝ ↦
     ∑ p ∈ S, (C p.1 p.2 * P p.1 p.2 + γ * (P p.1 p.2 * Real.log (P p.1 p.2)))
   fun_prop
+
 /-- Sparse Gibbs kernel `K i j = exp (-C i j / γ)` on `S` and `0` outside `S`. -/
 noncomputable def sparseGibbsKernel : Matrix ι κ ℝ := Matrix.of fun i j ↦ by
   classical exact if (i, j) ∈ S then Real.exp (-C i j / γ) else 0
+
 theorem sparseGibbsKernel_def : sparseGibbsKernel S γ C = Matrix.of
     (fun i j ↦ by classical exact if (i, j) ∈ S then Real.exp (-C i j / γ) else 0) := rfl
+
 theorem sparseGibbsKernel_nonneg (i : ι) (j : κ) : 0 ≤ sparseGibbsKernel S γ C i j := by
   by_cases h : (i, j) ∈ S <;> classical simp [sparseGibbsKernel_def, h, (Real.exp_pos _).le]
+
 theorem sparseGibbsKernel_eq_zero_iff (i : ι) (j : κ) :
     sparseGibbsKernel S γ C i j = 0 ↔ (i, j) ∉ S := by
   by_cases h : (i, j) ∈ S <;> classical simp [sparseGibbsKernel_def, h, (Real.exp_pos _).ne']
@@ -184,22 +208,27 @@ end ObjDefs
 
 @[simp, grind =] theorem sparseEntropicObj_empty (γ : ℝ) (C P : Matrix ι κ ℝ) :
     sparseEntropicObj (∅ : Finset (ι × κ)) γ C P = 0 := by simp [sparseEntropicObj_def]
+
 /-- When `∑ p ∈ S, P p.1 p.2 = 1`, `sparseEntropicObj` equals its normalized-entropy form. -/
 theorem sparseEntropicObj_eq_normalized_of_sum_eq_one {S : Finset (ι × κ)} {P : Matrix ι κ ℝ}
     (hsum : ∑ p ∈ S, P p.1 p.2 = 1) (γ : ℝ) (C : Matrix ι κ ℝ) :
     sparseEntropicObj S γ C P = (∑ p ∈ S, C p.1 p.2 * P p.1 p.2) +
       γ * ∑ p ∈ S, P p.1 p.2 * Real.log (P p.1 p.2 / ∑ q ∈ S, P q.1 q.2) := by
   rw [hsum]; simp only [div_one]; exact sparseEntropicObj_eq_add S γ C P
+
 @[simp, grind =] theorem sparseGibbsKernel_apply_of_mem {S : Finset (ι × κ)} {i : ι} {j : κ}
     (h : (i, j) ∈ S) (γ : ℝ) (C : Matrix ι κ ℝ) :
     sparseGibbsKernel S γ C i j = Real.exp (-C i j / γ) := by
   classical simp [sparseGibbsKernel_def, h]
+
 @[simp, grind =] theorem sparseGibbsKernel_apply_of_notMem {S : Finset (ι × κ)} {i : ι} {j : κ}
     (h : (i, j) ∉ S) (γ : ℝ) (C : Matrix ι κ ℝ) : sparseGibbsKernel S γ C i j = 0 := by
   classical simp [sparseGibbsKernel_def, h]
+
 theorem sparseGibbsKernel_pos_of_mem {S : Finset (ι × κ)} {i : ι} {j : κ}
     (h : (i, j) ∈ S) (γ : ℝ) (C : Matrix ι κ ℝ) : 0 < sparseGibbsKernel S γ C i j := by
   rw [sparseGibbsKernel_apply_of_mem h]; exact Real.exp_pos _
+
 /-- For `0 ≤ γ`, `sparseEntropicObj S γ C` is convex on matrices nonnegative on `S`. -/
 theorem convexOn_sparseEntropicObj (S : Finset (ι × κ)) {γ : ℝ} (hγ : 0 ≤ γ) (C : Matrix ι κ ℝ) :
     ConvexOn ℝ {P : Matrix ι κ ℝ | ∀ p ∈ S, 0 ≤ P p.1 p.2} (sparseEntropicObj S γ C) := by
@@ -223,6 +252,7 @@ theorem sparseEntropicObj_eq_mul_relEntropy {S : Finset (ι × κ)} {γ : ℝ} (
   · exact Finset.sum_congr rfl fun p hp ↦ by
       rw [sparseGibbsKernel_apply_of_mem hp, Real.log_exp]; field_simp [hγ]; ring
   · intro p _ hp; rw [hsupp p.1 p.2 hp]; simp
+
 /-- For `0 < γ`, `sparseEntropicObj S γ C` is strictly convex on `sparseTransportPolytope S a b`. -/
 theorem strictConvexOn_sparseEntropicObj (S : Finset (ι × κ)) {γ : ℝ} (hγ : 0 < γ)
     (a : ι → ℝ) (b : κ → ℝ) (C : Matrix ι κ ℝ) :
@@ -239,6 +269,7 @@ theorem strictConvexOn_sparseEntropicObj (S : Finset (ι × κ)) {γ : ℝ} (hγ
     simp only [smul_eq_mul, Matrix.add_apply, Matrix.smul_apply] at hlog ⊢; nlinarith
   · have hlog := Real.strictConvexOn_mul_log.2 (hP.1 p.1 p.2) (hQ.1 p.1 p.2) hne hc hd hcd
     simp only [smul_eq_mul, Matrix.add_apply, Matrix.smul_apply] at hlog ⊢; nlinarith
+
 /-- Unique minimizer of `sparseEntropicObj S γ C` on nonempty `sparseTransportPolytope S a b`. -/
 theorem existsUnique_isMinOn_sparseEntropicObj {S : Finset (ι × κ)} {γ : ℝ} (hγ : 0 < γ)
     {a : ι → ℝ} {b : κ → ℝ} (hne : (sparseTransportPolytope S a b).Nonempty) (C : Matrix ι κ ℝ) :
@@ -259,6 +290,7 @@ variable (S : Finset (ι × κ)) (γ : ℝ) (a : ι → ℝ) (b : κ → ℝ) (C
 noncomputable def sparseEntropicOpt : Matrix ι κ ℝ := by
   classical exact if h : 0 < γ ∧ (sparseTransportPolytope S a b).Nonempty then
     (existsUnique_isMinOn_sparseEntropicObj h.1 h.2 C).exists.choose else 0
+
 theorem sparseEntropicOpt_def : sparseEntropicOpt S γ a b C = (by
     classical exact if h : 0 < γ ∧ (sparseTransportPolytope S a b).Nonempty then
       (existsUnique_isMinOn_sparseEntropicObj h.1 h.2 C).exists.choose else 0) := rfl
@@ -266,6 +298,7 @@ end OptDef
 @[simp, grind =] theorem sparseEntropicOpt_eq_zero_of_not_pos (S : Finset (ι × κ)) {γ : ℝ}
     (hγ : ¬ 0 < γ) (a : ι → ℝ) (b : κ → ℝ) (C : Matrix ι κ ℝ) :
     sparseEntropicOpt S γ a b C = 0 := by classical simp [sparseEntropicOpt_def, hγ]
+
 @[simp, grind =] theorem sparseEntropicOpt_eq_zero_of_not_nonempty {S : Finset (ι × κ)} {a : ι → ℝ}
     {b : κ → ℝ} (h : ¬ (sparseTransportPolytope S a b).Nonempty) (γ : ℝ) (C : Matrix ι κ ℝ) :
     sparseEntropicOpt S γ a b C = 0 := by classical simp [sparseEntropicOpt_def, h]
@@ -276,12 +309,14 @@ theorem sparseEntropicOpt_mem (hγ : 0 < γ) (hne : (sparseTransportPolytope S a
     (C : Matrix ι κ ℝ) : sparseEntropicOpt S γ a b C ∈ sparseTransportPolytope S a b := by
   classical simp only [sparseEntropicOpt_def, hγ, hne, and_self, ↓reduceDIte]
   exact (existsUnique_isMinOn_sparseEntropicObj hγ hne C).exists.choose_spec.1
+
 /-- For `0 < γ` and nonempty polytope, `sparseEntropicOpt` minimizes `sparseEntropicObj`. -/
 theorem isMinOn_sparseEntropicOpt (hγ : 0 < γ) (hne : (sparseTransportPolytope S a b).Nonempty)
     (C : Matrix ι κ ℝ) : IsMinOn (sparseEntropicObj S γ C) (sparseTransportPolytope S a b)
       (sparseEntropicOpt S γ a b C) := by
   classical simp only [sparseEntropicOpt_def, hγ, hne, and_self, ↓reduceDIte]
   exact (existsUnique_isMinOn_sparseEntropicObj hγ hne C).exists.choose_spec.2
+
 /-- Characterization of `sparseEntropicOpt` among feasible plans by global minimality. -/
 theorem eq_sparseEntropicOpt_iff_isMinOn (hγ : 0 < γ)
     (hne : (sparseTransportPolytope S a b).Nonempty) (C : Matrix ι κ ℝ) {P : Matrix ι κ ℝ}
@@ -300,11 +335,14 @@ variable {ι κ : Type*} (S : Finset (ι × κ)) (γ : ℝ) (C : Matrix ι κ �
 noncomputable def sparseGibbsCoupling : Matrix ι κ ℝ := Matrix.of fun i j ↦ by
   classical exact if (i, j) ∈ S then
     S.softmax (fun p ↦ (-C p.1 p.2 + u p.1 + v p.2) / γ) (i, j) else 0
+
 theorem sparseGibbsCoupling_def : sparseGibbsCoupling S γ C u v = Matrix.of (fun i j ↦ by
     classical exact if (i, j) ∈ S then
       S.softmax (fun p ↦ (-C p.1 p.2 + u p.1 + v p.2) / γ) (i, j) else 0) := rfl
+
 theorem sparseGibbsCoupling_nonneg (i : ι) (j : κ) : 0 ≤ sparseGibbsCoupling S γ C u v i j := by
   by_cases h : (i, j) ∈ S <;> classical simp [sparseGibbsCoupling_def, h, S.softmax_nonneg]
+
 /-- Constant shifts `(u + c₁, v + c₂)` leave `sparseGibbsCoupling` unchanged. -/
 theorem sparseGibbsCoupling_add_const (c₁ c₂ : ℝ) :
     sparseGibbsCoupling S γ C (fun i ↦ u i + c₁) (fun j ↦ v j + c₂) =
@@ -323,11 +361,14 @@ variable {ι κ : Type*} {S : Finset (ι × κ)} (γ : ℝ) (C : Matrix ι κ �
     sparseGibbsCoupling S γ C u v i j =
       S.softmax (fun p ↦ (-C p.1 p.2 + u p.1 + v p.2) / γ) (i, j) := by
   classical simp [sparseGibbsCoupling_def, h]
+
 @[simp, grind =] theorem sparseGibbsCoupling_of_notMem {i : ι} {j : κ} (h : (i, j) ∉ S) :
     sparseGibbsCoupling S γ C u v i j = 0 := by classical simp [sparseGibbsCoupling_def, h]
+
 theorem sparseGibbsCoupling_pos_of_mem (hS : S.Nonempty) {i : ι} {j : κ} (h : (i, j) ∈ S) :
     0 < sparseGibbsCoupling S γ C u v i j := by
   rw [sparseGibbsCoupling_apply_of_mem γ C u v h]; exact Finset.softmax_pos hS _ _
+
 /-- For nonempty `S`, entries of `sparseGibbsCoupling` on `S` sum to `1`. -/
 theorem sum_sparseGibbsCoupling_eq_one (hS : S.Nonempty) :
     ∑ p ∈ S, sparseGibbsCoupling S γ C u v p.1 p.2 = 1 := by
@@ -343,6 +384,7 @@ variable (S : Finset (ι × κ)) (γ : ℝ) (a : ι → ℝ) (b : κ → ℝ) (C
 /-- Normalized log-sum-exp dual objective for sparse entropic optimal transport. -/
 noncomputable def sparseEntropicDual : ℝ :=
   γ * S.logSumExp (fun p ↦ (-C p.1 p.2 + u p.1 + v p.2) / γ) - ∑ i, a i * u i - ∑ j, b j * v j
+
 theorem sparseEntropicDual_def : sparseEntropicDual S γ a b C u v =
     γ * S.logSumExp (fun p ↦ (-C p.1 p.2 + u p.1 + v p.2) / γ) -
       ∑ i, a i * u i - ∑ j, b j * v j := rfl
@@ -351,6 +393,7 @@ end DualDef
     (C : Matrix ι κ ℝ) (u : ι → ℝ) (v : κ → ℝ) :
     sparseEntropicDual (∅ : Finset (ι × κ)) γ a b C u v = -∑ i, a i * u i - ∑ j, b j * v j := by
   simp [sparseEntropicDual_def, Finset.logSumExp_empty]
+
 /-- Constant shifts `(u + c₁, v + c₂)` leave `sparseEntropicDual` invariant when `∑ a = ∑ b = 1`. -/
 theorem sparseEntropicDual_add_const {S : Finset (ι × κ)} (hS : S.Nonempty) {γ : ℝ} (hγ : γ ≠ 0)
     {a : ι → ℝ} {b : κ → ℝ} (ha : ∑ i, a i = 1) (hb : ∑ j, b j = 1) (C : Matrix ι κ ℝ)
@@ -363,6 +406,7 @@ theorem sparseEntropicDual_add_const {S : Finset (ι × κ)} (hS : S.Nonempty) {
     Finset.logSumExp_add_const hS]
   simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, ha, hb, one_mul]
   rw [mul_div_cancel₀ _ hγ]; ring
+
 /-- Joint continuity of `sparseEntropicDual` in `(C, u, v)` for nonempty `S`. -/
 theorem continuous_sparseEntropicDual_joint {S : Finset (ι × κ)} (hS : S.Nonempty) (γ : ℝ)
     (a : ι → ℝ) (b : κ → ℝ) : Continuous (fun x : Matrix ι κ ℝ × (ι → ℝ) × (κ → ℝ) ↦
@@ -373,12 +417,14 @@ theorem continuous_sparseEntropicDual_joint {S : Finset (ι × κ)} (hS : S.None
     (by fun_prop : Continuous fun x : Matrix ι κ ℝ × (ι → ℝ) × (κ → ℝ) ↦
       ∑ i, a i * x.2.1 i)).sub (by fun_prop : Continuous fun x : Matrix ι κ ℝ × (ι → ℝ) × (κ → ℝ) ↦
       ∑ j, b j * x.2.2 j)).congr fun _ ↦ by simp [sparseEntropicDual_def, Finset.logSumExp_def]
+
 /-- Continuity of `sparseEntropicDual` in `(u, v)` for nonempty `S`. -/
 theorem continuous_sparseEntropicDual {S : Finset (ι × κ)} (hS : S.Nonempty) (γ : ℝ)
     (a : ι → ℝ) (b : κ → ℝ) (C : Matrix ι κ ℝ) :
     Continuous (Function.uncurry (sparseEntropicDual S γ a b C)) :=
   ((continuous_sparseEntropicDual_joint hS γ a b).comp
     (continuous_const.prodMk continuous_id)).congr fun ⟨_, _⟩ ↦ rfl
+
 /-- Joint convexity of `sparseEntropicDual` in `(C, u, v)` for `S.Nonempty` and `0 ≤ γ`. -/
 theorem convexOn_sparseEntropicDual_joint {S : Finset (ι × κ)} (hS : S.Nonempty) {γ : ℝ}
     (hγ : 0 ≤ γ) (a : ι → ℝ) (b : κ → ℝ) :
@@ -396,6 +442,7 @@ theorem convexOn_sparseEntropicDual_joint {S : Finset (ι × κ)} (hS : S.Nonemp
   simp only [Prod.snd_add, Prod.smul_snd, Prod.fst_add, Prod.smul_fst, Pi.add_apply, Pi.smul_apply,
     smul_eq_mul]
   rw [sum_mul_linear_comb a x.2.1 y.2.1 t s, sum_mul_linear_comb b x.2.2 y.2.2 t s]; nlinarith
+
 /-- Convexity of `sparseEntropicDual` in `(u, v)` for `S.Nonempty` and `0 ≤ γ`. -/
 theorem convexOn_sparseEntropicDual {S : Finset (ι × κ)} (hS : S.Nonempty) {γ : ℝ}
     (hγ : 0 ≤ γ) (a : ι → ℝ) (b : κ → ℝ) (C : Matrix ι κ ℝ) :
@@ -421,6 +468,7 @@ private lemma sparseEntropicObj_add_sparseEntropicDual_eq (hγ : γ ≠ 0) (C : 
       rw [Finset.mul_sum, ← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun _ _ ↦ by field_simp [hγ]; ring,
     sum_mul_add_of_mem_sparseTransportPolytope hP u v]; ring
+
 /-- **Weak duality**: for `0 < γ`, `∑ i, a i = 1`, and feasible `P`, `-dual ≤ obj`. -/
 theorem neg_sparseEntropicDual_le_sparseEntropicObj (hγ : 0 < γ) (ha : ∑ i, a i = 1)
     (C : Matrix ι κ ℝ) (u : ι → ℝ) (v : κ → ℝ) {P : Matrix ι κ ℝ}
@@ -431,6 +479,7 @@ theorem neg_sparseEntropicDual_le_sparseEntropicObj (hγ : 0 < γ) (ha : ∑ i, 
     exact mul_nonneg hγ.le (sub_nonneg.2 (Finset.sum_mul_sub_sum_mul_log_le_logSumExp
       (isSimplexWeightOn_of_mem_sparseTransportPolytope hP ha) _))
   linarith
+
 /-- **Primal–dual equality characterization**: zero gap iff `P = sparseGibbsCoupling`. -/
 theorem sparseEntropicObj_add_sparseEntropicDual_eq_zero_iff (hγ : 0 < γ) (ha : ∑ i, a i = 1)
     (C : Matrix ι κ ℝ) (u : ι → ℝ) (v : κ → ℝ) {P : Matrix ι κ ℝ}
@@ -444,6 +493,7 @@ theorem sparseEntropicObj_add_sparseEntropicDual_eq_zero_iff (hγ : 0 < γ) (ha 
   ext i j; by_cases hij : (i, j) ∈ S
   · rw [sparseGibbsCoupling_apply_of_mem γ C u v hij]; exact h (i, j) hij
   · rw [hP.2.2 i j hij, sparseGibbsCoupling_of_notMem γ C u v hij]
+
 /-- Explicit dual-gap identity for `sparseGibbsCoupling` at arbitrary `(u, v)`. -/
 theorem sparseEntropicObj_add_sparseEntropicDual_gibbs (hS : S.Nonempty) (hγ : γ ≠ 0)
     (a : ι → ℝ) (b : κ → ℝ) (C : Matrix ι κ ℝ) (u : ι → ℝ) (v : κ → ℝ) :
@@ -462,6 +512,7 @@ theorem sparseEntropicObj_add_sparseEntropicDual_gibbs (hS : S.Nonempty) (hγ : 
     sum_eq_sum_sum_of_support (fun _ _ hij ↦ sparseGibbsCoupling_of_notMem γ C u v hij)
       (fun p ↦ u p.1 + v p.2), sum_sum_mul_add_split, sparseEntropicDual_def]
   simp only [sub_mul, Finset.sum_sub_distrib]; ring
+
 private lemma hasDerivAt_sparseEntropicDual_dir (hS : S.Nonempty) (hγ : γ ≠ 0)
     (a : ι → ℝ) (b : κ → ℝ) (C : Matrix ι κ ℝ) (u d : ι → ℝ) (v e : κ → ℝ) :
     HasDerivAt (fun t : ℝ ↦ sparseEntropicDual S γ a b C (u + t • d) (v + t • e))
@@ -492,6 +543,7 @@ private lemma hasDerivAt_sparseEntropicDual_dir (hS : S.Nonempty) (hγ : γ ≠ 
       sum_eq_sum_sum_of_support (fun _ _ hij ↦ sparseGibbsCoupling_of_notMem γ C u v hij)
         (fun p ↦ d p.1 + e p.2), sum_sum_mul_add_split]
   rw [hpair]; simp only [sub_mul, Finset.sum_sub_distrib]; ring
+
 /-- First-order Fermat optimality: any dual minimizer `(u, v)` yields a feasible Gibbs coupling. -/
 theorem sparseGibbsCoupling_mem_of_isMinOn (hS : S.Nonempty) (hγ : γ ≠ 0) (C : Matrix ι κ ℝ)
     {u : ι → ℝ} {v : κ → ℝ}
@@ -509,6 +561,7 @@ theorem sparseGibbsCoupling_mem_of_isMinOn (hS : S.Nonempty) (hγ : γ ≠ 0) (C
     fun _ _ hij ↦ sparseGibbsCoupling_of_notMem γ C u v hij⟩
   · have h := hstat (Pi.single i 1) 0; simp [Pi.single_apply] at h; linarith
   · have h := hstat 0 (Pi.single j 1); simp [Pi.single_apply] at h; linarith
+
 /-- **TFAE dual optimality** (`obj(Q) = -dual(u, v)` alone does not imply feasibility; see
 `sparseEntropicObj_eq_neg_dual_not_mem_polytope_fin2`). -/
 theorem sparseEntropicDual_optimality_tfae (hS : S.Nonempty) (hγ : 0 < γ) (ha : ∑ i, a i = 1)
@@ -528,6 +581,7 @@ theorem sparseEntropicDual_optimality_tfae (hS : S.Nonempty) (hγ : 0 < γ) (ha 
     simp only [Function.uncurry_apply_pair]
     linarith [neg_sparseEntropicDual_le_sparseEntropicObj hγ ha C u' v' hP]
   tfae_finish
+
 /-- Any dual minimizer `(u, v)` recovers the unique primal optimum `sparseEntropicOpt`. -/
 theorem sparseGibbsCoupling_eq_sparseEntropicOpt_of_isMinOn (hS : S.Nonempty) (hγ : 0 < γ)
     (ha : ∑ i, a i = 1) (C : Matrix ι κ ℝ) {u : ι → ℝ} {v : κ → ℝ}
@@ -547,12 +601,15 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 /-- Existence of a feasible plan strictly positive on every index in `S`. -/
 def HasStrictSupportFeasible (S : Finset (ι × κ)) (a : ι → ℝ) (b : κ → ℝ) : Prop :=
   ∃ Q ∈ sparseTransportPolytope S a b, ∀ p ∈ S, 0 < Q p.1 p.2
+
 theorem hasStrictSupportFeasible_def (S : Finset (ι × κ)) (a : ι → ℝ) (b : κ → ℝ) :
     HasStrictSupportFeasible S a b =
       (∃ Q ∈ sparseTransportPolytope S a b, ∀ p ∈ S, 0 < Q p.1 p.2) := rfl
+
 theorem hasStrictSupportFeasible_iff {S : Finset (ι × κ)} {a : ι → ℝ}
     {b : κ → ℝ} : HasStrictSupportFeasible S a b ↔
       ∃ Q ∈ sparseTransportPolytope S a b, ∀ p ∈ S, 0 < Q p.1 p.2 := Iff.rfl
+
 /-- **Sinkhorn–Brualdi–Menon attainment**: `sparseEntropicDual` attains a global minimum iff
 `HasStrictSupportFeasible S a b`. -/
 theorem exists_isMinOn_sparseEntropicDual_iff {S : Finset (ι × κ)} (hS : S.Nonempty)
@@ -854,6 +911,7 @@ theorem convexOn_partialMin (hf : ConvexOn ℝ Set.univ f)
       rwa [show a • WithLp.toLp 2 (x₁, y x₁) + b • WithLp.toLp 2 (x₂, y x₂) =
         WithLp.toLp 2 (a • x₁ + b • x₂, a • y x₁ + b • y x₂) from
           WithLp.ofLp_injective 2 (by simp)] at h)⟩
+
 /-- Stationarity of the second gradient block at a partial minimizer on `WithLp 2 (H₁ × H₂)`. -/
 theorem HasLipschitzGrad.snd_grad_eq_zero_of_isMinOn (hsmooth : HasLipschitzGrad L f g)
     {x : H₁} {w₀ : H₂} (hmin : IsMinOn (fun w ↦ f (WithLp.toLp 2 (x, w))) Set.univ w₀) :
@@ -875,6 +933,7 @@ theorem HasLipschitzGrad.snd_grad_eq_zero_of_isMinOn (hsmooth : HasLipschitzGrad
   exact norm_eq_zero.1 (sq_eq_zero_iff.1 (IsLocalMin.hasDerivAt_eq_zero
     (Eventually.of_forall fun t ↦ by simpa using isMinOn_iff.1 hmin (w₀ + t • g₂) (Set.mem_univ _))
     hd))
+
 private lemma partialMin_sandwich (hf : ConvexOn ℝ Set.univ f) (hsmooth : HasLipschitzGrad L f g)
     (hy : ∀ x, IsMinOn (fun w ↦ f (WithLp.toLp 2 (x, w))) Set.univ (y x)) (x x' : H₁) :
     f (WithLp.toLp 2 (x, y x)) + ⟪(WithLp.ofLp (g (WithLp.toLp 2 (x, y x)))).1, x' - x⟫ ≤
@@ -896,6 +955,7 @@ private lemma partialMin_sandwich (hf : ConvexOn ℝ Set.univ f) (hsmooth : HasL
       inner_zero_right, add_zero, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
       zero_pow] at hupp
     exact (isMinOn_iff.1 (hy x') (y x) (Set.mem_univ _)).trans hupp
+
 /-- Baillon–Haddad co-coercivity of the reduced gradient under exact partial minimization. -/
 theorem HasLipschitzGrad.partialMin_cocoercive (hf : ConvexOn ℝ Set.univ f)
     (hsmooth : HasLipschitzGrad L f g)
@@ -937,6 +997,7 @@ theorem HasLipschitzGrad.partialMin_cocoercive (hf : ConvexOn ℝ Set.univ f)
     have hmul := mul_le_mul_of_nonneg_left hsum hLpos.le
     rwa [show L * (1 / L * ‖g₁ x₁ - g₁ x₂‖ ^ 2) = ‖g₁ x₁ - g₁ x₂‖ ^ 2 by field_simp [hLpos.ne']]
       at hmul
+
 /-- **Partial-minimization `L`-smoothness preservation** on `WithLp 2 (H₁ × H₂)`. -/
 theorem HasLipschitzGrad.partialMin (hf : ConvexOn ℝ Set.univ f) (hsmooth : HasLipschitzGrad L f g)
     (hy : ∀ x, IsMinOn (fun w ↦ f (WithLp.toLp 2 (x, w))) Set.univ (y x)) :
@@ -967,6 +1028,7 @@ theorem HasLipschitzGrad.partialMin (hf : ConvexOn ℝ Set.univ f) (hsmooth : Ha
     by_cases h0 : ‖g₁ x₁ - g₁ x₂‖ = 0
     · rw [h0]; exact mul_nonneg hsmooth.nonneg (norm_nonneg _)
     · have : 0 < ‖g₁ x₁ - g₁ x₂‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm h0); nlinarith
+
 /-- **Strict smoothness improvement witness**: `f(x, y) = (x - y)² + y²` is `6`-smooth with every
 valid `L` satisfying `4 < L`, yet `φ(x) = inf_y f(x, y) = x² / 2` is `1`-smooth. -/
 theorem strict_smoothness_improvement_witness :
@@ -1057,6 +1119,7 @@ theorem hasStrictSupportFeasible_fin2_uniform :
   exact ⟨⟨P, hPmem, fun _ _ ↦ by norm_num [P]⟩, by
     rw [← sparseGibbsCoupling_eq_sparseEntropicOpt_of_isMinOn Finset.univ_nonempty one_pos ha 0
       hmin, hQ0], hmin⟩
+
 /-- Upper-triangular support `{(0, 0), (0, 1), (1, 1)}` with uniform marginals `(1/2, 1/2)` has a
 nonempty polytope, yet `¬ HasStrictSupportFeasible`. -/
 theorem not_hasStrictSupportFeasible_fin2_upperTri :
@@ -1077,6 +1140,7 @@ theorem not_hasStrictSupportFeasible_fin2_upperTri :
   have hrow0 : Q 0 0 + Q 0 1 = 1 / 2 := by
     simpa [a, Fin.sum_univ_two] using ((hasMarginals_def Q a a).1 hQmem.2.1).1 0
   linarith [hQpos (0, 1) (by decide)]
+
 /-- Sharpness counterexample (Menon–Brualdi): on `{(0,0),(0,1),(1,1)}` with `a = (1/2, 1/2)`, no
 dual minimizer exists for any `C` and `γ > 0`, even though strong duality holds unconditionally. -/
 theorem not_exists_isMinOn_sparseEntropicDual_fin2_upperTri {γ : ℝ} (hγ : 0 < γ)
@@ -1092,6 +1156,7 @@ theorem not_exists_isMinOn_sparseEntropicDual_fin2_upperTri {γ : ℝ} (hγ : 0 
   obtain ⟨_, hne, hnot⟩ := not_hasStrictSupportFeasible_fin2_upperTri
   exact ⟨by rwa [exists_isMinOn_sparseEntropicDual_iff hS hγ ha C],
     sInf_sparseEntropicObj_eq_neg_sInf_sparseEntropicDual hS hγ ha hne C⟩
+
 /-- Counterexample showing `obj(Q) = -dual(u, v)` alone does *not* imply feasibility of
 `Q = sparseGibbsCoupling S γ C u v`: at `(u, v) = (0, 0)` it holds even for `a = (1/4, 3/4)`. -/
 theorem sparseEntropicObj_eq_neg_dual_not_mem_polytope_fin2 :

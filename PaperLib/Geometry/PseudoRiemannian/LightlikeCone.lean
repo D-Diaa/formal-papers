@@ -49,31 +49,40 @@ section PseudoEuclideanForms
 /-- Standard pseudo-Euclidean bilinear form of index `s` on `Fin m → ℝ`. -/
 def pseudoEuclideanBilin (m s : ℕ) : LinearMap.BilinForm ℝ (Fin m → ℝ) :=
   signedBilinForm (pseudoEuclideanSign m s)
+
 theorem pseudoEuclideanBilin_def (m s : ℕ) :
     pseudoEuclideanBilin m s = signedBilinForm (pseudoEuclideanSign m s) := rfl
+
 @[simp, grind =] theorem pseudoEuclideanBilin_apply (m s : ℕ) (u v : Fin m → ℝ) :
     pseudoEuclideanBilin m s u v =
       ∑ i : Fin m, (if (i : ℕ) < m - s then (1 : ℝ) else -1) * u i * v i := by
   simp [pseudoEuclideanBilin_def]
+
 theorem isSymm_pseudoEuclideanBilin (m s : ℕ) : (pseudoEuclideanBilin m s).IsSymm :=
   isSymm_signedBilinForm (pseudoEuclideanSign m s)
+
 theorem nondegenerate_pseudoEuclideanBilin (m s : ℕ) : (pseudoEuclideanBilin m s).Nondegenerate :=
   nondegenerate_signedBilinForm (isCausalSignVec_pseudoEuclideanSign m s)
+
 theorem bijective_pseudoEuclideanBilin (m s : ℕ) :
     Function.Bijective (pseudoEuclideanBilin m s) :=
   bijective_signedBilinForm (isCausalSignVec_pseudoEuclideanSign m s)
+
 theorem pseudoEuclideanInner_eq_bilin (m s : ℕ) (u v : Fin m → ℝ) :
     pseudoEuclideanInner m s u v = pseudoEuclideanBilin m s u v := rfl
 
 /-- Standard pseudo-Euclidean quadratic form of index `s` on `Fin m → ℝ`. -/
 def pseudoEuclideanQuad (m s : ℕ) : QuadraticForm ℝ (Fin m → ℝ) :=
   (pseudoEuclideanBilin m s).toQuadraticMap
+
 theorem pseudoEuclideanQuad_def (m s : ℕ) :
     pseudoEuclideanQuad m s = (pseudoEuclideanBilin m s).toQuadraticMap := rfl
+
 @[simp, grind =] theorem pseudoEuclideanQuad_apply (m s : ℕ) (u : Fin m → ℝ) :
     pseudoEuclideanQuad m s u =
       ∑ i : Fin m, (if (i : ℕ) < m - s then (1 : ℝ) else -1) * u i * u i := by
   simp [pseudoEuclideanQuad_def]
+
 theorem pseudoEuclideanQuad_eq_inner (m s : ℕ) (u : Fin m → ℝ) :
     pseudoEuclideanQuad m s u = pseudoEuclideanInner m s u u := by
   simp [pseudoEuclideanQuad_def]
@@ -87,23 +96,29 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- A subspace `S` is **spacelike** for `B` if `B v v > 0` for every nonzero `v ∈ S`. -/
 def IsSpacelikeSubspace : Prop := ∀ v ∈ S, v ≠ 0 → 0 < B v v
+
 theorem isSpacelikeSubspace_def :
     IsSpacelikeSubspace B S = (∀ v ∈ S, v ≠ 0 → 0 < B v v) := rfl
+
 @[simp, grind =] theorem isSpacelikeSubspace_iff :
     IsSpacelikeSubspace B S ↔ ∀ v ∈ S, v ≠ 0 → 0 < B v v := Iff.rfl
 
 /-- A subspace `S` is **degenerate** for `B` if `B.restrict S` fails to be nondegenerate. -/
 def IsDegenerateSubspace : Prop := ¬ (B.restrict S).Nondegenerate
+
 theorem isDegenerateSubspace_def :
     IsDegenerateSubspace B S = ¬ (B.restrict S).Nondegenerate := rfl
+
 @[simp, grind =] theorem isDegenerateSubspace_iff :
     IsDegenerateSubspace B S ↔ ¬ (B.restrict S).Nondegenerate := Iff.rfl
 
 /-- A subspace `S` is **timelike** for `B` if `B.restrict S` is nondegenerate and `S` contains
 some vector `v` with `B v v < 0`. -/
 def IsTimelikeSubspace : Prop := (B.restrict S).Nondegenerate ∧ ∃ v ∈ S, B v v < 0
+
 theorem isTimelikeSubspace_def :
     IsTimelikeSubspace B S = ((B.restrict S).Nondegenerate ∧ ∃ v ∈ S, B v v < 0) := rfl
+
 @[simp, grind =] theorem isTimelikeSubspace_iff :
     IsTimelikeSubspace B S ↔ (B.restrict S).Nondegenerate ∧ ∃ v ∈ S, B v v < 0 := Iff.rfl
 
@@ -123,11 +138,13 @@ theorem IsSpacelikeSubspace.nondegenerate_restrict (hs : IsSpacelikeSubspace B S
 
 theorem IsSpacelikeSubspace.not_isDegenerateSubspace (hs : IsSpacelikeSubspace B S)
     (hB : B.IsSymm) : ¬ IsDegenerateSubspace B S := fun hdeg ↦ hdeg (hs.nondegenerate_restrict hB)
+
 theorem IsSpacelikeSubspace.not_isTimelikeSubspace (hs : IsSpacelikeSubspace B S) :
     ¬ IsTimelikeSubspace B S := by
   rintro ⟨_, v, hvS, hvneg⟩
   have hv0 : v ≠ 0 := by rintro rfl; simp at hvneg
   linarith [hs v hvS hv0]
+
 theorem IsTimelikeSubspace.not_isDegenerateSubspace (ht : IsTimelikeSubspace B S) :
     ¬ IsDegenerateSubspace B S := fun hdeg ↦ hdeg ht.1
 
@@ -169,12 +186,16 @@ section NullConeAndLorentz
 -/
 def pseudoNullCone (m s : ℕ) (c : Fin m → ℝ) : Set (Fin m → ℝ) :=
   {x | pseudoEuclideanInner m s (x - c) (x - c) = 0}
+
 theorem pseudoNullCone_def (m s : ℕ) (c : Fin m → ℝ) :
     pseudoNullCone m s c = {x | pseudoEuclideanInner m s (x - c) (x - c) = 0} := rfl
+
 @[simp, grind =] theorem mem_pseudoNullCone_iff {m s : ℕ} {c x : Fin m → ℝ} :
     x ∈ pseudoNullCone m s c ↔ pseudoEuclideanInner m s (x - c) (x - c) = 0 := Iff.rfl
+
 theorem center_mem_pseudoNullCone (m s : ℕ) (c : Fin m → ℝ) : c ∈ pseudoNullCone m s c := by
   simp [pseudoNullCone_def]
+
 theorem smul_sub_mem_pseudoNullCone {m s : ℕ} {c x : Fin m → ℝ} (t : ℝ)
     (hx : x ∈ pseudoNullCone m s c) : c + t • (x - c) ∈ pseudoNullCone m s c := by
   rw [mem_pseudoNullCone_iff] at hx ⊢
@@ -184,72 +205,97 @@ theorem smul_sub_mem_pseudoNullCone {m s : ℕ} {c x : Fin m → ℝ} (t : ℝ)
 /-- Standard Lorentzian causal sign vector on `Fin (n + 2)` with `n + 1` spacelike signs `+1`
 followed by one timelike sign `-1` at `Fin.last (n + 1)`. -/
 def lorentzSign (n : ℕ) : Fin (n + 2) → ℝ := pseudoEuclideanSign (n + 2) 1
+
 theorem lorentzSign_def (n : ℕ) : lorentzSign n = pseudoEuclideanSign (n + 2) 1 := rfl
+
 @[simp, grind =] theorem lorentzSign_castSucc (n : ℕ) (i : Fin (n + 1)) :
     lorentzSign n i.castSucc = 1 := by
   rw [lorentzSign_def, pseudoEuclideanSign_apply, ite_eq_left_iff]
   intro h; exfalso; have := i.isLt; simp only [Fin.val_castSucc] at h; omega
+
 @[simp, grind =] theorem lorentzSign_last (n : ℕ) : lorentzSign n (Fin.last (n + 1)) = -1 := by
   rw [lorentzSign_def, pseudoEuclideanSign_apply, ite_eq_right_iff]; intro h; simp at h
+
 theorem isCausalSignVec_lorentzSign (n : ℕ) : IsCausalSignVec (lorentzSign n) :=
   isCausalSignVec_pseudoEuclideanSign (n + 2) 1
 
 /-- Lorentzian bilinear form `signedBilinForm (lorentzSign n)` on `Fin (n + 2) → ℝ`. -/
 def lorentzBilin (n : ℕ) : LinearMap.BilinForm ℝ (Fin (n + 2) → ℝ) :=
   signedBilinForm (lorentzSign n)
+
 theorem lorentzBilin_def (n : ℕ) : lorentzBilin n = signedBilinForm (lorentzSign n) := rfl
+
 theorem isSymm_lorentzBilin (n : ℕ) : (lorentzBilin n).IsSymm :=
   isSymm_signedBilinForm (lorentzSign n)
+
 theorem nondegenerate_lorentzBilin (n : ℕ) : (lorentzBilin n).Nondegenerate :=
   nondegenerate_signedBilinForm (isCausalSignVec_lorentzSign n)
+
 theorem bijective_lorentzBilin (n : ℕ) : Function.Bijective (lorentzBilin n) :=
   bijective_signedBilinForm (isCausalSignVec_lorentzSign n)
 
 /-- Lorentzian inner product `⟨u, v⟩ = ∑_{i ≤ n} u_i v_i - u_{n+1} v_{n+1}` on `E_1^{n+2}`. -/
 def lorentzInner (n : ℕ) (u v : Fin (n + 2) → ℝ) : ℝ := signedInner (lorentzSign n) u v
+
 theorem lorentzInner_def (n : ℕ) (u v : Fin (n + 2) → ℝ) :
     lorentzInner n u v = signedInner (lorentzSign n) u v := rfl
+
 @[simp low, grind =] theorem lorentzInner_apply (n : ℕ) (u v : Fin (n + 2) → ℝ) :
     lorentzInner n u v =
       (∑ i : Fin (n + 1), u i.castSucc * v i.castSucc) -
         u (Fin.last (n + 1)) * v (Fin.last (n + 1)) := by
   rw [lorentzInner_def, signedInner_apply, Fin.sum_univ_castSucc]
   simp only [lorentzSign_castSucc, lorentzSign_last, one_mul, neg_mul]; ring
+
 theorem lorentzInner_eq_sum (n : ℕ) (u v : Fin (n + 2) → ℝ) :
     lorentzInner n u v = ∑ i : Fin (n + 2), lorentzSign n i * u i * v i :=
   signedInner_apply (lorentzSign n) u v
+
 theorem lorentzInner_eq_bilin (n : ℕ) (u v : Fin (n + 2) → ℝ) :
     lorentzInner n u v = lorentzBilin n u v := rfl
+
 theorem lorentzInner_comm (n : ℕ) (u v : Fin (n + 2) → ℝ) :
     lorentzInner n u v = lorentzInner n v u := signedInner_comm (lorentzSign n) u v
+
 @[simp] theorem lorentzInner_zero_left (n : ℕ) (v : Fin (n + 2) → ℝ) :
     lorentzInner n 0 v = 0 := signedInner_zero_left (lorentzSign n) v
+
 @[simp] theorem lorentzInner_zero_right (n : ℕ) (u : Fin (n + 2) → ℝ) :
     lorentzInner n u 0 = 0 := signedInner_zero_right (lorentzSign n) u
+
 theorem lorentzInner_add_left (n : ℕ) (u₁ u₂ v : Fin (n + 2) → ℝ) :
     lorentzInner n (u₁ + u₂) v = lorentzInner n u₁ v + lorentzInner n u₂ v :=
   signedInner_add_left (lorentzSign n) u₁ u₂ v
+
 theorem lorentzInner_add_right (n : ℕ) (u v₁ v₂ : Fin (n + 2) → ℝ) :
     lorentzInner n u (v₁ + v₂) = lorentzInner n u v₁ + lorentzInner n u v₂ :=
   signedInner_add_right (lorentzSign n) u v₁ v₂
+
 theorem lorentzInner_sub_left (n : ℕ) (u₁ u₂ v : Fin (n + 2) → ℝ) :
     lorentzInner n (u₁ - u₂) v = lorentzInner n u₁ v - lorentzInner n u₂ v :=
   signedInner_sub_left (lorentzSign n) u₁ u₂ v
+
 theorem lorentzInner_sub_right (n : ℕ) (u v₁ v₂ : Fin (n + 2) → ℝ) :
     lorentzInner n u (v₁ - v₂) = lorentzInner n u v₁ - lorentzInner n u v₂ :=
   signedInner_sub_right (lorentzSign n) u v₁ v₂
+
 theorem lorentzInner_neg_left (n : ℕ) (u v : Fin (n + 2) → ℝ) :
     lorentzInner n (-u) v = -lorentzInner n u v := signedInner_neg_left (lorentzSign n) u v
+
 theorem lorentzInner_neg_right (n : ℕ) (u v : Fin (n + 2) → ℝ) :
     lorentzInner n u (-v) = -lorentzInner n u v := signedInner_neg_right (lorentzSign n) u v
+
 theorem lorentzInner_smul_left (n : ℕ) (c : ℝ) (u v : Fin (n + 2) → ℝ) :
     lorentzInner n (c • u) v = c * lorentzInner n u v := signedInner_smul_left (lorentzSign n) c u v
+
 theorem lorentzInner_smul_right (n : ℕ) (c : ℝ) (u v : Fin (n + 2) → ℝ) :
     lorentzInner n u (c • v) = c * lorentzInner n u v :=
   signedInner_smul_right (lorentzSign n) c u v
+
 theorem lorentzInner_sum_left {n : ℕ} {ι : Type*} (s : Finset ι) (f : ι → Fin (n + 2) → ℝ)
     (v : Fin (n + 2) → ℝ) : lorentzInner n (∑ a ∈ s, f a) v = ∑ a ∈ s, lorentzInner n (f a) v :=
   signedInner_sum_left (lorentzSign n) s f v
+
 theorem lorentzInner_sum_right {n : ℕ} {ι : Type*} (u : Fin (n + 2) → ℝ) (s : Finset ι)
     (f : ι → Fin (n + 2) → ℝ) :
     lorentzInner n u (∑ a ∈ s, f a) = ∑ a ∈ s, lorentzInner n u (f a) :=
@@ -273,18 +319,22 @@ theorem hasDerivAt_lorentzInner (n : ℕ) {u v : ℝ → Fin (n + 2) → ℝ}
     HasDerivAt (fun s ↦ lorentzInner n (u s) (v s))
       (lorentzInner n u' (v t) + lorentzInner n (u t) v') t :=
   hasDerivAt_signedInner (lorentzSign n) hu hv
+
 theorem hasDerivAt_lorentzInner_right (n : ℕ) (u : Fin (n + 2) → ℝ)
     {v : ℝ → Fin (n + 2) → ℝ} {v' : Fin (n + 2) → ℝ} {t : ℝ} (hv : HasDerivAt v v' t) :
     HasDerivAt (fun s ↦ lorentzInner n u (v s)) (lorentzInner n u v') t := by
   simpa using hasDerivAt_lorentzInner n (hasDerivAt_const t u) hv
+
 theorem hasDerivAt_lorentzInner_left (n : ℕ) {u : ℝ → Fin (n + 2) → ℝ}
     {u' : Fin (n + 2) → ℝ} (v : Fin (n + 2) → ℝ) {t : ℝ} (hu : HasDerivAt u u' t) :
     HasDerivAt (fun s ↦ lorentzInner n (u s) v) (lorentzInner n u' v) t := by
   simpa using hasDerivAt_lorentzInner n hu (hasDerivAt_const t v)
+
 theorem deriv_lorentzInner_right (n : ℕ) (u : Fin (n + 2) → ℝ)
     {v : ℝ → Fin (n + 2) → ℝ} {t : ℝ} (hv : DifferentiableAt ℝ v t) :
     deriv (fun s ↦ lorentzInner n u (v s)) t = lorentzInner n u (deriv v t) :=
   (hasDerivAt_lorentzInner_right n u hv.hasDerivAt).deriv
+
 theorem deriv_lorentzInner_left (n : ℕ) {u : ℝ → Fin (n + 2) → ℝ}
     (v : Fin (n + 2) → ℝ) {t : ℝ} (hu : DifferentiableAt ℝ u t) :
     deriv (fun s ↦ lorentzInner n (u s) v) t = lorentzInner n (deriv u t) v :=
@@ -294,25 +344,33 @@ section LorentzCausalBridges
 variable (n : ℕ) (v : Fin (n + 2) → ℝ)
 theorem isSpacelikeVec_lorentzBilin_iff :
     IsSpacelikeVec (lorentzBilin n) v ↔ 0 < lorentzInner n v v := isSpacelikeVec_iff _ v
+
 theorem isTimelikeVec_lorentzBilin_iff :
     IsTimelikeVec (lorentzBilin n) v ↔ lorentzInner n v v < 0 := isTimelikeVec_iff _ v
+
 theorem isNullVec_lorentzBilin_iff :
     IsNullVec (lorentzBilin n) v ↔ lorentzInner n v v = 0 := isNullVec_iff _ v
+
 theorem ne_zero_of_isSpacelikeVec_lorentzBilin {n : ℕ} {v : Fin (n + 2) → ℝ}
     (hv : IsSpacelikeVec (lorentzBilin n) v) : v ≠ 0 := by rintro rfl; simp at hv
+
 theorem ne_zero_of_isTimelikeVec_lorentzBilin {n : ℕ} {v : Fin (n + 2) → ℝ}
     (hv : IsTimelikeVec (lorentzBilin n) v) : v ≠ 0 := by rintro rfl; simp at hv
 end LorentzCausalBridges
 
 /-- The **lightlike cone** `ℚ^{n+1} = {x ∈ E_1^{n+2} | ⟨x, x⟩ = 0}` centered at the origin. -/
 def lightlikeCone (n : ℕ) : Set (Fin (n + 2) → ℝ) := pseudoNullCone (n + 2) 1 0
+
 theorem lightlikeCone_def (n : ℕ) : lightlikeCone n = pseudoNullCone (n + 2) 1 0 := rfl
+
 @[simp, grind =] theorem mem_lightlikeCone_iff {n : ℕ} {x : Fin (n + 2) → ℝ} :
     x ∈ lightlikeCone n ↔ lorentzInner n x x = 0 := by
   simp [lightlikeCone_def, lorentzInner_def, lorentzSign_def]
+
 theorem mem_lightlikeCone_iff_isNullVec {n : ℕ} {x : Fin (n + 2) → ℝ} :
     x ∈ lightlikeCone n ↔ IsNullVec (lorentzBilin n) x :=
   mem_lightlikeCone_iff.trans (isNullVec_lorentzBilin_iff n x).symm
+
 theorem smul_mem_lightlikeCone {n : ℕ} (t : ℝ) {x : Fin (n + 2) → ℝ}
     (hx : x ∈ lightlikeCone n) : t • x ∈ lightlikeCone n := by
   rw [mem_lightlikeCone_iff] at hx ⊢
@@ -527,8 +585,10 @@ def PseudoOrthoFrame.toFrameVec {n : ℕ} (F : PseudoOrthoFrame n) :
 
 @[simp] theorem PseudoOrthoFrame.toFrameVec_last {n : ℕ} (F : PseudoOrthoFrame n) :
     F.toFrameVec (Fin.last (n + 1)) = F.eTime := Fin.snoc_last _ _
+
 @[simp] theorem PseudoOrthoFrame.toFrameVec_castSucc_last {n : ℕ} (F : PseudoOrthoFrame n) :
     F.toFrameVec (Fin.last n).castSucc = F.eSpace := by simp [PseudoOrthoFrame.toFrameVec]
+
 @[simp] theorem PseudoOrthoFrame.toFrameVec_castSucc_castSucc {n : ℕ} (F : PseudoOrthoFrame n)
     (i : Fin n) : F.toFrameVec i.castSucc.castSucc = F.E i := by simp [PseudoOrthoFrame.toFrameVec]
 
@@ -602,19 +662,25 @@ variable {n : ℕ} (F : AsymptoticOrthoFrame n)
 
 @[simp] theorem y_inner_x : lorentzInner n F.y F.x = 1 :=
   (lorentzInner_comm n F.y F.x).trans F.x_inner_y
+
 @[simp] theorem V_inner_x (i : Fin n) : lorentzInner n (F.V i) F.x = 0 :=
   (lorentzInner_comm n (F.V i) F.x).trans (F.x_inner_V i)
+
 @[simp] theorem V_inner_y (i : Fin n) : lorentzInner n (F.V i) F.y = 0 :=
   (lorentzInner_comm n (F.V i) F.y).trans (F.y_inner_V i)
+
 @[simp] theorem V_inner_self (i : Fin n) : lorentzInner n (F.V i) (F.V i) = 1 := by
   simpa using F.V_orthonormal i i
 
 theorem V_inner_of_ne {i j : Fin n} (hij : i ≠ j) : lorentzInner n (F.V i) (F.V j) = 0 := by
   simpa [hij] using F.V_orthonormal i j
+
 theorem isNull_x : IsNullVec (lorentzBilin n) F.x :=
   (isNullVec_lorentzBilin_iff n F.x).mpr F.x_null
+
 theorem isNull_y : IsNullVec (lorentzBilin n) F.y :=
   (isNullVec_lorentzBilin_iff n F.y).mpr F.y_null
+
 theorem isSpacelike_V (i : Fin n) : IsSpacelikeVec (lorentzBilin n) (F.V i) :=
   (isSpacelikeVec_lorentzBilin_iff n (F.V i)).mpr (F.V_inner_self i ▸ one_pos)
 

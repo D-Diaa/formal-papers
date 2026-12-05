@@ -82,7 +82,9 @@ noncomputable def round (α : ℝ × ℝ) (z : ℂ) : GaussianInt :=
 
 theorem round_def (α : ℝ × ℝ) (z : ℂ) :
     round α z = ⟨⌊z.re - α.1⌋ + 1, ⌊z.im - α.2⌋ + 1⟩ := rfl
+
 @[simp, grind =] theorem round_re (α : ℝ × ℝ) (z : ℂ) : (round α z).re = ⌊z.re - α.1⌋ + 1 := rfl
+
 @[simp, grind =] theorem round_im (α : ℝ × ℝ) (z : ℂ) : (round α z).im = ⌊z.im - α.2⌋ + 1 := rfl
 
 theorem round_eq_iff (α : ℝ × ℝ) (z : ℂ) (a : GaussianInt) :
@@ -155,6 +157,7 @@ theorem round_gaussianInt_of_mem {α : ℝ × ℝ} (hα : α.1 ∈ Set.Ioc 0 1 �
 def square (α : ℝ × ℝ) : Set ℂ := {z : ℂ | round α z = 0}
 
 theorem square_def (α : ℝ × ℝ) : square α = {z : ℂ | round α z = 0} := rfl
+
 theorem mem_square_iff_round_eq_zero {α : ℝ × ℝ} {z : ℂ} :
     z ∈ square α ↔ round α z = 0 := Iff.rfl
 
@@ -284,8 +287,10 @@ theorem volume_frontier_square (α : ℝ × ℝ) : MeasureTheory.volume (frontie
 def puncturedSquare (α : ℝ × ℝ) : Set ℂ := square α \ {0}
 
 theorem puncturedSquare_def (α : ℝ × ℝ) : puncturedSquare α = square α \ {0} := rfl
+
 @[simp, grind =] theorem mem_puncturedSquare_iff {α : ℝ × ℝ} {z : ℂ} :
     z ∈ puncturedSquare α ↔ z ∈ square α ∧ z ≠ 0 := Iff.rfl
+
 theorem puncturedSquare_subset_square (α : ℝ × ℝ) : puncturedSquare α ⊆ square α := Set.sdiff_subset
 
 @[simp↓, grind =] theorem puncturedSquare_half_half :
@@ -304,6 +309,7 @@ def irrationalSquare (α : ℝ × ℝ) : Set ℂ :=
 
 theorem irrationalSquare_def (α : ℝ × ℝ) :
     irrationalSquare α = square α \ {z : ℂ | GaussianInt.IsGaussianRational z} := rfl
+
 @[simp, grind =] theorem mem_irrationalSquare_iff {α : ℝ × ℝ} {z : ℂ} :
     z ∈ irrationalSquare α ↔ z ∈ square α ∧ ¬ GaussianInt.IsGaussianRational z := Iff.rfl
 
@@ -338,7 +344,9 @@ noncomputable def gaussMap (α : ℝ × ℝ) (z : ℂ) : ℂ :=
 
 theorem gaussMap_def (α : ℝ × ℝ) (z : ℂ) :
     gaussMap α z = if z = 0 then 0 else z⁻¹ - (round α z⁻¹ : ℂ) := rfl
+
 @[simp, grind =] theorem gaussMap_zero (α : ℝ × ℝ) : gaussMap α 0 = 0 := by simp [gaussMap_def]
+
 theorem gaussMap_of_ne_zero (α : ℝ × ℝ) {z : ℂ} (hz : z ≠ 0) :
     gaussMap α z = z⁻¹ - (round α z⁻¹ : ℂ) := by simp [gaussMap_def, hz]
 
@@ -387,8 +395,10 @@ noncomputable def rem (α : ℝ × ℝ) (z : ℂ) (n : ℕ) : ℂ :=
 
 theorem rem_def (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     rem α z n = (gaussMap α)^[n] (z - (round α z : ℂ)) := rfl
+
 @[simp, grind =] theorem rem_zero (α : ℝ × ℝ) (z : ℂ) :
     rem α z 0 = z - (round α z : ℂ) := rfl
+
 @[simp, grind =] theorem rem_succ (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     rem α z (n + 1) = gaussMap α (rem α z n) :=
   Function.iterate_succ_apply' (gaussMap α) n (z - (round α z : ℂ))
@@ -474,10 +484,13 @@ noncomputable def digit (α : ℝ × ℝ) (z : ℂ) : ℕ → GaussianInt
   | n + 1 => if rem α z n = 0 then 0 else round α (rem α z n)⁻¹
 
 @[simp, grind =] theorem digit_zero (α : ℝ × ℝ) (z : ℂ) : digit α z 0 = round α z := rfl
+
 theorem digit_succ (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     digit α z (n + 1) = if rem α z n = 0 then 0 else round α (rem α z n)⁻¹ := rfl
+
 theorem digit_succ_of_ne_zero {α : ℝ × ℝ} {z : ℂ} {n : ℕ} (h : rem α z n ≠ 0) :
     digit α z (n + 1) = round α (rem α z n)⁻¹ := by simp [digit_succ, h]
+
 theorem digit_succ_of_eq_zero {α : ℝ × ℝ} {z : ℂ} {n : ℕ} (h : rem α z n = 0) :
     digit α z (n + 1) = 0 := by simp [digit_succ, h]
 

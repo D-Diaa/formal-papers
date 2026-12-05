@@ -1033,6 +1033,7 @@ private def mkRealOD (x y : ℝ) (h : x ≤ y) : (NonemptyInterval ℝ)ᵒᵈ :=
   OrderDual.toDual ⟨⟨x, y⟩, h⟩
 
 @[simp] private lemma mkRealOD_fst (x y : ℝ) (h : x ≤ y) : (mkRealOD x y h).ofDual.fst = x := rfl
+
 @[simp] private lemma mkRealOD_snd (x y : ℝ) (h : x ≤ y) : (mkRealOD x y h).ofDual.snd = y := rfl
 
 private noncomputable def shrinkReal (J : (NonemptyInterval ℝ)ᵒᵈ) (n : ℕ) :

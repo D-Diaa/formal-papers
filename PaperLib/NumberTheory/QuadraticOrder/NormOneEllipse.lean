@@ -105,6 +105,7 @@ def omegaUnitary : unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0) :=
   ⟨ω, by rw [Unitary.mem_iff]; constructor <;> ext <;> simp⟩
 
 @[simp] theorem coe_omegaUnitary : (omegaUnitary : QuadraticAlgebra ℚ (-1 : ℚ) 0) = ω := rfl
+
 @[simp] theorem omegaUnitary_sq : omegaUnitary ^ 2 = -1 := by ext <;> simp [sq]
 
 @[simp]
@@ -300,26 +301,37 @@ theorem reduced_unique {z : QuadraticAlgebra ℚ a 0} {x y : ℤ} {c : ℕ}
 
 @[simp] theorem reducedDenom_one : reducedDenom (1 : QuadraticAlgebra ℚ a 0) = 1 := by
   simp [reducedDenom_def]
+
 @[simp] theorem reducedRe_one : reducedRe (1 : QuadraticAlgebra ℚ a 0) = 1 := by
   simp [reducedRe_def]
+
 @[simp] theorem reducedIm_one : reducedIm (1 : QuadraticAlgebra ℚ a 0) = 0 := by
   simp [reducedIm_def]
+
 @[simp] theorem reducedDenom_neg (z : QuadraticAlgebra ℚ a 0) :
     reducedDenom (-z) = reducedDenom z := by simp [reducedDenom_def]
+
 @[simp] theorem reducedRe_neg (z : QuadraticAlgebra ℚ a 0) :
     reducedRe (-z) = -reducedRe z := by simp [reducedRe_def]
+
 @[simp] theorem reducedIm_neg (z : QuadraticAlgebra ℚ a 0) :
     reducedIm (-z) = -reducedIm z := by simp [reducedIm_def]
+
 @[simp] theorem reducedDenom_star (z : QuadraticAlgebra ℚ a 0) :
     reducedDenom (star z) = reducedDenom z := by simp [reducedDenom_def]
+
 @[simp] theorem reducedRe_star (z : QuadraticAlgebra ℚ a 0) :
     reducedRe (star z) = reducedRe z := by simp [reducedRe_def]
+
 @[simp] theorem reducedIm_star (z : QuadraticAlgebra ℚ a 0) :
     reducedIm (star z) = -reducedIm z := by simp [reducedIm_def]
+
 @[simp] theorem reducedDenom_omega_mul (z : QuadraticAlgebra ℚ (-1 : ℚ) 0) :
     reducedDenom (ω * z) = reducedDenom z := by simp [reducedDenom_def, Nat.lcm_comm]
+
 @[simp] theorem reducedRe_omega_mul (z : QuadraticAlgebra ℚ (-1 : ℚ) 0) :
     reducedRe (ω * z) = -reducedIm z := by simp [reducedRe_def, reducedIm_def]
+
 @[simp] theorem reducedIm_omega_mul (z : QuadraticAlgebra ℚ (-1 : ℚ) 0) :
     reducedIm (ω * z) = reducedRe z := by simp [reducedRe_def, reducedIm_def]
 

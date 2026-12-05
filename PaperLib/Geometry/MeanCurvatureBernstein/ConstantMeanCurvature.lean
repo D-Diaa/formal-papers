@@ -54,6 +54,7 @@ variable {n : ℕ}
 /-- The closed coordinate cube `Q_R = [-R, R]^n` in `EuclideanSpace ℝ (Fin n)`. -/
 def euclideanCube (R : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i : Fin n, x i ∈ Set.Icc (-R) R}
+
 /-- Unfolding identity for `TauCeti.euclideanCube`. -/
 theorem euclideanCube_def (R : ℝ) :
     euclideanCube (n := n) R = {x | ∀ i : Fin n, x i ∈ Set.Icc (-R) R} := by rfl
@@ -501,6 +502,7 @@ variable {n : ℕ}
 
 /-- The lower unit-hemisphere height function `u_hem(x) = -√(1 - ‖x‖²)` on `ℝⁿ`. -/
 noncomputable def lowerHemisphereCapFun (x : EuclideanSpace ℝ (Fin n)) : ℝ := -√(1 - ‖x‖ ^ 2)
+
 /-- Unfolding identity for `TauCeti.lowerHemisphereCapFun` as a function on `ℝⁿ`. -/
 theorem lowerHemisphereCapFun_def :
     lowerHemisphereCapFun (n := n) = fun x ↦ -√(1 - ‖x‖ ^ 2) := by rfl

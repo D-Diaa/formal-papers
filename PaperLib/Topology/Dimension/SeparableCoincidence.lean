@@ -463,27 +463,33 @@ theorem hasCoveringDimLT_separable_metrizable_tfae (m : ℕ) :
   tfae_have 2 ↔ 3 :=
     (e.hasSmallInductiveDimensionLT m).trans (h23.trans (e.hasLargeInductiveDimensionLT m).symm)
   tfae_finish
+
 /-- On separable metrizable $X$, `HasCoveringDimLT X m ↔ HasSmallInductiveDimensionLT X m`. -/
 theorem hasCoveringDimLT_iff_hasSmallInductiveDimensionLT {m : ℕ} :
     HasCoveringDimLT X m ↔ HasSmallInductiveDimensionLT X m :=
   (hasCoveringDimLT_separable_metrizable_tfae X m).out 1 2
+
 /-- On separable metrizable $X$, `HasCoveringDimLT X m ↔ HasLargeInductiveDimensionLT X m`. -/
 theorem hasCoveringDimLT_iff_hasLargeInductiveDimensionLT {m : ℕ} :
     HasCoveringDimLT X m ↔ HasLargeInductiveDimensionLT X m :=
   (hasCoveringDimLT_separable_metrizable_tfae X m).out 1 3
+
 /-- On separable metrizable $X$, `HasSmallInductiveDimensionLT X m` iff
 `HasLargeInductiveDimensionLT X m`. -/
 theorem hasSmallInductiveDimensionLT_iff_hasLargeInductiveDimensionLT {m : ℕ} :
     HasSmallInductiveDimensionLT X m ↔ HasLargeInductiveDimensionLT X m :=
   (hasCoveringDimLT_separable_metrizable_tfae X m).out 2 3
+
 /-- On separable metrizable $X$, `HasCoveringDimLE X n ↔ HasSmallInductiveDimensionLE X n`. -/
 theorem hasCoveringDimLE_iff_hasSmallInductiveDimensionLE {n : ℕ} :
     HasCoveringDimLE X n ↔ HasSmallInductiveDimensionLE X n :=
   hasCoveringDimLT_iff_hasSmallInductiveDimensionLT
+
 /-- On separable metrizable $X$, `HasCoveringDimLE X n ↔ HasLargeInductiveDimensionLE X n`. -/
 theorem hasCoveringDimLE_iff_hasLargeInductiveDimensionLE {n : ℕ} :
     HasCoveringDimLE X n ↔ HasLargeInductiveDimensionLE X n :=
   hasCoveringDimLT_iff_hasLargeInductiveDimensionLT
+
 /-- On separable metrizable $X$, `HasSmallInductiveDimensionLE X n` iff
 `HasLargeInductiveDimensionLE X n`. -/
 theorem hasSmallInductiveDimensionLE_iff_hasLargeInductiveDimensionLE {n : ℕ} :
@@ -504,6 +510,7 @@ theorem largeInductiveDimension_eq_coveringDim (X : Type*) [TopologicalSpace X]
   · exact le_top
   · exact largeInductiveDimension_le_iff.mpr
       (hasCoveringDimLE_iff_hasLargeInductiveDimensionLE.mp (coveringDim_le_iff.mp hd.le))
+
 /-- **Urysohn–Tumarkin–Hurewicz dimension coincidence** ($\mathrm{ind}(X) = \mathrm{Ind}(X)$): on
 every separable metrizable space $X$, the small and large inductive dimensions coincide. -/
 theorem smallInductiveDimension_eq_largeInductiveDimension (X : Type*) [TopologicalSpace X]
@@ -516,6 +523,7 @@ theorem smallInductiveDimension_eq_largeInductiveDimension (X : Type*) [Topologi
   · exact largeInductiveDimension_le_iff.mpr
       (hasSmallInductiveDimensionLE_iff_hasLargeInductiveDimensionLE.mp
         (smallInductiveDimension_le_iff.mp hd.le))
+
 /-- **Urysohn–Tumarkin–Hurewicz dimension coincidence** ($\mathrm{ind}(X) = \dim X$): on every
 separable metrizable space $X$, the small inductive dimension equals the Lebesgue covering
 dimension. -/
@@ -532,69 +540,84 @@ section EuclideanAndUnitCubeDimensions
 theorem hasSmallInductiveDimensionLE_euclideanSpace (n : ℕ) :
     HasSmallInductiveDimensionLE (EuclideanSpace ℝ (Fin n)) n :=
   hasCoveringDimLE_iff_hasSmallInductiveDimensionLE.mp (hasCoveringDimLE_euclideanSpace n)
+
 /-- Euclidean $n$-space satisfies `HasLargeInductiveDimensionLE (EuclideanSpace ℝ (Fin n)) n`. -/
 theorem hasLargeInductiveDimensionLE_euclideanSpace (n : ℕ) :
     HasLargeInductiveDimensionLE (EuclideanSpace ℝ (Fin n)) n :=
   hasCoveringDimLE_iff_hasLargeInductiveDimensionLE.mp (hasCoveringDimLE_euclideanSpace n)
+
 /-- Euclidean $n$-space does not have small inductive dimension strictly less than $n$. -/
 theorem not_hasSmallInductiveDimensionLT_euclideanSpace (n : ℕ) :
     ¬ HasSmallInductiveDimensionLT (EuclideanSpace ℝ (Fin n)) n :=
   hasCoveringDimLT_iff_hasSmallInductiveDimensionLT.not.mp (not_hasCoveringDimLT_euclideanSpace n)
+
 /-- Euclidean $n$-space does not have large inductive dimension strictly less than $n$. -/
 theorem not_hasLargeInductiveDimensionLT_euclideanSpace (n : ℕ) :
     ¬ HasLargeInductiveDimensionLT (EuclideanSpace ℝ (Fin n)) n :=
   hasCoveringDimLT_iff_hasLargeInductiveDimensionLT.not.mp (not_hasCoveringDimLT_euclideanSpace n)
+
 /-- Exact small inductive dimension of Euclidean $n$-space: $\mathrm{ind}(\mathbb{R}^n) = n$. -/
 @[simp, grind =_] theorem smallInductiveDimension_euclideanSpace (n : ℕ) :
     smallInductiveDimension (EuclideanSpace ℝ (Fin n)) = n :=
   (smallInductiveDimension_eq_coveringDim (EuclideanSpace ℝ (Fin n))).trans
     (coveringDim_euclideanSpace n)
+
 /-- Exact large inductive dimension of Euclidean $n$-space: $\mathrm{Ind}(\mathbb{R}^n) = n$. -/
 @[simp, grind =_] theorem largeInductiveDimension_euclideanSpace (n : ℕ) :
     largeInductiveDimension (EuclideanSpace ℝ (Fin n)) = n :=
   (largeInductiveDimension_eq_coveringDim (EuclideanSpace ℝ (Fin n))).trans
     (coveringDim_euclideanSpace n)
+
 /-- Exact small inductive dimension of `Fin n → ℝ`: $\mathrm{ind}(\mathbb{R}^n) = n$. -/
 @[simp, grind =_] theorem smallInductiveDimension_pi_real (n : ℕ) :
     smallInductiveDimension (Fin n → ℝ) = n :=
   (smallInductiveDimension_eq_coveringDim (Fin n → ℝ)).trans (coveringDim_pi_real n)
+
 /-- Exact large inductive dimension of `Fin n → ℝ`: $\mathrm{Ind}(\mathbb{R}^n) = n$. -/
 @[simp, grind =_] theorem largeInductiveDimension_pi_real (n : ℕ) :
     largeInductiveDimension (Fin n → ℝ) = n :=
   (largeInductiveDimension_eq_coveringDim (Fin n → ℝ)).trans (coveringDim_pi_real n)
+
 /-- The Euclidean unit cube $[0, 1]^n$ satisfies `HasSmallInductiveDimensionLE` at $n$. -/
 theorem hasSmallInductiveDimensionLE_unitCube (n : ℕ) :
     HasSmallInductiveDimensionLE {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} n :=
   hasCoveringDimLE_iff_hasSmallInductiveDimensionLE.mp (hasCoveringDimLE_unitCube n)
+
 /-- The Euclidean unit cube $[0, 1]^n$ satisfies `HasLargeInductiveDimensionLE` at $n$. -/
 theorem hasLargeInductiveDimensionLE_unitCube (n : ℕ) :
     HasLargeInductiveDimensionLE {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} n :=
   hasCoveringDimLE_iff_hasLargeInductiveDimensionLE.mp (hasCoveringDimLE_unitCube n)
+
 /-- The Euclidean unit cube $[0, 1]^n$ does not satisfy `HasSmallInductiveDimensionLT` at $n$. -/
 theorem not_hasSmallInductiveDimensionLT_unitCube (n : ℕ) :
     ¬ HasSmallInductiveDimensionLT
       {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} n :=
   hasCoveringDimLT_iff_hasSmallInductiveDimensionLT.not.mp (not_hasCoveringDimLT_unitCube n)
+
 /-- The Euclidean unit cube $[0, 1]^n$ does not satisfy `HasLargeInductiveDimensionLT` at $n$. -/
 theorem not_hasLargeInductiveDimensionLT_unitCube (n : ℕ) :
     ¬ HasLargeInductiveDimensionLT
       {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} n :=
   hasCoveringDimLT_iff_hasLargeInductiveDimensionLT.not.mp (not_hasCoveringDimLT_unitCube n)
+
 /-- Exact small inductive dimension of the Euclidean unit cube: $\mathrm{ind}([0, 1]^n) = n$. -/
 theorem smallInductiveDimension_unitCube (n : ℕ) :
     smallInductiveDimension {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} = n :=
   (smallInductiveDimension_eq_coveringDim
     {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1}).trans (coveringDim_unitCube n)
+
 /-- Exact large inductive dimension of the Euclidean unit cube: $\mathrm{Ind}([0, 1]^n) = n$. -/
 theorem largeInductiveDimension_unitCube (n : ℕ) :
     largeInductiveDimension {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} = n :=
   (largeInductiveDimension_eq_coveringDim
     {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1}).trans (coveringDim_unitCube n)
+
 /-- Exact small inductive dimension of `Icc (0 : Fin n → ℝ) 1`: $\mathrm{ind}([0, 1]^n) = n$. -/
 @[simp, grind =_] theorem smallInductiveDimension_unitCube_pi (n : ℕ) :
     smallInductiveDimension (Set.Icc (0 : Fin n → ℝ) 1) = n :=
   (smallInductiveDimension_eq_coveringDim (Set.Icc (0 : Fin n → ℝ) 1)).trans
     (coveringDim_unitCube_pi n)
+
 /-- Exact large inductive dimension of `Icc (0 : Fin n → ℝ) 1`: $\mathrm{Ind}([0, 1]^n) = n$. -/
 @[simp, grind =_] theorem largeInductiveDimension_unitCube_pi (n : ℕ) :
     largeInductiveDimension (Set.Icc (0 : Fin n → ℝ) 1) = n :=
@@ -724,6 +747,7 @@ theorem coveringDim_eq_max_zero_of_isClosed_isDiscrete_compl {Y : Type*} [Topolo
   have : DiscreteTopology (Aᶜ : Set Y) := isDiscrete_iff_discreteTopology.mp hdisc
   exact (coveringDim_le_max_of_isClosed hA).trans ((max_le_max_left (coveringDim A)
     (coveringDim_le_iff.mpr (hasCoveringDimLE_zero_of_discreteTopology _))).trans_eq (max_comm _ _))
+
 /-- On a normal space $Y$, if $A \subseteq Y$ is nonempty closed and $Y \setminus A$ is discrete,
 then $\dim Y = \dim A$. -/
 theorem coveringDim_eq_of_isClosed_isDiscrete_compl {Y : Type*} [TopologicalSpace Y]
@@ -732,6 +756,7 @@ theorem coveringDim_eq_of_isClosed_isDiscrete_compl {Y : Type*} [TopologicalSpac
   have : Nonempty A := hAne.to_subtype; have : Nonempty Y := ⟨hAne.some⟩
   rw [coveringDim_eq_max_zero_of_isClosed_isDiscrete_compl hA hdisc,
     max_eq_right (coveringDim_nonneg_of_nonempty A)]
+
 /-- On a nonempty completely normal space $Y$, if $A \subseteq Y$ is closed and separable
 metrizable with $Y \setminus A$ discrete, then $\mathrm{Ind}(Y) = \max(0, \dim A)$. -/
 theorem largeInductiveDimension_eq_max_zero_of_isClosed_isDiscrete_compl {Y : Type*}
@@ -741,6 +766,7 @@ theorem largeInductiveDimension_eq_max_zero_of_isClosed_isDiscrete_compl {Y : Ty
   rw [← largeInductiveDimension_eq_coveringDim A]
   exact le_antisymm (largeInductiveDimension_le_max_zero_of_isClosed_isDiscrete_compl hA hdisc)
     (max_le (largeInductiveDimension_nonneg_of_nonempty Y) hA.largeInductiveDimension_le)
+
 /-- On a completely normal space $Y$, if $A \subseteq Y$ is nonempty, closed, and separable
 metrizable with $Y \setminus A$ discrete, then $\mathrm{Ind}(Y) = \dim A$. -/
 theorem largeInductiveDimension_eq_of_isClosed_isDiscrete_compl {Y : Type*} [TopologicalSpace Y]
@@ -750,6 +776,7 @@ theorem largeInductiveDimension_eq_of_isClosed_isDiscrete_compl {Y : Type*} [Top
   have : Nonempty A := hAne.to_subtype; have : Nonempty Y := ⟨hAne.some⟩
   rw [largeInductiveDimension_eq_max_zero_of_isClosed_isDiscrete_compl hA hdisc,
     max_eq_right (coveringDim_nonneg_of_nonempty A)]
+
 /-- On a nonempty completely normal $T_1$ space $Y$, if $A \subseteq Y$ is closed and separable
 metrizable with $Y \setminus A$ discrete, then $\mathrm{ind}(Y) = \max(0, \dim A)$. -/
 theorem smallInductiveDimension_eq_max_zero_of_isClosed_isDiscrete_compl {Y : Type*}
@@ -760,6 +787,7 @@ theorem smallInductiveDimension_eq_max_zero_of_isClosed_isDiscrete_compl {Y : Ty
     (largeInductiveDimension_eq_max_zero_of_isClosed_isDiscrete_compl hA hdisc)) ?_
   rw [← smallInductiveDimension_eq_coveringDim A]
   exact max_le (smallInductiveDimension_nonneg_of_nonempty Y) smallInductiveDimension_subtype_le
+
 /-- On a completely normal $T_1$ space $Y$, if $A \subseteq Y$ is nonempty, closed, and separable
 metrizable with $Y \setminus A$ discrete, then $\mathrm{ind}(Y) = \dim A$. -/
 theorem smallInductiveDimension_eq_of_isClosed_isDiscrete_compl {Y : Type*} [TopologicalSpace Y]

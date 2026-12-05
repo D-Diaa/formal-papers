@@ -75,13 +75,17 @@ def IsStallerWinningSet (G : SimpleGraph V) (S : Set V) : Prop :=
 
 lemma isStallerWinningSet_def (G : SimpleGraph V) (S : Set V) :
     G.IsStallerWinningSet S = ∃ v : V, G.closedNeighborSet v ⊆ S := rfl
+
 @[grind =] lemma isStallerWinningSet_iff (G : SimpleGraph V) (S : Set V) :
     G.IsStallerWinningSet S ↔ ∃ v : V, G.closedNeighborSet v ⊆ S := Iff.rfl
+
 @[simp] lemma not_isStallerWinningSet_empty (G : SimpleGraph V) : ¬ G.IsStallerWinningSet ∅ :=
   fun ⟨v, hv⟩ ↦ hv (G.self_mem_closedNeighborSet v)
+
 @[simp] lemma isStallerWinningSet_univ_iff (G : SimpleGraph V) :
     G.IsStallerWinningSet Set.univ ↔ Nonempty V :=
   ⟨fun ⟨v, _⟩ ↦ ⟨v⟩, fun ⟨v⟩ ↦ ⟨v, Set.subset_univ _⟩⟩
+
 @[simp] lemma not_isStallerWinningSet_of_isEmpty [IsEmpty V] (G : SimpleGraph V) (S : Set V) :
     ¬ G.IsStallerWinningSet S := fun ⟨v, _⟩ ↦ isEmptyElim v
 
@@ -183,65 +187,83 @@ def DominatorTurnStallerWinsIn (G : SimpleGraph V) (k : ℕ) (X Y : Set V) : Pro
 
 @[simp, grind =] lemma dominatorWinsIn_zero (G : SimpleGraph V) (X Y : Set V) :
     G.DominatorWinsIn 0 X Y ↔ G.IsDominatingSet X := Iff.rfl
+
 @[simp, grind =] lemma dominatorWinsIn_succ (G : SimpleGraph V) (k : ℕ) (X Y : Set V) :
     G.DominatorWinsIn (k + 1) X Y ↔ G.IsDominatingSet X ∨
       (¬ G.IsStallerWinningSet Y ∧ ∃ d, d ∉ X ∪ Y ∧ G.StallerTurnDomWinsIn k (insert d X) Y) :=
   Iff.rfl
+
 @[grind =] lemma stallerTurnDomWinsIn_iff (G : SimpleGraph V) (k : ℕ) (X Y : Set V) :
     G.StallerTurnDomWinsIn k X Y ↔ G.IsDominatingSet X ∨
       (¬ G.IsStallerWinningSet Y ∧ (∃ s, s ∉ X ∪ Y) ∧
         ∀ s, s ∉ X ∪ Y → G.DominatorWinsIn k X (insert s Y)) := Iff.rfl
+
 @[simp] lemma stallerTurnDomWinsIn_zero (G : SimpleGraph V) (X Y : Set V) :
     G.StallerTurnDomWinsIn 0 X Y ↔ G.IsDominatingSet X :=
   ⟨fun h ↦ h.elim id fun ⟨_, ⟨s, hs⟩, hall⟩ ↦ hall s hs, Or.inl⟩
+
 @[simp, grind =] lemma stallerWinsIn_zero (G : SimpleGraph V) (X Y : Set V) :
     G.StallerWinsIn 0 X Y ↔ G.IsStallerWinningSet Y := Iff.rfl
+
 @[simp, grind =] lemma stallerWinsIn_succ (G : SimpleGraph V) (k : ℕ) (X Y : Set V) :
     G.StallerWinsIn (k + 1) X Y ↔ G.IsStallerWinningSet Y ∨
       (¬ G.IsDominatingSet X ∧ ∃ s, s ∉ X ∪ Y ∧ G.DominatorTurnStallerWinsIn k X (insert s Y)) :=
   Iff.rfl
+
 @[grind =] lemma dominatorTurnStallerWinsIn_iff (G : SimpleGraph V) (k : ℕ) (X Y : Set V) :
     G.DominatorTurnStallerWinsIn k X Y ↔ G.IsStallerWinningSet Y ∨
       (¬ G.IsDominatingSet X ∧ (∃ d, d ∉ X ∪ Y) ∧
         ∀ d, d ∉ X ∪ Y → G.StallerWinsIn k (insert d X) Y) := Iff.rfl
+
 @[simp] lemma dominatorTurnStallerWinsIn_zero (G : SimpleGraph V) (X Y : Set V) :
     G.DominatorTurnStallerWinsIn 0 X Y ↔ G.IsStallerWinningSet Y :=
   ⟨fun h ↦ h.elim id fun ⟨_, ⟨d, hd⟩, hall⟩ ↦ hall d hd, Or.inl⟩
 
 lemma DominatorWinsIn.of_isDominatingSet {G : SimpleGraph V} {X Y : Set V}
     (hX : G.IsDominatingSet X) : ∀ k : ℕ, G.DominatorWinsIn k X Y | 0 => hX | _ + 1 => Or.inl hX
+
 lemma StallerTurnDomWinsIn.of_isDominatingSet {G : SimpleGraph V} {X Y : Set V}
     (hX : G.IsDominatingSet X) (k : ℕ) : G.StallerTurnDomWinsIn k X Y := Or.inl hX
+
 lemma StallerWinsIn.of_isStallerWinningSet {G : SimpleGraph V} {X Y : Set V}
     (hY : G.IsStallerWinningSet Y) : ∀ k : ℕ, G.StallerWinsIn k X Y | 0 => hY | _ + 1 => Or.inl hY
+
 lemma DominatorTurnStallerWinsIn.of_isStallerWinningSet {G : SimpleGraph V} {X Y : Set V}
     (hY : G.IsStallerWinningSet Y) (k : ℕ) : G.DominatorTurnStallerWinsIn k X Y := Or.inl hY
 
 /-- Dominator wins the **D-game** on `G` (starting from `(∅, ∅)` with Dominator first). -/
 def DominatorWinsDGame (G : SimpleGraph V) : Prop := ∃ k, G.DominatorWinsIn k ∅ ∅
+
 lemma dominatorWinsDGame_def (G : SimpleGraph V) :
     G.DominatorWinsDGame = ∃ k, G.DominatorWinsIn k ∅ ∅ := rfl
+
 @[grind =] lemma dominatorWinsDGame_iff (G : SimpleGraph V) :
     G.DominatorWinsDGame ↔ ∃ k, G.DominatorWinsIn k ∅ ∅ := Iff.rfl
 
 /-- Dominator wins the **S-game** on `G` (starting from `(∅, ∅)` with Staller first). -/
 def DominatorWinsSGame (G : SimpleGraph V) : Prop := ∃ k, G.StallerTurnDomWinsIn k ∅ ∅
+
 lemma dominatorWinsSGame_def (G : SimpleGraph V) :
     G.DominatorWinsSGame = ∃ k, G.StallerTurnDomWinsIn k ∅ ∅ := rfl
+
 @[grind =] lemma dominatorWinsSGame_iff (G : SimpleGraph V) :
     G.DominatorWinsSGame ↔ ∃ k, G.StallerTurnDomWinsIn k ∅ ∅ := Iff.rfl
 
 /-- Staller wins the **D-game** on `G` (starting from `(∅, ∅)` with Dominator first). -/
 def StallerWinsDGame (G : SimpleGraph V) : Prop := ∃ k, G.DominatorTurnStallerWinsIn k ∅ ∅
+
 lemma stallerWinsDGame_def (G : SimpleGraph V) :
     G.StallerWinsDGame = ∃ k, G.DominatorTurnStallerWinsIn k ∅ ∅ := rfl
+
 @[grind =] lemma stallerWinsDGame_iff (G : SimpleGraph V) :
     G.StallerWinsDGame ↔ ∃ k, G.DominatorTurnStallerWinsIn k ∅ ∅ := Iff.rfl
 
 /-- Staller wins the **S-game** on `G` (starting from `(∅, ∅)` with Staller first). -/
 def StallerWinsSGame (G : SimpleGraph V) : Prop := ∃ k, G.StallerWinsIn k ∅ ∅
+
 lemma stallerWinsSGame_def (G : SimpleGraph V) :
     G.StallerWinsSGame = ∃ k, G.StallerWinsIn k ∅ ∅ := rfl
+
 @[grind =] lemma stallerWinsSGame_iff (G : SimpleGraph V) :
     G.StallerWinsSGame ↔ ∃ k, G.StallerWinsIn k ∅ ∅ := Iff.rfl
 
@@ -452,13 +474,16 @@ lemma DominatorWinsIn.mono_steps {G : SimpleGraph V} {j k : ℕ} {X Y : Set V}
     (hjk : j ≤ k) (h : G.DominatorWinsIn j X Y) : G.DominatorWinsIn k X Y :=
   (dominatorWinsIn_eq_gameWins G k X Y).mpr
     (gameWins_mono_steps hjk ((dominatorWinsIn_eq_gameWins G j X Y).mp h))
+
 lemma StallerTurnDomWinsIn.mono_steps {G : SimpleGraph V} {j k : ℕ} {X Y : Set V}
     (hjk : j ≤ k) (h : G.StallerTurnDomWinsIn j X Y) : G.StallerTurnDomWinsIn k X Y :=
   h.imp_right fun ⟨hY, hne, hall⟩ ↦ ⟨hY, hne, fun s hs ↦ (hall s hs).mono_steps hjk⟩
+
 lemma StallerWinsIn.mono_steps {G : SimpleGraph V} {j k : ℕ} {X Y : Set V}
     (hjk : j ≤ k) (h : G.StallerWinsIn j X Y) : G.StallerWinsIn k X Y :=
   (stallerWinsIn_eq_gameWins G k X Y).mpr
     (gameWins_mono_steps hjk ((stallerWinsIn_eq_gameWins G j X Y).mp h))
+
 lemma DominatorTurnStallerWinsIn.mono_steps {G : SimpleGraph V} {j k : ℕ} {X Y : Set V}
     (hjk : j ≤ k) (h : G.DominatorTurnStallerWinsIn j X Y) :
     G.DominatorTurnStallerWinsIn k X Y :=
@@ -590,12 +615,15 @@ theorem stallerWinsSGameFrom_iff_not_dominatorWinsSGameFrom [Finite V] (G : Simp
 @[simp] theorem stallerWinsDGame_iff_not_dominatorWinsDGame [Finite V] (G : SimpleGraph V) :
     G.StallerWinsDGame ↔ ¬ G.DominatorWinsDGame :=
   G.stallerWinsDGameFrom_iff_not_dominatorWinsDGameFrom disjoint_bot_left
+
 @[simp] theorem stallerWinsSGame_iff_not_dominatorWinsSGame [Finite V] (G : SimpleGraph V) :
     G.StallerWinsSGame ↔ ¬ G.DominatorWinsSGame :=
   G.stallerWinsSGameFrom_iff_not_dominatorWinsSGameFrom disjoint_bot_left
+
 theorem dominatorWinsDGame_iff_not_stallerWinsDGame [Finite V] (G : SimpleGraph V) :
     G.DominatorWinsDGame ↔ ¬ G.StallerWinsDGame := by
   rw [stallerWinsDGame_iff_not_dominatorWinsDGame, not_not]
+
 theorem dominatorWinsSGame_iff_not_stallerWinsSGame [Finite V] (G : SimpleGraph V) :
     G.DominatorWinsSGame ↔ ¬ G.StallerWinsSGame := by
   rw [stallerWinsSGame_iff_not_dominatorWinsSGame, not_not]
@@ -637,6 +665,7 @@ lemma Iso.dominatorWinsIn_image_iff {G : SimpleGraph V} {H : SimpleGraph W} (e :
   rw [dominatorWinsIn_eq_gameWins, dominatorWinsIn_eq_gameWins]
   exact gameWins_equiv_image e.toEquiv e.isDominatingSet_image_iff e.isStallerWinningSet_image_iff
     k X Y
+
 lemma Iso.stallerTurnDomWinsIn_image_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
     (k : ℕ) (X Y : Set V) :
     H.StallerTurnDomWinsIn k (e '' X) (e '' Y) ↔ G.StallerTurnDomWinsIn k X Y := by
@@ -645,11 +674,13 @@ lemma Iso.stallerTurnDomWinsIn_image_iff {G : SimpleGraph V} {H : SimpleGraph W}
     e.isStallerWinningSet_image_iff
     (gameWins_equiv_image e.toEquiv e.isDominatingSet_image_iff e.isStallerWinningSet_image_iff k)
     X Y
+
 lemma Iso.stallerWinsIn_image_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
     (k : ℕ) (X Y : Set V) : H.StallerWinsIn k (e '' X) (e '' Y) ↔ G.StallerWinsIn k X Y := by
   rw [stallerWinsIn_eq_gameWins, stallerWinsIn_eq_gameWins]
   exact gameWins_equiv_image e.toEquiv e.isStallerWinningSet_image_iff e.isDominatingSet_image_iff
     k Y X
+
 lemma Iso.dominatorTurnStallerWinsIn_image_iff {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (k : ℕ) (X Y : Set V) :
     H.DominatorTurnStallerWinsIn k (e '' X) (e '' Y) ↔ G.DominatorTurnStallerWinsIn k X Y := by
@@ -662,12 +693,15 @@ lemma Iso.dominatorTurnStallerWinsIn_image_iff {G : SimpleGraph V} {H : SimpleGr
 lemma Iso.dominatorWinsDGame_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.DominatorWinsDGame ↔ H.DominatorWinsDGame :=
   exists_congr fun k ↦ by simpa using (e.dominatorWinsIn_image_iff k ∅ ∅).symm
+
 lemma Iso.dominatorWinsSGame_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.DominatorWinsSGame ↔ H.DominatorWinsSGame :=
   exists_congr fun k ↦ by simpa using (e.stallerTurnDomWinsIn_image_iff k ∅ ∅).symm
+
 lemma Iso.stallerWinsDGame_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.StallerWinsDGame ↔ H.StallerWinsDGame :=
   exists_congr fun k ↦ by simpa using (e.dominatorTurnStallerWinsIn_image_iff k ∅ ∅).symm
+
 lemma Iso.stallerWinsSGame_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.StallerWinsSGame ↔ H.StallerWinsSGame :=
   exists_congr fun k ↦ by simpa using (e.stallerWinsIn_image_iff k ∅ ∅).symm
@@ -680,10 +714,13 @@ section Invariants
 variable {V W : Type*}
 
 private noncomputable def minStepENat (P : ℕ → Prop) : ℕ∞ := ⨅ (k : ℕ) (_ : P k), (k : ℕ∞)
+
 private lemma minStepENat_eq_top_iff {P : ℕ → Prop} : minStepENat P = ⊤ ↔ ¬ ∃ k, P k := by
   simp [minStepENat, iInf_eq_top]
+
 private lemma minStepENat_ne_top_iff {P : ℕ → Prop} : minStepENat P ≠ ⊤ ↔ ∃ k, P k := by
   rw [ne_eq, minStepENat_eq_top_iff, not_not]
+
 private lemma minStepENat_le_natCast_iff {P : ℕ → Prop}
     (hmono : ∀ ⦃j k⦄, j ≤ k → P j → P k) (k : ℕ) : minStepENat P ≤ (k : ℕ∞) ↔ P k := by
   refine ⟨fun hle ↦ ?_, fun hk ↦ iInf₂_le k hk⟩
@@ -825,6 +862,7 @@ noncomputable def smbdSecondNumber (G : SimpleGraph V) : ℕ∞ :=
 
 lemma smbdNumber_def (G : SimpleGraph V) :
     G.smbdNumber = ⨅ (k : ℕ) (_ : G.DominatorTurnStallerWinsIn k ∅ ∅), (k : ℕ∞) := rfl
+
 lemma smbdSecondNumber_def (G : SimpleGraph V) :
     G.smbdSecondNumber = ⨅ (k : ℕ) (_ : G.StallerWinsIn k ∅ ∅), (k : ℕ∞) := rfl
 
@@ -890,11 +928,14 @@ lemma mbdSecondNumber_eq_natCast_iff [Fintype V] (G : SimpleGraph V) (k : ℕ) :
 
 @[simp, grind =] lemma smbdNumber_eq_top_iff (G : SimpleGraph V) :
     G.smbdNumber = ⊤ ↔ ¬ G.StallerWinsDGame := minStepENat_eq_top_iff
+
 lemma smbdNumber_ne_top_iff (G : SimpleGraph V) :
     G.smbdNumber ≠ ⊤ ↔ G.StallerWinsDGame := minStepENat_ne_top_iff
+
 @[simp, grind =] lemma smbdNumber_le_natCast_iff (G : SimpleGraph V) (k : ℕ) :
     G.smbdNumber ≤ (k : ℕ∞) ↔ G.DominatorTurnStallerWinsIn k ∅ ∅ :=
   minStepENat_le_natCast_iff (fun _ _ hjk h ↦ h.mono_steps hjk) k
+
 lemma smbdNumber_eq_natCast_iff (G : SimpleGraph V) (k : ℕ) :
     G.smbdNumber = (k : ℕ∞) ↔
       G.DominatorTurnStallerWinsIn k ∅ ∅ ∧ ∀ j < k, ¬ G.DominatorTurnStallerWinsIn j ∅ ∅ :=
@@ -902,11 +943,14 @@ lemma smbdNumber_eq_natCast_iff (G : SimpleGraph V) (k : ℕ) :
 
 @[simp, grind =] lemma smbdSecondNumber_eq_top_iff (G : SimpleGraph V) :
     G.smbdSecondNumber = ⊤ ↔ ¬ G.StallerWinsSGame := minStepENat_eq_top_iff
+
 lemma smbdSecondNumber_ne_top_iff (G : SimpleGraph V) :
     G.smbdSecondNumber ≠ ⊤ ↔ G.StallerWinsSGame := minStepENat_ne_top_iff
+
 @[simp, grind =] lemma smbdSecondNumber_le_natCast_iff (G : SimpleGraph V) (k : ℕ) :
     G.smbdSecondNumber ≤ (k : ℕ∞) ↔ G.StallerWinsIn k ∅ ∅ :=
   minStepENat_le_natCast_iff (fun _ _ hjk h ↦ h.mono_steps hjk) k
+
 lemma smbdSecondNumber_eq_natCast_iff (G : SimpleGraph V) (k : ℕ) :
     G.smbdSecondNumber = (k : ℕ∞) ↔ G.StallerWinsIn k ∅ ∅ ∧ ∀ j < k, ¬ G.StallerWinsIn j ∅ ∅ :=
   minStepENat_eq_natCast_iff (fun _ _ hjk h ↦ h.mono_steps hjk) k
@@ -997,6 +1041,7 @@ theorem mbdOutcome_eq_N_iff_mbdNumber [Fintype V] (G : SimpleGraph V) :
 lemma Iso.smbdNumber_eq {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.smbdNumber = H.smbdNumber :=
   minStepENat_congr fun k ↦ by simpa using (e.dominatorTurnStallerWinsIn_image_iff k ∅ ∅).symm
+
 lemma Iso.smbdSecondNumber_eq {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.smbdSecondNumber = H.smbdSecondNumber :=
   minStepENat_congr fun k ↦ by simpa using (e.stallerWinsIn_image_iff k ∅ ∅).symm

@@ -48,8 +48,11 @@ noncomputable def burgessExponent (r : ℕ) : ℝ :=
 theorem burgessExponent_def (r : ℕ) : burgessExponent r = ((r : ℝ) + 1) / (4 * (r : ℝ) ^ 2) := rfl
 
 @[simp] theorem burgessExponent_zero : burgessExponent 0 = 0 := by norm_num [burgessExponent]
+
 @[simp] theorem burgessExponent_one : burgessExponent 1 = 1 / 2 := by norm_num [burgessExponent]
+
 @[simp] theorem burgessExponent_two : burgessExponent 2 = 3 / 16 := by norm_num [burgessExponent]
+
 @[simp] theorem burgessExponent_three : burgessExponent 3 = 1 / 9 := by norm_num [burgessExponent]
 
 /-- `burgessExponent r` is non-negative for every natural number `r`. -/
@@ -540,8 +543,10 @@ theorem burgessMasterConst_def (r : ℕ) (K_mom : ℝ) :
 
 @[simp] theorem burgessMasterConst_zero_one : burgessMasterConst 0 1 = 2048 := by
   norm_num [burgessMasterConst]
+
 @[simp] theorem burgessMasterConst_one_one : burgessMasterConst 1 1 = 2048 := by
   norm_num [burgessMasterConst]
+
 @[simp] theorem burgessMasterConst_two_one : burgessMasterConst 2 1 = 2048 := by
   norm_num [burgessMasterConst]
 
@@ -1145,6 +1150,7 @@ theorem burgessEpsConst_def (r : ℕ) (K_mom ε : ℝ) :
 
 @[simp] theorem burgessEpsConst_one_one_one : burgessEpsConst 1 1 1 = 4096 := by
   norm_num [burgessEpsConst, burgessMasterConst]
+
 @[simp] theorem burgessEpsConst_two_one_half : burgessEpsConst 2 1 2⁻¹ = 6144 := by
   norm_num [burgessEpsConst, burgessMasterConst]
 

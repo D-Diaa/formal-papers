@@ -82,18 +82,22 @@ section RadialClamping
 leaves points with `‖x‖ ≤ R` unchanged and projects `‖x‖ > R` radially onto `(R / ‖x‖) • x`. -/
 def radialClamp {d : ℕ} (R : ℝ) (x : Euc(d)) : Euc(d) :=
   if ‖x‖ ≤ R then x else (R / ‖x‖) • x
+
 /-- Definitional unfolding of `ProbabilityTheory.radialClamp`. -/
 theorem radialClamp_def {d : ℕ} (R : ℝ) (x : Euc(d)) :
     radialClamp R x = if ‖x‖ ≤ R then x else (R / ‖x‖) • x := by rfl
+
 /-- Inside `Metric.closedBall 0 R`, `radialClamp R` acts as the identity. -/
 @[simp, grind =] theorem radialClamp_of_norm_le {d : ℕ} {R : ℝ} {x : Euc(d)} (hx : ‖x‖ ≤ R) :
     radialClamp R x = x := by rw [radialClamp_def]; split_ifs; rfl
+
 /-- For `0 ≤ R`, `radialClamp R x` always has norm at most `R`. -/
 theorem norm_radialClamp_le {d : ℕ} {R : ℝ} (hR : 0 ≤ R) (x : Euc(d)) : ‖radialClamp R x‖ ≤ R := by
   rw [radialClamp_def]; split_ifs with hx
   · exact hx
   · push Not at hx; have hn : 0 < ‖x‖ := hR.trans_lt hx
     rw [norm_smul, Real.norm_of_nonneg (div_nonneg hR hn.le), div_mul_cancel₀ _ hn.ne']
+
 private lemma inner_sub_radialClamp_nonpos {d : ℕ} {R : ℝ} (hR : 0 ≤ R) {x z : Euc(d)}
     (hz : ‖z‖ ≤ R) : inner ℝ (x - radialClamp R x) (z - radialClamp R x) ≤ 0 := by
   rw [radialClamp_def]; split_ifs with hx
@@ -133,13 +137,16 @@ def clampedDrift {d : ℕ} (R : ℝ) (A : Euc(d) → Euc(d)) : Euc(d) → Euc(d)
 /-- Definitional unfolding of `ProbabilityTheory.clampedDrift`. -/
 theorem clampedDrift_def {d : ℕ} (R : ℝ) (A : Euc(d) → Euc(d)) :
     clampedDrift R A = A ∘ radialClamp R := by rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.clampedDrift`. -/
 @[simp, grind =] theorem clampedDrift_apply {d : ℕ} (R : ℝ) (A : Euc(d) → Euc(d)) (x : Euc(d)) :
     clampedDrift R A x = A (radialClamp R x) := by rfl
+
 /-- Inside `Metric.closedBall 0 R`, `clampedDrift R A` agrees with `A`. -/
 theorem clampedDrift_of_norm_le {d : ℕ} {R : ℝ} (A : Euc(d) → Euc(d)) {x : Euc(d)}
     (hx : ‖x‖ ≤ R) : clampedDrift R A x = A x := by
   rw [clampedDrift_apply, radialClamp_of_norm_le hx]
+
 /-- If `0 ≤ R` and `A` is `K`-Lipschitz on `Metric.closedBall 0 R` (`0 ≤ K`), then
 `clampedDrift R A` is globally `K.toNNReal`-Lipschitz on `EuclideanSpace ℝ (Fin d)`. -/
 theorem lipschitzWith_clampedDrift {d : ℕ} {R K : ℝ} (hR : 0 ≤ R) (hK : 0 ≤ K)
@@ -165,6 +172,7 @@ def IsLocLipschitzCoerciveDrift {d : ℕ} (A : Euc(d) → Euc(d)) : Prop :=
     ∀ x ∈ Metric.closedBall 0 R, ∀ y ∈ Metric.closedBall 0 R, ‖A x - A y‖ ≤ K * ‖x - y‖) ∧
   (∀ Rw : ℝ, 0 ≤ Rw → ∃ C : ℝ, 0 ≤ C ∧
     ∀ y w : Euc(d), ‖w‖ ≤ Rw → inner ℝ (A (y + w)) y ≤ C * (1 + ‖y‖ ^ 2))
+
 /-- Definitional unfolding of `ProbabilityTheory.IsLocLipschitzCoerciveDrift`. -/
 theorem isLocLipschitzCoerciveDrift_def {d : ℕ} (A : Euc(d) → Euc(d)) :
     IsLocLipschitzCoerciveDrift A =
@@ -172,6 +180,7 @@ theorem isLocLipschitzCoerciveDrift_def {d : ℕ} (A : Euc(d) → Euc(d)) :
         ∀ x ∈ Metric.closedBall 0 R, ∀ y ∈ Metric.closedBall 0 R, ‖A x - A y‖ ≤ K * ‖x - y‖) ∧
       (∀ Rw : ℝ, 0 ≤ Rw → ∃ C : ℝ, 0 ≤ C ∧
         ∀ y w : Euc(d), ‖w‖ ≤ Rw → inner ℝ (A (y + w)) y ≤ C * (1 + ‖y‖ ^ 2))) := by rfl
+
 /-- Characterization of `ProbabilityTheory.IsLocLipschitzCoerciveDrift`. -/
 @[simp, grind =] theorem isLocLipschitzCoerciveDrift_iff {d : ℕ} {A : Euc(d) → Euc(d)} :
     IsLocLipschitzCoerciveDrift A ↔
@@ -179,6 +188,7 @@ theorem isLocLipschitzCoerciveDrift_def {d : ℕ} (A : Euc(d) → Euc(d)) :
         ∀ x ∈ Metric.closedBall 0 R, ∀ y ∈ Metric.closedBall 0 R, ‖A x - A y‖ ≤ K * ‖x - y‖) ∧
       (∀ Rw : ℝ, 0 ≤ Rw → ∃ C : ℝ, 0 ≤ C ∧
         ∀ y w : Euc(d), ‖w‖ ≤ Rw → inner ℝ (A (y + w)) y ≤ C * (1 + ‖y‖ ^ 2)) := by rfl
+
 /-- Any locally Lipschitz coercive drift is continuous on `EuclideanSpace ℝ (Fin d)`. -/
 theorem IsLocLipschitzCoerciveDrift.continuous {d : ℕ} {A : Euc(d) → Euc(d)}
     (hA : IsLocLipschitzCoerciveDrift A) : Continuous A := by
@@ -266,23 +276,28 @@ theorem solvesGlobalAdditivePath_def {d : ℕ} (A : Euc(d) → Euc(d)) (w : ℝ 
     (x₀ : Euc(d)) (X : ℝ → Euc(d)) :
     SolvesGlobalAdditivePath A w x₀ X = (ContinuousOn X (Set.Ici 0) ∧
       ∀ t : ℝ, 0 ≤ t → X t = x₀ + (∫ s in (0 : ℝ)..t, A (X s)) + (w t - w 0)) := by rfl
+
 /-- Characterization of `ProbabilityTheory.SolvesGlobalAdditivePath`. -/
 @[simp, grind =] theorem solvesGlobalAdditivePath_iff {d : ℕ} {A : Euc(d) → Euc(d)}
     {w : ℝ → Euc(d)} {x₀ : Euc(d)} {X : ℝ → Euc(d)} :
     SolvesGlobalAdditivePath A w x₀ X ↔ ContinuousOn X (Set.Ici 0) ∧
       ∀ t : ℝ, 0 ≤ t → X t = x₀ + (∫ s in (0 : ℝ)..t, A (X s)) + (w t - w 0) := by rfl
+
 /-- Continuity on `[0, ∞)` of any solution to `SolvesGlobalAdditivePath`. -/
 theorem SolvesGlobalAdditivePath.continuousOn {d : ℕ} {A : Euc(d) → Euc(d)} {w : ℝ → Euc(d)}
     {x₀ : Euc(d)} {X : ℝ → Euc(d)} (hX : SolvesGlobalAdditivePath A w x₀ X) :
     ContinuousOn X (Set.Ici 0) := hX.1
+
 /-- Integral identity at any `t ≥ 0` for a solution to `SolvesGlobalAdditivePath`. -/
 theorem SolvesGlobalAdditivePath.eq_integral {d : ℕ} {A : Euc(d) → Euc(d)} {w : ℝ → Euc(d)}
     {x₀ : Euc(d)} {X : ℝ → Euc(d)} (hX : SolvesGlobalAdditivePath A w x₀ X) {t : ℝ}
     (ht : 0 ≤ t) : X t = x₀ + (∫ s in (0 : ℝ)..t, A (X s)) + (w t - w 0) := hX.2 t ht
+
 /-- Initial condition `X 0 = x₀` for any solution to `SolvesGlobalAdditivePath`. -/
 theorem SolvesGlobalAdditivePath.apply_zero {d : ℕ} {A : Euc(d) → Euc(d)} {w : ℝ → Euc(d)}
     {x₀ : Euc(d)} {X : ℝ → Euc(d)} (hX : SolvesGlobalAdditivePath A w x₀ X) : X 0 = x₀ := by
   simpa using hX.2 0 le_rfl
+
 /-- Any solution of `SolvesGlobalAdditivePath` restricts to `SolvesAdditiveIntegralEqOn T` for
 every horizon `T : ℝ`. -/
 theorem SolvesGlobalAdditivePath.solvesAdditiveIntegralEqOn {d : ℕ} {A : Euc(d) → Euc(d)}
@@ -339,6 +354,7 @@ theorem one_add_norm_sub_sq_le_of_solvesAdditiveIntegralEqOn {d : ℕ} {T Rw C :
     rw [← mul_assoc, ← Real.exp_add, show 2 * C * t + -2 * C * t = 0 by ring, Real.exp_zero,
       one_mul]
   rwa [hcancel, hZ_eq t ht, mul_comm (Real.exp (2 * C * t))] at hmul
+
 /-- **Pathwise uniqueness on `[0, T]`** for solutions to `SolvesAdditiveIntegralEqOn T A w x₀`
 under local Lipschitzness of `A` on closed balls, proved by clamping to a ball enclosing both
 trajectories and applying `eqOn_of_solvesAdditiveIntegralEqOn`. -/
@@ -370,6 +386,7 @@ theorem eqOn_of_solvesAdditiveIntegralEqOn_of_locLipschitz {d : ℕ} {T : ℝ} {
       (hsol hX₁ fun s hs ↦ (hM₁ s hs).trans ((le_max_left _ _).trans (le_max_left _ _)))
       (hsol hX₂ fun s hs ↦ (hM₂ s hs).trans ((le_max_right _ _).trans (le_max_left _ _)))
   · rw [Icc_eq_empty hT]; exact eqOn_empty _ _
+
 /-- **Global pathwise uniqueness on `[0, ∞)`** for `SolvesGlobalAdditivePath` under local
 Lipschitzness of `A` on closed balls. -/
 theorem eqOn_of_solvesGlobalAdditivePath_of_locLipschitz {d : ℕ} {A : Euc(d) → Euc(d)}
@@ -531,6 +548,7 @@ theorem continuous_coerciveAdditivePath {d : ℕ} (A : Euc(d) → Euc(d)) {w : �
     exact (exists_solvesAdditiveIntegralEqOn_nat h.1 h.2 x₀ 1).choose_spec.2.apply_zero
       (by norm_num)
   · rw [coerciveAdditivePath, dite_eq_right_of_eq_false (eq_false h)]; simp
+
 /-- For locally Lipschitz coercive `A` and continuous `w` on `[0, ∞)`, `coerciveAdditivePath A w x₀`
 solves `SolvesGlobalAdditivePath A w x₀`. -/
 theorem solvesGlobalAdditivePath_coerciveAdditivePath {d : ℕ} {A : Euc(d) → Euc(d)}
@@ -547,6 +565,7 @@ theorem solvesGlobalAdditivePath_coerciveAdditivePath {d : ℕ} {A : Euc(d) → 
   rw [coerciveAdditivePath_eq_horizon hA hw x₀ htN, hcongr]
   exact (solvesAdditiveIntegralEqOn_iff.mp
     (exists_solvesAdditiveIntegralEqOn_nat hA hw x₀ N).choose_spec.2).2 t htN
+
 /-- **Global pathwise existence and uniqueness under locally Lipschitz coercive drift**:
 for any `IsLocLipschitzCoerciveDrift A`, `w` continuous on `[0, ∞)`, and `x₀`, there exists a
 globally continuous path `X` solving `SolvesGlobalAdditivePath A w x₀ X`, and every solution `Y` of
@@ -585,6 +604,7 @@ theorem isGlobalAdditiveSDESolution_def {Ω : Type*} {mΩ : MeasurableSpace Ω} 
     IsGlobalAdditiveSDESolution ℱ A σ W X₀ X = (StronglyAdapted ℱ (fun (t : ℝ≥0) ω ↦ X (t : ℝ) ω) ∧
       (∀ ω, ContinuousOn (fun t ↦ X t ω) (Set.Ici 0)) ∧ ∀ t : ℝ, 0 ≤ t → ∀ ω,
         X t ω = X₀ ω + (∫ s in (0 : ℝ)..t, A (X s ω)) + Matrix.toEuclideanLin σ (W t ω)) := by rfl
+
 /-- Characterization of `ProbabilityTheory.IsGlobalAdditiveSDESolution`. -/
 @[simp, grind =] theorem isGlobalAdditiveSDESolution_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {d m : ℕ} {ℱ : Filtration ℝ≥0 mΩ} {A : Euc(d) → Euc(d)} {σ : Matrix (Fin d) (Fin m) ℝ}
@@ -592,6 +612,7 @@ theorem isGlobalAdditiveSDESolution_def {Ω : Type*} {mΩ : MeasurableSpace Ω} 
     IsGlobalAdditiveSDESolution ℱ A σ W X₀ X ↔ StronglyAdapted ℱ (fun (t : ℝ≥0) ω ↦ X (t : ℝ) ω) ∧
       (∀ ω, ContinuousOn (fun t ↦ X t ω) (Set.Ici 0)) ∧ ∀ t : ℝ, 0 ≤ t → ∀ ω,
         X t ω = X₀ ω + (∫ s in (0 : ℝ)..t, A (X s ω)) + Matrix.toEuclideanLin σ (W t ω) := by rfl
+
 /-- Every sample path of a global additive-noise SDE solution driven by a process with `W 0 ω = 0`
 satisfies `SolvesGlobalAdditivePath`. -/
 theorem IsGlobalAdditiveSDESolution.toSolvesGlobalAdditivePath {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -624,6 +645,7 @@ private lemma continuous_picardLipSDE {Ω : Type*} {d m : ℕ} {f : Euc(d) → E
     exact (continuous_const.add hprim).add
       ((Matrix.toEuclideanLin σ).continuous_of_finiteDimensional.comp
         ((hW_cont ω).comp NNReal.continuous_coe))
+
 private lemma stronglyAdapted_picardLipSDE {Ω : Type*} {mΩ : MeasurableSpace Ω} {d m : ℕ}
     {ℱ : Filtration ℝ≥0 mΩ} {f : Euc(d) → Euc(d)} (hf : Continuous f)
     (σ : Matrix (Fin d) (Fin m) ℝ) {W : ℝ → Ω → Euc(m)}
@@ -739,17 +761,20 @@ def coerciveAdditiveSDESolution {Ω : Type*} {d m : ℕ} (A : Euc(d) → Euc(d))
     (σ : Matrix (Fin d) (Fin m) ℝ) (W : ℝ → Ω → Euc(m)) (X₀ : Ω → Euc(d))
     (t : ℝ) (ω : Ω) : Euc(d) :=
   coerciveAdditivePath A (fun s ↦ Matrix.toEuclideanLin σ (W s ω)) (X₀ ω) t
+
 /-- Definitional unfolding of `ProbabilityTheory.coerciveAdditiveSDESolution`. -/
 theorem coerciveAdditiveSDESolution_def {Ω : Type*} {d m : ℕ} (A : Euc(d) → Euc(d))
     (σ : Matrix (Fin d) (Fin m) ℝ) (W : ℝ → Ω → Euc(m)) (X₀ : Ω → Euc(d)) :
     coerciveAdditiveSDESolution A σ W X₀ =
       fun t ω ↦ coerciveAdditivePath A (fun s ↦ Matrix.toEuclideanLin σ (W s ω)) (X₀ ω) t := by
   rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.coerciveAdditiveSDESolution`. -/
 @[simp, grind =] theorem coerciveAdditiveSDESolution_apply {Ω : Type*} {d m : ℕ}
     (A : Euc(d) → Euc(d)) (σ : Matrix (Fin d) (Fin m) ℝ) (W : ℝ → Ω → Euc(m))
     (X₀ : Ω → Euc(d)) (t : ℝ) (ω : Ω) : coerciveAdditiveSDESolution A σ W X₀ t ω =
       coerciveAdditivePath A (fun s ↦ Matrix.toEuclideanLin σ (W s ω)) (X₀ ω) t := by rfl
+
 /-- Sample-path continuity on `ℝ` of `coerciveAdditiveSDESolution A σ W X₀`. -/
 theorem continuous_coerciveAdditiveSDESolution {Ω : Type*} {d m : ℕ} (A : Euc(d) → Euc(d))
     (σ : Matrix (Fin d) (Fin m) ℝ) {W : ℝ → Ω → Euc(m)}
@@ -840,9 +865,11 @@ section GeneratorLyapunovAndWitnesses
 SDE `dV_t = A(V_t) dt + √(2 D) dW_t` acting on `V : EuclideanSpace ℝ (Fin d) → ℝ`. -/
 def addNoiseGenerator {d : ℕ} (A : Euc(d) → Euc(d)) (D : ℝ) (V : Euc(d) → ℝ) (v : Euc(d)) : ℝ :=
   inner ℝ (A v) (∇ V v) + D * Δ V v
+
 /-- Definitional unfolding of `ProbabilityTheory.addNoiseGenerator`. -/
 theorem addNoiseGenerator_def {d : ℕ} (A : Euc(d) → Euc(d)) (D : ℝ) (V : Euc(d) → ℝ)
     (v : Euc(d)) : addNoiseGenerator A D V v = inner ℝ (A v) (∇ V v) + D * Δ V v := by rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.addNoiseGenerator`. -/
 @[simp, grind =] theorem addNoiseGenerator_apply {d : ℕ} (A : Euc(d) → Euc(d)) (D : ℝ)
     (V : Euc(d) → ℝ) (v : Euc(d)) :
@@ -916,6 +943,7 @@ theorem existsUnique_solvesGlobalAdditivePath_neg_norm_sq_smul (d : ℕ) {w : �
       ∀ Y, SolvesGlobalAdditivePath (fun v ↦ -(‖v‖ ^ 2) • v) w x₀ Y → EqOn Y X (Set.Ici 0) :=
   existsUnique_solvesGlobalAdditivePath_of_isLocLipschitzCoerciveDrift
     (isLocLipschitzCoerciveDrift_neg_norm_sq_smul d) hw x₀
+
 /-- Global filtered-SDE existence and uniqueness for the coercive cubic drift `-(‖v‖ ^ 2) • v`. -/
 theorem existsUnique_isGlobalAdditiveSDESolution_neg_norm_sq_smul {Ω : Type*}
     [mΩ : MeasurableSpace Ω] {P : Measure Ω} {d m : ℕ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -928,6 +956,7 @@ theorem existsUnique_isGlobalAdditiveSDESolution_neg_norm_sq_smul {Ω : Type*}
         ∀ t : ℝ, 0 ≤ t → ∀ ω, Y t ω = X t ω :=
   existsUnique_isGlobalAdditiveSDESolution (isLocLipschitzCoerciveDrift_neg_norm_sq_smul d) σ hW
     hW_adap hX₀
+
 /-- **Non-coercive cubic blowup witness**: in any dimension `d ≥ 1` (`[NeZero d]`), the
 repulsive cubic drift `A v = (‖v‖ ^ 2) • v` with zero driving noise `w = 0` and unit initial
 state `x₀ = EuclideanSpace.single 0 1` admits no global solution on `[0, ∞)`. -/
@@ -974,6 +1003,7 @@ theorem not_exists_solvesGlobalAdditivePath_pos_norm_sq_smul {d : ℕ} [NeZero d
   have hG1_neg : G 1 < 0 :=
     neg_neg_of_pos (inv_pos.mpr (lt_of_lt_of_le zero_lt_one (hφ_ge_one 1 ⟨zero_le_one, le_rfl⟩)))
   linarith
+
 /-- Sharpness witness: in any dimension `d ≥ 1` (`[NeZero d]`), the repulsive cubic drift
 `A v = (‖v‖ ^ 2) • v` fails `IsLocLipschitzCoerciveDrift`. -/
 theorem not_isLocLipschitzCoerciveDrift_pos_norm_sq_smul {d : ℕ} [NeZero d] :

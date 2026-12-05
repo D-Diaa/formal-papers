@@ -232,10 +232,13 @@ def id [CartesianMonoidalCategory C] {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal] (X
 
 @[simp] theorem id_apex [CartesianMonoidalCategory C] {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal]
     (X : C) : (PreHom.id (F := F) X).apex = X := rfl
+
 @[simp] theorem id_l [CartesianMonoidalCategory C] {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal]
     (X : C) : (PreHom.id (F := F) X).l = 𝟙 X := rfl
+
 @[simp] theorem id_r [CartesianMonoidalCategory C] {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal]
     (X : C) : (PreHom.id (F := F) X).r = 𝟙 X := rfl
+
 @[simp] theorem id_dec [CartesianMonoidalCategory C] {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal]
     (X : C) : (PreHom.id (F := F) X).dec = emptyDec F X := rfl
 
@@ -254,12 +257,15 @@ noncomputable def comp [CartesianMonoidalCategory C] [Limits.HasPullbacks C]
 @[simp] theorem comp_apex [CartesianMonoidalCategory C] [Limits.HasPullbacks C]
     {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal] {X Y Z : C} (S₁ : PreHom F X Y) (S₂ : PreHom F Y Z) :
     (PreHom.comp S₁ S₂).apex = Limits.pullback S₁.r S₂.l := rfl
+
 @[simp] theorem comp_l [CartesianMonoidalCategory C] [Limits.HasPullbacks C]
     {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal] {X Y Z : C} (S₁ : PreHom F X Y) (S₂ : PreHom F Y Z) :
     (PreHom.comp S₁ S₂).l = Limits.pullback.fst S₁.r S₂.l ≫ S₁.l := rfl
+
 @[simp] theorem comp_r [CartesianMonoidalCategory C] [Limits.HasPullbacks C]
     {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal] {X Y Z : C} (S₁ : PreHom F X Y) (S₂ : PreHom F Y Z) :
     (PreHom.comp S₁ S₂).r = Limits.pullback.snd S₁.r S₂.l ≫ S₂.r := rfl
+
 @[simp] theorem comp_dec [CartesianMonoidalCategory C] [Limits.HasPullbacks C]
     {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal] {X Y Z : C} (S₁ : PreHom F X Y) (S₂ : PreHom F Y Z) :
     (PreHom.comp S₁ S₂).dec =
@@ -280,12 +286,15 @@ def tensor [CartesianMonoidalCategory C] {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal
 @[simp] theorem tensor_apex [CartesianMonoidalCategory C] {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal]
     {X₁ Y₁ X₂ Y₂ : C} (S₁ : PreHom F X₁ Y₁) (S₂ : PreHom F X₂ Y₂) :
     (PreHom.tensor S₁ S₂).apex = S₁.apex ⊗ S₂.apex := rfl
+
 @[simp] theorem tensor_l [CartesianMonoidalCategory C] {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal]
     {X₁ Y₁ X₂ Y₂ : C} (S₁ : PreHom F X₁ Y₁) (S₂ : PreHom F X₂ Y₂) :
     (PreHom.tensor S₁ S₂).l = S₁.l ⊗ₘ S₂.l := rfl
+
 @[simp] theorem tensor_r [CartesianMonoidalCategory C] {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal]
     {X₁ Y₁ X₂ Y₂ : C} (S₁ : PreHom F X₁ Y₁) (S₂ : PreHom F X₂ Y₂) :
     (PreHom.tensor S₁ S₂).r = S₁.r ⊗ₘ S₂.r := rfl
+
 @[simp] theorem tensor_dec [CartesianMonoidalCategory C] {F : Cᵒᵖ ⥤ Type w} [F.LaxMonoidal]
     {X₁ Y₁ X₂ Y₂ : C} (S₁ : PreHom F X₁ Y₁) (S₂ : PreHom F X₂ Y₂) :
     (PreHom.tensor S₁ S₂).dec = μ F (op S₁.apex) (op S₂.apex) (S₁.dec, S₂.dec) := rfl
@@ -946,14 +955,19 @@ theorem pureMapOp_whiskerRight' {X₁ X₂ : C} (f : X₂ ⟶ X₁) (Y : Decorat
 
 theorem associator_hom_eq (X Y Z : DecoratedSpan C F) :
     (α_ X Y Z).hom = pureMap (F := F) (α_ X.of Y.of Z.of).hom := by rfl
+
 theorem associator_inv_eq (X Y Z : DecoratedSpan C F) :
     (α_ X Y Z).inv = pureMap (F := F) (α_ X.of Y.of Z.of).inv := by rfl
+
 theorem leftUnitor_hom_eq (X : DecoratedSpan C F) :
     (λ_ X).hom = pureMap (F := F) (λ_ X.of).hom := by rfl
+
 theorem leftUnitor_inv_eq (X : DecoratedSpan C F) :
     (λ_ X).inv = pureMap (F := F) (λ_ X.of).inv := by rfl
+
 theorem rightUnitor_hom_eq (X : DecoratedSpan C F) :
     (ρ_ X).hom = pureMap (F := F) (ρ_ X.of).hom := by rfl
+
 theorem rightUnitor_inv_eq (X : DecoratedSpan C F) :
     (ρ_ X).inv = pureMap (F := F) (ρ_ X.of).inv := by rfl
 
@@ -1039,6 +1053,7 @@ def iterDiag (X : C) : (n : ℕ) → (X ⟶ HypergraphCategory.tensorPow X n)
   | n + 1 => lift (𝟙 X) (iterDiag X n)
 
 @[simp] theorem iterDiag_zero (X : C) : iterDiag X 0 = toUnit X := by rfl
+
 @[simp] theorem iterDiag_succ (X : C) (n : ℕ) :
     iterDiag X (n + 1) = lift (𝟙 X) (iterDiag X n) := by rfl
 

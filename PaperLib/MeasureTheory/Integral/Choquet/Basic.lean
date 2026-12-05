@@ -110,16 +110,20 @@ variable {Ω : Type*}
 /-- Upper tail profile `t ↦ ν {ω | t < h ω}` of a real-valued function `h` with respect to a set
 function `ν`. -/
 def choquetUpperProfile (ν : Set Ω → ℝ) (h : Ω → ℝ) (t : ℝ) : ℝ := ν {ω | t < h ω}
+
 theorem choquetUpperProfile_def (ν : Set Ω → ℝ) (h : Ω → ℝ) :
     choquetUpperProfile ν h = fun t ↦ ν {ω | t < h ω} := rfl
+
 @[simp, grind =] theorem choquetUpperProfile_apply (ν : Set Ω → ℝ) (h : Ω → ℝ) (t : ℝ) :
     choquetUpperProfile ν h t = ν {ω | t < h ω} := rfl
 
 /-- Lower tail profile `t ↦ ν {ω | t < h ω} - ν Set.univ` of a real-valued function `h` with
 respect to a set function `ν`. -/
 def choquetLowerProfile (ν : Set Ω → ℝ) (h : Ω → ℝ) (t : ℝ) : ℝ := ν {ω | t < h ω} - ν Set.univ
+
 theorem choquetLowerProfile_def (ν : Set Ω → ℝ) (h : Ω → ℝ) :
     choquetLowerProfile ν h = fun t ↦ ν {ω | t < h ω} - ν Set.univ := rfl
+
 @[simp, grind =] theorem choquetLowerProfile_apply (ν : Set Ω → ℝ) (h : Ω → ℝ) (t : ℝ) :
     choquetLowerProfile ν h t = ν {ω | t < h ω} - ν Set.univ := rfl
 end Defs
@@ -133,19 +137,24 @@ integrable on `(-∞, 0)`. -/
 def IsChoquetIntegrable (ν : Set Ω → ℝ) (h : Ω → ℝ) : Prop :=
   Measurable h ∧ IntegrableOn (choquetUpperProfile ν h) (Set.Ioi (0 : ℝ)) volume ∧
     IntegrableOn (choquetLowerProfile ν h) (Set.Iio (0 : ℝ)) volume
+
 theorem isChoquetIntegrable_def (ν : Set Ω → ℝ) (h : Ω → ℝ) :
     IsChoquetIntegrable ν h ↔ Measurable h ∧
       IntegrableOn (choquetUpperProfile ν h) (Set.Ioi (0 : ℝ)) volume ∧
       IntegrableOn (choquetLowerProfile ν h) (Set.Iio (0 : ℝ)) volume := Iff.rfl
+
 @[simp, grind =] theorem isChoquetIntegrable_iff :
     IsChoquetIntegrable ν h ↔ Measurable h ∧
       IntegrableOn (choquetUpperProfile ν h) (Set.Ioi (0 : ℝ)) volume ∧
       IntegrableOn (choquetLowerProfile ν h) (Set.Iio (0 : ℝ)) volume := Iff.rfl
+
 /-- Measurability of a Choquet integrable function. -/
 theorem IsChoquetIntegrable.measurable (hh : IsChoquetIntegrable ν h) : Measurable h := hh.1
+
 /-- Lebesgue integrability on `(0, ∞)` of the upper profile of a Choquet integrable function. -/
 theorem IsChoquetIntegrable.integrableOn_upper (hh : IsChoquetIntegrable ν h) :
     IntegrableOn (choquetUpperProfile ν h) (Set.Ioi (0 : ℝ)) volume := hh.2.1
+
 /-- Lebesgue integrability on `(-∞, 0)` of the lower profile of a Choquet integrable function. -/
 theorem IsChoquetIntegrable.integrableOn_lower (hh : IsChoquetIntegrable ν h) :
     IntegrableOn (choquetLowerProfile ν h) (Set.Iio (0 : ℝ)) volume := hh.2.2
@@ -154,10 +163,13 @@ theorem IsChoquetIntegrable.integrableOn_lower (hh : IsChoquetIntegrable ν h) :
 `E.indicator h` is Choquet integrable on `Ω`. -/
 def IsChoquetIntegrableOn (ν : Set Ω → ℝ) (h : Ω → ℝ) (E : Set Ω) : Prop :=
   IsChoquetIntegrable ν (E.indicator h)
+
 theorem isChoquetIntegrableOn_def (ν : Set Ω → ℝ) (h : Ω → ℝ) (E : Set Ω) :
     IsChoquetIntegrableOn ν h E ↔ IsChoquetIntegrable ν (E.indicator h) := Iff.rfl
+
 @[simp, grind =] theorem isChoquetIntegrableOn_iff :
     IsChoquetIntegrableOn ν h E ↔ IsChoquetIntegrable ν (E.indicator h) := Iff.rfl
+
 /-- Choquet integrability on `Set.univ` coincides with global Choquet integrability. -/
 theorem isChoquetIntegrableOn_univ_iff :
     IsChoquetIntegrableOn ν h Set.univ ↔ IsChoquetIntegrable ν h := by simp
@@ -171,27 +183,33 @@ private lemma indicator_Ioi_comp_neg (f : ℝ → ℝ) :
     (fun t : ℝ ↦ (Set.Ioi (0 : ℝ)).indicator f (-t)) =
       (Set.Iio (0 : ℝ)).indicator (fun t ↦ f (-t)) := by
   ext t; by_cases ht : t < 0 <;> simp [ht]
+
 private lemma setIntegral_Iio_comp_neg (f : ℝ → ℝ) :
     (∫ t in Set.Iio (0 : ℝ), f (-t)) = ∫ t in Set.Ioi (0 : ℝ), f t := by
   rw [← integral_indicator measurableSet_Iio, ← indicator_Ioi_comp_neg,
     integral_neg_eq_self _ volume, integral_indicator measurableSet_Ioi]
+
 private lemma setIntegral_Ioi_comp_neg (f : ℝ → ℝ) :
     (∫ t in Set.Ioi (0 : ℝ), f (-t)) = ∫ t in Set.Iio (0 : ℝ), f t := by
   simpa only [neg_neg] using (setIntegral_Iio_comp_neg fun t ↦ f (-t)).symm
+
 private lemma integrableOn_Iio_comp_neg_iff (f : ℝ → ℝ) :
     IntegrableOn (fun t ↦ f (-t)) (Set.Iio (0 : ℝ)) volume ↔
       IntegrableOn f (Set.Ioi (0 : ℝ)) volume := by
   rw [← integrable_indicator_iff measurableSet_Iio, ← indicator_Ioi_comp_neg,
     ← integrable_indicator_iff measurableSet_Ioi]
   exact ⟨fun h ↦ by simpa only [neg_neg] using h.comp_neg, fun h ↦ h.comp_neg⟩
+
 private lemma integrableOn_Ioi_comp_neg_iff (f : ℝ → ℝ) :
     IntegrableOn (fun t ↦ f (-t)) (Set.Ioi (0 : ℝ)) volume ↔
       IntegrableOn f (Set.Iio (0 : ℝ)) volume := by
   simpa only [neg_neg] using (integrableOn_Iio_comp_neg_iff fun t ↦ f (-t)).symm
+
 private lemma indicator_Ioi_sub_right (f : ℝ → ℝ) (c : ℝ) :
     (Set.Ioi (0 : ℝ)).indicator (fun t ↦ f (t - c)) =
       fun t ↦ (Set.Ioi (-c)).indicator f (t - c) := by
   ext t; by_cases ht : 0 < t <;> simp [ht, neg_lt_sub_iff_lt_add]
+
 private lemma indicator_Iio_sub_right (f : ℝ → ℝ) (c : ℝ) :
     (Set.Iio (0 : ℝ)).indicator (fun t ↦ f (t - c)) =
       fun t ↦ (Set.Iio (-c)).indicator f (t - c) := by
@@ -200,6 +218,7 @@ private lemma indicator_Iio_sub_right (f : ℝ → ℝ) (c : ℝ) :
     rw [indicator_of_mem ht, indicator_of_mem ht']
   · have ht' : t - c ∉ Set.Iio (-c) := by simp only [mem_Iio]; linarith
     rw [indicator_of_notMem ht, indicator_of_notMem ht']
+
 private lemma integrableOn_Ioi_sub_right_iff (f : ℝ → ℝ) (c : ℝ) :
     IntegrableOn (fun t ↦ f (t - c)) (Set.Ioi (0 : ℝ)) volume ↔
       IntegrableOn f (Set.Ioi (-c)) volume := by
@@ -207,6 +226,7 @@ private lemma integrableOn_Ioi_sub_right_iff (f : ℝ → ℝ) (c : ℝ) :
     ← integrable_indicator_iff measurableSet_Ioi]
   exact ⟨fun h ↦ by simpa only [add_sub_cancel_right] using h.comp_add_right c,
     fun h ↦ h.comp_sub_right c⟩
+
 private lemma integrableOn_Iio_sub_right_iff (f : ℝ → ℝ) (c : ℝ) :
     IntegrableOn (fun t ↦ f (t - c)) (Set.Iio (0 : ℝ)) volume ↔
       IntegrableOn f (Set.Iio (-c)) volume := by
@@ -214,10 +234,12 @@ private lemma integrableOn_Iio_sub_right_iff (f : ℝ → ℝ) (c : ℝ) :
     ← integrable_indicator_iff measurableSet_Iio]
   exact ⟨fun h ↦ by simpa only [add_sub_cancel_right] using h.comp_add_right c,
     fun h ↦ h.comp_sub_right c⟩
+
 private lemma setIntegral_Ioi_sub_right (f : ℝ → ℝ) (c : ℝ) :
     (∫ t in Set.Ioi (0 : ℝ), f (t - c)) = ∫ s in Set.Ioi (-c), f s := by
   rw [← integral_indicator measurableSet_Ioi, indicator_Ioi_sub_right,
     integral_sub_right_eq_self _ c, integral_indicator measurableSet_Ioi]
+
 private lemma setIntegral_Iio_sub_right (f : ℝ → ℝ) (c : ℝ) :
     (∫ t in Set.Iio (0 : ℝ), f (t - c)) = ∫ s in Set.Iio (-c), f s := by
   rw [← integral_indicator measurableSet_Iio, indicator_Iio_sub_right,
@@ -230,11 +252,13 @@ private lemma choquetLowerProfile_eq_zero_of_nonneg (hh : ∀ ω, 0 ≤ h ω) {t
     choquetLowerProfile ν h t = 0 := by
   have huniv : {ω | t < h ω} = Set.univ := eq_univ_of_forall fun ω ↦ ht.trans_le (hh ω)
   simp [huniv]
+
 private lemma choquetUpperProfile_eq_zero_of_nonpos (h0 : ν ∅ = 0) (hh : ∀ ω, h ω ≤ 0) {t : ℝ}
     (ht : 0 < t) : choquetUpperProfile ν h t = 0 := by
   have hempty : {ω | t < h ω} = ∅ :=
     eq_empty_of_forall_notMem fun ω hω ↦ (ht.trans hω).not_ge (hh ω)
   simp [hempty, h0]
+
 private lemma choquetUpperProfile_indicator_const_of_nonneg (h0 : ν ∅ = 0) {c t : ℝ} (ht : 0 < t) :
     choquetUpperProfile ν (E.indicator fun _ ↦ c) t = (Set.Ioo 0 c).indicator (fun _ ↦ ν E) t := by
   by_cases htc : t < c
@@ -245,6 +269,7 @@ private lemma choquetUpperProfile_indicator_const_of_nonneg (h0 : ν ∅ = 0) {c
     have hempty : {ω | t < E.indicator (fun _ ↦ c) ω} = ∅ := by
       ext ω; by_cases hω : ω ∈ E <;> simp [hω, ht.not_gt, htc]
     rw [indicator_of_notMem hnot, choquetUpperProfile_apply, hempty, h0]
+
 private lemma choquetLowerProfile_indicator_const_of_nonpos {c t : ℝ} (ht : t < 0) :
     choquetLowerProfile ν (E.indicator fun _ ↦ c) t =
       (Set.Ico c 0).indicator (fun _ ↦ -SetCapacity.conjugate ν E) t := by
@@ -257,22 +282,27 @@ private lemma choquetLowerProfile_indicator_const_of_nonpos {c t : ℝ} (ht : t 
     have huniv : {ω | t < E.indicator (fun _ ↦ c) ω} = Set.univ := by
       ext ω; by_cases hω : ω ∈ E <;> simp [hω, ht, lt_of_not_ge hct]
     simp [indicator_of_notMem hnot, huniv]
+
 private lemma choquetUpperProfile_smul_of_pos {c : ℝ} (hc : 0 < c) (ν : Set Ω → ℝ) (h : Ω → ℝ) :
     choquetUpperProfile ν (c • h) = fun t ↦ choquetUpperProfile ν h (c⁻¹ * t) := by
   ext t; simp only [choquetUpperProfile_apply, Pi.smul_apply, smul_eq_mul]
   congr 1; ext ω; simp only [Set.mem_ofPred_eq, inv_mul_lt_iff₀ hc]
+
 private lemma choquetLowerProfile_smul_of_pos {c : ℝ} (hc : 0 < c) (ν : Set Ω → ℝ) (h : Ω → ℝ) :
     choquetLowerProfile ν (c • h) = fun t ↦ choquetLowerProfile ν h (c⁻¹ * t) := by
   ext t; simp only [choquetLowerProfile_apply, Pi.smul_apply, smul_eq_mul]
   congr 2; ext ω; simp only [Set.mem_ofPred_eq, inv_mul_lt_iff₀ hc]
+
 private lemma min_zero_eq_neg_max_neg (h : Ω → ℝ) :
     (fun ω ↦ min (h ω) 0) = -fun ω ↦ max (-h ω) 0 := by
   ext ω; simp only [Pi.neg_apply, ← min_neg_neg, neg_neg, neg_zero]
+
 private lemma eq_max_zero_sub_max_neg_zero (h : Ω → ℝ) :
     h = fun ω ↦ max (h ω) 0 - max (-h ω) 0 := by
   ext ω; rcases le_total 0 (h ω) with h0 | h0
   · rw [max_eq_left h0, max_eq_right (neg_nonpos.mpr h0), sub_zero]
   · rw [max_eq_right h0, max_eq_left (neg_nonneg.mpr h0), zero_sub, neg_neg]
+
 private lemma diff_indicator_union_subset {Z : Set Ω} :
     {ω | (E ∪ Z).indicator h ω ≠ E.indicator h ω} ⊆ Z := fun ω hω ↦ by
   by_contra hnot; apply hω
@@ -359,14 +389,17 @@ theorem antitone_choquetUpperProfile (hν : SetCapacity.IsMonotone ν) (hh : Mea
     Antitone (choquetUpperProfile ν h) := fun _ _ hst ↦
   hν.mono (measurableSet_lt measurable_const hh) (measurableSet_lt measurable_const hh)
     fun _ hω ↦ hst.trans_lt hω
+
 /-- For a monotone capacity `ν` and measurable `h`, `choquetLowerProfile ν h` is antitone. -/
 theorem antitone_choquetLowerProfile (hν : SetCapacity.IsMonotone ν) (hh : Measurable h) :
     Antitone (choquetLowerProfile ν h) := fun _ _ hst ↦
   sub_le_sub_right (antitone_choquetUpperProfile hν hh hst) _
+
 /-- For a monotone capacity `ν` and measurable `h`, `choquetUpperProfile ν h` is Borel
 measurable. -/
 theorem measurable_choquetUpperProfile (hν : SetCapacity.IsMonotone ν) (hh : Measurable h) :
     Measurable (choquetUpperProfile ν h) := (antitone_choquetUpperProfile hν hh).measurable
+
 /-- For a monotone capacity `ν` and measurable `h`, `choquetLowerProfile ν h` is Borel
 measurable. -/
 theorem measurable_choquetLowerProfile (hν : SetCapacity.IsMonotone ν) (hh : Measurable h) :
@@ -375,14 +408,17 @@ theorem measurable_choquetLowerProfile (hν : SetCapacity.IsMonotone ν) (hh : M
 /-- Nonnegativity of `choquetUpperProfile ν h` for a monotone capacity `ν` and measurable `h`. -/
 theorem choquetUpperProfile_nonneg (hν : SetCapacity.IsMonotone ν) (hh : Measurable h) (t : ℝ) :
     0 ≤ choquetUpperProfile ν h t := hν.nonneg (measurableSet_lt measurable_const hh)
+
 /-- Upper bound `choquetUpperProfile ν h t ≤ ν Set.univ` for a monotone capacity `ν` and measurable
 `h`. -/
 theorem choquetUpperProfile_le_univ (hν : SetCapacity.IsMonotone ν) (hh : Measurable h) (t : ℝ) :
     choquetUpperProfile ν h t ≤ ν Set.univ :=
   hν.mono (measurableSet_lt measurable_const hh) MeasurableSet.univ (subset_univ _)
+
 /-- Nonpositivity of `choquetLowerProfile ν h` for a monotone capacity `ν` and measurable `h`. -/
 theorem choquetLowerProfile_nonpos (hν : SetCapacity.IsMonotone ν) (hh : Measurable h) (t : ℝ) :
     choquetLowerProfile ν h t ≤ 0 := sub_nonpos.mpr (choquetUpperProfile_le_univ hν hh t)
+
 /-- Lower bound `-ν Set.univ ≤ choquetLowerProfile ν h t` for a monotone capacity `ν` and measurable
 `h`. -/
 theorem neg_univ_le_choquetLowerProfile (hν : SetCapacity.IsMonotone ν) (hh : Measurable h)
@@ -414,6 +450,7 @@ theorem isChoquetIntegrable_iff_of_nonneg (hh : ∀ ω, 0 ≤ h ω) :
     integrableOn_zero.congr_fun
       (fun _ ht ↦ (choquetLowerProfile_eq_zero_of_nonneg hh ht).symm) measurableSet_Iio
   rw [isChoquetIntegrable_iff]; exact and_congr_right fun _ ↦ and_iff_left hlow
+
 /-- Nonnegativity of the Choquet integral of a nonnegative measurable function with respect to a
 monotone capacity. -/
 theorem SetCapacity.IsMonotone.choquetIntegral_nonneg (hν : SetCapacity.IsMonotone ν)
@@ -427,6 +464,7 @@ theorem choquetIntegral_of_nonpos (hν : SetCapacity.IsMonotone ν) (hh_meas : M
     choquetIntegral ν h = ∫ t in Set.Iio (0 : ℝ), choquetLowerProfile ν h t := by
   rw [choquetIntegral_eq_add_profiles hν hh_meas, setIntegral_congr_fun measurableSet_Ioi
     fun t ht ↦ choquetUpperProfile_eq_zero_of_nonpos hν.empty hh ht]; simp
+
 /-- Characterization of Choquet integrability for a nonpositive function `h` and a capacity `ν`. -/
 theorem isChoquetIntegrable_iff_of_nonpos (hν : SetCapacity.IsCapacity ν) (hh : ∀ ω, h ω ≤ 0) :
     IsChoquetIntegrable ν h ↔
@@ -435,6 +473,7 @@ theorem isChoquetIntegrable_iff_of_nonpos (hν : SetCapacity.IsCapacity ν) (hh 
     integrableOn_zero.congr_fun
       (fun _ ht ↦ (choquetUpperProfile_eq_zero_of_nonpos hν.empty hh ht).symm) measurableSet_Ioi
   rw [isChoquetIntegrable_iff]; exact and_congr_right fun _ ↦ and_iff_right hup
+
 /-- Nonpositivity of the Choquet integral of a nonpositive measurable function with respect to a
 monotone capacity. -/
 theorem choquetIntegral_nonpos (hν : SetCapacity.IsMonotone ν) (hh_meas : Measurable h)
@@ -449,10 +488,12 @@ theorem isChoquetIntegrable_zero (hν : SetCapacity.IsCapacity ν) : IsChoquetIn
   exact ⟨measurable_const, integrableOn_zero.congr_fun
     (fun _ ht ↦ (choquetUpperProfile_eq_zero_of_nonpos hν.empty (fun _ ↦ le_rfl) ht).symm)
     measurableSet_Ioi⟩
+
 /-- Choquet integrability of any function on `∅` with respect to a capacity. -/
 theorem isChoquetIntegrableOn_empty (hν : SetCapacity.IsCapacity ν) :
     IsChoquetIntegrableOn ν h ∅ := by
   rw [isChoquetIntegrableOn_iff, indicator_empty]; exact isChoquetIntegrable_zero hν
+
 /-- The Choquet integral of the zero function vanishes with respect to any capacity. -/
 theorem SetCapacity.IsCapacity.choquetIntegral_zero (hν : SetCapacity.IsCapacity ν) :
     choquetIntegral ν 0 = 0 := by
@@ -548,6 +589,7 @@ theorem choquetIntegral_indicator_one (hν : SetCapacity.IsMonotone ν) :
 theorem isChoquetIntegrable_const (hν : SetCapacity.IsMonotone ν) (c : ℝ) :
     IsChoquetIntegrable ν (fun _ ↦ c) := by
   simpa only [indicator_univ] using isChoquetIntegrable_indicator_const hν MeasurableSet.univ c
+
 /-- Choquet integral of a constant function `fun _ ↦ c` equals `c * ν Set.univ`. -/
 theorem SetCapacity.IsMonotone.choquetIntegral_const (hν : SetCapacity.IsMonotone ν) (c : ℝ) :
     choquetIntegral ν (fun _ ↦ c) = c * ν Set.univ :=
@@ -667,6 +709,7 @@ private lemma level_lt_neg_ae_eq_level_le_neg (hν : SetCapacity.IsMonotone ν) 
       (measurableSet_lt hh measurable_const) fun _ hω ↦ hω.trans_lt (neg_lt_neg hst))
     (fun _ _ hst ↦ hν.mono (measurableSet_lt hh measurable_const)
       (measurableSet_le hh measurable_const) fun _ hω ↦ (hω.trans (neg_lt_neg hst)).le)
+
 private lemma choquetUpperProfile_neg_ae_eq (hν : SetCapacity.IsMonotone ν) (hh : Measurable h) :
     choquetUpperProfile ν (-h) =ᵐ[volume]
       fun t ↦ -choquetLowerProfile (SetCapacity.conjugate ν) h (-t) := by
@@ -675,6 +718,7 @@ private lemma choquetUpperProfile_neg_ae_eq (hν : SetCapacity.IsMonotone ν) (h
   have hcompl : {ω | -t < h ω}ᶜ = {ω | h ω ≤ -t} := by ext ω; simp
   rw [choquetUpperProfile_apply, hlt, ht, choquetLowerProfile_apply,
     SetCapacity.conjugate_univ_of_empty hν.empty, SetCapacity.conjugate_apply, hcompl]; ring
+
 private lemma choquetLowerProfile_neg_ae_eq (hν : SetCapacity.IsMonotone ν) (hh : Measurable h) :
     choquetLowerProfile ν (-h) =ᵐ[volume]
       fun t ↦ -choquetUpperProfile (SetCapacity.conjugate ν) h (-t) := by
@@ -774,6 +818,7 @@ theorem IsChoquetIntegrable.add_const (hh : IsChoquetIntegrable ν h)
       (add_const_nonneg_aux hν.conjugate hconj (neg_nonneg.mpr hc)).1
     have heq : -(fun ω ↦ (-h) ω + -c) = fun ω ↦ h ω + c := by ext ω; simp; ring
     rwa [heq] at hshift
+
 /-- Constant translation identity for the Choquet integral of a Choquet integrable function. -/
 theorem IsChoquetIntegrable.choquetIntegral_add_const (hh : IsChoquetIntegrable ν h)
     (hν : SetCapacity.IsMonotone ν) (c : ℝ) :
@@ -783,10 +828,12 @@ theorem IsChoquetIntegrable.choquetIntegral_add_const (hh : IsChoquetIntegrable 
   · have hback := (add_const_nonneg_aux hν (hh.add_const hν c) (neg_nonneg.mpr hc)).2
     have heq : (fun ω ↦ h ω + c + -c) = h := by ext ω; ring
     rw [heq] at hback; linarith
+
 /-- Choquet integrability is preserved under subtracting any real constant when `ν` is monotone. -/
 theorem IsChoquetIntegrable.sub_const (hh : IsChoquetIntegrable ν h)
     (hν : SetCapacity.IsMonotone ν) (c : ℝ) : IsChoquetIntegrable ν (fun ω ↦ h ω - c) := by
   simpa only [sub_eq_add_neg] using hh.add_const hν (-c)
+
 /-- Constant subtraction identity for the Choquet integral of a Choquet integrable function. -/
 theorem choquetIntegral_sub_const (hν : SetCapacity.IsMonotone ν) (hh : IsChoquetIntegrable ν h)
     (c : ℝ) : choquetIntegral ν (fun ω ↦ h ω - c) = choquetIntegral ν h - c * ν Set.univ := by
@@ -799,6 +846,7 @@ theorem IsChoquetIntegrable.max_zero (hh : IsChoquetIntegrable ν h) :
   refine ⟨hh.measurable.max measurable_const, hh.integrableOn_upper.congr_fun (fun t ht ↦ ?_)
     measurableSet_Ioi⟩
   simp only [choquetUpperProfile_apply]; congr 1; ext ω; simp [lt_max_iff, ht.not_gt]
+
 /-- Negative part `fun ω ↦ min (h ω) 0` of a Choquet integrable function is Choquet integrable. -/
 theorem IsChoquetIntegrable.min_zero (hh : IsChoquetIntegrable ν h)
     (hν : SetCapacity.IsCapacity ν) : IsChoquetIntegrable ν (fun ω ↦ min (h ω) 0) := by
@@ -807,6 +855,7 @@ theorem IsChoquetIntegrable.min_zero (hh : IsChoquetIntegrable ν h)
     measurableSet_Iio⟩
   rw [mem_Iio] at ht; simp only [choquetLowerProfile_apply]
   congr 2; ext ω; simp [lt_min_iff, ht]
+
 /-- Choquet integral of `fun ω ↦ min (h ω) 0` equals the lower tail integral of `h`. -/
 theorem choquetIntegral_min_zero (hν : SetCapacity.IsMonotone ν) (hh_meas : Measurable h) :
     choquetIntegral ν (fun ω ↦ min (h ω) 0) =
@@ -815,6 +864,7 @@ theorem choquetIntegral_min_zero (hν : SetCapacity.IsMonotone ν) (hh_meas : Me
   refine setIntegral_congr_fun measurableSet_Iio fun t ht ↦ ?_
   rw [mem_Iio] at ht; simp only [choquetLowerProfile_apply]
   congr 2; ext ω; simp [lt_min_iff, ht]
+
 /-- Decomposition of `choquetIntegral ν h` into its positive and negative parts `max (h ω) 0` and
 `min (h ω) 0`. -/
 theorem choquetIntegral_eq_add_max_zero_min_zero (hν : SetCapacity.IsCapacity ν) (h : Ω → ℝ) :
@@ -858,6 +908,7 @@ theorem choquetUpperProfile_congr_of_isNull (hna : SetCapacity.IsNullAdditive ν
     (measurableSet_lt measurable_const hh₂) hZ fun ω hω ↦ by
       have heq : h₁ ω = h₂ ω := not_not.mp fun hne ↦ hω (hsub hne)
       simp [heq]
+
 /-- Under null-additivity of `ν`, two measurable functions agreeing outside a hereditarily `ν`-null
 set have identical lower profiles. -/
 theorem choquetLowerProfile_congr_of_isNull (hna : SetCapacity.IsNullAdditive ν)
@@ -865,6 +916,7 @@ theorem choquetLowerProfile_congr_of_isNull (hna : SetCapacity.IsNullAdditive ν
     (hsub : {ω | h₁ ω ≠ h₂ ω} ⊆ Z) : choquetLowerProfile ν h₁ = choquetLowerProfile ν h₂ := by
   ext t; have hup := congrFun (choquetUpperProfile_congr_of_isNull hna hh₁ hh₂ hZ hsub) t
   simp only [choquetUpperProfile_apply, choquetLowerProfile_apply] at hup ⊢; rw [hup]
+
 /-- Under null-additivity of `ν`, Choquet integrability is invariant under modifying a measurable
 function on a hereditarily `ν`-null set. -/
 theorem isChoquetIntegrable_congr_of_isNull (hna : SetCapacity.IsNullAdditive ν)
@@ -873,6 +925,7 @@ theorem isChoquetIntegrable_congr_of_isNull (hna : SetCapacity.IsNullAdditive ν
   simp only [isChoquetIntegrable_iff, hh₁, hh₂, true_and,
     choquetUpperProfile_congr_of_isNull hna hh₁ hh₂ hZ hsub,
     choquetLowerProfile_congr_of_isNull hna hh₁ hh₂ hZ hsub]
+
 /-- Under null-additivity of `ν`, the Choquet integral is invariant under modifying a measurable
 function on a hereditarily `ν`-null set. -/
 theorem choquetIntegral_congr_of_isNull (hna : SetCapacity.IsNullAdditive ν)
@@ -894,6 +947,7 @@ theorem isChoquetIntegrableOn_of_isNull (hν : SetCapacity.IsCapacity ν)
     (hh.indicator hE.measurableSet) measurable_const hE
     (fun ω hω ↦ by by_contra hnot; exact hω (indicator_of_notMem hnot h))]
   exact isChoquetIntegrable_zero hν
+
 /-- On a hereditarily `ν`-null set `E` of a null-additive capacity, the Choquet integral of
 `E.indicator h` vanishes for every measurable `h`. -/
 theorem choquetIntegral_indicator_of_isNull (hν : SetCapacity.IsCapacity ν)
@@ -902,6 +956,7 @@ theorem choquetIntegral_indicator_of_isNull (hν : SetCapacity.IsCapacity ν)
   rw [choquetIntegral_congr_of_isNull (h₂ := 0) hna (hh.indicator hE.measurableSet)
     measurable_const hE (fun ω hω ↦ by by_contra hnot; exact hω (indicator_of_notMem hnot h)),
     hν.choquetIntegral_zero]
+
 /-- Adjoining a hereditarily `ν`-null set `Z` to a measurable set `E` preserves Choquet
 integrability on `E` when `ν` is null-additive. -/
 theorem isChoquetIntegrableOn_union_iff_of_isNull (hna : SetCapacity.IsNullAdditive ν)
@@ -909,6 +964,7 @@ theorem isChoquetIntegrableOn_union_iff_of_isNull (hna : SetCapacity.IsNullAddit
     IsChoquetIntegrableOn ν h (E ∪ Z) ↔ IsChoquetIntegrableOn ν h E :=
   isChoquetIntegrable_congr_of_isNull hna (hh.indicator (hE.union hZ.measurableSet))
     (hh.indicator hE) hZ diff_indicator_union_subset
+
 /-- Adjoining a hereditarily `ν`-null set `Z` to a measurable set `E` leaves the Choquet integral of
 the indicator unchanged when `ν` is null-additive. -/
 theorem choquetIntegral_indicator_union_of_isNull (hna : SetCapacity.IsNullAdditive ν)
@@ -931,6 +987,7 @@ theorem choquetUpperProfile_outerExtension (hν : SetCapacity.IsMonotone ν) (hh
     choquetUpperProfile (SetCapacity.outerExtension ν) h = choquetUpperProfile ν h := by
   ext t; exact SetCapacity.outerExtension_eq_of_measurableSet hν
     (measurableSet_lt measurable_const hh)
+
 /-- For a monotone capacity `ν` and measurable `h`, the lower profile with respect to
 `SetCapacity.outerExtension ν` agrees with `choquetLowerProfile ν h`. -/
 theorem choquetLowerProfile_outerExtension (hν : SetCapacity.IsMonotone ν) (hh : Measurable h) :
@@ -938,6 +995,7 @@ theorem choquetLowerProfile_outerExtension (hν : SetCapacity.IsMonotone ν) (hh
   ext t; simp only [choquetLowerProfile_apply,
     SetCapacity.outerExtension_eq_of_measurableSet hν (measurableSet_lt measurable_const hh),
     SetCapacity.outerExtension_univ hν]
+
 /-- Choquet integrability with respect to `SetCapacity.outerExtension ν` coincides with Choquet
 integrability with respect to `ν` when `ν` is monotone. -/
 theorem isChoquetIntegrable_outerExtension_iff (hν : SetCapacity.IsMonotone ν) :
@@ -946,6 +1004,7 @@ theorem isChoquetIntegrable_outerExtension_iff (hν : SetCapacity.IsMonotone ν)
   · simp only [isChoquetIntegrable_iff, hh, true_and,
       choquetUpperProfile_outerExtension hν hh, choquetLowerProfile_outerExtension hν hh]
   · simp [isChoquetIntegrable_iff, hh]
+
 /-- For a monotone capacity `ν` and measurable `h`, the Choquet integral with respect to
 `SetCapacity.outerExtension ν` equals `choquetIntegral ν h`. -/
 theorem choquetIntegral_outerExtension_eq (hν : SetCapacity.IsMonotone ν) (hh : Measurable h) :
@@ -979,10 +1038,12 @@ private lemma conjugate_measureReal_eq_of_measurableSet (μ : Measure Ω) [IsFin
   have hunion : μ.real (A ∪ Aᶜ) = μ.real A + μ.real Aᶜ :=
     measureReal_union disjoint_compl_right hA.compl
   rw [union_compl_self] at hunion; rw [SetCapacity.conjugate_apply, hunion]; ring
+
 private lemma choquetUpperProfile_conjugate_measureReal (μ : Measure Ω) [IsFiniteMeasure μ]
     {g : Ω → ℝ} (hg : Measurable g) :
     choquetUpperProfile (SetCapacity.conjugate μ.real) g = choquetUpperProfile μ.real g := by
   ext t; exact conjugate_measureReal_eq_of_measurableSet μ (measurableSet_lt measurable_const hg)
+
 private lemma choquetLowerProfile_conjugate_measureReal (μ : Measure Ω) [IsFiniteMeasure μ]
     {g : Ω → ℝ} (hg : Measurable g) :
     choquetLowerProfile (SetCapacity.conjugate μ.real) g = choquetLowerProfile μ.real g := by
@@ -1072,10 +1133,13 @@ variable {Ω : Type*}
 /-- Restriction of a set function `ν : Set Ω → ℝ` to a subset `E : Set Ω`, sending `A : Set E` to
 `ν ((↑) '' A)`. -/
 def restrict (ν : Set Ω → ℝ) (E : Set Ω) (A : Set E) : ℝ := ν ((↑) '' A)
+
 theorem restrict_def (ν : Set Ω → ℝ) (E : Set Ω) :
     restrict ν E = fun A : Set E ↦ ν ((↑) '' A) := rfl
+
 @[simp, grind =] theorem restrict_apply (ν : Set Ω → ℝ) (E : Set Ω) (A : Set E) :
     restrict ν E A = ν ((↑) '' A) := rfl
+
 /-- Restricting a monotone capacity `ν` to a measurable set `E` yields a monotone capacity on the
 subtype `E`. -/
 theorem IsMonotone.restrict [MeasurableSpace Ω] {ν : Set Ω → ℝ} {E : Set Ω} (hν : IsMonotone ν)
@@ -1097,6 +1161,7 @@ theorem choquetIntegral_indicator_neg_one_unanimityBoolCapacity :
     have ht : true ∈ ({true} : Set Bool)ᶜ := h ▸ mem_univ true; simp at ht
   rw [SetCapacity.conjugate_apply, SetCapacity.unanimityBoolCapacity_univ,
     SetCapacity.unanimityBoolCapacity_of_ne_univ hcompl_ne]; norm_num
+
 /-- On the subtype `({true} : Set Bool)` equipped with
 `SetCapacity.restrict SetCapacity.unanimityBoolCapacity {true}`, the Choquet integral of the
 constant `-1` function equals `0`. -/
@@ -1108,6 +1173,7 @@ theorem choquetIntegral_restrict_neg_one_unanimityBoolCapacity :
   rw [(SetCapacity.isMonotone_unanimityBoolCapacity.restrict trivial).choquetIntegral_const (-1),
     SetCapacity.restrict_apply, Subtype.coe_image_univ,
     SetCapacity.unanimityBoolCapacity_of_ne_univ ht_ne, mul_zero]
+
 /-- Concrete witness on `Bool` showing that integrating `E.indicator h` with respect to `ν` does
 not generally agree with integrating `x ↦ h x` on `E` with respect to `SetCapacity.restrict ν E`. -/
 theorem choquetIntegral_indicator_ne_restrict_unanimityBoolCapacity :

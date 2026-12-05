@@ -79,6 +79,7 @@ namespace Graph
   left_mem_of_isLink _ _ _ _ := Set.mem_univ _
 
 @[simp] lemma cycleGraph_vertexSet (n : ℕ) (hn : 2 ≤ n) : V(cycleGraph n hn) = Set.univ := rfl
+
 @[simp] lemma cycleGraph_edgeSet (n : ℕ) (hn : 2 ≤ n) : E(cycleGraph n hn) = Set.univ := rfl
 
 lemma cycleGraph_isLink {n : ℕ} (hn : 2 ≤ n) (e u v : Fin n) :

@@ -47,12 +47,16 @@ section PlaneChainRuleAndWitnesses
 
 /-- Multi-index `![1, 0]` (`∂_y`) in `MultiIndex 2 2`. -/
 @[expose] def multiIndex2Y : MultiIndex 2 2 := ⟨![1, 0], by decide⟩
+
 /-- Multi-index `![0, 1]` (`∂_z`) in `MultiIndex 2 2`. -/
 @[expose] def multiIndex2Z : MultiIndex 2 2 := ⟨![0, 1], by decide⟩
+
 /-- Multi-index `![2, 0]` (`∂_{yy}`) in `MultiIndex 2 2`. -/
 @[expose] def multiIndex2YY : MultiIndex 2 2 := ⟨![2, 0], by decide⟩
+
 /-- Multi-index `![1, 1]` (`∂_{yz}`) in `MultiIndex 2 2`. -/
 @[expose] def multiIndex2YZ : MultiIndex 2 2 := ⟨![1, 1], by decide⟩
+
 /-- Multi-index `![0, 2]` (`∂_{zz}`) in `MultiIndex 2 2`. -/
 @[expose] def multiIndex2ZZ : MultiIndex 2 2 := ⟨![0, 2], by decide⟩
 
@@ -80,15 +84,19 @@ private theorem sum_multiIndex_two_two {V : Type*} [AddCommMonoid V] (F : MultiI
 /-- First partial derivative `∂_y g(x)` along `Pi.single 0 1` on `Fin 2 → ℝ`. -/
 @[expose] noncomputable def planePartialY (g : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) : ℝ :=
   fderiv ℝ g x (Pi.single 0 1)
+
 /-- First partial derivative `∂_z g(x)` along `Pi.single 1 1` on `Fin 2 → ℝ`. -/
 @[expose] noncomputable def planePartialZ (g : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) : ℝ :=
   fderiv ℝ g x (Pi.single 1 1)
+
 /-- Second partial derivative `∂_{yy} g(x)` on `Fin 2 → ℝ`. -/
 @[expose] noncomputable def planePartialYY (g : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) : ℝ :=
   fderiv ℝ (planePartialY g) x (Pi.single 0 1)
+
 /-- Mixed second partial derivative `∂_{yz} g(x) = ∂_y (∂_z g)(x)` on `Fin 2 → ℝ`. -/
 @[expose] noncomputable def planePartialYZ (g : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) : ℝ :=
   fderiv ℝ (planePartialZ g) x (Pi.single 0 1)
+
 /-- Second partial derivative `∂_{zz} g(x)` on `Fin 2 → ℝ`. -/
 @[expose] noncomputable def planePartialZZ (g : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) : ℝ :=
   fderiv ℝ (planePartialZ g) x (Pi.single 1 1)
@@ -102,15 +110,19 @@ private theorem sum_multiIndex_two_two {V : Type*} [AddCommMonoid V] (F : MultiI
 /-- Basis vector `e_y(x) ∈ T_x^{(2)} (Fin 2 → ℝ)`. -/
 noncomputable abbrev planeBasisY (x : Fin 2 → ℝ) : HigherTangentSpace 𝓘(ℝ, Fin 2 → ℝ) 2 x :=
   planeBasisVec x multiIndex2Y
+
 /-- Basis vector `e_z(x) ∈ T_x^{(2)} (Fin 2 → ℝ)`. -/
 noncomputable abbrev planeBasisZ (x : Fin 2 → ℝ) : HigherTangentSpace 𝓘(ℝ, Fin 2 → ℝ) 2 x :=
   planeBasisVec x multiIndex2Z
+
 /-- Basis vector `e_{yy}(x) ∈ T_x^{(2)} (Fin 2 → ℝ)`. -/
 noncomputable abbrev planeBasisYY (x : Fin 2 → ℝ) : HigherTangentSpace 𝓘(ℝ, Fin 2 → ℝ) 2 x :=
   planeBasisVec x multiIndex2YY
+
 /-- Basis vector `e_{yz}(x) ∈ T_x^{(2)} (Fin 2 → ℝ)`. -/
 noncomputable abbrev planeBasisYZ (x : Fin 2 → ℝ) : HigherTangentSpace 𝓘(ℝ, Fin 2 → ℝ) 2 x :=
   planeBasisVec x multiIndex2YZ
+
 /-- Basis vector `e_{zz}(x) ∈ T_x^{(2)} (Fin 2 → ℝ)`. -/
 noncomputable abbrev planeBasisZZ (x : Fin 2 → ℝ) : HigherTangentSpace 𝓘(ℝ, Fin 2 → ℝ) 2 x :=
   planeBasisVec x multiIndex2ZZ

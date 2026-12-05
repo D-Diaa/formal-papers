@@ -80,11 +80,13 @@ $x \in \Omega$. -/
 def IsLocalOneSidedQLipschitzOn (Q : Matrix n n ℝ) (Ω : Set (n → ℝ)) (F : (n → ℝ) → (n → ℝ))
     (y : n → ℝ) : Prop :=
   ∃ M : ℝ, ∀ x ∈ Ω, qInner Q (x - y) (F x - F y) ≤ M * qNormSq Q (x - y)
+
 /-- Unfolded definition of `Matrix.IsLocalOneSidedQLipschitzOn`. -/
 theorem isLocalOneSidedQLipschitzOn_def (Q : Matrix n n ℝ) (Ω : Set (n → ℝ))
     (F : (n → ℝ) → (n → ℝ)) (y : n → ℝ) :
     IsLocalOneSidedQLipschitzOn Q Ω F y =
       (∃ M : ℝ, ∀ x ∈ Ω, qInner Q (x - y) (F x - F y) ≤ M * qNormSq Q (x - y)) := by rfl
+
 @[simp, grind =] theorem isLocalOneSidedQLipschitzOn_iff {Q : Matrix n n ℝ} {Ω : Set (n → ℝ)}
     {F : (n → ℝ) → (n → ℝ)} {y : n → ℝ} :
     IsLocalOneSidedQLipschitzOn Q Ω F y ↔
@@ -94,9 +96,11 @@ theorem isLocalOneSidedQLipschitzOn_def (Q : Matrix n n ℝ) (Ω : Set (n → �
 `IsLocalOneSidedQLipschitzOn Q Set.univ F y`. -/
 def IsLocalOneSidedQLipschitz (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ)) (y : n → ℝ) : Prop :=
   IsLocalOneSidedQLipschitzOn Q Set.univ F y
+
 /-- Unfolded definition of `Matrix.IsLocalOneSidedQLipschitz`. -/
 theorem isLocalOneSidedQLipschitz_def (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ)) (y : n → ℝ) :
     IsLocalOneSidedQLipschitz Q F y = IsLocalOneSidedQLipschitzOn Q Set.univ F y := by rfl
+
 @[simp, grind =] theorem isLocalOneSidedQLipschitz_iff {Q : Matrix n n ℝ}
     {F : (n → ℝ) → (n → ℝ)} {y : n → ℝ} :
     IsLocalOneSidedQLipschitz Q F y ↔
@@ -109,6 +113,7 @@ $m_Q^\Omega[F](y) = \sup_{x \in \Omega,\, x \ne y} \langle x - y, F(x) - F(y) \r
 noncomputable def localQLogLipschitzOn (Q : Matrix n n ℝ) (Ω : Set (n → ℝ))
     (F : (n → ℝ) → (n → ℝ)) (y : n → ℝ) : ℝ :=
   sSup {c : ℝ | ∃ x ∈ Ω, x ≠ y ∧ c = qInner Q (x - y) (F x - F y) / qNormSq Q (x - y)}
+
 /-- Unfolded definition of `Matrix.localQLogLipschitzOn`. -/
 theorem localQLogLipschitzOn_def (Q : Matrix n n ℝ) (Ω : Set (n → ℝ)) (F : (n → ℝ) → (n → ℝ))
     (y : n → ℝ) :
@@ -120,16 +125,20 @@ theorem localQLogLipschitzOn_def (Q : Matrix n n ℝ) (Ω : Set (n → ℝ)) (F 
 `localQLogLipschitzOn Q Set.univ F y`. -/
 noncomputable def localQLogLipschitz (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ)) (y : n → ℝ) : ℝ :=
   localQLogLipschitzOn Q Set.univ F y
+
 /-- Unfolded definition of `Matrix.localQLogLipschitz`. -/
 theorem localQLogLipschitz_def (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ)) (y : n → ℝ) :
     localQLogLipschitz Q F y = localQLogLipschitzOn Q Set.univ F y := by rfl
+
 /-- Explicit `sSup` characterization of `Matrix.localQLogLipschitz`. -/
 theorem localQLogLipschitz_eq_sSup (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ)) (y : n → ℝ) :
     localQLogLipschitz Q F y =
       sSup {c : ℝ | ∃ x : n → ℝ, x ≠ y ∧ c = qInner Q (x - y) (F x - F y) / qNormSq Q (x - y)} := by
   rw [localQLogLipschitz_def, localQLogLipschitzOn_def]; simp only [mem_univ, true_and]
+
 @[simp, grind =] theorem localQLogLipschitzOn_univ (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ))
     (y : n → ℝ) : localQLogLipschitzOn Q Set.univ F y = localQLogLipschitz Q F y := by rfl
+
 @[simp, grind =] theorem localQLogLipschitzOn_empty (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ))
     (y : n → ℝ) : localQLogLipschitzOn Q ∅ F y = 0 := by simp [localQLogLipschitzOn_def]
 
@@ -138,6 +147,7 @@ theorem IsLocalOneSidedQLipschitzOn.mono {Q : Matrix n n ℝ} {Ω₁ Ω₂ : Set
     {F : (n → ℝ) → (n → ℝ)} {y : n → ℝ} (hΩ : Ω₁ ⊆ Ω₂)
     (hF : IsLocalOneSidedQLipschitzOn Q Ω₂ F y) : IsLocalOneSidedQLipschitzOn Q Ω₁ F y :=
   let ⟨M, hM⟩ := hF; ⟨M, fun x hx ↦ hM x (hΩ hx)⟩
+
 /-- Any whole-space witness `IsLocalOneSidedQLipschitz Q F y` restricts to every `Ω`. -/
 theorem IsLocalOneSidedQLipschitz.isLocalOneSidedQLipschitzOn {Q : Matrix n n ℝ}
     {F : (n → ℝ) → (n → ℝ)} {y : n → ℝ} (hF : IsLocalOneSidedQLipschitz Q F y)
@@ -153,6 +163,7 @@ theorem IsLocalOneSidedQLipschitzOn.bddAbove_quotientSet {Q : Matrix n n ℝ} (h
   let ⟨M, hM⟩ := hF
   ⟨M, fun _ ⟨x, hx, hxy, hc⟩ ↦ hc ▸
     (div_le_iff₀ (qNormSq_pos hQ (sub_ne_zero.mpr hxy))).mpr (hM x hx)⟩
+
 /-- Boundedness above of the difference-quotient set defining `localQLogLipschitz`. -/
 theorem IsLocalOneSidedQLipschitz.bddAbove_quotientSet {Q : Matrix n n ℝ} (hQ : Q.PosDef)
     {F : (n → ℝ) → (n → ℝ)} {y : n → ℝ} (hF : IsLocalOneSidedQLipschitz Q F y) :
@@ -173,6 +184,7 @@ theorem IsLocalOneSidedQLipschitzOn.qInner_sub_le_localQLogLipschitzOn {Q : Matr
   · simp [hxy]
   · exact (div_le_iff₀ (qNormSq_pos hQ (sub_ne_zero.mpr hxy))).mp
       (le_csSup (hF.bddAbove_quotientSet hQ) ⟨x, hx, hxy, rfl⟩)
+
 /-- **Pointwise local one-sided Lipschitz inequality on `n → ℝ`**. -/
 theorem IsLocalOneSidedQLipschitz.qInner_sub_le_localQLogLipschitz {Q : Matrix n n ℝ}
     (hQ : Q.PosDef) {F : (n → ℝ) → (n → ℝ)} {y : n → ℝ} (hF : IsLocalOneSidedQLipschitz Q F y)
@@ -192,6 +204,7 @@ theorem IsLocalOneSidedQLipschitzOn.localQLogLipschitzOn_le_iff {Q : Matrix n n 
   obtain ⟨x₀, hx₀, hne₀⟩ := hex
   exact csSup_le ⟨_, x₀, hx₀, hne₀, rfl⟩ fun _ ⟨x, hx, hxy, hc⟩ ↦
     hc ▸ (div_le_iff₀ (qNormSq_pos hQ (sub_ne_zero.mpr hxy))).mpr (h x hx)
+
 /-- **Least-upper-bound characterization of `localQLogLipschitz`** on a nonempty index type. -/
 theorem IsLocalOneSidedQLipschitz.localQLogLipschitz_le_iff [Nonempty n] {Q : Matrix n n ℝ}
     (hQ : Q.PosDef) {F : (n → ℝ) → (n → ℝ)} {y : n → ℝ} (hF : IsLocalOneSidedQLipschitz Q F y)
@@ -208,11 +221,13 @@ theorem IsQLipschitz.isLocalOneSidedQLipschitz {Q : Matrix n n ℝ} (hQ : Q.PosD
     IsLocalOneSidedQLipschitz Q F y :=
   isLocalOneSidedQLipschitz_iff.mpr ⟨qLogLipschitzConst Q F, fun x ↦
     hF.qInner_sub_le_qLogLipschitzConst hQ x y⟩
+
 /-- Every globally $Q$-Lipschitz map is locally one-sided $Q$-Lipschitz on any `Ω` at `y`. -/
 theorem IsQLipschitz.isLocalOneSidedQLipschitzOn {Q : Matrix n n ℝ} (hQ : Q.PosDef)
     {F : (n → ℝ) → (n → ℝ)} (hF : IsQLipschitz Q F) (Ω : Set (n → ℝ)) (y : n → ℝ) :
     IsLocalOneSidedQLipschitzOn Q Ω F y :=
   (hF.isLocalOneSidedQLipschitz hQ y).isLocalOneSidedQLipschitzOn Ω
+
 /-- At every anchor `y`, the local $Q$-logarithmic Lipschitz constant of a globally $Q$-Lipschitz
 map is bounded above by `qLogLipschitzConst Q F`. -/
 theorem localQLogLipschitz_le_qLogLipschitzConst [Nonempty n] {Q : Matrix n n ℝ} (hQ : Q.PosDef)
@@ -220,6 +235,7 @@ theorem localQLogLipschitz_le_qLogLipschitzConst [Nonempty n] {Q : Matrix n n �
     localQLogLipschitz Q F y ≤ qLogLipschitzConst Q F :=
   ((hF.isLocalOneSidedQLipschitz hQ y).localQLogLipschitz_le_iff hQ).mpr fun x ↦
     hF.qInner_sub_le_qLogLipschitzConst hQ x y
+
 /-- The global $Q$-logarithmic Lipschitz constant equals the supremum of `localQLogLipschitz` over
 all anchors `y`. -/
 theorem qLogLipschitzConst_eq_sSup_range_localQLogLipschitz [Nonempty n] {Q : Matrix n n ℝ}
@@ -241,6 +257,7 @@ theorem localQLogLipschitzOn_mono {Q : Matrix n n ℝ} (hQ : Q.PosDef)
     localQLogLipschitzOn Q Ω₁ F y ≤ localQLogLipschitzOn Q Ω₂ F y :=
   ((hF.mono hΩ).localQLogLipschitzOn_le_iff hQ hex).mpr fun x hx ↦
     hF.qInner_sub_le_localQLogLipschitzOn hQ x (hΩ hx)
+
 /-- Domain restriction bound `localQLogLipschitzOn Q Ω F y ≤ localQLogLipschitz Q F y` when
 `∃ x ∈ Ω, x ≠ y`. -/
 theorem localQLogLipschitzOn_le_localQLogLipschitz {Q : Matrix n n ℝ} (hQ : Q.PosDef)
@@ -258,11 +275,13 @@ theorem IsLocalOneSidedQLipschitzOn.add {Q : Matrix n n ℝ} {Ω : Set (n → �
   rw [show (F + G) x - (F + G) y = (F x - F y) + (G x - G y) by simp only [Pi.add_apply]; abel,
     qInner_add_right, add_mul]
   exact add_le_add (hMF x hx) (hMG x hx)
+
 /-- Sum closure of `Matrix.IsLocalOneSidedQLipschitz`. -/
 theorem IsLocalOneSidedQLipschitz.add {Q : Matrix n n ℝ} {F G : (n → ℝ) → (n → ℝ)} {y : n → ℝ}
     (hF : IsLocalOneSidedQLipschitz Q F y) (hG : IsLocalOneSidedQLipschitz Q G y) :
     IsLocalOneSidedQLipschitz Q (F + G) y :=
   IsLocalOneSidedQLipschitzOn.add hF hG
+
 /-- Subadditivity of `localQLogLipschitzOn` on `Ω` when `∃ x ∈ Ω, x ≠ y`. -/
 theorem localQLogLipschitzOn_add_le {Q : Matrix n n ℝ} (hQ : Q.PosDef) {Ω : Set (n → ℝ)}
     {F G : (n → ℝ) → (n → ℝ)} {y : n → ℝ} (hex : ∃ x ∈ Ω, x ≠ y)
@@ -274,6 +293,7 @@ theorem localQLogLipschitzOn_add_le {Q : Matrix n n ℝ} (hQ : Q.PosDef) {Ω : S
       qInner_add_right, add_mul]
     exact add_le_add (hF.qInner_sub_le_localQLogLipschitzOn hQ x hx)
       (hG.qInner_sub_le_localQLogLipschitzOn hQ x hx)
+
 /-- Subadditivity of `localQLogLipschitz` on a nonempty index type. -/
 theorem localQLogLipschitz_add_le [Nonempty n] {Q : Matrix n n ℝ} (hQ : Q.PosDef)
     {F G : (n → ℝ) → (n → ℝ)} {y : n → ℝ} (hF : IsLocalOneSidedQLipschitz Q F y)
@@ -290,11 +310,13 @@ theorem IsLocalOneSidedQLipschitzOn.smul_of_nonneg {Q : Matrix n n ℝ} {Ω : Se
   obtain ⟨M, hM⟩ := hF
   exact ⟨c * M, fun x hx ↦ by
     rw [← smul_sub, qInner_smul_right, mul_assoc]; exact mul_le_mul_of_nonneg_left (hM x hx) hc⟩
+
 /-- Nonnegative scalar closure of `Matrix.IsLocalOneSidedQLipschitz`. -/
 theorem IsLocalOneSidedQLipschitz.smul_of_nonneg {Q : Matrix n n ℝ} {F : (n → ℝ) → (n → ℝ)}
     {y : n → ℝ} {c : ℝ} (hc : 0 ≤ c) (hF : IsLocalOneSidedQLipschitz Q F y) :
     IsLocalOneSidedQLipschitz Q (fun x ↦ c • F x) y :=
   IsLocalOneSidedQLipschitzOn.smul_of_nonneg hc hF
+
 /-- Positive scalar homogeneity of `localQLogLipschitzOn`: for `0 ≤ c` and `Q.PosDef`,
 $m_Q^\Omega[c F](y) = c\, m_Q^\Omega[F](y)$. -/
 theorem localQLogLipschitzOn_smul_of_nonneg {Q : Matrix n n ℝ} (hQ : Q.PosDef)
@@ -323,6 +345,7 @@ theorem localQLogLipschitzOn_smul_of_nonneg {Q : Matrix n n ℝ} (hQ : Q.PosDef)
       rintro ⟨x, hx, hxy, _⟩; exact hex ⟨x, hx, hxy⟩
     rw [localQLogLipschitzOn_def, localQLogLipschitzOn_def, hemp _, hemp _, Real.sSup_empty,
       mul_zero]
+
 /-- Positive scalar homogeneity of `localQLogLipschitz`: for `0 ≤ c` and `Q.PosDef`,
 $m_Q[c F](y) = c\, m_Q[F](y)$. -/
 theorem localQLogLipschitz_smul_of_nonneg {Q : Matrix n n ℝ} (hQ : Q.PosDef)
@@ -352,6 +375,7 @@ theorem localQLogLipschitzOn_add_smul_id_add_const {Q : Matrix n n ℝ} (hQ : Q.
       have h := hshift.qInner_sub_le_localQLogLipschitzOn hQ x hx
       rw [hsplit x, qInner_add_right, qInner_smul_right, ← qNormSq_def] at h
       rw [sub_mul]; linarith)
+
 /-- Affine-shift identity for `localQLogLipschitz` on a nonempty index type. -/
 theorem localQLogLipschitz_add_smul_id_add_const [Nonempty n] {Q : Matrix n n ℝ} (hQ : Q.PosDef)
     {F : (n → ℝ) → (n → ℝ)} {y : n → ℝ} (hF : IsLocalOneSidedQLipschitz Q F y)
@@ -372,6 +396,7 @@ variable {n : Type*} [Fintype n]
 $\mu_Q(A) = \sup_{v \ne 0} \langle v, A v \rangle_Q / \|v\|_Q^2$. -/
 noncomputable def matrixQLogNorm (Q A : Matrix n n ℝ) : ℝ :=
   sSup {c : ℝ | ∃ v : n → ℝ, v ≠ 0 ∧ c = qInner Q v (A.mulVec v) / qNormSq Q v}
+
 /-- Unfolded definition of `Matrix.matrixQLogNorm`. -/
 theorem matrixQLogNorm_def (Q A : Matrix n n ℝ) :
     matrixQLogNorm Q A =
@@ -385,6 +410,7 @@ theorem matrixQLogNorm_eq_localQLogLipschitz (Q A : Matrix n n ℝ) (y : n → �
   refine ⟨fun ⟨v, hv, hc⟩ ↦ ⟨v + y, fun h ↦ hv (by simpa using congrArg (· - y) h), ?_⟩,
     fun ⟨x, hxy, hc⟩ ↦ ⟨x - y, sub_ne_zero.mpr hxy, by simpa only [← mulVec_sub] using hc⟩⟩
   simpa only [add_sub_cancel_right, ← mulVec_sub] using hc
+
 /-- Agreement of `matrixQLogNorm Q A` with `qLogLipschitzConst Q A.mulVec`. -/
 theorem matrixQLogNorm_eq_qLogLipschitzConst (Q A : Matrix n n ℝ) :
     matrixQLogNorm Q A = qLogLipschitzConst Q A.mulVec := by
@@ -397,12 +423,14 @@ theorem matrixQLogNorm_eq_qLogLipschitzConst (Q A : Matrix n n ℝ) :
 theorem isLocalOneSidedQLipschitz_mulVec {Q : Matrix n n ℝ} (hQ : Q.PosDef) (A : Matrix n n ℝ)
     (y : n → ℝ) : IsLocalOneSidedQLipschitz Q A.mulVec y :=
   (isQLipschitz_mulVec hQ A).isLocalOneSidedQLipschitz hQ y
+
 /-- Pointwise quadratic bound $\langle v, A v \rangle_Q \le \mu_Q(A)\, \|v\|_Q^2$ for `Q.PosDef`. -/
 theorem qInner_mulVec_le_matrixQLogNorm {Q : Matrix n n ℝ} (hQ : Q.PosDef) (A : Matrix n n ℝ)
     (v : n → ℝ) : qInner Q v (A.mulVec v) ≤ matrixQLogNorm Q A * qNormSq Q v := by
   rw [matrixQLogNorm_eq_localQLogLipschitz Q A 0]
   simpa only [sub_zero, mulVec_zero] using
     (isLocalOneSidedQLipschitz_mulVec hQ A 0).qInner_sub_le_localQLogLipschitz hQ v
+
 /-- Least-upper-bound characterization of `matrixQLogNorm Q A` on a nonempty index type. -/
 theorem matrixQLogNorm_le_iff [Nonempty n] {Q : Matrix n n ℝ} (hQ : Q.PosDef)
     {A : Matrix n n ℝ} {M : ℝ} :
@@ -410,6 +438,7 @@ theorem matrixQLogNorm_le_iff [Nonempty n] {Q : Matrix n n ℝ} (hQ : Q.PosDef)
   rw [matrixQLogNorm_eq_localQLogLipschitz Q A 0,
     (isLocalOneSidedQLipschitz_mulVec hQ A 0).localQLogLipschitz_le_iff hQ]
   simp only [sub_zero, mulVec_zero]
+
 /-- Under a factorization `Q = C * Cᵀ`, `qNormSq Q v = (Cᵀ *ᵥ v) ⬝ᵥ (Cᵀ *ᵥ v)`. -/
 theorem qNormSq_eq_dotProduct_transpose_mulVec {Q C : Matrix n n ℝ} (hQ : Q = C * Cᵀ)
     (v : n → ℝ) : qNormSq Q v = dotProduct (Cᵀ.mulVec v) (Cᵀ.mulVec v) := by
@@ -433,6 +462,7 @@ $S_C(A) = \frac{1}{2}(C^{\mathsf{T}} A C^{-\mathsf{T}} + C^{-1} A^{\mathsf{T}} C
 associated with a weight factorization $Q = C C^{\mathsf{T}}$. -/
 noncomputable def symmCongrPart (C A : Matrix n n ℝ) : Matrix n n ℝ :=
   (1 / 2 : ℝ) • (Cᵀ * A * Cᵀ⁻¹ + C⁻¹ * Aᵀ * C)
+
 /-- Unfolded definition of `Matrix.symmCongrPart`. -/
 theorem symmCongrPart_def (C A : Matrix n n ℝ) :
     symmCongrPart C A = (1 / 2 : ℝ) • (Cᵀ * A * Cᵀ⁻¹ + C⁻¹ * Aᵀ * C) := by rfl
@@ -447,6 +477,7 @@ theorem isSymm_symmCongrPart (C A : Matrix n n ℝ) : (symmCongrPart C A).IsSymm
   rw [IsSymm, symmCongrPart_def, transpose_smul, transpose_add, transpose_transpose_mul_inv]
   rw [show (C⁻¹ * Aᵀ * C)ᵀ = Cᵀ * A * Cᵀ⁻¹ by
     rw [← transpose_transpose_mul_inv C A, transpose_transpose], add_comm]
+
 /-- `symmCongrPart C A` is Hermitian over `ℝ`. -/
 theorem isHermitian_symmCongrPart (C A : Matrix n n ℝ) : (symmCongrPart C A).IsHermitian := by
   simpa only [IsHermitian, conjTranspose_eq_transpose_of_trivial] using
@@ -582,6 +613,7 @@ theorem isLocalOneSidedQLipschitzOn_of_qNorm_sub_mulVec_le {Q : Matrix n n ℝ} 
     (hR : ∀ x ∈ Ω, qNorm Q (x - y) ≤ R) : IsLocalOneSidedQLipschitzOn Q Ω F y :=
   ⟨matrixQLogNorm Q A + K * R, fun x hx ↦
     qInner_sub_le_matrixQLogNorm_add_mul_of_qNorm_le hQ (htaylor x hx) (hR x hx)⟩
+
 /-- **Local $Q$-logarithmic Lipschitz bound from Fréchet linearization**: on any `Ω` in the
 $Q$-ball of radius `R` around `y` with `∃ x ∈ Ω, x ≠ y`, quadratic Taylor remainder `K` yields
 $m_Q^\Omega[F](y) \le \mu_Q(A) + K R$. -/

@@ -282,18 +282,23 @@ theorem negPart_eq_negPart_iff {P Q : PseudoDifferentialOp D} :
 
 /-- The zero operator is purely differential. -/
 theorem isDiffOp_zero : (0 : PseudoDifferentialOp D).IsDiffOp := fun _ _ ↦ rfl
+
 /-- The identity operator `1` is purely differential. -/
 theorem isDiffOp_one : (1 : PseudoDifferentialOp D).IsDiffOp := fun n hn ↦ by
   simp [ne_of_lt hn]
+
 /-- Every scalar operator `C a` is purely differential. -/
 theorem isDiffOp_C (a : A) : (C a : PseudoDifferentialOp D).IsDiffOp := fun n hn ↦ by
   simp [ne_of_lt hn]
+
 /-- The derivation operator `derivOp D` is purely differential. -/
 theorem isDiffOp_derivOp : (derivOp D).IsDiffOp := fun n hn ↦ by
   simp [show n ≠ 1 by omega]
+
 /-- Every nonnegative power `derivPow D (m : ℤ)` is purely differential. -/
 theorem isDiffOp_derivPow_natCast (m : ℕ) : (derivPow D (m : ℤ)).IsDiffOp := fun n hn ↦ by
   rw [coeff_derivPow, ite_eq_right (by omega)]
+
 /-- A monomial `single m a` with `0 ≤ m` is purely differential. -/
 theorem isDiffOp_single {m : ℤ} (hm : 0 ≤ m) (a : A) :
     (single m a : PseudoDifferentialOp D).IsDiffOp := fun n hn ↦ by
@@ -302,12 +307,15 @@ theorem isDiffOp_single {m : ℤ} (hm : 0 ≤ m) (a : A) :
 /-- Purely differential operators are closed under addition. -/
 theorem IsDiffOp.add {P Q : PseudoDifferentialOp D} (hP : P.IsDiffOp) (hQ : Q.IsDiffOp) :
     (P + Q).IsDiffOp := fun n hn ↦ by simp [hP n hn, hQ n hn]
+
 /-- Purely differential operators are closed under negation. -/
 theorem IsDiffOp.neg {P : PseudoDifferentialOp D} (hP : P.IsDiffOp) :
     (-P).IsDiffOp := fun n hn ↦ by simp [hP n hn]
+
 /-- Purely differential operators are closed under subtraction. -/
 theorem IsDiffOp.sub {P Q : PseudoDifferentialOp D} (hP : P.IsDiffOp) (hQ : Q.IsDiffOp) :
     (P - Q).IsDiffOp := fun n hn ↦ by simp [hP n hn, hQ n hn]
+
 /-- Purely differential operators are closed under scalar multiplication. -/
 theorem IsDiffOp.smul {R : Type*} [SMulZeroClass R A] (r : R) {P : PseudoDifferentialOp D}
     (hP : P.IsDiffOp) : (r • P).IsDiffOp := fun n hn ↦ by simp [hP n hn]
@@ -353,19 +361,24 @@ theorem IsDiffOp.pow {P : PseudoDifferentialOp D} (hP : P.IsDiffOp) (n : ℕ) :
 
 /-- The zero operator is purely negative-order. -/
 theorem isPurelyNeg_zero : (0 : PseudoDifferentialOp D).IsPurelyNeg := fun _ _ ↦ rfl
+
 /-- A monomial `single m a` with `m < 0` is purely negative-order. -/
 theorem isPurelyNeg_single {m : ℤ} (hm : m < 0) (a : A) :
     (single m a : PseudoDifferentialOp D).IsPurelyNeg := fun n hn ↦ by
   simp [show n ≠ m by omega]
+
 /-- Purely negative-order operators are closed under addition. -/
 theorem IsPurelyNeg.add {P Q : PseudoDifferentialOp D} (hP : P.IsPurelyNeg)
     (hQ : Q.IsPurelyNeg) : (P + Q).IsPurelyNeg := fun n hn ↦ by simp [hP n hn, hQ n hn]
+
 /-- Purely negative-order operators are closed under negation. -/
 theorem IsPurelyNeg.neg {P : PseudoDifferentialOp D} (hP : P.IsPurelyNeg) :
     (-P).IsPurelyNeg := fun n hn ↦ by simp [hP n hn]
+
 /-- Purely negative-order operators are closed under subtraction. -/
 theorem IsPurelyNeg.sub {P Q : PseudoDifferentialOp D} (hP : P.IsPurelyNeg)
     (hQ : Q.IsPurelyNeg) : (P - Q).IsPurelyNeg := fun n hn ↦ by simp [hP n hn, hQ n hn]
+
 /-- Purely negative-order operators are closed under scalar multiplication. -/
 theorem IsPurelyNeg.smul {R : Type*} [SMulZeroClass R A] (r : R) {P : PseudoDifferentialOp D}
     (hP : P.IsPurelyNeg) : (r • P).IsPurelyNeg := fun n hn ↦ by simp [hP n hn]
@@ -376,19 +389,25 @@ theorem IsOrderLe.mono {P : PseudoDifferentialOp D} {M N : ℤ} (hM : P.IsOrderL
 
 /-- The zero operator has order at most `0`. -/
 theorem isOrderLe_zero_zero : (0 : PseudoDifferentialOp D).IsOrderLe 0 := fun _ _ ↦ rfl
+
 /-- The zero operator has order at most any `M : ℤ`. -/
 theorem IsOrderLe.zero (M : ℤ) : (0 : PseudoDifferentialOp D).IsOrderLe M := fun _ _ ↦ rfl
+
 /-- The identity operator `1` has order at most `0`. -/
 theorem isOrderLe_one : (1 : PseudoDifferentialOp D).IsOrderLe 0 := fun n hn ↦ by
   simp [ne_of_gt hn]
+
 /-- Every scalar operator `C a` has order at most `0`. -/
 theorem isOrderLe_C (a : A) : (C a : PseudoDifferentialOp D).IsOrderLe 0 := fun n hn ↦ by
   simp [ne_of_gt hn]
+
 /-- A monomial `single m a` has order at most `m`. -/
 theorem isOrderLe_single (m : ℤ) (a : A) :
     (single m a : PseudoDifferentialOp D).IsOrderLe m := fun n hn ↦ by simp [ne_of_gt hn]
+
 /-- The derivation operator `derivOp D` has order at most `1`. -/
 theorem isOrderLe_derivOp : (derivOp D).IsOrderLe 1 := isOrderLe_single 1 1
+
 /-- The power `derivPow D m` has order at most `m`. -/
 theorem isOrderLe_derivPow (m : ℤ) : (derivPow D m).IsOrderLe m := isOrderLe_single m 1
 

@@ -100,8 +100,9 @@ theorem matMut_eq_of_zero {K : Type*} [DecidableEq K] {B : Matrix K K ℤ}
 
 /-! ### Phase 2: Zipping Out a Triangle with a Pure Path Tail -/
 
-/-- **Phase 2 (Triangle-Tail Zip)**: Mutating along a pure path tail attached to a directed
-triangle cancels the opposite edge of the triangle while rerouting the tail. -/
+/-- **Phase 2 (Triangle-Tail Zip)**: For a skew-symmetric, mutation-`1`-bounded matrix, mutating
+along a pure path tail attached to a directed triangle cancels the opposite edge of the triangle
+while rerouting the tail. -/
 theorem triangle_tail_zip {K : Type*} [DecidableEq K] :
     ∀ (s : ℕ) {B : Matrix K K ℤ}, Bᵀ = -B → IsMutationOneBounded B →
       ∀ (a b : K), a ≠ b → ∀ (t : Fin (s + 1) → K),
@@ -430,8 +431,9 @@ theorem triangle_tail_zip {K : Type*} [DecidableEq K] :
 
 /-! ### Phase 1: Zipping Down the Cycle Arc `c_{L-1}, ..., c_3` -/
 
-/-- **Phase 1 (Cycle-Arc Zip)**: Mutating sequentially down a degree-`2` arc `z r, ..., z 0`
-contracts the directed arc to a single triangle at `z 0`. -/
+/-- **Phase 1 (Cycle-Arc Zip)**: For a skew-symmetric, mutation-`1`-bounded matrix, mutating
+sequentially down a degree-`2` arc `z r, ..., z 0` contracts the directed arc to a single triangle
+at `z 0`. -/
 theorem cycle_zip_down {K : Type*} [DecidableEq K] :
     ∀ (r : ℕ) {B : Matrix K K ℤ}, Bᵀ = -B → IsMutationOneBounded B →
       ∀ (c₁ c₂ p : K) (ot : Option K) (z : Fin (r + 1) → K),

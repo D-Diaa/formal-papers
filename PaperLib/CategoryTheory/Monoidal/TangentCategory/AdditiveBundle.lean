@@ -256,20 +256,27 @@ theorem ofHasPullback_def :
 
 @[simp] theorem ofHasPullback_total :
     (ofHasPullback total base proj zero add hzp hap hac haz haa).total = total := rfl
+
 @[simp] theorem ofHasPullback_base :
     (ofHasPullback total base proj zero add hzp hap hac haz haa).base = base := rfl
+
 @[simp] theorem ofHasPullback_proj :
     (ofHasPullback total base proj zero add hzp hap hac haz haa).proj = proj := rfl
+
 @[simp] theorem ofHasPullback_zero :
     (ofHasPullback total base proj zero add hzp hap hac haz haa).zero = zero := rfl
+
 @[simp] theorem ofHasPullback_two :
     (ofHasPullback total base proj zero add hzp hap hac haz haa).two = pullback proj proj := rfl
+
 @[simp] theorem ofHasPullback_fst :
     (ofHasPullback total base proj zero add hzp hap hac haz haa).fst =
       pullback.fst proj proj := rfl
+
 @[simp] theorem ofHasPullback_snd :
     (ofHasPullback total base proj zero add hzp hap hac haz haa).snd =
       pullback.snd proj proj := rfl
+
 @[simp] theorem ofHasPullback_add :
     (ofHasPullback total base proj zero add hzp hap hac haz haa).add = add := rfl
 end
@@ -344,9 +351,12 @@ theorem Hom.comp_def {E F G : AdditiveBundle C} (φ : E ⟶ F) (ψ : F ⟶ G) :
 
 @[simp] theorem Hom.id_totalHom (E : AdditiveBundle C) :
     (𝟙 E : E ⟶ E).totalHom = 𝟙 E.total := rfl
+
 @[simp] theorem Hom.id_baseHom (E : AdditiveBundle C) : (𝟙 E : E ⟶ E).baseHom = 𝟙 E.base := rfl
+
 @[simp] theorem Hom.comp_totalHom {E F G : AdditiveBundle C} (φ : E ⟶ F) (ψ : F ⟶ G) :
     (φ ≫ ψ).totalHom = φ.totalHom ≫ ψ.totalHom := rfl
+
 @[simp] theorem Hom.comp_baseHom {E F G : AdditiveBundle C} (φ : E ⟶ F) (ψ : F ⟶ G) :
     (φ ≫ ψ).baseHom = φ.baseHom ≫ ψ.baseHom := rfl
 
@@ -357,7 +367,9 @@ theorem Hom.comp_def {E F G : AdditiveBundle C} (φ : E ⟶ F) (ψ : F ⟶ G) :
 
 theorem totalFunctor_def (C : Type u) [Category.{v} C] :
     totalFunctor C = { obj := fun E ↦ E.total, map := fun φ ↦ φ.totalHom } := rfl
+
 @[simp] theorem totalFunctor_obj (E : AdditiveBundle C) : (totalFunctor C).obj E = E.total := rfl
+
 @[simp] theorem totalFunctor_map {E F : AdditiveBundle C} (φ : E ⟶ F) :
     (totalFunctor C).map φ = φ.totalHom := rfl
 
@@ -368,7 +380,9 @@ theorem totalFunctor_def (C : Type u) [Category.{v} C] :
 
 theorem baseFunctor_def (C : Type u) [Category.{v} C] :
     baseFunctor C = { obj := fun E ↦ E.base, map := fun φ ↦ φ.baseHom } := rfl
+
 @[simp] theorem baseFunctor_obj (E : AdditiveBundle C) : (baseFunctor C).obj E = E.base := rfl
+
 @[simp] theorem baseFunctor_map {E F : AdditiveBundle C} (φ : E ⟶ F) :
     (baseFunctor C).map φ = φ.baseHom := rfl
 end Hom

@@ -44,57 +44,73 @@ variable {α γ : Type*}
 
 /-- Set-valued boundary `{x ∈ S | r x y}` of `y` in `S`. -/
 def boundarySetOf (r : α → γ → Prop) (S : Set α) (y : γ) : Set α := {x ∈ S | r x y}
+
 theorem boundarySetOf_def (r : α → γ → Prop) (S : Set α) (y : γ) :
     boundarySetOf r S y = {x ∈ S | r x y} := by rfl
+
 @[simp, grind =] theorem mem_boundarySetOf_iff {r : α → γ → Prop} {S : Set α} {y : γ} {x : α} :
     x ∈ boundarySetOf r S y ↔ x ∈ S ∧ r x y := by rfl
 
 /-- Set-valued coboundary `{y ∈ T | r x y}` of `x` in `T`. -/
 def coboundarySetOf (r : α → γ → Prop) (T : Set γ) (x : α) : Set γ := {y ∈ T | r x y}
+
 theorem coboundarySetOf_def (r : α → γ → Prop) (T : Set γ) (x : α) :
     coboundarySetOf r T x = {y ∈ T | r x y} := by rfl
+
 @[simp, grind =] theorem mem_coboundarySetOf_iff {r : α → γ → Prop} {T : Set γ} {x : α} {y : γ} :
     y ∈ coboundarySetOf r T x ↔ y ∈ T ∧ r x y := by rfl
 
 /-- Finite boundary set of `y` in `S` with respect to `r`: elements `x ∈ S` with `r x y`. -/
 noncomputable def boundarySet (r : α → γ → Prop) (S : Finset α) (y : γ) : Finset α :=
   @Finset.filter α (fun x ↦ r x y) (Classical.decPred _) S
+
 theorem boundarySet_def (r : α → γ → Prop) (S : Finset α) (y : γ) :
     boundarySet r S y = @Finset.filter α (fun x ↦ r x y) (Classical.decPred _) S := by rfl
+
 @[simp, grind =] theorem mem_boundarySet_iff {r : α → γ → Prop} {S : Finset α} {y : γ} {x : α} :
     x ∈ boundarySet r S y ↔ x ∈ S ∧ r x y := by
   rw [boundarySet_def, @Finset.mem_filter _ _ (Classical.decPred _)]
+
 @[simp] theorem coe_boundarySet (r : α → γ → Prop) (S : Finset α) (y : γ) :
     (boundarySet r S y : Set α) = boundarySetOf r (S : Set α) y := by ext x; simp
+
 theorem boundarySet_subset (r : α → γ → Prop) (S : Finset α) (y : γ) :
     boundarySet r S y ⊆ S := fun _ hx ↦ (mem_boundarySet_iff.mp hx).1
 
 /-- Finite coboundary set of `x` in `T` with respect to `r`: elements `y ∈ T` with `r x y`. -/
 noncomputable def coboundarySet (r : α → γ → Prop) (T : Finset γ) (x : α) : Finset γ :=
   @Finset.filter γ (fun y ↦ r x y) (Classical.decPred _) T
+
 theorem coboundarySet_def (r : α → γ → Prop) (T : Finset γ) (x : α) :
     coboundarySet r T x = @Finset.filter γ (fun y ↦ r x y) (Classical.decPred _) T := by rfl
+
 @[simp, grind =] theorem mem_coboundarySet_iff {r : α → γ → Prop} {T : Finset γ} {x : α} {y : γ} :
     y ∈ coboundarySet r T x ↔ y ∈ T ∧ r x y := by
   rw [coboundarySet_def, @Finset.mem_filter _ _ (Classical.decPred _)]
+
 @[simp] theorem coe_coboundarySet (r : α → γ → Prop) (T : Finset γ) (x : α) :
     (coboundarySet r T x : Set γ) = coboundarySetOf r (T : Set γ) x := by ext y; simp
+
 theorem coboundarySet_subset (r : α → γ → Prop) (T : Finset γ) (x : α) :
     coboundarySet r T x ⊆ T := fun _ hy ↦ (mem_coboundarySet_iff.mp hy).1
 
 /-- Coboundary degree `#(coboundarySet r T x)` of `x` in `T`. -/
 noncomputable def degree (r : α → γ → Prop) (T : Finset γ) (x : α) : ℕ :=
   (coboundarySet r T x).card
+
 theorem degree_def (r : α → γ → Prop) (T : Finset γ) (x : α) :
     degree r T x = (coboundarySet r T x).card := by rfl
+
 theorem degree_eq_zero_iff {r : α → γ → Prop} {T : Finset γ} {x : α} :
     degree r T x = 0 ↔ ∀ y ∈ T, ¬ r x y := by
   rw [degree_def, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]; simp
 
 /-- `x` is free in `T` with respect to `r` if `degree r T x = 1`. -/
 def IsFree (r : α → γ → Prop) (T : Finset γ) (x : α) : Prop := degree r T x = 1
+
 theorem isFree_def (r : α → γ → Prop) (T : Finset γ) (x : α) :
     IsFree r T x ↔ degree r T x = 1 := by rfl
+
 @[simp, grind =] theorem isFree_iff {r : α → γ → Prop} {T : Finset γ} {x : α} :
     IsFree r T x ↔ degree r T x = 1 := by rfl
 
@@ -109,8 +125,10 @@ theorem isFree_iff_existsUnique {r : α → γ → Prop} {T : Finset γ} {x : α
 
 /-- `x` is flat in `T` with respect to `r` if `degree r T x = 2`. -/
 def IsFlat (r : α → γ → Prop) (T : Finset γ) (x : α) : Prop := degree r T x = 2
+
 theorem isFlat_def (r : α → γ → Prop) (T : Finset γ) (x : α) :
     IsFlat r T x ↔ degree r T x = 2 := by rfl
+
 @[simp, grind =] theorem isFlat_iff {r : α → γ → Prop} {T : Finset γ} {x : α} :
     IsFlat r T x ↔ degree r T x = 2 := by rfl
 
@@ -125,17 +143,21 @@ theorem isFlat_iff_exists {r : α → γ → Prop} {T : Finset γ} {x : α} :
 
 /-- `x` is internal in `T` with respect to `r` if `1 < degree r T x`. -/
 def IsInternal (r : α → γ → Prop) (T : Finset γ) (x : α) : Prop := 1 < degree r T x
+
 theorem isInternal_def (r : α → γ → Prop) (T : Finset γ) (x : α) :
     IsInternal r T x ↔ 1 < degree r T x := by rfl
+
 @[simp, grind =] theorem isInternal_iff {r : α → γ → Prop} {T : Finset γ} {x : α} :
     IsInternal r T x ↔ 1 < degree r T x := by rfl
 
 /-- Every flat element (`degree = 2`) is internal (`1 < degree`). -/
 theorem IsFlat.isInternal {r : α → γ → Prop} {T : Finset γ} {x : α} (h : IsFlat r T x) :
     IsInternal r T x := by rw [isFlat_iff] at h; rw [isInternal_iff, h]; omega
+
 /-- No free element (`degree = 1`) is internal (`1 < degree`). -/
 theorem IsFree.not_isInternal {r : α → γ → Prop} {T : Finset γ} {x : α} (h : IsFree r T x) :
     ¬ IsInternal r T x := by rw [isFree_iff] at h; rw [isInternal_iff, h]; omega
+
 /-- `x` is internal in `T` iff it is incident to at least two distinct elements of `T`. -/
 theorem isInternal_iff_exists_ne {r : α → γ → Prop} {T : Finset γ} {x : α} :
     IsInternal r T x ↔ ∃ y₁ ∈ T, ∃ y₂ ∈ T, y₁ ≠ y₂ ∧ r x y₁ ∧ r x y₂ := by
@@ -158,17 +180,23 @@ variable {α γ : Type*}
 `Prod.fst` is injective on `M`. -/
 def IsLeftMatching (r : α → γ → Prop) (M : Finset (α × γ)) : Prop :=
   (∀ p ∈ M, r p.1 p.2) ∧ ∀ p ∈ M, ∀ q ∈ M, p.1 = q.1 → p = q
+
 theorem isLeftMatching_def (r : α → γ → Prop) (M : Finset (α × γ)) :
     IsLeftMatching r M ↔ (∀ p ∈ M, r p.1 p.2) ∧ ∀ p ∈ M, ∀ q ∈ M, p.1 = q.1 → p = q := by rfl
+
 @[grind =] theorem isLeftMatching_iff {r : α → γ → Prop} {M : Finset (α × γ)} :
     IsLeftMatching r M ↔ (∀ p ∈ M, r p.1 p.2) ∧ ∀ p ∈ M, ∀ q ∈ M, p.1 = q.1 → p = q := by rfl
+
 @[simp] theorem isLeftMatching_empty (r : α → γ → Prop) :
     IsLeftMatching r (∅ : Finset (α × γ)) := by simp [isLeftMatching_def]
+
 theorem IsLeftMatching.rel {r : α → γ → Prop} {M : Finset (α × γ)} (hM : IsLeftMatching r M)
     {p : α × γ} (hp : p ∈ M) : r p.1 p.2 := hM.1 p hp
+
 theorem IsLeftMatching.eq_of_fst_eq {r : α → γ → Prop} {M : Finset (α × γ)}
     (hM : IsLeftMatching r M) {p q : α × γ} (hp : p ∈ M) (hq : q ∈ M) (h : p.1 = q.1) : p = q :=
   hM.2 p hp q hq h
+
 theorem IsLeftMatching.mono {r : α → γ → Prop} {M M' : Finset (α × γ)}
     (hM : IsLeftMatching r M) (hsub : M' ⊆ M) : IsLeftMatching r M' :=
   ⟨fun p hp ↦ hM.1 p (hsub hp), fun p hp q hq ↦ hM.2 p (hsub hp) q (hsub hq)⟩
@@ -176,17 +204,23 @@ theorem IsLeftMatching.mono {r : α → γ → Prop} {M M' : Finset (α × γ)}
 /-- Down-matched set `\mathcal{D}(M)`: first coordinates of pairs in `M`. -/
 noncomputable def downSet (M : Finset (α × γ)) : Finset α :=
   @Finset.image (α × γ) α (Classical.decEq α) Prod.fst M
+
 theorem downSet_def (M : Finset (α × γ)) :
     downSet M = @Finset.image (α × γ) α (Classical.decEq α) Prod.fst M := by rfl
+
 @[simp, grind =] theorem mem_downSet_iff {M : Finset (α × γ)} {x : α} :
     x ∈ downSet M ↔ ∃ y, (x, y) ∈ M := by
   rw [downSet_def, @Finset.mem_image _ _ (Classical.decEq α)]
   exact ⟨fun ⟨⟨a, b⟩, hp, hax⟩ ↦ ⟨b, hax ▸ hp⟩, fun ⟨b, hp⟩ ↦ ⟨(x, b), hp, rfl⟩⟩
+
 @[simp] theorem downSet_empty (α γ : Type*) : downSet (∅ : Finset (α × γ)) = ∅ := by ext x; simp
+
 theorem downSet_eq_image [DecidableEq α] (M : Finset (α × γ)) : downSet M = M.image Prod.fst := by
   ext x; simp
+
 theorem fst_mem_downSet {M : Finset (α × γ)} {p : α × γ} (hp : p ∈ M) : p.1 ∈ downSet M :=
   mem_downSet_iff.mpr ⟨p.2, hp⟩
+
 theorem downSet_subset {S : Finset α} {T : Finset γ} {M : Finset (α × γ)} (hM : M ⊆ S ×ˢ T) :
     downSet M ⊆ S := fun _ hx ↦
   let ⟨_, hxy⟩ := mem_downSet_iff.mp hx; (Finset.mem_product.mp (hM hxy)).1
@@ -194,17 +228,23 @@ theorem downSet_subset {S : Finset α} {T : Finset γ} {M : Finset (α × γ)} (
 /-- Up-matched set `\mathcal{U}(M)`: second coordinates of pairs in `M`. -/
 noncomputable def upSet (M : Finset (α × γ)) : Finset γ :=
   @Finset.image (α × γ) γ (Classical.decEq γ) Prod.snd M
+
 theorem upSet_def (M : Finset (α × γ)) :
     upSet M = @Finset.image (α × γ) γ (Classical.decEq γ) Prod.snd M := by rfl
+
 @[simp, grind =] theorem mem_upSet_iff {M : Finset (α × γ)} {y : γ} :
     y ∈ upSet M ↔ ∃ x, (x, y) ∈ M := by
   rw [upSet_def, @Finset.mem_image _ _ (Classical.decEq γ)]
   exact ⟨fun ⟨⟨a, b⟩, hp, hby⟩ ↦ ⟨a, hby ▸ hp⟩, fun ⟨a, hp⟩ ↦ ⟨(a, y), hp, rfl⟩⟩
+
 @[simp] theorem upSet_empty (α γ : Type*) : upSet (∅ : Finset (α × γ)) = ∅ := by ext y; simp
+
 theorem upSet_eq_image [DecidableEq γ] (M : Finset (α × γ)) : upSet M = M.image Prod.snd := by
   ext y; simp
+
 theorem snd_mem_upSet {M : Finset (α × γ)} {p : α × γ} (hp : p ∈ M) : p.2 ∈ upSet M :=
   mem_upSet_iff.mpr ⟨p.1, hp⟩
+
 theorem upSet_subset {S : Finset α} {T : Finset γ} {M : Finset (α × γ)} (hM : M ⊆ S ×ˢ T) :
     upSet M ⊆ T := fun _ hy ↦
   let ⟨_, hxy⟩ := mem_upSet_iff.mp hy; (Finset.mem_product.mp (hM hxy)).2
@@ -213,6 +253,7 @@ theorem upSet_subset {S : Finset α} {T : Finset γ} {M : Finset (α × γ)} (hM
 theorem IsLeftMatching.card_downSet_eq {r : α → γ → Prop} {M : Finset (α × γ)}
     (hM : IsLeftMatching r M) : (downSet M).card = M.card := by
   classical rw [downSet_eq_image, Finset.card_image_of_injOn]; exact fun p hp q hq ↦ hM.2 p hp q hq
+
 /-- Whenever `Prod.snd` is injective on `M`, `(upSet M).card = M.card`. -/
 theorem card_upSet_eq_of_snd_inj {M : Finset (α × γ)}
     (hsnd : ∀ p ∈ M, ∀ q ∈ M, p.2 = q.2 → p = q) : (upSet M).card = M.card := by
@@ -229,28 +270,37 @@ both `Prod.fst` and `Prod.snd` are injective on `M`, and `p.1 ≠ q.2` for all `
 def IsMatching (r : α → α → Prop) (M : Finset (α × α)) : Prop :=
   (∀ p ∈ M, r p.1 p.2) ∧ (∀ p ∈ M, ∀ q ∈ M, p.1 = q.1 → p = q) ∧
     (∀ p ∈ M, ∀ q ∈ M, p.2 = q.2 → p = q) ∧ ∀ p ∈ M, ∀ q ∈ M, p.1 ≠ q.2
+
 theorem isMatching_def (r : α → α → Prop) (M : Finset (α × α)) :
     IsMatching r M ↔ (∀ p ∈ M, r p.1 p.2) ∧ (∀ p ∈ M, ∀ q ∈ M, p.1 = q.1 → p = q) ∧
       (∀ p ∈ M, ∀ q ∈ M, p.2 = q.2 → p = q) ∧ ∀ p ∈ M, ∀ q ∈ M, p.1 ≠ q.2 := by rfl
+
 @[grind =] theorem isMatching_iff {r : α → α → Prop} {M : Finset (α × α)} :
     IsMatching r M ↔ (∀ p ∈ M, r p.1 p.2) ∧ (∀ p ∈ M, ∀ q ∈ M, p.1 = q.1 → p = q) ∧
       (∀ p ∈ M, ∀ q ∈ M, p.2 = q.2 → p = q) ∧ ∀ p ∈ M, ∀ q ∈ M, p.1 ≠ q.2 := by rfl
+
 @[simp] theorem isMatching_empty (r : α → α → Prop) : IsMatching r (∅ : Finset (α × α)) := by
   simp [isMatching_def]
+
 @[simp] theorem isMatching_singleton_iff {r : α → α → Prop} {p : α × α} :
     IsMatching r {p} ↔ r p.1 p.2 ∧ p.1 ≠ p.2 := by simp [isMatching_def]
 
 /-- Every full Kozlov matching is a left-matching. -/
 theorem IsMatching.isLeftMatching {r : α → α → Prop} {M : Finset (α × α)} (hM : IsMatching r M) :
     IsLeftMatching r M := ⟨hM.1, hM.2.1⟩
+
 theorem IsMatching.rel {r : α → α → Prop} {M : Finset (α × α)} (hM : IsMatching r M)
     {p : α × α} (hp : p ∈ M) : r p.1 p.2 := hM.1 p hp
+
 theorem IsMatching.eq_of_fst_eq {r : α → α → Prop} {M : Finset (α × α)} (hM : IsMatching r M)
     {p q : α × α} (hp : p ∈ M) (hq : q ∈ M) (h : p.1 = q.1) : p = q := hM.2.1 p hp q hq h
+
 theorem IsMatching.eq_of_snd_eq {r : α → α → Prop} {M : Finset (α × α)} (hM : IsMatching r M)
     {p q : α × α} (hp : p ∈ M) (hq : q ∈ M) (h : p.2 = q.2) : p = q := hM.2.2.1 p hp q hq h
+
 theorem IsMatching.fst_ne_snd {r : α → α → Prop} {M : Finset (α × α)} (hM : IsMatching r M)
     {p q : α × α} (hp : p ∈ M) (hq : q ∈ M) : p.1 ≠ q.2 := hM.2.2.2 p hp q hq
+
 theorem IsMatching.mono {r : α → α → Prop} {M M' : Finset (α × α)} (hM : IsMatching r M)
     (hsub : M' ⊆ M) : IsMatching r M' :=
   ⟨fun p hp ↦ hM.1 p (hsub hp), fun p hp q hq ↦ hM.2.1 p (hsub hp) q (hsub hq),
@@ -261,20 +311,27 @@ theorem IsMatching.mono {r : α → α → Prop} {M M' : Finset (α × α)} (hM 
 `downSet M` and `upSet M`. -/
 noncomputable def criticalSet (S : Finset α) (M : Finset (α × α)) : Finset α :=
   @Finset.filter α (fun x ↦ x ∉ downSet M ∧ x ∉ upSet M) (Classical.decPred _) S
+
 theorem criticalSet_def (S : Finset α) (M : Finset (α × α)) :
     criticalSet S M =
       @Finset.filter α (fun x ↦ x ∉ downSet M ∧ x ∉ upSet M) (Classical.decPred _) S := by rfl
+
 @[simp, grind =] theorem mem_criticalSet_iff {S : Finset α} {M : Finset (α × α)} {x : α} :
     x ∈ criticalSet S M ↔ x ∈ S ∧ x ∉ downSet M ∧ x ∉ upSet M := by
   rw [criticalSet_def, @Finset.mem_filter _ _ (Classical.decPred _)]
+
 @[simp] theorem criticalSet_empty_right (S : Finset α) : criticalSet S ∅ = S := by ext x; simp
+
 theorem criticalSet_eq_sdiff [DecidableEq α] (S : Finset α) (M : Finset (α × α)) :
     criticalSet S M = S \ (downSet M ∪ upSet M) := by ext x; simp [not_or]
+
 theorem criticalSet_subset (S : Finset α) (M : Finset (α × α)) : criticalSet S M ⊆ S :=
   fun _ hx ↦ (mem_criticalSet_iff.mp hx).1
+
 theorem disjoint_downSet_criticalSet (S : Finset α) (M : Finset (α × α)) :
     Disjoint (downSet M) (criticalSet S M) :=
   Finset.disjoint_left.mpr fun _ hx hxc ↦ (mem_criticalSet_iff.mp hxc).2.1 hx
+
 theorem disjoint_upSet_criticalSet (S : Finset α) (M : Finset (α × α)) :
     Disjoint (upSet M) (criticalSet S M) :=
   Finset.disjoint_left.mpr fun _ hy hyc ↦ (mem_criticalSet_iff.mp hyc).2.2 hy
@@ -285,6 +342,7 @@ theorem IsMatching.disjoint_downSet_upSet {r : α → α → Prop} {M : Finset (
   Finset.disjoint_left.mpr fun _ hxd hxu ↦
     let ⟨_, hxy⟩ := mem_downSet_iff.mp hxd
     let ⟨_, hzx⟩ := mem_upSet_iff.mp hxu; hM.fst_ne_snd hxy hzx rfl
+
 /-- For a full Kozlov matching `M`, `[downSet M, upSet M, criticalSet S M]` are pairwise
 disjoint. -/
 theorem IsMatching.pairwise_disjoint_parts {r : α → α → Prop} {M : Finset (α × α)}
@@ -326,10 +384,12 @@ noncomputable def matchingEquiv {r : α → α → Prop} {M : Finset (α × α)}
 theorem matchingEquiv_mem {r : α → α → Prop} {M : Finset (α × α)} (hM : IsMatching r M)
     (x : downSet M) : (x.1, (matchingEquiv hM x).1) ∈ M := by
   exact Classical.choose_spec (mem_downSet_iff.mp x.2)
+
 @[simp] theorem matchingEquiv_eq_iff {r : α → α → Prop} {M : Finset (α × α)} (hM : IsMatching r M)
     (x : downSet M) (y : upSet M) : matchingEquiv hM x = y ↔ (x.1, y.1) ∈ M :=
   ⟨fun h ↦ h ▸ matchingEquiv_mem hM x, fun hxy ↦ Subtype.ext <|
     congrArg Prod.snd (hM.eq_of_fst_eq (matchingEquiv_mem hM x) hxy rfl)⟩
+
 @[simp] theorem matchingEquiv_symm_eq_iff {r : α → α → Prop} {M : Finset (α × α)}
     (hM : IsMatching r M) (y : upSet M) (x : downSet M) :
     (matchingEquiv hM).symm y = x ↔ (x.1, y.1) ∈ M := by
@@ -338,13 +398,16 @@ theorem matchingEquiv_mem {r : α → α → Prop} {M : Finset (α × α)} (hM :
 /-- For a full Kozlov matching `M`, `(downSet M).card = M.card`. -/
 theorem IsMatching.card_downSet_eq {r : α → α → Prop} {M : Finset (α × α)} (hM : IsMatching r M) :
     (downSet M).card = M.card := hM.isLeftMatching.card_downSet_eq
+
 /-- For a full Kozlov matching `M`, `(upSet M).card = M.card`. -/
 theorem IsMatching.card_upSet_eq {r : α → α → Prop} {M : Finset (α × α)} (hM : IsMatching r M) :
     (upSet M).card = M.card := card_upSet_eq_of_snd_inj hM.2.2.1
+
 /-- For a full Kozlov matching `M`, `(downSet M).card = (upSet M).card`. -/
 theorem IsMatching.card_downSet_eq_card_upSet {r : α → α → Prop} {M : Finset (α × α)}
     (hM : IsMatching r M) : (downSet M).card = (upSet M).card := by
   rw [hM.card_downSet_eq, hM.card_upSet_eq]
+
 /-- Counting identity for a full Kozlov matching `M ⊆ S ×ˢ S`:
 `(criticalSet S M).card + 2 * M.card = S.card`. -/
 theorem IsMatching.card_criticalSet_add_two_mul_card {S : Finset α} {r : α → α → Prop}
@@ -373,10 +436,12 @@ def IsMorseCycle (r : α → γ → Prop) (M : Finset (α × γ)) {h : ℕ}
     (σ : Fin h → α) (τ : Fin h → γ) : Prop :=
   2 ≤ h ∧ Function.Injective τ ∧ (∀ i : Fin h, (σ i, τ i) ∈ M) ∧
     ∀ i : Fin h, r (σ i) (τ ⟨(i.1 + 1) % h, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩)
+
 theorem isMorseCycle_def (r : α → γ → Prop) (M : Finset (α × γ)) {h : ℕ}
     (σ : Fin h → α) (τ : Fin h → γ) :
     IsMorseCycle r M σ τ ↔ 2 ≤ h ∧ Function.Injective τ ∧ (∀ i : Fin h, (σ i, τ i) ∈ M) ∧
       ∀ i : Fin h, r (σ i) (τ ⟨(i.1 + 1) % h, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩) := by rfl
+
 @[grind =] theorem isMorseCycle_iff {r : α → γ → Prop} {M : Finset (α × γ)} {h : ℕ}
     {σ : Fin h → α} {τ : Fin h → γ} :
     IsMorseCycle r M σ τ ↔ 2 ≤ h ∧ Function.Injective τ ∧ (∀ i : Fin h, (σ i, τ i) ∈ M) ∧
@@ -385,19 +450,25 @@ theorem isMorseCycle_def (r : α → γ → Prop) (M : Finset (α × γ)) {h : �
 /-- A set of pairs `M` is acyclic with respect to `r` if it admits no `IsMorseCycle`. -/
 def IsAcyclic (r : α → γ → Prop) (M : Finset (α × γ)) : Prop :=
   ¬ ∃ (h : ℕ) (σ : Fin h → α) (τ : Fin h → γ), IsMorseCycle r M σ τ
+
 theorem isAcyclic_def (r : α → γ → Prop) (M : Finset (α × γ)) :
     IsAcyclic r M ↔ ¬ ∃ (h : ℕ) (σ : Fin h → α) (τ : Fin h → γ), IsMorseCycle r M σ τ := by rfl
+
 @[grind =] theorem isAcyclic_iff {r : α → γ → Prop} {M : Finset (α × γ)} :
     IsAcyclic r M ↔ ¬ ∃ (h : ℕ) (σ : Fin h → α) (τ : Fin h → γ), IsMorseCycle r M σ τ := by rfl
+
 theorem IsAcyclic.mono {r : α → γ → Prop} {M₁ M₂ : Finset (α × γ)}
     (h : IsAcyclic r M₂) (hsub : M₁ ⊆ M₂) : IsAcyclic r M₁ := fun ⟨k, σ, τ, hk, hτ, hm, hr⟩ ↦
   h ⟨k, σ, τ, hk, hτ, fun i ↦ hsub (hm i), hr⟩
+
 theorem isAcyclic_of_card_le_one {r : α → γ → Prop} {M : Finset (α × γ)} (hM : M.card ≤ 1) :
     IsAcyclic r M := fun ⟨h, _, τ, _, hτ, hmem, _⟩ ↦
   (by simp : (⟨0, by omega⟩ : Fin h) ≠ ⟨1, by omega⟩)
     (hτ (congrArg Prod.snd (Finset.card_le_one.mp hM _ (hmem _) _ (hmem _))))
+
 @[simp] theorem isAcyclic_empty (r : α → γ → Prop) : IsAcyclic r (∅ : Finset (α × γ)) :=
   isAcyclic_of_card_le_one (by simp)
+
 @[simp] theorem isAcyclic_singleton (r : α → γ → Prop) (p : α × γ) : IsAcyclic r {p} :=
   isAcyclic_of_card_le_one (by simp)
 
@@ -405,8 +476,10 @@ theorem isAcyclic_of_card_le_one {r : α → γ → Prop} {M : Finset (α × γ)
 `p ≠ q`, and `r p.1 q.2`. -/
 def pairRel (r : α → γ → Prop) (M : Finset (α × γ)) (p q : α × γ) : Prop :=
   p ∈ M ∧ q ∈ M ∧ p ≠ q ∧ r p.1 q.2
+
 theorem pairRel_def (r : α → γ → Prop) (M : Finset (α × γ)) (p q : α × γ) :
     pairRel r M p q ↔ p ∈ M ∧ q ∈ M ∧ p ≠ q ∧ r p.1 q.2 := by rfl
+
 @[grind =] theorem pairRel_iff {r : α → γ → Prop} {M : Finset (α × γ)} {p q : α × γ} :
     pairRel r M p q ↔ p ∈ M ∧ q ∈ M ∧ p ≠ q ∧ r p.1 q.2 := by rfl
 
@@ -615,6 +688,7 @@ def IsHomogeneousMatching (r : ∀ k : ℕ, β k → β (k + 1) → Prop) (k : �
     (M : Finset (β k × β (k + 1))) : Prop :=
   (∀ p ∈ M, r k p.1 p.2) ∧ (∀ p ∈ M, ∀ q ∈ M, p.1 = q.1 → p = q) ∧
     ∀ p ∈ M, ∀ q ∈ M, p.2 = q.2 → p = q
+
 theorem isHomogeneousMatching_def (r : ∀ k : ℕ, β k → β (k + 1) → Prop) (k : ℕ)
     (M : Finset (β k × β (k + 1))) :
     IsHomogeneousMatching r k M ↔ (∀ p ∈ M, r k p.1 p.2) ∧
@@ -627,26 +701,35 @@ variable {r : ∀ k : ℕ, β k → β (k + 1) → Prop} {k : ℕ} {M : Finset (
 @[grind =] theorem isHomogeneousMatching_iff :
     IsHomogeneousMatching r k M ↔ (∀ p ∈ M, r k p.1 p.2) ∧
       (∀ p ∈ M, ∀ q ∈ M, p.1 = q.1 → p = q) ∧ ∀ p ∈ M, ∀ q ∈ M, p.2 = q.2 → p = q := by rfl
+
 @[simp] theorem isHomogeneousMatching_empty (r : ∀ k : ℕ, β k → β (k + 1) → Prop) (k : ℕ) :
     IsHomogeneousMatching r k ∅ := by simp [isHomogeneousMatching_def]
+
 theorem IsHomogeneousMatching.isLeftMatching (hM : IsHomogeneousMatching r k M) :
     IsLeftMatching (r k) M := ⟨hM.1, hM.2.1⟩
+
 theorem IsHomogeneousMatching.rel (hM : IsHomogeneousMatching r k M) {p : β k × β (k + 1)}
     (hp : p ∈ M) : r k p.1 p.2 := hM.1 p hp
+
 theorem IsHomogeneousMatching.eq_of_fst_eq (hM : IsHomogeneousMatching r k M)
     {p q : β k × β (k + 1)} (hp : p ∈ M) (hq : q ∈ M) (h : p.1 = q.1) : p = q :=
   hM.2.1 p hp q hq h
+
 theorem IsHomogeneousMatching.eq_of_snd_eq (hM : IsHomogeneousMatching r k M)
     {p q : β k × β (k + 1)} (hp : p ∈ M) (hq : q ∈ M) (h : p.2 = q.2) : p = q :=
   hM.2.2 p hp q hq h
+
 theorem IsHomogeneousMatching.mono {M' : Finset (β k × β (k + 1))}
     (hM : IsHomogeneousMatching r k M) (hsub : M' ⊆ M) : IsHomogeneousMatching r k M' :=
   ⟨fun p hp ↦ hM.1 p (hsub hp), fun p hp q hq ↦ hM.2.1 p (hsub hp) q (hsub hq),
     fun p hp q hq ↦ hM.2.2 p (hsub hp) q (hsub hq)⟩
+
 theorem IsHomogeneousMatching.card_downSet_eq (hM : IsHomogeneousMatching r k M) :
     (downSet M).card = M.card := hM.isLeftMatching.card_downSet_eq
+
 theorem IsHomogeneousMatching.card_upSet_eq (hM : IsHomogeneousMatching r k M) :
     (upSet M).card = M.card := card_upSet_eq_of_snd_inj hM.2.2
+
 theorem IsHomogeneousMatching.isAcyclic_iff_exists_list (hM : IsHomogeneousMatching r k M) :
     IsAcyclic (r k) M ↔ ∃ L : List (β k × β (k + 1)), L.Nodup ∧ (∀ p, p ∈ L ↔ p ∈ M) ∧
       L.Pairwise (fun p q ↦ ¬ r k p.1 q.2) :=
@@ -657,13 +740,17 @@ end HomogeneousProps
 /-- Ungraded incidence relation on `Σ k, β k` assembled from `r : ∀ k, β k → β (k + 1) → Prop`. -/
 def gradedRel (r : ∀ k : ℕ, β k → β (k + 1) → Prop) (a b : Σ k, β k) : Prop :=
   ∃ h : a.1 + 1 = b.1, r a.1 a.2 (h ▸ b.2)
+
 theorem gradedRel_def (r : ∀ k : ℕ, β k → β (k + 1) → Prop) (a b : Σ k, β k) :
     gradedRel r a b ↔ ∃ h : a.1 + 1 = b.1, r a.1 a.2 (h ▸ b.2) := by rfl
+
 @[simp, grind =] theorem gradedRel_mk_succ_iff {r : ∀ k : ℕ, β k → β (k + 1) → Prop} {k : ℕ}
     {x : β k} {y : β (k + 1)} : gradedRel r ⟨k, x⟩ ⟨k + 1, y⟩ ↔ r k x y :=
   ⟨fun ⟨_, hr⟩ ↦ hr, fun hr ↦ ⟨rfl, hr⟩⟩
+
 @[simp] theorem not_gradedRel_self (r : ∀ k : ℕ, β k → β (k + 1) → Prop) (a : Σ k, β k) :
     ¬ gradedRel r a a := fun hab ↦ by have := hab.1; omega
+
 theorem fst_add_one_eq_of_gradedRel {r : ∀ k : ℕ, β k → β (k + 1) → Prop} {a b : Σ k, β k}
     (hab : gradedRel r a b) : a.1 + 1 = b.1 := hab.1
 
@@ -678,19 +765,24 @@ def liftPairEmb (k : ℕ) : (β k × β (k + 1)) ↪ (Σ n, β n) × (Σ n, β n
 /-- Lift a degree-`k` homogeneous set of pairs `M` into `(Σ n, β n) × (Σ n, β n)`. -/
 def liftMatching (k : ℕ) (M : Finset (β k × β (k + 1))) : Finset ((Σ n, β n) × (Σ n, β n)) :=
   M.map (liftPairEmb k)
+
 theorem liftMatching_def (k : ℕ) (M : Finset (β k × β (k + 1))) :
     liftMatching k M = M.map (liftPairEmb k) := by rfl
+
 theorem mem_liftMatching_iff {k : ℕ} {M : Finset (β k × β (k + 1))}
     {q : (Σ n, β n) × (Σ n, β n)} :
     q ∈ liftMatching k M ↔ ∃ p ∈ M, (⟨k, p.1⟩, ⟨k + 1, p.2⟩) = q := by
   rw [liftMatching_def, Finset.mem_map]; rfl
+
 @[simp, grind =] theorem mk_mem_liftMatching_iff {k : ℕ} {M : Finset (β k × β (k + 1))}
     {x : β k} {y : β (k + 1)} :
     (⟨k, x⟩, ⟨k + 1, y⟩) ∈ liftMatching k M ↔ (x, y) ∈ M := by
   change liftPairEmb k (x, y) ∈ M.map (liftPairEmb k) ↔ (x, y) ∈ M
   exact Finset.mem_map' (liftPairEmb k)
+
 @[simp] theorem card_liftMatching (k : ℕ) (M : Finset (β k × β (k + 1))) :
     (liftMatching k M).card = M.card := Finset.card_map _
+
 @[simp] theorem liftMatching_empty (k : ℕ) : liftMatching (β := β) k ∅ = ∅ := by rfl
 
 private lemma deg_of_mem_liftMatching {k : ℕ} {M : Finset (β k × β (k + 1))}
@@ -852,11 +944,13 @@ section Witnesses
 
 /-- Incidence relation on `Fin 4` where `0` is flat/internal (`{2, 3}`) and `1` is free (`{3}`). -/
 def acyclicWitnessRel (x y : Fin 4) : Prop := (x = 0 ∧ (y = 2 ∨ y = 3)) ∨ (x = 1 ∧ y = 3)
+
 private instance : DecidableRel acyclicWitnessRel := fun _ _ ↦ by
   unfold acyclicWitnessRel; infer_instance
 
 /-- 2-pair partial matching `{(0, 2), (1, 3)}` on `Fin 4`. -/
 def acyclicWitnessMatching : Finset (Fin 4 × Fin 4) := {(0, 2), (1, 3)}
+
 /-- Explicit Kozlov topological ordering `[(1, 3), (0, 2)]` of `acyclicWitnessMatching`. -/
 def acyclicWitnessList : List (Fin 4 × Fin 4) := [(1, 3), (0, 2)]
 
@@ -888,8 +982,10 @@ theorem isAcyclic_acyclicWitness :
 
 /-- Complete bipartite incidence between `{0, 1}` and `{2, 3}` on `Fin 4`. -/
 def cycleWitnessRel (x y : Fin 4) : Prop := (x = 0 ∨ x = 1) ∧ (y = 2 ∨ y = 3)
+
 private instance : DecidableRel cycleWitnessRel := fun _ _ ↦ by
   unfold cycleWitnessRel; infer_instance
+
 /-- Matching `{(0, 2), (1, 3)}` on `Fin 4` admitting a length-2 Morse cycle. -/
 def cycleWitnessMatching : Finset (Fin 4 × Fin 4) := {(0, 2), (1, 3)}
 
@@ -906,8 +1002,10 @@ theorem not_isAcyclic_cycleWitness :
 
 /-- Incidence relation on `Fin 3` in which both `0` and `1` are related to `2`. -/
 def leftOnlyCollisionRel (x y : Fin 3) : Prop := (x = 0 ∨ x = 1) ∧ y = 2
+
 private instance : DecidableRel leftOnlyCollisionRel := fun _ _ ↦ by
   unfold leftOnlyCollisionRel; infer_instance
+
 /-- Right-colliding left-matching `{(0, 2), (1, 2)}` on `Fin 3`. -/
 def leftOnlyCollisionMatching : Finset (Fin 3 × Fin 3) := {(0, 2), (1, 2)}
 
@@ -943,8 +1041,10 @@ theorem not_exists_topological_list_leftOnlyCollision :
 
 /-- Two-step chain incidence `0 ≺ 1 ≺ 2` on `Fin 3`. -/
 def chainOverlapRel (x y : Fin 3) : Prop := (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2)
+
 private instance : DecidableRel chainOverlapRel := fun _ _ ↦ by
   unfold chainOverlapRel; infer_instance
+
 /-- Two-pair set `{(0, 1), (1, 2)}` on `Fin 3` with overlapping `downSet` and `upSet` at `1`. -/
 def chainOverlapMatching : Finset (Fin 3 × Fin 3) := {(0, 1), (1, 2)}
 

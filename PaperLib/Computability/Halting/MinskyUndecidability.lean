@@ -449,30 +449,38 @@ private def dovetailEquivFin (m1 m2 m3 m4 m5 m6 : ℕ) :
     finSumFinEquiv
 
 private def σuMap : Fin 11 → Fin 12 := ![4, 0, 1, 2, 3, 5, 6, 7, 8, 9, 10]
+
 private theorem σuMap_inj : Function.Injective σuMap := fun a b h ↦ by
   fin_cases a <;> fin_cases b <;> simp_all [σuMap]
+
 private def σpMap : Fin 8 → Fin 12 := ![5, 6, 7, 0, 1, 2, 3, 4]
+
 private theorem σpMap_inj : Function.Injective σpMap := fun a b h ↦ by
   fin_cases a <;> fin_cases b <;> simp_all [σpMap]
 
 private def dtDiagLoop {kf mf : ℕ} (P_diag : CounterProgram kf (Fin mf)) :=
   P_diag.mapRegs (callRegMap (K := 12 + kf) le_rfl ⟨4, by decide⟩ ⟨8, by decide⟩)
+
 private def dtExtract (kf : ℕ) :=
   CounterProgram.seq
     (CounterProgram.unpairProg.mapRegs
       ((Fin.castLE (by omega) : Fin 12 → Fin (12 + kf)) ∘ σuMap))
     (CounterProgram.seq (CounterProgram.clearReg (12 + kf) ⟨1, by omega⟩)
       (CounterProgram.clearReg (12 + kf) ⟨4, by omega⟩))
+
 private def dtVisitMove (kf : ℕ) :=
   CounterProgram.moveAdd (12 + kf) ⟨0, by omega⟩ ⟨5, by omega⟩
+
 private def dtRecPre {kf mf : ℕ} (P_diag : CounterProgram kf (Fin mf)) :=
   CounterProgram.seq
     (CounterProgram.pairProg.mapRegs
       ((Fin.castLE (by omega) : Fin 12 → Fin (12 + kf)) ∘ σpMap))
     (P_diag.mapRegs (callRegMap (K := 12 + kf) le_rfl ⟨7, by decide⟩ ⟨8, by decide⟩))
+
 private def dtRecFail (kf : ℕ) :=
   CounterProgram.seq (CounterProgram.clearReg (12 + kf) ⟨7, by omega⟩)
     (CounterProgram.inc1 (12 + kf) ⟨6, by omega⟩)
+
 private def dtRecSucc (kf : ℕ) :=
   CounterProgram.seq (CounterProgram.clearReg (12 + kf) ⟨5, by omega⟩)
     (CounterProgram.seq (CounterProgram.clearReg (12 + kf) ⟨6, by omega⟩)
@@ -513,21 +521,29 @@ private def dovetailMachine {kf mf : ℕ} (P_diag : CounterProgram kf (Fin mf)) 
       some (((dtRecSucc kf).next q).map (resolveExit .recoverSucc .loopHead))
 
 private def rLoop (K z : ℕ) : Fin K → ℕ := fun i ↦ if i.1 = 4 then z else 0
+
 private def rLoopBranch (K z : ℕ) : Fin K → ℕ :=
   fun i ↦ if i.1 = 4 then z else if i.1 = 8 then diagHit z else 0
+
 private def rVisit (K e : ℕ) : Fin K → ℕ := fun i ↦ if i.1 = 0 then e else 0
+
 private def rRecover (K e w' : ℕ) : Fin K → ℕ :=
   fun i ↦ if i.1 = 5 then e else if i.1 = 6 then w' else 0
+
 private def rRecBranch (K e w' : ℕ) : Fin K → ℕ :=
   fun i ↦ if i.1 = 5 then e else if i.1 = 6 then w'
     else if i.1 = 7 then Nat.pair e w' else if i.1 = 8 then diagHit (Nat.pair e w') else 0
+
 private def rRecBranch0 (K e w' : ℕ) : Fin K → ℕ :=
   fun i ↦ if i.1 = 5 then e else if i.1 = 6 then w'
     else if i.1 = 7 then Nat.pair e w' else 0
+
 private def cfgLoop (kf mf z : ℕ) : CounterConfig (12 + kf) (DtState kf mf) :=
   ⟨.loopHead, rLoop (12 + kf) z⟩
+
 private def cfgVisit (kf mf e : ℕ) : CounterConfig (12 + kf) (DtState kf mf) :=
   ⟨.visitState, rVisit (12 + kf) e⟩
+
 private def cfgRecover (kf mf e w' : ℕ) : CounterConfig (12 + kf) (DtState kf mf) :=
   ⟨.recoverHead, rRecover (12 + kf) e w'⟩
 
@@ -1143,6 +1159,7 @@ private def haltEquivFin (m1 m2 : ℕ) : HaltState m1 m2 ≃ Fin (3 + (m1 + m2))
   eSum.trans (((Equiv.refl (Fin 3)).sumCongr finSumFinEquiv).trans finSumFinEquiv)
 
 private def σidMap : Fin 8 → Fin 12 := fun i ↦ ⟨i.1, by omega⟩
+
 private theorem σidMap_inj : Function.Injective σidMap := fun _ _ h ↦
   Fin.ext (by simpa [σidMap] using congrArg Fin.val h)
 
@@ -1151,9 +1168,11 @@ private def htPre {kf mf : ℕ} (P_diag : CounterProgram kf (Fin mf)) :=
     (CounterProgram.pairProg.mapRegs
       ((Fin.castLE (by omega) : Fin 12 → Fin (12 + kf)) ∘ σidMap))
     (P_diag.mapRegs (callRegMap (K := 12 + kf) le_rfl ⟨2, by decide⟩ ⟨8, by decide⟩))
+
 private def htFail (kf : ℕ) :=
   CounterProgram.seq (CounterProgram.clearReg (12 + kf) ⟨2, by omega⟩)
     (CounterProgram.inc1 (12 + kf) ⟨1, by omega⟩)
+
 private abbrev HtState (kf mf : ℕ) :=
   HaltState (progStates CounterProgram.pairProg + mf) (progStates (htFail kf))
 
@@ -1171,12 +1190,15 @@ private def haltMachine {kf mf : ℕ} (P_diag : CounterProgram kf (Fin mf)) :
 
 private def rSearch (K e w' : ℕ) : Fin K → ℕ :=
   fun i ↦ if i.1 = 0 then e else if i.1 = 1 then w' else 0
+
 private def rSearchBranch (K e w' : ℕ) : Fin K → ℕ :=
   fun i ↦ if i.1 = 0 then e else if i.1 = 1 then w'
     else if i.1 = 2 then Nat.pair e w' else if i.1 = 8 then diagHit (Nat.pair e w') else 0
+
 private def rSearchBranch0 (K e w' : ℕ) : Fin K → ℕ :=
   fun i ↦ if i.1 = 0 then e else if i.1 = 1 then w'
     else if i.1 = 2 then Nat.pair e w' else 0
+
 private def cfgSearch (kf mf e w' : ℕ) : CounterConfig (12 + kf) (HtState kf mf) :=
   ⟨.searchHead, rSearch (12 + kf) e w'⟩
 

@@ -46,27 +46,33 @@ theorem isConvQuasiInfinitelyDivisible_def (μ : Measure E) :
     IsConvQuasiInfinitelyDivisible μ ↔ IsProbabilityMeasure μ ∧
       ∃ μ₁ μ₂ : Measure E, IsInfinitelyDivisible μ₁ ∧ IsInfinitelyDivisible μ₂ ∧ μ ∗ μ₂ = μ₁ := by
   rfl
+
 @[simp, grind =] theorem isConvQuasiInfinitelyDivisible_iff (μ : Measure E) :
     IsConvQuasiInfinitelyDivisible μ ↔ IsProbabilityMeasure μ ∧
       ∃ μ₁ μ₂ : Measure E, IsInfinitelyDivisible μ₁ ∧ IsInfinitelyDivisible μ₂ ∧ μ ∗ μ₂ = μ₁ := by
   rfl
+
 /-- Every quasi-infinitely divisible measure is a probability measure. -/
 theorem IsConvQuasiInfinitelyDivisible.isProbabilityMeasure {μ : Measure E}
     (hμ : IsConvQuasiInfinitelyDivisible μ) : IsProbabilityMeasure μ := hμ.1
+
 /-- Infinitely divisible convolution quotient factors of a quasi-infinitely divisible measure. -/
 theorem IsConvQuasiInfinitelyDivisible.exists_infinitelyDivisible_conv {μ : Measure E}
     (hμ : IsConvQuasiInfinitelyDivisible μ) :
     ∃ μ₁ μ₂ : Measure E, IsInfinitelyDivisible μ₁ ∧ IsInfinitelyDivisible μ₂ ∧ μ ∗ μ₂ = μ₁ := hμ.2
+
 /-- Every infinitely divisible probability measure is quasi-infinitely divisible. -/
 theorem IsInfinitelyDivisible.isConvQuasiInfinitelyDivisible [MeasurableAdd₂ E] {μ : Measure E}
     (hμ : IsInfinitelyDivisible μ) : IsConvQuasiInfinitelyDivisible μ := by
   let := hμ.isProbabilityMeasure
   exact ⟨inferInstance, μ, Measure.dirac 0, hμ, isInfinitelyDivisible_dirac_zero,
     by rw [Measure.conv_comm, Measure.dirac_zero_conv]⟩
+
 /-- The Dirac mass at zero is quasi-infinitely divisible. -/
 theorem isQuasiInfinitelyDivisible_dirac_zero [MeasurableAdd₂ E] :
     IsConvQuasiInfinitelyDivisible (Measure.dirac (0 : E)) :=
   isInfinitelyDivisible_dirac_zero.isConvQuasiInfinitelyDivisible
+
 /-- The convolution of two quasi-infinitely divisible measures is quasi-infinitely divisible. -/
 theorem IsConvQuasiInfinitelyDivisible.conv [MeasurableAdd₂ E] {μ ν : Measure E}
     (hμ : IsConvQuasiInfinitelyDivisible μ) (hν : IsConvQuasiInfinitelyDivisible ν) :
@@ -78,6 +84,7 @@ theorem IsConvQuasiInfinitelyDivisible.conv [MeasurableAdd₂ E] {μ ν : Measur
   refine ⟨inferInstance, μ₁ ∗ ν₁, μ₂ ∗ ν₂, hμ₁.conv hν₁, hμ₂.conv hν₂, ?_⟩
   rw [Measure.conv_assoc, ← Measure.conv_assoc ν μ₂ ν₂, Measure.conv_comm ν μ₂,
     Measure.conv_assoc μ₂ ν ν₂, ← Measure.conv_assoc μ μ₂, hμeq, hνeq]
+
 /-- Measurable additive homomorphisms preserve quasi-infinite divisibility. -/
 theorem IsConvQuasiInfinitelyDivisible.map [MeasurableAdd₂ E] {F : Type*} [AddCommMonoid F]
     [MeasurableSpace F] [MeasurableAdd₂ F] {μ : Measure E} (hμ : IsConvQuasiInfinitelyDivisible μ)
@@ -87,6 +94,7 @@ theorem IsConvQuasiInfinitelyDivisible.map [MeasurableAdd₂ E] {F : Type*} [Add
   let := hμ₂.isProbabilityMeasure
   exact ⟨(Measure.isProbabilityMeasure_map_iff hf.aemeasurable).mpr inferInstance, μ₁.map f,
     μ₂.map f, hμ₁.map f hf, hμ₂.map f hf, by rw [← Measure.map_conv_addMonoidHom f hf, heq]⟩
+
 /-- Measurable additive equivalences preserve infinite divisibility in both directions. -/
 theorem isInfinitelyDivisible_map_addEquiv_iff [MeasurableAdd₂ E] {F : Type*} [AddCommMonoid F]
     [MeasurableSpace F] [MeasurableAdd₂ F] (μ : Measure E) (e : E ≃+ F)
@@ -94,6 +102,7 @@ theorem isInfinitelyDivisible_map_addEquiv_iff [MeasurableAdd₂ E] {F : Type*} 
     IsInfinitelyDivisible (μ.map e) ↔ IsInfinitelyDivisible μ :=
   ⟨fun h ↦ by simpa [Measure.map_map hes he, Function.comp_def] using
     IsInfinitelyDivisible.map h e.symm.toAddMonoidHom hes, fun h ↦ h.map e.toAddMonoidHom he⟩
+
 /-- Measurable additive equivalences preserve quasi-infinite divisibility in both directions. -/
 theorem isQuasiInfinitelyDivisible_map_addEquiv_iff [MeasurableAdd₂ E] {F : Type*}
     [AddCommMonoid F] [MeasurableSpace F] [MeasurableAdd₂ F] (μ : Measure E) (e : E ≃+ F)
@@ -109,15 +118,18 @@ theorem isInfinitelyDivisible_dirac_of_module {E : Type*} [AddCommMonoid E] [Mod
   refine ⟨inferInstance, fun n hn ↦ ⟨Measure.dirac ((n : ℝ)⁻¹ • a), inferInstance, ?_⟩⟩
   rw [Measure.convolutionPower_dirac, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul,
     mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hn.ne'), one_smul]
+
 /-- Point masses on a real vector space with measurable addition are quasi-infinitely divisible. -/
 theorem isQuasiInfinitelyDivisible_dirac {E : Type*} [AddCommMonoid E] [Module ℝ E]
     [MeasurableSpace E] [MeasurableAdd₂ E] (a : E) :
     IsConvQuasiInfinitelyDivisible (Measure.dirac a) :=
   (isInfinitelyDivisible_dirac_of_module a).isConvQuasiInfinitelyDivisible
+
 private lemma dirac_conv_eq_map_add (a : ℝ) (ρ : Measure ℝ) [SFinite ρ] :
     Measure.dirac a ∗ ρ = ρ.map (fun x ↦ a + x) :=
   Measure.ext_of_lintegral _ fun _ hf ↦ by
     rw [Measure.lintegral_conv hf, lintegral_dirac' _ (by fun_prop), lintegral_map hf (by fun_prop)]
+
 /-- Real affine maps $x \mapsto a + b x$ preserve infinite divisibility. -/
 theorem IsInfinitelyDivisible.affineMap {μ : Measure ℝ} (hμ : IsInfinitelyDivisible μ)
     (a b : ℝ) : IsInfinitelyDivisible (μ.map fun x ↦ a + b * x) := by
@@ -126,6 +138,7 @@ theorem IsInfinitelyDivisible.affineMap {μ : Measure ℝ} (hμ : IsInfinitelyDi
   have hmap : Measure.dirac a ∗ μ.map (b * ·) = μ.map (fun x ↦ a + b * x) := by
     rw [dirac_conv_eq_map_add, Measure.map_map (by fun_prop) (by fun_prop)]; rfl
   exact hmap ▸ (isInfinitelyDivisible_dirac_of_module a).conv hmul
+
 /-- Real affine maps $x \mapsto a + b x$ preserve quasi-infinite divisibility. -/
 theorem IsConvQuasiInfinitelyDivisible.affineMap {μ : Measure ℝ}
     (hμ : IsConvQuasiInfinitelyDivisible μ) (a b : ℝ) :
@@ -135,28 +148,34 @@ theorem IsConvQuasiInfinitelyDivisible.affineMap {μ : Measure ℝ}
   have hmap : Measure.dirac a ∗ μ.map (b * ·) = μ.map (fun x ↦ a + b * x) := by
     rw [dirac_conv_eq_map_add, Measure.map_map (by fun_prop) (by fun_prop)]; rfl
   exact hmap ▸ (isQuasiInfinitelyDivisible_dirac a).conv hmul
+
 /-! ### One-dimensional Euclidean bridges and nonvanishing characteristic functions -/
+
 private def realToEucOneAddEquiv : ℝ ≃+ EuclideanSpace ℝ (Fin 1) where
   toFun := EuclideanSpace.single (0 : Fin 1); invFun x := x 0; left_inv _ := by simp
   right_inv x := by ext i; fin_cases i; simp
   map_add' _ _ := by ext i; fin_cases i; simp
+
 private lemma charFun_map_single_zero (μ : Measure ℝ) (t : ℝ) :
     charFun (μ.map (EuclideanSpace.single (0 : Fin 1))) (EuclideanSpace.single (0 : Fin 1) t) =
       charFun μ t := by
   rw [charFun_apply, integral_map (EuclideanSpace.measurable_single (0 : Fin 1)).aemeasurable
     (by fun_prop), charFun_apply_real]
   exact integral_congr_ae (ae_of_all _ fun _ ↦ by simp [EuclideanSpace.inner_single_left, mul_comm])
+
 /-- Equivalence of infinite divisibility between $\mathbb{R}$ and `EuclideanSpace ℝ (Fin 1)`. -/
 theorem isInfinitelyDivisible_real_iff_euclideanSpace (μ : Measure ℝ) :
     IsInfinitelyDivisible μ ↔ IsInfinitelyDivisible (μ.map (EuclideanSpace.single (0 : Fin 1))) :=
   (isInfinitelyDivisible_map_addEquiv_iff μ realToEucOneAddEquiv
     (EuclideanSpace.measurable_single (0 : Fin 1)) (PiLp.continuous_apply 2 _ 0).measurable).symm
+
 /-- Equivalence of quasi-infinite divisibility between $\mathbb{R}$ and 1D Euclidean space. -/
 theorem isQuasiInfinitelyDivisible_real_iff_euclideanSpace (μ : Measure ℝ) :
     IsConvQuasiInfinitelyDivisible μ ↔
       IsConvQuasiInfinitelyDivisible (μ.map (EuclideanSpace.single (0 : Fin 1))) :=
   (isQuasiInfinitelyDivisible_map_addEquiv_iff μ realToEucOneAddEquiv
     (EuclideanSpace.measurable_single (0 : Fin 1)) (PiLp.continuous_apply 2 _ 0).measurable).symm
+
 /-- Characteristic functions of quasi-infinitely divisible laws on $\mathbb{R}^d$ never vanish. -/
 theorem IsConvQuasiInfinitelyDivisible.charFun_ne_zero {d : ℕ}
     {μ : Measure (EuclideanSpace ℝ (Fin d))} (hμ : IsConvQuasiInfinitelyDivisible μ)
@@ -166,17 +185,21 @@ theorem IsConvQuasiInfinitelyDivisible.charFun_ne_zero {d : ℕ}
   let := hμ₂.isProbabilityMeasure
   exact left_ne_zero_of_mul (b := charFun μ₂ u)
     (by rw [← charFun_conv, heq]; exact hμ₁.charFun_ne_zero u)
+
 /-- Characteristic functions of infinitely divisible measures on $\mathbb{R}$ never vanish. -/
 theorem IsInfinitelyDivisible.charFun_real_ne_zero {μ : Measure ℝ}
     (hμ : IsInfinitelyDivisible μ) (t : ℝ) : charFun μ t ≠ 0 :=
   charFun_map_single_zero μ t ▸ ((isInfinitelyDivisible_real_iff_euclideanSpace μ).mp
     hμ).charFun_ne_zero _
+
 /-- Characteristic functions of quasi-infinitely divisible measures on $\mathbb{R}$ never vanish. -/
 theorem IsConvQuasiInfinitelyDivisible.charFun_real_ne_zero {μ : Measure ℝ}
     (hμ : IsConvQuasiInfinitelyDivisible μ) (t : ℝ) : charFun μ t ≠ 0 :=
   charFun_map_single_zero μ t ▸ ((isQuasiInfinitelyDivisible_real_iff_euclideanSpace μ).mp
     hμ).charFun_ne_zero _
+
 /-! ### Compound Poisson and Gamma laws -/
+
 /-- Compound Poisson probability measures `compoundPoissonMeasure r ν` are infinitely divisible. -/
 theorem isInfinitelyDivisible_compoundPoisson {E : Type*} [AddCommMonoid E]
     [MeasurableSpace E] [MeasurableAdd₂ E] (r : ℝ≥0) (ν : Measure E) [IsProbabilityMeasure ν] :
@@ -191,6 +214,7 @@ theorem isInfinitelyDivisible_compoundPoisson {E : Type*} [AddCommMonoid E]
         TauCeti.Probability.compoundPoissonMeasure_conv_compoundPoissonMeasure,
         Nat.cast_succ, add_mul, one_mul]
   rw [hpow n, mul_div_cancel₀ r (Nat.cast_ne_zero.mpr hn.ne')]
+
 /-- Gamma probability measures `gammaMeasure a r` ($a > 0$, $r > 0$) are infinitely divisible. -/
 theorem isInfinitelyDivisible_gammaMeasure {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     IsInfinitelyDivisible (gammaMeasure a r) := by
@@ -209,6 +233,7 @@ theorem isInfinitelyDivisible_gammaMeasure {a r : ℝ} (ha : 0 < a) (hr : 0 < r)
       congr 1; push_cast; ring
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   rw [hpow m, mul_div_cancel₀ a (Nat.cast_ne_zero.mpr hn.ne')]
+
 /-- Characteristic function of the exponential distribution `gammaMeasure 1 r` ($r > 0$). -/
 theorem charFun_gammaMeasure_one {r : ℝ} (hr : 0 < r) (t : ℝ) :
     charFun (gammaMeasure 1 r) t = (r : ℂ) / ((r : ℂ) - Complex.I * (t : ℂ)) := by
@@ -246,30 +271,36 @@ def continuousBernoulliPDFReal (q x : ℝ) : ℝ :=
   if x ∈ Set.Icc (0 : ℝ) 1 then
     if q = 1 / 2 then 1 else Real.log (q / (1 - q)) / (2 * q - 1) * q ^ x * (1 - q) ^ (1 - x)
   else 0
+
 /-- Defining equation for `ProbabilityTheory.continuousBernoulliPDFReal`. -/
 theorem continuousBernoulliPDFReal_def (q x : ℝ) :
     continuousBernoulliPDFReal q x = if x ∈ Set.Icc (0 : ℝ) 1 then
       if q = 1 / 2 then 1 else Real.log (q / (1 - q)) / (2 * q - 1) * q ^ x * (1 - q) ^ (1 - x)
       else 0 := by rfl
+
 /-- Outside $[0, 1]$, `continuousBernoulliPDFReal q` vanishes. -/
 theorem continuousBernoulliPDFReal_of_notMem_Icc (q : ℝ) {x : ℝ} (hx : x ∉ Set.Icc (0 : ℝ) 1) :
     continuousBernoulliPDFReal q x = 0 := by simp [continuousBernoulliPDFReal_def, hx]
+
 /-- On $[0, 1]$ at $q = 1/2$, `continuousBernoulliPDFReal (1 / 2) x = 1`. -/
 theorem continuousBernoulliPDFReal_half_of_mem_Icc {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
     continuousBernoulliPDFReal (1 / 2) x = 1 := by
   simp only [continuousBernoulliPDFReal_def, hx, ↓reduceIte]
+
 /-- On $[0, 1]$ for $q \ne 1/2$, `continuousBernoulliPDFReal q x` is the log-odds power density. -/
 theorem continuousBernoulliPDFReal_of_mem_Icc_of_ne_half {q x : ℝ}
     (hx : x ∈ Set.Icc (0 : ℝ) 1) (hne : q ≠ 1 / 2) :
     continuousBernoulliPDFReal q x =
       Real.log (q / (1 - q)) / (2 * q - 1) * q ^ x * (1 - q) ^ (1 - x) := by
   simp only [continuousBernoulliPDFReal_def, hx, hne, ↓reduceIte]
+
 private lemma log_div_one_sub_ne_zero {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1) (hne : q ≠ 1 / 2) :
     Real.log (q / (1 - q)) ≠ 0 := fun hlog ↦ by
   have h1q : 0 < 1 - q := sub_pos.mpr hq.2
   have hexp := congrArg Real.exp hlog
   rw [Real.exp_log (div_pos hq.1 h1q), Real.exp_zero, div_eq_one_iff_eq h1q.ne'] at hexp
   exact hne (by linarith)
+
 private lemma continuousBernoulliPDFReal_eq_exp {q x : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1)
     (hne : q ≠ 1 / 2) (hx : x ∈ Set.Icc (0 : ℝ) 1) :
     continuousBernoulliPDFReal q x =
@@ -285,6 +316,7 @@ private lemma continuousBernoulliPDFReal_eq_exp {q x : ℝ} (hq : q ∈ Set.Ioo 
       Real.exp_add, Real.exp_log h1q]
   rw [mul_assoc, hpow]; field_simp [h1q.ne', show 2 * q - 1 ≠ 0 from fun h ↦ hne (by linarith)]
   ring
+
 /-- Nonnegativity of the continuous Bernoulli density for $q \in (0, 1)$. -/
 theorem continuousBernoulliPDFReal_nonneg {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1) (x : ℝ) :
     0 ≤ continuousBernoulliPDFReal q x := by
@@ -301,6 +333,7 @@ theorem continuousBernoulliPDFReal_nonneg {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ
       exact mul_nonneg (mul_nonneg hcoef.le (Real.rpow_nonneg hq.1.le x))
         (Real.rpow_nonneg h1q.le (1 - x))
   · exact (continuousBernoulliPDFReal_of_notMem_Icc q hx).ge
+
 /-- Measurability of `continuousBernoulliPDFReal q`. -/
 @[fun_prop]
 theorem measurable_continuousBernoulliPDFReal (q : ℝ) :
@@ -313,9 +346,11 @@ theorem measurable_continuousBernoulliPDFReal (q : ℝ) :
 /-- The continuous Bernoulli measure on $\mathbb{R}$ with parameter $q$. -/
 def continuousBernoulliMeasure (q : ℝ) : Measure ℝ :=
   volume.withDensity fun x ↦ ENNReal.ofReal (continuousBernoulliPDFReal q x)
+
 /-- Defining equation for `ProbabilityTheory.continuousBernoulliMeasure`. -/
 theorem continuousBernoulliMeasure_def (q : ℝ) : continuousBernoulliMeasure q =
     volume.withDensity fun x ↦ ENNReal.ofReal (continuousBernoulliPDFReal q x) := by rfl
+
 private lemma continuousBernoulliMeasure_eq_restrict (q : ℝ) :
     continuousBernoulliMeasure q =
       (volume.restrict (Set.Icc (0 : ℝ) 1)).withDensity fun x ↦
@@ -325,6 +360,7 @@ private lemma continuousBernoulliMeasure_eq_restrict (q : ℝ) :
   · rw [Set.indicator_of_mem hx]
   · rw [Set.indicator_of_notMem hx, continuousBernoulliPDFReal_of_notMem_Icc _ hx,
       ENNReal.ofReal_zero]
+
 /-- At $q = 1/2$, `continuousBernoulliMeasure (1 / 2)` is `volume.restrict (Set.Icc 0 1)`. -/
 theorem continuousBernoulliMeasure_half :
     continuousBernoulliMeasure (1 / 2) = volume.restrict (Set.Icc (0 : ℝ) 1) := by
@@ -334,6 +370,7 @@ theorem continuousBernoulliMeasure_half :
       ENNReal.ofReal_one]
   · rw [Set.indicator_of_notMem hx, continuousBernoulliPDFReal_of_notMem_Icc _ hx,
       ENNReal.ofReal_zero]
+
 /-- For every $q \in (0, 1)$, `continuousBernoulliMeasure q` is a probability measure. -/
 theorem isProbabilityMeasure_continuousBernoulliMeasure {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1) :
     IsProbabilityMeasure (continuousBernoulliMeasure q) := by
@@ -363,6 +400,7 @@ theorem isProbabilityMeasure_continuousBernoulliMeasure {q : ℝ} (hq : q ∈ Se
       (Continuous.intervalIntegrable (by fun_prop) _ _),
       show (Real.exp lam - 1)⁻¹ * Real.exp (lam * 1) - (Real.exp lam - 1)⁻¹ * Real.exp (lam * 0) =
         1 by rw [mul_one, mul_zero, Real.exp_zero]; field_simp [hexp_ne], ENNReal.ofReal_one]
+
 private lemma integral_cexp_Icc_zero_one {w : ℂ} (hw : w ≠ 0) :
     ∫ x in (0 : ℝ)..1, Complex.exp (w * (x : ℂ)) = (Complex.exp w - 1) / w := by
   have hderiv : ∀ x ∈ Set.uIcc (0 : ℝ) 1,
@@ -371,9 +409,11 @@ private lemma integral_cexp_Icc_zero_one {w : ℂ} (hw : w ≠ 0) :
       w).congr_deriv (by simp [mul_div_cancel_right₀ _ hw])
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
     (Continuous.intervalIntegrable (by fun_prop) _ _)]; simp [sub_div]
+
 private lemma ofReal_add_I_mul_ne_zero {a : ℝ} (ha : a ≠ 0) (t : ℝ) :
     (a : ℂ) + Complex.I * (t : ℂ) ≠ 0 :=
   fun h ↦ ha (by simpa using congrArg Complex.re h)
+
 /-- Characteristic function of `continuousBernoulliMeasure q` for $q \in (0, 1)$, $q \ne 1/2$. -/
 theorem charFun_continuousBernoulliMeasure_of_ne_half {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1)
     (hne : q ≠ 1 / 2) (t : ℝ) :
@@ -406,6 +446,7 @@ theorem charFun_continuousBernoulliMeasure_of_ne_half {q : ℝ} (hq : q ∈ Set.
   rw [Complex.exp_add, hcexp_lam, hexp_lam]
   simp only [Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_one]
   field_simp [hw_ne, h1qc, h2qc]; ring
+
 private lemma isProbabilityMeasure_sum_dirac {f : ℕ → ℝ} {x : ℕ → ℝ} (hf : ∀ n, 0 ≤ f n)
     (hsum : HasSum f 1) :
     IsProbabilityMeasure (Measure.sum fun n ↦ ENNReal.ofReal (f n) • Measure.dirac (x n)) := by
@@ -413,6 +454,7 @@ private lemma isProbabilityMeasure_sum_dirac {f : ℕ → ℝ} {x : ℕ → ℝ}
   simp only [smul_apply, Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ,
     Pi.one_apply, smul_eq_mul, mul_one, ← ENNReal.ofReal_tsum_of_nonneg hf hsum.summable,
     hsum.tsum_eq, ENNReal.ofReal_one]
+
 private lemma charFun_sum_dirac {f : ℕ → ℝ} {x : ℕ → ℝ} (hf : ∀ n, 0 ≤ f n)
     (hsum : HasSum f 1) (t : ℝ) :
     charFun (Measure.sum fun n ↦ ENNReal.ofReal (f n) • Measure.dirac (x n)) t =
@@ -424,16 +466,20 @@ private lemma charFun_sum_dirac {f : ℕ → ℝ} {x : ℕ → ℝ} (hf : ∀ n,
   refine tsum_congr fun n ↦ ?_
   rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (hf n), Complex.real_smul]
   congr 2; ring
+
 private lemma norm_mul_cexp_lt_one {r : ℝ} (hr : r ∈ Set.Ioo (0 : ℝ) 1) (t : ℝ) :
     ‖(r : ℂ) * Complex.exp (Complex.I * (t : ℂ))‖ < 1 := by
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr.1.le, mul_comm Complex.I,
     Complex.norm_exp_ofReal_mul_I, mul_one]; exact hr.2
+
 private def geomRealMeasure (r : ℝ) : Measure ℝ :=
   Measure.sum fun k : ℕ ↦ ENNReal.ofReal ((1 - r) * r ^ k) • Measure.dirac (k : ℝ)
+
 private lemma hasSum_geomReal {r : ℝ} (hr : r ∈ Set.Ioo (0 : ℝ) 1) :
     HasSum (fun k : ℕ ↦ (1 - r) * r ^ k) 1 := by
   simpa [mul_inv_cancel₀ (sub_pos.mpr hr.2).ne'] using
     (hasSum_geometric_of_lt_one hr.1.le hr.2).mul_left (1 - r)
+
 private lemma charFun_geomRealMeasure {r : ℝ} (hr : r ∈ Set.Ioo (0 : ℝ) 1) (t : ℝ) :
     charFun (geomRealMeasure r) t =
       (1 - (r : ℂ)) / (1 - (r : ℂ) * Complex.exp (Complex.I * (t : ℂ))) := by
@@ -446,6 +492,7 @@ private lemma charFun_geomRealMeasure {r : ℝ} (hr : r ∈ Set.Ioo (0 : ℝ) 1)
     rw [Complex.ofReal_mul, Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_pow, mul_assoc]
     congr 1; rw [mul_pow, ← Complex.exp_nat_mul]; congr 2; push_cast; ring
   simp_rw [hterm, tsum_mul_left, (hasSum_geometric_of_norm_lt_one hz).tsum_eq, div_eq_mul_inv]
+
 private lemma isInfinitelyDivisible_geomRealMeasure {r : ℝ} (hr : r ∈ Set.Ioo (0 : ℝ) 1) :
     IsInfinitelyDivisible (geomRealMeasure r) := by
   let : IsProbabilityMeasure (geomRealMeasure r) :=
@@ -491,6 +538,7 @@ private lemma isInfinitelyDivisible_geomRealMeasure {r : ℝ} (hr : r ∈ Set.Io
       Complex.exp_add, Complex.exp_neg, Complex.exp_log h1z, ← Complex.ofReal_exp,
       Real.exp_log h1r, Complex.ofReal_sub, Complex.ofReal_one, inv_mul_eq_div]
   exact heq ▸ isInfinitelyDivisible_compoundPoisson c.toNNReal ν
+
 private lemma isQuasiInfinitelyDivisible_continuousBernoulliMeasure_of_lt_half {q : ℝ}
     (hq : q ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
     IsConvQuasiInfinitelyDivisible (continuousBernoulliMeasure q) := by
@@ -523,6 +571,7 @@ private lemma isQuasiInfinitelyDivisible_continuousBernoulliMeasure_of_lt_half {
     rw [hrc]; field_simp [h1qc]; linear_combination h0)
   simp only [show q / (1 - q) = r from rfl]
   rw [hμc, hrc]; field_simp [hw1, hw2, h1qc, h2qc, hden]; ring
+
 private lemma continuousBernoulliMeasure_eq_map_one_sub {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1)
     (hne : q ≠ 1 / 2) :
     continuousBernoulliMeasure q =
@@ -565,10 +614,12 @@ theorem isQuasiInfinitelyDivisible_continuousBernoulliMeasure {q : ℝ}
   · rw [continuousBernoulliMeasure_eq_map_one_sub hq hne]
     exact (isQuasiInfinitelyDivisible_continuousBernoulliMeasure_of_lt_half
       ⟨by linarith [hq.2], by linarith [hgt]⟩).affineMap 1 (-1)
+
 /-- Concrete witness: `continuousBernoulliMeasure (2 / 3)` is quasi-infinitely divisible. -/
 theorem isQuasiInfinitelyDivisible_continuousBernoulliMeasure_two_thirds :
     IsConvQuasiInfinitelyDivisible (continuousBernoulliMeasure (2 / 3)) :=
   isQuasiInfinitelyDivisible_continuousBernoulliMeasure (by norm_num) (by norm_num)
+
 /-- At $q = 1/2$, `continuousBernoulliMeasure (1 / 2)` has vanishing `charFun` at $2 \pi$. -/
 theorem charFun_continuousBernoulliMeasure_half_two_pi :
     charFun (continuousBernoulliMeasure (1 / 2)) (2 * Real.pi) = 0 := by
@@ -581,6 +632,7 @@ theorem charFun_continuousBernoulliMeasure_half_two_pi :
       Complex.exp (((2 * Real.pi : ℝ) : ℂ) * (x : ℂ) * Complex.I) = Complex.exp (w * (x : ℂ)) by
         congr 1; simp [w]; ring, integral_cexp_Icc_zero_one hw_ne]
   simp [w, Complex.exp_two_pi_mul_I]
+
 /-- The uniform measure `continuousBernoulliMeasure (1 / 2)` is not quasi-infinitely divisible. -/
 theorem not_isQuasiInfinitelyDivisible_continuousBernoulliMeasure_half :
     ¬ IsConvQuasiInfinitelyDivisible (continuousBernoulliMeasure (1 / 2)) :=
@@ -595,14 +647,17 @@ private lemma neg_re_levyKhintchineKernel_single (s : ℝ) (z : EuclideanSpace �
     simp [EuclideanSpace.inner_single_right, mul_comm]]
   simp only [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     Complex.I_re, Complex.I_im, mul_zero, Complex.exp_ofReal_mul_I_re]; ring
+
 private lemma integrable_one_sub_cos_single (T : LevyTriplet 1) (s : ℝ) :
     Integrable (fun z : EuclideanSpace ℝ (Fin 1) ↦ 1 - Real.cos (z 0 * s)) T.levyMeasure :=
   ((Complex.reCLM.integrable_comp
     (integrable_levyKhintchineKernel T.isLevyMeasure (EuclideanSpace.single (0 : Fin 1) s))).neg
       ).congr (ae_of_all _ (neg_re_levyKhintchineKernel_single s))
+
 private lemma cov_zero_zero_nonneg (T : LevyTriplet 1) : 0 ≤ T.cov 0 0 := by
   simpa [dotProduct, Matrix.mulVec] using
     (Matrix.posSemidef_iff_dotProduct_mulVec.mp T.cov_posSemidef).2 (fun _ : Fin 1 ↦ 1)
+
 private lemma log_norm_charFun_eq_levyKhintchine {ρ : Measure ℝ} (hρ : IsInfinitelyDivisible ρ) :
     ∃ T : LevyTriplet 1, ∀ s : ℝ, Real.log ‖charFun ρ s‖ =
       -(1 / 2 : ℝ) * T.cov 0 0 * s ^ 2 - ∫ z, (1 - Real.cos (z 0 * s)) ∂T.levyMeasure := by
@@ -643,6 +698,7 @@ theorem IsInfinitelyDivisible.pow_four_norm_charFun_le {μ : Measure ℝ}
       rw [show z 0 * (2 * t) = 2 * (z 0 * t) by ring, Real.cos_two_mul]
     nlinarith [Real.cos_le_one (z 0 * t), Real.neg_one_le_cos (z 0 * t)]
   nlinarith [cov_zero_zero_nonneg T, sq_nonneg t]
+
 /-- Strict separation: `continuousBernoulliMeasure (2 / 3)` is not infinitely divisible. -/
 theorem not_isInfinitelyDivisible_continuousBernoulliMeasure_two_thirds :
     ¬ IsInfinitelyDivisible (continuousBernoulliMeasure (2 / 3)) := by
@@ -696,6 +752,7 @@ theorem not_isInfinitelyDivisible_continuousBernoulliMeasure_two_thirds :
       (pow_le_pow_left₀ (by linarith) hlam_lt.le 2)
       (pow_le_pow_left₀ (by linarith [Real.pi_gt_d2]) Real.pi_lt_d2.le 2)) 4) (by norm_num)
   linarith
+
 private lemma exists_bound_infDiv_second_diff {ρ : Measure ℝ} (hρ : IsInfinitelyDivisible ρ)
     (t₀ : ℝ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ τ : ℝ,
       |2 * Real.log ‖charFun ρ τ‖ - Real.log ‖charFun ρ (τ + t₀)‖ -
@@ -739,6 +796,7 @@ private lemma exists_bound_infDiv_second_diff {ρ : Measure ℝ} (hρ : IsInfini
   refine ((abs_add_le _ _).trans ?_).trans ((add_le_add le_rfl
     (integral_mono hint_abs (hint_t0.const_mul 2) hdom)).trans (by rw [integral_const_mul]))
   rw [abs_of_nonneg (by positivity)]; exact add_le_add le_rfl abs_integral_le_integral_abs
+
 /-- **Lévy–Khintchine second-difference bound for quasi-infinitely divisible laws on $\mathbb{R}$**:
 for every quasi-infinitely divisible measure $\mu$ on $\mathbb{R}$ and step $t_0 \in \mathbb{R}$,
 $2 \log|\widehat{\mu}(\tau)| - \log|\widehat{\mu}(\tau + t_0)| - \log|\widehat{\mu}(\tau - t_0)|$

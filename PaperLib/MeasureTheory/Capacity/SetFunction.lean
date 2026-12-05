@@ -62,8 +62,10 @@ variable {S : Type*} [MeasurableSpace S]
 for all measurable `A, B`. -/
 def IsMonotoneSetFun (ν : Set S → ℝ) : Prop :=
   ∀ ⦃A B : Set S⦄, MeasurableSet A → MeasurableSet B → A ⊆ B → ν A ≤ ν B
+
 lemma isMonotoneSetFun_def (ν : Set S → ℝ) : IsMonotoneSetFun ν =
     (∀ ⦃A B : Set S⦄, MeasurableSet A → MeasurableSet B → A ⊆ B → ν A ≤ ν B) := rfl
+
 lemma isMonotoneSetFun_iff {ν : Set S → ℝ} : IsMonotoneSetFun ν ↔
     ∀ ⦃A B : Set S⦄, MeasurableSet A → MeasurableSet B → A ⊆ B → ν A ≤ ν B := Iff.rfl
 
@@ -76,8 +78,10 @@ theorem IsMonotoneSetFun.mono {ν : Set S → ℝ} (h : IsMonotoneSetFun ν) {A 
 subadditivity on arbitrary measurable sets follows in `IsSubmeasure.union_le`.) -/
 def IsSubadditiveSetFun (ν : Set S → ℝ) : Prop :=
   ∀ ⦃A B : Set S⦄, MeasurableSet A → MeasurableSet B → Disjoint A B → ν (A ∪ B) ≤ ν A + ν B
+
 lemma isSubadditiveSetFun_def (ν : Set S → ℝ) : IsSubadditiveSetFun ν = (∀ ⦃A B : Set S⦄,
     MeasurableSet A → MeasurableSet B → Disjoint A B → ν (A ∪ B) ≤ ν A + ν B) := rfl
+
 lemma isSubadditiveSetFun_iff {ν : Set S → ℝ} : IsSubadditiveSetFun ν ↔
     ∀ ⦃A B : Set S⦄, MeasurableSet A → MeasurableSet B → Disjoint A B →
       ν (A ∪ B) ≤ ν A + ν B := Iff.rfl
@@ -87,8 +91,10 @@ on measurable sets, monotone on measurable sets, and disjointly subadditive. -/
 def IsSubmeasure (ν : Set S → ℝ) : Prop :=
   ν ∅ = 0 ∧ (∀ ⦃A : Set S⦄, MeasurableSet A → 0 ≤ ν A) ∧
     IsMonotoneSetFun ν ∧ IsSubadditiveSetFun ν
+
 lemma isSubmeasure_def (ν : Set S → ℝ) : IsSubmeasure ν = (ν ∅ = 0 ∧
     (∀ ⦃A : Set S⦄, MeasurableSet A → 0 ≤ ν A) ∧ IsMonotoneSetFun ν ∧ IsSubadditiveSetFun ν) := rfl
+
 lemma isSubmeasure_iff {ν : Set S → ℝ} : IsSubmeasure ν ↔ ν ∅ = 0 ∧
     (∀ ⦃A : Set S⦄, MeasurableSet A → 0 ≤ ν A) ∧ IsMonotoneSetFun ν ∧ IsSubadditiveSetFun ν :=
   Iff.rfl
@@ -134,9 +140,11 @@ theorem IsSubmeasure.biUnion_finset_le {ι : Type*} {ν : Set S → ℝ} (h : Is
 def IsSigmaSubadditiveReal (ν : Set S → ℝ) : Prop :=
   ∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) → Pairwise (Function.onFun Disjoint A) →
     ENNReal.ofReal (ν (⋃ n, A n)) ≤ ∑' n, ENNReal.ofReal (ν (A n))
+
 lemma isSigmaSubadditiveReal_def (ν : Set S → ℝ) : IsSigmaSubadditiveReal ν =
     (∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) → Pairwise (Function.onFun Disjoint A) →
       ENNReal.ofReal (ν (⋃ n, A n)) ≤ ∑' n, ENNReal.ofReal (ν (A n))) := rfl
+
 lemma isSigmaSubadditiveReal_iff {ν : Set S → ℝ} : IsSigmaSubadditiveReal ν ↔
     ∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) → Pairwise (Function.onFun Disjoint A) →
       ENNReal.ofReal (ν (⋃ n, A n)) ≤ ∑' n, ENNReal.ofReal (ν (A n)) := Iff.rfl
@@ -230,9 +238,11 @@ theorem IsSigmaSubadditiveReal.iUnion_le {ν : Set S → ℝ}
 def IsFinitelyAdditiveSetFun (ν : Set S → ℝ) : Prop :=
   ν ∅ = 0 ∧ ∀ ⦃A B : Set S⦄, MeasurableSet A → MeasurableSet B → Disjoint A B →
     ν (A ∪ B) = ν A + ν B
+
 lemma isFinitelyAdditiveSetFun_def (ν : Set S → ℝ) : IsFinitelyAdditiveSetFun ν =
     (ν ∅ = 0 ∧ ∀ ⦃A B : Set S⦄, MeasurableSet A → MeasurableSet B → Disjoint A B →
       ν (A ∪ B) = ν A + ν B) := rfl
+
 lemma isFinitelyAdditiveSetFun_iff {ν : Set S → ℝ} : IsFinitelyAdditiveSetFun ν ↔
     ν ∅ = 0 ∧ ∀ ⦃A B : Set S⦄, MeasurableSet A → MeasurableSet B → Disjoint A B →
       ν (A ∪ B) = ν A + ν B := Iff.rfl
@@ -279,9 +289,11 @@ theorem IsFinitelyAdditiveSetFun.isSubmeasure {ν : Set S → ℝ}
 def IsSigmaAdditiveSetFun (ν : Set S → ℝ) : Prop :=
   ν ∅ = 0 ∧ ∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) →
     Pairwise (Function.onFun Disjoint A) → HasSum (fun n ↦ ν (A n)) (ν (⋃ n, A n))
+
 lemma isSigmaAdditiveSetFun_def (ν : Set S → ℝ) : IsSigmaAdditiveSetFun ν = (ν ∅ = 0 ∧
     ∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) → Pairwise (Function.onFun Disjoint A) →
       HasSum (fun n ↦ ν (A n)) (ν (⋃ n, A n))) := rfl
+
 lemma isSigmaAdditiveSetFun_iff {ν : Set S → ℝ} : IsSigmaAdditiveSetFun ν ↔
     ν ∅ = 0 ∧ ∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) →
       Pairwise (Function.onFun Disjoint A) → HasSum (fun n ↦ ν (A n)) (ν (⋃ n, A n)) := Iff.rfl
@@ -311,9 +323,11 @@ theorem IsSigmaAdditiveSetFun.isSigmaSubadditiveReal {ν : Set S → ℝ}
 def IsOrderContinuousSetFun {E : Type*} [SeminormedAddCommGroup E] (Φ : Set S → E) : Prop :=
   ∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) → Antitone A → (⋂ n, A n) = ∅ →
     Tendsto (fun n ↦ Φ (A n)) atTop (𝓝 0)
+
 lemma isOrderContinuousSetFun_def {E : Type*} [SeminormedAddCommGroup E] (Φ : Set S → E) :
     IsOrderContinuousSetFun Φ = (∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) → Antitone A →
       (⋂ n, A n) = ∅ → Tendsto (fun n ↦ Φ (A n)) atTop (𝓝 0)) := rfl
+
 lemma isOrderContinuousSetFun_iff {E : Type*} [SeminormedAddCommGroup E]
     {Φ : Set S → E} : IsOrderContinuousSetFun Φ ↔ ∀ (A : ℕ → Set S),
       (∀ n, MeasurableSet (A n)) → Antitone A → (⋂ n, A n) = ∅ →
@@ -323,9 +337,11 @@ lemma isOrderContinuousSetFun_iff {E : Type*} [SeminormedAddCommGroup E]
 def IsOrderContinuousENNReal (Φ : Set S → ℝ≥0∞) : Prop :=
   ∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) → Antitone A → (⋂ n, A n) = ∅ →
     Tendsto (fun n ↦ Φ (A n)) atTop (𝓝 0)
+
 lemma isOrderContinuousENNReal_def (Φ : Set S → ℝ≥0∞) : IsOrderContinuousENNReal Φ =
     (∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) → Antitone A → (⋂ n, A n) = ∅ →
       Tendsto (fun n ↦ Φ (A n)) atTop (𝓝 0)) := rfl
+
 lemma isOrderContinuousENNReal_iff {Φ : Set S → ℝ≥0∞} :
     IsOrderContinuousENNReal Φ ↔ ∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) → Antitone A →
       (⋂ n, A n) = ∅ → Tendsto (fun n ↦ Φ (A n)) atTop (𝓝 0) := Iff.rfl
@@ -334,9 +350,11 @@ lemma isOrderContinuousENNReal_iff {Φ : Set S → ℝ≥0∞} :
 def IsExhaustiveSetFun {E : Type*} [SeminormedAddCommGroup E] (Φ : Set S → E) : Prop :=
   ∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) → Pairwise (Function.onFun Disjoint A) →
     Tendsto (fun n ↦ Φ (A n)) atTop (𝓝 0)
+
 lemma isExhaustiveSetFun_def {E : Type*} [SeminormedAddCommGroup E] (Φ : Set S → E) :
     IsExhaustiveSetFun Φ = (∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) →
       Pairwise (Function.onFun Disjoint A) → Tendsto (fun n ↦ Φ (A n)) atTop (𝓝 0)) := rfl
+
 lemma isExhaustiveSetFun_iff {E : Type*} [SeminormedAddCommGroup E]
     {Φ : Set S → E} : IsExhaustiveSetFun Φ ↔ ∀ (A : ℕ → Set S),
       (∀ n, MeasurableSet (A n)) → Pairwise (Function.onFun Disjoint A) →
@@ -346,9 +364,11 @@ lemma isExhaustiveSetFun_iff {E : Type*} [SeminormedAddCommGroup E]
 def IsExhaustiveENNReal (Φ : Set S → ℝ≥0∞) : Prop :=
   ∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) → Pairwise (Function.onFun Disjoint A) →
     Tendsto (fun n ↦ Φ (A n)) atTop (𝓝 0)
+
 lemma isExhaustiveENNReal_def (Φ : Set S → ℝ≥0∞) : IsExhaustiveENNReal Φ =
     (∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) →
       Pairwise (Function.onFun Disjoint A) → Tendsto (fun n ↦ Φ (A n)) atTop (𝓝 0)) := rfl
+
 lemma isExhaustiveENNReal_iff {Φ : Set S → ℝ≥0∞} :
     IsExhaustiveENNReal Φ ↔ ∀ (A : ℕ → Set S), (∀ n, MeasurableSet (A n)) →
       Pairwise (Function.onFun Disjoint A) → Tendsto (fun n ↦ Φ (A n)) atTop (𝓝 0) := Iff.rfl
@@ -356,8 +376,10 @@ lemma isExhaustiveENNReal_iff {Φ : Set S → ℝ≥0∞} :
 /-- Null-additivity of a real-valued set function: `ν (A ∪ B) = ν A` when `ν B = 0`. -/
 def IsNullAdditiveSetFun (ν : Set S → ℝ) : Prop :=
   ∀ ⦃A B : Set S⦄, MeasurableSet A → MeasurableSet B → ν B = 0 → ν (A ∪ B) = ν A
+
 lemma isNullAdditiveSetFun_def (ν : Set S → ℝ) : IsNullAdditiveSetFun ν =
     (∀ ⦃A B : Set S⦄, MeasurableSet A → MeasurableSet B → ν B = 0 → ν (A ∪ B) = ν A) := rfl
+
 lemma isNullAdditiveSetFun_iff {ν : Set S → ℝ} : IsNullAdditiveSetFun ν ↔
     ∀ ⦃A B : Set S⦄, MeasurableSet A → MeasurableSet B → ν B = 0 → ν (A ∪ B) = ν A := Iff.rfl
 
@@ -370,8 +392,10 @@ theorem IsSubmeasure.isNullAdditiveSetFun {ν : Set S → ℝ} (h : IsSubmeasure
 /-- Property (σ): countable unions of measurable `ν`-null sets are `ν`-null. -/
 def HasPropertySigma (ν : Set S → ℝ) : Prop :=
   ∀ (E : ℕ → Set S), (∀ n, MeasurableSet (E n)) → (∀ n, ν (E n) = 0) → ν (⋃ n, E n) = 0
+
 lemma hasPropertySigma_def (ν : Set S → ℝ) : HasPropertySigma ν = (∀ (E : ℕ → Set S),
     (∀ n, MeasurableSet (E n)) → (∀ n, ν (E n) = 0) → ν (⋃ n, E n) = 0) := rfl
+
 lemma hasPropertySigma_iff {ν : Set S → ℝ} : HasPropertySigma ν ↔
     ∀ (E : ℕ → Set S), (∀ n, MeasurableSet (E n)) → (∀ n, ν (E n) = 0) →
       ν (⋃ n, E n) = 0 := Iff.rfl
@@ -389,12 +413,14 @@ def HasConditionE (μ : Set S → ℝ≥0∞) : Prop :=
     (∀ m, (⋂ n, B m n) = B_lim m) → μ (⋃ m, B_lim m) = 0 →
     ∃ n_seq m_seq : ℕ → ℕ, StrictMono n_seq ∧ StrictMono m_seq ∧
       Tendsto (fun k ↦ μ {x : S | ∃ p, k ≤ p ∧ x ∈ B (m_seq p) (n_seq p)}) atTop (𝓝 0)
+
 lemma hasConditionE_def (μ : Set S → ℝ≥0∞) : HasConditionE μ =
     (∀ (B : ℕ → ℕ → Set S) (B_lim : ℕ → Set S),
       (∀ m n, MeasurableSet (B m n)) → (∀ m, Antitone (B m)) →
       (∀ m, (⋂ n, B m n) = B_lim m) → μ (⋃ m, B_lim m) = 0 →
       ∃ n_seq m_seq : ℕ → ℕ, StrictMono n_seq ∧ StrictMono m_seq ∧
         Tendsto (fun k ↦ μ {x : S | ∃ p, k ≤ p ∧ x ∈ B (m_seq p) (n_seq p)}) atTop (𝓝 0)) := rfl
+
 lemma hasConditionE_iff {μ : Set S → ℝ≥0∞} : HasConditionE μ ↔
     ∀ (B : ℕ → ℕ → Set S) (B_lim : ℕ → Set S),
       (∀ m n, MeasurableSet (B m n)) → (∀ m, Antitone (B m)) →
@@ -405,24 +431,30 @@ lemma hasConditionE_iff {μ : Set S → ℝ≥0∞} : HasConditionE μ ↔
 
 /-- Li–Yasuda's condition (E) for a real-valued set function `ν` via `ENNReal.ofReal ∘ ν`. -/
 def HasConditionEReal (ν : Set S → ℝ) : Prop := HasConditionE (fun A ↦ ENNReal.ofReal (ν A))
+
 lemma hasConditionEReal_def (ν : Set S → ℝ) :
     HasConditionEReal ν = HasConditionE (fun A ↦ ENNReal.ofReal (ν A)) := rfl
+
 @[simp, grind =] lemma hasConditionEReal_iff {ν : Set S → ℝ} :
     HasConditionEReal ν ↔ HasConditionE (fun A ↦ ENNReal.ofReal (ν A)) := Iff.rfl
 
 /-- A predicate `P` holds `ν`-almost everywhere if its failure set lies in a measurable null set. -/
 def AeSetFun (ν : Set S → ℝ) (P : S → Prop) : Prop :=
   ∃ E : Set S, MeasurableSet E ∧ ν E = 0 ∧ ∀ s ∈ Eᶜ, P s
+
 lemma aeSetFun_def (ν : Set S → ℝ) (P : S → Prop) :
     AeSetFun ν P = (∃ E : Set S, MeasurableSet E ∧ ν E = 0 ∧ ∀ s ∈ Eᶜ, P s) := rfl
+
 lemma aeSetFun_iff {ν : Set S → ℝ} {P : S → Prop} :
     AeSetFun ν P ↔ ∃ E : Set S, MeasurableSet E ∧ ν E = 0 ∧ ∀ s ∈ Eᶜ, P s := Iff.rfl
 
 /-- A predicate `P` holds `μ`-almost everywhere for `μ : Set S → ℝ≥0∞`. -/
 def AeENNReal (μ : Set S → ℝ≥0∞) (P : S → Prop) : Prop :=
   ∃ E : Set S, MeasurableSet E ∧ μ E = 0 ∧ ∀ s ∈ Eᶜ, P s
+
 lemma aeENNReal_def (μ : Set S → ℝ≥0∞) (P : S → Prop) :
     AeENNReal μ P = (∃ E : Set S, MeasurableSet E ∧ μ E = 0 ∧ ∀ s ∈ Eᶜ, P s) := rfl
+
 lemma aeENNReal_iff {μ : Set S → ℝ≥0∞} {P : S → Prop} :
     AeENNReal μ P ↔ ∃ E : Set S, MeasurableSet E ∧ μ E = 0 ∧ ∀ s ∈ Eᶜ, P s := Iff.rfl
 
@@ -440,9 +472,11 @@ satisfies `ν B = 0` or `ν (A \ B) = 0`. -/
 def IsSetFunAtom (ν : Set S → ℝ) (A : Set S) : Prop :=
   MeasurableSet A ∧ 0 < ν A ∧
     ∀ ⦃B : Set S⦄, MeasurableSet B → B ⊆ A → ν B = 0 ∨ ν (A \ B) = 0
+
 lemma isSetFunAtom_def (ν : Set S → ℝ) (A : Set S) : IsSetFunAtom ν A =
     (MeasurableSet A ∧ 0 < ν A ∧
       ∀ ⦃B : Set S⦄, MeasurableSet B → B ⊆ A → ν B = 0 ∨ ν (A \ B) = 0) := rfl
+
 lemma isSetFunAtom_iff {ν : Set S → ℝ} {A : Set S} : IsSetFunAtom ν A ↔
     MeasurableSet A ∧ 0 < ν A ∧
       ∀ ⦃B : Set S⦄, MeasurableSet B → B ⊆ A → ν B = 0 ∨ ν (A \ B) = 0 := Iff.rfl
@@ -458,9 +492,11 @@ def IsRegularBorelSetFun {S : Type*} [TopologicalSpace S] [MeasurableSpace S]
     (ν : Set S → ℝ) : Prop :=
   ∀ ⦃A : Set S⦄, MeasurableSet A → ∀ ε : ℝ, 0 < ε →
     ∃ K D : Set S, IsCompact K ∧ IsOpen D ∧ K ⊆ A ∧ A ⊆ D ∧ ν (D \ K) < ε
+
 lemma isRegularBorelSetFun_def {S : Type*} [TopologicalSpace S] [MeasurableSpace S]
     (ν : Set S → ℝ) : IsRegularBorelSetFun ν = (∀ ⦃A : Set S⦄, MeasurableSet A → ∀ ε : ℝ,
       0 < ε → ∃ K D : Set S, IsCompact K ∧ IsOpen D ∧ K ⊆ A ∧ A ⊆ D ∧ ν (D \ K) < ε) := rfl
+
 lemma isRegularBorelSetFun_iff {S : Type*} [TopologicalSpace S] [MeasurableSpace S]
     {ν : Set S → ℝ} : IsRegularBorelSetFun ν ↔ ∀ ⦃A : Set S⦄, MeasurableSet A → ∀ ε : ℝ,
       0 < ε → ∃ K D : Set S, IsCompact K ∧ IsOpen D ∧ K ⊆ A ∧ A ⊆ D ∧ ν (D \ K) < ε := Iff.rfl
@@ -479,6 +515,7 @@ disjoint families `P` of measurable subsets of `A`. -/
 noncomputable def setVariation {E : Type*} [Norm E] (Φ : Set S → E) (A : Set S) : ℝ≥0∞ :=
   sSup {r : ℝ≥0∞ | ∃ P : Finset (Set S), (∀ B ∈ P, MeasurableSet B ∧ B ⊆ A) ∧
     (P : Set (Set S)).PairwiseDisjoint id ∧ r = ∑ B ∈ P, ENNReal.ofReal ‖Φ B‖}
+
 lemma setVariation_def {E : Type*} [Norm E] (Φ : Set S → E) (A : Set S) :
     setVariation Φ A = sSup {r : ℝ≥0∞ | ∃ P : Finset (Set S),
       (∀ B ∈ P, MeasurableSet B ∧ B ⊆ A) ∧
@@ -487,8 +524,10 @@ lemma setVariation_def {E : Type*} [Norm E] (Φ : Set S → E) (A : Set S) :
 /-- A set function `Φ` has finite total variation on `S` if `setVariation Φ Set.univ < ⊤`. -/
 def HasFiniteSetVariation {E : Type*} [Norm E] (Φ : Set S → E) : Prop :=
   setVariation Φ Set.univ < ⊤
+
 lemma hasFiniteSetVariation_def {E : Type*} [Norm E] (Φ : Set S → E) :
     HasFiniteSetVariation Φ = (setVariation Φ Set.univ < ⊤) := rfl
+
 @[simp, grind =] lemma hasFiniteSetVariation_iff {E : Type*} [Norm E] {Φ : Set S → E} :
     HasFiniteSetVariation Φ ↔ setVariation Φ Set.univ < ⊤ := Iff.rfl
 
@@ -498,6 +537,7 @@ measurable-cover outer variation, satisfying `setVariation Φ A ≤ setSemivaria
 than the classical vector-measure semivariation). -/
 noncomputable def setSemivariation {E : Type*} [Norm E] (Φ : Set S → E) (A : Set S) : ℝ≥0∞ :=
   sInf {r : ℝ≥0∞ | ∃ B : Set S, MeasurableSet B ∧ A ⊆ B ∧ r = setVariation Φ B}
+
 lemma setSemivariation_def {E : Type*} [Norm E] (Φ : Set S → E) (A : Set S) :
     setSemivariation Φ A =
       sInf {r : ℝ≥0∞ | ∃ B : Set S, MeasurableSet B ∧ A ⊆ B ∧ r = setVariation Φ B} := rfl
@@ -1064,10 +1104,12 @@ def TendstoSetVariation {S : Type*} [MeasurableSpace S]
     (ν_seq : ℕ → Set S → ℝ) (ν : Set S → ℝ) : Prop :=
   ∀ ⦃A : Set S⦄, MeasurableSet A →
     Tendsto (fun n ↦ setVariation (fun B ↦ ν_seq n B - ν B) A) atTop (𝓝 0)
+
 lemma tendstoSetVariation_def {S : Type*} [MeasurableSpace S]
     (ν_seq : ℕ → Set S → ℝ) (ν : Set S → ℝ) : TendstoSetVariation ν_seq ν =
     (∀ ⦃A : Set S⦄, MeasurableSet A →
       Tendsto (fun n ↦ setVariation (fun B ↦ ν_seq n B - ν B) A) atTop (𝓝 0)) := rfl
+
 @[simp, grind =] lemma tendstoSetVariation_iff {S : Type*} [MeasurableSpace S]
     {ν_seq : ℕ → Set S → ℝ} {ν : Set S → ℝ} : TendstoSetVariation ν_seq ν ↔
     ∀ ⦃A : Set S⦄, MeasurableSet A →
@@ -1116,12 +1158,14 @@ theorem tendstoSetVariation_iff_tendsto_apply_of_le {S : Type*} [MeasurableSpace
 `TendstoSetVariation`. -/
 noncomputable def natIndicatorSubmeasure : Set ℕ → ℝ :=
   by classical exact fun A ↦ if A.Nonempty then 1 else 0
+
 lemma natIndicatorSubmeasure_def :
     natIndicatorSubmeasure = by classical exact fun A ↦ if A.Nonempty then 1 else 0 := rfl
 
 /-- Cutoff submeasure sequence on `ℕ`: `1` if `A ∩ {k | k ≤ n}` is nonempty, else `0`. -/
 noncomputable def natCutoffSubmeasureSeq (n : ℕ) : Set ℕ → ℝ :=
   by classical exact fun A ↦ if (A ∩ {k : ℕ | k ≤ n}).Nonempty then 1 else 0
+
 lemma natCutoffSubmeasureSeq_def (n : ℕ) : natCutoffSubmeasureSeq n =
     by classical exact fun A ↦ if (A ∩ {k : ℕ | k ≤ n}).Nonempty then 1 else 0 := rfl
 

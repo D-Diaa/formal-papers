@@ -1451,6 +1451,7 @@ theorem ladderQuasiR_one_one_ne_id : ladderQuasiR 1 1 ≠ LinearMap.id := by
 
 -- Non-vacuity and non-degeneracy witnesses
 example : ladderQuasiR 1 1 ∘ₗ ladderQuasiRInv 1 1 = LinearMap.id := ladderQuasiR_comp_inv 1 1
+
 example : ladderQuasiREquiv 0 0 (integralLadderBasis 0 0 ⊗ₜ[LaurentRing] integralLadderBasis 0 0) =
     integralLadderBasis 0 0 ⊗ₜ[LaurentRing] integralLadderBasis 0 0 := by
   rw [ladderQuasiREquiv_apply, ladderQuasiR_def]; simp

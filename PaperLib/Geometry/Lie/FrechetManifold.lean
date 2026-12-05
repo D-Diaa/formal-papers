@@ -666,21 +666,29 @@ structure AbelianFrechetLie (E : Type*) where
 namespace AbelianFrechetLie
 
 instance instZero {E : Type*} [Zero E] : Zero (AbelianFrechetLie E) := ⟨⟨0⟩⟩
+
 instance instAdd {E : Type*} [Add E] : Add (AbelianFrechetLie E) :=
   ⟨fun x y ↦ ⟨x.toVec + y.toVec⟩⟩
+
 instance instNeg {E : Type*} [Neg E] : Neg (AbelianFrechetLie E) := ⟨fun x ↦ ⟨-x.toVec⟩⟩
+
 instance instSub {E : Type*} [Sub E] : Sub (AbelianFrechetLie E) :=
   ⟨fun x y ↦ ⟨x.toVec - y.toVec⟩⟩
+
 instance instSMulNat {E : Type*} [SMul ℕ E] : SMul ℕ (AbelianFrechetLie E) :=
   ⟨fun n x ↦ ⟨n • x.toVec⟩⟩
+
 instance instSMulInt {E : Type*} [SMul ℤ E] : SMul ℤ (AbelianFrechetLie E) :=
   ⟨fun n x ↦ ⟨n • x.toVec⟩⟩
 
 @[simp] theorem toVec_zero {E : Type*} [Zero E] : (0 : AbelianFrechetLie E).toVec = 0 := rfl
+
 @[simp] theorem toVec_add {E : Type*} [Add E] (x y : AbelianFrechetLie E) :
     (x + y).toVec = x.toVec + y.toVec := rfl
+
 @[simp] theorem toVec_neg {E : Type*} [Neg E] (x : AbelianFrechetLie E) :
     (-x).toVec = -x.toVec := rfl
+
 @[simp] theorem toVec_sub {E : Type*} [Sub E] (x y : AbelianFrechetLie E) :
     (x - y).toVec = x.toVec - y.toVec := rfl
 

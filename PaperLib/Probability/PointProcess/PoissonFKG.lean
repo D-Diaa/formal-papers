@@ -41,16 +41,20 @@ private lemma finitePoissonLawOf_eq_poissonLaw_aux {X : Type*} [MeasurableSpace 
     TauCeti.Probability.isPoissonRandomMeasure_of_laplaceFunctional measurable_id
       fun _ hf ↦ μ.laplaceFunctional_finitePoissonLawOf hf
   simpa only [Measure.map_id] using hfin.map_eq_poissonLaw
+
 private lemma zero_le_measure {X : Type*} [MeasurableSpace X] (ξ : Measure X) :
     (0 : Measure X) ≤ ξ := Measure.le_iff'.mpr fun _ ↦ by simp
+
 private lemma integrable_of_bdd {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] {f : Ω → ℝ} (hfm : Measurable f) {M : ℝ} (hfb : ∀ ω, |f ω| ≤ M) :
     Integrable f P := Integrable.of_bound hfm.aestronglyMeasurable M
   (Filter.Eventually.of_forall fun ω ↦ by simpa [Real.norm_eq_abs] using hfb ω)
+
 private lemma memLp_two_of_bdd {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] {f : Ω → ℝ} (hfm : Measurable f) {M : ℝ} (hfb : ∀ ω, |f ω| ≤ M) :
     MemLp f 2 P := MemLp.of_bound hfm.aestronglyMeasurable M
   (Filter.Eventually.of_forall fun ω ↦ by simpa [Real.norm_eq_abs] using hfb ω)
+
 private lemma cov_prod_ge_neg_add {α β : Type*} [MeasurableSpace α] [Preorder α]
     [MeasurableSpace β] [Preorder β] {P₁ : Measure α} {P₂ : Measure β}
     [IsProbabilityMeasure P₁] [IsProbabilityMeasure P₂] {M A B : ℝ}
@@ -85,6 +89,7 @@ private lemma cov_prod_ge_neg_add {α β : Type*} [MeasurableSpace α] [Preorder
       (fun x₁ x₂ hx ↦ integral_mono (hsec_int hVm hVb x₁) (hsec_int hVm hVb x₂)
         fun _ ↦ hV ⟨hx, le_rfl⟩) (hsec_bdd hUm hUb) (hsec_bdd hVm hVb)
   linarith
+
 private lemma cov_pi_ge_neg_sum {α : Type*} [MeasurableSpace α] [Preorder α] :
     ∀ {k : ℕ} (P : Fin k → Measure α) [∀ i, IsProbabilityMeasure (P i)] {M : ℝ} (A : Fin k → ℝ),
       (∀ i u v, Measurable u → Measurable v → Monotone u → Monotone v →
@@ -127,6 +132,7 @@ private lemma poissonLaw_real_univ_mem_eq (ν : Measure X) [IsFiniteMeasure ν]
       ← Measure.map_apply (Measure.measurable_coe MeasurableSet.univ) hE, hmap_eq,
       Measure.map_apply (measurable_of_countable _) hE]
   rw [measureReal_def, hmap, ← measureReal_def]
+
 private lemma poissonLaw_real_univ_ne_zero_le (ν : Measure X) [IsFiniteMeasure ν] :
     (ν.poissonLaw).real {ξ : Measure X | ξ Set.univ ≠ 0} ≤ (ν Set.univ).toReal := by
   let Z : Set (Measure X) := {ξ : Measure X | ξ Set.univ = 0}
@@ -140,6 +146,7 @@ private lemma poissonLaw_real_univ_ne_zero_le (ν : Measure X) [IsFiniteMeasure 
   have hsum : (ν.poissonLaw).real Z + (ν.poissonLaw).real Zᶜ = 1 := by
     rw [← measureReal_union disjoint_compl_right hZ_meas.compl, Set.union_compl_self, probReal_univ]
   change (ν.poissonLaw).real Zᶜ ≤ _; linarith [Real.add_one_le_exp (-(ν Set.univ).toReal)]
+
 private lemma cov_poissonLaw_ge_neg_sq (ν : Measure X) [IsFiniteMeasure ν] {M : ℝ} (hM : 0 ≤ M)
     {u v : Measure X → ℝ} (hum : Measurable u) (hvm : Measurable v)
     (hu : Monotone u) (hv : Monotone v) (hub : ∀ ξ, |u ξ| ≤ M) (hvb : ∀ ξ, |v ξ| ≤ M) :
@@ -179,6 +186,7 @@ private lemma cov_poissonLaw_ge_neg_sq (ν : Measure X) [IsFiniteMeasure ν] {M 
   have hprod_nn : 0 ≤ ∫ ξ, u₀ ξ * v₀ ξ ∂ν.poissonLaw :=
     integral_nonneg fun ξ ↦ mul_nonneg (hu₀_nn ξ) (hv₀_nn ξ)
   rw [hcov_eq, covariance_eq_sub hu₀2 hv₀2]; dsimp only [Pi.mul_apply]; linarith
+
 private lemma cov_poissonLaw_nonneg_of_isFiniteMeasure_of_bdd (μ : Measure X) [IsFiniteMeasure μ]
     {M : ℝ} {F G : Measure X → ℝ} (hFm : Measurable F) (hGm : Measurable G)
     (hF : Monotone F) (hG : Monotone G) (hFb : ∀ ξ, |F ξ| ≤ M) (hGb : ∀ ξ, |G ξ| ≤ M) :
@@ -233,8 +241,10 @@ private lemma cov_poissonLaw_nonneg_of_isFiniteMeasure_of_bdd (μ : Measure X) [
     tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1))
   exact le_of_tendsto (by simpa only [neg_zero] using ht0.neg)
     (Filter.Eventually.of_forall fun k ↦ hstep (k + 1) (Nat.le_add_left 1 k))
+
 private def natSpliceMeasure (n : ℕ) (x : Fin n → Measure X) (y : ℕ → Measure X) :
     ℕ → Measure X := fun k ↦ if hk : k < n then x ⟨k, hk⟩ else y (k - n)
+
 private lemma measurable_natSpliceMeasure (n : ℕ) :
     Measurable fun z : (Fin n → Measure X) × (ℕ → Measure X) ↦ natSpliceMeasure n z.1 z.2 := by
   rw [measurable_pi_iff]; intro k; by_cases hk : k < n
@@ -244,18 +254,22 @@ private lemma measurable_natSpliceMeasure (n : ℕ) :
   · have hm : Measurable fun z : (Fin n → Measure X) × (ℕ → Measure X) ↦ z.2 (k - n) :=
       (measurable_pi_apply (k - n)).comp measurable_snd
     simpa only [natSpliceMeasure, hk, ↓reduceDIte] using hm
+
 private lemma natSpliceMeasure_mono (n : ℕ) {x x' : Fin n → Measure X} (hxx' : x ≤ x')
     (y : ℕ → Measure X) : natSpliceMeasure n x y ≤ natSpliceMeasure n x' y := fun k ↦ by
   by_cases hk : k < n <;> simp [natSpliceMeasure, hk, hxx' _]
+
 private lemma sum_measure_mono {ω ω' : ℕ → Measure X} (hω : ω ≤ ω') :
     Measure.sum ω ≤ Measure.sum ω' := Measure.le_iff.mpr fun s hs ↦ by
   simp only [Measure.sum_apply _ hs]; exact tsum_le_tsum fun k ↦ hω k s
+
 private lemma integrable_natSplice_slice (q : ℕ → Measure (Measure X))
     [∀ n, IsProbabilityMeasure (q n)] (n : ℕ) {h : (ℕ → Measure X) → ℝ} (hh : Measurable h)
     {M : ℝ} (hhb : ∀ ω, |h ω| ≤ M) (x : Fin n → Measure X) :
     Integrable (fun y ↦ h (natSpliceMeasure n x y)) (Measure.infinitePi (fun m ↦ q (n + m))) :=
   integrable_of_bdd (hh.comp ((measurable_natSpliceMeasure n).comp
     (measurable_const.prodMk measurable_id))) fun _ ↦ hhb _
+
 private lemma abs_integral_natSplice_le (q : ℕ → Measure (Measure X))
     [∀ n, IsProbabilityMeasure (q n)] (n : ℕ) {h : (ℕ → Measure X) → ℝ} (hh : Measurable h)
     {M : ℝ} (hhb : ∀ ω, |h ω| ≤ M) (x : Fin n → Measure X) :
@@ -264,6 +278,7 @@ private lemma abs_integral_natSplice_le (q : ℕ → Measure (Measure X))
   exact (norm_integral_le_integral_norm _).trans ((integral_mono
     (integrable_natSplice_slice q n hh hhb x).norm (integrable_const M)
     fun _ ↦ by simpa [Real.norm_eq_abs] using hhb _).trans_eq (by simp))
+
 private lemma condExp_natPrefix_infinitePi_ae_eq (q : ℕ → Measure (Measure X))
     [∀ n, IsProbabilityMeasure (q n)] (n : ℕ) {f : (ℕ → Measure X) → ℝ} (hf : Measurable f)
     {M : ℝ} (hf_bdd : ∀ ω, |f ω| ≤ M) :
@@ -319,6 +334,7 @@ private lemma condExp_natPrefix_infinitePi_ae_eq (q : ℕ → Measure (Measure X
         (by rw [hmap_pair]; exact hF_int.aestronglyMeasurable) hpair_meas.aemeasurable,
         show (fun ω ↦ (πn ω, τn ω)) ⁻¹' (S ×ˢ Set.univ) = πn ⁻¹' S by ext; simp]
       exact setIntegral_congr_fun (hπn hS) fun ω _ ↦ by dsimp only; rw [hsplice_id ω]
+
 private lemma cov_poissonLaw_nonneg_of_bdd (Λ : Measure X) [SigmaFinite Λ] {M : ℝ}
     {F G : Measure X → ℝ} (hFm : Measurable F) (hGm : Measurable G)
     (hF : Monotone F) (hG : Monotone G) (hFb : ∀ ξ, |F ξ| ≤ M) (hGb : ∀ ξ, |G ξ| ≤ M) :
@@ -422,19 +438,23 @@ private lemma cov_poissonLaw_nonneg_of_bdd (Λ : Measure X) [SigmaFinite Λ] {M 
 end MeasureSpaceHelpers
 
 private def clampReal (n : ℕ) (x : ℝ) : ℝ := max (-(n : ℝ)) (min (n : ℝ) x)
+
 private lemma mono_ind {α : Type*} [Preorder α] {A : Set α} (hA : IsUpperSet A) :
     Monotone (A.indicator (1 : α → ℝ)) := fun x y hxy ↦ by
   by_cases hx : x ∈ A
   · simp [hx, hA hxy hx]
   · by_cases hy : y ∈ A <;> simp [hx, hy]
+
 private lemma anti_ind {α : Type*} [Preorder α] {A : Set α} (hA : IsLowerSet A) :
     Antitone (A.indicator (1 : α → ℝ)) := fun x y hxy ↦ by
   by_cases hy : y ∈ A
   · simp [hy, hA hxy hy]
   · by_cases hx : x ∈ A <;> simp [hx, hy]
+
 private lemma memLp_ind {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsFiniteMeasure μ]
     {A : Set α} (hmA : MeasurableSet A) : MemLp (A.indicator (1 : α → ℝ)) 2 μ :=
   (memLp_const (1 : ℝ)).indicator hmA.nullMeasurableSet
+
 private lemma ind_mul_int {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {A B : Set α} (hmA : MeasurableSet A) (hmB : MeasurableSet B) :
     ∫ x, A.indicator (1 : α → ℝ) x * B.indicator (1 : α → ℝ) x ∂μ = μ.real (A ∩ B) := by
@@ -503,6 +523,7 @@ theorem integral_mul_ge_poissonLaw_of_monotone {F G : Measure X → ℝ} (hF : M
     (∫ ξ, F ξ ∂Λ.poissonLaw) * (∫ ξ, G ξ ∂Λ.poissonLaw) ≤ ∫ ξ, F ξ * G ξ ∂Λ.poissonLaw := by
   have h := covariance_poissonLaw_nonneg_of_monotone Λ hF hG hFm hGm hF2 hG2
   rw [covariance_eq_sub hF2 hG2] at h; dsimp only [Pi.mul_apply] at h; linarith
+
 /-- Antitone product-expectation Harris–FKG inequality for `Λ.poissonLaw`. -/
 theorem integral_mul_ge_poissonLaw_of_antitone {F G : Measure X → ℝ} (hF : Antitone F)
     (hG : Antitone G) (hFm : Measurable F) (hGm : Measurable G)
@@ -510,6 +531,7 @@ theorem integral_mul_ge_poissonLaw_of_antitone {F G : Measure X → ℝ} (hF : A
     (∫ ξ, F ξ ∂Λ.poissonLaw) * (∫ ξ, G ξ ∂Λ.poissonLaw) ≤ ∫ ξ, F ξ * G ξ ∂Λ.poissonLaw := by
   simpa only [Pi.neg_apply, integral_neg, neg_mul_neg] using
     integral_mul_ge_poissonLaw_of_monotone Λ hF.neg hG.neg hFm.neg hGm.neg hF2.neg hG2.neg
+
 /-- Mixed monotone–antitone product-expectation inequality for `Λ.poissonLaw`. -/
 theorem integral_mul_le_poissonLaw_of_monotone_of_antitone {F G : Measure X → ℝ}
     (hF : Monotone F) (hG : Antitone G) (hFm : Measurable F) (hGm : Measurable G)
@@ -517,10 +539,12 @@ theorem integral_mul_le_poissonLaw_of_monotone_of_antitone {F G : Measure X → 
     ∫ ξ, F ξ * G ξ ∂Λ.poissonLaw ≤ (∫ ξ, F ξ ∂Λ.poissonLaw) * (∫ ξ, G ξ ∂Λ.poissonLaw) := by
   have h := integral_mul_ge_poissonLaw_of_monotone Λ hF hG.neg hFm hGm.neg hF2 hG2.neg
   simp only [mul_neg, integral_neg] at h; linarith
+
 /-- The identity map `id : Measure X → Measure X` is positively associated under `Λ.poissonLaw`. -/
 theorem isAssociated_id_poissonLaw : IsAssociated (id : Measure X → Measure X) Λ.poissonLaw :=
   isAssociated_iff.mpr fun _ _ hF hG hFm hGm hF2 hG2 ↦
     covariance_poissonLaw_nonneg_of_monotone Λ hF hG hFm hGm hF2 hG2
+
 /-- **Harris–FKG event inequality** (`ℝ`-valued) for increasing events under `Λ.poissonLaw`. -/
 theorem poissonLaw_real_mul_le_inter_of_isUpperSet {A B : Set (Measure X)} (hA : IsUpperSet A)
     (hB : IsUpperSet B) (hmA : MeasurableSet A) (hmB : MeasurableSet B) :
@@ -528,12 +552,14 @@ theorem poissonLaw_real_mul_le_inter_of_isUpperSet {A B : Set (Measure X)} (hA :
   have h := integral_mul_ge_poissonLaw_of_monotone Λ (mono_ind hA) (mono_ind hB)
     (measurable_one.indicator hmA) (measurable_one.indicator hmB) (memLp_ind hmA) (memLp_ind hmB)
   rwa [integral_indicator_one hmA, integral_indicator_one hmB, ind_mul_int hmA hmB] at h
+
 /-- **Harris–FKG event inequality** (`ℝ≥0∞`-valued) for increasing events under `Λ.poissonLaw`. -/
 theorem poissonLaw_mul_le_inter_of_isUpperSet {A B : Set (Measure X)} (hA : IsUpperSet A)
     (hB : IsUpperSet B) (hmA : MeasurableSet A) (hmB : MeasurableSet B) :
     Λ.poissonLaw A * Λ.poissonLaw B ≤ Λ.poissonLaw (A ∩ B) := by
   simpa [ENNReal.ofReal_mul measureReal_nonneg, ofReal_measureReal] using ENNReal.ofReal_le_ofReal
     (poissonLaw_real_mul_le_inter_of_isUpperSet Λ hA hB hmA hmB)
+
 /-- Decreasing (`IsLowerSet`) event Harris–FKG inequality (`ℝ`-valued) under `Λ.poissonLaw`. -/
 theorem poissonLaw_real_mul_le_inter_of_isLowerSet {A B : Set (Measure X)} (hA : IsLowerSet A)
     (hB : IsLowerSet B) (hmA : MeasurableSet A) (hmB : MeasurableSet B) :
@@ -541,12 +567,14 @@ theorem poissonLaw_real_mul_le_inter_of_isLowerSet {A B : Set (Measure X)} (hA :
   have h := integral_mul_ge_poissonLaw_of_antitone Λ (anti_ind hA) (anti_ind hB)
     (measurable_one.indicator hmA) (measurable_one.indicator hmB) (memLp_ind hmA) (memLp_ind hmB)
   rwa [integral_indicator_one hmA, integral_indicator_one hmB, ind_mul_int hmA hmB] at h
+
 /-- Decreasing (`IsLowerSet`) event Harris–FKG inequality (`ℝ≥0∞`-valued) under `Λ.poissonLaw`. -/
 theorem poissonLaw_mul_le_inter_of_isLowerSet {A B : Set (Measure X)} (hA : IsLowerSet A)
     (hB : IsLowerSet B) (hmA : MeasurableSet A) (hmB : MeasurableSet B) :
     Λ.poissonLaw A * Λ.poissonLaw B ≤ Λ.poissonLaw (A ∩ B) := by
   simpa [ENNReal.ofReal_mul measureReal_nonneg, ofReal_measureReal] using ENNReal.ofReal_le_ofReal
     (poissonLaw_real_mul_le_inter_of_isLowerSet Λ hA hB hmA hmB)
+
 /-- Mixed increasing–decreasing event inequality (`ℝ`-valued) under `Λ.poissonLaw`. -/
 theorem poissonLaw_real_inter_le_mul_of_isUpperSet_of_isLowerSet {A B : Set (Measure X)}
     (hA : IsUpperSet A) (hB : IsLowerSet B) (hmA : MeasurableSet A) (hmB : MeasurableSet B) :
@@ -554,6 +582,7 @@ theorem poissonLaw_real_inter_le_mul_of_isUpperSet_of_isLowerSet {A B : Set (Mea
   have h := integral_mul_le_poissonLaw_of_monotone_of_antitone Λ (mono_ind hA) (anti_ind hB)
     (measurable_one.indicator hmA) (measurable_one.indicator hmB) (memLp_ind hmA) (memLp_ind hmB)
   rwa [integral_indicator_one hmA, integral_indicator_one hmB, ind_mul_int hmA hmB] at h
+
 /-- Mixed increasing–decreasing event inequality (`ℝ≥0∞`-valued) under `Λ.poissonLaw`. -/
 theorem poissonLaw_inter_le_mul_of_isUpperSet_of_isLowerSet {A B : Set (Measure X)}
     (hA : IsUpperSet A) (hB : IsLowerSet B) (hmA : MeasurableSet A) (hmB : MeasurableSet B) :
@@ -574,6 +603,7 @@ theorem isAssociated_of_isPoissonRandomMeasure
     (hN : TauCeti.Probability.IsPoissonRandomMeasure P N Λ) : IsAssociated N P := by
   rw [isAssociated_map_iff hN.measurable.aemeasurable, hN.map_eq_poissonLaw]
   exact isAssociated_id_poissonLaw Λ
+
 /-- **Harris–FKG inequality** (covariance form) for any `IsPoissonRandomMeasure P N Λ`. -/
 theorem covariance_nonneg_of_isPoissonRandomMeasure_of_monotone
     (hN : TauCeti.Probability.IsPoissonRandomMeasure P N Λ) {F G : Measure X → ℝ}
@@ -581,6 +611,7 @@ theorem covariance_nonneg_of_isPoissonRandomMeasure_of_monotone
     (hF2 : MemLp (fun ω ↦ F (N ω)) 2 P) (hG2 : MemLp (fun ω ↦ G (N ω)) 2 P) :
     0 ≤ cov[fun ω ↦ F (N ω), fun ω ↦ G (N ω); P] :=
   (isAssociated_of_isPoissonRandomMeasure hN).covariance_comp_nonneg hF hG hFm hGm hF2 hG2
+
 /-- **Harris–FKG inequality** (product-expectation form) for any `IsPoissonRandomMeasure P N Λ`. -/
 theorem integral_mul_ge_of_isPoissonRandomMeasure_of_monotone
     (hN : TauCeti.Probability.IsPoissonRandomMeasure P N Λ) {F G : Measure X → ℝ}
@@ -590,6 +621,7 @@ theorem integral_mul_ge_of_isPoissonRandomMeasure_of_monotone
   have hprob : IsProbabilityMeasure P := hN.isProbabilityMeasure
   have h := covariance_nonneg_of_isPoissonRandomMeasure_of_monotone hN hF hG hFm hGm hF2 hG2
   rw [covariance_eq_sub hF2 hG2] at h; dsimp only [Pi.mul_apply] at h; linarith
+
 /-- Antitone product-expectation Harris–FKG inequality for any `IsPoissonRandomMeasure P N Λ`. -/
 theorem integral_mul_ge_of_isPoissonRandomMeasure_of_antitone
     (hN : TauCeti.Probability.IsPoissonRandomMeasure P N Λ) {F G : Measure X → ℝ}
@@ -599,6 +631,7 @@ theorem integral_mul_ge_of_isPoissonRandomMeasure_of_antitone
   simpa only [integral_neg, neg_mul_neg] using
     integral_mul_ge_of_isPoissonRandomMeasure_of_monotone hN hF.neg hG.neg hFm.neg hGm.neg
       hF2.neg hG2.neg
+
 /-- Mixed monotone–antitone product-expectation inequality for `IsPoissonRandomMeasure P N Λ`. -/
 theorem integral_mul_le_of_isPoissonRandomMeasure_monotone_antitone
     (hN : TauCeti.Probability.IsPoissonRandomMeasure P N Λ) {F G : Measure X → ℝ}
@@ -608,6 +641,7 @@ theorem integral_mul_le_of_isPoissonRandomMeasure_monotone_antitone
   have h := integral_mul_ge_of_isPoissonRandomMeasure_of_monotone hN hF hG.neg hFm hGm.neg hF2
     hG2.neg
   simp only [mul_neg, integral_neg] at h; linarith
+
 /-- Composing any family of measurable monotone functionals `Φ : ι → Measure X → ℝ` with a Poisson
 random measure `IsPoissonRandomMeasure P N Λ` yields `IsPosAssociated (fun i ω ↦ Φ i (N ω)) P`. -/
 theorem isPosAssociated_comp_of_isPoissonRandomMeasure {ι : Type*}
@@ -619,6 +653,7 @@ theorem isPosAssociated_comp_of_isPoissonRandomMeasure {ι : Type*}
       (hf.comp fun _ _ hξ j ↦ hΦ_mono (τ j) hξ) (hg.comp fun _ _ hξ j ↦ hΦ_mono (τ j) hξ)
       (hfm.comp (measurable_pi_iff.mpr fun j ↦ hΦ_meas (τ j)))
       (hgm.comp (measurable_pi_iff.mpr fun j ↦ hΦ_meas (τ j))) hf2 hg2
+
 /-- Increasing (`IsUpperSet`) event inequality (`ℝ`-valued) for `IsPoissonRandomMeasure`. -/
 theorem measureReal_mul_le_inter_of_isPoissonRandomMeasure_isUpperSet
     (hN : TauCeti.Probability.IsPoissonRandomMeasure P N Λ) {A B : Set (Measure X)}
@@ -627,6 +662,7 @@ theorem measureReal_mul_le_inter_of_isPoissonRandomMeasure_isUpperSet
   rw [prm_real_preimage_eq hN hmA, prm_real_preimage_eq hN hmB,
     prm_real_preimage_eq hN (hmA.inter hmB)]
   exact poissonLaw_real_mul_le_inter_of_isUpperSet Λ hA hB hmA hmB
+
 /-- Increasing (`IsUpperSet`) event inequality (`ℝ≥0∞`-valued) for `IsPoissonRandomMeasure`. -/
 theorem measure_mul_le_inter_of_isPoissonRandomMeasure_isUpperSet
     (hN : TauCeti.Probability.IsPoissonRandomMeasure P N Λ) {A B : Set (Measure X)}
@@ -635,6 +671,7 @@ theorem measure_mul_le_inter_of_isPoissonRandomMeasure_isUpperSet
   have hprob : IsProbabilityMeasure P := hN.isProbabilityMeasure
   simpa [ENNReal.ofReal_mul measureReal_nonneg, ofReal_measureReal] using ENNReal.ofReal_le_ofReal
     (measureReal_mul_le_inter_of_isPoissonRandomMeasure_isUpperSet hN hA hB hmA hmB)
+
 /-- Decreasing (`IsLowerSet`) event inequality (`ℝ`-valued) for `IsPoissonRandomMeasure`. -/
 theorem measureReal_mul_le_inter_of_isPoissonRandomMeasure_isLowerSet
     (hN : TauCeti.Probability.IsPoissonRandomMeasure P N Λ) {A B : Set (Measure X)}
@@ -643,6 +680,7 @@ theorem measureReal_mul_le_inter_of_isPoissonRandomMeasure_isLowerSet
   rw [prm_real_preimage_eq hN hmA, prm_real_preimage_eq hN hmB,
     prm_real_preimage_eq hN (hmA.inter hmB)]
   exact poissonLaw_real_mul_le_inter_of_isLowerSet Λ hA hB hmA hmB
+
 /-- Mixed increasing–decreasing event inequality (`ℝ`-valued) for `IsPoissonRandomMeasure`. -/
 theorem measureReal_inter_le_mul_of_isPoissonRandomMeasure_upper_lower
     (hN : TauCeti.Probability.IsPoissonRandomMeasure P N Λ) {A B : Set (Measure X)}
@@ -655,12 +693,16 @@ end PoissonRandomMeasureTransport
 
 section Witnesses
 private noncomputable def unitIntervalIntensity : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1)
+
 private lemma unitIntervalIntensity_univ : unitIntervalIntensity Set.univ = 1 := by
   simp [unitIntervalIntensity, Real.volume_Icc]
+
 private instance instIsFiniteMeasureUnitIntervalIntensity :
     IsFiniteMeasure unitIntervalIntensity := ⟨by simp [unitIntervalIntensity_univ]⟩
+
 private lemma measurableSet_univ_ge (c : ℝ≥0∞) : MeasurableSet {ξ : Measure ℝ | c ≤ ξ Set.univ} :=
   measurableSet_le measurable_const (Measure.measurable_coe MeasurableSet.univ)
+
 private lemma unitIntervalIntensity_void :
     (unitIntervalIntensity.poissonLaw).real {ξ : Measure ℝ | ξ Set.univ = 0} = Real.exp (-1) := by
   rw [show {ξ : Measure ℝ | ξ Set.univ = 0} =
@@ -669,6 +711,7 @@ private lemma unitIntervalIntensity_void :
     unitIntervalIntensity_univ, ENNReal.toNNReal_one,
     show (Nat.cast : ℕ → ℝ≥0∞) ⁻¹' {(0 : ℝ≥0∞)} = {0} by ext n; simp]
   simpa using TauCeti.Probability.poissonMeasure_real_singleton_zero 1
+
 private lemma unitIntervalIntensity_ge_one :
     (unitIntervalIntensity.poissonLaw).real {ξ : Measure ℝ | 1 ≤ ξ Set.univ} =
       1 - Real.exp (-1) := by
@@ -711,6 +754,7 @@ theorem exists_strict_fkg_poissonLaw_witness :
     hPA_pos, hPA_lt, hPB_pos, (measureReal_mono hBA).trans_lt hPA_lt, ?_⟩
   rw [Set.inter_eq_right.mpr hBA]
   exact (mul_lt_mul_of_pos_right hPA_lt hPB_pos).trans_eq (one_mul _)
+
 /-- Sharpness witness on `ℝ` (diffuse unit-rate Lebesgue intensity on `[0, 1]`) showing that
 dropping monotonicity of the second functional reverses the Harris–FKG inequality strictly. -/
 theorem exists_non_monotone_neg_corr_poissonLaw_witness :

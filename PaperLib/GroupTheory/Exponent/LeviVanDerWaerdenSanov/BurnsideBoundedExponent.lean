@@ -377,6 +377,7 @@ end CommutatorIdentities
 
 section IndexCombinatorics
 private abbrev LeviPair (m : ℕ) := {p : Fin m × Fin m // p.1 < p.2}
+
 private abbrev LeviTriple (m : ℕ) := {t : Fin m × Fin m × Fin m // t.1 < t.2.1 ∧ t.2.1 < t.2.2}
 
 private def idxPairEquiv (m : ℕ) : LeviPair (m + 1) ≃ Fin m ⊕ LeviPair m where
@@ -772,10 +773,13 @@ private instance (m : ℕ) : Group (LeviModel m) where
         _ = 0 := by rw [h3, zero_mul]
 
 @[simp] private lemma leviModel_one_a {m : ℕ} (i : Fin m) : (1 : LeviModel m).a i = 0 := rfl
+
 @[simp] private lemma leviModel_mul_a {m : ℕ} (x y : LeviModel m) (i : Fin m) :
     (x * y).a i = x.a i + y.a i := rfl
+
 @[simp] private lemma leviModel_mul_b {m : ℕ} (x y : LeviModel m) (p : LeviPair m) :
     (x * y).b p = x.b p + y.b p - x.a p.1.2 * y.a p.1.1 := rfl
+
 @[simp] private lemma leviModel_mul_c {m : ℕ} (x y : LeviModel m) (t : LeviTriple m) :
     (x * y).c t = x.c t + y.c t +
       y.a t.1.1 * (y.a t.1.2.1 * x.a t.1.2.2 - x.a t.1.2.1 * x.a t.1.2.2 -
@@ -792,8 +796,10 @@ private lemma leviModel_inv_a {m : ℕ} (x : LeviModel m) (i : Fin m) : x⁻¹.a
   rw [← sub_eq_zero, leviModel_mul_a, show x.a i + x.a i - -x.a i = 3 * x.a i by ring, h3, zero_mul]
 
 private def singleZ3 {α : Type*} [DecidableEq α] (i : α) : α → ZMod 3 := Pi.single i 1
+
 @[simp] private lemma singleZ3_self {α : Type*} [DecidableEq α] (i : α) : singleZ3 i i = 1 :=
   Pi.single_eq_same _ _
+
 private lemma singleZ3_ne {α : Type*} [DecidableEq α] {i u : α} (h : u ≠ i) : singleZ3 i u = 0 :=
   Pi.single_eq_of_ne h _
 

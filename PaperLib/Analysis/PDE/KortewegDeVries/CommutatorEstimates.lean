@@ -291,6 +291,7 @@ private lemma hasDerivAt_iteratedDeriv_uncurry (k : ℕ) {u : ℝ → ℝ → �
         hu.of_le (by exact_mod_cast Nat.le_add_left 2 k)
       exact deriv_deriv_comm (g := Function.uncurry u) (h2u.contDiffAt.of_le (by simp))
     simp only [iteratedDeriv_succ']; rwa [hcomm] at hd
+
 private lemma hasDerivAt_intervalIntegral_of_periodic_flux_add
     {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 1 G) {Q var rem : ℝ → ℝ} (T t : ℝ)
     (hrem_cont : Continuous rem) (hflux : ∀ x : ℝ, HasDerivAt Q (var x + rem x) x)

@@ -160,6 +160,7 @@ lemma isLinExtList_iff_le {L : List P} :
   · exact not_lt.mpr hij (lt_of_le_of_ne (h hlt.le) fun heq ↦ hlt.ne (by rw [heq]))
 
 lemma IsLinExtList.nodup {L : List P} (h : IsLinExtList L) : L.Nodup := h.1
+
 lemma IsLinExtList.mem {L : List P} (h : IsLinExtList L) (x : P) : x ∈ L := h.2.1 x
 
 lemma IsLinExtList.not_lt_of_le {L : List P} (h : IsLinExtList L) {i j : Fin L.length}
@@ -751,13 +752,18 @@ lemma pcompList_append (fs gs : List (α → Option α)) :
   | n + 1, x => pcomp f (piterate f n) x
 
 @[simp, grind =] lemma piterate_zero (f : α → Option α) (x : α) : piterate f 0 x = some x := rfl
+
 lemma piterate_zero_eq (f : α → Option α) : piterate f 0 = some := rfl
+
 @[simp, grind =] lemma piterate_succ (f : α → Option α) (n : ℕ) (x : α) :
     piterate f (n + 1) x = pcomp f (piterate f n) x := rfl
+
 lemma piterate_succ_eq (f : α → Option α) (n : ℕ) :
     piterate f (n + 1) = pcomp f (piterate f n) := rfl
+
 @[simp, grind =] lemma piterate_one (f : α → Option α) (x : α) : piterate f 1 x = f x := by
   simp [piterate, pcomp]
+
 lemma piterate_one_eq (f : α → Option α) : piterate f 1 = f := by funext x; exact piterate_one f x
 
 lemma piterate_add (f : α → Option α) (m n : ℕ) :

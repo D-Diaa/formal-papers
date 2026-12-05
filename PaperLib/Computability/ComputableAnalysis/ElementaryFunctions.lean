@@ -23,11 +23,10 @@ This module extends computable real analysis over `cauchyRepReal` and dyadic rea
    `IsOracleComputableReal` via Machin's identity
    $\frac{\pi}{4} = 4 \arctan \frac{1}{5} - \arctan \frac{1}{239}$.
 2. **Effective trisection root-finding theorem (Weihrauch Intermediate Value Theorem)**:
-   `exists_computable_root_of_strictAnti`, `exists_computablePoint_root_of_strictAnti`,
-   `exists_computable_root_of_strictMono`, and `exists_computablePoint_root_of_strictMono`,
+   `exists_computable_root_of_strictAnti` and `exists_computablePoint_root_of_strictAnti`,
    producing a $(\nu_{\mathbb{N}}, \rho_C)$-computable root sequence $r_i \in (a_i, b_i)$ for any
-   computable family of continuous, strictly antitone or monotone functions
-   $F_i \colon [a_i, b_i] \to \mathbb{R}$ with opposite endpoint signs and effective rational
+   computable family of continuous, strictly antitone functions
+   $F_i \colon [a_i, b_i] \to \mathbb{R}$ with $F_i(a_i) > 0 > F_i(b_i)$ and effective rational
    approximations $Q(i, q, s)$ within $2^{-s}$, instantiated on the Dottie constant $\cos x = x$
    (`isComputablePoint_dottie`).
 3. **Planar subspace computability under boundary guards and local Lipschitz bounds**:
@@ -47,8 +46,6 @@ This module extends computable real analysis over `cauchyRepReal` and dyadic rea
   `Computability.isComputablePoint_pi`, `Computability.isOracleComputableReal_pi`.
 - `Computability.exists_computable_root_of_strictAnti`,
   `Computability.exists_computablePoint_root_of_strictAnti`,
-  `Computability.exists_computable_root_of_strictMono`,
-  `Computability.exists_computablePoint_root_of_strictMono`,
   `Computability.isComputablePoint_dottie`.
 - `Computability.isComputableMap_prod_subtype_real_of_approx`,
   `Computability.isComputableMap_prod_subtype_of_approx`,

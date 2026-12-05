@@ -45,8 +45,10 @@ section OppositeSolutions
 variable {X : Type*}
 
 private def swap3 (t : X × X × X) : X × X × X := (t.2.2, t.2.1, t.1)
+
 private lemma map12_swapConj (r : X × X → X × X) (t : X × X × X) :
     map12 (Prod.swap ∘ r ∘ Prod.swap) t = swap3 (map23 r (swap3 t)) := rfl
+
 private lemma map23_swapConj (r : X × X → X × X) (t : X × X × X) :
     map23 (Prod.swap ∘ r ∘ Prod.swap) t = swap3 (map12 r (swap3 t)) := rfl
 
@@ -65,12 +67,16 @@ noncomputable def swapConj (r : InvolutiveNondegenerateYBESolution X) :
 
 theorem swapConj_def (r : InvolutiveNondegenerateYBESolution X) :
     (r.swapConj : X × X → X × X) = Prod.swap ∘ r ∘ Prod.swap := by rfl
+
 @[simp, grind =] theorem swapConj_apply (r : InvolutiveNondegenerateYBESolution X) (x y : X) :
     r.swapConj (x, y) = (r.rightPerm x y, r.leftPerm y x) := by rfl
+
 @[simp, grind =] theorem swapConj_leftPerm (r : InvolutiveNondegenerateYBESolution X) (x : X) :
     r.swapConj.leftPerm x = r.rightPerm x := Equiv.ext fun _ ↦ by rfl
+
 @[simp, grind =] theorem swapConj_rightPerm (r : InvolutiveNondegenerateYBESolution X) (y : X) :
     r.swapConj.rightPerm y = r.leftPerm y := Equiv.ext fun _ ↦ by rfl
+
 @[simp, grind =] theorem swapConj_swapConj (r : InvolutiveNondegenerateYBESolution X) :
     r.swapConj.swapConj = r := ext fun ⟨_, _⟩ ↦ by rfl
 
@@ -210,9 +216,11 @@ noncomputable def piM (r : InvolutiveNondegenerateYBESolution X) (m : StructureM
 
 @[simp, grind =] theorem piM_one (r : InvolutiveNondegenerateYBESolution X) : r.piM 1 = 0 := by
   change (piMHom r 1).fst = 0; rw [map_one]; rfl
+
 @[simp, grind =] theorem piM_of (r : InvolutiveNondegenerateYBESolution X) (x : X) :
     r.piM (StructureMonoid.of r x) = Finsupp.single x 1 := by
   change (piMHom r _).fst = _; simp only [piMHom, StructureMonoid.lift_of]
+
 @[simp, grind =] theorem piM_mul (r : InvolutiveNondegenerateYBESolution X)
     (a b : StructureMonoid r) :
     r.piM (a * b) = r.piM a + Finsupp.mapDomain (r.lambdaMonoidHom a) (r.piM b) := by
@@ -221,11 +229,15 @@ noncomputable def piM (r : InvolutiveNondegenerateYBESolution X) (m : StructureM
   rw [piMHom_snd]; rfl
 
 private noncomputable def degNat (u : X →₀ ℕ) : ℕ := u.sum fun _ k ↦ k
+
 private lemma degNat_zero : degNat (0 : X →₀ ℕ) = 0 := Finsupp.sum_zero_index
+
 private lemma degNat_single (x : X) (n : ℕ) : degNat (Finsupp.single x n) = n :=
   Finsupp.sum_single_index rfl
+
 private lemma degNat_add (u v : X →₀ ℕ) : degNat (u + v) = degNat u + degNat v :=
   Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
+
 private lemma degNat_mapDomain (f : X → X) (u : X →₀ ℕ) :
     degNat (Finsupp.mapDomain f u) = degNat u :=
   Finsupp.sum_mapDomain_index (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
@@ -404,10 +416,13 @@ noncomputable def piMEquiv (r : InvolutiveNondegenerateYBESolution X) :
 
 @[simp, grind =] theorem piMEquiv_apply (r : InvolutiveNondegenerateYBESolution X)
     (m : StructureMonoid r) : r.piMEquiv m = r.piM m := by rfl
+
 @[simp, grind =] theorem piMEquiv_symm_apply (r : InvolutiveNondegenerateYBESolution X)
     (u : X →₀ ℕ) : r.piMEquiv.symm u = r.theta u := by rfl
+
 @[grind =] theorem piMEquiv_symm_single (r : InvolutiveNondegenerateYBESolution X) (x : X) :
     r.piMEquiv.symm (Finsupp.single x 1) = StructureMonoid.of r x := r.theta_single x
+
 theorem piMEquiv_symm_apply_add_mapDomain (r : InvolutiveNondegenerateYBESolution X)
     (a : StructureMonoid r) (v : X →₀ ℕ) :
     r.piMEquiv.symm (r.piM a + Finsupp.mapDomain (r.lambdaMonoidHom a) v) =
@@ -431,11 +446,14 @@ noncomputable def piMRight (r : InvolutiveNondegenerateYBESolution X) (m : Struc
 
 theorem piMRight_def (r : InvolutiveNondegenerateYBESolution X) (m : StructureMonoid r) :
     r.piMRight m = r.swapConj.piM (r.structureMonoidOpEquiv (MulOpposite.op m)) := by rfl
+
 @[simp, grind =] theorem piMRight_one (r : InvolutiveNondegenerateYBESolution X) :
     r.piMRight 1 = 0 := by rw [piMRight_def, MulOpposite.op_one, map_one, piM_one]
+
 @[simp, grind =] theorem piMRight_of (r : InvolutiveNondegenerateYBESolution X) (x : X) :
     r.piMRight (StructureMonoid.of r x) = Finsupp.single x 1 := by
   rw [piMRight_def, structureMonoidOpEquiv_op_of, piM_of]
+
 @[simp, grind =] theorem piMRight_mul (r : InvolutiveNondegenerateYBESolution X)
     (a b : StructureMonoid r) :
     r.piMRight (a * b) = r.piMRight b + Finsupp.mapDomain
@@ -465,6 +483,7 @@ noncomputable def piMRightEquiv (r : InvolutiveNondegenerateYBESolution X) :
 
 @[simp, grind =] theorem piMRightEquiv_apply (r : InvolutiveNondegenerateYBESolution X)
     (m : StructureMonoid r) : r.piMRightEquiv m = r.piMRight m := by rfl
+
 theorem piMRightEquiv_symm_apply (r : InvolutiveNondegenerateYBESolution X) (u : X →₀ ℕ) :
     r.piMRightEquiv.symm u =
       MulOpposite.unop (r.structureMonoidOpEquiv.symm (r.swapConj.piMEquiv.symm u)) := by rfl
@@ -663,15 +682,18 @@ noncomputable def piG (r : InvolutiveNondegenerateYBESolution X) (g : StructureG
 
 @[simp, grind =] theorem piG_one (r : InvolutiveNondegenerateYBESolution X) : r.piG 1 = 0 := by
   change (piGHom r 1).fst = 0; rw [map_one]; rfl
+
 @[simp, grind =] theorem piG_of (r : InvolutiveNondegenerateYBESolution X) (x : X) :
     r.piG (StructureGroup.of r x) = FreeAbelianGroup.of x := by
   change (piGHom r _).fst = _; simp only [piGHom, StructureGroup.toGroup_of]
+
 @[simp, grind =] theorem piG_mul (r : InvolutiveNondegenerateYBESolution X)
     (g h : StructureGroup r) :
     r.piG (g * h) = r.piG g + FreeAbelianGroup.map (r.lambdaGroupHom g) (r.piG h) := by
   change (piGHom r (g * h)).fst = _; rw [map_mul]
   change (piGHom r g).fst + FreeAbelianGroup.map (piGHom r g).snd (piGHom r h).fst = _
   rw [piGHom_snd]; rfl
+
 @[simp, grind =] theorem piG_inv (r : InvolutiveNondegenerateYBESolution X)
     (g : StructureGroup r) :
     r.piG g⁻¹ = -FreeAbelianGroup.map ((r.lambdaGroupHom g)⁻¹ : Equiv.Perm X) (r.piG g) := by
@@ -832,11 +854,14 @@ noncomputable def piGEquiv (r : InvolutiveNondegenerateYBESolution X) :
 
 @[simp, grind =] theorem piGEquiv_apply (r : InvolutiveNondegenerateYBESolution X)
     (g : StructureGroup r) : r.piGEquiv g = r.piG g := by rfl
+
 @[simp, grind =] theorem piG_piGEquiv_symm (r : InvolutiveNondegenerateYBESolution X)
     (a : FreeAbelianGroup X) : r.piG (r.piGEquiv.symm a) = a := r.piGEquiv.apply_symm_apply a
+
 @[simp, grind =] theorem piGEquiv_symm_zero (r : InvolutiveNondegenerateYBESolution X) :
     r.piGEquiv.symm 0 = 1 :=
   r.piGEquiv.injective (by rw [piGEquiv_apply, piG_piGEquiv_symm, piGEquiv_apply, piG_one])
+
 @[simp, grind =] theorem piGEquiv_symm_of (r : InvolutiveNondegenerateYBESolution X) (x : X) :
     r.piGEquiv.symm (FreeAbelianGroup.of x) = StructureGroup.of r x :=
   r.piGEquiv.injective (by rw [piGEquiv_apply, piG_piGEquiv_symm, piGEquiv_apply, piG_of])
@@ -911,20 +936,30 @@ instance instInhabited : Inhabited (StructureBrace r) := ⟨0⟩
 
 @[simp] theorem toAdd_ofAdd (a : FreeAbelianGroup X) :
     (ofAdd a : StructureBrace r).toAdd = a := by rfl
+
 @[simp] theorem ofAdd_toAdd (x : StructureBrace r) : ofAdd x.toAdd = x := by rfl
+
 @[simp, grind =] theorem toAdd_zero : (0 : StructureBrace r).toAdd = 0 := by rfl
+
 @[grind =] theorem toAdd_one : (1 : StructureBrace r).toAdd = 0 := by rfl
+
 @[simp, grind =] theorem toAdd_add (x y : StructureBrace r) :
     (x + y).toAdd = x.toAdd + y.toAdd := by rfl
+
 @[simp, grind =] theorem toAdd_neg (x : StructureBrace r) : (-x).toAdd = -x.toAdd := by rfl
+
 @[simp, grind =] theorem toAdd_sub (x y : StructureBrace r) :
     (x - y).toAdd = x.toAdd - y.toAdd := by rfl
+
 @[simp, grind =] theorem toAdd_nsmul (n : ℕ) (x : StructureBrace r) :
     (n • x).toAdd = n • x.toAdd := by rfl
+
 @[simp, grind =] theorem toAdd_zsmul (n : ℤ) (x : StructureBrace r) :
     (n • x).toAdd = n • x.toAdd := by rfl
+
 @[simp, grind =] theorem toAdd_mul (x y : StructureBrace r) :
     (x * y).toAdd = r.piG (r.piGEquiv.symm x.toAdd * r.piGEquiv.symm y.toAdd) := by rfl
+
 @[simp, grind =] theorem toAdd_inv (x : StructureBrace r) :
     x⁻¹.toAdd = r.piG (r.piGEquiv.symm x.toAdd)⁻¹ := by rfl
 
@@ -941,6 +976,7 @@ def addEquiv : StructureBrace r ≃+ FreeAbelianGroup X where
   toFun := toAdd; invFun := ofAdd; left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl
 
 @[simp, grind =] theorem addEquiv_apply (x : StructureBrace r) : addEquiv r x = x.toAdd := by rfl
+
 @[simp, grind =] theorem addEquiv_symm_apply (a : FreeAbelianGroup X) :
     (addEquiv r).symm a = ofAdd a := by rfl
 
@@ -953,6 +989,7 @@ noncomputable def mulEquiv : StructureBrace r ≃* YangBaxter.StructureGroup r w
 
 @[simp, grind =] theorem mulEquiv_apply (x : StructureBrace r) :
     mulEquiv r x = r.piGEquiv.symm x.toAdd := by rfl
+
 @[simp, grind =] theorem mulEquiv_symm_apply (g : YangBaxter.StructureGroup r) :
     (mulEquiv r).symm g = ofAdd (r.piG g) := by rfl
 
@@ -960,11 +997,14 @@ noncomputable def mulEquiv : StructureBrace r ≃* YangBaxter.StructureGroup r w
 def of (x : X) : StructureBrace r := ofAdd (FreeAbelianGroup.of x)
 
 theorem of_def (x : X) : (of x : StructureBrace r) = ofAdd (FreeAbelianGroup.of x) := by rfl
+
 @[simp, grind =] theorem toAdd_of (x : X) :
     (of x : StructureBrace r).toAdd = FreeAbelianGroup.of x := by rfl
+
 @[grind =] theorem mulEquiv_of (x : X) :
     mulEquiv r (of x) = YangBaxter.StructureGroup.of r x := by
   rw [mulEquiv_apply, toAdd_of, piGEquiv_symm_of]
+
 theorem of_injective : Function.Injective (of (r := r)) :=
   fun _ _ h ↦ FreeAbelianGroup.of_injective (congr_arg toAdd h)
 
@@ -1009,6 +1049,7 @@ noncomputable def rangeSol :
     ((rangeSol r p).1 : StructureBrace r) =
       (LeftBrace.toInvolutiveNondegenerateYBESolution (StructureBrace r) (p.1.1, p.2.1)).1 := by
   rfl
+
 @[simp, grind =] theorem rangeSol_snd_coe
     (p : Set.range (of (r := r)) × Set.range (of (r := r))) :
     ((rangeSol r p).2 : StructureBrace r) =
@@ -1034,6 +1075,7 @@ noncomputable def solEquivRange : YangBaxter.SolEquiv r (rangeSol r) where
 
 @[simp, grind =] theorem solEquivRange_apply (x : X) :
     (solEquivRange r x : StructureBrace r) = of x := by rfl
+
 @[simp, grind =] theorem solEquivRange_symm_apply_of (x : X) :
     (solEquivRange r).symm ⟨of x, x, rfl⟩ = x := (solEquivRange r).symm_apply_apply x
 
@@ -1143,6 +1185,7 @@ noncomputable def garsideDelta (r : InvolutiveNondegenerateYBESolution X) : Stru
 
 @[grind =] theorem piM_garsideDelta (r : InvolutiveNondegenerateYBESolution X) :
     r.piM r.garsideDelta = Finsupp.equivFunOnFinite.symm fun _ ↦ 1 := r.piM_theta (onesFinsupp X)
+
 @[simp, grind =] theorem piM_garsideDelta_apply (r : InvolutiveNondegenerateYBESolution X)
     (x : X) : r.piM r.garsideDelta x = 1 := by
   rw [piM_garsideDelta, Finsupp.coe_equivFunOnFinite_symm]

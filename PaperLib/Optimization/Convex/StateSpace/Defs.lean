@@ -87,25 +87,35 @@ variable {X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
 /-- Set-like membership interface for `PaperLib.Optimization.StateSpace`. -/
 instance instSetLike : SetLike (StateSpace X) X where
   coe K := K.carrier; coe_injective _ _ h := StateSpace.ext h
+
 /-- Partial order on `PaperLib.Optimization.StateSpace` induced by subset inclusion. -/
 instance instPartialOrder : PartialOrder (StateSpace X) := .ofSetLike (StateSpace X)
+
 lemma coe_def (K : StateSpace X) : (K : Set X) = K.carrier := rfl
+
 @[simp, grind =] lemma mem_mk {s : Set X} {hne hc hconv} {x : X} :
     x ∈ (⟨s, hne, hc, hconv⟩ : StateSpace X) ↔ x ∈ s := .rfl
+
 @[simp, grind =] lemma coe_mk {s : Set X} {hne hc hconv} :
     ((⟨s, hne, hc, hconv⟩ : StateSpace X) : Set X) = s := rfl
+
 /-- A state space is nonempty. -/
 protected theorem nonempty (K : StateSpace X) : (K : Set X).Nonempty := K.nonempty'
+
 /-- A state space is compact. -/
 protected theorem isCompact (K : StateSpace X) : IsCompact (K : Set X) := K.isCompact'
+
 /-- A state space is convex over `ℝ`. -/
 protected theorem convex (K : StateSpace X) : Convex ℝ (K : Set X) := K.convex'
+
 /-- A state space in a Hausdorff ambient space is closed. -/
 protected theorem isClosed [T2Space X] (K : StateSpace X) : IsClosed (K : Set X) :=
   K.isCompact.isClosed
+
 /-- Nonnegative convex combination of two points of `K` as an element of `K`. -/
 @[expose] def combo (K : StateSpace X) (x y : K) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hab : a + b = 1) : K := ⟨a • x.1 + b • y.1, K.convex x.2 y.2 ha hb hab⟩
+
 @[simp, grind =] lemma coe_combo (K : StateSpace X) (x y : K) {a b : ℝ} (ha : 0 ≤ a)
     (hb : 0 ≤ b) (hab : a + b = 1) : (K.combo x y ha hb hab : X) = a • x.1 + b • y.1 := rfl
 end StateSpaceAPI
@@ -261,21 +271,27 @@ variable {K : StateSpace X}
 
 instance instFunLike : FunLike (AffineFun K) K ℝ where
   coe a := a.toContinuousMap; coe_injective _ _ h := AffineFun.ext (DFunLike.coe_injective h)
+
 @[simp, grind =] lemma toContinuousMap_apply (a : AffineFun K) (x : K) :
     a.toContinuousMap x = a x := rfl
+
 /-- Injectivity of `AffineFun.toContinuousMap`. -/
 theorem toContinuousMap_injective :
     Function.Injective (toContinuousMap : AffineFun K → C(K, ℝ)) := fun _ _ h ↦ AffineFun.ext h
+
 /-- Pointwise extensionality for `AffineFun K`. -/
 theorem ext_apply {a b : AffineFun K} (h : ∀ x : K, a x = b x) : a = b := DFunLike.ext a b h
+
 /-- Every `a : AffineFun K` is continuous on `K`. -/
 protected theorem continuous (a : AffineFun K) : Continuous a := a.toContinuousMap.continuous
+
 /-- Every `a : AffineFun K` preserves `AffineMap.lineMap` on `K` for `t ∈ [0, 1]`. -/
 theorem map_lineMap (a : AffineFun K) (x y : K) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     a ⟨AffineMap.lineMap x.1 y.1 t, K.convex.lineMap_mem x.2 y.2 ht⟩ =
       AffineMap.lineMap (a x) (a y) t := by
   obtain ⟨f, hf⟩ := a.exists_affine; simp only [← toContinuousMap_apply, hf]
   exact f.apply_lineMap x.1 y.1 t
+
 /-- Every `a : AffineFun K` preserves nonnegative convex combinations in `K`. -/
 theorem map_combo (a : AffineFun K) (x y : K) {c d : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d)
     (hcd : c + d = 1) : a (K.combo x y hc hd hcd) = c * a x + d * a y := by
@@ -285,70 +301,97 @@ theorem map_combo (a : AffineFun K) (x y : K) {c d : ℝ} (hc : 0 ≤ c) (hd : 0
     rw [AffineMap.lineMap_apply_module, hc']
   have h2 := f.apply_lineMap x.1 y.1 d
   rw [h1, AffineMap.lineMap_apply_module, hc'] at h2; simpa [smul_eq_mul] using h2
+
 instance instZero : Zero (AffineFun K) := ⟨⟨0, ⟨0, fun _ ↦ rfl⟩⟩⟩
+
 instance instAdd : Add (AffineFun K) := ⟨fun a b ↦ ⟨a.toContinuousMap + b.toContinuousMap,
   let ⟨f, hf⟩ := a.exists_affine; let ⟨g, hg⟩ := b.exists_affine
   ⟨f + g, fun x ↦ by simp [hf x, hg x]⟩⟩⟩
+
 instance instNeg : Neg (AffineFun K) := ⟨fun a ↦ ⟨-a.toContinuousMap,
   let ⟨f, hf⟩ := a.exists_affine; ⟨-f, fun x ↦ by simp [hf x]⟩⟩⟩
+
 instance instSub : Sub (AffineFun K) := ⟨fun a b ↦ ⟨a.toContinuousMap - b.toContinuousMap,
   let ⟨f, hf⟩ := a.exists_affine; let ⟨g, hg⟩ := b.exists_affine
   ⟨f - g, fun x ↦ by simp [hf x, hg x]⟩⟩⟩
+
 instance instNSMul : SMul ℕ (AffineFun K) := ⟨fun n a ↦ ⟨n • a.toContinuousMap,
   let ⟨f, hf⟩ := a.exists_affine; ⟨(n : ℝ) • f, fun x ↦ by simp [hf x]⟩⟩⟩
+
 instance instZSMul : SMul ℤ (AffineFun K) := ⟨fun n a ↦ ⟨n • a.toContinuousMap,
   let ⟨f, hf⟩ := a.exists_affine; ⟨(n : ℝ) • f, fun x ↦ by simp [hf x]⟩⟩⟩
+
 instance instSMulReal : SMul ℝ (AffineFun K) := ⟨fun r a ↦ ⟨r • a.toContinuousMap,
   let ⟨f, hf⟩ := a.exists_affine; ⟨r • f, fun x ↦ by simp [hf x]⟩⟩⟩
+
 @[simp, grind =] lemma zero_apply (x : K) : (0 : AffineFun K) x = 0 := rfl
+
 @[simp, grind =] lemma add_apply (a b : AffineFun K) (x : K) : (a + b) x = a x + b x := rfl
+
 @[simp, grind =] lemma neg_apply (a : AffineFun K) (x : K) : (-a) x = -a x := rfl
+
 @[simp, grind =] lemma sub_apply (a b : AffineFun K) (x : K) : (a - b) x = a x - b x := rfl
+
 @[simp, grind =] lemma smul_apply (r : ℝ) (a : AffineFun K) (x : K) : (r • a) x = r * a x := rfl
+
 @[simp] lemma toContinuousMap_zero : (0 : AffineFun K).toContinuousMap = 0 := rfl
+
 @[simp] lemma toContinuousMap_add (a b : AffineFun K) :
     (a + b).toContinuousMap = a.toContinuousMap + b.toContinuousMap := rfl
+
 @[simp] lemma toContinuousMap_neg (a : AffineFun K) :
     (-a).toContinuousMap = -a.toContinuousMap := rfl
+
 @[simp] lemma toContinuousMap_sub (a b : AffineFun K) :
     (a - b).toContinuousMap = a.toContinuousMap - b.toContinuousMap := rfl
+
 @[simp] lemma toContinuousMap_smul (r : ℝ) (a : AffineFun K) :
     (r • a).toContinuousMap = r • a.toContinuousMap := rfl
+
 /-- Additive commutative group structure on `AffineFun K`. -/
 instance instAddCommGroup : AddCommGroup (AffineFun K) :=
   toContinuousMap_injective.addCommGroup toContinuousMap rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Forgetful additive homomorphism from `AffineFun K` to `C(K, ℝ)`. -/
 @[expose] def toContinuousMapAddHom (K : StateSpace X) : AffineFun K →+ C(K, ℝ) where
   toFun := toContinuousMap; map_zero' := rfl; map_add' _ _ := rfl
+
 /-- Real vector space structure on `AffineFun K`. -/
 instance instModuleReal : Module ℝ (AffineFun K) :=
   toContinuousMap_injective.module ℝ (toContinuousMapAddHom K) fun _ _ ↦ rfl
+
 @[simp] theorem sum_apply {ι : Type*} (s : Finset ι) (f : ι → AffineFun K) (x : K) :
     (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x := by
   classical
   induction s using Finset.induction_on with | empty => simp | insert _ _ ha ih => simp [ha, ih]
+
 /-- Supremum-normed additive commutative group structure on `AffineFun K` from `C(K, ℝ)`. -/
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (AffineFun K) :=
   let _ : CompactSpace K := isCompact_iff_compactSpace.mp K.isCompact'
   NormedAddCommGroup.induced (AffineFun K) C(K, ℝ) (toContinuousMapAddHom K)
     toContinuousMap_injective
+
 /-- Real normed space structure on `AffineFun K`. -/
 noncomputable instance instNormedSpace : NormedSpace ℝ (AffineFun K) where
   norm_smul_le r a := by
     let _ : CompactSpace K := isCompact_iff_compactSpace.mp K.isCompact'
     exact norm_smul_le r a.toContinuousMap
+
 lemma norm_def (a : AffineFun K) :
     ‖a‖ = let _ : CompactSpace K := isCompact_iff_compactSpace.mp K.isCompact'
       ‖a.toContinuousMap‖ := rfl
+
 /-- Pointwise evaluation is bounded by the supremum norm on `AffineFun K`. -/
 theorem norm_apply_le (a : AffineFun K) (x : K) : |a x| ≤ ‖a‖ :=
   let _ : CompactSpace K := isCompact_iff_compactSpace.mp K.isCompact'
   ContinuousMap.norm_coe_le_norm a.toContinuousMap x
+
 /-- Guarded characterization of supremum norm bounds on `AffineFun K`. -/
 theorem norm_le_iff {a : AffineFun K} {C : ℝ} (hC : 0 ≤ C) : ‖a‖ ≤ C ↔ ∀ x : K, |a x| ≤ C := by
   let _ : CompactSpace K := isCompact_iff_compactSpace.mp K.isCompact'
   exact ContinuousMap.norm_le a.toContinuousMap hC
+
 /-- `AffineFun K` is a Banach space under the supremum norm. -/
 noncomputable instance instCompleteSpace : CompleteSpace (AffineFun K) := by
   let _ : CompactSpace K := isCompact_iff_compactSpace.mp K.isCompact'
@@ -370,17 +413,22 @@ noncomputable instance instCompleteSpace : CompleteSpace (AffineFun K) := by
   refine IsClosed.isComplete (hrange ▸ isClosed_iInter fun x ↦ isClosed_iInter fun y ↦
     isClosed_iInter fun t ↦ isClosed_eq (continuous_eval_const _) ?_)
   simp only [AffineMap.lineMap_apply_module, smul_eq_mul]; fun_prop
+
 /-- Restrict an affine functional `f : X →ᵃ[ℝ] ℝ` that is continuous on `K` to `AffineFun K`. -/
 @[expose] def ofAffineMap (K : StateSpace X) (f : X →ᵃ[ℝ] ℝ) (hf : Continuous fun x : K ↦ f x.1) :
     AffineFun K where
   toContinuousMap := ⟨fun x ↦ f x.1, hf⟩; exists_affine := ⟨f, fun _ ↦ rfl⟩
+
 lemma ofAffineMap_def (K : StateSpace X) (f : X →ᵃ[ℝ] ℝ) (hf : Continuous fun x : K ↦ f x.1) :
     (ofAffineMap K f hf).toContinuousMap = ⟨fun x ↦ f x.1, hf⟩ := rfl
+
 @[simp, grind =] lemma ofAffineMap_apply (K : StateSpace X) (f : X →ᵃ[ℝ] ℝ)
     (hf : Continuous fun x : K ↦ f x.1) (x : K) : ofAffineMap K f hf x = f x.1 := rfl
+
 /-- Restrict a continuous linear functional `f : StrongDual ℝ X` to `AffineFun K`. -/
 @[expose] def ofContinuousLinearMap (K : StateSpace X) (f : StrongDual ℝ X) : AffineFun K :=
   ofAffineMap K f.toLinearMap.toAffineMap (f.continuous.comp continuous_subtype_val)
+
 @[simp, grind =] lemma ofContinuousLinearMap_apply (K : StateSpace X) (f : StrongDual ℝ X)
     (x : K) : ofContinuousLinearMap K f x = f x.1 := rfl
 section FiniteDim
@@ -390,18 +438,22 @@ theorem continuous_affineMap_of_finiteDimensional (f : X →ᵃ[ℝ] ℝ) : Cont
   rw [show (f : X → ℝ) = fun x ↦ f.linear x + f 0 from funext fun x ↦ by
     simpa [vadd_eq_add] using f.map_vadd 0 x]
   exact f.linear.continuous_of_finiteDimensional.add continuous_const
+
 /-- Restrict any affine functional `X →ᵃ[ℝ] ℝ` to `AffineFun K` in finite dimension. -/
 @[expose] noncomputable def restrictLinearMap (K : StateSpace X) :
     (X →ᵃ[ℝ] ℝ) →ₗ[ℝ] AffineFun K where
   toFun f := ofAffineMap K f
     ((continuous_affineMap_of_finiteDimensional f).comp continuous_subtype_val)
   map_add' _ _ := ext_apply fun _ ↦ rfl; map_smul' _ _ := ext_apply fun _ ↦ rfl
+
 @[simp] lemma restrictLinearMap_apply (K : StateSpace X) (f : X →ᵃ[ℝ] ℝ) (x : K) :
     restrictLinearMap K f x = f x.1 := rfl
+
 /-- Surjectivity of `AffineFun.restrictLinearMap K` in finite dimension. -/
 theorem restrictLinearMap_surjective (K : StateSpace X) :
     Function.Surjective (restrictLinearMap K) := fun a ↦
   let ⟨f, hf⟩ := a.exists_affine; ⟨f, ext_apply fun x ↦ (hf x).symm⟩
+
 /-- `AffineFun K` is finite-dimensional when `X` is finite-dimensional Hausdorff. -/
 instance instFiniteDimensional : FiniteDimensional ℝ (AffineFun K) :=
   Module.Finite.of_surjective (restrictLinearMap K) (restrictLinearMap_surjective K)
@@ -411,23 +463,29 @@ end FiniteDim
 @[expose] def unitEffect (K : StateSpace X) : AffineFun K where
   toContinuousMap := ContinuousMap.const K (1 : ℝ)
   exists_affine := ⟨AffineMap.const ℝ X 1, fun _ ↦ rfl⟩
+
 lemma unitEffect_def (K : StateSpace X) :
     (unitEffect K).toContinuousMap = ContinuousMap.const K (1 : ℝ) := rfl
+
 @[simp, grind =] lemma unitEffect_apply (K : StateSpace X) (x : K) : unitEffect K x = 1 := rfl
 
 @[simp] theorem norm_unitEffect (K : StateSpace X) : ‖unitEffect K‖ = 1 :=
   le_antisymm ((norm_le_iff zero_le_one).mpr fun x ↦ by simp) <|
     let ⟨x₀, hx₀⟩ := K.nonempty; by simpa using norm_apply_le (unitEffect K) ⟨x₀, hx₀⟩
+
 /-- `AffineFun.unitEffect K` is nonzero. -/
 theorem unitEffect_ne_zero (K : StateSpace X) : unitEffect K ≠ 0 := fun h ↦ by
   obtain ⟨x₀, hx₀⟩ := K.nonempty; have h1 : unitEffect K ⟨x₀, hx₀⟩ = 0 := by rw [h]; rfl
   simp at h1
+
 /-- `AffineFun K` is nontrivial for every state space `K`. -/
 instance instNontrivial : Nontrivial (AffineFun K) := ⟨⟨unitEffect K, 0, unitEffect_ne_zero K⟩⟩
+
 /-- In finite dimension, `0 < Module.finrank ℝ (AffineFun K)`. -/
 theorem finrank_pos [FiniteDimensional ℝ X] [T2Space X] [IsTopologicalAddGroup X]
     [ContinuousSMul ℝ X] (K : StateSpace X) : 0 < Module.finrank ℝ (AffineFun K) :=
   Module.finrank_pos
+
 /-- The proper cone `A_+(K)` of pointwise nonnegative continuous affine functionals on `K`. -/
 @[expose] def posEffectCone (K : StateSpace X) : ProperCone ℝ (AffineFun K) where
   carrier := {a : AffineFun K | ∀ x : K, 0 ≤ a x}
@@ -440,13 +498,17 @@ theorem finrank_pos [FiniteDimensional ℝ X] [T2Space X] [IsTopologicalAddGroup
       Metric.continuousAt_iff.mpr fun ε hε ↦ ⟨ε, hε, fun {b} hdist ↦
         (Real.dist_eq _ _ ▸ (norm_apply_le (b - a) x).trans_eq
           (dist_eq_norm b a).symm).trans_lt hdist⟩
+
 lemma posEffectCone_def (K : StateSpace X) :
     (posEffectCone K : Set (AffineFun K)) = {a | ∀ x : K, 0 ≤ a x} := rfl
+
 @[grind =] lemma mem_posEffectCone_iff {a : AffineFun K} :
     a ∈ posEffectCone K ↔ ∀ x : K, 0 ≤ a x := .rfl
+
 /-- `AffineFun.unitEffect K` lies in `AffineFun.posEffectCone K`. -/
 theorem unitEffect_mem_posEffectCone (K : StateSpace X) : unitEffect K ∈ posEffectCone K :=
   fun _ ↦ zero_le_one
+
 /-- Characterization of `interior (posEffectCone K)` as strictly positive functionals on `K`. -/
 theorem mem_interior_posEffectCone_iff {a : AffineFun K} :
     a ∈ interior (posEffectCone K : Set (AffineFun K)) ↔ ∀ x : K, 0 < a x := by
@@ -467,16 +529,20 @@ theorem mem_interior_posEffectCone_iff {a : AffineFun K} :
     have hax : a x₀ ≤ a x := hmin (Set.mem_univ x)
     have hba : -(a x₀) < b x - a x := (abs_lt.mp ((norm_apply_le (b - a) x).trans_lt hb)).1
     linarith
+
 /-- `AffineFun.unitEffect K` lies in the topological interior of `AffineFun.posEffectCone K`. -/
 theorem unitEffect_mem_interior_posEffectCone (K : StateSpace X) :
     unitEffect K ∈ interior (posEffectCone K : Set (AffineFun K)) :=
   mem_interior_posEffectCone_iff.mpr fun _ ↦ zero_lt_one
+
 /-- `AffineFun.posEffectCone K` is salient (`a ∈ C ∧ -a ∈ C → a = 0`). -/
 theorem isSalient_posEffectCone (K : StateSpace X) : (posEffectCone K).IsSalient := fun a ha hna ↦
   ext_apply fun x ↦ le_antisymm (by simpa using hna x) (ha x)
+
 /-- `AffineFun.posEffectCone K` is solid (`(interior C).Nonempty`). -/
 theorem isSolid_posEffectCone (K : StateSpace X) : (posEffectCone K).IsSolid :=
   ⟨unitEffect K, unitEffect_mem_interior_posEffectCone K⟩
+
 /-- `AffineFun.posEffectCone K` is regular (both salient and solid). -/
 theorem isRegular_posEffectCone (K : StateSpace X) : (posEffectCone K).IsRegular :=
   ⟨isSalient_posEffectCone K, isSolid_posEffectCone K⟩
@@ -495,13 +561,17 @@ variable {X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
   LinearMap.mkContinuous
     { toFun := fun a ↦ a x, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
     1 fun a ↦ by simpa [Real.norm_eq_abs, one_mul] using AffineFun.norm_apply_le a x
+
 lemma evalState_def (K : StateSpace X) (x : K) (a : AffineFun K) : evalState K x a = a x := rfl
+
 @[simp, grind =] lemma evalState_apply (K : StateSpace X) (x : K) (a : AffineFun K) :
     evalState K x a = a x := rfl
+
 @[simp] theorem norm_evalState (K : StateSpace X) (x : K) : ‖evalState K x‖ = 1 :=
   le_antisymm (LinearMap.mkContinuous_norm_le _ zero_le_one _) <| by
     simpa [Real.norm_eq_abs] using
       ContinuousLinearMap.le_opNorm (evalState K x) (AffineFun.unitEffect K)
+
 /-- `StateSpace.evalState K` preserves `AffineMap.lineMap` along segments `t ∈ [0, 1]`. -/
 theorem evalState_lineMap (K : StateSpace X) (x y : K) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     evalState K ⟨AffineMap.lineMap x.1 y.1 t, K.convex.lineMap_mem x.2 y.2 ht⟩ =
@@ -509,6 +579,7 @@ theorem evalState_lineMap (K : StateSpace X) (x y : K) {t : ℝ} (ht : t ∈ Set
   ext a; simp only [evalState_apply, AffineMap.lineMap_apply_module, add_apply, smul_apply,
     smul_eq_mul]
   simpa only [AffineMap.lineMap_apply_module, smul_eq_mul] using a.map_lineMap x y ht
+
 /-- `StateSpace.evalState K` is injective when continuous linear forms separate points of `X`. -/
 theorem evalState_injective [SeparatingDual ℝ X] (K : StateSpace X) :
     Function.Injective (evalState K) := by
@@ -516,6 +587,7 @@ theorem evalState_injective [SeparatingDual ℝ X] (K : StateSpace X) :
   obtain ⟨f, hf⟩ := SeparatingDual.exists_separating_of_ne (R := ℝ) (fun h ↦ hne (Subtype.ext h))
   exact hf (by simpa using congrArg (fun φ : StrongDual ℝ (AffineFun K) ↦
     φ (AffineFun.ofContinuousLinearMap K f)) hxy)
+
 /-- `StateSpace.evalState K` is injective when `X` is a finite-dimensional Hausdorff real TVS. -/
 theorem evalState_injective_of_finiteDimensional [FiniteDimensional ℝ X] [T2Space X]
     [IsTopologicalAddGroup X] [ContinuousSMul ℝ X] (K : StateSpace X) :
@@ -524,17 +596,21 @@ theorem evalState_injective_of_finiteDimensional [FiniteDimensional ℝ X] [T2Sp
     obtain ⟨f, hf⟩ := Module.Projective.exists_dual_ne_zero ℝ hv
     exact ⟨⟨f, f.continuous_of_finiteDimensional⟩, hf⟩⟩
   exact evalState_injective K
+
 /-- Normalized positive dual slice `{φ | (∀ a ∈ posEffectCone K, 0 ≤ φ a) ∧ φ (unitEffect K)
 = 1}` in `(AffineFun K)^*`. -/
 @[expose] def stateDualSlice (K : StateSpace X) : Set (StrongDual ℝ (AffineFun K)) :=
   {φ | (∀ a ∈ AffineFun.posEffectCone K, 0 ≤ φ a) ∧ φ (AffineFun.unitEffect K) = 1}
+
 lemma stateDualSlice_def (K : StateSpace X) :
     stateDualSlice K =
       {φ | (∀ a ∈ AffineFun.posEffectCone K, 0 ≤ φ a) ∧ φ (AffineFun.unitEffect K) = 1} := rfl
+
 @[grind =] lemma mem_stateDualSlice_iff {K : StateSpace X}
     {φ : StrongDual ℝ (AffineFun K)} :
     φ ∈ stateDualSlice K ↔
       (∀ a ∈ AffineFun.posEffectCone K, 0 ≤ φ a) ∧ φ (AffineFun.unitEffect K) = 1 := .rfl
+
 /-- **State-dual representation**: the image of `StateSpace.evalState K` equals
 `StateSpace.stateDualSlice K` (via `geometric_hahn_banach_point_closed` in `WeakDual`). -/
 theorem range_evalState_eq_stateDualSlice (K : StateSpace X) :
@@ -562,24 +638,29 @@ theorem range_evalState_eq_stateDualSlice (K : StateSpace X) :
       linarith
   rw [map_sub, map_smul, smul_eq_mul, hφ.2, mul_one] at hnonneg
   exact absurd (hΦφ : φ a < u) (not_lt.mpr (sub_nonneg.mp hnonneg))
+
 /-- Predicate stating that `f : K → V` preserves `AffineMap.lineMap` along `t ∈ [0, 1]`. -/
 @[expose] def IsAffineOn (K : StateSpace X) {V : Type*} [AddCommGroup V] [Module ℝ V]
     (f : K → V) : Prop :=
   ∀ (x y : K) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1),
     f ⟨AffineMap.lineMap x.1 y.1 t, K.convex.lineMap_mem x.2 y.2 ht⟩ =
       AffineMap.lineMap (f x) (f y) t
+
 lemma isAffineOn_def (K : StateSpace X) {V : Type*} [AddCommGroup V] [Module ℝ V] (f : K → V) :
     IsAffineOn K f = (∀ (x y : K) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1),
       f ⟨AffineMap.lineMap x.1 y.1 t, K.convex.lineMap_mem x.2 y.2 ht⟩ =
         AffineMap.lineMap (f x) (f y) t) := rfl
+
 @[grind =] lemma isAffineOn_iff {K : StateSpace X} {V : Type*} [AddCommGroup V]
     [Module ℝ V] {f : K → V} :
     IsAffineOn K f ↔ ∀ (x y : K) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1),
       f ⟨AffineMap.lineMap x.1 y.1 t, K.convex.lineMap_mem x.2 y.2 ht⟩ =
         AffineMap.lineMap (f x) (f y) t := .rfl
+
 /-- `StateSpace.evalState K` is affine on `K`. -/
 theorem isAffineOn_evalState (K : StateSpace X) : IsAffineOn K (evalState K) :=
   fun x y {_} ht ↦ evalState_lineMap K x y ht
+
 /-- Every `f : K → V` satisfying `StateSpace.IsAffineOn K f` extends to `F : X →ᵃ[ℝ] V`. -/
 theorem IsAffineOn.exists_affineMap {K : StateSpace X} {V : Type*} [AddCommGroup V] [Module ℝ V]
     {f : K → V} (hf : IsAffineOn K f) : ∃ F : X →ᵃ[ℝ] V, ∀ x : K, F x.1 = f x :=
@@ -597,9 +678,11 @@ theorem IsAffineOn.continuous {K : StateSpace X} {V : Type*} [AddCommGroup V] [M
       simpa [vadd_eq_add] using F.map_vadd 0 x]
     exact F.linear.continuous_of_finiteDimensional.add continuous_const
   rw [show f = F ∘ Subtype.val from (funext hF).symm]; exact hFc.comp continuous_subtype_val
+
 /-- Continuity of the state evaluation embedding `StateSpace.evalState K` in finite dimension. -/
 theorem continuous_evalState (K : StateSpace X) : Continuous (evalState K) :=
   (isAffineOn_evalState K).continuous
+
 /-- In finite dimension, `Submodule.span ℝ (Set.range (StateSpace.evalState K)) = ⊤`. -/
 theorem span_range_evalState_eq_top (K : StateSpace X) :
     Submodule.span ℝ (Set.range (evalState K)) = ⊤ := by
@@ -627,12 +710,14 @@ theorem span_range_evalState_eq_top (K : StateSpace X) :
   have ha_zero : a = 0 := AffineFun.ext_apply fun x ↦ by
     rw [← evalState_apply K x a, ha_apply (evalState K x), hLS x, AffineFun.zero_apply]
   exact hg₀ (by change L φ₀ = 0; rw [← ha_apply φ₀, ha_zero, map_zero])
+
 /-- Canonical linear lift of an affine map `f : K → V` to `StrongDual ℝ (AffineFun K) →ₗ[ℝ] V`. -/
 @[expose] noncomputable def affineLift (K : StateSpace X) {V : Type*} [AddCommGroup V]
     [Module ℝ V] (f : K → V) (_hf : IsAffineOn K f) : StrongDual ℝ (AffineFun K) →ₗ[ℝ] V :=
   (Module.Basis.ofSpan (span_range_evalState_eq_top K).ge).constr ℝ fun i ↦
     f ((Module.Basis.ofSpan_subset (span_range_evalState_eq_top K).ge
       (Set.mem_range_self i)).choose)
+
 /-- `StateSpace.affineLift K f hf` recovers `f` on evaluation states `StateSpace.evalState K x`. -/
 theorem affineLift_evalState (K : StateSpace X) {V : Type*} [AddCommGroup V] [Module ℝ V]
     (f : K → V) (hf : IsAffineOn K f) (x : K) : affineLift K f hf (evalState K x) = f x := by
@@ -669,6 +754,7 @@ theorem affineLift_evalState (K : StateSpace X) {V : Type*} [AddCommGroup V] [Mo
   rw [hfx]; conv_lhs => rw [← hsum_eval, map_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [map_smul, hpick i]; dsimp [affineLift]; rw [Module.Basis.constr_basis]
+
 /-- Uniqueness of `StateSpace.affineLift`: any linear map `StrongDual ℝ (AffineFun K) →ₗ[ℝ] V`
 agreeing with `f` on `StateSpace.evalState K` equals `StateSpace.affineLift K f hf`. -/
 theorem affineLift_unique (K : StateSpace X) {V : Type*} [AddCommGroup V] [Module ℝ V]
@@ -676,13 +762,16 @@ theorem affineLift_unique (K : StateSpace X) {V : Type*} [AddCommGroup V] [Modul
     (hg : ∀ x : K, g (evalState K x) = f x) : g = affineLift K f hf :=
   LinearMap.ext_on (span_range_evalState_eq_top K) fun _ ⟨x, hx⟩ ↦
     hx ▸ (hg x).trans (affineLift_evalState K f hf x).symm
+
 /-- Continuous linear lift of an affine map `f : K → V` into a normed real vector space `V`. -/
 @[expose] noncomputable def affineLiftCLM (K : StateSpace X) {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] (f : K → V) (hf : IsAffineOn K f) : StrongDual ℝ (AffineFun K) →L[ℝ] V where
   toLinearMap := affineLift K f hf; cont := (affineLift K f hf).continuous_of_finiteDimensional
+
 @[simp] lemma coe_affineLiftCLM (K : StateSpace X) {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] (f : K → V) (hf : IsAffineOn K f) :
     (affineLiftCLM K f hf : StrongDual ℝ (AffineFun K) →ₗ[ℝ] V) = affineLift K f hf := rfl
+
 @[simp] lemma affineLiftCLM_evalState (K : StateSpace X) {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] (f : K → V) (hf : IsAffineOn K f) (x : K) :
     affineLiftCLM K f hf (evalState K x) = f x := affineLift_evalState K f hf x
@@ -827,8 +916,11 @@ variable {X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
 @[expose] def singleton (x : X) : StateSpace X where
   carrier := {x}; nonempty' := Set.singleton_nonempty x
   isCompact' := isCompact_singleton; convex' := convex_singleton x
+
 lemma singleton_def (x : X) : (singleton x : Set X) = {x} := rfl
+
 @[simp, grind =] lemma mem_singleton_iff {x y : X} : y ∈ singleton x ↔ y = x := .rfl
+
 /-- `AffineFun (singleton x)` is 1-dimensional over `ℝ`. -/
 theorem finrank_affineFun_singleton (x : X) :
     Module.finrank ℝ (AffineFun (singleton x)) = 1 := by
@@ -839,21 +931,26 @@ theorem finrank_affineFun_singleton (x : X) :
       left_inv := fun a ↦ AffineFun.ext_apply fun ⟨y, hy⟩ ↦ by obtain rfl : y = x := hy; simp
       right_inv := fun c ↦ by simp }
   rw [hev.finrank_eq, Module.finrank_self]
+
 /-- Convex hull of a nonempty finite subset `s : Finset X` as a `StateSpace X`. -/
 @[expose] def convexHullFinset [IsTopologicalAddGroup X] [ContinuousSMul ℝ X]
     (s : Finset X) (hs : s.Nonempty) : StateSpace X where
   carrier := convexHull ℝ (s : Set X); nonempty' := let ⟨x, hx⟩ := hs; ⟨x, subset_convexHull ℝ _ hx⟩
   isCompact' := s.finite_toSet.isCompact_convexHull ℝ; convex' := convex_convexHull ℝ (s : Set X)
+
 lemma convexHullFinset_def [IsTopologicalAddGroup X] [ContinuousSMul ℝ X]
     (s : Finset X) (hs : s.Nonempty) :
     (convexHullFinset s hs : Set X) = convexHull ℝ (s : Set X) := rfl
+
 @[simp, grind =] lemma mem_convexHullFinset_iff [IsTopologicalAddGroup X] [ContinuousSMul ℝ X]
     {s : Finset X} {hs : s.Nonempty} {x : X} :
     x ∈ convexHullFinset s hs ↔ x ∈ convexHull ℝ (s : Set X) := .rfl
+
 /-- Every generator in `s` belongs to `StateSpace.convexHullFinset s hs`. -/
 theorem mem_convexHullFinset_of_mem [IsTopologicalAddGroup X] [ContinuousSMul ℝ X]
     {s : Finset X} {hs : s.Nonempty} {x : X} (hx : x ∈ s) : x ∈ convexHullFinset s hs :=
   subset_convexHull ℝ (s : Set X) hx
+
 /-- The standard `(n - 1)`-simplex `{x : Fin n → ℝ | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1}` (`n ≠ 0`). -/
 @[expose] def stdSimplex (n : ℕ) [NeZero n] : StateSpace (Fin n → ℝ) where
   carrier := {x : Fin n → ℝ | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1}
@@ -874,28 +971,36 @@ theorem mem_convexHullFinset_of_mem [IsTopologicalAddGroup X] [ContinuousSMul �
     ⟨fun i ↦ add_nonneg (mul_nonneg ha (hx0 i)) (mul_nonneg hb (hy0 i)), by
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
         ← Finset.mul_sum, hx1, hy1, mul_one, hab]⟩
+
 lemma stdSimplex_def (n : ℕ) [NeZero n] :
     (stdSimplex n : Set (Fin n → ℝ)) = {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1} := rfl
+
 @[grind =] lemma mem_stdSimplex_iff {n : ℕ} [NeZero n] {x : Fin n → ℝ} :
     x ∈ stdSimplex n ↔ (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1 := .rfl
+
 /-- Standard basis vertex `Pi.single i 1` belongs to `StateSpace.stdSimplex n`. -/
 theorem pi_single_mem_stdSimplex (n : ℕ) [NeZero n] (i : Fin n) :
     Pi.single i (1 : ℝ) ∈ stdSimplex n := by
   classical
   refine ⟨fun j ↦ ?_, by simp⟩; rcases eq_or_ne j i with rfl | hj <;> simp [*]
+
 /-- The `i`-th coordinate affine functional `x ↦ x i` on `StateSpace.stdSimplex n`. -/
 @[expose] def stdSimplexCoord (n : ℕ) [NeZero n] (i : Fin n) : AffineFun (stdSimplex n) :=
   AffineFun.ofAffineMap (stdSimplex n) (LinearMap.proj i).toAffineMap
     ((continuous_apply i).comp continuous_subtype_val)
+
 @[simp, grind =] lemma stdSimplexCoord_apply {n : ℕ} [NeZero n] (i : Fin n)
     (x : stdSimplex n) : stdSimplexCoord n i x = x.1 i := rfl
+
 /-- Each coordinate effect `stdSimplexCoord n i` belongs to `AffineFun.posEffectCone`. -/
 theorem stdSimplexCoord_mem_posEffectCone (n : ℕ) [NeZero n] (i : Fin n) :
     stdSimplexCoord n i ∈ AffineFun.posEffectCone (stdSimplex n) := fun x ↦ x.2.1 i
+
 /-- The coordinate effects on `StateSpace.stdSimplex n` form a resolution of `unitEffect`. -/
 theorem sum_stdSimplexCoord_eq_unitEffect (n : ℕ) [NeZero n] :
     ∑ i : Fin n, stdSimplexCoord n i = AffineFun.unitEffect (stdSimplex n) :=
   AffineFun.ext_apply fun x ↦ by rw [AffineFun.sum_apply]; simpa [stdSimplexCoord_apply] using x.2.2
+
 /-- `AffineFun (stdSimplex n)` has dimension `n` over `ℝ`. -/
 theorem finrank_affineFun_stdSimplex (n : ℕ) [NeZero n] :
     Module.finrank ℝ (AffineFun (stdSimplex n)) = n := by
@@ -926,6 +1031,7 @@ theorem finrank_affineFun_stdSimplex (n : ℕ) [NeZero n] :
     rw [ha]
     exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
   rw [Module.finrank_eq_card_basis (Module.Basis.mk hb_ind hb_span), Fintype.card_fin]
+
 /-- Boundary sharpness witness: `stdSimplexCoord 2 0` lies in `posEffectCone (stdSimplex 2)`
 but not in its interior, whereas `unitEffect` lies in the interior. -/
 theorem stdSimplexCoord_two_notMem_interior :
@@ -933,6 +1039,7 @@ theorem stdSimplexCoord_two_notMem_interior :
       interior (AffineFun.posEffectCone (stdSimplex 2) : Set (AffineFun (stdSimplex 2))) := by
   rw [AffineFun.mem_interior_posEffectCone_iff]; push Not
   exact ⟨⟨Pi.single 1 1, pi_single_mem_stdSimplex 2 1⟩, by simp⟩
+
 /-- Negative benchmark on `StateSpace.IsAffineOn`: `x ↦ (x 0)^2` on `stdSimplex 2` is not
 affine. -/
 theorem not_isAffineOn_stdSimplex_two_sq :
@@ -941,6 +1048,7 @@ theorem not_isAffineOn_stdSimplex_two_sq :
     ⟨Pi.single 1 1, pi_single_mem_stdSimplex 2 1⟩ (t := 1 / 2) ⟨by norm_num, by norm_num⟩
   simp only [AffineMap.lineMap_apply_module, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hmid
   norm_num [Pi.single_apply] at hmid
+
 /-- Negative benchmark on `StateSpace.stateDualSlice`: negating an evaluation state exits
 `stateDualSlice (stdSimplex 2)`. -/
 theorem neg_evalState_notMem_stateDualSlice_stdSimplex :
@@ -948,6 +1056,7 @@ theorem neg_evalState_notMem_stateDualSlice_stdSimplex :
       stateDualSlice (stdSimplex 2) := fun h ↦ by
   have h1 := h.2; simp only [neg_apply, evalState_apply, AffineFun.unitEffect_apply] at h1
   norm_num at h1
+
 /-- Negative benchmark on `StateSpace.stateDualSlice`: scaling an evaluation state by `2`
 fails unit normalization in `stateDualSlice (stdSimplex 2)`. -/
 theorem two_smul_evalState_notMem_stateDualSlice_stdSimplex :
@@ -956,6 +1065,7 @@ theorem two_smul_evalState_notMem_stateDualSlice_stdSimplex :
   have h1 := h.2
   simp only [smul_apply, evalState_apply, AffineFun.unitEffect_apply, smul_eq_mul] at h1
   norm_num at h1
+
 /-- Negative benchmark on convexity: `{Pi.single 0 1, Pi.single 1 1}` in `Fin 2 → ℝ` is compact
 and nonempty but not convex. -/
 theorem not_convex_two_vertices :

@@ -339,8 +339,10 @@ theorem minSet_subset_parallelSet_of_isAxis [TauCeti.IsCATZeroSpace X] {g : X �
 set of a hyperbolic isometry $g$ along an axis $\gamma$. -/
 def hyperbolicMinSlice (g : X ≃ᵢ X) (γ : ℝ → X) : Set X :=
   {x : X | x ∈ minSet g ∧ busemannPos γ x = 0}
+
 theorem hyperbolicMinSlice_def (g : X ≃ᵢ X) (γ : ℝ → X) :
     hyperbolicMinSlice g γ = {x : X | x ∈ minSet g ∧ busemannPos γ x = 0} := (rfl)
+
 @[simp, grind =] theorem mem_hyperbolicMinSlice_iff {g : X ≃ᵢ X} {γ : ℝ → X} {x : X} :
     x ∈ hyperbolicMinSlice g γ ↔ x ∈ minSet g ∧ busemannPos γ x = 0 := Iff.rfl
 
@@ -560,7 +562,9 @@ variable {X : Type*} [MetricSpace X]
 /-- The **common minimal set** $\mathrm{Min}(A) = \bigcap_{a \in A} \mathrm{Min}(a)$ of a subgroup
 $A \le \mathrm{Isom}(X)$. -/
 def commonMinSet (A : Subgroup (X ≃ᵢ X)) : Set X := ⋂ a ∈ A, minSet a
+
 theorem commonMinSet_def (A : Subgroup (X ≃ᵢ X)) : commonMinSet A = ⋂ a ∈ A, minSet a := (rfl)
+
 @[simp, grind =] theorem mem_commonMinSet_iff {A : Subgroup (X ≃ᵢ X)} {x : X} :
     x ∈ commonMinSet A ↔ ∀ a ∈ A, x ∈ minSet a := by simp [commonMinSet_def]
 

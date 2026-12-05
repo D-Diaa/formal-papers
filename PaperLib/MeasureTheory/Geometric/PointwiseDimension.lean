@@ -79,8 +79,11 @@ private noncomputable def dimRatio (m : ℝ≥0∞) (r : ℝ) : ℝ≥0∞ :=
   else ENNReal.ofReal (Real.log m.toReal / Real.log r)
 
 private lemma dimRatio_zero (r : ℝ) : dimRatio 0 r = ⊤ := by simp [dimRatio]
+
 private lemma dimRatio_top (r : ℝ) : dimRatio ⊤ r = 0 := by simp [dimRatio]
+
 private lemma dimRatio_one (r : ℝ) : dimRatio 1 r = 0 := by simp [dimRatio]
+
 private lemma dimRatio_of_ne {m : ℝ≥0∞} (h0 : m ≠ 0) (ht : m ≠ ⊤) (r : ℝ) :
     dimRatio m r = ENNReal.ofReal (Real.log m.toReal / Real.log r) := by simp [dimRatio, h0, ht]
 

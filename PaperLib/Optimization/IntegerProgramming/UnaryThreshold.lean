@@ -71,26 +71,35 @@ variable {ι R : Type*}
 /-- Left action of a coordinate permutation `π : Equiv.Perm ι` on vectors `x : ι → R`, moving the
 entry at index `i` to index `π i`, i.e., `(vecPerm π x)_j = x_{π⁻¹(j)}`. -/
 def vecPerm (π : Equiv.Perm ι) (x : ι → R) : ι → R := fun j ↦ x (π.symm j)
+
 lemma vecPerm_def (π : Equiv.Perm ι) (x : ι → R) : vecPerm π x = fun j ↦ x (π.symm j) := rfl
+
 @[simp, grind =] lemma vecPerm_apply (π : Equiv.Perm ι) (x : ι → R) (j : ι) :
     vecPerm π x j = x (π.symm j) := rfl
+
 @[simp] theorem vecPerm_one (x : ι → R) : vecPerm (1 : Equiv.Perm ι) x = x := rfl
+
 /-- `vecPerm` is a left group action of `Equiv.Perm ι` on `ι → R`. -/
 theorem vecPerm_mul (π τ : Equiv.Perm ι) (x : ι → R) :
     vecPerm (π * τ) x = vecPerm π (vecPerm τ x) := by
   ext j; simp [Equiv.Perm.mul_def]
+
 @[simp] theorem vecPerm_inv_self (π : Equiv.Perm ι) (x : ι → R) :
     vecPerm π⁻¹ (vecPerm π x) = x := by
   rw [← vecPerm_mul, inv_mul_cancel, vecPerm_one]
+
 @[simp] theorem vecPerm_self_inv (π : Equiv.Perm ι) (x : ι → R) :
     vecPerm π (vecPerm π⁻¹ x) = x := by
   rw [← vecPerm_mul, mul_inv_cancel, vecPerm_one]
+
 /-- Coordinate permutation by `π` is injective on `ι → R`. -/
 theorem vecPerm_injective (π : Equiv.Perm ι) :
     Function.Injective (vecPerm π : (ι → R) → (ι → R)) :=
   Function.LeftInverse.injective (vecPerm_inv_self π)
+
 /-- Expressing `vecPerm π x` as precomposition with `π.symm`. -/
 theorem vecPerm_comp_eq (π : Equiv.Perm ι) (x : ι → R) : vecPerm π x = x ∘ π.symm := rfl
+
 /-- Fixed-point symmetry between `π⁻¹` and `π` under `vecPerm`. -/
 theorem vecPerm_inv_eq_self_iff {c : ι → R} {π : Equiv.Perm ι} :
     vecPerm π⁻¹ c = c ↔ vecPerm π c = c :=
@@ -106,6 +115,7 @@ variable {ι : Type*}
 theorem isBinaryVec_vecPerm_iff {x : ι → ℝ} (π : Equiv.Perm ι) :
     IsBinaryVec (vecPerm π x) ↔ IsBinaryVec x :=
   isBinaryVec_comp_equiv_iff π.symm
+
 /-- Coordinate permutation preserves and reflects membership in the unit hypercube `[0, 1]^ι`. -/
 theorem isUnitIntervalVec_vecPerm_iff {x : ι → ℝ} (π : Equiv.Perm ι) :
     IsUnitIntervalVec (vecPerm π x) ↔ IsUnitIntervalVec x :=
@@ -120,16 +130,19 @@ variable {ι : Type*} [Fintype ι]
 theorem sum_vecPerm {R : Type*} [AddCommMonoid R] (π : Equiv.Perm ι) (x : ι → R) :
     ∑ j : ι, vecPerm π x j = ∑ j : ι, x j :=
   π.symm.sum_comp x
+
 /-- Simultaneous coordinate permutation by `π` preserves the standard dot product. -/
 theorem dotProduct_vecPerm {R : Type*} [Semiring R] (π : Equiv.Perm ι) (x y : ι → R) :
     vecPerm π x ⬝ᵥ vecPerm π y = x ⬝ᵥ y := by
   simp only [dotProduct, vecPerm_apply]; exact π.symm.sum_comp (fun j ↦ x j * y j)
+
 /-- Adjoint identity for `vecPerm` with respect to the standard dot product:
 `α ⬝ᵥ vecPerm π z = vecPerm π⁻¹ α ⬝ᵥ z`. -/
 theorem dotProduct_vecPerm_right {R : Type*} [Semiring R] (π : Equiv.Perm ι) (α z : ι → R) :
     α ⬝ᵥ vecPerm π z = vecPerm π⁻¹ α ⬝ᵥ z := by
   simp only [dotProduct, vecPerm_apply, Equiv.Perm.inv_def, Equiv.symm_symm]
   rw [← Equiv.sum_comp π (fun j ↦ α j * z (π.symm j))]; simp
+
 /-- A linear objective `x ↦ c ⬝ᵥ x` on `ι → ℝ` is `π`-invariant for all `x` if and only if
 `vecPerm π⁻¹ c = c`. -/
 theorem dotProduct_eq_forall_iff {c : ι → ℝ} {π : Equiv.Perm ι} :
@@ -156,9 +169,11 @@ def youngSubgroup (cls : ι → κ) : Subgroup (Equiv.Perm ι) where
   one_mem' := isClassPreservingPerm_one cls
   mul_mem' h₁ h₂ := h₁.mul h₂
   inv_mem' h := h.symm
+
 lemma youngSubgroup_def (cls : ι → κ) :
     (youngSubgroup cls : Set (Equiv.Perm ι)) = {π : Equiv.Perm ι | IsClassPreservingPerm cls π} :=
   rfl
+
 @[simp, grind =] lemma mem_youngSubgroup_iff {cls : ι → κ} {π : Equiv.Perm ι} :
     π ∈ youngSubgroup cls ↔ IsClassPreservingPerm cls π := Iff.rfl
 
@@ -192,9 +207,11 @@ def youngSubgroupMulEquiv (cls : ι → κ) :
   left_inv π := by ext j; rfl
   right_inv f := by ext c ⟨j, hj⟩; cases hj; rfl
   map_mul' π₁ π₂ := by ext c ⟨j, hj⟩; rfl
+
 @[simp] lemma youngSubgroupMulEquiv_apply_coe (cls : ι → κ) (π : youngSubgroup cls) (c : κ)
     (x : {j : ι // cls j = c}) :
     ((youngSubgroupMulEquiv cls π c x : {j : ι // cls j = c}) : ι) = π.1 x.1 := rfl
+
 @[simp] lemma youngSubgroupMulEquiv_symm_apply_coe (cls : ι → κ)
     (f : (c : κ) → Equiv.Perm {j : ι // cls j = c}) (j : ι) :
     ((youngSubgroupMulEquiv cls).symm f : Equiv.Perm ι) j = (f (cls j) ⟨j, rfl⟩).1 := rfl
@@ -205,26 +222,32 @@ variable [Fintype ι]
 /-- The finite fiber `{j : ι | cls j = c}` of coordinates assigned color `c : κ`. -/
 noncomputable def classFinset (cls : ι → κ) (c : κ) : Finset ι :=
   @Finset.filter ι (fun j ↦ cls j = c) (Classical.decPred _) Finset.univ
+
 lemma classFinset_def (cls : ι → κ) (c : κ) :
     classFinset cls c = @Finset.filter ι (fun j ↦ cls j = c) (Classical.decPred _) Finset.univ :=
   rfl
+
 @[simp, grind =] lemma mem_classFinset_iff {cls : ι → κ} {c : κ} {j : ι} :
     j ∈ classFinset cls c ↔ cls j = c := by simp [classFinset_def]
+
 /-- Distinct color classes have disjoint coordinate fibers. -/
 theorem disjoint_classFinset (cls : ι → κ) {c₁ c₂ : κ} (hc : c₁ ≠ c₂) :
     Disjoint (classFinset cls c₁) (classFinset cls c₂) := by
   rw [Finset.disjoint_left]
   exact fun _ hj₁ hj₂ ↦ hc ((mem_classFinset_iff.mp hj₁).symm.trans (mem_classFinset_iff.mp hj₂))
+
 /-- The family of fibers `classFinset cls` is pairwise disjoint on `Set.univ`. -/
 theorem pairwiseDisjoint_classFinset (cls : ι → κ) :
     (Set.univ : Set κ).PairwiseDisjoint (classFinset cls) :=
   fun _ _ _ _ hc ↦ disjoint_classFinset cls hc
+
 /-- Every permutation in `youngSubgroup cls` stabilizes each fiber `classFinset cls c`. -/
 theorem mem_classFinset_perm_iff_of_mem_youngSubgroup {cls : ι → κ} {π : Equiv.Perm ι}
     (hπ : π ∈ youngSubgroup cls) (c : κ) (j : ι) :
     π j ∈ classFinset cls c ↔ j ∈ classFinset cls c := by
   rw [mem_classFinset_iff, mem_classFinset_iff, isClassPreservingPerm_iff.mp
     (mem_youngSubgroup_iff.mp hπ) j]
+
 /-- Fiberwise summation across color classes `c : κ` recovers the full sum over `ι`. -/
 theorem sum_classFinset [Fintype κ] {M : Type*} [AddCommMonoid M] (cls : ι → κ) (f : ι → M) :
     ∑ c : κ, ∑ j ∈ classFinset cls c, f j = ∑ j : ι, f j := by
@@ -255,22 +278,28 @@ variable {ι : Type*}
 noncomputable def blockSortedDescEquiv (G : Finset ι) (α : ι → ℝ) : Fin G.card ≃ G :=
   let e₀ : Fin G.card ≃ G := (Fintype.equivFinOfCardEq (Fintype.card_coe G)).symm
   (Tuple.sortDesc (fun r : Fin G.card ↦ α (e₀ r))).trans e₀
+
 /-- Non-increasing rearrangement `Fin G.card → ℝ` of the values `{α j | j ∈ G}`. -/
 noncomputable def blockSortedDesc (G : Finset ι) (α : ι → ℝ) : Fin G.card → ℝ :=
   fun k ↦ α (blockSortedDescEquiv G α k)
+
 lemma blockSortedDesc_def (G : Finset ι) (α : ι → ℝ) :
     blockSortedDesc G α = fun k ↦ α (blockSortedDescEquiv G α k) := rfl
+
 lemma blockSortedDesc_apply (G : Finset ι) (α : ι → ℝ) (k : Fin G.card) :
     blockSortedDesc G α k = α (blockSortedDescEquiv G α k) := rfl
+
 /-- There exists a bijection `e : Fin G.card ≃ G` realizing `blockSortedDesc G α`. -/
 theorem exists_equiv_blockSortedDesc (G : Finset ι) (α : ι → ℝ) :
     ∃ e : Fin G.card ≃ G, ∀ k : Fin G.card, blockSortedDesc G α k = α (e k) :=
   ⟨blockSortedDescEquiv G α, fun _ ↦ rfl⟩
+
 /-- The block rearrangement `blockSortedDesc G α` is non-increasing (`Antitone`). -/
 theorem antitone_blockSortedDesc (G : Finset ι) (α : ι → ℝ) :
     Antitone (blockSortedDesc G α) :=
   fun _ _ h ↦ Tuple.antitone_sortDesc
     (fun r ↦ α ((Fintype.equivFinOfCardEq (Fintype.card_coe G)).symm r)) h
+
 /-- Summing `blockSortedDesc G α` over `Fin G.card` equals the sum of `α` over `G`. -/
 theorem sum_blockSortedDesc (G : Finset ι) (α : ι → ℝ) :
     ∑ k : Fin G.card, blockSortedDesc G α k = ∑ j ∈ G, α j := by
@@ -294,6 +323,7 @@ theorem blockSortedDesc_vecPerm_of_stabilizes {G : Finset ι} {π : Equiv.Perm �
   refine ⟨((blockSortedDescEquiv G (vecPerm π α)).trans πG).trans
     (blockSortedDescEquiv G α).symm, ?_⟩
   ext k; simp [blockSortedDesc_def, πG, permRestrictFinset]
+
 /-- If `π` stabilizes `G`, then `vecPerm π⁻¹ α` has the same non-increasing rearrangement on `G`
 as `α`. -/
 theorem blockSortedDesc_vecPerm_inv_of_stabilizes {G : Finset ι} {π : Equiv.Perm ι}
@@ -312,6 +342,7 @@ theorem blockSortedDesc_classFinset_vecPerm {cls : ι → κ} {π : Equiv.Perm �
     (hπ : π ∈ youngSubgroup cls) (α : ι → ℝ) (c : κ) :
     blockSortedDesc (classFinset cls c) (vecPerm π α) = blockSortedDesc (classFinset cls c) α :=
   blockSortedDesc_vecPerm_of_stabilizes (mem_classFinset_perm_iff_of_mem_youngSubgroup hπ c) α
+
 /-- Within each color fiber `classFinset cls c`, any `π ∈ youngSubgroup cls` leaves
 `blockSortedDesc` invariant under `vecPerm π⁻¹`. -/
 theorem blockSortedDesc_classFinset_vecPerm_inv {cls : ι → κ} {π : Equiv.Perm ι}
@@ -397,6 +428,7 @@ theorem forall_mem_youngSubgroup_cut_le_iff (cls : ι → κ) (α z : ι → ℝ
   · rcases exists_mem_youngSubgroup_dotProduct_eq cls α z with ⟨π, hπ, hEq⟩
     exact hEq ▸ h π hπ
   · linarith [dotProduct_vecPerm_le_sum_blockSortedDesc hπ α z]
+
 /-- Exact characterization of violation of some Young-orbit cut `x < vecPerm π⁻¹ α ⬝ᵥ z + β` by
 strict violation of the blockwise rearranged inequality. -/
 theorem exists_mem_youngSubgroup_cut_violated_iff (cls : ι → κ) (α z : ι → ℝ) (β x : ℝ) :
@@ -423,11 +455,13 @@ def IsUnaryThresholdLinked (G : Finset ι) (z : ι → ℝ) (ζ : Fin G.card →
   ∀ k : Fin G.card,
     ∑ j ∈ G, z j ≤ (k.val : ℝ) + ((G.card - k.val : ℕ) : ℝ) * ζ k ∧
       ((k.val + 1 : ℕ) : ℝ) * ζ k ≤ ∑ j ∈ G, z j
+
 lemma isUnaryThresholdLinked_def (G : Finset ι) (z : ι → ℝ) (ζ : Fin G.card → ℝ) :
     IsUnaryThresholdLinked G z ζ =
       (∀ k : Fin G.card,
         ∑ j ∈ G, z j ≤ (k.val : ℝ) + ((G.card - k.val : ℕ) : ℝ) * ζ k ∧
           ((k.val + 1 : ℕ) : ℝ) * ζ k ≤ ∑ j ∈ G, z j) := rfl
+
 @[simp, grind =] lemma isUnaryThresholdLinked_iff {G : Finset ι} {z : ι → ℝ} {ζ : Fin G.card → ℝ} :
     IsUnaryThresholdLinked G z ζ ↔
       ∀ k : Fin G.card,
@@ -438,16 +472,20 @@ lemma isUnaryThresholdLinked_def (G : Finset ι) (z : ι → ℝ) (ζ : Fin G.ca
 and only if `k + 1 ≤ ∑_{j ∈ G} z_j`. -/
 noncomputable def unaryThresholdVec (G : Finset ι) (z : ι → ℝ) (k : Fin G.card) : ℝ :=
   @ite ℝ (((k.val + 1 : ℕ) : ℝ) ≤ ∑ j ∈ G, z j) (Classical.propDecidable _) 1 0
+
 lemma unaryThresholdVec_def (G : Finset ι) (z : ι → ℝ) :
     unaryThresholdVec G z = fun k : Fin G.card ↦
       @ite ℝ (((k.val + 1 : ℕ) : ℝ) ≤ ∑ j ∈ G, z j) (Classical.propDecidable _) 1 0 := rfl
+
 @[simp, grind =] lemma unaryThresholdVec_apply (G : Finset ι) (z : ι → ℝ) (k : Fin G.card) :
     unaryThresholdVec G z k =
       @ite ℝ (((k.val + 1 : ℕ) : ℝ) ≤ ∑ j ∈ G, z j) (Classical.propDecidable _) 1 0 := rfl
+
 /-- The canonical threshold indicator vector `unaryThresholdVec G z` is binary. -/
 theorem isBinaryVec_unaryThresholdVec (G : Finset ι) (z : ι → ℝ) :
     IsBinaryVec (unaryThresholdVec G z) :=
   isBinaryVec_iff.mpr fun _ ↦ isBinary_ite _
+
 /-- The canonical threshold indicator vector `unaryThresholdVec G z` is non-increasing. -/
 theorem antitone_unaryThresholdVec (G : Finset ι) (z : ι → ℝ) :
     Antitone (unaryThresholdVec G z) := by

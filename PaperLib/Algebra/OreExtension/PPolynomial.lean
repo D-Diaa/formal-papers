@@ -438,6 +438,7 @@ theorem tildeDer_mul (a b : TwoSidedQuotient f) :
   simp only [tildeDer_apply, sub_mul, mul_sub, mul_assoc]; abel
 
 @[simp, grind =] theorem tildeDer_one : tildeDer f 1 = 0 := by simp [tildeDer_apply]
+
 @[simp, grind =] theorem tildeDer_gen : tildeDer f (gen f) = 0 := by simp [tildeDer_apply]
 
 @[simp, grind =] theorem tildeDer_gen_pow (j : ℕ) : tildeDer f (gen f ^ j) = 0 := by

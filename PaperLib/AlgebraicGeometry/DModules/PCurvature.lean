@@ -695,9 +695,12 @@ noncomputable def zmodThreeMatrixB : Matrix (Fin 2) (Fin 2) (ZMod 3)[X] :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then Polynomial.X else if i = 1 ∧ j = 0 then 1 else 0
 
 @[simp] private lemma zmodThreeMatrixB_00 : zmodThreeMatrixB 0 0 = 0 := by simp [zmodThreeMatrixB]
+
 @[simp] private lemma zmodThreeMatrixB_01 : zmodThreeMatrixB 0 1 = Polynomial.X := by
   simp [zmodThreeMatrixB]
+
 @[simp] private lemma zmodThreeMatrixB_10 : zmodThreeMatrixB 1 0 = 1 := by simp [zmodThreeMatrixB]
+
 @[simp] private lemma zmodThreeMatrixB_11 : zmodThreeMatrixB 1 1 = 0 := by simp [zmodThreeMatrixB]
 
 /-- `zmodThreeMatrixB` does not commute with its coordinate derivative `zmodThreeMatrixB.map D`. -/

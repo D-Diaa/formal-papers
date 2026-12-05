@@ -499,7 +499,7 @@ private lemma continuous_deriv_of_contDiff {f : ℝ → ℝ} (hf : ContDiff ℝ 
   exact (hf.continuous_fderiv one_ne_zero).clm_apply continuous_const
 
 /-- Full 1D sharpness witness exposing pointwise integer-lattice values and non-summability
-along `ℕ` for lifting to arbitrary positive dimensions. -/
+along `ℕ`. -/
 theorem exists_sharpness_1d_witness :
     let b₁ := OrthonormalBasis.singleton (Fin 1) ℝ
     ∃ u g : ℝ → ℂ, Continuous u ∧ HasCompactSupport u ∧ Integrable u volume ∧

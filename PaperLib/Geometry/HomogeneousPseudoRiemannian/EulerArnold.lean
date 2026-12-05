@@ -158,6 +158,7 @@ namespace IsRadialEulerArnold
 variable {q : LinearMap.BilinForm ℝ L} {hnd : q.Nondegenerate} {v : L} {c : ℝ}
 
 theorem ne_zero (h : IsRadialEulerArnold q hnd v c) : v ≠ 0 := h.1
+
 theorem eulerArnoldField_eq (h : IsRadialEulerArnold q hnd v c) :
     eulerArnoldField q hnd v = c • v := h.2
 
@@ -779,9 +780,12 @@ section RadialDomain
 def radialDomain (c : ℝ) : Set ℝ := {t : ℝ | 0 < 1 - c * t}
 
 theorem radialDomain_def (c : ℝ) : radialDomain c = {t : ℝ | 0 < 1 - c * t} := rfl
+
 @[simp, grind =] theorem mem_radialDomain_iff {c t : ℝ} : t ∈ radialDomain c ↔ 0 < 1 - c * t :=
   Iff.rfl
+
 theorem zero_mem_radialDomain (c : ℝ) : (0 : ℝ) ∈ radialDomain c := by simp
+
 @[simp] theorem radialDomain_zero : radialDomain 0 = Set.univ := by ext t; simp
 
 /-- For `0 < c`, `radialDomain c = (-∞, c⁻¹)`. -/
@@ -1141,20 +1145,33 @@ namespace AffineLie2
 def toProd (u : AffineLie2) : ℝ × ℝ := (u.fst, u.snd)
 
 instance : Zero AffineLie2 := ⟨⟨0, 0⟩⟩
+
 instance : Add AffineLie2 := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 instance : Neg AffineLie2 := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 instance : Sub AffineLie2 := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 instance : SMul ℝ AffineLie2 := ⟨fun c u ↦ ⟨c * u.fst, c * u.snd⟩⟩
 
 @[simp, grind =] theorem fst_zero : (0 : AffineLie2).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_zero : (0 : AffineLie2).snd = 0 := rfl
+
 @[simp, grind =] theorem fst_add (u v : AffineLie2) : (u + v).fst = u.fst + v.fst := rfl
+
 @[simp, grind =] theorem snd_add (u v : AffineLie2) : (u + v).snd = u.snd + v.snd := rfl
+
 @[simp, grind =] theorem fst_neg (u : AffineLie2) : (-u).fst = -u.fst := rfl
+
 @[simp, grind =] theorem snd_neg (u : AffineLie2) : (-u).snd = -u.snd := rfl
+
 @[simp, grind =] theorem fst_sub (u v : AffineLie2) : (u - v).fst = u.fst - v.fst := rfl
+
 @[simp, grind =] theorem snd_sub (u v : AffineLie2) : (u - v).snd = u.snd - v.snd := rfl
+
 @[simp, grind =] theorem fst_smul (c : ℝ) (u : AffineLie2) : (c • u).fst = c * u.fst := rfl
+
 @[simp, grind =] theorem snd_smul (c : ℝ) (u : AffineLie2) : (c • u).snd = c * u.snd := rfl
 
 instance : AddCommGroup AffineLie2 where
@@ -1182,14 +1199,17 @@ def linearEquivProd : AffineLie2 ≃ₗ[ℝ] ℝ × ℝ :=
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
 
 instance : FiniteDimensional ℝ AffineLie2 := LinearEquiv.finiteDimensional linearEquivProd.symm
+
 instance : TopologicalSpace AffineLie2 := TopologicalSpace.induced toProd inferInstance
 
 private theorem isEmbedding_toProd : Topology.IsEmbedding toProd :=
   ⟨⟨rfl⟩, fun _ _ h ↦ AffineLie2.ext (congrArg Prod.fst h) (congrArg Prod.snd h)⟩
 
 instance : T2Space AffineLie2 := isEmbedding_toProd.t2Space
+
 instance : IsTopologicalAddGroup AffineLie2 :=
   isEmbedding_toProd.toIsInducing.isTopologicalAddGroup linearEquivProd.toAddMonoidHom
+
 instance : ContinuousSMul ℝ AffineLie2 :=
   isEmbedding_toProd.toIsInducing.continuousSMul continuous_id fun {_ _} ↦ rfl
 
@@ -1201,6 +1221,7 @@ def equivProdL : AffineLie2 ≃L[ℝ] ℝ × ℝ :=
 
 /-- Basis vector $e_0 = (1, 0)$. -/
 def e₀ : AffineLie2 := ⟨1, 0⟩
+
 /-- Basis vector $e_1 = (0, 1)$. -/
 def e₁ : AffineLie2 := ⟨0, 1⟩
 
@@ -1223,8 +1244,10 @@ instance : LieAlgebra ℝ AffineLie2 where
     change u.fst * (c * v.snd) - u.snd * (c * v.fst) = c * (u.fst * v.snd - u.snd * v.fst); ring
 
 @[simp, grind =] theorem fst_lie (u v : AffineLie2) : ⁅u, v⁆.fst = 0 := rfl
+
 @[simp, grind =] theorem snd_lie (u v : AffineLie2) :
     ⁅u, v⁆.snd = u.fst * v.snd - u.snd * v.fst := rfl
+
 @[simp] theorem lie_e₀_e₁ : ⁅e₀, e₁⁆ = e₁ := by ext <;> simp [e₀, e₁]
 
 end AffineLie2

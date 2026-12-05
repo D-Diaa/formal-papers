@@ -1356,6 +1356,7 @@ end TreeLabelingsAndArborealHom
 section Witnesses
 
 local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 private lemma ratFunc_rat_algebra_eq :

@@ -93,6 +93,7 @@ attribute [simp] compl_compl inf_compl_eq_bot sup_compl_eq_top
 
 /-- Left complement meet law `xᶜ ⊓ x = ⊥` in an ortholattice. -/
 @[simp] theorem compl_inf_eq_bot (x : L) : xᶜ ⊓ x = ⊥ := by rw [inf_comm, inf_compl_eq_bot]
+
 /-- Left complement join law `xᶜ ⊔ x = ⊤` in an ortholattice. -/
 @[simp] theorem compl_sup_eq_top (x : L) : xᶜ ⊔ x = ⊤ := by rw [sup_comm, sup_compl_eq_top]
 
@@ -118,8 +119,10 @@ theorem compl_surjective : Function.Surjective (Compl.compl : L → L) := compl_
 
 /-- The orthocomplement of `⊤` is `⊥`. -/
 @[simp] theorem compl_top : (⊤ : L)ᶜ = ⊥ := by rw [← compl_bot, compl_compl]
+
 /-- Characterization of `xᶜ = ⊤` as `x = ⊥`. -/
 @[simp] theorem compl_eq_top {x : L} : xᶜ = ⊤ ↔ x = ⊥ := by rw [← compl_bot, compl_inj]
+
 /-- Characterization of `xᶜ = ⊥` as `x = ⊤`. -/
 @[simp] theorem compl_eq_bot {x : L} : xᶜ = ⊥ ↔ x = ⊤ := by rw [← compl_top, compl_inj]
 
@@ -221,18 +224,23 @@ lemma sasakiProj_def (a x : L) : sasakiProj a x = a ⊓ (aᶜ ⊔ x) := rfl
 /-- The Sasaki projection of `⊥` is `⊥`. -/
 @[simp, grind =] theorem sasakiProj_bot (a : L) : sasakiProj a ⊥ = ⊥ := by
   rw [sasakiProj_def, sup_bot_eq, inf_compl_eq_bot]
+
 /-- The Sasaki projection of `⊤` onto `a` is `a`. -/
 @[simp, grind =] theorem sasakiProj_top (a : L) : sasakiProj a ⊤ = a := by
   rw [sasakiProj_def, sup_top_eq, inf_top_eq]
+
 /-- The Sasaki projection onto `⊥` is constantly `⊥`. -/
 @[simp, grind =] theorem sasakiProj_bot_left (x : L) : sasakiProj ⊥ x = ⊥ := by
   rw [sasakiProj_def, bot_inf_eq]
+
 /-- The Sasaki projection onto `⊤` is the identity. -/
 @[simp, grind =] theorem sasakiProj_top_left (x : L) : sasakiProj ⊤ x = x := by
   rw [sasakiProj_def, compl_top, bot_sup_eq, top_inf_eq]
+
 /-- The Sasaki projection of `a` onto itself is `a`. -/
 @[simp, grind =] theorem sasakiProj_self (a : L) : sasakiProj a a = a := by
   rw [sasakiProj_def, compl_sup_eq_top, inf_top_eq]
+
 /-- The Sasaki projection of `aᶜ` onto `a` is `⊥`. -/
 @[simp, grind =] theorem sasakiProj_compl_self (a : L) : sasakiProj a aᶜ = ⊥ := by
   rw [sasakiProj_def, sup_idem, inf_compl_eq_bot]
@@ -263,18 +271,23 @@ lemma sasakiHook_def (a b : L) : sasakiHook a b = aᶜ ⊔ (a ⊓ b) := rfl
 /-- The Sasaki hook into `⊤` is `⊤`. -/
 @[simp, grind =] theorem sasakiHook_top (a : L) : sasakiHook a ⊤ = ⊤ := by
   rw [sasakiHook_def, inf_top_eq, compl_sup_eq_top]
+
 /-- The Sasaki hook into `⊥` is orthocomplementation `aᶜ`. -/
 @[simp, grind =] theorem sasakiHook_bot (a : L) : sasakiHook a ⊥ = aᶜ := by
   rw [sasakiHook_def, inf_bot_eq, sup_bot_eq]
+
 /-- Self-implication under the Sasaki hook equals `⊤`. -/
 @[simp, grind =] theorem sasakiHook_self (a : L) : sasakiHook a a = ⊤ := by
   rw [sasakiHook_def, inf_idem, compl_sup_eq_top]
+
 /-- The Sasaki hook `sasakiHook a aᶜ` equals `aᶜ`. -/
 @[simp, grind =] theorem sasakiHook_compl_self (a : L) : sasakiHook a aᶜ = aᶜ := by
   rw [sasakiHook_def, inf_compl_eq_bot, sup_bot_eq]
+
 /-- The Sasaki hook from `⊥` is constantly `⊤`. -/
 @[simp, grind =] theorem sasakiHook_bot_left (b : L) : sasakiHook ⊥ b = ⊤ := by
   rw [sasakiHook_def, compl_bot, bot_inf_eq, top_sup_eq]
+
 /-- The Sasaki hook from `⊤` is the identity. -/
 @[simp, grind =] theorem sasakiHook_top_left (b : L) : sasakiHook ⊤ b = b := by
   rw [sasakiHook_def, compl_top, top_inf_eq, bot_sup_eq]
@@ -628,10 +641,13 @@ instance instCompl : Compl (ClosedSubmodule 𝕜 E) := ⟨ClosedSubmodule.orthog
 lemma compl_def :
     (Compl.compl : ClosedSubmodule 𝕜 E → ClosedSubmodule 𝕜 E) = ClosedSubmodule.orthogonal :=
   rfl
+
 /-- Orthocomplementation `Kᶜ` on `ClosedSubmodule 𝕜 E` equals the orthogonal complement `Kᗮ`. -/
 @[simp, grind =] lemma compl_eq_orthogonal (K : ClosedSubmodule 𝕜 E) : Kᶜ = Kᗮ := rfl
+
 /-- Underlying submodule of the orthogonal complement `Kᶜ` of a closed subspace `K`. -/
 lemma toSubmodule_compl (K : ClosedSubmodule 𝕜 E) : Kᶜ.toSubmodule = K.toSubmoduleᗮ := rfl
+
 /-- Membership in the orthogonal complement `Kᶜ` of a closed subspace `K`. -/
 lemma mem_compl_iff {K : ClosedSubmodule 𝕜 E} {v : E} :
     v ∈ Kᶜ ↔ ∀ u ∈ K, inner 𝕜 u v = 0 := Iff.rfl

@@ -71,13 +71,16 @@ private abbrev E (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
 private lemma nontrivial_E {d : ℕ} (hd : 1 ≤ d) : Nontrivial (E d) :=
   Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; omega)
+
 private lemma inv_mul_unitBall_nonneg (d : ℕ) :
     0 ≤ ((d : ℝ) * volume.real (ball (0 : E d) 1))⁻¹ :=
   inv_nonneg.mpr (mul_nonneg (Nat.cast_nonneg d) measureReal_nonneg)
+
 private lemma kernel_const_nonneg {d : ℕ} (hd : 3 ≤ d) :
     0 ≤ ((d : ℝ) * ((d : ℝ) - 2) * volume.real (ball (0 : E d) 1))⁻¹ := by
   have hd3 : (3 : ℝ) ≤ d := by exact_mod_cast hd
   exact inv_nonneg.mpr (mul_nonneg (mul_nonneg (by linarith) (by linarith)) measureReal_nonneg)
+
 private lemma measurable_newtonianKernel (d : ℕ) : Measurable (TauCeti.newtonianKernel d) := by
   rw [show TauCeti.newtonianKernel d = fun z : E d ↦ ((d : ℝ) * ((d : ℝ) - 2) *
     volume.real (ball (0 : E d) 1))⁻¹ * ‖z‖ ^ (2 - (d : ℝ)) from
@@ -179,20 +182,26 @@ private lemma integrable_norm_newtonianKernel_mul {d : ℕ} (hd : 3 ≤ d)
     Integrable (fun y ↦ ‖TauCeti.newtonianKernel d (x - y)‖ * |ρ y|) :=
   (integrable_mul_newtonianKernel_sub_of_L1_Linfty hd hρ hM x).norm.congr
     (ae_of_all _ fun _ ↦ by simp [Real.norm_eq_abs])
+
 private lemma integrable_norm_newtonianForceKernel_mul {d : ℕ} (hd : 2 ≤ d)
     {ρ : E d → ℝ} (hρ : Integrable ρ) {M : ℝ} (hM : ∀ y, |ρ y| ≤ M) (x : E d) :
     Integrable (fun y ↦ ‖newtonianForceKernel d (x - y)‖ * |ρ y|) :=
   (integrable_smul_newtonianForceKernel hd hρ hM x).norm.congr
     (ae_of_all _ fun _ ↦ by simp [norm_smul, mul_comm])
+
 private def rpowConvBound (d : ℕ) (c denom M : ℝ) (ρ : E d → ℝ) : ℝ :=
   c * ((d : ℝ) * volume.real (ball (0 : E d) 1) / denom * max M 0 + ∫ y, |ρ y|)
+
 private lemma rpowConvBound_nonneg (d : ℕ) {c denom : ℝ} (hc : 0 ≤ c) (hdn : 0 ≤ denom)
     (ρ : E d → ℝ) (M : ℝ) : 0 ≤ rpowConvBound d c denom M ρ :=
   mul_nonneg hc (add_nonneg (by positivity) (integral_nonneg fun _ ↦ abs_nonneg _))
+
 private abbrev potBound (d : ℕ) (ρ : E d → ℝ) (M : ℝ) : ℝ :=
   rpowConvBound d ((d : ℝ) * ((d : ℝ) - 2) * volume.real (ball (0 : E d) 1))⁻¹ 2 M ρ
+
 private abbrev forceKernelBound (d : ℕ) (ρ : E d → ℝ) (M : ℝ) : ℝ :=
   rpowConvBound d ((d : ℝ) * volume.real (ball (0 : E d) 1))⁻¹ 1 M ρ
+
 private lemma potBound_nonneg {d : ℕ} (hd : 3 ≤ d) (ρ : E d → ℝ) (M : ℝ) :
     0 ≤ potBound d ρ M := rpowConvBound_nonneg d (kernel_const_nonneg hd) two_pos.le ρ M
 
@@ -288,10 +297,14 @@ theorem laplacian_newtonianPotential_eq {d : ℕ} (hd : 3 ≤ d)
     TauCeti.laplacian_newtonianKernel_convolution (by omega) (by omega) hρ hc, neg_neg]
 
 private def potBump (d : ℕ) : ContDiffBump (0 : E d) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
+
 private def potNearKernel (d : ℕ) (z : E d) : ℝ := (potBump d) z * TauCeti.newtonianKernel d z
+
 private def potFarKernel (d : ℕ) (z : E d) : ℝ := (1 - (potBump d) z) * TauCeti.newtonianKernel d z
+
 private lemma potBump_zero_of_notMem {d : ℕ} {z : E d} (hz : z ∉ ball (0 : E d) 1) :
     (potBump d) z = 0 := (potBump d).zero_of_le_dist (by simpa [potBump, mem_ball] using hz)
+
 private lemma potBump_one_nhds_zero (d : ℕ) : (potBump d : E d → ℝ) =ᶠ[𝓝 0] fun _ ↦ 1 := by
   filter_upwards [isOpen_ball.mem_nhds
     (mem_ball_zero_iff.mpr (by norm_num : ‖(0 : E d)‖ < 1 / 2))] with w hw using
@@ -787,6 +800,7 @@ end DecayAndEnergy
 section VirialPairing
 
 private def virialBump (d : ℕ) : ContDiffBump (0 : E d) := ⟨1, 2, zero_lt_one, one_lt_two⟩
+
 private def virialCutoff (d n : ℕ) (x : E d) : ℝ := (virialBump d) (((n : ℝ) + 1)⁻¹ • x)
 
 private lemma contDiff_virialCutoff (d n : ℕ) : ContDiff ℝ 2 (virialCutoff d n) :=

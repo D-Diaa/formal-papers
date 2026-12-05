@@ -48,25 +48,32 @@ variable {V K : Type*} {G : SimpleGraph V}
 /-- The `(α, β)`-*Kempe subgraph* `φ.labelGraph α ⊔ φ.labelGraph β` spanned by edges of color
 `α` or `β` under an edge labeling `φ : G.EdgeLabeling K`. -/
 def kempeGraph (φ : G.EdgeLabeling K) (α β : K) : SimpleGraph V := φ.labelGraph α ⊔ φ.labelGraph β
+
 lemma kempeGraph_def (φ : G.EdgeLabeling K) (α β : K) :
     φ.kempeGraph α β = φ.labelGraph α ⊔ φ.labelGraph β := rfl
+
 @[simp, grind =] theorem kempeGraph_adj {φ : G.EdgeLabeling K} {α β : K} {x y : V} :
     (φ.kempeGraph α β).Adj x y ↔ ∃ h : G.Adj x y, φ.get x y h = α ∨ φ.get x y h = β := by
   simp only [kempeGraph_def, sup_adj, labelGraph_adj, get_eq]
   exact ⟨fun h ↦ h.elim (fun ⟨ha, hc⟩ ↦ ⟨ha, Or.inl hc⟩) (fun ⟨ha, hc⟩ ↦ ⟨ha, Or.inr hc⟩),
     fun ⟨ha, hc⟩ ↦ hc.elim (fun hc ↦ Or.inl ⟨ha, hc⟩) (fun hc ↦ Or.inr ⟨ha, hc⟩)⟩
+
 /-- Symmetry of `EdgeLabeling.kempeGraph` in the two colors `α` and `β`. -/
 theorem kempeGraph_comm (φ : G.EdgeLabeling K) (α β : K) :
     φ.kempeGraph α β = φ.kempeGraph β α := sup_comm _ _
+
 @[simp] theorem kempeGraph_self (φ : G.EdgeLabeling K) (α : K) :
     φ.kempeGraph α α = φ.labelGraph α := sup_idem _
+
 /-- Every Kempe subgraph of `φ : G.EdgeLabeling K` is a spanning subgraph of `G`. -/
 theorem kempeGraph_le (φ : G.EdgeLabeling K) (α β : K) : φ.kempeGraph α β ≤ G :=
   sup_le φ.labelGraph_le φ.labelGraph_le
+
 /-- Decidability of adjacency in `EdgeLabeling.kempeGraph`. -/
 instance instDecidableRelKempeGraphAdj [DecidableRel G.Adj] [DecidableEq K]
     (φ : G.EdgeLabeling K) (α β : K) : DecidableRel (φ.kempeGraph α β).Adj :=
   fun _ _ ↦ decidable_of_iff' _ kempeGraph_adj
+
 /-- If both `α` and `β` are missing at `v` under `φ`, then `v` is isolated in `φ.kempeGraph α β`. -/
 theorem not_kempeGraph_adj_of_mem_missingColorSet_both {φ : G.EdgeLabeling K} {α β : K} {v w : V}
     (hα : α ∈ φ.missingColorSet v) (hβ : β ∈ φ.missingColorSet v) :
@@ -79,28 +86,36 @@ theorem not_kempeGraph_adj_of_mem_missingColorSet_both {φ : G.EdgeLabeling K} {
 connected component of `φ.kempeGraph α β`. -/
 def AreKempeLinked (φ : G.EdgeLabeling K) (α β : K) (x y : V) : Prop :=
   (φ.kempeGraph α β).Reachable x y
+
 lemma areKempeLinked_def (φ : G.EdgeLabeling K) (α β : K) (x y : V) :
     φ.AreKempeLinked α β x y = (φ.kempeGraph α β).Reachable x y := rfl
+
 @[simp, grind =] theorem areKempeLinked_iff {φ : G.EdgeLabeling K} {α β : K} {x y : V} :
     φ.AreKempeLinked α β x y ↔ (φ.kempeGraph α β).Reachable x y := Iff.rfl
+
 /-- Reflexivity of `EdgeLabeling.AreKempeLinked`. -/
 @[refl] theorem AreKempeLinked.refl (φ : G.EdgeLabeling K) (α β : K) (x : V) :
     φ.AreKempeLinked α β x x := Reachable.refl x
+
 /-- Symmetry of `EdgeLabeling.AreKempeLinked` in the two vertices. -/
 @[symm] theorem AreKempeLinked.symm {φ : G.EdgeLabeling K} {α β : K} {x y : V}
     (h : φ.AreKempeLinked α β x y) : φ.AreKempeLinked α β y x := Reachable.symm h
+
 /-- Transitivity of `EdgeLabeling.AreKempeLinked`. -/
 @[trans] theorem AreKempeLinked.trans {φ : G.EdgeLabeling K} {α β : K} {x y z : V}
     (hxy : φ.AreKempeLinked α β x y) (hyz : φ.AreKempeLinked α β y z) :
     φ.AreKempeLinked α β x z := Reachable.trans hxy hyz
+
 /-- Symmetry of `EdgeLabeling.AreKempeLinked` in the color pair `(α, β)`. -/
 theorem areKempeLinked_comm {φ : G.EdgeLabeling K} {α β : K} {x y : V} :
     φ.AreKempeLinked α β x y ↔ φ.AreKempeLinked β α x y := by
   rw [areKempeLinked_iff, areKempeLinked_iff, kempeGraph_comm]
+
 /-- Vertex-symmetry equivalence for `EdgeLabeling.AreKempeLinked`. -/
 theorem areKempeLinked_symm_iff {φ : G.EdgeLabeling K} {α β : K} {x y : V} :
     φ.AreKempeLinked α β x y ↔ φ.AreKempeLinked α β y x :=
   ⟨AreKempeLinked.symm, AreKempeLinked.symm⟩
+
 /-- If both `α` and `β` are missing at `x` under `φ`, then `x` is `(α, β)`-linked only to itself. -/
 theorem areKempeLinked_iff_eq_of_mem_missingColorSet_both {φ : G.EdgeLabeling K} {α β : K}
     {x y : V} (hα : α ∈ φ.missingColorSet x) (hβ : β ∈ φ.missingColorSet x) :
@@ -116,10 +131,12 @@ noncomputable def kempeSwap (φ : G.EdgeLabeling K) (α β : K) (x : V) : G.Edge
   fun e ↦ by
     classical
     exact if ∃ w ∈ e.1, φ.AreKempeLinked α β x w then Equiv.swap α β (φ e) else φ e
+
 lemma kempeSwap_def (φ : G.EdgeLabeling K) (α β : K) (x : V) (e : G.edgeSet) :
     φ.kempeSwap α β x e = by
       classical
       exact if ∃ w ∈ e.1, φ.AreKempeLinked α β x w then Equiv.swap α β (φ e) else φ e := rfl
+
 /-- On any edge incident to a vertex `u` that is `(α, β)`-linked to `x`, `φ.kempeSwap α β x`
 applies `Equiv.swap α β` to its color. -/
 theorem kempeSwap_get_of_areKempeLinked [DecidableEq K] {φ : G.EdgeLabeling K} {α β : K}
@@ -129,6 +146,7 @@ theorem kempeSwap_get_of_areKempeLinked [DecidableEq K] {φ : G.EdgeLabeling K} 
   have hex : ∃ w ∈ s(u, v), φ.AreKempeLinked α β x w := ⟨u, Sym2.mem_mk_left u v, hxu⟩
   simp only [hex, ↓reduceIte, get_eq]
   exact congrArg (fun inst ↦ @Equiv.swap K inst α β (φ.get u v h)) (Subsingleton.elim _ _)
+
 /-- On any edge incident to a vertex `u` that is not `(α, β)`-linked to `x`, `φ.kempeSwap α β x`
 preserves its color. -/
 theorem kempeSwap_get_of_not_areKempeLinked {φ : G.EdgeLabeling K} {α β : K} {x u v : V}
@@ -146,6 +164,7 @@ theorem kempeSwap_get_of_not_areKempeLinked {φ : G.EdgeLabeling K} {α β : K} 
         ((kempeGraph_adj.mpr ⟨h.symm, Or.inr (by rw [get_comm, hc])⟩).reachable)
       exact Equiv.swap_apply_of_ne_of_ne hneα hneβ
   · rfl
+
 /-- Any edge whose `φ`-color is neither `α` nor `β` is unchanged by `φ.kempeSwap α β x`. -/
 theorem kempeSwap_get_of_ne {φ : G.EdgeLabeling K} {α β : K} {x u v : V} {h : G.Adj u v}
     (hα : φ.get u v h ≠ α) (hβ : φ.get u v h ≠ β) :
@@ -154,6 +173,7 @@ theorem kempeSwap_get_of_ne {φ : G.EdgeLabeling K} {α β : K} {x u v : V} {h :
   rw [get_eq, kempeSwap_def, get_eq]; split_ifs with hex
   · exact Equiv.swap_apply_of_ne_of_ne hα hβ
   · rfl
+
 /-- Membership in `missingColorSet` at an `(α, β)`-linked vertex `v` transforms by
 `Equiv.swap α β` under `φ.kempeSwap α β x`. -/
 theorem mem_missingColorSet_kempeSwap_of_areKempeLinked [DecidableEq K] {φ : G.EdgeLabeling K}
@@ -163,6 +183,7 @@ theorem mem_missingColorSet_kempeSwap_of_areKempeLinked [DecidableEq K] {φ : G.
   refine ⟨fun h u hu hcol ↦ h u hu ?_, fun h u hu hcol ↦ h u hu ?_⟩
   · rw [kempeSwap_get_of_areKempeLinked hxv hu, hcol, Equiv.swap_apply_self]
   · rw [kempeSwap_get_of_areKempeLinked hxv hu] at hcol; rw [← hcol, Equiv.swap_apply_self]
+
 /-- At an `(α, β)`-linked vertex `v`, `(φ.kempeSwap α β x).missingColorSet v` is the image of
 `φ.missingColorSet v` under `Equiv.swap α β`. -/
 theorem missingColorSet_kempeSwap_of_areKempeLinked [DecidableEq K] {φ : G.EdgeLabeling K}
@@ -171,6 +192,7 @@ theorem missingColorSet_kempeSwap_of_areKempeLinked [DecidableEq K] {φ : G.Edge
   ext c; rw [mem_missingColorSet_kempeSwap_of_areKempeLinked hxv, Set.mem_image]
   exact ⟨fun hc ↦ ⟨Equiv.swap α β c, hc, Equiv.swap_apply_self α β c⟩,
     fun ⟨d, hd, heq⟩ ↦ heq ▸ (Equiv.swap_apply_self α β d).symm ▸ hd⟩
+
 /-- At a vertex `v` not `(α, β)`-linked to `x`, `missingColorSet v` is unchanged by
 `φ.kempeSwap α β x`. -/
 theorem missingColorSet_kempeSwap_of_not_areKempeLinked {φ : G.EdgeLabeling K} {α β : K}
@@ -179,6 +201,7 @@ theorem missingColorSet_kempeSwap_of_not_areKempeLinked {φ : G.EdgeLabeling K} 
   ext c; simp only [mem_missingColorSet_iff, mem_incidentColorSet_iff]
   exact not_congr <| exists_congr fun u ↦ exists_congr fun hu ↦ by
     rw [kempeSwap_get_of_not_areKempeLinked hnot hu]
+
 /-- For any color `c ∉ {α, β}`, membership `c ∈ missingColorSet v` is unchanged by
 `φ.kempeSwap α β x` at every vertex `v`. -/
 theorem mem_missingColorSet_kempeSwap_of_ne {φ : G.EdgeLabeling K} {α β c : K} (x v : V)
@@ -217,6 +240,7 @@ theorem IsProperEdgeColoring.kempeGraph_adj_three_eq {φ : G.EdgeLabeling K}
   · exact Or.inr (Or.inl (hp w₁ w₃ ha₁ ha₃ (hc₁.trans hc₃.symm)))
   · exact Or.inl (hp w₁ w₂ ha₁ ha₂ (hc₁.trans hc₂.symm))
   · exact Or.inl (hp w₁ w₂ ha₁ ha₂ (hc₁.trans hc₂.symm))
+
 /-- Under a proper edge coloring `φ`, every locally finite vertex `z` of `φ.kempeGraph α β` has
 degree at most `2`. -/
 theorem IsProperEdgeColoring.kempeGraph_degree_le_two {φ : G.EdgeLabeling K}
@@ -227,6 +251,7 @@ theorem IsProperEdgeColoring.kempeGraph_degree_le_two {φ : G.EdgeLabeling K}
   obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.mp hlt
   rcases hφ.kempeGraph_adj_three_eq a.2 b.2 c.2 with h | h | h
   exacts [hab (Subtype.ext h), hac (Subtype.ext h), hbc (Subtype.ext h)]
+
 /-- Under a proper edge coloring `φ`, if `α ∈ φ.missingColorSet v`, then `v` has at most one
 neighbor in `φ.kempeGraph α β`. -/
 theorem IsProperEdgeColoring.kempeGraph_adj_eq_of_mem_missingColorSet_left {φ : G.EdgeLabeling K}
@@ -240,6 +265,7 @@ theorem IsProperEdgeColoring.kempeGraph_adj_eq_of_mem_missingColorSet_left {φ :
     EdgeLabeling.mem_missingColorSet_iff.mp hα (hc ▸ φ.mem_incidentColorSet_of_adj ha₂)
   exact isProperEdgeColoring_iff_forall_adj.mp hφ v w₁ w₂ ha₁ ha₂
     ((hc₁.resolve_left hnα₁).trans (hc₂.resolve_left hnα₂).symm)
+
 /-- Under a proper edge coloring `φ`, if `β ∈ φ.missingColorSet v`, then `v` has at most one
 neighbor in `φ.kempeGraph α β`. -/
 theorem IsProperEdgeColoring.kempeGraph_adj_eq_of_mem_missingColorSet_right {φ : G.EdgeLabeling K}
@@ -247,6 +273,7 @@ theorem IsProperEdgeColoring.kempeGraph_adj_eq_of_mem_missingColorSet_right {φ 
     (h₁ : (φ.kempeGraph α β).Adj v w₁) (h₂ : (φ.kempeGraph α β).Adj v w₂) : w₁ = w₂ := by
   rw [EdgeLabeling.kempeGraph_comm] at h₁ h₂
   exact hφ.kempeGraph_adj_eq_of_mem_missingColorSet_left hβ h₁ h₂
+
 /-- Under a proper edge coloring `φ`, if `α ∈ φ.missingColorSet v ∨ β ∈ φ.missingColorSet v`,
 then `v` has at most one neighbor in `φ.kempeGraph α β`. -/
 theorem IsProperEdgeColoring.kempeGraph_adj_eq_of_mem_missingColorSet_or {φ : G.EdgeLabeling K}
@@ -305,6 +332,7 @@ theorem IsProperEdgeColoring.not_areKempeLinked_both_of_mem_missingColorSet {φ 
         (fun _ _ ↦ hφ.kempeGraph_adj_eq_of_mem_missingColorSet_or hz)
         p' q' hp.of_cons hq.of_cons h₁.symm
         (List.nodup_cons.mp hp.support_nodup).1 (List.nodup_cons.mp hq.support_nodup).1)
+
 /-- If two distinct vertices `x` and `y` are `(α, β)`-linked under a proper edge coloring `φ`
 and each of `x, y, z` (`z ≠ x`, `z ≠ y`) misses at least one of `α, β`, then `z` is
 `(α, β)`-unlinked from both `x` and `y`. -/
@@ -344,6 +372,7 @@ theorem IsProperEdgeColoring.areKempeLinked_iff_eq_or_eq {φ : G.EdgeLabeling K}
     · exact Or.inl (hφ.kempeGraph_adj_eq_of_mem_missingColorSet_left hαb huz hadj_ab.symm)
   · rintro (hw | hw) <;> subst w
     exacts [.refl φ α β a, EdgeLabeling.areKempeLinked_iff.mpr hadj_ab.reachable]
+
 /-- **Two-edge Kempe component characterization.** If `s(a, b)` has color `β` and `s(b, c)` has
 color `α` under a proper edge coloring `φ`, with `α ∈ φ.missingColorSet a` and
 `β ∈ φ.missingColorSet c`, then the `(α, β)`-Kempe component of `a` has vertex set `{a, b, c}`. -/
@@ -368,6 +397,7 @@ theorem IsProperEdgeColoring.areKempeLinked_iff_eq_or_eq_or_eq {φ : G.EdgeLabel
   · rintro (hw | hw | hw) <;> subst w
     exacts [.refl φ α β a, EdgeLabeling.areKempeLinked_iff.mpr hadj_ab.reachable,
       EdgeLabeling.areKempeLinked_iff.mpr (hadj_ab.reachable.trans hadj_bc.reachable)]
+
 /-- Swapping `α` and `β` on a Kempe component preserves `SimpleGraph.IsProperEdgeColoring`. -/
 theorem IsProperEdgeColoring.kempeSwap {φ : G.EdgeLabeling K} (hφ : G.IsProperEdgeColoring φ)
     {α β : K} {x : V} : G.IsProperEdgeColoring (φ.kempeSwap α β x) := by
@@ -417,6 +447,7 @@ theorem IsProperEdgeColoring.exists_isProperEdgeColoring_of_mem_missingColorSet 
   · exact False.elim (EdgeLabeling.mem_missingColorSet_iff.mp (hmem_end w₂ he₂)
       (hcol.symm ▸ φ.mem_incidentColorSet_of_adj (deleteEdges_adj.mpr ⟨h₁, he₁⟩)))
   · exact isProperEdgeColoring_iff_forall_adj.mp hφ v w₁ w₂ _ _ hcol
+
 /-- In a finite Class 2 graph `G`, for any pair `a, b : V` and any proper `G.maxDegree`-coloring
 `φ` of `G.deleteEdges {s(a, b)}`, the missing-color sets at `a` and `b` are disjoint. -/
 theorem IsClassTwo.disjoint_missingColorSet_of_deleteEdges [Fintype V] [DecidableRel G.Adj]
@@ -428,6 +459,7 @@ theorem IsClassTwo.disjoint_missingColorSet_of_deleteEdges [Fintype V] [Decidabl
     (isClassTwo_iff_not_colorable_lineGraph.mp hc2) <|
       colorable_lineGraph_iff_exists_isProperEdgeColoring.mpr
         (hφ.exists_isProperEdgeColoring_of_mem_missingColorSet ha hb)
+
 /-- Missing-color cardinality at the left endpoint `a` of a deleted edge `s(a, b)` in a finite
 simple graph under a proper `G.maxDegree`-coloring of `G.deleteEdges {s(a, b)}`. -/
 theorem IsProperEdgeColoring.ncard_missingColorSet_deleteEdges_left [Fintype V]
@@ -439,6 +471,7 @@ theorem IsProperEdgeColoring.ncard_missingColorSet_deleteEdges_left [Fintype V]
   rw [hφ.ncard_missingColorSet_eq a, degree_deleteEdges_singleton_left hab]
   have hpos : 1 ≤ G.degree a := Finset.card_pos.mpr ⟨b, (G.mem_neighborFinset a b).mpr hab⟩
   have := G.degree_le_maxDegree a; omega
+
 /-- Missing-color cardinality at the right endpoint `b` of a deleted edge `s(a, b)` in a finite
 simple graph under a proper `G.maxDegree`-coloring of `G.deleteEdges {s(a, b)}`. -/
 theorem IsProperEdgeColoring.ncard_missingColorSet_deleteEdges_right [Fintype V]
@@ -450,6 +483,7 @@ theorem IsProperEdgeColoring.ncard_missingColorSet_deleteEdges_right [Fintype V]
   rw [hφ.ncard_missingColorSet_eq b, degree_deleteEdges_singleton_right hab]
   have hpos : 1 ≤ G.degree b := Finset.card_pos.mpr ⟨a, (G.mem_neighborFinset b a).mpr hab.symm⟩
   have := G.degree_le_maxDegree b; omega
+
 /-- Missing-color cardinality at any vertex `v ∉ {a, b}` under a proper `G.maxDegree`-coloring of
 `G.deleteEdges {s(a, b)}`. -/
 theorem IsProperEdgeColoring.ncard_missingColorSet_deleteEdges_of_ne [Fintype V]
@@ -459,6 +493,7 @@ theorem IsProperEdgeColoring.ncard_missingColorSet_deleteEdges_of_ne [Fintype V]
     (φ.missingColorSet v).ncard = G.maxDegree - G.degree v := by
   classical
   rw [hφ.ncard_missingColorSet_eq v, degree_deleteEdges_singleton_of_ne hva hvb]
+
 /-- At the endpoint `a` of a deleted edge `s(a, b)`, `φ.missingColorSet a` is nonempty for any
 proper `G.maxDegree`-coloring `φ` of `G.deleteEdges {s(a, b)}`. -/
 theorem IsProperEdgeColoring.missingColorSet_deleteEdges_nonempty_left [Fintype V]
@@ -468,6 +503,7 @@ theorem IsProperEdgeColoring.missingColorSet_deleteEdges_nonempty_left [Fintype 
     (φ.missingColorSet a).Nonempty := by
   refine (Set.ncard_pos (Set.toFinite _)).mp ?_
   rw [hφ.ncard_missingColorSet_deleteEdges_left hab]; omega
+
 /-- If `G.Adj b c` and `a ≠ c`, then `b` and `c` remain adjacent in `G.deleteEdges {s(a, b)}`. -/
 theorem adj_deleteEdges_singleton_of_ne {a b c : V} (hbc : G.Adj b c) (hac : a ≠ c) :
     (G.deleteEdges {s(a, b)}).Adj b c := by
@@ -475,6 +511,7 @@ theorem adj_deleteEdges_singleton_of_ne {a b c : V} (hbc : G.Adj b c) (hac : a �
   refine ⟨hbc, fun heq ↦ ?_⟩
   rcases Sym2.eq_iff.mp heq with ⟨_, hcb⟩ | ⟨_, hca⟩
   exacts [G.loopless.irrefl b (hcb ▸ hbc), hac hca.symm]
+
 /-- If `G.Adj a b` and `a ≠ c`, then `a` and `b` are adjacent in `G.deleteEdges {s(b, c)}`. -/
 theorem adj_deleteEdges_singleton_left_of_ne {a b c : V} (hab : G.Adj a b) (hac : a ≠ c) :
     (G.deleteEdges {s(b, c)}).Adj a b := by
@@ -500,24 +537,28 @@ noncomputable def shiftUncoloredEdge {a b c : V} (hbc : G.Adj b c) (hac : a ≠ 
       by_cases h : s(u, v) = s(a, b)
       · simp [hswap, h]
       · simp only [hswap, h, ↓reduceDIte]; exact EdgeLabeling.get_comm u v _)
+
 lemma shiftUncoloredEdge_def {a b c u v : V} (hbc : G.Adj b c) (hac : a ≠ c)
     (φ : (G.deleteEdges {s(a, b)}).EdgeLabeling K) (huv : (G.deleteEdges {s(b, c)}).Adj u v) :
     (shiftUncoloredEdge hbc hac φ).get u v huv = by
       classical
       exact if h : s(u, v) = s(a, b) then φ.get b c (adj_deleteEdges_singleton_of_ne hbc hac)
       else φ.get u v (deleteEdges_adj.mpr ⟨(deleteEdges_adj.mp huv).1, h⟩) := rfl
+
 /-- Evaluation of `shiftUncoloredEdge` on the newly colored edge `s(a, b)`. -/
 @[simp] theorem shiftUncoloredEdge_get_ab {a b c : V} (hbc : G.Adj b c) (hac : a ≠ c)
     (φ : (G.deleteEdges {s(a, b)}).EdgeLabeling K) (hab' : (G.deleteEdges {s(b, c)}).Adj a b) :
     (shiftUncoloredEdge hbc hac φ).get a b hab' =
       φ.get b c (adj_deleteEdges_singleton_of_ne hbc hac) := by
   rw [shiftUncoloredEdge_def]; simp
+
 /-- Evaluation of `shiftUncoloredEdge` on the newly colored edge oriented `(b, a)`. -/
 @[simp] theorem shiftUncoloredEdge_get_ba {a b c : V} (hbc : G.Adj b c) (hac : a ≠ c)
     (φ : (G.deleteEdges {s(a, b)}).EdgeLabeling K) (hba' : (G.deleteEdges {s(b, c)}).Adj b a) :
     (shiftUncoloredEdge hbc hac φ).get b a hba' =
       φ.get b c (adj_deleteEdges_singleton_of_ne hbc hac) := by
   rw [EdgeLabeling.get_comm, shiftUncoloredEdge_get_ab]
+
 /-- Evaluation of `shiftUncoloredEdge` on any edge `s(u, v) ≠ s(a, b)`. -/
 theorem shiftUncoloredEdge_get_of_ne {a b c u v : V} (hbc : G.Adj b c) (hac : a ≠ c)
     (φ : (G.deleteEdges {s(a, b)}).EdgeLabeling K)
@@ -525,6 +566,7 @@ theorem shiftUncoloredEdge_get_of_ne {a b c u v : V} (hbc : G.Adj b c) (hac : a 
     (shiftUncoloredEdge hbc hac φ).get u v huv =
       φ.get u v (deleteEdges_adj.mpr ⟨(deleteEdges_adj.mp huv).1, hne⟩) := by
   rw [shiftUncoloredEdge_def]; simp [hne]
+
 /-- If `φ` is a proper edge coloring of `G.deleteEdges {s(a, b)}` and the color of `s(b, c)` is
 missing at `a`, then `shiftUncoloredEdge hbc hac φ` is a proper edge coloring of
 `G.deleteEdges {s(b, c)}`. -/
@@ -555,6 +597,7 @@ theorem IsProperEdgeColoring.shiftUncoloredEdge {a b c : V} {hbc : G.Adj b c} {h
   · exact False.elim (h_imp w₂ h₂ he₂ he₁ hcol)
   · exact False.elim (h_imp w₁ h₁ he₁ he₂ hcol.symm)
   · exact isProperEdgeColoring_iff_forall_adj.mp hφ v w₁ w₂ _ _ hcol
+
 /-- Under `shiftUncoloredEdge`, vertex `a` loses the color of `s(b, c)` from its missing-color
 set. -/
 theorem missingColorSet_shiftUncoloredEdge_left {a b c : V} (hab : G.Adj a b) (hbc : G.Adj b c)
@@ -574,6 +617,7 @@ theorem missingColorSet_shiftUncoloredEdge_left {a b c : V} (hab : G.Adj a b) (h
       (deleteEdges_adj.mp hu).2).trans hcol)
   · rw [shiftUncoloredEdge_def] at hcol; split_ifs at hcol with heq
     exacts [hne hcol.symm, hφ_miss u _ hcol]
+
 /-- Under `shiftUncoloredEdge`, the pivot vertex `b` retains the exact same `missingColorSet`. -/
 theorem missingColorSet_shiftUncoloredEdge_mid {a b c : V} (hab : G.Adj a b) (hbc : G.Adj b c)
     (hac : a ≠ c) (φ : (G.deleteEdges {s(a, b)}).EdgeLabeling K) :
@@ -592,6 +636,7 @@ theorem missingColorSet_shiftUncoloredEdge_mid {a b c : V} (hab : G.Adj a b) (hb
         (deleteEdges_adj.mp hu).2).trans hcol)
   · rw [shiftUncoloredEdge_def] at hcol; split_ifs at hcol with hua
     exacts [h c hbc' hcol, h u _ hcol]
+
 /-- Under `shiftUncoloredEdge`, when `φ` is proper, vertex `c` gains the color of `s(b, c)` in its
 `missingColorSet`. -/
 theorem IsProperEdgeColoring.missingColorSet_shiftUncoloredEdge_right {a b c : V}
@@ -622,6 +667,7 @@ theorem IsProperEdgeColoring.missingColorSet_shiftUncoloredEdge_right {a b c : V
         (hcol.trans hcb_col.symm)
       exact (deleteEdges_adj.mp hu).2 (hub ▸ Sym2.eq_swap)
     · exact hmiss u _ hcol
+
 /-- Under `shiftUncoloredEdge`, every vertex `w ∉ {a, b, c}` retains the exact same
 `missingColorSet`. -/
 theorem missingColorSet_shiftUncoloredEdge_of_ne {a b c w : V} (hbc : G.Adj b c) (hac : a ≠ c)
@@ -662,6 +708,7 @@ def IsMultifan (G : SimpleGraph V) (e : Sym2 V) (φ : (G.deleteEdges {e}).EdgeLa
   ∀ (i : ℕ) (hi : i < s.length), 1 ≤ i →
     ∃ (j : ℕ) (hj : j < i) (h : (G.deleteEdges {e}).Adj r s[i]),
       φ.get r s[i] h ∈ φ.missingColorSet s[j]
+
 lemma isMultifan_def (G : SimpleGraph V) (e : Sym2 V) (φ : (G.deleteEdges {e}).EdgeLabeling K)
     (r : V) (s : List V) :
     φ.IsMultifan G e r s =
@@ -669,6 +716,7 @@ lemma isMultifan_def (G : SimpleGraph V) (e : Sym2 V) (φ : (G.deleteEdges {e}).
       ∀ (i : ℕ) (hi : i < s.length), 1 ≤ i →
         ∃ (j : ℕ) (hj : j < i) (h : (G.deleteEdges {e}).Adj r s[i]),
           φ.get r s[i] h ∈ φ.missingColorSet s[j]) := rfl
+
 @[simp, grind =] theorem isMultifan_iff {G : SimpleGraph V} {e : Sym2 V}
     {φ : (G.deleteEdges {e}).EdgeLabeling K} {r : V} {s : List V} :
     φ.IsMultifan G e r s ↔
@@ -676,6 +724,7 @@ lemma isMultifan_def (G : SimpleGraph V) (e : Sym2 V) (φ : (G.deleteEdges {e}).
       ∀ (i : ℕ) (hi : i < s.length), 1 ≤ i →
         ∃ (j : ℕ) (hj : j < i) (h : (G.deleteEdges {e}).Adj r s[i]),
           φ.get r s[i] h ∈ φ.missingColorSet s[j] := Iff.rfl
+
 /-- Characterization of a singleton multifan `[s₁]`. -/
 theorem isMultifan_singleton_iff {G : SimpleGraph V} {e : Sym2 V}
     {φ : (G.deleteEdges {e}).EdgeLabeling K} {r s₁ : V} :
@@ -685,6 +734,7 @@ theorem isMultifan_singleton_iff {G : SimpleGraph V} {e : Sym2 V}
       ⟨(List.cons.inj hcons).1 ▸ he, hadj s₁ (by simp)⟩,
     fun ⟨he, hadj⟩ ↦ ⟨⟨s₁, [], rfl, he⟩, List.nodup_singleton s₁, by simp [hadj],
       fun _ hi h1 ↦ by simp at hi; omega⟩⟩
+
 /-- Characterization of a two-vertex multifan `[s₁, s₂]`. -/
 theorem isMultifan_pair_iff {G : SimpleGraph V} {e : Sym2 V}
     {φ : (G.deleteEdges {e}).EdgeLabeling K} {r s₁ s₂ : V} :
@@ -703,26 +753,31 @@ theorem isMultifan_pair_iff {G : SimpleGraph V} {e : Sym2 V}
       exacts [hadj₁, (List.mem_singleton.mp hw) ▸ hadj₂]
     · have hi1 : i = 1 := by simp at hi; omega
       subst hi1; exact ⟨0, Nat.zero_lt_one, hr₂, hmem⟩
+
 /-- Every multifan list is nonempty. -/
 theorem IsMultifan.ne_nil {G : SimpleGraph V} {e : Sym2 V}
     {φ : (G.deleteEdges {e}).EdgeLabeling K} {r : V} {s : List V}
     (hF : φ.IsMultifan G e r s) : s ≠ [] := by
   obtain ⟨⟨s₁, rest, rfl, _⟩, _⟩ := hF; exact List.cons_ne_nil s₁ rest
+
 /-- Every multifan has positive length. -/
 theorem IsMultifan.length_pos {G : SimpleGraph V} {e : Sym2 V}
     {φ : (G.deleteEdges {e}).EdgeLabeling K} {r : V} {s : List V}
     (hF : φ.IsMultifan G e r s) : 0 < s.length :=
   List.length_pos_of_ne_nil hF.ne_nil
+
 /-- The uncolored edge `e` of a multifan belongs to `G.edgeSet`. -/
 theorem IsMultifan.edge_mem_edgeSet {G : SimpleGraph V} {e : Sym2 V}
     {φ : (G.deleteEdges {e}).EdgeLabeling K} {r : V} {s : List V}
     (hF : φ.IsMultifan G e r s) : e ∈ G.edgeSet := by
   obtain ⟨⟨s₁, rest, rfl, rfl⟩, _, hadj, _⟩ := hF; exact G.mem_edgeSet.mpr (hadj s₁ (by simp))
+
 /-- The center `r` of a multifan does not appear in its neighbor sequence `s`. -/
 theorem IsMultifan.r_notMem {G : SimpleGraph V} {e : Sym2 V}
     {φ : (G.deleteEdges {e}).EdgeLabeling K} {r : V} {s : List V}
     (hF : φ.IsMultifan G e r s) : r ∉ s :=
   fun hr ↦ G.loopless.irrefl r (hF.2.2.1 r hr)
+
 /-- Any nonempty prefix `s.take k` (`1 ≤ k`) of a multifan `s` is again a multifan. -/
 theorem IsMultifan.take {G : SimpleGraph V} {e : Sym2 V}
     {φ : (G.deleteEdges {e}).EdgeLabeling K} {r : V} {s : List V}
@@ -735,6 +790,7 @@ theorem IsMultifan.take {G : SimpleGraph V} {e : Sym2 V}
   have hi_s : i < s.length := by rw [List.length_take] at hi; omega
   obtain ⟨j, hj, hr_si, hmem⟩ := hstep i hi_s h1
   exact ⟨j, hj, by simpa [List.getElem_take] using hr_si, by simpa [List.getElem_take] using hmem⟩
+
 /-- Appending a new neighbor `z ∉ s` of `r` in `G.deleteEdges {e}` whose `φ`-color is missing at
 some `u ∈ s` extends `s` to a multifan `s ++ [z]`. -/
 theorem IsMultifan.concat {G : SimpleGraph V} {e : Sym2 V}
@@ -911,6 +967,7 @@ theorem IsMultifan.isElementary {e : Sym2 V}
     (hφ : (G.deleteEdges {e}).IsProperEdgeColoring φ) :
     φ.IsElementary (insert r {w | w ∈ s}) :=
   (stiebitz_multifan_aux hc2 r s.length hφ rfl hF).1
+
 /-- **Stiebitz--Scheide--Toft--Favrholdt Multifan Theorem (`(α, β)`-Kempe linkage).** In any
 finite Class 2 simple graph `G`, for every proper `G.maxDegree`-edge-coloring `φ` of
 `G.deleteEdges {e}` and every multifan `s` centered at `r`, every missing color `α` at `r` and
@@ -1024,6 +1081,7 @@ theorem IsClassTwo.vizing_adjacency_ncard (hc2 : G.IsClassTwo) {x y : V}
       fun hzy ↦ hy_notMem ((Set.mem_singleton_iff.mp hzy) ▸ hz_rest)⟩, hz_deg⟩
   exact hM_bound.trans ((Set.ncard_coe_finset M).symm.trans_le
     (Set.ncard_le_ncard hM_sub (Set.toFinite _)))
+
 /-- **Vizing's Adjacency Lemma (`Finset.card` form).** In a finite Class 2 simple graph `G`, if
 `s(x, y)` is an index-critical edge, then `x` has at least `G.maxDegree - G.degree y + 1`
 neighbors `z ∈ G.neighborFinset x \ {y}` of degree `G.maxDegree`. -/
@@ -1034,6 +1092,7 @@ theorem IsClassTwo.vizing_adjacency_card [DecidableEq V] (hc2 : G.IsClassTwo) {x
   have heq : (((G.neighborFinset x \ {y}).filter fun z ↦ G.degree z = G.maxDegree : Finset V) :
       Set V) = {z ∈ G.neighborSet x \ {y} | G.degree z = G.maxDegree} := by ext z; simp
   rw [← Set.ncard_coe_finset, heq]; exact hc2.vizing_adjacency_ncard hcrit
+
 /-- For any index-critical edge `s(x, y)` of a finite Class 2 simple graph `G`,
 `G.maxDegree + 2 ≤ G.degree x + G.degree y`. -/
 theorem IsClassTwo.maxDegree_add_two_le_degree_add_degree (hc2 : G.IsClassTwo) {x y : V}
@@ -1049,6 +1108,7 @@ theorem IsClassTwo.maxDegree_add_two_le_degree_add_degree (hc2 : G.IsClassTwo) {
         G.card_neighborFinset_eq_degree]
   have hpos : 1 ≤ G.degree x := Finset.card_pos.mpr ⟨y, hxy⟩
   have := G.degree_le_maxDegree y; omega
+
 /-- Every endpoint of an index-critical edge in a finite Class 2 simple graph has degree at least
 `2`. -/
 theorem IsClassTwo.two_le_degree_of_isIndexCriticalEdge (hc2 : G.IsClassTwo) {x y : V}
@@ -1068,6 +1128,7 @@ color `0` to `s(0, 2)` and color `1` to `s(1, 2)`. -/
 def topFinThreeDeleteEdgeColoring :
     ((⊤ : SimpleGraph (Fin 3)).deleteEdges {s(0, 1)}).EdgeLabeling (Fin 2) :=
   fun e ↦ if (0 : Fin 3) ∈ e.1 then 0 else 1
+
 /-- `topFinThreeDeleteEdgeColoring` is a proper edge coloring of `K_3 - s(0, 1)`. -/
 theorem isProperEdgeColoring_topFinThreeDelete :
     ((⊤ : SimpleGraph (Fin 3)).deleteEdges {s(0, 1)}).IsProperEdgeColoring
@@ -1078,6 +1139,7 @@ theorem isProperEdgeColoring_topFinThreeDelete :
     topFinThreeDeleteEdgeColoring ⟨s(v, w₂), h₂⟩ at hcol
   fin_cases v <;> fin_cases w₁ <;> fin_cases w₂ <;>
     simp [topFinThreeDeleteEdgeColoring] at ha₁ ha₂ hcol ⊢
+
 /-- Concrete length-`2` multifan `[1, 2]` centered at `0` on `K_3 - s(0, 1)` under
 `topFinThreeDeleteEdgeColoring`, with elementary vertex set `{0, 1, 2}`. -/
 theorem isMultifan_topFinThreeDelete :
@@ -1111,6 +1173,7 @@ theorem isMultifan_topFinThreeDelete :
     exact fun ⟨_, hd, heq⟩ ↦ EdgeLabeling.mem_missingColorSet_iff.mp hz
       ((finCongr hmax.symm).injective heq ▸ hd)
   exact Set.disjoint_left.mp (helemψ hx hy hxy) (hmx x hcx) (hmx y hcy)
+
 /-- Concrete tight witness for Vizing's Adjacency Lemma on `K_3` at the index-critical edge
 `s(0, 1)`: both the bound `(K_3).maxDegree - (K_3).degree 1 + 1` and the count of maximum-degree
 neighbors of `0` outside `{1}` equal `1`. -/

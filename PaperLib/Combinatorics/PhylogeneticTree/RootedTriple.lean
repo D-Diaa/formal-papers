@@ -1147,10 +1147,13 @@ def relabelTaxa (T : PhylogeneticTreeGraph κ V) (e : κ' ≃ κ) : Phylogenetic
 
 @[simp] theorem relabelTaxa_graph (T : PhylogeneticTreeGraph κ V) (e : κ' ≃ κ) :
     (T.relabelTaxa e).graph = T.graph := by simp [relabelTaxa]
+
 @[simp] theorem relabelTaxa_leaf (T : PhylogeneticTreeGraph κ V) (e : κ' ≃ κ) (i : κ') :
     (T.relabelTaxa e).leaf i = T.leaf (e i) := by simp [relabelTaxa]
+
 @[simp] theorem relabelTaxa_root (T : PhylogeneticTreeGraph κ V) (e : κ' ≃ κ) :
     (T.relabelTaxa e).root = T.root := by simp [relabelTaxa]
+
 @[simp] theorem relabelTaxa_lca (T : PhylogeneticTreeGraph κ V) (e : κ' ≃ κ) (i j : κ') :
     (T.relabelTaxa e).lca i j = T.lca (e i) (e j) := by
   simp only [lca_eq_isTree_lca, relabelTaxa_root, relabelTaxa_leaf]; rfl
@@ -1224,12 +1227,15 @@ def fin4Emb (a b c d : ι) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
 @[simp] theorem fin4Emb_zero (a b c d : ι) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     fin4Emb a b c d hab hac had hbc hbd hcd 0 = a := by unfold fin4Emb; rfl
+
 @[simp] theorem fin4Emb_one (a b c d : ι) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     fin4Emb a b c d hab hac had hbc hbd hcd 1 = b := by unfold fin4Emb; rfl
+
 @[simp] theorem fin4Emb_two (a b c d : ι) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     fin4Emb a b c d hab hac had hbc hbd hcd 2 = c := by unfold fin4Emb; rfl
+
 @[simp] theorem fin4Emb_three (a b c d : ι) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     fin4Emb a b c d hab hac had hbc hbd hcd 3 = d := by unfold fin4Emb; rfl

@@ -312,41 +312,59 @@ theorem ext {u v : ClosureC1Holder α U F} (h : ∀ z : closure U, u z = v z) : 
 theorem valHolder_apply (u : ClosureC1Holder α U F) (z : closure U) : u.valHolder z = u z := rfl
 
 instance : Zero (ClosureC1Holder α U F) := ⟨⟨0⟩⟩
+
 instance : Add (ClosureC1Holder α U F) := ⟨fun u v ↦ ⟨u.toSubmodule + v.toSubmodule⟩⟩
+
 instance : Neg (ClosureC1Holder α U F) := ⟨fun u ↦ ⟨-u.toSubmodule⟩⟩
+
 instance : Sub (ClosureC1Holder α U F) := ⟨fun u v ↦ ⟨u.toSubmodule - v.toSubmodule⟩⟩
+
 instance : SMul ℝ (ClosureC1Holder α U F) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 instance : SMul ℕ (ClosureC1Holder α U F) := ⟨fun n u ↦ ⟨n • u.toSubmodule⟩⟩
+
 instance : SMul ℤ (ClosureC1Holder α U F) := ⟨fun n u ↦ ⟨n • u.toSubmodule⟩⟩
 
 @[simp] theorem valHolder_zero : (0 : ClosureC1Holder α U F).valHolder = 0 := by rfl
+
 @[simp] theorem valHolder_add (u v : ClosureC1Holder α U F) :
     (u + v).valHolder = u.valHolder + v.valHolder := by rfl
+
 @[simp] theorem valHolder_sub (u v : ClosureC1Holder α U F) :
     (u - v).valHolder = u.valHolder - v.valHolder := by rfl
+
 @[simp] theorem valHolder_neg (u : ClosureC1Holder α U F) :
     (-u).valHolder = -u.valHolder := by rfl
+
 @[simp] theorem valHolder_smul (c : ℝ) (u : ClosureC1Holder α U F) :
     (c • u).valHolder = c • u.valHolder := by rfl
 
 @[simp] theorem gradHolder_zero : (0 : ClosureC1Holder α U F).gradHolder = 0 := by rfl
+
 @[simp] theorem gradHolder_add (u v : ClosureC1Holder α U F) :
     (u + v).gradHolder = u.gradHolder + v.gradHolder := by rfl
+
 @[simp] theorem gradHolder_sub (u v : ClosureC1Holder α U F) :
     (u - v).gradHolder = u.gradHolder - v.gradHolder := by rfl
+
 @[simp] theorem gradHolder_neg (u : ClosureC1Holder α U F) :
     (-u).gradHolder = -u.gradHolder := by rfl
+
 @[simp] theorem gradHolder_smul (c : ℝ) (u : ClosureC1Holder α U F) :
     (c • u).gradHolder = c • u.gradHolder := by rfl
 
 @[simp] theorem zero_apply (z : closure U) : (0 : ClosureC1Holder α U F) z = 0 :=
   TauCeti.HolderSpace.zero_apply z
+
 @[simp] theorem add_apply (u v : ClosureC1Holder α U F) (z : closure U) :
     (u + v) z = u z + v z := TauCeti.HolderSpace.add_apply u.valHolder v.valHolder z
+
 @[simp] theorem sub_apply (u v : ClosureC1Holder α U F) (z : closure U) :
     (u - v) z = u z - v z := TauCeti.HolderSpace.sub_apply u.valHolder v.valHolder z
+
 @[simp] theorem neg_apply (u : ClosureC1Holder α U F) (z : closure U) :
     (-u) z = -u z := TauCeti.HolderSpace.neg_apply u.valHolder z
+
 @[simp] theorem smul_apply (c : ℝ) (u : ClosureC1Holder α U F) (z : closure U) :
     (c • u) z = c • u z := TauCeti.HolderSpace.smul_apply c u.valHolder z
 

@@ -190,12 +190,16 @@ variable {d L p : ℕ} (H : HierarchicalSplineSpace d L p)
 
 /-- Level-`ℓ` dyadic knot sequence in coordinate `c`. -/
 @[expose] noncomputable def knot (ℓ : ℕ) (c : Fin d) : ℕ → ℝ := dyadicKnot' (H.k₀ c) p (H.m₀ c) ℓ
+
 theorem knot_def (ℓ : ℕ) (c : Fin d) : H.knot ℓ c = dyadicKnot' (H.k₀ c) p (H.m₀ c) ℓ := rfl
+
 @[simp, grind =] theorem knot_zero (c : Fin d) : H.knot 0 c = H.k₀ c := rfl
 
 /-- Level-`ℓ` last knot index in coordinate `c`. -/
 @[expose] def lastIndex (ℓ : ℕ) (c : Fin d) : ℕ := dyadicLastIndex p (H.m₀ c) ℓ
+
 theorem lastIndex_def (ℓ : ℕ) (c : Fin d) : H.lastIndex ℓ c = dyadicLastIndex p (H.m₀ c) ℓ := rfl
+
 @[simp, grind =] theorem lastIndex_zero (c : Fin d) : H.lastIndex 0 c = H.m₀ c := rfl
 
 /-- Simple open `(p + 1)`-clamped knot property of `H.knot ℓ c` at every level `ℓ` and coordinate
@@ -211,17 +215,20 @@ theorem domain_eq_empty_of_gt {ℓ : ℕ} (h : L < ℓ) : H.domain ℓ = ∅ :=
 /-- Multi-index type `∀ c : Fin d, Fin (numBasis p (H.lastIndex ℓ c))` of level-`ℓ` tensor-product
   B-splines. -/
 abbrev LevelIndex (ℓ : ℕ) : Type := TensorIndex (fun _ ↦ p) (H.lastIndex ℓ)
+
 /-- Multi-index type `∀ c : Fin d, Fin (numSpans p (H.lastIndex ℓ c))` of level-`ℓ` Cartesian knot
   cells. -/
 abbrev LevelCellIndex (ℓ : ℕ) : Type := CellIndex (fun _ ↦ p) (H.lastIndex ℓ)
 
 /-- Univariate B-spline count `numBasis p (H.lastIndex ℓ c)` at level `ℓ` in coordinate `c`. -/
 @[expose] def ndofsUnivar (ℓ : ℕ) (c : Fin d) : ℕ := numBasis p (H.lastIndex ℓ c)
+
 theorem ndofsUnivar_def (ℓ : ℕ) (c : Fin d) :
     H.ndofsUnivar ℓ c = numBasis p (H.lastIndex ℓ c) := rfl
 
 /-- Total level-`ℓ` tensor-product B-spline count `∏ c, H.ndofsUnivar ℓ c`. -/
 @[expose] def ndofsBspline (ℓ : ℕ) : ℕ := ∏ c : Fin d, H.ndofsUnivar ℓ c
+
 theorem ndofsBspline_def (ℓ : ℕ) : H.ndofsBspline ℓ = ∏ c : Fin d, H.ndofsUnivar ℓ c := rfl
 
 /-- Cardinality of `H.LevelIndex ℓ` equals `H.ndofsBspline ℓ`. -/
@@ -232,8 +239,10 @@ theorem card_levelIndex_eq_ndofsBspline (ℓ : ℕ) :
 /-- Univariate level-`ℓ` B-spline `basis (H.knot ℓ c) p i t` in coordinate `c`. -/
 @[expose] noncomputable def fnUnivar (ℓ : ℕ) (c : Fin d) (i : ℕ) (t : ℝ) : ℝ :=
   basis (H.knot ℓ c) p i t
+
 theorem fnUnivar_def (ℓ : ℕ) (c : Fin d) (i : ℕ) (t : ℝ) :
     H.fnUnivar ℓ c i t = basis (H.knot ℓ c) p i t := rfl
+
 @[simp, grind =] theorem fnUnivar_apply (ℓ : ℕ) (c : Fin d) (i : ℕ) (t : ℝ) :
     H.fnUnivar ℓ c i t = basis (H.knot ℓ c) p i t := rfl
 
@@ -241,8 +250,10 @@ theorem fnUnivar_def (ℓ : ℕ) (c : Fin d) (i : ℕ) (t : ℝ) :
 @[expose] noncomputable def fnLvl (ℓ : ℕ) (i : H.LevelIndex ℓ) (x : EuclideanSpace ℝ (Fin d)) :
     ℝ :=
   tensorBasisOn (H.knot ℓ) (fun _ ↦ p) (fun c ↦ (i c).val) x
+
 theorem fnLvl_def (ℓ : ℕ) (i : H.LevelIndex ℓ) (x : EuclideanSpace ℝ (Fin d)) :
     H.fnLvl ℓ i x = tensorBasisOn (H.knot ℓ) (fun _ ↦ p) (fun c ↦ (i c).val) x := rfl
+
 @[simp, grind =] theorem fnLvl_apply (ℓ : ℕ) (i : H.LevelIndex ℓ)
     (x : EuclideanSpace ℝ (Fin d)) :
     H.fnLvl ℓ i x = ∏ c : Fin d, basis (H.knot ℓ c) p (i c).val (x c) := rfl
@@ -252,9 +263,11 @@ theorem fnLvl_def (ℓ : ℕ) (i : H.LevelIndex ℓ) (x : EuclideanSpace ℝ (Fi
 @[expose] noncomputable def openSupp (ℓ : ℕ) (i : H.LevelIndex ℓ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   openBox (fun c ↦ H.knot ℓ c (i c).val) (fun c ↦ H.knot ℓ c ((i c).val + p + 1))
+
 theorem openSupp_def (ℓ : ℕ) (i : H.LevelIndex ℓ) :
     H.openSupp ℓ i =
       openBox (fun c ↦ H.knot ℓ c (i c).val) (fun c ↦ H.knot ℓ c ((i c).val + p + 1)) := rfl
+
 @[simp, grind =] theorem mem_openSupp {ℓ : ℕ} {i : H.LevelIndex ℓ}
     {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ H.openSupp ℓ i ↔
@@ -265,9 +278,11 @@ theorem openSupp_def (ℓ : ℕ) (i : H.LevelIndex ℓ) :
 @[expose] noncomputable def closedSupp (ℓ : ℕ) (i : H.LevelIndex ℓ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   closedBox (fun c ↦ H.knot ℓ c (i c).val) (fun c ↦ H.knot ℓ c ((i c).val + p + 1))
+
 theorem closedSupp_def (ℓ : ℕ) (i : H.LevelIndex ℓ) :
     H.closedSupp ℓ i =
       closedBox (fun c ↦ H.knot ℓ c (i c).val) (fun c ↦ H.knot ℓ c ((i c).val + p + 1)) := rfl
+
 @[simp, grind =] theorem mem_closedSupp {ℓ : ℕ} {i : H.LevelIndex ℓ}
     {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ H.closedSupp ℓ i ↔
@@ -277,8 +292,10 @@ theorem closedSupp_def (ℓ : ℕ) (i : H.LevelIndex ℓ) :
 @[expose] noncomputable def openCell (ℓ : ℕ) (e : H.LevelCellIndex ℓ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   meshElement (H.knot ℓ) (fun _ ↦ p) (H.lastIndex ℓ) e
+
 theorem openCell_def (ℓ : ℕ) (e : H.LevelCellIndex ℓ) :
     H.openCell ℓ e = meshElement (H.knot ℓ) (fun _ ↦ p) (H.lastIndex ℓ) e := rfl
+
 @[simp, grind =] theorem mem_openCell {ℓ : ℕ} {e : H.LevelCellIndex ℓ}
     {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ H.openCell ℓ e ↔
@@ -289,10 +306,12 @@ theorem openCell_def (ℓ : ℕ) (e : H.LevelCellIndex ℓ) :
 @[expose] noncomputable def closedCell (ℓ : ℕ) (e : H.LevelCellIndex ℓ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   closedBox (fun c ↦ H.knot ℓ c (p + (e c).val)) (fun c ↦ H.knot ℓ c (p + (e c).val + 1))
+
 theorem closedCell_def (ℓ : ℕ) (e : H.LevelCellIndex ℓ) :
     H.closedCell ℓ e =
       closedBox (fun c ↦ H.knot ℓ c (p + (e c).val))
         (fun c ↦ H.knot ℓ c (p + (e c).val + 1)) := rfl
+
 @[simp, grind =] theorem mem_closedCell {ℓ : ℕ} {e : H.LevelCellIndex ℓ}
     {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ H.closedCell ℓ e ↔
@@ -302,10 +321,12 @@ theorem closedCell_def (ℓ : ℕ) (e : H.LevelCellIndex ℓ) :
   `¬ H.closedCell ℓ e ⊆ H.domain (ℓ + 1)`. -/
 @[expose] def IsActiveCell (ℓ : Fin (L + 1)) (e : H.LevelCellIndex ℓ.val) : Prop :=
   H.closedCell ℓ.val e ⊆ H.domain ℓ.val ∧ ¬ H.closedCell ℓ.val e ⊆ H.domain (ℓ.val + 1)
+
 theorem isActiveCell_def (ℓ : Fin (L + 1)) (e : H.LevelCellIndex ℓ.val) :
     H.IsActiveCell ℓ e ↔
       H.closedCell ℓ.val e ⊆ H.domain ℓ.val ∧ ¬ H.closedCell ℓ.val e ⊆ H.domain (ℓ.val + 1) :=
   Iff.rfl
+
 @[simp, grind =] theorem isActiveCell_iff (ℓ : Fin (L + 1)) (e : H.LevelCellIndex ℓ.val) :
     H.IsActiveCell ℓ e ↔
       H.closedCell ℓ.val e ⊆ H.domain ℓ.val ∧ ¬ H.closedCell ℓ.val e ⊆ H.domain (ℓ.val + 1) :=
@@ -314,8 +335,10 @@ theorem isActiveCell_def (ℓ : Fin (L + 1)) (e : H.LevelCellIndex ℓ.val) :
 /-- Finset of active level-`ℓ` hierarchical mesh cells. -/
 @[expose] noncomputable def activeCells (ℓ : Fin (L + 1)) : Finset (H.LevelCellIndex ℓ.val) := by
   classical exact Finset.univ.filter (H.IsActiveCell ℓ)
+
 theorem activeCells_def (ℓ : Fin (L + 1)) :
     H.activeCells ℓ = (by classical exact Finset.univ.filter (H.IsActiveCell ℓ)) := rfl
+
 @[simp, grind =] theorem mem_activeCells {ℓ : Fin (L + 1)} {e : H.LevelCellIndex ℓ.val} :
     e ∈ H.activeCells ℓ ↔ H.IsActiveCell ℓ e := by rw [activeCells_def]; classical simp
 
@@ -323,6 +346,7 @@ theorem activeCells_def (ℓ : Fin (L + 1)) :
   `¬ H.closedSupp ℓ i ⊆ H.domain (ℓ + 1)`. -/
 @[expose] def IsActiveBasis (ℓ : Fin (L + 1)) (i : H.LevelIndex ℓ.val) : Prop :=
   H.closedSupp ℓ.val i ⊆ H.domain ℓ.val ∧ ¬ H.closedSupp ℓ.val i ⊆ H.domain (ℓ.val + 1)
+
 theorem isActiveBasis_def (ℓ : Fin (L + 1)) (i : H.LevelIndex ℓ.val) :
     H.IsActiveBasis ℓ i ↔
       H.closedSupp ℓ.val i ⊆ H.domain ℓ.val ∧ ¬ H.closedSupp ℓ.val i ⊆ H.domain (ℓ.val + 1) :=
@@ -343,13 +367,16 @@ theorem isActiveBasis_iff_openSupp (ℓ : Fin (L + 1)) (i : H.LevelIndex ℓ.val
 /-- Finset of Kraft-active level-`ℓ` B-spline multi-indices. -/
 @[expose] noncomputable def activeFnTids (ℓ : Fin (L + 1)) : Finset (H.LevelIndex ℓ.val) := by
   classical exact Finset.univ.filter (H.IsActiveBasis ℓ)
+
 theorem activeFnTids_def (ℓ : Fin (L + 1)) :
     H.activeFnTids ℓ = (by classical exact Finset.univ.filter (H.IsActiveBasis ℓ)) := rfl
+
 @[simp, grind =] theorem mem_activeFnTids {ℓ : Fin (L + 1)} {i : H.LevelIndex ℓ.val} :
     i ∈ H.activeFnTids ℓ ↔ H.IsActiveBasis ℓ i := by rw [activeFnTids_def]; classical simp
 
 /-- Number of Kraft-active hierarchical B-splines at level `ℓ`. -/
 @[expose] noncomputable def ndofsHrLvl (ℓ : Fin (L + 1)) : ℕ := (H.activeFnTids ℓ).card
+
 theorem ndofsHrLvl_def (ℓ : Fin (L + 1)) : H.ndofsHrLvl ℓ = (H.activeFnTids ℓ).card := rfl
 
 /-- Tagged global identifier type `Σ ℓ : Fin (L + 1), H.LevelIndex ℓ.val` for hierarchical
@@ -360,6 +387,7 @@ abbrev BasisId : Type := Σ ℓ : Fin (L + 1), H.LevelIndex ℓ.val
 @[expose] noncomputable def dofsHr : Finset H.BasisId :=
   Finset.univ.biUnion fun ℓ : Fin (L + 1) ↦
     (H.activeFnTids ℓ).map ⟨fun i ↦ (⟨ℓ, i⟩ : H.BasisId), fun _ _ h ↦ eq_of_heq (Sigma.mk.inj h).2⟩
+
 theorem dofsHr_def :
     H.dofsHr = Finset.univ.biUnion fun ℓ : Fin (L + 1) ↦
       (H.activeFnTids ℓ).map
@@ -374,6 +402,7 @@ theorem dofsHr_def :
 
 /-- Total number `H.dofsHr.card` of active hierarchical B-splines across all levels `0 ≤ ℓ ≤ L`. -/
 @[expose] noncomputable def ndofsHr : ℕ := H.dofsHr.card
+
 theorem ndofsHr_def : H.ndofsHr = H.dofsHr.card := rfl
 
 /-- Level-wise cardinality decomposition `∑ ℓ, H.ndofsHrLvl ℓ = H.ndofsHr`. -/
@@ -385,7 +414,9 @@ theorem sum_ndofsHrLvl_eq_ndofsHr : ∑ ℓ : Fin (L + 1), H.ndofsHrLvl ℓ = H.
   `idx`. -/
 @[expose] noncomputable def hierBasisFun (idx : H.BasisId) : EuclideanSpace ℝ (Fin d) → ℝ :=
   H.fnLvl idx.1.val idx.2
+
 theorem hierBasisFun_def (idx : H.BasisId) : H.hierBasisFun idx = H.fnLvl idx.1.val idx.2 := rfl
+
 @[simp, grind =] theorem hierBasisFun_apply (idx : H.BasisId) (x : EuclideanSpace ℝ (Fin d)) :
     H.hierBasisFun idx x = H.fnLvl idx.1.val idx.2 x := rfl
 
@@ -764,6 +795,7 @@ theorem isAdmissibleOfClass_def (r : ℕ) :
           ∃ s : ℕ, ∀ idx ∈ H.dofsHr,
             (H.openCell ℓ_Q.val e ∩ H.openSupp idx.1.val idx.2).Nonempty →
               s ≤ idx.1.val ∧ idx.1.val < s + r := Iff.rfl
+
 @[grind =] theorem isAdmissibleOfClass_iff (r : ℕ) :
     H.IsAdmissibleOfClass r ↔
       ∀ (ℓ_Q : Fin (L + 1)) (e : H.LevelCellIndex ℓ_Q.val),

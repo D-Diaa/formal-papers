@@ -280,6 +280,7 @@ instance instPartialOrder : PartialOrder (DFilter A) := .ofSetLike (DFilter A)
 
 @[simp, grind =] theorem mem_mk (s : Set A) (hup hadm) (x : A) :
     x ∈ mk s hup hadm ↔ x ∈ s := Iff.rfl
+
 @[simp, norm_cast] theorem coe_mk (s : Set A) (hup hadm) :
     ((mk s hup hadm : DFilter A) : Set A) = s := rfl
 
@@ -311,6 +312,7 @@ instance instTop : Top (DFilter A) where
   top := ⟨Set.univ, isUpperSet_univ, fun _ _ _ _ ↦ trivial⟩
 
 @[simp, norm_cast] theorem coe_top : ((⊤ : DFilter A) : Set A) = Set.univ := rfl
+
 @[simp] theorem mem_top (x : A) : x ∈ (⊤ : DFilter A) := trivial
 
 /-- Binary intersection of distributive filters. -/
@@ -324,6 +326,7 @@ instance instInf : Min (DFilter A) where
 
 @[simp, norm_cast] theorem coe_inf (F G : DFilter A) :
     ((F ⊓ G : DFilter A) : Set A) = (F : Set A) ∩ G := rfl
+
 @[simp, grind =] theorem mem_inf {F G : DFilter A} {x : A} : x ∈ F ⊓ G ↔ x ∈ F ∧ x ∈ G := Iff.rfl
 
 /-- Arbitrary intersection of distributive filters. -/
@@ -337,10 +340,13 @@ instance instInfSet : InfSet (DFilter A) where
 
 @[simp, norm_cast] theorem coe_sInf (S : Set (DFilter A)) :
     ((sInf S : DFilter A) : Set A) = ⋂ F ∈ S, (F : Set A) := rfl
+
 @[simp, grind =] theorem mem_sInf {S : Set (DFilter A)} {x : A} :
     x ∈ sInf S ↔ ∀ F ∈ S, x ∈ F := Set.mem_iInter₂
+
 @[simp, norm_cast] theorem coe_iInf {ι : Sort*} (f : ι → DFilter A) :
     ((⨅ i, f i : DFilter A) : Set A) = ⋂ i, (f i : Set A) := by simp [iInf]
+
 @[simp, grind =] theorem mem_iInf {ι : Sort*} {f : ι → DFilter A} {x : A} :
     x ∈ ⨅ i, f i ↔ ∀ i, x ∈ f i := by rw [← SetLike.mem_coe, coe_iInf, Set.mem_iInter]; rfl
 
@@ -413,6 +419,7 @@ def principal (x : A) : DFilter A where
 theorem principal_def (x : A) : (principal x : Set A) = Set.Ici x := rfl
 
 @[simp, norm_cast] theorem coe_principal (x : A) : (principal x : Set A) = Set.Ici x := rfl
+
 @[simp, grind =] theorem mem_principal_iff {x y : A} : y ∈ principal x ↔ x ≤ y := Iff.rfl
 
 /-- Every element `x : A` belongs to its principal distributive filter `principal x`. -/
@@ -489,8 +496,10 @@ theorem eta_def (x : A) : eta A x = OrderDual.toDual (DFilter.principal x) := rf
 
 @[simp, grind =] theorem ofDual_eta_apply (x : A) :
     OrderDual.ofDual (eta A x) = DFilter.principal x := rfl
+
 @[simp, grind =] theorem le_eta_iff {u : SupInjectiveHull A} {x : A} :
     u ≤ eta A x ↔ x ∈ OrderDual.ofDual u := DFilter.principal_le_iff
+
 @[grind =] theorem eta_le_eta_iff {x y : A} : eta A x ≤ eta A y ↔ x ≤ y := (eta A).le_iff_le
 
 /-- `Order.SupInjectiveHull.eta A` is injective. -/
@@ -516,6 +525,7 @@ def etaSupHom : SupHom A (SupInjectiveHull A) where
 
 /-- Unfolding equation for `Order.SupInjectiveHull.etaSupHom`. -/
 theorem etaSupHom_def : (etaSupHom A : A → SupInjectiveHull A) = eta A := rfl
+
 @[simp, grind =] theorem etaSupHom_apply (x : A) : etaSupHom A x = eta A x := rfl
 
 variable (A) in
@@ -526,7 +536,9 @@ def etaSupBotHom [OrderBot A] : SupBotHom A (SupInjectiveHull A) where
 
 /-- Unfolding equation for `Order.SupInjectiveHull.etaSupBotHom`. -/
 theorem etaSupBotHom_def [OrderBot A] : (etaSupBotHom A : A → SupInjectiveHull A) = eta A := rfl
+
 @[simp, grind =] theorem etaSupBotHom_apply [OrderBot A] (x : A) : etaSupBotHom A x = eta A x := rfl
+
 @[simp] theorem etaSupBotHom_toSupHom [OrderBot A] : (etaSupBotHom A).toSupHom = etaSupHom A := rfl
 
 /-- `Order.SupInjectiveHull.eta A` preserves every admissible infimum in `A`. -/
@@ -797,8 +809,10 @@ def orderIsoOfIso {X Y : SemilatSupCat.{u}} (e : X ≅ Y) : X ≃o Y where
 /-- Unfolding equation for `SemilatSupCat.orderIsoOfIso`. -/
 theorem orderIsoOfIso_def {X Y : SemilatSupCat.{u}} (e : X ≅ Y) (x : X) :
     orderIsoOfIso e x = e.hom x := rfl
+
 @[simp, grind =] theorem orderIsoOfIso_apply {X Y : SemilatSupCat.{u}} (e : X ≅ Y) (x : X) :
     orderIsoOfIso e x = e.hom x := rfl
+
 @[simp, grind =] theorem orderIsoOfIso_symm_apply {X Y : SemilatSupCat.{u}} (e : X ≅ Y) (y : Y) :
     (orderIsoOfIso e).symm y = e.inv y := rfl
 
@@ -884,6 +898,7 @@ instance instBot : Bot (BoundedSublattice L) where
       top_mem' := Set.mem_insert_of_mem ⊥ rfl }
 
 @[simp, norm_cast] theorem coe_bot : ((⊥ : BoundedSublattice L) : Set L) = {⊥, ⊤} := rfl
+
 @[simp, grind =] theorem mem_bot_iff {x : L} : x ∈ (⊥ : BoundedSublattice L) ↔ x = ⊥ ∨ x = ⊤ :=
   Iff.rfl
 
@@ -893,6 +908,7 @@ instance instInf : Min (BoundedSublattice L) where
 
 @[simp, norm_cast] theorem coe_inf (S T : BoundedSublattice L) :
     ((S ⊓ T : BoundedSublattice L) : Set L) = (S : Set L) ∩ T := rfl
+
 @[simp, grind =] theorem mem_inf {S T : BoundedSublattice L} {x : L} :
     x ∈ S ⊓ T ↔ x ∈ S ∧ x ∈ T := Iff.rfl
 
@@ -909,10 +925,13 @@ instance instInfSet : InfSet (BoundedSublattice L) where
 
 @[simp, norm_cast] theorem coe_sInf (S : Set (BoundedSublattice L)) :
     ((sInf S : BoundedSublattice L) : Set L) = ⋂ T ∈ S, (T : Set L) := rfl
+
 @[simp, grind =] theorem mem_sInf {S : Set (BoundedSublattice L)} {x : L} :
     x ∈ sInf S ↔ ∀ T ∈ S, x ∈ T := Set.mem_iInter₂
+
 @[simp, norm_cast] theorem coe_iInf {ι : Sort*} (f : ι → BoundedSublattice L) :
     ((⨅ i, f i : BoundedSublattice L) : Set L) = ⋂ i, (f i : Set L) := by simp [iInf]
+
 @[simp, grind =] theorem mem_iInf {ι : Sort*} {f : ι → BoundedSublattice L} {x : L} :
     x ∈ ⨅ i, f i ↔ ∀ i, x ∈ f i := by rw [← SetLike.mem_coe, coe_iInf, Set.mem_iInter]; rfl
 
@@ -1206,9 +1225,13 @@ instance instBoundedOrder : BoundedOrder (DistribEnvelope A) where
 instance instInhabited : Inhabited (DistribEnvelope A) := ⟨⊥⟩
 
 @[simp, grind =] theorem val_le_val {a b : DistribEnvelope A} : a.val ≤ b.val ↔ a ≤ b := Iff.rfl
+
 @[simp, grind =] theorem val_sup (a b : DistribEnvelope A) : (a ⊔ b).val = a.val ⊔ b.val := rfl
+
 @[simp, grind =] theorem val_inf (a b : DistribEnvelope A) : (a ⊓ b).val = a.val ⊓ b.val := rfl
+
 @[simp, grind =] theorem val_bot : (⊥ : DistribEnvelope A).val = ⊥ := rfl
+
 @[simp, grind =] theorem val_top : (⊤ : DistribEnvelope A).val = ⊤ := rfl
 
 variable (A) in
@@ -1224,8 +1247,10 @@ def subtypeOrderIso : DistribEnvelope A ≃o ↥(distribEnvelopeSublattice A) wh
 /-- Unfolding equation for `Order.DistribEnvelope.subtypeOrderIso`. -/
 theorem subtypeOrderIso_def (b : DistribEnvelope A) :
     subtypeOrderIso A b = ⟨b.val, b.property⟩ := rfl
+
 @[simp, grind =] theorem subtypeOrderIso_apply (b : DistribEnvelope A) :
     (subtypeOrderIso A b : SupInjectiveHull A) = b.val := rfl
+
 @[simp, grind =] theorem subtypeOrderIso_symm_apply (b : ↥(distribEnvelopeSublattice A)) :
     ((subtypeOrderIso A).symm b).val = b.1 := rfl
 
@@ -1241,6 +1266,7 @@ def subtypeBoundedHom : BoundedLatticeHom (DistribEnvelope A) (SupInjectiveHull 
 
 /-- Unfolding equation for `Order.DistribEnvelope.subtypeBoundedHom`. -/
 theorem subtypeBoundedHom_def (b : DistribEnvelope A) : subtypeBoundedHom A b = b.val := rfl
+
 @[simp, grind =] theorem subtypeBoundedHom_apply (b : DistribEnvelope A) :
     subtypeBoundedHom A b = b.val := rfl
 
@@ -1254,7 +1280,9 @@ def eta : A ↪o DistribEnvelope A where
 /-- Unfolding equation for `Order.DistribEnvelope.eta`. -/
 theorem eta_def (x : A) :
     eta A x = ⟨SupInjectiveHull.eta A x, eta_mem_distribEnvelopeSublattice x⟩ := rfl
+
 @[simp, grind =] theorem val_eta_apply (x : A) : (eta A x).val = SupInjectiveHull.eta A x := rfl
+
 @[grind =] theorem eta_le_eta_iff {x y : A} : eta A x ≤ eta A y ↔ x ≤ y := (eta A).le_iff_le
 
 /-- `Order.DistribEnvelope.eta A` is injective. -/
@@ -1285,6 +1313,7 @@ def etaSupBotHom : SupBotHom A (DistribEnvelope A) where
 
 /-- Unfolding equation for `Order.DistribEnvelope.etaSupBotHom`. -/
 theorem etaSupBotHom_def : (etaSupBotHom A : A → DistribEnvelope A) = eta A := rfl
+
 @[simp, grind =] theorem etaSupBotHom_apply (x : A) : etaSupBotHom A x = eta A x := rfl
 
 private lemma val_finset_inf {ι : Type*} (t : Finset ι) (f : ι → DistribEnvelope A) :

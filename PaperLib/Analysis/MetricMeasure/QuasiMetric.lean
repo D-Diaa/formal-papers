@@ -76,13 +76,19 @@ theorem isQuasiMetric_iff :
         (∀ x y, ρ x y = ρ y x) ∧ (∀ x y z, ρ x z ≤ κ * (ρ x y + ρ y z)) := Iff.rfl
 
 theorem IsQuasiMetric.one_le (h : IsQuasiMetric ρ κ) : 1 ≤ κ := h.1
+
 theorem IsQuasiMetric.nonneg (h : IsQuasiMetric ρ κ) (x y : X) : 0 ≤ ρ x y := h.2.1 x y
+
 theorem IsQuasiMetric.eq_zero_iff (h : IsQuasiMetric ρ κ) {x y : X} : ρ x y = 0 ↔ x = y :=
   h.2.2.1 x y
+
 theorem IsQuasiMetric.self (h : IsQuasiMetric ρ κ) (x : X) : ρ x x = 0 := h.eq_zero_iff.mpr rfl
+
 theorem IsQuasiMetric.symm (h : IsQuasiMetric ρ κ) (x y : X) : ρ x y = ρ y x := h.2.2.2.1 x y
+
 theorem IsQuasiMetric.triangle (h : IsQuasiMetric ρ κ) (x y z : X) :
     ρ x z ≤ κ * (ρ x y + ρ y z) := h.2.2.2.2 x y z
+
 theorem IsQuasiMetric.pos_of_ne (h : IsQuasiMetric ρ κ) {x y : X} (hxy : x ≠ y) : 0 < ρ x y :=
   lt_of_le_of_ne (h.nonneg x y) (Ne.symm (mt h.eq_zero_iff.mp hxy))
 
@@ -362,10 +368,13 @@ theorem isDoublingMeasure_iff :
           μ (qball ρ x (2 * r)) ≤ ENNReal.ofReal C * μ (qball ρ x r) := Iff.rfl
 
 theorem IsDoublingMeasure.one_le (h : IsDoublingMeasure ρ μ C) : 1 ≤ C := h.1
+
 theorem IsDoublingMeasure.measure_qball_pos (h : IsDoublingMeasure ρ μ C) (x : X) {r : ℝ}
     (hr : 0 < r) : 0 < μ (qball ρ x r) := (h.2 x hr).1
+
 theorem IsDoublingMeasure.measure_qball_lt_top (h : IsDoublingMeasure ρ μ C) (x : X) {r : ℝ}
     (hr : 0 < r) : μ (qball ρ x r) < ⊤ := (h.2 x hr).2.1
+
 theorem IsDoublingMeasure.measure_qball_two_mul_le (h : IsDoublingMeasure ρ μ C) (x : X) {r : ℝ}
     (hr : 0 < r) : μ (qball ρ x (2 * r)) ≤ ENNReal.ofReal C * μ (qball ρ x r) := (h.2 x hr).2.2
 
@@ -513,8 +522,10 @@ theorem isHomogeneousSpace_iff {κ : ℝ} :
 
 theorem IsHomogeneousSpace.isQuasiMetric {κ : ℝ} (h : IsHomogeneousSpace ρ μ κ C) :
     IsQuasiMetric ρ κ := h.1
+
 theorem IsHomogeneousSpace.isDoublingMeasure {κ : ℝ} (h : IsHomogeneousSpace ρ μ κ C) :
     IsDoublingMeasure ρ μ C := h.2.1
+
 theorem IsHomogeneousSpace.measurableSet_qball {κ : ℝ} (h : IsHomogeneousSpace ρ μ κ C)
     (x : X) (r : ℝ) : MeasurableSet (qball ρ x r) := h.2.2 x r
 

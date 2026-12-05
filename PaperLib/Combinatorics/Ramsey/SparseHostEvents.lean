@@ -230,6 +230,7 @@ private lemma card_powersetCard_univ_le {V : Type*} [Fintype V] (k : ℕ) :
 private lemma pow_nat_eq_exp_mul_log {N : ℕ} (hN : 1 ≤ N) (k : ℕ) :
     ((N ^ k : ℕ) : ℝ) = Real.exp ((k : ℝ) * Real.log (N : ℝ)) := by
   rw [_root_.Nat.cast_pow, Real.exp_nat_mul, Real.exp_log (_root_.Nat.cast_pos.mpr hN)]
+
 private lemma sum_filter_congr_dec {α : Type*} {s : Finset α} {p : α → Prop}
     {inst₁ inst₂ : DecidablePred p} {f : α → ℝ} {b : ℝ}
     (h : ∑ x ∈ @Finset.filter α p inst₁ s, f x ≤ b) :

@@ -45,15 +45,18 @@ namespace BinaryTree
 
 private def treesOfNumNodesLe (N : ℕ) : Finset (BinaryTree Unit) :=
   (Finset.range (N + 1)).biUnion treesOfNumNodesEq
+
 private lemma mem_treesOfNumNodesLe {N : ℕ} {t : BinaryTree Unit} :
     t ∈ treesOfNumNodesLe N ↔ t.numNodes ≤ N := by
   simp only [treesOfNumNodesLe, Finset.mem_biUnion, Finset.mem_range, mem_treesOfNumNodesEq]
   exact ⟨by rintro ⟨n, hn, rfl⟩; omega, fun h ↦ ⟨t.numNodes, by omega, rfl⟩⟩
+
 private lemma sum_treesOfNumNodesLe {M : Type*} [AddCommMonoid M] (N : ℕ)
     (f : BinaryTree Unit → M) : ∑ t ∈ treesOfNumNodesLe N, f t =
       ∑ n ∈ Finset.range (N + 1), ∑ t ∈ treesOfNumNodesEq n, f t :=
   Finset.sum_biUnion fun _ _ _ _ hij ↦ Finset.disjoint_left.mpr fun _ hi hj ↦
     hij ((mem_treesOfNumNodesEq.mp hi).symm.trans (mem_treesOfNumNodesEq.mp hj))
+
 private lemma treesOfNumNodesEq_one : treesOfNumNodesEq 1 = {corolla} := by
   ext t; cases t with
   | nil => simp [corolla_def]
@@ -62,9 +65,11 @@ private lemma treesOfNumNodesEq_one : treesOfNumNodesEq 1 = {corolla} := by
       BinaryTree.node.injEq, true_and]
     exact ⟨fun h ↦ ⟨numNodes_eq_zero_iff.mp (by omega), numNodes_eq_zero_iff.mp (by omega)⟩,
       by rintro ⟨rfl, rfl⟩; rfl⟩
+
 private lemma map_list_sum {M N F : Type*} [AddCommMonoid M] [AddCommMonoid N]
     [FunLike F M N] [AddMonoidHomClass F M N] (φ : F) (l : List M) :
     φ l.sum = (l.map φ).sum := by induction l with | nil => simp | cons _ _ ih => simp [ih]
+
 private lemma list_sum_eq_single {M α : Type*} [AddCommMonoid M] [DecidableEq α]
     {l : List α} {a : α} (ha : a ∈ l) (f : α → M) (hf : ∀ x ∈ l.erase a, f x = 0) :
     (l.map f).sum = f a := by
@@ -80,28 +85,36 @@ section Map
 variable {A B : Type*}
 /-- Coefficientwise pushforward of a formal tree series along a map `f : A → B`. -/
 def map (f : A → B) (F : TreeSeries A) : TreeSeries B := fun t ↦ f (F t)
+
 @[simp, grind =] theorem map_apply (f : A → B) (F : TreeSeries A) (t : BinaryTree Unit) :
     map f F t = f (F t) := rfl
 
 section SemiringMap
 variable [Semiring A] [Semiring B] {H : Type*} [FunLike H A B] [RingHomClass H A B]
 @[simp] theorem map_zero (f : H) : map f (0 : TreeSeries A) = 0 := funext fun _ ↦ _root_.map_zero f
+
 @[simp] theorem map_add (f : H) (F G : TreeSeries A) : map f (F + G) = map f F + map f G :=
   funext fun _ ↦ _root_.map_add f _ _
+
 @[simp] theorem map_one (f : H) : map f (one : TreeSeries A) = one := by
   ext t; by_cases ht : t = .nil <;> simp [ht]
+
 @[simp] theorem map_corollaSeries (f : H) :
     map f (corollaSeries : TreeSeries A) = corollaSeries := by
   ext t; by_cases ht : t = corolla <;> simp [ht]
+
 @[simp] theorem map_overMul (f : H) (F G : TreeSeries A) :
     map f (overMul F G) = overMul (map f F) (map f G) := by
   ext t; simp [overMul_apply, map_list_sum, List.map_map, Function.comp_def]
+
 @[simp] theorem map_underMul (f : H) (F G : TreeSeries A) :
     map f (underMul F G) = underMul (map f F) (map f G) := by
   ext t; simp [underMul_apply, map_list_sum, List.map_map, Function.comp_def]
+
 @[simp] theorem map_seriesPow (f : H) (F : TreeSeries A) (t : BinaryTree Unit) :
     map f (seriesPow F t) = seriesPow (map f F) t := by
   induction t using BinaryTree.unitRecOn with | base => simp | ind _ _ ihl ihr => simp [ihl, ihr]
+
 @[simp] theorem map_comp (f : H) (F G : TreeSeries A) :
     map f (comp F G) = comp (map f F) (map f G) := by
   ext u; simp only [map_apply, comp_apply, map_sum, map_mul]
@@ -119,25 +132,33 @@ variable [Semiring A]
 def overSeriesOf (S : TreeSeries A) : TreeSeries A
   | .nil => 1
   | .node () l r => overSeriesOf S l * S r
+
 @[simp] theorem overSeriesOf_nil (S : TreeSeries A) : overSeriesOf S .nil = 1 := rfl
+
 @[simp] theorem overSeriesOf_node (S : TreeSeries A) (l r) :
     overSeriesOf S (l △ r) = overSeriesOf S l * S r := rfl
+
 @[simp] theorem overSeriesOf_corolla (S : TreeSeries A) :
     overSeriesOf S BinaryTree.corolla = S .nil := by simp [corolla_def]
+
 theorem overSeriesOf_corolla_under (S : TreeSeries A) (r) :
     overSeriesOf S (.nil △ r) = S r := by simp
+
 /-- `overSeriesOf S` is multiplicative with respect to Loday's over-grafting product. -/
 theorem overSeriesOf_over (S : TreeSeries A) (t₁ t₂ : BinaryTree Unit) :
     overSeriesOf S (t₁.over t₂) = overSeriesOf S t₁ * overSeriesOf S t₂ := by
   induction t₂ using BinaryTree.unitRecOn with
   | base => simp | ind _ _ ihl _ => simp [ihl, mul_assoc]
+
 @[simp] theorem overSeriesOf_zero : overSeriesOf (0 : TreeSeries A) = one := by
   ext t; cases t with | nil => simp | node u _ _ => cases u; simp
+
 @[simp] theorem map_overSeriesOf {B H : Type*} [Semiring B] [FunLike H A B] [RingHomClass H A B]
     (f : H) (S : TreeSeries A) : map f (overSeriesOf S) = overSeriesOf (map f S) := by
   ext t; induction t using BinaryTree.unitRecOn with
   | base => simp
   | ind l r ihl _ => rw [map_apply, overSeriesOf_node, map_mul, ← map_apply f, ihl]; rfl
+
 /-- Root-grafting evaluation of `overMul F (underMul corollaSeries G)`. -/
 @[simp] theorem overMul_corollaSeries_underMul_node (F G : TreeSeries A) (l r : BinaryTree Unit) :
     overMul F (underMul corollaSeries G) (l △ r) = F l * G r := by
@@ -150,6 +171,7 @@ theorem overSeriesOf_over (S : TreeSeries A) (t₁ t₂ : BinaryTree Unit) :
     have hp2 : p.2 ≠ .nil := fun h ↦
       hne (Prod.ext (by simpa [h] using mem_overDecomp_iff.mp hmem) h)
     simp [corollaSeries_underMul_eq_zero G (t := p.2 △ r) (Or.inr hp2)]
+
 /-- Left fixed-point identity `overSeriesOf S = 1 + (Y \ S) / overSeriesOf S`. -/
 theorem overSeriesOf_eq_one_add_left (S : TreeSeries A) :
     overSeriesOf S = one + overMul (underMul corollaSeries S) (overSeriesOf S) := by
@@ -168,6 +190,7 @@ theorem overSeriesOf_eq_one_add_left (S : TreeSeries A) :
           List.map_congr_left fun _ _ ↦ by simp [mul_assoc],
         List.sum_map_mul_right, ← overMul_apply, ← zero_add (overMul _ _ l),
         ← one_of_ne_nil hl, ← Pi.add_apply, ← ihl, overSeriesOf_node]
+
 /-- Uniqueness of solutions to the fixed-point equation `F = 1 + (Y \ S) / F`. -/
 theorem eq_overSeriesOf_of_eq_one_add {S F : TreeSeries A}
     (hF : F = one + overMul (underMul corollaSeries S) F) : F = overSeriesOf S := by
@@ -179,24 +202,33 @@ theorem eq_overSeriesOf_of_eq_one_add {S F : TreeSeries A}
   · have := numNodes_pos_iff_ne_nil.mpr hp1
     have := (numNodes_over p.1 p.2).symm.trans (congrArg numNodes (mem_overDecomp_iff.mp hp))
     rw [ih p.2 (by omega)]
+
 /-- Semiring-level `α`-series `alphaSeriesOf S = overSeriesOf S / Y`. -/
 def alphaSeriesOf (S : TreeSeries A) : TreeSeries A := overMul (overSeriesOf S) corollaSeries
+
 theorem alphaSeriesOf_def (S : TreeSeries A) :
     alphaSeriesOf S = overMul (overSeriesOf S) corollaSeries := rfl
+
 @[simp] theorem alphaSeriesOf_nil (S : TreeSeries A) : alphaSeriesOf S .nil = 0 :=
   overMul_corollaSeries_eq_zero _ (Or.inl rfl)
+
 @[simp] theorem alphaSeriesOf_corolla (S : TreeSeries A) :
     alphaSeriesOf S BinaryTree.corolla = 1 := by
   rw [corolla_def, alphaSeriesOf, overMul_corollaSeries_node_nil, overSeriesOf_nil]
+
 @[simp] theorem alphaSeriesOf_node_nil (S : TreeSeries A) (l) :
     alphaSeriesOf S (l △ .nil) = overSeriesOf S l := overMul_corollaSeries_node_nil _ l
+
 theorem alphaSeriesOf_eq_zero_of_right_ne_nil (S : TreeSeries A) {t : BinaryTree Unit}
     (ht : t.right ≠ .nil) : alphaSeriesOf S t = 0 := overMul_corollaSeries_eq_zero _ (Or.inr ht)
+
 @[simp] theorem alphaSeriesOf_zero : alphaSeriesOf (0 : TreeSeries A) = corollaSeries := by
   rw [alphaSeriesOf, overSeriesOf_zero, one_overMul]
+
 @[simp] theorem map_alphaSeriesOf {B H : Type*} [Semiring B] [FunLike H A B] [RingHomClass H A B]
     (f : H) (S : TreeSeries A) : map f (alphaSeriesOf S) = alphaSeriesOf (map f S) := by
   simp [alphaSeriesOf]
+
 /-- Injectivity of `alphaSeriesOf` over any semiring `A`. -/
 theorem alphaSeriesOf_injective : Function.Injective (alphaSeriesOf (A := A)) := fun S T hST ↦ by
   ext r; simpa [alphaSeriesOf_node_nil] using congrFun hST ((.nil △ r) △ .nil)
@@ -229,6 +261,7 @@ theorem overSeriesOf_add_comp (S T : TreeSeries A) :
         rw [add_overMul, one_overMul, overMul_assoc, ← hW1]
     _ = one + overMul (underMul corollaSeries (T + comp S (alphaSeriesOf T))) W := by
         rw [underMul_add, add_overMul, add_assoc, add_comm (overMul _ W)]
+
 /-- Closed-form semiring composition law
 `alphaSeriesOf S ∘ alphaSeriesOf T = alphaSeriesOf (T + S ∘ alphaSeriesOf T)`. -/
 theorem comp_alphaSeriesOf (S T : TreeSeries A) :
@@ -247,9 +280,11 @@ theorem overSeriesOf_eq_alphaDenom_inv (S : TreeSeries A) :
   refine eq_inv_of_mul_eq_one_right ?_; ext1; rw [OverGroup.mul_val, OverGroup.one_val]
   change overMul (one - underMul corollaSeries S) (overSeriesOf S) = one
   rw [sub_overMul, one_overMul, sub_eq_iff_eq_add, ← overSeriesOf_eq_one_add_left S]
+
 /-- Over a commutative ring `A`, `alphaSeriesOf S` coincides with `(alphaMap S).val`. -/
 theorem alphaSeriesOf_eq_alphaMap (S : TreeSeries A) : alphaSeriesOf S = (alphaMap S).val := by
   rw [alphaSeriesOf_def, alphaMap_val, ← overSeriesOf_eq_alphaDenom_inv S]
+
 /-- Ring homomorphisms commute with `alphaMap`. -/
 @[simp] theorem map_alphaMap {B H : Type*} [CommRing B] [FunLike H A B] [RingHomClass H A B]
     (f : H) (S : TreeSeries A) : map f (alphaMap S).val = (alphaMap (map f S)).val := by
@@ -271,23 +306,32 @@ variable {R : Type*} [CommSemiring R]
 /-- Commutative semiring structure on `ChargeRenormHopf R`. -/
 instance instCommSemiring : CommSemiring (ChargeRenormHopf R) :=
   inferInstanceAs (CommSemiring (MvPolynomial (BinaryTree Unit) R))
+
 /-- `R`-algebra structure on `ChargeRenormHopf R`. -/
 instance instAlgebra : Algebra R (ChargeRenormHopf R) :=
   inferInstanceAs (Algebra R (MvPolynomial (BinaryTree Unit) R))
+
 /-- Nontriviality of `ChargeRenormHopf R` over a nontrivial base `R`. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (ChargeRenormHopf R) :=
   inferInstanceAs (Nontrivial (MvPolynomial (BinaryTree Unit) R))
+
 /-- Polynomial generator $V(t) = Y \backslash t$ of `ChargeRenormHopf R` indexed by `t`. -/
 def var (t : BinaryTree Unit) : ChargeRenormHopf R := MvPolynomial.X t
+
 /-- Over-monoid evaluation map sending `.nil` to `1` and `l △ r` to `treeElem l * var r`,
 witnessing `ChargeRenormHopf R` as the abelianization of the over-monoid algebra on trees. -/
 def treeElem : BinaryTree Unit → ChargeRenormHopf R
   | .nil => 1
   | .node () l r => treeElem l * var r
+
 @[simp] theorem treeElem_nil : treeElem (R := R) .nil = 1 := rfl
+
 @[simp] theorem treeElem_node (l r) : treeElem (R := R) (l △ r) = treeElem l * var r := rfl
+
 @[simp] theorem treeElem_corolla : treeElem (R := R) corolla = var .nil := by simp [corolla_def]
+
 theorem treeElem_corolla_under (r) : treeElem (R := R) (.nil △ r) = var r := by simp
+
 /-- `treeElem` is multiplicative with respect to Loday's over-grafting product. -/
 theorem treeElem_over (t₁ t₂ : BinaryTree Unit) :
     treeElem (R := R) (t₁.over t₂) = treeElem t₁ * treeElem t₂ := by
@@ -306,66 +350,89 @@ section BialgebraSection
 variable {R : Type*} [CommSemiring R]
 @[simp] theorem liftEquiv_var {A : Type*} [CommSemiring A] [Algebra R A] (f : BinaryTree Unit → A)
     (t : BinaryTree Unit) : liftEquiv R f (var t) = f t := MvPolynomial.aeval_X f t
+
 @[simp] theorem liftEquiv_symm_apply {A : Type*} [CommSemiring A] [Algebra R A]
     (F : ChargeRenormHopf R →ₐ[R] A) (t) : (liftEquiv R).symm F t = F (var t) := rfl
+
 /-- Two `R`-algebra homomorphisms out of `ChargeRenormHopf R` agree iff they agree on `var t`. -/
 @[ext high] theorem hom_ext {A : Type*} [Semiring A] [Algebra R A]
     {f g : ChargeRenormHopf R →ₐ[R] A} (h : ∀ t : BinaryTree Unit, f (var t) = g (var t)) :
     f = g := MvPolynomial.algHom_ext h
+
 /-- The universal tree series `t ↦ var t` with coefficients in `ChargeRenormHopf R`. -/
 def univSeries : TreeSeries (ChargeRenormHopf R) := fun t ↦ var t
+
 @[simp] theorem univSeries_apply (t) : univSeries (R := R) t = var t := rfl
+
 /-- The universal over-monoid series `t ↦ treeElem t` in `ChargeRenormHopf R`. -/
 def univOver : TreeSeries (ChargeRenormHopf R) := fun t ↦ treeElem t
+
 @[simp] theorem univOver_apply (t) : univOver (R := R) t = treeElem t := rfl
+
 theorem univOver_eq_overSeriesOf :
     univOver (R := R) = TreeSeries.overSeriesOf (univSeries (R := R)) := by
   ext t; induction t using BinaryTree.unitRecOn with
   | base => rfl | ind _ _ ihl _ => rw [univOver_apply, treeElem_node, ← univOver_apply, ihl]; rfl
+
 /-- The universal `α`-series `alphaSeriesOf univSeries` in `ChargeRenormHopf R`. -/
 def univAlphaSeries : TreeSeries (ChargeRenormHopf R) :=
   TreeSeries.alphaSeriesOf (univSeries (R := R))
+
 theorem univAlphaSeries_def :
     univAlphaSeries (R := R) = TreeSeries.alphaSeriesOf (univSeries (R := R)) := rfl
+
 @[simp] theorem univAlphaSeries_nil : univAlphaSeries (R := R) .nil = 0 :=
   TreeSeries.alphaSeriesOf_nil _
+
 @[simp] theorem univAlphaSeries_corolla : univAlphaSeries (R := R) corolla = 1 :=
   TreeSeries.alphaSeriesOf_corolla _
+
 @[simp] theorem univAlphaSeries_node_nil (l : BinaryTree Unit) :
     univAlphaSeries (R := R) (l △ .nil) = treeElem l := by
   rw [univAlphaSeries, TreeSeries.alphaSeriesOf_node_nil, ← univOver_eq_overSeriesOf]; rfl
+
 /-- Universal coaction coefficient `coactCoeff s t = seriesPow univAlphaSeries s t`. -/
 def coactCoeff (s t : BinaryTree Unit) : ChargeRenormHopf R :=
   TreeSeries.seriesPow (univAlphaSeries (R := R)) s t
+
 theorem coactCoeff_def (s t) :
     coactCoeff (R := R) s t = TreeSeries.seriesPow (univAlphaSeries (R := R)) s t := rfl
+
 /-- Universal comultiplication coefficient `comulCoeff s t` of `treeElem s` in `Δ(treeElem t)`. -/
 def comulCoeff (s t : BinaryTree Unit) : ChargeRenormHopf R :=
   TreeSeries.overMul (TreeSeries.seriesPow (univAlphaSeries (R := R)) s) (univOver (R := R)) t
+
 theorem comulCoeff_def (s t) : comulCoeff (R := R) s t =
     TreeSeries.overMul (TreeSeries.seriesPow (univAlphaSeries (R := R)) s) (univOver (R := R)) t :=
   rfl
+
 @[simp] theorem coactCoeff_nil_left (t) :
     coactCoeff (R := R) .nil t = if t = .nil then 1 else 0 := rfl
+
 @[simp] theorem coactCoeff_nil_right (s) :
     coactCoeff (R := R) s .nil = if s = .nil then 1 else 0 := by
   by_cases hs : s = .nil
   · subst hs; simp
   · simp only [hs, ↓reduceIte, coactCoeff]
     exact TreeSeries.seriesPow_nil_of_ne_nil univAlphaSeries_nil hs
+
 theorem coactCoeff_eq_zero_of_lt {s t : BinaryTree Unit} (h : t.numNodes < s.numNodes) :
     coactCoeff (R := R) s t = 0 := TreeSeries.seriesPow_eq_zero_of_lt univAlphaSeries_nil h
+
 theorem coactCoeff_eq_of_numNodes_eq {s t : BinaryTree Unit} (h : s.numNodes = t.numNodes) :
     coactCoeff (R := R) s t = if t = s then 1 else 0 :=
   TreeSeries.seriesPow_eq_of_numNodes_eq univAlphaSeries_nil univAlphaSeries_corolla h
+
 @[simp] theorem coactCoeff_self (t) : coactCoeff (R := R) t t = 1 := by
   rw [coactCoeff_eq_of_numNodes_eq rfl]; simp
+
 theorem comulCoeff_eq_zero_of_lt {s t : BinaryTree Unit} (h : t.numNodes < s.numNodes) :
     comulCoeff (R := R) s t = 0 := by
   rw [comulCoeff, TreeSeries.overMul_apply]; refine List.sum_eq_zero fun _ hy ↦ ?_
   rcases List.mem_map.mp hy with ⟨p, hp, rfl⟩
   have := (numNodes_over p.1 p.2).symm.trans (congrArg numNodes (mem_overDecomp_iff.mp hp))
   rw [TreeSeries.seriesPow_eq_zero_of_lt univAlphaSeries_nil (by omega), zero_mul]
+
 /-- Exact recursive factorization of `coactCoeff` on root graftings `s₁ △ s₂` and `l △ r`:
 `coactCoeff (s₁ △ s₂) (l △ r) = comulCoeff s₁ l * coactCoeff s₂ r`. -/
 theorem coactCoeff_node (s₁ s₂ l r : BinaryTree Unit) :
@@ -381,12 +448,14 @@ theorem coactCoeff_node (s₁ s₂ l r : BinaryTree Unit) :
       (TreeSeries.corollaSeries_nil (A := ChargeRenormHopf R))).symm
   rw [coactCoeff, TreeSeries.seriesPow_node, hU, ← TreeSeries.overMul_assoc,
     TreeSeries.overMul_corollaSeries_underMul_node]; rfl
+
 /-- Evaluating `treeElem u` along an algebra hom recovers `overSeriesOf`. -/
 theorem map_treeElem {A : Type*} [Semiring A] [Algebra R A]
     (φ : ChargeRenormHopf R →ₐ[R] A) (u : BinaryTree Unit) :
     φ (treeElem u) = TreeSeries.overSeriesOf (fun t ↦ φ (var t)) u := by
   have h := congrFun (TreeSeries.map_overSeriesOf φ (univSeries (R := R))) u
   rw [← univOver_eq_overSeriesOf] at h; exact h
+
 /-- Evaluating `coactCoeff s t` along an algebra hom yields the specialized `seriesPow`. -/
 theorem map_coactCoeff {A : Type*} [Semiring A] [Algebra R A]
     (φ : ChargeRenormHopf R →ₐ[R] A) (s t : BinaryTree Unit) :
@@ -394,6 +463,7 @@ theorem map_coactCoeff {A : Type*} [Semiring A] [Algebra R A]
       TreeSeries.seriesPow (TreeSeries.alphaSeriesOf fun w ↦ φ (var w)) s t := by
   have h := congrFun (TreeSeries.map_seriesPow φ (univAlphaSeries (R := R)) s) t
   rw [univAlphaSeries_def, TreeSeries.map_alphaSeriesOf] at h; exact h
+
 /-- Evaluating `comulCoeff s t` along an algebra hom yields the specialized over-product. -/
 theorem map_comulCoeff {A : Type*} [Semiring A] [Algebra R A]
     (φ : ChargeRenormHopf R →ₐ[R] A) (s t : BinaryTree Unit) :
@@ -404,16 +474,20 @@ theorem map_comulCoeff {A : Type*} [Semiring A] [Algebra R A]
     (univOver (R := R))) t = _
   rw [TreeSeries.map_overMul, TreeSeries.map_seriesPow, univAlphaSeries_def,
     TreeSeries.map_alphaSeriesOf, univOver_eq_overSeriesOf, TreeSeries.map_overSeriesOf]; rfl
+
 /-- Right coaction part $\delta^\alpha(V(t)) = \sum_{|s| \le |t|} V(s) \otimes
 \mathrm{coactCoeff}(s, t)$ of the coproduct on `ChargeRenormHopf R`. -/
 def deltaCoact (t : BinaryTree Unit) : ChargeRenormHopf R ⊗[R] ChargeRenormHopf R :=
   ∑ n ∈ Finset.range (t.numNodes + 1), ∑ s ∈ BinaryTree.treesOfNumNodesEq n,
     var (R := R) s ⊗ₜ[R] coactCoeff (R := R) s t
+
 theorem deltaCoact_def (t : BinaryTree Unit) :
     deltaCoact (R := R) t = ∑ n ∈ Finset.range (t.numNodes + 1),
       ∑ s ∈ BinaryTree.treesOfNumNodesEq n, var (R := R) s ⊗ₜ[R] coactCoeff (R := R) s t := rfl
+
 @[simp] theorem deltaCoact_nil : deltaCoact (R := R) .nil = var (R := R) .nil ⊗ₜ[R] 1 := by
   simp [deltaCoact]
+
 /-- Explicit recursive Brouder–Frabetti formula for `deltaCoact` on root graftings `l △ r`. -/
 theorem deltaCoact_node (l r : BinaryTree Unit) :
     deltaCoact (R := R) (l △ r) =
@@ -440,12 +514,15 @@ theorem deltaCoact_node (l r : BinaryTree Unit) :
       rfl⟩) : l.numNodes < s₁.numNodes ∨ r.numNodes < s₂.numNodes) with hl | hr
     · rw [comulCoeff_eq_zero_of_lt hl, zero_mul, TensorProduct.tmul_zero]
     · rw [coactCoeff_eq_zero_of_lt hr, mul_zero, TensorProduct.tmul_zero]
+
 /-- Comultiplication algebra homomorphism $\Delta^\alpha : \mathcal{H}^\alpha \to
 \mathcal{H}^\alpha \otimes_R \mathcal{H}^\alpha$ on `ChargeRenormHopf R`. -/
 def comulMap : ChargeRenormHopf R →ₐ[R] ChargeRenormHopf R ⊗[R] ChargeRenormHopf R :=
   liftEquiv R fun t ↦ 1 ⊗ₜ[R] var t + deltaCoact t
+
 /-- Counit algebra homomorphism $\varepsilon : \mathcal{H}^\alpha \to R$ on `ChargeRenormHopf R`. -/
 def counitMap : ChargeRenormHopf R →ₐ[R] R := liftEquiv R fun _ ↦ 0
+
 private lemma lift_comulMap_var {A : Type*} [CommSemiring A] [Algebra R A]
     (φ ψ : ChargeRenormHopf R →ₐ[R] A) (t : BinaryTree Unit) :
     Algebra.TensorProduct.lift φ ψ (fun _ _ ↦ Commute.all _ _) (comulMap (R := R) (var t)) =
@@ -453,6 +530,7 @@ private lemma lift_comulMap_var {A : Type*} [CommSemiring A] [Algebra R A]
         (TreeSeries.alphaSeriesOf fun s ↦ ψ (var s)) t := by
   simp only [comulMap, liftEquiv_var, deltaCoact, map_add, Algebra.TensorProduct.lift_tmul,
     map_one, one_mul, map_sum, TreeSeries.comp_apply, map_coactCoeff]
+
 private lemma comulMap_var_eq_add_comp :
     (fun w ↦ comulMap (R := R) (var w)) = (fun w ↦ (1 : ChargeRenormHopf R) ⊗ₜ[R] var w) +
       TreeSeries.comp (fun w ↦ var w ⊗ₜ[R] (1 : ChargeRenormHopf R))
@@ -463,6 +541,7 @@ private lemma comulMap_var_eq_add_comp :
   rwa [show Algebra.TensorProduct.lift (Algebra.TensorProduct.includeLeft : H →ₐ[R] H ⊗[R] H)
     (Algebra.TensorProduct.includeRight : H →ₐ[R] H ⊗[R] H) (fun _ _ ↦ Commute.all _ _) =
     AlgHom.id R (H ⊗[R] H) from by apply Algebra.TensorProduct.ext'; simp, AlgHom.id_apply] at h
+
 private lemma coassoc_comulMap :
     (Algebra.TensorProduct.assoc R R R (ChargeRenormHopf R) (ChargeRenormHopf R)
         (ChargeRenormHopf R)).toAlgHom.comp
@@ -509,10 +588,12 @@ private lemma coassoc_comulMap :
   rw [h12, h23, congrFun h23 t, TreeSeries.comp_add_left,
     TreeSeries.comp_assoc _ (TreeSeries.alphaSeriesOf_nil _) (TreeSeries.alphaSeriesOf_nil _),
     TreeSeries.comp_alphaSeriesOf, Pi.add_apply, Pi.add_apply, add_assoc]
+
 private lemma rTensor_counit_comulMap :
     (Algebra.TensorProduct.map (counitMap (R := R)) (.id R (ChargeRenormHopf R))).comp
         (comulMap (R := R)) = (Algebra.TensorProduct.lid R (ChargeRenormHopf R)).symm := by
   ext t; simp [comulMap, deltaCoact, counitMap]
+
 private lemma lTensor_counit_comulMap :
     (Algebra.TensorProduct.map (.id R (ChargeRenormHopf R)) (counitMap (R := R))).comp
         (comulMap (R := R)) = (Algebra.TensorProduct.rid R R (ChargeRenormHopf R)).symm := by
@@ -528,28 +609,35 @@ private lemma lTensor_counit_comulMap :
   · intro s _ hst; change var s ⊗ₜ[R] counitMap (R := R) (coactCoeff s t) = 0
     rw [hcou s, ite_eq_right (Ne.symm hst), TensorProduct.tmul_zero]
   · exact fun ht ↦ absurd (mem_treesOfNumNodesLe.mpr le_rfl) ht
+
 /-- Bialgebra structure on `ChargeRenormHopf R` over any commutative semiring `R`. -/
 instance instBialgebra : Bialgebra R (ChargeRenormHopf R) :=
   Bialgebra.ofAlgHom comulMap counitMap (by exact coassoc_comulMap)
     (by exact rTensor_counit_comulMap) (by exact lTensor_counit_comulMap)
+
 /-- Coproduct formula on polynomial generators: $\Delta^\alpha(V(t)) = 1 \otimes V(t) +
 \delta^\alpha(V(t))$. -/
 theorem comul_var (t : BinaryTree Unit) :
     Coalgebra.comul (R := R) (var (R := R) t) = 1 ⊗ₜ[R] var t + deltaCoact t := liftEquiv_var _ t
+
 @[simp] theorem comul_var_nil : Coalgebra.comul (R := R) (var (R := R) .nil) =
     1 ⊗ₜ[R] var (R := R) .nil + var (R := R) .nil ⊗ₜ[R] 1 := by rw [comul_var, deltaCoact_nil]
+
 @[simp] theorem counit_var (t : BinaryTree Unit) :
     Coalgebra.counit (R := R) (var (R := R) t) = 0 := liftEquiv_var _ t
+
 @[simp] theorem counit_treeElem (t : BinaryTree Unit) :
     Coalgebra.counit (R := R) (treeElem (R := R) t) = if t = .nil then 1 else 0 := by
   change counitMap (R := R) (treeElem t) = _
   rw [map_treeElem, show (fun w ↦ counitMap (R := R) (var w)) = 0 from by ext w; simp [counitMap],
     TreeSeries.overSeriesOf_zero, TreeSeries.one_apply]
+
 @[simp] theorem counit_coactCoeff (s t : BinaryTree Unit) :
     Coalgebra.counit (R := R) (coactCoeff (R := R) s t) = if t = s then 1 else 0 := by
   change counitMap (R := R) (coactCoeff s t) = _
   rw [map_coactCoeff, show (fun w ↦ counitMap (R := R) (var w)) = 0 from by ext w; simp [counitMap],
     TreeSeries.alphaSeriesOf_zero, TreeSeries.seriesPow_corollaSeries, TreeSeries.basis_apply]
+
 /-- Comultiplication on `treeElem l`:
 $\Delta^\alpha(l) = \sum_{|s| \le |l|} s \otimes \mathrm{comulCoeff}(s, l)$. -/
 theorem comul_treeElem (l : BinaryTree Unit) :
@@ -586,6 +674,7 @@ theorem comul_treeElem (l : BinaryTree Unit) :
   exact Finset.sum_congr rfl fun s _ ↦ by
     rw [comulCoeff, TreeSeries.overMul_apply, ← List.sum_toFinset _ (nodup_overDecomp l),
       TensorProduct.tmul_sum]; rfl
+
 /-- Coalgebra coassociativity identity for the universal coaction coefficients:
 $\Delta^\alpha(\mathrm{coactCoeff}(r, t)) =
   \sum_{|s| \le |t|} \mathrm{coactCoeff}(r, s) \otimes \mathrm{coactCoeff}(s, t)$. -/
@@ -607,12 +696,14 @@ theorem comul_coactCoeff (r t : BinaryTree Unit) :
         rw [univAlphaSeries, TreeSeries.map_alphaSeriesOf]; rfl,
     ← TreeSeries.map_seriesPow incL, ← TreeSeries.map_seriesPow incR]
   simp [incL, incR, coactCoeff, TreeSeries.map_apply, Algebra.TensorProduct.tmul_mul_tmul]
+
 /-- Explicit evaluation $\delta^\alpha(V(Y \vee |)) = V(Y) \otimes V(|) + V(Y \vee |) \otimes 1$. -/
 theorem deltaCoact_corolla_node_nil : deltaCoact (R := R) (corolla △ .nil) =
     var (R := R) corolla ⊗ₜ[R] var .nil + var (R := R) (corolla △ .nil) ⊗ₜ[R] 1 := by
   rw [deltaCoact_node]; simp only [numNodes, Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
     treesOfNumNodesEq_zero, treesOfNumNodesEq_one, Finset.sum_singleton, coactCoeff_self, mul_one,
     comulCoeff, TreeSeries.overMul_apply, corolla_def]; simp
+
 /-- Non-cocommutativity witness for `ChargeRenormHopf R` over any nontrivial semiring `R`. -/
 theorem not_cocomm_of_nontrivial [Nontrivial R] : ∃ x : ChargeRenormHopf R,
     TensorProduct.comm R _ _ (Coalgebra.comul (R := R) x) ≠ Coalgebra.comul (R := R) x := by
@@ -622,12 +713,14 @@ theorem not_cocomm_of_nontrivial [Nontrivial R] : ∃ x : ChargeRenormHopf R,
   have h' := congrArg (Algebra.TensorProduct.lift f g fun _ _ ↦ Commute.all _ _) h
   simp only [comul_var, deltaCoact_corolla_node_nil, map_add, TensorProduct.comm_tmul,
     Algebra.TensorProduct.lift_tmul, map_one, f, g, liftEquiv_var] at h'; simp [corolla_def] at h'
+
 /-- Character convolution product evaluated on polynomial generators `var t`. -/
 theorem convMul_var {A : Type*} [CommSemiring A] [Algebra R A]
     (φ ψ : WithConv (ChargeRenormHopf R →ₐ[R] A)) (t : BinaryTree Unit) :
     (φ * ψ) (var t) = ψ (var t) + TreeSeries.comp (fun s ↦ φ (var s))
       (TreeSeries.alphaSeriesOf fun s ↦ ψ (var s)) t := by
   rw [AlgHom.convMul_apply]; exact lift_comulMap_var φ.ofConv ψ.ofConv t
+
 theorem convOne_var {A : Type*} [CommSemiring A] [Algebra R A] (t : BinaryTree Unit) :
     (1 : WithConv (ChargeRenormHopf R →ₐ[R] A)) (var t) = 0 := by
   rw [AlgHom.convOne_apply, counit_var, map_zero]
@@ -638,17 +731,22 @@ variable {R : Type*} [CommRing R]
 /-- Commutative ring structure on `ChargeRenormHopf R`. -/
 instance instCommRing : CommRing (ChargeRenormHopf R) :=
   inferInstanceAs (CommRing (MvPolynomial (BinaryTree Unit) R))
+
 /-- The universal formal diffeomorphism `TreeSeries.alphaMap univSeries` in
 `DiffGroup (ChargeRenormHopf R)`. -/
 def univAlpha : DiffGroup (ChargeRenormHopf R) := TreeSeries.alphaMap (univSeries (R := R))
+
 theorem univAlpha_val : (univAlpha (R := R)).val = univAlphaSeries (R := R) :=
   (TreeSeries.alphaSeriesOf_eq_alphaMap (univSeries (R := R))).symm
+
 /-- Antipode algebra endomorphism $S^\alpha : \mathcal{H}^\alpha \to \mathcal{H}^\alpha$. -/
 def antipodeMap : ChargeRenormHopf R →ₐ[R] ChargeRenormHopf R :=
   liftEquiv R (-TreeSeries.comp (univSeries (R := R)) (univAlpha (R := R))⁻¹.val)
+
 private lemma antipodeMap_var_fun : (fun s ↦ antipodeMap (R := R) (var s)) =
     -TreeSeries.comp (univSeries (R := R)) (univAlpha (R := R))⁻¹.val :=
   funext fun s ↦ liftEquiv_var _ s
+
 private lemma antipode_conv_eq_counit (f g : ChargeRenormHopf R →ₐ[R] ChargeRenormHopf R)
     (hfg : ∀ t, g (var t) + TreeSeries.comp (fun s ↦ f (var s))
       (TreeSeries.alphaSeriesOf fun s ↦ g (var s)) t = 0) :
@@ -666,6 +764,7 @@ private lemma antipode_conv_eq_counit (f g : ChargeRenormHopf R →ₐ[R] Charge
     induction u using TensorProduct.inductionOn with
     | tmul _ _ => rfl | add _ _ hx hy => simp only [map_add, hx, hy]]
   exact AlgHom.congr_fun halg x
+
 /-- Hopf algebra structure on `ChargeRenormHopf R` over any commutative ring `R`. -/
 instance instHopfAlgebra : HopfAlgebra R (ChargeRenormHopf R) where
   toHopfAlgebraStruct := { antipode := (antipodeMap (R := R)).toLinearMap }
@@ -684,10 +783,13 @@ instance instHopfAlgebra : HopfAlgebra R (ChargeRenormHopf R) where
       univSeries (R := R) from rfl, TreeSeries.alphaSeriesOf_eq_alphaMap, univAlpha,
       ← TreeSeries.alphaMap_inv]
     simp [antipodeMap, univAlpha]
+
 @[simp] theorem antipode_var (t : BinaryTree Unit) : HopfAlgebra.antipode R (var (R := R) t) =
     -TreeSeries.comp (univSeries (R := R)) (univAlpha (R := R))⁻¹.val t := liftEquiv_var _ t
+
 theorem antipode_var_nil :
     HopfAlgebra.antipode R (var (R := R) .nil) = -var (R := R) .nil := by simp [antipode_var]
+
 /-- Canonical group isomorphism identifying `A`-valued characters of `ChargeRenormHopf R` with
 `DiffGroup.alphaSubgroup A` ($G^\alpha$). -/
 def equivAlphaSubgroup {A : Type*} [CommRing A] [Algebra R A] :
@@ -705,10 +807,12 @@ def equivAlphaSubgroup {A : Type*} [CommRing A] [Algebra R A] :
         TreeSeries.comp (fun s ↦ φ (var s)) (TreeSeries.alphaMap fun s ↦ ψ (var s)).val := by
       ext t; rw [convMul_var, TreeSeries.alphaSeriesOf_eq_alphaMap]; rfl
     exact (congrArg TreeSeries.alphaMap hvar).trans (TreeSeries.alphaMap_mul _ _).symm
+
 @[simp] theorem equivAlphaSubgroup_apply_val {A : Type*} [CommRing A] [Algebra R A]
     (φ : WithConv (ChargeRenormHopf R →ₐ[R] A)) :
     ((equivAlphaSubgroup (R := R) φ : DiffGroup A)).val =
       (TreeSeries.alphaMap fun t ↦ φ (var t)).val := rfl
+
 @[simp] theorem equivAlphaSubgroup_symm_alphaMap_var {A : Type*} [CommRing A] [Algebra R A]
     (S : TreeSeries A) (t : BinaryTree Unit) :
     (equivAlphaSubgroup (R := R)).symm ⟨TreeSeries.alphaMap S, ⟨S, rfl⟩⟩ (var t) = S t := by
@@ -730,27 +834,33 @@ private structure PruningSpec (R : Type*) [CommSemiring R] where
   numNodes_op : ∀ u v, (op u v).numNodes = u.numNodes + v.numNodes
   coactCoeff_op : ∀ t₁ t₂ t, coactCoeff (R := R) (op t₁ t₂) t =
     ((decomp t).map fun p ↦ coactCoeff (R := R) t₁ p.1 * coactCoeff (R := R) t₂ p.2).sum
+
 private def underPruningSpec (R : Type*) [CommSemiring R] : PruningSpec R :=
   ⟨under, underDecomp, mem_underDecomp_iff, nodup_underDecomp, numNodes_under, fun t₁ t₂ t ↦
     congrFun (TreeSeries.seriesPow_under ChargeRenormHopf.univAlphaSeries_nil t₁ t₂) t⟩
+
 private def overPruningSpec (R : Type*) [CommSemiring R] : PruningSpec R :=
   ⟨over, overDecomp, mem_overDecomp_iff, nodup_overDecomp, numNodes_over, fun t₁ t₂ t ↦
     congrFun (TreeSeries.seriesPow_over ChargeRenormHopf.univAlphaSeries t₁ t₂) t⟩
+
 private noncomputable def tensorCombineAlgHom {R H A B : Type*} [CommSemiring R]
     [CommSemiring H] [Algebra R H] [Semiring A] [Algebra R A] [Semiring B] [Algebra R B] :
     (A ⊗[R] H) ⊗[R] (B ⊗[R] H) →ₐ[R] (A ⊗[R] B) ⊗[R] H :=
   (Algebra.TensorProduct.map (AlgHom.id R (A ⊗[R] B)) (Algebra.TensorProduct.lmul' R (S := H))).comp
     (Algebra.TensorProduct.tensorTensorTensorComm R R R R A H B H).toAlgHom
+
 private lemma rTensor_algMap {R A B C : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
     [Semiring B] [Algebra R B] [Semiring C] [Algebra R C] (f : A →ₐ[R] B) (u : A ⊗[R] C) :
     f.toLinearMap.rTensor C u = Algebra.TensorProduct.map f (AlgHom.id R C) u := by
   induction u using TensorProduct.inductionOn with
   | tmul _ _ => rfl | add _ _ hx hy => simp only [map_add, hx, hy]
+
 private lemma lTensor_algMap {R A B C : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
     [Semiring B] [Algebra R B] [Semiring C] [Algebra R C] (f : B →ₐ[R] C) (u : A ⊗[R] B) :
     f.toLinearMap.lTensor A u = Algebra.TensorProduct.map (AlgHom.id R A) f u := by
   induction u using TensorProduct.inductionOn with
   | tmul _ _ => rfl | add _ _ hx hy => simp only [map_add, hx, hy]
+
 private lemma coact_gen_of_nonLeaf {R B : Type*} [CommSemiring R] [Semiring B] [Algebra R B]
     (gen : BinaryTree Unit → B) (hgen_nil : gen .nil = 1)
     (coactAlg : B →ₐ[R] B ⊗[R] ChargeRenormHopf R) (hcoact_ne : ∀ {t : BinaryTree Unit}, t ≠ .nil →
@@ -760,6 +870,7 @@ private lemma coact_gen_of_nonLeaf {R B : Type*} [CommSemiring R] [Semiring B] [
       gen s ⊗ₜ[R] coactCoeff (R := R) s t :=
   if ht : t = .nil then by subst ht; simp [hgen_nil, Algebra.TensorProduct.one_def]
   else hcoact_ne ht
+
 private structure PruningData (R B : Type*) [CommSemiring R] [Semiring B] [Bialgebra R B] where
   spec : PruningSpec R
   ι : NonLeafTree → B
@@ -771,6 +882,7 @@ private structure PruningData (R B : Type*) [CommSemiring R] [Semiring B] [Bialg
   coactAlg : B →ₐ[R] B ⊗[R] ChargeRenormHopf R
   hcoact : ∀ t, coactAlg (gen t) = ∑ n ∈ Finset.range (t.numNodes + 1),
     ∑ s ∈ treesOfNumNodesEq n, gen s ⊗ₜ[R] coactCoeff (R := R) s t
+
 private lemma pruning_coassoc {R B : Type*} [CommSemiring R] [Semiring B] [Bialgebra R B]
     (D : PruningData R B)
     (hext : ∀ {f g : B →ₐ[R] B ⊗[R] (ChargeRenormHopf R ⊗[R] ChargeRenormHopf R)},
@@ -797,6 +909,7 @@ private lemma pruning_coassoc {R B : Type*} [CommSemiring R] [Semiring B] [Bialg
   change TensorProduct.assoc R B _ _ (D.coactAlg.toLinearMap.rTensor _ (D.coactAlg b)) =
     (Bialgebra.comulAlgHom R (ChargeRenormHopf R)).toLinearMap.lTensor B (D.coactAlg b)
   rw [rTensor_algMap, lTensor_algMap]; exact AlgHom.congr_fun halg b
+
 private lemma pruning_lTensor_counit {R B : Type*} [CommSemiring R] [Semiring B] [Bialgebra R B]
     (D : PruningData R B)
     (hext : ∀ {f g : B →ₐ[R] B ⊗[R] R}, (∀ t : NonLeafTree, f (D.ι t) = g (D.ι t)) → f = g) :
@@ -815,6 +928,7 @@ private lemma pruning_lTensor_counit {R B : Type*} [CommSemiring R] [Semiring B]
   refine LinearMap.ext fun b ↦ ?_
   change (Bialgebra.counitAlgHom R (ChargeRenormHopf R)).toLinearMap.lTensor B (D.coactAlg b) = _
   rw [lTensor_algMap]; simpa [Algebra.TensorProduct.includeLeft_apply] using AlgHom.congr_fun halg b
+
 private lemma pruning_comul_coact {R B : Type*} [CommSemiring R] [Semiring B] [Bialgebra R B]
     [TauCeti.Comodule R (ChargeRenormHopf R) B] (D : PruningData R B)
     (hcoact_eq : TauCeti.Comodule.coact (R := R) (C := ChargeRenormHopf R) (M := B) =
@@ -899,6 +1013,7 @@ private lemma pruning_comul_coact {R B : Type*} [CommSemiring R] [Semiring B] [B
         | tmul _ _ => simp [tensorCombineAlgHom],
     rTensor_algMap, hcoact_eq, AlgHom.toLinearMap_apply]
   exact AlgHom.congr_fun halg b
+
 private lemma pruning_counit_coact {R B : Type*} [CommSemiring R] [Semiring B] [Bialgebra R B]
     [TauCeti.Comodule R (ChargeRenormHopf R) B] (D : PruningData R B)
     (hcoact_eq : TauCeti.Comodule.coact (R := R) (C := ChargeRenormHopf R) (M := B) =
@@ -928,20 +1043,24 @@ namespace UnderPruningHopf
 def coactCharge : UnderPruningHopf R →ₐ[R] UnderPruningHopf R ⊗[R] ChargeRenormHopf R :=
   liftEquiv R fun t ↦ ∑ n ∈ Finset.range (t.1.numNodes + 1), ∑ s ∈ treesOfNumNodesEq n,
     gen (R := R) s ⊗ₜ[R] ChargeRenormHopf.coactCoeff (R := R) s t.1
+
 private def pruningData : PruningData R (UnderPruningHopf R) :=
   ⟨underPruningSpec R, ι, gen, gen_coe, comul_gen, counit_gen, coactCharge,
     coact_gen_of_nonLeaf gen gen_nil coactCharge fun ht ↦ by simp [coactCharge, gen_of_ne_nil ht]⟩
+
 /-- Right `ChargeRenormHopf R`-comodule algebra structure on `UnderPruningHopf R`. -/
 instance instComoduleAlgebraCharge :
     TauCeti.ComoduleAlgebra R (ChargeRenormHopf R) (UnderPruningHopf R) :=
   { coact := (coactCharge (R := R)).toLinearMap, coact_one := coactCharge.map_one,
     coact_mul := coactCharge.map_mul, coassoc := by exact pruning_coassoc pruningData hom_ext,
     lTensor_counit_comp_coact := by exact pruning_lTensor_counit pruningData hom_ext }
+
 /-- Right `ChargeRenormHopf R`-comodule bialgebra structure on `UnderPruningHopf R`. -/
 instance instComoduleBialgebraCharge :
     Bialgebra.ComoduleBialgebra R (ChargeRenormHopf R) (UnderPruningHopf R) :=
   { comul_coact := by exact pruning_comul_coact pruningData rfl hom_ext,
     counit_coact := by exact pruning_counit_coact pruningData rfl hom_ext }
+
 @[simp] theorem coact_charge_gen (t : BinaryTree Unit) :
     TauCeti.Comodule.coact (R := R) (C := ChargeRenormHopf R) (gen (R := R) t) =
       ∑ n ∈ Finset.range (t.numNodes + 1), ∑ s ∈ treesOfNumNodesEq n,
@@ -952,20 +1071,24 @@ namespace OverPruningHopf
 def coactCharge : OverPruningHopf R →ₐ[R] OverPruningHopf R ⊗[R] ChargeRenormHopf R :=
   liftEquiv R fun t ↦ ∑ n ∈ Finset.range (t.1.numNodes + 1), ∑ s ∈ treesOfNumNodesEq n,
     gen (R := R) s ⊗ₜ[R] ChargeRenormHopf.coactCoeff (R := R) s t.1
+
 private def pruningData : PruningData R (OverPruningHopf R) :=
   ⟨overPruningSpec R, ι, gen, gen_coe, comul_gen, counit_gen, coactCharge,
     coact_gen_of_nonLeaf gen gen_nil coactCharge fun ht ↦ by simp [coactCharge, gen_of_ne_nil ht]⟩
+
 /-- Right `ChargeRenormHopf R`-comodule algebra structure on `OverPruningHopf R`. -/
 instance instComoduleAlgebraCharge :
     TauCeti.ComoduleAlgebra R (ChargeRenormHopf R) (OverPruningHopf R) :=
   { coact := (coactCharge (R := R)).toLinearMap, coact_one := coactCharge.map_one,
     coact_mul := coactCharge.map_mul, coassoc := by exact pruning_coassoc pruningData hom_ext,
     lTensor_counit_comp_coact := by exact pruning_lTensor_counit pruningData hom_ext }
+
 /-- Right `ChargeRenormHopf R`-comodule bialgebra structure on `OverPruningHopf R`. -/
 instance instComoduleBialgebraCharge :
     Bialgebra.ComoduleBialgebra R (ChargeRenormHopf R) (OverPruningHopf R) :=
   { comul_coact := by exact pruning_comul_coact pruningData rfl hom_ext,
     counit_coact := by exact pruning_counit_coact pruningData rfl hom_ext }
+
 @[simp] theorem coact_charge_gen (t : BinaryTree Unit) :
     TauCeti.Comodule.coact (R := R) (C := ChargeRenormHopf R) (gen (R := R) t) =
       ∑ n ∈ Finset.range (t.numNodes + 1), ∑ s ∈ treesOfNumNodesEq n,
@@ -976,20 +1099,24 @@ namespace CommUnderPruningHopf
 def coactCharge : CommUnderPruningHopf R →ₐ[R] CommUnderPruningHopf R ⊗[R] ChargeRenormHopf R :=
   liftEquiv R fun t ↦ ∑ n ∈ Finset.range (t.1.numNodes + 1), ∑ s ∈ treesOfNumNodesEq n,
     gen (R := R) s ⊗ₜ[R] ChargeRenormHopf.coactCoeff (R := R) s t.1
+
 private def pruningData : PruningData R (CommUnderPruningHopf R) :=
   ⟨underPruningSpec R, ι, gen, gen_coe, comul_gen, counit_gen, coactCharge,
     coact_gen_of_nonLeaf gen gen_nil coactCharge fun ht ↦ by simp [coactCharge, gen_of_ne_nil ht]⟩
+
 /-- Right `ChargeRenormHopf R`-comodule algebra structure on `CommUnderPruningHopf R`. -/
 instance instComoduleAlgebraCharge :
     TauCeti.ComoduleAlgebra R (ChargeRenormHopf R) (CommUnderPruningHopf R) :=
   { coact := (coactCharge (R := R)).toLinearMap, coact_one := coactCharge.map_one,
     coact_mul := coactCharge.map_mul, coassoc := by exact pruning_coassoc pruningData hom_ext,
     lTensor_counit_comp_coact := by exact pruning_lTensor_counit pruningData hom_ext }
+
 /-- Right `ChargeRenormHopf R`-comodule bialgebra structure on `CommUnderPruningHopf R`. -/
 instance instComoduleBialgebraCharge :
     Bialgebra.ComoduleBialgebra R (ChargeRenormHopf R) (CommUnderPruningHopf R) :=
   { comul_coact := by exact pruning_comul_coact pruningData rfl hom_ext,
     counit_coact := by exact pruning_counit_coact pruningData rfl hom_ext }
+
 @[simp] theorem coact_charge_gen (t : BinaryTree Unit) :
     TauCeti.Comodule.coact (R := R) (C := ChargeRenormHopf R) (gen (R := R) t) =
       ∑ n ∈ Finset.range (t.numNodes + 1), ∑ s ∈ treesOfNumNodesEq n,
@@ -1000,20 +1127,24 @@ namespace CommOverPruningHopf
 def coactCharge : CommOverPruningHopf R →ₐ[R] CommOverPruningHopf R ⊗[R] ChargeRenormHopf R :=
   liftEquiv R fun t ↦ ∑ n ∈ Finset.range (t.1.numNodes + 1), ∑ s ∈ treesOfNumNodesEq n,
     gen (R := R) s ⊗ₜ[R] ChargeRenormHopf.coactCoeff (R := R) s t.1
+
 private def pruningData : PruningData R (CommOverPruningHopf R) :=
   ⟨overPruningSpec R, ι, gen, gen_coe, comul_gen, counit_gen, coactCharge,
     coact_gen_of_nonLeaf gen gen_nil coactCharge fun ht ↦ by simp [coactCharge, gen_of_ne_nil ht]⟩
+
 /-- Right `ChargeRenormHopf R`-comodule algebra structure on `CommOverPruningHopf R`. -/
 instance instComoduleAlgebraCharge :
     TauCeti.ComoduleAlgebra R (ChargeRenormHopf R) (CommOverPruningHopf R) :=
   { coact := (coactCharge (R := R)).toLinearMap, coact_one := coactCharge.map_one,
     coact_mul := coactCharge.map_mul, coassoc := by exact pruning_coassoc pruningData hom_ext,
     lTensor_counit_comp_coact := by exact pruning_lTensor_counit pruningData hom_ext }
+
 /-- Right `ChargeRenormHopf R`-comodule bialgebra structure on `CommOverPruningHopf R`. -/
 instance instComoduleBialgebraCharge :
     Bialgebra.ComoduleBialgebra R (ChargeRenormHopf R) (CommOverPruningHopf R) :=
   { comul_coact := by exact pruning_comul_coact pruningData rfl hom_ext,
     counit_coact := by exact pruning_counit_coact pruningData rfl hom_ext }
+
 @[simp] theorem coact_charge_gen (t : BinaryTree Unit) :
     TauCeti.Comodule.coact (R := R) (C := ChargeRenormHopf R) (gen (R := R) t) =
       ∑ n ∈ Finset.range (t.numNodes + 1), ∑ s ∈ treesOfNumNodesEq n,
@@ -1051,6 +1182,7 @@ private lemma coactCharge_nontrivial_of_lift {B : Type*} [Nontrivial R] [Semirin
     map_add, Algebra.TensorProduct.lift_tmul, ChargeRenormHopf.coactCoeff_nil_left,
     ChargeRenormHopf.coactCoeff_self, hcoeff, map_one, mul_one, hf_cor, hf_self, hf_nil, hf_right,
     g, ChargeRenormHopf.liftEquiv_var] at h'; simp at h'
+
 /-- Nontriviality witness for the right `ChargeRenormHopf R`-coaction on `UnderPruningHopf R`. -/
 theorem UnderPruningHopf.coactCharge_nontrivial [Nontrivial R] : ∃ b : UnderPruningHopf R,
     TauCeti.Comodule.coact (R := R) (C := ChargeRenormHopf R) b ≠ b ⊗ₜ[R] 1 :=
@@ -1058,6 +1190,7 @@ theorem UnderPruningHopf.coactCharge_nontrivial [Nontrivial R] : ∃ b : UnderPr
     (UnderPruningHopf.liftEquiv R fun s ↦ if s.1 = corolla then 1 else 0)
     (by simp [UnderPruningHopf.gen_of_ne_nil corolla_ne_nil]) (by simp [gen_of_ne_nil, corolla_def])
     (by simp) (by simp [gen_of_ne_nil, corolla_def])
+
 /-- Nontriviality witness for the right `ChargeRenormHopf R`-coaction on `OverPruningHopf R`. -/
 theorem OverPruningHopf.coactCharge_nontrivial [Nontrivial R] : ∃ b : OverPruningHopf R,
     TauCeti.Comodule.coact (R := R) (C := ChargeRenormHopf R) b ≠ b ⊗ₜ[R] 1 :=
@@ -1073,6 +1206,7 @@ end PruningComoduleBialgebra
 /-- Molnar smash coproduct $\mathcal{H}^\alpha(R) \ltimes \mathcal{H}_\backslash(R)$. -/
 abbrev UnderChargeSmashHopf (R : Type*) [CommSemiring R] : Type _ :=
   SmashCoproduct R (ChargeRenormHopf R) (UnderPruningHopf R)
+
 /-- Molnar smash coproduct $\mathcal{H}^\alpha(R) \ltimes \mathcal{H}_/(R)$. -/
 abbrev OverChargeSmashHopf (R : Type*) [CommSemiring R] : Type _ :=
   SmashCoproduct R (ChargeRenormHopf R) (OverPruningHopf R)
@@ -1082,21 +1216,26 @@ variable {R : Type*} [CommSemiring R]
 \mathcal{H}_\backslash$. -/
 def ChargeRenormHopf.includeIntoUnderSmash : ChargeRenormHopf R →ₐc[R] UnderChargeSmashHopf R :=
   SmashCoproduct.includeLeftBialgHom
+
 /-- Split bialgebra inclusion $\mathcal{H}^\alpha(R) \hookrightarrow \mathcal{H}^\alpha \ltimes
 \mathcal{H}_/$. -/
 def ChargeRenormHopf.includeIntoOverSmash : ChargeRenormHopf R →ₐc[R] OverChargeSmashHopf R :=
   SmashCoproduct.includeLeftBialgHom
+
 /-- Injectivity of `ChargeRenormHopf.includeIntoUnderSmash`. -/
 theorem ChargeRenormHopf.includeIntoUnderSmash_injective :
     Function.Injective (ChargeRenormHopf.includeIntoUnderSmash (R := R)) :=
   SmashCoproduct.includeLeftBialgHom_injective
+
 /-- Injectivity of `ChargeRenormHopf.includeIntoOverSmash`. -/
 theorem ChargeRenormHopf.includeIntoOverSmash_injective :
     Function.Injective (ChargeRenormHopf.includeIntoOverSmash (R := R)) :=
   SmashCoproduct.includeLeftBialgHom_injective
+
 @[simp] theorem ChargeRenormHopf.includeIntoUnderSmash_apply (h : ChargeRenormHopf R) :
     ChargeRenormHopf.includeIntoUnderSmash h = SmashCoproduct.smash R h (1 : UnderPruningHopf R) :=
   rfl
+
 @[simp] theorem ChargeRenormHopf.includeIntoOverSmash_apply (h : ChargeRenormHopf R) :
     ChargeRenormHopf.includeIntoOverSmash h = SmashCoproduct.smash R h (1 : OverPruningHopf R) :=
   rfl
@@ -1123,6 +1262,7 @@ private lemma smash_convMul_gen_aux {B : Type*} [Semiring B] [Bialgebra R B]
   refine congrArg List.sum (List.map_congr_left fun p _ ↦ ?_)
   change SmashCoproduct.coactTwist (φ.ofConv.comp _) (ψ.ofConv.comp _) (gen p.1) * _ = _
   rw [htwist]; rfl
+
 /-- Coaction-twisted character evaluation on `UnderPruningHopf R`. -/
 theorem UnderPruningHopf.coactTwist_gen (φB : UnderPruningHopf R →ₐ[R] A)
     (ψH : ChargeRenormHopf R →ₐ[R] A) (t : BinaryTree Unit) :
@@ -1130,6 +1270,7 @@ theorem UnderPruningHopf.coactTwist_gen (φB : UnderPruningHopf R →ₐ[R] A)
         φB ψH (UnderPruningHopf.gen t) = TreeSeries.comp (fun s ↦ φB (UnderPruningHopf.gen s))
         (TreeSeries.alphaSeriesOf fun s ↦ ψH (ChargeRenormHopf.var s)) t := by
   simp [SmashCoproduct.coactTwist_apply, TreeSeries.comp_apply, ChargeRenormHopf.map_coactCoeff]
+
 /-- Coaction-twisted character evaluation on `OverPruningHopf R`. -/
 theorem OverPruningHopf.coactTwist_gen (φB : OverPruningHopf R →ₐ[R] A)
     (ψH : ChargeRenormHopf R →ₐ[R] A) (t : BinaryTree Unit) :
@@ -1137,6 +1278,7 @@ theorem OverPruningHopf.coactTwist_gen (φB : OverPruningHopf R →ₐ[R] A)
         φB ψH (OverPruningHopf.gen t) = TreeSeries.comp (fun s ↦ φB (OverPruningHopf.gen s))
         (TreeSeries.alphaSeriesOf fun s ↦ ψH (ChargeRenormHopf.var s)) t := by
   simp [SmashCoproduct.coactTwist_apply, TreeSeries.comp_apply, ChargeRenormHopf.map_coactCoeff]
+
 /-- Left-factor character convolution evaluation in `UnderChargeSmashHopf R`. -/
 theorem UnderChargeSmashHopf.convMul_smash_var
     (φ ψ : WithConv (UnderChargeSmashHopf R →ₐ[R] A)) (t : BinaryTree Unit) :
@@ -1145,6 +1287,7 @@ theorem UnderChargeSmashHopf.convMul_smash_var
         (TreeSeries.alphaSeriesOf fun s ↦ ψ (smash R (ChargeRenormHopf.var s) 1)) t := by
   simpa [ChargeRenormHopf.convMul_var] using AlgHom.congr_fun
     (SmashCoproduct.convMul_comp_includeLeftAlgHom φ ψ) (ChargeRenormHopf.var t)
+
 /-- Semidirect character convolution on pruning generators in `UnderChargeSmashHopf R`. -/
 theorem UnderChargeSmashHopf.convMul_smash_gen
     (φ ψ : WithConv (UnderChargeSmashHopf R →ₐ[R] A)) (t : BinaryTree Unit) :
@@ -1154,6 +1297,7 @@ theorem UnderChargeSmashHopf.convMul_smash_gen
       (fun s ↦ ψ (smash R 1 (UnderPruningHopf.gen s))) t := by
   rw [TreeSeries.underMul_apply]; exact smash_convMul_gen_aux UnderPruningHopf.gen underDecomp
     (fun φ ψ t ↦ UnderPruningHopf.convMul_gen φ ψ t) UnderPruningHopf.coactTwist_gen φ ψ t
+
 /-- Left-factor character convolution evaluation in `OverChargeSmashHopf R`. -/
 theorem OverChargeSmashHopf.convMul_smash_var
     (φ ψ : WithConv (OverChargeSmashHopf R →ₐ[R] A)) (t : BinaryTree Unit) :
@@ -1162,6 +1306,7 @@ theorem OverChargeSmashHopf.convMul_smash_var
         (TreeSeries.alphaSeriesOf fun s ↦ ψ (smash R (ChargeRenormHopf.var s) 1)) t := by
   simpa [ChargeRenormHopf.convMul_var] using AlgHom.congr_fun
     (SmashCoproduct.convMul_comp_includeLeftAlgHom φ ψ) (ChargeRenormHopf.var t)
+
 /-- Semidirect character convolution on pruning generators in `OverChargeSmashHopf R`. -/
 theorem OverChargeSmashHopf.convMul_smash_gen
     (φ ψ : WithConv (OverChargeSmashHopf R →ₐ[R] A)) (t : BinaryTree Unit) :
@@ -1183,6 +1328,7 @@ theorem UnderChargeSmashHopf.convMul_smash_gen_alphaMap
         (TreeSeries.alphaMap fun s ↦ ψ (smash R (ChargeRenormHopf.var s) 1)).val)
       (fun s ↦ ψ (smash R 1 (UnderPruningHopf.gen s))) t := by
   rw [UnderChargeSmashHopf.convMul_smash_gen, TreeSeries.alphaSeriesOf_eq_alphaMap]
+
 /-- Ring-level semidirect character convolution in `OverChargeSmashHopf R` via `alphaMap`. -/
 theorem OverChargeSmashHopf.convMul_smash_gen_alphaMap
     (φ ψ : WithConv (OverChargeSmashHopf R →ₐ[R] A)) (t : BinaryTree Unit) :

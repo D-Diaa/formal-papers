@@ -67,8 +67,10 @@ open _root_.Setoid
 
 /-- Restriction `restrict R s` of an equivalence relation `R : Setoid X` to `s : Set X`. -/
 @[expose] def restrict {X : Type*} (R : Setoid X) (s : Set X) : Setoid s := R.comap Subtype.val
+
 lemma restrict_def {X : Type*} (R : Setoid X) (s : Set X) :
     restrict R s = R.comap Subtype.val := rfl
+
 @[simp, grind =] lemma restrict_rel {X : Type*} {R : Setoid X} {s : Set X} {a b : s} :
     restrict R s a b ↔ R a.1 b.1 := Iff.rfl
 
@@ -100,28 +102,38 @@ variable {X : Type u} [MeasurableSpace X] {R : Setoid X}
 attribute [simp, grind =] BorelBundle.proj_act
 @[simp, grind =] lemma act_self (Y : BorelBundle.{u, v} R) (v : Y.Carrier)
     (h : R (Y.proj v) (Y.proj v)) : Y.act v h = v := Y.act_refl v
+
 lemma act_eq_self_of_proj_eq (Y : BorelBundle.{u, v} R) {x : X} (v : Y.Carrier)
     (h : R x (Y.proj v)) (hp : Y.proj v = x) : Y.act v h = v := by subst hp; exact Y.act_self v h
+
 @[simp, grind =] lemma act_act (Y : BorelBundle.{u, v} R) {x y : X} (v : Y.Carrier)
     (hyv : R y (Y.proj v)) (hxy : R x (Y.proj (Y.act v hyv))) :
     Y.act (Y.act v hyv) hxy = Y.act v (R.trans (by rwa [Y.proj_act] at hxy : R x y) hyv) :=
   Y.act_trans v (by rwa [Y.proj_act] at hxy : R x y) hyv
+
 lemma act_congr {Y : BorelBundle.{u, v} R} {x₁ x₂ : X} {v₁ v₂ : Y.Carrier}
     (hx : x₁ = x₂) (hv : v₁ = v₂) (h₁ : R x₁ (Y.proj v₁)) (h₂ : R x₂ (Y.proj v₂)) :
     Y.act v₁ h₁ = Y.act v₂ h₂ := by subst hx hv; rfl
+
 lemma measurable_act_comp (Y : BorelBundle.{u, v} R) {Z : Type*} [MeasurableSpace Z]
     {f : Z → X} {g : Z → Y.Carrier} (hf : Measurable f) (hg : Measurable g)
     (hfg : ∀ z : Z, R (f z) (Y.proj (g z))) : Measurable (fun z : Z ↦ Y.act (g z) (hfg z)) :=
   Y.measurable_act.comp (Measurable.subtype_mk (hf.prodMk hg) (h := hfg))
+
 /-- Set-theoretic fiber `Y.fiber x = Y.proj ⁻¹' {x}` of `Y` over `x : X`. -/
 @[expose] def fiber (Y : BorelBundle.{u, v} R) (x : X) : Set Y.Carrier := Y.proj ⁻¹' {x}
+
 lemma fiber_def (Y : BorelBundle.{u, v} R) (x : X) : Y.fiber x = Y.proj ⁻¹' {x} := rfl
+
 @[simp, grind =] lemma mem_fiber_iff {Y : BorelBundle.{u, v} R} {x : X} {v : Y.Carrier} :
     v ∈ Y.fiber x ↔ Y.proj v = x := Iff.rfl
+
 lemma measurableSet_fiber [MeasurableSingletonClass X] (Y : BorelBundle.{u, v} R) (x : X) :
     MeasurableSet (Y.fiber x) := Y.measurable_proj (measurableSet_singleton x)
+
 /-- Subtype carrier `Y.Fiber x = {v : Y.Carrier // Y.proj v = x}` of the fiber of `Y` over `x`. -/
 abbrev Fiber (Y : BorelBundle.{u, v} R) (x : X) : Type v := {v : Y.Carrier // Y.proj v = x}
+
 /-- Fiber transport bijection `Y.Fiber y ≃ Y.Fiber x` induced by `(x, y) ∈ R`. -/
 @[expose] def fiberEquiv (Y : BorelBundle.{u, v} R) {x y : X} (hxy : R x y) :
     Y.Fiber y ≃ Y.Fiber x where
@@ -132,19 +144,26 @@ abbrev Fiber (Y : BorelBundle.{u, v} R) (x : X) : Type v := {v : Y.Carrier // Y.
     apply Subtype.ext; dsimp only; rw [Y.act_act]; exact Y.act_eq_self_of_proj_eq _ _ v.2
   right_inv u := by
     apply Subtype.ext; dsimp only; rw [Y.act_act]; exact Y.act_eq_self_of_proj_eq _ _ u.2
+
 @[simp, grind =] lemma fiberEquiv_apply (Y : BorelBundle.{u, v} R) {x y : X} (hxy : R x y)
     (v : Y.Fiber y) : Y.fiberEquiv hxy v =
       ⟨Y.act v.1 (by rw [v.2]; exact hxy : R x (Y.proj v.1)), Y.proj_act _ _⟩ := rfl
+
 @[simp, grind =] lemma fiberEquiv_symm_apply (Y : BorelBundle.{u, v} R) {x y : X} (hxy : R x y)
     (u : Y.Fiber x) : (Y.fiberEquiv hxy).symm u =
       ⟨Y.act u.1 (by rw [u.2]; exact R.symm hxy : R y (Y.proj u.1)), Y.proj_act _ _⟩ := rfl
+
 lemma fiberEquiv_symm (Y : BorelBundle.{u, v} R) {x y : X} (hxy : R x y) :
     (Y.fiberEquiv hxy).symm = Y.fiberEquiv (R.symm hxy) := rfl
+
 /-- Countable-fiber predicate (`Y.IsCountable`) on a Borel `R`-bundle. -/
 @[expose] def IsCountable (Y : BorelBundle.{u, v} R) : Prop := ∀ x : X, (Y.fiber x).Countable
+
 lemma isCountable_def (Y : BorelBundle.{u, v} R) : Y.IsCountable = ∀ x, (Y.fiber x).Countable := rfl
+
 @[grind =] lemma isCountable_iff {Y : BorelBundle.{u, v} R} :
     Y.IsCountable ↔ ∀ x : X, (Y.fiber x).Countable := Iff.rfl
+
 lemma IsCountable.countable_fiber {Y : BorelBundle.{u, v} R} (hY : Y.IsCountable) (x : X) :
     Countable (Y.Fiber x) := (hY x).to_subtype
 end BorelBundle
@@ -165,36 +184,48 @@ namespace BorelBundleHom
 variable {X : Type u} [MeasurableSpace X] {R : Setoid X}
   {Y : BorelBundle.{u, v} R} {Z : BorelBundle.{u, w} R}
 instance instCoeFun : CoeFun (BorelBundleHom Y Z) (fun _ ↦ Y.Carrier → Z.Carrier) := ⟨toFun⟩
+
 @[simp] lemma mk_apply (f : Y.Carrier → Z.Carrier) (hp : ∀ v, Z.proj (f v) = Y.proj v)
     (hm : Measurable f) (ha : ∀ {x} (v : Y.Carrier) (h : R x (Y.proj v)),
       f (Y.act v h) = Z.act (f v) (by rw [hp]; exact h : R x (Z.proj (f v)))) (v : Y.Carrier) :
     (⟨f, hp, hm, ha⟩ : BorelBundleHom Y Z) v = f v := rfl
+
 lemma toFun_injective : Injective (BorelBundleHom.toFun : BorelBundleHom Y Z → _)
   | ⟨_, _, _, _⟩, ⟨_, _, _, _⟩, rfl => rfl
+
 @[ext] lemma ext {Φ Ψ : BorelBundleHom Y Z} (h : ∀ v : Y.Carrier, Φ v = Ψ v) : Φ = Ψ :=
   toFun_injective (funext h)
+
 @[simp, grind =] lemma proj_apply (Φ : BorelBundleHom Y Z) (v : Y.Carrier) :
     Z.proj (Φ v) = Y.proj v := Φ.proj_toFun v
+
 lemma measurable (Φ : BorelBundleHom Y Z) : Measurable Φ := Φ.measurable_toFun
+
 @[simp, grind =] lemma map_act_apply (Φ : BorelBundleHom Y Z) {x : X} (v : Y.Carrier)
     (h : R x (Y.proj v)) : Φ (Y.act v h) =
       Z.act (Φ v) (by rw [Φ.proj_apply]; exact h : R x (Z.proj (Φ v))) := Φ.map_act v h
+
 /-- Induced map `Y.Fiber x → Z.Fiber x` on individual fibers over `x : X`. -/
 @[expose] def fiberMap (Φ : BorelBundleHom Y Z) (x : X) (v : Y.Fiber x) : Z.Fiber x :=
   ⟨Φ v.1, by exact (Φ.proj_apply v.1).trans v.2⟩
+
 @[simp, grind =] lemma fiberMap_apply (Φ : BorelBundleHom Y Z) (x : X) (v : Y.Fiber x) :
     Φ.fiberMap x v = ⟨Φ v.1, (Φ.proj_apply v.1).trans v.2⟩ := rfl
+
 /-- Identity `R`-equivariant Borel bundle morphism on `Y`. -/
 @[expose] protected def id (Y : BorelBundle.{u, v} R) : BorelBundleHom Y Y :=
   ⟨_root_.id, by intro _; rfl, by exact measurable_id, by intro _ _ _; rfl⟩
+
 @[simp, grind =] lemma id_apply (Y : BorelBundle.{u, v} R) (v : Y.Carrier) :
     BorelBundleHom.id Y v = v := rfl
+
 /-- Composition of `R`-equivariant Borel bundle morphisms. -/
 @[expose] protected def comp {U : BorelBundle R} (Ψ : BorelBundleHom Z U)
     (Φ : BorelBundleHom Y Z) : BorelBundleHom Y U :=
   ⟨fun v ↦ Ψ (Φ v), by intro v; rw [Ψ.proj_apply, Φ.proj_apply],
     by exact Ψ.measurable.comp Φ.measurable,
     by intro x v h; rw [Φ.map_act_apply, Ψ.map_act_apply]⟩
+
 @[simp, grind =] lemma comp_apply {U : BorelBundle R} (Ψ : BorelBundleHom Z U)
     (Φ : BorelBundleHom Y Z) (v : Y.Carrier) : Ψ.comp Φ v = Ψ (Φ v) := rfl
 end BorelBundleHom
@@ -213,26 +244,35 @@ variable {X : Type u} [MeasurableSpace X] {R : Setoid X}
   {Y : BorelBundle.{u, v} R} {Z : BorelBundle.{u, w} R}
 instance instCoeFun : CoeFun (BorelBundleEquiv Y Z) (fun _ ↦ Y.Carrier → Z.Carrier) :=
   ⟨fun e ↦ e.toMeasurableEquiv⟩
+
 lemma toMeasurableEquiv_injective :
     Injective (BorelBundleEquiv.toMeasurableEquiv : BorelBundleEquiv Y Z → _)
   | ⟨_, _, _⟩, ⟨_, _, _⟩, rfl => rfl
+
 @[ext] lemma ext {e₁ e₂ : BorelBundleEquiv Y Z} (h : ∀ v : Y.Carrier, e₁ v = e₂ v) : e₁ = e₂ :=
   toMeasurableEquiv_injective (MeasurableEquiv.ext (funext h))
+
 @[simp, grind =] lemma proj_apply (e : BorelBundleEquiv Y Z) (v : Y.Carrier) :
     Z.proj (e v) = Y.proj v := e.proj_toFun v
+
 @[simp, grind =] lemma map_act_apply (e : BorelBundleEquiv Y Z) {x : X} (v : Y.Carrier)
     (h : R x (Y.proj v)) : e (Y.act v h) =
       Z.act (e v) (by rw [e.proj_apply]; exact h : R x (Z.proj (e v))) := e.map_act v h
+
 /-- Underlying `BorelBundleHom Y Z` of a `BorelBundleEquiv Y Z`. -/
 @[expose] def toHom (e : BorelBundleEquiv Y Z) : BorelBundleHom Y Z :=
   ⟨e, by exact e.proj_toFun, by exact e.toMeasurableEquiv.measurable, by exact e.map_act⟩
+
 @[simp, grind =] lemma toHom_apply (e : BorelBundleEquiv Y Z) (v : Y.Carrier) :
     e.toHom v = e v := rfl
+
 /-- Identity `BorelBundleEquiv` on `Y`. -/
 @[expose] protected def refl (Y : BorelBundle.{u, v} R) : BorelBundleEquiv Y Y :=
   ⟨MeasurableEquiv.refl Y.Carrier, by intro _; rfl, by intro _ _ _; rfl⟩
+
 @[simp, grind =] lemma refl_apply (Y : BorelBundle.{u, v} R) (v : Y.Carrier) :
     BorelBundleEquiv.refl Y v = v := rfl
+
 /-- Inverse `BorelBundleEquiv Z Y` of `e : BorelBundleEquiv Y Z`. -/
 @[expose, symm] protected def symm (e : BorelBundleEquiv Y Z) : BorelBundleEquiv Z Y where
   toMeasurableEquiv := e.toMeasurableEquiv.symm
@@ -248,19 +288,25 @@ lemma toMeasurableEquiv_injective :
       (by rw [hproj]; exact h : R x (Y.proj (e.toMeasurableEquiv.symm w)))
     rw [e.toMeasurableEquiv.apply_symm_apply]
     exact (hw_act.trans (Z.act_congr rfl (e.toMeasurableEquiv.apply_symm_apply w) _ h)).symm
+
 @[simp] lemma coe_toMeasurableEquiv_symm (e : BorelBundleEquiv Y Z) :
     (e.toMeasurableEquiv.symm : Z.Carrier → Y.Carrier) = e.symm := rfl
+
 @[simp, grind =] lemma symm_symm (e : BorelBundleEquiv Y Z) : e.symm.symm = e := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma symm_apply_apply (e : BorelBundleEquiv Y Z) (v : Y.Carrier) :
     e.symm (e v) = v := e.toMeasurableEquiv.symm_apply_apply v
+
 @[simp, grind =] lemma apply_symm_apply (e : BorelBundleEquiv Y Z) (w : Z.Carrier) :
     e (e.symm w) = w := e.toMeasurableEquiv.apply_symm_apply w
+
 /-- Composition of `R`-equivariant Borel bundle equivalences. -/
 @[expose, trans] protected def trans {U : BorelBundle R} (e₁ : BorelBundleEquiv Y Z)
     (e₂ : BorelBundleEquiv Z U) : BorelBundleEquiv Y U :=
   ⟨e₁.toMeasurableEquiv.trans e₂.toMeasurableEquiv, by intro v; simp, by
     intro x v h; change e₂ (e₁ (Y.act v h)) = U.act (e₂ (e₁ v)) _
     rw [e₁.map_act_apply, e₂.map_act_apply]⟩
+
 @[simp, grind =] lemma trans_apply {U : BorelBundle R} (e₁ : BorelBundleEquiv Y Z)
     (e₂ : BorelBundleEquiv Z U) (v : Y.Carrier) : e₁.trans e₂ v = e₂ (e₁ v) := rfl
 end BorelBundleEquiv
@@ -272,34 +318,45 @@ variable {X : Type u} [MeasurableSpace X] {R : Setoid X}
 /-- `R`-invariance predicate (`Y.IsInvariant B`) on subsets of `Y.Carrier`. -/
 @[expose] def IsInvariant (Y : BorelBundle.{u, v} R) (B : Set Y.Carrier) : Prop :=
   ∀ {x : X} (v : Y.Carrier) (h : R x (Y.proj v)), v ∈ B → Y.act v h ∈ B
+
 lemma isInvariant_def (Y : BorelBundle.{u, v} R) (B : Set Y.Carrier) :
     Y.IsInvariant B = ∀ {x : X} (v : Y.Carrier) (h : R x (Y.proj v)), v ∈ B → Y.act v h ∈ B := rfl
+
 @[grind =] lemma isInvariant_iff {Y : BorelBundle.{u, v} R} {B : Set Y.Carrier} :
     Y.IsInvariant B ↔ ∀ {x : X} (v : Y.Carrier) (h : R x (Y.proj v)), v ∈ B → Y.act v h ∈ B :=
   Iff.rfl
+
 lemma isInvariant_empty (Y : BorelBundle.{u, v} R) : Y.IsInvariant ∅ := fun _ _ hv ↦ hv
+
 lemma isInvariant_univ (Y : BorelBundle.{u, v} R) : Y.IsInvariant Set.univ :=
   fun _ _ _ ↦ trivial
+
 lemma IsInvariant.compl {Y : BorelBundle.{u, v} R} {B : Set Y.Carrier} (hB : Y.IsInvariant B) :
     Y.IsInvariant Bᶜ := by
   intro x v h hv hact; apply hv
   have hsymm : R (Y.proj v) (Y.proj (Y.act v h)) := by rw [Y.proj_act]; exact R.symm h
   have hback : Y.act (Y.act v h) hsymm ∈ B := hB (Y.act v h) hsymm hact
   rwa [Y.act_act, Y.act_self] at hback
+
 lemma IsInvariant.inter {Y : BorelBundle.{u, v} R} {A B : Set Y.Carrier}
     (hA : Y.IsInvariant A) (hB : Y.IsInvariant B) : Y.IsInvariant (A ∩ B) :=
   fun v h hv ↦ ⟨hA v h hv.1, hB v h hv.2⟩
+
 lemma IsInvariant.union {Y : BorelBundle.{u, v} R} {A B : Set Y.Carrier}
     (hA : Y.IsInvariant A) (hB : Y.IsInvariant B) : Y.IsInvariant (A ∪ B) :=
   fun v h hv ↦ hv.elim (fun ha ↦ Or.inl (hA v h ha)) (fun hb ↦ Or.inr (hB v h hb))
+
 lemma IsInvariant.sdiff {Y : BorelBundle.{u, v} R} {A B : Set Y.Carrier}
     (hA : Y.IsInvariant A) (hB : Y.IsInvariant B) : Y.IsInvariant (A \ B) := hA.inter hB.compl
+
 lemma IsInvariant.iUnion {Y : BorelBundle.{u, v} R} {ι : Sort*} {B : ι → Set Y.Carrier}
     (hB : ∀ i, Y.IsInvariant (B i)) : Y.IsInvariant (⋃ i, B i) :=
   fun v h hv ↦ let ⟨i, hi⟩ := Set.mem_iUnion.mp hv; Set.mem_iUnion.mpr ⟨i, hB i v h hi⟩
+
 lemma IsInvariant.iInter {Y : BorelBundle.{u, v} R} {ι : Sort*} {B : ι → Set Y.Carrier}
     (hB : ∀ i, Y.IsInvariant (B i)) : Y.IsInvariant (⋂ i, B i) :=
   fun v h hv ↦ Set.mem_iInter.mpr fun i ↦ hB i v h (Set.mem_iInter.mp hv i)
+
 /-- The **orbit equivalence relation** `Y.orbitSetoid` on `Y.Carrier`. -/
 @[expose] def orbitSetoid (Y : BorelBundle.{u, v} R) : Setoid Y.Carrier where
   r u v := ∃ h : R (Y.proj u) (Y.proj v), Y.act v h = u
@@ -313,14 +370,18 @@ lemma IsInvariant.iInter {Y : BorelBundle.{u, v} R} {ι : Sort*} {B : ι → Set
         rintro u v w ⟨h₁, hu⟩ ⟨h₂, hv⟩; refine ⟨R.trans h₁ h₂, ?_⟩
         have h₁' : R (Y.proj u) (Y.proj (Y.act w h₂)) := by rw [Y.proj_act]; exact h₁
         exact (Y.act_act w h₂ h₁').symm.trans ((Y.act_congr rfl hv h₁' h₁).trans hu) }
+
 @[grind =] lemma orbitSetoid_rel {Y : BorelBundle.{u, v} R} {u v : Y.Carrier} :
     Y.orbitSetoid u v ↔ ∃ h : R (Y.proj u) (Y.proj v), Y.act v h = u := Iff.rfl
+
 lemma orbitSetoid_act (Y : BorelBundle.{u, v} R) {x : X} (v : Y.Carrier) (h : R x (Y.proj v)) :
     Y.orbitSetoid (Y.act v h) v := by
   have h' : R (Y.proj (Y.act v h)) (Y.proj v) := by rw [Y.proj_act]; exact h
   exact ⟨h', Y.act_congr (Y.proj_act v h) rfl h' h⟩
+
 lemma rel_proj_of_orbitSetoid {Y : BorelBundle.{u, v} R} {u v : Y.Carrier}
     (h : Y.orbitSetoid u v) : R (Y.proj u) (Y.proj v) := h.choose
+
 lemma isInvariant_iff_isInvariantSet_orbitSetoid {Y : BorelBundle.{u, v} R}
     {B : Set Y.Carrier} : Y.IsInvariant B ↔ Y.orbitSetoid.IsInvariantSet B := by
   refine ⟨fun hB u v huv hu ↦ ?_,
@@ -330,29 +391,37 @@ lemma isInvariant_iff_isInvariantSet_orbitSetoid {Y : BorelBundle.{u, v} R}
 /-- Borel fundamental domain predicate (`Y.IsFundamentalDomain D`) for `Y.orbitSetoid`. -/
 @[expose] def IsFundamentalDomain (Y : BorelBundle.{u, v} R) (D : Set Y.Carrier) : Prop :=
   MeasurableSet D ∧ ∀ v : Y.Carrier, ∃! d : Y.Carrier, d ∈ D ∧ Y.orbitSetoid v d
+
 lemma isFundamentalDomain_def (Y : BorelBundle.{u, v} R) (D : Set Y.Carrier) :
     Y.IsFundamentalDomain D =
       (MeasurableSet D ∧ ∀ v : Y.Carrier, ∃! d : Y.Carrier, d ∈ D ∧ Y.orbitSetoid v d) := rfl
+
 @[grind =] lemma isFundamentalDomain_iff {Y : BorelBundle.{u, v} R} {D : Set Y.Carrier} :
     Y.IsFundamentalDomain D ↔
       MeasurableSet D ∧ ∀ v : Y.Carrier, ∃! d : Y.Carrier, d ∈ D ∧ Y.orbitSetoid v d := Iff.rfl
+
 /-- Existence of a Borel fundamental domain (`Y.HasFundamentalDomain`). -/
 @[expose] def HasFundamentalDomain (Y : BorelBundle.{u, v} R) : Prop := ∃ D, Y.IsFundamentalDomain D
+
 lemma hasFundamentalDomain_def (Y : BorelBundle.{u, v} R) :
     Y.HasFundamentalDomain = ∃ D, Y.IsFundamentalDomain D := rfl
+
 @[grind =] lemma hasFundamentalDomain_iff {Y : BorelBundle.{u, v} R} :
     Y.HasFundamentalDomain ↔ ∃ D, Y.IsFundamentalDomain D := Iff.rfl
+
 /-- **Quasi-periodicity** (`Y.IsQuasiPeriodic`): `Y.Carrier` is covered by countably many
 measurable `R`-invariant pieces `W n` admitting measurable `Y.orbitSetoid`-transversals `D n`. -/
 @[expose] def IsQuasiPeriodic (Y : BorelBundle.{u, v} R) : Prop :=
   ∃ (W D : ℕ → Set Y.Carrier), (∀ n, MeasurableSet (W n) ∧ Y.IsInvariant (W n)) ∧
     (⋃ n, W n) = Set.univ ∧ ∀ n, MeasurableSet (D n) ∧ D n ⊆ W n ∧
       ∀ v ∈ W n, ∃! d : Y.Carrier, d ∈ D n ∧ Y.orbitSetoid v d
+
 lemma isQuasiPeriodic_def (Y : BorelBundle.{u, v} R) :
     Y.IsQuasiPeriodic = ∃ (W D : ℕ → Set Y.Carrier),
       (∀ n, MeasurableSet (W n) ∧ Y.IsInvariant (W n)) ∧ (⋃ n, W n) = Set.univ ∧
       ∀ n, MeasurableSet (D n) ∧ D n ⊆ W n ∧
         ∀ v ∈ W n, ∃! d : Y.Carrier, d ∈ D n ∧ Y.orbitSetoid v d := rfl
+
 @[grind =] lemma isQuasiPeriodic_iff {Y : BorelBundle.{u, v} R} :
     Y.IsQuasiPeriodic ↔ ∃ (W D : ℕ → Set Y.Carrier),
       (∀ n, MeasurableSet (W n) ∧ Y.IsInvariant (W n)) ∧ (⋃ n, W n) = Set.univ ∧
@@ -405,6 +474,7 @@ theorem isQuasiPeriodic_iff_hasFundamentalDomain (Y : BorelBundle.{u, v} R) :
       (measurable_subtype_coe.comp (measurable_fst.comp measurable_subtype_coe))
       (measurable_subtype_coe.comp (measurable_snd.comp measurable_subtype_coe))
       (fun p ↦ p.2)).subtype_mk }
+
 /-- Restricting a quasi-periodic bundle to a measurable `R`-invariant set preserves it. -/
 theorem isQuasiPeriodic_restrictBase (Y : BorelBundle.{u, v} R) {s : Set X}
     (hs : MeasurableSet s) (hsinv : R.IsInvariantSet s) (hY : Y.IsQuasiPeriodic) :
@@ -435,6 +505,7 @@ theorem isBorel_orbitSetoid (Y : BorelBundle.{u, v} R) (hR : R.IsBorel) :
     exact ⟨fun ⟨h, hact⟩ ↦ ⟨(u, v), h, hact, rfl⟩,
       fun ⟨⟨_, _⟩, h, hact, huv⟩ ↦ by cases huv; exact ⟨h, hact⟩⟩
   rw [isBorel_iff, heq]; exact (MeasurableEmbedding.subtype_coe hU).measurableSet_image.mpr hE
+
 /-- Whenever `R` is countable Borel, `Y.orbitSetoid` is countable Borel. -/
 theorem isCountableBorel_orbitSetoid (Y : BorelBundle.{u, v} R) (hR : R.IsCountableBorel) :
     Y.orbitSetoid.IsCountableBorel := by
@@ -446,6 +517,7 @@ theorem isCountableBorel_orbitSetoid (Y : BorelBundle.{u, v} R) (hR : R.IsCounta
     obtain ⟨h₁, hu₁⟩ := Y.orbitSetoid.symm u₁.2; obtain ⟨h₂, hu₂⟩ := Y.orbitSetoid.symm u₂.2
     exact Subtype.ext (hu₁.symm.trans ((Y.act_congr (congrArg Subtype.val h) rfl h₁ h₂).trans hu₂))
   exact Set.countable_coe_iff.mp hφ_inj.countable
+
 /-- Lusin–Novikov measurable selector `q : Y.Carrier → D` for a Borel fundamental domain `D`. -/
 theorem IsFundamentalDomain.exists_measurable_selector {Y : BorelBundle.{u, v} R}
     (hR : R.IsBorel) {D : Set Y.Carrier} (hD : Y.IsFundamentalDomain D) [Nonempty Y.Carrier] :
@@ -473,6 +545,7 @@ theorem IsFundamentalDomain.exists_measurable_selector {Y : BorelBundle.{u, v} R
       ⟨(hq₀_mem v).1, Y.orbitSetoid.trans huv (hq₀_mem v).2⟩), fun hquv ↦ ?_⟩⟩
   have hq_eq : q₀ u = q₀ v := congrArg Subtype.val hquv
   exact Y.orbitSetoid.trans (hq₀_mem u).2 (hq_eq ▸ Y.orbitSetoid.symm (hq₀_mem v).2)
+
 /-- Smoothness of `Y.orbitSetoid` iff countably many measurable `R`-invariant sets separate it. -/
 theorem isSmooth_orbitSetoid_iff_exists_separating (Y : BorelBundle.{u, v} R) :
     Y.orbitSetoid.IsSmooth ↔
@@ -495,6 +568,7 @@ theorem isSmooth_orbitSetoid_iff_exists_separating (Y : BorelBundle.{u, v} R) :
         (by split_ifs; exacts [(hB n).1.compl, MeasurableSet.empty])
     exact ⟨f, hf_meas, fun u v ↦ (hsep u v).trans
       ((forall_congr' fun n ↦ by simp [f]).trans funext_iff.symm)⟩
+
 /-- Over a countable Borel `R`, `Y.orbitSetoid` is smooth iff `Y` has a Borel fundamental domain. -/
 theorem isSmooth_orbitSetoid_iff_hasFundamentalDomain (Y : BorelBundle.{u, v} R)
     (hR : R.IsCountableBorel) : Y.orbitSetoid.IsSmooth ↔ Y.HasFundamentalDomain := by
@@ -537,11 +611,13 @@ theorem isSmooth_orbitSetoid_iff_hasFundamentalDomain (Y : BorelBundle.{u, v} R)
   · have hemp : IsEmpty Y.Carrier := not_nonempty_iff.mp hne
     exact ⟨fun _ ↦ ⟨∅, MeasurableSet.empty, fun v ↦ hemp.elim v⟩, fun _ ↦
       isSmooth_iff.mpr ⟨fun v ↦ hemp.elim v, measurable_of_countable _, fun v ↦ hemp.elim v⟩⟩
+
 /-- Over a countable Borel `R`, `Y.orbitSetoid` is smooth iff `Y` is quasi-periodic. -/
 theorem isSmooth_orbitSetoid_iff_isQuasiPeriodic (Y : BorelBundle.{u, v} R)
     (hR : R.IsCountableBorel) : Y.orbitSetoid.IsSmooth ↔ Y.IsQuasiPeriodic :=
   (Y.isSmooth_orbitSetoid_iff_hasFundamentalDomain hR).trans
     Y.isQuasiPeriodic_iff_hasFundamentalDomain.symm
+
 /-- Over a countable Borel `R`, `Y` is quasi-periodic iff invariant Borel sets separate orbits. -/
 theorem isQuasiPeriodic_iff_exists_separating (Y : BorelBundle.{u, v} R)
     (hR : R.IsCountableBorel) : Y.IsQuasiPeriodic ↔
@@ -577,8 +653,10 @@ theorem isFundamentalDomain_preimage (Φ : BorelBundleHom W Y) {D : Set Y.Carrie
   have hΦw₁_eq : Φ w₁ = d := hd_uniq (Φ w₁) ⟨hΦw₁_D, hΦw₁_orb⟩
   exact hw₁_eq.symm.trans
     (W.act_congr ((Φ.proj_apply w₁).symm.trans (congrArg Y.proj hΦw₁_eq)) rfl h₁ hw)
+
 theorem hasFundamentalDomain (Φ : BorelBundleHom W Y) (hY : Y.HasFundamentalDomain) :
     W.HasFundamentalDomain := let ⟨D, hD⟩ := hY; ⟨Φ ⁻¹' D, Φ.isFundamentalDomain_preimage hD⟩
+
 /-- Pullback permanence: `Φ : W → Y` pulls quasi-periodicity back from `Y` to `W`. -/
 theorem isQuasiPeriodic (Φ : BorelBundleHom W Y) (hY : Y.IsQuasiPeriodic) : W.IsQuasiPeriodic :=
   W.isQuasiPeriodic_iff_hasFundamentalDomain.mpr
@@ -600,26 +678,33 @@ variable {X : Type u} [MeasurableSpace X] {R : Setoid X}
     measurable_act := by exact (Y.measurable_act_comp (measurable_fst.comp measurable_subtype_coe)
       (measurable_subtype_coe.comp (measurable_snd.comp measurable_subtype_coe))
       (fun p ↦ p.2)).subtype_mk }
+
 /-- Canonical `R`-equivariant inclusion morphism `Y.subbundle hB hinv → Y`. -/
 @[expose] def subbundleIncl (Y : BorelBundle.{u, v} R) {B : Set Y.Carrier}
     (hB : MeasurableSet B) (hinv : Y.IsInvariant B) : BorelBundleHom (Y.subbundle hB hinv) Y :=
   ⟨Subtype.val, by intro _; rfl, by exact measurable_subtype_coe, by intro _ _ _; rfl⟩
+
 @[simp, grind =] lemma subbundleIncl_apply (Y : BorelBundle.{u, v} R) {B : Set Y.Carrier}
     (hB : MeasurableSet B) (hinv : Y.IsInvariant B) (v : (Y.subbundle hB hinv).Carrier) :
     Y.subbundleIncl hB hinv v = v.1 := rfl
+
 theorem isQuasiPeriodic_subbundle (Y : BorelBundle.{u, v} R) {B : Set Y.Carrier}
     (hB : MeasurableSet B) (hinv : Y.IsInvariant B) (hY : Y.IsQuasiPeriodic) :
     (Y.subbundle hB hinv).IsQuasiPeriodic := (Y.subbundleIncl hB hinv).isQuasiPeriodic hY
+
 private lemma measurable_sigmaMk' {ι : Type*} {A : ι → Type*} [∀ i, MeasurableSpace (A i)]
     (i : ι) : Measurable (Sigma.mk i : A i → Σ j, A j) := Measurable.of_le_map (iInf_le _ i)
+
 private lemma measurable_fun_sigma' {ι Z : Type*} {A : ι → Type*}
     [∀ i, MeasurableSpace (A i)] [MeasurableSpace Z] {f : (Σ i, A i) → Z}
     (hf : ∀ i : ι, Measurable fun a : A i ↦ f ⟨i, a⟩) : Measurable f :=
   Measurable.of_comap_le (le_iInf fun i ↦ MeasurableSpace.comap_le_iff_le_map.2 (hf i))
+
 private lemma measurableSet_sigma_fst_eq {ι : Type*} {A : ι → Type*}
     [∀ i, MeasurableSpace (A i)] (i : ι) : MeasurableSet {p : Σ j, A j | p.1 = i} :=
   MeasurableSpace.measurableSet_iInf.2 fun j ↦ by
     change MeasurableSet {_a : A j | j = i}; by_cases hji : j = i <;> simp [hji]
+
 /-- Countable disjoint union `BorelBundle.sigma Y` of a countable family
 `Y : ι → BorelBundle R`. -/
 def sigma {ι : Type w} [Countable ι] (Y : ι → BorelBundle.{u, v} R) :
@@ -677,6 +762,7 @@ def sigma {ι : Type w} [Countable ι] (Y : ι → BorelBundle.{u, v} R) :
         ext q; simp only [Set.mem_preimage, Set.mem_image, Set.mem_empty_iff_false, iff_false]
         rintro ⟨w, _, _⟩; exact hemp.elim w
       rw [heq_emp]; exact MeasurableSet.empty
+
 /-- Countable disjoint union of quasi-periodic Borel `R`-bundles is quasi-periodic. -/
 theorem isQuasiPeriodic_sigma {ι : Type w} [Countable ι] {Y : ι → BorelBundle.{u, v} R}
     (hY : ∀ i : ι, (Y i).IsQuasiPeriodic) : (sigma Y).IsQuasiPeriodic := by
@@ -689,6 +775,7 @@ theorem isQuasiPeriodic_sigma {ι : Type w} [Countable ι] {Y : ι → BorelBund
   refine ⟨⟨i, d₀⟩, ⟨hd₀D, h, congrArg (Sigma.mk i) hact⟩, fun ⟨j, d'⟩ ⟨hd'D, h', hact'⟩ ↦ ?_⟩
   obtain rfl : j = i := congrArg Sigma.fst hact'
   exact congrArg (Sigma.mk j) (hd₀_uniq d' ⟨hd'D, h', eq_of_heq (Sigma.ext_iff.mp hact').2⟩)
+
 /-- Countable invariant cover criterion for quasi-periodicity. -/
 theorem isQuasiPeriodic_of_iUnion_subbundle (Y : BorelBundle.{u, v} R) {ι : Type*} [Countable ι]
     {B : ι → Set Y.Carrier} (hB : ∀ i, MeasurableSet (B i)) (hinv : ∀ i, Y.IsInvariant (B i))
@@ -714,6 +801,7 @@ theorem isQuasiPeriodic_of_iUnion_subbundle (Y : BorelBundle.{u, v} R) {ι : Typ
       let ⟨i, _⟩ := Set.mem_iUnion.mp (hcov ▸ Set.mem_univ v); hemp_ι.elim i⟩
     exact Y.isQuasiPeriodic_iff_hasFundamentalDomain.mpr
       ⟨∅, MeasurableSet.empty, fun v ↦ hemp_Y.elim v⟩
+
 /-- Fibered product `Y.fiberProd Z` of two Borel `R`-bundles over a standard Borel space `X`. -/
 @[expose] def fiberProd [StandardBorelSpace X] (Y : BorelBundle.{u, v} R)
     (Z : BorelBundle.{u, w} R) : BorelBundle.{u, max v w} R :=
@@ -741,23 +829,29 @@ theorem isQuasiPeriodic_of_iUnion_subbundle (Y : BorelBundle.{u, v} R) {ι : Typ
         (measurable_snd.comp (measurable_subtype_coe.comp
           (measurable_snd.comp measurable_subtype_coe)))
         (fun p ↦ by have hp : R p.1.1 _ := p.2; rwa [p.1.2.2] at hp))).subtype_mk }
+
 /-- First canonical projection `Y.fiberProd Z → Y` as an `R`-equivariant Borel bundle morphism. -/
 @[expose] def fstHom [StandardBorelSpace X] (Y : BorelBundle.{u, v} R)
     (Z : BorelBundle.{u, w} R) : BorelBundleHom (Y.fiberProd Z) Y :=
   ⟨fun p ↦ p.1.1, by intro _; rfl, by exact measurable_fst.comp measurable_subtype_coe,
     by intro _ _ _; rfl⟩
+
 @[simp, grind =] lemma fstHom_apply [StandardBorelSpace X] (Y : BorelBundle.{u, v} R)
     (Z : BorelBundle.{u, w} R) (p : (Y.fiberProd Z).Carrier) : Y.fstHom Z p = p.1.1 := rfl
+
 /-- Second canonical projection `Y.fiberProd Z → Z` as an `R`-equivariant Borel bundle morphism. -/
 @[expose] def sndHom [StandardBorelSpace X] (Y : BorelBundle.{u, v} R)
     (Z : BorelBundle.{u, w} R) : BorelBundleHom (Y.fiberProd Z) Z :=
   ⟨fun p ↦ p.1.2, by intro p; exact p.2.symm, by exact measurable_snd.comp measurable_subtype_coe,
     by intro _ _ _; rfl⟩
+
 @[simp, grind =] lemma sndHom_apply [StandardBorelSpace X] (Y : BorelBundle.{u, v} R)
     (Z : BorelBundle.{u, w} R) (p : (Y.fiberProd Z).Carrier) : Y.sndHom Z p = p.1.2 := rfl
+
 theorem isQuasiPeriodic_fiberProd_left [StandardBorelSpace X] (Y : BorelBundle.{u, v} R)
     (Z : BorelBundle.{u, w} R) (hY : Y.IsQuasiPeriodic) : (Y.fiberProd Z).IsQuasiPeriodic :=
   (Y.fstHom Z).isQuasiPeriodic hY
+
 theorem isQuasiPeriodic_fiberProd_right [StandardBorelSpace X] (Y : BorelBundle.{u, v} R)
     (Z : BorelBundle.{u, w} R) (hZ : Z.IsQuasiPeriodic) : (Y.fiberProd Z).IsQuasiPeriodic :=
   (Y.sndHom Z).isQuasiPeriodic hZ
@@ -771,6 +865,7 @@ namespace BorelBundleHom
   ⟨fun w ↦ ⟨(f w, g w), by exact (f.proj_apply w).trans (g.proj_apply w).symm⟩,
     by intro w; exact f.proj_apply w, by exact (f.measurable.prodMk g.measurable).subtype_mk,
     by intro x w h; apply Subtype.ext; exact Prod.ext (f.map_act_apply w h) (g.map_act_apply w h)⟩
+
 @[simp, grind =] lemma fiberProdMk_apply {X : Type u} [MeasurableSpace X] [StandardBorelSpace X]
     {R : Setoid X} {W : BorelBundle R} {Y : BorelBundle.{u, v} R} {Z : BorelBundle.{u, w} R}
     (f : BorelBundleHom W Y) (g : BorelBundleHom W Z) (w : W.Carrier) :
@@ -787,17 +882,21 @@ end BorelBundleHom
     proj_act := by intro _ _ _; rfl, act_refl := by intro _; rfl
     act_trans := by intro _ _ _ _ _; rfl
     measurable_act := by exact measurable_fst.comp measurable_subtype_coe }
+
 @[simp, grind =] lemma unitBundle_orbitSetoid_eq {X : Type u} [MeasurableSpace X]
     [StandardBorelSpace X] (R : Setoid X) : (unitBundle R).orbitSetoid = R := by
   ext x y; exact ⟨fun ⟨h, _⟩ ↦ h, fun h ↦ ⟨h, rfl⟩⟩
+
 /-- Canonical anchor morphism `Y → unitBundle R` sending `v` to `Y.proj v`. -/
 @[expose] def BorelBundle.toUnitBundleHom {X : Type u} [MeasurableSpace X] [StandardBorelSpace X]
     {R : Setoid X} (Y : BorelBundle.{u, v} R) : BorelBundleHom Y (unitBundle R) :=
   ⟨Y.proj, by intro _; rfl, by exact Y.measurable_proj, by intro x v h; exact Y.proj_act v h⟩
+
 theorem IsSmooth.isQuasiPeriodic_borelBundle {X : Type u} [MeasurableSpace X] [StandardBorelSpace X]
     {R : Setoid X} (hR : R.IsCountableBorel) (hS : R.IsSmooth) (Y : BorelBundle.{u, v} R) :
     Y.IsQuasiPeriodic := Y.toUnitBundleHom.isQuasiPeriodic (by
   rwa [← (unitBundle R).isSmooth_orbitSetoid_iff_isQuasiPeriodic hR, unitBundle_orbitSetoid_eq])
+
 /-- The **Cayley Borel `R`-bundle** `cayleyBundle hR` on `{p : X × X // R p.1 p.2}`. -/
 @[expose] def cayleyBundle {X : Type u} [MeasurableSpace X] [StandardBorelSpace X]
     {R : Setoid X} (hR : R.IsBorel) : BorelBundle.{u, u} R :=
@@ -810,6 +909,7 @@ theorem IsSmooth.isQuasiPeriodic_borelBundle {X : Type u} [MeasurableSpace X] [S
     measurable_act := by exact ((measurable_fst.comp measurable_subtype_coe).prodMk
       (measurable_snd.comp (measurable_subtype_coe.comp
         (measurable_snd.comp measurable_subtype_coe)))).subtype_mk }
+
 /-- The Cayley Borel `R`-bundle `cayleyBundle hR` is always quasi-periodic. -/
 theorem isQuasiPeriodic_cayleyBundle {X : Type u} [MeasurableSpace X] [StandardBorelSpace X]
     {R : Setoid X} (hR : R.IsBorel) : (cayleyBundle hR).IsQuasiPeriodic := by
@@ -820,6 +920,7 @@ theorem isQuasiPeriodic_cayleyBundle {X : Type u} [MeasurableSpace X] [StandardB
     ⟨⟨(z, z), R.refl z⟩, ⟨rfl, hxz, rfl⟩, fun ⟨⟨w₁, w₂⟩, _⟩ ⟨hw_eq, _, hact⟩ ↦ ?_⟩⟩
   obtain rfl : w₁ = w₂ := hw_eq
   obtain rfl : w₁ = z := (Prod.ext_iff.mp (congrArg Subtype.val hact)).2; rfl
+
 theorem isCountable_cayleyBundle {X : Type u} [MeasurableSpace X] [StandardBorelSpace X]
     {R : Setoid X} (hR : R.IsCountableBorel) : (cayleyBundle hR.isBorel).IsCountable := fun x ↦ by
   have : Countable {z : X // R x z} := (hR.countable_equivClass x).to_subtype
@@ -851,21 +952,27 @@ namespace BorelGraphBundle
 variable {X : Type u} [MeasurableSpace X] {R : Setoid X}
 @[simp, grind =] lemma symmEdge_symmEdge (G : BorelGraphBundle.{u, v} R) (e : G.edge.Carrier) :
     G.symmEdge (G.symmEdge e) = e := G.symmEdge_involutive e
+
 @[simp, grind =] lemma src_symmEdge (G : BorelGraphBundle.{u, v} R) (e : G.edge.Carrier) :
     G.src (G.symmEdge e) = G.tgt e := (G.tgt_eq_src_symm e).symm
+
 @[simp, grind =] lemma tgt_symmEdge (G : BorelGraphBundle.{u, v} R) (e : G.edge.Carrier) :
     G.tgt (G.symmEdge e) = G.src e := by rw [G.tgt_eq_src_symm, G.symmEdge_symmEdge]
+
 /-- Fiberwise simple undirected graph `G.fiberGraph x` on `G.vert.Fiber x`. -/
 @[expose] def fiberGraph (G : BorelGraphBundle.{u, v} R) (x : X) :
     SimpleGraph (G.vert.Fiber x) where
   Adj u w := ∃ e : G.edge.Carrier, G.src e = u.1 ∧ G.tgt e = w.1
   symm := by refine ⟨fun u w ⟨e, hs, ht⟩ ↦ ⟨G.symmEdge e, ?_, ?_⟩⟩ <;> simp [hs, ht]
   loopless := by exact ⟨fun u ⟨e, hs, ht⟩ ↦ G.src_ne_tgt e (hs.trans ht.symm)⟩
+
 lemma fiberGraph_def (G : BorelGraphBundle.{u, v} R) (x : X) (u w : G.vert.Fiber x) :
     (G.fiberGraph x).Adj u w = ∃ e : G.edge.Carrier, G.src e = u.1 ∧ G.tgt e = w.1 := rfl
+
 @[grind =] lemma fiberGraph_adj {G : BorelGraphBundle.{u, v} R} {x : X}
     {u w : G.vert.Fiber x} :
     (G.fiberGraph x).Adj u w ↔ ∃ e : G.edge.Carrier, G.src e = u.1 ∧ G.tgt e = w.1 := Iff.rfl
+
 /-- Graph isomorphism `G.fiberGraph y ≃g G.fiberGraph x` induced by `(x, y) ∈ R`. -/
 @[expose] def fiberGraphIso (G : BorelGraphBundle.{u, v} R) {x y : X} (hxy : R x y) :
     G.fiberGraph y ≃g G.fiberGraph x where
@@ -891,16 +998,22 @@ lemma fiberGraph_def (G : BorelGraphBundle.{u, v} R) (x : X) (u w : G.vert.Fiber
       refine ⟨G.edge.act e' (he'_proj ▸ hxy), ?_, ?_⟩
       · rw [G.src.map_act_apply]; exact G.vert.act_congr rfl hs' _ _
       · rw [G.tgt.map_act_apply]; exact G.vert.act_congr rfl ht' _ _
+
 @[simp, grind =] lemma fiberGraphIso_apply (G : BorelGraphBundle.{u, v} R) {x y : X} (hxy : R x y)
     (u : G.vert.Fiber y) : G.fiberGraphIso hxy u = G.vert.fiberEquiv hxy u := rfl
+
 @[simp, grind =] lemma fiberGraphIso_symm_apply (G : BorelGraphBundle.{u, v} R) {x y : X}
     (hxy : R x y) (u : G.vert.Fiber x) :
     (G.fiberGraphIso hxy).symm u = (G.vert.fiberEquiv hxy).symm u := rfl
+
 /-- Countable-fiber predicate (`G.IsCountable`) on a Borel `R`-graph bundle. -/
 @[expose] def IsCountable (G : BorelGraphBundle.{u, v} R) : Prop := G.vert.IsCountable
+
 lemma isCountable_def (G : BorelGraphBundle.{u, v} R) : G.IsCountable = G.vert.IsCountable := rfl
+
 @[simp, grind =] lemma isCountable_iff {G : BorelGraphBundle.{u, v} R} :
     G.IsCountable ↔ G.vert.IsCountable := Iff.rfl
+
 theorem IsCountable.edge_isCountable {G : BorelGraphBundle.{u, v} R} (hG : G.IsCountable) :
     G.edge.IsCountable := fun x ↦ by
   have : Countable (G.vert.Fiber x) := hG.countable_fiber x
@@ -909,38 +1022,52 @@ theorem IsCountable.edge_isCountable {G : BorelGraphBundle.{u, v} R} (hG : G.IsC
   have hφ_inj : Injective φ := fun e₁ e₂ h ↦ Subtype.ext (G.endpoints_injective e₁.1 e₂.1
     (congrArg Subtype.val (Prod.ext_iff.mp h).1) (congrArg Subtype.val (Prod.ext_iff.mp h).2))
   exact Set.countable_coe_iff.mp hφ_inj.countable
+
 /-- Local finiteness predicate (`G.IsLocallyFinite`) on a Borel `R`-graph bundle. -/
 @[expose] def IsLocallyFinite (G : BorelGraphBundle.{u, v} R) : Prop :=
   ∀ v : G.vert.Carrier, {e : G.edge.Carrier | G.src e = v}.Finite
+
 lemma isLocallyFinite_def (G : BorelGraphBundle.{u, v} R) :
     G.IsLocallyFinite = ∀ v : G.vert.Carrier, {e : G.edge.Carrier | G.src e = v}.Finite := rfl
+
 @[grind =] lemma isLocallyFinite_iff {G : BorelGraphBundle.{u, v} R} :
     G.IsLocallyFinite ↔ ∀ v : G.vert.Carrier, {e : G.edge.Carrier | G.src e = v}.Finite := Iff.rfl
+
 /-- Borel `R`-tree bundle predicate (`G.IsTreeBundle`): countable fibers that are all trees. -/
 @[expose] def IsTreeBundle (G : BorelGraphBundle.{u, v} R) : Prop :=
   G.IsCountable ∧ ∀ x : X, (G.fiberGraph x).IsTree
+
 lemma isTreeBundle_def (G : BorelGraphBundle.{u, v} R) :
     G.IsTreeBundle = (G.IsCountable ∧ ∀ x : X, (G.fiberGraph x).IsTree) := rfl
+
 @[grind =] lemma isTreeBundle_iff {G : BorelGraphBundle.{u, v} R} :
     G.IsTreeBundle ↔ G.IsCountable ∧ ∀ x : X, (G.fiberGraph x).IsTree := Iff.rfl
+
 /-- Quasi-periodic `R`-graph predicate (`G.IsQuasiPeriodicGraph`). -/
 @[expose] def IsQuasiPeriodicGraph (G : BorelGraphBundle.{u, v} R) : Prop :=
   G.vert.IsQuasiPeriodic ∧ G.edge.IsQuasiPeriodic
+
 lemma isQuasiPeriodicGraph_def (G : BorelGraphBundle.{u, v} R) :
     G.IsQuasiPeriodicGraph = (G.vert.IsQuasiPeriodic ∧ G.edge.IsQuasiPeriodic) := rfl
+
 @[grind =] lemma isQuasiPeriodicGraph_iff {G : BorelGraphBundle.{u, v} R} :
     G.IsQuasiPeriodicGraph ↔ G.vert.IsQuasiPeriodic ∧ G.edge.IsQuasiPeriodic := Iff.rfl
+
 theorem isQuasiPeriodicGraph_of_vert [StandardBorelSpace X] {G : BorelGraphBundle.{u, v} R}
     (hV : G.vert.IsQuasiPeriodic) : G.IsQuasiPeriodicGraph :=
   ⟨hV, (G.src.fiberProdMk G.tgt).isQuasiPeriodic
     (G.vert.isQuasiPeriodic_fiberProd_left G.vert hV)⟩
+
 /-- Quasi-periodic `R`-tree predicate (`G.IsQuasiPeriodicTree`). -/
 @[expose] def IsQuasiPeriodicTree (G : BorelGraphBundle.{u, v} R) : Prop :=
   G.IsTreeBundle ∧ G.vert.IsQuasiPeriodic
+
 lemma isQuasiPeriodicTree_def (G : BorelGraphBundle.{u, v} R) :
     G.IsQuasiPeriodicTree = (G.IsTreeBundle ∧ G.vert.IsQuasiPeriodic) := rfl
+
 @[grind =] lemma isQuasiPeriodicTree_iff {G : BorelGraphBundle.{u, v} R} :
     G.IsQuasiPeriodicTree ↔ G.IsTreeBundle ∧ G.vert.IsQuasiPeriodic := Iff.rfl
+
 lemma IsQuasiPeriodicTree.isQuasiPeriodicGraph [StandardBorelSpace X]
     {G : BorelGraphBundle.{u, v} R} (hG : G.IsQuasiPeriodicTree) : G.IsQuasiPeriodicGraph :=
   isQuasiPeriodicGraph_of_vert hG.2
@@ -1158,6 +1285,7 @@ theorem isTreeableBorel_iff_exists_isQuasiPeriodicTree {X : Type u} [MeasurableS
 theorem exists_isQuasiPeriodicTree_eZero :
     ∃ T : BorelGraphBundle.{0, 0} TauCeti.eZero, T.IsQuasiPeriodicTree :=
   (isTreeableBorel_iff_exists_isQuasiPeriodicTree inferInstance).mp isTreeableBorel_eZero
+
 /-- Negative benchmark: `unitBundle TauCeti.eZero` on Cantor space is not quasi-periodic. -/
 theorem not_isQuasiPeriodic_unitBundle_eZero :
     ¬ (unitBundle TauCeti.eZero).IsQuasiPeriodic := by

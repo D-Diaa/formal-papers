@@ -47,50 +47,65 @@ section BasicHelpers
 variable {D : Type u} [DGCategory R D]
 private def dgHomCast {U U' V V' : D} (hU : U = U') (hV : V = V') {n : ℤ} :
     DGHom R n U V ≃ₗ[R] DGHom R n U' V' := hU ▸ hV ▸ LinearEquiv.refl R _
+
 private lemma dgHomCast_rfl {U V : D} {n : ℤ} (f : DGHom R n U V) :
     dgHomCast (rfl : U = U) (rfl : V = V) f = f := rfl
+
 private lemma dgHomCast_d {U U' V V' : D} (hU : U = U') (hV : V = V') {a b : ℤ}
     (f : DGHom R a U V) : dgHomCast hU hV (((dgHomComplex R U V).d a b).hom f) =
       ((dgHomComplex R U' V').d a b).hom (dgHomCast hU hV f) := by subst hU hV; rfl
+
 private lemma dgHomCast_dgComp {U U' V V' W W' : D} (hU : U = U') (hV : V = V') (hW : W = W')
     {p q n : ℤ} (h : p + q = n) (f : DGHom R p U V) (g : DGHom R q V W) :
     dgHomCast hU hW (dgComp R f g h) =
       dgComp R (dgHomCast hU hV f) (dgHomCast hV hW g) h := by subst hU hV hW; rfl
+
 private lemma dgHomCast_trans {U₁ U₂ U₃ V₁ V₂ V₃ : D} (hU₁ : U₁ = U₂) (hU₂ : U₂ = U₃)
     (hV₁ : V₁ = V₂) (hV₂ : V₂ = V₃) {n : ℤ} (f : DGHom R n U₁ V₁) :
     dgHomCast hU₂ hV₂ (dgHomCast hU₁ hV₁ f) =
       dgHomCast (hU₁.trans hU₂) (hV₁.trans hV₂) f := by subst hU₁ hU₂ hV₁ hV₂; rfl
+
 private lemma dgHomCast_add {U U' V V' : D} (hU : U = U') (hV : V = V') {n : ℤ}
     (x y : DGHom R n U V) :
     dgHomCast hU hV (x + y) = dgHomCast hU hV x + dgHomCast hU hV y := map_add _ x y
+
 private lemma dgHomCast_sub {U U' V V' : D} (hU : U = U') (hV : V = V') {n : ℤ}
     (x y : DGHom R n U V) :
     dgHomCast hU hV (x - y) = dgHomCast hU hV x - dgHomCast hU hV y := map_sub _ x y
+
 private lemma dgHomCast_eq_of_heq {U U' V V' : D} (hU : U = U') (hV : V = V') {n : ℤ}
     {x : DGHom R n U V} {y : DGHom R n U' V'} (hxy : HEq x y) :
     dgHomCast hU hV x = y := by subst hU hV; exact eq_of_heq hxy
+
 private lemma dgHomotopyEquiv_cast_hom_eq {U U' V V' : D} (hU : U = U') (hV : V = V')
     (e : DGHomotopyEquiv R U V) : (e.cast hU hV).hom = dgHomCast hU hV e.hom := by subst hU hV; rfl
+
 private lemma dgHomComplex_d_eq_castDeg {U V : D} {a b : ℤ} (hab : a + 1 = b)
     (x : DGHom R a U V) : ((dgHomComplex R U V).d a b).hom x =
       castDeg R hab (dgDifferential R a x) := by subst hab; exact (castDeg_self R rfl _).symm
+
 private lemma castDeg_injective {U V : D} {p p' : ℤ} (hp : p = p') :
     Function.Injective (castDeg R (X := U) (Y := V) hp) := by
   subst hp; intro x y h; simpa only [castDeg_self] using h
+
 private lemma castDeg_dgComp {X Y Z : D} {p q n n' : ℤ} (f : DGHom R p X Y) (g : DGHom R q Y Z)
     (h : p + q = n) (hn : n = n') :
     castDeg R hn (dgComp R f g h) = dgComp R f g (h.trans hn) := by subst hn; simp [castDeg_self]
+
 private lemma castDeg_d {U V : D} {a b b' : ℤ} (h : b = b') (x : DGHom R a U V) :
     castDeg R h (((dgHomComplex R U V).d a b).hom x) =
       ((dgHomComplex R U V).d a b').hom x := by subst h; simp [castDeg_self]
+
 private lemma dgComp_ofEq_left {U V W : D} (h : U = V) {k : ℤ} (x : DGHom R k V W) :
     dgComp R (DGHomotopyEquiv.ofEq R h).hom x (zero_add k) = dgHomCast h.symm rfl x := by
   subst h; simp [dgId_dgComp, dgHomCast_rfl]
+
 private lemma homOf_ofEq {U V : D} (h : U = V) :
     DGHomotopyCategory.homOf R (DGHomotopyEquiv.ofEq R h).hom
       (DGHomotopyEquiv.ofEq R h).hom_mem_dgCycles =
     eqToHom (congrArg (DGHomotopyCategory.of R) h) := by
   subst h; exact DGHomotopyCategory.homOf_dgId R U
+
 private lemma dgHomotopyCat_homOf_cast {U U' V V' : D} (hU : U = U') (hV : V = V')
     (f : DGHom R 0 U V) (hf : f ∈ dgCycles R U V) :
     DGHomotopyCategory.homOf R (dgHomCast hU hV f) ((mem_dgCycles R).mpr (by
@@ -98,30 +113,37 @@ private lemma dgHomotopyCat_homOf_cast {U U' V V' : D} (hU : U = U') (hV : V = V
       eqToHom (congrArg (DGHomotopyCategory.of R) hU.symm) ≫
         DGHomotopyCategory.homOf R f hf ≫ eqToHom (congrArg (DGHomotopyCategory.of R) hV) := by
   subst hU hV; simp [dgHomCast_rfl]
+
 private lemma sub_dgComp {X Y Z : D} {p q n : ℤ} (f₁ f₂ : DGHom R p X Y) (g : DGHom R q Y Z)
     (h : p + q = n) : dgComp R (f₁ - f₂) g h = dgComp R f₁ g h - dgComp R f₂ g h := by
   rw [sub_eq_add_neg, add_dgComp, ← neg_one_smul R f₂, smul_dgComp, neg_one_smul, ← sub_eq_add_neg]
+
 private lemma dgComp_sub {X Y Z : D} {p q n : ℤ} (f : DGHom R p X Y) (g₁ g₂ : DGHom R q Y Z)
     (h : p + q = n) : dgComp R f (g₁ - g₂) h = dgComp R f g₁ h - dgComp R f g₂ h := by
   rw [sub_eq_add_neg, dgComp_add, ← neg_one_smul R g₂, dgComp_smul, neg_one_smul, ← sub_eq_add_neg]
+
 private lemma d_eq_zero_of_dgDifferential_eq_zero {U V : D} {a b : ℤ} {x : DGHom R a U V}
     (hx : dgDifferential R a x = 0) : ((dgHomComplex R U V).d a b).hom x = 0 := by
   by_cases hab : a + 1 = b
   · rw [dgHomComplex_d_eq_castDeg hab x, hx, map_zero]
   · rw [HomologicalComplex.shape _ a b (by simpa [ComplexShape.up_Rel] using hab)]; rfl
+
 private lemma dgDifferential_eq_zero_of_d_sub_one_eq {U V : D} {n : ℤ} {x : DGHom R (n - 1) U V}
     (hx : ((dgHomComplex R U V).d (n - 1) n).hom x = 0) : dgDifferential R (n - 1) x = 0 := by
   apply castDeg_injective (sub_add_cancel n 1)
   rw [map_zero, ← dgHomComplex_d_eq_castDeg (sub_add_cancel n 1), hx]
+
 private lemma d_d_apply_zero {U V : D} {a b c : ℤ} (x : DGHom R a U V) :
     ((dgHomComplex R U V).d b c).hom (((dgHomComplex R U V).d a b).hom x) = 0 :=
   LinearMap.congr_fun (congrArg ModuleCat.Hom.hom ((dgHomComplex R U V).d_comp_d a b c)) x
+
 private lemma d_dgComp_cycle_right {X Y Z : D} {p n p' n' : ℤ} (hp : p + 1 = p') (hn : n + 1 = n')
     (f : DGHom R p X Y) {g : DGHom R 0 Y Z} (hg : dgDifferential R 0 g = 0) (h : p + 0 = n) :
     ((dgHomComplex R X Z).d n n').hom (dgComp R f g h) =
       dgComp R (((dgHomComplex R X Y).d p p').hom f) g (by omega) := by
   rw [dgHomComplex_d_dgComp R hp (rfl : (0 : ℤ) + 1 = 1) hn f g h,
     d_eq_zero_of_dgDifferential_eq_zero hg, dgComp_zero, smul_zero, add_zero]
+
 private lemma d_dgComp_cycle_left {X Y Z : D} {q n q' n' : ℤ} (hq : q + 1 = q') (hn : n + 1 = n')
     {f : DGHom R 0 X Y} (hf : dgDifferential R 0 f = 0) (g : DGHom R q Y Z) (h : 0 + q = n) :
     ((dgHomComplex R X Z).d n n').hom (dgComp R f g h) =
@@ -132,6 +154,7 @@ end BasicHelpers
 private lemma dgMap_sub {C : Type u₁} {D : Type u₂} [DGCategory R C] [DGCategory R D]
     (F : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) C D) {X Y : C} (n : ℤ)
     (x y : DGHom R n X Y) : F.dgMap n (x - y) = F.dgMap n x - F.dgMap n y := map_sub _ x y
+
 private lemma dgCompEq_obj {C₁ C₂ D D' : Type*} [DGCategory R C₁] [DGCategory R C₂]
     [DGCategory R D] [DGCategory R D']
     {F : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) C₁ D}
@@ -143,6 +166,7 @@ private lemma dgCompEq_obj {C₁ C₂ D D' : Type*} [DGCategory R C₁] [DGCateg
     H.obj (F.obj X) = F'.obj (G.obj X) :=
   (EnrichedFunctor.comp_obj _ F H X).symm.trans
     ((congrArg (fun K ↦ K.obj X) h).trans (EnrichedFunctor.comp_obj _ G F' X))
+
 private lemma dgHomCast_dgCompEq_dgMap {C₁ C₂ D D' : Type*} [DGCategory R C₁] [DGCategory R C₂]
     [DGCategory R D] [DGCategory R D']
     {F : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) C₁ D}
@@ -157,6 +181,7 @@ private lemma dgHomCast_dgCompEq_dgMap {C₁ C₂ D D' : Type*} [DGCategory R C�
       K₁ = K₂ → HEq (K₁.dgMap k a) (K₂.dgMap k a) := by rintro K₁ _ rfl; rfl
   exact dgHomCast_eq_of_heq _ _ ((heq_of_eq (EnrichedFunctor.comp_dgMap F H a).symm).trans
     ((heq h).trans (heq_of_eq (EnrichedFunctor.comp_dgMap G F' a))))
+
 private lemma dgHomotopyEquiv_cast_map_toIso {C : Type u₁} {D : Type u₂} [DGCategory R C]
     [DGCategory R D] (F : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) C D)
     {U U' V : C} (hU : U = U') (e : DGHomotopyEquiv R U V) :
@@ -174,56 +199,81 @@ variable {C₁ : Type u₁} {C₂ : Type u₂} {D : Type u₃} [DGCategory R C�
   {F₂ : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) C₂ D}
   {X Y Z : HomotopyPullbackDGObj F₁ F₂}
 private def hpFst {n : ℤ} (u : DGHom R n X Y) := u.1
+
 private def hpSnd {n : ℤ} (u : DGHom R n X Y) := u.2.1
+
 private def hpThd {n : ℤ} (u : DGHom R n X Y) := u.2.2
+
 private def hpMk {n : ℤ} (a : DGHom R n X.fst Y.fst) (b : DGHom R n X.snd Y.snd)
     (c : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd)) : DGHom R n X Y := (a, b, c)
+
 private lemma hpMk_fst {n : ℤ} (a : DGHom R n X.fst Y.fst) (b : DGHom R n X.snd Y.snd)
     (c : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd)) : hpFst (hpMk a b c) = a := rfl
+
 private lemma hpMk_snd {n : ℤ} (a : DGHom R n X.fst Y.fst) (b : DGHom R n X.snd Y.snd)
     (c : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd)) : hpSnd (hpMk a b c) = b := rfl
+
 private lemma hpMk_thd {n : ℤ} (a : DGHom R n X.fst Y.fst) (b : DGHom R n X.snd Y.snd)
     (c : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd)) : hpThd (hpMk a b c) = c := rfl
+
 private lemma hp_ext {n : ℤ} {u v : DGHom R n X Y} (h1 : hpFst u = hpFst v)
     (h2 : hpSnd u = hpSnd v) (h3 : hpThd u = hpThd v) : u = v := Prod.ext h1 (Prod.ext h2 h3)
+
 private lemma hp_zero_fst {n : ℤ} : hpFst (0 : DGHom R n X Y) = 0 := rfl
+
 private lemma hp_zero_snd {n : ℤ} : hpSnd (0 : DGHom R n X Y) = 0 := rfl
+
 private lemma hp_zero_thd {n : ℤ} : hpThd (0 : DGHom R n X Y) = 0 := rfl
+
 private lemma hp_sub_fst {n : ℤ} (u v : DGHom R n X Y) : hpFst (u - v) = hpFst u - hpFst v := rfl
+
 private lemma hp_sub_snd {n : ℤ} (u v : DGHom R n X Y) : hpSnd (u - v) = hpSnd u - hpSnd v := rfl
+
 private lemma hp_sub_thd {n : ℤ} (u v : DGHom R n X Y) : hpThd (u - v) = hpThd u - hpThd v := rfl
+
 private lemma hp_d_fst (n : ℤ) (u : DGHom R n X Y) :
     hpFst (dgDifferential R n u) = dgDifferential R n (hpFst u) :=
   by rw [hpFst, homotopyPullback_dgDifferential]; rfl
+
 private lemma hp_d_snd (n : ℤ) (u : DGHom R n X Y) :
     hpSnd (dgDifferential R n u) = dgDifferential R n (hpSnd u) :=
   by rw [hpSnd, homotopyPullback_dgDifferential]; rfl
+
 private lemma hp_d_thd (n : ℤ) (u : DGHom R n X Y) :
     hpThd (dgDifferential R n u) = dgComp R (F₁.dgMap n (hpFst u)) Y.equiv.hom (by omega) -
       dgComp R X.equiv.hom (F₂.dgMap n (hpSnd u)) (by omega) -
       ((dgHomComplex R (F₁.obj X.fst) (F₂.obj Y.snd)).d (n - 1) (n + 1 - 1)).hom (hpThd u) :=
   by rw [hpThd, homotopyPullback_dgDifferential]; rfl
+
 private lemma hp_id_fst : hpFst (dgId R X) = dgId R X.fst := by rw [hpFst, homotopyPullback_dgId]
+
 private lemma hp_id_snd : hpSnd (dgId R X) = dgId R X.snd := by rw [hpSnd, homotopyPullback_dgId]
+
 private lemma hp_id_thd : hpThd (dgId R X) = 0 := by rw [hpThd, homotopyPullback_dgId]
+
 private lemma hp_comp_fst {p q n : ℤ} (u : DGHom R p X Y) (v : DGHom R q Y Z) (h : p + q = n) :
     hpFst (dgComp R u v h) = dgComp R (hpFst u) (hpFst v) h :=
   by rw [hpFst, homotopyPullback_dgComp]; rfl
+
 private lemma hp_comp_snd {p q n : ℤ} (u : DGHom R p X Y) (v : DGHom R q Y Z) (h : p + q = n) :
     hpSnd (dgComp R u v h) = dgComp R (hpSnd u) (hpSnd v) h :=
   by rw [hpSnd, homotopyPullback_dgComp]; rfl
+
 private lemma hp_comp_thd {p q n : ℤ} (u : DGHom R p X Y) (v : DGHom R q Y Z) (h : p + q = n) :
     hpThd (dgComp R u v h) = p.negOnePow • dgComp R (F₁.dgMap p (hpFst u)) (hpThd v) (by omega) +
       dgComp R (hpThd u) (F₂.dgMap q (hpSnd v)) (by omega) :=
   by rw [hpThd, homotopyPullback_dgComp]; rfl
+
 private lemma hp_d_sub_one_fst {n : ℤ} (u : DGHom R (n - 1) X Y) :
     hpFst (((dgHomComplex R X Y).d (n - 1) n).hom u) =
       ((dgHomComplex R X.fst Y.fst).d (n - 1) n).hom (hpFst u) :=
   by rw [hpFst, homotopyPullback_d_sub_one]; rfl
+
 private lemma hp_d_sub_one_snd {n : ℤ} (u : DGHom R (n - 1) X Y) :
     hpSnd (((dgHomComplex R X Y).d (n - 1) n).hom u) =
       ((dgHomComplex R X.snd Y.snd).d (n - 1) n).hom (hpSnd u) :=
   by rw [hpSnd, homotopyPullback_d_sub_one]; rfl
+
 private lemma hp_d_sub_one_thd {n : ℤ} (u : DGHom R (n - 1) X Y) :
     hpThd (((dgHomComplex R X Y).d (n - 1) n).hom u) =
       dgComp R (F₁.dgMap (n - 1) (hpFst u)) Y.equiv.hom (by omega) -
@@ -355,18 +405,23 @@ private noncomputable def evalPullbackIsLimit {K₁ K₂ K₃ : CochainComplex (
     (φ : K₁ ⟶ K₃) (ψ : K₂ ⟶ K₃) (d : ℤ) :=
   isLimitOfHasPullbackOfPreservesLimit
     (HomologicalComplex.eval (ModuleCat.{v} R) (ComplexShape.up ℤ) d) φ ψ
+
 private def strictSpanHom {M : ModuleCat.{v} R} (x : M) : ModuleCat.of R R ⟶ M :=
   ModuleCat.ofHom (LinearMap.toSpanSingleton R M x)
+
 private lemma strictSpanHom_comp {M N : ModuleCat.{v} R} (x : M) (f : M ⟶ N) :
     strictSpanHom x ≫ f = strictSpanHom (f.hom x) := by ext; simp [strictSpanHom]
+
 private lemma strictSpanHom_injective {M : ModuleCat.{v} R} {x y : M}
     (h : strictSpanHom x = strictSpanHom y) : x = y := by
   simpa [strictSpanHom] using LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h) (1 : R)
+
 private noncomputable def complexPullbackLift {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v} R) ℤ}
     (φ : K₁ ⟶ K₃) (ψ : K₂ ⟶ K₃) {d : ℤ} (u : K₁.X d) (v : K₂.X d)
     (huv : (φ.f d).hom u = (ψ.f d).hom v) : (Limits.pullback φ ψ).X d :=
   (PullbackCone.IsLimit.lift (evalPullbackIsLimit φ ψ d) (strictSpanHom u) (strictSpanHom v)
     (by simp [strictSpanHom_comp, huv])).hom (1 : R)
+
 private lemma complexPullbackLift_fst {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v} R) ℤ}
     (φ : K₁ ⟶ K₃) (ψ : K₂ ⟶ K₃) {d : ℤ} (u : K₁.X d) (v : K₂.X d)
     (huv : (φ.f d).hom u = (ψ.f d).hom v) :
@@ -375,6 +430,7 @@ private lemma complexPullbackLift_fst {K₁ K₂ K₃ : CochainComplex (ModuleCa
     (strictSpanHom v) (by simp [strictSpanHom_comp, huv])
   simpa [complexPullbackLift,
     strictSpanHom] using LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h) 1
+
 private lemma complexPullbackLift_snd {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v} R) ℤ}
     (φ : K₁ ⟶ K₃) (ψ : K₂ ⟶ K₃) {d : ℤ} (u : K₁.X d) (v : K₂.X d)
     (huv : (φ.f d).hom u = (ψ.f d).hom v) :
@@ -383,6 +439,7 @@ private lemma complexPullbackLift_snd {K₁ K₂ K₃ : CochainComplex (ModuleCa
     (strictSpanHom v) (by simp [strictSpanHom_comp, huv])
   simpa [complexPullbackLift,
     strictSpanHom] using LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h) 1
+
 private lemma complexPullback_ext {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v} R) ℤ}
     {φ : K₁ ⟶ K₃} {ψ : K₂ ⟶ K₃} {d : ℤ} {w₁ w₂ : (Limits.pullback φ ψ).X d}
     (h₁ : ((Limits.pullback.fst φ ψ).f d).hom w₁ = ((Limits.pullback.fst φ ψ).f d).hom w₂)
@@ -391,46 +448,57 @@ private lemma complexPullback_ext {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v
   strictSpanHom_injective (PullbackCone.IsLimit.hom_ext (evalPullbackIsLimit φ ψ d)
     (by change _ ≫ (Limits.pullback.fst φ ψ).f d = _ ≫ _; simp [strictSpanHom_comp, h₁])
     (by change _ ≫ (Limits.pullback.snd φ ψ).f d = _ ≫ _; simp [strictSpanHom_comp, h₂]))
+
 private noncomputable def strictFst : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ)
     (EnrichedCat.PullbackVCatObj F₁ F₂) C₁ :=
   EnrichedCat.pullbackFst (V := CochainComplex (ModuleCat.{v} R) ℤ)
     (A := EnrichedCat.of _ C₁) (B := EnrichedCat.of _ C₂) (C := EnrichedCat.of _ D) F₁ F₂
+
 private noncomputable def strictSnd : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ)
     (EnrichedCat.PullbackVCatObj F₁ F₂) C₂ :=
   EnrichedCat.pullbackSnd (V := CochainComplex (ModuleCat.{v} R) ℤ)
     (A := EnrichedCat.of _ C₁) (B := EnrichedCat.of _ C₂) (C := EnrichedCat.of _ D) F₁ F₂
+
 private noncomputable abbrev strictFstHom {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} (n : ℤ) :
     DGHom R n X Y →ₗ[R] DGHom R n X.fst Y.fst := (strictFst F₁ F₂).dgMap n
+
 private noncomputable abbrev strictSndHom {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} (n : ℤ) :
     DGHom R n X Y →ₗ[R] DGHom R n X.snd Y.snd := (strictSnd F₁ F₂).dgMap n
+
 private lemma strictFst_dgMap {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} (n : ℤ)
     (w : DGHom R n X Y) : strictFstHom F₁ F₂ n w = ((pullback.fst (F₁.map X.fst Y.fst)
       (F₂.map X.snd Y.snd ≫ eqToHom (EnrichedCat.pullbackHomEq X Y))).f n).hom w :=
   ((strictFst F₁ F₂).dgMap_apply w).trans (congrArg (fun φ ↦ (φ.f n).hom w)
     (EnrichedCat.pullbackFst_map (V := CochainComplex (ModuleCat.{v} R) ℤ)
       (A := EnrichedCat.of _ C₁) (B := EnrichedCat.of _ C₂) (C := EnrichedCat.of _ D) F₁ F₂ X Y))
+
 private lemma strictSnd_dgMap {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} (n : ℤ)
     (w : DGHom R n X Y) : strictSndHom F₁ F₂ n w = ((pullback.snd (F₁.map X.fst Y.fst)
       (F₂.map X.snd Y.snd ≫ eqToHom (EnrichedCat.pullbackHomEq X Y))).f n).hom w :=
   ((strictSnd F₁ F₂).dgMap_apply w).trans (congrArg (fun φ ↦ (φ.f n).hom w)
     (EnrichedCat.pullbackSnd_map (V := CochainComplex (ModuleCat.{v} R) ℤ)
       (A := EnrichedCat.of _ C₁) (B := EnrichedCat.of _ C₂) (C := EnrichedCat.of _ D) F₁ F₂ X Y))
+
 private lemma strictFstHom_d {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} (a b : ℤ)
     (w : DGHom R a X Y) : strictFstHom F₁ F₂ b (((dgHomComplex R X Y).d a b).hom w) =
       ((dgHomComplex R X.fst Y.fst).d a b).hom (strictFstHom F₁ F₂ a w) :=
   (strictFst F₁ F₂).dgMap_d a b w
+
 private lemma strictSndHom_d {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} (a b : ℤ)
     (w : DGHom R a X Y) : strictSndHom F₁ F₂ b (((dgHomComplex R X Y).d a b).hom w) =
       ((dgHomComplex R X.snd Y.snd).d a b).hom (strictSndHom F₁ F₂ a w) :=
   (strictSnd F₁ F₂).dgMap_d a b w
+
 private lemma strictFstHom_dgDifferential {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} (n : ℤ)
     (w : DGHom R n X Y) : strictFstHom F₁ F₂ (n + 1) (dgDifferential R n w) =
       dgDifferential R n (strictFstHom F₁ F₂ n w) :=
   (strictFst F₁ F₂).dgMap_dgDifferential w
+
 private lemma strictSndHom_dgDifferential {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} (n : ℤ)
     (w : DGHom R n X Y) : strictSndHom F₁ F₂ (n + 1) (dgDifferential R n w) =
       dgDifferential R n (strictSndHom F₁ F₂ n w) :=
   (strictSnd F₁ F₂).dgMap_dgDifferential w
+
 private lemma strict_dgMap_compat {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} {n : ℤ}
     (w : DGHom R n X Y) :
     dgComp R (F₁.dgMap n (strictFstHom F₁ F₂ n w)) (DGHomotopyEquiv.ofEq R Y.eq).hom (add_zero n) =
@@ -458,12 +526,14 @@ private lemma strict_dgMap_compat {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} 
     intro U₁ U₂ V₁ V₂ hU hV a; subst hU hV; simp [dgComp_dgId, dgId_dgComp]
   exact (congrArg (fun x ↦ dgComp R x (DGHomotopyEquiv.ofEq R Y.eq).hom (add_zero n)) h1).trans
     (heq X.eq Y.eq (F₂.dgMap n (strictSndHom F₁ F₂ n w)))
+
 private lemma dgHomCast_eq_dgComp_ofEq {U₁ U₂ V₁ V₂ : D} (hU : U₁ = U₂) (hV : V₁ = V₂)
     {n : ℤ} (a : DGHom R n U₁ V₁) (b : DGHom R n U₂ V₂) :
     dgComp R a (DGHomotopyEquiv.ofEq R hV).hom (add_zero n) =
       dgComp R (DGHomotopyEquiv.ofEq R hU).hom b (zero_add n) ↔
     a = ((eqToHom (congrArg₂ (· ⟶[CochainComplex (ModuleCat.{v} R) ℤ] ·)
       hU.symm hV.symm)).f n).hom b := by subst hU hV; simp [dgComp_dgId, dgId_dgComp]
+
 private noncomputable def strictPullbackLift {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} {n : ℤ}
     (a : DGHom R n X.fst Y.fst) (b : DGHom R n X.snd Y.snd)
     (hab : dgComp R (F₁.dgMap n a) (DGHomotopyEquiv.ofEq R Y.eq).hom (add_zero n) =
@@ -473,18 +543,21 @@ private noncomputable def strictPullbackLift {X Y : EnrichedCat.PullbackVCatObj 
       have h1 := (dgHomCast_eq_dgComp_ofEq X.eq Y.eq (F₁.dgMap n a) (F₂.dgMap n b)).mp hab
       rw [EnrichedFunctor.dgMap_apply, EnrichedFunctor.dgMap_apply] at h1
       simpa only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply] using h1)
+
 private lemma strictPullbackLift_fst {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} {n : ℤ}
     (a : DGHom R n X.fst Y.fst) (b : DGHom R n X.snd Y.snd)
     (hab : dgComp R (F₁.dgMap n a) (DGHomotopyEquiv.ofEq R Y.eq).hom (add_zero n) =
       dgComp R (DGHomotopyEquiv.ofEq R X.eq).hom (F₂.dgMap n b) (zero_add n)) :
     strictFstHom F₁ F₂ n (strictPullbackLift F₁ F₂ a b hab) = a :=
   (strictFst_dgMap F₁ F₂ n _).trans (complexPullbackLift_fst _ _ a b _)
+
 private lemma strictPullbackLift_snd {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} {n : ℤ}
     (a : DGHom R n X.fst Y.fst) (b : DGHom R n X.snd Y.snd)
     (hab : dgComp R (F₁.dgMap n a) (DGHomotopyEquiv.ofEq R Y.eq).hom (add_zero n) =
       dgComp R (DGHomotopyEquiv.ofEq R X.eq).hom (F₂.dgMap n b) (zero_add n)) :
     strictSndHom F₁ F₂ n (strictPullbackLift F₁ F₂ a b hab) = b :=
   (strictSnd_dgMap F₁ F₂ n _).trans (complexPullbackLift_snd _ _ a b _)
+
 private lemma strictPullback_ext {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} {n : ℤ}
     {w₁ w₂ : DGHom R n X Y} (h1 : strictFstHom F₁ F₂ n w₁ = strictFstHom F₁ F₂ n w₂)
     (h2 : strictSndHom F₁ F₂ n w₁ = strictSndHom F₁ F₂ n w₂) : w₁ = w₂ :=
@@ -495,6 +568,7 @@ private lemma strictPullback_ext {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} {
 private noncomputable abbrev strictToHomotopyPullbackDGObj
     (X : EnrichedCat.PullbackVCatObj F₁ F₂) : HomotopyPullbackDGObj F₁ F₂ :=
   ⟨X.fst, X.snd, DGHomotopyEquiv.ofEq R X.eq⟩
+
 private noncomputable def strictToHomotopyPullbackDGLinear
     {X Y : EnrichedCat.PullbackVCatObj F₁ F₂} (n : ℤ) : DGHom R n X Y →ₗ[R]
       DGHom R n (strictToHomotopyPullbackDGObj F₁ F₂ X)
@@ -504,14 +578,18 @@ private noncomputable def strictToHomotopyPullbackDGLinear
     (by change (0 : DGHom R (n - 1) _ _) = 0 + 0; exact (add_zero 0).symm)
   map_smul' r w := hp_ext (map_smul _ r w) (map_smul _ r w)
     (by change (0 : DGHom R (n - 1) _ _) = r • 0; exact (smul_zero r).symm)
+
 private lemma strictToHomotopyPullbackDGLinear_fst {X Y : EnrichedCat.PullbackVCatObj F₁ F₂}
     (n : ℤ) (w : DGHom R n X Y) :
     hpFst (strictToHomotopyPullbackDGLinear F₁ F₂ n w) = strictFstHom F₁ F₂ n w := rfl
+
 private lemma strictToHomotopyPullbackDGLinear_snd {X Y : EnrichedCat.PullbackVCatObj F₁ F₂}
     (n : ℤ) (w : DGHom R n X Y) :
     hpSnd (strictToHomotopyPullbackDGLinear F₁ F₂ n w) = strictSndHom F₁ F₂ n w := rfl
+
 private lemma strictToHomotopyPullbackDGLinear_thd {X Y : EnrichedCat.PullbackVCatObj F₁ F₂}
     (n : ℤ) (w : DGHom R n X Y) : hpThd (strictToHomotopyPullbackDGLinear F₁ F₂ n w) = 0 := rfl
+
 private lemma strictToHomotopyPullbackDGLinear_d {X Y : EnrichedCat.PullbackVCatObj F₁ F₂}
     (n : ℤ) (w : DGHom R n X Y) :
     strictToHomotopyPullbackDGLinear F₁ F₂ (n + 1) (dgDifferential R n w) =
@@ -526,6 +604,7 @@ private lemma strictToHomotopyPullbackDGLinear_d {X Y : EnrichedCat.PullbackVCat
       sub_zero]
     apply castDeg_injective (add_sub_cancel_right n 1)
     rw [map_zero, map_sub, castDeg_dgComp, castDeg_dgComp, strict_dgMap_compat F₁ F₂ w, sub_self]
+
 private lemma strictToHomotopyPullbackDGLinear_id (X : EnrichedCat.PullbackVCatObj F₁ F₂) :
     strictToHomotopyPullbackDGLinear F₁ F₂ 0 (dgId R X) =
       dgId R (strictToHomotopyPullbackDGObj F₁ F₂ X) :=
@@ -533,6 +612,7 @@ private lemma strictToHomotopyPullbackDGLinear_id (X : EnrichedCat.PullbackVCatO
     hp_id_fst]; exact (strictFst F₁ F₂).dgMap_dgId X)
     (by rw [strictToHomotopyPullbackDGLinear_snd, hp_id_snd]; exact (strictSnd F₁ F₂).dgMap_dgId X)
     (by rw [strictToHomotopyPullbackDGLinear_thd, hp_id_thd])
+
 private lemma strictToHomotopyPullbackDGLinear_comp {X Y Z : EnrichedCat.PullbackVCatObj F₁ F₂}
     {p q n : ℤ} (u : DGHom R p X Y) (v : DGHom R q Y Z) (h : p + q = n) :
     strictToHomotopyPullbackDGLinear F₁ F₂ n (dgComp R u v h) =
@@ -715,12 +795,15 @@ section ConcreteWitness
 private noncomputable abbrev singleComplex (R : Type v) [CommRing R] (k : ℤ) :
     CochainComplex (ModuleCat.{v} R) ℤ :=
   (HomologicalComplex.single (ModuleCat.{v} R) (ComplexShape.up ℤ) k).obj (ModuleCat.of R R)
+
 private def zeroComplex (R : Type v) [CommRing R] : CochainComplex (ModuleCat.{v} R) ℤ where
   X _ := ModuleCat.of R PUnit; d _ _ := 0; shape _ _ _ := rfl; d_comp_d' _ _ _ _ _ := zero_comp
+
 private noncomputable def singleEquiv {R : Type v} [CommRing R] {k d : ℤ} (h : d = k) :
     (singleComplex R k).X d ≃ₗ[R] R :=
   (((singleComplex R k).XIsoOfEq h).trans
     (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) k (ModuleCat.of R R))).toLinearEquiv
+
 private lemma subsingleton_singleComplex_of_ne {R : Type v} [CommRing R] {k d : ℤ} (h : d ≠ k) :
     Subsingleton ((singleComplex R k).X d) := by
   let hz := HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) k (ModuleCat.of R R) d h
@@ -731,8 +814,10 @@ private lemma subsingleton_singleComplex_of_ne {R : Type v} [CommRing R] {k d : 
   change (LinearMap.toSpanSingleton R ((singleComplex R k).X d) x) (1 : R) =
     (LinearMap.toSpanSingleton R ((singleComplex R k).X d) y) (1 : R) at h1
   simpa only [LinearMap.toSpanSingleton_apply, one_smul] using h1
+
 private instance instSubsingletonZeroComplex {R : Type v} [CommRing R] (d : ℤ) :
     Subsingleton ((zeroComplex R).X d) := inferInstanceAs (Subsingleton PUnit)
+
 private noncomputable def mulSingle {R : Type v} [CommRing R] {k₁ k₂ k₃ p q n : ℤ}
     (hk : k₁ + k₂ = k₃) (hpq : p + q = n) :
     (singleComplex R k₁).X p →ₗ[R] (singleComplex R k₂).X q →ₗ[R] (singleComplex R k₃).X n :=
@@ -744,6 +829,7 @@ private noncomputable def mulSingle {R : Type v} [CommRing R] {k₁ k₂ k₃ p 
       (fun _ _ _ ↦ by rw [map_add, mul_add, map_add])
       (fun _ _ _ ↦ by rw [map_smul, mul_smul_comm, map_smul])
   else 0 else 0
+
 private lemma mulSingle_assoc {R : Type v} [CommRing R] {k₁ k₂ k₃ pqk qrk k₄ p q r pq qr n : ℤ}
     (h12 : k₁ + k₂ = pqk) (h23 : k₂ + k₃ = qrk) (h123 : k₁ + k₂ + k₃ = k₄)
     (hpq : p + q = pq) (hqr : q + r = qr) (hpqr : p + q + r = n)
@@ -758,11 +844,13 @@ private lemma mulSingle_assoc {R : Type v} [CommRing R] {k₁ k₂ k₃ pqk qrk 
       · by_cases hqrk : qr = qrk <;> simp [mulSingle, hp, hq, hqrk]
     · simp [mulSingle, hp]
   · exact @Subsingleton.elim _ (subsingleton_singleComplex_of_ne hn) _ _
+
 private lemma mulSingle_id_left {R : Type v} [CommRing R] {k q : ℤ} (g : (singleComplex R k).X q) :
     mulSingle (zero_add k) (zero_add q) ((singleEquiv (R := R) rfl).symm 1) g = g := by
   by_cases hq : q = k
   · simp [mulSingle, hq]
   · exact @Subsingleton.elim _ (subsingleton_singleComplex_of_ne hq) _ _
+
 private lemma mulSingle_id_right {R : Type v} [CommRing R] {k p : ℤ} (f : (singleComplex R k).X p) :
     mulSingle (add_zero k) (add_zero p) f ((singleEquiv (R := R) rfl).symm 1) = f := by
   by_cases hp : p = k
@@ -770,7 +858,9 @@ private lemma mulSingle_id_right {R : Type v} [CommRing R] {k p : ℤ} (f : (sin
   · exact @Subsingleton.elim _ (subsingleton_singleComplex_of_ne hp) _ _
 
 private noncomputable def witnessOne : (singleComplex ℤ 0).X 0 := (singleEquiv rfl).symm 1
+
 @[ext] private structure WitnessCodiscreteDG : Type where val : Bool deriving DecidableEq
+
 private noncomputable def witnessCodiscreteDGData : DGCategoryData ℤ WitnessCodiscreteDG where
   hom _ _ := singleComplex ℤ 0
   comp _ _ _ h := mulSingle (zero_add 0) h
@@ -780,12 +870,15 @@ private noncomputable def witnessCodiscreteDGData : DGCategoryData ℤ WitnessCo
   comp_assoc hpq hqr h f g k := mulSingle_assoc _ _ (by omega) hpq hqr h f g k
   id_comp g := mulSingle_id_left g
   comp_id f := mulSingle_id_right f
+
 private noncomputable instance instDGCategoryWitnessCodiscreteDG :
     DGCategory ℤ WitnessCodiscreteDG := witnessCodiscreteDGData.toDGCategory
 
 @[ext] private structure WitnessDiscreteDG : Type where val : Bool deriving DecidableEq
+
 private instance instNontrivialWitnessDiscreteDG : Nontrivial WitnessDiscreteDG :=
   ⟨⟨⟨false⟩, ⟨true⟩, fun h ↦ Bool.false_ne_true (congrArg WitnessDiscreteDG.val h)⟩⟩
+
 private noncomputable def witnessDiscreteDGData : DGCategoryData ℤ WitnessDiscreteDG where
   hom X Y := match X.val, Y.val with
     | false, false => singleComplex ℤ 0
@@ -814,12 +907,15 @@ private noncomputable def witnessDiscreteDGData : DGCategoryData ℤ WitnessDisc
     rcases X with ⟨_ | _⟩ <;> rcases Y with ⟨_ | _⟩ <;> dsimp only <;>
       try exact mulSingle_id_right f
     all_goals exact Subsingleton.elim _ _
+
 private noncomputable instance instDGCategoryWitnessDiscreteDG :
     DGCategory ℤ WitnessDiscreteDG := witnessDiscreteDGData.toDGCategory
 
 @[ext] private structure WitnessPosDegDG : Type where val : Bool deriving DecidableEq
+
 private instance instNontrivialWitnessPosDegDG : Nontrivial WitnessPosDegDG :=
   ⟨⟨⟨false⟩, ⟨true⟩, fun h ↦ Bool.false_ne_true (congrArg WitnessPosDegDG.val h)⟩⟩
+
 private noncomputable def witnessPosDegDGData : DGCategoryData ℤ WitnessPosDegDG where
   hom X Y := match X.val, Y.val with
     | false, false => singleComplex ℤ 0
@@ -851,6 +947,7 @@ private noncomputable def witnessPosDegDGData : DGCategoryData ℤ WitnessPosDeg
     rcases X with ⟨_ | _⟩ <;> rcases Y with ⟨_ | _⟩ <;> dsimp only <;>
       try exact mulSingle_id_right f
     exact Subsingleton.elim _ _
+
 private noncomputable instance instDGCategoryWitnessPosDegDG :
     DGCategory ℤ WitnessPosDegDG := witnessPosDegDGData.toDGCategory
 
@@ -861,14 +958,17 @@ private noncomputable def witnessSharpPosDegLinear {X Y : WitnessPosDegDG} (n : 
   | ⟨true⟩, ⟨true⟩ => LinearMap.id
   | ⟨true⟩, ⟨false⟩ => LinearMap.id
   | ⟨false⟩, ⟨true⟩ => 0
+
 private lemma witnessSharpPosDegLinear_d {X Y : WitnessPosDegDG} (n : ℤ) (f : DGHom ℤ n X Y) :
     witnessSharpPosDegLinear (n + 1) (dgDifferential ℤ n f) =
       dgDifferential ℤ n (witnessSharpPosDegLinear n f) := by
   rcases X with ⟨_ | _⟩ <;> rcases Y with ⟨_ | _⟩ <;> rfl
+
 private lemma witnessSharpPosDegLinear_id (X : WitnessPosDegDG) :
     witnessSharpPosDegLinear 0 (dgId ℤ X) = dgId ℤ (⟨X.val⟩ : WitnessDiscreteDG) := by
   rcases X with ⟨_ | _⟩ <;>
     rw [witnessPosDegDGData.dgId_toDGCategory, witnessDiscreteDGData.dgId_toDGCategory] <;> rfl
+
 private lemma witnessSharpPosDegLinear_comp {X Y Z : WitnessPosDegDG} {p q n : ℤ}
     (f : DGHom ℤ p X Y) (g : DGHom ℤ q Y Z) (h : p + q = n) :
     witnessSharpPosDegLinear n (dgComp ℤ f g h) =
@@ -876,12 +976,15 @@ private lemma witnessSharpPosDegLinear_comp {X Y Z : WitnessPosDegDG} {p q n : �
   rcases X with ⟨_ | _⟩ <;> rcases Y with ⟨_ | _⟩ <;> rcases Z with ⟨_ | _⟩ <;>
     rw [witnessPosDegDGData.dgComp_toDGCategory, witnessDiscreteDGData.dgComp_toDGCategory] <;>
     dsimp [witnessSharpPosDegLinear, witnessPosDegDGData, witnessDiscreteDGData] <;> rfl
+
 private noncomputable def witnessSharpPosDegFunctor :
     EnrichedFunctor (CochainComplex (ModuleCat.{0} ℤ) ℤ) WitnessPosDegDG WitnessDiscreteDG :=
   EnrichedFunctor.ofDGMap (fun X ↦ ⟨X.val⟩) (fun {_ _} n ↦ witnessSharpPosDegLinear n)
     witnessSharpPosDegLinear_d witnessSharpPosDegLinear_id witnessSharpPosDegLinear_comp
+
 private lemma witnessSharpPosDegFunctor_obj (X : WitnessPosDegDG) :
     witnessSharpPosDegFunctor.obj X = ⟨X.val⟩ := EnrichedFunctor.ofDGMap_obj _ _ _ _ _ X
+
 private lemma witnessSharpPosDeg_dgMap_eq {X Y : WitnessPosDegDG} (n : ℤ) (x : DGHom ℤ n X Y)
     (y : DGHom ℤ n (witnessSharpPosDegFunctor.obj X) (witnessSharpPosDegFunctor.obj Y))
     (h : witnessSharpPosDegLinear n x = y) : witnessSharpPosDegFunctor.dgMap n x = y :=
@@ -893,12 +996,14 @@ private lemma witnessPos_closed_false (a : (singleComplex ℤ 0).X 0)
   ((witnessPosDegDGData.dgDifferential_toDGCategory (X := ⟨false⟩) (Y := ⟨false⟩) 0 a).trans
     (witnessDiscreteDGData.dgDifferential_toDGCategory
       (X := ⟨false⟩) (Y := ⟨false⟩) 0 a).symm).trans h
+
 private lemma witnessPos_closed_true (a : (singleComplex ℤ 0).X 0)
     (h : dgDifferential ℤ (X := (⟨true⟩ : WitnessDiscreteDG)) (Y := ⟨true⟩) 0 a = 0) :
     dgDifferential ℤ (X := (⟨true⟩ : WitnessPosDegDG)) (Y := ⟨true⟩) 0 a = 0 :=
   ((witnessPosDegDGData.dgDifferential_toDGCategory (X := ⟨true⟩) (Y := ⟨true⟩) 0 a).trans
     (witnessDiscreteDGData.dgDifferential_toDGCategory
       (X := ⟨true⟩) (Y := ⟨true⟩) 0 a).symm).trans h
+
 private lemma witnessPos_d_eq_false (x : (singleComplex ℤ 0).X (-1)) (a c : (singleComplex ℤ 0).X 0)
     (h : dgDifferential ℤ (X := (⟨false⟩ : WitnessDiscreteDG)) (Y := ⟨false⟩) (-1) x =
       dgComp ℤ (X := (⟨false⟩ : WitnessDiscreteDG)) (Y := ⟨false⟩) (Z := ⟨false⟩)
@@ -914,6 +1019,7 @@ private lemma witnessPos_d_eq_false (x : (singleComplex ℤ 0).X (-1)) (a c : (s
       (congrArg₂ (· - ·) (witnessPosDegDGData.dgComp_toDGCategory (X := ⟨false⟩) (Y := ⟨false⟩)
         (Z := ⟨false⟩) a c (zero_add 0)).symm
         (witnessPosDegDGData.dgId_toDGCategory (⟨false⟩ : WitnessPosDegDG)).symm))
+
 private lemma witnessPos_d_eq_true (x : (singleComplex ℤ 0).X (-1)) (a c : (singleComplex ℤ 0).X 0)
     (h : dgDifferential ℤ (X := (⟨true⟩ : WitnessDiscreteDG)) (Y := ⟨true⟩) (-1) x =
       dgComp ℤ (X := (⟨true⟩ : WitnessDiscreteDG)) (Y := ⟨true⟩) (Z := ⟨true⟩)
@@ -960,6 +1066,7 @@ private noncomputable def witnessCodiscreteEquiv (X Y : WitnessCodiscreteDG) (u 
     exact (hmul u⁻¹ u).trans (by simp [witnessCodiscreteDGData])
   exact ⟨f, g, 0, 0, @Subsingleton.elim _ hsd _ _, @Subsingleton.elim _ hsd _ _,
     by rw [map_zero, hfg, sub_self], by rw [map_zero, hgf, sub_self]⟩
+
 private lemma witnessCodiscreteEquiv_hom (X Y : WitnessCodiscreteDG) (u : ℤˣ) :
     (witnessCodiscreteEquiv X Y u).hom = ((u : ℤ) • witnessOne : (singleComplex ℤ 0).X 0) := rfl
 

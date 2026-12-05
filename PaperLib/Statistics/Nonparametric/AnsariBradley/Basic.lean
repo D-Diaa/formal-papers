@@ -70,42 +70,52 @@ def ansariBradleyScore (N : ℕ) (r : Fin N) : ℕ := min (r.val + 1) (N - r.val
 /-- Definitional expansion of `ProbabilityTheory.ansariBradleyScore`. -/
 theorem ansariBradleyScore_def (N : ℕ) (r : Fin N) :
     ansariBradleyScore N r = min (r.val + 1) (N - r.val) := rfl
+
 /-- Every Ansari–Bradley dispersion score is at least $1$. -/
 theorem one_le_ansariBradleyScore {N : ℕ} (r : Fin N) : 1 ≤ ansariBradleyScore N r := by
   rw [ansariBradleyScore_def]; omega
+
 /-- Every Ansari–Bradley dispersion score is strictly positive. -/
 theorem ansariBradleyScore_pos {N : ℕ} (r : Fin N) : 0 < ansariBradleyScore N r :=
   one_le_ansariBradleyScore r
+
 /-- Upper bound `ansariBradleyScore N r ≤ N / 2 + 1` for every rank $r \in \mathrm{Fin}\,N$. -/
 theorem ansariBradleyScore_le_half_add_one {N : ℕ} (r : Fin N) :
     ansariBradleyScore N r ≤ N / 2 + 1 := by
   rw [ansariBradleyScore_def]; omega
+
 /-- For an even pooled sample size $N = 2k$, every Ansari–Bradley score is at most $k$. -/
 theorem ansariBradleyScore_even_le {k : ℕ} (r : Fin (2 * k)) :
     ansariBradleyScore (2 * k) r ≤ k := by
   rw [ansariBradleyScore_def]; omega
+
 /-- For an odd pooled sample size $N = 2k + 1$, every Ansari–Bradley score is at most $k + 1$. -/
 theorem ansariBradleyScore_odd_le {k : ℕ} (r : Fin (2 * k + 1)) :
     ansariBradleyScore (2 * k + 1) r ≤ k + 1 := by
   rw [ansariBradleyScore_def]; omega
+
 /-- Reflection symmetry $R_N(N - 1 - r) = R_N(r)$ under `Fin.rev`. -/
 @[simp, grind =] theorem ansariBradleyScore_rev {N : ℕ} (r : Fin N) :
     ansariBradleyScore N r.rev = ansariBradleyScore N r := by
   rw [ansariBradleyScore_def, ansariBradleyScore_def, Fin.val_rev]; omega
+
 /-- Lower-half score formula for even pooled size $N = 2k$: if $r < k$, then $R_{2k}(r) = r + 1$. -/
 theorem ansariBradleyScore_even_of_lt {k : ℕ} {r : Fin (2 * k)} (hr : r.val < k) :
     ansariBradleyScore (2 * k) r = r.val + 1 := by
   rw [ansariBradleyScore_def]; omega
+
 /-- Upper-half score formula for even pooled size $N = 2k$: if $k \le r$, then
 $R_{2k}(r) = 2k - r$. -/
 theorem ansariBradleyScore_even_of_le {k : ℕ} {r : Fin (2 * k)} (hr : k ≤ r.val) :
     ansariBradleyScore (2 * k) r = 2 * k - r.val := by
   rw [ansariBradleyScore_def]; omega
+
 /-- Lower-half and median score formula for odd pooled size $N = 2k + 1$: if $r \le k$, then
 $R_{2k+1}(r) = r + 1$. -/
 theorem ansariBradleyScore_odd_of_le {k : ℕ} {r : Fin (2 * k + 1)} (hr : r.val ≤ k) :
     ansariBradleyScore (2 * k + 1) r = r.val + 1 := by
   rw [ansariBradleyScore_def]; omega
+
 /-- Strict upper-half score formula for odd pooled size $N = 2k + 1$: if $k < r$, then
 $R_{2k+1}(r) = 2k + 1 - r$. -/
 theorem ansariBradleyScore_odd_of_lt {k : ℕ} {r : Fin (2 * k + 1)} (hr : k < r.val) :
@@ -149,6 +159,7 @@ theorem sum_ansariBradleyScore_even (k : ℕ) :
   simp_rw [h1, h2]
   rw [sum_sub_val_eq_sum_succ k (fun n ↦ n), ← two_mul]
   exact two_mul_sum_succ k
+
 /-- Real-valued score sum for even pooled sample size $N = 2k$. -/
 theorem sum_ansariBradleyScore_even_real (k : ℕ) :
     ∑ r : Fin (2 * k), (ansariBradleyScore (2 * k) r : ℝ) = (k : ℝ) * ((k : ℝ) + 1) := by
@@ -173,6 +184,7 @@ theorem sum_ansariBradleyScore_odd (k : ℕ) :
       2 * (k + 1) ^ 2 := by
     rw [mul_add, two_mul_sum_succ (k + 1), two_mul_sum_succ k]; ring
   omega
+
 /-- Real-valued score sum for odd pooled sample size $N = 2k + 1$. -/
 theorem sum_ansariBradleyScore_odd_real (k : ℕ) :
     ∑ r : Fin (2 * k + 1), (ansariBradleyScore (2 * k + 1) r : ℝ) = ((k : ℝ) + 1) ^ 2 := by
@@ -195,6 +207,7 @@ theorem sum_sq_ansariBradleyScore_even (k : ℕ) :
   simp_rw [h1, h2]
   rw [sum_sub_val_eq_sum_succ k (· ^ 2), ← two_mul, ← mul_assoc]
   exact six_mul_sum_sq_succ k
+
 /-- Real-valued sum of squared scores for even pooled sample size $N = 2k$. -/
 theorem sum_sq_ansariBradleyScore_even_real (k : ℕ) :
     ∑ r : Fin (2 * k), ((ansariBradleyScore (2 * k) r : ℝ)) ^ 2 =
@@ -231,6 +244,7 @@ theorem sum_sq_ansariBradleyScore_odd (k : ℕ) :
           rw [six_mul_sum_sq_succ (k + 1), six_mul_sum_sq_succ k]
       _ = 2 * ((k + 1) * (2 * k ^ 2 + 4 * k + 3)) := by ring
   omega
+
 /-- Real-valued sum of squared scores for odd pooled sample size $N = 2k + 1$. -/
 theorem sum_sq_ansariBradleyScore_odd_real (k : ℕ) :
     ∑ r : Fin (2 * k + 1), ((ansariBradleyScore (2 * k + 1) r : ℝ)) ^ 2 =
@@ -243,8 +257,10 @@ theorem sum_sq_ansariBradleyScore_odd_real (k : ℕ) :
 /-- The continuum Ansari–Bradley tent score-generating profile $\varphi_{\mathrm{AB}}(u) =
 \min(u, 1 - u)$ on $\mathbb{R}$. -/
 def ansariBradleyProfile (u : ℝ) : ℝ := min u (1 - u)
+
 /-- Definitional expansion of `ProbabilityTheory.ansariBradleyProfile`. -/
 theorem ansariBradleyProfile_def (u : ℝ) : ansariBradleyProfile u = min u (1 - u) := rfl
+
 /-- The tent profile `ProbabilityTheory.ansariBradleyProfile` is $1$-Lipschitz on $\mathbb{R}$. -/
 theorem lipschitzWith_ansariBradleyProfile : LipschitzWith 1 ansariBradleyProfile := by
   refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
@@ -253,17 +269,21 @@ theorem lipschitzWith_ansariBradleyProfile : LipschitzWith 1 ansariBradleyProfil
   rcases min_cases x (1 - x) with ⟨hx1, hx2⟩ | ⟨hx1, hx2⟩ <;>
     rcases min_cases y (1 - y) with ⟨hy1, hy2⟩ | ⟨hy1, hy2⟩ <;>
     rw [hx1, hy1, abs_le] <;> constructor <;> linarith [le_abs_self (x - y), neg_le_abs (x - y)]
+
 /-- On $[0, 1]$, `ProbabilityTheory.ansariBradleyProfile` is nonnegative. -/
 theorem ansariBradleyProfile_nonneg_of_mem_Icc {u : ℝ} (hu : u ∈ Set.Icc 0 1) :
     0 ≤ ansariBradleyProfile u := le_min hu.1 (sub_nonneg.mpr hu.2)
+
 /-- Global peak bound `ansariBradleyProfile u ≤ 1 / 2` for all $u \in \mathbb{R}$. -/
 theorem ansariBradleyProfile_le_half (u : ℝ) : ansariBradleyProfile u ≤ 1 / 2 := by
   rw [ansariBradleyProfile_def]
   rcases min_cases u (1 - u) with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> linarith
+
 /-- Reflection symmetry $\varphi_{\mathrm{AB}}(1 - u) = \varphi_{\mathrm{AB}}(u)$ around $1 / 2$. -/
 theorem ansariBradleyProfile_symm (u : ℝ) :
     ansariBradleyProfile (1 - u) = ansariBradleyProfile u := by
   rw [ansariBradleyProfile_def, sub_sub_cancel, min_comm, ← ansariBradleyProfile_def]
+
 /-- Uniform discretization error bound ($0 < N$):
 $|R_N(r) / N - \varphi_{\mathrm{AB}}(r / N)| \le 1 / N$ for every $r \in \mathrm{Fin}\,N$. -/
 theorem abs_ansariBradleyScore_div_sub_profile_le {N : ℕ} (hN : 0 < N) (r : Fin N) :
@@ -299,11 +319,13 @@ noncomputable def ansariBradleyStat (m n : ℕ) (z : Fin (m + n) → ℝ) : ℝ 
 theorem ansariBradleyStat_def (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyStat m n z =
       twoSampleRankStat m n (fun r ↦ (ansariBradleyScore (m + n) r : ℝ)) z := rfl
+
 /-- Explicit first-sample sum formula for `ProbabilityTheory.ansariBradleyStat`. -/
 theorem ansariBradleyStat_eq_sum (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyStat m n z =
       ∑ i : Fin m, (ansariBradleyScore (m + n) (tupleRank z (Fin.castAdd n i)) : ℝ) := by
   rw [ansariBradleyStat_def, twoSampleRankStat_def]
+
 @[simp, grind =] theorem ansariBradleyStat_zero_left (n : ℕ) (z : Fin (0 + n) → ℝ) :
     ansariBradleyStat 0 n z = 0 := by
   rw [ansariBradleyStat_def, twoSampleRankStat_zero_left]
@@ -312,10 +334,12 @@ theorem ansariBradleyStat_eq_sum (m n : ℕ) (z : Fin (m + n) → ℝ) :
 two-sample statistic. -/
 noncomputable def ansariBradleyMean (m n : ℕ) : ℝ :=
   linearRankMean m (fun r : Fin (m + n) ↦ (ansariBradleyScore (m + n) r : ℝ))
+
 /-- Definitional expansion of `ProbabilityTheory.ansariBradleyMean`. -/
 theorem ansariBradleyMean_def (m n : ℕ) :
     ansariBradleyMean m n =
       linearRankMean m (fun r : Fin (m + n) ↦ (ansariBradleyScore (m + n) r : ℝ)) := rfl
+
 @[simp, grind =] theorem ansariBradleyMean_zero_left (n : ℕ) : ansariBradleyMean 0 n = 0 := by
   rw [ansariBradleyMean_def, linearRankMean_zero_left]
 
@@ -323,12 +347,15 @@ theorem ansariBradleyMean_def (m n : ℕ) :
 two-sample statistic. -/
 noncomputable def ansariBradleyVar (m n : ℕ) : ℝ :=
   linearRankVar m n (fun r : Fin (m + n) ↦ (ansariBradleyScore (m + n) r : ℝ))
+
 /-- Definitional expansion of `ProbabilityTheory.ansariBradleyVar`. -/
 theorem ansariBradleyVar_def (m n : ℕ) :
     ansariBradleyVar m n =
       linearRankVar m n (fun r : Fin (m + n) ↦ (ansariBradleyScore (m + n) r : ℝ)) := rfl
+
 @[simp, grind =] theorem ansariBradleyVar_zero_left (n : ℕ) : ansariBradleyVar 0 n = 0 := by
   rw [ansariBradleyVar_def, linearRankVar_zero_left]
+
 @[simp, grind =] theorem ansariBradleyVar_zero_right (m : ℕ) : ansariBradleyVar m 0 = 0 := by
   rw [ansariBradleyVar_def, linearRankVar_zero_right]
 
@@ -336,10 +363,12 @@ theorem ansariBradleyVar_def (m n : ℕ) :
 $W_{m,n}^*(z) = (W_{m,n}(z) - \mu_{\mathrm{AB}}(m, n)) / \sqrt{\sigma_{\mathrm{AB}}^2(m, n)}$. -/
 noncomputable def ansariBradleyZStat (m n : ℕ) (z : Fin (m + n) → ℝ) : ℝ :=
   linearRankZStat m n (fun r : Fin (m + n) ↦ (ansariBradleyScore (m + n) r : ℝ)) z
+
 /-- Definitional expansion of `ProbabilityTheory.ansariBradleyZStat`. -/
 theorem ansariBradleyZStat_def (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyZStat m n z =
       linearRankZStat m n (fun r : Fin (m + n) ↦ (ansariBradleyScore (m + n) r : ℝ)) z := rfl
+
 /-- Ratio representation of `ProbabilityTheory.ansariBradleyZStat` in terms of
 `ansariBradleyStat`, `ansariBradleyMean`, and `ansariBradleyVar`. -/
 theorem ansariBradleyZStat_eq_div (m n : ℕ) (z : Fin (m + n) → ℝ) :
@@ -352,24 +381,30 @@ theorem ansariBradleyZStat_eq_div (m n : ℕ) (z : Fin (m + n) → ℝ) :
 Ansari–Bradley test, testing greater dispersion in the first sample. -/
 noncomputable def ansariBradleyLeftPValue (m n : ℕ) (z : Fin (m + n) → ℝ) : ℝ :=
   cdf (gaussianReal 0 1) (ansariBradleyZStat m n z)
+
 /-- Definitional expansion of `ProbabilityTheory.ansariBradleyLeftPValue`. -/
 theorem ansariBradleyLeftPValue_def (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyLeftPValue m n z = cdf (gaussianReal 0 1) (ansariBradleyZStat m n z) := rfl
+
 /-- Upper-tail asymptotic normal $p$-value $p_{m,n}^{+}(z) = 1 - \Phi(W_{m,n}^*(z))$ of the
 Ansari–Bradley test, testing smaller dispersion in the first sample. -/
 noncomputable def ansariBradleyRightPValue (m n : ℕ) (z : Fin (m + n) → ℝ) : ℝ :=
   1 - cdf (gaussianReal 0 1) (ansariBradleyZStat m n z)
+
 /-- Definitional expansion of `ProbabilityTheory.ansariBradleyRightPValue`. -/
 theorem ansariBradleyRightPValue_def (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyRightPValue m n z = 1 - cdf (gaussianReal 0 1) (ansariBradleyZStat m n z) := rfl
+
 /-- Two-sided asymptotic normal $p$-value $p_{m,n}^{\pm}(z) = 2(1 - \Phi(|W_{m,n}^*(z)|))$ of the
 Ansari–Bradley test. -/
 noncomputable def ansariBradleyTwoSidedPValue (m n : ℕ) (z : Fin (m + n) → ℝ) : ℝ :=
   2 * (1 - cdf (gaussianReal 0 1) |ansariBradleyZStat m n z|)
+
 /-- Definitional expansion of `ProbabilityTheory.ansariBradleyTwoSidedPValue`. -/
 theorem ansariBradleyTwoSidedPValue_def (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyTwoSidedPValue m n z =
       2 * (1 - cdf (gaussianReal 0 1) |ansariBradleyZStat m n z|) := rfl
+
 /-- Complementarity $p_{m,n}^{-}(z) + p_{m,n}^{+}(z) = 1$ of the one-sided normal $p$-values. -/
 theorem ansariBradleyLeftPValue_add_ansariBradleyRightPValue (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyLeftPValue m n z + ansariBradleyRightPValue m n z = 1 := by
@@ -379,29 +414,35 @@ theorem ansariBradleyLeftPValue_add_ansariBradleyRightPValue (m n : ℕ) (z : Fi
 @[fun_prop] theorem measurable_ansariBradleyStat (m n : ℕ) :
     Measurable (ansariBradleyStat m n) :=
   measurable_twoSampleRankStat m n _
+
 /-- Every Ansari–Bradley statistic of an a.e.-measurable vector on a finite measure space belongs
 to $L^p$ for all $p \in [0, \infty]$. -/
 theorem memLp_ansariBradleyStat {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
     (m n : ℕ) {Z : Ω → Fin (m + n) → ℝ} (hZ : AEMeasurable Z P) (p : ℝ≥0∞) :
     MemLp (fun ω ↦ ansariBradleyStat m n (Z ω)) p P :=
   memLp_twoSampleRankStat m n _ hZ p
+
 /-- Integrability of `ProbabilityTheory.ansariBradleyStat` on any finite measure space. -/
 theorem integrable_ansariBradleyStat {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] (m n : ℕ) {Z : Ω → Fin (m + n) → ℝ} (hZ : AEMeasurable Z P) :
     Integrable (fun ω ↦ ansariBradleyStat m n (Z ω)) P :=
   integrable_twoSampleRankStat m n _ hZ
+
 /-- Borel measurability of `ProbabilityTheory.ansariBradleyZStat m n`. -/
 @[fun_prop] theorem measurable_ansariBradleyZStat (m n : ℕ) :
     Measurable (ansariBradleyZStat m n) :=
   measurable_linearRankZStat m n _
+
 /-- Borel measurability of `ProbabilityTheory.ansariBradleyLeftPValue m n`. -/
 @[fun_prop] theorem measurable_ansariBradleyLeftPValue (m n : ℕ) :
     Measurable (ansariBradleyLeftPValue m n) :=
   (monotone_cdf (gaussianReal 0 1)).measurable.comp (measurable_ansariBradleyZStat m n)
+
 /-- Borel measurability of `ProbabilityTheory.ansariBradleyRightPValue m n`. -/
 @[fun_prop] theorem measurable_ansariBradleyRightPValue (m n : ℕ) :
     Measurable (ansariBradleyRightPValue m n) :=
   measurable_const.sub (measurable_ansariBradleyLeftPValue m n)
+
 /-- Borel measurability of `ProbabilityTheory.ansariBradleyTwoSidedPValue m n`. -/
 @[fun_prop] theorem measurable_ansariBradleyTwoSidedPValue (m n : ℕ) :
     Measurable (ansariBradleyTwoSidedPValue m n) :=
@@ -434,27 +475,34 @@ private lemma cdf_gaussianReal_zero_one_lt_one (x : ℝ) : cdf (gaussianReal 0 1
 /-- Nonnegativity of `ProbabilityTheory.ansariBradleyLeftPValue`. -/
 theorem ansariBradleyLeftPValue_nonneg (m n : ℕ) (z : Fin (m + n) → ℝ) :
     0 ≤ ansariBradleyLeftPValue m n z := cdf_nonneg _ _
+
 /-- Upper bound `ansariBradleyLeftPValue m n z ≤ 1`. -/
 theorem ansariBradleyLeftPValue_le_one (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyLeftPValue m n z ≤ 1 := cdf_le_one _ _
+
 /-- Every lower-tail Ansari–Bradley normal $p$-value lies in $[0, 1]$. -/
 theorem ansariBradleyLeftPValue_mem_Icc (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyLeftPValue m n z ∈ Set.Icc 0 1 :=
   ⟨ansariBradleyLeftPValue_nonneg m n z, ansariBradleyLeftPValue_le_one m n z⟩
+
 /-- Nonnegativity of `ProbabilityTheory.ansariBradleyRightPValue`. -/
 theorem ansariBradleyRightPValue_nonneg (m n : ℕ) (z : Fin (m + n) → ℝ) :
     0 ≤ ansariBradleyRightPValue m n z := sub_nonneg.mpr (cdf_le_one _ _)
+
 /-- Upper bound `ansariBradleyRightPValue m n z ≤ 1`. -/
 theorem ansariBradleyRightPValue_le_one (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyRightPValue m n z ≤ 1 := sub_le_self 1 (cdf_nonneg _ _)
+
 /-- Every upper-tail Ansari–Bradley normal $p$-value lies in $[0, 1]$. -/
 theorem ansariBradleyRightPValue_mem_Icc (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyRightPValue m n z ∈ Set.Icc 0 1 :=
   ⟨ansariBradleyRightPValue_nonneg m n z, ansariBradleyRightPValue_le_one m n z⟩
+
 /-- Nonnegativity of `ProbabilityTheory.ansariBradleyTwoSidedPValue`. -/
 theorem ansariBradleyTwoSidedPValue_nonneg (m n : ℕ) (z : Fin (m + n) → ℝ) :
     0 ≤ ansariBradleyTwoSidedPValue m n z :=
   mul_nonneg zero_le_two (sub_nonneg.mpr (cdf_le_one _ _))
+
 /-- Upper bound `ansariBradleyTwoSidedPValue m n z ≤ 1` via $\Phi(|x|) \ge \Phi(0) = 1 / 2$. -/
 theorem ansariBradleyTwoSidedPValue_le_one (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyTwoSidedPValue m n z ≤ 1 := by
@@ -463,6 +511,7 @@ theorem ansariBradleyTwoSidedPValue_le_one (m n : ℕ) (z : Fin (m + n) → ℝ)
     rw [← cdf_gaussianReal_zero_one_zero]
     exact monotone_cdf (gaussianReal 0 1) (abs_nonneg _)
   linarith
+
 /-- Every two-sided Ansari–Bradley normal $p$-value lies in $[0, 1]$. -/
 theorem ansariBradleyTwoSidedPValue_mem_Icc (m n : ℕ) (z : Fin (m + n) → ℝ) :
     ansariBradleyTwoSidedPValue m n z ∈ Set.Icc 0 1 :=
@@ -473,22 +522,27 @@ $g : \mathbb{R} \to \mathbb{R}$. -/
 theorem ansariBradleyStat_comp_strictMono (m n : ℕ) {g : ℝ → ℝ} (hg : StrictMono g)
     (z : Fin (m + n) → ℝ) : ansariBradleyStat m n (g ∘ z) = ansariBradleyStat m n z :=
   twoSampleRankStat_comp_strictMono m n _ hg z
+
 @[simp] theorem ansariBradleyStat_add_const (m n : ℕ) (z : Fin (m + n) → ℝ) (c : ℝ) :
     ansariBradleyStat m n (fun i ↦ z i + c) = ansariBradleyStat m n z :=
   twoSampleRankStat_add_const m n _ z c
+
 /-- Positive scale invariance of `ProbabilityTheory.ansariBradleyStat` for $c > 0$. -/
 theorem ansariBradleyStat_const_mul_of_pos (m n : ℕ) {c : ℝ} (hc : 0 < c)
     (z : Fin (m + n) → ℝ) :
     ansariBradleyStat m n (fun i ↦ c * z i) = ansariBradleyStat m n z :=
   twoSampleRankStat_const_mul_of_pos m n _ hc z
+
 /-- Invariance of `ProbabilityTheory.ansariBradleyZStat` under any strictly increasing map
 $g : \mathbb{R} \to \mathbb{R}$. -/
 theorem ansariBradleyZStat_comp_strictMono (m n : ℕ) {g : ℝ → ℝ} (hg : StrictMono g)
     (z : Fin (m + n) → ℝ) : ansariBradleyZStat m n (g ∘ z) = ansariBradleyZStat m n z :=
   linearRankZStat_comp_strictMono m n _ hg z
+
 @[simp] theorem ansariBradleyZStat_add_const (m n : ℕ) (z : Fin (m + n) → ℝ) (c : ℝ) :
     ansariBradleyZStat m n (fun i ↦ z i + c) = ansariBradleyZStat m n z :=
   linearRankZStat_add_const m n _ z c
+
 /-- Positive scale invariance of `ProbabilityTheory.ansariBradleyZStat` for $c > 0$. -/
 theorem ansariBradleyZStat_const_mul_of_pos (m n : ℕ) {c : ℝ} (hc : 0 < c)
     (z : Fin (m + n) → ℝ) :
@@ -520,17 +574,20 @@ theorem tupleRank_neg_apply_of_injective {N : ℕ} {z : Fin N → ℝ} (hz : Fun
   rw [hneg_eq, hpart, Finset.card_sdiff_of_subset hsub,
     Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin, hlt]
   omega
+
 /-- Sign-flip invariance of `ProbabilityTheory.ansariBradleyStat` on injective tuples. -/
 theorem ansariBradleyStat_neg_of_injective (m n : ℕ) {z : Fin (m + n) → ℝ}
     (hz : Function.Injective z) :
     ansariBradleyStat m n (fun i ↦ -z i) = ansariBradleyStat m n z := by
   simp only [ansariBradleyStat_eq_sum, tupleRank_neg_apply_of_injective hz, ansariBradleyScore_rev]
+
 /-- Sign-flip invariance of `ProbabilityTheory.ansariBradleyZStat` on injective tuples. -/
 theorem ansariBradleyZStat_neg_of_injective (m n : ℕ) {z : Fin (m + n) → ℝ}
     (hz : Function.Injective z) :
     ansariBradleyZStat m n (fun i ↦ -z i) = ansariBradleyZStat m n z := by
   rw [ansariBradleyZStat_eq_div, ansariBradleyZStat_eq_div,
     ansariBradleyStat_neg_of_injective m n hz]
+
 /-- Nonzero scale invariance of `ProbabilityTheory.ansariBradleyStat` ($c \ne 0$) on injective
 tuples. -/
 theorem ansariBradleyStat_const_mul_of_injective (m n : ℕ) {c : ℝ} (hc : c ≠ 0)
@@ -541,6 +598,7 @@ theorem ansariBradleyStat_const_mul_of_injective (m n : ℕ) {c : ℝ} (hc : c �
     rw [hfun, ansariBradleyStat_const_mul_of_pos m n (neg_pos.mpr hneg),
       ansariBradleyStat_neg_of_injective m n hz]
   · exact ansariBradleyStat_const_mul_of_pos m n hpos z
+
 /-- Nonzero scale invariance of `ProbabilityTheory.ansariBradleyZStat` ($c \ne 0$) on injective
 tuples. -/
 theorem ansariBradleyZStat_const_mul_of_injective (m n : ℕ) {c : ℝ} (hc : c ≠ 0)
@@ -668,8 +726,10 @@ theorem ansariBradleyZStat_of_odd {m n : ℕ} (h : Odd (m + n)) (z : Fin (m + n)
 \mathbb{N}$. -/
 theorem ansariBradleyVar_nonneg (m n : ℕ) : 0 ≤ ansariBradleyVar m n :=
   linearRankVar_nonneg m n _
+
 @[simp, grind =] theorem ansariBradleyVar_one_one : ansariBradleyVar 1 1 = 0 := by
   rw [ansariBradleyVar_of_even (by decide)]; norm_num
+
 @[simp, grind =] theorem ansariBradleyZStat_one_one (z : Fin (1 + 1) → ℝ) :
     ansariBradleyZStat 1 1 z = 0 := by
   rw [ansariBradleyZStat_eq_div, ansariBradleyVar_one_one, Real.sqrt_zero, div_zero]
@@ -710,6 +770,7 @@ theorem hasLaw_ansariBradleyStat_of_hasLaw_uniformMeasure {Ω : Type*} [Measurab
       ((Equiv.Perm.uniformMeasure (Fin (m + n))).map fun σ : Equiv.Perm (Fin (m + n)) ↦
         ∑ i : Fin m, (ansariBradleyScore (m + n) (σ (Fin.castAdd n i)) : ℝ)) P :=
   hasLaw_twoSampleRankStat_of_hasLaw_uniformMeasure m n _ hZ
+
 /-- Pushforward law of `ansariBradleyZStat m n ∘ Z` when `tupleRank ∘ Z` follows
 `Equiv.Perm.uniformMeasure (Fin (m + n))`. -/
 theorem hasLaw_ansariBradleyZStat_of_hasLaw_uniformMeasure {Ω : Type*} [MeasurableSpace Ω]
@@ -720,6 +781,7 @@ theorem hasLaw_ansariBradleyZStat_of_hasLaw_uniformMeasure {Ω : Type*} [Measura
         ((∑ i : Fin m, (ansariBradleyScore (m + n) (σ (Fin.castAdd n i)) : ℝ)) -
           ansariBradleyMean m n) / √(ansariBradleyVar m n)) P :=
   hasLaw_linearRankZStat_of_hasLaw_uniformMeasure m n _ hZ
+
 /-- Exact null expectation $\mathbb{E}[W_{m,n}(Z)] = \mu_{\mathrm{AB}}(m, n)$ ($0 < m + n$)
 whenever `tupleRank ∘ Z` follows `Equiv.Perm.uniformMeasure (Fin (m + n))`. -/
 theorem integral_ansariBradleyStat_of_hasLaw_uniformMeasure {Ω : Type*} [MeasurableSpace Ω]
@@ -727,6 +789,7 @@ theorem integral_ansariBradleyStat_of_hasLaw_uniformMeasure {Ω : Type*} [Measur
     (hZ : HasLaw (fun ω ↦ tupleRank (Z ω)) (Equiv.Perm.uniformMeasure (Fin (m + n))) P) :
     (∫ ω, ansariBradleyStat m n (Z ω) ∂P) = ansariBradleyMean m n :=
   integral_twoSampleRankStat_of_hasLaw_uniformMeasure hmn _ hZ
+
 /-- Exact null expectation $\mathbb{E}[W_{m,n}(X)] = \mu_{\mathrm{AB}}(m, n)$ ($0 < m + n$) for
 mutually independent coordinates with a common atomless real law $\mu$. -/
 theorem integral_ansariBradleyStat_of_iIndepFun_noAtoms {Ω : Type*} [MeasurableSpace Ω]
@@ -734,6 +797,7 @@ theorem integral_ansariBradleyStat_of_iIndepFun_noAtoms {Ω : Type*} [Measurable
     {X : Fin (m + n) → Ω → ℝ} (h_indep : iIndepFun X P) (h_law : ∀ i, HasLaw (X i) μ P) :
     (∫ ω, ansariBradleyStat m n (fun i ↦ X i ω) ∂P) = ansariBradleyMean m n :=
   integral_twoSampleRankStat_of_iIndepFun_noAtoms hmn _ h_indep h_law
+
 /-- Exact null variance $\mathrm{Var}(W_{m,n}(Z)) = \sigma_{\mathrm{AB}}^2(m, n)$ ($1 < m + n$)
 whenever `tupleRank ∘ Z` follows `Equiv.Perm.uniformMeasure (Fin (m + n))`. -/
 theorem variance_ansariBradleyStat_of_hasLaw_uniformMeasure {Ω : Type*} [MeasurableSpace Ω]
@@ -741,6 +805,7 @@ theorem variance_ansariBradleyStat_of_hasLaw_uniformMeasure {Ω : Type*} [Measur
     (hZ : HasLaw (fun ω ↦ tupleRank (Z ω)) (Equiv.Perm.uniformMeasure (Fin (m + n))) P) :
     variance (fun ω ↦ ansariBradleyStat m n (Z ω)) P = ansariBradleyVar m n :=
   variance_twoSampleRankStat_of_hasLaw_uniformMeasure hmn _ hZ
+
 /-- Exact null variance $\mathrm{Var}(W_{m,n}(X)) = \sigma_{\mathrm{AB}}^2(m, n)$ ($1 < m + n$) for
 mutually independent coordinates with a common atomless real law $\mu$. -/
 theorem variance_ansariBradleyStat_of_iIndepFun_noAtoms {Ω : Type*} [MeasurableSpace Ω]
@@ -748,12 +813,14 @@ theorem variance_ansariBradleyStat_of_iIndepFun_noAtoms {Ω : Type*} [Measurable
     {X : Fin (m + n) → Ω → ℝ} (h_indep : iIndepFun X P) (h_law : ∀ i, HasLaw (X i) μ P) :
     variance (fun ω ↦ ansariBradleyStat m n (fun i ↦ X i ω)) P = ansariBradleyVar m n :=
   variance_twoSampleRankStat_of_iIndepFun_noAtoms hmn _ h_indep h_law
+
 /-- Under a uniform rank law ($0 < m + n$), `ansariBradleyZStat m n` has expectation $0$. -/
 theorem integral_ansariBradleyZStat_of_hasLaw_uniformMeasure {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {m n : ℕ} (hmn : 0 < m + n) {Z : Ω → Fin (m + n) → ℝ}
     (hZ : HasLaw (fun ω ↦ tupleRank (Z ω)) (Equiv.Perm.uniformMeasure (Fin (m + n))) P) :
     (∫ ω, ansariBradleyZStat m n (Z ω) ∂P) = 0 :=
   integral_linearRankZStat_of_hasLaw_uniformMeasure hmn _ hZ
+
 /-- For mutually independent coordinates with a common atomless real law $\mu$ ($0 < m + n$),
 `ansariBradleyZStat m n` has expectation $0$. -/
 theorem integral_ansariBradleyZStat_of_iIndepFun_noAtoms {Ω : Type*} [MeasurableSpace Ω]
@@ -762,6 +829,7 @@ theorem integral_ansariBradleyZStat_of_iIndepFun_noAtoms {Ω : Type*} [Measurabl
     (∫ ω, ansariBradleyZStat m n (fun i ↦ X i ω) ∂P) = 0 :=
   integral_ansariBradleyZStat_of_hasLaw_uniformMeasure hmn
     (hasLaw_tupleRank_of_iIndepFun_noAtoms h_indep h_law)
+
 /-- Under a uniform rank law with $m > 0$, $n > 0$, and $m + n \ge 3$, `ansariBradleyZStat m n` has
 exact unit variance $1$. -/
 theorem variance_ansariBradleyZStat_of_hasLaw_uniformMeasure {Ω : Type*} [MeasurableSpace Ω]
@@ -771,6 +839,7 @@ theorem variance_ansariBradleyZStat_of_hasLaw_uniformMeasure {Ω : Type*} [Measu
     variance (fun ω ↦ ansariBradleyZStat m n (Z ω)) P = 1 :=
   variance_linearRankZStat_of_hasLaw_uniformMeasure _
     (ansariBradleyVar_pos_iff.mpr ⟨hm, hn, hmn⟩) hZ
+
 /-- For mutually independent coordinates with a common atomless real law $\mu$ ($m > 0$, $n > 0$,
 $m + n \ge 3$), `ansariBradleyZStat m n` has exact unit variance $1$. -/
 theorem variance_ansariBradleyZStat_of_iIndepFun_noAtoms {Ω : Type*} [MeasurableSpace Ω]
@@ -791,15 +860,18 @@ section AnsariBradleyWitnesses
 (1, 2, 2, 1)$. -/
 theorem ansariBradleyScore_four : ansariBradleyScore 4 = ![1, 2, 2, 1] := by
   ext i; fin_cases i <;> rfl
+
 /-- Exact Ansari–Bradley null mean $\mu_{\mathrm{AB}}(2, 2) = 3$. -/
 theorem ansariBradleyMean_two_two : ansariBradleyMean 2 2 = 3 := by
   rw [ansariBradleyMean_of_even (by decide)]; norm_num
+
 /-- Exact Ansari–Bradley null variance $\sigma_{\mathrm{AB}}^2(2, 2) = 1 / 3$. -/
 theorem ansariBradleyVar_two_two : ansariBradleyVar 2 2 = 1 / 3 := by
   rw [ansariBradleyVar_of_even (by decide)]; norm_num
 
 private lemma strictMono_iota_four : StrictMono (![0, 1, 2, 3] : Fin 4 → ℝ) := by
   intro i j hij; fin_cases i <;> fin_cases j <;> simp at hij ⊢; norm_num
+
 private lemma tupleRank_iota_four : tupleRank (![0, 1, 2, 3] : Fin 4 → ℝ) = 1 :=
   tupleRank_eq_one_iff_monotone.mpr strictMono_iota_four.monotone
 
@@ -816,11 +888,13 @@ theorem ansariBradleyStat_two_two_outer : ansariBradleyStat 2 2 ![0, 3, 1, 2] = 
   rw [ansariBradleyStat_eq_sum, Fin.sum_univ_two, hrank]
   change (ansariBradleyScore 4 (σ 0) : ℝ) + (ansariBradleyScore 4 (σ 1) : ℝ) = 2
   rw [hσ.1, hσ.2.1]; norm_num [ansariBradleyScore_def]
+
 /-- Exact standardized Ansari–Bradley $Z$-statistic $W_{2,2}^*(0, 3, 1, 2) = -\sqrt{3}$ on the
 outer-dispersed configuration. -/
 theorem ansariBradleyZStat_two_two_outer : ansariBradleyZStat 2 2 ![0, 3, 1, 2] = -√3 := by
   rw [ansariBradleyZStat_eq_div, ansariBradleyStat_two_two_outer, ansariBradleyMean_two_two,
     ansariBradleyVar_two_two, Real.sqrt_div zero_le_one, Real.sqrt_one]; norm_num
+
 /-- Exact Ansari–Bradley statistic $W_{2,2}(1, 2, 0, 3) = 4$ on the inner-concentrated
 configuration. -/
 theorem ansariBradleyStat_two_two_inner : ansariBradleyStat 2 2 ![1, 2, 0, 3] = 4 := by
@@ -834,6 +908,7 @@ theorem ansariBradleyStat_two_two_inner : ansariBradleyStat 2 2 ![1, 2, 0, 3] = 
   rw [ansariBradleyStat_eq_sum, Fin.sum_univ_two, hrank]
   change (ansariBradleyScore 4 (σ 0) : ℝ) + (ansariBradleyScore 4 (σ 1) : ℝ) = 4
   rw [hσ.1, hσ.2.1]; norm_num [ansariBradleyScore_def]
+
 /-- Exact standardized Ansari–Bradley $Z$-statistic $W_{2,2}^*(1, 2, 0, 3) = \sqrt{3}$ on the
 inner-concentrated configuration. -/
 theorem ansariBradleyZStat_two_two_inner : ansariBradleyZStat 2 2 ![1, 2, 0, 3] = √3 := by

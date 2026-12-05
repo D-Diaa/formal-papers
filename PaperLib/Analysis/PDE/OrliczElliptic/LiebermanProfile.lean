@@ -70,6 +70,7 @@ def IsLiebermanProfile (G g : ℝ → ℝ) (δ₀ g₀ : ℝ) : Prop :=
   IsNFunction G ∧ ContinuousOn g (Ici 0) ∧ ContDiffOn ℝ 1 g (Ioi 0) ∧
     (∀ t ≥ 0, HasDerivWithinAt G (g t) (Ici 0) t) ∧
     0 < δ₀ ∧ δ₀ ≤ g₀ ∧ ∀ t > 0, δ₀ ≤ t * deriv g t / g t ∧ t * deriv g t / g t ≤ g₀
+
 theorem isLiebermanProfile_def (G g : ℝ → ℝ) (δ₀ g₀ : ℝ) :
     IsLiebermanProfile G g δ₀ g₀ =
       (IsNFunction G ∧ ContinuousOn g (Ici 0) ∧ ContDiffOn ℝ 1 g (Ioi 0) ∧
@@ -83,28 +84,37 @@ theorem isLiebermanProfile_iff :
       IsNFunction G ∧ ContinuousOn g (Ici 0) ∧ ContDiffOn ℝ 1 g (Ioi 0) ∧
         (∀ t ≥ 0, HasDerivWithinAt G (g t) (Ici 0) t) ∧
         0 < δ₀ ∧ δ₀ ≤ g₀ ∧ ∀ t > 0, δ₀ ≤ t * deriv g t / g t ∧ t * deriv g t / g t ≤ g₀ := Iff.rfl
+
 /-- Underlying $N$-function property of a Lieberman profile. -/
 theorem IsLiebermanProfile.isNFunction (h : IsLiebermanProfile G g δ₀ g₀) : IsNFunction G := h.1
+
 /-- Continuity of the derivative profile `g` on `[0, ∞)`. -/
 theorem IsLiebermanProfile.continuousOn_deriv (h : IsLiebermanProfile G g δ₀ g₀) :
     ContinuousOn g (Ici 0) := h.2.1
+
 /-- Continuous differentiability of `g` on `(0, ∞)`. -/
 theorem IsLiebermanProfile.contDiffOn_deriv (h : IsLiebermanProfile G g δ₀ g₀) :
     ContDiffOn ℝ 1 g (Ioi 0) := h.2.2.1
+
 /-- Primitive condition on `[0, ∞)`: `G` has derivative `g t` within `[0, ∞)` at every `t ≥ 0`. -/
 theorem IsLiebermanProfile.hasDerivWithinAt (h : IsLiebermanProfile G g δ₀ g₀) {t : ℝ}
     (ht : 0 ≤ t) : HasDerivWithinAt G (g t) (Ici 0) t := h.2.2.2.1 t ht
+
 /-- Strict positivity of the lower Lieberman exponent `δ₀`. -/
 theorem IsLiebermanProfile.delta0_pos (h : IsLiebermanProfile G g δ₀ g₀) : 0 < δ₀ := h.2.2.2.2.1
+
 /-- Ordering `δ₀ ≤ g₀` of the Lieberman exponents. -/
 theorem IsLiebermanProfile.delta0_le_g0 (h : IsLiebermanProfile G g δ₀ g₀) : δ₀ ≤ g₀ :=
   h.2.2.2.2.2.1
+
 /-- Strict positivity of the upper Lieberman exponent `g₀`. -/
 theorem IsLiebermanProfile.g0_pos (h : IsLiebermanProfile G g δ₀ g₀) : 0 < g₀ :=
   lt_of_lt_of_le h.delta0_pos h.delta0_le_g0
+
 /-- Two-sided Lieberman quotient condition on `(0, ∞)`. -/
 theorem IsLiebermanProfile.quotient_bounds (h : IsLiebermanProfile G g δ₀ g₀) {t : ℝ} (ht : 0 < t) :
     δ₀ ≤ t * deriv g t / g t ∧ t * deriv g t / g t ≤ g₀ := h.2.2.2.2.2.2 t ht
+
 /-- On `(0, ∞)`, `G` has classical two-sided derivative `g t`. -/
 theorem IsLiebermanProfile.hasDerivAt_of_pos (h : IsLiebermanProfile G g δ₀ g₀) {t : ℝ}
     (ht : 0 < t) : HasDerivAt G (g t) t := (h.hasDerivWithinAt ht.le).hasDerivAt (Ici_mem_nhds ht)
@@ -144,6 +154,7 @@ theorem IsLiebermanProfile.hasDerivAt_all (h : IsLiebermanProfile G g δ₀ g₀
 private lemma IsLiebermanProfile.hasDerivAt_of_nonneg (h : IsLiebermanProfile G g δ₀ g₀) {t : ℝ}
     (ht : 0 ≤ t) : HasDerivAt G (g t) t := by
   have hd := h.hasDerivAt_all t; rwa [ite_eq_left_iff.2 fun hle ↦ (hle ht).elim] at hd
+
 private lemma IsLiebermanProfile.differentiableAt_deriv_of_pos (h : IsLiebermanProfile G g δ₀ g₀)
     {t : ℝ} (ht : 0 < t) : DifferentiableAt ℝ g t :=
   (h.contDiffOn_deriv.contDiffAt (Ioi_mem_nhds ht)).differentiableAt one_ne_zero
@@ -156,27 +167,33 @@ theorem IsLiebermanProfile.le_mul_deriv (h : IsLiebermanProfile G g δ₀ g₀) 
     (mem_univ t) ht_pos (h.hasDerivAt_of_pos ht_pos)
   rw [slope_def_field, h.isNFunction.map_zero, sub_zero, sub_zero, div_le_iff₀ ht_pos] at hslope
   linarith
+
 /-- For every `t > 0`, `g t` is strictly positive. -/
 theorem IsLiebermanProfile.pos_of_pos (h : IsLiebermanProfile G g δ₀ g₀) {t : ℝ} (ht : 0 < t) :
     0 < g t := pos_of_mul_pos_right
   (lt_of_lt_of_le (h.isNFunction.pos_of_ne_zero ht.ne') (h.le_mul_deriv ht.le)) ht.le
+
 /-- For every `t ≥ 0`, `g t` is nonnegative. -/
 theorem IsLiebermanProfile.nonneg_of_nonneg (h : IsLiebermanProfile G g δ₀ g₀) {t : ℝ}
     (ht : 0 ≤ t) : 0 ≤ g t := (eq_or_lt_of_le ht).elim (fun h0 ↦ by simp [← h0, h.map_zero_deriv])
   (fun hpos ↦ (h.pos_of_pos hpos).le)
+
 private lemma IsLiebermanProfile.mul_deriv_bounds (h : IsLiebermanProfile G g δ₀ g₀) {t : ℝ}
     (ht : 0 < t) : δ₀ * g t ≤ t * deriv g t ∧ t * deriv g t ≤ g₀ * g t :=
   ⟨(le_div_iff₀ (h.pos_of_pos ht)).1 (h.quotient_bounds ht).1,
     (div_le_iff₀ (h.pos_of_pos ht)).1 (h.quotient_bounds ht).2⟩
+
 /-- For every `t > 0`, `deriv g t` is strictly positive. -/
 theorem IsLiebermanProfile.deriv_pos_of_pos (h : IsLiebermanProfile G g δ₀ g₀) {t : ℝ}
     (ht : 0 < t) : 0 < deriv g t := pos_of_mul_pos_right
   (lt_of_lt_of_le (mul_pos h.delta0_pos (h.pos_of_pos ht)) (h.mul_deriv_bounds ht).1) ht.le
+
 /-- Strict monotonicity of the derivative density `g` on `[0, ∞)`. -/
 theorem IsLiebermanProfile.strictMonoOn_Ici (h : IsLiebermanProfile G g δ₀ g₀) :
     StrictMonoOn g (Ici 0) := by
   refine strictMonoOn_of_deriv_pos (convex_Ici 0) h.continuousOn_deriv ?_
   rw [interior_Ici]; exact fun _ hx ↦ h.deriv_pos_of_pos hx
+
 /-- Coercivity of the derivative density: `g t → +∞` as `t → +∞`. -/
 theorem IsLiebermanProfile.tendsto_deriv_atTop (h : IsLiebermanProfile G g δ₀ g₀) :
     Tendsto g atTop atTop :=
@@ -245,6 +262,7 @@ theorem IsLiebermanProfile.hasScalingBounds_deriv (h : IsLiebermanProfile G g δ
     HasScalingBounds g δ₀ g₀ :=
   hasScalingBounds_of_deriv_bounds h.map_zero_deriv h.delta0_pos h.delta0_le_g0
     (fun _ hτ ↦ (h.differentiableAt_deriv_of_pos hτ).hasDerivAt) (fun _ hτ ↦ h.mul_deriv_bounds hτ)
+
 /-- Derivative scaling inequalities: for all `s ≥ 0` and `t ≥ 0`,
 `simonenkoLower δ₀ g₀ s * g t ≤ g (s * t) ≤ simonenkoUpper δ₀ g₀ s * g t`. -/
 theorem IsLiebermanProfile.deriv_scaling_bounds (h : IsLiebermanProfile G g δ₀ g₀) {s t : ℝ}
@@ -267,12 +285,14 @@ theorem IsLiebermanProfile.contDiff_one (h : IsLiebermanProfile G g δ₀ g₀) 
   rcases eq_or_lt_of_le (mem_Iic.1 hx) with rfl | hx_neg
   · simp [h.map_zero_deriv]
   · simp [not_le.2 hx_neg]
+
 /-- $C^2$ regularity of `G` on `(0, ∞)`. -/
 theorem IsLiebermanProfile.contDiffOn_two_Ioi (h : IsLiebermanProfile G g δ₀ g₀) :
     ContDiffOn ℝ 2 G (Ioi 0) := by
   rw [show (2 : WithTop ℕ∞) = 1 + 1 from rfl, contDiffOn_succ_iff_deriv_of_isOpen isOpen_Ioi]
   exact ⟨fun _ hx ↦ (h.hasDerivAt_of_pos hx).differentiableAt.differentiableWithinAt,
     by simp, h.contDiffOn_deriv.congr fun _ hx ↦ (h.hasDerivAt_of_pos hx).deriv⟩
+
 /-- $C^2$ regularity of `G` on `ℝ \ {0}`. -/
 theorem IsLiebermanProfile.contDiffOn_two_compl_zero (h : IsLiebermanProfile G g δ₀ g₀) :
     ContDiffOn ℝ 2 G ({0}ᶜ) := by
@@ -325,6 +345,7 @@ theorem IsLiebermanProfile.hasScalingBounds (h : IsLiebermanProfile G g δ₀ g�
     (by linarith [h.delta0_le_g0]) (fun _ hτ ↦ h.hasDerivAt_of_pos hτ) fun τ hτ ↦ ?_
   obtain ⟨hlo, hhi⟩ := h.mul_div_le_and_le_mul_div hτ.le
   exact ⟨by linarith [(le_div_iff₀ h1δ).1 hhi], by linarith [(div_le_iff₀ h1g).1 hlo]⟩
+
 /-- Weakened scaling bounds on `G` with `(1 + g₀)` prefactors. -/
 theorem IsLiebermanProfile.scaling_bounds_div_mul (h : IsLiebermanProfile G g δ₀ g₀) {s t : ℝ}
     (hs : 0 ≤ s) (ht : 0 ≤ t) :
@@ -338,10 +359,12 @@ theorem IsLiebermanProfile.scaling_bounds_div_mul (h : IsLiebermanProfile G g δ
     (simonenkoLower_nonneg _ _ hs)).trans hlo, hhi.trans (by
       rw [mul_assoc]
       exact le_mul_of_one_le_left (mul_nonneg (simonenkoUpper_nonneg _ _ hs) hGt) h1g)⟩
+
 /-- Every Lieberman profile satisfies the global `Δ₂` condition. -/
 theorem IsLiebermanProfile.satisfiesDelta2 (h : IsLiebermanProfile G g δ₀ g₀) :
     SatisfiesDelta2 (toYoungFunction G) :=
   h.hasScalingBounds.satisfiesDelta2 h.isNFunction (by linarith [h.delta0_le_g0])
+
 /-- Subadditivity-up-to-constant inequality: `G (a + b) ≤ 2 ^ g₀ * (G a + G b)` for
 `a, b ≥ 0`. -/
 theorem IsLiebermanProfile.apply_add_le (h : IsLiebermanProfile G g δ₀ g₀) {a b : ℝ} (ha : 0 ≤ a)
@@ -356,6 +379,7 @@ theorem IsLiebermanProfile.apply_add_le (h : IsLiebermanProfile G g δ₀ g₀) 
   simp only [smul_eq_mul] at hconv
   linarith [mul_le_mul_of_nonneg_left hconv
     (mul_nonneg zero_le_two (Real.rpow_pos_of_pos zero_lt_two g₀).le)]
+
 /-- Weakened subadditivity bound: `G (a + b) ≤ 2 ^ g₀ * (1 + g₀) * (G a + G b)` for
 `a, b ≥ 0`. -/
 theorem IsLiebermanProfile.apply_add_le_mul_one_add (h : IsLiebermanProfile G g δ₀ g₀) {a b : ℝ}
@@ -374,11 +398,13 @@ theorem IsLiebermanProfile.hasScalingBounds_nComplement (h : IsLiebermanProfile 
     (by linarith) (by linarith [h.delta0_le_g0])
   rwa [show (1 + g₀) / (1 + g₀ - 1) = 1 + 1 / g₀ by field_simp [hg.ne']; ring,
     show (1 + δ₀) / (1 + δ₀ - 1) = 1 + 1 / δ₀ by field_simp [hδ.ne']; ring] at hc
+
 /-- Global `Δ₂` condition for the Legendre–Fenchel complement `nComplement G`. -/
 theorem IsLiebermanProfile.satisfiesDelta2_nComplement (h : IsLiebermanProfile G g δ₀ g₀) :
     SatisfiesDelta2 (toYoungFunction (nComplement G)) :=
   h.hasScalingBounds_nComplement.satisfiesDelta2 h.isNFunction.nComplement
     (by linarith [one_div_le_one_div_of_le h.delta0_pos h.delta0_le_g0])
+
 /-- **Legendre–Fenchel attainment identity**: `nComplement G (g t) = t * g t - G t` for `t ≥ 0`. -/
 theorem IsLiebermanProfile.nComplement_deriv_eq (h : IsLiebermanProfile G g δ₀ g₀) {t : ℝ}
     (ht : 0 ≤ t) : nComplement G (g t) = t * g t - G t := by
@@ -394,16 +420,19 @@ theorem IsLiebermanProfile.nComplement_deriv_eq (h : IsLiebermanProfile G g δ�
   · have hsl := h.isNFunction.convexOn.le_slope_of_hasDerivAt (mem_univ t) (mem_univ u) htu
       (h.hasDerivAt_of_nonneg ht)
     rw [slope_def_field, le_div_iff₀ (sub_pos.2 htu)] at hsl; linarith
+
 /-- Lower complementary derivative bound: `δ₀ * G t ≤ nComplement G (g t)` for all `t ≥ 0`. -/
 theorem IsLiebermanProfile.le_nComplement_deriv (h : IsLiebermanProfile G g δ₀ g₀) {t : ℝ}
     (ht : 0 ≤ t) : δ₀ * G t ≤ nComplement G (g t) := by
   rw [h.nComplement_deriv_eq ht]; have h1δ : 0 < 1 + δ₀ := by linarith [h.delta0_pos]
   linarith [(le_div_iff₀ h1δ).1 (h.mul_div_le_and_le_mul_div ht).2]
+
 /-- Upper complementary derivative bound: `nComplement G (g t) ≤ g₀ * G t` for all `t ≥ 0`. -/
 theorem IsLiebermanProfile.nComplement_deriv_le (h : IsLiebermanProfile G g δ₀ g₀) {t : ℝ}
     (ht : 0 ≤ t) : nComplement G (g t) ≤ g₀ * G t := by
   rw [h.nComplement_deriv_eq ht]; have h1g : 0 < 1 + g₀ := by linarith [h.g0_pos]
   linarith [(div_le_iff₀ h1g).1 (h.mul_div_le_and_le_mul_div ht).1]
+
 /-- **Quantitative unit-scale complement bound**: `nComplement G 1` is explicitly controlled by
 `(δ₀, g₀, G 1)` (with equality for all homogeneous power profiles `G(t) = |t|^p / p`). -/
 theorem IsLiebermanProfile.nComplement_one_le (h : IsLiebermanProfile G g δ₀ g₀) :
@@ -524,6 +553,7 @@ theorem IsLiebermanProfile.add {G₁ g₁ G₂ g₂ : ℝ → ℝ} {δ₁ g₁�
   rw [hd, Pi.add_apply, le_div_iff₀ hg_sum, div_le_iff₀ hg_sum]
   exact ⟨by nlinarith [min_le_left δ₁ δ₂, min_le_right δ₁ δ₂],
     by nlinarith [le_max_left g₁₀ g₂₀, le_max_right g₁₀ g₂₀]⟩
+
 /-- Closure of `IsLiebermanProfile` under positive linear combinations
 `(a • G₁ + b • G₂, a • g₁ + b • g₂)`. -/
 theorem IsLiebermanProfile.add_smul {G₁ g₁ G₂ g₂ : ℝ → ℝ} {δ₁ g₁₀ δ₂ g₂₀ a b : ℝ}
@@ -560,11 +590,13 @@ theorem isLiebermanProfile_rpow {p : ℝ} (hp : 1 < p) :
           show 1 + (p - 2) = p - 1 by ring],
       mul_div_cancel_right₀ _ (Real.rpow_pos_of_pos ht _).ne']
     exact ⟨le_rfl, le_rfl⟩
+
 /-- For `p ≥ 2`, the power derivative density `t ↦ |t| ^ (p - 1)` is convex on `[0, ∞)`. -/
 theorem convexOn_Ici_rpow_sub_one {p : ℝ} (hp : 2 ≤ p) :
     ConvexOn ℝ (Ici 0) (fun t : ℝ ↦ |t| ^ (p - 1)) :=
   (convexOn_rpow (by linarith : 1 ≤ p - 1)).congr fun _ hx ↦ by
     dsimp only; rw [abs_of_nonneg (mem_Ici.1 hx)]
+
 /-- Sharpness benchmark for $C^2$ regularity at `0`: `G(t) = (2 / 3) * |t| ^ (3 / 2)` and
 `g(t) = |t| ^ (1 / 2)` form a Lieberman profile with `δ₀ = g₀ = 1 / 2`. -/
 theorem isLiebermanProfile_rpow_three_halves :
@@ -684,27 +716,37 @@ theorem isLiebermanProfile_rpow_mul_log {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) 
 `twoSlopeDensity t = |t| ^ 5 / (1 + |t| ^ 3)`, transitioning smoothly from degree-5 growth near `0`
 (`g₀ = 5`) to quadratic growth near `∞` (`δ₀ = 2`). -/
 def twoSlopeDensity (t : ℝ) : ℝ := |t| ^ 5 / (1 + |t| ^ 3)
+
 theorem twoSlopeDensity_def (t : ℝ) : twoSlopeDensity t = |t| ^ 5 / (1 + |t| ^ 3) := (rfl)
+
 @[simp, grind =] theorem twoSlopeDensity_zero : twoSlopeDensity 0 = 0 := by
   simp [twoSlopeDensity_def]
+
 @[simp, grind =] theorem twoSlopeDensity_neg (t : ℝ) :
     twoSlopeDensity (-t) = twoSlopeDensity t := by simp [twoSlopeDensity_def]
+
 @[simp, grind =] theorem twoSlopeDensity_abs (t : ℝ) :
     twoSlopeDensity |t| = twoSlopeDensity t := by simp [twoSlopeDensity_def]
+
 theorem twoSlopeDensity_of_nonneg {t : ℝ} (ht : 0 ≤ t) :
     twoSlopeDensity t = t ^ 5 / (1 + t ^ 3) := by rw [twoSlopeDensity_def, abs_of_nonneg ht]
 
 /-- **Two-slope benchmark $N$-function**
 `twoSlopeNFunction t = ∫ s in 0..|t|, s ^ 5 / (1 + s ^ 3)`. -/
 def twoSlopeNFunction (t : ℝ) : ℝ := ∫ s in (0 : ℝ)..|t|, s ^ 5 / (1 + s ^ 3)
+
 theorem twoSlopeNFunction_def (t : ℝ) :
     twoSlopeNFunction t = ∫ s in (0 : ℝ)..|t|, s ^ 5 / (1 + s ^ 3) := (rfl)
+
 @[simp, grind =] theorem twoSlopeNFunction_zero : twoSlopeNFunction 0 = 0 := by
   simp [twoSlopeNFunction_def]
+
 @[simp, grind =] theorem twoSlopeNFunction_neg (t : ℝ) :
     twoSlopeNFunction (-t) = twoSlopeNFunction t := by simp [twoSlopeNFunction_def]
+
 @[simp, grind =] theorem twoSlopeNFunction_abs (t : ℝ) :
     twoSlopeNFunction |t| = twoSlopeNFunction t := by simp [twoSlopeNFunction_def]
+
 theorem twoSlopeNFunction_of_nonneg {t : ℝ} (ht : 0 ≤ t) :
     twoSlopeNFunction t = ∫ s in (0 : ℝ)..t, s ^ 5 / (1 + s ^ 3) := by
   rw [twoSlopeNFunction_def, abs_of_nonneg ht]
@@ -716,9 +758,11 @@ private lemma hasDerivAt_twoSlope_pos {t : ℝ} (ht : 0 < t) :
   have hd2 : HasDerivAt (fun s : ℝ ↦ 1 + s ^ 3) (3 * t ^ 2) t := by
     simpa using (hasDerivAt_pow 3 t).const_add 1
   convert hd1.div hd2 (by positivity) using 1; ring
+
 private lemma continuous_twoSlopeDensity : Continuous twoSlopeDensity := by
   rw [show twoSlopeDensity = fun t : ℝ ↦ |t| ^ 5 / (1 + |t| ^ 3) from funext twoSlopeDensity_def]
   exact Continuous.div (by fun_prop) (by fun_prop) fun t ↦ (by positivity : 0 < 1 + |t| ^ 3).ne'
+
 /-- **Strict subquadratic upper bound** `twoSlopeDensity t < t ^ 2` for every `t > 0`. -/
 theorem twoSlopeDensity_lt_sq {t : ℝ} (ht : 0 < t) : twoSlopeDensity t < t ^ 2 := by
   rw [twoSlopeDensity_of_nonneg ht.le, div_lt_iff₀ (by positivity)]; linarith [sq_pos_of_pos ht]
@@ -813,9 +857,12 @@ variable {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E] [NormedSpace
 /-- **Nonlinear $g$-Laplacian flux vector field** `orliczFlux g ξ = (g ‖ξ‖ / ‖ξ‖) • ξ`
 (evaluating to `0` at `ξ = 0` via `• 0 = 0`). -/
 def orliczFlux (g : ℝ → ℝ) (ξ : E) : E := (g ‖ξ‖ / ‖ξ‖) • ξ
+
 theorem orliczFlux_def (g : ℝ → ℝ) (ξ : E) : orliczFlux g ξ = (g ‖ξ‖ / ‖ξ‖) • ξ := (rfl)
+
 @[simp, grind =] theorem orliczFlux_zero (g : ℝ → ℝ) : orliczFlux g (0 : E) = 0 := by
   simp [orliczFlux_def]
+
 @[simp, grind =] theorem orliczFlux_neg (g : ℝ → ℝ) (ξ : E) :
     orliczFlux g (-ξ) = -orliczFlux g ξ := by simp [orliczFlux_def]
 
@@ -927,6 +974,7 @@ theorem IsLiebermanProfile.inner_orliczFlux_sub_pos (h : IsLiebermanProfile G g 
     exact mul_pos (by linarith [div_pos (h.pos_of_pos ha_pos) ha_pos]) (sub_pos.2 hcs_lt)
   · linarith [mul_pos (sub_pos.2 (h.strictMonoOn_Ici
       (mem_Ici.2 (norm_nonneg b)) (mem_Ici.2 (norm_nonneg a)) hgt)) (sub_pos.2 hgt)]
+
 /-- Characterization of strict positivity:
 `0 < ⟪orliczFlux g a - orliczFlux g b, a - b⟫_ℝ ↔ a ≠ b`. -/
 theorem IsLiebermanProfile.inner_orliczFlux_sub_pos_iff (h : IsLiebermanProfile G g δ₀ g₀)

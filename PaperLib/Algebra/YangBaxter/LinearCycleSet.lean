@@ -83,10 +83,13 @@ section Trivial
 variable (A : Type*) [LinearCycleSet A]
 /-- A linear cycle set $A$ is **trivial** if $\sigma_x(y) = y$ for all $x, y \in A$. -/
 def IsTrivial : Prop := ∀ x y : A, sigma x y = y
+
 /-- Definitional equality for `LinearCycleSet.IsTrivial`. -/
 theorem isTrivial_def : IsTrivial A = (∀ x y : A, sigma x y = y) := rfl
+
 /-- Unfolding characterization of `LinearCycleSet.IsTrivial`. -/
 @[simp, grind =] theorem isTrivial_iff : IsTrivial A ↔ ∀ x y : A, sigma x y = y := Iff.rfl
+
 /-- A linear cycle set $A$ is trivial iff every left translation $\sigma_x$ equals $1$. -/
 theorem isTrivial_iff_sigma_eq_one : IsTrivial A ↔ ∀ x : A, sigma x = 1 :=
   ⟨fun h x ↦ Equiv.ext (h x), fun h x y ↦ Equiv.congr_fun (h x) y⟩
@@ -116,7 +119,9 @@ def equiv : TrivialLinearCycleSet G ≃ G := ⟨toAdd, ofAdd, fun _ ↦ rfl, fun
 
 variable (G) in
 theorem equiv_def : equiv G = ⟨toAdd, ofAdd, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply (x : TrivialLinearCycleSet G) : equiv G x = x.toAdd := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (g : G) : (equiv G).symm g = ofAdd g := rfl
 
 instance instAddCommGroup [AddCommGroup G] : AddCommGroup (TrivialLinearCycleSet G) :=
@@ -124,10 +129,13 @@ instance instAddCommGroup [AddCommGroup G] : AddCommGroup (TrivialLinearCycleSet
 
 @[simp, grind =] theorem toAdd_zero [AddCommGroup G] :
     (0 : TrivialLinearCycleSet G).toAdd = 0 := rfl
+
 @[simp, grind =] theorem toAdd_add [AddCommGroup G] (x y : TrivialLinearCycleSet G) :
     (x + y).toAdd = x.toAdd + y.toAdd := rfl
+
 @[simp, grind =] theorem toAdd_neg [AddCommGroup G] (x : TrivialLinearCycleSet G) :
     (-x).toAdd = -x.toAdd := rfl
+
 @[simp, grind =] theorem toAdd_sub [AddCommGroup G] (x y : TrivialLinearCycleSet G) :
     (x - y).toAdd = x.toAdd - y.toAdd := rfl
 
@@ -144,8 +152,10 @@ theorem isTrivial [AddCommGroup G] : LinearCycleSet.IsTrivial (TrivialLinearCycl
 
 instance instNontrivial [Nontrivial G] : Nontrivial (TrivialLinearCycleSet G) :=
   (equiv G).symm.injective.nontrivial
+
 instance instFintype [Fintype G] : Fintype (TrivialLinearCycleSet G) :=
   Fintype.ofEquiv G (equiv G).symm
+
 instance instFinite [Finite G] : Finite (TrivialLinearCycleSet G) :=
   Finite.of_equiv G (equiv G).symm
 
@@ -171,46 +181,60 @@ variable {A B C D : Type*} [LinearCycleSet A] [LinearCycleSet B] [LinearCycleSet
 instance instFunLike : FunLike (LinearCycleSetHom A B) A B where
   coe f := f.toFun
   coe_injective f₁ f₂ h := by cases f₁; cases f₂; congr; exact DFunLike.coe_injective h
+
 /-- Every `LinearCycleSetHom` is an additive monoid homomorphism. -/
 instance instAddMonoidHomClass : AddMonoidHomClass (LinearCycleSetHom A B) A B where
   map_add f := f.map_add'
   map_zero f := f.map_zero'
+
 /-- Extensionality for `LinearCycleSetHom`. -/
 @[ext] theorem ext {f₁ f₂ : LinearCycleSetHom A B} (h : ∀ x : A, f₁ x = f₂ x) : f₁ = f₂ :=
   DFunLike.ext f₁ f₂ h
+
 @[simp, grind =] theorem toAddMonoidHom_apply (f : LinearCycleSetHom A B) (x : A) :
     f.toAddMonoidHom x = f x := rfl
+
 @[simp, grind =] theorem map_sigma (f : LinearCycleSetHom A B) (x y : A) :
     f (LinearCycleSet.sigma x y) = LinearCycleSet.sigma (f x) (f y) := f.map_sigma' x y
+
 /-- Every linear cycle set homomorphism commutes with inverse left translations
 $\sigma_x^{-1}$. -/
 @[simp, grind =] theorem map_sigma_symm (f : LinearCycleSetHom A B) (x y : A) :
     f ((LinearCycleSet.sigma x).symm y) = (LinearCycleSet.sigma (f x)).symm (f y) :=
   (LinearCycleSet.sigma (f x)).injective
     (by rw [← f.map_sigma, Equiv.apply_symm_apply, Equiv.apply_symm_apply])
+
 variable (A) in
 /-- The identity homomorphism of a linear cycle set $A$. -/
 def id : LinearCycleSetHom A A where
   toFun a := a; map_zero' := rfl; map_add' _ _ := rfl; map_sigma' _ _ := rfl
+
 variable (A) in
 theorem id_def :
     LinearCycleSetHom.id A = ⟨AddMonoidHom.id A, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem id_apply (x : A) : LinearCycleSetHom.id A x = x := rfl
+
 /-- Composition of linear cycle set homomorphisms $g : B \to C$ and $f : A \to B$. -/
 def comp (g : LinearCycleSetHom B C) (f : LinearCycleSetHom A B) : LinearCycleSetHom A C where
   toFun a := g (f a); map_zero' := by rw [map_zero, map_zero]
   map_add' a b := by rw [map_add, map_add]
   map_sigma' x y := by rw [f.map_sigma, g.map_sigma]
+
 theorem comp_def (g : LinearCycleSetHom B C) (f : LinearCycleSetHom A B) :
     g.comp f = ⟨g.toAddMonoidHom.comp f.toAddMonoidHom, fun x y ↦ by
       change g (f (LinearCycleSet.sigma x y)) = LinearCycleSet.sigma (g (f x)) (g (f y))
       rw [f.map_sigma, g.map_sigma]⟩ := rfl
+
 @[simp, grind =] theorem comp_apply (g : LinearCycleSetHom B C) (f : LinearCycleSetHom A B)
     (x : A) : (g.comp f) x = g (f x) := rfl
+
 @[simp, grind =] theorem comp_id (f : LinearCycleSetHom A B) :
     f.comp (LinearCycleSetHom.id A) = f := ext fun _ ↦ rfl
+
 @[simp, grind =] theorem id_comp (f : LinearCycleSetHom A B) :
     (LinearCycleSetHom.id B).comp f = f := ext fun _ ↦ rfl
+
 /-- Associativity of composition of linear cycle set homomorphisms. -/
 theorem comp_assoc (h : LinearCycleSetHom C D) (g : LinearCycleSetHom B C)
     (f : LinearCycleSetHom A B) : h.comp (g.comp f) = (h.comp g).comp f := ext fun _ ↦ rfl
@@ -233,63 +257,85 @@ instance instEquivLike : EquivLike (LinearCycleSetEquiv A B) A B where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by
     cases e₁; cases e₂; congr; exact AddEquiv.ext (congr_fun h₁)
+
 /-- Every `LinearCycleSetEquiv` is an additive group equivalence. -/
 instance instAddEquivClass : AddEquivClass (LinearCycleSetEquiv A B) A B where
   map_add e := e.map_add'
+
 /-- Extensionality for `LinearCycleSetEquiv`. -/
 @[ext] theorem ext {e₁ e₂ : LinearCycleSetEquiv A B} (h : ∀ x : A, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem toAddEquiv_apply (e : LinearCycleSetEquiv A B) (x : A) :
     e.toAddEquiv x = e x := rfl
+
 /-- Underlying `LinearCycleSetHom` of a linear cycle set isomorphism. -/
 def toLinearCycleSetHom (e : LinearCycleSetEquiv A B) : LinearCycleSetHom A B where
   toFun := e; map_zero' := map_zero e; map_add' := map_add e; map_sigma' := e.map_sigma'
+
 theorem toLinearCycleSetHom_def (e : LinearCycleSetEquiv A B) :
     e.toLinearCycleSetHom = ⟨e.toAddEquiv.toAddMonoidHom, e.map_sigma'⟩ := rfl
+
 @[simp, grind =] theorem toLinearCycleSetHom_apply (e : LinearCycleSetEquiv A B) (x : A) :
     e.toLinearCycleSetHom x = e x := rfl
+
 @[simp, grind =] theorem map_sigma (e : LinearCycleSetEquiv A B) (x y : A) :
     e (LinearCycleSet.sigma x y) = LinearCycleSet.sigma (e x) (e y) := e.map_sigma' x y
+
 @[simp, grind =] theorem map_sigma_symm (e : LinearCycleSetEquiv A B) (x y : A) :
     e ((LinearCycleSet.sigma x).symm y) = (LinearCycleSet.sigma (e x)).symm (e y) :=
   e.toLinearCycleSetHom.map_sigma_symm x y
+
 variable (A) in
 /-- Identity linear cycle set isomorphism on $A$. -/
 def refl : LinearCycleSetEquiv A A where
   toAddEquiv := AddEquiv.refl A; map_sigma' _ _ := rfl
+
 variable (A) in
 theorem refl_def : LinearCycleSetEquiv.refl A = ⟨AddEquiv.refl A, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem refl_apply (x : A) : LinearCycleSetEquiv.refl A x = x := rfl
+
 /-- Inverse of a linear cycle set isomorphism $e : A \simeq B$. -/
 def symm (e : LinearCycleSetEquiv A B) : LinearCycleSetEquiv B A where
   toAddEquiv := e.toAddEquiv.symm
   map_sigma' y₁ y₂ := by
     have h := congr_arg e.invFun (e.map_sigma' (e.invFun y₁) (e.invFun y₂))
     rw [e.left_inv, e.right_inv, e.right_inv] at h; exact h.symm
+
 theorem symm_def (e : LinearCycleSetEquiv A B) :
     e.symm = ⟨e.toAddEquiv.symm, fun y₁ y₂ ↦ by
       have h := congr_arg e.invFun (e.map_sigma' (e.invFun y₁) (e.invFun y₂))
       rw [e.left_inv, e.right_inv, e.right_inv] at h; exact h.symm⟩ := rfl
+
 @[simp, grind =] theorem toAddEquiv_symm_apply (e : LinearCycleSetEquiv A B) (b : B) :
     e.toAddEquiv.symm b = e.symm b := rfl
+
 @[simp, grind =] theorem refl_symm :
     (LinearCycleSetEquiv.refl A).symm = LinearCycleSetEquiv.refl A := rfl
+
 @[simp, grind =] theorem apply_symm_apply (e : LinearCycleSetEquiv A B) (b : B) :
     e (e.symm b) = b := e.toAddEquiv.apply_symm_apply b
+
 @[simp, grind =] theorem symm_apply_apply (e : LinearCycleSetEquiv A B) (a : A) :
     e.symm (e a) = a := e.toAddEquiv.symm_apply_apply a
+
 @[simp, grind =] theorem symm_symm (e : LinearCycleSetEquiv A B) : e.symm.symm = e :=
   ext fun _ ↦ rfl
+
 /-- Composition of linear cycle set isomorphisms $e_1 : A \simeq B$ and $e_2 : B \simeq C$. -/
 def trans (e₁ : LinearCycleSetEquiv A B) (e₂ : LinearCycleSetEquiv B C) :
     LinearCycleSetEquiv A C where
   toAddEquiv := e₁.toAddEquiv.trans e₂.toAddEquiv
   map_sigma' x y := (congr_arg e₂.toFun (e₁.map_sigma' x y)).trans (e₂.map_sigma' _ _)
+
 theorem trans_def (e₁ : LinearCycleSetEquiv A B) (e₂ : LinearCycleSetEquiv B C) :
     e₁.trans e₂ = ⟨e₁.toAddEquiv.trans e₂.toAddEquiv,
       fun x y ↦ (congr_arg e₂.toFun (e₁.map_sigma' x y)).trans (e₂.map_sigma' _ _)⟩ := rfl
+
 @[simp, grind =] theorem trans_apply (e₁ : LinearCycleSetEquiv A B) (e₂ : LinearCycleSetEquiv B C)
     (a : A) : (e₁.trans e₂) a = e₂ (e₁ a) := rfl
+
 @[simp, grind =] theorem trans_symm_apply (e₁ : LinearCycleSetEquiv A B)
     (e₂ : LinearCycleSetEquiv B C) (c : C) : (e₁.trans e₂).symm c = e₁.symm (e₂.symm c) := rfl
 end LinearCycleSetEquiv
@@ -306,25 +352,32 @@ variable {A : Type*} [LinearCycleSet A]
 automorphism of $(A, +)$. -/
 def sigmaAddEquiv (x : A) : A ≃+ A where
   toEquiv := sigma x; map_add' := sigma_add x
+
 theorem sigmaAddEquiv_def (x : A) : sigmaAddEquiv x = ⟨sigma x, sigma_add x⟩ := rfl
+
 @[simp, grind =] theorem sigmaAddEquiv_apply (x y : A) : sigmaAddEquiv x y = sigma x y := rfl
+
 @[simp, grind =] theorem sigmaAddEquiv_symm_apply (x y : A) :
     (sigmaAddEquiv x).symm y = (sigma x).symm y := rfl
 
 /-- In any linear cycle set $A$, $x \cdot 0 = 0$ for all $x \in A$. -/
 @[simp, grind =] theorem sigma_zero_right (x : A) : sigma x 0 = 0 := (sigmaAddEquiv x).map_zero
+
 /-- In any linear cycle set $A$, $x \cdot (-y) = -(x \cdot y)$ for all $x, y \in A$. -/
 @[simp, grind =] theorem sigma_neg_right (x y : A) : sigma x (-y) = -(sigma x y) :=
   (sigmaAddEquiv x).map_neg y
+
 /-- In any linear cycle set $A$, $x \cdot (y - z) = x \cdot y - x \cdot z$ for all
 $x, y, z \in A$. -/
 @[simp, grind =] theorem sigma_sub_right (x y z : A) :
     sigma x (y - z) = sigma x y - sigma x z :=
   (sigmaAddEquiv x).map_sub y z
+
 /-- In any linear cycle set $A$, $0 \cdot z = z$ for all $z \in A$. -/
 @[simp, grind =] theorem sigma_zero_left (z : A) : sigma (0 : A) z = z := by
   have h := add_sigma (0 : A) 0 z; rw [zero_add, sigma_zero_right] at h
   exact ((sigma (0 : A)).injective h).symm
+
 /-- In any linear cycle set $A$, $\sigma_0 = 1$ in $\mathrm{Sym}(A)$. -/
 @[grind =] theorem sigma_zero : sigma (0 : A) = 1 := Equiv.ext sigma_zero_left
 
@@ -333,13 +386,17 @@ $\sigma_c^{-1}(a + b) = \sigma_c^{-1}(a) + \sigma_c^{-1}(b)$. -/
 @[simp, grind =] theorem sigma_symm_add (c a b : A) :
     (sigma c).symm (a + b) = (sigma c).symm a + (sigma c).symm b :=
   (sigmaAddEquiv c).symm.map_add a b
+
 @[simp, grind =] theorem sigma_symm_zero_right (x : A) : (sigma x).symm 0 = 0 :=
   (sigmaAddEquiv x).symm.map_zero
+
 @[simp, grind =] theorem sigma_symm_neg_right (x y : A) :
     (sigma x).symm (-y) = -(sigma x).symm y := (sigmaAddEquiv x).symm.map_neg y
+
 @[simp, grind =] theorem sigma_symm_sub_right (x y z : A) :
     (sigma x).symm (y - z) = (sigma x).symm y - (sigma x).symm z :=
   (sigmaAddEquiv x).symm.map_sub y z
+
 @[simp, grind =] theorem sigma_symm_zero_left (z : A) : (sigma (0 : A)).symm z = z := by
   rw [sigma_zero]; rfl
 
@@ -352,6 +409,7 @@ theorem cycle_eq (x y z : A) :
 /-- Canonical `CycleSet` structure on every `LinearCycleSet`. -/
 instance instCycleSet : CycleSet A where
   sigma := LinearCycleSet.sigma; cycle_eq := LinearCycleSet.cycle_eq
+
 @[simp, grind =] theorem cycleSet_sigma_eq (x : A) :
     CycleSet.sigma x = LinearCycleSet.sigma x := rfl
 
@@ -359,11 +417,13 @@ instance instCycleSet : CycleSet A where
 $\mathrm{Sym}(A)$. -/
 theorem sigma_add_sigma_symm (x y : A) : sigma (x + (sigma x).symm y) = sigma y * sigma x := by
   ext z; rw [Equiv.Perm.mul_apply, add_sigma, Equiv.apply_symm_apply]
+
 /-- Inverse composition law $\sigma_{\sigma_x^{-1}(y) + x}^{-1} =
 \sigma_x^{-1} \circ \sigma_y^{-1}$ in $\mathrm{Sym}(A)$. -/
 theorem sigma_symm_add_inv (x y : A) :
     (sigma ((sigma x).symm y + x))⁻¹ = (sigma x)⁻¹ * (sigma y)⁻¹ := by
   rw [add_comm ((sigma x).symm y) x, sigma_add_sigma_symm, mul_inv_rev]
+
 /-- Inverse-action composition law $(a^b)^c = a^{b \circ c}$, i.e.,
 $\sigma_c^{-1}(\sigma_b^{-1}(a)) = \sigma_{\sigma_c^{-1}(b) + c}^{-1}(a)$. -/
 theorem sigma_symm_sigma_symm (a b c : A) :
@@ -374,39 +434,51 @@ theorem sigma_symm_sigma_symm (a b c : A) :
 /-- Explicit inverse $a \mapsto (-a) \cdot a$ of the squaring map $T(a) = a \cdot a$ in a linear
 cycle set $A$. -/
 def sqInv (a : A) : A := sigma (-a) a
+
 theorem sqInv_def : (sqInv : A → A) = fun a ↦ sigma (-a) a := rfl
+
 @[simp, grind =] theorem sqInv_apply (a : A) : sqInv a = sigma (-a) a := rfl
+
 /-- Right inverse identity $T(\sigma_{-a}(a)) = a$ in any linear cycle set $A$. -/
 @[grind =] theorem sqMap_sqInv (a : A) : CycleSet.sqMap A (sqInv a) = a := by
   rw [CycleSet.sqMap_apply, cycleSet_sigma_eq, sqInv_apply, ← add_sigma, neg_add_cancel,
     sigma_zero_left]
+
 /-- Left inverse identity `sqInv (T a) = a` in any linear cycle set $A$. -/
 @[grind =] theorem sqInv_sqMap (a : A) : sqInv (CycleSet.sqMap A a) = a := by
   rw [CycleSet.sqMap_apply, cycleSet_sigma_eq, sqInv_apply, ← sigma_neg_right, ← add_sigma,
     add_neg_cancel, sigma_zero_left]
+
 variable (A) in
 /-- The squaring map $x \mapsto x \cdot x$ of a linear cycle set $A$ packaged as a permutation
 with explicit inverse `LinearCycleSet.sqInv`. -/
 def sqPerm : Equiv.Perm A where
   toFun := CycleSet.sqMap A; invFun := sqInv
   left_inv := sqInv_sqMap; right_inv := sqMap_sqInv
+
 variable (A) in
 theorem sqPerm_def :
     sqPerm A = ⟨CycleSet.sqMap A, sqInv, sqInv_sqMap, sqMap_sqInv⟩ := rfl
+
 @[simp, grind =] theorem sqPerm_apply (a : A) : sqPerm A a = sigma a a := rfl
+
 @[simp, grind =] theorem sqPerm_symm_apply (a : A) : (sqPerm A).symm a = sqInv a := rfl
+
 /-- Every linear cycle set is automatically non-degenerate regardless of cardinality. -/
 instance instIsNondegenerate : CycleSet.IsNondegenerate A where
   bijective_sqMap := (sqPerm A).bijective
+
 /-- The cycle-set squaring inverse `(CycleSet.sqEquiv A).symm a` agrees with
 `LinearCycleSet.sqInv a`. -/
 theorem sqEquiv_symm_apply (a : A) : (CycleSet.sqEquiv A).symm a = sqInv a :=
   (CycleSet.sqEquiv A).injective
     (by rw [Equiv.apply_symm_apply, CycleSet.sqEquiv_apply]; exact (sqMap_sqInv a).symm)
+
 /-- In any linear cycle set $A$, $\sigma_a^{-1} = \sigma_{-(a \cdot a)}$. -/
 theorem sigma_inv_eq_sigma_neg_sq (a : A) : (sigma a)⁻¹ = sigma (-(sigma a a)) := by
   apply inv_eq_of_mul_eq_one_left; ext z
   rw [Equiv.Perm.mul_apply, ← sigma_neg_right, ← add_sigma, add_neg_cancel, sigma_zero_left]; rfl
+
 /-- In any linear cycle set $A$, the map $\sigma : A \to \mathcal{G}(A)$ is surjective onto the
 permutation group `CycleSet.permGroup A`. -/
 theorem sigma_surjective_permGroup :
@@ -455,8 +527,10 @@ variable {A B : Type*} [LinearCycleSet A] [LinearCycleSet B]
 /-- Reinterpret a `LinearCycleSetHom` as a `CycleSetHom`. -/
 def toCycleSetHom (f : LinearCycleSetHom A B) : CycleSetHom A B where
   toFun := f; map_sigma' := f.map_sigma'
+
 theorem toCycleSetHom_def (f : LinearCycleSetHom A B) :
     f.toCycleSetHom = ⟨f, f.map_sigma'⟩ := rfl
+
 @[simp, grind =] theorem toCycleSetHom_apply (f : LinearCycleSetHom A B) (x : A) :
     f.toCycleSetHom x = f x := rfl
 end LinearCycleSetHom
@@ -466,10 +540,13 @@ variable {A B : Type*} [LinearCycleSet A] [LinearCycleSet B]
 /-- Reinterpret a `LinearCycleSetEquiv` as a `CycleSetEquiv`. -/
 def toCycleSetEquiv (e : LinearCycleSetEquiv A B) : CycleSetEquiv A B where
   toEquiv := e.toAddEquiv.toEquiv; map_sigma' := e.map_sigma'
+
 theorem toCycleSetEquiv_def (e : LinearCycleSetEquiv A B) :
     e.toCycleSetEquiv = ⟨e.toAddEquiv.toEquiv, e.map_sigma'⟩ := rfl
+
 @[simp, grind =] theorem toCycleSetEquiv_apply (e : LinearCycleSetEquiv A B) (x : A) :
     e.toCycleSetEquiv x = e x := rfl
+
 @[simp, grind =] theorem toCycleSetEquiv_symm_apply (e : LinearCycleSetEquiv A B) (y : B) :
     e.toCycleSetEquiv.symm y = e.symm y := rfl
 end LinearCycleSetEquiv
@@ -498,8 +575,10 @@ def toLinearCycleSet {A : Type*} (R : RightBrace A) : LinearCycleSet A where
 /-- The additive group of `RightBrace.toLinearCycleSet R` is definitionally `R.toAddCommGroup`. -/
 theorem toLinearCycleSet_toAddCommGroup {A : Type*} (R : RightBrace A) :
     R.toLinearCycleSet.toAddCommGroup = R.toAddCommGroup := rfl
+
 @[simp, grind =] theorem toLinearCycleSet_sigma_apply {A : Type*} (R : RightBrace A) (x y : A) :
     @LinearCycleSet.sigma A R.toLinearCycleSet x y = (R.lambdaOpAddEquiv x).symm y := rfl
+
 @[simp, grind =] theorem toLinearCycleSet_sigma_symm_apply {A : Type*} (R : RightBrace A)
     (x y : A) : (@LinearCycleSet.sigma A R.toLinearCycleSet x).symm y = R.lambdaOpFun x y := rfl
 
@@ -554,12 +633,15 @@ def toRightBrace {A : Type*} (L : LinearCycleSet A) : RightBrace A :=
 /-- The additive group of `LinearCycleSet.toRightBrace L` is definitionally `L.toAddCommGroup`. -/
 theorem toRightBrace_toAddCommGroup {A : Type*} (L : LinearCycleSet A) :
     L.toRightBrace.toAddCommGroup = L.toAddCommGroup := rfl
+
 @[simp, grind =] theorem toRightBrace_mul {A : Type*} (L : LinearCycleSet A) (a b : A) :
     @HMul.hMul A A A (@instHMul A L.toRightBrace.toMul) a b =
       @HAdd.hAdd A A A (@instHAdd A L.toAdd) ((L.sigma b).symm a) b := rfl
+
 @[grind =] theorem toRightBrace_one {A : Type*} (L : LinearCycleSet A) :
     @OfNat.ofNat A 1 (@One.toOfNat1 A L.toRightBrace.toOne) =
       @OfNat.ofNat A 0 L.toZero.toOfNat0 := rfl
+
 @[simp, grind =] theorem toRightBrace_inv {A : Type*} (L : LinearCycleSet A) (a : A) :
     @Inv.inv A L.toRightBrace.toInv a = L.sigma a (@Neg.neg A L.toNeg a) := rfl
 
@@ -617,9 +699,11 @@ theorem equivLinearCycleSet_def (A : Type*) [AddCommGroup A] :
       ⟨fun R ↦ ⟨R.1.toLinearCycleSet, R.2⟩, fun L ↦ ⟨L.1.toRightBrace, L.2⟩,
         fun R ↦ Subtype.ext R.1.toLinearCycleSet_toRightBrace,
         fun L ↦ Subtype.ext L.1.toRightBrace_toLinearCycleSet⟩ := rfl
+
 @[simp, grind =] theorem equivLinearCycleSet_apply {A : Type*} [AddCommGroup A]
     (R : {R : RightBrace A // R.toAddCommGroup = ‹AddCommGroup A›}) :
     equivLinearCycleSet A R = ⟨R.1.toLinearCycleSet, R.2⟩ := rfl
+
 @[simp, grind =] theorem equivLinearCycleSet_symm_apply {A : Type*} [AddCommGroup A]
     (L : {L : LinearCycleSet A // L.toAddCommGroup = ‹AddCommGroup A›}) :
     (equivLinearCycleSet A).symm L = ⟨L.1.toRightBrace, L.2⟩ := rfl
@@ -663,10 +747,13 @@ def toLinearCycleSetHom {A B : Type*} [R₁ : RightBrace A] [R₂ : RightBrace B
 
 theorem toLinearCycleSetHom_def {A B : Type*} [R₁ : RightBrace A] [R₂ : RightBrace B]
     (f : RightBraceHom A B) : (f.toLinearCycleSetHom : A → B) = f := rfl
+
 @[simp, grind =] theorem toLinearCycleSetHom_apply {A B : Type*} [R₁ : RightBrace A]
     [R₂ : RightBrace B] (f : RightBraceHom A B) (a : A) : f.toLinearCycleSetHom a = f a := rfl
+
 @[simp, grind =] theorem toLinearCycleSetHom_id (A : Type*) [R : RightBrace A] :
     (RightBraceHom.id A).toLinearCycleSetHom = @LinearCycleSetHom.id A R.toLinearCycleSet := rfl
+
 @[simp, grind =] theorem toLinearCycleSetHom_comp {A B C : Type*}
     [R₁ : RightBrace A] [R₂ : RightBrace B] [R₃ : RightBrace C]
     (g : RightBraceHom B C) (f : RightBraceHom A B) :
@@ -696,9 +783,11 @@ theorem equivLinearCycleSetHom_def {A B : Type*} [R₁ : RightBrace A] [R₂ : R
     (equivLinearCycleSetHom (A := A) (B := B) :
       RightBraceHom A B → @LinearCycleSetHom A B R₁.toLinearCycleSet R₂.toLinearCycleSet) =
       RightBraceHom.toLinearCycleSetHom := rfl
+
 @[simp, grind =] theorem equivLinearCycleSetHom_apply {A B : Type*} [R₁ : RightBrace A]
     [R₂ : RightBrace B] (f : RightBraceHom A B) :
     equivLinearCycleSetHom f = f.toLinearCycleSetHom := rfl
+
 @[simp, grind =] theorem equivLinearCycleSetHom_symm_apply {A B : Type*} [R₁ : RightBrace A]
     [R₂ : RightBrace B] (g : @LinearCycleSetHom A B R₁.toLinearCycleSet R₂.toLinearCycleSet)
     (a : A) : equivLinearCycleSetHom.symm g a = g a := rfl
@@ -723,10 +812,13 @@ def toRightBraceHom {A B : Type*} [L₁ : LinearCycleSet A] [L₂ : LinearCycleS
 
 theorem toRightBraceHom_def {A B : Type*} [L₁ : LinearCycleSet A] [L₂ : LinearCycleSet B]
     (f : LinearCycleSetHom A B) : (f.toRightBraceHom : A → B) = f := rfl
+
 @[simp, grind =] theorem toRightBraceHom_apply {A B : Type*} [L₁ : LinearCycleSet A]
     [L₂ : LinearCycleSet B] (f : LinearCycleSetHom A B) (a : A) : f.toRightBraceHom a = f a := rfl
+
 @[simp, grind =] theorem toRightBraceHom_id (A : Type*) [L : LinearCycleSet A] :
     (LinearCycleSetHom.id A).toRightBraceHom = @RightBraceHom.id A L.toRightBrace := rfl
+
 @[simp, grind =] theorem toRightBraceHom_comp {A B C : Type*}
     [L₁ : LinearCycleSet A] [L₂ : LinearCycleSet B] [L₃ : LinearCycleSet C]
     (g : LinearCycleSetHom B C) (f : LinearCycleSetHom A B) :
@@ -757,9 +849,11 @@ theorem equivRightBraceHom_def {A B : Type*} [L₁ : LinearCycleSet A] [L₂ : L
     (equivRightBraceHom (A := A) (B := B) :
       LinearCycleSetHom A B → @RightBraceHom A B L₁.toRightBrace L₂.toRightBrace) =
       LinearCycleSetHom.toRightBraceHom := rfl
+
 @[simp, grind =] theorem equivRightBraceHom_apply {A B : Type*} [L₁ : LinearCycleSet A]
     [L₂ : LinearCycleSet B] (f : LinearCycleSetHom A B) :
     equivRightBraceHom f = f.toRightBraceHom := rfl
+
 @[simp, grind =] theorem equivRightBraceHom_symm_apply {A B : Type*} [L₁ : LinearCycleSet A]
     [L₂ : LinearCycleSet B] (g : @RightBraceHom A B L₁.toRightBrace L₂.toRightBrace) (a : A) :
     equivRightBraceHom.symm g a = g a := rfl
@@ -775,19 +869,23 @@ def toLinearCycleSetEquiv {A B : Type*} [R₁ : RightBrace A] [R₂ : RightBrace
   let _ : LinearCycleSet B := R₂.toLinearCycleSet
   { toFun := e, invFun := e.symm, left_inv := e.left_inv, right_inv := e.right_inv
     map_add' := e.map_add', map_sigma' := e.toRightBraceHom.toLinearCycleSetHom.map_sigma' }
+
 theorem toLinearCycleSetEquiv_def {A B : Type*} [R₁ : RightBrace A] [R₂ : RightBrace B]
     (e : RightBraceEquiv A B) :
     @DFunLike.coe _ _ _ (@EquivLike.toFunLike _ _ _
       (@LinearCycleSetEquiv.instEquivLike A B R₁.toLinearCycleSet R₂.toLinearCycleSet))
       e.toLinearCycleSetEquiv = e := rfl
+
 @[simp, grind =] theorem toLinearCycleSetEquiv_apply {A B : Type*} [R₁ : RightBrace A]
     [R₂ : RightBrace B] (e : RightBraceEquiv A B) (a : A) : e.toLinearCycleSetEquiv a = e a := rfl
+
 @[simp, grind =] theorem toLinearCycleSetEquiv_symm_apply {A B : Type*} [R₁ : RightBrace A]
     [R₂ : RightBrace B] (e : RightBraceEquiv A B) (b : B) :
     @DFunLike.coe _ _ _ (@EquivLike.toFunLike _ _ _
       (@LinearCycleSetEquiv.instEquivLike B A R₂.toLinearCycleSet R₁.toLinearCycleSet))
       (@LinearCycleSetEquiv.symm A B R₁.toLinearCycleSet R₂.toLinearCycleSet
         e.toLinearCycleSetEquiv) b = e.symm b := rfl
+
 /-- Canonical bijection between right brace isomorphisms $A \simeq B$ and linear cycle set
 isomorphisms between the associated linear cycle sets. -/
 def equivLinearCycleSetEquiv {A B : Type*} [R₁ : RightBrace A] [R₂ : RightBrace B] :
@@ -803,9 +901,11 @@ def equivLinearCycleSetEquiv {A B : Type*} [R₁ : RightBrace A] [R₂ : RightBr
     left_inv := fun _ ↦ RightBraceEquiv.ext fun _ ↦ rfl
     right_inv := fun _ ↦
       @LinearCycleSetEquiv.ext A B R₁.toLinearCycleSet R₂.toLinearCycleSet _ _ fun _ ↦ rfl }
+
 @[simp, grind =] theorem equivLinearCycleSetEquiv_apply {A B : Type*} [R₁ : RightBrace A]
     [R₂ : RightBrace B] (e : RightBraceEquiv A B) :
     equivLinearCycleSetEquiv e = e.toLinearCycleSetEquiv := rfl
+
 @[simp, grind =] theorem equivLinearCycleSetEquiv_symm_apply {A B : Type*} [R₁ : RightBrace A]
     [R₂ : RightBrace B] (e : @LinearCycleSetEquiv A B R₁.toLinearCycleSet R₂.toLinearCycleSet)
     (a : A) : equivLinearCycleSetEquiv.symm e a = e a := rfl
@@ -825,20 +925,24 @@ def toRightBraceEquiv {A B : Type*} [L₁ : LinearCycleSet A] [L₂ : LinearCycl
     map_mul' := fun a b ↦ by
       change e ((L₁.sigma b).symm a + b) = (L₂.sigma (e b)).symm (e a) + e b
       rw [hadd, e.map_sigma_symm] }
+
 theorem toRightBraceEquiv_def {A B : Type*} [L₁ : LinearCycleSet A] [L₂ : LinearCycleSet B]
     (e : LinearCycleSetEquiv A B) :
     @DFunLike.coe _ _ _ (@EquivLike.toFunLike _ _ _
       (@RightBraceEquiv.instEquivLike A B L₁.toRightBrace L₂.toRightBrace))
       e.toRightBraceEquiv = e := rfl
+
 @[simp, grind =] theorem toRightBraceEquiv_apply {A B : Type*} [L₁ : LinearCycleSet A]
     [L₂ : LinearCycleSet B] (e : LinearCycleSetEquiv A B) (a : A) : e.toRightBraceEquiv a = e a :=
   rfl
+
 @[simp, grind =] theorem toRightBraceEquiv_symm_apply {A B : Type*} [L₁ : LinearCycleSet A]
     [L₂ : LinearCycleSet B] (e : LinearCycleSetEquiv A B) (b : B) :
     @DFunLike.coe _ _ _ (@EquivLike.toFunLike _ _ _
       (@RightBraceEquiv.instEquivLike B A L₂.toRightBrace L₁.toRightBrace))
       (@RightBraceEquiv.symm A B L₁.toRightBrace L₂.toRightBrace e.toRightBraceEquiv) b =
       e.symm b := rfl
+
 /-- Canonical bijection between linear cycle set isomorphisms $A \simeq B$ and right brace
 isomorphisms between the associated right braces. -/
 def equivRightBraceEquiv {A B : Type*} [L₁ : LinearCycleSet A] [L₂ : LinearCycleSet B] :
@@ -852,9 +956,11 @@ def equivRightBraceEquiv {A B : Type*} [L₁ : LinearCycleSet A] [L₂ : LinearC
         map_sigma' := (LinearCycleSetHom.equivRightBraceHom.symm e.toRightBraceHom).map_sigma' }
     left_inv := fun _ ↦ LinearCycleSetEquiv.ext fun _ ↦ rfl
     right_inv := fun _ ↦ DFunLike.ext _ _ fun _ ↦ rfl }
+
 @[simp, grind =] theorem equivRightBraceEquiv_apply {A B : Type*} [L₁ : LinearCycleSet A]
     [L₂ : LinearCycleSet B] (e : LinearCycleSetEquiv A B) :
     equivRightBraceEquiv e = e.toRightBraceEquiv := rfl
+
 @[simp, grind =] theorem equivRightBraceEquiv_symm_apply {A B : Type*} [L₁ : LinearCycleSet A]
     [L₂ : LinearCycleSet B] (e : @RightBraceEquiv A B L₁.toRightBrace L₂.toRightBrace) (a : A) :
     equivRightBraceEquiv.symm e a = e a := rfl
@@ -870,12 +976,14 @@ $G$. -/
 @[instance_reducible]
 def trivialRightBrace (G : Type*) [AddCommGroup G] : LinearCycleSet (TrivialRightBrace G) :=
   RightBrace.toLinearCycleSet TrivialRightBrace.instRightBrace
+
 /-- `TrivialRightBrace` $G$ induces a trivial linear cycle set for every additive abelian group
 $G$. -/
 theorem isTrivial_trivialRightBrace (G : Type*) [AddCommGroup G] :
     @IsTrivial (TrivialRightBrace G) (trivialRightBrace G) :=
   (RightBrace.isTrivial_toLinearCycleSet_iff TrivialRightBrace.instRightBrace).mpr
     TrivialRightBrace.isTrivial
+
 /-- Positive trivial witness: `TrivialRightBrace ℤ` carries a nontrivial-carrier trivial linear
 cycle set. -/
 theorem exists_nontrivial_isTrivial :
@@ -887,12 +995,14 @@ right brace of `ZMod4LeftBrace`. -/
 @[instance_reducible]
 def zmod4Opposite : LinearCycleSet ZMod4LeftBraceᵐᵒᵖ :=
   (LeftBrace.toRightBraceMulOpposite ZMod4LeftBrace.instLeftBrace).toLinearCycleSet
+
 /-- `LinearCycleSet.zmod4Opposite` on `ZMod4LeftBraceᵐᵒᵖ` is not trivial. -/
 theorem not_isTrivial_zmod4Opposite : ¬ @IsTrivial ZMod4LeftBraceᵐᵒᵖ zmod4Opposite := by
   rw [RightBrace.isTrivial_toLinearCycleSet_iff]; intro h
   have h1 := congr_arg (fun z : ZMod4LeftBraceᵐᵒᵖ ↦ z.unop.val)
     (h (MulOpposite.op (ZMod4LeftBrace.mk 1)) (MulOpposite.op (ZMod4LeftBrace.mk 1)))
   revert h1; decide
+
 /-- Positive nontrivial finite witness: `ZMod4LeftBraceᵐᵒᵖ` carries a finite, nontrivial,
 non-trivial-action linear cycle set. -/
 theorem exists_nontrivial_finite_not_isTrivial :
@@ -913,6 +1023,7 @@ open scoped PaperLib.NonUnitalRing
 noncomputable def adjointStrictUpperTri3Rat :
     LinearCycleSet (AdjointBrace strictUpperTri3Rat) :=
   RightBrace.toLinearCycleSet TwoSidedBrace.toRightBrace
+
 /-- `PaperLib.YangBaxter.AdjointBrace PaperLib.NonUnitalRing.strictUpperTri3Rat` is infinite. -/
 theorem infinite_adjointStrictUpperTri3Rat :
     Infinite (AdjointBrace strictUpperTri3Rat) := by
@@ -924,6 +1035,7 @@ theorem infinite_adjointStrictUpperTri3Rat :
   have h01 := congr_arg (fun M : AdjointBrace strictUpperTri3Rat ↦
     (M.toRing : Matrix (Fin 3) (Fin 3) ℚ) 0 1) h
   simp only [Matrix.of_apply, and_self, ↓reduceIte] at h01; exact h01
+
 /-- Multiplication in the right brace `adjointStrictUpperTri3Rat.toRightBrace` is
 non-commutative. -/
 theorem adjointStrictUpperTri3Rat_noncommutative :
@@ -942,6 +1054,7 @@ theorem adjointStrictUpperTri3Rat_noncommutative :
         strictUpperE12 * strictUpperE01 := by
     simpa only [add_comm strictUpperE12 strictUpperE01] using hr
   exact strictUpperTri3Rat_noncommutative (add_left_cancel hr')
+
 /-- `LinearCycleSet.adjointStrictUpperTri3Rat` is not a trivial linear cycle set. -/
 theorem not_isTrivial_adjointStrictUpperTri3Rat :
     ¬ @IsTrivial (AdjointBrace strictUpperTri3Rat) adjointStrictUpperTri3Rat := by
@@ -955,6 +1068,7 @@ theorem not_isTrivial_adjointStrictUpperTri3Rat :
   have h2 := htr (AdjointBrace.ofRing strictUpperE12)
     (AdjointBrace.ofRing strictUpperE01)
   exact (h1.trans (add_comm _ _)).trans h2.symm
+
 /-- Positive infinite non-commutative witness:
 `PaperLib.YangBaxter.AdjointBrace PaperLib.NonUnitalRing.strictUpperTri3Rat` carries an infinite
 linear cycle set whose associated right brace multiplication is non-commutative. -/
@@ -977,6 +1091,7 @@ theorem not_exists_linearCycleSet_eq_intSubPos :
   rintro ⟨inst, h⟩
   have hnd : @CycleSet.IsNondegenerate ℤ (@instCycleSet ℤ inst) := @instIsNondegenerate ℤ inst
   rw [h] at hnd; exact CycleSet.not_isNondegenerate_intSubPos hnd
+
 /-- Negative axiom witness: `CycleSet.intSubPos` on $(\mathbb{Z}, +)$ fails the
 additivity axiom `sigma_add`. -/
 theorem intSubPos_not_sigma_add :
@@ -986,6 +1101,7 @@ theorem intSubPos_not_sigma_add :
           @CycleSet.sigma ℤ CycleSet.intSubPos x z := by
   intro h; have h1 := h 1 0 0
   simp only [CycleSet.intSubPos_sigma_apply, add_zero] at h1; omega
+
 /-- Negative axiom witness: `CycleSet.intSubPos` on $(\mathbb{Z}, +)$ fails the
 compatibility axiom `add_sigma`. -/
 theorem intSubPos_not_add_sigma :

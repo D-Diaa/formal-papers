@@ -144,6 +144,7 @@ theorem radialDipoleOp_eq_zero_iff {g : ℝ → ℝ} (hg : ContDiffOn ℝ 2 g (I
       norm_num; field_simp [hr.ne']
     rw [radialDipoleOp_def, hg'_ev.deriv_eq, hd2.deriv, hg'_ev.eq_of_nhds, hCD r hr]
     field_simp [hr.ne']; ring
+
 private lemma hasDerivAt_radialDipole_basis (A B C D : ℝ) {s : ℝ} (hs : 0 < s) :
     HasDerivAt (fun t ↦ A * t ^ 3 + B * t * Real.log t + C * t + D / t)
       (3 * A * s ^ 2 + B * Real.log s + (B + C) - D * (s ^ 2)⁻¹) s := by
@@ -153,6 +154,7 @@ private lemma hasDerivAt_radialDipole_basis (A B C D : ℝ) {s : ℝ} (hs : 0 < 
     (((hasDerivAt_id' s).const_mul B).fun_mul (Real.hasDerivAt_log hs.ne'))).fun_add
     ((hasDerivAt_id' s).const_mul C)).fun_add ((hasDerivAt_inv hs.ne').const_mul D)).congr_deriv ?_
   field_simp [hs.ne']; ring
+
 private lemma radialDipoleOp_basis_eval (A B C D : ℝ) {r : ℝ} (hr : 0 < r) :
     radialDipoleOp (fun s ↦ A * s ^ 3 + B * s * Real.log s + C * s + D / s) r =
       8 * A * r + 2 * B / r := by
@@ -241,6 +243,7 @@ theorem biharmonic_radialDipoleOp_eq_zero_iff {f : ℝ → ℝ} :
       exact (radialDipoleOp_eq_zero_iff hcd2).mpr ⟨8 * A, 2 * B, fun _ _ ↦ rfl⟩ r hr
     rw [radialDipoleOp_def, hev_Lf.eq_of_nhds, hev_Lf.deriv.eq_of_nhds, hev_Lf.deriv.deriv_eq]
     exact h_ker
+
 private lemma eq_zero_lead_of_subcubic {f : ℝ → ℝ} {A B C D : ℝ}
     (hf : ∀ r > 0, f r = A * r ^ 3 + B * r * Real.log r + C * r + D / r)
     (hsub : Tendsto (fun r ↦ f r / r ^ 3) atTop (𝓝 0)) : A = 0 := by
@@ -256,6 +259,7 @@ private lemma eq_zero_lead_of_subcubic {f : ℝ → ℝ} {A B C D : ℝ}
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
     rw [hf r hr]; field_simp [hr.ne'])
   simpa using tendsto_nhds_unique ht h0
+
 private lemma eq_zero_log_of_sublogarithmic {f : ℝ → ℝ} {B C D : ℝ}
     (hf : ∀ r > 0, f r = 0 * r ^ 3 + B * r * Real.log r + C * r + D / r)
     (hsub : Tendsto (fun r ↦ f r / (r * Real.log r)) atTop (𝓝 0)) : B = 0 := by
@@ -444,9 +448,11 @@ theorem eq_mul_stokesParadoxDipoleProfile_of_subcubic {a : ℝ} (ha : 0 < a) {f 
       filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
       rw [hexp r hr]; field_simp [hr.ne']; ring
     exact ⟨hf4, hbih, hfa, hdfa, hsub3⟩
+
 private lemma norm_sq_fin_two (x : EuclideanSpace ℝ (Fin 2)) :
     x 0 ^ 2 + x 1 ^ 2 = ‖x‖ ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]; simp [Fin.sum_univ_two, Real.norm_eq_abs, sq_abs]
+
 private lemma stokesParadoxDipoleVel_decomp {a : ℝ} (ha : 0 < a)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
     let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1

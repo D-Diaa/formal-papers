@@ -214,32 +214,45 @@ theorem exists_mem_and_not_mem_minBisectionLanguage :
 
 section LocalCombinators
 private abbrev PNat {α αΓ : Type} (ea : α → List αΓ) := ComputableInPolyTime ea unaryUnit
+
 private abbrev PBool {α αΓ : Type} (ea : α → List αΓ) := ComputableInPolyTime ea encodeBool
+
 private abbrev PBits {α αΓ : Type} (ea : α → List αΓ) :=
   ComputableInPolyTime ea (id : List Bool → List Bool)
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ} {f g : α → ℕ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd (hf : PNat ea f) (hg : PNat ea g) : PNat ea (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma psub (hf : PNat ea f) (hg : PNat ea g) : PNat ea (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pmul (hf : PNat ea f) (hg : PNat ea g) : PNat ea (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma pdiv (hf : PNat ea f) (hg : PNat ea g) : PNat ea (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod (hf : PNat ea f) (hg : PNat ea g) : PNat ea (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma ple (hf : PNat ea f) (hg : PNat ea g) : PBool ea (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma plt (hf : PNat ea f) (hg : PNat ea g) : PBool ea (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq (hf : PNat ea f) (hg : PNat ea g) : PBool ea (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {fl : α → List Bool} (hf : PBits ea fl) (hg : PNat ea g) :
     PBool ea (fun x ↦ (fl x).getD (g x) false) := (hf.prodMk hg).comp computableInPolyTime_list_getD
 end LocalCombinators

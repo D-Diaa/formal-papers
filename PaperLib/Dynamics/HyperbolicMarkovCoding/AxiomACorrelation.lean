@@ -700,7 +700,9 @@ private lemma trivializationAt_flatRiemannian_apply
   rw [hmf_eq]; rfl
 
 private noncomputable def catPhi : ℝ := (1 + Real.sqrt 5) / 2
+
 private noncomputable def catLam : ℝ := (3 - Real.sqrt 5) / 2
+
 private noncomputable def catDenom : ℝ := 1 + catPhi ^ 2
 
 private lemma catLam_pos : 0 < catLam := by
@@ -718,7 +720,9 @@ private lemma catPhi_sq : catPhi ^ 2 = catPhi + 1 := by
   dsimp [catPhi]; nlinarith [hsq]
 
 private lemma catPhi_cube : catPhi ^ 3 = 2 * catPhi + 1 := by nlinarith [catPhi_sq]
+
 private lemma catLam_eq : catLam = 2 - catPhi := by dsimp [catLam, catPhi]; ring
+
 private lemma catDenom_pos : 0 < catDenom := by dsimp [catDenom]; positivity
 
 private noncomputable def catProj : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=

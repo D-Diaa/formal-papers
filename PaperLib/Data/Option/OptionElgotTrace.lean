@@ -88,33 +88,41 @@ def kleisliComp {α β γ : Type*} (f : α → Option β) (g : β → Option γ)
 /-- Unapplied definitional equation for `kleisliComp`. -/
 theorem kleisliComp_def {α β γ : Type*} (f : α → Option β) (g : β → Option γ) :
     kleisliComp f g = fun a => (f a).bind g := by unfold kleisliComp; rfl
+
 /-- Evaluation of `kleisliComp` at a point. -/
 @[simp] theorem kleisliComp_apply {α β γ : Type*}
     (f : α → Option β) (g : β → Option γ) (a : α) :
     kleisliComp f g a = (f a).bind g := by unfold kleisliComp; rfl
+
 /-- Left unit law for `Option` Kleisli composition. -/
 @[simp] theorem kleisliComp_some_left {α β : Type*} (f : α → Option β) :
     kleisliComp some f = f := by funext a; simp
+
 /-- Right unit law for `Option` Kleisli composition. -/
 @[simp] theorem kleisliComp_some_right {α β : Type*} (f : α → Option β) :
     kleisliComp f some = f := by funext a; rw [kleisliComp_apply]; cases f a <;> rfl
+
 /-- Associativity of `Option` Kleisli composition. -/
 theorem kleisliComp_assoc {α β γ δ : Type*}
     (f : α → Option β) (g : β → Option γ) (h : γ → Option δ) :
     kleisliComp (kleisliComp f g) h = kleisliComp f (kleisliComp g h) := by
   funext a; simp only [kleisliComp_apply, Option.bind_assoc]
+
 /-- Left absorption of constant `none` under Kleisli composition. -/
 @[simp] theorem kleisliComp_none_left {α β γ : Type*} (g : β → Option γ) :
     kleisliComp (fun _ : α => (none : Option β)) g = fun _ => none := by funext a; simp
+
 /-- Right absorption of constant `none` under Kleisli composition. -/
 @[simp] theorem kleisliComp_none_right {α β γ : Type*} (f : α → Option β) :
     kleisliComp f (fun _ : β => (none : Option γ)) = fun _ => none := by
   funext a; rw [kleisliComp_apply]; cases f a <;> rfl
+
 /-- Characterization of when a Kleisli composition produces `some c`. -/
 theorem kleisliComp_eq_some_iff {α β γ : Type*}
     (f : α → Option β) (g : β → Option γ) (a : α) (c : γ) :
     kleisliComp f g a = some c ↔ ∃ b, f a = some b ∧ g b = some c := by
   simp only [kleisliComp_apply, Option.bind_eq_some_iff]
+
 /-- Characterization of when a Kleisli composition produces `none`. -/
 theorem kleisliComp_eq_none_iff {α β γ : Type*}
     (f : α → Option β) (g : β → Option γ) (a : α) :
@@ -123,22 +131,28 @@ theorem kleisliComp_eq_none_iff {α β γ : Type*}
 
 /-- Lifting a total function into a Kleisli morphism for `Option`. -/
 def kleisliLift {α β : Type*} (f : α → β) : α → Option β := fun a => some (f a)
+
 /-- Unapplied definitional equation for `kleisliLift`. -/
 theorem kleisliLift_def {α β : Type*} (f : α → β) :
     kleisliLift f = fun a => some (f a) := by unfold kleisliLift; rfl
+
 /-- Evaluation of `kleisliLift` at a point. -/
 @[simp] theorem kleisliLift_apply {α β : Type*} (f : α → β) (a : α) :
     kleisliLift f a = some (f a) := by unfold kleisliLift; rfl
+
 /-- Lifting the identity function gives `some`. -/
 @[simp] theorem kleisliLift_id {α : Type*} : kleisliLift (id : α → α) = some := by
   funext a; simp
+
 /-- Precomposing a Kleisli morphism with a lifted total function. -/
 @[simp] theorem kleisliComp_kleisliLift_left {α β γ : Type*} (f : α → β) (g : β → Option γ) :
     kleisliComp (kleisliLift f) g = g ∘ f := by funext a; simp
+
 /-- Postcomposing a Kleisli morphism with a lifted total function maps the `Option` value. -/
 theorem kleisliComp_kleisliLift_right {α β γ : Type*} (f : α → Option β) (g : β → γ)
     (a : α) : kleisliComp f (kleisliLift g) a = (f a).map g := by
   rw [kleisliComp_apply]; cases f a <;> simp
+
 /-- Functoriality of `kleisliLift` with respect to function composition. -/
 theorem kleisliLift_comp {α β γ : Type*} (f : α → β) (g : β → γ) :
     kleisliComp (kleisliLift f) (kleisliLift g) = kleisliLift (g ∘ f) := by funext a; simp
@@ -146,38 +160,47 @@ theorem kleisliLift_comp {α β γ : Type*} (f : α → β) (g : β → γ) :
 /-- Copairing `[f, g] : α ⊕ β → Option γ` in the Kleisli category of `Option`. -/
 def kleisliCopair {α β γ : Type*} (f : α → Option γ) (g : β → Option γ) : α ⊕ β → Option γ :=
   Sum.elim f g
+
 /-- Unapplied definitional equation for `kleisliCopair`. -/
 theorem kleisliCopair_def {α β γ : Type*} (f : α → Option γ) (g : β → Option γ) :
     kleisliCopair f g = Sum.elim f g := by unfold kleisliCopair; rfl
+
 /-- Evaluation of `kleisliCopair` on a left summand. -/
 @[simp] theorem kleisliCopair_inl {α β γ : Type*}
     (f : α → Option γ) (g : β → Option γ) (a : α) :
     kleisliCopair f g (Sum.inl a) = f a := by unfold kleisliCopair; rfl
+
 /-- Evaluation of `kleisliCopair` on a right summand. -/
 @[simp] theorem kleisliCopair_inr {α β γ : Type*}
     (f : α → Option γ) (g : β → Option γ) (b : β) :
     kleisliCopair f g (Sum.inr b) = g b := by unfold kleisliCopair; rfl
+
 /-- Left injection law for Kleisli copairing. -/
 theorem kleisliCopair_comp_inl {α β γ : Type*} (f : α → Option γ) (g : β → Option γ) :
     kleisliComp (kleisliLift Sum.inl) (kleisliCopair f g) = f := by funext a; simp
+
 /-- Right injection law for Kleisli copairing. -/
 theorem kleisliCopair_comp_inr {α β γ : Type*} (f : α → Option γ) (g : β → Option γ) :
     kleisliComp (kleisliLift Sum.inr) (kleisliCopair f g) = g := by funext b; simp
+
 /-- Universal property of binary coproducts in the Kleisli category of `Option`. -/
 theorem kleisliCopair_unique {α β γ : Type*}
     {f : α → Option γ} {g : β → Option γ} {h : α ⊕ β → Option γ}
     (hl : kleisliComp (kleisliLift Sum.inl) h = f)
     (hr : kleisliComp (kleisliLift Sum.inr) h = g) : h = kleisliCopair f g := by
   funext x; cases x with | inl a => exact congrFun hl a | inr b => exact congrFun hr b
+
 /-- Postcomposition distributes over Kleisli copairing. -/
 theorem kleisliComp_kleisliCopair {α β γ δ : Type*}
     (f : α → Option γ) (g : β → Option γ) (h : γ → Option δ) :
     kleisliComp (kleisliCopair f g) h = kleisliCopair (kleisliComp f h) (kleisliComp g h) := by
   funext x; cases x <;> simp
+
 /-- Copairing of the canonical injections is the Kleisli identity. -/
 @[simp] theorem kleisliCopair_inl_inr {α β : Type*} :
     kleisliCopair (kleisliLift (Sum.inl : α → α ⊕ β)) (kleisliLift Sum.inr) = some := by
   funext x; cases x <;> simp
+
 /-- Swap symmetry for `kleisliCopair`. -/
 theorem kleisliCopair_swap {α β γ : Type*} (f : α → Option γ) (g : β → Option γ) :
     kleisliComp (kleisliLift Sum.swap) (kleisliCopair f g) = kleisliCopair g f := by
@@ -188,25 +211,30 @@ theorem kleisliCopair_swap {α β γ : Type*} (f : α → Option γ) (g : β →
 def kleisliSumMap {α β γ δ : Type*}
     (f : α → Option γ) (g : β → Option δ) : α ⊕ β → Option (γ ⊕ δ) :=
   kleisliCopair (fun a => (f a).map Sum.inl) (fun b => (g b).map Sum.inr)
+
 /-- Unapplied definitional equation for `kleisliSumMap`. -/
 theorem kleisliSumMap_def {α β γ δ : Type*} (f : α → Option γ) (g : β → Option δ) :
     kleisliSumMap f g =
       kleisliCopair (fun a => (f a).map Sum.inl) (fun b => (g b).map Sum.inr) := by
   unfold kleisliSumMap; rfl
+
 /-- Evaluation of `kleisliSumMap` on a left summand. -/
 @[simp] theorem kleisliSumMap_inl {α β γ δ : Type*}
     (f : α → Option γ) (g : β → Option δ) (a : α) :
     kleisliSumMap f g (Sum.inl a) = (f a).map Sum.inl := by
   rw [kleisliSumMap_def, kleisliCopair_inl]
+
 /-- Evaluation of `kleisliSumMap` on a right summand. -/
 @[simp] theorem kleisliSumMap_inr {α β γ δ : Type*}
     (f : α → Option γ) (g : β → Option δ) (b : β) :
     kleisliSumMap f g (Sum.inr b) = (g b).map Sum.inr := by
   rw [kleisliSumMap_def, kleisliCopair_inr]
+
 /-- Identity law for `kleisliSumMap`. -/
 @[simp] theorem kleisliSumMap_id {α β : Type*} :
     kleisliSumMap (some : α → Option α) (some : β → Option β) = some := by
   funext x; cases x <;> simp
+
 /-- Functoriality of `kleisliSumMap` under Kleisli composition. -/
 theorem kleisliSumMap_comp {α₁ α₂ α₃ β₁ β₂ β₃ : Type*}
     (f₁ : α₁ → Option α₂) (g₁ : β₁ → Option β₂)
@@ -216,6 +244,7 @@ theorem kleisliSumMap_comp {α₁ α₂ α₃ β₁ β₂ β₃ : Type*}
   funext x; cases x with
   | inl a => simp only [kleisliComp_apply, kleisliSumMap_inl]; cases f₁ a <;> simp
   | inr b => simp only [kleisliComp_apply, kleisliSumMap_inr]; cases g₁ b <;> simp
+
 /-- Fusion of `kleisliSumMap` followed by `kleisliCopair`. -/
 theorem kleisliSumMap_copair {α β γ δ ε : Type*}
     (f : α → Option γ) (g : β → Option δ) (h₁ : γ → Option ε) (h₂ : δ → Option ε) :
@@ -224,6 +253,7 @@ theorem kleisliSumMap_copair {α β γ δ ε : Type*}
   funext x; cases x with
   | inl a => simp only [kleisliComp_apply, kleisliSumMap_inl, kleisliCopair_inl]; cases f a <;> simp
   | inr b => simp only [kleisliComp_apply, kleisliSumMap_inr, kleisliCopair_inr]; cases g b <;> simp
+
 /-- `kleisliSumMap` on lifted total functions agrees with lifting `Sum.map`. -/
 @[simp] theorem kleisliSumMap_kleisliLift {α β γ δ : Type*} (f : α → γ) (g : β → δ) :
     kleisliSumMap (kleisliLift f) (kleisliLift g) = kleisliLift (Sum.map f g) := by
@@ -232,9 +262,11 @@ theorem kleisliSumMap_copair {α β γ δ ε : Type*}
 /-- Left tensorial strength `γ × -` on Kleisli morphisms for `Option`. -/
 def kleisliProdLeft (γ : Type*) {α β : Type*} (f : α → Option β) : γ × α → Option (γ × β) :=
   fun p => (f p.2).map (Prod.mk p.1)
+
 /-- Unapplied definitional equation for `kleisliProdLeft`. -/
 theorem kleisliProdLeft_def (γ : Type*) {α β : Type*} (f : α → Option β) :
     kleisliProdLeft γ f = fun p => (f p.2).map (Prod.mk p.1) := by unfold kleisliProdLeft; rfl
+
 /-- Evaluation of `kleisliProdLeft` on a pair. -/
 @[simp] theorem kleisliProdLeft_apply (γ : Type*) {α β : Type*}
     (f : α → Option β) (c : γ) (a : α) :
@@ -254,18 +286,22 @@ theorem kleisliProdLeft_comp (γ : Type*) {α β δ : Type*}
 /-- Distributive equivalence `γ × (α ⊕ β) ≃ (γ × α) ⊕ (γ × β)` via `Equiv.prodSumDistrib`. -/
 def prodSumDistribEquiv (γ α β : Type*) : γ × (α ⊕ β) ≃ (γ × α) ⊕ (γ × β) :=
   Equiv.prodSumDistrib γ α β
+
 /-- Action of `prodSumDistribEquiv` on a left summand. -/
 @[simp] theorem prodSumDistribEquiv_inl {γ α β : Type*} (c : γ) (a : α) :
     prodSumDistribEquiv γ α β (c, Sum.inl a) = Sum.inl (c, a) := by
   unfold prodSumDistribEquiv; rfl
+
 /-- Action of `prodSumDistribEquiv` on a right summand. -/
 @[simp] theorem prodSumDistribEquiv_inr {γ α β : Type*} (c : γ) (b : β) :
     prodSumDistribEquiv γ α β (c, Sum.inr b) = Sum.inr (c, b) := by
   unfold prodSumDistribEquiv; rfl
+
 /-- Action of `(prodSumDistribEquiv γ α β).symm` on a left summand. -/
 @[simp] theorem prodSumDistribEquiv_symm_inl {γ α β : Type*} (p : γ × α) :
     (prodSumDistribEquiv γ α β).symm (Sum.inl p) = (p.1, Sum.inl p.2) := by
   unfold prodSumDistribEquiv; rfl
+
 /-- Action of `(prodSumDistribEquiv γ α β).symm` on a right summand. -/
 @[simp] theorem prodSumDistribEquiv_symm_inr {γ α β : Type*} (p : γ × β) :
     (prodSumDistribEquiv γ α β).symm (Sum.inr p) = (p.1, Sum.inr p.2) := by
@@ -273,40 +309,50 @@ def prodSumDistribEquiv (γ α β : Type*) : γ × (α ⊕ β) ≃ (γ × α) �
 
 /-- Associativity equivalence `(α ⊕ β) ⊕ γ ≃ α ⊕ (β ⊕ γ)` via `Equiv.sumAssoc`. -/
 def sumAssocEquiv (α β γ : Type*) : (α ⊕ β) ⊕ γ ≃ α ⊕ (β ⊕ γ) := Equiv.sumAssoc α β γ
+
 /-- Left-left evaluation of `sumAssocEquiv`. -/
 @[simp] theorem sumAssocEquiv_inl_inl {α β γ : Type*} (a : α) :
     sumAssocEquiv α β γ (Sum.inl (Sum.inl a)) = Sum.inl a := by unfold sumAssocEquiv; rfl
+
 /-- Left-right evaluation of `sumAssocEquiv`. -/
 @[simp] theorem sumAssocEquiv_inl_inr {α β γ : Type*} (b : β) :
     sumAssocEquiv α β γ (Sum.inl (Sum.inr b)) = Sum.inr (Sum.inl b) := by unfold sumAssocEquiv; rfl
+
 /-- Right evaluation of `sumAssocEquiv`. -/
 @[simp] theorem sumAssocEquiv_inr {α β γ : Type*} (c : γ) :
     sumAssocEquiv α β γ (Sum.inr c) = Sum.inr (Sum.inr c) := by unfold sumAssocEquiv; rfl
+
 /-- Left evaluation of `(sumAssocEquiv α β γ).symm`. -/
 @[simp] theorem sumAssocEquiv_symm_inl {α β γ : Type*} (a : α) :
     (sumAssocEquiv α β γ).symm (Sum.inl a) = Sum.inl (Sum.inl a) := by unfold sumAssocEquiv; rfl
+
 /-- Right-left evaluation of `(sumAssocEquiv α β γ).symm`. -/
 @[simp] theorem sumAssocEquiv_symm_inr_inl {α β γ : Type*} (b : β) :
     (sumAssocEquiv α β γ).symm (Sum.inr (Sum.inl b)) = Sum.inl (Sum.inr b) := by
   unfold sumAssocEquiv; rfl
+
 /-- Right-right evaluation of `(sumAssocEquiv α β γ).symm`. -/
 @[simp] theorem sumAssocEquiv_symm_inr_inr {α β γ : Type*} (c : γ) :
     (sumAssocEquiv α β γ).symm (Sum.inr (Sum.inr c)) = Sum.inr c := by unfold sumAssocEquiv; rfl
 
 /-- Commutativity equivalence `α ⊕ β ≃ β ⊕ α` via `Equiv.sumComm`. -/
 def sumCommEquiv (α β : Type*) : α ⊕ β ≃ β ⊕ α := Equiv.sumComm α β
+
 /-- Left evaluation of `sumCommEquiv`. -/
 @[simp] theorem sumCommEquiv_inl {α β : Type*} (a : α) :
     sumCommEquiv α β (Sum.inl a) = Sum.inr a := by unfold sumCommEquiv; rfl
+
 /-- Right evaluation of `sumCommEquiv`. -/
 @[simp] theorem sumCommEquiv_inr {α β : Type*} (b : β) :
     sumCommEquiv α β (Sum.inr b) = Sum.inl b := by unfold sumCommEquiv; rfl
 
 /-- Right unit equivalence `α ⊕ β ≃ α` for `[IsEmpty β]` via `Equiv.sumEmpty`. -/
 def sumEmptyEquiv (α β : Type*) [IsEmpty β] : α ⊕ β ≃ α := Equiv.sumEmpty α β
+
 /-- Left evaluation of `sumEmptyEquiv`. -/
 @[simp] theorem sumEmptyEquiv_inl {α β : Type*} [IsEmpty β] (a : α) :
     sumEmptyEquiv α β (Sum.inl a) = a := by unfold sumEmptyEquiv; rfl
+
 /-- Inverse evaluation of `sumEmptyEquiv`. -/
 @[simp] theorem sumEmptyEquiv_symm_apply {α β : Type*} [IsEmpty β] (a : α) :
     (sumEmptyEquiv α β).symm a = Sum.inl a := by apply (sumEmptyEquiv α β).injective; simp
@@ -336,8 +382,10 @@ theorem kleisliProdLeft_copair (γ : Type*) {α β δ : Type*}
 
 /-- The pointed set `Option α` with distinguished basepoint `none`. -/
 @[expose] def optionPointed (α : Type u) : Pointed.{u} := Pointed.of (none : Option α)
+
 /-- Underlying carrier of `optionPointed α`. -/
 @[simp] theorem optionPointed_coe (α : Type u) : ↥(optionPointed α) = Option α := rfl
+
 /-- Distinguished basepoint of `optionPointed α`. -/
 @[simp] theorem optionPointed_point (α : Type u) :
     (optionPointed α).point = (none : Option α) := rfl
@@ -355,10 +403,12 @@ def kleisliHomEquivPointedHom (α β : Type u) :
 /-- Evaluation of `kleisliHomEquivPointedHom` on `none`. -/
 @[simp] theorem kleisliHomEquivPointedHom_apply_none {α β : Type u} (f : α → Option β) :
     (kleisliHomEquivPointedHom α β f).toFun none = none := by unfold kleisliHomEquivPointedHom; rfl
+
 /-- Evaluation of `kleisliHomEquivPointedHom` on `some a`. -/
 @[simp] theorem kleisliHomEquivPointedHom_apply_some {α β : Type u} (f : α → Option β) (a : α) :
     (kleisliHomEquivPointedHom α β f).toFun (some a) = f a := by
   unfold kleisliHomEquivPointedHom; rfl
+
 /-- Inverse evaluation of `kleisliHomEquivPointedHom`. -/
 @[simp] theorem kleisliHomEquivPointedHom_symm_apply {α β : Type u}
     (g : optionPointed α ⟶ optionPointed β) (a : α) :
@@ -396,6 +446,7 @@ theorem kleisliHomEquivPointedHom_comp {α β γ : Type u}
 /-- Action of `optionPointedFunctor` on objects. -/
 @[simp] theorem optionPointedFunctor_obj (α : KleisliCat Option.{u}) :
     optionPointedFunctor.obj α = optionPointed α := rfl
+
 /-- Action of `optionPointedFunctor` on morphisms. -/
 @[simp] theorem optionPointedFunctor_map {α β : KleisliCat Option.{u}} (f : α ⟶ β) :
     optionPointedFunctor.map f = kleisliHomEquivPointedHom α β f := rfl
@@ -405,9 +456,11 @@ def optionPointedFunctorFullyFaithful : optionPointedFunctor.{u}.FullyFaithful w
   preimage {α β} g := (kleisliHomEquivPointedHom α β).symm g
   map_preimage {α β} g := (kleisliHomEquivPointedHom α β).apply_symm_apply g
   preimage_map {α β} f := (kleisliHomEquivPointedHom α β).symm_apply_apply f
+
 /-- `optionPointedFunctor` is full. -/
 theorem optionPointedFunctor_full : optionPointedFunctor.{u}.Full :=
   optionPointedFunctorFullyFaithful.full
+
 /-- `optionPointedFunctor` is faithful. -/
 theorem optionPointedFunctor_faithful : optionPointedFunctor.{u}.Faithful :=
   optionPointedFunctorFullyFaithful.faithful
@@ -476,10 +529,12 @@ and basepoint-preserving maps. -/
 noncomputable def kleisliOptionEquivPointed : KleisliCat Option.{u} ≌ Pointed.{u} :=
   CategoryTheory.Equivalence.mk optionPointedFunctor pointedOptionFunctor
     kleisliOptionUnitIso kleisliOptionCounitIso
+
 /-- The forward functor of `kleisliOptionEquivPointed` is `optionPointedFunctor`. -/
 @[simp] theorem kleisliOptionEquivPointed_functor :
     kleisliOptionEquivPointed.{u}.functor = optionPointedFunctor.{u} := by
   unfold kleisliOptionEquivPointed; rfl
+
 /-- The inverse functor of `kleisliOptionEquivPointed` is `pointedOptionFunctor`. -/
 @[simp] theorem kleisliOptionEquivPointed_inverse :
     kleisliOptionEquivPointed.{u}.inverse = pointedOptionFunctor.{u} := by
@@ -491,9 +546,11 @@ noncomputable def kleisliOptionEquivPointed : KleisliCat Option.{u} ≌ Pointed.
 def elgotStep {α β : Type*} (f : α → Option (β ⊕ α)) : ℕ → α → Option (β ⊕ α)
   | 0, a => f a
   | n + 1, a => (elgotStep f n a).bind (Sum.elim (fun b => some (Sum.inl b)) f)
+
 /-- Zero-step unfolding of `elgotStep`. -/
 @[simp] theorem elgotStep_zero {α β : Type*} (f : α → Option (β ⊕ α)) (a : α) :
     elgotStep f 0 a = f a := elgotStep.eq_1 f a
+
 /-- Right-unfolding recurrence for `elgotStep`. -/
 @[simp] theorem elgotStep_succ {α β : Type*} (f : α → Option (β ⊕ α)) (n : ℕ) (a : α) :
     elgotStep f (n + 1) a =
@@ -536,10 +593,12 @@ theorem elgotStep_inl_unique {α β : Type*} {f : α → Option (β ⊕ α)} {a 
 /-- Continuation transition `α → Option α` advancing only on `Sum.inr` loop states. -/
 def elgotContinue {α β : Type*} (f : α → Option (β ⊕ α)) : α → Option α :=
   fun a => (f a).bind (Sum.elim (fun _ => none) some)
+
 /-- Unapplied definitional equation for `elgotContinue`. -/
 theorem elgotContinue_def {α β : Type*} (f : α → Option (β ⊕ α)) :
     elgotContinue f = fun a => (f a).bind (Sum.elim (fun _ => none) some) := by
   unfold elgotContinue; rfl
+
 /-- Evaluation of `elgotContinue` at a point. -/
 @[simp] theorem elgotContinue_apply {α β : Type*} (f : α → Option (β ⊕ α)) (a : α) :
     elgotContinue f a = (f a).bind (Sum.elim (fun _ => none) some) := by unfold elgotContinue; rfl
@@ -552,26 +611,32 @@ theorem elgotContinue_eq_some_iff {α β : Type*} (f : α → Option (β ⊕ α)
 /-- `n`-fold partial continuation iterate of `elgotContinue f`, via `Option.iterate`. -/
 def elgotContinueIter {α β : Type*} (f : α → Option (β ⊕ α)) : ℕ → α → Option α :=
   Option.iterate (elgotContinue f)
+
 /-- Unapplied zero-step specification of `elgotContinueIter`. -/
 theorem elgotContinueIter_zero_eq {α β : Type*} (f : α → Option (β ⊕ α)) :
     elgotContinueIter f 0 = some := by
   funext a; unfold elgotContinueIter; exact Option.iterate_zero _ a
+
 /-- Unapplied successor specification of `elgotContinueIter` via `kleisliComp`. -/
 theorem elgotContinueIter_succ_eq {α β : Type*} (f : α → Option (β ⊕ α)) (n : ℕ) :
     elgotContinueIter f (n + 1) = kleisliComp (elgotContinue f) (elgotContinueIter f n) := by
   funext a; unfold elgotContinueIter; rw [kleisliComp_apply]; exact Option.iterate_succ _ n a
+
 /-- Zero-step evaluation of `elgotContinueIter`. -/
 @[simp] theorem elgotContinueIter_zero {α β : Type*} (f : α → Option (β ⊕ α)) (a : α) :
     elgotContinueIter f 0 a = some a := by unfold elgotContinueIter; exact Option.iterate_zero _ a
+
 /-- Left successor recurrence for `elgotContinueIter`. -/
 @[simp] theorem elgotContinueIter_succ {α β : Type*}
     (f : α → Option (β ⊕ α)) (n : ℕ) (a : α) :
     elgotContinueIter f (n + 1) a = (elgotContinue f a).bind (elgotContinueIter f n) := by
   unfold elgotContinueIter; exact Option.iterate_succ _ n a
+
 /-- Right successor recurrence for `elgotContinueIter`. -/
 theorem elgotContinueIter_succ' {α β : Type*} (f : α → Option (β ⊕ α)) (n : ℕ) (a : α) :
     elgotContinueIter f (n + 1) a = (elgotContinueIter f n a).bind (elgotContinue f) := by
   unfold elgotContinueIter; exact Option.iterate_succ' _ n a
+
 /-- Additivity of `elgotContinueIter` across step counts. -/
 theorem elgotContinueIter_add {α β : Type*} (f : α → Option (β ⊕ α)) (m n : ℕ) (a : α) :
     elgotContinueIter f (m + n) a = (elgotContinueIter f m a).bind (elgotContinueIter f n) := by
@@ -580,13 +645,16 @@ theorem elgotContinueIter_add {α β : Type*} (f : α → Option (β ⊕ α)) (m
 /-- Predicate asserting that `f` exits with a `β` value by step `n`. -/
 def elgotHaltsAt {α β : Type*} (f : α → Option (β ⊕ α)) (n : ℕ) (a : α) : Prop :=
   ∃ b : β, elgotStep f n a = some (Sum.inl b)
+
 /-- Predicate asserting that `f` eventually exits from starting state `a`. -/
 def elgotHalts {α β : Type*} (f : α → Option (β ⊕ α)) (a : α) : Prop :=
   ∃ n : ℕ, elgotHaltsAt f n a
+
 /-- Definitional equivalence for `elgotHaltsAt`. -/
 theorem elgotHaltsAt_iff {α β : Type*} (f : α → Option (β ⊕ α)) (n : ℕ) (a : α) :
     elgotHaltsAt f n a ↔ ∃ b : β, elgotStep f n a = some (Sum.inl b) := by
   unfold elgotHaltsAt; exact Iff.rfl
+
 /-- Definitional equivalence for `elgotHalts`. -/
 theorem elgotHalts_iff {α β : Type*} (f : α → Option (β ⊕ α)) (a : α) :
     elgotHalts f a ↔ ∃ n : ℕ, ∃ b : β, elgotStep f n a = some (Sum.inl b) := by
@@ -758,10 +826,12 @@ theorem elgotIter_fixpoint {α β : Type*} (f : α → Option (β ⊕ α)) :
 /-- Evaluation of `elgotIter` when `f a = none`. -/
 @[simp] theorem elgotIter_of_none {α β : Type*} {f : α → Option (β ⊕ α)} {a : α}
     (h : f a = none) : elgotIter f a = none := by rw [elgotIter_fixpoint, kleisliComp_apply, h]; rfl
+
 /-- Evaluation of `elgotIter` when `f a = some (Sum.inl b)`. -/
 @[simp] theorem elgotIter_of_inl {α β : Type*} {f : α → Option (β ⊕ α)} {a : α} {b : β}
     (h : f a = some (Sum.inl b)) : elgotIter f a = some b := by
   rw [elgotIter_fixpoint, kleisliComp_apply, h]; simp
+
 /-- Evaluation of `elgotIter` when `f a = some (Sum.inr a')`. -/
 theorem elgotIter_of_inr {α β : Type*} {f : α → Option (β ⊕ α)} {a a' : α}
     (h : f a = some (Sum.inr a')) : elgotIter f a = elgotIter f a' := by
@@ -1137,11 +1207,13 @@ theorem optionSum_elgotIteration_conwayAxioms :
 noncomputable def partialTrace {X Y U : Type*} (f : X ⊕ U → Option (Y ⊕ U)) : X → Option Y :=
   kleisliComp (fun x => f (Sum.inl x))
     (kleisliCopair some (elgotIter (fun u => f (Sum.inr u))))
+
 /-- Unapplied definitional equation for `partialTrace`. -/
 theorem partialTrace_def {X Y U : Type*} (f : X ⊕ U → Option (Y ⊕ U)) :
     partialTrace f =
       kleisliComp (fun x => f (Sum.inl x))
         (kleisliCopair some (elgotIter (fun u => f (Sum.inr u)))) := by unfold partialTrace; rfl
+
 /-- Pointwise evaluation of `partialTrace`. -/
 theorem partialTrace_apply {X Y U : Type*} (f : X ⊕ U → Option (Y ⊕ U)) (x : X) :
     partialTrace f x =
@@ -1297,9 +1369,11 @@ theorem partialTrace_yanking (U : Type*) :
 def countdownBody : ℕ → Option (Unit ⊕ ℕ)
   | 0 => some (Sum.inl ())
   | k + 1 => some (Sum.inr k)
+
 /-- Evaluation of `countdownBody` at `0`. -/
 @[simp] theorem countdownBody_zero : countdownBody 0 = some (Sum.inl ()) := by
   unfold countdownBody; rfl
+
 /-- Evaluation of `countdownBody` at `k + 1`. -/
 @[simp] theorem countdownBody_succ (k : ℕ) : countdownBody (k + 1) = some (Sum.inr k) := by
   unfold countdownBody; rfl

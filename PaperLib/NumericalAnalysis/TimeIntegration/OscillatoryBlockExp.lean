@@ -95,6 +95,7 @@ variable {m n R : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 theorem det_one_sub_smul_mul_comm (h : R) (A : Matrix m n R) (B : Matrix n m R) :
     (1 - h • (A * B)).det = (1 - h • (B * A)).det := by
   rw [← Matrix.smul_mul, Matrix.det_one_sub_mul_comm, Matrix.mul_smul]
+
 /-- Scalar-weighted Weinstein–Aronszajn identity (addition form). -/
 theorem det_one_add_smul_mul_comm (h : R) (A : Matrix m n R) (B : Matrix n m R) :
     (1 + h • (A * B)).det = (1 + h • (B * A)).det := by
@@ -113,6 +114,7 @@ theorem det_fromBlocks_two_stage_sub (h a₀₀ a₀₁ a₁₀ a₁₁ : R)
     exact ((Commute.one_left _).sub_left (hJE.smul_left (h * a₀₀))).smul_right (-(h * a₁₀))
   rw [det_fromBlocks_of_commute_left hAC]; congr 2
   rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← Matrix.mul_assoc (E₁₀ * J₀)]; congr 1; ring
+
 /-- Two-stage commuting block determinant (addition form) whenever `Commute J₀ E₁₀`. -/
 theorem det_fromBlocks_two_stage_add (h a₀₀ a₀₁ a₁₀ a₁₁ : R)
     {J₀ J₁ E₀₁ E₁₀ : Matrix n n R} (hcomm : Commute J₀ E₁₀) :
@@ -122,6 +124,7 @@ theorem det_fromBlocks_two_stage_add (h a₀₀ a₀₁ a₁₀ a₁₁ : R)
         (h ^ 2 * (a₁₀ * a₀₁)) • (E₁₀ * J₀ * E₀₁ * J₁)).det := by
   simpa [neg_mul, neg_smul, sub_neg_eq_add, neg_sq] using
     det_fromBlocks_two_stage_sub (-h) a₀₀ a₀₁ a₁₀ a₁₁ (J₁ := J₁) (E₀₁ := E₀₁) hcomm
+
 /-- Unconditional two-stage block determinant (subtraction form) for `E₀₁ = E₁₀ = 1`. -/
 theorem det_fromBlocks_two_stage_sub_one (h a₀₀ a₀₁ a₁₀ a₁₁ : R) (J₀ J₁ : Matrix n n R) :
     (fromBlocks (1 - (h * a₀₀) • J₀) (-(h * a₀₁) • J₁)
@@ -131,6 +134,7 @@ theorem det_fromBlocks_two_stage_sub_one (h a₀₀ a₀₁ a₁₀ a₁₁ : R)
   simpa [Matrix.one_mul, Matrix.mul_one] using
     det_fromBlocks_two_stage_sub h a₀₀ a₀₁ a₁₀ a₁₁ (J₁ := J₁) (E₀₁ := 1) (E₁₀ := 1)
       (Commute.one_right J₀)
+
 /-- Unconditional two-stage block determinant (addition form) for `E₀₁ = E₁₀ = 1`. -/
 theorem det_fromBlocks_two_stage_add_one (h a₀₀ a₀₁ a₁₀ a₁₁ : R) (J₀ J₁ : Matrix n n R) :
     (fromBlocks (1 + (h * a₀₀) • J₀) ((h * a₀₁) • J₁)
@@ -164,35 +168,42 @@ variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 /-- The determinant of a real scaled matrix exponential is never `-1`. -/
 theorem det_exp_smul_ne_neg_one (h : ℝ) (K : Matrix n n ℝ) :
     (NormedSpace.exp (h • K)).det ≠ -1 := by linarith [det_exp_pos (h • K)]
+
 /-- Conjugation of a real scaled matrix exponential by an invertible matrix `P`. -/
 theorem mul_exp_smul_mul_inv {P K : Matrix n n ℝ} (hP : IsUnit P.det) (h : ℝ) :
     P * NormedSpace.exp (h • K) * P⁻¹ = NormedSpace.exp (h • (P * K * P⁻¹)) := by
   rw [← Matrix.exp_conj P (h • K) ((Matrix.isUnit_iff_isUnit_det P).mpr hP),
     Matrix.mul_smul, Matrix.smul_mul]
+
 /-- Transposition commutes with taking the scaled matrix exponential. -/
 theorem exp_smul_transpose (h : ℝ) (K : Matrix n n ℝ) :
     (NormedSpace.exp (h • K))ᵀ = NormedSpace.exp (h • Kᵀ) := by
   rw [← Matrix.exp_transpose, transpose_smul]
+
 private lemma det_exp_smul_eq_one_of_trace_neg {P K : Matrix n n ℝ} (hP : IsUnit P.det)
     (htr : (P * K * P⁻¹).trace = -K.trace) (h : ℝ) : (NormedSpace.exp (h • K)).det = 1 := by
   have h1 : (P * K * P⁻¹).trace = K.trace := by
     rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hP, Matrix.one_mul]
   rw [Matrix.det_exp, Matrix.trace_smul, show K.trace = 0 by linarith, smul_zero,
     NormedSpace.exp_zero]
+
 /-- If `P * K * P⁻¹ = -Kᵀ` for invertible `P`, then `P * exp (h • K) * P⁻¹ = exp ((-h) • Kᵀ)`. -/
 theorem conj_exp_smul_eq_of_conj_neg_transpose {P K : Matrix n n ℝ} (hP : IsUnit P.det)
     (hK : P * K * P⁻¹ = -Kᵀ) (h : ℝ) :
     P * NormedSpace.exp (h • K) * P⁻¹ = NormedSpace.exp ((-h) • Kᵀ) := by
   rw [mul_exp_smul_mul_inv hP h, hK, smul_neg, neg_smul]
+
 /-- If `P * K * P⁻¹ = -Kᵀ` for invertible `P`, then `(exp (h • K)).det = 1`. -/
 theorem det_exp_smul_eq_one_of_conj_neg_transpose {P K : Matrix n n ℝ} (hP : IsUnit P.det)
     (hK : P * K * P⁻¹ = -Kᵀ) (h : ℝ) : (NormedSpace.exp (h • K)).det = 1 :=
   det_exp_smul_eq_one_of_trace_neg hP (by rw [hK, Matrix.trace_neg, Matrix.trace_transpose]) h
+
 /-- If `P * K * P⁻¹ = -K` for invertible `P`, then `P * exp (h • K) * P⁻¹ = exp ((-h) • K)`. -/
 theorem conj_exp_smul_eq_of_conj_neg {P K : Matrix n n ℝ} (hP : IsUnit P.det)
     (hK : P * K * P⁻¹ = -K) (h : ℝ) :
     P * NormedSpace.exp (h • K) * P⁻¹ = NormedSpace.exp ((-h) • K) := by
   rw [mul_exp_smul_mul_inv hP h, hK, smul_neg, neg_smul]
+
 /-- If `P * K * P⁻¹ = -K` for invertible `P`, then `(exp (h • K)).det = 1`. -/
 theorem det_exp_smul_eq_one_of_conj_neg {P K : Matrix n n ℝ} (hP : IsUnit P.det)
     (hK : P * K * P⁻¹ = -K) (h : ℝ) : (NormedSpace.exp (h • K)).det = 1 :=
@@ -298,16 +309,20 @@ variable {s n R : Type*}
 /-- Assemble an `s × s` family of `n × n` matrices into a `(s × n) × (s × n)` block matrix. -/
 def blockMatrixOf (M : s → s → Matrix n n R) : Matrix (s × n) (s × n) R :=
   Matrix.of fun p q ↦ M p.1 q.1 p.2 q.2
+
 theorem blockMatrixOf_def (M : s → s → Matrix n n R) :
     blockMatrixOf M = Matrix.of fun p q ↦ M p.1 q.1 p.2 q.2 := rfl
+
 @[simp, grind =] theorem blockMatrixOf_apply (M : s → s → Matrix n n R) (p q : s × n) :
     blockMatrixOf M p q = M p.1 q.1 p.2 q.2 := rfl
 
 /-- Assemble an `s`-indexed family of `n × n` matrices as a block-diagonal matrix. -/
 def blockDiagMatrix [DecidableEq s] [Zero R] (D : s → Matrix n n R) : Matrix (s × n) (s × n) R :=
   blockMatrixOf fun i j ↦ if i = j then D i else 0
+
 theorem blockDiagMatrix_def [DecidableEq s] [Zero R] (D : s → Matrix n n R) :
     blockDiagMatrix D = blockMatrixOf fun i j ↦ if i = j then D i else 0 := rfl
+
 @[simp, grind =] theorem blockDiagMatrix_apply [DecidableEq s] [Zero R] (D : s → Matrix n n R)
     (p q : s × n) : blockDiagMatrix D p q = if p.1 = q.1 then D p.1 p.2 q.2 else 0 := by
   by_cases h : p.1 = q.1 <;> simp [blockDiagMatrix, h]
@@ -315,24 +330,30 @@ theorem blockDiagMatrix_def [DecidableEq s] [Zero R] (D : s → Matrix n n R) :
 /-- Assemble an `s`-indexed family of `n × n` matrices into a horizontal `n × (s × n)` matrix. -/
 def rowBlockMatrix (R_blk : s → Matrix n n R) : Matrix n (s × n) R :=
   Matrix.of fun k q ↦ R_blk q.1 k q.2
+
 theorem rowBlockMatrix_def (R_blk : s → Matrix n n R) :
     rowBlockMatrix R_blk = Matrix.of fun k q ↦ R_blk q.1 k q.2 := rfl
+
 @[simp, grind =] theorem rowBlockMatrix_apply (R_blk : s → Matrix n n R) (k : n) (q : s × n) :
     rowBlockMatrix R_blk k q = R_blk q.1 k q.2 := rfl
 
 /-- Assemble an `s`-indexed family of `n × n` matrices into a vertical `(s × n) × n` matrix. -/
 def colBlockMatrix (C_blk : s → Matrix n n R) : Matrix (s × n) n R :=
   Matrix.of fun p l ↦ C_blk p.1 p.2 l
+
 theorem colBlockMatrix_def (C_blk : s → Matrix n n R) :
     colBlockMatrix C_blk = Matrix.of fun p l ↦ C_blk p.1 p.2 l := rfl
+
 @[simp, grind =] theorem colBlockMatrix_apply (C_blk : s → Matrix n n R) (p : s × n) (l : n) :
     colBlockMatrix C_blk p l = C_blk p.1 p.2 l := rfl
 
 /-- Assemble stage weights `w : s → R` into the block-diagonal scalar matrix `diag(w i • I)`. -/
 def diagScalarBlockMatrix [DecidableEq s] [DecidableEq n] [Semiring R] (w : s → R) :
     Matrix (s × n) (s × n) R := blockDiagMatrix fun i ↦ w i • (1 : Matrix n n R)
+
 theorem diagScalarBlockMatrix_def [DecidableEq s] [DecidableEq n] [Semiring R] (w : s → R) :
     diagScalarBlockMatrix (n := n) w = blockDiagMatrix fun i ↦ w i • (1 : Matrix n n R) := rfl
+
 @[simp, grind =] theorem diagScalarBlockMatrix_apply [DecidableEq s] [DecidableEq n] [Semiring R]
     (w : s → R) (p q : s × n) :
     diagScalarBlockMatrix w p q = if p.1 = q.1 then if p.2 = q.2 then w p.1 else 0 else 0 := by
@@ -340,17 +361,23 @@ theorem diagScalarBlockMatrix_def [DecidableEq s] [DecidableEq n] [Semiring R] (
 
 @[simp] theorem blockMatrixOf_add [Add R] (M N : s → s → Matrix n n R) :
     blockMatrixOf M + blockMatrixOf N = blockMatrixOf fun i j ↦ M i j + N i j := by ext p q; rfl
+
 @[simp] theorem blockMatrixOf_sub [Sub R] (M N : s → s → Matrix n n R) :
     blockMatrixOf M - blockMatrixOf N = blockMatrixOf fun i j ↦ M i j - N i j := by ext p q; rfl
+
 @[simp] theorem blockMatrixOf_neg [Neg R] (M : s → s → Matrix n n R) :
     -blockMatrixOf M = blockMatrixOf fun i j ↦ -M i j := by ext p q; rfl
+
 @[simp] theorem blockMatrixOf_smul {S : Type*} [SMul S R] (a : S) (M : s → s → Matrix n n R) :
     a • blockMatrixOf M = blockMatrixOf fun i j ↦ a • M i j := by ext p q; rfl
+
 @[simp] theorem blockMatrixOf_transpose (M : s → s → Matrix n n R) :
     (blockMatrixOf M)ᵀ = blockMatrixOf fun i j ↦ (M j i)ᵀ := by ext p q; rfl
+
 @[simp] theorem blockDiagMatrix_transpose [DecidableEq s] [Zero R] (D : s → Matrix n n R) :
     (blockDiagMatrix D)ᵀ = blockDiagMatrix fun i ↦ (D i)ᵀ := by
   ext ⟨i, a⟩ ⟨j, b⟩; by_cases h : i = j <;> simp [h, Ne.symm]
+
 @[simp] theorem blockDiagMatrix_const_one [DecidableEq s] [DecidableEq n] [Zero R] [One R] :
     blockDiagMatrix (fun _ : s ↦ (1 : Matrix n n R)) = 1 := by
   ext ⟨i, k⟩ ⟨j, l⟩; by_cases h1 : i = j <;> by_cases h2 : k = l <;>
@@ -374,31 +401,38 @@ variable {s n R : Type*} [Fintype s] [Fintype n]
     blockMatrixOf M * blockMatrixOf N = blockMatrixOf fun i j ↦ ∑ k : s, M i k * N k j := by
   ext ⟨i, a⟩ ⟨j, b⟩
   simp only [Matrix.mul_apply, blockMatrixOf_apply, Fintype.sum_prod_type, Matrix.sum_apply]
+
 @[simp] theorem blockMatrixOf_mul_blockDiagMatrix [DecidableEq s] [NonUnitalSemiring R]
     (M : s → s → Matrix n n R) (D : s → Matrix n n R) :
     blockMatrixOf M * blockDiagMatrix D = blockMatrixOf fun i j ↦ M i j * D j := by
   ext ⟨i, a⟩ ⟨j, b⟩; simp [Matrix.mul_apply, Fintype.sum_prod_type]
+
 @[simp] theorem blockDiagMatrix_mul_blockMatrixOf [DecidableEq s] [NonUnitalSemiring R]
     (D : s → Matrix n n R) (M : s → s → Matrix n n R) :
     blockDiagMatrix D * blockMatrixOf M = blockMatrixOf fun i j ↦ D i * M i j := by
   ext ⟨i, a⟩ ⟨j, b⟩; simp [Matrix.mul_apply, Fintype.sum_prod_type]
+
 @[simp] theorem blockDiagMatrix_mul_blockDiagMatrix [DecidableEq s] [NonUnitalSemiring R]
     (D₁ D₂ : s → Matrix n n R) :
     blockDiagMatrix D₁ * blockDiagMatrix D₂ = blockDiagMatrix fun i ↦ D₁ i * D₂ i := by
   rw [blockDiagMatrix_def D₂, blockDiagMatrix_mul_blockMatrixOf, blockDiagMatrix_def]
   ext ⟨i, a⟩ ⟨j, b⟩; by_cases h : i = j <;> simp [h]
+
 @[simp] theorem rowBlockMatrix_mul_colBlockMatrix [NonUnitalNonAssocSemiring R]
     (R_blk C_blk : s → Matrix n n R) :
     rowBlockMatrix R_blk * colBlockMatrix C_blk = ∑ i : s, R_blk i * C_blk i := by
   ext a b; simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.sum_apply]
+
 @[simp] theorem blockMatrixOf_mul_colBlockMatrix [NonUnitalNonAssocSemiring R]
     (M : s → s → Matrix n n R) (C_blk : s → Matrix n n R) :
     blockMatrixOf M * colBlockMatrix C_blk = colBlockMatrix fun i ↦ ∑ j : s, M i j * C_blk j := by
   ext ⟨i, a⟩ b; simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.sum_apply]
+
 @[simp] theorem rowBlockMatrix_mul_blockDiagMatrix [DecidableEq s] [NonUnitalSemiring R]
     (R_blk D : s → Matrix n n R) :
     rowBlockMatrix R_blk * blockDiagMatrix D = rowBlockMatrix fun i ↦ R_blk i * D i := by
   ext a ⟨j, b⟩; simp [Matrix.mul_apply, Fintype.sum_prod_type]
+
 @[simp] theorem det_blockDiagMatrix [DecidableEq s] [DecidableEq n] [CommRing R]
     (D : s → Matrix n n R) : (blockDiagMatrix D).det = ∏ i : s, (D i).det := by
   rw [← Matrix.det_submatrix_equiv_self (Equiv.prodComm n s), ← Matrix.det_blockDiagonal]
@@ -447,8 +481,10 @@ def finOneStageEquiv (n : Type*) : Fin 1 × n ≃ n where
   invFun i := (0, i)
   left_inv := fun ⟨a, _⟩ ↦ by fin_cases a; rfl
   right_inv _ := rfl
+
 @[simp, grind =] theorem finOneStageEquiv_apply {n : Type*} (p : Fin 1 × n) :
     finOneStageEquiv n p = p.2 := rfl
+
 @[simp, grind =] theorem finOneStageEquiv_symm_apply {n : Type*} (i : n) :
     (finOneStageEquiv n).symm i = (0, i) := rfl
 
@@ -458,10 +494,13 @@ def finTwoProdEquivSum (n : Type*) : Fin 2 × n ≃ n ⊕ n where
   invFun := Sum.elim (fun x ↦ (0, x)) (fun x ↦ (1, x))
   left_inv := fun ⟨a, _⟩ ↦ by fin_cases a <;> rfl
   right_inv := fun x ↦ by cases x <;> rfl
+
 @[simp, grind =] theorem finTwoProdEquivSum_apply {n : Type*} (p : Fin 2 × n) :
     finTwoProdEquivSum n p = if p.1 = 0 then Sum.inl p.2 else Sum.inr p.2 := rfl
+
 @[simp, grind =] theorem finTwoProdEquivSum_symm_apply_inl {n : Type*} (x : n) :
     (finTwoProdEquivSum n).symm (Sum.inl x) = (0, x) := rfl
+
 @[simp, grind =] theorem finTwoProdEquivSum_symm_apply_inr {n : Type*} (x : n) :
     (finTwoProdEquivSum n).symm (Sum.inr x) = (1, x) := rfl
 
@@ -471,12 +510,16 @@ def stageSumEquiv (s m n : Type*) : s × (m ⊕ n) ≃ (s × m) ⊕ (s × n) whe
   invFun := Sum.elim (fun p ↦ (p.1, Sum.inl p.2)) (fun p ↦ (p.1, Sum.inr p.2))
   left_inv := fun ⟨_, x⟩ ↦ by cases x <;> rfl
   right_inv := fun x ↦ by rcases x with ⟨_, _⟩ | ⟨_, _⟩ <;> rfl
+
 @[simp, grind =] theorem stageSumEquiv_apply_inl {s m n : Type*} (i : s) (a : m) :
     stageSumEquiv s m n (i, Sum.inl a) = Sum.inl (i, a) := rfl
+
 @[simp, grind =] theorem stageSumEquiv_apply_inr {s m n : Type*} (i : s) (b : n) :
     stageSumEquiv s m n (i, Sum.inr b) = Sum.inr (i, b) := rfl
+
 @[simp, grind =] theorem stageSumEquiv_symm_apply_inl {s m n : Type*} (p : s × m) :
     (stageSumEquiv s m n).symm (Sum.inl p) = (p.1, Sum.inl p.2) := rfl
+
 @[simp, grind =] theorem stageSumEquiv_symm_apply_inr {s m n : Type*} (p : s × n) :
     (stageSumEquiv s m n).symm (Sum.inr p) = (p.1, Sum.inr p.2) := rfl
 
@@ -513,20 +556,26 @@ variable {s m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 /-- Stage-difference exponential block $E_{ij}(hK) = \exp((c_i - c_j) h K)$. -/
 noncomputable def expDiffBlock (c : s → ℝ) (h : ℝ) (K : Matrix n n ℝ) (i j : s) : Matrix n n ℝ :=
   NormedSpace.exp (((c i - c j) * h) • K)
+
 theorem expDiffBlock_def (c : s → ℝ) (h : ℝ) (K : Matrix n n ℝ) (i j : s) :
     expDiffBlock c h K i j = NormedSpace.exp (((c i - c j) * h) • K) := rfl
 
 /-- Stacked exponential-difference block matrix $E(hK) = (\exp((c_i - c_j) h K))_{i,j}$. -/
 noncomputable def expDiffMatrix (c : s → ℝ) (h : ℝ) (K : Matrix n n ℝ) :
     Matrix (s × n) (s × n) ℝ := blockMatrixOf (expDiffBlock c h K)
+
 theorem expDiffMatrix_def (c : s → ℝ) (h : ℝ) (K : Matrix n n ℝ) :
     expDiffMatrix c h K = blockMatrixOf (expDiffBlock c h K) := rfl
+
 @[simp, grind =] theorem expDiffMatrix_apply (c : s → ℝ) (h : ℝ) (K : Matrix n n ℝ)
     (p q : s × n) : expDiffMatrix c h K p q = expDiffBlock c h K p.1 q.1 p.2 q.2 := rfl
+
 @[simp] theorem expDiffBlock_self (c : s → ℝ) (h : ℝ) (K : Matrix n n ℝ) (i : s) :
     expDiffBlock c h K i i = 1 := by simp [expDiffBlock]
+
 @[simp] theorem expDiffBlock_zero_step (c : s → ℝ) (K : Matrix n n ℝ) (i j : s) :
     expDiffBlock c 0 K i j = 1 := by simp [expDiffBlock]
+
 @[simp] theorem expDiffBlock_zero_drift (c : s → ℝ) (h : ℝ) (i j : s) :
     expDiffBlock c h (0 : Matrix n n ℝ) i j = 1 := by simp [expDiffBlock]
 
@@ -651,11 +700,14 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- Entire oscillatory cosine-like series $\phi_0(V) = \sum_{l \ge 0} \frac{(-1)^l}{(2l)!} V^l$. -/
 noncomputable def oscPhi0 (V : Matrix n n ℝ) : Matrix n n ℝ :=
   ∑' l : ℕ, (((-1 : ℝ) ^ l) / ((2 * l).factorial : ℝ)) • V ^ l
+
 theorem oscPhi0_def (V : Matrix n n ℝ) :
     oscPhi0 V = ∑' l : ℕ, (((-1 : ℝ) ^ l) / ((2 * l).factorial : ℝ)) • V ^ l := rfl
+
 /-- Entire oscillatory sinc-like series $\phi_1(V) = \sum_{l \ge 0} \frac{(-1)^l}{(2l+1)!} V^l$. -/
 noncomputable def oscPhi1 (V : Matrix n n ℝ) : Matrix n n ℝ :=
   ∑' l : ℕ, (((-1 : ℝ) ^ l) / ((2 * l + 1).factorial : ℝ)) • V ^ l
+
 theorem oscPhi1_def (V : Matrix n n ℝ) :
     oscPhi1 V = ∑' l : ℕ, (((-1 : ℝ) ^ l) / ((2 * l + 1).factorial : ℝ)) • V ^ l := rfl
 
@@ -674,25 +726,32 @@ private lemma summable_oscPhi_term (m : ℕ) (V : Matrix n n ℝ) :
 theorem summable_oscPhi0_term (V : Matrix n n ℝ) :
     Summable fun l : ℕ ↦ (((-1 : ℝ) ^ l) / ((2 * l).factorial : ℝ)) • V ^ l :=
   summable_oscPhi_term 0 V
+
 /-- Unconditional summability of `oscPhi1 V`. -/
 theorem summable_oscPhi1_term (V : Matrix n n ℝ) :
     Summable fun l : ℕ ↦ (((-1 : ℝ) ^ l) / ((2 * l + 1).factorial : ℝ)) • V ^ l :=
   summable_oscPhi_term 1 V
+
 /-- The defining series of `oscPhi0 V` has sum `oscPhi0 V`. -/
 theorem hasSum_oscPhi0 (V : Matrix n n ℝ) :
     HasSum (fun l : ℕ ↦ (((-1 : ℝ) ^ l) / ((2 * l).factorial : ℝ)) • V ^ l) (oscPhi0 V) :=
   (summable_oscPhi0_term V).hasSum
+
 /-- The defining series of `oscPhi1 V` has sum `oscPhi1 V`. -/
 theorem hasSum_oscPhi1 (V : Matrix n n ℝ) :
     HasSum (fun l : ℕ ↦ (((-1 : ℝ) ^ l) / ((2 * l + 1).factorial : ℝ)) • V ^ l) (oscPhi1 V) :=
   (summable_oscPhi1_term V).hasSum
+
 @[simp] theorem oscPhi0_zero : oscPhi0 (0 : Matrix n n ℝ) = 1 := by
   rw [oscPhi0_def, tsum_eq_single 0 (fun _ hl ↦ by rw [zero_pow hl, smul_zero])]; simp
+
 @[simp] theorem oscPhi1_zero : oscPhi1 (0 : Matrix n n ℝ) = 1 := by
   rw [oscPhi1_def, tsum_eq_single 0 (fun _ hl ↦ by rw [zero_pow hl, smul_zero])]; simp
+
 /-- If `V` commutes with `W`, then `oscPhi0 V` commutes with `W`. -/
 theorem commute_oscPhi0 {V W : Matrix n n ℝ} (h : Commute V W) : Commute (oscPhi0 V) W :=
   oscPhi0_def V ▸ Commute.tsum_left W fun l ↦ (h.pow_left l).smul_left _
+
 /-- If `V` commutes with `W`, then `oscPhi1 V` commutes with `W`. -/
 theorem commute_oscPhi1 {V W : Matrix n n ℝ} (h : Commute V W) : Commute (oscPhi1 V) W :=
   oscPhi1_def V ▸ Commute.tsum_left W fun l ↦ (h.pow_left l).smul_left _
@@ -776,37 +835,49 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- Matrix hyperbolic cosine $\cosh(X) = \frac{1}{2}(\exp(X) + \exp(-X))$. -/
 noncomputable def matrixCosh (X : Matrix n n ℝ) : Matrix n n ℝ :=
   (1 / 2 : ℝ) • (NormedSpace.exp X + NormedSpace.exp (-X))
+
 theorem matrixCosh_def (X : Matrix n n ℝ) :
     matrixCosh X = (1 / 2 : ℝ) • (NormedSpace.exp X + NormedSpace.exp (-X)) := rfl
+
 /-- Matrix hyperbolic sine $\sinh(X) = \frac{1}{2}(\exp(X) - \exp(-X))$. -/
 noncomputable def matrixSinh (X : Matrix n n ℝ) : Matrix n n ℝ :=
   (1 / 2 : ℝ) • (NormedSpace.exp X - NormedSpace.exp (-X))
+
 theorem matrixSinh_def (X : Matrix n n ℝ) :
     matrixSinh X = (1 / 2 : ℝ) • (NormedSpace.exp X - NormedSpace.exp (-X)) := rfl
+
 @[simp] theorem matrixCosh_zero : matrixCosh (0 : Matrix n n ℝ) = 1 := by
   simp only [matrixCosh_def, neg_zero, NormedSpace.exp_zero, ← two_smul ℝ, smul_smul]; norm_num
+
 @[simp] theorem matrixSinh_zero : matrixSinh (0 : Matrix n n ℝ) = 0 := by simp [matrixSinh_def]
 
 /-- `(1, 1)` block of the damped-oscillatory block exponential. -/
 noncomputable def dampedOscBlock11 (h : ℝ) (N Γ : Matrix n n ℝ) : Matrix n n ℝ :=
   NormedSpace.exp ((h / 2) • N) * (matrixCosh ((h / 2) • Γ) - N * matrixSinh ((h / 2) • Γ) * Γ⁻¹)
+
 theorem dampedOscBlock11_def (h : ℝ) (N Γ : Matrix n n ℝ) :
     dampedOscBlock11 h N Γ = NormedSpace.exp ((h / 2) • N) *
       (matrixCosh ((h / 2) • Γ) - N * matrixSinh ((h / 2) • Γ) * Γ⁻¹) := rfl
+
 /-- `(1, 2)` block of the damped-oscillatory block exponential. -/
 noncomputable def dampedOscBlock12 (h : ℝ) (N Γ : Matrix n n ℝ) : Matrix n n ℝ :=
   (2 : ℝ) • (NormedSpace.exp ((h / 2) • N) * matrixSinh ((h / 2) • Γ) * Γ⁻¹)
+
 theorem dampedOscBlock12_def (h : ℝ) (N Γ : Matrix n n ℝ) :
     dampedOscBlock12 h N Γ =
       (2 : ℝ) • (NormedSpace.exp ((h / 2) • N) * matrixSinh ((h / 2) • Γ) * Γ⁻¹) := rfl
+
 /-- `(2, 1)` block of the damped-oscillatory block exponential: $-\Omega E_{12}$. -/
 noncomputable def dampedOscBlock21 (h : ℝ) (N Ω Γ : Matrix n n ℝ) : Matrix n n ℝ :=
   -(Ω * dampedOscBlock12 h N Γ)
+
 theorem dampedOscBlock21_def (h : ℝ) (N Ω Γ : Matrix n n ℝ) :
     dampedOscBlock21 h N Ω Γ = -(Ω * dampedOscBlock12 h N Γ) := rfl
+
 /-- `(2, 2)` block of the damped-oscillatory block exponential. -/
 noncomputable def dampedOscBlock22 (h : ℝ) (N Γ : Matrix n n ℝ) : Matrix n n ℝ :=
   NormedSpace.exp ((h / 2) • N) * (matrixCosh ((h / 2) • Γ) + N * matrixSinh ((h / 2) • Γ) * Γ⁻¹)
+
 theorem dampedOscBlock22_def (h : ℝ) (N Γ : Matrix n n ℝ) :
     dampedOscBlock22 h N Γ = NormedSpace.exp ((h / 2) • N) *
       (matrixCosh ((h / 2) • Γ) + N * matrixSinh ((h / 2) • Γ) * Γ⁻¹) := rfl

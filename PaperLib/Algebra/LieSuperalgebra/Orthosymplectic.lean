@@ -397,8 +397,10 @@ variable (R : Type*) [CommRing R]
 
 /-- Even bosonic generator `σ := evenGen ()` of `SemiFreeAlgebra R Unit (Fin M ⊕ Fin M)`. -/
 noncomputable def ospSigma (M : ℕ) : SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) := evenGen ()
+
 /-- Definitional unfolding of `ospSigma`. -/
 theorem ospSigma_def (M : ℕ) : ospSigma R M = evenGen () := by rfl
+
 /-- `ospSigma R M` lies in the even piece `0`. -/
 theorem ospSigma_mem_zero (M : ℕ) :
     ospSigma R M ∈ semiFreeGrading R Unit (Fin M ⊕ Fin M) 0 := evenGen_mem_zero ()
@@ -408,9 +410,11 @@ variable {R}
 /-- Odd generator `θᵢ := oddGen (Sum.inl i)` in `SemiFreeAlgebra R Unit (Fin M ⊕ Fin M)`. -/
 noncomputable def ospTheta {M : ℕ} (i : Fin M) : SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) :=
   oddGen (Sum.inl i)
+
 /-- Definitional unfolding of `ospTheta`. -/
 theorem ospTheta_def {M : ℕ} (i : Fin M) :
     ospTheta (R := R) i = oddGen (Sum.inl i) := by rfl
+
 /-- `ospTheta i` lies in the odd piece `1`. -/
 theorem ospTheta_mem_one {M : ℕ} (i : Fin M) :
     ospTheta (R := R) i ∈ semiFreeGrading R Unit (Fin M ⊕ Fin M) 1 := oddGen_mem_one (Sum.inl i)
@@ -419,9 +423,11 @@ theorem ospTheta_mem_one {M : ℕ} (i : Fin M) :
 -/
 noncomputable def ospThetaBar {M : ℕ} (i : Fin M) : SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) :=
   oddGen (Sum.inr i)
+
 /-- Definitional unfolding of `ospThetaBar`. -/
 theorem ospThetaBar_def {M : ℕ} (i : Fin M) :
     ospThetaBar (R := R) i = oddGen (Sum.inr i) := by rfl
+
 /-- `ospThetaBar i` lies in the odd piece `1`. -/
 theorem ospThetaBar_mem_one {M : ℕ} (i : Fin M) :
     ospThetaBar (R := R) i ∈ semiFreeGrading R Unit (Fin M ⊕ Fin M) 1 := oddGen_mem_one (Sum.inr i)
@@ -432,9 +438,11 @@ variable (R)
 `σ^2 + 2 • ∑ i, θᵢ θ̄ᵢ` in `SemiFreeAlgebra R Unit (Fin M ⊕ Fin M)`. -/
 noncomputable def ospQuadInvariant (M : ℕ) : SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) :=
   ospSigma R M ^ 2 + (2 : R) • grassmannPairSum M
+
 /-- Definitional unfolding of `ospQuadInvariant`. -/
 theorem ospQuadInvariant_def (M : ℕ) :
     ospQuadInvariant R M = ospSigma R M ^ 2 + (2 : R) • grassmannPairSum M := by rfl
+
 /-- `ospQuadInvariant R M` lies in the even piece `0`. -/
 theorem ospQuadInvariant_mem_zero (M : ℕ) :
     ospQuadInvariant R M ∈ semiFreeGrading R Unit (Fin M ⊕ Fin M) 0 :=
@@ -448,6 +456,7 @@ variable {R}
 noncomputable def ospOddQ {M : ℕ} (k : Fin M) :
     SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) →ₗ[R] SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) :=
   semiFreeOddDeriv (Finsupp.single (Sum.inl k) (1 : R)) (Finsupp.lapply (Sum.inr k))
+
 /-- Definitional unfolding of `ospOddQ`. -/
 theorem ospOddQ_def {M : ℕ} (k : Fin M) :
     ospOddQ (R := R) k =
@@ -458,6 +467,7 @@ theorem ospOddQ_def {M : ℕ} (k : Fin M) :
 noncomputable def ospOddQBar {M : ℕ} (k : Fin M) :
     SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) →ₗ[R] SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) :=
   semiFreeOddDeriv (Finsupp.single (Sum.inr k) (1 : R)) (-Finsupp.lapply (Sum.inl k))
+
 /-- Definitional unfolding of `ospOddQBar`. -/
 theorem ospOddQBar_def {M : ℕ} (k : Fin M) :
     ospOddQBar (R := R) k =
@@ -586,6 +596,7 @@ noncomputable def ospSympA {M : ℕ} (k l : Fin M) :
   semiFreeEvenOddPartDeriv
     ((Finsupp.lsingle (Sum.inr l)).comp (Finsupp.lapply (Sum.inr k)) -
       (Finsupp.lsingle (Sum.inl k)).comp (Finsupp.lapply (Sum.inl l)))
+
 /-- Definitional unfolding of `ospSympA`. -/
 theorem ospSympA_def {M : ℕ} (k l : Fin M) :
     ospSympA (R := R) k l = semiFreeEvenOddPartDeriv
@@ -599,6 +610,7 @@ noncomputable def ospSympB {M : ℕ} (k l : Fin M) :
   semiFreeEvenOddPartDeriv
     ((Finsupp.lsingle (Sum.inl k)).comp (Finsupp.lapply (Sum.inr l)) +
       (Finsupp.lsingle (Sum.inl l)).comp (Finsupp.lapply (Sum.inr k)))
+
 /-- Definitional unfolding of `ospSympB`. -/
 theorem ospSympB_def {M : ℕ} (k l : Fin M) :
     ospSympB (R := R) k l = semiFreeEvenOddPartDeriv
@@ -612,6 +624,7 @@ noncomputable def ospSympC {M : ℕ} (k l : Fin M) :
   semiFreeEvenOddPartDeriv
     (-((Finsupp.lsingle (Sum.inr k)).comp (Finsupp.lapply (Sum.inl l)) +
       (Finsupp.lsingle (Sum.inr l)).comp (Finsupp.lapply (Sum.inl k))))
+
 /-- Definitional unfolding of `ospSympC`. -/
 theorem ospSympC_def {M : ℕ} (k l : Fin M) :
     ospSympC (R := R) k l = semiFreeEvenOddPartDeriv
@@ -621,8 +634,10 @@ theorem ospSympC_def {M : ℕ} (k l : Fin M) :
 
 private lemma ospSympA_eq {M : ℕ} (k l : Fin M) :
     ospSympA (R := R) k l = semiFreeEvenOddPartDeriv (spEndoA k l) := rfl
+
 private lemma ospSympB_eq {M : ℕ} (k l : Fin M) :
     ospSympB (R := R) k l = semiFreeEvenOddPartDeriv (spEndoB k l) := rfl
+
 private lemma ospSympC_eq {M : ℕ} (k l : Fin M) :
     ospSympC (R := R) k l = semiFreeEvenOddPartDeriv (spEndoC k l) := rfl
 
@@ -916,6 +931,7 @@ section OspSubalgebra
 variable (R)
 
 private noncomputable abbrev S_alg (M : ℕ) := SemiFreeAlgebra R Unit (Fin M ⊕ Fin M)
+
 private noncomputable abbrev S_end_grad (M : ℕ) :=
   TauCeti.LinearMap.homogeneousSubmodule (R := R) (S := R)
     (semiFreeGrading R Unit (Fin M ⊕ Fin M)) (semiFreeGrading R Unit (Fin M ⊕ Fin M))
@@ -927,6 +943,7 @@ noncomputable def ospEvenSubmodule (M : ℕ) :
       SemiFreeAlgebra R Unit (Fin M ⊕ Fin M)) :=
   Submodule.span R
     ({D | ∃ k l : Fin M, D = ospSympA k l ∨ D = ospSympB k l ∨ D = ospSympC k l})
+
 /-- Definitional unfolding of `ospEvenSubmodule`. -/
 theorem ospEvenSubmodule_def (M : ℕ) :
     ospEvenSubmodule R M = Submodule.span R
@@ -938,6 +955,7 @@ noncomputable def ospOddSubmodule (M : ℕ) :
     Submodule R (SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) →ₗ[R]
       SemiFreeAlgebra R Unit (Fin M ⊕ Fin M)) :=
   Submodule.span R ({D | ∃ k : Fin M, D = ospOddQ k ∨ D = ospOddQBar k})
+
 /-- Definitional unfolding of `ospOddSubmodule`. -/
 theorem ospOddSubmodule_def (M : ℕ) :
     ospOddSubmodule R M =
@@ -949,6 +967,7 @@ noncomputable def ospSubmodule (M : ℕ) :
     Submodule R (SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) →ₗ[R]
       SemiFreeAlgebra R Unit (Fin M ⊕ Fin M)) :=
   ospEvenSubmodule R M ⊔ ospOddSubmodule R M
+
 /-- Definitional unfolding of `ospSubmodule`. -/
 theorem ospSubmodule_def (M : ℕ) :
     ospSubmodule R M = ospEvenSubmodule R M ⊔ ospOddSubmodule R M := by rfl

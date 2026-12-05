@@ -323,6 +323,7 @@ theorem eval_def {A : Type*} [Mul A] (T : JordanTree A) :
   induction T with | leaf _ => rfl | mul _ _ ihl ihr => exact congrArg₂ (· * ·) ihl ihr
 
 @[simp, grind =] theorem eval_leaf {A : Type*} [Mul A] (a : A) : (leaf a).eval = a := rfl
+
 @[simp, grind =] theorem eval_mul {A : Type*} [Mul A] (l r : JordanTree A) :
     (mul l r).eval = l.eval * r.eval := rfl
 
@@ -337,8 +338,10 @@ theorem map_def {α β : Type*} (f : α → β) (T : JordanTree α) :
 
 @[simp, grind =] theorem map_leaf {α β : Type*} (f : α → β) (a : α) :
     (leaf a).map f = leaf (f a) := rfl
+
 @[simp, grind =] theorem map_mul {α β : Type*} (f : α → β) (l r : JordanTree α) :
     (mul l r).map f = mul (l.map f) (r.map f) := rfl
+
 @[simp, grind =] theorem map_id {α : Type*} (T : JordanTree α) : T.map id = T := by
   induction T <;> simp [*]
 
@@ -355,6 +358,7 @@ theorem sum_def {M : Type*} [Add M] (T : JordanTree M) :
   induction T with | leaf _ => rfl | mul _ _ ihl ihr => exact congrArg₂ (· + ·) ihl ihr
 
 @[simp, grind =] theorem sum_leaf {M : Type*} [Add M] (a : M) : (leaf a).sum = a := rfl
+
 @[simp, grind =] theorem sum_mul {M : Type*} [Add M] (l r : JordanTree M) :
     (mul l r).sum = l.sum + r.sum := rfl
 
@@ -384,7 +388,9 @@ instance instMembership {α : Type*} : Membership α (JordanTree α) := ⟨fun T
 
 /-- Definitional characterization of leaf membership in `CommJordan.JordanTree`. -/
 theorem mem_def {α : Type*} (x : α) (T : JordanTree α) : x ∈ T ↔ mem x T := Iff.rfl
+
 @[simp, grind =] theorem mem_leaf {α : Type*} {x a : α} : x ∈ leaf a ↔ x = a := Iff.rfl
+
 @[simp, grind =] theorem mem_mul {α : Type*} {x : α} {l r : JordanTree α} :
     x ∈ mul l r ↔ x ∈ l ∨ x ∈ r := Iff.rfl
 
@@ -575,18 +581,23 @@ def leftJordanProd {A : Type*} [Mul A] [One A] {m : ℕ} (x : Fin m → A) : A :
 /-- Definitional formula for `JordanBanach.leftJordanProd`. -/
 theorem leftJordanProd_def {A : Type*} [Mul A] [One A] {m : ℕ} (x : Fin m → A) :
     leftJordanProd x = Fin.foldl m (fun acc j ↦ acc * x j) 1 := rfl
+
 @[simp, grind =] theorem leftJordanProd_zero {A : Type*} [Mul A] [One A] (x : Fin 0 → A) :
     leftJordanProd x = 1 := rfl
+
 /-- Splitting off the last factor of `JordanBanach.leftJordanProd`. -/
 theorem leftJordanProd_castSucc {A : Type*} [Mul A] [One A] {m : ℕ} (x : Fin (m + 1) → A) :
     leftJordanProd x = leftJordanProd (fun j : Fin m ↦ x j.castSucc) * x (Fin.last m) :=
   Fin.foldl_succ_last (fun acc j ↦ acc * x j) 1
+
 @[simp, grind =]
 theorem leftJordanProd_snoc {A : Type*} [Mul A] [One A] {m : ℕ} (x : Fin m → A) (a : A) :
     leftJordanProd (Fin.snoc x a) = leftJordanProd x * a := by
   rw [leftJordanProd_castSucc, Fin.snoc_last]; simp only [Fin.snoc_castSucc]
+
 @[simp, grind =] theorem leftJordanProd_one {A : Type*} [MulOneClass A] (x : Fin 1 → A) :
     leftJordanProd x = x 0 := by rw [leftJordanProd_castSucc, leftJordanProd_zero, one_mul]; rfl
+
 @[simp, grind =] theorem leftJordanProd_two {A : Type*} [MulOneClass A] (x : Fin 2 → A) :
     leftJordanProd x = x 0 * x 1 := by rw [leftJordanProd_castSucc, leftJordanProd_one]; rfl
 
@@ -658,9 +669,11 @@ def leftJordanExpSeries : {m : ℕ} → (Fin m → A) → ℕ → A
 
 /-- Zero-dimensional degree-`0` value of `JordanBanach.leftJordanExpSeries`. -/
 theorem leftJordanExpSeries_zero_dim_zero (x : Fin 0 → A) : leftJordanExpSeries 𝕜 x 0 = 1 := rfl
+
 /-- Zero-dimensional positive-degree values of `JordanBanach.leftJordanExpSeries`. -/
 theorem leftJordanExpSeries_zero_dim_succ (x : Fin 0 → A) (p : ℕ) :
     leftJordanExpSeries 𝕜 x (p + 1) = 0 := rfl
+
 /-- Recursive Cauchy-product step for `JordanBanach.leftJordanExpSeries`. -/
 theorem leftJordanExpSeries_succ_dim {m : ℕ} (x : Fin (m + 1) → A) (p : ℕ) :
     leftJordanExpSeries 𝕜 x p =

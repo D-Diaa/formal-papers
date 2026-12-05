@@ -62,15 +62,19 @@ namespace GenContFract
 private lemma cast_continuant_nat {R : Type*} [CommSemiring R] (l : List ℕ) :
     ((continuant l : ℕ) : R) = continuant (l.map (Nat.cast : ℕ → R)) := by
   simpa [Function.comp_def] using map_continuant (Nat.castRingHom R) l
+
 private lemma cast_continuant_int {R : Type*} [CommRing R] (l : List ℤ) :
     ((continuant l : ℤ) : R) = continuant (l.map (Int.cast : ℤ → R)) := by
   simpa [Function.comp_def] using map_continuant (Int.castRingHom R) l
+
 private lemma range_map_cons {α : Type*} (f : ℕ → α) (k : ℕ) :
     (List.range (k + 1)).map f = f 0 :: (List.range k).map fun i ↦ f (i + 1) := by
   rw [List.range_succ_eq_map, List.map_cons, List.map_map]; rfl
+
 private lemma range_map_append_last {α : Type*} (f : ℕ → α) (k : ℕ) :
     (List.range (k + 1)).map f = (List.range k).map f ++ [f k] := by
   rw [List.range_succ, List.map_append, List.map_singleton]
+
 private lemma range_map_reverse_eq (a : ℕ → ℕ) (m : ℕ) :
     ((List.range m).map fun i ↦ a (i + 1)).reverse = (List.range m).map fun i ↦ a (m - i) :=
   List.ext_getElem (by simp) fun i h1 _ ↦ by
@@ -83,18 +87,25 @@ private lemma range_map_reverse_eq (a : ℕ → ℕ) (m : ℕ) :
 section ContinuantSeqOneIndexed
 /-- `1`-indexed continuant denominator `qₙ(a) = cfDen (fun i ↦ a (i + 1)) n`. -/
 def cfDenSeq (a : ℕ → ℕ) (n : ℕ) : ℕ := cfDen (fun i ↦ a (i + 1)) n
+
 theorem cfDenSeq_def (a : ℕ → ℕ) (n : ℕ) : cfDenSeq a n = cfDen (fun i ↦ a (i + 1)) n := by rfl
+
 @[simp, grind =] theorem cfDenSeq_zero (a : ℕ → ℕ) : cfDenSeq a 0 = 1 := by rfl
+
 @[simp, grind =] theorem cfDenSeq_one (a : ℕ → ℕ) : cfDenSeq a 1 = a 1 := by rfl
+
 @[simp, grind =] theorem cfDenSeq_add_two (a : ℕ → ℕ) (n : ℕ) :
     cfDenSeq a (n + 2) = a (n + 2) * cfDenSeq a (n + 1) + cfDenSeq a n := by rfl
+
 /-- `cfDenSeq a n` depends only on `a 1, …, a n`. -/
 theorem cfDenSeq_congr {a b : ℕ → ℕ} {n : ℕ} (h : ∀ j, 1 ≤ j → j ≤ n → a j = b j) :
     cfDenSeq a n = cfDenSeq b n := cfDen_congr fun i hi ↦ h (i + 1) (by omega) (by omega)
+
 /-- Exact continuant expression `cfDenSeq a n = continuant ((List.range n).map (a ∘ (· + 1)))`. -/
 theorem cfDenSeq_eq_continuant (a : ℕ → ℕ) (n : ℕ) :
     cfDenSeq a n = continuant ((List.range n).map fun i ↦ a (i + 1)) :=
   cfDen_shift_eq_continuant a n
+
 /-- Cast of `cfDenSeq a n` into any commutative semiring `R`. -/
 theorem cfDenSeq_natCast_eq_continuant {R : Type*} [CommSemiring R] (a : ℕ → ℕ) (n : ℕ) :
     (cfDenSeq a n : R) = continuant ((List.range n).map fun i ↦ (a (i + 1) : R)) := by
@@ -111,8 +122,10 @@ include ha
 /-- Lower bound `1 ≤ cfDenSeq a n` when `1 ≤ a j` for `1 ≤ j ≤ n`. -/
 theorem one_le_cfDenSeq : 1 ≤ cfDenSeq a n :=
   one_le_cfDen_of_one_le fun i hi ↦ ha (i + 1) (by omega) (by omega)
+
 /-- Positivity `0 < cfDenSeq a n` when `1 ≤ a j` for `1 ≤ j ≤ n`. -/
 theorem cfDenSeq_pos : 0 < cfDenSeq a n := one_le_cfDenSeq ha
+
 /-- Linear lower bound `n ≤ cfDenSeq a n` when `1 ≤ a j` for `1 ≤ j ≤ n`. -/
 theorem le_cfDenSeq : n ≤ cfDenSeq a n := by
   induction n using Nat.strong_induction_on with | ind n ih =>
@@ -123,16 +136,20 @@ theorem le_cfDenSeq : n ≤ cfDenSeq a n := by
       have := one_le_cfDenSeq (a := a) (n := k) fun j h1 h2 ↦ ha j h1 (by omega)
       have := Nat.le_mul_of_pos_left (cfDenSeq a (k + 1)) (ha (k + 2) (by omega) le_rfl)
       rw [cfDenSeq_add_two]; omega
+
 /-- Monotonicity of `cfDenSeq a` on `m ≤ n`. -/
 theorem cfDenSeq_mono {m : ℕ} (hmn : m ≤ n) : cfDenSeq a m ≤ cfDenSeq a n :=
   cfDen_mono (fun i hi ↦ ha (i + 1) (by omega) (by omega)) hmn
+
 /-- Strict monotonicity of `cfDenSeq a` on `1 ≤ m < n`. -/
 theorem cfDenSeq_strictMono_of_pos {m : ℕ} (hm : 1 ≤ m) (hmn : m < n) :
     cfDenSeq a m < cfDenSeq a n :=
   cfDen_strictMono_of_pos (fun i hi ↦ ha (i + 1) (by omega) (by omega)) hm hmn
+
 /-- Khintchine exponential lower bound `2 ^ ((n - 1) / 2) ≤ cfDenSeq a n`. -/
 theorem two_pow_div_two_le_cfDenSeq : 2 ^ ((n - 1) / 2) ≤ cfDenSeq a n :=
   two_pow_div_two_le_cfDen fun i hi ↦ ha (i + 1) (by omega) (by omega)
+
 /-- Wu's single-digit deletion lower bound for `cfDenSeq` (`1 ≤ k ≤ n`). -/
 theorem mul_cfDenSeq_delete_le {k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) :
     (a k + 1) * cfDenSeq (fun j ↦ if j < k then a j else a (j + 1)) (n - 1) ≤
@@ -140,6 +157,7 @@ theorem mul_cfDenSeq_delete_le {k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) :
   have h := mul_cfDen_delete_le (b := fun i ↦ a (i + 1)) (k := k - 1) (n := n)
     (fun i hi ↦ ha (i + 1) (by omega) (by omega)) (by omega)
   rwa [show k - 1 + 1 = k by omega, cfDen_delete_congr a hk1, ← cfDenSeq_def] at h
+
 /-- Wu's single-digit deletion upper bound for `cfDenSeq` (`1 ≤ k ≤ n`). -/
 theorem cfDenSeq_le_mul_cfDenSeq_delete {k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) :
     cfDenSeq a n ≤ (a k + 1) * cfDenSeq (fun j ↦ if j < k then a j else a (j + 1)) (n - 1) := by
@@ -153,6 +171,7 @@ theorem cfDenSeq_mul_le (a : ℕ → ℕ) (m n : ℕ) :
     cfDenSeq a m * cfDenSeq (fun i ↦ a (m + i)) n ≤ cfDenSeq a (m + n) := by
   simpa only [cfDenSeq_def, Nat.add_assoc] using
     cfDen_shift_mul_le (a := a) (m := m) (n := n) fun _ _ _ ↦ Nat.zero_le _
+
 /-- Khintchine concatenation upper bound for `cfDenSeq`. -/
 theorem cfDenSeq_add_le_two_mul {a : ℕ → ℕ} {m n : ℕ} (ha : ∀ j, 1 ≤ j → j ≤ m + n → 1 ≤ a j) :
     cfDenSeq a (m + n) ≤ 2 * (cfDenSeq a m * cfDenSeq (fun i ↦ a (m + i)) n) := by
@@ -160,18 +179,24 @@ theorem cfDenSeq_add_le_two_mul {a : ℕ → ℕ} {m n : ℕ} (ha : ∀ j, 1 ≤
 
 /-- `1`-indexed natural continuant numerator `pₙ(a) = a 0 * qₙ(a) + cfNum (a ∘ (· + 1)) n`. -/
 def cfNumSeq (a : ℕ → ℕ) (n : ℕ) : ℕ := a 0 * cfDenSeq a n + cfNum (fun i ↦ a (i + 1)) n
+
 theorem cfNumSeq_def (a : ℕ → ℕ) (n : ℕ) :
     cfNumSeq a n = a 0 * cfDenSeq a n + cfNum (fun i ↦ a (i + 1)) n := by rfl
+
 @[simp, grind =] theorem cfNumSeq_zero (a : ℕ → ℕ) : cfNumSeq a 0 = a 0 := by simp [cfNumSeq_def]
+
 @[simp, grind =] theorem cfNumSeq_one (a : ℕ → ℕ) : cfNumSeq a 1 = a 0 * a 1 + 1 := by
   simp [cfNumSeq_def]
+
 @[simp, grind =] theorem cfNumSeq_add_two (a : ℕ → ℕ) (n : ℕ) :
     cfNumSeq a (n + 2) = a (n + 2) * cfNumSeq a (n + 1) + cfNumSeq a n := by
   rw [cfNumSeq_def, cfNumSeq_def, cfNumSeq_def, cfDenSeq_add_two, cfNum_add_two]; ring
+
 /-- When `a 0 = 0`, `cfNumSeq a (n + 1) = cfDenSeq (fun i ↦ a (i + 1)) n`. -/
 theorem cfNumSeq_zero_head_succ {a : ℕ → ℕ} (h0 : a 0 = 0) (n : ℕ) :
     cfNumSeq a (n + 1) = cfDenSeq (fun i ↦ a (i + 1)) n := by
   rw [cfNumSeq_def, h0, zero_mul, zero_add, cfNum_succ_eq_cfDen_shift, cfDenSeq_def]
+
 /-- Exact continuant expression `cfNumSeq a n = continuant (a 0 :: map (a ∘ (· + 1)) (range n))`. -/
 theorem cfNumSeq_eq_continuant (a : ℕ → ℕ) (n : ℕ) :
     cfNumSeq a n = continuant (a 0 :: (List.range n).map fun i ↦ a (i + 1)) := by
@@ -182,21 +207,27 @@ theorem cfNumSeq_eq_continuant (a : ℕ → ℕ) (n : ℕ) :
 /-- `1`-indexed integer-headed continuant numerator `pₙ(a₀, a) ∈ ℤ`. -/
 def cfNumSeqInt (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) : ℤ :=
   a₀ * (cfDenSeq a n : ℤ) + ((cfNum (fun i ↦ a (i + 1)) n : ℕ) : ℤ)
+
 theorem cfNumSeqInt_def (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) :
     cfNumSeqInt a₀ a n = a₀ * (cfDenSeq a n : ℤ) + ((cfNum (fun i ↦ a (i + 1)) n : ℕ) : ℤ) := by
   rfl
+
 @[simp, grind =] theorem cfNumSeqInt_zero (a₀ : ℤ) (a : ℕ → ℕ) : cfNumSeqInt a₀ a 0 = a₀ := by
   simp [cfNumSeqInt_def]
+
 @[simp, grind =] theorem cfNumSeqInt_one (a₀ : ℤ) (a : ℕ → ℕ) :
     cfNumSeqInt a₀ a 1 = a₀ * (a 1 : ℤ) + 1 := by simp [cfNumSeqInt_def]
+
 @[simp, grind =] theorem cfNumSeqInt_add_two (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) :
     cfNumSeqInt a₀ a (n + 2) =
       (a (n + 2) : ℤ) * cfNumSeqInt a₀ a (n + 1) + cfNumSeqInt a₀ a n := by
   rw [cfNumSeqInt_def, cfNumSeqInt_def, cfNumSeqInt_def, cfDenSeq_add_two, cfNum_add_two]
   push_cast; ring
+
 /-- Compatibility `cfNumSeqInt (a 0 : ℤ) a n = (cfNumSeq a n : ℤ)`. -/
 theorem cfNumSeqInt_natCast (a : ℕ → ℕ) (n : ℕ) :
     cfNumSeqInt (a 0 : ℤ) a n = (cfNumSeq a n : ℤ) := by simp [cfNumSeqInt_def, cfNumSeq_def]
+
 /-- Exact continuant expression for `cfNumSeqInt` over `ℤ`. -/
 theorem cfNumSeqInt_eq_continuant (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) :
     cfNumSeqInt a₀ a n = continuant (a₀ :: (List.range n).map fun i ↦ (a (i + 1) : ℤ)) := by
@@ -217,20 +248,24 @@ theorem cfNumSeqInt_mul_cfDenSeq_sub (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) :
   rw [cfNumSeqInt_eq_continuant, cfNumSeqInt_eq_continuant, cfDenSeq_natCast_eq_continuant (R := ℤ),
     cfDenSeq_natCast_eq_continuant (R := ℤ), range_map_append_last (fun i ↦ (a (i + 1) : ℤ)) n,
     pow_succ]; linear_combination -hcas
+
 /-- Universal coprimality of adjacent continuant numerators and denominators in `ℤ`. -/
 theorem isCoprime_cfNumSeqInt_cfDenSeq (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) :
     IsCoprime (cfNumSeqInt a₀ a n) (cfDenSeq a n : ℤ) := by
   rw [cfNumSeqInt_eq_continuant, cfDenSeq_natCast_eq_continuant (R := ℤ)]
   exact isCoprime_continuant_cons a₀ _
+
 /-- **Two-step determinant identity**: `pₙ qₙ₊₂ - pₙ₊₂ qₙ = (-1) ^ (n + 1) * a (n + 2)`. -/
 theorem cfNumSeqInt_mul_cfDenSeq_sub_add_two (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) :
     cfNumSeqInt a₀ a n * (cfDenSeq a (n + 2) : ℤ) -
       cfNumSeqInt a₀ a (n + 2) * (cfDenSeq a n : ℤ) = (-1 : ℤ) ^ (n + 1) * (a (n + 2) : ℤ) := by
   rw [cfDenSeq_add_two, cfNumSeqInt_add_two]; push_cast
   linear_combination (a (n + 2) : ℤ) * cfNumSeqInt_mul_cfDenSeq_sub a₀ a n
+
 private lemma cfDiv_sub_of_det {p₁ q₁ p₂ q₂ d : ℝ} (hq₁ : q₁ ≠ 0) (hq₂ : q₂ ≠ 0)
     (h : p₁ * q₂ - p₂ * q₁ = d) : p₁ / q₁ - p₂ / q₂ = d / (q₂ * q₁) := by
   field_simp [hq₁, hq₂]; linear_combination h
+
 /-- One-step convergent difference `pₙ / qₙ - pₙ₊₁ / qₙ₊₁ = (-1) ^ (n + 1) / (qₙ₊₁ * qₙ)`. -/
 theorem cfNumSeqInt_div_sub_succ (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ}
     (ha : ∀ j, 1 ≤ j → j ≤ n + 1 → 1 ≤ a j) :
@@ -239,6 +274,7 @@ theorem cfNumSeqInt_div_sub_succ (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ}
   cfDiv_sub_of_det (by exact_mod_cast (cfDenSeq_pos fun j h1 h2 ↦ ha j h1 (by omega)).ne')
     (by exact_mod_cast (cfDenSeq_pos ha).ne')
     (by exact_mod_cast cfNumSeqInt_mul_cfDenSeq_sub a₀ a n)
+
 /-- One-step difference (`1 ≤ n`): `p_{n-1} / q_{n-1} - pₙ / qₙ = (-1)^n / (qₙ * q_{n-1})`. -/
 theorem cfNumSeqInt_div_pred_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n)
     (ha : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ a j) :
@@ -246,6 +282,7 @@ theorem cfNumSeqInt_div_pred_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 
       (-1 : ℝ) ^ n / ((cfDenSeq a n : ℝ) * cfDenSeq a (n - 1)) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
   simpa using cfNumSeqInt_div_sub_succ a₀ (n := k) ha
+
 /-- Two-step difference `pₙ / qₙ - pₙ₊₂ / qₙ₊₂ = (-1)^(n+1) * a (n+2) / (qₙ₊₂ * qₙ)`. -/
 theorem cfNumSeqInt_div_sub_add_two (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ}
     (ha : ∀ j, 1 ≤ j → j ≤ n + 2 → 1 ≤ a j) :
@@ -254,6 +291,7 @@ theorem cfNumSeqInt_div_sub_add_two (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ}
   cfDiv_sub_of_det (by exact_mod_cast (cfDenSeq_pos fun j h1 h2 ↦ ha j h1 (by omega)).ne')
     (by exact_mod_cast (cfDenSeq_pos ha).ne')
     (by exact_mod_cast cfNumSeqInt_mul_cfDenSeq_sub_add_two a₀ a n)
+
 /-- Two-step difference (`2 ≤ n`):
 `p_{n-2} / q_{n-2} - pₙ / qₙ = (-1) ^ (n - 1) * a n / (qₙ * q_{n-2})`. -/
 theorem cfNumSeqInt_div_sub_two_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n)
@@ -272,20 +310,26 @@ variable {K : Type*} [DivisionRing K]
 def finEvalTail : List K → K
   | [] => 0
   | b :: rest => gaussBranch b (finEvalTail rest)
+
 theorem finEvalTail_def (l : List K) :
     finEvalTail l = match l with | [] => 0 | b :: rest => gaussBranch b (finEvalTail rest) := by
   cases l <;> rfl
+
 @[simp, grind =] theorem finEvalTail_nil : finEvalTail ([] : List K) = 0 := by rfl
+
 @[simp, grind =] theorem finEvalTail_cons (b : K) (rest : List K) :
     finEvalTail (b :: rest) = gaussBranch b (finEvalTail rest) := by rfl
+
 /-- `finEvalTail l` coincides with the right fold `l.foldr gaussBranch 0`. -/
 theorem finEvalTail_eq_foldr : ∀ l : List K, finEvalTail l = l.foldr gaussBranch 0
   | [] => by rfl
   | b :: rest => by rw [finEvalTail_cons, List.foldr_cons, finEvalTail_eq_foldr rest]
+
 /-- Concatenation compatibility `finEvalTail (u ++ v) = u.foldr gaussBranch (finEvalTail v)`. -/
 theorem finEvalTail_append (u v : List K) :
     finEvalTail (u ++ v) = u.foldr gaussBranch (finEvalTail v) := by
   rw [finEvalTail_eq_foldr, List.foldr_append, ← finEvalTail_eq_foldr]
+
 /-- Unconditional trailing collapse identity `[0; l, c, 1] = [0; l, c + 1]`. -/
 theorem finEvalTail_append_collapse (l : List K) (c : K) :
     finEvalTail (l ++ [c, 1]) = finEvalTail (l ++ [c + 1]) := by
@@ -303,6 +347,7 @@ theorem continuant_pos_of_pos : ∀ {l : List K}, (∀ b ∈ l, 0 < b) → 0 < c
     rw [continuant_cons_cons]
     exact add_pos (mul_pos (h a List.mem_cons_self) (continuant_pos_of_pos hbr))
       (continuant_pos_of_pos fun x hx ↦ hbr x (List.mem_cons_of_mem b hx))
+
 /-- **Unified Möbius fold identity**: for strictly positive `l` and `t ≥ 0`,
 `l.foldr gaussBranch t = (M(l)₁,₀ + M(l)₁,₁ * t) / (M(l)₀,₀ + M(l)₀,₁ * t)`. -/
 theorem foldr_gaussBranch_eq_div :
@@ -325,6 +370,7 @@ theorem foldr_gaussBranch_eq_div :
       simpStepMatrix_zero_one, simpStepMatrix_one_zero, simpStepMatrix_one_one, one_mul, zero_mul,
       add_zero, M]
     congr 1; ring
+
 /-- Exact continuant ratio `h + finEvalTail l = continuant (h :: l) / continuant l`. -/
 theorem add_finEvalTail_eq_div_continuant (h : K) {l : List K} (hl : ∀ b ∈ l, 0 < b) :
     h + finEvalTail l = continuant (h :: l) / continuant l := by
@@ -340,15 +386,20 @@ section FinEvalRealAndList
 noncomputable def finEvalReal : List ℝ → ℝ
   | [] => 0
   | x :: rest => x + finEvalTail rest
+
 theorem finEvalReal_def (l : List ℝ) :
     finEvalReal l = match l with | [] => 0 | x :: rest => x + finEvalTail rest := by
   cases l <;> rfl
+
 @[simp, grind =] theorem finEvalReal_nil : finEvalReal [] = 0 := by rfl
+
 @[simp, grind =] theorem finEvalReal_cons (x : ℝ) (rest : List ℝ) :
     finEvalReal (x :: rest) = x + finEvalTail rest := by rfl
+
 /-- Top-down recurrence `finEvalReal (x :: y :: rest) = x + (finEvalReal (y :: rest))⁻¹`. -/
 theorem finEvalReal_cons_cons (x y : ℝ) (rest : List ℝ) :
     finEvalReal (x :: y :: rest) = x + (finEvalReal (y :: rest))⁻¹ := by simp [gaussBranch_eq_inv]
+
 /-- Exact continuant ratio `finEvalReal (x :: rest) = continuant (x :: rest) / continuant rest`. -/
 theorem finEvalReal_eq_div_continuant (x : ℝ) {rest : List ℝ} (h : ∀ b ∈ rest, 0 < b) :
     finEvalReal (x :: rest) = continuant (x :: rest) / continuant rest :=
@@ -356,28 +407,36 @@ theorem finEvalReal_eq_div_continuant (x : ℝ) {rest : List ℝ} (h : ∀ b ∈
 
 /-- Finite integer-headed simple continued fraction `[a₀; b₁, …, bₙ] ∈ ℝ`. -/
 noncomputable def finEvalList (a₀ : ℤ) (l : List ℕ) : ℝ := (a₀ : ℝ) + finEvalTail (l.map Nat.cast)
+
 theorem finEvalList_def (a₀ : ℤ) (l : List ℕ) :
     finEvalList a₀ l = (a₀ : ℝ) + finEvalTail (l.map Nat.cast) := by rfl
+
 @[simp, grind =] theorem finEvalList_nil (a₀ : ℤ) : finEvalList a₀ [] = (a₀ : ℝ) := by
   simp [finEvalList_def]
+
 @[simp, grind =] theorem finEvalList_cons (a₀ : ℤ) (b : ℕ) (rest : List ℕ) :
     finEvalList a₀ (b :: rest) = (a₀ : ℝ) + (finEvalList (b : ℤ) rest)⁻¹ := by
   simp [finEvalList_def, gaussBranch_eq_inv]
+
 /-- Additive head splitting `finEvalList a₀ l = (a₀ : ℝ) + finEvalList 0 l`. -/
 theorem finEvalList_eq_add (a₀ : ℤ) (l : List ℕ) :
     finEvalList a₀ l = (a₀ : ℝ) + finEvalList 0 l := by simp [finEvalList_def]
+
 private lemma mem_map_cast_pos {l : List ℕ} (hl : ∀ b ∈ l, 1 ≤ b) :
     ∀ x ∈ l.map (Nat.cast : ℕ → ℝ), (0 : ℝ) < x := fun _ hx ↦ by
   rcases List.mem_map.mp hx with ⟨b, hb, rfl⟩; exact Nat.cast_pos.mpr (hl b hb)
+
 /-- Exact continuant ratio for `finEvalList` when all tail digits satisfy `1 ≤ b`. -/
 theorem finEvalList_eq_div_continuant (a₀ : ℤ) {l : List ℕ} (hl : ∀ b ∈ l, 1 ≤ b) :
     finEvalList a₀ l = continuant ((a₀ : ℝ) :: l.map Nat.cast) / continuant (l.map Nat.cast) :=
   add_finEvalTail_eq_div_continuant (a₀ : ℝ) (mem_map_cast_pos hl)
+
 /-- Bridge from `finEvalList` to `GenContFract.ofSimpList`. -/
 theorem finEvalList_eq_convs_ofSimpList (a₀ : ℤ) {l : List ℕ} (hl : ∀ b ∈ l, 1 ≤ b) :
     finEvalList a₀ l = (ofSimpList (a₀ : ℝ) (l.map Nat.cast)).convs l.length := by
   rw [finEvalList_eq_div_continuant a₀ hl, conv_eq_num_div_den,
     ← List.length_map (f := (Nat.cast : ℕ → ℝ)), nums_ofSimpList_length, dens_ofSimpList_length]
+
 /-- Unconditional trailing collapse identity `[a₀; l, c, 1] = [a₀; l, c + 1]`. -/
 theorem finEvalList_append_collapse (a₀ : ℤ) (l : List ℕ) (c : ℕ) :
     finEvalList a₀ (l ++ [c, 1]) = finEvalList a₀ (l ++ [c + 1]) := by
@@ -388,21 +447,27 @@ theorem finEvalList_append_collapse (a₀ : ℤ) (l : List ℕ) (c : ℕ) :
 /-- `n`-th finite convergent `[a₀; a 1, …, a n] ∈ ℝ` for integer head `a₀ : ℤ`. -/
 noncomputable def finEvalInt (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) : ℝ :=
   finEvalList a₀ ((List.range n).map fun i ↦ a (i + 1))
+
 theorem finEvalInt_def (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) :
     finEvalInt a₀ a n = finEvalList a₀ ((List.range n).map fun i ↦ a (i + 1)) := by rfl
+
 @[simp, grind =] theorem finEvalInt_zero (a₀ : ℤ) (a : ℕ → ℕ) : finEvalInt a₀ a 0 = (a₀ : ℝ) := by
   simp [finEvalInt_def]
+
 /-- Additive head splitting `finEvalInt a₀ a n = (a₀ : ℝ) + finEvalInt 0 a n`. -/
 theorem finEvalInt_eq_add (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) :
     finEvalInt a₀ a n = (a₀ : ℝ) + finEvalInt 0 a n := finEvalList_eq_add a₀ _
+
 /-- Top-down shift recurrence `finEvalInt a₀ a (n + 1) = a₀ + (finEvalInt (a 1) (shift a) n)⁻¹`. -/
 theorem finEvalInt_succ_eq (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) :
     finEvalInt a₀ a (n + 1) = (a₀ : ℝ) + (finEvalInt (a 1 : ℤ) (fun i ↦ a (i + 1)) n)⁻¹ := by
   rw [finEvalInt_def, finEvalInt_def, range_map_cons (fun i ↦ a (i + 1)), finEvalList_cons]
+
 private lemma mem_range_map_one_le {a : ℕ → ℕ} {n : ℕ} (ha : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ a j) :
     ∀ b ∈ (List.range n).map fun i ↦ a (i + 1), 1 ≤ b := fun _ hb ↦ by
   rcases List.mem_map.mp hb with ⟨i, hi, rfl⟩
   exact ha (i + 1) (by omega) (by have := List.mem_range.mp hi; omega)
+
 /-- Exact rational evaluation `finEvalInt a₀ a n = pₙ(a₀, a) / qₙ(a)`. -/
 theorem finEvalInt_eq_div (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (ha : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ a j) :
     finEvalInt a₀ a n = (cfNumSeqInt a₀ a n : ℝ) / cfDenSeq a n := by
@@ -415,9 +480,12 @@ theorem finEvalInt_eq_div (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (ha : ∀ j, 
 
 /-- `n`-th finite convergent `[a 0; a 1, …, a n] ∈ ℝ` with natural head `a 0`. -/
 noncomputable def finEval (a : ℕ → ℕ) (n : ℕ) : ℝ := finEvalInt (a 0 : ℤ) a n
+
 theorem finEval_def (a : ℕ → ℕ) (n : ℕ) : finEval a n = finEvalInt (a 0 : ℤ) a n := by rfl
+
 @[simp, grind =] theorem finEval_zero (a : ℕ → ℕ) : finEval a 0 = (a 0 : ℝ) := by
   simp [finEval_def]
+
 /-- Exact rational evaluation `finEval a n = pₙ(a) / qₙ(a)`. -/
 theorem finEval_eq_div {a : ℕ → ℕ} {n : ℕ} (ha : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ a j) :
     finEval a n = (cfNumSeq a n : ℝ) / cfDenSeq a n := by
@@ -439,6 +507,7 @@ private lemma continuantMatrix_range_entries (a : ℕ → ℕ) {n : ℕ} (hn : 1
       rw [range_map_append_last (fun i ↦ (a (i + 1) : ℝ)),
         range_map_cons (fun i ↦ (a (i + 1) : ℝ)), continuantMatrix_one_one,
         cfNum_succ_eq_continuant, cast_continuant_nat, List.map_map]; rfl
+
 /-- **Möbius fold formula**: for `1 ≤ n`, `1 ≤ a j` (`1 ≤ j ≤ n`), and `t ≥ 0`,
 `a₀ + [a 1, …, a n].foldr gaussBranch t = (pₙ + t * pₙ₋₁) / (qₙ + t * qₙ₋₁)`. -/
 theorem add_foldr_gaussBranch_eq_mobius (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n)
@@ -455,6 +524,7 @@ theorem add_foldr_gaussBranch_eq_mobius (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ}
   push_cast
   field_simp [show (cfDenSeq a n : ℝ) + (cfDenSeq a (n - 1) : ℝ) * t ≠ 0 by positivity,
     show (cfDenSeq a n : ℝ) + t * cfDenSeq a (n - 1) ≠ 0 by positivity]; ring
+
 /-- **Right-tail substitution**: for `2 ≤ n`, `1 ≤ a j` (`1 ≤ j ≤ n - 1`), and `0 < y`,
 `a₀ + [0; a 1, …, a (n - 1), y] = (y * p_{n-1} + p_{n-2}) / (y * q_{n-1} + q_{n-2})`. -/
 theorem add_finEvalTail_append_real_eq_mobius (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n)
@@ -480,6 +550,7 @@ private lemma continuant_div_eq_finEvalList_reverse {l : List ℕ} (hl : ∀ b �
     show (c : ℝ) :: (l.map (Nat.cast : ℕ → ℝ)).reverse = ((l ++ [c]).map Nat.cast).reverse by
       rw [List.map_append, List.map_singleton, List.reverse_append, List.reverse_singleton,
         List.singleton_append], continuant_reverse, continuant_reverse]
+
 /-- **Galois reversal for denominators**: `qₙ / qₙ₋₁ = [aₙ; aₙ₋₁, …, a₁]` (`1 ≤ n`). -/
 theorem cfDenSeq_div_prev_eq_finEvalList {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n)
     (ha : ∀ i, 1 ≤ i → i ≤ n → 1 ≤ a i) :
@@ -490,6 +561,7 @@ theorem cfDenSeq_div_prev_eq_finEvalList {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤
     range_map_append_last (fun i ↦ a (i + 1)), ← range_map_reverse_eq a m]
   exact continuant_div_eq_finEvalList_reverse
     (mem_range_map_one_le fun j h1 h2 ↦ ha j h1 (by omega)) (a (m + 1))
+
 /-- **Galois reversal for numerators (`a 0 ≠ 0`)**: `pₙ / pₙ₋₁ = [aₙ; aₙ₋₁, …, a₁, a₀]`. -/
 theorem cfNumSeq_div_prev_eq_finEvalList_of_ne_zero {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n)
     (h0 : a 0 ≠ 0) (ha : ∀ i, 1 ≤ i → i ≤ n → 1 ≤ a i) :
@@ -506,6 +578,7 @@ theorem cfNumSeq_div_prev_eq_finEvalList_of_ne_zero {a : ℕ → ℕ} {n : ℕ} 
   rcases List.mem_cons.mp hb with rfl | hm
   · omega
   · exact mem_range_map_one_le (fun j h1 h2 ↦ ha j h1 (by omega)) _ hm
+
 /-- **Galois reversal for numerators (`a 0 = 0`)**: `pₙ / pₙ₋₁ = [aₙ; aₙ₋₁, …, a₂]`. -/
 theorem cfNumSeq_div_prev_eq_finEvalList_of_zero {a : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n)
     (h0 : a 0 = 0) (ha : ∀ i, 1 ≤ i → i ≤ n → 1 ≤ a i) :
@@ -518,6 +591,7 @@ theorem cfNumSeq_div_prev_eq_finEvalList_of_zero {a : ℕ → ℕ} {n : ℕ} (hn
     fun i hi1 hi2 ↦ ha (i + 1) (by omega) (by omega)
   rw [Nat.add_sub_cancel] at hgal; rw [hgal]; congr 1
   exact List.map_congr_left fun i hi ↦ by have := List.mem_range.mp hi; congr 1; omega
+
 /-- Combined **Galois reversal for numerators** under `1 ≤ n` and `n + a 0 ≠ 1`. -/
 theorem cfNumSeq_div_prev_eq_finEvalList {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n)
     (hne : n + a 0 ≠ 1) (ha : ∀ i, 1 ≤ i → i ≤ n → 1 ≤ a i) :
@@ -534,10 +608,13 @@ end FinEvalRealAndList
 section InfEval
 /-- Infinite simple continued-fraction evaluation `[a₀; a 1, a 2, …] ∈ ℝ` via `Filter.limUnder`. -/
 noncomputable def infEvalInt (a₀ : ℤ) (a : ℕ → ℕ) : ℝ := limUnder atTop (finEvalInt a₀ a)
+
 theorem infEvalInt_def (a₀ : ℤ) (a : ℕ → ℕ) :
     infEvalInt a₀ a = limUnder atTop (finEvalInt a₀ a) := by rfl
+
 /-- Infinite simple continued-fraction evaluation `[a 0; a 1, a 2, …] ∈ ℝ`. -/
 noncomputable def infEval (a : ℕ → ℕ) : ℝ := infEvalInt (a 0 : ℤ) a
+
 theorem infEval_def (a : ℕ → ℕ) : infEval a = infEvalInt (a 0 : ℤ) a := by rfl
 
 /-- Absolute one-step gap `|finEvalInt a₀ a (n + 1) - finEvalInt a₀ a n| = 1 / (qₙ * qₙ₊₁)`. -/
@@ -549,6 +626,7 @@ theorem abs_finEvalInt_succ_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ}
     cfNumSeqInt_div_sub_succ a₀ ha, abs_div, abs_pow, abs_neg, abs_one, one_pow,
     abs_of_pos (mul_pos (Nat.cast_pos.mpr (cfDenSeq_pos ha))
       (Nat.cast_pos.mpr (cfDenSeq_pos fun j h1 h2 ↦ ha j h1 (by omega)))), mul_comm]
+
 private lemma cfDenSeq_real_pos {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (k : ℕ) :
     (0 : ℝ) < cfDenSeq a k := Nat.cast_pos.mpr (cfDenSeq_pos fun j hj _ ↦ ha j hj)
 
@@ -566,6 +644,7 @@ theorem strictMono_finEvalInt_even : StrictMono fun k ↦ finEvalInt a₀ a (2 *
     have hpos := div_pos (Nat.cast_pos (α := ℝ).mpr (ha (2 * k + 2) (by omega)))
       (mul_pos (cfDenSeq_real_pos ha (2 * k + 2)) (cfDenSeq_real_pos ha (2 * k)))
     rw [show 2 * (k + 1) = 2 * k + 2 by omega]; rw [neg_div] at h; linarith
+
 /-- Odd convergents `k ↦ finEvalInt a₀ a (2 * k + 1)` are strictly decreasing. -/
 theorem strictAnti_finEvalInt_odd : StrictAnti fun k ↦ finEvalInt a₀ a (2 * k + 1) :=
   strictAnti_nat_of_succ_lt fun k ↦ by
@@ -579,6 +658,7 @@ theorem strictAnti_finEvalInt_odd : StrictAnti fun k ↦ finEvalInt a₀ a (2 * 
     have hpos := div_pos (Nat.cast_pos (α := ℝ).mpr (ha (2 * k + 3) (by omega)))
       (mul_pos (cfDenSeq_real_pos ha (2 * k + 3)) (cfDenSeq_real_pos ha (2 * k + 1)))
     rw [show 2 * (k + 1) + 1 = 2 * k + 3 by omega]; linarith
+
 /-- Every even convergent is strictly smaller than every odd convergent. -/
 theorem finEvalInt_even_lt_odd (j k : ℕ) :
     finEvalInt a₀ a (2 * j) < finEvalInt a₀ a (2 * k + 1) := by
@@ -592,6 +672,7 @@ theorem finEvalInt_even_lt_odd (j k : ℕ) :
     (mul_pos (cfDenSeq_real_pos ha (2 * m + 1)) (cfDenSeq_real_pos ha (2 * m)))
   exact lt_of_le_of_lt ((strictMono_finEvalInt_even a₀ ha).monotone (le_max_left j k))
     (lt_of_lt_of_le (by linarith) ((strictAnti_finEvalInt_odd a₀ ha).antitone (le_max_right j k)))
+
 private lemma exists_tendsto_finEvalInt :
     ∃ L : ℝ, Tendsto (finEvalInt a₀ a) atTop (𝓝 L) ∧
       (∀ k, finEvalInt a₀ a (2 * k) < L) ∧ (∀ k, L < finEvalInt a₀ a (2 * k + 1)) := by
@@ -625,23 +706,28 @@ private lemma exists_tendsto_finEvalInt :
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
   · exact hNe k (by omega)
   · rw [hLeq]; exact hNo k (by omega)
+
 /-- **Convergence of finite convergents**: `finEvalInt a₀ a n → infEvalInt a₀ a`. -/
 theorem tendsto_finEvalInt : Tendsto (finEvalInt a₀ a) atTop (𝓝 (infEvalInt a₀ a)) := by
   obtain ⟨_, hL, -, -⟩ := exists_tendsto_finEvalInt a₀ ha
   rw [infEvalInt_def, hL.limUnder_eq]; exact hL
+
 /-- Additive head splitting `infEvalInt a₀ a = (a₀ : ℝ) + infEvalInt 0 a`. -/
 theorem infEvalInt_eq_add : infEvalInt a₀ a = (a₀ : ℝ) + infEvalInt 0 a :=
   tendsto_nhds_unique (tendsto_finEvalInt a₀ ha) <| by
     convert (tendsto_finEvalInt 0 ha).const_add (a₀ : ℝ) using 1
     ext n; exact finEvalInt_eq_add a₀ a n
+
 /-- Strict lower bracketing `finEvalInt a₀ a (2 * k) < infEvalInt a₀ a`. -/
 theorem finEvalInt_even_lt_infEvalInt (k : ℕ) : finEvalInt a₀ a (2 * k) < infEvalInt a₀ a := by
   obtain ⟨_, hL, he, -⟩ := exists_tendsto_finEvalInt a₀ ha
   rw [infEvalInt_def, hL.limUnder_eq]; exact he k
+
 /-- Strict upper bracketing `infEvalInt a₀ a < finEvalInt a₀ a (2 * k + 1)`. -/
 theorem infEvalInt_lt_finEvalInt_odd (k : ℕ) : infEvalInt a₀ a < finEvalInt a₀ a (2 * k + 1) := by
   obtain ⟨_, hL, -, ho⟩ := exists_tendsto_finEvalInt a₀ ha
   rw [infEvalInt_def, hL.limUnder_eq]; exact ho k
+
 /-- Strict approximation bound `|infEvalInt a₀ a - finEvalInt a₀ a n| < 1 / (qₙ * qₙ₊₁)`. -/
 theorem abs_infEvalInt_sub_finEvalInt_lt (n : ℕ) :
     |infEvalInt a₀ a - finEvalInt a₀ a n| < 1 / ((cfDenSeq a n : ℝ) * cfDenSeq a (n + 1)) := by
@@ -662,6 +748,7 @@ include ha
 /-- Convergence of natural-headed finite convergents `finEval a n → infEval a`. -/
 theorem tendsto_finEval : Tendsto (finEval a) atTop (𝓝 (infEval a)) :=
   tendsto_finEvalInt (a 0 : ℤ) ha
+
 /-- Sharp lower bound `((a 1 : ℝ) + 1)⁻¹ < infEvalInt 0 a`. -/
 theorem inv_add_one_lt_infEvalInt_zero : ((a 1 : ℝ) + 1)⁻¹ < infEvalInt 0 a := by
   have h2 : ((a 1 : ℝ) + (a 2 : ℝ)⁻¹)⁻¹ < infEvalInt 0 a := by
@@ -669,15 +756,19 @@ theorem inv_add_one_lt_infEvalInt_zero : ((a 1 : ℝ) + 1)⁻¹ < infEvalInt 0 a
   have : (0 : ℝ) < a 1 := Nat.cast_pos.mpr (ha 1 le_rfl)
   have : (a 2 : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by exact_mod_cast ha 2 (by omega))
   exact lt_of_le_of_lt (inv_anti₀ (by positivity) (by linarith)) h2
+
 /-- Sharp upper bound `infEvalInt 0 a < (a 1 : ℝ)⁻¹`. -/
 theorem infEvalInt_zero_lt_inv : infEvalInt 0 a < (a 1 : ℝ)⁻¹ := by
   simpa [finEvalInt_def, List.range_succ] using infEvalInt_lt_finEvalInt_odd 0 ha 0
+
 /-- Positivity `0 < infEvalInt 0 a`. -/
 theorem infEvalInt_zero_pos : 0 < infEvalInt 0 a := by
   simpa using finEvalInt_even_lt_infEvalInt 0 ha 0
+
 /-- Upper unit bound `infEvalInt 0 a < 1`. -/
 theorem infEvalInt_zero_lt_one : infEvalInt 0 a < 1 :=
   (infEvalInt_zero_lt_inv ha).trans_le (inv_le_one_of_one_le₀ (by exact_mod_cast ha 1 le_rfl))
+
 /-- Sharp interval enclosure when `a 1 = 1`: `1 / 2 < infEvalInt 0 a ∧ infEvalInt 0 a < 1`. -/
 theorem one_half_lt_infEvalInt_zero_of_one (h1 : a 1 = 1) :
     1 / 2 < infEvalInt 0 a ∧ infEvalInt 0 a < 1 :=
@@ -695,23 +786,27 @@ theorem infEvalInt_eq_add_inv (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ 
   refine tendsto_nhds_unique ((tendsto_finEvalInt a₀ ha).comp (tendsto_add_atTop_nat 1)) ?_
   convert (((tendsto_finEvalInt (a 1 : ℤ) ha').inv₀ htail.ne').const_add (a₀ : ℝ)) using 1
   ext n; exact finEvalInt_succ_eq a₀ a n
+
 /-- Gauss-branch shift recurrence `infEvalInt 0 a = gaussBranch (a 1) (infEvalInt 0 (shift a))`. -/
 theorem infEvalInt_zero_eq_gaussBranch {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) :
     infEvalInt 0 a = gaussBranch (a 1 : ℝ) (infEvalInt 0 (fun i ↦ a (i + 1))) := by
   rw [infEvalInt_eq_add_inv 0 ha, infEvalInt_eq_add (a 1 : ℤ) fun i hi ↦ ha (i + 1) (by omega),
     gaussBranch_eq_inv]; simp
+
 /-- Gauss map shifts a zero-headed infinite continued fraction. -/
 theorem gaussMap_infEvalInt_zero {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) :
     gaussMap (infEvalInt 0 a) = infEvalInt 0 (fun i ↦ a (i + 1)) := by
   have ha' : ∀ i, 1 ≤ i → 1 ≤ a (i + 1) := fun i hi ↦ ha (i + 1) (by omega)
   rw [infEvalInt_zero_eq_gaussBranch ha, ← Int.cast_natCast (a 1)]
   exact gaussMap_gaussBranch (a 1 : ℤ) (infEvalInt_zero_pos ha').le (infEvalInt_zero_lt_one ha')
+
 /-- Gauss digit extracts `a 1` from `infEvalInt 0 a`. -/
 theorem gaussDigit_infEvalInt_zero {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) :
     gaussDigit (infEvalInt 0 a) = (a 1 : ℤ) := by
   have ha' : ∀ i, 1 ≤ i → 1 ≤ a (i + 1) := fun i hi ↦ ha (i + 1) (by omega)
   rw [infEvalInt_zero_eq_gaussBranch ha, ← Int.cast_natCast (a 1)]
   exact gaussDigit_gaussBranch (a 1 : ℤ) (infEvalInt_zero_pos ha').le (infEvalInt_zero_lt_one ha')
+
 /-- Iterated Gauss map shift `gaussMap^[k] (infEvalInt 0 a) = infEvalInt 0 (fun i ↦ a (k + i))`. -/
 theorem iterate_gaussMap_infEvalInt_zero {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (k : ℕ) :
     gaussMap^[k] (infEvalInt 0 a) = infEvalInt 0 (fun i ↦ a (k + i)) := by
@@ -719,6 +814,7 @@ theorem iterate_gaussMap_infEvalInt_zero {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i 
     rw [Function.iterate_succ_apply, gaussMap_infEvalInt_zero ha,
       ih fun i hi ↦ ha (i + 1) (by omega)]
     congr 1; ext i; congr 1; omega
+
 /-- Folding expansion of `infEvalInt 0 a` against its `n`-th tail. -/
 theorem infEvalInt_zero_eq_foldr {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (n : ℕ) :
     infEvalInt 0 a = ((List.range n).map fun i ↦ (a (i + 1) : ℝ)).foldr gaussBranch
@@ -728,6 +824,7 @@ theorem infEvalInt_zero_eq_foldr {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 �
       infEvalInt_zero_eq_gaussBranch ha,
       show (fun i ↦ a (n + 1 + i)) = fun i ↦ a (n + i + 1) by ext i; congr 1; omega,
       ← ih fun i hi ↦ ha (i + 1) (by omega)]
+
 /-- **Möbius tail formula** (`1 ≤ n`) in terms of `tₙ = infEvalInt 0 (fun i ↦ a (n + i))`. -/
 theorem infEvalInt_eq_mobius_tail (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) {n : ℕ}
     (hn : 1 ≤ n) :
@@ -737,6 +834,7 @@ theorem infEvalInt_eq_mobius_tail (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀ i, 1 
   rw [infEvalInt_eq_add a₀ ha, infEvalInt_zero_eq_foldr ha n]
   exact add_foldr_gaussBranch_eq_mobius a₀ hn (fun j hj _ ↦ ha j hj)
     (infEvalInt_zero_pos fun i hi ↦ ha (n + i) (by omega)).le
+
 /-- **Möbius complete-quotient formula** (`2 ≤ n`) for `αₙ = infEvalInt (a n) (shift^n a)`. -/
 theorem infEvalInt_eq_mobius (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) {n : ℕ}
     (hn : 2 ≤ n) :
@@ -787,6 +885,7 @@ theorem irrational_infEvalInt (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ 
     have := le_cfDenSeq (a := a) (n := n + 1) fun j hj _ ↦ ha j hj
     exact_mod_cast (by omega : r.den < cfDenSeq a (n + 1))
   linarith [(div_lt_one hqn1).mpr hle]
+
 /-- Every natural-headed infinite regular continued fraction `infEval a` is irrational. -/
 theorem irrational_infEval {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) : Irrational (infEval a) :=
   irrational_infEvalInt (a 0 : ℤ) ha
@@ -800,15 +899,20 @@ section CanonicalDigits
 noncomputable def cfDigit (x : ℝ) : ℕ → ℕ
   | 0 => 0
   | k + 1 => (gaussDigit (gaussMap^[k] x)).toNat
+
 theorem cfDigit_def (x : ℝ) (n : ℕ) :
     cfDigit x n = match n with | 0 => 0 | k + 1 => (gaussDigit (gaussMap^[k] x)).toNat := by
   cases n <;> rfl
+
 @[simp, grind =] theorem cfDigit_zero (x : ℝ) : cfDigit x 0 = 0 := by rfl
+
 @[simp, grind =] theorem cfDigit_succ (x : ℝ) (k : ℕ) :
     cfDigit x (k + 1) = (gaussDigit (gaussMap^[k] x)).toNat := by rfl
+
 /-- Shift compatibility `cfDigit (gaussMap x) (k + 1) = cfDigit x (k + 2)`. -/
 theorem cfDigit_gaussMap (x : ℝ) (k : ℕ) : cfDigit (gaussMap x) (k + 1) = cfDigit x (k + 2) := by
   simp [Function.iterate_succ_apply]
+
 /-- Left-inverse law: `cfDigit (infEvalInt 0 a) n = a n` for `n ≥ 1`. -/
 theorem cfDigit_infEvalInt_zero {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) {n : ℕ} (hn : 1 ≤ n) :
     cfDigit (infEvalInt 0 a) n = a n := by
@@ -828,14 +932,17 @@ theorem iterate_gaussMap_mem_Ico (k : ℕ) : gaussMap^[k] x ∈ Ico (0 : ℝ) 1 
   cases k with
   | zero => exact hx
   | succ _ => rw [Function.iterate_succ_apply']; exact gaussMap_mem_Ico _
+
 /-- Casting `cfDigit x (k + 1)` to `ℤ` recovers `gaussDigit (gaussMap^[k] x)` on `[0, 1)`. -/
 theorem cfDigit_succ_cast_int (k : ℕ) : (cfDigit x (k + 1) : ℤ) = gaussDigit (gaussMap^[k] x) := by
   rw [cfDigit_succ]; refine Int.toNat_of_nonneg ?_; rw [gaussDigit_eq_floor_inv]
   exact Int.floor_nonneg.mpr (inv_nonneg.mpr (iterate_gaussMap_mem_Ico hx k).1)
+
 /-- Casting `cfDigit x (k + 1)` to `ℝ` recovers `gaussDigit (gaussMap^[k] x)` on `[0, 1)`. -/
 theorem cfDigit_succ_cast_real (k : ℕ) :
     (cfDigit x (k + 1) : ℝ) = (gaussDigit (gaussMap^[k] x) : ℝ) := by
   rw [← Int.cast_natCast, cfDigit_succ_cast_int hx k]
+
 /-- Positivity characterization on `[0, 1)`: `1 ≤ cfDigit x (k + 1) ↔ 0 < gaussMap^[k] x`. -/
 theorem one_le_cfDigit_succ_iff (k : ℕ) : 1 ≤ cfDigit x (k + 1) ↔ 0 < gaussMap^[k] x := by
   have hy := iterate_gaussMap_mem_Ico hx k
@@ -845,20 +952,25 @@ theorem one_le_cfDigit_succ_iff (k : ℕ) : 1 ≤ cfDigit x (k + 1) ↔ 0 < gaus
     rw [gaussDigit_eq_floor_inv, Int.le_floor]
     exact_mod_cast ((one_lt_inv₀ hpos).mpr hy.2).le
   rw [cfDigit_succ]; omega
+
 /-- Positivity of `gaussMap^[k] x` extracted from `1 ≤ cfDigit x (k + 1)`. -/
 theorem gaussMap_pos_of_mem_Ico {k : ℕ} (h : 1 ≤ cfDigit x (k + 1)) : 0 < gaussMap^[k] x :=
   (one_le_cfDigit_succ_iff hx k).mp h
+
 /-- Bridge to `Dynamics.cfPartQuotNat` (`Ostrowski.lean`). -/
 theorem cfDigit_eq_cfPartQuotNat (k : ℕ) :
     cfDigit x (k + 1) = Dynamics.cfPartQuotNat x (k + 1) := by
   rw [Dynamics.cfPartQuotNat_succ, Int.fract_eq_self.mpr hx, cfDigit_succ]
+
 /-- Bridge to `Dynamics.convDen` (`Ostrowski.lean`). -/
 theorem cfDenSeq_cfDigit_eq_convDen (n : ℕ) : cfDenSeq (cfDigit x) n = Dynamics.convDen x n := by
   rw [cfDenSeq_def, Dynamics.convDen_def]; exact cfDen_congr fun j _ ↦ cfDigit_eq_cfPartQuotNat hx j
+
 /-- Bridge to `GenContFract.of` before termination at `k`. -/
 theorem of_partDens_get?_eq_cfDigit {k : ℕ} (h : ¬ (GenContFract.of x).TerminatedAt k) :
     (GenContFract.of x).partDens.get? k = some (cfDigit x (k + 1) : ℝ) := by
   rw [of_partDens_get?_eq_gaussDigit_iterate h, Int.fract_eq_self.mpr hx, cfDigit_succ_cast_real hx]
+
 /-- Unconditional Gauss-branch fold identity on `[0, 1)`. -/
 theorem eq_foldr_gaussBranch_cfDigit (n : ℕ) :
     x = ((List.range n).map fun i ↦ (cfDigit x (i + 1) : ℝ)).foldr gaussBranch
@@ -870,6 +982,7 @@ theorem eq_foldr_gaussBranch_cfDigit (n : ℕ) :
         List.map_congr_left fun i _ ↦ by rw [cfDigit_gaussMap],
       Function.iterate_succ_apply, ← ih (gaussMap_mem_Ico x), cfDigit_succ_cast_real hx 0,
       Function.iterate_zero_apply, gaussBranch_gaussDigit_gaussMap]
+
 /-- **Gauss-map remainder identity** on `[0, 1)`:
 `x = (pₙ + Tⁿ(x) * pₙ₋₁) / (qₙ + Tⁿ(x) * qₙ₋₁)`. -/
 theorem eq_mobius_gaussMap {n : ℕ} (hn : 1 ≤ n) (hd : ∀ k, 1 ≤ k → k ≤ n → 1 ≤ cfDigit x k) :
@@ -880,6 +993,7 @@ theorem eq_mobius_gaussMap {n : ℕ} (hn : 1 ≤ n) (hd : ∀ k, 1 ≤ k → k �
   rw [Int.cast_zero, zero_add, cfNumSeqInt_zero_cfDigit, cfNumSeqInt_zero_cfDigit,
     Int.cast_natCast, Int.cast_natCast] at hmob
   exact (eq_foldr_gaussBranch_cfDigit hx n).trans hmob
+
 /-- **Signed Gauss-map error formula** on `[0, 1)`:
 `x - pₙ / qₙ = (-1) ^ n * Tⁿ(x) / (qₙ * (qₙ + Tⁿ(x) * qₙ₋₁))`. -/
 theorem sub_cfNumSeq_div_cfDenSeq_eq_gaussMap {n : ℕ} (hn : 1 ≤ n)
@@ -899,6 +1013,7 @@ theorem sub_cfNumSeq_div_cfDenSeq_eq_gaussMap {n : ℕ} (hn : 1 ≤ n)
     rw [cfNumSeqInt_zero_cfDigit, cfNumSeqInt_zero_cfDigit] at h0; exact_mod_cast h0
   rw [congrArg (· - _) hmob]; field_simp [hq.ne', hden.ne']
   linear_combination gaussMap^[m + 1] x * hcas
+
 /-- If `x ∈ [0, 1)` has `1 ≤ cfDigit x n` for all `n ≥ 1`, then `x = infEvalInt 0 (cfDigit x)`. -/
 theorem eq_infEvalInt_of_one_le_cfDigit (hd : ∀ n, 1 ≤ n → 1 ≤ cfDigit x n) :
     x = infEvalInt 0 (cfDigit x) := by
@@ -921,9 +1036,11 @@ theorem eq_infEvalInt_of_one_le_cfDigit (hd : ∀ n, 1 ≤ n → 1 ≤ cfDigit x
       (one_div_le_one_div_of_le (Nat.cast_pos.mpr hn) (by nlinarith))
   exact tendsto_nhds_unique ((tendsto_iff_norm_sub_tendsto_zero).mpr <| by
     simpa [Real.norm_eq_abs, abs_sub_comm] using ht2) (tendsto_finEvalInt 0 hd)
+
 /-- If `x ∈ [0, 1)` has `1 ≤ cfDigit x n` for all `n ≥ 1`, then `x` is irrational. -/
 theorem irrational_of_one_le_cfDigit (hd : ∀ n, 1 ≤ n → 1 ≤ cfDigit x n) : Irrational x :=
   (eq_infEvalInt_of_one_le_cfDigit hx hd).symm ▸ irrational_infEvalInt 0 hd
+
 /-- Characterization of irrationality on `[0, 1)`: `Irrational x ↔ ∀ n ≥ 1, 1 ≤ cfDigit x n`. -/
 theorem irrational_iff_forall_one_le_cfDigit : Irrational x ↔ ∀ n, 1 ≤ n → 1 ≤ cfDigit x n := by
   refine ⟨fun hirr n hn ↦ ?_, irrational_of_one_le_cfDigit hx⟩
@@ -943,6 +1060,7 @@ theorem finEvalList_witness :
       finEvalList 0 [1, 1, 1] = finEvalList 0 [1, 2] :=
   ⟨by norm_num [finEvalList_cons, finEvalList_nil],
     by norm_num [finEvalList_cons, finEvalList_nil], finEvalList_append_collapse 0 [1] 1⟩
+
 /-- Concrete Galois reversal witness (`a 0 = 1`, `a 0 = 0`, and sharpness boundary `p₀ = 0`). -/
 theorem galois_reversal_witness :
     let a : ℕ → ℕ := fun i ↦ i + 1
@@ -958,6 +1076,7 @@ theorem galois_reversal_witness :
         (a := fun | 0 => 0 | i => i + 1) (n := 3) (by omega) rfl fun i hi _ ↦ by
           cases i with | zero => omega | succ _ => simp,
     by simp⟩
+
 /-- Golden ratio witness: `[0; 1, 1, …] = (√5 - 1) / 2`, `[1; 1, 1, …] = (1 + √5) / 2`,
 lies in `(1 / 2, 1)`, is irrational, and satisfies `cfDigit ((√5 - 1) / 2) n = 1`. -/
 theorem golden_ratio_infEval_witness :
@@ -979,6 +1098,7 @@ theorem golden_ratio_infEval_witness :
   exact ⟨hx_eq, by rw [infEval_def, show ((1 : ℕ) : ℤ) = 1 from rfl, infEvalInt_eq_add 1 ha,
     Int.cast_one]; linarith, hlo, hhi, irrational_infEvalInt 0 ha,
     fun n hn ↦ by rw [← hx_eq]; exact cfDigit_infEvalInt_zero ha hn⟩
+
 /-- Non-vacuity witness for `cfDigit`: `0` has vanishing first digit, while `2 / 3 = [0; 1, 2]`
 has digits `1`, `2`, `0`. -/
 theorem cfDigit_witness :

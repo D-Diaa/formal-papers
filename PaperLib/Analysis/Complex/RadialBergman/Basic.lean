@@ -192,13 +192,18 @@ instance instSMulReal : SMul ℝ (MeasureBergmanSpace μ) where
     f.memLp.const_smul c, fun _ hz ↦ by simp [f.apply_of_notMem hz]⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : MeasureBergmanSpace μ) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : MeasureBergmanSpace μ) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : MeasureBergmanSpace μ) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : MeasureBergmanSpace μ) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : MeasureBergmanSpace μ) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem real_smul_apply (c : ℝ) (f : MeasureBergmanSpace μ) (z : ℂ) :
     (c • f) z = (c : ℂ) * f z := by change c • f z = _; rw [Complex.real_smul]
 

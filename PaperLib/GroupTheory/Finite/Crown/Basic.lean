@@ -73,25 +73,32 @@ variable {G V W : Type*} [Group G] [AddCommGroup V] [DistribMulAction G V]
 
 @[simp, grind =] theorem Group.mem_gEndSubring_iff {f : AddMonoid.End V} :
     f ∈ gEndSubring G V ↔ ∀ (g : G) (v : V), f (g • v) = g • f v := Iff.rfl
+
 @[simp] theorem Group.GEnd.map_smul (φ : GEnd G V) (g : G) (v : V) :
     φ.1 (g • v) = g • φ.1 v := φ.2 g v
+
 /-- Scalar multiplication by $\mathrm{End}_G(V)$ commutes with the action of $G$ on $V$. -/
 theorem Group.GEnd.smul_comm (φ : GEnd G V) (g : G) (v : V) : φ • (g • v) = g • (φ • v) := φ.2 g v
+
 instance Group.instFiniteGEnd [Finite V] : Finite (GEnd G V) :=
   Finite.of_injective (fun φ : GEnd G V ↦ (φ.1 : V → V)) fun _ _ h ↦ Subtype.ext (DFunLike.ext' h)
 
 theorem Group.isGModuleIso_def :
     IsGModuleIso G V W ↔ ∃ e : V ≃+ W, ∀ (g : G) (v : V), e (g • v) = g • e v := Iff.rfl
+
 /-- Reflexivity of $G$-module isomorphism. -/
 theorem Group.IsGModuleIso.refl : IsGModuleIso G V V := ⟨AddEquiv.refl V, fun _ _ ↦ rfl⟩
+
 /-- Symmetry of $G$-module isomorphism. -/
 theorem Group.IsGModuleIso.symm (h : IsGModuleIso G V W) : IsGModuleIso G W V :=
   let ⟨e, he⟩ := h
   ⟨e.symm, fun g w ↦ e.injective (by rw [e.apply_symm_apply, he, e.apply_symm_apply])⟩
+
 /-- Transitivity of $G$-module isomorphism. -/
 theorem Group.IsGModuleIso.trans {U : Type*} [AddCommGroup U] [DistribMulAction G U]
     (h₁ : IsGModuleIso G V W) (h₂ : IsGModuleIso G W U) : IsGModuleIso G V U :=
   let ⟨e₁, he₁⟩ := h₁; let ⟨e₂, he₂⟩ := h₂; ⟨e₁.trans e₂, fun g v ↦ by simp [he₁, he₂]⟩
+
 /-- Isomorphic $G$-modules have the same cardinality. -/
 theorem Group.IsGModuleIso.natCard_eq (h : IsGModuleIso G V W) : Nat.card V = Nat.card W :=
   let ⟨e, _⟩ := h; Nat.card_congr e.toEquiv
@@ -437,6 +444,7 @@ theorem Group.moduleCentralizer_additive_eq_centralizer (N : Subgroup G) [N.Norm
 def Subgroup.IsComplementedChiefFactor (K N : Subgroup G) : Prop :=
   ∃ (hK : K.Normal) (hN : N.Normal), K ≤ N ∧ PaperLib.NormalSubgroup.IsChiefStep ⟨K, hK⟩ ⟨N, hN⟩ ∧
     ∃ M : Subgroup G, K ≤ M ∧ M ⊔ N = ⊤ ∧ M ⊓ N = K
+
 theorem Subgroup.isComplementedChiefFactor_def (K N : Subgroup G) :
     IsComplementedChiefFactor K N ↔
       ∃ (hK : K.Normal) (hN : N.Normal), K ≤ N ∧
@@ -445,16 +453,20 @@ theorem Subgroup.isComplementedChiefFactor_def (K N : Subgroup G) :
 
 theorem Group.crownKernel_def (V : Type*) [AddCommGroup V] [DistribMulAction G V] :
     crownKernel G V = moduleCentralizer G V ⊓ sInf (crownGenerators G V) := rfl
+
 theorem Group.crownKernel_le_moduleCentralizer (V : Type*) [AddCommGroup V]
     [DistribMulAction G V] : crownKernel G V ≤ moduleCentralizer G V := inf_le_left
+
 theorem Group.crownRank_def (V : Type*) [AddCommGroup V] [DistribMulAction G V] :
     crownRank G V = Nat.log (Nat.card V) (Nat.card (moduleCentralizer G V ⧸
       (crownKernel G V).subgroupOf (moduleCentralizer G V))) := rfl
 
 private lemma bot_subgroupOf_eq_bot (N : Subgroup G) : (⊥ : Subgroup G).subgroupOf N = ⊥ := by
   ext; simp
+
 private lemma mem_mul_of_sup {A B : Subgroup G} [A.Normal] {x : G} (hx : x ∈ A ⊔ B) :
     ∃ a ∈ A, ∃ b ∈ B, a * b = x := Set.mem_mul.mp (by rw [← normal_mul]; exact hx)
+
 private lemma sup_inf_of_le_of_normal {A B C : Subgroup G} [A.Normal] (hAC : A ≤ C) :
     (A ⊔ B) ⊓ C = A ⊔ (B ⊓ C) :=
   SetLike.ext' (by rw [coe_inf, normal_mul, normal_mul, mul_inf_assoc A B C hAC])
@@ -581,6 +593,7 @@ variable {V : Type*} [AddCommGroup V] [DistribMulAction G V]
 
 @[simp, grind =] theorem Group.mem_moduleCentralizer_iff {g : G} :
     g ∈ moduleCentralizer G V ↔ ∀ v : V, g • v = v := Iff.rfl
+
 /-- Isomorphic $G$-modules have the same centralizer in $G$. -/
 theorem Group.moduleCentralizer_eq_of_isGModuleIso {W : Type*} [AddCommGroup W]
     [DistribMulAction G W] (h : IsGModuleIso G V W) :
@@ -588,11 +601,14 @@ theorem Group.moduleCentralizer_eq_of_isGModuleIso {W : Type*} [AddCommGroup W]
   obtain ⟨e, he⟩ := h; ext g; simp only [mem_moduleCentralizer_iff]
   exact ⟨fun hg w ↦ by have h2 := congrArg e (hg (e.symm w)); rwa [he, e.apply_symm_apply] at h2,
     fun hg v ↦ e.injective ((he g v).trans (hg (e v)))⟩
+
 theorem Group.crownKernel_le_of_mem_crownGenerators {K : Subgroup G}
     (hK : K ∈ crownGenerators G V) : crownKernel G V ≤ K := inf_le_right.trans (sInf_le hK)
+
 theorem Group.crownKernel_eq_sInf_of_nonempty (hne : (crownGenerators G V).Nonempty) :
     crownKernel G V = sInf (crownGenerators G V) :=
   let ⟨_, hK⟩ := hne; inf_eq_right.mpr ((sInf_le hK).trans hK.choose_spec.1)
+
 instance Group.instNormalCrownKernel : (crownKernel G V).Normal :=
   have : (sInf (crownGenerators G V)).Normal :=
     ⟨fun x hx g ↦ mem_sInf.mpr fun K hK ↦ hK.choose.conj_mem x (mem_sInf.mp hx K hK) g⟩

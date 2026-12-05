@@ -38,36 +38,46 @@ section TrailingPerm
 /-- Permutation of `Fin (n + 1)` fixing `0` and acting as `i.succ ↦ (σ i).succ` on trailing
 indices. -/
 def trailingPerm {n : ℕ} (σ : Perm (Fin n)) : Perm (Fin (n + 1)) := Perm.decomposeFin.symm (0, σ)
+
 /-- Definitional equation for `trailingPerm`. -/
 theorem trailingPerm_def {n : ℕ} (σ : Perm (Fin n)) :
     trailingPerm σ = Perm.decomposeFin.symm (0, σ) := (rfl)
+
 /-- `trailingPerm σ` fixes `0`. -/
 @[simp, grind =] theorem trailingPerm_zero {n : ℕ} (σ : Perm (Fin n)) : trailingPerm σ 0 = 0 := by
   simp [trailingPerm_def]
+
 /-- On `i.succ`, `trailingPerm σ` acts as `(σ i).succ`. -/
 @[simp, grind =] theorem trailingPerm_succ {n : ℕ} (σ : Perm (Fin n)) (i : Fin n) :
     trailingPerm σ i.succ = (σ i).succ := by simp [trailingPerm_def]
+
 /-- The identity permutation lifts to `1` under `trailingPerm`. -/
 @[simp] theorem trailingPerm_one (n : ℕ) : trailingPerm (1 : Perm (Fin n)) = 1 := by
   ext i; cases i using Fin.cases <;> simp
+
 /-- `trailingPerm` is a group homomorphism with respect to permutation multiplication. -/
 theorem trailingPerm_mul {n : ℕ} (τ σ : Perm (Fin n)) :
     trailingPerm (τ * σ) = trailingPerm τ * trailingPerm σ := by
   ext i; cases i using Fin.cases <;> simp
+
 /-- `trailingPerm` commutes with permutation inversion. -/
 theorem trailingPerm_inv {n : ℕ} (σ : Perm (Fin n)) : trailingPerm σ⁻¹ = (trailingPerm σ)⁻¹ :=
   eq_inv_of_mul_eq_one_left (by rw [← trailingPerm_mul, inv_mul_cancel, trailingPerm_one])
+
 /-- The inverse equivalence `(trailingPerm σ).symm` equals `trailingPerm σ.symm`. -/
 @[simp] theorem trailingPerm_symm {n : ℕ} (σ : Perm (Fin n)) :
     (trailingPerm σ).symm = trailingPerm σ.symm := (trailingPerm_inv σ).symm
+
 /-- `trailingPerm` preserves permutation signs. -/
 @[simp] theorem sign_trailingPerm {n : ℕ} (σ : Perm (Fin n)) :
     Perm.sign (trailingPerm σ) = Perm.sign σ := by simp [trailingPerm_def]
+
 /-- Precomposing `Fin.cons x b` with `trailingPerm σ` permutes only the tail `b` by `σ`. -/
 @[simp] theorem cons_comp_trailingPerm {α : Type*} {n : ℕ} (x : α) (b : Fin n → α)
     (σ : Perm (Fin n)) :
     (Fin.cons x b : Fin (n + 1) → α) ∘ trailingPerm σ = Fin.cons x (b ∘ σ) := by
   funext i; cases i using Fin.cases <;> simp
+
 private theorem sum_perm_sign_eq_zero_of_swap_right {M : Type*} [AddCommGroup M] {n : ℕ}
     {i j : Fin n} (hij : i ≠ j) (F : Perm (Fin n) → M)
     (hF : ∀ σ : Perm (Fin n), F (σ * swap i j) = F σ) :
@@ -78,6 +88,7 @@ private theorem sum_perm_sign_eq_zero_of_swap_right {M : Type*} [AddCommGroup M]
     (fun σ _ _ hmul ↦ hij ?_) (fun _ _ ↦ Finset.mem_univ _) (fun _ _ ↦ by simp [mul_assoc])
   have h2 := Perm.congr_fun (mul_left_cancel (hmul.trans (mul_one σ).symm)) i
   rw [swap_apply_left, Perm.one_apply] at h2; exact h2.symm
+
 private theorem sum_perm_sign_eq_zero_of_swap_left {M : Type*} [AddCommGroup M] {n : ℕ}
     {i j : Fin n} (hij : i ≠ j) (F : Perm (Fin n) → M)
     (hF : ∀ σ : Perm (Fin n), F (swap i j * σ) = F σ) :
@@ -97,42 +108,51 @@ def trailingPermCochain {n : ℕ} (σ : Perm (Fin n)) :
   toFun φ := φ.domDomCongr (trailingPerm σ)
   map_add' φ ψ := by ext a; simp
   map_smul' c φ := by ext a; simp
+
 /-- Definitional equation for `trailingPermCochain`. -/
 theorem trailingPermCochain_def {n : ℕ} (σ : Perm (Fin n))
     (φ : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M) :
     trailingPermCochain R A M σ φ = φ.domDomCongr (trailingPerm σ) := (rfl)
+
 /-- Evaluation formula for `trailingPermCochain` on an `(n + 1)`-tuple `a`. -/
 @[simp, grind =] theorem trailingPermCochain_apply {n : ℕ} (σ : Perm (Fin n))
     (φ : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M) (a : Fin (n + 1) → A) :
     trailingPermCochain R A M σ φ a = φ (a ∘ trailingPerm σ) := (rfl)
+
 /-- The identity permutation acts trivially under `trailingPermCochain`. -/
 @[simp] theorem trailingPermCochain_one (n : ℕ) :
     trailingPermCochain R A M (1 : Perm (Fin n)) = 1 := by ext φ a; simp
+
 /-- `trailingPermCochain` preserves permutation multiplication. -/
 theorem trailingPermCochain_mul {n : ℕ} (τ σ : Perm (Fin n)) :
     trailingPermCochain R A M (τ * σ) =
       trailingPermCochain R A M τ * trailingPermCochain R A M σ := by
   ext φ a; simp [trailingPerm_mul, Function.comp_def]
+
 variable {A M} in
 /-- An `n`-cochain `φ` is trailing-alternating if permuting its trailing `n` slots by any
 `σ ∈ Sₙ` scales `φ` by `sign(σ)`. -/
 def IsTrailingAlternating {n : ℕ}
     (φ : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M) : Prop :=
   ∀ σ : Perm (Fin n), trailingPermCochain R A M σ φ = Perm.sign σ • φ
+
 variable {R A M} in
 /-- Characterization of `IsTrailingAlternating` via the `trailingPermCochain` action of
 `Perm (Fin n)`. -/
 theorem isTrailingAlternating_iff {n : ℕ}
     {φ : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M} : IsTrailingAlternating R φ ↔
       ∀ σ : Perm (Fin n), trailingPermCochain R A M σ φ = Perm.sign σ • φ := Iff.rfl
+
 /-- The trailing antisymmetrization operator `εₙ : Cⁿ(A; M) →ₗ[R] Cⁿ(A; M)` summing
 `sign(σ) • (σ · φ)` over all permutations `σ` of the trailing `n` slots. -/
 def trailingAntisymmetrize (n : ℕ) :
     Module.End R (MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M) :=
   ∑ σ : Perm (Fin n), Perm.sign σ • trailingPermCochain R A M σ
+
 /-- Definitional equation for `trailingAntisymmetrize`. -/
 theorem trailingAntisymmetrize_def (n : ℕ) : trailingAntisymmetrize R A M n =
     ∑ σ : Perm (Fin n), Perm.sign σ • trailingPermCochain R A M σ := (rfl)
+
 /-- Evaluation formula for `trailingAntisymmetrize` as a signed sum over `Perm (Fin n)`. -/
 @[simp, grind =] theorem trailingAntisymmetrize_apply (n : ℕ)
     (φ : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M) (a : Fin (n + 1) → A) :
@@ -151,6 +171,7 @@ theorem trailingPermCochain_trailingAntisymmetrize {n : ℕ} (τ : Perm (Fin n))
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
   simp only [Equiv.coe_mulLeft, Perm.sign_mul, smul_smul, ← mul_assoc, Int.units_mul_self,
     one_mul, trailingPerm_mul, Perm.coe_mul, Function.comp_assoc]
+
 /-- Applying `trailingAntisymmetrize` to a trailing-permuted cochain `τ · φ` scales by `sign(τ)`. -/
 theorem trailingAntisymmetrize_trailingPermCochain {n : ℕ} (τ : Perm (Fin n))
     (φ : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M) :
@@ -162,11 +183,13 @@ theorem trailingAntisymmetrize_trailingPermCochain {n : ℕ} (τ : Perm (Fin n))
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
   simp only [Equiv.coe_mulRight, Perm.sign_mul, mul_comm (Perm.sign σ) (Perm.sign τ), smul_smul,
     ← mul_assoc, Int.units_mul_self, one_mul, trailingPerm_mul, Perm.coe_mul, Function.comp_assoc]
+
 /-- The trailing antisymmetrization of any cochain is trailing-alternating. -/
 theorem isTrailingAlternating_trailingAntisymmetrize {n : ℕ}
     (φ : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M) :
     IsTrailingAlternating R (trailingAntisymmetrize R A M n φ) :=
   fun τ ↦ trailingPermCochain_trailingAntisymmetrize τ φ
+
 /-- On a trailing-alternating `n`-cochain `φ`, `trailingAntisymmetrize` acts as `n! • φ`. -/
 theorem trailingAntisymmetrize_of_isTrailingAlternating {n : ℕ}
     {φ : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M}
@@ -176,12 +199,14 @@ theorem trailingAntisymmetrize_of_isTrailingAlternating {n : ℕ}
   have hterm (σ : Perm (Fin n)) : (Perm.sign σ • trailingPermCochain R A M σ) φ = φ := by
     rw [LinearMap.smul_apply, hφ σ, smul_smul, Int.units_mul_self, one_smul]
   simp only [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin]
+
 /-- Iterating `trailingAntisymmetrize` scales by `n!`. -/
 theorem trailingAntisymmetrize_trailingAntisymmetrize {n : ℕ}
     (φ : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M) :
     trailingAntisymmetrize R A M n (trailingAntisymmetrize R A M n φ) =
       n ! • trailingAntisymmetrize R A M n φ :=
   trailingAntisymmetrize_of_isTrailingAlternating (isTrailingAlternating_trailingAntisymmetrize φ)
+
 /-- Trailing antisymmetrization preserves normalized Hochschild cochains whenever `A` has a
 distinguished unit element `1`. -/
 theorem trailingAntisymmetrize_mem_normalizedHochschildCochains [One A] {n : ℕ}
@@ -215,6 +240,7 @@ private theorem interior_face_swap {B : Type*} [CommSemigroup B] {n : ℕ} (j : 
   · have hk1 : k.succ ≠ j.castSucc := by simp [Fin.ext_iff]; omega
     have hk2 : k.succ ≠ j.succ := by simp [Fin.ext_iff]; omega
     simp [Perm.mul_apply, swap_apply_of_ne_of_ne hk1 hk2]
+
 private theorem boundary_face_rotate {B : Type*} [CommSemigroup B] {n : ℕ}
     (σ : Perm (Fin (n + 1))) (a : Fin (n + 2) → B) :
     (Fin.cons ((a ∘ trailingPerm (σ * finRotate (n + 1))) (Fin.last (n + 1)) *
@@ -228,6 +254,7 @@ private theorem boundary_face_rotate {B : Type*} [CommSemigroup B] {n : ℕ}
       trailingPerm_succ, Perm.mul_apply, finRotate_last, Fin.tail, mul_comm]
   | succ k => simp only [Fin.cons_succ, Fin.tail, Function.comp_apply, trailingPerm_succ,
       Perm.mul_apply, Fin.finRotate_castSucc]
+
 variable {R A M} in
 /-- Over a commutative algebra `A`, `trailingAntisymmetrize` annihilates every Hochschild
 coboundary `b ψ`. -/
@@ -258,6 +285,7 @@ coboundary `b ψ`. -/
         one_pow, pow_one, one_mul]
     rw [hpow, mul_neg_one, neg_smul]
   rw [hlast, add_neg_cancel]
+
 /-- Over a commutative algebra `A`, the composite `ε_{n+1} ∘ bₙ` vanishes as a linear map. -/
 theorem trailingAntisymmetrize_comp_hochschildCoboundary (n : ℕ) :
     trailingAntisymmetrize R A M (n + 1) ∘ₗ hochschildCoboundary R A M n = 0 :=
@@ -279,6 +307,7 @@ noncomputable def trailingAntisymmetrize (n : ℕ) :
       cases n with
       | zero => rw [hochschildCoboundaries_zero, Submodule.mem_bot] at hφ; simp [hφ]
       | succ m => obtain ⟨ψ, hψ⟩ := mem_hochschildCoboundaries_succ_iff.1 hφ; simp [← hψ]
+
 /-- Evaluating `hochschildCohomology.trailingAntisymmetrize` on `mk R A M n φ` recovers
 `DerivationTuple.trailingAntisymmetrize R A M n φ`. -/
 @[simp] theorem trailingAntisymmetrize_mk {n : ℕ} (φ : hochschildCocycles R A M n) :
@@ -318,6 +347,7 @@ private def connesBPerm {n : ℕ} : Fin (n + 1) × Perm (Fin n) ≃ Perm (Fin (n
     have hdec : trailingPerm (Perm.decomposeFin ρ).2 = ρ := by
       rw [trailingPerm_def, ← hfst, Prod.eta, Equiv.symm_apply_apply]
     rw [hdec]; ext x; simp [ρ, Perm.mul_apply]
+
 private theorem sign_connesBPerm {n : ℕ} (k : Fin (n + 1)) (σ : Perm (Fin n)) :
     (Perm.sign (connesBPerm (k, σ)) : ℤ) = (-1 : ℤ) ^ (n * (k : ℕ)) * (Perm.sign σ : ℤ) := by
   have hsymm : ((finRotate (n + 1) ^ (k : ℕ)).symm : Perm (Fin (n + 1))) =
@@ -326,11 +356,13 @@ private theorem sign_connesBPerm {n : ℕ} (k : Fin (n + 1)) (σ : Perm (Fin n))
     sign_finRotate, Nat.add_sub_cancel, sign_trailingPerm, Units.val_mul,
     Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, ← pow_mul,
     mul_comm]
+
 private theorem cons_comp_trailingPerm_connesBPerm {A : Type*} [One A] {n : ℕ}
     (a : Fin (n + 1) → A) (k : Fin (n + 1)) (σ : Perm (Fin n)) :
     Fin.cons 1 ((a ∘ trailingPerm σ) ∘ (finRotate (n + 1) ^ (k : ℕ)).symm) =
       Fin.cons 1 a ∘ trailingPerm (connesBPerm (k, σ)) := by
   funext i; cases i using Fin.cases <;> simp [connesBPerm, Perm.mul_apply]
+
 /-- On normalized `(n + 1)`-cochains, `trailingAntisymmetrize` intertwines Connes' operator `B`
 with unit insertion `barContraction`: `εₙ(B φ) = s(ε_{n+1} φ)`. -/
 theorem trailingAntisymmetrize_connesB_of_mem_normalizedHochschildCochains
@@ -356,12 +388,16 @@ section TupleProd
 variable {A : Type*} [NonUnitalRing A]
 private def tupleProd : ∀ {m : ℕ}, A → (Fin m → A) → A :=
   fun {m} x u ↦ Fin.foldl m (fun acc i ↦ acc * u i) x
+
 private theorem tupleProd_succ {m : ℕ} (x : A) (u : Fin (m + 1) → A) :
     tupleProd x u = tupleProd (x * u 0) (Fin.tail u) := Fin.foldl_succ _ _
+
 private theorem tupleProd_succ_last {m : ℕ} (x : A) (u : Fin (m + 1) → A) :
     tupleProd x u = tupleProd x (Fin.init u) * u (Fin.last m) := Fin.foldl_succ_last _ _
+
 private theorem zero_tupleProd : ∀ {m : ℕ} (u : Fin m → A), tupleProd 0 u = 0
   | 0, _ => rfl | _ + 1, _ => by rw [tupleProd_succ, zero_mul, zero_tupleProd]
+
 private theorem tupleProd_eq_zero_of_eq_zero {m : ℕ} (x : A) (u : Fin m → A) {i : Fin m}
     (hi : u i = 0) : tupleProd x u = 0 := by
   induction m generalizing x with
@@ -369,14 +405,17 @@ private theorem tupleProd_eq_zero_of_eq_zero {m : ℕ} (x : A) (u : Fin m → A)
   | succ m ih => cases i using Fin.cases with
     | zero => rw [tupleProd_succ, hi, mul_zero, zero_tupleProd]
     | succ i => rw [tupleProd_succ]; exact ih _ (Fin.tail u) hi
+
 private theorem mul_tupleProd {m : ℕ} (w x : A) (u : Fin m → A) :
     w * tupleProd x u = tupleProd (w * x) u := by
   induction m generalizing x with
   | zero => rfl | succ m ih => rw [tupleProd_succ, tupleProd_succ, ih, mul_assoc]
+
 private theorem tupleProd_add_left {m : ℕ} (x y : A) (u : Fin m → A) :
     tupleProd (x + y) u = tupleProd x u + tupleProd y u := by
   induction m generalizing x y with
   | zero => rfl | succ m ih => rw [tupleProd_succ, tupleProd_succ, tupleProd_succ, add_mul, ih]
+
 private theorem tupleProd_update_add {m : ℕ} (x : A) (u : Fin m → A) (i : Fin m) (y z : A) :
     tupleProd x (Function.update u i (y + z)) =
       tupleProd x (Function.update u i y) + tupleProd x (Function.update u i z) := by
@@ -385,11 +424,13 @@ private theorem tupleProd_update_add {m : ℕ} (x : A) (u : Fin m → A) (i : Fi
   | succ m ih => cases i using Fin.cases <;>
     simp [tupleProd_succ, Function.update_of_ne (Fin.succ_ne_zero _).symm, mul_add,
       tupleProd_add_left, ih]
+
 private theorem tupleProd_smul_left {R : Type*} [Semiring R] [Module R A]
     [IsScalarTower R A A] {m : ℕ} (c : R) (x : A) (u : Fin m → A) :
     tupleProd (c • x) u = c • tupleProd x u := by
   induction m generalizing x with
   | zero => rfl | succ m ih => rw [tupleProd_succ, tupleProd_succ, smul_mul_assoc, ih]
+
 private theorem tupleProd_update_smul {R : Type*} [Semiring R] [Module R A]
     [IsScalarTower R A A] [SMulCommClass R A A] {m : ℕ}
     (x : A) (u : Fin m → A) (i : Fin m) (c : R) (y : A) :
@@ -399,6 +440,7 @@ private theorem tupleProd_update_smul {R : Type*} [Semiring R] [Module R A]
   | succ m ih => cases i using Fin.cases <;>
     simp [tupleProd_succ, Function.update_of_ne (Fin.succ_ne_zero _).symm, mul_smul_comm,
       tupleProd_smul_left, ih]
+
 private theorem tupleProd_contractNth_castSucc {m : ℕ} (x : A) (w : Fin (m + 1) → A) (j : Fin m) :
     tupleProd x (Fin.contractNth j.castSucc (· * ·) w) = tupleProd x w := by
   induction m generalizing x with
@@ -413,6 +455,7 @@ private theorem tupleProd_contractNth_castSucc {m : ℕ} (x : A) (w : Fin (m + 1
       rw [← Fin.cons_self_tail w, Fin.castSucc_succ, Fin.contractNth_succ_cons, tupleProd_succ,
         tupleProd_succ]
       exact ih (x * w 0) (Fin.tail w) j
+
 private theorem leibniz_tupleProd {R : Type*} [CommRing R] [Module R A]
     [IsScalarTower R A A] [SMulCommClass R A A] {m : ℕ}
     (D : derivationLieAlgebra R A) (x : A) (u : Fin m → A) :
@@ -424,6 +467,7 @@ private theorem leibniz_tupleProd {R : Type*} [CommRing R] [Module R A]
     rw [tupleProd_succ, ih, derivationLieAlgebra.leibniz, tupleProd_add_left, Fin.sum_univ_succ]
     simp only [tupleProd_succ, Function.update_self, Fin.tail_update_zero,
       Function.update_of_ne (Fin.succ_ne_zero _).symm, Fin.tail_update_succ, Fin.tail]; abel
+
 private theorem map_tupleProd {R B : Type*} [Semiring R] [Module R A]
     [NonUnitalRing B] [Module R B] (f : B →ₙₐ[R] A) {m : ℕ} (x : B) (u : Fin m → B) :
     f (tupleProd x u) = tupleProd (f x) (f ∘ u) := by
@@ -436,6 +480,7 @@ private theorem foldl_mul_eq_ofFn {A : Type*} [Mul A] : ∀ {m : ℕ} (x : A) (v
   | _ + 1, x, v => by
     rw [Fin.foldl_succ, List.ofFn_succ, List.foldl_cons]
     exact foldl_mul_eq_ofFn (x * v 0) fun k ↦ v k.succ
+
 private theorem tupleProd_comp_perm {A : Type*} [NonUnitalCommRing A] {m : ℕ} (x : A)
     (u : Fin m → A) (σ : Perm (Fin m)) : tupleProd x (u ∘ σ) = tupleProd x u := by
   dsimp only [tupleProd]; rw [foldl_mul_eq_ofFn, foldl_mul_eq_ofFn]
@@ -458,6 +503,7 @@ private theorem map_update_deriv_succ {n : ℕ} (δ : Fin n → derivationLieAlg
   funext k; by_cases hkj : k = j
   · subst hkj; simp
   · simp [Function.update_of_ne (Fin.succ_inj.ne.mpr hkj), Function.update_of_ne hkj]
+
 /-- The ordered multilinear trace-derivation `n`-cochain
 `(a₀, a₁, …, aₙ) ↦ τ(a₀ δ₁(a₁) ⋯ δₙ(aₙ))` on a possibly nonunital associative `R`-algebra `A`. -/
 def orderedTraceDerivationCochain {n : ℕ} (τ : A →ₗ[R] M)
@@ -481,32 +527,38 @@ def orderedTraceDerivationCochain {n : ℕ} (τ : A →ₗ[R] M)
           tupleProd_smul_left, map_smul]
       | succ j => simp only [Function.update_of_ne (Fin.succ_ne_zero j).symm,
           map_update_deriv_succ, tupleProd_update_smul, map_smul])
+
 /-- Underlying function of `orderedTraceDerivationCochain`. -/
 theorem orderedTraceDerivationCochain_def {n : ℕ} (τ : A →ₗ[R] M)
     (δ : Fin n → derivationLieAlgebra R A) :
     (orderedTraceDerivationCochain τ δ : (Fin (n + 1) → A) → M) =
       fun a ↦ τ (Fin.foldl n (fun acc i ↦ acc * (δ i : Module.End R A) (a i.succ)) (a 0)) := (rfl)
+
 /-- Evaluation formula for `orderedTraceDerivationCochain` on an `(n + 1)`-tuple `a`. -/
 @[simp, grind =] theorem orderedTraceDerivationCochain_apply {n : ℕ} (τ : A →ₗ[R] M)
     (δ : Fin n → derivationLieAlgebra R A) (a : Fin (n + 1) → A) :
     orderedTraceDerivationCochain τ δ a =
       τ (Fin.foldl n (fun acc i ↦ acc * (δ i : Module.End R A) (a i.succ)) (a 0)) := (rfl)
+
 /-- The antisymmetrized multilinear trace-derivation `n`-cochain
 `φ_{τ, δ}(a₀, a₁, …, aₙ) = ∑_{σ ∈ Sₙ} sign(σ) • τ(a₀ δ_{σ(1)}(a₁) ⋯ δ_{σ(n)}(aₙ))`. -/
 def traceDerivationTupleCochain {n : ℕ} (τ : A →ₗ[R] M)
     (δ : Fin n → derivationLieAlgebra R A) :
     MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M :=
   ∑ σ : Perm (Fin n), Perm.sign σ • orderedTraceDerivationCochain τ (δ ∘ σ)
+
 /-- Definitional equation for `traceDerivationTupleCochain`. -/
 theorem traceDerivationTupleCochain_def {n : ℕ} (τ : A →ₗ[R] M)
     (δ : Fin n → derivationLieAlgebra R A) : traceDerivationTupleCochain τ δ =
       ∑ σ : Perm (Fin n), Perm.sign σ • orderedTraceDerivationCochain τ (δ ∘ σ) := (rfl)
+
 /-- Evaluation formula for `traceDerivationTupleCochain` as a signed sum over `Perm (Fin n)`. -/
 @[simp, grind =] theorem traceDerivationTupleCochain_apply {n : ℕ} (τ : A →ₗ[R] M)
     (δ : Fin n → derivationLieAlgebra R A) (a : Fin (n + 1) → A) :
     traceDerivationTupleCochain τ δ a = ∑ σ : Perm (Fin n), Perm.sign σ •
       τ (Fin.foldl n (fun acc i ↦ acc * (δ (σ i) : Module.End R A) (a i.succ)) (a 0)) := by
   simp [traceDerivationTupleCochain_def]
+
 /-- Permuting the derivation tuple `δ` by `π ∈ Sₙ` scales `traceDerivationTupleCochain τ δ` by
 `sign(π)`. -/
 theorem traceDerivationTupleCochain_comp_perm {n : ℕ} (τ : A →ₗ[R] M)
@@ -518,6 +570,7 @@ theorem traceDerivationTupleCochain_comp_perm {n : ℕ} (τ : A →ₗ[R] M)
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
   simp only [Equiv.coe_mulLeft, Perm.sign_mul, smul_smul, ← mul_assoc, Int.units_mul_self,
     one_mul, Perm.coe_mul, Function.comp_assoc]
+
 /-- `traceDerivationTupleCochain τ δ` vanishes whenever two entries of `δ` at distinct indices
 coincide (without any characteristic assumption on `R`). -/
 theorem traceDerivationTupleCochain_eq_zero_of_eq {n : ℕ} (τ : A →ₗ[R] M)
@@ -531,6 +584,7 @@ theorem traceDerivationTupleCochain_eq_zero_of_eq {n : ℕ} (τ : A →ₗ[R] M)
   · by_cases h2 : σ k = j
     · rw [h2, swap_apply_right, hδ]
     · rw [swap_apply_of_ne_of_ne h1 h2]
+
 /-- For any trace `τ`, the ordered trace-derivation cochain `orderedTraceDerivationCochain τ δ`
 is a Hochschild cocycle. -/
 theorem hochschildCoboundary_orderedTraceDerivationCochain {n : ℕ} (τ : A →ₗ[R] M)
@@ -632,6 +686,7 @@ theorem hochschildCoboundary_orderedTraceDerivationCochain {n : ℕ} (τ : A →
     Finset.sum_congr rfl fun j _ ↦ hface_succ j, Finset.sum_sub_distrib, hfacelast]
   have hsum := Fin.sum_univ_succ g; rw [Fin.sum_univ_castSucc] at hsum
   linear_combination (norm := abel) -hsum
+
 /-- For any trace `τ`, the antisymmetrized trace-derivation cochain
 `traceDerivationTupleCochain τ δ` is a Hochschild cocycle. -/
 theorem hochschildCoboundary_traceDerivationTupleCochain {n : ℕ} (τ : A →ₗ[R] M)
@@ -641,6 +696,7 @@ theorem hochschildCoboundary_traceDerivationTupleCochain {n : ℕ} (τ : A →�
   exact Finset.sum_eq_zero fun σ _ ↦ by
     rw [Units.smul_def, map_zsmul, hochschildCoboundary_orderedTraceDerivationCochain τ (δ ∘ σ) hτ,
       smul_zero]
+
 /-- When `τ` is a trace invariant under each derivation `δᵢ` (`τ ∘ δᵢ = 0`) and the derivations
 `δᵢ` pairwise commute, `traceDerivationTupleCochain τ δ` is a cyclic `n`-cochain. -/
 theorem traceDerivationTupleCochain_mem_cyclicCochains {n : ℕ} (τ : A →ₗ[R] M)
@@ -719,6 +775,7 @@ theorem traceDerivationTupleCochain_mem_cyclicCochains {n : ℕ} (τ : A →ₗ[
     simp only [smul_smul, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_smul,
       smul_neg] at h2
     rw [h2, pow_succ (-1 : ℤ) m, mul_neg_one, neg_smul]
+
 /-- The bundled cyclic `n`-cocycle `φ_{τ, δ} ∈ Z_λⁿ(A; M)` associated to an invariant trace `τ`
 and an `n`-tuple of pairwise commuting derivations `δ`. -/
 def traceDerivationTupleCocycle {n : ℕ} (τ : A →ₗ[R] M)
@@ -729,6 +786,7 @@ def traceDerivationTupleCocycle {n : ℕ} (τ : A →ₗ[R] M)
   ⟨⟨traceDerivationTupleCochain τ δ,
       traceDerivationTupleCochain_mem_cyclicCochains τ δ hτ hδ hcomm⟩,
     (mem_cyclicCocycles_iff R A M).2 (hochschildCoboundary_traceDerivationTupleCochain τ δ hτ)⟩
+
 /-- The underlying multilinear cochain of `traceDerivationTupleCocycle` is
 `traceDerivationTupleCochain`. -/
 @[simp] theorem coe_traceDerivationTupleCocycle {n : ℕ} (τ : A →ₗ[R] M)
@@ -738,10 +796,12 @@ def traceDerivationTupleCocycle {n : ℕ} (τ : A →ₗ[R] M)
     ((traceDerivationTupleCocycle τ δ hτ hδ hcomm : cyclicCochains R A M n) :
       MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M) =
         traceDerivationTupleCochain τ δ := (rfl)
+
 /-- In degree `0`, `traceDerivationTupleCochain τ δ` evaluates as `a₀ ↦ τ(a₀)`. -/
 theorem traceDerivationTupleCochain_zero_apply (τ : A →ₗ[R] M)
     (δ : Fin 0 → derivationLieAlgebra R A) (a : Fin 1 → A) :
     traceDerivationTupleCochain τ δ a = τ (a 0) := by simp
+
 /-- In degree `1`, `traceDerivationTupleCochain τ δ` recovers `traceDerivationCochain τ (δ 0)`. -/
 theorem traceDerivationTupleCochain_one (τ : A →ₗ[R] M)
     (δ : Fin 1 → derivationLieAlgebra R A) :
@@ -750,6 +810,7 @@ theorem traceDerivationTupleCochain_one (τ : A →ₗ[R] M)
   rw [traceDerivationTupleCochain_apply, huniv, Finset.sum_singleton, Perm.sign_one, one_smul,
     Fin.foldl_succ, Fin.foldl_zero, Perm.one_apply, Fin.succ_zero_eq_one,
     traceDerivationCochain_apply]
+
 /-- In degree `2`, `traceDerivationTupleCochain τ δ` recovers
 `traceDerivationPairCochain τ (δ 0) (δ 1)`. -/
 theorem traceDerivationTupleCochain_two (τ : A →ₗ[R] M)
@@ -761,6 +822,7 @@ theorem traceDerivationTupleCochain_two (τ : A →ₗ[R] M)
     traceDerivationPairCochain_apply]
   simp only [Fin.foldl_succ, Fin.foldl_zero, Perm.one_apply, Fin.succ_zero_eq_one,
     Fin.succ_one_eq_two, swap_apply_left, swap_apply_right, mul_sub, map_sub, mul_assoc]; abel
+
 /-- Pulling back `orderedTraceDerivationCochain τ δ` along a nonunital algebra homomorphism
 `f : B →ₙₐ[R] A` intertwining `δ'` with `δ` yields `orderedTraceDerivationCochain (τ ∘ₗ f) δ'`. -/
 theorem orderedTraceDerivationCochain_compLinearMap {B : Type*} [NonUnitalRing B]
@@ -776,6 +838,7 @@ theorem orderedTraceDerivationCochain_compLinearMap {B : Type*} [NonUnitalRing B
   change τ (tupleProd (f (b 0)) fun i ↦ (δ i : Module.End R A) (f (b i.succ))) =
     τ (f (tupleProd (b 0) fun i ↦ (δ' i : Module.End R B) (b i.succ)))
   rw [map_tupleProd]; congr 2; funext i; exact (hf i (b i.succ)).symm
+
 /-- Pulling back `traceDerivationTupleCochain τ δ` along a nonunital algebra homomorphism
 `f : B →ₙₐ[R] A` intertwining `δ'` with `δ` yields `traceDerivationTupleCochain (τ ∘ₗ f) δ'`. -/
 theorem traceDerivationTupleCochain_compLinearMap {B : Type*} [NonUnitalRing B]
@@ -819,6 +882,7 @@ theorem orderedTraceDerivationCochain_mem_normalizedHochschildCochains {n : ℕ}
   obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.mpr hi; rw [orderedTraceDerivationCochain_apply]
   change τ (tupleProd (a 0) fun k ↦ (δ k : Module.End R A) (a k.succ)) = 0
   rw [tupleProd_eq_zero_of_eq_zero (i := j) _ _ (by simp [ha]), map_zero]
+
 /-- Over a unital algebra `A`, `traceDerivationTupleCochain τ δ` is normalized. -/
 theorem traceDerivationTupleCochain_mem_normalizedHochschildCochains {n : ℕ} (τ : A →ₗ[R] M)
     (δ : Fin n → derivationLieAlgebra R A) :
@@ -836,11 +900,13 @@ private def trailingAltPosCochain :
   MultilinearMap.mk' (fun a ↦ a 0 0 * (a 1 0 * a 2 1 - a 1 1 * a 2 0))
     (fun a i x y ↦ by fin_cases i <;> simp <;> ring)
     (fun a i c x ↦ by fin_cases i <;> simp <;> ring)
+
 private def trailingAltNegCochain :
     MultilinearMap (RingHom.id ℚ) (fun _ : Fin 3 ↦ (Fin 2 → ℚ)) ℚ :=
   MultilinearMap.mk' (fun a ↦ a 0 0 * a 1 0 * a 2 0)
     (fun a i x y ↦ by fin_cases i <;> simp <;> ring)
     (fun a i c x ↦ by fin_cases i <;> simp <;> ring)
+
 /-- There exists a nonzero trailing-alternating `2`-cochain on the commutative algebra
 `Fin 2 → ℚ`. -/
 theorem exists_isTrailingAlternating_ne_zero :
@@ -857,6 +923,7 @@ theorem exists_isTrailingAlternating_ne_zero :
       have h2 : trailingPerm (swap (0 : Fin 2) 1) 2 = 1 := rfl
       simp only [trailingAltPosCochain, MultilinearMap.mk'_apply, Function.comp_apply,
         trailingPerm_zero, h1, h2]; ring
+
 /-- There exists a `2`-cochain on `Fin 2 → ℚ` that is not trailing-alternating. -/
 theorem exists_not_isTrailingAlternating :
     ∃ φ : MultilinearMap (RingHom.id ℚ) (fun _ : Fin 3 ↦ (Fin 2 → ℚ)) ℚ,
@@ -869,9 +936,12 @@ theorem exists_not_isTrailingAlternating :
   have h2 : trailingPerm (swap (0 : Fin 2) 1) 2 = 1 := rfl
   simp only [trailingAltNegCochain, MultilinearMap.mk'_apply, Function.comp_apply,
     trailingPerm_zero, h1, h2] at hswap; norm_num at hswap
+
 private def eMat (i j : Fin 3) : Matrix (Fin 3) (Fin 3) ℚ := Matrix.single i j 1
+
 private def witnessInnerDeriv : Fin 2 → derivationLieAlgebra ℚ (Matrix (Fin 3) (Fin 3) ℚ) :=
   ![innerDerivation ℚ (eMat 0 0), innerDerivation ℚ (eMat 1 1)]
+
 private theorem witnessInnerDeriv_comm : ∀ i j : Fin 2,
     Commute (witnessInnerDeriv i : Module.End ℚ (Matrix (Fin 3) (Fin 3) ℚ))
       (witnessInnerDeriv j : Module.End ℚ (Matrix (Fin 3) (Fin 3) ℚ)) := by
@@ -887,6 +957,7 @@ private theorem witnessInnerDeriv_comm : ∀ i j : Fin 2,
   · exact had _ _ h01
   · exact (had _ _ h01).symm
   · exact Commute.refl _
+
 /-- Concrete nonvanishing witness: on the noncommutative algebra `M₃(ℚ)`, pairing the matrix trace
 with two commuting diagonal inner derivations yields a nonzero cyclic `2`-cocycle via
 `traceDerivationTupleCocycle`. -/
@@ -919,6 +990,7 @@ theorem exists_traceDerivationTupleCocycle_ne_zero :
       Matrix.single_mul_single_eq_ite]
     simp [Matrix.traceLinearMap_apply, Matrix.trace, Matrix.diag, Fin.sum_univ_three]
   rw [hval] at hev; norm_num at hev
+
 /-- Concrete nonvanishing witness for `traceDerivationTupleCochain` in degree `2` on `M₃(ℚ)`. -/
 theorem exists_traceDerivationTupleCochain_ne_zero :
     ∃ (τ : Matrix (Fin 3) (Fin 3) ℚ →ₗ[ℚ] ℚ)

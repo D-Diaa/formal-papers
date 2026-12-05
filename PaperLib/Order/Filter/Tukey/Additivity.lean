@@ -548,6 +548,7 @@ def equivFun : ModFiniteNatSeq ≃ (ℕ → ℕ) where
   right_inv _ := rfl
 
 @[simp] lemma equivFun_apply (f : ModFiniteNatSeq) : equivFun f = f.seq := by rfl
+
 @[simp] lemma equivFun_symm_apply (f : ℕ → ℕ) : equivFun.symm f = ofFun f := by rfl
 
 /-- Eventual pointwise domination preorder on `PaperLib.Order.ModFiniteNatSeq`. -/

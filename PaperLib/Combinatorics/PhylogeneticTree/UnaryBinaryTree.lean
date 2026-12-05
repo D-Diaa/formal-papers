@@ -72,8 +72,10 @@ namespace UnaryBinaryTree
 
 /-- Default unary-binary tree given by a single leaf. -/
 instance instInhabited : Inhabited UnaryBinaryTree := ⟨.leaf⟩
+
 /-- `UnaryBinaryTree` is nonempty, witnessed by `leaf`. -/
 instance instNonempty : Nonempty UnaryBinaryTree := ⟨.leaf⟩
+
 /-- `UnaryBinaryTree` has at least two distinct trees (`leaf` and `unary leaf`). -/
 instance instNontrivial : Nontrivial UnaryBinaryTree := ⟨⟨.leaf, .unary .leaf, by decide⟩⟩
 
@@ -84,8 +86,10 @@ def numLeaves : UnaryBinaryTree → ℕ
   | .binary l r => l.numLeaves + r.numLeaves
 
 @[simp, grind =] theorem numLeaves_leaf : numLeaves .leaf = 1 := rfl
+
 @[simp, grind =] theorem numLeaves_unary (c : UnaryBinaryTree) :
     (unary c).numLeaves = c.numLeaves := rfl
+
 @[simp, grind =] theorem numLeaves_binary (l r : UnaryBinaryTree) :
     (binary l r).numLeaves = l.numLeaves + r.numLeaves := rfl
 
@@ -96,8 +100,10 @@ def numUnary : UnaryBinaryTree → ℕ
   | .binary l r => l.numUnary + r.numUnary
 
 @[simp, grind =] theorem numUnary_leaf : numUnary .leaf = 0 := rfl
+
 @[simp, grind =] theorem numUnary_unary (c : UnaryBinaryTree) :
     (unary c).numUnary = c.numUnary + 1 := rfl
+
 @[simp, grind =] theorem numUnary_binary (l r : UnaryBinaryTree) :
     (binary l r).numUnary = l.numUnary + r.numUnary := rfl
 
@@ -108,8 +114,10 @@ def numBinary : UnaryBinaryTree → ℕ
   | .binary l r => l.numBinary + r.numBinary + 1
 
 @[simp, grind =] theorem numBinary_leaf : numBinary .leaf = 0 := rfl
+
 @[simp, grind =] theorem numBinary_unary (c : UnaryBinaryTree) :
     (unary c).numBinary = c.numBinary := rfl
+
 @[simp, grind =] theorem numBinary_binary (l r : UnaryBinaryTree) :
     (binary l r).numBinary = l.numBinary + r.numBinary + 1 := rfl
 
@@ -120,8 +128,10 @@ def numInternal : UnaryBinaryTree → ℕ
   | .binary l r => l.numInternal + r.numInternal + 1
 
 @[simp, grind =] theorem numInternal_leaf : numInternal .leaf = 0 := rfl
+
 @[simp, grind =] theorem numInternal_unary (c : UnaryBinaryTree) :
     (unary c).numInternal = c.numInternal + 1 := rfl
+
 @[simp, grind =] theorem numInternal_binary (l r : UnaryBinaryTree) :
     (binary l r).numInternal = l.numInternal + r.numInternal + 1 := rfl
 
@@ -132,8 +142,10 @@ def totalNodes : UnaryBinaryTree → ℕ
   | .binary l r => l.totalNodes + r.totalNodes + 1
 
 @[simp, grind =] theorem totalNodes_leaf : totalNodes .leaf = 1 := rfl
+
 @[simp, grind =] theorem totalNodes_unary (c : UnaryBinaryTree) :
     (unary c).totalNodes = c.totalNodes + 1 := rfl
+
 @[simp, grind =] theorem totalNodes_binary (l r : UnaryBinaryTree) :
     (binary l r).totalNodes = l.totalNodes + r.totalNodes + 1 := rfl
 
@@ -144,8 +156,10 @@ def height : UnaryBinaryTree → ℕ
   | .binary l r => max l.height r.height + 1
 
 @[simp, grind =] theorem height_leaf : height .leaf = 0 := rfl
+
 @[simp, grind =] theorem height_unary (c : UnaryBinaryTree) :
     (unary c).height = c.height + 1 := rfl
+
 @[simp, grind =] theorem height_binary (l r : UnaryBinaryTree) :
     (binary l r).height = max l.height r.height + 1 := rfl
 
@@ -153,14 +167,19 @@ def height : UnaryBinaryTree → ℕ
 def IsBinary (t : UnaryBinaryTree) : Prop := t.numUnary = 0
 
 theorem isBinary_def (t : UnaryBinaryTree) : t.IsBinary ↔ t.numUnary = 0 := Iff.rfl
+
 /-- Decidability of `UnaryBinaryTree.IsBinary`. -/
 instance instDecidablePredIsBinary : DecidablePred IsBinary := fun t ↦
   inferInstanceAs (Decidable (t.numUnary = 0))
+
 @[simp, grind =] theorem isBinary_iff (t : UnaryBinaryTree) :
     t.IsBinary ↔ t.numUnary = 0 := Iff.rfl
+
 theorem isBinary_leaf : IsBinary .leaf := rfl
+
 theorem not_isBinary_unary (c : UnaryBinaryTree) : ¬ (unary c).IsBinary := by
   simp [isBinary_iff]
+
 @[grind =] theorem isBinary_binary_iff (l r : UnaryBinaryTree) :
     (binary l r).IsBinary ↔ l.IsBinary ∧ r.IsBinary := by simp [isBinary_iff]
 
@@ -199,6 +218,7 @@ theorem totalNodes_eq_two_mul_numLeaves_sub_one_add_numUnary (t : UnaryBinaryTre
 
 /-- Positive witness: `binary leaf leaf` is binary. -/
 theorem isBinary_binary_leaf_leaf : (binary .leaf .leaf).IsBinary := by simp
+
 /-- Negative witness: `binary (unary leaf) leaf` is not binary. -/
 theorem not_isBinary_binary_unary_leaf : ¬ (binary (unary .leaf) .leaf).IsBinary := by simp
 
@@ -221,18 +241,25 @@ def validPath : UnaryBinaryTree → List Step → Bool
 
 @[simp, grind =] theorem validPath_nil (t : UnaryBinaryTree) : t.validPath [] = true := by
   cases t <;> rfl
+
 @[simp, grind =] theorem validPath_leaf_cons (s : Step) (p : List Step) :
     validPath .leaf (s :: p) = false := by cases s <;> rfl
+
 @[simp, grind =] theorem validPath_unary_cons_unary (c : UnaryBinaryTree) (p : List Step) :
     (unary c).validPath (.unary :: p) = c.validPath p := rfl
+
 @[simp, grind =] theorem validPath_unary_cons_left (c : UnaryBinaryTree) (p : List Step) :
     (unary c).validPath (.left :: p) = false := rfl
+
 @[simp, grind =] theorem validPath_unary_cons_right (c : UnaryBinaryTree) (p : List Step) :
     (unary c).validPath (.right :: p) = false := rfl
+
 @[simp, grind =] theorem validPath_binary_cons_unary (l r : UnaryBinaryTree) (p : List Step) :
     (binary l r).validPath (.unary :: p) = false := rfl
+
 @[simp, grind =] theorem validPath_binary_cons_left (l r : UnaryBinaryTree) (p : List Step) :
     (binary l r).validPath (.left :: p) = l.validPath p := rfl
+
 @[simp, grind =] theorem validPath_binary_cons_right (l r : UnaryBinaryTree) (p : List Step) :
     (binary l r).validPath (.right :: p) = r.validPath p := rfl
 
@@ -247,10 +274,13 @@ def subtreeAt : UnaryBinaryTree → List Step → UnaryBinaryTree
 
 @[simp, grind =] theorem subtreeAt_nil (t : UnaryBinaryTree) : t.subtreeAt [] = t := by
   cases t <;> rfl
+
 @[simp, grind =] theorem subtreeAt_unary_cons_unary (c : UnaryBinaryTree) (p : List Step) :
     (unary c).subtreeAt (.unary :: p) = c.subtreeAt p := rfl
+
 @[simp, grind =] theorem subtreeAt_binary_cons_left (l r : UnaryBinaryTree) (p : List Step) :
     (binary l r).subtreeAt (.left :: p) = l.subtreeAt p := rfl
+
 @[simp, grind =] theorem subtreeAt_binary_cons_right (l r : UnaryBinaryTree) (p : List Step) :
     (binary l r).subtreeAt (.right :: p) = r.subtreeAt p := rfl
 
@@ -283,6 +313,7 @@ namespace Node
 
 /-- Extensionality for vertices of `t`: equality is determined by underlying paths. -/
 @[ext] theorem ext {t : UnaryBinaryTree} {u v : t.Node} (h : u.1 = v.1) : u = v := Subtype.ext h
+
 /-- Decidable equality on `UnaryBinaryTree.Node`. -/
 instance instDecidableEq (t : UnaryBinaryTree) : DecidableEq t.Node :=
   inferInstanceAs (DecidableEq { p : List Step // t.validPath p = true })
@@ -291,9 +322,12 @@ instance instDecidableEq (t : UnaryBinaryTree) : DecidableEq t.Node :=
 def root (t : UnaryBinaryTree) : t.Node := ⟨[], t.validPath_nil⟩
 
 theorem root_def (t : UnaryBinaryTree) : root t = ⟨[], t.validPath_nil⟩ := rfl
+
 @[simp, grind =] theorem root_val (t : UnaryBinaryTree) : (root t).1 = [] := rfl
+
 /-- `Node t` is inhabited by the root vertex. -/
 instance instInhabited (t : UnaryBinaryTree) : Inhabited t.Node := ⟨root t⟩
+
 /-- `Node t` is nonempty, witnessed by the root vertex. -/
 instance instNonempty (t : UnaryBinaryTree) : Nonempty t.Node := ⟨root t⟩
 
@@ -301,6 +335,7 @@ instance instNonempty (t : UnaryBinaryTree) : Nonempty t.Node := ⟨root t⟩
 def subtree {t : UnaryBinaryTree} (u : t.Node) : UnaryBinaryTree := t.subtreeAt u.1
 
 theorem subtree_def {t : UnaryBinaryTree} (u : t.Node) : u.subtree = t.subtreeAt u.1 := rfl
+
 @[simp, grind =] theorem subtree_root (t : UnaryBinaryTree) : (root t).subtree = t := by
   simp [subtree_def]
 
@@ -308,8 +343,10 @@ theorem subtree_def {t : UnaryBinaryTree} (u : t.Node) : u.subtree = t.subtreeAt
 def isLeaf {t : UnaryBinaryTree} (u : t.Node) : Prop := u.subtree = .leaf
 
 theorem isLeaf_def {t : UnaryBinaryTree} (u : t.Node) : u.isLeaf ↔ u.subtree = .leaf := Iff.rfl
+
 @[simp, grind =] theorem isLeaf_iff {t : UnaryBinaryTree} (u : t.Node) :
     u.isLeaf ↔ u.subtree = .leaf := Iff.rfl
+
 /-- Decidability of `Node.isLeaf`. -/
 instance instDecidablePredIsLeaf {t : UnaryBinaryTree} : DecidablePred (isLeaf (t := t)) :=
   fun u ↦ inferInstanceAs (Decidable (u.subtree = .leaf))
@@ -320,8 +357,10 @@ def isUnary {t : UnaryBinaryTree} (u : t.Node) : Prop :=
 
 theorem isUnary_def {t : UnaryBinaryTree} (u : t.Node) :
     u.isUnary ↔ ∃ c, u.subtree = .unary c := by unfold isUnary; cases u.subtree <;> simp
+
 @[simp, grind =] theorem isUnary_iff {t : UnaryBinaryTree} (u : t.Node) :
     u.isUnary ↔ ∃ c, u.subtree = .unary c := isUnary_def u
+
 /-- Decidability of `Node.isUnary`. -/
 instance instDecidablePredIsUnary {t : UnaryBinaryTree} : DecidablePred (isUnary (t := t)) :=
   fun u ↦ by unfold isUnary; cases u.subtree <;> exact inferInstance
@@ -332,8 +371,10 @@ def isBinary {t : UnaryBinaryTree} (u : t.Node) : Prop :=
 
 theorem isBinary_def {t : UnaryBinaryTree} (u : t.Node) :
     u.isBinary ↔ ∃ l r, u.subtree = .binary l r := by unfold isBinary; cases u.subtree <;> simp
+
 @[simp, grind =] theorem isBinary_iff {t : UnaryBinaryTree} (u : t.Node) :
     u.isBinary ↔ ∃ l r, u.subtree = .binary l r := isBinary_def u
+
 /-- Decidability of `Node.isBinary`. -/
 instance instDecidablePredIsBinary {t : UnaryBinaryTree} : DecidablePred (isBinary (t := t)) :=
   fun u ↦ by unfold isBinary; cases u.subtree <;> exact inferInstance
@@ -354,6 +395,7 @@ def unaryChild {t : UnaryBinaryTree} (u : t.Node) (hu : u.isUnary) : t.Node :=
 
 @[simp, grind =] theorem unaryChild_val {t : UnaryBinaryTree} (u : t.Node) (hu : u.isUnary) :
     (u.unaryChild hu).1 = u.1 ++ [.unary] := rfl
+
 theorem subtree_unaryChild {t : UnaryBinaryTree} {u : t.Node} {c : UnaryBinaryTree}
     (hc : u.subtree = .unary c) (hu : u.isUnary := (isUnary_iff u).2 ⟨c, hc⟩) :
     (u.unaryChild hu).subtree = c := by
@@ -367,6 +409,7 @@ def leftChild {t : UnaryBinaryTree} (u : t.Node) (hu : u.isBinary) : t.Node :=
 
 @[simp, grind =] theorem leftChild_val {t : UnaryBinaryTree} (u : t.Node) (hu : u.isBinary) :
     (u.leftChild hu).1 = u.1 ++ [.left] := rfl
+
 theorem subtree_leftChild {t : UnaryBinaryTree} {u : t.Node} {l r : UnaryBinaryTree}
     (hlr : u.subtree = .binary l r) (hu : u.isBinary := (isBinary_iff u).2 ⟨l, r, hlr⟩) :
     (u.leftChild hu).subtree = l := by
@@ -380,6 +423,7 @@ def rightChild {t : UnaryBinaryTree} (u : t.Node) (hu : u.isBinary) : t.Node :=
 
 @[simp, grind =] theorem rightChild_val {t : UnaryBinaryTree} (u : t.Node) (hu : u.isBinary) :
     (u.rightChild hu).1 = u.1 ++ [.right] := rfl
+
 theorem subtree_rightChild {t : UnaryBinaryTree} {u : t.Node} {l r : UnaryBinaryTree}
     (hlr : u.subtree = .binary l r) (hu : u.isBinary := (isBinary_iff u).2 ⟨l, r, hlr⟩) :
     (u.rightChild hu).subtree = r := by
@@ -394,6 +438,7 @@ theorem parent?_def {t : UnaryBinaryTree} (u : t.Node) :
     u.parent? =
       if u.1 = [] then none
       else some ⟨u.1.dropLast, validPath_of_prefix (List.dropLast_prefix u.1) u.2⟩ := rfl
+
 @[simp, grind =] theorem parent?_root (t : UnaryBinaryTree) : (root t).parent? = none := rfl
 
 private theorem parent?_of_val_append_singleton {t : UnaryBinaryTree} {u v : t.Node} {s : Step}
@@ -403,8 +448,10 @@ private theorem parent?_of_val_append_singleton {t : UnaryBinaryTree} {u v : t.N
 
 @[simp, grind =] theorem parent?_unaryChild {t : UnaryBinaryTree} (u : t.Node) (hu : u.isUnary) :
     (u.unaryChild hu).parent? = some u := parent?_of_val_append_singleton (unaryChild_val u hu)
+
 @[simp, grind =] theorem parent?_leftChild {t : UnaryBinaryTree} (u : t.Node) (hu : u.isBinary) :
     (u.leftChild hu).parent? = some u := parent?_of_val_append_singleton (leftChild_val u hu)
+
 @[simp, grind =] theorem parent?_rightChild {t : UnaryBinaryTree} (u : t.Node) (hu : u.isBinary) :
     (u.rightChild hu).parent? = some u := parent?_of_val_append_singleton (rightChild_val u hu)
 
@@ -417,8 +464,10 @@ def ofSubtree {t : UnaryBinaryTree} (u : t.Node) (w : u.subtree.Node) : t.Node :
 
 theorem ofSubtree_def {t : UnaryBinaryTree} (u : t.Node) (w : u.subtree.Node) :
     u.ofSubtree w = ⟨u.1 ++ w.1, by rw [validPath_append u.2, ← subtree_def]; exact w.2⟩ := rfl
+
 @[simp, grind =] theorem ofSubtree_val {t : UnaryBinaryTree} (u : t.Node) (w : u.subtree.Node) :
     (u.ofSubtree w).1 = u.1 ++ w.1 := rfl
+
 @[simp, grind =] theorem ofSubtree_root {t : UnaryBinaryTree} (u : t.Node) :
     u.ofSubtree (root u.subtree) = u := by apply Node.ext; simp
 
@@ -430,10 +479,13 @@ theorem ofSubtree_injective {t : UnaryBinaryTree} (u : t.Node) :
 @[simp, grind =] theorem subtree_ofSubtree {t : UnaryBinaryTree} (u : t.Node)
     (w : u.subtree.Node) : (u.ofSubtree w).subtree = w.subtree := by
   rw [subtree_def, ofSubtree_val, subtreeAt_append u.2, ← subtree_def, ← subtree_def]
+
 @[grind =] theorem isLeaf_ofSubtree_iff {t : UnaryBinaryTree} (u : t.Node)
     (w : u.subtree.Node) : (u.ofSubtree w).isLeaf ↔ w.isLeaf := by simp [isLeaf_iff]
+
 @[grind =] theorem isUnary_ofSubtree_iff {t : UnaryBinaryTree} (u : t.Node)
     (w : u.subtree.Node) : (u.ofSubtree w).isUnary ↔ w.isUnary := by simp [isUnary_iff]
+
 @[grind =] theorem isBinary_ofSubtree_iff {t : UnaryBinaryTree} (u : t.Node)
     (w : u.subtree.Node) : (u.ofSubtree w).isBinary ↔ w.isBinary := by simp [isBinary_iff]
 
@@ -449,20 +501,26 @@ def IsAncestor {t : UnaryBinaryTree} (u v : t.Node) : Prop := u.1 <+: v.1
 
 theorem isAncestor_def {t : UnaryBinaryTree} (u v : t.Node) :
     IsAncestor u v ↔ u.1 <+: v.1 := Iff.rfl
+
 @[simp, grind =] theorem isAncestor_iff {t : UnaryBinaryTree} (u v : t.Node) :
     IsAncestor u v ↔ u.1 <+: v.1 := Iff.rfl
+
 /-- Decidability of `IsAncestor`. -/
 instance instDecidableIsAncestor {t : UnaryBinaryTree} (u v : t.Node) :
     Decidable (IsAncestor u v) := inferInstanceAs (Decidable (u.1 <+: v.1))
+
 /-- Reflexivity of `IsAncestor`. -/
 theorem isAncestor_refl {t : UnaryBinaryTree} (u : t.Node) : IsAncestor u u := List.prefix_refl u.1
+
 /-- Transitivity of `IsAncestor`. -/
 theorem isAncestor_trans {t : UnaryBinaryTree} {u v w : t.Node}
     (huv : IsAncestor u v) (hvw : IsAncestor v w) : IsAncestor u w := List.IsPrefix.trans huv hvw
+
 /-- Antisymmetry of `IsAncestor`. -/
 theorem isAncestor_antisymm {t : UnaryBinaryTree} {u v : t.Node}
     (huv : IsAncestor u v) (hvu : IsAncestor v u) : u = v :=
   Node.ext (List.IsPrefix.eq_of_length huv (le_antisymm huv.length_le hvu.length_le))
+
 /-- The root of `t` is an ancestor of every vertex of `t`. -/
 theorem root_isAncestor {t : UnaryBinaryTree} (u : t.Node) : IsAncestor (Node.root t) u :=
   List.nil_prefix
@@ -472,8 +530,10 @@ def IsProperAncestor {t : UnaryBinaryTree} (u v : t.Node) : Prop := IsAncestor u
 
 theorem isProperAncestor_def {t : UnaryBinaryTree} (u v : t.Node) :
     IsProperAncestor u v ↔ IsAncestor u v ∧ u ≠ v := Iff.rfl
+
 @[simp, grind =] theorem isProperAncestor_iff {t : UnaryBinaryTree} (u v : t.Node) :
     IsProperAncestor u v ↔ IsAncestor u v ∧ u ≠ v := Iff.rfl
+
 /-- Decidability of `IsProperAncestor`. -/
 instance instDecidableIsProperAncestor {t : UnaryBinaryTree} (u v : t.Node) :
     Decidable (IsProperAncestor u v) := inferInstanceAs (Decidable (IsAncestor u v ∧ u ≠ v))
@@ -484,15 +544,19 @@ def Incomparable {t : UnaryBinaryTree} (u v : t.Node) : Prop :=
 
 theorem incomparable_def {t : UnaryBinaryTree} (u v : t.Node) :
     Incomparable u v ↔ ¬ IsAncestor u v ∧ ¬ IsAncestor v u := Iff.rfl
+
 @[simp, grind =] theorem incomparable_iff {t : UnaryBinaryTree} (u v : t.Node) :
     Incomparable u v ↔ ¬ IsAncestor u v ∧ ¬ IsAncestor v u := Iff.rfl
+
 /-- Decidability of `Incomparable`. -/
 instance instDecidableIncomparable {t : UnaryBinaryTree} (u v : t.Node) :
     Decidable (Incomparable u v) :=
   inferInstanceAs (Decidable (¬ IsAncestor u v ∧ ¬ IsAncestor v u))
+
 /-- Symmetry of `Incomparable`. -/
 theorem incomparable_symm {t : UnaryBinaryTree} {u v : t.Node} (h : Incomparable u v) :
     Incomparable v u := ⟨h.2, h.1⟩
+
 /-- Irreflexivity of `Incomparable`. -/
 theorem incomparable_irrefl {t : UnaryBinaryTree} (u : t.Node) : ¬ Incomparable u u :=
   fun h ↦ h.1 (isAncestor_refl u)
@@ -501,9 +565,11 @@ namespace Node
 
 /-- Dot-notation projection for `UnaryBinaryTree.IsAncestor`. -/
 abbrev IsAncestor {t : UnaryBinaryTree} (u v : t.Node) : Prop := UnaryBinaryTree.IsAncestor u v
+
 /-- Dot-notation projection for `UnaryBinaryTree.IsProperAncestor`. -/
 abbrev IsProperAncestor {t : UnaryBinaryTree} (u v : t.Node) : Prop :=
   UnaryBinaryTree.IsProperAncestor u v
+
 /-- Dot-notation projection for `UnaryBinaryTree.Incomparable`. -/
 abbrev Incomparable {t : UnaryBinaryTree} (u v : t.Node) : Prop := UnaryBinaryTree.Incomparable u v
 
@@ -515,9 +581,11 @@ export UnaryBinaryTree (isAncestor_def isAncestor_iff isAncestor_refl isAncestor
     (w₁ w₂ : u.subtree.Node) :
     UnaryBinaryTree.IsAncestor (u.ofSubtree w₁) (u.ofSubtree w₂) ↔
       UnaryBinaryTree.IsAncestor w₁ w₂ := by simp [isAncestor_iff]
+
 /-- Every embedded vertex in `u.subtree` has `u` as an ancestor. -/
 theorem isAncestor_ofSubtree {t : UnaryBinaryTree} (u : t.Node) (w : u.subtree.Node) :
     UnaryBinaryTree.IsAncestor u (u.ofSubtree w) := List.prefix_append u.1 w.1
+
 @[grind =] theorem incomparable_ofSubtree_iff {t : UnaryBinaryTree} (u : t.Node)
     (w₁ w₂ : u.subtree.Node) :
     UnaryBinaryTree.Incomparable (u.ofSubtree w₁) (u.ofSubtree w₂) ↔
@@ -529,23 +597,30 @@ end Node
 
 /-- Lift a vertex of `c` to `unary c` by prepending `Step.unary`. -/
 def Node.liftUnary {c : UnaryBinaryTree} (u : c.Node) : (unary c).Node := ⟨.unary :: u.1, u.2⟩
+
 @[simp, grind =] theorem Node.liftUnary_val {c : UnaryBinaryTree} (u : c.Node) :
     (u.liftUnary).1 = .unary :: u.1 := rfl
+
 /-- Lift a vertex of `l` to `binary l r` by prepending `Step.left`. -/
 def Node.liftLeft {l r : UnaryBinaryTree} (u : l.Node) : (binary l r).Node := ⟨.left :: u.1, u.2⟩
+
 @[simp, grind =] theorem Node.liftLeft_val {l r : UnaryBinaryTree} (u : l.Node) :
     (Node.liftLeft (r := r) u).1 = .left :: u.1 := rfl
+
 /-- Lift a vertex of `r` to `binary l r` by prepending `Step.right`. -/
 def Node.liftRight {l r : UnaryBinaryTree} (u : r.Node) : (binary l r).Node := ⟨.right :: u.1, u.2⟩
+
 @[simp, grind =] theorem Node.liftRight_val {l r : UnaryBinaryTree} (u : r.Node) :
     (Node.liftRight (l := l) u).1 = .right :: u.1 := rfl
 
 private theorem liftUnary_injective {c : UnaryBinaryTree} :
     Function.Injective (Node.liftUnary (c := c)) := fun _ _ h ↦
   Node.ext (by simpa using congrArg Subtype.val h)
+
 private theorem liftLeft_injective {l r : UnaryBinaryTree} :
     Function.Injective (Node.liftLeft (l := l) (r := r)) := fun _ _ h ↦
   Node.ext (by simpa using congrArg Subtype.val h)
+
 private theorem liftRight_injective {l r : UnaryBinaryTree} :
     Function.Injective (Node.liftRight (l := l) (r := r)) := fun _ _ h ↦
   Node.ext (by simpa using congrArg Subtype.val h)
@@ -558,8 +633,10 @@ def allPaths : (t : UnaryBinaryTree) → List t.Node
     Node.root (.binary l r) :: ((allPaths l).map Node.liftLeft ++ (allPaths r).map Node.liftRight)
 
 @[simp, grind =] theorem allPaths_leaf : allPaths .leaf = [Node.root .leaf] := rfl
+
 @[simp, grind =] theorem allPaths_unary (c : UnaryBinaryTree) :
     allPaths (.unary c) = Node.root (.unary c) :: (allPaths c).map Node.liftUnary := rfl
+
 @[simp, grind =] theorem allPaths_binary (l r : UnaryBinaryTree) :
     allPaths (.binary l r) =
       Node.root (.binary l r) ::
@@ -633,8 +710,10 @@ def incompFinset {t : UnaryBinaryTree} (u : t.Node) : Finset t.Node :=
 
 theorem incompFinset_def {t : UnaryBinaryTree} (u : t.Node) :
     incompFinset u = Finset.univ.filter (fun v ↦ Incomparable u v) := rfl
+
 @[simp, grind =] theorem mem_incompFinset_iff {t : UnaryBinaryTree} {u v : t.Node} :
     v ∈ incompFinset u ↔ Incomparable u v := by simp [incompFinset_def]
+
 /-- Dot-notation projection for `incompFinset` on `UnaryBinaryTree.Node`. -/
 abbrev Node.incompFinset {t : UnaryBinaryTree} (u : t.Node) : Finset t.Node :=
   UnaryBinaryTree.incompFinset u
@@ -647,16 +726,21 @@ namespace LeafNode
 /-- Extensionality for leaf vertices of `t`. -/
 @[ext] theorem ext {t : UnaryBinaryTree} {u v : LeafNode t} (h : u.1 = v.1) : u = v :=
   Subtype.ext h
+
 /-- Decidable equality on `LeafNode t`. -/
 instance instDecidableEq (t : UnaryBinaryTree) : DecidableEq (LeafNode t) :=
   inferInstanceAs (DecidableEq { u : t.Node // u.isLeaf })
+
 /-- Computable `Fintype` instance on `LeafNode t`. -/
 instance instFintype (t : UnaryBinaryTree) : Fintype (LeafNode t) :=
   inferInstanceAs (Fintype { u : t.Node // u.isLeaf })
+
 /-- Lift a leaf of `c` to `unary c`. -/
 def liftUnary {c : UnaryBinaryTree} (v : LeafNode c) : LeafNode (unary c) := ⟨v.1.liftUnary, v.2⟩
+
 /-- Lift a leaf of `l` to `binary l r`. -/
 def liftLeft {l r : UnaryBinaryTree} (v : LeafNode l) : LeafNode (binary l r) := ⟨v.1.liftLeft, v.2⟩
+
 /-- Lift a leaf of `r` to `binary l r`. -/
 def liftRight {l r : UnaryBinaryTree} (v : LeafNode r) : LeafNode (binary l r) :=
   ⟨v.1.liftRight, v.2⟩
@@ -670,8 +754,10 @@ def allLeaves : (t : UnaryBinaryTree) → List (LeafNode t)
   | .binary l r => (allLeaves l).map LeafNode.liftLeft ++ (allLeaves r).map LeafNode.liftRight
 
 @[simp, grind =] theorem allLeaves_leaf : allLeaves .leaf = [⟨Node.root .leaf, rfl⟩] := rfl
+
 @[simp, grind =] theorem allLeaves_unary (c : UnaryBinaryTree) :
     allLeaves (.unary c) = (allLeaves c).map LeafNode.liftUnary := rfl
+
 @[simp, grind =] theorem allLeaves_binary (l r : UnaryBinaryTree) :
     allLeaves (.binary l r) =
       (allLeaves l).map LeafNode.liftLeft ++ (allLeaves r).map LeafNode.liftRight := rfl
@@ -739,6 +825,7 @@ namespace Node
 /-- Embed a leaf of `u.subtree` as a leaf of `t`. -/
 def ofSubtreeLeaf {t : UnaryBinaryTree} (u : t.Node) (v : LeafNode u.subtree) : LeafNode t :=
   ⟨u.ofSubtree v.1, (isLeaf_ofSubtree_iff u v.1).2 v.2⟩
+
 @[simp, grind =] theorem ofSubtreeLeaf_val {t : UnaryBinaryTree} (u : t.Node)
     (v : LeafNode u.subtree) : (u.ofSubtreeLeaf v).1 = u.ofSubtree v.1 := rfl
 
@@ -748,13 +835,16 @@ def leafList {t : UnaryBinaryTree} (u : t.Node) : List (LeafNode t) :=
 
 theorem leafList_def {t : UnaryBinaryTree} (u : t.Node) :
     u.leafList = (allLeaves u.subtree).map (ofSubtreeLeaf u) := rfl
+
 /-- The number of leaves in `u.leafList` equals `u.subtree.numLeaves`. -/
 theorem leafList_length {t : UnaryBinaryTree} (u : t.Node) :
     u.leafList.length = u.subtree.numLeaves := by
   rw [leafList_def, List.length_map, length_allLeaves]
+
 /-- The root's leaf list has length `t.numLeaves`. -/
 theorem leafList_root_length (t : UnaryBinaryTree) : (root t).leafList.length = t.numLeaves := by
   rw [leafList_length, subtree_root]
+
 /-- `u.leafList` contains no duplicate leaves. -/
 theorem nodup_leafList {t : UnaryBinaryTree} (u : t.Node) : u.leafList.Nodup := by
   rw [leafList_def]
@@ -782,8 +872,10 @@ def leftmostPath : UnaryBinaryTree → List Step
   | .binary l _ => .left :: leftmostPath l
 
 @[simp, grind =] theorem leftmostPath_leaf : leftmostPath .leaf = [] := rfl
+
 @[simp, grind =] theorem leftmostPath_unary (c : UnaryBinaryTree) :
     leftmostPath (.unary c) = .unary :: leftmostPath c := rfl
+
 @[simp, grind =] theorem leftmostPath_binary (l r : UnaryBinaryTree) :
     leftmostPath (.binary l r) = .left :: leftmostPath l := rfl
 
@@ -864,6 +956,7 @@ def toUnaryBinaryTree : BinaryTree Unit → UnaryBinaryTree
   | .node _ l r => .binary l.toUnaryBinaryTree r.toUnaryBinaryTree
 
 @[simp, grind =] theorem toUnaryBinaryTree_nil : toUnaryBinaryTree .nil = .leaf := rfl
+
 @[simp, grind =] theorem toUnaryBinaryTree_node (l r : BinaryTree Unit) :
     (l △ r).toUnaryBinaryTree = .binary l.toUnaryBinaryTree r.toUnaryBinaryTree := rfl
 
@@ -928,6 +1021,7 @@ def equivBinaryUnaryBinary : BinaryTree Unit ≃ { t : UnaryBinaryTree // t.IsBi
 
 @[simp, grind =] theorem equivBinaryUnaryBinary_apply (t : BinaryTree Unit) :
     (equivBinaryUnaryBinary t).1 = t.toUnaryBinaryTree := rfl
+
 @[simp, grind =] theorem equivBinaryUnaryBinary_symm_apply
     (s : { t : UnaryBinaryTree // t.IsBinary }) :
     equivBinaryUnaryBinary.symm s = ofBinaryUnaryBinary s.1 s.2 := rfl
@@ -940,8 +1034,10 @@ def caterpillar : ℕ → BinaryTree Unit
   | k + 1 => (caterpillar k) △ .nil
 
 @[simp, grind =] theorem caterpillar_zero : caterpillar 0 = .nil := rfl
+
 @[simp, grind =] theorem caterpillar_succ (k : ℕ) :
     caterpillar (k + 1) = (caterpillar k) △ .nil := rfl
+
 /-- `caterpillar k` has `k + 1` leaves. -/
 @[simp, grind =] theorem numLeaves_caterpillar (k : ℕ) : (caterpillar k).numLeaves = k + 1 := by
   induction k with | zero => rfl | succ _ ih => simp [ih]
@@ -952,8 +1048,10 @@ def complete : ℕ → BinaryTree Unit
   | h + 1 => (complete h) △ (complete h)
 
 @[simp, grind =] theorem complete_zero : complete 0 = .nil := rfl
+
 @[simp, grind =] theorem complete_succ (h : ℕ) :
     complete (h + 1) = (complete h) △ (complete h) := rfl
+
 /-- `complete h` has `2 ^ h` leaves. -/
 @[simp, grind =] theorem numLeaves_complete (h : ℕ) : (complete h).numLeaves = 2 ^ h := by
   induction h with | zero => rfl | succ _ ih => simp [ih, pow_succ]; omega
@@ -966,6 +1064,7 @@ def IsBalanced : BinaryTree Unit → Prop
     Int.natAbs ((l.numLeaves : ℤ) - (r.numLeaves : ℤ)) ≤ 1 ∧ l.IsBalanced ∧ r.IsBalanced
 
 @[simp] theorem isBalanced_nil : IsBalanced .nil := trivial
+
 @[simp, grind =] theorem isBalanced_node (l r : BinaryTree Unit) :
     (l △ r).IsBalanced ↔
       Int.natAbs ((l.numLeaves : ℤ) - (r.numLeaves : ℤ)) ≤ 1 ∧ l.IsBalanced ∧ r.IsBalanced :=
@@ -1005,6 +1104,7 @@ theorem eq_complete_of_isBalanced_of_numLeaves_eq_two_pow {t : BinaryTree Unit} 
 
 /-- Positive witness: `caterpillar 2` (three leaves, split `2 + 1`) is leaf-balanced. -/
 theorem isBalanced_caterpillar_two : (caterpillar 2).IsBalanced := by decide
+
 /-- Negative witness: `caterpillar 3` (four leaves, split `3 + 1`) is not leaf-balanced. -/
 theorem not_isBalanced_caterpillar_three : ¬ (caterpillar 3).IsBalanced := by decide
 
@@ -1016,6 +1116,7 @@ def minSplitSum : BinaryTree Unit → ℕ
   | .node _ l r => min l.numLeaves r.numLeaves + l.minSplitSum + r.minSplitSum
 
 @[simp, grind =] theorem minSplitSum_nil : minSplitSum .nil = 0 := rfl
+
 @[simp, grind =] theorem minSplitSum_node (l r : BinaryTree Unit) :
     (l △ r).minSplitSum = min l.numLeaves r.numLeaves + l.minSplitSum + r.minSplitSum := rfl
 

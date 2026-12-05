@@ -79,74 +79,103 @@ variable {p s : ℝ} [Fact (1 ≤ p)] {Ω : Set E}
 
 /-- Coercion of an element of `WspSpace p s Ω` to a function `E → ℝ` via `toLp`. -/
 instance instCoeFun : CoeFun (WspSpace p s Ω) (fun _ ↦ E → ℝ) := ⟨fun u ↦ (u.toLp : E → ℝ)⟩
+
 theorem toLp_injective :
     Function.Injective (WspSpace.toLp : WspSpace p s Ω → Lp ℝ (ENNReal.ofReal p) _) := by
   rintro ⟨u, _⟩ ⟨v, _⟩ h; dsimp only at h; subst h; rfl
+
 @[simp] theorem toLp_inj {u v : WspSpace p s Ω} : u.toLp = v.toLp ↔ u = v := toLp_injective.eq_iff
+
 /-- Two elements of `WspSpace p s Ω` are equal iff they agree `volume.restrict Ω`-a.e. -/
 @[ext] theorem ext {u v : WspSpace p s Ω} (h : (u : E → ℝ) =ᵐ[volume.restrict Ω] (v : E → ℝ)) :
     u = v := toLp_injective (Lp.ext h)
+
 /-- Every element of `WspSpace p s Ω` satisfies `TauCeti.MemWsp p s Ω`. -/
 theorem memWsp (u : WspSpace p s Ω) : TauCeti.MemWsp p s Ω u :=
   (TauCeti.memWsp_iff p s Ω u).mpr ⟨Lp.memLp u.toLp, u.gagliardoEnergy_ne_top⟩
+
 theorem coeFn_toWspSpace {u : E → ℝ} (hu : TauCeti.MemWsp p s Ω u) :
     (MemWsp.toWspSpace hu : E → ℝ) =ᵐ[volume.restrict Ω] u := MemLp.coeFn_toLp hu.memLp
+
 @[simp] theorem toLp_toWspSpace {u : E → ℝ} (hu : TauCeti.MemWsp p s Ω u) :
     (MemWsp.toWspSpace hu).toLp = hu.memLp.toLp u := rfl
+
 @[simp] theorem toWspSpace_coeFn (u : WspSpace p s Ω) : MemWsp.toWspSpace u.memWsp = u :=
   ext (coeFn_toWspSpace u.memWsp)
 
 private theorem p_pos : 0 < p := zero_lt_one.trans_le Fact.out
+
 /-- Zero element of `WspSpace p s Ω`. -/
 instance instZero : Zero (WspSpace p s Ω) := ⟨⟨0, by
   rw [TauCeti.gagliardoEnergy_congr_ae (Lp.coeFn_zero ℝ _ _),
     TauCeti.gagliardoEnergy_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p))]
   exact ENNReal.zero_ne_top⟩⟩
+
 /-- Addition on `WspSpace p s Ω`. -/
 instance instAdd : Add (WspSpace p s Ω) := ⟨fun u v ↦ ⟨u.toLp + v.toLp,
   (TauCeti.gagliardoEnergy_congr_ae (Lp.coeFn_add u.toLp v.toLp)).trans_ne
     (u.memWsp.add (Fact.out : 1 ≤ p) v.memWsp).gagliardoEnergy_ne_top⟩⟩
+
 /-- Negation on `WspSpace p s Ω`. -/
 instance instNeg : Neg (WspSpace p s Ω) := ⟨fun u ↦ ⟨-u.toLp, (TauCeti.gagliardoEnergy_congr_ae
   (Lp.coeFn_neg u.toLp)).trans_ne u.memWsp.neg.gagliardoEnergy_ne_top⟩⟩
+
 /-- Subtraction on `WspSpace p s Ω`. -/
 instance instSub : Sub (WspSpace p s Ω) := ⟨fun u v ↦ ⟨u.toLp - v.toLp,
   (TauCeti.gagliardoEnergy_congr_ae (Lp.coeFn_sub u.toLp v.toLp)).trans_ne
     (u.memWsp.sub (Fact.out : 1 ≤ p) v.memWsp).gagliardoEnergy_ne_top⟩⟩
+
 /-- Scalar multiplication on `WspSpace p s Ω`. -/
 instance instSMul : SMul ℝ (WspSpace p s Ω) := ⟨fun c u ↦ ⟨c • u.toLp,
   (TauCeti.gagliardoEnergy_congr_ae (Lp.coeFn_smul c u.toLp)).trans_ne
     (u.memWsp.smul (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).le c).gagliardoEnergy_ne_top⟩⟩
+
 @[simp] theorem toLp_zero : (0 : WspSpace p s Ω).toLp = 0 := rfl
+
 @[simp] theorem toLp_add (u v : WspSpace p s Ω) : (u + v).toLp = u.toLp + v.toLp := rfl
+
 @[simp] theorem toLp_neg (u : WspSpace p s Ω) : (-u).toLp = -u.toLp := rfl
+
 @[simp] theorem toLp_sub (u v : WspSpace p s Ω) : (u - v).toLp = u.toLp - v.toLp := rfl
+
 @[simp] theorem toLp_smul (c : ℝ) (u : WspSpace p s Ω) : (c • u).toLp = c • u.toLp := rfl
+
 theorem coeFn_zero : ((0 : WspSpace p s Ω) : E → ℝ) =ᵐ[volume.restrict Ω] 0 := Lp.coeFn_zero ℝ _ _
+
 theorem coeFn_add (u v : WspSpace p s Ω) :
     ((u + v : WspSpace p s Ω) : E → ℝ) =ᵐ[volume.restrict Ω] u + v := Lp.coeFn_add u.toLp v.toLp
+
 theorem coeFn_neg (u : WspSpace p s Ω) :
     ((-u : WspSpace p s Ω) : E → ℝ) =ᵐ[volume.restrict Ω] -u := Lp.coeFn_neg u.toLp
+
 theorem coeFn_sub (u v : WspSpace p s Ω) :
     ((u - v : WspSpace p s Ω) : E → ℝ) =ᵐ[volume.restrict Ω] u - v := Lp.coeFn_sub u.toLp v.toLp
+
 theorem coeFn_smul (c : ℝ) (u : WspSpace p s Ω) :
     ((c • u : WspSpace p s Ω) : E → ℝ) =ᵐ[volume.restrict Ω] c • (u : E → ℝ) := Lp.coeFn_smul c _
+
 /-- Norm on `WspSpace p s Ω`: `‖u‖ = ‖u.toLp‖ + TauCeti.gagliardoSeminorm p s Ω u`. -/
 instance instNorm : Norm (WspSpace p s Ω) := ⟨fun u ↦ ‖u.toLp‖ + TauCeti.gagliardoSeminorm p s Ω u⟩
+
 theorem norm_def (u : WspSpace p s Ω) : ‖u‖ = ‖u.toLp‖ + TauCeti.gagliardoSeminorm p s Ω u := rfl
+
 theorem norm_toLp_le (u : WspSpace p s Ω) : ‖u.toLp‖ ≤ ‖u‖ :=
   le_add_of_nonneg_right (TauCeti.gagliardoSeminorm_nonneg p s Ω u)
+
 theorem gagliardoSeminorm_le_norm (u : WspSpace p s Ω) :
     TauCeti.gagliardoSeminorm p s Ω u ≤ ‖u‖ := le_add_of_nonneg_left (norm_nonneg u.toLp)
 
 private def kernelMeasure (Ω : Set E) : Measure (E × E) :=
   ((volume.restrict Ω).prod (volume.restrict Ω)).withDensity
     (fun z : E × E ↦ ‖z.1 - z.2‖ₑ ^ (-(Module.finrank ℝ E : ℝ)))
+
 private def diffQuot (s : ℝ) (u : E → ℝ) (z : E × E) : ℝ := (u z.1 - u z.2) / ‖z.1 - z.2‖ ^ s
+
 private theorem diffQuot_congr_ae {u v : E → ℝ} (h : u =ᵐ[volume.restrict Ω] v) :
     diffQuot s u =ᵐ[kernelMeasure Ω] diffQuot s v :=
   withDensity_absolutelyContinuous _ _ (((Measure.quasiMeasurePreserving_fst.ae h).and
     (Measure.quasiMeasurePreserving_snd.ae h)).mono fun _ ⟨h1, h2⟩ ↦ by simp [diffQuot, h1, h2])
+
 private theorem aestronglyMeasurable_diffQuot {u : E → ℝ}
     (hu : AEStronglyMeasurable u (volume.restrict Ω)) :
     AEStronglyMeasurable (diffQuot s u) (kernelMeasure Ω) :=
@@ -154,6 +183,7 @@ private theorem aestronglyMeasurable_diffQuot {u : E → ℝ}
   (((hmk.comp measurable_fst).sub (hmk.comp measurable_snd)).div
     (((measurable_fst.sub measurable_snd).norm).pow_const s)).aestronglyMeasurable.congr
       (diffQuot_congr_ae hu.ae_eq_mk).symm
+
 private theorem lintegral_diffQuot_eq_gagliardoEnergy {u : E → ℝ}
     (hu : AEStronglyMeasurable u (volume.restrict Ω)) :
     ∫⁻ z, ‖diffQuot s u z‖ₑ ^ p ∂kernelMeasure Ω = TauCeti.gagliardoEnergy p s Ω u := by
@@ -180,6 +210,7 @@ private theorem lintegral_diffQuot_eq_gagliardoEnergy {u : E → ℝ}
     rw [hdiv, ENNReal.mul_rpow_of_nonneg _ _ (p_pos (p := p)).le, ← ENNReal.rpow_mul, ← mul_assoc,
       mul_comm (‖x - y‖ₑ ^ _), mul_assoc, ← ENNReal.rpow_add _ _ (by simp [sub_eq_zero, hxy])
         eNorm_lt_top.ne, div_eq_mul_inv, ← ENNReal.rpow_neg]; congr 2; ring
+
 private theorem memLp_diffQuot (u : WspSpace p s Ω) :
     MemLp (diffQuot s u) (ENNReal.ofReal p) (kernelMeasure Ω) := by
   rw [memLp_iff, eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr p_pos).ne'
@@ -188,6 +219,7 @@ private theorem memLp_diffQuot (u : WspSpace p s Ω) :
     lintegral_diffQuot_eq_gagliardoEnergy (Lp.aestronglyMeasurable u.toLp)]
   exact ENNReal.rpow_lt_top_of_nonneg (one_div_nonneg.mpr (p_pos (p := p)).le)
     u.gagliardoEnergy_ne_top
+
 private theorem norm_diffQuot_toLp (u : WspSpace p s Ω) :
     ‖(memLp_diffQuot u).toLp (diffQuot s u)‖ = TauCeti.gagliardoSeminorm p s Ω u := by
   rw [Lp.norm_toLp, eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr p_pos).ne'
@@ -195,10 +227,13 @@ private theorem norm_diffQuot_toLp (u : WspSpace p s Ω) :
     ENNReal.toReal_ofReal (p_pos (p := p)).le,
     lintegral_diffQuot_eq_gagliardoEnergy (Lp.aestronglyMeasurable u.toLp),
     ← ENNReal.toReal_rpow, TauCeti.gagliardoSeminorm_def]
+
 private abbrev ProdTarget (p : ℝ) (Ω : Set E) := WithLp 1
   (Lp ℝ (ENNReal.ofReal p) (volume.restrict Ω) × Lp ℝ (ENNReal.ofReal p) (kernelMeasure Ω))
+
 private def toProdFun (u : WspSpace p s Ω) : ProdTarget p Ω :=
   WithLp.toLp 1 (u.toLp, (memLp_diffQuot u).toLp (diffQuot s u))
+
 private theorem toProdFun_zero : toProdFun (0 : WspSpace p s Ω) = 0 := by
   apply WithLp.ofLp_injective 1; ext1; · exact toLp_zero (p := p) (s := s) (Ω := Ω)
   change ((memLp_diffQuot (0 : WspSpace p s Ω)).toLp _ : Lp ℝ _ _) = 0; apply Lp.ext
@@ -206,6 +241,7 @@ private theorem toProdFun_zero : toProdFun (0 : WspSpace p s Ω) = 0 := by
     Lp.coeFn_zero ℝ (ENNReal.ofReal p) (kernelMeasure Ω),
     diffQuot_congr_ae (s := s) (coeFn_zero (E := E) (p := p) (s := s) (Ω := Ω))] with z h1 h0 hd
   rw [h1, hd, h0]; simp [diffQuot]
+
 private theorem toProdFun_add (u v : WspSpace p s Ω) :
     toProdFun (u + v) = toProdFun u + toProdFun v := by
   apply WithLp.ofLp_injective 1; ext1; · exact toLp_add u v
@@ -216,6 +252,7 @@ private theorem toProdFun_add (u v : WspSpace p s Ω) :
     MemLp.coeFn_toLp (memLp_diffQuot u), MemLp.coeFn_toLp (memLp_diffQuot v),
     diffQuot_congr_ae (s := s) (coeFn_add u v)] with z h1 h2 hu hv hadd
   rw [h1, hadd, h2, Pi.add_apply, hu, hv]; simp only [diffQuot, Pi.add_apply]; ring
+
 private theorem toProdFun_smul (c : ℝ) (u : WspSpace p s Ω) :
     toProdFun (c • u) = c • toProdFun u := by
   apply WithLp.ofLp_injective 1; ext1; · exact toLp_smul c u
@@ -225,8 +262,10 @@ private theorem toProdFun_smul (c : ℝ) (u : WspSpace p s Ω) :
     Lp.coeFn_smul c ((memLp_diffQuot u).toLp _), MemLp.coeFn_toLp (memLp_diffQuot u),
     diffQuot_congr_ae (s := s) (coeFn_smul c u)] with z h1 h2 hu hsmul
   rw [h1, hsmul, h2, Pi.smul_apply, hu]; simp only [diffQuot, Pi.smul_apply, smul_eq_mul]; ring
+
 private theorem toProdFun_neg (u : WspSpace p s Ω) : toProdFun (-u) = -toProdFun u := by
   rw [← show (-1 : ℝ) • u = -u from toLp_injective (by simp), toProdFun_smul, neg_one_smul]
+
 private theorem norm_toProdFun (u : WspSpace p s Ω) : ‖toProdFun u‖ = ‖u‖ := by
   rw [toProdFun, WithLp.prod_norm_eq_of_L1, WithLp.toLp_fst, WithLp.toLp_snd, norm_diffQuot_toLp,
     norm_def]
@@ -338,6 +377,7 @@ instance instCompleteSpace : CompleteSpace (WspSpace p s Ω) := by
 def toLpCLM : WspSpace p s Ω →L[ℝ] Lp ℝ (ENNReal.ofReal p) (volume.restrict Ω) :=
   LinearMap.mkContinuous { toFun := WspSpace.toLp, map_add' := toLp_add, map_smul' := toLp_smul }
     1 (fun u ↦ by rw [one_mul]; exact norm_toLp_le u)
+
 @[simp] theorem toLpCLM_apply (u : WspSpace p s Ω) : toLpCLM u = u.toLp := rfl
 end WspSpace
 end WspBanach

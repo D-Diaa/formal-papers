@@ -290,6 +290,7 @@ instance instMulHomClass : MulHomClass (Hom Q R) Q R where map_mul f := f.map_mu
 theorem toFun_eq_coe (f : Hom Q R) : f.toFun = f := rfl
 
 @[simp, grind =] theorem coe_tosInfHom (f : Hom Q R) : ⇑f.tosInfHom = f := rfl
+
 @[simp, grind =] theorem coe_mk (f : sInfHom Q R) (hmul : ∀ a b : Q, f (a * b) = f a * f b) :
     ⇑(mk f hmul) = f := rfl
 
@@ -320,6 +321,7 @@ protected def id : Hom Q Q := { sInfHom.id Q with map_mul' := fun _ _ ↦ rfl }
 instance instInhabited : Inhabited (Hom Q Q) := ⟨Hom.id Q⟩
 
 @[norm_cast] theorem coe_id : ⇑(Hom.id Q) = _root_.id := rfl
+
 @[simp, grind =] theorem id_apply (a : Q) : Hom.id Q a = a := rfl
 
 /-- Composition of `Quantale.Coquantale.Hom`s. -/
@@ -329,15 +331,21 @@ def comp (g : Hom R S) (f : Hom Q R) : Hom Q S :=
 
 @[norm_cast] theorem coe_comp (g : Hom R S) (f : Hom Q R) :
     ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp, grind =] theorem comp_apply (g : Hom R S) (f : Hom Q R) (a : Q) :
     g.comp f a = g (f a) := rfl
+
 @[simp, grind =] theorem comp_assoc (h : Hom S T) (g : Hom R S)
     (f : Hom Q R) : (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 @[simp, grind =] theorem comp_id (f : Hom Q R) : f.comp (Hom.id Q) = f := rfl
+
 @[simp, grind =] theorem id_comp (f : Hom Q R) : (Hom.id R).comp f = f := rfl
+
 @[simp] theorem cancel_right {g₁ g₂ : Hom R S} {f : Hom Q R}
     (hf : Function.Surjective f) : g₁.comp f = g₂.comp f ↔ g₁ = g₂ :=
   ⟨fun h ↦ ext <| hf.forall.2 <| DFunLike.ext_iff.1 h, fun h ↦ h ▸ rfl⟩
+
 @[simp] theorem cancel_left {g : Hom R S} {f₁ f₂ : Hom Q R}
     (hg : Function.Injective g) : g.comp f₁ = g.comp f₂ ↔ f₁ = f₂ :=
   ⟨fun h ↦ ext fun a ↦ hg <| by rw [← comp_apply, h, comp_apply], fun h ↦ h ▸ rfl⟩
@@ -357,13 +365,18 @@ def dual : Hom Q R ≃ Quantale.Hom Qᵒᵈ Rᵒᵈ where
 
 @[simp, grind =] theorem dual_apply (f : Hom Q R) (a : Qᵒᵈ) :
     Hom.dual f a = OrderDual.toDual (f (OrderDual.ofDual a)) := rfl
+
 @[simp, grind =] theorem dual_symm_apply (f : Quantale.Hom Qᵒᵈ Rᵒᵈ) (a : Q) :
     Hom.dual.symm f a = OrderDual.ofDual (f (OrderDual.toDual a)) := rfl
+
 @[simp] theorem dual_id : Hom.dual (Hom.id Q) = Quantale.Hom.id Qᵒᵈ := rfl
+
 @[simp] theorem dual_comp (g : Hom R S) (f : Hom Q R) :
     Hom.dual (g.comp f) = (Hom.dual g).comp (Hom.dual f) := rfl
+
 @[simp] theorem symm_dual_id :
     Hom.dual.symm (Quantale.Hom.id Qᵒᵈ) = Hom.id Q := rfl
+
 @[simp] theorem symm_dual_comp (g : Quantale.Hom Rᵒᵈ Sᵒᵈ) (f : Quantale.Hom Qᵒᵈ Rᵒᵈ) :
     Hom.dual.symm (g.comp f) = (Hom.dual.symm g).comp (Hom.dual.symm f) := rfl
 end Basic
@@ -425,11 +438,14 @@ instance instPartialOrder : PartialOrder (Subcoquantale Q) := .ofSetLike (Subcoq
 @[simp, norm_cast] theorem coe_mk (c : Set Q) (hs : ∀ ⦃s : Set Q⦄, s ⊆ c → sInf s ∈ c)
     (hm : ∀ ⦃a b : Q⦄, a ∈ c → b ∈ c → a * b ∈ c) :
     ((⟨c, hs, hm⟩ : Subcoquantale Q) : Set Q) = c := rfl
+
 @[simp, grind =] theorem mem_mk {c : Set Q} {hs : ∀ ⦃s : Set Q⦄, s ⊆ c → sInf s ∈ c}
     {hm : ∀ ⦃a b : Q⦄, a ∈ c → b ∈ c → a * b ∈ c} {a : Q} :
     a ∈ (⟨c, hs, hm⟩ : Subcoquantale Q) ↔ a ∈ c := Iff.rfl
+
 @[simp, norm_cast] theorem coe_ofSet (T : Set Q) (hT : IsSubcoquantale T) :
     (ofSet T hT : Set Q) = T := rfl
+
 @[simp, grind =] theorem mem_ofSet {T : Set Q} (hT : IsSubcoquantale T) {a : Q} :
     a ∈ ofSet T hT ↔ a ∈ T := Iff.rfl
 
@@ -482,8 +498,10 @@ noncomputable instance instCompleteLatticeCoe (T : Subcoquantale Q) : CompleteLa
     rintro _ ⟨x, hx, rfl⟩; exact hb hx
 
 @[simp, norm_cast] theorem val_top (T : Subcoquantale Q) : ((⊤ : T) : Q) = ⊤ := rfl
+
 @[simp, norm_cast] theorem val_inf {T : Subcoquantale Q} (a b : T) :
     ((a ⊓ b : T) : Q) = (a : Q) ⊓ b := rfl
+
 @[simp, norm_cast] theorem val_iInf {ι : Sort*} {T : Subcoquantale Q} (f : ι → T) :
     ((⨅ i, f i : T) : Q) = ⨅ i, (f i : Q) := by rw [iInf, val_sInf, sInf_image, iInf_range]
 
@@ -510,6 +528,7 @@ def subtype (T : Subcoquantale Q) : Hom T Q :=
   ⟨⟨((↑) : T → Q), fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
 
 @[simp, norm_cast] theorem coe_subtype (T : Subcoquantale Q) : ⇑T.subtype = ((↑) : T → Q) := rfl
+
 @[simp, grind =] theorem subtype_apply (T : Subcoquantale Q) (x : T) : T.subtype x = (x : Q) := rfl
 
 /-- The canonical inclusion `Subcoquantale.subtype : Quantale.Coquantale.Hom T Q` is injective. -/
@@ -547,14 +566,21 @@ instance instInfSet : InfSet (Subcoquantale Q) where
 instance instInhabited : Inhabited (Subcoquantale Q) := ⟨⊥⟩
 
 @[simp, norm_cast] theorem coe_top : ((⊤ : Subcoquantale Q) : Set Q) = Set.univ := rfl
+
 @[simp, norm_cast] theorem coe_bot : ((⊥ : Subcoquantale Q) : Set Q) = {⊤} := rfl
+
 @[simp, norm_cast] theorem coe_inf (S T : Subcoquantale Q) :
     ((S ⊓ T : Subcoquantale Q) : Set Q) = (S : Set Q) ∩ T := rfl
+
 @[simp, norm_cast] theorem coe_sInf (𝒯 : Set (Subcoquantale Q)) :
     ((sInf 𝒯 : Subcoquantale Q) : Set Q) = ⋂ T ∈ 𝒯, (T : Set Q) := rfl
+
 @[simp] theorem mem_top (a : Q) : a ∈ (⊤ : Subcoquantale Q) := trivial
+
 @[simp] theorem mem_bot {a : Q} : a ∈ (⊥ : Subcoquantale Q) ↔ a = ⊤ := Iff.rfl
+
 @[simp] theorem mem_inf {S T : Subcoquantale Q} {a : Q} : a ∈ S ⊓ T ↔ a ∈ S ∧ a ∈ T := Iff.rfl
+
 @[simp] theorem mem_sInf {𝒯 : Set (Subcoquantale Q)} {a : Q} :
     a ∈ sInf 𝒯 ↔ ∀ T ∈ 𝒯, a ∈ T := by rw [← SetLike.mem_coe, coe_sInf, Set.mem_iInter₂]; rfl
 
@@ -598,6 +624,7 @@ theorem range_def (f : Hom Q R) :
 
 @[simp, norm_cast] theorem coe_range (f : Hom Q R) :
     (f.range : Set R) = Set.range f := rfl
+
 @[simp, grind =] theorem mem_range {f : Hom Q R} {y : R} :
     y ∈ f.range ↔ ∃ x : Q, f x = y := Iff.rfl
 
@@ -612,6 +639,7 @@ def rangeRestrict (f : Hom Q R) : Hom Q f.range where
 
 @[simp, norm_cast, grind =] theorem coe_rangeRestrict (f : Hom Q R) (x : Q) :
     (f.rangeRestrict x : R) = f x := rfl
+
 @[simp] theorem subtype_comp_rangeRestrict (f : Hom Q R) :
     f.range.subtype.comp f.rangeRestrict = f := rfl
 
@@ -689,6 +717,7 @@ def refl : Iso Q Q :=
 instance instInhabited : Inhabited (Iso Q Q) := ⟨refl Q⟩
 
 @[norm_cast] theorem coe_refl : ⇑(refl Q) = _root_.id := rfl
+
 @[simp, grind =] theorem refl_apply (a : Q) : refl Q a = a := rfl
 
 /-- Inverse co-quantale isomorphism `R ≃ Q`. -/
@@ -705,10 +734,13 @@ def symm (e : Iso Q R) : Iso R Q :=
 theorem invFun_eq_symm (e : Iso Q R) : e.invFun = e.symm := rfl
 
 @[simp, grind =] theorem symm_symm (e : Iso Q R) : e.symm.symm = e := rfl
+
 @[simp, grind =] theorem symm_apply_apply (e : Iso Q R) (a : Q) :
     e.symm (e a) = a := e.toRelIso.symm_apply_apply a
+
 @[simp, grind =] theorem apply_symm_apply (e : Iso Q R) (b : R) :
     e (e.symm b) = b := e.toRelIso.apply_symm_apply b
+
 @[simp] theorem refl_symm : (refl Q).symm = refl Q := rfl
 
 /-- Composition of co-quantale isomorphisms in diagram order: `(e₁.trans e₂) a = e₂ (e₁ a)`. -/
@@ -718,9 +750,12 @@ def trans (e₁ : Iso Q R) (e₂ : Iso R S) : Iso Q S :=
 
 @[norm_cast] theorem coe_trans (e₁ : Iso Q R) (e₂ : Iso R S) :
     ⇑(e₁.trans e₂) = e₂ ∘ e₁ := rfl
+
 @[simp, grind =] theorem trans_apply (e₁ : Iso Q R) (e₂ : Iso R S) (a : Q) :
     (e₁.trans e₂) a = e₂ (e₁ a) := rfl
+
 @[simp, grind =] theorem trans_refl (e : Iso Q R) : e.trans (refl R) = e := by ext; rfl
+
 @[simp, grind =] theorem refl_trans (e : Iso Q R) : (refl Q).trans e = e := by ext; rfl
 
 /-- Associativity of `Quantale.Coquantale.Iso.trans`. -/
@@ -729,6 +764,7 @@ theorem trans_assoc (e₁ : Iso Q R) (e₂ : Iso R S) (e₃ : Iso S T) :
 
 @[simp, grind =] theorem symm_trans_self (e : Iso Q R) :
     e.symm.trans e = refl R := by ext; simp
+
 @[simp, grind =] theorem self_trans_symm (e : Iso Q R) :
     e.trans e.symm = refl Q := by ext; simp
 
@@ -752,11 +788,15 @@ def dual : Iso Q R ≃ Quantale.Iso Qᵒᵈ Rᵒᵈ where
 
 @[simp, grind =] theorem dual_apply (e : Iso Q R) (a : Qᵒᵈ) :
     Iso.dual e a = OrderDual.toDual (e (OrderDual.ofDual a)) := rfl
+
 @[simp, grind =] theorem dual_symm_apply (e : Quantale.Iso Qᵒᵈ Rᵒᵈ) (a : Q) :
     Iso.dual.symm e a = OrderDual.ofDual (e (OrderDual.toDual a)) := rfl
+
 @[simp] theorem dual_refl : Iso.dual (refl Q) = Quantale.Iso.refl Qᵒᵈ := rfl
+
 @[simp] theorem dual_symm (e : Iso Q R) :
     Iso.dual e.symm = (Iso.dual e).symm := by ext; rfl
+
 @[simp] theorem dual_trans (e₁ : Iso Q R) (e₂ : Iso R S) :
     Iso.dual (e₁.trans e₂) = (Iso.dual e₁).trans (Iso.dual e₂) := by ext; rfl
 end Basic
@@ -780,16 +820,21 @@ noncomputable def ofBijective (f : Hom Q R) (hf : Function.Surjective f)
 
 @[simp, grind =] theorem ofBijective_apply (f : Hom Q R) (hf : Function.Surjective f)
     (hinj : Function.Injective f) (a : Q) : ofBijective f hf hinj a = f a := rfl
+
 @[simp, grind =] theorem apply_ofBijective_symm (f : Hom Q R)
     (hf : Function.Surjective f) (hinj : Function.Injective f) (b : R) :
     f ((ofBijective f hf hinj).symm b) = b := (ofBijective f hf hinj).apply_symm_apply b
+
 @[simp, grind =] theorem ofBijective_symm_apply (f : Hom Q R)
     (hf : Function.Surjective f) (hinj : Function.Injective f) (a : Q) :
     (ofBijective f hf hinj).symm (f a) = a := (ofBijective f hf hinj).symm_apply_apply a
+
 @[simp] theorem toCoquantaleHom_ofBijective (f : Hom Q R) (hf : Function.Surjective f)
     (hinj : Function.Injective f) : (ofBijective f hf hinj).toCoquantaleHom = f :=
   Hom.ext fun _ ↦ rfl
+
 @[simp] theorem toCoquantaleHom_refl : (refl Q).toCoquantaleHom = Hom.id Q := rfl
+
 @[simp] theorem toCoquantaleHom_trans {S : Type*} [CompleteLattice S] [Mul S]
     (e₁ : Iso Q R) (e₂ : Iso R S) :
     (e₁.trans e₂).toCoquantaleHom = e₂.toCoquantaleHom.comp e₁.toCoquantaleHom := rfl
@@ -906,6 +951,7 @@ instance instOrderHomClass : OrderHomClass (Conucleus Q) Q Q where map_rel σ _ 
 theorem toFun_eq_coe (σ : Conucleus Q) : σ.toFun = σ := rfl
 
 @[simp, grind =] theorem coe_toOrderHom (σ : Conucleus Q) : ⇑σ.toOrderHom = σ := rfl
+
 @[simp, grind =] theorem coe_mk (f : Q →o Q) (hle : ∀ a : Q, f a ≤ a)
     (hid : ∀ a : Q, f (f a) = f a) (hmul : ∀ a b : Q, f (a * b) ≤ f a * f b) :
     ⇑(mk f hle hid hmul) = f := rfl
@@ -924,6 +970,7 @@ def ofFun (σ : Q → Q) (hσ : IsConucleus σ) : Conucleus Q :=
   ⟨⟨σ, hσ.monotone⟩, hσ.apply_le, hσ.idempotent, hσ.map_mul_le⟩
 
 @[simp, norm_cast] theorem coe_ofFun (σ : Q → Q) (hσ : IsConucleus σ) : ⇑(ofFun σ hσ) = σ := rfl
+
 @[simp, grind =] theorem ofFun_apply (σ : Q → Q) (hσ : IsConucleus σ) (a : Q) :
     ofFun σ hσ a = σ a := rfl
 
@@ -1003,6 +1050,7 @@ instance instPartialOrder (σ : Conucleus Q) : PartialOrder (ConucleusImage σ) 
   PartialOrder.lift ConucleusImage.val fun _ _ h ↦ ConucleusImage.ext h
 
 @[simp] theorem val_le_val {a b : ConucleusImage σ} : a.val ≤ b.val ↔ a ≤ b := Iff.rfl
+
 @[simp] theorem val_lt_val {a b : ConucleusImage σ} : a.val < b.val ↔ a < b := Iff.rfl
 end Order
 
@@ -1102,6 +1150,7 @@ private noncomputable instance instCompletelyDistribLattice_BoolCube :
     CompletelyDistribLattice BoolCube := boolCubeEquiv.completelyDistribLattice
 
 private noncomputable instance instMul_BoolCube : Mul BoolCube := ⟨(· ⊔ ·)⟩
+
 private noncomputable instance instSemigroup_BoolCube : Semigroup BoolCube := ⟨sup_assoc⟩
 
 private instance instIsCoquantale_BoolCube : IsCoquantale BoolCube where
@@ -1116,9 +1165,12 @@ private noncomputable def boolCubeNucleusFun (u : BoolCube) : BoolCube :=
 
 private lemma boolCube_val_le_val {u v : BoolCube} : u ≤ v ↔ ∀ i : Fin 3, u.val i ≤ v.val i :=
   Iff.rfl
+
 private lemma boolCube_val_top (i : Fin 3) : (⊤ : BoolCube).val i = true := rfl
+
 private lemma boolCube_val_sup (u v : BoolCube) (i : Fin 3) :
     (u ⊔ v).val i = (u.val i || v.val i) := rfl
+
 private lemma boolCube_val_inf (u v : BoolCube) (i : Fin 3) :
     (u ⊓ v).val i = (u.val i && v.val i) := rfl
 

@@ -65,7 +65,9 @@ open TauCeti TauCeti.PDE TauCeti.PDE.ChannelStokes
 open scoped ContDiff ENNReal InnerProductSpace Gradient Topology
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e₀ : E2 := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private abbrev e₁ : E2 := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 
 /-! ### Period-cell integration helpers and integration-by-parts identities -/

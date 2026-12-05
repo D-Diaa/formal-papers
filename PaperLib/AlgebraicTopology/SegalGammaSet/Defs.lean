@@ -65,17 +65,22 @@ instance instFunLikeHom {X Y : SegalGammaOp} :
 /-- Construct a morphism in $\Gamma^{\mathrm{op}}$ from a basepoint-preserving map. -/
 def homMk {X Y : SegalGammaOp} (f : Fin (X.arity + 1) → Fin (Y.arity + 1)) (hf : f 0 = 0) : X ⟶ Y :=
   ⟨f, hf⟩
+
 /-- Extensionality for morphisms in $\Gamma^{\mathrm{op}}$ by pointwise evaluation. -/
 @[ext] lemma hom_ext {X Y : SegalGammaOp} {f g : X ⟶ Y} (h : ∀ i, f i = g i) : f = g :=
   DFunLike.ext f g h
+
 /-- Evaluation of `SegalGammaOp.homMk` at an element of $X$. -/
 @[simp, grind =] lemma homMk_apply {X Y : SegalGammaOp} (f : Fin (X.arity + 1) → Fin (Y.arity + 1))
     (hf : f 0 = 0) (i : Fin (X.arity + 1)) : homMk f hf i = f i := rfl
+
 /-- Every morphism in $\Gamma^{\mathrm{op}}$ preserves the basepoint $0$. -/
 @[simp, grind =] lemma map_zero {X Y : SegalGammaOp} (f : X ⟶ Y) : f 0 = 0 := f.map_zero'
+
 /-- Pointwise evaluation of the identity morphism in $\Gamma^{\mathrm{op}}$. -/
 @[simp, grind =] lemma id_apply (X : SegalGammaOp) (i : Fin (X.arity + 1)) :
     (𝟙 X : X ⟶ X) i = i := rfl
+
 /-- Pointwise evaluation of a composite morphism in $\Gamma^{\mathrm{op}}$. -/
 @[simp, grind =] lemma comp_apply {X Y Z : SegalGammaOp} (f : X ⟶ Y) (g : Y ⟶ Z)
     (i : Fin (X.arity + 1)) : (f ≫ g) i = g (f i) := rfl
@@ -87,10 +92,12 @@ def isoOfNonzeroEquiv {X Y : SegalGammaOp} (e : Fin X.arity ≃ Fin Y.arity) : X
   inv := homMk (Fin.cases 0 fun j ↦ (e.symm j).succ) Fin.cases_zero
   hom_inv_id := hom_ext (Fin.cases rfl fun _ ↦ by simp)
   inv_hom_id := hom_ext (Fin.cases rfl fun _ ↦ by simp)
+
 /-- Forward action of `SegalGammaOp.isoOfNonzeroEquiv` on non-basepoint elements. -/
 @[simp, grind =] lemma isoOfNonzeroEquiv_hom_succ {X Y : SegalGammaOp}
     (e : Fin X.arity ≃ Fin Y.arity) (i : Fin X.arity) :
     (isoOfNonzeroEquiv e).hom i.succ = (e i).succ := rfl
+
 /-- Inverse action of `SegalGammaOp.isoOfNonzeroEquiv` on non-basepoint elements. -/
 @[simp, grind =] lemma isoOfNonzeroEquiv_inv_succ {X Y : SegalGammaOp}
     (e : Fin X.arity ≃ Fin Y.arity) (j : Fin Y.arity) :
@@ -98,21 +105,27 @@ def isoOfNonzeroEquiv {X Y : SegalGammaOp} (e : Fin X.arity ≃ Fin Y.arity) : X
 
 /-- Constant basepoint morphism $X \longrightarrow Y$ in $\Gamma^{\mathrm{op}}$. -/
 def zeroHom (X Y : SegalGammaOp) : X ⟶ Y := homMk (fun _ ↦ 0) rfl
+
 /-- Definitional unfolding of `SegalGammaOp.zeroHom`. -/
 lemma zeroHom_def (X Y : SegalGammaOp) : zeroHom X Y = homMk (fun _ ↦ 0) rfl := rfl
+
 /-- `SegalGammaOp.zeroHom` sends every element to $0$. -/
 @[simp, grind =] lemma zeroHom_apply (X Y : SegalGammaOp) (i : Fin (X.arity + 1)) :
     zeroHom X Y i = 0 := rfl
+
 /-- Postcomposing with `SegalGammaOp.zeroHom` yields `SegalGammaOp.zeroHom`. -/
 @[simp, grind =] lemma comp_zeroHom {X Y Z : SegalGammaOp} (f : X ⟶ Y) :
     f ≫ zeroHom Y Z = zeroHom X Z := hom_ext fun _ ↦ rfl
+
 /-- Precomposing with `SegalGammaOp.zeroHom` yields `SegalGammaOp.zeroHom`. -/
 @[simp, grind =] lemma zeroHom_comp {X Y Z : SegalGammaOp} (f : Y ⟶ Z) :
     zeroHom X Y ≫ f = zeroHom X Z := hom_ext fun _ ↦ map_zero f
+
 /-- Any morphism out of an object of arity $0$ equals `SegalGammaOp.zeroHom`. -/
 lemma eq_zeroHom_of_arity_left {X Y : SegalGammaOp} (hX : X.arity = 0) (f : X ⟶ Y) :
     f = zeroHom X Y :=
   hom_ext fun i ↦ by rw [show i = 0 from Fin.ext (by omega)]; exact map_zero f
+
 /-- Any morphism into an object of arity $0$ equals `SegalGammaOp.zeroHom`. -/
 lemma eq_zeroHom_of_arity_right {X Y : SegalGammaOp} (hY : Y.arity = 0) (f : X ⟶ Y) :
     f = zeroHom X Y := hom_ext fun i ↦ Fin.ext (by have := (f i).isLt; omega)
@@ -135,9 +148,11 @@ def toPointedFunctor : SegalGammaOp ⥤ Pointed.{0} where obj := toPointed; map 
 def toPointedHomEquiv (X Y : SegalGammaOp) : (X ⟶ Y) ≃ (X.toPointed ⟶ Y.toPointed) :=
   ⟨fun f ↦ ⟨f, map_zero f⟩, fun g ↦ homMk g.toFun g.map_point,
    fun _ ↦ hom_ext fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Underlying function of `SegalGammaOp.toPointedHomEquiv`. -/
 @[simp] lemma toPointedHomEquiv_apply {X Y : SegalGammaOp} (f : X ⟶ Y) :
     (toPointedHomEquiv X Y f).toFun = f := rfl
+
 /-- Pointwise evaluation of the inverse of `SegalGammaOp.toPointedHomEquiv`. -/
 @[simp] lemma toPointedHomEquiv_symm_apply {X Y : SegalGammaOp} (g : X.toPointed ⟶ Y.toPointed)
     (i : Fin (X.arity + 1)) : (toPointedHomEquiv X Y).symm g i = g.toFun i := rfl
@@ -154,18 +169,22 @@ noncomputable def pointedEquivFinSucc {F : Type*} (x₀ : F) {k : ℕ}
   invFun i := Fin.cases x₀ (fun j ↦ (e.symm j).1) i
   left_inv x := by classical by_cases hx : x = x₀ <;> simp [hx]
   right_inv i := by classical refine Fin.cases (by simp) (fun j ↦ by simp [(e.symm j).2]) i
+
 /-- `SegalGammaOp.pointedEquivFinSucc` maps the distinguished basepoint $x_0$ to $0$. -/
 @[simp] lemma pointedEquivFinSucc_basepoint {F : Type*} (x₀ : F) {k : ℕ}
     (e : {x : F // x ≠ x₀} ≃ Fin k) : pointedEquivFinSucc x₀ e x₀ = 0 := by
   dsimp only [pointedEquivFinSucc]; simp
+
 /-- `SegalGammaOp.pointedEquivFinSucc` maps any $x \neq x_0$ via $e$ to a successor index. -/
 @[simp] lemma pointedEquivFinSucc_of_ne {F : Type*} (x₀ : F) {k : ℕ}
     (e : {x : F // x ≠ x₀} ≃ Fin k) {x : F} (hx : x ≠ x₀) :
     pointedEquivFinSucc x₀ e x = (e ⟨x, hx⟩).succ := by
   dsimp only [pointedEquivFinSucc]; simp [hx]
+
 /-- Inverse of `SegalGammaOp.pointedEquivFinSucc` sends $0$ to the basepoint $x_0$. -/
 @[simp] lemma pointedEquivFinSucc_symm_zero {F : Type*} (x₀ : F) {k : ℕ}
     (e : {x : F // x ≠ x₀} ≃ Fin k) : (pointedEquivFinSucc x₀ e).symm 0 = x₀ := rfl
+
 /-- Inverse of `SegalGammaOp.pointedEquivFinSucc` on non-basepoint indices. -/
 @[simp] lemma pointedEquivFinSucc_symm_succ {F : Type*} (x₀ : F) {k : ℕ}
     (e : {x : F // x ≠ x₀} ≃ Fin k) (j : Fin k) :
@@ -174,17 +193,22 @@ noncomputable def pointedEquivFinSucc {F : Type*} (x₀ : F) {k : ℕ}
 /-- Pointed element-selection morphism $1_+ \longrightarrow k_+$ sending $0 \mapsto 0$ and
 $1 \mapsto i$ for $i \in k_+$. -/
 def elemMap {k : ℕ} (i : Fin (k + 1)) : mk 1 ⟶ mk k := homMk (Fin.cases 0 fun _ ↦ i) Fin.cases_zero
+
 /-- Definitional unfolding of `SegalGammaOp.elemMap`. -/
 lemma elemMap_def {k : ℕ} (i : Fin (k + 1)) :
     elemMap i = homMk (Fin.cases 0 fun _ ↦ i) Fin.cases_zero := rfl
+
 /-- `SegalGammaOp.elemMap` evaluates to $i$ at $1 \in 1_+$. -/
 @[simp, grind =] lemma elemMap_one {k : ℕ} (i : Fin (k + 1)) : elemMap i 1 = i := rfl
+
 /-- `SegalGammaOp.elemMap` evaluates to $i$ at any non-basepoint element of $1_+$. -/
 @[simp, grind =] lemma elemMap_succ {k : ℕ} (i : Fin (k + 1)) (j : Fin 1) :
     elemMap i j.succ = i := rfl
+
 /-- Selecting the basepoint $0$ yields the zero morphism $1_+ \longrightarrow k_+$. -/
 @[simp, grind =] lemma elemMap_zero_eq_zeroHom (k : ℕ) :
     elemMap (0 : Fin (k + 1)) = zeroHom (mk 1) (mk k) := hom_ext (Fin.cases rfl fun _ ↦ rfl)
+
 /-- Selecting $1 \in 1_+$ yields the identity morphism on $1_+$. -/
 @[simp, grind =] lemma elemMap_one_eq_id : elemMap (1 : Fin 2) = 𝟙 (mk 1) :=
   hom_ext (Fin.cases rfl fun j ↦ by rw [Subsingleton.elim j 0]; rfl)
@@ -206,13 +230,17 @@ lemma elemMap_def {k : ℕ} (i : Fin (k + 1)) :
 /-- Fold (sum) morphism $\Sigma_k : k_+ \longrightarrow 1_+$ in $\Gamma^{\mathrm{op}}$ sending
 $0 \mapsto 0$ and $j \mapsto 1$ for $j \neq 0$. -/
 def foldMap (k : ℕ) : mk k ⟶ mk 1 := homMk (Fin.cases 0 fun _ ↦ 1) Fin.cases_zero
+
 /-- Definitional unfolding of `SegalGammaOp.foldMap`. -/
 lemma foldMap_def (k : ℕ) : foldMap k = homMk (Fin.cases 0 fun _ ↦ 1) Fin.cases_zero := rfl
+
 /-- `SegalGammaOp.foldMap` sends every non-basepoint element to $1$. -/
 @[simp, grind =] lemma foldMap_succ (k : ℕ) (j : Fin k) : foldMap k j.succ = 1 := rfl
+
 /-- The fold morphism at arity $0$ is the zero morphism $0_+ \longrightarrow 1_+$. -/
 @[simp, grind =] lemma foldMap_zero : foldMap 0 = zeroHom (mk 0) (mk 1) :=
   eq_zeroHom_of_arity_left rfl _
+
 /-- The fold morphism at arity $1$ is the identity on $1_+$. -/
 @[simp, grind =] lemma foldMap_one : foldMap 1 = 𝟙 (mk 1) :=
   hom_ext (Fin.cases rfl fun j ↦ by rw [Subsingleton.elim j 0]; rfl)
@@ -221,16 +249,20 @@ lemma foldMap_def (k : ℕ) : foldMap k = homMk (Fin.cases 0 fun _ ↦ 1) Fin.ca
 $j + 1 \mapsto 1$ and every $i \neq j + 1$ to $0$. -/
 def coordProj (k : ℕ) (j : Fin k) : mk k ⟶ mk 1 :=
   homMk (Fin.cases 0 fun i ↦ if i = j then 1 else 0) Fin.cases_zero
+
 /-- Definitional unfolding of `SegalGammaOp.coordProj`. -/
 lemma coordProj_def (k : ℕ) (j : Fin k) :
     coordProj k j = homMk (Fin.cases 0 fun i ↦ if i = j then 1 else 0) Fin.cases_zero := rfl
+
 /-- `SegalGammaOp.coordProj` sends its own non-basepoint coordinate $j + 1$ to $1$. -/
 @[simp, grind =] lemma coordProj_succ_same (k : ℕ) (j : Fin k) : coordProj k j j.succ = 1 := by
   simp [coordProj_def]
+
 /-- `SegalGammaOp.coordProj` sends any other non-basepoint coordinate $j' + 1$ ($j' \neq j$) to
 $0$. -/
 @[simp, grind =] lemma coordProj_succ_of_ne {k : ℕ} {j j' : Fin k} (h : j' ≠ j) :
     coordProj k j j'.succ = 0 := by simp [coordProj_def, h]
+
 /-- The unique coordinate projection at arity $1$ is the identity on $1_+$. -/
 @[simp, grind =] lemma coordProj_one : coordProj 1 0 = 𝟙 (mk 1) :=
   hom_ext (Fin.cases rfl fun j ↦ by rw [Subsingleton.elim j 0]; rfl)
@@ -238,19 +270,25 @@ $0$. -/
 /-- The $j$-th coordinate inclusion $\iota_j : 1_+ \longrightarrow k_+$ sending $0 \mapsto 0$ and
 $1 \mapsto j + 1$. -/
 def coordIncl (k : ℕ) (j : Fin k) : mk 1 ⟶ mk k := elemMap j.succ
+
 /-- Definitional unfolding of `SegalGammaOp.coordIncl`. -/
 lemma coordIncl_def (k : ℕ) (j : Fin k) : coordIncl k j = elemMap j.succ := rfl
+
 /-- Identification of `SegalGammaOp.coordIncl` with `SegalGammaOp.elemMap` at $j + 1$. -/
 theorem coordIncl_eq_elemMap (k : ℕ) (j : Fin k) : coordIncl k j = elemMap j.succ := rfl
+
 /-- `SegalGammaOp.coordIncl` evaluates to $j + 1$ at $1 \in 1_+$. -/
 @[simp, grind =] lemma coordIncl_one_apply (k : ℕ) (j : Fin k) : coordIncl k j 1 = j.succ := rfl
+
 /-- The unique coordinate inclusion at arity $1$ is the identity on $1_+$. -/
 @[simp, grind =] lemma coordIncl_one_zero : coordIncl 1 0 = 𝟙 (mk 1) := elemMap_one_eq_id
+
 /-- Composing the $j$-th coordinate inclusion with the $j$-th coordinate projection is the
 identity. -/
 @[simp, grind =] lemma coordIncl_comp_coordProj_same (k : ℕ) (j : Fin k) :
     coordIncl k j ≫ coordProj k j = 𝟙 (mk 1) := by
   rw [coordIncl_def, elemMap_comp, coordProj_succ_same, elemMap_one_eq_id]
+
 /-- Composing distinct coordinate inclusions and projections yields the zero morphism. -/
 @[simp, grind =] lemma coordIncl_comp_coordProj_of_ne {k : ℕ} {j j' : Fin k} (h : j ≠ j') :
     coordIncl k j ≫ coordProj k j' = zeroHom (mk 1) (mk 1) := by
@@ -274,9 +312,11 @@ abbrev smash (X Y : SegalGammaOp) : SegalGammaOp := mk (X.arity * Y.arity)
 /-- Non-basepoint coordinate embedding
 $(i, j) \mapsto \mathrm{succ}(\mathrm{finProdFinEquiv}(i, j))$ into $(k \cdot \ell)_+$. -/
 def smashPair {k ℓ : ℕ} (i : Fin k) (j : Fin ℓ) : Fin (k * ℓ + 1) := (finProdFinEquiv (i, j)).succ
+
 /-- Definitional unfolding of `SegalGammaOp.smashPair`. -/
 lemma smashPair_def {k ℓ : ℕ} (i : Fin k) (j : Fin ℓ) :
     smashPair i j = (finProdFinEquiv (i, j)).succ := rfl
+
 /-- Every element of the form `SegalGammaOp.smashPair` is distinct from the basepoint $0$. -/
 @[simp] lemma smashPair_ne_zero {k ℓ : ℕ} (i : Fin k) (j : Fin ℓ) : smashPair i j ≠ 0 :=
   Fin.succ_ne_zero _
@@ -285,6 +325,7 @@ lemma smashPair_def {k ℓ : ℕ} (i : Fin k) (j : Fin ℓ) :
 theorem smashPair_injective {k ℓ : ℕ} :
     Function.Injective (fun p : Fin k × Fin ℓ ↦ smashPair p.1 p.2) :=
   fun _ _ h ↦ finProdFinEquiv.injective (Fin.succ_inj.mp h)
+
 /-- Equality criterion for `SegalGammaOp.smashPair` by components. -/
 @[simp, grind =] lemma smashPair_inj {k ℓ : ℕ} {i₁ i₂ : Fin k} {j₁ j₂ : Fin ℓ} :
     smashPair i₁ j₁ = smashPair i₂ j₂ ↔ i₁ = i₂ ∧ j₁ = j₂ := by simp [smashPair_def, Fin.succ_inj]
@@ -294,6 +335,7 @@ lemma eq_zero_or_exists_smashPair {k ℓ : ℕ} (z : Fin (k * ℓ + 1)) :
     z = 0 ∨ ∃ (i : Fin k) (j : Fin ℓ), z = smashPair i j :=
   Fin.cases (Or.inl rfl) (fun p ↦ Or.inr ⟨(finProdFinEquiv.symm p).1, (finProdFinEquiv.symm p).2,
     congrArg Fin.succ (finProdFinEquiv.apply_symm_apply p).symm⟩) z
+
 private lemma hom_ext_smashPair {X Y Z : SegalGammaOp} {f g : smash X Y ⟶ Z}
     (h : ∀ (i : Fin X.arity) (j : Fin Y.arity), f (smashPair i j) = g (smashPair i j)) : f = g :=
   hom_ext fun z ↦ by
@@ -305,17 +347,20 @@ def smashMap {X₁ X₂ Y₁ Y₂ : SegalGammaOp} (f : X₁ ⟶ Y₁) (g : X₂ 
     smash X₁ X₂ ⟶ smash Y₁ Y₂ :=
   homMk (Fin.cases 0 fun p ↦ Fin.cases 0 (fun i' ↦ Fin.cases 0 (fun j' ↦ smashPair i' j')
     (g (finProdFinEquiv.symm p).2.succ)) (f (finProdFinEquiv.symm p).1.succ)) Fin.cases_zero
+
 /-- Definitional unfolding of `SegalGammaOp.smashMap`. -/
 lemma smashMap_def {X₁ X₂ Y₁ Y₂ : SegalGammaOp} (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
     smashMap f g = homMk (Fin.cases 0 fun p ↦ Fin.cases 0 (fun i' ↦ Fin.cases 0
       (fun j' ↦ smashPair i' j') (g (finProdFinEquiv.symm p).2.succ))
       (f (finProdFinEquiv.symm p).1.succ)) Fin.cases_zero := rfl
+
 /-- Raw case-split evaluation of `SegalGammaOp.smashMap` on `SegalGammaOp.smashPair`. -/
 @[grind =] lemma smashMap_smashPair_raw {X₁ X₂ Y₁ Y₂ : SegalGammaOp} (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂)
     (i : Fin X₁.arity) (j : Fin X₂.arity) :
     smashMap f g (smashPair i j) =
       Fin.cases 0 (fun i' ↦ Fin.cases 0 (fun j' ↦ smashPair i' j') (g j.succ)) (f i.succ) := by
   rw [smashMap_def, homMk_apply, smashPair_def, Fin.cases_succ, finProdFinEquiv.symm_apply_apply]
+
 /-- Action of `SegalGammaOp.smashMap` on `SegalGammaOp.smashPair` when both factors map to
 non-basepoint elements. -/
 @[grind ←] lemma smashMap_smashPair_of_succ_succ {X₁ X₂ Y₁ Y₂ : SegalGammaOp}
@@ -323,11 +368,13 @@ non-basepoint elements. -/
     {i : Fin X₁.arity} {j : Fin X₂.arity} {i' : Fin Y₁.arity} {j' : Fin Y₂.arity}
     (hf : f i.succ = i'.succ) (hg : g j.succ = j'.succ) :
     smashMap f g (smashPair i j) = smashPair i' j' := by rw [smashMap_smashPair_raw, hf, hg]; rfl
+
 /-- `SegalGammaOp.smashMap` sends `SegalGammaOp.smashPair` to $0$ when the left factor maps to
 $0$. -/
 @[simp] lemma smashMap_smashPair_of_left_zero {X₁ X₂ Y₁ Y₂ : SegalGammaOp}
     (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) {i : Fin X₁.arity} (j : Fin X₂.arity) (hf : f i.succ = 0) :
     smashMap f g (smashPair i j) = 0 := by rw [smashMap_smashPair_raw, hf]; rfl
+
 /-- `SegalGammaOp.smashMap` sends `SegalGammaOp.smashPair` to $0$ when the right factor maps to
 $0$. -/
 @[simp] lemma smashMap_smashPair_of_right_zero {X₁ X₂ Y₁ Y₂ : SegalGammaOp}
@@ -386,9 +433,11 @@ $f : X_1 \longrightarrow X_2$. -/
     change smashMap (𝟙 X₁) g ≫ smashMap f (𝟙 _) = smashMap f (𝟙 _) ≫ smashMap (𝟙 X₂) g
     rw [← smashMap_comp, ← smashMap_comp, Category.id_comp, Category.comp_id,
       Category.id_comp, Category.comp_id]
+
 /-- `SegalGammaOp.smashLeftNatTrans` sends the identity morphism to the identity transformation. -/
 @[simp, grind =] lemma smashLeftNatTrans_id (X : SegalGammaOp) :
     smashLeftNatTrans (𝟙 X) = 𝟙 (smashLeft X) := by ext Y : 2; exact smashMap_id X Y
+
 /-- `SegalGammaOp.smashLeftNatTrans` preserves composition of morphisms in
 $\Gamma^{\mathrm{op}}$. -/
 @[simp, grind =] lemma smashLeftNatTrans_comp {X₁ X₂ X₃ : SegalGammaOp}
@@ -409,10 +458,12 @@ def smashZeroRightIso (X : SegalGammaOp) : smash X (mk 0) ≅ mk 0 := Iso.refl (
 /-- Canonical left unitor isomorphism $1_+ \wedge X \cong X$ in $\Gamma^{\mathrm{op}}$. -/
 def smashLeftUnitor (X : SegalGammaOp) : smash (mk 1) X ≅ X :=
   isoOfNonzeroEquiv (finProdFinEquiv.symm.trans (Equiv.uniqueProd (Fin X.arity) (Fin 1)))
+
 /-- Forward action of `SegalGammaOp.smashLeftUnitor` on `SegalGammaOp.smashPair`. -/
 @[simp, grind =] lemma smashLeftUnitor_hom_smashPair (X : SegalGammaOp) (i : Fin 1)
     (j : Fin X.arity) : (smashLeftUnitor X).hom (smashPair i j) = j.succ := by
   simp [smashLeftUnitor, smashPair_def]
+
 /-- Inverse action of `SegalGammaOp.smashLeftUnitor` on non-basepoint elements. -/
 @[simp, grind =] lemma smashLeftUnitor_inv_succ (X : SegalGammaOp) (j : Fin X.arity) :
     (smashLeftUnitor X).inv j.succ = smashPair 0 j := by simp [smashLeftUnitor, smashPair_def]
@@ -426,6 +477,7 @@ lemma smashLeftUnitor_naturality {X Y : SegalGammaOp} (f : X ⟶ Y) :
     rcases Fin.eq_zero_or_eq_succ (f j.succ) with hf | ⟨j', hf⟩
     · simp [hf]
     · simp [smashMap_smashPair_of_succ_succ (𝟙 (mk 1)) f rfl hf, hf]
+
 /-- Naturality of the inverse of `SegalGammaOp.smashLeftUnitor` in $\Gamma^{\mathrm{op}}$. -/
 lemma smashLeftUnitor_inv_naturality {X Y : SegalGammaOp} (f : X ⟶ Y) :
     (smashLeftUnitor X).inv ≫ smashMap (𝟙 (mk 1)) f = f ≫ (smashLeftUnitor Y).inv :=
@@ -438,10 +490,12 @@ lemma smashLeftUnitor_inv_naturality {X Y : SegalGammaOp} (f : X ⟶ Y) :
 /-- Canonical right unitor isomorphism $X \wedge 1_+ \cong X$ in $\Gamma^{\mathrm{op}}$. -/
 def smashRightUnitor (X : SegalGammaOp) : smash X (mk 1) ≅ X :=
   isoOfNonzeroEquiv (finProdFinEquiv.symm.trans (Equiv.prodUnique (Fin X.arity) (Fin 1)))
+
 /-- Forward action of `SegalGammaOp.smashRightUnitor` on `SegalGammaOp.smashPair`. -/
 @[simp, grind =] lemma smashRightUnitor_hom_smashPair (X : SegalGammaOp) (i : Fin X.arity)
     (j : Fin 1) : (smashRightUnitor X).hom (smashPair i j) = i.succ := by
   simp [smashRightUnitor, smashPair_def]
+
 /-- Inverse action of `SegalGammaOp.smashRightUnitor` on non-basepoint elements. -/
 @[simp, grind =] lemma smashRightUnitor_inv_succ (X : SegalGammaOp) (i : Fin X.arity) :
     (smashRightUnitor X).inv i.succ = smashPair i 0 := by simp [smashRightUnitor, smashPair_def]
@@ -460,10 +514,12 @@ $\Gamma^{\mathrm{op}}$. -/
 def smashBraiding (X Y : SegalGammaOp) : smash X Y ≅ smash Y X :=
   isoOfNonzeroEquiv <|
     finProdFinEquiv.symm.trans ((Equiv.prodComm (Fin X.arity) (Fin Y.arity)).trans finProdFinEquiv)
+
 /-- `SegalGammaOp.smashBraiding` swaps the two coordinates of `SegalGammaOp.smashPair`. -/
 @[simp, grind =] lemma smashBraiding_hom_smashPair (X Y : SegalGammaOp) (i : Fin X.arity)
     (j : Fin Y.arity) : (smashBraiding X Y).hom (smashPair i j) = smashPair j i := by
   simp [smashBraiding, smashPair_def]
+
 /-- The inverse of `SegalGammaOp.smashBraiding` is the opposite braiding. -/
 @[simp, grind =] lemma smashBraiding_inv_eq (X Y : SegalGammaOp) :
     (smashBraiding X Y).inv = (smashBraiding Y X).hom :=
@@ -489,11 +545,13 @@ def smashAssociator (X Y Z : SegalGammaOp) : smash (smash X Y) Z ≅ smash X (sm
       ((finProdFinEquiv.symm.prodCongr (Equiv.refl (Fin Z.arity))).trans
         (Equiv.prodAssoc (Fin X.arity) (Fin Y.arity) (Fin Z.arity))).trans <|
         ((Equiv.refl (Fin X.arity)).prodCongr finProdFinEquiv).trans finProdFinEquiv
+
 /-- Forward action of `SegalGammaOp.smashAssociator` on nested `SegalGammaOp.smashPair`s. -/
 @[simp, grind =] lemma smashAssociator_hom_smashPair (X Y Z : SegalGammaOp)
     (i : Fin X.arity) (j : Fin Y.arity) (m : Fin Z.arity) :
     (smashAssociator X Y Z).hom (smashPair (finProdFinEquiv (i, j)) m) =
       smashPair i (finProdFinEquiv (j, m)) := by simp [smashAssociator, smashPair_def]
+
 /-- Inverse action of `SegalGammaOp.smashAssociator` on nested `SegalGammaOp.smashPair`s. -/
 @[simp, grind =] lemma smashAssociator_inv_smashPair (X Y Z : SegalGammaOp)
     (i : Fin X.arity) (j : Fin Y.arity) (m : Fin Z.arity) :
@@ -577,6 +635,7 @@ attribute [simp, grind =] SModule.map_zero SModule.map_id SModule.map_comp
 /-- Every element at arity $0$ of an $\mathbb{S}$-module equals the basepoint. -/
 lemma eq_zero_of_zero (M : SModule.{u}) (x : M.obj 0) : x = M.zero 0 :=
   @Subsingleton.elim _ M.subsingleton_zero x (M.zero 0)
+
 /-- Every element at any arity equal to $0$ of an $\mathbb{S}$-module equals the basepoint. -/
 lemma eq_zero_of_arity_eq_zero (M : SModule.{u}) {k : ℕ} (hk : k = 0) (x : M.obj k) :
     x = M.zero k := by subst hk; exact M.eq_zero_of_zero x
@@ -615,27 +674,33 @@ def homMk {M N : SModule.{u}} (app : ∀ k : ℕ, M.obj k → N.obj k)
     (app_zero : ∀ k : ℕ, app k (M.zero k) = N.zero k)
     (naturality : ∀ {k ℓ : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (x : M.obj k),
       app ℓ (M.map f x) = N.map f (app k x)) : M ⟶ N := ⟨app, app_zero, naturality⟩
+
 /-- Extensionality for $\mathbb{S}$-module morphisms by levelwise evaluation. -/
 @[ext] lemma hom_ext {M N : SModule.{u}} {φ ψ : M ⟶ N}
     (h : ∀ (k : ℕ) (x : M.obj k), φ.app k x = ψ.app k x) : φ = ψ :=
   Hom.ext (funext fun k ↦ funext (h k))
+
 /-- Levelwise evaluation of `SModule.homMk`. -/
 @[simp, grind =] lemma homMk_app {M N : SModule.{u}} (app : ∀ k : ℕ, M.obj k → N.obj k)
     (app_zero : ∀ k : ℕ, app k (M.zero k) = N.zero k)
     (naturality : ∀ {k ℓ : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (x : M.obj k),
       app ℓ (M.map f x) = N.map f (app k x))
     (k : ℕ) (x : M.obj k) : (homMk app app_zero naturality).app k x = app k x := rfl
+
 /-- Every morphism of $\mathbb{S}$-modules preserves the basepoint at each arity $k$. -/
 @[simp, grind =] lemma app_zero {M N : SModule.{u}} (φ : M ⟶ N) (k : ℕ) :
     φ.app k (M.zero k) = N.zero k := φ.app_zero' k
+
 /-- Naturality of an $\mathbb{S}$-module morphism with respect to morphisms in
 $\Gamma^{\mathrm{op}}$. -/
 @[simp, grind =] lemma naturality {M N : SModule.{u}} (φ : M ⟶ N) {k ℓ : ℕ}
     (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (x : M.obj k) :
     φ.app ℓ (M.map f x) = N.map f (φ.app k x) := φ.naturality' f x
+
 /-- Levelwise evaluation of the identity morphism in `SModule`. -/
 @[simp, grind =] lemma id_app (M : SModule.{u}) (k : ℕ) (x : M.obj k) :
     (𝟙 M : M ⟶ M).app k x = x := rfl
+
 /-- Levelwise evaluation of a composite morphism in `SModule`. -/
 @[simp, grind =] lemma comp_app {M N P : SModule.{u}} (φ : M ⟶ N) (ψ : N ⟶ P) (k : ℕ)
     (x : M.obj k) : (φ ≫ ψ).app k x = ψ.app k (φ.app k x) := rfl
@@ -648,15 +713,19 @@ def zeroObj : SModule.{u} where
 /-- Zero morphism $M \longrightarrow N$ of $\mathbb{S}$-modules sending every element to zero. -/
 def zeroHom (M N : SModule.{u}) : M ⟶ N :=
   homMk (fun k _ ↦ N.zero k) (fun _ ↦ rfl) (fun f _ ↦ (N.map_zero f).symm)
+
 /-- Definitional unfolding of `SModule.zeroHom`. -/
 lemma zeroHom_def (M N : SModule.{u}) :
     zeroHom M N = homMk (fun k _ ↦ N.zero k) (fun _ ↦ rfl) (fun f _ ↦ (N.map_zero f).symm) := rfl
+
 /-- `SModule.zeroHom` sends every element to the target basepoint. -/
 @[simp, grind =] lemma zeroHom_app (M N : SModule.{u}) (k : ℕ) (x : M.obj k) :
     (zeroHom M N).app k x = N.zero k := rfl
+
 /-- Postcomposing with `SModule.zeroHom` yields `SModule.zeroHom`. -/
 @[simp, grind =] lemma comp_zeroHom {M N P : SModule.{u}} (φ : M ⟶ N) :
     φ ≫ zeroHom N P = zeroHom M P := hom_ext fun _ _ ↦ rfl
+
 /-- Precomposing with `SModule.zeroHom` yields `SModule.zeroHom`. -/
 @[simp, grind =] lemma zeroHom_comp {M N P : SModule.{u}} (φ : N ⟶ P) :
     zeroHom M N ≫ φ = zeroHom M P := hom_ext fun k _ ↦ app_zero φ k
@@ -676,9 +745,11 @@ def prod (M N : SModule.{u}) : SModule.{u} where
   map f p := (M.map f p.1, N.map f p.2); map_zero f := Prod.ext (M.map_zero f) (N.map_zero f)
   map_id k p := Prod.ext (M.map_id k p.1) (N.map_id k p.2)
   map_comp f g p := Prod.ext (M.map_comp f g p.1) (N.map_comp f g p.2)
+
 /-- Basepoint of a binary product of $\mathbb{S}$-modules is the pair of basepoints. -/
 @[simp, grind =] lemma prod_zero (M N : SModule.{u}) (k : ℕ) :
     (prod M N).zero k = (M.zero k, N.zero k) := rfl
+
 /-- Functorial action on a binary product of $\mathbb{S}$-modules is componentwise. -/
 @[simp, grind =] lemma prod_map (M N : SModule.{u}) {k ℓ : ℕ}
     (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (p : M.obj k × N.obj k) :
@@ -686,12 +757,14 @@ def prod (M N : SModule.{u}) : SModule.{u} where
 
 /-- First projection $M \times N \longrightarrow M$ of $\mathbb{S}$-modules. -/
 def fst (M N : SModule.{u}) : prod M N ⟶ M := homMk (fun _ p ↦ p.1) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Levelwise evaluation of `SModule.fst`. -/
 @[simp, grind =] lemma fst_app (M N : SModule.{u}) (k : ℕ) (p : M.obj k × N.obj k) :
     (fst M N).app k p = p.1 := rfl
 
 /-- Second projection $M \times N \longrightarrow N$ of $\mathbb{S}$-modules. -/
 def snd (M N : SModule.{u}) : prod M N ⟶ N := homMk (fun _ p ↦ p.2) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Levelwise evaluation of `SModule.snd`. -/
 @[simp, grind =] lemma snd_app (M N : SModule.{u}) (k : ℕ) (p : M.obj k × N.obj k) :
     (snd M N).app k p = p.2 := rfl
@@ -702,12 +775,15 @@ def prodLift {P M N : SModule.{u}} (φ : P ⟶ M) (ψ : P ⟶ N) : P ⟶ prod M 
   homMk (fun k x ↦ (φ.app k x, ψ.app k x))
     (fun k ↦ Prod.ext (app_zero φ k) (app_zero ψ k))
     (fun f x ↦ Prod.ext (naturality φ f x) (naturality ψ f x))
+
 /-- Levelwise evaluation of `SModule.prodLift`. -/
 @[simp, grind =] lemma prodLift_app {P M N : SModule.{u}} (φ : P ⟶ M) (ψ : P ⟶ N) (k : ℕ)
     (x : P.obj k) : (prodLift φ ψ).app k x = (φ.app k x, ψ.app k x) := rfl
+
 /-- Postcomposing `SModule.prodLift` with `SModule.fst` recovers the first factor. -/
 @[simp, grind =] lemma prodLift_fst {P M N : SModule.{u}} (φ : P ⟶ M) (ψ : P ⟶ N) :
     prodLift φ ψ ≫ fst M N = φ := hom_ext fun _ _ ↦ rfl
+
 /-- Postcomposing `SModule.prodLift` with `SModule.snd` recovers the second factor. -/
 @[simp, grind =] lemma prodLift_snd {P M N : SModule.{u}} (φ : P ⟶ M) (ψ : P ⟶ N) :
     prodLift φ ψ ≫ snd M N = ψ := hom_ext fun _ _ ↦ rfl
@@ -755,6 +831,7 @@ namespace SubSModule
 variable {M N : SModule.{u}}
 /-- Every sub-$\mathbb{S}$-module contains the basepoint at each arity $k$. -/
 @[simp] lemma zero_mem (S : SubSModule M) (k : ℕ) : M.zero k ∈ S.carrier k := S.zero_mem' k
+
 /-- Every sub-$\mathbb{S}$-module is closed under the action of morphisms in
 $\Gamma^{\mathrm{op}}$. -/
 lemma map_mem (S : SubSModule M) {k ℓ : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ)
@@ -766,6 +843,7 @@ instance instPartialOrder : PartialOrder (SubSModule M) where
   le_refl _ _ _ hx := hx
   le_trans _ _ _ h₁₂ h₂₃ k _ hx := h₂₃ k (h₁₂ k hx)
   le_antisymm _ _ h₁₂ h₂₁ := SubSModule.ext (funext fun k ↦ Set.Subset.antisymm (h₁₂ k) (h₂₁ k))
+
 /-- Characterization of inclusion of sub-$\mathbb{S}$-modules by levelwise carrier subsets. -/
 @[simp, grind =] lemma le_iff {S₁ S₂ : SubSModule M} :
     S₁ ≤ S₂ ↔ ∀ k : ℕ, S₁.carrier k ⊆ S₂.carrier k := Iff.rfl
@@ -789,9 +867,11 @@ def toSModule (S : SubSModule M) : SModule.{u} where
 
 /-- Coercion of a sub-$\mathbb{S}$-module to an $\mathbb{S}$-module. -/
 instance instCoeToSModule : CoeOut (SubSModule M) SModule.{u} := ⟨toSModule⟩
+
 /-- Underlying value of the basepoint in `SubSModule.toSModule`. -/
 @[simp, grind =] lemma toSModule_zero_coe (S : SubSModule M) (k : ℕ) :
     (S.toSModule.zero k).1 = M.zero k := rfl
+
 /-- Underlying value of the functorial action in `SubSModule.toSModule`. -/
 @[simp, grind =] lemma toSModule_map_coe (S : SubSModule M) {k ℓ : ℕ}
     (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (x : S.toSModule.obj k) :
@@ -800,6 +880,7 @@ instance instCoeToSModule : CoeOut (SubSModule M) SModule.{u} := ⟨toSModule⟩
 /-- Canonical inclusion morphism $S \hookrightarrow M$ of $\mathbb{S}$-modules. -/
 def subtype (S : SubSModule M) : S.toSModule ⟶ M :=
   SModule.homMk (fun _ x ↦ x.1) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Levelwise evaluation of `SubSModule.subtype`. -/
 @[simp, grind =] lemma subtype_app (S : SubSModule M) (k : ℕ) (x : S.toSModule.obj k) :
     S.subtype.app k x = x.1 := rfl
@@ -807,9 +888,11 @@ def subtype (S : SubSModule M) : S.toSModule ⟶ M :=
 /-- Inclusion morphism $S_1 \longrightarrow S_2$ associated to $S_1 \le S_2$. -/
 def inclusion {S₁ S₂ : SubSModule M} (h : S₁ ≤ S₂) : S₁.toSModule ⟶ S₂.toSModule :=
   SModule.homMk (fun k x ↦ ⟨x.1, h k x.2⟩) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Underlying value of `SubSModule.inclusion` at each arity $k$. -/
 @[simp, grind =] lemma inclusion_app_coe {S₁ S₂ : SubSModule M} (h : S₁ ≤ S₂) (k : ℕ)
     (x : S₁.toSModule.obj k) : ((inclusion h).app k x).1 = x.1 := rfl
+
 /-- Composing `SubSModule.inclusion` with `SubSModule.subtype` yields `SubSModule.subtype`. -/
 @[simp, grind =] lemma inclusion_subtype {S₁ S₂ : SubSModule M} (h : S₁ ≤ S₂) :
     inclusion h ≫ S₂.subtype = S₁.subtype := SModule.hom_ext fun _ _ ↦ rfl
@@ -831,6 +914,7 @@ def comap (φ : M ⟶ N) (T : SubSModule N) : SubSModule M where
   map_mem' := by
     intro _ _ f x hx; change φ.app _ (M.map f x) ∈ T.carrier _
     rw [SModule.naturality]; exact T.map_mem f hx
+
 /-- Membership criterion for `SubSModule.comap`. -/
 @[simp, grind =] lemma mem_comap_iff (φ : M ⟶ N) (T : SubSModule N) {k : ℕ} {x : M.obj k} :
     x ∈ (T.comap φ).carrier k ↔ φ.app k x ∈ T.carrier k := Iff.rfl
@@ -841,6 +925,7 @@ def map (φ : M ⟶ N) (S : SubSModule M) : SubSModule N where
   zero_mem' k := ⟨M.zero k, S.zero_mem k, SModule.app_zero φ k⟩
   map_mem' := by
     rintro _ _ f _ ⟨x, hx, rfl⟩; exact ⟨M.map f x, S.map_mem f hx, SModule.naturality φ f x⟩
+
 /-- Membership criterion for `SubSModule.map`. -/
 @[simp, grind =] lemma mem_map_iff (φ : M ⟶ N) (S : SubSModule M) {k : ℕ} {y : N.obj k} :
     y ∈ (S.map φ).carrier k ↔ ∃ x ∈ S.carrier k, φ.app k x = y := Iff.rfl
@@ -850,6 +935,7 @@ def prod (S₁ : SubSModule M) (S₂ : SubSModule N) : SubSModule (M.prod N) whe
   carrier k := S₁.carrier k ×ˢ S₂.carrier k
   zero_mem' k := ⟨S₁.zero_mem k, S₂.zero_mem k⟩
   map_mem' := by intro _ _ f _ hp; exact ⟨S₁.map_mem f hp.1, S₂.map_mem f hp.2⟩
+
 /-- Membership criterion for `SubSModule.prod`. -/
 @[simp, grind =] lemma mem_prod_iff (S₁ : SubSModule M) (S₂ : SubSModule N) {k : ℕ}
     {p : M.obj k × N.obj k} :
@@ -863,8 +949,10 @@ variable {M N : SModule.{u}}
 
 /-- Kernel sub-$\mathbb{S}$-module $\ker(\phi) \subseteq M$ of $\phi : M \longrightarrow N$. -/
 def ker (φ : M ⟶ N) : SubSModule M := (SubSModule.botSub N).comap φ
+
 /-- Definitional unfolding of `SModule.Hom.ker`. -/
 lemma ker_def (φ : M ⟶ N) : ker φ = (SubSModule.botSub N).comap φ := rfl
+
 /-- Pointwise membership characterization of `SModule.Hom.ker`. -/
 @[simp, grind =] lemma mem_ker_iff (φ : M ⟶ N) {k : ℕ} {x : M.obj k} :
     x ∈ (ker φ).carrier k ↔ φ.app k x = N.zero k := Iff.rfl
@@ -872,8 +960,10 @@ lemma ker_def (φ : M ⟶ N) : ker φ = (SubSModule.botSub N).comap φ := rfl
 /-- Image (range) sub-$\mathbb{S}$-module $\mathrm{im}(\phi) \subseteq N$ of
 $\phi : M \longrightarrow N$. -/
 def range (φ : M ⟶ N) : SubSModule N := (SubSModule.topSub M).map φ
+
 /-- Definitional unfolding of `SModule.Hom.range`. -/
 lemma range_def (φ : M ⟶ N) : range φ = (SubSModule.topSub M).map φ := rfl
+
 /-- Pointwise membership characterization of `SModule.Hom.range`. -/
 @[simp, grind =] lemma mem_range_iff (φ : M ⟶ N) {k : ℕ} {y : N.obj k} :
     y ∈ (range φ).carrier k ↔ ∃ x : M.obj k, φ.app k x = y :=
@@ -903,10 +993,12 @@ theorem SubSModule.exists_proper_subSModule :
     ∃ (S : SubSModule sphereSModule) (x y : sphereSModule.obj 1),
       x ∈ S.carrier 1 ∧ y ∉ S.carrier 1 :=
   ⟨_, (0 : Fin 2), (1 : Fin 2), SubSModule.zero_mem_and_one_notMem_botSub_sphereSModule⟩
+
 /-- Basepoint preservation for the inverse construction of `sphereYonedaEquiv`. -/
 lemma sphereYonedaInv_app_zero (M : SModule.{0}) (x : M.obj 1) (k : ℕ) :
     M.map (SegalGammaOp.elemMap (0 : Fin (k + 1))) x = M.zero k := by
   rw [SegalGammaOp.elemMap_zero_eq_zeroHom, M.map_zeroHom]
+
 /-- Naturality for the inverse construction of `sphereYonedaEquiv`. -/
 lemma sphereYonedaInv_naturality (M : SModule.{0}) (x : M.obj 1) {k ℓ : ℕ}
     (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (i : Fin (k + 1)) :
@@ -925,16 +1017,20 @@ def sphereYonedaEquiv (M : SModule.{0}) : (sphereSModule ⟶ M) ≃ M.obj 1 wher
   right_inv x := by
     change M.map (SegalGammaOp.elemMap (1 : Fin 2)) x = x
     rw [SegalGammaOp.elemMap_one_eq_id, M.map_id]
+
 /-- Forward evaluation of `sphereYonedaEquiv` at the generator $1 \in \mathbb{S}(1_+)$. -/
 @[simp, grind =] lemma sphereYonedaEquiv_apply (M : SModule.{0}) (φ : sphereSModule ⟶ M) :
     sphereYonedaEquiv M φ = φ.app 1 (1 : Fin 2) := rfl
+
 /-- Levelwise evaluation of the inverse of `sphereYonedaEquiv`. -/
 @[simp, grind =] lemma sphereYonedaEquiv_symm_app (M : SModule.{0}) (x : M.obj 1) (k : ℕ)
     (i : Fin (k + 1)) :
     ((sphereYonedaEquiv M).symm x).app k i = M.map (SegalGammaOp.elemMap i) x := rfl
+
 /-- `sphereYonedaEquiv` sends the zero morphism to the level-$1$ basepoint. -/
 @[grind =] theorem sphereYonedaEquiv_zeroHom (M : SModule.{0}) :
     sphereYonedaEquiv M (SModule.zeroHom sphereSModule M) = M.zero 1 := rfl
+
 /-- The inverse of `sphereYonedaEquiv` sends the level-$1$ basepoint to the zero morphism. -/
 @[simp, grind =] lemma sphereYonedaEquiv_symm_zero (M : SModule.{0}) :
     (sphereYonedaEquiv M).symm (M.zero 1) = SModule.zeroHom sphereSModule M :=
@@ -948,11 +1044,13 @@ along `SegalGammaOp.foldMap`. -/
 def IsPartialSum (M : SModule.{u}) {k : ℕ} (x : Fin k → M.obj 1) (s : M.obj 1) : Prop :=
   ∃ z : M.obj k, (∀ j : Fin k, M.map (SegalGammaOp.coordProj k j) z = x j) ∧
     M.map (SegalGammaOp.foldMap k) z = s
+
 /-- Definitional unfolding of `SModule.IsPartialSum`. -/
 lemma isPartialSum_def (M : SModule.{u}) {k : ℕ} (x : Fin k → M.obj 1) (s : M.obj 1) :
     M.IsPartialSum x s =
       (∃ z : M.obj k, (∀ j : Fin k, M.map (SegalGammaOp.coordProj k j) z = x j) ∧
         M.map (SegalGammaOp.foldMap k) z = s) := rfl
+
 /-- Equivalence unfolding `SModule.IsPartialSum` into existence of a witnessing element in
 $M(k_+)$. -/
 @[simp, grind =] lemma isPartialSum_iff (M : SModule.{u}) {k : ℕ} (x : Fin k → M.obj 1)

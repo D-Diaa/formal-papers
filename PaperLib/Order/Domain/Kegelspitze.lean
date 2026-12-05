@@ -69,11 +69,13 @@ theorem convComb_of_mem_Ioo {r : Set.Icc (0 : ℝ) 1} (h0 : 0 < (r : ℝ)) (h1 :
 
 @[simp, grind =] theorem convComb_one (a b : A) : convComb 1 a b = a := by
   rw [convComb_def]; exact dite_eq_left_iff.2 fun h ↦ absurd Set.Icc.coe_one h
+
 @[simp, grind =] theorem convComb_zero (a b : A) : convComb 0 a b = b := by
   classical
   rw [convComb_def]; split_ifs with h1 h0 <;>
     first | exact absurd (Set.Icc.coe_zero.symm.trans h1) zero_ne_one |
             exact absurd Set.Icc.coe_zero h0 | rfl
+
 @[simp, grind =] theorem convComb_self (r : Set.Icc (0 : ℝ) 1) (a : A) : convComb r a a = a := by
   classical
   rw [convComb_def]; split_ifs <;> simp
@@ -190,14 +192,19 @@ variable {A : Type*} [PointedBarycentricAlgebra A]
 /-- Unit-interval scalar multiplication `smulUnit r a = convComb r a ⊥`. -/
 noncomputable def smulUnit (r : Set.Icc (0 : ℝ) 1) (a : A) : A :=
   BarycentricAlgebra.convComb r a ⊥
+
 theorem smulUnit_def (r : Set.Icc (0 : ℝ) 1) (a : A) :
     smulUnit r a = BarycentricAlgebra.convComb r a ⊥ := by rfl
+
 @[simp, grind =] theorem smulUnit_zero (a : A) : smulUnit 0 a = ⊥ :=
   BarycentricAlgebra.convComb_zero a ⊥
+
 @[simp, grind =] theorem smulUnit_one (a : A) : smulUnit 1 a = a :=
   BarycentricAlgebra.convComb_one a ⊥
+
 @[simp, grind =] theorem smulUnit_bot (r : Set.Icc (0 : ℝ) 1) : smulUnit r (⊥ : A) = ⊥ :=
   BarycentricAlgebra.convComb_self r ⊥
+
 @[simp, grind =] theorem smulUnit_smulUnit (r p : Set.Icc (0 : ℝ) 1) (a : A) :
     smulUnit r (smulUnit p a) = smulUnit (r * p) a := by
   by_cases hpr : (p : ℝ) * (r : ℝ) < 1
@@ -208,6 +215,7 @@ theorem smulUnit_def (r : Set.Icc (0 : ℝ) 1) (a : A) :
     have hr1 : r = 1 :=
       Subtype.ext (by simp only [Set.Icc.coe_one]; nlinarith [p.2.1, p.2.2, r.2.1, r.2.2])
     subst hp1 hr1; simp
+
 theorem smulUnit_convComb (r p : Set.Icc (0 : ℝ) 1) (a b : A) :
     smulUnit r (BarycentricAlgebra.convComb p a b) =
       BarycentricAlgebra.convComb p (smulUnit r a) (smulUnit r b) := by
@@ -232,17 +240,23 @@ instance instFunLike : FunLike (PointedBarycentricHom A B) A B where
   coe_injective f g h := by
     cases f with | mk f _ => cases g with | mk g _ =>
     cases f; cases g; simp only [mk.injEq, BarycentricHom.mk.injEq]; exact h
+
 @[ext] theorem ext {f g : PointedBarycentricHom A B} (h : ∀ x : A, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 @[simp] theorem coe_mk (f : BarycentricHom A B) (hb : f ⊥ = ⊥) (x : A) :
     PointedBarycentricHom.mk f hb x = f x := rfl
+
 @[simp, grind =] theorem map_bot (f : PointedBarycentricHom A B) : f ⊥ = ⊥ := f.map_bot'
+
 @[simp, grind =] theorem map_op (f : PointedBarycentricHom A B) (p : Set.Ioo (0 : ℝ) 1) (x y : A) :
     f (BarycentricAlgebra.op p x y) = BarycentricAlgebra.op p (f x) (f y) :=
   f.toBarycentricHom.map_op p x y
+
 @[simp, grind =] theorem map_convComb (f : PointedBarycentricHom A B) (r : Set.Icc (0 : ℝ) 1)
     (x y : A) : f (BarycentricAlgebra.convComb r x y) = BarycentricAlgebra.convComb r (f x) (f y) :=
   f.toBarycentricHom.map_convComb r x y
+
 @[simp, grind =] theorem map_smulUnit (f : PointedBarycentricHom A B) (r : Set.Icc (0 : ℝ) 1)
     (x : A) :
     f (PointedBarycentricAlgebra.smulUnit r x) = PointedBarycentricAlgebra.smulUnit r (f x) := by
@@ -253,22 +267,29 @@ variable (A)
 /-- Identity morphism of a pointed barycentric algebra `A`. -/
 def id : PointedBarycentricHom A A where
   toFun a := a; map_op' _ _ _ := rfl; map_bot' := rfl
+
 theorem id_def : (id A : A → A) = _root_.id := by rfl
 end
 @[simp, grind =] theorem id_apply (a : A) : id A a = a := by rfl
+
 /-- Composition of pointed barycentric homomorphisms. -/
 def comp (g : PointedBarycentricHom B C) (f : PointedBarycentricHom A B) :
     PointedBarycentricHom A C where
   toFun x := g (f x); map_op' p x y := by rw [f.map_op, g.map_op]
   map_bot' := by rw [f.map_bot, g.map_bot]
+
 theorem comp_def (g : PointedBarycentricHom B C) (f : PointedBarycentricHom A B) :
     (g.comp f : A → C) = g ∘ f := by rfl
+
 @[simp, grind =] theorem comp_apply (g : PointedBarycentricHom B C) (f : PointedBarycentricHom A B)
     (x : A) : (g.comp f) x = g (f x) := by rfl
+
 @[simp, grind =] theorem comp_id (f : PointedBarycentricHom A B) : f.comp (id A) = f :=
   ext fun _ ↦ rfl
+
 @[simp, grind =] theorem id_comp (f : PointedBarycentricHom A B) : (id B).comp f = f :=
   ext fun _ ↦ rfl
+
 theorem comp_assoc (h : PointedBarycentricHom C D) (g : PointedBarycentricHom B C)
     (f : PointedBarycentricHom A B) : (h.comp g).comp f = h.comp (g.comp f) := ext fun _ ↦ rfl
 end PointedBarycentricHom
@@ -289,18 +310,25 @@ variable {A B C : Type*} [PointedBarycentricAlgebra A] [PointedBarycentricAlgebr
 instance instEquivLike : EquivLike (PointedBarycentricEquiv A B) A B where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact Equiv.coe_fn_injective h₁
+
 @[ext] theorem ext {e₁ e₂ : PointedBarycentricEquiv A B} (h : ∀ x : A, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp] theorem coe_toEquiv (e : PointedBarycentricEquiv A B) (x : A) : e.toEquiv x = e x := rfl
+
 @[simp] theorem coe_toPointedBarycentricHom (e : PointedBarycentricEquiv A B) (x : A) :
     e.toPointedBarycentricHom x = e x := rfl
+
 @[simp, grind =] theorem map_bot (e : PointedBarycentricEquiv A B) : e ⊥ = ⊥ := e.map_bot'
+
 @[simp, grind =] theorem map_op (e : PointedBarycentricEquiv A B) (p : Set.Ioo (0 : ℝ) 1)
     (x y : A) : e (BarycentricAlgebra.op p x y) = BarycentricAlgebra.op p (e x) (e y) :=
   e.map_op' p x y
+
 @[simp, grind =] theorem map_convComb (e : PointedBarycentricEquiv A B) (r : Set.Icc (0 : ℝ) 1)
     (x y : A) : e (BarycentricAlgebra.convComb r x y) = BarycentricAlgebra.convComb r (e x) (e y) :=
   e.toPointedBarycentricHom.map_convComb r x y
+
 @[simp, grind =] theorem map_smulUnit (e : PointedBarycentricEquiv A B) (r : Set.Icc (0 : ℝ) 1)
     (x : A) :
     e (PointedBarycentricAlgebra.smulUnit r x) = PointedBarycentricAlgebra.smulUnit r (e x) :=
@@ -310,9 +338,11 @@ variable (A)
 /-- Reflexivity of pointed barycentric equivalence. -/
 def refl : PointedBarycentricEquiv A A where
   toEquiv := Equiv.refl A; map_op' _ _ _ := rfl; map_bot' := rfl
+
 theorem refl_def : (refl A).toEquiv = Equiv.refl A := by rfl
 end
 @[simp, grind =] theorem refl_apply (a : A) : refl A a = a := by rfl
+
 /-- Inverse of a pointed barycentric equivalence. -/
 @[expose] def symm (e : PointedBarycentricEquiv A B) : PointedBarycentricEquiv B A where
   toEquiv := e.toEquiv.symm
@@ -323,15 +353,21 @@ end
     exact (e.right_inv _).trans (congrArg₂ _ (e.right_inv x).symm (e.right_inv y).symm)
   map_bot' := e.toEquiv.injective <| by
     change e (e.toEquiv.symm ⊥) = e ⊥; rw [e.map_bot]; exact e.right_inv ⊥
+
 theorem symm_def (e : PointedBarycentricEquiv A B) : e.symm.toEquiv = e.toEquiv.symm := by rfl
+
 @[simp] theorem coe_toEquiv_symm (e : PointedBarycentricEquiv A B) (b : B) :
     e.toEquiv.symm b = e.symm b := rfl
+
 theorem symm_apply (e : PointedBarycentricEquiv A B) (b : B) :
     e.symm b = e.toEquiv.symm b := rfl
+
 @[simp, grind =] theorem symm_apply_apply (e : PointedBarycentricEquiv A B) (a : A) :
     e.symm (e a) = a := e.left_inv a
+
 @[simp, grind =] theorem apply_symm_apply (e : PointedBarycentricEquiv A B) (b : B) :
     e (e.symm b) = b := e.right_inv b
+
 /-- Composition of pointed barycentric equivalences. -/
 def trans (e₁ : PointedBarycentricEquiv A B) (e₂ : PointedBarycentricEquiv B C) :
     PointedBarycentricEquiv A C where
@@ -341,8 +377,10 @@ def trans (e₁ : PointedBarycentricEquiv A B) (e₂ : PointedBarycentricEquiv B
       BarycentricAlgebra.op p (e₂ (e₁ x)) (e₂ (e₁ y))
     rw [e₁.map_op, e₂.map_op]
   map_bot' := by change e₂ (e₁ ⊥) = ⊥; rw [e₁.map_bot, e₂.map_bot]
+
 theorem trans_def (e₁ : PointedBarycentricEquiv A B) (e₂ : PointedBarycentricEquiv B C) :
     (e₁.trans e₂).toEquiv = e₁.toEquiv.trans e₂.toEquiv := by rfl
+
 @[simp, grind =] theorem trans_apply (e₁ : PointedBarycentricEquiv A B)
     (e₂ : PointedBarycentricEquiv B C) (a : A) : (e₁.trans e₂) a = e₂ (e₁ a) := by rfl
 end PointedBarycentricEquiv
@@ -369,12 +407,15 @@ variable {K : Type*} [Kegelspitze K]
 theorem smulUnit_mono_left {r₁ r₂ : Set.Icc (0 : ℝ) 1} (hr : r₁ ≤ r₂) (a : K) :
     PointedBarycentricAlgebra.smulUnit r₁ a ≤ PointedBarycentricAlgebra.smulUnit r₂ a :=
   Kegelspitze.scottContinuous_smulUnit.monotone (show (r₁, a) ≤ (r₂, a) from ⟨hr, le_rfl⟩)
+
 theorem smulUnit_mono_right (r : Set.Icc (0 : ℝ) 1) {a₁ a₂ : K} (ha : a₁ ≤ a₂) :
     PointedBarycentricAlgebra.smulUnit r a₁ ≤ PointedBarycentricAlgebra.smulUnit r a₂ :=
   Kegelspitze.scottContinuous_smulUnit.monotone (show (r, a₁) ≤ (r, a₂) from ⟨le_rfl, ha⟩)
+
 theorem convComb_mono (r : Set.Icc (0 : ℝ) 1) {a₁ a₂ b₁ b₂ : K} (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂) :
     BarycentricAlgebra.convComb r a₁ b₁ ≤ BarycentricAlgebra.convComb r a₂ b₂ :=
   (Kegelspitze.scottContinuous_convComb r).monotone (show (a₁, b₁) ≤ (a₂, b₂) from ⟨ha, hb⟩)
+
 /-- In every Kegelspitze, the basepoint `⊥` is the least element. -/
 theorem bot_le (a : K) : (⊥ : K) ≤ a := by
   calc (⊥ : K) = PointedBarycentricAlgebra.smulUnit 0 a :=
@@ -402,27 +443,38 @@ instance instFunLike : FunLike (KegelspitzeHom K L) K L where
     cases f with | mk f _ => cases g with | mk g _ =>
     cases f; cases g
     simp only [mk.injEq, PointedBarycentricHom.mk.injEq, BarycentricHom.mk.injEq]; exact h
+
 @[ext] theorem ext {f g : KegelspitzeHom K L} (h : ∀ x : K, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp] theorem coe_mk (f : PointedBarycentricHom K L) (hf : ScottContinuous f) (x : K) :
     KegelspitzeHom.mk f hf x = f x := rfl
+
 theorem scottContinuous (f : KegelspitzeHom K L) : ScottContinuous f := f.scottContinuous'
+
 theorem monotone (f : KegelspitzeHom K L) : Monotone f := f.scottContinuous'.monotone
+
 @[simp, grind =] theorem map_bot (f : KegelspitzeHom K L) : f ⊥ = ⊥ :=
   f.toPointedBarycentricHom.map_bot
+
 @[simp, grind =] theorem map_op (f : KegelspitzeHom K L) (p : Set.Ioo (0 : ℝ) 1) (x y : K) :
     f (BarycentricAlgebra.op p x y) = BarycentricAlgebra.op p (f x) (f y) :=
   f.toPointedBarycentricHom.map_op p x y
+
 @[simp, grind =] theorem map_convComb (f : KegelspitzeHom K L) (r : Set.Icc (0 : ℝ) 1) (x y : K) :
     f (BarycentricAlgebra.convComb r x y) = BarycentricAlgebra.convComb r (f x) (f y) :=
   f.toPointedBarycentricHom.map_convComb r x y
+
 @[simp, grind =] theorem map_smulUnit (f : KegelspitzeHom K L) (r : Set.Icc (0 : ℝ) 1) (x : K) :
     f (PointedBarycentricAlgebra.smulUnit r x) = PointedBarycentricAlgebra.smulUnit r (f x) :=
   f.toPointedBarycentricHom.map_smulUnit r x
+
 /-- Forget the barycentric structure to view a `KegelspitzeHom` as a `ScottContinuousHom`. -/
 def toScottContinuousHom (f : KegelspitzeHom K L) : ScottContinuousHom K L where
   toFun := f; scottContinuous' := f.scottContinuous'
+
 theorem toScottContinuousHom_def (f : KegelspitzeHom K L) :
     f.toScottContinuousHom = ⟨f, f.scottContinuous'⟩ := by rfl
+
 @[simp, grind =] theorem toScottContinuousHom_apply (f : KegelspitzeHom K L) (x : K) :
     f.toScottContinuousHom x = f x := by rfl
 section
@@ -430,20 +482,27 @@ variable (K)
 /-- Identity morphism of a Kegelspitze `K`. -/
 def id : KegelspitzeHom K K where
   toFun x := x; map_op' _ _ _ := rfl; map_bot' := rfl; scottContinuous' := ScottContinuous.id
+
 theorem id_def : (id K : K → K) = _root_.id := by rfl
 end
 @[simp, grind =] theorem id_apply (x : K) : id K x = x := by rfl
+
 /-- Composition of Kegelspitze morphisms. -/
 def comp (g : KegelspitzeHom L M) (f : KegelspitzeHom K L) : KegelspitzeHom K M where
   toFun x := g (f x); map_op' p x y := by rw [f.map_op, g.map_op]
   map_bot' := by rw [f.map_bot, g.map_bot]
   scottContinuous' := f.scottContinuous'.comp g.scottContinuous'
+
 theorem comp_def (g : KegelspitzeHom L M) (f : KegelspitzeHom K L) :
     (g.comp f : K → M) = g ∘ f := by rfl
+
 @[simp, grind =] theorem comp_apply (g : KegelspitzeHom L M) (f : KegelspitzeHom K L) (x : K) :
     (g.comp f) x = g (f x) := by rfl
+
 @[simp, grind =] theorem comp_id (f : KegelspitzeHom K L) : f.comp (id K) = f := ext fun _ ↦ rfl
+
 @[simp, grind =] theorem id_comp (f : KegelspitzeHom K L) : (id L).comp f = f := ext fun _ ↦ rfl
+
 theorem comp_assoc (h : KegelspitzeHom M N) (g : KegelspitzeHom L M) (f : KegelspitzeHom K L) :
     (h.comp g).comp f = h.comp (g.comp f) := ext fun _ ↦ rfl
 end KegelspitzeHom
@@ -464,20 +523,29 @@ variable {K L M : Type*} [Kegelspitze K] [Kegelspitze L] [Kegelspitze M]
 instance instEquivLike : EquivLike (KegelspitzeEquiv K L) K L where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact Equiv.coe_fn_injective h₁
+
 @[ext] theorem ext {e₁ e₂ : KegelspitzeEquiv K L} (h : ∀ x : K, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp] theorem coe_toEquiv (e : KegelspitzeEquiv K L) (x : K) : e.toEquiv x = e x := rfl
+
 @[simp] theorem coe_toKegelspitzeHom (e : KegelspitzeEquiv K L) (x : K) :
     e.toKegelspitzeHom x = e x := rfl
+
 theorem scottContinuous (e : KegelspitzeEquiv K L) : ScottContinuous e := e.scottContinuous'
+
 theorem scottContinuous_invFun (e : KegelspitzeEquiv K L) : ScottContinuous e.invFun :=
   e.scottContinuous_invFun'
+
 @[simp, grind =] theorem map_bot (e : KegelspitzeEquiv K L) : e ⊥ = ⊥ := e.map_bot'
+
 @[simp, grind =] theorem map_op (e : KegelspitzeEquiv K L) (p : Set.Ioo (0 : ℝ) 1) (x y : K) :
     e (BarycentricAlgebra.op p x y) = BarycentricAlgebra.op p (e x) (e y) := e.map_op' p x y
+
 @[simp, grind =] theorem map_convComb (e : KegelspitzeEquiv K L) (r : Set.Icc (0 : ℝ) 1)
     (x y : K) : e (BarycentricAlgebra.convComb r x y) = BarycentricAlgebra.convComb r (e x) (e y) :=
   e.toKegelspitzeHom.map_convComb r x y
+
 @[simp, grind =] theorem map_smulUnit (e : KegelspitzeEquiv K L) (r : Set.Icc (0 : ℝ) 1) (x : K) :
     e (PointedBarycentricAlgebra.smulUnit r x) = PointedBarycentricAlgebra.smulUnit r (e x) :=
   e.toKegelspitzeHom.map_smulUnit r x
@@ -487,9 +555,11 @@ variable (K)
 def refl : KegelspitzeEquiv K K where
   toEquiv := Equiv.refl K; map_op' _ _ _ := rfl; map_bot' := rfl
   scottContinuous' := ScottContinuous.id; scottContinuous_invFun' := ScottContinuous.id
+
 theorem refl_def : (refl K).toEquiv = Equiv.refl K := by rfl
 end
 @[simp, grind =] theorem refl_apply (x : K) : refl K x = x := by rfl
+
 /-- Inverse of a Kegelspitze equivalence. -/
 @[expose] def symm (e : KegelspitzeEquiv K L) : KegelspitzeEquiv L K where
   toEquiv := e.toEquiv.symm
@@ -501,15 +571,21 @@ end
   map_bot' := e.toEquiv.injective <| by
     change e (e.toEquiv.symm ⊥) = e ⊥; rw [e.map_bot]; exact e.right_inv ⊥
   scottContinuous' := e.scottContinuous_invFun'; scottContinuous_invFun' := e.scottContinuous'
+
 theorem symm_def (e : KegelspitzeEquiv K L) : e.symm.toEquiv = e.toEquiv.symm := by rfl
+
 @[simp] theorem coe_toEquiv_symm (e : KegelspitzeEquiv K L) (y : L) :
     e.toEquiv.symm y = e.symm y := rfl
+
 theorem symm_apply (e : KegelspitzeEquiv K L) (y : L) :
     e.symm y = e.toEquiv.symm y := rfl
+
 @[simp, grind =] theorem symm_apply_apply (e : KegelspitzeEquiv K L) (x : K) :
     e.symm (e x) = x := e.left_inv x
+
 @[simp, grind =] theorem apply_symm_apply (e : KegelspitzeEquiv K L) (y : L) :
     e (e.symm y) = y := e.right_inv y
+
 /-- Composition of Kegelspitze equivalences. -/
 def trans (e₁ : KegelspitzeEquiv K L) (e₂ : KegelspitzeEquiv L M) : KegelspitzeEquiv K M where
   toEquiv := e₁.toEquiv.trans e₂.toEquiv
@@ -520,17 +596,22 @@ def trans (e₁ : KegelspitzeEquiv K L) (e₂ : KegelspitzeEquiv L M) : Kegelspi
   map_bot' := by change e₂ (e₁ ⊥) = ⊥; rw [e₁.map_bot, e₂.map_bot]
   scottContinuous' := e₁.scottContinuous'.comp e₂.scottContinuous'
   scottContinuous_invFun' := e₂.scottContinuous_invFun'.comp e₁.scottContinuous_invFun'
+
 theorem trans_def (e₁ : KegelspitzeEquiv K L) (e₂ : KegelspitzeEquiv L M) :
     (e₁.trans e₂).toEquiv = e₁.toEquiv.trans e₂.toEquiv := by rfl
+
 @[simp, grind =] theorem trans_apply (e₁ : KegelspitzeEquiv K L) (e₂ : KegelspitzeEquiv L M)
     (x : K) : (e₁.trans e₂) x = e₂ (e₁ x) := by rfl
+
 /-- Forget the barycentric structure to obtain an order isomorphism `K ≃o L`. -/
 def toOrderIso (e : KegelspitzeEquiv K L) : K ≃o L where
   toEquiv := e.toEquiv
   map_rel_iff' {a b} :=
     ⟨fun h ↦ by simpa [e.left_inv a, e.left_inv b] using e.scottContinuous_invFun'.monotone h,
      fun h ↦ e.scottContinuous'.monotone h⟩
+
 theorem toOrderIso_def (e : KegelspitzeEquiv K L) : e.toOrderIso.toEquiv = e.toEquiv := by rfl
+
 @[simp, grind =] theorem toOrderIso_apply (e : KegelspitzeEquiv K L) (x : K) :
     e.toOrderIso x = e x := by rfl
 end KegelspitzeEquiv
@@ -753,14 +834,17 @@ instance instKegelspitzeScottContinuousHom {D K : Type*} [Preorder D] [Kegelspit
 
 theorem scottContinuousHom_le_iff {D K : Type*} [Preorder D] [Kegelspitze K]
     {f g : ScottContinuousHom D K} : f ≤ g ↔ ∀ x : D, f x ≤ g x := by rfl
+
 @[simp, grind =] theorem scottContinuousHom_bot_apply {D K : Type*} [Preorder D] [Kegelspitze K]
     (x : D) : (⊥ : ScottContinuousHom D K) x = ⊥ := rfl
+
 @[simp, grind =]
 theorem scottContinuousHom_convComb_apply {D K : Type*} [Preorder D] [Kegelspitze K]
     (r : Set.Icc (0 : ℝ) 1) (f g : ScottContinuousHom D K) (x : D) :
     BarycentricAlgebra.convComb r f g x = BarycentricAlgebra.convComb r (f x) (g x) := by
   classical
   rw [BarycentricAlgebra.convComb_def, BarycentricAlgebra.convComb_def]; split_ifs <;> rfl
+
 @[simp, grind =]
 theorem scottContinuousHom_smulUnit_apply {D K : Type*} [Preorder D] [Kegelspitze K]
     (r : Set.Icc (0 : ℝ) 1) (f : ScottContinuousHom D K) (x : D) :
@@ -783,38 +867,52 @@ attribute [instance] KegelspitzeCat.str
 
 namespace KegelspitzeCat
 instance instCoeSort : CoeSort KegelspitzeCat.{u} (Type u) := ⟨KegelspitzeCat.carrier⟩
+
 @[simp] theorem coe_of (K : Type u) [Kegelspitze K] :
     ((of K : KegelspitzeCat.{u}) : Type u) = K := rfl
+
 instance instInhabited : Inhabited KegelspitzeCat.{u} := ⟨of (PEmpty.{u + 1} → Set.Icc (0 : ℝ) 1)⟩
+
 /-- Morphisms in `Order.KegelspitzeCat` are `KegelspitzeHom`s. -/
 @[ext] structure Hom (K L : KegelspitzeCat.{u}) where
   /-- The underlying `KegelspitzeHom`. -/
   hom' : KegelspitzeHom K L
+
 instance instCategory : Category KegelspitzeCat.{u} where
   Hom K L := Hom K L; id _ := ⟨KegelspitzeHom.id _⟩
   comp f g := ⟨KegelspitzeHom.comp g.hom' f.hom'⟩
+
 instance instConcreteCategory : ConcreteCategory KegelspitzeCat.{u} (KegelspitzeHom · ·) where
   hom := Hom.hom'; ofHom := Hom.mk
+
 /-- Recover the underlying `KegelspitzeHom` of a morphism in `Order.KegelspitzeCat`. -/
 abbrev Hom.hom {K L : KegelspitzeCat.{u}} (f : K ⟶ L) : KegelspitzeHom K L :=
   ConcreteCategory.hom (C := KegelspitzeCat.{u}) f
+
 /-- Bundle a `KegelspitzeHom` as a morphism in `Order.KegelspitzeCat`. -/
 abbrev ofHom {K L : Type u} [Kegelspitze K] [Kegelspitze L] (f : KegelspitzeHom K L) :
     of K ⟶ of L := ConcreteCategory.ofHom (C := KegelspitzeCat.{u}) f
+
 @[ext] theorem hom_ext {K L : KegelspitzeCat.{u}} {f g : K ⟶ L} (h : ∀ x : K, f x = g x) :
     f = g := ConcreteCategory.hom_ext _ _ h
+
 @[simp] theorem hom_id (K : KegelspitzeCat.{u}) : (𝟙 K : K ⟶ K).hom = KegelspitzeHom.id K := rfl
+
 @[simp] theorem hom_comp {K L M : KegelspitzeCat.{u}} (f : K ⟶ L) (g : L ⟶ M) :
     (f ≫ g).hom = KegelspitzeHom.comp g.hom f.hom := rfl
+
 @[simp] theorem ofHom_apply {K L : Type u} [Kegelspitze K] [Kegelspitze L]
     (f : KegelspitzeHom K L) (x : K) : (ofHom f) x = f x := rfl
+
 /-- Construct an isomorphism in `Order.KegelspitzeCat` from a `KegelspitzeEquiv`. -/
 def isoMk {K L : KegelspitzeCat.{u}} (e : KegelspitzeEquiv K L) : K ≅ L where
   hom := ofHom e.toKegelspitzeHom; inv := ofHom e.symm.toKegelspitzeHom
   hom_inv_id := hom_ext fun x ↦ e.symm_apply_apply x
   inv_hom_id := hom_ext fun y ↦ e.apply_symm_apply y
+
 @[simp] theorem isoMk_hom {K L : KegelspitzeCat.{u}} (e : KegelspitzeEquiv K L) :
     (isoMk e).hom = ofHom e.toKegelspitzeHom := by rfl
+
 @[simp] theorem isoMk_inv {K L : KegelspitzeCat.{u}} (e : KegelspitzeEquiv K L) :
     (isoMk e).inv = ofHom e.symm.toKegelspitzeHom := by rfl
 end KegelspitzeCat
@@ -831,8 +929,10 @@ attribute [instance] ContinuousKegelspitzeCat.str
 namespace ContinuousKegelspitzeCat
 instance instCoeSort : CoeSort ContinuousKegelspitzeCat.{u} (Type u) :=
   ⟨ContinuousKegelspitzeCat.carrier⟩
+
 @[simp] theorem coe_of (K : Type u) [ContinuousKegelspitze K] :
     ((of K : ContinuousKegelspitzeCat.{u}) : Type u) = K := rfl
+
 instance instInhabited : Inhabited ContinuousKegelspitzeCat.{u} :=
   ⟨@of (PEmpty.{u + 1} → Set.Icc (0 : ℝ) 1)
     { toKegelspitze := inferInstance
@@ -843,38 +943,50 @@ instance instInhabited : Inhabited ContinuousKegelspitzeCat.{u} :=
         fun x ↦ False.elim (PEmpty.elim x), fun x ↦ False.elim (PEmpty.elim x)⟩
       isLUB_wayBelow := fun _ ↦ ⟨fun _ _ x ↦ False.elim (PEmpty.elim x),
         fun _ _ x ↦ False.elim (PEmpty.elim x)⟩ }⟩
+
 /-- Morphisms in `Order.ContinuousKegelspitzeCat` are `KegelspitzeHom`s. -/
 @[ext] structure Hom (K L : ContinuousKegelspitzeCat.{u}) where
   /-- The underlying `KegelspitzeHom`. -/
   hom' : KegelspitzeHom K L
+
 instance instCategory : Category ContinuousKegelspitzeCat.{u} where
   Hom K L := Hom K L; id _ := ⟨KegelspitzeHom.id _⟩
   comp f g := ⟨KegelspitzeHom.comp g.hom' f.hom'⟩
+
 instance instConcreteCategory :
     ConcreteCategory ContinuousKegelspitzeCat.{u} (KegelspitzeHom · ·) where
   hom := Hom.hom'; ofHom := Hom.mk
+
 /-- Recover the underlying `KegelspitzeHom` of a morphism in `Order.ContinuousKegelspitzeCat`. -/
 abbrev Hom.hom {K L : ContinuousKegelspitzeCat.{u}} (f : K ⟶ L) : KegelspitzeHom K L :=
   ConcreteCategory.hom (C := ContinuousKegelspitzeCat.{u}) f
+
 /-- Bundle a `KegelspitzeHom` as a morphism in `Order.ContinuousKegelspitzeCat`. -/
 abbrev ofHom {K L : Type u} [ContinuousKegelspitze K] [ContinuousKegelspitze L]
     (f : KegelspitzeHom K L) : of K ⟶ of L :=
   ConcreteCategory.ofHom (C := ContinuousKegelspitzeCat.{u}) f
+
 @[ext] theorem hom_ext {K L : ContinuousKegelspitzeCat.{u}} {f g : K ⟶ L} (h : ∀ x : K, f x = g x) :
     f = g := ConcreteCategory.hom_ext _ _ h
+
 @[simp] theorem hom_id (K : ContinuousKegelspitzeCat.{u}) :
     (𝟙 K : K ⟶ K).hom = KegelspitzeHom.id K := rfl
+
 @[simp] theorem hom_comp {K L M : ContinuousKegelspitzeCat.{u}} (f : K ⟶ L) (g : L ⟶ M) :
     (f ≫ g).hom = KegelspitzeHom.comp g.hom f.hom := rfl
+
 @[simp] theorem ofHom_apply {K L : Type u} [ContinuousKegelspitze K] [ContinuousKegelspitze L]
     (f : KegelspitzeHom K L) (x : K) : (ofHom f) x = f x := rfl
+
 /-- Construct an isomorphism in `Order.ContinuousKegelspitzeCat` from a `KegelspitzeEquiv`. -/
 def isoMk {K L : ContinuousKegelspitzeCat.{u}} (e : KegelspitzeEquiv K L) : K ≅ L where
   hom := ofHom e.toKegelspitzeHom; inv := ofHom e.symm.toKegelspitzeHom
   hom_inv_id := hom_ext fun x ↦ e.symm_apply_apply x
   inv_hom_id := hom_ext fun y ↦ e.apply_symm_apply y
+
 @[simp] theorem isoMk_hom {K L : ContinuousKegelspitzeCat.{u}} (e : KegelspitzeEquiv K L) :
     (isoMk e).hom = ofHom e.toKegelspitzeHom := by rfl
+
 @[simp] theorem isoMk_inv {K L : ContinuousKegelspitzeCat.{u}} (e : KegelspitzeEquiv K L) :
     (isoMk e).inv = ofHom e.symm.toKegelspitzeHom := by rfl
 end ContinuousKegelspitzeCat

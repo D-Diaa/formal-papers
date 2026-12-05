@@ -398,22 +398,27 @@ variable {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))}
 /-- Openness of `U`. -/
 theorem IsStrictlyHyperbolicMatrixOn.isOpen
     (h : IsStrictlyHyperbolicMatrixOn U A lam l r) : IsOpen U := h.1
+
 /-- Smoothness of each matrix entry `A · i j` on `U`. -/
 theorem IsStrictlyHyperbolicMatrixOn.contDiffOn_matrix
     (h : IsStrictlyHyperbolicMatrixOn U A lam l r) (i j : Fin n) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun u ↦ A u i j) U := h.2.1 i j
+
 /-- Smoothness of each eigenvalue field `lam i` on `U`. -/
 theorem IsStrictlyHyperbolicMatrixOn.contDiffOn_eigval
     (h : IsStrictlyHyperbolicMatrixOn U A lam l r) (i : Fin n) :
     ContDiffOn ℝ (⊤ : ℕ∞) (lam i) U := h.2.2.1 i
+
 /-- Smoothness of each left eigenvector field `l i` on `U`. -/
 theorem IsStrictlyHyperbolicMatrixOn.contDiffOn_leftEigvec
     (h : IsStrictlyHyperbolicMatrixOn U A lam l r) (i : Fin n) :
     ContDiffOn ℝ (⊤ : ℕ∞) (l i) U := h.2.2.2.1 i
+
 /-- Smoothness of each right eigenvector field `r i` on `U`. -/
 theorem IsStrictlyHyperbolicMatrixOn.contDiffOn_rightEigvec
     (h : IsStrictlyHyperbolicMatrixOn U A lam l r) (i : Fin n) :
     ContDiffOn ℝ (⊤ : ℕ∞) (r i) U := h.2.2.2.2.1 i
+
 /-- Pointwise strict hyperbolicity at every state `u ∈ U`. -/
 theorem IsStrictlyHyperbolicMatrixOn.at_mem
     (h : IsStrictlyHyperbolicMatrixOn U A lam l r) {u : EuclideanSpace ℝ (Fin n)} (hu : u ∈ U) :
@@ -471,29 +476,36 @@ variable {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))}
 /-- Openness of `U`. -/
 theorem IsPositiveViscosityMatrixOn.isOpen
     (h : IsPositiveViscosityMatrixOn U B mu r c₁) : IsOpen U := h.1
+
 /-- Positivity of the lower bound `c₁`. -/
 theorem IsPositiveViscosityMatrixOn.lowerBound_pos
     (h : IsPositiveViscosityMatrixOn U B mu r c₁) : 0 < c₁ := h.2.1
+
 /-- Smoothness of each matrix entry `B · i j` on `U`. -/
 theorem IsPositiveViscosityMatrixOn.contDiffOn_matrix
     (h : IsPositiveViscosityMatrixOn U B mu r c₁) (i j : Fin n) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun u ↦ B u i j) U := h.2.2.1 i j
+
 /-- Smoothness of each viscosity eigenvalue field `mu i` on `U`. -/
 theorem IsPositiveViscosityMatrixOn.contDiffOn_eigval
     (h : IsPositiveViscosityMatrixOn U B mu r c₁) (i : Fin n) :
     ContDiffOn ℝ (⊤ : ℕ∞) (mu i) U := h.2.2.2.1 i
+
 /-- Smoothness of each eigenvector field `r i` on `U`. -/
 theorem IsPositiveViscosityMatrixOn.contDiffOn_rightEigvec
     (h : IsPositiveViscosityMatrixOn U B mu r c₁) (i : Fin n) :
     ContDiffOn ℝ (⊤ : ℕ∞) (r i) U := h.2.2.2.2.1 i
+
 /-- Uniform lower bound $c_1 \le \mu_i(u)$ on `U`. -/
 theorem IsPositiveViscosityMatrixOn.le_eigval
     (h : IsPositiveViscosityMatrixOn U B mu r c₁) {u : EuclideanSpace ℝ (Fin n)}
     (hu : u ∈ U) (i : Fin n) : c₁ ≤ mu i u := h.2.2.2.2.2.1 u hu i
+
 /-- Unit norm of each eigenvector field on `U`. -/
 theorem IsPositiveViscosityMatrixOn.norm_rightEigvec
     (h : IsPositiveViscosityMatrixOn U B mu r c₁) {u : EuclideanSpace ℝ (Fin n)}
     (hu : u ∈ U) (i : Fin n) : ‖r i u‖ = 1 := h.2.2.2.2.2.2.1 u hu i
+
 /-- Eigenvalue identity $B(u) r_i(u) = \mu_i(u) r_i(u)$ on `U`. -/
 theorem IsPositiveViscosityMatrixOn.rightEigvec_eq
     (h : IsPositiveViscosityMatrixOn U B mu r c₁) {u : EuclideanSpace ℝ (Fin n)}
@@ -537,10 +549,12 @@ variable {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))}
 theorem IsCommutingHyperbolicViscousOn.strictlyHyperbolic
     (h : IsCommutingHyperbolicViscousOn U A B lam mu l r c₁) :
     IsStrictlyHyperbolicMatrixOn U A lam l r := h.1
+
 /-- Positive viscosity component of a commuting hyperbolic–viscous system. -/
 theorem IsCommutingHyperbolicViscousOn.positiveViscosity
     (h : IsCommutingHyperbolicViscousOn U A B lam mu l r c₁) :
     IsPositiveViscosityMatrixOn U B mu r c₁ := h.2.1
+
 /-- Pointwise commutativity $A(u) B(u) = B(u) A(u)$ on `U`. -/
 theorem IsCommutingHyperbolicViscousOn.commute
     (h : IsCommutingHyperbolicViscousOn U A B lam mu l r c₁)
@@ -661,17 +675,21 @@ variable {n : ℕ} {A B : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) 
 /-- Positivity of viscosity `ε`. -/
 theorem IsNonlinearViscousSolOn.eps_pos (h : IsNonlinearViscousSolOn A B ε uBar u) :
     0 < ε := h.1
+
 /-- $C^2$ regularity on $(0, \infty) \times \mathbb{R}$. -/
 theorem IsNonlinearViscousSolOn.contDiffOn (h : IsNonlinearViscousSolOn A B ε uBar u) :
     ContDiffOn ℝ 2 (Function.uncurry u) (Set.Ioi (0 : ℝ) ×ˢ Set.univ) := h.2.1
+
 /-- Initial condition at $t = 0$. -/
 theorem IsNonlinearViscousSolOn.init_eq (h : IsNonlinearViscousSolOn A B ε uBar u) (x : ℝ) :
     u 0 x = uBar x := h.2.2.1 x
+
 /-- Local $L^1$ convergence to the initial datum as $t \to 0^+$. -/
 theorem IsNonlinearViscousSolOn.tendsto_eLpNorm_restrict
     (h : IsNonlinearViscousSolOn A B ε uBar u) {K : Set ℝ} (hK : IsCompact K) :
     Tendsto (fun t ↦ eLpNorm (fun x ↦ u t x - uBar x) 1 (volume.restrict K))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := h.2.2.2.1 K hK
+
 /-- Pointwise PDE identity on $(0, \infty) \times \mathbb{R}$. -/
 theorem IsNonlinearViscousSolOn.pde_eq (h : IsNonlinearViscousSolOn A B ε uBar u)
     {t : ℝ} (ht : 0 < t) (x : ℝ) :

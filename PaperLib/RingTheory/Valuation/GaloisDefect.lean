@@ -413,11 +413,14 @@ variable (A : ValuationSubring K) (B : ValuationSubring L) [A.valuation.HasExten
 /-- Unique-extension defect quotient `[L : K] / (e * f)`. -/
 noncomputable def uniqueExtensionDefect : ℕ :=
   Module.finrank K L / (A.ramificationIndex B * A.residueDegree B)
+
 theorem uniqueExtensionDefect_def : A.uniqueExtensionDefect B =
     Module.finrank K L / (A.ramificationIndex B * A.residueDegree B) := by rfl
+
 /-- Defect quotient `[L : K] / (g * e * f)` for finite normal extensions. -/
 noncomputable def defect : ℕ :=
   Module.finrank K L / (A.extensionCount L * A.ramificationIndex B * A.residueDegree B)
+
 theorem defect_def : A.defect B =
     Module.finrank K L / (A.extensionCount L * A.ramificationIndex B * A.residueDegree B) := by rfl
 end DefectDefs

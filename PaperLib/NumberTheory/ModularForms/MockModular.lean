@@ -183,17 +183,24 @@ private lemma differentiableAt_ySlice {f : ℍ → ℂ} (hf : IsC1OnUpperHalfPla
 
 @[simp] theorem dbarUpperHalfPlane_const (c : ℂ) (τ : ℍ) :
     dbarUpperHalfPlane (fun _ ↦ c) τ = 0 := by simp [dbarUpperHalfPlane_def]
+
 @[simp] theorem dbarUpperHalfPlane_zero (τ : ℍ) : dbarUpperHalfPlane 0 τ = 0 :=
   dbarUpperHalfPlane_const 0 τ
+
 @[simp] theorem dUpperHalfPlane_const (c : ℂ) (τ : ℍ) :
     dUpperHalfPlane (fun _ ↦ c) τ = 0 := by simp [dUpperHalfPlane_def]
+
 @[simp] theorem dUpperHalfPlane_zero (τ : ℍ) : dUpperHalfPlane 0 τ = 0 :=
   dUpperHalfPlane_const 0 τ
+
 @[simp] theorem xiOperator_const (k : ℤ) (c : ℂ) (τ : ℍ) :
     xiOperator k (fun _ ↦ c) τ = 0 := by simp [xiOperator_def]
+
 @[simp] theorem xiOperator_zero (k : ℤ) (τ : ℍ) : xiOperator k 0 τ = 0 := xiOperator_const k 0 τ
+
 @[simp] theorem weightLaplacian_const (k : ℤ) (c : ℂ) (τ : ℍ) :
     weightLaplacian k (fun _ ↦ c) τ = 0 := by simp [weightLaplacian_def]
+
 @[simp] theorem weightLaplacian_zero (k : ℤ) (τ : ℍ) : weightLaplacian k 0 τ = 0 :=
   weightLaplacian_const k 0 τ
 

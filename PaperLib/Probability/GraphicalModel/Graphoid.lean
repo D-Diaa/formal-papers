@@ -41,32 +41,40 @@ def IsSemiGraphoid (I : Set V → Set V → Set V → Prop) : Prop :=
   (∀ A C, I A ∅ C) ∧ (∀ ⦃A B C⦄, I A B C → I B A C) ∧ (∀ ⦃A B D C⦄, I A (B ∪ D) C → I A B C) ∧
     (∀ ⦃A B D C⦄, I A (B ∪ D) C → I A B (C ∪ D)) ∧
     (∀ ⦃A B D C⦄, I A B C → I A D (B ∪ C) → I A (B ∪ D) C)
+
 /-- Definitional equality for `IsSemiGraphoid`. -/
 lemma isSemiGraphoid_def (I : Set V → Set V → Set V → Prop) : IsSemiGraphoid I =
     ((∀ A C, I A ∅ C) ∧ (∀ ⦃A B C⦄, I A B C → I B A C) ∧ (∀ ⦃A B D C⦄, I A (B ∪ D) C → I A B C) ∧
       (∀ ⦃A B D C⦄, I A (B ∪ D) C → I A B (C ∪ D)) ∧
       (∀ ⦃A B D C⦄, I A B C → I A D (B ∪ C) → I A (B ∪ D) C)) := rfl
+
 /-- Characterization of `IsSemiGraphoid I` by the five semi-graphoid axioms. -/
 @[simp, grind =] lemma isSemiGraphoid_iff {I : Set V → Set V → Set V → Prop} : IsSemiGraphoid I ↔
     (∀ A C, I A ∅ C) ∧ (∀ ⦃A B C⦄, I A B C → I B A C) ∧ (∀ ⦃A B D C⦄, I A (B ∪ D) C → I A B C) ∧
       (∀ ⦃A B D C⦄, I A (B ∪ D) C → I A B (C ∪ D)) ∧
       (∀ ⦃A B D C⦄, I A B C → I A D (B ∪ C) → I A (B ∪ D) C) := Iff.rfl
+
 /-- A semi-graphoid on $V$ satisfying intersection for disjoint $B, D \subseteq V$. -/
 def IsGraphoid (I : Set V → Set V → Set V → Prop) : Prop := IsSemiGraphoid I ∧
   ∀ ⦃A B D C⦄, Disjoint B D → I A B (C ∪ D) → I A D (C ∪ B) → I A (B ∪ D) C
+
 /-- Definitional equality for `IsGraphoid`. -/
 lemma isGraphoid_def (I : Set V → Set V → Set V → Prop) : IsGraphoid I = (IsSemiGraphoid I ∧
     ∀ ⦃A B D C⦄, Disjoint B D → I A B (C ∪ D) → I A D (C ∪ B) → I A (B ∪ D) C) := rfl
+
 /-- Characterization of `IsGraphoid I` as a semi-graphoid satisfying intersection. -/
 @[simp, grind =] lemma isGraphoid_iff {I : Set V → Set V → Set V → Prop} :
     IsGraphoid I ↔ IsSemiGraphoid I ∧
       ∀ ⦃A B D C⦄, Disjoint B D → I A B (C ∪ D) → I A D (C ∪ B) → I A (B ∪ D) C := Iff.rfl
+
 /-- A graphoid satisfying $I(A, B, C) \land I(A, D, C) \Rightarrow I(A, B \cup D, C)$. -/
 def IsCompositionalGraphoid (I : Set V → Set V → Set V → Prop) : Prop :=
   IsGraphoid I ∧ ∀ ⦃A B D C⦄, I A B C → I A D C → I A (B ∪ D) C
+
 /-- Definitional equality for `IsCompositionalGraphoid`. -/
 lemma isCompositionalGraphoid_def (I : Set V → Set V → Set V → Prop) : IsCompositionalGraphoid I =
     (IsGraphoid I ∧ ∀ ⦃A B D C⦄, I A B C → I A D C → I A (B ∪ D) C) := rfl
+
 /-- Characterization of `IsCompositionalGraphoid I` as a graphoid satisfying composition. -/
 @[simp, grind =] lemma isCompositionalGraphoid_iff {I : Set V → Set V → Set V → Prop} :
     IsCompositionalGraphoid I ↔
@@ -75,63 +83,82 @@ section SemiGraphoidAPI
 variable {I J : Set V → Set V → Set V → Prop}
 /-- Right triviality $I(A, \emptyset, C)$ in a semi-graphoid. -/
 lemma IsSemiGraphoid.trivial_right (hI : IsSemiGraphoid I) (A C : Set V) : I A ∅ C := hI.1 A C
+
 /-- Symmetry $I(A, B, C) \Rightarrow I(B, A, C)$ in a semi-graphoid. -/
 lemma IsSemiGraphoid.symm (hI : IsSemiGraphoid I) {A B C} (h : I A B C) : I B A C := hI.2.1 h
+
 /-- Left triviality $I(\emptyset, B, C)$ in a semi-graphoid. -/
 lemma IsSemiGraphoid.trivial_left (hI : IsSemiGraphoid I) (B C) : I ∅ B C := hI.symm (hI.1 B C)
+
 /-- Right decomposition $I(A, B \cup D, C) \Rightarrow I(A, B, C)$ in a semi-graphoid. -/
 lemma IsSemiGraphoid.decomp (hI : IsSemiGraphoid I) {A B D C} (h : I A (B ∪ D) C) : I A B C :=
   hI.2.2.1 h
+
 /-- Left decomposition $I(A \cup D, B, C) \Rightarrow I(A, B, C)$ in a semi-graphoid. -/
 lemma IsSemiGraphoid.decomp_left (hI : IsSemiGraphoid I) {A D B C} (h : I (A ∪ D) B C) : I A B C :=
   hI.symm (hI.decomp (hI.symm h))
+
 /-- Right subset monotonicity in a semi-graphoid. -/
 lemma IsSemiGraphoid.mono_right (hI : IsSemiGraphoid I) {A B B' C} (hB : B' ⊆ B) (h : I A B C) :
     I A B' C := hI.decomp ((Set.union_eq_self_of_subset_left hB).symm ▸ h)
+
 /-- Left subset monotonicity in a semi-graphoid. -/
 lemma IsSemiGraphoid.mono_left (hI : IsSemiGraphoid I) {A A' B C} (hA : A' ⊆ A) (h : I A B C) :
     I A' B C := hI.symm (hI.mono_right hA (hI.symm h))
+
 /-- Two-sided monotonicity in a semi-graphoid. -/
 lemma IsSemiGraphoid.mono (hI : IsSemiGraphoid I) {A A' B B' C} (hA : A' ⊆ A) (hB : B' ⊆ B)
     (h : I A B C) : I A' B' C := hI.mono_left hA (hI.mono_right hB h)
+
 /-- Weak union $I(A, B \cup D, C) \Rightarrow I(A, B, C \cup D)$ in a semi-graphoid. -/
 lemma IsSemiGraphoid.weak_union (hI : IsSemiGraphoid I) {A B D C} (h : I A (B ∪ D) C) :
     I A B (C ∪ D) := hI.2.2.2.1 h
+
 /-- Simultaneous two-sided weak union in a semi-graphoid. -/
 lemma IsSemiGraphoid.weak_union_both (hI : IsSemiGraphoid I) {A A' B B' C}
     (h : I (A ∪ A') (B ∪ B') C) : I A B (C ∪ A' ∪ B') :=
   hI.symm (Set.union_right_comm C B' A' ▸ hI.weak_union (hI.symm (hI.weak_union h)))
+
 /-- Contraction $I(A, B, C) \land I(A, D, B \cup C) \Rightarrow I(A, B \cup D, C)$. -/
 lemma IsSemiGraphoid.contraction (hI : IsSemiGraphoid I) {A B D C} (h₁ : I A B C)
     (h₂ : I A D (B ∪ C)) : I A (B ∪ D) C := hI.2.2.2.2 h₁ h₂
+
 /-- Contraction with commuted conditioning union $C \cup B$. -/
 lemma IsSemiGraphoid.contraction' (hI : IsSemiGraphoid I) {A B D C} (h₁ : I A B C)
     (h₂ : I A D (C ∪ B)) : I A (B ∪ D) C := hI.contraction h₁ (Set.union_comm C B ▸ h₂)
+
 /-- Every graphoid is a semi-graphoid. -/
 lemma IsGraphoid.isSemiGraphoid (hI : IsGraphoid I) : IsSemiGraphoid I := hI.1
+
 /-- Intersection axiom $I(A, B, C \cup D) \land I(A, D, C \cup B) \Rightarrow I(A, B \cup D, C)$
 for disjoint $B$ and $D$ in a graphoid. -/
 lemma IsGraphoid.intersection (hI : IsGraphoid I) {A B D C} (hBD : Disjoint B D)
     (h₁ : I A B (C ∪ D)) (h₂ : I A D (C ∪ B)) : I A (B ∪ D) C := hI.2 hBD h₁ h₂
+
 /-- Every compositional graphoid is a graphoid. -/
 lemma IsCompositionalGraphoid.isGraphoid (hI : IsCompositionalGraphoid I) : IsGraphoid I := hI.1
+
 /-- Every compositional graphoid is a semi-graphoid. -/
 lemma IsCompositionalGraphoid.isSemiGraphoid (hI : IsCompositionalGraphoid I) : IsSemiGraphoid I :=
   hI.1.1
+
 /-- Composition axiom $I(A, B, C) \land I(A, D, C) \Rightarrow I(A, B \cup D, C)$ in a
 compositional graphoid. -/
 lemma IsCompositionalGraphoid.composition (hI : IsCompositionalGraphoid I) {A B D C} (h₁ : I A B C)
     (h₂ : I A D C) : I A (B ∪ D) C := hI.2 h₁ h₂
+
 /-- Pointwise conjunction of two semi-graphoids is a semi-graphoid. -/
 lemma IsSemiGraphoid.and (hI : IsSemiGraphoid I) (hJ : IsSemiGraphoid J) :
     IsSemiGraphoid (fun A B C ↦ I A B C ∧ J A B C) := ⟨fun A C ↦ ⟨hI.1 A C, hJ.1 A C⟩,
   fun _ _ _ h ↦ ⟨hI.symm h.1, hJ.symm h.2⟩, fun _ _ _ _ h ↦ ⟨hI.decomp h.1, hJ.decomp h.2⟩,
   fun _ _ _ _ h ↦ ⟨hI.weak_union h.1, hJ.weak_union h.2⟩,
   fun _ _ _ _ h₁ h₂ ↦ ⟨hI.contraction h₁.1 h₂.1, hJ.contraction h₁.2 h₂.2⟩⟩
+
 /-- Pointwise conjunction of two graphoids is a graphoid. -/
 lemma IsGraphoid.and (hI : IsGraphoid I) (hJ : IsGraphoid J) :
     IsGraphoid (fun A B C ↦ I A B C ∧ J A B C) := ⟨hI.1.and hJ.1,
   fun _ _ _ _ hBD h₁ h₂ ↦ ⟨hI.intersection hBD h₁.1 h₂.1, hJ.intersection hBD h₁.2 h₂.2⟩⟩
+
 /-- Pointwise conjunction of two compositional graphoids is a compositional graphoid. -/
 lemma IsCompositionalGraphoid.and (hI : IsCompositionalGraphoid I)
     (hJ : IsCompositionalGraphoid J) : IsCompositionalGraphoid (fun A B C ↦ I A B C ∧ J A B C) :=
@@ -143,6 +170,7 @@ lemma IsSemiGraphoid.forall {I : ι → Set V → Set V → Set V → Prop}
   ⟨fun A C i ↦ (hI i).1 A C, fun _ _ _ h i ↦ (hI i).symm (h i),
     fun _ _ _ _ h i ↦ (hI i).decomp (h i), fun _ _ _ _ h i ↦ (hI i).weak_union (h i),
     fun _ _ _ _ h₁ h₂ i ↦ (hI i).contraction (h₁ i) (h₂ i)⟩
+
 /-- Pulling back a semi-graphoid along $e : V \simeq W$ via preimages yields a semi-graphoid. -/
 lemma IsSemiGraphoid.comap_equiv {I : Set W → Set W → Set W → Prop} (hI : IsSemiGraphoid I)
     (e : V ≃ W) : IsSemiGraphoid (fun A B C ↦ I (e.symm ⁻¹' A) (e.symm ⁻¹' B) (e.symm ⁻¹' C)) :=
@@ -150,20 +178,24 @@ lemma IsSemiGraphoid.comap_equiv {I : Set W → Set W → Set W → Prop} (hI : 
     fun _ B D _ h ↦ hI.decomp (B := e.symm ⁻¹' B) (D := e.symm ⁻¹' D) h,
     fun _ B D _ h ↦ hI.weak_union (B := e.symm ⁻¹' B) (D := e.symm ⁻¹' D) h,
     fun _ B D _ h₁ h₂ ↦ hI.contraction (B := e.symm ⁻¹' B) (D := e.symm ⁻¹' D) h₁ h₂⟩
+
 /-- Arbitrary indexed intersection of graphoids is a graphoid. -/
 lemma IsGraphoid.forall {I : ι → Set V → Set V → Set V → Prop} (hI : ∀ i, IsGraphoid (I i)) :
     IsGraphoid (fun A B C ↦ ∀ i, I i A B C) := ⟨IsSemiGraphoid.forall fun i ↦ (hI i).1,
   fun _ _ _ _ hBD h₁ h₂ i ↦ (hI i).intersection hBD (h₁ i) (h₂ i)⟩
+
 /-- Pulling back a graphoid along $e : V \simeq W$ via preimages yields a graphoid. -/
 lemma IsGraphoid.comap_equiv {I : Set W → Set W → Set W → Prop} (hI : IsGraphoid I) (e : V ≃ W) :
     IsGraphoid (fun A B C ↦ I (e.symm ⁻¹' A) (e.symm ⁻¹' B) (e.symm ⁻¹' C)) :=
   ⟨hI.1.comap_equiv e, fun _ B D _ hBD h₁ h₂ ↦
     hI.intersection (B := e.symm ⁻¹' B) (D := e.symm ⁻¹' D) (hBD.preimage _) h₁ h₂⟩
+
 /-- Arbitrary indexed intersection of compositional graphoids is a compositional graphoid. -/
 lemma IsCompositionalGraphoid.forall {I : ι → Set V → Set V → Set V → Prop}
     (hI : ∀ i, IsCompositionalGraphoid (I i)) :
     IsCompositionalGraphoid (fun A B C ↦ ∀ i, I i A B C) :=
   ⟨IsGraphoid.forall fun i ↦ (hI i).1, fun _ _ _ _ h₁ h₂ i ↦ (hI i).composition (h₁ i) (h₂ i)⟩
+
 /-- Pulling back a compositional graphoid along $e : V \simeq W$ yields a compositional graphoid. -/
 lemma IsCompositionalGraphoid.comap_equiv {I : Set W → Set W → Set W → Prop}
     (hI : IsCompositionalGraphoid I) (e : V ≃ W) :
@@ -179,64 +211,81 @@ variable {V : Type*} {G : SimpleGraph V}
 /-- $C$ separates $A$ from $B$ in $G$ if every walk from $a \in A$ to $b \in B$ meets $C$. -/
 def SetSeparates (G : SimpleGraph V) (A B C : Set V) : Prop :=
   ∀ ⦃a⦄, a ∈ A → ∀ ⦃b⦄, b ∈ B → ∀ p : G.Walk a b, ∃ v ∈ p.support, v ∈ C
+
 /-- Definitional equality for `SimpleGraph.SetSeparates`. -/
 lemma separates_def (G : SimpleGraph V) (A B C : Set V) : G.SetSeparates A B C =
     (∀ ⦃a⦄, a ∈ A → ∀ ⦃b⦄, b ∈ B → ∀ p : G.Walk a b, ∃ v ∈ p.support, v ∈ C) := rfl
+
 /-- Walk-intersection characterization of `SimpleGraph.SetSeparates`. -/
 @[simp, grind =] lemma setSeparates_iff {A B C : Set V} : G.SetSeparates A B C ↔
     ∀ ⦃a⦄, a ∈ A → ∀ ⦃b⦄, b ∈ B → ∀ p : G.Walk a b, ∃ v ∈ p.support, v ∈ C := Iff.rfl
+
 /-- Symmetry of undirected vertex separation in its first two arguments. -/
 @[symm] lemma SetSeparates.symm {A B C} (h : G.SetSeparates A B C) : G.SetSeparates B A C :=
   fun _ hb _ ha p ↦ let ⟨v, hv, hvC⟩ := h ha hb p.reverse; ⟨v, by simpa using hv, hvC⟩
+
 /-- Equivalence form of symmetry for `SimpleGraph.SetSeparates`. -/
 lemma separates_comm {A B C} : G.SetSeparates A B C ↔ G.SetSeparates B A C := ⟨.symm, .symm⟩
+
 /-- The empty set is separated from every subset $B$ by any $C$ in $G$. -/
 lemma separates_empty_left (B C : Set V) : G.SetSeparates ∅ B C := by simp
+
 /-- Every subset $A$ is separated from the empty set by any $C$ in $G$. -/
 lemma separates_empty_right (A C : Set V) : G.SetSeparates A ∅ C := by simp
+
 /-- Left reflexivity: $A \subseteq C$ implies `G.SetSeparates A B C`. -/
 lemma separates_of_subset_left {A B C : Set V} (hAC : A ⊆ C) : G.SetSeparates A B C :=
   fun _ ha _ _ p ↦ ⟨_, p.start_mem_support, hAC ha⟩
+
 /-- Right reflexivity: $B \subseteq C$ implies `G.SetSeparates A B C`. -/
 lemma separates_of_subset_right {A B C : Set V} (hBC : B ⊆ C) : G.SetSeparates A B C :=
   fun _ _ _ hb p ↦ ⟨_, p.end_mem_support, hBC hb⟩
+
 /-- Left subset monotonicity of `SimpleGraph.SetSeparates`. -/
 lemma SetSeparates.mono_left {A A' B C} (hA : A' ⊆ A) (h : G.SetSeparates A B C) :
     G.SetSeparates A' B C :=
   fun _ ha _ hb p ↦ h (hA ha) hb p
+
 /-- Right subset monotonicity of `SimpleGraph.SetSeparates`. -/
 lemma SetSeparates.mono_right {A B B' C} (hB : B' ⊆ B) (h : G.SetSeparates A B C) :
     G.SetSeparates A B' C :=
   fun _ ha _ hb p ↦ h ha (hB hb) p
+
 /-- Enlarging the separator preserves `SimpleGraph.SetSeparates`. -/
 lemma SetSeparates.mono_sep {A B C C'} (hC : C ⊆ C') (h : G.SetSeparates A B C) :
     G.SetSeparates A B C' :=
   fun _ ha _ hb p ↦ let ⟨v, hv, hvC⟩ := h ha hb p; ⟨v, hv, hC hvC⟩
+
 /-- If $C$ separates $A$ from $B$ in $G$, then $A \setminus C$ and $B \setminus C$ are disjoint. -/
 lemma SetSeparates.disjoint_sdiff {A B C} (h : G.SetSeparates A B C) :
     Disjoint (A \ C) (B \ C) := by
   rw [Set.disjoint_left]; rintro x ⟨hxA, hxC⟩ ⟨hxB, -⟩; obtain ⟨v, hv, hvC⟩ := h hxA hxB .nil
   rw [Walk.support_nil, List.mem_singleton] at hv; exact hxC (hv ▸ hvC)
+
 /-- Removing $C$ from $A$ and $B$ leaves `G.SetSeparates A B C` unchanged. -/
 lemma separates_sdiff_iff {A B C : Set V} : G.SetSeparates (A \ C) (B \ C) C ↔
     G.SetSeparates A B C := ⟨fun h a ha b hb p ↦ by_cases (fun haC : a ∈ C ↦
   ⟨a, p.start_mem_support, haC⟩) fun haC ↦ by_cases (fun hbC : b ∈ C ↦
   ⟨b, p.end_mem_support, hbC⟩) fun hbC ↦ h ⟨ha, haC⟩ ⟨hb, hbC⟩ p,
   fun h ↦ h.mono_left Set.sdiff_subset |>.mono_right Set.sdiff_subset⟩
+
 /-- Vertices $u, v \notin C$ separated by $C$ in $G$ are not adjacent in $G$. -/
 lemma not_adj_of_separates_singleton {u v : V} {C : Set V} (hu : u ∉ C) (hv : v ∉ C)
     (hsep : G.SetSeparates {u} {v} C) : ¬ G.Adj u v := fun hadj ↦ by
   obtain ⟨w, hw, hwC⟩ := hsep (Set.mem_singleton u) (Set.mem_singleton v) hadj.toWalk
   simp only [Adj.support_toWalk, List.mem_cons, List.not_mem_nil, or_false] at hw
   exact hw.elim (fun h ↦ hu (h ▸ hwC)) fun h ↦ hv (h ▸ hwC)
+
 /-- For $u, v \notin C$, `G.SetSeparates {u} {v} C` coincides with `G.IsVertexSep u v C`. -/
 lemma separates_singleton_iff_isVertexSep {u v : V} {C : Set V} (hu : u ∉ C) (hv : v ∉ C) :
     G.SetSeparates {u} {v} C ↔ G.IsVertexSep u v C := by simp [hu, hv]
+
 /-- For $u, v \notin C$, $C$ separates $\{u\}$ and $\{v\}$ iff they are disconnected outside $C$. -/
 theorem separates_singleton_iff_not_reachable_induce_compl {u v : V} {C : Set V} (hu : u ∉ C)
     (hv : v ∉ C) : G.SetSeparates {u} {v} C ↔ ¬ (G.induce Cᶜ).Reachable ⟨u, hu⟩ ⟨v, hv⟩ := by
   rw [separates_singleton_iff_isVertexSep hu hv, isVertexSep_iff_not_reachable_induce_compl]
   exact ⟨fun ⟨_, _, hn⟩ ↦ hn, fun hn ↦ ⟨hu, hv, hn⟩⟩
+
 private lemma exists_prefix_first_mem {a b : V} (S : Set V) (p : G.Walk a b)
     (hp : ∃ w ∈ p.support, w ∈ S) : ∃ (u : V) (q : G.Walk a u), u ∈ S ∧
       (∀ z ∈ q.support, z ∈ p.support) ∧ ∀ z ∈ q.support, z ≠ u → z ∉ S := by
@@ -254,6 +303,7 @@ private lemma exists_prefix_first_mem {a b : V} (S : Set V) (p : G.Walk a b)
       · rw [Walk.support_cons, List.mem_cons] at hz ⊢; exact hz.imp_right (hqp z)
       · rw [Walk.support_cons, List.mem_cons] at hz
         exact hz.elim (fun h hzS ↦ hxS (h ▸ hzS)) fun h ↦ hqS z h hzu
+
 /-- Combinatorial vertex separation in any simple graph $G$ forms a compositional graphoid. -/
 theorem isCompositionalGraphoid_separates (G : SimpleGraph V) :
     ProbabilityTheory.IsCompositionalGraphoid G.SetSeparates := by
@@ -278,9 +328,11 @@ theorem isCompositionalGraphoid_separates (G : SimpleGraph V) :
       · exact ⟨v, hqp v hvq, hvC⟩
       · exact (by_cases (fun h : v = u ↦ Set.disjoint_left.mp hBD (h ▸ hvB) huD)
           fun h ↦ hqfirst v hvq h (Or.inl hvB)).elim
+
 /-- Undirected vertex separation in $G$ is a graphoid on $V$. -/
 lemma isGraphoid_separates (G : SimpleGraph V) : ProbabilityTheory.IsGraphoid G.SetSeparates :=
   (isCompositionalGraphoid_separates G).isGraphoid
+
 /-- Undirected vertex separation in $G$ is a semi-graphoid on $V$. -/
 lemma isSemiGraphoid_separates (G : SimpleGraph V) :
     ProbabilityTheory.IsSemiGraphoid G.SetSeparates :=
@@ -297,35 +349,43 @@ def SubsigmaCondIndep (m' m₁ m₂ : MeasurableSpace Ω) (μ : @Measure Ω mΩ)
   ∀ ⦃t₁⦄, MeasurableSet[m₁] t₁ → ∀ ⦃t₂⦄, MeasurableSet[m₂] t₂ →
     μ[(t₁ ∩ t₂).indicator (fun _ ↦ (1 : ℝ)) | m'] =ᵐ[μ]
       μ[t₁.indicator (fun _ ↦ (1 : ℝ)) | m'] * μ[t₂.indicator (fun _ ↦ (1 : ℝ)) | m']
+
 /-- Definitional equality for `SubsigmaCondIndep`. -/
 lemma subsigmaCondIndep_def (m' m₁ m₂ : MeasurableSpace Ω) (μ : @Measure Ω mΩ) :
     SubsigmaCondIndep m' m₁ m₂ μ = (∀ ⦃t₁⦄, MeasurableSet[m₁] t₁ → ∀ ⦃t₂⦄, MeasurableSet[m₂] t₂ →
       μ[(t₁ ∩ t₂).indicator (fun _ ↦ (1 : ℝ)) | m'] =ᵐ[μ]
         μ[t₁.indicator (fun _ ↦ (1 : ℝ)) | m'] * μ[t₂.indicator (fun _ ↦ (1 : ℝ)) | m']) := rfl
+
 /-- Indicator conditional-expectation characterization of `SubsigmaCondIndep`. -/
 @[simp, grind =] lemma subsigmaCondIndep_iff {m' m₁ m₂ : MeasurableSpace Ω} {μ : @Measure Ω mΩ} :
     SubsigmaCondIndep m' m₁ m₂ μ ↔ ∀ ⦃t₁⦄, MeasurableSet[m₁] t₁ → ∀ ⦃t₂⦄, MeasurableSet[m₂] t₂ →
       μ[(t₁ ∩ t₂).indicator (fun _ ↦ (1 : ℝ)) | m'] =ᵐ[μ]
         μ[t₁.indicator (fun _ ↦ (1 : ℝ)) | m'] * μ[t₂.indicator (fun _ ↦ (1 : ℝ)) | m'] := Iff.rfl
+
 /-- Symmetry of `SubsigmaCondIndep` in its two conditioned sub-$\sigma$-algebras. -/
 @[symm] lemma SubsigmaCondIndep.symm {m' m₁ m₂} {μ : @Measure Ω mΩ}
     (h : SubsigmaCondIndep m' m₁ m₂ μ) : SubsigmaCondIndep m' m₂ m₁ μ := fun _ ht₂ _ ht₁ ↦ by
   rw [Set.inter_comm]; exact (h ht₁ ht₂).trans (Filter.EventuallyEq.of_eq (mul_comm _ _))
+
 /-- Equivalence form of symmetry for `SubsigmaCondIndep`. -/
 lemma subsigmaCondIndep_comm {m' m₁ m₂ : MeasurableSpace Ω} {μ : @Measure Ω mΩ} :
     SubsigmaCondIndep m' m₁ m₂ μ ↔ SubsigmaCondIndep m' m₂ m₁ μ :=
   ⟨SubsigmaCondIndep.symm, SubsigmaCondIndep.symm⟩
+
 /-- Left monotonicity of `SubsigmaCondIndep` under coarsening the first sub-$\sigma$-algebra. -/
 lemma SubsigmaCondIndep.mono_left {m' m₁ m₁' m₂} {μ : @Measure Ω mΩ}
     (h : SubsigmaCondIndep m' m₁ m₂ μ) (hle : m₁' ≤ m₁) : SubsigmaCondIndep m' m₁' m₂ μ :=
   fun _ ht₁ _ ht₂ ↦ h (hle _ ht₁) ht₂
+
 /-- Right monotonicity of `SubsigmaCondIndep` under coarsening the second sub-$\sigma$-algebra. -/
 lemma SubsigmaCondIndep.mono_right {m' m₁ m₂ m₂'} {μ : @Measure Ω mΩ}
     (h : SubsigmaCondIndep m' m₁ m₂ μ) (hle : m₂' ≤ m₂) : SubsigmaCondIndep m' m₁ m₂' μ :=
   fun _ ht₁ _ ht₂ ↦ h ht₁ (hle _ ht₂)
+
 private lemma mul_indicator_one_eq_indicator (s : Set Ω) (φ : Ω → ℝ) :
     φ * s.indicator (fun _ ↦ (1 : ℝ)) = s.indicator φ := by
   funext ω; rw [Pi.mul_apply, ← Set.indicator_mul_right]; simp
+
 /-- Any sub-$\sigma$-algebra $m_1$ is conditionally independent of $\bot$ given $m' \le m_\Omega$
 under a finite measure $\mu$. -/
 lemma subsigmaCondIndep_bot_right (m' m₁ : MeasurableSpace Ω) {μ : @Measure Ω mΩ}
@@ -336,10 +396,12 @@ lemma subsigmaCondIndep_bot_right (m' m₁ : MeasurableSpace Ω) {μ : @Measure 
     filter_upwards with ω; change μ[(0 : Ω → ℝ) | m'] ω = _ * μ[(0 : Ω → ℝ) | m'] ω; simp [h0]
   · simp only [Set.inter_univ, Set.indicator_univ, condExp_const hm' (1 : ℝ)]
     filter_upwards with ω; simp
+
 /-- The trivial $\sigma$-algebra $\bot$ is conditionally independent of any $m_2$ given
 $m' \le m_\Omega$ under a finite measure $\mu$. -/
 lemma subsigmaCondIndep_bot_left (m' m₂) {μ : @Measure Ω mΩ} [IsFiniteMeasure μ] (hm' : m' ≤ mΩ) :
     SubsigmaCondIndep m' ⊥ m₂ μ := (subsigmaCondIndep_bot_right m' m₂ hm').symm
+
 /-- Left reflexivity: $m_1 \le m' \le m_\Omega$ and $m_2 \le m_\Omega$ imply
 `SubsigmaCondIndep m' m₁ m₂ μ` for a finite measure $\mu$. -/
 lemma subsigmaCondIndep_of_le_left {m' m₁ m₂ : MeasurableSpace Ω} {μ : @Measure Ω mΩ}
@@ -353,17 +415,20 @@ lemma subsigmaCondIndep_of_le_left {m' m₁ m₂ : MeasurableSpace Ω} {μ : @Me
     ((integrable_const 1).indicator (hm' _ (hm₁ _ ht₁)))]
   exact condExp_mul_of_stronglyMeasurable_left hf₁ (hp ▸ (integrable_const 1).indicator
     ((hm' _ (hm₁ _ ht₁)).inter (hm₂ _ ht₂))) ((integrable_const 1).indicator (hm₂ _ ht₂))
+
 /-- Right reflexivity: $m_2 \le m' \le m_\Omega$ and $m_1 \le m_\Omega$ imply
 `SubsigmaCondIndep m' m₁ m₂ μ` for a finite measure $\mu$. -/
 lemma subsigmaCondIndep_of_le_right {m' m₁ m₂ : MeasurableSpace Ω} {μ : @Measure Ω mΩ}
     [IsFiniteMeasure μ] (hm' : m' ≤ mΩ) (hm₁ : m₁ ≤ mΩ) (hm₂ : m₂ ≤ m') :
     SubsigmaCondIndep m' m₁ m₂ μ := (subsigmaCondIndep_of_le_left hm' hm₂ hm₁).symm
+
 /-- On a standard Borel space, `SubsigmaCondIndep` coincides with Mathlib's `CondIndep`. -/
 theorem subsigmaCondIndep_iff_condIndep [StandardBorelSpace Ω] {m' m₁ m₂ : MeasurableSpace Ω}
     {μ : @Measure Ω mΩ} [IsFiniteMeasure μ] (hm' : m' ≤ mΩ) (hm₁ : m₁ ≤ mΩ) (hm₂ : m₂ ≤ mΩ) :
     SubsigmaCondIndep m' m₁ m₂ μ ↔ CondIndep m' m₁ m₂ hm' μ := by
   rw [condIndep_iff m' m₁ m₂ hm' hm₁ hm₂ μ, subsigmaCondIndep_iff]
   exact ⟨fun h t₁ t₂ ht₁ ht₂ ↦ h ht₁ ht₂, fun h t₁ ht₁ t₂ ht₂ ↦ h t₁ t₂ ht₁ ht₂⟩
+
 private lemma setIntegral_condExp_indicator_eq_of_measurableSet_sup {μ : @Measure Ω mΩ}
     [IsFiniteMeasure μ] {m' m₁ m₂ : MeasurableSpace Ω} (hm' : m' ≤ mΩ) (hm₁ : m₁ ≤ mΩ)
     (hm₂ : m₂ ≤ mΩ) (hCI : SubsigmaCondIndep m' m₁ m₂ μ) {t₁ : Set Ω} (ht₁ : MeasurableSet[m₁] t₁)
@@ -398,6 +463,7 @@ private lemma setIntegral_condExp_indicator_eq_of_measurableSet_sup {μ : @Measu
       (integrable_condExp : Integrable (μ[f | m']) μ).integrableOn).unique
       ((funext hi : (fun i ↦ ∫ x in ts i, (μ[f | m']) x ∂μ) = fun i ↦ ∫ x in ts i, f x ∂μ) ▸
         hasSum_integral_iUnion (fun i ↦ hm_le _ (htm i)) hdisj hf_int.integrableOn)
+
 /-- Indicator conditional-expectation projection characterization on any finite measure space. -/
 theorem subsigmaCondIndep_iff_condExp_indicator_eq {μ : @Measure Ω mΩ} [IsFiniteMeasure μ]
     {m' m₁ m₂ : MeasurableSpace Ω} (hm' : m' ≤ mΩ) (hm₁ : m₁ ≤ mΩ) (hm₂ : m₂ ≤ mΩ) :
@@ -427,6 +493,7 @@ theorem subsigmaCondIndep_iff_condExp_indicator_eq {μ : @Measure Ω mΩ} [IsFin
   exact hf₂₁ ▸ h_tower.trans ((condExp_congr_ae h_mid).trans <|
     condExp_mul_of_aestronglyMeasurable_right (stronglyMeasurable_condExp (μ := μ) (m := m')
       (f := f₁)).aestronglyMeasurable hf₂_ce ((integrable_const 1).indicator (hm₂ _ ht₂)))
+
 /-- Measure-theoretic weak union on an arbitrary finite measure space. -/
 theorem SubsigmaCondIndep.weak_union_sup {μ : @Measure Ω mΩ} [IsFiniteMeasure μ]
     {m' m₁ m₂ m₃ : MeasurableSpace Ω} (hm' : m' ≤ mΩ) (hm₁ : m₁ ≤ mΩ) (hm₂ : m₂ ≤ mΩ)
@@ -437,6 +504,7 @@ theorem SubsigmaCondIndep.weak_union_sup {μ : @Measure Ω mΩ} [IsFiniteMeasure
   rw [show m₂ ⊔ (m' ⊔ m₃) = (m₂ ⊔ m₃) ⊔ m' by ac_rfl]
   exact hproj.trans (TauCeti.MeasureTheory.condExp_ae_eq_of_le_of_le le_sup_left
     (sup_le le_sup_right (le_sup_right.trans le_sup_left)) (sup_le (sup_le hm₂ hm₃) hm') hproj).symm
+
 /-- Sub-$\sigma$-algebra contraction on any finite measure space. -/
 theorem SubsigmaCondIndep.sup_right {μ : @Measure Ω mΩ} [IsFiniteMeasure μ]
     {m' m₁ m₂ m₃ : MeasurableSpace Ω} (hm' : m' ≤ mΩ) (hm₁ : m₁ ≤ mΩ) (hm₂ : m₂ ≤ mΩ)
@@ -446,12 +514,14 @@ theorem SubsigmaCondIndep.sup_right {μ : @Measure Ω mΩ} [IsFiniteMeasure μ]
   rw [show (m₂ ⊔ m₃) ⊔ m' = m₃ ⊔ (m₂ ⊔ m') by ac_rfl]
   exact ((subsigmaCondIndep_iff_condExp_indicator_eq (sup_le hm₂ hm') hm₁ hm₃).mp h₁₃ ht₁).trans
     ((subsigmaCondIndep_iff_condExp_indicator_eq hm' hm₁ hm₂).mp h₁₂ ht₁)
+
 /-- Left sub-$\sigma$-algebra contraction on any finite measure space. -/
 theorem SubsigmaCondIndep.sup_left {μ : @Measure Ω mΩ} [IsFiniteMeasure μ]
     {m' m₁ m₂ m₃ : MeasurableSpace Ω} (hm' : m' ≤ mΩ) (hm₁ : m₁ ≤ mΩ) (hm₂ : m₂ ≤ mΩ)
     (hm₃ : m₃ ≤ mΩ) (h₁₃ : SubsigmaCondIndep m' m₁ m₃ μ)
     (h₂₃ : SubsigmaCondIndep (m₁ ⊔ m') m₂ m₃ μ) : SubsigmaCondIndep m' (m₁ ⊔ m₂) m₃ μ :=
   (SubsigmaCondIndep.sup_right hm' hm₃ hm₁ hm₂ h₁₃.symm h₂₃.symm).symm
+
 /-- Standard-Borel specialization of sub-$\sigma$-algebra contraction for `CondIndep`. -/
 theorem CondIndep.sup_right [StandardBorelSpace Ω] {μ : @Measure Ω mΩ} [IsFiniteMeasure μ]
     {m' m₁ m₂ m₃ : MeasurableSpace Ω} (hm' : m' ≤ mΩ) (hm₁ : m₁ ≤ mΩ) (hm₂ : m₂ ≤ mΩ)
@@ -470,13 +540,16 @@ variable {Ω V : Type*} [mΩ : MeasurableSpace Ω] {α : V → Type*} [∀ v, Me
 /-- Block conditional independence $I_{X, \mu}(A, B, C)$ under $\mu$. -/
 def blockCondIndep (X : ∀ v, Ω → α v) (μ : Measure Ω) (A B C : Set V) : Prop :=
   SubsigmaCondIndep (blockSigma X C) (blockSigma X A) (blockSigma X B) μ
+
 /-- Definitional equality for `blockCondIndep`. -/
 lemma blockCondIndep_def (X : ∀ v, Ω → α v) (μ : Measure Ω) (A B C : Set V) : blockCondIndep X μ
     A B C = SubsigmaCondIndep (blockSigma X C) (blockSigma X A) (blockSigma X B) μ := rfl
+
 /-- Sub-$\sigma$-algebra characterization of `blockCondIndep`. -/
 @[simp, grind =] lemma blockCondIndep_iff {X : ∀ v, Ω → α v} {μ : Measure Ω} {A B C : Set V} :
     blockCondIndep X μ A B C ↔
       SubsigmaCondIndep (blockSigma X C) (blockSigma X A) (blockSigma X B) μ := Iff.rfl
+
 /-- Bridge from `ProbabilityTheory.blockCondIndep` to Mathlib's `ProbabilityTheory.CondIndep`. -/
 theorem blockCondIndep_iff_condIndep [StandardBorelSpace Ω] {X : ∀ v, Ω → α v} {μ : Measure Ω}
     [IsFiniteMeasure μ] (hX : ∀ v, Measurable (X v)) (A B C : Set V) :
@@ -490,10 +563,12 @@ variable {X : ∀ v, Ω → α v} {μ : Measure Ω} [IsFiniteMeasure μ]
 theorem blockCondIndep_of_subset_left (hX : ∀ v, Measurable (X v)) {A B C : Set V} (hAC : A ⊆ C) :
     blockCondIndep X μ A B C := subsigmaCondIndep_of_le_left (blockSigma_le C fun v _ ↦ hX v)
   (blockSigma_mono hAC) (blockSigma_le B fun v _ ↦ hX v)
+
 /-- Reflexivity on the right: $B \subseteq C$ implies $I_{X, \mu}(A, B, C)$. -/
 theorem blockCondIndep_of_subset_right (hX : ∀ v, Measurable (X v)) {A B C : Set V} (hBC : B ⊆ C) :
     blockCondIndep X μ A B C := subsigmaCondIndep_of_le_right (blockSigma_le C fun v _ ↦ hX v)
   (blockSigma_le A fun v _ ↦ hX v) (blockSigma_mono hBC)
+
 /-- Dawid's semi-graphoid theorem for block coordinate sub-$\sigma$-algebras. -/
 theorem isSemiGraphoid_blockCondIndep (hX : ∀ v, Measurable (X v)) :
     IsSemiGraphoid (blockCondIndep X μ) := by
@@ -505,6 +580,7 @@ theorem isSemiGraphoid_blockCondIndep (hX : ∀ v, Measurable (X v)) :
     exact h.weak_union_sup (hle _) (hle _) (hle _) (hle _)
   · intro h₁ h₂; rw [blockCondIndep_iff, blockSigma_union] at h₂ ⊢
     exact SubsigmaCondIndep.sup_right (hle _) (hle _) (hle _) (hle _) h₁ h₂
+
 /-- Removing `C` from the left argument leaves `blockCondIndep X μ` unchanged. -/
 theorem blockCondIndep_sdiff_left_iff (hX : ∀ v, Measurable (X v)) (A B C : Set V) :
     blockCondIndep X μ (A \ C) B C ↔ blockCondIndep X μ A B C := by
@@ -513,6 +589,7 @@ theorem blockCondIndep_sdiff_left_iff (hX : ∀ v, Measurable (X v)) (A B C : Se
   have hrefl : blockCondIndep X μ (A ∩ C) B ((A \ C) ∪ C) :=
     blockCondIndep_of_subset_left hX (Set.inter_subset_right.trans Set.subset_union_right)
   simpa [Set.sdiff_union_inter] using hsemi.symm (hsemi.contraction h.symm hrefl.symm)
+
 /-- Removing `C` from the right argument leaves `blockCondIndep X μ` unchanged. -/
 theorem blockCondIndep_sdiff_right_iff (hX : ∀ v, Measurable (X v)) (A B C : Set V) :
     blockCondIndep X μ A (B \ C) C ↔ blockCondIndep X μ A B C := by
@@ -527,22 +604,29 @@ variable {V β : Type*} {α : V → Type*}
 /-- Patched configuration agreeing with $x$ on $A \subseteq V$ and with $x_0$ on $V \setminus A$. -/
 noncomputable def patchConfig (A : Set V) (x x₀ : ∀ v, α v) (v : V) : α v := by
   classical exact if v ∈ A then x v else x₀ v
+
 /-- Definitional equality for `patchConfig`. -/
 lemma patchConfig_def (A : Set V) (x x₀ : ∀ v, α v) :
     patchConfig A x x₀ = fun v ↦ by classical exact if v ∈ A then x v else x₀ v := rfl
+
 /-- On coordinates `v ∈ A`, `patchConfig A x x₀ v` equals `x v`. -/
 @[simp, grind =] lemma patchConfig_of_mem {A : Set V} (x x₀ : ∀ v, α v) {v : V} (hv : v ∈ A) :
     patchConfig A x x₀ v = x v := by dsimp only [patchConfig]; simp [hv]
+
 /-- On coordinates `v ∉ A`, `patchConfig A x x₀ v` equals `x₀ v`. -/
 @[simp, grind =] lemma patchConfig_of_notMem {A : Set V} (x x₀ : ∀ v, α v) {v : V} (hv : v ∉ A) :
     patchConfig A x x₀ v = x₀ v := by dsimp only [patchConfig]; simp [hv]
+
 /-- Patching on `∅` returns the base configuration `x₀`. -/
 @[simp] lemma patchConfig_empty (x x₀ : ∀ v, α v) : patchConfig ∅ x x₀ = x₀ := by ext; simp
+
 /-- Patching on `Set.univ` returns `x`. -/
 @[simp] lemma patchConfig_univ (x x₀ : ∀ v, α v) : patchConfig Set.univ x x₀ = x := by ext; simp
+
 /-- Patching `x` with itself leaves `x` unchanged. -/
 @[simp] lemma patchConfig_self (A : Set V) (x : ∀ v, α v) : patchConfig A x x = x :=
   funext fun v ↦ by by_cases hv : v ∈ A <;> simp [hv]
+
 /-- If `φ` depends only on `A` and only on `B`, then `φ` depends only on `A ∩ B`. -/
 lemma _root_.DependsOn.inter {φ : (∀ v, α v) → β} {A B : Set V} (hA : DependsOn φ A)
     (hB : DependsOn φ B) : DependsOn φ (A ∩ B) := fun x y hxy ↦
@@ -556,10 +640,12 @@ variable {V : Type*} [Fintype V] {α : V → Type*} [∀ v, Fintype (α v)]
 /-- Marginal sum $p_S(x) = \sum_{y : y|_S = x|_S} p(y)$ over the cylinder fiber of $x$ on $S$. -/
 noncomputable def cylinderMarginal (p : (∀ v, α v) → ℝ) (S : Set V) (x : ∀ v, α v) : ℝ := by
   classical exact ∑ y : ∀ v, α v, (if ∀ v ∈ S, y v = x v then 1 else 0) * p y
+
 /-- Definitional equality for `cylinderMarginal`. -/
 lemma cylinderMarginal_def (p : (∀ v, α v) → ℝ) (S : Set V) (x : ∀ v, α v) :
     cylinderMarginal p S x =
       (by classical exact ∑ y : ∀ v, α v, (if ∀ v ∈ S, y v = x v then 1 else 0) * p y) := rfl
+
 /-- Decidable finite-sum formula for `cylinderMarginal p S x` over the cylinder fiber of `x`. -/
 lemma cylinderMarginal_eq_sum [DecidableEq V] [∀ v, DecidableEq (α v)] (p : (∀ v, α v) → ℝ)
     (S : Set V) [DecidablePred (· ∈ S)] (x : ∀ v, α v) :
@@ -567,12 +653,14 @@ lemma cylinderMarginal_eq_sum [DecidableEq V] [∀ v, DecidableEq (α v)] (p : (
   dsimp only [cylinderMarginal]; refine (congrArg (fun i : Fintype (∀ v, α v) ↦
     @Finset.sum _ ℝ _ (@Finset.univ _ i) _) (Subsingleton.elim _ Pi.instFintype)).trans
     (Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp)
+
 /-- The empty-set cylinder marginal `cylinderMarginal p ∅ x` equals the total sum `∑ y, p y`. -/
 @[simp] lemma cylinderMarginal_empty [Fintype (∀ v, α v)] (p : (∀ v, α v) → ℝ) (x : ∀ v, α v) :
     cylinderMarginal p ∅ x = ∑ y : ∀ v, α v, p y := by
   dsimp only [cylinderMarginal]; simp only [Set.mem_empty_iff_false, IsEmpty.forall_iff,
     implies_true, ↓reduceIte, one_mul]
   exact congrArg (fun i ↦ @Finset.sum _ ℝ _ (@Finset.univ _ i) p) (Subsingleton.elim _ _)
+
 /-- The full-set cylinder marginal `cylinderMarginal p Set.univ x` recovers `p x`. -/
 @[simp] lemma cylinderMarginal_univ (p : (∀ v, α v) → ℝ) (x : ∀ v, α v) :
     cylinderMarginal p Set.univ x = p x := by
@@ -580,18 +668,21 @@ lemma cylinderMarginal_eq_sum [DecidableEq V] [∀ v, DecidableEq (α v)] (p : (
   rw [cylinderMarginal_eq_sum, Finset.sum_eq_single x]; exacts [by simp,
     fun _ _ hyx ↦ ite_eq_right (fun h ↦ hyx (funext fun v ↦ h v trivial)),
     fun hmem ↦ (hmem (Finset.mem_univ x)).elim]
+
 /-- The cylinder marginal `cylinderMarginal p S` depends only on coordinates in `S`. -/
 lemma dependsOn_cylinderMarginal (p : (∀ v, α v) → ℝ) (S : Set V) :
     DependsOn (cylinderMarginal p S) S := fun _ _ hx ↦ by
   classical
   rw [cylinderMarginal_eq_sum, cylinderMarginal_eq_sum]; exact Finset.sum_congr rfl fun _ _ ↦
     ite_congr (propext <| forall₂_congr fun v hv ↦ by rw [hx v hv]) (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 /-- If `p` is pointwise nonnegative, then `cylinderMarginal p S x` is nonnegative. -/
 lemma cylinderMarginal_nonneg {p : (∀ v, α v) → ℝ} (hp : ∀ x, 0 ≤ p x) (S : Set V)
     (x : ∀ v, α v) : 0 ≤ cylinderMarginal p S x := by
   classical
   rw [cylinderMarginal_eq_sum]; refine Finset.sum_nonneg fun y _ ↦ ?_
   split_ifs; exacts [hp y, le_rfl]
+
 /-- For pointwise nonnegative `p`, `cylinderMarginal p` is antitone in the coordinate set `S`. -/
 lemma cylinderMarginal_mono_subset {p : (∀ v, α v) → ℝ} (hp : ∀ x, 0 ≤ p x) {S T : Set V}
     (hST : S ⊆ T) (x : ∀ v, α v) : cylinderMarginal p T x ≤ cylinderMarginal p S x := by
@@ -606,23 +697,29 @@ variable {V : Type*} {α : V → Type*} [Fintype (∀ v, α v)] {p : (∀ v, α 
 /-- Discrete probability measure $\mu_p$ on $\prod_{v \in V} \alpha_v$ equipped with $\top$. -/
 noncomputable def configMeasure (hp : IsProbDist p) : @Measure (∀ v, α v) ⊤ :=
   @PMF.toMeasure (∀ v, α v) ⊤ hp.toPMF
+
 /-- Definitional equality for `configMeasure`. -/
 lemma configMeasure_def (hp : IsProbDist p) : configMeasure hp = @PMF.toMeasure _ ⊤ hp.toPMF := rfl
+
 /-- Coordinate-projection conditional independence $I_{\pi, \mu_p}(A, B, C)$ under $p$. -/
 def configCondIndep (hp : IsProbDist p) (A B C : Set V) : Prop :=
   @blockCondIndep (∀ v, α v) V ⊤ α (fun _ ↦ ⊤) (fun v x ↦ x v) (configMeasure hp) A B C
+
 /-- Definitional equality for `configCondIndep`. -/
 lemma configCondIndep_def (hp : IsProbDist p) (A B C : Set V) : configCondIndep hp A B C =
     @blockCondIndep (∀ v, α v) V ⊤ α (fun _ ↦ ⊤) (fun v x ↦ x v) (configMeasure hp) A B C := rfl
+
 /-- Block-conditional-independence characterization of `configCondIndep`. -/
 @[simp, grind =] lemma configCondIndep_iff {hp : IsProbDist p} {A B C} : configCondIndep hp A B C ↔
     @blockCondIndep (∀ v, α v) V ⊤ α (fun _ ↦ ⊤) (fun v x ↦ x v) (configMeasure hp) A B C := Iff.rfl
+
 /-- For any finite probability distribution $p$, `configCondIndep hp` is a semi-graphoid on $V$. -/
 theorem isSemiGraphoid_configCondIndep (hp : IsProbDist p) :
     IsSemiGraphoid (configCondIndep hp) := by
   let _ : MeasurableSpace (∀ v, α v) := ⊤; let _ : ∀ v, MeasurableSpace (α v) := fun _ ↦ ⊤
   have _ : IsProbabilityMeasure (configMeasure hp) := PMF.toMeasure.isProbabilityMeasure _
   exact isSemiGraphoid_blockCondIndep (μ := configMeasure hp) fun _ _ _ ↦ trivial
+
 private lemma apply_eq_of_ae_eq_configMeasure (hp : IsProbDist p) {β : Type*} {f g : (∀ v, α v) → β}
     (hfg : f =ᵐ[configMeasure hp] g) {x : ∀ v, α v} (hx : 0 < p x) : f x = g x := by
   let _ : MeasurableSpace (∀ v, α v) := ⊤; by_contra hne
@@ -634,6 +731,7 @@ private lemma apply_eq_of_ae_eq_configMeasure (hp : IsProbDist p) {β : Type*} {
 end DiscreteCondIndep
 private lemma discrete_eq_top {X : Type*} [mX : MeasurableSpace X] [DiscreteMeasurableSpace X] :
     mX = ⊤ := le_antisymm le_top fun s _ ↦ DiscreteMeasurableSpace.forall_measurableSet s
+
 /-- Bridge to `blockCondIndep` when each $\alpha_v$ carries a discrete measurable space. -/
 lemma configCondIndep_iff_blockCondIndep {V : Type*} [Countable V] {α : V → Type*}
     [mα : ∀ v, MeasurableSpace (α v)] [∀ v, DiscreteMeasurableSpace (α v)] [Fintype (∀ v, α v)]
@@ -660,6 +758,7 @@ private lemma blockSigma_coord_eq_comap (S : Set V) :
   have _ : DiscreteMeasurableSpace (∀ v : S, α v) := inferInstance
   have hpi : (inferInstance : MeasurableSpace (∀ v : S, α v)) = ⊤ := discrete_eq_top
   rw [blockSigma_eq_comap_restrict, hpi]; rfl
+
 private lemma measurable_blockSigma_iff_dependsOn {S : Set V} {g : (∀ v, α v) → ℝ} :
     Measurable[@blockSigma (∀ v, α v) V α (fun _ ↦ ⊤) (fun v x ↦ x v) S] g ↔ DependsOn g S := by
   rw [blockSigma_coord_eq_comap]; let _ : MeasurableSpace (∀ v : S, α v) := ⊤
@@ -670,6 +769,7 @@ private lemma measurable_blockSigma_iff_dependsOn {S : Set V} {g : (∀ v, α v)
   · let lift : (∀ v : S, α v) → (∀ v, α v) := fun z v ↦ if hv : v ∈ S then z ⟨v, hv⟩ else hne.some v
     have hfac : g = (g ∘ lift) ∘ S.domRestrict := funext fun x ↦ hg fun v hv ↦ by simp [lift, hv]
     rw [hfac]; exact fun U _ ↦ ⟨(g ∘ lift) ⁻¹' U, trivial, rfl⟩
+
 /-- Strict-positivity graphoid theorem (Dawid and Pearl–Paz): if $p(x) > 0$ for every $x$, then
 `configCondIndep hp` is a graphoid on $V$. -/
 theorem isGraphoid_configCondIndep_of_pos [Fintype (∀ v, α v)] {p : (∀ v, α v) → ℝ}
@@ -751,6 +851,7 @@ private lemma condExp_configMeasure_ae_eq {p : (∀ v, α v) → ℝ} (hp : IsPr
       split_ifs at hy0 ⊢; exacts [by simp [hy0], rfl]
     rw [h0, hpf0, div_zero, zero_mul]
   · exact div_mul_cancel₀ _ h0
+
 private lemma configCondIndep_iff_cylinderMarginal_of_pairwise_disjoint {p : (∀ v, α v) → ℝ}
     (hp : IsProbDist p) {A B C : Set V} (hAB : Disjoint A B) (hAC : Disjoint A C) :
     configCondIndep hp A B C ↔ ∀ x : ∀ v, α v,
@@ -852,6 +953,7 @@ private lemma configCondIndep_iff_cylinderMarginal_of_pairwise_disjoint {p : (�
     have hCw : cylinderMarginal p C x = cylinderMarginal p C w :=
       dependsOn_cylinderMarginal p C fun v hvC ↦ (hwA v (Set.disjoint_right.mp hAC hvC)).symm
     rw [← Set.union_assoc, hCw, hBCw, mul_assoc, hfac w, ← mul_assoc]
+
 /-- Discrete marginal criterion for $(A \setminus C) \cap (B \setminus C) = \emptyset$. -/
 theorem configCondIndep_iff_cylinderMarginal {p : (∀ v, α v) → ℝ} (hp : IsProbDist p)
     {A B C : Set V} (hdisj : Disjoint (A \ C) (B \ C)) : configCondIndep hp A B C ↔
@@ -863,6 +965,7 @@ theorem configCondIndep_iff_cylinderMarginal {p : (∀ v, α v) → ℝ} (hp : I
   rw [configCondIndep_iff, ← blockCondIndep_sdiff_left_iff hcoord,
     ← blockCondIndep_sdiff_right_iff hcoord, ← configCondIndep_iff]
   exact configCondIndep_iff_cylinderMarginal_of_pairwise_disjoint hp hdisj Set.disjoint_sdiff_left
+
 /-- Simplified discrete marginal criterion when $A$ and $B$ are disjoint (`Disjoint A B`). -/
 theorem configCondIndep_iff_cylinderMarginal_of_disjoint {p : (∀ v, α v) → ℝ} (hp : IsProbDist p)
     {A B C : Set V} (hAB : Disjoint A B) : configCondIndep hp A B C ↔
@@ -877,14 +980,17 @@ section SharpSeparationWitnesses
 def finThreeBoolEquiv : (Bool × Bool × Bool) ≃ (Fin 3 → Bool) :=
   ⟨fun t i ↦ match i with | 0 => t.1 | 1 => t.2.1 | 2 => t.2.2, fun x ↦ (x 0, x 1, x 2),
     fun ⟨_, _, _⟩ ↦ rfl, fun x ↦ by funext i; fin_cases i <;> rfl⟩
+
 /-- Coordinate evaluation of `finThreeBoolEquiv` at an index `i : Fin 3`. -/
 @[simp] lemma finThreeBoolEquiv_apply (t : Bool × Bool × Bool) (i : Fin 3) :
     finThreeBoolEquiv t i = match i with | 0 => t.1 | 1 => t.2.1 | 2 => t.2.2 := rfl
+
 /-- Rewrites a sum over `Fin 3 → Bool` as an iterated sum over three `Bool` coordinates. -/
 lemma sum_fin_three_bool (f : (Fin 3 → Bool) → ℝ) : (∑ x : Fin 3 → Bool, f x) =
     ∑ a : Bool, ∑ b : Bool, ∑ c : Bool, f (finThreeBoolEquiv (a, b, c)) :=
   (finThreeBoolEquiv.sum_comp f).symm.trans <| (Fintype.sum_prod_type _).trans <|
     Finset.sum_congr rfl fun _ _ ↦ Fintype.sum_prod_type _
+
 /-- Expands `cylinderMarginal p S x` on `Fin 3 → Bool` as a triple sum over `Bool`. -/
 lemma cylinderMarginal_fin_three_set (p : (Fin 3 → Bool) → ℝ) (S : Set (Fin 3))
     [DecidablePred (· ∈ S)] (x : Fin 3 → Bool) : cylinderMarginal p S x =
@@ -895,23 +1001,28 @@ lemma cylinderMarginal_fin_three_set (p : (Fin 3 → Bool) → ℝ) (S : Set (Fi
   refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦
     Finset.sum_congr rfl fun c _ ↦ ite_congr (propext ?_) (fun _ ↦ rfl) (fun _ ↦ rfl)
   rw [Fin.forall_fin_succ, Fin.forall_fin_succ, Fin.forall_fin_succ]; simp
+
 /-- Diagonal uniform three-bit distribution assigning mass $1/2$ to $(0, 0, 0)$ and $(1, 1, 1)$. -/
 noncomputable def diagTripleDist (x : Fin 3 → Bool) : ℝ :=
   if x 0 = x 1 ∧ x 1 = x 2 then 1 / 2 else 0
+
 /-- Evaluation formula for `diagTripleDist` at a three-bit configuration `x`. -/
 @[simp, grind =] lemma diagTripleDist_apply (x : Fin 3 → Bool) :
     diagTripleDist x = if x 0 = x 1 ∧ x 1 = x 2 then 1 / 2 else 0 := rfl
+
 /-- Rewrites `diagTripleDist x` as `1 / 2` on constant configurations and `0` elsewhere. -/
 lemma diagTripleDist_eq_ite_const (x : Fin 3 → Bool) :
     diagTripleDist x = if x = (fun _ ↦ false) ∨ x = (fun _ ↦ true) then 1 / 2 else 0 := by
   dsimp only [diagTripleDist]; congr 1
   refine propext ⟨fun ⟨_, _⟩ ↦ ?_, by rintro (rfl | rfl) <;> simp⟩
   cases hx0 : x 0 <;> [left; right] <;> (funext i; fin_cases i <;> simp_all)
+
 /-- `diagTripleDist` is a valid probability distribution on `Fin 3 → Bool`. -/
 lemma isProbDist_diagTripleDist : IsProbDist diagTripleDist := by
   rw [isProbDist_iff]; refine ⟨fun x ↦ by dsimp only [diagTripleDist]; split_ifs <;> norm_num, ?_⟩
   rw [sum_fin_three_bool]
   simp only [Fintype.sum_bool, diagTripleDist, finThreeBoolEquiv_apply]; norm_num
+
 /-- Under `diagTripleDist`, `{0}` and `{1}` are conditionally independent given `{2}`. -/
 lemma configCondIndep_diagTripleDist_zero_one :
     configCondIndep isProbDist_diagTripleDist {0} {1} {2} := by
@@ -919,6 +1030,7 @@ lemma configCondIndep_diagTripleDist_zero_one :
   intro x; classical
   simp only [cylinderMarginal_fin_three_set, Fintype.sum_bool, Set.mem_union, Set.mem_singleton_iff,
     diagTripleDist, finThreeBoolEquiv_apply]; cases x 0 <;> cases x 1 <;> cases x 2 <;> norm_num
+
 /-- Under `diagTripleDist`, `{0}` and `{2}` are conditionally independent given `{1}`. -/
 lemma configCondIndep_diagTripleDist_zero_two :
     configCondIndep isProbDist_diagTripleDist {0} {2} {1} := by
@@ -926,6 +1038,7 @@ lemma configCondIndep_diagTripleDist_zero_two :
   intro x; classical
   simp only [cylinderMarginal_fin_three_set, Fintype.sum_bool, Set.mem_union, Set.mem_singleton_iff,
     diagTripleDist, finThreeBoolEquiv_apply]; cases x 0 <;> cases x 1 <;> cases x 2 <;> norm_num
+
 /-- Under `diagTripleDist`, `{0}` and `{1, 2}` are not marginally independent. -/
 lemma not_configCondIndep_diagTripleDist_zero_one_two :
     ¬ configCondIndep isProbDist_diagTripleDist {0} {1, 2} ∅ := by
@@ -934,6 +1047,7 @@ lemma not_configCondIndep_diagTripleDist_zero_one_two :
   simp only [cylinderMarginal_fin_three_set, Fintype.sum_bool, Set.mem_union, Set.mem_insert_iff,
     Set.mem_singleton_iff, Set.mem_empty_iff_false, diagTripleDist, finThreeBoolEquiv_apply]
   norm_num
+
 /-- `diagTripleDist` induces a semi-graphoid that fails intersection and is not a graphoid. -/
 theorem not_isGraphoid_diagTripleDist :
     ¬ IsGraphoid (configCondIndep isProbDist_diagTripleDist) := fun hG ↦
@@ -941,22 +1055,28 @@ theorem not_isGraphoid_diagTripleDist :
     (show ({1} : Set (Fin 3)) ∪ {2} = {1, 2} by ext i; fin_cases i <;> simp) ▸
       hG.intersection (by simp) (by simpa using configCondIndep_diagTripleDist_zero_one)
         (by simpa using configCondIndep_diagTripleDist_zero_two)
+
 /-- Three-bit parity sign $(-1)^{x_0 + x_1 + x_2} \in \{-1, 1\}$ on `Fin 3 → Bool`. -/
 def boolParitySign (x : Fin 3 → Bool) : ℝ :=
   (if x 0 then -1 else 1) * (if x 1 then -1 else 1) * (if x 2 then -1 else 1)
+
 /-- Evaluation formula for `boolParitySign` at a three-bit configuration `x`. -/
 @[simp, grind =] lemma boolParitySign_apply (x : Fin 3 → Bool) : boolParitySign x =
     (if x 0 then -1 else 1) * (if x 1 then -1 else 1) * (if x 2 then -1 else 1) := rfl
+
 /-- Expresses `boolParitySign x` as the product `∏ i, if x i then -1 else 1`. -/
 lemma boolParitySign_eq_prod (x : Fin 3 → Bool) :
     boolParitySign x = ∏ i, if x i then (-1 : ℝ) else 1 := by rw [Fin.prod_univ_three]; rfl
+
 /-- Noisy exclusive-or distribution $p_\varepsilon(x) = (1 + \varepsilon (-1)^{x_0 + x_1 + x_2})/8$
 on `Fin 3 → Bool`, recovering Bernstein's pure XOR law at $\varepsilon = 1$. -/
 noncomputable def noisyXorTripleDist (ε : ℝ) (x : Fin 3 → Bool) : ℝ :=
   (1 + ε * boolParitySign x) / 8
+
 /-- Evaluation formula for `noisyXorTripleDist ε` at a three-bit configuration `x`. -/
 @[simp, grind =] lemma noisyXorTripleDist_apply (ε : ℝ) (x : Fin 3 → Bool) :
     noisyXorTripleDist ε x = (1 + ε * boolParitySign x) / 8 := rfl
+
 /-- For `|ε| ≤ 1`, `noisyXorTripleDist ε` is a valid probability distribution on `Fin 3 → Bool`. -/
 lemma isProbDist_noisyXorTripleDist {ε : ℝ} (hε : |ε| ≤ 1) : IsProbDist (noisyXorTripleDist ε) := by
   rw [isProbDist_iff]; have h1 := abs_le.mp hε; refine ⟨fun x ↦ ?_, ?_⟩
@@ -964,15 +1084,18 @@ lemma isProbDist_noisyXorTripleDist {ε : ℝ} (hε : |ε| ≤ 1) : IsProbDist (
     cases x 0 <;> cases x 1 <;> cases x 2 <;> simp <;> linarith
   · rw [sum_fin_three_bool]; simp only [Fintype.sum_bool, noisyXorTripleDist, boolParitySign,
       finThreeBoolEquiv_apply]; norm_num; ring
+
 /-- For `|ε| < 1`, `noisyXorTripleDist ε` is strictly positive at every configuration. -/
 lemma noisyXorTripleDist_pos {ε : ℝ} (hε : |ε| < 1) (x : Fin 3 → Bool) :
     0 < noisyXorTripleDist ε x := by
   have h1 := abs_lt.mp hε; dsimp only [noisyXorTripleDist, boolParitySign]
   cases x 0 <;> cases x 1 <;> cases x 2 <;> simp <;> linarith
+
 /-- For $|\varepsilon| < 1$, `noisyXorTripleDist ε` induces a graphoid on `Fin 3`. -/
 theorem isGraphoid_noisyXorTripleDist {ε : ℝ} (hε : |ε| < 1) :
     IsGraphoid (configCondIndep (isProbDist_noisyXorTripleDist hε.le)) :=
   isGraphoid_configCondIndep_of_pos _ (noisyXorTripleDist_pos hε)
+
 /-- For `|ε| ≤ 1`, `{2}` and `{0}` are marginally independent under `noisyXorTripleDist ε`. -/
 lemma configCondIndep_noisyXorTripleDist_two_zero {ε : ℝ} (hε : |ε| ≤ 1) :
     configCondIndep (isProbDist_noisyXorTripleDist hε) {2} {0} ∅ := by
@@ -980,6 +1103,7 @@ lemma configCondIndep_noisyXorTripleDist_two_zero {ε : ℝ} (hε : |ε| ≤ 1) 
   simp only [cylinderMarginal_fin_three_set, Fintype.sum_bool, Set.mem_union, Set.mem_singleton_iff,
     Set.mem_empty_iff_false, noisyXorTripleDist, boolParitySign, finThreeBoolEquiv_apply]
   cases x 0 <;> cases x 2 <;> norm_num <;> ring
+
 /-- For `|ε| ≤ 1`, `{2}` and `{1}` are marginally independent under `noisyXorTripleDist ε`. -/
 lemma configCondIndep_noisyXorTripleDist_two_one {ε : ℝ} (hε : |ε| ≤ 1) :
     configCondIndep (isProbDist_noisyXorTripleDist hε) {2} {1} ∅ := by
@@ -987,6 +1111,7 @@ lemma configCondIndep_noisyXorTripleDist_two_one {ε : ℝ} (hε : |ε| ≤ 1) :
   simp only [cylinderMarginal_fin_three_set, Fintype.sum_bool, Set.mem_union, Set.mem_singleton_iff,
     Set.mem_empty_iff_false, noisyXorTripleDist, boolParitySign, finThreeBoolEquiv_apply]
   cases x 1 <;> cases x 2 <;> norm_num <;> ring
+
 /-- For `|ε| ≤ 1` (`ε ≠ 0`), `{2}` and `{0, 1}` are not independent under `noisyXorTripleDist ε`. -/
 lemma not_configCondIndep_noisyXorTripleDist_two_zero_one {ε : ℝ} (hε : |ε| ≤ 1) (hne : ε ≠ 0) :
     ¬ configCondIndep (isProbDist_noisyXorTripleDist hε) {2} {0, 1} ∅ := by
@@ -995,6 +1120,7 @@ lemma not_configCondIndep_noisyXorTripleDist_two_zero_one {ε : ℝ} (hε : |ε|
   simp only [cylinderMarginal_fin_three_set, Fintype.sum_bool, Set.mem_union, Set.mem_insert_iff,
     Set.mem_singleton_iff, Set.mem_empty_iff_false, noisyXorTripleDist, boolParitySign,
     finThreeBoolEquiv_apply]; norm_num; intro heq; apply hne; linarith
+
 /-- For nonzero $\varepsilon$ ($|\varepsilon| \le 1$), `noisyXorTripleDist ε` fails composition. -/
 theorem not_isCompositionalGraphoid_noisyXorTripleDist {ε : ℝ} (hε : |ε| ≤ 1) (hne : ε ≠ 0) :
     ¬ IsCompositionalGraphoid (configCondIndep (isProbDist_noisyXorTripleDist hε)) := fun hcomp ↦ by
@@ -1002,10 +1128,12 @@ theorem not_isCompositionalGraphoid_noisyXorTripleDist {ε : ℝ} (hε : |ε| �
     (configCondIndep_noisyXorTripleDist_two_one hε)
   rw [show ({0} : Set (Fin 3)) ∪ {1} = {0, 1} by ext i; fin_cases i <;> simp] at h
   exact not_configCondIndep_noisyXorTripleDist_two_zero_one hε hne h
+
 /-- Bernstein's pure exclusive-or law ($\varepsilon = 1$) is not a compositional graphoid. -/
 theorem not_isCompositionalGraphoid_bernsteinXor : ¬ IsCompositionalGraphoid
     (configCondIndep (isProbDist_noisyXorTripleDist (ε := 1) (by norm_num))) :=
   not_isCompositionalGraphoid_noisyXorTripleDist (by norm_num) one_ne_zero
+
 /-- Strict hierarchy separation on nontrivial carriers (`Fin 3` and `Fin 2 → Bool`). -/
 theorem exists_nontrivial_graphoid_separations :
     (∃ I : Set (Fin 3) → Set (Fin 3) → Set (Fin 3) → Prop, ¬ IsSemiGraphoid I) ∧

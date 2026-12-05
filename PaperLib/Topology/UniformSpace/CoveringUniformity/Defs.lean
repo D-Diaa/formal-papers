@@ -75,8 +75,10 @@ variable {X : Type u} {Y : Type v} {Z : Type w}
 \emptyset\}$ of a subset $A \subseteq X$ with respect to a family $\mathcal{U} \subseteq
 \mathcal{P}(X)$. -/
 def coverSetStar (𝒰 : Set (Set X)) (A : Set X) : Set X := ⋃₀ {U ∈ 𝒰 | (A ∩ U).Nonempty}
+
 theorem coverSetStar_def (𝒰 : Set (Set X)) (A : Set X) :
     coverSetStar 𝒰 A = ⋃₀ {U ∈ 𝒰 | (A ∩ U).Nonempty} := by rfl
+
 @[grind =] theorem mem_coverSetStar_iff {𝒰 : Set (Set X)} {A : Set X} {x : X} :
     x ∈ coverSetStar 𝒰 A ↔ ∃ U ∈ 𝒰, (A ∩ U).Nonempty ∧ x ∈ U := by
   simp [coverSetStar_def, and_assoc]
@@ -84,8 +86,10 @@ theorem coverSetStar_def (𝒰 : Set (Set X)) (A : Set X) :
 /-- The **point star** $\mathrm{St}(x, \mathcal{U}) = \bigcup \{U \in \mathcal{U} \mid x \in U\}$
 of a point $x \in X$ with respect to a family $\mathcal{U} \subseteq \mathcal{P}(X)$. -/
 def coverPointStar (𝒰 : Set (Set X)) (x : X) : Set X := ⋃₀ {U ∈ 𝒰 | x ∈ U}
+
 theorem coverPointStar_def (𝒰 : Set (Set X)) (x : X) :
     coverPointStar 𝒰 x = ⋃₀ {U ∈ 𝒰 | x ∈ U} := by rfl
+
 @[grind =] theorem mem_coverPointStar_iff {𝒰 : Set (Set X)} {x y : X} :
     y ∈ coverPointStar 𝒰 x ↔ ∃ U ∈ 𝒰, x ∈ U ∧ y ∈ U := by
   simp [coverPointStar_def, and_assoc]
@@ -112,8 +116,10 @@ theorem coverSetStar_eq_biUnion_coverPointStar (𝒰 : Set (Set X)) (A : Set X) 
 
 @[simp, grind =] theorem coverSetStar_empty_right (𝒰 : Set (Set X)) : coverSetStar 𝒰 ∅ = ∅ := by
   ext x; simp [mem_coverSetStar_iff]
+
 @[simp, grind =] theorem coverSetStar_empty_left (A : Set X) :
     coverSetStar (∅ : Set (Set X)) A = ∅ := by ext x; simp [mem_coverSetStar_iff]
+
 @[simp, grind =] theorem coverPointStar_empty (x : X) :
     coverPointStar (∅ : Set (Set X)) x = ∅ := by ext y; simp [mem_coverPointStar_iff]
 
@@ -207,8 +213,10 @@ theorem subset_coverSetStar_of_isUnrestrictedCover {𝒰 : Set (Set X)}
 \mathcal{U}_1,\; U_2 \in \mathcal{U}_2\}$ of two subset families on $X$. -/
 def coverMeet (𝒰₁ 𝒰₂ : Set (Set X)) : Set (Set X) :=
   {W : Set X | ∃ U₁ ∈ 𝒰₁, ∃ U₂ ∈ 𝒰₂, W = U₁ ∩ U₂}
+
 theorem coverMeet_def (𝒰₁ 𝒰₂ : Set (Set X)) :
     coverMeet 𝒰₁ 𝒰₂ = {W : Set X | ∃ U₁ ∈ 𝒰₁, ∃ U₂ ∈ 𝒰₂, W = U₁ ∩ U₂} := by rfl
+
 @[grind =] theorem mem_coverMeet_iff {𝒰₁ 𝒰₂ : Set (Set X)} {W : Set X} :
     W ∈ coverMeet 𝒰₁ 𝒰₂ ↔ ∃ U₁ ∈ 𝒰₁, ∃ U₂ ∈ 𝒰₂, W = U₁ ∩ U₂ := Iff.rfl
 
@@ -259,10 +267,13 @@ theorem coverPointStar_coverMeet (𝒰₁ 𝒰₂ : Set (Set X)) (x : X) :
 /-- The **preimage family** $f^{-1}(\mathcal{V}) = \{f^{-1}(V) \mid V \in \mathcal{V}\}$ of a
 family $\mathcal{V} \subseteq \mathcal{P}(Y)$ along $f : X \to Y$. -/
 def coverPreimage (f : X → Y) (𝒱 : Set (Set Y)) : Set (Set X) := (Set.preimage f) '' 𝒱
+
 theorem coverPreimage_def (f : X → Y) (𝒱 : Set (Set Y)) :
     coverPreimage f 𝒱 = (Set.preimage f) '' 𝒱 := by rfl
+
 @[grind =] theorem mem_coverPreimage_iff {f : X → Y} {𝒱 : Set (Set Y)} {U : Set X} :
     U ∈ coverPreimage f 𝒱 ↔ ∃ V ∈ 𝒱, f ⁻¹' V = U := Iff.rfl
+
 @[simp, grind =] theorem coverPreimage_id (𝒰 : Set (Set X)) : coverPreimage id 𝒰 = 𝒰 := by
   ext U; simp [coverPreimage_def]
 
@@ -307,8 +318,10 @@ variable {X : Type u}
 $x \in X$ there exists $U \in \mathcal{U}$ such that $\mathrm{St}(x, \mathcal{V}) \subseteq U$. -/
 @[expose] def IsBarycentricRefinement (𝒱 𝒰 : Set (Set X)) : Prop :=
   ∀ x : X, ∃ U ∈ 𝒰, coverPointStar 𝒱 x ⊆ U
+
 theorem isBarycentricRefinement_def (𝒱 𝒰 : Set (Set X)) :
     IsBarycentricRefinement 𝒱 𝒰 = (∀ x : X, ∃ U ∈ 𝒰, coverPointStar 𝒱 x ⊆ U) := rfl
+
 @[grind =] theorem isBarycentricRefinement_iff {𝒱 𝒰 : Set (Set X)} :
     IsBarycentricRefinement 𝒱 𝒰 ↔ ∀ x : X, ∃ U ∈ 𝒰, coverPointStar 𝒱 x ⊆ U := Iff.rfl
 
@@ -317,8 +330,10 @@ $V \in \mathcal{V}$ there exists $U \in \mathcal{U}$ with $\mathrm{St}(V, \mathc
 U$. -/
 @[expose] def IsStarRefinement (𝒱 𝒰 : Set (Set X)) : Prop :=
   ∀ V ∈ 𝒱, ∃ U ∈ 𝒰, coverSetStar 𝒱 V ⊆ U
+
 theorem isStarRefinement_def (𝒱 𝒰 : Set (Set X)) :
     IsStarRefinement 𝒱 𝒰 = (∀ V ∈ 𝒱, ∃ U ∈ 𝒰, coverSetStar 𝒱 V ⊆ U) := rfl
+
 @[grind =] theorem isStarRefinement_iff {𝒱 𝒰 : Set (Set X)} :
     IsStarRefinement 𝒱 𝒰 ↔ ∀ V ∈ 𝒱, ∃ U ∈ 𝒰, coverSetStar 𝒱 V ⊆ U := Iff.rfl
 
@@ -679,8 +694,10 @@ $\mu$ (`μ.HasBasis β`) if $\beta \subseteq \mu$ and every uniform cover in $\m
 member of $\beta$. -/
 @[expose] def HasBasis (μ : CoveringUniformity X) (β : Set (Set (Set X))) : Prop :=
   β ⊆ μ.covers ∧ ∀ 𝒰 ∈ μ, ∃ ℬ ∈ β, Topology.IsRefinement ℬ 𝒰
+
 theorem hasBasis_def (μ : CoveringUniformity X) (β : Set (Set (Set X))) :
     μ.HasBasis β = (β ⊆ μ.covers ∧ ∀ 𝒰 ∈ μ, ∃ ℬ ∈ β, Topology.IsRefinement ℬ 𝒰) := rfl
+
 @[grind =] theorem hasBasis_iff {μ : CoveringUniformity X} {β : Set (Set (Set X))} :
     μ.HasBasis β ↔ β ⊆ μ.covers ∧ ∀ 𝒰 ∈ μ, ∃ ℬ ∈ β, Topology.IsRefinement ℬ 𝒰 := Iff.rfl
 
@@ -712,11 +729,13 @@ admitting common refinements and barycentric refinements within $\beta$. -/
     (∀ ⦃ℬ₁⦄, ℬ₁ ∈ β → ∀ ⦃ℬ₂⦄, ℬ₂ ∈ β →
       ∃ ℬ₃ ∈ β, Topology.IsRefinement ℬ₃ ℬ₁ ∧ Topology.IsRefinement ℬ₃ ℬ₂) ∧
     ∀ ⦃ℬ⦄, ℬ ∈ β → ∃ ℬ' ∈ β, CoveringUniformity.IsBarycentricRefinement ℬ' ℬ
+
 theorem isBasis_def (β : Set (Set (Set X))) :
     IsBasis β = (β.Nonempty ∧ (∀ ⦃ℬ⦄, ℬ ∈ β → Topology.IsUnrestrictedCover ℬ) ∧
       (∀ ⦃ℬ₁⦄, ℬ₁ ∈ β → ∀ ⦃ℬ₂⦄, ℬ₂ ∈ β →
         ∃ ℬ₃ ∈ β, Topology.IsRefinement ℬ₃ ℬ₁ ∧ Topology.IsRefinement ℬ₃ ℬ₂) ∧
       ∀ ⦃ℬ⦄, ℬ ∈ β → ∃ ℬ' ∈ β, CoveringUniformity.IsBarycentricRefinement ℬ' ℬ) := rfl
+
 @[grind =] theorem isBasis_iff {β : Set (Set (Set X))} :
     IsBasis β ↔ β.Nonempty ∧ (∀ ⦃ℬ⦄, ℬ ∈ β → Topology.IsUnrestrictedCover ℬ) ∧
       (∀ ⦃ℬ₁⦄, ℬ₁ ∈ β → ∀ ⦃ℬ₂⦄, ℬ₂ ∈ β →
@@ -759,10 +778,12 @@ def ofBasis (β : Set (Set (Set X))) (hβ : IsBasis β) : CoveringUniformity X w
   upward_closed' := by
     rintro 𝒰 ⟨_, ℬ, hℬ, hℬ𝒰⟩ 𝒱 h𝒱 h𝒰𝒱
     exact ⟨h𝒱, ℬ, hℬ, hℬ𝒰.trans h𝒰𝒱⟩
+
 theorem ofBasis_covers (β : Set (Set (Set X))) (hβ : IsBasis β) :
     (ofBasis β hβ).covers =
       {𝒰 : Set (Set X) | Topology.IsUnrestrictedCover 𝒰 ∧ ∃ ℬ ∈ β, Topology.IsRefinement ℬ 𝒰} := by
   rfl
+
 @[grind =] theorem mem_ofBasis_iff {β : Set (Set (Set X))} {hβ : IsBasis β}
     {𝒰 : Set (Set X)} :
     𝒰 ∈ ofBasis β hβ ↔
@@ -787,8 +808,10 @@ variable {X : Type u} {Y : Type v} {Z : Type w}
 
 /-- The singleton cover $\{\{x\} \mid x \in X\}$ of a type $X$. -/
 def singletonCover (X : Type u) : Set (Set X) := {U : Set X | ∃ x : X, U = {x}}
+
 theorem singletonCover_def (X : Type u) :
     singletonCover X = {U : Set X | ∃ x : X, U = {x}} := by rfl
+
 @[grind =] theorem mem_singletonCover_iff {U : Set X} :
     U ∈ singletonCover X ↔ ∃ x : X, U = {x} := Iff.rfl
 
@@ -816,6 +839,7 @@ theorem isBasis_singleton_singletonCover (X : Type u) : IsBasis {singletonCover 
 $\{\{x\} \mid x \in X\}$. -/
 def discrete (X : Type u) : CoveringUniformity X :=
   ofBasis {singletonCover X} (isBasis_singleton_singletonCover X)
+
 theorem discrete_def (X : Type u) :
     discrete X = ofBasis {singletonCover X} (isBasis_singleton_singletonCover X) := by rfl
 
@@ -852,6 +876,7 @@ theorem isBasis_singleton_univ (X : Type u) : IsBasis {{(Set.univ : Set X)}} := 
 $\{\mathrm{univ}\}$. -/
 def indiscrete (X : Type u) : CoveringUniformity X :=
   ofBasis {{(Set.univ : Set X)}} (isBasis_singleton_univ X)
+
 theorem indiscrete_def (X : Type u) :
     indiscrete X = ofBasis {{(Set.univ : Set X)}} (isBasis_singleton_univ X) := by rfl
 

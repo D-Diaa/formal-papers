@@ -198,100 +198,134 @@ variable {𝕜 E F G H E' F' : Type*} [NontriviallyNormedField 𝕜]
 /-- Extended weak Schatten quasi-gauge `sup_{n ≥ 0} (n + 1)^{1/p} aₙ(T)` for `p > 0` (`⊤` else). -/
 def weakSchattenENorm (p : ℝ) (T : E →L[𝕜] F) : ℝ≥0∞ :=
   if 0 < p then ⨆ n : ℕ, ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞) else ⊤
+
 theorem weakSchattenENorm_def (p : ℝ) (T : E →L[𝕜] F) : T.weakSchattenENorm p =
     if 0 < p then ⨆ n : ℕ, ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞) else ⊤ := by
   rw [weakSchattenENorm]
+
 theorem weakSchattenENorm_of_pos {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) : T.weakSchattenENorm p =
     ⨆ n : ℕ, ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞) := by
   rw [weakSchattenENorm_def, ite_eq_left_iff.mpr fun h ↦ absurd hp h]
+
 @[simp, grind =] theorem weakSchattenENorm_of_nonpos {p : ℝ} (hp : p ≤ 0) (T : E →L[𝕜] F) :
     T.weakSchattenENorm p = ⊤ := by
   rw [weakSchattenENorm_def, ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hp)]
+
 /-- Real-valued weak Schatten quasi-norm `(T.weakSchattenENorm p).toReal` (`0` if `= ⊤`). -/
 def weakSchattenNorm (p : ℝ) (T : E →L[𝕜] F) : ℝ := (T.weakSchattenENorm p).toReal
+
 theorem weakSchattenNorm_def (p : ℝ) (T : E →L[𝕜] F) :
     T.weakSchattenNorm p = (T.weakSchattenENorm p).toReal := by rw [weakSchattenNorm]
+
 theorem weakSchattenNorm_nonneg (p : ℝ) (T : E →L[𝕜] F) : 0 ≤ T.weakSchattenNorm p :=
   ENNReal.toReal_nonneg
+
 @[simp] theorem weakSchattenNorm_of_nonpos {p : ℝ} (hp : p ≤ 0) (T : E →L[𝕜] F) :
     T.weakSchattenNorm p = 0 := by simp [weakSchattenNorm_def, hp]
+
 /-- Membership in the **weak Schatten class** $\mathcal{S}_{p,\infty}$ ($p > 0$). -/
 def MemWeakSchatten (p : ℝ) (T : E →L[𝕜] F) : Prop := 0 < p ∧ T.weakSchattenENorm p ≠ ⊤
+
 theorem memWeakSchatten_def (p : ℝ) (T : E →L[𝕜] F) :
     T.MemWeakSchatten p ↔ 0 < p ∧ T.weakSchattenENorm p ≠ ⊤ := by rw [MemWeakSchatten]
+
 @[simp, grind =] theorem memWeakSchatten_iff {p : ℝ} {T : E →L[𝕜] F} :
     T.MemWeakSchatten p ↔ 0 < p ∧ T.weakSchattenENorm p ≠ ⊤ := memWeakSchatten_def p T
+
 theorem MemWeakSchatten.pos {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemWeakSchatten p) : 0 < p := hT.1
+
 theorem MemWeakSchatten.weakSchattenENorm_ne_top {p : ℝ} {T : E →L[𝕜] F}
     (hT : T.MemWeakSchatten p) : T.weakSchattenENorm p ≠ ⊤ := hT.2
+
 theorem MemWeakSchatten.weakSchattenENorm_lt_top {p : ℝ} {T : E →L[𝕜] F}
     (hT : T.MemWeakSchatten p) : T.weakSchattenENorm p < ⊤ := lt_top_iff_ne_top.mpr hT.2
+
 theorem memWeakSchatten_iff_weakSchattenENorm_ne_top (p : ℝ) (T : E →L[𝕜] F) :
     T.MemWeakSchatten p ↔ T.weakSchattenENorm p ≠ ⊤ := by
   by_cases hp : 0 < p <;> simp [hp, not_lt.mp]
+
 theorem memWeakSchatten_iff_weakSchattenENorm_lt_top (p : ℝ) (T : E →L[𝕜] F) :
     T.MemWeakSchatten p ↔ T.weakSchattenENorm p < ⊤ := by
   rw [memWeakSchatten_iff_weakSchattenENorm_ne_top, lt_top_iff_ne_top]
+
 theorem not_memWeakSchatten_of_nonpos {p : ℝ} (hp : p ≤ 0) (T : E →L[𝕜] F) :
     ¬ T.MemWeakSchatten p := fun h ↦ (not_lt.mpr hp) h.pos
+
 theorem mul_singularValue_le_weakSchattenENorm {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) (n : ℕ) :
     ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞) ≤ T.weakSchattenENorm p := by
   rw [weakSchattenENorm_of_pos hp]
   exact le_iSup (fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞)) n
+
 theorem weakSchattenENorm_le_iff {p : ℝ} (hp : 0 < p) {T : E →L[𝕜] F} {C : ℝ≥0∞} :
     T.weakSchattenENorm p ≤ C ↔
       ∀ n : ℕ, ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞) ≤ C := by
   rw [weakSchattenENorm_of_pos hp, iSup_le_iff]
+
 @[simp] theorem weakSchattenENorm_one (T : E →L[𝕜] F) :
     T.weakSchattenENorm 1 = T.weakTraceENorm := by
   rw [weakSchattenENorm_of_pos zero_lt_one, weakTraceENorm_def]; simp
+
 @[simp] theorem weakSchattenNorm_one (T : E →L[𝕜] F) :
     T.weakSchattenNorm 1 = T.weakTraceNorm := by simp [weakSchattenNorm_def, weakTraceNorm_def]
+
 theorem memWeakSchatten_one_iff (T : E →L[𝕜] F) :
     T.MemWeakSchatten 1 ↔ T.IsWeakTraceClass := by simp
+
 theorem weakSchattenENorm_zero {p : ℝ} (hp : 0 < p) : (0 : E →L[𝕜] F).weakSchattenENorm p = 0 := by
   simp [weakSchattenENorm_of_pos hp]
+
 theorem weakSchattenNorm_zero (p : ℝ) : (0 : E →L[𝕜] F).weakSchattenNorm p = 0 := by
   by_cases hp : 0 < p <;> simp [weakSchattenNorm_def, weakSchattenENorm_zero, hp, not_lt.mp]
+
 theorem memWeakSchatten_zero {p : ℝ} (hp : 0 < p) : (0 : E →L[𝕜] F).MemWeakSchatten p := by
   rw [memWeakSchatten_iff_weakSchattenENorm_ne_top, weakSchattenENorm_zero hp]
   exact ENNReal.zero_ne_top
+
 theorem enorm_le_weakSchattenENorm (p : ℝ) (T : E →L[𝕜] F) : ‖T‖ₑ ≤ T.weakSchattenENorm p := by
   by_cases hp : 0 < p
   · simpa [eNorm_eq_nnNorm] using T.mul_singularValue_le_weakSchattenENorm hp 0
   · rw [weakSchattenENorm_of_nonpos (not_lt.mp hp)]; exact le_top
+
 theorem norm_le_weakSchattenNorm {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemWeakSchatten p) :
     ‖T‖ ≤ T.weakSchattenNorm p := by
   simpa [weakSchattenNorm_def, toReal_eNorm] using
     ENNReal.toReal_mono hT.weakSchattenENorm_ne_top (T.enorm_le_weakSchattenENorm p)
+
 theorem weakSchattenENorm_eq_zero_iff_enorm_zero {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) :
     T.weakSchattenENorm p = 0 ↔ ‖T‖ₑ = 0 :=
   ⟨fun h ↦ le_antisymm (h ▸ T.enorm_le_weakSchattenENorm p) bot_le,
    fun h ↦ le_antisymm ((weakSchattenENorm_le_iff hp).mpr fun n ↦ by
      have hnn : ‖T‖₊ = 0 := ENNReal.coe_eq_zero.mp (by rwa [← eNorm_eq_nnNorm])
      simp [le_antisymm ((T.singularValue_le_nnnorm n).trans_eq hnn) zero_le]) zero_le⟩
+
 theorem weakSchattenENorm_smul {p : ℝ} (hp : 0 < p) (c : 𝕜) (T : E →L[𝕜] F) :
     (c • T).weakSchattenENorm p = ‖c‖ₑ * T.weakSchattenENorm p := by
   rw [weakSchattenENorm_of_pos hp, weakSchattenENorm_of_pos hp, ENNReal.mul_iSup]
   congr 1; ext n; rw [singularValue_smul, ENNReal.coe_mul, eNorm_eq_nnNorm]; ring
+
 theorem weakSchattenNorm_smul {p : ℝ} (hp : 0 < p) (c : 𝕜) (T : E →L[𝕜] F) :
     (c • T).weakSchattenNorm p = ‖c‖ * T.weakSchattenNorm p := by
   rw [weakSchattenNorm_def, weakSchattenENorm_smul hp, ENNReal.toReal_mul, toReal_eNorm,
     weakSchattenNorm_def]
+
 theorem MemWeakSchatten.smul {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemWeakSchatten p) (c : 𝕜) :
     (c • T).MemWeakSchatten p := by
   rw [memWeakSchatten_iff_weakSchattenENorm_ne_top, weakSchattenENorm_smul hT.pos]
   exact ENNReal.mul_ne_top eNorm_ne_top hT.weakSchattenENorm_ne_top
+
 @[simp, grind =] theorem weakSchattenENorm_neg (p : ℝ) (T : E →L[𝕜] F) :
     (-T).weakSchattenENorm p = T.weakSchattenENorm p := by
   by_cases hp : 0 < p
   · rw [← neg_one_smul 𝕜 T, weakSchattenENorm_smul hp, eNorm_neg, eNorm_one, one_mul]
   · simp [not_lt.mp hp]
+
 @[simp] theorem weakSchattenNorm_neg (p : ℝ) (T : E →L[𝕜] F) :
     (-T).weakSchattenNorm p = T.weakSchattenNorm p := by simp [weakSchattenNorm_def]
+
 theorem MemWeakSchatten.neg {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemWeakSchatten p) :
     (-T).MemWeakSchatten p := by
   simpa only [memWeakSchatten_iff_weakSchattenENorm_ne_top, weakSchattenENorm_neg] using hT
+
 theorem weakSchattenENorm_comp_comp_le {p : ℝ} (hp : 0 < p) (A : G →L[𝕜] H) (T : F →L[𝕜] G)
     (B : E →L[𝕜] F) :
     (A ∘L T ∘L B).weakSchattenENorm p ≤ ‖A‖ₑ * T.weakSchattenENorm p * ‖B‖ₑ :=
@@ -303,16 +337,19 @@ theorem weakSchattenENorm_comp_comp_le {p : ℝ} (hp : 0 < p) (A : G →L[𝕜] 
     _ = ‖A‖ₑ * (((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞)) * ‖B‖ₑ := by ring
     _ ≤ ‖A‖ₑ * T.weakSchattenENorm p * ‖B‖ₑ := by
           gcongr; exact T.mul_singularValue_le_weakSchattenENorm hp n
+
 theorem MemWeakSchatten.comp_comp (A : G →L[𝕜] H) {p : ℝ} {T : F →L[𝕜] G}
     (hT : T.MemWeakSchatten p) (B : E →L[𝕜] F) : (A ∘L T ∘L B).MemWeakSchatten p :=
   (memWeakSchatten_iff_weakSchattenENorm_ne_top p _).mpr <|
     ne_top_of_le_ne_top (ENNReal.mul_ne_top (ENNReal.mul_ne_top eNorm_ne_top
       hT.weakSchattenENorm_ne_top) eNorm_ne_top) (weakSchattenENorm_comp_comp_le hT.pos A T B)
+
 theorem weakSchattenENorm_comp_le_right {p : ℝ} (hp : 0 < p) (A : F →L[𝕜] G) (T : E →L[𝕜] F) :
     (A ∘L T).weakSchattenENorm p ≤ ‖A‖ₑ * T.weakSchattenENorm p := by
   have hid : ‖ContinuousLinearMap.id 𝕜 E‖ₑ ≤ 1 := by rw [eNorm_eq_nnNorm]; exact_mod_cast norm_id_le
   simpa using (show (A ∘L T ∘L .id 𝕜 E).weakSchattenENorm p ≤ _ from
     (weakSchattenENorm_comp_comp_le hp A T _).trans (mul_le_mul_right hid _))
+
 theorem weakSchattenENorm_comp_le_left {p : ℝ} (hp : 0 < p) (T : F →L[𝕜] G) (B : E →L[𝕜] F) :
     (T ∘L B).weakSchattenENorm p ≤ T.weakSchattenENorm p * ‖B‖ₑ := by
   have hid : ‖ContinuousLinearMap.id 𝕜 G‖ₑ ≤ 1 := by rw [eNorm_eq_nnNorm]; exact_mod_cast norm_id_le
@@ -321,6 +358,7 @@ theorem weakSchattenENorm_comp_le_left {p : ℝ} (hp : 0 < p) (T : F →L[𝕜] 
         weakSchattenENorm_comp_comp_le hp _ T B
     _ ≤ 1 * T.weakSchattenENorm p * ‖B‖ₑ := by gcongr
     _ = T.weakSchattenENorm p * ‖B‖ₑ := by rw [one_mul]
+
 @[simp] theorem weakSchattenENorm_comp_linearIsometryEquiv (p : ℝ) (T : E →L[𝕜] F)
     (e : E' ≃ₗᵢ[𝕜] E) :
     (T ∘L e.toLinearIsometry.toContinuousLinearMap).weakSchattenENorm p =
@@ -332,6 +370,7 @@ theorem weakSchattenENorm_comp_le_left {p : ℝ} (hp : 0 < p) (T : F →L[𝕜] 
         e.toLinearIsometry.toContinuousLinearMap =
         T ∘L e.toLinearIsometry.toContinuousLinearMap by ext x; simp] at h0
   simp only [weakSchattenENorm_def, h]
+
 @[simp] theorem weakSchattenENorm_linearIsometryEquiv_comp (p : ℝ) (T : E →L[𝕜] F)
     (f : F ≃ₗᵢ[𝕜] F') :
     (f.toLinearIsometry.toContinuousLinearMap ∘L T).weakSchattenENorm p =
@@ -343,6 +382,7 @@ theorem weakSchattenENorm_comp_le_left {p : ℝ} (hp : 0 < p) (T : F →L[𝕜] 
         (LinearIsometryEquiv.refl 𝕜 E).toLinearIsometry.toContinuousLinearMap =
         f.toLinearIsometry.toContinuousLinearMap ∘L T by ext x; simp] at h0
   simp only [weakSchattenENorm_def, h]
+
 theorem weakSchattenENorm_antitone {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (T : E →L[𝕜] F) :
     T.weakSchattenENorm q ≤ T.weakSchattenENorm p :=
   (weakSchattenENorm_le_iff (hp.trans_le hpq)).mpr fun n ↦
@@ -350,10 +390,12 @@ theorem weakSchattenENorm_antitone {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (T :
       (by exact_mod_cast Nat.succ_le_succ (Nat.zero_le n))
       (one_div_le_one_div_of_le hp hpq)) _).trans
       (T.mul_singularValue_le_weakSchattenENorm hp n)
+
 theorem MemWeakSchatten.mono {p q : ℝ} (hpq : p ≤ q) {T : E →L[𝕜] F} (hT : T.MemWeakSchatten p) :
     T.MemWeakSchatten q :=
   (memWeakSchatten_iff_weakSchattenENorm_ne_top q T).mpr <|
     ne_top_of_le_ne_top hT.weakSchattenENorm_ne_top (T.weakSchattenENorm_antitone hT.pos hpq)
+
 theorem weakSchattenENorm_le_of_rank_le {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) {r : ℕ}
     (hT : T.rank ≤ r) : T.weakSchattenENorm p ≤ (r : ℝ≥0∞) ^ (1 / p) * ‖T‖ₑ :=
   (weakSchattenENorm_le_iff hp).mpr fun n ↦ by
@@ -362,10 +404,12 @@ theorem weakSchattenENorm_le_of_rank_le {p : ℝ} (hp : 0 < p) (T : E →L[𝕜]
       exact mul_le_mul' (ENNReal.rpow_le_rpow (by exact_mod_cast hnr) (one_div_nonneg.mpr hp.le))
         (ENNReal.coe_le_coe.mpr (T.singularValue_le_nnnorm n))
     · rw [singularValue_eq_zero_of_rank_le (hT.trans (Nat.cast_le.mpr hrn))]; simp
+
 theorem weakSchattenENorm_eq_enorm_of_rank_le_one {p : ℝ} (hp : 0 < p) {T : E →L[𝕜] F}
     (hT : T.rank ≤ 1) : T.weakSchattenENorm p = ‖T‖ₑ :=
   le_antisymm (by simpa using T.weakSchattenENorm_le_of_rank_le hp (r := 1) (by simpa using hT))
     (T.enorm_le_weakSchattenENorm p)
+
 @[simp] theorem weakSchattenENorm_smulRight {p : ℝ} (hp : 0 < p) (f : StrongDual 𝕜 E) (y : F) :
     (f.smulRight y).weakSchattenENorm p = ‖f‖ₑ * ‖y‖ₑ := by
   have hr : (f.smulRight y).rank ≤ 1 := (Submodule.rank_mono (by
@@ -468,16 +512,20 @@ def limsupWeakSchattenENorm (p : ℝ) (T : E →L[𝕜] F) : ℝ≥0∞ :=
   if 0 < p then
     Filter.limsup (fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞)) atTop
   else ⊤
+
 /-- Lower asymptotic weak Schatten functional `liminf (n + 1)^{1/p} aₙ(T)` for `p > 0` (`⊤` else).
 Its $p$-th power coincides with Birman–Solomyak's $\mathsf{g}_p(T)$. -/
 def liminfWeakSchattenENorm (p : ℝ) (T : E →L[𝕜] F) : ℝ≥0∞ :=
   if 0 < p then
     Filter.liminf (fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞)) atTop
   else ⊤
+
 /-- Real-valued upper asymptotic weak Schatten functional `(T.limsupWeakSchattenENorm p).toReal`. -/
 def limsupWeakSchatten (p : ℝ) (T : E →L[𝕜] F) : ℝ := (T.limsupWeakSchattenENorm p).toReal
+
 /-- Real-valued lower asymptotic weak Schatten functional `(T.liminfWeakSchattenENorm p).toReal`. -/
 def liminfWeakSchatten (p : ℝ) (T : E →L[𝕜] F) : ℝ := (T.liminfWeakSchattenENorm p).toReal
+
 /-- Membership in the **separable weak Schatten class** $\mathcal{S}_{p,\infty}^0$ ($p > 0$). -/
 def MemWeakSchattenZero (p : ℝ) (T : E →L[𝕜] F) : Prop :=
   0 < p ∧ T.limsupWeakSchattenENorm p = 0
@@ -486,68 +534,89 @@ theorem limsupWeakSchattenENorm_def (p : ℝ) (T : E →L[𝕜] F) : T.limsupWea
     if 0 < p then
       Filter.limsup (fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞)) atTop
     else ⊤ := by rw [limsupWeakSchattenENorm]
+
 theorem liminfWeakSchattenENorm_def (p : ℝ) (T : E →L[𝕜] F) : T.liminfWeakSchattenENorm p =
     if 0 < p then
       Filter.liminf (fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞)) atTop
     else ⊤ := by rw [liminfWeakSchattenENorm]
+
 theorem limsupWeakSchattenENorm_of_pos {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) :
     T.limsupWeakSchattenENorm p = Filter.limsup
       (fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞)) atTop := by
   rw [limsupWeakSchattenENorm_def, ite_eq_left_iff.mpr fun h ↦ absurd hp h]
+
 theorem liminfWeakSchattenENorm_of_pos {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) :
     T.liminfWeakSchattenENorm p = Filter.liminf
       (fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) * (T.singularValue n : ℝ≥0∞)) atTop := by
   rw [liminfWeakSchattenENorm_def, ite_eq_left_iff.mpr fun h ↦ absurd hp h]
+
 @[simp, grind =] theorem limsupWeakSchattenENorm_of_nonpos {p : ℝ} (hp : p ≤ 0) (T : E →L[𝕜] F) :
     T.limsupWeakSchattenENorm p = ⊤ := by
   rw [limsupWeakSchattenENorm_def, ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hp)]
+
 @[simp, grind =] theorem liminfWeakSchattenENorm_of_nonpos {p : ℝ} (hp : p ≤ 0) (T : E →L[𝕜] F) :
     T.liminfWeakSchattenENorm p = ⊤ := by
   rw [liminfWeakSchattenENorm_def, ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hp)]
+
 theorem limsupWeakSchatten_def (p : ℝ) (T : E →L[𝕜] F) :
     T.limsupWeakSchatten p = (T.limsupWeakSchattenENorm p).toReal := by rw [limsupWeakSchatten]
+
 theorem liminfWeakSchatten_def (p : ℝ) (T : E →L[𝕜] F) :
     T.liminfWeakSchatten p = (T.liminfWeakSchattenENorm p).toReal := by rw [liminfWeakSchatten]
+
 theorem limsupWeakSchatten_nonneg (p : ℝ) (T : E →L[𝕜] F) : 0 ≤ T.limsupWeakSchatten p :=
   ENNReal.toReal_nonneg
+
 theorem liminfWeakSchatten_nonneg (p : ℝ) (T : E →L[𝕜] F) : 0 ≤ T.liminfWeakSchatten p :=
   ENNReal.toReal_nonneg
+
 theorem memWeakSchattenZero_def (p : ℝ) (T : E →L[𝕜] F) :
     T.MemWeakSchattenZero p ↔ 0 < p ∧ T.limsupWeakSchattenENorm p = 0 := by rw [MemWeakSchattenZero]
+
 @[simp, grind =] theorem memWeakSchattenZero_iff {p : ℝ} {T : E →L[𝕜] F} :
     T.MemWeakSchattenZero p ↔ 0 < p ∧ T.limsupWeakSchattenENorm p = 0 := memWeakSchattenZero_def p T
+
 theorem MemWeakSchattenZero.pos {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemWeakSchattenZero p) : 0 < p :=
   hT.1
+
 theorem MemWeakSchattenZero.limsupWeakSchattenENorm_eq_zero {p : ℝ} {T : E →L[𝕜] F}
     (hT : T.MemWeakSchattenZero p) : T.limsupWeakSchattenENorm p = 0 := hT.2
+
 theorem liminfWeakSchattenENorm_le_limsupWeakSchattenENorm (p : ℝ) (T : E →L[𝕜] F) :
     T.liminfWeakSchattenENorm p ≤ T.limsupWeakSchattenENorm p := by
   by_cases hp : 0 < p
   · rw [liminfWeakSchattenENorm_of_pos hp, limsupWeakSchattenENorm_of_pos hp]
     exact liminf_le_limsup
   · simp [not_lt.mp hp]
+
 theorem limsupWeakSchattenENorm_le_weakSchattenENorm (p : ℝ) (T : E →L[𝕜] F) :
     T.limsupWeakSchattenENorm p ≤ T.weakSchattenENorm p := by
   by_cases hp : 0 < p
   · rw [limsupWeakSchattenENorm_of_pos hp, weakSchattenENorm_of_pos hp]; exact limsup_le_iSup
   · simp [not_lt.mp hp]
+
 theorem liminfWeakSchattenENorm_le_weakSchattenENorm (p : ℝ) (T : E →L[𝕜] F) :
     T.liminfWeakSchattenENorm p ≤ T.weakSchattenENorm p :=
   (T.liminfWeakSchattenENorm_le_limsupWeakSchattenENorm p).trans
     (T.limsupWeakSchattenENorm_le_weakSchattenENorm p)
+
 theorem MemWeakSchatten.limsupWeakSchattenENorm_ne_top {p : ℝ} {T : E →L[𝕜] F}
     (hT : T.MemWeakSchatten p) : T.limsupWeakSchattenENorm p ≠ ⊤ :=
   ne_top_of_le_ne_top hT.weakSchattenENorm_ne_top (T.limsupWeakSchattenENorm_le_weakSchattenENorm p)
+
 theorem MemWeakSchatten.liminfWeakSchattenENorm_ne_top {p : ℝ} {T : E →L[𝕜] F}
     (hT : T.MemWeakSchatten p) : T.liminfWeakSchattenENorm p ≠ ⊤ :=
   ne_top_of_le_ne_top hT.weakSchattenENorm_ne_top (T.liminfWeakSchattenENorm_le_weakSchattenENorm p)
+
 theorem MemWeakSchatten.liminfWeakSchatten_le_limsupWeakSchatten {p : ℝ} {T : E →L[𝕜] F}
     (hT : T.MemWeakSchatten p) : T.liminfWeakSchatten p ≤ T.limsupWeakSchatten p :=
   ENNReal.toReal_mono hT.limsupWeakSchattenENorm_ne_top
     (T.liminfWeakSchattenENorm_le_limsupWeakSchattenENorm p)
+
 theorem MemWeakSchatten.limsupWeakSchatten_le_weakSchattenNorm {p : ℝ} {T : E →L[𝕜] F}
     (hT : T.MemWeakSchatten p) : T.limsupWeakSchatten p ≤ T.weakSchattenNorm p :=
   ENNReal.toReal_mono hT.weakSchattenENorm_ne_top (T.limsupWeakSchattenENorm_le_weakSchattenENorm p)
+
 theorem memWeakSchatten_iff_limsupWeakSchattenENorm_ne_top (p : ℝ) (T : E →L[𝕜] F) :
     T.MemWeakSchatten p ↔ T.limsupWeakSchattenENorm p ≠ ⊤ := by
   refine ⟨fun hT ↦ hT.limsupWeakSchattenENorm_ne_top, fun hne ↦ ?_⟩
@@ -567,43 +636,54 @@ theorem memWeakSchatten_iff_limsupWeakSchattenENorm_ne_top (p : ℝ) (T : E →L
   · exact (Finset.le_sup (f := fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ≥0∞) ^ (1 / p) *
       (T.singularValue n : ℝ≥0∞)) (Finset.mem_range.mpr hn)).trans (le_max_right _ _)
   · exact (hN n hn).le.trans (le_max_left _ _)
+
 theorem MemWeakSchattenZero.memWeakSchatten {p : ℝ} {T : E →L[𝕜] F}
     (hT : T.MemWeakSchattenZero p) : T.MemWeakSchatten p := by
   rw [memWeakSchatten_iff_limsupWeakSchattenENorm_ne_top, hT.2]; exact ENNReal.zero_ne_top
+
 theorem limsupWeakSchattenENorm_zero {p : ℝ} (hp : 0 < p) :
     (0 : E →L[𝕜] F).limsupWeakSchattenENorm p = 0 := by simp [limsupWeakSchattenENorm_of_pos hp]
+
 theorem liminfWeakSchattenENorm_zero {p : ℝ} (hp : 0 < p) :
     (0 : E →L[𝕜] F).liminfWeakSchattenENorm p = 0 := by simp [liminfWeakSchattenENorm_of_pos hp]
+
 theorem memWeakSchattenZero_zero {p : ℝ} (hp : 0 < p) : (0 : E →L[𝕜] F).MemWeakSchattenZero p :=
   ⟨hp, limsupWeakSchattenENorm_zero hp⟩
+
 private theorem map_limsup_const_mul {α : Type*} {f : Filter α} [f.NeBot] {a : ℝ≥0∞}
     (ha : a ≠ ⊤) (u : α → ℝ≥0∞) : f.limsup (fun x ↦ a * u x) = a * f.limsup u :=
   (Monotone.map_limsup_of_continuousAt (f := (a * ·)) (fun _ _ h ↦ mul_le_mul_right h a) u
     (ENNReal.continuous_const_mul ha).continuousAt).symm
+
 private theorem map_liminf_const_mul {α : Type*} {f : Filter α} [f.NeBot] {a : ℝ≥0∞}
     (ha : a ≠ ⊤) (u : α → ℝ≥0∞) : f.liminf (fun x ↦ a * u x) = a * f.liminf u :=
   (Monotone.map_liminf_of_continuousAt (f := (a * ·)) (fun _ _ h ↦ mul_le_mul_right h a) u
     (ENNReal.continuous_const_mul ha).continuousAt).symm
+
 theorem limsupWeakSchattenENorm_smul {p : ℝ} (hp : 0 < p) (c : 𝕜) (T : E →L[𝕜] F) :
     (c • T).limsupWeakSchattenENorm p = ‖c‖ₑ * T.limsupWeakSchattenENorm p := by
   rw [limsupWeakSchattenENorm_of_pos hp, limsupWeakSchattenENorm_of_pos hp,
     ← map_limsup_const_mul eNorm_ne_top]
   congr 1; ext n; rw [singularValue_smul, ENNReal.coe_mul, eNorm_eq_nnNorm]; ring
+
 theorem liminfWeakSchattenENorm_smul {p : ℝ} (hp : 0 < p) (c : 𝕜) (T : E →L[𝕜] F) :
     (c • T).liminfWeakSchattenENorm p = ‖c‖ₑ * T.liminfWeakSchattenENorm p := by
   rw [liminfWeakSchattenENorm_of_pos hp, liminfWeakSchattenENorm_of_pos hp,
     ← map_liminf_const_mul eNorm_ne_top]
   congr 1; ext n; rw [singularValue_smul, ENNReal.coe_mul, eNorm_eq_nnNorm]; ring
+
 @[simp, grind =] theorem limsupWeakSchattenENorm_neg (p : ℝ) (T : E →L[𝕜] F) :
     (-T).limsupWeakSchattenENorm p = T.limsupWeakSchattenENorm p := by
   by_cases hp : 0 < p
   · rw [← neg_one_smul 𝕜 T, limsupWeakSchattenENorm_smul hp, eNorm_neg, eNorm_one, one_mul]
   · simp [not_lt.mp hp]
+
 @[simp, grind =] theorem liminfWeakSchattenENorm_neg (p : ℝ) (T : E →L[𝕜] F) :
     (-T).liminfWeakSchattenENorm p = T.liminfWeakSchattenENorm p := by
   by_cases hp : 0 < p
   · rw [← neg_one_smul 𝕜 T, liminfWeakSchattenENorm_smul hp, eNorm_neg, eNorm_one, one_mul]
   · simp [not_lt.mp hp]
+
 theorem limsupWeakSchattenENorm_comp_comp_le {p : ℝ} (hp : 0 < p) (A : G →L[𝕜] H)
     (T : F →L[𝕜] G) (B : E →L[𝕜] F) :
     (A ∘L T ∘L B).limsupWeakSchattenENorm p ≤ ‖A‖ₑ * T.limsupWeakSchattenENorm p * ‖B‖ₑ := by
@@ -616,13 +696,16 @@ theorem limsupWeakSchattenENorm_comp_comp_le {p : ℝ} (hp : 0 < p) (A : G →L[
     _ = _ := by ring
   exact (limsup_le_limsup (Eventually.of_forall hle)).trans_eq
     ((map_limsup_const_mul (ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top) _).trans (by ring))
+
 theorem MemWeakSchattenZero.smul {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemWeakSchattenZero p) (c : 𝕜) :
     (c • T).MemWeakSchattenZero p :=
   ⟨hT.pos, by rw [limsupWeakSchattenENorm_smul hT.pos, hT.2, mul_zero]⟩
+
 theorem MemWeakSchattenZero.comp_comp (A : G →L[𝕜] H) {p : ℝ} {T : F →L[𝕜] G}
     (hT : T.MemWeakSchattenZero p) (B : E →L[𝕜] F) : (A ∘L T ∘L B).MemWeakSchattenZero p :=
   ⟨hT.pos, le_antisymm ((limsupWeakSchattenENorm_comp_comp_le hT.pos A T B).trans_eq (by
     rw [hT.2, mul_zero, zero_mul])) zero_le⟩
+
 theorem memWeakSchattenZero_iff_tendsto_zero {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) :
     T.MemWeakSchattenZero p ↔
       Tendsto (fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ) ^ (1 / p) * (T.singularValue n : ℝ)) atTop (𝓝 0) := by
@@ -914,22 +997,29 @@ variable {𝕜 E F : Type*} [RCLike 𝕜]
 @[simp] theorem weakSchattenENorm_adjoint (p : ℝ) (T : E →L[𝕜] F) :
     (T†).weakSchattenENorm p = T.weakSchattenENorm p := by
   simp only [weakSchattenENorm_def, singularValue_adjoint]
+
 @[simp] theorem weakSchattenNorm_adjoint (p : ℝ) (T : E →L[𝕜] F) :
     (T†).weakSchattenNorm p = T.weakSchattenNorm p := by simp [weakSchattenNorm_def]
+
 theorem memWeakSchatten_adjoint_iff (p : ℝ) (T : E →L[𝕜] F) :
     (T†).MemWeakSchatten p ↔ T.MemWeakSchatten p := by simp [memWeakSchatten_iff]
+
 @[simp] theorem limsupWeakSchattenENorm_adjoint (p : ℝ) (T : E →L[𝕜] F) :
     (T†).limsupWeakSchattenENorm p = T.limsupWeakSchattenENorm p := by
   simp only [limsupWeakSchattenENorm_def, singularValue_adjoint]
+
 @[simp] theorem liminfWeakSchattenENorm_adjoint (p : ℝ) (T : E →L[𝕜] F) :
     (T†).liminfWeakSchattenENorm p = T.liminfWeakSchattenENorm p := by
   simp only [liminfWeakSchattenENorm_def, singularValue_adjoint]
+
 @[simp] theorem weakSchattenENorm_modulus (p : ℝ) (T : E →L[𝕜] F) :
     T.modulus.weakSchattenENorm p = T.weakSchattenENorm p := by
   simp only [weakSchattenENorm_def, singularValue_modulus]
+
 @[simp] theorem limsupWeakSchattenENorm_modulus (p : ℝ) (T : E →L[𝕜] F) :
     T.modulus.limsupWeakSchattenENorm p = T.limsupWeakSchattenENorm p := by
   simp only [limsupWeakSchattenENorm_def, singularValue_modulus]
+
 @[simp] theorem liminfWeakSchattenENorm_modulus (p : ℝ) (T : E →L[𝕜] F) :
     T.modulus.liminfWeakSchattenENorm p = T.liminfWeakSchattenENorm p := by
   simp only [liminfWeakSchattenENorm_def, singularValue_modulus]
@@ -944,10 +1034,12 @@ theorem weakSchattenENorm_adjoint_comp_self {p : ℝ} (hp : 0 < p) (T : E →L[�
   rw [singularValue_adjoint_comp_self, ENNReal.coe_pow, ← ENNReal.rpow_two,
     ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ← ENNReal.rpow_mul, ENNReal.rpow_two]
   congr 2; ring
+
 theorem weakSchattenENorm_self_comp_adjoint {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) :
     (T ∘L T†).weakSchattenENorm (p / 2) = T.weakSchattenENorm p ^ 2 := by
   have h := weakSchattenENorm_adjoint_comp_self hp (T†)
   rwa [adjoint_adjoint, weakSchattenENorm_adjoint] at h
+
 /-- **Gram upper asymptotic identity:** `Λ_{p/2}(T† T) = Λ_p(T)²` for `p > 0`. -/
 theorem limsupWeakSchattenENorm_adjoint_comp_self {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) :
     (T† ∘L T).limsupWeakSchattenENorm (p / 2) = T.limsupWeakSchattenENorm p ^ 2 := by
@@ -960,10 +1052,12 @@ theorem limsupWeakSchattenENorm_adjoint_comp_self {p : ℝ} (hp : 0 < p) (T : E 
   rw [Function.comp_apply, singularValue_adjoint_comp_self, ENNReal.coe_pow,
     ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ← ENNReal.rpow_mul, ENNReal.rpow_two]
   congr 2; ring
+
 theorem limsupWeakSchattenENorm_self_comp_adjoint {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) :
     (T ∘L T†).limsupWeakSchattenENorm (p / 2) = T.limsupWeakSchattenENorm p ^ 2 := by
   have h := limsupWeakSchattenENorm_adjoint_comp_self hp (T†)
   rwa [adjoint_adjoint, limsupWeakSchattenENorm_adjoint] at h
+
 /-- **Gram lower asymptotic identity:** `λ_{p/2}(T† T) = λ_p(T)²` for `p > 0`. -/
 theorem liminfWeakSchattenENorm_adjoint_comp_self {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) :
     (T† ∘L T).liminfWeakSchattenENorm (p / 2) = T.liminfWeakSchattenENorm p ^ 2 := by
@@ -976,6 +1070,7 @@ theorem liminfWeakSchattenENorm_adjoint_comp_self {p : ℝ} (hp : 0 < p) (T : E 
   rw [Function.comp_apply, singularValue_adjoint_comp_self, ENNReal.coe_pow,
     ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ← ENNReal.rpow_mul, ENNReal.rpow_two]
   congr 2; ring
+
 theorem liminfWeakSchattenENorm_self_comp_adjoint {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) :
     (T ∘L T†).liminfWeakSchattenENorm (p / 2) = T.liminfWeakSchattenENorm p ^ 2 := by
   have h := liminfWeakSchattenENorm_adjoint_comp_self hp (T†)

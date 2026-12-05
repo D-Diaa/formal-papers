@@ -1035,8 +1035,10 @@ section ConcreteRatTateWitness
 
 private instance (v : HeightOneSpectrum (𝓞 ℚ)) : Finite (𝓞 ℚ ⧸ v.asIdeal) :=
   Ideal.finiteQuotientOfFreeOfNeBot v.asIdeal v.ne_bot
+
 private noncomputable instance (v : HeightOneSpectrum (𝓞 ℚ)) :
     MeasurableSpace (v.adicCompletion ℚ)ˣ := borel _
+
 private instance (v : HeightOneSpectrum (𝓞 ℚ)) : BorelSpace (v.adicCompletion ℚ)ˣ := ⟨rfl⟩
 
 /-- Canonical Gaussian-indicator $S$-local test tensor in `SLocalSchwartz ℚ {ratPrimeTwo}`:

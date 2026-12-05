@@ -779,11 +779,13 @@ private lemma tendsto_measureReal_union_zero {Ω : Type*} [MeasurableSpace Ω]
     Tendsto (fun n ↦ P.real (A n ∪ B n)) atTop (nhds 0) :=
   squeeze_zero (fun _ ↦ measureReal_nonneg)
     (fun n ↦ measureReal_le_add_of_subset_union subset_rfl) (by simpa using hA.add hB)
+
 private lemma tendsto_natCast_rpow_of_neg {α : ℝ} (hα : α < 0) :
     Tendsto (fun n : ℕ ↦ (n : ℝ) ^ α) atTop (nhds 0) := by
   have h : (fun n : ℕ ↦ (n : ℝ) ^ α) = (fun x : ℝ ↦ x ^ (-(-α))) ∘ (Nat.cast : ℕ → ℝ) := by
     ext n; simp
   rw [h]; exact (tendsto_rpow_neg_atTop (neg_pos.mpr hα)).comp tendsto_natCast_atTop_atTop
+
 private lemma eventually_pos_of_div_tendsto {pDim : ℕ → ℕ} {γ : ℝ} (hγ : 0 < γ)
     (hratio : Tendsto (fun n : ℕ ↦ (pDim n : ℝ) / (n : ℝ)) atTop (nhds γ)) :
     ∀ᶠ n : ℕ in atTop, 0 < pDim n := by

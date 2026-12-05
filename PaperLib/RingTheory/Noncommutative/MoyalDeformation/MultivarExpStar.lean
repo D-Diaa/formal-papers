@@ -255,8 +255,10 @@ private def postRes : Module.End R P →ₐ[R] Module.End R (P →ₗ[R] P →�
 
 @[simp] private theorem preArg1_apply (D : P →ₗ[R] P) (T : P →ₗ[R] P →ₗ[R] P) (a b : P) :
     preArg1 D T a b = T (D a) b := rfl
+
 @[simp] private theorem preArg2_apply (D : P →ₗ[R] P) (T : P →ₗ[R] P →ₗ[R] P) (a b : P) :
     preArg2 D T a b = T a (D b) := rfl
+
 @[simp] private theorem postRes_apply (D : P →ₗ[R] P) (T : P →ₗ[R] P →ₗ[R] P) (a b : P) :
     postRes D T a b = D (T a b) := rfl
 
@@ -282,8 +284,10 @@ private theorem commute_preArg2 {D₁ D₂ : P →ₗ[R] P} (h : Commute D₁ D�
 
 private theorem commute_preArg1_preArg2 (D₁ D₂ : P →ₗ[R] P) :
     Commute (preArg1 D₁) (preArg2 D₂) := by ext T a b; simp [mul_apply_eq_comp]
+
 private theorem commute_postRes_preArg1 (D₁ D₂ : P →ₗ[R] P) :
     Commute (postRes D₁) (preArg1 D₂) := by ext T a b; simp [mul_apply_eq_comp]
+
 private theorem commute_postRes_preArg2 (D₁ D₂ : P →ₗ[R] P) :
     Commute (postRes D₁) (preArg2 D₂) := by ext T a b; simp [mul_apply_eq_comp]
 
@@ -355,10 +359,13 @@ private def mul₃ : P →ₗ[R] P →ₗ[R] P →ₗ[R] P where
   map_smul' _ _ := by ext; simp
 
 @[simp] private theorem mul₃_apply (a b d : P) : mul₃ R P a b d = a * b * d := rfl
+
 @[simp] private theorem pre3Slot0_apply (D : P →ₗ[R] P) (T : P →ₗ[R] P →ₗ[R] P →ₗ[R] P)
     (a b d : P) : pre3Slot0 D T a b d = T (D a) b d := rfl
+
 @[simp] private theorem pre3Slot1_apply (D : P →ₗ[R] P) (T : P →ₗ[R] P →ₗ[R] P →ₗ[R] P)
     (a b d : P) : pre3Slot1 D T a b d = T a (D b) d := rfl
+
 @[simp] private theorem pre3Slot2_apply (D : P →ₗ[R] P) (T : P →ₗ[R] P →ₗ[R] P →ₗ[R] P)
     (a b d : P) : pre3Slot2 D T a b d = T a b (D d) := rfl
 
@@ -388,6 +395,7 @@ private def liftRightMul : (P →ₗ[R] P →ₗ[R] P) →ₗ[R] (P →ₗ[R] P 
 
 @[simp] private theorem liftLeftMul_apply (S : P →ₗ[R] P →ₗ[R] P) (a b d : P) :
     liftLeftMul S a b d = S a b * d := rfl
+
 @[simp] private theorem liftRightMul_apply (S : P →ₗ[R] P →ₗ[R] P) (a b d : P) :
     liftRightMul S a b d = a * S b d := rfl
 

@@ -59,18 +59,25 @@ section EuclideanSign
 
 /-- All-ones causal sign vector `fun _ ↦ 1` representing standard Euclidean signature. -/
 def euclSign (m : ℕ) : Fin m → ℝ := fun _ ↦ 1
+
 theorem euclSign_def (m : ℕ) : euclSign m = fun _ ↦ 1 := rfl
+
 @[simp, grind =] theorem euclSign_apply {m : ℕ} (i : Fin m) : euclSign m i = 1 := rfl
+
 /-- The Euclidean sign vector `euclSign m` is a causal sign vector. -/
 theorem isCausalSignVec_euclSign (m : ℕ) : IsCausalSignVec (euclSign m) := fun _ ↦ by simp
+
 @[grind =] theorem signedInner_euclSign {m : ℕ} (u v : Fin m → ℝ) :
     signedInner (euclSign m) u v = u ⬝ᵥ v := by simp [signedInner_apply, dotProduct]
+
 /-- Identification of `signedInner (euclSign m)` with `EuclideanSpace ℝ (Fin m)` inner prod. -/
 theorem signedInner_euclSign_toLp {m : ℕ} (u v : Fin m → ℝ) :
     signedInner (euclSign m) u v = ⟪toLp 2 u, toLp 2 v⟫ := by
   rw [signedInner_euclSign, EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct_comm]
+
 private lemma dotProduct_self_nonneg {m : ℕ} (u : Fin m → ℝ) : 0 ≤ u ⬝ᵥ u := by
   simpa [dotProduct, ← sq] using Finset.sum_nonneg fun i _ ↦ sq_nonneg (u i)
+
 /-- Euclidean unit-normal characterization `N x ⬝ᵥ N x = 1` and orthogonality to partials. -/
 theorem isUnitNormalAt_euclSign_iff {n m : ℕ} {Ψ N : (Fin n → ℝ) → Fin m → ℝ} {x : Fin n → ℝ} :
     IsUnitNormalAt (euclSign m) Ψ N x ↔
@@ -80,14 +87,17 @@ theorem isUnitNormalAt_euclSign_iff {n m : ℕ} {Ψ N : (Fin n → ℝ) → Fin 
   rcases sq_eq_one_iff.mp hsq with h1 | hneg
   · exact h1
   · linarith [dotProduct_self_nonneg (N x)]
+
 /-- Entrywise Euclidean formula `g_{ij}(x) = ∂_i Ψ(x) ⬝ᵥ ∂_j Ψ(x)` for `firstFundForm`. -/
 theorem firstFundForm_euclSign_apply {n m : ℕ} (Ψ : (Fin n → ℝ) → Fin m → ℝ) (x : Fin n → ℝ)
     (i j : Fin n) : firstFundForm (euclSign m) Ψ x i j = coordPartial i Ψ x ⬝ᵥ coordPartial j Ψ x :=
   by rw [firstFundForm_apply, signedInner_euclSign]
+
 /-- Entrywise Euclidean formula `h_{ij}(x) = ∂_i ∂_j Ψ(x) ⬝ᵥ N(x)` for `secondFundForm`. -/
 theorem secondFundForm_euclSign_apply {n m : ℕ} (Ψ N : (Fin n → ℝ) → Fin m → ℝ) (x : Fin n → ℝ)
     (i j : Fin n) : secondFundForm (euclSign m) Ψ N x i j = secondPartial i j Ψ x ⬝ᵥ N x := by
   rw [secondFundForm_apply, signedInner_euclSign]
+
 /-- Euclidean Gaussian curvature at a unit normal equals `det h(x) / det g(x)`. -/
 theorem gaussCurv_euclSign_of_isUnitNormalAt {n m : ℕ} {Ψ N : (Fin n → ℝ) → Fin m → ℝ}
     {x : Fin n → ℝ} (hN : IsUnitNormalAt (euclSign m) Ψ N x) : gaussCurv (euclSign m) Ψ N x =
@@ -95,6 +105,7 @@ theorem gaussCurv_euclSign_of_isUnitNormalAt {n m : ℕ} {Ψ N : (Fin n → ℝ)
   have hNN : signedInner (euclSign m) (N x) (N x) = 1 := by
     rw [signedInner_euclSign]; exact (isUnitNormalAt_euclSign_iff.mp hN).1
   rw [gaussCurv_def, hNN, one_mul]
+
 /-- Euclidean mean curvature at a unit normal equals `tr(S(x)) / n`. -/
 theorem meanCurv_euclSign_of_isUnitNormalAt {n m : ℕ} {Ψ N : (Fin n → ℝ) → Fin m → ℝ}
     {x : Fin n → ℝ} (hN : IsUnitNormalAt (euclSign m) Ψ N x) :
@@ -110,10 +121,13 @@ section TauCetiBridge
 -/
 def liftEuclideanMap {n m : ℕ} (Ψ : (Fin n → ℝ) → Fin m → ℝ) :
     EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) := fun p ↦ toLp 2 (Ψ (ofLp p))
+
 theorem liftEuclideanMap_def {n m : ℕ} (Ψ : (Fin n → ℝ) → Fin m → ℝ) :
     liftEuclideanMap Ψ = fun p ↦ toLp 2 (Ψ (ofLp p)) := rfl
+
 @[simp, grind =] theorem liftEuclideanMap_apply {n m : ℕ} (Ψ : (Fin n → ℝ) → Fin m → ℝ)
     (p : EuclideanSpace ℝ (Fin n)) : liftEuclideanMap Ψ p = toLp 2 (Ψ (ofLp p)) := rfl
+
 private lemma hasDerivAt_update_toLp {n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     HasDerivAt (fun t ↦ toLp 2 (Function.update x i t)) (EuclideanSpace.single i 1) (x i) := by
   have hfun : (fun t ↦ toLp 2 (Function.update x i t)) =
@@ -121,11 +135,13 @@ private lemma hasDerivAt_update_toLp {n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     ext t j; by_cases hji : j = i <;> [subst hji; skip] <;> simp [*]
   rw [hfun]; simpa using (((hasDerivAt_id (x i)).sub_const (x i)).smul_const
     (EuclideanSpace.single i (1 : ℝ))).const_add (toLp 2 x)
+
 private lemma hasDerivAt_ofLp_comp {m : ℕ} {g : ℝ → EuclideanSpace ℝ (Fin m)}
     {g' : EuclideanSpace ℝ (Fin m)} {t : ℝ} (hg : HasDerivAt g g' t) :
     HasDerivAt (fun s ↦ ofLp (g s)) (ofLp g') t := hasDerivAt_pi.mpr fun a ↦ by
   simpa [Function.comp_def] using
     (PiLp.proj 2 (fun _ : Fin m ↦ ℝ) a).hasFDerivAt.comp_hasDerivAt t hg
+
 /-- Evaluating `fderiv ℝ (liftEuclideanMap Ψ) (toLp 2 x)` on `EuclideanSpace.single i 1` recovers
 `toLp 2 (coordPartial i Ψ x)`. -/
 theorem fderiv_liftEuclideanMap_single {n m : ℕ} {Ψ : (Fin n → ℝ) → Fin m → ℝ}
@@ -139,6 +155,7 @@ theorem fderiv_liftEuclideanMap_single {n m : ℕ} {Ψ : (Fin n → ℝ) → Fin
       (fderiv ℝ (liftEuclideanMap Ψ) (toLp 2 x) (EuclideanSpace.single i 1)) (x i) := by
     simpa [Function.comp_def] using hfd.comp_hasDerivAt (x i) (hasDerivAt_update_toLp x i)
   ext a; exact congr_fun (hasDerivAt_ofLp_comp hcomp).coordPartial_eq.symm a
+
 private lemma fderiv_liftEuclideanMap_apply {n m : ℕ} {Ψ : (Fin n → ℝ) → Fin m → ℝ}
     {x : Fin n → ℝ} (hΨ : DifferentiableAt ℝ (liftEuclideanMap Ψ) (toLp 2 x))
     (v : EuclideanSpace ℝ (Fin n)) :
@@ -147,12 +164,14 @@ private lemma fderiv_liftEuclideanMap_apply {n m : ℕ} {Ψ : (Fin n → ℝ) �
   have hv : ∑ i : Fin n, v i • EuclideanSpace.single i (1 : ℝ) = v := by
     simpa [EuclideanSpace.basisFun_apply] using (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr v
   conv_lhs => rw [← hv]; simp only [map_sum, map_smul, fderiv_liftEuclideanMap_single hΨ]
+
 private lemma firstFundForm_euclSign_eq_gram {n m : ℕ} {Ψ : (Fin n → ℝ) → Fin m → ℝ}
     {x : Fin n → ℝ} (hΨ : DifferentiableAt ℝ (liftEuclideanMap Ψ) (toLp 2 x)) :
     firstFundForm (euclSign m) Ψ x = Matrix.gram ℝ (fun i : Fin n ↦
       fderiv ℝ (liftEuclideanMap Ψ) (toLp 2 x) (EuclideanSpace.single i 1)) := by
   ext i j; rw [firstFundForm_euclSign_apply, Matrix.gram_apply, fderiv_liftEuclideanMap_single hΨ i,
     fderiv_liftEuclideanMap_single hΨ j, ← signedInner_euclSign_toLp, signedInner_euclSign]
+
 private lemma injective_fderiv_liftEuclideanMap_iff {n m : ℕ} {Ψ : (Fin n → ℝ) → Fin m → ℝ}
     {x : Fin n → ℝ} (hΨ : DifferentiableAt ℝ (liftEuclideanMap Ψ) (toLp 2 x)) :
     Function.Injective (fderiv ℝ (liftEuclideanMap Ψ) (toLp 2 x)) ↔
@@ -174,6 +193,7 @@ private lemma injective_fderiv_liftEuclideanMap_iff {n m : ℕ} {Ψ : (Fin n →
       simpa only [fderiv_liftEuclideanMap_single hΨ] using
         (fderiv_liftEuclideanMap_apply hΨ v).symm.trans hv
     ext i; exact Fintype.linearIndependent_iff.mp hli (fun j ↦ v j) hv' i
+
 /-- At a differentiable non-degenerate point `x`, `fderiv ℝ (liftEuclideanMap Ψ) (toLp 2 x)` is
 injective. -/
 theorem injective_fderiv_liftEuclideanMap_of_isNonDegenerateAt {n m : ℕ}
@@ -182,6 +202,7 @@ theorem injective_fderiv_liftEuclideanMap_of_isNonDegenerateAt {n m : ℕ}
     (hnd : IsNonDegenerateAt (euclSign m) Ψ x) :
     Function.Injective (fderiv ℝ (liftEuclideanMap Ψ) (toLp 2 x)) :=
   (injective_fderiv_liftEuclideanMap_iff hΨ).mpr hnd
+
 private lemma toLp_secondPartial_eq_fderiv_fderiv {n m : ℕ} {Ψ : (Fin n → ℝ) → Fin m → ℝ}
     {x : Fin n → ℝ} (hΨ : ContDiffAt ℝ 2 (liftEuclideanMap Ψ) (toLp 2 x)) (i j : Fin n) :
     toLp 2 (secondPartial i j Ψ x) = fderiv ℝ (fderiv ℝ (liftEuclideanMap Ψ)) (toLp 2 x)
@@ -208,6 +229,7 @@ private lemma toLp_secondPartial_eq_fderiv_fderiv {n m : ℕ} {Ψ : (Fin n → �
     simpa [Function.comp_def] using hfd.comp_hasDerivAt (x i) (hasDerivAt_update_toLp x i)
   ext a
   exact congr_fun (hasDerivAt_ofLp_comp (hd_fderiv.congr_of_eventuallyEq hev)).secondPartial_eq a
+
 private lemma toLp_normal_mem_orthogonal {n m : ℕ} {Ψ N : (Fin n → ℝ) → Fin m → ℝ}
     {x : Fin n → ℝ} (hΨ : DifferentiableAt ℝ (liftEuclideanMap Ψ) (toLp 2 x))
     (hN : IsUnitNormalAt (euclSign m) Ψ N x) :
@@ -217,6 +239,7 @@ private lemma toLp_normal_mem_orthogonal {n m : ℕ} {Ψ N : (Fin n → ℝ) →
   exact Finset.sum_eq_zero fun i _ ↦ by
     rw [real_inner_smul_right, ← signedInner_euclSign_toLp, signedInner_euclSign, dotProduct_comm,
       (isUnitNormalAt_euclSign_iff.mp hN).2 i, mul_zero]
+
 /-- **TauCeti second fundamental form bridge.** Entrywise identification of `secondFundForm`
 with `TauCeti.secondFundamentalForm`. -/
 theorem secondFundForm_euclSign_eq_inner_tauCeti {n m : ℕ} {Ψ N : (Fin n → ℝ) → Fin m → ℝ}
@@ -269,6 +292,7 @@ theorem shapeOp_euclSign_eq_toMatrix_tauCeti {n m : ℕ} {Ψ N : (Fin n → ℝ)
       rw [isUnit_iff_ne_zero]; exact not_not.mpr (by simpa [isNonDegenerateAt_iff] using hnot)
     rw [shapeOp_def, Matrix.nonsing_inv_apply_not_isUnit _ hdet, Matrix.zero_mul,
       TauCeti.shapeOperator_of_not_injective hinj, map_zero]
+
 /-- **TauCeti Gaussian curvature bridge.** Identification of `gaussCurv` with
 `LinearMap.det (TauCeti.shapeOperator ...)`. -/
 theorem gaussCurv_euclSign_eq_det_tauCeti {n m : ℕ} {Ψ N : (Fin n → ℝ) → Fin m → ℝ}
@@ -291,6 +315,7 @@ theorem gaussCurv_euclSign_eq_det_tauCeti {n m : ℕ} {Ψ N : (Fin n → ℝ) �
       rw [signedInner_euclSign]; exact (isUnitNormalAt_euclSign_iff.mp hN).1
     rw [gaussCurv_eq_det_shapeOp hdet, hNN, one_mul, shapeOp_euclSign_eq_toMatrix_tauCeti hΨ hN,
       LinearMap.det_toMatrix]
+
 /-- **TauCeti mean curvature bridge.** Identification of `meanCurv` with
 `⟪toLp 2 (N x), TauCeti.meanCurvatureVector (liftEuclideanMap Ψ) (toLp 2 x)⟫ / n`. -/
 theorem meanCurv_euclSign_eq_inner_tauCeti {n m : ℕ}
@@ -317,6 +342,7 @@ def frenetStepVec {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     (F : Fin n → E) (k : Fin (n - 1) → ℝ) (i : Fin n) : E :=
   (if h₁ : 0 < (i : ℕ) then (-k ⟨(i : ℕ) - 1, by omega⟩) • F ⟨(i : ℕ) - 1, by omega⟩ else 0) +
     if h₂ : (i : ℕ) + 1 < n then k ⟨(i : ℕ), by omega⟩ • F ⟨(i : ℕ) + 1, h₂⟩ else 0
+
 theorem frenetStepVec_def {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     (F : Fin n → E) (k : Fin (n - 1) → ℝ) (i : Fin n) : frenetStepVec F k i =
       (if h₁ : 0 < (i : ℕ) then
@@ -329,6 +355,7 @@ theorem frenetStepVec_zero {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     frenetStepVec F k ⟨0, by omega⟩ = k ⟨0, by omega⟩ • F ⟨1, by omega⟩ := by
   have h₂ : (⟨0, by omega⟩ : Fin n).val + 1 < n := by simp; omega
   simp [frenetStepVec_def, h₂]
+
 /-- Evaluation of `frenetStepVec` at index `n - 1` when `2 ≤ n`. -/
 theorem frenetStepVec_last {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ} (hn : 2 ≤ n)
     (F : Fin n → E) (k : Fin (n - 1) → ℝ) :
@@ -340,21 +367,26 @@ theorem frenetStepVec_last {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
   have hF : (⟨(⟨n - 1, by omega⟩ : Fin n).val - 1, by omega⟩ : Fin n) =
       ⟨n - 2, by omega⟩ := Fin.ext (by simp; omega)
   simp only [frenetStepVec_def, h₁, ↓reduceDIte, h₂, add_zero, hk, hF]
+
 /-- Evaluation of `frenetStepVec` at an interior index `0 < i` and `i + 1 < n`. -/
 theorem frenetStepVec_middle {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     (F : Fin n → E) (k : Fin (n - 1) → ℝ) {i : Fin n} (h₁ : 0 < (i : ℕ))
     (h₂ : (i : ℕ) + 1 < n) : frenetStepVec F k i =
       (-k ⟨(i : ℕ) - 1, by omega⟩) • F ⟨(i : ℕ) - 1, by omega⟩ +
         k ⟨(i : ℕ), by omega⟩ • F ⟨(i : ℕ) + 1, h₂⟩ := by simp [frenetStepVec_def, h₁, h₂]
+
 theorem frenetStepVec_fin4_zero {E : Type*} [AddCommGroup E] [Module ℝ E]
     (F : Fin 4 → E) (k : Fin 3 → ℝ) : frenetStepVec F k 0 = k 0 • F 1 :=
   frenetStepVec_zero (by omega) F k
+
 theorem frenetStepVec_fin4_one {E : Type*} [AddCommGroup E] [Module ℝ E]
     (F : Fin 4 → E) (k : Fin 3 → ℝ) : frenetStepVec F k 1 = (-k 0) • F 0 + k 1 • F 2 :=
   frenetStepVec_middle F k (by decide) (by decide)
+
 theorem frenetStepVec_fin4_two {E : Type*} [AddCommGroup E] [Module ℝ E]
     (F : Fin 4 → E) (k : Fin 3 → ℝ) : frenetStepVec F k 2 = (-k 1) • F 1 + k 2 • F 3 :=
   frenetStepVec_middle F k (by decide) (by decide)
+
 theorem frenetStepVec_fin4_three {E : Type*} [AddCommGroup E] [Module ℝ E]
     (F : Fin 4 → E) (k : Fin 3 → ℝ) : frenetStepVec F k 3 = (-k 2) • F 2 :=
   frenetStepVec_last (by omega) F k
@@ -366,11 +398,13 @@ def IsFrenetFrameAt (n : ℕ) (α : ℝ → Fin n → ℝ) (F : ℝ → Fin n �
   ∃ hn : 0 < n, PseudoEuclidean.IsPseudoOrthonormalFrame (PseudoEuclidean.euclSign n)
     (PseudoEuclidean.euclSign n) (F t) ∧ HasDerivAt α (F t ⟨0, hn⟩) t ∧
     ∀ i : Fin n, HasDerivAt (fun s ↦ F s i) (frenetStepVec (F t) (fun j ↦ k j t) i) t
+
 theorem isFrenetFrameAt_def (n : ℕ) (α : ℝ → Fin n → ℝ) (F : ℝ → Fin n → Fin n → ℝ)
     (k : Fin (n - 1) → ℝ → ℝ) (t : ℝ) : IsFrenetFrameAt n α F k t =
       (∃ hn : 0 < n, PseudoEuclidean.IsPseudoOrthonormalFrame (PseudoEuclidean.euclSign n)
         (PseudoEuclidean.euclSign n) (F t) ∧ HasDerivAt α (F t ⟨0, hn⟩) t ∧
         ∀ i : Fin n, HasDerivAt (fun s ↦ F s i) (frenetStepVec (F t) (fun j ↦ k j t) i) t) := rfl
+
 @[simp, grind =] theorem isFrenetFrameAt_iff {n : ℕ} {α : ℝ → Fin n → ℝ}
     {F : ℝ → Fin n → Fin n → ℝ} {k : Fin (n - 1) → ℝ → ℝ} {t : ℝ} :
     IsFrenetFrameAt n α F k t ↔ ∃ hn : 0 < n,
@@ -378,12 +412,15 @@ theorem isFrenetFrameAt_def (n : ℕ) (α : ℝ → Fin n → ℝ) (F : ℝ → 
         (PseudoEuclidean.euclSign n) (F t) ∧ HasDerivAt α (F t ⟨0, hn⟩) t ∧
       ∀ i : Fin n, HasDerivAt (fun s ↦ F s i) (frenetStepVec (F t) (fun j ↦ k j t) i) t :=
   Iff.rfl
+
 /-- `(α, F, k)` is a Euclidean Frenet–Serret frame on `I : Set ℝ`. -/
 def IsFrenetFrameOn (n : ℕ) (α : ℝ → Fin n → ℝ) (F : ℝ → Fin n → Fin n → ℝ)
     (k : Fin (n - 1) → ℝ → ℝ) (I : Set ℝ) : Prop := ∀ t ∈ I, IsFrenetFrameAt n α F k t
+
 theorem isFrenetFrameOn_def (n : ℕ) (α : ℝ → Fin n → ℝ) (F : ℝ → Fin n → Fin n → ℝ)
     (k : Fin (n - 1) → ℝ → ℝ) (I : Set ℝ) :
     IsFrenetFrameOn n α F k I = (∀ t ∈ I, IsFrenetFrameAt n α F k t) := rfl
+
 @[simp, grind =] theorem isFrenetFrameOn_iff {n : ℕ} {α : ℝ → Fin n → ℝ}
     {F : ℝ → Fin n → Fin n → ℝ} {k : Fin (n - 1) → ℝ → ℝ} {I : Set ℝ} :
     IsFrenetFrameOn n α F k I ↔ ∀ t ∈ I, IsFrenetFrameAt n α F k t := Iff.rfl
@@ -392,26 +429,35 @@ section FrenetAPI
 variable {n : ℕ} {α : ℝ → Fin n → ℝ} {F : ℝ → Fin n → Fin n → ℝ}
   {k : Fin (n - 1) → ℝ → ℝ} {t : ℝ} {I J : Set ℝ}
 theorem IsFrenetFrameAt.pos_dim (h : IsFrenetFrameAt n α F k t) : 0 < n := h.1
+
 theorem IsFrenetFrameAt.orthonormal (h : IsFrenetFrameAt n α F k t) :
     PseudoEuclidean.IsPseudoOrthonormalFrame (PseudoEuclidean.euclSign n)
       (PseudoEuclidean.euclSign n) (F t) := h.2.1
+
 theorem IsFrenetFrameAt.dotProduct_self (h : IsFrenetFrameAt n α F k t) (i : Fin n) :
     F t i ⬝ᵥ F t i = 1 := by
   rw [← PseudoEuclidean.signedInner_euclSign, h.orthonormal.signedInner_self i,
     PseudoEuclidean.euclSign_apply]
+
 theorem IsFrenetFrameAt.dotProduct_of_ne (h : IsFrenetFrameAt n α F k t) {i j : Fin n}
     (hij : i ≠ j) : F t i ⬝ᵥ F t j = 0 := by
   rw [← PseudoEuclidean.signedInner_euclSign, h.orthonormal.signedInner_of_ne hij]
+
 theorem IsFrenetFrameAt.hasDerivAt_curve (h : IsFrenetFrameAt n α F k t) :
     HasDerivAt α (F t ⟨0, h.pos_dim⟩) t := h.2.2.1
+
 theorem IsFrenetFrameAt.deriv_curve (h : IsFrenetFrameAt n α F k t) :
     deriv α t = F t ⟨0, h.pos_dim⟩ := h.hasDerivAt_curve.deriv
+
 theorem IsFrenetFrameAt.hasDerivAt_frame (h : IsFrenetFrameAt n α F k t) (i : Fin n) :
     HasDerivAt (fun s ↦ F s i) (frenetStepVec (F t) (fun j ↦ k j t) i) t := h.2.2.2 i
+
 theorem IsFrenetFrameAt.deriv_frame (h : IsFrenetFrameAt n α F k t) (i : Fin n) :
     deriv (fun s ↦ F s i) t = frenetStepVec (F t) (fun j ↦ k j t) i := (h.hasDerivAt_frame i).deriv
+
 theorem IsFrenetFrameOn.mono (h : IsFrenetFrameOn n α F k I) (hJI : J ⊆ I) :
     IsFrenetFrameOn n α F k J := fun _ ht ↦ h _ (hJI ht)
+
 theorem IsFrenetFrameOn.at (h : IsFrenetFrameOn n α F k I) (ht : t ∈ I) :
     IsFrenetFrameAt n α F k t := h t ht
 end FrenetAPI
@@ -568,7 +614,9 @@ noncomputable def sphereCoords : {d : ℕ} → (Fin d → ℝ) → Fin (d + 1) �
   | d + 1, θ => Fin.snoc
       (fun j : Fin (d + 1) ↦ Real.cos (θ (Fin.last d)) * sphereCoords (Fin.init θ) j)
       (Real.sin (θ (Fin.last d)))
+
 theorem sphereCoords_zero (θ : Fin 0 → ℝ) : sphereCoords θ = fun _ ↦ 1 := rfl
+
 theorem sphereCoords_succ {d : ℕ} (θ : Fin (d + 1) → ℝ) : sphereCoords θ = Fin.snoc
     (fun j : Fin (d + 1) ↦ Real.cos (θ (Fin.last d)) * sphereCoords (Fin.init θ) j)
     (Real.sin (θ (Fin.last d))) := rfl
@@ -580,10 +628,12 @@ theorem sphereCoords_apply_zero : ∀ {d : ℕ} (θ : Fin d → ℝ),
   | d + 1, θ => by
       rw [sphereCoords_succ]; change Real.cos (θ (Fin.last d)) * sphereCoords (Fin.init θ) 0 = _
       rw [sphereCoords_apply_zero (Fin.init θ), Fin.prod_univ_castSucc, mul_comm]; rfl
+
 /-- Last coordinate formula `sphereCoords θ (Fin.last d) = Real.sin (θ ⟨d - 1, _⟩)` for `0 < d`. -/
 theorem sphereCoords_apply_last {d : ℕ} (hd : 0 < d) (θ : Fin d → ℝ) :
     sphereCoords θ (Fin.last d) = Real.sin (θ ⟨d - 1, by omega⟩) := by
   cases d with | zero => omega | succ d' => rw [sphereCoords_succ, Fin.snoc_last]; rfl
+
 /-- Interior coordinate formula `sphereCoords θ j = sin (θ_{j-1}) * ∏_{j ≤ k} cos (θ_k)`. -/
 theorem sphereCoords_apply_mid : ∀ {d : ℕ} (θ : Fin d → ℝ) {j : Fin (d + 1)}
     (hj0 : 0 < (j : ℕ)) (hjd : (j : ℕ) < d),
@@ -614,6 +664,7 @@ theorem sphereCoords_apply_mid : ∀ {d : ℕ} (θ : Fin d → ℝ) {j : Fin (d 
       · rw [sphereCoords_apply_mid (Fin.init θ) (by simpa [j'] using hj0) (by omega)]
         have hsin : Fin.init θ ⟨(j' : ℕ) - 1, by omega⟩ = θ ⟨(j : ℕ) - 1, by omega⟩ := rfl
         rw [hsin]; ring
+
 /-- Explicit 3D specialization of `sphereCoords` at `d = 2`. -/
 theorem sphereCoords_fin3 (θ : Fin 2 → ℝ) : sphereCoords θ =
     ![Real.cos (θ 0) * Real.cos (θ 1), Real.sin (θ 0) * Real.cos (θ 1), Real.sin (θ 1)] := by
@@ -623,6 +674,7 @@ theorem sphereCoords_fin3 (θ : Fin 2 → ℝ) : sphereCoords θ =
     have hflt : Finset.univ.filter (fun k : Fin 2 ↦ ((1 : Fin 3) : ℕ) ≤ (k : ℕ)) = {1} := by decide
     rw [hflt, Finset.prod_singleton]; rfl
   · change sphereCoords θ (Fin.last 2) = _; rw [sphereCoords_apply_last (by omega)]; rfl
+
 /-- Real-analytic smoothness (`ContDiff ℝ ⊤`) of `sphereCoords`. -/
 theorem contDiff_sphereCoords : ∀ {d : ℕ}, ContDiff ℝ ⊤ (sphereCoords (d := d))
   | 0 => by
@@ -639,6 +691,7 @@ theorem contDiff_sphereCoords : ∀ {d : ℕ}, ContDiff ℝ ⊤ (sphereCoords (d
         exact (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last d)).cos.mul
           ((contDiff_pi.mp (contDiff_sphereCoords (d := d)) j).comp
             (contDiff_pi.mpr fun k ↦ contDiff_apply ℝ (fun _ ↦ ℝ) k.castSucc))
+
 /-- Every point `sphereCoords θ` lies on the unit sphere $S^d \subset \mathbb{R}^{d+1}$. -/
 theorem sum_sq_sphereCoords : ∀ {d : ℕ} (θ : Fin d → ℝ),
     ∑ j : Fin (d + 1), sphereCoords θ j ^ 2 = 1
@@ -647,6 +700,7 @@ theorem sum_sq_sphereCoords : ∀ {d : ℕ} (θ : Fin d → ℝ),
       rw [sphereCoords_succ, Fin.sum_univ_castSucc]
       simp only [Fin.snoc_castSucc, Fin.snoc_last, mul_pow, ← Finset.mul_sum]
       rw [sum_sq_sphereCoords (Fin.init θ), mul_one, Real.cos_sq_add_sin_sq]
+
 private theorem exists_sphereCoords_eq_one (u : Fin 2 → ℝ)
     (hu : ∑ j : Fin 2, u j ^ 2 = 1) : ∃ θ : Fin 1 → ℝ, sphereCoords θ = u := by
   have hu_sum : u 0 ^ 2 + u 1 ^ 2 = 1 := by simpa [Fin.sum_univ_two] using hu
@@ -664,6 +718,7 @@ private theorem exists_sphereCoords_eq_one (u : Fin 2 → ℝ)
     · change sphereCoords _ (Fin.last 1) = u 1; rw [sphereCoords_apply_last (by omega),
         Real.sin_neg, Real.sin_arccos, show 1 - u 0 ^ 2 = u 1 ^ 2 by linarith,
         Real.sqrt_sq_eq_abs, abs_of_neg hsign, neg_neg]
+
 private theorem exists_sphereCoords_eq_succ : ∀ (d : ℕ) (u : Fin (d + 2) → ℝ),
     ∑ j : Fin (d + 2), u j ^ 2 = 1 → ∃ θ : Fin (d + 1) → ℝ, sphereCoords θ = u
   | 0, u, hu => exists_sphereCoords_eq_one u hu
@@ -700,6 +755,7 @@ private theorem exists_sphereCoords_eq_succ : ∀ (d : ℕ) (u : Fin (d + 2) →
         · intro j
           rw [sphereCoords_succ, Fin.snoc_castSucc, Fin.snoc_last, Fin.init_snoc, hθ₀, hcosφ]
           dsimp [w]; field_simp [hr0]
+
 /-- **Surjectivity of spherical coordinates.** For `0 < d` and any unit vector `u`
 (`∑ j, u j ^ 2 = 1`), there exists `θ : Fin d → ℝ` with `sphereCoords θ = u`. -/
 theorem exists_sphereCoords_eq {d : ℕ} (hd : 0 < d) {u : Fin (d + 1) → ℝ}
@@ -713,8 +769,10 @@ section Witnesses
 noncomputable def helixCurve4 (t : ℝ) : Fin 4 → ℝ :=
   ![(3 / 5) * Real.cos t, (3 / 5) * Real.sin t,
     (2 / 5) * Real.cos (2 * t), (2 / 5) * Real.sin (2 * t)]
+
 theorem helixCurve4_def (t : ℝ) : helixCurve4 t = ![(3 / 5) * Real.cos t, (3 / 5) * Real.sin t,
     (2 / 5) * Real.cos (2 * t), (2 / 5) * Real.sin (2 * t)] := rfl
+
 /-- Adapted orthonormal Frenet frame along `helixCurve4`. -/
 noncomputable def helixFrame4 (t : ℝ) : Fin 4 → Fin 4 → ℝ
   | 0 => ![-(3 / 5) * Real.sin t, (3 / 5) * Real.cos t,
@@ -725,6 +783,7 @@ noncomputable def helixFrame4 (t : ℝ) : Fin 4 → Fin 4 → ℝ
       (3 / 5) * Real.sin (2 * t), -(3 / 5) * Real.cos (2 * t)]
   | 3 => ![-(8 / √73) * Real.cos t, -(8 / √73) * Real.sin t,
       (3 / √73) * Real.cos (2 * t), (3 / √73) * Real.sin (2 * t)]
+
 theorem helixFrame4_def (t : ℝ) (i : Fin 4) : helixFrame4 t i = match i with
     | 0 => ![-(3 / 5) * Real.sin t, (3 / 5) * Real.cos t,
         -(4 / 5) * Real.sin (2 * t), (4 / 5) * Real.cos (2 * t)]
@@ -735,10 +794,13 @@ theorem helixFrame4_def (t : ℝ) (i : Fin 4) : helixFrame4 t i = match i with
     | 3 => ![-(8 / √73) * Real.cos t, -(8 / √73) * Real.sin t,
         (3 / √73) * Real.cos (2 * t), (3 / √73) * Real.sin (2 * t)] := by
   fin_cases i <;> rfl
+
 /-- Constant Frenet curvatures `(√73 / 5, 36 / (5 * √73), 10 / √73)` of `helixCurve4`. -/
 noncomputable def helixCurv4 (j : Fin 3) (_ : ℝ) : ℝ := ![√73 / 5, 36 / (5 * √73), 10 / √73] j
+
 theorem helixCurv4_def (j : Fin 3) (t : ℝ) :
     helixCurv4 j t = ![√73 / 5, 36 / (5 * √73), 10 / √73] j := rfl
+
 /-- Positivity of all three Frenet curvatures of `helixCurve4`. -/
 theorem helixCurv4_pos (j : Fin 3) (t : ℝ) : 0 < helixCurv4 j t := by
   fin_cases j <;> simp [helixCurv4_def]
@@ -749,12 +811,14 @@ private lemma hasDerivAt_mul_cos (c a t : ℝ) :
     show HasDerivAt (Real.cos ∘ (a * ·)) _ t from
       (Real.hasDerivAt_cos (a * t)).comp t (by simpa using (hasDerivAt_id t).const_mul a)
   simpa [mul_assoc, mul_comm, mul_left_comm] using hc.const_mul c
+
 private lemma hasDerivAt_mul_sin (c a t : ℝ) :
     HasDerivAt (fun s ↦ c * Real.sin (a * s)) (c * a * Real.cos (a * t)) t := by
   have hs : HasDerivAt (fun s ↦ Real.sin (a * s)) (Real.cos (a * t) * a) t :=
     show HasDerivAt (Real.sin ∘ (a * ·)) _ t from
       (Real.hasDerivAt_sin (a * t)).comp t (by simpa using (hasDerivAt_id t).const_mul a)
   simpa [mul_assoc, mul_comm, mul_left_comm] using hs.const_mul c
+
 private lemma hasDerivAt_vec4_cs (a b t : ℝ) :
     HasDerivAt (fun s ↦ ![a * Real.cos s, a * Real.sin s,
         b * Real.cos (2 * s), b * Real.sin (2 * s)])
@@ -765,6 +829,7 @@ private lemma hasDerivAt_vec4_cs (a b t : ℝ) :
   · simpa using hasDerivAt_mul_sin a 1 t
   · simpa [mul_comm, mul_left_comm, mul_assoc] using hasDerivAt_mul_cos b 2 t
   · simpa [mul_comm, mul_left_comm, mul_assoc] using hasDerivAt_mul_sin b 2 t
+
 private lemma hasDerivAt_vec4_sc (a b t : ℝ) :
     HasDerivAt (fun s ↦ ![a * Real.sin s, (-a) * Real.cos s,
         b * Real.sin (2 * s), (-b) * Real.cos (2 * s)])
@@ -775,9 +840,11 @@ private lemma hasDerivAt_vec4_sc (a b t : ℝ) :
   · simpa using hasDerivAt_mul_cos (-a) 1 t
   · simpa [mul_comm, mul_left_comm, mul_assoc] using hasDerivAt_mul_sin b 2 t
   · simpa [mul_comm, mul_left_comm, mul_assoc] using hasDerivAt_mul_cos (-b) 2 t
+
 private noncomputable def helixRot4 (t : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of ![![Real.cos t, Real.sin t, 0, 0], ![-Real.sin t, Real.cos t, 0, 0],
     ![0, 0, Real.cos (2 * t), Real.sin (2 * t)], ![0, 0, -Real.sin (2 * t), Real.cos (2 * t)]]
+
 private lemma helixRot4_det (t : ℝ) : (helixRot4 t).det = 1 := by
   have heq : helixRot4 t = Matrix.reindex finSumFinEquiv finSumFinEquiv
       (Matrix.fromBlocks (Matrix.of ![![Real.cos t, Real.sin t], ![-Real.sin t, Real.cos t]]) 0 0
@@ -788,14 +855,17 @@ private lemma helixRot4_det (t : ℝ) : (helixRot4 t).det = 1 := by
     Matrix.det_fin_two, Matrix.det_fin_two]
   simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   nlinarith [Real.sin_sq_add_cos_sq t, Real.sin_sq_add_cos_sq (2 * t)]
+
 private lemma helixRot4_mul_transpose (t : ℝ) : helixRot4 t * (helixRot4 t)ᵀ = 1 := by
   have hs1 := Real.sin_sq_add_cos_sq t; have hs2 := Real.sin_sq_add_cos_sq (2 * t)
   ext i j; rw [Matrix.mul_apply, Fin.sum_univ_four]
   fin_cases i <;> fin_cases j <;> simp [helixRot4] <;> nlinarith [hs1, hs2]
+
 private lemma helixFrame4_eq_zero_mul (t : ℝ) :
     Matrix.of (helixFrame4 t) = Matrix.of (helixFrame4 0) * helixRot4 t := by
   ext i j; rw [Matrix.mul_apply, Fin.sum_univ_four]
   fin_cases i <;> fin_cases j <;> simp [helixFrame4, helixRot4, Real.sin_zero, Real.cos_zero]
+
 /-- Orientation check: `helixFrame4 t` has determinant `1` at every `t : ℝ`. -/
 theorem det_helixFrame4 (t : ℝ) : (Matrix.of (helixFrame4 t)).det = 1 := by
   rw [helixFrame4_eq_zero_mul, Matrix.det_mul, helixRot4_det, mul_one, Matrix.det_succ_row_zero]
@@ -804,6 +874,7 @@ theorem det_helixFrame4 (t : ℝ) : (Matrix.of (helixFrame4 t)).det = 1 := by
   have h73 : √(73 : ℝ) ^ 2 = 73 := Real.sq_sqrt (by norm_num)
   have h73ne : √(73 : ℝ) ≠ 0 := by positivity
   field_simp [h73ne]; nlinarith [h73]
+
 /-- Positive witness: `helixCurve4` with `helixFrame4` and `helixCurv4` is a 4D Euclidean
 Frenet–Serret frame on `Set.univ`. -/
 theorem isFrenetFrameOn_helixCurve4 :
@@ -861,6 +932,7 @@ theorem isFrenetFrameOn_helixCurve4 :
       ext a; fin_cases a <;>
         simp [-mul_eq_mul_right_iff, -mul_eq_mul_left_iff, helixFrame4, helixCurv4] <;>
         field_simp [h73ne] <;> ring
+
 /-- Negative witness: `t ↦ ![2 * t, 0, 0, 0]` cannot admit any Euclidean Frenet frame. -/
 theorem not_isFrenetFrameAt_nonUnitSpeed (F : ℝ → Fin 4 → Fin 4 → ℝ)
     (k : Fin 3 → ℝ → ℝ) (t : ℝ) :
@@ -874,6 +946,7 @@ theorem not_isFrenetFrameAt_nonUnitSpeed (F : ℝ → Fin 4 → Fin 4 → ℝ)
     · exact hasDerivAt_const t 0
   have hF0 : F t 0 = ![2, 0, 0, 0] := hd.unique h.hasDerivAt_curve |>.symm
   have h1 := h.dotProduct_self 0; rw [hF0, dotProduct, Fin.sum_univ_four] at h1; norm_num at h1
+
 /-- Negative witness: `![2, 0, 0]` does not lie in the image of `sphereCoords (d := 2)`. -/
 theorem not_exists_sphereCoords_eq_offSphere :
     ¬ ∃ θ : Fin 2 → ℝ, sphereCoords θ = ![2, 0, 0] := by

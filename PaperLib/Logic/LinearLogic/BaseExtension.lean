@@ -91,15 +91,21 @@ def varFinset [DecidableEq α] : IMALLFormula α → Finset α
   | one | zero => ∅
 
 @[simp] theorem varFinset_var [DecidableEq α] (p : α) : (var p).varFinset = {p} := rfl
+
 @[simp] theorem varFinset_lolli [DecidableEq α] (φ ψ : IMALLFormula α) :
     (lolli φ ψ).varFinset = φ.varFinset ∪ ψ.varFinset := rfl
+
 @[simp] theorem varFinset_tensor [DecidableEq α] (φ ψ : IMALLFormula α) :
     (tensor φ ψ).varFinset = φ.varFinset ∪ ψ.varFinset := rfl
+
 @[simp] theorem varFinset_plus [DecidableEq α] (φ ψ : IMALLFormula α) :
     (plus φ ψ).varFinset = φ.varFinset ∪ ψ.varFinset := rfl
+
 @[simp] theorem varFinset_with [DecidableEq α] (φ ψ : IMALLFormula α) :
     («with» φ ψ).varFinset = φ.varFinset ∪ ψ.varFinset := rfl
+
 @[simp] theorem varFinset_one [DecidableEq α] : (one : IMALLFormula α).varFinset = ∅ := rfl
+
 @[simp] theorem varFinset_zero [DecidableEq α] : (zero : IMALLFormula α).varFinset = ∅ := rfl
 
 /-- The finite set of all subformulas of an IMALL formula (including itself). -/
@@ -113,15 +119,21 @@ def subformulas [DecidableEq α] : IMALLFormula α → Finset (IMALLFormula α)
   | zero => {zero}
 
 @[simp] theorem subformulas_var [DecidableEq α] (p : α) : (var p).subformulas = {var p} := rfl
+
 @[simp] theorem subformulas_lolli [DecidableEq α] (φ ψ : IMALLFormula α) :
     (lolli φ ψ).subformulas = insert (lolli φ ψ) (φ.subformulas ∪ ψ.subformulas) := rfl
+
 @[simp] theorem subformulas_tensor [DecidableEq α] (φ ψ : IMALLFormula α) :
     (tensor φ ψ).subformulas = insert (tensor φ ψ) (φ.subformulas ∪ ψ.subformulas) := rfl
+
 @[simp] theorem subformulas_plus [DecidableEq α] (φ ψ : IMALLFormula α) :
     (plus φ ψ).subformulas = insert (plus φ ψ) (φ.subformulas ∪ ψ.subformulas) := rfl
+
 @[simp] theorem subformulas_with [DecidableEq α] (φ ψ : IMALLFormula α) :
     («with» φ ψ).subformulas = insert («with» φ ψ) (φ.subformulas ∪ ψ.subformulas) := rfl
+
 @[simp] theorem subformulas_one [DecidableEq α] : (one : IMALLFormula α).subformulas = {one} := rfl
+
 @[simp] theorem subformulas_zero [DecidableEq α] :
     (zero : IMALLFormula α).subformulas = {zero} := rfl
 
@@ -155,15 +167,21 @@ def map (f : α → β) : IMALLFormula α → IMALLFormula β
   | zero => zero
 
 @[simp] theorem map_var (f : α → β) (p : α) : (var p).map f = var (f p) := rfl
+
 @[simp] theorem map_lolli (f : α → β) (φ ψ : IMALLFormula α) :
     (lolli φ ψ).map f = lolli (φ.map f) (ψ.map f) := rfl
+
 @[simp] theorem map_tensor (f : α → β) (φ ψ : IMALLFormula α) :
     (tensor φ ψ).map f = tensor (φ.map f) (ψ.map f) := rfl
+
 @[simp] theorem map_plus (f : α → β) (φ ψ : IMALLFormula α) :
     (plus φ ψ).map f = plus (φ.map f) (ψ.map f) := rfl
+
 @[simp] theorem map_with (f : α → β) (φ ψ : IMALLFormula α) :
     («with» φ ψ).map f = «with» (φ.map f) (ψ.map f) := rfl
+
 @[simp] theorem map_one (f : α → β) : (one : IMALLFormula α).map f = one := rfl
+
 @[simp] theorem map_zero (f : α → β) : (zero : IMALLFormula α).map f = zero := rfl
 
 /-- Renaming along `_root_.id` fixes every IMALL formula. -/
@@ -293,9 +311,12 @@ def rule {α : Type u} (p : α) (premises : List (List (Multiset α × α))) : L
   ⟨p, premises⟩
 
 @[simp] theorem axiomRule_concl {α : Type u} (p : α) : (axiomRule p).concl = p := rfl
+
 @[simp] theorem axiomRule_premises {α : Type u} (p : α) : (axiomRule p).premises = [] := rfl
+
 @[simp] theorem rule_concl {α : Type u} (p : α) (premises : List (List (Multiset α × α))) :
     (rule p premises).concl = p := rfl
+
 @[simp] theorem rule_premises {α : Type u} (p : α) (premises : List (List (Multiset α × α))) :
     (rule p premises).premises = premises := rfl
 
@@ -409,11 +430,13 @@ def BaseSupports {α : Type u} (B : LinearAtomicBase α) :
 
 @[simp] theorem baseSupports_var {α : Type u} (B : LinearAtomicBase α) (S : Multiset α) (p : α) :
     BaseSupports B S (var p) ↔ LinearBaseDerives B S p := Iff.rfl
+
 @[simp] theorem baseSupports_lolli {α : Type u} (B : LinearAtomicBase α) (S : Multiset α)
     (φ ψ : IMALLFormula α) :
     BaseSupports B S (lolli φ ψ) ↔
       ∀ C : LinearAtomicBase α, B ⊆ C →
         ∀ U : Multiset α, BaseSupports C U φ → BaseSupports C (S + U) ψ := Iff.rfl
+
 @[simp] theorem baseSupports_tensor {α : Type u} (B : LinearAtomicBase α) (S : Multiset α)
     (φ ψ : IMALLFormula α) :
     BaseSupports B S (tensor φ ψ) ↔
@@ -424,6 +447,7 @@ def BaseSupports {α : Type u} (B : LinearAtomicBase α) :
               (∃ V₁ V₂, V = V₁ + V₂ ∧ BaseSupports D V₁ φ ∧ BaseSupports D V₂ ψ) →
               LinearBaseDerives D (U + V) p) →
           LinearBaseDerives C (S + U) p := Iff.rfl
+
 @[simp] theorem baseSupports_plus {α : Type u} (B : LinearAtomicBase α) (S : Multiset α)
     (φ ψ : IMALLFormula α) :
     BaseSupports B S (plus φ ψ) ↔
@@ -434,14 +458,17 @@ def BaseSupports {α : Type u} (B : LinearAtomicBase α) :
           (∀ D : LinearAtomicBase α, C ⊆ D →
             ∀ V : Multiset α, BaseSupports D V ψ → LinearBaseDerives D (U + V) p) →
           LinearBaseDerives C (S + U) p := Iff.rfl
+
 @[simp] theorem baseSupports_with {α : Type u} (B : LinearAtomicBase α) (S : Multiset α)
     (φ ψ : IMALLFormula α) :
     BaseSupports B S («with» φ ψ) ↔ BaseSupports B S φ ∧ BaseSupports B S ψ := Iff.rfl
+
 @[simp] theorem baseSupports_one {α : Type u} (B : LinearAtomicBase α) (S : Multiset α) :
     BaseSupports B S one ↔
       ∀ C : LinearAtomicBase α, B ⊆ C →
         ∀ U : Multiset α, ∀ p : α,
           LinearBaseDerives C U p → LinearBaseDerives C (S + U) p := Iff.rfl
+
 @[simp] theorem baseSupports_zero {α : Type u} (B : LinearAtomicBase α) (S : Multiset α) :
     BaseSupports B S zero ↔
       ∀ C : LinearAtomicBase α, B ⊆ C →

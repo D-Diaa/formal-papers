@@ -108,20 +108,25 @@ theorem IsAffineConstructible.zeroSet (p : MvPolynomial σ R) :
 /-- The empty subset of `σ → R` is affine constructible. -/
 theorem IsAffineConstructible.empty : IsAffineConstructible (∅ : Set (σ → R)) :=
   isSetAlgebra_isAffineConstructible.empty_mem
+
 /-- The full space `Set.univ` in `σ → R` is affine constructible. -/
 theorem IsAffineConstructible.univ : IsAffineConstructible (Set.univ : Set (σ → R)) :=
   isSetAlgebra_isAffineConstructible.univ_mem
+
 /-- The complement of an affine constructible set is affine constructible. -/
 theorem IsAffineConstructible.compl {s : Set (σ → R)} (hs : IsAffineConstructible s) :
     IsAffineConstructible sᶜ := isSetAlgebra_isAffineConstructible.compl_mem hs
+
 /-- The union of two affine constructible sets is affine constructible. -/
 theorem IsAffineConstructible.union {s t : Set (σ → R)}
     (hs : IsAffineConstructible s) (ht : IsAffineConstructible t) :
     IsAffineConstructible (s ∪ t) := isSetAlgebra_isAffineConstructible.union_mem hs ht
+
 /-- The intersection of two affine constructible sets is affine constructible. -/
 theorem IsAffineConstructible.inter {s t : Set (σ → R)}
     (hs : IsAffineConstructible s) (ht : IsAffineConstructible t) :
     IsAffineConstructible (s ∩ t) := isSetAlgebra_isAffineConstructible.inter_mem hs ht
+
 /-- The set difference of two affine constructible sets is affine constructible. -/
 theorem IsAffineConstructible.sdiff {s t : Set (σ → R)}
     (hs : IsAffineConstructible s) (ht : IsAffineConstructible t) :
@@ -176,6 +181,7 @@ namespace FirstOrder.Language.Theory
 
 /-- `Theory.field` is contained in `Theory.algClosed`. -/
 theorem field_subset_algClosed : Theory.field ⊆ Theory.algClosed := Set.subset_union_left
+
 /-- `Theory.algClosed` is contained in `Theory.ACF p` for every `p : ℕ`. -/
 theorem algClosed_subset_ACF (p : ℕ) : Theory.algClosed ⊆ Theory.ACF p :=
   Set.union_subset_union_left _ Set.subset_union_left
@@ -187,6 +193,7 @@ namespace FirstOrder.Field
 /-- Every model of `Theory.algClosed` models `Theory.field`. -/
 instance modelField_of_modelAlgClosed (K : Type*) [Language.ring.Structure K]
     [h : K ⊨ Theory.algClosed] : K ⊨ Theory.field := h.mono Theory.field_subset_algClosed
+
 /-- Canonical `_root_.Field` structure extracted from a model of `Theory.algClosed`. -/
 @[instance_reducible]
 noncomputable def fieldOfModelAlgClosed (K : Type*) [Language.ring.Structure K]
@@ -463,6 +470,7 @@ theorem isSubstructureComplete_algClosed : Theory.algClosed.IsSubstructureComple
 algebraically closed fields admits quantifier elimination in `Language.ring`. -/
 theorem hasQuantifierElimination_algClosed : Theory.algClosed.HasQuantifierElimination :=
   hasQuantifierElimination_iff_isSubstructureComplete.mpr isSubstructureComplete_algClosed
+
 /-- For every `p : ℕ`, `Theory.ACF p` is substructure-complete in `Language.ring`. -/
 theorem isSubstructureComplete_ACF (p : ℕ) : (Theory.ACF p).IsSubstructureComplete :=
   isSubstructureComplete_algClosed.mono (algClosed_subset_ACF p)
@@ -473,6 +481,7 @@ theorem _root_.FirstOrder.Language.Structure.hasQuantifierElimination_ring_of_is
     (K : Type u) [_root_.Field K] [CompatibleRing K] [IsAlgClosed K] :
     Structure.HasQuantifierElimination Language.ring K :=
   hasQuantifierElimination_algClosed.structure_of_model K
+
 /-- Universal consequences of `Theory.algClosed` coincide on models with `Theory.integralDomain`
 (and hence with `Theory.field.universalConsequences`). -/
 theorem model_universalConsequences_algClosed_iff {R : Type u} [Language.ring.Structure R] :

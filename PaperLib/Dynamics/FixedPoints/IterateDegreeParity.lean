@@ -49,6 +49,7 @@ namespace Dynamics
 section OriginStability
 private lemma iterate_zero_eq_zero {E : Type*} [Zero E] {g : E → E} (h0 : g 0 = 0) (k : ℕ) :
     g^[k] 0 = 0 := Nat.rec rfl (fun _ ih ↦ by rw [Function.iterate_succ_apply', ih, h0]) k
+
 /-- Norm-ball characterization of `Dynamics.IsDiscreteLyapunovStable g 0` on a normed additive
 commutative group. -/
 theorem isDiscreteLyapunovStable_zero_iff_norm {E : Type*} [NormedAddCommGroup E] (g : E → E) :
@@ -68,6 +69,7 @@ theorem isDiscreteLyapunovStable_zero_iff_norm {E : Type*} [NormedAddCommGroup E
   · obtain ⟨ε, hε, hballU⟩ := Metric.mem_nhds_iff.1 hU; obtain ⟨δ, hδ, hδspec⟩ := hnorm ε hε
     refine ⟨Metric.ball 0 δ, Metric.ball_mem_nhds 0 hδ, fun x hx k ↦ hballU ?_⟩
     rw [Metric.mem_ball, dist_zero_right] at hx ⊢; exact hδspec x hx k
+
 /-- Punctured-ball characterization of `Dynamics.IsDiscreteLyapunovStable g 0`. -/
 theorem isDiscreteLyapunovStable_zero_iff_punctured_norm {E : Type*} [NormedAddCommGroup E]
     (g : E → E) : IsDiscreteLyapunovStable g 0 ↔
@@ -78,6 +80,7 @@ theorem isDiscreteLyapunovStable_zero_iff_punctured_norm {E : Type*} [NormedAddC
   rcases eq_or_ne x 0 with rfl | hne
   · simpa [iterate_zero_eq_zero h0 k] using hε
   · exact hx x (norm_pos_iff.2 hne) hlt k
+
 /-- Norm-ball characterization of `Dynamics.IsDiscreteLocallyAsymptoticallyStable g 0` on a
 normed additive commutative group. -/
 theorem isDiscreteLocallyAsymptoticallyStable_zero_iff_norm {E : Type*} [NormedAddCommGroup E]
@@ -160,8 +163,10 @@ end OriginStability
 section PolynomialApproximation
 private abbrev coordProj {n : ℕ} (i : Fin n) : C(EuclideanSpace ℝ (Fin n), ℝ) :=
   ⟨fun x ↦ x i, (EuclideanSpace.proj i).continuous⟩
+
 private def polySubalgebra (n : ℕ) : Subalgebra ℝ C(EuclideanSpace ℝ (Fin n), ℝ) :=
   Algebra.adjoin ℝ (Set.range (coordProj (n := n)))
+
 private lemma contDiff_of_mem_polySubalgebra {n : ℕ} {f : C(EuclideanSpace ℝ (Fin n), ℝ)}
     (hf : f ∈ polySubalgebra n) : ContDiff ℝ ⊤ (f : EuclideanSpace ℝ (Fin n) → ℝ) := by
   induction hf using Algebra.adjoin_induction with
@@ -248,6 +253,7 @@ private lemma even_card_of_involution {α : Type*} (S : Finset α) (σ : α → 
         (fun y hy ↦ hne y (Finset.erase_subset _ _ (Finset.erase_subset _ _ hy)))
       rw [← Finset.card_erase_add_one hx, ← Finset.card_erase_add_one hx_mem]
       exact heven.add ⟨1, rfl⟩
+
 private lemma int_modEq_sum {ι : Type*} (s : Finset ι) (f g : ι → ℤ) (m : ℤ)
     (h : ∀ i ∈ s, f i ≡ g i [ZMOD m]) : ∑ i ∈ s, f i ≡ ∑ i ∈ s, g i [ZMOD m] := by
   classical
@@ -256,9 +262,11 @@ private lemma int_modEq_sum {ι : Type*} (s : Finset ι) (f g : ι → ℤ) (m :
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact (h a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
+
 private lemma sign_det_int_modEq_one {r : ℝ} (hr : r ≠ 0) : ((SignType.sign r : ℤ) ≡ 1 [ZMOD 2]) :=
   (lt_trichotomy r 0).elim (fun h ↦ by rw [sign_neg h]; decide)
     (fun h ↦ h.elim (fun h0 ↦ absurd h0 hr) (fun h ↦ by rw [sign_pos h]; rfl))
+
 private lemma isCompact_frontier_of_isBounded {E : Type*} [NormedAddCommGroup E] [ProperSpace E]
     {U : Set E} (hU : Bornology.IsBounded U) : IsCompact (frontier U) :=
   hU.isCompact_closure.of_isClosed_subset isClosed_frontier frontier_subset_closure
@@ -358,8 +366,10 @@ private def symSwapCLE (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
 
 @[simp] private lemma symSwapCLE_apply (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (x y : E) : symSwapCLE E (x, y) = ((1 / 2 : ℝ) • (x + y), (1 / 2 : ℝ) • (x - y)) := rfl
+
 @[simp] private lemma symSwapCLE_symm_apply (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (u v : E) : (symSwapCLE E).symm (u, v) = (u + v, u - v) := rfl
+
 private def coordSplitCLE (n : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (k : Fin n) : (E × E × ({j : Fin n // j ≠ k} → E)) ≃L[ℝ] (E × (Fin n → E)) where
   toFun z := (z.1, fun j ↦ if hj : j = k then z.2.1 else z.2.2 ⟨j, hj⟩)
@@ -379,35 +389,46 @@ private def coordSplitCLE (n : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSp
     · exact (continuous_apply _).comp (continuous_snd.comp continuous_snd)
   continuous_invFun := continuous_fst.prodMk ((continuous_apply k).comp continuous_snd |>.prodMk
     (continuous_pi fun j ↦ (continuous_apply j.1).comp continuous_snd))
+
 @[simp] private lemma coordSplitCLE_symm_apply (n : ℕ) (E : Type*) [NormedAddCommGroup E]
     [NormedSpace ℝ E] (k : Fin n) (a : E) (b : Fin n → E) :
     (coordSplitCLE n E k).symm (a, b) = (a, b k, fun j ↦ b j.1) := rfl
+
 private def coordInsert (n : ℕ) (E : Type*) (k : Fin n) (b' : {j : Fin n // j ≠ k} → E)
     (w : E) : Fin n → E := fun j ↦ if hj : j = k then w else b' ⟨j, hj⟩
+
 @[simp] private lemma coordInsert_self (n : ℕ) (E : Type*) (k : Fin n)
     (b' : {j : Fin n // j ≠ k} → E) (w : E) : coordInsert n E k b' w k = w := by simp [coordInsert]
+
 @[simp] private lemma coordInsert_ne (n : ℕ) (E : Type*) (k : Fin n)
     (b' : {j : Fin n // j ≠ k} → E) (w : E) {j : Fin n} (hj : j ≠ k) :
     coordInsert n E k b' w j = b' ⟨j, hj⟩ := by simp [coordInsert, hj]
+
 private def symFplus {n : ℕ} (h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (u v : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   u - (1 / 2 : ℝ) • (h (u + v) + h (u - v))
+
 private def symFminus {n : ℕ} (h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (u v : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   v + (1 / 2 : ℝ) • (h (u + v) - h (u - v))
+
 private lemma half_smul_add_self {E : Type*} [AddCommGroup E] [Module ℝ E] (x : E) :
     (1 / 2 : ℝ) • (x + x) = x := by rw [← two_smul ℝ x, smul_smul]; norm_num
+
 @[simp] private lemma symFplus_zero {n : ℕ}
     (h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin n)) :
     symFplus h u 0 = u - h u := by unfold symFplus; rw [add_zero, sub_zero, half_smul_add_self]
+
 @[simp] private lemma symFminus_zero {n : ℕ}
     (h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin n)) :
     symFminus h u 0 = 0 := by simp [symFminus]
+
 private def equivPertQ {n : ℕ} (h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (c a : EuclideanSpace ℝ (Fin n)) (b : Fin n → EuclideanSpace ℝ (Fin n))
     (q : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) :=
   (symFplus h q.1 q.2 + c + ‖q.2‖ ^ 2 • a, symFminus h q.1 q.2 + ∑ j : Fin n, q.2 j • b j)
+
 private def sardChartPhi {n : ℕ} (h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (c : EuclideanSpace ℝ (Fin n)) (k : Fin n) (z : EuclideanSpace ℝ (Fin n) ×
       EuclideanSpace ℝ (Fin n) × ({j : Fin n // j ≠ k} → EuclideanSpace ℝ (Fin n))) :
@@ -415,12 +436,15 @@ private def sardChartPhi {n : ℕ} (h : EuclideanSpace ℝ (Fin n) → Euclidean
   (-(‖z.2.1‖ ^ 2)⁻¹ • (symFplus h z.1 z.2.1 + c),
     coordInsert n (EuclideanSpace ℝ (Fin n)) k z.2.2 (-(z.2.1 k)⁻¹ • (symFminus h z.1 z.2.1 +
       ∑ j : {j : Fin n // j ≠ k}, z.2.1 j.1 • z.2.2 j)))
+
 private lemma contDiff_symFplus {n : ℕ} {h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hh : ContDiff ℝ ⊤ h) : ContDiff ℝ ⊤ (fun q : EuclideanSpace ℝ (Fin n) ×
       EuclideanSpace ℝ (Fin n) ↦ symFplus h q.1 q.2) := by unfold symFplus; fun_prop
+
 private lemma contDiff_symFminus {n : ℕ} {h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hh : ContDiff ℝ ⊤ h) : ContDiff ℝ ⊤ (fun q : EuclideanSpace ℝ (Fin n) ×
       EuclideanSpace ℝ (Fin n) ↦ symFminus h q.1 q.2) := by unfold symFminus; fun_prop
+
 private lemma contDiff_equivPertQ {n : ℕ}
     {h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} (hh : ContDiff ℝ ⊤ h)
     (c a : EuclideanSpace ℝ (Fin n)) (b : Fin n → EuclideanSpace ℝ (Fin n)) :

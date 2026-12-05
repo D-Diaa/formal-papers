@@ -516,6 +516,7 @@ noncomputable def iteratedLavrentiev (A : H₁ →L[ℝ] H₁) (α : ℝ) (y : H
 
 @[simp, grind =] theorem iteratedLavrentiev_zero (A : H₁ →L[ℝ] H₁) (α : ℝ) (y : H₁) :
     iteratedLavrentiev A α y 0 = 0 := by rfl
+
 @[simp, grind =] theorem iteratedLavrentiev_succ (A : H₁ →L[ℝ] H₁) (α : ℝ) (y : H₁) (k : ℕ) :
     iteratedLavrentiev A α y (k + 1) =
       cfc (fun t : ℝ ↦ (t + α)⁻¹) A (y + α • iteratedLavrentiev A α y k) := by rfl
@@ -528,6 +529,7 @@ noncomputable def iteratedTikhonov (T : H₁ →L[ℝ] H₂) (α : ℝ) (y : H�
 
 @[simp, grind =] theorem iteratedTikhonov_zero (T : H₁ →L[ℝ] H₂) (α : ℝ) (y : H₂) :
     iteratedTikhonov T α y 0 = 0 := by rfl
+
 @[simp, grind =] theorem iteratedTikhonov_succ (T : H₁ →L[ℝ] H₂) (α : ℝ) (y : H₂) (k : ℕ) :
     iteratedTikhonov T α y (k + 1) =
       iteratedTikhonov T α y k + tikhonovSolution T α (y - T (iteratedTikhonov T α y k)) := by rfl
@@ -567,6 +569,7 @@ theorem truncatedSvdFilter_def (α lam : ℝ) :
 
 @[simp] theorem truncatedSvdFilter_of_le {α lam : ℝ} (h : α ≤ lam) :
     truncatedSvdFilter α lam = lam⁻¹ := ite_eq_left_iff.mpr fun hc ↦ absurd h hc
+
 @[simp] theorem truncatedSvdFilter_of_lt {α lam : ℝ} (h : lam < α) :
     truncatedSvdFilter α lam = 0 := ite_eq_right_iff.mpr fun hc ↦ absurd hc (not_le_of_gt h)
 
@@ -599,14 +602,19 @@ noncomputable def truncatedSvdFilterFamily (ν₀ : ℝ) (hν₀ : 0 < ν₀) : 
 
 @[simp] theorem truncatedSvdFilterFamily_filter (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (truncatedSvdFilterFamily ν₀ hν₀).filter = truncatedSvdFilter := by rfl
+
 @[simp] theorem truncatedSvdFilterFamily_qual (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (truncatedSvdFilterFamily ν₀ hν₀).qual = ν₀ := by rfl
+
 @[simp] theorem truncatedSvdFilterFamily_stabConst (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (truncatedSvdFilterFamily ν₀ hν₀).stabConst = 1 := by rfl
+
 @[simp] theorem truncatedSvdFilterFamily_filtBound (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (truncatedSvdFilterFamily ν₀ hν₀).filtBound = 1 := by rfl
+
 @[simp] theorem truncatedSvdFilterFamily_resBound (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (truncatedSvdFilterFamily ν₀ hν₀).resBound = 1 := by rfl
+
 @[simp] theorem truncatedSvdFilterFamily_qualConst (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (truncatedSvdFilterFamily ν₀ hν₀).qualConst = 1 := by rfl
 
@@ -624,10 +632,12 @@ theorem iteratedTikhonovFilter_def (m : ℕ) (α lam : ℝ) :
 
 @[simp] theorem iteratedTikhonovFilter_zero (α lam : ℝ) : iteratedTikhonovFilter 0 α lam = 0 := by
   rw [iteratedTikhonovFilter_def, Finset.range_zero, Finset.sum_empty]
+
 @[simp] theorem iteratedTikhonovFilter_succ (m : ℕ) (α lam : ℝ) :
     iteratedTikhonovFilter (m + 1) α lam =
       iteratedTikhonovFilter m α lam + α ^ m / (lam + α) ^ (m + 1) := by
   rw [iteratedTikhonovFilter_def, Finset.sum_range_succ, iteratedTikhonovFilter_def]
+
 theorem iteratedTikhonovFilter_one (α lam : ℝ) :
     iteratedTikhonovFilter 1 α lam = (lam + α)⁻¹ := by simp [iteratedTikhonovFilter_def]
 
@@ -707,14 +717,19 @@ noncomputable def iteratedTikhonovFilterFamily (m : ℕ) (hm : 1 ≤ m) : Spectr
 
 @[simp] theorem iteratedTikhonovFilterFamily_filter (m : ℕ) (hm : 1 ≤ m) :
     (iteratedTikhonovFilterFamily m hm).filter = iteratedTikhonovFilter m := by rfl
+
 @[simp] theorem iteratedTikhonovFilterFamily_qual (m : ℕ) (hm : 1 ≤ m) :
     (iteratedTikhonovFilterFamily m hm).qual = m := by rfl
+
 @[simp] theorem iteratedTikhonovFilterFamily_stabConst (m : ℕ) (hm : 1 ≤ m) :
     (iteratedTikhonovFilterFamily m hm).stabConst = m := by rfl
+
 @[simp] theorem iteratedTikhonovFilterFamily_filtBound (m : ℕ) (hm : 1 ≤ m) :
     (iteratedTikhonovFilterFamily m hm).filtBound = 1 := by rfl
+
 @[simp] theorem iteratedTikhonovFilterFamily_resBound (m : ℕ) (hm : 1 ≤ m) :
     (iteratedTikhonovFilterFamily m hm).resBound = 1 := by rfl
+
 @[simp] theorem iteratedTikhonovFilterFamily_qualConst (m : ℕ) (hm : 1 ≤ m) :
     (iteratedTikhonovFilterFamily m hm).qualConst = 1 := by rfl
 
@@ -810,6 +825,7 @@ theorem showalterFilter_def (α lam : ℝ) :
 
 @[simp] theorem showalterFilter_zero (α : ℝ) : showalterFilter α 0 = α⁻¹ :=
   ite_eq_left_iff.mpr fun h ↦ absurd rfl h
+
 @[simp] theorem showalterFilter_of_ne_zero (α : ℝ) {lam : ℝ} (hlam : lam ≠ 0) :
     showalterFilter α lam = (1 - Real.exp (-lam / α)) / lam :=
   ite_eq_right_iff.mpr fun h ↦ absurd h hlam
@@ -920,14 +936,19 @@ noncomputable def showalterFilterFamily (ν₀ : ℝ) (hν₀ : 0 < ν₀) : Spe
 
 @[simp] theorem showalterFilterFamily_filter (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (showalterFilterFamily ν₀ hν₀).filter = showalterFilter := by rfl
+
 @[simp] theorem showalterFilterFamily_qual (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (showalterFilterFamily ν₀ hν₀).qual = ν₀ := by rfl
+
 @[simp] theorem showalterFilterFamily_stabConst (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (showalterFilterFamily ν₀ hν₀).stabConst = 1 := by rfl
+
 @[simp] theorem showalterFilterFamily_filtBound (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (showalterFilterFamily ν₀ hν₀).filtBound = 1 := by rfl
+
 @[simp] theorem showalterFilterFamily_resBound (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (showalterFilterFamily ν₀ hν₀).resBound = 1 := by rfl
+
 @[simp] theorem showalterFilterFamily_qualConst (ν₀ : ℝ) (hν₀ : 0 < ν₀) :
     (showalterFilterFamily ν₀ hν₀).qualConst = (ν₀ / Real.exp 1) ^ ν₀ := by rfl
 

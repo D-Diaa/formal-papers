@@ -1040,11 +1040,14 @@ variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K]
 /-- Right topological-group uniform space on the valuation ring `𝒪[K]`. -/
 noncomputable local instance instUniformSpaceValuationRingInterop : UniformSpace 𝒪[K] :=
   IsTopologicalAddGroup.rightUniformSpace 𝒪[K]
+
 local instance instIsUniformAddGroupValuationRingInterop : IsUniformAddGroup 𝒪[K] :=
   isUniformAddGroup_of_addCommGroup
+
 noncomputable local instance instIsLinearTopologyValuationRingInterop :
     IsLinearTopology 𝒪[K] 𝒪[K] :=
   (TauCeti.isAdic_maximalIdeal K).isLinearTopology
+
 local instance instFactIsAdicMaximalIdealInterop : Fact (IsAdic 𝓂[K]) :=
   ⟨TauCeti.isAdic_maximalIdeal K⟩
 

@@ -43,6 +43,7 @@ open scoped ENNReal NNReal Nat InnerProductSpace
 namespace TaylorSobolev
 
 private abbrev μ₁' : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1)
+
 private abbrev μ₂' : Measure (ℝ × ℝ) := volume.restrict (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1)
 
 private instance instIsFiniteMeasureμ₁' : IsFiniteMeasure μ₁' :=

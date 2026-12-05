@@ -22,9 +22,8 @@ import Mathlib.NumberTheory.LSeries.MellinEqDirichlet
 Under standard Lean axioms, this submodule proves the Euler-product nonvanishing of twisted newform
 $L$-series at $s = k - 1$ ($k \ge 4$) and constructs the Hecke-damped weighted Eisenstein series
 `dampedEisenstein W j τ s` across all weights $j \ge 1$ (via two-term damped Weierstrass $\zeta$
-and $\wp$ series in weights $1$ and $2$), proving holomorphy on `dampedDom`, evaluation at $s = 0$,
-identification with `dampedLat` for $\mathrm{Re}(s) > 1$, and $\mathrm{SL}_2(\mathbb{Z})$-slash
-equivariance (`\label{sec:esk-damped-eisenstein}`).
+and $\wp$ series in weights $1$ and $2$), proving holomorphy on `dampedDom` and evaluation at
+$s = 0$ (`\label{sec:esk-damped-eisenstein}`).
 -/
 
 public noncomputable section

@@ -47,6 +47,7 @@ open scoped ENNReal InnerProductSpace ComplexOrder Matrix.Norms.Frobenius
 namespace Matrix
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
 
 /-! ### Transposition, disk inverses, and backward outer uniqueness -/

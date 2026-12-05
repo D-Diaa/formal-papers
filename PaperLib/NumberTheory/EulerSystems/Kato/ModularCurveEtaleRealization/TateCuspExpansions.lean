@@ -847,7 +847,7 @@ theorem tateClassifyingHom_rescale (L : ℕ) [NeZero L] (h4 : 4 ≤ L) (k : ZMod
 
 end RescalingEquivariance
 
-/-! ### 3. Cusps, Widths, `v_c`-Expansions, and Exact Function-Field Degree -/
+/-! ### 3. Cusps, Widths, and `v_c`-Expansions -/
 
 section CuspsAndDegree
 

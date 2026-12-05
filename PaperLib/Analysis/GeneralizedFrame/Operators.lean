@@ -147,12 +147,15 @@ variable {Λ Θ : ∀ i : ι, H →L[𝕜] K i} {A B B₁ B₂ : ℝ}
 adjoint of `gAnalysisCLM Λ`. -/
 noncomputable def gSynthesisCLM (Λ : ∀ i : ι, H →L[𝕜] K i) : lp K 2 →L[𝕜] H :=
   (gAnalysisCLM Λ).adjoint
+
 /-- Definitional equation for `InnerProductSpace.gSynthesisCLM`. -/
 theorem gSynthesisCLM_def (Λ : ∀ i : ι, H →L[𝕜] K i) :
     gSynthesisCLM Λ = (gAnalysisCLM Λ).adjoint := by rfl
+
 /-- The adjoint of `gSynthesisCLM Λ` is `gAnalysisCLM Λ`. -/
 @[simp] theorem adjoint_gSynthesisCLM (Λ : ∀ i : ι, H →L[𝕜] K i) :
     (gSynthesisCLM Λ).adjoint = gAnalysisCLM Λ := (gAnalysisCLM Λ).adjoint_adjoint
+
 /-- Adjointness relation `⟪gSynthesisCLM Λ c, f⟫_𝕜 = ⟪c, gAnalysisCLM Λ f⟫_𝕜`. -/
 theorem inner_gSynthesisCLM_left (Λ : ∀ i : ι, H →L[𝕜] K i) (c : lp K 2) (f : H) :
     ⟪gSynthesisCLM Λ c, f⟫_𝕜 = ⟪c, gAnalysisCLM Λ f⟫_𝕜 :=
@@ -197,33 +200,41 @@ theorem isGComplete_iff_dense_range_gSynthesisCLM (hΛ : IsGBessel Λ) :
 /-- The bounded linear g-frame operator `S_Λ := T_Λ^* ∘ T_Λ : H →L[𝕜] H`. -/
 noncomputable def gFrameCLM (Λ : ∀ i : ι, H →L[𝕜] K i) : H →L[𝕜] H :=
   (gSynthesisCLM Λ).comp (gAnalysisCLM Λ)
+
 /-- Definitional equation for `InnerProductSpace.gFrameCLM`. -/
 theorem gFrameCLM_def (Λ : ∀ i : ι, H →L[𝕜] K i) :
     gFrameCLM Λ = (gSynthesisCLM Λ).comp (gAnalysisCLM Λ) := by rfl
+
 /-- Pointwise evaluation `gFrameCLM Λ f = gSynthesisCLM Λ (gAnalysisCLM Λ f)`. -/
 theorem gFrameCLM_apply (Λ : ∀ i : ι, H →L[𝕜] K i) (f : H) :
     gFrameCLM Λ f = gSynthesisCLM Λ (gAnalysisCLM Λ f) := by rfl
+
 /-- Sesquilinear form identity `⟪gFrameCLM Λ f, g⟫_𝕜 = ⟪gAnalysisCLM Λ f, gAnalysisCLM Λ g⟫_𝕜`. -/
 theorem inner_gFrameCLM_left (Λ : ∀ i : ι, H →L[𝕜] K i) (f g : H) :
     ⟪gFrameCLM Λ f, g⟫_𝕜 = ⟪gAnalysisCLM Λ f, gAnalysisCLM Λ g⟫_𝕜 :=
   inner_gSynthesisCLM_left Λ (gAnalysisCLM Λ f) g
+
 /-- Real quadratic form identity `RCLike.re ⟪gFrameCLM Λ f, f⟫_𝕜 = ∑' i, ‖Λ i f‖ ^ 2` for a
 g-Bessel family `Λ`. -/
 theorem re_inner_gFrameCLM_self (hΛ : IsGBessel Λ) (f : H) :
     RCLike.re ⟪gFrameCLM Λ f, f⟫_𝕜 = ∑' i, ‖Λ i f‖ ^ 2 := by
   rw [inner_gFrameCLM_left, inner_self_eq_norm_sq, norm_gAnalysisCLM_apply_sq hΛ]
+
 /-- Unconditional series representation `HasSum (fun i ↦ (Λ i).adjoint (Λ i f)) (gFrameCLM Λ f)`
 for a g-Bessel family `Λ`. -/
 theorem hasSum_gFrameCLM (hΛ : IsGBessel Λ) (f : H) :
     HasSum (fun i ↦ (Λ i).adjoint (Λ i f)) (gFrameCLM Λ f) := by
   simpa [gFrameCLM_apply, gAnalysisCLM_apply hΛ] using hasSum_gSynthesisCLM hΛ (gAnalysisCLM Λ f)
+
 /-- Self-adjointness of `gFrameCLM Λ`. -/
 theorem isSelfAdjoint_gFrameCLM (Λ : ∀ i : ι, H →L[𝕜] K i) : IsSelfAdjoint (gFrameCLM Λ) :=
   (ContinuousLinearMap.isPositive_adjoint_comp_self (gAnalysisCLM Λ)).isSelfAdjoint
+
 /-- Positivity of `gFrameCLM Λ`. -/
 theorem isPositive_gFrameCLM (Λ : ∀ i : ι, H →L[𝕜] K i) :
     ContinuousLinearMap.IsPositive (gFrameCLM Λ) :=
   ContinuousLinearMap.isPositive_adjoint_comp_self (gAnalysisCLM Λ)
+
 /-- Operator norm bound `‖gFrameCLM Λ‖ ≤ B` for a `B`-g-Bessel family `Λ`. -/
 theorem IsGBesselWithBound.opNorm_gFrameCLM_le (hΛ : IsGBesselWithBound Λ B) :
     ‖gFrameCLM Λ‖ ≤ B := by
@@ -401,26 +412,32 @@ theorem IsGOrthonormalBasis.norm_gAnalysisCLM_apply (hΛ : IsGOrthonormalBasis �
 /-- The bounded linear mixed g-frame operator `S_{Λ, Θ} := T_Λ^* ∘ T_Θ : H →L[𝕜] H`. -/
 noncomputable def gMixedFrameCLM (Λ Θ : ∀ i : ι, H →L[𝕜] K i) : H →L[𝕜] H :=
   (gSynthesisCLM Λ).comp (gAnalysisCLM Θ)
+
 /-- Definitional equation for `InnerProductSpace.gMixedFrameCLM`. -/
 theorem gMixedFrameCLM_def (Λ Θ : ∀ i : ι, H →L[𝕜] K i) :
     gMixedFrameCLM Λ Θ = (gSynthesisCLM Λ).comp (gAnalysisCLM Θ) := by rfl
+
 /-- Pointwise evaluation `gMixedFrameCLM Λ Θ f = gSynthesisCLM Λ (gAnalysisCLM Θ f)`. -/
 theorem gMixedFrameCLM_apply (Λ Θ : ∀ i : ι, H →L[𝕜] K i) (f : H) :
     gMixedFrameCLM Λ Θ f = gSynthesisCLM Λ (gAnalysisCLM Θ f) := by rfl
+
 /-- The adjoint of `gMixedFrameCLM Λ Θ` is `gMixedFrameCLM Θ Λ`. -/
 @[simp] theorem adjoint_gMixedFrameCLM (Λ Θ : ∀ i : ι, H →L[𝕜] K i) :
     (gMixedFrameCLM Λ Θ).adjoint = gMixedFrameCLM Θ Λ := by
   rw [gMixedFrameCLM_def, ContinuousLinearMap.adjoint_comp, adjoint_gSynthesisCLM,
     ← gSynthesisCLM_def, gMixedFrameCLM_def]
+
 /-- The mixed g-frame operator of a family with itself equals its g-frame operator. -/
 @[simp] theorem gMixedFrameCLM_self (Λ : ∀ i : ι, H →L[𝕜] K i) :
     gMixedFrameCLM Λ Λ = gFrameCLM Λ := by rfl
+
 /-- Unconditional series representation
 `HasSum (fun i ↦ (Λ i).adjoint (Θ i f)) (gMixedFrameCLM Λ Θ f)` for g-Bessel families `Λ`, `Θ`. -/
 theorem hasSum_gMixedFrameCLM (hΛ : IsGBessel Λ) (hΘ : IsGBessel Θ) (f : H) :
     HasSum (fun i ↦ (Λ i).adjoint (Θ i f)) (gMixedFrameCLM Λ Θ f) := by
   simpa [gMixedFrameCLM_apply, gAnalysisCLM_apply hΘ] using
     hasSum_gSynthesisCLM hΛ (gAnalysisCLM Θ f)
+
 /-- Operator norm bound `‖gMixedFrameCLM Λ Θ‖ ≤ √(B₁ * B₂)` for `B₁`- and `B₂`-g-Bessel
 families `Λ` and `Θ`. -/
 theorem opNorm_gMixedFrameCLM_le (hΛ : IsGBesselWithBound Λ B₁) (hΘ : IsGBesselWithBound Θ B₂) :
@@ -447,22 +464,27 @@ noncomputable def gFrameEquiv (hΛ : IsGFrame Λ) : H ≃L[𝕜] H :=
   have hbij := ContinuousLinearMap.isUnit_iff_bijective.mp (isGFrame_iff_isUnit_gFrameCLM.mp hΛ)
   ContinuousLinearEquiv.ofBijective (gFrameCLM Λ)
     (LinearMap.ker_eq_bot.mpr hbij.1) (LinearMap.range_eq_top.mpr hbij.2)
+
 /-- The underlying continuous linear map of `gFrameEquiv hΛ` is `gFrameCLM Λ`. -/
 @[simp] theorem coe_gFrameEquiv (hΛ : IsGFrame Λ) :
     (gFrameEquiv hΛ : H →L[𝕜] H) = gFrameCLM Λ := by ext f; rfl
+
 /-- Pointwise application of `gFrameEquiv hΛ` agrees with `gFrameCLM Λ`. -/
 @[simp] theorem gFrameEquiv_apply (hΛ : IsGFrame Λ) (f : H) :
     gFrameEquiv hΛ f = gFrameCLM Λ f := by rfl
+
 /-- Right-inverse identity `(gFrameCLM Λ).comp (Ring.inverse (gFrameCLM Λ)) = 1` for a
 g-frame `Λ`. -/
 theorem gFrameCLM_comp_ringInverse (hΛ : IsGFrame Λ) :
     (gFrameCLM Λ).comp (Ring.inverse (gFrameCLM Λ)) = 1 :=
   Ring.mul_inverse_cancel _ (isGFrame_iff_isUnit_gFrameCLM.mp hΛ)
+
 /-- Left-inverse identity `(Ring.inverse (gFrameCLM Λ)).comp (gFrameCLM Λ) = 1` for a
 g-frame `Λ`. -/
 theorem ringInverse_comp_gFrameCLM (hΛ : IsGFrame Λ) :
     (Ring.inverse (gFrameCLM Λ)).comp (gFrameCLM Λ) = 1 :=
   Ring.inverse_mul_cancel _ (isGFrame_iff_isUnit_gFrameCLM.mp hΛ)
+
 /-- The inverse of `gFrameEquiv hΛ` as a continuous linear map equals
 `Ring.inverse (gFrameCLM Λ)`. -/
 theorem coe_gFrameEquiv_symm_eq_ringInverse (hΛ : IsGFrame Λ) :
@@ -520,9 +542,11 @@ theorem IsGFrameWithBounds.opNorm_ringInverse_gFrameCLM_le (hΛ : IsGFrameWithBo
 /-- The canonical dual g-frame `i ↦ Λ i ∘ S_Λ⁻¹` of a fiberwise operator family `Λ`. -/
 noncomputable def canonicalDualGFrame (Λ : ∀ i : ι, H →L[𝕜] K i) (i : ι) : H →L[𝕜] K i :=
   (Λ i).comp (Ring.inverse (gFrameCLM Λ))
+
 /-- Definitional equation for `InnerProductSpace.canonicalDualGFrame`. -/
 theorem canonicalDualGFrame_def (Λ : ∀ i : ι, H →L[𝕜] K i) (i : ι) :
     canonicalDualGFrame Λ i = (Λ i).comp (Ring.inverse (gFrameCLM Λ)) := by rfl
+
 /-- Pointwise evaluation `canonicalDualGFrame Λ i f = Λ i (Ring.inverse (gFrameCLM Λ) f)`. -/
 @[simp, grind =] theorem canonicalDualGFrame_apply (Λ : ∀ i : ι, H →L[𝕜] K i) (i : ι) (f : H) :
     canonicalDualGFrame Λ i f = Λ i (Ring.inverse (gFrameCLM Λ) f) := by rfl

@@ -40,6 +40,7 @@ open scoped NNReal ENNReal
 section ClassicalWitnesses
 
 private lemma toLp_fin2_zero (a b : ℝ) : (WithLp.toLp 2 ![a, b]) 0 = a := rfl
+
 private lemma toLp_fin2_one (a b : ℝ) : (WithLp.toLp 2 ![a, b]) 1 = b := rfl
 
 private lemma lipschitzWith_smul_add {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
@@ -84,14 +85,17 @@ noncomputable def middleAlphaCantorIFS (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1
   ratio _ := ⟨(1 - α) / 2, by linarith⟩
   ratio_lt_one _ := by change ((1 - α) / 2 : ℝ) < 1; linarith
   lipschitzWith i := lipschitzWith_smul_add _ _ rfl
+
 /-- Branch map evaluation for `middleAlphaCantorIFS`. -/
 @[simp] theorem middleAlphaCantorIFS_map (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) (i : Fin 2)
     (x : EuclideanSpace ℝ (Fin 1)) :
     (middleAlphaCantorIFS α hα0 hα1).map i x = ((1 - α) / 2 : ℝ) • x +
       if i = 0 then 0 else EuclideanSpace.single (0 : Fin 1) ((1 + α) / 2 : ℝ) := by rfl
+
 /-- Branch contraction ratio for `middleAlphaCantorIFS`. -/
 @[simp] theorem middleAlphaCantorIFS_ratio (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) (i : Fin 2) :
     ((middleAlphaCantorIFS α hα0 hα1).ratio i : ℝ) = (1 - α) / 2 := by rfl
+
 /-- Every branch of `middleAlphaCantorIFS` is a contracting similarity of ratio $(1 - \alpha)/2$. -/
 theorem isSimilarityIFS_middleAlphaCantorIFS (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     IsSimilarityIFS (middleAlphaCantorIFS α hα0 hα1) :=
@@ -132,6 +136,7 @@ theorem similarityDim_middleAlphaCantorIFS (α : ℝ) (hα0 : 0 < α) (hα1 : α
       Real.log 2 / (-Real.log ((1 - α) / 2)) := by
   simp only [middleAlphaCantorIFS_ratio]
   rw [Dynamics.similarityDim_const (by linarith) (by linarith), Fintype.card_fin, Nat.cast_ofNat]
+
 /-- Exact Hausdorff measure positivity/finiteness and Hausdorff/box dimensions of the
 middle-$\alpha$ Cantor attractor. -/
 theorem middleAlphaCantorIFS_dimension (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
@@ -142,6 +147,7 @@ theorem middleAlphaCantorIFS_dimension (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1
   simpa only [similarityDim_middleAlphaCantorIFS α hα0 hα1] using
     moranHutchinson_openSetCondition_hausdorffDim (middleAlphaCantorIFS α hα0 hα1)
       (isSimilarityIFS_middleAlphaCantorIFS α hα0 hα1) (satisfiesOSC_middleAlphaCantorIFS α hα0 hα1)
+
 /-- At $\alpha = 1/3$, the middle-third Cantor attractor has dimension $\log 2 / \log 3$. -/
 theorem middleThirdCantorIFS_dimension :
     let s := Real.log 2 / Real.log 3
@@ -163,14 +169,17 @@ noncomputable def sierpinskiGasketIFS : ContractionIFS (Fin 3) (EuclideanSpace �
   ratio _ := ⟨1 / 2, by norm_num⟩
   ratio_lt_one _ := by change (1 / 2 : ℝ) < 1; norm_num
   lipschitzWith i := lipschitzWith_smul_add _ _ rfl
+
 /-- Branch map evaluation for `sierpinskiGasketIFS`. -/
 @[simp] theorem sierpinskiGasketIFS_map (i : Fin 3) (x : EuclideanSpace ℝ (Fin 2)) :
     sierpinskiGasketIFS.map i x = (1 / 2 : ℝ) • x + match i with
       | ⟨0, _⟩ => 0 | ⟨1, _⟩ => WithLp.toLp 2 ![1 / 2, 0]
       | ⟨2, _⟩ => WithLp.toLp 2 ![1 / 4, Real.sqrt 3 / 4] := by rfl
+
 /-- Branch contraction ratio for `sierpinskiGasketIFS`. -/
 @[simp] theorem sierpinskiGasketIFS_ratio (i : Fin 3) :
     (sierpinskiGasketIFS.ratio i : ℝ) = 1 / 2 := by rfl
+
 /-- Every branch of `sierpinskiGasketIFS` is a contracting similarity of ratio $1/2$. -/
 theorem isSimilarityIFS_sierpinskiGasketIFS : IsSimilarityIFS sierpinskiGasketIFS :=
   isSimilarityIFS_iff.mpr fun _ ↦ by
@@ -228,6 +237,7 @@ theorem similarityDim_sierpinskiGasketIFS :
   simp only [sierpinskiGasketIFS_ratio]
   rw [Dynamics.similarityDim_const (by norm_num) (by norm_num), Fintype.card_fin, Nat.cast_ofNat,
     one_div, Real.log_inv, neg_neg]
+
 /-- Exact Hausdorff measure positivity/finiteness and Hausdorff/box dimensions of the equilateral
 Sierpiński gasket ($\log 3 / \log 2$). -/
 theorem sierpinskiGasketIFS_dimension :
@@ -262,6 +272,7 @@ noncomputable def vonKochCurveIFS : ContractionIFS (Fin 4) (EuclideanSpace ℝ (
   ratio _ := ⟨1 / 3, by norm_num⟩
   ratio_lt_one _ := by change (1 / 3 : ℝ) < 1; norm_num
   lipschitzWith i := LipschitzWith.of_dist_le_mul fun p q ↦ (dist_vonKochMap i p q).le
+
 /-- Branch map evaluation for `vonKochCurveIFS`. -/
 @[simp] theorem vonKochCurveIFS_map (i : Fin 4) (p : EuclideanSpace ℝ (Fin 2)) :
     vonKochCurveIFS.map i p = match i with
@@ -271,8 +282,10 @@ noncomputable def vonKochCurveIFS : ContractionIFS (Fin 4) (EuclideanSpace ℝ (
       | ⟨2, _⟩ => WithLp.toLp 2 ![1 / 2 + p 0 / 6 + Real.sqrt 3 * p 1 / 6,
           Real.sqrt 3 / 6 - Real.sqrt 3 * p 0 / 6 + p 1 / 6]
       | ⟨3, _⟩ => WithLp.toLp 2 ![2 / 3 + p 0 / 3, p 1 / 3] := by rfl
+
 /-- Branch contraction ratio for `vonKochCurveIFS`. -/
 @[simp] theorem vonKochCurveIFS_ratio (i : Fin 4) : (vonKochCurveIFS.ratio i : ℝ) = 1 / 3 := by rfl
+
 /-- Every branch of `vonKochCurveIFS` is a contracting similarity of ratio $1/3$. -/
 theorem isSimilarityIFS_vonKochCurveIFS : IsSimilarityIFS vonKochCurveIFS :=
   isSimilarityIFS_iff.mpr fun i ↦ by
@@ -322,6 +335,7 @@ theorem similarityDim_vonKochCurveIFS :
   simp only [vonKochCurveIFS_ratio]
   rw [Dynamics.similarityDim_const (by norm_num) (by norm_num), Fintype.card_fin, Nat.cast_ofNat,
     one_div, Real.log_inv, neg_neg]
+
 /-- Exact Hausdorff measure positivity/finiteness and Hausdorff/box dimensions of the von Koch
 curve ($\log 4 / \log 3$). -/
 theorem vonKochCurveIFS_dimension :
@@ -341,18 +355,22 @@ noncomputable def overlapContractionIFS : ContractionIFS (Fin 2) (EuclideanSpace
   ratio _ := ⟨2 / 3, by norm_num⟩
   ratio_lt_one _ := by change (2 / 3 : ℝ) < 1; norm_num
   lipschitzWith i := lipschitzWith_smul_add _ _ rfl
+
 /-- Branch map evaluation for `overlapContractionIFS`. -/
 @[simp] theorem overlapContractionIFS_map (i : Fin 2) (x : EuclideanSpace ℝ (Fin 1)) :
     overlapContractionIFS.map i x = (2 / 3 : ℝ) • x +
       if i = 0 then 0 else EuclideanSpace.single (0 : Fin 1) (1 / 3 : ℝ) := by rfl
+
 /-- Branch contraction ratio for `overlapContractionIFS`. -/
 @[simp] theorem overlapContractionIFS_ratio (i : Fin 2) :
     (overlapContractionIFS.ratio i : ℝ) = 2 / 3 := by rfl
+
 /-- Every branch of `overlapContractionIFS` is a contracting similarity of ratio $2/3$. -/
 theorem isSimilarityIFS_overlapContractionIFS : IsSimilarityIFS overlapContractionIFS :=
   isSimilarityIFS_iff.mpr fun _ ↦ by
     rw [overlapContractionIFS_ratio]
     exact isContractingSimilarity_smul_add (by norm_num) (by norm_num) _
+
 /-- Similarity dimension of `overlapContractionIFS`: $\log 2 / \log(3/2)$. -/
 theorem similarityDim_overlapContractionIFS :
     Dynamics.similarityDim (fun i ↦ (overlapContractionIFS.ratio i : ℝ)) =
@@ -360,6 +378,7 @@ theorem similarityDim_overlapContractionIFS :
   simp only [overlapContractionIFS_ratio]
   rw [Dynamics.similarityDim_const (by norm_num : (0 : ℝ) < 2 / 3) (by norm_num),
     Fintype.card_fin, Nat.cast_ofNat, ← Real.log_inv (2 / 3 : ℝ), inv_div]
+
 /-- Negative sharpness witness: for `overlapContractionIFS`, $\dim_{\mathrm{H}}(K) < s$. -/
 theorem dimH_attractor_overlapContractionIFS_lt_similarityDim :
     dimH (overlapContractionIFS.attractor : Set (EuclideanSpace ℝ (Fin 1))) <
@@ -372,6 +391,7 @@ theorem dimH_attractor_overlapContractionIFS_lt_similarityDim :
     rw [one_lt_div (Real.log_pos (by norm_num))]; exact Real.log_lt_log (by norm_num) (by norm_num)
   rw [similarityDim_overlapContractionIFS]
   exact hdim_le.trans_lt (by simpa using (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr hgt_one)
+
 /-- Negative sharpness witness: `overlapContractionIFS` fails the Open Set Condition. -/
 theorem not_satisfiesOSC_overlapContractionIFS :
     ¬ Dynamics.SatisfiesOSC overlapContractionIFS.map := fun hosc ↦

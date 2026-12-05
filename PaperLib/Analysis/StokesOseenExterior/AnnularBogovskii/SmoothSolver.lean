@@ -44,8 +44,11 @@ open Filter TauCeti TauCeti.PDE _root_.MeasureTheory Set TopologicalSpace
 open scoped ContDiff Distributions ENNReal Gradient InnerProductSpace Topology
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev shellU : Set E3 := sphericalShell 3 1 2
+
 private abbrev shellA (R L : ℝ) : Set E3 := sphericalShell 3 R (L * R)
+
 private def shellOpens (r₁ r₂ : ℝ) : Opens E3 :=
   ⟨sphericalShell 3 r₁ r₂, isOpen_sphericalShell 3 r₁ r₂⟩
 

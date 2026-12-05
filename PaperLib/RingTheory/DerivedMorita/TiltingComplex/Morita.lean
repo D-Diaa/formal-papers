@@ -79,6 +79,7 @@ section EquivalenceRelationAndPerf
   commShift := inferInstance
   isTriangulated := inferInstance
   linear := Functor.instLinearId
+
 @[simp, grind =] theorem refl_eqv (R : Type w) [CommSemiring R] (A : Type u) [Ring A]
     [Algebra R A] :
     (refl R A).eqv = CategoryTheory.Equivalence.refl := rfl
@@ -94,6 +95,7 @@ variable {R : Type w} [CommSemiring R] {A : Type u} [Ring A] [Algebra R A]
   commShift := inferInstanceAs (E.eqv.inverse.CommShift ℤ)
   isTriangulated := inferInstanceAs E.eqv.inverse.IsTriangulated
   linear := inferInstanceAs (E.eqv.inverse.Linear R)
+
 @[simp, grind =] theorem symm_eqv (E : DerivedMoritaEquivalence R A B) :
     E.symm.eqv = E.eqv.symm := rfl
 
@@ -105,6 +107,7 @@ variable {R : Type w} [CommSemiring R] {A : Type u} [Ring A] [Algebra R A]
   commShift := inferInstance
   isTriangulated := inferInstance
   linear := Functor.instLinearComp E₁.eqv.functor E₂.eqv.functor
+
 @[simp, grind =] theorem trans_eqv {C : Type u''} [Ring C] [Algebra R C]
     (E₁ : DerivedMoritaEquivalence R A B) (E₂ : DerivedMoritaEquivalence R B C) :
     (E₁.trans E₂).eqv = E₁.eqv.trans E₂.eqv := rfl
@@ -151,6 +154,7 @@ end ImplicitBase
     let _ : (e.trans (boundedProjectiveEquivPerfect B).symm).functor.Linear R :=
       Functor.instLinearComp _ _
     Functor.instLinearComp _ _
+
 @[simp, grind =] theorem ofPerfectEquivalence_eqv (R : Type w) [CommSemiring R]
     {A : Type u} [Ring A] [Algebra R A] {B : Type u'} [Ring B] [Algebra R B]
     [HasDerivedCategory.{w₁} (ModuleCat.{u} A)] [HasDerivedCategory.{w₂} (ModuleCat.{u'} B)]
@@ -167,10 +171,12 @@ namespace IsDerivedMoritaEquivalent
 /-- Reflexivity of `IsDerivedMoritaEquivalent`. -/
 theorem refl (R : Type w) [CommSemiring R] (A : Type u) [Ring A] [Algebra R A] :
     IsDerivedMoritaEquivalent R A A := ⟨DerivedMoritaEquivalence.refl R A⟩
+
 /-- Symmetry of `IsDerivedMoritaEquivalent` across arbitrary universes. -/
 theorem symm {R : Type w} [CommSemiring R] {A : Type u} [Ring A] [Algebra R A]
     {B : Type u'} [Ring B] [Algebra R B] (h : IsDerivedMoritaEquivalent R A B) :
     IsDerivedMoritaEquivalent R B A := h.map DerivedMoritaEquivalence.symm
+
 /-- Transitivity of `IsDerivedMoritaEquivalent` across arbitrary universes. -/
 theorem trans {R : Type w} [CommSemiring R] {A : Type u} [Ring A] [Algebra R A]
     {B : Type u'} [Ring B] [Algebra R B] {C : Type u''} [Ring C] [Algebra R C]
@@ -243,6 +249,7 @@ variable {R : Type w} [CommSemiring R] {A : Type u} [Ring A] [Algebra R A]
 @[expose] noncomputable def tiltingObj (E : DerivedMoritaEquivalence R A B) :
     HomotopyCategory.Bounded (finiteProjectiveModules B).FullSubcategory :=
   E.eqv.functor.obj (boundedProjectiveRegularGenerator A)
+
 theorem tiltingObj_def (E : DerivedMoritaEquivalence R A B) :
     E.tiltingObj = E.eqv.functor.obj (boundedProjectiveRegularGenerator A) := rfl
 
@@ -259,12 +266,14 @@ theorem isTilting_tiltingObj (E : DerivedMoritaEquivalence R A B) : IsTilting E.
       (E.eqv.functor.mapEndAlgHom R (boundedProjectiveRegularGenerator A))
       (E.eqv.functor.mapEndAlgHom_bijective R _
         ⟨E.eqv.functor.map_injective, E.eqv.functor.map_surjective⟩)))
+
 theorem endOpAlgEquiv_def (E : DerivedMoritaEquivalence R A B) :
     E.endOpAlgEquiv = (boundedProjectiveRegularEndOpAlgEquiv A R).trans
       (AlgEquiv.op (AlgEquiv.ofBijective
         (E.eqv.functor.mapEndAlgHom R (boundedProjectiveRegularGenerator A))
         (E.eqv.functor.mapEndAlgHom_bijective R _
           ⟨E.eqv.functor.map_injective, E.eqv.functor.map_surjective⟩))) := rfl
+
 @[simp, grind =] theorem endOpAlgEquiv_apply_unop_asHom (E : DerivedMoritaEquivalence R A B)
     (a : A) : (E.endOpAlgEquiv a).unop.asHom =
       E.eqv.functor.map ((HomotopyCategory.Bounded.singleFunctor
@@ -302,6 +311,7 @@ induced by an `R`-linear equivalence `e : Perf(A) ≌ Perf(B)`. -/
   (perfectRegularEndOpAlgEquiv A R).trans (AlgEquiv.op (AlgEquiv.ofBijective
     (e.functor.mapEndAlgHom R (perfectRegularGenerator A))
     (e.functor.mapEndAlgHom_bijective R _ ⟨e.functor.map_injective, e.functor.map_surjective⟩)))
+
 theorem perfectEquivalenceEndOpAlgEquiv_def (R : Type w) [CommSemiring R]
     {A : Type u} [Ring A] [Algebra R A] {B : Type u'} [Ring B] [Algebra R B]
     [HasDerivedCategory.{w₁} (ModuleCat.{u} A)] [HasDerivedCategory.{w₂} (ModuleCat.{u'} B)]
@@ -381,9 +391,11 @@ instance instLinearMapBoundedDerivedCategoryFunctorOfSemiring (R : Type w) [Semi
 noncomputable instance instCommShiftMapBoundedDerivedCategoryInverse :
     e.mapBoundedDerivedCategory.inverse.CommShift ℤ :=
   e.mapBoundedDerivedCategory.commShiftInverse ℤ
+
 /-- `e.mapBoundedDerivedCategory` commutes with `ℤ`-shifts as an equivalence. -/
 instance instCommShiftMapBoundedDerivedCategory : e.mapBoundedDerivedCategory.CommShift ℤ :=
   e.mapBoundedDerivedCategory.commShift_of_functor ℤ
+
 /-- `e.mapBoundedDerivedCategory` is a triangulated equivalence. -/
 instance instIsTriangulatedMapBoundedDerivedCategory :
     e.mapBoundedDerivedCategory.IsTriangulated := Equivalence.IsTriangulated.mk' _ inferInstance
@@ -399,13 +411,16 @@ private instance (R : Type w) [CommSemiring R] (A : Type u) [Ring A] [Algebra R 
     change (ULift.moduleEquiv.symm ((r • f.hom) (ULift.moduleEquiv x)) : ULift.{v, u} Y) =
       r • (ULift.moduleEquiv.symm (f.hom (ULift.moduleEquiv x)) : ULift.{v, u} Y)
     ext; simp
+
 private def finiteProjInUniv (A : Type u) [Ring A] : ObjectProperty (ModuleCat.{v} A) :=
   fun M ↦ Module.Finite A M ∧ Module.Projective A M
+
 private instance (A : Type u) [Ring A] :
     (finiteProjInUniv.{v, u} A).IsClosedUnderIsomorphisms where
   of_iso e hM := by
     have := hM.1; have := hM.2
     exact ⟨Module.Finite.equiv e.toLinearEquiv, Module.Projective.of_equiv e.toLinearEquiv⟩
+
 private noncomputable abbrev uliftFiniteProjFunctor (A : Type u) [Ring A] :
     (finiteProjectiveModules A).FullSubcategory ⥤
       (finiteProjInUniv.{max u v, u} A).FullSubcategory :=
@@ -413,6 +428,7 @@ private noncomputable abbrev uliftFiniteProjFunctor (A : Type u) [Ring A] :
     ((finiteProjectiveModules A).ι ⋙ ModuleCat.uliftFunctor.{v, u} A) fun X ↦
       ⟨Module.Finite.equiv (ULift.moduleEquiv (R := A) (M := X.obj)).symm,
        Module.Projective.of_equiv (ULift.moduleEquiv (R := A) (M := X.obj)).symm⟩
+
 private instance (A : Type u) [Ring A] : (uliftFiniteProjFunctor.{v, u} A).IsEquivalence := by
   let F := uliftFiniteProjFunctor.{v, u} A
   have hFF0 :=
@@ -431,6 +447,7 @@ private instance (A : Type u) [Ring A] : (uliftFiniteProjFunctor.{v, u} A).IsEqu
       ⟨ObjectProperty.isoMk _ (((ULift.moduleEquiv.{u, u, v} (R := A)
         (M := LinearMap.range s)).trans eYQ.symm).toModuleIso)⟩⟩⟩
   exact {}
+
 private lemma finiteProjInUniv_inverseImage_morita
     {R : Type w} [CommSemiring R] {A : Type u} [Ring A] [Algebra R A]
     {B : Type u'} [Ring B] [Algebra R B] (e : MoritaEquivalence R A B) :
@@ -455,6 +472,7 @@ private noncomputable def moritaFiniteProjectiveEquivalence (e : MoritaEquivalen
       unitIso := Iso.refl _, counitIso := Iso.refl _ }
   (uliftFiniteProjFunctor.{u', u} A).asEquivalence.trans
     (eMid.trans (eSwap.trans (uliftFiniteProjFunctor.{u, u'} B).asEquivalence.symm))
+
 private instance (e : MoritaEquivalence R A B) :
     (moritaFiniteProjectiveEquivalence e).functor.Additive := by
   let PB' := finiteProjInUniv.{max u u', u'} B; let PB := finiteProjInUniv.{max u' u, u'} B
@@ -462,6 +480,7 @@ private instance (e : MoritaEquivalence R A B) :
   have : eMid.functor.Additive := inferInstance
   have : (PB.lift PB'.ι (fun X ↦ X.property)).Additive := inferInstance
   dsimp [moritaFiniteProjectiveEquivalence]; infer_instance
+
 private instance (e : MoritaEquivalence R A B) :
     (moritaFiniteProjectiveEquivalence e).functor.Linear R := by
   let PA := finiteProjInUniv.{max u u', u} A
@@ -510,6 +529,7 @@ noncomputable def DerivedMoritaEquivalence.ofMoritaEquivalence (e : MoritaEquiva
 @[expose] noncomputable def DerivedMoritaEquivalence.ofAlgEquiv (f : A ≃ₐ[R] B) :
     DerivedMoritaEquivalence R A B :=
   DerivedMoritaEquivalence.ofMoritaEquivalence (MoritaEquivalence.ofAlgEquiv f)
+
 theorem DerivedMoritaEquivalence.ofAlgEquiv_def (f : A ≃ₐ[R] B) :
     DerivedMoritaEquivalence.ofAlgEquiv f =
       DerivedMoritaEquivalence.ofMoritaEquivalence (MoritaEquivalence.ofAlgEquiv f) := rfl
@@ -536,6 +556,7 @@ section ClassicalMoritaAndConverse
     refine ⟨fun {X Y} f r ↦ ModuleCat.hom_ext <| LinearMap.ext fun (v : ι → X) ↦ funext fun j ↦ ?_⟩
     change (r • f.hom) (v j) = ((algebraMap R (Matrix ι ι A) r) • (f.hom.mapMatrixModule ι v)) j
     simp [Matrix.algebraMap_matrix_apply]
+
 @[simp, grind =] theorem moritaEquivalenceMatrixOfCommSemiring_eqv
     (R : Type w) [CommSemiring R] (A : Type u) [Ring A] [Algebra R A]
     {ι : Type v} [Fintype ι] [DecidableEq ι] (i : ι) :
@@ -554,6 +575,7 @@ section ClassicalMoritaAndConverse
     DerivedMoritaEquivalence R A (Matrix (Fin n) (Fin n) A) :=
   DerivedMoritaEquivalence.ofMoritaEquivalence
     (moritaEquivalenceMatrixOfCommSemiring R A (0 : Fin n))
+
 theorem DerivedMoritaEquivalence.matrix_def
     (R : Type w) [CommSemiring R] (A : Type u) [Ring A] [Algebra R A] (n : ℕ) [NeZero n] :
     DerivedMoritaEquivalence.matrix R A n = DerivedMoritaEquivalence.ofMoritaEquivalence
@@ -635,6 +657,7 @@ variable {R : Type w} [CommSemiring R] {A : Type u} [Ring A] [Algebra R A]
     exact (real.equivBoundedProjectiveOfAlgEquiv hT φ).commShiftInverse ℤ
   isTriangulated := by exact isTriangulated_equivBoundedProjectiveOfAlgEquiv_inverse hT real φ
   linear := by exact (real.equivBoundedProjectiveOfAlgEquiv hT φ).inverseLinear R
+
 @[simp, grind =] theorem ofTiltingRealization_eqv
     {T : HomotopyCategory.Bounded (finiteProjectiveModules B).FullSubcategory}
     (hT : IsTilting T) (real : TiltingRealization T) [real.functor.Linear R]
@@ -664,6 +687,7 @@ variable {R : Type w} [CommSemiring R] {A : Type u} [Ring A] [Algebra R A]
     let _ : (boundedProjectiveEquivPerfect B).symm.functor.Linear R :=
       (boundedProjectiveEquivPerfect B).inverseLinear R
     exact Functor.instLinearComp _ _
+
 @[simp, grind =] theorem ofPerfectTiltingRealization_eqv
     [HasDerivedCategory.{w₁} (ModuleCat.{u'} B)]
     {T : ObjectProperty.FullSubcategory (DerivedDeRham.IsPerfect B)}
@@ -684,6 +708,7 @@ theorem of_tiltingRealization
     (hT : IsTilting T) (real : TiltingRealization T) [real.functor.Linear R]
     (φ : A ≃ₐ[R] (End T)ᵐᵒᵖ) : IsDerivedMoritaEquivalent R A B :=
   ⟨DerivedMoritaEquivalence.ofTiltingRealization hT real φ⟩
+
 /-- Existence form of `DerivedMoritaEquivalence.ofPerfectTiltingRealization` on `Perf(B)`. -/
 theorem of_perfectTiltingRealization [HasDerivedCategory.{w₁} (ModuleCat.{u'} B)]
     {T : ObjectProperty.FullSubcategory (DerivedDeRham.IsPerfect B)}

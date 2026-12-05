@@ -386,7 +386,9 @@ def rot90Z : (Fin 2 → ℤ) ≃+ (Fin 2 → ℤ) where
   map_add' x y := by ext r; fin_cases r <;> simp; ring
 
 lemma rot90Z_def (k : Fin 2 → ℤ) : rot90Z k = ![-k 1, k 0] := by rfl
+
 @[simp, grind =] lemma rot90Z_apply (k : Fin 2 → ℤ) : rot90Z k = ![-k 1, k 0] := by rfl
+
 @[simp, grind =] lemma rot90Z_symm_apply (k : Fin 2 → ℤ) : rot90Z.symm k = ![k 1, -k 0] := by rfl
 
 /-- Ninety-degree counterclockwise linear isometry on $\mathbb{R}^2$: $(x_0, x_1) \mapsto
@@ -405,8 +407,10 @@ def rot90R : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2
 
 lemma rot90R_def (x : EuclideanSpace ℝ (Fin 2)) :
     rot90R x = WithLp.toLp 2 ![-x 1, x 0] := by rfl
+
 @[simp, grind =] lemma rot90R_apply (x : EuclideanSpace ℝ (Fin 2)) :
     rot90R x = WithLp.toLp 2 ![-x 1, x 0] := by rfl
+
 @[simp, grind =] lemma rot90R_symm_apply (x : EuclideanSpace ℝ (Fin 2)) :
     rot90R.symm x = WithLp.toLp 2 ![x 1, -x 0] := by rfl
 

@@ -640,12 +640,17 @@ section SegreMorphism
 variable {R : Type u} [CommRing R] (m n : ℕ)
 
 private abbrev segreP : Scheme.{u} := Proj (homogeneousSubmodule R (Fin m → R))
+
 private abbrev segreQ : Scheme.{u} := Proj (homogeneousSubmodule R (Fin n → R))
+
 private abbrev segreT : Scheme.{u} := Proj (homogeneousSubmodule R (Fin m × Fin n → R))
+
 private abbrev segreZ : Scheme.{u} :=
   pullback (segreP (R := R) m ↘ Spec (.of R)) (segreQ (R := R) n ↘ Spec (.of R))
+
 private abbrev segreA (i : Fin m) : Type u :=
   Away (homogeneousSubmodule R (Fin m → R)) (symCoord (R := R) i)
+
 private abbrev segreB (j : Fin n) : Type u :=
   Away (homogeneousSubmodule R (Fin n → R)) (symCoord (R := R) j)
 

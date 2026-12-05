@@ -240,6 +240,7 @@ private lemma isCancelSMul_modularCommSubgroupPSL : IsCancelSMul modularCommSubg
     exact absurd hmem (by decide)
 
 private def modTorusGenA : SL(2, ℤ) := ⟨!![1, 1; 1, 2], by decide⟩
+
 private def modTorusGenB : SL(2, ℤ) := ⟨!![1, -1; -1, 2], by decide⟩
 
 private lemma modTorusGenA_mem : modTorusGenA ∈ modularCommSubgroupSL := by
@@ -268,10 +269,13 @@ private lemma modTorusGenB_mem : modTorusGenB ∈ modularCommSubgroupSL := by
   simp
 
 private def cMPlus (v : ℤ × ℤ) : Prop := (0 < v.1 ∧ v.1 < v.2) ∨ (v.2 < v.1 ∧ v.1 < 0)
+
 private def cMMinus (v : ℤ × ℤ) : Prop :=
   (0 < v.1 ∧ v.2 < 0 ∧ -v.2 < v.1) ∨ (v.1 < 0 ∧ 0 < v.2 ∧ v.2 < -v.1)
+
 private def cNPlus (v : ℤ × ℤ) : Prop :=
   (v.1 < 0 ∧ 0 < v.2 ∧ -v.1 < v.2) ∨ (0 < v.1 ∧ v.2 < 0 ∧ v.1 < -v.2)
+
 private def cNMinus (v : ℤ × ℤ) : Prop := (0 < v.2 ∧ v.2 < v.1) ∨ (v.1 < v.2 ∧ v.2 < 0)
 
 private def coneOf : Fin 2 × Bool → ℤ × ℤ → Prop

@@ -115,12 +115,14 @@ def IsAlternating.principalSubPfaffian {n : ℕ} {θ : Matrix (Fin n) (Fin n) R}
     (hθ : θ.IsAlternating) (s : Finset (Fin n)) (hs : Even s.card) : R :=
   (hθ.submatrix (fun i : Fin (2 * (s.card / 2)) ↦
     s.orderEmbOfFin (by obtain ⟨m, hm⟩ := hs; omega) i)).pfaffian
+
 /-- Definitional unfolding of `Matrix.IsAlternating.principalSubPfaffian`. -/
 theorem IsAlternating.principalSubPfaffian_def {n : ℕ} {θ : Matrix (Fin n) (Fin n) R}
     (hθ : θ.IsAlternating) (s : Finset (Fin n)) (hs : Even s.card) :
     hθ.principalSubPfaffian s hs =
       (hθ.submatrix (fun i : Fin (2 * (s.card / 2)) ↦
         s.orderEmbOfFin (by obtain ⟨m, hm⟩ := hs; omega) i)).pfaffian := rfl
+
 /-- The principal sub-Pfaffian of the empty subset is `1`. -/
 @[simp]
 theorem IsAlternating.principalSubPfaffian_empty {n : ℕ} {θ : Matrix (Fin n) (Fin n) R}
@@ -210,6 +212,7 @@ def IsAlternating.subPfaffianRange {n : ℕ} {θ : Matrix (Fin n) (Fin n) R}
     (hθ : θ.IsAlternating) : AddSubgroup R :=
   AddSubgroup.closure
     {r : R | ∃ (s : Finset (Fin n)) (hs : Even s.card), r = hθ.principalSubPfaffian s hs}
+
 /-- Definitional unfolding of `Matrix.IsAlternating.subPfaffianRange`. -/
 theorem IsAlternating.subPfaffianRange_def {n : ℕ} {θ : Matrix (Fin n) (Fin n) R}
     (hθ : θ.IsAlternating) :
@@ -217,10 +220,12 @@ theorem IsAlternating.subPfaffianRange_def {n : ℕ} {θ : Matrix (Fin n) (Fin n
       AddSubgroup.closure
         {r : R | ∃ (s : Finset (Fin n)) (hs : Even s.card), r = hθ.principalSubPfaffian s hs} :=
   rfl
+
 /-- Every principal sub-Pfaffian lies in `hθ.subPfaffianRange`. -/
 theorem IsAlternating.principalSubPfaffian_mem_subPfaffianRange {n : ℕ}
     {θ : Matrix (Fin n) (Fin n) R} (hθ : θ.IsAlternating) (s : Finset (Fin n)) (hs : Even s.card) :
     hθ.principalSubPfaffian s hs ∈ hθ.subPfaffianRange := AddSubgroup.subset_closure ⟨s, hs, rfl⟩
+
 /-- `1` always belongs to `hθ.subPfaffianRange` (via the empty principal sub-Pfaffian). -/
 @[simp]
 theorem IsAlternating.one_mem_subPfaffianRange {n : ℕ} {θ : Matrix (Fin n) (Fin n) R}
@@ -335,12 +340,14 @@ def IsTwistedUnitaryFamily {n : ℕ} (θ : Matrix (Fin n) (Fin n) ℝ)
   ∀ j k : Fin n,
     (u j : A) * (u k : A) =
       Complex.exp (2 * Real.pi * Complex.I * θ j k) • ((u k : A) * (u j : A))
+
 /-- Definitional unfolding of `CStarAlgebra.IsTwistedUnitaryFamily`. -/
 theorem isTwistedUnitaryFamily_def {n : ℕ} (θ : Matrix (Fin n) (Fin n) ℝ)
     {A : Type*} [CStarAlgebra A] (u : Fin n → unitary A) :
     IsTwistedUnitaryFamily θ u =
       ∀ j k : Fin n, (u j : A) * (u k : A) =
         Complex.exp (2 * Real.pi * Complex.I * θ j k) • ((u k : A) * (u j : A)) := rfl
+
 /-- Characterization of `CStarAlgebra.IsTwistedUnitaryFamily` by twisted commutation relations. -/
 @[grind =]
 theorem isTwistedUnitaryFamily_iff {n : ℕ} {θ : Matrix (Fin n) (Fin n) ℝ}
@@ -348,6 +355,7 @@ theorem isTwistedUnitaryFamily_iff {n : ℕ} {θ : Matrix (Fin n) (Fin n) ℝ}
     IsTwistedUnitaryFamily θ u ↔
       ∀ j k : Fin n, (u j : A) * (u k : A) =
         Complex.exp (2 * Real.pi * Complex.I * θ j k) • ((u k : A) * (u j : A)) := Iff.rfl
+
 /-- Pushforward along a unital $*$-homomorphism preserves `IsTwistedUnitaryFamily`. -/
 theorem IsTwistedUnitaryFamily.map {n : ℕ} {θ : Matrix (Fin n) (Fin n) ℝ}
     {A B : Type*} [CStarAlgebra A] [CStarAlgebra B] {u : Fin n → unitary A}
@@ -366,6 +374,7 @@ def IsNoncommutativeTorus.{u} {n : ℕ} (θ : Matrix (Fin n) (Fin n) ℝ)
   ∃ u : Fin n → unitary A, IsTwistedUnitaryFamily θ u ∧
     ∀ (B : Type u) [CStarAlgebra B] (v : Fin n → unitary B),
       IsTwistedUnitaryFamily θ v → ∃! φ : A →⋆ₐ[ℂ] B, ∀ j, φ (u j : A) = (v j : B)
+
 /-- Definitional unfolding of `CStarAlgebra.IsNoncommutativeTorus`. -/
 theorem isNoncommutativeTorus_def.{u} {n : ℕ} (θ : Matrix (Fin n) (Fin n) ℝ)
     (A : Type u) [CStarAlgebra A] :
@@ -373,6 +382,7 @@ theorem isNoncommutativeTorus_def.{u} {n : ℕ} (θ : Matrix (Fin n) (Fin n) ℝ
       ∃ u : Fin n → unitary A, IsTwistedUnitaryFamily θ u ∧
         ∀ (B : Type u) [CStarAlgebra B] (v : Fin n → unitary B),
           IsTwistedUnitaryFamily θ v → ∃! φ : A →⋆ₐ[ℂ] B, ∀ j, φ (u j : A) = (v j : B) := rfl
+
 /-- Universal uniqueness of $A_\theta$: any two universal noncommutative tori for the same
 parameter matrix $\theta$ are $*$-isomorphic. -/
 theorem nonempty_starAlgEquiv_of_isNoncommutativeTorus.{u} {n : ℕ} {θ : Matrix (Fin n) (Fin n) ℝ}
@@ -392,6 +402,7 @@ theorem nonempty_starAlgEquiv_of_isNoncommutativeTorus.{u} {n : ℕ} {θ : Matri
   exact ⟨{ toFun := φ, invFun := ψ, left_inv := DFunLike.congr_fun hψφ,
            right_inv := DFunLike.congr_fun hφψ, map_mul' := φ.map_mul',
            map_add' := φ.map_add', map_smul' := map_smul φ, map_star' := φ.map_star' }⟩
+
 /-- Transport of `IsNoncommutativeTorus` along a unital $*$-isomorphism `e : A ≃⋆ₐ[ℂ] B`. -/
 theorem IsNoncommutativeTorus.of_starAlgEquiv.{u} {n : ℕ} {θ : Matrix (Fin n) (Fin n) ℝ}
     {A B : Type u} [CStarAlgebra A] [CStarAlgebra B]
@@ -414,6 +425,7 @@ def IsCanonicalTorusTrace {n : ℕ} {A : Type*} [CStarAlgebra A] [PartialOrder A
   τ.IsTracialState ∧
     ∀ k : Fin n → ℤ, k ≠ 0 →
       τ ((List.ofFn fun j : Fin n ↦ (u j ^ k j : unitary A)).prod : A) = 0
+
 /-- Definitional unfolding of `CStarAlgebra.IsCanonicalTorusTrace`. -/
 theorem isCanonicalTorusTrace_def {n : ℕ} {A : Type*} [CStarAlgebra A] [PartialOrder A]
     (u : Fin n → unitary A) (τ : A →ₚ[ℂ] ℂ) :
@@ -421,6 +433,7 @@ theorem isCanonicalTorusTrace_def {n : ℕ} {A : Type*} [CStarAlgebra A] [Partia
       (τ.IsTracialState ∧
         ∀ k : Fin n → ℤ, k ≠ 0 →
           τ ((List.ofFn fun j : Fin n ↦ (u j ^ k j : unitary A)).prod : A) = 0) := rfl
+
 /-- Characterization of `CStarAlgebra.IsCanonicalTorusTrace` by traciality and vanishing on
 nontrivial monomials. -/
 @[grind =]
@@ -436,6 +449,7 @@ def evalContinuousMap (E : Type*) [CStarAlgebra E] (t : unitInterval) :
     C(unitInterval, E) →⋆ₐ[ℂ] E :=
   { toFun := fun f ↦ f t, map_one' := rfl, map_mul' := fun _ _ ↦ rfl, map_zero' := rfl,
     map_add' := fun _ _ ↦ rfl, commutes' := fun _ ↦ rfl, map_star' := fun _ ↦ rfl }
+
 /-- Pointwise evaluation of `CStarAlgebra.evalContinuousMap`. -/
 @[simp, grind =]
 theorem evalContinuousMap_apply (E : Type*) [CStarAlgebra E] (t : unitInterval)
@@ -448,6 +462,7 @@ noncomputable def torusBundlePhase {n : ℕ} {θ : unitInterval → Matrix (Fin 
   ⟨fun t ↦ Complex.exp (2 * Real.pi * Complex.I * θ t j k),
     Complex.continuous_exp.comp (continuous_const.mul (Complex.continuous_ofReal.comp
       ((continuous_apply k).comp ((continuous_apply j).comp hθ))))⟩
+
 /-- Pointwise evaluation of `CStarAlgebra.torusBundlePhase`. -/
 @[simp, grind =]
 theorem torusBundlePhase_apply {n : ℕ} {θ : unitInterval → Matrix (Fin n) (Fin n) ℝ}
@@ -492,17 +507,21 @@ variable {n : ℕ} {θ : unitInterval → Matrix (Fin n) (Fin n) ℝ} {B : Type 
 /-- Extract continuity of `θ` from `IsNoncommutativeTorusBundle`. -/
 theorem IsNoncommutativeTorusBundle.continuous_theta
     (h : IsNoncommutativeTorusBundle θ B A ev) : Continuous θ := h.1
+
 /-- Extract fiberwise alternating property from `IsNoncommutativeTorusBundle`. -/
 theorem IsNoncommutativeTorusBundle.isAlternating
     (h : IsNoncommutativeTorusBundle θ B A ev) (t : unitInterval) : (θ t).IsAlternating := h.2.1 t
+
 /-- Extract fiberwise `IsNoncommutativeTorus` from `IsNoncommutativeTorusBundle`. -/
 theorem IsNoncommutativeTorusBundle.isNoncommutativeTorus
     (h : IsNoncommutativeTorusBundle θ B A ev) (t : unitInterval) :
     IsNoncommutativeTorus (θ t) (A t) := h.2.2.1 t
+
 /-- Extract fiberwise surjectivity of `ev t` from `IsNoncommutativeTorusBundle`. -/
 theorem IsNoncommutativeTorusBundle.surjective_ev
     (h : IsNoncommutativeTorusBundle θ B A ev) (t : unitInterval) :
     Function.Surjective (ev t) := h.2.2.2.1 t
+
 /-- Extract fiber separation of `B` from `IsNoncommutativeTorusBundle`. -/
 theorem IsNoncommutativeTorusBundle.eq_zero_of_ev_eq_zero
     (h : IsNoncommutativeTorusBundle θ B A ev) {b : B} (hb : ∀ t, ev t b = 0) : b = 0 :=
@@ -878,15 +897,18 @@ noncomputable def elpwFiberEvalEquiv
     StarProjection.OrderedK0 B ≃+ StarProjection.OrderedK0 (A t) :=
   AddEquiv.ofBijective (StarProjection.OrderedK0.map (ev t))
     (elpw_noncommutativeTorus_bundle_k0_bijective hbundle t)
+
 /-- Pointwise evaluation of `CStarAlgebra.elpwFiberEvalEquiv`. -/
 @[simp]
 theorem elpwFiberEvalEquiv_apply (hbundle : IsNoncommutativeTorusBundle θ B A ev)
     (t : unitInterval) (g : StarProjection.OrderedK0 B) :
     elpwFiberEvalEquiv hbundle t g = StarProjection.OrderedK0.map (ev t) g := rfl
+
 /-- Canonical ELPW parallel transport $K_0(A_{t_0}) \simeq_+ K_0(A_{t_1})$ along a bundle. -/
 noncomputable def elpwParallelTransport (hbundle : IsNoncommutativeTorusBundle θ B A ev)
     (t₀ t₁ : unitInterval) : StarProjection.OrderedK0 (A t₀) ≃+ StarProjection.OrderedK0 (A t₁) :=
   (elpwFiberEvalEquiv hbundle t₀).symm.trans (elpwFiberEvalEquiv hbundle t₁)
+
 /-- Parallel transport maps the evaluation of a global $K_0$-class at $t_0$ to that at $t_1$. -/
 @[simp]
 theorem elpwParallelTransport_apply_ev (hbundle : IsNoncommutativeTorusBundle θ B A ev)
@@ -896,6 +918,7 @@ theorem elpwParallelTransport_apply_ev (hbundle : IsNoncommutativeTorusBundle θ
   change (elpwFiberEvalEquiv hbundle t₁)
     ((elpwFiberEvalEquiv hbundle t₀).symm ((elpwFiberEvalEquiv hbundle t₀) g)) = _
   rw [AddEquiv.symm_apply_apply, elpwFiberEvalEquiv_apply]
+
 /-- ELPW parallel transport preserves the distinguished $K_0$-unit class $[1]_0$. -/
 @[simp]
 theorem elpwParallelTransport_k0Unit (hbundle : IsNoncommutativeTorusBundle θ B A ev)
@@ -904,17 +927,20 @@ theorem elpwParallelTransport_k0Unit (hbundle : IsNoncommutativeTorusBundle θ B
       StarProjection.k0Unit (A t₁) := by
   rw [← StarProjection.OrderedK0.map_k0Unit (ev t₀), elpwParallelTransport_apply_ev,
     StarProjection.OrderedK0.map_k0Unit (ev t₁)]
+
 /-- Reflexivity of ELPW parallel transport. -/
 @[simp]
 theorem elpwParallelTransport_refl (hbundle : IsNoncommutativeTorusBundle θ B A ev)
     (t : unitInterval) :
     elpwParallelTransport hbundle t t = AddEquiv.refl (StarProjection.OrderedK0 (A t)) :=
   AddEquiv.ext fun x ↦ AddEquiv.apply_symm_apply (elpwFiberEvalEquiv hbundle t) x
+
 /-- Symmetry (inversion) of ELPW parallel transport. -/
 @[simp]
 theorem elpwParallelTransport_symm (hbundle : IsNoncommutativeTorusBundle θ B A ev)
     (t₀ t₁ : unitInterval) :
     (elpwParallelTransport hbundle t₀ t₁).symm = elpwParallelTransport hbundle t₁ t₀ := rfl
+
 /-- Transitivity (composition) of ELPW parallel transport. -/
 @[simp]
 theorem elpwParallelTransport_trans (hbundle : IsNoncommutativeTorusBundle θ B A ev)
@@ -925,6 +951,7 @@ theorem elpwParallelTransport_trans (hbundle : IsNoncommutativeTorusBundle θ B 
   change (elpwFiberEvalEquiv hbundle t₂) ((elpwFiberEvalEquiv hbundle t₁).symm
     ((elpwFiberEvalEquiv hbundle t₁) ((elpwFiberEvalEquiv hbundle t₀).symm x))) = _
   rw [AddEquiv.symm_apply_apply]; rfl
+
 /-- Three-way `List.TFAE` transferring a $\mathbb{Z}$-basis between $K_0(B)$ and any two fibers
 $K_0(A_{t_0})$, $K_0(A_{t_1})$ of a continuous noncommutative torus bundle. -/
 theorem elpw_basis_transfer_tfae (hbundle : IsNoncommutativeTorusBundle θ B A ev)
@@ -940,6 +967,7 @@ theorem elpw_basis_transfer_tfae (hbundle : IsNoncommutativeTorusBundle θ B A e
   tfae_have 1 ↔ 3 := (and_congr (addEquiv_linearIndependent_iff (elpwFiberEvalEquiv hbundle t₁) b)
     (addEquiv_span_range_eq_top_iff (elpwFiberEvalEquiv hbundle t₁) b)).symm
   tfae_finish
+
 /-- Three-way `List.TFAE` transferring $\mathbb{Z}$-spanning between $K_0(B)$ and any two fibers
 $K_0(A_{t_0})$, $K_0(A_{t_1})$ of a continuous noncommutative torus bundle. -/
 theorem elpw_span_transfer_tfae (hbundle : IsNoncommutativeTorusBundle θ B A ev)

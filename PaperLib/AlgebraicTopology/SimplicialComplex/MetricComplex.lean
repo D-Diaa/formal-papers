@@ -75,8 +75,10 @@ def nerve (U : ι → Set X) (hU : ∀ i, (U i).Nonempty) : AbstractSimplicialCo
 
 theorem nerve_def (U : ι → Set X) (hU : ∀ i, (U i).Nonempty) :
     (nerve U hU).faces = {σ : Finset ι | σ.Nonempty ∧ (⋂ i ∈ σ, U i).Nonempty} := rfl
+
 @[simp, grind =] theorem mem_nerve_iff {U : ι → Set X} {hU : ∀ i, (U i).Nonempty}
     {σ : Finset ι} : σ ∈ nerve U hU ↔ σ.Nonempty ∧ (⋂ i ∈ σ, U i).Nonempty := Iff.rfl
+
 /-- Monotonicity of `nerve` under pointwise set inclusion `U i ⊆ V i`. -/
 theorem nerve_mono {U V : ι → Set X} (hU : ∀ i, (U i).Nonempty) (hV : ∀ i, (V i).Nonempty)
     (hUV : ∀ i, U i ⊆ V i) : nerve U hU ≤ nerve V hV := fun _ ⟨hσ, x, hx⟩ ↦
@@ -92,6 +94,7 @@ def nerveInclusion [DecidableEq ι] {U V : ι → Set X}
 @[simp] theorem nerveInclusion_apply [DecidableEq ι] {U V : ι → Set X}
     (hU : ∀ i, (U i).Nonempty) (hV : ∀ i, (V i).Nonempty) (hUV : ∀ i, U i ⊆ V i) (i : ι) :
     nerveInclusion hU hV hUV i = i := SimplicialMap.inclusion_apply _ i
+
 @[simp] theorem nerveInclusion_comp [DecidableEq ι] {U V W : ι → Set X}
     (hU : ∀ i, (U i).Nonempty) (hV : ∀ i, (V i).Nonempty) (hW : ∀ i, (W i).Nonempty)
     (hUV : ∀ i, U i ⊆ V i) (hVW : ∀ i, V i ⊆ W i) :
@@ -119,8 +122,10 @@ def cechComplex (A : Set Z) (r : ℝ) (hr : 0 < r) : AbstractSimplicialComplex A
 theorem cechComplex_def (A : Set Z) (r : ℝ) (hr : 0 < r) :
     (cechComplex A r hr).faces =
       {σ : Finset A | σ.Nonempty ∧ ∃ z : Z, ∀ x ∈ σ, dist z (x : Z) < r} := rfl
+
 @[simp, grind =] theorem mem_cechComplex_iff {A : Set Z} {r : ℝ} {hr : 0 < r} {σ : Finset A} :
     σ ∈ cechComplex A r hr ↔ σ.Nonempty ∧ ∃ z : Z, ∀ x ∈ σ, dist z (x : Z) < r := Iff.rfl
+
 /-- `cechComplex A r hr` coincides with the nerve of the ambient open balls `ball x r`. -/
 theorem cechComplex_eq_nerve (A : Set Z) (r : ℝ) (hr : 0 < r) :
     cechComplex A r hr =
@@ -144,10 +149,12 @@ theorem intrinsicCechComplexVar_def {M A : Set Z} (hAM : A ⊆ M) (rad : A → �
     (hrad : ∀ x : A, 0 < rad x) :
     (intrinsicCechComplexVar hAM rad hrad).faces =
       {σ : Finset A | σ.Nonempty ∧ ∃ z ∈ M, ∀ x ∈ σ, dist z (x : Z) < rad x} := rfl
+
 @[simp, grind =] theorem mem_intrinsicCechComplexVar_iff {M A : Set Z} {hAM : A ⊆ M}
     {rad : A → ℝ} {hrad : ∀ x : A, 0 < rad x} {σ : Finset A} :
     σ ∈ intrinsicCechComplexVar hAM rad hrad ↔
       σ.Nonempty ∧ ∃ z ∈ M, ∀ x ∈ σ, dist z (x : Z) < rad x := Iff.rfl
+
 /-- `intrinsicCechComplexVar` coincides with the nerve of the intrinsic open balls
 `Metric.ball (x : Z) (rad x) ∩ M`. -/
 theorem intrinsicCechComplexVar_eq_nerve {M A : Set Z} (hAM : A ⊆ M) (rad : A → ℝ)
@@ -168,10 +175,12 @@ def intrinsicCechComplex {M A : Set Z} (hAM : A ⊆ M) (r : ℝ) (hr : 0 < r) :
 
 theorem intrinsicCechComplex_def {M A : Set Z} (hAM : A ⊆ M) (r : ℝ) (hr : 0 < r) :
     intrinsicCechComplex hAM r hr = intrinsicCechComplexVar hAM (fun _ ↦ r) (fun _ ↦ hr) := rfl
+
 @[simp, grind =] theorem mem_intrinsicCechComplex_iff {M A : Set Z} {hAM : A ⊆ M} {r : ℝ}
     {hr : 0 < r} {σ : Finset A} :
     σ ∈ intrinsicCechComplex hAM r hr ↔
       σ.Nonempty ∧ ∃ z ∈ M, ∀ x ∈ σ, dist z (x : Z) < r := Iff.rfl
+
 /-- `intrinsicCechComplex` coincides with the nerve of the intrinsic open balls
 `Metric.ball (x : Z) r ∩ M`. -/
 theorem intrinsicCechComplex_eq_nerve {M A : Set Z} (hAM : A ⊆ M) (r : ℝ) (hr : 0 < r) :
@@ -193,9 +202,11 @@ def vietorisRipsComplex (X : Type*) [PseudoMetricSpace X] (r : ℝ) (hr : 0 < r)
 theorem vietorisRipsComplex_def (X : Type*) [PseudoMetricSpace X] (r : ℝ) (hr : 0 < r) :
     (vietorisRipsComplex X r hr).faces =
       {σ : Finset X | σ.Nonempty ∧ ∀ x ∈ σ, ∀ y ∈ σ, dist x y < r} := rfl
+
 @[simp, grind =] theorem mem_vietorisRipsComplex_iff {X : Type*} [PseudoMetricSpace X] {r : ℝ}
     {hr : 0 < r} {σ : Finset X} :
     σ ∈ vietorisRipsComplex X r hr ↔ σ.Nonempty ∧ ∀ x ∈ σ, ∀ y ∈ σ, dist x y < r := Iff.rfl
+
 /-- Diameter characterization: `σ ∈ VR(X; r)` iff `σ` is nonempty and
 `Metric.diam (σ : Set X) < r`. -/
 theorem mem_vietorisRipsComplex_iff_diam_lt {X : Type*} [PseudoMetricSpace X] {r : ℝ} {hr : 0 < r}
@@ -224,21 +235,25 @@ variable {Z : Type*} [PseudoMetricSpace Z]
 theorem cechComplex_mono (A : Set Z) {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (h : r₁ ≤ r₂) :
     cechComplex A r₁ hr₁ ≤ cechComplex A r₂ hr₂ :=
   fun _ ⟨hσ, z, hz⟩ ↦ ⟨hσ, z, fun x hx ↦ lt_of_lt_of_le (hz x hx) h⟩
+
 /-- Monotonicity of `intrinsicCechComplexVar` under pointwise radius increase. -/
 theorem intrinsicCechComplexVar_mono {M A : Set Z} (hAM : A ⊆ M) {rad₁ rad₂ : A → ℝ}
     (hrad₁ : ∀ x, 0 < rad₁ x) (hrad₂ : ∀ x, 0 < rad₂ x) (h : ∀ x, rad₁ x ≤ rad₂ x) :
     intrinsicCechComplexVar hAM rad₁ hrad₁ ≤ intrinsicCechComplexVar hAM rad₂ hrad₂ :=
   fun _ ⟨hσ, z, hzM, hz⟩ ↦ ⟨hσ, z, hzM, fun x hx ↦ lt_of_lt_of_le (hz x hx) (h x)⟩
+
 /-- Monotonicity of `intrinsicCechComplex` in the radius parameter. -/
 theorem intrinsicCechComplex_mono {M A : Set Z} (hAM : A ⊆ M) {r₁ r₂ : ℝ}
     (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (h : r₁ ≤ r₂) :
     intrinsicCechComplex hAM r₁ hr₁ ≤ intrinsicCechComplex hAM r₂ hr₂ :=
   intrinsicCechComplexVar_mono hAM _ _ fun _ ↦ h
+
 /-- Monotonicity of `vietorisRipsComplex` in the radius parameter. -/
 theorem vietorisRipsComplex_mono (X : Type*) [PseudoMetricSpace X] {r₁ r₂ : ℝ}
     (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (h : r₁ ≤ r₂) :
     vietorisRipsComplex X r₁ hr₁ ≤ vietorisRipsComplex X r₂ hr₂ :=
   fun _ ⟨hσ, hd⟩ ↦ ⟨hσ, fun x hx y hy ↦ lt_of_lt_of_le (hd x hx y hy) h⟩
+
 /-- Subcomplex inclusion $\check{\mathrm{C}}(A; r) \le \mathrm{VR}(A; 2r)$. -/
 theorem cechComplex_le_vietorisRipsComplex (A : Set Z) (r : ℝ) (hr : 0 < r) :
     cechComplex A r hr ≤ vietorisRipsComplex A (2 * r) (mul_pos zero_lt_two hr) := by
@@ -246,6 +261,7 @@ theorem cechComplex_le_vietorisRipsComplex (A : Set Z) (r : ℝ) (hr : 0 < r) :
   refine ⟨hσ, fun x hx y hy ↦ ?_⟩
   rw [Subtype.dist_eq]
   linarith [hz x hx, hz y hy, dist_triangle (x : Z) z (y : Z), dist_comm z (x : Z)]
+
 /-- Subcomplex inclusion $\check{\mathrm{C}}_M(A; \mathrm{rad}) \le \mathrm{VR}(A; 2R)$
 when $\mathrm{rad}(x) \le R$ for all $x \in A$. -/
 theorem intrinsicCechComplexVar_le_vietorisRipsComplex {M A : Set Z} (hAM : A ⊆ M)
@@ -257,18 +273,22 @@ theorem intrinsicCechComplexVar_le_vietorisRipsComplex {M A : Set Z} (hAM : A �
   rw [Subtype.dist_eq]
   linarith [lt_of_lt_of_le (hz x hx) (h x), lt_of_lt_of_le (hz y hy) (h y),
     dist_triangle (x : Z) z (y : Z), dist_comm z (x : Z)]
+
 /-- Subcomplex inclusion $\check{\mathrm{C}}_M(A; r) \le \mathrm{VR}(A; 2r)$. -/
 theorem intrinsicCechComplex_le_vietorisRipsComplex {M A : Set Z} (hAM : A ⊆ M)
     (r : ℝ) (hr : 0 < r) :
     intrinsicCechComplex hAM r hr ≤ vietorisRipsComplex A (2 * r) (mul_pos zero_lt_two hr) :=
   intrinsicCechComplexVar_le_vietorisRipsComplex hAM _ _ hr fun _ ↦ le_rfl
+
 /-- Subcomplex inclusion $\check{\mathrm{C}}_M(A; r) \le \check{\mathrm{C}}(A; r)$. -/
 theorem intrinsicCechComplex_le_cechComplex {M A : Set Z} (hAM : A ⊆ M) (r : ℝ) (hr : 0 < r) :
     intrinsicCechComplex hAM r hr ≤ cechComplex A r hr := fun _ ⟨hσ, z, _, hz⟩ ↦ ⟨hσ, z, hz⟩
+
 /-- Subcomplex inclusion $\mathrm{VR}(A; r) \le \check{\mathrm{C}}(A; r)$. -/
 theorem vietorisRipsComplex_le_cechComplex (A : Set Z) (r : ℝ) (hr : 0 < r) :
     vietorisRipsComplex A r hr ≤ cechComplex A r hr := fun _ ⟨⟨x₀, hx₀⟩, hd⟩ ↦
   ⟨⟨x₀, hx₀⟩, (x₀ : Z), fun x hx ↦ by simpa only [Subtype.dist_eq] using hd x₀ hx₀ x hx⟩
+
 /-- Subcomplex inclusion $\mathrm{VR}(A; r) \le \check{\mathrm{C}}_M(A; r)$. -/
 theorem vietorisRipsComplex_le_intrinsicCechComplex {M A : Set Z} (hAM : A ⊆ M)
     (r : ℝ) (hr : 0 < r) :
@@ -281,6 +301,7 @@ def cechComplexInclusion (A : Set Z) [DecidableEq A] {r₁ r₂ : ℝ}
     SimplicialMap (cechComplex A r₁ hr₁).toPreAbstractSimplicialComplex
       (cechComplex A r₂ hr₂).toPreAbstractSimplicialComplex :=
   SimplicialMap.inclusion (cechComplex_mono A hr₁ hr₂ h)
+
 /-- Canonical simplicial inclusion
 $\check{\mathrm{C}}_M(A; \mathrm{rad}_1) \to \check{\mathrm{C}}_M(A; \mathrm{rad}_2)$. -/
 def intrinsicCechComplexVarInclusion {M A : Set Z} [DecidableEq A] (hAM : A ⊆ M)
@@ -289,6 +310,7 @@ def intrinsicCechComplexVarInclusion {M A : Set Z} [DecidableEq A] (hAM : A ⊆ 
     SimplicialMap (intrinsicCechComplexVar hAM rad₁ hrad₁).toPreAbstractSimplicialComplex
       (intrinsicCechComplexVar hAM rad₂ hrad₂).toPreAbstractSimplicialComplex :=
   SimplicialMap.inclusion (intrinsicCechComplexVar_mono hAM hrad₁ hrad₂ h)
+
 /-- Canonical simplicial inclusion
 $\check{\mathrm{C}}_M(A; r_1) \to \check{\mathrm{C}}_M(A; r_2)$. -/
 def intrinsicCechComplexInclusion {M A : Set Z} [DecidableEq A] (hAM : A ⊆ M) {r₁ r₂ : ℝ}
@@ -296,12 +318,14 @@ def intrinsicCechComplexInclusion {M A : Set Z} [DecidableEq A] (hAM : A ⊆ M) 
     SimplicialMap (intrinsicCechComplex hAM r₁ hr₁).toPreAbstractSimplicialComplex
       (intrinsicCechComplex hAM r₂ hr₂).toPreAbstractSimplicialComplex :=
   SimplicialMap.inclusion (intrinsicCechComplex_mono hAM hr₁ hr₂ h)
+
 /-- Canonical simplicial inclusion $\mathrm{VR}(X; r_1) \to \mathrm{VR}(X; r_2)$. -/
 def vietorisRipsInclusion (X : Type*) [PseudoMetricSpace X] [DecidableEq X] {r₁ r₂ : ℝ}
     (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (h : r₁ ≤ r₂) :
     SimplicialMap (vietorisRipsComplex X r₁ hr₁).toPreAbstractSimplicialComplex
       (vietorisRipsComplex X r₂ hr₂).toPreAbstractSimplicialComplex :=
   SimplicialMap.inclusion (vietorisRipsComplex_mono X hr₁ hr₂ h)
+
 /-- Canonical simplicial map $\mathrm{VR}(B; r) \to \mathrm{VR}(Z; r)$ from $B \subseteq Z$. -/
 def vietorisRipsSubtypeInclusion [DecidableEq Z] (B : Set Z) (r : ℝ) (hr : 0 < r) :
     SimplicialMap (vietorisRipsComplex B r hr).toPreAbstractSimplicialComplex
@@ -311,6 +335,7 @@ def vietorisRipsSubtypeInclusion [DecidableEq Z] (B : Set Z) (r : ℝ) (hr : 0 <
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
     obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hy
     simpa only [Subtype.dist_eq] using hσ.2 a ha b hb⟩
+
 /-- Canonical simplicial map $\mathrm{VR}(B; r) \to \mathrm{VR}(M; r)$ from $B \subseteq M$. -/
 def vietorisRipsSetInclusion {B M : Set Z} [DecidableEq M] (hBM : B ⊆ M) (r : ℝ) (hr : 0 < r) :
     SimplicialMap (vietorisRipsComplex B r hr).toPreAbstractSimplicialComplex
@@ -320,11 +345,13 @@ def vietorisRipsSetInclusion {B M : Set Z} [DecidableEq M] (hBM : B ⊆ M) (r : 
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
     obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hy
     simpa only [Subtype.dist_eq] using hσ.2 a ha b hb⟩
+
 /-- Canonical simplicial inclusion $\check{\mathrm{C}}(A; r) \to \mathrm{VR}(A; 2r)$. -/
 def cechToVietorisRips (A : Set Z) [DecidableEq A] (r : ℝ) (hr : 0 < r) :
     SimplicialMap (cechComplex A r hr).toPreAbstractSimplicialComplex
       (vietorisRipsComplex A (2 * r) (mul_pos zero_lt_two hr)).toPreAbstractSimplicialComplex :=
   SimplicialMap.inclusion (cechComplex_le_vietorisRipsComplex A r hr)
+
 /-- Canonical simplicial inclusion $\check{\mathrm{C}}_M(A; \mathrm{rad}) \to \mathrm{VR}(A; 2R)$
 when $\mathrm{rad}(x) \le R$ for all $x \in A$. -/
 def intrinsicCechVarToVietorisRips {M A : Set Z} [DecidableEq A] (hAM : A ⊆ M)
@@ -332,21 +359,25 @@ def intrinsicCechVarToVietorisRips {M A : Set Z} [DecidableEq A] (hAM : A ⊆ M)
     SimplicialMap (intrinsicCechComplexVar hAM rad hrad).toPreAbstractSimplicialComplex
       (vietorisRipsComplex A (2 * R) (mul_pos zero_lt_two hR)).toPreAbstractSimplicialComplex :=
   SimplicialMap.inclusion (intrinsicCechComplexVar_le_vietorisRipsComplex hAM rad hrad hR h)
+
 /-- Canonical simplicial inclusion $\check{\mathrm{C}}_M(A; r) \to \mathrm{VR}(A; 2r)$. -/
 def intrinsicCechToVietorisRips {M A : Set Z} [DecidableEq A] (hAM : A ⊆ M) (r : ℝ) (hr : 0 < r) :
     SimplicialMap (intrinsicCechComplex hAM r hr).toPreAbstractSimplicialComplex
       (vietorisRipsComplex A (2 * r) (mul_pos zero_lt_two hr)).toPreAbstractSimplicialComplex :=
   SimplicialMap.inclusion (intrinsicCechComplex_le_vietorisRipsComplex hAM r hr)
+
 /-- Canonical simplicial inclusion $\check{\mathrm{C}}_M(A; r) \to \check{\mathrm{C}}(A; r)$. -/
 def intrinsicCechToCech {M A : Set Z} [DecidableEq A] (hAM : A ⊆ M) (r : ℝ) (hr : 0 < r) :
     SimplicialMap (intrinsicCechComplex hAM r hr).toPreAbstractSimplicialComplex
       (cechComplex A r hr).toPreAbstractSimplicialComplex :=
   SimplicialMap.inclusion (intrinsicCechComplex_le_cechComplex hAM r hr)
+
 /-- Canonical simplicial inclusion $\mathrm{VR}(A; r) \to \check{\mathrm{C}}(A; r)$. -/
 def vietorisRipsToCech (A : Set Z) [DecidableEq A] (r : ℝ) (hr : 0 < r) :
     SimplicialMap (vietorisRipsComplex A r hr).toPreAbstractSimplicialComplex
       (cechComplex A r hr).toPreAbstractSimplicialComplex :=
   SimplicialMap.inclusion (vietorisRipsComplex_le_cechComplex A r hr)
+
 /-- Canonical simplicial inclusion $\mathrm{VR}(A; r) \to \check{\mathrm{C}}_M(A; r)$. -/
 def vietorisRipsToIntrinsicCech {M A : Set Z} [DecidableEq A] (hAM : A ⊆ M) (r : ℝ) (hr : 0 < r) :
     SimplicialMap (vietorisRipsComplex A r hr).toPreAbstractSimplicialComplex
@@ -360,30 +391,40 @@ variable {M A : Set Z} [DecidableEq A]
 @[simp] theorem cechComplexInclusion_apply {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
     (h : r₁ ≤ r₂) (x : A) : cechComplexInclusion A hr₁ hr₂ h x = x :=
   SimplicialMap.inclusion_apply _ x
+
 @[simp] theorem intrinsicCechComplexVarInclusion_apply (hAM : A ⊆ M) {rad₁ rad₂ : A → ℝ}
     (hrad₁ : ∀ x, 0 < rad₁ x) (hrad₂ : ∀ x, 0 < rad₂ x)
     (h : ∀ x, rad₁ x ≤ rad₂ x) (x : A) :
     intrinsicCechComplexVarInclusion hAM hrad₁ hrad₂ h x = x := SimplicialMap.inclusion_apply _ x
+
 @[simp] theorem intrinsicCechComplexInclusion_apply (hAM : A ⊆ M) {r₁ r₂ : ℝ}
     (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (h : r₁ ≤ r₂) (x : A) :
     intrinsicCechComplexInclusion hAM hr₁ hr₂ h x = x := SimplicialMap.inclusion_apply _ x
+
 @[simp] theorem cechToVietorisRips_apply (r : ℝ) (hr : 0 < r) (x : A) :
     cechToVietorisRips A r hr x = x := SimplicialMap.inclusion_apply _ x
+
 @[simp] theorem intrinsicCechVarToVietorisRips_apply (hAM : A ⊆ M) (rad : A → ℝ)
     (hrad : ∀ x, 0 < rad x) {R : ℝ} (hR : 0 < R) (h : ∀ x, rad x ≤ R) (x : A) :
     intrinsicCechVarToVietorisRips hAM rad hrad hR h x = x := SimplicialMap.inclusion_apply _ x
+
 @[simp] theorem intrinsicCechToVietorisRips_apply (hAM : A ⊆ M) (r : ℝ) (hr : 0 < r) (x : A) :
     intrinsicCechToVietorisRips hAM r hr x = x := SimplicialMap.inclusion_apply _ x
+
 @[simp] theorem intrinsicCechToCech_apply (hAM : A ⊆ M) (r : ℝ) (hr : 0 < r) (x : A) :
     intrinsicCechToCech hAM r hr x = x := SimplicialMap.inclusion_apply _ x
+
 @[simp] theorem vietorisRipsToCech_apply (r : ℝ) (hr : 0 < r) (x : A) :
     vietorisRipsToCech A r hr x = x := SimplicialMap.inclusion_apply _ x
+
 @[simp] theorem vietorisRipsToIntrinsicCech_apply (hAM : A ⊆ M) (r : ℝ) (hr : 0 < r) (x : A) :
     vietorisRipsToIntrinsicCech hAM r hr x = x := SimplicialMap.inclusion_apply _ x
+
 @[simp] theorem cechComplexInclusion_comp {r₁ r₂ r₃ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
     (hr₃ : 0 < r₃) (h₁₂ : r₁ ≤ r₂) (h₂₃ : r₂ ≤ r₃) :
     (cechComplexInclusion A hr₂ hr₃ h₂₃).comp (cechComplexInclusion A hr₁ hr₂ h₁₂) =
       cechComplexInclusion A hr₁ hr₃ (h₁₂.trans h₂₃) := DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp] theorem intrinsicCechComplexVarInclusion_comp (hAM : A ⊆ M) {rad₁ rad₂ rad₃ : A → ℝ}
     (hrad₁ : ∀ x, 0 < rad₁ x) (hrad₂ : ∀ x, 0 < rad₂ x) (hrad₃ : ∀ x, 0 < rad₃ x)
     (h₁₂ : ∀ x, rad₁ x ≤ rad₂ x) (h₂₃ : ∀ x, rad₂ x ≤ rad₃ x) :
@@ -391,23 +432,28 @@ variable {M A : Set Z} [DecidableEq A]
         (intrinsicCechComplexVarInclusion hAM hrad₁ hrad₂ h₁₂) =
       intrinsicCechComplexVarInclusion hAM hrad₁ hrad₃ (fun x ↦ (h₁₂ x).trans (h₂₃ x)) :=
   DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp] theorem intrinsicCechComplexInclusion_comp (hAM : A ⊆ M) {r₁ r₂ r₃ : ℝ} (hr₁ : 0 < r₁)
     (hr₂ : 0 < r₂) (hr₃ : 0 < r₃) (h₁₂ : r₁ ≤ r₂) (h₂₃ : r₂ ≤ r₃) :
     (intrinsicCechComplexInclusion hAM hr₂ hr₃ h₂₃).comp
         (intrinsicCechComplexInclusion hAM hr₁ hr₂ h₁₂) =
       intrinsicCechComplexInclusion hAM hr₁ hr₃ (h₁₂.trans h₂₃) := DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp] theorem cechToVietorisRips_comp_vietorisRipsToCech (r : ℝ) (hr : 0 < r) :
     (cechToVietorisRips A r hr).comp (vietorisRipsToCech A r hr) =
       vietorisRipsInclusion A hr (mul_pos zero_lt_two hr) (by linarith) :=
   DFunLike.ext _ _ fun _ ↦ by simp [vietorisRipsInclusion]
+
 @[simp] theorem intrinsicCechToVietorisRips_comp_vietorisRipsToIntrinsicCech (hAM : A ⊆ M)
     (r : ℝ) (hr : 0 < r) :
     (intrinsicCechToVietorisRips hAM r hr).comp (vietorisRipsToIntrinsicCech hAM r hr) =
       vietorisRipsInclusion A hr (mul_pos zero_lt_two hr) (by linarith) :=
   DFunLike.ext _ _ fun _ ↦ by simp [vietorisRipsInclusion]
+
 @[simp] theorem cechToVietorisRips_comp_intrinsicCechToCech (hAM : A ⊆ M) (r : ℝ) (hr : 0 < r) :
     (cechToVietorisRips A r hr).comp (intrinsicCechToCech hAM r hr) =
       intrinsicCechToVietorisRips hAM r hr := DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp] theorem intrinsicCechToCech_comp_vietorisRipsToIntrinsicCech (hAM : A ⊆ M) (r : ℝ)
     (hr : 0 < r) :
     (intrinsicCechToCech hAM r hr).comp (vietorisRipsToIntrinsicCech hAM r hr) =
@@ -418,21 +464,26 @@ end InclusionSimp
 @[simp] theorem vietorisRipsInclusion_apply (X : Type*) [PseudoMetricSpace X] [DecidableEq X]
     {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (h : r₁ ≤ r₂) (x : X) :
     vietorisRipsInclusion X hr₁ hr₂ h x = x := SimplicialMap.inclusion_apply _ x
+
 @[simp] theorem vietorisRipsInclusion_comp (X : Type*) [PseudoMetricSpace X] [DecidableEq X]
     {r₁ r₂ r₃ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hr₃ : 0 < r₃)
     (h₁₂ : r₁ ≤ r₂) (h₂₃ : r₂ ≤ r₃) :
     (vietorisRipsInclusion X hr₂ hr₃ h₂₃).comp (vietorisRipsInclusion X hr₁ hr₂ h₁₂) =
       vietorisRipsInclusion X hr₁ hr₃ (h₁₂.trans h₂₃) := DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp] theorem vietorisRipsSubtypeInclusion_apply [DecidableEq Z] (B : Set Z) (r : ℝ)
     (hr : 0 < r) (x : B) : vietorisRipsSubtypeInclusion B r hr x = (x : Z) := rfl
+
 @[simp] theorem vietorisRipsSetInclusion_apply {B M : Set Z} [DecidableEq M] (hBM : B ⊆ M)
     (r : ℝ) (hr : 0 < r) (x : B) :
     vietorisRipsSetInclusion hBM r hr x = Set.inclusion hBM x := rfl
+
 @[simp] theorem vietorisRipsSubtypeInclusion_comp_inclusion [DecidableEq Z] (B : Set Z)
     {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (h : r₁ ≤ r₂) :
     (vietorisRipsSubtypeInclusion B r₂ hr₂).comp (vietorisRipsInclusion B hr₁ hr₂ h) =
       (vietorisRipsInclusion Z hr₁ hr₂ h).comp (vietorisRipsSubtypeInclusion B r₁ hr₁) :=
   DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp] theorem vietorisRipsSetInclusion_comp_inclusion {B M : Set Z} [DecidableEq B]
     [DecidableEq M] (hBM : B ⊆ M) {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (h : r₁ ≤ r₂) :
     (vietorisRipsSetInclusion hBM r₂ hr₂).comp (vietorisRipsInclusion B hr₁ hr₂ h) =
@@ -808,6 +859,7 @@ theorem pair_zero_one_mem_vietorisRipsComplex_real :
   refine ⟨Finset.insert_nonempty 0 {1}, fun x hx y hy ↦ ?_⟩
   simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
   rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> norm_num [Real.dist_eq]
+
 /-- Separation witness: `{0, 1}` is not a simplex of `vietorisRipsComplex ℝ 1`. -/
 theorem pair_zero_one_not_mem_vietorisRipsComplex_real :
     ({(0 : ℝ), 1} : Finset ℝ) ∉ vietorisRipsComplex ℝ 1 zero_lt_one := by
@@ -816,6 +868,7 @@ theorem pair_zero_one_not_mem_vietorisRipsComplex_real :
   have h01 := h.2 0 (Finset.mem_insert_self 0 {1}) 1
     (Finset.mem_insert_of_mem (Finset.mem_singleton_self 1))
   norm_num [Real.dist_eq] at h01
+
 /-- Non-vacuity witness: `{0, 1}` lies in `cechComplex Set.univ 1`. -/
 theorem pair_zero_one_mem_cechComplex_real :
     ({⟨(0 : ℝ), Set.mem_univ 0⟩, ⟨(1 : ℝ), Set.mem_univ 1⟩} :
@@ -824,6 +877,7 @@ theorem pair_zero_one_mem_cechComplex_real :
   refine ⟨Finset.insert_nonempty _ _, (1 / 2 : ℝ), fun x hx ↦ ?_⟩
   simp only [Finset.mem_insert, Finset.mem_singleton] at hx
   rcases hx with rfl | rfl <;> norm_num [Real.dist_eq]
+
 /-- Separation witness: `{0, 2}` does not lie in `cechComplex Set.univ 1`. -/
 theorem pair_zero_two_not_mem_cechComplex_real :
     ({⟨(0 : ℝ), Set.mem_univ 0⟩, ⟨(2 : ℝ), Set.mem_univ 2⟩} :

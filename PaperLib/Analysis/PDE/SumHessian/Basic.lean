@@ -85,13 +85,18 @@ variable {N : ℕ}
 /-- Vector-level $k$-th elementary symmetric polynomial $\sigma_k(\lambda)$. -/
 @[expose] def esymmVec (k : ℕ) (lam : Fin N → ℝ) : ℝ :=
   ∑ s ∈ (Finset.univ : Finset (Fin N)).powersetCard k, ∏ i ∈ s, lam i
+
 theorem esymmVec_def (k : ℕ) (lam : Fin N → ℝ) : esymmVec k lam =
     ∑ s ∈ (Finset.univ : Finset (Fin N)).powersetCard k, ∏ i ∈ s, lam i := rfl
+
 @[simp] theorem esymmVec_zero (lam : Fin N → ℝ) : esymmVec 0 lam = 1 := by simp [esymmVec]
+
 @[simp] theorem esymmVec_one (lam : Fin N → ℝ) : esymmVec 1 lam = ∑ i : Fin N, lam i := by
   simp [esymmVec, Finset.powersetCard_one]
+
 theorem esymmVec_of_gt {k : ℕ} (hk : N < k) (lam : Fin N → ℝ) : esymmVec k lam = 0 := by
   rw [esymmVec, Finset.powersetCard_eq_empty.mpr (by simpa using hk), Finset.sum_empty]
+
 /-- `esymmVec k lam` agrees with `elemSymmMatrix k (Matrix.diagonal lam)`. -/
 theorem esymmVec_eq_elemSymmMatrix_diagonal (k : ℕ) (lam : Fin N → ℝ) :
     esymmVec k lam = elemSymmMatrix k (Matrix.diagonal lam) := by
@@ -104,6 +109,7 @@ theorem esymmVec_eq_elemSymmMatrix_diagonal (k : ℕ) (lam : Fin N → ℝ) :
     simp only [Multiset.card_map, Finset.card_val, Finset.card_univ, Fintype.card_fin,
       Nat.sub_sub_self hk, Finset.esymm_map_val, ← mul_assoc, ← mul_pow]; simp
   · have hlt := Nat.lt_of_not_ge hk; rw [elemSymmMatrix_of_gt hlt, esymmVec_of_gt hlt]
+
 /-- Deletion expansion $\sigma_{k+1}(\lambda) = \lambda_i \sigma_k(\lambda \mid i) +
 \sigma_{k+1}(\lambda \mid i)$. -/
 theorem esymmVec_eq_mul_erase_add (k : ℕ) (lam : Fin N → ℝ) (i : Fin N) :
@@ -112,6 +118,7 @@ theorem esymmVec_eq_mul_erase_add (k : ℕ) (lam : Fin N → ℝ) (i : Fin N) :
   rw [newtonTensor_diagonal, newtonTensor_diagonal, Matrix.diagonal_mul_diagonal] at h
   simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one,
     Matrix.diagonal_apply_eq, ← esymmVec_eq_elemSymmMatrix_diagonal] at h; linarith only [h]
+
 /-- Permutation invariance of `esymmVec`. -/
 theorem esymmVec_perm (k : ℕ) (lam : Fin N → ℝ) (σ : Equiv.Perm (Fin N)) :
     esymmVec k (lam ∘ σ) = esymmVec k lam := by
@@ -122,22 +129,29 @@ theorem esymmVec_perm (k : ℕ) (lam : Fin N → ℝ) (σ : Equiv.Perm (Fin N)) 
     (fun t ht ↦ ⟨t.map σ.symm.toEmbedding, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _,
       by rw [Finset.card_map, (Finset.mem_powersetCard.mp ht).2]⟩, by ext x; simp⟩)
     (fun s _ ↦ by rw [Finset.prod_map]; rfl)
+
 /-- Doubly-deleted elementary symmetric polynomial $\sigma_m(\lambda \mid i, j)$. -/
 @[expose] def esymmErase₂ (m : ℕ) (lam : Fin N → ℝ) (i j : Fin N) : ℝ :=
   if i = j then 0 else ∑ s ∈ ((Finset.univ.erase i).erase j).powersetCard m, ∏ r ∈ s, lam r
+
 theorem esymmErase₂_def (m : ℕ) (lam : Fin N → ℝ) (i j : Fin N) : esymmErase₂ m lam i j =
     if i = j then 0 else ∑ s ∈ ((Finset.univ.erase i).erase j).powersetCard m, ∏ r ∈ s, lam r := rfl
+
 @[simp] theorem esymmErase₂_self (m : ℕ) (lam : Fin N → ℝ) (i : Fin N) :
     esymmErase₂ m lam i i = 0 := by simp [esymmErase₂]
+
 theorem esymmErase₂_symm (m : ℕ) (lam : Fin N → ℝ) (i j : Fin N) :
     esymmErase₂ m lam i j = esymmErase₂ m lam j i := by
   by_cases hij : i = j; · subst hij; simp
   · simp only [esymmErase₂, hij, Ne.symm hij, ↓reduceIte, Finset.erase_right_comm]
+
 private lemma esymmErase_eq_sum (m : ℕ) (lam : Fin N → ℝ) (i : Fin N) :
     esymmErase m lam i = ∑ s ∈ (Finset.univ.erase i).powersetCard m, ∏ r ∈ s, lam r := rfl
+
 private lemma esymmErase_zero_eq (lam : Fin N → ℝ) (i : Fin N) : esymmErase 0 lam i = 1 := by
   have h := (congrFun (congrFun (newtonTensor_diagonal 0 lam) i) i).symm
   rw [newtonTensor_zero] at h; simpa using h
+
 /-- Double-deletion expansion for `i ≠ j`. -/
 theorem esymmErase_succ_eq_mul_add_erase₂ (m : ℕ) (lam : Fin N → ℝ) {i j : Fin N} (hij : i ≠ j) :
     esymmErase (m + 1) lam i = lam j * esymmErase₂ m lam i j + esymmErase₂ (m + 1) lam i j := by
@@ -168,42 +182,57 @@ theorem esymmErase_succ_eq_mul_add_erase₂ (m : ℕ) (lam : Fin N → ℝ) {i j
     exact ⟨fun ⟨⟨hs, hc⟩, hj⟩ ↦ ⟨fun x hx ↦ Finset.mem_erase.mpr ⟨fun h ↦ hj (h ▸ hx), hs hx⟩, hc⟩,
       fun ⟨hs, hc⟩ ↦ ⟨⟨hs.trans (Finset.erase_subset j _), hc⟩,
         fun hj ↦ Finset.notMem_erase j _ (hs hj)⟩⟩
+
 /-- Vector-level Sum Hessian operator $\tilde{S}_k(\alpha; \lambda)$. -/
 @[expose] def sumHessianVec (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) : ℝ :=
   esymmVec k lam + if k = 0 then 0 else α * esymmVec (k - 1) lam
+
 theorem sumHessianVec_def (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) : sumHessianVec k α lam =
     esymmVec k lam + if k = 0 then 0 else α * esymmVec (k - 1) lam := rfl
+
 @[simp] theorem sumHessianVec_zero (α : ℝ) (lam : Fin N → ℝ) : sumHessianVec 0 α lam = 1 := by
   simp [sumHessianVec]
+
 theorem sumHessianVec_succ (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) :
     sumHessianVec (k + 1) α lam = esymmVec (k + 1) lam + α * esymmVec k lam := by
   simp [sumHessianVec]
+
 theorem sumHessianVec_one (α : ℝ) (lam : Fin N → ℝ) :
     sumHessianVec 1 α lam = (∑ i : Fin N, lam i) + α := by simp [sumHessianVec]
+
 theorem sumHessianVec_perm (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) (σ : Equiv.Perm (Fin N)) :
     sumHessianVec k α (lam ∘ σ) = sumHessianVec k α lam := by simp [sumHessianVec, esymmVec_perm]
+
 /-- Singly-deleted Sum Hessian vector operator ($S_k^{ii}(\lambda)$ for $k \ge 1$). -/
 @[expose] def sumHessianVecErase (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) (i : Fin N) : ℝ :=
   esymmErase k lam i + if k = 0 then 0 else α * esymmErase (k - 1) lam i
+
 theorem sumHessianVecErase_def (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) (i : Fin N) :
     sumHessianVecErase k α lam i =
       esymmErase k lam i + if k = 0 then 0 else α * esymmErase (k - 1) lam i := rfl
+
 @[simp] theorem sumHessianVecErase_zero (α : ℝ) (lam : Fin N → ℝ) (i : Fin N) :
     sumHessianVecErase 0 α lam i = 1 := by simp [sumHessianVecErase, esymmErase_zero_eq]
+
 theorem sumHessianVecErase_succ (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) (i : Fin N) :
     sumHessianVecErase (k + 1) α lam i =
       esymmErase (k + 1) lam i + α * esymmErase k lam i := by simp [sumHessianVecErase]
+
 /-- Doubly-deleted Sum Hessian vector operator (vanishing when `i = j`). -/
 @[expose] def sumHessianVecErase₂ (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) (i j : Fin N) : ℝ :=
   esymmErase₂ k lam i j + if k = 0 then 0 else α * esymmErase₂ (k - 1) lam i j
+
 theorem sumHessianVecErase₂_def (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) (i j : Fin N) :
     sumHessianVecErase₂ k α lam i j =
       esymmErase₂ k lam i j + if k = 0 then 0 else α * esymmErase₂ (k - 1) lam i j := rfl
+
 @[simp] theorem sumHessianVecErase₂_self (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) (i : Fin N) :
     sumHessianVecErase₂ k α lam i i = 0 := by simp [sumHessianVecErase₂]
+
 theorem sumHessianVecErase₂_symm (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) (i j : Fin N) :
     sumHessianVecErase₂ k α lam i j = sumHessianVecErase₂ k α lam j i := by
   simp only [sumHessianVecErase₂, esymmErase₂_symm]
+
 theorem sumHessianVecErase₂_succ (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) (i j : Fin N) :
     sumHessianVecErase₂ (k + 1) α lam i j =
       esymmErase₂ (k + 1) lam i j + α * esymmErase₂ k lam i j := by simp [sumHessianVecErase₂]
@@ -215,39 +244,52 @@ variable {N : ℕ}
 /-- Matrix-level Sum Hessian operator $\tilde{S}_k(\alpha; A) = S_k(A) + \alpha S_{k-1}(A)$. -/
 @[expose] def sumHessianMatrix (k : ℕ) (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   elemSymmMatrix k A + if k = 0 then 0 else α * elemSymmMatrix (k - 1) A
+
 theorem sumHessianMatrix_def (k : ℕ) (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) : sumHessianMatrix k α A
     = elemSymmMatrix k A + if k = 0 then 0 else α * elemSymmMatrix (k - 1) A := rfl
+
 @[simp] theorem sumHessianMatrix_zero (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     sumHessianMatrix 0 α A = 1 := by simp [sumHessianMatrix]
+
 theorem sumHessianMatrix_succ (k : ℕ) (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     sumHessianMatrix (k + 1) α A = elemSymmMatrix (k + 1) A + α * elemSymmMatrix k A := by
   simp [sumHessianMatrix]
+
 theorem sumHessianMatrix_one (hN : 1 ≤ N) (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     sumHessianMatrix 1 α A = A.trace + α := by simp [sumHessianMatrix, hN]
+
 /-- Sum Hessian Newton tensor $\tilde{T}_{k-1}(\alpha; A)$ ($0$ for $k = 0$). -/
 @[expose] def sumHessianTensor (k : ℕ) (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     Matrix (Fin N) (Fin N) ℝ :=
   if k = 0 then 0 else newtonTensor (k - 1) A + if k ≤ 1 then 0 else α • newtonTensor (k - 2) A
+
 theorem sumHessianTensor_def (k : ℕ) (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     sumHessianTensor k α A = if k = 0 then 0 else
       newtonTensor (k - 1) A + if k ≤ 1 then 0 else α • newtonTensor (k - 2) A := rfl
+
 @[simp] theorem sumHessianTensor_zero (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     sumHessianTensor 0 α A = 0 := by simp [sumHessianTensor]
+
 @[simp] theorem sumHessianTensor_one (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     sumHessianTensor 1 α A = 1 := by simp [sumHessianTensor]
+
 theorem sumHessianTensor_succ_succ (k : ℕ) (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     sumHessianTensor (k + 2) α A = newtonTensor (k + 1) A + α • newtonTensor k A := by
   simp [sumHessianTensor]
+
 theorem sumHessianMatrix_diagonal (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) :
     sumHessianMatrix k α (Matrix.diagonal lam) = sumHessianVec k α lam := by
   simp [sumHessianMatrix, sumHessianVec, esymmVec_eq_elemSymmMatrix_diagonal]
+
 theorem sumHessianMatrix_conj_orth (k : ℕ) (α : ℝ) {A O : Matrix (Fin N) (Fin N) ℝ}
     (hO : Oᵀ * O = 1) : sumHessianMatrix k α (Oᵀ * A * O) = sumHessianMatrix k α A := by
   simp [sumHessianMatrix, elemSymmMatrix_conj_orth _ hO]
+
 theorem sumHessianMatrix_eq_sumHessianVec_eigenvalues (k : ℕ) (α : ℝ)
     {A : Matrix (Fin N) (Fin N) ℝ} (hA : A.IsHermitian) :
     sumHessianMatrix k α A = sumHessianVec k α hA.eigenvalues := by
   simp [sumHessianMatrix, sumHessianVec, esymmVec, elemSymmMatrix_eq_esymm_eigenvalues_pub hA]
+
 theorem sumHessianTensor_diagonal {k : ℕ} (hk1 : 1 ≤ k) (α : ℝ) (lam : Fin N → ℝ) :
     sumHessianTensor k α (Matrix.diagonal lam) =
       Matrix.diagonal (fun i ↦ sumHessianVecErase (k - 1) α lam i) := by
@@ -255,18 +297,21 @@ theorem sumHessianTensor_diagonal {k : ℕ} (hk1 : 1 ≤ k) (α : ℝ) (lam : Fi
   rcases m with _ | m; · simp [sumHessianTensor_one, sumHessianVecErase_zero]
   · rw [sumHessianTensor_succ_succ, newtonTensor_diagonal, newtonTensor_diagonal]
     ext i j; by_cases hij : i = j <;> simp [hij, sumHessianVecErase_succ]
+
 theorem sumHessianTensor_conj_orth (k : ℕ) (α : ℝ) {U A : Matrix (Fin N) (Fin N) ℝ}
     (hU : U * Uᵀ = 1) : sumHessianTensor k α (U * A * Uᵀ) = U * sumHessianTensor k α A * Uᵀ := by
   rcases k with _ | _ | k; · simp
   · simp [hU]
   · simp only [sumHessianTensor_succ_succ, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul,
       Matrix.smul_mul, newtonTensor_conj_orth _ hU]
+
 theorem sumHessianTensor_isHermitian (k : ℕ) (α : ℝ) {A : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsHermitian) : (sumHessianTensor k α A).IsHermitian := by
   rcases k with _ | _ | k; · simp
   · simp
   · simp only [sumHessianTensor_succ_succ, Matrix.IsHermitian, Matrix.conjTranspose_add,
       Matrix.conjTranspose_smul, star_trivial, (newtonTensor_isHermitian _ hA).eq]
+
 /-- Directional derivative of `sumHessianMatrix k α` at `A` in direction `B`. -/
 theorem hasDerivAt_sumHessianMatrix {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) (α : ℝ)
     (A B : Matrix (Fin N) (Fin N) ℝ) : HasDerivAt (fun t : ℝ ↦ sumHessianMatrix k α (A + t • B))
@@ -286,52 +331,68 @@ section DimensionLift
 variable {N : ℕ}
 /-- Append coordinate `α` at the end of `lam : Fin N → ℝ`. -/
 @[expose] def appendCoord (α : ℝ) (lam : Fin N → ℝ) : Fin (N + 1) → ℝ := Fin.snoc lam α
+
 theorem appendCoord_def (α : ℝ) (lam : Fin N → ℝ) : appendCoord α lam = Fin.snoc lam α := rfl
+
 @[simp] theorem appendCoord_castSucc (α : ℝ) (lam : Fin N → ℝ) (i : Fin N) :
     appendCoord α lam i.castSucc = lam i := by simp [appendCoord]
+
 @[simp] theorem appendCoord_last (α : ℝ) (lam : Fin N → ℝ) :
     appendCoord α lam (Fin.last N) = α := by simp [appendCoord]
+
 /-- Block-diagonal $(N+1) \times (N+1)$ lift $\mathrm{diag}(A, \alpha)$. -/
 @[expose] def extendDiagMatrix (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   Matrix.of fun i j ↦ Fin.lastCases (Fin.lastCases α (fun _ ↦ 0) j)
     (fun i' ↦ Fin.lastCases 0 (fun j' ↦ A i' j') j) i
+
 theorem extendDiagMatrix_def (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     extendDiagMatrix α A = Matrix.of fun i j ↦ Fin.lastCases (Fin.lastCases α (fun _ ↦ 0) j)
       (fun i' ↦ Fin.lastCases 0 (fun j' ↦ A i' j') j) i := rfl
+
 @[simp] theorem extendDiagMatrix_castSucc_castSucc (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ)
     (i j : Fin N) : extendDiagMatrix α A i.castSucc j.castSucc = A i j := by simp [extendDiagMatrix]
+
 @[simp] theorem extendDiagMatrix_castSucc_last (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ)
     (i : Fin N) : extendDiagMatrix α A i.castSucc (Fin.last N) = 0 := by simp [extendDiagMatrix]
+
 @[simp] theorem extendDiagMatrix_last_castSucc (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ)
     (j : Fin N) : extendDiagMatrix α A (Fin.last N) j.castSucc = 0 := by simp [extendDiagMatrix]
+
 @[simp] theorem extendDiagMatrix_last_last (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     extendDiagMatrix α A (Fin.last N) (Fin.last N) = α := by simp [extendDiagMatrix]
+
 theorem extendDiagMatrix_add (α₁ α₂ : ℝ) (A₁ A₂ : Matrix (Fin N) (Fin N) ℝ) :
     extendDiagMatrix (α₁ + α₂) (A₁ + A₂) = extendDiagMatrix α₁ A₁ + extendDiagMatrix α₂ A₂ := by
   ext i j; refine Fin.lastCases ?_ (fun _ ↦ ?_) i <;> refine Fin.lastCases ?_ (fun _ ↦ ?_) j <;>
     simp
+
 theorem extendDiagMatrix_smul (c α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     extendDiagMatrix (c * α) (c • A) = c • extendDiagMatrix α A := by
   ext i j; refine Fin.lastCases ?_ (fun _ ↦ ?_) i <;> refine Fin.lastCases ?_ (fun _ ↦ ?_) j <;>
     simp
+
 theorem extendDiagMatrix_mul (α₁ α₂ : ℝ) (A₁ A₂ : Matrix (Fin N) (Fin N) ℝ) :
     extendDiagMatrix α₁ A₁ * extendDiagMatrix α₂ A₂ = extendDiagMatrix (α₁ * α₂) (A₁ * A₂) := by
   ext i j; refine Fin.lastCases ?_ (fun _ ↦ ?_) i <;> refine Fin.lastCases ?_ (fun _ ↦ ?_) j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_castSucc]
+
 theorem extendDiagMatrix_one : extendDiagMatrix (1 : ℝ) (1 : Matrix (Fin N) (Fin N) ℝ) = 1 := by
   ext i j; refine Fin.lastCases ?_ (fun _ ↦ ?_) i <;> refine Fin.lastCases ?_ (fun _ ↦ ?_) j <;>
     simp [Matrix.one_apply, Fin.castSucc_ne_last, (Fin.castSucc_ne_last _).symm]
+
 theorem extendDiagMatrix_diagonal (α : ℝ) (lam : Fin N → ℝ) :
     extendDiagMatrix α (Matrix.diagonal lam) = Matrix.diagonal (appendCoord α lam) := by
   ext i j; refine Fin.lastCases ?_ (fun _ ↦ ?_) i <;> refine Fin.lastCases ?_ (fun _ ↦ ?_) j <;>
     simp [Matrix.diagonal_apply, Fin.castSucc_ne_last, (Fin.castSucc_ne_last _).symm]
+
 theorem extendDiagMatrix_isHermitian (α : ℝ) {A : Matrix (Fin N) (Fin N) ℝ} (hA : A.IsHermitian) :
     (extendDiagMatrix α A).IsHermitian := by
   ext i j; have hA_sym : ∀ r c : Fin N, A c r = A r c := fun r c ↦ by
     simpa [Matrix.conjTranspose_apply] using congrFun (congrFun hA r) c
   refine Fin.lastCases ?_ (fun _ ↦ ?_) i <;> refine Fin.lastCases ?_ (fun _ ↦ ?_) j <;>
     simp [Matrix.conjTranspose_apply, hA_sym]
+
 private lemma det_extendDiagMatrix (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     (extendDiagMatrix α A).det = α * A.det := by
   rw [Matrix.det_succ_row (extendDiagMatrix α A) (Fin.last N), Finset.sum_eq_single (Fin.last N)]
@@ -342,6 +403,7 @@ private lemma det_extendDiagMatrix (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     rw [hsub, hpow, one_mul, extendDiagMatrix_last_last]
   · intro j _ hj; obtain ⟨j', rfl⟩ := Fin.exists_castSucc_eq.mpr hj; simp
   · exact fun h ↦ absurd (Finset.mem_univ _) h
+
 /-- Lift identity on matrices: $S_m(\mathrm{diag}(A, \alpha)) = \tilde{S}_m(\alpha; A)$. -/
 theorem elemSymmMatrix_extendDiagMatrix (m : ℕ) (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     elemSymmMatrix m (extendDiagMatrix α A) = sumHessianMatrix m α A := by
@@ -381,11 +443,13 @@ theorem elemSymmMatrix_extendDiagMatrix (m : ℕ) (α : ℝ) (A : Matrix (Fin N)
     rw [elemSymmMatrix_of_gt hgt, sumHessianMatrix, elemSymmMatrix_of_gt (by omega)]
     split_ifs with hm0; · simp [hm0] at hgt
     · rw [elemSymmMatrix_of_gt (by omega), mul_zero, add_zero]
+
 /-- Lift identity on vectors: $\sigma_m(\lambda, \alpha) = \tilde{S}_m(\alpha; \lambda)$. -/
 theorem esymmVec_appendCoord (m : ℕ) (α : ℝ) (lam : Fin N → ℝ) :
     esymmVec m (appendCoord α lam) = sumHessianVec m α lam := by
   rw [esymmVec_eq_elemSymmMatrix_diagonal, ← extendDiagMatrix_diagonal,
     elemSymmMatrix_extendDiagMatrix, sumHessianMatrix_diagonal]
+
 private theorem newtonTensor_extendDiagMatrix (m : ℕ) (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     newtonTensor m (extendDiagMatrix α A) =
       extendDiagMatrix (elemSymmMatrix m A) (sumHessianTensor (m + 1) α A) := by
@@ -406,12 +470,14 @@ private theorem newtonTensor_extendDiagMatrix (m : ℕ) (α : ℝ) (A : Matrix (
       · simp only [sumHessianTensor_succ_succ, Matrix.add_mul, Matrix.smul_mul, Matrix.add_apply,
           Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
           newtonTensor_succ, Matrix.sub_apply]; split_ifs <;> ring
+
 /-- Top-left $N \times N$ block of `newtonTensor (k - 1) (extendDiagMatrix α A)`. -/
 theorem submatrix_newtonTensor_extendDiagMatrix {k : ℕ} (hk1 : 1 ≤ k) (α : ℝ)
     (A : Matrix (Fin N) (Fin N) ℝ) :
     (newtonTensor (k - 1) (extendDiagMatrix α A)).submatrix Fin.castSucc Fin.castSucc =
       sumHessianTensor k α A := by
   rw [newtonTensor_extendDiagMatrix, Nat.sub_add_cancel hk1]; ext i j; simp
+
 /-- Deletion lift identity on vectors. -/
 theorem esymmErase_appendCoord_castSucc (m : ℕ) (α : ℝ) (lam : Fin N → ℝ) (i : Fin N) :
     esymmErase m (appendCoord α lam) i.castSucc = sumHessianVecErase m α lam i := by
@@ -428,34 +494,44 @@ variable {N : ℕ}
 /-- Vector-level strict Gårding cone $\Gamma_k$: $\sigma_m(\lambda) > 0$ for all $1 \le m \le k$. -/
 @[expose] def IsStrictKAdmVec (k : ℕ) (lam : Fin N → ℝ) : Prop :=
   ∀ m : ℕ, 1 ≤ m → m ≤ k → 0 < esymmVec m lam
+
 theorem isStrictKAdmVec_iff (k : ℕ) (lam : Fin N → ℝ) :
     IsStrictKAdmVec k lam ↔ ∀ m : ℕ, 1 ≤ m → m ≤ k → 0 < esymmVec m lam := Iff.rfl
+
 theorem isStrictKAdmVec_iff_diagonal (k : ℕ) (lam : Fin N → ℝ) :
     IsStrictKAdmVec k lam ↔ IsStrictKAdmPV k (Matrix.diagonal lam) := by
   rw [isStrictKAdmVec_iff, pv_isStrictKAdm_iff]; simp [esymmVec_eq_elemSymmMatrix_diagonal]
+
 /-- Vector-level strict Sum Hessian cone $\tilde{\Gamma}_k(\alpha)$. -/
 @[expose] def IsSumHessianAdmVec (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) : Prop :=
   IsStrictKAdmVec (k - 1) lam ∧ 0 < sumHessianVec k α lam
+
 theorem isSumHessianAdmVec_iff (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) :
     IsSumHessianAdmVec k α lam ↔ IsStrictKAdmVec (k - 1) lam ∧ 0 < sumHessianVec k α lam := Iff.rfl
+
 /-- Matrix-level strict Sum Hessian cone $\tilde{\Gamma}_k(\alpha)$. -/
 @[expose] def IsSumHessianAdmMatrix (k : ℕ) (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) : Prop :=
   IsStrictKAdmPV (k - 1) A ∧ 0 < sumHessianMatrix k α A
+
 theorem isSumHessianAdmMatrix_iff (k : ℕ) (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     IsSumHessianAdmMatrix k α A ↔ IsStrictKAdmPV (k - 1) A ∧ 0 < sumHessianMatrix k α A := Iff.rfl
+
 theorem isSumHessianAdmMatrix_diagonal (k : ℕ) (α : ℝ) (lam : Fin N → ℝ) :
     IsSumHessianAdmMatrix k α (Matrix.diagonal lam) ↔ IsSumHessianAdmVec k α lam := by
   simp [IsSumHessianAdmMatrix, IsSumHessianAdmVec, isStrictKAdmVec_iff_diagonal,
     sumHessianMatrix_diagonal]
+
 theorem isSumHessianAdmMatrix_iff_eigenvalues (k : ℕ) (α : ℝ) {A : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsHermitian) : IsSumHessianAdmMatrix k α A ↔ IsSumHessianAdmVec k α hA.eigenvalues := by
   rw [IsSumHessianAdmMatrix, IsSumHessianAdmVec,
     sumHessianMatrix_eq_sumHessianVec_eigenvalues k α hA, pv_isStrictKAdm_iff, isStrictKAdmVec_iff]
   simp only [hA, true_and, esymmVec, elemSymmMatrix_eq_esymm_eigenvalues_pub hA]
+
 private lemma esymmVec_pred_pos {k m : ℕ} (hm1 : 1 ≤ m) (hmk : m - 1 ≤ k) {lam : Fin N → ℝ}
     (h : IsStrictKAdmVec k lam) : 0 < esymmVec (m - 1) lam := by
   rcases eq_or_lt_of_le hm1 with rfl | hm2; · simp
   · exact h (m - 1) (by omega) hmk
+
 private lemma newton_esymm_sq_ge {M k : ℕ} (hk1 : 1 ≤ k) (hkM : k + 1 ≤ M) (lam : Fin M → ℝ) :
     esymmVec (k - 1) lam * esymmVec (k + 1) lam ≤ (esymmVec k lam) ^ 2 := by
   have h1 := Nat.choose_succ_right_eq M k
@@ -479,6 +555,7 @@ private lemma newton_esymm_sq_ge {M k : ℕ} (hk1 : 1 ≤ k) (hkM : k + 1 ≤ M)
   rw [div_mul_div_comm, div_pow, div_le_div_iff₀ (mul_pos hck1 hck2) (sq_pos_of_pos hck)] at hnewt
   exact le_of_mul_le_mul_right
     (hnewt.trans (mul_le_mul_of_nonneg_left hch (sq_nonneg _))) (sq_pos_of_pos hck)
+
 /-- **Cone stepping lemma**: if $\lambda \in \tilde{\Gamma}_k(\alpha)$ and
 $\tilde{S}_{k+1}(\alpha; \lambda) > 0$, then $\lambda \in \tilde{\Gamma}_{k+1}(\alpha)$. -/
 theorem isSumHessianAdmVec_succ_of_pos {k : ℕ} (hk1 : 1 ≤ k) (hkN : k + 1 ≤ N)
@@ -503,6 +580,7 @@ theorem isSumHessianAdmVec_succ_of_pos {k : ℕ} (hk1 : 1 ≤ k) (hkN : k + 1 �
   refine ⟨⟨fun m hm1 hmk ↦ ?_, hpos⟩, hsk_pos⟩
   rw [Nat.add_sub_cancel] at hmk; rcases eq_or_lt_of_le hmk with rfl | hlt; · exact hsk_pos
   · exact hAdm.1 m hm1 (by omega)
+
 /-- Characterization of $\tilde{\Gamma}_k(\alpha)$ by $\tilde{S}_m(\alpha; \lambda) > 0$. -/
 theorem isSumHessianAdmVec_iff_forall_pos {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N)
     {α : ℝ} (hα : 0 < α) (lam : Fin N → ℝ) :
@@ -520,12 +598,14 @@ theorem isSumHessianAdmVec_iff_forall_pos {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤
       · exact ⟨fun m hm1 hm0 ↦ by omega, hall 1 le_rfl hjk⟩
       · exact (isSumHessianAdmVec_succ_of_pos hj_pos (hjk.trans hkN) hα
           (ih hj_pos (by omega)) (hall (j + 1) hj1 hjk)).1
+
 /-- Cone lift equivalence on vectors. -/
 theorem isSumHessianAdmVec_iff_appendCoord {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N)
     {α : ℝ} (hα : 0 < α) (lam : Fin N → ℝ) :
     IsSumHessianAdmVec k α lam ↔ IsStrictKAdmVec k (appendCoord α lam) := by
   rw [isSumHessianAdmVec_iff_forall_pos hk1 hkN hα]
   simp only [IsStrictKAdmVec, esymmVec_appendCoord]
+
 /-- Cone lift equivalence on matrices. -/
 theorem isSumHessianAdmMatrix_iff_extendDiagMatrix {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N)
     {α : ℝ} (hα : 0 < α) (A : Matrix (Fin N) (Fin N) ℝ) :
@@ -545,16 +625,19 @@ theorem isSumHessianAdmMatrix_iff_extendDiagMatrix {k : ℕ} (hk1 : 1 ≤ k) (hk
       isSumHessianAdmVec_iff_forall_pos hk1 hkN hα]; intro m hm1 hmk
     rw [← sumHessianMatrix_eq_sumHessianVec_eigenvalues m α hHerm,
       ← elemSymmMatrix_extendDiagMatrix]; exact hExt.2 m hm1 hmk
+
 theorem IsStrictKAdmVec.isSumHessianAdmVec {k : ℕ} (hk1 : 1 ≤ k) {α : ℝ} (hα : 0 ≤ α)
     {lam : Fin N → ℝ} (hlam : IsStrictKAdmVec k lam) : IsSumHessianAdmVec k α lam := by
   refine ⟨fun m hm1 hmk ↦ hlam m hm1 (hmk.trans (Nat.sub_le k 1)), ?_⟩
   rw [sumHessianVec, ite_eq_right_iff.mpr (fun h ↦ by omega)]
   nlinarith [hlam k hk1 le_rfl, esymmVec_pred_pos hk1 (Nat.sub_le k 1) hlam]
+
 theorem IsStrictKAdmPV.isSumHessianAdmMatrix {k : ℕ} (hk1 : 1 ≤ k) {α : ℝ} (hα : 0 ≤ α)
     {A : Matrix (Fin N) (Fin N) ℝ} (hA : IsStrictKAdmPV k A) : IsSumHessianAdmMatrix k α A := by
   rw [isSumHessianAdmMatrix_iff_eigenvalues k α hA.1]
   refine IsStrictKAdmVec.isSumHessianAdmVec hk1 hα fun m hm1 hmk ↦ ?_
   rw [esymmVec, ← elemSymmMatrix_eq_esymm_eigenvalues_pub hA.1]; exact hA.2 m hm1 hmk
+
 theorem IsSumHessianAdmVec.mono {j k : ℕ} (hj1 : 1 ≤ j) (hjk : j ≤ k) (hkN : k ≤ N)
     {α : ℝ} (hα : 0 < α) {lam : Fin N → ℝ} (hlam : IsSumHessianAdmVec k α lam) :
     IsSumHessianAdmVec j α lam := by
@@ -572,6 +655,7 @@ theorem sumHessianVec_eq_mul_erase_add (k : ℕ) (α : ℝ) (lam : Fin N → ℝ
       lam i * sumHessianVecErase k α lam i + sumHessianVecErase (k + 1) α lam i := by
   simpa only [esymmVec_appendCoord, appendCoord_castSucc, esymmErase_appendCoord_castSucc] using
     esymmVec_eq_mul_erase_add k (appendCoord α lam) i.castSucc
+
 private lemma sum_esymmErase (m : ℕ) (lam : Fin N → ℝ) :
     ∑ i : Fin N, esymmErase m lam i = ((N - m : ℕ) : ℝ) * esymmVec m lam := by
   by_cases hm : m + 1 ≤ N
@@ -584,6 +668,7 @@ private lemma sum_esymmErase (m : ℕ) (lam : Fin N → ℝ) :
     rw [newtonTensor_diagonal] at hdiag
     simp [fun i ↦ (by simpa using congrFun (congrFun hdiag i) i : esymmErase m lam i = 0),
       Nat.sub_eq_zero_of_le (by omega : N ≤ m)]
+
 /-- Sum of single-deletion Sum Hessian invariants
 $\sum_i \tilde{S}_{k-1}(\alpha; \lambda \mid i)$. -/
 theorem sum_sumHessianVecErase {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) (α : ℝ) (lam : Fin N → ℝ) :
@@ -602,6 +687,7 @@ theorem sum_sumHessianVecErase {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) (α : �
       ((N - k + 1 : ℕ) : ℝ) by congr 1; omega,
       show ((N - (k - 2) : ℕ) : ℝ) = ((N - k + 1 : ℕ) : ℝ) + 1 by
         exact_mod_cast (by omega : N - (k - 2) = (N - k + 1) + 1)]; ring
+
 /-- Euler identity for $\sum_i \lambda_i \tilde{S}_{k-1}(\alpha; \lambda \mid i)$. -/
 theorem sum_mul_sumHessianVecErase {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) (α : ℝ)
     (lam : Fin N → ℝ) : ∑ i : Fin N, lam i * sumHessianVecErase (k - 1) α lam i =
@@ -620,6 +706,7 @@ theorem sum_mul_sumHessianVecErase {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) (α
     simp_rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum]
     rw [hmul_erase k hk1 hkN, hmul_erase (k - 1) (by omega) (by omega),
       sumHessianVec, ite_eq_right_iff.mpr (fun h ↦ by omega), Nat.cast_sub hk1, Nat.cast_one]; ring
+
 /-- Positivity of deleted Sum Hessian invariants on $\tilde{\Gamma}_k(\alpha)$. -/
 theorem sumHessianVecErase_pos_of_adm {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N)
     {α : ℝ} (hα : 0 < α) {lam : Fin N → ℝ} (hlam : IsSumHessianAdmVec k α lam) (i : Fin N) :
@@ -628,6 +715,7 @@ theorem sumHessianVecErase_pos_of_adm {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N)
   have hstrict : IsStrictKAdmPV k (Matrix.diagonal (appendCoord α lam)) := by
     rw [← isStrictKAdmVec_iff_diagonal, ← isSumHessianAdmVec_iff_appendCoord hk1 hkN hα]; exact hlam
   exact esymmErase_pos_of_strict hk1 (by omega : k ≤ N + 1) hstrict i.castSucc j hj1 hjk
+
 /-- Strict positive definiteness of $\tilde{T}_{k-1}(\alpha; A)$ on $\tilde{\Gamma}_k(\alpha)$. -/
 theorem sumHessianTensor_posDef {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N)
     {α : ℝ} (hα : 0 < α) {A : Matrix (Fin N) (Fin N) ℝ} (hA : IsSumHessianAdmMatrix k α A) :
@@ -642,6 +730,7 @@ theorem sumHessianTensor_posDef {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N)
     have hy_ne : y ≠ 0 := fun h0 ↦ hx (funext fun i ↦ by simpa [y] using congrFun h0 i.castSucc)
     simpa [dotProduct, Matrix.mulVec, Matrix.submatrix_apply, Fin.sum_univ_castSucc, y] using
       hpd.dotProduct_mulVec_pos hy_ne
+
 /-- Newton–Maclaurin inequality on $\tilde{\Gamma}_k(\alpha)$. -/
 theorem sumHessianVec_sq_ge_mul {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N)
     {α : ℝ} (hα : 0 < α) {lam : Fin N → ℝ} (hlam : IsSumHessianAdmVec k α lam) :
@@ -667,41 +756,53 @@ local notation "Bilin'" => (E' →L[ℝ] E' →L[ℝ] ℝ)
 /-- Concave $1$-homogeneous Sum Hessian root operator on `Bilin`. -/
 @[expose] def sumHessianRoot (k : ℕ) (α : ℝ) (B : Bilin) : ℝ :=
   (sumHessianMatrix k α (symMat B)) ^ ((1 : ℝ) / k)
+
 theorem sumHessianRoot_def (k : ℕ) (α : ℝ) (B : Bilin) :
     sumHessianRoot k α B = (sumHessianMatrix k α (symMat B)) ^ ((1 : ℝ) / k) := rfl
+
 /-- Open bounded sub-cone of $\tilde{\Gamma}_k(\alpha)$ in `Bilin`. -/
 @[expose] def sumHessianSubCone (k : ℕ) (α c R : ℝ) : Set Bilin :=
   {B : Bilin | IsSumHessianAdmMatrix k α (symMat B) ∧ c < sumHessianRoot k α B ∧ ‖B‖ < R}
+
 @[simp] theorem mem_sumHessianSubCone {k : ℕ} {α c R : ℝ} {B : Bilin} :
     B ∈ sumHessianSubCone (n := n) k α c R ↔
       IsSumHessianAdmMatrix k α (symMat B) ∧ c < sumHessianRoot k α B ∧ ‖B‖ < R := Iff.rfl
+
 private def initProj : E' →L[ℝ] E where
   toFun x := WithLp.toLp 2 (fun i : Fin (n + 1) ↦ x i.castSucc)
   map_add' _ _ := by ext i; rfl
   map_smul' _ _ := by ext i; rfl
   cont := (PiLp.continuous_toLp 2 _).comp
     (continuous_pi fun i ↦ (EuclideanSpace.proj i.castSucc).continuous)
+
 private def appendZero (x : E) : E' := WithLp.toLp 2 (Fin.snoc x.ofLp 0)
+
 private lemma norm_appendZero (x : E) : ‖appendZero x‖ = ‖x‖ := by
   have hsq : ‖appendZero x‖ ^ 2 = ‖x‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_castSucc]
     simp [appendZero]
   nlinarith [norm_nonneg (appendZero x), norm_nonneg x]
+
 private def lastRankOne : Bilin' :=
   (EuclideanSpace.proj (Fin.last (n + 1))).smulRight
     (EuclideanSpace.proj (Fin.last (n + 1)) : E' →L[ℝ] ℝ)
+
 private def liftBilinLin : Bilin →L[ℝ] Bilin' :=
   ({ toFun := fun B ↦ ((B.comp initProj).flip.comp initProj).flip
      map_add' := fun _ _ ↦ by ext x y; rfl
      map_smul' := fun _ _ ↦ by ext x y; rfl } : Bilin →ₗ[ℝ] Bilin').toContinuousLinearMap
+
 private def liftBilin (α : ℝ) (B : Bilin) : Bilin' := liftBilinLin B + α • lastRankOne
+
 private lemma liftBilin_apply (α : ℝ) (B : Bilin) (x y : E') : liftBilin α B x y =
     B (initProj x) (initProj y) + α * (x (Fin.last (n + 1)) * y (Fin.last (n + 1))) := rfl
+
 private lemma liftBilin_add_comb {a b : ℝ} (hab : a + b = 1) (α : ℝ) (B₁ B₂ : Bilin) :
     liftBilin α (a • B₁ + b • B₂) = a • liftBilin α B₁ + b • liftBilin α B₂ := by
   ext x y; simp only [liftBilin_apply, add_apply, smul_apply, smul_eq_mul]
   linarith [show α * (x (Fin.last (n + 1)) * y (Fin.last (n + 1))) =
     (a + b) * (α * (x (Fin.last (n + 1)) * y (Fin.last (n + 1)))) by rw [hab, one_mul]]
+
 private lemma symMat_liftBilin (α : ℝ) (B : Bilin) :
     symMat (liftBilin α B) = extendDiagMatrix α (symMat B) := by
   have hc : ∀ i : Fin (n + 1), initProj (n := n) (EuclideanSpace.single i.castSucc 1) =
@@ -714,13 +815,16 @@ private lemma symMat_liftBilin (α : ℝ) (B : Bilin) :
       extendDiagMatrix_castSucc_last, extendDiagMatrix_castSucc_castSucc,
       (Fin.castSucc_ne_last _).symm, ↓reduceIte, mul_zero, add_zero, zero_add, mul_one]
   · ring
+
 private lemma liftBilin_mem_kHessianCone {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ n + 1)
     {α : ℝ} (hα : 0 < α) {B : Bilin} (hB : IsSumHessianAdmMatrix k α (symMat B)) :
     liftBilin α B ∈ kHessianCone (n := n + 1) k := by
   rwa [mem_kHessianCone, symMat_liftBilin, ← isSumHessianAdmMatrix_iff_extendDiagMatrix hk1 hkN hα]
+
 private lemma sumHessianRoot_eq_kHessianRoot_lift (k : ℕ) (α : ℝ) (B : Bilin) :
     sumHessianRoot k α B = kHessianRoot (n := n + 1) k (liftBilin α B) := by
   rw [sumHessianRoot_def, kHessianRoot_apply, symMat_liftBilin, elemSymmMatrix_extendDiagMatrix]
+
 private lemma norm_liftBilin_le {α : ℝ} (hα : 0 < α) (B : Bilin) : ‖liftBilin α B‖ ≤ ‖B‖ + α := by
   have hpi : ∀ x : E', ‖initProj x‖ ≤ ‖x‖ := fun x ↦ by
     have hsq : ‖initProj x‖ ^ 2 ≤ ‖x‖ ^ 2 := by
@@ -741,6 +845,7 @@ private lemma norm_liftBilin_le {α : ℝ} (hα : 0 < α) (B : Bilin) : ‖liftB
     exact mul_le_mul_of_nonneg_left (mul_le_mul (by simpa using PiLp.norm_apply_le x _)
       (by simpa using PiLp.norm_apply_le y _) (abs_nonneg _) (norm_nonneg _)) hα.le
   exact (abs_add_le _ _).trans (by linarith)
+
 theorem isOpen_sumHessianSubCone (k : ℕ) (α c R : ℝ) :
     IsOpen (sumHessianSubCone (n := n) k α c R) := by
   have hcont_m : Continuous (fun B : Bilin ↦ sumHessianMatrix k α (symMat B)) := by
@@ -760,6 +865,7 @@ theorem isOpen_sumHessianSubCone (k : ℕ) (α c R : ℝ) :
     (contDiff_elemSymmMatrix_symMat j).continuous) (isOpen_Ioi.preimage hcont_m)) ?_
   exact (isOpen_Ioi.preimage ((Real.continuous_rpow_const (by positivity)).comp hcont_m)).inter
     isOpen_ball
+
 private lemma convex_comb_lt {a b x y z : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1)
     (hx : x < y) (hz : x < z) : x < a * y + b * z := by
   rcases eq_or_lt_of_le ha with rfl | ha_pos; · rw [show b = 1 by linarith]; linarith
@@ -767,6 +873,7 @@ private lemma convex_comb_lt {a b x y z : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (ha
     · calc x = a * x + b * x := by rw [← add_mul, hab, one_mul]
         _ < a * y + b * z := add_lt_add (mul_lt_mul_of_pos_left hx ha_pos)
             (mul_lt_mul_of_pos_left hz hb_pos)
+
 theorem convex_sumHessianSubCone {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ n + 1)
     {α : ℝ} (hα : 0 < α) (c R : ℝ) : Convex ℝ (sumHessianSubCone (n := n) k α c R) := by
   intro B₁ hB₁ B₂ hB₂ a b ha hb hab
@@ -782,11 +889,13 @@ theorem convex_sumHessianSubCone {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ n + 1)
   · refine (norm_add_le _ _).trans_lt ?_
     rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
     linarith [convex_comb_lt ha hb hab (neg_lt_neg hB₁.2.2) (neg_lt_neg hB₂.2.2)]
+
 private lemma differentiableAt_kHessianRoot_lift {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ n + 1)
     {α : ℝ} (hα : 0 < α) {B : Bilin} (hB : IsSumHessianAdmMatrix k α (symMat B)) :
     DifferentiableAt ℝ (kHessianRoot (n := n + 1) k) (liftBilin α B) :=
   ((contDiffOn_kHessianRoot (n := n + 1) hk1).contDiffAt ((isOpen_kHessianCone (n := n + 1)
     k).mem_nhds (liftBilin_mem_kHessianCone hk1 hkN hα hB))).differentiableAt (by simp)
+
 theorem differentiableOn_sumHessianRoot {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ n + 1)
     {α : ℝ} (hα : 0 < α) (c R : ℝ) :
     DifferentiableOn ℝ (sumHessianRoot (n := n) k α) (sumHessianSubCone k α c R) := by
@@ -794,6 +903,7 @@ theorem differentiableOn_sumHessianRoot {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ n
     from funext fun M ↦ sumHessianRoot_eq_kHessianRoot_lift k α M]
   exact ((differentiableAt_kHessianRoot_lift hk1 hkN hα hB.1).comp B
     (liftBilinLin.differentiableAt.add (differentiableAt_const _))).differentiableWithinAt
+
 theorem concaveOn_sumHessianRoot {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ n + 1)
     {α : ℝ} (hα : 0 < α) (c R : ℝ) :
     ConcaveOn ℝ (sumHessianSubCone (n := n) k α c R) (sumHessianRoot k α) := by
@@ -802,6 +912,7 @@ theorem concaveOn_sumHessianRoot {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ n + 1)
   exact (concaveOn_kHessianRoot (n := n + 1) hk1 (by omega)).2
     (liftBilin_mem_kHessianCone hk1 hkN hα hB₁.1)
     (liftBilin_mem_kHessianCone hk1 hkN hα hB₂.1) ha hb hab
+
 /-- **Uniform ellipticity of `sumHessianRoot k α` on `sumHessianSubCone k α c R`**. -/
 theorem exists_sumHessianSubCone_uniformElliptic {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ n + 1)
     {α c R : ℝ} (hα : 0 < α) (hc : 0 < c) (hR : 0 < R) :
@@ -873,6 +984,7 @@ private lemma posSemidef_neg_hessianMatrix_of_isLocalMax_gen {N : ℕ}
     simp_rw [dotProduct, Matrix.mulVec, dotProduct, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by rw [hsym_ij]; ring
   linarith [hquad]
+
 /-- **Comparison principle for the Sum Hessian operator** on bounded open `U ⊆ ℝ^N`. -/
 theorem le_of_sumHessianMatrix_ge {N k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N)
     {α : ℝ} (hα : 0 ≤ α) {U : Set (EuclideanSpace ℝ (Fin N))}
@@ -955,10 +1067,12 @@ theorem le_of_sumHessianMatrix_ge {N k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N)
   have hsq : (δ / 2) * R' ^ 2 = ε / 2 := by dsimp only [δ]; field_simp [hR'_pos.ne']
   have hq0_ge : -(ε / 2) ≤ q x₀ := by simp only [q]; nlinarith [sq_nonneg ‖x₀‖]
   linarith [hε]
+
 /-- Non-vacuity witness: `1 ∈ Γ̃_k(α)` for `1 ≤ k ≤ N`, `α ≥ 0`. -/
 theorem isSumHessianAdmMatrix_one {N k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) {α : ℝ} (hα : 0 ≤ α) :
     IsSumHessianAdmMatrix k α (1 : Matrix (Fin N) (Fin N) ℝ) :=
   IsStrictKAdmPV.isSumHessianAdmMatrix hk1 hα (pv_isStrictKAdm_one hkN)
+
 /-- Non-vacuity counterexample: `-(c • 1)` fails `IsSumHessianAdmMatrix k α` when `α < c * N`. -/
 theorem not_isSumHessianAdmMatrix_neg_smul_one {N k : ℕ} (hk1 : 1 ≤ k) (hN : 1 ≤ N)
     {α c : ℝ} (hc : 0 < c) (hαc : α < c * N) :

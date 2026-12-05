@@ -73,19 +73,24 @@ variable {V : Type*}
 `0 < A u v ∨ 0 < A v u`. -/
 def adjSupportGraph (A : Matrix V V ℤ) : SimpleGraph V :=
   SimpleGraph.fromRel fun u v ↦ u ≠ v ∧ 0 < A u v
+
 theorem supportGraph_def (A : Matrix V V ℤ) :
     A.adjSupportGraph = SimpleGraph.fromRel fun u v ↦ u ≠ v ∧ 0 < A u v := (rfl)
+
 @[simp, grind =] theorem supportGraph_adj (A : Matrix V V ℤ) {u v : V} :
     A.adjSupportGraph.Adj u v ↔ u ≠ v ∧ (0 < A u v ∨ 0 < A v u) := by
   rw [adjSupportGraph, SimpleGraph.fromRel_adj]
   exact ⟨fun ⟨h, c⟩ ↦ ⟨h, by tauto⟩,
     fun ⟨h, c⟩ ↦ ⟨h, by rcases c with c | c <;> simp_all [h.symm]⟩⟩
+
 instance instDecidableRelSupportGraphAdj [DecidableEq V] (A : Matrix V V ℤ) :
     DecidableRel A.adjSupportGraph.Adj := fun _ _ ↦ decidable_of_iff _ (supportGraph_adj A).symm
+
 /-- For a symmetric integer matrix, adjacency in `A.adjSupportGraph` is `u ≠ v ∧ 0 < A u v`. -/
 theorem supportGraph_adj_of_isSymm {A : Matrix V V ℤ} (hSymm : A.IsSymm) {u v : V} :
     A.adjSupportGraph.Adj u v ↔ u ≠ v ∧ 0 < A u v := by
   rw [supportGraph_adj, hSymm.apply u v, or_self]
+
 @[simp] theorem supportGraph_adjMatrix_eq_self (G : SimpleGraph V) [DecidableRel G.Adj] :
     (G.adjMatrix ℤ).adjSupportGraph = G := by
   ext u v; rw [supportGraph_adj_of_isSymm (isSymm_adjMatrix G)]; simp only [adjMatrix_apply]
@@ -96,23 +101,30 @@ theorem supportGraph_adj_of_isSymm {A : Matrix V V ℤ} (hSymm : A.IsSymm) {u v 
 /-- Generalized Cartan matrix `2I - A` associated to an integer adjacency matrix `A`. -/
 def cartanOfAdj [DecidableEq V] (A : Matrix V V ℤ) : Matrix V V ℤ :=
   Matrix.diagonal (fun _ ↦ (2 : ℤ)) - A
+
 theorem cartanOfAdj_def [DecidableEq V] (A : Matrix V V ℤ) :
     A.cartanOfAdj = Matrix.diagonal (fun _ ↦ (2 : ℤ)) - A := (rfl)
+
 theorem cartanOfAdj_eq_two_smul_one_sub [DecidableEq V] (A : Matrix V V ℤ) :
     A.cartanOfAdj = (2 : ℤ) • (1 : Matrix V V ℤ) - A := by
   rw [cartanOfAdj_def, Matrix.smul_one_eq_diagonal]
+
 @[simp, grind =] theorem cartanOfAdj_apply [DecidableEq V] (A : Matrix V V ℤ) (u v : V) :
     A.cartanOfAdj u v = (if u = v then (2 : ℤ) else 0) - A u v := by
   simp [cartanOfAdj_def, Matrix.diagonal_apply]
+
 /-- Diagonal entries of `A.cartanOfAdj` equal `2` when `A` has zero diagonal. -/
 theorem cartanOfAdj_apply_same [DecidableEq V] {A : Matrix V V ℤ} (hDiag : ∀ v, A v v = 0)
     (v : V) : A.cartanOfAdj v v = 2 := by simp [hDiag v]
+
 /-- Off-diagonal entries of `A.cartanOfAdj` are the negations of entries of `A`. -/
 theorem cartanOfAdj_apply_of_ne [DecidableEq V] (A : Matrix V V ℤ) {u v : V} (h : u ≠ v) :
     A.cartanOfAdj u v = -A u v := by simp [h]
+
 /-- `A.cartanOfAdj` is symmetric whenever `A` is symmetric. -/
 theorem isSymm_cartanOfAdj [DecidableEq V] {A : Matrix V V ℤ} (hSymm : A.IsSymm) :
     A.cartanOfAdj.IsSymm := (Matrix.isSymm_diagonal _).sub hSymm
+
 @[simp] theorem cartanOfAdj_adjMatrix_eq_graphCartanMatrix [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : (G.adjMatrix ℤ).cartanOfAdj = G.graphCartanMatrix ℤ := by
   rw [cartanOfAdj_eq_two_smul_one_sub, graphCartanMatrix_eq_two_smul_one_sub_adjMatrix]
@@ -166,6 +178,7 @@ private lemma quad_submatrix_pair {A : Matrix V V ℤ} (hSymm : A.IsSymm) (hDiag
   simp only [star_trivial, dotProduct, mulVec, Fin.sum_univ_two, submatrix_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one, cartanOfAdj_apply_same hDiag,
     cartanOfAdj_apply_of_ne A huv, cartanOfAdj_apply_of_ne A huv.symm, hSymm.apply u v]; ring
+
 /-- If `2I - A` is positive definite for a symmetric loopless multigraph `A`, then `A u v ≤ 1`. -/
 theorem le_one_of_posDef_cartanOfAdj {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hDiag : ∀ v, A v v = 0) (hpd : A.cartanOfAdj.PosDef) (u v : V) : A u v ≤ 1 := by
@@ -175,12 +188,14 @@ theorem le_one_of_posDef_cartanOfAdj {A : Matrix V V ℤ} (hSymm : A.IsSymm)
       fin_cases i <;> fin_cases j <;> simp_all [huv.symm]
     have hpos := (hpd.submatrix hf).dotProduct_mulVec_pos (x := ![(1 : ℤ), 1]) (by decide)
     rw [quad_submatrix_pair hSymm hDiag huv] at hpos; omega
+
 /-- A symmetric loopless nonneg matrix with PD `2I - A` equals `A.adjSupportGraph.adjMatrix ℤ`. -/
 theorem eq_adjMatrix_supportGraph_of_posDef_cartanOfAdj {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hDiag : ∀ v, A v v = 0) (hNonneg : ∀ u v, 0 ≤ A u v) (hpd : A.cartanOfAdj.PosDef) :
     A = A.adjSupportGraph.adjMatrix ℤ :=
   eq_adjMatrix_supportGraph_of_le_one hSymm hDiag hNonneg
     (le_one_of_posDef_cartanOfAdj hSymm hDiag hpd)
+
 /-- If `2I - A` is PSD for a symmetric loopless multigraph `A`, then `A u v ≤ 2`. -/
 theorem le_two_of_posSemidef_cartanOfAdj {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hDiag : ∀ v, A v v = 0) (hpsd : A.cartanOfAdj.PosSemidef) (u v : V) : A u v ≤ 2 := by
@@ -730,6 +745,7 @@ theorem posSemidef_real_and_not_posDef_cartanOfAdj_iff {A : Matrix V V ℤ} (hSy
         ∃ e : V ≃ Fin t.nodes, A.cartanOfAdj.submatrix e.symm e.symm = t.cartanMatrix := by
   rw [← posSemidef_map_intCast_real_iff,
     posSemidef_and_not_posDef_cartanOfAdj_iff hSymm hDiag hNonneg hConn]
+
 omit [Finite V] in
 /-- Determinant-zero formulation of `Matrix.posSemidef_and_not_posDef_cartanOfAdj_iff`. -/
 theorem posSemidef_and_det_eq_zero_cartanOfAdj_iff [Fintype V] {A : Matrix V V ℤ}
@@ -741,6 +757,7 @@ theorem posSemidef_and_det_eq_zero_cartanOfAdj_iff [Fintype V] {A : Matrix V V �
   rw [← posSemidef_and_not_posDef_cartanOfAdj_iff hSymm hDiag hNonneg hConn]
   exact ⟨fun ⟨h, hd⟩ ↦ ⟨h, h.not_posDef_iff_det_eq_zero_int.mpr hd⟩,
     fun ⟨h, hnpd⟩ ↦ ⟨h, h.not_posDef_iff_det_eq_zero_int.mp hnpd⟩⟩
+
 /-- **Combined positive semidefinite dichotomy.** For a connected finite loopless multigraph `A`,
 `2I - A` is PSD iff it relabels either to a valid simply-laced finite Dynkin Cartan matrix (`PD`)
 or to a valid affine simply-laced Dynkin Cartan matrix. -/
@@ -800,17 +817,22 @@ section Witnesses
 private lemma connected_fin2_of_adj01 {G : SimpleGraph (Fin 2)} (h : G.Adj 0 1) : G.Connected :=
   ⟨fun u v ↦ by fin_cases u <;> fin_cases v <;>
     first | exact ⟨.nil⟩ | exact h.reachable | exact h.symm.reachable⟩
+
 private lemma isSymm_constOffDiag {n : ℕ} (c : ℤ) :
     (Matrix.of fun i j : Fin n ↦ if i = j then (0 : ℤ) else c).IsSymm :=
   Matrix.IsSymm.ext fun _ _ ↦ by simp [eq_comm]
+
 private lemma posDef_cartan_A (n : ℕ) : (DynkinType.A n).cartanMatrix.PosDef := by
   rw [DynkinType.cartanMatrix_A]
   exact TauCeti.Matrix.posDef_map_intCast_iff.mp (posDef_map_intCast_cartanMatrix_A n)
 
 /-- Adjacency matrix of the single-vertex diagram `A₁` (`n = 1`). -/
 def dynkinAOneAdj : Matrix (Fin 1) (Fin 1) ℤ := Matrix.of fun _ _ ↦ 0
+
 theorem dynkinAOneAdj_def : dynkinAOneAdj = Matrix.of fun _ _ ↦ (0 : ℤ) := (rfl)
+
 @[simp, grind =] theorem dynkinAOneAdj_apply (i j : Fin 1) : dynkinAOneAdj i j = 0 := (rfl)
+
 /-- `A₁` (`n = 1`) witness: connected, `cartanOfAdj = A₁`, PD, `det = 2`. -/
 theorem dynkinAOneAdj_spec :
     dynkinAOneAdj.adjSupportGraph.Connected ∧
@@ -822,10 +844,13 @@ theorem dynkinAOneAdj_spec :
 
 /-- Adjacency matrix of the nontrivial single-edge diagram `A₂` on `Fin 2`. -/
 def dynkinATwoAdj : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of fun i j ↦ if i = j then 0 else 1
+
 theorem dynkinATwoAdj_def :
     dynkinATwoAdj = Matrix.of fun i j : Fin 2 ↦ if i = j then (0 : ℤ) else 1 := (rfl)
+
 @[simp, grind =] theorem dynkinATwoAdj_apply (i j : Fin 2) :
     dynkinATwoAdj i j = if i = j then 0 else 1 := (rfl)
+
 /-- Nontrivial PD witness (`A₂` on `Fin 2`): symmetric, zero-diag, nonneg, connected, PD,
 `det = 3`. -/
 theorem dynkinATwoAdj_spec :
@@ -842,10 +867,13 @@ theorem dynkinATwoAdj_spec :
 
 /-- Adjacency matrix of the two-vertex banana multigraph `C₂` (`Ã₁`) with a double edge. -/
 def bananaAdj : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of fun i j ↦ if i = j then 0 else 2
+
 theorem bananaAdj_def :
     bananaAdj = Matrix.of fun i j : Fin 2 ↦ if i = j then (0 : ℤ) else 2 := (rfl)
+
 @[simp, grind =] theorem bananaAdj_apply (i j : Fin 2) :
     bananaAdj i j = if i = j then 0 else 2 := (rfl)
+
 /-- `C₂` witness (`Ã₁`): symmetric, zero-diag, nonneg, connected, PSD, not PD, `det = 0`. -/
 theorem bananaAdj_spec :
     bananaAdj.IsSymm ∧ (∀ v, bananaAdj v v = 0) ∧ (∀ u v, 0 ≤ bananaAdj u v) ∧
@@ -868,11 +896,14 @@ theorem bananaAdj_spec :
 def affineD4Adj :
     Matrix (Fin (AffineDynkinType.D 4).nodes) (Fin (AffineDynkinType.D 4).nodes) ℤ :=
   (AffineDynkinType.D 4).graph.adjMatrix ℤ
+
 theorem affineD4Adj_def : affineD4Adj = (AffineDynkinType.D 4).graph.adjMatrix ℤ := (rfl)
+
 @[simp, grind =] theorem affineD4Adj_apply (i j : Fin (AffineDynkinType.D 4).nodes) :
     affineD4Adj i j =
       if (i : ℕ) = 1 ∧ (j : ℕ) ≠ 1 ∨ (j : ℕ) = 1 ∧ (i : ℕ) ≠ 1 then 1 else 0 := by
   rw [affineD4Adj_def, adjMatrix_apply]; fin_cases i <;> fin_cases j <;> simp
+
 /-- `D̃₄` (`K_{1,4}`): symmetric, zero-diag, nonneg, connected, PSD, not PD, `det = 0`. -/
 theorem affineD4Adj_spec :
     affineD4Adj.IsSymm ∧ (∀ v, affineD4Adj v v = 0) ∧ (∀ u v, 0 ≤ affineD4Adj u v) ∧
@@ -895,10 +926,13 @@ theorem affineD4Adj_spec :
 
 /-- Adjacency matrix of the complete graph `K₄` on `Fin 4`. -/
 def completeFourAdj : Matrix (Fin 4) (Fin 4) ℤ := Matrix.of fun i j ↦ if i = j then 0 else 1
+
 theorem completeFourAdj_def :
     completeFourAdj = Matrix.of fun i j : Fin 4 ↦ if i = j then (0 : ℤ) else 1 := (rfl)
+
 @[simp, grind =] theorem completeFourAdj_apply (i j : Fin 4) :
     completeFourAdj i j = if i = j then 0 else 1 := (rfl)
+
 /-- Negative witness (`K₄`): connected, symmetric, zero-diag, nonneg, yet `2I - A` is not PSD
 (the all-ones vector gives `-4 < 0`). -/
 theorem completeFourAdj_spec :

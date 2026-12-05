@@ -40,15 +40,20 @@ def smoothPeriodicSubmodule (n : ℕ) : Submodule ℝ (UnitAddTorus (Fin n) → 
   zero_mem' := by simpa using (contDiff_const : ContDiff ℝ ∞ fun _ : Fin n → ℝ ↦ (0 : ℝ))
   add_mem' hφ hψ := by simp only [Set.mem_ofPred_eq, Pi.add_apply] at *; exact hφ.add hψ
   smul_mem' r _ hφ := by simp only [Set.mem_ofPred_eq, Pi.smul_apply] at *; exact hφ.const_smul r
+
 theorem smoothPeriodicSubmodule_def (n : ℕ) :
     (smoothPeriodicSubmodule n : Set (UnitAddTorus (Fin n) → ℝ)) =
       {φ | ContDiff ℝ ∞ fun x : Fin n → ℝ ↦ φ fun i ↦ (x i : UnitAddCircle)} := by rfl
+
 @[simp, grind =] theorem mem_smoothPeriodicSubmodule {φ : UnitAddTorus (Fin n) → ℝ} :
     φ ∈ smoothPeriodicSubmodule n ↔
       ContDiff ℝ ∞ fun x : Fin n → ℝ ↦ φ fun i ↦ (x i : UnitAddCircle) := Iff.rfl
+
 /-- Type of real-valued smooth periodic functions `C^∞_#(𝕋ⁿ)` on `UnitAddTorus (Fin n)`. -/
 abbrev SmoothPeriodicFun (n : ℕ) : Type := ↥(smoothPeriodicSubmodule n)
+
 instance (n : ℕ) : CoeFun (SmoothPeriodicFun n) fun _ ↦ UnitAddTorus (Fin n) → ℝ := ⟨Subtype.val⟩
+
 /-- `φ` lies in `smoothPeriodicSubmodule n` iff its complexification lies in `smoothFunctions`. -/
 theorem mem_smoothPeriodicSubmodule_iff {φ : UnitAddTorus (Fin n) → ℝ} :
     φ ∈ smoothPeriodicSubmodule n ↔
@@ -56,13 +61,16 @@ theorem mem_smoothPeriodicSubmodule_iff {φ : UnitAddTorus (Fin n) → ℝ} :
   rw [mem_smoothPeriodicSubmodule, TauCeti.UnitAddTorus.mem_smoothFunctions]
   exact ⟨fun hφ ↦ Complex.ofRealCLM.contDiff.comp hφ, fun hφ ↦ by
     simpa [Function.comp_def] using Complex.reCLM.contDiff.comp hφ⟩
+
 /-- Every `φ : SmoothPeriodicFun n` is continuous on `UnitAddTorus (Fin n)`. -/
 theorem SmoothPeriodicFun.continuous (φ : SmoothPeriodicFun n) : Continuous ⇑φ := by
   simpa [Function.comp_def] using Complex.continuous_re.comp <|
     TauCeti.UnitAddTorus.continuous_of_mem_smoothFunctions (mem_smoothPeriodicSubmodule_iff.1 φ.2)
+
 /-- Every `φ : SmoothPeriodicFun n` is Haar-integrable on `UnitAddTorus (Fin n)`. -/
 theorem SmoothPeriodicFun.integrable (φ : SmoothPeriodicFun n) : Integrable ⇑φ :=
   φ.continuous.integrable_of_hasCompactSupport (.of_compactSpace _)
+
 /-- Zero-mean real smooth periodic functions `{φ ∈ C^∞_#(𝕋ⁿ) : ∫ z, φ z = 0}`. -/
 def smoothZeroMeanSubmodule (n : ℕ) : Submodule ℝ (SmoothPeriodicFun n) where
   carrier := {φ | ∫ z : UnitAddTorus (Fin n), φ z = 0}
@@ -70,10 +78,13 @@ def smoothZeroMeanSubmodule (n : ℕ) : Submodule ℝ (SmoothPeriodicFun n) wher
   add_mem' {φ ψ} hφ hψ := by
     change ∫ z, (φ z + ψ z) = 0; rw [integral_add φ.integrable ψ.integrable, hφ, hψ, add_zero]
   smul_mem' r _ hφ := by change ∫ z, r * _ = 0; rw [integral_const_mul, hφ, mul_zero]
+
 theorem smoothZeroMeanSubmodule_def (n : ℕ) :
     (smoothZeroMeanSubmodule n : Set (SmoothPeriodicFun n)) = {φ | ∫ z, φ z = 0} := by rfl
+
 @[simp, grind =] theorem mem_smoothZeroMeanSubmodule {φ : SmoothPeriodicFun n} :
     φ ∈ smoothZeroMeanSubmodule n ↔ ∫ z : UnitAddTorus (Fin n), φ z = 0 := Iff.rfl
+
 /-- Zero Haar mean of `φ : SmoothPeriodicFun n` is equivalent to `mFourierCoeff φ 0 = 0`. -/
 theorem mem_smoothZeroMeanSubmodule_iff_mFourierCoeff_zero {φ : SmoothPeriodicFun n} :
     φ ∈ smoothZeroMeanSubmodule n ↔ mFourierCoeff (fun z ↦ (φ z : ℂ)) 0 = 0 := by
@@ -82,6 +93,7 @@ theorem mem_smoothZeroMeanSubmodule_iff_mFourierCoeff_zero {φ : SmoothPeriodicF
   change _ ↔ ∫ z : UnitAddTorus (Fin n), Complex.ofRealCLM (φ z) = 0
   rw [Complex.ofRealCLM.integral_comp_comm φ.integrable, Complex.ofRealCLM_apply,
     Complex.ofReal_eq_zero]
+
 /-- Type of zero-mean real smooth periodic functions on `UnitAddTorus (Fin n)`. -/
 abbrev SmoothZeroMeanFun (n : ℕ) : Type := ↥(smoothZeroMeanSubmodule n)
 
@@ -95,6 +107,7 @@ private def invLatticeRef (n : ℕ) : ToroidalSobolev n 0 where
       Complex.norm_real, Real.norm_of_nonneg (by positivity : 0 ≤ ((1 + ‖ξ‖) ^ (n + 1))⁻¹), sq]
     exact mul_le_of_le_one_left (by positivity)
       (inv_le_one_of_one_le₀ (one_le_pow₀ (by linarith [norm_nonneg ξ])))
+
 private theorem besselWeight_mFourierCoeff_le_invLatticeRef (r : ℝ) (φ : SmoothPeriodicFun n)
     {M : ℝ} (hM : TauCeti.UnitAddTorus.DerivBound (2 * Nat.ceil (max r 0) + n + 1) M
       (fun z ↦ (φ z : ℂ))) (ξ : Fin n → ℤ) :
@@ -125,6 +138,7 @@ private theorem besselWeight_mFourierCoeff_le_invLatticeRef (r : ℝ) (φ : Smoo
   rw [besselWeight_zero_left, one_mul, hinv]
   refine (mul_le_mul_of_nonneg_right hbw (norm_nonneg _)).trans ?_
   rw [mul_assoc]; exact (mul_le_mul_of_nonneg_left hdec (by positivity)).trans_eq (by ring)
+
 /-- Canonical real-linear injection `C^∞_#(𝕋ⁿ) →ₗ[ℝ] H^s_#(𝕋ⁿ)` via Haar Fourier coefficients. -/
 def ofSmooth (n : ℕ) (s : ℝ) : SmoothPeriodicFun n →ₗ[ℝ] ToroidalSobolev n s where
   toFun φ :=
@@ -145,28 +159,36 @@ def ofSmooth (n : ℕ) (s : ℝ) : SmoothPeriodicFun n →ₗ[ℝ] ToroidalSobol
   map_smul' r φ := ToroidalSobolev.ext <| funext fun ξ ↦
     (congrArg (mFourierCoeff · ξ) (funext fun z ↦ by simp [SetLike.val_smul])).trans
       ((mFourierCoeff_smul (r : ℂ) (fun z ↦ (φ z : ℂ)) ξ).trans (smul_eq_mul _ _))
+
 theorem ofSmooth_def (φ : SmoothPeriodicFun n) :
     (ofSmooth n s φ).coeff = fun ξ ↦ mFourierCoeff (fun z ↦ (φ z : ℂ)) ξ := by rfl
+
 @[simp, grind =] theorem ofSmooth_coeff (φ : SmoothPeriodicFun n) (ξ : Fin n → ℤ) :
     (ofSmooth n s φ).coeff ξ = mFourierCoeff (fun z ↦ (φ z : ℂ)) ξ := by rfl
+
 /-- `ofSmooth n s` is injective. -/
 theorem ofSmooth_injective (n : ℕ) (s : ℝ) : Function.Injective (ofSmooth n s) := fun φ ψ h ↦ by
   ext z; exact Complex.ofReal_injective <| congrFun (TauCeti.UnitAddTorus.eq_of_mFourierCoeff_eq
     (mem_smoothPeriodicSubmodule_iff.1 φ.2) (mem_smoothPeriodicSubmodule_iff.1 ψ.2)
     fun ξ ↦ congrArg (ToroidalSobolev.coeff · ξ) h) z
+
 /-- Canonical real-linear injection `SmoothZeroMeanFun n →ₗ[ℝ] ToroidalZeroMean n s`. -/
 def ofSmoothZeroMean (n : ℕ) (s : ℝ) : SmoothZeroMeanFun n →ₗ[ℝ] ToroidalZeroMean n s where
   toFun φ := ⟨ofSmooth n s φ.1,
     mem_toroidalZeroMeanSubmodule.2 (mem_smoothZeroMeanSubmodule_iff_mFourierCoeff_zero.1 φ.2)⟩
   map_add' φ ψ := Subtype.ext (map_add (ofSmooth n s) φ.1 ψ.1)
   map_smul' r φ := Subtype.ext (map_smul (ofSmooth n s) r φ.1)
+
 theorem ofSmoothZeroMean_def (φ : SmoothZeroMeanFun n) :
     (ofSmoothZeroMean n s φ : ToroidalSobolev n s) = ofSmooth n s φ.1 := by rfl
+
 @[simp, grind =] theorem ofSmoothZeroMean_coe (φ : SmoothZeroMeanFun n) :
     (ofSmoothZeroMean n s φ : ToroidalSobolev n s) = ofSmooth n s φ.1 := by rfl
+
 /-- `ofSmoothZeroMean n s` is injective. -/
 theorem ofSmoothZeroMean_injective (n : ℕ) (s : ℝ) : Function.Injective (ofSmoothZeroMean n s) :=
   fun _ _ h ↦ Subtype.ext (ofSmooth_injective n s (congrArg Subtype.val h))
+
 private theorem toL2_ae_eq_of_continuous (u : ToroidalSobolev n 0)
     (c : C(UnitAddTorus (Fin n), ℝ)) (hc : ∀ ξ, mFourierCoeff (fun z ↦ (c z : ℂ)) ξ = u.coeff ξ) :
     (toL2 n u : UnitAddTorus (Fin n) → ℝ) =ᵐ[volume] c := by
@@ -177,14 +199,17 @@ private theorem toL2_ae_eq_of_continuous (u : ToroidalSobolev n 0)
       TauCeti.UnitAddTorus.mFourierCoeff_eq_integral_volume]
     exact integral_congr_ae (hg.mono fun _ hz ↦ by simp [hz])
   exact (show toL2 n u = g by rw [← hsymm, LinearIsometryEquiv.apply_symm_apply]) ▸ hg
+
 /-- Under Plancherel `toL2`, `ofSmooth n 0 φ` agrees almost everywhere with `φ`. -/
 theorem toL2_ofSmooth_zero (φ : SmoothPeriodicFun n) :
     (toL2 n (ofSmooth n 0 φ) : UnitAddTorus (Fin n) → ℝ) =ᵐ[volume] φ :=
   toL2_ae_eq_of_continuous (ofSmooth n 0 φ) ⟨φ, φ.continuous⟩ fun _ ↦ rfl
+
 /-- Finite integer wavevector ball `{ξ : Fin n → ℤ | waveNormSq ξ ≤ (m : ℝ) ^ 2}`. -/
 def freqBallFinset (n m : ℕ) : Finset (Fin n → ℤ) :=
   (Fintype.piFinset fun _ : Fin n ↦ Finset.Icc (-(m : ℤ)) (m : ℤ)).filter
     fun ξ ↦ ∑ j : Fin n, ξ j ^ 2 ≤ (m : ℤ) ^ 2
+
 @[simp, grind =] theorem mem_freqBallFinset {m : ℕ} {ξ : Fin n → ℤ} :
     ξ ∈ freqBallFinset n m ↔ waveNormSq ξ ≤ (m : ℝ) ^ 2 := by
   have hcast : (∑ j : Fin n, ξ j ^ 2 ≤ (m : ℤ) ^ 2) ↔ waveNormSq ξ ≤ (m : ℝ) ^ 2 := by
@@ -195,6 +220,7 @@ def freqBallFinset (n m : ℕ) : Finset (Fin n → ℤ) :=
     simpa [abs_of_nonneg (Nat.cast_nonneg m : (0 : ℝ) ≤ m)] using sq_le_sq.1 <|
       (Finset.single_le_sum (fun i _ ↦ sq_nonneg (ξ i : ℝ)) (Finset.mem_univ j)).trans h
   exact ⟨by exact_mod_cast (abs_le.1 habs).1, by exact_mod_cast (abs_le.1 habs).2⟩
+
 private theorem ofReal_re_sum_freqBallFinset {m : ℕ} (u : ToroidalSobolev n s)
     (z : UnitAddTorus (Fin n)) :
     (((∑ ξ ∈ freqBallFinset n m, u.coeff ξ • mFourier ξ z).re : ℝ) : ℂ) =
@@ -204,6 +230,7 @@ private theorem ofReal_re_sum_freqBallFinset {m : ℕ} (u : ToroidalSobolev n s)
     Finset.sum_equiv (Equiv.neg _) (fun _ ↦ by simp [mem_freqBallFinset, waveNormSq_neg])
       fun ξ _ ↦ by simp [smul_eq_mul, u.hermitian ξ, mFourier_neg]
   exact Complex.ext rfl (Complex.conj_eq_iff_im.1 hconj).symm
+
 /-- Finite trigonometric polynomial realization of the spectral ball truncation of `u`. -/
 def evalSmoothTrunc (n : ℕ) (s : ℝ) (m : ℕ) (u : ToroidalSobolev n s) : SmoothPeriodicFun n :=
   ⟨fun z ↦ (∑ ξ ∈ freqBallFinset n m, u.coeff ξ • mFourier ξ z).re, by
@@ -212,12 +239,15 @@ def evalSmoothTrunc (n : ℕ) (s : ℝ) (m : ℕ) (u : ToroidalSobolev n s) : Sm
       (t := freqBallFinset n m) (fun ξ _ ↦ Submodule.smul_mem _ (u.coeff ξ)
         (TauCeti.UnitAddTorus.mFourier_mem_smoothFunctions ξ)) using 1
     ext z; rw [ofReal_re_sum_freqBallFinset]; simp⟩
+
 theorem evalSmoothTrunc_def (m : ℕ) (u : ToroidalSobolev n s) :
     (evalSmoothTrunc n s m u : UnitAddTorus (Fin n) → ℝ) =
       fun z ↦ (∑ ξ ∈ freqBallFinset n m, u.coeff ξ • mFourier ξ z).re := by rfl
+
 @[simp, grind =] theorem evalSmoothTrunc_apply (m : ℕ) (u : ToroidalSobolev n s)
     (z : UnitAddTorus (Fin n)) :
     evalSmoothTrunc n s m u z = (∑ ξ ∈ freqBallFinset n m, u.coeff ξ • mFourier ξ z).re := by rfl
+
 /-- Injecting `evalSmoothTrunc` into `ToroidalSobolev` recovers `freqTrunc`. -/
 @[simp] theorem ofSmooth_evalSmoothTrunc (m : ℕ) (u : ToroidalSobolev n s) :
     ofSmooth n s (evalSmoothTrunc n s m u) = freqTrunc n s m u := by
@@ -230,10 +260,12 @@ theorem evalSmoothTrunc_def (m : ℕ) (u : ToroidalSobolev n s) :
     ← TauCeti.UnitAddTorus.mFourierCoeffₗ_apply]
   simp [F, TauCeti.UnitAddTorus.mFourierCoeffₗ_apply, TauCeti.UnitAddTorus.coe_mFourierSmooth,
     TauCeti.UnitAddTorus.mFourierCoeff_mFourier, Pi.single_apply]
+
 /-- `Set.range (ofSmooth n s)` is norm-dense in `ToroidalSobolev n s`. -/
 theorem dense_range_ofSmooth (n : ℕ) (s : ℝ) : Dense (Set.range (ofSmooth n s)) := fun u ↦
   mem_closure_of_tendsto (tendsto_freqTrunc u) <| Eventually.of_forall fun m ↦
     ⟨evalSmoothTrunc n s m u, ofSmooth_evalSmoothTrunc m u⟩
+
 /-- `Set.range (ofSmoothZeroMean n s)` is norm-dense in `ToroidalZeroMean n s`. -/
 theorem dense_range_ofSmoothZeroMean (n : ℕ) (s : ℝ) :
     Dense (Set.range (ofSmoothZeroMean n s)) := fun u ↦ by
@@ -245,12 +277,14 @@ theorem dense_range_ofSmoothZeroMean (n : ℕ) (s : ℝ) :
     (tendsto_iff_norm_sub_tendsto_zero.2 ?_) (Eventually.of_forall fun _ ↦ ⟨_, rfl⟩)
   simpa only [← ToroidalZeroMean.norm_subtype, Submodule.coe_sub, ofSmoothZeroMean_coe,
     ofSmooth_evalSmoothTrunc] using tendsto_iff_norm_sub_tendsto_zero.1 (tendsto_freqTrunc u.1)
+
 private theorem norm_sq_le_waveNormSq (ξ : Fin n → ℤ) : ‖ξ‖ ^ 2 ≤ waveNormSq ξ := by
   refine (pow_le_pow_left₀ (norm_nonneg ξ) ((pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2
     fun j ↦ ?_) 2).trans_eq (Real.sq_sqrt (waveNormSq_nonneg ξ))
   rw [Int.norm_eq_abs, ← Real.sqrt_sq (abs_nonneg _), sq_abs, waveNormSq_def]
   exact Real.sqrt_le_sqrt
     (Finset.single_le_sum (fun i _ ↦ sq_nonneg (ξ i : ℝ)) (Finset.mem_univ j))
+
 /-- `(1 + waveNormSq ξ) ^ (-r / 2)` is summable over `Fin n → ℤ` whenever `(n : ℝ) < r`. -/
 theorem summable_besselWeight_neg {r : ℝ} (hr : (n : ℝ) < r) :
     Summable fun ξ : Fin n → ℤ ↦ (1 + waveNormSq ξ) ^ (-r / 2) := by
@@ -269,6 +303,7 @@ theorem summable_besselWeight_neg {r : ℝ} (hr : (n : ℝ) < r) :
     Real.rpow_neg (sq_nonneg ‖ξ‖)]
   exact inv_anti₀ (Real.rpow_pos_of_pos (sq_pos_of_pos hpos) _) (Real.rpow_le_rpow (sq_nonneg _)
     ((norm_sq_le_waveNormSq ξ).trans (le_add_of_nonneg_left zero_le_one)) hr0)
+
 /-- When `(m : ℝ) + (n : ℝ) / 2 < s`, `ξ ↦ ‖ξ‖ ^ m * ‖u.coeff ξ‖` is summable. -/
 theorem summable_pow_norm_coeff {m : ℕ} (hs : (m : ℝ) + (n : ℝ) / 2 < s)
     (u : ToroidalSobolev n s) : Summable fun ξ : Fin n → ℤ ↦ ‖ξ‖ ^ m * ‖u.coeff ξ‖ := by
@@ -288,9 +323,11 @@ theorem summable_pow_norm_coeff {m : ℕ} (hs : (m : ℝ) + (n : ℝ) / 2 < s)
   rw [show besselWeight (m : ℝ) ξ = besselWeight (m - s) ξ * besselWeight s ξ by
     rw [← besselWeight_add]; ring_nf, mul_assoc]
   simp [toℓ2_apply, abs_of_nonneg (besselWeight_nonneg _ _)]
+
 private theorem norm_mFourier_apply (ξ : Fin n → ℤ) (z : UnitAddTorus (Fin n)) :
     ‖mFourier ξ z‖ ≤ 1 :=
   (ContinuousMap.norm_coe_le_norm (mFourier ξ) z).trans_eq (mFourier_norm (n := ξ))
+
 private theorem ofReal_re_tsum_mFourier {c : (Fin n → ℤ) → ℂ}
     (hc : ∀ ξ, c (-ξ) = starRingEnd ℂ (c ξ)) (hsum : Summable fun ξ ↦ ‖c ξ‖)
     (z : UnitAddTorus (Fin n)) :
@@ -306,6 +343,7 @@ private theorem ofReal_re_tsum_mFourier {c : (Fin n → ℤ) → ℂ}
   exact ⟨by simpa only [S, smul_eq_mul, hre] using
       (Complex.ext rfl (Complex.conj_eq_iff_im.1 hconj).symm : (S.re : ℂ) = S),
     by simpa only [S, smul_eq_mul] using hre⟩
+
 /-- Continuous supercritical Fourier synthesis on `ToroidalSobolev n s` for `(n : ℝ) / 2 < s`. -/
 def evalSupercritical (hs : (n : ℝ) / 2 < s) (u : ToroidalSobolev n s) :
     C(UnitAddTorus (Fin n), ℝ) where
@@ -315,12 +353,15 @@ def evalSupercritical (hs : (n : ℝ) / 2 < s) (u : ToroidalSobolev n s) :
     (by simpa using summable_pow_norm_coeff (m := 0) (by simpa using hs) u) fun ξ z ↦ by
       rw [Real.norm_eq_abs]; refine (Complex.abs_re_le_norm _).trans ?_
       simpa using mul_le_mul_of_nonneg_left (norm_mFourier_apply ξ z) (norm_nonneg (u.coeff ξ))
+
 theorem evalSupercritical_def (hs : (n : ℝ) / 2 < s) (u : ToroidalSobolev n s) :
     (evalSupercritical hs u : UnitAddTorus (Fin n) → ℝ) =
       fun z ↦ ∑' ξ : Fin n → ℤ, (u.coeff ξ * mFourier ξ z).re := by rfl
+
 @[simp, grind =] theorem evalSupercritical_apply (hs : (n : ℝ) / 2 < s)
     (u : ToroidalSobolev n s) (z : UnitAddTorus (Fin n)) :
     evalSupercritical hs u z = ∑' ξ : Fin n → ℤ, (u.coeff ξ * mFourier ξ z).re := by rfl
+
 /-- For `(n : ℝ) / 2 < s`, `toL2 n (inclusion _ u)` agrees a.e. with `evalSupercritical hs u`. -/
 theorem toL2_inclusion_ae_eq_evalSupercritical (hs : (n : ℝ) / 2 < s) (u : ToroidalSobolev n s)
     (h0s : 0 ≤ s := (div_nonneg (Nat.cast_nonneg n) zero_le_two).trans hs.le) :
@@ -331,6 +372,7 @@ theorem toL2_inclusion_ae_eq_evalSupercritical (hs : (n : ℝ) / 2 < s) (u : Tor
   rw [show (fun z ↦ (evalSupercritical hs u z : ℂ)) = fun z ↦ ∑' η, u.coeff η • mFourier η z from
     funext fun z ↦ (ofReal_re_tsum_mFourier u.hermitian hsum z).1,
     TauCeti.UnitAddTorus.mFourierCoeff_tsum_smul_mFourier hsum ξ, inclusion_coeff]
+
 /-- When `(m : ℝ) + (n : ℝ) / 2 < s`, the lift of `evalSupercritical hs u` to `ℝⁿ` is `C^m`. -/
 theorem contDiff_evalSupercritical {m : ℕ} (hs : (n : ℝ) / 2 < s)
     (hms : (m : ℝ) + (n : ℝ) / 2 < s) (u : ToroidalSobolev n s) :
@@ -357,6 +399,7 @@ theorem contDiff_evalSupercritical {m : ℕ} (hs : (n : ℝ) / 2 < s)
       fun x ↦ (∑' ξ : Fin n → ℤ, u.coeff ξ • mFourier ξ (fun i ↦ (x i : UnitAddCircle))).re :=
     funext fun x ↦ (ofReal_re_tsum_mFourier u.hermitian hsum (fun i ↦ (x i : UnitAddCircle))).2
   exact heq ▸ Complex.reCLM.contDiff.comp hℂ
+
 /-- Exact `⋂_{s : ℝ} H^s_#(𝕋ⁿ) = C^∞_#(𝕋ⁿ)` characterization for Hermitian Fourier sequences. -/
 theorem forall_exists_toroidalSobolev_iff_exists_smoothPeriodicFun
     {c : (Fin n → ℤ) → ℂ} (hc : ∀ ξ, c (-ξ) = starRingEnd ℂ (c ξ)) :
@@ -376,6 +419,7 @@ theorem forall_exists_toroidalSobolev_iff_exists_smoothPeriodicFun
   rw [show (fun z : UnitAddTorus (Fin n) ↦ (((∑' η, c η • mFourier η z).re : ℝ) : ℂ)) =
     fun z ↦ ∑' η, c η • mFourier η z from funext hre,
     TauCeti.UnitAddTorus.mFourierCoeff_tsum_smul_mFourier hsum0 ξ]
+
 /-- Zero-mean `⋂_{s : ℝ} Ḣ^s_#(𝕋ⁿ)` characterization via `SmoothZeroMeanFun n`. -/
 theorem forall_exists_toroidalZeroMean_iff_exists_smoothZeroMeanFun
     {c : (Fin n → ℤ) → ℂ} (hc : ∀ ξ, c (-ξ) = starRingEnd ℂ (c ξ)) :
@@ -403,13 +447,16 @@ end SmoothAndSupercritical
 section Distributions
 variable {n : ℕ} {s : ℝ}
 instance : CoeFun (ToroidalDistribution n) fun _ ↦ SmoothPeriodicFun n → ℝ := ⟨(·.toLinearMap)⟩
+
 private theorem dist_ext {T₁ T₂ : ToroidalDistribution n} (h : ∀ φ, T₁ φ = T₂ φ) : T₁ = T₂ :=
   ToroidalDistribution.ext (LinearMap.ext h)
+
 instance : SMul ℝ (ToroidalDistribution n) := ⟨fun r T ↦ ⟨r • T.toLinearMap, by
   obtain ⟨C, N, hC, hT⟩ := T.isBounded
   exact ⟨|r| * C, N, mul_nonneg (abs_nonneg r) hC, fun φ M hM ↦ by
     simpa [LinearMap.smul_apply, smul_eq_mul, abs_mul, mul_assoc] using
       mul_le_mul_of_nonneg_left (hT φ M hM) (abs_nonneg r)⟩⟩⟩
+
 instance : AddCommGroup (ToroidalDistribution n) :=
   let zeroD : Zero (ToroidalDistribution n) := ⟨⟨0, 0, 0, le_rfl, fun _ _ _ ↦ by simp⟩⟩
   let negD : Neg (ToroidalDistribution n) := ⟨fun T ↦ ⟨-T.toLinearMap, by
@@ -427,17 +474,22 @@ instance : AddCommGroup (ToroidalDistribution n) :=
     (fun _ ↦ rfl) (fun _ _ ↦ (sub_eq_add_neg _ _).symm)
     (fun T k ↦ Nat.cast_smul_eq_nsmul ℝ k T.toLinearMap)
     (fun T k ↦ Int.cast_smul_eq_zsmul ℝ k T.toLinearMap)
+
 instance : Module ℝ (ToroidalDistribution n) :=
   Function.Injective.module ℝ
     { toFun := ToroidalDistribution.toLinearMap, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     (fun _ _ ↦ ToroidalDistribution.ext) (fun _ _ ↦ rfl)
 namespace ToroidalDistribution
 @[simp, grind =] theorem zero_apply (φ) : (0 : ToroidalDistribution n) φ = 0 := by rfl
+
 @[simp, grind =] theorem neg_apply (T : ToroidalDistribution n) (φ) : (-T) φ = -T φ := by rfl
+
 @[simp, grind =] theorem add_apply (T₁ T₂ : ToroidalDistribution n) (φ) :
     (T₁ + T₂) φ = T₁ φ + T₂ φ := by rfl
+
 @[simp, grind =] theorem sub_apply (T₁ T₂ : ToroidalDistribution n) (φ) :
     (T₁ - T₂) φ = T₁ φ - T₂ φ := by simp [sub_eq_add_neg]
+
 @[simp, grind =] theorem smul_apply (r : ℝ) (T : ToroidalDistribution n) (φ) :
     (r • T) φ = r * T φ := by rfl
 end ToroidalDistribution
@@ -446,48 +498,64 @@ end ToroidalDistribution
 def smoothCos (n : ℕ) (ξ : Fin n → ℤ) : SmoothPeriodicFun n := ⟨fun z ↦ (mFourier ξ z).re,
   Complex.reCLM.contDiff.comp (TauCeti.UnitAddTorus.mem_smoothFunctions.1
     (TauCeti.UnitAddTorus.mFourier_mem_smoothFunctions ξ))⟩
+
 theorem smoothCos_def (ξ : Fin n → ℤ) : ⇑(smoothCos n ξ) = fun z ↦ (mFourier ξ z).re := by rfl
+
 @[simp, grind =] theorem smoothCos_apply (ξ : Fin n → ℤ) (z : UnitAddTorus (Fin n)) :
     smoothCos n ξ z = (mFourier ξ z).re := by rfl
+
 @[simp] theorem smoothCos_neg (ξ : Fin n → ℤ) : smoothCos n (-ξ) = smoothCos n ξ := by
   ext z; simp [mFourier_neg]
+
 /-- Smooth periodic sine mode `z ↦ (mFourier ξ z).im`. -/
 def smoothSin (n : ℕ) (ξ : Fin n → ℤ) : SmoothPeriodicFun n := ⟨fun z ↦ (mFourier ξ z).im,
   Complex.imCLM.contDiff.comp (TauCeti.UnitAddTorus.mem_smoothFunctions.1
     (TauCeti.UnitAddTorus.mFourier_mem_smoothFunctions ξ))⟩
+
 theorem smoothSin_def (ξ : Fin n → ℤ) : ⇑(smoothSin n ξ) = fun z ↦ (mFourier ξ z).im := by rfl
+
 @[simp, grind =] theorem smoothSin_apply (ξ : Fin n → ℤ) (z : UnitAddTorus (Fin n)) :
     smoothSin n ξ z = (mFourier ξ z).im := by rfl
+
 @[simp] theorem smoothSin_neg (ξ : Fin n → ℤ) : smoothSin n (-ξ) = -smoothSin n ξ := by
   ext z; simp [mFourier_neg]
+
 @[simp] private theorem ofSmooth_smoothCos (ξ : Fin n → ℤ) :
     ofSmooth n s (smoothCos n ξ) = singleCos n s ξ := by
   have h0 := (toL2 n).injective <| Lp.ext_iff.2 <|
     (toL2_ofSmooth_zero (smoothCos n ξ)).trans (toL2_singleCos n ξ).symm
   ext η; simpa [ofSmooth_coeff, singleCos_coeff] using congrArg (ToroidalSobolev.coeff · η) h0
+
 @[simp] private theorem ofSmooth_smoothSin (ξ : Fin n → ℤ) :
     ofSmooth n s (smoothSin n ξ) = singleSin n s ξ := by
   have h0 := (toL2 n).injective <| Lp.ext_iff.2 <|
     (toL2_ofSmooth_zero (smoothSin n ξ)).trans (toL2_singleSin n ξ).symm
   ext η; simpa [ofSmooth_coeff, singleSin_coeff] using congrArg (ToroidalSobolev.coeff · η) h0
+
 /-- The `ξ`-th distributional Fourier coefficient `T(cos(2π ξ·x)) - i T(sin(2π ξ·x))`. -/
 def distCoeff (T : ToroidalDistribution n) (ξ : Fin n → ℤ) : ℂ :=
   (T (smoothCos n ξ) : ℂ) - Complex.I * (T (smoothSin n ξ) : ℂ)
+
 theorem distCoeff_def (T : ToroidalDistribution n) (ξ : Fin n → ℤ) :
     distCoeff T ξ = (T (smoothCos n ξ) : ℂ) - Complex.I * (T (smoothSin n ξ) : ℂ) := by rfl
+
 /-- Hermitian symmetry of distributional Fourier coefficients of a real distribution. -/
 theorem distCoeff_neg (T : ToroidalDistribution n) (ξ : Fin n → ℤ) :
     distCoeff T (-ξ) = starRingEnd ℂ (distCoeff T ξ) := by
   rw [distCoeff_def, distCoeff_def, smoothCos_neg, smoothSin_neg, T.toLinearMap.map_neg]
   apply Complex.ext <;> simp
+
 /-- Real-linear map sending a distribution `T` to its `ξ`-th Fourier coefficient. -/
 def distCoeffₗ (n : ℕ) (ξ : Fin n → ℤ) : ToroidalDistribution n →ₗ[ℝ] ℂ where
   toFun T := distCoeff T ξ
   map_add' _ _ := by simp [distCoeff_def, Complex.ofReal_add]; ring
   map_smul' _ _ := by simp [distCoeff_def, Complex.real_smul, Complex.ofReal_mul]; ring
+
 theorem distCoeffₗ_def (ξ : Fin n → ℤ) : ⇑(distCoeffₗ n ξ) = (distCoeff · ξ) := by rfl
+
 @[simp, grind =] theorem distCoeffₗ_apply (ξ : Fin n → ℤ) (T : ToroidalDistribution n) :
     distCoeffₗ n ξ T = distCoeff T ξ := by rfl
+
 private theorem derivBound_ofReal_re {N : ℕ} {M : ℝ} {g : UnitAddTorus (Fin n) → ℂ}
     (hg : ContDiff ℝ N fun x : Fin n → ℝ ↦ g fun i ↦ (x i : UnitAddCircle))
     (hM : TauCeti.UnitAddTorus.DerivBound N M g) :
@@ -500,6 +568,7 @@ private theorem derivBound_ofReal_re {N : ℕ} {M : ℝ} {g : UnitAddTorus (Fin 
   rw [P.iteratedFDeriv_comp_left ((hg.of_le (mod_cast hj) : ContDiff ℝ j _).contDiffAt) le_rfl]
   exact (P.norm_compContinuousMultilinearMap_le _).trans ((mul_le_mul hP
     (hM.norm_iteratedFDeriv_le hj x) (norm_nonneg _) zero_le_one).trans_eq (one_mul M))
+
 /-- **Fourier uniqueness of distributions**: equal Fourier coefficients imply `T₁ = T₂`. -/
 theorem ToroidalDistribution.ext_distCoeff {T₁ T₂ : ToroidalDistribution n}
     (h : ∀ ξ, distCoeff T₁ ξ = distCoeff T₂ ξ) : T₁ = T₂ := by
@@ -536,6 +605,7 @@ private theorem ofReal_smoothPartDeriv_aux (φ : SmoothPeriodicFun n) (w : Fin n
     (hasDerivAt_lineDeriv (mem_smoothPeriodicSubmodule_iff.1 φ.2) w (z := z))
   simp only [Function.comp_def, Complex.imCLM_apply, Complex.ofReal_im] at him
   exact Complex.ext rfl (him.unique (hasDerivAt_const 0 (0 : ℝ))).symm
+
 /-- Smooth coordinate partial derivative along `Pi.single j 1`. -/
 def smoothPartDeriv (n : ℕ) (j : Fin n) : SmoothPeriodicFun n →ₗ[ℝ] SmoothPeriodicFun n where
   toFun φ := ⟨fun z ↦ (lineDeriv (fun y ↦ (φ y : ℂ)) (Pi.single j 1) z).re,
@@ -554,12 +624,15 @@ def smoothPartDeriv (n : ℕ) (j : Fin n) : SmoothPeriodicFun n →ₗ[ℝ] Smoo
     exact (congrArg Complex.re (hsm.unique (by
       convert hφ.const_mul (r : ℂ) using 1; ext; simp [SetLike.val_smul]))).trans
       (by simp [e, Complex.mul_re])
+
 theorem smoothPartDeriv_def (j : Fin n) (φ : SmoothPeriodicFun n) :
     ⇑(smoothPartDeriv n j φ) = fun z ↦ (lineDeriv (fun y ↦ (φ y : ℂ)) (Pi.single j 1) z).re := by
   rfl
+
 @[simp, grind =] theorem smoothPartDeriv_apply (j : Fin n) (φ : SmoothPeriodicFun n)
     (z : UnitAddTorus (Fin n)) :
     smoothPartDeriv n j φ z = (lineDeriv (fun y ↦ (φ y : ℂ)) (Pi.single j 1) z).re := by rfl
+
 private theorem ofSmooth_smoothPartDeriv_coeff (j : Fin n) (φ : SmoothPeriodicFun n)
     (ξ : Fin n → ℤ) : (ofSmooth n 0 (smoothPartDeriv n j φ)).coeff ξ =
       (2 * Real.pi * Complex.I * (ξ j : ℂ)) * (ofSmooth n 0 φ).coeff ξ := by
@@ -570,6 +643,7 @@ private theorem ofSmooth_smoothPartDeriv_coeff (j : Fin n) (φ : SmoothPeriodicF
     mFourierCoeff_lineDeriv (mem_smoothPeriodicSubmodule_iff.1 φ.2)]
   congr 2; rw [Finset.sum_eq_single j (fun i _ hij ↦ by simp [e, hij])
     (fun hj ↦ (hj (Finset.mem_univ j)).elim)]; simp [e]
+
 private theorem derivBound_smoothPartDeriv (j : Fin n) (φ : SmoothPeriodicFun n) {N : ℕ} {M : ℝ}
     (hM : TauCeti.UnitAddTorus.DerivBound (N + 1) M (fun z ↦ (φ z : ℂ))) :
     TauCeti.UnitAddTorus.DerivBound N M (fun z ↦ (smoothPartDeriv n j φ z : ℂ)) := by
@@ -585,6 +659,7 @@ private theorem derivBound_smoothPartDeriv (j : Fin n) (φ : SmoothPeriodicFun n
   exact (hF.norm_iteratedFDeriv_fderiv_apply_le (by simp) e x).trans
     ((mul_le_mul (hM.norm_iteratedFDeriv_le (Nat.succ_le_succ hk) x) hv (norm_nonneg _)
       hM.nonneg).trans_eq (mul_one M))
+
 /-- Distributional coordinate partial derivative `(∂_{x_j} T)(φ) = -T(∂_{x_j} φ)`. -/
 def distPartDeriv (n : ℕ) (j : Fin n) : ToroidalDistribution n →ₗ[ℝ] ToroidalDistribution n where
   toFun T :=
@@ -593,10 +668,13 @@ def distPartDeriv (n : ℕ) (j : Fin n) : ToroidalDistribution n →ₗ[ℝ] Tor
         simpa using hT (smoothPartDeriv n j φ) M (derivBound_smoothPartDeriv j φ hM)⟩ }
   map_add' _ _ := dist_ext fun _ ↦ neg_add _ _
   map_smul' _ _ := dist_ext fun _ ↦ (mul_neg _ _).symm
+
 theorem distPartDeriv_def (j : Fin n) (T : ToroidalDistribution n) :
     ⇑(distPartDeriv n j T) = fun φ ↦ -T (smoothPartDeriv n j φ) := by rfl
+
 @[simp, grind =] theorem distPartDeriv_apply (j : Fin n) (T : ToroidalDistribution n)
     (φ : SmoothPeriodicFun n) : distPartDeriv n j T φ = -T (smoothPartDeriv n j φ) := by rfl
+
 /-- Distributional differentiation multiplies the `ξ`-th Fourier coefficient by `2πi ξ_j`. -/
 @[simp, grind =] theorem distCoeff_distPartDeriv (j : Fin n) (T : ToroidalDistribution n)
     (ξ : Fin n → ℤ) :
@@ -636,11 +714,14 @@ def sobolevToDist (n : ℕ) (s : ℝ) : ToroidalSobolev n s →ₗ[ℝ] Toroidal
     change (dualPairingCLM n s _) _ = (dualPairingCLM n s _) _ + (dualPairingCLM n s _) _; simp
   map_smul' _ _ := dist_ext fun _ ↦ by
     change (dualPairingCLM n s _) _ = _ * (dualPairingCLM n s _) _; simp
+
 theorem sobolevToDist_def (u : ToroidalSobolev n s) :
     ⇑(sobolevToDist n s u) = fun φ ↦ dualPairing u (ofSmooth n (-s) φ) :=
   funext fun φ ↦ by change ((dualPairingCLM n s u).toLinearMap.comp (ofSmooth n (-s))) φ = _; simp
+
 @[simp, grind =] theorem sobolevToDist_apply (u : ToroidalSobolev n s) (φ : SmoothPeriodicFun n) :
     sobolevToDist n s u φ = dualPairing u (ofSmooth n (-s) φ) := congrFun (sobolevToDist_def u) φ
+
 /-- The distributional Fourier coefficients of `sobolevToDist n s u` equal `u.coeff`. -/
 @[simp, grind =] theorem distCoeff_sobolevToDist (u : ToroidalSobolev n s) (ξ : Fin n → ℤ) :
     distCoeff (sobolevToDist n s u) ξ = u.coeff ξ := by
@@ -654,6 +735,7 @@ theorem sobolevToDist_def (u : ToroidalSobolev n s) :
     rw [singleCos_coeff, singleSin_coeff]; ring_nf; simp only [Complex.I_sq, neg_inj]; ring_nf
     split_ifs with h <;> simp [h]
   simp only [hterm, tsum_ite_eq]
+
 /-- `sobolevToDist n s` is injective. -/
 theorem sobolevToDist_injective (n : ℕ) (s : ℝ) : Function.Injective (sobolevToDist n s) :=
   fun u v h ↦ ToroidalSobolev.ext <| funext fun ξ ↦ by
@@ -664,6 +746,7 @@ private theorem norm_smooth_le_of_derivBound {φ : SmoothPeriodicFun n} {M : ℝ
     ‖φ z‖ ≤ M := by
   obtain ⟨x, rfl⟩ := TauCeti.UnitAddTorus.surjective_coe z
   simpa [norm_iteratedFDeriv_zero, Complex.norm_real] using hM.norm_iteratedFDeriv_le le_rfl x
+
 private theorem integrable_lp_mul_smooth {q : ℝ≥0∞} [Fact (1 ≤ q)]
     (f : Lp ℝ q (volume : Measure (UnitAddTorus (Fin n)))) (φ : SmoothPeriodicFun n) :
     Integrable (fun z ↦ f z * φ z) volume := by
@@ -673,6 +756,7 @@ private theorem integrable_lp_mul_smooth {q : ℝ≥0∞} [Fact (1 ≤ q)]
   exact (hf.bdd_mul φ.continuous.aestronglyMeasurable
     (Eventually.of_forall (norm_smooth_le_of_derivBound hM))).congr
     (Eventually.of_forall fun _ ↦ mul_comm _ _)
+
 private theorem norm_integral_lp_mul_smooth_le {q : ℝ≥0∞} [Fact (1 ≤ q)]
     (f : Lp ℝ q (volume : Measure (UnitAddTorus (Fin n)))) (φ : SmoothPeriodicFun n) {M : ℝ}
     (hM : TauCeti.UnitAddTorus.DerivBound 0 M (fun z ↦ (φ z : ℂ))) :
@@ -682,6 +766,7 @@ private theorem norm_integral_lp_mul_smooth_le {q : ℝ≥0∞} [Fact (1 ≤ q)]
     ((integral_mono (integrable_lp_mul_smooth f φ).norm (hf.norm.mul_const M) fun z ↦ by
       simpa [norm_mul] using mul_le_mul_of_nonneg_left (norm_smooth_le_of_derivBound hM z)
         (norm_nonneg (f z))).trans_eq (integral_mul_const M _))
+
 /-- Canonical real-linear embedding `Lp ℝ q volume →ₗ[ℝ] ToroidalDistribution n` (`1 ≤ q`). -/
 def lpToDist (n : ℕ) (q : ℝ≥0∞) [Fact (1 ≤ q)] :
     Lp ℝ q (volume : Measure (UnitAddTorus (Fin n))) →ₗ[ℝ] ToroidalDistribution n where
@@ -706,12 +791,15 @@ def lpToDist (n : ℕ) (q : ℝ≥0∞) [Fact (1 ≤ q)] :
     change (∫ z, (r • f) z * φ z) = r * ∫ z, f z * φ z; rw [← integral_const_mul]
     exact integral_congr_ae ((Lp.coeFn_smul r f).mono fun z hz ↦ by
       dsimp only; rw [hz, Pi.smul_apply, smul_eq_mul, mul_assoc])
+
 theorem lpToDist_def {q : ℝ≥0∞} [Fact (1 ≤ q)]
     (f : Lp ℝ q (volume : Measure (UnitAddTorus (Fin n)))) :
     ⇑(lpToDist n q f) = fun φ ↦ ∫ z, f z * φ z := by rfl
+
 @[simp, grind =] theorem lpToDist_apply {q : ℝ≥0∞} [Fact (1 ≤ q)]
     (f : Lp ℝ q (volume : Measure (UnitAddTorus (Fin n)))) (φ : SmoothPeriodicFun n) :
     lpToDist n q f φ = ∫ z, f z * φ z := by rfl
+
 /-- Distributional Fourier coefficients of `lpToDist n q f` agree with `mFourierCoeff`. -/
 @[simp, grind =] theorem distCoeff_lpToDist {q : ℝ≥0∞} [Fact (1 ≤ q)]
     (f : Lp ℝ q (volume : Measure (UnitAddTorus (Fin n)))) (ξ : Fin n → ℤ) :
@@ -728,10 +816,12 @@ theorem lpToDist_def {q : ℝ≥0∞} [Fact (1 ≤ q)]
   refine congrArg (integral volume) (funext fun z ↦ ?_)
   simp only [Complex.ofRealCLM_apply, smoothCos_apply, smoothSin_apply, Complex.ofReal_mul,
     smul_eq_mul, mFourier_neg]; apply Complex.ext <;> (simp; ring)
+
 /-- Compatibility between `sobolevToDist n 0`, `lpToDist n 2`, and Plancherel `toL2 n`. -/
 theorem sobolevToDist_zero_eq_lpToDist_toL2 (u : ToroidalSobolev n 0) :
     sobolevToDist n 0 u = lpToDist n 2 (toL2 n u) :=
   ToroidalDistribution.ext_distCoeff fun ξ ↦ by simp
+
 /-- `lpToDist n q` is injective for every `1 ≤ q`. -/
 theorem lpToDist_injective (n : ℕ) (q : ℝ≥0∞) [Fact (1 ≤ q)] :
     Function.Injective (lpToDist n q) := by
@@ -787,12 +877,15 @@ instance (n : ℕ) (s : ℝ) : TopologicalSpace.SeparableSpace (ToroidalSobolev 
   have : TopologicalSpace.SeparableSpace (lp (fun _ : Fin n → ℤ ↦ ℂ) 2) :=
     lp.separableSpace (by norm_num)
   exact (toℓ2ₗᵢ (n := n) (s := s)).isometry.isEmbedding.separableSpace
+
 /-- `ToroidalZeroMean n s` is separable. -/
 theorem separableSpace_toroidalZeroMean (n : ℕ) (s : ℝ) :
     TopologicalSpace.SeparableSpace (ToroidalZeroMean n s) := inferInstance
+
 /-- `ToroidalVecZeroMean n s` is separable. -/
 theorem separableSpace_toroidalVecZeroMean (n : ℕ) (s : ℝ) :
     TopologicalSpace.SeparableSpace (ToroidalVecZeroMean n s) := inferInstance
+
 /-- Operator-norm tail bound for `inclusion hts` minus its finite-ball spectral truncation. -/
 theorem norm_inclusion_sub_comp_freqTrunc_le (hts : t ≤ s) (m : ℕ) :
     ‖inclusion (n := n) hts - (inclusion hts).comp (freqTrunc n s m)‖ ≤
@@ -814,6 +907,7 @@ theorem norm_inclusion_sub_comp_freqTrunc_le (hts : t ≤ s) (m : ℕ) :
       Real.rpow_neg (add_nonneg zero_le_one (waveNormSq_nonneg ξ)), Real.rpow_neg (by positivity)]
     exact inv_anti₀ (Real.rpow_pos_of_pos (by positivity) _)
       (Real.rpow_le_rpow (by positivity) (by linarith) (by linarith))
+
 private theorem hasFiniteRange_inclusion_comp_freqTrunc (hts : t ≤ s) (m : ℕ) :
     LinearMap.HasFiniteRange (((inclusion (n := n) hts).comp (freqTrunc n s m)).toLinearMap) := by
   classical
@@ -827,6 +921,7 @@ private theorem hasFiniteRange_inclusion_comp_freqTrunc (hts : t ≤ s) (m : ℕ
   by_cases hξ : ξ ∈ freqBallFinset n m; · exact congrFun hv ⟨ξ, hξ⟩
   obtain ⟨u₁, hu₁⟩ := v₁.2; obtain ⟨u₂, hu₂⟩ := v₂.2
   rw [← hu₁, ← hu₂]; simp [mem_freqBallFinset.not.1 hξ]
+
 /-- **Rellich–Kondrachov compactness on `ToroidalSobolev`**: `inclusion hts.le` is compact. -/
 theorem isCompactOperator_inclusion (hts : t < s) :
     IsCompactOperator (inclusion (n := n) hts.le) := by
@@ -841,6 +936,7 @@ theorem isCompactOperator_inclusion (hts : t < s) :
     ((tendsto_rpow_neg_atTop (show 0 < (s - t) / 2 by linarith)).comp
       (Filter.tendsto_atTop_add_const_left _ 1
         ((tendsto_pow_atTop (by norm_num : 2 ≠ 0)).comp tendsto_natCast_atTop_atTop)))
+
 /-- **Rellich–Kondrachov compactness on `ToroidalZeroMean`**: `zeroMeanInclusion` is compact. -/
 theorem isCompactOperator_zeroMeanInclusion (hts : t < s) :
     IsCompactOperator (zeroMeanInclusion (n := n) hts.le) := by
@@ -852,6 +948,7 @@ theorem isCompactOperator_zeroMeanInclusion (hts : t < s) :
     ext u : 1; apply Subtype.ext; simp [f, zeroMeanInclusion_coe]]
   exact ((isCompactOperator_inclusion hts).comp_clm _).codRestrict hmem
     (isClosed_toroidalZeroMeanSubmodule n t)
+
 private theorem isCompactOperator_piLp_comp {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     {T : E →L[ℝ] F} (hT : IsCompactOperator T)
@@ -869,21 +966,25 @@ private theorem isCompactOperator_piLp_comp {E F : Type*}
         (fun hi ↦ (hi (Finset.mem_univ i)).elim)]; simp [singleCLM]]
   exact Submodule.sum_mem (compactOperator (RingHom.id ℝ) _ _) fun j _ ↦
     (hT.comp_clm _).clm_comp (singleCLM j)
+
 /-- **Rellich–Kondrachov compactness on `ToroidalVec`**: `vecInclusion hts.le` is compact. -/
 theorem isCompactOperator_vecInclusion (hts : t < s) :
     IsCompactOperator (vecInclusion (n := n) hts.le) :=
   isCompactOperator_piLp_comp (isCompactOperator_inclusion hts) (vecInclusion hts.le)
     (vecInclusion_apply hts.le)
+
 /-- **Rellich–Kondrachov compactness on `ToroidalVecZeroMean`**. -/
 theorem isCompactOperator_vecZeroMeanInclusion (hts : t < s) :
     IsCompactOperator (vecZeroMeanInclusion (n := n) hts.le) :=
   isCompactOperator_piLp_comp (isCompactOperator_zeroMeanInclusion hts)
     (vecZeroMeanInclusion hts.le) (vecZeroMeanInclusion_apply hts.le)
+
 private theorem riesz_eval_eq_inner {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (ℓ : StrongDual ℝ H) (x : H) :
     ℓ x = ⟪x, (InnerProductSpace.toDual ℝ H).symm ℓ⟫_ℝ := by
   rw [real_inner_comm, ← InnerProductSpace.toDual_apply_apply (𝕜 := ℝ),
     LinearIsometryEquiv.apply_symm_apply]
+
 private theorem exists_hilbert_subseq_weak_and_compact_tendsto {H F : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
@@ -921,6 +1022,7 @@ private theorem exists_hilbert_subseq_weak_and_compact_tendsto {H F : Type*}
     rw [inner_sub_left, tendsto_nhds_unique (hz_tend.inner (𝕜 := ℝ) tendsto_const_nhds) h1,
       sub_self]
   exact ⟨w, φ, hφ₁.comp hψ, by simpa [w, dist_zero_right] using hy, hweak, hz_eq ▸ hz_tend⟩
+
 /-- **Sequential weak+strong compactness on `ToroidalSobolev`**: norm-bounded sequences have a
 subsequence converging weakly in `ToroidalSobolev n s` and strongly in `ToroidalSobolev n t`. -/
 theorem exists_subseq_weak_and_strong_tendsto (hts : t < s)
@@ -935,6 +1037,7 @@ theorem exists_subseq_weak_and_strong_tendsto (hts : t < s)
   refine ⟨w, φ, hφ, hwM, hweak, fun f ↦ ?_, hstrong⟩
   simpa only [dualPairing_eq_inner_rieszEquiv_symm, real_inner_comm] using
     hweak ((rieszEquiv n s).symm f)
+
 /-- **Sequential weak+strong compactness on `ToroidalVecZeroMean`**: norm-bounded sequences have a
 subsequence converging weakly (inner product + `vecDualPairing`) and strongly at order `t < s`. -/
 theorem exists_vecZeroMean_subseq_weak_and_strong_tendsto (hts : t < s)

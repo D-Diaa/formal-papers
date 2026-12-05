@@ -80,6 +80,7 @@ private def finEquivZMod (k : ℕ) [NeZero k] : Fin k ≃ ZMod k where
   invFun a := ⟨a.val, ZMod.val_lt a⟩
   left_inv t := Fin.ext (ZMod.val_natCast_of_lt t.isLt)
   right_inv a := ZMod.natCast_zmod_val a
+
 private lemma finEquivZMod_finRotate {k : ℕ} [NeZero k] (t : Fin k) :
     finEquivZMod k (finRotate k t) = finEquivZMod k t + 1 := by
   rw [finRotate_apply]
@@ -87,26 +88,33 @@ private lemma finEquivZMod_finRotate {k : ℕ} [NeZero k] (t : Fin k) :
   · exact Subsingleton.elim _ _
   · have : Fact (1 < k) := ⟨Nat.lt_of_le_of_ne (Nat.pos_of_ne_zero (NeZero.ne k)) hk1.symm⟩
     simp [finEquivZMod, Fin.val_add, ZMod.natCast_mod]
+
 private def walkWeight {ι : Type*} {k : ℕ} [NeZero k] (A : Matrix ι ι ℤ) (w : ZMod k → ι) : ℤ :=
   ∏ t : ZMod k, A (w t) (w (t + 1))
+
 private def shiftWalk {ι : Type*} {k : ℕ} (g : ZMod k) (w : ZMod k → ι) : ZMod k → ι :=
   fun t ↦ w (t + g)
+
 private lemma shiftWalk_zero {ι : Type*} {k : ℕ} (w : ZMod k → ι) : shiftWalk 0 w = w := by
   funext t; simp [shiftWalk]
+
 private lemma shiftWalk_add {ι : Type*} {k : ℕ} (g₁ g₂ : ZMod k) (w : ZMod k → ι) :
     shiftWalk (g₁ + g₂) w = shiftWalk g₁ (shiftWalk g₂ w) := by
   funext t; simp [shiftWalk, add_assoc, add_comm g₁ g₂]
+
 private lemma shiftWalk_nsmul_eq_self {ι : Type*} {k : ℕ} {g : ZMod k} {w : ZMod k → ι}
     (h : shiftWalk g w = w) (m : ℕ) : shiftWalk (m • g) w = w := by
   induction m with
   | zero => simp [shiftWalk_zero]
   | succ m ih => rw [succ_nsmul, shiftWalk_add, h, ih]
+
 private lemma walkWeight_shiftWalk {ι : Type*} {k : ℕ} [NeZero k] (A : Matrix ι ι ℤ)
     (g : ZMod k) (w : ZMod k → ι) : walkWeight A (shiftWalk g w) = walkWeight A w := by
   simp only [walkWeight, shiftWalk]
   refine (Finset.prod_congr rfl fun t _ ↦ ?_).trans
     (Equiv.prod_comp (Equiv.addRight g) fun t ↦ A (w t) (w (t + 1)))
   simp [add_right_comm]
+
 private lemma trace_pow_eq_sum_walkWeight {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℤ) {k : ℕ} [NeZero k] :
     (A ^ k).trace = ∑ w : ZMod k → ι, walkWeight A w := by
@@ -117,29 +125,38 @@ private lemma trace_pow_eq_sum_walkWeight {ι : Type*} [Fintype ι] [DecidableEq
   exact Finset.prod_congr rfl fun a _ ↦ by
     simp only [Equiv.arrowCongr_apply, Function.comp_apply, Equiv.symm_symm, Equiv.refl_apply,
       finEquivZMod_finRotate, Equiv.apply_symm_apply]
+
 private def IsPowPeriodic {ι : Type*} {k : ℕ} (p s : ℕ) (w : ZMod (p ^ k) → ι) : Prop :=
   shiftWalk ((p ^ s : ℕ) : ZMod (p ^ k)) w = w
+
 private lemma isPowPeriodic_self {ι : Type*} {k : ℕ} (p : ℕ) (w : ZMod (p ^ k) → ι) :
     IsPowPeriodic p k w := by simp [IsPowPeriodic, shiftWalk_zero]
+
 private lemma isPowPeriodic_mono {ι : Type*} {k : ℕ} {p s₁ s₂ : ℕ} (hs : s₁ ≤ s₂)
     {w : ZMod (p ^ k) → ι} (hw : IsPowPeriodic p s₁ w) : IsPowPeriodic p s₂ w := by
   unfold IsPowPeriodic at hw ⊢
   have hpow : ((p ^ s₂ : ℕ) : ZMod (p ^ k)) = (p ^ (s₂ - s₁)) • ((p ^ s₁ : ℕ) : ZMod (p ^ k)) := by
     rw [nsmul_eq_mul, ← Nat.cast_mul, ← pow_add, Nat.sub_add_cancel hs]
   rw [hpow]; exact shiftWalk_nsmul_eq_self hw (p ^ (s₂ - s₁))
+
 private lemma exists_isPowPeriodic {ι : Type*} {k : ℕ} (p : ℕ) (w : ZMod (p ^ k) → ι) :
     ∃ s, IsPowPeriodic p s w := ⟨k, isPowPeriodic_self p w⟩
+
 private noncomputable def minPeriodExp {ι : Type*} {k : ℕ} (p : ℕ) (w : ZMod (p ^ k) → ι) : ℕ := by
   classical exact Nat.find (exists_isPowPeriodic p w)
+
 private lemma minPeriodExp_le {ι : Type*} {k : ℕ} (p : ℕ) (w : ZMod (p ^ k) → ι) :
     minPeriodExp p w ≤ k := by
   classical exact Nat.find_min' (exists_isPowPeriodic p w) (isPowPeriodic_self p w)
+
 private lemma isPowPeriodic_minPeriodExp {ι : Type*} {k : ℕ} (p : ℕ) (w : ZMod (p ^ k) → ι) :
     IsPowPeriodic p (minPeriodExp p w) w := by
   classical exact Nat.find_spec (exists_isPowPeriodic p w)
+
 private lemma not_isPowPeriodic_of_lt_minPeriodExp {ι : Type*} {k : ℕ} (p : ℕ)
     (w : ZMod (p ^ k) → ι) {s : ℕ} (hs : s < minPeriodExp p w) : ¬ IsPowPeriodic p s w := by
   classical exact Nat.find_min (exists_isPowPeriodic p w) hs
+
 private lemma isPowPeriodic_shiftWalk_iff {ι : Type*} {k : ℕ} (p s : ℕ) (g : ZMod (p ^ k))
     (w : ZMod (p ^ k) → ι) : IsPowPeriodic p s (shiftWalk g w) ↔ IsPowPeriodic p s w := by
   simp only [IsPowPeriodic]

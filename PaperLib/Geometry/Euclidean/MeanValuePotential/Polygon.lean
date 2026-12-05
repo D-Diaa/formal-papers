@@ -37,9 +37,9 @@ harmonic R-equivalence, and the single-edge normal-ray boundary derivative analy
 * `PaperLib.MeanValuePotential.halfAngleTan_smul_add_unit`,
   `PaperLib.MeanValuePotential.halfAngleTan_smul_add_unit_symm`:
   the Lagrange--Grassmann unit-vector identity underlying Hormann--Floater equilibrium.
-* `PaperLib.Polygon.mvcTotalWeight_rotate`, `PaperLib.Polygon.sum_mvcCoord`,
-  `PaperLib.Polygon.mvc_vector_equilibrium`, `PaperLib.Polygon.mvc_linear_precision`:
-  cyclic invariance, partition of unity, vector equilibrium, and linear precision.
+* `PaperLib.Polygon.sum_mvcCoord`, `PaperLib.Polygon.mvc_vector_equilibrium`,
+  `PaperLib.Polygon.mvc_linear_precision`:
+  partition of unity, vector equilibrium, and linear precision.
 * `PaperLib.Polygon.mvcADF_eq_two_mul_raw`, `PaperLib.Polygon.mvcADF_pos`,
   `PaperLib.MeanValuePotential.tendsto_two_div_atTop`, `PaperLib.Polygon.mvcNestedADF_pos`,
   `PaperLib.Polygon.mvcNestedADF_eq_harmonic`:

@@ -199,12 +199,16 @@ theorem isIntegralQuasiGeodesicRay_def (q Q : ℝ) (g : ℕ → X) :
 variable {q Q : ℝ} {D : Set ℕ} {g : ℕ → X}
 
 theorem IsIntegralQuasiGeodesicOn.one_le (h : IsIntegralQuasiGeodesicOn q Q D g) : 1 ≤ q := h.1
+
 theorem IsIntegralQuasiGeodesicOn.pos (h : IsIntegralQuasiGeodesicOn q Q D g) : 0 < q :=
   zero_lt_one.trans_le h.1
+
 theorem IsIntegralQuasiGeodesicOn.nonneg (h : IsIntegralQuasiGeodesicOn q Q D g) : 0 ≤ Q := h.2.1
+
 theorem IsIntegralQuasiGeodesicOn.le_dist (h : IsIntegralQuasiGeodesicOn q Q D g) {i j : ℕ}
     (hi : i ∈ D) (hj : j ∈ D) : q⁻¹ * |(i : ℝ) - (j : ℝ)| - Q ≤ dist (g i) (g j) :=
   (h.2.2 i hi j hj).1
+
 theorem IsIntegralQuasiGeodesicOn.dist_le (h : IsIntegralQuasiGeodesicOn q Q D g) {i j : ℕ}
     (hi : i ∈ D) (hj : j ∈ D) : dist (g i) (g j) ≤ q * |(i : ℝ) - (j : ℝ)| + Q :=
   (h.2.2 i hi j hj).2
@@ -254,19 +258,26 @@ variable {n : ℕ}
 
 theorem IsIntegralQuasiGeodesicSeg.one_le_len (h : IsIntegralQuasiGeodesicSeg q Q n g) : 1 ≤ n :=
   h.1
+
 theorem IsIntegralQuasiGeodesicSeg.isIntegralQuasiGeodesicOn
     (h : IsIntegralQuasiGeodesicSeg q Q n g) : IsIntegralQuasiGeodesicOn q Q (Icc 1 n) g := h.2
+
 theorem IsIntegralQuasiGeodesicSeg.one_le (h : IsIntegralQuasiGeodesicSeg q Q n g) : 1 ≤ q :=
   h.2.one_le
+
 theorem IsIntegralQuasiGeodesicSeg.pos (h : IsIntegralQuasiGeodesicSeg q Q n g) : 0 < q := h.2.pos
+
 theorem IsIntegralQuasiGeodesicSeg.nonneg (h : IsIntegralQuasiGeodesicSeg q Q n g) : 0 ≤ Q :=
   h.2.nonneg
+
 theorem IsIntegralQuasiGeodesicSeg.le_dist (h : IsIntegralQuasiGeodesicSeg q Q n g) {i j : ℕ}
     (hi1 : 1 ≤ i) (hin : i ≤ n) (hj1 : 1 ≤ j) (hjn : j ≤ n) :
     q⁻¹ * |(i : ℝ) - (j : ℝ)| - Q ≤ dist (g i) (g j) := h.2.le_dist ⟨hi1, hin⟩ ⟨hj1, hjn⟩
+
 theorem IsIntegralQuasiGeodesicSeg.dist_le (h : IsIntegralQuasiGeodesicSeg q Q n g) {i j : ℕ}
     (hi1 : 1 ≤ i) (hin : i ≤ n) (hj1 : 1 ≤ j) (hjn : j ≤ n) :
     dist (g i) (g j) ≤ q * |(i : ℝ) - (j : ℝ)| + Q := h.2.dist_le ⟨hi1, hin⟩ ⟨hj1, hjn⟩
+
 theorem IsIntegralQuasiGeodesicSeg.dist_step_le (h : IsIntegralQuasiGeodesicSeg q Q n g) {i : ℕ}
     (hi1 : 1 ≤ i) (hin : i < n) : dist (g i) (g (i + 1)) ≤ q + Q :=
   h.2.dist_step_le ⟨hi1, hin.le⟩ ⟨by omega, hin⟩
@@ -325,16 +336,22 @@ theorem IsIntegralQuasiGeodesicSeg.comp_isQuasiIsometricEmbedding {Y : Type*}
 
 theorem IsIntegralQuasiGeodesicRay.isIntegralQuasiGeodesicOn
     (h : IsIntegralQuasiGeodesicRay q Q g) : IsIntegralQuasiGeodesicOn q Q (Ici 1) g := h
+
 theorem IsIntegralQuasiGeodesicRay.one_le (h : IsIntegralQuasiGeodesicRay q Q g) : 1 ≤ q := h.1
+
 theorem IsIntegralQuasiGeodesicRay.pos (h : IsIntegralQuasiGeodesicRay q Q g) : 0 < q :=
   h.isIntegralQuasiGeodesicOn.pos
+
 theorem IsIntegralQuasiGeodesicRay.nonneg (h : IsIntegralQuasiGeodesicRay q Q g) : 0 ≤ Q := h.2.1
+
 theorem IsIntegralQuasiGeodesicRay.le_dist (h : IsIntegralQuasiGeodesicRay q Q g) {i j : ℕ}
     (hi : 1 ≤ i) (hj : 1 ≤ j) : q⁻¹ * |(i : ℝ) - (j : ℝ)| - Q ≤ dist (g i) (g j) :=
   h.isIntegralQuasiGeodesicOn.le_dist hi hj
+
 theorem IsIntegralQuasiGeodesicRay.dist_le (h : IsIntegralQuasiGeodesicRay q Q g) {i j : ℕ}
     (hi : 1 ≤ i) (hj : 1 ≤ j) : dist (g i) (g j) ≤ q * |(i : ℝ) - (j : ℝ)| + Q :=
   h.isIntegralQuasiGeodesicOn.dist_le hi hj
+
 theorem IsIntegralQuasiGeodesicRay.dist_step_le (h : IsIntegralQuasiGeodesicRay q Q g) {i : ℕ}
     (hi : 1 ≤ i) : dist (g i) (g (i + 1)) ≤ q + Q :=
   h.isIntegralQuasiGeodesicOn.dist_step_le hi (by omega : 1 ≤ i + 1)
@@ -486,8 +503,10 @@ variable {q Q : ℝ} {X : Type*} [PseudoMetricSpace X]
 
 theorem IsIntegrallyQuasiGeodesicWith.one_le (h : IsIntegrallyQuasiGeodesicWith q Q X) : 1 ≤ q :=
   h.1
+
 theorem IsIntegrallyQuasiGeodesicWith.nonneg (h : IsIntegrallyQuasiGeodesicWith q Q X) : 0 ≤ Q :=
   h.2.1
+
 theorem IsIntegrallyQuasiGeodesicWith.exists_seg (h : IsIntegrallyQuasiGeodesicWith q Q X)
     (x y : X) :
     ∃ (n : ℕ) (g : ℕ → X), IsIntegralQuasiGeodesicSeg q Q n g ∧ g 1 = x ∧ g n = y := h.2.2 x y

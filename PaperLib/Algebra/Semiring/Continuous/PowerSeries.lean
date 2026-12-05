@@ -80,6 +80,7 @@ open PaperLib.ContinuousSemiring
 
 theorem natLe_iff_forall_coeff {σ K : Type*} [Semiring K] {f g : MvPowerSeries σ K} :
     natLe f g ↔ ∀ m : σ →₀ ℕ, natLe (coeff m f) (coeff m g) := natLe_pi_iff
+
 instance instNatOrderedSemiring {σ K : Type*} [Semiring K] [NatOrderedSemiring K] :
     NatOrderedSemiring (MvPowerSeries σ K) where
   natLe_antisymm hab hba := MvPowerSeries.ext fun m ↦
@@ -143,9 +144,11 @@ variable {σ K : Type*} [CommSemiring K] [OmegaContinuousSemiring K]
 @[simp, grind =] theorem coeff_omegaSup (m : σ →₀ ℕ) (f : ℕ → MvPowerSeries σ K) :
     coeff m (OmegaContinuousSemiring.omegaSup f) =
       OmegaContinuousSemiring.omegaSup (fun n ↦ coeff m (f n)) := rfl
+
 @[simp, grind =] theorem coeff_omegaSum (m : σ →₀ ℕ) (a : ℕ → MvPowerSeries σ K) :
     coeff m (omegaSum a) = omegaSum (fun n ↦ coeff m (a n)) := by
   rw [omegaSum_def, coeff_omegaSup, omegaSum_def]; congr 1; ext n; rw [map_sum]
+
 theorem eq_omegaCountSum_monomial [Countable σ] (f : MvPowerSeries σ K) :
     f = omegaCountSum (fun m : σ →₀ ℕ ↦ monomial m (coeff m f)) := by
   classical
@@ -157,6 +160,7 @@ theorem eq_omegaCountSum_monomial [Countable σ] (f : MvPowerSeries σ K) :
   rw [h1, omegaCountSum_eq_sum_of_support_subset (s := {m₀})]
   · simp
   · intro m hm; exact coeff_monomial_ne (Ne.symm (Finset.mem_singleton.not.mp hm)) (coeff m f)
+
 theorem C_isOmegaContinuousHom : IsOmegaContinuousHom (C (σ := σ) (R := K)) := fun c _ ↦ by
   refine MvPowerSeries.ext fun m ↦ ?_
   change coeff m (C (OmegaContinuousSemiring.omegaSup c)) =
@@ -174,6 +178,7 @@ theorem map_isOmegaContinuousHom {σ K L : Type*} [CommSemiring K] [OmegaContinu
       OmegaContinuousSemiring.omegaSup (fun n ↦ φ (coeff m (c n)))
     rw [coeff_omegaSup]
     exact hφ (fun n ↦ coeff m (c n)) (fun n ↦ natLe_iff_forall_coeff.mp (hc n) m)
+
 theorem exists_equiv_nat_finsupp (σ : Type*) [Countable σ] [Nonempty σ] :
     Nonempty (ℕ ≃ (σ →₀ ℕ)) := by
   obtain ⟨s₀⟩ := ‹Nonempty σ›
@@ -229,35 +234,43 @@ variable {σ K : Type*} [CommSemiring K] [OmegaContinuousSemiring K]
 
 theorem evalSeries_def [Finite σ] (φ : σ → K) (f : MvPowerSeries σ K) :
     evalSeries φ f = omegaCountSum (fun m : σ →₀ ℕ ↦ coeff m f * m.prod fun s k ↦ φ s ^ k) := rfl
+
 @[simp] theorem evalSeries_monomial [Finite σ] (φ : σ → K) (m : σ →₀ ℕ) (a : K) :
     evalSeries φ (monomial m a) = a * m.prod fun s k ↦ φ s ^ k := by
   classical
   rw [evalSeries_def, omegaCountSum_eq_sum_of_support_subset (s := {m})]
   · simp
   · intro k hk; rw [coeff_monomial_ne (Finset.mem_singleton.not.mp hk) a, zero_mul]
+
 @[simp] theorem evalSeries_C [Finite σ] (φ : σ → K) (a : K) : evalSeries φ (C a) = a := by
   rw [← monomial_zero_eq_C_apply, evalSeries_monomial, Finsupp.prod_zero_index, mul_one]
+
 @[simp] theorem evalSeries_X [Finite σ] (φ : σ → K) (s : σ) : evalSeries φ (X s) = φ s := by
   rw [X_def, evalSeries_monomial, one_mul,
     Finsupp.prod_single_index (h := fun s k ↦ φ s ^ k) (pow_zero _), pow_one]
+
 theorem evalSeries_isEmpty [IsEmpty σ] (φ : σ → K) (f : MvPowerSeries σ K) :
     evalSeries φ f = coeff 0 f := by
   rw [evalSeries_def, omegaCountSum_eq_sum_of_support_subset (s := {0})]
   · simp
   · intro m hm; exact absurd (Subsingleton.elim m 0) (Finset.mem_singleton.not.mp hm)
+
 theorem evalSeries_eq_omegaSum [Finite σ] (φ : σ → K) (f : MvPowerSeries σ K)
     (e : ℕ ≃ (σ →₀ ℕ)) :
     evalSeries φ f = omegaSum (fun n ↦ coeff (e n) f * (e n).prod fun s k ↦ φ s ^ k) :=
   omegaCountSum_eq_omegaSum_of_equiv e fun m ↦ coeff m f * m.prod fun s k ↦ φ s ^ k
+
 theorem evalSeries_eq_omegaSum_fintype [Fintype σ] (φ : σ → K)
     (f : MvPowerSeries σ K) (e : ℕ ≃ (σ →₀ ℕ)) :
     evalSeries φ f = omegaSum (fun n ↦ coeff (e n) f * ∏ s : σ, φ s ^ (e n) s) := by
   rw [evalSeries_eq_omegaSum φ f e]; congr 1; ext n; rw [Finsupp.prod_pow]
+
 theorem evalSeries_isOmegaContinuousHom [Finite σ] (φ : σ → K) :
     IsOmegaContinuousHom (evalSeries φ) := by
   intro c hc; simp only [evalSeries_def, Function.comp_def]; rw [← omegaCountSum_omegaSup]
   · congr 1; ext m; rw [coeff_omegaSup, omegaSup_mul (fun n ↦ natLe_iff_forall_coeff.mp (hc n) m)]
   · intro m n; exact (natLe_iff_forall_coeff.mp (hc n) m).mul (natLe_refl _)
+
 theorem evalSeries_eval_isOmegaContinuous [Finite σ] (f : MvPowerSeries σ K) :
     IsOmegaContinuous (fun φ : σ → K ↦ evalSeries φ f) := by
   have hprod : ∀ m : σ →₀ ℕ, IsOmegaContinuous (fun φ : σ → K ↦ m.prod fun s k ↦ φ s ^ k) := by
@@ -304,20 +317,26 @@ variable {X K : Type*} [CommSemiring K]
 
 noncomputable instance instCommSemiring : CommSemiring (DualIndeterminatePowerSeries X K) :=
   inferInstanceAs (CommSemiring (RingQuot _))
+
 noncomputable instance instInhabited : Inhabited (DualIndeterminatePowerSeries X K) := ⟨0⟩
+
 /-- Quotient projection `MvPowerSeries (X ⊕ X) K →+* DualIndeterminatePowerSeries X K`. -/
 @[expose] noncomputable def mk : MvPowerSeries (X ⊕ X) K →+* DualIndeterminatePowerSeries X K :=
   RingQuot.mkRingHom _
+
 theorem mk_def : (mk : MvPowerSeries (X ⊕ X) K →+* DualIndeterminatePowerSeries X K) =
     RingQuot.mkRingHom _ := rfl
+
 theorem mk_surjective : Function.Surjective (mk (X := X) (K := K)) :=
   RingQuot.mkRingHom_surjective _
+
 @[simp, grind =] theorem mk_X_inl_mul_X_inr (p : X) :
     (mk (MvPowerSeries.X (.inl p) : MvPowerSeries (X ⊕ X) K)) *
       mk (MvPowerSeries.X (.inr p)) = 0 := by
   rw [← map_mul, ← map_zero mk]
   exact RingQuot.mkRingHom_rel (r := fun f g : MvPowerSeries (X ⊕ X) K ↦
     ∃ p : X, f = MvPowerSeries.X (.inl p) * MvPowerSeries.X (.inr p) ∧ g = 0) ⟨p, rfl, rfl⟩
+
 @[ext 1100] theorem ext {A : Type*} [Semiring A]
     {φ ψ : DualIndeterminatePowerSeries X K →+* A} (h : φ.comp mk = ψ.comp mk) : φ = ψ :=
   RingQuot.ringQuot_ext φ ψ h
@@ -334,14 +353,17 @@ theorem mk_surjective : Function.Surjective (mk (X := X) (K := K)) :=
     ext f; change RingQuot.lift _ (mk f) = φ.1 f; exact RingQuot.lift_mkRingHom_apply φ.1 _ f
   right_inv ψ := by
     ext f; change RingQuot.lift _ (mk f) = ψ (mk f); exact RingQuot.lift_mkRingHom_apply _ _ f
+
 theorem lift_def {A : Type*} [Semiring A]
     (φ : { φ : MvPowerSeries (X ⊕ X) K →+* A //
       ∀ p : X, φ (MvPowerSeries.X (.inl p) * MvPowerSeries.X (.inr p)) = 0 }) :
     lift φ = RingQuot.lift ⟨φ.1, by rintro _ _ ⟨p, rfl, rfl⟩; rw [φ.2 p, map_zero]⟩ := rfl
+
 @[simp, grind =] theorem lift_mk {A : Type*} [Semiring A] (φ : MvPowerSeries (X ⊕ X) K →+* A)
     (hφ : ∀ p : X, φ (MvPowerSeries.X (.inl p) * MvPowerSeries.X (.inr p)) = 0)
     (f : MvPowerSeries (X ⊕ X) K) : lift ⟨φ, hφ⟩ (mk f) = φ f :=
   RingQuot.lift_mkRingHom_apply φ _ f
+
 theorem lift_unique {A : Type*} [Semiring A] (φ : MvPowerSeries (X ⊕ X) K →+* A)
     (hφ : ∀ p : X, φ (MvPowerSeries.X (.inl p) * MvPowerSeries.X (.inr p)) = 0)
     (ψ : DualIndeterminatePowerSeries X K →+* A) (hψ : ψ.comp mk = φ) :
@@ -355,15 +377,20 @@ variable {X : Type*}
 /-- Predicate asserting no dual variable pair `(.inl p, .inr p)` both occur in monomial `m`. -/
 @[expose] def IsDualComplementFree (m : (X ⊕ X) →₀ ℕ) : Prop :=
   ∀ p : X, m (.inl p) = 0 ∨ m (.inr p) = 0
+
 theorem isDualComplementFree_def (m : (X ⊕ X) →₀ ℕ) :
     IsDualComplementFree m = ∀ p : X, m (.inl p) = 0 ∨ m (.inr p) = 0 := rfl
+
 @[grind =] theorem isDualComplementFree_iff {m : (X ⊕ X) →₀ ℕ} :
     IsDualComplementFree m ↔ ∀ p : X, m (.inl p) = 0 ∨ m (.inr p) = 0 := Iff.rfl
+
 theorem isDualComplementFree_zero (X : Type*) : IsDualComplementFree (0 : (X ⊕ X) →₀ ℕ) :=
   fun _ ↦ Or.inl rfl
+
 theorem isDualComplementFree_single (s : X ⊕ X) (n : ℕ) :
     IsDualComplementFree (Finsupp.single s n) := fun _ ↦ by
   rcases s with q | q <;> [right; left] <;> exact Finsupp.single_eq_of_ne (by simp)
+
 theorem isDualComplementFree_mono {m₁ m₂ : (X ⊕ X) →₀ ℕ} (h : m₁ ≤ m₂)
     (hm₂ : IsDualComplementFree m₂) : IsDualComplementFree m₁ := fun p ↦ by
   rcases hm₂ p with hl | hr
@@ -377,14 +404,17 @@ variable {X K : Type*} [Semiring K]
 /-- Predicate asserting a power series is supported solely on complement-free monomials. -/
 @[expose] def IsComplementFreeSeries (f : MvPowerSeries (X ⊕ X) K) : Prop :=
   ∀ m : (X ⊕ X) →₀ ℕ, ¬ IsDualComplementFree m → MvPowerSeries.coeff m f = 0
+
 theorem isComplementFreeSeries_def (f : MvPowerSeries (X ⊕ X) K) : IsComplementFreeSeries f =
     ∀ m : (X ⊕ X) →₀ ℕ, ¬ IsDualComplementFree m → MvPowerSeries.coeff m f = 0 := rfl
+
 @[grind =] theorem isComplementFreeSeries_iff {f : MvPowerSeries (X ⊕ X) K} :
     IsComplementFreeSeries f ↔
       ∀ m : (X ⊕ X) →₀ ℕ, ¬ IsDualComplementFree m → MvPowerSeries.coeff m f = 0 := Iff.rfl
 end
 theorem isComplementFreeSeries_zero (X K : Type*) [Semiring K] :
     IsComplementFreeSeries (0 : MvPowerSeries (X ⊕ X) K) := fun _ _ ↦ rfl
+
 theorem isComplementFreeSeries_one (X K : Type*) [Semiring K] :
     IsComplementFreeSeries (1 : MvPowerSeries (X ⊕ X) K) := fun m hm ↦ by
   classical
@@ -395,11 +425,13 @@ variable {X K : Type*} [Semiring K]
 theorem isComplementFreeSeries_add {f g : MvPowerSeries (X ⊕ X) K} (hf : IsComplementFreeSeries f)
     (hg : IsComplementFreeSeries g) : IsComplementFreeSeries (f + g) := fun m hm ↦ by
   simp [hf m hm, hg m hm]
+
 theorem isComplementFreeSeries_C (a : K) :
     IsComplementFreeSeries (MvPowerSeries.C a : MvPowerSeries (X ⊕ X) K) := fun m hm ↦ by
   classical
   rw [MvPowerSeries.coeff_C]
   exact ite_eq_right_iff.mpr fun h ↦ absurd (h ▸ isDualComplementFree_zero X) hm
+
 theorem isComplementFreeSeries_X (s : X ⊕ X) :
     IsComplementFreeSeries (MvPowerSeries.X s : MvPowerSeries (X ⊕ X) K) := fun m hm ↦ by
   classical
@@ -409,14 +441,17 @@ theorem isComplementFreeSeries_X (s : X ⊕ X) :
 /-- Projection keeping only complement-free monomial coefficients of a dual power series. -/
 @[expose] noncomputable def cfPart (f : MvPowerSeries (X ⊕ X) K) : MvPowerSeries (X ⊕ X) K :=
   fun m ↦ by classical exact if IsDualComplementFree m then MvPowerSeries.coeff m f else 0
+
 theorem cfPart_def (f : MvPowerSeries (X ⊕ X) K) : cfPart f =
     fun m ↦ by classical exact if IsDualComplementFree m then MvPowerSeries.coeff m f else 0 := rfl
+
 @[simp, grind =] theorem coeff_cfPart (f : MvPowerSeries (X ⊕ X) K) (m : (X ⊕ X) →₀ ℕ)
     [Decidable (IsDualComplementFree m)] : MvPowerSeries.coeff m (cfPart f) =
     if IsDualComplementFree m then MvPowerSeries.coeff m f else 0 := by
   have h1 : MvPowerSeries.coeff m (cfPart f) = @ite _ (IsDualComplementFree m)
       (Classical.propDecidable _) (MvPowerSeries.coeff m f) 0 := rfl
   rw [h1]; split_ifs <;> rfl
+
 theorem isComplementFreeSeries_cfPart (f : MvPowerSeries (X ⊕ X) K) :
     IsComplementFreeSeries (cfPart f) := by
   classical
@@ -426,6 +461,7 @@ end
     cfPart (0 : MvPowerSeries (X ⊕ X) K) = 0 := by
   classical
   ext m; simp
+
 @[simp] theorem cfPart_one (X K : Type*) [Semiring K] :
     cfPart (1 : MvPowerSeries (X ⊕ X) K) = 1 := by
   classical
@@ -437,14 +473,17 @@ variable {X K : Type*} [Semiring K]
     cfPart (f + g) = cfPart f + cfPart g := by
   classical
   ext m; simp only [coeff_cfPart, map_add]; split_ifs <;> simp
+
 @[simp] theorem cfPart_cfPart (f : MvPowerSeries (X ⊕ X) K) : cfPart (cfPart f) = cfPart f := by
   classical
   ext m; simp only [coeff_cfPart]; split_ifs <;> rfl
+
 theorem cfPart_eq_self_iff {f : MvPowerSeries (X ⊕ X) K} :
     cfPart f = f ↔ IsComplementFreeSeries f := by
   classical
   refine ⟨fun h ↦ h ▸ isComplementFreeSeries_cfPart f, fun hf ↦ MvPowerSeries.ext fun m ↦ ?_⟩
   rw [coeff_cfPart]; split_ifs with hm; exacts [rfl, (hf m hm).symm]
+
 theorem cfPart_mul_cfPart (f g : MvPowerSeries (X ⊕ X) K) :
     cfPart (cfPart f * cfPart g) = cfPart (f * g) := by
   classical
@@ -453,6 +492,7 @@ theorem cfPart_mul_cfPart (f g : MvPowerSeries (X ⊕ X) K) :
     simp [isDualComplementFree_mono (hp ▸ le_self_add) hm,
       isDualComplementFree_mono (hp ▸ le_add_self) hm]
   · rfl
+
 @[simp] theorem cfPart_X_inl_mul_X_inr (p : X) :
     cfPart ((MvPowerSeries.X (.inl p) : MvPowerSeries (X ⊕ X) K) *
       MvPowerSeries.X (.inr p)) = 0 := by
@@ -470,6 +510,7 @@ structure ComplementFreeSeries (X K : Type*) [Semiring K] where
   val : MvPowerSeries (X ⊕ X) K
   /-- Certificate that all coefficients on non-complement-free monomials vanish. -/
   prop : IsComplementFreeSeries val
+
 @[ext] theorem ComplementFreeSeries.ext {X K : Type*} [Semiring K]
     {a b : ComplementFreeSeries X K} (h : a.val = b.val) :
     a = b := by cases a; cases b; cases h; rfl
@@ -484,6 +525,7 @@ theorem cfPart_omegaSup (f : ℕ → MvPowerSeries (X ⊕ X) K) :
   refine MvPowerSeries.ext fun m ↦ ?_
   rw [coeff_cfPart, MvPowerSeries.coeff_omegaSup, MvPowerSeries.coeff_omegaSup]
   simp_rw [coeff_cfPart]; split_ifs <;> simp
+
 theorem cfPart_omegaSum (a : ℕ → MvPowerSeries (X ⊕ X) K) :
     cfPart (omegaSum a) = omegaSum (fun n ↦ cfPart (a n)) := by
   rw [omegaSum_def, cfPart_omegaSup, omegaSum_def]; congr 1; apply funext; intro n
@@ -626,21 +668,27 @@ theorem mk_eq_mk_iff {f g : MvPowerSeries (X ⊕ X) K} : mk f = mk g ↔ cfPart 
 
 @[simp, grind =] theorem complementFreeEquiv_mk (f : MvPowerSeries (X ⊕ X) K) :
     (complementFreeEquiv (mk f)).1 = cfPart f := toComplementFree_mk f
+
 @[simp, grind =] theorem complementFreeEquiv_symm_apply
     (g : { f : MvPowerSeries (X ⊕ X) K // IsComplementFreeSeries f }) :
     complementFreeEquiv.symm g = mk g.1 := rfl
+
 @[simp] theorem mk_complementFreeEquiv (x : DualIndeterminatePowerSeries X K) :
     mk (complementFreeEquiv x).1 = x := complementFreeEquiv.left_inv x
+
 @[simp] theorem complementFreeEquiv_zero :
     (complementFreeEquiv (0 : DualIndeterminatePowerSeries X K)).1 = 0 := by
   rw [← map_zero mk, complementFreeEquiv_mk, cfPart_zero]
+
 @[simp] theorem complementFreeEquiv_one :
     (complementFreeEquiv (1 : DualIndeterminatePowerSeries X K)).1 = 1 := by
   rw [← map_one mk, complementFreeEquiv_mk, cfPart_one]
+
 @[simp] theorem complementFreeEquiv_add (x y : DualIndeterminatePowerSeries X K) :
     (complementFreeEquiv (x + y)).1 = (complementFreeEquiv x).1 + (complementFreeEquiv y).1 := by
   rcases mk_surjective x with ⟨f, rfl⟩; rcases mk_surjective y with ⟨g, rfl⟩
   rw [← map_add, complementFreeEquiv_mk, complementFreeEquiv_mk, complementFreeEquiv_mk, cfPart_add]
+
 @[simp] theorem complementFreeEquiv_mul (x y : DualIndeterminatePowerSeries X K) :
     (complementFreeEquiv (x * y)).1 =
       cfPart ((complementFreeEquiv x).1 * (complementFreeEquiv y).1) := by
@@ -651,6 +699,7 @@ theorem mk_eq_mk_iff {f g : MvPowerSeries (X ⊕ X) K} : mk f = mk g ↔ cfPart 
 instance instNontrivial [Nontrivial K] : Nontrivial (DualIndeterminatePowerSeries X K) :=
   ⟨⟨0, 1, fun h ↦ (zero_ne_one (α := MvPowerSeries (X ⊕ X) K))
     (by simpa using congrArg (fun x ↦ (complementFreeEquiv x).1) h)⟩⟩
+
 theorem natLe_iff_complementFree {x y : DualIndeterminatePowerSeries X K} :
     natLe x y ↔ natLe (complementFreeEquiv x).1 (complementFreeEquiv y).1 := by
   constructor
@@ -660,6 +709,7 @@ theorem natLe_iff_complementFree {x y : DualIndeterminatePowerSeries X K} :
     rw [cfPart_add, cfPart_eq_self_iff.mpr (complementFreeEquiv x).2,
       cfPart_eq_self_iff.mpr (complementFreeEquiv y).2] at hcf
     simpa [complementFreeEquiv_add, complementFreeEquiv_mk] using hcf
+
 instance instNatOrderedSemiring [NatOrderedSemiring K] :
     NatOrderedSemiring (DualIndeterminatePowerSeries X K) where
   natLe_antisymm hab hba := complementFreeEquiv.injective <| Subtype.ext <|
@@ -673,6 +723,7 @@ private lemma isComplementFreeSeries_omegaSup [OmegaContinuousSemiring K]
   have hz : (fun n ↦ MvPowerSeries.coeff m (complementFreeEquiv (f n)).1) = fun _ ↦ 0 :=
     funext fun n ↦ (complementFreeEquiv (f n)).2 m hm
   rw [hz, omegaSup_const]
+
 private lemma complementFreeEquiv_sum_range (u : ℕ → DualIndeterminatePowerSeries X K) (n : ℕ) :
     (complementFreeEquiv (∑ i ∈ Finset.range (n + 1), u i)).1 =
       ∑ i ∈ Finset.range (n + 1), (complementFreeEquiv (u i)).1 := by
@@ -756,6 +807,7 @@ private lemma natCast_add_omegaSum_one (m : ℕ) :
     (m : K) + omegaSum (fun _ : ℕ ↦ (1 : K)) = omegaSum (fun _ : ℕ ↦ (1 : K)) := by
   induction m with | zero => simp | succ m ih =>
     rw [Nat.cast_add, Nat.cast_one, add_assoc, (omegaSum_succ (fun _ : ℕ ↦ (1 : K))).symm, ih]
+
 private lemma omegaSum_one_add_self :
     omegaSum (fun _ : ℕ ↦ (1 : K)) + omegaSum (fun _ : ℕ ↦ (1 : K)) =
       omegaSum (fun _ : ℕ ↦ (1 : K)) := by
@@ -764,6 +816,7 @@ private lemma omegaSum_one_add_self :
       ∑ _ ∈ Finset.range ((2 * n + 1) + 1), (1 : K) := by
     simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_mul]; ring
   exact h1 ▸ le_omegaSup (natMonotone_partialSum (fun _ : ℕ ↦ (1 : K))) (2 * n + 1)
+
 private lemma succ_natCast_mul_omegaSum_one (m : ℕ) :
     ((m + 1 : ℕ) : K) * omegaSum (fun _ : ℕ ↦ (1 : K)) = omegaSum (fun _ : ℕ ↦ (1 : K)) := by
   refine natLe_antisymm ?_ ?_
@@ -777,6 +830,7 @@ private lemma succ_natCast_mul_omegaSum_one (m : ℕ) :
   · have h1 : natLe (1 : K) ((m + 1 : ℕ) : K) :=
       ⟨(m : K), by rw [Nat.cast_add, Nat.cast_one, add_comm]⟩
     simpa only [one_mul] using h1.mul_right (omegaSum (fun _ : ℕ ↦ (1 : K)))
+
 private lemma omegaSum_one_mul_self :
     omegaSum (fun _ : ℕ ↦ (1 : K)) * omegaSum (fun _ : ℕ ↦ (1 : K)) =
       omegaSum (fun _ : ℕ ↦ (1 : K)) := by
@@ -819,7 +873,9 @@ private lemma omegaSum_one_mul_self :
 
 theorem enatCastHom_def : ⇑(enatCastHom K) =
     ENat.recTopCoe (omegaSum (fun _ : ℕ ↦ (1 : K))) (fun n : ℕ ↦ (n : K)) := rfl
+
 @[simp] theorem enatCastHom_natCast (n : ℕ) : enatCastHom K n = (n : K) := rfl
+
 @[simp] theorem enatCastHom_top : enatCastHom K ⊤ = omegaSum (fun _ : ℕ ↦ (1 : K)) := rfl
 
 theorem enatCastHom_isOmegaContinuousHom : IsOmegaContinuousHom (enatCastHom K) := by
@@ -880,16 +936,20 @@ variable {X K : Type*} [Finite X] [CommSemiring K] [OmegaContinuousSemiring K]
     DualIndeterminatePowerSeries X ℕ∞ →+* K :=
   lift ⟨(MvPowerSeries.evalSeries f).comp (MvPowerSeries.map (enatCastHom K)), fun p ↦ by
     simp [map_mul, hf p]⟩
+
 theorem liftENat_def (f : X ⊕ X → K) (hf : ∀ p : X, f (.inl p) * f (.inr p) = 0) :
     liftENat f hf =
       lift ⟨(MvPowerSeries.evalSeries f).comp (MvPowerSeries.map (enatCastHom K)), fun p ↦ by
         simp [map_mul, hf p]⟩ := rfl
+
 theorem liftENat_mk (f : X ⊕ X → K) (hf : ∀ p : X, f (.inl p) * f (.inr p) = 0)
     (h : MvPowerSeries (X ⊕ X) ℕ∞) :
     liftENat f hf (mk h) = MvPowerSeries.evalSeries f (MvPowerSeries.map (enatCastHom K) h) :=
   lift_mk _ _ h
+
 @[simp] theorem liftENat_mk_X (f : X ⊕ X → K) (hf : ∀ p : X, f (.inl p) * f (.inr p) = 0)
     (s : X ⊕ X) : liftENat f hf (mk (MvPowerSeries.X s)) = f s := by simp [liftENat_mk]
+
 @[simp] theorem liftENat_mk_C (f : X ⊕ X → K) (hf : ∀ p : X, f (.inl p) * f (.inr p) = 0)
     (r : ℕ∞) : liftENat f hf (mk (MvPowerSeries.C r)) = enatCastHom K r := by simp [liftENat_mk]
 

@@ -473,9 +473,11 @@ instance instMulActionHomClassOp :
 
 /-- Coercion of `f.toCoalgHom` agrees with `f`. -/
 @[simp, grind =] theorem coe_toCoalgHom (f : RightModCoalgHom R H X Y) : ⇑f.toCoalgHom = f := rfl
+
 /-- Evaluation of `f.toCoalgHom` at `x` equals `f x`. -/
 @[simp, grind =] theorem toCoalgHom_apply (f : RightModCoalgHom R H X Y) (x : X) :
     f.toCoalgHom x = f x := rfl
+
 /-- Equivariance of `RightModCoalgHom` under the right `H`-action. -/
 @[grind =] theorem map_op_smul (f : RightModCoalgHom R H X Y) (h : H) (x : X) :
     f (MulOpposite.op h • x) = MulOpposite.op h • f x := f.map_op_smul' h x
@@ -489,6 +491,7 @@ def id : RightModCoalgHom R H X X where
 
 /-- Evaluation of `RightModCoalgHom.id` at `x` returns `x`. -/
 @[simp, grind =] theorem id_apply (x : X) : id R H X x = x := rfl
+
 /-- Underlying `CoalgHom` of `RightModCoalgHom.id` is `CoalgHom.id`. -/
 @[simp] theorem toCoalgHom_id : (id R H X).toCoalgHom = CoalgHom.id R X := rfl
 
@@ -502,13 +505,17 @@ def comp (g : RightModCoalgHom R H Y Z) (f : RightModCoalgHom R H X Y) :
 /-- Evaluation of `g.comp f` at `x` equals `g (f x)`. -/
 @[simp, grind =] theorem comp_apply (g : RightModCoalgHom R H Y Z)
     (f : RightModCoalgHom R H X Y) (x : X) : g.comp f x = g (f x) := rfl
+
 /-- Underlying `CoalgHom` of `g.comp f` is `g.toCoalgHom.comp f.toCoalgHom`. -/
 @[simp] theorem toCoalgHom_comp (g : RightModCoalgHom R H Y Z) (f : RightModCoalgHom R H X Y) :
     (g.comp f).toCoalgHom = g.toCoalgHom.comp f.toCoalgHom := rfl
+
 /-- Left identity law for composition of `RightModCoalgHom`. -/
 @[simp] theorem id_comp (f : RightModCoalgHom R H X Y) : (id R H Y).comp f = f := by ext x; rfl
+
 /-- Right identity law for composition of `RightModCoalgHom`. -/
 @[simp] theorem comp_id (f : RightModCoalgHom R H X Y) : f.comp (id R H X) = f := by ext x; rfl
+
 /-- Associativity of composition of `RightModCoalgHom`. -/
 @[simp] theorem comp_assoc (h : RightModCoalgHom R H Z W) (g : RightModCoalgHom R H Y Z)
     (f : RightModCoalgHom R H X Y) : (h.comp g).comp f = h.comp (g.comp f) := rfl
@@ -556,6 +563,7 @@ instance instMulActionHomClassOp :
 /-- Coercion of `e.toCoalgEquiv` agrees with `e`. -/
 @[simp, grind =] theorem coe_toCoalgEquiv (e : RightModCoalgEquiv R H X Y) :
     ⇑e.toCoalgEquiv = e := rfl
+
 /-- Evaluation of `e.toCoalgEquiv` at `x` equals `e x`. -/
 @[simp, grind =] theorem toCoalgEquiv_apply (e : RightModCoalgEquiv R H X Y) (x : X) :
     e.toCoalgEquiv x = e x := rfl
@@ -569,6 +577,7 @@ def toHom (e : RightModCoalgEquiv R H X Y) : RightModCoalgHom R H X Y where
 /-- Evaluation of `e.toHom` at `x` equals `e x`. -/
 @[simp, grind =] theorem toHom_apply (e : RightModCoalgEquiv R H X Y) (x : X) :
     e.toHom x = e x := rfl
+
 /-- Equivariance of `RightModCoalgEquiv` under the right `H`-action. -/
 @[grind =] theorem map_op_smul (e : RightModCoalgEquiv R H X Y) (h : H) (x : X) :
     e (MulOpposite.op h • x) = MulOpposite.op h • e x := e.map_op_smul' h x
@@ -595,9 +604,11 @@ def symm (e : RightModCoalgEquiv R H X Y) : RightModCoalgEquiv R H Y X where
 /-- Underlying `CoalgEquiv` of `e.symm` is `e.toCoalgEquiv.symm`. -/
 @[simp] theorem symm_toCoalgEquiv (e : RightModCoalgEquiv R H X Y) :
     e.symm.toCoalgEquiv = e.toCoalgEquiv.symm := rfl
+
 /-- Left inverse cancellation for `RightModCoalgEquiv`. -/
 @[simp, grind =] theorem symm_apply_apply (e : RightModCoalgEquiv R H X Y) (x : X) :
     e.symm (e x) = x := e.toCoalgEquiv.symm_apply_apply x
+
 /-- Right inverse cancellation for `RightModCoalgEquiv`. -/
 @[simp, grind =] theorem apply_symm_apply (e : RightModCoalgEquiv R H X Y) (y : Y) :
     e (e.symm y) = y := e.toCoalgEquiv.apply_symm_apply y
@@ -656,6 +667,7 @@ def equiv : TrivialRightModule R H X ≃ X where
 /-- Forward evaluation of `TrivialRightModule.equiv`. -/
 @[simp, grind =] theorem equiv_apply (x : TrivialRightModule R H X) :
     equiv R H X x = x.val := rfl
+
 /-- Inverse evaluation of `TrivialRightModule.equiv`. -/
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv R H X).symm x = ofVal x := rfl
 
@@ -677,9 +689,11 @@ instance instAddCommMonoid : AddCommMonoid (TrivialRightModule R H X) where
 
 /-- `val` of `0` in `TrivialRightModule`. -/
 @[simp, grind =] theorem val_zero : (0 : TrivialRightModule R H X).val = 0 := rfl
+
 /-- `val` of `x + y` in `TrivialRightModule`. -/
 @[simp, grind =] theorem val_add (x y : TrivialRightModule R H X) :
     (x + y).val = x.val + y.val := rfl
+
 /-- `val` of `n • x` in `TrivialRightModule`. -/
 @[simp, grind =] theorem val_nsmul (n : ℕ) (x : TrivialRightModule R H X) :
     (n • x).val = n • x.val := rfl
@@ -716,6 +730,7 @@ def linearEquiv : TrivialRightModule R H X ≃ₗ[R] X where
 /-- Forward evaluation of `TrivialRightModule.linearEquiv`. -/
 @[simp, grind =] theorem linearEquiv_apply (x : TrivialRightModule R H X) :
     linearEquiv R H X x = x.val := rfl
+
 /-- Inverse evaluation of `TrivialRightModule.linearEquiv`. -/
 @[simp, grind =] theorem linearEquiv_symm_apply (x : X) :
     (linearEquiv R H X).symm x = ofVal x := rfl
@@ -742,6 +757,7 @@ noncomputable instance instModuleOp : Module Hᵐᵒᵖ (TrivialRightModule R H 
 /-- Evaluation of the trivial right `H`-action on `TrivialRightModule R H X`. -/
 @[simp, grind =] theorem op_smul_apply (h : H) (x : TrivialRightModule R H X) :
     MulOpposite.op h • x = ofVal (CoalgebraStruct.counit (R := R) h • x.val) := rfl
+
 instance instIsScalarTowerOp : IsScalarTower R Hᵐᵒᵖ (TrivialRightModule R H X) :=
   ⟨fun r c x ↦ by
     obtain ⟨h, rfl⟩ := MulOpposite.op_surjective c
@@ -776,6 +792,7 @@ noncomputable def coalgEquiv : TrivialRightModule R H X ≃ₗc[R] X where
 /-- Forward evaluation of `TrivialRightModule.coalgEquiv`. -/
 @[simp, grind =] theorem coalgEquiv_apply (x : TrivialRightModule R H X) :
     coalgEquiv R H X x = x.val := rfl
+
 /-- Inverse evaluation of `TrivialRightModule.coalgEquiv`. -/
 @[simp, grind =] theorem coalgEquiv_symm_apply (x : X) :
     (coalgEquiv R H X).symm x = ofVal x := rfl
@@ -872,6 +889,7 @@ def equiv : RightReg R H ≃ H where
 
 /-- Forward evaluation of `RightReg.equiv`. -/
 @[simp, grind =] theorem equiv_apply (x : RightReg R H) : equiv R H x = x.val := rfl
+
 /-- Inverse evaluation of `RightReg.equiv`. -/
 @[simp, grind =] theorem equiv_symm_apply (h : H) : (equiv R H).symm h = ofVal h := rfl
 
@@ -893,8 +911,10 @@ instance instAddCommMonoid : AddCommMonoid (RightReg R H) where
 
 /-- `val` of `0` in `RightReg`. -/
 @[simp, grind =] theorem val_zero : (0 : RightReg R H).val = 0 := rfl
+
 /-- `val` of `x + y` in `RightReg`. -/
 @[simp, grind =] theorem val_add (x y : RightReg R H) : (x + y).val = x.val + y.val := rfl
+
 /-- `val` of `n • x` in `RightReg`. -/
 @[simp, grind =] theorem val_nsmul (n : ℕ) (x : RightReg R H) : (n • x).val = n • x.val := rfl
 
@@ -948,9 +968,11 @@ def linearEquiv : RightReg R H ≃ₗ[R] H where
 
 /-- Forward evaluation of `RightReg.linearEquiv`. -/
 @[simp, grind =] theorem linearEquiv_apply (x : RightReg R H) : linearEquiv R H x = x.val := rfl
+
 /-- Inverse evaluation of `RightReg.linearEquiv`. -/
 @[simp, grind =] theorem linearEquiv_symm_apply (h : H) :
     (linearEquiv R H).symm h = ofVal h := rfl
+
 instance instIsScalarTowerOp : IsScalarTower R Hᵐᵒᵖ (RightReg R H) :=
   ⟨fun r c x ↦ by
     obtain ⟨h, rfl⟩ := MulOpposite.op_surjective c
@@ -979,6 +1001,7 @@ noncomputable def coalgEquiv : RightReg R H ≃ₗc[R] H where
 
 /-- Forward evaluation of `RightReg.coalgEquiv`. -/
 @[simp, grind =] theorem coalgEquiv_apply (x : RightReg R H) : coalgEquiv R H x = x.val := rfl
+
 /-- Inverse evaluation of `RightReg.coalgEquiv`. -/
 @[simp, grind =] theorem coalgEquiv_symm_apply (h : H) :
     (coalgEquiv R H).symm h = ofVal h := rfl
@@ -1051,6 +1074,7 @@ def equiv : TensorRightModule R H X Y ≃ X ⊗[R] Y where
 /-- Forward evaluation of `TensorRightModule.equiv`. -/
 @[simp, grind =] theorem equiv_apply (z : TensorRightModule R H X Y) :
     equiv R H X Y z = z.val := rfl
+
 /-- Inverse evaluation of `TensorRightModule.equiv`. -/
 @[simp, grind =] theorem equiv_symm_apply (z : X ⊗[R] Y) :
     (equiv R H X Y).symm z = ofVal z := rfl
@@ -1074,12 +1098,15 @@ instance instAddCommMonoid : AddCommMonoid (TensorRightModule R H X Y) where
 
 /-- `val` of `0` in `TensorRightModule`. -/
 @[simp, grind =] theorem val_zero : (0 : TensorRightModule R H X Y).val = 0 := rfl
+
 /-- `val` of `x + y` in `TensorRightModule`. -/
 @[simp, grind =] theorem val_add (x y : TensorRightModule R H X Y) :
     (x + y).val = x.val + y.val := rfl
+
 /-- `val` of `n • x` in `TensorRightModule`. -/
 @[simp, grind =] theorem val_nsmul (n : ℕ) (x : TensorRightModule R H X Y) :
     (n • x).val = n • x.val := rfl
+
 instance instModule : Module R (TensorRightModule R H X Y) where
   smul r x := ofVal (r • x.val)
   one_smul x := by ext; exact one_smul R _
@@ -1107,6 +1134,7 @@ def linearEquiv : TensorRightModule R H X Y ≃ₗ[R] X ⊗[R] Y where
 /-- Forward evaluation of `TensorRightModule.linearEquiv`. -/
 @[simp, grind =] theorem linearEquiv_apply (z : TensorRightModule R H X Y) :
     linearEquiv R H X Y z = z.val := rfl
+
 /-- Inverse evaluation of `TensorRightModule.linearEquiv`. -/
 @[simp, grind =] theorem linearEquiv_symm_apply (z : X ⊗[R] Y) :
     (linearEquiv R H X Y).symm z = ofVal z := rfl
@@ -1137,6 +1165,7 @@ noncomputable def coalgEquiv : TensorRightModule R H X Y ≃ₗc[R] X ⊗[R] Y w
 /-- Forward evaluation of `TensorRightModule.coalgEquiv`. -/
 @[simp, grind =] theorem coalgEquiv_apply (z : TensorRightModule R H X Y) :
     coalgEquiv R H X Y z = z.val := rfl
+
 /-- Inverse evaluation of `TensorRightModule.coalgEquiv`. -/
 @[simp, grind =] theorem coalgEquiv_symm_apply (z : X ⊗[R] Y) :
     (coalgEquiv R H X Y).symm z = ofVal z := rfl
@@ -1243,6 +1272,7 @@ theorem op_smul_ofVal_tmul_sum {h : H} {ι : Type*} (r : _root_.Coalgebra.Repr R
         (MulOpposite.op (r.left i) • x) ⊗ₜ[R] (MulOpposite.op (r.right i) • y)) := by
   rw [op_smul_apply, ← r.eq, _root_.TensorProduct.tmul_sum, map_sum]
   congr 1
+
 instance instIsScalarTowerOp : IsScalarTower R Hᵐᵒᵖ (TensorRightModule R H X Y) :=
   ⟨fun r c z ↦ by
     obtain ⟨h, rfl⟩ := MulOpposite.op_surjective c

@@ -7,19 +7,20 @@ module
 public import PaperLib.Analysis.QuantitativeRectifiability.CoronaStep
 
 /-!
-# Layered Corona Decomposition, Constant Selection, and Flat/Bad Packing Bounds
+# Corona Parameter Selection, Flat Tree Construction, and Escape Bounds
 
-This module builds the layered Corona decomposition for an `(n, C)`-ADR set `E ⊆ ℝ^{n+1}`
-satisfying the off-set vector Riesz gradient square-function bound:
+This module sets up the universal parameters and single-cube tree and escape estimates for an
+`(n, C)`-ADR set `E ⊆ ℝ^{n+1}` satisfying the off-set vector Riesz gradient square-function
+bound:
 
 1. Acyclic 12-step selection of universal parameters (`CoronaParams`, `exists_coronaParams`)
    depending only on `(n, C)`.
-2. Single-cube `FlatTree` construction (`buildCoronaFlatTree`), stopping-cube slab inheritance
-   and classification (`Stop_ws`, `Stop_nf`, `Stop_2`), the Sawtooth `Stop_2` measure bound,
-   and the Theorem 3 non-flat escape remainder bound (`≤ (1 / 8) * μ(Q)`).
-3. Recursive layered decomposition `coronaLayer`, global cube uniqueness, tree-node disjointness,
-   `IsCoronaLayerStep` on the interior root cube containing `0`, and uniform packing bounds for
-   the scale-truncated bad measure `SB(N)` and flat measure `SF(N)`.
+2. Cube classification (`CoronaParams.IsBad`, `CoronaParams.IsFlatGood`,
+   `CoronaParams.IsNonFlat`), single-cube `FlatTree` construction (`CoronaParams.buildFlatTree`),
+   tree-node and stopping-cube slab inheritance (`CoronaParams.buildFlatTree_node_slab`,
+   `CoronaParams.buildFlatTree_stop_prop`), the Sawtooth `Stop_2` measure bound
+   (`CoronaParams.measure_stop2_le`), and the Theorem 3 non-flat escape remainder bound
+   (`CoronaParams.measure_escape_nonFlat_le`, `≤ (1 / 8) * μ(Q)`).
 -/
 
 open MeasureTheory Filter Topology Set Metric

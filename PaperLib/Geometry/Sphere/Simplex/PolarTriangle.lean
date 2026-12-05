@@ -221,20 +221,28 @@ theorem triangleGramMatrix_def (a b c : ℝ) :
 
 @[simp, grind =]
 theorem triangleGramMatrix_zero_zero (a b c : ℝ) : triangleGramMatrix a b c 0 0 = 1 := rfl
+
 @[simp, grind =]
 theorem triangleGramMatrix_zero_one (a b c : ℝ) : triangleGramMatrix a b c 0 1 = cos c := rfl
+
 @[simp, grind =]
 theorem triangleGramMatrix_zero_two (a b c : ℝ) : triangleGramMatrix a b c 0 2 = cos b := rfl
+
 @[simp, grind =]
 theorem triangleGramMatrix_one_zero (a b c : ℝ) : triangleGramMatrix a b c 1 0 = cos c := rfl
+
 @[simp, grind =]
 theorem triangleGramMatrix_one_one (a b c : ℝ) : triangleGramMatrix a b c 1 1 = 1 := rfl
+
 @[simp, grind =]
 theorem triangleGramMatrix_one_two (a b c : ℝ) : triangleGramMatrix a b c 1 2 = cos a := rfl
+
 @[simp, grind =]
 theorem triangleGramMatrix_two_zero (a b c : ℝ) : triangleGramMatrix a b c 2 0 = cos b := rfl
+
 @[simp, grind =]
 theorem triangleGramMatrix_two_one (a b c : ℝ) : triangleGramMatrix a b c 2 1 = cos a := rfl
+
 @[simp, grind =]
 theorem triangleGramMatrix_two_two (a b c : ℝ) : triangleGramMatrix a b c 2 2 = 1 := rfl
 

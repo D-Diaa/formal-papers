@@ -150,6 +150,7 @@ instance instInhabited (X : C) : Inhabited (EpiUnder X) := ⟨⊤⟩
 
 /-- The codomain of `⊤ : EpiUnder X` is `X`. -/
 @[simp] theorem top_right (X : C) : (⊤ : EpiUnder X).right = X := rfl
+
 /-- The underlying morphism of `⊤ : EpiUnder X` is `𝟙 X`. -/
 @[simp] theorem top_hom (X : C) : (⊤ : EpiUnder X).hom = 𝟙 X := rfl
 

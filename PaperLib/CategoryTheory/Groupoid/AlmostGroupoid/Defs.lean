@@ -625,11 +625,16 @@ def empty : AlmostGroupoid Empty where
   mul?_self_inv x := x.elim
 
 @[simp, grind =] lemma empty_θ (x : Empty) : empty.θ x = x.elim := by rfl
+
 @[simp, grind =] lemma empty_mul? (x _y : Empty) : empty.mul? x _y = none := x.elim
+
 lemma empty_comp_iff {x _y : Empty} : empty.Comp x _y ↔ False := x.elim
+
 @[simp, grind =] lemma empty_mul {x _y : Empty} (h : empty.Comp x _y) : empty.mul x _y h = x :=
   x.elim
+
 @[simp, grind =] lemma empty_inv (x : Empty) : empty.inv x = x.elim := by rfl
+
 @[simp, grind =] lemma empty_units : empty.units = ∅ := Set.eq_empty_of_isEmpty _
 
 section OfGroup
@@ -650,11 +655,16 @@ def ofGroup : AlmostGroupoid G where
 variable {G}
 
 @[simp, grind =] lemma ofGroup_θ (x : G) : (ofGroup G).θ x = 1 := by rfl
+
 @[simp, grind =] lemma ofGroup_mul? (x y : G) : (ofGroup G).mul? x y = some (x * y) := by rfl
+
 lemma ofGroup_comp (x y : G) : (ofGroup G).Comp x y := by simp
+
 lemma ofGroup_comp_iff {x y : G} : (ofGroup G).Comp x y ↔ True := by simp
+
 @[simp, grind =] lemma ofGroup_mul (x y : G) (h : (ofGroup G).Comp x y := ofGroup_comp x y) :
     (ofGroup G).mul x y h = x * y := by rfl
+
 @[simp, grind =] lemma ofGroup_inv (x : G) : (ofGroup G).inv x = x⁻¹ := by rfl
 
 @[simp, grind =] lemma ofGroup_units : (ofGroup G).units = {(1 : G)} := by
@@ -843,6 +853,7 @@ def sum : AlmostGroupoid (G₁ ⊕ G₂) where
   mul?_self_inv x := by cases x <;> simp
 
 @[simp, grind =] lemma sum_θ_inl (x : G₁) : (𝒜₁.sum 𝒜₂).θ (.inl x) = .inl (𝒜₁.θ x) := by rfl
+
 @[simp, grind =] lemma sum_θ_inr (x : G₂) : (𝒜₁.sum 𝒜₂).θ (.inr x) = .inr (𝒜₂.θ x) := by rfl
 
 @[simp, grind =] lemma sum_mul?_inl_inl (x y : G₁) :
@@ -874,6 +885,7 @@ lemma sum_comp_iff {p q : G₁ ⊕ G₂} :
     (by rw [sum_mul?_inr_inr, 𝒜₂.mul?_eq_some (by simpa using h), Option.map_some]) h
 
 @[simp, grind =] lemma sum_inv_inl (x : G₁) : (𝒜₁.sum 𝒜₂).inv (.inl x) = .inl (𝒜₁.inv x) := by rfl
+
 @[simp, grind =] lemma sum_inv_inr (x : G₂) : (𝒜₁.sum 𝒜₂).inv (.inr x) = .inr (𝒜₂.inv x) := by rfl
 
 @[simp, grind =] lemma sum_units :

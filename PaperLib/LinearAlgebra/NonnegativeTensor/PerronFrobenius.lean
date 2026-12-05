@@ -929,27 +929,35 @@ section PerturbationAndKronecker
 /-- Additive all-ones perturbation `A + ε • allOnesTensor r V` of an order-`r` hypermatrix `A`. -/
 def perturbAllOnes {r : ℕ} {V R : Type*} [Add R] [One R] [Mul R]
     (A : Hypermatrix r V R) (ε : R) : Hypermatrix r V R := A + ε • allOnesTensor r V
+
 theorem perturbAllOnes_def {r : ℕ} {V R : Type*} [Add R] [One R] [Mul R]
     (A : Hypermatrix r V R) (ε : R) : perturbAllOnes A ε = A + ε • allOnesTensor r V := rfl
+
 @[simp, grind =] theorem perturbAllOnes_apply {r : ℕ} {V R : Type*} [Add R] [MulOneClass R]
     (A : Hypermatrix r V R) (ε : R) (m : Fin r → V) : perturbAllOnes A ε m = A m + ε := by
   simp [perturbAllOnes_def]
+
 @[simp] theorem perturbAllOnes_zero {r : ℕ} {V R : Type*} [Semiring R]
     (A : Hypermatrix r V R) : perturbAllOnes A 0 = A := funext fun _ ↦ by simp
+
 theorem IsSymmetric.perturbAllOnes {r : ℕ} {V R : Type*} [Add R] [One R] [Mul R]
     {A : Hypermatrix r V R} (hA : A.IsSymmetric) (ε : R) : (perturbAllOnes A ε).IsSymmetric :=
   hA.add ((isSymmetric_allOnesTensor r V).smul ε)
+
 theorem IsNonneg.perturbAllOnes {r : ℕ} {V R : Type*} [Semiring R] [PartialOrder R]
     [IsOrderedRing R] {A : Hypermatrix r V R} (hA : A.IsNonneg) {ε : R} (hε : 0 ≤ ε) :
     (perturbAllOnes A ε).IsNonneg := hA.add ((isNonneg_allOnesTensor r V).smul hε)
+
 theorem perturbAllOnes_pos {r : ℕ} {V R : Type*} [Semiring R] [PartialOrder R]
     [AddLeftStrictMono R] {A : Hypermatrix r V R} (hA : A.IsNonneg) {ε : R} (hε : 0 < ε)
     (m : Fin r → V) : 0 < perturbAllOnes A ε m := by
   rw [perturbAllOnes_apply]; exact add_pos_of_nonneg_of_pos (hA m) hε
+
 theorem isWeaklyIrreducible_perturbAllOnes {r : ℕ} {V R : Type*} [Semiring R] [PartialOrder R]
     [AddLeftStrictMono R] (hr : 2 ≤ r) {A : Hypermatrix r V R}
     (hA : A.IsNonneg) {ε : R} (hε : 0 < ε) : (perturbAllOnes A ε).IsWeaklyIrreducible :=
   isWeaklyIrreducible_of_pos hr (perturbAllOnes_pos hA hε)
+
 theorem eval_perturbAllOnes {r : ℕ} {V R : Type*} [Fintype V] [CommSemiring R]
     (A : Hypermatrix r V R) (ε : R) (x : V → R) :
     eval (perturbAllOnes A ε) x = eval A x + ε * (∑ i : V, x i) ^ r := by
@@ -1059,12 +1067,15 @@ theorem not_isWeaklyIrreducible_unitTensor_fin_two :
   have h0 : (unitTensor 2 (Fin 2) : Hypermatrix 2 (Fin 2) ℝ) m = 0 :=
     diagonalTensor_apply_of_ne _ fun heq ↦ hj (heq.trans hm0)
   linarith
+
 theorem exists_isWeaklyIrreducible_fin_two :
     ∃ A : Hypermatrix 2 (Fin 2) ℝ, A.IsWeaklyIrreducible :=
   ⟨allDistinctTensor 2, isWeaklyIrreducible_allDistinctTensor (by decide)⟩
+
 theorem exists_not_isWeaklyIrreducible_fin_two :
     ∃ A : Hypermatrix 2 (Fin 2) ℝ, ¬ A.IsWeaklyIrreducible :=
   ⟨unitTensor 2 (Fin 2), not_isWeaklyIrreducible_unitTensor_fin_two⟩
+
 theorem spectralRadius_allDistinctTensor_fin_two :
     (allDistinctTensor 2 : Hypermatrix 2 (Fin 2) ℝ).spectralRadius = 1 := by
   simpa using spectralRadius_allDistinctTensor (by decide : 2 ≤ 2)

@@ -57,22 +57,27 @@ namespace Automorphic.EdgeLineNonvanishing
 
 /-- Degree-`n` local Satake `m`-th power sum $\sum_{j=0}^{n-1} v_j^m$. -/
 def rankinRootSum {n : ℕ} (v : Fin n → ℂ) (m : ℕ) : ℂ := ∑ j : Fin n, v j ^ m
+
 /-- Unfolding formula for `rankinRootSum`. -/
 lemma rankinRootSum_def {n : ℕ} (v : Fin n → ℂ) (m : ℕ) :
     rankinRootSum v m = ∑ j : Fin n, v j ^ m := rfl
+
 /-- At exponent `m = 0`, the degree-`n` Satake power sum equals `n`. -/
 @[scoped simp] lemma rankinRootSum_zero {n : ℕ} (v : Fin n → ℂ) :
     rankinRootSum v 0 = (n : ℂ) := by
   simp [rankinRootSum]
+
 /-- Complex conjugation commutes with `rankinRootSum`. -/
 lemma rankinRootSum_conj {n : ℕ} (v : Fin n → ℂ) (m : ℕ) :
     rankinRootSum (fun j ↦ starRingEnd ℂ (v j)) m = starRingEnd ℂ (rankinRootSum v m) := by
   simp [rankinRootSum, map_sum, map_pow]
+
 /-- Twisting every local Satake parameter by `w` scales the `m`-th power sum by `w ^ m`. -/
 lemma rankinRootSum_mul_const {n : ℕ} (v : Fin n → ℂ) (w : ℂ) (m : ℕ) :
     rankinRootSum (fun j ↦ v j * w) m = rankinRootSum v m * w ^ m := by
   rw [rankinRootSum, rankinRootSum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun j _ ↦ mul_pow (v j) w m
+
 /-- If every Satake parameter satisfies `‖v j‖ ≤ 1`, then `‖rankinRootSum v m‖ ≤ n`. -/
 lemma norm_rankinRootSum_le {n : ℕ} (v : Fin n → ℂ) (m : ℕ) (hv : ∀ j : Fin n, ‖v j‖ ≤ 1) :
     ‖rankinRootSum v m‖ ≤ (n : ℝ) := by
@@ -81,17 +86,21 @@ lemma norm_rankinRootSum_le {n : ℕ} (v : Fin n → ℂ) (m : ℕ) (hv : ∀ j 
     _ = ∑ j : Fin n, ‖v j‖ ^ m := Finset.sum_congr rfl fun j _ ↦ norm_pow (v j) m
     _ ≤ ∑ _j : Fin n, (1 : ℝ) := Finset.sum_le_sum fun j _ ↦ pow_le_one₀ (norm_nonneg (v j)) (hv j)
     _ = (n : ℝ) := by simp
+
 /-- Local Rankin–Selberg `n × n` tensor `m`-th power sum
 $\sum_{j=0}^{n-1} \sum_{k=0}^{n-1} (v_j \overline{v_k})^m$. -/
 def rankinTensorPowerSum {n : ℕ} (v : Fin n → ℂ) (m : ℕ) : ℂ :=
   ∑ j : Fin n, ∑ k : Fin n, (v j * starRingEnd ℂ (v k)) ^ m
+
 /-- Unfolding formula for `rankinTensorPowerSum`. -/
 lemma rankinTensorPowerSum_def {n : ℕ} (v : Fin n → ℂ) (m : ℕ) :
     rankinTensorPowerSum v m = ∑ j : Fin n, ∑ k : Fin n, (v j * starRingEnd ℂ (v k)) ^ m := rfl
+
 /-- At exponent `m = 0`, the Rankin–Selberg tensor power sum equals `n ^ 2`. -/
 @[scoped simp] lemma rankinTensorPowerSum_zero {n : ℕ} (v : Fin n → ℂ) :
     rankinTensorPowerSum v 0 = (n : ℂ) ^ 2 := by
   simp [rankinTensorPowerSum, sq]
+
 /-- **Rankin–Selberg Power-Sum Norm-Square Identity** (Jacquet–Shalika 1976, §2):
 $\sum_{j, k} (v_j \overline{v_k})^m = \|\sum_j v_j^m\|^2$. -/
 theorem rankinTensorPowerSum_eq_norm_sq {n : ℕ} (v : Fin n → ℂ) (m : ℕ) :
@@ -105,26 +114,31 @@ theorem rankinTensorPowerSum_eq_norm_sq {n : ℕ} (v : Fin n → ℂ) (m : ℕ) 
     rw [mul_pow, map_pow]
   rw [hfact, Complex.mul_conj, Complex.normSq_eq_norm_sq]
   norm_cast
+
 /-- Real part of `rankinTensorPowerSum` equals `‖rankinRootSum v m‖ ^ 2`. -/
 lemma rankinTensorPowerSum_re_eq_norm_sq {n : ℕ} (v : Fin n → ℂ) (m : ℕ) :
     (rankinTensorPowerSum v m).re = ‖rankinRootSum v m‖ ^ 2 := by
   rw [rankinTensorPowerSum_eq_norm_sq, rankinRootSum]
   norm_cast
+
 /-- Imaginary part of `rankinTensorPowerSum` vanishes identically. -/
 lemma rankinTensorPowerSum_im_eq_zero {n : ℕ} (v : Fin n → ℂ) (m : ℕ) :
     (rankinTensorPowerSum v m).im = 0 := by
   rw [rankinTensorPowerSum_eq_norm_sq]
   norm_cast
+
 /-- Nonnegativity of the real part of `rankinTensorPowerSum`. -/
 lemma rankinTensorPowerSum_re_nonneg {n : ℕ} (v : Fin n → ℂ) (m : ℕ) :
     0 ≤ (rankinTensorPowerSum v m).re := by
   rw [rankinTensorPowerSum_re_eq_norm_sq]
   exact sq_nonneg _
+
 /-- Under the local bound `∀ j, ‖v j‖ ≤ 1`, `‖rankinTensorPowerSum v m‖ ≤ n ^ 2`. -/
 lemma norm_rankinTensorPowerSum_le {n : ℕ} (v : Fin n → ℂ) (m : ℕ) (hv : ∀ j : Fin n, ‖v j‖ ≤ 1) :
     ‖rankinTensorPowerSum v m‖ ≤ (n : ℝ) ^ 2 := by
   rw [rankinTensorPowerSum_eq_norm_sq, ← Complex.ofReal_pow, Complex.norm_of_nonneg (sq_nonneg _)]
   exact pow_le_pow_left₀ (norm_nonneg _) (norm_rankinRootSum_le v m hv) 2
+
 /-- **Jacquet–Shalika Isobaric Square Identity**:
 for every `z : ℂ`, `1 + z + z̄ + ‖z‖ ^ 2 = ‖1 + z‖ ^ 2` and `0 ≤ ‖1 + z‖ ^ 2`. -/
 theorem norm_sq_one_add_twist_powerSum (z : ℂ) :
@@ -138,12 +152,14 @@ theorem norm_sq_one_add_twist_powerSum (z : ℂ) :
     norm_cast
   rw [h1, h2, map_add, map_one]
   ring
+
 /-- Unit-circle norm of the archimedean vertical shift factor `p ^ (-i t)` for `0 < p`. -/
 lemma norm_natCast_cpow_neg_I_mul_ofReal {p : ℕ} (hp : 0 < p) (t : ℝ) :
     ‖(p : ℂ) ^ (-(Complex.I * (t : ℂ)))‖ = 1 := by
   rw [Complex.norm_natCast_cpow_of_pos hp]
   have hre : (-(Complex.I * (t : ℂ))).re = 0 := by simp
   rw [hre, Real.rpow_zero]
+
 /-- Isobaric four-sum identity specialized to twisted local Satake power sums at `0 < p`. -/
 theorem isobaricFourSum_eq_norm_sq {n : ℕ} (v : Fin n → ℂ) {p : ℕ} (hp : 0 < p)
     (t : ℝ) (m : ℕ) :
@@ -159,6 +175,7 @@ theorem isobaricFourSum_eq_norm_sq {n : ℕ} (v : Fin n → ℂ) {p : ℕ} (hp :
     rw [hzf, norm_mul, norm_pow, hw, one_pow, mul_one]
   rw [rankinTensorPowerSum_eq_norm_sq, ← hnz]
   exact (norm_sq_one_add_twist_powerSum z).1
+
 /-- Prime-power logarithmic sequence of the Jacquet–Shalika isobaric auxiliary product away from
 `S`, equal to `‖1 + ∑ j, (α p j * p ^ (-i t)) ^ m‖ ^ 2 / m` at `k = p ^ m` (`p ∉ S`), else `0`. -/
 noncomputable def jsIsobaricLogCoeff {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ)
@@ -168,30 +185,36 @@ noncomputable def jsIsobaricLogCoeff {n : ℕ} (S : Finset ℕ) (α : ℕ → Fi
       (α k.minFac j * (k.minFac : ℂ) ^ (-(Complex.I * (t : ℂ)))) ^ (k.factorization k.minFac)‖ ^ 2 /
       (k.factorization k.minFac : ℝ)
   else 0
+
 /-- Unfolding formula for `jsIsobaricLogCoeff`. -/
 lemma jsIsobaricLogCoeff_def {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ) (k : ℕ) :
     jsIsobaricLogCoeff S α t k = if IsPrimePow k ∧ k.minFac ∉ S then
         ‖1 + ∑ j : Fin n, (α k.minFac j * (k.minFac : ℂ) ^ (-(Complex.I * (t : ℂ)))) ^
           (k.factorization k.minFac)‖ ^ 2 / (k.factorization k.minFac : ℝ)
       else 0 := rfl
+
 /-- `jsIsobaricLogCoeff` vanishes at `0`. -/
 @[scoped simp] lemma jsIsobaricLogCoeff_zero {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ) :
     jsIsobaricLogCoeff S α t 0 = 0 := by
   simp [jsIsobaricLogCoeff, not_isPrimePow_zero]
+
 /-- `jsIsobaricLogCoeff` vanishes at `1`. -/
 @[scoped simp] lemma jsIsobaricLogCoeff_one {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ) :
     jsIsobaricLogCoeff S α t 1 = 0 := by
   simp [jsIsobaricLogCoeff, not_isPrimePow_one]
+
 /-- `jsIsobaricLogCoeff` vanishes outside prime powers. -/
 lemma jsIsobaricLogCoeff_of_not_isPrimePow {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ)
     {k : ℕ} (hk : ¬ IsPrimePow k) : jsIsobaricLogCoeff S α t k = 0 := by
   simp [jsIsobaricLogCoeff, hk]
+
 /-- `jsIsobaricLogCoeff` vanishes at prime powers `p ^ m` for `p ∈ S`. -/
 lemma jsIsobaricLogCoeff_prime_pow_of_mem {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ)
     {p m : ℕ} (hp : p.Prime) (hpS : p ∈ S) (hm : 1 ≤ m) :
     jsIsobaricLogCoeff S α t (p ^ m) = 0 := by
   have hmin : (p ^ m).minFac = p := hp.pow_minFac (Nat.one_le_iff_ne_zero.mp hm)
   simp [jsIsobaricLogCoeff, hmin, hpS]
+
 /-- Exact evaluation of `jsIsobaricLogCoeff` at prime powers `p ^ m` away from `S`. -/
 theorem jsIsobaricLogCoeff_prime_pow {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ)
     {p m : ℕ} (hp : p.Prime) (hpS : p ∉ S) (hm : 1 ≤ m) :
@@ -202,6 +225,7 @@ theorem jsIsobaricLogCoeff_prime_pow {n : ℕ} (S : Finset ℕ) (α : ℕ → Fi
   have hmin : (p ^ m).minFac = p := hp.pow_minFac hm0
   have hfac : (p ^ m).factorization p = m := by rw [hp.factorization_pow, Finsupp.single_eq_same]
   rw [jsIsobaricLogCoeff, ite_eq_left ⟨hpp, hmin.symm ▸ hpS⟩, hmin, hfac]
+
 /-- Pointwise nonnegativity `0 ≤ jsIsobaricLogCoeff S α t k` for all `k : ℕ`. -/
 theorem jsIsobaricLogCoeff_nonneg {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ) (k : ℕ) :
     0 ≤ jsIsobaricLogCoeff S α t k := by
@@ -209,6 +233,7 @@ theorem jsIsobaricLogCoeff_nonneg {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n
   split_ifs
   · exact div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)
   · exact le_rfl
+
 /-- Under `∀ j, ‖α p j‖ ≤ 1`, `jsIsobaricLogCoeff S α t (p ^ m) ≤ ((n + 1 : ℝ) ^ 2) / m`. -/
 theorem jsIsobaricLogCoeff_prime_pow_le {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ)
     {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m) (hα : ∀ j : Fin n, ‖α p j‖ ≤ 1) :
@@ -237,6 +262,7 @@ theorem jsIsobaricLogCoeff_prime_pow_le {n : ℕ} (S : Finset ℕ) (α : ℕ →
           exact add_le_add_right hsum 1
         _ = (n + 1 : ℝ) := add_comm 1 (n : ℝ)
     exact pow_le_pow_left₀ (norm_nonneg _) htri 2
+
 /-- Global uniform bound `jsIsobaricLogCoeff S α t k ≤ (n + 1) ^ 2` under bounded Satake norms. -/
 lemma jsIsobaricLogCoeff_le_sq {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ)
     (hα : ∀ p : ℕ, p.Prime → ∀ j : Fin n, ‖α p j‖ ≤ 1) (k : ℕ) :
@@ -276,10 +302,12 @@ theorem pow_apply_eq_zero_of_lt_two_pow (b : ArithmeticFunction ℝ) (hb₁ : b 
               _ = k := hmul
           exact (not_lt_of_ge h2) hk
         rw [pow_apply_eq_zero_of_lt_two_pow b hb₁ hx1lt, zero_mul]
+
 /-- Every convolution power `b ^ r` with `r > k` vanishes at `k` when `b 1 = 0`. -/
 lemma pow_apply_eq_zero_of_lt (b : ArithmeticFunction ℝ) (hb₁ : b 1 = 0) {r k : ℕ} (hkr : k < r) :
     (b ^ r) k = 0 :=
   pow_apply_eq_zero_of_lt_two_pow b hb₁ (lt_trans hkr Nat.lt_two_pow_self)
+
 /-- Nonnegative arithmetic functions have nonnegative Dirichlet convolution powers. -/
 lemma pow_apply_nonneg (b : ArithmeticFunction ℝ) (hb₀ : ∀ k : ℕ, 0 ≤ b k) :
     ∀ (r k : ℕ), 0 ≤ (b ^ r) k
@@ -291,6 +319,7 @@ lemma pow_apply_nonneg (b : ArithmeticFunction ℝ) (hb₀ : ∀ k : ℕ, 0 ≤ 
   | r + 1, k => by
     rw [pow_succ, ArithmeticFunction.mul_apply]
     exact Finset.sum_nonneg fun x _ ↦ mul_nonneg (pow_apply_nonneg b hb₀ r x.1) (hb₀ x.2)
+
 /-- At a prime `p`, every convolution power `b ^ r` with `2 ≤ r` and `b 1 = 0` vanishes. -/
 lemma pow_apply_prime_eq_zero (b : ArithmeticFunction ℝ) (hb₁ : b 1 = 0)
     {p r : ℕ} (hp : p.Prime) (hr : 2 ≤ r) : (b ^ r) p = 0 := by
@@ -313,19 +342,24 @@ lemma pow_apply_prime_eq_zero (b : ArithmeticFunction ℝ) (hb₁ : b 1 = 0)
         (1 : ℕ) < 2 ^ 1 := by norm_num
         _ ≤ 2 ^ (m + 1) := Nat.pow_le_pow_right (by norm_num) (Nat.le_add_left 1 m)
     rw [hx1, pow_apply_eq_zero_of_lt_two_pow b hb₁ hlt, zero_mul]
+
 /-- Exact finite-sum Dirichlet-convolution exponential of `b : ArithmeticFunction ℝ`:
 `0` at `k = 0`, and `∑ r ∈ range (k + 1), (b ^ r) k / r!` for `k ≥ 1`. -/
 noncomputable def dirichletExp (b : ArithmeticFunction ℝ) (k : ℕ) : ℝ :=
   if k = 0 then 0 else ∑ r ∈ Finset.range (k + 1), ((b ^ r) k) / (r.factorial : ℝ)
+
 /-- Unfolding formula for `dirichletExp`. -/
 lemma dirichletExp_def (b : ArithmeticFunction ℝ) (k : ℕ) : dirichletExp b k =
       if k = 0 then 0 else ∑ r ∈ Finset.range (k + 1), ((b ^ r) k) / (r.factorial : ℝ) := rfl
+
 /-- `dirichletExp` vanishes at `0`. -/
 @[scoped simp] theorem dirichletExp_zero (b : ArithmeticFunction ℝ) : dirichletExp b 0 = 0 := rfl
+
 /-- Normalization `dirichletExp b 1 = 1` when `b 1 = 0`. -/
 theorem dirichletExp_one {b : ArithmeticFunction ℝ} (hb₁ : b 1 = 0) : dirichletExp b 1 = 1 := by
   rw [dirichletExp, ite_eq_right one_ne_zero, Finset.sum_range_succ, Finset.sum_range_one]
   simp [hb₁]
+
 /-- At any prime `p`, `dirichletExp b p = b p` when `b 1 = 0`. -/
 theorem dirichletExp_prime {b : ArithmeticFunction ℝ} (hb₁ : b 1 = 0) {p : ℕ} (hp : p.Prime) :
     dirichletExp b p = b p := by
@@ -341,6 +375,7 @@ theorem dirichletExp_prime {b : ArithmeticFunction ℝ} (hb₁ : b 1 = 0) {p : �
     rcases eq_or_ne r 0 with rfl | hr0
     · rw [pow_zero, ArithmeticFunction.one_apply_ne hp.ne_one, zero_div]
     · rw [pow_apply_prime_eq_zero b hb₁ hp (by omega), zero_div]
+
 /-- Infinite-series representation of `dirichletExp b k` over all `r : ℕ` when `b 1 = 0`. -/
 lemma hasSum_dirichletExp_coeff {b : ArithmeticFunction ℝ} (hb₁ : b 1 = 0) (k : ℕ) :
     HasSum (fun r : ℕ ↦ ((b ^ r) k) / (r.factorial : ℝ)) (dirichletExp b k) := by
@@ -355,6 +390,7 @@ lemma hasSum_dirichletExp_coeff {b : ArithmeticFunction ℝ} (hb₁ : b 1 = 0) (
     refine hasSum_sum_of_ne_finset_zero fun r hr ↦ ?_
     rw [Finset.mem_range, not_lt] at hr
     rw [pow_apply_eq_zero_of_lt b hb₁ (by omega), zero_div]
+
 /-- Nonnegativity of `dirichletExp b k` for all `k : ℕ` when `∀ k, 0 ≤ b k`. -/
 theorem dirichletExp_nonneg {b : ArithmeticFunction ℝ} (hb₀ : ∀ k : ℕ, 0 ≤ b k) (k : ℕ) :
     0 ≤ dirichletExp b k := by
@@ -363,10 +399,12 @@ theorem dirichletExp_nonneg {b : ArithmeticFunction ℝ} (hb₀ : ∀ k : ℕ, 0
   · exact le_rfl
   · exact Finset.sum_nonneg fun r _ ↦
       div_nonneg (pow_apply_nonneg b hb₀ r k) (Nat.cast_nonneg r.factorial)
+
 /-- Nonnegativity of `dirichletExp b k` for `1 ≤ k` when `∀ k, 0 ≤ b k`. -/
 lemma dirichletExp_nonneg_of_one_le {b : ArithmeticFunction ℝ} (hb₀ : ∀ k : ℕ, 0 ≤ b k)
     {k : ℕ} (_hk : 1 ≤ k) : 0 ≤ dirichletExp b k :=
   dirichletExp_nonneg hb₀ k
+
 /-- **Linear Lower Bound for `dirichletExp`**: when `∀ k, 0 ≤ b k`, every `k ≥ 2`
 satisfies `b k ≤ dirichletExp b k` via the `r = 1` summand `(b ^ 1) k / 1! = b k`. -/
 theorem apply_le_dirichletExp {b : ArithmeticFunction ℝ} (hb₀ : ∀ k : ℕ, 0 ≤ b k)
@@ -376,16 +414,20 @@ theorem apply_le_dirichletExp {b : ArithmeticFunction ℝ} (hb₀ : ∀ k : ℕ,
   have hle := Finset.single_le_sum
     (fun r _ ↦ div_nonneg (pow_apply_nonneg b hb₀ r k) (Nat.cast_nonneg r.factorial)) hmem
   simpa using hle
+
 private def toComplexArith (f : ArithmeticFunction ℝ) : ArithmeticFunction ℂ where
   toFun k := (f k : ℂ)
   map_zero' := by simp
+
 private lemma toComplexArith_apply (f : ArithmeticFunction ℝ) (k : ℕ) :
     toComplexArith f k = (f k : ℂ) := rfl
+
 private lemma toComplexArith_one : toComplexArith 1 = 1 := by
   ext k
   by_cases hk : k = 1
   · simp [toComplexArith, hk]
   · simp [toComplexArith, ArithmeticFunction.one_apply, hk]
+
 private lemma toComplexArith_mul (f g : ArithmeticFunction ℝ) :
     toComplexArith (f * g) = toComplexArith f * toComplexArith g := by
   ext k
@@ -393,10 +435,12 @@ private lemma toComplexArith_mul (f g : ArithmeticFunction ℝ) :
     Complex.ofReal_sum]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [Complex.ofReal_mul, toComplexArith_apply, toComplexArith_apply]
+
 private lemma toComplexArith_pow (f : ArithmeticFunction ℝ) :
     ∀ r : ℕ, toComplexArith (f ^ r) = (toComplexArith f) ^ r
   | 0 => by rw [pow_zero, pow_zero, toComplexArith_one]
   | r + 1 => by rw [pow_succ, pow_succ, toComplexArith_mul, toComplexArith_pow f r]
+
 /-- Iterated `LSeriesHasSum` law for real arithmetic functions:
 `LSeries (b ^ r) s = (LSeries b s) ^ r` with absolute summability at `s`. -/
 theorem lSeriesHasSum_pow_ofReal (b : ArithmeticFunction ℝ) {s : ℂ}
@@ -431,6 +475,7 @@ theorem lSeriesHasSum_pow_ofReal (b : ArithmeticFunction ℝ) {s : ℂ}
       rw [← pow_succ, ← toComplexArith_pow, toComplexArith_apply]
     rw [heq2, pow_succ]
     exact hmul
+
 private lemma term_ofReal_re_eq_norm_term {f : ℕ → ℝ} (hf : ∀ k : ℕ, 0 ≤ f k) (s : ℂ) (k : ℕ) :
     LSeries.term (fun m : ℕ ↦ (f m : ℂ)) (s.re : ℂ) k =
       ((‖LSeries.term (fun m : ℕ ↦ (f m : ℂ)) s k‖ : ℝ) : ℂ) := by
@@ -440,6 +485,7 @@ private lemma term_ofReal_re_eq_norm_term {f : ℕ → ℝ} (hf : ∀ k : ℕ, 0
     have hcpow : ((k : ℂ) ^ (s.re : ℂ)) = (((k : ℝ) ^ s.re : ℝ) : ℂ) := by
       rw [← Complex.ofReal_natCast, Complex.ofReal_cpow (Nat.cast_nonneg k)]
     rw [Complex.norm_of_nonneg (hf k), hcpow, Complex.ofReal_div]
+
 /-- **Convergent `LSeriesHasSum` Exponential Theorem**: for `b : ArithmeticFunction ℝ` with
 `∀ k, 0 ≤ b k`, `b 1 = 0`, and `LSeriesSummable b s`, the `LSeries` of `dirichletExp b`
 has sum `Complex.exp (LSeries b s)`. -/
@@ -497,11 +543,13 @@ theorem lSeriesHasSum_dirichletExp {b : ArithmeticFunction ℝ} (hb₀ : ∀ k :
       simp [F, LSeries.term_of_ne_zero hk, div_right_comm]
     rw [hterm_eq]
     exact (Complex.hasSum_ofReal.mpr (hasSum_dirichletExp_coeff hb₁ k)).div_const ((k : ℂ) ^ s)
+
 /-- Summability of `LSeries (dirichletExp b) s` whenever `LSeries b s` is summable. -/
 theorem lSeriesSummable_dirichletExp {b : ArithmeticFunction ℝ} (hb₀ : ∀ k : ℕ, 0 ≤ b k)
     (hb₁ : b 1 = 0) {s : ℂ} (hs : LSeriesSummable (fun k : ℕ ↦ (b k : ℂ)) s) :
     LSeriesSummable (fun k : ℕ ↦ (dirichletExp b k : ℂ)) s :=
   (lSeriesHasSum_dirichletExp hb₀ hb₁ hs).LSeriesSummable
+
 /-- **Convergent `LSeries` Exponential Identity**:
 `LSeries (dirichletExp b) s = Complex.exp (LSeries b s)`. -/
 theorem lSeries_dirichletExp_eq_exp_lSeries {b : ArithmeticFunction ℝ} (hb₀ : ∀ k : ℕ, 0 ≤ b k)
@@ -509,6 +557,7 @@ theorem lSeries_dirichletExp_eq_exp_lSeries {b : ArithmeticFunction ℝ} (hb₀ 
     LSeries (fun k : ℕ ↦ (dirichletExp b k : ℂ)) s =
       Complex.exp (LSeries (fun k : ℕ ↦ (b k : ℂ)) s) :=
   (lSeriesHasSum_dirichletExp hb₀ hb₁ hs).LSeries_eq
+
 /-- On the real axis `s = σ`, `1 ≤ (LSeries (dirichletExp b) σ).re`. -/
 theorem one_le_re_lSeries_dirichletExp {b : ArithmeticFunction ℝ} (hb₀ : ∀ k : ℕ, 0 ≤ b k)
     (hb₁ : b 1 = 0) (σ : ℝ) (hs : LSeriesSummable (fun k : ℕ ↦ (b k : ℂ)) (σ : ℂ)) :
@@ -529,6 +578,7 @@ theorem one_le_re_lSeries_dirichletExp {b : ArithmeticFunction ℝ} (hb₀ : ∀
     simp [dirichletExp_one hb₁]
   rw [← hre.tsum_eq, ← h1]
   exact hre.summable.le_tsum 1 fun k _ ↦ hterm_nonneg k
+
 /-- On the real axis `s = σ`, `1 ≤ ‖LSeries (dirichletExp b) σ‖`. -/
 theorem one_le_norm_lSeries_dirichletExp {b : ArithmeticFunction ℝ} (hb₀ : ∀ k : ℕ, 0 ≤ b k)
     (hb₁ : b 1 = 0) (σ : ℝ) (hs : LSeriesSummable (fun k : ℕ ↦ (b k : ℂ)) (σ : ℂ)) :
@@ -541,61 +591,76 @@ theorem one_le_norm_lSeries_dirichletExp {b : ArithmeticFunction ℝ} (hb₀ : �
 /-- Prime-power logarithmic sequence of the Riemann zeta Euler product away from `S`. -/
 noncomputable def zetaLogCoeffAway (S : Finset ℕ) (k : ℕ) : ℂ :=
   if IsPrimePow k ∧ k.minFac ∉ S then 1 / (k.factorization k.minFac : ℂ) else 0
+
 /-- Unfolding formula for `zetaLogCoeffAway`. -/
 lemma zetaLogCoeffAway_def (S : Finset ℕ) (k : ℕ) : zetaLogCoeffAway S k =
       if IsPrimePow k ∧ k.minFac ∉ S then 1 / (k.factorization k.minFac : ℂ) else 0 := rfl
+
 /-- Partial Riemann zeta Euler product away from `S`. -/
 noncomputable def rankinZetaAway (S : Finset ℕ) (s : ℂ) : ℂ :=
   Complex.exp (LSeries (zetaLogCoeffAway S) s)
+
 /-- Unfolding formula for `rankinZetaAway`. -/
 lemma rankinZetaAway_def (S : Finset ℕ) (s : ℂ) :
     rankinZetaAway S s = Complex.exp (LSeries (zetaLogCoeffAway S) s) := rfl
+
 /-- Prime-power logarithmic sequence of the degree-`n` standard Euler product away from `S`. -/
 noncomputable def standardLogCoeffAway {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (k : ℕ) : ℂ :=
   if IsPrimePow k ∧ k.minFac ∉ S then
     rankinRootSum (α k.minFac) (k.factorization k.minFac) / (k.factorization k.minFac : ℂ)
   else 0
+
 /-- Unfolding formula for `standardLogCoeffAway`. -/
 lemma standardLogCoeffAway_def {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (k : ℕ) :
     standardLogCoeffAway S α k = if IsPrimePow k ∧ k.minFac ∉ S then
         rankinRootSum (α k.minFac) (k.factorization k.minFac) / (k.factorization k.minFac : ℂ)
       else 0 := rfl
+
 /-- Partial degree-`n` standard Euler product away from `S`. -/
 noncomputable def standardEulerAway {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (s : ℂ) : ℂ :=
   Complex.exp (LSeries (standardLogCoeffAway S α) s)
+
 /-- Unfolding formula for `standardEulerAway`. -/
 lemma standardEulerAway_def {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (s : ℂ) :
     standardEulerAway S α s = Complex.exp (LSeries (standardLogCoeffAway S α) s) := rfl
+
 /-- Prime-power logarithmic sequence of the `n × n` Rankin–Selberg Euler product away from `S`. -/
 noncomputable def rankinLogCoeffAway {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (k : ℕ) : ℂ :=
   if IsPrimePow k ∧ k.minFac ∉ S then
     rankinTensorPowerSum (α k.minFac) (k.factorization k.minFac) / (k.factorization k.minFac : ℂ)
   else 0
+
 /-- Unfolding formula for `rankinLogCoeffAway`. -/
 lemma rankinLogCoeffAway_def {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (k : ℕ) :
     rankinLogCoeffAway S α k = if IsPrimePow k ∧ k.minFac ∉ S then
         rankinTensorPowerSum (α k.minFac) (k.factorization k.minFac) /
           (k.factorization k.minFac : ℂ)
       else 0 := rfl
+
 /-- Partial `n × n` Rankin–Selberg Euler product away from `S`. -/
 noncomputable def rankinEulerAway {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (s : ℂ) : ℂ :=
   Complex.exp (LSeries (rankinLogCoeffAway S α) s)
+
 /-- Unfolding formula for `rankinEulerAway`. -/
 lemma rankinEulerAway_def {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (s : ℂ) :
     rankinEulerAway S α s = Complex.exp (LSeries (rankinLogCoeffAway S α) s) := rfl
+
 /-- Auxiliary Jacquet–Shalika Dirichlet coefficient sequence `jsAuxDirichletSeq S α t`,
 defined as the Dirichlet exponential of `jsIsobaricLogCoeff S α t`. -/
 noncomputable def jsAuxDirichletSeq {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ) : ℕ → ℝ :=
   dirichletExp ⟨jsIsobaricLogCoeff S α t, jsIsobaricLogCoeff_zero S α t⟩
+
 /-- Unfolding formula for `jsAuxDirichletSeq`. -/
 lemma jsAuxDirichletSeq_def {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ) :
     jsAuxDirichletSeq S α t =
       dirichletExp ⟨jsIsobaricLogCoeff S α t, jsIsobaricLogCoeff_zero S α t⟩ := rfl
+
 private lemma lSeriesSummable_of_bounded {f : ℕ → ℂ} (C : ℝ) (hC : ∀ k : ℕ, k ≠ 0 → ‖f k‖ ≤ C)
     {s : ℂ} (hs : 1 < s.re) : LSeriesSummable f s := by
   refine LSeriesSummable_of_le_const_mul_rpow (x := 1) hs ⟨max C 0, fun k hk ↦ ?_⟩
   rw [sub_self, Real.rpow_zero, mul_one]
   exact le_trans (hC k hk) (le_max_left C 0)
+
 /-- Summability of `LSeries (zetaLogCoeffAway S) s` on `1 < s.re`. -/
 theorem lSeriesSummable_zetaLogCoeffAway (S : Finset ℕ) {s : ℂ} (hs : 1 < s.re) :
     LSeriesSummable (zetaLogCoeffAway S) s := by
@@ -607,6 +672,7 @@ theorem lSeriesSummable_zetaLogCoeffAway (S : Finset ℕ) {s : ℂ} (hs : 1 < s.
     rw [norm_div, norm_one, Complex.norm_natCast]
     exact div_le_one_of_le₀ (Nat.one_le_cast.mpr hm1) (Nat.cast_nonneg _)
   · simp
+
 /-- Summability of `LSeries (standardLogCoeffAway S α) s` on `1 < s.re` under Satake bounds. -/
 theorem lSeriesSummable_standardLogCoeffAway {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ)
     (hα : ∀ p : ℕ, p.Prime → ∀ j : Fin n, ‖α p j‖ ≤ 1) {s : ℂ} (hs : 1 < s.re) :
@@ -623,6 +689,7 @@ theorem lSeriesSummable_standardLogCoeffAway {n : ℕ} (S : Finset ℕ) (α : �
         (Nat.cast_nonneg _))
       (div_le_self (Nat.cast_nonneg n) (Nat.one_le_cast.mpr hm1))
   · simp
+
 /-- Summability of `LSeries (rankinLogCoeffAway S α) s` on `1 < s.re` under Satake bounds. -/
 theorem lSeriesSummable_rankinLogCoeffAway {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ)
     (hα : ∀ p : ℕ, p.Prime → ∀ j : Fin n, ‖α p j‖ ≤ 1) {s : ℂ} (hs : 1 < s.re) :
@@ -639,6 +706,7 @@ theorem lSeriesSummable_rankinLogCoeffAway {n : ℕ} (S : Finset ℕ) (α : ℕ 
         (Nat.cast_nonneg _))
       (div_le_self (sq_nonneg _) (Nat.one_le_cast.mpr hm1))
   · simp
+
 private lemma natCast_pow_cpow_eq {p m : ℕ} (hp : 0 < p) (w : ℂ) :
     ((p ^ m : ℕ) : ℂ) ^ w = ((p : ℂ) ^ w) ^ m := by
   have hpm0 : ((p ^ m : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (pow_ne_zero m hp.ne')
@@ -652,9 +720,11 @@ private lemma natCast_pow_cpow_eq {p m : ℕ} (hp : 0 < p) (w : ℂ) :
     rw [← Complex.ofReal_natCast, Complex.ofReal_log (Nat.cast_nonneg p)]
   rw [hlog1, hlog2, Real.log_pow, Complex.ofReal_mul, Complex.ofReal_natCast]
   ring
+
 private lemma div_natCast_pow_cpow_eq {p m : ℕ} (hp : 0 < p) (c : ℂ) (s : ℂ) :
     c / ((p ^ m : ℕ) : ℂ) ^ s = c * ((p : ℂ) ^ (-s)) ^ m := by
   rw [div_eq_mul_inv, ← Complex.cpow_neg, natCast_pow_cpow_eq hp (-s)]
+
 private lemma conj_natCast_cpow_neg_I_mul {p : ℕ} (hp : 0 < p) (t : ℝ) :
     starRingEnd ℂ ((p : ℂ) ^ (-(Complex.I * (t : ℂ)))) = (p : ℂ) ^ (Complex.I * (t : ℂ)) := by
   have hpc0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne'
@@ -664,11 +734,13 @@ private lemma conj_natCast_cpow_neg_I_mul {p : ℕ} (hp : 0 < p) (t : ℝ) :
   congr 1
   simp only [map_mul, map_neg, Complex.conj_I, Complex.conj_ofReal]
   ring
+
 private lemma norm_natCast_cpow_neg_lt_one {p : ℕ} (hp : p.Prime) {s : ℂ} (hs : 1 < s.re) :
     ‖(p : ℂ) ^ (-s)‖ < 1 := by
   rw [Complex.norm_natCast_cpow_of_pos hp.pos, Complex.neg_re]
   exact Real.rpow_lt_one_of_one_lt_of_neg (Nat.one_lt_cast.mpr hp.one_lt)
     (neg_lt_zero.mpr (lt_trans zero_lt_one hs))
+
 private lemma exp_neg_log_one_sub_of_norm_lt_one {z : ℂ} (hz : ‖z‖ < 1) :
     Complex.exp (-Complex.log (1 - z)) = (1 - z)⁻¹ := by
   have hne : 1 - z ≠ 0 := by
@@ -676,6 +748,7 @@ private lemma exp_neg_log_one_sub_of_norm_lt_one {z : ℂ} (hz : ‖z‖ < 1) :
     have hn1 : (1 : ℝ) = ‖z‖ := by rw [← sub_eq_zero.mp h0, norm_one]
     exact (ne_of_lt hz) hn1.symm
   rw [Complex.exp_neg, Complex.exp_log hne]
+
 private lemma exp_lSeries_primePow_eq_tprod {ι : Type*} [Fintype ι] (S : Finset ℕ)
     (u : ℕ → ι → ℂ) {f : ℕ → ℂ} {s : ℂ} (hvan : ∀ k : ℕ, ¬ IsPrimePow k → f k = 0)
     (hmem : ∀ (p : Nat.Primes) (e : ℕ), p.1 ∈ S → f (p.1 ^ (e + 1)) = 0)
@@ -741,6 +814,7 @@ private lemma exp_lSeries_primePow_eq_tprod {ι : Type*} [Fintype ι] (S : Finse
   · rw [ite_eq_left hpS, ite_eq_left hpS, Complex.exp_zero]
   · rw [ite_eq_right hpS, ite_eq_right hpS, Complex.exp_sum]
     exact Finset.prod_congr rfl fun i _ ↦ exp_neg_log_one_sub_of_norm_lt_one (hu p i)
+
 private lemma primePow_if_mem {α₀ : Type*} (S : Finset ℕ) (F : ℕ → ℕ → α₀) (z : α₀)
     (p : Nat.Primes) (e : ℕ) (hpS : p.1 ∈ S) :
     (if IsPrimePow (p.1 ^ (e + 1)) ∧ (p.1 ^ (e + 1)).minFac ∉ S then
@@ -748,6 +822,7 @@ private lemma primePow_if_mem {α₀ : Type*} (S : Finset ℕ) (F : ℕ → ℕ 
      else z) = z := by
   have hmin : (p.1 ^ (e + 1)).minFac = p.1 := p.prop.pow_minFac (Nat.succ_ne_zero e)
   simp [hmin, hpS]
+
 private lemma primePow_if_eval {α₀ : Type*} (S : Finset ℕ) (F : ℕ → ℕ → α₀) (z : α₀)
     (p : Nat.Primes) (e : ℕ) (hpS : p.1 ∉ S) :
     (if IsPrimePow (p.1 ^ (e + 1)) ∧ (p.1 ^ (e + 1)).minFac ∉ S then
@@ -759,6 +834,7 @@ private lemma primePow_if_eval {α₀ : Type*} (S : Finset ℕ) (F : ℕ → ℕ
   have hfac : (p.1 ^ (e + 1)).factorization p.1 = e + 1 := by
     rw [p.prop.factorization_pow, Finsupp.single_eq_same]
   rw [ite_eq_left ⟨hpp, hmin.symm ▸ hpS⟩, hmin, hfac]
+
 /-- Infinite Euler product representation of `rankinZetaAway S s` on `1 < s.re`. -/
 theorem rankinZetaAway_eq_tprod (S : Finset ℕ) {s : ℂ} (hs : 1 < s.re) : rankinZetaAway S s =
       ∏' p : Nat.Primes, if p.1 ∈ S then 1 else (1 - (p.1 : ℂ) ^ (-s))⁻¹ := by
@@ -772,6 +848,7 @@ theorem rankinZetaAway_eq_tprod (S : Finset ℕ) {s : ℂ} (hs : 1 < s.re) : ran
     (lSeriesSummable_zetaLogCoeffAway S hs)
   rw [rankinZetaAway, heq]
   exact tprod_congr fun p ↦ by simp
+
 /-- Infinite Euler product representation of `standardEulerAway S α s` on `1 < s.re`. -/
 theorem standardEulerAway_eq_tprod {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ)
     (hα : ∀ p : ℕ, p.Prime → ∀ j : Fin n, ‖α p j‖ ≤ 1) {s : ℂ} (hs : 1 < s.re) :
@@ -792,6 +869,7 @@ theorem standardEulerAway_eq_tprod {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin 
         _ ≤ 1 * ‖(p.1 : ℂ) ^ (-s)‖ := mul_le_mul_of_nonneg_right (hα p.1 p.prop j) (norm_nonneg _)
         _ < 1 := by simpa using norm_natCast_cpow_neg_lt_one p.prop hs)
     (lSeriesSummable_standardLogCoeffAway S α hα hs)
+
 /-- Infinite Euler product representation of `rankinEulerAway S α s` on `1 < s.re`. -/
 theorem rankinEulerAway_eq_tprod {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ)
     (hα : ∀ p : ℕ, p.Prime → ∀ j : Fin n, ‖α p j‖ ≤ 1) {s : ℂ} (hs : 1 < s.re) :
@@ -827,36 +905,45 @@ theorem rankinEulerAway_eq_tprod {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n 
   by_cases hpS : p.1 ∈ S
   · simp [hpS]
   · rw [ite_eq_right hpS, ite_eq_right hpS, ← Finset.univ_product_univ, Finset.prod_product]
+
 /-- Nonvanishing of `rankinZetaAway S s`. -/
 lemma rankinZetaAway_ne_zero (S : Finset ℕ) (s : ℂ) : rankinZetaAway S s ≠ 0 :=
   Complex.exp_ne_zero _
+
 /-- Nonvanishing of `standardEulerAway S α s`. -/
 lemma standardEulerAway_ne_zero {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (s : ℂ) :
     standardEulerAway S α s ≠ 0 := Complex.exp_ne_zero _
+
 /-- Nonvanishing of `rankinEulerAway S α s`. -/
 lemma rankinEulerAway_ne_zero {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (s : ℂ) :
     rankinEulerAway S α s ≠ 0 := Complex.exp_ne_zero _
+
 /-- `jsAuxDirichletSeq` vanishes at `0`. -/
 @[scoped simp] lemma jsAuxDirichletSeq_zero {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ) :
     jsAuxDirichletSeq S α t 0 = 0 := rfl
+
 /-- `jsAuxDirichletSeq` equals `1` at `1`. -/
 @[scoped simp] lemma jsAuxDirichletSeq_one {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ) :
     jsAuxDirichletSeq S α t 1 = 1 :=
   dirichletExp_one (jsIsobaricLogCoeff_one S α t)
+
 /-- At any prime `p`, `jsAuxDirichletSeq S α t p = jsIsobaricLogCoeff S α t p`. -/
 lemma jsAuxDirichletSeq_prime {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ)
     {p : ℕ} (hp : p.Prime) : jsAuxDirichletSeq S α t p = jsIsobaricLogCoeff S α t p :=
   dirichletExp_prime (jsIsobaricLogCoeff_one S α t) hp
+
 /-- Pointwise nonnegativity `0 ≤ jsAuxDirichletSeq S α t k` for all `k : ℕ`. -/
 theorem jsAuxDirichletSeq_nonneg {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ) (k : ℕ) :
     0 ≤ jsAuxDirichletSeq S α t k :=
   dirichletExp_nonneg (jsIsobaricLogCoeff_nonneg S α t) k
+
 /-- Linear comparison `jsIsobaricLogCoeff S α t k ≤ jsAuxDirichletSeq S α t k` for `2 ≤ k`. -/
 theorem jsIsobaricLogCoeff_le_jsAuxDirichletSeq {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ)
     (t : ℝ) {k : ℕ} (hk : 2 ≤ k) : jsIsobaricLogCoeff S α t k ≤ jsAuxDirichletSeq S α t k := by
   let b : ArithmeticFunction ℝ := ⟨jsIsobaricLogCoeff S α t, jsIsobaricLogCoeff_zero S α t⟩
   exact apply_le_dirichletExp (b := b) (jsIsobaricLogCoeff_nonneg S α t)
     (jsIsobaricLogCoeff_one S α t) hk
+
 /-- Summability of `LSeries (jsIsobaricLogCoeff S α t) s` on `1 < s.re` under Satake bounds. -/
 theorem lSeriesSummable_jsIsobaricLogCoeff {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ)
     (hα : ∀ p : ℕ, p.Prime → ∀ j : Fin n, ‖α p j‖ ≤ 1) {s : ℂ} (hs : 1 < s.re) :
@@ -864,6 +951,7 @@ theorem lSeriesSummable_jsIsobaricLogCoeff {n : ℕ} (S : Finset ℕ) (α : ℕ 
   refine lSeriesSummable_of_bounded ((n + 1 : ℝ) ^ 2) (fun k _hk ↦ ?_) hs
   rw [Complex.norm_of_nonneg (jsIsobaricLogCoeff_nonneg S α t k)]
   exact jsIsobaricLogCoeff_le_sq S α t hα k
+
 private lemma term_jsIsobaricLogCoeff_eq_four_sum {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ)
     (t : ℝ) (s : ℂ) (k : ℕ) :
     LSeries.term (fun r : ℕ ↦ (jsIsobaricLogCoeff S α t r : ℂ)) s k =
@@ -925,6 +1013,7 @@ private lemma term_jsIsobaricLogCoeff_eq_four_sum {n : ℕ} (S : Finset ℕ) (α
         rankinLogCoeffAway, ite_eq_right h, standardLogCoeffAway, ite_eq_right h,
         standardLogCoeffAway, ite_eq_right h]
       simp
+
 /-- Four-sum logarithmic `LSeries` decomposition on `1 < s.re`. -/
 theorem lSeries_jsIsobaricLogCoeff_eq_four_sum {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ)
     (hα : ∀ p : ℕ, p.Prime → ∀ j : Fin n, ‖α p j‖ ≤ 1) {s : ℂ} (hs : 1 < s.re) :
@@ -956,12 +1045,14 @@ theorem lSeries_jsIsobaricLogCoeff_eq_four_sum {n : ℕ} (S : Finset ℕ) (α : 
   have hsum4 := ((HasSum.add h1 h2).add h3).add h4
   rw [LSeries, funext (term_jsIsobaricLogCoeff_eq_four_sum S α t s)]
   exact hsum4.tsum_eq
+
 /-- Summability of `LSeries (jsAuxDirichletSeq S α t) s` on `1 < s.re` under Satake bounds. -/
 theorem lSeriesSummable_jsAuxDirichletSeq {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ)
     (hα : ∀ p : ℕ, p.Prime → ∀ j : Fin n, ‖α p j‖ ≤ 1) {s : ℂ} (hs : 1 < s.re) :
     LSeriesSummable (fun k : ℕ ↦ (jsAuxDirichletSeq S α t k : ℂ)) s :=
   lSeriesSummable_dirichletExp (jsIsobaricLogCoeff_nonneg S α t)
     (jsIsobaricLogCoeff_one S α t) (lSeriesSummable_jsIsobaricLogCoeff S α t hα hs)
+
 /-- **Four-Factor Jacquet–Shalika Auxiliary Identity on `1 < s.re`**:
 `LSeries (jsAuxDirichletSeq S α t) s = ζ^S(s) L^S(s, π × π̃) L^S(s + i t, π) L^S(s - i t, π̃)`. -/
 theorem lSeries_jsAuxDirichletSeq_eq_four_euler_prod {n : ℕ} (S : Finset ℕ)
@@ -980,18 +1071,21 @@ theorem lSeries_jsAuxDirichletSeq_eq_four_euler_prod {n : ℕ} (S : Finset ℕ)
   rw [hexp, lSeries_jsIsobaricLogCoeff_eq_four_sum S α t hα hs,
     Complex.exp_add, Complex.exp_add, Complex.exp_add,
     ← rankinZetaAway_def, ← rankinEulerAway_def, ← standardEulerAway_def, ← standardEulerAway_def]
+
 /-- Real-line lower bound `1 ≤ (LSeries (jsAuxDirichletSeq S α t) σ).re` for `1 < σ`. -/
 theorem one_le_re_lSeries_jsAuxDirichletSeq {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ)
     (hα : ∀ p : ℕ, p.Prime → ∀ j : Fin n, ‖α p j‖ ≤ 1) (σ : ℝ) (hσ : 1 < σ) :
     1 ≤ (LSeries (fun k : ℕ ↦ (jsAuxDirichletSeq S α t k : ℂ)) (σ : ℂ)).re :=
   one_le_re_lSeries_dirichletExp (jsIsobaricLogCoeff_nonneg S α t) (jsIsobaricLogCoeff_one S α t)
     σ (lSeriesSummable_jsIsobaricLogCoeff S α t hα (by simpa using hσ))
+
 /-- Real-line norm lower bound `1 ≤ ‖LSeries (jsAuxDirichletSeq S α t) σ‖` for `1 < σ`. -/
 theorem one_le_norm_lSeries_jsAuxDirichletSeq {n : ℕ} (S : Finset ℕ) (α : ℕ → Fin n → ℂ) (t : ℝ)
     (hα : ∀ p : ℕ, p.Prime → ∀ j : Fin n, ‖α p j‖ ≤ 1) (σ : ℝ) (hσ : 1 < σ) :
     1 ≤ ‖LSeries (fun k : ℕ ↦ (jsAuxDirichletSeq S α t k : ℂ)) (σ : ℂ)‖ :=
   one_le_norm_lSeries_dirichletExp (jsIsobaricLogCoeff_nonneg S α t) (jsIsobaricLogCoeff_one S α t)
     σ (lSeriesSummable_jsIsobaricLogCoeff S α t hα (by simpa using hσ))
+
 /-- **Prime-Window Divergence Transfer**: if a truncated prime-power window `1 ≤ m ≤ M`
 of `jsIsobaricLogCoeff` diverges at exponent `σ > 0`, then the auxiliary Dirichlet series
 `∑_k jsAuxDirichletSeq S α t k * k ^ (-σ)` also diverges. -/
@@ -1037,6 +1131,7 @@ theorem not_summable_jsAuxDirichletSeq_of_prime_window {n : ℕ} (S : Finset ℕ
       rw [hrpow_eq]
       exact mul_le_mul_of_nonneg_right
         (jsIsobaricLogCoeff_le_jsAuxDirichletSeq S α t hpm2) hrpow_nonneg
+
 /-- `LSeriesSummable` form of prime-window divergence transfer on `s.re = σ > 0`. -/
 theorem not_lSeriesSummable_jsAuxDirichletSeq_of_prime_window {n : ℕ} (S : Finset ℕ)
     (α : ℕ → Fin n → ℂ) (t : ℝ) (M : ℕ) (hM : 1 ≤ M) (σ : ℝ) (hσ : 0 < σ)
@@ -1062,22 +1157,27 @@ theorem not_lSeriesSummable_jsAuxDirichletSeq_of_prime_window {n : ℕ} (S : Fin
 
 /-- Rank-`2` unitary Satake family `α₂(p) = (i, -i)`. -/
 def unitaryPairSatake : ℕ → Fin 2 → ℂ := fun _ ↦ ![Complex.I, -Complex.I]
+
 /-- Unfolding formula for `unitaryPairSatake`. -/
 lemma unitaryPairSatake_def (p : ℕ) : unitaryPairSatake p = ![Complex.I, -Complex.I] := rfl
+
 /-- Every coordinate of `unitaryPairSatake` has norm `1`. -/
 lemma norm_unitaryPairSatake_eq_one (p : ℕ) (j : Fin 2) : ‖unitaryPairSatake p j‖ = 1 := by
   fin_cases j
   · simp [unitaryPairSatake]
   · simp [unitaryPairSatake]
+
 /-- Bound `‖unitaryPairSatake p j‖ ≤ 1` for all `p` and `j`. -/
 lemma norm_unitaryPairSatake_le_one (p : ℕ) (j : Fin 2) : ‖unitaryPairSatake p j‖ ≤ 1 :=
   (norm_unitaryPairSatake_eq_one p j).le
+
 /-- At `m = 1` and `t = 0`, `jsIsobaricLogCoeff ∅ unitaryPairSatake 0 (p ^ 1) = 1`. -/
 theorem jsIsobaricLogCoeff_unitaryPairSatake_prime {p : ℕ} (hp : p.Prime) :
     jsIsobaricLogCoeff ∅ unitaryPairSatake 0 (p ^ 1) = 1 := by
   rw [jsIsobaricLogCoeff_prime_pow ∅ unitaryPairSatake 0 hp (Finset.notMem_empty p) le_rfl,
     Fin.sum_univ_two]
   simp [unitaryPairSatake]
+
 /-- At `m = 2` and `t = 0`, `jsIsobaricLogCoeff ∅ unitaryPairSatake 0 (p ^ 2) = 1 / 2`. -/
 theorem jsIsobaricLogCoeff_unitaryPairSatake_prime_sq {p : ℕ} (hp : p.Prime) :
     jsIsobaricLogCoeff ∅ unitaryPairSatake 0 (p ^ 2) = 1 / 2 := by
@@ -1089,20 +1189,25 @@ theorem jsIsobaricLogCoeff_unitaryPairSatake_prime_sq {p : ℕ} (hp : p.Prime) :
     simp [unitaryPairSatake]
   rw [hsum]
   norm_num
+
 /-- At every prime `p`, `1 ≤ jsAuxDirichletSeq ∅ unitaryPairSatake 0 p`. -/
 theorem one_le_jsAuxDirichletSeq_unitaryPairSatake_prime {p : ℕ} (hp : p.Prime) :
     1 ≤ jsAuxDirichletSeq ∅ unitaryPairSatake 0 p := by
   rw [jsAuxDirichletSeq_prime ∅ unitaryPairSatake 0 hp, ← pow_one p,
     jsIsobaricLogCoeff_unitaryPairSatake_prime hp]
+
 /-- Lower bound `1 ≤ ‖LSeries (jsAuxDirichletSeq ∅ unitaryPairSatake 0) 2‖`. -/
 theorem one_le_norm_lSeries_unitaryPairSatake_two :
     1 ≤ ‖LSeries (fun k : ℕ ↦ (jsAuxDirichletSeq ∅ unitaryPairSatake 0 k : ℂ)) 2‖ := by
   simpa using one_le_norm_lSeries_jsAuxDirichletSeq ∅ unitaryPairSatake 0
     (fun p _hp j ↦ norm_unitaryPairSatake_le_one p j) 2 (by norm_num)
+
 /-- Rank-`3` non-self-dual Satake family `α₃(p) = (1, i, 0)`. -/
 def asymmetricTripleSatake : ℕ → Fin 3 → ℂ := fun _ ↦ ![1, Complex.I, 0]
+
 /-- Unfolding formula for `asymmetricTripleSatake`. -/
 lemma asymmetricTripleSatake_def (p : ℕ) : asymmetricTripleSatake p = ![1, Complex.I, 0] := rfl
+
 /-- Every coordinate of `asymmetricTripleSatake` has norm at most `1`. -/
 lemma norm_asymmetricTripleSatake_le_one (p : ℕ) (j : Fin 3) :
     ‖asymmetricTripleSatake p j‖ ≤ 1 := by
@@ -1110,6 +1215,7 @@ lemma norm_asymmetricTripleSatake_le_one (p : ℕ) (j : Fin 3) :
   · simp [asymmetricTripleSatake]
   · simp [asymmetricTripleSatake]
   · simp [asymmetricTripleSatake]
+
 /-- Non-self-duality of `asymmetricTripleSatake`: trace `1 + i` differs from `1 - i`. -/
 theorem rankinRootSum_asymmetricTripleSatake_ne_conj (p : ℕ) :
     rankinRootSum (asymmetricTripleSatake p) 1 ≠
@@ -1119,6 +1225,7 @@ theorem rankinRootSum_asymmetricTripleSatake_ne_conj (p : ℕ) :
   rw [rankinRootSum, Fin.sum_univ_three] at him
   simp [asymmetricTripleSatake] at him
   linarith
+
 /-- At every prime `p`, `jsIsobaricLogCoeff ∅ asymmetricTripleSatake 0 p = 5`. -/
 theorem jsIsobaricLogCoeff_asymmetricTripleSatake_prime {p : ℕ} (hp : p.Prime) :
     jsIsobaricLogCoeff ∅ asymmetricTripleSatake 0 p = 5 := by
@@ -1134,12 +1241,14 @@ theorem jsIsobaricLogCoeff_asymmetricTripleSatake_prime {p : ℕ} (hp : p.Prime)
   rw [hval, ← Complex.normSq_eq_norm_sq]
   simp [Complex.normSq_apply]
   norm_num
+
 /-- Strictly positive auxiliary Dirichlet coefficient at every prime `p` for `α₃`. -/
 theorem jsAuxDirichletSeq_asymmetricTripleSatake_prime_pos {p : ℕ} (hp : p.Prime) :
     0 < jsAuxDirichletSeq ∅ asymmetricTripleSatake 0 p := by
   rw [jsAuxDirichletSeq_prime ∅ asymmetricTripleSatake 0 hp,
     jsIsobaricLogCoeff_asymmetricTripleSatake_prime hp]
   norm_num
+
 /-- Strictly positive auxiliary Dirichlet coefficient at every prime square `p ^ 2` for `α₃`. -/
 theorem jsAuxDirichletSeq_asymmetricTripleSatake_prime_sq_pos {p : ℕ} (hp : p.Prime) :
     0 < jsAuxDirichletSeq ∅ asymmetricTripleSatake 0 (p ^ 2) := by
@@ -1159,53 +1268,66 @@ theorem jsAuxDirichletSeq_asymmetricTripleSatake_prime_sq_pos {p : ℕ} (hp : p.
     rw [hval]
     norm_num
   linarith
+
 /-- Summability of `LSeries (jsAuxDirichletSeq ∅ asymmetricTripleSatake 0) 2`. -/
 theorem lSeriesSummable_asymmetricTripleSatake_two :
     LSeriesSummable (fun k : ℕ ↦ (jsAuxDirichletSeq ∅ asymmetricTripleSatake 0 k : ℂ)) 2 :=
   lSeriesSummable_jsAuxDirichletSeq ∅ asymmetricTripleSatake 0
     (fun p _hp j ↦ norm_asymmetricTripleSatake_le_one p j) (by norm_num)
+
 /-- Norm lower bound `1 ≤ ‖LSeries (jsAuxDirichletSeq ∅ asymmetricTripleSatake 0) 2‖`. -/
 theorem one_le_norm_lSeries_asymmetricTripleSatake_two :
     1 ≤ ‖LSeries (fun k : ℕ ↦ (jsAuxDirichletSeq ∅ asymmetricTripleSatake 0 k : ℂ)) 2‖ := by
   simpa using one_le_norm_lSeries_jsAuxDirichletSeq ∅ asymmetricTripleSatake 0
     (fun p _hp j ↦ norm_asymmetricTripleSatake_le_one p j) 2 (by norm_num)
+
 /-- Truncated Rankin–Selberg-free linear term `1 + 2 Re(z)`. -/
 def truncatedLinearIsobaric (z : ℂ) : ℝ := 1 + 2 * z.re
+
 /-- Unfolding formula for `truncatedLinearIsobaric`. -/
 lemma truncatedLinearIsobaric_def (z : ℂ) : truncatedLinearIsobaric z = 1 + 2 * z.re := rfl
+
 /-- `truncatedLinearIsobaric z` equals `Re(1 + z + z̄)`. -/
 lemma truncatedLinearIsobaric_eq_re (z : ℂ) :
     truncatedLinearIsobaric z = (1 + z + starRingEnd ℂ z).re := by
   simp [truncatedLinearIsobaric]
   ring
+
 /-- At `z = -2`, the Rankin–Selberg-free combination equals `-3`. -/
 theorem truncatedLinearIsobaric_neg_two_eq : truncatedLinearIsobaric (-2 : ℂ) = -3 := by
   simp [truncatedLinearIsobaric]
   norm_num
+
 /-- Strict negativity `1 + 2 Re(-2) < 0` when omitting the Rankin–Selberg term. -/
 theorem truncatedLinearIsobaric_neg_two_lt_zero : truncatedLinearIsobaric (-2 : ℂ) < 0 := by
   rw [truncatedLinearIsobaric_neg_two_eq]
   norm_num
+
 /-- Rank-`2` negative unitary Satake family `![-1, -1]` witnessing sharpness. -/
 def negPairSatake : ℕ → Fin 2 → ℂ := fun _ ↦ ![-1, -1]
+
 /-- Unfolding formula for `negPairSatake`. -/
 lemma negPairSatake_def (p : ℕ) : negPairSatake p = ![-1, -1] := rfl
+
 /-- Every coordinate of `negPairSatake` is unitary (`‖negPairSatake p j‖ = 1`). -/
 lemma norm_negPairSatake_eq_one (p : ℕ) (j : Fin 2) : ‖negPairSatake p j‖ = 1 := by
   fin_cases j
   · simp [negPairSatake]
   · simp [negPairSatake]
+
 /-- At `m = 1`, the local trace of `negPairSatake` equals `-2`. -/
 lemma rankinRootSum_negPairSatake_one (p : ℕ) : rankinRootSum (negPairSatake p) 1 = -2 := by
   rw [rankinRootSum, Fin.sum_univ_two]
   simp [negPairSatake]
   norm_num
+
 /-- **Rankin–Selberg Sharpness Counterexample (`n = 2`)**: for `α_p = (-1, -1)` at `t = 0` and
 `m = 1`, `1 + 2 Re(z) = -3 < 0`, proving `L(s, π × π̃)` is indispensable for positivity. -/
 theorem truncatedLinearIsobaric_negPairSatake_lt_zero (p : ℕ) :
     truncatedLinearIsobaric (rankinRootSum (negPairSatake p) 1) < 0 := by
   rw [rankinRootSum_negPairSatake_one]
   exact truncatedLinearIsobaric_neg_two_lt_zero
+
 /-- Restoring the Rankin–Selberg term `|-2| ^ 2 = 4` turns `-3` into `+1 > 0`. -/
 theorem jsIsobaricLogCoeff_negPairSatake_prime {p : ℕ} (hp : p.Prime) :
     jsIsobaricLogCoeff ∅ negPairSatake 0 p = 1 := by

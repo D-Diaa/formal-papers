@@ -174,6 +174,7 @@ noncomputable instance instAddPoint : Add E.Point where
 
 /-- Right neutrality of $O = (0, 1)$ for unified rational addition on $E_{a,d}(K)$. -/
 protected theorem add_zero (P : E.Point) : P + 0 = P := by ext <;> simp
+
 /-- Left neutrality of $O = (0, 1)$ for unified rational addition on $E_{a,d}(K)$. -/
 protected theorem zero_add (P : E.Point) : 0 + P = P := by ext <;> simp
 
@@ -877,6 +878,7 @@ def edwardsOneThirdOrderFourPoint : (edwardsCurve (1 / 3 : ℚ)).Point :=
 
 /-- The $x$-coordinate of `edwardsOneThirdOrderFourPoint` is $1$. -/
 @[simp] theorem edwardsOneThirdOrderFourPoint_fst : edwardsOneThirdOrderFourPoint.1.1 = 1 := (rfl)
+
 /-- The $y$-coordinate of `edwardsOneThirdOrderFourPoint` is $0$. -/
 @[simp] theorem edwardsOneThirdOrderFourPoint_snd : edwardsOneThirdOrderFourPoint.1.2 = 0 := (rfl)
 
@@ -910,6 +912,7 @@ def edwardsOneThirdGenericPoint : (edwardsCurve (1 / 3 : ℚ)).Point :=
 
 /-- The $x$-coordinate of `edwardsOneThirdGenericPoint` is $2$. -/
 @[simp] theorem edwardsOneThirdGenericPoint_fst : edwardsOneThirdGenericPoint.1.1 = 2 := (rfl)
+
 /-- The $y$-coordinate of `edwardsOneThirdGenericPoint` is $3$. -/
 @[simp] theorem edwardsOneThirdGenericPoint_snd : edwardsOneThirdGenericPoint.1.2 = 3 := (rfl)
 

@@ -152,11 +152,13 @@ private theorem bilin_step1 {ι₁ ι₂ κ₁ : Type*} [Fintype ι₁] [Fintype
     (h : ∀ k₁, ∑ i, F (b₁ i) k₁ = ∑ j, F (b₂ j) k₁) :
     ∑ i, ∑ k₁, F (b₁ i) k₁ = ∑ j, ∑ k₁, F (b₂ j) k₁ :=
   Finset.sum_comm.trans <| (Finset.sum_congr rfl fun k₁ _ ↦ h k₁).trans Finset.sum_comm
+
 private theorem bilin_step2 {ι₁ ι₂ κ₁ κ₂ : Type*} [Fintype ι₁] [Fintype ι₂] [Fintype κ₁]
     [Fintype κ₂] (b₁ : OrthonormalBasis ι₁ ℝ W) (b₂ : OrthonormalBasis ι₂ ℝ W)
     (F : W → κ₁ → κ₂ → ℝ) (h : ∀ k₁ k₂, ∑ i, F (b₁ i) k₁ k₂ = ∑ j, F (b₂ j) k₁ k₂) :
     ∑ i, ∑ k₁, ∑ k₂, F (b₁ i) k₁ k₂ = ∑ j, ∑ k₁, ∑ k₂, F (b₂ j) k₁ k₂ :=
   bilin_step1 b₁ b₂ (fun x k₁ ↦ ∑ k₂, F x k₁ k₂) fun k₁ ↦ bilin_step1 b₁ b₂ (F · k₁) (h k₁)
+
 private theorem bilin_step3 {ι₁ ι₂ κ₁ κ₂ κ₃ : Type*} [Fintype ι₁] [Fintype ι₂] [Fintype κ₁]
     [Fintype κ₂] [Fintype κ₃] (b₁ : OrthonormalBasis ι₁ ℝ W) (b₂ : OrthonormalBasis ι₂ ℝ W)
     (F : W → κ₁ → κ₂ → κ₃ → ℝ)
@@ -164,6 +166,7 @@ private theorem bilin_step3 {ι₁ ι₂ κ₁ κ₂ κ₃ : Type*} [Fintype ι�
     ∑ i, ∑ k₁, ∑ k₂, ∑ k₃, F (b₁ i) k₁ k₂ k₃ = ∑ j, ∑ k₁, ∑ k₂, ∑ k₃, F (b₂ j) k₁ k₂ k₃ :=
   bilin_step1 b₁ b₂ (fun x k₁ ↦ ∑ k₂, ∑ k₃, F x k₁ k₂ k₃)
     fun k₁ ↦ bilin_step2 b₁ b₂ (F · k₁) (h k₁)
+
 private theorem bilin_step4 {ι₁ ι₂ κ₁ κ₂ κ₃ κ₄ : Type*} [Fintype ι₁] [Fintype ι₂] [Fintype κ₁]
     [Fintype κ₂] [Fintype κ₃] [Fintype κ₄] (b₁ : OrthonormalBasis ι₁ ℝ W)
     (b₂ : OrthonormalBasis ι₂ ℝ W) (F : W → κ₁ → κ₂ → κ₃ → κ₄ → ℝ)
@@ -172,6 +175,7 @@ private theorem bilin_step4 {ι₁ ι₂ κ₁ κ₂ κ₃ κ₄ : Type*} [Finty
       ∑ j, ∑ k₁, ∑ k₂, ∑ k₃, ∑ k₄, F (b₂ j) k₁ k₂ k₃ k₄ :=
   bilin_step1 b₁ b₂ (fun x k₁ ↦ ∑ k₂, ∑ k₃, ∑ k₄, F x k₁ k₂ k₃ k₄)
     fun k₁ ↦ bilin_step3 b₁ b₂ (F · k₁) (h k₁)
+
 private theorem bilin_step5 {ι₁ ι₂ κ₁ κ₂ κ₃ κ₄ κ₅ : Type*} [Fintype ι₁] [Fintype ι₂]
     [Fintype κ₁] [Fintype κ₂] [Fintype κ₃] [Fintype κ₄] [Fintype κ₅]
     (b₁ : OrthonormalBasis ι₁ ℝ W) (b₂ : OrthonormalBasis ι₂ ℝ W)
@@ -186,9 +190,11 @@ end BilinStep
 private def quadL1 (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) (v₂ v₃ v₄ : W) : W →ₗ[ℝ] ℝ :=
   { toFun := fun x ↦ T x v₂ v₃ v₄, map_add' := fun _ _ ↦ by simp [map_add],
     map_smul' := fun _ _ ↦ by simp [map_smul] }
+
 private def quadL2 (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) (v₁ v₃ v₄ : W) : W →ₗ[ℝ] ℝ :=
   { toFun := fun x ↦ T v₁ x v₃ v₄, map_add' := fun _ _ ↦ by simp [map_add],
     map_smul' := fun _ _ ↦ by simp [map_smul] }
+
 private def quadL3 (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) (v₁ v₂ v₄ : W) : W →ₗ[ℝ] ℝ :=
   { toFun := fun x ↦ T v₁ v₂ x v₄, map_add' := fun _ _ ↦ by simp [map_add],
     map_smul' := fun _ _ ↦ by simp [map_smul] }
@@ -423,12 +429,16 @@ theorem covFormNormSq_riemannTensorCLM_eq_quadHilbertSchmidtNormSq (x : M) :
 
 private def vec4 {α : Type*} (v₀ v₁ v₂ v₃ : α) : Fin 4 → α
   | 0 => v₀ | 1 => v₁ | 2 => v₂ | 3 => v₃
+
 private theorem vec4_upd0 {α : Type*} (a' a b c d : α) :
     Function.update (vec4 a b c d) 0 a' = vec4 a' b c d := by ext i; fin_cases i <;> rfl
+
 private theorem vec4_upd1 {α : Type*} (b' a b c d : α) :
     Function.update (vec4 a b c d) 1 b' = vec4 a b' c d := by ext i; fin_cases i <;> rfl
+
 private theorem vec4_upd2 {α : Type*} (c' a b c d : α) :
     Function.update (vec4 a b c d) 2 c' = vec4 a b c' d := by ext i; fin_cases i <;> rfl
+
 private theorem vec4_upd3 {α : Type*} (d' a b c d : α) :
     Function.update (vec4 a b c d) 3 d' = vec4 a b c d' := by ext i; fin_cases i <;> rfl
 
@@ -1241,14 +1251,19 @@ end Witnesses
 section ConcreteWitnesses
 
 private def kdelta {κ : Type*} [DecidableEq κ] (i j : κ) : ℝ := if i = j then 1 else 0
+
 private theorem kdelta_symm {κ : Type*} [DecidableEq κ] (i j : κ) :
     kdelta i j = kdelta j i := by simp only [kdelta, eq_comm]
+
 private theorem kdelta_sq {κ : Type*} [DecidableEq κ] (i j : κ) :
     kdelta i j * kdelta i j = kdelta i j := by simp only [kdelta]; split_ifs <;> norm_num
+
 private theorem sum_kdelta_mul {κ : Type*} [Fintype κ] [DecidableEq κ] (i : κ) (f : κ → ℝ) :
     ∑ j, kdelta i j * f j = f i := by simp [kdelta]
+
 private theorem sum_kdelta_mul' {κ : Type*} [Fintype κ] [DecidableEq κ] (i : κ) (f : κ → ℝ) :
     ∑ j, kdelta j i * f j = f i := by simp [kdelta]
+
 private theorem sum_kdelta_one {κ : Type*} [Fintype κ] [DecidableEq κ] (i : κ) :
     ∑ j, kdelta i j = 1 := by simp [kdelta]
 

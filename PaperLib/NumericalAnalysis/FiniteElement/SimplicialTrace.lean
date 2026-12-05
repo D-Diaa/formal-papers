@@ -769,6 +769,7 @@ noncomputable def refSimplex (d : ℕ) : Affine.Simplex ℝ (EuclideanSpace ℝ 
       congrArg (fun v : EuclideanSpace ℝ (Fin d) ↦ v.ofLp j) hc
 
 @[simp] theorem refSimplex_points_zero (d : ℕ) : (refSimplex d).points 0 = 0 := rfl
+
 theorem refSimplex_points_succ (d : ℕ) (j : Fin d) :
     (refSimplex d).points j.succ = EuclideanSpace.single j (1 : ℝ) := rfl
 
@@ -1204,8 +1205,10 @@ noncomputable def thinTriangle2D {ε : ℝ} (hε : 0 < ε) :
 
 @[simp] theorem thinTriangle2D_points_zero {ε : ℝ} (hε : 0 < ε) :
     (thinTriangle2D hε).points 0 = WithLp.toLp 2 ![(0 : ℝ), 0] := rfl
+
 @[simp] theorem thinTriangle2D_points_one {ε : ℝ} (hε : 0 < ε) :
     (thinTriangle2D hε).points 1 = WithLp.toLp 2 ![(1 : ℝ), 0] := rfl
+
 @[simp] theorem thinTriangle2D_points_two {ε : ℝ} (hε : 0 < ε) :
     (thinTriangle2D hε).points 2 = WithLp.toLp 2 ![(0 : ℝ), ε] := rfl
 

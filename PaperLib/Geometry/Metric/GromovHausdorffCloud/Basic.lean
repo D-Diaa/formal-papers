@@ -87,26 +87,33 @@ namespace ScaledMetric
 
 /-- Canonical wrapper sending $x \in X$ to `ScaledMetric r X`. -/
 def ofVal (r : ℝ≥0) {X : Type*} (x : X) : ScaledMetric r X := ⟨x⟩
+
 /-- Equational unfolding of `Metric.ScaledMetric.ofVal`. -/
 theorem ofVal_def (r : ℝ≥0) {X : Type*} (x : X) : ofVal r x = ⟨x⟩ := rfl
+
 @[simp, grind =] theorem ofVal_val (r : ℝ≥0) {X : Type*} (x : X) : (ofVal r x).val = x := rfl
+
 @[simp, grind =] theorem val_ofVal {r : ℝ≥0} {X : Type*} (x : ScaledMetric r X) :
     ofVal r x.val = x := rfl
 
 /-- Canonical bijection between `ScaledMetric r X` and `X`. -/
 def equivVal (r : ℝ≥0) (X : Type*) : ScaledMetric r X ≃ X :=
   ⟨val, ofVal r, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equivVal_apply {r : ℝ≥0} {X : Type*} (x : ScaledMetric r X) :
     equivVal r X x = x.val := rfl
+
 @[simp, grind =] theorem equivVal_symm_apply {r : ℝ≥0} {X : Type*} (x : X) :
     (equivVal r X).symm x = ofVal r x := rfl
 
 /-- `ScaledMetric r X` inherits nonemptiness from `X`. -/
 instance instNonempty {r : ℝ≥0} {X : Type*} [Nonempty X] : Nonempty (ScaledMetric r X) :=
   (equivVal r X).nonempty
+
 /-- `ScaledMetric r X` inherits a default element from `X`. -/
 instance instInhabited {r : ℝ≥0} {X : Type*} [Inhabited X] : Inhabited (ScaledMetric r X) :=
   ⟨⟨default⟩⟩
+
 /-- `ScaledMetric r X` is a subsingleton whenever `X` is. -/
 instance instSubsingleton {r : ℝ≥0} {X : Type*} [Subsingleton X] :
     Subsingleton (ScaledMetric r X) := (equivVal r X).subsingleton
@@ -128,18 +135,22 @@ instance instPseudoMetricSpace : PseudoMetricSpace (ScaledMetric r X) where
 
 @[simp, grind =] theorem dist_eq (x y : ScaledMetric r X) :
     dist x y = (r : ℝ) * dist x.val y.val := rfl
+
 /-- Distance between two constructor elements of `ScaledMetric r X`. -/
 theorem dist_mk (x y : X) : dist (⟨x⟩ : ScaledMetric r X) ⟨y⟩ = (r : ℝ) * dist x y := rfl
+
 @[simp, grind =] theorem edist_eq (x y : ScaledMetric r X) :
     edist x y = (r : ℝ≥0∞) * edist x.val y.val := rfl
 
 variable (r) in
 /-- The canonical map `ofVal r : X → ScaledMetric r X` is $r$-Lipschitz for every $r \ge 0$. -/
 theorem lipschitzWith_ofVal : LipschitzWith r (ofVal r : X → ScaledMetric r X) := fun _ _ ↦ le_rfl
+
 variable (r) in
 /-- The canonical map `ofVal r : X → ScaledMetric r X` is continuous for every $r \ge 0$. -/
 theorem continuous_ofVal : Continuous (ofVal r : X → ScaledMetric r X) :=
   (lipschitzWith_ofVal r).continuous
+
 /-- `ScaledMetric r X` is path-connected for all $r \ge 0$ whenever `X` is path-connected. -/
 instance instPathConnectedSpace [PathConnectedSpace X] : PathConnectedSpace (ScaledMetric r X) :=
   (equivVal r X).symm.surjective.pathConnectedSpace (continuous_ofVal r)
@@ -156,6 +167,7 @@ def homeomorphVal [NeZero r] : ScaledMetric r X ≃ₜ X where
 
 @[simp] theorem homeomorphVal_apply [NeZero r] (x : ScaledMetric r X) :
     homeomorphVal r X x = x.val := rfl
+
 @[simp] theorem homeomorphVal_symm_apply [NeZero r] (x : X) :
     (homeomorphVal r X).symm x = ofVal r x := rfl
 
@@ -406,14 +418,17 @@ namespace ProdL1
 /-- Canonical equivalence between `ProdL1 X Y` and `X × Y`. -/
 def equivProd (X Y : Type*) : ProdL1 X Y ≃ X × Y :=
   ⟨fun p ↦ (p.fst, p.snd), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equivProd_apply {X Y : Type*} (p : ProdL1 X Y) :
     equivProd X Y p = (p.fst, p.snd) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply {X Y : Type*} (p : X × Y) :
     (equivProd X Y).symm p = ⟨p.1, p.2⟩ := rfl
 
 /-- `ProdL1 X Y` is nonempty whenever both `X` and `Y` are nonempty. -/
 instance instNonempty {X Y : Type*} [Nonempty X] [Nonempty Y] : Nonempty (ProdL1 X Y) :=
   (equivProd X Y).nonempty
+
 /-- `ProdL1 X Y` is inhabited whenever both `X` and `Y` are inhabited. -/
 instance instInhabited {X Y : Type*} [Inhabited X] [Inhabited Y] : Inhabited (ProdL1 X Y) :=
   ⟨⟨default, default⟩⟩
@@ -434,6 +449,7 @@ instance instPseudoMetricSpace : PseudoMetricSpace (ProdL1 X Y) where
 
 @[simp, grind =] theorem dist_eq (p q : ProdL1 X Y) :
     dist p q = dist p.fst q.fst + dist p.snd q.snd := rfl
+
 @[simp, grind =] theorem edist_eq (p q : ProdL1 X Y) :
     edist p q = edist p.fst q.fst + edist p.snd q.snd := rfl
 
@@ -455,6 +471,7 @@ def homeomorphProd : ProdL1 X Y ≃ₜ X × Y where
       le_max_right (dist p.1 q.1) (dist p.2 q.2)]).continuous
 
 @[simp] theorem homeomorphProd_apply (p : ProdL1 X Y) : homeomorphProd X Y p = (p.fst, p.snd) := rfl
+
 @[simp] theorem homeomorphProd_symm_apply (p : X × Y) :
     (homeomorphProd X Y).symm p = ⟨p.1, p.2⟩ := rfl
 
@@ -590,14 +607,17 @@ namespace ProdL2
 /-- Canonical equivalence between `ProdL2 X Y` and `X × Y`. -/
 def equivProd (X Y : Type*) : ProdL2 X Y ≃ X × Y :=
   ⟨fun p ↦ (p.fst, p.snd), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equivProd_apply {X Y : Type*} (p : ProdL2 X Y) :
     equivProd X Y p = (p.fst, p.snd) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply {X Y : Type*} (p : X × Y) :
     (equivProd X Y).symm p = ⟨p.1, p.2⟩ := rfl
 
 /-- `ProdL2 X Y` is nonempty whenever both `X` and `Y` are nonempty. -/
 instance instNonempty {X Y : Type*} [Nonempty X] [Nonempty Y] : Nonempty (ProdL2 X Y) :=
   (equivProd X Y).nonempty
+
 /-- `ProdL2 X Y` is inhabited whenever both `X` and `Y` are inhabited. -/
 instance instInhabited {X Y : Type*} [Inhabited X] [Inhabited Y] : Inhabited (ProdL2 X Y) :=
   ⟨⟨default, default⟩⟩
@@ -694,6 +714,7 @@ def homeomorphProd : ProdL2 X Y ≃ₜ X × Y where
       le_max_right (dist p.1 q.1) (dist p.2 q.2)]).continuous
 
 @[simp] theorem homeomorphProd_apply (p : ProdL2 X Y) : homeomorphProd X Y p = (p.fst, p.snd) := rfl
+
 @[simp] theorem homeomorphProd_symm_apply (p : X × Y) :
     (homeomorphProd X Y).symm p = ⟨p.1, p.2⟩ := rfl
 

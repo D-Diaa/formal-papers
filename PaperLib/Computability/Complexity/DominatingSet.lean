@@ -64,13 +64,16 @@ abbrev DominatingSetInstance : Type := SimpleGraph.FinGraph × ℕ
 adjacency-matrix bit-string `SimpleGraph.encodeFinGraph G` with `unaryUnit k`. -/
 noncomputable def encodeDominatingSet : DominatingSetInstance → List (Bool ⊕ Unit) :=
   encodeProdList SimpleGraph.encodeFinGraph unaryUnit
+
 lemma encodeDominatingSet_def (I : DominatingSetInstance) :
     encodeDominatingSet I = encodeProdList SimpleGraph.encodeFinGraph unaryUnit I := by
   unfold encodeDominatingSet; rfl
+
 @[simp, grind =] lemma encodeDominatingSet_apply (G : SimpleGraph.FinGraph) (k : ℕ) :
     encodeDominatingSet (G, k) =
       (SimpleGraph.encodeFinGraph G).map Sum.inl ++ (unaryUnit k).map Sum.inr := by
   rw [encodeDominatingSet_def]; exact encodeProdList_apply SimpleGraph.encodeFinGraph unaryUnit G k
+
 @[simp, grind =] lemma length_encodeDominatingSet (I : DominatingSetInstance) :
     (encodeDominatingSet I).length = I.1.1 * I.1.1 + I.2 := by simp [encodeDominatingSet_def]
 
@@ -89,9 +92,11 @@ theorem encodeDominatingSet_injective : Function.Injective encodeDominatingSet :
 dominating vertex finset `D` of cardinality at most `k`. -/
 def dominatingSetLanguage : Set DominatingSetInstance :=
   {I | ∃ D : Finset (Fin I.1.1), I.1.2.IsDominatingSet (D : Set (Fin I.1.1)) ∧ D.card ≤ I.2}
+
 lemma dominatingSetLanguage_def :
     dominatingSetLanguage = {I : DominatingSetInstance |
       ∃ D : Finset (Fin I.1.1), I.1.2.IsDominatingSet (D : Set (Fin I.1.1)) ∧ D.card ≤ I.2} := rfl
+
 @[simp, grind =] lemma mem_dominatingSetLanguage_iff {I : DominatingSetInstance} :
     I ∈ dominatingSetLanguage ↔
       ∃ D : Finset (Fin I.1.1), I.1.2.IsDominatingSet (D : Set (Fin I.1.1)) ∧ D.card ≤ I.2 :=
@@ -109,18 +114,23 @@ theorem mem_dominatingSetLanguage_iff_dominationNumber_le (I : DominatingSetInst
 to `dominatingSetLanguage`. -/
 def posDominatingSetLanguage : Set DominatingSetInstance :=
   {I | 1 ≤ I.2 ∧ I ∈ dominatingSetLanguage}
+
 lemma posDominatingSetLanguage_def :
     posDominatingSetLanguage = {I : DominatingSetInstance | 1 ≤ I.2 ∧ I ∈ dominatingSetLanguage} :=
   rfl
+
 @[simp, grind =] lemma mem_posDominatingSetLanguage_iff {I : DominatingSetInstance} :
     I ∈ posDominatingSetLanguage ↔ 1 ≤ I.2 ∧ I ∈ dominatingSetLanguage := Iff.rfl
 
 /-- Concrete positive Dominating Set witness ($K_2$ with target `k = 1`). -/
 def yesWitnessDominatingSet : DominatingSetInstance := (⟨2, ⊤⟩, 1)
+
 /-- Concrete negative Dominating Set witness ($\overline{K_2}$ with target `k = 1`). -/
 def noWitnessDominatingSet : DominatingSetInstance := (⟨2, ⊥⟩, 1)
+
 /-- `yesWitnessDominatingSet` has positive target `1 ≤ I.2`. -/
 theorem one_le_target_yesWitnessDominatingSet : 1 ≤ yesWitnessDominatingSet.2 := le_rfl
+
 /-- `noWitnessDominatingSet` has positive target `1 ≤ I.2`. -/
 theorem one_le_target_noWitnessDominatingSet : 1 ≤ noWitnessDominatingSet.2 := le_rfl
 
@@ -128,6 +138,7 @@ theorem one_le_target_noWitnessDominatingSet : 1 ≤ noWitnessDominatingSet.2 :=
 theorem yesWitnessDominatingSet_mem_pos : yesWitnessDominatingSet ∈ posDominatingSetLanguage := by
   rw [mem_posDominatingSetLanguage_iff, mem_dominatingSetLanguage_iff_dominationNumber_le]
   exact ⟨le_rfl, SimpleGraph.dominationNumber_top_fin_two.le⟩
+
 /-- `yesWitnessDominatingSet` belongs to `dominatingSetLanguage`. -/
 theorem yesWitnessDominatingSet_mem : yesWitnessDominatingSet ∈ dominatingSetLanguage :=
   yesWitnessDominatingSet_mem_pos.2
@@ -137,6 +148,7 @@ theorem noWitnessDominatingSet_not_mem : noWitnessDominatingSet ∉ dominatingSe
   rw [mem_dominatingSetLanguage_iff_dominationNumber_le]
   change ¬ (⊥ : SimpleGraph (Fin 2)).dominationNumber ≤ 1
   rw [SimpleGraph.dominationNumber_bot_fin_two]; omega
+
 /-- `noWitnessDominatingSet` does not belong to `posDominatingSetLanguage`. -/
 theorem noWitnessDominatingSet_not_mem_pos : noWitnessDominatingSet ∉ posDominatingSetLanguage :=
   fun h ↦ noWitnessDominatingSet_not_mem h.2
@@ -147,6 +159,7 @@ theorem exists_mem_and_not_mem_dominatingSetLanguage :
       1 ≤ I₁.2 ∧ 1 ≤ I₂.2 ∧ I₁ ∈ dominatingSetLanguage ∧ I₂ ∉ dominatingSetLanguage :=
   ⟨yesWitnessDominatingSet, noWitnessDominatingSet, le_rfl, le_rfl,
     yesWitnessDominatingSet_mem, noWitnessDominatingSet_not_mem⟩
+
 /-- Non-vacuity: `posDominatingSetLanguage` contains both yes- and no-instances with `1 ≤ I.2`. -/
 theorem exists_mem_and_not_mem_posDominatingSetLanguage :
     ∃ I₁ I₂ : DominatingSetInstance,
@@ -160,51 +173,64 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma ple {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma pset {f : α → List Bool} {g : α → ℕ} {h : α → Bool}
     (hf : ComputableInPolyTime ea id f) (hg : ComputableInPolyTime ea unaryUnit g)
     (hh : ComputableInPolyTime ea encodeBool h) :
     ComputableInPolyTime ea id (fun x ↦ (f x).set (g x) (h x)) :=
   ((hf.prodMk hg).prodMk hh).comp computableInPolyTime_list_set
+
 private lemma preplicate {f : α → ℕ} {g : α → Bool}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea encodeBool g) :
     ComputableInPolyTime ea id (fun x ↦ List.replicate (f x) (g x)) :=
@@ -216,11 +242,13 @@ theorem computableInPolyTime_graph_dominatingSet :
     ComputableInPolyTime encodeDominatingSet SimpleGraph.encodeFinGraph Prod.fst := by
   rw [funext encodeDominatingSet_def]
   exact computableInPolyTime_fst SimpleGraph.encodeFinGraph unaryUnit
+
 /-- Extracting the target `I.2 : ℕ` (in unary) from `I : DominatingSetInstance` is in FP. -/
 theorem computableInPolyTime_target_dominatingSet :
     ComputableInPolyTime encodeDominatingSet unaryUnit Prod.snd := by
   rw [funext encodeDominatingSet_def]
   exact computableInPolyTime_snd SimpleGraph.encodeFinGraph unaryUnit
+
 /-- Extracting the vertex count `I.1.1 : ℕ` (in unary) from `I : DominatingSetInstance` is in FP. -/
 theorem computableInPolyTime_numVertices_dominatingSet :
     ComputableInPolyTime encodeDominatingSet unaryUnit (fun I ↦ I.1.1) :=
@@ -379,6 +407,7 @@ def threeSATToDominatingSet (Φ : ThreeSATInstance) : DominatingSetInstance :=
         (fun ⟨hu, hv, hd⟩ ↦ Or.inl ⟨hv, hu, hd.symm⟩) (fun h' ↦ h'.elim (Or.inr ∘ Or.inr)
           (Or.inr ∘ Or.inl))⟩⟩
       loopless := ⟨fun _ h ↦ h.1 rfl⟩ }⟩, n + 1)
+
 lemma threeSATToDominatingSet_def (Φ : ThreeSATInstance) :
     threeSATToDominatingSet Φ =
       (let n := Φ.numVars; let m := Φ.clauses.length
@@ -394,16 +423,20 @@ lemma threeSATToDominatingSet_def (Φ : ThreeSATInstance) :
              (fun ⟨hu, hv, hd⟩ ↦ Or.inl ⟨hv, hu, hd.symm⟩) (fun h' ↦ h'.elim (Or.inr ∘ Or.inr)
                (Or.inr ∘ Or.inl))⟩⟩
            loopless := ⟨fun _ h ↦ h.1 rfl⟩ }⟩, n + 1)) := rfl
+
 @[simp, grind =] lemma threeSATToDominatingSet_numVertices (Φ : ThreeSATInstance) :
     (threeSATToDominatingSet Φ).1.1 = 3 * Φ.numVars + Φ.clauses.length + 1 := rfl
+
 @[simp, grind =] lemma threeSATToDominatingSet_target (Φ : ThreeSATInstance) :
     (threeSATToDominatingSet Φ).2 = Φ.numVars + 1 := rfl
 
 private lemma domSetClauseLit_lt_three_mul {n : ℕ} (var : Fin n) (pol : Bool) :
     domSetClauseLit var.1 pol < 3 * n := by
   dsimp only [domSetClauseLit]; have := var.2; split_ifs <;> omega
+
 private lemma domSetClauseLit_mod_ne_two (var : ℕ) (pol : Bool) :
     domSetClauseLit var pol % 3 ≠ 2 := by dsimp only [domSetClauseLit]; split_ifs <;> omega
+
 private lemma domSetClauseAdj_target_lt {Φ : ThreeSATInstance} {u v : ℕ}
     (h : domSetClauseAdj Φ u v) : v < 3 * Φ.numVars ∧ v % 3 ≠ 2 := by
   rcases h with ⟨hu1, hu2, rfl | rfl | rfl⟩ <;>
@@ -552,6 +585,7 @@ private lemma threeSATToDominatingSet_complete (Φ : ThreeSATInstance)
 theorem threeSATToDominatingSet_mem_iff (Φ : ThreeSATInstance) :
     threeSATToDominatingSet Φ ∈ dominatingSetLanguage ↔ Φ ∈ threeSATLanguage :=
   ⟨threeSATToDominatingSet_sound Φ, threeSATToDominatingSet_complete Φ⟩
+
 /-- Exact soundness and completeness for Positive Dominating Set:
 `threeSATToDominatingSet Φ ∈ posDominatingSetLanguage` if and only if `Φ ∈ threeSATLanguage`. -/
 theorem threeSATToDominatingSet_pos_mem_iff (Φ : ThreeSATInstance) :
@@ -659,6 +693,7 @@ theorem polyTimeManyOneReducible_threeSAT_dominatingSet :
       threeSATLanguage dominatingSetLanguage :=
   polyTimeManyOneReducible_iff.mpr ⟨threeSATToDominatingSet,
     computableInPolyTime_threeSATToDominatingSet, fun Φ ↦ (threeSATToDominatingSet_mem_iff Φ).symm⟩
+
 /-- Polynomial-time many-one reduction from `threeSATLanguage` to `posDominatingSetLanguage`. -/
 theorem polyTimeManyOneReducible_threeSAT_posDominatingSet :
     PolyTimeManyOneReducible encodeThreeSAT encodeDominatingSet
@@ -670,12 +705,14 @@ theorem polyTimeManyOneReducible_threeSAT_posDominatingSet :
 /-- `dominatingSetLanguage` is unconditionally $\mathrm{NP}$-hard under `encodeDominatingSet`. -/
 theorem dominatingSetLanguage_isNPHard : IsNPHard encodeDominatingSet dominatingSetLanguage :=
   IsNPHard.of_threeSAT_reducible polyTimeManyOneReducible_threeSAT_dominatingSet
+
 /-- `dominatingSetLanguage` is unconditionally $\mathrm{NP}$-complete under
 `encodeDominatingSet`. -/
 theorem dominatingSetLanguage_isNPComplete :
     IsNPComplete encodeDominatingSet dominatingSetLanguage :=
   IsNPComplete.of_threeSAT_reducible dominatingSetLanguage_inNP
     polyTimeManyOneReducible_threeSAT_dominatingSet
+
 /-- $\mathrm{P} = \mathrm{NP}$ collapse criterion for `dominatingSetLanguage`. -/
 theorem inP_dominatingSetLanguage_iff_eq :
     InP encodeDominatingSet dominatingSetLanguage ↔
@@ -687,12 +724,14 @@ theorem inP_dominatingSetLanguage_iff_eq :
 `encodeDominatingSet`. -/
 theorem posDominatingSetLanguage_isNPHard : IsNPHard encodeDominatingSet posDominatingSetLanguage :=
   IsNPHard.of_threeSAT_reducible polyTimeManyOneReducible_threeSAT_posDominatingSet
+
 /-- `posDominatingSetLanguage` is unconditionally $\mathrm{NP}$-complete under
 `encodeDominatingSet`. -/
 theorem posDominatingSetLanguage_isNPComplete :
     IsNPComplete encodeDominatingSet posDominatingSetLanguage :=
   IsNPComplete.of_threeSAT_reducible posDominatingSetLanguage_inNP
     polyTimeManyOneReducible_threeSAT_posDominatingSet
+
 /-- $\mathrm{P} = \mathrm{NP}$ collapse criterion for `posDominatingSetLanguage`. -/
 theorem inP_posDominatingSetLanguage_iff_eq :
     InP encodeDominatingSet posDominatingSetLanguage ↔
@@ -705,6 +744,7 @@ theorem inP_posDominatingSetLanguage_iff_eq :
 theorem threeSATToDominatingSet_satWitness_mem :
     threeSATToDominatingSet satWitnessThreeSAT ∈ posDominatingSetLanguage :=
   (threeSATToDominatingSet_pos_mem_iff satWitnessThreeSAT).mpr satWitnessThreeSAT_mem
+
 /-- Concrete negative reduction witness: `threeSATToDominatingSet unsatWitnessThreeSAT` does not
 belong to `dominatingSetLanguage`. -/
 theorem threeSATToDominatingSet_unsatWitness_not_mem :

@@ -38,6 +38,7 @@ open Filter Set TopologicalSpace
 open scoped ENNReal NNReal Topology
 
 private abbrev ioo (a b : ℝ) : Measure ℝ := volume.restrict (Ioo a b)
+
 private lemma toReal_eLpNorm_zero_exp {μ : Measure ℝ} (f : ℝ → ℝ) : (eLpNorm f 0 μ).toReal = 0 := by
   by_cases hf : AEStronglyMeasurable f μ <;>
     [simp [eLpNorm_exponent_zero hf]; simp [eLpNorm_of_not_aestronglyMeasurable hf]]
@@ -48,21 +49,26 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Coordinate `ℓ^p` fiber norm on `ι → ℝ`: `0` at `p = 0`, and `‖WithLp.toLp p v‖` for `p ≠ 0`. -/
 def vecFiberNorm (p : ℝ≥0∞) (v : ι → ℝ) : ℝ := if p = 0 then 0 else ‖WithLp.toLp p v‖
+
 theorem vecFiberNorm_def (p : ℝ≥0∞) (v : ι → ℝ) :
     vecFiberNorm p v = if p = 0 then 0 else ‖WithLp.toLp p v‖ := by rfl
+
 theorem vecFiberNorm_nonneg (p : ℝ≥0∞) (v : ι → ℝ) : 0 ≤ vecFiberNorm p v := by
   rw [vecFiberNorm_def]; split_ifs <;> [exact le_rfl; exact PiLp.norm_nonneg' _]
+
 private lemma vecFiberNorm_mono (p : ℝ≥0∞) {u v : ι → ℝ} (hu : ∀ i, 0 ≤ u i)
     (huv : ∀ i, u i ≤ v i) : vecFiberNorm p u ≤ vecFiberNorm p v := by
   rw [vecFiberNorm_def, vecFiberNorm_def]; split_ifs; · exact le_rfl
   exact PiLp.norm_mono fun i ↦ by
     simpa [Real.norm_eq_abs, abs_of_nonneg (hu i), abs_of_nonneg ((hu i).trans (huv i))] using huv i
+
 private lemma vecFiberNorm_rpow_eq_sum {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hpₜ : p ≠ ⊤) (v : ι → ℝ) :
     vecFiberNorm p v ^ p.toReal = ∑ i : ι, |v i| ^ p.toReal := by
   have hp := ENNReal.toReal_pos hp₀ hpₜ
   rw [vecFiberNorm_def, ite_eq_right hp₀, PiLp.norm_eq_sum hp,
     ← Real.rpow_mul (Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _),
     one_div_mul_cancel hp.ne', Real.rpow_one]; simp_rw [Real.norm_eq_abs]
+
 @[simp] theorem vecFiberNorm_const_smul (p : ℝ≥0∞) (c : ℝ) (v : ι → ℝ) :
     vecFiberNorm p (c • v) = |c| * vecFiberNorm p v := by
   rw [vecFiberNorm_def, vecFiberNorm_def]; split_ifs with hp₀; · simp
@@ -78,30 +84,37 @@ private lemma vecFiberNorm_rpow_eq_sum {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hpₜ
 /-- Coordinate-coupled vector `L^p((a, b); ℝ^ι)` norm on the open interval `(a, b)`. -/
 def vecLpNorm (p : ℝ≥0∞) (a b : ℝ) (g : ℝ → ι → ℝ) : ℝ :=
   vecFiberNorm p fun i ↦ (eLpNorm (fun t ↦ g t i) p (volume.restrict (Ioo a b))).toReal
+
 theorem vecLpNorm_def (p : ℝ≥0∞) (a b : ℝ) (g : ℝ → ι → ℝ) : vecLpNorm p a b g =
     vecFiberNorm p fun i ↦ (eLpNorm (fun t ↦ g t i) p (volume.restrict (Ioo a b))).toReal := by rfl
+
 theorem vecLpNorm_nonneg (p : ℝ≥0∞) (a b : ℝ) (g : ℝ → ι → ℝ) : 0 ≤ vecLpNorm p a b g :=
   vecFiberNorm_nonneg p _
+
 private lemma vecLpNorm_eq_sum {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hpₜ : p ≠ ⊤) (a b : ℝ) (g : ℝ → ι → ℝ) :
     vecLpNorm p a b g = (∑ i : ι, (eLpNorm (g · i) p (ioo a b)).toReal ^ p.toReal) ^
       (1 / p.toReal) := by
   rw [vecLpNorm_def, vecFiberNorm_def, ite_eq_right hp₀,
     PiLp.norm_eq_sum (ENNReal.toReal_pos hp₀ hpₜ)]
   simp_rw [Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg]
+
 @[simp] theorem vecLpNorm_const_smul (p : ℝ≥0∞) (a b : ℝ) (c : ℝ) (g : ℝ → ι → ℝ) :
     vecLpNorm p a b (c • g) = |c| * vecLpNorm p a b g := by
   rw [vecLpNorm_def, vecLpNorm_def, ← abs_abs c, ← vecFiberNorm_const_smul p |c|]; congr 1; ext i
   change _ = |c| * _; rw [show (fun t ↦ (c • g) t i) = c • fun t ↦ g t i from rfl,
     eLpNorm_const_smul, ENNReal.toReal_mul, Real.eNorm_eq_ofReal_abs,
     ENNReal.toReal_ofReal (abs_nonneg c)]
+
 @[simp] theorem vecLpNorm_neg (p : ℝ≥0∞) (a b : ℝ) (g : ℝ → ι → ℝ) :
     vecLpNorm p a b (-g) = vecLpNorm p a b g := by simpa using vecLpNorm_const_smul p a b (-1) g
+
 theorem toReal_eLpNorm_le_vecLpNorm {p : ℝ≥0∞} (hp : 1 ≤ p) (a b : ℝ) (g : ℝ → ι → ℝ) (i : ι) :
     (eLpNorm (fun t ↦ g t i) p (volume.restrict (Ioo a b))).toReal ≤ vecLpNorm p a b g := by
   let _ : Fact (1 ≤ p) := ⟨hp⟩
   rw [vecLpNorm_def, vecFiberNorm_def, ite_eq_right (zero_lt_one.trans_le hp).ne']
   simpa [Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg] using
     PiLp.norm_apply_le (WithLp.toLp p fun j ↦ (eLpNorm (fun t ↦ g t j) p _).toReal) i
+
 private lemma lintegral_enorm_rpow_eq {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hpₜ : p ≠ ⊤) {μ : Measure ℝ}
     {f : ℝ → ℝ} (hf : AEStronglyMeasurable f μ) :
     ∫⁻ t, ‖f t‖ₑ ^ p.toReal ∂μ = eLpNorm f p μ ^ p.toReal := by
@@ -121,6 +134,7 @@ theorem vecLpNorm_rpow_eq_sum_integral {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hpₜ
       hpos.le).comp_aestronglyMeasurable (hmeas i).norm)]
   exact congrArg ENNReal.toReal <| lintegral_congr fun _ ↦ by
     rw [← ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hpos.le, Real.eNorm_eq_ofReal_abs]
+
 theorem vecLpNorm_sub_le {p : ℝ≥0∞} (hp : 1 ≤ p) {a b : ℝ} {g₁ g₂ : ℝ → ι → ℝ}
     (hf₁ : ∀ i, eLpNorm (g₁ · i) p (volume.restrict (Ioo a b)) ≠ ⊤)
     (hf₂ : ∀ i, eLpNorm (g₂ · i) p (volume.restrict (Ioo a b)) ≠ ⊤) :
@@ -208,6 +222,7 @@ end VecLpNorm
   have hpos := ENNReal.toReal_pos hp₀ hpₜ; rw [PiLp.norm_eq_sum hpos, Finset.univ_unique,
     Finset.sum_singleton]; dsimp; rw [← Real.rpow_mul (abs_nonneg _),
     mul_one_div_cancel hpos.ne', Real.rpow_one]
+
 @[simp] theorem vecLpNorm_unique {ι : Type*} [Unique ι] (p : ℝ≥0∞) (a b : ℝ) (f : ℝ → ℝ) :
     vecLpNorm p a b (fun t (_ : ι) ↦ f t) = (eLpNorm f p (volume.restrict (Ioo a b))).toReal := by
   rcases eq_or_ne p 0 with rfl | hp₀ <;> [simp [vecLpNorm, vecFiberNorm, toReal_eLpNorm_zero_exp];
@@ -219,16 +234,20 @@ end VecLpNorm
 def IsIntervalACOn {ι : Type*} (a b : ℝ) (g g' : ℝ → ι → ℝ) : Prop :=
   ∀ i : ι, ContinuousOn (fun t ↦ g t i) (Icc a b) ∧ IntegrableOn (fun t ↦ g' t i) (Ioo a b) volume ∧
     ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, g y i - g x i = ∫ t in x..y, g' t i
+
 @[simp, grind =] theorem isIntervalACOn_iff {ι : Type*} {a b : ℝ} {g g' : ℝ → ι → ℝ} :
     IsIntervalACOn a b g g' ↔ ∀ i : ι, ContinuousOn (fun t ↦ g t i) (Icc a b) ∧
       IntegrableOn (fun t ↦ g' t i) (Ioo a b) volume ∧
       ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, g y i - g x i = ∫ t in x..y, g' t i := by rfl
+
 theorem IsIntervalACOn.memLp {ι : Type*} {a b : ℝ} {g g' : ℝ → ι → ℝ} (h : IsIntervalACOn a b g g')
     (q : ℝ≥0∞) (i : ι) : MemLp (fun t ↦ g t i) q (volume.restrict (Ioo a b)) :=
   (h i).1.memLp_restrict_of_subset_isCompact isCompact_Icc measurableSet_Ioo Ioo_subset_Icc_self q
+
 theorem IsIntervalACOn.eLpNorm_ne_top {ι : Type*} {a b : ℝ} {g g' : ℝ → ι → ℝ}
     (h : IsIntervalACOn a b g g') (q : ℝ≥0∞) (i : ι) :
     eLpNorm (fun t ↦ g t i) q (volume.restrict (Ioo a b)) ≠ ⊤ := (h.memLp q i).eLpNorm_ne_top
+
 theorem IsIntervalACOn.sub_const {ι : Type*} {a b : ℝ} {g g' : ℝ → ι → ℝ}
     (h : IsIntervalACOn a b g g') (c : ι → ℝ) : IsIntervalACOn a b (fun t i ↦ g t i - c i) g' :=
   fun i ↦ ⟨(h i).1.sub continuousOn_const, (h i).2.1, fun x hx y hy ↦ by
@@ -288,9 +307,11 @@ private lemma abs_intervalIntegral_le_setIntegral_Ioo {c d x y : ℝ} (hx : x �
     (setIntegral_mono_set ((integrableOn_Ioc_iff_integrableOn_Ioo).mpr hf.norm)
       (Eventually.of_forall fun _ ↦ norm_nonneg _) (Eventually.of_forall fun _ ht ↦ hu ht)).trans_eq
       (by rw [integral_Ioc_eq_integral_Ioo]; simp_rw [Real.norm_eq_abs])
+
 private lemma one_sub_one_div_toReal_nonneg {p : ℝ≥0∞} (hp : 1 ≤ p) : 0 ≤ 1 - 1 / p.toReal := by
   rcases eq_or_ne p ⊤ with rfl | hpₜ; · simp
   linarith [one_div_le_one_div_of_le zero_lt_one (by simpa using ENNReal.toReal_mono hpₜ hp)]
+
 private lemma setIntegral_abs_le_rpow_mul_toReal_eLpNorm {a b c d : ℝ} (hc : a ≤ c) (hd : d ≤ b)
     (hcd : c < d) {q : ℝ≥0∞} (hq : 1 ≤ q) {f : ℝ → ℝ} (hf_int : IntegrableOn f (Ioo a b) volume)
     (hf_fin : eLpNorm f q (ioo a b) ≠ ⊤) :
@@ -309,6 +330,7 @@ private lemma setIntegral_abs_le_rpow_mul_toReal_eLpNorm {a b c d : ℝ} (hc : a
       integral_norm_eq_lintegral_eNorm hf_sub
   rwa [← hint_eq, ENNReal.toReal_mul, ← ENNReal.toReal_rpow,
     ENNReal.toReal_ofReal (sub_pos.mpr hcd).le, mul_comm] at hr
+
 private lemma le_inv_mul_setIntegral_add {c d : ℝ} (K C : ℝ) (hcd : c < d) {f : ℝ → ℝ}
     (hf : IntegrableOn f (Ioo c d) volume) (hpt : ∀ y ∈ Ioo c d, K ≤ f y + C) :
     K ≤ (d - c)⁻¹ * (∫ y in Ioo c d, f y) + C := by
@@ -321,6 +343,7 @@ private lemma le_inv_mul_setIntegral_add {c d : ℝ} (K C : ℝ) (hcd : c < d) {
     ENNReal.toReal_ofReal hpos.le] at havg
   exact (by field_simp [hpos.ne'] : K = (d - c)⁻¹ * ((d - c) * K)).trans_le <|
     (mul_le_mul_of_nonneg_left havg (inv_nonneg.mpr hpos.le)).trans_eq (by field_simp [hpos.ne'])
+
 private lemma abs_le_toReal_eLpNorm_top_of_continuousOn {a b : ℝ} (hab : a < b) {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc a b)) {x : ℝ} (hx : x ∈ Icc a b) :
     |f x| ≤ (eLpNorm f ⊤ (ioo a b)).toReal := by
@@ -334,6 +357,7 @@ private lemma abs_le_toReal_eLpNorm_top_of_continuousOn {a b : ℝ} (hab : a < b
         ENNReal.toReal_mono hmem.eLpNorm_ne_top ht)
   exact min_eq_left_iff.mp
     (Measure.eqOn_Icc_of_ae_eq volume hab.ne hae (hf.abs.inf continuousOn_const) hf.abs hx)
+
 private lemma vecLpNorm_top_le_of_forall_Icc {ι : Type*} [Fintype ι] {a b M : ℝ} (hM : 0 ≤ M)
     {g : ℝ → ι → ℝ} (hm : ∀ i, AEStronglyMeasurable (fun t ↦ g t i) (ioo a b))
     (hpt : ∀ i, ∀ x ∈ Icc a b, |g x i| ≤ M) : vecLpNorm ⊤ a b g ≤ M := by
@@ -534,12 +558,15 @@ theorem leoni_scalar_sq_le_avg_add_two_sqrt {a b : ℝ} (hab : a < b) {h h' : �
 /-- Interpolation exponent `α(p, q, r)` in Leoni's Corollary 7.36, `0` at `p = 1, q = r = ⊤`. -/
 def leoniAlpha (p q r : ℝ≥0∞) : ℝ := if r = q ∧ 1 - 1 / p.toReal + 1 / r.toReal = 0 then 0
   else (1 - 1 / p.toReal + 1 / r.toReal) / (1 - 1 / p.toReal + 1 / q.toReal)
+
 theorem leoniAlpha_def (p q r : ℝ≥0∞) : leoniAlpha p q r =
     if r = q ∧ 1 - 1 / p.toReal + 1 / r.toReal = 0 then 0
     else (1 - 1 / p.toReal + 1 / r.toReal) / (1 - 1 / p.toReal + 1 / q.toReal) := by rfl
+
 theorem leoniAlpha_nonneg {p q r : ℝ≥0∞} (hp : 1 ≤ p) : 0 ≤ leoniAlpha p q r := by
   rw [leoniAlpha_def]; split_ifs; · exact le_rfl
   have := one_sub_one_div_toReal_nonneg hp; exact div_nonneg (by positivity) (by positivity)
+
 theorem leoniAlpha_le_one {p q r : ℝ≥0∞} (hp : 1 ≤ p) (hq : 1 ≤ q) (hqr : q ≤ r) :
     leoniAlpha p q r ≤ 1 := by
   rw [leoniAlpha_def]; split_ifs; · exact zero_le_one
@@ -551,9 +578,11 @@ theorem leoniAlpha_le_one {p q r : ℝ≥0∞} (hp : 1 ≤ p) (hq : 1 ≤ q) (hq
   rcases eq_or_lt_of_le (by positivity : 0 ≤ 1 - 1 / p.toReal + 1 / q.toReal) with h₀ | hd
   · rw [← h₀, div_zero]; exact zero_le_one
   · exact (div_le_one hd).mpr (by linarith)
+
 private lemma leoniAlpha_eq_div {p q r : ℝ≥0∞} (hden : 1 - 1 / p.toReal + 1 / q.toReal ≠ 0) :
     leoniAlpha p q r = (1 - 1 / p.toReal + 1 / r.toReal) / (1 - 1 / p.toReal + 1 / q.toReal) := by
   rw [leoniAlpha_def]; split_ifs with hc <;> [exact absurd (hc.1 ▸ hc.2) hden; rfl]
+
 private lemma vecLpNorm_const_le_of_forall_Icc {ι : Type*} [Fintype ι] {a b : ℝ} (hab : a < b)
     {q : ℝ≥0∞} (hq : 1 ≤ q) {g g' : ℝ → ι → ℝ} (hac : IsIntervalACOn a b g g') {x₀ : ℝ}
     (hx₀ : x₀ ∈ Icc a b) (hmin : ∀ x ∈ Icc a b, vecFiberNorm q (g x₀) ≤ vecFiberNorm q (g x)) :
@@ -580,6 +609,7 @@ private lemma vecLpNorm_const_le_of_forall_Icc {ι : Type*} [Fintype ι] {a b : 
   simpa only [← Real.rpow_mul (vecLpNorm_nonneg _ _ _ _), mul_one_div_cancel hq_pos.ne',
     Real.rpow_one] using Real.rpow_le_rpow (Real.rpow_nonneg (vecLpNorm_nonneg _ _ _ _) _) hpow
       (by positivity : 0 ≤ 1 / q.toReal)
+
 private lemma leoni_sub_min_poincare {ι : Type*} [Fintype ι] {a b x₀ : ℝ} (hab : a < b)
     (hx₀ : x₀ ∈ Icc a b) {p : ℝ≥0∞} (hp : 1 ≤ p) {g g' : ℝ → ι → ℝ} (hac : IsIntervalACOn a b g g')
     (hp_fin : ∀ i, eLpNorm (fun t ↦ g' t i) p (ioo a b) ≠ ⊤) : vecLpNorm ⊤ a b
@@ -591,6 +621,7 @@ private lemma leoni_sub_min_poincare {ι : Type*} [Fintype ι] {a b x₀ : ℝ} 
   exact (hftc ▸ abs_intervalIntegral_le_setIntegral_Ioo hx hx₀ (hac_h i).2.1).trans <|
     (setIntegral_abs_le_rpow_mul_toReal_eLpNorm le_rfl le_rfl hab hp (hac_h i).2.1 (hp_fin i)).trans
       (mul_le_mul_of_nonneg_left (toReal_eLpNorm_le_vecLpNorm hp a b g' i) (by positivity))
+
 private lemma leoni_sub_min_top {ι : Type*} [Fintype ι] {a b x₀ : ℝ} (hab : a < b) {p q : ℝ≥0∞}
     (hp : 1 ≤ p) (hq : 1 ≤ q) (hqₜ : q ≠ ⊤) {g g' : ℝ → ι → ℝ} (hac : IsIntervalACOn a b g g')
     (hp_fin : ∀ i, eLpNorm (g' · i) p (ioo a b) ≠ ⊤) (hx₀ : x₀ ∈ Icc a b)
@@ -734,6 +765,7 @@ private lemma toReal_eLpNorm_id_one_Ioo : (eLpNorm (fun t : ℝ ↦ t) 1 (ioo 0 
     exact setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ abs_of_pos ht.1,
     intervalIntegral.integral_eq_sub_of_hasDerivAt hd (continuous_id.intervalIntegrable 0 1)]
   norm_num
+
 private lemma toReal_eLpNorm_id_top_Ioo : (eLpNorm (fun t : ℝ ↦ t) ⊤ (ioo 0 1)).toReal = 1 :=
   le_antisymm (by
     simpa only [ioo, vecLpNorm_unique] using vecLpNorm_top_le_of_forall_Icc (ι := Unit) zero_le_one

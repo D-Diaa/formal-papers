@@ -53,8 +53,10 @@ variable (n : ℕ) (Ω : Set Euc[n + 1])
 /-- The reference mean curvature `H_0(Ω) = n P(Ω) / ((n + 1) |Ω|)` of `Ω ⊆ ℝ^{n+1}`. -/
 noncomputable def referenceMeanCurvature : ℝ :=
   (n : ℝ) * euclideanPerimeter n Ω / ((n + 1 : ℝ) * euclideanVolume n Ω)
+
 lemma referenceMeanCurvature_def : referenceMeanCurvature n Ω =
     (n : ℝ) * euclideanPerimeter n Ω / ((n + 1 : ℝ) * euclideanVolume n Ω) := rfl
+
 /-- Positive dilation `Ω ↦ r • Ω` scales the reference mean curvature by `r⁻¹`. -/
 theorem referenceMeanCurvature_smul {r : ℝ} (hr : 0 < r) :
     referenceMeanCurvature n (r • Ω) = r⁻¹ * referenceMeanCurvature n Ω := by
@@ -63,14 +65,18 @@ theorem referenceMeanCurvature_smul {r : ℝ} (hr : 0 < r) :
       ((n + 1 : ℝ) * (r ^ n * r * euclideanVolume n Ω)) = (r ^ n * ((n : ℝ) *
         euclideanPerimeter n Ω)) / (r ^ n * (r * ((n + 1 : ℝ) * euclideanVolume n Ω))) by ring,
     mul_div_mul_left _ _ (pow_ne_zero n hr.ne'), div_mul_eq_div_div_swap, div_eq_inv_mul]
+
 /-- The scale-invariant almost-CMC deficit `δ(Ω) = sup_{x ∈ ∂Ω} |H(x) / H_0(Ω) - 1|`. -/
 noncomputable def cmcDeficit (H : Euc[n + 1] → ℝ) : ℝ :=
   sSup ((fun x ↦ |H x / referenceMeanCurvature n Ω - 1|) '' frontier Ω)
+
 lemma cmcDeficit_def (H : Euc[n + 1] → ℝ) :
     cmcDeficit n Ω H = sSup ((fun x ↦ |H x / referenceMeanCurvature n Ω - 1|) '' frontier Ω) := rfl
+
 /-- The almost-CMC deficit is always nonnegative. -/
 theorem cmcDeficit_nonneg (H : Euc[n + 1] → ℝ) : 0 ≤ cmcDeficit n Ω H :=
   Real.sSup_nonneg fun _ ⟨_, _, h⟩ ↦ h ▸ abs_nonneg _
+
 /-- The almost-CMC deficit is invariant under positive dilations. -/
 theorem cmcDeficit_smul {r : ℝ} (hr : 0 < r) (H : Euc[n + 1] → ℝ) :
     cmcDeficit n (r • Ω) (fun y ↦ r⁻¹ * H (r⁻¹ • y)) = cmcDeficit n Ω H := by
@@ -80,18 +86,22 @@ theorem cmcDeficit_smul {r : ℝ} (hr : 0 < r) (H : Euc[n + 1] → ℝ) :
       simpa [inv_smul_smul₀ hr.ne', mul_div_mul_left _ _ (inv_ne_zero hr.ne')] using h⟩,
     fun ⟨x, hx, h⟩ ↦ ⟨r • x, ⟨x, hx, rfl⟩, by
       simpa [inv_smul_smul₀ hr.ne', mul_div_mul_left _ _ (inv_ne_zero hr.ne')] using h⟩⟩
+
 /-- The scale-invariant bubbling ratio `𝒬(Ω) = (P(Ω) / P(B))^(n+1) * (|B_1| / |Ω|)^n`. -/
 noncomputable def bubblingRatio : ℝ :=
   (euclideanPerimeter n Ω / unitBallPerimeter n) ^ (n + 1) *
     (unitBallVolume n / euclideanVolume n Ω) ^ n
+
 lemma bubblingRatio_def : bubblingRatio n Ω =
     (euclideanPerimeter n Ω / unitBallPerimeter n) ^ (n + 1) *
       (unitBallVolume n / euclideanVolume n Ω) ^ n := rfl
+
 /-- The bubbling ratio is always nonnegative. -/
 theorem bubblingRatio_nonneg : 0 ≤ bubblingRatio n Ω :=
   mul_nonneg
     (pow_nonneg (div_nonneg (euclideanPerimeter_nonneg n Ω) (unitBallPerimeter_pos n).le) _)
     (pow_nonneg (div_nonneg (unitBallVolume_pos n).le (euclideanVolume_nonneg n Ω)) _)
+
 /-- The bubbling ratio is invariant under positive dilations. -/
 theorem bubblingRatio_smul {r : ℝ} (hr : 0 < r) : bubblingRatio n (r • Ω) = bubblingRatio n Ω := by
   rw [bubblingRatio_def, bubblingRatio_def, euclideanPerimeter_smul n Ω hr,
@@ -105,11 +115,13 @@ theorem referenceMeanCurvature_pos {n : ℕ} (hn : 1 ≤ n) {Ω : Set Euc[n + 1]
     (hP : 0 < euclideanPerimeter n Ω) (hV : 0 < euclideanVolume n Ω) :
     0 < referenceMeanCurvature n Ω :=
   div_pos (mul_pos (Nat.cast_pos.mpr hn) hP) (mul_pos (by positivity) hV)
+
 /-- Every `C^2` bounded open set in `ℝ^{n+1}` (`n ≥ 1`) has strictly positive `H_0(Ω)`. -/
 theorem IsC2BoundedOpen.referenceMeanCurvature_pos {n : ℕ} (hn : 1 ≤ n) {Ω : Set Euc[n + 1]}
     (hΩ : IsC2BoundedOpen n Ω) : 0 < referenceMeanCurvature n Ω :=
   HypersurfaceRigidity.referenceMeanCurvature_pos hn hΩ.euclideanPerimeter_pos
     hΩ.euclideanVolume_pos
+
 /-- The reference mean curvature of `Metric.ball c r` (`r > 0`) equals `n / r`. -/
 theorem referenceMeanCurvature_ball (n : ℕ) (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r) :
     referenceMeanCurvature n (ball c r) = (n : ℝ) / r := by
@@ -117,6 +129,7 @@ theorem referenceMeanCurvature_ball (n : ℕ) (c : Euc[n + 1]) {r : ℝ} (hr : 0
     euclideanVolume_ball_eq n c hr, unitBallPerimeter_eq_succ_mul_unitBallVolume, pow_succ]
   field_simp [(by positivity : (n + 1 : ℝ) ≠ 0), (unitBallVolume_pos n).ne',
     pow_ne_zero n hr.ne', hr.ne']
+
 /-- Minkowski and position-divergence identities with constant `H_c` imply `H_c = H_0(Ω)`. -/
 theorem referenceMeanCurvature_eq_const_of_minkowski (n : ℕ) {Ω : Set Euc[n + 1]}
     {ν : Euc[n + 1] → Euc[n + 1]} {H_c : ℝ} (hV : 0 < euclideanVolume n Ω)
@@ -125,6 +138,7 @@ theorem referenceMeanCurvature_eq_const_of_minkowski (n : ℕ) {Ω : Set Euc[n +
     H_c = referenceMeanCurvature n Ω := by
   rw [integral_const_mul, hdiv] at hmink
   rw [referenceMeanCurvature_def, eq_div_iff (mul_pos (by positivity) hV).ne']; exact hmink
+
 /-- On a domain with compact nonempty boundary and continuous `H`, `δ(Ω) = 0` iff `H = H_0(Ω)`. -/
 theorem cmcDeficit_eq_zero_iff (n : ℕ) {Ω : Set Euc[n + 1]} {H : Euc[n + 1] → ℝ}
     (hcomp : IsCompact (frontier Ω)) (hne : (frontier Ω).Nonempty)
@@ -140,6 +154,7 @@ theorem cmcDeficit_eq_zero_iff (n : ℕ) {Ω : Set Euc[n + 1]} {H : Euc[n + 1] �
     refine ⟨fun ⟨x, hx, h⟩ ↦ by simp [← h, g, hconst x hx, div_self hH₀], fun ht ↦ ?_⟩
     rcases hne with ⟨x, hx⟩; exact ⟨x, hx, by simp [ht, g, hconst x hx, div_self hH₀]⟩
   rw [cmcDeficit_def, himg, csSup_singleton]
+
 /-- On any `C^2` bounded open set (`n ≥ 1`) with mean curvature `H`, `δ(Ω) = 0` iff `H = H_0(Ω)`
 along `frontier Ω` (with zero extra continuity or positivity binders). -/
 theorem IsC2BoundedOpen.cmcDeficit_eq_zero_iff {n : ℕ} (hn : 1 ≤ n) {Ω : Set Euc[n + 1]}
@@ -148,6 +163,7 @@ theorem IsC2BoundedOpen.cmcDeficit_eq_zero_iff {n : ℕ} (hn : 1 ≤ n) {Ω : Se
     cmcDeficit n Ω H = 0 ↔ ∀ x ∈ frontier Ω, H x = referenceMeanCurvature n Ω :=
   HypersurfaceRigidity.cmcDeficit_eq_zero_iff n hΩ.isCompact_frontier hΩ.frontier_nonempty
     (hH.continuousOn_frontier hΩ) (hΩ.referenceMeanCurvature_pos hn).ne'
+
 /-- Every open Euclidean ball of positive radius has bubbling ratio `1`. -/
 @[simp] theorem bubblingRatio_ball (n : ℕ) (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r) :
     bubblingRatio n (ball c r) = 1 := by
@@ -155,6 +171,7 @@ theorem IsC2BoundedOpen.cmcDeficit_eq_zero_iff {n : ℕ} (hn : 1 ≤ n) {Ω : Se
     mul_div_cancel_right₀ _ (unitBallPerimeter_pos n).ne', div_mul_eq_div_div_swap,
     div_self (unitBallVolume_pos n).ne', one_div, ← pow_mul, inv_pow, ← pow_mul,
     mul_comm (n + 1) n, mul_inv_cancel₀ (pow_ne_zero _ hr.ne')]
+
 /-- A finite union of `J.card` strictly separated equal open balls has bubbling ratio `J.card`. -/
 theorem bubblingRatio_disjoint_equal_balls {ι : Type*} (n : ℕ) (J : Finset ι)
     (z : ι → Euc[n + 1]) {r : ℝ} (hJ : J.Nonempty) (hr : 0 < r)
@@ -192,6 +209,7 @@ and `f = 0` on `frontier Ω`. -/
 def IsTorsionPotential {n : ℕ} (Ω : Set Euc[n + 1]) (f : Euc[n + 1] → ℝ) : Prop :=
   ContDiffOn ℝ 2 f Ω ∧ ContinuousOn f (closure Ω) ∧
     (∀ x ∈ Ω, Laplacian.laplacian f x = 1) ∧ (∀ x ∈ frontier Ω, f x = 0)
+
 lemma isTorsionPotential_iff {n : ℕ} (Ω : Set Euc[n + 1]) (f : Euc[n + 1] → ℝ) :
     IsTorsionPotential Ω f ↔ ContDiffOn ℝ 2 f Ω ∧ ContinuousOn f (closure Ω) ∧
       (∀ x ∈ Ω, Laplacian.laplacian f x = 1) ∧ (∀ x ∈ frontier Ω, f x = 0) := Iff.rfl
@@ -201,10 +219,13 @@ variable (n : ℕ) (c : Euc[n + 1]) (r : ℝ)
 /-- Explicit radial torsion potential `(‖x - c‖^2 - r^2) / (2 (n + 1))` of `Metric.ball c r`. -/
 noncomputable def ballTorsionPotential (x : Euc[n + 1]) : ℝ :=
   (‖x - c‖ ^ 2 - r ^ 2) / (2 * (n + 1 : ℝ))
+
 lemma ballTorsionPotential_def :
     ballTorsionPotential n c r = fun x ↦ (‖x - c‖ ^ 2 - r ^ 2) / (2 * (n + 1 : ℝ)) := rfl
+
 @[simp] lemma ballTorsionPotential_apply (x : Euc[n + 1]) :
     ballTorsionPotential n c r x = (‖x - c‖ ^ 2 - r ^ 2) / (2 * (n + 1 : ℝ)) := rfl
+
 /-- The gradient of the ball torsion potential is `(n + 1)⁻¹ • (x - c)`. -/
 theorem gradient_ballTorsionPotential (x : Euc[n + 1]) :
     gradient (ballTorsionPotential n c r) x = (n + 1 : ℝ)⁻¹ • (x - c) := by
@@ -215,12 +236,14 @@ theorem gradient_ballTorsionPotential (x : Euc[n + 1]) :
       ballTorsionPotential n c r from funext fun _ ↦ (div_eq_mul_inv _ _).symm] at h1
     convert h1 using 1; ext v; simp; field_simp [(by positivity : (n + 1 : ℝ) ≠ 0)]
   exact (hasGradientAt_iff_hasFDerivAt.mpr hfd).gradient
+
 /-- The Hessian of `ballTorsionPotential` equals `(n + 1)⁻¹ • id` (Ros–Reilly equality case). -/
 theorem fderiv_gradient_ballTorsionPotential (x : Euc[n + 1]) :
     fderiv ℝ (gradient (ballTorsionPotential n c r)) x =
       (n + 1 : ℝ)⁻¹ • ContinuousLinearMap.id ℝ Euc[n + 1] := by
   rw [funext (gradient_ballTorsionPotential n c r)]
   exact (hasFDerivAt_inv_succ_smul_sub n c x).fderiv
+
 /-- The ball torsion potential satisfies `Δ f = 1` everywhere on `ℝ^{n+1}`. -/
 theorem laplacian_ballTorsionPotential (x : Euc[n + 1]) :
     Laplacian.laplacian (ballTorsionPotential n c r) x = 1 := by
@@ -245,6 +268,7 @@ theorem norm_gradient_ballTorsionPotential_on_sphere (n : ℕ) (c : Euc[n + 1]) 
   rw [gradient_ballTorsionPotential, norm_smul, Real.norm_eq_abs,
     abs_of_pos (inv_pos.mpr (by positivity : (0 : ℝ) < (n + 1 : ℝ))),
     mem_sphere_iff_norm.mp hx, inv_mul_eq_div]
+
 /-- On `Metric.ball c r` with `r > 0`, `ballTorsionPotential n c r` solves the torsion PDE. -/
 theorem isTorsionPotential_ballTorsionPotential (n : ℕ) (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r) :
     IsTorsionPotential (ball c r) (ballTorsionPotential n c r) := by
@@ -253,6 +277,7 @@ theorem isTorsionPotential_ballTorsionPotential (n : ℕ) (c : Euc[n + 1]) {r : 
   refine ⟨hcd.contDiffOn, hcd.continuous.continuousOn,
     fun x _ ↦ laplacian_ballTorsionPotential n c r x, fun x hx ↦ ?_⟩
   rw [frontier_ball c hr.ne', mem_sphere_iff_norm] at hx; simp [ballTorsionPotential_apply, hx]
+
 /-- The zero function is not a torsion potential on any open ball of positive radius. -/
 theorem not_isTorsionPotential_zero (n : ℕ) (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r) :
     ¬ IsTorsionPotential (ball c r) 0 := fun h ↦ by
@@ -263,11 +288,14 @@ section HeintzeKarcher
 variable (n : ℕ) (Ω : Set Euc[n + 1]) (H : Euc[n + 1] → ℝ)
 /-- The Heintze–Karcher integral `∫_{∂Ω} (n / H) dℋ^n`. -/
 noncomputable def heintzeKarcherIntegral : ℝ := ∫ x in frontier Ω, (n : ℝ) / H x ∂μHE[n]
+
 lemma heintzeKarcherIntegral_def :
     heintzeKarcherIntegral n Ω H = ∫ x in frontier Ω, (n : ℝ) / H x ∂μHE[n] := rfl
+
 /-- The Heintze–Karcher deficit `η(Ω) = 1 - (n + 1) |Ω| / ∫_{∂Ω} (n / H) dℋ^n`. -/
 noncomputable def heintzeKarcherDeficit : ℝ :=
   1 - (n + 1 : ℝ) * euclideanVolume n Ω / heintzeKarcherIntegral n Ω H
+
 lemma heintzeKarcherDeficit_def : heintzeKarcherDeficit n Ω H =
     1 - (n + 1 : ℝ) * euclideanVolume n Ω / heintzeKarcherIntegral n Ω H := rfl
 end HeintzeKarcher
@@ -278,6 +306,7 @@ theorem heintzeKarcherDeficit_nonneg_iff (n : ℕ) {Ω : Set Euc[n + 1]} {H : Eu
     0 ≤ heintzeKarcherDeficit n Ω H ↔
       (n + 1 : ℝ) * euclideanVolume n Ω ≤ heintzeKarcherIntegral n Ω H := by
   rw [heintzeKarcherDeficit_def, sub_nonneg, div_le_one hI]
+
 /-- When the Heintze–Karcher integral is positive, `η(Ω) = 0` iff `∫_{∂Ω} n / H = (n + 1) |Ω|`. -/
 theorem heintzeKarcherDeficit_eq_zero_iff (n : ℕ) {Ω : Set Euc[n + 1]} {H : Euc[n + 1] → ℝ}
     (hI : 0 < heintzeKarcherIntegral n Ω H) :
@@ -328,11 +357,14 @@ variable {n : ℕ} (ν : Euc[n + 1] → Euc[n + 1])
 /-- The tangential gradient `∇_τ f(x) = ∇ f(x) - ⟨∇ f(x), ν(x)⟩ ν(x)` of `f` along `ν`. -/
 noncomputable def tangentialGrad (f : Euc[n + 1] → ℝ) (x : Euc[n + 1]) : Euc[n + 1] :=
   gradient f x - inner ℝ (gradient f x) (ν x) • ν x
+
 lemma tangentialGrad_def (f : Euc[n + 1] → ℝ) (x : Euc[n + 1]) :
     tangentialGrad ν f x = gradient f x - inner ℝ (gradient f x) (ν x) • ν x := rfl
+
 /-- The tangential gradient of a constant function vanishes everywhere. -/
 @[simp] theorem tangentialGrad_const (c : ℝ) (x : Euc[n + 1]) :
     tangentialGrad ν (fun _ ↦ c) x = 0 := by simp [tangentialGrad_def]
+
 /-- The tangential gradient of the zero function vanishes everywhere. -/
 @[simp] theorem tangentialGrad_zero (x : Euc[n + 1]) :
     tangentialGrad ν 0 x = 0 := tangentialGrad_const ν 0 x
@@ -344,6 +376,7 @@ variable {n : ℕ} {ν : Euc[n + 1] → Euc[n + 1]} {f : Euc[n + 1] → ℝ} {x 
 theorem inner_tangentialGrad_normal (hν : ‖ν x‖ = 1) :
     inner ℝ (tangentialGrad ν f x) (ν x) = 0 := by
   simp [tangentialGrad_def, inner_sub_left, real_inner_smul_left, hν]
+
 /-- Whenever `‖ν x‖ = 1`, `‖tangentialGrad ν f x‖ ≤ ‖gradient f x‖`. -/
 theorem norm_tangentialGrad_le (hν : ‖ν x‖ = 1) : ‖tangentialGrad ν f x‖ ≤ ‖gradient f x‖ := by
   have hsq : ‖gradient f x‖ ^ 2 =
@@ -406,21 +439,25 @@ def IsHypersurfaceDiffeo (k : WithTop ℕ∞) (S₁ S₂ : Set Euc[n + 1])
   ∃ (W₁ W₂ : Set Euc[n + 1]) (G : Euc[n + 1] → Euc[n + 1]),
     IsOpen W₁ ∧ S₁ ⊆ W₁ ∧ IsOpen W₂ ∧ S₂ ⊆ W₂ ∧ ContDiffOn ℝ k F W₁ ∧ ContDiffOn ℝ k G W₂ ∧
     MapsTo F S₁ S₂ ∧ MapsTo G S₂ S₁ ∧ LeftInvOn G F S₁ ∧ RightInvOn G F S₂
+
 lemma isHypersurfaceDiffeo_iff (k : WithTop ℕ∞) (S₁ S₂ : Set Euc[n + 1])
     (F : Euc[n + 1] → Euc[n + 1]) :
     IsHypersurfaceDiffeo k S₁ S₂ F ↔ ∃ (W₁ W₂ : Set Euc[n + 1]) (G : Euc[n + 1] → Euc[n + 1]),
       IsOpen W₁ ∧ S₁ ⊆ W₁ ∧ IsOpen W₂ ∧ S₂ ⊆ W₂ ∧ ContDiffOn ℝ k F W₁ ∧ ContDiffOn ℝ k G W₂ ∧
       MapsTo F S₁ S₂ ∧ MapsTo G S₂ S₁ ∧ LeftInvOn G F S₁ ∧ RightInvOn G F S₂ := Iff.rfl
+
 /-- The identity map is a `C^k`-diffeomorphism from any hypersurface `S` to itself. -/
 theorem isHypersurfaceDiffeo_id (k : WithTop ℕ∞) (S : Set Euc[n + 1]) :
     IsHypersurfaceDiffeo k S S id :=
   ⟨univ, univ, id, isOpen_univ, subset_univ S, isOpen_univ, subset_univ S,
     contDiff_id.contDiffOn, contDiff_id.contDiffOn, mapsTo_id S, mapsTo_id S,
     fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 /-- A `C^k`-diffeomorphism between `S₁` and `S₂` restricts to a bijection `S₁ → S₂`. -/
 theorem IsHypersurfaceDiffeo.bijOn {k : WithTop ℕ∞} {S₁ S₂ : Set Euc[n + 1]}
     {F : Euc[n + 1] → Euc[n + 1]} (h : IsHypersurfaceDiffeo k S₁ S₂ F) : BijOn F S₁ S₂ := by
   rcases h with ⟨_, _, _, _, _, _, _, _, _, hF, hG, hl, hr⟩; exact InvOn.bijOn ⟨hl, hr⟩ hF hG
+
 /-- A `C^k`-diffeomorphism between `S₁` and `S₂` induces a homeomorphism `S₁ ≃ₜ S₂`. -/
 theorem IsHypersurfaceDiffeo.nonempty_homeomorph {k : WithTop ℕ∞} {S₁ S₂ : Set Euc[n + 1]}
     {F : Euc[n + 1] → Euc[n + 1]} (h : IsHypersurfaceDiffeo k S₁ S₂ F) : Nonempty (S₁ ≃ₜ S₂) := by
@@ -434,17 +471,24 @@ section FrobeniusNorm
 variable {d : ℕ} (A : Euc[d] →L[ℝ] Euc[d])
 /-- The squared Frobenius norm `∑ i, ‖A e_i‖^2` of a continuous linear endomorphism of `ℝ^d`. -/
 noncomputable def frobeniusNormSq : ℝ := ∑ i : Fin d, ‖A e[i]‖ ^ 2
+
 lemma frobeniusNormSq_def : frobeniusNormSq A = ∑ i : Fin d, ‖A e[i]‖ ^ 2 := rfl
+
 /-- The Frobenius norm `√(∑ i, ‖A e_i‖^2)` of a continuous linear endomorphism of `ℝ^d`. -/
 noncomputable def frobeniusNorm : ℝ := Real.sqrt (frobeniusNormSq A)
+
 lemma frobeniusNorm_def : frobeniusNorm A = Real.sqrt (frobeniusNormSq A) := rfl
+
 /-- The squared Frobenius norm is always nonnegative. -/
 theorem frobeniusNormSq_nonneg : 0 ≤ frobeniusNormSq A := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- The Frobenius norm is always nonnegative. -/
 theorem frobeniusNorm_nonneg : 0 ≤ frobeniusNorm A := Real.sqrt_nonneg _
+
 /-- The square of the Frobenius norm equals `frobeniusNormSq`. -/
 theorem sq_frobeniusNorm : frobeniusNorm A ^ 2 = frobeniusNormSq A :=
   Real.sq_sqrt (frobeniusNormSq_nonneg A)
+
 /-- The operator norm of a linear endomorphism of `ℝ^d` is bounded above by its Frobenius norm. -/
 theorem opNorm_le_frobeniusNorm : ‖A‖ ≤ frobeniusNorm A := by
   refine ContinuousLinearMap.opNorm_le_bound A (frobeniusNorm_nonneg A) fun x ↦ ?_
@@ -464,13 +508,16 @@ end FrobeniusNorm
 /-- The squared Frobenius norm of the zero operator is `0`. -/
 @[simp] theorem frobeniusNormSq_zero {d : ℕ} : frobeniusNormSq (0 : Euc[d] →L[ℝ] Euc[d]) = 0 := by
   simp [frobeniusNormSq_def]
+
 /-- The Frobenius norm of the zero operator is `0`. -/
 @[simp] theorem frobeniusNorm_zero {d : ℕ} : frobeniusNorm (0 : Euc[d] →L[ℝ] Euc[d]) = 0 := by
   simp [frobeniusNorm_def]
+
 /-- The squared Frobenius norm of `c • id` on `ℝ^d` equals `d * c^2`. -/
 theorem frobeniusNormSq_smul_id {d : ℕ} (c : ℝ) :
     frobeniusNormSq (c • ContinuousLinearMap.id ℝ Euc[d]) = d * c ^ 2 := by
   simp [frobeniusNormSq_def, norm_smul]
+
 /-- The Frobenius norm of `c • id` on `ℝ^d` equals `√d * |c|`. -/
 theorem frobeniusNorm_smul_id {d : ℕ} (c : ℝ) :
     frobeniusNorm (c • ContinuousLinearMap.id ℝ Euc[d]) = Real.sqrt d * |c| := by

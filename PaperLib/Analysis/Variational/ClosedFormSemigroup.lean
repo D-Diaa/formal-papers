@@ -102,12 +102,19 @@ theorem FormSpace.ext {u v : Q.FormSpace} (h : (u.val : H) = (v.val : H)) : u = 
   cases u; cases v; congr 1; exact Subtype.ext h
 
 instance instCoeOutFormSpace : CoeOut Q.FormSpace H where coe u := (u.val : H)
+
 instance : Zero Q.FormSpace where zero := ⟨0⟩
+
 instance : Add Q.FormSpace where add u v := ⟨u.val + v.val⟩
+
 instance : Neg Q.FormSpace where neg u := ⟨-u.val⟩
+
 instance : Sub Q.FormSpace where sub u v := ⟨u.val - v.val⟩
+
 instance : SMul ℕ Q.FormSpace where smul n u := ⟨n • u.val⟩
+
 instance : SMul ℤ Q.FormSpace where smul n u := ⟨n • u.val⟩
+
 instance : SMul ℝ Q.FormSpace where smul c u := ⟨c • u.val⟩
 
 instance instAddCommGroupFormSpace : AddCommGroup Q.FormSpace :=
@@ -121,18 +128,27 @@ instance instModuleFormSpace : Module ℝ Q.FormSpace :=
     (fun _ _ h ↦ by cases ‹Q.FormSpace›; cases ‹Q.FormSpace›; cases h; rfl) (fun _ _ ↦ rfl)
 
 @[simp] theorem FormSpace.val_zero : (0 : Q.FormSpace).val = 0 := rfl
+
 @[simp] theorem FormSpace.val_add (u v : Q.FormSpace) : (u + v).val = u.val + v.val := rfl
+
 @[simp] theorem FormSpace.val_neg (u : Q.FormSpace) : (-u).val = -u.val := rfl
+
 @[simp] theorem FormSpace.val_sub (u v : Q.FormSpace) : (u - v).val = u.val - v.val := rfl
+
 @[simp] theorem FormSpace.val_smul (c : ℝ) (u : Q.FormSpace) : (c • u).val = c • u.val := rfl
 
 @[simp] theorem FormSpace.coe_mk (u : Q.domain) : ((⟨u⟩ : Q.FormSpace) : H) = (u : H) := rfl
+
 @[simp] theorem FormSpace.coe_zero : ((0 : Q.FormSpace) : H) = 0 := rfl
+
 @[simp] theorem FormSpace.coe_add (u v : Q.FormSpace) :
     ((u + v : Q.FormSpace) : H) = (u : H) + (v : H) := rfl
+
 @[simp] theorem FormSpace.coe_neg (u : Q.FormSpace) : ((-u : Q.FormSpace) : H) = -(u : H) := rfl
+
 @[simp] theorem FormSpace.coe_sub (u v : Q.FormSpace) :
     ((u - v : Q.FormSpace) : H) = (u : H) - (v : H) := rfl
+
 @[simp] theorem FormSpace.coe_smul (c : ℝ) (u : Q.FormSpace) :
     ((c • u : Q.FormSpace) : H) = c • (u : H) := rfl
 

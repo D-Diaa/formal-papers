@@ -64,52 +64,73 @@ namespace WithCrossnorm
 variable (α : Seminorm 𝕜 (E ⊗[𝕜] F))
 /-- Equivalence forgetting the `WithCrossnorm` wrapper. -/
 def equiv : WithCrossnorm α ≃ E ⊗[𝕜] F := ⟨toTensorProduct, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Additive commutative group structure on `WithCrossnorm α` pulled back from `E ⊗[𝕜] F`. -/
 instance instAddCommGroup : AddCommGroup (WithCrossnorm α) := (equiv α).addCommGroup
+
 /-- Additive equivalence between `WithCrossnorm α` and `E ⊗[𝕜] F`. -/
 def addEquiv : WithCrossnorm α ≃+ E ⊗[𝕜] F := { equiv α with map_add' := fun _ _ ↦ rfl }
+
 /-- `𝕜`-module structure on `WithCrossnorm α` pulled back from `E ⊗[𝕜] F`. -/
 instance instModule : Module 𝕜 (WithCrossnorm α) := (addEquiv α).module 𝕜
+
 /-- `𝕜`-linear equivalence between `WithCrossnorm α` and `E ⊗[𝕜] F`. -/
 def linearEquiv : WithCrossnorm α ≃ₗ[𝕜] E ⊗[𝕜] F := { addEquiv α with map_smul' := fun _ _ ↦ rfl }
 variable {α}
 @[simp, grind =] lemma equiv_apply (u : WithCrossnorm α) : equiv α u = u.toTensorProduct := (rfl)
+
 @[simp, grind =] lemma equiv_symm_apply (u : E ⊗[𝕜] F) : (equiv α).symm u = mk u := (rfl)
+
 @[simp, grind =] lemma addEquiv_apply (u) : addEquiv α u = u.toTensorProduct := (rfl)
+
 @[simp, grind =] lemma addEquiv_symm_apply (u : E ⊗[𝕜] F) : (addEquiv α).symm u = mk u := (rfl)
+
 @[simp, grind =] lemma linearEquiv_apply (u) : linearEquiv α u = u.toTensorProduct := (rfl)
+
 @[simp, grind =] lemma linearEquiv_symm_apply (u : E ⊗[𝕜] F) : (linearEquiv α).symm u = ⟨u⟩ := (rfl)
+
 @[simp] lemma toTensorProduct_smul (c : 𝕜) (u : WithCrossnorm α) :
     (c • u).toTensorProduct = c • u.toTensorProduct := (rfl)
+
 @[simp] lemma mk_zero : (mk 0 : WithCrossnorm α) = 0 := (rfl)
+
 @[simp] lemma mk_add (u v : E ⊗[𝕜] F) : (mk (u + v) : WithCrossnorm α) = mk u + mk v := (rfl)
+
 @[simp] lemma mk_smul (c : 𝕜) (u : E ⊗[𝕜] F) : (mk (c • u) : WithCrossnorm α) = c • mk u := (rfl)
+
 /-- Two elements of `WithCrossnorm α` are equal when their underlying tensors coincide. -/
 @[ext] theorem ext {u v : WithCrossnorm α} (h : u.toTensorProduct = v.toTensorProduct) : u = v :=
   (equiv α).injective h
+
 /-- Seminormed additive group structure on `WithCrossnorm α` with `‖u‖ = α u.toTensorProduct`. -/
 noncomputable instance instSeminormedAddCommGroup : SeminormedAddCommGroup (WithCrossnorm α) :=
   AddGroupSeminorm.toSeminormedAddCommGroup (α.comp (linearEquiv α).toLinearMap).toAddGroupSeminorm
+
 /-- The norm on `WithCrossnorm α` evaluates `α` on the underlying algebraic tensor. -/
 theorem norm_def (u : WithCrossnorm α) : ‖u‖ = α u.toTensorProduct := (rfl)
+
 /-- Normed `𝕜`-space structure on `WithCrossnorm α`. -/
 noncomputable instance instNormedSpace : NormedSpace 𝕜 (WithCrossnorm α) where
   norm_smul_le c u := by
     simp only [norm_def, toTensorProduct_smul]; exact (map_smul_eq_mul α c u.toTensorProduct).le
+
 /-- Continuous linear maps out of `WithCrossnorm α` are determined on wrapped pure tensors. -/
 @[ext] theorem continuousLinearMap_ext {M : Type*} [AddCommGroup M] [Module 𝕜 M]
     [TopologicalSpace M] {f g : WithCrossnorm α →L[𝕜] M}
     (h : ∀ (x : E) (y : F), f ⟨x ⊗ₜ y⟩ = g ⟨x ⊗ₜ y⟩) : f = g := by
   ext ⟨u⟩; exact _root_.TensorProduct.inductionOn u h fun _ _ hu hv ↦ by simp [mk_add, hu, hv]
+
 private lemma subsingleton_of_tmul_zero
     (h : ∀ (x : E) (y : F), (x ⊗ₜ[𝕜] y : E ⊗[𝕜] F) = 0) : Subsingleton (WithCrossnorm α) :=
   ⟨fun u v ↦ by
     have hz (w : E ⊗[𝕜] F) : w = 0 := _root_.TensorProduct.inductionOn w h
       fun _ _ ha hb ↦ by rw [ha, hb, add_zero]
     exact ext ((hz u.toTensorProduct).trans (hz v.toTensorProduct).symm)⟩
+
 /-- `WithCrossnorm α` is a subsingleton whenever the left factor `E` is a subsingleton. -/
 instance instSubsingletonLeft [Subsingleton E] : Subsingleton (WithCrossnorm α) :=
   subsingleton_of_tmul_zero fun x _ ↦ by rw [Subsingleton.elim x 0, zero_tmul]
+
 /-- `WithCrossnorm α` is a subsingleton whenever the right factor `F` is a subsingleton. -/
 instance instSubsingletonRight [Subsingleton F] : Subsingleton (WithCrossnorm α) :=
   subsingleton_of_tmul_zero fun _ y ↦ by rw [Subsingleton.elim y 0, tmul_zero]
@@ -123,40 +144,56 @@ private lemma subsingleton_of_withCrossnorm {α : Seminorm 𝕜 (E ⊗[𝕜] F)}
     [Subsingleton (WithCrossnorm α)] : Subsingleton (CompletedCrossnorm α) :=
   ⟨fun w₁ w₂ ↦ Completion.induction_on₂ w₁ w₂
     (isClosed_eq continuous_fst continuous_snd) fun u v ↦ by rw [Subsingleton.elim u v]⟩
+
 /-- `CompletedCrossnorm α` is a subsingleton whenever the left factor `E` is a subsingleton. -/
 instance instSubsingletonLeft {α : Seminorm 𝕜 (E ⊗[𝕜] F)} [Subsingleton E] :
     Subsingleton (CompletedCrossnorm α) := subsingleton_of_withCrossnorm
+
 /-- `CompletedCrossnorm α` is a subsingleton whenever the right factor `F` is a subsingleton. -/
 instance instSubsingletonRight {α : Seminorm 𝕜 (E ⊗[𝕜] F)} [Subsingleton F] :
     Subsingleton (CompletedCrossnorm α) := subsingleton_of_withCrossnorm
 variable (α : Seminorm 𝕜 (E ⊗[𝕜] F))
 /-- Completed pure tensor `x ⊗̂_α y` in `CompletedCrossnorm α`. -/
 noncomputable def tmul (x : E) (y : F) : CompletedCrossnorm α := ((⟨x ⊗ₜ y⟩ : WithCrossnorm α))
+
 lemma tmul_def (x : E) (y : F) : tmul α x y = ((⟨x ⊗ₜ y⟩ : WithCrossnorm α)) := (rfl)
+
 /-- The norm of `tmul α x y` equals `α (x ⊗ₜ y)`. -/
 theorem norm_tmul_eq_apply (x : E) (y : F) : ‖tmul α x y‖ = α (x ⊗ₜ y) := by
   rw [tmul_def, Completion.norm_coe, WithCrossnorm.norm_def]
+
 @[simp, grind =] lemma tmul_zero (x : E) : tmul α x (0 : F) = 0 := by simp [tmul_def]
+
 @[simp, grind =] lemma zero_tmul (y : F) : tmul α (0 : E) y = 0 := by simp [tmul_def]
+
 @[simp, grind =] lemma tmul_add (x) (y₁ y₂) : tmul α x (y₁ + y₂) = tmul α x y₁ + tmul α x y₂ := by
   simp only [tmul_def, _root_.TensorProduct.tmul_add, WithCrossnorm.mk_add, Completion.coe_add]
+
 @[simp, grind =] lemma add_tmul (x₁ x₂) (y) : tmul α (x₁ + x₂) y = tmul α x₁ y + tmul α x₂ y := by
   simp only [tmul_def, _root_.TensorProduct.add_tmul, WithCrossnorm.mk_add, Completion.coe_add]
+
 /-- Scalar multiplication balances across the two factors of `CompletedCrossnorm.tmul`. -/
 theorem smul_tmul (c : 𝕜) (x : E) (y : F) : tmul α (c • x) y = tmul α x (c • y) := by
   simp only [tmul_def, _root_.TensorProduct.smul_tmul]
+
 @[simp, grind =] lemma tmul_smul (c : 𝕜) (x : E) (y : F) : tmul α x (c • y) = c • tmul α x y := by
   simp only [tmul_def, _root_.TensorProduct.tmul_smul, WithCrossnorm.mk_smul, Completion.coe_smul]
+
 @[simp, grind =] lemma smul_tmul' (c : 𝕜) (x : E) (y : F) : tmul α (c • x) y = c • tmul α x y := by
   rw [smul_tmul, tmul_smul]
+
 @[simp, grind =] lemma tmul_neg (x : E) (y : F) : tmul α x (-y) = -tmul α x y := by
   simpa using tmul_smul α (-1 : 𝕜) x y
+
 @[simp, grind =] lemma neg_tmul (x : E) (y : F) : tmul α (-x) y = -tmul α x y := by
   simpa using smul_tmul' α (-1 : 𝕜) x y
+
 @[simp, grind =] lemma tmul_sub (x) (y₁ y₂) : tmul α x (y₁ - y₂) = tmul α x y₁ - tmul α x y₂ := by
   rw [sub_eq_add_neg, tmul_add, tmul_neg, ← sub_eq_add_neg]
+
 @[simp, grind =] lemma sub_tmul (x₁ x₂) (y) : tmul α (x₁ - x₂) y = tmul α x₁ y - tmul α x₂ y := by
   rw [sub_eq_add_neg, add_tmul, neg_tmul, ← sub_eq_add_neg]
+
 /-- The topological closure of the `𝕜`-span of completed pure tensors is the whole space. -/
 theorem topologicalClosure_span_tmul : (Submodule.span 𝕜
     {z : CompletedCrossnorm α | ∃ (x : E) (y : F), tmul α x y = z}).topologicalClosure = ⊤ := by
@@ -166,6 +203,7 @@ theorem topologicalClosure_span_tmul : (Submodule.span 𝕜
     (Submodule.isClosed_topologicalClosure _) fun ⟨u⟩ ↦ _root_.TensorProduct.inductionOn u
       (fun x y ↦ Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨x, y, rfl⟩))
       fun _ _ ha hb ↦ by rw [WithCrossnorm.mk_add, Completion.coe_add]; exact S.add_mem ha hb
+
 /-- The `𝕜`-linear span of completed pure tensors is dense in `CompletedCrossnorm α`. -/
 theorem dense_span_tmul : Dense (Submodule.span 𝕜
     {z : CompletedCrossnorm α | ∃ (x : E) (y : F), tmul α x y = z} : Set (CompletedCrossnorm α)) :=
@@ -196,6 +234,7 @@ class IsUniformCrossnorm (α : Seminorm 𝕜 (E ⊗[𝕜] F)) : Prop where
   /-- Uniform operator bound `α ((A ⊗ B) u) ≤ ‖A‖ * ‖B‖ * α u` for endomorphisms `A` and `B`. -/
   map_le : ∀ (A : E →L[𝕜] E) (B : F →L[𝕜] F) (u : E ⊗[𝕜] F),
     α (_root_.TensorProduct.map A.toLinearMap B.toLinearMap u) ≤ ‖A‖ * ‖B‖ * α u
+
 @[grind =] lemma isUniformCrossnorm_iff {α : Seminorm 𝕜 (E ⊗[𝕜] F)} :
     IsUniformCrossnorm α ↔ IsReasonableCrossnorm α ∧ ∀ (A : E →L[𝕜] E) (B : F →L[𝕜] F)
       (u : E ⊗[𝕜] F), α (_root_.TensorProduct.map A.toLinearMap B.toLinearMap u) ≤
@@ -209,11 +248,14 @@ noncomputable def mapL (A : E →L[𝕜] E) (B : F →L[𝕜] F) : WithCrossnorm
     _root_.TensorProduct.map A.toLinearMap B.toLinearMap ∘ₗ (linearEquiv α).toLinearMap)
     (‖A‖ * ‖B‖) fun u ↦ by
       simpa [norm_def] using IsUniformCrossnorm.map_le (α := α) A B u.toTensorProduct
+
 @[simp, grind =] lemma mapL_apply (A : E →L[𝕜] E) (B : F →L[𝕜] F) (u : WithCrossnorm α) :
     mapL α A B u = ⟨_root_.TensorProduct.map A.toLinearMap B.toLinearMap u.toTensorProduct⟩ := (rfl)
+
 /-- On wrapped pure tensors, `WithCrossnorm.mapL α A B` sends `⟨x ⊗ₜ y⟩` to `⟨A x ⊗ₜ B y⟩`. -/
 theorem mapL_tmul (A : E →L[𝕜] E) (B : F →L[𝕜] F) (x : E) (y : F) :
     mapL α A B ⟨x ⊗ₜ y⟩ = ⟨A x ⊗ₜ B y⟩ := by simp
+
 /-- Submultiplicative operator-norm bound `‖WithCrossnorm.mapL α A B‖ ≤ ‖A‖ * ‖B‖`. -/
 theorem norm_mapL_le (A : E →L[𝕜] E) (B : F →L[𝕜] F) : ‖mapL α A B‖ ≤ ‖A‖ * ‖B‖ :=
   LinearMap.mkContinuous_norm_le _ (by positivity) _
@@ -224,55 +266,74 @@ variable (α : Seminorm 𝕜 (E ⊗[𝕜] F)) [IsUniformCrossnorm α]
 /-- The completed tensor product operator `A ⊗̂_α B` on `CompletedCrossnorm α`. -/
 noncomputable def mapL (A : E →L[𝕜] E) (B : F →L[𝕜] F) :
     CompletedCrossnorm α →L[𝕜] CompletedCrossnorm α := (WithCrossnorm.mapL α A B).completion
+
 lemma mapL_def (A : E →L[𝕜] E) (B : F →L[𝕜] F) :
     mapL α A B = (WithCrossnorm.mapL α A B).completion := (rfl)
+
 @[simp] lemma mapL_coe (A : E →L[𝕜] E) (B : F →L[𝕜] F) (u : WithCrossnorm α) :
     mapL α A B u = WithCrossnorm.mapL α A B u := ContinuousLinearMap.completion_apply_coe _ u
+
 @[simp, grind =] lemma mapL_tmul (A : E →L[𝕜] E) (B : F →L[𝕜] F) (x : E) (y : F) :
     mapL α A B (tmul α x y) = tmul α (A x) (B y) := by
   rw [tmul_def, mapL_coe, WithCrossnorm.mapL_tmul, ← tmul_def]
+
 /-- Submultiplicative operator-norm bound `‖CompletedCrossnorm.mapL α A B‖ ≤ ‖A‖ * ‖B‖`. -/
 theorem norm_mapL_le (A : E →L[𝕜] E) (B : F →L[𝕜] F) : ‖mapL α A B‖ ≤ ‖A‖ * ‖B‖ :=
   (ContinuousLinearMap.norm_completion _).trans_le (WithCrossnorm.norm_mapL_le α A B)
+
 /-- Completed tensor product of identity operators is the identity operator. -/
 @[simp, grind =] theorem mapL_id : mapL α (.id 𝕜 E) (.id 𝕜 F) = .id 𝕜 (CompletedCrossnorm α) :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Multiplicative-unit form of `CompletedCrossnorm.mapL_id`: `mapL α 1 1 = 1`. -/
 @[simp] theorem mapL_one : mapL α (1 : E →L[𝕜] E) (1 : F →L[𝕜] F) = 1 := mapL_id α
+
 /-- Functoriality of `CompletedCrossnorm.mapL` under operator composition. -/
 theorem mapL_comp (A₁ A₂ : E →L[𝕜] E) (B₁ B₂ : F →L[𝕜] F) :
     mapL α (A₁ ∘L A₂) (B₁ ∘L B₂) = mapL α A₁ B₁ ∘L mapL α A₂ B₂ :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Multiplicative form of `CompletedCrossnorm.mapL_comp` for endomorphisms. -/
 theorem mapL_mul (A₁ A₂ : E →L[𝕜] E) (B₁ B₂ : F →L[𝕜] F) :
     mapL α (A₁ * A₂) (B₁ * B₂) = mapL α A₁ B₁ * mapL α A₂ B₂ := mapL_comp α A₁ A₂ B₁ B₂
+
 /-- Compatibility of `CompletedCrossnorm.mapL` with natural-number operator powers. -/
 theorem mapL_pow (A : E →L[𝕜] E) (B : F →L[𝕜] F) (n : ℕ) :
     mapL α (A ^ n) (B ^ n) = mapL α A B ^ n := by
   induction n with | zero => simp | succ n ih => rw [pow_succ, pow_succ, pow_succ, mapL_mul, ih]
+
 @[simp, grind =] lemma mapL_zero_left (B : F →L[𝕜] F) : mapL α (0 : E →L[𝕜] E) B = 0 :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 @[simp, grind =] lemma mapL_zero_right (A : E →L[𝕜] E) : mapL α A (0 : F →L[𝕜] F) = 0 :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Left additivity of `CompletedCrossnorm.mapL`. -/
 theorem mapL_add_left (A₁ A₂ : E →L[𝕜] E) (B : F →L[𝕜] F) :
     mapL α (A₁ + A₂) B = mapL α A₁ B + mapL α A₂ B := continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Right additivity of `CompletedCrossnorm.mapL`. -/
 theorem mapL_add_right (A : E →L[𝕜] E) (B₁ B₂ : F →L[𝕜] F) :
     mapL α A (B₁ + B₂) = mapL α A B₁ + mapL α A B₂ := continuousLinearMap_ext fun _ _ ↦ by simp
+
 @[simp, grind =] lemma mapL_neg_left (A : E →L[𝕜] E) (B : F →L[𝕜] F) :
     mapL α (-A) B = -mapL α A B := continuousLinearMap_ext fun _ _ ↦ by simp
+
 @[simp, grind =] lemma mapL_neg_right (A : E →L[𝕜] E) (B : F →L[𝕜] F) :
     mapL α A (-B) = -mapL α A B := continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Left subtraction compatibility of `CompletedCrossnorm.mapL`. -/
 theorem mapL_sub_left (A₁ A₂ : E →L[𝕜] E) (B : F →L[𝕜] F) :
     mapL α (A₁ - A₂) B = mapL α A₁ B - mapL α A₂ B := continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Right subtraction compatibility of `CompletedCrossnorm.mapL`. -/
 theorem mapL_sub_right (A : E →L[𝕜] E) (B₁ B₂ : F →L[𝕜] F) :
     mapL α A (B₁ - B₂) = mapL α A B₁ - mapL α A B₂ := continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Left scalar homogeneity of `CompletedCrossnorm.mapL`. -/
 theorem mapL_smul_left (c : 𝕜) (A : E →L[𝕜] E) (B : F →L[𝕜] F) :
     mapL α (c • A) B = c • mapL α A B := continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Right scalar homogeneity of `CompletedCrossnorm.mapL`. -/
 theorem mapL_smul_right (c : 𝕜) (A : E →L[𝕜] E) (B : F →L[𝕜] F) :
     mapL α A (c • B) = c • mapL α A B := continuousLinearMap_ext fun _ _ ↦ by simp
@@ -295,6 +356,7 @@ variable {𝕜 E F : Type*} [RCLike 𝕜]
 @[simp, grind =] lemma WithCrossnorm.norm_mk_tmul (x : E) (y : F) :
     ‖(⟨x ⊗ₜ y⟩ : WithCrossnorm α)‖ = ‖x‖ * ‖y‖ :=
   (WithCrossnorm.norm_def _).trans <| (IsUniformCrossnorm.isReasonableCrossnorm (α := α)).tmul x y
+
 /-- Over `ℝ` or `ℂ`, the norm of `tmul α x y` under a uniform crossnorm equals `‖x‖ * ‖y‖`. -/
 @[simp, grind =] theorem CompletedCrossnorm.norm_tmul (x : E) (y : F) :
     ‖CompletedCrossnorm.tmul α x y‖ = ‖x‖ * ‖y‖ := by
@@ -306,27 +368,36 @@ namespace CompletedCrossnorm
 noncomputable def tmulRightL (x : E) : F →L[𝕜] CompletedCrossnorm α :=
   LinearMap.mkContinuous ⟨⟨fun y ↦ tmul α x y, tmul_add α x⟩, fun c y ↦ tmul_smul α c x y⟩
     ‖x‖ fun _ ↦ by simp
+
 @[simp, grind =] lemma tmulRightL_apply (x : E) (y : F) : tmulRightL α x y = tmul α x y := (rfl)
+
 /-- Operator-norm bound `‖tmulRightL α x‖ ≤ ‖x‖`. -/
 theorem norm_tmulRightL_le (x : E) : ‖tmulRightL α x‖ ≤ ‖x‖ :=
   LinearMap.mkContinuous_norm_le _ (norm_nonneg x) _
+
 /-- Bounded left pure-tensor insertion map `x ↦ tmul α x y`. -/
 noncomputable def tmulLeftL (y : F) : E →L[𝕜] CompletedCrossnorm α :=
   LinearMap.mkContinuous
     ⟨⟨fun x ↦ tmul α x y, fun x₁ x₂ ↦ add_tmul α x₁ x₂ y⟩, fun c x ↦ smul_tmul' α c x y⟩
     ‖y‖ fun _ ↦ by simp [mul_comm]
+
 @[simp, grind =] lemma tmulLeftL_apply (y : F) (x : E) : tmulLeftL α y x = tmul α x y := (rfl)
+
 /-- Operator-norm bound `‖tmulLeftL α y‖ ≤ ‖y‖`. -/
 theorem norm_tmulLeftL_le (y : F) : ‖tmulLeftL α y‖ ≤ ‖y‖ :=
   LinearMap.mkContinuous_norm_le _ (norm_nonneg y) _
+
 /-- Unit-vector right pure-tensor isometric embedding `y ↦ tmul α x y` when `‖x‖ = 1`. -/
 noncomputable def tmulRightLi {x : E} (hx : ‖x‖ = 1) : F →ₗᵢ[𝕜] CompletedCrossnorm α :=
   { (tmulRightL α x).toLinearMap with norm_map' := fun _ ↦ by simp [hx] }
+
 @[simp, grind =] lemma tmulRightLi_apply {x : E} (hx : ‖x‖ = 1) (y : F) :
     tmulRightLi α hx y = tmul α x y := (rfl)
+
 /-- Unit-vector left pure-tensor isometric embedding `x ↦ tmul α x y` when `‖y‖ = 1`. -/
 noncomputable def tmulLeftLi {y : F} (hy : ‖y‖ = 1) : E →ₗᵢ[𝕜] CompletedCrossnorm α :=
   { (tmulLeftL α y).toLinearMap with norm_map' := fun _ ↦ by simp [hy] }
+
 @[simp, grind =] lemma tmulLeftLi_apply {y : F} (hy : ‖y‖ = 1) (x : E) :
     tmulLeftLi α hy x = tmul α x y := (rfl)
 end CompletedCrossnorm
@@ -354,14 +425,18 @@ noncomputable def sliceLeft (g : StrongDual 𝕜 F) : WithCrossnorm α →L[𝕜
       exact (h.trans <| mul_le_mul_of_nonneg_right
         ((IsUniformCrossnorm.isReasonableCrossnorm (α := α)).injectiveSeminorm_le _)
         (norm_nonneg g)).trans_eq (by rw [mul_comm, norm_def])
+
 @[grind =] lemma sliceLeft_apply (g : StrongDual 𝕜 F) (u : WithCrossnorm α) :
     sliceLeft α g u =
       contractStrongDual 𝕜 F E (_root_.TensorProduct.comm 𝕜 E F u.toTensorProduct) g := (rfl)
+
 @[simp, grind =] lemma sliceLeft_tmul (g : StrongDual 𝕜 F) (x : E) (y : F) :
     sliceLeft α g ⟨x ⊗ₜ y⟩ = g y • x := by simp [sliceLeft_apply]
+
 /-- Operator-norm bound `‖WithCrossnorm.sliceLeft α g‖ ≤ ‖g‖`. -/
 theorem norm_sliceLeft_le (g : StrongDual 𝕜 F) : ‖sliceLeft α g‖ ≤ ‖g‖ :=
   LinearMap.mkContinuous_norm_le _ (norm_nonneg g) _
+
 /-- Algebraic right slice contraction `L_f⁰ : WithCrossnorm α →L[𝕜] F` (`⟨x ⊗ₜ y⟩ ↦ f x • y`). -/
 noncomputable def sliceRight (f : StrongDual 𝕜 E) : WithCrossnorm α →L[𝕜] F :=
   LinearMap.mkContinuous ((ContinuousLinearMap.apply 𝕜 F f).toLinearMap ∘ₗ
@@ -369,10 +444,13 @@ noncomputable def sliceRight (f : StrongDual 𝕜 E) : WithCrossnorm α →L[�
       ((norm_contractStrongDual_apply_le u.toTensorProduct f).trans <| mul_le_mul_of_nonneg_right
         ((IsUniformCrossnorm.isReasonableCrossnorm (α := α)).injectiveSeminorm_le _)
         (norm_nonneg f)).trans_eq (by rw [mul_comm, norm_def])
+
 @[grind =] lemma sliceRight_apply (f : StrongDual 𝕜 E) (u : WithCrossnorm α) :
     sliceRight α f u = contractStrongDual 𝕜 E F u.toTensorProduct f := (rfl)
+
 @[simp, grind =] lemma sliceRight_tmul (f : StrongDual 𝕜 E) (x : E) (y : F) :
     sliceRight α f ⟨x ⊗ₜ y⟩ = f x • y := by simp [sliceRight_apply]
+
 /-- Operator-norm bound `‖WithCrossnorm.sliceRight α f‖ ≤ ‖f‖`. -/
 theorem norm_sliceRight_le (f : StrongDual 𝕜 E) : ‖sliceRight α f‖ ≤ ‖f‖ :=
   LinearMap.mkContinuous_norm_le _ (norm_nonneg f) _
@@ -384,16 +462,19 @@ instance instNontrivial [Nontrivial E] [Nontrivial F] : Nontrivial (CompletedCro
   obtain ⟨x, hx⟩ := exists_ne (0 : E); obtain ⟨y, hy⟩ := exists_ne (0 : F)
   refine ⟨⟨tmul α x y, 0, fun h ↦ ?_⟩⟩; have hnorm : ‖tmul α x y‖ = 0 := by simp [h]
   rw [norm_tmul, mul_eq_zero, norm_eq_zero, norm_eq_zero] at hnorm; exact hnorm.elim hx hy
+
 /-- Exact operator norm `‖tmulRightL α x‖ = ‖x‖` when `F` is nontrivial. -/
 @[simp] theorem norm_tmulRightL [Nontrivial F] (x : E) : ‖tmulRightL α x‖ = ‖x‖ := by
   refine le_antisymm (norm_tmulRightL_le α x) ?_; obtain ⟨y, hy⟩ := exists_ne (0 : F)
   exact le_of_mul_le_mul_right (by simpa [norm_tmul] using (tmulRightL α x).le_opNorm y)
     (norm_pos_iff.2 hy)
+
 /-- Exact operator norm `‖tmulLeftL α y‖ = ‖y‖` when `E` is nontrivial. -/
 @[simp] theorem norm_tmulLeftL [Nontrivial E] (y : F) : ‖tmulLeftL α y‖ = ‖y‖ := by
   refine le_antisymm (norm_tmulLeftL_le α y) ?_; obtain ⟨x, hx⟩ := exists_ne (0 : E)
   exact le_of_mul_le_mul_left (by simpa [norm_tmul, mul_comm] using (tmulLeftL α y).le_opNorm x)
     (norm_pos_iff.2 hx)
+
 /-- Exact operator norm `‖mapL α A B‖ = ‖A‖ * ‖B‖` on `CompletedCrossnorm α` over `ℝ` or `ℂ`. -/
 @[simp, grind =] theorem norm_mapL (A : E →L[𝕜] E) (B : F →L[𝕜] F) : ‖mapL α A B‖ = ‖A‖ * ‖B‖ := by
   refine le_antisymm (norm_mapL_le α A B) ?_
@@ -408,32 +489,41 @@ instance instNontrivial [Nontrivial E] [Nontrivial F] : Nontrivial (CompletedCro
   · rw [← hA, zero_mul]; exact norm_nonneg _
   · rw [mul_comm, ← le_div_iff₀ hA]; refine B.opNorm_le_bound (by positivity) fun y ↦ ?_
     rw [div_mul_eq_mul_div, le_div_iff₀ hA]; linarith [hy y]
+
 /-- Completed left slice contraction `R_g : CompletedCrossnorm α →L[𝕜] E` when `E` is complete. -/
 noncomputable def sliceLeft [CompleteSpace E] (g : StrongDual 𝕜 F) :
     CompletedCrossnorm α →L[𝕜] E := (WithCrossnorm.sliceLeft α g).fromCompletion
+
 @[simp, grind =] lemma sliceLeft_tmul [CompleteSpace E] (g : StrongDual 𝕜 F) (x : E) (y : F) :
     sliceLeft α g (tmul α x y) = g y • x := by simp [sliceLeft, tmul_def]
+
 /-- Operator-norm bound `‖CompletedCrossnorm.sliceLeft α g‖ ≤ ‖g‖`. -/
 theorem norm_sliceLeft_le [CompleteSpace E] (g : StrongDual 𝕜 F) : ‖sliceLeft α g‖ ≤ ‖g‖ :=
   (ContinuousLinearMap.norm_fromCompletion _).trans_le (WithCrossnorm.norm_sliceLeft_le α g)
+
 /-- Equivariance of `CompletedCrossnorm.sliceLeft` with respect to `CompletedCrossnorm.mapL`. -/
 theorem sliceLeft_mapL [CompleteSpace E] (g : StrongDual 𝕜 F) (A : E →L[𝕜] E) (B : F →L[𝕜] F)
     (w : CompletedCrossnorm α) : sliceLeft α g (mapL α A B w) = A (sliceLeft α (g.comp B) w) :=
   DFunLike.congr_fun (continuousLinearMap_ext fun _ _ ↦ by simp :
     (sliceLeft α g).comp (mapL α A B) = A.comp (sliceLeft α (g.comp B))) w
+
 /-- Completed right slice contraction `L_f : CompletedCrossnorm α →L[𝕜] F` when `F` is complete. -/
 noncomputable def sliceRight [CompleteSpace F] (f : StrongDual 𝕜 E) :
     CompletedCrossnorm α →L[𝕜] F := (WithCrossnorm.sliceRight α f).fromCompletion
+
 @[simp, grind =] lemma sliceRight_tmul [CompleteSpace F] (f : StrongDual 𝕜 E) (x : E) (y : F) :
     sliceRight α f (tmul α x y) = f x • y := by simp [sliceRight, tmul_def]
+
 /-- Operator-norm bound `‖CompletedCrossnorm.sliceRight α f‖ ≤ ‖f‖`. -/
 theorem norm_sliceRight_le [CompleteSpace F] (f : StrongDual 𝕜 E) : ‖sliceRight α f‖ ≤ ‖f‖ :=
   (ContinuousLinearMap.norm_fromCompletion _).trans_le (WithCrossnorm.norm_sliceRight_le α f)
+
 /-- Equivariance of `CompletedCrossnorm.sliceRight` with respect to `CompletedCrossnorm.mapL`. -/
 theorem sliceRight_mapL [CompleteSpace F] (f : StrongDual 𝕜 E) (A : E →L[𝕜] E) (B : F →L[𝕜] F)
     (w : CompletedCrossnorm α) : sliceRight α f (mapL α A B w) = B (sliceRight α (f.comp A) w) :=
   DFunLike.congr_fun (continuousLinearMap_ext fun _ _ ↦ by simp :
     (sliceRight α f).comp (mapL α A B) = B.comp (sliceRight α (f.comp A))) w
+
 /-- Transpose compatibility `f (sliceLeft α g w) = g (sliceRight α f w)` on complete factors. -/
 theorem apply_sliceLeft_eq_apply_sliceRight [CompleteSpace E] [CompleteSpace F]
     (f : StrongDual 𝕜 E) (g : StrongDual 𝕜 F) (w : CompletedCrossnorm α) :
@@ -452,20 +542,24 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
 /-- The injective tensor seminorm is a uniform crossnorm over any nontrivially normed field. -/
 instance instIsUniformCrossnormInjectiveSeminorm : IsUniformCrossnorm (injectiveSeminorm 𝕜 E F) :=
   ⟨isReasonableCrossnorm_injectiveSeminorm, injectiveSeminorm_map_le⟩
+
 /-- The projective tensor seminorm is a uniform crossnorm over any nontrivially normed field. -/
 instance instIsUniformCrossnormProjectiveSeminorm :
     IsUniformCrossnorm (projectiveSeminorm 𝕜 E F) :=
   ⟨isReasonableCrossnorm_projectiveSeminorm, projectiveSeminorm_map_le⟩
+
 private noncomputable def fromProjectiveTensorAux {α : Seminorm 𝕜 (E ⊗[𝕜] F)}
     (hα : IsReasonableCrossnorm α) : ProjectiveTensor 𝕜 E F →L[𝕜] WithCrossnorm α :=
   LinearMap.mkContinuous ((WithCrossnorm.linearEquiv α).symm.toLinearMap ∘ₗ
     (ProjectiveTensor.linearEquiv 𝕜 E F).toLinearMap) 1 fun u ↦ by
       simpa [WithCrossnorm.norm_def, ProjectiveTensor.norm_def] using
         isSubcrossSeminorm_iff_le_projectiveSeminorm.1 hα.isSubcrossSeminorm u.toTensorProduct
+
 private noncomputable def equivInjectiveTensorAux :
     WithCrossnorm (injectiveSeminorm 𝕜 E F) ≃ₗᵢ[𝕜] InjectiveTensor 𝕜 E F :=
   { (WithCrossnorm.linearEquiv _).trans (InjectiveTensor.linearEquiv 𝕜 E F).symm with
     norm_map' := fun _ ↦ by simp [InjectiveTensor.norm_def, WithCrossnorm.norm_def] }
+
 private noncomputable def equivProjectiveTensorAux :
     WithCrossnorm (projectiveSeminorm 𝕜 E F) ≃ₗᵢ[𝕜] ProjectiveTensor 𝕜 E F :=
   { (WithCrossnorm.linearEquiv _).trans (ProjectiveTensor.linearEquiv 𝕜 E F).symm with
@@ -476,36 +570,44 @@ namespace CompletedCrossnorm
 noncomputable def fromCompletedProjectiveTensor {α : Seminorm 𝕜 (E ⊗[𝕜] F)}
     (hα : IsReasonableCrossnorm α) : CompletedProjectiveTensor 𝕜 E F →L[𝕜] CompletedCrossnorm α :=
   (fromProjectiveTensorAux hα).completion
+
 @[simp, grind =] lemma fromCompletedProjectiveTensor_tmul {α : Seminorm 𝕜 (E ⊗[𝕜] F)}
     (hα : IsReasonableCrossnorm α) (x : E) (y : F) :
     fromCompletedProjectiveTensor hα ((⟨x ⊗ₜ y⟩ : ProjectiveTensor 𝕜 E F)) = tmul α x y := by
   simp [fromCompletedProjectiveTensor, fromProjectiveTensorAux, tmul_def]
+
 /-- Operator-norm bound `‖CompletedCrossnorm.fromCompletedProjectiveTensor hα‖ ≤ 1`. -/
 theorem norm_fromCompletedProjectiveTensor_le {α : Seminorm 𝕜 (E ⊗[𝕜] F)}
     (hα : IsReasonableCrossnorm α) : ‖fromCompletedProjectiveTensor hα‖ ≤ 1 :=
   (ContinuousLinearMap.norm_completion _).trans_le (LinearMap.mkContinuous_norm_le _ zero_le_one _)
+
 /-- Convenience contraction `E ⊗̂_π F →L[𝕜] E ⊗̂_α F` under `[IsUniformCrossnorm α]`. -/
 noncomputable abbrev fromCompletedProjectiveTensorOfUniform (α : Seminorm 𝕜 (E ⊗[𝕜] F))
     [IsUniformCrossnorm α] : CompletedProjectiveTensor 𝕜 E F →L[𝕜] CompletedCrossnorm α :=
   fromCompletedProjectiveTensor IsUniformCrossnorm.isReasonableCrossnorm
+
 /-- `fromCompletedProjectiveTensor` intertwines `CompletedProjectiveTensor.mapL` and `mapL`. -/
 theorem fromCompletedProjectiveTensor_comp_mapL {α : Seminorm 𝕜 (E ⊗[𝕜] F)} [IsUniformCrossnorm α]
     (hα : IsReasonableCrossnorm α) (A : E →L[𝕜] E) (B : F →L[𝕜] F) :
     fromCompletedProjectiveTensor hα ∘L CompletedProjectiveTensor.mapL A B =
       mapL α A B ∘L fromCompletedProjectiveTensor hα :=
   CompletedProjectiveTensor.continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Canonical `≃ₗᵢ[𝕜]` with `CompletedInjectiveTensor 𝕜 E F`. -/
 noncomputable def equivCompletedInjectiveTensor :
     CompletedCrossnorm (injectiveSeminorm 𝕜 E F) ≃ₗᵢ[𝕜] CompletedInjectiveTensor 𝕜 E F :=
   (equivInjectiveTensorAux (𝕜 := 𝕜) (E := E) (F := F)).completion
+
 @[simp, grind =] lemma equivCompletedInjectiveTensor_tmul (x : E) (y : F) :
     equivCompletedInjectiveTensor (tmul (injectiveSeminorm 𝕜 E F) x y) =
       ((⟨x ⊗ₜ y⟩ : InjectiveTensor 𝕜 E F)) := by
   simp [equivCompletedInjectiveTensor, equivInjectiveTensorAux, tmul_def]
+
 @[simp, grind =] lemma equivCompletedInjectiveTensor_symm_tmul (x : E) (y : F) :
     equivCompletedInjectiveTensor.symm ((⟨x ⊗ₜ y⟩ : InjectiveTensor 𝕜 E F)) =
       tmul (injectiveSeminorm 𝕜 E F) x y := by
   rw [← equivCompletedInjectiveTensor_tmul, LinearIsometryEquiv.symm_apply_apply]
+
 /-- `equivCompletedInjectiveTensor` intertwines `mapL` and `CompletedInjectiveTensor.mapL`. -/
 theorem equivCompletedInjectiveTensor_mapL (A : E →L[𝕜] E) (B : F →L[𝕜] F) (w) :
     equivCompletedInjectiveTensor (mapL (injectiveSeminorm 𝕜 E F) A B w) =
@@ -514,18 +616,22 @@ theorem equivCompletedInjectiveTensor_mapL (A : E →L[𝕜] E) (B : F →L[𝕜
   exact DFunLike.congr_fun (continuousLinearMap_ext fun _ _ ↦ by simp [e] :
     e.toLinearIsometry.toContinuousLinearMap ∘L mapL _ A B =
       CompletedInjectiveTensor.mapL A B ∘L e.toLinearIsometry.toContinuousLinearMap) w
+
 /-- Canonical `≃ₗᵢ[𝕜]` with `CompletedProjectiveTensor 𝕜 E F`. -/
 noncomputable def equivCompletedProjectiveTensor :
     CompletedCrossnorm (projectiveSeminorm 𝕜 E F) ≃ₗᵢ[𝕜] CompletedProjectiveTensor 𝕜 E F :=
   (equivProjectiveTensorAux (𝕜 := 𝕜) (E := E) (F := F)).completion
+
 @[simp, grind =] lemma equivCompletedProjectiveTensor_tmul (x : E) (y : F) :
     equivCompletedProjectiveTensor (tmul (projectiveSeminorm 𝕜 E F) x y) =
       ((⟨x ⊗ₜ y⟩ : ProjectiveTensor 𝕜 E F)) := by
   simp [equivCompletedProjectiveTensor, equivProjectiveTensorAux, tmul_def]
+
 @[simp, grind =] lemma equivCompletedProjectiveTensor_symm_tmul (x : E) (y : F) :
     equivCompletedProjectiveTensor.symm ((⟨x ⊗ₜ y⟩ : ProjectiveTensor 𝕜 E F)) =
       tmul (projectiveSeminorm 𝕜 E F) x y := by
   rw [← equivCompletedProjectiveTensor_tmul, LinearIsometryEquiv.symm_apply_apply]
+
 /-- `equivCompletedProjectiveTensor` intertwines `mapL` and `CompletedProjectiveTensor.mapL`. -/
 theorem equivCompletedProjectiveTensor_mapL (A : E →L[𝕜] E) (B : F →L[𝕜] F) (w) :
     equivCompletedProjectiveTensor (mapL (projectiveSeminorm 𝕜 E F) A B w) =
@@ -552,24 +658,29 @@ namespace CompletedCrossnorm
 noncomputable def toCompletedInjectiveTensor {α : Seminorm 𝕜 (E ⊗[𝕜] F)}
     (hα : IsReasonableCrossnorm α) : CompletedCrossnorm α →L[𝕜] CompletedInjectiveTensor 𝕜 E F :=
   (toInjectiveTensorAux hα).completion
+
 @[simp, grind =] lemma toCompletedInjectiveTensor_tmul {α : Seminorm 𝕜 (E ⊗[𝕜] F)}
     (hα : IsReasonableCrossnorm α) (x : E) (y : F) :
     toCompletedInjectiveTensor hα (tmul α x y) = ((⟨x ⊗ₜ y⟩ : InjectiveTensor 𝕜 E F)) := by
   simp [toCompletedInjectiveTensor, toInjectiveTensorAux, tmul_def]
+
 /-- Operator-norm bound `‖CompletedCrossnorm.toCompletedInjectiveTensor hα‖ ≤ 1`. -/
 theorem norm_toCompletedInjectiveTensor_le {α : Seminorm 𝕜 (E ⊗[𝕜] F)}
     (hα : IsReasonableCrossnorm α) : ‖toCompletedInjectiveTensor hα‖ ≤ 1 :=
   (ContinuousLinearMap.norm_completion _).trans_le (LinearMap.mkContinuous_norm_le _ zero_le_one _)
+
 /-- Convenience contraction `E ⊗̂_α F →L[𝕜] E ⊗̂_ε F` under `[IsUniformCrossnorm α]`. -/
 noncomputable abbrev toCompletedInjectiveTensorOfUniform (α : Seminorm 𝕜 (E ⊗[𝕜] F))
     [IsUniformCrossnorm α] : CompletedCrossnorm α →L[𝕜] CompletedInjectiveTensor 𝕜 E F :=
   toCompletedInjectiveTensor IsUniformCrossnorm.isReasonableCrossnorm
+
 /-- `toCompletedInjectiveTensor` intertwines `mapL` and `CompletedInjectiveTensor.mapL`. -/
 theorem toCompletedInjectiveTensor_comp_mapL {α : Seminorm 𝕜 (E ⊗[𝕜] F)} [IsUniformCrossnorm α]
     (hα : IsReasonableCrossnorm α) (A : E →L[𝕜] E) (B : F →L[𝕜] F) :
     toCompletedInjectiveTensor hα ∘L mapL α A B =
       CompletedInjectiveTensor.mapL A B ∘L toCompletedInjectiveTensor hα :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Composing both sandwich contractions gives `toCompletedInjectiveTensor 𝕜 E F`. -/
 theorem toCompletedInjectiveTensor_comp_fromCompletedProjectiveTensor {α : Seminorm 𝕜 (E ⊗[𝕜] F)}
     (hα : IsReasonableCrossnorm α) :
@@ -607,6 +718,7 @@ instance instIsUniformCrossnormNormSeminorm : IsUniformCrossnorm (normSeminorm �
     rw [← TensorProduct.mapL_apply]
     exact ((TensorProduct.mapL A B).le_opNorm u).trans <|
       mul_le_mul_of_nonneg_right (TensorProduct.norm_mapL_le A B) (norm_nonneg u)
+
 private noncomputable def equivTensorProductAux :
     WithCrossnorm (normSeminorm 𝕜 (H ⊗[𝕜] K)) ≃ₗᵢ[𝕜] (H ⊗[𝕜] K) :=
   { WithCrossnorm.linearEquiv (normSeminorm 𝕜 (H ⊗[𝕜] K)) with norm_map' := fun _ ↦ rfl }
@@ -616,13 +728,16 @@ namespace CompletedCrossnorm
 noncomputable def equivHilbertTensor :
     CompletedCrossnorm (normSeminorm 𝕜 (H ⊗[𝕜] K)) ≃ₗᵢ[𝕜] HilbertTensor 𝕜 H K :=
   (equivTensorProductAux (𝕜 := 𝕜) (H := H) (K := K)).completion
+
 @[simp, grind =] lemma equivHilbertTensor_tmul (x : H) (y : K) :
     equivHilbertTensor (tmul (normSeminorm 𝕜 (H ⊗[𝕜] K)) x y) = HilbertTensor.tmul 𝕜 x y := by
   rw [tmul_def, equivHilbertTensor, LinearIsometryEquiv.completion_apply_coe,
     HilbertTensor.tmul_def]; rfl
+
 @[simp, grind =] lemma equivHilbertTensor_symm_tmul (x : H) (y : K) :
     equivHilbertTensor.symm (HilbertTensor.tmul 𝕜 x y) = tmul (normSeminorm 𝕜 (H ⊗[𝕜] K)) x y := by
   rw [← equivHilbertTensor_tmul, LinearIsometryEquiv.symm_apply_apply]
+
 /-- `equivHilbertTensor` intertwines `CompletedCrossnorm.mapL` and `HilbertTensor.mapL`. -/
 theorem equivHilbertTensor_mapL (A : H →L[𝕜] H) (B : K →L[𝕜] K) (w) :
     equivHilbertTensor (mapL (normSeminorm 𝕜 (H ⊗[𝕜] K)) A B w) =
@@ -647,6 +762,7 @@ class IsInjectiveUniformCrossnorm (α : Seminorm 𝕜 (E ⊗[𝕜] F)) : Prop ex
   exists_pos_le_map : ∀ {S : E →L[𝕜] E} {T : F →L[𝕜] F},
     (∃ c > 0, ∀ x : E, c * ‖x‖ ≤ ‖S x‖) → (∃ d > 0, ∀ y : F, d * ‖y‖ ≤ ‖T y‖) →
     ∃ γ > 0, ∀ u : E ⊗[𝕜] F, γ * α u ≤ α (_root_.TensorProduct.map S.toLinearMap T.toLinearMap u)
+
 @[grind =] lemma isInjectiveUniformCrossnorm_iff {α : Seminorm 𝕜 (E ⊗[𝕜] F)} :
     IsInjectiveUniformCrossnorm α ↔ IsUniformCrossnorm α ∧ ∀ {S : E →L[𝕜] E} {T : F →L[𝕜] F},
       (∃ c > 0, ∀ x : E, c * ‖x‖ ≤ ‖S x‖) → (∃ d > 0, ∀ y : F, d * ‖y‖ ≤ ‖T y‖) →
@@ -663,6 +779,7 @@ private lemma injective_of_pos_mul_norm_le {𝕜 X : Type*} [NormedField 𝕜]
   (injective_iff_map_eq_zero _).2 fun x hx ↦ norm_eq_zero.1 <| le_antisymm
     (nonpos_of_mul_nonpos_right ((hS x).trans_eq (by have hx' : S x = 0 := hx; simp [hx'])) hc)
     (norm_nonneg x)
+
 private noncomputable def rangeInverseL {𝕜 X : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] {S : X →L[𝕜] X} {c : ℝ}
     (hc : 0 < c) (hS : ∀ x : X, c * ‖x‖ ≤ ‖S x‖) : LinearMap.range S.toLinearMap →L[𝕜] X :=
@@ -670,15 +787,18 @@ private noncomputable def rangeInverseL {𝕜 X : Type*} [NontriviallyNormedFiel
   LinearMap.mkContinuous e.symm.toLinearMap c⁻¹ fun y ↦ by
     have hy : S (e.symm y) = (y : X) := congrArg Subtype.val (e.apply_symm_apply y)
     rw [inv_mul_eq_div, le_div_iff₀ hc, mul_comm]; exact (hS (e.symm y)).trans_eq (by rw [hy]; rfl)
+
 private lemma rangeInverseL_apply_mem {𝕜 X : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] {S : X →L[𝕜] X} {c : ℝ}
     (hc : 0 < c) (hS : ∀ x : X, c * ‖x‖ ≤ ‖S x‖) (x : X) :
     rangeInverseL hc hS ⟨S x, LinearMap.mem_range_self S.toLinearMap x⟩ = x :=
   (LinearEquiv.ofInjective S.toLinearMap (injective_of_pos_mul_norm_le hc hS)).symm_apply_apply x
+
 private lemma norm_rangeInverseL_le {𝕜 X : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] {S : X →L[𝕜] X} {c : ℝ}
     (hc : 0 < c) (hS : ∀ x : X, c * ‖x‖ ≤ ‖S x‖) : ‖rangeInverseL hc hS‖ ≤ c⁻¹ := by
   unfold rangeInverseL; exact LinearMap.mkContinuous_norm_le _ (inv_nonneg.2 hc.le) _
+
 private lemma mul_le_map_of_leftInverse {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
     [SeminormedAddCommGroup E] [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
     {α : Seminorm 𝕜 (E ⊗[𝕜] F)} [IsUniformCrossnorm α] {S L_S : E →L[𝕜] E} {T L_T : F →L[𝕜] F}
@@ -710,6 +830,7 @@ private lemma exists_dual_comp_eq_of_norm_le {X : Type*} [NormedAddCommGroup X] 
     rw [mul_comm]; exact mul_le_mul_of_nonneg_right (norm_rangeInverseL_le hc hS) (norm_nonneg f)⟩
   ext x; simpa [rangeInverseL_apply_mem hc hS x] using
     hf'_ext ⟨S x, LinearMap.mem_range_self S.toLinearMap x⟩
+
 /-- Quantitative lower bound `c * d * ε(u) ≤ ε((S ⊗ T) u)` on normed spaces over `ℝ` or `ℂ`. -/
 theorem mul_injectiveSeminorm_le_map {S : E →L[𝕜] E} {T : F →L[𝕜] F} {c d : ℝ}
     (hc : 0 < c) (hd : 0 < d) (hS : ∀ x : E, c * ‖x‖ ≤ ‖S x‖) (hT : ∀ y : F, d * ‖y‖ ≤ ‖T y‖)
@@ -735,11 +856,13 @@ theorem mul_injectiveSeminorm_le_map {S : E →L[𝕜] E} {T : F →L[𝕜] F} {
   exact (mul_le_mul_of_nonneg_left hub (mul_pos hc hd).le).trans_eq <| by
     rw [show c * d * (c⁻¹ * d⁻¹ * M) = (c * c⁻¹) * (d * d⁻¹) * M by ring,
       mul_inv_cancel₀ hc.ne', mul_inv_cancel₀ hd.ne', one_mul, one_mul]
+
 /-- Over `ℝ` or `ℂ`, `injectiveSeminorm 𝕜 E F` on normed spaces is injective uniform. -/
 instance instIsInjectiveUniformCrossnormInjectiveSeminorm :
     IsInjectiveUniformCrossnorm (injectiveSeminorm 𝕜 E F) where
   exists_pos_le_map := fun ⟨c, hc, hS⟩ ⟨d, hd, hT⟩ ↦
     ⟨c * d, mul_pos hc hd, mul_injectiveSeminorm_le_map hc hd hS hT⟩
+
 /-- Completion lifting of topological linear embeddings for injective uniform crossnorms. -/
 theorem CompletedCrossnorm.exists_pos_norm_le_mapL (α : Seminorm 𝕜 (E ⊗[𝕜] F))
     [IsInjectiveUniformCrossnorm α] {S : E →L[𝕜] E} {T : F →L[𝕜] F}
@@ -770,6 +893,7 @@ private lemma exists_leftInverse_of_hilbert {X : Type*} [NormedAddCommGroup X]
         (norm_nonneg _) (inv_nonneg.2 hc.le)).trans_eq (mul_one _)⟩
   ext x; simp [M, M.orthogonalProjectionOnto_mem_subspace_eq_self ⟨S x,
     LinearMap.mem_range_self _ x⟩, rangeInverseL_apply_mem hc hS x]
+
 /-- On Hilbert spaces `H, K` over `ℝ` or `ℂ`, every uniform crossnorm satisfies
 `c * d * α u ≤ α ((S ⊗ T) u)` whenever `c * ‖x‖ ≤ ‖S x‖` and `d * ‖y‖ ≤ ‖T y‖` with `c, d > 0`. -/
 theorem IsUniformCrossnorm.mul_le_map_of_hilbert {α : Seminorm 𝕜 (H ⊗[𝕜] K)} [IsUniformCrossnorm α]
@@ -779,6 +903,7 @@ theorem IsUniformCrossnorm.mul_le_map_of_hilbert {α : Seminorm 𝕜 (H ⊗[𝕜
   obtain ⟨L_S, hLS, hLS_norm⟩ := exists_leftInverse_of_hilbert hc hS
   obtain ⟨L_T, hLT, hLT_norm⟩ := exists_leftInverse_of_hilbert hd hT
   exact mul_le_map_of_leftInverse hc hd hLS hLS_norm hLT hLT_norm u
+
 /-- On Hilbert spaces over `ℝ` or `ℂ`, every uniform crossnorm is an injective uniform crossnorm. -/
 instance instIsInjectiveUniformCrossnormOfHilbert {α : Seminorm 𝕜 (H ⊗[𝕜] K)}
     [IsUniformCrossnorm α] : IsInjectiveUniformCrossnorm α where
@@ -801,6 +926,7 @@ private lemma exists_leftInverse_of_finiteDimensional {X : Type*} [NormedAddComm
   · have hy : S (e.symm y) = y := e.apply_symm_apply y
     rw [inv_mul_eq_div, le_div_iff₀ hc, mul_comm]; exact (hS (e.symm y)).trans_eq (by rw [hy])
   · ext x; exact e.symm_apply_apply x
+
 /-- On finite-dimensional normed spaces over `ℝ` or `ℂ`, every uniform crossnorm is injective. -/
 theorem IsInjectiveUniformCrossnorm.of_finiteDimensional {α : Seminorm 𝕜 (E ⊗[𝕜] F)}
     [IsUniformCrossnorm α] : IsInjectiveUniformCrossnorm α where
@@ -820,15 +946,18 @@ noncomputable def nonUniformReasonableCrossnormFinTwo :
   injectiveSeminorm ℝ (EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) ⊔
     (normSeminorm ℝ ℝ).comp (_root_.TensorProduct.lift
       (innerSL ℝ : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).toLinearMap₁₂)
+
 lemma nonUniformReasonableCrossnormFinTwo_def : nonUniformReasonableCrossnormFinTwo =
     injectiveSeminorm ℝ (EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) ⊔
       (normSeminorm ℝ ℝ).comp (_root_.TensorProduct.lift (innerSL ℝ :
         EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).toLinearMap₁₂) := (rfl)
+
 /-- `nonUniformReasonableCrossnormFinTwo` is a reasonable crossnorm on `ℝ² ⊗ ℝ²`. -/
 theorem isReasonableCrossnorm_nonUniformReasonableCrossnormFinTwo :
     IsReasonableCrossnorm nonUniformReasonableCrossnormFinTwo :=
   isReasonableCrossnorm_iff.2 ⟨le_sup_left, sup_le injectiveSeminorm_le_projectiveSeminorm <|
     le_projectiveSeminorm fun x y ↦ by simpa using norm_inner_le_norm (𝕜 := ℝ) x y⟩
+
 /-- `nonUniformReasonableCrossnormFinTwo` is *not* a uniform crossnorm on `ℝ² ⊗ ℝ²`. -/
 theorem not_isUniformCrossnorm_nonUniformReasonableCrossnormFinTwo :
     ¬ IsUniformCrossnorm nonUniformReasonableCrossnormFinTwo := by
@@ -897,11 +1026,14 @@ end NonUniformReasonableWitness
 section RademacherKhintchine
 /-- Normalized Rademacher space `W_n = L^1({±1}^n, 2^{-n}; 𝕜)` via `PiLp 1`. -/
 abbrev RademacherL1 (𝕜 : Type*) (n : ℕ) := PiLp 1 (fun _ : Fin n → Bool ↦ 𝕜)
+
 private def radSign {n : ℕ} (η : Fin n → Bool) (k : Fin n) : ℝ := if η k then 1 else -1
+
 private lemma radSign_sum_cons {n : ℕ} (b : Bool) (η : Fin n → Bool) (a : Fin (n + 1) → ℝ) :
     ∑ k : Fin (n + 1), radSign (Fin.cons b η) k * a k =
       (if b then a 0 else -a 0) + ∑ i : Fin n, radSign η i * a i.succ := by
   rw [Fin.sum_univ_succ]; cases b <;> simp [radSign]
+
 private lemma sum_radSign_succ {n : ℕ} (P : ℝ → ℝ) (a : Fin (n + 1) → ℝ) :
     (∑ η : Fin (n + 1) → Bool, P (∑ k, radSign η k * a k)) =
       ∑ η : Fin n → Bool, (P (a 0 + ∑ i, radSign η i * a i.succ) +
@@ -910,6 +1042,7 @@ private lemma sum_radSign_succ {n : ℕ} (P : ℝ → ℝ) (a : Fin (n + 1) → 
     Fintype.sum_bool]
   simp only [Fin.consEquiv_apply, radSign_sum_cons, ↓reduceIte, Bool.false_eq_true,
     ← Finset.sum_add_distrib]
+
 private lemma sum_radSign_sq_real {n : ℕ} (a : Fin n → ℝ) :
     ∑ η : Fin n → Bool, (∑ k : Fin n, radSign η k * a k) ^ 2 = (2 : ℝ) ^ n * ∑ k, a k ^ 2 := by
   induction n with
@@ -922,6 +1055,7 @@ private lemma sum_radSign_sq_real {n : ℕ} (a : Fin n → ℝ) :
       Finset.sum_add_distrib, ← Finset.mul_sum, ih]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
       Fintype.card_bool, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat, Fin.sum_univ_succ]; ring
+
 private lemma sum_radSign_four_real_le {n : ℕ} (a : Fin n → ℝ) :
     ∑ η : Fin n → Bool, (∑ k : Fin n, radSign η k * a k) ^ 4 ≤
       3 * (2 : ℝ) ^ n * (∑ k, a k ^ 2) ^ 2 := by
@@ -950,22 +1084,27 @@ section RCLikeRademacher
 variable (𝕜 : Type*) [RCLike 𝕜] (n : ℕ)
 private lemma piLp_sum_apply {ι α : Type*} {p : ENNReal} (s : Finset α)
     (g : α → PiLp p (fun _ : ι ↦ 𝕜)) (i : ι) : (∑ a ∈ s, g a) i = ∑ a ∈ s, g a i := by simp
+
 private def rademacherRawSum (z : EuclideanSpace 𝕜 (Fin n)) (η : Fin n → Bool) : 𝕜 :=
   ∑ k : Fin n, (if η k then (1 : 𝕜) else -1) * z k
+
 private lemma re_rademacherRawSum (z : EuclideanSpace 𝕜 (Fin n)) (η : Fin n → Bool) :
     RCLike.re (rademacherRawSum 𝕜 n z η) = ∑ k : Fin n, radSign η k * RCLike.re (z k) := by
   simp only [rademacherRawSum, map_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by unfold radSign; split_ifs <;> simp
+
 private lemma im_rademacherRawSum (z : EuclideanSpace 𝕜 (Fin n)) (η : Fin n → Bool) :
     RCLike.im (rademacherRawSum 𝕜 n z η) = ∑ k : Fin n, radSign η k * RCLike.im (z k) := by
   simp only [rademacherRawSum, map_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by unfold radSign; split_ifs <;> simp
+
 private lemma sum_norm_rademacherRawSum_sq (z : EuclideanSpace 𝕜 (Fin n)) :
     ∑ η : Fin n → Bool, ‖rademacherRawSum 𝕜 n z η‖ ^ 2 = (2 : ℝ) ^ n * ‖z‖ ^ 2 := by
   have hnorm (w : 𝕜) : ‖w‖ ^ 2 = RCLike.re w ^ 2 + RCLike.im w ^ 2 := by
     simpa [sq] using RCLike.norm_sq_eq_def (z := w)
   simp_rw [hnorm, Finset.sum_add_distrib, re_rademacherRawSum, im_rademacherRawSum,
     sum_radSign_sq_real, ← mul_add, ← Finset.sum_add_distrib, ← hnorm, ← EuclideanSpace.norm_sq_eq]
+
 private lemma sum_norm_rademacherRawSum_four_le (z : EuclideanSpace 𝕜 (Fin n)) :
     ∑ η : Fin n → Bool, ‖rademacherRawSum 𝕜 n z η‖ ^ 4 ≤ 3 * (2 : ℝ) ^ n * ‖z‖ ^ 4 := by
   have hnorm (w : 𝕜) : ‖w‖ ^ 2 = RCLike.re w ^ 2 + RCLike.im w ^ 2 := by
@@ -994,6 +1133,7 @@ private lemma sum_norm_rademacherRawSum_four_le (z : EuclideanSpace 𝕜 (Fin n)
     rw [show 3 * (2 : ℝ) ^ n * A ^ 2 + 2 * (3 * (2 : ℝ) ^ n * A * B) + 3 * (2 : ℝ) ^ n * B ^ 2 =
       3 * (2 : ℝ) ^ n * (A + B) ^ 2 by ring, hAB]; ring
   simp_rw [h4, Finset.sum_add_distrib, ← Finset.mul_sum]; linarith
+
 private noncomputable def rademacherL1LinearMap :
     EuclideanSpace 𝕜 (Fin n) →ₗ[𝕜] RademacherL1 𝕜 n where
   toFun z := WithLp.toLp 1 fun η ↦ ((2 : 𝕜)⁻¹ ^ n) * rademacherRawSum 𝕜 n z η
@@ -1001,12 +1141,14 @@ private noncomputable def rademacherL1LinearMap :
   map_smul' _ _ := PiLp.ext fun _ ↦ by
     simp only [rademacherRawSum, RingHom.id_apply, PiLp.smul_apply, smul_eq_mul, Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma norm_rademacherL1LinearMap_eq (z : EuclideanSpace 𝕜 (Fin n)) :
     ‖rademacherL1LinearMap 𝕜 n z‖ =
       (2 : ℝ)⁻¹ ^ n * ∑ η : Fin n → Bool, ‖rademacherRawSum 𝕜 n z η‖ := by
   rw [PiLp.norm_eq_of_L1, Finset.mul_sum]; exact Finset.sum_congr rfl fun η _ ↦ by
     change ‖((2 : 𝕜)⁻¹ ^ n) * rademacherRawSum 𝕜 n z η‖ = _
     rw [norm_mul, norm_pow, norm_inv, RCLike.norm_ofNat]
+
 private lemma norm_rademacherL1LinearMap_le (z : EuclideanSpace 𝕜 (Fin n)) :
     ‖rademacherL1LinearMap 𝕜 n z‖ ≤ ‖z‖ := by
   rw [norm_rademacherL1LinearMap_eq]
@@ -1024,12 +1166,15 @@ private lemma norm_rademacherL1LinearMap_le (z : EuclideanSpace 𝕜 (Fin n)) :
 noncomputable def rademacherL1Map : EuclideanSpace 𝕜 (Fin n) →L[𝕜] RademacherL1 𝕜 n :=
   (rademacherL1LinearMap 𝕜 n).mkContinuous 1 fun z ↦ by
     simpa using norm_rademacherL1LinearMap_le 𝕜 n z
+
 @[simp, grind =] lemma rademacherL1Map_apply (z : EuclideanSpace 𝕜 (Fin n)) (η : Fin n → Bool) :
     rademacherL1Map 𝕜 n z η =
       ((2 : 𝕜)⁻¹ ^ n) * ∑ k : Fin n, (if η k then (1 : 𝕜) else -1) * z k := (rfl)
+
 /-- Upper Rademacher norm bound `‖rademacherL1Map 𝕜 n z‖ ≤ ‖z‖`. -/
 theorem norm_rademacherL1Map_le (z : EuclideanSpace 𝕜 (Fin n)) :
     ‖rademacherL1Map 𝕜 n z‖ ≤ ‖z‖ := norm_rademacherL1LinearMap_le 𝕜 n z
+
 /-- Khintchine lower bound `‖z‖ ≤ √3 * ‖rademacherL1Map 𝕜 n z‖` on `EuclideanSpace 𝕜 (Fin n)`. -/
 theorem norm_le_sqrt_three_mul_norm_rademacherL1Map (z : EuclideanSpace 𝕜 (Fin n)) :
     ‖z‖ ≤ Real.sqrt 3 * ‖rademacherL1Map 𝕜 n z‖ := by
@@ -1067,8 +1212,10 @@ theorem norm_le_sqrt_three_mul_norm_rademacherL1Map (z : EuclideanSpace 𝕜 (Fi
 noncomputable def rademacherDiagTensor :
     EuclideanSpace 𝕜 (Fin n) ⊗[𝕜] EuclideanSpace 𝕜 (Fin n) :=
   ∑ k : Fin n, EuclideanSpace.single k (1 : 𝕜) ⊗ₜ[𝕜] EuclideanSpace.single k (1 : 𝕜)
+
 lemma rademacherDiagTensor_def : rademacherDiagTensor 𝕜 n =
     ∑ k : Fin n, EuclideanSpace.single k (1 : 𝕜) ⊗ₜ[𝕜] EuclideanSpace.single k (1 : 𝕜) := (rfl)
+
 /-- The projective seminorm of `rademacherDiagTensor 𝕜 n` equals `n`. -/
 @[simp, grind =] theorem projectiveSeminorm_rademacherDiagTensor :
     projectiveSeminorm 𝕜 (EuclideanSpace 𝕜 (Fin n)) (EuclideanSpace 𝕜 (Fin n))
@@ -1099,6 +1246,7 @@ lemma rademacherDiagTensor_def : rademacherDiagTensor 𝕜 n =
   have hle := norm_lift_le_projectiveSeminorm B (rademacherDiagTensor 𝕜 n)
   rw [hB_diag, RCLike.norm_natCast] at hle
   nlinarith [apply_nonneg (projectiveSeminorm 𝕜 E E) (rademacherDiagTensor 𝕜 n)]
+
 /-- Mapping the left factor of `rademacherDiagTensor 𝕜 n` by `rademacherL1Map 𝕜 n` collapses its
 projective seminorm from `n` to at most `√n`. -/
 theorem projectiveSeminorm_map_rademacherL1Map_le :

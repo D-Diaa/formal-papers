@@ -426,27 +426,34 @@ section Constants
 /-- Constant function `c` embedded into `TorusSobolev d L m`. -/
 def const (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (c : ℂ) : TorusSobolev d L m :=
   c • monomial d L m 0
+
 /-- Definitional unfolding of `TorusSobolev.const`. -/
 theorem const_def (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (c : ℂ) :
     const d L m c = c • monomial d L m 0 := by rfl
+
 /-- Constant function `1` embedded into `TorusSobolev d L m`. -/
 def constOne (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) : TorusSobolev d L m := const d L m 1
+
 /-- Definitional unfolding of `TorusSobolev.constOne`. -/
 theorem constOne_def (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) :
     constOne d L m = const d L m 1 := by rfl
+
 /-- Fourier coefficients of `const d L m c`. -/
 @[simp] theorem mFourierCoeff_const (d : ℕ) (L : ℝ) [hL : Fact (0 < L)] (m : ℕ) (c : ℂ)
     (k : Fin d → ℤ) : mFourierCoeff (const d L m c).val k = if k = 0 then c else 0 := by
   rw [const_def, val_smul, mFourierCoeff_smul_periodic hL.out, mFourierCoeff_monomial]
   by_cases hk : k = 0 <;> simp [hk]
+
 /-- Fourier coefficients of `constOne d L m`. -/
 @[simp] theorem mFourierCoeff_constOne (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (k : Fin d → ℤ) :
     mFourierCoeff (constOne d L m).val k = if k = 0 then 1 else 0 := mFourierCoeff_const d L m 1 k
+
 /-- Squared Sobolev norm of `const d L m c`. -/
 theorem norm_sq_const (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (c : ℂ) :
     ‖const d L m c‖ ^ 2 = L ^ d * ‖c‖ ^ 2 := by
   rw [const_def, norm_smul, mul_pow, norm_sq_monomial, periodicFreqSq_zero, add_zero, one_pow,
     mul_one, _root_.mul_comm]
+
 /-- Sobolev norm of `constOne d L m`. -/
 theorem norm_constOne (d : ℕ) (L : ℝ) [hL : Fact (0 < L)] (m : ℕ) :
     ‖constOne d L m‖ = Real.sqrt (L ^ d) := by
@@ -454,32 +461,39 @@ theorem norm_constOne (d : ℕ) (L : ℝ) [hL : Fact (0 < L)] (m : ℕ) :
     rw [constOne_def, norm_sq_const, norm_one, one_pow, mul_one,
       Real.sq_sqrt (pow_nonneg hL.out.le d)]
   nlinarith [norm_nonneg (constOne d L m), Real.sqrt_nonneg (L ^ d)]
+
 /-- Continuous representative of `const d L m c`. -/
 @[simp] theorem toCont_const {d : ℕ} {L : ℝ} [Fact (0 < L)] {m : ℕ} (hm : d < 2 * m) (c : ℂ) :
     toCont hm (const d L m c) = ContinuousMap.const (UnitAddTorus (Fin d)) c := by
   ext z; simp [const_def, mFourier_zero]
+
 /-- Continuous representative of `constOne d L m`. -/
 @[simp] theorem toCont_constOne {d : ℕ} {L : ℝ} [Fact (0 < L)] {m : ℕ} (hm : d < 2 * m) :
     toCont hm (constOne d L m) = 1 := by
   rw [constOne_def, toCont_const]; rfl
+
 /-- Pointwise a.e. characterization of `const d L m c`. -/
 theorem coeFn_const (d : ℕ) (L : ℝ) [hL : Fact (0 < L)] (m : ℕ) (c : ℂ) :
     ((const d L m c).val : UnitAddTorus (Fin d) → ℂ) =ᵐ[periodicBoxMeasure d L] fun _ ↦ c := by
   filter_upwards [Lp.coeFn_smul c (monomial d L m 0).val, coeFn_monomial d L m 0] with z hz1 hz2
   simp only [const_def, val_smul, Pi.smul_apply, smul_eq_mul] at hz1 ⊢
   rw [hz1, hz2, mFourier_zero, ContinuousMap.one_apply, mul_one]
+
 /-- `toLower` maps `const d L m₂ c` to `const d L m₁ c`. -/
 @[simp] theorem toLower_const {d : ℕ} {L : ℝ} [hL : Fact (0 < L)] {m₁ m₂ : ℕ} (h : m₁ ≤ m₂)
     (c : ℂ) : toLower h (const d L m₂ c) = const d L m₁ c := by
   apply TorusSobolev.ext; refine eq_of_mFourierCoeff_eq_periodic hL.out fun k ↦ ?_; simp
+
 /-- `toLower` maps `constOne d L m₂` to `constOne d L m₁`. -/
 @[simp] theorem toLower_constOne {d : ℕ} {L : ℝ} [Fact (0 < L)] {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) :
     toLower h (constOne d L m₂) = constOne d L m₁ := toLower_const h 1
+
 /-- `conj` conjugates `const d L m c`. -/
 @[simp] theorem conj_const {d : ℕ} {L : ℝ} [hL : Fact (0 < L)] {m : ℕ} (c : ℂ) :
     conj (const d L m c) = const d L m (starRingEnd ℂ c) := by
   apply TorusSobolev.ext; refine eq_of_mFourierCoeff_eq_periodic hL.out fun k ↦ ?_
   by_cases hk : k = 0 <;> simp [hk]
+
 /-- `conj` preserves `constOne d L m`. -/
 @[simp] theorem conj_constOne {d : ℕ} {L : ℝ} [Fact (0 < L)] {m : ℕ} :
     conj (constOne d L m) = constOne d L m := by

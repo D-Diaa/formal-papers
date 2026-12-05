@@ -388,14 +388,19 @@ private def mapHist (f : ℕ → ℕ) (h : List (ℕ × Bool)) : List (ℕ × Bo
   h.map fun p ↦ (f p.1, p.2)
 
 @[simp] private lemma mapHist_nil (f : ℕ → ℕ) : mapHist f [] = [] := rfl
+
 @[simp] private lemma mapHist_append (f : ℕ → ℕ) (h₁ h₂ : List (ℕ × Bool)) :
     mapHist f (h₁ ++ h₂) = mapHist f h₁ ++ mapHist f h₂ := List.map_append
+
 @[simp] private lemma mapHist_singleton (f : ℕ → ℕ) (n : ℕ) (b : Bool) :
     mapHist f [(n, b)] = [(f n, b)] := rfl
+
 @[simp] private lemma map_fst_mapHist (f : ℕ → ℕ) (h : List (ℕ × Bool)) :
     (mapHist f h).map Prod.fst = (h.map Prod.fst).map f := by simp [mapHist, Function.comp_def]
+
 private lemma mapHist_comp (f g : ℕ → ℕ) (h : List (ℕ × Bool)) :
     mapHist f (mapHist g h) = mapHist (f ∘ g) h := by simp [mapHist, Function.comp_def]
+
 private lemma mapHist_id (h : List (ℕ × Bool)) : mapHist id h = h := by simp [mapHist]
 
 private lemma isScanHistory_mapHist {f : ℕ → ℕ} (hf : Function.Injective f)

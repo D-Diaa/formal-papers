@@ -49,11 +49,16 @@ namespace MeasureTheory
 section Coordinates
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private def e2Mk (a b : ℝ) : E2 := WithLp.toLp 2 ![a, b]
+
 private lemma e2Mk_apply_zero (a b : ℝ) : e2Mk a b 0 = a := rfl
+
 private lemma e2Mk_apply_one (a b : ℝ) : e2Mk a b 1 = b := rfl
+
 private lemma e2Mk_smul (r a b : ℝ) : r • e2Mk a b = e2Mk (r * a) (r * b) := by
   ext i; fin_cases i <;> simp [e2Mk]
+
 private lemma e2Mk_zero : e2Mk 0 0 = 0 := by ext i; fin_cases i <;> simp [e2Mk]
 
 private lemma norm_e2Mk_zero_right (a : ℝ) : ‖e2Mk a 0‖ = |a| := by

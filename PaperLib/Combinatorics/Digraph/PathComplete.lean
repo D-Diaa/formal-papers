@@ -65,8 +65,10 @@ variable {M S : Type*}
 
 /-- The unlabeled projection of `G : M → Digraph S`. -/
 def unlabeled (G : M → Digraph S) : Digraph S where Adj a b := ∃ i : M, (G i).Adj a b
+
 lemma unlabeled_def (G : M → Digraph S) :
     unlabeled G = ⟨fun a b ↦ ∃ i : M, (G i).Adj a b⟩ := rfl
+
 @[simp, grind =] theorem unlabeled_adj (G : M → Digraph S) (a b : S) :
     (unlabeled G).Adj a b ↔ ∃ i : M, (G i).Adj a b := .rfl
 
@@ -80,20 +82,25 @@ w.length + 1` and consecutive states `v[k]`, `v[k + 1]` are joined by a `w[k]`-a
 def IsLabeledWalk (G : M → Digraph S) (w : List M) (v : List S) : Prop :=
   v.length = w.length + 1 ∧ ∀ (k : ℕ) (hk : k < w.length) (hkv : k < v.length)
     (hk1 : k + 1 < v.length), (G w[k]).Adj v[k] v[k + 1]
+
 lemma isLabeledWalk_def (G : M → Digraph S) (w : List M) (v : List S) :
     IsLabeledWalk G w v = (v.length = w.length + 1 ∧ ∀ (k : ℕ) (hk : k < w.length)
       (hkv : k < v.length) (hk1 : k + 1 < v.length), (G w[k]).Adj v[k] v[k + 1]) := rfl
+
 @[grind =] theorem isLabeledWalk_iff (G : M → Digraph S) (w : List M) (v : List S) :
     IsLabeledWalk G w v ↔ (v.length = w.length + 1 ∧ ∀ (k : ℕ) (hk : k < w.length)
       (hkv : k < v.length) (hk1 : k + 1 < v.length), (G w[k]).Adj v[k] v[k + 1]) := .rfl
+
 theorem IsLabeledWalk.length_eq {G : M → Digraph S} {w : List M} {v : List S}
     (h : IsLabeledWalk G w v) : v.length = w.length + 1 := h.1
+
 theorem IsLabeledWalk.ne_nil {G : M → Digraph S} {w : List M} {v : List S}
     (h : IsLabeledWalk G w v) : v ≠ [] := fun hv ↦ by
   have hlen := h.1; rw [hv] at hlen; simp at hlen
 
 @[simp, grind =] theorem isLabeledWalk_nil (G : M → Digraph S) (v : List S) :
     IsLabeledWalk G [] v ↔ v.length = 1 := by simp [IsLabeledWalk]
+
 theorem isLabeledWalk_nil_iff_exists (G : M → Digraph S) (v : List S) :
     IsLabeledWalk G [] v ↔ ∃ a : S, v = [a] := by rw [isLabeledWalk_nil, List.length_eq_one_iff]
 
@@ -170,8 +177,10 @@ theorem IsLabeledWalk.reflTransGen_unlabeled {G : M → Digraph S} {w : List M} 
 /-- `G : M → Digraph S` is **path-complete** if every nonempty word `w : List M` labels a walk. -/
 def IsPathComplete (G : M → Digraph S) : Prop :=
   ∀ w : List M, w ≠ [] → ∃ v : List S, IsLabeledWalk G w v
+
 lemma isPathComplete_def (G : M → Digraph S) :
     IsPathComplete G = ∀ w : List M, w ≠ [] → ∃ v : List S, IsLabeledWalk G w v := rfl
+
 @[grind =] theorem isPathComplete_iff (G : M → Digraph S) :
     IsPathComplete G ↔ ∀ w : List M, w ≠ [] → ∃ v : List S, IsLabeledWalk G w v := .rfl
 
@@ -206,19 +215,25 @@ theorem IsPathComplete.exists_isLabeledWalk [Nonempty S] {G : M → Digraph S}
 
 /-- `G : M → Digraph S` is **complete** if every vertex has an outgoing `i`-arc for every `i`. -/
 def IsComplete (G : M → Digraph S) : Prop := ∀ α : S, ∀ i : M, ∃ β : S, (G i).Adj α β
+
 lemma isComplete_def (G : M → Digraph S) :
     IsComplete G = ∀ α : S, ∀ i : M, ∃ β : S, (G i).Adj α β := rfl
+
 @[grind =] theorem isComplete_iff (G : M → Digraph S) :
     IsComplete G ↔ ∀ α : S, ∀ i : M, ∃ β : S, (G i).Adj α β := .rfl
 
 /-- `G : M → Digraph S` is **cocomplete** if every vertex has an incoming `i`-arc for every `i`. -/
 def IsCocomplete (G : M → Digraph S) : Prop := ∀ β : S, ∀ i : M, ∃ α : S, (G i).Adj α β
+
 lemma isCocomplete_def (G : M → Digraph S) :
     IsCocomplete G = ∀ β : S, ∀ i : M, ∃ α : S, (G i).Adj α β := rfl
+
 @[grind =] theorem isCocomplete_iff (G : M → Digraph S) :
     IsCocomplete G ↔ ∀ β : S, ∀ i : M, ∃ α : S, (G i).Adj α β := .rfl
+
 theorem isCocomplete_iff_isComplete_reverse (G : M → Digraph S) :
     IsCocomplete G ↔ IsComplete (fun i ↦ (G i).reverse) := .rfl
+
 theorem isComplete_iff_isCocomplete_reverse (G : M → Digraph S) :
     IsComplete G ↔ IsCocomplete (fun i ↦ (G i).reverse) := .rfl
 
@@ -262,9 +277,11 @@ variable {M S : Type*}
 def IsRawReachabilityGraph (G : M → Digraph S) (nodes : Finset (Finset S))
     (H : M → Digraph ↥nodes) : Prop :=
   IsComplete H ∧ ∀ (A B : ↥nodes) (i : M), (H i).Adj A B → ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β
+
 lemma isRawReachabilityGraph_def (G : M → Digraph S) (nodes : Finset (Finset S))
     (H : M → Digraph ↥nodes) : IsRawReachabilityGraph G nodes H = (IsComplete H ∧
       ∀ (A B : ↥nodes) (i : M), (H i).Adj A B → ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β) := rfl
+
 @[grind =] theorem isRawReachabilityGraph_iff (G : M → Digraph S) (nodes : Finset (Finset S))
     (H : M → Digraph ↥nodes) : IsRawReachabilityGraph G nodes H ↔ (IsComplete H ∧
       ∀ (A B : ↥nodes) (i : M), (H i).Adj A B → ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β) := .rfl
@@ -275,14 +292,17 @@ def IsReachabilityGraph (G : M → Digraph S) (nodes : Finset (Finset S))
     (H : M → Digraph ↥nodes) : Prop :=
   nodes.Nonempty ∧ (∀ A ∈ nodes, A.Nonempty) ∧ IsComplete H ∧
     ∀ (A B : ↥nodes) (i : M), (H i).Adj A B → ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β
+
 lemma isReachabilityGraph_def (G : M → Digraph S) (nodes : Finset (Finset S))
     (H : M → Digraph ↥nodes) : IsReachabilityGraph G nodes H =
       (nodes.Nonempty ∧ (∀ A ∈ nodes, A.Nonempty) ∧ IsComplete H ∧
         ∀ (A B : ↥nodes) (i : M), (H i).Adj A B → ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β) := rfl
+
 @[grind =] theorem isReachabilityGraph_iff (G : M → Digraph S) (nodes : Finset (Finset S))
     (H : M → Digraph ↥nodes) : IsReachabilityGraph G nodes H ↔
       (nodes.Nonempty ∧ (∀ A ∈ nodes, A.Nonempty) ∧ IsComplete H ∧
         ∀ (A B : ↥nodes) (i : M), (H i).Adj A B → ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β) := .rfl
+
 theorem isReachabilityGraph_iff_raw (G : M → Digraph S) (nodes : Finset (Finset S))
     (H : M → Digraph ↥nodes) : IsReachabilityGraph G nodes H ↔
       nodes.Nonempty ∧ (∀ A ∈ nodes, A.Nonempty) ∧ IsRawReachabilityGraph G nodes H := .rfl
@@ -334,10 +354,13 @@ theorem IsReachabilityGraph.isPathComplete {G : M → Digraph S} {nodes : Finset
 /-- The finite collection of all singleton subsets `{{α} | α : S}`. -/
 def singletonNodes (S : Type*) [Fintype S] [DecidableEq S] : Finset (Finset S) :=
   Finset.univ.image (fun α : S ↦ ({α} : Finset S))
+
 lemma singletonNodes_def (S : Type*) [Fintype S] [DecidableEq S] :
     singletonNodes S = Finset.univ.image (fun α : S ↦ ({α} : Finset S)) := rfl
+
 @[simp, grind =] theorem mem_singletonNodes_iff [Fintype S] [DecidableEq S] {A : Finset S} :
     A ∈ singletonNodes S ↔ ∃ α : S, {α} = A := by simp [singletonNodes]
+
 theorem singletonNodes_nonempty [Fintype S] [DecidableEq S] [Nonempty S] :
     (singletonNodes S).Nonempty :=
   let ⟨α⟩ := ‹Nonempty S›; ⟨{α}, mem_singletonNodes_iff.mpr ⟨α, rfl⟩⟩
@@ -345,8 +368,10 @@ theorem singletonNodes_nonempty [Fintype S] [DecidableEq S] [Nonempty S] :
 /-- Canonical reachability graph on `singletonNodes S` associated to `G`. -/
 def singletonReachabilityGraph [Fintype S] [DecidableEq S] (G : M → Digraph S) (i : M) :
     Digraph ↥(singletonNodes S) where Adj A B := ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β
+
 lemma singletonReachabilityGraph_def [Fintype S] [DecidableEq S] (G : M → Digraph S) (i : M) :
     singletonReachabilityGraph G i = ⟨fun A B ↦ ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β⟩ := rfl
+
 @[simp, grind =] theorem singletonReachabilityGraph_adj [Fintype S] [DecidableEq S]
     (G : M → Digraph S) (i : M) (A B : ↥(singletonNodes S)) :
     (singletonReachabilityGraph G i).Adj A B ↔ ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β := .rfl
@@ -366,17 +391,22 @@ theorem IsComplete.isReachabilityGraph_singleton [Fintype S] [DecidableEq S] [No
 
 /-- The one-element collection `{Finset.univ}` on a finite state space `S`. -/
 def univNodes (S : Type*) [Fintype S] : Finset (Finset S) := {Finset.univ}
+
 lemma univNodes_def (S : Type*) [Fintype S] : univNodes S = {Finset.univ} := rfl
+
 @[simp, grind =] theorem mem_univNodes_iff [Fintype S] {A : Finset S} :
     A ∈ univNodes S ↔ A = Finset.univ := Finset.mem_singleton
+
 theorem univNodes_nonempty [Fintype S] : (univNodes S).Nonempty :=
   ⟨Finset.univ, Finset.mem_singleton_self _⟩
 
 /-- Canonical one-node reachability graph on `{Finset.univ}` associated to `G`. -/
 def univReachabilityGraph [Fintype S] (G : M → Digraph S) (i : M) : Digraph ↥(univNodes S) where
   Adj A B := ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β
+
 lemma univReachabilityGraph_def [Fintype S] (G : M → Digraph S) (i : M) :
     univReachabilityGraph G i = ⟨fun A B ↦ ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β⟩ := rfl
+
 @[simp, grind =] theorem univReachabilityGraph_adj [Fintype S] (G : M → Digraph S) (i : M)
     (A B : ↥(univNodes S)) :
     (univReachabilityGraph G i).Adj A B ↔ ∀ β ∈ B.1, ∃ α ∈ A.1, (G i).Adj α β := .rfl
@@ -399,14 +429,18 @@ variable {M S : Type*} [Fintype S]
 /-- One-step observer post-image `stepReachable G A i` of states reachable from `A` along `i`. -/
 noncomputable def stepReachable (G : M → Digraph S) (A : Finset S) (i : M) : Finset S := by
   classical exact Finset.univ.filter fun β ↦ ∃ α ∈ A, (G i).Adj α β
+
 @[simp, grind =] theorem mem_stepReachable_iff (G : M → Digraph S) (A : Finset S) (i : M)
     (β : S) : β ∈ stepReachable G A i ↔ ∃ α ∈ A, (G i).Adj α β := by
   classical simp [stepReachable]
+
 lemma stepReachable_def (G : M → Digraph S) (A : Finset S) (i : M) :
     (stepReachable G A i : Set S) = {β | ∃ α ∈ A, (G i).Adj α β} := by
   ext β; simp [mem_stepReachable_iff]
+
 @[simp] theorem stepReachable_empty (G : M → Digraph S) (i : M) : stepReachable G ∅ i = ∅ := by
   ext β; simp
+
 theorem stepReachable_mono {G : M → Digraph S} {A B : Finset S} (hAB : A ⊆ B) (i : M) :
     stepReachable G A i ⊆ stepReachable G B i := fun _ hβ ↦ by
   rw [mem_stepReachable_iff] at hβ ⊢; obtain ⟨α, hα, hαβ⟩ := hβ; exact ⟨α, hAB hα, hαβ⟩
@@ -414,14 +448,19 @@ theorem stepReachable_mono {G : M → Digraph S} {A B : Finset S} (hAB : A ⊆ B
 /-- Word-level observer post-image `wordReachable G A w`, left-folding `stepReachable G`. -/
 noncomputable def wordReachable (G : M → Digraph S) (A : Finset S) (w : List M) : Finset S :=
   w.foldl (stepReachable G) A
+
 lemma wordReachable_def (G : M → Digraph S) (A : Finset S) (w : List M) :
     wordReachable G A w = w.foldl (stepReachable G) A := rfl
+
 @[simp, grind =] theorem wordReachable_nil (G : M → Digraph S) (A : Finset S) :
     wordReachable G A [] = A := rfl
+
 @[simp, grind =] theorem wordReachable_cons (G : M → Digraph S) (A : Finset S) (i : M)
     (w : List M) : wordReachable G A (i :: w) = wordReachable G (stepReachable G A i) w := rfl
+
 theorem wordReachable_append (G : M → Digraph S) (A : Finset S) (u v : List M) :
     wordReachable G A (u ++ v) = wordReachable G (wordReachable G A u) v := List.foldl_append
+
 theorem wordReachable_mono {G : M → Digraph S} {A B : Finset S} (hAB : A ⊆ B) (w : List M) :
     wordReachable G A w ⊆ wordReachable G B w := by
   induction w generalizing A B with
@@ -484,22 +523,28 @@ noncomputable def observerNodes (G : M → Digraph S) : Finset (Finset S) := by
   classical
   exact Finset.univ.powerset.filter
     fun A : Finset S ↦ ∃ w : List M, wordReachable G Finset.univ w = A
+
 @[simp, grind =] theorem mem_observerNodes_iff (G : M → Digraph S) (A : Finset S) :
     A ∈ observerNodes G ↔ ∃ w : List M, wordReachable G Finset.univ w = A := by
   classical simp [observerNodes]
+
 lemma observerNodes_def (G : M → Digraph S) :
     (observerNodes G : Set (Finset S)) =
       {A | ∃ w : List M, wordReachable G Finset.univ w = A} := by
   ext A; simp [mem_observerNodes_iff]
+
 theorem univ_mem_observerNodes (G : M → Digraph S) : Finset.univ ∈ observerNodes G :=
   (mem_observerNodes_iff G Finset.univ).mpr ⟨[], rfl⟩
+
 theorem observerNodes_nonempty (G : M → Digraph S) : (observerNodes G).Nonempty :=
   ⟨Finset.univ, univ_mem_observerNodes G⟩
+
 theorem stepReachable_mem_observerNodes {G : M → Digraph S} {A : Finset S}
     (hA : A ∈ observerNodes G) (i : M) : stepReachable G A i ∈ observerNodes G := by
   obtain ⟨w, hw⟩ := (mem_observerNodes_iff G A).mp hA
   exact (mem_observerNodes_iff G _).mpr
     ⟨w ++ [i], by rw [wordReachable_append, hw, wordReachable_cons, wordReachable_nil]⟩
+
 theorem wordReachable_mem_observerNodes {G : M → Digraph S} {A : Finset S}
     (hA : A ∈ observerNodes G) (w : List M) : wordReachable G A w ∈ observerNodes G := by
   obtain ⟨u, hu⟩ := (mem_observerNodes_iff G A).mp hA
@@ -508,13 +553,17 @@ theorem wordReachable_mem_observerNodes {G : M → Digraph S} {A : Finset S}
 /-- The deterministic labeled observer graph `observerGraph G` on `↥(observerNodes G)`. -/
 def observerGraph (G : M → Digraph S) (i : M) : Digraph ↥(observerNodes G) where
   Adj A B := B.1 = stepReachable G A.1 i
+
 lemma observerGraph_def (G : M → Digraph S) (i : M) :
     observerGraph G i = ⟨fun A B ↦ B.1 = stepReachable G A.1 i⟩ := rfl
+
 @[simp, grind =] theorem observerGraph_adj (G : M → Digraph S) (i : M)
     (A B : ↥(observerNodes G)) : (observerGraph G i).Adj A B ↔ B.1 = stepReachable G A.1 i := .rfl
+
 /-- The observer graph `observerGraph G` is unconditionally complete. -/
 theorem observerGraph_isComplete (G : M → Digraph S) : IsComplete (observerGraph G) :=
   fun A i ↦ ⟨⟨stepReachable G A.1 i, stepReachable_mem_observerNodes A.2 i⟩, rfl⟩
+
 /-- The observer graph `observerGraph G` is deterministic. -/
 theorem observerGraph_deterministic (G : M → Digraph S) (A B₁ B₂ : ↥(observerNodes G)) (i : M)
     (h₁ : (observerGraph G i).Adj A B₁) (h₂ : (observerGraph G i).Adj A B₂) : B₁ = B₂ :=
@@ -543,22 +592,27 @@ noncomputable def observerSinkNodes (G : M → Digraph S) : Finset (Finset S) :=
   classical
   exact (observerNodes G).filter
     fun C ↦ ∀ A ∈ observerNodes G, ∃ w : List M, wordReachable G A w = C
+
 @[simp, grind =] theorem mem_observerSinkNodes_iff (G : M → Digraph S) (C : Finset S) :
     C ∈ observerSinkNodes G ↔
       C ∈ observerNodes G ∧ ∀ A ∈ observerNodes G, ∃ w : List M, wordReachable G A w = C := by
   classical simp [observerSinkNodes]
+
 lemma observerSinkNodes_def (G : M → Digraph S) :
     (observerSinkNodes G : Set (Finset S)) =
       {C | C ∈ observerNodes G ∧ ∀ A ∈ observerNodes G, ∃ w : List M, wordReachable G A w = C} :=
   by ext C; simp [mem_observerSinkNodes_iff]
+
 theorem observerSinkNodes_subset (G : M → Digraph S) :
     observerSinkNodes G ⊆ observerNodes G := by classical exact Finset.filter_subset _ _
 
 /-- The deterministic labeled digraph `observerSinkGraph G` on `↥(observerSinkNodes G)`. -/
 def observerSinkGraph (G : M → Digraph S) (i : M) : Digraph ↥(observerSinkNodes G) where
   Adj A B := B.1 = stepReachable G A.1 i
+
 lemma observerSinkGraph_def (G : M → Digraph S) (i : M) :
     observerSinkGraph G i = ⟨fun A B ↦ B.1 = stepReachable G A.1 i⟩ := rfl
+
 @[simp, grind =] theorem observerSinkGraph_adj (G : M → Digraph S) (i : M)
     (A B : ↥(observerSinkNodes G)) :
     (observerSinkGraph G i).Adj A B ↔ B.1 = stepReachable G A.1 i := .rfl
@@ -613,6 +667,7 @@ theorem wordReachable_mem_observerSinkNodes {G : M → Digraph S} {A : Finset S}
 /-- The unique sink component `observerSinkGraph G` is complete. -/
 theorem observerSinkGraph_isComplete (G : M → Digraph S) : IsComplete (observerSinkGraph G) :=
   fun A i ↦ ⟨⟨stepReachable G A.1 i, stepReachable_mem_observerSinkNodes A.2 i⟩, rfl⟩
+
 /-- The unique sink component `observerSinkGraph G` is deterministic. -/
 theorem observerSinkGraph_deterministic (G : M → Digraph S)
     (A B₁ B₂ : ↥(observerSinkNodes G)) (i : M)
@@ -724,9 +779,11 @@ section DeBruijnGraphs
 /-- Adjacency predicate for the primal `M`-labeled De Bruijn graph of order `l`. -/
 def primalDeBruijnAdj (M : Type*) (l : ℕ) (i : M) (α β : Fin l → M) : Prop :=
   ∀ r : Fin l, (r.1 = 0 → β r = i) ∧ ∀ h : r.1 + 1 < l, β ⟨r.1 + 1, h⟩ = α r
+
 lemma primalDeBruijnAdj_def (M : Type*) (l : ℕ) (i : M) (α β : Fin l → M) :
     primalDeBruijnAdj M l i α β =
       ∀ r : Fin l, (r.1 = 0 → β r = i) ∧ ∀ h : r.1 + 1 < l, β ⟨r.1 + 1, h⟩ = α r := rfl
+
 @[grind =] theorem primalDeBruijnAdj_iff (M : Type*) (l : ℕ) (i : M) (α β : Fin l → M) :
     primalDeBruijnAdj M l i α β ↔
       ∀ r : Fin l, (r.1 = 0 → β r = i) ∧ ∀ h : r.1 + 1 < l, β ⟨r.1 + 1, h⟩ = α r := .rfl
@@ -749,10 +806,13 @@ theorem primalDeBruijnAdj_succ_iff (M : Type*) (k : ℕ) (i : M) (α β : Fin (k
 /-- The primal `M`-labeled De Bruijn graph of order `l`. -/
 def primalDeBruijnGraph (M : Type*) (l : ℕ) (i : M) : Digraph (Fin l → M) where
   Adj := primalDeBruijnAdj M l i
+
 lemma primalDeBruijnGraph_def (M : Type*) (l : ℕ) (i : M) :
     primalDeBruijnGraph M l i = ⟨primalDeBruijnAdj M l i⟩ := rfl
+
 @[simp, grind =] theorem primalDeBruijnGraph_adj (M : Type*) (l : ℕ) (i : M) (α β : Fin l → M) :
     (primalDeBruijnGraph M l i).Adj α β ↔ primalDeBruijnAdj M l i α β := .rfl
+
 theorem primalDeBruijnGraph_succ_adj_iff (M : Type*) (k : ℕ) (i : M) (α β : Fin (k + 1) → M) :
     (primalDeBruijnGraph M (k + 1) i).Adj α β ↔ β = Fin.cons i (Fin.init α) :=
   primalDeBruijnAdj_succ_iff M k i α β
@@ -760,8 +820,10 @@ theorem primalDeBruijnGraph_succ_adj_iff (M : Type*) (k : ℕ) (i : M) (α β : 
 /-- The dual `M`-labeled De Bruijn graph of order `l`. -/
 def dualDeBruijnGraph (M : Type*) (l : ℕ) : M → Digraph (Fin l → M) :=
   fun i ↦ (primalDeBruijnGraph M l i).reverse
+
 lemma dualDeBruijnGraph_def (M : Type*) (l : ℕ) :
     dualDeBruijnGraph M l = fun i ↦ (primalDeBruijnGraph M l i).reverse := rfl
+
 @[simp, grind =] theorem dualDeBruijnGraph_adj (M : Type*) (l : ℕ) (i : M) (α β : Fin l → M) :
     (dualDeBruijnGraph M l i).Adj α β ↔ (primalDeBruijnGraph M l i).Adj β α := .rfl
 
@@ -770,6 +832,7 @@ lemma dualDeBruijnGraph_def (M : Type*) (l : ℕ) :
 theorem dualDeBruijnGraph_adj_iff (M : Type*) (l : ℕ) (i : M) (α β : Fin l → M) :
     (dualDeBruijnGraph M l i).Adj α β ↔
       ∀ r : Fin l, (r.1 = 0 → α r = i) ∧ ∀ h : r.1 + 1 < l, α ⟨r.1 + 1, h⟩ = β r := .rfl
+
 theorem dualDeBruijnGraph_succ_adj_iff (M : Type*) (k : ℕ) (i : M) (α β : Fin (k + 1) → M) :
     (dualDeBruijnGraph M (k + 1) i).Adj α β ↔ α = Fin.cons i (Fin.init β) :=
   primalDeBruijnAdj_succ_iff M k i β α
@@ -820,8 +883,10 @@ private lemma fin_two_eq_zero_or_one (i : Fin 2) : i = 0 ∨ i = 1 := by
 /-- A `2`-state, `2`-label digraph (`0 →_0 {0, 1}`, `1 →_1 {0, 1}`) that is cocomplete and
 path-complete, yet not complete. -/
 def witnessCocompleteGraph (i : Fin 2) : Digraph (Fin 2) where Adj a _ := a = i
+
 lemma witnessCocompleteGraph_def (i : Fin 2) :
     witnessCocompleteGraph i = ⟨fun a _ ↦ a = i⟩ := rfl
+
 @[simp, grind =] theorem witnessCocompleteGraph_adj (i a b : Fin 2) :
     (witnessCocompleteGraph i).Adj a b ↔ a = i := .rfl
 
@@ -837,10 +902,13 @@ theorem witnessCocompleteGraph_properties :
 `(1, 1, 1)`. -/
 def witnessMissingEdgeGraph (i : Fin 2) : Digraph (Fin 2) where
   Adj a b := a = i ∧ ¬ (i = 1 ∧ a = 1 ∧ b = 1)
+
 lemma witnessMissingEdgeGraph_def (i : Fin 2) :
     witnessMissingEdgeGraph i = ⟨fun a b ↦ a = i ∧ ¬ (i = 1 ∧ a = 1 ∧ b = 1)⟩ := rfl
+
 @[simp, grind =] theorem witnessMissingEdgeGraph_adj (i a b : Fin 2) :
     (witnessMissingEdgeGraph i).Adj a b ↔ a = i ∧ ¬ (i = 1 ∧ a = 1 ∧ b = 1) := .rfl
+
 /-- Decidable adjacency instance for `witnessMissingEdgeGraph`. -/
 instance instDecidableRelWitnessMissingEdgeGraph (i : Fin 2) :
     DecidableRel (witnessMissingEdgeGraph i).Adj := fun a b ↦
@@ -848,6 +916,7 @@ instance instDecidableRelWitnessMissingEdgeGraph (i : Fin 2) :
 
 /-- Observer node collection `{{0, 1}, {0}, ∅}` for `witnessMissingEdgeGraph`. -/
 def witnessMissingEdgeNodes : Finset (Finset (Fin 2)) := {{0, 1}, {0}, ∅}
+
 /-- Observer transitions on `witnessMissingEdgeNodes` induced by `witnessMissingEdgeGraph`. -/
 def witnessMissingEdgeObs (i : Fin 2) : Digraph ↥witnessMissingEdgeNodes where
   Adj A B := B.1 = stepReachable witnessMissingEdgeGraph A.1 i
@@ -893,13 +962,16 @@ theorem witnessMissingEdgeGraph_sharpness :
 {2, 3}}` and a strict `2`-node sink SCC `{{0, 1}, {2, 3}}`, while `2` has no outgoing arcs. -/
 def witnessSinkSCCGraph (i : Fin 2) : Digraph (Fin 4) where
   Adj a b := a ≠ 2 ∧ (a = 3 ∨ a.1 % 2 = b.1 % 2) ∧ (if i = 0 then b.1 < 2 else 2 ≤ b.1)
+
 lemma witnessSinkSCCGraph_def (i : Fin 2) :
     witnessSinkSCCGraph i =
       ⟨fun a b ↦ a ≠ 2 ∧ (a = 3 ∨ a.1 % 2 = b.1 % 2) ∧
         (if i = 0 then b.1 < 2 else 2 ≤ b.1)⟩ := rfl
+
 @[simp, grind =] theorem witnessSinkSCCGraph_adj (i : Fin 2) (a b : Fin 4) :
     (witnessSinkSCCGraph i).Adj a b ↔
       a ≠ 2 ∧ (a = 3 ∨ a.1 % 2 = b.1 % 2) ∧ (if i = 0 then b.1 < 2 else 2 ≤ b.1) := .rfl
+
 /-- Decidable adjacency instance for `witnessSinkSCCGraph`. -/
 instance instDecidableRelWitnessSinkSCCGraph (i : Fin 2) :
     DecidableRel (witnessSinkSCCGraph i).Adj := fun a b ↦

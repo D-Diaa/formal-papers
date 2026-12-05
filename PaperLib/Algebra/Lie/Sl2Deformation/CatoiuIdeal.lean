@@ -505,8 +505,10 @@ public def matrixRep : DeformedSl2 R u →ₐ[R] Matrix (Fin n) (Fin n) R :=
 
 @[simp, grind =] public theorem matrixRep_e : matrixRep R u n (e R u) = eMat R u n :=
   liftAlgHom_e ..
+
 @[simp, grind =] public theorem matrixRep_f : matrixRep R u n (f R u) = fMat R u n :=
   liftAlgHom_f ..
+
 @[simp, grind =] public theorem matrixRep_h : matrixRep R u n (h R u) = hMat R u n :=
   liftAlgHom_h ..
 

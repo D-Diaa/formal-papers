@@ -76,10 +76,13 @@ variable {N M : ℕ} (I : Fin N → ℕ) (J : Fin M → ℕ)
 /-- Concatenation `Fin.append I J` of an `N`-mode dimension profile `I` and an `M`-mode dimension
 profile `J` into an `(N + M)`-mode profile. -/
 def concatDim : Fin (N + M) → ℕ := Fin.append I J
+
 /-- Definitional expansion of `Matrix.concatDim`. -/
 theorem concatDim_def : concatDim I J = Fin.append I J := by rfl
+
 @[simp, grind =] theorem concatDim_castAdd (k : Fin N) :
     concatDim I J (Fin.castAdd M k) = I k := by simp [concatDim]
+
 @[simp, grind =] theorem concatDim_natAdd (k : Fin M) :
     concatDim I J (Fin.natAdd N k) = J k := by simp [concatDim]
 
@@ -108,15 +111,19 @@ theorem splitMultiIdxEquiv_def (idx : MultiIdx (concatDim I J)) :
     splitMultiIdxEquiv I J idx =
       (fun k ↦ Fin.cast (concatDim_castAdd I J k) (idx (Fin.castAdd M k)),
         fun k ↦ Fin.cast (concatDim_natAdd I J k) (idx (Fin.natAdd N k))) := by rfl
+
 @[simp, grind =] theorem splitMultiIdxEquiv_fst (idx : MultiIdx (concatDim I J)) (k : Fin N) :
     (splitMultiIdxEquiv I J idx).1 k = Fin.cast (concatDim_castAdd I J k) (idx (Fin.castAdd M k)) :=
   by rfl
+
 @[simp, grind =] theorem splitMultiIdxEquiv_snd (idx : MultiIdx (concatDim I J)) (k : Fin M) :
     (splitMultiIdxEquiv I J idx).2 k = Fin.cast (concatDim_natAdd I J k) (idx (Fin.natAdd N k)) :=
   by rfl
+
 @[simp, grind =] theorem splitMultiIdxEquiv_symm_castAdd (p : MultiIdx I × MultiIdx J) (k : Fin N) :
     (splitMultiIdxEquiv I J).symm p (Fin.castAdd M k) =
       Fin.cast (concatDim_castAdd I J k).symm (p.1 k) := by simp [splitMultiIdxEquiv]
+
 @[simp, grind =] theorem splitMultiIdxEquiv_symm_natAdd (p : MultiIdx I × MultiIdx J) (k : Fin M) :
     (splitMultiIdxEquiv I J).symm p (Fin.natAdd N k) =
       Fin.cast (concatDim_natAdd I J k).symm (p.2 k) := by simp [splitMultiIdxEquiv]
@@ -141,10 +148,12 @@ theorem unfoldEinsteinEquiv_def (R : Type*) [Semiring R] {N M : ℕ} (I : Fin N 
     (A : MultiIdx (concatDim I J) → R) :
     unfoldEinsteinEquiv R I J A =
       Matrix.of fun i j ↦ A ((splitMultiIdxEquiv I J).symm (i, j)) := by rfl
+
 @[simp, grind =] theorem unfoldEinsteinEquiv_apply {R : Type*} [Semiring R] {N M : ℕ}
     (I : Fin N → ℕ) (J : Fin M → ℕ) (A : MultiIdx (concatDim I J) → R)
     (i : MultiIdx I) (j : MultiIdx J) :
     unfoldEinsteinEquiv R I J A i j = A ((splitMultiIdxEquiv I J).symm (i, j)) := by rfl
+
 @[simp, grind =] theorem unfoldEinsteinEquiv_symm_apply {R : Type*} [Semiring R] {N M : ℕ}
     (I : Fin N → ℕ) (J : Fin M → ℕ) (B : EinsteinTensor I J R) (idx : MultiIdx (concatDim I J)) :
     (unfoldEinsteinEquiv R I J).symm B idx =
@@ -161,11 +170,13 @@ theorem einsteinMatrixEquiv_def (R : Type*) [Semiring R] {N M : ℕ} (I : Fin N 
     (A : EinsteinTensor I J R) :
     einsteinMatrixEquiv R I J A = A.submatrix (colMajorEquiv I).symm (colMajorEquiv J).symm := by
   rfl
+
 @[simp, grind =] theorem einsteinMatrixEquiv_apply {R : Type*} [Semiring R] {N M : ℕ}
     (I : Fin N → ℕ) (J : Fin M → ℕ) (A : EinsteinTensor I J R)
     (p : Fin (∏ k, I k)) (q : Fin (∏ k, J k)) :
     einsteinMatrixEquiv R I J A p q = A ((colMajorEquiv I).symm p) ((colMajorEquiv J).symm q) :=
   by rfl
+
 @[simp, grind =] theorem einsteinMatrixEquiv_symm_apply {R : Type*} [Semiring R] {N M : ℕ}
     (I : Fin N → ℕ) (J : Fin M → ℕ) (B : Matrix (Fin (∏ k, I k)) (Fin (∏ k, J k)) R)
     (i : MultiIdx I) (j : MultiIdx J) :
@@ -181,9 +192,11 @@ def einsteinRingEquiv (R : Type*) [Semiring R] {N : ℕ} (I : Fin N → ℕ) :
 theorem einsteinRingEquiv_def (R : Type*) [Semiring R] {N : ℕ} (I : Fin N → ℕ)
     (A : EinsteinTensor I I R) :
     einsteinRingEquiv R I A = einsteinMatrixEquiv R I I A := by rfl
+
 @[simp, grind =] theorem einsteinRingEquiv_apply {R : Type*} [Semiring R] {N : ℕ} (I : Fin N → ℕ)
     (A : EinsteinTensor I I R) (p q : Fin (∏ k, I k)) :
     einsteinRingEquiv R I A p q = A ((colMajorEquiv I).symm p) ((colMajorEquiv I).symm q) := by rfl
+
 @[simp, grind =] theorem einsteinRingEquiv_symm_apply {R : Type*} [Semiring R] {N : ℕ}
     (I : Fin N → ℕ) (B : Matrix (Fin (∏ k, I k)) (Fin (∏ k, I k)) R) (i j : MultiIdx I) :
     (einsteinRingEquiv R I).symm B i j = B (colMajorEquiv I i) (colMajorEquiv I j) := by rfl
@@ -204,9 +217,11 @@ variable {R : Type*} [Semiring R] {N K M L : ℕ}
 `A : EinsteinTensor I P R` against the leading `K` modes `P` of `B : EinsteinTensor P J R`. -/
 def einsteinMul (A : EinsteinTensor I P R) (B : EinsteinTensor P J R) : EinsteinTensor I J R :=
   A * B
+
 /-- Definitional expansion of `Matrix.einsteinMul`. -/
 theorem einsteinMul_def (A : EinsteinTensor I P R) (B : EinsteinTensor P J R) :
     einsteinMul A B = A * B := by rfl
+
 @[simp, grind =] theorem einsteinMul_apply (A : EinsteinTensor I P R) (B : EinsteinTensor P J R)
     (i : MultiIdx I) (j : MultiIdx J) :
     einsteinMul A B i j = ∑ k : MultiIdx P, A i k * B k j := by rfl
@@ -215,16 +230,22 @@ theorem einsteinMul_def (A : EinsteinTensor I P R) (B : EinsteinTensor P J R) :
 theorem einsteinMul_assoc (A : EinsteinTensor I P R) (B : EinsteinTensor P J R)
     (C : EinsteinTensor J Q R) :
     einsteinMul (einsteinMul A B) C = einsteinMul A (einsteinMul B C) := Matrix.mul_assoc A B C
+
 theorem einsteinMul_add (A : EinsteinTensor I P R) (B₁ B₂ : EinsteinTensor P J R) :
     einsteinMul A (B₁ + B₂) = einsteinMul A B₁ + einsteinMul A B₂ := Matrix.mul_add A B₁ B₂
+
 theorem add_einsteinMul (A₁ A₂ : EinsteinTensor I P R) (B : EinsteinTensor P J R) :
     einsteinMul (A₁ + A₂) B = einsteinMul A₁ B + einsteinMul A₂ B := Matrix.add_mul A₁ A₂ B
+
 @[simp, grind =] theorem einsteinMul_zero (A : EinsteinTensor I P R) :
     einsteinMul A (0 : EinsteinTensor P J R) = 0 := Matrix.mul_zero A
+
 @[simp, grind =] theorem zero_einsteinMul (B : EinsteinTensor P J R) :
     einsteinMul (0 : EinsteinTensor I P R) B = 0 := Matrix.zero_mul B
+
 theorem smul_einsteinMul (c : R) (A : EinsteinTensor I P R) (B : EinsteinTensor P J R) :
     einsteinMul (c • A) B = c • einsteinMul A B := Matrix.smul_mul c A B
+
 theorem einsteinMul_smul {S : Type*} [CommSemiring S] (c : S)
     (A : EinsteinTensor I P S) (B : EinsteinTensor P J S) :
     einsteinMul A (c • B) = c • einsteinMul A B := Matrix.mul_smul A c B
@@ -240,23 +261,30 @@ theorem einsteinMatrixEquiv_einsteinMul (A : EinsteinTensor I P R) (B : Einstein
 /-- Einstein tensor–tensor contraction `A *_M x` acting on a coordinate tensor `x : MultiIdx J → R`
 to produce `MultiIdx I → R`. -/
 def einsteinMulVec (A : EinsteinTensor I J R) (x : MultiIdx J → R) : MultiIdx I → R := A *ᵥ x
+
 /-- Definitional expansion of `Matrix.einsteinMulVec`. -/
 theorem einsteinMulVec_def (A : EinsteinTensor I J R) (x : MultiIdx J → R) :
     einsteinMulVec A x = A *ᵥ x := by rfl
+
 @[simp, grind =] theorem einsteinMulVec_apply (A : EinsteinTensor I J R) (x : MultiIdx J → R)
     (i : MultiIdx I) : einsteinMulVec A x i = ∑ j : MultiIdx J, A i j * x j := by rfl
 
 theorem einsteinMulVec_add (A : EinsteinTensor I J R) (x y : MultiIdx J → R) :
     einsteinMulVec A (x + y) = einsteinMulVec A x + einsteinMulVec A y := Matrix.mulVec_add A x y
+
 theorem einsteinMulVec_smul {S : Type*} [CommSemiring S] (A : EinsteinTensor I J S) (c : S)
     (x : MultiIdx J → S) : einsteinMulVec A (c • x) = c • einsteinMulVec A x :=
   Matrix.mulVec_smul A c x
+
 @[simp, grind =] theorem einsteinMulVec_zero (A : EinsteinTensor I J R) :
     einsteinMulVec A 0 = 0 := Matrix.mulVec_zero A
+
 theorem add_einsteinMulVec (A B : EinsteinTensor I J R) (x : MultiIdx J → R) :
     einsteinMulVec (A + B) x = einsteinMulVec A x + einsteinMulVec B x := Matrix.add_mulVec A B x
+
 theorem smul_einsteinMulVec (c : R) (A : EinsteinTensor I J R) (x : MultiIdx J → R) :
     einsteinMulVec (c • A) x = c • einsteinMulVec A x := Matrix.smul_mulVec c A x
+
 @[simp, grind =] theorem zero_einsteinMulVec (x : MultiIdx J → R) :
     einsteinMulVec (0 : EinsteinTensor I J R) x = 0 := Matrix.zero_mulVec x
 
@@ -282,17 +310,23 @@ variable {R : Type*} {N K M : ℕ} {I : Fin N → ℕ} {P : Fin K → ℕ} {J : 
 
 /-- The Einstein transpose `Aᵀ` exchanging the `N` row modes `I` and `M` column modes `J`. -/
 def einsteinTranspose (A : EinsteinTensor I J R) : EinsteinTensor J I R := Aᵀ
+
 /-- Definitional expansion of `Matrix.einsteinTranspose`. -/
 theorem einsteinTranspose_def (A : EinsteinTensor I J R) : einsteinTranspose A = Aᵀ := by rfl
+
 @[simp, grind =] theorem einsteinTranspose_apply (A : EinsteinTensor I J R)
     (j : MultiIdx J) (i : MultiIdx I) : einsteinTranspose A j i = A i j := by rfl
+
 @[simp, grind =] theorem einsteinTranspose_einsteinTranspose (A : EinsteinTensor I J R) :
     einsteinTranspose (einsteinTranspose A) = A := Matrix.transpose_transpose A
+
 theorem einsteinTranspose_add [Add R] (A B : EinsteinTensor I J R) :
     einsteinTranspose (A + B) = einsteinTranspose A + einsteinTranspose B :=
   Matrix.transpose_add A B
+
 theorem einsteinTranspose_smul {S : Type*} [SMul S R] (c : S) (A : EinsteinTensor I J R) :
     einsteinTranspose (c • A) = c • einsteinTranspose A := Matrix.transpose_smul c A
+
 @[simp, grind =] theorem einsteinTranspose_zero [Zero R] :
     einsteinTranspose (0 : EinsteinTensor I J R) = 0 := Matrix.transpose_zero
 
@@ -314,17 +348,20 @@ def IsEinsteinDiag [Zero R] (D : EinsteinTensor I J R) : Prop :=
     (∃ k : Fin (min N M),
       (i ⟨k.1, lt_of_lt_of_le k.2 (min_le_left N M)⟩ : ℕ) ≠
         (j ⟨k.1, lt_of_lt_of_le k.2 (min_le_right N M)⟩ : ℕ)) → D i j = 0
+
 /-- Definitional expansion of `Matrix.IsEinsteinDiag`. -/
 theorem isEinsteinDiag_def [Zero R] (D : EinsteinTensor I J R) :
     IsEinsteinDiag D ↔ ∀ (i : MultiIdx I) (j : MultiIdx J),
       (∃ k : Fin (min N M),
         (i ⟨k.1, lt_of_lt_of_le k.2 (min_le_left N M)⟩ : ℕ) ≠
           (j ⟨k.1, lt_of_lt_of_le k.2 (min_le_right N M)⟩ : ℕ)) → D i j = 0 := Iff.rfl
+
 @[grind =] theorem isEinsteinDiag_iff [Zero R] {D : EinsteinTensor I J R} :
     IsEinsteinDiag D ↔ ∀ (i : MultiIdx I) (j : MultiIdx J),
       (∃ k : Fin (min N M),
         (i ⟨k.1, lt_of_lt_of_le k.2 (min_le_left N M)⟩ : ℕ) ≠
           (j ⟨k.1, lt_of_lt_of_le k.2 (min_le_right N M)⟩ : ℕ)) → D i j = 0 := Iff.rfl
+
 theorem isEinsteinDiag_zero [Zero R] : IsEinsteinDiag (0 : EinsteinTensor I J R) := fun _ _ _ ↦ rfl
 
 /-- `Matrix.IsEinsteinDiag` is preserved by `Matrix.einsteinTranspose`. -/
@@ -346,21 +383,29 @@ theorem isEinsteinDiag_iff_eq_zero_of_ne [Zero R] {D : EinsteinTensor I I R} :
 
 /-- The square Einstein identity tensor `I_N : EinsteinTensor I I R`, defined as `1`. -/
 def einsteinOne [Zero R] [One R] (I : Fin N → ℕ) : EinsteinTensor I I R := 1
+
 /-- Definitional expansion of `Matrix.einsteinOne`. -/
 theorem einsteinOne_def [Zero R] [One R] (I : Fin N → ℕ) : einsteinOne (R := R) I = 1 := by rfl
+
 @[simp, grind =] theorem einsteinOne_apply [Zero R] [One R] (I : Fin N → ℕ) (i j : MultiIdx I) :
     einsteinOne (R := R) I i j = if i = j then 1 else 0 := by simp [einsteinOne, Matrix.one_apply]
+
 theorem isEinsteinDiag_einsteinOne [Zero R] [One R] (I : Fin N → ℕ) :
     IsEinsteinDiag (einsteinOne (R := R) I) :=
   isEinsteinDiag_iff_eq_zero_of_ne.mpr fun _ _ hij ↦ by simp [hij]
+
 @[simp, grind =] theorem einsteinMul_einsteinOne [Semiring R] (A : EinsteinTensor I J R) :
     einsteinMul A (einsteinOne J) = A := Matrix.mul_one A
+
 @[simp, grind =] theorem einsteinOne_einsteinMul [Semiring R] (A : EinsteinTensor I J R) :
     einsteinMul (einsteinOne I) A = A := Matrix.one_mul A
+
 @[simp, grind =] theorem einsteinTranspose_einsteinOne [Zero R] [One R] (I : Fin N → ℕ) :
     einsteinTranspose (einsteinOne (R := R) I) = einsteinOne I := Matrix.transpose_one
+
 @[simp, grind =] theorem einsteinMulVec_einsteinOne [Semiring R] (x : MultiIdx I → R) :
     einsteinMulVec (einsteinOne I) x = x := Matrix.one_mulVec x
+
 @[simp, grind =] theorem einsteinMatrixEquiv_einsteinOne [Semiring R] (I : Fin N → ℕ) :
     einsteinMatrixEquiv R I I (einsteinOne I) = 1 := (einsteinRingEquiv R I).map_one
 
@@ -373,6 +418,7 @@ variable {N : ℕ} {I : Fin N → ℕ}
 two-sided Einstein inverse `X` satisfying `A *_N X = I_N` and `X *_N A = I_N`. -/
 def IsEinsteinInvertible {R : Type*} [Semiring R] (A : EinsteinTensor I I R) : Prop :=
   ∃ X : EinsteinTensor I I R, einsteinMul A X = einsteinOne I ∧ einsteinMul X A = einsteinOne I
+
 /-- Definitional expansion of `Matrix.IsEinsteinInvertible`. -/
 theorem isEinsteinInvertible_def {R : Type*} [Semiring R] (A : EinsteinTensor I I R) :
     IsEinsteinInvertible A ↔ ∃ X : EinsteinTensor I I R,
@@ -406,6 +452,7 @@ theorem isEinsteinInvertible_iff_einsteinMatrixEquiv {R : Type*} [Semiring R]
 (defaulting to `0` when `det A` is not a unit, following `Matrix.inv`). -/
 noncomputable def einsteinInv {R : Type*} [CommRing R] (A : EinsteinTensor I I R) :
     EinsteinTensor I I R := A⁻¹
+
 /-- Definitional expansion of `Matrix.einsteinInv`. -/
 theorem einsteinInv_def {R : Type*} [CommRing R] (A : EinsteinTensor I I R) :
     einsteinInv A = A⁻¹ := by rfl
@@ -439,18 +486,24 @@ variable {R : Type*} {N M : ℕ} {I : Fin N → ℕ} {J : Fin M → ℕ}
 
 /-- The Einstein trace `∑ i : MultiIdx I, A i i` of a square tensor `A : EinsteinTensor I I R`. -/
 def einsteinTrace [AddCommMonoid R] (A : EinsteinTensor I I R) : R := Matrix.trace A
+
 /-- Definitional expansion of `Matrix.einsteinTrace`. -/
 theorem einsteinTrace_def [AddCommMonoid R] (A : EinsteinTensor I I R) :
     einsteinTrace A = Matrix.trace A := by rfl
+
 theorem einsteinTrace_eq_sum [AddCommMonoid R] (A : EinsteinTensor I I R) :
     einsteinTrace A = ∑ i : MultiIdx I, A i i := by rfl
+
 @[simp, grind =] theorem einsteinTrace_zero [AddCommMonoid R] :
     einsteinTrace (0 : EinsteinTensor I I R) = 0 := Matrix.trace_zero _ _
+
 theorem einsteinTrace_add [AddCommMonoid R] (A B : EinsteinTensor I I R) :
     einsteinTrace (A + B) = einsteinTrace A + einsteinTrace B := Matrix.trace_add A B
+
 theorem einsteinTrace_smul {S : Type*} [Monoid S] [AddCommMonoid R] [DistribMulAction S R]
     (c : S) (A : EinsteinTensor I I R) :
     einsteinTrace (c • A) = c • einsteinTrace A := Matrix.trace_smul c A
+
 @[simp, grind =] theorem einsteinTrace_einsteinTranspose [AddCommMonoid R]
     (A : EinsteinTensor I I R) : einsteinTrace (einsteinTranspose A) = einsteinTrace A :=
   Matrix.trace_transpose A
@@ -475,6 +528,7 @@ variable {N K M : ℕ} {I : Fin N → ℕ} {P : Fin K → ℕ} {J : Fin M → �
 /-- Real Frobenius inner product `tr(Aᵀ *_N B)` on `EinsteinTensor I J ℝ`. -/
 def einsteinInner (A B : EinsteinTensor I J ℝ) : ℝ :=
   einsteinTrace (einsteinMul (einsteinTranspose A) B)
+
 /-- Definitional expansion of `Matrix.einsteinInner`. -/
 theorem einsteinInner_def (A B : EinsteinTensor I J ℝ) :
     einsteinInner A B = einsteinTrace (einsteinMul (einsteinTranspose A) B) := by rfl
@@ -498,38 +552,48 @@ theorem einsteinInner_eq_frobeniusInner (A B : EinsteinTensor I J ℝ) :
 theorem einsteinInner_comm (A B : EinsteinTensor I J ℝ) :
     einsteinInner A B = einsteinInner B A := by
   rw [einsteinInner_eq_frobeniusInner, einsteinInner_eq_frobeniusInner, frobeniusInner_comm]
+
 theorem einsteinInner_add_left (A₁ A₂ B : EinsteinTensor I J ℝ) :
     einsteinInner (A₁ + A₂) B = einsteinInner A₁ B + einsteinInner A₂ B := by
   rw [einsteinInner_eq_frobeniusInner, map_add, frobeniusInner_add_left,
     ← einsteinInner_eq_frobeniusInner, ← einsteinInner_eq_frobeniusInner]
+
 theorem einsteinInner_add_right (A B₁ B₂ : EinsteinTensor I J ℝ) :
     einsteinInner A (B₁ + B₂) = einsteinInner A B₁ + einsteinInner A B₂ := by
   rw [einsteinInner_eq_frobeniusInner, map_add, frobeniusInner_add_right,
     ← einsteinInner_eq_frobeniusInner, ← einsteinInner_eq_frobeniusInner]
+
 theorem einsteinInner_sub_left (A₁ A₂ B : EinsteinTensor I J ℝ) :
     einsteinInner (A₁ - A₂) B = einsteinInner A₁ B - einsteinInner A₂ B := by
   rw [einsteinInner_eq_frobeniusInner, map_sub, frobeniusInner_sub_left,
     ← einsteinInner_eq_frobeniusInner, ← einsteinInner_eq_frobeniusInner]
+
 theorem einsteinInner_sub_right (A B₁ B₂ : EinsteinTensor I J ℝ) :
     einsteinInner A (B₁ - B₂) = einsteinInner A B₁ - einsteinInner A B₂ := by
   rw [einsteinInner_eq_frobeniusInner, map_sub, frobeniusInner_sub_right,
     ← einsteinInner_eq_frobeniusInner, ← einsteinInner_eq_frobeniusInner]
+
 theorem einsteinInner_smul_left (c : ℝ) (A B : EinsteinTensor I J ℝ) :
     einsteinInner (c • A) B = c * einsteinInner A B := by
   rw [einsteinInner_eq_frobeniusInner, map_smul, frobeniusInner_smul_left,
     ← einsteinInner_eq_frobeniusInner]
+
 theorem einsteinInner_smul_right (c : ℝ) (A B : EinsteinTensor I J ℝ) :
     einsteinInner A (c • B) = c * einsteinInner A B := by
   rw [einsteinInner_eq_frobeniusInner, map_smul, frobeniusInner_smul_right,
     ← einsteinInner_eq_frobeniusInner]
+
 @[simp, grind =] theorem einsteinInner_zero_left (B : EinsteinTensor I J ℝ) :
     einsteinInner 0 B = 0 := by
   rw [einsteinInner_eq_frobeniusInner, map_zero, frobeniusInner_zero_left]
+
 @[simp, grind =] theorem einsteinInner_zero_right (A : EinsteinTensor I J ℝ) :
     einsteinInner A 0 = 0 := by
   rw [einsteinInner_eq_frobeniusInner, map_zero, frobeniusInner_zero_right]
+
 theorem einsteinInner_self_nonneg (A : EinsteinTensor I J ℝ) : 0 ≤ einsteinInner A A := by
   rw [einsteinInner_eq_frobeniusInner]; exact frobeniusInner_self_nonneg _
+
 @[simp, grind =] theorem einsteinInner_self_eq_zero (A : EinsteinTensor I J ℝ) :
     einsteinInner A A = 0 ↔ A = 0 := by
   rw [einsteinInner_eq_frobeniusInner, frobeniusInner_self_eq_zero,
@@ -562,17 +626,22 @@ theorem frobeniusInner_einsteinMulVec_left (A : EinsteinTensor I J ℝ) (x : Mul
 
 /-- Real Frobenius norm `√⟨A, A⟩` on `EinsteinTensor I J ℝ`. -/
 noncomputable def einsteinFrobNorm (A : EinsteinTensor I J ℝ) : ℝ := Real.sqrt (einsteinInner A A)
+
 /-- Definitional expansion of `Matrix.einsteinFrobNorm`. -/
 theorem einsteinFrobNorm_def (A : EinsteinTensor I J ℝ) :
     einsteinFrobNorm A = Real.sqrt (einsteinInner A A) := by rfl
+
 theorem einsteinFrobNorm_nonneg (A : EinsteinTensor I J ℝ) : 0 ≤ einsteinFrobNorm A :=
   Real.sqrt_nonneg _
+
 @[simp, grind =] theorem einsteinFrobNorm_zero :
     einsteinFrobNorm (0 : EinsteinTensor I J ℝ) = 0 := by simp [einsteinFrobNorm_def]
+
 @[simp, grind =] theorem einsteinFrobNorm_eq_zero_iff (A : EinsteinTensor I J ℝ) :
     einsteinFrobNorm A = 0 ↔ A = 0 := by
   rw [einsteinFrobNorm_def, Real.sqrt_eq_zero (einsteinInner_self_nonneg A),
     einsteinInner_self_eq_zero]
+
 @[simp, grind =] theorem sq_einsteinFrobNorm (A : EinsteinTensor I J ℝ) :
     einsteinFrobNorm A ^ 2 = einsteinInner A A := Real.sq_sqrt (einsteinInner_self_nonneg A)
 
@@ -586,10 +655,12 @@ theorem einsteinFrobNorm_smul (c : ℝ) (A : EinsteinTensor I J ℝ) :
     einsteinFrobNorm (c • A) = |c| * einsteinFrobNorm A := by
   rw [einsteinFrobNorm_eq_frobeniusNorm, map_smul, frobeniusNorm_smul,
     ← einsteinFrobNorm_eq_frobeniusNorm]
+
 @[simp, grind =] theorem einsteinFrobNorm_neg (A : EinsteinTensor I J ℝ) :
     einsteinFrobNorm (-A) = einsteinFrobNorm A := by
   rw [einsteinFrobNorm_eq_frobeniusNorm, map_neg, frobeniusNorm_neg,
     ← einsteinFrobNorm_eq_frobeniusNorm]
+
 @[simp, grind =] theorem einsteinFrobNorm_einsteinTranspose (A : EinsteinTensor I J ℝ) :
     einsteinFrobNorm (einsteinTranspose A) = einsteinFrobNorm A := by
   rw [einsteinFrobNorm_def, einsteinFrobNorm_def, einsteinInner_def, einsteinInner_def,
@@ -644,9 +715,11 @@ def modeRestUpdateEquiv :
 theorem modeRestUpdateEquiv_def
     (r : (j : {j : Fin d // j ≠ k}) → Fin (Function.update n k m j)) (j : {j : Fin d // j ≠ k}) :
     modeRestUpdateEquiv n k m r j = Fin.cast (Function.update_of_ne j.2 m n) (r j) := by rfl
+
 @[simp, grind =] theorem modeRestUpdateEquiv_apply
     (r : (j : {j : Fin d // j ≠ k}) → Fin (Function.update n k m j)) (j : {j : Fin d // j ≠ k}) :
     modeRestUpdateEquiv n k m r j = Fin.cast (Function.update_of_ne j.2 m n) (r j) := by rfl
+
 @[simp, grind =] theorem modeRestUpdateEquiv_symm_apply
     (r : (j : {j : Fin d // j ≠ k}) → Fin (n j)) (j : {j : Fin d // j ≠ k}) :
     (modeRestUpdateEquiv n k m).symm r j = Fin.cast (Function.update_of_ne j.2 m n).symm (r j) :=
@@ -714,10 +787,13 @@ variable {N : ℕ} (I : Fin N → ℕ) (m : ℕ)
 /-- Dimension profile `Fin.snoc I m` appending a trailing stack mode of length `m` to an `N`-mode
 profile `I : Fin N → ℕ`. -/
 def snocDim : Fin (N + 1) → ℕ := Fin.snoc I m
+
 /-- Definitional expansion of `Matrix.snocDim`. -/
 theorem snocDim_def : snocDim I m = Fin.snoc I m := by rfl
+
 @[simp, grind =] theorem snocDim_castSucc (k : Fin N) :
     snocDim I m k.castSucc = I k := by simp [snocDim]
+
 @[simp, grind =] theorem snocDim_last : snocDim I m (Fin.last N) = m := by simp [snocDim]
 
 /-- Updating the trailing mode `Fin.last N` of `Matrix.snocDim I m` to `p` gives `snocDim I p`. -/
@@ -744,13 +820,17 @@ theorem snocMultiIdxEquiv_def (idx : MultiIdx (snocDim I m)) :
     snocMultiIdxEquiv I m idx =
       (fun k ↦ Fin.cast (snocDim_castSucc I m k) (idx k.castSucc),
         Fin.cast (snocDim_last I m) (idx (Fin.last N))) := by rfl
+
 @[simp, grind =] theorem snocMultiIdxEquiv_fst (idx : MultiIdx (snocDim I m)) (k : Fin N) :
     (snocMultiIdxEquiv I m idx).1 k = Fin.cast (snocDim_castSucc I m k) (idx k.castSucc) := by rfl
+
 @[simp, grind =] theorem snocMultiIdxEquiv_snd (idx : MultiIdx (snocDim I m)) :
     (snocMultiIdxEquiv I m idx).2 = Fin.cast (snocDim_last I m) (idx (Fin.last N)) := by rfl
+
 @[simp, grind =] theorem snocMultiIdxEquiv_symm_castSucc (p : MultiIdx I × Fin m) (k : Fin N) :
     (snocMultiIdxEquiv I m).symm p k.castSucc = Fin.cast (snocDim_castSucc I m k).symm (p.1 k) := by
   simp [snocMultiIdxEquiv]
+
 @[simp, grind =] theorem snocMultiIdxEquiv_symm_last (p : MultiIdx I × Fin m) :
     (snocMultiIdxEquiv I m).symm p (Fin.last N) = Fin.cast (snocDim_last I m).symm p.2 := by
   simp [snocMultiIdxEquiv]
@@ -764,10 +844,12 @@ variable {R : Type*} {N m : ℕ} {I : Fin N → ℕ}
 coordinate tensor `MultiIdx (snocDim I m) → R`. -/
 def tensorStack (P : Matrix (MultiIdx I) (Fin m) R) : MultiIdx (snocDim I m) → R :=
   fun idx ↦ P (snocMultiIdxEquiv I m idx).1 (snocMultiIdxEquiv I m idx).2
+
 /-- Definitional expansion of `Matrix.tensorStack`. -/
 theorem tensorStack_def (P : Matrix (MultiIdx I) (Fin m) R) :
     tensorStack P = fun idx ↦ P (snocMultiIdxEquiv I m idx).1 (snocMultiIdxEquiv I m idx).2 := by
   rfl
+
 @[simp, grind =] theorem tensorStack_apply (P : Matrix (MultiIdx I) (Fin m) R)
     (idx : MultiIdx (snocDim I m)) :
     tensorStack P idx = P (snocMultiIdxEquiv I m idx).1 (snocMultiIdxEquiv I m idx).2 := by rfl
@@ -776,11 +858,14 @@ theorem tensorStack_def (P : Matrix (MultiIdx I) (Fin m) R) :
 `T : MultiIdx (snocDim I m) → R`. -/
 def tensorStackSlice (T : MultiIdx (snocDim I m) → R) (r : Fin m) : MultiIdx I → R :=
   fun i ↦ T ((snocMultiIdxEquiv I m).symm (i, r))
+
 /-- Definitional expansion of `Matrix.tensorStackSlice`. -/
 theorem tensorStackSlice_def (T : MultiIdx (snocDim I m) → R) (r : Fin m) :
     tensorStackSlice T r = fun i ↦ T ((snocMultiIdxEquiv I m).symm (i, r)) := by rfl
+
 @[simp, grind =] theorem tensorStackSlice_apply (T : MultiIdx (snocDim I m) → R) (r : Fin m)
     (i : MultiIdx I) : tensorStackSlice T r i = T ((snocMultiIdxEquiv I m).symm (i, r)) := by rfl
+
 @[simp, grind =] theorem tensorStackSlice_tensorStack (P : Matrix (MultiIdx I) (Fin m) R)
     (r : Fin m) : tensorStackSlice (tensorStack P) r = fun i ↦ P i r := by ext i; simp
 
@@ -814,10 +899,12 @@ def tensorStackEquiv (R : Type*) [Semiring R] {N m : ℕ} (I : Fin N → ℕ) :
 /-- Definitional expansion of `Matrix.tensorStackEquiv`. -/
 theorem tensorStackEquiv_def (R : Type*) [Semiring R] {N m : ℕ} (I : Fin N → ℕ)
     (P : Matrix (MultiIdx I) (Fin m) R) : tensorStackEquiv R I P = tensorStack P := by rfl
+
 @[simp, grind =] theorem tensorStackEquiv_apply {R : Type*} [Semiring R] {N m : ℕ} (I : Fin N → ℕ)
     (P : Matrix (MultiIdx I) (Fin m) R) (idx : MultiIdx (snocDim I m)) :
     tensorStackEquiv R I P idx = P (snocMultiIdxEquiv I m idx).1 (snocMultiIdxEquiv I m idx).2 :=
   by rfl
+
 @[simp, grind =] theorem tensorStackEquiv_symm_apply {R : Type*} [Semiring R] {N m : ℕ}
     (I : Fin N → ℕ) (T : MultiIdx (snocDim I m) → R) (i : MultiIdx I) (r : Fin m) :
     (tensorStackEquiv R I).symm T i r = tensorStackSlice T r i := by rfl
@@ -833,6 +920,7 @@ def modeProdLast (U : Matrix (Fin p) (Fin m) R) (T : MultiIdx (snocDim I m) → 
     MultiIdx (snocDim I p) → R :=
   castDimTensor (snocDim_update_last I m p)
     (modeProd (Fin.last N) (U.submatrix id (Fin.cast (snocDim_last I m))) T)
+
 /-- Definitional expansion of `Matrix.modeProdLast`. -/
 theorem modeProdLast_def (U : Matrix (Fin p) (Fin m) R) (T : MultiIdx (snocDim I m) → R) :
     modeProdLast U T =
@@ -928,6 +1016,7 @@ variable {R : Type*} {N M m p : ℕ} {I : Fin N → ℕ} {J : Fin M → ℕ}
 tensor `T : MultiIdx (snocDim J m) → R`. -/
 def einsteinMulStack [Semiring R] (A : EinsteinTensor I J R) (T : MultiIdx (snocDim J m) → R) :
     MultiIdx (snocDim I m) → R := tensorStack (A * (tensorStackEquiv R J).symm T)
+
 /-- Definitional expansion of `Matrix.einsteinMulStack`. -/
 theorem einsteinMulStack_def [Semiring R] (A : EinsteinTensor I J R)
     (T : MultiIdx (snocDim J m) → R) :
@@ -979,6 +1068,7 @@ theorem einsteinMulStack_modeProdLast [CommSemiring R] (A : EinsteinTensor I J R
 `MultiIdx (snocDim I m) → R` whose `j`-th slice is `v j • r`. -/
 def tensorVecOuter [Mul R] (r : MultiIdx I → R) (v : Fin m → R) :
     MultiIdx (snocDim I m) → R := tensorStack (Matrix.vecMulVec r v)
+
 /-- Definitional expansion of `Matrix.tensorVecOuter`. -/
 theorem tensorVecOuter_def [Mul R] (r : MultiIdx I → R) (v : Fin m → R) :
     tensorVecOuter r v = tensorStack (Matrix.vecMulVec r v) := by rfl
@@ -1086,8 +1176,11 @@ end TensorStack
 section Witnesses
 
 private def zeroIdx22 : MultiIdx ![2, 2] := fun k ↦ ⟨0, by fin_cases k <;> decide⟩
+
 private def oneIdx22 : MultiIdx ![2, 2] := fun k ↦ ⟨1, by fin_cases k <;> decide⟩
+
 private def zeroIdx2 : MultiIdx ![2] := fun k ↦ ⟨0, by fin_cases k; decide⟩
+
 private def oneIdx2 : MultiIdx ![2] := fun k ↦ ⟨1, by fin_cases k; decide⟩
 
 private lemma zeroIdx22_ne_oneIdx22 : zeroIdx22 ≠ oneIdx22 := fun h ↦ by

@@ -110,10 +110,14 @@ section MetricGraphDef
 variable {V : Type*}
 
 private abbrev GEdge (Γ : SimpleGraph V) : Type _ := {e : V × V // Γ.Adj e.1 e.2}
+
 private def GEdge.rev {Γ : SimpleGraph V} (e : GEdge Γ) : GEdge Γ := ⟨(e.1.2, e.1.1), e.2.symm⟩
+
 private lemma GEdge.rev_rev {Γ : SimpleGraph V} (e : GEdge Γ) : e.rev.rev = e := rfl
+
 private lemma GEdge.rev_ne_self {Γ : SimpleGraph V} (e : GEdge Γ) : e.rev ≠ e :=
   fun h ↦ e.2.ne (congrArg (fun d : GEdge Γ ↦ d.1.1) h).symm
+
 private abbrev GRawPoint (Γ : SimpleGraph V) : Type _ := V ⊕ (GEdge Γ × Icc (0 : ℝ) 1)
 
 private inductive GRawStep (Γ : SimpleGraph V) : GRawPoint Γ → GRawPoint Γ → Prop
@@ -130,6 +134,7 @@ attaching an isometric copy of `[0, 1]` along each edge of `Γ`. Lives in the sa
 def MetricGraph (Γ : SimpleGraph V) : Type _ := Quot (GRawStep Γ)
 
 private def gMkRaw {Γ : SimpleGraph V} (x : GRawPoint Γ) : MetricGraph Γ := Quot.mk (GRawStep Γ) x
+
 private lemma exists_gMkRaw {Γ : SimpleGraph V} (z : MetricGraph Γ) :
     ∃ r : GRawPoint Γ, gMkRaw r = z := Quot.inductionOn z fun r ↦ ⟨r, rfl⟩
 

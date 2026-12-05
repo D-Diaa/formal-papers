@@ -64,18 +64,23 @@ variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ
 
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma pble {f g : α → ℕ} (hf : ComputableInPolyTime ea encodeBinaryNat f)
     (hg : ComputableInPolyTime ea encodeBinaryNat g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
@@ -635,9 +640,11 @@ lemma weightToKnapsack_def (wc : List ℕ × ℕ) :
 /-- Items list of `weightToKnapsack wc`. -/
 @[simp] lemma weightToKnapsack_items (wc : List ℕ × ℕ) :
     (weightToKnapsack wc).items = wc.1.map (0, ·) := by rfl
+
 /-- Target utility of `weightToKnapsack wc`. -/
 @[simp] lemma weightToKnapsack_targetUtility (wc : List ℕ × ℕ) :
     (weightToKnapsack wc).targetUtility = 0 := by rfl
+
 /-- Capacity of `weightToKnapsack wc`. -/
 @[simp] lemma weightToKnapsack_capacity (wc : List ℕ × ℕ) :
     (weightToKnapsack wc).capacity = wc.2 := by rfl

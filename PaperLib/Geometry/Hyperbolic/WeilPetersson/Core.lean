@@ -34,8 +34,11 @@ open scoped ContDiff ENNReal InnerProductSpace Manifold MatrixGroups Pointwise
 namespace WeilPetersson
 local instance instWeilPeterssonContMDiffConstSMulRealPSL2 : ContMDiffConstSMul 𝓘(ℝ, ℂ) ∞ PSL(2, ℝ)
   ℍ := ContMDiffConstSMul.restrictScalars ℝ UpperHalfPlane.instContMDiffConstSMulPSL2
+
 private abbrev 𝕀 := 𝓘(ℝ, ℂ)
+
 private abbrev i₀ : ℍ := UpperHalfPlane.I
+
 private theorem tangentSpaceCastModel_mfderiv_pslSmul (q : PSL(2, ℝ)) (z : ℍ) (v : TangentSpace 𝕀 z)
   : tangentSpaceCastModel 𝕀 (q • z) (mfderiv 𝕀 𝕀 (q • ·) z v) = tangentSpaceCastModel 𝕀 z v *
   smulDeriv q z := by
@@ -51,6 +54,7 @@ private theorem tangentSpaceCastModel_mfderiv_pslSmul (q : PSL(2, ℝ)) (z : ℍ
   have hfd := (hasStrictDerivAt_coe_smul q z).hasDerivAt.hasFDerivAt.restrictScalars ℝ; rw
     [show extChartAt 𝕀 z z = (z : ℂ) by simp, hloc.fderiv_eq, hfd.fderiv]; simp
     [ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul]
+
 /-- Every `q : PSL(2, ℝ)` acts on `(ℍ, poincareRiemannianMetric)` as a Riemannian isometry. -/
 @[expose] def pslRiemannianIsometry (q : PSL(2, ℝ)) : Isom 𝓘(ℝ, ℂ) ℍ where
   toDiffeomorph := ⟨⟨(q • ·), (q⁻¹ • ·), inv_smul_smul q, smul_inv_smul q⟩, contMDiff_const_smul q,
@@ -71,41 +75,54 @@ private theorem tangentSpaceCastModel_mfderiv_pslSmul (q : PSL(2, ℝ)) (z : ℍ
     have hdn : Complex.normSq (denom (mapGL ℝ g) (z : ℂ)) ≠ 0 :=
       (Complex.normSq_pos.mpr (denom_ne_zero _ z)).ne'
     have hiz : z.im ≠ 0 := z.im_ne_zero; rw [smulDeriv_coe, map_inv₀, map_pow, him]; field_simp
+
 @[simp, grind =] theorem pslRiemannianIsometry_apply (q : PSL(2, ℝ)) (z : ℍ) : pslRiemannianIsometry
   q z = q • z := by rfl
+
 @[simp, grind =] theorem pslRiemannianIsometry_symm_apply (q : PSL(2, ℝ)) (z : ℍ) :
   (pslRiemannianIsometry q).symm z = q⁻¹ • z := (pslRiemannianIsometry q).injective <| by
     change pslRiemannianIsometry q ((pslRiemannianIsometry q).symm z) =
       pslRiemannianIsometry q (q⁻¹ • z)
     rw [RiemannianIsometry.apply_symm_apply, pslRiemannianIsometry_apply, smul_inv_smul]
+
 /-- Group homomorphism `PSL(2, ℝ) →* TauCeti.Isom 𝓘(ℝ, ℂ) ℍ`. -/
 def pslToIsom : PSL(2, ℝ) →* Isom 𝓘(ℝ, ℂ) ℍ :=
   ⟨⟨pslRiemannianIsometry, by ext z; simp⟩, fun _ _ ↦ by ext z; simp [mul_smul]⟩
+
 @[simp, grind =] theorem pslToIsom_apply (q : PSL(2, ℝ)) : pslToIsom q = pslRiemannianIsometry q :=
   by rfl
+
 /-- Intrinsic hyperbolic translation length `ℓ(γ) = ⨅ z : ℍ, dist (γ • z) z` of `γ : PSL(2, ℝ)`. -/
 @[expose] def pslTranslationLength (γ : PSL(2, ℝ)) : ℝ := ⨅ z : ℍ, dist (γ • z) z
+
 theorem pslTranslationLength_def (γ : PSL(2, ℝ)) :
   pslTranslationLength γ = ⨅ z : ℍ, dist (γ • z) z := rfl
+
 theorem pslTranslationLength_nonneg (γ : PSL(2, ℝ)) : 0 ≤ pslTranslationLength γ :=
   le_ciInf fun _ ↦ dist_nonneg
+
 theorem pslTranslationLength_le_dist (γ : PSL(2, ℝ)) (z : ℍ) :
   pslTranslationLength γ ≤ dist (γ • z) z := ciInf_le ⟨0, by rintro _ ⟨_, rfl⟩; exact dist_nonneg⟩ z
+
 @[simp, grind =] theorem pslTranslationLength_one : pslTranslationLength 1 = 0 := le_antisymm
   (by simpa using pslTranslationLength_le_dist 1 UpperHalfPlane.I) (pslTranslationLength_nonneg 1)
+
 @[simp, grind =] theorem pslTranslationLength_inv (γ : PSL(2, ℝ)) : pslTranslationLength γ⁻¹ =
   pslTranslationLength γ := by
   rw [pslTranslationLength_def, pslTranslationLength_def]; congr 1; ext z
   rw [← dist_smul γ (γ⁻¹ • z) z, smul_inv_smul, dist_comm]
+
 @[simp, grind =] theorem pslTranslationLength_conj (σ γ : PSL(2, ℝ)) : pslTranslationLength (σ * γ *
   σ⁻¹) = pslTranslationLength γ := by
   rw [pslTranslationLength_def, pslTranslationLength_def, ← (toPerm σ⁻¹).iInf_comp (g := fun w : ℍ ↦
     dist (γ • w) w)]; congr 1; ext z; simp only [toPerm_apply]; rw [mul_smul, mul_smul, ← dist_smul
     σ⁻¹ (σ • _) z, inv_smul_smul]
+
 @[simp, grind =] theorem pslTranslationLength_dilation (s : ℝ) : pslTranslationLength (↑(dilation
   s)) = |s| := le_antisymm ((pslTranslationLength_le_dist _ UpperHalfPlane.I).trans_eq
   (by rw [pslMk_smul, dist_dilation_smul_I])) (le_ciInf fun z ↦
   (by rw [pslMk_smul]; exact abs_le_dist_dilation_smul s z))
+
 theorem pslTranslationLength_pow_le (γ : PSL(2, ℝ)) (k : ℕ) : pslTranslationLength (γ ^ k) ≤ (k : ℝ)
   * pslTranslationLength γ := by
   have hp (z : ℍ) : dist ((γ ^ k) • z) z ≤ (k : ℝ) * dist (γ • z) z := Nat.rec (by simp) (fun n ih ↦
@@ -114,10 +131,12 @@ theorem pslTranslationLength_pow_le (γ : PSL(2, ℝ)) (k : ℕ) : pslTranslatio
   rcases Nat.eq_zero_or_pos k with rfl | hk; · simp
   rw [← div_le_iff₀' (Nat.cast_pos.mpr hk : (0 : ℝ) < k)]; exact le_ciInf fun z ↦ (div_le_iff₀'
     (Nat.cast_pos.mpr hk)).mpr ((pslTranslationLength_le_dist (γ ^ k) z).trans (hp z))
+
 theorem pslTranslationLength_zpow_conj_dilation (σ : PSL(2, ℝ)) (s : ℝ) (k : ℤ) :
   pslTranslationLength ((σ * ↑(dilation s) * σ⁻¹) ^ k) = |(k : ℝ)| * |s| := by
   rw [← MulAut.conj_apply, ← map_zpow, MulAut.conj_apply, ← QuotientGroup.mk_zpow, dilation_zpow,
     pslTranslationLength_conj, pslTranslationLength_dilation, abs_mul]
+
 /-- Every parabolic element of `PSL(2, ℝ)` has intrinsic translation length `0`. -/
 theorem pslTranslationLength_of_isParabolic {γ : PSL(2, ℝ)} (hγ : IsParabolic γ) :
   pslTranslationLength γ = 0 := by
@@ -131,15 +150,20 @@ theorem pslTranslationLength_of_isParabolic {γ : PSL(2, ℝ)} (hγ : IsParaboli
     linarith [show 2 * y * Real.sinh (ε / 2) = |x| + 2 * Real.sinh (ε / 2) by
       simp only [y]; field_simp [hsh_pos.ne']]
   linarith [Real.sinh_strictMono.le_iff_le.mp hsh]
+
 /-- The intrinsic min-displacement locus `{z : ℍ | dist (γ • z) z = pslTranslationLength γ}`. -/
 @[expose] def pslAxis (γ : PSL(2, ℝ)) : Set ℍ := {z | dist (γ • z) z = pslTranslationLength γ}
+
 @[simp, grind =] theorem mem_pslAxis_iff (γ : PSL(2, ℝ)) (z : ℍ) :
     z ∈ pslAxis γ ↔ dist (γ • z) z = pslTranslationLength γ := Iff.rfl
+
 @[simp, grind =] theorem pslAxis_inv (γ : PSL(2, ℝ)) : pslAxis γ⁻¹ = pslAxis γ := by ext z; simp
   [mem_pslAxis_iff, pslTranslationLength_inv, ← dist_smul γ (γ⁻¹ • z) z, smul_inv_smul, dist_comm]
+
 @[simp, grind =] theorem pslAxis_conj (σ γ : PSL(2, ℝ)) : pslAxis (σ * γ * σ⁻¹) = σ • pslAxis γ :=
   by ext z; rw [mem_smul_set_iff_inv_smul_mem, mem_pslAxis_iff, mem_pslAxis_iff,
       pslTranslationLength_conj, mul_smul, mul_smul, ← dist_smul σ⁻¹ (σ • _) z, inv_smul_smul]
+
 theorem pslAxis_conj_dilation (σ : PSL(2, ℝ)) {s : ℝ} (hs : s ≠ 0) : pslAxis (σ * ↑(dilation s) *
   σ⁻¹) = range (geodesicLine σ) := by
   rw [pslAxis_conj]; ext z; rw [mem_smul_set_iff_inv_smul_mem, mem_pslAxis_iff,
@@ -151,20 +175,24 @@ theorem pslAxis_conj_dilation (σ : PSL(2, ℝ)) {s : ℝ} (hs : s ≠ 0) : pslA
   have hch : Real.cosh (dist (dilation s • w) w) = Real.cosh s := (by rw [hd, Real.cosh_abs]); rw
     [cosh_dist_dilation_smul] at hch; exact (div_eq_zero_iff.mp (sq_eq_zero_iff.mp
     (by nlinarith : (w.re / w.im) ^ 2 = 0))) |>.resolve_right w.im_ne_zero
+
 /-- Closed Fuchsian surface group of genus `g`: discrete, free, cocompact, covolume `4π(g-1)`. -/
 structure IsClosedFuchsianGroup (g : ℕ) (Γ : Subgroup PSL(2, ℝ)) : Prop where
   (discrete : DiscreteTopology Γ) (cancelSMul : IsCancelSMul Γ ℍ)
   compactQuotient : CompactSpace (orbitRel.Quotient Γ ℍ)
   covolume_eq : covolume Γ ℍ = ENNReal.ofReal (4 * Real.pi * ((g : ℝ) - 1))
   nonempty_mulEquiv : Nonempty (Γ ≃* Orientable g 0)
+
 theorem isClosedFuchsianGroup_two_le {g : ℕ} {Γ : Subgroup PSL(2, ℝ)} (hΓ : IsClosedFuchsianGroup g
   Γ) : 2 ≤ g := by have := hΓ.discrete; have hp : 0 < covolume Γ ℍ := covolume_pos (G := Γ) (α := ℍ)
                     (Measure.measure_univ_pos.mp (isOpen_univ.measure_pos volume univ_nonempty)); rw
                     [hΓ.covolume_eq, ENNReal.ofReal_pos] at hp; exact Nat.succ_le_of_lt
                     (by exact_mod_cast (by nlinarith [Real.pi_pos] : (1 : ℝ) < (g : ℝ)))
+
 theorem isClosedFuchsianGroup_hyperbolicSurfaceGroup {g : ℕ} (hg : 2 ≤ g) : IsClosedFuchsianGroup g
   (hyperbolicSurfaceGroup hg) := ⟨inferInstance, inferInstance, inferInstance,
   covolume_hyperbolicSurfaceGroup hg, ⟨hyperbolicSurfaceGroupMulEquiv hg⟩⟩
+
 /-- Canonical multiplicative isomorphism `Γ ≃* Γ.map (MulAut.conj σ).toMonoidHom`. -/
 @[expose] def conjSubgroupMulEquiv (Γ : Subgroup PSL(2, ℝ)) (σ : PSL(2, ℝ)) :
     Γ ≃* Γ.map (MulAut.conj σ).toMonoidHom where
@@ -173,11 +201,13 @@ theorem isClosedFuchsianGroup_hyperbolicSurfaceGroup {g : ℕ} (hg : 2 ≤ g) : 
   left_inv _ := by ext; group
   right_inv _ := by ext; group
   map_mul' _ _ := by ext; simp only [Subgroup.coe_mul]; group
+
 theorem discreteTopology_map_conj (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ] (σ : PSL(2, ℝ)) :
   DiscreteTopology (Γ.map (MulAut.conj σ).toMonoidHom) := Homeomorph.discreteTopology
   ⟨(conjSubgroupMulEquiv Γ σ).toEquiv, Continuous.subtype_mk ((continuous_const.mul
   continuous_subtype_val).mul continuous_const) _, Continuous.subtype_mk ((continuous_const.mul
   continuous_subtype_val).mul continuous_const) _⟩
+
 theorem isCancelSMul_map_conj (Γ : Subgroup PSL(2, ℝ)) [h : IsCancelSMul Γ ℍ] (σ : PSL(2, ℝ)) :
   IsCancelSMul (Γ.map (MulAut.conj σ).toMonoidHom) ℍ := by
   rw [isCancelSMul_iff_stabilizer_eq_bot] at h ⊢; intro z; rw [Subgroup.eq_bot_iff_forall]; rintro
@@ -186,12 +216,15 @@ theorem isCancelSMul_map_conj (Γ : Subgroup PSL(2, ℝ)) [h : IsCancelSMul Γ �
     (⟨γ, hγ⟩ : Γ) ∈ stabilizer Γ (σ⁻¹ • z) := mem_stabilizer_iff.mpr (MulAction.injective σ
     (by simpa [Subgroup.smul_def, smul_inv_smul] using hz)); rw [h (σ⁻¹ • z), Subgroup.mem_bot]
     at hs; have h1 : γ = 1 := congrArg Subtype.val hs; subst h1; ext; simp
+
 private lemma conj_smul_eq (Γ : Subgroup PSL(2, ℝ)) (σ : PSL(2, ℝ)) (γ : Γ) (b : ℍ) :
   (conjSubgroupMulEquiv Γ σ γ) • (σ • b) = σ • (γ • b) := by
   change (σ * γ.1 * σ⁻¹) • (σ • b) = σ • (γ.1 • b); rw [mul_smul, mul_smul, inv_smul_smul]
+
 theorem subgroup_map_conj_inv_self (Γ : Subgroup PSL(2, ℝ)) (σ : PSL(2, ℝ)) : (Γ.map (MulAut.conj
   σ).toMonoidHom).map (MulAut.conj σ⁻¹).toMonoidHom = Γ := by
   rw [Subgroup.map_map]; convert Subgroup.map_id Γ; ext a; simp
+
 theorem isClosedFuchsianGroup_conj {g : ℕ} {Γ : Subgroup PSL(2, ℝ)} (hΓ : IsClosedFuchsianGroup g Γ)
   (σ : PSL(2, ℝ)) : IsClosedFuchsianGroup g (Γ.map (MulAut.conj σ).toMonoidHom) where
   discrete := have := hΓ.discrete; discreteTopology_map_conj Γ σ
@@ -208,25 +241,32 @@ theorem isClosedFuchsianGroup_conj {g : ℕ} {Γ : Subgroup PSL(2, ℝ)} (hΓ : 
   covolume_eq := by have := hΓ.discrete; rw [show Γ.map (MulAut.conj σ).toMonoidHom =
                      ConjAct.toConjAct σ • Γ from rfl, covolume_conjAct_smul, hΓ.covolume_eq]
   nonempty_mulEquiv := let ⟨e₀⟩ := hΓ.nonempty_mulEquiv; ⟨(conjSubgroupMulEquiv Γ σ).symm.trans e₀⟩
+
 /-- The quotient surface `Γ \ ℍ` of the upper half-plane modulo `Γ ≤ PSL(2, ℝ)`. -/
 @[expose] def QuotientSurface (Γ : Subgroup PSL(2, ℝ)) : Type := orbitRel.Quotient Γ ℍ
+
 /-- Canonical orbit-space projection `ℍ → QuotientSurface Γ`. -/
 @[expose] def QuotientSurface.mk (Γ : Subgroup PSL(2, ℝ)) (z : ℍ) : QuotientSurface Γ :=
   Quotient.mk _ z
+
 instance instTopologicalSpaceQuotientSurface (Γ : Subgroup PSL(2, ℝ)) :
     TopologicalSpace (QuotientSurface Γ) :=
   inferInstanceAs (TopologicalSpace (orbitRel.Quotient _ _))
+
 instance instNonemptyQuotientSurface (Γ : Subgroup PSL(2, ℝ)) : Nonempty (QuotientSurface Γ) :=
   ⟨QuotientSurface.mk Γ UpperHalfPlane.I⟩
+
 private lemma connectedSpace_uhp : ConnectedSpace ℍ := (show Surjective (fun w : ℂ ↦
     UpperHalfPlane.mk ⟨w.re, Real.exp w.im⟩ (Real.exp_pos w.im)) from fun z ↦ ⟨⟨z.re,
     Real.log z.im⟩, UpperHalfPlane.ext (Complex.ext rfl (Real.exp_log z.im_pos))⟩).connectedSpace
   (UpperHalfPlane.isOpenEmbedding_coe.isInducing.continuous_iff.mpr
     (Complex.equivRealProdCLM.symm.continuous.comp (Complex.continuous_re.prodMk
       (Real.continuous_exp.comp Complex.continuous_im))))
+
 instance instConnectedSpaceQuotientSurface (Γ : Subgroup PSL(2, ℝ)) :
     ConnectedSpace (QuotientSurface Γ) :=
   have := connectedSpace_uhp; Quotient.mk_surjective.connectedSpace continuous_quotient_mk'
+
 theorem isClosed_orbit_of_discrete (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ] (x : ℍ) :
     IsClosed (orbit Γ x) := by
   rw [← isOpen_compl_iff, Metric.isOpen_iff]; intro y hy
@@ -239,40 +279,50 @@ theorem isClosed_orbit_of_discrete (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology
   exact ⟨min ε 1, lt_min hε zero_lt_one, fun z hz hzo ↦
     hb (mem_ball.mpr ((mem_ball.mp hz).trans_le (min_le_left ε 1)))
       ⟨hzo, mem_closedBall.mpr ((mem_ball.mp hz).le.trans (min_le_right ε 1))⟩⟩
+
 instance instMetricSpaceQuotientSurface (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ] :
     MetricSpace (QuotientSurface Γ) :=
   PaperLib.MulAction.orbitRelQuotientMetricSpaceOfIsClosedOrbit Γ ℍ
     (isClosed_orbit_of_discrete Γ)
+
 instance instChartedSpaceUHPQuotientSurface (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ]
     [IsCancelSMul Γ ℍ] : ChartedSpace ℍ (QuotientSurface Γ) :=
   inferInstanceAs (ChartedSpace ℍ (orbitRel.Quotient Γ ℍ))
+
 instance instHasGroupoidIsomQuotientSurface (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ]
     [IsCancelSMul Γ ℍ] : HasGroupoid (QuotientSurface Γ) (smulGroupoid (Isom 𝓘(ℝ, ℂ) ℍ) ℍ) :=
   hasGroupoid_of_le (hasGroupoid_smulGroupoid_quotient Γ (X := ℍ))
     (smulGroupoid_le fun γ : Γ ↦ ⟨pslRiemannianIsometry γ.1, fun _ ↦ rfl⟩)
+
 instance instChartedSpaceComplexQuotientSurface (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ]
     [IsCancelSMul Γ ℍ] : ChartedSpace ℂ (QuotientSurface Γ) :=
   ChartedSpace.comp ℂ ℍ (QuotientSurface Γ)
+
 instance instIsManifoldInftyQuotientSurface (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ]
     [IsCancelSMul Γ ℍ] : IsManifold 𝓘(ℝ, ℂ) ∞ (QuotientSurface Γ) :=
   isManifold_of_hasGroupoid_smulGroupoid 𝓘(ℝ, ℂ) ∞ (Isom 𝓘(ℝ, ℂ) ℍ) _
+
 instance instIsManifoldOneQuotientSurface (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ]
     [IsCancelSMul Γ ℍ] : IsManifold 𝓘(ℝ, ℂ) 1 (QuotientSurface Γ) :=
   IsManifold.of_le (n := ∞) (by simp)
+
 /-- Descended smooth Poincaré Riemannian metric on `QuotientSurface Γ`. -/
 @[expose] def quotientPoincareMetric {g : ℕ} {Γ : Subgroup PSL(2, ℝ)}
     (hΓ : IsClosedFuchsianGroup g Γ) :
     let _ := hΓ.discrete; let _ := hΓ.cancelSMul
     ContMDiffRiemannianMetric 𝓘(ℝ, ℂ) ∞ ℂ (fun x : QuotientSurface Γ ↦ TangentSpace 𝓘(ℝ, ℂ) x) :=
   let _ := hΓ.discrete; let _ := hΓ.cancelSMul; contMDiffChartRiemannianMetric 𝓘(ℝ, ℂ) ℍ _ ∞
+
 /-- Metric-carrying closed smooth Riemannian surface for `hΓ : IsClosedFuchsianGroup g Γ`. -/
 abbrev RiemannianQuotientSurface {g : ℕ} {Γ : Subgroup PSL(2, ℝ)} (hΓ : IsClosedFuchsianGroup g Γ) :
     Type := let _ := hΓ.discrete; let _ := hΓ.cancelSMul; WithMetric (quotientPoincareMetric hΓ)
+
 instance instCompactSpaceRiemannianQuotientSurface {g : ℕ} {Γ : Subgroup PSL(2, ℝ)}
     (hΓ : IsClosedFuchsianGroup g Γ) : CompactSpace (RiemannianQuotientSurface hΓ) := by
   have := hΓ.discrete; have := hΓ.cancelSMul
   have : CompactSpace (QuotientSurface Γ) := hΓ.compactQuotient
   exact (WithMetric.homeomorph (quotientPoincareMetric hΓ)).symm.compactSpace
+
 instance instT2SpaceRiemannianQuotientSurface {g : ℕ} {Γ : Subgroup PSL(2, ℝ)}
     (hΓ : IsClosedFuchsianGroup g Γ) : T2Space (RiemannianQuotientSurface hΓ) := by
   have := hΓ.discrete; have := hΓ.cancelSMul; let _ := instMetricSpaceQuotientSurface Γ
@@ -282,19 +332,23 @@ instance instT2SpaceRiemannianQuotientSurface {g : ℕ} {Γ : Subgroup PSL(2, �
       disjoint_left.mpr fun z hzx hzy ↦ by
         rw [mem_ball] at hzx hzy; linarith [dist_triangle x z y, dist_comm x z]⟩⟩
   exact (WithMetric.homeomorph (quotientPoincareMetric hΓ)).symm.t2Space
+
 instance instNonemptyRiemannianQuotientSurface {g : ℕ} {Γ : Subgroup PSL(2, ℝ)}
     (hΓ : IsClosedFuchsianGroup g Γ) : Nonempty (RiemannianQuotientSurface hΓ) :=
   let _ := hΓ.discrete; let _ := hΓ.cancelSMul
   ⟨WithMetric.toWithMetric _ (Quotient.mk _ UpperHalfPlane.I)⟩
+
 instance instIsManifoldOneRiemannianQuotientSurface {g : ℕ} {Γ : Subgroup PSL(2, ℝ)}
     (hΓ : IsClosedFuchsianGroup g Γ) : IsManifold 𝓘(ℝ, ℂ) 1 (RiemannianQuotientSurface hΓ) := by
   have := hΓ.discrete; have := hΓ.cancelSMul; exact IsManifold.of_le (n := ∞) (by simp)
+
 instance instIsContMDiffRiemannianBundleOneRiemannianQuotientSurface {g : ℕ}
     {Γ : Subgroup PSL(2, ℝ)}
     (hΓ : IsClosedFuchsianGroup g Γ) : IsContMDiffRiemannianBundle 𝓘(ℝ, ℂ) 1 ℂ
     (fun x : RiemannianQuotientSurface hΓ ↦ TangentSpace 𝓘(ℝ, ℂ) x) := by
   have := hΓ.discrete; have := hΓ.cancelSMul
   exact IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+
 /-- Conjugation by `σ : PSL(2, ℝ)` descends to a metric `IsometryEquiv` on `QuotientSurface`. -/
 def quotientConjIsometryEquiv (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ] (σ : PSL(2, ℝ)) :
     let _ := discreteTopology_map_conj Γ σ
@@ -317,14 +371,17 @@ def quotientConjIsometryEquiv (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ] 
       rw [PaperLib.MulAction.orbitDist_mk, PaperLib.MulAction.orbitDist_mk, ←
         (conjSubgroupMulEquiv Γ σ).surjective.range_comp]
       congr 2; ext γ; rw [comp_apply, conj_smul_eq, dist_smul]⟩
+
 theorem quotientConjIsometryEquiv_mk (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ] (σ :
   PSL(2, ℝ)) (z : ℍ) : quotientConjIsometryEquiv Γ σ (QuotientSurface.mk Γ z) = QuotientSurface.mk
   (Γ.map (MulAut.conj σ).toMonoidHom) (σ • z) := (rfl)
+
 private lemma chartAt_uhp_proj (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ] [IsCancelSMul Γ ℍ] (x y
   : QuotientSurface Γ) (hy : y ∈ (chartAt ℍ x).source) : QuotientSurface.mk Γ (chartAt ℍ x y) = y :=
   by obtain ⟨s, _, hs_eq, hs_proj⟩ := exists_trans_eq_of_mem_atlas_quotient (G := Γ) (M := ℍ) (H :=
       ℍ) (chart_mem_atlas ℍ x); have hs : s = chartAt ℍ x := (by simpa using hs_eq); subst hs; exact
       hs_proj y hy
+
 private lemma chartAt_comp_conj_eventuallyEq (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ]
     [IsCancelSMul Γ ℍ] (σ : PSL(2, ℝ)) (x : QuotientSurface Γ) :
     let _ := discreteTopology_map_conj Γ σ; let _ := isCancelSMul_map_conj Γ σ
@@ -352,6 +409,7 @@ private lemma chartAt_comp_conj_eventuallyEq (Γ : Subgroup PSL(2, ℝ)) [Discre
       chartAt ℍ x y) from Quotient.sound ⟨γ'⁻¹, by simp [Subgroup.smul_def]⟩, ←
       quotientConjIsometryEquiv_mk Γ σ (chartAt ℍ x y), chartAt_uhp_proj Γ x y hy]
   exact (congrArg e' hs).symm.trans (e'.right_inv ht)
+
 private lemma contMDiffAt_chartAt_symm (Δ : Subgroup PSL(2, ℝ)) [DiscreteTopology Δ] [IsCancelSMul Δ
   ℍ] (x : QuotientSurface Δ) : ContMDiffAt 𝕀 𝕀 ∞ (chartAt ℍ x).symm (chartAt ℍ x x) := by
   rw [contMDiffAt_iff (I := 𝕀) (I' := 𝕀)]; refine ⟨(chartAt ℍ x).continuousAt_symm (mem_chart_target
@@ -370,6 +428,7 @@ private lemma contMDiffAt_chartAt_symm (Δ : Subgroup PSL(2, ℝ)) [DiscreteTopo
       x).right_inv hw.2, ez.right_inv hw.1]
   exact contDiffWithinAt_id.congr_of_eventuallyEq (hloc.filter_mono nhdsWithin_le_nhds)
     hloc.self_of_nhds
+
 private def quotientConjDiffeomorph (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ] [IsCancelSMul Γ ℍ]
     (σ : PSL(2, ℝ)) : let _ := discreteTopology_map_conj Γ σ; let _ := isCancelSMul_map_conj Γ σ
     QuotientSurface Γ ≃ₘ^∞⟮𝕀, 𝕀⟯ QuotientSurface (Γ.map (MulAut.conj σ).toMonoidHom) := by
@@ -393,6 +452,7 @@ private def quotientConjDiffeomorph (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopolog
       dsimp only at hy'; rw [hyx, Ψ.apply_symm_apply] at hy'; change Ψ.symm y' = (chartAt ℍ x).symm
       (q⁻¹ • chartAt ℍ y y'); rw [hy', inv_smul_smul, (chartAt ℍ x).left_inv hs]
   exact ⟨Ψ.toEquiv, hΨ, hΨi⟩
+
 private lemma quotientConjDiffeomorph_inner (Γ : Subgroup PSL(2, ℝ)) [DiscreteTopology Γ]
   [IsCancelSMul Γ ℍ] (σ : PSL(2, ℝ)) (x : QuotientSurface Γ) (v w : TangentSpace 𝕀 x)
   [DiscreteTopology (Γ.map (MulAut.conj σ).toMonoidHom)] [IsCancelSMul (Γ.map (MulAut.conj
@@ -418,6 +478,7 @@ private lemma quotientConjDiffeomorph_inner (Γ : Subgroup PSL(2, ℝ)) [Discret
     • chartAt ℍ x x) a) (tangentSpaceCast 𝕀 (chartAt ℍ (dB x) (dB x)) (q • chartAt ℍ x x) b) :=
     (by rw [hpt]; rfl); refine (h1 (mfderiv 𝕀 𝕀 dB x v) (mfderiv 𝕀 𝕀 dB x w)).trans ?_; rw [hm v, hm
     w]; exact (pslRiemannianIsometry q).inner_mfderiv (chartAt ℍ x x) v w
+
 private lemma withMetric_conj_inner_eq {M N : Type*} [TopologicalSpace M] [ChartedSpace ℂ M]
   [IsManifold 𝕀 ∞ M] [TopologicalSpace N] [ChartedSpace ℂ N] [IsManifold 𝕀 ∞ N] (g₁ :
   ContMDiffRiemannianMetric 𝕀 ∞ ℂ (fun x : M ↦ TangentSpace 𝕀 x)) (g₂ : ContMDiffRiemannianMetric 𝕀
@@ -435,6 +496,7 @@ private lemma withMetric_conj_inner_eq {M N : Type*} [TopologicalSpace M] [Chart
     WithMetric.inner_def, WithMetric.mfderiv_ofWithMetric_apply,
     WithMetric.mfderiv_ofWithMetric_apply, WithMetric.mfderiv_ofWithMetric_apply,
     WithMetric.mfderiv_ofWithMetric_apply, hdf v, hdf w, hpt]; exact hinner x v w
+
 /-- Conjugation by `σ : PSL(2, ℝ)` descends to a smooth `RiemannianIsometry`. -/
 def riemannianQuotientConjIsometry {g : ℕ} {Γ : Subgroup PSL(2, ℝ)} (hΓ : IsClosedFuchsianGroup g Γ)
   (σ : PSL(2, ℝ)) : RiemannianIsometry 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (RiemannianQuotientSurface hΓ)
@@ -451,6 +513,7 @@ def riemannianQuotientConjIsometry {g : ℕ} {Γ : Subgroup PSL(2, ℝ)} (hΓ : 
           exact quotientConjDiffeomorph_inner Γ σ x v' w' dB rfl))
         dF (by funext z; simp only [dF, Diffeomorph.coe_trans, comp_apply,
           WithMetric.coe_diffeomorph, WithMetric.coe_diffeomorph_symm]) p v w⟩
+
 /-- Nonemptiness of the `(k + 1)`-dimensional Courant–Fischer test-subspace family. -/
 theorem courantFischerSet_nonempty_riemannianQuotientSurface {g : ℕ} {Γ : Subgroup PSL(2, ℝ)} (hΓ :
   IsClosedFuchsianGroup g Γ) (k : ℕ) : (((SobolevH1.dirichletForm (I := 𝓘(ℝ, ℂ)) (M :=
@@ -488,19 +551,24 @@ theorem courantFischerSet_nonempty_riemannianQuotientSurface {g : ℕ} {Γ : Sub
       j (fun i _ hij ↦ by simp [hu0 i j hij.symm]) (by simp)] at hev; simpa [hu1 j] using hev
   exact ⟨_, Submodule.span ℝ (range v), ⟨le_top, Module.Finite.span_of_finite ℝ (finite_range v),
     by rw [finrank_span_eq_card hlin, Fintype.card_fin]⟩, rfl⟩
+
 /-- Orientation-preserving self-homeomorphism `f : ℍ ≃ₜ ℍ` fixing homological orientations. -/
 @[expose] def IsOrientationPreservingHomeomorph (f : ℍ ≃ₜ ℍ) : Prop :=
   ∀ o : HomologicalOrientation ℍ ℂ 2, o.comap f.isOpenEmbedding = o
+
 theorem isOrientationPreservingHomeomorph_refl : IsOrientationPreservingHomeomorph (Homeomorph.refl
   ℍ) := fun o ↦ HomologicalOrientation.comap_id o
+
 theorem IsOrientationPreservingHomeomorph.trans {f₁ f₂ : ℍ ≃ₜ ℍ} (h₁ :
   IsOrientationPreservingHomeomorph f₁) (h₂ : IsOrientationPreservingHomeomorph f₂) :
   IsOrientationPreservingHomeomorph (f₁.trans f₂) := fun o ↦ (o.comap_congr (f₁.trans
   f₂).isOpenEmbedding (f₂.isOpenEmbedding.comp f₁.isOpenEmbedding) rfl).trans
   (by rw [← o.comap_comap f₂.isOpenEmbedding f₁.isOpenEmbedding, h₂ o, h₁ o])
+
 theorem IsOrientationPreservingHomeomorph.symm {f : ℍ ≃ₜ ℍ} (hf : IsOrientationPreservingHomeomorph
   f) : IsOrientationPreservingHomeomorph f.symm := fun o ↦ (hf (o.comap
   f.symm.isOpenEmbedding)).symm.trans (o.comap_symm_comap f.symm)
+
 theorem isOrientationPreservingHomeomorph_smul (q : PSL(2, ℝ)) : IsOrientationPreservingHomeomorph
   (Homeomorph.smul q) := by
   have := connectedSpace_uhp; have h2 := Complex.finrank_real_complex; have h2c : 2 * Module.finrank
@@ -530,6 +598,7 @@ theorem isOrientationPreservingHomeomorph_smul (q : PSL(2, ℝ)) : IsOrientation
       Orientation.orientationSign_of_isOrientationPreservingAt hp] at hic; omega
   exact fun o ↦ (o₀.eq_or_eq_neg h2 o).elim (· ▸ ho₀)
     (fun h ↦ by rw [h, HomologicalOrientation.comap_neg, ho₀])
+
 /-- Canonical bridge from `WeilPetersson.IsClosedFuchsianGroup g Γ` to
 `TauCeti.Fuchsian.IsCocompactTorsionFree Γ`. -/
 theorem IsClosedFuchsianGroup.toIsCocompactTorsionFree {g : ℕ} {Γ : Subgroup PSL(2, ℝ)}

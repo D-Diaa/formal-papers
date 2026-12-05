@@ -871,6 +871,7 @@ theorem exists_isLinearRegMin_not_mem_hilbertSubdiff_nonconvex :
     simp only [LinearMap.id_apply, sub_self, inner_zero_left, add_zero] at h1; norm_num at h1
 
 private def absTrajX : ℕ → ℝ | 0 => 0 | 1 => 1 | _ + 2 => 2
+
 private def absTrajB : ℕ → ℝ | 0 => 0 | 1 => 2 | _ + 2 => 3
 
 /-- **Concrete 1D nontrivial Bregman trajectory on `ℝ`** with `J x = |x|`, `A = id`, `b = 2`:
@@ -900,6 +901,7 @@ private def senseMatFinTwo : Matrix (Fin 1) (Fin 2) ℝ :=
   Matrix.of fun _ j ↦ if j = 0 then (1 : ℝ) else 0
 
 private noncomputable def mkVec2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![a, b]
+
 private noncomputable def mkVec1 (a : ℝ) : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![a]
 
 private noncomputable def l1TrajX : ℕ → EuclideanSpace ℝ (Fin 2)

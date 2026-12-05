@@ -921,6 +921,7 @@ variable {V : Type*}
 def IsBinaryWeight (ε : V → ℝ) : Prop := ∀ i : V, ε i = 0 ∨ ε i = 1
 
 lemma isBinaryWeight_def (ε : V → ℝ) : IsBinaryWeight ε = ∀ i : V, ε i = 0 ∨ ε i = 1 := rfl
+
 @[simp, grind =] lemma isBinaryWeight_iff {ε : V → ℝ} :
     IsBinaryWeight ε ↔ ∀ i : V, ε i = 0 ∨ ε i = 1 := Iff.rfl
 
@@ -998,6 +999,7 @@ def IsTangentialCirclePacking (T : TriangulatedSurface V) (ε : V → ℝ) (η :
 
 lemma isTangentialCirclePacking_def (T : TriangulatedSurface V) (ε : V → ℝ) (η : Sym2 V → ℝ) :
     IsTangentialCirclePacking T ε η = ((∀ i : V, ε i = 1) ∧ ∀ e ∈ T.edges, η e = 1) := rfl
+
 @[simp, grind =] lemma isTangentialCirclePacking_iff {T : TriangulatedSurface V} {ε : V → ℝ}
     {η : Sym2 V → ℝ} :
     IsTangentialCirclePacking T ε η ↔ (∀ i : V, ε i = 1) ∧ ∀ e ∈ T.edges, η e = 1 := Iff.rfl
@@ -1010,6 +1012,7 @@ def IsThurstonCirclePacking (T : TriangulatedSurface V) (ε : V → ℝ) (η : S
 lemma isThurstonCirclePacking_def (T : TriangulatedSurface V) (ε : V → ℝ) (η : Sym2 V → ℝ) :
     IsThurstonCirclePacking T ε η = ((∀ i : V, ε i = 1) ∧ ∀ e ∈ T.edges, 0 ≤ η e ∧ η e ≤ 1) :=
   rfl
+
 @[simp, grind =] lemma isThurstonCirclePacking_iff {T : TriangulatedSurface V} {ε : V → ℝ}
     {η : Sym2 V → ℝ} :
     IsThurstonCirclePacking T ε η ↔ (∀ i : V, ε i = 1) ∧ ∀ e ∈ T.edges, 0 ≤ η e ∧ η e ≤ 1 :=
@@ -1025,6 +1028,7 @@ lemma isGeneralizedThurstonCirclePacking_def (T : TriangulatedSurface V) (ε : V
     (η : Sym2 V → ℝ) :
     IsGeneralizedThurstonCirclePacking T ε η =
       ((∀ i : V, ε i = 1) ∧ (∀ e ∈ T.edges, -1 < η e ∧ η e ≤ 1) ∧ IsStructCond T ε η) := rfl
+
 @[simp, grind =] lemma isGeneralizedThurstonCirclePacking_iff {T : TriangulatedSurface V}
     {ε : V → ℝ} {η : Sym2 V → ℝ} :
     IsGeneralizedThurstonCirclePacking T ε η ↔
@@ -1040,6 +1044,7 @@ lemma isInversiveDistanceCirclePacking_def (T : TriangulatedSurface V) (ε : V �
     (η : Sym2 V → ℝ) :
     IsInversiveDistanceCirclePacking T ε η = ((∀ i : V, ε i = 1) ∧ ∀ e ∈ T.edges, -1 < η e) :=
   rfl
+
 @[simp, grind =] lemma isInversiveDistanceCirclePacking_iff {T : TriangulatedSurface V} {ε : V → ℝ}
     {η : Sym2 V → ℝ} :
     IsInversiveDistanceCirclePacking T ε η ↔ (∀ i : V, ε i = 1) ∧ ∀ e ∈ T.edges, -1 < η e :=
@@ -1051,6 +1056,7 @@ def IsVertexScaling (T : TriangulatedSurface V) (ε : V → ℝ) (η : Sym2 V �
 
 lemma isVertexScaling_def (T : TriangulatedSurface V) (ε : V → ℝ) (η : Sym2 V → ℝ) :
     IsVertexScaling T ε η = ((∀ i : V, ε i = 0) ∧ ∀ e ∈ T.edges, 0 < η e) := rfl
+
 @[simp, grind =] lemma isVertexScaling_iff {T : TriangulatedSurface V} {ε : V → ℝ}
     {η : Sym2 V → ℝ} :
     IsVertexScaling T ε η ↔ (∀ i : V, ε i = 0) ∧ ∀ e ∈ T.edges, 0 < η e := Iff.rfl

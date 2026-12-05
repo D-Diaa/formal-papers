@@ -66,9 +66,11 @@ variable {V : Type*} [Fintype V]
 sum `∑ u : V, (r - D.outDegree u)` of all vertex outdegree shortfalls below `r`. -/
 noncomputable def outDegreeDefect (D : Digraph V) (r : ℕ) : ℕ :=
   ∑ u : V, (r - D.outDegree u)
+
 /-- Definitional unfolding of `Digraph.outDegreeDefect`. -/
 lemma outDegreeDefect_def (D : Digraph V) (r : ℕ) :
     D.outDegreeDefect r = ∑ u : V, (r - D.outDegree u) := rfl
+
 /-- The outdegree defect relative to `r` may be summed solely over vertices with outdegree at most
 `r`. -/
 theorem outDegreeDefect_eq_sum_filter (D : Digraph V) (r : ℕ) :
@@ -79,26 +81,32 @@ theorem outDegreeDefect_eq_sum_filter (D : Digraph V) (r : ℕ) :
   by_cases h : D.outDegree u ≤ r
   · simp [h]
   · simp [h, Nat.sub_eq_zero_of_le (le_of_not_ge h)]
+
 /-- The outdegree defect at threshold `0` is always `0`. -/
 @[simp, grind =] theorem outDegreeDefect_zero (D : Digraph V) : D.outDegreeDefect 0 = 0 := by
   simp [outDegreeDefect_def]
+
 /-- The outdegree defect relative to `r` vanishes if and only if every vertex has outdegree at
 least `r`. -/
 theorem outDegreeDefect_eq_zero_iff {D : Digraph V} {r : ℕ} :
     D.outDegreeDefect r = 0 ↔ ∀ u, r ≤ D.outDegree u := by
   rw [outDegreeDefect_def, Finset.sum_eq_zero_iff]; simp [Nat.sub_eq_zero_iff_le]
+
 /-- Adding arcs cannot increase the outdegree defect. -/
 @[gcongr] theorem outDegreeDefect_anti {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) (r : ℕ) :
     D₂.outDegreeDefect r ≤ D₁.outDegreeDefect r :=
   Finset.sum_le_sum fun u _ ↦ Nat.sub_le_sub_left (outDegree_mono h u) r
+
 /-- Outdegree defect is monotone in the threshold parameter `r`. -/
 @[gcongr] theorem outDegreeDefect_mono (D : Digraph V) {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) :
     D.outDegreeDefect r₁ ≤ D.outDegreeDefect r₂ :=
   Finset.sum_le_sum fun u _ ↦ Nat.sub_le_sub_right h (D.outDegree u)
+
 /-- In the empty digraph `⊥`, the outdegree defect at threshold `r` equals `Fintype.card V * r`. -/
 @[simp] theorem outDegreeDefect_bot (r : ℕ) :
     (⊥ : Digraph V).outDegreeDefect r = Fintype.card V * r := by
   simp [outDegreeDefect_def]
+
 /-- Digraph isomorphisms preserve the outdegree defect. -/
 theorem Iso.outDegreeDefect_eq {W : Type*} [Fintype W] {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) (r : ℕ) : E.outDegreeDefect r = D.outDegreeDefect r := by
@@ -116,12 +124,15 @@ variable {V : Type*}
 precisely when `D.Adj x.1 y.1`. -/
 def blowUp (D : Digraph V) (s : V → ℕ) : Digraph (Σ v : V, Fin (s v)) where
   Adj x y := D.Adj x.1 y.1
+
 /-- Definitional unfolding of `Digraph.blowUp`. -/
 lemma blowUp_def (D : Digraph V) (s : V → ℕ) :
     D.blowUp s = ⟨fun x y ↦ D.Adj x.1 y.1⟩ := rfl
+
 /-- Adjacency in `D.blowUp s` depends only on the base vertices in `D`. -/
 @[simp, grind =] theorem blowUp_adj (D : Digraph V) (s : V → ℕ) (x y : Σ v : V, Fin (s v)) :
     (D.blowUp s).Adj x y ↔ D.Adj x.1 y.1 := .rfl
+
 /-- Every vertex blow-up of a loopless digraph is loopless. -/
 theorem IsLoopless.blowUp {D : Digraph V} (hD : D.IsLoopless) (s : V → ℕ) :
     (D.blowUp s).IsLoopless := fun x hx ↦ hD x.1 hx

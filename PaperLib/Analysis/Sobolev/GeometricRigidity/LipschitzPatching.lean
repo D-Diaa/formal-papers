@@ -144,66 +144,91 @@ private structure ChartParams (n : ℕ) where
 noncomputable section ChartTree
 
 private def ChartParams.L {n : ℕ} (P : ChartParams n) : ℝ := max (P.K : ℝ) 1
+
 private def ChartParams.cr {n : ℕ} (P : ChartParams n) : ℝ := 2 * (P.L + 1) * √(n : ℝ)
+
 private def ChartParams.ρfac {n : ℕ} (P : ChartParams n) : ℝ := P.θ⁻¹ * P.cr
+
 private def ChartParams.m₀ {n : ℕ} (P : ChartParams n) : ℕ :=
   Nat.ceil (16 * (P.L + 1) * P.ρfac) + 2
+
 private def ChartParams.H₀ {n : ℕ} (P : ChartParams n) : ℝ :=
   min (P.h / (2 * (P.L * √(n : ℝ) + 2 + P.ρfac / (P.m₀ : ℝ))))
     (P.r / (2 * (√(n : ℝ) + 1 + P.ρfac / (P.m₀ : ℝ))))
+
 private def ChartParams.d {n : ℕ} (P : ChartParams n) (k : ℕ) : ℝ :=
   P.H₀ * (2⁻¹ : ℝ) ^ k / (P.m₀ : ℝ)
+
 private def ChartParams.rin {n : ℕ} (P : ChartParams n) (k : ℕ) : ℝ := P.cr * P.d k
+
 private def ChartParams.rout {n : ℕ} (P : ChartParams n) (k : ℕ) : ℝ := P.ρfac * P.d k
+
 private def ChartParams.yCenter {n : ℕ} (P : ChartParams n) (k : ℕ)
     (α : Fin (n - 1) → Fin (P.m₀ * 2 ^ k)) : EuclideanSpace ℝ (Fin (n - 1)) :=
   WithLp.toLp 2 fun a ↦ -P.H₀ / 2 + ((α a : ℝ) + 1 / 2) * P.d k
+
 private def ChartParams.tCenter {n : ℕ} (P : ChartParams n) (k : ℕ) (j : Fin P.m₀) : ℝ :=
   P.H₀ * (2⁻¹ : ℝ) ^ (k + 1) + ((j : ℝ) + 1 / 2) * (P.d k / 2)
+
 private def ChartParams.zCenter {n : ℕ} (P : ChartParams n) (k : ℕ)
     (α : Fin (n - 1) → Fin (P.m₀ * 2 ^ k)) (j : Fin P.m₀) :
     WithLp 2 (ℝ × EuclideanSpace ℝ (Fin (n - 1))) :=
   WithLp.toLp 2 (P.γ (P.yCenter k α) + P.tCenter k j, P.yCenter k α)
+
 private def ChartParams.cCenter {n : ℕ} (P : ChartParams n) (k : ℕ)
     (α : Fin (n - 1) → Fin (P.m₀ * 2 ^ k)) (j : Fin P.m₀) : EuclideanSpace ℝ (Fin n) :=
   P.e.symm (P.zCenter k α j)
+
 private def ChartParams.Bin {n : ℕ} (P : ChartParams n) (k : ℕ)
     (α : Fin (n - 1) → Fin (P.m₀ * 2 ^ k)) (j : Fin P.m₀) : Set (EuclideanSpace ℝ (Fin n)) :=
   Metric.ball (P.cCenter k α j) (P.rin k)
+
 private def ChartParams.Bout {n : ℕ} (P : ChartParams n) (k : ℕ)
     (α : Fin (n - 1) → Fin (P.m₀ * 2 ^ k)) (j : Fin P.m₀) : Set (EuclideanSpace ℝ (Fin n)) :=
   Metric.ball (P.cCenter k α j) (P.rout k)
+
 private def ChartParams.nbhdZ {n : ℕ} (P : ChartParams n) :
     Set (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin (n - 1)))) :=
   {z | (∀ a : Fin (n - 1), |z.snd a| < P.H₀ / 2) ∧ |z.fst - P.γ z.snd| < P.H₀}
+
 private def ChartParams.epiZ {n : ℕ} (P : ChartParams n) :
     Set (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin (n - 1)))) :=
   {z ∈ P.nbhdZ | P.γ z.snd < z.fst}
 
 private theorem ChartParams.one_le_L {n : ℕ} (P : ChartParams n) : 1 ≤ P.L := le_max_right _ _
+
 private theorem ChartParams.L_pos {n : ℕ} (P : ChartParams n) : 0 < P.L :=
   zero_lt_one.trans_le P.one_le_L
+
 private theorem ChartParams.sqrt_n_ge_one {n : ℕ} (P : ChartParams n) : (1 : ℝ) ≤ √(n : ℝ) := by
   rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by have := P.hn; exact_mod_cast (by omega : 1 ≤ n))
+
 private theorem ChartParams.cr_pos {n : ℕ} (P : ChartParams n) : 0 < P.cr := by
   unfold ChartParams.cr; have := P.L_pos; have := P.sqrt_n_ge_one; positivity
+
 private theorem ChartParams.ρfac_pos {n : ℕ} (P : ChartParams n) : 0 < P.ρfac :=
   mul_pos (inv_pos.mpr P.hθ0) P.cr_pos
+
 private theorem ChartParams.two_le_m₀ {n : ℕ} (P : ChartParams n) : 2 ≤ P.m₀ := Nat.le_add_left 2 _
+
 private theorem ChartParams.m₀_pos {n : ℕ} (P : ChartParams n) : 0 < P.m₀ := by
   have := P.two_le_m₀; omega
+
 private theorem ChartParams.m₀_cast_pos {n : ℕ} (P : ChartParams n) : (0 : ℝ) < (P.m₀ : ℝ) :=
   Nat.cast_pos.mpr P.m₀_pos
+
 private theorem ChartParams.m₀_bound {n : ℕ} (P : ChartParams n) :
     (P.L + 1) * P.ρfac / (P.m₀ : ℝ) < 1 / 16 := by
   rw [div_lt_iff₀ P.m₀_cast_pos]
   have : 16 * (P.L + 1) * P.ρfac < (P.m₀ : ℝ) := by
     unfold ChartParams.m₀; push_cast; linarith [Nat.le_ceil (16 * (P.L + 1) * P.ρfac)]
   linarith
+
 private theorem ChartParams.H₀_pos {n : ℕ} (P : ChartParams n) : 0 < P.H₀ := by
   unfold ChartParams.H₀
   have := P.L_pos; have := P.sqrt_n_ge_one; have := P.ρfac_pos; have := P.m₀_cast_pos
   exact lt_min (div_pos P.hh (by positivity)) (div_pos P.hr (by positivity))
+
 private theorem ChartParams.H₀_mul_lt_h {n : ℕ} (P : ChartParams n) :
     (P.L * √(n : ℝ) + 2 + P.ρfac / (P.m₀ : ℝ)) * P.H₀ < P.h := by
   have := P.L_pos; have := P.sqrt_n_ge_one; have := P.ρfac_pos; have := P.m₀_cast_pos
@@ -211,6 +236,7 @@ private theorem ChartParams.H₀_mul_lt_h {n : ℕ} (P : ChartParams n) :
   have h1 : (P.L * √(n : ℝ) + 2 + P.ρfac / (P.m₀ : ℝ)) * P.H₀ ≤ P.h / 2 :=
     (mul_le_mul_of_nonneg_left (min_le_left _ _) hden.le).trans_eq (by field_simp [hden.ne'])
   linarith [P.hh]
+
 private theorem ChartParams.H₀_mul_lt_r {n : ℕ} (P : ChartParams n) :
     (√(n : ℝ) + 1 + P.ρfac / (P.m₀ : ℝ)) * P.H₀ < P.r := by
   have := P.sqrt_n_ge_one; have := P.ρfac_pos; have := P.m₀_cast_pos
@@ -218,23 +244,30 @@ private theorem ChartParams.H₀_mul_lt_r {n : ℕ} (P : ChartParams n) :
   have h1 : (√(n : ℝ) + 1 + P.ρfac / (P.m₀ : ℝ)) * P.H₀ ≤ P.r / 2 :=
     (mul_le_mul_of_nonneg_left (min_le_right _ _) hden.le).trans_eq (by field_simp [hden.ne'])
   linarith [P.hr]
+
 private theorem ChartParams.d_pos {n : ℕ} (P : ChartParams n) (k : ℕ) : 0 < P.d k := by
   unfold ChartParams.d; have := P.H₀_pos; have := P.m₀_cast_pos; positivity
+
 private theorem ChartParams.d_succ {n : ℕ} (P : ChartParams n) (k : ℕ) :
     P.d (k + 1) = P.d k / 2 := by unfold ChartParams.d; rw [pow_succ]; ring
+
 private theorem ChartParams.rin_pos {n : ℕ} (P : ChartParams n) (k : ℕ) : 0 < P.rin k :=
   mul_pos P.cr_pos (P.d_pos k)
+
 private theorem ChartParams.rout_pos {n : ℕ} (P : ChartParams n) (k : ℕ) : 0 < P.rout k :=
   mul_pos P.ρfac_pos (P.d_pos k)
+
 private theorem ChartParams.θ_mul_rout {n : ℕ} (P : ChartParams n) (k : ℕ) :
     P.θ * P.rout k = P.rin k := by
   unfold ChartParams.rout ChartParams.rin ChartParams.ρfac
   rw [← mul_assoc, ← mul_assoc, mul_inv_cancel₀ P.hθ0.ne', one_mul]
+
 private theorem ChartParams.rin_lt_rout {n : ℕ} (P : ChartParams n) (k : ℕ) :
     P.rin k < P.rout k := by
   have h1 : P.cr < P.ρfac := by
     unfold ChartParams.ρfac; have := (one_lt_inv₀ P.hθ0).mpr P.hθ1; nlinarith [P.cr_pos]
   exact mul_lt_mul_of_pos_right h1 (P.d_pos k)
+
 private theorem ChartParams.abs_γ_sub_le {n : ℕ} (P : ChartParams n)
     (y₁ y₂ : EuclideanSpace ℝ (Fin (n - 1))) : |P.γ y₁ - P.γ y₂| ≤ P.L * ‖y₁ - y₂‖ := by
   have h := P.hγ.dist_le_mul y₁ y₂; rw [Real.dist_eq, dist_eq_norm] at h

@@ -42,25 +42,31 @@ edges intersect in at most `d` vertices. -/
 def IsLinearOfOrder (d : ℕ) (F : UniformHypergraph k U) : Prop :=
   ∀ ⦃e₁ : Finset U⦄, e₁ ∈ F.edges → ∀ ⦃e₂ : Finset U⦄, e₂ ∈ F.edges →
     e₁ ≠ e₂ → by classical exact #(e₁ ∩ e₂) ≤ d
+
 lemma isLinearOfOrder_def (d : ℕ) (F : UniformHypergraph k U) :
     F.IsLinearOfOrder d ↔ ∀ ⦃e₁ : Finset U⦄, e₁ ∈ F.edges →
       ∀ ⦃e₂ : Finset U⦄, e₂ ∈ F.edges → e₁ ≠ e₂ → by classical exact #(e₁ ∩ e₂) ≤ d := by rfl
+
 /-- Characterization of `IsLinearOfOrder` when `[DecidableEq U]` is available. -/
 @[grind =] theorem isLinearOfOrder_iff [DecidableEq U] {d : ℕ} {F : UniformHypergraph k U} :
     F.IsLinearOfOrder d ↔ ∀ ⦃e₁ : Finset U⦄, e₁ ∈ F.edges →
       ∀ ⦃e₂ : Finset U⦄, e₂ ∈ F.edges → e₁ ≠ e₂ → #(e₁ ∩ e₂) ≤ d := by
   rw [isLinearOfOrder_def]; congr!
+
 /-- Distinct edges of a `d`-linear hypergraph intersect in at most `d` vertices. -/
 theorem IsLinearOfOrder.card_inter_le [DecidableEq U] {d : ℕ} {F : UniformHypergraph k U}
     (hF : F.IsLinearOfOrder d) {e₁ e₂ : Finset U} (he₁ : e₁ ∈ F.edges) (he₂ : e₂ ∈ F.edges)
     (hne : e₁ ≠ e₂) : #(e₁ ∩ e₂) ≤ d := isLinearOfOrder_iff.mp hF he₁ he₂ hne
+
 /-- Monotonicity of `d`-linearity in `d`. -/
 theorem IsLinearOfOrder.mono {d d' : ℕ} (hdd' : d ≤ d') {F : UniformHypergraph k U}
     (hF : F.IsLinearOfOrder d) : F.IsLinearOfOrder d' := by
   classical exact isLinearOfOrder_iff.mpr fun _ he₁ _ he₂ hne ↦
     (hF.card_inter_le he₁ he₂ hne).trans hdd'
+
 @[simp] theorem isLinearOfOrder_empty (d : ℕ) : (empty k U).IsLinearOfOrder d := by
   classical exact isLinearOfOrder_iff.mpr fun _ he ↦ by simp at he
+
 /-- Invariance of `IsLinearOfOrder` under vertex equivalence pushforward `mapEquiv`. -/
 @[simp] theorem isLinearOfOrder_mapEquiv_iff {d : ℕ} (φ : U ≃ V) (F : UniformHypergraph k U) :
     (F.mapEquiv φ).IsLinearOfOrder d ↔ F.IsLinearOfOrder d := by
@@ -87,15 +93,19 @@ contains an `s`-element subset `f ⊆ e` contained in no other edge of `F`. -/
 def IsSimpleOfOrder (s : ℕ) (F : UniformHypergraph k U) : Prop :=
   ∀ ⦃e : Finset U⦄, e ∈ F.edges →
     ∃ f ⊆ e, #f = s ∧ ∀ ⦃e' : Finset U⦄, e' ∈ F.edges → e' ≠ e → ¬ f ⊆ e'
+
 lemma isSimpleOfOrder_def (s : ℕ) (F : UniformHypergraph k U) :
     F.IsSimpleOfOrder s ↔ ∀ ⦃e : Finset U⦄, e ∈ F.edges →
       ∃ f ⊆ e, #f = s ∧ ∀ ⦃e' : Finset U⦄, e' ∈ F.edges → e' ≠ e → ¬ f ⊆ e' := by rfl
+
 /-- Characterization of `IsSimpleOfOrder`. -/
 @[grind =] theorem isSimpleOfOrder_iff {s : ℕ} {F : UniformHypergraph k U} :
     F.IsSimpleOfOrder s ↔ ∀ ⦃e : Finset U⦄, e ∈ F.edges →
       ∃ f ⊆ e, #f = s ∧ ∀ ⦃e' : Finset U⦄, e' ∈ F.edges → e' ≠ e → ¬ f ⊆ e' := by rfl
+
 @[simp] theorem isSimpleOfOrder_empty (s : ℕ) : (empty k U).IsSimpleOfOrder s :=
   fun _ he ↦ by simp at he
+
 /-- Upward monotonicity of `s`-simplicity: if `s ≤ s' ≤ k`, any `s`-simple `k`-uniform hypergraph is
 `s'`-simple. -/
 theorem IsSimpleOfOrder.mono_up {s s' : ℕ} (hss' : s ≤ s') (hs'k : s' ≤ k)
@@ -104,6 +114,7 @@ theorem IsSimpleOfOrder.mono_up {s s' : ℕ} (hss' : s ≤ s') (hs'k : s' ≤ k)
   obtain ⟨f', hff', hf'e, hf's⟩ := Finset.exists_subsuperset_card_eq (s := f) (t := e) (n := s')
     hfe (by rw [hfs]; exact hss') (by rw [F.edge_card e he]; exact hs'k)
   exact ⟨f', hf'e, hf's, fun e' he' hne hf'e' ↦ huniq he' hne (hff'.trans hf'e')⟩
+
 /-- Pushforward along a bijection preserves `s`-simplicity. -/
 theorem IsSimpleOfOrder.mapEquiv {s : ℕ} (φ : U ≃ V) {F : UniformHypergraph k U}
     (hF : F.IsSimpleOfOrder s) : (F.mapEquiv φ).IsSimpleOfOrder s := by
@@ -115,10 +126,12 @@ theorem IsSimpleOfOrder.mapEquiv {s : ℕ} (φ : U ≃ V) {F : UniformHypergraph
   · refine huniq (mem_mapEquiv_edges_iff.mp he') (fun heq ↦ hne ((Finset.map_inj).mp heq))
       fun u hu ↦ Finset.mem_map.mpr ⟨φ u, hsub (Finset.mem_map.mpr ⟨u, hu, rfl⟩),
         φ.symm_apply_apply u⟩
+
 /-- Invariance of `IsSimpleOfOrder` under vertex equivalence pushforward `mapEquiv`. -/
 @[simp] theorem isSimpleOfOrder_mapEquiv_iff {s : ℕ} (φ : U ≃ V) (F : UniformHypergraph k U) :
     (F.mapEquiv φ).IsSimpleOfOrder s ↔ F.IsSimpleOfOrder s :=
   ⟨fun h ↦ by simpa using h.mapEquiv φ.symm, fun h ↦ h.mapEquiv φ⟩
+
 /-- Every `d`-linear `k`-uniform hypergraph with `d + 1 ≤ k` is `(d + 1)`-simple. -/
 theorem IsLinearOfOrder.isSimpleOfOrder_succ {d : ℕ} (hdk : d + 1 ≤ k)
     {F : UniformHypergraph k U} (hF : F.IsLinearOfOrder d) : F.IsSimpleOfOrder (d + 1) := by
@@ -130,6 +143,7 @@ theorem IsLinearOfOrder.isSimpleOfOrder_succ {d : ℕ} (hdk : d + 1 ≤ k)
   have hinter : #(e' ∩ e) ≤ d := hF.card_inter_le he' he hne
   have hf_le : #f ≤ #(e' ∩ e) := Finset.card_le_card (Finset.subset_inter hfe' hfe)
   omega
+
 /-- Every squashed octahedron `squashedOctahedron k s hsk` is `s`-simple. -/
 theorem squashedOctahedron_isSimpleOfOrder {s : ℕ} (hsk : s ≤ k) :
     (squashedOctahedron k s hsk).IsSimpleOfOrder s := by
@@ -155,27 +169,33 @@ theorem squashedOctahedron_isSimpleOfOrder {s : ℕ} (hsk : s ≤ k) :
 /-- First hyperedge `{0, …, k - 1}` of `twoEdgeOverlapHypergraph k d hdk`. -/
 def twoEdgeFirst (k d : ℕ) (hdk : d < k) : Finset (Fin (2 * k - d)) :=
   Finset.univ.image fun i : Fin k ↦ ⟨i.1, by omega⟩
+
 /-- Second hyperedge `{k - d, …, 2k - d - 1}` of `twoEdgeOverlapHypergraph k d hdk`. -/
 def twoEdgeSecond (k d : ℕ) (hdk : d < k) : Finset (Fin (2 * k - d)) :=
   Finset.univ.image fun i : Fin k ↦ ⟨(k - d) + i.1, by omega⟩
+
 @[simp, grind =] theorem mem_twoEdgeFirst_iff {k d : ℕ} {hdk : d < k} {v : Fin (2 * k - d)} :
     v ∈ twoEdgeFirst k d hdk ↔ v.1 < k := by
   simp only [twoEdgeFirst, Finset.mem_image, Finset.mem_univ, true_and]
   exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ i.isLt, fun hv ↦ ⟨⟨v.1, hv⟩, Fin.ext rfl⟩⟩
+
 @[simp, grind =] theorem mem_twoEdgeSecond_iff {k d : ℕ} {hdk : d < k} {v : Fin (2 * k - d)} :
     v ∈ twoEdgeSecond k d hdk ↔ k - d ≤ v.1 := by
   simp only [twoEdgeSecond, Finset.mem_image, Finset.mem_univ, true_and]
   refine ⟨fun ⟨i, hi⟩ ↦ by have hval := congrArg Fin.val hi; dsimp at hval; omega,
     fun hv ↦ ⟨⟨v.1 - (k - d), by omega⟩, Fin.ext (by dsimp; omega)⟩⟩
+
 @[simp] theorem card_twoEdgeFirst {k d : ℕ} (hdk : d < k) : #(twoEdgeFirst k d hdk) = k := by
   have hinj : Function.Injective (fun i : Fin k ↦ (⟨i.1, by omega⟩ : Fin (2 * k - d))) :=
     fun _ _ h ↦ Fin.ext (congrArg (@Fin.val (2 * k - d)) h)
   rw [twoEdgeFirst, Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
+
 @[simp] theorem card_twoEdgeSecond {k d : ℕ} (hdk : d < k) : #(twoEdgeSecond k d hdk) = k := by
   have hinj : Function.Injective
       (fun i : Fin k ↦ (⟨(k - d) + i.1, by omega⟩ : Fin (2 * k - d))) :=
     fun _ _ h ↦ Fin.ext (Nat.add_left_cancel (congrArg (@Fin.val (2 * k - d)) h))
   rw [twoEdgeSecond, Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
+
 /-- The connected two-edge `k`-uniform hypergraph on `2k - d` vertices whose two edges overlap in
 exactly `d` vertices (`1 ≤ d < k`), separating `d`-linearity from `1`-simplicity. -/
 def twoEdgeOverlapHypergraph (k d : ℕ) (hdk : d < k) : UniformHypergraph k (Fin (2 * k - d)) where
@@ -184,9 +204,11 @@ def twoEdgeOverlapHypergraph (k d : ℕ) (hdk : d < k) : UniformHypergraph k (Fi
     rcases Finset.mem_insert.mp he with rfl | he₂
     · exact card_twoEdgeFirst hdk
     · rw [Finset.mem_singleton.mp he₂]; exact card_twoEdgeSecond hdk
+
 lemma twoEdgeOverlapHypergraph_def (k d : ℕ) (hdk : d < k) :
     (twoEdgeOverlapHypergraph k d hdk).edges =
       {twoEdgeFirst k d hdk, twoEdgeSecond k d hdk} := by rfl
+
 /-- Full specification of `twoEdgeOverlapHypergraph`: `2` edges intersecting in `d` vertices,
 `d`-linear, not `(d - 1)`-linear (when `1 ≤ d`), and `1`-simple. -/
 theorem twoEdgeOverlapHypergraph_spec {k d : ℕ} (hd : 1 ≤ d) (hdk : d < k) :
@@ -410,6 +432,7 @@ variable {k : ℕ}
 /-- Converts a transversal `x : ∀ i : Fin k, X i` to a `k`-element finset in `Σ i : Fin k, X i`. -/
 def edgeToFinset {X : Fin k → Type*} (x : ∀ i : Fin k, X i) : Finset (Σ i : Fin k, X i) :=
   Finset.univ.map ⟨fun i : Fin k ↦ ⟨i, x i⟩, fun _ _ h ↦ (Sigma.mk.inj h).1⟩
+
 theorem edgeToFinset_injective {X : Fin k → Type*} :
     Function.Injective (edgeToFinset (X := X)) := by
   intro x₁ x₂ h; funext i
@@ -417,43 +440,56 @@ theorem edgeToFinset_injective {X : Fin k → Type*} :
     rw [← h]; exact Finset.mem_map.mpr ⟨i, Finset.mem_univ i, rfl⟩
   rcases Finset.mem_map.mp hmem with ⟨j, _, hj⟩
   rcases Sigma.mk.inj hj with ⟨rfl, hval⟩; exact (eq_of_heq hval).symm
+
 /-- Canonical embedding of `P : PartiteHypergraph k X` as a `TauCeti.UniformHypergraph`. -/
 def toUniformHypergraph {X : Fin k → Type*} (P : PartiteHypergraph k X) :
     TauCeti.UniformHypergraph k (Σ i : Fin k, X i) where
   edges := P.edges.map ⟨edgeToFinset, edgeToFinset_injective⟩
   edge_card e he := by rcases Finset.mem_map.mp he with ⟨x, _, rfl⟩; simp [edgeToFinset]
+
 lemma toUniformHypergraph_def {X : Fin k → Type*} (P : PartiteHypergraph k X) :
     P.toUniformHypergraph.edges = P.edges.map ⟨edgeToFinset, edgeToFinset_injective⟩ := by rfl
+
 @[simp] theorem card_edges_toUniformHypergraph {X : Fin k → Type*} (P : PartiteHypergraph k X) :
     #P.toUniformHypergraph.edges = #P.edges := Finset.card_map _
+
 /-- The single-edge `k`-partite `k`-uniform hypergraph with singleton parts `Unit`. -/
 def singleEdge (k : ℕ) : PartiteHypergraph k (fun _ ↦ Unit) := ⟨{fun _ ↦ ()}⟩
+
 lemma singleEdge_def (k : ℕ) : (singleEdge k).edges = {fun _ ↦ ()} := by rfl
+
 /-- Auxiliary part-doubling type constructor: `A` when `true` (`i ∈ I`), `A × Bool` when `false`. -/
 abbrev doubledPartAux.{u} (A : Type u) : Bool → Type u | true => A | false => A × Bool
+
 /-- Auxiliary tuple-doubling constructor matching `doubledPartAux`. -/
 @[expose] def doubledTupleAux.{u} {A : Type u} (x : A) (a : Bool) :
     (b : Bool) → doubledPartAux A b | true => x | false => (x, a)
+
 /-- Vertex parts of the `I`-doubling of `X`: `X i` for `i ∈ I` and `X i × Bool` for `i ∉ I`. -/
 abbrev doubledParts.{u} (X : Fin k → Type u) (I : Finset (Fin k)) (i : Fin k) : Type u :=
   doubledPartAux (X i) (decide (i ∈ I))
+
 /-- Transversal edge of `doubledParts X I` obtained from `x : ∀ i, X i` and copy index `a`. -/
 @[expose] def doubledTuple.{u} {X : Fin k → Type u} (I : Finset (Fin k)) (x : ∀ i : Fin k, X i)
     (a : Bool) (i : Fin k) : doubledParts X I i :=
   doubledTupleAux (x i) a (decide (i ∈ I))
+
 /-- The `I`-doubling $\mathrm{db}_I(P)$ of a `k`-partite `k`-uniform hypergraph `P`. -/
 noncomputable def doubling {X : Fin k → Type*} (I : Finset (Fin k)) (P : PartiteHypergraph k X) :
     PartiteHypergraph k (doubledParts X I) where
   edges := by
     classical exact (P.edges ×ˢ (Finset.univ : Finset Bool)).image fun p ↦ doubledTuple I p.1 p.2
+
 lemma doubling_def {X : Fin k → Type*} (I : Finset (Fin k)) (P : PartiteHypergraph k X) :
     (P.doubling I).edges = (by
       classical
       exact (P.edges ×ˢ (Finset.univ : Finset Bool)).image fun p ↦ doubledTuple I p.1 p.2) := by rfl
+
 /-- Vertex parts obtained by iteratively applying `doubledParts` along a list `L`. -/
 abbrev iteratedDoublingParts (k : ℕ) : List (Finset (Fin k)) → Fin k → Type
   | [] => fun _ ↦ Unit
   | I :: L => doubledParts (iteratedDoublingParts k L) I
+
 /-- `k`-partite `k`-uniform hypergraph obtained by iteratively applying `doubling` along `L`. -/
 noncomputable def iteratedDoubling (k : ℕ) :
     (L : List (Finset (Fin k))) → PartiteHypergraph k (iteratedDoublingParts k L)
@@ -471,6 +507,7 @@ section TowsnerGraph
 over `j : Fin k` of `{0, 1}`-labelings of `d`-subsets of `Fin k` avoiding `j`. -/
 abbrev towsnerVertex (k d : ℕ) : Type :=
   Σ j : Fin k, ({B : Finset (Fin k) // B.card = d ∧ j ∉ B.1} → Bool)
+
 /-- Vertex count $|\mathcal{J}_{k, d}| = k \cdot 2^{\binom{k - 1}{d}}$. -/
 theorem card_towsnerVertex (k d : ℕ) :
     Fintype.card (towsnerVertex k d) = k * 2 ^ ((k - 1).choose d) := by
@@ -490,21 +527,26 @@ theorem card_towsnerVertex (k d : ℕ) :
       Finset.card_powersetCard, Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ,
       Fintype.card_fin]
   simp_rw [hfiber]; rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+
 /-- The `σ`-indexed hyperedge of $\mathrm{M}^{(k)}_d$, choosing `(j, σ|_{...})` in part `j`. -/
 def towsnerEdge (k d : ℕ) (σ : {B : Finset (Fin k) // B.card = d} → Bool) :
     Finset (towsnerVertex k d) :=
   Finset.univ.map ⟨fun j : Fin k ↦ ⟨j, fun B ↦ σ ⟨B.1, B.2.1⟩⟩, fun _ _ h ↦ congrArg Sigma.fst h⟩
+
 lemma towsnerEdge_def (k d : ℕ) (σ : {B : Finset (Fin k) // B.card = d} → Bool) :
     towsnerEdge k d σ = Finset.univ.map
       ⟨fun j : Fin k ↦ ⟨j, fun B ↦ σ ⟨B.1, B.2.1⟩⟩, fun _ _ h ↦ congrArg Sigma.fst h⟩ := by rfl
+
 @[simp, grind =] theorem mem_towsnerEdge_iff {k d : ℕ}
     {σ : {B : Finset (Fin k) // B.card = d} → Bool} {v : towsnerVertex k d} :
     v ∈ towsnerEdge k d σ ↔ v.2 = fun B ↦ σ ⟨B.1, B.2.1⟩ := by
   rw [towsnerEdge_def, Finset.mem_map]
   refine ⟨?_, fun hv ↦ ⟨v.1, Finset.mem_univ v.1, Sigma.ext rfl (heq_of_eq hv.symm)⟩⟩
   · rintro ⟨j, _, rfl⟩; rfl
+
 @[simp] theorem card_towsnerEdge (k d : ℕ) (σ : {B : Finset (Fin k) // B.card = d} → Bool) :
     #(towsnerEdge k d σ) = k := by simp [towsnerEdge_def]
+
 /-- For `d < k`, distinct maps `σ` determine distinct hyperedges `towsnerEdge k d σ`. -/
 theorem towsnerEdge_injective {k d : ℕ} (hdk : d < k) :
     Function.Injective (towsnerEdge k d) := by
@@ -517,16 +559,20 @@ theorem towsnerEdge_injective {k d : ℕ} (hdk : d < k) :
   have hmem : (⟨j, fun B' ↦ σ₁ ⟨B'.1, B'.2.1⟩⟩ : towsnerVertex k d) ∈ towsnerEdge k d σ₂ := by
     rw [← h, mem_towsnerEdge_iff]
   exact congrFun (mem_towsnerEdge_iff.mp hmem) ⟨B.1, B.2, hj⟩
+
 /-- Towsner's complete `d`-linear `k`-uniform hypergraph $\mathrm{M}^{(k)}_d$. -/
 def towsnerGraph (k d : ℕ) : UniformHypergraph k (towsnerVertex k d) where
   edges := Finset.univ.image (towsnerEdge k d)
   edge_card e he := by rcases Finset.mem_image.mp he with ⟨σ, _, rfl⟩; exact card_towsnerEdge k d σ
+
 lemma towsnerGraph_def (k d : ℕ) :
     (towsnerGraph k d).edges = Finset.univ.image (towsnerEdge k d) := by rfl
+
 @[simp, grind =] theorem mem_edges_towsnerGraph_iff {k d : ℕ} {e : Finset (towsnerVertex k d)} :
     e ∈ (towsnerGraph k d).edges ↔
       ∃ σ : {B : Finset (Fin k) // B.card = d} → Bool, towsnerEdge k d σ = e := by
   simp [towsnerGraph_def]
+
 /-- For `d < k`, `towsnerGraph k d` has `2 ^ (k.choose d)` hyperedges. -/
 theorem card_edges_towsnerGraph {k d : ℕ} (hdk : d < k) :
     #(towsnerGraph k d).edges = 2 ^ (k.choose d) := by
@@ -539,6 +585,7 @@ theorem card_edges_towsnerGraph {k d : ℕ} (hdk : d < k) :
       Fintype.card_fin]
   rw [towsnerGraph_def, Finset.card_image_of_injective _ (towsnerEdge_injective hdk),
     Finset.card_univ, Fintype.card_fun, Fintype.card_bool, hcardB]
+
 /-- Towsner's hypergraph `towsnerGraph k d` is `d`-linear for all `k, d : ℕ`. -/
 theorem towsnerGraph_isLinearOfOrder (k d : ℕ) : (towsnerGraph k d).IsLinearOfOrder d := by
   rw [isLinearOfOrder_iff]; intro e₁ he₁ e₂ he₂ hne

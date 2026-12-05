@@ -91,18 +91,22 @@ private lemma limit_π_comp_colimit_ι_eq (F : J ⥤ C) [IsConnected J] [HasLimi
     (j₁ j₂ : J) : limit.π F j₁ ≫ colimit.ι F j₁ = limit.π F j₂ ≫ colimit.ι F j₂ :=
   constant_of_preserves_morphisms (fun j ↦ limit.π F j ≫ colimit.ι F j)
     (fun _ _ f ↦ by rw [← colimit.w F f, ← Category.assoc, limit.w]) j₁ j₂
+
 /-- Canonical limit-to-colimit morphism `limit F ⟶ colimit F` over a connected shape `J`. -/
 noncomputable def limitToColimit (F : J ⥤ C) [IsConnected J] [HasLimit F] [HasColimit F] :
     limit F ⟶ colimit F :=
   limit.π F (Classical.arbitrary J) ≫ colimit.ι F (Classical.arbitrary J)
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.Limits.limitToColimit`. -/
 lemma limitToColimit_def (F : J ⥤ C) [IsConnected J] [HasLimit F] [HasColimit F] :
     limitToColimit F =
       limit.π F (Classical.arbitrary J) ≫ colimit.ι F (Classical.arbitrary J) := by rfl
+
 /-- Evaluation of `limitToColimit F` through any object `j : J`. -/
 theorem limitToColimit_eq (F : J ⥤ C) [IsConnected J] [HasLimit F] [HasColimit F] (j : J) :
     limitToColimit F = limit.π F j ≫ colimit.ι F j :=
   limit_π_comp_colimit_ι_eq F (Classical.arbitrary J) j
+
 /-- Naturality of `limitToColimit` with respect to natural transformations `α : F ⟶ G`. -/
 @[reassoc] theorem limMap_comp_limitToColimit {F G : J ⥤ C} [IsConnected J]
     [HasLimit F] [HasColimit F] [HasLimit G] [HasColimit G] (α : F ⟶ G) :
@@ -110,6 +114,7 @@ theorem limitToColimit_eq (F : J ⥤ C) [IsConnected J] [HasLimit F] [HasColimit
   let j := Classical.arbitrary J
   rw [limitToColimit_eq G j, limitToColimit_eq F j, ← Category.assoc, limMap_π,
     Category.assoc, Category.assoc, ι_colimMap]
+
 /-- Transport of `limitToColimit` along a natural isomorphism `e : F ≅ G`. -/
 theorem limitToColimit_congr_iso {F G : J ⥤ C} [IsConnected J] [HasLimit F] [HasColimit F]
     [HasLimit G] [HasColimit G] (e : F ≅ G) :
@@ -118,6 +123,7 @@ theorem limitToColimit_congr_iso {F G : J ⥤ C} [IsConnected J] [HasLimit F] [H
     rw [ι_colimMap_assoc, ι_colimMap, ← Category.assoc, ← NatTrans.comp_app, e.hom_inv_id,
       NatTrans.id_app, Category.id_comp, Category.comp_id]
   rw [← Category.assoc, limMap_comp_limitToColimit e.hom, Category.assoc, hid, Category.comp_id]
+
 /-- Factorization of `limitToColimit ((Functor.const J).obj X)` through constant-cone isos. -/
 theorem limitToColimit_const (J : Type v₁) [Category.{u₁} J] [IsConnected J] (X : C) :
     limitToColimit ((Functor.const J).obj X) =
@@ -133,10 +139,12 @@ theorem limitToColimit_const (J : Type v₁) [Category.{u₁} J] [IsConnected J]
     colimit.cocone_ι, constCocone_pt, constCocone_ι] at hπ hι
   dsimp at hπ hι; rw [Category.comp_id] at hπ; rw [Category.id_comp] at hι
   rw [limitToColimit_eq _ j, hπ, hι]
+
 /-- For connected `J`, `limitToColimit ((Functor.const J).obj X)` is an isomorphism. -/
 theorem isIso_limitToColimit_const (J : Type v₁) [Category.{u₁} J] [IsConnected J] (X : C) :
     IsIso (limitToColimit ((Functor.const J).obj X)) := by
   rw [limitToColimit_const J X]; infer_instance
+
 /-- Whiskering functoriality along `G : K ⥤ J` between connected shapes. -/
 theorem limitToColimit_eq_pre {K : Type v₂} [Category.{u₂} K] [IsConnected K] [IsConnected J]
     (G : K ⥤ J) (F : J ⥤ C) [HasLimit F] [HasColimit F] [HasLimit (G ⋙ F)] [HasColimit (G ⋙ F)] :
@@ -144,30 +152,35 @@ theorem limitToColimit_eq_pre {K : Type v₂} [Category.{u₂} K] [IsConnected K
   let k := Classical.arbitrary K
   rw [limitToColimit_eq F (G.obj k), limitToColimit_eq (G ⋙ F) k, Category.assoc,
     colimit.ι_pre, ← Category.assoc, limit.pre_π]
+
 /-- The domain of an initial functor into a connected category is connected. -/
 theorem isConnected_of_initial {K : Type v₂} [Category.{u₂} K] [IsConnected J]
     (L : K ⥤ J) [Functor.Initial L] : IsConnected K :=
   (isConnected_iff_initial_of_unique
     (L ⋙ (Functor.const J).obj (Discrete.mk (PUnit.unit : PUnit.{1})))).mpr
     (Functor.initial_comp L _)
+
 /-- The domain of a final functor into a connected category is connected. -/
 theorem isConnected_of_final {K : Type v₂} [Category.{u₂} K] [IsConnected J]
     (U : K ⥤ J) [Functor.Final U] : IsConnected K :=
   (isConnected_iff_final_of_unique
     (U ⋙ (Functor.const J).obj (Discrete.mk (PUnit.unit : PUnit.{1})))).mpr
     (Functor.final_comp U _)
+
 /-- If `L : K ⥤ J'` and `L ⋙ H : K ⥤ J` are initial, then `limit.pre F H` is an iso. -/
 theorem isIso_limit_pre_of_initial_comp {K J' : Type*} [Category* K] [Category* J']
     (L : K ⥤ J') (H : J' ⥤ J) (F : J ⥤ C) [Functor.Initial L] [hLH : Functor.Initial (L ⋙ H)]
     [HasLimit F] [HasLimit (H ⋙ F)] : IsIso (limit.pre F H) := by
   have : IsIso (limit.pre F H ≫ limit.pre (H ⋙ F) L) := by rw [limit.pre_pre]; infer_instance
   exact IsIso.of_isIso_comp_right (limit.pre F H) (limit.pre (H ⋙ F) L)
+
 /-- If `U : K ⥤ J'` and `U ⋙ H : K ⥤ J` are final, then `colimit.pre F H` is an iso. -/
 theorem isIso_colimit_pre_of_final_comp {K J' : Type*} [Category* K] [Category* J']
     (U : K ⥤ J') (H : J' ⥤ J) (F : J ⥤ C) [Functor.Final U] [hUH : Functor.Final (U ⋙ H)]
     [HasColimit F] [HasColimit (H ⋙ F)] : IsIso (colimit.pre F H) := by
   have : IsIso (colimit.pre (H ⋙ F) U ≫ colimit.pre F H) := by rw [colimit.pre_pre]; infer_instance
   exact IsIso.of_isIso_comp_left (colimit.pre (H ⋙ F) U) (colimit.pre F H)
+
 /-- Factorization of `limitToColimit F` through `Functor.Initial.limitIso` and `Final.colimitIso`.
 -/
 theorem limitToColimit_eq_initial_final_hom {K₁ K₂ : Type*} [Category* K₁] [Category* K₂]
@@ -210,31 +223,40 @@ variable {P : Type v} [Preorder P]
 /-- Inclusion diagram functor `I ⥤ P` from a subposet `I : Set P` into `P`. -/
 @[expose] def subposetInclusion (I : Set P) : Preorder.Diagram I P :=
   { obj := fun x ↦ x.1, map := fun h ↦ homOfLE h.le }
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.subposetInclusion`. -/
 lemma subposetInclusion_def (I : Set P) :
     subposetInclusion I = { obj := fun x ↦ x.1, map := fun h ↦ homOfLE h.le } := by rfl
+
 /-- Object evaluation of `PaperLib.CategoryTheory.subposetInclusion`. -/
 @[simp, grind =] lemma subposetInclusion_obj (I : Set P) (x : I) :
     (subposetInclusion I).obj x = x.1 := by rfl
+
 /-- Morphism evaluation of `PaperLib.CategoryTheory.subposetInclusion`. -/
 @[simp] lemma subposetInclusion_map (I : Set P) {x y : I} (h : x ⟶ y) :
     (subposetInclusion I).map h = homOfLE h.le := by rfl
+
 /-- Inclusion diagram functor `J ⥤ I` between subposets `J ⊆ I` of `P`. -/
 @[expose] def subposetInclusionMono {J I : Set P} (hJI : J ⊆ I) : Preorder.Diagram J I :=
   { obj := fun x ↦ ⟨x.1, hJI x.2⟩, map := fun h ↦ homOfLE h.le }
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.subposetInclusionMono`. -/
 lemma subposetInclusionMono_def {J I : Set P} (hJI : J ⊆ I) :
     subposetInclusionMono hJI =
       { obj := fun x ↦ ⟨x.1, hJI x.2⟩, map := fun h ↦ homOfLE h.le } := by rfl
+
 /-- Object evaluation of `PaperLib.CategoryTheory.subposetInclusionMono`. -/
 @[simp, grind =] lemma subposetInclusionMono_obj {J I : Set P} (hJI : J ⊆ I) (x : J) :
     (subposetInclusionMono hJI).obj x = ⟨x.1, hJI x.2⟩ := by rfl
+
 /-- Morphism evaluation of `PaperLib.CategoryTheory.subposetInclusionMono`. -/
 @[simp] lemma subposetInclusionMono_map {J I : Set P} (hJI : J ⊆ I) {x y : J} (h : x ⟶ y) :
     (subposetInclusionMono hJI).map h = homOfLE h.le := by rfl
+
 /-- Composition coherence for `subposetInclusionMono` and `subposetInclusion`. -/
 @[simp] lemma subposetInclusionMono_comp_subposetInclusion {J I : Set P} (hJI : J ⊆ I) :
     subposetInclusionMono hJI ⋙ subposetInclusion I = subposetInclusion J := by rfl
+
 /-- Equivalence between categorical connectedness of `I` and `PaperLib.Set.IsPosetConnected I`. -/
 theorem isConnected_subtype_iff_isPosetConnected (I : Set P) :
     IsConnected I ↔ IsPosetConnected I := by
@@ -256,25 +278,31 @@ variable {R : Type u} [Ring R] (M : Preorder.Diagram P (ModuleCat.{w} R)) (I : S
 noncomputable def generalizedRank (hI : IsPosetConnected I) : Cardinal :=
   let _ : IsConnected I := hI.isConnected
   Module.rank R (LinearMap.range (limitToColimit (subposetInclusion I ⋙ M)).hom)
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.generalizedRank`. -/
 lemma generalizedRank_def (hI : IsPosetConnected I) : let _ : IsConnected I := hI.isConnected
     generalizedRank M I hI =
       Module.rank R (LinearMap.range (limitToColimit (subposetInclusion I ⋙ M)).hom) := by rfl
+
 /-- Characterization of `generalizedRank` given an ambient `[IsConnected I]` instance. -/
 theorem generalizedRank_eq_rank_limitToColimit [IsConnected I] :
     generalizedRank M I ((isConnected_subtype_iff_isPosetConnected I).mp ‹_›) =
       Module.rank R (LinearMap.range (limitToColimit (subposetInclusion I ⋙ M)).hom) := by rfl
+
 /-- Natural-number generalized rank invariant `Cardinal.toNat (generalizedRank M I hI)`. -/
 noncomputable def generalizedRankFin (hI : IsPosetConnected I) : ℕ :=
   Cardinal.toNat (generalizedRank M I hI)
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.generalizedRankFin`. -/
 lemma generalizedRankFin_def (hI : IsPosetConnected I) :
     generalizedRankFin M I hI = Cardinal.toNat (generalizedRank M I hI) := by rfl
+
 /-- Identification of `generalizedRankFin` with `Module.finrank` of the limit-to-colimit image. -/
 theorem generalizedRankFin_eq_finrank (hI : IsPosetConnected I) :
     let _ : IsConnected I := hI.isConnected
     generalizedRankFin M I hI =
       Module.finrank R (LinearMap.range (limitToColimit (subposetInclusion I ⋙ M)).hom) := by rfl
+
 /-- For any `p ∈ I`, `generalizedRank M I hI ≤ Module.rank R (M.obj p)`. -/
 theorem generalizedRank_le_rank_obj (hI : IsPosetConnected I) {p : P} (hp : p ∈ I) :
     generalizedRank M I hI ≤ Module.rank R (M.obj p) := by
@@ -293,10 +321,12 @@ variable {K : Type u} [DivisionRing K] (M : Preorder.Diagram P (ModuleCat.{w} K)
 theorem generalizedRank_lt_aleph0_of_finiteDimensional {p : P} (hp : p ∈ I)
     [FiniteDimensional K (M.obj p)] : generalizedRank M I hI < Cardinal.aleph0 :=
   (generalizedRank_le_rank_obj M I hI hp).trans_lt (Module.rank_lt_aleph0 K (M.obj p))
+
 /-- Bridge between `generalizedRankFin` and `generalizedRank` for finite-dimensional stalks. -/
 theorem natCast_generalizedRankFin_eq {p : P} (hp : p ∈ I) [FiniteDimensional K (M.obj p)] :
     (generalizedRankFin M I hI : Cardinal) = generalizedRank M I hI :=
   Cardinal.cast_toNat_of_lt_aleph0 (generalizedRank_lt_aleph0_of_finiteDimensional M I hI hp)
+
 /-- For finite-dim `M.obj p` (`p ∈ I`), `generalizedRankFin M I hI ≤ finrank K (M.obj p)`. -/
 theorem generalizedRankFin_le_finrank_obj {p : P} (hp : p ∈ I) [FiniteDimensional K (M.obj p)] :
     generalizedRankFin M I hI ≤ Module.finrank K (M.obj p) := by
@@ -314,6 +344,7 @@ private lemma rank_range_factor_le {R : Type u} [Ring R] {V₁ V₂ W₁ W₂ : 
     (α : V₁ →ₗ[R] W₁) (g : W₁ →ₗ[R] W₂) (β : W₂ →ₗ[R] V₂) :
     Module.rank R (LinearMap.range (β.comp (g.comp α))) ≤ Module.rank R (LinearMap.range g) :=
   (LinearMap.rank_comp_le_right (g.comp α) β).trans (LinearMap.rank_comp_le_left α g)
+
 private lemma rank_range_congr_iso_moduleCat {R : Type u} [Ring R]
     {A B C D : ModuleCat.{w} R} (e₁ : A ≅ B) (e₂ : C ≅ D)
     {f : A ⟶ C} {g : B ⟶ D} (h : f = e₁.hom ≫ g ≫ e₂.inv) :
@@ -326,6 +357,7 @@ private lemma rank_range_congr_iso_moduleCat {R : Type u} [Ring R]
     rw [hcomp, LinearMap.range_comp_of_range_eq_top (e₂.inv.hom.comp g.hom) htop,
       LinearMap.range_comp]
   rw [← hsub]; exact ((e₂.symm.toLinearEquiv.submoduleMap (LinearMap.range g.hom)).rank_eq).symm
+
 /-- Natural isomorphism invariance of `PaperLib.CategoryTheory.generalizedRank` over any
 ring `R`. -/
 theorem generalizedRank_congr_iso {R : Type u} [Ring R]
@@ -336,6 +368,7 @@ theorem generalizedRank_congr_iso {R : Type u} [Ring R]
   let ew := Functor.isoWhiskerLeft (subposetInclusion I) e
   exact rank_range_congr_iso_moduleCat (asIso (limMap ew.hom)) (asIso (colimMap ew.inv)).symm
     (by simpa using limitToColimit_congr_iso ew)
+
 /-- Monotonicity: `J ⊆ I` gives `generalizedRank M I hI ≤ generalizedRank M J hJ`. -/
 theorem generalizedRank_mono {R : Type u} [Ring R]
     (M : Preorder.Diagram P (ModuleCat.{w} R)) {J I : Set P} [Small.{w} I] [Small.{w} J]
@@ -350,6 +383,7 @@ theorem generalizedRank_mono {R : Type u} [Ring R]
     rw [limitToColimit_eq_pre (subposetInclusionMono hJI) (subposetInclusion I ⋙ M),
       ModuleCat.hom_comp, ModuleCat.hom_comp]; rfl
   rw [hcomp]; exact rank_range_factor_le _ _ _
+
 private noncomputable def biprodLimitToColimitRangeEquiv {K : Type u} [DivisionRing K]
     (M N : Preorder.Diagram P (ModuleCat.{w} K)) (I : Set P) [Small.{w} I] [IsConnected I] :
     LinearMap.range (limitToColimit (subposetInclusion I ⋙ (M ⊞ N))).hom ≃ₗ[K]
@@ -409,6 +443,7 @@ private noncomputable def biprodLimitToColimitRangeEquiv {K : Type u} [DivisionR
             congrArg₂ (· + ·) (congrArg (·.hom z.1.1) hi₁p₁) (congrArg (·.hom z.2.1) hi₂p₁)
         · simpa [ModuleCat.hom_comp, ModuleCat.hom_id, ModuleCat.hom_zero] using
             congrArg₂ (· + ·) (congrArg (·.hom z.1.1) hi₁p₂) (congrArg (·.hom z.2.1) hi₂p₂) }
+
 /-- Direct-sum (biproduct) additivity of `generalizedRank` over a division ring `K`. -/
 @[simp] theorem generalizedRank_biprod {K : Type u} [DivisionRing K]
     (M N : Preorder.Diagram P (ModuleCat.{w} K)) (I : Set P) [Small.{w} I]
@@ -417,6 +452,7 @@ private noncomputable def biprodLimitToColimitRangeEquiv {K : Type u} [DivisionR
   let _ : IsConnected I := hI.isConnected
   rw [generalizedRank_def, generalizedRank_def, generalizedRank_def,
     (biprodLimitToColimitRangeEquiv M N I).rank_eq, rank_prod']
+
 private noncomputable def intervalModuleSubposetIsoConst (K : Type u) [Ring K]
     {I J : Set P} [J.OrdConnected] (hIJ : I ⊆ J) :
     subposetInclusion I ⋙ intervalModule K J ≅ (Functor.const I).obj (ModuleCat.of K K) :=
@@ -427,6 +463,7 @@ private noncomputable def intervalModuleSubposetIsoConst (K : Type u) [Ring K]
       LinearEquiv.coe_toLinearMap]
     exact intervalModuleObjLinearEquiv_map_apply K (homOfLE f.le : x.1 ⟶ y.1)
       (hIJ x.2) (hIJ y.2) g
+
 /-- Interval-module evaluation: if `I ⊆ J`, `generalizedRank (intervalModule K J) I hI = 1`. -/
 theorem generalizedRank_intervalModule_eq_one_of_subset (K : Type u) [DivisionRing K]
     {I J : Set P} [Small.{u} I] [J.OrdConnected] (hI : IsPosetConnected I) (hIJ : I ⊆ J) :
@@ -445,6 +482,7 @@ theorem generalizedRank_intervalModule_eq_one_of_subset (K : Type u) [DivisionRi
   refine h1.trans ?_
   change Module.rank K (LinearMap.range (LinearMap.id (R := K) (M := K))) = 1
   rw [LinearMap.range_id, rank_top, Module.rank_self]
+
 /-- Interval-module evaluation: if `¬ I ⊆ J`, `generalizedRank (intervalModule K J) I hI = 0`. -/
 theorem generalizedRank_intervalModule_eq_zero_of_not_subset (K : Type u) [DivisionRing K]
     {I J : Set P} [Small.{u} I] [J.OrdConnected] (hI : IsPosetConnected I) (hnot : ¬ I ⊆ J) :
@@ -458,6 +496,7 @@ theorem generalizedRank_intervalModule_eq_zero_of_not_subset (K : Type u) [Divis
       hz.eq_of_tgt (limit.π (subposetInclusion I ⋙ intervalModule K J) ⟨p, hpI⟩) 0,
       zero_comp]
   rw [hzero, ModuleCat.hom_zero, LinearMap.range_zero, rank_subsingleton']
+
 /-- Piecewise formula for `generalizedRank (intervalModule K J) I hI`: `1` if `I ⊆ J`, else `0`. -/
 theorem generalizedRank_intervalModule (K : Type u) [DivisionRing K]
     (J : Set P) [J.OrdConnected] (I : Set P) [Small.{u} I] (hI : IsPosetConnected I) :
@@ -480,6 +519,7 @@ private lemma isIso_limit_π_of_least {C : Type*} [Category* C] {I : Set P}
       rw [Category.assoc, limit.lift_π, Category.id_comp]; exact limit.w F _, ?_⟩
   rw [limit.lift_π]; change F.map (homOfLE (hleast p hp)) = 𝟙 _
   rw [Subsingleton.elim (homOfLE (hleast p hp) : (⟨p, hp⟩ : I) ⟶ ⟨p, hp⟩) (𝟙 _), F.map_id]
+
 private lemma isIso_colimit_ι_of_greatest {C : Type*} [Category* C] {I : Set P}
     (F : Preorder.Diagram I C) [HasColimit F] {q : P} (hq : q ∈ I) (hgreat : ∀ x ∈ I, x ≤ q) :
     IsIso (colimit.ι F ⟨q, hq⟩) := by
@@ -490,6 +530,7 @@ private lemma isIso_colimit_ι_of_greatest {C : Type*} [Category* C] {I : Set P}
       rw [colimit.ι_desc_assoc, Category.comp_id]; exact colimit.w F _⟩
   rw [colimit.ι_desc]; change F.map (homOfLE (hgreat q hq)) = 𝟙 _
   rw [Subsingleton.elim (homOfLE (hgreat q hq) : (⟨q, hq⟩ : I) ⟶ ⟨q, hq⟩) (𝟙 _), F.map_id]
+
 /-- Agreement with `PaperLib.CategoryTheory.rankInvariant` when `I` has least `p` and
 greatest `q`. -/
 theorem generalizedRank_eq_rankInvariant_of_least_greatest {R : Type u} [Ring R]
@@ -506,6 +547,7 @@ theorem generalizedRank_eq_rankInvariant_of_least_greatest {R : Type u} [Ring R]
   simp only [asIso_hom, Iso.symm_inv]; rw [limitToColimit_eq _ ⟨q, hq⟩]
   exact (limit.w_assoc (subposetInclusion I ⋙ M)
     (homOfLE hpq : (⟨p, hp⟩ : I) ⟶ ⟨q, hq⟩) _).symm
+
 /-- Agreement with `PaperLib.CategoryTheory.rankInvariant` on every closed interval
 `Set.Icc p q`. -/
 theorem generalizedRank_Icc {R : Type u} [Ring R]
@@ -515,6 +557,7 @@ theorem generalizedRank_Icc {R : Type u} [Ring R]
   generalizedRank_eq_rankInvariant_of_least_greatest M (Set.Icc p q)
     (isPosetConnected_Icc hpq) (Set.left_mem_Icc.mpr hpq) (Set.right_mem_Icc.mpr hpq)
     (fun _ hx ↦ hx.1) (fun _ hx ↦ hx.2) hpq
+
 /-- On a singleton `{p}`, `generalizedRank M {p}` equals `Module.rank R (M.obj p)`. -/
 theorem generalizedRank_singleton {R : Type u} [Ring R]
     (M : Preorder.Diagram P (ModuleCat.{u} R)) (p : P) :
@@ -523,6 +566,7 @@ theorem generalizedRank_singleton {R : Type u} [Ring R]
     (isPosetConnected_singleton p) (Set.mem_singleton p) (Set.mem_singleton p)
     (fun _ hx ↦ by rw [Set.mem_singleton_iff.mp hx])
     (fun _ hx ↦ by rw [Set.mem_singleton_iff.mp hx]) (le_refl p)
+
 private lemma generalizedRank_eq_of_isIso_pre {R : Type u} [Ring R]
     (M : Preorder.Diagram P (ModuleCat.{w} R)) {J I : Set P} [Small.{w} I] [Small.{w} J]
     (hJI : J ⊆ I) (hJ : IsPosetConnected J) (hI : IsPosetConnected I)
@@ -540,6 +584,7 @@ private lemma generalizedRank_eq_of_isIso_pre {R : Type u} [Ring R]
       simp only [Functor.comp_map, subposetInclusionMono_map, subposetInclusion_map]; rfl)
   exact hrank.trans (rank_range_congr_iso_moduleCat (asIso (limMap e.hom))
     (asIso (colimMap e.inv)).symm (by simpa using limitToColimit_congr_iso e))
+
 /-- Initial/final fence reduction: if `L ⊆ J ⊆ I` and `U ⊆ J ⊆ I` with `L ↪ J`, `L ↪ I` initial
 and `U ↪ J`, `U ↪ I` final, then `generalizedRank M I hI = generalizedRank M J hJ`. -/
 theorem generalizedRank_eq_of_initial_of_final {R : Type u} [Ring R]
@@ -563,6 +608,7 @@ theorem generalizedRank_eq_of_initial_of_final {R : Type u} [Ring R]
       (subposetInclusion I ⋙ M) (hLH := hinit))
     (isIso_colimit_pre_of_final_comp (subposetInclusionMono hUJ) (subposetInclusionMono hJI)
       (subposetInclusion I ⋙ M) (hUH := hfin))
+
 /-- Single-subposet specialization: if `J ⊆ I` is initial and final, `generalizedRank` agrees. -/
 theorem generalizedRank_eq_of_initial_and_final {R : Type u} [Ring R]
     (M : Preorder.Diagram P (ModuleCat.{w} R)) {J I : Set P} [Small.{w} I] [Small.{w} J]
@@ -644,6 +690,7 @@ theorem Limits.limitToColimit_factor_of_interleaving_maps {C : Type*} [Category*
     rw [d.φ_ψ_assoc, ← F.map_comp_assoc, homOfLE_comp, ← F.map_comp_assoc, homOfLE_comp,
       ← Category.assoc (πJ _), hπJ_w hle]
   rw [← hlimI, ← hlimJ] at hfinal; exact hfinal
+
 /-- General erosion inequality for `generalizedRank` under monotone sandwiching maps. -/
 theorem generalizedRank_le_of_interleaving_maps {R : Type u} [Ring R]
     {M N : Preorder.Diagram P (ModuleCat.{w} R)} {v : P} {hv : 0 ≤ v} (d : Interleaving M N hv)
@@ -665,13 +712,16 @@ variable {G : Type v} [AddCommGroup G] [PartialOrder G]
 /-- Order-convex `v`-thickening `I^v = {x ∈ G | ∃ a ∈ I, ∃ b ∈ I, a - v ≤ x ∧ x ≤ b + v}`. -/
 def Preorder.intervalThickening (v : G) (I : Set G) : Set G :=
   {x : G | ∃ a ∈ I, ∃ b ∈ I, a - v ≤ x ∧ x ≤ b + v}
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.Preorder.intervalThickening`. -/
 lemma Preorder.intervalThickening_def (v : G) (I : Set G) :
     Preorder.intervalThickening v I =
       {x : G | ∃ a ∈ I, ∃ b ∈ I, a - v ≤ x ∧ x ≤ b + v} := by rfl
+
 /-- Membership characterization for `PaperLib.CategoryTheory.Preorder.intervalThickening`. -/
 @[grind =] lemma Preorder.mem_intervalThickening_iff (v : G) (I : Set G) (x : G) :
     x ∈ Preorder.intervalThickening v I ↔ ∃ a ∈ I, ∃ b ∈ I, a - v ≤ x ∧ x ≤ b + v := by rfl
+
 /-- `Preorder.intervalThickening v I` is order-convex (`Set.OrdConnected`). -/
 theorem Preorder.ordConnected_intervalThickening (v : G) (I : Set G) :
     (Preorder.intervalThickening v I).OrdConnected := ⟨fun _ hx _ hy _ hz ↦ by
@@ -679,6 +729,7 @@ theorem Preorder.ordConnected_intervalThickening (v : G) (I : Set G) :
   rcases (Preorder.mem_intervalThickening_iff v I _).mp hy with ⟨_, _, b, hb, _, hyb⟩
   exact (Preorder.mem_intervalThickening_iff v I _).mpr
     ⟨a, ha, b, hb, hax.trans hz.1, hz.2.trans hyb⟩⟩
+
 /-- For order-convex `I : Set G`, `Preorder.intervalThickening 0 I = I`. -/
 @[simp] theorem Preorder.intervalThickening_zero (I : Set G) [hI : I.OrdConnected] :
     Preorder.intervalThickening (0 : G) I = I := by
@@ -690,10 +741,12 @@ variable [IsOrderedAddMonoid G]
 theorem Preorder.subset_intervalThickening {v : G} (hv : 0 ≤ v) (I : Set G) :
     I ⊆ Preorder.intervalThickening v I :=
   fun q hq ↦ ⟨q, hq, q, hq, sub_le_self q hv, le_add_of_nonneg_right hv⟩
+
 /-- For `0 ≤ v` and `q ∈ I`, `q - v ∈ intervalThickening v I`. -/
 theorem Preorder.sub_mem_intervalThickening {v : G} (hv : 0 ≤ v) {I : Set G} {q : G}
     (hq : q ∈ I) : q - v ∈ Preorder.intervalThickening v I :=
   ⟨q, hq, q, hq, le_rfl, (sub_le_self q hv).trans (le_add_of_nonneg_right hv)⟩
+
 /-- For `0 ≤ v` and `q ∈ I`, `q + v ∈ intervalThickening v I`. -/
 theorem Preorder.add_mem_intervalThickening {v : G} (hv : 0 ≤ v) {I : Set G} {q : G}
     (hq : q ∈ I) : q + v ∈ Preorder.intervalThickening v I :=
@@ -750,6 +803,7 @@ theorem Preorder.intervalThickening_intervalThickening_subset (v₁ v₂ : G) (I
     (by rw [add_comm v₁ v₂, sub_add_eq_sub_sub] : a - (v₁ + v₂) = a - v₂ - v₁).trans_le
       ((sub_le_sub_right hay₁ v₁).trans hy₁x),
     (hxy₂.trans (add_le_add_left hy₂b v₁)).trans_eq (by rw [add_assoc, add_comm v₂ v₁])⟩
+
 /-- For `a ≤ b`, `Preorder.intervalThickening v (Set.Icc a b) = Set.Icc (a - v) (b + v)`. -/
 @[simp] theorem Preorder.intervalThickening_Icc {v a b : G} (hab : a ≤ b) :
     Preorder.intervalThickening v (Set.Icc a b) = Set.Icc (a - v) (b + v) := by
@@ -757,6 +811,7 @@ theorem Preorder.intervalThickening_intervalThickening_subset (v₁ v₂ : G) (I
   exact ⟨fun ⟨_, ha, _, hb, hax, hxb⟩ ↦
       ⟨(sub_le_sub_right ha.1 v).trans hax, hxb.trans (add_le_add_left hb.2 v)⟩,
     fun hx ↦ ⟨a, ⟨le_rfl, hab⟩, b, ⟨hab, le_rfl⟩, hx.1, hx.2⟩⟩
+
 /-- Ordered additive group erosion corollary: if `q - v, q + v ∈ J` for all `q ∈ I`, then
 `d : Interleaving M N hv` gives `generalizedRank M J hJ ≤ generalizedRank N I hI`. -/
 theorem generalizedRank_le_of_interleaving_sub_add {R : Type u} [Ring R]
@@ -771,6 +826,7 @@ theorem generalizedRank_le_of_interleaving_sub_add {R : Type u} [Ring R]
     { obj := fun q ↦ ⟨q.1 + v, hadd q.1 q.2⟩
       map := fun {q₁ q₂} h ↦ homOfLE (add_le_add_left (show (q₁ : G) ≤ q₂ from h.le) v) }
     (fun q ↦ (sub_add_cancel q.1 v).le) (fun _ ↦ le_rfl)
+
 /-- Thickening erosion corollary in an ordered additive commutative group. -/
 theorem generalizedRank_intervalThickening_le_of_interleaving {R : Type u} [Ring R]
     {M N : Preorder.Diagram G (ModuleCat.{w} R)} {v : G} {hv : 0 ≤ v} (d : Interleaving M N hv)
@@ -795,6 +851,7 @@ def IsErosion (ε : ℝ≥0) : Prop :=
     generalizedRank N (Preorder.intervalThickening (Preorder.diagShiftRay ι ε) I)
       (hI.intervalThickening (monotone_shift_nonneg (Preorder.monotone_diagShiftRay ι) ε)) ≤
         generalizedRank M I hI
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.IsErosion`. -/
 lemma isErosion_def (ε : ℝ≥0) :
     IsErosion M N ε = (∀ I : Set (ι → ℝ), I.OrdConnected → (hI : IsPosetConnected I) →
@@ -804,6 +861,7 @@ lemma isErosion_def (ε : ℝ≥0) :
       generalizedRank N (Preorder.intervalThickening (Preorder.diagShiftRay ι ε) I)
         (hI.intervalThickening (monotone_shift_nonneg (Preorder.monotone_diagShiftRay ι) ε)) ≤
           generalizedRank M I hI) := by rfl
+
 /-- Characterization of `PaperLib.CategoryTheory.IsErosion`. -/
 lemma isErosion_iff (ε : ℝ≥0) :
     IsErosion M N ε ↔ ∀ I : Set (ι → ℝ), I.OrdConnected → (hI : IsPosetConnected I) →
@@ -813,15 +871,19 @@ lemma isErosion_iff (ε : ℝ≥0) :
       generalizedRank N (Preorder.intervalThickening (Preorder.diagShiftRay ι ε) I)
         (hI.intervalThickening (monotone_shift_nonneg (Preorder.monotone_diagShiftRay ι) ε)) ≤
           generalizedRank M I hI := by rfl
+
 /-- Kim–Mémoli erosion distance `d_E(M, N)` in `ℝ≥0∞` on `(ι → ℝ) ⥤ ModuleCat.{w} K`. -/
 noncomputable def erosionDist : ℝ≥0∞ :=
   sInf ((fun ε : ℝ≥0 ↦ (ε : ℝ≥0∞)) '' {ε : ℝ≥0 | IsErosion M N ε})
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.erosionDist`. -/
 lemma erosionDist_def :
     erosionDist M N = sInf ((fun ε : ℝ≥0 ↦ (ε : ℝ≥0∞)) '' {ε : ℝ≥0 | IsErosion M N ε}) := by rfl
+
 /-- Upper bound criterion for `PaperLib.CategoryTheory.erosionDist`. -/
 theorem erosionDist_le_of_erosion {M N : Preorder.Diagram (ι → ℝ) (ModuleCat.{w} K)} {ε : ℝ≥0}
     (hε : IsErosion M N ε) : erosionDist M N ≤ (ε : ℝ≥0∞) := sInf_le ⟨ε, hε, rfl⟩
+
 /-- Naturally isomorphic persistence modules `M ≅ N` have erosion distance `0`. -/
 theorem erosionDist_eq_zero_of_iso {M N : Preorder.Diagram (ι → ℝ) (ModuleCat.{w} K)}
     (e : M ≅ N) : erosionDist M N = 0 := by
@@ -835,14 +897,17 @@ theorem erosionDist_eq_zero_of_iso {M N : Preorder.Diagram (ι → ℝ) (ModuleC
             generalizedRank F I hI := fun _ ↦ by
         congr 1; rw [map_zero]; exact Preorder.intervalThickening_zero I
       rw [heq M, heq N, generalizedRank_congr_iso e I hI]; exact ⟨le_rfl, le_rfl⟩
+
 /-- Self-distance under `PaperLib.CategoryTheory.erosionDist` is `0`. -/
 @[simp] theorem erosionDist_self : erosionDist M M = 0 := erosionDist_eq_zero_of_iso (Iso.refl M)
+
 /-- Symmetry of the Kim–Mémoli erosion distance: `erosionDist M N = erosionDist N M`. -/
 theorem erosionDist_comm : erosionDist M N = erosionDist N M := by
   rw [erosionDist_def, erosionDist_def]; congr 1; ext _
   simp only [Set.mem_image, Set.mem_ofPred_eq, isErosion_iff]
   exact ⟨fun ⟨ε, hε, he⟩ ↦ ⟨ε, fun I ho hI ↦ (hε I ho hI).symm, he⟩,
     fun ⟨ε, hε, he⟩ ↦ ⟨ε, fun I ho hI ↦ (hε I ho hI).symm, he⟩⟩
+
 private lemma ennreal_le_add_sInf_grk {c a : ℝ≥0∞} {S : Set ℝ≥0∞}
     (h : ∀ b ∈ S, c ≤ a + b) : c ≤ a + sInf S := by
   by_contra! hlt; generalize hs₀ : sInf S = s₀ at hlt
@@ -853,6 +918,7 @@ private lemma ennreal_le_add_sInf_grk {c a : ℝ≥0∞} {S : Set ℝ≥0∞}
     rw [hs₀, ENNReal.coe_lt_coe]; exact lt_add_of_pos_right s₀ hr0)
   exact not_le_of_gt hr <| (h b hbS).trans <|
     (add_le_add_right hb.le _).trans_eq (by rw [ENNReal.coe_add, ← add_assoc])
+
 /-- Triangle inequality for the Kim–Mémoli erosion distance in `ℝ≥0∞`. -/
 theorem erosionDist_triangle : erosionDist M L ≤ erosionDist M N + erosionDist N L := by
   rw [erosionDist_def M N, erosionDist_def N L, add_comm]
@@ -878,6 +944,7 @@ theorem erosionDist_triangle : erosionDist M L ≤ erosionDist M N + erosionDist
         (hI.intervalThickening hv₁₂)).trans
       ((hε₂ _ (Preorder.ordConnected_intervalThickening v₁ I)
         (hI.intervalThickening hv₁)).2.trans (hε₁ I hord hI).2)⟩
+
 /-- Kim–Mémoli stability theorem: on `ι → ℝ`, `erosionDist M N ≤ diagInterleavingDist M N`. -/
 theorem erosionDist_le_diagInterleavingDist : erosionDist M N ≤ diagInterleavingDist M N := by
   rw [diagInterleavingDist_def, interleavingDist_def, le_sInf_iff]; rintro _ ⟨ε, ⟨d⟩, rfl⟩
@@ -913,6 +980,7 @@ theorem generalizedRank_threeLineModule_threeLineInterval₁ (K : Type u) [Divis
     exact Subtype.ext (by rw [← hb, hb0, map_zero]; rfl)
   rw [limitToColimit_eq _ ⟨(2, 1), hp₂₁⟩, hπ, zero_comp, ModuleCat.hom_zero,
     LinearMap.range_zero, rank_subsingleton']
+
 /-- On `Fin 3 × Fin 3`, the interval biproduct has rank `1` on `threeLineInterval₁`. -/
 theorem generalizedRank_threeLineBiprod_threeLineInterval₁ (K : Type u) [DivisionRing K] :
     generalizedRank (intervalModule K threeLineInterval₁ ⊞ intervalModule K threeLineInterval₂)
@@ -923,6 +991,7 @@ theorem generalizedRank_threeLineBiprod_threeLineInterval₁ (K : Type u) [Divis
     add_zero]
   intro hsub; have h20 : ((2, 0) : Fin 3 × Fin 3) ∈ threeLineInterval₂ := hsub (by simp)
   exact (mem_threeLineInterval₂_iff.mp h20).2.1 rfl
+
 /-- Separation witness distinguishing `threeLineModule K` from the interval biproduct. -/
 theorem generalizedRank_threeLineModule_ne_biprod (K : Type u) [DivisionRing K] :
     generalizedRank (threeLineModule K) threeLineInterval₁ isPosetConnected_threeLineInterval₁ ≠
@@ -930,6 +999,7 @@ theorem generalizedRank_threeLineModule_ne_biprod (K : Type u) [DivisionRing K] 
         threeLineInterval₁ isPosetConnected_threeLineInterval₁ := by
   rw [generalizedRank_threeLineModule_threeLineInterval₁,
     generalizedRank_threeLineBiprod_threeLineInterval₁]; exact zero_ne_one
+
 private lemma not_isErosion_intervalModule_Ici_of_notMem (K : Type u) [DivisionRing K]
     (a : Fin 2 → ℝ) (J : Set (Fin 2 → ℝ)) [J.OrdConnected] (ε : ℝ≥0)
     (hnot : a + Preorder.diagShiftRay (Fin 2) ε ∉ J) :
@@ -943,6 +1013,7 @@ private lemma not_isErosion_intervalModule_Ici_of_notMem (K : Type u) [DivisionR
     generalizedRank_intervalModule_eq_zero_of_not_subset K (isPosetConnected_singleton p)
       (fun hps ↦ hnot (hps (Set.mem_singleton p)))] at hle
   exact not_lt_of_ge hle zero_lt_one
+
 /-- Exact finite separation witness on `Fin 2 → ℝ` for `erosionDist`. -/
 theorem erosionDist_intervalModule_Ici_add_diagShiftRay (K : Type u) [DivisionRing K]
     (a : Fin 2 → ℝ) (c : ℝ≥0) :
@@ -955,6 +1026,7 @@ theorem erosionDist_intervalModule_Ici_add_diagShiftRay (K : Type u) [DivisionRi
   refine not_isErosion_intervalModule_Ici_of_notMem K a _ ε (fun hp ↦ ?_) hε
   have h0 := hp 0; simp only [Pi.add_apply, Preorder.diagShiftRay_apply] at h0
   linarith [NNReal.coe_lt_coe.mpr hlt]
+
 /-- Infinite separation witness on `Fin 2 → ℝ` for `erosionDist`. -/
 theorem erosionDist_intervalModule_Ici_empty (K : Type u) [DivisionRing K] (a : Fin 2 → ℝ) :
     erosionDist (intervalModule K (Set.Ici a)) (intervalModule K (∅ : Set (Fin 2 → ℝ))) = ⊤ := by

@@ -205,18 +205,22 @@ private lemma exists_sigma_bielecki {q A : ℝ} (hq0 : 0 < q) (hA : 0 ≤ A) :
 
 private noncomputable def bieleckiSup {E : Type*} [NormedAddCommGroup E] (σ T : ℝ) (g : ℝ → E) :
     ℝ := sSup ((fun t ↦ Real.exp (-σ * t) * ‖g t‖) '' Icc 0 T)
+
 private lemma bieleckiSup_nonneg {E : Type*} [NormedAddCommGroup E] (σ T : ℝ) (g : ℝ → E) :
     0 ≤ bieleckiSup σ T g := Real.sSup_nonneg <| by
   rintro _ ⟨t, _, rfl⟩; exact mul_nonneg (Real.exp_pos (-σ * t)).le (norm_nonneg _)
+
 private lemma exp_neg_mul_norm_le_bieleckiSup {E : Type*} [NormedAddCommGroup E]
     {σ T : ℝ} {g : ℝ → E} (hg : ContinuousOn g (Icc 0 T)) {t : ℝ} (ht : t ∈ Icc 0 T) :
     Real.exp (-σ * t) * ‖g t‖ ≤ bieleckiSup σ T g :=
   le_csSup (isCompact_Icc.image_of_continuousOn
     ((Continuous.continuousOn (by fun_prop)).mul hg.norm)).bddAbove ⟨t, ht, rfl⟩
+
 private lemma bieleckiSup_le {E : Type*} [NormedAddCommGroup E] {σ T c : ℝ} (hT : 0 ≤ T)
     {g : ℝ → E} (hg : ∀ t ∈ Icc 0 T, Real.exp (-σ * t) * ‖g t‖ ≤ c) :
     bieleckiSup σ T g ≤ c := csSup_le ⟨Real.exp (-σ * 0) * ‖g 0‖, 0, ⟨le_rfl, hT⟩, rfl⟩
   (by rintro _ ⟨t, ht, rfl⟩; exact hg t ht)
+
 private lemma norm_le_exp_mul_of_bielecki {E : Type*} [NormedAddCommGroup E] {σ T c : ℝ}
     (hσ : 0 ≤ σ) {g : ℝ → E} {t : ℝ} (ht : t ∈ Icc 0 T)
     (hg : Real.exp (-σ * t) * ‖g t‖ ≤ c) : ‖g t‖ ≤ Real.exp (σ * T) * c :=
@@ -246,12 +250,16 @@ private lemma exists_continuous_tendsto_of_le_geometric {E : Type*} [NormedAddCo
 /-! ### 2. Coupled Picard Iteration Engine on a Closed Ball -/
 
 private def clampIcc (T t : ℝ) : ℝ := max 0 (min T t)
+
 private lemma clampIcc_mem {T : ℝ} (hT : 0 ≤ T) (t : ℝ) : clampIcc T t ∈ Icc 0 T :=
   ⟨le_max_left _ _, max_le hT (min_le_left _ _)⟩
+
 private lemma clampIcc_eq_self {T t : ℝ} (ht : t ∈ Icc 0 T) : clampIcc T t = t := by
   simp [clampIcc, min_eq_right ht.2, max_eq_right ht.1]
+
 private lemma clampIcc_zero {T : ℝ} (hT : 0 ≤ T) : clampIcc T 0 = 0 :=
   clampIcc_eq_self ⟨le_rfl, hT⟩
+
 private lemma continuous_clampIcc (T : ℝ) : Continuous (clampIcc T) :=
   continuous_const.max (continuous_const.min continuous_id)
 
@@ -272,19 +280,23 @@ private noncomputable def picardW {E : Type*} [NormedAddCommGroup E] [NormedSpac
 private lemma picardY_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (q : ℝ) (f : E → E) {T : ℝ} (hT : 0 ≤ T) (x₀ : E) (n : ℕ) : picardY q f T x₀ n 0 = x₀ := by
   cases n with | zero => rfl | succ n => simp [picardY, clampIcc_zero hT]
+
 private lemma picardY_clamp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (q : ℝ) (f : E → E) {T : ℝ} (hT : 0 ≤ T) (x₀ : E) (n : ℕ) (t : ℝ) :
     picardY q f T x₀ n (clampIcc T t) = picardY q f T x₀ n t := by
   cases n with | zero => rfl | succ n => simp [picardY, clampIcc_eq_self (clampIcc_mem hT t)]
+
 private lemma picardW_clamp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (q : ℝ) (f : E → E) (f' : E → E →L[ℝ] E) {T : ℝ} (hT : 0 ≤ T) (x₀ : E) (n : ℕ) (t : ℝ) :
     picardW q f f' T x₀ n (clampIcc T t) = picardW q f f' T x₀ n t := by
   cases n with | zero => rfl | succ n => simp [picardW, clampIcc_eq_self (clampIcc_mem hT t)]
+
 private lemma picardY_succ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (q : ℝ) (f : E → E) {T : ℝ} (x₀ : E) (n : ℕ) {t : ℝ} (ht : t ∈ Icc 0 T) :
     picardY q f T x₀ (n + 1) t =
       x₀ + riemannLiouvilleIntegral q 0 (fun s ↦ f (picardY q f T x₀ n s)) t := by
   simp [picardY, clampIcc_eq_self ht]
+
 private lemma picardW_succ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (q : ℝ) (f : E → E) (f' : E → E →L[ℝ] E) {T : ℝ} (x₀ : E) (n : ℕ) {t : ℝ} (ht : t ∈ Icc 0 T) :
     picardW q f f' T x₀ (n + 1) t = (Real.Gamma q)⁻¹ • f x₀ + (t ^ q / Real.Gamma q) •
@@ -296,15 +308,18 @@ private lemma continuousOn_one_sub_rpow_Ioo (a : ℝ) :
     ContinuousOn (fun θ : ℝ ↦ (1 - θ) ^ a) (Ioo 0 1) :=
   ((continuousOn_const (s := Ioo 0 1)).sub continuousOn_id).rpow_const fun _ h ↦
     Or.inl (sub_ne_zero.mpr h.2.ne')
+
 private lemma continuousOn_one_sub_rpow_mul_rpow_Ioo (a b : ℝ) :
     ContinuousOn (fun θ : ℝ ↦ (1 - θ) ^ a * θ ^ b) (Ioo 0 1) :=
   (continuousOn_one_sub_rpow_Ioo a).mul
     ((continuousOn_id (s := Ioo 0 1)).rpow_const fun _ h ↦ Or.inl h.1.ne')
+
 private lemma integrableOn_beta_Ioo {a b : ℝ} (ha : -1 < a) (hb : -1 < b) :
     IntegrableOn (fun θ : ℝ ↦ (1 - θ) ^ a * θ ^ b) (Ioo 0 1) := by
   have h := (TauCeti.integrableOn_rpow_mul_one_sub_rpow_iff (a := b + 1) (b := a + 1)).mpr
     ⟨by linarith, by linarith⟩
   simpa only [add_sub_cancel_right] using h.congr_fun (fun θ _ ↦ mul_comm _ _) measurableSet_Ioo
+
 private lemma integrableOn_beta_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {a b M : ℝ} (ha : -1 < a) (hb : -1 < b) {g : ℝ → E}
     (hg_cont : ContinuousOn g (Ioo 0 1)) (hg_bd : ∀ θ ∈ Ioo 0 1, ‖g θ‖ ≤ M) :
@@ -316,6 +331,7 @@ private lemma integrableOn_beta_smul {E : Type*} [NormedAddCommGroup E] [NormedS
   have hkn := mul_nonneg (Real.rpow_nonneg (sub_pos.mpr hθ.2).le a) (Real.rpow_nonneg hθ.1.le b)
   rw [norm_smul, Real.norm_of_nonneg hkn]
   exact (mul_le_mul_of_nonneg_left ((hg_bd θ hθ).trans (le_max_left _ _)) hkn).trans_eq (by ring)
+
 private lemma continuous_beta_integral_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {a b M : ℝ} (ha : -1 < a) (hb : -1 < b) {g : ℝ → E} (hg_cont : Continuous g)
     {u : ℝ → ℝ} (hu : Continuous u) (hg_bd : ∀ θ ∈ Ioo (0 : ℝ) 1, ∀ t, ‖g (θ * u t)‖ ≤ M) :
@@ -333,6 +349,7 @@ private lemma continuous_beta_integral_comp {E : Type*} [NormedAddCommGroup E] [
   have hkn := mul_nonneg (Real.rpow_nonneg (sub_pos.mpr hθ.2).le a) (Real.rpow_nonneg hθ.1.le b)
   rw [norm_smul, Real.norm_of_nonneg hkn]
   exact (mul_le_mul_of_nonneg_left ((hg_bd θ hθ t).trans (le_max_left _ _)) hkn).trans_eq (by ring)
+
 private lemma integrableOn_rpow_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {q t M : ℝ} (hq : 0 < q) (ht : 0 ≤ t) {g : ℝ → E}
     (hg_cont : ContinuousOn g (Ioo 0 t)) (hg_bd : ∀ s ∈ Ioo 0 t, ‖g s‖ ≤ M) :
@@ -346,6 +363,7 @@ private lemma integrableOn_rpow_smul {E : Type*} [NormedAddCommGroup E] [NormedS
   rw [norm_smul, Real.norm_of_nonneg (Real.rpow_nonneg hs.1.le _)]
   exact (mul_le_mul_of_nonneg_left ((hg_bd s hs).trans (le_max_left _ _))
     (Real.rpow_nonneg hs.1.le _)).trans_eq (by ring)
+
 private lemma mul_rpow_sub_one {q x : ℝ} (hx : 0 < x) : x * x ^ (q - 1) = x ^ q := by
   nth_rw 1 [← Real.rpow_one x]; rw [← Real.rpow_add hx]; ring_nf
 

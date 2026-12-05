@@ -138,6 +138,7 @@ variable {R : Type*} [AddCommGroup R] {p q : ℕ}
 /-- The balance excess `(∑ j, b j) - (∑ i, a i)` of upper parameters `a` and lower parameters
 `b`. -/
 def balanceExcess (a : Fin p → R) (b : Fin q → R) : R := (∑ j, b j) - ∑ i, a i
+
 /-- Definitional expansion of `Hypergeometric.balanceExcess`. -/
 theorem balanceExcess_def (a : Fin p → R) (b : Fin q → R) :
     balanceExcess a b = (∑ j, b j) - ∑ i, a i := rfl
@@ -155,6 +156,7 @@ theorem balanceExcess_comp_perm_lower (a : Fin p → R) (b : Fin q → R) (τ : 
 /-- Parameter vectors `(a, b)` are `s`-balanced (or `s`-Saalschützian) when
 `balanceExcess a b = s`, i.e., `(∑ j, b j) - (∑ i, a i) = s`. -/
 def IsKBalanced (s : R) (a : Fin p → R) (b : Fin q → R) : Prop := balanceExcess a b = s
+
 @[simp, grind =] theorem isKBalanced_iff (s : R) (a : Fin p → R) (b : Fin q → R) :
     IsKBalanced s a b ↔ balanceExcess a b = s := Iff.rfl
 
@@ -170,6 +172,7 @@ theorem isKBalanced_comp_perm_lower_iff (s : R) (a : Fin p → R) (b : Fin q →
 
 /-- Parameter vectors `(a, b)` are balanced (Saalschützian) when `balanceExcess a b = 1`. -/
 def IsBalanced [One R] (a : Fin p → R) (b : Fin q → R) : Prop := IsKBalanced 1 a b
+
 @[simp, grind =] theorem isBalanced_iff [One R] (a : Fin p → R) (b : Fin q → R) :
     IsBalanced a b ↔ balanceExcess a b = 1 := Iff.rfl
 

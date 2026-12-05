@@ -62,21 +62,30 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] (B : LinearMap.BilinForm �
 
 /-- A vector `v` is *spacelike* with respect to a bilinear form `B` if `0 < B v v`. -/
 def IsSpacelikeVec (v : V) : Prop := 0 < B v v
+
 /-- A vector `v` is *timelike* with respect to a bilinear form `B` if `B v v < 0`. -/
 def IsTimelikeVec (v : V) : Prop := B v v < 0
+
 /-- A vector `v` is *null* (or lightlike) with respect to a bilinear form `B` if `B v v = 0`. -/
 def IsNullVec (v : V) : Prop := B v v = 0
+
 /-- A vector `v` is *non-null* with respect to a bilinear form `B` if `B v v ≠ 0`. -/
 def IsNonNullVec (v : V) : Prop := B v v ≠ 0
 
 theorem isSpacelikeVec_def (v : V) : IsSpacelikeVec B v ↔ 0 < B v v := Iff.rfl
+
 theorem isTimelikeVec_def (v : V) : IsTimelikeVec B v ↔ B v v < 0 := Iff.rfl
+
 theorem isNullVec_def (v : V) : IsNullVec B v ↔ B v v = 0 := Iff.rfl
+
 theorem isNonNullVec_def (v : V) : IsNonNullVec B v ↔ B v v ≠ 0 := Iff.rfl
 
 @[simp, grind =] theorem isSpacelikeVec_iff (v : V) : IsSpacelikeVec B v ↔ 0 < B v v := Iff.rfl
+
 @[simp, grind =] theorem isTimelikeVec_iff (v : V) : IsTimelikeVec B v ↔ B v v < 0 := Iff.rfl
+
 @[simp, grind =] theorem isNullVec_iff (v : V) : IsNullVec B v ↔ B v v = 0 := Iff.rfl
+
 @[simp, grind =] theorem isNonNullVec_iff (v : V) : IsNonNullVec B v ↔ B v v ≠ 0 := Iff.rfl
 
 /-- **Causal trichotomy** for a bilinear form: every vector is spacelike, timelike, or null. -/
@@ -100,22 +109,32 @@ variable {B}
 
 theorem IsSpacelikeVec.not_isTimelikeVec (hv : IsSpacelikeVec B v) : ¬ IsTimelikeVec B v :=
   hv.asymm
+
 theorem IsSpacelikeVec.not_isNullVec (hv : IsSpacelikeVec B v) : ¬ IsNullVec B v := hv.ne'
+
 theorem IsTimelikeVec.not_isSpacelikeVec (hv : IsTimelikeVec B v) : ¬ IsSpacelikeVec B v :=
   hv.asymm
+
 theorem IsTimelikeVec.not_isNullVec (hv : IsTimelikeVec B v) : ¬ IsNullVec B v := hv.ne
+
 theorem IsNullVec.not_isSpacelikeVec (hv : IsNullVec B v) : ¬ IsSpacelikeVec B v :=
   fun h ↦ h.not_isNullVec hv
+
 theorem IsNullVec.not_isTimelikeVec (hv : IsNullVec B v) : ¬ IsTimelikeVec B v :=
   fun h ↦ h.not_isNullVec hv
+
 theorem IsSpacelikeVec.isNonNullVec (hv : IsSpacelikeVec B v) : IsNonNullVec B v := hv.not_isNullVec
+
 theorem IsTimelikeVec.isNonNullVec (hv : IsTimelikeVec B v) : IsNonNullVec B v := hv.not_isNullVec
 
 variable (B)
 
 theorem isSpacelikeVec_neg (v : V) : IsSpacelikeVec B (-v) ↔ IsSpacelikeVec B v := by simp
+
 theorem isTimelikeVec_neg (v : V) : IsTimelikeVec B (-v) ↔ IsTimelikeVec B v := by simp
+
 theorem isNullVec_neg (v : V) : IsNullVec B (-v) ↔ IsNullVec B v := by simp
+
 theorem isNonNullVec_neg (v : V) : IsNonNullVec B (-v) ↔ IsNonNullVec B v := by simp
 
 theorem isSpacelikeVec_smul {c : ℝ} (hc : c ≠ 0) (v : V) :
@@ -148,29 +167,38 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A tangent vector `v` at `x` is *spacelike* with respect to `g` if `0 < g x v v`. -/
 def IsSpacelikeAt (x : M) (v : TangentSpace I x) : Prop := IsSpacelikeVec (g x).toBilinForm v
+
 /-- A tangent vector `v` at `x` is *timelike* with respect to `g` if `g x v v < 0`. -/
 def IsTimelikeAt (x : M) (v : TangentSpace I x) : Prop := IsTimelikeVec (g x).toBilinForm v
+
 /-- A tangent vector `v` at `x` is *null* with respect to `g` if `g x v v = 0`. -/
 def IsNullAt (x : M) (v : TangentSpace I x) : Prop := IsNullVec (g x).toBilinForm v
+
 /-- A tangent vector `v` at `x` is *non-null* with respect to `g` if `g x v v ≠ 0`. -/
 def IsNonNullAt (x : M) (v : TangentSpace I x) : Prop := IsNonNullVec (g x).toBilinForm v
 
 theorem isSpacelikeAt_def (x : M) (v : TangentSpace I x) : g.IsSpacelikeAt x v ↔ 0 < g x v v :=
   Iff.rfl
+
 theorem isTimelikeAt_def (x : M) (v : TangentSpace I x) : g.IsTimelikeAt x v ↔ g x v v < 0 :=
   Iff.rfl
+
 theorem isNullAt_def (x : M) (v : TangentSpace I x) : g.IsNullAt x v ↔ g x v v = 0 := Iff.rfl
+
 theorem isNonNullAt_def (x : M) (v : TangentSpace I x) : g.IsNonNullAt x v ↔ g x v v ≠ 0 :=
   Iff.rfl
 
 @[simp, grind =]
 theorem isSpacelikeAt_iff (x : M) (v : TangentSpace I x) : g.IsSpacelikeAt x v ↔ 0 < g x v v :=
   Iff.rfl
+
 @[simp, grind =]
 theorem isTimelikeAt_iff (x : M) (v : TangentSpace I x) : g.IsTimelikeAt x v ↔ g x v v < 0 :=
   Iff.rfl
+
 @[simp, grind =]
 theorem isNullAt_iff (x : M) (v : TangentSpace I x) : g.IsNullAt x v ↔ g x v v = 0 := Iff.rfl
+
 @[simp, grind =]
 theorem isNonNullAt_iff (x : M) (v : TangentSpace I x) : g.IsNonNullAt x v ↔ g x v v ≠ 0 :=
   Iff.rfl
@@ -189,18 +217,25 @@ variable {g} {x : M} {v : TangentSpace I x}
 
 theorem IsSpacelikeAt.not_isTimelikeAt (hv : g.IsSpacelikeAt x v) : ¬ g.IsTimelikeAt x v :=
   IsSpacelikeVec.not_isTimelikeVec hv
+
 theorem IsSpacelikeAt.not_isNullAt (hv : g.IsSpacelikeAt x v) : ¬ g.IsNullAt x v :=
   IsSpacelikeVec.not_isNullVec hv
+
 theorem IsTimelikeAt.not_isSpacelikeAt (hv : g.IsTimelikeAt x v) : ¬ g.IsSpacelikeAt x v :=
   IsTimelikeVec.not_isSpacelikeVec hv
+
 theorem IsTimelikeAt.not_isNullAt (hv : g.IsTimelikeAt x v) : ¬ g.IsNullAt x v :=
   IsTimelikeVec.not_isNullVec hv
+
 theorem IsNullAt.not_isSpacelikeAt (hv : g.IsNullAt x v) : ¬ g.IsSpacelikeAt x v :=
   IsNullVec.not_isSpacelikeVec hv
+
 theorem IsNullAt.not_isTimelikeAt (hv : g.IsNullAt x v) : ¬ g.IsTimelikeAt x v :=
   IsNullVec.not_isTimelikeVec hv
+
 theorem IsSpacelikeAt.isNonNullAt (hv : g.IsSpacelikeAt x v) : g.IsNonNullAt x v :=
   IsSpacelikeVec.isNonNullVec hv
+
 theorem IsTimelikeAt.isNonNullAt (hv : g.IsTimelikeAt x v) : g.IsNonNullAt x v :=
   IsTimelikeVec.isNonNullVec hv
 
@@ -281,10 +316,13 @@ theorem isUnitSpeedCurve_iff (γ : ℝ → M) (ε : ℝ) :
 variable {g} {γ : ℝ → M} {s : Set ℝ} {c ε : ℝ}
 
 theorem IsUnitSpeedCurveWithin.sq_eq_one (h : IsUnitSpeedCurveWithin g γ s ε) : ε ^ 2 = 1 := h.1
+
 theorem IsUnitSpeedCurveWithin.eq_one_or_eq_neg_one (h : IsUnitSpeedCurveWithin g γ s ε) :
     ε = 1 ∨ ε = -1 := sq_eq_one_iff.mp h.1
+
 theorem IsUnitSpeedCurveWithin.isConstantSpeedCurveWithin (h : IsUnitSpeedCurveWithin g γ s ε) :
     IsConstantSpeedCurveWithin g γ s ε := h.2
+
 theorem IsUnitSpeedCurve.isConstantSpeedCurve (h : IsUnitSpeedCurve g γ ε) :
     IsConstantSpeedCurve g γ ε := h.2
 

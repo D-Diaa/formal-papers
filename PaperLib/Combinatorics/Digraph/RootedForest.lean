@@ -71,11 +71,14 @@ variable {V : Type*} [Fintype V]
 decidability diamonds. -/
 noncomputable def activeVertices (D : Digraph V) : Finset V :=
   @Finset.filter V (fun v ↦ ∃ u, D.Adj v u ∨ D.Adj u v) (Classical.decPred _) Finset.univ
+
 lemma activeVertices_def (D : Digraph V) :
     D.activeVertices =
       @Finset.filter V (fun v ↦ ∃ u, D.Adj v u ∨ D.Adj u v) (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] theorem mem_activeVertices_iff {D : Digraph V} {v : V} :
     v ∈ D.activeVertices ↔ ∃ u, D.Adj v u ∨ D.Adj u v := by simp [activeVertices_def]
+
 theorem mem_activeVertices_iff_isActive {D : Digraph V} {v : V} :
     v ∈ D.activeVertices ↔ D.IsActive v := by simp [mem_activeVertices_iff, isActive_iff]
 
@@ -85,6 +88,7 @@ theorem mem_activeVertices_iff_not_isSource_or_not_isSink {D : Digraph V} {v : V
   rw [mem_activeVertices_iff, isSource_iff, isSink_iff]; push Not
   exact ⟨fun ⟨u, h⟩ ↦ h.elim (fun h' ↦ .inr ⟨u, h'⟩) (fun h' ↦ .inl ⟨u, h'⟩),
     fun h ↦ h.elim (fun ⟨u, h'⟩ ↦ ⟨u, .inr h'⟩) (fun ⟨u, h'⟩ ↦ ⟨u, .inl h'⟩)⟩
+
 @[simp] theorem activeVertices_bot : (⊥ : Digraph V).activeVertices = ∅ := by ext v; simp
 
 /-- `Digraph.activeVertices` is monotone with respect to spanning subdigraph inclusion. -/
@@ -95,10 +99,13 @@ theorem mem_activeVertices_iff_not_isSource_or_not_isSink {D : Digraph V} {v : V
 /-- The number of active vertices is at most `Fintype.card V`. -/
 theorem card_activeVertices_le (D : Digraph V) : D.activeVertices.card ≤ Fintype.card V :=
   D.activeVertices.card_le_univ
+
 @[simp] theorem activeVertices_reverse (D : Digraph V) :
     D.reverse.activeVertices = D.activeVertices := by ext v; simp [or_comm]
+
 theorem mem_activeVertices_of_adj_left {D : Digraph V} {u v : V} (h : D.Adj u v) :
     u ∈ D.activeVertices := mem_activeVertices_iff.mpr ⟨v, .inl h⟩
+
 theorem mem_activeVertices_of_adj_right {D : Digraph V} {u v : V} (h : D.Adj u v) :
     v ∈ D.activeVertices := mem_activeVertices_iff.mpr ⟨u, .inr h⟩
 
@@ -143,16 +150,21 @@ private lemma arrowWalkToSimpleWalk_length {D : Digraph V} (hloop : D.IsLoopless
 /-- A digraph `D` is an oriented forest if it is oriented (asymmetric) and its inclusive
 underlying simple graph is acyclic. -/
 def IsOrientedForest (D : Digraph V) : Prop := D.IsOriented ∧ D.toSimpleGraphInclusive.IsAcyclic
+
 lemma isOrientedForest_def (D : Digraph V) :
     D.IsOrientedForest = (D.IsOriented ∧ D.toSimpleGraphInclusive.IsAcyclic) := rfl
+
 @[grind =] theorem isOrientedForest_iff {D : Digraph V} :
     D.IsOrientedForest ↔ D.IsOriented ∧ D.toSimpleGraphInclusive.IsAcyclic := .rfl
 
 theorem IsOrientedForest.isOriented {D : Digraph V} (h : D.IsOrientedForest) : D.IsOriented := h.1
+
 theorem IsOrientedForest.isLoopless {D : Digraph V} (h : D.IsOrientedForest) : D.IsLoopless :=
   h.1.isLoopless
+
 theorem IsOrientedForest.isAcyclic_toSimpleGraphInclusive {D : Digraph V}
     (h : D.IsOrientedForest) : D.toSimpleGraphInclusive.IsAcyclic := h.2
+
 @[simp] theorem isOrientedForest_bot : (⊥ : Digraph V).IsOrientedForest := by
   refine ⟨isOriented_bot, ?_⟩
   have hbot : (⊥ : Digraph V).toSimpleGraphInclusive = ⊥ := by
@@ -164,6 +176,7 @@ theorem IsOrientedForest.anti {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) (h :
     D₁.IsOrientedForest := by
   refine ⟨h.1.anti hle, h.2.anti fun u v huv ↦ ?_⟩
   exact ⟨huv.1, huv.2.imp (@hle _ _) (@hle _ _)⟩
+
 @[simp] theorem isOrientedForest_reverse_iff {D : Digraph V} :
     D.reverse.IsOrientedForest ↔ D.IsOrientedForest := by simp [isOrientedForest_iff]
 
@@ -204,8 +217,10 @@ theorem IsOrientedForest.isAcyclic {D : Digraph V} (h : D.IsOrientedForest) : D.
 /-- A digraph `D` is an oriented tree if it is oriented (asymmetric) and its inclusive underlying
 simple graph is a tree. -/
 def IsOrientedTree (D : Digraph V) : Prop := D.IsOriented ∧ D.toSimpleGraphInclusive.IsTree
+
 lemma isOrientedTree_def (D : Digraph V) :
     D.IsOrientedTree = (D.IsOriented ∧ D.toSimpleGraphInclusive.IsTree) := rfl
+
 @[grind =] theorem isOrientedTree_iff {D : Digraph V} :
     D.IsOrientedTree ↔ D.IsOriented ∧ D.toSimpleGraphInclusive.IsTree := .rfl
 
@@ -231,13 +246,16 @@ theorem IsOrientedTree.arcCount_add_one_eq_card [Fintype V] {D : Digraph V}
 every vertex has at most one in-neighbor. -/
 def IsRootedForest (D : Digraph V) : Prop :=
   D.IsOrientedForest ∧ ∀ v : V, (D.inNeighborSet v).Subsingleton
+
 lemma isRootedForest_def (D : Digraph V) :
     D.IsRootedForest = (D.IsOrientedForest ∧ ∀ v : V, (D.inNeighborSet v).Subsingleton) := rfl
+
 @[grind =] theorem isRootedForest_iff {D : Digraph V} :
     D.IsRootedForest ↔ D.IsOrientedForest ∧ ∀ v : V, (D.inNeighborSet v).Subsingleton := .rfl
 
 theorem IsRootedForest.isOrientedForest {D : Digraph V} (h : D.IsRootedForest) :
     D.IsOrientedForest := h.1
+
 theorem IsRootedForest.isOriented {D : Digraph V} (h : D.IsRootedForest) : D.IsOriented := h.1.1
 
 /-- Every rooted forest is directed-acyclic. -/
@@ -247,6 +265,7 @@ theorem IsRootedForest.isAcyclic {D : Digraph V} (h : D.IsRootedForest) : D.IsAc
 /-- Two incoming arcs to the same vertex in a rooted forest must have the same tail. -/
 theorem IsRootedForest.eq_of_adj_right {D : Digraph V} (h : D.IsRootedForest) {u₁ u₂ v : V}
     (h₁ : D.Adj u₁ v) (h₂ : D.Adj u₂ v) : u₁ = u₂ := h.2 v h₁ h₂
+
 @[simp] theorem isRootedForest_bot : (⊥ : Digraph V).IsRootedForest :=
   ⟨isOrientedForest_bot, fun _ _ h ↦ h.elim⟩
 
@@ -286,6 +305,7 @@ theorem IsRootedForest.arcCount_eq_card_nonSources [Fintype V] {D : Digraph V}
   by_cases hv : D.IsSource v
   · rw [ite_eq_right (not_not.mpr hv), isSource_iff_inDegree_eq_zero.mp hv]
   · rw [ite_eq_left hv, h.inDegree_eq_one_of_not_isSource hv]
+
 theorem mem_activeVertices_of_not_isSource [Fintype V] {D : Digraph V} {v : V}
     (hv : ¬ D.IsSource v) : v ∈ D.activeVertices :=
   mem_activeVertices_iff_not_isSource_or_not_isSink.mpr (.inl hv)
@@ -312,15 +332,19 @@ theorem IsRootedForest.arcCount_add_card_active_sources [Fintype V] {D : Digraph
 has at most one in-neighbor. -/
 def IsRootedTree (D : Digraph V) : Prop :=
   D.IsOrientedTree ∧ ∀ v : V, (D.inNeighborSet v).Subsingleton
+
 lemma isRootedTree_def (D : Digraph V) :
     D.IsRootedTree = (D.IsOrientedTree ∧ ∀ v : V, (D.inNeighborSet v).Subsingleton) := rfl
+
 @[grind =] theorem isRootedTree_iff {D : Digraph V} :
     D.IsRootedTree ↔ D.IsOrientedTree ∧ ∀ v : V, (D.inNeighborSet v).Subsingleton := .rfl
 
 /-- Every rooted tree is a rooted forest. -/
 theorem IsRootedTree.isRootedForest {D : Digraph V} (h : D.IsRootedTree) : D.IsRootedForest :=
   ⟨h.1.isOrientedForest, h.2⟩
+
 theorem IsRootedTree.isOrientedTree {D : Digraph V} (h : D.IsRootedTree) : D.IsOrientedTree := h.1
+
 theorem IsRootedTree.isAcyclic {D : Digraph V} (h : D.IsRootedTree) : D.IsAcyclic :=
   h.isRootedForest.isAcyclic
 
@@ -370,36 +394,51 @@ variable {V : Type*}
 /-- Delete a set of vertices `S` from `D` (removing all arcs incident to `S`). -/
 def deleteVertices (D : Digraph V) (S : Set V) : Digraph V where
   Adj u v := D.Adj u v ∧ u ∉ S ∧ v ∉ S
+
 lemma deleteVertices_def (D : Digraph V) (S : Set V) :
     D.deleteVertices S = ⟨fun u v ↦ D.Adj u v ∧ u ∉ S ∧ v ∉ S⟩ := rfl
+
 @[simp, grind =] theorem deleteVertices_adj (D : Digraph V) (S : Set V) (u v : V) :
     (D.deleteVertices S).Adj u v ↔ D.Adj u v ∧ u ∉ S ∧ v ∉ S := .rfl
+
 theorem deleteVertices_le (D : Digraph V) (S : Set V) : D.deleteVertices S ≤ D := fun _ _ h ↦ h.1
+
 @[simp] theorem deleteVertices_empty (D : Digraph V) : D.deleteVertices ∅ = D := by ext u v; simp
+
 @[simp] theorem deleteVertices_bot (S : Set V) : (⊥ : Digraph V).deleteVertices S = ⊥ := by
   ext u v; simp
+
 theorem deleteVertices_union (D : Digraph V) (S T : Set V) :
     D.deleteVertices (S ∪ T) = (D.deleteVertices S).deleteVertices T := by
   ext u v; simp only [deleteVertices_adj, Set.mem_union, not_or]; tauto
 
 /-- Delete a single vertex `v` from `D` (removing all arcs incident to `v`). -/
 def deleteVertex (D : Digraph V) (v : V) : Digraph V := D.deleteVertices {v}
+
 lemma deleteVertex_def (D : Digraph V) (v : V) : D.deleteVertex v = D.deleteVertices {v} := rfl
+
 @[simp, grind =] theorem deleteVertex_adj (D : Digraph V) (v x y : V) :
     (D.deleteVertex v).Adj x y ↔ D.Adj x y ∧ x ≠ v ∧ y ≠ v := by simp [deleteVertex_def]
+
 theorem deleteVertex_le (D : Digraph V) (v : V) : D.deleteVertex v ≤ D := D.deleteVertices_le {v}
+
 @[simp] theorem deleteVertex_bot (v : V) : (⊥ : Digraph V).deleteVertex v = ⊥ :=
   deleteVertices_bot {v}
 
 /-- Delete a single directed arc `(u, v)` from `D`. -/
 def deleteArc (D : Digraph V) (u v : V) : Digraph V where
   Adj x y := D.Adj x y ∧ ¬ (x = u ∧ y = v)
+
 lemma deleteArc_def (D : Digraph V) (u v : V) :
     D.deleteArc u v = ⟨fun x y ↦ D.Adj x y ∧ ¬ (x = u ∧ y = v)⟩ := rfl
+
 @[simp, grind =] theorem deleteArc_adj (D : Digraph V) (u v x y : V) :
     (D.deleteArc u v).Adj x y ↔ D.Adj x y ∧ ¬ (x = u ∧ y = v) := .rfl
+
 theorem deleteArc_le (D : Digraph V) (u v : V) : D.deleteArc u v ≤ D := fun _ _ h ↦ h.1
+
 @[simp] theorem deleteArc_bot (u v : V) : (⊥ : Digraph V).deleteArc u v = ⊥ := by ext x y; simp
+
 theorem deleteArc_of_not_adj {D : Digraph V} {u v : V} (huv : ¬ D.Adj u v) :
     D.deleteArc u v = D := by
   ext x y; simp only [deleteArc_adj, and_iff_left_iff_imp]; rintro hxy ⟨rfl, rfl⟩; exact huv hxy
@@ -407,23 +446,30 @@ theorem deleteArc_of_not_adj {D : Digraph V} {u v : V} (huv : ¬ D.Adj u v) :
 /-- Deleting a vertex set preserves `IsOrientedForest`. -/
 theorem IsOrientedForest.deleteVertices {D : Digraph V} (h : D.IsOrientedForest) (S : Set V) :
     (D.deleteVertices S).IsOrientedForest := h.anti (D.deleteVertices_le S)
+
 /-- Deleting a vertex preserves `IsOrientedForest`. -/
 theorem IsOrientedForest.deleteVertex {D : Digraph V} (h : D.IsOrientedForest) (v : V) :
     (D.deleteVertex v).IsOrientedForest := h.anti (D.deleteVertex_le v)
+
 /-- Deleting an arc preserves `IsOrientedForest`. -/
 theorem IsOrientedForest.deleteArc {D : Digraph V} (h : D.IsOrientedForest) (u v : V) :
     (D.deleteArc u v).IsOrientedForest := h.anti (D.deleteArc_le u v)
+
 /-- Deleting a vertex set preserves `IsRootedForest`. -/
 theorem IsRootedForest.deleteVertices {D : Digraph V} (h : D.IsRootedForest) (S : Set V) :
     (D.deleteVertices S).IsRootedForest := h.anti (D.deleteVertices_le S)
+
 /-- Deleting a vertex preserves `IsRootedForest`. -/
 theorem IsRootedForest.deleteVertex {D : Digraph V} (h : D.IsRootedForest) (v : V) :
     (D.deleteVertex v).IsRootedForest := h.anti (D.deleteVertex_le v)
+
 /-- Deleting an arc preserves `IsRootedForest`. -/
 theorem IsRootedForest.deleteArc {D : Digraph V} (h : D.IsRootedForest) (u v : V) :
     (D.deleteArc u v).IsRootedForest := h.anti (D.deleteArc_le u v)
+
 @[simp] theorem isSource_deleteVertex_self (D : Digraph V) (v : V) :
     (D.deleteVertex v).IsSource v := fun _ hu ↦ hu.2.2 rfl
+
 @[simp] theorem isSink_deleteVertex_self (D : Digraph V) (v : V) :
     (D.deleteVertex v).IsSink v := fun _ hw ↦ hw.2.1 rfl
 
@@ -439,6 +485,7 @@ theorem isSink_deleteVertex_iff (D : Digraph V) {v x : V} (hx : x ≠ v) :
 
 theorem IsSource.deleteVertex {D : Digraph V} {x : V} (h : D.IsSource x) (v : V) :
     (D.deleteVertex v).IsSource x := h.anti (D.deleteVertex_le v)
+
 theorem IsSink.deleteVertex {D : Digraph V} {x : V} (h : D.IsSink x) (v : V) :
     (D.deleteVertex v).IsSink x := h.anti (D.deleteVertex_le v)
 
@@ -523,6 +570,7 @@ theorem inDegree_deleteArc_of_ne {D : Digraph V} {u v y : V} (hy : y ≠ v) :
     (D.deleteArc u v).inDegree y = D.inDegree y := by
   classical rw [inDegree_eq_card_filter, inDegree_eq_card_filter]; congr 1; ext w
   simp [deleteArc_adj, hy]
+
 theorem notMem_activeVertices_deleteVertex_self (D : Digraph V) (v : V) :
     v ∉ (D.deleteVertex v).activeVertices := by simp [mem_activeVertices_iff, deleteVertex_adj]
 
@@ -532,9 +580,11 @@ theorem activeVertices_deleteVertex_subset (D : Digraph V) (v : V) :
   have hx' : x ∈ (D.deleteVertex v).activeVertices := Finset.mem_coe.mp hx
   exact ⟨Finset.mem_coe.mpr (activeVertices_mono (D.deleteVertex_le v) hx'),
     fun h ↦ notMem_activeVertices_deleteVertex_self D v (h ▸ hx')⟩
+
 @[simp] theorem outDegree_deleteVertex_self (D : Digraph V) (v : V) :
     (D.deleteVertex v).outDegree v = 0 :=
   isSink_iff_outDegree_eq_zero.mp (isSink_deleteVertex_self D v)
+
 @[simp] theorem inDegree_deleteVertex_self (D : Digraph V) (v : V) :
     (D.deleteVertex v).inDegree v = 0 :=
   isSource_iff_inDegree_eq_zero.mp (isSource_deleteVertex_self D v)
@@ -757,12 +807,15 @@ section CanonicalFamilies
 
 /-- The directed path `0 → 1 → ⋯ → n - 1` on `Fin n`. -/
 def orientedPath (n : ℕ) : Digraph (Fin n) where Adj i j := i.val + 1 = j.val
+
 lemma orientedPath_def (n : ℕ) : orientedPath n = ⟨fun i j ↦ i.val + 1 = j.val⟩ := rfl
+
 @[simp, grind =] theorem orientedPath_adj (n : ℕ) (i j : Fin n) :
     (orientedPath n).Adj i j ↔ i.val + 1 = j.val := .rfl
 
 theorem isOriented_orientedPath (n : ℕ) : (orientedPath n).IsOriented := by
   intro i j hij hji; simp only [orientedPath_adj] at hij hji; omega
+
 @[simp] theorem toSimpleGraphInclusive_orientedPath (n : ℕ) :
     (orientedPath n).toSimpleGraphInclusive = SimpleGraph.pathGraph n := by
   ext i j
@@ -795,6 +848,7 @@ theorem isSource_orientedPath_iff (n : ℕ) (i : Fin n) :
     (orientedPath n).IsSource i ↔ i.val = 0 :=
   ⟨fun hi ↦ by_contra fun hne ↦ hi ⟨i.val - 1, by omega⟩ (by change i.val - 1 + 1 = i.val; omega),
     fun hi u hu ↦ by simp only [orientedPath_adj] at hu; omega⟩
+
 @[simp] theorem isSource_orientedPath_succ_iff (n : ℕ) (i : Fin (n + 1)) :
     (orientedPath (n + 1)).IsSource i ↔ i = 0 := by
   rw [isSource_orientedPath_iff, Fin.ext_iff, Fin.val_zero]
@@ -806,7 +860,9 @@ theorem isSink_orientedPath_iff (n : ℕ) (i : Fin n) :
 
 /-- The out-star on `Fin (n + 1)` with root `0` and arcs `0 → j` for all `j ≠ 0`. -/
 def outStar (n : ℕ) : Digraph (Fin (n + 1)) where Adj i j := i = 0 ∧ j ≠ 0
+
 lemma outStar_def (n : ℕ) : outStar n = ⟨fun i j ↦ i = 0 ∧ j ≠ 0⟩ := rfl
+
 @[simp, grind =] theorem outStar_adj (n : ℕ) (i j : Fin (n + 1)) :
     (outStar n).Adj i j ↔ i = 0 ∧ j ≠ 0 := .rfl
 
@@ -854,9 +910,12 @@ theorem isRootedTree_outStar (n : ℕ) : (outStar n).IsRootedTree :=
 
 /-- The in-star on `Fin (n + 1)` with sink `0` and arcs `i → 0` for all `i ≠ 0`. -/
 def inStar (n : ℕ) : Digraph (Fin (n + 1)) where Adj i j := i ≠ 0 ∧ j = 0
+
 lemma inStar_def (n : ℕ) : inStar n = ⟨fun i j ↦ i ≠ 0 ∧ j = 0⟩ := rfl
+
 @[simp, grind =] theorem inStar_adj (n : ℕ) (i j : Fin (n + 1)) :
     (inStar n).Adj i j ↔ i ≠ 0 ∧ j = 0 := .rfl
+
 @[simp] theorem reverse_outStar (n : ℕ) : (outStar n).reverse = inStar n := by
   ext i j; simp [and_comm]
 

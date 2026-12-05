@@ -68,8 +68,10 @@ section Projection
 /-- Weighted Gram matrix `L * H⁻¹ * Lᵀ`. -/
 @[expose] noncomputable def weightedGram {Nhat r : ℕ} (H : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (L : Matrix (Fin r) (Fin Nhat) ℝ) : Matrix (Fin r) (Fin r) ℝ := L * H⁻¹ * Lᵀ
+
 theorem weightedGram_def {Nhat r : ℕ} (H : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (L : Matrix (Fin r) (Fin Nhat) ℝ) : weightedGram H L = L * H⁻¹ * Lᵀ := rfl
+
 @[simp, grind =] theorem weightedGram_apply {Nhat r : ℕ} (H : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (L : Matrix (Fin r) (Fin Nhat) ℝ) (i j : Fin r) :
     weightedGram H L i j = (L * H⁻¹ * Lᵀ) i j := rfl
@@ -78,9 +80,11 @@ theorem weightedGram_def {Nhat r : ℕ} (H : Matrix (Fin Nhat) (Fin Nhat) ℝ)
 @[expose] noncomputable def sbpProjection {Nhat r : ℕ} (H : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (L : Matrix (Fin r) (Fin Nhat) ℝ) : Matrix (Fin Nhat) (Fin Nhat) ℝ :=
   1 - H⁻¹ * Lᵀ * (weightedGram H L)⁻¹ * L
+
 theorem sbpProjection_def {Nhat r : ℕ} (H : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (L : Matrix (Fin r) (Fin Nhat) ℝ) :
     sbpProjection H L = 1 - H⁻¹ * Lᵀ * (weightedGram H L)⁻¹ * L := rfl
+
 @[simp, grind =] theorem sbpProjection_apply {Nhat r : ℕ} (H : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (L : Matrix (Fin r) (Fin Nhat) ℝ) (j k : Fin Nhat) : sbpProjection H L j k =
       (1 : Matrix (Fin Nhat) (Fin Nhat) ℝ) j k - (H⁻¹ * Lᵀ * (weightedGram H L)⁻¹ * L) j k := rfl
@@ -89,8 +93,10 @@ theorem sbpProjection_def {Nhat r : ℕ} (H : Matrix (Fin Nhat) (Fin Nhat) ℝ)
 @[expose]
 def rowSelectionMatrix {r Nhat : ℕ} (c : Fin r → Fin Nhat) : Matrix (Fin r) (Fin Nhat) ℝ :=
   Matrix.of fun i j ↦ if c i = j then 1 else 0
+
 theorem rowSelectionMatrix_def {r Nhat : ℕ} (c : Fin r → Fin Nhat) :
     rowSelectionMatrix c = Matrix.of fun i j ↦ if c i = j then 1 else 0 := rfl
+
 @[simp, grind =] theorem rowSelectionMatrix_apply {r Nhat : ℕ} (c : Fin r → Fin Nhat)
     (i : Fin r) (j : Fin Nhat) : rowSelectionMatrix c i j = if c i = j then 1 else 0 := rfl
 
@@ -187,10 +193,12 @@ section WaveStability
     (HΩ P DL : Matrix (Fin Nhat) (Fin Nhat) ℝ) (e₃ d₃ : Matrix (Fin M₃) (Fin Nhat) ℝ)
     (H₃ : Matrix (Fin M₃) (Fin M₃) ℝ) : Matrix (Fin Nhat) (Fin Nhat) ℝ :=
   (c ^ 2) • (P * DL * P) - (c ^ 2) • (P * HΩ⁻¹ * e₃ᵀ * H₃ * d₃ * P)
+
 theorem semiDiscreteWaveA_def {Nhat M₃ : ℕ} (c : ℝ) (HΩ P DL : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (e₃ d₃ : Matrix (Fin M₃) (Fin Nhat) ℝ) (H₃ : Matrix (Fin M₃) (Fin M₃) ℝ) :
     semiDiscreteWaveA c HΩ P DL e₃ d₃ H₃ =
       (c ^ 2) • (P * DL * P) - (c ^ 2) • (P * HΩ⁻¹ * e₃ᵀ * H₃ * d₃ * P) := rfl
+
 @[simp, grind =] theorem semiDiscreteWaveA_apply {Nhat M₃ : ℕ} (c : ℝ)
     (HΩ P DL : Matrix (Fin Nhat) (Fin Nhat) ℝ) (e₃ d₃ : Matrix (Fin M₃) (Fin Nhat) ℝ)
     (H₃ : Matrix (Fin M₃) (Fin M₃) ℝ) (i j : Fin Nhat) : semiDiscreteWaveA c HΩ P DL e₃ d₃ H₃ i j =
@@ -203,9 +211,11 @@ theorem semiDiscreteWaveA_def {Nhat M₃ : ℕ} (c : ℝ) (HΩ P DL : Matrix (Fi
 noncomputable def semiDiscreteWaveB {Nhat M₃ : ℕ} (c : ℝ) (HΩ P : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (e₃ : Matrix (Fin M₃) (Fin Nhat) ℝ) (H₃ : Matrix (Fin M₃) (Fin M₃) ℝ) :
     Matrix (Fin Nhat) (Fin Nhat) ℝ := -(c • (P * HΩ⁻¹ * e₃ᵀ * H₃ * e₃ * P))
+
 theorem semiDiscreteWaveB_def {Nhat M₃ : ℕ} (c : ℝ) (HΩ P : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (e₃ : Matrix (Fin M₃) (Fin Nhat) ℝ) (H₃ : Matrix (Fin M₃) (Fin M₃) ℝ) :
     semiDiscreteWaveB c HΩ P e₃ H₃ = -(c • (P * HΩ⁻¹ * e₃ᵀ * H₃ * e₃ * P)) := rfl
+
 @[simp, grind =] theorem semiDiscreteWaveB_apply {Nhat M₃ : ℕ} (c : ℝ)
     (HΩ P : Matrix (Fin Nhat) (Fin Nhat) ℝ) (e₃ : Matrix (Fin M₃) (Fin Nhat) ℝ)
     (H₃ : Matrix (Fin M₃) (Fin M₃) ℝ) (i j : Fin Nhat) : semiDiscreteWaveB c HΩ P e₃ H₃ i j =
@@ -233,6 +243,7 @@ c² ‖D_y⁺ E P u‖_{H⁺}²`. -/
     (u u' : Fin Nhat → ℝ) : ℝ := u' ⬝ᵥ (HΩ *ᵥ u') +
   c ^ 2 * ((Dx_plus *ᵥ (E *ᵥ (P *ᵥ u))) ⬝ᵥ (Hplus *ᵥ (Dx_plus *ᵥ (E *ᵥ (P *ᵥ u))))) +
   c ^ 2 * ((Dy_plus *ᵥ (E *ᵥ (P *ᵥ u))) ⬝ᵥ (Hplus *ᵥ (Dy_plus *ᵥ (E *ᵥ (P *ᵥ u)))))
+
 theorem semiDiscreteWaveEnergy_def {N Nhat : ℕ} (c : ℝ) (HΩ P : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (E : Matrix (Fin N) (Fin Nhat) ℝ) (Hplus Dx_plus Dy_plus : Matrix (Fin N) (Fin N) ℝ)
     (u u' : Fin Nhat → ℝ) : semiDiscreteWaveEnergy c HΩ P E Hplus Dx_plus Dy_plus u u' =
@@ -488,6 +499,7 @@ theorem twoBlockCurved_dirichlet_weightedGram_posDef :
 /-- Repeated-row constraint matrix `L ∈ ℝ^{2 × 3}` selecting column `0` twice. -/
 @[expose] def repeatedRowConstraint : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of fun _ j ↦ if j = 0 then 1 else 0
+
 theorem repeatedRowConstraint_def :
     repeatedRowConstraint = Matrix.of fun (_ : Fin 2) (j : Fin 3) ↦ if j = 0 then 1 else 0 := rfl
 

@@ -68,26 +68,38 @@ local notation "ℤᵈ" => Fin d → ℤ
 
 /-- Scaled lattice point $\varepsilon k \in \mathbb{R}^d$ associated with $k \in \mathbb{Z}^d$. -/
 def gridPoint (ε : ℝ) (k : ℤᵈ) : ℝᵈ := WithLp.toLp 2 fun i ↦ ε * (k i : ℝ)
+
 lemma gridPoint_def (ε : ℝ) (k : ℤᵈ) : gridPoint ε k = WithLp.toLp 2 fun i ↦ ε * (k i : ℝ) := rfl
+
 @[simp, grind =] lemma gridPoint_apply (ε : ℝ) (k : ℤᵈ) (i : Fin d) :
     gridPoint ε k i = ε * (k i : ℝ) := rfl
+
 @[simp, grind =] lemma gridPoint_zero (ε : ℝ) : gridPoint ε (0 : ℤᵈ) = 0 := by ext i; simp
+
 @[simp, grind =] lemma gridPoint_add (ε : ℝ) (k m : ℤᵈ) :
     gridPoint ε (k + m) = gridPoint ε k + gridPoint ε m := by ext i; simp [mul_add]
+
 @[simp, grind =] lemma gridPoint_neg (ε : ℝ) (k : ℤᵈ) : gridPoint ε (-k) = -gridPoint ε k := by
   ext i; simp
+
 @[simp, grind =] lemma gridPoint_sub (ε : ℝ) (k m : ℤᵈ) :
     gridPoint ε (k - m) = gridPoint ε k - gridPoint ε m := by ext i; simp [mul_sub]
+
 /-- At any nonzero scale $\varepsilon \neq 0$, `gridPoint` is injective on $\mathbb{Z}^d$. -/
 theorem gridPoint_injective {ε : ℝ} (hε : ε ≠ 0) : Injective (gridPoint (d := d) ε) := fun _ _ h ↦
   funext fun i ↦ Int.cast_inj.mp (mul_left_cancel₀ hε (by simpa using congr_arg (· i) h))
+
 @[simp, grind =] lemma gridPoint_inj {ε : ℝ} (hε : ε ≠ 0) {k m : ℤᵈ} :
     gridPoint ε k = gridPoint ε m ↔ k = m := (gridPoint_injective hε).eq_iff
+
 /-- Discrete interior grid $Q_\varepsilon = \{k \in \mathbb{Z}^d : \varepsilon k \in Q\}$. -/
 def discreteGrid (Q : Set ℝᵈ) (ε : ℝ) : Set ℤᵈ := {k | gridPoint ε k ∈ Q}
+
 lemma discreteGrid_def (Q : Set ℝᵈ) (ε : ℝ) : discreteGrid Q ε = {k | gridPoint ε k ∈ Q} := rfl
+
 @[simp, grind =] lemma mem_discreteGrid {Q : Set ℝᵈ} {ε : ℝ} {k : ℤᵈ} :
     k ∈ discreteGrid Q ε ↔ gridPoint ε k ∈ Q := Iff.rfl
+
 /-- For bounded $Q \subseteq \mathbb{R}^d$ and $\varepsilon > 0$, $Q_\varepsilon$ is finite. -/
 theorem finite_discreteGrid {Q : Set ℝᵈ} {ε : ℝ} (hQ : Bornology.IsBounded Q) (hε : 0 < ε) :
     Set.Finite (discreteGrid Q ε) := by
@@ -99,72 +111,96 @@ theorem finite_discreteGrid {Q : Set ℝᵈ} {ε : ℝ} (hQ : Bornology.IsBounde
       |>.trans ((mem_closedBall_zero_iff.mp (hR hk)).trans (le_max_left R 0))
   have hb := abs_le.mp (((le_div_iff₀' hε).mpr hc).trans (Int.le_ceil _))
   exact ⟨by exact_mod_cast hb.1, by exact_mod_cast hb.2⟩
+
 /-- `Finset` presentation of `discreteGrid Q ε` for bounded $Q$ and $\varepsilon > 0$. -/
 def discreteGridFinset (Q : Set ℝᵈ) (hQ : Bornology.IsBounded Q) {ε : ℝ} (hε : 0 < ε) : Finset ℤᵈ :=
   (finite_discreteGrid hQ hε).toFinset
+
 lemma discreteGridFinset_def (Q : Set ℝᵈ) (hQ : Bornology.IsBounded Q) {ε : ℝ} (hε : 0 < ε) :
     discreteGridFinset Q hQ hε = (finite_discreteGrid hQ hε).toFinset := rfl
+
 @[simp, grind =] lemma mem_discreteGridFinset {Q : Set ℝᵈ} {hQ : Bornology.IsBounded Q} {ε : ℝ}
     {hε : 0 < ε} {k : ℤᵈ} : k ∈ discreteGridFinset Q hQ hε ↔ k ∈ discreteGrid Q ε :=
   Set.Finite.mem_toFinset _
+
 /-- Symmetry predicate $-\Lambda = \Lambda$ for a finite difference stencil. -/
 def IsSymmetricStencil (Λ : Finset ℤᵈ) : Prop := ∀ z ∈ Λ, -z ∈ Λ
+
 lemma isSymmetricStencil_def (Λ : Finset ℤᵈ) : IsSymmetricStencil Λ = (∀ z ∈ Λ, -z ∈ Λ) := rfl
+
 @[simp, grind =] lemma isSymmetricStencil_iff {Λ : Finset ℤᵈ} :
     IsSymmetricStencil Λ ↔ ∀ z ∈ Λ, -z ∈ Λ := Iff.rfl
+
 /-- Predicate that a stencil $\Lambda$ contains all signed coordinate vectors $\pm e_i$. -/
 def ContainsCoordBasis (Λ : Finset ℤᵈ) : Prop :=
   ∀ i : Fin d, Pi.single i (1 : ℤ) ∈ Λ ∧ Pi.single i (-1 : ℤ) ∈ Λ
+
 lemma containsCoordBasis_def (Λ : Finset ℤᵈ) : ContainsCoordBasis Λ =
     (∀ i : Fin d, Pi.single i (1 : ℤ) ∈ Λ ∧ Pi.single i (-1 : ℤ) ∈ Λ) := rfl
+
 @[simp, grind =] lemma containsCoordBasis_iff {Λ : Finset ℤᵈ} : ContainsCoordBasis Λ ↔
     ∀ i : Fin d, Pi.single i (1 : ℤ) ∈ Λ ∧ Pi.single i (-1 : ℤ) ∈ Λ := Iff.rfl
+
 /-- Standard nearest-neighbor stencil $\{\pm e_i : i \in \mathrm{Fin}\, d\}$. -/
 def nearestNeighborStencil (d : ℕ) : Finset (Fin d → ℤ) :=
   Finset.univ.biUnion fun i : Fin d ↦ {Pi.single i (1 : ℤ), Pi.single i (-1 : ℤ)}
+
 lemma nearestNeighborStencil_def (d : ℕ) : nearestNeighborStencil d =
     Finset.univ.biUnion fun i : Fin d ↦ {Pi.single i (1 : ℤ), Pi.single i (-1 : ℤ)} := rfl
+
 @[simp, grind =] lemma mem_nearestNeighborStencil {z : ℤᵈ} : z ∈ nearestNeighborStencil d ↔
     ∃ i : Fin d, z = Pi.single i (1 : ℤ) ∨ z = Pi.single i (-1 : ℤ) := by
   simp [nearestNeighborStencil]
+
 /-- `nearestNeighborStencil d` is symmetric under negation. -/
 theorem isSymmetricStencil_nearestNeighborStencil (d : ℕ) :
     IsSymmetricStencil (nearestNeighborStencil d) := fun z hz ↦ by
   rcases mem_nearestNeighborStencil.mp hz with ⟨i, rfl | rfl⟩
   · exact mem_nearestNeighborStencil.mpr ⟨i, Or.inr (by ext j; by_cases h : j = i <;> simp [h])⟩
   · exact mem_nearestNeighborStencil.mpr ⟨i, Or.inl (by ext j; by_cases h : j = i <;> simp [h])⟩
+
 /-- `nearestNeighborStencil d` contains all signed coordinate basis vectors. -/
 theorem containsCoordBasis_nearestNeighborStencil (d : ℕ) :
     ContainsCoordBasis (nearestNeighborStencil d) := fun i ↦
   ⟨mem_nearestNeighborStencil.mpr ⟨i, Or.inl rfl⟩, mem_nearestNeighborStencil.mpr ⟨i, Or.inr rfl⟩⟩
+
 /-- Discrete $\Lambda$-boundary $\partial_\Lambda Q_\varepsilon$ of $Q_\varepsilon$. -/
 def discreteBoundary (Q : Set ℝᵈ) (Λ : Finset ℤᵈ) (ε : ℝ) : Set ℤᵈ :=
   {y | (∃ x ∈ discreteGrid Q ε, ∃ z ∈ Λ, y = x + z) ∧ y ∉ discreteGrid Q ε}
+
 lemma discreteBoundary_def (Q : Set ℝᵈ) (Λ : Finset ℤᵈ) (ε : ℝ) : discreteBoundary Q Λ ε =
     {y | (∃ x ∈ discreteGrid Q ε, ∃ z ∈ Λ, y = x + z) ∧ y ∉ discreteGrid Q ε} := rfl
+
 @[simp, grind =] lemma mem_discreteBoundary {Q : Set ℝᵈ} {Λ : Finset ℤᵈ} {ε : ℝ} {y : ℤᵈ} :
     y ∈ discreteBoundary Q Λ ε ↔
       (∃ x ∈ discreteGrid Q ε, ∃ z ∈ Λ, y = x + z) ∧ y ∉ discreteGrid Q ε := Iff.rfl
+
 /-- Discrete closure $\overline{Q}_\varepsilon = Q_\varepsilon \cup \partial_\Lambda Q_\varepsilon$
 of $Q_\varepsilon$. -/
 def discreteClosure (Q : Set ℝᵈ) (Λ : Finset ℤᵈ) (ε : ℝ) : Set ℤᵈ :=
   discreteGrid Q ε ∪ discreteBoundary Q Λ ε
+
 lemma discreteClosure_def (Q : Set ℝᵈ) (Λ : Finset ℤᵈ) (ε : ℝ) :
     discreteClosure Q Λ ε = discreteGrid Q ε ∪ discreteBoundary Q Λ ε := rfl
+
 @[simp, grind =] lemma mem_discreteClosure {Q : Set ℝᵈ} {Λ : Finset ℤᵈ} {ε : ℝ} {y : ℤᵈ} :
     y ∈ discreteClosure Q Λ ε ↔ y ∈ discreteGrid Q ε ∨ y ∈ discreteBoundary Q Λ ε := Iff.rfl
+
 /-- For bounded $Q$ and $\varepsilon > 0$, $\overline{Q}_\varepsilon$ is finite. -/
 theorem finite_discreteClosure {Q : Set ℝᵈ} (Λ : Finset ℤᵈ) {ε : ℝ} (hQ : Bornology.IsBounded Q)
     (hε : 0 < ε) : Set.Finite (discreteClosure Q Λ ε) :=
   (finite_discreteGrid hQ hε).union <| (((finite_discreteGrid hQ hε).prod Λ.finite_toSet).image
     fun p : ℤᵈ × ℤᵈ ↦ p.1 + p.2).subset <| by
       rintro _ ⟨⟨x, hx, z, hz, rfl⟩, -⟩; exact ⟨(x, z), ⟨hx, hz⟩, rfl⟩
+
 /-- `Finset` presentation of `discreteClosure Q Λ ε` for bounded $Q$ and $\varepsilon > 0$. -/
 def discreteClosureFinset (Q : Set ℝᵈ) (Λ : Finset ℤᵈ) (hQ : Bornology.IsBounded Q) {ε : ℝ}
     (hε : 0 < ε) : Finset ℤᵈ := (finite_discreteClosure Λ hQ hε).toFinset
+
 lemma discreteClosureFinset_def (Q : Set ℝᵈ) (Λ : Finset ℤᵈ) (hQ : Bornology.IsBounded Q) {ε : ℝ}
     (hε : 0 < ε) : discreteClosureFinset Q Λ hQ hε =
       (finite_discreteClosure Λ hQ hε).toFinset := rfl
+
 @[simp, grind =] lemma mem_discreteClosureFinset {Q : Set ℝᵈ} {Λ : Finset ℤᵈ}
     {hQ : Bornology.IsBounded Q} {ε : ℝ} {hε : 0 < ε} {y : ℤᵈ} :
     y ∈ discreteClosureFinset Q Λ hQ hε ↔ y ∈ discreteClosure Q Λ ε := Set.Finite.mem_toFinset _
@@ -177,26 +213,35 @@ local notation "ℤᵈ" => Fin d → ℤ
 
 /-- Scaled forward difference $\nabla_z^\varepsilon u(k) = (u(k + z) - u(k)) / \varepsilon$. -/
 def latticeDiffOp (ε : ℝ) (z : ℤᵈ) (u : ℤᵈ → ℝ) (k : ℤᵈ) : ℝ := (u (k + z) - u k) / ε
+
 lemma latticeDiffOp_def (ε : ℝ) (z : ℤᵈ) (u : ℤᵈ → ℝ) (k : ℤᵈ) :
     latticeDiffOp ε z u k = (u (k + z) - u k) / ε := rfl
+
 @[simp, grind =] lemma latticeDiffOp_zero (ε : ℝ) (z k : ℤᵈ) : latticeDiffOp ε z 0 k = 0 := by
   simp [latticeDiffOp]
+
 @[simp] lemma latticeDiffOp_const (ε : ℝ) (z : ℤᵈ) (c : ℝ) (k : ℤᵈ) :
     latticeDiffOp ε z (fun _ ↦ c) k = 0 := by simp [latticeDiffOp]
+
 @[simp, grind =] lemma latticeDiffOp_zero_step (ε : ℝ) (u : ℤᵈ → ℝ) (k : ℤᵈ) :
     latticeDiffOp ε 0 u k = 0 := by simp [latticeDiffOp]
+
 @[simp, grind =] lemma latticeDiffOp_add (ε : ℝ) (z : ℤᵈ) (u v : ℤᵈ → ℝ) (k : ℤᵈ) :
     latticeDiffOp ε z (u + v) k = latticeDiffOp ε z u k + latticeDiffOp ε z v k := by
   simp only [latticeDiffOp, Pi.add_apply]; ring
+
 @[simp, grind =] lemma latticeDiffOp_sub (ε : ℝ) (z : ℤᵈ) (u v : ℤᵈ → ℝ) (k : ℤᵈ) :
     latticeDiffOp ε z (u - v) k = latticeDiffOp ε z u k - latticeDiffOp ε z v k := by
   simp only [latticeDiffOp, Pi.sub_apply]; ring
+
 @[simp, grind =] lemma latticeDiffOp_neg (ε : ℝ) (z : ℤᵈ) (u : ℤᵈ → ℝ) (k : ℤᵈ) :
     latticeDiffOp ε z (-u) k = -latticeDiffOp ε z u k := by
   simp only [latticeDiffOp, Pi.neg_apply]; ring
+
 @[simp, grind =] lemma latticeDiffOp_smul (ε : ℝ) (z : ℤᵈ) (c : ℝ) (u : ℤᵈ → ℝ) (k : ℤᵈ) :
     latticeDiffOp ε z (c • u) k = c * latticeDiffOp ε z u k := by
   simp only [latticeDiffOp, Pi.smul_apply, smul_eq_mul]; ring
+
 /-- Summation-by-parts adjoint identity for `latticeDiffOp` on finite sets. -/
 theorem sum_latticeDiffOp_neg_mul_eq (ε : ℝ) (z : ℤᵈ) (φ v : ℤᵈ → ℝ) {S T : Finset ℤᵈ}
     (hv : ∀ k ∉ S, v k = 0) (hST : S ⊆ T) (hSz : ∀ k ∈ S, k - z ∈ T) :
@@ -220,20 +265,25 @@ theorem sum_latticeDiffOp_neg_mul_eq (ε : ℝ) (z : ℤᵈ) (φ v : ℤᵈ → 
         (∑ k ∈ T, φ k * v (k + z) - ∑ k ∈ T, φ k * v k) / ε by
       rw [← Finset.sum_sub_distrib, Finset.sum_div]
       exact Finset.sum_congr rfl fun _ _ ↦ by simp only [latticeDiffOp_def]; ring, h1, h2, h3]
+
 /-- Discrete divergence-form elliptic difference operator. -/
 def discreteDivOp (ε : ℝ) (Λ : Finset ℤᵈ) (A : ℤᵈ → Matrix Λ Λ ℝ) (u : ℤᵈ → ℝ) (k : ℤᵈ) : ℝ :=
   ∑ i : Λ, latticeDiffOp ε (-i.1) (fun y ↦ ∑ j : Λ, A y i j * latticeDiffOp ε j.1 u y) k
+
 lemma discreteDivOp_def (ε : ℝ) (Λ : Finset ℤᵈ) (A : ℤᵈ → Matrix Λ Λ ℝ) (u : ℤᵈ → ℝ) (k : ℤᵈ) :
     discreteDivOp ε Λ A u k =
       ∑ i : Λ, latticeDiffOp ε (-i.1) (fun y ↦ ∑ j : Λ, A y i j * latticeDiffOp ε j.1 u y) k := rfl
+
 @[simp, grind =] lemma discreteDivOp_zero (ε : ℝ) (Λ : Finset ℤᵈ) (A : ℤᵈ → Matrix Λ Λ ℝ) (k : ℤᵈ) :
     discreteDivOp ε Λ A 0 k = 0 := by simp [discreteDivOp]
+
 @[simp, grind =] lemma discreteDivOp_add (ε : ℝ) (Λ : Finset ℤᵈ) (A : ℤᵈ → Matrix Λ Λ ℝ)
     (u v : ℤᵈ → ℝ) (k : ℤᵈ) :
     discreteDivOp ε Λ A (u + v) k = discreteDivOp ε Λ A u k + discreteDivOp ε Λ A v k := by
   simp only [discreteDivOp_def, latticeDiffOp_add, mul_add, Finset.sum_add_distrib]
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun (i : Λ) _ ↦ latticeDiffOp_add ε (-i.1) _ _ k
+
 @[simp, grind =] lemma discreteDivOp_smul (ε : ℝ) (Λ : Finset ℤᵈ) (A : ℤᵈ → Matrix Λ Λ ℝ) (c : ℝ)
     (u : ℤᵈ → ℝ) (k : ℤᵈ) : discreteDivOp ε Λ A (c • u) k = c * discreteDivOp ε Λ A u k := by
   rw [discreteDivOp_def, discreteDivOp_def, Finset.mul_sum]
@@ -241,15 +291,19 @@ lemma discreteDivOp_def (ε : ℝ) (Λ : Finset ℤᵈ) (A : ℤᵈ → Matrix �
   rw [show (fun y ↦ ∑ j : Λ, A y i j * latticeDiffOp ε j.1 (c • u) y) =
       c • fun y ↦ ∑ j : Λ, A y i j * latticeDiffOp ε j.1 u y by
     ext y; simp [Finset.mul_sum, mul_left_comm], latticeDiffOp_smul]
+
 /-- Macroscopic discrete flux vector in $\mathbb{R}^d$. -/
 def discreteFluxVec (ε : ℝ) (Λ : Finset ℤᵈ) (A : ℤᵈ → Matrix Λ Λ ℝ) (u : ℤᵈ → ℝ) (k : ℤᵈ) : ℝᵈ :=
   WithLp.toLp 2 fun r ↦ ∑ i : Λ, ∑ j : Λ, (i.1 r : ℝ) * A k i j * latticeDiffOp ε j.1 u k
+
 lemma discreteFluxVec_def (ε : ℝ) (Λ : Finset ℤᵈ) (A : ℤᵈ → Matrix Λ Λ ℝ) (u : ℤᵈ → ℝ) (k : ℤᵈ) :
     discreteFluxVec ε Λ A u k =
       WithLp.toLp 2 fun r ↦ ∑ i : Λ, ∑ j : Λ, (i.1 r : ℝ) * A k i j * latticeDiffOp ε j.1 u k := rfl
+
 @[simp, grind =] lemma discreteFluxVec_apply (ε : ℝ) (Λ : Finset ℤᵈ) (A : ℤᵈ → Matrix Λ Λ ℝ)
     (u : ℤᵈ → ℝ) (k : ℤᵈ) (r : Fin d) : discreteFluxVec ε Λ A u k r =
       ∑ i : Λ, ∑ j : Λ, (i.1 r : ℝ) * A k i j * latticeDiffOp ε j.1 u k := rfl
+
 /-- Random-walk mean-value identity for symmetric $\Lambda$ and bond-symmetric transition weights
 summing to $1$, with halved diagonal conductivity matrix. -/
 theorem discreteDivOp_eq_randomWalk {ε : ℝ} (hε : ε ≠ 0) {Λ : Finset ℤᵈ} (hΛ : IsSymmetricStencil Λ)
@@ -290,20 +344,26 @@ local notation "ℤᵈ" => Fin d → ℤ
 
 /-- Predicate that $u : \mathbb{Z}^d \to \mathbb{R}$ vanishes outside $Q_\varepsilon$. -/
 def IsSupportedOnGrid (Q : Set ℝᵈ) (ε : ℝ) (u : ℤᵈ → ℝ) : Prop := ∀ k ∉ discreteGrid Q ε, u k = 0
+
 lemma isSupportedOnGrid_def (Q : Set ℝᵈ) (ε : ℝ) (u : ℤᵈ → ℝ) :
     IsSupportedOnGrid Q ε u = (∀ k ∉ discreteGrid Q ε, u k = 0) := rfl
+
 @[simp, grind =] lemma isSupportedOnGrid_iff {Q : Set ℝᵈ} {ε : ℝ} {u : ℤᵈ → ℝ} :
     IsSupportedOnGrid Q ε u ↔ ∀ k ∉ discreteGrid Q ε, u k = 0 := Iff.rfl
+
 /-- Scaled discrete $L^2(Q_\varepsilon)$ squared norm. -/
 def discreteL2NormSq (Q : Set ℝᵈ) (hQ : Bornology.IsBounded Q) (ε : ℝ) (hε : 0 < ε) (u : ℤᵈ → ℝ) :
     ℝ := ε ^ d * ∑ k ∈ discreteGridFinset Q hQ hε, (u k) ^ 2
+
 lemma discreteL2NormSq_def (Q : Set ℝᵈ) (hQ : Bornology.IsBounded Q) (ε : ℝ) (hε : 0 < ε)
     (u : ℤᵈ → ℝ) : discreteL2NormSq Q hQ ε hε u =
       ε ^ d * ∑ k ∈ discreteGridFinset Q hQ hε, (u k) ^ 2 := rfl
+
 /-- Scaled discrete $W^{1,2}_0(Q_\varepsilon)$ squared seminorm. -/
 def discreteH10NormSq (Q : Set ℝᵈ) (Λ : Finset ℤᵈ) (hQ : Bornology.IsBounded Q) (ε : ℝ)
     (hε : 0 < ε) (u : ℤᵈ → ℝ) : ℝ :=
   ε ^ d * ∑ k ∈ discreteClosureFinset Q Λ hQ hε, ∑ i : Λ, (latticeDiffOp ε i.1 u k) ^ 2
+
 lemma discreteH10NormSq_def (Q : Set ℝᵈ) (Λ : Finset ℤᵈ) (hQ : Bornology.IsBounded Q) (ε : ℝ)
     (hε : 0 < ε) (u : ℤᵈ → ℝ) : discreteH10NormSq Q Λ hQ ε hε u =
       ε ^ d * ∑ k ∈ discreteClosureFinset Q Λ hQ hε, ∑ i : Λ, (latticeDiffOp ε i.1 u k) ^ 2 := rfl
@@ -596,13 +656,18 @@ local notation "ℤᵈ" => Fin d → ℤ
 \mathbb{R}^d$. -/
 def gridCell (ε : ℝ) (k : ℤᵈ) : Set ℝᵈ :=
   {x | ∀ r : Fin d, ε * (k r : ℝ) - ε / 2 ≤ x r ∧ x r < ε * (k r : ℝ) + ε / 2}
+
 lemma gridCell_def (ε : ℝ) (k : ℤᵈ) : gridCell ε k =
     {x | ∀ r : Fin d, ε * (k r : ℝ) - ε / 2 ≤ x r ∧ x r < ε * (k r : ℝ) + ε / 2} := rfl
+
 @[simp, grind =] lemma mem_gridCell {ε : ℝ} {k : ℤᵈ} {x : ℝᵈ} : x ∈ gridCell ε k ↔
     ∀ r : Fin d, ε * (k r : ℝ) - ε / 2 ≤ x r ∧ x r < ε * (k r : ℝ) + ε / 2 := Iff.rfl
+
 /-- Lattice cell index $\lfloor x_r / \varepsilon + 1 / 2 \rfloor$ of $x \in \mathbb{R}^d$. -/
 def meshIndex (ε : ℝ) (x : ℝᵈ) : ℤᵈ := fun r ↦ ⌊x r / ε + 1 / 2⌋
+
 lemma meshIndex_def (ε : ℝ) (x : ℝᵈ) : meshIndex ε x = fun r ↦ ⌊x r / ε + 1 / 2⌋ := rfl
+
 @[simp, grind =] lemma meshIndex_apply (ε : ℝ) (x : ℝᵈ) (r : Fin d) :
     meshIndex ε x r = ⌊x r / ε + 1 / 2⌋ := rfl
 
@@ -629,6 +694,7 @@ theorem pairwiseDisjoint_gridCell {ε : ℝ} (hε : 0 < ε) :
   Set.disjoint_left.mpr fun x hxk hxm ↦ hkm <|
     ((mem_gridCell_iff_meshIndex_eq hε x k).mp hxk).symm.trans
       ((mem_gridCell_iff_meshIndex_eq hε x m).mp hxm)
+
 /-- The half-open cells `gridCell ε k` cover $\mathbb{R}^d$ for $\varepsilon > 0$. -/
 theorem iUnion_gridCell {ε : ℝ} (hε : 0 < ε) : (⋃ k : ℤᵈ, gridCell ε k) = Set.univ :=
   Set.eq_univ_of_forall fun x ↦
@@ -655,11 +721,14 @@ theorem volume_gridCell {ε : ℝ} (hε : 0 < ε) (k : ℤᵈ) :
 /-- Piecewise-constant mesh extension $(P_\varepsilon u)(x) = u(\mathrm{meshIndex}\,\varepsilon\,x)$
 on $\mathbb{R}^d$. -/
 def meshExtend (ε : ℝ) (u : ℤᵈ → ℝ) (x : ℝᵈ) : ℝ := u (meshIndex ε x)
+
 lemma meshExtend_def (ε : ℝ) (u : ℤᵈ → ℝ) (x : ℝᵈ) : meshExtend ε u x = u (meshIndex ε x) := rfl
+
 /-- `meshExtend ε u` is Borel measurable on $\mathbb{R}^d$. -/
 theorem measurable_meshExtend (ε : ℝ) (u : ℤᵈ → ℝ) : Measurable (meshExtend ε u) :=
   (measurable_of_countable u).comp <| measurable_pi_iff.mpr fun r ↦ Int.measurable_floor.comp
     (((PiLp.continuous_apply 2 (fun _ : Fin d ↦ ℝ) r).div_const ε).add continuous_const).measurable
+
 /-- Exact continuum difference-quotient identity for `meshExtend`. -/
 theorem meshExtend_latticeDiffOp {ε : ℝ} (hε : 0 < ε) (z : ℤᵈ) (u : ℤᵈ → ℝ) (x : ℝᵈ) :
     meshExtend ε (latticeDiffOp ε z u) x =

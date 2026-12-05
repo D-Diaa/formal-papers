@@ -89,18 +89,21 @@ namespace BournTerms
 def HoldsIn (bt : L.BournTerms) (M : Type w) [L.Structure M] : Prop :=
   (∀ (i : Fin bt.arity) (x : M), (bt.bin i).realize ![x, x] = (bt.const i).realize Empty.elim) ∧
   (∀ (x y : M), bt.recon.realize (Fin.cons x fun i ↦ (bt.bin i).realize ![x, y]) = y)
+
 /-- Definitional equality for `BournTerms.HoldsIn`. -/
 theorem holdsIn_def (bt : L.BournTerms) (M : Type w) [L.Structure M] :
     bt.HoldsIn M =
       ((∀ (i : Fin bt.arity) (x : M), (bt.bin i).realize ![x, x] = (bt.const i).realize Empty.elim)
         ∧ (∀ (x y : M), bt.recon.realize (Fin.cons x fun i ↦ (bt.bin i).realize ![x, y]) = y)) :=
   rfl
+
 /-- Unfolding lemma for `BournTerms.HoldsIn`. -/
 @[grind =] theorem holdsIn_iff (bt : L.BournTerms) (M : Type w) [L.Structure M] :
     bt.HoldsIn M ↔
       (∀ (i : Fin bt.arity) (x : M), (bt.bin i).realize ![x, x] = (bt.const i).realize Empty.elim) ∧
       (∀ (x y : M), bt.recon.realize (Fin.cons x fun i ↦ (bt.bin i).realize ![x, y]) = y) :=
   Iff.rfl
+
 /-- Every subsingleton `L`-structure satisfies any `BournTerms`. -/
 theorem HoldsIn.of_subsingleton (bt : L.BournTerms) (M : Type w) [L.Structure M]
     [Subsingleton M] : bt.HoldsIn M :=
@@ -112,6 +115,7 @@ variable {bt : L.BournTerms} {M : Type w} {N : Type w'} [L.Structure M] [L.Struc
 /-- Diagonal constant identity `tᵢ(x, x) = eᵢ` extracted from `bt.HoldsIn M`. -/
 theorem HoldsIn.bin_diag (h : bt.HoldsIn M) (i : Fin bt.arity) (x : M) :
     (bt.bin i).realize ![x, x] = (bt.const i).realize Empty.elim := h.1 i x
+
 /-- Reconstruction identity `t(x, t₁(x, y), …, tₙ(x, y)) = y` extracted from `bt.HoldsIn M`. -/
 theorem HoldsIn.recon_eq (h : bt.HoldsIn M) (x y : M) :
     bt.recon.realize (Fin.cons x fun i ↦ (bt.bin i).realize ![x, y]) = y := h.2 x y
@@ -131,12 +135,14 @@ theorem HoldsIn.of_surjective (φ : M →[L] N) (hφ : Function.Surjective φ)
   · obtain ⟨a, rfl⟩ := hφ x; obtain ⟨b, rfl⟩ := hφ y
     have h0 := congrArg φ (hM.recon_eq a b)
     rwa [← HomClass.realize_term φ, map_recon_arg] at h0
+
 /-- `HoldsIn` pulls back along injective `L`-homomorphisms. -/
 theorem HoldsIn.of_injective (φ : N →[L] M) (hφ : Function.Injective φ)
     (hM : bt.HoldsIn M) : bt.HoldsIn N := by
   refine ⟨fun i x ↦ hφ ?_, fun x y ↦ hφ ?_⟩
   · rw [← HomClass.realize_term φ, hom_comp_pair, hom_realize_closed, hM.bin_diag i (φ x)]
   · rw [← HomClass.realize_term φ, map_recon_arg, hM.recon_eq (φ x) (φ y)]
+
 /-- `HoldsIn` transfers across `L`-isomorphisms. -/
 theorem HoldsIn.of_equiv (e : M ≃[L] N) (hM : bt.HoldsIn M) : bt.HoldsIn N :=
   hM.of_surjective e.toHom e.surjective
@@ -148,9 +154,11 @@ end BournTerms
 Via `Q.freeObj (Fin 2)`, this implies `bt.HoldsIn M` for every `Q`-model in any universe `w`. -/
 def SatisfiesBournTerms (Q : L.Quasivariety) (bt : L.BournTerms) : Prop :=
   ∀ (M : Type u) [L.Structure M], Q.Models M → bt.HoldsIn M
+
 /-- Definitional equality for `SatisfiesBournTerms`. -/
 theorem satisfiesBournTerms_def (Q : L.Quasivariety) (bt : L.BournTerms) :
     SatisfiesBournTerms Q bt = (∀ (M : Type u) [L.Structure M], Q.Models M → bt.HoldsIn M) := rfl
+
 /-- Unfolding lemma for `SatisfiesBournTerms`. -/
 @[grind =] theorem satisfiesBournTerms_iff (Q : L.Quasivariety) (bt : L.BournTerms) :
     SatisfiesBournTerms Q bt ↔ ∀ (M : Type u) [L.Structure M], Q.Models M → bt.HoldsIn M := Iff.rfl
@@ -177,11 +185,13 @@ theorem SatisfiesBournTerms.holdsIn {Q : L.Quasivariety} {bt : L.BournTerms}
     (h : SatisfiesBournTerms Q bt) (M : Type w) [L.Structure M] (hM : Q.Models M) :
     bt.HoldsIn M :=
   holdsIn_of_freeObj_fin2 (h (Q.freeObj (Fin 2)) (Q.freeObj (Fin 2)).models) M hM
+
 /-- `SatisfiesBournTerms Q bt` holds iff `bt` holds in the free `Q`-algebra on two generators. -/
 theorem satisfiesBournTerms_iff_holdsIn_freeObj_fin2 (Q : L.Quasivariety) (bt : L.BournTerms) :
     SatisfiesBournTerms Q bt ↔ bt.HoldsIn (Q.freeObj (Fin 2)) :=
   ⟨fun h ↦ h (Q.freeObj (Fin 2)) (Q.freeObj (Fin 2)).models,
     fun hF M _ hM ↦ holdsIn_of_freeObj_fin2 hF M hM⟩
+
 /-- Satisfaction of Bourn terms transfers to any subquasivariety. -/
 theorem SatisfiesBournTerms.mono {Q₁ Q₂ : L.Quasivariety} {bt : L.BournTerms}
     (hsub : ∀ (M : Type u) [L.Structure M], Q₁.Models M → Q₂.Models M)
@@ -190,12 +200,15 @@ theorem SatisfiesBournTerms.mono {Q₁ Q₂ : L.Quasivariety} {bt : L.BournTerms
 /-- A quasivariety `Q` admits Bourn–Janelidze–Roque terms iff `∃ bt, SatisfiesBournTerms Q bt`. -/
 def Quasivariety.HasBournTerms (Q : L.Quasivariety) : Prop :=
   ∃ bt : L.BournTerms, SatisfiesBournTerms Q bt
+
 /-- Definitional equality for `Quasivariety.HasBournTerms`. -/
 theorem Quasivariety.hasBournTerms_def (Q : L.Quasivariety) :
     Q.HasBournTerms = ∃ bt : L.BournTerms, SatisfiesBournTerms Q bt := rfl
+
 /-- Unfolding lemma for `Quasivariety.HasBournTerms`. -/
 @[grind =] theorem Quasivariety.hasBournTerms_iff (Q : L.Quasivariety) :
     Q.HasBournTerms ↔ ∃ bt : L.BournTerms, SatisfiesBournTerms Q bt := Iff.rfl
+
 /-- Having Bourn terms is downward closed under inclusion of model classes. -/
 theorem Quasivariety.HasBournTerms.mono {Q₁ Q₂ : L.Quasivariety}
     (hsub : ∀ (M : Type u) [L.Structure M], Q₁.Models M → Q₂.Models M)
@@ -439,27 +452,33 @@ theorem Quasivariety.hasBournTerms_of_isBournProtomodular {Q : L.Quasivariety}
 theorem Quasivariety.isBournProtomodular_max_iff_hasBournTerms (Q : L.Quasivariety) :
     IsBournProtomodular (Quasivariety.ModelCat.{u, v, max u w} Q) ↔ Q.HasBournTerms :=
   ⟨Quasivariety.hasBournTerms_of_isBournProtomodular, fun ⟨_, hbt⟩ ↦ hbt.isBournProtomodular⟩
+
 /-- **Bourn–Janelidze–Roque Theorem** (universe `u`). -/
 theorem Quasivariety.isBournProtomodular_iff_hasBournTerms (Q : L.Quasivariety) :
     IsBournProtomodular (Quasivariety.ModelCat.{u, v, u} Q) ↔ Q.HasBournTerms :=
   Quasivariety.isBournProtomodular_max_iff_hasBournTerms.{u, v, 0} Q
+
 /-- Universe-transfer for Bourn protomodularity of quasivarieties. -/
 theorem Quasivariety.isBournProtomodular_of_max {Q : L.Quasivariety}
     (h : IsBournProtomodular (Quasivariety.ModelCat.{u, v, max u w} Q)) :
     IsBournProtomodular (Quasivariety.ModelCat.{u, v, w'} Q) :=
   let ⟨_, hbt⟩ := Quasivariety.hasBournTerms_of_isBournProtomodular h; hbt.isBournProtomodular
+
 /-- **Bourn–Janelidze–Roque Theorem for varieties** (universe `max u w`). -/
 theorem Variety.isBournProtomodular_max_iff_hasBournTerms (V : L.Variety) :
     IsBournProtomodular (Variety.ModelCat.{u, v, max u w} V) ↔ V.toQuasivariety.HasBournTerms :=
   Quasivariety.isBournProtomodular_max_iff_hasBournTerms V.toQuasivariety
+
 /-- **Bourn–Janelidze–Roque Theorem for varieties** (universe `u`). -/
 theorem Variety.isBournProtomodular_iff_hasBournTerms (V : L.Variety) :
     IsBournProtomodular (Variety.ModelCat.{u, v, u} V) ↔ V.toQuasivariety.HasBournTerms :=
   Quasivariety.isBournProtomodular_iff_hasBournTerms V.toQuasivariety
+
 /-- Variety sufficiency in every carrier universe `w`. -/
 theorem Variety.isBournProtomodular_of_satisfiesBournTerms {V : L.Variety} {bt : L.BournTerms}
     (hbt : SatisfiesBournTerms V.toQuasivariety bt) :
     IsBournProtomodular (Variety.ModelCat.{u, v, w} V) := hbt.isBournProtomodular
+
 /-- Any subquasivariety of a Bourn-protomodular quasivariety is Bourn-protomodular in every `w`. -/
 theorem Quasivariety.isBournProtomodular_of_subquasivariety {Q₁ Q₂ : L.Quasivariety}
     (hsub : ∀ (M : Type u) [L.Structure M], Q₁.Models M → Q₂.Models M)
@@ -467,6 +486,7 @@ theorem Quasivariety.isBournProtomodular_of_subquasivariety {Q₁ Q₂ : L.Quasi
     IsBournProtomodular (Quasivariety.ModelCat.{u, v, w} Q₁) :=
   let ⟨_, hbt⟩ := ((Quasivariety.isBournProtomodular_iff_hasBournTerms Q₂).mp hPM).mono hsub
   hbt.isBournProtomodular
+
 /-- Any quasivariety contained in a Bourn-protomodular variety `V` is Bourn-protomodular in `w`. -/
 theorem Quasivariety.isBournProtomodular_of_variety {Q : L.Quasivariety} {V : L.Variety}
     (hQV : ∀ (M : Type u) [L.Structure M], Q.Models M → V.Models M)
@@ -487,22 +507,27 @@ and `recon = mul(x, z)`. -/
 def bournTermsOfGroupTerms (e : L.Term Empty) (inv : L.Term (Fin 1)) (mul : L.Term (Fin 2)) :
     L.BournTerms where
   arity := 1; const _ := e; bin _ := mul.subst ![inv.subst ![Term.var 0], Term.var 1]; recon := mul
+
 /-- Definitional equality for `Quasivariety.bournTermsOfGroupTerms`. -/
 theorem bournTermsOfGroupTerms_def (e : L.Term Empty) (inv : L.Term (Fin 1))
     (mul : L.Term (Fin 2)) : bournTermsOfGroupTerms e inv mul =
       ⟨1, fun _ ↦ e, fun _ ↦ mul.subst ![inv.subst ![Term.var 0], Term.var 1], mul⟩ := rfl
+
 /-- Arity of `bournTermsOfGroupTerms` is `1`. -/
 @[simp, grind =] theorem bournTermsOfGroupTerms_arity (e : L.Term Empty) (inv : L.Term (Fin 1))
     (mul : L.Term (Fin 2)) : (bournTermsOfGroupTerms e inv mul).arity = 1 := rfl
+
 /-- Constant term of `bournTermsOfGroupTerms` is `e`. -/
 @[simp, grind =] theorem bournTermsOfGroupTerms_const (e : L.Term Empty) (inv : L.Term (Fin 1))
     (mul : L.Term (Fin 2)) (i : Fin (bournTermsOfGroupTerms e inv mul).arity) :
     (bournTermsOfGroupTerms e inv mul).const i = e := rfl
+
 /-- Binary term of `bournTermsOfGroupTerms` is `mul(inv(x), y)`. -/
 @[simp, grind =] theorem bournTermsOfGroupTerms_bin (e : L.Term Empty) (inv : L.Term (Fin 1))
     (mul : L.Term (Fin 2)) (i : Fin (bournTermsOfGroupTerms e inv mul).arity) :
     (bournTermsOfGroupTerms e inv mul).bin i = mul.subst ![inv.subst ![Term.var 0], Term.var 1] :=
   rfl
+
 /-- Reconstruction term of `bournTermsOfGroupTerms` is `mul`. -/
 @[simp, grind =] theorem bournTermsOfGroupTerms_recon (e : L.Term Empty) (inv : L.Term (Fin 1))
     (mul : L.Term (Fin 2)) : (bournTermsOfGroupTerms e inv mul).recon = mul := rfl
@@ -605,11 +630,13 @@ def ringBournTerms : Language.ring.BournTerms :=
   Quasivariety.bournTermsOfGroupTerms (0 : Language.ring.Term Empty)
     (-Term.var 0 : Language.ring.Term (Fin 1))
     (Term.var 0 + Term.var 1 : Language.ring.Term (Fin 2))
+
 /-- Definitional equality for `ringBournTerms`. -/
 theorem ringBournTerms_def : ringBournTerms =
     Quasivariety.bournTermsOfGroupTerms (0 : Language.ring.Term Empty)
       (-Term.var 0 : Language.ring.Term (Fin 1))
       (Term.var 0 + Term.var 1 : Language.ring.Term (Fin 2)) := rfl
+
 /-- Arity of `ringBournTerms` is `1`. -/
 @[simp, grind =] theorem ringBournTerms_arity : ringBournTerms.arity = 1 := rfl
 
@@ -635,14 +662,17 @@ theorem ringVariety_satisfiesBournTerms :
 /-- `ringVariety` admits syntactic Bourn–Janelidze–Roque terms. -/
 theorem ringVariety_hasBournTerms : ringVariety.toQuasivariety.HasBournTerms :=
   ⟨ringBournTerms, ringVariety_satisfiesBournTerms⟩
+
 /-- `Variety.ModelCat.{0, 0, w} ringVariety` is Bourn-protomodular in every universe `w`. -/
 theorem ringVariety_isBournProtomodular :
     IsBournProtomodular (Variety.ModelCat.{0, 0, w} ringVariety) :=
   ringVariety_satisfiesBournTerms.isBournProtomodular
+
 /-- `twoTorsionFreeRingQuasivariety` admits syntactic Bourn–Janelidze–Roque terms. -/
 theorem twoTorsionFreeRingQuasivariety_hasBournTerms :
     twoTorsionFreeRingQuasivariety.HasBournTerms :=
   ringVariety_hasBournTerms.mono fun _ _ hM q hq ↦ hM q (Set.mem_insert_of_mem _ hq)
+
 /-- `Quasivariety.ModelCat.{0, 0, w} twoTorsionFreeRingQuasivariety` is Bourn-protomodular in
 every carrier universe `w` (while failing Barr-exactness). -/
 theorem twoTorsionFreeRingQuasivariety_isBournProtomodular :
@@ -662,8 +692,10 @@ inductive SubZeroFunc : ℕ → Type
 
 /-- Algebraic language with a single constant `zero` and binary operation `sub`. -/
 def subZeroLanguage : Language.{0, 0} := ⟨SubZeroFunc, fun _ ↦ PEmpty⟩
+
 /-- Definitional equality for `subZeroLanguage`. -/
 theorem subZeroLanguage_def : subZeroLanguage = ⟨SubZeroFunc, fun _ ↦ PEmpty⟩ := rfl
+
 /-- `subZeroLanguage` is an algebraic language (empty relation symbols). -/
 instance instIsAlgebraicSubZeroLanguage : subZeroLanguage.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty PEmpty)
@@ -671,6 +703,7 @@ instance instIsAlgebraicSubZeroLanguage : subZeroLanguage.IsAlgebraic :=
 /-- Binary subtraction term constructor in `subZeroLanguage`. -/
 abbrev subZeroSubTerm {α : Type} (a b : subZeroLanguage.Term α) : subZeroLanguage.Term α :=
   Term.func (L := subZeroLanguage) SubZeroFunc.sub ![a, b]
+
 /-- Realizing `subZeroSubTerm a b` evaluates `SubZeroFunc.sub` on `![a.realize v, b.realize v]`. -/
 @[simp, grind =] theorem realize_subZeroSubTerm {M : Type w} [subZeroLanguage.Structure M]
     {α : Type} (a b : subZeroLanguage.Term α) (v : α → M) :
@@ -683,25 +716,32 @@ abbrev subZeroSubTerm {α : Type} (a b : subZeroLanguage.Term α) : subZeroLangu
 /-- The closed constant term `0 : subZeroLanguage.Term Empty`. -/
 def subZeroClosedTerm : subZeroLanguage.Term Empty :=
   Term.func (L := subZeroLanguage) SubZeroFunc.zero Fin.elim0
+
 /-- Definitional equality for `subZeroClosedTerm`. -/
 theorem subZeroClosedTerm_def :
     subZeroClosedTerm = Term.func (L := subZeroLanguage) SubZeroFunc.zero Fin.elim0 := rfl
+
 /-- Equational axiom `sub(x, x) ≈ 0`. -/
 def subCancelEqDiag : subZeroLanguage.FinEquation :=
   ⟨1, subZeroSubTerm (Term.var 0) (Term.var 0),
     Term.func (L := subZeroLanguage) SubZeroFunc.zero Fin.elim0⟩
+
 /-- Definitional equality for `subCancelEqDiag`. -/
 theorem subCancelEqDiag_def : subCancelEqDiag =
     ⟨1, subZeroSubTerm (Term.var 0) (Term.var 0),
       Term.func (L := subZeroLanguage) SubZeroFunc.zero Fin.elim0⟩ := rfl
+
 /-- Equational axiom `sub(x, sub(x, y)) ≈ y`. -/
 def subCancelEqInv : subZeroLanguage.FinEquation :=
   ⟨2, subZeroSubTerm (Term.var 0) (subZeroSubTerm (Term.var 0) (Term.var 1)), Term.var 1⟩
+
 /-- Definitional equality for `subCancelEqInv`. -/
 theorem subCancelEqInv_def : subCancelEqInv =
     ⟨2, subZeroSubTerm (Term.var 0) (subZeroSubTerm (Term.var 0) (Term.var 1)), Term.var 1⟩ := rfl
+
 /-- Minimal subtraction-cancellation variety: `sub(x, x) ≈ 0` and `sub(x, sub(x, y)) ≈ y`. -/
 def subCancelVariety : subZeroLanguage.Variety := ⟨{subCancelEqDiag, subCancelEqInv}⟩
+
 /-- Definitional equality for `subCancelVariety`. -/
 theorem subCancelVariety_def : subCancelVariety = ⟨{subCancelEqDiag, subCancelEqInv}⟩ := rfl
 
@@ -710,10 +750,12 @@ def subCancelBournTerms : subZeroLanguage.BournTerms where
   arity := 1; const _ := subZeroClosedTerm
   bin _ := subZeroSubTerm (Term.var 0) (Term.var 1)
   recon := subZeroSubTerm (Term.var 0) (Term.var 1)
+
 /-- Definitional equality for `subCancelBournTerms`. -/
 theorem subCancelBournTerms_def : subCancelBournTerms =
     ⟨1, fun _ ↦ subZeroClosedTerm, fun _ ↦ subZeroSubTerm (Term.var 0) (Term.var 1),
       subZeroSubTerm (Term.var 0) (Term.var 1)⟩ := rfl
+
 /-- Arity of `subCancelBournTerms` is `1`. -/
 @[simp, grind =] theorem subCancelBournTerms_arity : subCancelBournTerms.arity = 1 := rfl
 
@@ -744,6 +786,7 @@ theorem subCancelVariety_satisfiesBournTerms :
 /-- `subCancelVariety` admits syntactic Bourn–Janelidze–Roque terms. -/
 theorem subCancelVariety_hasBournTerms : subCancelVariety.toQuasivariety.HasBournTerms :=
   ⟨subCancelBournTerms, subCancelVariety_satisfiesBournTerms⟩
+
 /-- `Variety.ModelCat.{0, 0, w} subCancelVariety` is Bourn-protomodular in every universe `w`. -/
 theorem isBournProtomodular_subCancelVariety :
     IsBournProtomodular (Variety.ModelCat.{0, 0, w} subCancelVariety) :=
@@ -754,14 +797,17 @@ theorem isBournProtomodular_subCancelVariety :
 def subZeroStructureOfAddCommGroup (G : Type w) [AddCommGroup G] : subZeroLanguage.Structure G where
   funMap {n} f x := match n, f with | 0, .zero => 0 | 2, .sub => x 0 - x 1
   RelMap r _ := PEmpty.elim r
+
 /-- Definitional equality for `subZeroStructureOfAddCommGroup`. -/
 theorem subZeroStructureOfAddCommGroup_def (G : Type w) [AddCommGroup G] :
     subZeroStructureOfAddCommGroup G =
       ⟨fun {n} f x ↦ match n, f with | 0, .zero => 0 | 2, .sub => x 0 - x 1,
         fun r _ ↦ PEmpty.elim r⟩ := rfl
+
 /-- Evaluating `SubZeroFunc.zero` in `subZeroStructureOfAddCommGroup G` returns `0`. -/
 @[simp, grind =] theorem subZeroStructureOfAddCommGroup_zero (G : Type w) [AddCommGroup G]
     (x : Fin 0 → G) : (subZeroStructureOfAddCommGroup G).funMap SubZeroFunc.zero x = 0 := rfl
+
 /-- Evaluating `SubZeroFunc.sub` in `subZeroStructureOfAddCommGroup G` returns `x 0 - x 1`. -/
 @[simp, grind =] theorem subZeroStructureOfAddCommGroup_sub (G : Type w) [AddCommGroup G]
     (x : Fin 2 → G) : (subZeroStructureOfAddCommGroup G).funMap SubZeroFunc.sub x = x 0 - x 1 :=
@@ -770,6 +816,7 @@ theorem subZeroStructureOfAddCommGroup_def (G : Type w) [AddCommGroup G] :
 /-- Local `subZeroLanguage`-structure instance on `ℤ`. -/
 local instance instSubZeroInt : subZeroLanguage.Structure ℤ :=
   subZeroStructureOfAddCommGroup ℤ
+
 /-- Local `subZeroLanguage`-structure instance on `ULift.{w} ℤ`. -/
 local instance instSubZeroULiftInt : subZeroLanguage.Structure (ULift.{w} ℤ) :=
   subZeroStructureOfAddCommGroup (ULift.{w} ℤ)
@@ -782,12 +829,15 @@ theorem models_subCancelVariety_of_addCommGroup (G : Type w) [AddCommGroup G] :
   · intro v; dsimp only [subCancelEqDiag] at v ⊢; change v 0 - v 0 = 0; exact sub_self (v 0)
   · intro v; dsimp only [subCancelEqInv] at v ⊢
     change v 0 - (v 0 - v 1) = v 1; exact sub_sub_cancel (v 0) (v 1)
+
 /-- `ℤ` models `subCancelVariety`. -/
 theorem models_subCancelVariety_int : subCancelVariety.Models ℤ :=
   models_subCancelVariety_of_addCommGroup ℤ
+
 /-- `ULift.{w} ℤ` models `subCancelVariety`. -/
 theorem models_subCancelVariety_uliftInt : subCancelVariety.Models (ULift.{w} ℤ) :=
   models_subCancelVariety_of_addCommGroup (ULift.{w} ℤ)
+
 /-- `Variety.ModelCat.{0, 0, w} subCancelVariety` is nontrivial (contains `PUnit` and `ULift ℤ`).
 -/
 instance instNontrivialSubCancelVarietyModelCat :
@@ -801,10 +851,13 @@ section EmptyWitness
 
 /-- The unconstrained (axiom-free) variety over the empty language `Language.empty`. -/
 def emptyVariety : Language.empty.Variety := ⟨∅⟩
+
 /-- Definitional equality for `emptyVariety`. -/
 theorem emptyVariety_def : emptyVariety = ⟨∅⟩ := rfl
+
 /-- The equation set of `emptyVariety` is empty. -/
 @[simp, grind =] theorem emptyVariety_equations : emptyVariety.equations = ∅ := rfl
+
 /-- `Language.empty` has no closed terms. -/
 theorem isEmpty_empty_term_empty : IsEmpty (Language.empty.Term Empty) :=
   ⟨fun t ↦ by cases t with | var e => exact e.elim | func f _ => exact f.elim⟩
@@ -844,6 +897,7 @@ theorem exists_nontrivial_variety_isBournProtomodular :
       Nontrivial (Variety.ModelCat.{0, 0, w} V) ∧
         V.toQuasivariety.HasBournTerms ∧ IsBournProtomodular (Variety.ModelCat.{0, 0, w} V) :=
   ⟨ringVariety, inferInstance, ringVariety_hasBournTerms, ringVariety_isBournProtomodular⟩
+
 /-- Separation witness: there exists a nontrivial quasivariety over `Language.ring` that is regular
 and Bourn-protomodular in every universe `w`, yet NOT Barr-exact. -/
 theorem exists_nontrivial_quasivariety_protomodular_not_isBarrExact :
@@ -856,6 +910,7 @@ theorem exists_nontrivial_quasivariety_protomodular_not_isBarrExact :
     twoTorsionFreeRingQuasivariety_hasBournTerms,
     twoTorsionFreeRingQuasivariety_isBournProtomodular,
     not_isBarrExact_twoTorsionFreeRingQuasivariety⟩
+
 /-- Negative separation witness: there exists a nontrivial variety over `Language.empty` that has
 no Bourn terms and is NOT Bourn-protomodular in any universe `w`. -/
 theorem exists_nontrivial_variety_not_isBournProtomodular :

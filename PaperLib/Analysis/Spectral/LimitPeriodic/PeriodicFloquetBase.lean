@@ -78,6 +78,7 @@ lemma isPeriodicPotential_iff {p : ℕ} {V : ℓ∞ℤ} :
     IsPeriodicPotential p V ↔ 1 ≤ p ∧ ∀ n : ℤ, V (n + (p : ℤ)) = V n := Iff.rfl
 
 lemma IsPeriodicPotential.one_le {p : ℕ} {V : ℓ∞ℤ} (hV : IsPeriodicPotential p V) : 1 ≤ p := hV.1
+
 lemma IsPeriodicPotential.pos {p : ℕ} {V : ℓ∞ℤ} (hV : IsPeriodicPotential p V) : 0 < p := hV.1
 
 lemma IsPeriodicPotential.add_period {p : ℕ} {V : ℓ∞ℤ} (hV : IsPeriodicPotential p V)

@@ -86,11 +86,13 @@ theorem modProductLFunction_def (q : ℕ) [NeZero q] (s : ℂ) :
 private lemma ne_one_primitiveCharacter {q : ℕ} {χ : DirichletCharacter ℂ q}
     (hne : χ ≠ 1) : χ.primitiveCharacter ≠ 1 := fun h1 ↦ hne <| by
   rw [← changeLevel_primitiveCharacter (χ := χ), h1, changeLevel_one]
+
 private lemma sq_primitiveCharacter_eq_one {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hsq : χ ^ 2 = 1) : χ.primitiveCharacter ^ 2 = 1 := by
   let _ : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
   apply changeLevel_injective χ.conductor_dvd_level
   rw [map_pow, changeLevel_primitiveCharacter, hsq, map_one]
+
 private lemma dirichletZeroOrder_eq_primitiveCharacter {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} [NeZero χ.conductor] (hne : χ ≠ 1) {s : ℂ} (hs : 0 < s.re) :
     dirichletZeroOrder χ s = dirichletZeroOrder χ.primitiveCharacter s := by
@@ -116,6 +118,7 @@ private lemma dirichletZeroOrder_eq_primitiveCharacter {q : ℕ} [NeZero q]
   rw [analyticOrderNatAt_mul (analyticAt_LFunction_of_ne_one hprim_ne s) hE_an
     (analyticOrderAt_LFunction_ne_top hprim_ne s)
     (by rw [hE_an.analyticOrderAt_eq_zero.mpr hE_ne]; simp), hE_ord, add_zero]
+
 private lemma LFunction_eq_zero_iff_primitiveCharacter {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} [NeZero χ.conductor] (hne : χ ≠ 1) {s : ℂ} (hs : 0 < s.re) :
     χ.LFunction s = 0 ↔ χ.primitiveCharacter.LFunction s = 0 := by
@@ -123,11 +126,13 @@ private lemma LFunction_eq_zero_iff_primitiveCharacter {q : ℕ} [NeZero q]
   have h := LFunction_changeLevel_eq_zero_iff χ.primitiveCharacter χ.conductor_dvd_level hs
     (Or.inl hprim_ne)
   rwa [changeLevel_primitiveCharacter] at h
+
 private lemma re_natCast_div_sub (m : ℕ) (s ρ : ℂ) :
     ((m : ℂ) / (s - ρ)).re = (m : ℝ) * ((s.re - ρ.re) / ‖s - ρ‖ ^ 2) := by
   rw [div_eq_mul_inv, ← Complex.ofReal_natCast, Complex.re_ofReal_mul, Complex.inv_def,
     Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im,
     mul_zero, sub_zero, Complex.normSq_eq_norm_sq, sub_re, div_eq_mul_inv]
+
 private lemma re_term_twist_vonMangoldt_ofReal {q : ℕ} (ψ : DirichletCharacter ℂ q)
     (σ : ℝ) (n : ℕ) :
     (LSeries.term (fun k : ℕ ↦ ψ k * (Λ k : ℂ)) (σ : ℂ) n).re =
@@ -141,6 +146,7 @@ private lemma re_term_twist_vonMangoldt_ofReal {q : ℕ} (ψ : DirichletCharacte
     have hrew : ψ n * (Λ n : ℂ) * (((n : ℝ) ^ (-σ) : ℝ) : ℂ) =
         (((Λ n : ℝ) * (n : ℝ) ^ (-σ) : ℝ) : ℂ) * ψ n := by push_cast; ring
     rw [hrew, Complex.re_ofReal_mul]
+
 private lemma neg_re_logDeriv_LFunction_ofReal_eq_tsum {q : ℕ} [NeZero q]
     (ψ : DirichletCharacter ℂ q) {σ : ℝ} (hσ : 1 < σ) :
     -(logDeriv ψ.LFunction (σ : ℂ)).re =
@@ -159,6 +165,7 @@ private lemma neg_re_logDeriv_LFunction_ofReal_eq_tsum {q : ℕ} [NeZero q]
   rw [show -(logDeriv ψ.LFunction (σ : ℂ)).re = (-(logDeriv ψ.LFunction (σ : ℂ))).re by simp,
     heq, LSeries, Complex.re_tsum hsumm]
   exact tsum_congr (re_term_twist_vonMangoldt_ofReal ψ σ)
+
 private lemma neg_re_logDeriv_zeta_ofReal_eq_tsum {σ : ℝ} (hσ : 1 < σ) :
     -(logDeriv riemannZeta (σ : ℂ)).re =
       (∑' n : ℕ, if n = 0 then (0 : ℝ) else (Λ n : ℝ) * (n : ℝ) ^ (-σ)) ∧
@@ -166,6 +173,7 @@ private lemma neg_re_logDeriv_zeta_ofReal_eq_tsum {σ : ℝ} (hσ : 1 < σ) :
   have h := neg_re_logDeriv_LFunction_ofReal_eq_tsum (1 : DirichletCharacter ℂ 1) hσ
   rw [LFunction_modOne_eq] at h
   simpa using h
+
 private lemma neg_re_logDeriv_zeta_add_LFunction_nonneg {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) {σ : ℝ} (hσ : 1 < σ) :
     0 ≤ -(logDeriv riemannZeta (σ : ℂ)).re + -(logDeriv χ.LFunction (σ : ℂ)).re := by
@@ -183,6 +191,7 @@ private lemma neg_re_logDeriv_zeta_add_LFunction_nonneg {q : ℕ} [NeZero q]
     rw [show (Λ n : ℝ) * (n : ℝ) ^ (-σ) + (Λ n : ℝ) * (n : ℝ) ^ (-σ) * (χ n).re =
         (Λ n : ℝ) * (n : ℝ) ^ (-σ) * (1 + (χ n).re) by ring]
     exact mul_nonneg hcoeff (by linarith)
+
 private lemma four_char_logDeriv_nonneg {q : ℕ} [NeZero q]
     (χ₁ χ₂ : DirichletCharacter ℂ q) (h₁ : χ₁ ^ 2 = 1) (h₂ : χ₂ ^ 2 = 1)
     {σ : ℝ} (hσ : 1 < σ) :
@@ -211,6 +220,7 @@ private lemma four_char_logDeriv_nonneg {q : ℕ} [NeZero q]
         (Λ n : ℝ) * (n : ℝ) ^ (-σ) * (χ₂ n).re + (Λ n : ℝ) * (n : ℝ) ^ (-σ) * ((χ₁ * χ₂) n).re =
         (Λ n : ℝ) * (n : ℝ) ^ (-σ) * ((1 + (χ₁ n).re) * (1 + (χ₂ n).re)) by rw [hmul_re]; ring]
     exact mul_nonneg hcoeff (mul_nonneg (by linarith) (by linarith))
+
 private lemma neg_re_logDeriv_changeLevel_le {M N : ℕ} [NeZero M] [NeZero N] (hMN : M ∣ N)
     (ψ : DirichletCharacter ℂ M) {s : ℂ} (hs : 1 < s.re) :
     -(logDeriv (changeLevel hMN ψ).LFunction s).re ≤
@@ -321,6 +331,7 @@ private lemma neg_re_logDeriv_changeLevel_le {M N : ℕ} [NeZero M] [NeZero N] (
   have hre_E : -(logDeriv E s).re ≤ 2 * Real.log N :=
     ((neg_re _).symm.trans_le (Complex.re_le_norm _)).trans (by rw [norm_neg]; exact hnorm_E)
   rw [hld_eq, add_re]; linarith
+
 /-- Uniform one-sided Landau logarithmic-derivative upper bound for every nonprincipal character
 `χ` modulo `q ≥ 3` on `1 < σ ≤ 2`. -/
 private lemma exists_neg_re_logDeriv_LFunction_add_sum_le :
@@ -369,6 +380,7 @@ private lemma exists_neg_re_logDeriv_LFunction_add_sum_le :
     (s := s) (by simpa [s] using hσ1)
   rw [changeLevel_primitiveCharacter] at hchg
   nlinarith
+
 private lemma zero_sum_term_nonneg {q : ℕ} [NeZero q] {ψ : DirichletCharacter ℂ q} (hne : ψ ≠ 1)
     {σ t : ℝ} (hσ : 1 < σ) {ρ : ℂ} (hρ : ψ.LFunction ρ = 0) :
     0 ≤ (dirichletZeroOrder ψ ρ : ℝ) *
@@ -377,6 +389,7 @@ private lemma zero_sum_term_nonneg {q : ℕ} [NeZero q] {ψ : DirichletCharacter
     by_contra h; push Not at h
     exact ψ.LFunction_ne_zero_of_one_le_re (Or.inl hne) h hρ
   exact mul_nonneg (Nat.cast_nonneg _) (div_nonneg (by linarith) (sq_nonneg _))
+
 private lemma exists_neg_re_logDeriv_zeta_all_t_le :
     ∃ C_ζ : ℝ, 1 ≤ C_ζ ∧ ∀ (σ t : ℝ), 1 < σ → σ ≤ 2 →
       -(logDeriv riemannZeta ((σ : ℂ) + (t : ℂ) * I)).re +
@@ -417,6 +430,7 @@ private lemma exists_neg_re_logDeriv_zeta_all_t_le :
     mul_le_mul (le_max_right _ _) hlog_le (Real.log_nonneg (by linarith [abs_nonneg t]))
       (by positivity)
   linarith
+
 private lemma zeta_zero_sum_term_nonneg {σ t : ℝ} (hσ : 1 < σ) {ρ : ℂ}
     (hρ : riemannZeta₁ ρ = 0) :
     0 ≤ (RiemannZeta.zetaZeroOrder ρ : ℝ) *
@@ -426,6 +440,7 @@ private lemma zeta_zero_sum_term_nonneg {σ t : ℝ} (hσ : 1 < σ) {ρ : ℂ}
     · linarith
     · linarith [h.2]
   exact mul_nonneg (Nat.cast_nonneg _) (div_nonneg (by linarith) (sq_nonneg _))
+
 private lemma log_mul_two_abs_add_four_le {q : ℕ} (hq : 3 ≤ q) (t : ℝ) :
     Real.log ((q : ℝ) * (|2 * t| + 4)) ≤ 4 * Real.log ((q : ℝ) * max 1 |t|) := by
   have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
@@ -445,22 +460,26 @@ private lemma log_mul_two_abs_add_four_le {q : ℕ} (hq : 3 ≤ q) (t : ℝ) :
   calc Real.log ((q : ℝ) * (|2 * t| + 4))
       ≤ Real.log (((q : ℝ) * max 1 |t|) ^ (4 : ℕ)) := Real.log_le_log (by positivity) hprod
     _ = 4 * Real.log ((q : ℝ) * max 1 |t|) := by rw [Real.log_pow]; norm_num
+
 private lemma log_mul_abs_add_four_le {q : ℕ} (hq : 3 ≤ q) (t : ℝ) :
     Real.log ((q : ℝ) * (|t| + 4)) ≤ 4 * Real.log ((q : ℝ) * max 1 |t|) := by
   have hqpos : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have hle : |t| + 4 ≤ |2 * t| + 4 := by
     rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]; linarith [abs_nonneg t]
   exact (Real.log_le_log (by positivity) (by gcongr)).trans (log_mul_two_abs_add_four_le hq t)
+
 private lemma log_abs_add_four_le {q : ℕ} (hq : 3 ≤ q) (t : ℝ) :
     Real.log (|t| + 4) ≤ 4 * Real.log ((q : ℝ) * max 1 |t|) := by
   have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
   exact (Real.log_le_log (by linarith [abs_nonneg t]) (by nlinarith [abs_nonneg t])).trans
     (log_mul_abs_add_four_le hq t)
+
 private lemma log_two_abs_add_four_le {q : ℕ} (hq : 3 ≤ q) (t : ℝ) :
     Real.log (|2 * t| + 4) ≤ 4 * Real.log ((q : ℝ) * max 1 |t|) := by
   have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
   exact (Real.log_le_log (by linarith [abs_nonneg (2 * t)])
     (by nlinarith [abs_nonneg (2 * t)])).trans (log_mul_two_abs_add_four_le hq t)
+
 private lemma one_le_log_q_mul_max {q : ℕ} (hq : 3 ≤ q) (t : ℝ) :
     (1 : ℝ) ≤ Real.log ((q : ℝ) * max 1 |t|) := by
   have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
@@ -469,6 +488,7 @@ private lemma one_le_log_q_mul_max {q : ℕ} (hq : 3 ≤ q) (t : ℝ) :
     linarith [Real.exp_one_lt_d9]
   calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
     _ ≤ Real.log ((q : ℝ) * max 1 |t|) := Real.log_le_log (Real.exp_pos 1) hge
+
 private lemma log_four_le_four_log {q : ℕ} (hq : 3 ≤ q) (t : ℝ) :
     Real.log 4 ≤ 4 * Real.log ((q : ℝ) * max 1 |t|) :=
   (Real.log_le_log (by norm_num) (by linarith [abs_nonneg t])).trans (log_abs_add_four_le hq t)
@@ -488,6 +508,7 @@ private lemma mem_closedBall_strip {c₀ r : ℝ} (hc : 2 ≤ c₀) (hr : c₀ +
     simpa only [sub_im, add_im, ofReal_im, mul_im, I_re, mul_zero, ofReal_re, I_im,
       mul_one, zero_add, add_zero] using him
   exact (Complex.norm_le_abs_re_add_abs_im _).trans (by linarith)
+
 private lemma zeta_real_pole_bound {C_ζ : ℝ} (hCζ : 1 ≤ C_ζ)
     (hζ_bd : ∀ (σ t : ℝ), 1 < σ → σ ≤ 2 →
       -(logDeriv riemannZeta ((σ : ℂ) + (t : ℂ) * I)).re ≤
@@ -502,6 +523,7 @@ private lemma zeta_real_pole_bound {C_ζ : ℝ} (hCζ : 1 ≤ C_ζ)
   rw [hdiv] at h
   have hlog4 := log_four_le_four_log hq t
   nlinarith
+
 private lemma same_im_zero_term_ge {σ t : ℝ} {ρ : ℂ} {m : ℕ} (ht : t = ρ.im)
     (hre : ρ.re < σ) (hm : 1 ≤ m) :
     1 / (σ - ρ.re) ≤
@@ -512,6 +534,7 @@ private lemma same_im_zero_term_ge {σ t : ℝ} {ρ : ℂ} {m : ℕ} (ht : t = �
   rw [hsub, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos,
     show (σ - ρ.re) / (σ - ρ.re) ^ 2 = 1 / (σ - ρ.re) by rw [sq]; field_simp [hpos.ne']]
   exact le_mul_of_one_le_left (by positivity) (by exact_mod_cast hm)
+
 /-- Principal character (`χ = 1`) has no zeros in `1 - c₀ / log (q * max 1 |s.im|) ≤ s.re`
 away from `s = 1`, via de la Vallée-Poussin's 3-4-1 inequality and continuity of
 `riemannZeta₁` at `s = 1`. -/
@@ -653,6 +676,7 @@ private lemma exists_principal_zero_free :
   have h2 : (3 * (1 / δ) + 4 * (1 / (17 * δ)) + 1 / (65 * δ) + 1 / (4 * δ)) * δ =
       3 + 4 / 17 + 1 / 65 + 1 / 4 := by field_simp [hδ_pos.ne']
   linarith
+
 /-- Core 3-4-1 zero-free exclusion for complex characters (`χ ^ 2 ≠ 1`) or real characters with
 large enough imaginary part (`|ρ.im| ≥ 1 / (2 * K * log (q * max 1 |ρ.im|))`). -/
 private lemma landau_341_exclude {C_L C_ζ : ℝ} (hCL : 1 ≤ C_L) (hCζ : 1 ≤ C_ζ)
@@ -766,6 +790,7 @@ private lemma landau_341_exclude {C_L C_ζ : ℝ} (hCL : 1 ≤ C_L) (hCζ : 1 �
   have h2 : (3 * (1 / δ) + 1 / (5 * δ) + 1 / (4 * δ)) * δ = 69 / 20 := by
     field_simp [hδ_pos.ne']; norm_num
   linarith
+
 /-- Lower bound on the single real-zero contribution `(σ - ρ.re) / ‖σ - ρ‖ ^ 2` at `σ = 1 + δ`
 when `1 - ρ.re ≤ δ / 30` and `ρ.im = 0`. -/
 private lemma real_zero_term_lb {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
@@ -794,6 +819,7 @@ private lemma real_zero_term_lb {q : ℕ} [NeZero q] {χ : DirichletCharacter �
   rw [hsimp]
   calc (30 / 31 : ℝ) / δ = 1 / ((31 / 30 : ℝ) * δ) := by field_simp [hδ_pos.ne']
     _ ≤ 1 / ((1 + δ) - ρ.re) := div_le_div_of_nonneg_left zero_le_one hpos (by linarith)
+
 /-- Parameter bounds for `δ = 3 / (2 * K * L)` when `76 ≤ K` and `1 ≤ L`. -/
 private lemma landau_delta3_props {K L : ℝ} (hK : 76 ≤ K) (hL : 1 ≤ L) :
     let δ : ℝ := 3 / (2 * K * L)
@@ -804,6 +830,7 @@ private lemma landau_delta3_props {K L : ℝ} (hK : 76 ≤ K) (hL : 1 ≤ L) :
   have hδ_le1 : 3 / (2 * K * L) ≤ 1 := by rw [div_le_one (by positivity)]; nlinarith
   refine ⟨hδ_pos, hδ_le1, by linarith, by linarith, ?_, by ring⟩
   field_simp [hKL_pos.ne']
+
 /-- For a real nonprincipal character `χ`, excludes off-real zeros (`ρ.im ≠ 0`) with small
 imaginary part `|ρ.im| < 1 / (2 * K * log (q * max 1 |ρ.im|))`. -/
 private lemma landau_real_small_im_exclude {C_L C_ζ : ℝ} (hCL : 1 ≤ C_L) (hCζ : 1 ≤ C_ζ)
@@ -913,6 +940,7 @@ private lemma landau_real_small_im_exclude {C_L C_ζ : ℝ} (hCL : 1 ≤ C_L) (h
   have h1 : 8 / (5 * δ) * δ = 8 / 5 := by field_simp [hδ_pos.ne']
   have h2 : 3 / (2 * δ) * δ = 3 / 2 := by field_simp [hδ_pos.ne']
   linarith
+
 /-- For a nonprincipal character `χ`, excludes a double real zero or two distinct real zeros
 of `χ` in `[1 - 1 / (20 * K * log q), 1)`. -/
 private lemma landau_same_char_unique_simple {C_L C_ζ : ℝ} (hCL : 1 ≤ C_L) (hCζ : 1 ≤ C_ζ)
@@ -1004,6 +1032,7 @@ private lemma landau_same_char_unique_simple {C_L C_ζ : ℝ} (hCL : 1 ≤ C_L) 
       have ht2 := hlb₂.trans (le_mul_of_one_le_left (hnn.trans hlb₂) hord₂)
       linarith
     exact hnot2 (hpair.trans hsum_ub)
+
 /-- For two distinct real nonprincipal characters `χ₁ ≠ χ₂` modulo `q ≥ 3`, they cannot both have
 real zeros in `[1 - 1 / (20 * K * log q), 1)`. -/
 private lemma landau_two_real_chars_exclude {C_L C_ζ : ℝ} (hCL : 1 ≤ C_L) (hCζ : 1 ≤ C_ζ)
@@ -1198,6 +1227,7 @@ theorem exists_landauPage_zero_free :
   subst hχ_eq
   exact ⟨rfl, (landau_same_char_unique_simple hCL hCζ hL_bd hζ_bd hq hne₁).2
     ρ₁ ρ₂ h0₁ h0₂ him₁ him₂ hre₁ hre₂⟩
+
 private lemma analyticOrderNatAt_finset_prod {ι : Type*} (s : Finset ι)
     (f : ι → ℂ → ℂ) (z₀ : ℂ)
     (han : ∀ i ∈ s, AnalyticAt ℂ (f i) z₀)

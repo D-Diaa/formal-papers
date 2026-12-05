@@ -52,10 +52,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- One-variable holomorphic Wirtinger derivative `∂_z f(z) = 2⁻¹ • (Df(z) 1 - i • Df(z) i)`. -/
 noncomputable def wirtingerZ (f : ℂ → E) (z : ℂ) : E := TauCeti.wirtingerDeriv f z 1
+
 /-- One-variable antiholomorphic Wirtinger derivative `∂_{\bar z} f(z)` of `f : ℂ → E` at `z`. -/
 noncomputable def wirtingerBarZ (f : ℂ → E) (z : ℂ) : E := TauCeti.conjWirtingerDeriv f z 1
 
 lemma wirtingerZ_def (f : ℂ → E) (z : ℂ) : wirtingerZ f z = TauCeti.wirtingerDeriv f z 1 := by rfl
+
 lemma wirtingerBarZ_def (f : ℂ → E) (z : ℂ) :
     wirtingerBarZ f z = TauCeti.conjWirtingerDeriv f z 1 := by rfl
 
@@ -63,6 +65,7 @@ lemma wirtingerBarZ_def (f : ℂ → E) (z : ℂ) :
 theorem wirtingerZ_eq_fderiv_smul (f : ℂ → E) (z : ℂ) :
     wirtingerZ f z = (2 : ℂ)⁻¹ • (fderiv ℝ f z 1 - I • fderiv ℝ f z I) := by
   simpa only [wirtingerZ_def, smul_eq_mul, mul_one] using TauCeti.wirtingerDeriv_apply f z 1
+
 /-- Defining formula for `wirtingerBarZ` on a complex normed space in terms of `fderiv ℝ`. -/
 theorem wirtingerBarZ_eq_fderiv_smul (f : ℂ → E) (z : ℂ) :
     wirtingerBarZ f z = (2 : ℂ)⁻¹ • (fderiv ℝ f z 1 + I • fderiv ℝ f z I) := by
@@ -83,6 +86,7 @@ theorem fderiv_apply_eq_smul_wirtingerZ_add_smul_wirtingerBarZ (f : ℂ → E) (
 /-- Germ congruence for `wirtingerZ`. -/
 theorem wirtingerZ_congr_of_eventuallyEq {f g : ℂ → E} {z : ℂ} (h : f =ᶠ[𝓝 z] g) :
     wirtingerZ f z = wirtingerZ g z := by rw [wirtingerZ_def, wirtingerZ_def, h.wirtingerDeriv_eq]
+
 /-- Germ congruence for `wirtingerBarZ`. -/
 theorem wirtingerBarZ_congr_of_eventuallyEq {f g : ℂ → E} {z : ℂ} (h : f =ᶠ[𝓝 z] g) :
     wirtingerBarZ f z = wirtingerBarZ g z := by
@@ -90,20 +94,25 @@ theorem wirtingerBarZ_congr_of_eventuallyEq {f g : ℂ → E} {z : ℂ} (h : f =
 
 @[simp] lemma wirtingerZ_const (c : E) (z : ℂ) : wirtingerZ (fun _ ↦ c) z = 0 := by
   simp [wirtingerZ_eq_fderiv_smul]
+
 @[simp] lemma wirtingerBarZ_const (c : E) (z : ℂ) : wirtingerBarZ (fun _ ↦ c) z = 0 := by
   simp [wirtingerBarZ_eq_fderiv_smul]
+
 @[simp] lemma wirtingerZ_const_smul (c : ℂ) (f : ℂ → E) (z : ℂ) :
     wirtingerZ (fun w ↦ c • f w) z = c • wirtingerZ f z := by
   change wirtingerZ (c • f) z = c • wirtingerZ f z
   rw [wirtingerZ_eq_fderiv_smul, wirtingerZ_eq_fderiv_smul, fderiv_const_smul_field c]
   simp only [FunLike.coe_smul, Pi.smul_apply]; module
+
 @[simp] lemma wirtingerBarZ_const_smul (c : ℂ) (f : ℂ → E) (z : ℂ) :
     wirtingerBarZ (fun w ↦ c • f w) z = c • wirtingerBarZ f z := by
   change (TauCeti.conjWirtingerDeriv (c • f) z) 1 = c • (TauCeti.conjWirtingerDeriv f z) 1
   rw [TauCeti.conjWirtingerDeriv_const_smul]; rfl
+
 @[simp] lemma wirtingerZ_neg (f : ℂ → E) (z : ℂ) :
     wirtingerZ (fun w ↦ -f w) z = -wirtingerZ f z := by
   simpa using wirtingerZ_const_smul (-1 : ℂ) f z
+
 @[simp] lemma wirtingerBarZ_neg (f : ℂ → E) (z : ℂ) :
     wirtingerBarZ (fun w ↦ -f w) z = -wirtingerBarZ f z := by
   simpa using wirtingerBarZ_const_smul (-1 : ℂ) f z
@@ -113,17 +122,20 @@ theorem wirtingerZ_add {f g : ℂ → E} {z : ℂ} (hf : DifferentiableAt ℝ f 
     (hg : DifferentiableAt ℝ g z) :
     wirtingerZ (fun w ↦ f w + g w) z = wirtingerZ f z + wirtingerZ g z := by
   change (TauCeti.wirtingerDeriv (f + g) z) 1 = _; rw [TauCeti.wirtingerDeriv_add hf hg]; rfl
+
 /-- Subtraction rule for `wirtingerZ` on real-differentiable maps. -/
 theorem wirtingerZ_sub {f g : ℂ → E} {z : ℂ} (hf : DifferentiableAt ℝ f z)
     (hg : DifferentiableAt ℝ g z) :
     wirtingerZ (fun w ↦ f w - g w) z = wirtingerZ f z - wirtingerZ g z := by
   change (TauCeti.wirtingerDeriv (f - g) z) 1 = _; rw [TauCeti.wirtingerDeriv_sub hf hg]; rfl
+
 /-- Additivity of `wirtingerBarZ` on real-differentiable maps. -/
 theorem wirtingerBarZ_add {f g : ℂ → E} {z : ℂ} (hf : DifferentiableAt ℝ f z)
     (hg : DifferentiableAt ℝ g z) :
     wirtingerBarZ (fun w ↦ f w + g w) z = wirtingerBarZ f z + wirtingerBarZ g z := by
   change (TauCeti.conjWirtingerDeriv (f + g) z) 1 = _
   rw [TauCeti.conjWirtingerDeriv_add hf hg]; rfl
+
 /-- Subtraction rule for `wirtingerBarZ` on real-differentiable maps. -/
 theorem wirtingerBarZ_sub {f g : ℂ → E} {z : ℂ} (hf : DifferentiableAt ℝ f z)
     (hg : DifferentiableAt ℝ g z) :
@@ -136,6 +148,7 @@ theorem wirtingerZ_smul {c : ℂ → ℂ} {f : ℂ → E} {z : ℂ} (hc : Differ
     (hf : DifferentiableAt ℝ f z) :
     wirtingerZ (fun w ↦ c w • f w) z = wirtingerZ c z • f z + c z • wirtingerZ f z := by
   simpa only [wirtingerZ_def, add_comm] using TauCeti.wirtingerDeriv_smul_apply hc hf 1
+
 /-- Scalar-action product rule for `wirtingerBarZ`. -/
 theorem wirtingerBarZ_smul {c : ℂ → ℂ} {f : ℂ → E} {z : ℂ} (hc : DifferentiableAt ℝ c z)
     (hf : DifferentiableAt ℝ f z) :
@@ -146,6 +159,7 @@ theorem wirtingerBarZ_smul {c : ℂ → ℂ} {f : ℂ → E} {z : ℂ} (hc : Dif
 theorem wirtingerBarZ_eq_zero_of_differentiableAt {f : ℂ → E} {z : ℂ}
     (hf : DifferentiableAt ℂ f z) : wirtingerBarZ f z = 0 := by
   simp [wirtingerBarZ_def, hf.conjWirtingerDeriv_eq_zero]
+
 /-- Agreement of `wirtingerZ` with `deriv` at a complex-differentiable point. -/
 theorem wirtingerZ_eq_deriv_of_differentiableAt {f : ℂ → E} {z : ℂ}
     (hf : DifferentiableAt ℂ f z) : wirtingerZ f z = deriv f z := by
@@ -155,6 +169,7 @@ theorem wirtingerZ_eq_deriv_of_differentiableAt {f : ℂ → E} {z : ℂ}
 theorem differentiableAt_complex_iff_wirtingerBarZ_eq_zero {f : ℂ → E} {z : ℂ}
     (hf : DifferentiableAt ℝ f z) : DifferentiableAt ℂ f z ↔ wirtingerBarZ f z = 0 :=
   TauCeti.differentiableAt_iff_conjWirtingerDeriv_apply_one_eq_zero hf
+
 /-- Holomorphicity on an open set `Ω ⊆ ℂ` for real-differentiable `f` iff `wirtingerBarZ = 0`. -/
 theorem differentiableOn_complex_iff_wirtingerBarZ_eq_zero {Ω : Set ℂ} (hΩ : IsOpen Ω)
     {f : ℂ → E} (hf : DifferentiableOn ℝ f Ω) :
@@ -170,15 +185,18 @@ theorem contDiffAt_wirtingerZ {f : ℂ → E} {z : ℂ} {m n : WithTop ℕ∞}
     (hf.fderiv_right hmn).clm_apply contDiffAt_const
   rw [funext (wirtingerZ_eq_fderiv_smul f)]
   exact ((h 1).sub ((h I).const_smul I)).const_smul (2 : ℂ)⁻¹
+
 /-- Smoothness loss by one order for `wirtingerBarZ` at a `C^n` point. -/
 theorem contDiffAt_wirtingerBarZ {f : ℂ → E} {z : ℂ} {m n : WithTop ℕ∞}
     (hf : ContDiffAt ℝ n f z) (hmn : m + 1 ≤ n) : ContDiffAt ℝ m (wirtingerBarZ f) z :=
   hf.conjWirtingerDeriv_apply hmn 1
+
 /-- Smoothness of `wirtingerZ` on an open set. -/
 theorem contDiffOn_wirtingerZ_of_isOpen {Ω : Set ℂ} (hΩ : IsOpen Ω) {f : ℂ → E}
     {m n : WithTop ℕ∞} (hf : ContDiffOn ℝ n f Ω) (hmn : m + 1 ≤ n) :
     ContDiffOn ℝ m (wirtingerZ f) Ω :=
   fun _ hz ↦ (contDiffAt_wirtingerZ (hf.contDiffAt (hΩ.mem_nhds hz)) hmn).contDiffWithinAt
+
 /-- Smoothness of `wirtingerBarZ` on an open set. -/
 theorem contDiffOn_wirtingerBarZ_of_isOpen {Ω : Set ℂ} (hΩ : IsOpen Ω) {f : ℂ → E}
     {m n : WithTop ℕ∞} (hf : ContDiffOn ℝ n f Ω) (hmn : m + 1 ≤ n) :
@@ -190,6 +208,7 @@ theorem wirtingerZ_pi_apply {ι : Type*} [Fintype ι] {f : ℂ → ι → E} {z 
     (hf : DifferentiableAt ℝ f z) (i : ι) :
     wirtingerZ f z i = wirtingerZ (fun w ↦ f w i) z := by
   rw [wirtingerZ_eq_fderiv_smul, wirtingerZ_eq_fderiv_smul, fderiv_apply hf i]; rfl
+
 /-- Coordinate evaluation commutes with `wirtingerBarZ` on finite products. -/
 theorem wirtingerBarZ_pi_apply {ι : Type*} [Fintype ι] {f : ℂ → ι → E} {z : ℂ}
     (hf : DifferentiableAt ℝ f z) (i : ι) :
@@ -206,10 +225,12 @@ section ComplexScalarAPI
 theorem wirtingerZ_eq_fderiv (f : ℂ → ℂ) (z : ℂ) :
     wirtingerZ f z = (fderiv ℝ f z 1 - I * fderiv ℝ f z I) / 2 := by
   rw [wirtingerZ_eq_fderiv_smul]; simp only [smul_eq_mul]; ring
+
 /-- Scalar quotient formula for `wirtingerBarZ` on `f : ℂ → ℂ`. -/
 theorem wirtingerBarZ_eq_fderiv (f : ℂ → ℂ) (z : ℂ) :
     wirtingerBarZ f z = (fderiv ℝ f z 1 + I * fderiv ℝ f z I) / 2 := by
   rw [wirtingerBarZ_eq_fderiv_smul]; simp only [smul_eq_mul]; ring
+
 /-- Scalar decomposition of the real Fréchet derivative `Df(z) v` for `f : ℂ → ℂ`. -/
 theorem fderiv_apply_eq_wirtingerZ_add_wirtingerBarZ (f : ℂ → ℂ) (z v : ℂ) :
     fderiv ℝ f z v = v * wirtingerZ f z + conj v * wirtingerBarZ f z := by
@@ -217,6 +238,7 @@ theorem fderiv_apply_eq_wirtingerZ_add_wirtingerBarZ (f : ℂ → ℂ) (z v : �
 
 @[simp, grind =] lemma wirtingerZ_id (z : ℂ) : wirtingerZ (fun w ↦ w) z = 1 := by
   change (TauCeti.wirtingerDeriv (id : ℂ → ℂ) z) 1 = 1; rw [TauCeti.wirtingerDeriv_id]; simp
+
 @[simp, grind =] lemma wirtingerBarZ_id (z : ℂ) : wirtingerBarZ (fun w ↦ w) z = 0 := by
   change (TauCeti.conjWirtingerDeriv (id : ℂ → ℂ) z) 1 = 0
   rw [TauCeti.conjWirtingerDeriv_id]; simp
@@ -227,6 +249,7 @@ theorem fderiv_apply_eq_wirtingerZ_add_wirtingerBarZ (f : ℂ → ℂ) (z v : �
   change wirtingerZ (↑conjCLE ∘ f) z = conj (wirtingerBarZ f z)
   rw [wirtingerZ_eq_fderiv, wirtingerBarZ_eq_fderiv, conjCLE.comp_fderiv, map_div₀, map_ofNat]
   apply ext <;> simp <;> ring
+
 /-- Antiholomorphic Wirtinger derivative of the complex conjugate `conj ∘ f`. -/
 @[simp] theorem wirtingerBarZ_conj (f : ℂ → ℂ) (z : ℂ) :
     wirtingerBarZ (fun w ↦ conj (f w)) z = conj (wirtingerZ f z) := by
@@ -236,17 +259,22 @@ theorem fderiv_apply_eq_wirtingerZ_add_wirtingerBarZ (f : ℂ → ℂ) (z v : �
 
 @[simp] lemma wirtingerZ_const_mul (c : ℂ) (f : ℂ → ℂ) (z : ℂ) :
     wirtingerZ (fun w ↦ c * f w) z = c * wirtingerZ f z := wirtingerZ_const_smul c f z
+
 @[simp] lemma wirtingerBarZ_const_mul (c : ℂ) (f : ℂ → ℂ) (z : ℂ) :
     wirtingerBarZ (fun w ↦ c * f w) z = c * wirtingerBarZ f z := wirtingerBarZ_const_smul c f z
+
 @[simp] lemma wirtingerZ_mul_const (f : ℂ → ℂ) (c : ℂ) (z : ℂ) :
     wirtingerZ (fun w ↦ f w * c) z = wirtingerZ f z * c := by
   simpa only [mul_comm c] using wirtingerZ_const_mul c f z
+
 @[simp] lemma wirtingerBarZ_mul_const (f : ℂ → ℂ) (c : ℂ) (z : ℂ) :
     wirtingerBarZ (fun w ↦ f w * c) z = wirtingerBarZ f z * c := by
   simpa only [mul_comm c] using wirtingerBarZ_const_mul c f z
+
 @[simp] lemma wirtingerZ_div_const (f : ℂ → ℂ) (c : ℂ) (z : ℂ) :
     wirtingerZ (fun w ↦ f w / c) z = wirtingerZ f z / c := by
   simp only [div_eq_mul_inv, wirtingerZ_mul_const]
+
 @[simp] lemma wirtingerBarZ_div_const (f : ℂ → ℂ) (c : ℂ) (z : ℂ) :
     wirtingerBarZ (fun w ↦ f w / c) z = wirtingerBarZ f z / c := by
   simp only [div_eq_mul_inv, wirtingerBarZ_mul_const]
@@ -256,6 +284,7 @@ theorem wirtingerZ_mul {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ 
     (hg : DifferentiableAt ℝ g z) :
     wirtingerZ (fun w ↦ f w * g w) z = wirtingerZ f z * g z + f z * wirtingerZ g z :=
   wirtingerZ_smul hf hg
+
 /-- Leibniz product rule for `wirtingerBarZ` on `ℂ → ℂ`. -/
 theorem wirtingerBarZ_mul {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z)
     (hg : DifferentiableAt ℝ g z) :
@@ -267,6 +296,7 @@ theorem wirtingerBarZ_pow {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ
     wirtingerBarZ (fun w ↦ f w ^ n) z = n * f z ^ (n - 1) * wirtingerBarZ f z := by
   change (TauCeti.conjWirtingerDeriv (fun w ↦ f w ^ n) z) 1 = _
   rw [TauCeti.conjWirtingerDeriv_fun_pow hf n]; rfl
+
 /-- Power rule for `wirtingerZ`. -/
 theorem wirtingerZ_pow {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) (n : ℕ) :
     wirtingerZ (fun w ↦ f w ^ n) z = n * f z ^ (n - 1) * wirtingerZ f z := by
@@ -284,6 +314,7 @@ theorem wirtingerZ_comp {f g : ℂ → ℂ} {z : ℂ} (hg : DifferentiableAt ℝ
     fderiv_apply_eq_wirtingerZ_add_wirtingerBarZ f z,
     one_mul, map_one, map_add, map_neg, map_mul, conj_I]
   ring_nf; rw [I_sq]; ring
+
 /-- Chain rule for `wirtingerBarZ` of a composition `g ∘ f` of real-differentiable scalar maps. -/
 theorem wirtingerBarZ_comp {f g : ℂ → ℂ} {z : ℂ} (hg : DifferentiableAt ℝ g (f z))
     (hf : DifferentiableAt ℝ f z) :
@@ -304,6 +335,7 @@ theorem wirtingerZ_inv {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f 
   rw [wirtingerZ_eq_deriv_of_differentiableAt hinv,
     wirtingerBarZ_eq_zero_of_differentiableAt hinv, deriv_inv, Function.comp_def] at hcomp
   rw [hcomp]; ring
+
 /-- Reciprocal rule for `wirtingerBarZ` at a nonzero real-differentiable point. -/
 theorem wirtingerBarZ_inv {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) (hf0 : f z ≠ 0) :
     wirtingerBarZ (fun w ↦ (f w)⁻¹) z = -wirtingerBarZ f z / f z ^ 2 := by
@@ -321,6 +353,7 @@ theorem wirtingerZ_exp {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f 
   rw [wirtingerZ_eq_deriv_of_differentiableAt hexp,
     wirtingerBarZ_eq_zero_of_differentiableAt hexp, deriv_exp] at hcomp
   simpa only [Function.comp_def, zero_mul, add_zero] using hcomp
+
 /-- Exponential rule for `wirtingerBarZ`. -/
 theorem wirtingerBarZ_exp {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
     wirtingerBarZ (fun w ↦ exp (f w)) z = exp (f z) * wirtingerBarZ f z := by
@@ -339,23 +372,30 @@ section RealWirtingerAPI
 /-- Holomorphic Wirtinger derivative `P_z(z) = (P_u(z) - i P_v(z)) / 2` of `P : ℂ → ℝ`. -/
 noncomputable def realWirtingerZ (P : ℂ → ℝ) (z : ℂ) : ℂ :=
   TauCeti.wirtingerDeriv (fun w ↦ (P w : ℂ)) z 1
+
 /-- Antiholomorphic Wirtinger derivative `P_{\bar z}(z)` of `P : ℂ → ℝ` at `z : ℂ`. -/
 noncomputable def realWirtingerBarZ (P : ℂ → ℝ) (z : ℂ) : ℂ :=
   TauCeti.conjWirtingerDeriv (fun w ↦ (P w : ℂ)) z 1
+
 /-- Mixed second Wirtinger derivative `P_{z\bar z}(z) = ∂_{\bar z}(P_z)(z)` of `P : ℂ → ℝ`. -/
 noncomputable def realWirtingerZZBar (P : ℂ → ℝ) (z : ℂ) : ℂ :=
   TauCeti.conjWirtingerDeriv (realWirtingerZ P) z 1
 
 lemma realWirtingerZ_def (P : ℂ → ℝ) (z : ℂ) :
     realWirtingerZ P z = TauCeti.wirtingerDeriv (fun w ↦ (P w : ℂ)) z 1 := by rfl
+
 lemma realWirtingerBarZ_def (P : ℂ → ℝ) (z : ℂ) :
     realWirtingerBarZ P z = TauCeti.conjWirtingerDeriv (fun w ↦ (P w : ℂ)) z 1 := by rfl
+
 lemma realWirtingerZZBar_def (P : ℂ → ℝ) (z : ℂ) :
     realWirtingerZZBar P z = TauCeti.conjWirtingerDeriv (realWirtingerZ P) z 1 := by rfl
+
 @[simp] lemma wirtingerZ_ofReal (P : ℂ → ℝ) (z : ℂ) :
     wirtingerZ (fun w ↦ (P w : ℂ)) z = realWirtingerZ P z := by rfl
+
 @[simp] lemma wirtingerBarZ_ofReal (P : ℂ → ℝ) (z : ℂ) :
     wirtingerBarZ (fun w ↦ (P w : ℂ)) z = realWirtingerBarZ P z := by rfl
+
 @[simp, grind =] lemma wirtingerBarZ_realWirtingerZ (P : ℂ → ℝ) (z : ℂ) :
     wirtingerBarZ (realWirtingerZ P) z = realWirtingerZZBar P z := by rfl
 
@@ -363,6 +403,7 @@ lemma realWirtingerZZBar_def (P : ℂ → ℝ) (z : ℂ) :
 @[simp, grind =] theorem realWirtingerBarZ_eq_conj (P : ℂ → ℝ) (z : ℂ) :
     realWirtingerBarZ P z = conj (realWirtingerZ P z) :=
   TauCeti.conjWirtingerDeriv_ofReal_comp_apply P z 1
+
 /-- Formula for `realWirtingerZ P z` via real directional derivatives along `1` and `I`. -/
 theorem realWirtingerZ_eq_fderiv (P : ℂ → ℝ) (z : ℂ) :
     realWirtingerZ P z = ((fderiv ℝ P z 1 : ℂ) - I * (fderiv ℝ P z I : ℂ)) / 2 := by
@@ -371,6 +412,7 @@ theorem realWirtingerZ_eq_fderiv (P : ℂ → ℝ) (z : ℂ) :
 
 @[simp, grind =] lemma realWirtingerZ_re (P : ℂ → ℝ) (z : ℂ) :
     (realWirtingerZ P z).re = fderiv ℝ P z 1 / 2 := by rw [realWirtingerZ_eq_fderiv]; simp
+
 @[simp, grind =] lemma realWirtingerZ_im (P : ℂ → ℝ) (z : ℂ) :
     (realWirtingerZ P z).im = -fderiv ℝ P z I / 2 := by
   rw [realWirtingerZ_eq_fderiv]; simp [neg_div]
@@ -394,6 +436,7 @@ theorem fderiv_real_apply_eq_two_mul_re_mul_realWirtingerZ (P : ℂ → ℝ) (z 
 theorem realWirtingerZ_congr_of_eventuallyEq {P Q : ℂ → ℝ} {z : ℂ} (h : P =ᶠ[𝓝 z] Q) :
     realWirtingerZ P z = realWirtingerZ Q z :=
   wirtingerZ_congr_of_eventuallyEq (h.fun_comp (fun r : ℝ ↦ (r : ℂ)))
+
 /-- Germ congruence for `realWirtingerZZBar`. -/
 theorem realWirtingerZZBar_congr_of_eventuallyEq {P Q : ℂ → ℝ} {z : ℂ} (h : P =ᶠ[𝓝 z] Q) :
     realWirtingerZZBar P z = realWirtingerZZBar Q z := by
@@ -403,6 +446,7 @@ theorem realWirtingerZZBar_congr_of_eventuallyEq {P Q : ℂ → ℝ} {z : ℂ} (
   exact Filter.eventuallyEq_of_mem (hVo.mem_nhds hzV) fun w hw ↦
     realWirtingerZ_congr_of_eventuallyEq
       (Filter.eventuallyEq_of_mem (hVo.mem_nhds hw) fun y hy ↦ hU (hUV hy))
+
 /-- Agreement of `realWirtingerZZBar P` with `wirtingerBarZ g` on an open set when `P_z = g`. -/
 theorem realWirtingerZZBar_eq_wirtingerBarZ_of_eqOn {Ω : Set ℂ} (hΩo : IsOpen Ω)
     {P : ℂ → ℝ} {g : ℂ → ℂ} (h : ∀ w ∈ Ω, realWirtingerZ P w = g w) {z : ℂ} (hz : z ∈ Ω) :
@@ -411,21 +455,27 @@ theorem realWirtingerZZBar_eq_wirtingerBarZ_of_eqOn {Ω : Set ℂ} (hΩo : IsOpe
 
 @[simp] lemma realWirtingerZ_const (c : ℝ) (z : ℂ) : realWirtingerZ (fun _ ↦ c) z = 0 := by
   simp [realWirtingerZ_eq_fderiv]
+
 @[simp] lemma realWirtingerZ_const_mul (c : ℝ) (P : ℂ → ℝ) (z : ℂ) :
     realWirtingerZ (fun w ↦ c * P w) z = (c : ℂ) * realWirtingerZ P z := by
   rw [← wirtingerZ_ofReal, ← wirtingerZ_ofReal]
   simpa only [ofReal_mul] using wirtingerZ_const_mul (c : ℂ) (fun w ↦ (P w : ℂ)) z
+
 @[simp] lemma realWirtingerZ_mul_const (P : ℂ → ℝ) (c : ℝ) (z : ℂ) :
     realWirtingerZ (fun w ↦ P w * c) z = realWirtingerZ P z * (c : ℂ) := by
   simpa only [mul_comm c, mul_comm (c : ℂ)] using realWirtingerZ_const_mul c P z
+
 @[simp] lemma realWirtingerZ_div_const (P : ℂ → ℝ) (c : ℝ) (z : ℂ) :
     realWirtingerZ (fun w ↦ P w / c) z = realWirtingerZ P z / (c : ℂ) := by
   simp only [div_eq_mul_inv, realWirtingerZ_mul_const, ofReal_inv]
+
 @[simp] lemma realWirtingerZ_neg (P : ℂ → ℝ) (z : ℂ) :
     realWirtingerZ (fun w ↦ -P w) z = -realWirtingerZ P z := by
   simpa using realWirtingerZ_const_mul (-1) P z
+
 @[simp, grind =] lemma realWirtingerZ_reCLM (z : ℂ) : realWirtingerZ re z = 1 / 2 := by
   change realWirtingerZ reCLM z = 1 / 2; rw [realWirtingerZ_eq_fderiv, reCLM.fderiv]; simp
+
 @[simp, grind =] lemma realWirtingerZ_imCLM (z : ℂ) : realWirtingerZ im z = -I / 2 := by
   change realWirtingerZ imCLM z = -I / 2
   rw [realWirtingerZ_eq_fderiv, imCLM.fderiv]; simp [neg_div]
@@ -436,12 +486,14 @@ theorem realWirtingerZ_add {P Q : ℂ → ℝ} {z : ℂ} (hP : DifferentiableAt 
     realWirtingerZ (fun w ↦ P w + Q w) z = realWirtingerZ P z + realWirtingerZ Q z := by
   rw [← wirtingerZ_ofReal]
   simpa only [ofReal_add, wirtingerZ_ofReal] using wirtingerZ_add hP.ofReal_comp hQ.ofReal_comp
+
 /-- Subtraction rule for `realWirtingerZ` on real-differentiable functions. -/
 theorem realWirtingerZ_sub {P Q : ℂ → ℝ} {z : ℂ} (hP : DifferentiableAt ℝ P z)
     (hQ : DifferentiableAt ℝ Q z) :
     realWirtingerZ (fun w ↦ P w - Q w) z = realWirtingerZ P z - realWirtingerZ Q z := by
   rw [← wirtingerZ_ofReal]
   simpa only [ofReal_sub, wirtingerZ_ofReal] using wirtingerZ_sub hP.ofReal_comp hQ.ofReal_comp
+
 /-- Leibniz product rule for `realWirtingerZ`. -/
 theorem realWirtingerZ_mul {P Q : ℂ → ℝ} {z : ℂ} (hP : DifferentiableAt ℝ P z)
     (hQ : DifferentiableAt ℝ Q z) :
@@ -458,6 +510,7 @@ theorem realWirtingerZ_comp_holomorphic {f : ℂ → ℂ} {M : ℂ → ℝ} {z :
   rw [wirtingerZ_comp hM.ofReal_comp (hf.restrictScalars ℝ),
     wirtingerZ_eq_deriv_of_differentiableAt hf,
     wirtingerBarZ_eq_zero_of_differentiableAt hf, map_zero, mul_zero, add_zero, wirtingerZ_ofReal]
+
 /-- Antiholomorphic Wirtinger derivative of `w ↦ f w * realWirtingerZ P w` for holomorphic `f`. -/
 theorem wirtingerBarZ_mul_realWirtingerZ_of_differentiableAt {f : ℂ → ℂ} {P : ℂ → ℝ} {z : ℂ}
     (hf : DifferentiableAt ℂ f z) (hP : DifferentiableAt ℝ (realWirtingerZ P) z) :
@@ -468,16 +521,20 @@ theorem wirtingerBarZ_mul_realWirtingerZ_of_differentiableAt {f : ℂ → ℂ} {
 @[simp] lemma realWirtingerZZBar_const (c : ℝ) (z : ℂ) :
     realWirtingerZZBar (fun _ ↦ c) z = 0 := by
   rw [← wirtingerBarZ_realWirtingerZ, funext (realWirtingerZ_const c), wirtingerBarZ_const]
+
 @[simp] lemma realWirtingerZZBar_const_mul (c : ℝ) (P : ℂ → ℝ) (z : ℂ) :
     realWirtingerZZBar (fun w ↦ c * P w) z = (c : ℂ) * realWirtingerZZBar P z := by
   rw [← wirtingerBarZ_realWirtingerZ, funext (realWirtingerZ_const_mul c P),
     wirtingerBarZ_const_mul, wirtingerBarZ_realWirtingerZ]
+
 @[simp] lemma realWirtingerZZBar_mul_const (P : ℂ → ℝ) (c : ℝ) (z : ℂ) :
     realWirtingerZZBar (fun w ↦ P w * c) z = realWirtingerZZBar P z * (c : ℂ) := by
   simpa only [mul_comm c, mul_comm (c : ℂ)] using realWirtingerZZBar_const_mul c P z
+
 @[simp] lemma realWirtingerZZBar_div_const (P : ℂ → ℝ) (c : ℝ) (z : ℂ) :
     realWirtingerZZBar (fun w ↦ P w / c) z = realWirtingerZZBar P z / (c : ℂ) := by
   simp only [div_eq_mul_inv, realWirtingerZZBar_mul_const, ofReal_inv]
+
 @[simp] lemma realWirtingerZZBar_neg (P : ℂ → ℝ) (z : ℂ) :
     realWirtingerZZBar (fun w ↦ -P w) z = -realWirtingerZZBar P z := by
   simpa using realWirtingerZZBar_const_mul (-1) P z
@@ -486,11 +543,13 @@ theorem wirtingerBarZ_mul_realWirtingerZ_of_differentiableAt {f : ℂ → ℂ} {
 theorem contDiffAt_realWirtingerZ {P : ℂ → ℝ} {z : ℂ} {m n : WithTop ℕ∞}
     (hP : ContDiffAt ℝ n P z) (hmn : m + 1 ≤ n) : ContDiffAt ℝ m (realWirtingerZ P) z :=
   contDiffAt_wirtingerZ (ofRealCLM.contDiff.contDiffAt.comp z hP) hmn
+
 /-- Smoothness loss by one order for `realWirtingerZ` on an open set. -/
 theorem contDiffOn_realWirtingerZ_of_isOpen {Ω : Set ℂ} (hΩ : IsOpen Ω) {P : ℂ → ℝ}
     {m n : WithTop ℕ∞} (hP : ContDiffOn ℝ n P Ω) (hmn : m + 1 ≤ n) :
     ContDiffOn ℝ m (realWirtingerZ P) Ω :=
   fun _ hz ↦ (contDiffAt_realWirtingerZ (hP.contDiffAt (hΩ.mem_nhds hz)) hmn).contDiffWithinAt
+
 /-- For a `C^2` real function `P` on an open set `Ω ⊆ ℂ`, `realWirtingerZ P` is `C^1` on `Ω`. -/
 theorem contDiffOn_realWirtingerZ {Ω : Set ℂ} (hΩ : IsOpen Ω) {P : ℂ → ℝ}
     (hP : ContDiffOn ℝ 2 P Ω) : ContDiffOn ℝ 1 (realWirtingerZ P) Ω :=
@@ -500,15 +559,18 @@ theorem contDiffOn_realWirtingerZ {Ω : Set ℂ} (hΩ : IsOpen Ω) {P : ℂ → 
 theorem realWirtingerZZBar_eq_leviForm {P : ℂ → ℝ} {z : ℂ} (hP : ContDiffAt ℝ 2 P z) :
     realWirtingerZZBar P z = TauCeti.leviForm P z 1 1 :=
   TauCeti.conjWirtingerDeriv_wirtingerDeriv_eq_leviForm hP 1 1
+
 /-- Symmetry of mixed Wirtinger derivatives `(P_{\bar z})_z = P_{z\bar z}` for `C^2` real `P`. -/
 theorem wirtingerZ_realWirtingerBarZ_eq_realWirtingerZZBar {P : ℂ → ℝ} {z : ℂ}
     (hP : ContDiffAt ℝ 2 P z) : wirtingerZ (realWirtingerBarZ P) z = realWirtingerZZBar P z :=
   (TauCeti.wirtingerDeriv_conjWirtingerDeriv_eq_leviForm hP 1 1).trans
     (realWirtingerZZBar_eq_leviForm hP).symm
+
 /-- Reality `(P_{z\bar z}).im = 0` of `realWirtingerZZBar` for a `C^2` real function. -/
 theorem realWirtingerZZBar_im_eq_zero {P : ℂ → ℝ} {z : ℂ} (hP : ContDiffAt ℝ 2 P z) :
     (realWirtingerZZBar P z).im = 0 := by
   rw [realWirtingerZZBar_eq_leviForm hP, TauCeti.leviForm_apply_self hP, ofReal_im]
+
 /-- Self-conjugacy `conj (P_{z\bar z}) = P_{z\bar z}` for a `C^2` real function `P`. -/
 theorem conj_realWirtingerZZBar {P : ℂ → ℝ} {z : ℂ} (hP : ContDiffAt ℝ 2 P z) :
     conj (realWirtingerZZBar P z) = realWirtingerZZBar P z :=
@@ -523,6 +585,7 @@ theorem realWirtingerZZBar_add {P Q : ℂ → ℝ} {z : ℂ} (hP : ContDiffAt �
   change realWirtingerZZBar (P + Q) z = _
   rw [realWirtingerZZBar_eq_leviForm hsum, TauCeti.leviForm_add hP hQ,
     realWirtingerZZBar_eq_leviForm hP, realWirtingerZZBar_eq_leviForm hQ]; rfl
+
 /-- Subtraction rule for `realWirtingerZZBar` at a `C^2` point. -/
 theorem realWirtingerZZBar_sub {P Q : ℂ → ℝ} {z : ℂ} (hP : ContDiffAt ℝ 2 P z)
     (hQ : ContDiffAt ℝ 2 Q z) :
@@ -538,6 +601,7 @@ theorem four_mul_realWirtingerZZBar_re {P : ℂ → ℝ} {z : ℂ} (hP : ContDif
   have hI := (hP.hasFDerivAt_fderiv_apply le_rfl (I : ℂ)).fderiv
   rw [realWirtingerZZBar_eq_leviForm hP, TauCeti.re_leviForm_apply, h1, hI]
   simp only [ContinuousLinearMap.flip_apply, smul_eq_mul, mul_one]; ring
+
 /-- Complexified Laplacian identity `4 P_{z\bar z} = P_{uu} + P_{vv}` for `C^2` real `P`. -/
 theorem four_mul_realWirtingerZZBar {P : ℂ → ℝ} {z : ℂ} (hP : ContDiffAt ℝ 2 P z) :
     4 * realWirtingerZZBar P z =
@@ -576,6 +640,7 @@ theorem eq_add_const_pi_of_realWirtingerZ_eq {ι : Type*} {Ω : Set ℂ}
 
 private noncomputable def wirtingerOneFormCLM : ℂ →L[ℝ] (ℂ →L[ℝ] ℝ) :=
   (ContinuousLinearMap.compL ℝ ℂ ℂ ℝ ((2 : ℝ) • reCLM)).comp (ContinuousLinearMap.mul ℝ ℂ)
+
 private lemma wirtingerOneFormCLM_apply (w v : ℂ) :
     wirtingerOneFormCLM w v = 2 * (w * v).re := rfl
 

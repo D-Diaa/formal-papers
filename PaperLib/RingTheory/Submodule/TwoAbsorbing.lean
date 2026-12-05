@@ -800,6 +800,7 @@ variable {R₁ R₂ M₁ M₂ : Type*} [CommSemiring R₁] [CommSemiring R₂]
   [AddCommMonoid M₁] [AddCommMonoid M₂] [Module R₁ M₁] [Module R₂ M₂]
 
 private lemma fst_prodPair_smul (r : R₁ × R₂) (m : M₁ × M₂) : (r • m).1 = r.1 • m.1 := rfl
+
 private lemma snd_prodPair_smul (r : R₁ × R₂) (m : M₁ × M₂) : (r • m).2 = r.2 • m.2 := rfl
 
 /-- Product submodule $F_1 \times F_2 \le M_1 \times M_2$ over $R_1 \times R_2$. -/

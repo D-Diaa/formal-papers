@@ -45,36 +45,45 @@ variable {I : Type*}
 and `f (S ∪ T) + f (S ∩ T) ≤ f S + f T` for all `S, T : Finset I`. -/
 def IsPolymatroidRank [DecidableEq I] (f : Finset I → ℝ) : Prop :=
   f ∅ = 0 ∧ Monotone f ∧ ∀ S T : Finset I, f (S ∪ T) + f (S ∩ T) ≤ f S + f T
+
 /-- Definitional unfolding of `IsPolymatroidRank`. -/
 lemma isPolymatroidRank_def [DecidableEq I] (f : Finset I → ℝ) :
     IsPolymatroidRank f =
       (f ∅ = 0 ∧ Monotone f ∧ ∀ S T : Finset I, f (S ∪ T) + f (S ∩ T) ≤ f S + f T) := rfl
+
 /-- Equivalence characterization of `IsPolymatroidRank`. -/
 @[simp, grind =] lemma isPolymatroidRank_iff [DecidableEq I] {f : Finset I → ℝ} :
     IsPolymatroidRank f ↔
       f ∅ = 0 ∧ Monotone f ∧ ∀ S T : Finset I, f (S ∪ T) + f (S ∩ T) ≤ f S + f T := Iff.rfl
+
 /-- A polymatroid rank function vanishes on `∅`. -/
 lemma IsPolymatroidRank.map_empty [DecidableEq I] {f : Finset I → ℝ} (hf : IsPolymatroidRank f) :
     f ∅ = 0 := hf.1
+
 /-- A polymatroid rank function is monotone under subset inclusion. -/
 lemma IsPolymatroidRank.mono [DecidableEq I] {f : Finset I → ℝ} (hf : IsPolymatroidRank f) :
     Monotone f := hf.2.1
+
 /-- A polymatroid rank function satisfies submodularity `f (S ∪ T) + f (S ∩ T) ≤ f S + f T`. -/
 lemma IsPolymatroidRank.submodular [DecidableEq I] {f : Finset I → ℝ} (hf : IsPolymatroidRank f)
     (S T : Finset I) : f (S ∪ T) + f (S ∩ T) ≤ f S + f T := hf.2.2 S T
+
 /-- The identically zero function on `Finset I` is a polymatroid rank function. -/
 theorem IsPolymatroidRank.zero [DecidableEq I] : IsPolymatroidRank (fun _ : Finset I ↦ (0 : ℝ)) :=
   ⟨rfl, monotone_const, fun _ _ ↦ by simp⟩
+
 /-- Pointwise sums of polymatroid rank functions are polymatroid rank functions. -/
 theorem IsPolymatroidRank.add [DecidableEq I] {f g : Finset I → ℝ} (hf : IsPolymatroidRank f)
     (hg : IsPolymatroidRank g) : IsPolymatroidRank (fun S ↦ f S + g S) :=
   ⟨by simp [hf.map_empty, hg.map_empty], hf.mono.add hg.mono,
     fun S T ↦ by linarith [hf.submodular S T, hg.submodular S T]⟩
+
 /-- Nonnegative scalar multiples of polymatroid rank functions are polymatroid rank functions. -/
 theorem IsPolymatroidRank.const_mul [DecidableEq I] {f : Finset I → ℝ} (hf : IsPolymatroidRank f)
     {c : ℝ} (hc : 0 ≤ c) : IsPolymatroidRank (fun S ↦ c * f S) :=
   ⟨by simp [hf.map_empty], fun _ _ hST ↦ mul_le_mul_of_nonneg_left (hf.mono hST) hc,
     fun S T ↦ by linarith [mul_le_mul_of_nonneg_left (hf.submodular S T) hc]⟩
+
 /-- Restricting a polymatroid rank function `f : Finset I → ℝ` to subsets of `U : Finset I` yields
 a polymatroid rank function on `↥U`. -/
 theorem IsPolymatroidRank.subtype [DecidableEq I] {f : Finset I → ℝ} (hf : IsPolymatroidRank f)
@@ -84,10 +93,12 @@ theorem IsPolymatroidRank.subtype [DecidableEq I] {f : Finset I → ℝ} (hf : I
   dsimp only
   rw [Finset.image_union, Finset.image_inter _ _ fun _ _ h ↦ Subtype.ext h]
   exact hf.submodular _ _
+
 /-- Every polymatroid rank function is nonnegative on all finite subsets. -/
 theorem IsPolymatroidRank.nonneg [DecidableEq I] {f : Finset I → ℝ} (hf : IsPolymatroidRank f)
     (S : Finset I) : 0 ≤ f S :=
   hf.map_empty ▸ hf.mono (Finset.empty_subset S)
+
 /-- **Marginal diminishing returns**: for any polymatroid rank function `f`, any inclusion `S ⊆ T`,
 and any element `i : I` (whether or not `i ∈ T`), `f (insert i T) - f T ≤ f (insert i S) - f S`. -/
 theorem IsPolymatroidRank.insert_sub_le_insert_sub [DecidableEq I] {f : Finset I → ℝ}
@@ -128,6 +139,7 @@ private lemma fin_sum_prefix_sub [DecidableEq I] (f : Finset I → ℝ) {m : ℕ
       linarith
   have hall : Finset.univ.filter (fun r : Fin m ↦ r.val < m) = Finset.univ := by ext r; simp
   simpa [hall] using hrange m le_rfl
+
 /-- **Polymatroid prefix telescoping identity**: for any enumeration `e : Fin m → I` of a subset
 `S = Finset.univ.image e`, `f S` telescopes as the sum of prefix increments
 `f ({e 0, ..., e r}) - f ({e 0, ..., e (r - 1)})`. -/
@@ -150,26 +162,32 @@ private lemma shannonEntropyReal_fintype_congr {Y : Type*} (inst₁ inst₂ : Fi
   rw [@shannonEntropyReal_def Y inst₁ _, @shannonEntropyReal_def Y inst₂ _]
   refine Finset.sum_congr ?_ fun _ _ ↦ rfl
   ext y; simp [@Finset.mem_univ Y inst₁, @Finset.mem_univ Y inst₂]
+
 private lemma shannonEntropyRVReal_fintype_congr {Ω Y : Type*} [MeasurableSpace Ω]
     (inst₁ inst₂ : Fintype Y) [MeasurableSpace Y] (V : Ω → Y) (P : Measure Ω) :
     @shannonEntropyRVReal Y Ω _ inst₁ _ V P = @shannonEntropyRVReal Y Ω _ inst₂ _ V P := by
   rw [@shannonEntropyRVReal_def Y Ω _ inst₁ _, @shannonEntropyRVReal_def Y Ω _ inst₂ _]
   exact shannonEntropyReal_fintype_congr inst₁ inst₂ (P.map V)
+
 private lemma measurable_finset_restrict {I : Type*} {X : I → Type*} [∀ i, MeasurableSpace (X i)]
     (S : Finset I) : Measurable (S.restrict : (∀ i : I, X i) → (∀ i : S, X i)) :=
   measurable_pi_iff.mpr fun (i : ↥S) ↦ measurable_pi_apply i.1
+
 private lemma measurable_finset_restrict₂ {I : Type*} {X : I → Type*} [∀ i, MeasurableSpace (X i)]
     {S T : Finset I} (hST : S ⊆ T) : Measurable (Finset.restrict₂ (π := X) hST) :=
   measurable_pi_iff.mpr fun (i : ↥S) ↦ measurable_pi_apply (⟨i.1, hST i.2⟩ : ↥T)
+
 /-- Real-valued joint Shannon entropy $h_\mu(S) = H_{\mathbb{R}}((\pi_S)_\# \mu)$ of the coordinate
 projection `S.restrict : (∀ i : I, X i) → (∀ i : S, X i)` under a measure `μ`. -/
 def subsetEntropyReal {I : Type*} {X : I → Type*} [∀ i, Fintype (X i)]
     [∀ i, MeasurableSpace (X i)] (μ : Measure (∀ i : I, X i)) (S : Finset I) : ℝ := by
   classical exact shannonEntropyReal (μ.map S.restrict)
+
 /-- Definitional unfolding of `subsetEntropyReal`. -/
 lemma subsetEntropyReal_def {I : Type*} {X : I → Type*} [∀ i, Fintype (X i)]
     [∀ i, MeasurableSpace (X i)] (μ : Measure (∀ i : I, X i)) (S : Finset I) :
     subsetEntropyReal μ S = by classical exact shannonEntropyReal (μ.map S.restrict) := rfl
+
 /-- When `[DecidableEq I]` is in scope, `subsetEntropyReal μ S` equals
 `shannonEntropyReal (μ.map S.restrict)`. -/
 theorem subsetEntropyReal_eq_shannonEntropyReal {I : Type*} [DecidableEq I] {X : I → Type*}
@@ -178,6 +196,7 @@ theorem subsetEntropyReal_eq_shannonEntropyReal {I : Type*} [DecidableEq I] {X :
     subsetEntropyReal μ S = shannonEntropyReal (μ.map S.restrict) := by
   rw [subsetEntropyReal_def]
   exact shannonEntropyReal_fintype_congr _ _ (μ.map S.restrict)
+
 /-- Joint Shannon entropy of the empty coordinate subset vanishes. -/
 @[simp, grind =] theorem subsetEntropyReal_empty {I : Type*} {X : I → Type*} [∀ i, Fintype (X i)]
     [∀ i, MeasurableSpace (X i)] (μ : Measure (∀ i : I, X i)) [IsProbabilityMeasure μ] :
@@ -194,6 +213,7 @@ theorem subsetEntropyReal_eq_shannonEntropyReal {I : Type*} [DecidableEq I] {X :
     rcases hs_eq with rfl | rfl <;>
       simp [Measure.map_apply (measurable_finset_restrict (X := X) ∅) hs]
   rw [hmap, shannonEntropyReal_dirac]
+
 /-- On a finite index type `I`, `subsetEntropyReal μ Finset.univ` equals `shannonEntropyReal μ`. -/
 @[simp, grind =] theorem subsetEntropyReal_univ {I : Type*} [DecidableEq I] [Fintype I]
     {X : I → Type*} [∀ i, Fintype (X i)] [∀ i, MeasurableSpace (X i)]
@@ -209,17 +229,20 @@ theorem subsetEntropyReal_eq_shannonEntropyReal {I : Type*} [DecidableEq I] {X :
       measurable_invFun := measurable_pi_iff.mpr fun i ↦
         measurable_pi_apply (⟨i, Finset.mem_univ i⟩ : ↥(Finset.univ : Finset I)) }
   exact shannonEntropyReal_map_equiv e μ
+
 /-- Joint Shannon entropy $H_{P,\mathbb{R}}((U_i)_{i \in S})$ of the coordinate tuple
 `(fun ω (i : S) ↦ U i.1 ω)` of random variables `U : ∀ i : I, Ω → X i` under `P`. -/
 def subsetEntropyRVReal {Ω I : Type*} [MeasurableSpace Ω] {X : I → Type*} [∀ i, Fintype (X i)]
     [∀ i, MeasurableSpace (X i)] (U : ∀ i : I, Ω → X i) (P : Measure Ω) (S : Finset I) : ℝ := by
   classical exact shannonEntropyRVReal (fun ω (i : S) ↦ U i.1 ω) P
+
 /-- Definitional unfolding of `subsetEntropyRVReal`. -/
 lemma subsetEntropyRVReal_def {Ω I : Type*} [MeasurableSpace Ω] {X : I → Type*}
     [∀ i, Fintype (X i)] [∀ i, MeasurableSpace (X i)] (U : ∀ i : I, Ω → X i) (P : Measure Ω)
     (S : Finset I) :
     subsetEntropyRVReal U P S = by classical exact shannonEntropyRVReal (fun ω (i : S) ↦ U i.1 ω) P
       := rfl
+
 /-- When `[DecidableEq I]` is in scope, `subsetEntropyRVReal U P S` equals
 `shannonEntropyRVReal (fun ω (i : S) ↦ U i.1 ω) P`. -/
 theorem subsetEntropyRVReal_eq_shannonEntropyRVReal {Ω I : Type*} [MeasurableSpace Ω]
@@ -228,6 +251,7 @@ theorem subsetEntropyRVReal_eq_shannonEntropyRVReal {Ω I : Type*} [MeasurableSp
     subsetEntropyRVReal U P S = shannonEntropyRVReal (fun ω (i : S) ↦ U i.1 ω) P := by
   rw [subsetEntropyRVReal_def]
   exact shannonEntropyRVReal_fintype_congr _ _ (fun ω (i : S) ↦ U i.1 ω) P
+
 /-- When every coordinate `U i` is measurable, `subsetEntropyRVReal U P S` coincides with
 `subsetEntropyReal (P.map fun ω i ↦ U i ω) S`. -/
 theorem subsetEntropyRVReal_eq_subsetEntropyReal_map {Ω I : Type*} [MeasurableSpace Ω]
@@ -238,6 +262,7 @@ theorem subsetEntropyRVReal_eq_subsetEntropyReal_map {Ω I : Type*} [MeasurableS
   rw [subsetEntropyRVReal_eq_shannonEntropyRVReal, subsetEntropyReal_eq_shannonEntropyReal,
     shannonEntropyRVReal_def, Measure.map_map (measurable_finset_restrict S)
       (measurable_pi_iff.mpr hU)]; rfl
+
 /-- Joint random-variable subset Shannon entropy of the empty subset vanishes. -/
 @[simp, grind =] theorem subsetEntropyRVReal_empty {Ω I : Type*} [MeasurableSpace Ω]
     {X : I → Type*} [∀ i, Fintype (X i)] [∀ i, MeasurableSpace (X i)] (U : ∀ i : I, Ω → X i)
@@ -249,6 +274,7 @@ theorem subsetEntropyRVReal_eq_subsetEntropyReal_map {Ω I : Type*} [MeasurableS
   rw [show (fun ω (i : (∅ : Finset I)) ↦ U i.1 ω) = fun _ : Ω ↦ x₀ by
         funext ω; exact Subsingleton.elim _ _,
     Measure.map_const, measure_univ, one_smul, shannonEntropyReal_dirac]
+
 /-- On a finite index type `I`, `subsetEntropyRVReal U P Finset.univ` equals the joint entropy
 `shannonEntropyRVReal (fun ω i ↦ U i ω) P` for a.e.-measurable coordinates `U i`. -/
 @[simp, grind =] theorem subsetEntropyRVReal_univ {Ω I : Type*} [MeasurableSpace Ω]
@@ -266,6 +292,7 @@ theorem subsetEntropyRVReal_eq_subsetEntropyReal_map {Ω I : Type*} [MeasurableS
       measurable_invFun := measurable_pi_iff.mpr fun i ↦
         measurable_pi_apply (⟨i, Finset.mem_univ i⟩ : ↥(Finset.univ : Finset I)) }
   exact shannonEntropyRVReal_comp_equiv e (AEMeasurable.of_eval hU)
+
 /-- Coordinate monotonicity of subset joint Shannon entropy: `S ⊆ T → h_μ(S) ≤ h_μ(T)`. -/
 theorem subsetEntropyReal_mono {I : Type*} {X : I → Type*} [∀ i, Fintype (X i)]
     [∀ i, MeasurableSpace (X i)] [∀ i, MeasurableSingletonClass (X i)]
@@ -287,6 +314,7 @@ private lemma pmf_map_apply_toReal {α β : Type*} [Fintype α] [DecidableEq β]
       by_cases h : f x = y <;> [simp [h]; simp [h, Ne.symm h]]
   rw [h1, ENNReal.toReal_sum fun x _ ↦ by split_ifs <;> [exact p.apply_ne_top x; simp]]
   exact Finset.sum_congr rfl fun x _ ↦ by split_ifs <;> simp
+
 private lemma pmfShannonEntropyReal_map_eq_sum {α β : Type*} [Fintype α] [Fintype β]
     (p : PMF α) (f : α → β) :
     pmfShannonEntropyReal (p.map f) =
@@ -312,6 +340,7 @@ private lemma pmfShannonEntropyReal_map_eq_sum {α β : Type*} [Fintype α] [Fin
   · simp
   · intro y _ hy; simp [Ne.symm hy]
   · simp
+
 private lemma pmf_conditional_subadd {A B C : Type*} [Fintype A] [Fintype B] [Fintype C]
     (p : PMF (A × B × C)) :
     pmfShannonEntropyReal p + pmfShannonEntropyReal (p.map fun z ↦ z.2.2) ≤
@@ -447,6 +476,7 @@ private def unionSplitEquiv {I : Type*} [DecidableEq I] {X : I → Type*} (S T :
     · ext ⟨i, hi⟩; obtain ⟨hS, hT⟩ := Finset.mem_sdiff.mp hi; simp [hS, hT]
     · ext1 <;> [ (ext ⟨i, hi⟩; simp [(Finset.mem_sdiff.mp hi).2]);
         (ext ⟨i, hi⟩; obtain ⟨hS, hT⟩ := Finset.mem_inter.mp hi; simp [hS, hT]) ]
+
 private def sdiffInterEquiv {I : Type*} [DecidableEq I] {X : I → Type*} (S T : Finset I) :
     (∀ i : ↥S, X i) ≃ (∀ i : ↥(S \ T), X i) × (∀ i : ↥(S ∩ T), X i) where
   toFun f := (fun i ↦ f ⟨i.1, (Finset.mem_sdiff.mp i.2).1⟩,
@@ -457,6 +487,7 @@ private def sdiffInterEquiv {I : Type*} [DecidableEq I] {X : I → Type*} (S T :
   right_inv := fun ⟨_, _⟩ ↦ by
     ext1 <;> [ (ext ⟨i, hi⟩; simp [(Finset.mem_sdiff.mp hi).2]);
       (ext ⟨i, hi⟩; simp [(Finset.mem_inter.mp hi).2]) ]
+
 /-- **Submodularity of subset joint Shannon entropy** (strong subadditivity on coordinate subsets):
 `h_μ(S ∪ T) + h_μ(S ∩ T) ≤ h_μ(S) + h_μ(T)`. -/
 theorem subsetEntropyReal_submodular {I : Type*} [DecidableEq I] {X : I → Type*}
@@ -510,6 +541,7 @@ theorem subsetEntropyReal_submodular {I : Type*} [DecidableEq I] {X : I → Type
     rw [← hT_map]; exact (pmfShannonEntropyReal_map_of_injective _ eT.injective).symm
   rw [hr_eq, hC_eq, hS_eq, hT_eq]
   exact pmf_conditional_subadd p
+
 /-- **Fujishige's Entropic Polymatroid Theorem**: for any family `(X i)_{i ∈ I}` of finite
 measurable singleton spaces and any probability measure `μ` on `∀ i : I, X i`, `subsetEntropyReal μ`
 is a polymatroid rank function on `I`. -/
@@ -539,6 +571,7 @@ private lemma subsetEntropyRVReal_eq_filter {Ω I : Type*} [MeasurableSpace Ω] 
     AEMeasurable.map_map_of_aemeasurable
       (e.measurable.comp (measurable_finset_restrict AF)).aemeasurable
       (AEMeasurable.of_eval fun i : ↥W ↦ hU i.1)]; rfl
+
 /-- Random-variable form of Fujishige's entropic polymatroid theorem for a family of
 a.e.-measurable random variables `U : ∀ i : I, Ω → X i` on a probability space `(Ω, P)`. -/
 theorem isPolymatroidRank_subsetEntropyRVReal {Ω I : Type*} [MeasurableSpace Ω] [DecidableEq I]
@@ -614,6 +647,7 @@ theorem IsPolymatroidRank.mul_univ_le_sum_mul {I α : Type*} [Fintype I] [Decida
           by_cases h : e r ∈ S a <;> simp [h]
     _ ≤ ∑ a ∈ s, w a * f (S a) :=
           Finset.sum_le_sum fun a ha ↦ mul_le_mul_of_nonneg_left (hU_bound (S a)) (hw a ha)
+
 /-- Uniform $k$-cover specialization of abstract Shearer's inequality ($w_a = 1$). -/
 theorem IsPolymatroidRank.natCast_mul_univ_le_sum {I α : Type*} [Fintype I] [DecidableEq I]
     {f : Finset I → ℝ} (hf : IsPolymatroidRank f) (s : Finset α) (S : α → Finset I) {k : ℕ}
@@ -622,6 +656,7 @@ theorem IsPolymatroidRank.natCast_mul_univ_le_sum {I α : Type*} [Fintype I] [De
   have h := hf.mul_univ_le_sum_mul s S (w := fun _ ↦ 1) (fun _ _ ↦ zero_le_one) (k := (k : ℝ))
     fun i ↦ by rw [Finset.sum_const, nsmul_eq_mul, mul_one]; exact_mod_cast hcov i
   simpa using h
+
 /-- **Entropic Shearer's Lemma**: for any probability measure `μ` on a finite product
 `∀ i : I, X i` of finite measurable singleton spaces and any fractional $k$-cover `(S a, w a)`,
 `k * shannonEntropyReal μ ≤ ∑ a ∈ s, w a * subsetEntropyReal μ (S a)`. -/
@@ -633,6 +668,7 @@ theorem mul_shannonEntropyReal_le_sum_subsetEntropyReal {I α : Type*} [Decidabl
     k * shannonEntropyReal μ ≤ ∑ a ∈ s, w a * subsetEntropyReal μ (S a) := by
   rw [← subsetEntropyReal_univ μ]
   exact (isPolymatroidRank_subsetEntropyReal μ).mul_univ_le_sum_mul s S hw hcov
+
 /-- Uniform $k$-cover specialization of entropic Shearer's lemma. -/
 theorem natCast_mul_shannonEntropyReal_le_sum_subsetEntropyReal {I α : Type*} [DecidableEq I]
     [Fintype I] {X : I → Type*} [∀ i, Fintype (X i)] [∀ i, MeasurableSpace (X i)]
@@ -642,6 +678,7 @@ theorem natCast_mul_shannonEntropyReal_le_sum_subsetEntropyReal {I α : Type*} [
     (k : ℝ) * shannonEntropyReal μ ≤ ∑ a ∈ s, subsetEntropyReal μ (S a) := by
   rw [← subsetEntropyReal_univ μ]
   exact (isPolymatroidRank_subsetEntropyReal μ).natCast_mul_univ_le_sum s S hcov
+
 /-- Leave-one-out polymatroid inequality on an arbitrary finite subset `T : Finset I`:
 `(|T| - 1) * f T ≤ ∑ j ∈ T, f (T.erase j)`. -/
 theorem IsPolymatroidRank.card_pred_mul_le_sum_erase {I : Type*} [DecidableEq I]
@@ -664,6 +701,7 @@ theorem IsPolymatroidRank.card_pred_mul_le_sum_erase {I : Type*} [DecidableEq I]
       ext x; simp
     simp only [g, huniv_img, herase_img, one_mul] at hsh
     rwa [Finset.sum_coe_sort T (fun x ↦ f (T.erase x))] at hsh
+
 /-- **Han's inequality (clearing-denominators form)**: for every polymatroid rank function `f` on
 `I` and every `k : ℕ`, `k * ∑_{|T| = k + 1} f T ≤ (|I| - k) * ∑_{|S| = k} f S`. -/
 theorem IsPolymatroidRank.mul_sum_powersetCard_succ_le {I : Type*} [Fintype I] [DecidableEq I]
@@ -707,22 +745,26 @@ theorem IsPolymatroidRank.mul_sum_powersetCard_succ_le {I : Type*} [Fintype I] [
       · ext1; exacts [Finset.erase_insert hq.2, HEq.rfl]
     · rintro ⟨T, j⟩ _; rfl
   exact hstep.trans_eq hdouble
+
 /-- Normalized $k$-subset average $\overline{f}_k = \binom{|I|}{k}^{-1} \sum_{|S| = k} f(S) / k$
 of a set function `f : Finset I → ℝ`. -/
 def polymatroidSubsetAvg {I : Type*} [Fintype I] (f : Finset I → ℝ) (k : ℕ) : ℝ :=
   (∑ S ∈ (Finset.univ : Finset I).powersetCard k, f S / (k : ℝ)) /
     (Nat.choose (Fintype.card I) k : ℝ)
+
 /-- Definitional unfolding of `polymatroidSubsetAvg`. -/
 lemma polymatroidSubsetAvg_def {I : Type*} [Fintype I] (f : Finset I → ℝ) (k : ℕ) :
     polymatroidSubsetAvg f k =
       (∑ S ∈ (Finset.univ : Finset I).powersetCard k, f S / (k : ℝ)) /
         (Nat.choose (Fintype.card I) k : ℝ) := rfl
+
 /-- At `k = Fintype.card I`, `polymatroidSubsetAvg f (Fintype.card I) = f univ / |I|`. -/
 @[simp, grind =] theorem polymatroidSubsetAvg_card {I : Type*} [Fintype I] (f : Finset I → ℝ) :
     polymatroidSubsetAvg f (Fintype.card I) = f Finset.univ / (Fintype.card I : ℝ) := by
   have hps : (Finset.univ : Finset I).powersetCard (Fintype.card I) = {Finset.univ} := by
     rw [← Finset.card_univ]; exact Finset.powersetCard_self Finset.univ
   simp [polymatroidSubsetAvg_def, hps]
+
 /-- **Han's one-step subset-average monotonicity**: for `1 ≤ k` and `k < Fintype.card I`,
 `polymatroidSubsetAvg f (k + 1) ≤ polymatroidSubsetAvg f k`. -/
 theorem IsPolymatroidRank.polymatroidSubsetAvg_succ_le {I : Type*} [Fintype I] [DecidableEq I]
@@ -748,6 +790,7 @@ theorem IsPolymatroidRank.polymatroidSubsetAvg_succ_le {I : Type*} [Fintype I] [
           mul_le_mul_of_nonneg_right hclear hch_k_pos.le
     _ = B * ((Nat.choose n k : ℝ) * ((n - k : ℕ) : ℝ)) := by ring
     _ = B * (((k + 1 : ℕ) : ℝ) * (Nat.choose n (k + 1) : ℝ)) := by rw [← hbinom]; ring
+
 /-- **Han's subset-average monotonicity**: for `1 ≤ j ≤ k ≤ Fintype.card I`,
 `polymatroidSubsetAvg f k ≤ polymatroidSubsetAvg f j`. -/
 theorem IsPolymatroidRank.polymatroidSubsetAvg_anti {I : Type*} [Fintype I] [DecidableEq I]
@@ -760,11 +803,13 @@ theorem IsPolymatroidRank.polymatroidSubsetAvg_anti {I : Type*} [Fintype I] [Dec
   | succ d ih =>
     have hlt : j + d < Fintype.card I := by omega
     exact (hf.polymatroidSubsetAvg_succ_le (by omega) hlt).trans (ih (by omega) hlt.le)
+
 /-- Leave-one-out polymatroid bound: `(|I| - 1) * f Finset.univ ≤ ∑ i : I, f (univ.erase i)`. -/
 theorem IsPolymatroidRank.card_pred_mul_univ_le_sum_erase {I : Type*} [Fintype I] [DecidableEq I]
     {f : Finset I → ℝ} (hf : IsPolymatroidRank f) :
     ((Fintype.card I - 1 : ℕ) : ℝ) * f Finset.univ ≤ ∑ i : I, f (Finset.univ.erase i) := by
   simpa using hf.card_pred_mul_le_sum_erase (Finset.univ : Finset I)
+
 /-- **Entropic Han's inequality**: on any finite product `∀ i : I, X i` of finite measurable
 singleton spaces (without requiring `[DecidableEq I]`), `polymatroidSubsetAvg (subsetEntropyReal μ)`
 is antitone across `1 ≤ j ≤ k ≤ |I|`. -/
@@ -776,6 +821,7 @@ theorem subsetEntropyReal_subsetAvg_anti {I : Type*} [Fintype I] {X : I → Type
       polymatroidSubsetAvg (subsetEntropyReal μ) j := by
   classical
   exact (isPolymatroidRank_subsetEntropyReal μ).polymatroidSubsetAvg_anti hj1 hjk hkn
+
 /-- Leave-one-out entropic Han bound: `(|I| - 1) * H_ℝ(μ) ≤ ∑ i : I, h_μ(I \ {i})`. -/
 theorem card_pred_mul_shannonEntropyReal_le_sum_subsetEntropyReal_erase {I : Type*} [DecidableEq I]
     [Fintype I] {X : I → Type*} [∀ i, Fintype (X i)] [∀ i, MeasurableSpace (X i)]
@@ -845,6 +891,7 @@ theorem card_rpow_le_prod_card_image_restrict_rpow {I α : Type*} [Finite I] [De
     have hproj_pos : (0 : ℝ) < (A.image (S a).restrict).card :=
       Nat.cast_pos.mpr (hAne.image _).card_pos
     rw [mul_comm (w a), ← Real.rpow_def_of_pos hproj_pos]
+
 /-- **Set-cardinality Fractional Loomis–Whitney Inequality** (`Set.ncard` form, requiring zero
 `DecidableEq (X i)` assumptions on the coordinate spaces): for any finite set
 `A : Set (∀ i : I, X i)` (`A.Finite`) and fractional $k$-cover `(S a, w a)` with `0 < k`,
@@ -860,6 +907,7 @@ theorem ncard_rpow_le_prod_ncard_image_restrict_rpow {I α : Type*} [Finite I] [
     fun a ↦ by rw [Set.ncard_eq_toFinset_card _ (hA.image _)]; congr 1; ext y; simp [Afin]
   rw [Set.ncard_eq_toFinset_card A hA]; simp_rw [hcardImg]
   exact card_rpow_le_prod_card_image_restrict_rpow Afin s S hw hk hcov
+
 /-- **Classical Loomis–Whitney Projection Inequality**: for any finite index set `I` of cardinality
 `2 ≤ Fintype.card I` and any finite set `A : Finset (∀ i : I, X i)`,
 `A.card ^ (Fintype.card I - 1) ≤ ∏ i : I, (A.image (Finset.univ.erase i).restrict).card`. -/
@@ -894,6 +942,7 @@ theorem exists_fin_three_bool_isPolymatroidRank_pos :
   rw [subsetEntropyReal_univ, shannonEntropyReal_toMeasure,
     (pmfShannonEntropyReal_eq_log_card_iff _).mpr rfl]
   exact Real.log_pos (by simp)
+
 /-- Negative witness for `IsPolymatroidRank`: on `Fin 2`, `f S = if S.card = 2 then 3 else S.card`
 satisfies `f ∅ = 0` and `Monotone f`, yet fails `IsPolymatroidRank` by violating submodularity. -/
 theorem exists_fin_two_monotone_not_isPolymatroidRank :
@@ -916,6 +965,7 @@ theorem exists_fin_two_monotone_not_isPolymatroidRank :
     have hinter : ({0} ∩ {1} : Finset (Fin 2)) = ∅ := by decide
     simp only [f, hunion, hinter, Finset.card_empty, Finset.card_singleton] at hsub
     norm_num at hsub
+
 /-- Cartesian-box attainment witness for Loomis–Whitney on `Fin 3 → Bool`: the full cube
 `Finset.univ` of cardinality `8` attains exact equality `8 ^ 2 = 64 = 4 * 4 * 4`. -/
 theorem exists_fin_three_bool_loomis_whitney_eq :
@@ -934,6 +984,7 @@ theorem exists_fin_three_bool_loomis_whitney_eq :
     fun i ↦ by rw [hproj i]; fin_cases i <;> decide
   simp only [hcard, Finset.card_univ, Fintype.card_pi, Fintype.card_bool, Fintype.card_fin,
     Finset.prod_const]; norm_num
+
 /-- Strictness witness for Loomis–Whitney on `Fin 3 → Bool`: the 2-element diagonal
 `{fun _ ↦ false, fun _ ↦ true}` satisfies strict inequality `2 ^ 2 = 4 < 8 = 2 * 2 * 2`. -/
 theorem exists_fin_three_bool_loomis_whitney_strict :

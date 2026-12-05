@@ -133,39 +133,54 @@ instance instSMul {S₀ : Type*} [SMul S₀ ↥(𝒜 0)] [SMul S₀ ↥(𝒜 1)]
   ⟨fun c M ↦ ⟨c • M.P, c • M.Q, c • M.R, c • M.S⟩⟩
 
 @[simp, grind =] theorem zero_P : (0 : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂).P = 0 := rfl
+
 @[simp, grind =] theorem zero_Q : (0 : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂).Q = 0 := rfl
+
 @[simp, grind =] theorem zero_R : (0 : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂).R = 0 := rfl
+
 @[simp, grind =] theorem zero_S : (0 : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂).S = 0 := rfl
 
 @[simp, grind =] theorem add_P (M₁ M₂ : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     (M₁ + M₂).P = M₁.P + M₂.P := rfl
+
 @[simp, grind =] theorem add_Q (M₁ M₂ : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     (M₁ + M₂).Q = M₁.Q + M₂.Q := rfl
+
 @[simp, grind =] theorem add_R (M₁ M₂ : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     (M₁ + M₂).R = M₁.R + M₂.R := rfl
+
 @[simp, grind =] theorem add_S (M₁ M₂ : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     (M₁ + M₂).S = M₁.S + M₂.S := rfl
 
 @[simp, grind =] theorem neg_P (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) : (-M).P = -M.P := rfl
+
 @[simp, grind =] theorem neg_Q (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) : (-M).Q = -M.Q := rfl
+
 @[simp, grind =] theorem neg_R (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) : (-M).R = -M.R := rfl
+
 @[simp, grind =] theorem neg_S (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) : (-M).S = -M.S := rfl
 
 @[simp, grind =] theorem sub_P (M₁ M₂ : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     (M₁ - M₂).P = M₁.P - M₂.P := rfl
+
 @[simp, grind =] theorem sub_Q (M₁ M₂ : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     (M₁ - M₂).Q = M₁.Q - M₂.Q := rfl
+
 @[simp, grind =] theorem sub_R (M₁ M₂ : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     (M₁ - M₂).R = M₁.R - M₂.R := rfl
+
 @[simp, grind =] theorem sub_S (M₁ M₂ : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     (M₁ - M₂).S = M₁.S - M₂.S := rfl
 
 @[simp, grind =] theorem smul_P {S₀ : Type*} [SMul S₀ ↥(𝒜 0)] [SMul S₀ ↥(𝒜 1)]
     (c : S₀) (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) : (c • M).P = c • M.P := rfl
+
 @[simp, grind =] theorem smul_Q {S₀ : Type*} [SMul S₀ ↥(𝒜 0)] [SMul S₀ ↥(𝒜 1)]
     (c : S₀) (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) : (c • M).Q = c • M.Q := rfl
+
 @[simp, grind =] theorem smul_R {S₀ : Type*} [SMul S₀ ↥(𝒜 0)] [SMul S₀ ↥(𝒜 1)]
     (c : S₀) (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) : (c • M).R = c • M.R := rfl
+
 @[simp, grind =] theorem smul_S {S₀ : Type*} [SMul S₀ ↥(𝒜 0)] [SMul S₀ ↥(𝒜 1)]
     (c : S₀) (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) : (c • M).S = c • M.S := rfl
 
@@ -338,10 +353,13 @@ instance instMul {m n : Type*} [Fintype m] [Fintype n] :
 
 @[simp, grind =] theorem one_P {m n : Type*} [DecidableEq m] [DecidableEq n] :
     (1 : RectSupermatrix 𝒜 m n m n).P = 1 := rfl
+
 @[simp, grind =] theorem one_Q {m n : Type*} [DecidableEq m] [DecidableEq n] :
     (1 : RectSupermatrix 𝒜 m n m n).Q = 0 := rfl
+
 @[simp, grind =] theorem one_R {m n : Type*} [DecidableEq m] [DecidableEq n] :
     (1 : RectSupermatrix 𝒜 m n m n).R = 0 := rfl
+
 @[simp, grind =] theorem one_S {m n : Type*} [DecidableEq m] [DecidableEq n] :
     (1 : RectSupermatrix 𝒜 m n m n).S = 1 := rfl
 
@@ -510,10 +528,13 @@ theorem parityFlip_def {m₁ n₁ m₂ n₂ : Type*} (M : RectSupermatrix 𝒜 m
 
 @[simp, grind =] theorem parityFlip_P {m₁ n₁ m₂ n₂ : Type*} (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     M.parityFlip.P = -M.S := rfl
+
 @[simp, grind =] theorem parityFlip_Q {m₁ n₁ m₂ n₂ : Type*} (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     M.parityFlip.Q = -M.R := rfl
+
 @[simp, grind =] theorem parityFlip_R {m₁ n₁ m₂ n₂ : Type*} (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     M.parityFlip.R = M.Q := rfl
+
 @[simp, grind =] theorem parityFlip_S {m₁ n₁ m₂ n₂ : Type*} (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     M.parityFlip.S = M.P := rfl
 
@@ -581,10 +602,13 @@ theorem parityFlipEven_def {m n : Type*} (M : EvenSupermatrix 𝒜 m n) :
 
 @[simp, grind =] theorem parityFlipEven_P {m n : Type*} (M : EvenSupermatrix 𝒜 m n) :
     (parityFlipEven M).P = -M.S := rfl
+
 @[simp, grind =] theorem parityFlipEven_Q {m n : Type*} (M : EvenSupermatrix 𝒜 m n) :
     (parityFlipEven M).Q = -M.R := rfl
+
 @[simp, grind =] theorem parityFlipEven_R {m n : Type*} (M : EvenSupermatrix 𝒜 m n) :
     (parityFlipEven M).R = M.Q := rfl
+
 @[simp, grind =] theorem parityFlipEven_S {m n : Type*} (M : EvenSupermatrix 𝒜 m n) :
     (parityFlipEven M).S = M.P := rfl
 

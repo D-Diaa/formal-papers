@@ -109,6 +109,7 @@ def DyckStep.toMotzkinStep : DyckStep → MotzkinStep
   | .rise => .rise | .fall => .fall
 
 @[simp] theorem DyckStep.toMotzkinStep_rise : DyckStep.rise.toMotzkinStep = .rise := rfl
+
 @[simp] theorem DyckStep.toMotzkinStep_fall : DyckStep.fall.toMotzkinStep = .fall := rfl
 
 /-- Coercion from `DyckStep` to `MotzkinStep`. -/
@@ -147,7 +148,9 @@ def SchroderStep.horizLen : SchroderStep → ℕ
   | .rise => 1 | .fall => 1 | .longLevel => 2
 
 @[simp] theorem SchroderStep.horizLen_rise : SchroderStep.rise.horizLen = 1 := rfl
+
 @[simp] theorem SchroderStep.horizLen_fall : SchroderStep.fall.horizLen = 1 := rfl
+
 @[simp] theorem SchroderStep.horizLen_longLevel : SchroderStep.longLevel.horizLen = 2 := rfl
 
 /-- Every `SchroderStep` has positive horizontal length. -/
@@ -160,8 +163,10 @@ def SchroderStep.nextHeight (h : ℕ) : SchroderStep → ℕ
 
 @[simp] theorem SchroderStep.nextHeight_rise (h : ℕ) :
     SchroderStep.rise.nextHeight h = h + 1 := rfl
+
 @[simp] theorem SchroderStep.nextHeight_fall (h : ℕ) :
     SchroderStep.fall.nextHeight h = h - 1 := rfl
+
 @[simp] theorem SchroderStep.nextHeight_longLevel (h : ℕ) :
     SchroderStep.longLevel.nextHeight h = h := rfl
 
@@ -176,12 +181,16 @@ def SchroderStep.runSteps : ℕ → List SchroderStep → Option ℕ
   | h, .longLevel :: t => runSteps h t
 
 @[simp] theorem SchroderStep.runSteps_nil (h : ℕ) : SchroderStep.runSteps h [] = some h := rfl
+
 @[simp] theorem SchroderStep.runSteps_rise (h : ℕ) (t : List SchroderStep) :
     SchroderStep.runSteps h (.rise :: t) = SchroderStep.runSteps (h + 1) t := rfl
+
 @[simp] theorem SchroderStep.runSteps_fall_zero (t : List SchroderStep) :
     SchroderStep.runSteps 0 (.fall :: t) = none := rfl
+
 @[simp] theorem SchroderStep.runSteps_fall_succ (h : ℕ) (t : List SchroderStep) :
     SchroderStep.runSteps (h + 1) (.fall :: t) = SchroderStep.runSteps h t := rfl
+
 @[simp] theorem SchroderStep.runSteps_longLevel (h : ℕ) (t : List SchroderStep) :
     SchroderStep.runSteps h (.longLevel :: t) = SchroderStep.runSteps h t := rfl
 

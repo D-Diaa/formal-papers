@@ -630,6 +630,7 @@ theorem IsDensityMatrix.binaryKL_pinch_le_ofReal_toReal_relativeEntropy {ρ σ P
           ≤ RCLike.re (ρ' * (cfc Real.log ρ' - cfc Real.log σ')).trace := by
               rw [hlog_sum]; exact add_le_add h1 h0
         _ ≤ (relativeEntropy ρ σ).toReal := hdpi_real
+
 /-- Real-valued comparison between projective pinching binary KL and Umegaki relative entropy. -/
 theorem IsDensityMatrix.toReal_binaryKL_pinch_le_toReal_relativeEntropy {ρ σ P : Matrix m m 𝕜}
     (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensityMatrix) (hPh : P.IsHermitian)
@@ -640,6 +641,7 @@ theorem IsDensityMatrix.toReal_binaryKL_pinch_le_toReal_relativeEntropy {ρ σ P
       (relativeEntropy ρ σ).toReal :=
   ENNReal.toReal_le_of_le_ofReal (EReal.toReal_nonneg (hρ.relativeEntropy_nonneg hσ))
     (hρ.binaryKL_pinch_le_ofReal_toReal_relativeEntropy hσ hPh hPidem hfin)
+
 /-- **Quantum Pinsker's inequality**: for density matrices `ρ, σ : Matrix m m 𝕜` with
 `relativeEntropy ρ σ ≠ ⊤`, `2 * T(ρ, σ)^2 ≤ D(ρ ‖ σ)`. -/
 theorem IsDensityMatrix.two_mul_sq_traceDist_le_toReal_relativeEntropy

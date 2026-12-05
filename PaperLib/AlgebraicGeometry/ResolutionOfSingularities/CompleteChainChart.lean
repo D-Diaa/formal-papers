@@ -12,20 +12,20 @@ public import PaperLib.AlgebraicGeometry.ResolutionOfSingularities.CompletionDer
 import Mathlib.RingTheory.Polynomial.Basic
 
 /-!
-# Complete-Ring Blowup Chart Extraction and Monomial Pullback Obstruction
+# Monomial Pullback Obstruction, Directrix Obstructions, and Parameter Transitions
 
-This module provides the local algebraic chart-extraction theorems used by `CompleteChainStop`
-to lift scheme-level 3D point and curve blowups to complete-ring polyhedron steps:
+This module provides local algebraic theorems for 3D regular local rings used in the analysis
+of equimultiple point and curve blowups:
 
 1. `mem_pow_span_pair_of_monomial_pullback`: if `φ_r : S →+* S'_r` sends `(u, v, z)` to
    `(u', u'^r v', u'^r z')` and `φ_r g ∈ ⟨u'⟩^(r * m)` for every `r ≥ 1`, then `g ∈ ⟨v, z⟩^m`.
 2. `pointBlowup_not_finrank_directrix_eq_three`, `curveBlowup_not_finrank_directrix_eq_three`,
-   `curveBlowup_not_finrank_directrix_eq_two`: immediate multiplicity-drop obstructions.
-3. `pointBlowup_dim2_aligned_step`: step-by-step preservation of `dim Dir = 2` aligned coordinates
-   `(u, v, z)` with `φ u = u'`, `φ v = u'(v' + φ a₁ u')`, `φ z = u'(z' + φ a₂ u')`.
-4. `complete_pointBlowup_chart_dim1` and `complete_curveBlowup_chart_dim1`: complete-ring chart
-   extraction on arbitrary regular parameter systems `(u, v, z)` of `AdicCompletion 𝔪 A` when
-   `initialForm F = C c * X 2 ^ m` (`c ≠ 0`), yielding Rows 1–5 directly.
+   `curveBlowup_not_finrank_directrix_eq_two`: immediate multiplicity-drop obstructions for
+   3D point and curve blowups, together with `ordMax` invariance lemmas and
+   `curveBlowupFiberHom_ker_le_span`.
+3. `exists_param_transition_matrices` and `initialForm_change_of_vars`: `3 × 3` transition
+   matrices between regular systems of parameters of a 3D regular local ring and the induced
+   change-of-variables formula for `initialForm`.
 -/
 
 @[expose] public section

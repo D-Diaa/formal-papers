@@ -69,26 +69,31 @@ joining $(p_0, q_0)$ and $(p_M, q_M)$. -/
 noncomputable def fifBanachBoundaryInterp [Add E] [Sub E] [SMul ℝ E]
     (p : Fin (M + 1) → ℝ) (q : Fin (M + 1) → E) (x : ℝ) : E :=
   q 0 + ((x - p 0) / (p (Fin.last M) - p 0)) • (q (Fin.last M) - q 0)
+
 lemma fifBanachBoundaryInterp_def [Add E] [Sub E] [SMul ℝ E]
     (p : Fin (M + 1) → ℝ) (q : Fin (M + 1) → E) :
     fifBanachBoundaryInterp p q =
       fun x ↦ q 0 + ((x - p 0) / (p (Fin.last M) - p 0)) • (q (Fin.last M) - q 0) := rfl
+
 lemma fifBanachBoundaryInterp_apply [Add E] [Sub E] [SMul ℝ E]
     (p : Fin (M + 1) → ℝ) (q : Fin (M + 1) → E) (x : ℝ) :
     fifBanachBoundaryInterp p q x =
       q 0 + ((x - p 0) / (p (Fin.last M) - p 0)) • (q (Fin.last M) - q 0) := rfl
+
 /-- Continuity of `Dynamics.fifBanachBoundaryInterp p q` on $\mathbb{R}$. -/
 @[fun_prop] lemma continuous_fifBanachBoundaryInterp [Add E] [Sub E] [SMul ℝ E]
     [TopologicalSpace E] [ContinuousAdd E] [ContinuousSMul ℝ E]
     (p : Fin (M + 1) → ℝ) (q : Fin (M + 1) → E) :
     Continuous (fifBanachBoundaryInterp p q) := by
   rw [fifBanachBoundaryInterp_def]; fun_prop
+
 /-- Left boundary evaluation $L_{\mathrm{lin}}(p_0) = q_0$ of
 `Dynamics.fifBanachBoundaryInterp`. -/
 @[simp, grind =] theorem fifBanachBoundaryInterp_zero [AddCommGroup E] [Module ℝ E]
     (p : Fin (M + 1) → ℝ) (q : Fin (M + 1) → E) :
     fifBanachBoundaryInterp p q (p 0) = q 0 := by
   simp [fifBanachBoundaryInterp_apply]
+
 /-- Right boundary evaluation $L_{\mathrm{lin}}(p_M) = q_M$ of
 `Dynamics.fifBanachBoundaryInterp`. -/
 theorem fifBanachBoundaryInterp_last [AddCommGroup E] [Module ℝ E] [NeZero M]
@@ -96,26 +101,31 @@ theorem fifBanachBoundaryInterp_last [AddCommGroup E] [Module ℝ E] [NeZero M]
     fifBanachBoundaryInterp p q (p (Fin.last M)) = q (Fin.last M) := by
   have hne : p (Fin.last M) - p 0 ≠ 0 := (sub_pos.mpr (hp (Fin.lt_def.mpr (NeZero.pos M)))).ne'
   rw [fifBanachBoundaryInterp_apply, div_self hne, one_smul, add_sub_cancel]
+
 /-- Endpoint join-up condition $\alpha_i \cdot q_0 + V_i(p_0) = q_i$ and
 $\alpha_i \cdot q_M + V_i(p_M) = q_{i+1}$ in $E$ for all $i \in \mathrm{Fin}\,M$. -/
 def IsBanachFIFEndpointJoined [Add E] [SMul ℝ E] (p : Fin (M + 1) → ℝ) (q : Fin (M + 1) → E)
     (α : Fin M → ℝ) (V : Fin M → ℝ → E) : Prop :=
   (∀ i : Fin M, α i • q 0 + V i (p 0) = q i.castSucc) ∧
   (∀ i : Fin M, α i • q (Fin.last M) + V i (p (Fin.last M)) = q i.succ)
+
 lemma isBanachFIFEndpointJoined_def [Add E] [SMul ℝ E] (p : Fin (M + 1) → ℝ) (q : Fin (M + 1) → E)
     (α : Fin M → ℝ) (V : Fin M → ℝ → E) :
     IsBanachFIFEndpointJoined p q α V =
       ((∀ i : Fin M, α i • q 0 + V i (p 0) = q i.castSucc) ∧
         (∀ i : Fin M, α i • q (Fin.last M) + V i (p (Fin.last M)) = q i.succ)) := rfl
+
 lemma isBanachFIFEndpointJoined_iff [Add E] [SMul ℝ E] {p : Fin (M + 1) → ℝ}
     {q : Fin (M + 1) → E} {α : Fin M → ℝ} {V : Fin M → ℝ → E} :
     IsBanachFIFEndpointJoined p q α V ↔
       (∀ i : Fin M, α i • q 0 + V i (p 0) = q i.castSucc) ∧
       (∀ i : Fin M, α i • q (Fin.last M) + V i (p (Fin.last M)) = q i.succ) := Iff.rfl
+
 lemma IsBanachFIFEndpointJoined.left_eq [Add E] [SMul ℝ E] {p : Fin (M + 1) → ℝ}
     {q : Fin (M + 1) → E} {α : Fin M → ℝ} {V : Fin M → ℝ → E}
     (h : IsBanachFIFEndpointJoined p q α V) (i : Fin M) :
     α i • q 0 + V i (p 0) = q i.castSucc := h.1 i
+
 lemma IsBanachFIFEndpointJoined.right_eq [Add E] [SMul ℝ E] {p : Fin (M + 1) → ℝ}
     {q : Fin (M + 1) → E} {α : Fin M → ℝ} {V : Fin M → ℝ → E}
     (h : IsBanachFIFEndpointJoined p q α V) (i : Fin M) :
@@ -283,12 +293,14 @@ noncomputable def univariateBanachFIF (x : ℝ) : E :=
   ((isRBCompatible_univariateBanachFIF hp hV hjoin).fixedPoint hα).1
     ⟨min (max x (p 0)) (p (Fin.last M)),
       le_min (le_max_right x (p 0)) (hp.monotone (Fin.zero_le _)), min_le_right _ _⟩
+
 lemma univariateBanachFIF_def (x : ℝ) :
     univariateBanachFIF hp hα hV hjoin x =
       ((isRBCompatible_univariateBanachFIF hp hV hjoin).fixedPoint hα).1
         ⟨min (max x (p 0)) (p (Fin.last M)),
           le_min (le_max_right x (p 0)) (hp.monotone (Fin.zero_le _)),
           min_le_right _ _⟩ := rfl
+
 /-- On $[p_0, p_M]$, `Dynamics.univariateBanachFIF` agrees with
 `Dynamics.IsRBCompatible.fif`. -/
 theorem univariateBanachFIF_eq_fif {x : ℝ} (hx : x ∈ Icc (p 0) (p (Fin.last M))) :
@@ -300,25 +312,30 @@ theorem univariateBanachFIF_eq_fif {x : ℝ} (hx : x ∈ Icc (p 0) (p (Fin.last 
     ext; simp [max_eq_left hx.1, min_eq_left hx.2]
   rw [univariateBanachFIF_def, hclamp,
     ← (isRBCompatible_univariateBanachFIF hp hV hjoin).fif_eq_fixedPoint hα hx]
+
 /-- Global continuity of `Dynamics.univariateBanachFIF` on $\mathbb{R}$. -/
 @[fun_prop] theorem continuous_univariateBanachFIF :
     Continuous (univariateBanachFIF hp hα hV hjoin) :=
   ((isRBCompatible_univariateBanachFIF hp hV hjoin).fixedPoint hα).1.continuous.comp
     (((continuous_id.max continuous_const).min continuous_const).subtype_mk _)
+
 /-- Continuity of `Dynamics.univariateBanachFIF` on $[p_0, p_M]$. -/
 theorem continuousOn_univariateBanachFIF :
     ContinuousOn (univariateBanachFIF hp hα hV hjoin) (Icc (p 0) (p (Fin.last M))) :=
   (continuous_univariateBanachFIF hp hα hV hjoin).continuousOn
+
 private lemma univariateBanachFIF_zero_eq :
     univariateBanachFIF hp hα hV hjoin (p 0) = q 0 := by
   rw [univariateBanachFIF_eq_fif hp hα hV hjoin (left_mem_Icc.mpr (hp.monotone (Fin.zero_le _))),
     (isRBCompatible_univariateBanachFIF hp hV hjoin).fif_interp hα (Or.inl rfl),
     fifBanachBoundaryInterp_zero]
+
 private lemma univariateBanachFIF_last_eq :
     univariateBanachFIF hp hα hV hjoin (p (Fin.last M)) = q (Fin.last M) := by
   rw [univariateBanachFIF_eq_fif hp hα hV hjoin (right_mem_Icc.mpr (hp.monotone (Fin.zero_le _))),
     (isRBCompatible_univariateBanachFIF hp hV hjoin).fif_interp hα (Or.inr rfl),
     fifBanachBoundaryInterp_last hp q]
+
 /-- On $[p_0, p_M]$, `Dynamics.univariateBanachFIF` is a fixed point of `Dynamics.rbOperator`. -/
 theorem rbOperator_univariateBanachFIF_eq {x : ℝ} (hx : x ∈ Icc (p 0) (p (Fin.last M))) :
     rbOperator (Icc (p 0) (p (Fin.last M))) (fifSubMap p) (fifSubInvMap p) α V
@@ -330,6 +347,7 @@ theorem rbOperator_univariateBanachFIF_eq {x : ℝ} (hx : x ∈ Icc (p 0) (p (Fi
     (isRBCompatible_univariateBanachFIF hp hV hjoin).fif_eq_on_subdomain hα i
       ((image_fifSubMap_Icc hp i).symm ▸ hi)]
   simp [univariateBanachFIF_eq_fif hp hα hV hjoin (fifSubInvMap_mem_domain_aux hp i hi)]
+
 /-- Node interpolation: `Dynamics.univariateBanachFIF` matches $\psi(p_k) = q_k$ for all $k$. -/
 @[simp] theorem univariateBanachFIF_node (k : Fin (M + 1)) :
     univariateBanachFIF hp hα hV hjoin (p k) = q k := by
@@ -337,6 +355,7 @@ theorem rbOperator_univariateBanachFIF_eq {x : ℝ} (hx : x ∈ Icc (p 0) (p (Fi
       ⟨hp.monotone (Fin.zero_le k), hp.monotone (Fin.le_last k)⟩,
     rbOperator_univariateBanachFIF_node hp hjoin (univariateBanachFIF_zero_eq hp hα hV hjoin)
       (univariateBanachFIF_last_eq hp hα hV hjoin) k]
+
 /-- Domain functional equation $\psi(S_i(t)) = \alpha_i \cdot \psi(t) + V_i(t)$ for
 $t \in [p_0, p_M]$. -/
 theorem univariateBanachFIF_fifSubMap_eq (i : Fin M) {t : ℝ}
@@ -347,6 +366,7 @@ theorem univariateBanachFIF_fifSubMap_eq (i : Fin M) {t : ℝ}
       ((isRBCompatible_univariateBanachFIF hp hV hjoin).domainMap_mem_domain i ht),
     univariateBanachFIF_eq_fif hp hα hV hjoin ht]
   exact (isRBCompatible_univariateBanachFIF hp hV hjoin).fif_domainMap_eq hα i ht
+
 /-- Subinterval functional equation $\psi(t) = \alpha_i \cdot \psi(S_i^{-1}(t)) + V_i(S_i^{-1}(t))$
 for $t \in [p_i, p_{i+1}]$. -/
 theorem univariateBanachFIF_functional_eq (i : Fin M) {t : ℝ}
@@ -360,6 +380,7 @@ theorem univariateBanachFIF_functional_eq (i : Fin M) {t : ℝ}
       ((isRBCompatible_univariateBanachFIF hp hV hjoin).subdomain_subset_domain i ht_sub),
     univariateBanachFIF_eq_fif hp hα hV hjoin (fifSubInvMap_mem_domain_aux hp i ht)]
   exact (isRBCompatible_univariateBanachFIF hp hV hjoin).fif_eq_on_subdomain hα i ht_sub
+
 /-- Boundary-free uniqueness on $[p_0, p_M]$: any $\phi : \mathbb{R} \to E$ continuous on
 $[p_0, p_M]$ satisfying $\phi(S_i(t)) = \alpha_i \cdot \phi(t) + V_i(t)$ on $[p_0, p_M]$ agrees
 with `Dynamics.univariateBanachFIF`. -/
@@ -402,6 +423,7 @@ theorem eqOn_univariateBanachFIF_of_functional_eq {φ : ℝ → E}
     · exact h0.trans (fifBanachBoundaryInterp_zero p q).symm
     · exact hM.trans (fifBanachBoundaryInterp_last hp q).symm
   exact fun x hx ↦ (heq_rb hx).trans (univariateBanachFIF_eq_fif hp hα hV hjoin hx).symm
+
 /-- Characterization of `Dynamics.univariateBanachFIF` on $[p_0, p_M]$ among maps continuous on
 $[p_0, p_M]$ by $\phi(S_i(t)) = \alpha_i \cdot \phi(t) + V_i(t)$ alone. -/
 theorem eqOn_univariateBanachFIF_iff {φ : ℝ → E}
@@ -412,33 +434,40 @@ theorem eqOn_univariateBanachFIF_iff {φ : ℝ → E}
   refine ⟨fun heq i t ht ↦ ?_, eqOn_univariateBanachFIF_of_functional_eq hp hα hV hjoin hφ⟩
   rw [heq ((isRBCompatible_univariateBanachFIF hp hV hjoin).domainMap_mem_domain i ht), heq ht,
     univariateBanachFIF_fifSubMap_eq hp hα hV hjoin i ht]
+
 /-- Graph $G_1 := \{(t, \psi(t)) \mid t \in [p_0, p_M]\} \subseteq \mathbb{R} \times E$ of
 `Dynamics.univariateBanachFIF`. -/
 noncomputable def univariateBanachFIFGraph : Set (ℝ × E) :=
   (fun t : ℝ ↦ (t, univariateBanachFIF hp hα hV hjoin t)) '' Icc (p 0) (p (Fin.last M))
+
 lemma univariateBanachFIFGraph_def :
     univariateBanachFIFGraph hp hα hV hjoin =
       (fun t : ℝ ↦ (t, univariateBanachFIF hp hα hV hjoin t)) '' Icc (p 0) (p (Fin.last M)) := rfl
+
 lemma mem_univariateBanachFIFGraph_iff {u : ℝ × E} :
     u ∈ univariateBanachFIFGraph hp hα hV hjoin ↔
       ∃ t ∈ Icc (p 0) (p (Fin.last M)), (t, univariateBanachFIF hp hα hV hjoin t) = u :=
   mem_image _ _ _
+
 private lemma univariateBanachFIFGraph_eq_fifGraph :
     univariateBanachFIFGraph hp hα hV hjoin =
       (isRBCompatible_univariateBanachFIF hp hV hjoin).fifGraph hα := by
   rw [univariateBanachFIFGraph_def,
     (isRBCompatible_univariateBanachFIF hp hV hjoin).fifGraph_def hα]
   exact image_congr fun _ ht ↦ Prod.ext rfl (univariateBanachFIF_eq_fif hp hα hV hjoin ht)
+
 /-- Compactness of `Dynamics.univariateBanachFIFGraph` in $\mathbb{R} \times E$. -/
 theorem isCompact_univariateBanachFIFGraph :
     IsCompact (univariateBanachFIFGraph hp hα hV hjoin) :=
   univariateBanachFIFGraph_eq_fifGraph hp hα hV hjoin ▸
     (isRBCompatible_univariateBanachFIF hp hV hjoin).isCompact_fifGraph hα
+
 /-- Nonemptiness of `Dynamics.univariateBanachFIFGraph`. -/
 theorem nonempty_univariateBanachFIFGraph :
     (univariateBanachFIFGraph hp hα hV hjoin).Nonempty :=
   univariateBanachFIFGraph_eq_fifGraph hp hα hV hjoin ▸
     (isRBCompatible_univariateBanachFIF hp hV hjoin).nonempty_fifGraph hα
+
 /-- Self-referential skew-product union invariance
 $\bigcup_{i \in \mathrm{Fin}\,M} w_i(G_1) = G_1$. -/
 theorem iUnion_rbSkewMap_univariateBanachFIFGraph_eq :
@@ -447,24 +476,29 @@ theorem iUnion_rbSkewMap_univariateBanachFIFGraph_eq :
       univariateBanachFIFGraph hp hα hV hjoin := by
   rw [univariateBanachFIFGraph_eq_fifGraph]
   exact (isRBCompatible_univariateBanachFIF hp hV hjoin).iUnion_rbSkewMap_fifGraph_eq hα
+
 /-- Compact graph `Dynamics.univariateBanachFIFGraph` bundled in
 `TopologicalSpace.NonemptyCompacts (ℝ × E)`. -/
 noncomputable def univariateBanachGraphCompacts : NonemptyCompacts (ℝ × E) :=
   ⟨⟨univariateBanachFIFGraph hp hα hV hjoin,
       isCompact_univariateBanachFIFGraph hp hα hV hjoin⟩,
     nonempty_univariateBanachFIFGraph hp hα hV hjoin⟩
+
 lemma univariateBanachGraphCompacts_def :
     univariateBanachGraphCompacts hp hα hV hjoin =
       ⟨⟨univariateBanachFIFGraph hp hα hV hjoin,
           isCompact_univariateBanachFIFGraph hp hα hV hjoin⟩,
         nonempty_univariateBanachFIFGraph hp hα hV hjoin⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_univariateBanachGraphCompacts :
     (univariateBanachGraphCompacts hp hα hV hjoin : Set (ℝ × E)) =
       univariateBanachFIFGraph hp hα hV hjoin := rfl
+
 private lemma univariateBanachGraphCompacts_eq_graphCompacts :
     univariateBanachGraphCompacts hp hα hV hjoin =
       (isRBCompatible_univariateBanachFIF hp hV hjoin).graphCompacts hα :=
   NonemptyCompacts.ext (univariateBanachFIFGraph_eq_fifGraph hp hα hV hjoin)
+
 /-- Whenever a hyperbolic IFS $w$ on $\mathbb{R} \times E$ agrees pointwise with
 `Dynamics.rbSkewMap (fifSubMap p i) (α i) (V i)`, `Dynamics.univariateBanachGraphCompacts` equals
 `hw.attractor`. -/
@@ -473,27 +507,32 @@ theorem univariateBanachGraphCompacts_eq_attractor {w : Fin M → ℝ × E → �
     univariateBanachGraphCompacts hp hα hV hjoin = hw.attractor :=
   univariateBanachGraphCompacts_eq_graphCompacts hp hα hV hjoin ▸
     (isRBCompatible_univariateBanachFIF hp hV hjoin).graphCompacts_eq_attractor hα hw_eq hw
+
 /-- When `fun i ↦ rbSkewMap (fifSubMap p i) (α i) (V i)` is hyperbolic on $\mathbb{R} \times E$,
 its attractor equals `Dynamics.univariateBanachGraphCompacts`. -/
 theorem attractor_univariateBanachFIF_eq
     (hw : IsHyperbolicIFS (fun i ↦ rbSkewMap (fifSubMap p i) (α i) (V i))) :
     hw.attractor = univariateBanachGraphCompacts hp hα hV hjoin :=
   (univariateBanachGraphCompacts_eq_attractor hp hα hV hjoin (fun _ _ ↦ rfl) hw).symm
+
 /-- Compact graph `Dynamics.univariateBanachFIFGraph` lifted to
 `Dynamics.WeightedSkewProd ℝ E θ` for $\theta > 0$. -/
 noncomputable def univariateBanachWeightedGraphCompacts (θ : ℝ) [Fact (0 < θ)] :
     NonemptyCompacts (WeightedSkewProd ℝ E θ) :=
   (univariateBanachGraphCompacts hp hα hV hjoin).map (WeightedSkewProd.homeomorphProd ℝ E θ).symm
     (WeightedSkewProd.homeomorphProd ℝ E θ).symm.continuous
+
 lemma univariateBanachWeightedGraphCompacts_def (θ : ℝ) [Fact (0 < θ)] :
     univariateBanachWeightedGraphCompacts hp hα hV hjoin θ =
       (univariateBanachGraphCompacts hp hα hV hjoin).map
         (WeightedSkewProd.homeomorphProd ℝ E θ).symm
         (WeightedSkewProd.homeomorphProd ℝ E θ).symm.continuous := rfl
+
 @[simp, norm_cast, grind =] lemma coe_univariateBanachWeightedGraphCompacts (θ : ℝ)
     [Fact (0 < θ)] :
     (univariateBanachWeightedGraphCompacts hp hα hV hjoin θ : Set (WeightedSkewProd ℝ E θ)) =
       WeightedSkewProd.ofProd '' univariateBanachFIFGraph hp hα hV hjoin := rfl
+
 /-- Whenever a hyperbolic IFS $w$ on `Dynamics.WeightedSkewProd ℝ E θ` ($\theta > 0$) agrees
 pointwise with `Dynamics.rbWeightedSkewMap θ (fifSubMap p i) (α i) (V i)`, its attractor equals
 `Dynamics.univariateBanachWeightedGraphCompacts`. -/
@@ -505,6 +544,7 @@ theorem univariateBanachWeightedGraphCompacts_eq_attractor {θ : ℝ} [Fact (0 <
   rw [univariateBanachWeightedGraphCompacts_def, univariateBanachGraphCompacts_eq_graphCompacts]
   exact (isRBCompatible_univariateBanachFIF hp hV hjoin).map_symm_graphCompacts_eq_attractor hα
     (WeightedSkewProd.homeomorphProd ℝ E θ) (fun i u ↦ by simp [hw_eq i u]) hw
+
 /-- Projecting the attractor of any hyperbolic IFS on `Dynamics.WeightedSkewProd ℝ E θ` agreeing
 with `Dynamics.rbWeightedSkewMap θ (fifSubMap p i) (α i) (V i)` recovers
 `Dynamics.univariateBanachFIFGraph`. -/
@@ -541,26 +581,32 @@ def shearedDist {E : Type*} [NormedAddCommGroup E] {a b : ℝ} {h : Set.Icc a b 
     (q₁ q₂ : ShearedGraphSpace a b h) : ℝ :=
   dist q₁.toProd.1 q₂.toProd.1 +
     dist (q₁.toProd.2 - h q₁.toProd.1) (q₂.toProd.2 - h q₂.toProd.1)
+
 lemma shearedDist_def {E : Type*} [NormedAddCommGroup E] {a b : ℝ} {h : Set.Icc a b → E} :
     shearedDist (E := E) (a := a) (b := b) (h := h) =
       fun q₁ q₂ ↦ dist q₁.toProd.1 q₂.toProd.1 +
         dist (q₁.toProd.2 - h q₁.toProd.1) (q₂.toProd.2 - h q₂.toProd.1) := rfl
+
 @[simp, grind =] lemma shearedDist_apply {E : Type*} [NormedAddCommGroup E] {a b : ℝ}
     {h : Set.Icc a b → E} (q₁ q₂ : ShearedGraphSpace a b h) :
     shearedDist q₁ q₂ = dist q₁.toProd.1 q₂.toProd.1 +
       dist (q₁.toProd.2 - h q₁.toProd.1) (q₂.toProd.2 - h q₂.toProd.1) := rfl
+
 /-- Reflexivity of `Dynamics.shearedDist`. -/
 lemma shearedDist_self {E : Type*} [NormedAddCommGroup E] {a b : ℝ} {h : Set.Icc a b → E}
     (q : ShearedGraphSpace a b h) : shearedDist q q = 0 := by
   simp only [shearedDist_apply, dist_self, add_zero]
+
 /-- Symmetry of `Dynamics.shearedDist`. -/
 lemma shearedDist_comm {E : Type*} [NormedAddCommGroup E] {a b : ℝ} {h : Set.Icc a b → E}
     (q₁ q₂ : ShearedGraphSpace a b h) : shearedDist q₁ q₂ = shearedDist q₂ q₁ := by
   simp only [shearedDist_apply, dist_comm]
+
 /-- Nonnegativity of `Dynamics.shearedDist`. -/
 lemma shearedDist_nonneg {E : Type*} [NormedAddCommGroup E] {a b : ℝ} {h : Set.Icc a b → E}
     (q₁ q₂ : ShearedGraphSpace a b h) : 0 ≤ shearedDist q₁ q₂ :=
   add_nonneg dist_nonneg dist_nonneg
+
 /-- Triangle inequality for `Dynamics.shearedDist`. -/
 lemma shearedDist_triangle {E : Type*} [NormedAddCommGroup E] {a b : ℝ} {h : Set.Icc a b → E}
     (q₁ q₂ q₃ : ShearedGraphSpace a b h) :
@@ -569,6 +615,7 @@ lemma shearedDist_triangle {E : Type*} [NormedAddCommGroup E] {a b : ℝ} {h : S
   have h2 := dist_triangle (q₁.toProd.2 - h q₁.toProd.1) (q₂.toProd.2 - h q₂.toProd.1)
     (q₃.toProd.2 - h q₃.toProd.1)
   simp only [shearedDist_apply]; linarith
+
 /-- Separation of `Dynamics.shearedDist`: `shearedDist q₁ q₂ = 0` if and only if `q₁ = q₂`. -/
 lemma shearedDist_eq_zero_iff {E : Type*} [NormedAddCommGroup E] {a b : ℝ} {h : Set.Icc a b → E}
     {q₁ q₂ : ShearedGraphSpace a b h} : shearedDist q₁ q₂ = 0 ↔ q₁ = q₂ := by
@@ -593,21 +640,30 @@ instance instNonempty [Nonempty (Set.Icc a b)] [Nonempty E] :
   let ⟨t₀⟩ := ‹Nonempty (Set.Icc a b)›
   let ⟨z₀⟩ := ‹Nonempty E›
   ⟨ofProd (t₀, z₀)⟩
+
 instance instInhabited [Inhabited (Set.Icc a b)] [Inhabited E] :
     Inhabited (ShearedGraphSpace a b h) := ⟨ofProd default⟩
+
 @[simp] lemma toProd_ofProd (u : Set.Icc a b × E) :
     (ofProd u : ShearedGraphSpace a b h).toProd = u := rfl
+
 @[simp, grind =] lemma ofProd_toProd (q : ShearedGraphSpace a b h) : ofProd q.toProd = q := rfl
+
 lemma toProd_injective : Function.Injective (toProd (E := E) (a := a) (b := b) (h := h)) :=
   fun _ _ ↦ ShearedGraphSpace.ext
+
 lemma ofProd_injective : Function.Injective (ofProd (E := E) (a := a) (b := b) (h := h)) :=
   fun _ _ heq ↦ congrArg toProd heq
+
 instance instNontrivial [Nontrivial (Set.Icc a b × E)] : Nontrivial (ShearedGraphSpace a b h) :=
   ofProd_injective.nontrivial
+
 @[simp, grind =] lemma toProd_inj {q₁ q₂ : ShearedGraphSpace a b h} :
     q₁.toProd = q₂.toProd ↔ q₁ = q₂ := toProd_injective.eq_iff
+
 @[grind =] lemma ofProd_inj {u₁ u₂ : Set.Icc a b × E} :
     (ofProd u₁ : ShearedGraphSpace a b h) = ofProd u₂ ↔ u₁ = u₂ := ofProd_injective.eq_iff
+
 variable (a b h) in
 /-- Underlying-pair equivalence between `Dynamics.ShearedGraphSpace a b h` and
 `Set.Icc a b × E`. -/
@@ -616,8 +672,10 @@ variable (a b h) in
   invFun := ofProd
   left_inv _ := rfl
   right_inv _ := rfl
+
 variable (a b h) in
 lemma equivProd_def : equivProd a b h = ⟨toProd, ofProd, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 /-- Metric space structure on `Dynamics.ShearedGraphSpace a b h` induced by
 `Dynamics.shearedDist`. -/
 noncomputable instance instMetricSpace [NormedAddCommGroup E] :
@@ -627,12 +685,15 @@ noncomputable instance instMetricSpace [NormedAddCommGroup E] :
   dist_comm := shearedDist_comm
   dist_triangle := shearedDist_triangle
   eq_of_dist_eq_zero h0 := shearedDist_eq_zero_iff.mp h0
+
 /-- Distance formula on `Dynamics.ShearedGraphSpace a b h` in terms of `Dynamics.shearedDist`. -/
 lemma dist_eq [NormedAddCommGroup E] (q₁ q₂ : ShearedGraphSpace a b h) :
     dist q₁ q₂ = shearedDist q₁ q₂ := rfl
+
 @[simp, grind =] lemma dist_ofProd [NormedAddCommGroup E] (u₁ u₂ : Set.Icc a b × E) :
     dist (ofProd u₁ : ShearedGraphSpace a b h) (ofProd u₂) =
       dist u₁.1 u₂.1 + dist (u₁.2 - h u₁.1) (u₂.2 - h u₂.1) := rfl
+
 variable (a b h) in
 /-- Shearing equivalence `Dynamics.ShearedGraphSpace a b h ≃ Set.Icc a b × E` sending
 $(t, z) \mapsto (t, z - h(t))$. -/
@@ -641,17 +702,20 @@ $(t, z) \mapsto (t, z - h(t))$. -/
   invFun u := ofProd (u.1, u.2 + h u.1)
   left_inv q := by ext <;> simp
   right_inv u := by ext <;> simp
+
 variable (a b h) in
 lemma shearEquiv_def [AddCommGroup E] :
     shearEquiv a b h =
       ⟨fun q ↦ (q.toProd.1, q.toProd.2 - h q.toProd.1), fun u ↦ ofProd (u.1, u.2 + h u.1),
         fun q ↦ by ext <;> simp, fun u ↦ by ext <;> simp⟩ := rfl
+
 /-- `Dynamics.ShearedGraphSpace.shearEquiv a b h` is $1$-Lipschitz from the sheared metric
 `d_*` onto the supremum product metric on `Set.Icc a b × E`. -/
 lemma lipschitzWith_shearEquiv [NormedAddCommGroup E] : LipschitzWith 1 (shearEquiv a b h) := by
   refine LipschitzWith.of_dist_le_mul fun q₁ q₂ ↦ ?_
   rw [NNReal.coe_one, one_mul, Prod.dist_eq, max_le_iff, dist_eq, shearedDist_apply]
   exact ⟨le_add_of_nonneg_right dist_nonneg, le_add_of_nonneg_left dist_nonneg⟩
+
 /-- `Dynamics.ShearedGraphSpace.shearEquiv a b h` is $2$-antilipschitz onto `Set.Icc a b × E`. -/
 lemma antilipschitzWith_shearEquiv [NormedAddCommGroup E] :
     AntilipschitzWith 2 (shearEquiv a b h) := by
@@ -664,14 +728,17 @@ lemma antilipschitzWith_shearEquiv [NormedAddCommGroup E] :
       max (dist (shearEquiv a b h q₁).1 (shearEquiv a b h q₂).1)
         (dist (shearEquiv a b h q₁).2 (shearEquiv a b h q₂).2) := le_max_right _ _
   linarith
+
 /-- `Dynamics.ShearedGraphSpace.shearEquiv a b h` is $(2, 1)$-bi-Lipschitz. -/
 theorem biLipschitzWith_shearEquiv [NormedAddCommGroup E] :
     BiLipschitzWith 2 1 (shearEquiv a b h) :=
   ⟨antilipschitzWith_shearEquiv, lipschitzWith_shearEquiv⟩
+
 /-- The inverse `(Dynamics.ShearedGraphSpace.shearEquiv a b h).symm` is $(1, 2)$-bi-Lipschitz. -/
 theorem biLipschitzWith_shearEquiv_symm [NormedAddCommGroup E] :
     BiLipschitzWith 1 2 (shearEquiv a b h).symm :=
   (shearEquiv a b h).biLipschitzWith_symm biLipschitzWith_shearEquiv
+
 variable (a b h) in
 /-- Shearing homeomorphism `Dynamics.ShearedGraphSpace a b h ≃ₜ Set.Icc a b × E` sending
 $(t, z) \mapsto (t, z - h(t))$. -/
@@ -680,17 +747,22 @@ noncomputable def shearHomeomorph [NormedAddCommGroup E] :
   toEquiv := shearEquiv a b h
   continuous_toFun := lipschitzWith_shearEquiv.continuous
   continuous_invFun := biLipschitzWith_shearEquiv_symm.lipschitzWith.continuous
+
 variable (a b h) in
 lemma shearHomeomorph_def [NormedAddCommGroup E] :
     shearHomeomorph a b h =
       ⟨shearEquiv a b h, lipschitzWith_shearEquiv.continuous,
         biLipschitzWith_shearEquiv_symm.lipschitzWith.continuous⟩ := rfl
+
 @[simp, grind =] lemma shearHomeomorph_apply [NormedAddCommGroup E] (q : ShearedGraphSpace a b h) :
     shearHomeomorph a b h q = (q.toProd.1, q.toProd.2 - h q.toProd.1) := rfl
+
 @[simp, grind =] lemma shearHomeomorph_symm_apply [NormedAddCommGroup E] (u : Set.Icc a b × E) :
     (shearHomeomorph a b h).symm u = ofProd (u.1, u.2 + h u.1) := rfl
+
 @[simp] lemma shearHomeomorph_toEquiv [NormedAddCommGroup E] :
     (shearHomeomorph a b h).toEquiv = shearEquiv a b h := rfl
+
 /-- Completeness of `Dynamics.ShearedGraphSpace a b h` whenever $E$ is complete. -/
 instance instCompleteSpace [NormedAddCommGroup E] [CompleteSpace E] :
     CompleteSpace (ShearedGraphSpace a b h) := by
@@ -703,6 +775,7 @@ instance instCompleteSpace [NormedAddCommGroup E] [CompleteSpace E] :
   have hlim := ((biLipschitzWith_shearEquiv_symm (a := a) (b := b)
     (h := h)).lipschitzWith.continuous.tendsto x).comp hx
   exact hlim.congr fun n ↦ (shearEquiv a b h).symm_apply_apply (u n)
+
 /-- When $h : [a, b] \to E$ is continuous, any Cauchy sequence in `Dynamics.ShearedGraphSpace a b h`
 projects via `toProd` to a Cauchy sequence in `[a, b] × E` (by compactness of `[a, b]` and uniform
 continuity of $h$). -/
@@ -725,6 +798,7 @@ theorem cauchySeq_toProd_of_continuous [NormedAddCommGroup E] (hh : Continuous h
   have hsnd : CauchySeq (fun n ↦ (u n).toProd.2) := by
     simpa only [sub_add_cancel] using hadd
   exact h1.prodMk hsnd
+
 /-- When $h : [a, b] \to E$ is continuous, `toProd` defines a homeomorphism
 `Dynamics.ShearedGraphSpace a b h ≃ₜ Set.Icc a b × E`. -/
 noncomputable def toProdHomeomorph [NormedAddCommGroup E] (hh : Continuous h) :
@@ -748,16 +822,21 @@ noncomputable def toProdHomeomorph [NormedAddCommGroup E] (hh : Continuous h) :
     rw [heq]
     exact (shearHomeomorph a b h).symm.continuous.comp
       (continuous_fst.prodMk (continuous_snd.sub (hh.comp continuous_fst)))
+
 lemma toProdHomeomorph_def [NormedAddCommGroup E] (hh : Continuous h) :
     toProdHomeomorph hh =
       ⟨equivProd a b h, (toProdHomeomorph hh).continuous_toFun,
         (toProdHomeomorph hh).continuous_invFun⟩ := rfl
+
 @[simp, grind =] lemma toProdHomeomorph_apply [NormedAddCommGroup E] (hh : Continuous h)
     (q : ShearedGraphSpace a b h) : toProdHomeomorph hh q = q.toProd := rfl
+
 @[simp, grind =] lemma toProdHomeomorph_symm_apply [NormedAddCommGroup E] (hh : Continuous h)
     (u : Set.Icc a b × E) : (toProdHomeomorph hh).symm u = ofProd u := rfl
+
 @[simp] lemma toProdHomeomorph_toEquiv [NormedAddCommGroup E] (hh : Continuous h) :
     (toProdHomeomorph hh).toEquiv = equivProd a b h := rfl
+
 /-- Sharpness witness for `Dynamics.ShearedGraphSpace.toProdHomeomorph`: when $h$ has a jump
 discontinuity at $0$ on $[0, 1]$, `toProd` is not continuous. -/
 theorem not_continuous_toProd_of_jump :
@@ -799,6 +878,7 @@ theorem not_continuous_toProd_of_jump :
   change Filter.Tendsto (fun _ : ℕ ↦ (0 : ℝ)) Filter.atTop (nhds (1 : ℝ)) at hsnd
   have h01 : (0 : ℝ) = 1 := tendsto_const_nhds_iff.mp hsnd
   norm_num at h01
+
 /-- When $h : [a, b] \to E$ is $L$-Lipschitz, `toProd` is $(\max(1, L))$-Lipschitz from
 `Dynamics.ShearedGraphSpace a b h` to `Set.Icc a b × E`. -/
 theorem lipschitzWith_toProd [NormedAddCommGroup E] {L : ℝ≥0} (hL : LipschitzWith L h) :
@@ -830,6 +910,7 @@ theorem lipschitzWith_toProd [NormedAddCommGroup E] {L : ℝ≥0} (hL : Lipschit
           add_le_add (le_mul_of_one_le_left dist_nonneg hM1)
             (mul_le_mul_of_nonneg_right hML dist_nonneg)
       _ = max 1 (L : ℝ) * (dist t₁ t₂ + dist (z₁ - h t₁) (z₂ - h t₂)) := by ring
+
 /-- When $h : [a, b] \to E$ is $L$-Lipschitz, `toProd` is $(2 + L)$-antilipschitz from
 `Dynamics.ShearedGraphSpace a b h` to `Set.Icc a b × E`. -/
 theorem antilipschitzWith_toProd [NormedAddCommGroup E] {L : ℝ≥0} (hL : LipschitzWith L h) :
@@ -849,11 +930,13 @@ theorem antilipschitzWith_toProd [NormedAddCommGroup E] {L : ℝ≥0} (hL : Lips
     _ ≤ (1 + (L : ℝ)) * max (dist t₁ t₂) (dist z₁ z₂) + max (dist t₁ t₂) (dist z₁ z₂) :=
         add_le_add (mul_le_mul_of_nonneg_left hm1 (by positivity)) hm2
     _ = (2 + (L : ℝ)) * max (dist t₁ t₂) (dist z₁ z₂) := by ring
+
 /-- When $h : [a, b] \to E$ is $L$-Lipschitz, `toProd` is $(2 + L, \max(1, L))$-bi-Lipschitz
 between `Dynamics.ShearedGraphSpace a b h` and `Set.Icc a b × E`. -/
 theorem biLipschitzWith_toProd [NormedAddCommGroup E] {L : ℝ≥0} (hL : LipschitzWith L h) :
     BiLipschitzWith (2 + L) (max 1 L) (toProd (E := E) (a := a) (b := b) (h := h)) :=
   ⟨antilipschitzWith_toProd hL, lipschitzWith_toProd hL⟩
+
 /-- When $h : [a, b] \to E$ is $L$-Lipschitz, `ofProd` is $(\max(1, L), 2 + L)$-bi-Lipschitz
 between `Set.Icc a b × E` and `Dynamics.ShearedGraphSpace a b h`. -/
 theorem biLipschitzWith_ofProd [NormedAddCommGroup E] {L : ℝ≥0} (hL : LipschitzWith L h) :
@@ -909,12 +992,14 @@ noncomputable def shearedFIFBranch {M : ℕ} {E : Type*} [Add E] [SMul ℝ E]
     ShearedGraphSpace (p 0) (p (Fin.last M)) h :=
   ⟨(⟨fifSubMap p i q.toProd.1.1, fifSubMap_mem_domain hp i q.toProd.1.2⟩,
     α i • q.toProd.2 + V i q.toProd.1.1)⟩
+
 lemma shearedFIFBranch_def {M : ℕ} {E : Type*} [Add E] [SMul ℝ E]
     {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (α : Fin M → ℝ) (V : Fin M → ℝ → E)
     (h : Icc (p 0) (p (Fin.last M)) → E) (i : Fin M) :
     shearedFIFBranch hp α V h i =
       fun q ↦ ⟨(⟨fifSubMap p i q.toProd.1.1, fifSubMap_mem_domain hp i q.toProd.1.2⟩,
         α i • q.toProd.2 + V i q.toProd.1.1)⟩ := rfl
+
 @[simp, grind =] lemma shearedFIFBranch_apply {M : ℕ} {E : Type*} [Add E] [SMul ℝ E]
     {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (α : Fin M → ℝ) (V : Fin M → ℝ → E)
     (h : Icc (p 0) (p (Fin.last M)) → E) (i : Fin M)
@@ -1104,25 +1189,31 @@ open scoped NNReal
 /-- Partition nodes $p_k = k$ ($k \in \mathrm{Fin}\,3$) on $[0, 2]$ for the parabolic
 `EuclideanSpace ℝ (Fin 2)` witness. -/
 noncomputable def parabolicFIFNodes : Fin 3 → ℝ := fun k ↦ (k : ℝ)
+
 lemma parabolicFIFNodes_def : parabolicFIFNodes = fun k : Fin 3 ↦ (k : ℝ) := rfl
+
 @[simp, grind =] lemma parabolicFIFNodes_apply (k : Fin 3) :
     parabolicFIFNodes k = (k : ℝ) := rfl
 
 /-- Interpolation ordinates $q_k = (k, k(2 - k)) \in \mathbb{R}^2$ ($k \in \mathrm{Fin}\,3$). -/
 noncomputable def parabolicFIFOrd : Fin 3 → EuclideanSpace ℝ (Fin 2) :=
   fun k ↦ WithLp.toLp 2 ![(k : ℝ), (k : ℝ) * (2 - (k : ℝ))]
+
 lemma parabolicFIFOrd_def :
     parabolicFIFOrd = fun k : Fin 3 ↦ WithLp.toLp 2 ![(k : ℝ), (k : ℝ) * (2 - (k : ℝ))] := rfl
 
 /-- Vertical contraction factors $\alpha_i = 1 / 4$ ($i \in \mathrm{Fin}\,2$). -/
 noncomputable def parabolicFIFScale : Fin 2 → ℝ := fun _ ↦ (1 / 4 : ℝ)
+
 lemma parabolicFIFScale_def : parabolicFIFScale = fun _ : Fin 2 ↦ (1 / 4 : ℝ) := rfl
+
 @[simp, grind =] lemma parabolicFIFScale_apply (i : Fin 2) :
     parabolicFIFScale i = (1 / 4 : ℝ) := rfl
 
 /-- Affine vertical perturbations $V_i(t) = (t/4 + i,\, i + (1/2 - i)t)$ in $\mathbb{R}^2$. -/
 noncomputable def parabolicFIFPerturb : Fin 2 → ℝ → EuclideanSpace ℝ (Fin 2) :=
   fun i t ↦ WithLp.toLp 2 ![t / 4 + (i : ℝ), (i : ℝ) + (1 / 2 - (i : ℝ)) * t]
+
 lemma parabolicFIFPerturb_def :
     parabolicFIFPerturb =
       fun (i : Fin 2) (t : ℝ) ↦ WithLp.toLp 2 ![t / 4 + (i : ℝ), (i : ℝ) + (1 / 2 - (i : ℝ)) * t] :=

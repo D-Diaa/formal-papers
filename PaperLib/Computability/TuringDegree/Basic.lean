@@ -91,10 +91,13 @@ namespace List
 
 /-- Canonical computable enumeration `(τ_m)_{m ∈ ℕ}` of finite binary strings `List Bool`. -/
 def ofNatBool (m : ℕ) : List Bool := (Encodable.decode m).getD []
+
 /-- Definitional unfolding of `List.ofNatBool`. -/
 theorem ofNatBool_def (m : ℕ) : ofNatBool m = (Encodable.decode m).getD [] := (rfl)
+
 /-- Code `0` decodes to the empty binary string `[]`. -/
 @[simp, grind =] theorem ofNatBool_zero : ofNatBool 0 = [] := by simp [ofNatBool_def]
+
 /-- `List.ofNatBool` is a left inverse to `Encodable.encode` on `List Bool`. -/
 @[simp, grind =] theorem ofNatBool_encode (τ : List Bool) :
     ofNatBool (Encodable.encode τ) = τ := by simp [ofNatBool_def, Encodable.encodek]
@@ -126,20 +129,28 @@ namespace TuringDegree
 
 /-- The Turing degree of a partial function `f : ℕ →. ℕ`. -/
 def ofPFun (f : ℕ →. ℕ) : TuringDegree := toAntisymmetrization TuringReducible f
+
 /-- Definitional unfolding of `TuringDegree.ofPFun`. -/
 theorem ofPFun_def (f : ℕ →. ℕ) : ofPFun f = toAntisymmetrization TuringReducible f := (rfl)
+
 /-- The Turing degree of a set `A : Set ℕ`, represented by its characteristic oracle `A.oracle`. -/
 noncomputable def ofSet (A : Set ℕ) : TuringDegree := toAntisymmetrization TuringReducible A.oracle
+
 /-- Definitional unfolding of `TuringDegree.ofSet`. -/
 theorem ofSet_def (A : Set ℕ) : ofSet A = toAntisymmetrization TuringReducible A.oracle := (rfl)
+
 /-- The degree of a set `A` is the partial-function degree of its oracle `A.oracle`. -/
 theorem ofSet_eq_ofPFun_oracle (A : Set ℕ) : ofSet A = ofPFun A.oracle := (rfl)
+
 /-- The Turing degree of a total function `g : ℕ → ℕ`, coerced to a partial function `ℕ →. ℕ`. -/
 def ofFun (g : ℕ → ℕ) : TuringDegree := toAntisymmetrization TuringReducible (g : ℕ →. ℕ)
+
 /-- Definitional unfolding of `TuringDegree.ofFun`. -/
 theorem ofFun_def (g : ℕ → ℕ) : ofFun g = toAntisymmetrization TuringReducible (g : ℕ →. ℕ) := (rfl)
+
 /-- The degree of a total function `g` is the partial-function degree of `(g : ℕ →. ℕ)`. -/
 theorem ofFun_eq_ofPFun_coe (g : ℕ → ℕ) : ofFun g = ofPFun (g : ℕ →. ℕ) := (rfl)
+
 /-- Quotient induction principle for `TuringDegree` in terms of `TuringDegree.ofPFun`. -/
 @[elab_as_elim]
 protected theorem ind {motive : TuringDegree → Prop} (h : ∀ f : ℕ →. ℕ, motive (ofPFun f))
@@ -211,8 +222,10 @@ instance instOrderBot : OrderBot TuringDegree where
   bot_le d := by
     induction d using Antisymmetrization.ind with
     | _ _ => exact (Computable.const 0).partrec.turingReducible
+
 /-- Definitional unfolding of `(⊥ : TuringDegree)`. -/
 theorem bot_def : (⊥ : TuringDegree) = ofPFun (fun _ ↦ Part.some 0 : ℕ →. ℕ) := (rfl)
+
 /-- A partial function `f` has degree `⊥` if and only if `f` is partial recursive. -/
 @[simp, grind =] theorem ofPFun_eq_bot_iff {f : ℕ →. ℕ} : ofPFun f = ⊥ ↔ Partrec f :=
   eq_bot_iff.trans
@@ -378,10 +391,13 @@ namespace Set
 
 /-- The Cantor-paired graph `{p | p.unpair.2 = g p.unpair.1}` of a total function `g : ℕ → ℕ`. -/
 def funGraph (g : ℕ → ℕ) : Set ℕ := {p | p.unpair.2 = g p.unpair.1}
+
 /-- Definitional unfolding of `Set.funGraph`. -/
 theorem funGraph_def (g : ℕ → ℕ) : funGraph g = {p | p.unpair.2 = g p.unpair.1} := (rfl)
+
 /-- Membership in `Set.funGraph g` in terms of `Nat.unpair`. -/
 theorem mem_funGraph {g : ℕ → ℕ} {p : ℕ} : p ∈ funGraph g ↔ p.unpair.2 = g p.unpair.1 := Iff.rfl
+
 /-- A Cantor pair `Nat.pair x y` belongs to `Set.funGraph g` if and only if `y = g x`. -/
 @[simp, grind =]
 theorem pair_mem_funGraph (g : ℕ → ℕ) (x y : ℕ) : Nat.pair x y ∈ funGraph g ↔ y = g x := by
@@ -420,12 +436,15 @@ theorem oracle_funGraph_turingEquivalent (g : ℕ → ℕ) : (funGraph g).oracle
 /-- The partial characteristic (semicharacteristic) function of `S : Set ℕ`, returning `0` on `S`
 and diverging outside `S`. -/
 def partialChar (S : Set ℕ) : ℕ →. ℕ := fun n ↦ Part.assert (n ∈ S) fun _ ↦ Part.some 0
+
 /-- Definitional unfolding of `Set.partialChar`. -/
 theorem partialChar_def (S : Set ℕ) :
     S.partialChar = fun n ↦ Part.assert (n ∈ S) fun _ ↦ Part.some 0 := (rfl)
+
 /-- Evaluation of `Set.partialChar` at `n`. -/
 theorem partialChar_apply (S : Set ℕ) (n : ℕ) :
     S.partialChar n = Part.assert (n ∈ S) fun _ ↦ Part.some 0 := (rfl)
+
 /-- The domain of `S.partialChar` is membership in `S`. -/
 @[simp, grind =] theorem dom_partialChar (S : Set ℕ) (n : ℕ) : (S.partialChar n).Dom ↔ n ∈ S := by
   simp [partialChar_apply, Part.assert]
@@ -528,8 +547,10 @@ namespace TuringDegree
 /-- A Turing degree is **total** if it is represented by the characteristic oracle of a set of
 natural numbers. -/
 def IsTotal (d : TuringDegree) : Prop := ∃ A : Set ℕ, ofSet A = d
+
 /-- Definitional unfolding of `TuringDegree.IsTotal`. -/
 theorem isTotal_def (d : TuringDegree) : d.IsTotal = ∃ A : Set ℕ, ofSet A = d := (rfl)
+
 /-- A Turing degree `d` is total if and only if `d = ofSet A` for some `A : Set ℕ`. -/
 @[simp, grind =] theorem isTotal_iff {d : TuringDegree} : d.IsTotal ↔ ∃ A : Set ℕ, ofSet A = d :=
   Iff.rfl
@@ -620,6 +641,7 @@ noncomputable def IsTotal.jump {d : TuringDegree} (hd : d.IsTotal) : TuringDegre
 /-- Definitional unfolding of `TuringDegree.IsTotal.jump`. -/
 theorem IsTotal.jump_def {d : TuringDegree} (hd : d.IsTotal) :
     hd.jump = ofSet (isTotal_iff.mp hd).choose.jump := (rfl)
+
 /-- If `ofSet Z = d`, then `hd.jump = ofSet Z.jump`. -/
 theorem IsTotal.jump_eq_ofSet_jump {d : TuringDegree} (hd : d.IsTotal) {Z : Set ℕ}
     (hZ : ofSet Z = d) : hd.jump = ofSet Z.jump := by
@@ -674,6 +696,7 @@ noncomputable def toTuringDegree (d : ManyOneDegree) : TuringDegree :=
 theorem toTuringDegree_def (d : ManyOneDegree) :
     d.toTuringDegree = d.liftOn TuringDegree.ofSet
       (fun _ _ h ↦ TuringDegree.ofSet_eq_ofSet_iff.mpr h.turingEquivalent_oracle) := (rfl)
+
 /-- `ManyOneDegree.toTuringDegree` maps `of p` to `TuringDegree.ofSet (toNat p)`. -/
 @[simp, grind =] theorem toTuringDegree_of {α : Type*} [Primcodable α] [Inhabited α] (p : Set α) :
     (of p).toTuringDegree = TuringDegree.ofSet (toNat p) := by
@@ -842,8 +865,10 @@ namespace Set
 /-- The **uniform countable join** `⊕_{i ∈ ℕ} F i` of a sequence of sets `F : ℕ → Set ℕ`, encoded
 via `Nat.unpair` as `{p | p.unpair.2 ∈ F p.unpair.1}`. -/
 def uniformJoin (F : ℕ → Set ℕ) : Set ℕ := {p | p.unpair.2 ∈ F p.unpair.1}
+
 /-- Definitional unfolding of `Set.uniformJoin`. -/
 theorem uniformJoin_def (F : ℕ → Set ℕ) : uniformJoin F = {p | p.unpair.2 ∈ F p.unpair.1} := (rfl)
+
 /-- A Cantor pair `Nat.pair i x` belongs to `Set.uniformJoin F` if and only if `x ∈ F i`. -/
 @[simp, grind =] theorem pair_mem_uniformJoin (F : ℕ → Set ℕ) (i x : ℕ) :
     Nat.pair i x ∈ uniformJoin F ↔ x ∈ F i := by simp [uniformJoin_def]
@@ -897,8 +922,10 @@ theorem uniformJoin_turingReducible_of_uniform {F : ℕ → Set ℕ} {B : Set �
 /-- The **$\omega$-jump** `Z⁽ω⁾` of a set `Z : Set ℕ`: the uniform countable join of its finite
 iterated jumps `Set.jump^[n] Z`. -/
 def omegaJump (Z : Set ℕ) : Set ℕ := uniformJoin fun n ↦ jump^[n] Z
+
 /-- Definitional unfolding of `Set.omegaJump`. -/
 theorem omegaJump_def (Z : Set ℕ) : Z.omegaJump = uniformJoin fun n ↦ jump^[n] Z := (rfl)
+
 /-- A Cantor pair `Nat.pair n x` belongs to `Z.omegaJump` if and only if `x ∈ jump^[n] Z`. -/
 @[simp, grind =] theorem pair_mem_omegaJump (Z : Set ℕ) (n x : ℕ) :
     Nat.pair n x ∈ Z.omegaJump ↔ x ∈ jump^[n] Z := pair_mem_uniformJoin _ n x

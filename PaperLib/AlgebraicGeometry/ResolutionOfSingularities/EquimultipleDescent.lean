@@ -28,26 +28,22 @@ import TauCeti.RingTheory.AdicCompletion.Algebra
 import TauCeti.RingTheory.KrullDimension.Integral
 
 /-!
-# Polyhedron Preparation and Height-2 Equimultiple Descent
+# Height-2 Equimultiple Descent and Newton Polyhedron Invariants
 
-This module provides the completion, preparation, and descent foundations for the local
-Cossart–Piltant / Hironaka characteristic-polyhedron resolution of 2D hypersurfaces in 3D regular
-local rings:
+This module provides height-2 equimultiple descent and Newton-polyhedron invariant foundations for
+the local Cossart–Piltant / Hironaka characteristic-polyhedron resolution of 2D hypersurfaces in
+3D regular local rings:
 
 1. **1D N-1 Analytically-Unramified Descent** (`isReduced_quotient_adicCompletion_of_isN1`,
    `mem_pow_loc_of_mem_pow_adicCompletion`): if `(S, 𝔪)` is a 3D regular local ring, `f ∈ S` is
    prime with `E f ∉ Ideal.span {f}`, `P ⊂ S^∧` is a height-2 prime with `ι f ∈ P ^ m` (`2 ≤ m`),
    and `S ⧸ (P ∩ S)` is N-1, then `𝔭 := P ∩ S` has height `2` and `f ∈ 𝔭^m S_𝔭`.
 2. **Leftmost Vertex `(leftmostA, leftmostB)`** of `polyhedronPoints hdim hspan f m`: discrete
-   invariants in `(1 / m!) · ℕ ∪ {⊤}`, attainment, completion invariance, and equivalence
-   `1 ≤ leftmostA ↔ f ∈ Ideal.span {u, z} ^ m`.
-3. **Finite `deltaInv` from Squarefreeness** (`deltaInv_ne_top_of_not_sq_dvd`): in any 3D regular
-   local ring `S`, if `2 ≤ m` and `¬ z ^ 2 ∣ f`, then `deltaInv hdim hspan f m ≠ ⊤`.
-4. **Complete Diagonal and Axis Preparation** (`exists_diagPrepared`, `exists_fullyPrepared`): in a
-   complete 3D regular local ring `S` where no prime square divides `f`, every regular system of
-   parameters `(u, v, z)` can be prepared in `z` so that `deltaInv < ⊤`, the diagonal face is not
-   solvable by any homogeneous polynomial `P(X₀, X₁)`, and the `a = 0` axis vertex `(0, b₁)` cannot
-   be pushed past `b₁` by any shift `z ↦ z + r · v^b`.
+   invariants in `(1 / m!) · ℕ ∪ {⊤}`, attainment (`exists_leftmostVertex`), the bound
+   `deltaInv ≤ leftmostA + leftmostB`, and equivalence `1 ≤ leftmostA ↔ f ∈ Ideal.span {u, z} ^ m`.
+3. **Finite `deltaInv` from Squarefreeness** (`deltaInv_ne_top_of_not_pow_dvd`,
+   `deltaInv_ne_top_of_not_sq_dvd`): in any 3D regular local ring `S`, if `2 ≤ m` and
+   `¬ z ^ 2 ∣ f`, then `deltaInv hdim hspan f m ≠ ⊤`.
 -/
 
 @[expose] public section

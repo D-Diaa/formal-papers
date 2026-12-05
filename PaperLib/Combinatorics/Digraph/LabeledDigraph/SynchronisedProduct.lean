@@ -81,14 +81,17 @@ variable {α β L : Type*}
 `G₁.arcLabel e` also occurs on at least one arc of `G₂`. -/
 def IsSyncArc (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) (e : G₁.arcSet) : Prop :=
   G₁.arcLabel e ∈ G₂.labelSet
+
 /-- Unfolding characterization of `PaperLib.Digraph.LabeledDigraph.IsSyncArc`. -/
 theorem isSyncArc_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) (e : G₁.arcSet) :
     G₁.IsSyncArc G₂ e ↔ G₁.arcLabel e ∈ G₂.labelSet := Iff.rfl
+
 /-- `e : G₁.arcSet` is a synchronising arc with respect to `G₂` iff `G₂` has an arc carrying label
 `G₁.arcLabel e`. -/
 @[grind =] theorem isSyncArc_iff {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {e : G₁.arcSet} :
     G₁.IsSyncArc G₂ e ↔ ∃ u₂ v₂, G₂.HasArc u₂ v₂ (G₁.arcLabel e) := Iff.rfl
+
 /-- `e : G₁.arcSet` is a synchronising arc with respect to `G₂` iff there exists an arc
 `e₂ : G₂.arcSet` carrying the same label as `e`. -/
 theorem isSyncArc_iff_exists_arc {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
@@ -100,9 +103,11 @@ theorem isSyncArc_iff_exists_arc {G₁ : LabeledDigraph α L} {G₂ : LabeledDig
 /-- The set `G₁.labelSet ∩ G₂.labelSet` of synchronising labels shared by `G₁` and `G₂`. -/
 @[expose] def syncLabels (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) : Set L :=
   G₁.labelSet ∩ G₂.labelSet
+
 /-- Unfolding characterization of `PaperLib.Digraph.LabeledDigraph.syncLabels`. -/
 theorem syncLabels_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) :
     G₁.syncLabels G₂ = G₁.labelSet ∩ G₂.labelSet := rfl
+
 /-- Membership in `G₁.syncLabels G₂` holds iff the label occurs in both `G₁.labelSet` and
 `G₂.labelSet`. -/
 @[simp, grind =] theorem mem_syncLabels_iff {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
@@ -129,6 +134,7 @@ and horizontal asynchronous arcs on private labels. -/
     | _, _, _, Or.inl ⟨ha₁, ha₂⟩ => ⟨G₁.head_mem_of_hasArc ha₁, G₂.head_mem_of_hasArc ha₂⟩
     | _, _, _, Or.inr (Or.inl ⟨ha₁, _, hv, hpq⟩) => ⟨G₁.head_mem_of_hasArc ha₁, hpq ▸ hv⟩
     | _, _, _, Or.inr (Or.inr ⟨hu, hpq, ha₂, _⟩) => ⟨hpq ▸ hu, G₂.head_mem_of_hasArc ha₂⟩
+
 /-- Unfolding characterization of `PaperLib.Digraph.LabeledDigraph.syncInterProd`. -/
 theorem syncInterProd_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) :
     G₁.syncInterProd G₂ =
@@ -146,10 +152,12 @@ theorem syncInterProd_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β
           (fun ⟨ha₁, ha₂⟩ ↦ ⟨G₁.head_mem_of_hasArc ha₁, G₂.head_mem_of_hasArc ha₂⟩)
           (fun h' ↦ h'.elim (fun ⟨ha₁, _, hv, hpq⟩ ↦ ⟨G₁.head_mem_of_hasArc ha₁, hpq ▸ hv⟩)
             (fun ⟨hu, hpq, ha₂, _⟩ ↦ ⟨hpq ▸ hu, G₂.head_mem_of_hasArc ha₂⟩))⟩ := rfl
+
 /-- The active vertex set of `G₁.syncInterProd G₂` is `G₁.vertexSet ×ˢ G₂.vertexSet`. -/
 @[simp, grind =] theorem vertexSet_syncInterProd (G₁ : LabeledDigraph α L)
     (G₂ : LabeledDigraph β L) :
     (G₁.syncInterProd G₂).vertexSet = G₁.vertexSet ×ˢ G₂.vertexSet := rfl
+
 /-- Labelled arc incidence in `G₁.syncInterProd G₂` on explicit coordinate pairs `(u₁, v₁)` and
 `(u₂, v₂)`. -/
 @[simp, grind =] theorem hasArc_syncInterProd_mk {G₁ : LabeledDigraph α L}
@@ -158,6 +166,7 @@ theorem syncInterProd_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β
       (G₁.HasArc u₁ u₂ l ∧ G₂.HasArc v₁ v₂ l) ∨
         (G₁.HasArc u₁ u₂ l ∧ l ∉ G₂.labelSet ∧ v₁ ∈ G₂.vertexSet ∧ v₁ = v₂) ∨
         (u₁ ∈ G₁.vertexSet ∧ u₁ = u₂ ∧ G₂.HasArc v₁ v₂ l ∧ l ∉ G₁.labelSet) := Iff.rfl
+
 /-- Labelled arc incidence in `G₁.syncInterProd G₂` between arbitrary pairs `p, q : α × β`. -/
 theorem hasArc_syncInterProd {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L} {p q : α × β}
     {l : L} :
@@ -165,16 +174,19 @@ theorem hasArc_syncInterProd {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph
       (G₁.HasArc p.1 q.1 l ∧ G₂.HasArc p.2 q.2 l) ∨
         (G₁.HasArc p.1 q.1 l ∧ l ∉ G₂.labelSet ∧ p.2 ∈ G₂.vertexSet ∧ p.2 = q.2) ∨
         (p.1 ∈ G₁.vertexSet ∧ p.1 = q.1 ∧ G₂.HasArc p.2 q.2 l ∧ l ∉ G₁.labelSet) := Iff.rfl
+
 /-- Diagonal synchronous step in `G₁.syncInterProd G₂` from matching `l`-arcs in `G₁` and `G₂`. -/
 theorem HasArc.syncInterProd_sync {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {u₁ u₂ : α} {v₁ v₂ : β} {l : L} (ha₁ : G₁.HasArc u₁ u₂ l) (ha₂ : G₂.HasArc v₁ v₂ l) :
     (G₁.syncInterProd G₂).HasArc (u₁, v₁) (u₂, v₂) l := Or.inl ⟨ha₁, ha₂⟩
+
 /-- Vertical asynchronous step in `G₁.syncInterProd G₂` along a private label
 `l ∉ G₂.labelSet`. -/
 theorem HasArc.syncInterProd_left {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {u₁ u₂ : α} {v : β} {l : L} (ha₁ : G₁.HasArc u₁ u₂ l) (hl : l ∉ G₂.labelSet)
     (hv : v ∈ G₂.vertexSet) :
     (G₁.syncInterProd G₂).HasArc (u₁, v) (u₂, v) l := Or.inr (Or.inl ⟨ha₁, hl, hv, rfl⟩)
+
 /-- Horizontal asynchronous step in `G₁.syncInterProd G₂` along a private label
 `l ∉ G₁.labelSet`. -/
 theorem HasArc.syncInterProd_right {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
@@ -188,12 +200,14 @@ def IsSynchronousArc (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
     {H : LabeledDigraph (α × β) L} (e : H.arcSet) : Prop :=
   ∃ (e₁ : G₁.arcSet) (e₂ : G₂.arcSet), H.arcLabel e = G₁.arcLabel e₁ ∧
     G₁.arcLabel e₁ = G₂.arcLabel e₂
+
 /-- Unfolding characterization of `PaperLib.Digraph.LabeledDigraph.IsSynchronousArc`. -/
 theorem isSynchronousArc_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
     {H : LabeledDigraph (α × β) L} (e : H.arcSet) :
     IsSynchronousArc G₁ G₂ e ↔
       ∃ (e₁ : G₁.arcSet) (e₂ : G₂.arcSet), H.arcLabel e = G₁.arcLabel e₁ ∧
         G₁.arcLabel e₁ = G₂.arcLabel e₂ := Iff.rfl
+
 /-- An arc `e : H.arcSet` is synchronous with respect to `(G₁, G₂)` iff its label belongs to
 `G₁.labelSet ∩ G₂.labelSet`. -/
 @[simp, grind =] theorem isSynchronousArc_iff {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
@@ -209,11 +223,13 @@ is absent from `G₁.labelSet` or absent from `G₂.labelSet`. -/
 def IsAsynchronousArc (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
     {H : LabeledDigraph (α × β) L} (e : H.arcSet) : Prop :=
   H.arcLabel e ∉ G₁.labelSet ∨ H.arcLabel e ∉ G₂.labelSet
+
 /-- Unfolding characterization of `PaperLib.Digraph.LabeledDigraph.IsAsynchronousArc`. -/
 theorem isAsynchronousArc_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
     {H : LabeledDigraph (α × β) L} (e : H.arcSet) :
     IsAsynchronousArc G₁ G₂ e ↔
       H.arcLabel e ∉ G₁.labelSet ∨ H.arcLabel e ∉ G₂.labelSet := Iff.rfl
+
 /-- An arc `e : H.arcSet` is asynchronous with respect to `(G₁, G₂)` iff it is not synchronous. -/
 theorem isAsynchronousArc_iff_not_isSynchronousArc {G₁ : LabeledDigraph α L}
     {G₂ : LabeledDigraph β L} {H : LabeledDigraph (α × β) L} {e : H.arcSet} :
@@ -232,10 +248,12 @@ def syncInterProdCommIso (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β 
     rcases p with ⟨⟨u₁, v₁⟩, _⟩; rcases q with ⟨⟨u₂, v₂⟩, _⟩
     simp only [Equiv.coe_fn_mk, Prod.swap_prod_mk, hasArc_syncInterProd_mk]
     tauto
+
 /-- `syncInterProdCommIso` acts on active vertices by `Prod.swap`. -/
 @[grind =] theorem val_vertexEquiv_syncInterProdCommIso (G₁ : LabeledDigraph α L)
     (G₂ : LabeledDigraph β L) (p : (G₁.syncInterProd G₂).vertexSet) :
     ((G₁.syncInterProdCommIso G₂).vertexEquiv p : β × α) = p.1.swap := by rfl
+
 /-- The inverse of `G₁.syncInterProdCommIso G₂` is `G₂.syncInterProdCommIso G₁`. -/
 @[simp, grind =] theorem syncInterProdCommIso_symm (G₁ : LabeledDigraph α L)
     (G₂ : LabeledDigraph β L) :
@@ -260,8 +278,10 @@ theorem ncard_vertexSet_syncInterProd (G₁ : LabeledDigraph α L) (G₂ : Label
 private def syncDiagArcMap (α β L : Type*) :
     (α × α × L) × (β × β × L) → (α × β) × (α × β) × L :=
   fun ⟨⟨u₁, u₂, l⟩, ⟨v₁, v₂, _⟩⟩ ↦ ((u₁, v₁), (u₂, v₂), l)
+
 private def syncVerArcMap (α β L : Type*) : (α × α × L) × β → (α × β) × (α × β) × L :=
   fun ⟨⟨u₁, u₂, l⟩, v⟩ ↦ ((u₁, v), (u₂, v), l)
+
 private def syncHorArcMap (α β L : Type*) : α × (β × β × L) → (α × β) × (α × β) × L :=
   fun ⟨u, v₁, v₂, l⟩ ↦ ((u, v₁), (u, v₂), l)
 
@@ -364,11 +384,13 @@ topological level in `G₁.boxProd G₂` and topological level `0` in `H`. -/
 def IsRemovableVertex (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
     (H : LabeledDigraph (α × β) L) (w : α × β) : Prop :=
   w ∈ H.vertexSet ∧ 0 < (G₁.boxProd G₂).level w ∧ H.level w = 0
+
 /-- Unfolding characterization of `PaperLib.Digraph.LabeledDigraph.IsRemovableVertex`. -/
 theorem isRemovableVertex_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
     (H : LabeledDigraph (α × β) L) (w : α × β) :
     IsRemovableVertex G₁ G₂ H w ↔
       w ∈ H.vertexSet ∧ 0 < (G₁.boxProd G₂).level w ∧ H.level w = 0 := Iff.rfl
+
 /-- Whenever `H.vertexSet ⊆ (G₁.boxProd G₂).vertexSet`, `w` is removable in `H` iff `w` is not a
 source of `G₁.boxProd G₂` and `w` is a source of `H`. -/
 theorem isRemovableVertex_iff_isSource {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
@@ -386,6 +408,7 @@ theorem isRemovableVertex_iff_isSource {G₁ : LabeledDigraph α L} {G₂ : Labe
 def VRStep (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
     (H H' : LabeledDigraph (α × β) L) : Prop :=
   ∃ w, IsRemovableVertex G₁ G₂ H w ∧ H' = H.deleteVertices {w}
+
 /-- Unfolding characterization of `PaperLib.Digraph.LabeledDigraph.VRStep`. -/
 theorem vrStep_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
     (H H' : LabeledDigraph (α × β) L) :
@@ -396,6 +419,7 @@ theorem vrStep_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
 def IsVRIrreducible (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
     (H : LabeledDigraph (α × β) L) : Prop :=
   ¬ ∃ H', VRStep G₁ G₂ H H'
+
 /-- Unfolding characterization of `PaperLib.Digraph.LabeledDigraph.IsVRIrreducible`. -/
 theorem isVRIrreducible_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
     (H : LabeledDigraph (α × β) L) :
@@ -407,11 +431,13 @@ in `G₁.syncInterProd G₂` from at least one source of `G₁.boxProd G₂`. -/
     Set (α × β) :=
   {x | x ∈ (G₁.syncInterProd G₂).vertexSet ∧
     ∃ s, (G₁.boxProd G₂).IsSource s ∧ Nonempty ((G₁.syncInterProd G₂).DirWalk s x)}
+
 /-- Unfolding characterization of `PaperLib.Digraph.LabeledDigraph.vrspReachableSet`. -/
 theorem vrspReachableSet_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) :
     vrspReachableSet G₁ G₂ =
       {x | x ∈ (G₁.syncInterProd G₂).vertexSet ∧
         ∃ s, (G₁.boxProd G₂).IsSource s ∧ Nonempty ((G₁.syncInterProd G₂).DirWalk s x)} := rfl
+
 /-- Membership characterization for `vrspReachableSet G₁ G₂`. -/
 @[grind =] theorem mem_vrspReachableSet_iff {G₁ : LabeledDigraph α L}
     {G₂ : LabeledDigraph β L} {x : α × β} :
@@ -424,19 +450,23 @@ of `G₁.syncInterProd G₂` induced on `vrspReachableSet G₁ G₂`. -/
 @[expose] def vrsp (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) :
     LabeledDigraph (α × β) L :=
   (G₁.syncInterProd G₂).induce (vrspReachableSet G₁ G₂)
+
 /-- Unfolding characterization of `PaperLib.Digraph.LabeledDigraph.vrsp`. -/
 theorem vrsp_def (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) :
     G₁.vrsp G₂ = (G₁.syncInterProd G₂).induce (vrspReachableSet G₁ G₂) := rfl
+
 /-- The active vertex set of `G₁.vrsp G₂` equals `vrspReachableSet G₁ G₂`. -/
 @[simp, grind =] theorem vertexSet_vrsp (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) :
     (G₁.vrsp G₂).vertexSet = vrspReachableSet G₁ G₂ := by
   rw [vrsp_def, vertexSet_induce, inter_eq_right]; exact fun _ h ↦ h.1
+
 /-- Labelled arc incidence in `G₁.vrsp G₂`. -/
 @[simp, grind =] theorem hasArc_vrsp {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {p q : α × β} {l : L} :
     (G₁.vrsp G₂).HasArc p q l ↔
       (G₁.syncInterProd G₂).HasArc p q l ∧
         p ∈ vrspReachableSet G₁ G₂ ∧ q ∈ vrspReachableSet G₁ G₂ := Iff.rfl
+
 /-- `G₁.vrsp G₂` is an induced subgraph of `G₁.syncInterProd G₂`. -/
 theorem vrsp_le_syncInterProd (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) :
     G₁.vrsp G₂ ≤ G₁.syncInterProd G₂ :=
@@ -469,10 +499,12 @@ def vrspCommIso (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) :
     simp only [Equiv.coe_fn_mk, Prod.swap_prod_mk, hasArc_vrsp, hp, hq, hp', hq', and_self,
       and_true, hasArc_syncInterProd_mk]
     tauto
+
 /-- `vrspCommIso` acts on active vertices by `Prod.swap`. -/
 @[grind =] theorem val_vertexEquiv_vrspCommIso (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L)
     (p : (G₁.vrsp G₂).vertexSet) :
     ((G₁.vrspCommIso G₂).vertexEquiv p : β × α) = p.1.swap := by rfl
+
 /-- The inverse of `G₁.vrspCommIso G₂` is `G₂.vrspCommIso G₁`. -/
 @[simp, grind =] theorem vrspCommIso_symm (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) :
     (G₁.vrspCommIso G₂).symm = G₂.vrspCommIso G₁ := by rfl
@@ -481,10 +513,12 @@ def vrspCommIso (G₁ : LabeledDigraph α L) (G₂ : LabeledDigraph β L) :
 theorem IsFinite.vrsp {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     (h₁ : G₁.IsFinite) (h₂ : G₂.IsFinite) : (G₁.vrsp G₂).IsFinite :=
   (h₁.syncInterProd h₂).mono (vrsp_le_syncInterProd G₁ G₂)
+
 /-- The vertex-removing synchronised product of two loopless multigraphs is loopless. -/
 theorem IsLoopless.vrsp {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     (h₁ : G₁.IsLoopless) (h₂ : G₂.IsLoopless) : (G₁.vrsp G₂).IsLoopless :=
   (isLoopless_def _).mpr fun p l ha ↦ (isLoopless_def _).mp (h₁.syncInterProd h₂) p l ha.1
+
 /-- The vertex-removing synchronised product of two directed acyclic multigraphs is directed
 acyclic. -/
 theorem IsAcyclic.vrsp {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}

@@ -1037,6 +1037,7 @@ noncomputable def binaryCRTFactors : Fin 2 → (ZMod 2)[X] := ![X - 1, X ^ 2 + X
 theorem binaryCRTFactors_def : binaryCRTFactors = ![X - 1, X ^ 2 + X + 1] := (rfl)
 
 private lemma binaryCRT_deg_zero : (X - 1 : (ZMod 2)[X]).natDegree = 1 := by compute_degree!
+
 private lemma binaryCRT_deg_one : (X ^ 2 + X + 1 : (ZMod 2)[X]).natDegree = 2 := by compute_degree!
 
 /-- Each factor in `binaryCRTFactors` is monic. -/

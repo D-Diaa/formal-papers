@@ -163,8 +163,10 @@ private lemma cos_sin_abs_rpow_pos (p θ : ℝ) :
 
 private def energyDom (p δ : ℝ) : Set (ℝ × ℝ) :=
   {q | 2 * (2 * |q.2| + δ ^ 2) ^ (p / 2) < q.1}
+
 private def energyAngDom (p δ : ℝ) : Set (ℝ × (ℝ × ℝ)) :=
   {x | 2 * (2 * |x.2.1| + δ ^ 2) ^ (p / 2) < x.1}
+
 private def sdCone : Set (ℝ × ℝ) := {q | |q.2| < q.1}
 
 private lemma isOpen_energyDom {p δ : ℝ} (hδ : 0 < δ) : IsOpen (energyDom p δ) :=

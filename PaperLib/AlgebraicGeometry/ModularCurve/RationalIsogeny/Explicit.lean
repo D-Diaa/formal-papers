@@ -219,21 +219,27 @@ noncomputable def polyEvalToPolynomial (cs : List ℤ) : ℤ[X] :=
 
 /-- Scale a coefficient list by an integer constant. -/
 @[expose] def polyScaleFast (c : ℤ) (cs : List ℤ) : List ℤ := cs.map (c * ·)
+
 /-- Add two coefficient lists componentwise. -/
 @[expose] def polyAddFast : List ℤ → List ℤ → List ℤ
   | [], ys => ys | xs, [] => xs | x :: xs, y :: ys => (x + y) :: polyAddFast xs ys
+
 /-- Subtract two coefficient lists componentwise. -/
 @[expose] def polySubFast : List ℤ → List ℤ → List ℤ
   | xs, [] => xs | [], y :: ys => (-y) :: polySubFast [] ys
   | x :: xs, y :: ys => (x - y) :: polySubFast xs ys
+
 /-- Multiply two coefficient lists structurally. -/
 @[expose] def polyMulFast : List ℤ → List ℤ → List ℤ
   | [], _ => [] | x :: xs, ys => polyAddFast (polyScaleFast x ys) (0 :: polyMulFast xs ys)
+
 /-- Raise a coefficient list to a natural power. -/
 @[expose] def polyPowFast (cs : List ℤ) : ℕ → List ℤ
   | 0 => [1] | n + 1 => polyMulFast cs (polyPowFast cs n)
+
 /-- Check whether every coefficient in a list is zero. -/
 @[expose] def polyIsZero (cs : List ℤ) : Bool := cs.all (· == 0)
+
 /-- Structural equality check modulo trailing zeros. -/
 @[expose] def polyEqFast (xs ys : List ℤ) : Bool := polyIsZero (polySubFast xs ys)
 
@@ -761,10 +767,13 @@ def shortTwistVariableChange {L : Type*} [Field L] (s : Lˣ) : VariableChange L 
 
 @[simp] theorem shortTwistVariableChange_u {L : Type*} [Field L] (s : Lˣ) :
     (shortTwistVariableChange s).u = s := by unfold shortTwistVariableChange; rfl
+
 @[simp] theorem shortTwistVariableChange_r {L : Type*} [Field L] (s : Lˣ) :
     (shortTwistVariableChange s).r = 0 := by unfold shortTwistVariableChange; rfl
+
 @[simp] theorem shortTwistVariableChange_s {L : Type*} [Field L] (s : Lˣ) :
     (shortTwistVariableChange s).s = 0 := by unfold shortTwistVariableChange; rfl
+
 @[simp] theorem shortTwistVariableChange_t {L : Type*} [Field L] (s : Lˣ) :
     (shortTwistVariableChange s).t = 0 := by unfold shortTwistVariableChange; rfl
 

@@ -32,44 +32,55 @@ variable {α : Type u} {β : Type v}
 /-- Pointwise `ℓ²`-row bound `M` (`0 ≤ M`, `∑' n, ‖φ n x‖ ^ 2 ≤ M ^ 2` summable at every `x`). -/
 def IsRowSquareBounded (φ : ℕ → α → ℂ) (M : ℝ) : Prop :=
   0 ≤ M ∧ ∀ x : α, Summable (fun n ↦ ‖φ n x‖ ^ 2) ∧ (∑' n, ‖φ n x‖ ^ 2) ≤ M ^ 2
+
 /-- Definitional expansion of `HaagerupTensor.IsRowSquareBounded`. -/
 theorem isRowSquareBounded_def (φ : ℕ → α → ℂ) (M : ℝ) : IsRowSquareBounded φ M ↔
     0 ≤ M ∧ ∀ x : α, Summable (fun n ↦ ‖φ n x‖ ^ 2) ∧ (∑' n, ‖φ n x‖ ^ 2) ≤ M ^ 2 := by rfl
+
 /-- Predicate asserting that `φ : ℕ → α → ℂ` satisfies `∑_{n ≥ 0} |φ_n|^2 ∈ ℓ^∞(α)`. -/
 def IsSquareBoundedSeq (φ : ℕ → α → ℂ) : Prop :=
   (∀ x : α, Summable fun n ↦ ‖φ n x‖ ^ 2) ∧ ∃ M : ℝ, 0 ≤ M ∧ ∀ x : α, (∑' n, ‖φ n x‖ ^ 2) ≤ M ^ 2
+
 /-- Definitional expansion of `HaagerupTensor.IsSquareBoundedSeq`. -/
 theorem isSquareBoundedSeq_def (φ : ℕ → α → ℂ) : IsSquareBoundedSeq φ ↔
     (∀ x : α, Summable fun n ↦ ‖φ n x‖ ^ 2) ∧
       ∃ M : ℝ, 0 ≤ M ∧ ∀ x : α, (∑' n, ‖φ n x‖ ^ 2) ≤ M ^ 2 := by rfl
+
 /-- `IsSquareBoundedSeq φ` holds iff `IsRowSquareBounded φ M` holds for some `M`. -/
 theorem isSquareBoundedSeq_iff_exists_isRowSquareBounded (φ : ℕ → α → ℂ) :
     IsSquareBoundedSeq φ ↔ ∃ M : ℝ, IsRowSquareBounded φ M :=
   ⟨fun ⟨hs, M, hM, hle⟩ ↦ ⟨M, hM, fun x ↦ ⟨hs x, hle x⟩⟩,
     fun ⟨M, hM, hx⟩ ↦ ⟨fun x ↦ (hx x).1, M, hM, fun x ↦ (hx x).2⟩⟩
+
 /-- Any explicit bound `IsRowSquareBounded φ M` witnesses `IsSquareBoundedSeq φ`. -/
 theorem IsRowSquareBounded.isSquareBoundedSeq {φ : ℕ → α → ℂ} {M : ℝ}
     (h : IsRowSquareBounded φ M) : IsSquareBoundedSeq φ :=
   ⟨fun x ↦ (h.2 x).1, M, h.1, fun x ↦ (h.2 x).2⟩
+
 /-- The `L^∞(ℓ²)` norm `‖(∑_{n ≥ 0} |φ_n|^2)^{1/2}‖_{L^∞}` of `φ : ℕ → α → ℂ`. -/
 noncomputable def seqSquareNorm (φ : ℕ → α → ℂ) : ℝ := sInf { M : ℝ | IsRowSquareBounded φ M }
+
 /-- Definitional expansion of `HaagerupTensor.seqSquareNorm`. -/
 theorem seqSquareNorm_def (φ : ℕ → α → ℂ) :
     seqSquareNorm φ = sInf { M : ℝ | IsRowSquareBounded φ M } := by rfl
+
 /-- `seqSquareNorm` is always nonnegative. -/
 theorem seqSquareNorm_nonneg (φ : ℕ → α → ℂ) : 0 ≤ seqSquareNorm φ := by
   by_cases hne : ({ M : ℝ | IsRowSquareBounded φ M }).Nonempty
   · exact le_csInf hne fun _ hM ↦ hM.1
   · rw [seqSquareNorm, Set.not_nonempty_iff_eq_empty.mp hne, Real.sInf_empty]
+
 /-- If `¬ IsSquareBoundedSeq φ`, `seqSquareNorm φ` defaults to `0`. -/
 theorem seqSquareNorm_of_not_isSquareBoundedSeq {φ : ℕ → α → ℂ} (h : ¬ IsSquareBoundedSeq φ) :
     seqSquareNorm φ = 0 := by
   have hemp : { M : ℝ | IsRowSquareBounded φ M } = ∅ :=
     Set.eq_empty_iff_forall_notMem.mpr fun _ hM ↦ h hM.isSquareBoundedSeq
   rw [seqSquareNorm, hemp, Real.sInf_empty]
+
 /-- Any `M` satisfying `IsRowSquareBounded φ M` upper-bounds `seqSquareNorm φ`. -/
 theorem IsRowSquareBounded.seqSquareNorm_le {φ : ℕ → α → ℂ} {M : ℝ}
     (h : IsRowSquareBounded φ M) : seqSquareNorm φ ≤ M := csInf_le ⟨0, fun _ hM ↦ hM.1⟩ h
+
 /-- The infimum defining `seqSquareNorm φ` is attained whenever `IsSquareBoundedSeq φ`. -/
 theorem IsSquareBoundedSeq.isRowSquareBounded_seqSquareNorm {φ : ℕ → α → ℂ}
     (hφ : IsSquareBoundedSeq φ) : IsRowSquareBounded φ (seqSquareNorm φ) := by
@@ -79,21 +90,25 @@ theorem IsSquareBoundedSeq.isRowSquareBounded_seqSquareNorm {φ : ℕ → α →
     le_csInf ⟨M₀, hM₀⟩ fun M hM ↦ Real.sqrt_le_iff.mpr ⟨hM.1, (hM.2 x).2⟩
   exact (Real.sq_sqrt (tsum_nonneg fun _ ↦ sq_nonneg _)).symm.trans_le
     (pow_le_pow_left₀ (Real.sqrt_nonneg _) hle 2)
+
 /-- Pointwise square-sum bound `(∑' n, ‖φ n x‖ ^ 2) ≤ seqSquareNorm φ ^ 2`. -/
 theorem IsSquareBoundedSeq.tsum_norm_sq_le_seqSquareNorm_sq {φ : ℕ → α → ℂ}
     (hφ : IsSquareBoundedSeq φ) (x : α) : (∑' n, ‖φ n x‖ ^ 2) ≤ (seqSquareNorm φ) ^ 2 :=
   (hφ.isRowSquareBounded_seqSquareNorm.2 x).2
+
 /-- Pointwise norm bound `‖φ n x‖ ≤ seqSquareNorm φ` for a square-bounded sequence. -/
 theorem IsSquareBoundedSeq.norm_apply_le_seqSquareNorm {φ : ℕ → α → ℂ}
     (hφ : IsSquareBoundedSeq φ) (n : ℕ) (x : α) : ‖φ n x‖ ≤ seqSquareNorm φ :=
   (sq_le_sq₀ (norm_nonneg _) (seqSquareNorm_nonneg φ)).mp <|
     ((hφ.1 x).le_tsum n fun _ _ ↦ sq_nonneg _).trans (hφ.tsum_norm_sq_le_seqSquareNorm_sq x)
+
 /-- Threshold characterization of `seqSquareNorm φ ≤ M` for `0 ≤ M`. -/
 theorem IsSquareBoundedSeq.seqSquareNorm_le_iff {φ : ℕ → α → ℂ} (hφ : IsSquareBoundedSeq φ)
     {M : ℝ} (hM : 0 ≤ M) : seqSquareNorm φ ≤ M ↔ ∀ x : α, (∑' n, ‖φ n x‖ ^ 2) ≤ M ^ 2 :=
   ⟨fun hle x ↦ (hφ.tsum_norm_sq_le_seqSquareNorm_sq x).trans
       (pow_le_pow_left₀ (seqSquareNorm_nonneg φ) hle 2),
     fun hx ↦ IsRowSquareBounded.seqSquareNorm_le ⟨hM, fun x ↦ ⟨hφ.1 x, hx x⟩⟩⟩
+
 /-- On nonempty `α`, `seqSquareNorm φ = ⨆ x : α, √(∑' n, ‖φ n x‖ ^ 2)` for square-bounded `φ`. -/
 theorem IsSquareBoundedSeq.seqSquareNorm_eq_iSup_sqrt [Nonempty α] {φ : ℕ → α → ℂ}
     (hφ : IsSquareBoundedSeq φ) : seqSquareNorm φ = ⨆ x : α, √(∑' n, ‖φ n x‖ ^ 2) := by
@@ -106,17 +121,21 @@ theorem IsSquareBoundedSeq.seqSquareNorm_eq_iSup_sqrt [Nonempty α] {φ : ℕ �
   exact (hφ.seqSquareNorm_le_iff ((Real.sqrt_nonneg _).trans (le_ciSup hbdd x₀))).mpr fun x ↦
     (Real.sq_sqrt (tsum_nonneg fun _ ↦ sq_nonneg _)).symm.trans_le
       (pow_le_pow_left₀ (Real.sqrt_nonneg _) (le_ciSup hbdd x) 2)
+
 /-- On an empty domain `α`, `seqSquareNorm φ` vanishes. -/
 @[simp] theorem seqSquareNorm_of_isEmpty [IsEmpty α] (φ : ℕ → α → ℂ) : seqSquareNorm φ = 0 :=
   le_antisymm (IsRowSquareBounded.seqSquareNorm_le ⟨le_rfl, fun x ↦ IsEmpty.elim ‹_› x⟩)
     (seqSquareNorm_nonneg φ)
+
 /-- The zero sequence is square-bounded. -/
 @[simp] theorem isSquareBoundedSeq_zero : IsSquareBoundedSeq (0 : ℕ → α → ℂ) :=
   IsRowSquareBounded.isSquareBoundedSeq ⟨le_rfl, fun _ ↦ ⟨by simp, by simp⟩⟩
+
 /-- `seqSquareNorm` of the zero sequence is `0`. -/
 @[simp] theorem seqSquareNorm_zero : seqSquareNorm (0 : ℕ → α → ℂ) = 0 :=
   le_antisymm (IsRowSquareBounded.seqSquareNorm_le ⟨le_rfl, fun _ ↦ ⟨by simp, by simp⟩⟩)
     (seqSquareNorm_nonneg _)
+
 /-- Scalar multiplication scales `IsRowSquareBounded` bounds by `‖c‖`. -/
 theorem IsRowSquareBounded.smul {φ : ℕ → α → ℂ} {M : ℝ} (h : IsRowSquareBounded φ M) (c : ℂ) :
     IsRowSquareBounded (c • φ) (‖c‖ * M) := by
@@ -125,9 +144,11 @@ theorem IsRowSquareBounded.smul {φ : ℕ → α → ℂ} {M : ℝ} (h : IsRowSq
     funext fun n ↦ by simp [Pi.smul_apply, mul_pow]]
   exact ⟨(h.2 x).1.mul_left _, by
     rw [tsum_mul_left, mul_pow]; exact mul_le_mul_of_nonneg_left (h.2 x).2 (sq_nonneg ‖c‖)⟩
+
 /-- Scalar multiplication preserves `IsSquareBoundedSeq`. -/
 theorem IsSquareBoundedSeq.smul {φ : ℕ → α → ℂ} (h : IsSquareBoundedSeq φ) (c : ℂ) :
     IsSquareBoundedSeq (c • φ) := (h.isRowSquareBounded_seqSquareNorm.smul c).isSquareBoundedSeq
+
 /-- Scalar homogeneity of `seqSquareNorm`. -/
 @[simp] theorem seqSquareNorm_smul (c : ℂ) (φ : ℕ → α → ℂ) :
     seqSquareNorm (c • φ) = ‖c‖ * seqSquareNorm φ := by
@@ -141,6 +162,7 @@ theorem IsSquareBoundedSeq.smul {φ : ℕ → α → ℂ} (h : IsSquareBoundedSe
     exact (le_inv_mul_iff₀ hc_pos).mp hinv.seqSquareNorm_le
   · rw [seqSquareNorm_of_not_isSquareBoundedSeq hφ, seqSquareNorm_of_not_isSquareBoundedSeq
       (fun hs ↦ hφ (inv_smul_smul₀ hc φ ▸ hs.smul c⁻¹)), mul_zero]
+
 /-- Pointwise `HasSum` square bounds `≤ C` (`0 ≤ C`) yield `IsRowSquareBounded φ √C`. -/
 theorem isRowSquareBounded_sqrt_of_hasSum_le {φ : ℕ → α → ℂ} {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ x : α, ∃ s ≤ C, HasSum (fun n ↦ ‖φ n x‖ ^ 2) s) : IsRowSquareBounded φ √C :=
@@ -171,16 +193,19 @@ private lemma summable_and_tsum_mul_le_sqrt {a b : ℕ → ℝ} (ha0 : ∀ n, 0 
       (mul_le_mul (hnorm ha) (hnorm hb) (norm_nonneg v) (Real.sqrt_nonneg _))
   have hsum := summable_of_sum_le (fun n ↦ mul_nonneg (ha0 n) (hb0 n)) hfin
   exact ⟨hsum, hsum.tsum_le_of_sum_le hfin⟩
+
 /-- Cauchy--Schwarz absolute summability of `fun n ↦ ‖φ n x * ψ n y‖`. -/
 theorem IsSquareBoundedSeq.summable_norm_mul {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ}
     (hφ : IsSquareBoundedSeq φ) (hψ : IsSquareBoundedSeq ψ) (x : α) (y : β) :
     Summable fun n ↦ ‖φ n x * ψ n y‖ := by
   simpa only [norm_mul] using (summable_and_tsum_mul_le_sqrt (fun n ↦ norm_nonneg (φ n x))
     (fun n ↦ norm_nonneg (ψ n y)) (hφ.1 x) (hψ.1 y)).1
+
 /-- Pointwise summability of `fun n ↦ φ n x * ψ n y` for square-bounded `φ` and `ψ`. -/
 theorem IsSquareBoundedSeq.summable_mul {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ}
     (hφ : IsSquareBoundedSeq φ) (hψ : IsSquareBoundedSeq ψ) (x : α) (y : β) :
     Summable fun n ↦ φ n x * ψ n y := (hφ.summable_norm_mul hψ x y).of_norm
+
 /-- **Uniform left-slice convergence** of partial sums on `α` for each fixed `y : β`. -/
 theorem IsSquareBoundedSeq.tendstoUniformly_left {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ}
     (hφ : IsSquareBoundedSeq φ) (hψ : IsSquareBoundedSeq ψ) (y : β) :
@@ -206,22 +231,26 @@ theorem IsSquareBoundedSeq.tendstoUniformly_left {φ : ℕ → α → ℂ} {ψ :
   dsimp only [Function.comp_apply]; rw [← eq_sub_of_add_eq' ((hψ.1 y).sum_add_tsum_nat_add N)]
   exact mul_le_mul_of_nonneg_right (Real.sqrt_le_iff.mpr ⟨seqSquareNorm_nonneg φ, hφ_le⟩)
     (Real.sqrt_nonneg _)
+
 /-- **Uniform right-slice convergence** of partial sums on `β` for each fixed `x : α`. -/
 theorem IsSquareBoundedSeq.tendstoUniformly_right {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ}
     (hφ : IsSquareBoundedSeq φ) (hψ : IsSquareBoundedSeq ψ) (x : α) :
     TendstoUniformly (fun N y ↦ ∑ n ∈ Finset.range N, φ n x * ψ n y)
       (fun y ↦ ∑' n, φ n x * ψ n y) atTop := by
   simpa only [mul_comm (ψ _ _) (φ _ x)] using hψ.tendstoUniformly_left hφ x
+
 /-- Predicate asserting that `(φ, ψ)` is a *Haagerup tensor representation* of `Φ : α → β → ℂ`. -/
 def IsHaagerupRepresentation (X : Set (α → ℂ)) (Y : Set (β → ℂ)) (Φ : α → β → ℂ)
     (φ : ℕ → α → ℂ) (ψ : ℕ → β → ℂ) : Prop :=
   (∀ n, φ n ∈ X) ∧ (∀ n, ψ n ∈ Y) ∧ IsSquareBoundedSeq φ ∧ IsSquareBoundedSeq ψ ∧
     ∀ x y, HasSum (fun n ↦ φ n x * ψ n y) (Φ x y)
+
 /-- Definitional expansion of `HaagerupTensor.IsHaagerupRepresentation`. -/
 theorem isHaagerupRepresentation_def (X : Set (α → ℂ)) (Y : Set (β → ℂ)) (Φ : α → β → ℂ)
     (φ : ℕ → α → ℂ) (ψ : ℕ → β → ℂ) : IsHaagerupRepresentation X Y Φ φ ψ ↔
       (∀ n, φ n ∈ X) ∧ (∀ n, ψ n ∈ Y) ∧ IsSquareBoundedSeq φ ∧ IsSquareBoundedSeq ψ ∧
         ∀ x y, HasSum (fun n ↦ φ n x * ψ n y) (Φ x y) := by rfl
+
 /-- Equivalent `tsum` characterization of `IsHaagerupRepresentation`. -/
 theorem isHaagerupRepresentation_iff_tsum (X : Set (α → ℂ)) (Y : Set (β → ℂ)) (Φ : α → β → ℂ)
     (φ : ℕ → α → ℂ) (ψ : ℕ → β → ℂ) : IsHaagerupRepresentation X Y Φ φ ψ ↔
@@ -231,46 +260,57 @@ theorem isHaagerupRepresentation_iff_tsum (X : Set (α → ℂ)) (Y : Set (β �
   exact and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun hφ ↦
     and_congr_right fun hψ ↦ forall_congr' fun x ↦ forall_congr' fun y ↦
       ⟨fun h ↦ h.tsum_eq.symm, fun h ↦ h ▸ (hφ.summable_mul hψ x y).hasSum⟩
+
 /-- Pointwise series formula `∑' n, φ n x * ψ n y = Φ x y` for a Haagerup representation. -/
 theorem IsHaagerupRepresentation.tsum_eq {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ}
     (h : IsHaagerupRepresentation X Y Φ φ ψ) (x : α) (y : β) :
     ∑' n, φ n x * ψ n y = Φ x y := (h.2.2.2.2 x y).tsum_eq
+
 /-- Uniform convergence on `α` of partial sums of a Haagerup representation to `fun x ↦ Φ x y`. -/
 theorem IsHaagerupRepresentation.tendstoUniformly_left {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ}
     (h : IsHaagerupRepresentation X Y Φ φ ψ) (y : β) :
     TendstoUniformly (fun N x ↦ ∑ n ∈ Finset.range N, φ n x * ψ n y) (fun x ↦ Φ x y) atTop := by
   simpa only [h.tsum_eq] using h.2.2.1.tendstoUniformly_left h.2.2.2.1 y
+
 /-- Uniform convergence on `β` of partial sums of a Haagerup representation to `fun y ↦ Φ x y`. -/
 theorem IsHaagerupRepresentation.tendstoUniformly_right {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ}
     (h : IsHaagerupRepresentation X Y Φ φ ψ) (x : α) :
     TendstoUniformly (fun N y ↦ ∑ n ∈ Finset.range N, φ n x * ψ n y) (fun y ↦ Φ x y) atTop := by
   simpa only [h.tsum_eq] using h.2.2.1.tendstoUniformly_right h.2.2.2.1 x
+
 /-- Membership in the **Haagerup tensor product** $X \otimes_{\mathrm{h}} Y$. -/
 def MemHaagerupTensor (X : Set (α → ℂ)) (Y : Set (β → ℂ)) (Φ : α → β → ℂ) : Prop :=
   ∃ φ ψ, IsHaagerupRepresentation X Y Φ φ ψ
+
 /-- Definitional expansion of `HaagerupTensor.MemHaagerupTensor`. -/
 theorem memHaagerupTensor_def (X : Set (α → ℂ)) (Y : Set (β → ℂ)) (Φ : α → β → ℂ) :
     MemHaagerupTensor X Y Φ ↔ ∃ φ ψ, IsHaagerupRepresentation X Y Φ φ ψ := by rfl
+
 /-- Argument transposition preserves `MemHaagerupTensor`. -/
 theorem MemHaagerupTensor.swap (h : MemHaagerupTensor X Y Φ) :
     MemHaagerupTensor Y X (fun y x ↦ Φ x y) :=
   let ⟨φ, ψ, hr⟩ := h; ⟨ψ, φ, hr.2.1, hr.1, hr.2.2.2.1, hr.2.2.1,
     fun y x ↦ by simpa only [mul_comm] using hr.2.2.2.2 x y⟩
+
 /-- The **Haagerup tensor norm** $\|\Phi\|_{X \otimes_{\mathrm{h}} Y}$ (defaulting to `0`). -/
 noncomputable def haagerupNorm (X : Set (α → ℂ)) (Y : Set (β → ℂ)) (Φ : α → β → ℂ) : ℝ :=
   sInf { r | ∃ φ ψ, IsHaagerupRepresentation X Y Φ φ ψ ∧ r = seqSquareNorm φ * seqSquareNorm ψ }
+
 /-- Definitional expansion of `HaagerupTensor.haagerupNorm`. -/
 theorem haagerupNorm_def (X : Set (α → ℂ)) (Y : Set (β → ℂ)) (Φ : α → β → ℂ) :
     haagerupNorm X Y Φ = sInf { r | ∃ φ ψ, IsHaagerupRepresentation X Y Φ φ ψ ∧
       r = seqSquareNorm φ * seqSquareNorm ψ } := by rfl
+
 /-- Complex vector subspace of `α → ℂ` closed under sequential uniform convergence. -/
 def IsUniformlyClosedSubspace (X : Set (α → ℂ)) : Prop :=
   (0 : α → ℂ) ∈ X ∧ (∀ f ∈ X, ∀ g ∈ X, f + g ∈ X) ∧ (∀ (c : ℂ) f, f ∈ X → c • f ∈ X) ∧
     ∀ (f : ℕ → α → ℂ) (g : α → ℂ), (∀ n, f n ∈ X) → TendstoUniformly f g atTop → g ∈ X
+
 /-- Definitional expansion of `HaagerupTensor.IsUniformlyClosedSubspace`. -/
 theorem isUniformlyClosedSubspace_def (X : Set (α → ℂ)) : IsUniformlyClosedSubspace X ↔
     (0 : α → ℂ) ∈ X ∧ (∀ f ∈ X, ∀ g ∈ X, f + g ∈ X) ∧ (∀ (c : ℂ) f, f ∈ X → c • f ∈ X) ∧
       ∀ (f : ℕ → α → ℂ) (g : α → ℂ), (∀ n, f n ∈ X) → TendstoUniformly f g atTop → g ∈ X := by rfl
+
 /-- **Automatic left-slice membership** in uniformly closed vector subspaces. -/
 theorem MemHaagerupTensor.slice_left_mem (hX : IsUniformlyClosedSubspace X)
     (hΦ : MemHaagerupTensor X Y Φ) (y : β) : (fun x ↦ Φ x y) ∈ X := by
@@ -284,6 +324,7 @@ theorem MemHaagerupTensor.slice_left_mem (hX : IsUniformlyClosedSubspace X)
         (fun x ↦ ∑ n ∈ Finset.range N, φ n x * ψ n y) + (ψ N y • φ N) from funext fun x ↦ by
       rw [Finset.sum_range_succ, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_comm]) ▸
       hX.2.1 _ ih _ (hX.2.2.1 (ψ N y) (φ N) (hrep.1 N))
+
 /-- **Automatic right-slice membership** in uniformly closed vector subspaces. -/
 theorem MemHaagerupTensor.slice_right_mem (hY : IsUniformlyClosedSubspace Y)
     (hΦ : MemHaagerupTensor X Y Φ) (x : α) : (fun y ↦ Φ x y) ∈ Y :=
@@ -299,6 +340,7 @@ private lemma bddBelow_haagerupSet (X : Set (α → ℂ)) (Y : Set (β → ℂ))
     BddBelow { r | ∃ φ ψ, IsHaagerupRepresentation X Y Φ φ ψ ∧
       r = seqSquareNorm φ * seqSquareNorm ψ } :=
   ⟨0, fun _ ⟨φ, ψ, _, hr⟩ ↦ hr ▸ mul_nonneg (seqSquareNorm_nonneg φ) (seqSquareNorm_nonneg ψ)⟩
+
 /-- `haagerupNorm` is always nonnegative. -/
 theorem haagerupNorm_nonneg (X : Set (α → ℂ)) (Y : Set (β → ℂ)) (Φ : α → β → ℂ) :
     0 ≤ haagerupNorm X Y Φ := by
@@ -307,6 +349,7 @@ theorem haagerupNorm_nonneg (X : Set (α → ℂ)) (Y : Set (β → ℂ)) (Φ : 
   · exact le_csInf hne fun _ ⟨φ, ψ, _, hr⟩ ↦
       hr ▸ mul_nonneg (seqSquareNorm_nonneg φ) (seqSquareNorm_nonneg ψ)
   · rw [haagerupNorm, Set.not_nonempty_iff_eq_empty.mp hne, Real.sInf_empty]
+
 /-- If `¬ MemHaagerupTensor X Y Φ`, `haagerupNorm X Y Φ` defaults to `0`. -/
 theorem haagerupNorm_of_not_memHaagerupTensor (h : ¬ MemHaagerupTensor X Y Φ) :
     haagerupNorm X Y Φ = 0 := by
@@ -314,17 +357,20 @@ theorem haagerupNorm_of_not_memHaagerupTensor (h : ¬ MemHaagerupTensor X Y Φ) 
       r = seqSquareNorm φ * seqSquareNorm ψ } = ∅ :=
     Set.eq_empty_iff_forall_notMem.mpr fun _ ⟨φ, ψ, hr, _⟩ ↦ h ⟨φ, ψ, hr⟩
   rw [haagerupNorm, hemp, Real.sInf_empty]
+
 /-- Any Haagerup representation gives `haagerupNorm X Y Φ ≤ seqSquareNorm φ * seqSquareNorm ψ`. -/
 theorem IsHaagerupRepresentation.haagerupNorm_le {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ}
     (h : IsHaagerupRepresentation X Y Φ φ ψ) :
     haagerupNorm X Y Φ ≤ seqSquareNorm φ * seqSquareNorm ψ :=
   csInf_le (bddBelow_haagerupSet X Y Φ) ⟨φ, ψ, h, rfl⟩
+
 /-- Explicit row-square bounds `M₁` and `M₂` imply `haagerupNorm X Y Φ ≤ M₁ * M₂`. -/
 theorem haagerupNorm_le_mul_of_isRowSquareBounded {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ} {M₁ M₂ : ℝ}
     (h : IsHaagerupRepresentation X Y Φ φ ψ) (hφ : IsRowSquareBounded φ M₁)
     (hψ : IsRowSquareBounded ψ M₂) : haagerupNorm X Y Φ ≤ M₁ * M₂ :=
   h.haagerupNorm_le.trans <|
     mul_le_mul hφ.seqSquareNorm_le hψ.seqSquareNorm_le (seqSquareNorm_nonneg ψ) hφ.1
+
 /-- Direct quadratic `HasSum` criterion yielding `haagerupNorm X Y Φ ≤ C` without `ε`-loss. -/
 theorem isHaagerupRepresentation_and_haagerupNorm_le_of_hasSum_sq_le
     {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ} {C : ℝ} (hC : 0 ≤ C) (hφX : ∀ n, φ n ∈ X)
@@ -338,6 +384,7 @@ theorem isHaagerupRepresentation_and_haagerupNorm_le_of_hasSum_sq_le
     ⟨hφX, hψY, hφ_r.isSquareBoundedSeq, hψ_r.isSquareBoundedSeq, hsum⟩
   exact ⟨hrep, by simpa only [Real.mul_self_sqrt hC] using
     haagerupNorm_le_mul_of_isRowSquareBounded hrep hφ_r hψ_r⟩
+
 /-- Infimum characterization of `haagerupNorm X Y Φ ≤ C` for `Φ ∈ MemHaagerupTensor X Y`. -/
 theorem haagerupNorm_le_iff (hΦ : MemHaagerupTensor X Y Φ) {C : ℝ} : haagerupNorm X Y Φ ≤ C ↔
     ∀ ε > 0, ∃ φ ψ, IsHaagerupRepresentation X Y Φ φ ψ ∧
@@ -349,10 +396,12 @@ theorem haagerupNorm_le_iff (hΦ : MemHaagerupTensor X Y Φ) {C : ℝ} : haageru
       le_csInf ⟨_, φ₀, ψ₀, hrep₀, rfl⟩ fun _ ⟨φ, ψ, hr, h⟩ ↦ h ▸ (hgt φ ψ hr).le
     linarith
   · obtain ⟨φ, ψ, hrep, hle⟩ := h ε hε; exact hrep.haagerupNorm_le.trans hle
+
 /-- Monotonicity of `MemHaagerupTensor` in `X` and `Y`. -/
 theorem MemHaagerupTensor.mono {X₁ X₂ : Set (α → ℂ)} {Y₁ Y₂ : Set (β → ℂ)}
     (hX : X₁ ⊆ X₂) (hY : Y₁ ⊆ Y₂) (h : MemHaagerupTensor X₁ Y₁ Φ) : MemHaagerupTensor X₂ Y₂ Φ :=
   let ⟨φ, ψ, hr⟩ := h; ⟨φ, ψ, fun n ↦ hX (hr.1 n), fun n ↦ hY (hr.2.1 n), hr.2.2⟩
+
 /-- Antitonicity of `haagerupNorm` when enlarging `X₁ ⊆ X₂` and `Y₁ ⊆ Y₂` on `X₁ ⊗_h Y₁`. -/
 theorem haagerupNorm_anti {X₁ X₂ : Set (α → ℂ)} {Y₁ Y₂ : Set (β → ℂ)}
     (hX : X₁ ⊆ X₂) (hY : Y₁ ⊆ Y₂) (h : MemHaagerupTensor X₁ Y₁ Φ) :
@@ -360,6 +409,7 @@ theorem haagerupNorm_anti {X₁ X₂ : Set (α → ℂ)} {Y₁ Y₂ : Set (β �
   obtain ⟨φ₀, ψ₀, hrep₀⟩ := h
   exact le_csInf ⟨_, φ₀, ψ₀, hrep₀, rfl⟩ fun _ ⟨_, _, hr, h⟩ ↦ h ▸
     IsHaagerupRepresentation.haagerupNorm_le ⟨fun n ↦ hX (hr.1 n), fun n ↦ hY (hr.2.1 n), hr.2.2⟩
+
 /-- Argument transposition preserves `haagerupNorm` isometrically. -/
 theorem haagerupNorm_swap (X : Set (α → ℂ)) (Y : Set (β → ℂ)) (Φ : α → β → ℂ) :
     haagerupNorm Y X (fun y x ↦ Φ x y) = haagerupNorm X Y Φ := by
@@ -368,6 +418,7 @@ theorem haagerupNorm_swap (X : Set (α → ℂ)) (Y : Set (β → ℂ)) (Φ : α
       fun x y ↦ by simpa only [mul_comm] using hr.2.2.2.2 y x⟩, h.trans (mul_comm _ _)⟩,
     fun ⟨φ, ψ, hr, h⟩ ↦ ⟨ψ, φ, ⟨hr.2.1, hr.1, hr.2.2.2.1, hr.2.2.1,
       fun y x ↦ by simpa only [mul_comm] using hr.2.2.2.2 x y⟩, h.trans (mul_comm _ _)⟩⟩
+
 /-- Pullback stability and contraction for `MemHaagerupTensor` and `haagerupNorm`. -/
 theorem memHaagerupTensor_and_norm_comp_le {α' β' : Type*} {X' : Set (α' → ℂ)} {Y' : Set (β' → ℂ)}
     (f : α' → α) (g : β' → β) (hf : ∀ u ∈ X, (u ∘ f) ∈ X') (hg : ∀ v ∈ Y, (v ∘ g) ∈ Y')
@@ -387,6 +438,7 @@ theorem memHaagerupTensor_and_norm_comp_le {α' β' : Type*} {X' : Set (α' → 
   obtain ⟨φ₀, ψ₀, hr₀⟩ := h
   exact ⟨⟨_, _, (hc hr₀).1⟩, le_csInf ⟨_, φ₀, ψ₀, hr₀, rfl⟩ fun _ ⟨_, _, hr, h⟩ ↦
     h ▸ haagerupNorm_le_mul_of_isRowSquareBounded (hc hr).1 (hc hr).2.1 (hc hr).2.2⟩
+
 private lemma exists_lp_inner_of_isHaagerupRepresentation {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ}
     (h : IsHaagerupRepresentation X Y Φ φ ψ) :
     ∃ (u : α → lp (fun _ : ℕ ↦ ℂ) 2) (v : β → lp (fun _ : ℕ ↦ ℂ) 2),
@@ -407,12 +459,14 @@ private lemma exists_lp_inner_of_isHaagerupRepresentation {φ : ℕ → α → �
     fun y ↦ hnorm (seqSquareNorm_nonneg ψ) (h.2.2.2.1.tsum_norm_sq_le_seqSquareNorm_sq y)⟩
   rw [lp.inner_eq_tsum, show (fun n : ℕ ↦ ⟪(u x) n, (v y) n⟫_ℂ) = fun n ↦ φ n x * ψ n y from
     funext fun n ↦ by simp [u, v, mul_comm], h.tsum_eq x y]
+
 /-- **Haagerup-to-Schur embedding**: every `Φ ∈ X ⊗_h Y` is a discrete Schur multiplier. -/
 theorem isDiscreteSchurMultiplier_of_memHaagerupTensor (hΦ : MemHaagerupTensor X Y Φ) :
     IsDiscreteSchurMultiplier Φ := by
   obtain ⟨_, _, hrep⟩ := hΦ
   obtain ⟨u, v, h_eq, hu, hv⟩ := exists_lp_inner_of_isHaagerupRepresentation hrep
   exact isDiscreteSchurMultiplier_of_inner_eq h_eq hu hv
+
 /-- **Discrete Schur norm vs. Haagerup norm**: `discreteSchurNorm Φ ≤ haagerupNorm X Y Φ`. -/
 theorem discreteSchurNorm_le_haagerupNorm (hΦ : MemHaagerupTensor X Y Φ) :
     discreteSchurNorm Φ ≤ haagerupNorm X Y Φ := by
@@ -421,11 +475,13 @@ theorem discreteSchurNorm_le_haagerupNorm (hΦ : MemHaagerupTensor X Y Φ) :
   obtain ⟨u, v, h_eq, hu, hv⟩ := exists_lp_inner_of_isHaagerupRepresentation hrep
   exact discreteSchurNorm_le_of_inner_eq
     (seqSquareNorm_nonneg φ) (seqSquareNorm_nonneg ψ) h_eq hu hv
+
 /-- Pointwise entry bound `‖Φ x y‖ ≤ haagerupNorm X Y Φ` for `Φ ∈ MemHaagerupTensor X Y`. -/
 theorem norm_apply_le_haagerupNorm (hΦ : MemHaagerupTensor X Y Φ) (x : α) (y : β) :
     ‖Φ x y‖ ≤ haagerupNorm X Y Φ :=
   (norm_entry_le_discreteSchurNorm (isDiscreteSchurMultiplier_of_memHaagerupTensor hΦ) x y).trans
     (discreteSchurNorm_le_haagerupNorm hΦ)
+
 /-- The zero kernel belongs to `X ⊗_h Y` with `haagerupNorm X Y 0 = 0` when `0 ∈ X`, `0 ∈ Y`. -/
 theorem memHaagerupTensor_and_norm_zero (hX0 : (0 : α → ℂ) ∈ X) (hY0 : (0 : β → ℂ) ∈ Y) :
     MemHaagerupTensor X Y 0 ∧ haagerupNorm X Y 0 = 0 := by
@@ -434,18 +490,21 @@ theorem memHaagerupTensor_and_norm_zero (hX0 : (0 : α → ℂ) ∈ X) (hY0 : (0
       fun _ _ ↦ by simp⟩
   exact ⟨⟨0, 0, hrep⟩, le_antisymm (by simpa using hrep.haagerupNorm_le)
     (haagerupNorm_nonneg X Y 0)⟩
+
 /-- Definiteness `haagerupNorm X Y Φ = 0 ↔ Φ = 0` on `MemHaagerupTensor X Y`. -/
 theorem haagerupNorm_eq_zero_iff (hX0 : (0 : α → ℂ) ∈ X) (hY0 : (0 : β → ℂ) ∈ Y)
     (hΦ : MemHaagerupTensor X Y Φ) : haagerupNorm X Y Φ = 0 ↔ Φ = 0 :=
   ⟨fun h0 ↦ funext fun x ↦ funext fun y ↦
       norm_le_zero_iff.mp (h0 ▸ norm_apply_le_haagerupNorm hΦ x y),
     fun h ↦ h ▸ (memHaagerupTensor_and_norm_zero hX0 hY0).2⟩
+
 private lemma isRowSquareBounded_single {γ : Type*} {w : γ → ℂ} {M : ℝ} (hM : 0 ≤ M)
     (hw : ∀ z, ‖w z‖ ≤ M) : IsRowSquareBounded (fun n : ℕ ↦ if n = 0 then w else 0) M :=
   ⟨hM, fun z ↦ by
     have hs : HasSum (fun n : ℕ ↦ ‖(if n = 0 then w else 0) z‖ ^ 2) (‖w z‖ ^ 2) :=
       hasSum_single 0 fun n hn ↦ by simp [hn]
     exact ⟨hs.summable, hs.tsum_eq.trans_le (pow_le_pow_left₀ (norm_nonneg _) (hw z) 2)⟩⟩
+
 /-- Rank-one outer tensor `fun x y ↦ f x * g y` belongs to `X ⊗_h Y` with norm `≤ M₁ * M₂`. -/
 theorem memHaagerupTensor_and_norm_le_mul_outer {f : α → ℂ} {g : β → ℂ} {M₁ M₂ : ℝ}
     (hX0 : (0 : α → ℂ) ∈ X) (hY0 : (0 : β → ℂ) ∈ Y) (hfX : f ∈ X) (hgY : g ∈ Y)
@@ -460,15 +519,18 @@ theorem memHaagerupTensor_and_norm_le_mul_outer {f : α → ℂ} {g : β → ℂ
       fun x y ↦ hasSum_single 0 fun n hn ↦ by simp [hn]⟩
   exact ⟨⟨_, _, hrep⟩, haagerupNorm_le_mul_of_isRowSquareBounded hrep
     (isRowSquareBounded_single hM₁ hf) (isRowSquareBounded_single hM₂ hg)⟩
+
 private lemma smul_rep {φ : ℕ → α → ℂ} {ψ : ℕ → β → ℂ} (hXsmul : ∀ (c : ℂ) f, f ∈ X → c • f ∈ X)
     (c : ℂ) (h : IsHaagerupRepresentation X Y Φ φ ψ) :
     IsHaagerupRepresentation X Y (c • Φ) (c • φ) ψ :=
   ⟨fun n ↦ hXsmul c (φ n) (h.1 n), h.2.1, h.2.2.1.smul c, h.2.2.2.1, fun x y ↦ by
     simpa only [Pi.smul_apply, smul_eq_mul, mul_assoc] using (h.2.2.2.2 x y).mul_left c⟩
+
 /-- Scalar multiplication preserves `MemHaagerupTensor` when `X` is closed under `•`. -/
 theorem MemHaagerupTensor.smul (hXsmul : ∀ (c : ℂ) f, f ∈ X → c • f ∈ X) (c : ℂ)
     (h : MemHaagerupTensor X Y Φ) : MemHaagerupTensor X Y (c • Φ) :=
   let ⟨φ, ψ, hr⟩ := h; ⟨c • φ, ψ, smul_rep hXsmul c hr⟩
+
 /-- Scalar homogeneity of `haagerupNorm` when `0 ∈ X`, `0 ∈ Y`, and `X` is closed under `•`. -/
 theorem haagerupNorm_smul (hX0 : (0 : α → ℂ) ∈ X) (hY0 : (0 : β → ℂ) ∈ Y)
     (hXsmul : ∀ (c : ℂ) f, f ∈ X → c • f ∈ X) (c : ℂ) (Φ : α → β → ℂ) :
@@ -488,6 +550,7 @@ theorem haagerupNorm_smul (hX0 : (0 : α → ℂ) ∈ X) (hY0 : (0 : β → ℂ)
     exact (le_inv_mul_iff₀ hc_pos).mp hle
   · rw [haagerupNorm_of_not_memHaagerupTensor hΦ, haagerupNorm_of_not_memHaagerupTensor
       (fun hs ↦ hΦ (inv_smul_smul₀ hc Φ ▸ hs.smul hXsmul c⁻¹)), mul_zero]
+
 /-- **Balanced representation lemma**: rescaling yields quadratic bounds `≤ haagerupNorm + ε`. -/
 theorem exists_balanced_isHaagerupRepresentation (hXsmul : ∀ (c : ℂ) f, f ∈ X → c • f ∈ X)
     (hYsmul : ∀ (c : ℂ) g, g ∈ Y → c • g ∈ Y) (hΦ : MemHaagerupTensor X Y Φ) {ε : ℝ}
@@ -526,8 +589,10 @@ theorem exists_balanced_isHaagerupRepresentation (hXsmul : ∀ (c : ℂ) f, f �
         mul_pow, inv_pow, Real.sq_sqrt (div_nonneg hb ha), inv_div]
       exact (show seqSquareNorm φ / seqSquareNorm ψ * seqSquareNorm ψ ^ 2 =
         seqSquareNorm φ * seqSquareNorm ψ by field_simp [hb_pos.ne']) ▸ hprod
+
 private def interleave {γ : Type*} (f g : ℕ → γ) (n : ℕ) : γ :=
   if n % 2 = 0 then f (n / 2) else g (n / 2)
+
 private lemma hasSum_interleave {M : Type*} [AddCommMonoid M] [TopologicalSpace M]
     [ContinuousAdd M] {a b : ℕ → M} {s₁ s₂ : M} (ha : HasSum a s₁) (hb : HasSum b s₂) :
     HasSum (interleave a b) (s₁ + s₂) := by
@@ -544,6 +609,7 @@ private lemma hasSum_interleave {M : Type*} [AddCommMonoid M] [TopologicalSpace 
         simp [b', show (2 * k + 1) / 2 = k by omega]) ▸ hb)
   exact (show interleave a b = fun n ↦ a' n + b' n from funext fun n ↦ by
     by_cases h : n % 2 = 0 <;> simp [interleave, a', b', h]) ▸ ha'.add hb'
+
 private lemma isRowSquareBounded_interleave {γ : Type*} {f g : ℕ → γ → ℂ}
     (hf : IsSquareBoundedSeq f) (hg : IsSquareBoundedSeq g) :
     IsRowSquareBounded (interleave f g) √(seqSquareNorm f ^ 2 + seqSquareNorm g ^ 2) :=
@@ -554,6 +620,7 @@ private lemma isRowSquareBounded_interleave {γ : Type*} {f g : ℕ → γ → �
           interleave (fun k ↦ ‖f k z‖ ^ 2) (fun k ↦ ‖g k z‖ ^ 2) from
         funext fun n ↦ by by_cases hn : n % 2 = 0 <;> simp [interleave, hn]) ▸
         hasSum_interleave (hf.1 z).hasSum (hg.1 z).hasSum⟩
+
 private lemma add_rep_row {Φ₁ Φ₂ : α → β → ℂ} {φ₁ φ₂ : ℕ → α → ℂ} {ψ₁ ψ₂ : ℕ → β → ℂ}
     (h₁ : IsHaagerupRepresentation X Y Φ₁ φ₁ ψ₁) (h₂ : IsHaagerupRepresentation X Y Φ₂ φ₂ ψ₂) :
     IsHaagerupRepresentation X Y (Φ₁ + Φ₂) (interleave φ₁ φ₂) (interleave ψ₁ ψ₂) ∧
@@ -568,11 +635,13 @@ private lemma add_rep_row {Φ₁ Φ₂ : α → β → ℂ} {φ₁ φ₂ : ℕ �
       interleave (fun k ↦ φ₁ k x * ψ₁ k y) (fun k ↦ φ₂ k x * ψ₂ k y) from
     funext fun n ↦ by by_cases hn : n % 2 = 0 <;> simp [interleave, hn]) ▸
     hasSum_interleave (h₁.2.2.2.2 x y) (h₂.2.2.2.2 x y)
+
 /-- Addition stability of `MemHaagerupTensor` via even/odd interleaving. -/
 theorem MemHaagerupTensor.add {Φ₁ Φ₂ : α → β → ℂ}
     (h₁ : MemHaagerupTensor X Y Φ₁) (h₂ : MemHaagerupTensor X Y Φ₂) :
     MemHaagerupTensor X Y (Φ₁ + Φ₂) :=
   let ⟨_, _, hr₁⟩ := h₁; let ⟨_, _, hr₂⟩ := h₂; ⟨_, _, (add_rep_row hr₁ hr₂).1⟩
+
 /-- **Triangle inequality for `haagerupNorm`** when `X` and `Y` are closed under `•`. -/
 theorem haagerupNorm_add_le {Φ₁ Φ₂ : α → β → ℂ}
     (hXsmul : ∀ (c : ℂ) f, f ∈ X → c • f ∈ X) (hYsmul : ∀ (c : ℂ) g, g ∈ Y → c • g ∈ Y)
@@ -619,6 +688,7 @@ theorem exists_isHaagerupRepresentation_norm_eq_of_separatelyContinuous
     ((mul_le_mul hφ_r.seqSquareNorm_le hψ_r.seqSquareNorm_le (seqSquareNorm_nonneg ψ)
       (Real.sqrt_nonneg _)).trans_eq (Real.mul_self_sqrt hC))
     ((discreteSchurNorm_le_haagerupNorm ⟨φ, ψ, hrep⟩).trans hrep.haagerupNorm_le)⟩
+
 /-- **Aleksandrov--Peller Haagerup membership theorem** for separately continuous multipliers. -/
 theorem memHaagerupTensor_of_isDiscreteSchurMultiplier_of_separatelyContinuous
     (hsep : TopologicalSpace.SeparableSpace α ∨ TopologicalSpace.SeparableSpace β)
@@ -628,6 +698,7 @@ theorem memHaagerupTensor_of_isDiscreteSchurMultiplier_of_separatelyContinuous
     (hΦX : ∀ y, (fun x ↦ Φ x y) ∈ X) (hΦY : ∀ x, (fun y ↦ Φ x y) ∈ Y) : MemHaagerupTensor X Y Φ :=
   let ⟨φ, ψ, hrep, _⟩ := exists_isHaagerupRepresentation_norm_eq_of_separatelyContinuous
     hsep hX hY hΦ_mult hΦ₁ hΦ₂ hΦX hΦY; ⟨φ, ψ, hrep⟩
+
 /-- **Aleksandrov--Peller isometric norm identity** `haagerupNorm X Y Φ = discreteSchurNorm Φ`. -/
 theorem haagerupNorm_eq_discreteSchurNorm_of_separatelyContinuous
     (hsep : TopologicalSpace.SeparableSpace α ∨ TopologicalSpace.SeparableSpace β)
@@ -640,6 +711,7 @@ theorem haagerupNorm_eq_discreteSchurNorm_of_separatelyContinuous
     hsep hX hY hΦ_mult hΦ₁ hΦ₂ hΦX hΦY
   exact le_antisymm (hr.haagerupNorm_le.trans_eq heq)
     (discreteSchurNorm_le_haagerupNorm ⟨φ, ψ, hr⟩)
+
 /-- Two-way equivalence for uniformly closed subspaces `X ⊆ C(α, ℂ)` and `Y ⊆ C(β, ℂ)`. -/
 theorem memHaagerupTensor_iff_isDiscreteSchurMultiplier_of_continuous
     (hsep : TopologicalSpace.SeparableSpace α ∨ TopologicalSpace.SeparableSpace β)
@@ -652,6 +724,7 @@ theorem memHaagerupTensor_iff_isDiscreteSchurMultiplier_of_continuous
       h.slice_left_mem hX, h.slice_right_mem hY⟩,
     fun ⟨hm, hx, hy⟩ ↦ memHaagerupTensor_of_isDiscreteSchurMultiplier_of_separatelyContinuous
       hsep hX hY hm (fun y ↦ hX_cont _ (hx y)) (fun x ↦ hY_cont _ (hy x)) hx hy⟩
+
 /-- Isometric norm equality on uniformly closed subspaces of continuous functions. -/
 theorem haagerupNorm_eq_discreteSchurNorm_of_continuous
     (hsep : TopologicalSpace.SeparableSpace α ∨ TopologicalSpace.SeparableSpace β)
@@ -663,6 +736,7 @@ theorem haagerupNorm_eq_discreteSchurNorm_of_continuous
     (isDiscreteSchurMultiplier_of_memHaagerupTensor hΦ)
     (fun y ↦ hX_cont _ (hΦ.slice_left_mem hX y)) (fun x ↦ hY_cont _ (hΦ.slice_right_mem hY x))
     (hΦ.slice_left_mem hX) (hΦ.slice_right_mem hY)
+
 /-- Every norm-closed `S : Submodule ℂ (α →ᵇ ℂ)` embeds as a uniformly closed subspace. -/
 theorem isUniformlyClosedSubspace_image_closed_boundedContinuousFunction
     (S : Submodule ℂ (α →ᵇ ℂ)) (hS : IsClosed (S : Set (α →ᵇ ℂ))) :
@@ -685,11 +759,13 @@ theorem isUniformlyClosedSubspace_image_closed_boundedContinuousFunction
       have hnx : dist (g x) (F n x) < ε / 2 := by simpa only [← hFeq n] using hn x
       exact (dist_comm (F n x) (g x)).trans_le hnx.le
     exact ⟨G, hS.mem_of_tendsto hFG (Eventually.of_forall hFS), rfl⟩
+
 /-- `Set.range (DFunLike.coe : (α →ᵇ ℂ) → α → ℂ)` is a uniformly closed subspace of `α → ℂ`. -/
 theorem isUniformlyClosedSubspace_range_boundedContinuousFunction :
     IsUniformlyClosedSubspace (Set.range (DFunLike.coe : (α →ᵇ ℂ) → α → ℂ)) := by
   simpa only [Submodule.top_coe, Set.image_univ] using
     isUniformlyClosedSubspace_image_closed_boundedContinuousFunction (α := α) ⊤ isClosed_univ
+
 /-- **Specialization to $C_b(\alpha) \otimes_{\mathrm{h}} C_b(\beta)$** on separable spaces. -/
 theorem memHaagerupTensor_range_boundedContinuousFunction_iff
     (hsep : TopologicalSpace.SeparableSpace α ∨ TopologicalSpace.SeparableSpace β)
@@ -707,6 +783,7 @@ theorem memHaagerupTensor_range_boundedContinuousFunction_iff
         (fun x ↦ norm_entry_le_discreteSchurNorm hm x y), rfl⟩,
       fun x ↦ ⟨BoundedContinuousFunction.ofNormedAddCommGroup _ (hy x) (discreteSchurNorm Φ)
         (fun y ↦ norm_entry_le_discreteSchurNorm hm x y), rfl⟩⟩⟩
+
 /-- Isometric norm equality on $C_b(\alpha) \otimes_{\mathrm{h}} C_b(\beta)$. -/
 theorem haagerupNorm_range_boundedContinuousFunction_eq
     (hsep : TopologicalSpace.SeparableSpace α ∨ TopologicalSpace.SeparableSpace β) {Φ : α → β → ℂ}
@@ -718,6 +795,7 @@ theorem haagerupNorm_range_boundedContinuousFunction_eq
     isUniformlyClosedSubspace_range_boundedContinuousFunction
     isUniformlyClosedSubspace_range_boundedContinuousFunction
     (fun _ ⟨f, hf⟩ ↦ hf ▸ f.continuous) (fun _ ⟨g, hg⟩ ↦ hg ▸ g.continuous) hΦ
+
 /-- Continuous `f : α → ℂ` admitting a finite limit along `l` form a uniformly closed subspace. -/
 theorem isUniformlyClosedSubspace_continuous_tendsto (l : Filter α) :
     IsUniformlyClosedSubspace { f : α → ℂ | Continuous f ∧ ∃ L : ℂ, Tendsto f l (𝓝 L) } := by
@@ -753,6 +831,7 @@ theorem memHaagerupTensor_boundedContinuousFunction_real_iff (Φ : ℝ → ℝ �
       (Set.range (DFunLike.coe : (ℝ →ᵇ ℂ) → ℝ → ℂ)) Φ ↔ IsDiscreteSchurMultiplier Φ ∧
         (∀ y, Continuous fun x ↦ Φ x y) ∧ (∀ x, Continuous fun y ↦ Φ x y) :=
   memHaagerupTensor_range_boundedContinuousFunction_iff (Or.inl inferInstance) Φ
+
 /-- Isometric norm equality on $C_b(\mathbb{R}) \otimes_{\mathrm{h}} C_b(\mathbb{R})$. -/
 theorem haagerupNorm_boundedContinuousFunction_real_eq {Φ : ℝ → ℝ → ℂ}
     (hΦ : MemHaagerupTensor (Set.range (DFunLike.coe : (ℝ →ᵇ ℂ) → ℝ → ℂ))
@@ -760,6 +839,7 @@ theorem haagerupNorm_boundedContinuousFunction_real_eq {Φ : ℝ → ℝ → ℂ
     haagerupNorm (Set.range (DFunLike.coe : (ℝ →ᵇ ℂ) → ℝ → ℂ))
       (Set.range (DFunLike.coe : (ℝ →ᵇ ℂ) → ℝ → ℂ)) Φ = discreteSchurNorm Φ :=
   haagerupNorm_range_boundedContinuousFunction_eq (Or.inl inferInstance) hΦ
+
 /-- Identification of $C(\widehat{\mathbb{R}})$ with restrictions of `C(OnePoint ℝ, ℂ)`. -/
 theorem continuous_tendsto_cobounded_real_eq_range_onePoint :
     { f : ℝ → ℂ | Continuous f ∧ ∃ L : ℂ, Tendsto f (Bornology.cobounded ℝ) (𝓝 L) } =
@@ -768,6 +848,7 @@ theorem continuous_tendsto_cobounded_real_eq_range_onePoint :
   exact ⟨fun ⟨hf, L, hL⟩ ↦ ⟨OnePoint.continuousMapMk ⟨f, hf⟩ L hL, rfl⟩, fun ⟨F, hF⟩ ↦
     hF ▸ ⟨((OnePoint.continuous_iff F).mp F.continuous).2, F OnePoint.infty,
       ((OnePoint.continuous_iff F).mp F.continuous).1⟩⟩
+
 /-- **Specialization to $C(\widehat{\mathbb{R}}) \otimes_{\mathrm{h}} C(\widehat{\mathbb{R}})$**
 on `ℝ × ℝ`. -/
 theorem memHaagerupTensor_continuous_cobounded_real_iff (Φ : ℝ → ℝ → ℂ) :
@@ -782,6 +863,7 @@ theorem memHaagerupTensor_continuous_cobounded_real_iff (Φ : ℝ → ℝ → �
   memHaagerupTensor_iff_isDiscreteSchurMultiplier_of_continuous (Or.inl inferInstance)
     (isUniformlyClosedSubspace_continuous_tendsto _)
     (isUniformlyClosedSubspace_continuous_tendsto _) (fun _ hf ↦ hf.1) (fun _ hg ↦ hg.1) Φ
+
 /-- Isometric norm equality on $C(\widehat{\mathbb{R}}) \otimes_{\mathrm{h}}
 C(\widehat{\mathbb{R}})$. -/
 theorem haagerupNorm_continuous_cobounded_real_eq {Φ : ℝ → ℝ → ℂ}
@@ -794,6 +876,7 @@ theorem haagerupNorm_continuous_cobounded_real_eq {Φ : ℝ → ℝ → ℂ}
   haagerupNorm_eq_discreteSchurNorm_of_continuous (Or.inl inferInstance)
     (isUniformlyClosedSubspace_continuous_tendsto _)
     (isUniformlyClosedSubspace_continuous_tendsto _) (fun _ hf ↦ hf.1) (fun _ hg ↦ hg.1) hΦ
+
 /-- Norm-closed `S : Submodule ℂ C(K, ℂ)` on compact `K` embeds as a uniformly closed subspace. -/
 theorem isUniformlyClosedSubspace_image_closed_continuousMap {K : Type u} [TopologicalSpace K]
     [CompactSpace K] (S : Submodule ℂ C(K, ℂ)) (hS : IsClosed (S : Set C(K, ℂ))) :
@@ -827,6 +910,7 @@ theorem memHaagerupTensor_closedSubmodule_continuousMap_iff
     (isUniformlyClosedSubspace_image_closed_continuousMap S₁ hS₁)
     (isUniformlyClosedSubspace_image_closed_continuousMap S₂ hS₂)
     (fun _ ⟨f, _, hf⟩ ↦ hf ▸ f.continuous) (fun _ ⟨g, _, hg⟩ ↦ hg ▸ g.continuous) Φ
+
 /-- Isometric norm equality for closed submodules of $C(K_1, ℂ)$ and $C(K_2, ℂ)$. -/
 theorem haagerupNorm_closedSubmodule_continuousMap_eq
     (hsep : TopologicalSpace.SeparableSpace K₁ ∨ TopologicalSpace.SeparableSpace K₂)
@@ -840,6 +924,7 @@ theorem haagerupNorm_closedSubmodule_continuousMap_eq
     (isUniformlyClosedSubspace_image_closed_continuousMap S₁ hS₁)
     (isUniformlyClosedSubspace_image_closed_continuousMap S₂ hS₂)
     (fun _ ⟨f, _, hf⟩ ↦ hf ▸ f.continuous) (fun _ ⟨g, _, hg⟩ ↦ hg ▸ g.continuous) hΦ
+
 /-- **Specialization to $C(K_1, \mathbb{C}) \otimes_{\mathrm{h}} C(K_2, \mathbb{C})$**. -/
 theorem memHaagerupTensor_range_continuousMap_iff
     (hsep : TopologicalSpace.SeparableSpace K₁ ∨ TopologicalSpace.SeparableSpace K₂)
@@ -852,6 +937,7 @@ theorem memHaagerupTensor_range_continuousMap_iff
   exact h.trans <| and_congr_right fun _ ↦ and_congr
     (forall_congr' fun _ ↦ ⟨fun ⟨F, hF⟩ ↦ hF ▸ F.continuous, fun hc ↦ ⟨⟨_, hc⟩, rfl⟩⟩)
     (forall_congr' fun _ ↦ ⟨fun ⟨G, hG⟩ ↦ hG ▸ G.continuous, fun hc ↦ ⟨⟨_, hc⟩, rfl⟩⟩)
+
 /-- Isometric norm equality on $C(K_1, \mathbb{C}) \otimes_{\mathrm{h}} C(K_2, \mathbb{C})$. -/
 theorem haagerupNorm_range_continuousMap_eq
     (hsep : TopologicalSpace.SeparableSpace K₁ ∨ TopologicalSpace.SeparableSpace K₂)
@@ -873,6 +959,7 @@ theorem memHaagerupTensor_closedSubmodule_circle_iff
         (∀ y, (fun x ↦ Φ x y) ∈ DFunLike.coe '' (S₁ : Set C(Circle, ℂ))) ∧
         (∀ x, (fun y ↦ Φ x y) ∈ DFunLike.coe '' (S₂ : Set C(Circle, ℂ))) :=
   memHaagerupTensor_closedSubmodule_continuousMap_iff (Or.inl inferInstance) S₁ hS₁ S₂ hS₂ Φ
+
 /-- Isometric norm equality for closed submodules of $C(\mathbb{T}, \mathbb{C})$ (`Circle`). -/
 theorem haagerupNorm_closedSubmodule_circle_eq
     (S₁ : Submodule ℂ C(Circle, ℂ)) (hS₁ : IsClosed (S₁ : Set C(Circle, ℂ)))
@@ -882,11 +969,14 @@ theorem haagerupNorm_closedSubmodule_circle_eq
     haagerupNorm (DFunLike.coe '' (S₁ : Set C(Circle, ℂ)))
       (DFunLike.coe '' (S₂ : Set C(Circle, ℂ))) Φ = discreteSchurNorm Φ :=
   haagerupNorm_closedSubmodule_continuousMap_eq (Or.inl inferInstance) S₁ hS₁ S₂ hS₂ hΦ
+
 /-- The space $\ell^\infty(\alpha, \mathbb{C})$ of bounded functions `f : α → ℂ`. -/
 def boundedFunctions (α : Type u) : Set (α → ℂ) := { f : α → ℂ | ∃ C : ℝ, ∀ x : α, ‖f x‖ ≤ C }
+
 /-- Definitional expansion of `HaagerupTensor.boundedFunctions`. -/
 theorem boundedFunctions_def (α : Type u) :
     boundedFunctions α = { f : α → ℂ | ∃ C : ℝ, ∀ x : α, ‖f x‖ ≤ C } := by rfl
+
 /-- `boundedFunctions α` is a uniformly closed vector subspace of `α → ℂ`. -/
 theorem isUniformlyClosedSubspace_boundedFunctions (α : Type u) :
     IsUniformlyClosedSubspace (boundedFunctions α) := by
@@ -901,6 +991,7 @@ theorem isUniformlyClosedSubspace_boundedFunctions (α : Type u) :
   obtain ⟨C, hC⟩ := hf N; refine ⟨C + 1, fun x ↦ ?_⟩
   have hd : ‖g x - f N x‖ < 1 := by simpa only [dist_eq_norm] using hN x
   linarith [norm_sub_norm_le (g x) (f N x), hC x]
+
 private lemma separable_bot_of_countable {α : Type u} {β : Type v}
     (hcount : Countable α ∨ Countable β) :
     @TopologicalSpace.SeparableSpace α ⊥ ∨ @TopologicalSpace.SeparableSpace β ⊥ :=
@@ -908,6 +999,7 @@ private lemma separable_bot_of_countable {α : Type u} {β : Type v}
       ⟨Set.univ, @Set.countable_univ α hc, @dense_univ α ⊥⟩)
     (fun hc ↦ @TopologicalSpace.SeparableSpace.mk β ⊥
       ⟨Set.univ, @Set.countable_univ β hc, @dense_univ β ⊥⟩)
+
 /-- **Specialization to countable discrete spaces $\ell^\infty(\alpha) \otimes_{\mathrm{h}}
 \ell^\infty(\beta)$**. -/
 theorem memHaagerupTensor_boundedFunctions_iff {α : Type u} {β : Type v}
@@ -920,6 +1012,7 @@ theorem memHaagerupTensor_boundedFunctions_iff {α : Type u} {β : Type v}
       (fun _ ↦ @continuous_bot α ℂ _ _) (fun _ ↦ @continuous_bot β ℂ _ _)
       (fun y ↦ ⟨discreteSchurNorm Φ, fun x ↦ norm_entry_le_discreteSchurNorm hΦ x y⟩)
       (fun x ↦ ⟨discreteSchurNorm Φ, fun y ↦ norm_entry_le_discreteSchurNorm hΦ x y⟩)⟩
+
 /-- Unconditional norm equality `haagerupNorm = discreteSchurNorm` on countable `α` or `β`. -/
 theorem haagerupNorm_boundedFunctions_eq {α : Type u} {β : Type v}
     (hcount : Countable α ∨ Countable β) (Φ : α → β → ℂ) :
@@ -951,6 +1044,7 @@ theorem memHaagerupTensor_and_norm_const_one_cobounded_real :
     ⟨isDiscreteSchurMultiplier_const_one, fun _ ↦ ⟨continuous_const, 1, tendsto_const_nhds⟩,
       fun _ ↦ ⟨continuous_const, 1, tendsto_const_nhds⟩⟩
   exact ⟨hmem, (haagerupNorm_continuous_cobounded_real_eq hmem).trans discreteSchurNorm_const_one⟩
+
 /-- **Infinite-rank diagonal witness on `ℕ`** in `boundedFunctions ℕ ⊗_h boundedFunctions ℕ`. -/
 theorem memHaagerupTensor_kroneckerDelta_nat :
     MemHaagerupTensor (boundedFunctions ℕ) (boundedFunctions ℕ)
@@ -960,6 +1054,7 @@ theorem memHaagerupTensor_kroneckerDelta_nat :
       isDiscreteSchurMultiplier_kroneckerDelta,
     (haagerupNorm_boundedFunctions_eq (Or.inl inferInstance) _).trans
       discreteSchurNorm_kroneckerDelta⟩
+
 /-- **Infinite-rank sharpness**: Kronecker delta on `ℕ × ℕ` admits no finite-sum decomposition. -/
 theorem not_exists_finset_sum_kroneckerDelta_nat :
     ¬ ∃ (s : Finset ℕ) (φ ψ : ℕ → ℕ → ℂ),
@@ -970,6 +1065,7 @@ theorem not_exists_finset_sum_kroneckerDelta_nat :
       fun j ↦ WithLp.toLp 2 (fun k : s ↦ ψ k.1 j), fun i j ↦ ?_⟩
   rw [h_eq i j, PiLp.inner_apply, ← Finset.sum_coe_sort s fun k ↦ φ k i * ψ k j]
   exact Finset.sum_congr rfl fun k _ ↦ by simp [mul_comm]
+
 /-- **Negative witness on `ℕ`**: `livshitsBlockKernel` has bounded slices yet `∉ X ⊗_h Y`. -/
 theorem not_memHaagerupTensor_livshitsBlockKernel (X Y : Set (ℕ → ℂ)) :
     (∀ j, (fun i ↦ livshitsBlockKernel i j) ∈ boundedFunctions ℕ) ∧
@@ -979,6 +1075,7 @@ theorem not_memHaagerupTensor_livshitsBlockKernel (X Y : Set (ℕ → ℂ)) :
     fun i ↦ ⟨1, fun j ↦ norm_livshitsBlockKernel_le_one i j⟩,
     fun h ↦ not_isDiscreteSchurMultiplier_livshitsBlockKernel
       (isDiscreteSchurMultiplier_of_memHaagerupTensor h)⟩
+
 /-- **Sharpness of separate continuity**: Kronecker delta on `ℝ × ℝ` is outside
 $C_b(\mathbb{R}) \otimes_{\mathrm{h}} C_b(\mathbb{R})$. -/
 theorem isDiscreteSchurMultiplier_and_not_memHaagerupTensor_kroneckerDelta_real :

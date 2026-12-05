@@ -79,21 +79,29 @@ lemma eval_def (A : Formula P) :
       | .dia B => by classical exact decide (∃ y : W, B.eval val y = true) := by cases A <;> rfl
 
 @[simp, grind =] theorem eval_var (p : P) : (var p).eval val w = val p w := by rfl
+
 @[simp, grind =] theorem eval_non (A : Formula P) : (non A).eval val w = !A.eval val w := by rfl
+
 @[simp, grind =] theorem eval_and (A B : Formula P) :
     (and A B).eval val w = (A.eval val w && B.eval val w) := by rfl
+
 @[simp, grind =] theorem eval_or (A B : Formula P) :
     (or A B).eval val w = (A.eval val w || B.eval val w) := by rfl
+
 @[simp, grind =] theorem eval_imp (A B : Formula P) :
     (imp A B).eval val w = (!A.eval val w || B.eval val w) := by rfl
+
 @[simp, grind =] theorem eval_box_eq_true (A : Formula P) :
     (box A).eval val w = true ↔ ∀ y : W, A.eval val y = true := by rw [eval_def]; simp
+
 @[simp, grind =] theorem eval_dia_eq_true (A : Formula P) :
     (dia A).eval val w = true ↔ ∃ y : W, A.eval val y = true := by rw [eval_def]; simp
+
 theorem eval_box_eq_false (A : Formula P) :
     (box A).eval val w = false ↔ ∃ y : W, A.eval val y = false := by
   rw [Bool.eq_false_iff, ne_eq, eval_box_eq_true]; push Not
   exact exists_congr fun _ ↦ Bool.eq_false_iff.symm
+
 theorem eval_dia_eq_false (A : Formula P) :
     (dia A).eval val w = false ↔ ∀ y : W, A.eval val y = false := by
   rw [Bool.eq_false_iff, ne_eq, eval_dia_eq_true]; push Not
@@ -150,18 +158,25 @@ def subformulas : Formula P → Finset (Formula P)
   | .dia A => insert (.dia A) A.subformulas
 
 @[simp] theorem subformulas_var (p : P) : (var p).subformulas = {.var p} := by rfl
+
 @[simp] theorem subformulas_non (A : Formula P) :
     (non A).subformulas = insert (.non A) A.subformulas := by rfl
+
 @[simp] theorem subformulas_and (A B : Formula P) :
     (and A B).subformulas = insert (.and A B) (A.subformulas ∪ B.subformulas) := by rfl
+
 @[simp] theorem subformulas_or (A B : Formula P) :
     (or A B).subformulas = insert (.or A B) (A.subformulas ∪ B.subformulas) := by rfl
+
 @[simp] theorem subformulas_imp (A B : Formula P) :
     (imp A B).subformulas = insert (.imp A B) (A.subformulas ∪ B.subformulas) := by rfl
+
 @[simp] theorem subformulas_box (A : Formula P) :
     (box A).subformulas = insert (.box A) A.subformulas := by rfl
+
 @[simp] theorem subformulas_dia (A : Formula P) :
     (dia A).subformulas = insert (.dia A) A.subformulas := by rfl
+
 @[simp] theorem self_mem_subformulas (A : Formula P) : A ∈ A.subformulas := by cases A <;> simp
 
 /-- Subformula closure is transitive across subformulas. -/
@@ -188,11 +203,17 @@ def vars : Formula P → Finset P
   | .and A B | .or A B | .imp A B => A.vars ∪ B.vars
 
 @[simp, grind =] theorem vars_var (p : P) : (var p).vars = {p} := by rfl
+
 @[simp, grind =] theorem vars_non (A : Formula P) : (non A).vars = A.vars := by rfl
+
 @[simp, grind =] theorem vars_and (A B : Formula P) : (and A B).vars = A.vars ∪ B.vars := by rfl
+
 @[simp, grind =] theorem vars_or (A B : Formula P) : (or A B).vars = A.vars ∪ B.vars := by rfl
+
 @[simp, grind =] theorem vars_imp (A B : Formula P) : (imp A B).vars = A.vars ∪ B.vars := by rfl
+
 @[simp, grind =] theorem vars_box (A : Formula P) : (box A).vars = A.vars := by rfl
+
 @[simp, grind =] theorem vars_dia (A : Formula P) : (dia A).vars = A.vars := by rfl
 
 end SubformulasAndVars
@@ -1288,12 +1309,15 @@ theorem decideFormula_eq_true_iff (A : Formula P) :
 /-- Computable decidability of $\mathbf{S5}$ hypersequent validity. -/
 instance instDecidableHyperValid (H : Hypersequent (Formula P)) : Decidable H.Valid :=
   decidable_of_iff (decideHyper H = true) (decideHyper_eq_true_iff H)
+
 /-- Decidability of hypersequent provability (with or without cut). -/
 instance instDecidableHyperProves (w : Bool) (H : Hypersequent (Formula P)) :
     Decidable (Proves w H) := decidable_of_iff H.Valid (proves_iff_valid w H).symm
+
 /-- Computable decidability of $\mathbf{S5}$ formula validity. -/
 instance instDecidableFormulaValid (A : Formula P) : Decidable A.Valid :=
   decidable_of_iff (decideFormula A = true) (decideFormula_eq_true_iff A)
+
 /-- Decidability of single-formula provability (with or without cut). -/
 instance instDecidableFormulaProves (w : Bool) (A : Formula P) :
     Decidable (Proves w ({⟨0, {A}⟩} : Hypersequent (Formula P))) :=

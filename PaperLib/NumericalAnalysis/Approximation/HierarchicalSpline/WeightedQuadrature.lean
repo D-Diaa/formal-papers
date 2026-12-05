@@ -66,56 +66,70 @@ variable {k : ℕ → ℝ} {p m : ℕ} {a b : ℝ} (W : UnivariateWQRule k p m a
 /-- Evaluation functional `∑ q, W.weight j q * v (W.pts q)` of the `j`-th WQ rule. -/
 @[expose] noncomputable def UnivariateWQRule.eval (j : Fin (numBasis p m)) (v : ℝ → ℝ) : ℝ :=
   ∑ q : Fin W.numPts, W.weight j q * v (W.pts q)
+
 theorem UnivariateWQRule.eval_def (j : Fin (numBasis p m)) :
     W.eval j = fun v ↦ ∑ q : Fin W.numPts, W.weight j q * v (W.pts q) := rfl
+
 @[simp, grind =] theorem UnivariateWQRule.eval_apply (j : Fin (numBasis p m)) (v : ℝ → ℝ) :
     W.eval j v = ∑ q : Fin W.numPts, W.weight j q * v (W.pts q) := rfl
+
 /-- Additivity of `UnivariateWQRule.eval` in the integrand `v`. -/
 theorem UnivariateWQRule.eval_add (j : Fin (numBasis p m)) (u v : ℝ → ℝ) :
     W.eval j (fun x ↦ u x + v x) = W.eval j u + W.eval j v := by
   simp only [eval_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `UnivariateWQRule.eval` in the integrand `v`. -/
 theorem UnivariateWQRule.eval_smul (j : Fin (numBasis p m)) (c : ℝ) (v : ℝ → ℝ) :
     W.eval j (fun x ↦ c * v x) = c * W.eval j v := by
   rw [eval_apply, eval_apply, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Vanishing of `W.eval j v` whenever `v` vanishes on `(k j, k (j + p + 1))`. -/
 theorem UnivariateWQRule.eval_zero_of_eq_zero_on_Ioo (j : Fin (numBasis p m)) {v : ℝ → ℝ}
     (hv : ∀ x ∈ Set.Ioo (k j.val) (k (j.val + p + 1)), v x = 0) : W.eval j v = 0 := by
   rw [eval_apply]; refine Finset.sum_eq_zero fun q _ ↦ ?_
   by_cases hmem : W.pts q ∈ Set.Ioo (k j.val) (k (j.val + p + 1)) <;>
     [rw [hv (W.pts q) hmem, mul_zero]; rw [W.weight_eq_zero_of_notMem j q hmem, zero_mul]]
+
 /-- Finset of quadrature point indices of `W` lying strictly inside `(k' i, k' (i + p' + 1))`. -/
 @[expose] noncomputable def UnivariateWQRule.activePtIndices (k' : ℕ → ℝ) (p' i : ℕ) :
     Finset (Fin W.numPts) := Finset.univ.filter fun q ↦ W.pts q ∈ Set.Ioo (k' i) (k' (i + p' + 1))
+
 theorem UnivariateWQRule.activePtIndices_def (k' : ℕ → ℝ) (p' i : ℕ) : W.activePtIndices k' p' i =
     Finset.univ.filter fun q ↦ W.pts q ∈ Set.Ioo (k' i) (k' (i + p' + 1)) := rfl
+
 @[simp, grind =] theorem UnivariateWQRule.mem_activePtIndices {k' : ℕ → ℝ} {p' i : ℕ}
     {q : Fin W.numPts} : q ∈ W.activePtIndices k' p' i ↔
       W.pts q ∈ Set.Ioo (k' i) (k' (i + p' + 1)) := by simp [activePtIndices]
+
 /-- Restriction of `W.eval j v` to `W.activePtIndices k p j.val`. -/
 theorem UnivariateWQRule.eval_eq_sum_activePtIndices (j : Fin (numBasis p m)) (v : ℝ → ℝ) :
     W.eval j v = ∑ q ∈ W.activePtIndices k p j.val, W.weight j q * v (W.pts q) := by
   rw [eval_apply, ← Finset.sum_subset (Finset.subset_univ _) fun q _ hq ↦ by
     rw [mem_activePtIndices] at hq; rw [W.weight_eq_zero_of_notMem j q hq, zero_mul]]
+
 /-- Finset of active trial B-splines `t` whose open support intersects `(k j, k (j + p + 1))`. -/
 noncomputable def localTrialFinset (k : ℕ → ℝ) (p m : ℕ) (j : Fin (numBasis p m)) :
     Finset (Fin (numBasis p m)) := @Finset.filter _ (fun t : Fin (numBasis p m) ↦
     (Set.Ioo (k j.val) (k (j.val + p + 1)) ∩ Set.Ioo (k t.val) (k (t.val + p + 1))).Nonempty)
     (Classical.decPred _) Finset.univ
+
 @[simp, grind =] theorem mem_localTrialFinset {j t : Fin (numBasis p m)} :
     t ∈ localTrialFinset k p m j ↔ (Set.Ioo (k j.val) (k (j.val + p + 1)) ∩
       Set.Ioo (k t.val) (k (t.val + p + 1))).Nonempty := by simp [localTrialFinset]
+
 private lemma self_mem_localTrialFinset (hk : IsSimpleOpenKnot k p m a b)
     (j : Fin (numBasis p m)) : j ∈ localTrialFinset k p m j := by
   rw [mem_localTrialFinset, Set.inter_self]
   have hlt := hk.knot_lt_add_succ (by rw [← numBasis_def]; exact j.isLt)
   exact ⟨(k j.val + k (j.val + p + 1)) / 2, by linarith, by linarith⟩
+
 private lemma index_bounds_of_mem_localTrialFinset (hk : Monotone k) {j t : Fin (numBasis p m)}
     (ht : t ∈ localTrialFinset k p m j) : j.val - p ≤ t.val ∧ t.val ≤ j.val + p := by
   obtain ⟨x, hx1, hx2⟩ := mem_localTrialFinset.mp ht
   have h1 := lt_of_not_ge fun hge ↦ not_lt_of_ge (hk (a := t.val + p + 1) hge) (hx1.1.trans hx2.2)
   have h2 := lt_of_not_ge fun hge ↦ not_lt_of_ge (hk (a := j.val + p + 1) hge) (hx2.1.trans hx1.2)
   omega
+
 /-- At most `2 * p + 1` trial B-splines have open support intersecting `(k j, k (j + p + 1))`. -/
 theorem card_localTrialFinset_le (hk : IsSimpleOpenKnot k p m a b) (j : Fin (numBasis p m)) :
     (localTrialFinset k p m j).card ≤ 2 * p + 1 := by
@@ -124,6 +138,7 @@ theorem card_localTrialFinset_le (hk : IsSimpleOpenKnot k p m a b) (j : Fin (num
     exact Finset.mem_Icc.mpr (index_bounds_of_mem_localTrialFinset hk.monotone ht)
   rw [← Finset.card_image_of_injective _ Fin.val_injective]
   exact (Finset.card_le_card hsub).trans (by rw [Nat.card_Icc]; omega)
+
 private lemma basis_eq_zero_on_Ioo_of_notMem_localTrialFinset (hk : Monotone k)
     {j t : Fin (numBasis p m)} (ht : t ∉ localTrialFinset k p m j) {x : ℝ}
     (hx : x ∈ Set.Ioo (k j.val) (k (j.val + p + 1))) : basis k p t.val x = 0 := by
@@ -140,36 +155,45 @@ variable {k : ℕ → ℝ} {p m : ℕ} {a b : ℝ} {R : ℕ}
 @[expose] noncomputable def activeNodeIndices (pts : Fin R → ℝ) (k : ℕ → ℝ) (p i : ℕ) :
     Finset (Fin R) :=
   Finset.univ.filter fun q ↦ pts q ∈ Set.Ioo (k i) (k (i + p + 1))
+
 theorem activeNodeIndices_def (pts : Fin R → ℝ) (k : ℕ → ℝ) (p i : ℕ) :
     activeNodeIndices pts k p i =
       Finset.univ.filter fun q ↦ pts q ∈ Set.Ioo (k i) (k (i + p + 1)) := rfl
+
 @[simp, grind =] theorem mem_activeNodeIndices {pts : Fin R → ℝ} {i : ℕ} {q : Fin R} :
     q ∈ activeNodeIndices pts k p i ↔ pts q ∈ Set.Ioo (k i) (k (i + p + 1)) := by
   simp [activeNodeIndices_def]
+
 /-- Local unisolvence of `pts : Fin R → ℝ` on every open B-spline support `(k j, k (j + p + 1))`. -/
 @[expose] def IsLocallyUnisolventNodes (k : ℕ → ℝ) (p m : ℕ) (pts : Fin R → ℝ) : Prop :=
   ∀ (j : Fin (numBasis p m)) (c : localTrialFinset k p m j → ℝ),
     (∀ q ∈ activeNodeIndices pts k p j.val,
       ∑ t : localTrialFinset k p m j, c t * basis k p t.1.val (pts q) = 0) → c = 0
+
 theorem isLocallyUnisolventNodes_def (k : ℕ → ℝ) (p m : ℕ) (pts : Fin R → ℝ) :
     IsLocallyUnisolventNodes k p m pts ↔ ∀ (j : Fin (numBasis p m))
       (c : localTrialFinset k p m j → ℝ), (∀ q ∈ activeNodeIndices pts k p j.val,
         ∑ t : localTrialFinset k p m j, c t * basis k p t.1.val (pts q) = 0) → c = 0 := Iff.rfl
+
 @[grind =] theorem isLocallyUnisolventNodes_iff {pts : Fin R → ℝ} :
     IsLocallyUnisolventNodes k p m pts ↔ ∀ (j : Fin (numBasis p m))
       (c : localTrialFinset k p m j → ℝ), (∀ q ∈ activeNodeIndices pts k p j.val,
         ∑ t : localTrialFinset k p m j, c t * basis k p t.1.val (pts q) = 0) → c = 0 := Iff.rfl
+
 /-- Local collocation matrix `M_{t, q} = basis k p t (pts q)` for test B-spline `j`. -/
 @[expose] noncomputable def localCollocationMatrix (k : ℕ → ℝ) (p m : ℕ) (pts : Fin R → ℝ)
     (j : Fin (numBasis p m)) :
     Matrix (localTrialFinset k p m j) (activeNodeIndices pts k p j.val) ℝ :=
   Matrix.of fun t q ↦ basis k p t.1.val (pts q.1)
+
 theorem localCollocationMatrix_def (k : ℕ → ℝ) (p m : ℕ) (pts : Fin R → ℝ)
     (j : Fin (numBasis p m)) : localCollocationMatrix k p m pts j =
       Matrix.of fun t q ↦ basis k p t.1.val (pts q.1) := rfl
+
 @[simp, grind =] theorem localCollocationMatrix_apply (k : ℕ → ℝ) (p m : ℕ) (pts : Fin R → ℝ)
     (j : Fin (numBasis p m)) (t : localTrialFinset k p m j) (q : activeNodeIndices pts k p j.val) :
     localCollocationMatrix k p m pts j t q = basis k p t.1.val (pts q.1) := rfl
+
 /-- Positive definiteness of the collocation Gram matrix `M * Mᵀ` under local unisolvence. -/
 theorem localCollocationGram_posDef {pts : Fin R → ℝ} (huni : IsLocallyUnisolventNodes k p m pts)
     (j : Fin (numBasis p m)) : let M := localCollocationMatrix k p m pts j; (M * Mᵀ).PosDef := by
@@ -186,22 +210,26 @@ theorem localCollocationGram_posDef {pts : Fin R → ℝ} (huni : IsLocallyUniso
   refine hc (huni j c fun q hq ↦ ?_); simpa only [M, Matrix.mulVec, dotProduct,
     Matrix.transpose_apply, localCollocationMatrix_apply, mul_comm] using
     sq_eq_zero_iff.mp (hall ⟨q, hq⟩ (Finset.mem_univ _))
+
 /-- Choice-free minimum-`ℓ²`-norm univariate weights `Mᵀ *ᵥ ((M * Mᵀ)⁻¹ *ᵥ rhs)`. -/
 @[expose] noncomputable def compute1DWeights (k : ℕ → ℝ) (p m : ℕ) (a b : ℝ) (pts : Fin R → ℝ)
     (j : Fin (numBasis p m)) (q : Fin R) : ℝ :=
   if hq : q ∈ activeNodeIndices pts k p j.val then let M := localCollocationMatrix k p m pts j
     (Mᵀ *ᵥ ((M * Mᵀ)⁻¹ *ᵥ fun t ↦ ∫ x in a..b, basis k p j.val x * basis k p t.1.val x)) ⟨q, hq⟩
   else 0
+
 theorem compute1DWeights_def (k : ℕ → ℝ) (p m : ℕ) (a b : ℝ) (pts : Fin R → ℝ)
     (j : Fin (numBasis p m)) (q : Fin R) : compute1DWeights k p m a b pts j q =
       if hq : q ∈ activeNodeIndices pts k p j.val then let M := localCollocationMatrix k p m pts j
         (Mᵀ *ᵥ ((M * Mᵀ)⁻¹ *ᵥ fun t ↦ ∫ x in a..b, basis k p j.val x * basis k p t.1.val x)) ⟨q, hq⟩
       else 0 := rfl
+
 /-- Vanishing of `compute1DWeights` outside `(k j, k (j + p + 1))`. -/
 theorem compute1DWeights_eq_zero_of_notMem (pts : Fin R → ℝ) (j : Fin (numBasis p m)) (q : Fin R)
     (hq : pts q ∉ Set.Ioo (k j.val) (k (j.val + p + 1))) :
     compute1DWeights k p m a b pts j q = 0 := by
   rw [compute1DWeights_def, dite_eq_right (by rwa [mem_activeNodeIndices])]
+
 private lemma mulVec_active_compute1DWeights {pts : Fin R → ℝ}
     (huni : IsLocallyUnisolventNodes k p m pts) (j : Fin (numBasis p m))
     (rhs : localTrialFinset k p m j → ℝ) :
@@ -209,6 +237,7 @@ private lemma mulVec_active_compute1DWeights {pts : Fin R → ℝ}
   intro M; have hunit := (Matrix.isUnit_iff_isUnit_det _).mp
     (localCollocationGram_posDef huni j).isUnit
   rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hunit, Matrix.one_mulVec]
+
 /-- Minimum-`ℓ²`-norm optimality of `compute1DWeights` among all local exactness solutions. -/
 theorem sum_sq_compute1DWeights_le {pts : Fin R → ℝ} (huni : IsLocallyUnisolventNodes k p m pts)
     (j : Fin (numBasis p m)) (u : activeNodeIndices pts k p j.val → ℝ)
@@ -233,6 +262,7 @@ theorem sum_sq_compute1DWeights_le {pts : Fin R → ℝ} (huni : IsLocallyUnisol
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hsum_w, hexp, horth, mul_zero, add_zero]
   exact le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- Exact integration of all active B-spline products by `compute1DWeights`. -/
 theorem sum_compute1DWeights_mul_basis_eq_integral (hk : IsSimpleOpenKnot k p m a b)
     {pts : Fin R → ℝ} (huni : IsLocallyUnisolventNodes k p m pts) (j t : Fin (numBasis p m)) :
@@ -264,12 +294,16 @@ variable (hk : IsSimpleOpenKnot k p m a b) {pts : Fin R → ℝ}
 @[expose] noncomputable def mkUnivariateWQRule : UnivariateWQRule k p m a b :=
   ⟨R, pts, hmem, compute1DWeights k p m a b pts, compute1DWeights_eq_zero_of_notMem pts,
     sum_compute1DWeights_mul_basis_eq_integral hk huni⟩
+
 theorem mkUnivariateWQRule_def : mkUnivariateWQRule hk hmem huni = ⟨R, pts, hmem,
     compute1DWeights k p m a b pts, compute1DWeights_eq_zero_of_notMem pts,
     sum_compute1DWeights_mul_basis_eq_integral hk huni⟩ := rfl
+
 @[simp, grind =] theorem mkUnivariateWQRule_numPts :
     (mkUnivariateWQRule hk hmem huni).numPts = R := rfl
+
 @[simp, grind =] theorem mkUnivariateWQRule_pts : (mkUnivariateWQRule hk hmem huni).pts = pts := rfl
+
 @[simp, grind =] theorem mkUnivariateWQRule_weight :
     (mkUnivariateWQRule hk hmem huni).weight = compute1DWeights k p m a b pts := rfl
 end MkRule
@@ -289,6 +323,7 @@ private lemma poly_eq_zero_of_eval_eq_zero_fin {d : ℕ} {P : ℝ[X]} (hdeg : P.
   have := (Finset.card_le_card hsub).trans
     ((Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' P).trans hdeg))
   rw [Finset.card_image_of_injective _ hinj, Finset.card_fin] at this; omega
+
 private lemma span_endpoints_eq (hk : IsSimpleOpenKnot k p m a b) (j : Fin (numBasis p m)) :
     k (p + (j.val - p)) = k j.val ∧ k (p + min (numSpans p m) (j.val + 1)) = k (j.val + p + 1) := by
   have hm := hk.two_mul_le; refine ⟨?_, ?_⟩
@@ -299,15 +334,18 @@ private lemma span_endpoints_eq (hk : IsSimpleOpenKnot k p m a b) (j : Fin (numB
     · rw [min_eq_right hjS]; congr 1; omega
     · rw [min_eq_left hjS.le, hk.right_clamped (by rw [numSpans_def]; omega),
         hk.right_clamped (by rw [numSpans_def] at hjS; omega)]
+
 private lemma span_subset_support (hk : IsSimpleOpenKnot k p m a b) (j : Fin (numBasis p m))
     {e : ℕ} (he1 : j.val - p ≤ e) (he2 : e < min (numSpans p m) (j.val + 1)) :
     Set.Ioo (k (p + e)) (k (p + e + 1)) ⊆ Set.Ioo (k j.val) (k (j.val + p + 1)) := by
   obtain ⟨hL, hR⟩ := span_endpoints_eq hk j; exact fun x hx ↦
     ⟨(hL ▸ hk.monotone (by omega : p + (j.val - p) ≤ p + e)).trans_lt hx.1,
       hx.2.trans_le (hR ▸ hk.monotone (by omega : p + e + 1 ≤ p + min (numSpans p m) (j.val + 1)))⟩
+
 private noncomputable def localTrialPoly (k : ℕ → ℝ) (p m : ℕ) (j : Fin (numBasis p m))
     (c : localTrialFinset k p m j → ℝ) (e : ℕ) : ℝ[X] := ∑ t : localTrialFinset k p m j,
     Polynomial.C (c t) * basisPoly k (k (p + e)) (k (p + e + 1)) p t.1.val
+
 private lemma localTrialPoly_eval (hk : Monotone k) (j : Fin (numBasis p m))
     (c : localTrialFinset k p m j → ℝ) (e : ℕ) {x : ℝ}
     (hx : x ∈ Set.Ioo (k (p + e)) (k (p + e + 1))) : (localTrialPoly k p m j c e).eval x =
@@ -315,11 +353,13 @@ private lemma localTrialPoly_eval (hk : Monotone k) (j : Fin (numBasis p m))
   dsimp only [localTrialPoly]; rw [eval_finsetSum]; exact Finset.sum_congr rfl fun t _ ↦ by
     rw [eval_mul, eval_C, basis_eq_eval_basisPoly
       (fun u ↦ (le_or_gt u (p + e)).imp (hk ·) (hk ·)) p t.1.val hx]
+
 private lemma natDegree_localTrialPoly_le (j : Fin (numBasis p m))
     (c : localTrialFinset k p m j → ℝ) (e : ℕ) : (localTrialPoly k p m j c e).natDegree ≤ p :=
   (Polynomial.natDegree_sum_le _ _).trans <| Finset.sup_le fun t _ ↦
     Polynomial.natDegree_mul_le.trans <| by
       simpa only [Polynomial.natDegree_C, zero_add] using natDegree_basisPoly_le k _ _ p t.1.val
+
 private lemma eq_zero_of_vanish_on_active_spans (hk : IsSimpleOpenKnot k p m a b)
     (j : Fin (numBasis p m)) (c : localTrialFinset k p m j → ℝ)
     (hvan : ∀ e, j.val - p ≤ e → e < min (numSpans p m) (j.val + 1) →
@@ -357,6 +397,7 @@ private lemma eq_zero_of_vanish_on_active_spans (hk : IsSimpleOpenKnot k p m a b
       rw [h1, h2]; exact hvan e (by omega) (lt_min he_S (by omega)) x hx) ⟨t₀.1.val - e, by omega⟩
   have htf : toFin ⟨t₀.1.val - e, by omega⟩ = t₀.1 := Fin.ext (by dsimp [toFin]; omega)
   rw [htf] at hlin; simpa only [cFin, t₀.2, dite_true, Subtype.eta] using hlin
+
 private lemma uniformSpanPt_mem_Ioo {u v : ℝ} (huv : u < v) (p : ℕ) {r : ℕ} (hr : r < p + 1) :
     u + (((r : ℝ) + 1) / ((p : ℝ) + 2)) * (v - u) ∈ Set.Ioo u v := by
   have hden : (0 : ℝ) < (p : ℝ) + 2 := by positivity
@@ -364,6 +405,7 @@ private lemma uniformSpanPt_mem_Ioo {u v : ℝ} (huv : u < v) (p : ℕ) {r : ℕ
   have h0 := mul_pos (div_pos (by positivity : (0 : ℝ) < (r : ℝ) + 1) hden) (sub_pos.mpr huv)
   have h1 := mul_lt_mul_of_pos_right ((div_lt_one hden).mpr hnum_lt) (sub_pos.mpr huv)
   exact ⟨by linarith, by linarith⟩
+
 private lemma uniformSpanPt_injective {u v : ℝ} (huv : u < v) (p : ℕ) :
     Function.Injective (fun r : Fin (p + 1) ↦
       u + (((r.val : ℝ) + 1) / ((p : ℝ) + 2)) * (v - u)) := fun r₁ r₂ heq ↦ by
@@ -373,15 +415,18 @@ private lemma uniformSpanPt_injective {u v : ℝ} (huv : u < v) (p : ℕ) :
     rwa [div_eq_div_iff hp2 hp2, mul_left_inj' hp2] at hmul
   have hnat : r₁.val + 1 = r₂.val + 1 := by exact_mod_cast hnum
   exact Fin.ext (by omega)
+
 /-- Uniform interior quadrature nodes placing `p + 1` points inside each active knot span of `k`. -/
 @[expose] noncomputable def spanUniformPts (k : ℕ → ℝ) (p m : ℕ)
     (q : Fin (numSpans p m * (p + 1))) : ℝ :=
   let e := q.val / (p + 1); let r := q.val % (p + 1)
   k (p + e) + (((r : ℝ) + 1) / ((p : ℝ) + 2)) * (k (p + e + 1) - k (p + e))
+
 @[simp, grind =] theorem spanUniformPts_apply (k : ℕ → ℝ) (p m : ℕ)
     (q : Fin (numSpans p m * (p + 1))) : spanUniformPts k p m q =
       k (p + q.val / (p + 1)) + ((((q.val % (p + 1) : ℕ) : ℝ) + 1) / ((p : ℝ) + 2)) *
         (k (p + q.val / (p + 1) + 1) - k (p + q.val / (p + 1))) := rfl
+
 /-- Strict interior membership `spanUniformPts k p m q ∈ (a, b)`. -/
 theorem spanUniformPts_mem_Ioo (hk : IsSimpleOpenKnot k p m a b)
     (q : Fin (numSpans p m * (p + 1))) : spanUniformPts k p m q ∈ Set.Ioo a b := by
@@ -389,6 +434,7 @@ theorem spanUniformPts_mem_Ioo (hk : IsSimpleOpenKnot k p m a b)
   have hmem := uniformSpanPt_mem_Ioo (hk.strictMono_span he) p (Nat.mod_lt q.val (Nat.succ_pos p))
   rw [spanUniformPts_apply]; exact ⟨(hk.mem_Icc (p + q.val / (p + 1))).1.trans_lt hmem.1,
     hmem.2.trans_le (hk.mem_Icc (p + q.val / (p + 1) + 1)).2⟩
+
 /-- Unconditional local unisolvence of `spanUniformPts k p m` for every degree `p : ℕ`. -/
 theorem isLocallyUnisolventNodes_spanUniformPts (hk : IsSimpleOpenKnot k p m a b) :
     IsLocallyUnisolventNodes k p m (spanUniformPts k p m) := by
@@ -408,11 +454,13 @@ theorem isLocallyUnisolventNodes_spanUniformPts (hk : IsSimpleOpenKnot k p m a b
       rw [← hpt_eq, localTrialPoly_eval hk.monotone j c e hpt_in]
       exact hzero qIdx (mem_activeNodeIndices.mpr (span_subset_support hk j he_lo he_hi hpt_in))
   rw [← localTrialPoly_eval hk.monotone j c e hx, hP0, eval_zero]
+
 /-- All-degree univariate weighted quadrature rule constructed from `spanUniformPts k p m`. -/
 @[expose] noncomputable def spanUniformWQRule (hk : IsSimpleOpenKnot k p m a b) :
     UnivariateWQRule k p m a b :=
   mkUnivariateWQRule hk (fun q ↦ Set.Ioo_subset_Icc_self (spanUniformPts_mem_Ioo hk q))
     (isLocallyUnisolventNodes_spanUniformPts hk)
+
 @[simp, grind =] theorem spanUniformWQRule_pts (hk : IsSimpleOpenKnot k p m a b) :
     (spanUniformWQRule hk).pts = spanUniformPts k p m := rfl
 end SpanUniform
@@ -427,19 +475,23 @@ variable {k : ℕ → ℝ} {p m : ℕ} {a b : ℝ}
       (k (p + e + 1) - k (p + e))) ∪
   ((Finset.Ioo 0 (numSpans p m - 1)).image fun e ↦ (k (p + e) + k (p + e + 1)) / 2) ∪
   ((Finset.Ioo 0 (numSpans p m)).image fun e ↦ k (p + e))
+
 theorem wqNodeFinset1D_def (k : ℕ → ℝ) (p m : ℕ) : wqNodeFinset1D k p m =
     ((({0, numSpans p m - 1} : Finset ℕ).filter (· < numSpans p m)).biUnion fun e ↦
       (Finset.range (p + 1)).image fun r : ℕ ↦ k (p + e) + (((r : ℝ) + 1) / ((p : ℝ) + 2)) *
         (k (p + e + 1) - k (p + e))) ∪
     ((Finset.Ioo 0 (numSpans p m - 1)).image fun e ↦ (k (p + e) + k (p + e + 1)) / 2) ∪
     ((Finset.Ioo 0 (numSpans p m)).image fun e ↦ k (p + e)) := rfl
+
 /-- Canonical strictly increasing indexing of `wqNodeFinset1D k p m`. -/
 @[expose] noncomputable def wqNodes1D (k : ℕ → ℝ) (p m : ℕ)
     (q : Fin (wqNodeFinset1D k p m).card) : ℝ :=
   (wqNodeFinset1D k p m).orderEmbOfFin rfl q
+
 @[simp, grind =] theorem wqNodes1D_apply (k : ℕ → ℝ) (p m : ℕ)
     (q : Fin (wqNodeFinset1D k p m).card) :
     wqNodes1D k p m q = (wqNodeFinset1D k p m).orderEmbOfFin rfl q := rfl
+
 /-- Strict interior membership `wqNodes1D k p m q ∈ (a, b)` on any simple open knot sequence. -/
 theorem wqNodes1D_mem_Ioo (hk : IsSimpleOpenKnot k p m a b)
     (q : Fin (wqNodeFinset1D k p m).card) : wqNodes1D k p m q ∈ Set.Ioo a b := by
@@ -460,15 +512,18 @@ theorem wqNodes1D_mem_Ioo (hk : IsSimpleOpenKnot k p m a b)
     rw [← hk.left_clamped le_rfl, ← hk.right_clamped le_rfl]
     exact ⟨hk.strictMonoOn ⟨le_rfl, by omega⟩ ⟨by omega, by omega⟩ (by omega),
       hk.strictMonoOn ⟨by omega, by omega⟩ ⟨by omega, le_rfl⟩ (by omega)⟩
+
 private noncomputable def wqSpanCellFinset (k : ℕ → ℝ) (p m e : ℕ) : Finset ℝ :=
   if e = 0 ∨ e = numSpans p m - 1 then (Finset.range (p + 1)).image fun r : ℕ ↦
     k (p + e) + (((r : ℝ) + 1) / ((p : ℝ) + 2)) * (k (p + e + 1) - k (p + e))
   else {(k (p + e) + k (p + e + 1)) / 2}
+
 private lemma card_wqSpanCellFinset_le (k : ℕ → ℝ) (p m e : ℕ) : (wqSpanCellFinset k p m e).card ≤
     1 + (if e = 0 then p else 0) + (if e = numSpans p m - 1 then p else 0) := by
   dsimp [wqSpanCellFinset]; split_ifs <;>
     first | omega | (simp only [Finset.card_singleton]; omega) |
       exact Finset.card_image_le.trans (by rw [Finset.card_range]; omega)
+
 private lemma span_mem_Ico_of_Ioo_inter {e e₀ E : ℕ} (hk : Monotone k)
     {x : ℝ} (hx_span : x ∈ Set.Ioo (k (p + e)) (k (p + e + 1)))
     (hx_win : x ∈ Set.Ioo (k (p + e₀)) (k (p + e₀ + E))) : e ∈ Finset.Ico e₀ (e₀ + E) :=
@@ -476,6 +531,7 @@ private lemma span_mem_Ico_of_Ioo_inter {e e₀ E : ℕ} (hk : Monotone k)
       (hx_win.1.trans hx_span.2),
     lt_of_not_ge fun hge ↦ not_lt_of_ge (hk (by omega : p + e₀ + E ≤ p + e))
       (hx_span.1.trans hx_win.2)⟩
+
 private lemma card_filter_wqNodeFinset1D_Ioo_sharp (hk : IsSimpleOpenKnot k p m a b) (e₀ : ℕ)
     {E : ℕ} (hE_pos : 1 ≤ E) : ((wqNodeFinset1D k p m).filter
       (· ∈ Set.Ioo (k (p + e₀)) (k (p + e₀ + E)))).card ≤ (2 * E - 1) +
@@ -511,6 +567,7 @@ private lemma card_filter_wqNodeFinset1D_Ioo_sharp (hk : IsSimpleOpenKnot k p m 
   refine ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _)).trans
     ((Nat.add_le_add Finset.card_biUnion_le Finset.card_image_le).trans ?_)
   rw [Nat.card_Ioo]; omega
+
 /-- Interior active-node bound: at most `2 * E` nodes in `(k (p + e₀), k (p + e₀ + E))`. -/
 theorem card_filter_wqNodeFinset1D_Ioo_interior_le (hk : IsSimpleOpenKnot k p m a b)
     {e₀ E : ℕ} (he₀ : 0 < e₀) (hhi : e₀ + E < numSpans p m) :
@@ -519,6 +576,7 @@ theorem card_filter_wqNodeFinset1D_Ioo_interior_le (hk : IsSimpleOpenKnot k p m 
   have h := card_filter_wqNodeFinset1D_Ioo_sharp hk e₀ hE_pos
   rw [ite_eq_right (by rw [Finset.mem_Ico]; omega),
     ite_eq_right (by rw [Finset.mem_Ico]; omega)] at h; omega
+
 /-- Single-boundary active-node bound: at most `2 * E + p` nodes when avoiding one boundary. -/
 theorem card_filter_wqNodeFinset1D_Ioo_single_boundary_le (hk : IsSimpleOpenKnot k p m a b)
     {e₀ E : ℕ} (hbd : 0 < e₀ ∨ e₀ + E < numSpans p m) : ((wqNodeFinset1D k p m).filter
@@ -528,12 +586,14 @@ theorem card_filter_wqNodeFinset1D_Ioo_single_boundary_le (hk : IsSimpleOpenKnot
   · rw [ite_eq_right (by rw [Finset.mem_Ico]; omega), Nat.add_zero] at h; split_ifs at h <;> omega
   · have hnotS : numSpans p m - 1 ∉ Finset.Ico e₀ (e₀ + E) := by rw [Finset.mem_Ico]; omega
     rw [ite_eq_right hnotS, Nat.add_zero] at h; split_ifs at h <;> omega
+
 /-- General active-node bound: at most `2 * E + 2 * p` nodes in `(k (p + e₀), k (p + e₀ + E))`. -/
 theorem card_filter_wqNodeFinset1D_Ioo_le (hk : IsSimpleOpenKnot k p m a b) (e₀ E : ℕ) :
     ((wqNodeFinset1D k p m).filter (· ∈ Set.Ioo (k (p + e₀)) (k (p + e₀ + E)))).card ≤
       2 * E + 2 * p := by
   rcases eq_or_lt_of_le (Nat.zero_le E) with rfl | hE_pos <;> [simp; skip]
   have h := card_filter_wqNodeFinset1D_Ioo_sharp hk e₀ hE_pos; split_ifs at h <;> omega
+
 private lemma card_activeNodeIndices_wqNodes1D_span_eq (hk : IsSimpleOpenKnot k p m a b)
     (j : Fin (numBasis p m)) : (activeNodeIndices (wqNodes1D k p m) k p j.val).card =
       ((wqNodeFinset1D k p m).filter (· ∈ Set.Ioo (k (p + (j.val - p)))
@@ -550,11 +610,13 @@ private lemma card_activeNodeIndices_wqNodes1D_span_eq (hk : IsSimpleOpenKnot k 
   have hx_range : x ∈ Set.range ((wqNodeFinset1D k p m).orderEmbOfFin rfl) := by
     rw [Finset.range_orderEmbOfFin]; exact hx_wq
   obtain ⟨q, rfl⟩ := hx_range; exact ⟨q, mem_activeNodeIndices.mpr hx_ioo, rfl⟩
+
 /-- Unconditional per-basis active-node bound `card ≤ 4 * p + 2`. -/
 theorem card_activeNodeIndices_wqNodes1D_le (hk : IsSimpleOpenKnot k p m a b)
     (j : Fin (numBasis p m)) : (activeNodeIndices (wqNodes1D k p m) k p j.val).card ≤ 4 * p + 2 :=
   card_activeNodeIndices_wqNodes1D_span_eq hk j ▸
     (card_filter_wqNodeFinset1D_Ioo_le hk _ _).trans (by omega)
+
 /-- Sharp per-basis active-node bound `card ≤ 3 * p + 1` whenever `p + 2 ≤ numSpans p m`. -/
 theorem card_activeNodeIndices_wqNodes1D_le_of_le_numSpans (hk : IsSimpleOpenKnot k p m a b)
     (hS : p + 2 ≤ numSpans p m) (j : Fin (numBasis p m)) :
@@ -569,7 +631,9 @@ theorem card_activeNodeIndices_wqNodes1D_le_of_le_numSpans (hk : IsSimpleOpenKno
       (min (numSpans p m) (j.val + 1) - (j.val - p))) := by rw [Finset.mem_Ico] at h0 ⊢; omega
     rw [ite_eq_left h0, ite_eq_right hnotS] at h; omega
   · rw [ite_eq_right h0] at h; split_ifs at h <;> omega
+
 /-! #### Smoothness and Unisolvence on `wqNodes1D` for `p = 1` and `p = 2` -/
+
 private lemma uniformPt_mem_wqNodeFinset1D {e : ℕ} (he_lt : e < numSpans p m)
     (he_bd : e = 0 ∨ e = numSpans p m - 1) {r : ℕ} (hr : r < p + 1) :
     k (p + e) + (((r : ℝ) + 1) / ((p : ℝ) + 2)) * (k (p + e + 1) - k (p + e)) ∈
@@ -603,6 +667,7 @@ private lemma eval_eq_zero_at_interior_breakpoint (e : ℕ) (he_lo : j.val - p <
         hk.strictMono_span (by omega : e - 1 < numSpans p m))
   · rw [← hR]; exact (hk.strictMono_span he_S).trans_le
       (hk.monotone (by omega : p + e + 1 ≤ p + min (numSpans p m) (j.val + 1)))
+
 private lemma exists_active_root_on_span (e : ℕ) (he_lo : j.val - p ≤ e)
     (he_hi : e < min (numSpans p m) (j.val + 1)) :
     ∃ x_in ∈ Set.Ioo (k (p + e)) (k (p + e + 1)), (localTrialPoly k p m j c e).eval x_in = 0 := by
@@ -619,6 +684,7 @@ private lemma exists_active_root_on_span (e : ℕ) (he_lo : j.val - p ≤ e)
   refine ⟨x_in, hx_ioo, ?_⟩; rw [localTrialPoly_eval hk.monotone j c e hx_ioo]
   exact eval_eq_zero_on_wqNodeFinset_of_active j hzero hx_wq
     (span_subset_support hk j he_lo he_hi hx_ioo)
+
 private lemma poly_eq_zero_of_boundary_span {e : ℕ} (he_lo : j.val - p ≤ e)
     (he_hi : e < min (numSpans p m) (j.val + 1)) (he_bd : e = 0 ∨ e = numSpans p m - 1) :
     localTrialPoly k p m j c e = 0 := by
@@ -629,6 +695,7 @@ private lemma poly_eq_zero_of_boundary_span {e : ℕ} (he_lo : j.val - p ≤ e)
   rw [localTrialPoly_eval hk.monotone j c e hpt_in]; exact eval_eq_zero_on_wqNodeFinset_of_active
     j hzero (uniformPt_mem_wqNodeFinset1D he_S he_bd r.isLt)
     (span_subset_support hk j he_lo he_hi hpt_in)
+
 private lemma localTrialPoly_eq_zero_of_steps
     (hfwd : ∀ u, j.val - p ≤ u + 1 → u + 1 < min (numSpans p m) (j.val + 1) →
       localTrialPoly k p m j c u = 0 → localTrialPoly k p m j c (u + 1) = 0)
@@ -664,6 +731,7 @@ private lemma basisPoly_zero_on_strict_span (hk : Monotone k) {s : ℕ} (hs : k 
   · rw [ite_eq_left ⟨le_rfl, le_rfl⟩, ite_eq_left rfl]
   · rw [ite_eq_right (by rintro ⟨h1, _⟩; linarith [hk (by omega : s + 1 ≤ I)]),
       ite_eq_right hgt.ne']
+
 private lemma basisPoly_one_on_strict_span (hk : Monotone k) {d : ℕ} (hs : k (d + 1) < k (d + 2)) :
     ∀ I, basisPoly k (k (d + 1)) (k (d + 2)) 1 I =
       if I = d then Polynomial.C (1 / (k (d + 2) - k (d + 1))) * (Polynomial.C (k (d + 2)) - X)
@@ -680,6 +748,7 @@ private lemma basisPoly_one_on_strict_span (hk : Monotone k) {d : ℕ} (hs : k (
         ite_eq_right (by omega : d + 2 ≠ d + 1), mul_zero, ite_self, add_zero]
     · rw [ite_eq_right h2, ite_eq_right h2, mul_zero, ite_self,
         ite_eq_right (by omega : I + 1 ≠ d + 1), mul_zero, ite_self, add_zero]
+
 private lemma basisPoly_one_eval_simple_knot (hk : Monotone k) (d : ℕ)
     (hL : k (d + 1) < k (d + 2)) (hR : k (d + 2) < k (d + 3)) : ∀ I,
     (basisPoly k (k (d + 1)) (k (d + 2)) 1 I).eval (k (d + 2)) = basis k 1 I (k (d + 2)) ∧
@@ -708,6 +777,7 @@ private lemma basisPoly_one_eval_simple_knot (hk : Monotone k) (d : ℕ)
         one_div_mul_cancel (sub_ne_zero.mpr hR.ne')⟩
     · rw [ite_eq_right h1, ite_eq_right h1, ite_eq_right h1]; rcases eq_or_ne I (d + 2) with
         rfl | h2 <;> [simp; (rw [ite_eq_right h2, eval_zero]; exact ⟨rfl, rfl⟩)]
+
 private lemma basisPoly_two_eval_simple_knot (hk : Monotone k) (d : ℕ)
     (hL : k (d + 2) < k (d + 3)) (hR : k (d + 3) < k (d + 4)) (I : ℕ) :
     (basisPoly k (k (d + 2)) (k (d + 3)) 2 I).eval (k (d + 3)) = basis k 2 I (k (d + 3)) ∧
@@ -719,6 +789,7 @@ private lemma basisPoly_two_eval_simple_knot (hk : Monotone k) (d : ℕ)
   · split_ifs <;> [simp; (simp only [eval_mul, eval_C, eval_sub, eval_X, heL2]; ring)]
   · split_ifs <;> [simp; (simp only [eval_mul, eval_C, eval_sub, eval_X, heR1]; ring)]
   · split_ifs <;> [simp; (simp only [eval_mul, eval_C, eval_sub, eval_X, heR2]; ring)]
+
 private lemma basisPoly_two_deriv_eval_simple_knot (hk : Monotone k) (d : ℕ)
     (hL : k (d + 2) < k (d + 3)) (hR : k (d + 3) < k (d + 4)) : ∀ I,
     (basisPoly k (k (d + 2)) (k (d + 3)) 2 I).derivative.eval (k (d + 3)) =
@@ -752,6 +823,7 @@ private lemma basisPoly_two_deriv_eval_simple_knot (hk : Monotone k) (d : ℕ)
         · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right (by omega : I + 1 ≠ d + 1),
             ite_eq_right (by omega : I + 1 ≠ d + 2), ite_eq_right h2, ite_eq_right h3,
             ite_eq_right (by omega : I + 1 ≠ d + 2), ite_eq_right (by omega : I + 1 ≠ d + 3)]
+
 private lemma localTrialPoly_eval_of_eq (j : Fin (numBasis p m))
     (c : localTrialFinset k p m j → ℝ) (e : ℕ) {z : ℝ}
     (h : ∀ I, (basisPoly k (k (p + e)) (k (p + e + 1)) p I).eval z = basis k p I z) :
@@ -759,16 +831,19 @@ private lemma localTrialPoly_eval_of_eq (j : Fin (numBasis p m))
       ∑ t : localTrialFinset k p m j, c t * basis k p t.1.val z := by
   dsimp only [localTrialPoly]; rw [eval_finsetSum]
   exact Finset.sum_congr rfl fun t _ ↦ by rw [eval_mul, eval_C, h]
+
 private lemma poly_eq_zero_of_two_roots {P : ℝ[X]} (hdeg : P.natDegree ≤ 1)
     {z w : ℝ} (hne : w ≠ z) (hz : P.eval z = 0) (hw : P.eval w = 0) : P = 0 :=
   poly_eq_zero_of_eval_eq_zero_fin (pts := ![z, w]) hdeg
     (fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all [hne.symm])
     (fun r ↦ by fin_cases r <;> simpa)
+
 private lemma poly_eq_zero_of_three_roots {P : ℝ[X]} (hdeg : P.natDegree ≤ 2) {z₁ z₂ z₃ : ℝ}
     (h12 : z₁ < z₂) (h23 : z₂ < z₃) (hz1 : P.eval z₁ = 0) (hz2 : P.eval z₂ = 0)
     (hz3 : P.eval z₃ = 0) : P = 0 := poly_eq_zero_of_eval_eq_zero_fin (pts := ![z₁, z₂, z₃]) hdeg
   (StrictMono.injective fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> linarith)
   (fun r ↦ by fin_cases r <;> simpa)
+
 private lemma poly_eq_zero_of_double_root_and_root {P : ℝ[X]} (hdeg : P.natDegree ≤ 2) {z w : ℝ}
     (hne : w ≠ z) (hz : P.eval z = 0) (hdz : P.derivative.eval z = 0) (hw : P.eval w = 0) :
     P = 0 := by
@@ -779,6 +854,7 @@ private lemma poly_eq_zero_of_double_root_and_root {P : ℝ[X]} (hdeg : P.natDeg
     rw [Polynomial.natDegree_X_sub_C] at this; omega
   simp only [eval_mul, eval_sub, eval_X, eval_C] at hw; rw [poly_eq_zero_of_two_roots hQ_deg hne
     hQz ((mul_eq_zero.mp hw).resolve_left (sub_ne_zero.mpr hne)), mul_zero]
+
 /-- Unconditional local unisolvence of `wqNodes1D k 1 m` for linear B-splines (`p = 1`). -/
 theorem isLocallyUnisolventNodes_wqNodes1D_one (hk : IsSimpleOpenKnot k 1 m a b) :
     IsLocallyUnisolventNodes k 1 m (wqNodes1D k 1 m) := by
@@ -819,17 +895,21 @@ theorem isLocallyUnisolventNodes_wqNodes1D_one (hk : IsSimpleOpenKnot k 1 m a b)
       · exact poly_eq_zero_of_two_roots (natDegree_localTrialPoly_le j c j.val)
           hx_ioo.1.ne' (by rw [hR_eq, hg_bp]) hx_zero) he_lo he_hi
   rw [← localTrialPoly_eval hk.monotone j c e hx, hP0, eval_zero]
+
 /-- Midpoint-endpoint-boundary univariate WQ rule for linear B-splines (`p = 1`). -/
 @[expose] noncomputable def midpointEndpointWQRuleOne (hk : IsSimpleOpenKnot k 1 m a b) :
     UnivariateWQRule k 1 m a b :=
   mkUnivariateWQRule hk (fun q ↦ Set.Ioo_subset_Icc_self (wqNodes1D_mem_Ioo hk q))
     (isLocallyUnisolventNodes_wqNodes1D_one hk)
+
 theorem midpointEndpointWQRuleOne_def (hk : IsSimpleOpenKnot k 1 m a b) :
     midpointEndpointWQRuleOne hk = mkUnivariateWQRule hk
       (fun q ↦ Set.Ioo_subset_Icc_self (wqNodes1D_mem_Ioo hk q))
       (isLocallyUnisolventNodes_wqNodes1D_one hk) := rfl
+
 @[simp, grind =] theorem midpointEndpointWQRuleOne_pts (hk : IsSimpleOpenKnot k 1 m a b) :
     (midpointEndpointWQRuleOne hk).pts = wqNodes1D k 1 m := rfl
+
 /-- Unconditional local unisolvence of `wqNodes1D k 2 m` for quadratic B-splines (`p = 2`). -/
 theorem isLocallyUnisolventNodes_wqNodes1D_two (hk : IsSimpleOpenKnot k 2 m a b) :
     IsLocallyUnisolventNodes k 2 m (wqNodes1D k 2 m) := by
@@ -891,14 +971,17 @@ theorem isLocallyUnisolventNodes_wqNodes1D_two (hk : IsSimpleOpenKnot k 2 m a b)
       · exact hmid_poly
       · exact hstep_fwd (by omega) (by omega) hmid_poly) he_lo he_hi
   rw [← localTrialPoly_eval hk.monotone j c e hx, hP0, eval_zero]
+
 /-- Midpoint-endpoint-boundary univariate WQ rule for quadratic B-splines (`p = 2`). -/
 @[expose] noncomputable def midpointEndpointWQRuleTwo (hk : IsSimpleOpenKnot k 2 m a b) :
     UnivariateWQRule k 2 m a b :=
   mkUnivariateWQRule hk (fun q ↦ Set.Ioo_subset_Icc_self (wqNodes1D_mem_Ioo hk q))
     (isLocallyUnisolventNodes_wqNodes1D_two hk)
+
 theorem midpointEndpointWQRuleTwo_def (hk : IsSimpleOpenKnot k 2 m a b) :
     midpointEndpointWQRuleTwo hk = mkUnivariateWQRule hk (fun q ↦ Set.Ioo_subset_Icc_self
       (wqNodes1D_mem_Ioo hk q)) (isLocallyUnisolventNodes_wqNodes1D_two hk) := rfl
+
 @[simp, grind =] theorem midpointEndpointWQRuleTwo_pts (hk : IsSimpleOpenKnot k 2 m a b) :
     (midpointEndpointWQRuleTwo hk).pts = wqNodes1D k 2 m := rfl
 end MidpointEndpointGrid
@@ -926,26 +1009,34 @@ private lemma integral_openBox_prod_coords (hab : ∀ c : Fin d, a c ≤ b c) (f
 variable (W : ∀ c : Fin d, UnivariateWQRule (k c) p (m c) (a c) (b c))
 /-- Multi-index type `∀ c : Fin d, Fin (W c).numPts` for tensor-product WQ points. -/
 abbrev TensorWQPtIndex : Type := ∀ c : Fin d, Fin (W c).numPts
+
 /-- Tensor-product quadrature point `q ↦ ((W c).pts (q c))_{c}` in `EuclideanSpace ℝ (Fin d)`. -/
 @[expose] noncomputable def tensorWQPt (q : TensorWQPtIndex W) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun c ↦ (W c).pts (q c)
+
 theorem tensorWQPt_def (q : TensorWQPtIndex W) :
     tensorWQPt W q = WithLp.toLp 2 (fun c ↦ (W c).pts (q c)) := rfl
+
 @[simp, grind =] theorem tensorWQPt_apply (q : TensorWQPtIndex W) (c : Fin d) :
     tensorWQPt W q c = (W c).pts (q c) := rfl
+
 /-- Tensor-product quadrature weight `∏ c, (W c).weight (s c) (q c)`. -/
 @[expose] noncomputable def tensorWQWeight (s : TensorIndex (fun _ ↦ p) m)
     (q : TensorWQPtIndex W) : ℝ :=
   ∏ c : Fin d, (W c).weight (s c) (q c)
+
 @[simp, grind =] theorem tensorWQWeight_apply (s : TensorIndex (fun _ ↦ p) m)
     (q : TensorWQPtIndex W) : tensorWQWeight W s q = ∏ c : Fin d, (W c).weight (s c) (q c) := rfl
+
 /-- Multivariate WQ functional `∑ q, tensorWQWeight W s q * v (tensorWQPt W q)`. -/
 @[expose] noncomputable def tensorWQEval (s : TensorIndex (fun _ ↦ p) m)
     (v : EuclideanSpace ℝ (Fin d) → ℝ) :
     ℝ := ∑ q : TensorWQPtIndex W, tensorWQWeight W s q * v (tensorWQPt W q)
+
 @[simp, grind =] theorem tensorWQEval_apply (s : TensorIndex (fun _ ↦ p) m)
     (v : EuclideanSpace ℝ (Fin d) → ℝ) :
     tensorWQEval W s v = ∑ q : TensorWQPtIndex W, tensorWQWeight W s q * v (tensorWQPt W q) := rfl
+
 /-- Vanishing of `tensorWQWeight W s q` outside `openBox (fun c ↦ k c (s c)) (fun c ↦ k c (s c +
   p + 1))`. -/
 theorem tensorWQWeight_eq_zero_of_notMem_openBox (s : TensorIndex (fun _ ↦ p) m)
@@ -954,6 +1045,7 @@ theorem tensorWQWeight_eq_zero_of_notMem_openBox (s : TensorIndex (fun _ ↦ p) 
     tensorWQWeight W s q = 0 := by
   rw [mem_openBox] at hnot; obtain ⟨c, hc⟩ := not_forall.mp hnot; rw [tensorWQWeight_apply]
   exact Finset.prod_eq_zero (Finset.mem_univ c) ((W c).weight_eq_zero_of_notMem (s c) (q c) hc)
+
 /-- Exact multivariate integration of tensor-product B-spline mass-matrix entries by `tensorWQEval`
   via Fubini factorization. -/
 theorem tensorWQEval_tensorBasisOn_eq_integral (s t : TensorIndex (fun _ ↦ p) m)
@@ -994,6 +1086,7 @@ private theorem exists_quadratic_midpointEndpointWQ_witness :
   change (activeNodeIndices (midpointEndpointWQRuleTwo hk).pts k1 2 j.val).card ≤ 7
   rw [midpointEndpointWQRuleTwo_pts]; exact card_activeNodeIndices_wqNodes1D_le_of_le_numSpans
     hk (by rw [numSpans_def]) j
+
 /-- Negative benchmark witness: a single interior quadrature point in `(0, 1)` fails
   `IsLocallyUnisolventNodes` on a four-span quadratic B-spline space (`p = 2, m = 9`). -/
 theorem exists_not_isLocallyUnisolventNodes :

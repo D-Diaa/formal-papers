@@ -252,10 +252,13 @@ noncomputable def extUpperVert (hG : G.IsTree) (o : V) : V ⊕ G.edgeSet → V
 
 @[simp] theorem extLowerVert_inl (hG : G.IsTree) (o v : V) :
     hG.extLowerVert o (.inl v) = v := by simp [extLowerVert]
+
 @[simp] theorem extLowerVert_inr (hG : G.IsTree) (o : V) (e : G.edgeSet) :
     hG.extLowerVert o (.inr e) = hG.edgeLower o e := by simp [extLowerVert]
+
 @[simp] theorem extUpperVert_inl (hG : G.IsTree) (o v : V) :
     hG.extUpperVert o (.inl v) = v := by simp [extUpperVert]
+
 @[simp] theorem extUpperVert_inr (hG : G.IsTree) (o : V) (e : G.edgeSet) :
     hG.extUpperVert o (.inr e) = hG.edgeUpper o e := by simp [extUpperVert]
 
@@ -277,10 +280,13 @@ theorem extLe_def (hG : G.IsTree) (o : V) (a b : V ⊕ G.edgeSet) :
 
 @[simp] theorem extLe_inl_inl (hG : G.IsTree) (o x y : V) :
     hG.ExtLe o (.inl x) (.inl y) ↔ hG.IsAncestor o y x := by simp [ExtLe]
+
 @[simp] theorem extLe_inl_inr (hG : G.IsTree) (o x : V) (e : G.edgeSet) :
     hG.ExtLe o (.inl x) (.inr e) ↔ hG.IsAncestor o (hG.edgeLower o e) x := by simp [ExtLe]
+
 @[simp] theorem extLe_inr_inl (hG : G.IsTree) (o : V) (e : G.edgeSet) (x : V) :
     hG.ExtLe o (.inr e) (.inl x) ↔ hG.IsAncestor o x (hG.edgeUpper o e) := by simp [ExtLe]
+
 @[simp] theorem extLe_inr_inr (hG : G.IsTree) (o : V) (e f : G.edgeSet) :
     hG.ExtLe o (.inr e) (.inr f) ↔ hG.IsAncestor o (hG.edgeLower o f) (hG.edgeLower o e) := by
   simp [ExtLe]

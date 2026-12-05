@@ -260,12 +260,16 @@ theorem pbwCoeff_def (w : ExtendedWeylAlgebra R E φ step) (α : E) (k : ℕ) :
 
 @[simp] theorem pbwCoeff_zero (α : E) (k : ℕ) :
     pbwCoeff (0 : ExtendedWeylAlgebra R E φ step) α k = 0 := by simp [pbwCoeff_def]
+
 @[simp] theorem pbwCoeff_add (u v : ExtendedWeylAlgebra R E φ step) (α : E) (k : ℕ) :
     pbwCoeff (u + v) α k = pbwCoeff u α k + pbwCoeff v α k := by simp [pbwCoeff_def]
+
 @[simp] theorem pbwCoeff_smul (r : R) (w : ExtendedWeylAlgebra R E φ step) (α : E) (k : ℕ) :
     pbwCoeff (r • w) α k = r * pbwCoeff w α k := by simp [pbwCoeff_def]
+
 @[simp] theorem pbwCoeff_neg (w : ExtendedWeylAlgebra R E φ step) (α : E) (k : ℕ) :
     pbwCoeff (-w) α k = -pbwCoeff w α k := by simp [pbwCoeff_def]
+
 @[simp] theorem pbwCoeff_sub (u v : ExtendedWeylAlgebra R E φ step) (α : E) (k : ℕ) :
     pbwCoeff (u - v) α k = pbwCoeff u α k - pbwCoeff v α k := by simp [pbwCoeff_def]
 
@@ -608,25 +612,32 @@ theorem formalAdjoint_def (w : ExtendedWeylAlgebra R E φ step) :
 
 @[simp, grind =] theorem formalAdjoint_one : formalAdjoint R E φ step 1 = 1 := by
   simp [formalAdjoint_def]
+
 @[simp, grind =] theorem formalAdjoint_mul (a b : ExtendedWeylAlgebra R E φ step) :
     formalAdjoint R E φ step (a * b) =
       formalAdjoint R E φ step b * formalAdjoint R E φ step a := by simp [formalAdjoint_def]
+
 @[simp, grind =] theorem formalAdjoint_formalAdjoint (w : ExtendedWeylAlgebra R E φ step) :
     formalAdjoint R E φ step (formalAdjoint R E φ step w) = w :=
   (formalAdjoint R E φ step).left_inv w
+
 @[simp, grind =] theorem formalAdjoint_xPow (α : E) :
     formalAdjoint R E φ step (xPow φ step α) = xPow φ step α := by simp [formalAdjoint_def]
+
 @[simp, grind =] theorem formalAdjoint_D :
     formalAdjoint R E φ step (D φ step) = -D φ step := by simp [formalAdjoint_def]
+
 @[simp, grind =] theorem formalAdjoint_pow (w : ExtendedWeylAlgebra R E φ step) (n : ℕ) :
     formalAdjoint R E φ step (w ^ n) = formalAdjoint R E φ step w ^ n := by
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ, pow_succ', formalAdjoint_mul, ih]
+
 theorem formalAdjoint_algebraMap (r : R) :
     formalAdjoint R E φ step (algebraMap R (ExtendedWeylAlgebra R E φ step) r) =
       algebraMap R (ExtendedWeylAlgebra R E φ step) r := by
   rw [formalAdjoint_def, AlgEquiv.commutes, MulOpposite.algebraMap_apply, MulOpposite.unop_op]
+
 @[simp] theorem formalAdjoint_eulerOp :
     formalAdjoint R E φ step (eulerOp φ step) = -eulerOp φ step - φ step • 1 := by
   rw [eulerOp_def, formalAdjoint_mul, formalAdjoint_D, formalAdjoint_xPow, neg_mul, D_mul_xPow,
@@ -844,6 +855,7 @@ noncomputable def toExtendedWeyl {φ : E →+ R} {step : E} (hstep : φ step = 1
 
 @[simp, grind =] theorem toExtendedWeyl_X {φ : E →+ R} {step : E} (hstep : φ step = 1) :
     toExtendedWeyl hstep (WeylAlgebra.X R ()) = xPow φ step step := WeylAlgebra.lift_X _ ()
+
 @[simp, grind =] theorem toExtendedWeyl_D {φ : E →+ R} {step : E} (hstep : φ step = 1) :
     toExtendedWeyl hstep (WeylAlgebra.D R ()) = D φ step := WeylAlgebra.lift_D _ ()
 
@@ -1052,10 +1064,13 @@ noncomputable def zeroAlgEquiv : DeformedWeylAlgebra R 0 ≃ₐ[R] WeylAlgebra R
 
 @[simp, grind =] theorem zeroAlgEquiv_V :
     zeroAlgEquiv R (V R 0) = WeylAlgebra.X R () := by simp [zeroAlgEquiv]
+
 @[simp, grind =] theorem zeroAlgEquiv_U :
     zeroAlgEquiv R (U R 0) = WeylAlgebra.D R () := by simp [zeroAlgEquiv]
+
 @[simp, grind =] theorem zeroAlgEquiv_symm_X :
     (zeroAlgEquiv R).symm (WeylAlgebra.X R ()) = V R 0 := by simp [zeroAlgEquiv]
+
 @[simp, grind =] theorem zeroAlgEquiv_symm_D :
     (zeroAlgEquiv R).symm (WeylAlgebra.D R ()) = U R 0 := by simp [zeroAlgEquiv]
 
@@ -1070,6 +1085,7 @@ noncomputable def toWeylAlgebra : DeformedWeylAlgebra R s →ₐ[R] WeylAlgebra 
 
 @[simp, grind =] theorem toWeylAlgebra_V :
     toWeylAlgebra R s (V R s) = WeylAlgebra.X R () := by simp [toWeylAlgebra]
+
 @[simp, grind =] theorem toWeylAlgebra_U :
     toWeylAlgebra R s (U R s) = WeylAlgebra.X R () ^ s * WeylAlgebra.D R () := by
   simp [toWeylAlgebra]

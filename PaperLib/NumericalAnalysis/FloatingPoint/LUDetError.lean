@@ -518,6 +518,7 @@ private def liftPermZero {n : ℕ} (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (
 
 @[simp] private lemma liftPermZero_zero {n : ℕ} (σ : Equiv.Perm (Fin n)) : liftPermZero σ 0 = 0 :=
   rfl
+
 @[simp] private lemma liftPermZero_succ {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : Fin n) :
     liftPermZero σ i.succ = (σ i).succ := rfl
 
@@ -528,10 +529,13 @@ private def borderUnitL {n : ℕ} (c : Fin n → ℝ) (L' : Matrix (Fin n) (Fin 
 
 @[simp] private lemma borderUnitL_zero_zero {n : ℕ} (c : Fin n → ℝ)
     (L' : Matrix (Fin n) (Fin n) ℝ) : borderUnitL c L' 0 0 = 1 := rfl
+
 @[simp] private lemma borderUnitL_zero_succ {n : ℕ} (c : Fin n → ℝ)
     (L' : Matrix (Fin n) (Fin n) ℝ) (j : Fin n) : borderUnitL c L' 0 j.succ = 0 := rfl
+
 @[simp] private lemma borderUnitL_succ_zero {n : ℕ} (c : Fin n → ℝ)
     (L' : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) : borderUnitL c L' i.succ 0 = c i := rfl
+
 @[simp] private lemma borderUnitL_succ_succ {n : ℕ} (c : Fin n → ℝ)
     (L' : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) : borderUnitL c L' i.succ j.succ = L' i j := rfl
 
@@ -541,8 +545,10 @@ private def borderUpperU {n : ℕ} (r : Fin (n + 1) → ℝ) (U' : Matrix (Fin n
 
 @[simp] private lemma borderUpperU_zero {n : ℕ} (r : Fin (n + 1) → ℝ)
     (U' : Matrix (Fin n) (Fin n) ℝ) (j : Fin (n + 1)) : borderUpperU r U' 0 j = r j := rfl
+
 @[simp] private lemma borderUpperU_succ_zero {n : ℕ} (r : Fin (n + 1) → ℝ)
     (U' : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) : borderUpperU r U' i.succ 0 = 0 := rfl
+
 @[simp] private lemma borderUpperU_succ_succ {n : ℕ} (r : Fin (n + 1) → ℝ)
     (U' : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) : borderUpperU r U' i.succ j.succ = U' i j := rfl
 

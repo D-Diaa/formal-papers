@@ -66,12 +66,16 @@ lemma oddPartPoly_def {K : Type*} [Semiring K] (M : K[X]) : oddPartPoly M =
 
 @[simp, grind =] theorem evenPartPoly_zero {K : Type*} [Semiring K] :
     evenPartPoly (0 : K[X]) = 0 := by ext j; simp
+
 @[simp, grind =] theorem oddPartPoly_zero {K : Type*} [Semiring K] :
     oddPartPoly (0 : K[X]) = 0 := by ext j; simp
+
 @[simp, grind =] theorem evenPartPoly_add {K : Type*} [Semiring K] (M N : K[X]) :
     evenPartPoly (M + N) = evenPartPoly M + evenPartPoly N := by ext j; simp
+
 @[simp, grind =] theorem oddPartPoly_add {K : Type*} [Semiring K] (M N : K[X]) :
     oddPartPoly (M + N) = oddPartPoly M + oddPartPoly N := by ext j; simp
+
 @[grind =] theorem evenPartPoly_coeff_zero {K : Type*} [Semiring K] (M : K[X]) :
     (evenPartPoly M).coeff 0 = M.coeff 0 := by simp
 
@@ -182,29 +186,38 @@ lemma oddPartLaurent_def {K : Type*} [Zero K] (x : LaurentSeries K) (j : ℤ) :
 
 @[simp, grind =] theorem coeff_evenPartLaurent {K : Type*} [Zero K] (x : LaurentSeries K)
     (j : ℤ) : (evenPartLaurent x).coeff j = x.coeff (2 * j) := rfl
+
 @[simp, grind =] theorem coeff_oddPartLaurent {K : Type*} [Zero K] (x : LaurentSeries K)
     (j : ℤ) : (oddPartLaurent x).coeff j = x.coeff (2 * j - 1) := rfl
+
 @[simp, grind =] theorem evenPartLaurent_zero {K : Type*} [Zero K] :
     evenPartLaurent (0 : LaurentSeries K) = 0 := by ext j; simp
+
 @[simp, grind =] theorem oddPartLaurent_zero {K : Type*} [Zero K] :
     oddPartLaurent (0 : LaurentSeries K) = 0 := by ext j; simp
+
 @[simp, grind =] theorem evenPartLaurent_one {K : Type*} [MulZeroOneClass K] :
     evenPartLaurent (1 : LaurentSeries K) = 1 := by
   ext j; rw [coeff_evenPartLaurent, HahnSeries.coeff_one, HahnSeries.coeff_one]
   split_ifs <;> first | rfl | omega
+
 @[simp, grind =] theorem oddPartLaurent_one {K : Type*} [MulZeroOneClass K] :
     oddPartLaurent (1 : LaurentSeries K) = 0 := by
   ext j; rw [coeff_oddPartLaurent, HahnSeries.coeff_one, HahnSeries.coeff_zero,
     ite_eq_right (by omega)]
+
 @[simp, grind =] theorem evenPartLaurent_add {K : Type*} [AddMonoid K] (x y : LaurentSeries K) :
     evenPartLaurent (x + y) = evenPartLaurent x + evenPartLaurent y := by ext j; simp
+
 @[simp, grind =] theorem oddPartLaurent_add {K : Type*} [AddMonoid K] (x y : LaurentSeries K) :
     oddPartLaurent (x + y) = oddPartLaurent x + oddPartLaurent y := by ext j; simp
+
 @[simp, grind =] theorem evenPartLaurent_single_neg_one_mul {K : Type*} [NonAssocSemiring K]
     (x : LaurentSeries K) : evenPartLaurent (HahnSeries.single (-1) 1 * x) =
       HahnSeries.single (-1) 1 * oddPartLaurent x := by
   ext j; rw [coeff_evenPartLaurent, HahnSeries.coeff_single_mul, HahnSeries.coeff_single_mul,
     coeff_oddPartLaurent]; congr 2; omega
+
 @[simp, grind =] theorem oddPartLaurent_single_neg_one_mul {K : Type*} [NonAssocSemiring K]
     (x : LaurentSeries K) :
     oddPartLaurent (HahnSeries.single (-1) 1 * x) = evenPartLaurent x := by
@@ -294,6 +307,7 @@ private lemma coeff_substSq_mul_parity {K : Type*} [NonAssocSemiring K]
 
 @[simp, grind =] theorem evenPartLaurent_substSq {K : Type*} [Semiring K] (x : LaurentSeries K) :
     evenPartLaurent (substSqRingHom K x) = x := by simpa using evenPartLaurent_substSq_mul x 1
+
 @[simp, grind =] theorem oddPartLaurent_substSq {K : Type*} [Semiring K] (x : LaurentSeries K) :
     oddPartLaurent (substSqRingHom K x) = 0 := by simpa using oddPartLaurent_substSq_mul x 1
 

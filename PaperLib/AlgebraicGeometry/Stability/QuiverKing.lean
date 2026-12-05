@@ -50,11 +50,13 @@ instance instMax : Max (QuiverSubrep M) where
       map_mem {_ _} p {_} hx := by
         rcases Submodule.mem_sup.mp hx with ⟨y, hy, z, hz, rfl⟩
         rw [map_add]; exact Submodule.add_mem_sup (N₁.map_mem p hy) (N₂.map_mem p hz) }
+
 /-- Vertexwise submodule intersection of two quiver subrepresentations. -/
 instance instMin : Min (QuiverSubrep M) where
   min N₁ N₂ :=
     { toSubmodule a := N₁.toSubmodule a ⊓ N₂.toSubmodule a
       map_mem {_ _} p {_} hx := ⟨N₁.map_mem p hx.1, N₂.map_mem p hx.2⟩ }
+
 /-- Vertexwise supremum of a set of quiver subrepresentations. -/
 instance instSupSet : SupSet (QuiverSubrep M) where
   sSup S :=
@@ -63,6 +65,7 @@ instance instSupSet : SupSet (QuiverSubrep M) where
         (iSup₂_le fun N hN _ hy ↦ Submodule.mem_iSup_of_mem N
           (Submodule.mem_iSup_of_mem hN (N.map_mem p hy)) :
           ⨆ N ∈ S, N.toSubmodule a ≤ (⨆ N ∈ S, N.toSubmodule b).comap (M.map p).hom) hx }
+
 /-- Vertexwise infimum of a set of quiver subrepresentations. -/
 instance instInfSet : InfSet (QuiverSubrep M) where
   sInf S :=
@@ -70,6 +73,7 @@ instance instInfSet : InfSet (QuiverSubrep M) where
       map_mem {_ _} p {_} hx := (Submodule.mem_iInf _).mpr fun N ↦
         (Submodule.mem_iInf _).mpr fun hN ↦
           N.map_mem p (((Submodule.mem_iInf _).mp (((Submodule.mem_iInf _).mp hx) N)) hN) }
+
 /-- Complete lattice structure on `TauCeti.QuiverSubrep M` lifted from vertexwise submodules,
 definitionally extending the existing `PartialOrder` and `BoundedOrder` instances. -/
 instance instCompleteLattice : CompleteLattice (QuiverSubrep M) :=
@@ -77,30 +81,38 @@ instance instCompleteLattice : CompleteLattice (QuiverSubrep M) :=
     (fun {_ _} ↦ Iff.rfl) (fun {_ _} ↦ Iff.rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ ↦ funext fun _ ↦ by simp only [iSup_apply]; rfl)
     (fun _ ↦ funext fun _ ↦ by simp only [iInf_apply]; rfl) rfl rfl
+
 /-- Vertexwise submodule of a join of quiver subrepresentations. -/
 @[simp, grind =] theorem toSubmodule_sup (N₁ N₂ : QuiverSubrep M) (a : Q) :
     (N₁ ⊔ N₂).toSubmodule a = N₁.toSubmodule a ⊔ N₂.toSubmodule a := rfl
+
 /-- Vertexwise submodule of a meet of quiver subrepresentations. -/
 @[simp, grind =] theorem toSubmodule_inf (N₁ N₂ : QuiverSubrep M) (a : Q) :
     (N₁ ⊓ N₂).toSubmodule a = N₁.toSubmodule a ⊓ N₂.toSubmodule a := rfl
+
 /-- Vertexwise submodule of a set supremum of quiver subrepresentations. -/
 @[simp, grind =] theorem toSubmodule_sSup (S : Set (QuiverSubrep M)) (a : Q) :
     (sSup S).toSubmodule a = ⨆ N ∈ S, N.toSubmodule a := rfl
+
 /-- Vertexwise submodule of a set infimum of quiver subrepresentations. -/
 @[simp, grind =] theorem toSubmodule_sInf (S : Set (QuiverSubrep M)) (a : Q) :
     (sInf S).toSubmodule a = ⨅ N ∈ S, N.toSubmodule a := rfl
+
 /-- Vertexwise submodule of an indexed supremum of quiver subrepresentations. -/
 @[simp, grind =] theorem toSubmodule_iSup {ι : Sort*} (f : ι → QuiverSubrep M) (a : Q) :
     (⨆ i, f i).toSubmodule a = ⨆ i, (f i).toSubmodule a := by
   rw [iSup, toSubmodule_sSup, iSup_range]
+
 /-- Vertexwise submodule of an indexed infimum of quiver subrepresentations. -/
 @[simp, grind =] theorem toSubmodule_iInf {ι : Sort*} (f : ι → QuiverSubrep M) (a : Q) :
     (⨅ i, f i).toSubmodule a = ⨅ i, (f i).toSubmodule a := by
   rw [iInf, toSubmodule_sInf, iInf_range]
+
 /-- Modular lattice structure on `TauCeti.QuiverSubrep M` transferred vertexwise from subspaces. -/
 instance instIsModularLattice : IsModularLattice (QuiverSubrep M) where
   sup_inf_le_assoc_of_le {_} y {_} hxz :=
     le_def.mpr fun a ↦ sup_inf_le_assoc_of_le (y.toSubmodule a) (le_def.mp hxz a)
+
 /-- Order-preserving pushforward of subrepresentations along a morphism `f : M ⟶ M'`. -/
 def map (f : M ⟶ M') : QuiverSubrep M →o QuiverSubrep M' where
   toFun N :=
@@ -111,9 +123,11 @@ def map (f : M ⟶ M') : QuiverSubrep M →o QuiverSubrep M' where
           congrArg (fun g : M.obj a ⟶ M'.obj b ↦ g.hom y) (f.naturality p)
         exact hnat ▸ Submodule.mem_map_of_mem (N.map_mem p hy) }
   monotone' _ _ h := le_def.mpr fun a ↦ Submodule.map_mono (le_def.mp h a)
+
 /-- Vertexwise submodule of the pushforward `QuiverSubrep.map f N`. -/
 @[simp, grind =] theorem toSubmodule_map (f : M ⟶ M') (N : QuiverSubrep M) (a : Q) :
     (map f N).toSubmodule a = (N.toSubmodule a).map (f.app a).hom := rfl
+
 /-- Composing `QuiverSubrep.map` along `f ≫ g = 𝟙 M` recovers the original subrepresentation. -/
 theorem map_map_eq_self {f : M ⟶ M'} {g : M' ⟶ M} (hfg : f ≫ g = 𝟙 M)
     (N : QuiverSubrep M) : map g (map f N) = N :=
@@ -124,6 +138,7 @@ theorem map_map_eq_self {f : M ⟶ M'} {g : M' ⟶ M} (hfg : f ≫ g = 𝟙 M)
       congrArg (fun u : M.obj a ⟶ M.obj a ↦ u.hom x) ha⟩⟩
     rintro ⟨_, ⟨z, hz, rfl⟩, hzx⟩
     exact ((congrArg (fun u : M.obj a ⟶ M.obj a ↦ u.hom z) ha).symm.trans hzx) ▸ hz
+
 /-- Order isomorphism `QuiverSubrep M ≃o QuiverSubrep M'` induced by `e : M ≅ M'`. -/
 def mapIso (e : M ≅ M') : QuiverSubrep M ≃o QuiverSubrep M' where
   toFun := map e.hom
@@ -134,16 +149,20 @@ def mapIso (e : M ≅ M') : QuiverSubrep M ≃o QuiverSubrep M' where
       rcases Submodule.mem_map.mp (le_def.mp h a (Submodule.mem_map_of_mem hx)) with ⟨y, hy, hyx⟩
       exact (e.app a).toLinearEquiv.injective hyx ▸ hy,
     fun h ↦ (map e.hom).monotone h⟩
+
 /-- Vertexwise submodule of `QuiverSubrep.mapIso e N`. -/
 @[simp, grind =] theorem toSubmodule_mapIso (e : M ≅ M') (N : QuiverSubrep M) (a : Q) :
     (mapIso e N).toSubmodule a = (N.toSubmodule a).map (e.hom.app a).hom := rfl
+
 /-- `QuiverSubrep.mapIso` sends the identity isomorphism to the identity order isomorphism. -/
 @[simp] theorem mapIso_refl : mapIso (Iso.refl M) = OrderIso.refl (QuiverSubrep M) :=
   OrderIso.ext <| funext fun _ ↦ ext fun _ ↦ Submodule.ext fun x ↦
     ⟨fun ⟨_, hy, hyx⟩ ↦ hyx ▸ hy, fun hx ↦ ⟨x, hx, rfl⟩⟩
+
 /-- `QuiverSubrep.mapIso` commutes with taking inverses. -/
 @[simp] theorem mapIso_symm (e : M ≅ M') : (mapIso e).symm = mapIso e.symm :=
   OrderIso.ext <| funext fun _ ↦ ext fun _ ↦ rfl
+
 /-- `QuiverSubrep.mapIso` sends composition of isomorphisms to `OrderIso.trans`. -/
 @[simp] theorem mapIso_trans (e₁ : M ≅ M') (e₂ : M' ≅ M'') :
     mapIso (e₁ ≪≫ e₂) = (mapIso e₁).trans (mapIso e₂) :=
@@ -151,6 +170,7 @@ def mapIso (e : M ≅ M') : QuiverSubrep M ≃o QuiverSubrep M' where
     simp only [toSubmodule_mapIso, OrderIso.trans_apply, Submodule.mem_map]
     exact ⟨fun ⟨y, hy, hxy⟩ ↦ ⟨(e₁.hom.app a).hom y, ⟨y, hy, rfl⟩, hxy⟩,
       fun ⟨_, ⟨y, hy, rfl⟩, hxy⟩ ↦ ⟨y, hy, hxy⟩⟩
+
 private theorem finrank_mapIso_toSubmodule (e : M ≅ M') (N : QuiverSubrep M) (a : Q) :
     Module.finrank k ((mapIso e N).toSubmodule a) = Module.finrank k (N.toSubmodule a) := by
   have heq : (mapIso e N).toSubmodule a =
@@ -162,18 +182,23 @@ section TotalDim
 variable {k Q : Type*} [Field k] [Quiver Q] [Fintype Q] {M M' : QuiverRep k Q}
 /-- Total vector-space dimension `∑ a : Q, finrank k (N.toSubmodule a)` of a subrepresentation. -/
 noncomputable def totalDim (N : QuiverSubrep M) : ℕ := ∑ a : Q, Module.finrank k (N.toSubmodule a)
+
 /-- Definitional unfolding of `TauCeti.QuiverSubrep.totalDim`. -/
 theorem totalDim_def (N : QuiverSubrep M) :
     N.totalDim = ∑ a : Q, Module.finrank k (N.toSubmodule a) := rfl
+
 /-- The bottom quiver subrepresentation has total dimension `0`. -/
 @[simp, grind =] theorem totalDim_bot : (⊥ : QuiverSubrep M).totalDim = 0 := by simp [totalDim_def]
+
 /-- The total dimension of `⊤` is the sum of the dimension vector entries of `M`. -/
 @[simp, grind =] theorem totalDim_top : (⊤ : QuiverSubrep M).totalDim = ∑ a : Q, dimVector M a :=
   Finset.sum_congr rfl fun a _ ↦ (finrank_top k (M.obj a)).trans (dimVector_apply M a).symm
+
 /-- `QuiverSubrep.mapIso` preserves `totalDim`. -/
 @[simp, grind =] theorem totalDim_mapIso (e : M ≅ M') (N : QuiverSubrep M) :
     (mapIso e N).totalDim = N.totalDim :=
   Finset.sum_congr rfl fun a _ ↦ finrank_mapIso_toSubmodule e N a
+
 /-- Grassmann modular identity for `TauCeti.QuiverSubrep.totalDim`. -/
 theorem totalDim_sup_add_totalDim_inf [∀ a : Q, FiniteDimensional k (M.obj a)]
     (N₁ N₂ : QuiverSubrep M) :
@@ -181,6 +206,7 @@ theorem totalDim_sup_add_totalDim_inf [∀ a : Q, FiniteDimensional k (M.obj a)]
   simp only [totalDim_def, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun a _ ↦
     Submodule.finrank_sup_add_finrank_inf_eq (N₁.toSubmodule a) (N₂.toSubmodule a)
+
 /-- `TauCeti.QuiverSubrep.totalDim` is a modular rank on `QuiverSubrep M` when `Q` is finite and
 `M` is pointwise finite-dimensional. -/
 instance instIsModularRankTotalDim [∀ a : Q, FiniteDimensional k (M.obj a)] :
@@ -205,30 +231,37 @@ variable [Semiring G]
 /-- King pairing `θ(N) = ∑ a : Q, θ a * finrank k (N.toSubmodule a)` of `θ` against `N`. -/
 noncomputable def kingPairing (θ : Q → G) (N : QuiverSubrep M) : G :=
   ∑ a : Q, θ a * (Module.finrank k (N.toSubmodule a) : G)
+
 /-- Definitional unfolding of `TauCeti.kingPairing`. -/
 theorem kingPairing_def (θ : Q → G) (N : QuiverSubrep M) :
     kingPairing θ N = ∑ a : Q, θ a * (Module.finrank k (N.toSubmodule a) : G) := rfl
+
 /-- The King pairing vanishes on the bottom subrepresentation `⊥`. -/
 @[simp, grind =] theorem kingPairing_bot (θ : Q → G) : kingPairing θ (⊥ : QuiverSubrep M) = 0 := by
   simp [kingPairing_def]
+
 /-- The zero weight pairs to `0` against every subrepresentation. -/
 @[simp, grind =] theorem kingPairing_zero (N : QuiverSubrep M) :
     kingPairing (0 : Q → G) N = 0 := by simp [kingPairing_def]
+
 /-- The King pairing on `⊤` pairs `θ` against the dimension vector of `M`. -/
 theorem kingPairing_top (θ : Q → G) :
     kingPairing θ (⊤ : QuiverSubrep M) = ∑ a : Q, θ a * (dimVector M a : G) :=
   Finset.sum_congr rfl fun a _ ↦
     congrArg (fun d : ℕ ↦ θ a * (d : G))
       ((finrank_top k (M.obj a)).trans (dimVector_apply M a).symm)
+
 /-- Additivity of `TauCeti.kingPairing` in the weight parameter `θ`. -/
 theorem kingPairing_add (θ₁ θ₂ : Q → G) (N : QuiverSubrep M) :
     kingPairing (θ₁ + θ₂) N = kingPairing θ₁ N + kingPairing θ₂ N := by
   simp only [kingPairing_def, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
 /-- `QuiverSubrep.mapIso` preserves `TauCeti.kingPairing`. -/
 @[simp, grind =] theorem kingPairing_mapIso (e : M ≅ M') (θ : Q → G) (N : QuiverSubrep M) :
     kingPairing θ (QuiverSubrep.mapIso e N) = kingPairing θ N :=
   Finset.sum_congr rfl fun a _ ↦
     congrArg (fun d : ℕ ↦ θ a * (d : G)) (QuiverSubrep.finrank_mapIso_toSubmodule e N a)
+
 /-- Grassmann modular valuation identity for `TauCeti.kingPairing`. -/
 theorem kingPairing_sup_add_kingPairing_inf [∀ a : Q, FiniteDimensional k (M.obj a)]
     (θ : Q → G) (N₁ N₂ : QuiverSubrep M) :
@@ -238,6 +271,7 @@ theorem kingPairing_sup_add_kingPairing_inf [∀ a : Q, FiniteDimensional k (M.o
   dsimp only [QuiverSubrep.toSubmodule_sup, QuiverSubrep.toSubmodule_inf]
   simpa only [Nat.cast_add, mul_add] using congrArg (fun d : ℕ ↦ θ a * (d : G))
     (Submodule.finrank_sup_add_finrank_inf_eq (N₁.toSubmodule a) (N₂.toSubmodule a))
+
 /-- `TauCeti.kingPairing θ` is a modular degree (`Order.IsModularDegree`) on `QuiverSubrep M`. -/
 instance instIsModularDegreeKingPairing [∀ a : Q, FiniteDimensional k (M.obj a)] (θ : Q → G) :
     Order.IsModularDegree (kingPairing θ (M := M)) where
@@ -249,6 +283,7 @@ variable [Ring G]
 /-- Negating the weight parameter negates `TauCeti.kingPairing`. -/
 @[simp, grind =] theorem kingPairing_neg (θ : Q → G) (N : QuiverSubrep M) :
     kingPairing (-θ) N = -kingPairing θ N := by simp [kingPairing_def, Finset.sum_neg_distrib]
+
 /-- Linearity of `TauCeti.kingPairing` under subtraction of weight parameters. -/
 theorem kingPairing_sub (θ₁ θ₂ : Q → G) (N : QuiverSubrep M) :
     kingPairing (θ₁ - θ₂) N = kingPairing θ₁ N - kingPairing θ₂ N := by
@@ -261,24 +296,30 @@ every subrepresentation `N : QuiverSubrep M`. -/
 def IsKingSemistable (θ : Q → G) (M : QuiverRep k Q) : Prop :=
   0 < (⊤ : QuiverSubrep M).totalDim ∧
     kingPairing θ (⊤ : QuiverSubrep M) = 0 ∧ ∀ N : QuiverSubrep M, kingPairing θ N ≤ 0
+
 /-- Definitional unfolding of `TauCeti.IsKingSemistable`. -/
 theorem isKingSemistable_def (θ : Q → G) (M : QuiverRep k Q) :
     IsKingSemistable θ M = (0 < (⊤ : QuiverSubrep M).totalDim ∧
       kingPairing θ (⊤ : QuiverSubrep M) = 0 ∧ ∀ N : QuiverSubrep M, kingPairing θ N ≤ 0) := rfl
+
 /-- Characterization of `TauCeti.IsKingSemistable` via positivity, vanishing, and bounds. -/
 @[grind =] theorem isKingSemistable_iff {θ : Q → G} :
     IsKingSemistable θ M ↔ 0 < (⊤ : QuiverSubrep M).totalDim ∧
       kingPairing θ (⊤ : QuiverSubrep M) = 0 ∧ ∀ N : QuiverSubrep M, kingPairing θ N ≤ 0 := Iff.rfl
+
 /-- King `θ`-stability: `θ`-semistability with `kingPairing θ N < 0` on `⊥ < N < ⊤`. -/
 def IsKingStable (θ : Q → G) (M : QuiverRep k Q) : Prop :=
   IsKingSemistable θ M ∧ ∀ N : QuiverSubrep M, ⊥ < N → N < ⊤ → kingPairing θ N < 0
+
 /-- Definitional unfolding of `TauCeti.IsKingStable`. -/
 theorem isKingStable_def (θ : Q → G) (M : QuiverRep k Q) :
     IsKingStable θ M =
       (IsKingSemistable θ M ∧ ∀ N : QuiverSubrep M, ⊥ < N → N < ⊤ → kingPairing θ N < 0) := rfl
+
 /-- Every King `θ`-stable representation is King `θ`-semistable. -/
 theorem IsKingStable.isKingSemistable {θ : Q → G} (h : IsKingStable θ M) :
     IsKingSemistable θ M := h.1
+
 /-- Isomorphism invariance of `TauCeti.IsKingSemistable` along `e : M ≅ M'`. -/
 theorem isKingSemistable_congr (e : M ≅ M') (θ : Q → G) :
     IsKingSemistable θ M ↔ IsKingSemistable θ M' := by
@@ -291,6 +332,7 @@ theorem isKingSemistable_congr (e : M ≅ M') (θ : Q → G) :
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ⟨fun h N' ↦ ?_, fun h N ↦ ?_⟩
   · simpa only [kingPairing_mapIso] using h (QuiverSubrep.mapIso e.symm N')
   · simpa only [kingPairing_mapIso] using h (QuiverSubrep.mapIso e N)
+
 /-- Isomorphism invariance of `TauCeti.IsKingStable` along `e : M ≅ M'`. -/
 theorem isKingStable_congr (e : M ≅ M') (θ : Q → G) :
     IsKingStable θ M ↔ IsKingStable θ M' := by
@@ -321,10 +363,12 @@ variable {k Q G : Type*} [Field k] [Quiver Q] [Fintype Q] {M : QuiverRep k Q}
 /-- Normalized King weight `θ_{M, η}(a) = totalDim(⊤) * η(a) - kingPairing η ⊤`. -/
 noncomputable def normalizedKingWeight [CommRing G] (M : QuiverRep k Q) (η : Q → G) (a : Q) : G :=
   ((⊤ : QuiverSubrep M).totalDim : G) * η a - kingPairing η (⊤ : QuiverSubrep M)
+
 /-- Pointwise formula for `TauCeti.normalizedKingWeight`. -/
 @[simp, grind =] theorem normalizedKingWeight_apply [CommRing G] (M : QuiverRep k Q)
     (η : Q → G) (a : Q) : normalizedKingWeight M η a =
       ((⊤ : QuiverSubrep M).totalDim : G) * η a - kingPairing η (⊤ : QuiverSubrep M) := rfl
+
 /-- Evaluating `kingPairing` at `normalizedKingWeight M η` reproduces `Order.slopeDet`. -/
 @[simp, grind =] theorem kingPairing_normalizedKingWeight [CommRing G] (M : QuiverRep k Q)
     (η : Q → G) (N : QuiverSubrep M) :
@@ -333,10 +377,12 @@ noncomputable def normalizedKingWeight [CommRing G] (M : QuiverRep k Q) (η : Q 
   simp only [kingPairing_def, normalizedKingWeight_apply, Order.slopeDet_def,
     QuiverSubrep.totalDim_def, Nat.cast_sum, sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum]
   congr 1; rw [mul_comm, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- The normalized weight `normalizedKingWeight M η` always pairs to `0` against `⊤`. -/
 @[grind =] theorem kingPairing_normalizedKingWeight_top [CommRing G] (M : QuiverRep k Q)
     (η : Q → G) : kingPairing (normalizedKingWeight M η) (⊤ : QuiverSubrep M) = 0 := by
   rw [kingPairing_normalizedKingWeight, Order.slopeDet_self]
+
 /-- Lattice slope-semistability of `(QuiverSubrep M, totalDim, kingPairing η)` is equivalent to
 King `(normalizedKingWeight M η)`-semistability of `M`. -/
 theorem isLatticeSemistable_iff_isKingSemistable_normalizedKingWeight
@@ -347,6 +393,7 @@ theorem isLatticeSemistable_iff_isKingSemistable_normalizedKingWeight
     Order.IsModularRank.rk_pos_iff (rk := QuiverSubrep.totalDim (M := M)),
     kingPairing_normalizedKingWeight_top]
   simp only [true_and, kingPairing_normalizedKingWeight]
+
 /-- Lattice slope-stability of `(QuiverSubrep M, totalDim, kingPairing η)` is equivalent to
 King `(normalizedKingWeight M η)`-stability of `M`. -/
 theorem isLatticeStable_iff_isKingStable_normalizedKingWeight
@@ -357,6 +404,7 @@ theorem isLatticeStable_iff_isKingStable_normalizedKingWeight
     Order.IsModularRank.rk_pos_iff (rk := QuiverSubrep.totalDim (M := M)),
     kingPairing_normalizedKingWeight_top]
   simp only [true_and, kingPairing_normalizedKingWeight]
+
 /-- When `kingPairing θ ⊤ = 0` in a linearly ordered commutative ring, King `θ`-semistability of `M`
 coincides with `Order.IsLatticeSemistable QuiverSubrep.totalDim (kingPairing θ)`. -/
 theorem isKingSemistable_iff_isLatticeSemistable [∀ a : Q, FiniteDimensional k (M.obj a)]
@@ -371,6 +419,7 @@ theorem isKingSemistable_iff_isLatticeSemistable [∀ a : Q, FiniteDimensional k
     Nat.cast_pos.mpr (Order.IsModularRank.rk_pos_iff.mpr hbt)
   rw [Order.slopeDet_def, hθ, zero_mul, sub_zero, mul_nonpos_iff]
   exact ⟨fun h ↦ Or.inr ⟨h, hd.le⟩, fun h ↦ h.elim (fun h1 ↦ absurd h1.2 hd.not_ge) And.left⟩
+
 /-- When `kingPairing θ ⊤ = 0` in a linearly ordered commutative ring, King `θ`-stability of `M`
 coincides with `Order.IsLatticeStable QuiverSubrep.totalDim (kingPairing θ)`. -/
 theorem isKingStable_iff_isLatticeStable [∀ a : Q, FiniteDimensional k (M.obj a)]
@@ -385,11 +434,13 @@ theorem isKingStable_iff_isLatticeStable [∀ a : Q, FiniteDimensional k (M.obj 
     Nat.cast_pos.mpr (Order.IsModularRank.rk_pos_iff.mpr hbt)
   rw [Order.slopeDet_def, hθ, zero_mul, sub_zero, mul_neg_iff]
   exact ⟨fun h ↦ Or.inr ⟨h, hd⟩, fun h ↦ h.elim (fun h1 ↦ absurd h1.2 hd.not_gt) And.left⟩
+
 /-- Every King `θ`-semistable representation induces a slope-semistable subrep lattice. -/
 theorem IsKingSemistable.isLatticeSemistable [∀ a : Q, FiniteDimensional k (M.obj a)]
     [CommRing G] [LinearOrder G] [IsStrictOrderedRing G] {θ : Q → G} (hss : IsKingSemistable θ M) :
     Order.IsLatticeSemistable QuiverSubrep.totalDim (kingPairing θ (M := M)) :=
   (isKingSemistable_iff_isLatticeSemistable hss.2.1).mp hss
+
 /-- On a King `θ`-semistable representation, `Order.sameSlopeSet` is `{N | kingPairing θ N = 0}`. -/
 theorem IsKingSemistable.mem_sameSlopeSet_iff [CommRing G] [LinearOrder G] [IsStrictOrderedRing G]
     {θ : Q → G} (hss : IsKingSemistable θ M) {N : QuiverSubrep M} :
@@ -418,12 +469,15 @@ section General
 variable {k Q : Type*} [Field k] [Quiver Q] {M : QuiverRep k Q}
 /-- A cocharacter filtration is *non-constant* if it attains some strictly intermediate step. -/
 def IsNonconstant (F : QuiverCocharacterFiltration M) : Prop := ∃ t : ℤ, ⊥ < F.step t ∧ F.step t < ⊤
+
 /-- Definitional unfolding of `QuiverCocharacterFiltration.IsNonconstant`. -/
 theorem isNonconstant_def (F : QuiverCocharacterFiltration M) :
     F.IsNonconstant = ∃ t : ℤ, ⊥ < F.step t ∧ F.step t < ⊤ := rfl
+
 /-- A cocharacter filtration is non-constant iff some step is strictly between `⊥` and `⊤`. -/
 @[grind =] theorem isNonconstant_iff {F : QuiverCocharacterFiltration M} :
     F.IsNonconstant ↔ ∃ t : ℤ, ⊥ < F.step t ∧ F.step t < ⊤ := Iff.rfl
+
 /-- Two-step cocharacter filtration equal to `⊤` for `t ≤ 0`, `N` at `1`, and `⊥` for `2 ≤ t`. -/
 def twoStep (N : QuiverSubrep M) : QuiverCocharacterFiltration M where
   step t := if t ≤ 0 then ⊤ else if t = 1 then N else ⊥
@@ -431,18 +485,23 @@ def twoStep (N : QuiverSubrep M) : QuiverCocharacterFiltration M where
     dsimp only; split_ifs <;> first | exact le_top | exact bot_le | exact le_rfl | omega
   exists_eq_top := ⟨0, fun _ ht ↦ ite_eq_left ht⟩
   exists_eq_bot := ⟨1, fun t ht ↦ by simp [show ¬ t ≤ 0 by omega, show t ≠ 1 by omega]⟩
+
 /-- Every non-positive step of `twoStep N` equals `⊤`. -/
 theorem twoStep_step_of_nonpos (N : QuiverSubrep M) {t : ℤ} (ht : t ≤ 0) :
     (twoStep N).step t = ⊤ := ite_eq_left ht
+
 /-- Step `0` of `twoStep N` equals `⊤`. -/
 @[simp, grind =] theorem twoStep_step_zero (N : QuiverSubrep M) : (twoStep N).step 0 = ⊤ := rfl
+
 /-- Step `1` of `twoStep N` equals `N`. -/
 @[simp, grind =] theorem twoStep_step_one (N : QuiverSubrep M) : (twoStep N).step 1 = N := rfl
+
 /-- Every step `t ≥ 2` of `twoStep N` equals `⊥`. -/
 theorem twoStep_step_of_two_le (N : QuiverSubrep M) {t : ℤ} (ht : 2 ≤ t) :
     (twoStep N).step t = ⊥ := by
   change (if t ≤ 0 then ⊤ else if t = 1 then N else ⊥) = ⊥
   simp [show ¬ t ≤ 0 by omega, show t ≠ 1 by omega]
+
 /-- `twoStep N` is non-constant iff `N` is strictly between `⊥` and `⊤`. -/
 @[grind =] theorem isNonconstant_twoStep_iff {N : QuiverSubrep M} :
     (twoStep N).IsNonconstant ↔ ⊥ < N ∧ N < ⊤ := by
@@ -460,16 +519,19 @@ noncomputable def cocharacterWeight (θ : Q → G) (F : QuiverCocharacterFiltrat
   - ∑ᶠ t : ℤ, (t : G) * ∑ a : Q,
     θ a * ((Module.finrank k ((F.step t).toSubmodule a) : G) -
       (Module.finrank k ((F.step (t + 1)).toSubmodule a) : G))
+
 /-- Definitional unfolding of `QuiverCocharacterFiltration.cocharacterWeight`. -/
 theorem cocharacterWeight_def (θ : Q → G) (F : QuiverCocharacterFiltration M) :
     F.cocharacterWeight θ = - ∑ᶠ t : ℤ, (t : G) * ∑ a : Q,
       θ a * ((Module.finrank k ((F.step t).toSubmodule a) : G) -
         (Module.finrank k ((F.step (t + 1)).toSubmodule a) : G)) := rfl
+
 private theorem summand_eq_kingPairing_sub (θ : Q → G) (F : QuiverCocharacterFiltration M)
     (t : ℤ) : (∑ a : Q, θ a * ((Module.finrank k ((F.step t).toSubmodule a) : G) -
         (Module.finrank k ((F.step (t + 1)).toSubmodule a) : G))) =
       kingPairing θ (F.step t) - kingPairing θ (F.step (t + 1)) := by
   simp only [kingPairing_def, mul_sub, Finset.sum_sub_distrib]
+
 /-- Explicit finite-interval sum formula for `cocharacterWeight` whenever `F.step t = ⊤` for
 `t ≤ t_min` and `F.step t = ⊥` for `t > t_max`. -/
 theorem cocharacterWeight_eq_sum_Icc (θ : Q → G) (F : QuiverCocharacterFiltration M)
@@ -485,11 +547,13 @@ theorem cocharacterWeight_eq_sum_Icc (θ : Q → G) (F : QuiverCocharacterFiltra
     · exact (htop t hlt.le).trans (htop (t + 1) (by omega)).symm
     · exact (hbot t (by omega)).trans (hbot (t + 1) (by omega)).symm
   refine ht ?_; rw [summand_eq_kingPairing_sub, heq, sub_self, mul_zero]
+
 /-- Reformulation of `cocharacterWeight` directly via differences of `kingPairing θ`. -/
 theorem cocharacterWeight_eq_finsum_kingPairing (θ : Q → G) (F : QuiverCocharacterFiltration M) :
     F.cocharacterWeight θ =
       - ∑ᶠ t : ℤ, (t : G) * (kingPairing θ (F.step t) - kingPairing θ (F.step (t + 1))) := by
   rw [cocharacterWeight_def]; congr 1; exact finsum_congr fun t ↦ by rw [summand_eq_kingPairing_sub]
+
 private theorem sum_Icc_mul_sub (g : ℤ → G) {a b : ℤ} (hab : a ≤ b) :
     (∑ t ∈ Finset.Icc a b, (t : G) * (g t - g (t + 1))) =
       (a : G) * g a + (∑ t ∈ Finset.Icc (a + 1) b, g t) - (b : G) * g (b + 1) := by
@@ -506,6 +570,7 @@ private theorem sum_Icc_mul_sub (g : ℤ → G) {a b : ℤ} (hab : a ≤ b) :
       ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
     rw [h1, Finset.sum_insert (by simp), ih (by omega), h2, Finset.sum_insert (by simp),
       show a + ↑(n + 1) + 1 = a + ↑n + 1 + 1 by omega]; push_cast; ring
+
 /-- Summation-by-parts identity `μ_θ(F) = - ∑_{t = t_min + 1}^{t_max} θ(F_t)` when `kingPairing θ ⊤`
 vanishes and `t_min ≤ t_max`. -/
 theorem cocharacterWeight_eq_neg_sum_Icc (θ : Q → G) (F : QuiverCocharacterFiltration M)
@@ -515,6 +580,7 @@ theorem cocharacterWeight_eq_neg_sum_Icc (θ : Q → G) (F : QuiverCocharacterFi
   rw [cocharacterWeight_eq_sum_Icc θ F htop hbot]; congr 1; simp_rw [summand_eq_kingPairing_sub]
   rw [sum_Icc_mul_sub (fun t ↦ kingPairing θ (F.step t)) hle, htop t_min le_rfl, hθ, mul_zero,
     zero_add, hbot (t_max + 1) (by omega), kingPairing_bot, mul_zero, sub_zero]
+
 /-- The cocharacter weight of `twoStep N` equals `-kingPairing θ N`. -/
 @[simp, grind =] theorem cocharacterWeight_twoStep (θ : Q → G) (N : QuiverSubrep M) :
     (twoStep N).cocharacterWeight θ = -kingPairing θ N := by
@@ -540,6 +606,7 @@ theorem isKingSemistable_iff_cocharacterWeight_nonneg
     exact Finset.sum_nonneg fun t _ ↦ neg_nonneg.mpr (hss.2.2 (F.step t))
   · simpa only [QuiverCocharacterFiltration.cocharacterWeight_twoStep, neg_nonneg] using
       hF (QuiverCocharacterFiltration.twoStep N)
+
 /-- **King's Cocharacter Criterion (Stable Case)**: assuming `0 < totalDim ⊤` and
 `kingPairing θ ⊤ = 0`, `M` is King `θ`-stable iff `0 < F.cocharacterWeight θ` for every
 non-constant cocharacter filtration `F`. -/
@@ -579,6 +646,7 @@ theorem kingPairing_le_sum_abs_mul_dimVector {M : QuiverRep k Q}
     (Submodule.finrank_le (N.toSubmodule a)).trans_eq (dimVector_apply M a).symm
   exact (mul_le_mul_of_nonneg_right (le_abs_self (η a)) (Nat.cast_nonneg _)).trans
     (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hle) (abs_nonneg (η a)))
+
 /-- **Harder–Narasimhan Existence and Uniqueness for Quiver Representations**: for any `η : Q → ℤ`,
 every pointwise finite-dimensional `M` admits a unique Harder–Narasimhan filtration. -/
 theorem existsUnique_quiverHarderNarasimhanFiltration (M : QuiverRep k Q)
@@ -588,16 +656,19 @@ theorem existsUnique_quiverHarderNarasimhanFiltration (M : QuiverRep k Q)
   Order.existsUnique_isHarderNarasimhanFiltration_int_of_bddAbove fun _ _ _ ↦
     ⟨∑ a : Q, |η a| * (dimVector M a : ℤ),
       fun _ ⟨N, _, hd⟩ ↦ hd ▸ kingPairing_le_sum_abs_mul_dimVector η N⟩
+
 /-- Canonical Harder–Narasimhan filtration of `M` for an integer weight `η : Q → ℤ`. -/
 noncomputable def quiverHarderNarasimhanFiltration (M : QuiverRep k Q)
     [∀ a : Q, FiniteDimensional k (M.obj a)] (η : Q → ℤ) : LTSeries (QuiverSubrep M) :=
   (existsUnique_quiverHarderNarasimhanFiltration M η).choose
+
 /-- Defining specification of `TauCeti.quiverHarderNarasimhanFiltration`. -/
 theorem quiverHarderNarasimhanFiltration_spec (M : QuiverRep k Q)
     [∀ a : Q, FiniteDimensional k (M.obj a)] (η : Q → ℤ) :
     Order.IsHarderNarasimhanFiltration QuiverSubrep.totalDim (kingPairing η)
       (quiverHarderNarasimhanFiltration M η) :=
   (existsUnique_quiverHarderNarasimhanFiltration M η).choose_spec.1
+
 /-- Uniqueness characterization of `TauCeti.quiverHarderNarasimhanFiltration`. -/
 theorem eq_quiverHarderNarasimhanFiltration {M : QuiverRep k Q}
     [∀ a : Q, FiniteDimensional k (M.obj a)] {η : Q → ℤ} {f : LTSeries (QuiverSubrep M)}
@@ -612,6 +683,7 @@ King `θ`-semistable. -/
 instance instFactIsLatticeSemistableOfIsKingSemistable [Fact (IsKingSemistable θ M)] :
     Fact (Order.IsLatticeSemistable QuiverSubrep.totalDim (kingPairing θ (M := M))) :=
   ⟨(Fact.out : IsKingSemistable θ M).isLatticeSemistable⟩
+
 /-- **Jordan–Hölder Composition Series Existence**: under `[Fact (IsKingSemistable θ M)]`, `M`
 admits a composition series in `Order.sameSlopeSublattice` with `θ(N_j) = 0` and slope-stable
 successive intervals. -/
@@ -626,6 +698,7 @@ theorem IsKingSemistable.exists_jordanHolder_compositionSeries [Fact (IsKingSemi
   obtain ⟨s, hbot, htop, hst⟩ := Order.exists_compositionSeries_sameSlopeSublattice
     (rk := QuiverSubrep.totalDim (M := M)) (deg := kingPairing θ)
   exact ⟨s, hbot, htop, fun j ↦ hss.mem_sameSlopeSet_iff.mp (s j).2, hst⟩
+
 /-- Ambient `LTSeries (QuiverSubrep M)` form of Jordan–Hölder filtration existence for any King
 `θ`-semistable representation `M`. -/
 theorem IsKingSemistable.exists_jordanHolder_ltSeries (hss : IsKingSemistable θ M) :
@@ -639,6 +712,7 @@ theorem IsKingSemistable.exists_jordanHolder_ltSeries (hss : IsKingSemistable θ
     IsKingSemistable.exists_jordanHolder_compositionSeries (M := M) (θ := θ)
   exact ⟨⟨s.length, fun j ↦ (s j).1, fun i ↦ (s.step i).lt⟩,
     congrArg Subtype.val hbot, congrArg Subtype.val htop, hzero, hst⟩
+
 /-- **Jordan–Hölder S-Equivalence for King `θ`-Semistable Quiver Representations**: any two
 composition series from `⊥` to `⊤` in the zero-pairing sublattice are Jordan–Hölder equivalent. -/
 theorem quiver_compositionSeries_equivalent [Fact (IsKingSemistable θ M)]
@@ -661,43 +735,53 @@ arrow `a : A` acting by scalar multiplication `f a`. -/
 def kroneckerOneOneRep (f : A → k) : QuiverRep k (Quiver.Kronecker A) :=
   kroneckerRep k (ModuleCat.of k k) (ModuleCat.of k k)
     fun a ↦ ModuleCat.ofHom (LinearMap.mulLeft k (f a))
+
 /-- Definitional unfolding of `TauCeti.kroneckerOneOneRep`. -/
 theorem kroneckerOneOneRep_def (f : A → k) :
     kroneckerOneOneRep k f = kroneckerRep k (ModuleCat.of k k) (ModuleCat.of k k)
       (fun a ↦ ModuleCat.ofHom (LinearMap.mulLeft k (f a))) := rfl
+
 /-- The source vertex space of `kroneckerOneOneRep k f` is `ModuleCat.of k k`. -/
 @[simp] theorem kroneckerOneOneRep_obj_src (f : A → k) :
     (kroneckerOneOneRep k f).obj (Quiver.Kronecker.src : Paths (Quiver.Kronecker A)) =
       ModuleCat.of k k := kroneckerRep_obj_src _ _ _
+
 /-- The target vertex space of `kroneckerOneOneRep k f` is `ModuleCat.of k k`. -/
 @[simp] theorem kroneckerOneOneRep_obj_tgt (f : A → k) :
     (kroneckerOneOneRep k f).obj (Quiver.Kronecker.tgt : Paths (Quiver.Kronecker A)) =
       ModuleCat.of k k := kroneckerRep_obj_tgt _ _ _
+
 /-- Arrow `a` acts on `kroneckerOneOneRep k f` by left multiplication by `f a`. -/
 theorem kroneckerOneOneRep_map_arrowPath (f : A → k) (a : A) :
     (kroneckerOneOneRep k f).map (Quiver.Kronecker.arrowPath a) =
       ModuleCat.ofHom (LinearMap.mulLeft k (f a)) := kroneckerRep_map_arrowPath _ _ _ a
+
 /-- Pointwise action of arrow `a` on `kroneckerOneOneRep k f` is multiplication by `f a`. -/
 @[simp] theorem kroneckerOneOneRep_map_arrowPath_apply (f : A → k) (a : A) (x : k) :
     ((kroneckerOneOneRep k f).map (Quiver.Kronecker.arrowPath a)).hom x = f a * x :=
   congrArg (fun g : ModuleCat.of k k ⟶ ModuleCat.of k k ↦ g.hom x)
     (kroneckerOneOneRep_map_arrowPath f a)
+
 /-- Every vertex space of `TauCeti.kroneckerOneOneRep k f` is finite-dimensional (`k` itself). -/
 instance instFiniteDimensionalKroneckerOneOneRep (f : A → k) (w : Quiver.Kronecker A) :
     FiniteDimensional k ((kroneckerOneOneRep k f).obj w) := by
   cases w <;> exact inferInstanceAs (FiniteDimensional k k)
+
 private theorem finrank_kroneckerOneOneRep_obj (f : A → k) (w : Quiver.Kronecker A) :
     Module.finrank k ((kroneckerOneOneRep k f).obj w) = 1 := by
   cases w <;> exact Module.finrank_self k
+
 /-- The dimension vector of `TauCeti.kroneckerOneOneRep k f` equals `1` at both vertices. -/
 theorem dimVector_kroneckerOneOneRep (f : A → k) (w : Quiver.Kronecker A) :
     dimVector (kroneckerOneOneRep k f) w = 1 :=
   (dimVector_apply _ w).trans (finrank_kroneckerOneOneRep_obj f w)
+
 /-- The total dimension of `kroneckerOneOneRep k f` is `2`. -/
 theorem totalDim_top_kroneckerOneOneRep (f : A → k) :
     (⊤ : QuiverSubrep (kroneckerOneOneRep k f)).totalDim = 2 := by
   rw [QuiverSubrep.totalDim_top, Quiver.Kronecker.sum_univ, dimVector_kroneckerOneOneRep,
     dimVector_kroneckerOneOneRep]
+
 variable (k) in
 /-- The sink subrepresentation `S_tgt = (0, k)` of `TauCeti.kroneckerOneOneRep k f`. -/
 def kroneckerSinkSubrep (f : A → k) : QuiverSubrep (kroneckerOneOneRep k f) where
@@ -708,27 +792,33 @@ def kroneckerSinkSubrep (f : A → k) : QuiverSubrep (kroneckerOneOneRep k f) wh
     · exact Submodule.mem_top
     · exact isEmptyElim p
     · exact Submodule.mem_top
+
 /-- At `.src`, `kroneckerSinkSubrep k f` is the zero submodule `⊥`. -/
 @[simp, grind =] theorem kroneckerSinkSubrep_toSubmodule_src (f : A → k) :
     (kroneckerSinkSubrep k f).toSubmodule .src = ⊥ := rfl
+
 /-- At `.tgt`, `kroneckerSinkSubrep k f` is the full submodule `⊤`. -/
 @[simp, grind =] theorem kroneckerSinkSubrep_toSubmodule_tgt (f : A → k) :
     (kroneckerSinkSubrep k f).toSubmodule .tgt = ⊤ := rfl
+
 /-- The total dimension of `kroneckerSinkSubrep k f` is `1`. -/
 @[simp, grind =] theorem totalDim_kroneckerSinkSubrep (f : A → k) :
     (kroneckerSinkSubrep k f).totalDim = 1 := by
   rw [QuiverSubrep.totalDim_def, Quiver.Kronecker.sum_univ, kroneckerSinkSubrep_toSubmodule_src,
     kroneckerSinkSubrep_toSubmodule_tgt, finrank_bot, finrank_top, zero_add]
   exact finrank_kroneckerOneOneRep_obj f .tgt
+
 /-- The sink subrepresentation `kroneckerSinkSubrep k f` is strictly above `⊥`. -/
 theorem bot_lt_kroneckerSinkSubrep (f : A → k) :
     (⊥ : QuiverSubrep (kroneckerOneOneRep k f)) < kroneckerSinkSubrep k f :=
   (Order.IsModularRank.rk_pos_iff (rk := QuiverSubrep.totalDim)).mp (by simp)
+
 /-- The sink subrepresentation `kroneckerSinkSubrep k f` is strictly below `⊤`. -/
 theorem kroneckerSinkSubrep_lt_top (f : A → k) :
     kroneckerSinkSubrep k f < (⊤ : QuiverSubrep (kroneckerOneOneRep k f)) :=
   (Order.IsModularRank.rk_lt_rk_iff_of_le (rk := QuiverSubrep.totalDim) le_top).mp
     (by rw [totalDim_kroneckerSinkSubrep, totalDim_top_kroneckerOneOneRep]; decide)
+
 private def kroneckerSourceSubrepOfZero {f : A → k} (hf : ∀ a : A, f a = 0) :
     QuiverSubrep (kroneckerOneOneRep k f) where
   toSubmodule | .src => ⊤ | .tgt => ⊥
@@ -744,6 +834,7 @@ private def kroneckerSourceSubrepOfZero {f : A → k} (hf : ∀ a : A, f a = 0) 
       exact happ ▸ zero_mem _
     · exact isEmptyElim p
     · rw [(Submodule.mem_bot k).mp hx, map_zero]; exact zero_mem _
+
 private theorem submodule_self_eq_bot_or_top (W : Submodule k (ModuleCat.of k k)) :
     W = ⊥ ∨ W = ⊤ := by
   by_cases h : ∃ x ∈ W, x ≠ (0 : k)
@@ -752,6 +843,7 @@ private theorem submodule_self_eq_bot_or_top (W : Submodule k (ModuleCat.of k k)
       change (y * x⁻¹) * x = y; rw [mul_assoc, inv_mul_cancel₀ hx0, mul_one]
     exact hy ▸ W.smul_mem (y * x⁻¹) hxW
   · push Not at h; exact Or.inl ((Submodule.eq_bot_iff W).mpr h)
+
 private theorem eq_sink_or_forall_zero_of_proper {f : A → k}
     {N : QuiverSubrep (kroneckerOneOneRep k f)} (hb : ⊥ < N) (ht : N < ⊤) :
     N = kroneckerSinkSubrep k f ∨
@@ -769,44 +861,56 @@ private theorem eq_sink_or_forall_zero_of_proper {f : A → k}
       (Submodule.mem_bot k).mp hbot
     exact ((kroneckerOneOneRep_map_arrowPath_apply f a 1).trans (mul_one (f a))).symm.trans hzero
   · exact absurd (QuiverSubrep.ext fun w ↦ by cases w <;> assumption) ht.ne
+
 /-- Positive-chamber King weight `θ_+ = (+1, -1)` on `TauCeti.Quiver.Kronecker A`. -/
 def kroneckerPosWeight : Quiver.Kronecker A → ℤ | .src => 1 | .tgt => -1
+
 /-- Value of `kroneckerPosWeight` at `.src` is `1`. -/
 @[simp, grind =]
 theorem kroneckerPosWeight_src : kroneckerPosWeight (.src : Quiver.Kronecker A) = 1 := rfl
+
 /-- Value of `kroneckerPosWeight` at `.tgt` is `-1`. -/
 @[simp, grind =]
 theorem kroneckerPosWeight_tgt : kroneckerPosWeight (.tgt : Quiver.Kronecker A) = -1 := rfl
+
 /-- Wall King weight `θ_0 = (0, 0)` on `TauCeti.Quiver.Kronecker A`. -/
 def kroneckerZeroWeight : Quiver.Kronecker A → ℤ := 0
+
 /-- Evaluation of `kroneckerZeroWeight` is identically `0`. -/
 @[simp, grind =]
 theorem kroneckerZeroWeight_apply (w : Quiver.Kronecker A) : kroneckerZeroWeight w = 0 := rfl
+
 /-- Negative-chamber King weight `θ_- = (-1, +1)` on `TauCeti.Quiver.Kronecker A`. -/
 def kroneckerNegWeight : Quiver.Kronecker A → ℤ | .src => -1 | .tgt => 1
+
 /-- Value of `kroneckerNegWeight` at `.src` is `-1`. -/
 @[simp, grind =]
 theorem kroneckerNegWeight_src : kroneckerNegWeight (.src : Quiver.Kronecker A) = -1 := rfl
+
 /-- Value of `kroneckerNegWeight` at `.tgt` is `1`. -/
 @[simp, grind =]
 theorem kroneckerNegWeight_tgt : kroneckerNegWeight (.tgt : Quiver.Kronecker A) = 1 := rfl
+
 /-- The positive-chamber weight `θ_+` pairs to `0` against `⊤`. -/
 @[simp, grind =] theorem kingPairing_kroneckerPosWeight_top (f : A → k) :
     kingPairing kroneckerPosWeight (⊤ : QuiverSubrep (kroneckerOneOneRep k f)) = 0 := by
   rw [kingPairing_top, Quiver.Kronecker.sum_univ, dimVector_kroneckerOneOneRep,
     dimVector_kroneckerOneOneRep]; simp
+
 /-- On the positive chamber `θ_+`, `kroneckerSinkSubrep k f` has King pairing `-1`. -/
 @[simp, grind =] theorem kingPairing_kroneckerPosWeight_sinkSubrep (f : A → k) :
     kingPairing kroneckerPosWeight (kroneckerSinkSubrep k f) = -1 := by
   rw [kingPairing_def, Quiver.Kronecker.sum_univ, kroneckerSinkSubrep_toSubmodule_src,
     kroneckerSinkSubrep_toSubmodule_tgt, finrank_bot, finrank_top,
     finrank_kroneckerOneOneRep_obj f .tgt]; norm_num
+
 private theorem kingPairing_kroneckerPosWeight_sourceOfZero {f : A → k} (hf : ∀ a : A, f a = 0) :
     kingPairing kroneckerPosWeight (kroneckerSourceSubrepOfZero (k := k) hf) = 1 := by
   have hsrc : (kroneckerSourceSubrepOfZero (k := k) hf).toSubmodule .src = ⊤ := rfl
   have htgt : (kroneckerSourceSubrepOfZero (k := k) hf).toSubmodule .tgt = ⊥ := rfl
   rw [kingPairing_def, Quiver.Kronecker.sum_univ, hsrc, htgt, finrank_top, finrank_bot,
     finrank_kroneckerOneOneRep_obj f .src]; norm_num
+
 /-- **Positive Chamber (`θ_+ = (+1, -1)`) Stability**: `kroneckerOneOneRep k f` is King `θ_+`-stable
 if and only if at least one arrow scalar `f a` is nonzero. -/
 theorem isKingStable_kroneckerPosWeight_iff (f : A → k) :
@@ -820,6 +924,7 @@ theorem isKingStable_kroneckerPosWeight_iff (f : A → k) :
   · rcases eq_sink_or_forall_zero_of_proper hb ht with rfl | ⟨hall, _, _⟩
     · simp
     · exact absurd (hall a) ha
+
 /-- **Positive Chamber (`θ_+ = (+1, -1)`) Semistability**: `kroneckerOneOneRep k f` is King
 `θ_+`-semistable if and only if at least one arrow scalar `f a` is nonzero. -/
 theorem isKingSemistable_kroneckerPosWeight_iff (f : A → k) :
@@ -829,12 +934,14 @@ theorem isKingSemistable_kroneckerPosWeight_iff (f : A → k) :
   by_contra hall; push Not at hall
   have hle := hss.2.2 (kroneckerSourceSubrepOfZero (k := k) hall)
   rw [kingPairing_kroneckerPosWeight_sourceOfZero hall] at hle; omega
+
 /-- **Positive Chamber Semistable-Stable Coincidence**: on `(1, 1)`-representations of
 `Quiver.Kronecker A`, King `θ_+`-semistability and King `θ_+`-stability are equivalent. -/
 theorem isKingSemistable_kroneckerPosWeight_iff_isKingStable (f : A → k) :
     IsKingSemistable kroneckerPosWeight (kroneckerOneOneRep k f) ↔
       IsKingStable kroneckerPosWeight (kroneckerOneOneRep k f) :=
   (isKingSemistable_kroneckerPosWeight_iff f).trans (isKingStable_kroneckerPosWeight_iff f).symm
+
 /-- Canonical isomorphism between `TauCeti.kroneckerLineRep` and `TauCeti.kroneckerOneOneRep`. -/
 noncomputable def kroneckerLineRepIsoOneOne (a₁ : A) (c : k) :
     kroneckerLineRep k a₁ c ≅
@@ -847,6 +954,7 @@ noncomputable def kroneckerLineRepIsoOneOne (a₁ : A) (c : k) :
     · subst ha; rw [kroneckerLineRep_map_arrowPath_self, ite_eq_left rfl]; rfl
     · rw [kroneckerLineRep_map_arrowPath_of_ne ha, ite_eq_right ha]
       exact ModuleCat.hom_ext (LinearMap.ext fun x : k ↦ (one_mul x).symm)
+
 /-- Sharp King `θ_+`-stability criterion for `TauCeti.kroneckerLineRep k a₁ c`. -/
 theorem isKingStable_kroneckerPosWeight_kroneckerLineRep_iff (a₁ : A) (c : k) :
     IsKingStable kroneckerPosWeight (kroneckerLineRep k a₁ c) ↔ c ≠ 0 ∨ ∃ b : A, b ≠ a₁ := by
@@ -858,44 +966,52 @@ theorem isKingStable_kroneckerPosWeight_kroneckerLineRep_iff (a₁ : A) (c : k) 
     · subst hba; exact Or.inl (by simpa using hb)
     · exact Or.inr ⟨b, hba⟩
   · rintro (hc | ⟨b, hb⟩); exacts [⟨a₁, by simp [hc]⟩, ⟨b, by simp [hb]⟩]
+
 /-- When `[Nontrivial A]`, every `TauCeti.kroneckerLineRep k a₁ c` is King `θ_+`-stable. -/
 theorem isKingStable_kroneckerPosWeight_kroneckerLineRep [Nontrivial A] (a₁ : A) (c : k) :
     IsKingStable kroneckerPosWeight (kroneckerLineRep k a₁ c) :=
   (isKingStable_kroneckerPosWeight_kroneckerLineRep_iff a₁ c).mpr (Or.inr (exists_ne a₁))
+
 /-- **Wall (`θ_0 = (0, 0)`) Semistability**: every `kroneckerOneOneRep k f` is `θ_0`-semistable. -/
 theorem isKingSemistable_kroneckerZeroWeight (f : A → k) :
     IsKingSemistable kroneckerZeroWeight (kroneckerOneOneRep k f) :=
   ⟨by rw [totalDim_top_kroneckerOneOneRep]; decide, kingPairing_zero _,
     fun N ↦ (kingPairing_zero N).le⟩
+
 /-- **Wall (`θ_0 = (0, 0)`) Instability**: no `kroneckerOneOneRep k f` is King `θ_0`-stable. -/
 theorem not_isKingStable_kroneckerZeroWeight (f : A → k) :
     ¬ IsKingStable kroneckerZeroWeight (kroneckerOneOneRep k f) := fun hst ↦ by
   have hlt := hst.2 (kroneckerSinkSubrep k f)
     (bot_lt_kroneckerSinkSubrep f) (kroneckerSinkSubrep_lt_top f)
   simp [kroneckerZeroWeight] at hlt
+
 /-- On the negative chamber `θ_- = (-1, +1)`, `kroneckerSinkSubrep k f` has King pairing `+1`. -/
 @[simp, grind =] theorem kingPairing_kroneckerNegWeight_sinkSubrep (f : A → k) :
     kingPairing kroneckerNegWeight (kroneckerSinkSubrep k f) = 1 := by
   rw [kingPairing_def, Quiver.Kronecker.sum_univ, kroneckerSinkSubrep_toSubmodule_src,
     kroneckerSinkSubrep_toSubmodule_tgt, finrank_bot, finrank_top,
     finrank_kroneckerOneOneRep_obj f .tgt]; norm_num
+
 /-- The negative-chamber weight `θ_-` pairs to `0` against `⊤`. -/
 @[simp, grind =] theorem kingPairing_kroneckerNegWeight_top (f : A → k) :
     kingPairing kroneckerNegWeight (⊤ : QuiverSubrep (kroneckerOneOneRep k f)) = 0 := by
   rw [kingPairing_top, Quiver.Kronecker.sum_univ, dimVector_kroneckerOneOneRep,
     dimVector_kroneckerOneOneRep]; simp
+
 /-- **Negative Chamber (`θ_- = (-1, +1)`) Instability**: no `kroneckerOneOneRep k f` is King
 `θ_-`-semistable. -/
 theorem not_isKingSemistable_kroneckerNegWeight (f : A → k) :
     ¬ IsKingSemistable kroneckerNegWeight (kroneckerOneOneRep k f) := fun hss ↦ by
   have hle := hss.2.2 (kroneckerSinkSubrep k f)
   rw [kingPairing_kroneckerNegWeight_sinkSubrep] at hle; omega
+
 variable (k) in
 /-- The two-step filtration `⊥ < kroneckerSinkSubrep k f < ⊤` of `kroneckerOneOneRep k f`. -/
 def kroneckerNegChamberHNFiltration (f : A → k) :
     LTSeries (QuiverSubrep (kroneckerOneOneRep k f)) :=
   ⟨2, ![⊥, kroneckerSinkSubrep k f, ⊤], fun i ↦ by
     fin_cases i; exacts [bot_lt_kroneckerSinkSubrep f, kroneckerSinkSubrep_lt_top f]⟩
+
 /-- The chain `⊥ < kroneckerSinkSubrep k f < ⊤` is a Harder–Narasimhan filtration of
 `kroneckerOneOneRep k f` for `θ_- = (-1, +1)`. -/
 theorem isHarderNarasimhanFiltration_kroneckerNegChamber (f : A → k) :
@@ -924,6 +1040,7 @@ theorem isHarderNarasimhanFiltration_kroneckerNegChamber (f : A → k) :
         totalDim_kroneckerSinkSubrep, totalDim_top_kroneckerOneOneRep]; norm_num
     · exact absurd (Fin.lt_def.mp hij) (by norm_num)
     · exact (lt_irrefl _ hij).elim
+
 /-- **Negative Chamber Unique Harder–Narasimhan Filtration**: `![⊥, kroneckerSinkSubrep k f, ⊤]` is
 the unique Harder–Narasimhan filtration of `(QuiverSubrep M_f, totalDim, kingPairing θ_-)`. -/
 theorem isHarderNarasimhanFiltration_kroneckerNegWeight_iff (f : A → k)
@@ -932,6 +1049,7 @@ theorem isHarderNarasimhanFiltration_kroneckerNegWeight_iff (f : A → k)
       g = kroneckerNegChamberHNFiltration k f :=
   ⟨fun hg ↦ hg.unique (isHarderNarasimhanFiltration_kroneckerNegChamber f),
     fun hg ↦ hg ▸ isHarderNarasimhanFiltration_kroneckerNegChamber f⟩
+
 /-- On the negative chamber, the HN filtration equals `kroneckerNegChamberHNFiltration`. -/
 @[simp] theorem quiverHarderNarasimhanFiltration_kroneckerNegWeight (f : A → k) :
     quiverHarderNarasimhanFiltration (kroneckerOneOneRep k f) kroneckerNegWeight =

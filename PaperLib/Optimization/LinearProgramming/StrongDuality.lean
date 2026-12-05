@@ -344,9 +344,11 @@ variable {A : Matrix m n R} {b : m → R} {c x x' : n → R}
 
 @[simp, grind =] lemma isIneqPrimalFeasible_iff :
     IsIneqPrimalFeasible A b x ↔ (∀ i, b i ≤ (A *ᵥ x) i) ∧ ∀ j, 0 ≤ x j := .rfl
+
 /-- An inequality-form primal feasible vector satisfies `b i ≤ (A *ᵥ x) i` for every `i`. -/
 theorem IsIneqPrimalFeasible.le_mulVec (hx : IsIneqPrimalFeasible A b x) (i : m) :
     b i ≤ (A *ᵥ x) i := hx.1 i
+
 /-- Every coordinate of an inequality-form primal feasible vector is nonnegative. -/
 theorem IsIneqPrimalFeasible.nonneg (hx : IsIneqPrimalFeasible A b x) (j : n) : 0 ≤ x j := hx.2 j
 
@@ -359,13 +361,16 @@ lemma isIneqPrimalOptimal_def (A : Matrix m n R) (b : m → R) (c : n → R) (x 
     IsIneqPrimalOptimal A b c x =
       (IsIneqPrimalFeasible A b x ∧
         ∀ x', IsIneqPrimalFeasible A b x' → c ⬝ᵥ x ≤ c ⬝ᵥ x') := rfl
+
 @[simp, grind =] lemma isIneqPrimalOptimal_iff :
     IsIneqPrimalOptimal A b c x ↔
       IsIneqPrimalFeasible A b x ∧
         ∀ x', IsIneqPrimalFeasible A b x' → c ⬝ᵥ x ≤ c ⬝ᵥ x' := .rfl
+
 /-- An inequality-form primal optimal vector is primal feasible. -/
 theorem IsIneqPrimalOptimal.isIneqPrimalFeasible (hx : IsIneqPrimalOptimal A b c x) :
     IsIneqPrimalFeasible A b x := hx.1
+
 /-- An inequality-form primal optimal vector minimizes `c ⬝ᵥ x` over all feasible vectors. -/
 theorem IsIneqPrimalOptimal.le_dotProduct (hx : IsIneqPrimalOptimal A b c x)
     (hx' : IsIneqPrimalFeasible A b x') : c ⬝ᵥ x ≤ c ⬝ᵥ x' := hx.2 x' hx'
@@ -386,11 +391,14 @@ variable {A : Matrix m n R} {b y y' : m → R} {c : n → R}
 
 @[simp, grind =] lemma isIneqDualFeasible_iff :
     IsIneqDualFeasible A c y ↔ (∀ j, (Aᵀ *ᵥ y) j ≤ c j) ∧ ∀ i, 0 ≤ y i := .rfl
+
 /-- Coordinatewise dual inequality for an inequality-form dual feasible vector. -/
 theorem IsIneqDualFeasible.le (hy : IsIneqDualFeasible A c y) (j : n) : (Aᵀ *ᵥ y) j ≤ c j :=
   hy.1 j
+
 /-- Every coordinate of an inequality-form dual feasible vector is nonnegative. -/
 theorem IsIneqDualFeasible.nonneg (hy : IsIneqDualFeasible A c y) (i : m) : 0 ≤ y i := hy.2 i
+
 /-- Inequality-form dual feasibility implies standard-form dual feasibility. -/
 theorem IsIneqDualFeasible.to_isDualFeasible (hy : IsIneqDualFeasible A c y) :
     IsDualFeasible A c y := hy.1
@@ -403,13 +411,16 @@ lemma isIneqDualOptimal_def (A : Matrix m n R) (b : m → R) (c : n → R) (y : 
     IsIneqDualOptimal A b c y =
       (IsIneqDualFeasible A c y ∧
         ∀ y', IsIneqDualFeasible A c y' → b ⬝ᵥ y' ≤ b ⬝ᵥ y) := rfl
+
 @[simp, grind =] lemma isIneqDualOptimal_iff :
     IsIneqDualOptimal A b c y ↔
       IsIneqDualFeasible A c y ∧
         ∀ y', IsIneqDualFeasible A c y' → b ⬝ᵥ y' ≤ b ⬝ᵥ y := .rfl
+
 /-- An inequality-form dual optimal vector is dual feasible. -/
 theorem IsIneqDualOptimal.isIneqDualFeasible (hy : IsIneqDualOptimal A b c y) :
     IsIneqDualFeasible A c y := hy.1
+
 /-- An inequality-form dual optimal vector maximizes `b ⬝ᵥ y` over all dual feasible vectors. -/
 theorem IsIneqDualOptimal.dotProduct_le (hy : IsIneqDualOptimal A b c y)
     (hy' : IsIneqDualFeasible A c y') : b ⬝ᵥ y' ≤ b ⬝ᵥ y := hy.2 y' hy'

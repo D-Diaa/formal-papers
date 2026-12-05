@@ -60,6 +60,7 @@ variable [HasZeroMorphisms C] {K A B : C} {k : K ⟶ A} {f : A ⟶ B}
 
 /-- In a regular short exact sequence `(k, f)`, the composite `k ≫ f` is zero. -/
 @[reassoc] lemma w (h : IsShortExact k f) : k ≫ f = 0 := h.choose
+
 /-- In a regular short exact sequence `(k, f)`, `f` is a regular epimorphism. -/
 lemma isRegularEpi_f (h : IsShortExact k f) : IsRegularEpi f := h.choose_spec.2
 
@@ -73,6 +74,7 @@ noncomputable abbrev regularEpiF (h : IsShortExact k f) : RegularEpi f :=
 
 /-- In a short exact sequence `(k, f)`, the kernel morphism `k` is a monomorphism. -/
 lemma mono_k (h : IsShortExact k f) : Mono k := (Fork.IsLimit.regularMono h.isLimitKernelFork).mono
+
 /-- In a short exact sequence `(k, f)`, the quotient morphism `f` is an epimorphism. -/
 lemma epi_f (h : IsShortExact k f) : Epi f := h.regularEpiF.epi
 
@@ -149,12 +151,15 @@ def IsInternalEqRel {R X : C} (r₁ r₂ : R ⟶ X) : Prop :=
 /-- Any internal equivalence relation `(r₁, r₂)` is jointly monomorphic. -/
 lemma IsInternalEqRel.hom_ext {R X W : C} {r₁ r₂ : R ⟶ X} (h : IsInternalEqRel r₁ r₂)
     {u v : W ⟶ R} (h₁ : u ≫ r₁ = v ≫ r₁) (h₂ : u ≫ r₂ = v ≫ r₂) : u = v := h.1 h₁ h₂
+
 /-- Any internal equivalence relation `(r₁, r₂)` admits a common reflexivity section `δ`. -/
 lemma IsInternalEqRel.refl {R X : C} {r₁ r₂ : R ⟶ X} (h : IsInternalEqRel r₁ r₂) :
     ∃ δ : X ⟶ R, δ ≫ r₁ = 𝟙 X ∧ δ ≫ r₂ = 𝟙 X := h.2.1
+
 /-- Any internal equivalence relation `(r₁, r₂)` admits a symmetry morphism `σ`. -/
 lemma IsInternalEqRel.symm {R X : C} {r₁ r₂ : R ⟶ X} (h : IsInternalEqRel r₁ r₂) :
     ∃ σ : R ⟶ R, σ ≫ r₁ = r₂ ∧ σ ≫ r₂ = r₁ := h.2.2.1
+
 /-- Internal transitivity witness for composable morphisms into an internal equivalence relation. -/
 lemma IsInternalEqRel.trans {R X W : C} {r₁ r₂ : R ⟶ X} (h : IsInternalEqRel r₁ r₂)
     (a b : W ⟶ R) (hab : a ≫ r₂ = b ≫ r₁) :
@@ -181,6 +186,7 @@ def IsBarrExact : Prop :=
 
 /-- Every Barr-exact category is a regular category. -/
 lemma IsBarrExact.regular (h : IsBarrExact C) : Regular C := h.1.some
+
 /-- In a Barr-exact category, every internal equivalence relation is a kernel pair. -/
 lemma IsBarrExact.exists_isKernelPair (h : IsBarrExact C) {R X : C} {r₁ r₂ : R ⟶ X}
     (hr : IsInternalEqRel r₁ r₂) : ∃ (Y : C) (f : X ⟶ Y), IsKernelPair f r₁ r₂ := h.2 r₁ r₂ hr
@@ -238,14 +244,19 @@ namespace IsSemiAbelian
 variable [HasZeroMorphisms C]
 /-- Every semi-abelian category has a zero object. -/
 lemma hasZeroObject (h : IsSemiAbelian C) : HasZeroObject C := h.1.some
+
 /-- Every semi-abelian category is pointed-protomodular. -/
 lemma isProtomodular (h : IsSemiAbelian C) : IsProtomodular C := h.2.1
+
 /-- Every semi-abelian category is Barr-exact. -/
 lemma isBarrExact (h : IsSemiAbelian C) : IsBarrExact C := h.2.2.1
+
 /-- Every semi-abelian category is a regular category. -/
 lemma regular (h : IsSemiAbelian C) : Regular C := h.isBarrExact.regular
+
 /-- Every semi-abelian category has binary coproducts. -/
 lemma hasBinaryCoproducts (h : IsSemiAbelian C) : HasBinaryCoproducts C := h.2.2.2.1
+
 /-- Every semi-abelian category has cokernels. -/
 lemma hasCokernels (h : IsSemiAbelian C) : HasCokernels C := h.2.2.2.2
 end IsSemiAbelian
@@ -417,12 +428,16 @@ variable {A₁ B₁ A₀ B₀ : C} {f₁ : A₁ ⟶ B₁} {a : A₁ ⟶ A₀} {b
 
 /-- Commutativity `f₁ ≫ b = a ≫ f₀` of a regular pushout square. -/
 @[reassoc] lemma w (h : IsRegularPushout f₁ a b f₀) : f₁ ≫ b = a ≫ f₀ := h.choose
+
 /-- The top morphism `f₁` of a regular pushout square is a regular epimorphism. -/
 lemma isRegularEpi_top (h : IsRegularPushout f₁ a b f₀) : IsRegularEpi f₁ := h.choose_spec.1
+
 /-- The left morphism `a` of a regular pushout square is a regular epimorphism. -/
 lemma isRegularEpi_left (h : IsRegularPushout f₁ a b f₀) : IsRegularEpi a := h.choose_spec.2.1
+
 /-- The right morphism `b` of a regular pushout square is a regular epimorphism. -/
 lemma isRegularEpi_right (h : IsRegularPushout f₁ a b f₀) : IsRegularEpi b := h.choose_spec.2.2.1
+
 /-- The bottom morphism `f₀` of a regular pushout square is a regular epimorphism. -/
 lemma isRegularEpi_bot (h : IsRegularPushout f₁ a b f₀) : IsRegularEpi f₀ := h.choose_spec.2.2.2.1
 
@@ -641,16 +656,20 @@ namespace GrpCat
 /-- Canonical morphism `ULift (Multiplicative ℤ) ⟶ G` representing an element `x : G`. -/
 def elHom {G : GrpCat.{u}} (x : G) : of (ULift.{u} (Multiplicative ℤ)) ⟶ G :=
   ofHom ((zpowersHom G x).comp MulEquiv.ulift.toMonoidHom)
+
 /-- Definitional unfolding of `GrpCat.elHom`. -/
 lemma elHom_def {G : GrpCat.{u}} (x : G) :
     elHom x = ofHom ((zpowersHom G x).comp MulEquiv.ulift.toMonoidHom) := rfl
+
 /-- Evaluating `GrpCat.elHom x` at the generator `1 : ℤ` yields `x`. -/
 @[simp, grind =] lemma elHom_up_one {G : GrpCat.{u}} (x : G) :
     elHom x (ULift.up (Multiplicative.ofAdd (1 : ℤ))) = x := zpow_one x
+
 /-- Composing `GrpCat.elHom x` with a morphism `f : G ⟶ H` gives `GrpCat.elHom (f x)`. -/
 @[simp, reassoc, grind =]
 lemma elHom_comp {G H : GrpCat.{u}} (x : G) (f : G ⟶ H) : elHom x ≫ f = elHom (f x) :=
   Hom.ext (MonoidHom.ext fun ⟨n⟩ ↦ map_zpow f.hom x (Multiplicative.toAdd n))
+
 /-- Two group elements with equal `GrpCat.elHom` morphisms are equal. -/
 lemma elHom_inj {G : GrpCat.{u}} {x y : G} (h : elHom x = elHom y) : x = y := by
   have h1 := ConcreteCategory.congr_hom h (ULift.up (Multiplicative.ofAdd (1 : ℤ)))
@@ -747,6 +766,7 @@ def internalEqRelCon {R X : GrpCat.{u}} {r₁ r₂ : R ⟶ X} (hr : IsInternalEq
 /-- Definitional unfolding of the underlying relation of `GrpCat.internalEqRelCon`. -/
 lemma internalEqRelCon_def {R X : GrpCat.{u}} {r₁ r₂ : R ⟶ X} (hr : IsInternalEqRel r₁ r₂) :
     (internalEqRelCon hr).r = fun x₁ x₂ ↦ ∃ z : R, r₁ z = x₁ ∧ r₂ z = x₂ := rfl
+
 /-- Two elements are related by `GrpCat.internalEqRelCon hr` iff a witness in `R` maps to them. -/
 @[grind =]
 lemma internalEqRelCon_iff {R X : GrpCat.{u}} {r₁ r₂ : R ⟶ X} (hr : IsInternalEqRel r₁ r₂)
@@ -821,9 +841,11 @@ variable (R : Type u) [Ring R]
 
 /-- For every ring `R`, `ModuleCat R` is pointed-protomodular. -/
 theorem isProtomodular : IsProtomodular (ModuleCat.{v} R) := isProtomodular_of_abelian _
+
 /-- For every ring `R`, `ModuleCat R` is Bourn-protomodular. -/
 theorem isBournProtomodular : IsBournProtomodular (ModuleCat.{v} R) :=
   isBournProtomodular_iff_isProtomodular.mpr (isProtomodular R)
+
 /-- For every ring `R`, `ModuleCat R` is semi-abelian. -/
 theorem isSemiAbelian : IsSemiAbelian (ModuleCat.{v} R) := isSemiAbelian_of_abelian _
 
@@ -889,18 +911,22 @@ lemma exists_nontrivial_isRegularPushout :
 lemma exists_nontrivial_isBarrExact :
     ∃ (C : Type 1) (_ : Category.{0} C) (_ : Nontrivial C), IsBarrExact C :=
   ⟨GrpCat.{0}, inferInstance, inferInstance, GrpCat.isBarrExact⟩
+
 /-- Positive non-vacuity witness: `GrpCat.{0}` is a nontrivial semi-abelian category. -/
 lemma exists_nontrivial_isSemiAbelian :
     ∃ (C : Type 1) (_ : Category.{0} C) (_ : HasZeroMorphisms C) (_ : Nontrivial C),
       IsSemiAbelian C :=
   ⟨GrpCat.{0}, inferInstance, inferInstance, inferInstance, GrpCat.isSemiAbelian⟩
+
 /-- The identity morphism on `ModuleCat.of ℤ ℤ` is nonzero. -/
 lemma not_id_eq_zero_int : (𝟙 (ModuleCat.of ℤ ℤ)) ≠ 0 := fun h ↦
   one_ne_zero (DFunLike.congr_fun (congr_arg ModuleCat.Hom.hom h) (1 : ℤ))
+
 /-- Negative non-tautology witness: identity morphisms on `ℤ` are not regular short exact. -/
 lemma not_isShortExact_id_int :
     ¬ IsShortExact (𝟙 (ModuleCat.of ℤ ℤ)) (𝟙 (ModuleCat.of ℤ ℤ)) := fun h ↦
   not_id_eq_zero_int (by simpa using h.w)
+
 /-- Negative non-tautology witness: zero morphisms on `ℤ` are not an internal equivalence. -/
 lemma not_isInternalEqRel_zero_int :
     ¬ IsInternalEqRel (0 : ModuleCat.of ℤ ℤ ⟶ ModuleCat.of ℤ ℤ) 0 :=

@@ -15,25 +15,19 @@ import Mathlib.NumberTheory.Bertrand
 import TauCeti.NumberTheory.GeometryOfNumbers.MinkowskiSecond
 
 /-!
-# Generalized Arithmetic Progressions and Ruzsa's Freiman–Ruzsa Structure Theorem
+# Generalized Arithmetic Progressions, Ruzsa's Modeling Lemma, and Bohr-to-GAP Extraction
 
-This module develops canonical generalized arithmetic progressions and proves Ruzsa's
-Freiman–Ruzsa structure theorem on $\mathbb{Z}$ under standard Lean axioms:
+This module develops canonical generalized arithmetic progressions and key ingredients for
+Freiman–Ruzsa theory on $\mathbb{Z}$:
 
 * Canonical generalized arithmetic progressions (`Finset.generalizedAP`), properness
   (`Finset.IsProperGAP`), and symmetric generalized arithmetic progressions
   (`Finset.symmGeneralizedAP`), with membership, cardinality, padding, and witness APIs.
-* Ruzsa's modeling lemma (`Finset.exists_addFreimanIso_zmod`): every finite $A \subseteq \mathbb{Z}$
-  admits a subset $A_1 \subseteq A$ of size $\ge |A|/s$ that is Freiman $s$-isomorphic to a subset
-  of $\mathbb{Z}/N\mathbb{Z}$ for any $N > 2 |s A - s A|$.
+* Ruzsa's modeling lemma (`Finset.exists_addFreimanIso_zmod`): every nonempty finite
+  $A \subseteq \mathbb{Z}$ admits a subset $A_1 \subseteq A$ of size $\ge |A|/s$ that is Freiman
+  $s$-isomorphic to a subset of $\mathbb{Z}/N\mathbb{Z}$ for any $N > 2 |s A - s A|$.
 * Extraction of large proper symmetric GAPs inside Bohr sets of $\mathbb{Z}/N\mathbb{Z}$
   (`AddChar.exists_proper_symmGeneralizedAP_subset_bohrFinset`) via Minkowski's second theorem.
-* Properness reduction for symmetric GAPs in $\mathbb{Z}$
-  (`Finset.exists_proper_symmGeneralizedAP_superset`) via quotient lattices, Cassels bases,
-  Henk lattice-point counting, and Minkowski's second theorem.
-* Ruzsa's Freiman–Ruzsa structure theorem on $\mathbb{Z}$
-  (`Finset.exists_proper_generalizedAP_of_card_add_self_le` and fixed-rank form
-  `Finset.exists_proper_generalizedAP_fixed_rank_of_card_add_self_le`).
 -/
 
 public section

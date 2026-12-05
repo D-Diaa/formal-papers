@@ -582,7 +582,9 @@ def intLineGraph : Graph ℤ ℤ where
   left_mem_of_isLink _ _ _ _ := trivial
 
 @[simp] theorem vertexSet_intLineGraph : V(intLineGraph) = Set.univ := (rfl)
+
 @[simp] theorem edgeSet_intLineGraph : E(intLineGraph) = Set.univ := (rfl)
+
 @[simp] theorem intLineGraph_isLink {n x y : ℤ} :
     intLineGraph.IsLink n x y ↔ (x = n ∧ y = n + 1) ∨ (x = n + 1 ∧ y = n) := Iff.rfl
 
@@ -655,7 +657,9 @@ def doubleIntLineGraph : Graph ℤ (ℤ × Bool) where
   left_mem_of_isLink _ _ _ _ := trivial
 
 @[simp] theorem vertexSet_doubleIntLineGraph : V(doubleIntLineGraph) = Set.univ := (rfl)
+
 @[simp] theorem edgeSet_doubleIntLineGraph : E(doubleIntLineGraph) = Set.univ := (rfl)
+
 @[simp] theorem doubleIntLineGraph_isLink {p : ℤ × Bool} {x y : ℤ} :
     doubleIntLineGraph.IsLink p x y ↔ (x = p.1 ∧ y = p.1 + 1) ∨ (x = p.1 + 1 ∧ y = p.1) := Iff.rfl
 

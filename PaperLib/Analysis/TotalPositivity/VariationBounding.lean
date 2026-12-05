@@ -104,17 +104,21 @@ private lemma ofFn_comp_sublist {R : Type*} : ∀ {n m : ℕ} (u : Fin n → R) 
       have heq : u ∘ γ = (u ∘ Fin.succ) ∘ γ' :=
         funext fun r ↦ by simp only [Function.comp_apply, hg r]; rfl
       rw [heq]; exact List.Sublist.cons (u 0) (ofFn_comp_sublist (u ∘ Fin.succ) γ')
+
 private lemma nonzeroEntries_fin_zero {R : Type*} [Zero R] [DecidableEq R] (u : Fin 0 → R) :
     nonzeroEntries u = [] := by simp [nonzeroEntries_def]
+
 private lemma nonzeroEntries_succ_of_eq_zero {n : ℕ} {R : Type*} [Zero R] [DecidableEq R]
     {u : Fin (n + 1) → R} (h0 : u 0 = 0) : nonzeroEntries u = nonzeroEntries (u ∘ Fin.succ) := by
   rw [nonzeroEntries_def, nonzeroEntries_def, List.ofFn_succ, List.filter_cons_of_neg]; · rfl
   simp [h0]
+
 private lemma nonzeroEntries_succ_of_ne_zero {n : ℕ} {R : Type*} [Zero R] [DecidableEq R]
     {u : Fin (n + 1) → R} (h0 : u 0 ≠ 0) :
     nonzeroEntries u = u 0 :: nonzeroEntries (u ∘ Fin.succ) := by
   rw [nonzeroEntries_def, nonzeroEntries_def, List.ofFn_succ, List.filter_cons_of_pos]; · rfl
   simp [h0]
+
 private def consLtOrderEmb {k m : ℕ} {j : Fin m} (γ' : Fin (k + 1) ↪o Fin m)
     (hj : j < γ' 0) : Fin (k + 2) ↪o Fin m :=
   OrderEmbedding.ofStrictMono (Fin.cons j γ') fun a b ↦ by
@@ -123,10 +127,13 @@ private def consLtOrderEmb {k m : ℕ} {j : Fin m} (γ' : Fin (k + 1) ↪o Fin m
     · exact fun _ ↦ hj.trans_le (γ'.monotone (Fin.zero_le b'))
     · exact fun hab ↦ absurd hab (not_lt_of_gt (Fin.succ_pos a'))
     · intro hab; rw [Fin.succ_lt_succ_iff] at hab; exact γ'.strictMono hab
+
 private lemma consLtOrderEmb_zero {k m : ℕ} {j : Fin m} (γ' : Fin (k + 1) ↪o Fin m)
     (hj : j < γ' 0) : consLtOrderEmb γ' hj 0 = j := rfl
+
 private lemma consLtOrderEmb_succ {k m : ℕ} {j : Fin m} (γ' : Fin (k + 1) ↪o Fin m)
     (hj : j < γ' 0) (r : Fin (k + 1)) : consLtOrderEmb γ' hj r.succ = γ' r := rfl
+
 private lemma mul_extend_zero_eq_submatrix_mulVec {n m k : ℕ} {R : Type*} [CommRing R]
     (X : Matrix (Fin n) (Fin m) R) (β : Fin k ↪o Fin m) (v : Fin k → R) :
     X *ᵥ Function.extend β v (0 : Fin m → R) = (X.submatrix id β) *ᵥ v := by
@@ -136,10 +143,12 @@ private lemma mul_extend_zero_eq_submatrix_mulVec {n m k : ℕ} {R : Type*} [Com
     exact Finset.sum_congr rfl fun r _ ↦ by simp [β.injective.extend_apply]
   · intro j _ hj
     simp [Function.extend_apply' v (0 : Fin m → R) j (by simpa [Finset.mem_image] using hj)]
+
 private lemma neg_one_pow_mul_succ {R : Type*} [CommRing R] (r : ℕ) :
     (-1 : R) ^ r * (-1 : R) ^ (r + 1) = -1 := by
   rw [← pow_add, show r + (r + 1) = 2 * r + 1 by omega, pow_add, pow_mul,
     neg_one_sq, one_pow, one_mul, pow_one]
+
 private lemma neg_one_pow_mul_self {R : Type*} [CommRing R] (r : ℕ) :
     (-1 : R) ^ r * (-1 : R) ^ r = 1 := by rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
 end ListBasicHelpers
@@ -149,6 +158,7 @@ private lemma mul_neg_or_mul_neg_of_mul_neg {x y z : R} (hxz : x * z < 0) (hy : 
     x * y < 0 ∨ y * z < 0 := by
   by_contra h; push Not at h; have heq : (x * y) * (y * z) = (x * z) * (y * y) := by ring
   linarith [mul_nonneg h.1 h.2, mul_neg_of_neg_of_pos hxz (mul_self_pos.mpr hy)]
+
 private lemma listSignChanges_cons_le_cons_cons {x y : R} (hy : y ≠ 0) :
     ∀ l : List R, listSignChanges (x :: l) ≤ listSignChanges (x :: y :: l)
   | [] => by simp
@@ -159,6 +169,7 @@ private lemma listSignChanges_cons_le_cons_cons {x y : R} (hy : y ≠ 0) :
       · simp only [hxz, hxy, ↓reduceIte]; omega
       · simp only [hxz, hyz, ↓reduceIte]; omega
     · simp only [hxz, ↓reduceIte]; omega
+
 private lemma listSignChanges_cons_sublist_le {l₁ l₂ : List R} (hsub : List.Sublist l₁ l₂) :
     ∀ {x : R}, x ≠ 0 → (∀ z ∈ l₂, z ≠ 0) →
       listSignChanges (x :: l₁) ≤ listSignChanges (x :: l₂) := by
@@ -173,6 +184,7 @@ private lemma listSignChanges_cons_sublist_le {l₁ l₂ : List R} (hsub : List.
     intro x _ hl₂; simp only [listSignChanges_cons_cons]
     exact Nat.add_le_add_left
       (ih (hl₂ y List.mem_cons_self) fun z hz ↦ hl₂ z (List.mem_cons_of_mem y hz)) _
+
 private lemma listSignChanges_sublist_le {l₁ l₂ : List R} (hsub : List.Sublist l₁ l₂)
     (hl₂ : ∀ z ∈ l₂, z ≠ 0) : listSignChanges l₁ ≤ listSignChanges l₂ := by
   induction hsub with
@@ -182,6 +194,7 @@ private lemma listSignChanges_sublist_le {l₁ l₂ : List R} (hsub : List.Subli
   | @cons_cons l₁ l₂ y hsub _ =>
     exact listSignChanges_cons_sublist_le hsub (hl₂ y List.mem_cons_self)
       fun z hz ↦ hl₂ z (List.mem_cons_of_mem y hz)
+
 private lemma exists_alternating_of_nonzeroEntries_eq_cons :
     ∀ {n k : ℕ} {u : Fin n → R} {b : R} {rest : List R},
       nonzeroEntries u = b :: rest → k ≤ listSignChanges (b :: rest) →
@@ -548,29 +561,36 @@ private lemma monotone_injective_fin_eq_id {k : ℕ} {g : Fin k → Fin k} (hmon
     (hinj : Function.Injective g) : g = id :=
   StrictMono.eq_of_range_eq (hmono.strictMono_of_injective hinj) strictMono_id
     ((Finite.injective_iff_surjective.mp hinj).range_eq.trans Set.range_id.symm)
+
 private lemma orderEmbedding_fin_self_eq_refl {k : ℕ} (J : Fin k ↪o Fin k) :
     J = (OrderIso.refl (Fin k)).toOrderEmbedding := by
   ext i; exact congrArg Fin.val (congrFun (monotone_injective_fin_eq_id J.monotone J.injective) i)
+
 private def imageCardSubtype {m k : ℕ} (f : Fin k ↪o Fin m) : {s : Finset (Fin m) // s.card = k} :=
   ⟨Finset.univ.image f, by
     rw [Finset.card_image_of_injective _ f.injective, Finset.card_univ, Fintype.card_fin]⟩
+
 private lemma orderEmbOfFin_imageCardSubtype {m k : ℕ} (f : Fin k ↪o Fin m) :
     (imageCardSubtype f).1.orderEmbOfFin (imageCardSubtype f).2 = f := by
   have hrng : Set.range ⇑((imageCardSubtype f).1.orderEmbOfFin (imageCardSubtype f).2) =
       Set.range f := by ext x; simp [imageCardSubtype, Finset.range_orderEmbOfFin]
   have hfun := ((imageCardSubtype f).1.orderEmbOfFin _).strictMono.eq_of_range_eq f.strictMono hrng
   ext i; exact congrArg Fin.val (congrFun hfun i)
+
 private lemma image_univ_orderEmbOfFin {n m : ℕ} (S : Finset (Fin n)) (hS : S.card = m) :
     Finset.univ.image (S.orderEmbOfFin hS) = S := by
   ext x; simp only [Finset.mem_image, Finset.mem_univ, true_and]
   exact Set.ext_iff.mp (Finset.range_orderEmbOfFin S hS) x
+
 private lemma card_erase_succ {α : Type*} [DecidableEq α] {C : Finset α} {k : ℕ}
     (hC : C.card = k + 1) {x : α} (hx : x ∈ C) : (C.erase x).card = k := by
   rw [Finset.card_erase_of_mem hx, hC, Nat.add_sub_cancel]
+
 private lemma det_submatrix_orderEmbOfFin_congr {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
     {S₁ S₂ : Finset (Fin n)} (h : S₁ = S₂) (h₁ : S₁.card = m) (h₂ : S₂.card = m) :
     (X.submatrix (S₁.orderEmbOfFin h₁) id).det = (X.submatrix (S₂.orderEmbOfFin h₂) id).det := by
   subst h; rfl
+
 private lemma le_signVariation_of_alternating_sign {k : ℕ} {z : Fin (k + 1) → ℝ} {c : ℝ}
     (hc : c ≠ 0) (hpos : ∀ r : Fin (k + 1), 0 < c * (-1 : ℝ) ^ r.1 * z r) :
     (k : ℤ) ≤ signVariation z := by
@@ -584,6 +604,7 @@ private lemma le_signVariation_of_alternating_sign {k : ℕ} {z : Fin (k + 1) �
     neg_one_pow_mul_succ] at hmul
   linarith [pos_of_mul_pos_left (by linarith : -(z r.castSucc * z r.succ) * (c * c) > 0)
     (mul_self_pos.mpr hc).le]
+
 private lemma orderEmbOfFin_erase_eq_succAbove {n k : ℕ} (U : Finset (Fin n))
     (hU : U.card = k + 1) (r : Fin (k + 1)) :
     (U.erase (U.orderEmbOfFin hU r)).orderEmbOfFin
@@ -601,6 +622,7 @@ private lemma orderEmbOfFin_erase_eq_succAbove {n k : ℕ} (U : Finset (Fin n))
     rw [Finset.range_orderEmbOfFin]; exact hxU
   obtain ⟨a, rfl⟩ := Fin.exists_succAbove_eq (fun h : t = r ↦ hx_ne (congrArg _ h))
   exact ⟨a, rfl⟩
+
 private lemma exists_erase_orderEmbOfFin_of_subset {n k : ℕ} {U S : Finset (Fin n)}
     (hU : U.card = k + 1) (hSU : S ⊆ U) (hS : S.card = k) :
     ∃ r : Fin (k + 1), S = U.erase (U.orderEmbOfFin hU r) := by
@@ -614,6 +636,7 @@ private lemma exists_erase_orderEmbOfFin_of_subset {n k : ℕ} {U S : Finset (Fi
   simp only [Finset.mem_sdiff, Finset.mem_erase] at hiff ⊢
   exact ⟨fun hyS ↦ ⟨fun hyr ↦ (hiff.mpr hyr).2 hyS, hSU hyS⟩,
     fun ⟨hyr, hyU⟩ ↦ by_contra fun hyS ↦ hyr (hiff.mp ⟨hyU, hyS⟩)⟩
+
 private lemma exists_finset_card_linearIndepOn_of_le_finrank {ι V : Type*} [Finite ι]
     [AddCommGroup V] [Module ℝ V] (v : ι → V) {r : ℕ}
     (hr : r ≤ Module.finrank ℝ (Submodule.span ℝ (Set.range v))) :
@@ -632,6 +655,7 @@ private lemma exists_finset_card_linearIndepOn_of_le_finrank {ι V : Type*} [Fin
   have hS₀_li : LinearIndepOn ℝ v (S₀ : Set ι) := by
     rw [show (S₀ : Set ι) = Set.range a by simp [S₀], linearIndepOn_range_iff ha_inj]; exact hli
   exact ⟨S, hS_card, hS₀_li.mono (Finset.coe_subset.mpr hSS₀)⟩
+
 private lemma exists_det_submatrix_ne_zero_of_linearIndependent_cols {n k : ℕ}
     {A : Matrix (Fin n) (Fin k) ℝ} (hli : LinearIndependent ℝ fun i a ↦ A a i) :
     ∃ γ : Fin k ↪o Fin n, (A.submatrix γ id).det ≠ 0 := by
@@ -647,6 +671,7 @@ private lemma exists_det_submatrix_ne_zero_of_linearIndependent_cols {n k : ℕ}
   have hnot_surj : ¬ (A.submatrix γ id).mulVec.Surjective := by
     rw [mulVec_surjective_iff_isUnit, isUnit_iff_isUnit_det, hdet0]; exact not_isUnit_zero
   exact hnot_surj (mulVec_surjective_iff_rank_eq_card.mpr (by rw [hrows_li.rank_matrix]))
+
 private lemma monotone_fin_cons_zero {m k : ℕ} {g : Fin m → Fin (k + 1)} (hg : Monotone g) :
     Monotone (Fin.cons (0 : Fin (k + 1)) g) := fun a b ↦ by
   refine Fin.cases ?_ (fun a' ↦ ?_) a <;> refine Fin.cases ?_ (fun b' ↦ ?_) b
@@ -654,6 +679,7 @@ private lemma monotone_fin_cons_zero {m k : ℕ} {g : Fin m → Fin (k + 1)} (hg
   · exact fun _ ↦ Fin.zero_le _
   · exact fun hab ↦ absurd hab (not_le_of_gt (Fin.succ_pos a'))
   · intro hab; rw [Fin.succ_le_succ_iff] at hab; exact hg hab
+
 private lemma exists_monotone_surjective_sign_partition :
     ∀ {m k : ℕ}, 1 ≤ k → k ≤ m → ∀ (u : Fin m → ℝ), signVariation u ≤ (k : ℤ) - 1 →
       ∃ π : Fin m → Fin k, Monotone π ∧ Function.Surjective π ∧
@@ -750,8 +776,10 @@ private lemma exists_monotone_surjective_sign_partition :
         · intro hab; simp only [π, Fin.cons_zero, Fin.cons_succ] at hab
           rw [mul_comm]; exact h0_compat a' hab
         · intro hab; simp only [π, Fin.cons_succ] at hab; exact hπ'_sgn a' b' hab
+
 private noncomputable def smoothGauss (n : ℕ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ Real.exp (-t * ((i : ℝ) - (j : ℝ)) ^ 2)
+
 private lemma isTotallyPositive_smoothGauss (n : ℕ) {t : ℝ} (ht : 0 < t) :
     (smoothGauss n t).IsTotallyPositive := by
   have hfac : smoothGauss n t = diagonal (fun i : Fin n ↦ Real.exp (-t * (i : ℝ) ^ 2)) *
@@ -764,6 +792,7 @@ private lemma isTotallyPositive_smoothGauss (n : ℕ) {t : ℝ} (ht : 0 < t) :
     (fun _ ↦ Real.exp_pos _) (fun _ ↦ Real.exp_pos _)]
   refine isTotallyPositive_exp_mul (fun i j hij ↦ ?_) (fun i j hij ↦ Nat.cast_lt.mpr hij)
   have hlt : (i : ℝ) < (j : ℝ) := Nat.cast_lt.mpr hij; nlinarith
+
 private lemma tendsto_smoothGauss_mulVec_atTop {n : ℕ} (y : Fin n → ℝ) :
     Filter.Tendsto (fun t : ℝ ↦ smoothGauss n t *ᵥ y) Filter.atTop (nhds y) := by
   have hentry : ∀ i j : Fin n, Filter.Tendsto (fun t : ℝ ↦ smoothGauss n t i j) Filter.atTop

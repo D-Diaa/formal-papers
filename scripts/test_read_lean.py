@@ -608,6 +608,37 @@ class ReadLeanScopeSliceAndCliTests(unittest.TestCase):
       self.assertIn("`TauCeti.LinearAlgebra.RootSystem.CartanMatrix`", msg3)
       self.assertIn("`TauCeti.LinearAlgebra.RootSystem.DynkinType`", msg3)
 
+  def test_no_push_hides_zero_cap_hints_and_symlinked_pkg_keeps_relative_path(self) -> None:
+    with tempfile.TemporaryDirectory() as td:
+      base = Path(td)
+      donor = base / "donor_mathlib"
+      (donor / "Mathlib/Demo").mkdir(parents=True)
+      src = "\n".join(f"def d_{i:04d} (x : Nat) : Nat := x + {i} * 12345" for i in range(1, 401))
+      (donor / "Mathlib/Demo/Linked.lean").write_text(src + "\n", encoding="utf-8")
+
+      root = base / "wt"
+      (root / ".lake/packages").mkdir(parents=True)
+      (root / ".lake/packages/mathlib").symlink_to(donor)
+
+      buf = io.StringIO()
+      prev = os.environ.get("FORMAL_PAPERS_NO_PUSH")
+      os.environ["FORMAL_PAPERS_NO_PUSH"] = "1"
+      try:
+        with contextlib.redirect_stdout(buf):
+          rc = rl.main(["--repo-root", str(root), "Mathlib.Demo.Linked", "--max-bytes", "2000"])
+      finally:
+        if prev is None:
+          os.environ.pop("FORMAL_PAPERS_NO_PUSH", None)
+        else:
+          os.environ["FORMAL_PAPERS_NO_PUSH"] = prev
+      self.assertEqual(rc, 0)
+      out = buf.getvalue()
+      self.assertTrue(out.startswith("=== .lake/packages/mathlib/Mathlib/Demo/Linked.lean ("), out[:120])
+      self.assertNotIn(str(donor), out)
+      self.assertIn("continue with `-L ", out)
+      self.assertNotIn("--max-bytes 0", out)
+      self.assertNotIn("--max-lines 0", out)
+
 
 if __name__ == "__main__":
   unittest.main()

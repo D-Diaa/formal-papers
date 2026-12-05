@@ -18,17 +18,20 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! # Conjugate-Self-Dual O-GMA Integral Congruence Lattice Index Bounds
-Faithful conjugate-self-dual DVR-GMAs, reduced off-diagonal ideals, Matlis duality, the
-Bellaïche–Chenevier extension injection, and integral congruence lattice index bounds. -/
+/-! # Conjugate-Self-Dual O-GMAs and Hecke Congruence Lattices
+Faithful conjugate-self-dual DVR-GMAs, reduced off-diagonal ideals and cycle-telescoping length
+bounds, DVR Matlis double-dual injectivity, residual diagonal representations, Hecke-stable
+congruence lattices, and 3-adic ground evaluations with sharpness counterexamples. -/
 public section
 namespace PaperLib.GmaCongruenceLattice
 open scoped BigOperators Pointwise Matrix
 /-! ## Section 1: Faithful O-GMAs and Conjugate-Self-Dual Anti-Involutions -/
 /-- Block-coordinate index type $\Sigma_{i \in \iota} \mathrm{Fin}(d_i)$. -/
 abbrev DirectSumIdx {ι : Type*} (d : ι → ℕ) : Type _ := Σ i : ι, Fin (d i)
+
 /-- Ambient direct-sum $K$-vector space $\bigoplus_{i \in \iota} K^{d_i}$. -/
 abbrev DirectSumSpace (K : Type*) {ι : Type*} (d : ι → ℕ) : Type _ := DirectSumIdx d → K
+
 /-- Faithful multi-block GMA over $\mathcal{O}$ realized by fractional blocks $B_{i,j} \le K$. -/
 structure FaithfulGma (O K : Type*) [CommRing O] [Field K] [Algebra O K] (ι : Type*) where
   /-- Fractional $\mathcal{O}$-submodule $B_{i,j} \subseteq K$. -/ block : ι → ι → Submodule O K
@@ -37,6 +40,7 @@ structure FaithfulGma (O K : Type*) [CommRing O] [Field K] [Algebra O K] (ι : T
   /-- $B_{i,i}=\mathcal{O}\cdot 1$. -/ block_diag : ∀ i, block i i = Submodule.span O {(1 : K)}
   /-- Multiplicativity $B_{ij}B_{jk}\le B_{ik}$. -/
   block_mul_le : ∀ i j k, ∀ x ∈ block i j, ∀ y ∈ block j k, x * y ∈ block i k
+
 /-- Faithful conjugate-self-dual $\mathcal{O}$-GMA of block ranks `d` (Bellaïche–Chenevier §1.8). -/
 structure CsdFaithfulGma (O K : Type*) [CommRing O] [Field K] [Algebra O K]
     {ι : Type*} [Fintype ι] [DecidableEq ι] (d : ι → ℕ) extends FaithfulGma O K ι where
@@ -60,9 +64,11 @@ variable (O K : Type*) [CommRing O] [Field K] [Algebra O K] {ι : Type*} (d : ι
 @[expose] def directSumEmb : (DirectSumIdx d → O) →ₗ[O] DirectSumSpace K d :=
   ⟨⟨fun v p => algebraMap O K (v p), fun _ _ => funext fun _ => map_add _ _ _⟩,
    fun _ _ => funext fun _ => by simp [Algebra.smul_def]⟩
+
 /-- Integral direct-sum lattice $L_{\oplus} = \bigoplus_{i \in \iota} \mathcal{O}^{d_i}$. -/
 @[expose] def directSumLattice : Submodule O (DirectSumSpace K d) :=
   LinearMap.range (directSumEmb O K d)
+
 /-- Coordinate inclusion of the $i$-th block into `DirectSumSpace K d`. -/
 @[expose] def blockIncl [DecidableEq ι] (i : ι) : (Fin (d i) → O) →ₗ[O] DirectSumSpace K d :=
   ⟨⟨fun w p => if h : p.fst = i then algebraMap O K (w (h ▸ p.snd)) else 0, fun _ _ => by
@@ -73,6 +79,7 @@ namespace FaithfulGma
 private lemma algebraMap_mem_block_diag (A : FaithfulGma O K ι) (i : ι) (r : O) :
     algebraMap O K r ∈ A.block i i :=
   A.block_diag i ▸ Submodule.mem_span_singleton.mpr ⟨r, by rw [Algebra.smul_def, mul_one]⟩
+
 private lemma smul_mem_block (A : FaithfulGma O K ι) {i j : ι} (r : O) {x : K}
     (hx : x ∈ A.block i j) : algebraMap O K r * x ∈ A.block i j := by
   simpa [Algebra.smul_def] using (A.block i j).smul_mem r hx
@@ -92,14 +99,17 @@ variable [Fintype ι] [DecidableEq ι]
   algebraMap_mem' r p q := by
     rw [Matrix.algebraMap_eq_diagonal, Matrix.diagonal_apply]; split_ifs with h
     exacts [h ▸ A.algebraMap_mem_block_diag p.fst r, (A.block p.fst q.fst).zero_mem]
+
 /-- Element type of the faithful $\mathcal{O}$-GMA of block ranks `d`. -/
 abbrev Elem (A : FaithfulGma O K ι) : Type _ := ↥(A.subalgebra d)
+
 /-- The $i$-th canonical orthogonal Peirce idempotent $e_i \in A.\mathrm{Elem}\, d$. -/
 @[expose] def idem (A : FaithfulGma O K ι) (i : ι) : A.Elem d :=
   ⟨Matrix.diagonal fun p : DirectSumIdx d => if p.fst = i then (1 : K) else 0, fun p q => by
     rw [Matrix.diagonal_apply]; split_ifs with h₁ h₂
     exacts [h₁ ▸ (by simpa using A.algebraMap_mem_block_diag p.fst 1),
       (A.block p.fst q.fst).zero_mem, (A.block p.fst q.fst).zero_mem]⟩
+
 /-- Single-entry GMA matrix unit placing `x ∈ A.block i j` at `(⟨i, a⟩, ⟨j, b⟩)`. -/
 @[expose] def singleBlock (A : FaithfulGma O K ι) (i j : ι) (a : Fin (d i)) (b : Fin (d j))
     (x : K) (hx : x ∈ A.block i j) : A.Elem d :=
@@ -110,15 +120,19 @@ end FaithfulGma
 namespace CsdFaithfulGma
 variable [Fintype ι] [DecidableEq ι] {d}
 private abbrev pairingMatK (A : CsdFaithfulGma O K d) := A.pairingMat.map (algebraMap O K)
+
 private abbrev pairingMatInvK (A : CsdFaithfulGma O K d) := A.pairingMatInv.map (algebraMap O K)
+
 private lemma pairingMatK_mul_inv (A : CsdFaithfulGma O K d) :
     A.pairingMatK * A.pairingMatInvK = 1 := by
   rw [pairingMatK, pairingMatInvK, ← Matrix.map_mul, A.pairingMat_mul_inv,
     Matrix.map_one _ (map_zero _) (map_one _)]
+
 private lemma pairingMatK_inv_mul (A : CsdFaithfulGma O K d) :
     A.pairingMatInvK * A.pairingMatK = 1 := by
   rw [pairingMatK, pairingMatInvK, ← Matrix.map_mul, A.pairingMat_inv_mul,
     Matrix.map_one _ (map_zero _) (map_one _)]
+
 /-- Adapted $\mathcal{O}$-linear anti-involution $\tau(x) = J^{-1} x^T J$ on `A.Elem d`. -/
 @[expose] def antiInv (A : CsdFaithfulGma O K d) : A.Elem d →ₗ[O] A.Elem d :=
   ⟨⟨fun x => ⟨A.pairingMatInv.map (algebraMap O K) * x.valᵀ * A.pairingMat.map (algebraMap O K),
@@ -137,6 +151,7 @@ private lemma pairingMatK_inv_mul (A : CsdFaithfulGma O K d) :
         · simp [A.pairingMatInv_block p s hs]⟩,
     fun _ _ => Subtype.ext (by simp [Matrix.transpose_add, Matrix.mul_add, Matrix.add_mul])⟩,
    fun _ _ => Subtype.ext (by simp [Matrix.transpose_smul])⟩
+
 /-- Anti-multiplicativity $\tau(xy) = \tau(y)\tau(x)$. -/
 @[simp] theorem antiInv_mul (A : CsdFaithfulGma O K d) (x y : A.Elem d) :
     A.antiInv (x * y) = A.antiInv y * A.antiInv x := Subtype.ext <| by
@@ -144,6 +159,7 @@ private lemma pairingMatK_inv_mul (A : CsdFaithfulGma O K d) :
     (A.pairingMatInvK * y.valᵀ * A.pairingMatK) * (A.pairingMatInvK * x.valᵀ * A.pairingMatK)
   rw [Matrix.transpose_mul]; simpa [Matrix.mul_assoc] using congrArg
     (fun M => A.pairingMatInvK * y.valᵀ * M * x.valᵀ * A.pairingMatK) A.pairingMatK_mul_inv.symm
+
 /-- Involutivity $\tau(\tau(x)) = x$. -/
 @[simp] theorem antiInv_antiInv (A : CsdFaithfulGma O K d) (x : A.Elem d) :
     A.antiInv (A.antiInv x) = x := Subtype.ext <| by
@@ -179,19 +195,24 @@ variable {O K : Type*} [CommRing O] [Field K] [Algebra O K] {ι : Type*}
 @[expose] def FaithfulGma.pairIdeal (A : FaithfulGma O K ι) (i j : ι) : Ideal O :=
   Submodule.comap (Algebra.linearMap O K)
     (Submodule.span O { z : K | ∃ x ∈ A.block i j, ∃ y ∈ A.block j i, z = x * y })
+
 /-- Total reducibility ideal $I_{\mathrm{tot}} = \sum_{i \ne j} I_{i,j}$. -/
 @[expose] def FaithfulGma.totalReducibilityIdeal (A : FaithfulGma O K ι) : Ideal O :=
   ⨆ (i : ι) (j : ι) (_ : i ≠ j), A.pairIdeal i j
+
 /-- Intermediate-path submodule $B'_{i,j} = \sum_{k \notin \{i,j\}} B_{i,k} B_{k,j}$. -/
 @[expose] def FaithfulGma.pathSubmodule (A : FaithfulGma O K ι) (i j : ι) : Submodule O K :=
   ⨆ (k : ι) (_ : k ≠ i) (_ : k ≠ j),
     Submodule.span O { z : K | ∃ x ∈ A.block i k, ∃ y ∈ A.block k j, z = x * y }
+
 /-- Denominator submodule $(I \cdot B_{i,j} + B'_{i,j}) \cap B_{i,j}$. -/
 @[expose] def FaithfulGma.reducedOffDiagDenom (A : FaithfulGma O K ι) (I : Ideal O) (i j : ι) :
     Submodule O (A.block i j) := (I • A.block i j ⊔ A.pathSubmodule i j).submoduleOf (A.block i j)
+
 /-- Reduced off-diagonal GMA module $\overline{B}_{i,j}(I) = B_{i,j} / (I B_{i,j} + B'_{i,j})$. -/
 abbrev FaithfulGma.ReducedOffDiag (A : FaithfulGma O K ι) (I : Ideal O) (i j : ι) : Type _ :=
   A.block i j ⧸ A.reducedOffDiagDenom I i j
+
 /-- Reduced off-diagonal GMA ideal $J^{\mathrm{red}}_{i,j}(I) = \mathrm{Ann}(\overline{B})$. -/
 @[expose] def FaithfulGma.reducedOffDiagIdeal (A : FaithfulGma O K ι) (I : Ideal O) (i j : ι) :
     Ideal O := (⊤ : Submodule O (A.ReducedOffDiag I i j)).annihilator
@@ -233,6 +254,7 @@ private lemma exists_zpow_span_eq_of_fg_ne_bot {ϖ : O} (hϖ : Irreducible ϖ)
       change ϖK ^ m * z = algebraMap O K (ϖ ^ k * q) at hz_eq
       rw [hz_eq, Algebra.smul_def, map_mul, map_pow, mul_left_comm, hpow, mul_comm]) :
       q • ϖK ^ ((k : ℤ) - m) = z) ▸ hz
+
 omit [IsDomain O] [IsDiscreteValuationRing O] in
 private lemma zpow_span_le_iff {ϖ : O} (hϖ : Irreducible ϖ) (v₁ v₂ : ℤ) :
     Submodule.span O {(algebraMap O K ϖ) ^ v₁} ≤ Submodule.span O {(algebraMap O K ϖ) ^ v₂} ↔
@@ -249,28 +271,34 @@ private lemma zpow_span_le_iff {ϖ : O} (hϖ : Irreducible ϖ) (v₁ v₂ : ℤ)
       zpow_sub₀ hϖK, div_mul_eq_mul_div, mul_comm (ϖK ^ v₂), hq, div_self (zpow_ne_zero v₁ hϖK)])
   cases hn : n with | zero => omega | succ k =>
     rw [hn, pow_succ', mul_assoc] at h1; exact hϖ.not_isUnit (isUnit_of_dvd_one ⟨_, h1.symm⟩)
+
 omit [IsDomain O] [IsDiscreteValuationRing O] in
 private lemma zpow_span_eq_imp {ϖ : O} (hϖ : Irreducible ϖ) {v₁ v₂ : ℤ}
     (h : Submodule.span O {(algebraMap O K ϖ) ^ v₁} = Submodule.span O {(algebraMap O K ϖ) ^ v₂}) :
     v₁ = v₂ :=
   le_antisymm ((zpow_span_le_iff hϖ _ _).mp h.symm.le) ((zpow_span_le_iff hϖ _ _).mp h.le)
+
 /-- DVR valuation exponent $v_{i,j} \in \mathbb{Z}$ with $B_{i,j} = \mathcal{O}\varpi^{v_{i,j}}$. -/
 noncomputable def FaithfulGma.blockVal (A : FaithfulGma O K ι) {ϖ : O} (hϖ : Irreducible ϖ)
     (i j : ι) : ℤ :=
   (exists_zpow_span_eq_of_fg_ne_bot hϖ (A.block_fg i j) (A.block_ne_bot i j)).choose
+
 /-- Exact fractional-ideal characterization $B_{i,j} = \mathcal{O} \cdot \varpi^{v_{i,j}}$. -/
 theorem FaithfulGma.block_eq_zpow_span (A : FaithfulGma O K ι) {ϖ : O} (hϖ : Irreducible ϖ)
     (i j : ι) : A.block i j = Submodule.span O {(algebraMap O K ϖ) ^ (A.blockVal hϖ i j)} :=
   (exists_zpow_span_eq_of_fg_ne_bot hϖ (A.block_fg i j) (A.block_ne_bot i j)).choose_spec
+
 /-- Uniqueness of the DVR valuation exponent $v_{i,j}$. -/
 theorem FaithfulGma.blockVal_eq_of_block_eq_zpow_span (A : FaithfulGma O K ι) {ϖ : O}
     (hϖ : Irreducible ϖ) (i j : ι) {v : ℤ}
     (h : A.block i j = Submodule.span O {(algebraMap O K ϖ) ^ v}) : A.blockVal hϖ i j = v :=
   zpow_span_eq_imp hϖ ((A.block_eq_zpow_span hϖ i j).symm.trans h)
+
 /-- Diagonal block valuation vanishes: $v_{i,i} = 0$. -/
 theorem FaithfulGma.blockVal_diag (A : FaithfulGma O K ι) {ϖ : O} (hϖ : Irreducible ϖ) (i : ι) :
     A.blockVal hϖ i i = 0 :=
   A.blockVal_eq_of_block_eq_zpow_span hϖ i i (by rw [A.block_diag i, zpow_zero])
+
 /-- Triangle inequality $v_{i,k} \le v_{i,j} + v_{j,k}$ from GMA multiplicativity. -/
 theorem FaithfulGma.blockVal_triangle (A : FaithfulGma O K ι) {ϖ : O} (hϖ : Irreducible ϖ)
     (i j k : ι) : A.blockVal hϖ i k ≤ A.blockVal hϖ i j + A.blockVal hϖ j k := by
@@ -280,25 +308,30 @@ theorem FaithfulGma.blockVal_triangle (A : FaithfulGma O K ι) {ϖ : O} (hϖ : I
     Submodule.span_singleton_le_iff_mem, zpow_add₀ hϖK]
   exact A.block_mul_le i j k _ (A.block_eq_zpow_span hϖ i j ▸ Submodule.subset_span rfl)
     _ (A.block_eq_zpow_span hϖ j k ▸ Submodule.subset_span rfl)
+
 /-- Nonnegativity $v_{i,j} + v_{j,i} \ge 0$ of pairwise valuation sums. -/
 theorem FaithfulGma.blockVal_add_symm_nonneg (A : FaithfulGma O K ι) {ϖ : O}
     (hϖ : Irreducible ϖ) (i j : ι) : 0 ≤ A.blockVal hϖ i j + A.blockVal hϖ j i := by
   simpa [A.blockVal_diag hϖ i] using A.blockVal_triangle hϖ i j i
+
 /-- CSD symmetry of block valuations $v_{j^*, i^*} = v_{i,j}$. -/
 theorem CsdFaithfulGma.blockVal_dual [Fintype ι] [DecidableEq ι] {d : ι → ℕ}
     (A : CsdFaithfulGma O K d) {ϖ : O} (hϖ : Irreducible ϖ) (i j : ι) :
     A.blockVal hϖ (A.dual j) (A.dual i) = A.blockVal hϖ i j :=
   A.blockVal_eq_of_block_eq_zpow_span hϖ _ _ (by rw [A.block_dual, ← A.block_eq_zpow_span hϖ])
+
 /-- Exact length formula for $\mathcal{O} / (\varpi^n)$ over a DVR. -/
 theorem dvr_length_quot_span_pow {ϖ : O} (hϖ : Irreducible ϖ) (n : ℕ) :
     Module.length O (O ⧸ Ideal.span {ϖ ^ n}) = n := by
   rw [← Ideal.span_singleton_pow, ← hϖ.maximalIdeal_eq]
   exact IsDiscreteValuationRing.length_quotient_pow_maximalIdeal O n
+
 private lemma span_pow_le_span_pow_iff {ϖ : O} (hϖ : Irreducible ϖ) (a b : ℕ) :
     Ideal.span {ϖ ^ a} ≤ Ideal.span {ϖ ^ b} ↔ b ≤ a := ⟨fun h => by
     have := Module.length_le_of_surjective (Submodule.factor h) (Submodule.factor_surjective h)
     rw [dvr_length_quot_span_pow hϖ, dvr_length_quot_span_pow hϖ] at this; exact_mod_cast this,
    fun h => Ideal.span_singleton_le_span_singleton.mpr (pow_dvd_pow ϖ h)⟩
+
 private lemma block_mul_span_eq (A : FaithfulGma O K ι) {ϖ : O} (hϖ : Irreducible ϖ) (i k j : ι) :
     Submodule.span O { z : K | ∃ x ∈ A.block i k, ∃ y ∈ A.block k j, z = x * y } =
       Submodule.span O {(algebraMap O K ϖ) ^ (A.blockVal hϖ i k + A.blockVal hϖ k j)} := by
@@ -312,6 +345,7 @@ private lemma block_mul_span_eq (A : FaithfulGma O K ι) {ϖ : O} (hϖ : Irreduc
   rcases Submodule.mem_span_singleton.mp (A.block_eq_zpow_span hϖ k j ▸ hy) with ⟨b, rfl⟩
   exact h ▸ Submodule.mem_span_singleton.mpr ⟨a * b, by
     simp only [Algebra.smul_def, map_mul, zpow_add₀ hϖK]; ring⟩
+
 /-- Exact DVR formula $I_{i,j} = (\varpi^{v_{i,j} + v_{j,i}})$. -/
 theorem FaithfulGma.pairIdeal_eq_span_pow (A : FaithfulGma O K ι) {ϖ : O} (hϖ : Irreducible ϖ)
     (i j : ι) :
@@ -323,6 +357,7 @@ theorem FaithfulGma.pairIdeal_eq_span_pow (A : FaithfulGma O K ι) {ϖ : O} (hϖ
   exact ⟨fun ⟨q, hq⟩ => ⟨q, IsFractionRing.injective O K (by
       rw [Algebra.smul_def] at hq; rw [map_mul, map_pow, mul_comm, hq])⟩,
     fun ⟨q, hq⟩ => ⟨q, by rw [Algebra.smul_def, hq, map_mul, map_pow, mul_comm]⟩⟩
+
 /-- For $|\iota| \ge 2$, the total reducibility ideal of a faithful DVR-GMA is nonzero. -/
 theorem FaithfulGma.totalReducibilityIdeal_ne_bot [Fintype ι] (A : FaithfulGma O K ι)
     (hcard : 2 ≤ Fintype.card ι) : A.totalReducibilityIdeal ≠ ⊥ := fun hb => by
@@ -332,6 +367,7 @@ theorem FaithfulGma.totalReducibilityIdeal_ne_bot [Fintype ι] (A : FaithfulGma 
     hb ▸ le_iSup_of_le i (le_iSup_of_le j (le_iSup_of_le hij le_rfl))
   rw [A.pairIdeal_eq_span_pow hϖ i j, le_bot_iff, Ideal.span_singleton_eq_bot] at hle
   exact pow_ne_zero _ hϖ.ne_zero hle
+
 /-- Over a DVR, `A.ReducedOffDiag I i j` is isomorphic to $\mathcal{O}/J^{\mathrm{red}}$. -/
 noncomputable def FaithfulGma.reducedOffDiagEquivQuot (A : FaithfulGma O K ι) (I : Ideal O)
     (i j : ι) : A.ReducedOffDiag I i j ≃ₗ[O] O ⧸ A.reducedOffDiagIdeal I i j := by
@@ -348,6 +384,7 @@ noncomputable def FaithfulGma.reducedOffDiagEquivQuot (A : FaithfulGma O K ι) (
   exact ⟨fun hr y => by obtain ⟨s, rfl⟩ := hsurj y; rw [← map_smul, smul_eq_mul, mul_comm,
       ← smul_eq_mul, map_smul, hr, smul_zero],
     fun hr => by simpa [← map_smul, smul_eq_mul, mul_one] using hr (φ 1)⟩
+
 /-- Reduced off-diagonal ideal formula via DVR valuations $v_{i,k}+v_{k,j}-v_{i,j}$. -/
 theorem FaithfulGma.reducedOffDiagIdeal_eq_iSup (A : FaithfulGma O K ι)
     {ϖ : O} (hϖ : Irreducible ϖ) (I : Ideal O) (i j : ι) :
@@ -388,6 +425,7 @@ theorem FaithfulGma.reducedOffDiagIdeal_eq_iSup (A : FaithfulGma O K ι)
     change r • (q • u) ∈ I • A.block i j ⊔ A.pathSubmodule i j
     rw [hsmul, A.block_eq_zpow_span hϖ i j, smul_comm]
     exact Submodule.smul_mem _ q ((hmem_J r).mpr hr)
+
 private lemma exists_reducedOffDiagIdeal_span_pow (A : FaithfulGma O K ι)
     {ϖ : O} (hϖ : Irreducible ϖ) {I : Ideal O} {N : ℕ} (hI : I = Ideal.span {ϖ ^ N}) (i j : ι) :
     ∃ m : ℕ, A.reducedOffDiagIdeal I i j = Ideal.span {ϖ ^ m} ∧ (m = N ∨ ∃ k : ι, k ≠ i ∧ k ≠ j ∧
@@ -407,6 +445,7 @@ private lemma exists_reducedOffDiagIdeal_span_pow (A : FaithfulGma O K ι)
     (iSup_le fun k => iSup_le fun hki => iSup_le fun hkj =>
       (span_pow_le_span_pow_iff hϖ _ (m + 1)).mpr (by
         have := hmk k hki hkj; have := hnone.2 k hki hkj; omega)))); omega
+
 private lemma directed_cycle_sum_ge {S : Type*} [Fintype S] (w : S → S → ℕ) (N : ℕ) (val : S → ℕ)
     (h_tri : ∀ a b c : S, w a c ≤ w a b + w b c) (h_sym : ∀ a b : S, a ≠ b → N ≤ w a b + w b a)
     (h_val : ∀ j : S, val j = N ∨ ∃ k : S, k ≠ j ∧ val j = w k j) (h_ne : Nonempty S) :
@@ -445,6 +484,7 @@ private lemma directed_cycle_sum_ge {S : Type*} [Fintype S] (w : S → S → ℕ
           fun h => by have := congrArg Fin.val h; dsimp at this; omega) (hinj (by simpa using heq))]
     exact hsum.trans <| (Finset.sum_image (f := val) (fun _ _ _ _ h => hinj h)).symm.trans_le <|
       Finset.sum_le_univ_sum_of_nonneg (fun _ => Nat.zero_le _)
+
 /-- **Cycle-Telescoping Reduced Off-Diagonal GMA Bound** on $\mathrm{length}(\mathcal{O}/I)$. -/
 theorem length_quot_le_sum_reducedOffDiag_row [Fintype ι] [DecidableEq ι]
     (A : FaithfulGma O K ι) (hcard : 2 ≤ Fintype.card ι) {I : Ideal O} (hI_ne : I ≠ ⊥)
@@ -508,6 +548,7 @@ theorem dvr_eval_quot_injective {I J : Ideal O} (hI : I ≠ ⊥) (hIJ : I ≤ J)
   rcases Ideal.mem_span_singleton.mp (hIN ▸ Ideal.Quotient.eq_zero_iff_mem.mp h0) with ⟨q, hq⟩
   exact Ideal.Quotient.eq.mpr (hJm ▸ Ideal.mem_span_singleton.mpr ⟨q, mul_left_cancel₀
     (pow_ne_zero (N - m) hϖ.ne_zero) (by rw [hq, ← mul_assoc, ← pow_add, Nat.sub_add_cancel hmN])⟩)
+
 /-- Exact cardinality–length formula $|M| = |\mathcal{O}/\mathfrak{p}|^{\mathrm{length}(M)}$. -/
 theorem dvr_natCard_eq_pow_length {M : Type*} [AddCommGroup M] [Module O M]
     (hfin : Module.length O M ≠ ⊤) :
@@ -553,7 +594,7 @@ theorem dvr_natCard_eq_pow_length {M : Type*} [AddCommGroup M] [Module O M]
         (Submodule.mkQ_surjective S), hker, ← Nat.card_congr eS.toEquiv,
       ih (P ⧸ S) ((WithTop.add_left_inj (by simp : (1 : ℕ∞) ≠ ⊤)).mp hses).symm, pow_succ']
 end DvrMatlisDuality
-/-! ## Section 4: Residual Representations, Twisted Hom-Cocycles, and Bellaïche–Chenevier 1.5.5 -/
+/-! ## Section 4: Residual Diagonal Representations and Off-Diagonal Block Maps -/
 section HomCohomologyAndExtensionInjection
 variable {O K : Type*} [CommRing O] [Field K] [Algebra O K]
 section GmaExtension
@@ -561,15 +602,18 @@ variable [IsFractionRing O K] {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι
 private noncomputable def FaithfulGma.diagEntry (A : FaithfulGma O K ι) (x : A.Elem d) (i : ι)
     (a b : Fin (d i)) : O :=
   (Submodule.mem_span_singleton.mp (A.block_diag i ▸ x.property ⟨i, a⟩ ⟨i, b⟩)).choose
+
 omit [IsFractionRing O K] in
 private lemma FaithfulGma.algebraMap_diagEntry (A : FaithfulGma O K ι) (x : A.Elem d) (i : ι)
     (a b : Fin (d i)) : algebraMap O K (A.diagEntry x i a b) = x.val ⟨i, a⟩ ⟨i, b⟩ := by
   have h := (Submodule.mem_span_singleton.mp
     (A.block_diag i ▸ x.property ⟨i, a⟩ ⟨i, b⟩)).choose_spec
   simpa [Algebra.smul_def, mul_one, diagEntry] using h
+
 private lemma FaithfulGma.diagEntry_eq (A : FaithfulGma O K ι) {x : A.Elem d} {i : ι}
     {a b : Fin (d i)} {r : O} (h : x.val ⟨i, a⟩ ⟨i, b⟩ = algebraMap O K r) :
     A.diagEntry x i a b = r := IsFractionRing.injective O K (by rw [A.algebraMap_diagEntry, h])
+
 /-- Diagonal block homomorphism $A \to M_{d_i}(\mathcal{O}/I)$ for $I \ge I_{\mathrm{tot}}$. -/
 noncomputable def FaithfulGma.diagModHom (d : ι → ℕ) (A : FaithfulGma O K ι) {I : Ideal O}
     (hI : A.totalReducibilityIdeal ≤ I) (i : ι) :
@@ -615,12 +659,14 @@ noncomputable def FaithfulGma.diagModHom (d : ι → ℕ) (A : FaithfulGma O K �
       by_cases h : a = b; · subst h; simp
       · simp [h]), Matrix.algebraMap_eq_diagonal, Matrix.diagonal_apply]
     split_ifs <;> rfl
+
 /-- Residual $i$-th block representation $\bar{\rho}_i : G \to \mathrm{GL}_{d_i}(\mathcal{O}/I)$. -/
 noncomputable def CsdGmaRep.residualDiagRep {A : CsdFaithfulGma O K d} {G : Type*} [Group G]
     {σ : G ≃* G} {μ : G →* Oˣ} (ρ : CsdGmaRep A G σ μ) {I : Ideal O}
     (hI : A.totalReducibilityIdeal ≤ I) (i : ι) :
     G →* (Matrix (Fin (d i)) (Fin (d i)) (O ⧸ I))ˣ :=
   (Units.map (A.diagModHom d hI i).toMonoidHom).comp ρ.toHom
+
 private noncomputable def offBlockMod (A : FaithfulGma O K ι) {I : Ideal O} {i j : ι}
     (φ : A.ReducedOffDiag I i j →ₗ[O] (O ⧸ I)) :
     A.Elem d →ₗ[O] Matrix (Fin (d i)) (Fin (d j)) (O ⧸ I) :=
@@ -630,16 +676,18 @@ private noncomputable def offBlockMod (A : FaithfulGma O K ι) {I : Ideal O} {i 
    fun _ _ => by ext _ _; simp [← map_smul, ← Submodule.Quotient.mk_smul]⟩
 end GmaExtension
 end HomCohomologyAndExtensionInjection
-/-! ## Section 5: Hecke-Stable Integral Congruence Lattices and Main Index Bounds -/
+/-! ## Section 5: Hecke-Stable Integral Lattices and Congruence Ideals -/
 section HeckeCongruenceLatticeBounds
 variable {O K : Type*} [CommRing O] [Field K] [Algebra O K] {ι : Type*}
 /-- Stability of a lattice $\Lambda \subseteq \bigoplus_i K^{d_i}$ under a faithful GMA $A$. -/
 @[expose] def IsHeckeStable [Fintype ι] [DecidableEq ι] {d : ι → ℕ}
     (A : FaithfulGma O K ι) (Λ : Submodule O (DirectSumSpace K d)) : Prop :=
   ∀ x : A.Elem d, ∀ v ∈ Λ, x.val.mulVec v ∈ Λ
+
 /-- Surjectivity of the $i$-th block projection from $\Lambda$ onto $\mathcal{O}^{d_i}$. -/
 @[expose] def SurjBlockProj {d : ι → ℕ} (Λ : Submodule O (DirectSumSpace K d)) (i : ι) : Prop :=
   ∀ w : Fin (d i) → O, ∃ v ∈ Λ, ∀ a : Fin (d i), v ⟨i, a⟩ = algebraMap O K (w a)
+
 /-- Hecke congruence ideal $I_i(\Lambda) = \{ r \in \mathcal{O} \mid r L_i \le \Lambda \}$. -/
 @[expose] def heckeCongruenceIdeal [DecidableEq ι] {d : ι → ℕ}
     (Λ : Submodule O (DirectSumSpace K d)) (i : ι) : Ideal O where
@@ -683,18 +731,23 @@ end HeckeCongruenceLatticeBounds
 section Padic3GroundEvaluations
 private lemma p3_finRes : Finite (ℤ_[3] ⧸ IsLocalRing.maximalIdeal ℤ_[3]) :=
   Finite.of_equiv (ZMod 3) (PadicInt.residueField (p := 3)).symm.toEquiv
+
 private lemma p3_card_pow (k : ℕ) : Nat.card (ℤ_[3] ⧸ Ideal.span {(3 : ℤ_[3]) ^ k}) = 3 ^ k := by
   have hk : RingHom.ker (PadicInt.toZModPow (p := 3) k) = Ideal.span {(3 : ℤ_[3]) ^ k} := by
     simpa only [Nat.cast_ofNat] using PadicInt.ker_toZModPow (p := 3) k
   rw [Nat.card_congr ((Ideal.quotEquivOfEq hk.symm).trans (RingHom.quotientKerEquivOfSurjective
     (ZMod.ringHom_surjective (PadicInt.toZModPow k)))).toEquiv, Nat.card_eq_fintype_card, ZMod.card]
+
 private lemma p3_two_unit : ∃ inv2 : ℤ_[3], inv2 * 2 = 1 := (IsLocalRing.notMem_maximalIdeal.mp (by
   rw [← PadicInt.ker_toZMod (p := 3), RingHom.mem_ker, map_ofNat]; decide)).exists_left_inv
+
 private noncomputable def p3SwapMat := Matrix.of fun p q : DirectSumIdx (fun _ : Fin 2 => 1) =>
   if q.fst = (if p.fst = 0 then 1 else 0) then (1 : ℤ_[3]) else 0
+
 private lemma p3SwapMat_sq : p3SwapMat * p3SwapMat = 1 := Matrix.ext fun ⟨i, a⟩ ⟨j, b⟩ => by
   fin_cases a; fin_cases b; fin_cases i <;> fin_cases j <;>
     simp [p3SwapMat, Matrix.mul_apply, Fintype.sum_sigma, Fin.sum_univ_two]
+
 /-- Concrete 2-block CSD $\mathbb{Z}_3$-GMA with $B_{0,1}=\mathbb{Z}_3$, $B_{1,0}=9\mathbb{Z}_3$. -/
 noncomputable def padic3CsdGma2 : CsdFaithfulGma ℤ_[3] ℚ_[3] (fun _ : Fin 2 => 1) :=
   ⟨⟨fun i j => if i = 1 ∧ j = 0 then Submodule.span ℤ_[3] {(9 : ℚ_[3])}
@@ -718,12 +771,14 @@ noncomputable def padic3CsdGma2 : CsdFaithfulGma ℤ_[3] ℚ_[3] (fun _ : Fin 2 
    Matrix.ext fun ⟨i, a⟩ ⟨j, b⟩ => by
      fin_cases a; fin_cases b; fin_cases i <;> fin_cases j <;> simp [p3SwapMat],
    fun i j => by fin_cases i <;> fin_cases j <;> rfl⟩
+
 private lemma p3Gma2_blockVal (i j : Fin 2) :
     padic3CsdGma2.blockVal (PadicInt.irreducible_p (p := 3)) i j = if i = 1 ∧ j = 0 then 2 else 0 :=
   padic3CsdGma2.blockVal_eq_of_block_eq_zpow_span (PadicInt.irreducible_p (p := 3)) i j <| by
     split_ifs with h
     · simp only [padic3CsdGma2, h, and_self, ↓reduceIte, Nat.cast_ofNat, map_ofNat]; norm_num
     · simp only [padic3CsdGma2, h, ↓reduceIte, zpow_zero]
+
 private lemma p3Gma2_tot : padic3CsdGma2.totalReducibilityIdeal = Ideal.span {(3 : ℤ_[3]) ^ 2} := by
   have hϖ : Irreducible (3 : ℤ_[3]) := PadicInt.irreducible_p (p := 3)
   refine le_antisymm (iSup_le fun i => iSup_le fun j => iSup_le fun h => by
@@ -732,18 +787,22 @@ private lemma p3Gma2_tot : padic3CsdGma2.totalReducibilityIdeal = Ideal.span {(3
     (show padic3CsdGma2.pairIdeal 1 0 = Ideal.span {(3 : ℤ_[3]) ^ 2} by
       rw [padic3CsdGma2.pairIdeal_eq_span_pow hϖ, p3Gma2_blockVal, p3Gma2_blockVal]; simp).symm.le
       |>.trans (le_iSup_of_le 1 (le_iSup_of_le 0 (le_iSup_of_le (by decide) le_rfl)))
+
 private lemma p3Gma2_red {i j : Fin 2} (hij : i ≠ j) (I : Ideal ℤ_[3]) :
     padic3CsdGma2.reducedOffDiagIdeal I i j = I := by
   rw [padic3CsdGma2.reducedOffDiagIdeal_eq_iSup (PadicInt.irreducible_p (p := 3))]
   exact sup_eq_left.mpr (iSup_le fun k => iSup_le fun hki => iSup_le fun hkj => by
     fin_cases i <;> fin_cases j <;> fin_cases k <;> simp_all)
+
 private lemma p3Red_card {i j : Fin 2} (h : i ≠ j) : Nat.card (ℤ_[3] ⧸
     padic3CsdGma2.reducedOffDiagIdeal padic3CsdGma2.totalReducibilityIdeal i j) = 9 := by
   rw [p3Gma2_red h, p3Gma2_tot, p3_card_pow]; norm_num
+
 private lemma p3_not_pow_dvd (a b : ℕ) (hab : a < b) (y : ℤ_[3])
     (h : (3 : ℤ_[3]) ^ a = (3 : ℤ_[3]) ^ b * y) : False := by
   have := (span_pow_le_span_pow_iff (PadicInt.irreducible_p (p := 3)) a b).mp
     ((Ideal.span_singleton_le_iff_mem _).mpr (Ideal.mem_span_singleton.mpr ⟨y, h⟩)); omega
+
 /-- Integral diagonal lattice $\Lambda_{a,b} = 3^a \mathbb{Z}_3 \oplus 3^b \mathbb{Z}_3$. -/
 noncomputable def padic3DiagLattice (a b : ℕ) :
     Submodule ℤ_[3] (DirectSumSpace ℚ_[3] (fun _ : Fin 2 => 1)) where
@@ -754,13 +813,16 @@ noncomputable def padic3DiagLattice (a b : ℕ) :
   zero_mem' := ⟨0, 0, by simp, by simp⟩
   smul_mem' := fun r _ ⟨x, y, hx, hy⟩ => ⟨r * x, r * y,
     by simp [hx, Algebra.smul_def, mul_left_comm], by simp [hy, Algebra.smul_def, mul_left_comm]⟩
+
 private lemma p3Diag_le (a b : ℕ) :
     padic3DiagLattice a b ≤ directSumLattice ℤ_[3] ℚ_[3] (fun _ : Fin 2 => 1) :=
   fun _ ⟨x, y, hx, hy⟩ => ⟨fun p => if p.fst = 0 then (3 : ℤ_[3]) ^ a * x else (3 : ℤ_[3]) ^ b * y,
     funext fun ⟨i, r⟩ => by fin_cases r; fin_cases i <;> simp [directSumEmb, hx, hy]⟩
+
 private lemma p3Diag_surj0 (b : ℕ) : SurjBlockProj (padic3DiagLattice 0 b) 0 := fun w =>
   ⟨fun p => if p.fst = 0 then algebraMap ℤ_[3] ℚ_[3] (w 0) else 0,
    ⟨w 0, 0, by simp, by simp⟩, fun r => by fin_cases r; simp⟩
+
 private lemma p3Diag_card (a b : ℕ) : Nat.card (directSumLattice ℤ_[3] ℚ_[3] (fun _ : Fin 2 => 1) ⧸
     (padic3DiagLattice a b).submoduleOf _) = 3 ^ a * 3 ^ b := by
   let e : (DirectSumIdx (fun _ : Fin 2 => 1) → ℤ_[3]) ≃ₗ[ℤ_[3]] directSumLattice ℤ_[3] ℚ_[3] _ :=
@@ -784,6 +846,7 @@ private lemma p3Diag_card (a b : ℕ) : Nat.card (directSumLattice ℤ_[3] ℚ_[
       rcases Ideal.Quotient.mk_surjective q₂ with ⟨r₂, rfl⟩
       exact ⟨e fun idx => if idx.fst = 0 then r₁ else r₂, by simp [ψ]⟩)).toEquiv,
     Nat.card_prod, p3_card_pow, p3_card_pow]
+
 private noncomputable def mkP3Mat (a b c d : ℤ_[3]) : padic3CsdGma2.Elem (fun _ : Fin 2 => 1) :=
   ⟨Matrix.of fun p q =>
     if p.fst = 0 then (if q.fst = 0 then algebraMap ℤ_[3] ℚ_[3] a else algebraMap ℤ_[3] ℚ_[3] b)
@@ -795,6 +858,7 @@ private noncomputable def mkP3Mat (a b c d : ℤ_[3]) : padic3CsdGma2.Elem (fun 
     exacts [⟨a, by simp [Algebra.smul_def]⟩, ⟨b, by simp [Algebra.smul_def]⟩,
       ⟨c, by simp only [Algebra.smul_def, map_mul, map_ofNat]; ring⟩,
       ⟨d, by simp [Algebra.smul_def]⟩]⟩
+
 private lemma p3Elem_decomp (x : padic3CsdGma2.Elem (fun _ : Fin 2 => 1)) :
     ∃ a b c d : ℤ_[3], x = mkP3Mat a b c d := by
   let m := fun {y z : ℚ_[3]} => (Submodule.mem_span_singleton (R := ℤ_[3]) (x := y) (y := z)).mp
@@ -808,14 +872,17 @@ private lemma p3Elem_decomp (x : padic3CsdGma2.Elem (fun _ : Fin 2 => 1)) :
     by simpa [mkP3Mat, Algebra.smul_def] using hb.symm,
     by simpa [mkP3Mat, Algebra.smul_def, map_mul, map_ofNat, mul_comm] using hc.symm,
     by simpa [mkP3Mat, Algebra.smul_def] using hd.symm]
+
 private lemma mkP3Mat_mul (a b c d a' b' c' d' : ℤ_[3]) :
     mkP3Mat a b c d * mkP3Mat a' b' c' d' =
       mkP3Mat (a * a' + 9 * b * c') (a * b' + b * d') (c * a' + d * c') (9 * c * b' + d * d') :=
   Subtype.ext <| Matrix.ext fun ⟨i, r⟩ ⟨j, s⟩ => by
     fin_cases r; fin_cases s; fin_cases i <;> fin_cases j <;>
       simp [mkP3Mat, Matrix.mul_apply, Fintype.sum_sigma, Fin.sum_univ_two] <;> ring
+
 private lemma mkP3Mat_one : mkP3Mat 1 0 0 1 = 1 := Subtype.ext <| Matrix.ext fun ⟨i, r⟩ ⟨j, s⟩ => by
   fin_cases r; fin_cases s; fin_cases i <;> fin_cases j <;> simp [mkP3Mat]
+
 private lemma mkP3Mat_antiInv (a b c d : ℤ_[3]) :
     padic3CsdGma2.antiInv (mkP3Mat a b c d) = mkP3Mat d b c a := Subtype.ext <|
   Matrix.ext fun ⟨i, r⟩ ⟨j, s⟩ => by
@@ -823,6 +890,7 @@ private lemma mkP3Mat_antiInv (a b c d : ℤ_[3]) :
       p3SwapMat.map (algebraMap ℤ_[3] ℚ_[3])) ⟨i, r⟩ ⟨j, s⟩ = _
     fin_cases r; fin_cases s; fin_cases i <;> fin_cases j <;>
       simp [p3SwapMat, mkP3Mat, Matrix.mul_apply, Fintype.sum_sigma, Fin.sum_univ_two]
+
 private lemma p3Diag_stab {n m : ℕ} (h1 : n ≤ m) (h2 : m ≤ n + 2) :
     IsHeckeStable padic3CsdGma2.toFaithfulGma (padic3DiagLattice n m) := by
   intro x v ⟨p, q, hp, hq⟩; rcases p3Elem_decomp x with ⟨a, b, c, d, rfl⟩
@@ -835,6 +903,7 @@ private lemma p3Diag_stab {n m : ℕ} (h1 : n ≤ m) (h2 : m ≤ n + 2) :
       rw [show (9 : ℚ_[3]) = 3 ^ 2 by norm_num, ← pow_add, add_comm 2 n, ← pow_add,
         Nat.add_sub_cancel' h2]
     linear_combination algebraMap ℤ_[3] ℚ_[3] c * algebraMap ℤ_[3] ℚ_[3] p * h9
+
 private noncomputable def p3RepHom :
     FreeGroup (Fin 3) →* (padic3CsdGma2.Elem (fun _ : Fin 2 => 1))ˣ :=
   FreeGroup.lift ![⟨mkP3Mat 1 0 0 (-1), mkP3Mat 1 0 0 (-1),
@@ -844,14 +913,17 @@ private noncomputable def p3RepHom :
       by rw [mkP3Mat_mul]; norm_num; exact mkP3Mat_one⟩,
     ⟨mkP3Mat 1 0 1 1, mkP3Mat 1 0 (-1) 1, by rw [mkP3Mat_mul]; norm_num; exact mkP3Mat_one,
       by rw [mkP3Mat_mul]; norm_num; exact mkP3Mat_one⟩]
+
 /-- Involutive automorphism $\sigma$ of $F_3$ adapted to `padic3CsdGma2`. -/
 def padic3Sigma : FreeGroup (Fin 3) ≃* FreeGroup (Fin 3) :=
   let φ := FreeGroup.lift ![FreeGroup.of (0 : Fin 3), (FreeGroup.of 1)⁻¹, (FreeGroup.of 2)⁻¹]
   have hinv : ∀ g, φ (φ g) = g := fun g => congrFun (congrArg DFunLike.coe <|
     FreeGroup.ext_hom (φ.comp φ) (MonoidHom.id _) fun i => by fin_cases i <;> simp [φ]) g
   ⟨⟨φ, φ, hinv, hinv⟩, map_mul φ⟩
+
 /-- Multiplier character $\mu : F_3 \to \mathbb{Z}_3^\times$ with $\mu(g_0) = -1$. -/
 noncomputable def padic3Mu : FreeGroup (Fin 3) →* ℤ_[3]ˣ := FreeGroup.lift ![-1, 1, 1]
+
 /-- Surjective conjugate-self-dual representation $F_3 \to \mathrm{padic3CsdGma2}^\times$. -/
 noncomputable def padic3GmaRep2 :
     CsdGmaRep padic3CsdGma2 (FreeGroup (Fin 3)) padic3Sigma padic3Mu := ⟨p3RepHom, fun g => by
@@ -875,11 +947,14 @@ noncomputable def padic3GmaRep2 :
           map_one, Units.val_one, h1])
       simpa [map_inv, mul_assoc, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul,
         ← Units.val_mul] using hmul⟩
+
 private lemma p3Diag_cong (a : ℕ) :
     padic3CsdGma2.totalReducibilityIdeal ≤ heckeCongruenceIdeal (padic3DiagLattice a 2) 1 := by
   intro r hr w; rw [p3Gma2_tot, Ideal.mem_span_singleton] at hr; rcases hr with ⟨c, rfl⟩
   exact ⟨0, c * w 0, by simp [blockIncl], by simp [blockIncl, Algebra.smul_def, mul_assoc]⟩
+
 /-! ## Section 7: Drop-One Sharpness Counterexamples -/
+
 /-- **Drop-One Sharpness ($I \le I_i(\Lambda)$)**: index $27 > 9$ on `padic3DiagLattice 0 3`. -/
 theorem sharpness_drop_heckeCongruence_divisibility :
     padic3DiagLattice 0 3 ≤ directSumLattice ℤ_[3] ℚ_[3] (fun _ : Fin 2 => 1) ∧
@@ -893,6 +968,7 @@ theorem sharpness_drop_heckeCongruence_divisibility :
   exact p3_not_pow_dvd 2 3 (by decide) y (IsFractionRing.injective ℤ_[3] ℚ_[3]
     (by simpa [blockIncl, Algebra.smul_def] using hy)),
   by rw [p3Diag_card]; norm_num, p3Red_card (by decide)⟩
+
 /-- **Drop-One Sharpness (`SurjBlockProj`)**: for $9 L_{\oplus}$, index $81 > 9$. -/
 theorem sharpness_drop_surjBlockProj :
     padic3DiagLattice 2 2 ≤ directSumLattice ℤ_[3] ℚ_[3] (fun _ : Fin 2 => 1) ∧
@@ -907,6 +983,7 @@ theorem sharpness_drop_surjBlockProj :
   exact p3_not_pow_dvd 0 2 (by decide) x (IsFractionRing.injective ℤ_[3] ℚ_[3]
     (by simpa [hx] using (hv 0).symm)),
   by rw [p3Diag_card]; norm_num, p3Red_card (by decide)⟩
+
 /-- **Drop-One Sharpness ($I_{\mathrm{tot}} \le I$)**: diagonal reduction mod $(27)$ fails. -/
 theorem sharpness_drop_totalReducibility_le :
     let I : Ideal ℤ_[3] := Ideal.span {(3 : ℤ_[3]) ^ 3}

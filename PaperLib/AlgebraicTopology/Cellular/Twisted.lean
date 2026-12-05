@@ -103,16 +103,20 @@ private lemma comp_mid_zero_right {C : Type*} [Category C] [HasZeroMorphisms C] 
     (a₁ : U ⟶ V) (a₂ : V ⟶ W) (f : W ⟶ X) (g : X ⟶ Y) (b : Y ⟶ Z) (h : f ≫ g = 0) :
     (a₁ ≫ a₂ ≫ f) ≫ (g ≫ b) = 0 := by
   rw [Category.assoc, Category.assoc, ← Category.assoc f, h, zero_comp, comp_zero, comp_zero]
+
 private lemma comp_cancel_iso_comp {C : Type*} [Category C] [HasZeroMorphisms C] {W X Y Z : C}
     (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ X) (k : X ⟶ Z)
     (hgh : g ≫ h = 𝟙 X) (hfk : f ≫ k = 0) : (f ≫ g) ≫ (h ≫ k) = 0 := by
   rw [Category.assoc, ← Category.assoc g, hgh, Category.id_comp, hfk]
+
 private lemma cancel_iso_comp {C : Type*} [Category C] {X Y Z : C}
     (g : X ⟶ Y) (h : Y ⟶ X) (k : X ⟶ Z) (hgh : g ≫ h = 𝟙 X) : g ≫ (h ≫ k) = k := by
   rw [← Category.assoc, hgh, Category.id_comp]
+
 private lemma comp_zero_right {C : Type*} [Category C] [HasZeroMorphisms C] {X Y Z W : C}
     (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W) (hfg : f ≫ g = 0) : f ≫ (g ≫ h) = 0 := by
   rw [← Category.assoc, hfg, zero_comp]
+
 private lemma comp_assoc_eq {C : Type*} [Category C] {V W X Y Z : C}
     (a : V ⟶ W) (b : W ⟶ X) (c : X ⟶ Y) (d : Y ⟶ Z) (f : V ⟶ Y)
     (hf : f = a ≫ b ≫ c) : a ≫ b ≫ c ≫ d = f ≫ d := by rw [hf, Category.assoc, Category.assoc]
@@ -199,23 +203,28 @@ variable (ι : Type w) (n : ℕ)
 private abbrev twistedSigmaShellPair : TopPair.{w} :=
   TopPair.ofSubset (X := TopCat.of (Σ _ : ι, closedBall (0 : Fin n → ℝ) 1))
     {p | 2⁻¹ ≤ ‖(p.2 : Fin n → ℝ)‖}
+
 private abbrev twistedSigmaOpenShellPair : TopPair.{w} :=
   TopPair.ofSubset (X := TopCat.of (Σ _ : ι, ball (0 : Fin n → ℝ) 1))
     {p | 2⁻¹ ≤ ‖(p.2 : Fin n → ℝ)‖}
+
 private lemma mapsTo_sphere_twistedShell :
     MapsTo (𝟙 (TopCat.of (Σ _ : ι, closedBall (0 : Fin n → ℝ) 1)))
       {p | ‖(p.2 : Fin n → ℝ)‖ = 1} {p | 2⁻¹ ≤ ‖(p.2 : Fin n → ℝ)‖} :=
   fun _ hp ↦ sigma_sphere_subset_shell ι n hp
+
 private lemma mapsTo_twistedShell_sphere :
     MapsTo (TopCat.ofHom (X := TopCat.of (Σ _ : ι, closedBall (0 : Fin n → ℝ) 1))
       (Y := TopCat.of (Σ _ : ι, closedBall (0 : Fin n → ℝ) 1)) ((sigmaRadialPush ι n).curry 1))
       {p | 2⁻¹ ≤ ‖(p.2 : Fin n → ℝ)‖} {p | ‖(p.2 : Fin n → ℝ)‖ = 1} := fun p hp ↦ by
   change ‖(((sigmaRadialPush ι n).curry 1 p).2 : Fin n → ℝ)‖ = 1
   rw [← (sigmaRadialHomotopy ι n).apply_one p]; exact norm_sigmaRadialHomotopy_one ι n hp
+
 private abbrev sigmaDiskPairToTwistedShellPair :
     sigmaDiskPair ι n ⟶ twistedSigmaShellPair ι n :=
   TopPair.ofSubsetMap (𝟙 (TopCat.of (Σ _ : ι, closedBall (0 : Fin n → ℝ) 1)))
     (mapsTo_sphere_twistedShell ι n)
+
 private abbrev twistedShellPairToSigmaDiskPair :
     twistedSigmaShellPair ι n ⟶ sigmaDiskPair ι n :=
   TopPair.ofSubsetMap (TopCat.ofHom ((sigmaRadialPush ι n).curry 1))

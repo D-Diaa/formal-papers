@@ -55,12 +55,16 @@ variable {Y : Type*} [SemilatticeInf Y] {S : Y → Type*} [∀ α, Semigroup (S 
 @[expose] def equivSigma (B : StrongSemilatticeBundle Y S) :
     StrongSemilattice B ≃ Σ α : Y, S α :=
   ⟨fun x ↦ ⟨x.idx, x.val⟩, fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 lemma equivSigma_def (B : StrongSemilatticeBundle Y S) :
     (equivSigma B : StrongSemilattice B → Σ α : Y, S α) = fun x ↦ ⟨x.idx, x.val⟩ := rfl
+
 @[simp, grind =] lemma equivSigma_apply (B : StrongSemilatticeBundle Y S)
     (x : StrongSemilattice B) : equivSigma B x = ⟨x.idx, x.val⟩ := rfl
+
 @[simp, grind =] lemma equivSigma_symm_apply (B : StrongSemilatticeBundle Y S)
     (p : Σ α : Y, S α) : (equivSigma B).symm p = ⟨p.1, p.2⟩ := rfl
+
 /-- Finiteness of `StrongSemilattice B` when `Y` and all fibers `S α` are finite. -/
 theorem finite_of_finite (B : StrongSemilatticeBundle Y S) [Finite Y] [∀ α, Finite (S α)] :
     Finite (StrongSemilattice B) := Finite.of_equiv (Σ α : Y, S α) (equivSigma B).symm
@@ -76,6 +80,7 @@ variable {Y : Type*} [SemilatticeInf Y] {G : Y → Type*} [∀ α, Group (G α)]
 @[simp, grind =] theorem StrongSemilatticeBundle.map_one (B : StrongSemilatticeBundle Y G)
     {α β : Y} (h : β ≤ α) : B.map h 1 = 1 :=
   mul_eq_left.mp (by rw [← map_mul, mul_one] : B.map h 1 * B.map h 1 = B.map h 1)
+
 /-- Connecting homomorphisms between group fibers preserve group inverses. -/
 @[simp, grind =] theorem StrongSemilatticeBundle.map_inv (B : StrongSemilatticeBundle Y G)
     {α β : Y} (h : β ≤ α) (x : G α) : B.map h x⁻¹ = (B.map h x)⁻¹ :=
@@ -86,27 +91,34 @@ namespace StrongSemilattice
 private lemma group_map_heq {B : StrongSemilatticeBundle Y G} {α β γ : Y}
     (h₁ : β ≤ α) (h₂ : γ ≤ α) (h : β = γ) (x : G α) :
     HEq (B.map h₁ x) (B.map h₂ x) := by subst h; rfl
+
 omit [SemilatticeInf Y] in
 private lemma group_mul_heq {α β : Y} (h : α = β) {a₁ a₂ : G α} {b₁ b₂ : G β}
     (h₁ : HEq a₁ b₁) (h₂ : HEq a₂ b₂) : HEq (a₁ * a₂) (b₁ * b₂) := by
   subst h; cases h₁; cases h₂; rfl
+
 omit [SemilatticeInf Y] in
 private lemma group_inv_heq {α β : Y} (h : α = β) {a : G α} {b : G β} (hab : HEq a b) :
     HEq a⁻¹ b⁻¹ := by subst h; cases hab; rfl
 
 /-- The fiber identity idempotent `⟨α, 1⟩` in a strong semilattice of groups. -/
 @[expose] def idem (B : StrongSemilatticeBundle Y G) (α : Y) : StrongSemilattice B := ⟨α, 1⟩
+
 lemma idem_def (B : StrongSemilatticeBundle Y G) :
     idem B = fun α ↦ (⟨α, 1⟩ : StrongSemilattice B) := rfl
+
 @[simp, grind =] lemma idem_idx (B : StrongSemilatticeBundle Y G) (α : Y) :
     (idem B α).idx = α := rfl
+
 @[simp, grind =] lemma idem_val (B : StrongSemilatticeBundle Y G) (α : Y) :
     (idem B α).val = 1 := rfl
+
 /-- Product of fiber idempotents corresponds to binary meet in `Y`. -/
 @[simp, grind =] theorem idem_mul_idem (B : StrongSemilatticeBundle Y G) (α β : Y) :
     idem B α * idem B β = idem B (α ⊓ β) := by
   change (⟨α, (1 : G α)⟩ : StrongSemilattice B) * ⟨β, 1⟩ = ⟨α ⊓ β, 1⟩
   exact mk_inj_iff.mpr (by simp only [B.map_one, mul_one])
+
 /-- Every fiber idempotent `idem B α` is central in `StrongSemilattice B`. -/
 theorem idem_mul_comm (B : StrongSemilatticeBundle Y G) (α : Y) (x : StrongSemilattice B) :
     idem B α * x = x * idem B α := by
@@ -116,18 +128,22 @@ theorem idem_mul_comm (B : StrongSemilatticeBundle Y G) (α : Y) (x : StrongSemi
     (B.map inf_le_left b * B.map inf_le_right (1 : G α))
   rw [B.map_one, B.map_one, one_mul, mul_one]
   exact group_map_heq inf_le_right inf_le_left hidx b
+
 /-- Left multiplication by the fiber idempotent fixes every element in that fiber. -/
 @[simp, grind =] theorem idem_mul_self_fiber {B : StrongSemilatticeBundle Y G}
     (x : StrongSemilattice B) : idem B x.idx * x = x := by
   rcases x with ⟨α, a⟩; exact (mk_mul_mk (1 : G α) a).trans (by rw [one_mul])
+
 /-- Right multiplication by the fiber idempotent fixes every element in that fiber. -/
 @[simp, grind =] theorem mul_idem_self_fiber {B : StrongSemilatticeBundle Y G}
     (x : StrongSemilattice B) : x * idem B x.idx = x := by
   rcases x with ⟨α, a⟩; exact (mk_mul_mk a (1 : G α)).trans (by rw [mul_one])
+
 /-- Every fiber identity `idem B α` is idempotent. -/
 theorem idem_isIdempotentElem (B : StrongSemilatticeBundle Y G) (α : Y) :
     IsIdempotentElem (idem B α) :=
   (idem_mul_idem B α α).trans (congrArg (idem B) (inf_idem α))
+
 /-- An element of a strong semilattice of groups is idempotent iff it is its fiber identity. -/
 theorem isIdempotentElem_iff_eq_idem {B : StrongSemilatticeBundle Y G}
     {x : StrongSemilattice B} : IsIdempotentElem x ↔ x = idem B x.idx := by
@@ -138,35 +154,45 @@ theorem isIdempotentElem_iff_eq_idem {B : StrongSemilatticeBundle Y G}
 /-- Fiberwise group inversion `⟨α, a⟩ ↦ ⟨α, a⁻¹⟩` on a strong semilattice of groups. -/
 @[expose] def groupInv {B : StrongSemilatticeBundle Y G} (x : StrongSemilattice B) :
     StrongSemilattice B := ⟨x.idx, x.val⁻¹⟩
+
 lemma groupInv_def (B : StrongSemilatticeBundle Y G) :
     (groupInv (B := B)) = fun x ↦ ⟨x.idx, x.val⁻¹⟩ := rfl
+
 @[simp, grind =] lemma groupInv_idx {B : StrongSemilatticeBundle Y G}
     (x : StrongSemilattice B) : x.groupInv.idx = x.idx := rfl
+
 @[simp, grind =] lemma groupInv_val {B : StrongSemilatticeBundle Y G}
     (x : StrongSemilattice B) : x.groupInv.val = x.val⁻¹ := rfl
+
 /-- Fiberwise group inversion is an involution. -/
 @[simp, grind =] theorem groupInv_involutive {B : StrongSemilatticeBundle Y G}
     (x : StrongSemilattice B) : x.groupInv.groupInv = x := by
   rcases x with ⟨α, a⟩; exact congrArg (mk α) (inv_inv a)
+
 /-- Multiplying an element by its fiberwise inverse on the right yields its fiber idempotent. -/
 @[simp, grind =] theorem mul_groupInv_self {B : StrongSemilatticeBundle Y G}
     (x : StrongSemilattice B) : x * x.groupInv = idem B x.idx := by
   rcases x with ⟨α, a⟩; exact (mk_mul_mk a a⁻¹).trans (congrArg (mk α) (mul_inv_cancel a))
+
 /-- Multiplying an element by its fiberwise inverse on the left yields its fiber idempotent. -/
 @[simp, grind =] theorem groupInv_mul_self {B : StrongSemilatticeBundle Y G}
     (x : StrongSemilattice B) : x.groupInv * x = idem B x.idx := by
   rcases x with ⟨α, a⟩; exact (mk_mul_mk a⁻¹ a).trans (congrArg (mk α) (inv_mul_cancel a))
+
 /-- Fiberwise inverse of a fiber idempotent is the same idempotent. -/
 @[simp, grind =] theorem groupInv_idem (B : StrongSemilatticeBundle Y G) (α : Y) :
     (idem B α).groupInv = idem B α := congrArg (mk α) inv_one
+
 /-- Fiber value of `x.groupInv * y` in $G_{x.\mathrm{idx} \sqcap y.\mathrm{idx}}$. -/
 theorem groupInv_mul_val {B : StrongSemilatticeBundle Y G} (x y : StrongSemilattice B) :
     (x.groupInv * y).val = (B.map inf_le_left x.val)⁻¹ * B.map inf_le_right y.val := by
   rcases x with ⟨α, a⟩; rcases y with ⟨β, b⟩; dsimp only [groupInv]; rw [mul_val, B.map_inv]
+
 /-- Fiber value of `x * y.groupInv` in $G_{x.\mathrm{idx} \sqcap y.\mathrm{idx}}$. -/
 theorem mul_groupInv_val {B : StrongSemilatticeBundle Y G} (x y : StrongSemilattice B) :
     (x * y.groupInv).val = B.map inf_le_left x.val * (B.map inf_le_right y.val)⁻¹ := by
   rcases x with ⟨α, a⟩; rcases y with ⟨β, b⟩; dsimp only [groupInv]; rw [mul_val, B.map_inv]
+
 /-- Fiberwise inversion is an anti-automorphism of `StrongSemilattice B`. -/
 theorem groupInv_mul {B : StrongSemilatticeBundle Y G} (x y : StrongSemilattice B) :
     (x * y).groupInv = y.groupInv * x.groupInv := by
@@ -184,10 +210,13 @@ theorem groupInv_mul {B : StrongSemilatticeBundle Y G} (x y : StrongSemilattice 
 @[expose] def idemHom (B : StrongSemilatticeBundle Y G) :
     InfSemigroup Y →ₙ* StrongSemilattice B :=
   ⟨fun y ↦ idem B y.val, fun a b ↦ (idem_mul_idem B a.val b.val).symm⟩
+
 lemma idemHom_def (B : StrongSemilatticeBundle Y G) :
     (idemHom B : InfSemigroup Y → StrongSemilattice B) = fun y ↦ idem B y.val := rfl
+
 @[simp, grind =] lemma idemHom_apply (B : StrongSemilatticeBundle Y G) (y : InfSemigroup Y) :
     idemHom B y = idem B y.val := rfl
+
 /-- The idempotent embedding `idemHom B` is injective. -/
 theorem idemHom_injective (B : StrongSemilatticeBundle Y G) : Function.Injective (idemHom B) :=
   fun _ _ h ↦ InfSemigroup.ext (congrArg idx h)
@@ -219,27 +248,37 @@ namespace CliffordKernel
 theorem conj_mem {B : StrongSemilatticeBundle Y G} (K : CliffordKernel B) {α : Y}
     {n : G α} (hn : n ∈ K.sub α) (g : G α) : g * n * g⁻¹ ∈ K.sub α :=
   (K.normal α).conj_mem n hn g
+
 /-- The top Clifford kernel, taking the full group $G_\alpha$ on every fiber. -/
 @[expose] def top (B : StrongSemilatticeBundle Y G) : CliffordKernel B where
   sub _ := ⊤; normal _ := inferInstance; map_mem _ _ _ _ _ := Subgroup.mem_top _
+
 @[simp, grind =] lemma top_sub (B : StrongSemilatticeBundle Y G) (α : Y) :
     (top B).sub α = ⊤ := rfl
+
 /-- The bottom Clifford kernel, taking $\{1\} \le G_\alpha$ on every fiber. -/
 @[expose] def bot (B : StrongSemilatticeBundle Y G) : CliffordKernel B where
   sub _ := ⊥; normal _ := inferInstance
   map_mem _ _ h _ hx := by rw [Subgroup.mem_bot] at hx ⊢; rw [hx, B.map_one h]
+
 @[simp, grind =] lemma bot_sub (B : StrongSemilatticeBundle Y G) (α : Y) :
     (bot B).sub α = ⊥ := rfl
+
 /-- `Top` instance on `CliffordKernel B`. -/
 instance instTop {B : StrongSemilatticeBundle Y G} : Top (CliffordKernel B) := ⟨top B⟩
+
 /-- `Bot` instance on `CliffordKernel B`. -/
 instance instBot {B : StrongSemilatticeBundle Y G} : Bot (CliffordKernel B) := ⟨bot B⟩
+
 /-- `CliffordKernel B` is always inhabited. -/
 instance instInhabited {B : StrongSemilatticeBundle Y G} : Inhabited (CliffordKernel B) := ⟨top B⟩
+
 @[simp, grind =] lemma coe_top_sub {B : StrongSemilatticeBundle Y G} (α : Y) :
     (⊤ : CliffordKernel B).sub α = ⊤ := rfl
+
 @[simp, grind =] lemma coe_bot_sub {B : StrongSemilatticeBundle Y G} (α : Y) :
     (⊥ : CliffordKernel B).sub α = ⊥ := rfl
+
 /-- If `Y` and all fibers `G α` are finite, then `CliffordKernel B` is finite. -/
 instance instFinite {B : StrongSemilatticeBundle Y G} [Finite Y] [∀ α, Finite (G α)] :
     Finite (CliffordKernel B) := by
@@ -248,6 +287,7 @@ instance instFinite {B : StrongSemilatticeBundle Y G} [Finite Y] [∀ α, Finite
     Finite.of_injective (fun H : Subgroup (G α) ↦ (H : Set (G α))) SetLike.coe_injective
   exact Finite.of_injective (fun K : CliffordKernel B ↦ K.sub) fun K₁ K₂ h ↦ by
     ext α g; have hα : K₁.sub α = K₂.sub α := congrFun h α; rw [hα]
+
 /-- Finiteness of `CliffordKernel B` when `Y` and all fibers are finite. -/
 theorem finite {B : StrongSemilatticeBundle Y G} [Finite Y] [∀ α, Finite (G α)] :
     Finite (CliffordKernel B) := inferInstance
@@ -264,6 +304,7 @@ theorem cliffordRel_def (B : StrongSemilatticeBundle Y G) (K : CliffordKernel B)
     (τ : InfSemigroup Y → InfSemigroup Y → Prop) :
     CliffordRel B K τ =
       fun x y ↦ τ ⟨x.idx⟩ ⟨y.idx⟩ ∧ (x * y.groupInv).val ∈ K.sub (x.idx ⊓ y.idx) := by rfl
+
 @[simp, grind =] theorem cliffordRel_iff {B : StrongSemilatticeBundle Y G} {K : CliffordKernel B}
     {τ : InfSemigroup Y → InfSemigroup Y → Prop} {x y : StrongSemilattice B} :
     CliffordRel B K τ x y ↔
@@ -408,18 +449,23 @@ namespace CliffordCongruencePair
 /-- The top congruence pair `(⊤, ⊤)` corresponding to the universal congruence. -/
 def top (B : StrongSemilatticeBundle Y G) : CliffordCongruencePair B where
   kernel := CliffordKernel.top B; trace := ⊤; compat _ _ _ _ _ _ := Subgroup.mem_top _
+
 /-- The bottom congruence pair `(⊥, ⊥)` corresponding to the equality congruence. -/
 def bot (B : StrongSemilatticeBundle Y G) : CliffordCongruencePair B where
   kernel := CliffordKernel.bot B; trace := ⊥
   compat α β _ x hx htr := by
     have hαβ : α = β := congrArg InfSemigroup.val htr; subst hαβ; rwa [B.map_refl] at hx
+
 /-- `Top` instance on `CliffordCongruencePair B`. -/
 instance instTop {B : StrongSemilatticeBundle Y G} : Top (CliffordCongruencePair B) := ⟨top B⟩
+
 /-- `Bot` instance on `CliffordCongruencePair B`. -/
 instance instBot {B : StrongSemilatticeBundle Y G} : Bot (CliffordCongruencePair B) := ⟨bot B⟩
+
 /-- `CliffordCongruencePair B` is always inhabited. -/
 instance instInhabited {B : StrongSemilatticeBundle Y G} :
     Inhabited (CliffordCongruencePair B) := ⟨top B⟩
+
 /-- Projection `(p.kernel, p.trace)` of a congruence pair is injective. -/
 theorem toProd_injective (B : StrongSemilatticeBundle Y G) :
     Function.Injective (fun p : CliffordCongruencePair B ↦ (p.kernel, p.trace)) :=
@@ -519,6 +565,7 @@ def ofCon {B : StrongSemilatticeBundle Y G} (c : Con (StrongSemilattice B)) :
 @[simp, grind =] theorem mem_ofCon_kernel_sub_iff {B : StrongSemilatticeBundle Y G}
     (c : Con (StrongSemilattice B)) {α : Y} {g : G α} :
     g ∈ (ofCon c).kernel.sub α ↔ c ⟨α, g⟩ (StrongSemilattice.idem B α) := Iff.rfl
+
 @[simp, grind =] theorem ofCon_trace_iff {B : StrongSemilatticeBundle Y G}
     (c : Con (StrongSemilattice B)) {α β : Y} :
     (ofCon c).trace ⟨α⟩ ⟨β⟩ ↔ c (StrongSemilattice.idem B α) (StrongSemilattice.idem B β) :=
@@ -582,9 +629,11 @@ end CliffordCongruencePair
     Con (StrongSemilattice B) ≃ CliffordCongruencePair B :=
   ⟨CliffordCongruencePair.ofCon, CliffordCongruencePair.toCon,
     CliffordCongruencePair.toCon_ofCon, CliffordCongruencePair.ofCon_toCon⟩
+
 @[simp, grind =] lemma StrongSemilattice.conEquivCliffordCongruencePair_apply
     (B : StrongSemilatticeBundle Y G) (c : Con (StrongSemilattice B)) :
     conEquivCliffordCongruencePair B c = CliffordCongruencePair.ofCon c := rfl
+
 @[simp, grind =] lemma StrongSemilattice.conEquivCliffordCongruencePair_symm_apply
     (B : StrongSemilatticeBundle Y G) (p : CliffordCongruencePair B) :
     (conEquivCliffordCongruencePair B).symm p = p.toCon := rfl
@@ -597,15 +646,18 @@ section ConcreteWitness
 private def boolGroupFiber : Bool → Type
   | false => Unit
   | true => Multiplicative (ZMod 2)
+
 private instance instGroupBoolGroupFiber : ∀ α : Bool, Group (boolGroupFiber α)
   | false => inferInstanceAs (Group Unit)
   | true => inferInstanceAs (Group (Multiplicative (ZMod 2)))
+
 private def boolBundleMap :
     ∀ ⦃α β : Bool⦄, β ≤ α → boolGroupFiber α →ₙ* boolGroupFiber β
   | false, false, _ => MulHom.id Unit
   | true, true, _ => MulHom.id (Multiplicative (ZMod 2))
   | true, false, _ => ⟨fun _ ↦ (), fun _ _ ↦ rfl⟩
   | false, true, h => False.elim (Bool.false_ne_true (le_antisymm (Bool.false_le true) h))
+
 private def boolBundle : StrongSemilatticeBundle Bool boolGroupFiber where
   map := boolBundleMap
   map_refl α _ := by cases α <;> rfl

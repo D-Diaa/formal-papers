@@ -85,6 +85,7 @@ private lemma isUnit_adjoint_comp_self_of_lower_bound {T : E →L[𝕜] F} {c : 
     norm_pow, RCLike.norm_ofReal, abs_norm]
   calc ‖x‖ ^ 2 * (⟨c ^ 2, sq_nonneg c⟩ : ℝ≥0) = (c * ‖x‖) ^ 2 := by push_cast; ring
     _ ≤ ‖T x‖ ^ 2 := pow_le_pow_left₀ (mul_nonneg hc.le (norm_nonneg x)) (hbound x) 2
+
 /-- On complete inner product spaces, `T` has a continuous left inverse iff `T.adjoint.comp T` is a
 unit. -/
 theorem hasLeftInverse_iff_isUnit_adjoint_comp_self {T : E →L[𝕜] F} :
@@ -94,6 +95,7 @@ theorem hasLeftInverse_iff_isUnit_adjoint_comp_self {T : E →L[𝕜] F} :
   · obtain ⟨c, hc, hbound⟩ := HasLeftInverse.exists_lower_bound h
     exact isUnit_adjoint_comp_self_of_lower_bound hc hbound
   · change (↑(hunit.unit⁻¹) : E →L[𝕜] E) * (T.adjoint.comp T) = 1; exact hunit.val_inv_mul
+
 /-- On complete inner product spaces, `T` has a continuous left inverse iff `T` is uniformly bounded
 below. -/
 theorem hasLeftInverse_iff_exists_lower_bound {T : E →L[𝕜] F} :
@@ -101,6 +103,7 @@ theorem hasLeftInverse_iff_exists_lower_bound {T : E →L[𝕜] F} :
   ⟨HasLeftInverse.exists_lower_bound, fun ⟨_, hc, hbound⟩ ↦
     hasLeftInverse_iff_isUnit_adjoint_comp_self.mpr
       (isUnit_adjoint_comp_self_of_lower_bound hc hbound)⟩
+
 /-- The Gram operator `T.adjoint.comp T` of a left-invertible Hilbert-space operator is a unit. -/
 theorem HasLeftInverse.isUnit_adjoint_comp_self {T : E →L[𝕜] F} (h : T.HasLeftInverse) :
     IsUnit (T.adjoint.comp T) := hasLeftInverse_iff_isUnit_adjoint_comp_self.mp h
@@ -118,16 +121,23 @@ section DefsExplicit
 variable (D : Digraph V)
 /-- `(D, r)` is a rooted directed tree if `D` is a rooted tree and `r` is a source of `D`. -/
 def IsRootedDirectedTree (r : V) : Prop := D.IsRootedTree ∧ D.IsSource r
+
 lemma isRootedDirectedTree_def (r : V) :
     IsRootedDirectedTree D r = (D.IsRootedTree ∧ D.IsSource r) := by rfl
+
 /-- A digraph is leafless if no vertex is a sink (every vertex has at least one outgoing arc). -/
 def IsLeafless : Prop := ∀ v : V, ¬ D.IsSink v
+
 lemma isLeafless_def : IsLeafless D = ∀ v : V, ¬ D.IsSink v := by rfl
+
 @[simp, grind =] theorem iteratedChildren_zero (v : V) : iteratedChildren D 0 v = {v} := by rfl
+
 @[simp, grind =] theorem iteratedChildren_succ (n : ℕ) (v : V) :
     iteratedChildren D (n + 1) v = ⋃ u ∈ iteratedChildren D n v, D.outNeighborSet u := by rfl
+
 /-- Single-step iterated children coincide with `D.outNeighborSet v`. -/
 theorem iteratedChildren_one (v : V) : iteratedChildren D 1 v = D.outNeighborSet v := by simp
+
 /-- Semigroup law for iterated child sets `(m + n)`. -/
 theorem iteratedChildren_add (m n : ℕ) (v : V) :
     iteratedChildren D (m + n) v = ⋃ u ∈ iteratedChildren D m v, iteratedChildren D n u := by
@@ -138,27 +148,37 @@ theorem iteratedChildren_add (m n : ℕ) (v : V) :
     simp only [Set.mem_iUnion, iteratedChildren_succ]
     exact ⟨fun ⟨x, ⟨u, hu, hx⟩, hw⟩ ↦ ⟨u, hu, x, hx, hw⟩,
       fun ⟨u, hu, x, hx, hw⟩ ↦ ⟨x, ⟨u, hu, hx⟩, hw⟩⟩
+
 /-- Geodesic depth of a vertex `v` relative to `r` in `D.toSimpleGraphInclusive`. -/
 noncomputable def treeDepth (r v : V) : ℕ := D.toSimpleGraphInclusive.vertexLength r v
+
 lemma treeDepth_def (r v : V) : treeDepth D r v = D.toSimpleGraphInclusive.vertexLength r v := by
   rfl
+
 @[simp, grind =] theorem treeDepth_root (r : V) : treeDepth D r r = 0 :=
   SimpleGraph.vertexLength_self _ r
+
 /-- The `n`-th generation `\mathcal{G}_n = \{v \in V \mid d_v = n\}` of `D` relative to `r`. -/
 def treeGeneration (r : V) (n : ℕ) : Set V := {v : V | treeDepth D r v = n}
+
 lemma treeGeneration_def (r : V) (n : ℕ) :
     treeGeneration D r n = {v : V | treeDepth D r v = n} := by rfl
+
 /-- Distinct generations of `D` are disjoint. -/
 theorem pairwise_disjoint_treeGeneration (r : V) :
     Pairwise fun m n : ℕ ↦ Disjoint (treeGeneration D r m) (treeGeneration D r n) :=
   fun _ _ hmn ↦ Set.disjoint_left.mpr fun _ hvm hvn ↦ hmn (hvm.symm.trans hvn)
+
 /-- The set `V_\prec` of branching vertices (vertices with at least two distinct out-neighbors). -/
 def branchingVertices : Set V := {v : V | (D.outNeighborSet v).Nontrivial}
+
 lemma branchingVertices_def : branchingVertices D = {v : V | (D.outNeighborSet v).Nontrivial} := by
   rfl
+
 /-- The branching index `k_{\mathcal{T}} \in \mathbb{N} \cup \{\infty\}` of `(D, r)`. -/
 noncomputable def branchingIndex (r : V) : ℕ∞ :=
   sSup ((fun v ↦ ((treeDepth D r v + 1 : ℕ) : ℕ∞)) '' branchingVertices D)
+
 lemma branchingIndex_def (r : V) : branchingIndex D r =
     sSup ((fun v ↦ ((treeDepth D r v + 1 : ℕ) : ℕ∞)) '' branchingVertices D) := by rfl
 end DefsExplicit
@@ -166,17 +186,23 @@ section DefsImplicit
 variable {D : Digraph V}
 @[grind =] theorem isRootedDirectedTree_iff {r : V} :
     IsRootedDirectedTree D r ↔ D.IsRootedTree ∧ D.IsSource r := .rfl
+
 @[grind =] theorem isLeafless_iff : IsLeafless D ↔ ∀ v : V, ¬ D.IsSink v := .rfl
+
 @[grind =] theorem isLeafless_iff_outNeighborSet_nonempty :
     IsLeafless D ↔ ∀ v : V, (D.outNeighborSet v).Nonempty := by
   simp_rw [isLeafless_iff, isSink_iff_outNeighborSet_eq_empty, Set.nonempty_iff_ne_empty]
+
 @[simp, grind =] theorem mem_treeGeneration_iff {r v : V} {n : ℕ} :
     v ∈ treeGeneration D r n ↔ treeDepth D r v = n := .rfl
+
 @[simp, grind =] theorem mem_branchingVertices_iff {v : V} :
     v ∈ branchingVertices D ↔ (D.outNeighborSet v).Nontrivial := .rfl
+
 /-- If `v ∈ branchingVertices D`, then `treeDepth D r v + 1 ≤ branchingIndex D r`. -/
 theorem le_branchingIndex_of_mem_branchingVertices {r v : V} (hv : v ∈ branchingVertices D) :
     ((treeDepth D r v + 1 : ℕ) : ℕ∞) ≤ branchingIndex D r := le_sSup ⟨v, hv, rfl⟩
+
 /-- The branching index vanishes if and only if `D` has no branching vertices. -/
 @[simp] theorem branchingIndex_eq_zero_iff {r : V} :
     branchingIndex D r = 0 ↔ branchingVertices D = ∅ := by
@@ -190,13 +216,18 @@ end DefsImplicit
 section TreeAPI1
 variable {D : Digraph V} {r : V}
 theorem IsRootedDirectedTree.isRootedTree (hD : IsRootedDirectedTree D r) : D.IsRootedTree := hD.1
+
 theorem IsRootedDirectedTree.isSource_root (hD : IsRootedDirectedTree D r) : D.IsSource r := hD.2
+
 theorem IsRootedDirectedTree.isTree (hD : IsRootedDirectedTree D r) :
     D.toSimpleGraphInclusive.IsTree := hD.1.isOrientedTree.2
+
 theorem IsRootedDirectedTree.isOriented (hD : IsRootedDirectedTree D r) : D.IsOriented :=
   hD.1.isRootedForest.isOriented
+
 theorem IsRootedDirectedTree.isAcyclic (hD : IsRootedDirectedTree D r) : D.IsAcyclic :=
   hD.1.isAcyclic
+
 /-- Directed arcs in `(D, r)` coincide with outward geodesic children in
 `D.toSimpleGraphInclusive`. -/
 theorem IsRootedDirectedTree.adj_iff_isChild (hD : IsRootedDirectedTree D r) {u v : V} :
@@ -224,14 +255,17 @@ theorem IsRootedDirectedTree.adj_iff_isChild (hD : IsRootedDirectedTree D r) {u 
   · exact hc
   · exact (hD.isOriented.not_adj_symm huv
       ((hD.isTree.isAncestor_treeParent_of_isChild hc) ▸ hpar_adj _ u rfl hc.ne_root)).elim
+
 /-- No directed arc in `(D, r)` enters the root `r`. -/
 theorem IsRootedDirectedTree.ne_root_of_adj {u v : V} (hD : IsRootedDirectedTree D r)
     (h : D.Adj u v) : v ≠ r := (hD.adj_iff_isChild.mp h).ne_root
+
 /-- In `(D, r)`, `r` is the unique source of `D`. -/
 theorem IsRootedDirectedTree.isSource_iff {v : V} (hD : IsRootedDirectedTree D r) :
     D.IsSource v ↔ v = r :=
   ⟨fun hv ↦ by_contra fun hne ↦ hv _ (hD.adj_iff_isChild.mpr (hD.isTree.isChild_treeParent hne)),
     fun h ↦ h ▸ hD.2⟩
+
 /-- The out-neighborhood of `v` in `(D, r)` equals `hD.isTree.children r v`. -/
 theorem IsRootedDirectedTree.outNeighborSet_eq_children (hD : IsRootedDirectedTree D r) (v : V) :
     D.outNeighborSet v = hD.isTree.children r v := Set.ext fun _ ↦ hD.adj_iff_isChild
@@ -239,8 +273,10 @@ end TreeAPI1
 /-- The unique parent of `v` in `(D, r)`, normalized to send `r` to `r`. -/
 noncomputable def treeParent (D : Digraph V) {r : V} (hD : IsRootedDirectedTree D r) (v : V) : V :=
   hD.isTree.treeParent r v
+
 lemma treeParent_def (D : Digraph V) {r : V} (hD : IsRootedDirectedTree D r) (v : V) :
     treeParent D hD v = hD.isTree.treeParent r v := by rfl
+
 @[simp, grind =] theorem treeParent_root (D : Digraph V) {r : V} (hD : IsRootedDirectedTree D r) :
     treeParent D hD r = r := hD.isTree.treeParent_root r
 section TreeAPI2
@@ -249,15 +285,18 @@ variable {D : Digraph V} {r : V}
 theorem IsRootedDirectedTree.adj_treeParent_of_ne {v : V} (hD : IsRootedDirectedTree D r)
     (hv : v ≠ r) : D.Adj (treeParent D hD v) v :=
   hD.adj_iff_isChild.mpr (hD.isTree.isChild_treeParent hv)
+
 /-- If `D.Adj u v` in `(D, r)`, then `treeParent D hD v = u`. -/
 theorem IsRootedDirectedTree.treeParent_eq_of_adj {u v : V} (hD : IsRootedDirectedTree D r)
     (h : D.Adj u v) : treeParent D hD v = u :=
   hD.isTree.isAncestor_treeParent_of_isChild (hD.adj_iff_isChild.mp h)
+
 /-- Characterization of arcs via `treeParent`: `D.Adj u v ↔ v ≠ r ∧ treeParent D hD v = u`. -/
 theorem IsRootedDirectedTree.adj_iff_ne_root_and_treeParent_eq {u v : V}
     (hD : IsRootedDirectedTree D r) : D.Adj u v ↔ v ≠ r ∧ treeParent D hD v = u :=
   ⟨fun h ↦ ⟨hD.ne_root_of_adj h, hD.treeParent_eq_of_adj h⟩,
     fun ⟨hv, hpar⟩ ↦ hpar ▸ hD.adj_treeParent_of_ne hv⟩
+
 /-- Every vertex in a rooted directed tree is reachable from the root along directed arcs. -/
 theorem IsRootedDirectedTree.reflTransGen_root (hD : IsRootedDirectedTree D r) (v : V) :
     ReflTransGen D.Adj r v := by
@@ -271,6 +310,7 @@ theorem IsRootedDirectedTree.reflTransGen_root (hD : IsRootedDirectedTree D r) (
     have hdist_p : D.toSimpleGraphInclusive.dist r (treeParent D hD w) = d := by
       have := (hD.isTree.isChild_iff_adj_and_dist_eq.mp hcpw).2; omega
     exact (ih _ hdist_p).tail (hD.adj_treeParent_of_ne hw)
+
 private lemma transGen_of_isPath_cons (hor : D.IsOrientationOf D.toSimpleGraphInclusive)
     (hin : ∀ v : V, (D.inNeighborSet v).Subsingleton) :
     ∀ {u v w : V} (huv : D.toSimpleGraphInclusive.Adj u v)
@@ -282,6 +322,7 @@ private lemma transGen_of_isPath_cons (hor : D.IsOrientationOf D.toSimpleGraphIn
     have hvz_d : D.Adj v z :=
       (hor.adj_or_adj_of_adj hvz).elim id fun hzv ↦ (huz (hin v huv_d hzv)).elim
     exact TransGen.head huv_d (transGen_of_isPath_cons hor hin hvz q' hp.of_cons hvz_d)
+
 /-- `(D, r)` is a rooted directed tree iff `r` is a source, in-degrees are `≤ 1`, and every vertex
 is reachable from `r` along directed arcs. -/
 theorem isRootedDirectedTree_iff_forall_reflTransGen : IsRootedDirectedTree D r ↔
@@ -325,6 +366,7 @@ theorem isRootedDirectedTree_iff_forall_reflTransGen : IsRootedDirectedTree D r 
       exact (hor.adj_or_adj_of_adj hv₀v₁).elim (hno_fwd q hq_path hq_len)
         (hno_fwd q.reverse hq_path.reverse (by rwa [SimpleGraph.Walk.length_reverse]))
   exact ⟨⟨⟨hacycD.isOriented, ⟨hconn, hacycG⟩⟩, hin⟩, hr⟩
+
 /-- Walking `n` parent steps backwards from any `w ∈ iteratedChildren D n u` recovers `u`. -/
 theorem IsRootedDirectedTree.iterate_treeParent_of_mem_iteratedChildren
     (hD : IsRootedDirectedTree D r) {n : ℕ} {u w : V} (hw : w ∈ iteratedChildren D n u) :
@@ -335,6 +377,7 @@ theorem IsRootedDirectedTree.iterate_treeParent_of_mem_iteratedChildren
     simp only [iteratedChildren_succ, Set.mem_iUnion, mem_outNeighborSet_iff] at hw
     obtain ⟨x, hx, hxw⟩ := hw; rw [Function.iterate_succ_apply, hD.treeParent_eq_of_adj hxw]
     exact ih hx
+
 /-- For distinct `u ≠ v`, `iteratedChildren D n u` and `iteratedChildren D n v` are disjoint. -/
 theorem IsRootedDirectedTree.disjoint_iteratedChildren_of_ne {u v : V}
     (hD : IsRootedDirectedTree D r) (huv : u ≠ v) (n : ℕ) :
@@ -342,14 +385,18 @@ theorem IsRootedDirectedTree.disjoint_iteratedChildren_of_ne {u v : V}
   Set.disjoint_left.mpr fun _ hwu hwv ↦ huv
     ((hD.iterate_treeParent_of_mem_iteratedChildren hwu).symm.trans
       (hD.iterate_treeParent_of_mem_iteratedChildren hwv))
+
 theorem IsRootedDirectedTree.treeDepth_eq_zero_iff {v : V} (hD : IsRootedDirectedTree D r) :
     treeDepth D r v = 0 ↔ v = r := hD.isTree.vertexLength_eq_zero_iff
+
 theorem IsRootedDirectedTree.treeDepth_of_adj {u v : V} (hD : IsRootedDirectedTree D r)
     (h : D.Adj u v) : treeDepth D r v = treeDepth D r u + 1 :=
   (hD.adj_iff_isChild.mp h).vertexLength_eq
+
 theorem IsRootedDirectedTree.treeDepth_treeParent_add_one {v : V} (hD : IsRootedDirectedTree D r)
     (hv : v ≠ r) : treeDepth D r (treeParent D hD v) + 1 = treeDepth D r v :=
   (hD.treeDepth_of_adj (hD.adj_treeParent_of_ne hv)).symm
+
 /-- Every vertex in `iteratedChildren D n v` has depth `treeDepth D r v + n`. -/
 theorem IsRootedDirectedTree.treeDepth_of_mem_iteratedChildren {v w : V}
     (hD : IsRootedDirectedTree D r) {n : ℕ} (hw : w ∈ iteratedChildren D n v) :
@@ -359,6 +406,7 @@ theorem IsRootedDirectedTree.treeDepth_of_mem_iteratedChildren {v w : V}
   | succ n ih =>
     simp only [iteratedChildren_succ, Set.mem_iUnion, mem_outNeighborSet_iff] at hw
     obtain ⟨u, hu, huw⟩ := hw; rw [hD.treeDepth_of_adj huw, ih hu, Nat.add_assoc]
+
 /-- In `(D, r)`, `treeGeneration D r n = iteratedChildren D n r`. -/
 theorem IsRootedDirectedTree.treeGeneration_eq_iteratedChildren_root
     (hD : IsRootedDirectedTree D r) (n : ℕ) :
@@ -372,15 +420,18 @@ theorem IsRootedDirectedTree.treeGeneration_eq_iteratedChildren_root
         have := hD.treeDepth_treeParent_add_one hne; omega
       exact Set.mem_biUnion (ih hp) (hD.adj_treeParent_of_ne hne)
   · rw [mem_treeGeneration_iff, hD.treeDepth_of_mem_iteratedChildren hw, treeDepth_root, zero_add]
+
 @[simp] theorem IsRootedDirectedTree.treeGeneration_zero (hD : IsRootedDirectedTree D r) :
     treeGeneration D r 0 = {r} := by
   rw [hD.treeGeneration_eq_iteratedChildren_root 0, iteratedChildren_zero]
+
 /-- Every generation of an out-locally finite rooted directed tree is finite. -/
 theorem IsRootedDirectedTree.finite_treeGeneration (hD : IsRootedDirectedTree D r)
     (hlf : D.IsOutLocallyFinite) (n : ℕ) : (treeGeneration D r n).Finite := by
   rw [hD.treeGeneration_eq_iteratedChildren_root]; induction n with
   | zero => exact Set.finite_singleton r
   | succ n ih => exact ih.biUnion fun u _ ↦ hlf u
+
 /-- `(D, r)` is out-locally finite if and only if all of its generations are finite. -/
 theorem IsRootedDirectedTree.isOutLocallyFinite_iff_forall_finite_treeGeneration
     (hD : IsRootedDirectedTree D r) :
@@ -399,12 +450,15 @@ noncomputable def IsRootedDirectedTree.sigmaOutNeighborEquivNeRoot
   invFun u := ⟨treeParent D hD u.1, ⟨u.1, hD.adj_treeParent_of_ne u.2⟩⟩
   left_inv := fun ⟨v, ⟨u, huv⟩⟩ ↦ by obtain rfl := (hD.treeParent_eq_of_adj huv).symm; rfl
   right_inv _ := rfl
+
 @[simp] theorem IsRootedDirectedTree.sigmaOutNeighborEquivNeRoot_apply_coe
     {D : Digraph V} {r : V} (hD : IsRootedDirectedTree D r) (p : Σ v : V, D.outNeighborSet v) :
     (hD.sigmaOutNeighborEquivNeRoot p : V) = p.2.1 := by rfl
+
 /-- Raw weighted shift action `\Lambda_{\mathcal{T}, w}` on functions `V → ℂ`. -/
 noncomputable def rawWeightedShift (D : Digraph V) (w : V → ℂ) (f : V → ℂ) (v : V) : ℂ := by
   classical exact if h : ∃ u, D.Adj u v then w v * f h.choose else 0
+
 lemma rawWeightedShift_def (D : Digraph V) (w : V → ℂ) (f : V → ℂ) (v : V) :
     rawWeightedShift D w f v =
       @dite ℂ (∃ u, D.Adj u v) (Classical.dec _) (fun h ↦ w v * f h.choose) (fun _ ↦ 0) := by rfl
@@ -413,6 +467,7 @@ variable {D : Digraph V} {r : V}
 @[simp, grind =] theorem IsRootedDirectedTree.rawWeightedShift_root
     (hD : IsRootedDirectedTree D r) (w f : V → ℂ) : rawWeightedShift D w f r = 0 := by
   rw [rawWeightedShift_def, dite_eq_right_of_eq_false (eq_false fun ⟨u, hur⟩ ↦ hD.2 u hur)]
+
 /-- On a directed arc `D.Adj u v`, `(rawWeightedShift D w f) v = w v * f u`. -/
 theorem IsRootedDirectedTree.rawWeightedShift_of_adj {u v : V}
     (hD : IsRootedDirectedTree D r) (h : D.Adj u v) (w f : V → ℂ) :
@@ -420,14 +475,17 @@ theorem IsRootedDirectedTree.rawWeightedShift_of_adj {u v : V}
   have hex : ∃ x, D.Adj x v := ⟨u, h⟩
   rw [rawWeightedShift_def, dite_eq_left_of_eq_true (eq_true hex),
     hD.1.isRootedForest.eq_of_adj_right hex.choose_spec h]
+
 /-- Away from the root, `rawWeightedShift D w f v = w v * f (treeParent D hD v)`. -/
 theorem IsRootedDirectedTree.rawWeightedShift_of_ne {v : V} (hD : IsRootedDirectedTree D r)
     (hv : v ≠ r) (w f : V → ℂ) : rawWeightedShift D w f v = w v * f (treeParent D hD v) :=
   hD.rawWeightedShift_of_adj (hD.adj_treeParent_of_ne hv) w f
+
 theorem IsRootedDirectedTree.rawWeightedShift_add
     (hD : IsRootedDirectedTree D r) (w f₁ f₂ : V → ℂ) (v : V) :
     rawWeightedShift D w (f₁ + f₂) v = rawWeightedShift D w f₁ v + rawWeightedShift D w f₂ v := by
   by_cases hv : v = r <;> simp [hv, hD.rawWeightedShift_root, hD.rawWeightedShift_of_ne, mul_add]
+
 theorem IsRootedDirectedTree.rawWeightedShift_smul
     (hD : IsRootedDirectedTree D r) (w : V → ℂ) (c : ℂ) (f : V → ℂ) (v : V) :
     rawWeightedShift D w (c • f) v = c * rawWeightedShift D w f v := by
@@ -438,20 +496,26 @@ end RawAPI
 def IsBoundedShiftWeight (D : Digraph V) (w : V → ℂ) : Prop :=
   (∀ v : V, Summable fun u : D.outNeighborSet v ↦ ‖w u‖ ^ 2) ∧
     BddAbove (Set.range fun v : V ↦ ∑' u : D.outNeighborSet v, ‖w u‖ ^ 2)
+
 lemma isBoundedShiftWeight_def (D : Digraph V) (w : V → ℂ) : IsBoundedShiftWeight D w =
       ((∀ v : V, Summable fun u : D.outNeighborSet v ↦ ‖w u‖ ^ 2) ∧
         BddAbove (Set.range fun v : V ↦ ∑' u : D.outNeighborSet v, ‖w u‖ ^ 2)) := by rfl
+
 @[grind =] theorem isBoundedShiftWeight_iff {D : Digraph V} {w : V → ℂ} : IsBoundedShiftWeight D w ↔
       (∀ v : V, Summable fun u : D.outNeighborSet v ↦ ‖w u‖ ^ 2) ∧
         BddAbove (Set.range fun v : V ↦ ∑' u : D.outNeighborSet v, ‖w u‖ ^ 2) := .rfl
+
 /-- Nonzero weight condition `w u ≠ 0` for all `u ≠ r`. -/
 def HasNonzeroShiftWeights (D : Digraph V) (r : V) (w : V → ℂ) : Prop :=
   IsRootedDirectedTree D r ∧ ∀ u : V, u ≠ r → w u ≠ 0
+
 lemma hasNonzeroShiftWeights_def (D : Digraph V) (r : V) (w : V → ℂ) :
     HasNonzeroShiftWeights D r w = (IsRootedDirectedTree D r ∧ ∀ u : V, u ≠ r → w u ≠ 0) := by rfl
+
 /-- Positive real weight condition `0 < (w u).re ∧ (w u).im = 0` for all `u ≠ r`. -/
 def HasPositiveShiftWeights (D : Digraph V) (r : V) (w : V → ℂ) : Prop :=
   IsRootedDirectedTree D r ∧ ∀ u : V, u ≠ r → 0 < (w u).re ∧ (w u).im = 0
+
 lemma hasPositiveShiftWeights_def (D : Digraph V) (r : V) (w : V → ℂ) :
     HasPositiveShiftWeights D r w =
       (IsRootedDirectedTree D r ∧ ∀ u : V, u ≠ r → 0 < (w u).re ∧ (w u).im = 0) := by rfl
@@ -459,26 +523,33 @@ section WeightPredImplicit
 variable {D : Digraph V} {r : V} {w : V → ℂ}
 @[grind =] theorem hasNonzeroShiftWeights_iff :
     HasNonzeroShiftWeights D r w ↔ IsRootedDirectedTree D r ∧ ∀ u : V, u ≠ r → w u ≠ 0 := .rfl
+
 @[grind =] theorem hasPositiveShiftWeights_iff : HasPositiveShiftWeights D r w ↔
       IsRootedDirectedTree D r ∧ ∀ u : V, u ≠ r → 0 < (w u).re ∧ (w u).im = 0 := .rfl
+
 theorem HasPositiveShiftWeights.hasNonzeroShiftWeights (hw : HasPositiveShiftWeights D r w) :
     HasNonzeroShiftWeights D r w :=
   ⟨hw.1, fun u hu h0 ↦ by have := (hw.2 u hu).1; simp [h0] at this⟩
+
 theorem HasPositiveShiftWeights.eq_ofReal_norm {u : V} (hw : HasPositiveShiftWeights D r w)
     (hu : u ≠ r) : w u = (‖w u‖ : ℂ) := by
   obtain ⟨hre, him⟩ := hw.2 u hu
   rw [show w u = ((w u).re : ℂ) from Complex.ext rfl (by simp [him]), Complex.norm_real,
     Real.norm_of_nonneg hre.le]
+
 theorem HasPositiveShiftWeights.norm_pos {u : V} (hw : HasPositiveShiftWeights D r w) (hu : u ≠ r) :
     0 < ‖w u‖ := norm_pos_iff.mpr (hw.hasNonzeroShiftWeights.2 u hu)
 end WeightPredImplicit
 private lemma summable_norm_sq_lp (f : lp (fun _ : V ↦ ℂ) 2) : Summable fun v : V ↦ ‖f v‖ ^ 2 := by
   simpa using (memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)).mp (lp.memℓp f)
+
 private lemma norm_sq_lp_eq_tsum (f : lp (fun _ : V ↦ ℂ) 2) : ‖f‖ ^ 2 = ∑' v : V, ‖f v‖ ^ 2 := by
   simpa using lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal) f
+
 private lemma memℓp_two_iff_summable_norm_sq {g : V → ℂ} :
     Memℓp g 2 ↔ Summable fun v ↦ ‖g v‖ ^ 2 := by
   simpa using memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal) (f := g)
+
 private lemma summable_and_tsum_rawWeightedShift_sq {D : Digraph V} {r : V}
     (hD : IsRootedDirectedTree D r) {w : V → ℂ} (hw : IsBoundedShiftWeight D w)
     (f : lp (fun _ : V ↦ ℂ) 2) :
@@ -509,6 +580,7 @@ private lemma summable_and_tsum_rawWeightedShift_sq {D : Digraph V} {r : V}
     show (fun p ↦ g (hD.sigmaOutNeighborEquivNeRoot p).1) = φ from hcomp,
     hφ_sum.tsum_sigma' hφ_fiber]
   exact tsum_congr fun _ ↦ by dsimp only [φ]; exact tsum_mul_right
+
 /-- **Boundedness criterion**: `rawWeightedShift` preserves `lp 2` iff `IsBoundedShiftWeight w`. -/
 theorem IsRootedDirectedTree.isBoundedShiftWeight_iff_forall_memℓp
     {D : Digraph V} {r : V} (hD : IsRootedDirectedTree D r) {w : V → ℂ} :
@@ -553,6 +625,7 @@ theorem IsRootedDirectedTree.isBoundedShiftWeight_iff_forall_memℓp
       (pow_le_pow_left₀ (norm_nonneg _) hle2 2)
   exact ⟨fun v ↦ summable_of_sum_le (fun _ ↦ sq_nonneg _) (hsum_le v), ⟨‖T‖ ^ 2, by
     rintro _ ⟨v, rfl⟩; exact Real.tsum_le_of_sum_le (fun _ ↦ sq_nonneg _) (hsum_le v)⟩⟩
+
 private lemma rawWeightedShift_lp_norm_le {D : Digraph V} {r : V} (hD : IsRootedDirectedTree D r)
     {w : V → ℂ} (hw : IsBoundedShiftWeight D w) {M : ℝ} (hM0 : 0 ≤ M)
     (hM : ∀ v : V, (∑' u : D.outNeighborSet v, ‖w u‖ ^ 2) ≤ M) (f : lp (fun _ : V ↦ ℂ) 2) :
@@ -581,13 +654,17 @@ noncomputable def weightedShift : lp (fun _ : V ↦ ℂ) 2 →L[ℂ] lp (fun _ :
     fun f ↦ by
       exact rawWeightedShift_lp_norm_le hD hw (le_max_right _ _)
         (fun v ↦ (le_csSup hw.2 ⟨v, rfl⟩).trans (le_max_left _ _)) f
+
 @[simp] theorem coe_weightedShift (f : lp (fun _ : V ↦ ℂ) 2) :
     (weightedShift D hD w hw f : V → ℂ) = rawWeightedShift D w f := by rfl
+
 @[simp, grind =] theorem weightedShift_apply (f : lp (fun _ : V ↦ ℂ) 2) (v : V) :
     (weightedShift D hD w hw f) v = rawWeightedShift D w f v := by rfl
+
 /-- The bounded weighted shift vanishes at the root vertex. -/
 theorem weightedShift_apply_root (f : lp (fun _ : V ↦ ℂ) 2) : (weightedShift D hD w hw f) r = 0 :=
   hD.rawWeightedShift_root w f
+
 /-- Exact Parseval identity for `weightedShift D hD w hw`. -/
 theorem norm_weightedShift_sq (f : lp (fun _ : V ↦ ℂ) 2) : ‖weightedShift D hD w hw f‖ ^ 2 =
       ∑' v : V, (∑' u : D.outNeighborSet v, ‖w u‖ ^ 2) * ‖f v‖ ^ 2 :=
@@ -596,6 +673,7 @@ end ShiftCore
 theorem weightedShift_apply_of_ne (D : Digraph V) {r v : V} (hD : IsRootedDirectedTree D r)
     (hv : v ≠ r) (w : V → ℂ) (hw : IsBoundedShiftWeight D w) (f : lp (fun _ : V ↦ ℂ) 2) :
     (weightedShift D hD w hw f) v = w v * f (treeParent D hD v) := hD.rawWeightedShift_of_ne hv w f
+
 theorem weightedShift_apply_of_adj (D : Digraph V) {r u v : V} (hD : IsRootedDirectedTree D r)
     (h : D.Adj u v) (w : V → ℂ) (hw : IsBoundedShiftWeight D w) (f : lp (fun _ : V ↦ ℂ) 2) :
     (weightedShift D hD w hw f) v = w v * f u := hD.rawWeightedShift_of_adj h w f
@@ -612,6 +690,7 @@ theorem weightedShift_single_apply (v u : V) : (weightedShift D hD w hw (lp.sing
     · rw [weightedShift_apply_of_ne D hD hur]
       have hne : treeParent D hD u ≠ v := fun hp ↦ huv (hp ▸ hD.adj_treeParent_of_ne hur)
       simp [lp.single_apply, Pi.single_eq_of_ne hne]
+
 /-- Unconditional expansion `S e_v = ∑_{u ∈ Chi(v)} w(u) • e_u` in `lp (fun _ : V ↦ ℂ) 2`. -/
 theorem hasSum_weightedShift_single (v : V) :
     HasSum (fun u : D.outNeighborSet v ↦ w u.1 • lp.single 2 u.1 (1 : ℂ))
@@ -628,15 +707,18 @@ theorem hasSum_weightedShift_single (v : V) :
   rw [show (S (lp.single 2 v 1)) u = w u from by
     rw [weightedShift_single_apply D hD w hw v u, ite_eq_left huv']]
   simpa using (lp.single_smul (E := fun _ : V ↦ ℂ) 2 u (w u) (1 : ℂ)).symm
+
 /-- Norm squared of `S e_v` equals `∑' u : D.outNeighborSet v, ‖w u‖ ^ 2`. -/
 theorem norm_weightedShift_single_sq (v : V) :
     ‖weightedShift D hD w hw (lp.single 2 v 1)‖ ^ 2 = ∑' u : D.outNeighborSet v, ‖w u‖ ^ 2 := by
   rw [norm_weightedShift_sq D hD w hw, tsum_eq_single v]; · simp
   intro x hxv; simp [lp.single_apply, Pi.single_eq_of_ne hxv]
+
 theorem norm_weightedShift_sq_eq_tsum_single (f : lp (fun _ : V ↦ ℂ) 2) :
     ‖weightedShift D hD w hw f‖ ^ 2 =
       ∑' v : V, ‖weightedShift D hD w hw (lp.single 2 v 1)‖ ^ 2 * ‖f v‖ ^ 2 := by
   simp_rw [norm_weightedShift_single_sq, norm_weightedShift_sq]
+
 /-- The `n`-th power `(S ^ n) e_v` vanishes outside `iteratedChildren D n v`. -/
 theorem weightedShift_pow_single_eq_zero_of_notMem_iteratedChildren (n : ℕ) (v z : V)
     (hz : z ∉ iteratedChildren D n v) :
@@ -667,6 +749,7 @@ theorem opNorm_weightedShift : ‖weightedShift D hD w hw‖ =
   have hle : ‖S (lp.single 2 v 1)‖ ≤ ‖S‖ := by
     simpa [lp.norm_single (by norm_num : (0 : ℝ≥0∞) < 2)] using S.le_opNorm (lp.single 2 v 1)
   exact pow_le_pow_left₀ (norm_nonneg _) hle 2
+
 /-- Explicit pointwise formula for `(weightedShift D hD w hw).adjoint`. -/
 theorem adjoint_weightedShift_apply (f : lp (fun _ : V ↦ ℂ) 2) (v : V) :
     ((weightedShift D hD w hw).adjoint f) v =
@@ -699,6 +782,7 @@ theorem inner_weightedShift_pow_single_of_ne
       (Set.disjoint_left.mp (hD.disjoint_iteratedChildren_of_ne huv n) hzu), inner_zero_right]
   · rw [weightedShift_pow_single_eq_zero_of_notMem_iteratedChildren D hD w hw n u z hzu,
       inner_zero_left]
+
 /-- For any non-root vertex `u ≠ r`, `S† e_u = star(w u) • e_{treeParent u}`. -/
 theorem adjoint_weightedShift_single_of_ne (D : Digraph V) {r u : V}
     (hD : IsRootedDirectedTree D r) (hu : u ≠ r) (w : V → ℂ) (hw : IsBoundedShiftWeight D w) :
@@ -747,12 +831,14 @@ theorem norm_weightedShift_pow_succ_single_sq (n : ℕ) (v : V) :
     rw [← inner_self_eq_norm_sq (𝕜 := ℂ) x]; exact hre_sum.congr_fun fun u ↦ by
       rw [hinner_eq u, inner_self_eq_norm_sq (𝕜 := ℂ), norm_smul, mul_pow]
   exact hfinal.tsum_eq.symm
+
 /-- `S† e_r = 0` for the root `r` of `(D, r)`. -/
 @[simp] theorem adjoint_weightedShift_single_root :
     (weightedShift D hD w hw).adjoint (lp.single 2 r 1) = 0 := by
   ext v; rw [adjoint_weightedShift_apply]; simp only [lp.coeFn_zero, Pi.zero_apply]
   refine (tsum_congr fun ⟨u, huv⟩ ↦ ?_).trans tsum_zero
   simp [lp.single_apply, Pi.single_eq_of_ne (hD.ne_root_of_adj huv)]
+
 /-- Diagonal action `((S† ^ n) ((S ^ n) e_v)) = (‖(S ^ n) e_v‖ ^ 2 : ℂ) • e_v`. -/
 theorem adjoint_pow_weightedShift_pow_single (n : ℕ) (v : V) :
     ((weightedShift D hD w hw).adjoint ^ n)
@@ -766,6 +852,7 @@ theorem adjoint_pow_weightedShift_pow_single (n : ℕ) (v : V) :
   rw [hlhs, lp.coeFn_smul, Pi.smul_apply, lp.single_apply]; by_cases huv : u = v
   · subst huv; simp [inner_self_eq_norm_sq_to_K]
   · rw [inner_weightedShift_pow_single_of_ne D hD huv w hw n, Pi.single_eq_of_ne huv, smul_zero]
+
 /-- **Isometry criterion**: `S` is an isometry iff `‖S e_v‖ = 1` for every vertex `v : V`. -/
 theorem isometry_weightedShift_iff : Isometry (weightedShift D hD w hw) ↔
       ∀ v : V, ‖weightedShift D hD w hw (lp.single 2 v 1)‖ = 1 := by
@@ -778,6 +865,7 @@ theorem isometry_weightedShift_iff : Isometry (weightedShift D hD w hw) ↔
       exact tsum_congr fun v ↦ by
         rw [show weightedShift D hD w hw = S from rfl, h1 v, one_pow, one_mul]
     exact sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _) |>.mp hsq
+
 /-- **Left-invertibility criterion**: `S` has a continuous left inverse iff `‖S e_v‖` is bounded
 below. -/
 theorem hasLeftInverse_weightedShift_iff : (weightedShift D hD w hw).HasLeftInverse ↔
@@ -809,6 +897,7 @@ noncomputable def cauchyDualWeight (u : V) : ℂ := by
   classical
   exact if u = r then 0
     else w u / ((‖weightedShift D hD w hw (lp.single 2 (treeParent D hD u) 1)‖ ^ 2 : ℝ) : ℂ)
+
 @[simp] theorem cauchyDualWeight_root : cauchyDualWeight D hD w hw r = 0 := by
   classical simp [cauchyDualWeight]
 end WeightAPI
@@ -819,11 +908,13 @@ lemma cauchyDualWeight_def (u : V) : cauchyDualWeight D hD w hw u = if u = r the
       else w u / ((‖weightedShift D hD w hw (lp.single 2 (treeParent D hD u) 1)‖ ^ 2 : ℝ) : ℂ) := by
   rw [cauchyDualWeight]; split_ifs with hur; · rfl
   congr 5; ext x; simp [lp.single_apply, Pi.single_apply]
+
 private lemma cauchyDualWeight_norm_sq_eq (v : V) (u : D.outNeighborSet v) :
     ‖cauchyDualWeight D hD w hw u.1‖ ^ 2 =
       ‖w u.1‖ ^ 2 * ((‖weightedShift D hD w hw (lp.single 2 v 1)‖ ^ 2) ^ 2)⁻¹ := by
   rw [cauchyDualWeight_def, ite_eq_right (hD.ne_root_of_adj u.2), hD.treeParent_eq_of_adj u.2,
     norm_div, Complex.norm_real, Real.norm_of_nonneg (sq_nonneg _), div_pow, div_eq_mul_inv]
+
 private lemma tsum_cauchyDualWeight_norm_sq (v : V)
     (hpos : 0 < ‖weightedShift D hD w hw (lp.single 2 v 1)‖) :
     (∑' u : D.outNeighborSet v, ‖cauchyDualWeight D hD w hw u.1‖ ^ 2) =
@@ -836,12 +927,14 @@ theorem cauchyDualWeight_of_ne [DecidableEq V] (D : Digraph V) {r u : V}
     cauchyDualWeight D hD w hw u =
       w u / ((‖weightedShift D hD w hw (lp.single 2 (treeParent D hD u) 1)‖ ^ 2 : ℝ) : ℂ) := by
   rw [cauchyDualWeight_def, ite_eq_right hu]
+
 theorem cauchyDualWeight_of_adj [DecidableEq V] (D : Digraph V) {r v u : V}
     (hD : IsRootedDirectedTree D r) (hvu : D.Adj v u)
     (w : V → ℂ) (hw : IsBoundedShiftWeight D w) :
     cauchyDualWeight D hD w hw u =
       w u / ((‖weightedShift D hD w hw (lp.single 2 v 1)‖ ^ 2 : ℝ) : ℂ) := by
   rw [cauchyDualWeight_of_ne D hD (hD.ne_root_of_adj hvu), hD.treeParent_eq_of_adj hvu]
+
 /-- When `S_w` has a continuous left inverse, its Cauchy dual weights satisfy
 `IsBoundedShiftWeight D`. -/
 theorem isBoundedShiftWeight_cauchyDualWeight (D : Digraph V) {r : V}
@@ -862,6 +955,7 @@ variable (D : Digraph V) {r : V} (hD : IsRootedDirectedTree D r)
 noncomputable def cauchyDualShift : lp (fun _ : V ↦ ℂ) 2 →L[ℂ] lp (fun _ : V ↦ ℂ) 2 :=
   weightedShift D hD (cauchyDualWeight D hD w hw)
     (isBoundedShiftWeight_cauchyDualWeight D hD w hw hleft)
+
 /-- Operator formula for the Cauchy dual shift: `S' = S ∘L Ring.inverse (S† ∘L S)`. -/
 theorem cauchyDualShift_eq_comp_ringInverse : cauchyDualShift D hD w hw hleft =
       (weightedShift D hD w hw).comp
@@ -888,6 +982,7 @@ theorem cauchyDualShift_eq_comp_ringInverse : cauchyDualShift D hD w hw hleft =
   · rw [ite_eq_left huv, ite_eq_left huv, cauchyDualWeight_of_adj D hD huv]
     exact div_eq_inv_mul (w u) α
   · simp [ite_eq_right huv]
+
 /-- Unit-inverse operator formula `S' = S ∘L ↑(u⁻¹)` for the unit `u` of `S† ∘L S`. -/
 theorem cauchyDualShift_eq_comp_inv_unit : cauchyDualShift D hD w hw hleft =
       (weightedShift D hD w hw).comp
@@ -896,6 +991,7 @@ theorem cauchyDualShift_eq_comp_inv_unit : cauchyDualShift D hD w hw hleft =
   rw [cauchyDualShift_eq_comp_ringInverse]; congr 1
   simpa [IsUnit.unit_spec] using
     Ring.inverse_unit (ContinuousLinearMap.HasLeftInverse.isUnit_adjoint_comp_self hleft).unit
+
 /-- Duality relation `(S'_w)† ∘L S_w = .id ℂ _`. -/
 @[simp] theorem adjoint_cauchyDualShift_comp_weightedShift :
     (cauchyDualShift D hD w hw hleft).adjoint.comp (weightedShift D hD w hw) =
@@ -925,54 +1021,71 @@ end WeightedShift
 section CanonicalWitnesses
 /-- The unilateral ray digraph `0 → 1 → 2 → ⋯` on `ℕ`. -/
 def natRayDigraph : Digraph ℕ where Adj m n := n = m + 1
+
 lemma natRayDigraph_def : natRayDigraph = ⟨fun m n ↦ n = m + 1⟩ := by rfl
+
 @[simp, grind =] theorem natRayDigraph_adj (m n : ℕ) : natRayDigraph.Adj m n ↔ n = m + 1 := .rfl
+
 /-- `natRayDigraph` is a rooted directed tree with root `0`. -/
 theorem isRootedDirectedTree_natRayDigraph : IsRootedDirectedTree natRayDigraph 0 := by
   rw [isRootedDirectedTree_iff_forall_reflTransGen]
   refine ⟨fun u hu ↦ by simp at hu, fun n u₁ hu₁ u₂ hu₂ ↦ ?_, fun n ↦ ?_⟩
   · simp only [mem_inNeighborSet_iff, natRayDigraph_adj] at hu₁ hu₂; omega
   · induction n with | zero => exact .refl | succ n ih => exact ih.tail rfl
+
 theorem isLeafless_natRayDigraph : IsLeafless natRayDigraph :=
   isLeafless_iff_outNeighborSet_nonempty.mpr fun m ↦ ⟨m + 1, rfl⟩
+
 theorem isOutLocallyFinite_natRayDigraph : natRayDigraph.IsOutLocallyFinite := fun m ↦
   (Set.finite_singleton (m + 1)).subset fun _ hn ↦ hn
+
 @[simp] theorem treeDepth_natRayDigraph (n : ℕ) : treeDepth natRayDigraph 0 n = n := by
   induction n with
   | zero => exact treeDepth_root _ 0
   | succ n ih => rw [isRootedDirectedTree_natRayDigraph.treeDepth_of_adj rfl, ih]
+
 @[simp] theorem branchingVertices_natRayDigraph : branchingVertices natRayDigraph = ∅ := by
   ext m; simp only [mem_branchingVertices_iff, Set.mem_empty_iff_false, iff_false]
   rintro ⟨a, ha, b, hb, hab⟩; exact hab (ha.trans hb.symm)
+
 /-- The unilateral ray `natRayDigraph` has branching index `0`. -/
 @[simp] theorem branchingIndex_natRayDigraph : branchingIndex natRayDigraph 0 = 0 :=
   branchingIndex_eq_zero_iff.mpr branchingVertices_natRayDigraph
+
 /-- The full binary tree digraph on `List Bool`, with arcs `xs → b :: xs` for `b : Bool`. -/
 def binaryTreeDigraph : Digraph (List Bool) where Adj xs ys := ∃ b : Bool, ys = b :: xs
+
 lemma binaryTreeDigraph_def : binaryTreeDigraph = ⟨fun xs ys ↦ ∃ b : Bool, ys = b :: xs⟩ := by rfl
+
 @[grind =] theorem binaryTreeDigraph_adj (xs ys : List Bool) :
     binaryTreeDigraph.Adj xs ys ↔ ∃ b : Bool, ys = b :: xs := .rfl
+
 /-- `binaryTreeDigraph` is a rooted directed tree with root `[]`. -/
 theorem isRootedDirectedTree_binaryTreeDigraph : IsRootedDirectedTree binaryTreeDigraph [] := by
   rw [isRootedDirectedTree_iff_forall_reflTransGen]
   refine ⟨fun xs ⟨b, h⟩ ↦ by simp at h, fun ys xs₁ ⟨b₁, h₁⟩ xs₂ ⟨b₂, h₂⟩ ↦ ?_, fun xs ↦ ?_⟩
   · subst h₁; injection h₂
   · induction xs with | nil => exact .refl | cons b xs ih => exact ih.tail ⟨b, rfl⟩
+
 theorem isLeafless_binaryTreeDigraph : IsLeafless binaryTreeDigraph :=
   isLeafless_iff_outNeighborSet_nonempty.mpr fun xs ↦ ⟨true :: xs, ⟨true, rfl⟩⟩
+
 theorem isOutLocallyFinite_binaryTreeDigraph : binaryTreeDigraph.IsOutLocallyFinite := by
   intro xs; refine ({true :: xs, false :: xs} : Set (List Bool)).toFinite.subset ?_
   rintro ys ⟨b, rfl⟩; cases b <;> simp
+
 @[simp] theorem treeDepth_binaryTreeDigraph (xs : List Bool) :
     treeDepth binaryTreeDigraph [] xs = xs.length := by
   induction xs with
   | nil => exact treeDepth_root _ []
   | cons b xs ih =>
     rw [isRootedDirectedTree_binaryTreeDigraph.treeDepth_of_adj ⟨b, rfl⟩, ih, List.length_cons]
+
 @[simp] theorem branchingVertices_binaryTreeDigraph :
     branchingVertices binaryTreeDigraph = Set.univ := by
   ext xs; simp only [mem_branchingVertices_iff, Set.mem_univ, iff_true]
   exact ⟨true :: xs, ⟨true, rfl⟩, false :: xs, ⟨false, rfl⟩, by simp⟩
+
 /-- Every vertex of `binaryTreeDigraph` branches, so its branching index is `⊤` (`∞`). -/
 @[simp] theorem branchingIndex_binaryTreeDigraph : branchingIndex binaryTreeDigraph [] = ⊤ := by
   cases h : branchingIndex binaryTreeDigraph [] with

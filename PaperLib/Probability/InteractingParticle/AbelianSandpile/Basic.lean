@@ -88,6 +88,7 @@ variable {V : Type*}
 
 @[simp, grind =] theorem mult_self (G : SandpileGraph V) (u : Option V) : G.mult u u = 0 :=
   G.loopless u
+
 theorem mult_comm (G : SandpileGraph V) (u w : Option V) : G.mult u w = G.mult w u := G.symm u w
 
 /-- The support simple graph on `Option V`, with `u` and `w` adjacent iff `0 < G.mult u w`. -/
@@ -95,15 +96,19 @@ theorem mult_comm (G : SandpileGraph V) (u w : Option V) : G.mult u w = G.mult w
   Adj u w := 0 < G.mult u w
   symm := ⟨fun u w h ↦ G.symm u w ▸ h⟩
   loopless := ⟨fun _ h ↦ by simp at h⟩
+
 theorem supportGraph_def (G : SandpileGraph V) :
     G.supportGraph =
       { Adj := fun u w ↦ 0 < G.mult u w, symm := ⟨fun u w h ↦ G.symm u w ▸ h⟩,
         loopless := ⟨fun _ h ↦ by simp at h⟩ } := rfl
+
 @[simp, grind =] theorem supportGraph_adj (G : SandpileGraph V) (u w : Option V) :
     G.supportGraph.Adj u w ↔ 0 < G.mult u w := Iff.rfl
+
 /-- Decidability of adjacency in `G.supportGraph` from natural-number multiplicity positivity. -/
 instance instDecidableRelSupportGraphAdj (G : SandpileGraph V) :
     DecidableRel G.supportGraph.Adj := fun u w ↦ inferInstanceAs (Decidable (0 < G.mult u w))
+
 /-- The support simple graph of a sandpile graph is connected. -/
 theorem supportGraph_connected (G : SandpileGraph V) : G.supportGraph.Connected := G.connected
 
@@ -112,6 +117,7 @@ private lemma const_along_walk {G : SandpileGraph V} {f : Option V → ℝ}
     ∀ {u w : Option V}, G.supportGraph.Walk u w → f u = f w
   | _, _, .nil => rfl
   | u, _, .cons (v := v) hadj p => (hf u v hadj).trans (const_along_walk hf p)
+
 private lemma walk_no_sink_of_closed_min {G : SandpileGraph V} {S : Set V}
     (hno_sink : ∀ v ∈ S, ¬ G.supportGraph.Adj (some v) none)
     (hclosed : ∀ v ∈ S, ∀ w : V, G.supportGraph.Adj (some v) (some w) → w ∈ S)
@@ -131,14 +137,17 @@ private lemma walk_no_sink_of_closed_min {G : SandpileGraph V} {S : Set V}
   symm u w := by simp [H.adj_comm]
   loopless u := by simp
   connected := by convert hH using 1; ext u w; by_cases h : H.Adj u w <;> simp [h]
+
 theorem ofSimpleGraph_def (H : _root_.SimpleGraph (Option V)) [DecidableRel H.Adj]
     (hH : H.Connected) :
     ofSimpleGraph H hH =
       { mult := fun u w ↦ if H.Adj u w then 1 else 0, symm := fun u w ↦ by simp [H.adj_comm],
         loopless := fun u ↦ by simp, connected := (ofSimpleGraph H hH).connected } := rfl
+
 @[simp, grind =] theorem ofSimpleGraph_mult (H : _root_.SimpleGraph (Option V))
     [DecidableRel H.Adj] (hH : H.Connected) (u w : Option V) :
     (ofSimpleGraph H hH).mult u w = if H.Adj u w then 1 else 0 := rfl
+
 @[simp, grind =] theorem ofSimpleGraph_supportGraph (H : _root_.SimpleGraph (Option V))
     [DecidableRel H.Adj] (hH : H.Connected) : (ofSimpleGraph H hH).supportGraph = H := by
   ext u w; by_cases h : H.Adj u w <;> simp [h]
@@ -152,16 +161,20 @@ variable {V : Type*} [Fintype V]
 
 /-- Total degree of a vertex `u : Option V` in `G`, summing edge multiplicities over `Option V`. -/
 @[expose] def deg (G : SandpileGraph V) (u : Option V) : ℕ := ∑ w : Option V, G.mult u w
+
 theorem deg_def (G : SandpileGraph V) (u : Option V) : G.deg u = ∑ w : Option V, G.mult u w := rfl
+
 /-- Decomposition of `G.deg (some v)` into sink multiplicity plus interior multiplicities. -/
 theorem deg_some_eq_add_sum (G : SandpileGraph V) (v : V) :
     G.deg (some v) = G.mult (some v) none + ∑ w : V, G.mult (some v) (some w) := by
   rw [deg_def, Fintype.sum_option]
+
 /-- Every interior vertex `v : V` has strictly positive degree in `G`. -/
 theorem deg_some_pos (G : SandpileGraph V) (v : V) : 0 < G.deg (some v) := by
   obtain ⟨p⟩ := G.supportGraph_connected.preconnected (some v) none
   cases p with | @cons _ w _ hadj _ =>
     exact lt_of_lt_of_le hadj (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ w))
+
 @[simp, grind =] theorem ofSimpleGraph_deg (H : _root_.SimpleGraph (Option V)) [DecidableRel H.Adj]
     (hH : H.Connected) (u : Option V) : (ofSimpleGraph H hH).deg u = H.degree u := by
   classical
@@ -177,15 +190,20 @@ theorem deg_some_pos (G : SandpileGraph V) (v : V) : 0 < G.deg (some v) := by
 
 /-- A configuration `σ : V → ℕ` is stable if `σ v < G.deg (some v)` for all `v : V`. -/
 @[expose] def IsStable (G : SandpileGraph V) (σ : V → ℕ) : Prop := ∀ v : V, σ v < G.deg (some v)
+
 theorem isStable_def (G : SandpileGraph V) (σ : V → ℕ) :
     G.IsStable σ = (∀ v : V, σ v < G.deg (some v)) := rfl
+
 theorem isStable_iff (G : SandpileGraph V) (σ : V → ℕ) :
     G.IsStable σ ↔ ∀ v : V, σ v < G.deg (some v) := Iff.rfl
+
 /-- Decidability of `G.IsStable σ` on a finite vertex type. -/
 instance instDecidablePredIsStable (G : SandpileGraph V) : DecidablePred G.IsStable :=
   fun σ ↦ inferInstanceAs (Decidable (∀ v : V, σ v < G.deg (some v)))
+
 /-- The type of stable sandpile configurations on `G`. -/
 abbrev StableConfig (G : SandpileGraph V) : Type _ := {σ : V → ℕ // G.IsStable σ}
+
 /-- Explicit equivalence between `G.StableConfig` and `∀ v : V, Fin (G.deg (some v))`. -/
 def stableConfigEquivPiFin (G : SandpileGraph V) :
     G.StableConfig ≃ ∀ v : V, Fin (G.deg (some v)) where
@@ -193,23 +211,30 @@ def stableConfigEquivPiFin (G : SandpileGraph V) :
   invFun f := ⟨fun v ↦ (f v).1, fun v ↦ (f v).2⟩
   left_inv _ := Subtype.ext rfl
   right_inv _ := funext fun _ ↦ Fin.ext rfl
+
 @[simp, grind =] theorem stableConfigEquivPiFin_apply (G : SandpileGraph V) (σ : G.StableConfig)
     (v : V) : (G.stableConfigEquivPiFin σ v).1 = σ.1 v := by rfl
+
 @[simp, grind =] theorem stableConfigEquivPiFin_symm_apply (G : SandpileGraph V)
     (f : ∀ v : V, Fin (G.deg (some v))) (v : V) :
     (G.stableConfigEquivPiFin.symm f).1 v = (f v).1 := by rfl
+
 /-- Decidable equality on `G.StableConfig`. -/
 instance instDecidableEqStableConfig (G : SandpileGraph V) :
     DecidableEq G.StableConfig :=
   G.stableConfigEquivPiFin.decidableEq
+
 /-- The maximal (saturated) stable sandpile configuration `v ↦ G.deg (some v) - 1`. -/
 @[expose] def maxConfig (G : SandpileGraph V) : G.StableConfig :=
   ⟨fun v ↦ G.deg (some v) - 1, fun v ↦ Nat.sub_lt (G.deg_some_pos v) Nat.one_pos⟩
+
 theorem maxConfig_def (G : SandpileGraph V) :
     G.maxConfig =
       ⟨fun v ↦ G.deg (some v) - 1, fun v ↦ Nat.sub_lt (G.deg_some_pos v) Nat.one_pos⟩ := rfl
+
 @[simp, grind =] theorem maxConfig_val_apply (G : SandpileGraph V) (v : V) :
     G.maxConfig.1 v = G.deg (some v) - 1 := rfl
+
 /-- `G.StableConfig` is inhabited by `G.maxConfig`. -/
 instance instInhabitedStableConfig (G : SandpileGraph V) :
     Inhabited G.StableConfig := ⟨G.maxConfig⟩
@@ -232,6 +257,7 @@ private lemma ite_adj_symm (H : _root_.SimpleGraph W) (x y : W) :
   by_cases h : H.Adj x y
   · simp [h, h.symm]
   · have h' : ¬ H.Adj y x := fun hyx ↦ h hyx.symm; simp [h, h']
+
 private lemma wired_walk_reaches_sink {H : _root_.SimpleGraph W} [H.LocallyFinite] {S : Finset W}
     {m : Option S → Option S → ℕ} (hsym : ∀ a b, m a b = m b a) (hloop : ∀ a, m a a = 0)
     (hss : ∀ x y : S, H.Adj x.1 y.1 → 0 < m (some x) (some y))
@@ -296,27 +322,33 @@ noncomputable def wiredSandpileGraph (H : _root_.SimpleGraph W) [H.LocallyFinite
     (x y : S) [Decidable (H.Adj x.1 y.1)] :
     (wiredSandpileGraph H hconn S hcompl).mult (some x) (some y) =
       if H.Adj x.1 y.1 then 1 else 0 := by dsimp [wiredSandpileGraph]; congr 1
+
 theorem wiredSandpileGraph_mult_some_some_of_adj (H : _root_.SimpleGraph W) [H.LocallyFinite]
     (hconn : H.Connected) (S : Finset W) (hcompl : ((S : Set W)ᶜ).Nonempty)
     {x y : S} (h : H.Adj x.1 y.1) :
     (wiredSandpileGraph H hconn S hcompl).mult (some x) (some y) = 1 := by classical simp [h]
+
 theorem wiredSandpileGraph_mult_some_some_of_not_adj (H : _root_.SimpleGraph W) [H.LocallyFinite]
     (hconn : H.Connected) (S : Finset W) (hcompl : ((S : Set W)ᶜ).Nonempty)
     {x y : S} (h : ¬ H.Adj x.1 y.1) :
     (wiredSandpileGraph H hconn S hcompl).mult (some x) (some y) = 0 := by classical simp [h]
+
 @[simp, grind =] theorem wiredSandpileGraph_mult_some_none (H : _root_.SimpleGraph W)
     [H.LocallyFinite] (hconn : H.Connected) (S : Finset W) (hcompl : ((S : Set W)ᶜ).Nonempty)
     (x : S) [DecidablePred (· ∉ S)] :
     (wiredSandpileGraph H hconn S hcompl).mult (some x) none =
       ((H.neighborFinset x.1).filter (· ∉ S)).card := by dsimp [wiredSandpileGraph]; congr 2
+
 @[simp, grind =] theorem wiredSandpileGraph_mult_none_some (H : _root_.SimpleGraph W)
     [H.LocallyFinite] (hconn : H.Connected) (S : Finset W) (hcompl : ((S : Set W)ᶜ).Nonempty)
     (x : S) [DecidablePred (· ∉ S)] :
     (wiredSandpileGraph H hconn S hcompl).mult none (some x) =
       ((H.neighborFinset x.1).filter (· ∉ S)).card := by dsimp [wiredSandpileGraph]; congr 2
+
 @[grind =] theorem wiredSandpileGraph_mult_none_none (H : _root_.SimpleGraph W)
     [H.LocallyFinite] (hconn : H.Connected) (S : Finset W) (hcompl : ((S : Set W)ᶜ).Nonempty) :
     (wiredSandpileGraph H hconn S hcompl).mult none none = 0 := by rfl
+
 /-- Collapsing `W \ S` into the sink preserves the degree of every interior vertex `x : S`. -/
 @[simp, grind =] theorem wiredSandpileGraph_deg_some (H : _root_.SimpleGraph W) [H.LocallyFinite]
     (hconn : H.Connected) (S : Finset W) (hcompl : ((S : Set W)ᶜ).Nonempty) (x : S) :
@@ -345,6 +377,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- Finite-type instance on `G.StableConfig` via `stableConfigEquivPiFin`. -/
 instance instFintypeStableConfig (G : SandpileGraph V) : Fintype G.StableConfig :=
   Fintype.ofEquiv (∀ v : V, Fin (G.deg (some v))) G.stableConfigEquivPiFin.symm
+
 /-- The cardinality of `G.StableConfig` equals the product of interior vertex degrees. -/
 theorem card_stableConfig (G : SandpileGraph V) :
     Fintype.card G.StableConfig = ∏ v : V, G.deg (some v) := by
@@ -353,18 +386,24 @@ theorem card_stableConfig (G : SandpileGraph V) :
 /-- Full integer graph Laplacian of `G` on `Option V`. -/
 def lapMatrix (G : SandpileGraph V) : Matrix (Option V) (Option V) ℤ :=
   Matrix.of fun u w ↦ if u = w then (G.deg u : ℤ) else -(G.mult u w : ℤ)
+
 theorem lapMatrix_def (G : SandpileGraph V) :
     G.lapMatrix = Matrix.of fun u w ↦ if u = w then (G.deg u : ℤ) else -(G.mult u w : ℤ) := by rfl
+
 theorem lapMatrix_apply (G : SandpileGraph V) (u w : Option V) :
     G.lapMatrix u w = if u = w then (G.deg u : ℤ) else -(G.mult u w : ℤ) := by rfl
+
 @[simp, grind =] theorem lapMatrix_apply_self (G : SandpileGraph V) (u : Option V) :
     G.lapMatrix u u = (G.deg u : ℤ) := by simp [lapMatrix_apply]
+
 @[simp, grind =] theorem lapMatrix_apply_of_ne (G : SandpileGraph V) {u w : Option V} (h : u ≠ w) :
     G.lapMatrix u w = -(G.mult u w : ℤ) := by simp [lapMatrix_apply, h]
+
 /-- Uniform loopless formula for `G.lapMatrix u w` without case splitting on `u = w`. -/
 theorem lapMatrix_apply_eq_sub (G : SandpileGraph V) (u w : Option V) :
     G.lapMatrix u w = (if u = w then (G.deg u : ℤ) else 0) - (G.mult u w : ℤ) := by
   by_cases h : u = w <;> simp [h]
+
 /-- The full integer Laplacian `G.lapMatrix` is symmetric. -/
 theorem lapMatrix_isSymm (G : SandpileGraph V) : G.lapMatrix.IsSymm := by
   ext u w; by_cases h : u = w
@@ -373,28 +412,35 @@ theorem lapMatrix_isSymm (G : SandpileGraph V) : G.lapMatrix.IsSymm := by
 
 /-- Reduced integer graph Laplacian of `G` on `V`, deleting row and column `none`. -/
 def reducedLapMatrix (G : SandpileGraph V) : Matrix V V ℤ := G.lapMatrix.submatrix some some
+
 theorem reducedLapMatrix_def (G : SandpileGraph V) :
     G.reducedLapMatrix = G.lapMatrix.submatrix some some := by rfl
+
 theorem reducedLapMatrix_apply (G : SandpileGraph V) (u w : V) :
     G.reducedLapMatrix u w =
       if u = w then (G.deg (some u) : ℤ) else -(G.mult (some u) (some w) : ℤ) := by
   simp [reducedLapMatrix_def, lapMatrix_apply]
+
 @[simp, grind =] theorem reducedLapMatrix_apply_self (G : SandpileGraph V) (v : V) :
     G.reducedLapMatrix v v = (G.deg (some v) : ℤ) := by simp [reducedLapMatrix_apply]
+
 @[simp, grind =] theorem reducedLapMatrix_apply_of_ne (G : SandpileGraph V) {u w : V} (h : u ≠ w) :
     G.reducedLapMatrix u w = -(G.mult (some u) (some w) : ℤ) := by
   simp [reducedLapMatrix_apply, h]
+
 /-- Uniform loopless formula for `G.reducedLapMatrix u w`. -/
 theorem reducedLapMatrix_apply_eq_sub (G : SandpileGraph V) (u w : V) :
     G.reducedLapMatrix u w =
       (if u = w then (G.deg (some u) : ℤ) else 0) - (G.mult (some u) (some w) : ℤ) := by
   by_cases h : u = w <;> simp [h]
+
 /-- Explicit expansion of `(G.reducedLapMatrix *ᵥ z) v` for any `z : V → ℤ`. -/
 theorem reducedLapMatrix_mulVec_apply (G : SandpileGraph V) (z : V → ℤ) (v : V) :
     (G.reducedLapMatrix *ᵥ z) v =
       (G.deg (some v) : ℤ) * z v - ∑ w : V, (G.mult (some v) (some w) : ℤ) * z w := by
   simp only [Matrix.mulVec, dotProduct, reducedLapMatrix_apply_eq_sub, sub_mul,
     Finset.sum_sub_distrib, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+
 @[simp] theorem ofSimpleGraph_lapMatrix (H : _root_.SimpleGraph (Option V)) [DecidableRel H.Adj]
     (hH : H.Connected) : (ofSimpleGraph H hH).lapMatrix = H.lapMatrix ℤ := by
   ext u w; by_cases h : u = w
@@ -403,13 +449,16 @@ theorem reducedLapMatrix_mulVec_apply (G : SandpileGraph V) (z : V → ℤ) (v :
       _root_.SimpleGraph.adjMatrix_apply]
   · simp [_root_.SimpleGraph.lapMatrix, _root_.SimpleGraph.degMatrix,
       _root_.SimpleGraph.adjMatrix_apply, h]
+
 @[simp] theorem ofSimpleGraph_reducedLapMatrix (H : _root_.SimpleGraph (Option V))
     [DecidableRel H.Adj] (hH : H.Connected) :
     (ofSimpleGraph H hH).reducedLapMatrix = (H.lapMatrix ℤ).submatrix some some := by
   rw [reducedLapMatrix_def, ofSimpleGraph_lapMatrix]
+
 /-- The reduced Laplacian matrix `G.reducedLapMatrix` is symmetric. -/
 theorem reducedLapMatrix_isSymm (G : SandpileGraph V) : G.reducedLapMatrix.IsSymm := by
   ext u w; exact congrFun (congrFun G.lapMatrix_isSymm (some u)) (some w)
+
 /-- Applying `G.reducedLapMatrix` to `1` yields the sink-multiplicity vector. -/
 @[simp, grind =] theorem reducedLapMatrix_mulVec_one (G : SandpileGraph V) (v : V) :
     (G.reducedLapMatrix *ᵥ 1) v = (G.mult (some v) none : ℤ) := by
@@ -562,15 +611,20 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- Integer toppling operator at vertex `v : V` on `σ : V → ℤ`. -/
 def topple (G : SandpileGraph V) (v : V) (σ : V → ℤ) : V → ℤ :=
   fun u ↦ σ u - (G.reducedLapMatrix *ᵥ Pi.single v 1) u
+
 theorem topple_def (G : SandpileGraph V) (v : V) (σ : V → ℤ) :
     G.topple v σ = fun u ↦ σ u - (G.reducedLapMatrix *ᵥ Pi.single v 1) u := by rfl
+
 theorem topple_apply (G : SandpileGraph V) (v : V) (σ : V → ℤ) (u : V) :
     G.topple v σ u = σ u - G.reducedLapMatrix u v := by simp [topple_def, Matrix.mulVec_single]
+
 @[simp, grind =] theorem topple_self (G : SandpileGraph V) (v : V) (σ : V → ℤ) :
     G.topple v σ v = σ v - (G.deg (some v) : ℤ) := by rw [topple_apply, reducedLapMatrix_apply_self]
+
 @[simp, grind =] theorem topple_of_ne (G : SandpileGraph V) {v u : V} (h : u ≠ v) (σ : V → ℤ) :
     G.topple v σ u = σ u + (G.mult (some u) (some v) : ℤ) := by
   rw [topple_apply, G.reducedLapMatrix_apply_of_ne h, sub_neg_eq_add]
+
 /-- Abelian property of toppling: any two vertex toppling operators commute. -/
 theorem topple_comm (G : SandpileGraph V) (v u : V) (σ : V → ℤ) :
     G.topple v (G.topple u σ) = G.topple u (G.topple v σ) := by
@@ -579,13 +633,17 @@ theorem topple_comm (G : SandpileGraph V) (v u : V) (σ : V → ℤ) :
 /-- Natural-valued toppling of vertex `v : V` on `σ : V → ℕ`. -/
 def natTopple (G : SandpileGraph V) (v : V) (σ : V → ℕ) : V → ℕ :=
   fun u ↦ if u = v then σ v - G.deg (some v) else σ u + G.mult (some u) (some v)
+
 theorem natTopple_def (G : SandpileGraph V) (v : V) (σ : V → ℕ) :
     G.natTopple v σ =
       fun u ↦ if u = v then σ v - G.deg (some v) else σ u + G.mult (some u) (some v) := by rfl
+
 @[simp, grind =] theorem natTopple_self (G : SandpileGraph V) (v : V) (σ : V → ℕ) :
     G.natTopple v σ v = σ v - G.deg (some v) := by simp [natTopple_def]
+
 @[simp, grind =] theorem natTopple_of_ne (G : SandpileGraph V) {v u : V} (h : u ≠ v) (σ : V → ℕ) :
     G.natTopple v σ u = σ u + G.mult (some u) (some v) := by simp [natTopple_def, h]
+
 /-- When `G.deg (some v) ≤ σ v`, `G.natTopple v σ` casts to `G.topple v (fun w ↦ (σ w : ℤ))`. -/
 theorem natTopple_cast_eq_topple (G : SandpileGraph V) {v : V} {σ : V → ℕ}
     (hv : G.deg (some v) ≤ σ v) (u : V) :
@@ -598,10 +656,13 @@ theorem natTopple_cast_eq_topple (G : SandpileGraph V) {v : V} {σ : V → ℕ}
 def applySeq (G : SandpileGraph V) (σ : V → ℕ) : List V → (V → ℕ)
   | [] => σ
   | v :: l => G.applySeq (G.natTopple v σ) l
+
 @[simp, grind =] theorem applySeq_nil (G : SandpileGraph V) (σ : V → ℕ) :
     G.applySeq σ [] = σ := by rfl
+
 @[simp, grind =] theorem applySeq_cons (G : SandpileGraph V) (σ : V → ℕ) (v : V) (l : List V) :
     G.applySeq σ (v :: l) = G.applySeq (G.natTopple v σ) l := by rfl
+
 @[simp, grind =] theorem applySeq_append (G : SandpileGraph V) (σ : V → ℕ) (l₁ l₂ : List V) :
     G.applySeq σ (l₁ ++ l₂) = G.applySeq (G.applySeq σ l₁) l₂ := by
   induction l₁ generalizing σ with
@@ -612,11 +673,14 @@ def applySeq (G : SandpileGraph V) (σ : V → ℕ) : List V → (V → ℕ)
 def IsLegalTopplingSeq (G : SandpileGraph V) (σ : V → ℕ) : List V → Prop
   | [] => True
   | v :: l => G.deg (some v) ≤ σ v ∧ G.IsLegalTopplingSeq (G.natTopple v σ) l
+
 @[simp] theorem isLegalTopplingSeq_nil (G : SandpileGraph V) (σ : V → ℕ) :
     G.IsLegalTopplingSeq σ [] := trivial
+
 @[simp, grind =] theorem isLegalTopplingSeq_cons (G : SandpileGraph V) (σ : V → ℕ) (v : V)
     (l : List V) : G.IsLegalTopplingSeq σ (v :: l) ↔
       G.deg (some v) ≤ σ v ∧ G.IsLegalTopplingSeq (G.natTopple v σ) l := Iff.rfl
+
 @[simp, grind =] theorem isLegalTopplingSeq_append (G : SandpileGraph V) (σ : V → ℕ)
     (l₁ l₂ : List V) : G.IsLegalTopplingSeq σ (l₁ ++ l₂) ↔
       G.IsLegalTopplingSeq σ l₁ ∧ G.IsLegalTopplingSeq (G.applySeq σ l₁) l₂ := by
@@ -625,6 +689,7 @@ def IsLegalTopplingSeq (G : SandpileGraph V) (σ : V → ℕ) : List V → Prop
   | cons v l₁ ih =>
     rw [List.cons_append, isLegalTopplingSeq_cons, isLegalTopplingSeq_cons, applySeq_cons,
       ih (G.natTopple v σ), and_assoc]
+
 /-- Decidability of `G.IsLegalTopplingSeq σ l`. -/
 instance instDecidableIsLegalTopplingSeq (G : SandpileGraph V) :
     ∀ (σ : V → ℕ) (l : List V), Decidable (G.IsLegalTopplingSeq σ l)
@@ -633,6 +698,7 @@ instance instDecidableIsLegalTopplingSeq (G : SandpileGraph V) :
     have := G.instDecidableIsLegalTopplingSeq (G.natTopple v σ) l
     decidable_of_iff (G.deg (some v) ≤ σ v ∧ G.IsLegalTopplingSeq (G.natTopple v σ) l)
       (G.isLegalTopplingSeq_cons σ v l).symm
+
 /-- For any legal toppling sequence `l` from `σ`, `G.applySeq σ l` casts to `σ - Δ̃ (count l)`. -/
 theorem applySeq_cast_of_isLegalTopplingSeq (G : SandpileGraph V) {σ : V → ℕ} {l : List V}
     (hl : G.IsLegalTopplingSeq σ l) (u : V) :
@@ -654,14 +720,17 @@ theorem applySeq_cast_of_isLegalTopplingSeq (G : SandpileGraph V) {σ : V → �
 /-- A function `u : V → ℕ` is stabilizing for `σ : V → ℕ` if `σ - Δ̃ u < deg` pointwise on `V`. -/
 def IsStabilizing (G : SandpileGraph V) (σ u : V → ℕ) : Prop :=
   ∀ v : V, (σ v : ℤ) - (G.reducedLapMatrix *ᵥ (fun w ↦ (u w : ℤ))) v < G.deg (some v)
+
 theorem isStabilizing_def (G : SandpileGraph V) (σ u : V → ℕ) :
     G.IsStabilizing σ u =
       (∀ v : V, (σ v : ℤ) - (G.reducedLapMatrix *ᵥ (fun w ↦ (u w : ℤ))) v < G.deg (some v)) := by
   rfl
+
 theorem isStabilizing_iff (G : SandpileGraph V) (σ u : V → ℕ) :
     G.IsStabilizing σ u ↔
       ∀ v : V, (σ v : ℤ) - (G.reducedLapMatrix *ᵥ (fun w ↦ (u w : ℤ))) v < G.deg (some v) :=
   Iff.rfl
+
 /-- Every sandpile configuration `σ : V → ℕ` admits a stabilizing potential `u : V → ℕ`. -/
 theorem exists_isStabilizing (G : SandpileGraph V) (σ : V → ℕ) :
     ∃ u : V → ℕ, G.IsStabilizing σ u := by
@@ -715,6 +784,7 @@ private lemma list_length_eq_sum_count (l : List V) : l.length = ∑ v : V, l.co
       · subst h; simp [List.count_cons_self]
       · simp [List.count_cons_of_ne (Ne.symm h), h]
     simp_rw [List.length_cons, ih, hcnt, Finset.sum_add_distrib]; simp
+
 private lemma legal_snoc_of_not_isStable (G : SandpileGraph V) {σ u : V → ℕ}
     (hu : G.IsStabilizing σ u) {l : List V} (hl : G.IsLegalTopplingSeq σ l)
     (hs : ¬ G.IsStable (G.applySeq σ l)) :
@@ -726,6 +796,7 @@ private lemma legal_snoc_of_not_isStable (G : SandpileGraph V) {σ u : V → ℕ
     rw [list_length_eq_sum_count]
     exact Finset.sum_le_sum fun w _ ↦ G.count_le_of_isLegalTopplingSeq_of_isStabilizing hl' hu w
   rw [List.length_append, List.length_singleton] at hlen; exact ⟨v, hl', hlen⟩
+
 private lemma exists_complete_aux (G : SandpileGraph V) {σ u : V → ℕ} (hu : G.IsStabilizing σ u) :
     ∀ (n : ℕ) (l : List V), G.IsLegalTopplingSeq σ l → (∑ v : V, u v) - l.length ≤ n →
       ∃ l' : List V, G.IsLegalTopplingSeq σ l' ∧ G.IsStable (G.applySeq σ l')
@@ -745,6 +816,7 @@ theorem exists_complete_legalTopplingSeq (G : SandpileGraph V) (σ : V → ℕ) 
     ∃ l : List V, G.IsLegalTopplingSeq σ l ∧ G.IsStable (G.applySeq σ l) := by
   obtain ⟨u, hu⟩ := G.exists_isStabilizing σ
   exact exists_complete_aux G hu (∑ v : V, u v) [] trivial (by simp)
+
 /-- For any complete legal toppling sequence `l` from `σ`, `v ↦ l.count v` stabilizes `σ`. -/
 theorem isStabilizing_count_of_complete (G : SandpileGraph V) {σ : V → ℕ} {l : List V}
     (hl : G.IsLegalTopplingSeq σ l) (hs : G.IsStable (G.applySeq σ l)) :
@@ -754,16 +826,20 @@ theorem isStabilizing_count_of_complete (G : SandpileGraph V) {σ : V → ℕ} {
 /-- The canonical odometer of `σ : V → ℕ`, counting topplings at each vertex in stabilization. -/
 noncomputable def odometer (G : SandpileGraph V) (σ : V → ℕ) : V → ℕ :=
   fun v ↦ (Classical.choose (G.exists_complete_legalTopplingSeq σ)).count v
+
 /-- The canonical stabilization of `σ : V → ℕ` in `G.StableConfig`. -/
 noncomputable def stabilize (G : SandpileGraph V) (σ : V → ℕ) : G.StableConfig :=
   ⟨G.applySeq σ (Classical.choose (G.exists_complete_legalTopplingSeq σ)),
     (Classical.choose_spec (G.exists_complete_legalTopplingSeq σ)).2⟩
+
 theorem odometer_def (G : SandpileGraph V) (σ : V → ℕ) :
     G.odometer σ = fun v ↦ (Classical.choose (G.exists_complete_legalTopplingSeq σ)).count v := by
   rfl
+
 theorem stabilize_def (G : SandpileGraph V) (σ : V → ℕ) :
     G.stabilize σ = ⟨G.applySeq σ (Classical.choose (G.exists_complete_legalTopplingSeq σ)),
       (Classical.choose_spec (G.exists_complete_legalTopplingSeq σ)).2⟩ := by rfl
+
 /-- Every complete legal toppling sequence `l` from `σ` has vertex counts `G.odometer σ`. -/
 theorem count_eq_odometer_of_complete (G : SandpileGraph V) {σ : V → ℕ} {l : List V}
     (hl : G.IsLegalTopplingSeq σ l) (hs : G.IsStable (G.applySeq σ l)) (v : V) :
@@ -774,6 +850,7 @@ theorem count_eq_odometer_of_complete (G : SandpileGraph V) {σ : V → ℕ} {l 
       (G.isStabilizing_count_of_complete hl₀.1 hl₀.2) v)
     (G.count_le_of_isLegalTopplingSeq_of_isStabilizing hl₀.1
       (G.isStabilizing_count_of_complete hl hs) v)
+
 /-- Every complete legal toppling sequence `l` from `σ` terminates at `(G.stabilize σ).1`. -/
 theorem applySeq_eq_stabilize_of_complete (G : SandpileGraph V) {σ : V → ℕ} {l : List V}
     (hl : G.IsLegalTopplingSeq σ l) (hs : G.IsStable (G.applySeq σ l)) :
@@ -785,47 +862,58 @@ theorem applySeq_eq_stabilize_of_complete (G : SandpileGraph V) {σ : V → ℕ}
   rw [show (fun w ↦ (l.count w : ℤ)) = fun w ↦ (l₀.count w : ℤ) from
     funext fun w ↦ congrArg Nat.cast (G.count_eq_odometer_of_complete hl hs w)] at h1
   exact Nat.cast_injective (h1.trans h2.symm)
+
 /-- Conservation relation between `G.stabilize σ`, `σ`, and `G.odometer σ` in `ℤ`. -/
 theorem stabilize_cast_eq (G : SandpileGraph V) (σ : V → ℕ) (v : V) :
     ((G.stabilize σ).1 v : ℤ) =
       (σ v : ℤ) - (G.reducedLapMatrix *ᵥ (fun w ↦ (G.odometer σ w : ℤ))) v :=
   G.applySeq_cast_of_isLegalTopplingSeq
     (Classical.choose_spec (G.exists_complete_legalTopplingSeq σ)).1 v
+
 /-- The odometer `G.odometer σ` is a stabilizing potential for `σ`. -/
 theorem odometer_isStabilizing (G : SandpileGraph V) (σ : V → ℕ) :
     G.IsStabilizing σ (G.odometer σ) := by
   have hl₀ := Classical.choose_spec (G.exists_complete_legalTopplingSeq σ)
   exact G.isStabilizing_count_of_complete hl₀.1 hl₀.2
+
 /-- Least Action Principle: `G.odometer σ` is the pointwise minimal stabilizing `ℕ`-potential. -/
 theorem odometer_le_of_isStabilizing (G : SandpileGraph V) {σ u : V → ℕ}
     (hu : G.IsStabilizing σ u) (v : V) : G.odometer σ v ≤ u v :=
   G.count_le_of_isLegalTopplingSeq_of_isStabilizing
     (Classical.choose_spec (G.exists_complete_legalTopplingSeq σ)).1 hu v
+
 /-- Monotonicity of the odometer with respect to the initial particle configuration. -/
 theorem odometer_mono (G : SandpileGraph V) {σ₁ σ₂ : V → ℕ} (h : ∀ v, σ₁ v ≤ σ₂ v) (v : V) :
     G.odometer σ₁ v ≤ G.odometer σ₂ v :=
   G.odometer_le_of_isStabilizing (fun w ↦ by
     linarith [G.odometer_isStabilizing σ₂ w, (by exact_mod_cast h w : (σ₁ w : ℤ) ≤ σ₂ w)]) v
+
 /-- If `σ` is already stable, its odometer is identically `0`. -/
 theorem odometer_eq_zero_of_isStable (G : SandpileGraph V) {σ : V → ℕ} (hσ : G.IsStable σ) :
     G.odometer σ = 0 :=
   funext fun v ↦ (G.count_eq_odometer_of_complete (l := []) trivial hσ v).symm
+
 @[simp, grind =] theorem odometer_coe (G : SandpileGraph V) (η : G.StableConfig) :
     G.odometer η.1 = 0 := G.odometer_eq_zero_of_isStable η.2
+
 /-- If `σ` is already stable, `G.stabilize σ` equals `⟨σ, hσ⟩`. -/
 theorem stabilize_eq_of_isStable (G : SandpileGraph V) {σ : V → ℕ} (hσ : G.IsStable σ) :
     G.stabilize σ = ⟨σ, hσ⟩ :=
   Subtype.ext (G.applySeq_eq_stabilize_of_complete (l := []) trivial hσ).symm
+
 @[simp, grind =] theorem stabilize_coe (G : SandpileGraph V) (η : G.StableConfig) :
     G.stabilize η.1 = η := G.stabilize_eq_of_isStable η.2
 
 /-- The avalanche finset of `σ : V → ℕ`: interior vertices with positive odometer. -/
 noncomputable def avalanche (G : SandpileGraph V) (σ : V → ℕ) : Finset V :=
   Finset.univ.filter (fun v ↦ 0 < G.odometer σ v)
+
 theorem avalanche_def (G : SandpileGraph V) (σ : V → ℕ) :
     G.avalanche σ = Finset.univ.filter (fun v ↦ 0 < G.odometer σ v) := by rfl
+
 @[simp, grind =] theorem mem_avalanche (G : SandpileGraph V) (σ : V → ℕ) (v : V) :
     v ∈ G.avalanche σ ↔ 0 < G.odometer σ v := by simp [avalanche_def]
+
 /-- For every complete legal toppling sequence `l` from `σ`, `l.toFinset = G.avalanche σ`. -/
 theorem toFinset_eq_avalanche_of_complete (G : SandpileGraph V) {σ : V → ℕ} {l : List V}
     (hl : G.IsLegalTopplingSeq σ l) (hs : G.IsStable (G.applySeq σ l)) :
@@ -833,11 +921,14 @@ theorem toFinset_eq_avalanche_of_complete (G : SandpileGraph V) {σ : V → ℕ}
   ext v
   rw [List.mem_toFinset, mem_avalanche, ← G.count_eq_odometer_of_complete hl hs v,
     List.count_pos_iff]
+
 /-- If `σ` is already stable, its avalanche is empty. -/
 theorem avalanche_eq_empty_of_isStable (G : SandpileGraph V) {σ : V → ℕ} (hσ : G.IsStable σ) :
     G.avalanche σ = ∅ := by ext v; simp [G.odometer_eq_zero_of_isStable hσ]
+
 @[simp, grind =] theorem avalanche_coe (G : SandpileGraph V) (η : G.StableConfig) :
     G.avalanche η.1 = ∅ := G.avalanche_eq_empty_of_isStable η.2
+
 /-- Monotonicity of the avalanche finset with respect to initial particle counts. -/
 theorem avalanche_mono (G : SandpileGraph V) {σ₁ σ₂ : V → ℕ} (h : ∀ v, σ₁ v ≤ σ₂ v) :
     G.avalanche σ₁ ⊆ G.avalanche σ₂ := fun v hv ↦ by
@@ -849,6 +940,7 @@ private lemma natTopple_add_right (G : SandpileGraph V) {v : V} {σ : V → ℕ}
   ext u; by_cases h : u = v
   · subst h; simp [Nat.sub_add_comm hv]
   · simp [h, Nat.add_right_comm]
+
 private lemma isLegalTopplingSeq_add_right (G : SandpileGraph V) {σ : V → ℕ} (τ : V → ℕ)
     {l : List V} (hl : G.IsLegalTopplingSeq σ l) :
     G.IsLegalTopplingSeq (fun u ↦ σ u + τ u) l ∧
@@ -859,6 +951,7 @@ private lemma isLegalTopplingSeq_add_right (G : SandpileGraph V) {σ : V → ℕ
     rcases hl with ⟨hv, hl'⟩
     rw [isLegalTopplingSeq_cons, applySeq_cons, G.natTopple_add_right τ hv]
     exact ⟨⟨Nat.le_add_right_of_le hv, (ih hl').1⟩, (ih hl').2⟩
+
 private lemma exists_concat_complete_add (G : SandpileGraph V) (σ τ : V → ℕ) :
     let l₁ := Classical.choose (G.exists_complete_legalTopplingSeq σ)
     let l₂ := Classical.choose
@@ -883,6 +976,7 @@ theorem stabilize_add_left (G : SandpileGraph V) (σ τ : V → ℕ) :
     G.stabilize (fun v ↦ (G.stabilize σ).1 v + τ v) = G.stabilize (fun v ↦ σ v + τ v) := by
   obtain ⟨hl_tot, happ_tot, hs_tot⟩ := G.exists_concat_complete_add σ τ
   exact Subtype.ext (happ_tot.symm.trans (G.applySeq_eq_stabilize_of_complete hl_tot hs_tot))
+
 /-- Symmetric Abelian addition commutation on the right summand. -/
 theorem stabilize_add_right (G : SandpileGraph V) (σ τ : V → ℕ) :
     G.stabilize (fun v ↦ σ v + (G.stabilize τ).1 v) = G.stabilize (fun v ↦ σ v + τ v) := by
@@ -890,6 +984,7 @@ theorem stabilize_add_right (G : SandpileGraph V) (σ τ : V → ℕ) :
       funext fun _ ↦ Nat.add_comm _ _,
     show (fun v ↦ σ v + τ v) = fun v ↦ τ v + σ v from funext fun _ ↦ Nat.add_comm _ _,
     G.stabilize_add_left]
+
 /-- Additivity of the odometer under two-stage stabilization of `σ + τ`. -/
 theorem odometer_add_left (G : SandpileGraph V) (σ τ : V → ℕ) (v : V) :
     G.odometer (fun w ↦ σ w + τ w) v =
@@ -908,21 +1003,26 @@ section Fin2Benchmark
 @[expose] def triangleSandpileGraph : SandpileGraph (Fin 2) :=
   SandpileGraph.ofSimpleGraph (⊤ : _root_.SimpleGraph (Option (Fin 2)))
     _root_.SimpleGraph.connected_top
+
 theorem triangleSandpileGraph_def :
     triangleSandpileGraph =
       SandpileGraph.ofSimpleGraph (⊤ : _root_.SimpleGraph (Option (Fin 2)))
         _root_.SimpleGraph.connected_top :=
   rfl
+
 @[simp, grind =] theorem triangleSandpileGraph_deg_some (i : Fin 2) :
     triangleSandpileGraph.deg (some i) = 2 := by fin_cases i <;> decide
+
 /-- `triangleSandpileGraph.StableConfig` is nontrivial (has `4` distinct stable states). -/
 instance instNontrivialTriangleStableConfig : Nontrivial triangleSandpileGraph.StableConfig := by
   refine ⟨⟨fun _ ↦ 0, fun i ↦ by simp⟩, triangleSandpileGraph.maxConfig, fun h ↦ ?_⟩
   have h0 := congrFun (congrArg Subtype.val h) 0; simp at h0
+
 /-- Empty-avalanche witness on `Fin 2`: `maxConfig` has empty avalanche. -/
 theorem triangleSandpileGraph_avalanche_maxConfig :
     triangleSandpileGraph.avalanche triangleSandpileGraph.maxConfig.1 = ∅ :=
   triangleSandpileGraph.avalanche_coe triangleSandpileGraph.maxConfig
+
 /-- Positive cascading-avalanche witness on `Fin 2`: `![2, 1]` stabilizes via `[0, 1]` to `![1, 0]`
 with odometer `![1, 1]` and full avalanche `Finset.univ`. -/
 theorem triangleSandpileGraph_avalanche_cascade :
@@ -949,6 +1049,7 @@ theorem triangleSandpileGraph_avalanche_cascade :
   · rw [← triangleSandpileGraph.applySeq_eq_stabilize_of_complete hl hs, happ]
   · rw [← triangleSandpileGraph.toFinset_eq_avalanche_of_complete hl hs]
     ext i; fin_cases i <;> simp
+
 /-- Concrete wired sandpile benchmark on `(⊤ : SimpleGraph (Fin 3))` restricted to `{0, 1}`. -/
 theorem wiredCompleteFin3_deg_some (x : ({0, 1} : Finset (Fin 3))) :
     (PaperLib.SimpleGraph.wiredSandpileGraph (⊤ : _root_.SimpleGraph (Fin 3))

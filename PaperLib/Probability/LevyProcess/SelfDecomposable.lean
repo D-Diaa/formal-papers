@@ -332,12 +332,17 @@ theorem isSatoKFunction_iff (k : ℝ → ℝ) :
         AntitoneOn k (Set.Ioi 0) ∧ IsLevyMeasure (satoLevyMeasure k) := Iff.rfl
 
 theorem IsSatoKFunction.measurable {k : ℝ → ℝ} (hk : IsSatoKFunction k) : Measurable k := hk.1
+
 theorem IsSatoKFunction.nonneg {k : ℝ → ℝ} (hk : IsSatoKFunction k) (x : ℝ) : 0 ≤ k x := hk.2.1 x
+
 theorem IsSatoKFunction.zero {k : ℝ → ℝ} (hk : IsSatoKFunction k) : k 0 = 0 := hk.2.2.1
+
 theorem IsSatoKFunction.monotoneOn_Iio {k : ℝ → ℝ} (hk : IsSatoKFunction k) :
     MonotoneOn k (Set.Iio 0) := hk.2.2.2.1
+
 theorem IsSatoKFunction.antitoneOn_Ioi {k : ℝ → ℝ} (hk : IsSatoKFunction k) :
     AntitoneOn k (Set.Ioi 0) := hk.2.2.2.2.1
+
 theorem IsSatoKFunction.isLevyMeasure {k : ℝ → ℝ} (hk : IsSatoKFunction k) :
     IsLevyMeasure (satoLevyMeasure k) := hk.2.2.2.2.2
 

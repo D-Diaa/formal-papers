@@ -20,11 +20,11 @@ import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Order
 import TauCeti.FieldTheory.RatFunc.Transcendental
 
 /-!
-# The Second Garcia–Stichtenoth Tower: Definitions, Structure, and Splitting Places
+# The Second Garcia–Stichtenoth Tower: Definitions and Structure
 
-This module develops the foundational algebra and place structure of the second recursive
-asymptotically optimal tower of Garcia and Stichtenoth (1996) over a quadratic finite field `E` of
-cardinality `Q ^ 2` (`1 < Q`):
+This module develops the foundational algebra, coordinate structure, and infinite place of the
+second recursive asymptotically optimal tower of Garcia and Stichtenoth (1996) over a quadratic
+finite field `E` of cardinality `Q ^ 2` (`1 < Q`):
 
 `x_{i + 1} ^ Q + x_{i + 1} = x_i ^ Q / (x_i ^ (Q - 1) + 1)` for `0 ≤ i < m`.
 
@@ -37,10 +37,7 @@ We establish:
   prefix/suffix sub-towers, and self-duality (`IsGSTower.reverse` via `y_i = x_{m - i}⁻¹`);
 * degree `[K : E(x_0)] = Q ^ m`, separability, exact constant field `IsIntegrallyClosedIn E K`,
   `IsFunctionField E K`, and the unique infinite place `inftyPlace` with
-  `ord_{P_∞}(x_i) = -Q ^ (m - i)`;
-* the explicit set `gsPoints E Q m` of `(Q - 1) * Q ^ (m + 1)` rational tuples and the injective
-  assignment `gsPlace` of degree-`1` splitting places above `gsOmega E Q` with residue evaluation
-  homomorphisms `gsEval`.
+  `ord_{P_∞}(x_i) = -Q ^ (m - i)`.
 
 ## Main definitions
 
@@ -53,10 +50,6 @@ We establish:
 * `PaperLib.FieldTheory.IsGSTower`: coordinate characterization of the `m`-th level of the second
   Garcia–Stichtenoth tower.
 * `PaperLib.FieldTheory.IsGSTower.inftyPlace`: the unique infinite place above `x_0 = ∞`.
-* `PaperLib.FieldTheory.gsPoints`: the finite set of `(Q - 1) * Q ^ (m + 1)` rational tuples.
-* `PaperLib.FieldTheory.IsGSTower.gsPlace`: the unique degree-`1` place attached to a rational
-  tuple in `gsPoints E Q m`.
-* `PaperLib.FieldTheory.IsGSTower.gsEval`: residue evaluation at `gsPlace h α`.
 
 ## Main results
 
@@ -70,9 +63,6 @@ We establish:
 * `PaperLib.FieldTheory.IsGSTower.reverse`: self-duality `y_i = x_{m - i}⁻¹`.
 * `PaperLib.FieldTheory.IsGSTower.finrank_adjoin_zero`: `[K : E(x_0)] = Q ^ m`.
 * `PaperLib.FieldTheory.IsGSTower.ord_inftyPlace`: `ord_{P_∞}(x_i) = -Q ^ (m - i)`.
-* `PaperLib.FieldTheory.card_gsPoints`: `|gsPoints E Q m| = (Q - 1) * Q ^ (m + 1)`.
-* `PaperLib.FieldTheory.IsGSTower.gsPlace_injective`: distinct tuples yield distinct degree-`1`
-  places disjoint from `inftyPlace`.
 
 ## References
 

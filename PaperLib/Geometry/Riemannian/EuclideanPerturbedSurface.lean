@@ -57,8 +57,10 @@ abbrev MetricField3 := EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℝ
 
 /-- The constant Euclidean identity metric field on `ℝ³`. -/
 def euclideanMetric : MetricField3 := fun _ ↦ 1
+
 /-- Explicit formula for `PerturbedSurface.euclideanMetric`. -/
 theorem euclideanMetric_def : euclideanMetric = fun _ ↦ (1 : Matrix (Fin 3) (Fin 3) ℝ) := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.euclideanMetric`. -/
 @[simp] theorem euclideanMetric_apply (y : EuclideanSpace ℝ (Fin 3)) : euclideanMetric y = 1 := by
   rfl
@@ -67,9 +69,11 @@ theorem euclideanMetric_def : euclideanMetric = fun _ ↦ (1 : Matrix (Fin 3) (F
 positive definite at every `y ∈ U`. -/
 def IsRiemannianMetricFieldOn (g : MetricField3) (U : Set (EuclideanSpace ℝ (Fin 3))) : Prop :=
   ∀ y ∈ U, (g y).IsSymm ∧ (g y).PosDef
+
 /-- Explicit formula for `PerturbedSurface.IsRiemannianMetricFieldOn`. -/
 theorem isRiemannianMetricFieldOn_def (g : MetricField3) (U : Set (EuclideanSpace ℝ (Fin 3))) :
     IsRiemannianMetricFieldOn g U = ∀ y ∈ U, (g y).IsSymm ∧ (g y).PosDef := by rfl
+
 /-- Characterization of `PerturbedSurface.IsRiemannianMetricFieldOn`. -/
 @[simp] theorem isRiemannianMetricFieldOn_iff (g : MetricField3)
     (U : Set (EuclideanSpace ℝ (Fin 3))) :
@@ -82,9 +86,11 @@ theorem isRiemannianMetricFieldOn_euclidean (U : Set (EuclideanSpace ℝ (Fin 3)
 /-- The ambient inner product `g(y)(v, w) = vᵀ g(y) w` on `ℝ³`. -/
 def metricInner (g : MetricField3) (y v w : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   dotProduct v.ofLp ((g y).mulVec w.ofLp)
+
 /-- Explicit formula for `PerturbedSurface.metricInner`. -/
 theorem metricInner_def (g : MetricField3) :
     metricInner g = fun y v w ↦ dotProduct v.ofLp ((g y).mulVec w.ofLp) := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.metricInner`. -/
 @[simp] theorem metricInner_apply (g : MetricField3) (y v w : EuclideanSpace ℝ (Fin 3)) :
     metricInner g y v w = dotProduct v.ofLp ((g y).mulVec w.ofLp) := by rfl
@@ -92,9 +98,11 @@ theorem metricInner_def (g : MetricField3) :
 /-- The ambient norm `|v|_{g(y)} = √(g(y)(v, v))` on `ℝ³`. -/
 def metricNorm (g : MetricField3) (y v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   Real.sqrt (metricInner g y v v)
+
 /-- Explicit formula for `PerturbedSurface.metricNorm`. -/
 theorem metricNorm_def (g : MetricField3) :
     metricNorm g = fun y v ↦ Real.sqrt (metricInner g y v v) := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.metricNorm`. -/
 @[simp] theorem metricNorm_apply (g : MetricField3) (y v : EuclideanSpace ℝ (Fin 3)) :
     metricNorm g y v = Real.sqrt (metricInner g y v v) := by rfl
@@ -154,12 +162,14 @@ def christoffel (g : MetricField3) (y : EuclideanSpace ℝ (Fin 3)) (k i j : Fin
     (fderiv ℝ (fun z ↦ g z j m) y (EuclideanSpace.single i 1) +
      fderiv ℝ (fun z ↦ g z i m) y (EuclideanSpace.single j 1) -
      fderiv ℝ (fun z ↦ g z i j) y (EuclideanSpace.single m 1))
+
 /-- Explicit formula for `PerturbedSurface.christoffel`. -/
 theorem christoffel_def (g : MetricField3) :
     christoffel g = fun y k i j ↦ (2 : ℝ)⁻¹ * ∑ m : Fin 3, (g y)⁻¹ k m *
       (fderiv ℝ (fun z ↦ g z j m) y (EuclideanSpace.single i 1) +
        fderiv ℝ (fun z ↦ g z i m) y (EuclideanSpace.single j 1) -
        fderiv ℝ (fun z ↦ g z i j) y (EuclideanSpace.single m 1)) := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.christoffel`. -/
 @[simp] theorem christoffel_apply (g : MetricField3) (y : EuclideanSpace ℝ (Fin 3))
     (k i j : Fin 3) : christoffel g y k i j = (2 : ℝ)⁻¹ * ∑ m : Fin 3, (g y)⁻¹ k m *
@@ -185,10 +195,12 @@ theorem christoffel_euclidean (y : EuclideanSpace ℝ (Fin 3)) (k i j : Fin 3) :
 def christoffelVec (g : MetricField3) (y v w : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (fun k : Fin 3 ↦ ∑ i : Fin 3, ∑ j : Fin 3, christoffel g y k i j * v i * w j)
+
 /-- Explicit formula for `PerturbedSurface.christoffelVec`. -/
 theorem christoffelVec_def (g : MetricField3) :
     christoffelVec g = fun y v w ↦ WithLp.toLp 2 (fun k : Fin 3 ↦
       ∑ i : Fin 3, ∑ j : Fin 3, christoffel g y k i j * v i * w j) := by rfl
+
 /-- Coordinate evaluation of `PerturbedSurface.christoffelVec`. -/
 @[simp] theorem christoffelVec_apply (g : MetricField3) (y v w : EuclideanSpace ℝ (Fin 3))
     (k : Fin 3) : christoffelVec g y v w k =
@@ -205,6 +217,7 @@ def ricciMatrix (g : MetricField3) (y : EuclideanSpace ℝ (Fin 3)) : Matrix (Fi
      fderiv ℝ (fun z ↦ christoffel g z k i k) y (EuclideanSpace.single j 1) +
      ∑ l : Fin 3, (christoffel g y k k l * christoffel g y l i j -
        christoffel g y k j l * christoffel g y l i k))
+
 /-- Explicit formula for `PerturbedSurface.ricciMatrix`. -/
 theorem ricciMatrix_def (g : MetricField3) :
     ricciMatrix g = fun y ↦ Matrix.of fun i j ↦ ∑ k : Fin 3,
@@ -212,6 +225,7 @@ theorem ricciMatrix_def (g : MetricField3) :
        fderiv ℝ (fun z ↦ christoffel g z k i k) y (EuclideanSpace.single j 1) +
        ∑ l : Fin 3, (christoffel g y k k l * christoffel g y l i j -
          christoffel g y k j l * christoffel g y l i k)) := by rfl
+
 /-- Entrywise evaluation of `PerturbedSurface.ricciMatrix`. -/
 @[simp] theorem ricciMatrix_apply (g : MetricField3) (y : EuclideanSpace ℝ (Fin 3))
     (i j : Fin 3) : ricciMatrix g y i j = ∑ k : Fin 3,
@@ -227,9 +241,11 @@ theorem ricciMatrix_euclidean (y : EuclideanSpace ℝ (Fin 3)) :
 /-- Bilinear evaluation `Ric_g(y)(v, w) = vᵀ R(y) w` of the ambient Ricci tensor. -/
 def ricciEval (g : MetricField3) (y v w : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   dotProduct v.ofLp ((ricciMatrix g y).mulVec w.ofLp)
+
 /-- Explicit formula for `PerturbedSurface.ricciEval`. -/
 theorem ricciEval_def (g : MetricField3) :
     ricciEval g = fun y v w ↦ dotProduct v.ofLp ((ricciMatrix g y).mulVec w.ofLp) := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.ricciEval`. -/
 @[simp] theorem ricciEval_apply (g : MetricField3) (y v w : EuclideanSpace ℝ (Fin 3)) :
     ricciEval g y v w = dotProduct v.ofLp ((ricciMatrix g y).mulVec w.ofLp) := by rfl
@@ -249,8 +265,10 @@ abbrev Sphere2 := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
 
 /-- The canonical inclusion `f₀ : 𝕊² ↪ ℝ³`. -/
 def roundSphereInclusion : Sphere2 → EuclideanSpace ℝ (Fin 3) := Subtype.val
+
 /-- Explicit formula for `PerturbedSurface.roundSphereInclusion`. -/
 theorem roundSphereInclusion_def : roundSphereInclusion = Subtype.val := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.roundSphereInclusion`. -/
 @[simp] theorem roundSphereInclusion_apply (ω : Sphere2) :
     roundSphereInclusion ω = (ω : EuclideanSpace ℝ (Fin 3)) := by rfl
@@ -258,10 +276,12 @@ theorem roundSphereInclusion_def : roundSphereInclusion = Subtype.val := by rfl
 /-- The radial graph immersion `f_u(ω) = (1 + u(ω)) ω` over `𝕊²`. -/
 def radialGraph (u : EuclideanSpace ℝ (Fin 3) → ℝ) (ω : Sphere2) : EuclideanSpace ℝ (Fin 3) :=
   (1 + u (ω : EuclideanSpace ℝ (Fin 3))) • (ω : EuclideanSpace ℝ (Fin 3))
+
 /-- Explicit formula for `PerturbedSurface.radialGraph`. -/
 theorem radialGraph_def (u : EuclideanSpace ℝ (Fin 3) → ℝ) :
     radialGraph u = fun ω : Sphere2 ↦
       (1 + u (ω : EuclideanSpace ℝ (Fin 3))) • (ω : EuclideanSpace ℝ (Fin 3)) := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.radialGraph`. -/
 @[simp] theorem radialGraph_apply (u : EuclideanSpace ℝ (Fin 3) → ℝ) (ω : Sphere2) :
     radialGraph u ω =
@@ -273,15 +293,19 @@ theorem radialGraph_zero : radialGraph 0 = roundSphereInclusion := by ext ω i; 
 /-- The standard cross product `v × w` on `ℝ³`. -/
 def cross3 (v w : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![v 1 * w 2 - v 2 * w 1, v 2 * w 0 - v 0 * w 2, v 0 * w 1 - v 1 * w 0]
+
 /-- Explicit formula for `PerturbedSurface.cross3`. -/
 theorem cross3_def : cross3 = fun v w : EuclideanSpace ℝ (Fin 3) ↦
     WithLp.toLp 2 ![v 1 * w 2 - v 2 * w 1, v 2 * w 0 - v 0 * w 2, v 0 * w 1 - v 1 * w 0] := by rfl
+
 /-- Zeroth coordinate of `PerturbedSurface.cross3`. -/
 @[simp] theorem cross3_apply_zero (v w : EuclideanSpace ℝ (Fin 3)) :
     cross3 v w 0 = v 1 * w 2 - v 2 * w 1 := by rfl
+
 /-- First coordinate of `PerturbedSurface.cross3`. -/
 @[simp] theorem cross3_apply_one (v w : EuclideanSpace ℝ (Fin 3)) :
     cross3 v w 1 = v 2 * w 0 - v 0 * w 2 := by rfl
+
 /-- Second coordinate of `PerturbedSurface.cross3`. -/
 @[simp] theorem cross3_apply_two (v w : EuclideanSpace ℝ (Fin 3)) :
     cross3 v w 2 = v 0 * w 1 - v 1 * w 0 := by rfl
@@ -310,9 +334,11 @@ theorem norm_sq_cross3 (v w : EuclideanSpace ℝ (Fin 3)) :
 def sphereDiff (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (ω : Sphere2) :
     TangentSpace (𝓡 2) ω →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   mfderiv (𝓡 2) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) f ω
+
 /-- Explicit formula for `PerturbedSurface.sphereDiff`. -/
 theorem sphereDiff_def (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) :
     sphereDiff f = fun ω ↦ mfderiv (𝓡 2) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) f ω := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.sphereDiff`. -/
 @[simp] theorem sphereDiff_apply (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (ω : Sphere2)
     (v : TangentSpace (𝓡 2) ω) :
@@ -327,9 +353,11 @@ theorem sphereDiff_roundSphereInclusion (ω : Sphere2) (v : TangentSpace (𝓡 2
 /-- A map `f : 𝕊² → ℝ³` is an immersion on `s ⊆ 𝕊²` if `df_ω` is injective at every `ω ∈ s`. -/
 def IsImmersionOn (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (s : Set Sphere2) : Prop :=
   ∀ ω ∈ s, Function.Injective (sphereDiff f ω)
+
 /-- Explicit formula for `PerturbedSurface.IsImmersionOn`. -/
 theorem isImmersionOn_def (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (s : Set Sphere2) :
     IsImmersionOn f s = ∀ ω ∈ s, Function.Injective (sphereDiff f ω) := by rfl
+
 /-- Characterization of `PerturbedSurface.IsImmersionOn`. -/
 @[simp] theorem isImmersionOn_iff (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (s : Set Sphere2) :
     IsImmersionOn f s ↔ ∀ ω ∈ s, Function.Injective (sphereDiff f ω) := Iff.rfl
@@ -344,10 +372,12 @@ theorem isImmersionOn_roundSphereInclusion (s : Set Sphere2) :
 def pullbackMetric (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) (ω : Sphere2)
     (u v : TangentSpace (𝓡 2) ω) : ℝ :=
   metricInner g (f ω) (sphereDiff f ω u) (sphereDiff f ω v)
+
 /-- Explicit formula for `PerturbedSurface.pullbackMetric`. -/
 theorem pullbackMetric_def (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) :
     pullbackMetric f g = fun ω u v ↦
       metricInner g (f ω) (sphereDiff f ω u) (sphereDiff f ω v) := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.pullbackMetric`. -/
 @[simp] theorem pullbackMetric_apply (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3)
     (ω : Sphere2) (u v : TangentSpace (𝓡 2) ω) :
@@ -414,6 +444,7 @@ def posOrientedSphereONB (ω : Sphere2) : OrthonormalBasis (Fin 2) ℝ (TangentS
   if cross3 (TauCeti.sphereTangentEquiv ω (b 0) : EuclideanSpace ℝ (Fin 3))
       (TauCeti.sphereTangentEquiv ω (b 1) : EuclideanSpace ℝ (Fin 3)) =
       (ω : EuclideanSpace ℝ (Fin 3)) then b else b.reindex (Equiv.swap 0 1)
+
 /-- Explicit formula for `PerturbedSurface.posOrientedSphereONB`. -/
 theorem posOrientedSphereONB_def (ω : Sphere2) :
     posOrientedSphereONB ω =
@@ -454,10 +485,12 @@ theorem cross3_posOrientedSphereONB (ω : Sphere2) :
 def pullbackGramMatrix (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3)
     (ω : Sphere2) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ pullbackMetric f g ω (posOrientedSphereONB ω i) (posOrientedSphereONB ω j)
+
 /-- Explicit formula for `PerturbedSurface.pullbackGramMatrix`. -/
 theorem pullbackGramMatrix_def (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) :
     pullbackGramMatrix f g = fun ω ↦ Matrix.of fun i j ↦
       pullbackMetric f g ω (posOrientedSphereONB ω i) (posOrientedSphereONB ω j) := by rfl
+
 /-- Entrywise evaluation of `PerturbedSurface.pullbackGramMatrix`. -/
 @[simp] theorem pullbackGramMatrix_apply (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3)
     (ω : Sphere2) (i j : Fin 2) :
@@ -474,9 +507,11 @@ theorem pullbackGramMatrix_roundSphereInclusion_euclidean (ω : Sphere2) :
 /-- The area density `√(det G)` of `f^* g` relative to the round sphere metric. -/
 def areaDensity (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) (ω : Sphere2) : ℝ :=
   Real.sqrt (pullbackGramMatrix f g ω).det
+
 /-- Explicit formula for `PerturbedSurface.areaDensity`. -/
 theorem areaDensity_def (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) :
     areaDensity f g = fun ω ↦ Real.sqrt (pullbackGramMatrix f g ω).det := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.areaDensity`. -/
 @[simp] theorem areaDensity_apply (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3)
     (ω : Sphere2) : areaDensity f g ω = Real.sqrt (pullbackGramMatrix f g ω).det := by rfl
@@ -489,9 +524,11 @@ theorem areaDensity_roundSphereInclusion_euclidean (ω : Sphere2) :
 
 /-- The canonical Riemannian surface measure on the round unit `2`-sphere `𝕊²`. -/
 def sphereSurfaceMeasure : Measure Sphere2 := TauCeti.riemannianVolume (𝓡 2) Sphere2
+
 /-- Explicit formula for `PerturbedSurface.sphereSurfaceMeasure`. -/
 theorem sphereSurfaceMeasure_def :
     sphereSurfaceMeasure = TauCeti.riemannianVolume (𝓡 2) Sphere2 := by rfl
+
 /-- Set evaluation of `PerturbedSurface.sphereSurfaceMeasure`. -/
 @[simp] theorem sphereSurfaceMeasure_apply (s : Set Sphere2) :
     sphereSurfaceMeasure s = TauCeti.riemannianVolume (𝓡 2) Sphere2 s := by rfl
@@ -500,6 +537,7 @@ theorem sphereSurfaceMeasure_def :
 def pullbackAreaMeasure (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) :
     Measure Sphere2 :=
   sphereSurfaceMeasure.withDensity (fun ω ↦ ENNReal.ofReal (areaDensity f g ω))
+
 /-- Explicit formula for `PerturbedSurface.pullbackAreaMeasure`. -/
 theorem pullbackAreaMeasure_def (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) :
     pullbackAreaMeasure f g =
@@ -517,9 +555,11 @@ theorem pullbackAreaMeasure_roundSphereInclusion_euclidean :
 /-- The upper-hemisphere area functional `Area(f(𝕊²₊), g)`. -/
 def areaFunctional (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) : ℝ :=
   (pullbackAreaMeasure f g Hemisphere.upperHemisphere).toReal
+
 /-- Explicit formula for `PerturbedSurface.areaFunctional`. -/
 theorem areaFunctional_def : areaFunctional = fun f g ↦
     (pullbackAreaMeasure f g Hemisphere.upperHemisphere).toReal := by rfl
+
 /-- Pointwise evaluation of `PerturbedSurface.areaFunctional`. -/
 @[simp] theorem areaFunctional_apply (f : Sphere2 → EuclideanSpace ℝ (Fin 3)) (g : MetricField3) :
     areaFunctional f g = (pullbackAreaMeasure f g Hemisphere.upperHemisphere).toReal := by rfl

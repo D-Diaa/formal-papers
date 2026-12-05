@@ -157,8 +157,11 @@ private def m2 (u v w z : A) : Matrix (Fin 2) (Fin 2) A :=
     | 1, 1 => z
 
 private lemma m2_zero_zero (u v w z : A) : m2 u v w z 0 0 = u := rfl
+
 private lemma m2_zero_one (u v w z : A) : m2 u v w z 0 1 = v := rfl
+
 private lemma m2_one_zero (u v w z : A) : m2 u v w z 1 0 = w := rfl
+
 private lemma m2_one_one (u v w z : A) : m2 u v w z 1 1 = z := rfl
 
 private lemma m2_ext {a₁ b₁ c₁ d₁ a₂ b₂ c₂ d₂ : A}

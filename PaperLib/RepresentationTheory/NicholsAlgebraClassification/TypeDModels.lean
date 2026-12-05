@@ -1259,17 +1259,29 @@ private lemma gl2Act_isCycle_of_det_two_trace_ne_zero (M : Matrix (Fin 2) (Fin 2
   rw [hcyc.cycleType, hsupp, Finset.card_univ, hcard]
 
 private def gl2Mr : Matrix (Fin 2) (Fin 2) (ZMod 3) := !![0, 1; 1, 1]
+
 private def gl2Ms : Matrix (Fin 2) (Fin 2) (ZMod 3) := !![0, 1; 1, 2]
+
 private def gl2Mt : Matrix (Fin 2) (Fin 2) (ZMod 3) := !![0, 1; 1, 0]
+
 private lemma gl2Mr_det : gl2Mr.det = 2 := by decide
+
 private lemma gl2Ms_det : gl2Ms.det = 2 := by decide
+
 private lemma gl2Mt_det : gl2Mt.det = 2 := by decide
+
 private lemma gl2Mr_tr : gl2Mr.trace = 1 := by decide
+
 private lemma gl2Ms_tr : gl2Ms.trace = 2 := by decide
+
 private def gl2Gr : Perm NZVec3 := gl2Act gl2Mr gl2Mr_det
+
 private def gl2Gs : Perm NZVec3 := gl2Act gl2Ms gl2Ms_det
+
 private def gl2Gt : Perm NZVec3 := gl2Act gl2Mt gl2Mt_det
+
 private def nzV0 : NZVec3 := ⟨![1, 0], by decide⟩
+
 private def gl2F8 : Fin 8 → NZVec3 := fun k ↦ (gl2Gr ^ k.1) nzV0
 
 private lemma gl2F8_inj : Function.Injective gl2F8 := by

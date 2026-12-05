@@ -75,12 +75,16 @@ variable (R : Type*) [CommRing R] (q : Rˣ)
 
 /-- Zero element of `TorusSkein R q`. -/
 noncomputable instance instZero : Zero (TorusSkein R q) := ⟨⟨0⟩⟩
+
 /-- Addition on `TorusSkein R q`. -/
 noncomputable instance instAdd : Add (TorusSkein R q) := ⟨fun x y ↦ ⟨x.toQuotient + y.toQuotient⟩⟩
+
 /-- Negation on `TorusSkein R q`. -/
 noncomputable instance instNeg : Neg (TorusSkein R q) := ⟨fun x ↦ ⟨-x.toQuotient⟩⟩
+
 /-- Subtraction on `TorusSkein R q`. -/
 noncomputable instance instSub : Sub (TorusSkein R q) := ⟨fun x y ↦ ⟨x.toQuotient - y.toQuotient⟩⟩
+
 /-- Scalar multiplication on `TorusSkein R q` inherited from the underlying quotient module. -/
 noncomputable instance instSMul {S : Type*}
     [SMul S (((Unit ⊕ (ℤ × ℤ)) →₀ R) ⧸ torusSkeinRel R)] :
@@ -101,39 +105,47 @@ noncomputable instance instModule : Module R (TorusSkein R q) :=
 noncomputable def ofQuotient :
     (((Unit ⊕ (ℤ × ℤ)) →₀ R) ⧸ torusSkeinRel R) ≃ₗ[R] TorusSkein R q :=
   ⟨⟨⟨fun c ↦ ⟨c⟩, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, toQuotient, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Definitional formula for `TorusSkein.ofQuotient`. -/
 theorem ofQuotient_def (c : ((Unit ⊕ (ℤ × ℤ)) →₀ R) ⧸ torusSkeinRel R) :
     ofQuotient R q c = ⟨c⟩ := rfl
+
 @[simp, grind =] theorem toQuotient_ofQuotient (c : ((Unit ⊕ (ℤ × ℤ)) →₀ R) ⧸ torusSkeinRel R) :
     (ofQuotient R q c).toQuotient = c := rfl
+
 @[simp, grind =] theorem ofQuotient_symm_apply (x : TorusSkein R q) :
     (ofQuotient R q).symm x = x.toQuotient := rfl
 
 /-- Canonical surjective `R`-linear projection `((Unit ⊕ (ℤ × ℤ)) →₀ R) →ₗ[R] TorusSkein R q`. -/
 noncomputable def mkQ : ((Unit ⊕ (ℤ × ℤ)) →₀ R) →ₗ[R] TorusSkein R q :=
   (ofQuotient R q).toLinearMap ∘ₗ (torusSkeinRel R).mkQ
+
 /-- Definitional factorization of `TorusSkein.mkQ` through `ofQuotient` and `Submodule.mkQ`. -/
 theorem mkQ_def : mkQ R q = (ofQuotient R q).toLinearMap ∘ₗ (torusSkeinRel R).mkQ := rfl
 
 /-- The empty-link skein class $\varnothing \in K_q(T^2)$. -/
 noncomputable def emptyLink : TorusSkein R q := mkQ R q (Finsupp.single (Sum.inl ()) (1 : R))
+
 /-- Definitional formula for `TorusSkein.emptyLink` as a quotient generator. -/
 theorem emptyLink_def : emptyLink R q = mkQ R q (Finsupp.single (Sum.inl ()) (1 : R)) := rfl
 
 /-- The Frohman–Gelca curve element $(m, l)_T \in K_q(T^2)$ for $(m, l) \in \mathbb{Z}^2$. -/
 noncomputable def curve (m l : ℤ) : TorusSkein R q :=
   mkQ R q (Finsupp.single (Sum.inr (m, l)) (1 : R))
+
 /-- Definitional formula for `TorusSkein.curve` as a quotient generator. -/
 theorem curve_def (m l : ℤ) :
     curve R q m l = mkQ R q (Finsupp.single (Sum.inr (m, l)) (1 : R)) := rfl
 
 /-- The meridian curve class $x = (1, 0)_T \in K_q(T^2)$. -/
 noncomputable def meridian : TorusSkein R q := curve R q 1 0
+
 /-- Definitional formula identifying `TorusSkein.meridian` with `curve R q 1 0`. -/
 theorem meridian_def : meridian R q = curve R q 1 0 := rfl
 
 /-- The longitude curve class $y = (0, 1)_T \in K_q(T^2)$. -/
 noncomputable def longitude : TorusSkein R q := curve R q 0 1
+
 /-- Definitional formula identifying `TorusSkein.longitude` with `curve R q 0 1`. -/
 theorem longitude_def : longitude R q = curve R q 0 1 := rfl
 
@@ -230,8 +242,10 @@ noncomputable def mulBilin : TorusSkein R q →ₗ[R] TorusSkein R q →ₗ[R] T
         rw [← curve_neg R q (-m - u) (-l - v)]; congr 1 <;> ring
       rw [hexp, neg_neg, h1, h2, add_comm])
     (linearMap_ext (by simp [mulLeftCurve]) fun u v ↦ by simp [mulLeftCurve, two_smul])
+
 @[simp, grind =] theorem mulBilin_emptyLink_left (x : TorusSkein R q) :
     mulBilin R q (emptyLink R q) x = x := by simp [mulBilin]
+
 @[simp, grind =] theorem mulBilin_emptyLink_right (x : TorusSkein R q) :
     mulBilin R q x (emptyLink R q) = x :=
   DFunLike.congr_fun
@@ -290,16 +304,22 @@ theorem mulBilin_assoc (x y z : TorusSkein R q) :
 
 /-- Multiplicative identity `1 = emptyLink R q` on `TorusSkein R q`. -/
 noncomputable instance instOne : One (TorusSkein R q) := ⟨emptyLink R q⟩
+
 /-- Frohman–Gelca multiplication on `TorusSkein R q`. -/
 noncomputable instance instMul : Mul (TorusSkein R q) := ⟨fun x y ↦ mulBilin R q x y⟩
+
 /-- Definitional equality identifying `1 : TorusSkein R q` with `emptyLink R q`. -/
 theorem one_def : (1 : TorusSkein R q) = emptyLink R q := rfl
+
 /-- Identification of the empty-link class `emptyLink R q` with the unit `1`. -/
 theorem emptyLink_eq_one : emptyLink R q = 1 := rfl
+
 /-- Definitional equality relating multiplication on `TorusSkein R q` to `mulBilin`. -/
 theorem mul_def (x y : TorusSkein R q) : x * y = mulBilin R q x y := rfl
+
 @[simp, grind =] theorem mulBilin_one_left (x : TorusSkein R q) : mulBilin R q 1 x = x :=
   mulBilin_emptyLink_left R q x
+
 @[simp, grind =] theorem mulBilin_one_right (x : TorusSkein R q) : mulBilin R q x 1 = x :=
   mulBilin_emptyLink_right R q x
 
@@ -385,10 +405,13 @@ noncomputable def sl2Linear (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
       ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * m + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * l))
     (fun m l ↦ by rw [← curve_neg]; congr 1 <;> ring)
     (by simp [emptyLink_eq_one])
+
 @[simp, grind =] theorem sl2Linear_emptyLink (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
     sl2Linear R q γ (emptyLink R q) = 1 := by simp [sl2Linear]
+
 @[simp, grind =] theorem sl2Linear_one_elem (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
     sl2Linear R q γ 1 = 1 := sl2Linear_emptyLink R q γ
+
 @[simp, grind =] theorem sl2Linear_curve (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ) (m l : ℤ) :
     sl2Linear R q γ (curve R q m l) =
       curve R q
@@ -430,6 +453,7 @@ theorem sl2Linear_map_mul (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ) (x y : To
 noncomputable def sl2AlgHom (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
     TorusSkein R q →ₐ[R] TorusSkein R q :=
   AlgHom.ofLinearMap (sl2Linear R q γ) (sl2Linear_one_elem R q γ) (sl2Linear_map_mul R q γ)
+
 @[simp, grind =] theorem sl2AlgHom_curve (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ) (m l : ℤ) :
     sl2AlgHom R q γ (curve R q m l) =
       curve R q
@@ -473,6 +497,7 @@ noncomputable def sl2Act :
   map_mul' γ₁ γ₂ := AlgEquiv.ext fun x ↦ by
     change sl2AlgHom R q (γ₁ * γ₂) x = sl2AlgHom R q γ₁ (sl2AlgHom R q γ₂ x)
     rw [sl2AlgHom_mul, AlgHom.comp_apply]
+
 /-- Underlying `R`-algebra endomorphism of `sl2Act R q γ` is `sl2AlgHom R q γ`. -/
 theorem sl2Act_def (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
     (sl2Act R q γ : TorusSkein R q →ₐ[R] TorusSkein R q) = sl2AlgHom R q γ := rfl

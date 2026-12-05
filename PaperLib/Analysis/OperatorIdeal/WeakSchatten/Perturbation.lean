@@ -296,9 +296,11 @@ theorem MemWeakSchatten.add {p : ℝ} {S T : E →L[𝕜] F} (hS : S.MemWeakScha
   rw [htop, ENNReal.top_rpow_of_pos hr, top_le_iff] at hle
   exact (ENNReal.add_ne_top.mpr ⟨ENNReal.rpow_ne_top_of_nonneg hr.le hS.weakSchattenENorm_ne_top,
     ENNReal.rpow_ne_top_of_nonneg hr.le hT.weakSchattenENorm_ne_top⟩) hle
+
 theorem MemWeakSchatten.sub {p : ℝ} {S T : E →L[𝕜] F} (hS : S.MemWeakSchatten p)
     (hT : T.MemWeakSchatten p) : (S - T).MemWeakSchatten p := by
   rw [sub_eq_add_neg]; exact hS.add hT.neg
+
 theorem MemWeakSchatten.sum {ι : Type*} {p : ℝ} (hp : 0 < p) {s : Finset ι} {X : ι → E →L[𝕜] F}
     (hX : ∀ j ∈ s, (X j).MemWeakSchatten p) : (∑ j ∈ s, X j).MemWeakSchatten p := by
   classical
@@ -344,6 +346,7 @@ theorem MemWeakSchattenZero.add {p : ℝ} {S T : E →L[𝕜] F} (hS : S.MemWeak
   exact memWeakSchattenZero_iff.mpr ⟨hS.pos,
     (ENNReal.rpow_eq_zero_iff.mp (le_antisymm hle zero_le)).resolve_right
       (fun h ↦ absurd h.2 (not_lt.mpr hr.le)) |>.1⟩
+
 theorem MemWeakSchattenZero.sum {ι : Type*} {p : ℝ} (hp : 0 < p) {s : Finset ι}
     {X : ι → E →L[𝕜] F} (hX : ∀ j ∈ s, (X j).MemWeakSchattenZero p) :
     (∑ j ∈ s, X j).MemWeakSchattenZero p := by
@@ -456,12 +459,14 @@ theorem MemWeakSchatten.comp {p p₁ p₂ : ℝ} (hp : 0 < p) (hinv : 1 / p = 1 
       (ENNReal.rpow_ne_top_of_nonneg (one_div_nonneg.mpr hp.le) (by norm_num))
       hS.weakSchattenENorm_ne_top) hT.weakSchattenENorm_ne_top)
       (weakSchattenENorm_comp_le_mul hp hS.pos hT.pos hinv S T)
+
 theorem MemWeakSchattenZero.comp_left {p p₁ p₂ : ℝ} (hp : 0 < p) (hinv : 1 / p = 1 / p₁ + 1 / p₂)
     {S : F →L[𝕜] G} {T : E →L[𝕜] F} (hS : S.MemWeakSchattenZero p₁) (hT : T.MemWeakSchatten p₂) :
     (S ∘L T).MemWeakSchattenZero p :=
   memWeakSchattenZero_iff.mpr ⟨hp, le_antisymm
     ((limsupWeakSchattenENorm_comp_le_mul hp hinv hS.memWeakSchatten hT).trans_eq
       (by rw [hS.limsupWeakSchattenENorm_eq_zero, mul_zero, zero_mul])) zero_le⟩
+
 theorem MemWeakSchattenZero.comp_right {p p₁ p₂ : ℝ} (hp : 0 < p) (hinv : 1 / p = 1 / p₁ + 1 / p₂)
     {S : F →L[𝕜] G} {T : E →L[𝕜] F} (hS : S.MemWeakSchatten p₁) (hT : T.MemWeakSchattenZero p₂) :
     (S ∘L T).MemWeakSchattenZero p :=
@@ -974,6 +979,7 @@ theorem liminfWeakSchattenENorm_add_of_memWeakSchattenZero {p : ℝ} (S : E →L
 theorem limsupWeakSchatten_add_of_memWeakSchattenZero {p : ℝ} (S : E →L[𝕜] F) {T : E →L[𝕜] F}
     (hT : T.MemWeakSchattenZero p) : (S + T).limsupWeakSchatten p = S.limsupWeakSchatten p := by
   simp only [limsupWeakSchatten_def, limsupWeakSchattenENorm_add_of_memWeakSchattenZero S hT]
+
 theorem liminfWeakSchatten_add_of_memWeakSchattenZero {p : ℝ} (S : E →L[𝕜] F) {T : E →L[𝕜] F}
     (hT : T.MemWeakSchattenZero p) : (S + T).liminfWeakSchatten p = S.liminfWeakSchatten p := by
   simp only [liminfWeakSchatten_def, liminfWeakSchattenENorm_add_of_memWeakSchattenZero S hT]

@@ -172,6 +172,7 @@ instance instQuiver (V : Type u) [Quiver.{v} V] (x : V) : Quiver.{v} (PathCompon
 
 /-- Root vertex `x` inside `PathComponent V x`. -/
 def base (V : Type u) [Quiver.{v} V] (x : V) : PathComponent V x := ⟨x, Reachable.refl x⟩
+
 @[simp, grind =] lemma base_val (V : Type u) [Quiver.{v} V] (x : V) : (base V x).val = x := rfl
 
 /-- Full-subquiver inclusion prefunctor `PathComponent V x ⥤q V`. -/

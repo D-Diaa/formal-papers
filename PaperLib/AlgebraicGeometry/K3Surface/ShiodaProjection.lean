@@ -73,9 +73,11 @@ variable {V : Type*} [AddCommGroup V] [Module ℚ V]
 @[expose]
 def ambientOrthogonal (L : IntegralLattice V) (R₀ : Submodule ℤ L) : Submodule ℚ V :=
   L.form.orthogonal (L.ambientSpan R₀)
+
 /-- Definitional equality for `ambientOrthogonal L R₀`. -/
 theorem ambientOrthogonal_def (L : IntegralLattice V) (R₀ : Submodule ℤ L) :
     ambientOrthogonal L R₀ = L.form.orthogonal (L.ambientSpan R₀) := rfl
+
 /-- Membership characterization of `ambientOrthogonal L R₀` via vanishing `L.form` pairings with
 all `r ∈ R₀`. -/
 @[grind =] theorem mem_ambientOrthogonal_iff (L : IntegralLattice V) (R₀ : Submodule ℤ L)
@@ -84,33 +86,41 @@ all `r ∈ R₀`. -/
     Submodule.mem_orthogonalBilin_span]; refine ⟨fun hv r hr ↦ ?_, ?_⟩
   · rw [L.isSymm.eq]; exact hv ⟨r, hr, rfl⟩
   · rintro hv _ ⟨r, hr, rfl⟩; rw [L.isSymm.eq]; exact hv r hr
+
 /-- Negating `L` leaves `ambientOrthogonal L R₀` unchanged. -/
 @[simp, grind =] theorem ambientOrthogonal_neg (L : IntegralLattice V) (R₀ : Submodule ℤ L) :
     ambientOrthogonal (-L) R₀ = ambientOrthogonal L R₀ := by
   ext v; simp only [mem_ambientOrthogonal_iff, neg_form, LinearMap.neg_apply, neg_eq_zero]; rfl
+
 /-- Primitive saturation $\overline{R_0} = \{x \in L \mid (x : V) \in V_{\mathrm{fib}}\}$. -/
 @[expose]
 def primitiveSaturation (L : IntegralLattice V) (R₀ : Submodule ℤ L) : Submodule ℤ L :=
   (L.ambientSpan R₀).restrictScalars ℤ |>.comap L.carrier.subtype
+
 /-- Definitional equality for `primitiveSaturation L R₀`. -/
 theorem primitiveSaturation_def (L : IntegralLattice V) (R₀ : Submodule ℤ L) :
     primitiveSaturation L R₀ = ((L.ambientSpan R₀).restrictScalars ℤ).comap L.carrier.subtype := rfl
+
 /-- Membership in `primitiveSaturation L R₀` as `(x : V) ∈ L.ambientSpan R₀`. -/
 @[simp, grind =] theorem mem_primitiveSaturation_coe_iff (L : IntegralLattice V)
     (R₀ : Submodule ℤ L) (x : L) :
     x ∈ primitiveSaturation L R₀ ↔ (x : V) ∈ L.ambientSpan R₀ := Iff.rfl
+
 /-- Containment $R_0 \subseteq \overline{R_0}$ in the primitive saturation. -/
 theorem le_primitiveSaturation (L : IntegralLattice V) (R₀ : Submodule ℤ L) :
     R₀ ≤ primitiveSaturation L R₀ := fun _ hx ↦ L.coe_mem_ambientSpan hx
+
 /-- Rational span invariance `L.ambientSpan (primitiveSaturation L R₀) = L.ambientSpan R₀`. -/
 @[simp, grind =] theorem ambientSpan_primitiveSaturation (L : IntegralLattice V)
     (R₀ : Submodule ℤ L) : L.ambientSpan (primitiveSaturation L R₀) = L.ambientSpan R₀ := by
   refine le_antisymm ?_ (L.ambientSpan_mono (le_primitiveSaturation L R₀))
   rw [ambientSpan_def, Submodule.span_le]; rintro _ ⟨x, hx, rfl⟩; exact hx
+
 /-- Idempotence of primitive saturation. -/
 @[simp, grind =] theorem primitiveSaturation_idem (L : IntegralLattice V) (R₀ : Submodule ℤ L) :
     primitiveSaturation L (primitiveSaturation L R₀) = primitiveSaturation L R₀ := by
   ext x; simp only [mem_primitiveSaturation_coe_iff, ambientSpan_primitiveSaturation]
+
 /-- Characterization $x \in \overline{R_0} \iff \exists n \ne 0,\, n \cdot x \in R_0$. -/
 theorem mem_primitiveSaturation_iff (L : IntegralLattice V) (R₀ : Submodule ℤ L) (x : L) :
     x ∈ primitiveSaturation L R₀ ↔ ∃ n : ℕ, n ≠ 0 ∧ (n : ℤ) • x ∈ R₀ := by
@@ -136,32 +146,40 @@ theorem mem_primitiveSaturation_iff (L : IntegralLattice V) (R₀ : Submodule �
       Int.cast_smul_eq_zsmul ℚ (n : ℤ), ← smul_assoc]
     change (n : ℤ) • (x : V) = ((z : ℤ) • IsLocalization.mk' ℚ 1 z) • ((n : ℤ) • (x : V))
     rw [h1, one_smul]
+
 /-- Finite abelian saturation quotient $T(L, R_0) = \overline{R_0} / R_0$. -/
 abbrev saturationQuotient (L : IntegralLattice V) (R₀ : Submodule ℤ L) : Type _ :=
   primitiveSaturation L R₀ ⧸ R₀.submoduleOf (primitiveSaturation L R₀)
+
 /-- Finiteness of the saturation quotient $T(L, R_0) = \overline{R_0} / R_0$. -/
 instance instFiniteSaturationQuotient (L : IntegralLattice V) (R₀ : Submodule ℤ L) :
     Finite (saturationQuotient L R₀) := Submodule.finiteQuotientOfFreeOfRankEq _ <| by
   rw [(Submodule.submoduleOfEquivOfLe (le_primitiveSaturation L R₀)).finrank_eq,
     ← L.finrank_ambientSpan_eq_finrank R₀, ← L.finrank_ambientSpan_eq_finrank,
     ambientSpan_primitiveSaturation L R₀]
+
 /-- Saturation index $\tau = [\overline{R_0} : R_0] = |T(L, R_0)| \ge 1$. -/
 @[expose]
 noncomputable def saturationIndex (L : IntegralLattice V) (R₀ : Submodule ℤ L) : ℕ :=
   Nat.card (saturationQuotient L R₀)
+
 /-- Definitional equality for `saturationIndex L R₀`. -/
 theorem saturationIndex_def (L : IntegralLattice V) (R₀ : Submodule ℤ L) :
     saturationIndex L R₀ = Nat.card (saturationQuotient L R₀) := rfl
+
 /-- Positivity of the saturation index $\tau \ge 1$. -/
 theorem saturationIndex_pos (L : IntegralLattice V) (R₀ : Submodule ℤ L) :
     0 < saturationIndex L R₀ := Nat.card_pos
+
 /-- Essential orthogonal submodule $R_0^\perp \subseteq L$ with respect to `L.integralForm`. -/
 @[expose]
 noncomputable def essentialSubmodule (L : IntegralLattice V) (R₀ : Submodule ℤ L) :
     Submodule ℤ L := L.integralForm.orthogonal R₀
+
 /-- Definitional equality for `essentialSubmodule L R₀`. -/
 theorem essentialSubmodule_def (L : IntegralLattice V) (R₀ : Submodule ℤ L) :
     essentialSubmodule L R₀ = L.integralForm.orthogonal R₀ := rfl
+
 /-- Characterization $x \in R_0^\perp \iff (x : V) \in V_{\mathrm{MW}}$. -/
 @[simp, grind =] theorem mem_essentialSubmodule_iff_mem_ambientOrthogonal (L : IntegralLattice V)
     (R₀ : Submodule ℤ L) (x : L) :
@@ -171,21 +189,25 @@ theorem essentialSubmodule_def (L : IntegralLattice V) (R₀ : Submodule ℤ L) 
   · have hcast : (L.integralForm r x : ℚ) = L.form (r : V) (x : V) := L.integralForm_cast r x
     rw [hx r hr, Int.cast_zero] at hcast; rw [L.isSymm.eq]; exact hcast.symm
   · rw [L.integralForm_cast, L.isSymm.eq, hx r hr, Int.cast_zero]
+
 /-- Negating the form of an integral lattice leaves `essentialSubmodule` unchanged. -/
 @[simp, grind =] theorem essentialSubmodule_neg (W : IntegralLattice V) (R₀ : Submodule ℤ W) :
     essentialSubmodule (-W) R₀ = essentialSubmodule W R₀ := by
   ext x; rw [mem_essentialSubmodule_iff_mem_ambientOrthogonal,
     mem_essentialSubmodule_iff_mem_ambientOrthogonal, ambientOrthogonal_neg]
+
 /-- Saturating `R₀` leaves `essentialSubmodule L R₀` unchanged. -/
 @[simp, grind =] theorem essentialSubmodule_primitiveSaturation (L : IntegralLattice V)
     (R₀ : Submodule ℤ L) :
     essentialSubmodule L (primitiveSaturation L R₀) = essentialSubmodule L R₀ := by
   ext x; simp only [mem_essentialSubmodule_iff_mem_ambientOrthogonal, ambientOrthogonal,
     ambientSpan_primitiveSaturation]
+
 /-- Narrow Mordell–Weil lattice $L_{\mathrm{MW}}^0(W, R_0) = (-W)|_{R_0^\perp}$. -/
 @[expose]
 noncomputable def narrowMordellWeilLattice (W : IntegralLattice V) (R₀ : Submodule ℤ W) :
     IntegralLattice (ℚ ⊗[ℤ] essentialSubmodule W R₀) := (-W).restrict (essentialSubmodule W R₀)
+
 /-- Definitional equality for `narrowMordellWeilLattice W R₀`. -/
 theorem narrowMordellWeilLattice_def (W : IntegralLattice V) (R₀ : Submodule ℤ W) :
     narrowMordellWeilLattice W R₀ = (-W).restrict (essentialSubmodule W R₀) := rfl
@@ -199,19 +221,23 @@ theorem isPosDef_neg_restrict {W : IntegralLattice V} (hW : W.IsNegDef) (R₀ : 
   simpa only [(-W).form_restrictMap R₀ z z] using
     (-W).isPosDef_iff.mp (W.isPosDef_neg_iff.mpr hW) ((-W).restrictMap R₀ z)
       fun h0 ↦ hz ((-W).restrictMap_injective R₀ (by rw [h0, map_zero]))
+
 /-- For negative-definite `W`, `narrowMordellWeilLattice W R₀` is positive definite. -/
 theorem isPosDef_narrowMordellWeilLattice {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : (narrowMordellWeilLattice W R₀).IsPosDef :=
   isPosDef_neg_restrict hW (essentialSubmodule W R₀)
+
 /-- When `W` is even, `(-W).restrict R₀` is even. -/
 theorem isEven_neg_restrict {W : IntegralLattice V} (hWev : W.IsEven) (R₀ : Submodule ℤ W) :
     ((-W).restrict R₀).IsEven :=
   ((-W).isEven_restrict_iff R₀).mpr fun s ↦ ((-W).even_integralNorm_iff (s : (-W).carrier)).mpr
     (((W.isEven_neg_iff).mpr hWev).exists_norm_eq_two_mul (s : (-W).carrier))
+
 /-- When `W` is even, `narrowMordellWeilLattice W R₀` is even. -/
 theorem isEven_narrowMordellWeilLattice {W : IntegralLattice V} (hWev : W.IsEven)
     (R₀ : Submodule ℤ W) : (narrowMordellWeilLattice W R₀).IsEven :=
   isEven_neg_restrict hWev (essentialSubmodule W R₀)
+
 /-- Orthogonal direct-sum decomposition $V = V_{\mathrm{fib}} \oplus V_{\mathrm{MW}}$ for `W`. -/
 theorem isCompl_ambientSpan_ambientOrthogonal {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : IsCompl (W.ambientSpan R₀) (ambientOrthogonal W R₀) := by
@@ -221,30 +247,36 @@ theorem isCompl_ambientSpan_ambientOrthogonal {W : IntegralLattice V} (hW : W.Is
   rw [Submodule.disjoint_def]; intro x hx hx'; by_contra hne; have hlt := hpos x hne
   rw [neg_form, LinearMap.neg_apply, LinearMap.neg_apply,
     (LinearMap.BilinForm.mem_orthogonal_iff.mp hx') x hx, neg_zero] at hlt; exact lt_irrefl 0 hlt
+
 /-- Disjointness $\overline{R_0} \cap R_0^\perp = \{0\}$ for negative-definite `W`. -/
 theorem primitiveSaturation_inf_essentialSubmodule_eq_bot {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : primitiveSaturation W R₀ ⊓ essentialSubmodule W R₀ = ⊥ := by
   rw [eq_bot_iff]; intro x hx; exact (Submodule.mem_bot ℤ).mpr <| Subtype.ext <|
     Submodule.disjoint_def.mp (isCompl_ambientSpan_ambientOrthogonal hW R₀).disjoint (x : V) hx.1
       ((mem_essentialSubmodule_iff_mem_ambientOrthogonal W R₀ x).mp hx.2)
+
 /-- Disjointness $R_0 \cap R_0^\perp = \{0\}$ for negative-definite `W`. -/
 theorem inf_essentialSubmodule_eq_bot {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : R₀ ⊓ essentialSubmodule W R₀ = ⊥ :=
   eq_bot_iff.mpr <| (inf_le_inf_right _ (le_primitiveSaturation W R₀)).trans
     (primitiveSaturation_inf_essentialSubmodule_eq_bot hW R₀).le
+
 /-- Ambient essential submodule $M_{\mathrm{ess}} = W \cap V_{\mathrm{MW}}$. -/
 @[expose]
 def essentialAmbientSubmodule (W : IntegralLattice V) (R₀ : Submodule ℤ W) :
     Submodule ℤ (ambientOrthogonal W R₀) :=
   W.carrier.comap ((ambientOrthogonal W R₀).subtype.restrictScalars ℤ)
+
 /-- Definitional equality for `essentialAmbientSubmodule W R₀`. -/
 theorem essentialAmbientSubmodule_def (W : IntegralLattice V) (R₀ : Submodule ℤ W) :
     essentialAmbientSubmodule W R₀ =
       W.carrier.comap ((ambientOrthogonal W R₀).subtype.restrictScalars ℤ) := rfl
+
 /-- Membership in `essentialAmbientSubmodule W R₀` as `(z : V) ∈ W.carrier`. -/
 @[simp, grind =] theorem mem_essentialAmbientSubmodule_iff (W : IntegralLattice V)
     (R₀ : Submodule ℤ W) (z : ambientOrthogonal W R₀) :
     z ∈ essentialAmbientSubmodule W R₀ ↔ (z : V) ∈ W.carrier := Iff.rfl
+
 /-- Canonical `ℤ`-linear equivalence `essentialSubmodule ≃ₗ[ℤ] essentialAmbientSubmodule`. -/
 noncomputable def essentialEquivAmbient (W : IntegralLattice V)
     (R₀ : Submodule ℤ W) : essentialSubmodule W R₀ ≃ₗ[ℤ] essentialAmbientSubmodule W R₀ where
@@ -252,11 +284,13 @@ noncomputable def essentialEquivAmbient (W : IntegralLattice V)
   invFun z := ⟨⟨(z.1 : V), z.2⟩,
     (mem_essentialSubmodule_iff_mem_ambientOrthogonal W R₀ ⟨(z.1 : V), z.2⟩).mpr z.1.2⟩
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- `essentialAmbientSubmodule W R₀` is a `ℤ`-lattice in `ambientOrthogonal W R₀`. -/
 instance instIsLatticeEssentialAmbientSubmodule (W : IntegralLattice V)
     (R₀ : Submodule ℤ W) : (essentialAmbientSubmodule W R₀).IsLattice ℚ :=
   Submodule.IsLattice.of_fg ℚ
     (Module.Finite.iff_fg.mp (Module.Finite.equiv (essentialEquivAmbient W R₀)))
+
 /-- `essentialAmbientSubmodule W R₀` is a full `ℤ`-lattice in `ambientOrthogonal W R₀`. -/
 instance instIsFullLatticeEssentialAmbientSubmodule (W : IntegralLattice V)
     (R₀ : Submodule ℤ W) : (essentialAmbientSubmodule W R₀).IsFullLattice ℚ where
@@ -271,6 +305,7 @@ instance instIsFullLatticeEssentialAmbientSubmodule (W : IntegralLattice V)
       Subtype.ext <| by change v = (n : ℚ)⁻¹ • ((n : ℤ) • v); rw [← Int.cast_smul_eq_zsmul ℚ,
         smul_smul, inv_mul_cancel₀ (Int.cast_ne_zero.mpr hn), one_smul]]
     exact Submodule.smul_mem _ _ (Submodule.subset_span hnv)
+
 /-- Rank additivity $\mathrm{rank}_{\mathbb{Z}}(W) = \mathrm{rank}_{\mathbb{Z}}(R_0) +
 \mathrm{rank}_{\mathbb{Z}}(L_{\mathrm{MW}}^0)$. -/
 theorem finrank_eq_add_finrank_narrowMordellWeilLattice {W : IntegralLattice V} (hW : W.IsNegDef)
@@ -286,127 +321,154 @@ theorem finrank_eq_add_finrank_narrowMordellWeilLattice {W : IntegralLattice V} 
   rw [W.finrank_carrier, (Submodule.finrank_add_eq_of_isCompl
     (isCompl_ambientSpan_ambientOrthogonal hW R₀)).symm,
     W.finrank_ambientSpan_eq_finrank, hEss]
+
 /-- Rational orthogonal projection $\pi_{\mathrm{fib}} \colon V \to V$ onto `W.ambientSpan R₀`. -/
 @[expose]
 noncomputable def fibreRatProj {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : V →ₗ[ℚ] V :=
   (W.ambientSpan R₀).projection (ambientOrthogonal W R₀)
     (isCompl_ambientSpan_ambientOrthogonal hW R₀)
+
 /-- Definitional equality for `fibreRatProj hW R₀`. -/
 theorem fibreRatProj_def {W : IntegralLattice V} (hW : W.IsNegDef) (R₀ : Submodule ℤ W) :
     fibreRatProj hW R₀ = (W.ambientSpan R₀).projection (ambientOrthogonal W R₀)
       (isCompl_ambientSpan_ambientOrthogonal hW R₀) := rfl
+
 /-- Rational Shioda projection $\pi_{\mathrm{MW}} \colon V \to V$ onto $V_{\mathrm{MW}}$. -/
 @[expose]
 noncomputable def shiodaRatProj {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : V →ₗ[ℚ] V :=
   (ambientOrthogonal W R₀).projection (W.ambientSpan R₀)
     (isCompl_ambientSpan_ambientOrthogonal hW R₀).symm
+
 /-- Definitional equality for `shiodaRatProj hW R₀`. -/
 theorem shiodaRatProj_def {W : IntegralLattice V} (hW : W.IsNegDef) (R₀ : Submodule ℤ W) :
     shiodaRatProj hW R₀ = (ambientOrthogonal W R₀).projection (W.ambientSpan R₀)
       (isCompl_ambientSpan_ambientOrthogonal hW R₀).symm := rfl
+
 /-- Codomain-restricted Shioda projection $\pi_{\mathrm{MW}} \colon V \to V_{\mathrm{MW}}$. -/
 @[expose]
 noncomputable def shiodaAmbientProj {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : V →ₗ[ℚ] ambientOrthogonal W R₀ :=
   (ambientOrthogonal W R₀).projectionOnto (W.ambientSpan R₀)
     (isCompl_ambientSpan_ambientOrthogonal hW R₀).symm
+
 /-- Definitional equality for `shiodaAmbientProj hW R₀`. -/
 theorem shiodaAmbientProj_def {W : IntegralLattice V} (hW : W.IsNegDef) (R₀ : Submodule ℤ W) :
     shiodaAmbientProj hW R₀ = (ambientOrthogonal W R₀).projectionOnto (W.ambientSpan R₀)
       (isCompl_ambientSpan_ambientOrthogonal hW R₀).symm := rfl
+
 /-- Ambient coercion of `shiodaAmbientProj hW R₀ x` equals `shiodaRatProj hW R₀ x`. -/
 @[simp, grind =] theorem coe_shiodaAmbientProj_apply {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) : (shiodaAmbientProj hW R₀ x : V) = shiodaRatProj hW R₀ x :=
   rfl
+
 /-- Every fibre projection image lies in `W.ambientSpan R₀`. -/
 @[simp] theorem fibreRatProj_mem_ambientSpan {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) : fibreRatProj hW R₀ x ∈ W.ambientSpan R₀ :=
   Submodule.projection_apply_mem (isCompl_ambientSpan_ambientOrthogonal hW R₀) x
+
 /-- Every Shioda projection image lies in `ambientOrthogonal W R₀`. -/
 theorem shiodaRatProj_mem_ambientOrthogonal {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) : shiodaRatProj hW R₀ x ∈ ambientOrthogonal W R₀ :=
   Submodule.projection_apply_mem (isCompl_ambientSpan_ambientOrthogonal hW R₀).symm x
+
 /-- Idempotence of the rational fibre projection `fibreRatProj`. -/
 @[simp, grind =] theorem fibreRatProj_idem {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) :
     fibreRatProj hW R₀ (fibreRatProj hW R₀ x) = fibreRatProj hW R₀ x := LinearMap.congr_fun
   (Submodule.isIdempotentElem_projection (isCompl_ambientSpan_ambientOrthogonal hW R₀)) x
+
 /-- Idempotence of the rational Shioda projection `shiodaRatProj`. -/
 @[simp, grind =] theorem shiodaRatProj_idem {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) :
     shiodaRatProj hW R₀ (shiodaRatProj hW R₀ x) = shiodaRatProj hW R₀ x := LinearMap.congr_fun
   (Submodule.isIdempotentElem_projection (isCompl_ambientSpan_ambientOrthogonal hW R₀).symm) x
+
 /-- Sum of complementary rational projections `fibreRatProj + shiodaRatProj = LinearMap.id`. -/
 theorem fibreRatProj_add_shiodaRatProj {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : fibreRatProj hW R₀ + shiodaRatProj hW R₀ = LinearMap.id :=
   Submodule.projection_add_projection_eq_id (isCompl_ambientSpan_ambientOrthogonal hW R₀)
+
 /-- Pointwise decomposition `fibreRatProj x + shiodaRatProj x = x`. -/
 theorem fibreRatProj_apply_add_shiodaRatProj_apply {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) : fibreRatProj hW R₀ x + shiodaRatProj hW R₀ x = x :=
   Submodule.projection_add_projection_eq_self (isCompl_ambientSpan_ambientOrthogonal hW R₀) x
+
 /-- Kernel characterization $\pi_{\mathrm{MW}}(x) = 0 \iff x \in V_{\mathrm{fib}}$. -/
 @[simp, grind =] theorem shiodaRatProj_eq_zero_iff_mem_ambientSpan {W : IntegralLattice V}
     (hW : W.IsNegDef) (R₀ : Submodule ℤ W) (x : V) :
     shiodaRatProj hW R₀ x = 0 ↔ x ∈ W.ambientSpan R₀ :=
   Submodule.projection_apply_eq_zero_iff (isCompl_ambientSpan_ambientOrthogonal hW R₀).symm
+
 /-- Orthogonality of `fibreRatProj hW R₀ v` and `shiodaRatProj hW R₀ w` under `W.form`. -/
 @[simp, grind =] theorem form_fibreRatProj_shiodaRatProj {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (v w : V) :
     W.form (fibreRatProj hW R₀ v) (shiodaRatProj hW R₀ w) = 0 :=
   (LinearMap.BilinForm.mem_orthogonal_iff.mp (shiodaRatProj_mem_ambientOrthogonal hW R₀ w))
     (fibreRatProj hW R₀ v) (fibreRatProj_mem_ambientSpan hW R₀ v)
+
 /-- Projected full Mordell–Weil submodule $\Lambda_{\mathrm{MW}}(W, R_0) = \pi_{\mathrm{MW}}(W)$. -/
 @[expose]
 noncomputable def projectedMordellWeilSubmodule {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : Submodule ℤ (ambientOrthogonal W R₀) :=
   W.carrier.map ((shiodaAmbientProj hW R₀).restrictScalars ℤ)
+
 /-- Definitional equality for `projectedMordellWeilSubmodule hW R₀`. -/
 theorem projectedMordellWeilSubmodule_def {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : projectedMordellWeilSubmodule hW R₀ =
       W.carrier.map ((shiodaAmbientProj hW R₀).restrictScalars ℤ) := rfl
+
 /-- Membership characterization of `projectedMordellWeilSubmodule hW R₀` as the image of
 `W.carrier` under `shiodaAmbientProj hW R₀`. -/
 @[grind =] theorem mem_projectedMordellWeilSubmodule_iff {W : IntegralLattice V}
     (hW : W.IsNegDef) (R₀ : Submodule ℤ W) (y : ambientOrthogonal W R₀) :
     y ∈ projectedMordellWeilSubmodule hW R₀ ↔
       ∃ x ∈ W.carrier, shiodaAmbientProj hW R₀ x = y := Submodule.mem_map
+
 /-- `projectedMordellWeilSubmodule hW R₀` is a full `ℤ`-lattice in `ambientOrthogonal W R₀`. -/
 instance instIsFullLatticeProjectedMordellWeilSubmodule {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : (projectedMordellWeilSubmodule hW R₀).IsFullLattice ℚ :=
   W.carrier.isFullLattice_map (shiodaAmbientProj hW R₀)
     (Submodule.projectionOnto_surjective (isCompl_ambientSpan_ambientOrthogonal hW R₀).symm)
+
 /-- `projectedMordellWeilSubmodule hW R₀` is a `ℤ`-lattice in `ambientOrthogonal W R₀`. -/
 instance instIsLatticeProjectedMordellWeilSubmodule {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : (projectedMordellWeilSubmodule hW R₀).IsLattice ℚ :=
   (instIsFullLatticeProjectedMordellWeilSubmodule hW R₀).toIsLattice
+
 /-- Shioda's rational height bilinear form $\langle x, y \rangle_{\mathrm{Sh}}$. -/
 @[expose]
 noncomputable def shiodaHeightPairing {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : LinearMap.BilinForm ℚ V :=
   (-W).form.compl₁₂ (shiodaRatProj hW R₀) (shiodaRatProj hW R₀)
+
 /-- Definitional equality for `shiodaHeightPairing hW R₀`. -/
 theorem shiodaHeightPairing_def {W : IntegralLattice V} (hW : W.IsNegDef) (R₀ : Submodule ℤ W) :
     shiodaHeightPairing hW R₀ =
       (-W).form.compl₁₂ (shiodaRatProj hW R₀) (shiodaRatProj hW R₀) := rfl
+
 /-- Evaluation formula for Shioda's rational height pairing `shiodaHeightPairing hW R₀ x y`. -/
 @[simp, grind =] theorem shiodaHeightPairing_apply {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x y : V) : shiodaHeightPairing hW R₀ x y =
       -W.form (shiodaRatProj hW R₀ x) (shiodaRatProj hW R₀ y) := by
   simp only [shiodaHeightPairing, LinearMap.compl₁₂_apply, neg_form, LinearMap.neg_apply]
+
 /-- Shioda's canonical height $\hat{h}_{\mathrm{Sh}}(x) = \langle x, x \rangle_{\mathrm{Sh}}$. -/
 @[expose]
 noncomputable def shiodaHeight {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) : ℚ := shiodaHeightPairing hW R₀ x x
+
 /-- Definitional equality for `shiodaHeight hW R₀ x`. -/
 theorem shiodaHeight_def {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) : shiodaHeight hW R₀ x = shiodaHeightPairing hW R₀ x x := rfl
+
 /-- Evaluation formula for Shioda's canonical height `shiodaHeight hW R₀ x`. -/
 @[simp, grind =] theorem shiodaHeight_apply {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) :
     shiodaHeight hW R₀ x = -W.form (shiodaRatProj hW R₀ x) (shiodaRatProj hW R₀ x) :=
   shiodaHeightPairing_apply hW R₀ x x
+
 /-- Pythagorean bilinear decomposition of `(-W).form` into fibre and Shioda components. -/
 theorem neg_form_eq_add_shiodaHeightPairing {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x y : V) : (-W).form x y =
@@ -418,27 +480,32 @@ theorem neg_form_eq_add_shiodaHeightPairing {W : IntegralLattice V} (hW : W.IsNe
     ← fibreRatProj_apply_add_shiodaRatProj_apply hW R₀ y]
   simp only [neg_form, map_add, LinearMap.add_apply, LinearMap.neg_apply,
     form_fibreRatProj_shiodaRatProj, h21, shiodaHeightPairing_apply]; ring
+
 /-- Pythagorean height formula for Shioda's canonical height $\hat{h}_{\mathrm{Sh}}(x)$. -/
 theorem shiodaHeight_eq_neg_form_sub_fibreRatProj {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) : shiodaHeight hW R₀ x =
       (-W).form x x - (-W).form (fibreRatProj hW R₀ x) (fibreRatProj hW R₀ x) := by
   rw [shiodaHeight_def, eq_sub_iff_add_eq', ← neg_form_eq_add_shiodaHeightPairing hW R₀ x x]
+
 /-- Nonnegativity of Shioda's canonical height on $V$. -/
 theorem shiodaHeight_nonneg {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) : 0 ≤ shiodaHeight hW R₀ x :=
   (-W).isPosSemidef_iff.mp (W.isPosDef_neg_iff.mpr hW).isPosSemidef (shiodaRatProj hW R₀ x)
+
 /-- On $V$, Shioda's canonical height vanishes iff the Shioda projection vanishes. -/
 theorem shiodaHeight_eq_zero_iff_shiodaRatProj_eq_zero {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) : shiodaHeight hW R₀ x = 0 ↔ shiodaRatProj hW R₀ x = 0 := by
   have hpos := (-W).isPosDef_iff.mp (W.isPosDef_neg_iff.mpr hW)
   refine ⟨fun h0 ↦ ?_, fun h0 ↦ by simp only [shiodaHeight_apply, h0, map_zero, neg_zero]⟩
   by_contra hne; exact (hpos _ hne).ne' h0
+
 /-- For $x \in W$, Shioda's canonical height vanishes iff $x \in \overline{R_0}$. -/
 theorem shiodaHeight_coe_eq_zero_iff_mem_primitiveSaturation {W : IntegralLattice V}
     (hW : W.IsNegDef) (R₀ : Submodule ℤ W) (x : W) :
     shiodaHeight hW R₀ (x : V) = 0 ↔ x ∈ primitiveSaturation W R₀ :=
   (shiodaHeight_eq_zero_iff_shiodaRatProj_eq_zero hW R₀ (x : V)).trans
     (shiodaRatProj_eq_zero_iff_mem_ambientSpan hW R₀ (x : V))
+
 /-- Induced `ℤ`-linear equivalence $W / \overline{R_0} \simeq \Lambda_{\mathrm{MW}}(W, R_0)$. -/
 noncomputable def quotientPrimitiveSaturationEquiv {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) :
@@ -451,6 +518,7 @@ noncomputable def quotientPrimitiveSaturationEquiv {W : IntegralLattice V} (hW :
         mem_primitiveSaturation_coe_iff])).trans
     (f.quotKerEquivRange.trans (LinearEquiv.ofEq _ _ <| by
       rw [LinearMap.range_comp, Submodule.range_subtype]; rfl))
+
 /-- Full integral lattice on $V_{\mathrm{MW}}$ with carrier `essentialAmbientSubmodule W R₀`. -/
 noncomputable def essentialAmbientLattice (W : IntegralLattice V)
     (R₀ : Submodule ℤ W) : IntegralLattice (ambientOrthogonal W R₀) :=
@@ -458,16 +526,19 @@ noncomputable def essentialAmbientLattice (W : IntegralLattice V)
     ((-W).isSymm.restrict (ambientOrthogonal W R₀)) fun x hx ↦ by
       rw [LinearMap.BilinForm.mem_dualSubmodule]; exact fun y hy ↦ (-W).form_mem_one ⟨x.1, hx⟩
         ⟨y.1, hy⟩
+
 /-- Carrier submodule of `essentialAmbientLattice W R₀` equals `essentialAmbientSubmodule W R₀`. -/
 @[simp, grind =] theorem essentialAmbientLattice_carrier (W : IntegralLattice V)
     (R₀ : Submodule ℤ W) :
     (essentialAmbientLattice W R₀).carrier = essentialAmbientSubmodule W R₀ :=
   ofSubmodule_carrier ..
+
 /-- Bilinear form of `essentialAmbientLattice W R₀` equals
 `(-W).form.restrict (ambientOrthogonal W R₀)`. -/
 @[simp, grind =] theorem essentialAmbientLattice_form (W : IntegralLattice V) (R₀ : Submodule ℤ W) :
     (essentialAmbientLattice W R₀).form = (-W).form.restrict (ambientOrthogonal W R₀) :=
   ofSubmodule_form ..
+
 /-- Canonical integral-lattice isometry `narrowMordellWeilLattice ≃ essentialAmbientLattice`. -/
 noncomputable def narrowMordellWeilIsometryEssentialAmbient (W : IntegralLattice V)
     (R₀ : Submodule ℤ W) :
@@ -494,6 +565,7 @@ noncomputable def narrowMordellWeilIsometryEssentialAmbient (W : IntegralLattice
     change (-W).form ((eqv _ : ambientOrthogonal W R₀) : V) ((eqv _ : ambientOrthogonal W R₀) : V) =
       (-W).form ((s : W) : V) ((t : W) : V)
     rw [hcoe s, hcoe t]
+
 /-- Pairing $\pi_{\mathrm{MW}}(x)$ against $z \in V_{\mathrm{MW}}$ recovers $B_{-W}(x, z)$. -/
 theorem form_neg_shiodaRatProj_essential {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) (x : V) (z : ambientOrthogonal W R₀) :
@@ -502,12 +574,14 @@ theorem form_neg_shiodaRatProj_essential {W : IntegralLattice V} (hW : W.IsNegDe
     (LinearMap.BilinForm.mem_orthogonal_iff.mp z.2) _ (fibreRatProj_mem_ambientSpan hW R₀ x)
   conv_rhs => rw [← fibreRatProj_apply_add_shiodaRatProj_apply hW R₀ x]
   simp only [neg_form, map_add, LinearMap.add_apply, LinearMap.neg_apply, horth, neg_zero, zero_add]
+
 /-- Lower half of the dual-lattice sandwich: $M_{\mathrm{ess}} \subseteq \Lambda_{\mathrm{MW}}$. -/
 theorem essentialAmbientSubmodule_le_projectedMordellWeilSubmodule
     {W : IntegralLattice V} (hW : W.IsNegDef) (R₀ : Submodule ℤ W) :
     essentialAmbientSubmodule W R₀ ≤ projectedMordellWeilSubmodule hW R₀ := fun z hz ↦
   ⟨(z : V), hz,
     Submodule.projectionOnto_apply_left (isCompl_ambientSpan_ambientOrthogonal hW R₀).symm z⟩
+
 /-- Upper half of the dual sandwich: $\Lambda_{\mathrm{MW}} \subseteq M_{\mathrm{ess}}^\vee$. -/
 theorem projectedMordellWeilSubmodule_le_dualSubmodule
     {W : IntegralLattice V} (hW : W.IsNegDef) (R₀ : Submodule ℤ W) :
@@ -517,6 +591,7 @@ theorem projectedMordellWeilSubmodule_le_dualSubmodule
   rintro _ ⟨x, hx, rfl⟩; rw [LinearMap.BilinForm.mem_dualSubmodule]; intro z hz
   change (-W).form (shiodaRatProj hW R₀ x) (z : V) ∈ (1 : Submodule ℤ ℚ)
   rw [form_neg_shiodaRatProj_essential hW R₀ x z]; exact (-W).form_mem_one ⟨x, hx⟩ ⟨(z : V), hz⟩
+
 /-- For unimodular `W`, $\Lambda_{\mathrm{MW}}(W, R_0)$ equals the dual of $M_{\mathrm{ess}}$. -/
 theorem projectedMordellWeilSubmodule_eq_dualSubmodule_of_isUnimodular
     {W : IntegralLattice V} (hW : W.IsNegDef) (huni : W.IsUnimodular) (R₀ : Submodule ℤ W) :
@@ -607,11 +682,13 @@ theorem det_gram_neg_ne_zero {W : IntegralLattice V} (hW : W.IsNegDef) {R₀ : S
   exact Int.cast_ne_zero.mpr <| (((-W).restrict R₀).gramDet_ne_zero_iff bR).mpr
     ((((-W).restrict R₀).isPosDef_iff_isPosSemidef_and_nondegenerate.mp
       (isPosDef_neg_restrict hW R₀)).2)
+
 /-- Invertibility of the negated Gram matrix $C_{i j} = (-W).\mathrm{form}(b_i, b_j)$ over `ℚ`. -/
 theorem isUnit_gram_neg {W : IntegralLattice V} (hW : W.IsNegDef) {R₀ : Submodule ℤ W}
     {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℤ R₀) :
     IsUnit (Matrix.of fun i j ↦ (-W).form (b i : V) (b j : V)) :=
   (Matrix.isUnit_iff_isUnit_det _).mpr (det_gram_neg_ne_zero hW b).isUnit
+
 /-- Explicit inverse-Gram formula for $\pi_{\mathrm{fib}}(x)$ in any `ℤ`-basis `b` of `R₀`. -/
 theorem fibreRatProj_eq_sum_inv_gram {W : IntegralLattice V} (hW : W.IsNegDef)
     {R₀ : Submodule ℤ W} {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℤ R₀) (x : V) :
@@ -647,6 +724,7 @@ theorem fibreRatProj_eq_sum_inv_gram {W : IntegralLattice V} (hW : W.IsNegDef)
     Submodule.projection_apply_of_mem_right hc hx_sub_orth
   have hproj_v : fibreRatProj hW R₀ v = v := Submodule.projection_apply_of_mem_left hc hv_mem
   rwa [map_sub, hproj_v, sub_eq_zero] at hproj_sub
+
 /-- Explicit inverse-Gram local height formula for $\hat{h}_{\mathrm{Sh}}(x)$. -/
 theorem shiodaHeight_eq_sub_dotProduct_inv_gram {W : IntegralLattice V} (hW : W.IsNegDef)
     {R₀ : Submodule ℤ W} {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℤ R₀) (x : V) :
@@ -674,6 +752,7 @@ theorem shiodaHeight_eq_sub_dotProduct_inv_gram {W : IntegralLattice V} (hW : W.
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun _ _ ↦ ?_; ring
   rw [← hfib] at hexp; rw [hexp]; simp only [neg_form, LinearMap.neg_apply]
+
 /-- Smooth-section height formula when `-W.form x x = 4 + 2 * k`. -/
 theorem shiodaHeight_eq_four_add_two_mul_sub_dotProduct_inv_gram
     {W : IntegralLattice V} (hW : W.IsNegDef) {R₀ : Submodule ℤ W}
@@ -683,18 +762,22 @@ theorem shiodaHeight_eq_four_add_two_mul_sub_dotProduct_inv_gram
     let u : ι → ℚ := fun i ↦ -W.form x (b i : V)
     shiodaHeight hW R₀ x = 4 + 2 * k - u ⬝ᵥ (C⁻¹ *ᵥ u) := by
   simpa only [hx] using shiodaHeight_eq_sub_dotProduct_inv_gram hW b x
+
 /-- Gluing index $\nu = [\Lambda_{\mathrm{MW}} : M_{\mathrm{ess}}] \ge 1$. -/
 @[expose]
 noncomputable def gluingIndex {W : IntegralLattice V} (hW : W.IsNegDef) (R₀ : Submodule ℤ W) : ℕ :=
   (essentialAmbientSubmodule W R₀).toAddSubgroup.relIndex
     (projectedMordellWeilSubmodule hW R₀).toAddSubgroup
+
 /-- Definitional equality for `gluingIndex hW R₀`. -/
 theorem gluingIndex_def {W : IntegralLattice V} (hW : W.IsNegDef) (R₀ : Submodule ℤ W) :
     gluingIndex hW R₀ = (essentialAmbientSubmodule W R₀).toAddSubgroup.relIndex
       (projectedMordellWeilSubmodule hW R₀).toAddSubgroup := rfl
+
 /-- Strict positivity of the gluing index $\nu \ge 1$. -/
 theorem gluingIndex_pos {W : IntegralLattice V} (hW : W.IsNegDef) (R₀ : Submodule ℤ W) :
     0 < gluingIndex hW R₀ := Nat.pos_of_ne_zero Submodule.IsFullLattice.relIndex_ne_zero
+
 /-- Induced `ℤ`-linear equivalence $W / (\overline{R_0} + R_0^\perp) \simeq
 \Lambda_{\mathrm{MW}} / M_{\mathrm{ess}}$. -/
 noncomputable def quotientGluedEquiv {W : IntegralLattice V} (hW : W.IsNegDef)
@@ -732,6 +815,7 @@ noncomputable def quotientGluedEquiv {W : IntegralLattice V} (hW : W.IsNegDef)
       change (shiodaAmbientProj hW R₀ ((u : V) + (z : V)) : V) ∈ W.carrier
       rw [map_add, hu0, zero_add, hz_id]; exact z.2
   (Submodule.quotEquivOfEq _ _ hker.symm).trans (g.quotKerEquivOfSurjective hg_surj)
+
 /-- Equality $[\Lambda_{\mathrm{MW}} : M_{\mathrm{ess}}] = |W / (\overline{R_0} + R_0^\perp)|$. -/
 theorem gluingIndex_eq_natCard_quotient_sup {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : gluingIndex hW R₀ =
@@ -741,15 +825,18 @@ theorem gluingIndex_eq_natCard_quotient_sup {W : IntegralLattice V} (hW : W.IsNe
     (Submodule.toAddSubgroup_submoduleOf (essentialAmbientSubmodule W R₀)
       (projectedMordellWeilSubmodule hW R₀))).symm).trans
     (Nat.card_congr (quotientGluedEquiv hW R₀).symm.toEquiv)
+
 /-- Rational Mordell–Weil regulator $\mathrm{Reg}_{\mathrm{MW}}(W, R_0) = \mathrm{disc} / \nu^2$. -/
 @[expose]
 noncomputable def mordellWeilRegulator {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : ℚ :=
   ((narrowMordellWeilLattice W R₀).discriminant : ℚ) / (gluingIndex hW R₀ : ℚ) ^ 2
+
 /-- Definitional equality for `mordellWeilRegulator hW R₀`. -/
 theorem mordellWeilRegulator_def {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : mordellWeilRegulator hW R₀ =
       ((narrowMordellWeilLattice W R₀).discriminant : ℚ) / (gluingIndex hW R₀ : ℚ) ^ 2 := rfl
+
 /-- Strict positivity of the rational Mordell–Weil regulator. -/
 theorem mordellWeilRegulator_pos {W : IntegralLattice V} (hW : W.IsNegDef)
     (R₀ : Submodule ℤ W) : 0 < mordellWeilRegulator hW R₀ := by
@@ -757,6 +844,7 @@ theorem mordellWeilRegulator_pos {W : IntegralLattice V} (hW : W.IsNegDef)
     (((narrowMordellWeilLattice W R₀).isPosDef_iff_isPosSemidef_and_nondegenerate.mp
       (isPosDef_narrowMordellWeilLattice hW R₀)).2)
   have hnu := gluingIndex_pos hW R₀; rw [mordellWeilRegulator]; positivity
+
 /-- Regulator equals $|\det \langle b_i, b_j \rangle_{\mathrm{Sh}}|$ for any `ℤ`-basis `bMW`. -/
 theorem mordellWeilRegulator_eq_abs_det_shiodaHeightPairing {W : IntegralLattice V}
     (hW : W.IsNegDef) (R₀ : Submodule ℤ W) {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -806,6 +894,7 @@ theorem mordellWeilRegulator_eq_abs_det_shiodaHeightPairing {W : IntegralLattice
     have hj : shiodaRatProj hW R₀ (bMW j : V) = (bMW j : V) :=
       Submodule.projection_apply_of_mem_left hc (bMW j).1.2
     rw [hi, hj]]; field_simp
+
 private theorem discriminant_eq_mul_natCard_quotient_sq {U : Type*} [AddCommGroup U] [Module ℚ U]
     {L : IntegralLattice U} {M : IntegralLattice V} (S : Submodule ℤ M) [Finite (M ⧸ S)]
     (e : L ≃ₗ[ℤ] S) (hf : ∀ x y : L, L.integralForm x y = M.integralForm (e x : M) (e y : M)) :
@@ -825,6 +914,7 @@ private theorem discriminant_eq_mul_natCard_quotient_sq {U : Type*} [AddCommGrou
       rw [show LinearMap.toMatrix bL bM f = bM.toMatrix ((↑) ∘ bS) by
           ext i j; simp [f, bL, LinearMap.toMatrix_apply, Basis.toMatrix_apply],
         ← Basis.det_apply, Submodule.natAbs_det_basis_change bM S bS]]; ring
+
 private noncomputable def supEquivOfInfEqBot {M : Type*} [AddCommGroup M]
     {S T : Submodule ℤ M} (h : S ⊓ T = ⊥) : (S × T) ≃ₗ[ℤ] ↥(S ⊔ T) :=
   ((Submodule.submoduleOfEquivOfLe (le_sup_left : S ≤ S ⊔ T)).symm.prodCongr
@@ -835,16 +925,19 @@ private noncomputable def supEquivOfInfEqBot {M : Type*} [AddCommGroup M]
        codisjoint_iff.mpr <| by
         rw [← Submodule.submoduleOf_sup_of_le le_sup_left le_sup_right,
           Submodule.submoduleOf_self]⟩)
+
 private theorem coe_supEquivOfInfEqBot {M : Type*} [AddCommGroup M] {S T : Submodule ℤ M}
     (h : S ⊓ T = ⊥) (p : S × T) : (supEquivOfInfEqBot h p : M) = (p.1 : M) + (p.2 : M) := by
   simp only [supEquivOfInfEqBot, LinearEquiv.trans_apply, LinearEquiv.prodCongr_apply,
     Submodule.coe_prodEquivOfIsCompl', Submodule.coe_add, Submodule.submoduleOfEquivOfLe]; rfl
+
 private noncomputable def orthogonalSumEquivSup (M : IntegralLattice V)
     {S T : Submodule ℤ M} (h : S ⊓ T = ⊥) :
     (M.restrict S).orthogonalSum (M.restrict T) ≃ₗ[ℤ] ↥(S ⊔ T) :=
   (orthogonalSumCarrierEquiv (M.restrict S) (M.restrict T)).trans
     ((((M.restrictCarrierEquiv S).symm.prodCongr
       (M.restrictCarrierEquiv T).symm)).trans (supEquivOfInfEqBot h))
+
 private theorem integralForm_orthogonalSumEquivSup (M : IntegralLattice V)
     {S T : Submodule ℤ M} (h : S ⊓ T = ⊥) (horth : ∀ (s : S) (t : T), M.integralForm s t = 0)
     (x y : (M.restrict S).orthogonalSum (M.restrict T)) :
@@ -878,6 +971,7 @@ private theorem integralForm_orthogonalSumEquivSup (M : IntegralLattice V)
   have h21 : M.form (x₂ : V) (y₁ : V) = 0 := by
     rw [← M.integralForm_cast, M.isSymm_integralForm.eq, horth y₁ x₂, Int.cast_zero]
   simp only [map_add, LinearMap.add_apply, h12, h21, add_zero, zero_add]
+
 /-- Gluing discriminant identity $\mathrm{disc}(W) \nu^2 =
 \mathrm{disc}((-W)|_{\overline{R_0}}) \mathrm{disc}(L_{\mathrm{MW}}^0)$. -/
 theorem discriminant_mul_gluingIndex_sq {W : IntegralLattice V} (hW : W.IsNegDef)
@@ -908,6 +1002,7 @@ theorem discriminant_mul_gluingIndex_sq {W : IntegralLattice V} (hW : W.IsNegDef
     show Nat.card ((-W).carrier ⧸ S_sup) = gluingIndex hW R₀ from
       (gluingIndex_eq_natCard_quotient_sup hW R₀).symm] at hmain
   exact hmain.symm
+
 /-- Saturation scaling $\mathrm{disc}(L|_{R_0}) = \mathrm{disc}(L|_{\overline{R_0}}) \tau^2$. -/
 theorem discriminant_restrict_eq_mul_saturationIndex_sq (L : IntegralLattice V)
     (R₀ : Submodule ℤ L) : (L.restrict R₀).discriminant =
@@ -931,11 +1026,13 @@ theorem discriminant_restrict_eq_mul_saturationIndex_sq (L : IntegralLattice V)
       rw [hmap s, hmap t, L.integralForm_restrictCarrierEquiv,
         L.integralForm_restrictCarrierEquiv]),
     saturationIndex, Nat.card_congr eqvQ.toEquiv]
+
 /-- Negated-frame scaling $\mathrm{disc}((-W)|_{R_0}) = \mathrm{disc} \cdot \tau^2$. -/
 theorem discriminant_neg_restrict_eq_mul_saturationIndex_sq (W : IntegralLattice V)
     (R₀ : Submodule ℤ W) : ((-W).restrict R₀).discriminant =
       ((-W).restrict (primitiveSaturation W R₀)).discriminant * (saturationIndex W R₀) ^ 2 :=
   discriminant_restrict_eq_mul_saturationIndex_sq (-W) R₀
+
 /-- Shioda's determinant-torsion-regulator identity $\mathrm{disc}(W) \tau^2 =
 \mathrm{Reg}_{\mathrm{MW}}(W, R_0) \mathrm{disc}((-W)|_{R_0})$. -/
 theorem discriminant_mul_saturationIndex_sq_eq_regulator_mul

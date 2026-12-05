@@ -77,6 +77,7 @@ lemma surrogateRow_def (A : Matrix m n R) (lam : m → R) :
 
 @[simp, grind =] lemma surrogateRow_zero (A : Matrix m n R) :
     surrogateRow A 0 = 0 := by simp [surrogateRow_def]
+
 @[simp, grind =] lemma surrogateRow_zero_left (lam : m → R) :
     surrogateRow (0 : Matrix m n R) lam = 0 := by simp [surrogateRow_def]
 
@@ -105,6 +106,7 @@ lemma surrogateRhs_def (b lam : m → R) : surrogateRhs b lam = lam ⬝ᵥ b := 
     surrogateRhs b lam = ∑ i, lam i * b i := rfl
 
 @[grind =] lemma surrogateRhs_zero_left (lam : m → R) : surrogateRhs 0 lam = 0 := by simp
+
 @[grind =] lemma surrogateRhs_zero_right (b : m → R) : surrogateRhs b 0 = 0 := by simp
 
 /-- Additivity of `surrogateRhs` in the multiplier vector `lam`. -/
@@ -330,8 +332,10 @@ def weightedL1 (w v : α → ℝ) : ℝ := ∑ a, w a * |v a|
 lemma weightedL1_def (w v : α → ℝ) : weightedL1 w v = ∑ a, w a * |v a| := rfl
 
 @[simp, grind =] lemma weightedL1_zero (w : α → ℝ) : weightedL1 w 0 = 0 := by simp [weightedL1_def]
+
 @[simp, grind =] lemma weightedL1_zero_weights (v : α → ℝ) : weightedL1 0 v = 0 := by
   simp [weightedL1_def]
+
 @[simp, grind =] lemma weightedL1_neg (w v : α → ℝ) : weightedL1 w (-v) = weightedL1 w v := by
   simp [weightedL1_def]
 
@@ -384,8 +388,10 @@ lemma cosparsityObj_def (A : Matrix I J ℝ) (w : J → ℝ) (lam : I → ℝ) :
 
 @[simp, grind =] lemma cosparsityObj_zero (A : Matrix I J ℝ) (w : J → ℝ) :
     cosparsityObj A w 0 = 0 := by simp [cosparsityObj_def]
+
 @[simp, grind =] lemma cosparsityObj_zero_weights (A : Matrix I J ℝ) (lam : I → ℝ) :
     cosparsityObj A 0 lam = 0 := by simp [cosparsityObj_def]
+
 @[simp, grind =] lemma cosparsityObj_neg (A : Matrix I J ℝ) (w : J → ℝ) (lam : I → ℝ) :
     cosparsityObj A w (-lam) = cosparsityObj A w lam := by
   simp [cosparsityObj_def, Matrix.mulVec_neg]
@@ -406,9 +412,11 @@ lemma regCosparsityObj_def (A : Matrix I J ℝ) (w : J → ℝ) (w' : I → ℝ)
 
 @[simp, grind =] lemma regCosparsityObj_zero (A : Matrix I J ℝ) (w : J → ℝ) (w' : I → ℝ) :
     regCosparsityObj A w w' 0 = 0 := by simp [regCosparsityObj_def]
+
 @[simp, grind =] lemma regCosparsityObj_zero_right (A : Matrix I J ℝ) (w : J → ℝ)
     (lam : I → ℝ) : regCosparsityObj A w 0 lam = cosparsityObj A w lam := by
   simp [regCosparsityObj_def, cosparsityObj_def]
+
 @[simp, grind =] lemma regCosparsityObj_neg (A : Matrix I J ℝ) (w : J → ℝ) (w' : I → ℝ)
     (lam : I → ℝ) : regCosparsityObj A w w' (-lam) = regCosparsityObj A w w' lam := by
   simp [regCosparsityObj_def, Matrix.mulVec_neg]
@@ -430,8 +438,10 @@ lemma lassoAggrObj_def (A : Matrix I J ℝ) (w : J → ℝ) (w' : I → ℝ) (la
 
 @[simp, grind =] lemma lassoAggrObj_zero (A : Matrix I J ℝ) (w : J → ℝ) (w' : I → ℝ) :
     lassoAggrObj A w w' 0 = 0 := by simp [lassoAggrObj_def]
+
 @[simp, grind =] lemma lassoAggrObj_zero_weights (A : Matrix I J ℝ) (lam : I → ℝ) :
     lassoAggrObj A 0 0 lam = 0 := by simp [lassoAggrObj_def]
+
 @[simp, grind =] lemma lassoAggrObj_neg (A : Matrix I J ℝ) (w : J → ℝ) (w' : I → ℝ)
     (lam : I → ℝ) : lassoAggrObj A w w' (-lam) = lassoAggrObj A w w' lam := by
   simp [lassoAggrObj_def, Matrix.mulVec_neg]

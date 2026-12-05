@@ -68,6 +68,7 @@ section CompletenessAndTVS
 variable {p : ℝ≥0∞} {A B : ℝ} [Fact (0 < p)] [Fact (A < B)]
 
 private lemma hAB_lt' : A < B := Fact.out
+
 private lemma hp_pos' : (0 : ℝ≥0∞) < p := Fact.out
 
 private lemma nonempty_radii' : Nonempty {r : ℝ // r ∈ Set.Ico (0 : ℝ) 1} :=

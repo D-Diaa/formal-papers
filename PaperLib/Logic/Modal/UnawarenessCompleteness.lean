@@ -66,11 +66,15 @@ theorem atomsList_def (φ : Formula I P) :
       | .and ψ χ => ψ.atomsList ++ χ.atomsList | .box _ ψ => ψ.atomsList := by cases φ <;> rfl
 
 @[simp, grind =] theorem atomsList_bot : (Formula.bot : Formula I P).atomsList = [] := by rfl
+
 @[simp, grind =] theorem atomsList_var (p : P) : (Formula.var p : Formula I P).atomsList = [p] :=
   by rfl
+
 @[simp, grind =] theorem atomsList_neg (φ : Formula I P) : φ.neg.atomsList = φ.atomsList := by rfl
+
 @[simp, grind =] theorem atomsList_and (φ ψ : Formula I P) :
     (φ.and ψ).atomsList = φ.atomsList ++ ψ.atomsList := by rfl
+
 @[simp, grind =] theorem atomsList_box (a : I) (φ : Formula I P) :
     (Formula.box a φ).atomsList = φ.atomsList := by rfl
 
@@ -123,8 +127,10 @@ inductive HmsProof (Ag : Type u) (At : Type v) : MultiModal.Formula Ag At → Pr
 /-- The set $\Lambda_{\mathrm{HMS}}$ of formulas provable in `HmsProof Ag At`. -/
 def hmsLogic (Ag : Type u) (At : Type v) : Set (MultiModal.Formula Ag At) :=
   { φ | HmsProof Ag At φ }
+
 theorem hmsLogic_def (Ag : Type u) (At : Type v) :
     hmsLogic Ag At = { φ | HmsProof Ag At φ } := by rfl
+
 @[simp, grind =] theorem mem_hmsLogic_iff {Ag : Type u} {At : Type v}
     {φ : MultiModal.Formula Ag At} : φ ∈ hmsLogic Ag At ↔ HmsProof Ag At φ := by rfl
 
@@ -346,10 +352,12 @@ def HmsDerives {Ag : Type u} {At : Type v} (Γ : Set (MultiModal.Formula Ag At))
     (φ : MultiModal.Formula Ag At) : Prop :=
   ∃ l : List (MultiModal.Formula Ag At),
     (∀ ψ ∈ l, ψ ∈ Γ) ∧ (MultiModal.Formula.conjList l).imp φ ∈ hmsLogic Ag At
+
 theorem hmsDerives_def {Ag : Type u} {At : Type v} (Γ : Set (MultiModal.Formula Ag At))
     (φ : MultiModal.Formula Ag At) :
     HmsDerives Γ φ = ∃ l : List (MultiModal.Formula Ag At),
       (∀ ψ ∈ l, ψ ∈ Γ) ∧ (MultiModal.Formula.conjList l).imp φ ∈ hmsLogic Ag At := by rfl
+
 @[simp, grind =] theorem hmsDerives_iff {Ag : Type u} {At : Type v}
     {Γ : Set (MultiModal.Formula Ag At)} {φ : MultiModal.Formula Ag At} :
     HmsDerives Γ φ ↔ ∃ l : List (MultiModal.Formula Ag At),
@@ -363,8 +371,10 @@ theorem HmsDerives.mono {Ag : Type u} {At : Type v} {Γ₁ Γ₂ : Set (MultiMod
 /-- Syntactic consistency $\Gamma \not\vdash_{\mathrm{HMS}} \bot$ of a premise set $\Gamma$. -/
 def HmsConsistent {Ag : Type u} {At : Type v} (Γ : Set (MultiModal.Formula Ag At)) : Prop :=
   ¬ HmsDerives Γ .bot
+
 theorem hmsConsistent_def {Ag : Type u} {At : Type v} (Γ : Set (MultiModal.Formula Ag At)) :
     HmsConsistent Γ = ¬ HmsDerives Γ .bot := by rfl
+
 @[simp, grind =] theorem hmsConsistent_iff {Ag : Type u} {At : Type v}
     {Γ : Set (MultiModal.Formula Ag At)} : HmsConsistent Γ ↔ ¬ HmsDerives Γ .bot := by rfl
 
@@ -380,10 +390,12 @@ def HmsEntails {Ag : Type u} {At : Type v} (Γ : Set (MultiModal.Formula Ag At))
     (φ : MultiModal.Formula Ag At) : Prop :=
   ∀ (M : Structure.{u, v, w} Ag At) (s : M.World),
     (∀ ψ ∈ Γ, M.Satisfies s ψ) → M.DefinedAt s φ → M.Satisfies s φ
+
 theorem hmsEntails_def {Ag : Type u} {At : Type v} (Γ : Set (MultiModal.Formula Ag At))
     (φ : MultiModal.Formula Ag At) :
     HmsEntails.{u, v, w} Γ φ = ∀ (M : Structure.{u, v, w} Ag At) (s : M.World),
       (∀ ψ ∈ Γ, M.Satisfies s ψ) → M.DefinedAt s φ → M.Satisfies s φ := by rfl
+
 @[simp, grind =] theorem hmsEntails_iff {Ag : Type u} {At : Type v}
     {Γ : Set (MultiModal.Formula Ag At)} {φ : MultiModal.Formula Ag At} :
     HmsEntails.{u, v, w} Γ φ ↔ ∀ (M : Structure.{u, v, w} Ag At) (s : M.World),
@@ -577,8 +589,10 @@ end Soundness
 formulas whose propositional atoms belong to `X`. -/
 def subLang {Ag : Type u} {At : Type v} (X : Set At) : Set (MultiModal.Formula Ag At) :=
   { φ | φ.atoms ⊆ X }
+
 theorem subLang_def {Ag : Type u} {At : Type v} (X : Set At) :
     (subLang X : Set (MultiModal.Formula Ag At)) = { φ | φ.atoms ⊆ X } := by rfl
+
 @[simp, grind =] theorem mem_subLang_iff {Ag : Type u} {At : Type v} {X : Set At}
     {φ : MultiModal.Formula Ag At} : φ ∈ subLang X ↔ φ.atoms ⊆ X := by rfl
 
@@ -596,10 +610,12 @@ $\varphi \in \mathcal{L}_X$ satisfies $\varphi \in \Gamma$ or $\neg \varphi \in 
 def IsRestrictedMCS {Ag : Type u} {At : Type v} (X : Set At)
     (Γ : Set (MultiModal.Formula Ag At)) : Prop :=
   Γ ⊆ subLang X ∧ HmsConsistent Γ ∧ ∀ φ ∈ subLang X, φ ∈ Γ ∨ φ.neg ∈ Γ
+
 theorem isRestrictedMCS_def {Ag : Type u} {At : Type v} (X : Set At)
     (Γ : Set (MultiModal.Formula Ag At)) :
     IsRestrictedMCS X Γ =
       (Γ ⊆ subLang X ∧ HmsConsistent Γ ∧ ∀ φ ∈ subLang X, φ ∈ Γ ∨ φ.neg ∈ Γ) := by rfl
+
 @[simp, grind =] theorem isRestrictedMCS_iff {Ag : Type u} {At : Type v} {X : Set At}
     {Γ : Set (MultiModal.Formula Ag At)} :
     IsRestrictedMCS X Γ ↔
@@ -836,6 +852,7 @@ end RestrictedMCS
 $\Gamma$ is a restricted maximal consistent set over vocabulary $X \subseteq \mathrm{At}$. -/
 abbrev CanWorld (Ag : Type u) (At : Type v) : Type (max u v) :=
   { p : Set (MultiModal.Formula Ag At) × Set At // IsRestrictedMCS p.2 p.1 }
+
 theorem canWorld_def (Ag : Type u) (At : Type v) :
     CanWorld Ag At = { p : Set (MultiModal.Formula Ag At) × Set At // IsRestrictedMCS p.2 p.1 } :=
   by rfl
@@ -843,8 +860,10 @@ theorem canWorld_def (Ag : Type u) (At : Type v) :
 /-- Canonical state space $S_X := \{(\Gamma, Y) \in \mathrm{CanWorld} \mid Y = X\}$ for
 vocabulary $X \subseteq \mathrm{At}$. -/
 def canSpace {Ag : Type u} {At : Type v} (X : Set At) : Set (CanWorld Ag At) := { u | u.1.2 = X }
+
 theorem canSpace_def {Ag : Type u} {At : Type v} (X : Set At) :
     (canSpace X : Set (CanWorld Ag At)) = { u | u.1.2 = X } := by rfl
+
 @[simp, grind =] theorem mem_canSpace_iff {Ag : Type u} {At : Type v} {X : Set At}
     {u : CanWorld Ag At} : u ∈ canSpace X ↔ u.1.2 = X := by rfl
 
@@ -864,18 +883,21 @@ theorem canSpace_injective (Ag : Type u) (At : Type v) :
 /-- Family $\{S_X \mid X \subseteq \mathrm{At}\}$ of canonical state spaces. -/
 abbrev canSpaces (Ag : Type u) (At : Type v) : Set (Set (CanWorld Ag At)) :=
   Set.range (canSpace (Ag := Ag) (At := At))
+
 theorem canSpaces_def (Ag : Type u) (At : Type v) :
     canSpaces Ag At = Set.range (canSpace (Ag := Ag) (At := At)) := by rfl
 
 /-- Canonical state-space element corresponding to vocabulary `X`. -/
 def canSpaceElem {Ag : Type u} {At : Type v} (X : Set At) : SpaceElem (canSpaces Ag At) :=
   ⟨canSpace X, ⟨X, rfl⟩⟩
+
 theorem canSpaceElem_def {Ag : Type u} {At : Type v} (X : Set At) :
     canSpaceElem (Ag := Ag) X = ⟨canSpace X, ⟨X, rfl⟩⟩ := by rfl
 
 /-- Atom vocabulary associated with a canonical state space `S`. -/
 def vocabOf {Ag : Type u} {At : Type v} (S : SpaceElem (canSpaces Ag At)) : Set At :=
   { p : At | ∀ u ∈ (S : Set (CanWorld Ag At)), p ∈ u.1.2 }
+
 theorem vocabOf_def {Ag : Type u} {At : Type v} (S : SpaceElem (canSpaces Ag At)) :
     vocabOf S = { p : At | ∀ u ∈ (S : Set (CanWorld Ag At)), p ∈ u.1.2 } := by rfl
 
@@ -915,6 +937,7 @@ def canProj {Ag : Type u} {At : Type v} {S S' : SpaceElem (canSpaces Ag At)} (h 
   ⟨⟨(u.1.1.1 ∩ subLang (vocabOf S), vocabOf S),
       u.1.2.inter_subLang ((mem_spaceElem_iff_vocabOf.mp u.2).symm ▸ canSpace_le_iff.mp h)⟩,
     mem_spaceElem_iff_vocabOf.mpr rfl⟩
+
 theorem canProj_def {Ag : Type u} {At : Type v} {S S' : SpaceElem (canSpaces Ag At)}
     (h : S ≤ S') (u : S') :
     (canProj h u : CanWorld Ag At).1 = (u.1.1.1 ∩ subLang (vocabOf S), vocabOf S) := by rfl
@@ -923,6 +946,7 @@ theorem canProj_def {Ag : Type u} {At : Type v} {S S' : SpaceElem (canSpaces Ag 
 $w = (\Gamma, X)$. -/
 def awareVocab {Ag : Type u} {At : Type v} (a : Ag) (w : CanWorld Ag At) : Set At :=
   { p ∈ w.1.2 | (MultiModal.Formula.var p).aware a ∈ w.1.1 }
+
 theorem awareVocab_def {Ag : Type u} {At : Type v} (a : Ag) (w : CanWorld Ag At) :
     awareVocab a w = { p ∈ w.1.2 | (MultiModal.Formula.var p).aware a ∈ w.1.1 } := by rfl
 
@@ -931,9 +955,11 @@ theorem awareVocab_def {Ag : Type u} {At : Type v} (a : Ag) (w : CanWorld Ag At)
 def canPoss {Ag : Type u} {At : Type v} (a : Ag) (w : CanWorld Ag At) : Set (CanWorld Ag At) :=
   { u | u.1.2 = awareVocab a w ∧ ∀ φ ∈ subLang (awareVocab a w),
       MultiModal.Formula.box a φ ∈ w.1.1 ↔ MultiModal.Formula.box a φ ∈ u.1.1 }
+
 theorem canPoss_def {Ag : Type u} {At : Type v} (a : Ag) (w : CanWorld Ag At) :
     canPoss a w = { u | u.1.2 = awareVocab a w ∧ ∀ φ ∈ subLang (awareVocab a w),
       MultiModal.Formula.box a φ ∈ w.1.1 ↔ MultiModal.Formula.box a φ ∈ u.1.1 } := by rfl
+
 @[simp, grind =] theorem mem_canPoss_iff {Ag : Type u} {At : Type v} {a : Ag}
     {w u : CanWorld Ag At} :
     u ∈ canPoss a w ↔ u.1.2 = awareVocab a w ∧ ∀ φ ∈ subLang (awareVocab a w),

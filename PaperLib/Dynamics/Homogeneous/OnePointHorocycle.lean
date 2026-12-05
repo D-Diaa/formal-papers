@@ -46,16 +46,20 @@ compactification `OnePoint (SL(2, ℝ) ⧸ Γ)`, fixing `OnePoint.infty`. -/
 def onePointSl2Action (Γ : Subgroup SL(2, ℝ)) (g : SL(2, ℝ)) :
     OnePoint (SL(2, ℝ) ⧸ Γ) → OnePoint (SL(2, ℝ) ⧸ Γ) :=
   OnePoint.map (fun x : SL(2, ℝ) ⧸ Γ ↦ g • x)
+
 /-- Definitional unfolding of `Dynamics.onePointSl2Action`. -/
 lemma onePointSl2Action_def (Γ : Subgroup SL(2, ℝ)) (g : SL(2, ℝ)) :
     onePointSl2Action Γ g = OnePoint.map (fun x : SL(2, ℝ) ⧸ Γ ↦ g • x) := by rw [onePointSl2Action]
+
 /-- Evaluation of `Dynamics.onePointSl2Action` on `OnePoint.some x`. -/
 @[simp, grind =] lemma onePointSl2Action_some (Γ : Subgroup SL(2, ℝ)) (g : SL(2, ℝ))
     (x : SL(2, ℝ) ⧸ Γ) : onePointSl2Action Γ g (OnePoint.some x) = OnePoint.some (g • x) := by
   rw [onePointSl2Action_def]; rfl
+
 /-- Evaluation of `Dynamics.onePointSl2Action` at `OnePoint.infty`. -/
 @[simp, grind =] lemma onePointSl2Action_infty (Γ : Subgroup SL(2, ℝ)) (g : SL(2, ℝ)) :
     onePointSl2Action Γ g OnePoint.infty = OnePoint.infty := by rw [onePointSl2Action_def]; rfl
+
 /-- For every subgroup $\Gamma \le \mathrm{SL}(2, \mathbb{R})$ and every
 $g \in \mathrm{SL}(2, \mathbb{R})$, `onePointSl2Action Γ g` is continuous. -/
 @[fun_prop] theorem continuous_onePointSl2Action (Γ : Subgroup SL(2, ℝ)) (g : SL(2, ℝ)) :
@@ -63,12 +67,14 @@ $g \in \mathrm{SL}(2, \mathbb{R})$, `onePointSl2Action Γ g` is continuous. -/
   rw [onePointSl2Action_def]
   exact (Homeomorph.onePointCongr
     (Homeomorph.smul g : (SL(2, ℝ) ⧸ Γ) ≃ₜ (SL(2, ℝ) ⧸ Γ))).continuous
+
 /-- The identity $1 \in \mathrm{SL}(2, \mathbb{R})$ acts trivially on `OnePoint (SL(2, ℝ) ⧸ Γ)`. -/
 @[simp] theorem onePointSl2Action_one (Γ : Subgroup SL(2, ℝ)) (z : OnePoint (SL(2, ℝ) ⧸ Γ)) :
     onePointSl2Action Γ 1 z = z := by
   cases z using OnePoint.rec with
   | infty => exact onePointSl2Action_infty Γ 1
   | coe x => rw [onePointSl2Action_some, one_smul]
+
 /-- Multiplicativity of `Dynamics.onePointSl2Action` in the group element. -/
 theorem onePointSl2Action_mul (Γ : Subgroup SL(2, ℝ)) (g₁ g₂ : SL(2, ℝ))
     (z : OnePoint (SL(2, ℝ) ⧸ Γ)) :
@@ -254,6 +260,7 @@ theorem kolmogorovSinaiEntropy_onePointSl2LowerHorocycle_eq_zero
   rw [onePointSl2Action_def] at hT ⊢
   exact kolmogorovSinaiEntropy_onePointMap_eq_zero (continuous_const_smul _).measurable hT
     fun _ _ hμ ↦ kolmogorovSinaiEntropy_sl2LowerHorocycle_eq_zero hΓ hμ
+
 /-- **Zero Kolmogorov–Sinai entropy of compactified upper horocycle maps**: for any closed subgroup
 $\Gamma \le \mathrm{SL}(2, \mathbb{R})$, $s \in \mathbb{R}$, and invariant Borel probability measure
 $\nu$ on `OnePoint (SL(2, ℝ) ⧸ Γ)`, $h_\nu(\widehat{u^+(s)}) = 0$. -/
@@ -267,6 +274,7 @@ theorem kolmogorovSinaiEntropy_onePointSl2UpperHorocycle_eq_zero
   rw [onePointSl2Action_def] at hT ⊢
   exact kolmogorovSinaiEntropy_onePointMap_eq_zero (continuous_const_smul _).measurable hT
     fun _ _ hμ ↦ kolmogorovSinaiEntropy_sl2UpperHorocycle_eq_zero hΓ hμ
+
 private lemma akmEntropy_onePointSl2_eq_zero_of_ks
     {Γ : Subgroup SL(2, ℝ)} (hΓ : IsClosed (Γ : Set SL(2, ℝ))) {g : SL(2, ℝ)}
     (hks : ∀ [MeasurableSpace (OnePoint (SL(2, ℝ) ⧸ Γ))] [BorelSpace (OnePoint (SL(2, ℝ) ⧸ Γ))]
@@ -289,6 +297,7 @@ private lemma akmEntropy_onePointSl2_eq_zero_of_ks
     exact coverEntropy_nonneg _ Set.univ_nonempty)
   rw [variationalPrinciple_akmEntropy (continuous_onePointSl2Action Γ g)]
   exact iSup_le fun ν ↦ iSup_le fun _ ↦ iSup_le fun _ ↦ iSup_le fun hmp ↦ by rw [hks ν hmp]; rfl
+
 /-- **Handel–Kitchens zero topological entropy (lower horocycle)**: for any closed subgroup
 $\Gamma \le \mathrm{SL}(2, \mathbb{R})$ and $s \in \mathbb{R}$, the extended lower horocycle map on
 `OnePoint (SL(2, ℝ) ⧸ Γ)` has zero Adler–Konheim–McAndrew topological entropy. -/
@@ -297,6 +306,7 @@ theorem akmEntropy_onePointSl2LowerHorocycle_eq_zero
     akmEntropy (onePointSl2Action Γ (sl2LowerHorocycle s)) Set.univ = 0 :=
   akmEntropy_onePointSl2_eq_zero_of_ks hΓ fun _ _ hmp ↦
     kolmogorovSinaiEntropy_onePointSl2LowerHorocycle_eq_zero hΓ hmp
+
 /-- **Handel–Kitchens zero topological entropy (upper horocycle)**: for any closed subgroup
 $\Gamma \le \mathrm{SL}(2, \mathbb{R})$ and $s \in \mathbb{R}$, the extended upper horocycle map on
 `OnePoint (SL(2, ℝ) ⧸ Γ)` has zero Adler–Konheim–McAndrew topological entropy. -/
@@ -317,6 +327,7 @@ theorem akmEntropy_onePointSl2LowerHorocycle_modular_eq_zero (s : ℝ) :
     akmEntropy (onePointSl2Action (specialLinearIntSubgroup 2) (sl2LowerHorocycle s))
       Set.univ = 0 :=
   akmEntropy_onePointSl2LowerHorocycle_eq_zero (isClosed_specialLinearIntSubgroup 2) s
+
 /-- Nontrivial mixed witness on `OnePoint (SL(2, ℝ) ⧸ specialLinearIntSubgroup 2)`: a non-Dirac
 Borel probability measure assigning positive mass to both the interior quotient and `OnePoint.infty`
 that is preserved by `onePointSl2Action (specialLinearIntSubgroup 2) (sl2LowerHorocycle 1)` and has

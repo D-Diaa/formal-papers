@@ -50,56 +50,72 @@ variable {X : Scheme.{u}}
 /-- The exceptional effective Cartier divisor ideal sheaf `E_C = π_C^* C` on `C.blowup`. -/
 noncomputable def exceptionalIdealSheaf (C : X.IdealSheafData) : C.blowup.IdealSheafData :=
   C.comap C.blowupToBase
+
 /-- Definitional unfolding of `C.exceptionalIdealSheaf` as `C.comap C.blowupToBase`. -/
 theorem exceptionalIdealSheaf_def (C : X.IdealSheafData) :
     C.exceptionalIdealSheaf = C.comap C.blowupToBase := rfl
+
 /-- `C.exceptionalIdealSheaf` is unconditionally an effective Cartier divisor on `C.blowup`. -/
 theorem isEffectiveCartier_exceptionalIdealSheaf (C : X.IdealSheafData) :
     C.exceptionalIdealSheaf.IsEffectiveCartier := C.isEffectiveCartier_comap_blowupToBase
+
 /-- Every power `C.exceptionalIdealSheaf ^ b` (`b : ℕ`) is an effective Cartier divisor. -/
 theorem isEffectiveCartier_exceptionalIdealSheaf_pow (C : X.IdealSheafData) (b : ℕ) :
     (C.exceptionalIdealSheaf ^ b).IsEffectiveCartier :=
   mem_effectiveCartierSubmonoid_iff.mp <| Submonoid.pow_mem (effectiveCartierSubmonoid C.blowup)
     (mem_effectiveCartierSubmonoid_iff.mpr C.isEffectiveCartier_exceptionalIdealSheaf) b
+
 /-- `C.exceptionalIdealSheaf` has finite-type module sheaf on `C.blowup`. -/
 instance instIsFiniteTypeSheafExceptionalIdealSheaf (C : X.IdealSheafData) :
     C.exceptionalIdealSheaf.sheaf.IsFiniteType :=
   C.isEffectiveCartier_exceptionalIdealSheaf.isFiniteType_sheaf
+
 /-- The *total transform* `π_C^*(I)` of `I` along `C.blowupToBase`. -/
 noncomputable def totalTransform (C I : X.IdealSheafData) : C.blowup.IdealSheafData :=
   I.comap C.blowupToBase
+
 /-- Definitional unfolding of `C.totalTransform I` as `I.comap C.blowupToBase`. -/
 theorem totalTransform_def (C I : X.IdealSheafData) :
     C.totalTransform I = I.comap C.blowupToBase := rfl
+
 /-- The total transform of the blowup center `C` is `C.exceptionalIdealSheaf`. -/
 @[simp, grind =] theorem totalTransform_self (C : X.IdealSheafData) :
     C.totalTransform C = C.exceptionalIdealSheaf := rfl
+
 /-- The total transform of the unit ideal sheaf `⊤` is `⊤`. -/
 @[simp, grind =] theorem totalTransform_top (C : X.IdealSheafData) : C.totalTransform ⊤ = ⊤ :=
   comap_top C.blowupToBase
+
 /-- The total transform of the zero ideal sheaf `⊥` is `⊥`. -/
 @[simp, grind =] theorem totalTransform_bot (C : X.IdealSheafData) : C.totalTransform ⊥ = ⊥ :=
   comap_bot C.blowupToBase
+
 /-- Total transform preserves binary suprema (sums) of ideal sheaves. -/
 @[simp, grind =] theorem totalTransform_sup (C I J : X.IdealSheafData) :
     C.totalTransform (I ⊔ J) = C.totalTransform I ⊔ C.totalTransform J :=
   comap_sup I J C.blowupToBase
+
 /-- Total transform preserves products of ideal sheaves. -/
 @[simp, grind =] theorem totalTransform_mul (C I J : X.IdealSheafData) :
     C.totalTransform (I * J) = C.totalTransform I * C.totalTransform J :=
   comap_mul I J C.blowupToBase
+
 /-- Total transform preserves natural-number powers of ideal sheaves. -/
 @[simp, grind =] theorem totalTransform_pow (C I : X.IdealSheafData) (n : ℕ) :
     C.totalTransform (I ^ n) = C.totalTransform I ^ n := comap_pow I C.blowupToBase n
+
 /-- The *`b`-controlled transform* `π_C^{[-b]}(I) := (π_C^* I : E_C^b)` along `C.blowupToBase`. -/
 noncomputable def controlledTransform (C I : X.IdealSheafData) (b : ℕ) : C.blowup.IdealSheafData :=
   (I.comap C.blowupToBase).colon (C.exceptionalIdealSheaf ^ b)
+
 /-- Definitional unfolding of `C.controlledTransform I b` as a colon by `E_C^b`. -/
 theorem controlledTransform_def (C I : X.IdealSheafData) (b : ℕ) :
     C.controlledTransform I b = (I.comap C.blowupToBase).colon (C.exceptionalIdealSheaf ^ b) := rfl
+
 /-- The *strict transform* `π_C^{\mathrm{str}}(I) := (π_C^* I : E_C^∞)` along `C.blowupToBase`. -/
 noncomputable def strictTransform (C I : X.IdealSheafData) : C.blowup.IdealSheafData :=
   (I.comap C.blowupToBase).saturation C.exceptionalIdealSheaf
+
 /-- Definitional unfolding of `C.strictTransform I` as saturation by `C.exceptionalIdealSheaf`. -/
 theorem strictTransform_def (C I : X.IdealSheafData) :
     C.strictTransform I = (I.comap C.blowupToBase).saturation C.exceptionalIdealSheaf := rfl
@@ -108,61 +124,74 @@ theorem strictTransform_def (C I : X.IdealSheafData) :
 @[simp, grind =] theorem controlledTransform_zero (C I : X.IdealSheafData) :
     C.controlledTransform I 0 = C.totalTransform I := by
   rw [controlledTransform_def, pow_zero, one_eq_top, colon_top, totalTransform_def]
+
 /-- `C.controlledTransform I b` is monotone in the exponent `b : ℕ`. -/
 theorem controlledTransform_mono_right (C I : X.IdealSheafData) {b₁ b₂ : ℕ} (hb : b₁ ≤ b₂) :
     C.controlledTransform I b₁ ≤ C.controlledTransform I b₂ :=
   monotone_colon_pow (I.comap C.blowupToBase) C.exceptionalIdealSheaf hb
+
 /-- Every controlled transform contains the total transform. -/
 theorem totalTransform_le_controlledTransform (C I : X.IdealSheafData) (b : ℕ) :
     C.totalTransform I ≤ C.controlledTransform I b :=
   (C.controlledTransform_zero I).symm.trans_le (C.controlledTransform_mono_right I (Nat.zero_le b))
+
 /-- Every controlled transform is contained in the strict transform. -/
 theorem controlledTransform_le_strictTransform (C I : X.IdealSheafData) (b : ℕ) :
     C.controlledTransform I b ≤ C.strictTransform I :=
   colon_pow_le_saturation (I.comap C.blowupToBase) C.exceptionalIdealSheaf b
+
 /-- The total transform is contained in the strict transform. -/
 theorem totalTransform_le_strictTransform (C I : X.IdealSheafData) :
     C.totalTransform I ≤ C.strictTransform I :=
   (C.totalTransform_le_controlledTransform I 0).trans (C.controlledTransform_le_strictTransform I 0)
+
 /-- The strict transform equals `⨆ b : ℕ, C.controlledTransform I b`. -/
 theorem strictTransform_eq_iSup_controlledTransform (C I : X.IdealSheafData) :
     C.strictTransform I = ⨆ b : ℕ, C.controlledTransform I b :=
   saturation_def (I.comap C.blowupToBase) C.exceptionalIdealSheaf
+
 /-- Controlled transforms are monotone in `I`. -/
 theorem controlledTransform_mono_left (C : X.IdealSheafData) {I J : X.IdealSheafData} (h : I ≤ J)
     (b : ℕ) : C.controlledTransform I b ≤ C.controlledTransform J b :=
   colon_mono_left (comap_mono C.blowupToBase h) (C.exceptionalIdealSheaf ^ b)
+
 /-- **Exact factorization**: `C.totalTransform I ≤ C.exceptionalIdealSheaf ^ b` iff
 `C.totalTransform I = C.exceptionalIdealSheaf ^ b * C.controlledTransform I b`. -/
 theorem totalTransform_le_pow_iff_eq_mul_controlledTransform (C I : X.IdealSheafData) (b : ℕ) :
     C.totalTransform I ≤ C.exceptionalIdealSheaf ^ b ↔
       C.totalTransform I = C.exceptionalIdealSheaf ^ b * C.controlledTransform I b :=
   (C.isEffectiveCartier_exceptionalIdealSheaf_pow b).le_iff_eq_mul_colon
+
 /-- Exact factorization specialized to `I ≤ C ^ b`. -/
 theorem totalTransform_eq_mul_controlledTransform_of_le_pow {C I : X.IdealSheafData} {b : ℕ}
     (h : I ≤ C ^ b) :
     C.totalTransform I = C.exceptionalIdealSheaf ^ b * C.controlledTransform I b :=
   (C.totalTransform_le_pow_iff_eq_mul_controlledTransform I b).mp <|
     (comap_mono C.blowupToBase h).trans_eq (C.comap_pow C.blowupToBase b)
+
 /-- Tower law: `(C.controlledTransform I b₁).colon (C.exceptionalIdealSheaf ^ b₂) =
 C.controlledTransform I (b₁ + b₂)`. -/
 theorem controlledTransform_colon_pow (C I : X.IdealSheafData) (b₁ b₂ : ℕ) :
     (C.controlledTransform I b₁).colon (C.exceptionalIdealSheaf ^ b₂) =
       C.controlledTransform I (b₁ + b₂) := by
   rw [controlledTransform_def, controlledTransform_def, pow_add, colon_mul]
+
 /-- Cancellation law: `C.controlledTransform (C ^ b₁ * I) b₁ = C.totalTransform I`. -/
 @[simp, grind =] theorem controlledTransform_pow_mul (C I : X.IdealSheafData) (b₁ : ℕ) :
     C.controlledTransform (C ^ b₁ * I) b₁ = C.totalTransform I := by
   rw [controlledTransform_def, comap_mul, comap_pow, ← exceptionalIdealSheaf_def,
     (C.isEffectiveCartier_exceptionalIdealSheaf_pow b₁).colon_mul_self_left, totalTransform_def]
+
 /-- Right-handed cancellation law: `C.controlledTransform (I * C ^ b₁) b₁ = C.totalTransform I`. -/
 @[simp, grind =] theorem controlledTransform_mul_pow (C I : X.IdealSheafData) (b₁ : ℕ) :
     C.controlledTransform (I * C ^ b₁) b₁ = C.totalTransform I := by
   rw [mul_comm, controlledTransform_pow_mul]
+
 /-- In particular, `C.controlledTransform (C ^ b) b = ⊤`. -/
 @[simp, grind =] theorem controlledTransform_pow_self (C : X.IdealSheafData) (b : ℕ) :
     C.controlledTransform (C ^ b) b = ⊤ := by
   simpa only [mul_top, totalTransform_top] using C.controlledTransform_pow_mul ⊤ b
+
 /-- In particular, `C.controlledTransform C 1 = ⊤`. -/
 @[simp, grind =] theorem controlledTransform_self_one (C : X.IdealSheafData) :
     C.controlledTransform C 1 = ⊤ := by simpa only [pow_one] using C.controlledTransform_pow_self 1
@@ -181,6 +210,7 @@ theorem mul_controlledTransform_le (C I J : X.IdealSheafData) (b₁ b₂ : ℕ) 
       simp only [mul_assoc, mul_left_comm (C.controlledTransform J b₂)]).trans_le fun U ↦
     Ideal.mul_mono (colon_mul_le (I.comap C.blowupToBase) (C.exceptionalIdealSheaf ^ b₁) U)
       (colon_mul_le (J.comap C.blowupToBase) (C.exceptionalIdealSheaf ^ b₂) U)
+
 /-- **Multiplicativity of controlled transforms under divisibility**: equality holds when
 `C.totalTransform I ≤ C.exceptionalIdealSheaf ^ b₁` and
 `C.totalTransform J ≤ C.exceptionalIdealSheaf ^ b₂`. -/
@@ -197,6 +227,7 @@ theorem controlledTransform_mul_of_totalTransform_le {C I J : X.IdealSheafData} 
     simp only [mul_assoc, mul_left_comm (C.exceptionalIdealSheaf ^ b₂)]
   rw [controlledTransform_def, ← totalTransform_def, hprod]
   exact (C.isEffectiveCartier_exceptionalIdealSheaf_pow (b₁ + b₂)).colon_mul_self_left _
+
 /-- When `I ≤ C ^ b₁` and `J ≤ C ^ b₂`, controlled transforms multiply strictly. -/
 theorem controlledTransform_mul_of_le_pow {C I J : X.IdealSheafData} {b₁ b₂ : ℕ}
     (hI : I ≤ C ^ b₁) (hJ : J ≤ C ^ b₂) :
@@ -205,6 +236,7 @@ theorem controlledTransform_mul_of_le_pow {C I J : X.IdealSheafData} {b₁ b₂ 
   C.controlledTransform_mul_of_totalTransform_le
     ((comap_mono C.blowupToBase hI).trans_eq (C.comap_pow C.blowupToBase b₁))
     ((comap_mono C.blowupToBase hJ).trans_eq (C.comap_pow C.blowupToBase b₂))
+
 /-- **Effective Cartier closure of controlled transforms**: if `C.totalTransform I` is effective
 Cartier and `C.totalTransform I ≤ C.exceptionalIdealSheaf ^ b`, then `C.controlledTransform I b` is
 effective Cartier. -/
@@ -223,15 +255,18 @@ theorem isEffectiveCartier_controlledTransform {C I : X.IdealSheafData} {b : ℕ
 @[simp, grind =] theorem strictTransform_colon_exceptionalIdealSheaf (C I : X.IdealSheafData) :
     (C.strictTransform I).colon C.exceptionalIdealSheaf = C.strictTransform I :=
   saturation_colon_self_of_isFiniteType_sheaf (I.comap C.blowupToBase) C.exceptionalIdealSheaf
+
 /-- `C.strictTransform I` is idempotent under saturation by `C.exceptionalIdealSheaf`. -/
 @[simp, grind =] theorem strictTransform_saturation_exceptionalIdealSheaf (C I : X.IdealSheafData) :
     (C.strictTransform I).saturation C.exceptionalIdealSheaf = C.strictTransform I :=
   saturation_idem_of_isFiniteType_sheaf (I.comap C.blowupToBase) C.exceptionalIdealSheaf
+
 /-- Affine open evaluation of `(C.strictTransform I).ideal W` as a supremum of colons. -/
 theorem ideal_strictTransform (C I : X.IdealSheafData) (W : C.blowup.affineOpens) :
     (C.strictTransform I).ideal W = ⨆ n : ℕ, ((C.totalTransform I).ideal W).colon
       ((C.exceptionalIdealSheaf.ideal W ^ n : Ideal Γ(C.blowup, W)) : Set Γ(C.blowup, W)) :=
   ideal_saturation_of_isFiniteType_sheaf (I.comap C.blowupToBase) C.exceptionalIdealSheaf W
+
 /-- Affine open evaluation of `((C.strictTransform I).ideal W : Set Γ(C.blowup, W))` as an
 ascending union of colons. -/
 theorem coe_ideal_strictTransform (C I : X.IdealSheafData) (W : C.blowup.affineOpens) :
@@ -240,6 +275,7 @@ theorem coe_ideal_strictTransform (C I : X.IdealSheafData) (W : C.blowup.affineO
         ((C.exceptionalIdealSheaf.ideal W ^ n : Ideal Γ(C.blowup, W)) : Set Γ(C.blowup, W)) :
           Set Γ(C.blowup, W)) :=
   coe_ideal_saturation_of_isFiniteType_sheaf (I.comap C.blowupToBase) C.exceptionalIdealSheaf W
+
 /-- Away from `V(E_C)`, the strict transform agrees with the total transform. -/
 theorem comap_compl_ι_strictTransform (C I : X.IdealSheafData) :
     (C.strictTransform I).comap (Scheme.Opens.ι C.exceptionalIdealSheaf.support.compl) =
@@ -249,6 +285,7 @@ theorem comap_compl_ι_strictTransform (C I : X.IdealSheafData) :
   rw [strictTransform_def,
     ← map_comap_compl_ι_eq_saturation (I.comap C.blowupToBase) C.exceptionalIdealSheaf]
   exact comap_map_le ((I.comap C.blowupToBase).comap j) j
+
 /-- **Schematic-closure strict transform bridge**: `(C.blowupMap I.subschemeι).ker =
 C.strictTransform I`. -/
 theorem ker_blowupMap_subschemeι_eq_strictTransform (C I : X.IdealSheafData) :
@@ -280,6 +317,7 @@ private lemma map_ringEquiv_localOrder {A B : Type*} [CommRing A] [CommRing B] [
   apply ENat.eq_of_forall_natCast_le_iff; intro n
   rw [Ideal.natCast_le_localOrder_iff, Ideal.natCast_le_localOrder_iff, ← hmax, ← Ideal.map_pow,
     Ideal.map_le_iff_le_comap, Ideal.comap_map_of_bijective e.toRingHom e.bijective]
+
 private lemma map_ringEquiv_orderAt {A B : Type*} [CommRing A] [CommRing B]
     (e : A ≃+* B) (I : Ideal A) (q : PrimeSpectrum B) :
     (I.map e.toRingHom).orderAt q = I.orderAt (PrimeSpectrum.comap e.toRingHom q) := by
@@ -301,11 +339,13 @@ variable {X Y : Scheme.{u}}
 private lemma exists_affineOpen_mem (X : Scheme.{u}) (x : X) : ∃ U : X.affineOpens, x ∈ U.1 := by
   obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top x)
   exact ⟨⟨U, hU⟩, hxU⟩
+
 /-- For every affine open `U : X.affineOpens` containing `x`, `I.stalkIdeal x` equals
 `(I.ideal U).map (X.presheaf.germ U.1 x hx).hom`. -/
 theorem stalkIdeal_eq_map_germ (I : X.IdealSheafData) (U : X.affineOpens) (x : X) (hx : x ∈ U.1) :
     I.stalkIdeal x = (I.ideal U).map (X.presheaf.germ U.1 x hx).hom :=
   I.stalkIdeal_eq_map U x hx
+
 /-- Supremum characterization of `I.stalkIdeal x` over affine opens containing `x`. -/
 theorem stalkIdeal_def (I : X.IdealSheafData) (x : X) : I.stalkIdeal x =
     ⨆ (U : X.affineOpens) (hx : x ∈ U.1), (I.ideal U).map (X.presheaf.germ U.1 x hx).hom := by
@@ -317,27 +357,34 @@ theorem stalkIdeal_def (I : X.IdealSheafData) (x : X) : I.stalkIdeal x =
 
 /-- The *local vanishing order* `ord_x(I) := (I.stalkIdeal x).localOrder ∈ ℕ∞` at `x : X`. -/
 noncomputable def orderAt (I : X.IdealSheafData) (x : X) : ℕ∞ := (I.stalkIdeal x).localOrder
+
 /-- Definitional unfolding of `I.orderAt x` as `(I.stalkIdeal x).localOrder`. -/
 theorem orderAt_def (I : X.IdealSheafData) (x : X) : I.orderAt x = (I.stalkIdeal x).localOrder :=
   rfl
+
 /-- `I` has local vanishing order at least `n` at `x` iff `I.stalkIdeal x ≤ 𝔪_x ^ n`. -/
 @[simp, grind =] theorem natCast_le_orderAt_iff (I : X.IdealSheafData) (x : X) (n : ℕ) :
     (n : ℕ∞) ≤ I.orderAt x ↔ I.stalkIdeal x ≤ maximalIdeal (X.presheaf.stalk x) ^ n :=
   Ideal.natCast_le_localOrder_iff (I.stalkIdeal x) n
+
 /-- Inclusion of ideal sheaves reverses local vanishing orders at every point. -/
 theorem orderAt_anti {I J : X.IdealSheafData} (h : I ≤ J) (x : X) : J.orderAt x ≤ I.orderAt x :=
   Ideal.localOrder_anti (stalkIdeal_mono h x)
+
 /-- The zero ideal sheaf `⊥` has infinite local vanishing order `⊤` at every point. -/
 @[simp, grind =] theorem orderAt_bot (x : X) : (⊥ : X.IdealSheafData).orderAt x = ⊤ := by
   rw [orderAt_def, stalkIdeal_bot, Ideal.localOrder_bot]
+
 /-- The unit ideal sheaf `⊤` has local vanishing order `0` at every point. -/
 @[simp, grind =] theorem orderAt_top (x : X) : (⊤ : X.IdealSheafData).orderAt x = 0 := by
   rw [orderAt_def, stalkIdeal_top, Ideal.localOrder_top]
+
 /-- The local vanishing order of `I ⊔ J` at `x` is the minimum of `I.orderAt x` and `J.orderAt x`.
 -/
 @[simp, grind =] theorem orderAt_sup (I J : X.IdealSheafData) (x : X) :
     (I ⊔ J).orderAt x = min (I.orderAt x) (J.orderAt x) := by
   rw [orderAt_def, stalkIdeal_sup, Ideal.localOrder_sup]; rfl
+
 /-- Superadditivity of local order under multiplication:
 `I.orderAt x + J.orderAt x ≤ (I * J).orderAt x`. -/
 theorem add_orderAt_le_mul (I J : X.IdealSheafData) (x : X) :
@@ -370,6 +417,7 @@ theorem orderAt_eq_ideal_orderAt_primeIdealOf (I : X.IdealSheafData) (U : X.affi
       (X.presheaf.germ U.1 x.1 x.2).hom := RingHom.ext ae.commutes
   rw [orderAt_def, stalkIdeal_eq_map_germ I U x.1 x.2, ← he, ← Ideal.map_map,
     map_ringEquiv_localOrder ae.toRingEquiv, Ideal.orderAt_def]
+
 /-- **Affine chart compatibility**: `I.orderAt (U.2.fromSpec p) = (I.ideal U).orderAt p`. -/
 theorem orderAt_eq_ideal_orderAt (I : X.IdealSheafData) (U : X.affineOpens)
     (p : PrimeSpectrum Γ(X, U)) : I.orderAt (U.2.fromSpec p) = (I.ideal U).orderAt p := by
@@ -378,6 +426,7 @@ theorem orderAt_eq_ideal_orderAt (I : X.IdealSheafData) (U : X.affineOpens)
   have hp : hU.primeIdealOf x = p :=
     hU.fromSpec.isOpenEmbedding.injective (hU.fromSpec_primeIdealOf x)
   simpa only [hp] using orderAt_eq_ideal_orderAt_primeIdealOf I U x
+
 /-- On `Spec R`, the local vanishing order of `ofIdealTop (I.map (Scheme.ΓSpecIso R).inv.hom)` at
 `p` equals `I.orderAt p`. -/
 theorem orderAt_ofIdealTop_map_ΓSpecIso_inv {R : CommRingCat.{u}} (I : Ideal R)
@@ -398,6 +447,7 @@ theorem orderAt_ofIdealTop_map_ΓSpecIso_inv {R : CommRingCat.{u}} (I : Ideal R)
   change (ofIdealTop _).orderAt (htop.fromSpec q) = _ at hord; rw [hfrom] at hord
   rw [hord, show (ofIdealTop (I.map (Scheme.ΓSpecIso R).inv.hom)).ideal U = I.map e.toRingHom from
     equivOfIsAffine.apply_symm_apply _, map_ringEquiv_orderAt e I q, hqp]
+
 /-- `1 ≤ I.orderAt x` holds if and only if `x ∈ I.support`. -/
 @[simp, grind =] theorem one_le_orderAt_iff (I : X.IdealSheafData) (x : X) :
     1 ≤ I.orderAt x ↔ x ∈ I.support := by
@@ -409,10 +459,12 @@ theorem orderAt_ofIdealTop_map_ΓSpecIso_inv {R : CommRingCat.{u}} (I : Ideal R)
   rw [hmem, I.fromSpec_preimage_support U'.2]
   exact (PrimeSpectrum.mem_zeroLocus (s := (I.ideal U' : Set Γ(X, U')))
     (U'.2.primeIdealOf xU)).symm
+
 /-- `I.orderAt x = 0` holds if and only if `x ∉ I.support`. -/
 @[simp, grind =] theorem orderAt_eq_zero_iff (I : X.IdealSheafData) (x : X) :
     I.orderAt x = 0 ↔ x ∉ I.support := by
   rw [← one_le_orderAt_iff, Order.one_le_iff_ne_zero, not_not]
+
 /-- Open immersions preserve local vanishing orders: `(I.comap j).orderAt x = I.orderAt (j x)`. -/
 theorem orderAt_comap_of_isOpenImmersion (I : Y.IdealSheafData) (j : X ⟶ Y) [IsOpenImmersion j]
     (x : X) : (I.comap j).orderAt x = I.orderAt (j x) := by
@@ -438,70 +490,96 @@ section Basic
 variable {X X' X'' : Scheme.{u}}
 /-- The *singular locus* `Sing(I, μ) = {x ∈ X | μ ≤ ord_x(I)}` of a marked ideal `M` on `X`. -/
 def singularLocus (M : MarkedIdeal X) : Set X := {x : X | (M.mult : ℕ∞) ≤ M.ideal.orderAt x}
+
 /-- Definitional unfolding of `M.singularLocus`. -/
 theorem singularLocus_def (M : MarkedIdeal X) :
     M.singularLocus = {x : X | (M.mult : ℕ∞) ≤ M.ideal.orderAt x} := rfl
+
 /-- Membership in `M.singularLocus` is equivalent to `(M.mult : ℕ∞) ≤ M.ideal.orderAt x`. -/
 @[simp, grind =] theorem mem_singularLocus_iff {M : MarkedIdeal X} {x : X} :
     x ∈ M.singularLocus ↔ (M.mult : ℕ∞) ≤ M.ideal.orderAt x := Iff.rfl
+
 /-- A marked ideal `M` on `X` is *resolved* if `M.singularLocus = ∅`. -/
 def IsResolved (M : MarkedIdeal X) : Prop := M.singularLocus = ∅
+
 /-- Definitional unfolding of `M.IsResolved` as `M.singularLocus = ∅`. -/
 theorem isResolved_def (M : MarkedIdeal X) : M.IsResolved = (M.singularLocus = ∅) := rfl
+
 /-- A marked ideal `M` is resolved iff its singular locus is empty. -/
 @[simp, grind =] theorem isResolved_iff {M : MarkedIdeal X} :
     M.IsResolved ↔ M.singularLocus = ∅ := Iff.rfl
+
 /-- A marked ideal `M` is resolved iff `M.ideal.orderAt x < M.mult` at every point `x : X`. -/
 theorem isResolved_iff_forall_lt {M : MarkedIdeal X} :
     M.IsResolved ↔ ∀ x : X, M.ideal.orderAt x < M.mult := by
   rw [isResolved_iff, Set.eq_empty_iff_forall_notMem]
   exact forall_congr' fun _ ↦ by rw [mem_singularLocus_iff, not_le]
+
 /-- Pullback `g^*(I, μ) := (g^* I, μ)` of a marked ideal along `g : X' ⟶ X`. -/
 noncomputable def comap (M : MarkedIdeal X) (g : X' ⟶ X) : MarkedIdeal X' :=
   ⟨M.ideal.comap g, M.mult⟩
+
 /-- Definitional unfolding of `M.comap g` as `⟨M.ideal.comap g, M.mult⟩`. -/
 theorem comap_def (M : MarkedIdeal X) (g : X' ⟶ X) : M.comap g = ⟨M.ideal.comap g, M.mult⟩ := rfl
+
 /-- The underlying ideal sheaf of `M.comap g` is `M.ideal.comap g`. -/
 @[simp, grind =] theorem comap_ideal (M : MarkedIdeal X) (g : X' ⟶ X) :
     (M.comap g).ideal = M.ideal.comap g := rfl
+
 /-- Pulling back a marked ideal preserves its marking multiplicity. -/
 @[simp, grind =] theorem comap_mult (M : MarkedIdeal X) (g : X' ⟶ X) :
     (M.comap g).mult = M.mult := rfl
+
 /-- Pulling back a marked ideal along the identity morphism is the identity. -/
 @[simp] theorem comap_id (M : MarkedIdeal X) : M.comap (𝟙 X) = M := by ext <;> simp
+
 /-- Pulling back a marked ideal is contravariantly functorial under morphism composition. -/
 @[simp] theorem comap_comp (M : MarkedIdeal X) (f : X'' ⟶ X') (g : X' ⟶ X) :
     M.comap (f ≫ g) = (M.comap g).comap f := by ext <;> simp
+
 /-- Same-multiplicity addition `(I₁, μ) ⊕ (I₂, μ) := (I₁ ⊔ I₂, μ)` of marked ideals. -/
 def hadd (M₁ M₂ : MarkedIdeal X) : MarkedIdeal X := ⟨M₁.ideal ⊔ M₂.ideal, M₁.mult⟩
+
 /-- Definitional unfolding of `M₁.hadd M₂` as `⟨M₁.ideal ⊔ M₂.ideal, M₁.mult⟩`. -/
 theorem hadd_def (M₁ M₂ : MarkedIdeal X) : M₁.hadd M₂ = ⟨M₁.ideal ⊔ M₂.ideal, M₁.mult⟩ := rfl
+
 /-- The underlying ideal sheaf of `M₁.hadd M₂` is `M₁.ideal ⊔ M₂.ideal`. -/
 @[simp, grind =] theorem hadd_ideal (M₁ M₂ : MarkedIdeal X) :
     (M₁.hadd M₂).ideal = M₁.ideal ⊔ M₂.ideal := rfl
+
 /-- The marking multiplicity of `M₁.hadd M₂` is `M₁.mult`. -/
 @[simp, grind =] theorem hadd_mult (M₁ M₂ : MarkedIdeal X) : (M₁.hadd M₂).mult = M₁.mult := rfl
+
 /-- The identity marked ideal `(⊤, 0)` on `X`. -/
 instance instOne : One (MarkedIdeal X) where one := ⟨⊤, 0⟩
+
 /-- The underlying ideal sheaf of the unit marked ideal `1` is `⊤`. -/
 @[simp, grind =] theorem one_ideal : (1 : MarkedIdeal X).ideal = ⊤ := rfl
+
 /-- The marking multiplicity of the unit marked ideal `1` is `0`. -/
 @[simp, grind =] theorem one_mult : (1 : MarkedIdeal X).mult = 0 := rfl
+
 /-- Graded multiplication `(I₁, μ₁) ⊙ (I₂, μ₂) := (I₁ * I₂, μ₁ + μ₂)` on `MarkedIdeal X`. -/
 instance instMul : Mul (MarkedIdeal X) where
   mul M₁ M₂ := ⟨M₁.ideal * M₂.ideal, M₁.mult + M₂.mult⟩
+
 /-- The underlying ideal sheaf of `M₁ * M₂` is `M₁.ideal * M₂.ideal`. -/
 @[simp, grind =] theorem mul_ideal (M₁ M₂ : MarkedIdeal X) :
     (M₁ * M₂).ideal = M₁.ideal * M₂.ideal := rfl
+
 /-- The marking multiplicity of `M₁ * M₂` is `M₁.mult + M₂.mult`. -/
 @[simp, grind =] theorem mul_mult (M₁ M₂ : MarkedIdeal X) :
     (M₁ * M₂).mult = M₁.mult + M₂.mult := rfl
+
 /-- Scalar exponentiation `(I, μ)^{[k]} := (I^k, k * μ)` (`k : ℕ`). -/
 instance instPowNat : Pow (MarkedIdeal X) ℕ where pow M k := ⟨M.ideal ^ k, k * M.mult⟩
+
 /-- The underlying ideal sheaf of `M ^ k` is `M.ideal ^ k`. -/
 @[simp, grind =] theorem pow_ideal (M : MarkedIdeal X) (k : ℕ) : (M ^ k).ideal = M.ideal ^ k := rfl
+
 /-- The marking multiplicity of `M ^ k` is `k * M.mult`. -/
 @[simp, grind =] theorem pow_mult (M : MarkedIdeal X) (k : ℕ) : (M ^ k).mult = k * M.mult := rfl
+
 /-- `MarkedIdeal X` forms a commutative monoid under graded multiplication `(I₁ * I₂, μ₁ + μ₂)`. -/
 instance instCommMonoid : CommMonoid (MarkedIdeal X) where
   mul_assoc a b c := by ext <;> simp [mul_assoc, add_assoc]
@@ -511,14 +589,18 @@ instance instCommMonoid : CommMonoid (MarkedIdeal X) where
   npow k a := a ^ k
   npow_zero a := by ext <;> simp [Scheme.IdealSheafData.one_eq_top]
   npow_succ k a := by ext <;> simp [pow_succ, add_mul]
+
 /-- A center `C` is *algebraically permissible* for `M = (I, μ)` if `I ≤ C ^ μ`. -/
 def IsPermissibleCenter (M : MarkedIdeal X) (C : X.IdealSheafData) : Prop := M.ideal ≤ C ^ M.mult
+
 /-- Definitional unfolding of `M.IsPermissibleCenter C` as `M.ideal ≤ C ^ M.mult`. -/
 theorem isPermissibleCenter_def (M : MarkedIdeal X) (C : X.IdealSheafData) :
     M.IsPermissibleCenter C = (M.ideal ≤ C ^ M.mult) := rfl
+
 /-- `C` is algebraically permissible for `M` iff `M.ideal ≤ C ^ M.mult`. -/
 @[simp, grind =] theorem isPermissibleCenter_iff {M : MarkedIdeal X} {C : X.IdealSheafData} :
     M.IsPermissibleCenter C ↔ M.ideal ≤ C ^ M.mult := Iff.rfl
+
 /-- Every algebraically permissible center `C` for `M` satisfies
 `(C.support : Set X) ⊆ M.singularLocus`. -/
 theorem support_subset_singularLocus_of_isPermissibleCenter {M : MarkedIdeal X}
@@ -529,19 +611,24 @@ theorem support_subset_singularLocus_of_isPermissibleCenter {M : MarkedIdeal X}
     ((C.natCast_le_orderAt_iff x 1).mp ((C.one_le_orderAt_iff x).mpr hx)).trans_eq (pow_one _)
   exact (Scheme.IdealSheafData.stalkIdeal_mono hC x).trans <|
     (C.stalkIdeal_pow M.mult x).trans_le (pow_le_pow_left₀ bot_le hxC M.mult)
+
 /-- The *marked transform* `π_C^{\mathrm{mark}}(I, μ) := (π_C^{[-μ]}(I), μ)` on `C.blowup`. -/
 noncomputable def markedTransform (M : MarkedIdeal X) (C : X.IdealSheafData) :
     MarkedIdeal C.blowup := ⟨C.controlledTransform M.ideal M.mult, M.mult⟩
+
 /-- Definitional unfolding of `M.markedTransform C`. -/
 theorem markedTransform_def (M : MarkedIdeal X) (C : X.IdealSheafData) :
     M.markedTransform C = ⟨C.controlledTransform M.ideal M.mult, M.mult⟩ := rfl
+
 /-- The underlying ideal sheaf of `M.markedTransform C` is `C.controlledTransform M.ideal M.mult`.
 -/
 @[simp, grind =] theorem markedTransform_ideal (M : MarkedIdeal X) (C : X.IdealSheafData) :
     (M.markedTransform C).ideal = C.controlledTransform M.ideal M.mult := rfl
+
 /-- The marked transform preserves the marking multiplicity `M.mult`. -/
 @[simp, grind =] theorem markedTransform_mult (M : MarkedIdeal X) (C : X.IdealSheafData) :
     (M.markedTransform C).mult = M.mult := rfl
+
 /-- Permissible total-transform factorization via `markedTransform`. -/
 theorem totalTransform_eq_mul_markedTransform_of_isPermissibleCenter {M : MarkedIdeal X}
     {C : X.IdealSheafData} (hC : M.IsPermissibleCenter C) :
@@ -554,43 +641,52 @@ variable {X U : Scheme.{u}}
 /-- At multiplicity `0`, `Sing(I, 0) = Set.univ`. -/
 @[simp, grind =] theorem singularLocus_zero (I : X.IdealSheafData) :
     (⟨I, 0⟩ : MarkedIdeal X).singularLocus = Set.univ := by ext x; simp
+
 /-- At multiplicity `1`, `Sing(I, 1) = (I.support : Set X)`. -/
 @[simp, grind =] theorem singularLocus_one (I : X.IdealSheafData) :
     (⟨I, 1⟩ : MarkedIdeal X).singularLocus = (I.support : Set X) := by ext x; simp
+
 /-- For `1 ≤ μ`, `Sing(⊤, μ) = ∅`. -/
 @[simp] theorem singularLocus_top_of_one_le {μ : ℕ} (hμ : 1 ≤ μ) :
     (⟨⊤, μ⟩ : MarkedIdeal X).singularLocus = ∅ := by
   ext x
   simp only [mem_singularLocus_iff, Scheme.IdealSheafData.orderAt_top, nonpos_iff_eq_zero,
     Nat.cast_eq_zero, Set.mem_empty_iff_false, iff_false]; omega
+
 /-- For `1 ≤ μ`, `(⊤, μ)` is resolved on every scheme `X`. -/
 theorem isResolved_top_of_one_le {μ : ℕ} (hμ : 1 ≤ μ) : (⟨⊤, μ⟩ : MarkedIdeal X).IsResolved :=
   isResolved_iff.mpr (singularLocus_top_of_one_le hμ)
+
 /-- `Sing(I, μ)` is antitone in `μ`. -/
 theorem singularLocus_anti_mult (I : X.IdealSheafData) {μ₁ μ₂ : ℕ} (hμ : μ₁ ≤ μ₂) :
     (⟨I, μ₂⟩ : MarkedIdeal X).singularLocus ⊆ (⟨I, μ₁⟩ : MarkedIdeal X).singularLocus := by
   intro x hx; rw [mem_singularLocus_iff] at hx ⊢; exact (Nat.cast_le.mpr hμ).trans hx
+
 /-- Inclusion of ideal sheaves reverses singular loci. -/
 theorem singularLocus_anti_ideal {I₁ I₂ : X.IdealSheafData} (h : I₁ ≤ I₂) (μ : ℕ) :
     (⟨I₂, μ⟩ : MarkedIdeal X).singularLocus ⊆ (⟨I₁, μ⟩ : MarkedIdeal X).singularLocus := by
   intro x hx; rw [mem_singularLocus_iff] at hx ⊢
   exact hx.trans (Scheme.IdealSheafData.orderAt_anti h x)
+
 /-- **Singular locus of same-multiplicity sum**: when `M₁.mult = M₂.mult`,
 `(M₁.hadd M₂).singularLocus = M₁.singularLocus ∩ M₂.singularLocus`. -/
 theorem singularLocus_hadd {M₁ M₂ : MarkedIdeal X} (hμ : M₁.mult = M₂.mult) :
     (M₁.hadd M₂).singularLocus = M₁.singularLocus ∩ M₂.singularLocus := by
   ext x; simp [hadd_def, ← hμ]
+
 /-- Specialization of `singularLocus_hadd` to explicit pairs `⟨I₁, μ⟩` and `⟨I₂, μ⟩`. -/
 @[simp] theorem singularLocus_sup (I₁ I₂ : X.IdealSheafData) (μ : ℕ) :
     (⟨I₁ ⊔ I₂, μ⟩ : MarkedIdeal X).singularLocus =
       (⟨I₁, μ⟩ : MarkedIdeal X).singularLocus ∩ (⟨I₂, μ⟩ : MarkedIdeal X).singularLocus :=
   singularLocus_hadd (M₁ := ⟨I₁, μ⟩) (M₂ := ⟨I₂, μ⟩) rfl
+
 /-- **Singular locus of graded product**:
 `M₁.singularLocus ∩ M₂.singularLocus ⊆ (M₁ * M₂).singularLocus`. -/
 theorem inter_singularLocus_subset_mul (M₁ M₂ : MarkedIdeal X) :
     M₁.singularLocus ∩ M₂.singularLocus ⊆ (M₁ * M₂).singularLocus := fun x ⟨hx₁, hx₂⟩ ↦ by
   rw [mem_singularLocus_iff, mul_mult, mul_ideal, Nat.cast_add]
   exact (add_le_add hx₁ hx₂).trans (M₁.ideal.add_orderAt_le_mul M₂.ideal x)
+
 /-- **Singular locus of scalar power**: `M.singularLocus ⊆ (M ^ k).singularLocus` (`k : ℕ`). -/
 theorem singularLocus_subset_pow (M : MarkedIdeal X) (k : ℕ) :
     M.singularLocus ⊆ (M ^ k).singularLocus := by
@@ -598,11 +694,13 @@ theorem singularLocus_subset_pow (M : MarkedIdeal X) (k : ℕ) :
   | zero => rw [pow_zero]; intro _ _; simp
   | succ k ih =>
     rw [pow_succ]; exact fun _ hx ↦ inter_singularLocus_subset_mul (M ^ k) M ⟨ih hx, hx⟩
+
 /-- Along an open immersion `j : U ⟶ X`, `(M.comap j).singularLocus = j ⁻¹' M.singularLocus`. -/
 theorem singularLocus_comap_of_isOpenImmersion (M : MarkedIdeal X) (j : U ⟶ X)
     [IsOpenImmersion j] : (M.comap j).singularLocus = j ⁻¹' M.singularLocus := by
   ext u; rw [mem_singularLocus_iff, Set.mem_preimage, mem_singularLocus_iff, comap_mult,
     comap_ideal, M.ideal.orderAt_comap_of_isOpenImmersion j u]
+
 /-- **Open-immersion functoriality of marked blowup transforms**: pulling back `M.markedTransform C`
 along `C.blowupMap j` equals `(M.comap j).markedTransform (C.comap j)`. -/
 theorem comap_markedTransform_blowupMap (M : MarkedIdeal X) (C : X.IdealSheafData)
@@ -617,6 +715,7 @@ theorem comap_markedTransform_blowupMap (M : MarkedIdeal X) (C : X.IdealSheafDat
     C.blowupMap_blowupToBase j, Scheme.IdealSheafData.comap_comp, Scheme.IdealSheafData.comap_pow,
     Scheme.IdealSheafData.exceptionalIdealSheaf_def, C.comap_comap_blowupMap j,
     Scheme.IdealSheafData.exceptionalIdealSheaf_def]
+
 /-- **Open-immersion preimage law for singular loci of marked transforms**. -/
 theorem preimage_blowupMap_singularLocus_markedTransform (M : MarkedIdeal X) (C : X.IdealSheafData)
     (j : U ⟶ X) [IsOpenImmersion j] :
@@ -640,6 +739,7 @@ class IsPrincipalization (I : X.IdealSheafData) (f : Y ⟶ X) : Prop
   /-- `f` restricts to an isomorphism over every open subscheme inside `Reg(X) \ V(I)`. -/
   isIso_morphismRestrict_of_subset_regularLocus_diff_support :
     ∀ U : X.Opens, (U : Set X) ⊆ X.regularLocus ∩ (I.support : Set X)ᶜ → IsIso (f ∣_ U)
+
 /-- Characterization of `IsPrincipalization I f` by desingularization, Cartier total transform,
 and isomorphism over `Reg(X) \ V(I)`. -/
 @[grind =] theorem isPrincipalization_iff (I : X.IdealSheafData) (f : Y ⟶ X) :
@@ -650,6 +750,7 @@ and isomorphism over `Reg(X) \ V(I)`. -/
     fun ⟨hd, hc, hiso⟩ ↦
       { toIsDesingularization := hd, isEffectiveCartier_comap := hc,
         isIso_morphismRestrict_of_subset_regularLocus_diff_support := hiso }⟩
+
 /-- Principalizing `⊤` on `X` is equivalent to `IsStrongResolution f`. -/
 @[grind =] theorem isPrincipalization_top_iff (f : Y ⟶ X) :
     IsPrincipalization ⊤ f ↔ IsStrongResolution f := by
@@ -657,6 +758,7 @@ and isomorphism over `Reg(X) \ V(I)`. -/
     Scheme.IdealSheafData.support_top, Closeds.coe_bot, Set.compl_empty, Set.inter_univ]
   exact ⟨fun ⟨hd, _, h⟩ ↦ ⟨hd, h⟩,
     fun ⟨hd, h⟩ ↦ ⟨hd, Scheme.IdealSheafData.isEffectiveCartier_top Y, h⟩⟩
+
 /-- When `I = ⊤`, any principalization `f : Y ⟶ X` of `I` is a strong resolution of `X`. -/
 theorem IsPrincipalization.isStrongResolution_of_eq_top {I : X.IdealSheafData} (f : Y ⟶ X)
     [hf : IsPrincipalization I f] (hI : I = ⊤) : IsStrongResolution f :=
@@ -677,13 +779,16 @@ theorem Scheme.IdealSheafData.isPrincipalization_blowupToBase [IsRegular X]
     isIso_morphismRestrict_of_subset_regularLocus_diff_support := fun W hW ↦
       I.isIso_blowupToBase_restrict_of_disjoint_support
         (Set.disjoint_left.mpr fun _ (hxW : _ ∈ W) hxI ↦ (hW hxW).2 hxI) }
+
 /-- Under the blowup along `I` itself, `⟨I, 1⟩` transforms to `⟨⊤, 1⟩`. -/
 @[simp, grind =] theorem MarkedIdeal.markedTransform_one_self (I : X.IdealSheafData) :
     MarkedIdeal.markedTransform ⟨I, 1⟩ I = ⟨⊤, 1⟩ := by ext <;> simp
+
 /-- Under the blowup along `I` itself, the marked transform of `⟨I, 1⟩` is resolved. -/
 theorem MarkedIdeal.isResolved_markedTransform_one_self (I : X.IdealSheafData) :
     (MarkedIdeal.markedTransform ⟨I, 1⟩ I).IsResolved := by
   rw [MarkedIdeal.markedTransform_one_self]; exact MarkedIdeal.isResolved_top_of_one_le le_rfl
+
 /-- **Composition of a strong resolution with a principalization**: if `f : Y ⟶ X` is a strong
 resolution and `g : Z ⟶ Y` is a principalization of `I.comap f`, then `g ≫ f` is a
 principalization of `I`. -/
@@ -709,6 +814,7 @@ private lemma dense_support_compl_mul {I J : X.IdealSheafData}
       (I.support.compl : Set X) ∩ (J.support.compl : Set X) := by
     ext x; simp [Closeds.compl, Scheme.IdealSheafData.support_mul]
   exact heq ▸ Dense.inter_of_isOpen_left hI hJ I.support.compl.isOpen
+
 private lemma isModification_of_comp_blowupToBase [IsLocallyNoetherian X]
     {A : X.IdealSheafData} {B : Scheme.{u}} {m : B ⟶ A.blowup} [IsProper m]
     (hA : Dense (A.support.compl : Set X)) {U : X.Opens} (hU : Dense (U : Set X))
@@ -726,6 +832,7 @@ private lemma isModification_of_comp_blowupToBase [IsLocallyNoetherian X]
   have : IsIso (m ∣_ V) := IsIso.of_isIso_comp_right (m ∣_ V) (A.blowupToBase ∣_ U)
   have : IsBirational m := ⟨⟨V, hdV, hdfV, inferInstance⟩⟩
   exact IsBirational.isModification m
+
 /-- On a locally Noetherian scheme `X`, if `I` and `J` have nowhere-dense supports, then
 `I.blowupMulFst J : (I * J).blowup ⟶ I.blowup` is a proper birational modification. -/
 theorem Scheme.IdealSheafData.isModification_blowupMulFst [IsLocallyNoetherian X]
@@ -741,6 +848,7 @@ theorem Scheme.IdealSheafData.isModification_blowupMulFst [IsLocallyNoetherian X
     rw [I.blowupMulFst_blowupToBase J]; infer_instance
   exact isModification_of_comp_blowupToBase hI hIJ (U := U) (Set.disjoint_left.mpr fun _ hxU hxI ↦
     hxU (by rw [Scheme.IdealSheafData.support_mul]; exact Or.inl hxI))
+
 /-- On a locally Noetherian scheme `X`, if `I` and `J` have nowhere-dense supports, then
 `I.blowupMulSnd J : (I * J).blowup ⟶ J.blowup` is a proper birational modification. -/
 theorem Scheme.IdealSheafData.isModification_blowupMulSnd [IsLocallyNoetherian X]
@@ -756,6 +864,7 @@ theorem Scheme.IdealSheafData.isModification_blowupMulSnd [IsLocallyNoetherian X
     rw [I.blowupMulSnd_blowupToBase J]; infer_instance
   exact isModification_of_comp_blowupToBase hJ hIJ (U := U) (Set.disjoint_left.mpr fun _ hxU hxJ ↦
     hxU (by rw [Scheme.IdealSheafData.support_mul]; exact Or.inr hxJ))
+
 /-- On a regular scheme `X`, if `I` and `J` have nowhere-dense supports and `(I * J).blowup` is
 regular, then `(I * J).blowupToBase` is a principalization of `I * J`. -/
 theorem Scheme.IdealSheafData.isPrincipalization_mul_blowupToBase [IsRegular X]
@@ -763,6 +872,7 @@ theorem Scheme.IdealSheafData.isPrincipalization_mul_blowupToBase [IsRegular X]
     (hJ : Dense (J.support.compl : Set X)) [IsRegular (I * J).blowup] :
     IsPrincipalization (I * J) (I * J).blowupToBase :=
   (I * J).isPrincipalization_blowupToBase (dense_support_compl_mul hI hJ)
+
 /-- **Product-center common principalization and modification refinement**: on a regular scheme `X`,
 if `I` and `J` have nowhere-dense supports and `(I * J).blowup` is regular, `(I * J).blowupToBase`
 principalizes `I * J`, makes both `I` and `J` effective Cartier, and factors through `I.blowup` and
@@ -789,11 +899,13 @@ private lemma specIntPrincipalIdealSheaf_eq_ofIdealTop_map (n : ℤ) :
       (n : Γ(Spec (.of ℤ), ⊤)) := map_intCast (Scheme.ΓSpecIso (.of ℤ)).inv.hom n
   rw [Scheme.IdealSheafData.specIntPrincipalIdealSheaf_def, Ideal.map_span,
     Set.image_singleton, hn]
+
 private lemma comap_strict_lt_of_isIso {A B : Scheme.{u}} (f : A ⟶ B) [IsIso f]
     {I J : B.IdealSheafData} (h : I < J) : I.comap f < J.comap f := by
   refine lt_of_le_of_ne (Scheme.IdealSheafData.comap_mono f h.le) fun heq ↦ h.ne ?_
   simpa only [← Scheme.IdealSheafData.comap_comp, IsIso.inv_hom_id,
     Scheme.IdealSheafData.comap_id] using congrArg (Scheme.IdealSheafData.comap · (inv f)) heq
+
 /-- `Spec (.of ℤ)` is a nontrivial scheme, witnessed by `(0)` and `(2)`. -/
 scoped instance instNontrivialSpecInt : Nontrivial (Spec (.of ℤ)) := by
   have hp2 : Prime (2 : ℤ) := Nat.prime_iff_prime_int.mp Nat.prime_two
@@ -802,6 +914,7 @@ scoped instance instNontrivialSpecInt : Nontrivial (Spec (.of ℤ)) := by
     fun h ↦ hp2.ne_zero ?_⟩⟩
   have hId : (⊥ : Ideal ℤ) = Ideal.span {(2 : ℤ)} := congrArg PrimeSpectrum.asIdeal h
   exact Ideal.mem_bot.mp (hId.symm ▸ Ideal.mem_span_singleton_self _)
+
 /-- **Strict transform hierarchy on `Spec (.of ℤ)`**: for `C = (2)` and `I = (12)` on
 `Spec (.of ℤ)`, `C.blowup` is nontrivial and
 `C.totalTransform I < C.controlledTransform I 1 < C.strictTransform I < ⊤`. -/
@@ -853,6 +966,7 @@ theorem Scheme.IdealSheafData.strict_chain_transforms_specInt_twelve_two :
 def specIntPrimeTwo : Spec (.of ℤ) :=
   (⟨Ideal.span {(2 : ℤ)}, (Ideal.span_singleton_prime (by decide : (2 : ℤ) ≠ 0)).mpr
     (Nat.prime_iff_prime_int.mp Nat.prime_two)⟩ : PrimeSpectrum ℤ)
+
 private lemma orderAt_span_four_specIntPrimeTwo :
     (Ideal.span {(4 : ℤ)}).orderAt (specIntPrimeTwo : PrimeSpectrum ℤ) = 2 := by
   let p : PrimeSpectrum ℤ := specIntPrimeTwo
@@ -876,12 +990,14 @@ private lemma orderAt_span_four_specIntPrimeTwo :
     change Ideal.span {(4 : ℤ)} ≤ Ideal.span {(2 : ℤ)} ^ 2
     rw [Ideal.span_singleton_pow, Ideal.span_singleton_le_iff_mem, Ideal.mem_span_singleton]
     exact ⟨1, by norm_num⟩
+
 private lemma orderAt_specIntPrincipalIdealSheaf_four :
     (Scheme.IdealSheafData.specIntPrincipalIdealSheaf 4).orderAt specIntPrimeTwo = 2 := by
   let p : PrimeSpectrum ℤ := specIntPrimeTwo
   rw [specIntPrincipalIdealSheaf_eq_ofIdealTop_map 4]
   exact (Scheme.IdealSheafData.orderAt_ofIdealTop_map_ΓSpecIso_inv (R := .of ℤ)
     (Ideal.span {(4 : ℤ)}) p).trans orderAt_span_four_specIntPrimeTwo
+
 /-- On `Spec (.of ℤ)`, `(2)` lies in `Sing((4), 2)`. -/
 theorem MarkedIdeal.mem_singularLocus_specInt_four_two :
     specIntPrimeTwo ∈ (⟨Scheme.IdealSheafData.specIntPrincipalIdealSheaf 4, 2⟩ :
@@ -889,6 +1005,7 @@ theorem MarkedIdeal.mem_singularLocus_specInt_four_two :
   rw [MarkedIdeal.mem_singularLocus_iff]
   change (2 : ℕ∞) ≤ (Scheme.IdealSheafData.specIntPrincipalIdealSheaf 4).orderAt specIntPrimeTwo
   rw [orderAt_specIntPrincipalIdealSheaf_four]
+
 /-- On `Spec (.of ℤ)`, `(2)` does not lie in `Sing((4), 3)`. -/
 theorem MarkedIdeal.notMem_singularLocus_specInt_four_three :
     specIntPrimeTwo ∉ (⟨Scheme.IdealSheafData.specIntPrincipalIdealSheaf 4, 3⟩ :
@@ -897,6 +1014,7 @@ theorem MarkedIdeal.notMem_singularLocus_specInt_four_three :
   change ¬ ((3 : ℕ) : ℕ∞) ≤
     (Scheme.IdealSheafData.specIntPrincipalIdealSheaf 4).orderAt specIntPrimeTwo
   rw [orderAt_specIntPrincipalIdealSheaf_four]; decide
+
 /-- On `Spec (.of ℤ)`, the marked ideal `((2), 1)` is not resolved. -/
 theorem MarkedIdeal.not_isResolved_specInt_two_one :
     ¬ (⟨Scheme.IdealSheafData.specIntPrincipalIdealSheaf 2, 1⟩ :
@@ -910,15 +1028,18 @@ theorem MarkedIdeal.not_isResolved_specInt_two_one :
     Scheme.IdealSheafData.orderAt_ofIdealTop_map_ΓSpecIso_inv (R := .of ℤ)
       (Ideal.span {(2 : ℤ)}) p]
   exact (Ideal.one_le_orderAt_iff (Ideal.span {(2 : ℤ)}) p).mpr le_rfl
+
 /-- On any scheme `X`, the unit marked ideal `(⊤, 1)` is resolved. -/
 theorem MarkedIdeal.isResolved_top_one (X : Scheme.{u}) : (⟨⊤, 1⟩ : MarkedIdeal X).IsResolved :=
   MarkedIdeal.isResolved_top_of_one_le le_rfl
+
 /-- Negative non-vacuity witness: there exists a `Nontrivial` regular scheme `X` and a marked ideal
 `M : MarkedIdeal X` that is not resolved. -/
 theorem MarkedIdeal.exists_nontrivial_markedIdeal_not_isResolved :
     ∃ (X : Scheme.{0}) (M : MarkedIdeal X), Nontrivial X ∧ IsRegular X ∧ ¬ M.IsResolved :=
   ⟨Spec (.of ℤ), ⟨Scheme.IdealSheafData.specIntPrincipalIdealSheaf 2, 1⟩,
     inferInstance, inferInstance, MarkedIdeal.not_isResolved_specInt_two_one⟩
+
 /-- Positive non-vacuity witness: there exists a `Nontrivial` regular scheme `X` and a marked ideal
 `M : MarkedIdeal X` with `1 ≤ M.mult` that is resolved. -/
 theorem MarkedIdeal.exists_nontrivial_markedIdeal_isResolved :

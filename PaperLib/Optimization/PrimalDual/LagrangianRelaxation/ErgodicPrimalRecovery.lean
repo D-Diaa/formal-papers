@@ -91,26 +91,33 @@ namespace PaperLib.Optimization
 /-! ### 1. `s^ν` power weights and recursive ergodic averaging -/
 /-- 1-based `s^ν` cumulative weight sum `∑_{s = 1}^t s^ν`. -/
 noncomputable def powerWeightSum (ν : ℝ) (t : ℕ) : ℝ := ∑ s ∈ Finset.Icc 1 t, (s : ℝ) ^ ν
+
 /-- Defining formula for `PaperLib.Optimization.powerWeightSum`. -/
 theorem powerWeightSum_def (ν : ℝ) (t : ℕ) :
     powerWeightSum ν t = ∑ s ∈ Finset.Icc 1 t, (s : ℝ) ^ ν := by rfl
+
 /-- Base value `powerWeightSum ν 0 = 0`. -/
 @[simp, grind =] theorem powerWeightSum_zero (ν : ℝ) :
     powerWeightSum ν 0 = 0 := by simp [powerWeightSum_def]
+
 /-- Base value `powerWeightSum ν 1 = 1`. -/
 @[simp, grind =] theorem powerWeightSum_one (ν : ℝ) :
     powerWeightSum ν 1 = 1 := by simp [powerWeightSum_def]
+
 /-- One-step recurrence `powerWeightSum ν (t + 1) = powerWeightSum ν t + ((t : ℝ) + 1) ^ ν`. -/
 theorem powerWeightSum_succ (ν : ℝ) (t : ℕ) :
     powerWeightSum ν (t + 1) = powerWeightSum ν t + ((t : ℝ) + 1) ^ ν := by
   rw [powerWeightSum_def, powerWeightSum_def, Finset.sum_Icc_succ_top (by omega)]; push_cast; rfl
+
 /-- Nonnegativity of `powerWeightSum ν t`. -/
 theorem powerWeightSum_nonneg (ν : ℝ) (t : ℕ) : 0 ≤ powerWeightSum ν t :=
   powerWeightSum_def ν t ▸ Finset.sum_nonneg fun s _ ↦ Real.rpow_nonneg (Nat.cast_nonneg s) ν
+
 /-- Strict positivity of `powerWeightSum ν t` for `t ≥ 1`. -/
 theorem powerWeightSum_pos {ν : ℝ} {t : ℕ} (ht : 1 ≤ t) : 0 < powerWeightSum ν t :=
   lt_of_lt_of_le (by simp) <| (powerWeightSum_def ν t).symm ▸ Finset.single_le_sum
     (fun s _ ↦ Real.rpow_nonneg (Nat.cast_nonneg s) ν) (Finset.mem_Icc.mpr ⟨le_rfl, ht⟩)
+
 /-- Lower bound `powerWeightSum ν t ≥ (1 / (2 * (ν + 1))) * (t : ℝ) ^ (ν + 1)` (`ν ≥ 0`). -/
 theorem powerWeightSum_ge_of_nonneg {ν : ℝ} {t : ℕ} (hν : 0 ≤ ν) (ht : 1 ≤ t) :
     (1 / (2 * (ν + 1))) * (t : ℝ) ^ (ν + 1) ≤ powerWeightSum ν t := by
@@ -120,6 +127,7 @@ theorem powerWeightSum_ge_of_nonneg {ν : ℝ} {t : ℕ} (hν : 0 ≤ ν) (ht : 
   · exact (powerWeightSum_def ν t).symm ▸ (sum_Icc_two_rpow_ge hν ht2).trans
       (Finset.sum_le_sum_of_subset_of_nonneg (fun s hs ↦ by rw [Finset.mem_Icc] at hs ⊢; omega)
         fun s _ _ ↦ Real.rpow_nonneg (Nat.cast_nonneg s) ν)
+
 /-- Upper bound `powerWeightSum ν t ≤ (1 / (ν + 1)) * ((t : ℝ) + 1) ^ (ν + 1)` (`ν ≥ 0`). -/
 theorem powerWeightSum_le_of_nonneg {ν : ℝ} (hν : 0 ≤ ν) (t : ℕ) :
     powerWeightSum ν t ≤ (1 / (ν + 1)) * ((t : ℝ) + 1) ^ (ν + 1) :=
@@ -129,24 +137,30 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- `s^ν`-weighted ergodic average of `x` over `1 ≤ s ≤ t` (defaulting to `x 0` at `0`). -/
 noncomputable def powerErgodicAvg (ν : ℝ) (x : ℕ → E) (t : ℕ) : E :=
   if t = 0 then x 0 else (powerWeightSum ν t)⁻¹ • ∑ s ∈ Finset.Icc 1 t, (s : ℝ) ^ ν • x s
+
 /-- Defining formula for `PaperLib.Optimization.powerErgodicAvg`. -/
 theorem powerErgodicAvg_def (ν : ℝ) (x : ℕ → E) (t : ℕ) : powerErgodicAvg ν x t = if t = 0
     then x 0 else (powerWeightSum ν t)⁻¹ • ∑ s ∈ Finset.Icc 1 t, (s : ℝ) ^ ν • x s := by rfl
+
 /-- Base value `powerErgodicAvg ν x 0 = x 0`. -/
 @[simp, grind =] theorem powerErgodicAvg_zero (ν : ℝ) (x : ℕ → E) :
     powerErgodicAvg ν x 0 = x 0 := by simp [powerErgodicAvg_def]
+
 /-- Base value `powerErgodicAvg ν x 1 = x 1`. -/
 @[simp, grind =] theorem powerErgodicAvg_one (ν : ℝ) (x : ℕ → E) :
     powerErgodicAvg ν x 1 = x 1 := by simp [powerErgodicAvg_def]
+
 /-- Weighted-sum formula for `powerErgodicAvg ν x t` when `1 ≤ t`. -/
 theorem powerErgodicAvg_of_pos (ν : ℝ) (x : ℕ → E) {t : ℕ} (ht : 1 ≤ t) :
     powerErgodicAvg ν x t = (powerWeightSum ν t)⁻¹ • ∑ s ∈ Finset.Icc 1 t, (s : ℝ) ^ ν • x s :=
   (powerErgodicAvg_def ν x t).trans (ite_eq_right_iff.mpr fun h ↦ by omega)
+
 /-- Convex-combination form `powerErgodicAvg ν x t = ∑ s ∈ Icc 1 t, ((s : ℝ)^ν / S_t) • x s`. -/
 theorem powerErgodicAvg_eq_sum_div (ν : ℝ) (x : ℕ → E) {t : ℕ} (ht : 1 ≤ t) :
     powerErgodicAvg ν x t = ∑ s ∈ Finset.Icc 1 t, ((s : ℝ) ^ ν / powerWeightSum ν t) • x s :=
   (powerErgodicAvg_of_pos ν x ht).trans (Finset.smul_sum.trans <|
     Finset.sum_congr rfl fun _ _ ↦ by rw [smul_smul, inv_mul_eq_div])
+
 /-- Recursive update formula for `powerErgodicAvg ν x (t + 1)` when `1 ≤ t`. -/
 theorem powerErgodicAvg_succ (ν : ℝ) (x : ℕ → E) {t : ℕ} (ht : 1 ≤ t) :
     powerErgodicAvg ν x (t + 1) = (1 - ((t : ℝ) + 1) ^ ν / powerWeightSum ν (t + 1)) •
@@ -160,6 +174,7 @@ theorem powerErgodicAvg_succ (ν : ℝ) (x : ℕ → E) {t : ℕ} (ht : 1 ≤ t)
       powerWeightSum ν t / powerWeightSum ν (t + 1) by
         rw [powerWeightSum_succ]; field_simp [hS2.ne']; linarith [powerWeightSum_succ ν t],
     Nat.cast_add, Nat.cast_one, inv_mul_eq_div, inv_mul_eq_div]
+
 /-- Convex-set invariance: `powerErgodicAvg ν x t ∈ X` when `X` is convex and `x s ∈ X`. -/
 theorem powerErgodicAvg_mem {X : Set E} (hX : Convex ℝ X) {ν : ℝ} {x : ℕ → E} {t : ℕ} (ht : 1 ≤ t)
     (hx : ∀ s ∈ Finset.Icc 1 t, x s ∈ X) : powerErgodicAvg ν x t ∈ X :=
@@ -173,25 +188,32 @@ section DualDist
 variable {κ : Type*} [Fintype κ]
 /-- Squared Euclidean distance `∑ j, (u j - v j) ^ 2` between dual vectors `u, v : κ → ℝ`. -/
 def dualDistSq (u v : κ → ℝ) : ℝ := ∑ j : κ, (u j - v j) ^ 2
+
 /-- Defining formula for `PaperLib.Optimization.dualDistSq`. -/
 theorem dualDistSq_def (u v : κ → ℝ) : dualDistSq u v = ∑ j : κ, (u j - v j) ^ 2 := by rfl
+
 /-- Zero self-distance for `PaperLib.Optimization.dualDistSq`. -/
 @[simp, grind =] theorem dualDistSq_self (u : κ → ℝ) :
     dualDistSq u u = 0 := by simp [dualDistSq_def]
+
 /-- Symmetry of `PaperLib.Optimization.dualDistSq`. -/
 theorem dualDistSq_comm (u v : κ → ℝ) : dualDistSq u v = dualDistSq v u :=
   dualDistSq_def u v ▸ dualDistSq_def v u ▸ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Nonnegativity of `PaperLib.Optimization.dualDistSq`. -/
 theorem dualDistSq_nonneg (u v : κ → ℝ) : 0 ≤ dualDistSq u v :=
   dualDistSq_def u v ▸ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- Characterization `dualDistSq u v = 0 ↔ u = v`. -/
 @[simp, grind =] theorem dualDistSq_eq_zero_iff {u v : κ → ℝ} : dualDistSq u v = 0 ↔ u = v := by
   rw [dualDistSq_def, Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _]
   exact ⟨fun h ↦ funext fun j ↦ sub_eq_zero.mp (sq_eq_zero_iff.mp (h j (Finset.mem_univ j))),
     fun h ↦ by subst h; simp⟩
+
 /-- Coordinatewise square bound `(u j - v j) ^ 2 ≤ dualDistSq u v`. -/
 theorem sq_sub_le_dualDistSq (u v : κ → ℝ) (j : κ) : (u j - v j) ^ 2 ≤ dualDistSq u v :=
   dualDistSq_def u v ▸ Finset.single_le_sum (fun i _ ↦ sq_nonneg (u i - v i)) (Finset.mem_univ j)
+
 /-- Canonical `EuclideanSpace ℝ κ` compatibility for `dualDistSq`. -/
 theorem dualDistSq_eq_norm_sq (u v : κ → ℝ) :
     dualDistSq u v = ‖WithLp.toLp 2 u - WithLp.toLp 2 v‖ ^ 2 := by
@@ -200,9 +222,11 @@ end DualDist
 /-- Lagrangian dual objective `θ(μ) = sup_{x ∈ X} (f x - ∑ j, μ j * g j x)`. -/
 noncomputable def lagrangianMax {E κ : Type*} [Fintype κ] (f : E → ℝ) (g : κ → E → ℝ)
     (X : Set E) (μ : κ → ℝ) : ℝ := sSup ((fun x ↦ f x - ∑ j, μ j * g j x) '' X)
+
 /-- Defining formula for `PaperLib.Optimization.lagrangianMax`. -/
 theorem lagrangianMax_def {E κ : Type*} [Fintype κ] (f : E → ℝ) (g : κ → E → ℝ) (X : Set E)
     (μ : κ → ℝ) : lagrangianMax f g X μ = sSup ((fun x ↦ f x - ∑ j, μ j * g j x) '' X) := by rfl
+
 /-- Pointwise Lagrangian lower bound `f x - ∑ j, μ j * g j x ≤ lagrangianMax f g X μ`. -/
 theorem le_lagrangianMax {E κ : Type*} [TopologicalSpace E] [Fintype κ] {f : E → ℝ}
     {g : κ → E → ℝ} {X : Set E} (hX_cp : IsCompact X) (hf : ContinuousOn f X)
@@ -210,6 +234,7 @@ theorem le_lagrangianMax {E κ : Type*} [TopologicalSpace E] [Fintype κ] {f : E
     f x - ∑ j, μ j * g j x ≤ lagrangianMax f g X μ :=
   (lagrangianMax_def f g X μ).symm ▸ le_csSup (hX_cp.bddAbove_image (hf.sub
     (continuousOn_finsetSum Finset.univ fun j _ ↦ continuousOn_const.mul (hg j)))) ⟨x, hx, rfl⟩
+
 /-- Exact evaluation `lagrangianMax f g X μ = f x - ∑ j, μ j * g j x` at any maximizer `x ∈ X`. -/
 theorem lagrangianMax_eq_of_isMaxOn {E κ : Type*} [Fintype κ] {f : E → ℝ} {g : κ → E → ℝ}
     {X : Set E} {μ : κ → ℝ} {x : E} (hx : x ∈ X)
@@ -218,11 +243,13 @@ theorem lagrangianMax_eq_of_isMaxOn {E κ : Type*} [Fintype κ] {f : E → ℝ} 
   (lagrangianMax_def f g X μ).symm ▸ le_antisymm
     (csSup_le (Set.Nonempty.image _ ⟨x, hx⟩) fun _ ⟨_, hz, h⟩ ↦ h ▸ hmax hz)
     (le_csSup ⟨f x - ∑ j, μ j * g j x, fun _ ⟨_, hz, h⟩ ↦ h ▸ hmax hz⟩ ⟨x, hx, rfl⟩)
+
 private lemma exists_sum_sq_le_on_compact {E κ : Type*} [TopologicalSpace E] [Fintype κ]
     {g : κ → E → ℝ} {X : Set E} (hX_cp : IsCompact X) (hg : ∀ j, ContinuousOn (g j) X) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ z ∈ X, ∑ j : κ, (g j z) ^ 2 ≤ C :=
   let ⟨C, hC⟩ := hX_cp.bddAbove_image (continuousOn_finsetSum Finset.univ fun j _ ↦ (hg j).pow 2)
   ⟨max 0 C, le_max_left _ _, fun z hz ↦ (hC ⟨z, hz, rfl⟩).trans (le_max_right _ _)⟩
+
 /-- Continuity of `lagrangianMax f g X` on `κ → ℝ` for nonempty compact `X`, continuous `f, g`. -/
 theorem continuous_lagrangianMax {E κ : Type*} [TopologicalSpace E] [Fintype κ] {f : E → ℝ}
     {g : κ → E → ℝ} {X : Set E} (hX_ne : X.Nonempty) (hX_cp : IsCompact X)
@@ -248,12 +275,14 @@ theorem continuous_lagrangianMax {E κ : Type*} [TopologicalSpace E] [Fintype κ
     |u j - u₀ j|) (𝓝 u₀) (𝓝 0)).eventually (gt_mem_nhds hε)).mono fun u hu ↦ ?_
   have h2 := hle u₀ u; rw [Finset.sum_congr rfl fun j _ ↦ abs_sub_comm (u₀ j) (u j)] at h2
   rw [Real.dist_eq, abs_sub_lt_iff]; exact ⟨by linarith [hle u u₀], by linarith⟩
+
 /-- 1-based projected dual subgradient trajectory with harmonic step sizes `ε₀ / (t + 1)`. -/
 def IsDualSubgradTraj {E κ : Type*} [Fintype κ] (f : E → ℝ) (g : κ → E → ℝ) (X : Set E)
     (ε₀ : ℝ) (x : ℕ → E) (μ : ℕ → κ → ℝ) : Prop :=
   (∀ t, 1 ≤ t → x t ∈ X) ∧ (∀ t, 1 ≤ t → IsMaxOn (fun z ↦ f z - ∑ j, μ t j * g j z) X (x t)) ∧
     (∀ j, 0 ≤ μ 1 j) ∧
     (∀ t, 1 ≤ t → ∀ j, μ (t + 1) j = max 0 (μ t j + (ε₀ / ((t : ℝ) + 1)) * g j (x t)))
+
 /-- Defining formula for `PaperLib.Optimization.IsDualSubgradTraj`. -/
 theorem isDualSubgradTraj_def {E κ : Type*} [Fintype κ] (f : E → ℝ) (g : κ → E → ℝ) (X : Set E)
     (ε₀ : ℝ) (x : ℕ → E) (μ : ℕ → κ → ℝ) : IsDualSubgradTraj f g X ε₀ x μ =
@@ -268,12 +297,15 @@ variable {E κ : Type*} [Fintype κ] {f : E → ℝ} {g : κ → E → ℝ} {X :
     (∀ t, 1 ≤ t → x t ∈ X) ∧ (∀ t, 1 ≤ t → IsMaxOn (fun z ↦ f z - ∑ j, μ t j * g j z) X (x t)) ∧
       (∀ j, 0 ≤ μ 1 j) ∧ (∀ t, 1 ≤ t → ∀ j,
         μ (t + 1) j = max 0 (μ t j + (ε₀ / ((t : ℝ) + 1)) * g j (x t))) := by rfl
+
 /-- Primal feasibility in `X` along `IsDualSubgradTraj` for `t ≥ 1`. -/
 theorem IsDualSubgradTraj.mem (h : IsDualSubgradTraj f g X ε₀ x μ) {t : ℕ} (ht : 1 ≤ t) :
     x t ∈ X := (isDualSubgradTraj_iff.mp h).1 t ht
+
 /-- Relaxed maximization property along `IsDualSubgradTraj` for `t ≥ 1`. -/
 theorem IsDualSubgradTraj.isMaxOn (h : IsDualSubgradTraj f g X ε₀ x μ) {t : ℕ} (ht : 1 ≤ t) :
     IsMaxOn (fun z ↦ f z - ∑ j, μ t j * g j z) X (x t) := (isDualSubgradTraj_iff.mp h).2.1 t ht
+
 /-- Nonnegativity of dual iterates along `IsDualSubgradTraj` for `t ≥ 1`. -/
 theorem IsDualSubgradTraj.dual_nonneg (h : IsDualSubgradTraj f g X ε₀ x μ) {t : ℕ}
     (ht : 1 ≤ t) (j : κ) : 0 ≤ μ t j := by
@@ -281,6 +313,7 @@ theorem IsDualSubgradTraj.dual_nonneg (h : IsDualSubgradTraj f g X ε₀ x μ) {
   induction m with | zero => exact (isDualSubgradTraj_iff.mp h).2.2.1 j | succ k _ =>
     rw [show k + 1 + 1 = (k + 1) + 1 from rfl, (isDualSubgradTraj_iff.mp h).2.2.2 (k + 1)
       (by omega) j]; exact le_max_left _ _
+
 /-- Dual update formula along `IsDualSubgradTraj` for `t ≥ 1`. -/
 theorem IsDualSubgradTraj.dual_succ (h : IsDualSubgradTraj f g X ε₀ x μ) {t : ℕ}
     (ht : 1 ≤ t) (j : κ) : μ (t + 1) j = max 0 (μ t j + (ε₀ / ((t : ℝ) + 1)) * g j (x t)) :=
@@ -289,10 +322,12 @@ end TrajAPI
 /-- Set of constrained primal optimal points `{z ∈ X | (∀ j, g j z ≤ 0) ∧ f z = optVal}`. -/
 noncomputable def primalOptSet {E κ : Type*} (f : E → ℝ) (g : κ → E → ℝ) (X : Set E) : Set E :=
   {z ∈ X | (∀ j, g j z ≤ 0) ∧ f z = sSup (f '' {w ∈ X | ∀ j, g j w ≤ 0})}
+
 /-- Defining formula for `PaperLib.Optimization.primalOptSet`. -/
 theorem primalOptSet_def {E κ : Type*} (f : E → ℝ) (g : κ → E → ℝ) (X : Set E) :
     primalOptSet f g X =
       {z ∈ X | (∀ j, g j z ≤ 0) ∧ f z = sSup (f '' {w ∈ X | ∀ j, g j w ≤ 0})} := by rfl
+
 /-- Membership characterization for `PaperLib.Optimization.primalOptSet`. -/
 @[grind =] theorem mem_primalOptSet_iff {E κ : Type*} {f : E → ℝ} {g : κ → E → ℝ}
     {X : Set E} {z : E} : z ∈ primalOptSet f g X ↔

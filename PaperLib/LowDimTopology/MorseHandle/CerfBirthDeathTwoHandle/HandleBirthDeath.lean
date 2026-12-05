@@ -61,8 +61,10 @@ noncomputable def elementaryBirthDeathObj (k : ℕ) (M : ModuleCat.{v} R) (i : �
 
 @[simp, grind =] theorem elementaryBirthDeathObj_self (k : ℕ) (M : ModuleCat.{v} R) :
     elementaryBirthDeathObj k M k = M := by simp [elementaryBirthDeathObj]
+
 @[simp, grind =] theorem elementaryBirthDeathObj_succ (k : ℕ) (M : ModuleCat.{v} R) :
     elementaryBirthDeathObj k M (k + 1) = M := by simp [elementaryBirthDeathObj]
+
 @[simp] theorem elementaryBirthDeathObj_of_ne (k : ℕ) (M : ModuleCat.{v} R) {i : ℕ}
     (hk : i ≠ k) (hks : i ≠ k + 1) :
     elementaryBirthDeathObj k M i = 0 := by simp [elementaryBirthDeathObj, hk, hks]
@@ -158,9 +160,11 @@ noncomputable def coupledBirthDeathObj (D : ChainComplex (ModuleCat.{v} R) ℕ) 
 @[simp, grind =] theorem coupledBirthDeathObj_self (D : ChainComplex (ModuleCat.{v} R) ℕ) (k : ℕ)
     (M : ModuleCat.{v} R) : coupledBirthDeathObj D k M k = (D.X k ⊞ M) := by
   simp [coupledBirthDeathObj]
+
 @[simp, grind =] theorem coupledBirthDeathObj_succ (D : ChainComplex (ModuleCat.{v} R) ℕ) (k : ℕ)
     (M : ModuleCat.{v} R) : coupledBirthDeathObj D k M (k + 1) = (D.X (k + 1) ⊞ M) := by
   simp [coupledBirthDeathObj]
+
 @[simp] theorem coupledBirthDeathObj_of_ne (D : ChainComplex (ModuleCat.{v} R) ℕ) (k : ℕ)
     (M : ModuleCat.{v} R) {i : ℕ} (hk : i ≠ k) (hks : i ≠ k + 1) :
     coupledBirthDeathObj D k M i = D.X i := by simp [coupledBirthDeathObj, hk, hks]
@@ -192,17 +196,20 @@ private lemma coupledBirthDeathDiff_self :
     coupledBirthDeathDiff D k u γ δ k = eqToHom (coupledBirthDeathObj_succ D k M) ≫
       biprod.desc (biprod.lift (D.d (k + 1) k + γ ≫ u.inv ≫ δ) γ) (biprod.lift δ u.hom) ≫
       eqToHom (coupledBirthDeathObj_self D k M).symm := by simp [coupledBirthDeathDiff]
+
 private lemma coupledBirthDeathDiff_succ :
     coupledBirthDeathDiff D k u γ δ (k + 1) =
       eqToHom (coupledBirthDeathObj_of_ne D k M (by omega) (by omega)) ≫
       biprod.lift (D.d (k + 2) (k + 1)) (-(D.d (k + 2) (k + 1) ≫ γ ≫ u.inv)) ≫
       eqToHom (coupledBirthDeathObj_succ D k M).symm := by simp [coupledBirthDeathDiff]
+
 private lemma coupledBirthDeathDiff_pred (m : ℕ) (γ' : D.X (m + 1 + 1) ⟶ M)
     (δ' : M ⟶ D.X (m + 1)) :
     coupledBirthDeathDiff D (m + 1) u γ' δ' m = eqToHom (coupledBirthDeathObj_self D (m + 1) M) ≫
       biprod.desc (D.d (m + 1) m) (-(u.inv ≫ δ' ≫ D.d (m + 1) m)) ≫
       eqToHom (coupledBirthDeathObj_of_ne D (m + 1) M (by omega) (by omega)).symm := by
   simp [coupledBirthDeathDiff, show ¬ (m = m + 1 + 1) from by omega]
+
 private lemma coupledBirthDeathDiff_other {n : ℕ} (h1 : n ≠ k) (h2 : n ≠ k + 1) (h3 : n + 1 ≠ k) :
     coupledBirthDeathDiff D k u γ δ n = eqToHom (coupledBirthDeathObj_of_ne D k M h3 (by omega)) ≫
       D.d (n + 1) n ≫ eqToHom (coupledBirthDeathObj_of_ne D k M h1 h2).symm := by
@@ -417,8 +424,10 @@ def birthDeathRankInt (k : ℤ) (m : ℕ) (i : ℤ) : ℕ := if i = k ∨ i = k 
 
 @[simp, grind =] theorem birthDeathRankInt_self (k : ℤ) (m : ℕ) :
     birthDeathRankInt k m k = m := by simp [birthDeathRankInt]
+
 @[simp, grind =] theorem birthDeathRankInt_succ (k : ℤ) (m : ℕ) :
     birthDeathRankInt k m (k + 1) = m := by simp [birthDeathRankInt]
+
 @[simp] theorem birthDeathRankInt_of_ne (k : ℤ) (m : ℕ) {i : ℤ} (hk : i ≠ k) (hks : i ≠ k + 1) :
     birthDeathRankInt k m i = 0 := by simp [birthDeathRankInt, hk, hks]
 
@@ -650,6 +659,7 @@ def transvectionLinearEquiv {n : ℕ} {i j : Fin n} (hij : i ≠ j) (c : R) :
     (c : R) (v : Fin n → R) : transvectionLinearEquiv hij c v =
       Matrix.vecMul v (TauCeti.transvectionUnit hij c : Matrix (Fin n) (Fin n) R) :=
   by rw [transvectionLinearEquiv]; rfl
+
 @[simp, grind =] theorem transvectionLinearEquiv_symm_apply {n : ℕ} {i j : Fin n} (hij : i ≠ j)
     (c : R) (v : Fin n → R) : (transvectionLinearEquiv hij c).symm v = Matrix.vecMul v
       (((TauCeti.transvectionUnit hij c)⁻¹ : GL (Fin n) R) : Matrix (Fin n) (Fin n) R) :=
@@ -747,8 +757,10 @@ open scoped Matrix
 
 @[simp, grind =] theorem balancedGroupPresentation_val {n : ℕ} (P : Fin n → FreeGroup (Fin n)) :
     (balancedGroupPresentation P).val = PresentedGroup.of := rfl
+
 @[simp, grind =] theorem balancedGroupPresentation_rel {n : ℕ} (P : Fin n → FreeGroup (Fin n)) :
     (balancedGroupPresentation P).rel = Set.range P := rfl
+
 @[simp] theorem balancedGroupPresentation_presentedGroupEquiv {n : ℕ}
     (P : Fin n → FreeGroup (Fin n)) :
     (balancedGroupPresentation P).presentedGroupEquiv =
@@ -784,6 +796,7 @@ def stabilizeRelators {n : ℕ} (P : Fin n → FreeGroup (Fin n)) :
 @[simp, grind =] theorem stabilizeRelators_castSucc {n : ℕ} (P : Fin n → FreeGroup (Fin n))
     (i : Fin n) : stabilizeRelators P (Fin.castSucc i) = FreeGroup.map Fin.castSucc (P i) := by
   rw [stabilizeRelators, Fin.lastCases_castSucc]
+
 @[simp, grind =] theorem stabilizeRelators_last {n : ℕ} (P : Fin n → FreeGroup (Fin n)) :
     stabilizeRelators P (Fin.last n) = FreeGroup.of (Fin.last n) := by
   rw [stabilizeRelators, Fin.lastCases_last]
@@ -847,6 +860,7 @@ def relatorMul {n : ℕ} (i j : Fin n) (P : Fin n → FreeGroup (Fin n)) (k : Fi
 
 @[simp, grind =] theorem relatorMul_self {n : ℕ} (i j : Fin n) (P : Fin n → FreeGroup (Fin n)) :
     relatorMul i j P i = P i * P j := by simp [relatorMul]
+
 @[simp] theorem relatorMul_of_ne {n : ℕ} (i j k : Fin n) (hki : k ≠ i)
     (P : Fin n → FreeGroup (Fin n)) : relatorMul i j P k = P k := by simp [relatorMul, hki]
 
@@ -874,6 +888,7 @@ def relatorInv {n : ℕ} (i : Fin n) (P : Fin n → FreeGroup (Fin n)) (k : Fin 
 
 @[simp, grind =] theorem relatorInv_self {n : ℕ} (i : Fin n) (P : Fin n → FreeGroup (Fin n)) :
     relatorInv i P i = (P i)⁻¹ := by simp [relatorInv]
+
 @[simp] theorem relatorInv_of_ne {n : ℕ} (i k : Fin n) (hki : k ≠ i)
     (P : Fin n → FreeGroup (Fin n)) : relatorInv i P k = P k := by simp [relatorInv, hki]
 
@@ -905,6 +920,7 @@ def relatorConj {n : ℕ} (i g : Fin n) (pos : Bool) (P : Fin n → FreeGroup (F
     (P : Fin n → FreeGroup (Fin n)) :
     relatorConj i g pos P i = relatorConjWord g pos * P i * (relatorConjWord g pos)⁻¹ := by
   simp [relatorConj]
+
 @[simp] theorem relatorConj_of_ne {n : ℕ} (i g k : Fin n) (pos : Bool) (hki : k ≠ i)
     (P : Fin n → FreeGroup (Fin n)) : relatorConj i g pos P k = P k := by simp [relatorConj, hki]
 
@@ -1010,14 +1026,19 @@ def wordExponent {n : ℕ} (w : FreeGroup (Fin n)) : Fin n → ℤ :=
 
 @[simp, grind =] theorem wordExponent_one {n : ℕ} :
     wordExponent (1 : FreeGroup (Fin n)) = 0 := by simp [wordExponent, wordExponentHom]
+
 @[simp, grind =] theorem wordExponent_mul {n : ℕ} (u v : FreeGroup (Fin n)) :
     wordExponent (u * v) = wordExponent u + wordExponent v := by simp [wordExponent, map_mul]
+
 @[simp, grind =] theorem wordExponent_inv {n : ℕ} (u : FreeGroup (Fin n)) :
     wordExponent u⁻¹ = -wordExponent u := by simp [wordExponent, map_inv]
+
 @[simp, grind =] theorem wordExponent_of {n : ℕ} (i : Fin n) :
     wordExponent (FreeGroup.of i) = Pi.single i (1 : ℤ) := by simp [wordExponent, wordExponentHom]
+
 theorem wordExponent_conj {n : ℕ} (u v : FreeGroup (Fin n)) :
     wordExponent (u * v * u⁻¹) = wordExponent v := by simp
+
 theorem wordExponent_zpow {n : ℕ} (u : FreeGroup (Fin n)) (m : ℤ) :
     wordExponent (u ^ m) = m • wordExponent u := by simp [wordExponent, map_zpow]
 
@@ -1045,6 +1066,7 @@ private lemma wordExponent_nielsenMul {n : ℕ} (a b : Fin n) (hab : a ≠ b) (m
 /-- The `n × n` integer boundary matrix of a balanced relator tuple. -/
 def presentationBoundaryMatrix {n : ℕ} (P : Fin n → FreeGroup (Fin n)) :
     Matrix (Fin n) (Fin n) ℤ := fun j i ↦ wordExponent (P i) j
+
 @[simp, grind =] theorem presentationBoundaryMatrix_apply {n : ℕ}
     (P : Fin n → FreeGroup (Fin n)) (j i : Fin n) :
     presentationBoundaryMatrix P j i = wordExponent (P i) j := by rw [presentationBoundaryMatrix]
@@ -1097,11 +1119,13 @@ def presentationChainComplex {n : ℕ} (P : Fin n → FreeGroup (Fin n)) :
 private lemma presentationChainComplex_d_one_zero {n : ℕ} (P : Fin n → FreeGroup (Fin n)) :
     (presentationChainComplex P).d 1 0 = 0 :=
   by change ChainComplex.of.d _ _ (0 + 1) 0 = 0; rw [ChainComplex.of_d]; rfl
+
 private lemma presentationChainComplex_d_two_one {n : ℕ} (P : Fin n → FreeGroup (Fin n))
     (y : (presentationChainComplex P).X 2) : ((presentationChainComplex P).d 2 1).hom y =
       Matrix.mulVec (presentationBoundaryMatrix P) y := by
   change (ChainComplex.of.d (presentationChainComplexObj n)
     (presentationChainComplexDiff P) (1 + 1) 1).hom y = _; rw [ChainComplex.of_d]; rfl
+
 private lemma presentationChainComplex_d_add_three {n : ℕ} (P : Fin n → FreeGroup (Fin n))
     (r : ℕ) : (presentationChainComplex P).d (r + 3) (r + 2) = 0 :=
   by change ChainComplex.of.d _ _ ((r + 2) + 1) (r + 2) = 0; rw [ChainComplex.of_d]; rfl

@@ -89,11 +89,13 @@ section AtomCodes
 
 /-- Pairing code `(0, a, b)` for an equality atom `x_a = x_b`. -/
 def eqAtomCode (a b : ℕ) : ℕ := Nat.pair 0 (Nat.pair a b)
+
 theorem eqAtomCode_def (a b : ℕ) : eqAtomCode a b = Nat.pair 0 (Nat.pair a b) := rfl
 
 /-- Pairing code `(1, n, rCode, args)` for a relation atom `R(x_{a_0}, ..., x_{a_{n-1}})`. -/
 def relAtomCode (n rCode : ℕ) (args : List ℕ) : ℕ :=
   Nat.pair 1 (Nat.pair n (Nat.pair rCode (Encodable.encode args)))
+
 theorem relAtomCode_def (n rCode : ℕ) (args : List ℕ) :
     relAtomCode n rCode args =
       Nat.pair 1 (Nat.pair n (Nat.pair rCode (Encodable.encode args))) := rfl
@@ -102,6 +104,7 @@ theorem relAtomCode_def (n rCode : ℕ) (args : List ℕ) :
 `f(x_{a_0}, ..., x_{a_{n-1}}) = x_b`. -/
 def funAtomCode (n fCode : ℕ) (args : List ℕ) (b : ℕ) : ℕ :=
   Nat.pair 2 (Nat.pair n (Nat.pair fCode (Nat.pair (Encodable.encode args) b)))
+
 theorem funAtomCode_def (n fCode : ℕ) (args : List ℕ) (b : ℕ) :
     funAtomCode n fCode args b =
       Nat.pair 2 (Nat.pair n (Nat.pair fCode (Nat.pair (Encodable.encode args) b))) := rfl
@@ -144,8 +147,10 @@ theorem funAtomCode_inj {n₁ f₁ l₁ b₁ n₂ f₂ l₂ b₂} :
 
 @[simp] theorem eqAtomCode_ne_relAtomCode (a b n r l) :
     eqAtomCode a b ≠ relAtomCode n r l := by simp [eqAtomCode_def, relAtomCode_def]
+
 @[simp] theorem eqAtomCode_ne_funAtomCode (a b n f l c) :
     eqAtomCode a b ≠ funAtomCode n f l c := by simp [eqAtomCode_def, funAtomCode_def]
+
 @[simp] theorem relAtomCode_ne_funAtomCode (n₁ r l₁ n₂ f l₂ b) :
     relAtomCode n₁ r l₁ ≠ funAtomCode n₂ f l₂ b := by simp [relAtomCode_def, funAtomCode_def]
 
@@ -1008,23 +1013,28 @@ noncomputable def isoDeg {L : Language.{0, 0}} {M N : Type*} [Primcodable M] [Pr
     [L.Structure M] [L.Structure N] (e : M ≃[L] N) : TuringDegree :=
   codedMapDeg ⟨Encodable.encode, Encodable.encode_injective⟩
     ⟨Encodable.encode, Encodable.encode_injective⟩ e
+
 theorem isoDeg_def {L : Language.{0, 0}} {M N : Type*} [Primcodable M] [Primcodable N]
     [L.Structure M] [L.Structure N] (e : M ≃[L] N) :
     isoDeg e = codedMapDeg ⟨Encodable.encode, Encodable.encode_injective⟩
       ⟨Encodable.encode, Encodable.encode_injective⟩ e := rfl
+
 @[simp, grind =]
 theorem isoDeg_symm {L : Language.{0, 0}} {M N : Type*} [Primcodable M] [Primcodable N]
     [L.Structure M] [L.Structure N] (e : M ≃[L] N) : isoDeg e.symm = isoDeg e :=
   codedMapDeg_symm e.toEquiv (computablePred_mem_range_encode M) (computablePred_mem_range_encode N)
+
 @[simp, grind =]
 theorem isoDeg_refl {L : Language.{0, 0}} (M : Type*) [Primcodable M] [L.Structure M] :
     isoDeg (Equiv.refl L M) = ⊥ :=
   codedMapDeg_id_of_computablePred (computablePred_mem_range_encode M)
+
 theorem isoDeg_comp_le {L : Language.{0, 0}} {M N P : Type*}
     [Primcodable M] [Primcodable N] [Primcodable P]
     [L.Structure M] [L.Structure N] [L.Structure P]
     (g : N ≃[L] P) (f : M ≃[L] N) : isoDeg (g.comp f) ≤ isoDeg f ⊔ isoDeg g :=
   codedMapDeg_comp_le f g
+
 theorem isoDeg_eq_bot_iff_computable {L : Language.{0, 0}} {M N : Type*}
     [Primcodable M] [Primcodable N] [L.Structure M] [L.Structure N] (e : M ≃[L] N) :
     isoDeg e = ⊥ ↔ Computable e := codedMapDeg_eq_bot_iff_computable e
@@ -1042,13 +1052,17 @@ namespace ComputableCopy
 section
 variable {L : Language.{0, 0}} [ComputableLanguage L]
 instance instStructure (N : ComputableCopy L) : L.Structure N.carrier := N.str
+
 /-- Coded atomic diagram of a computable copy along `Subtype.val`. -/
 def diagram (N : ComputableCopy L) : Set ℕ :=
   @atomicDiagramOn L _ N.carrier ⟨Subtype.val, Subtype.val_injective⟩ N.str
+
 theorem diagram_def (N : ComputableCopy L) :
     N.diagram = @atomicDiagramOn L _ N.carrier ⟨Subtype.val, Subtype.val_injective⟩ N.str := rfl
+
 theorem computablePred_diagram (N : ComputableCopy L) : ComputablePred (· ∈ N.diagram) :=
   N.isComputable.2
+
 private lemma eq_of_carrier_diagram {A B : ComputableCopy L}
     (hU : A.carrier = B.carrier) (hD : A.diagram = B.diagram) : A = B := by
   cases A with | mk U₁ hU₁ s₁ hs₁ => cases B with | mk U₂ hU₂ s₂ hs₂ =>
@@ -1075,9 +1089,11 @@ private lemma eq_of_carrier_diagram {A B : ComputableCopy L}
           ⟨Subtype.val, Subtype.val_injective⟩ s₂ n f xs).symm
         exact h1.trans (hiff.to_iff.trans h2.symm)
     subst hstr; rfl
+
 theorem ext_carrier_diagram {A B : ComputableCopy L}
     (hU : A.carrier = B.carrier) (hD : A.diagram = B.diagram) : A = B :=
   eq_of_carrier_diagram hU hD
+
 /-- Construct a `ComputableCopy L` from a subset `U : Set ℕ` with `IsComputableOn`. -/
 def ofIsComputableOn (U : Set ℕ) [L.Structure U]
     (hU : IsComputableOn L (⟨Subtype.val, Subtype.val_injective⟩ : U ↪ ℕ)) : ComputableCopy L where
@@ -1094,6 +1110,7 @@ noncomputable def primcodableRangeEquiv (M : Type*) [Primcodable M] :
   left_inv m := Encodable.encode_injective
     (Classical.choose_spec (⟨m, rfl⟩ : ∃ x : M, Encodable.encode x = Encodable.encode m))
   right_inv x := Subtype.ext (Classical.choose_spec x.2)
+
 /-- Lift a `Primcodable` computable `L`-structure `M` to a canonical `ComputableCopy L`. -/
 noncomputable def ofPrimcodable (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [Primcodable M] [L.Structure M] [hM : IsComputableStructure L M] :
@@ -1111,6 +1128,7 @@ noncomputable def ofPrimcodable (L : Language.{0, 0}) [ComputableLanguage L]
     isComputable := by
       rw [isComputableOn_iff_computablePred_atomicDiagramOn, hD]
       exact hM.computablePred_atomicDiagram }
+
 /-- Canonical `L`-isomorphism between `M` and `(ComputableCopy.ofPrimcodable L M).carrier`. -/
 noncomputable def equivOfPrimcodable (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [Primcodable M] [L.Structure M] [IsComputableStructure L M] :
@@ -1122,6 +1140,7 @@ variable {L : Language.{0, 0}} [ComputableLanguage L]
 theorem coe_equivOfPrimcodable_apply {M : Type*} [Primcodable M] [L.Structure M]
     [IsComputableStructure L M] (m : M) :
     (equivOfPrimcodable L M m : ℕ) = Encodable.encode m := rfl
+
 theorem codedMapDeg_equivOfPrimcodable (M : Type*) [Primcodable M] [L.Structure M]
     [IsComputableStructure L M] :
     codedMapDeg (⟨Encodable.encode, Encodable.encode_injective⟩ : M ↪ ℕ)
@@ -1141,27 +1160,34 @@ theorem codedMapDeg_equivOfPrimcodable (M : Type*) [Primcodable M] [L.Structure 
     exact (@codedMapFun_of_notMem M (ofPrimcodable L M).carrier
       ⟨Encodable.encode, Encodable.encode_injective⟩ ⟨Subtype.val, Subtype.val_injective⟩
       (equivOfPrimcodable L M) n hn').symm
+
 /-- Isomorphism Turing degree between two computable copies `A` and `B`. -/
 noncomputable def isoDeg {A B : ComputableCopy L} (e : A.carrier ≃[L] B.carrier) : TuringDegree :=
   FirstOrder.Language.codedMapDeg ⟨Subtype.val, Subtype.val_injective⟩
     ⟨Subtype.val, Subtype.val_injective⟩ e
+
 theorem isoDeg_def {A B : ComputableCopy L} (e : A.carrier ≃[L] B.carrier) :
     A.isoDeg e = FirstOrder.Language.codedMapDeg ⟨Subtype.val, Subtype.val_injective⟩
       ⟨Subtype.val, Subtype.val_injective⟩ e := rfl
+
 theorem isoDeg_isTotal {A B : ComputableCopy L} (e : A.carrier ≃[L] B.carrier) :
     (A.isoDeg e).IsTotal := codedMapDeg_isTotal _ _ _
+
 @[simp, grind =]
 theorem isoDeg_symm {A B : ComputableCopy L} (e : A.carrier ≃[L] B.carrier) :
     B.isoDeg e.symm = A.isoDeg e :=
   codedMapDeg_symm e.toEquiv (by simpa using A.carrier_computable)
     (by simpa using B.carrier_computable)
+
 @[simp, grind =]
 theorem isoDeg_refl (A : ComputableCopy L) :
     A.isoDeg (Equiv.refl L A.carrier) = ⊥ :=
   codedMapDeg_id_of_computablePred (by simpa using A.carrier_computable)
+
 theorem isoDeg_comp_le {A B C : ComputableCopy L}
     (g : B.carrier ≃[L] C.carrier) (f : A.carrier ≃[L] B.carrier) :
     A.isoDeg (g.comp f) ≤ A.isoDeg f ⊔ B.isoDeg g := codedMapDeg_comp_le f g
+
 private lemma countable_computablePred_setNat :
     Countable {S : Set ℕ // ComputablePred (· ∈ S)} := by
   classical
@@ -1181,6 +1207,7 @@ private lemma countable_computablePred_setNat :
         Part.some (Encodable.encode (decide (n ∈ S₂.1))) := congrFun (he₁.symm.trans he₂) n
     simpa only [decide_eq_decide] using Encodable.encode_injective (Part.some_inj.mp hpt)
   exact Function.Injective.countable hinj
+
 /-- There are only countably many computable copies over any computable language `L`. -/
 instance instCountable : Countable (ComputableCopy L) := by
   have : Countable {S : Set ℕ // ComputablePred (· ∈ S)} := countable_computablePred_setNat
@@ -1197,15 +1224,19 @@ end ComputableCopy
 def IsomorphicCopies (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [L.Structure M] : Type :=
   { N : ComputableCopy L // Nonempty (M ≃[L] N.carrier) }
+
 theorem isomorphicCopies_def (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [L.Structure M] :
     IsomorphicCopies L M = { N : ComputableCopy L // Nonempty (M ≃[L] N.carrier) } := rfl
+
 instance instCountableIsomorphicCopies (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [L.Structure M] : Countable (IsomorphicCopies L M) := Subtype.countable
+
 theorem nonempty_isomorphicCopies_ofPrimcodable (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [Primcodable M] [L.Structure M] [IsComputableStructure L M] :
     Nonempty (IsomorphicCopies L M) :=
   ⟨⟨ComputableCopy.ofPrimcodable L M, ⟨ComputableCopy.equivOfPrimcodable L M⟩⟩⟩
+
 /-- Transport `IsomorphicCopies L M` along an `L`-isomorphism `e : M ≃[L] N`. -/
 def isomorphicCopiesEquivOfEquiv {L : Language.{0, 0}} [ComputableLanguage L]
     {M N : Type*} [L.Structure M] [L.Structure N] (e : M ≃[L] N) :
@@ -1222,41 +1253,48 @@ def IsUniformlyComputableFamily (L : Language.{0, 0}) [ComputableLanguage L]
     [∀ i, L.Structure (M i)] : Prop :=
   ComputablePred (fun p : ι × ℕ ↦ p.2 ∈ Set.range (ι_emb p.1)) ∧
   ComputablePred (fun p : ι × ℕ ↦ p.2 ∈ atomicDiagramOn L (ι_emb p.1))
+
 theorem isUniformlyComputableFamily_def (L : Language.{0, 0}) [ComputableLanguage L]
     {ι : Type*} [Primcodable ι] (M : ι → Type*) (ι_emb : ∀ i, M i ↪ ℕ)
     [∀ i, L.Structure (M i)] :
     IsUniformlyComputableFamily L M ι_emb =
       (ComputablePred (fun p : ι × ℕ ↦ p.2 ∈ Set.range (ι_emb p.1)) ∧
         ComputablePred (fun p : ι × ℕ ↦ p.2 ∈ atomicDiagramOn L (ι_emb p.1))) := rfl
+
 /-- Uniform computability for a family of `Primcodable` `L`-structures. -/
 def IsUniformlyComputablePrimcodableFamily (L : Language.{0, 0}) [ComputableLanguage L]
     {ι : Type*} [Primcodable ι] (M : ι → Type*) [∀ i, Primcodable (M i)]
     [∀ i, L.Structure (M i)] : Prop :=
   IsUniformlyComputableFamily L M fun _ ↦ ⟨Encodable.encode, Encodable.encode_injective⟩
+
 /-- Uniform computability of an `ℕ`-indexed family of `L`-structures on a computable set `I`. -/
 def IsUniformlyComputableFamilyOn (L : Language.{0, 0}) [ComputableLanguage L]
     (I : Set ℕ) (M : ℕ → Type*) (ι_emb : ∀ i, M i ↪ ℕ) [∀ i, L.Structure (M i)] : Prop :=
   ComputablePred (· ∈ I) ∧
   ComputablePred (fun p : ℕ × ℕ ↦ p.1 ∈ I ∧ p.2 ∈ Set.range (ι_emb p.1)) ∧
   ComputablePred (fun p : ℕ × ℕ ↦ p.1 ∈ I ∧ p.2 ∈ atomicDiagramOn L (ι_emb p.1))
+
 theorem isUniformlyComputableFamilyOn_def (L : Language.{0, 0}) [ComputableLanguage L]
     (I : Set ℕ) (M : ℕ → Type*) (ι_emb : ∀ i, M i ↪ ℕ) [∀ i, L.Structure (M i)] :
     IsUniformlyComputableFamilyOn L I M ι_emb =
       (ComputablePred (· ∈ I) ∧
         ComputablePred (fun p : ℕ × ℕ ↦ p.1 ∈ I ∧ p.2 ∈ Set.range (ι_emb p.1)) ∧
         ComputablePred (fun p : ℕ × ℕ ↦ p.1 ∈ I ∧ p.2 ∈ atomicDiagramOn L (ι_emb p.1))) := rfl
+
 theorem IsUniformlyComputableFamilyOn.isComputableOn {L : Language.{0, 0}} [ComputableLanguage L]
     {I : Set ℕ} {M : ℕ → Type*} {ι_emb : ∀ i, M i ↪ ℕ} [∀ i, L.Structure (M i)]
     (h : IsUniformlyComputableFamilyOn L I M ι_emb) {i : ℕ} (hi : i ∈ I) :
     IsComputableOn L (ι_emb i) :=
   ⟨(computablePred_comp h.2.1 ((Computable.const i).pair Computable.id)).of_eq fun _ ↦ by simp [hi],
    (computablePred_comp h.2.2 ((Computable.const i).pair Computable.id)).of_eq fun _ ↦ by simp [hi]⟩
+
 theorem isUniformlyComputableFamily_iff_on_univ (L : Language.{0, 0}) [ComputableLanguage L]
     (M : ℕ → Type*) (ι_emb : ∀ i, M i ↪ ℕ) [∀ i, L.Structure (M i)] :
     IsUniformlyComputableFamily L M ι_emb ↔ IsUniformlyComputableFamilyOn L Set.univ M ι_emb := by
   simp only [isUniformlyComputableFamily_def, isUniformlyComputableFamilyOn_def, Set.mem_univ,
     true_and]
   exact ⟨fun h ↦ ⟨PaperLib.ComputablePred.univ, h⟩, fun h ↦ h.2⟩
+
 /-- $s$-$m$-$n$ characterization of `IsUniformlyComputableFamilyOn L I M ι_emb`. -/
 theorem isUniformlyComputableFamilyOn_iff_exists_code {L : Language.{0, 0}}
     [ComputableLanguage L] (I : Set ℕ) (M : ℕ → Type*) (ι_emb : ∀ i, M i ↪ ℕ)
@@ -1303,6 +1341,7 @@ theorem isUniformlyComputableFamilyOn_iff_exists_code {L : Language.{0, 0}}
       (computablePred_comp hD (Computable.fst.pair
         (primrec₂_eqAtomCode.to_comp.comp Computable.snd Computable.snd))).of_eq fun _ ↦ by simp
     exact ⟨hI, hU, hD⟩
+
 /-- Two-code $s$-$m$-$n$ equivalence for `IsUniformlyComputableFamilyOn`. -/
 theorem isUniformlyComputableFamilyOn_iff_exists_pair_codes {L : Language.{0, 0}}
     [ComputableLanguage L] (I : Set ℕ) (M : ℕ → Type*) (ι_emb : ∀ i, M i ↪ ℕ)
@@ -1337,13 +1376,16 @@ theorem isUniformlyComputableFamilyOn_iff_exists_pair_codes {L : Language.{0, 0}
     congr 1; by_cases hx : x ∈ Set.range (ι_emb i) <;> simp [hx]
   · rintro ⟨_, fD, _, hfD, hspec⟩
     exact ⟨fD, hfD, fun i hi c ↦ (hspec i hi).2 c⟩
+
 /-- Disjoint indexed sum of a family of first-order languages `L_fam : ι → Language.{0, 0}`. -/
 def indexedSumLanguage {ι : Type} (L_fam : ι → Language.{0, 0}) : Language.{0, 0} where
   Functions n := Σ i : ι, (L_fam i).Functions n
   Relations n := Σ i : ι, (L_fam i).Relations n
+
 instance instIsRelationalIndexedSumLanguage {ι : Type} (L_fam : ι → Language.{0, 0})
     [h : ∀ i, (L_fam i).IsRelational] : (indexedSumLanguage L_fam).IsRelational :=
   fun n ↦ ⟨fun ⟨i, f⟩ ↦ @IsEmpty.false _ (h i n) f⟩
+
 /-- A family `L_fam : ι → Language.{0, 0}` over `[Primcodable ι]` with uniformly computable
 function/relation encodings and combined symbol ranges. -/
 class ComputableLanguageFamily {ι : Type} [Primcodable ι] (L_fam : ι → Language.{0, 0}) where

@@ -256,17 +256,21 @@ lemma orderIsoSumLexOfCut_def {P : Type*} [PartialOrder P] (s : Set P)
     orderIsoSumLexOfCut s hcut x =
       have := Classical.propDecidable (x ∈ s)
       if hx : x ∈ s then toLex (Sum.inl ⟨x, hx⟩) else toLex (Sum.inr ⟨x, hx⟩) := rfl
+
 @[simp, grind =] lemma orderIsoSumLexOfCut_apply_mem {P : Type*} [PartialOrder P] {s : Set P}
     (hcut : ∀ a ∈ s, ∀ b ∉ s, a ≤ b) {x : P} (hx : x ∈ s) :
     orderIsoSumLexOfCut s hcut x = toLex (Sum.inl ⟨x, hx⟩) := by
   classical simp [orderIsoSumLexOfCut_def, hx]
+
 @[simp, grind =] lemma orderIsoSumLexOfCut_apply_notMem {P : Type*} [PartialOrder P] {s : Set P}
     (hcut : ∀ a ∈ s, ∀ b ∉ s, a ≤ b) {x : P} (hx : x ∉ s) :
     orderIsoSumLexOfCut s hcut x = toLex (Sum.inr ⟨x, hx⟩) := by
   classical simp [orderIsoSumLexOfCut_def, hx]
+
 @[simp, grind =] lemma orderIsoSumLexOfCut_symm_inl {P : Type*} [PartialOrder P] {s : Set P}
     (hcut : ∀ a ∈ s, ∀ b ∉ s, a ≤ b) (a : s) :
     (orderIsoSumLexOfCut s hcut).symm (toLex (Sum.inl a)) = a.1 := rfl
+
 @[simp, grind =] lemma orderIsoSumLexOfCut_symm_inr {P : Type*} [PartialOrder P] {s : Set P}
     (hcut : ∀ a ∈ s, ∀ b ∉ s, a ≤ b) (b : (sᶜ : Set P)) :
     (orderIsoSumLexOfCut s hcut).symm (toLex (Sum.inr b)) = b.1 := rfl
@@ -330,6 +334,7 @@ proper nonempty clopen partition `s` incomparable with `sᶜ`. -/
 theorem isSumDecomposable_def (P : Type*) [PartialOrder P] :
     IsSumDecomposable P =
       ∃ s : Set P, s.Nonempty ∧ sᶜ.Nonempty ∧ ∀ a ∈ s, ∀ b ∉ s, ¬ (a ≤ b) ∧ ¬ (b ≤ a) := rfl
+
 theorem isSumDecomposable_iff {P : Type*} [PartialOrder P] :
     IsSumDecomposable P ↔
       ∃ s : Set P, s.Nonempty ∧ sᶜ.Nonempty ∧ ∀ a ∈ s, ∀ b ∉ s, ¬ (a ≤ b) ∧ ¬ (b ≤ a) := Iff.rfl
@@ -367,17 +372,21 @@ lemma orderIsoSumOfClopen_def {P : Type*} [LE P] (s : Set P)
     orderIsoSumOfClopen s hcl x =
       have := Classical.propDecidable (x ∈ s)
       if hx : x ∈ s then Sum.inl ⟨x, hx⟩ else Sum.inr ⟨x, hx⟩ := rfl
+
 @[simp, grind =] lemma orderIsoSumOfClopen_apply_mem {P : Type*} [LE P] {s : Set P}
     (hcl : ∀ a ∈ s, ∀ b ∉ s, ¬ (a ≤ b) ∧ ¬ (b ≤ a)) {x : P} (hx : x ∈ s) :
     orderIsoSumOfClopen s hcl x = Sum.inl ⟨x, hx⟩ := by
   classical simp [orderIsoSumOfClopen_def, hx]
+
 @[simp, grind =] lemma orderIsoSumOfClopen_apply_notMem {P : Type*} [LE P] {s : Set P}
     (hcl : ∀ a ∈ s, ∀ b ∉ s, ¬ (a ≤ b) ∧ ¬ (b ≤ a)) {x : P} (hx : x ∉ s) :
     orderIsoSumOfClopen s hcl x = Sum.inr ⟨x, hx⟩ := by
   classical simp [orderIsoSumOfClopen_def, hx]
+
 @[simp, grind =] lemma orderIsoSumOfClopen_symm_inl {P : Type*} [LE P] {s : Set P}
     (hcl : ∀ a ∈ s, ∀ b ∉ s, ¬ (a ≤ b) ∧ ¬ (b ≤ a)) (a : s) :
     (orderIsoSumOfClopen s hcl).symm (Sum.inl a) = a.1 := rfl
+
 @[simp, grind =] lemma orderIsoSumOfClopen_symm_inr {P : Type*} [LE P] {s : Set P}
     (hcl : ∀ a ∈ s, ∀ b ∉ s, ¬ (a ≤ b) ∧ ¬ (b ≤ a)) (b : (sᶜ : Set P)) :
     (orderIsoSumOfClopen s hcl).symm (Sum.inr b) = b.1 := rfl
@@ -477,9 +486,12 @@ instance instDecidableEq {α : Type*} [DecidableEq α] : DecidableEq (AntichainP
 /-- Canonical bijection between `PaperLib.Order.AntichainPoset α` and `α`. -/
 @[expose] def equiv (α : Type*) : AntichainPoset α ≃ α :=
   ⟨toDiscrete, ofDiscrete, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 lemma equiv_def (α : Type*) : equiv α = ⟨toDiscrete, ofDiscrete, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma equiv_apply {α : Type*} (x : AntichainPoset α) :
     equiv α x = x.toDiscrete := rfl
+
 @[simp, grind =] lemma equiv_symm_apply {α : Type*} (a : α) :
     (equiv α).symm a = ofDiscrete a := rfl
 
@@ -488,20 +500,26 @@ instance instPartialOrder {α : Type*} : PartialOrder (AntichainPoset α) where
   le x y := x = y; le_refl _ := rfl; le_trans _ _ _ := Eq.trans; le_antisymm _ _ h _ := h
 
 @[simp, grind =] lemma le_iff {α : Type*} {x y : AntichainPoset α} : x ≤ y ↔ x = y := Iff.rfl
+
 @[simp] lemma not_lt {α : Type*} (x y : AntichainPoset α) : ¬ x < y := by
   rw [lt_iff_le_not_ge, le_iff, le_iff]; rintro ⟨rfl, hne⟩; exact hne rfl
+
 /-- Decidable order relation on `PaperLib.Order.AntichainPoset α` inherited from
 `[DecidableEq α]`. -/
 instance instDecidableLE {α : Type*} [DecidableEq α] : DecidableLE (AntichainPoset α) :=
   fun x y ↦ inferInstanceAs (Decidable (x = y))
+
 /-- `Fintype` instance on `PaperLib.Order.AntichainPoset α` inherited from `[Fintype α]`. -/
 instance instFintype {α : Type*} [Fintype α] : Fintype (AntichainPoset α) :=
   Fintype.ofEquiv α (equiv α).symm
+
 @[simp] theorem card_eq {α : Type*} [Fintype α] :
     Fintype.card (AntichainPoset α) = Fintype.card α := Fintype.card_congr (equiv α)
+
 /-- `PaperLib.Order.AntichainPoset α` inherits `[Nonempty]` from `α`. -/
 instance instNonempty {α : Type*} [Nonempty α] : Nonempty (AntichainPoset α) :=
   Nonempty.map ofDiscrete ‹Nonempty α›
+
 /-- `PaperLib.Order.AntichainPoset α` inherits `[Nontrivial]` from `α`. -/
 instance instNontrivial {α : Type*} [Nontrivial α] : Nontrivial (AntichainPoset α) :=
   (equiv α).symm.injective.nontrivial
@@ -559,10 +577,14 @@ instance instDecidableEq : DecidableEq NPoset :=
 
 /-- Canonical bijection between `PaperLib.Order.NPoset` and `Fin 4`. -/
 @[expose] def equivFin : NPoset ≃ Fin 4 := ⟨val, of, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma equivFin_apply (x : NPoset) : equivFin x = x.val := rfl
+
 @[simp, grind =] lemma equivFin_symm_apply (i : Fin 4) : equivFin.symm i = of i := rfl
+
 /-- `Fintype` instance on `PaperLib.Order.NPoset` inherited from `Fin 4`. -/
 instance instFintype : Fintype NPoset := Fintype.ofEquiv (Fin 4) equivFin.symm
+
 /-- `PaperLib.Order.NPoset` is nontrivial. -/
 instance instNontrivial : Nontrivial NPoset := ⟨⟨of 0, of 1, by decide⟩⟩
 
@@ -590,10 +612,15 @@ instance instDecidableLE : DecidableLE NPoset := fun x y ↦ decidable_of_iff
   le_iff.symm
 
 @[simp] lemma of_zero_le_two : of 0 ≤ of 2 := by decide
+
 @[simp] lemma of_one_le_two : of 1 ≤ of 2 := by decide
+
 @[simp] lemma of_one_le_three : of 1 ≤ of 3 := by decide
+
 @[simp] lemma not_of_zero_le_three : ¬ of 0 ≤ of 3 := by decide
+
 @[simp] lemma not_of_one_le_zero : ¬ of 1 ≤ of 0 := by decide
+
 @[simp] lemma not_of_zero_le_one : ¬ of 0 ≤ of 1 := by decide
 
 end NPoset
@@ -601,7 +628,9 @@ end NPoset
 /-- A partial order `P` is *$N$-free* if it admits no order embedding from
 `PaperLib.Order.NPoset`. -/
 @[expose] def IsNFree (P : Type*) [PartialOrder P] : Prop := IsEmpty (NPoset ↪o P)
+
 theorem isNFree_def (P : Type*) [PartialOrder P] : IsNFree P = IsEmpty (NPoset ↪o P) := rfl
+
 theorem isNFree_iff {P : Type*} [PartialOrder P] : IsNFree P ↔ IsEmpty (NPoset ↪o P) := Iff.rfl
 
 /-- Bridge between `PaperLib.Order.IsNFree` and `IsPosetPatternFree PaperLib.Order.NPoset P`. -/
@@ -621,6 +650,7 @@ theorem OrderIso.isNFree_iff {P Q : Type*} [PartialOrder P] [PartialOrder Q] (e 
 /-- Every subsingleton partial order is $N$-free. -/
 theorem IsNFree.of_subsingleton (P : Type*) [PartialOrder P] [Subsingleton P] : IsNFree P :=
   ⟨fun f ↦ absurd (f.injective (Subsingleton.elim (f (NPoset.of 0)) (f (NPoset.of 1)))) (by decide)⟩
+
 @[simp] theorem isNFree_punit : IsNFree PUnit := IsNFree.of_subsingleton PUnit
 
 /-- Inductive closure of a class of posets `F` under `OrderIso`, disjoint union `⊕`, and
@@ -922,6 +952,7 @@ theorem IsSeriesParallel.isNFree {P : Type u} [PartialOrder P] (hP : IsSeriesPar
 
 /-- `PaperLib.Order.NPoset` is not $N$-free. -/
 theorem not_isNFree_nPoset : ¬ IsNFree NPoset := fun h ↦ h.false (OrderEmbedding.id NPoset)
+
 /-- `PaperLib.Order.NPoset` is not series–parallel. -/
 theorem not_isSeriesParallel_nPoset : ¬ IsSeriesParallel NPoset :=
   fun h ↦ not_isNFree_nPoset h.isNFree

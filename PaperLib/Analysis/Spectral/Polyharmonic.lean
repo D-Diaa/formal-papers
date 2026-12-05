@@ -233,6 +233,7 @@ section LeadingOperator
   | true => E
 
 theorem polyTargetSpace_false (E : Type) : polyTargetSpace E false = ℝ := rfl
+
 theorem polyTargetSpace_true (E : Type) : polyTargetSpace E true = E := rfl
 
 /-- Boolean parity of a differential order `m : ℕ` (`false` for even `m`, `true` for odd `m`). -/
@@ -241,6 +242,7 @@ theorem polyTargetSpace_true (E : Type) : polyTargetSpace E true = E := rfl
   | m + 1 => !polyParity m
 
 theorem polyParity_zero : polyParity 0 = false := rfl
+
 theorem polyParity_succ (m : ℕ) : polyParity (m + 1) = !polyParity m := rfl
 
 private lemma polyParity_two_mul (q : ℕ) : polyParity (2 * q) = false := by

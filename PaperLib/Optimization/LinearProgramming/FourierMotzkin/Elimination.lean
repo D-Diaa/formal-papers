@@ -84,8 +84,10 @@ namespace LinearInequality
 
 @[simp] theorem coeffs_mk {V K : Type*} (a : V → K) (b : K) :
     (LinearInequality.mk a b).coeffs = a := by rfl
+
 @[simp] theorem bound_mk {V K : Type*} (a : V → K) (b : K) :
     (LinearInequality.mk a b).bound = b := by rfl
+
 @[simp] theorem eta {V K : Type*} (q : LinearInequality V K) :
     LinearInequality.mk q.coeffs q.bound = q := by rfl
 
@@ -98,6 +100,7 @@ def Holds {V K : Type*} [Fintype V] [Semiring K] [PartialOrder K]
 theorem holds_def {V K : Type*} [Fintype V] [Semiring K] [PartialOrder K]
     (q : LinearInequality V K) (y : V → K) :
     q.Holds y = (∑ v : V, q.coeffs v * y v ≤ q.bound) := by rfl
+
 @[simp, grind =] theorem holds_iff {V K : Type*} [Fintype V] [Semiring K] [PartialOrder K]
     (q : LinearInequality V K) (y : V → K) :
     q.Holds y ↔ ∑ v : V, q.coeffs v * y v ≤ q.bound := by rfl
@@ -115,11 +118,14 @@ def solutionSet (S : List (LinearInequality V K)) : Set (V → K) :=
 /-- Definitional unfolding of `solutionSet`. -/
 theorem solutionSet_def (S : List (LinearInequality V K)) :
     solutionSet S = {y | ∀ q ∈ S, q.Holds y} := by rfl
+
 @[grind =] theorem mem_solutionSet_iff {S : List (LinearInequality V K)} {y : V → K} :
     y ∈ solutionSet S ↔ ∀ q ∈ S, q.Holds y := by rfl
+
 @[simp] theorem solutionSet_nil :
     solutionSet ([] : List (LinearInequality V K)) = Set.univ := by
   ext y; simp [mem_solutionSet_iff]
+
 @[simp] theorem solutionSet_cons (q : LinearInequality V K) (S : List (LinearInequality V K)) :
     solutionSet (q :: S) = {y | q.Holds y} ∩ solutionSet S := by
   ext y; simp [mem_solutionSet_iff]
@@ -131,6 +137,7 @@ def ImpliedBy (q : LinearInequality V K) (S : List (LinearInequality V K)) : Pro
 /-- Definitional unfolding of `ImpliedBy`. -/
 theorem impliedBy_def (q : LinearInequality V K) (S : List (LinearInequality V K)) :
     ImpliedBy q S = (∀ y ∈ solutionSet S, q.Holds y) := by rfl
+
 @[grind =] theorem impliedBy_iff
     {q : LinearInequality V K} {S : List (LinearInequality V K)} :
     ImpliedBy q S ↔ ∀ y ∈ solutionSet S, q.Holds y := by rfl
@@ -142,8 +149,10 @@ def Irredundant (S : List (LinearInequality V K)) : Prop :=
 /-- Definitional unfolding of `Irredundant`. -/
 theorem irredundant_def (S : List (LinearInequality V K)) :
     Irredundant S = (∀ i : Fin S.length, ¬ ImpliedBy S[i] (S.eraseIdx i)) := by rfl
+
 @[grind =] theorem irredundant_iff {S : List (LinearInequality V K)} :
     Irredundant S ↔ ∀ i : Fin S.length, ¬ ImpliedBy S[i] (S.eraseIdx i) := by rfl
+
 theorem irredundant_nil :
     Irredundant ([] : List (LinearInequality V K)) := fun i ↦ Fin.elim0 i
 
@@ -162,6 +171,7 @@ def posRows (S : List (LinearInequality V K)) (s : V) : List (LinearInequality V
 /-- Definitional unfolding of `posRows`. -/
 theorem posRows_def (S : List (LinearInequality V K)) (s : V) :
     posRows S s = S.filter fun q ↦ decide (0 < q.coeffs s) := by rfl
+
 @[simp, grind =] theorem mem_posRows_iff {S : List (LinearInequality V K)} {s : V}
     {q : LinearInequality V K} : q ∈ posRows S s ↔ q ∈ S ∧ 0 < q.coeffs s := by simp [posRows]
 
@@ -172,6 +182,7 @@ def negRows (S : List (LinearInequality V K)) (s : V) : List (LinearInequality V
 /-- Definitional unfolding of `negRows`. -/
 theorem negRows_def (S : List (LinearInequality V K)) (s : V) :
     negRows S s = S.filter fun q ↦ decide (q.coeffs s < 0) := by rfl
+
 @[simp, grind =] theorem mem_negRows_iff {S : List (LinearInequality V K)} {s : V}
     {q : LinearInequality V K} : q ∈ negRows S s ↔ q ∈ S ∧ q.coeffs s < 0 := by simp [negRows]
 
@@ -182,6 +193,7 @@ def zeroRows (S : List (LinearInequality V K)) (s : V) : List (LinearInequality 
 /-- Definitional unfolding of `zeroRows`. -/
 theorem zeroRows_def (S : List (LinearInequality V K)) (s : V) :
     zeroRows S s = S.filter fun q ↦ decide (q.coeffs s = 0) := by rfl
+
 @[simp, grind =] theorem mem_zeroRows_iff {S : List (LinearInequality V K)} {s : V}
     {q : LinearInequality V K} : q ∈ zeroRows S s ↔ q ∈ S ∧ q.coeffs s = 0 := by simp [zeroRows]
 
@@ -234,12 +246,15 @@ theorem combinePair_def (q₁ q₂ : LinearInequality V K) (s : V) :
       { coeffs := fun v ↦ if v = s then 0 else
           (1 / |q₁.coeffs s|) * q₁.coeffs v + (1 / |q₂.coeffs s|) * q₂.coeffs v
         bound := (1 / |q₁.coeffs s|) * q₁.bound + (1 / |q₂.coeffs s|) * q₂.bound } := by rfl
+
 @[simp] theorem combinePair_coeffs_self (q₁ q₂ : LinearInequality V K) (s : V) :
     (combinePair q₁ q₂ s).coeffs s = 0 := by simp [combinePair]
+
 @[simp] theorem combinePair_coeffs_of_ne (q₁ q₂ : LinearInequality V K) {s v : V} (hv : v ≠ s) :
     (combinePair q₁ q₂ s).coeffs v =
       (1 / |q₁.coeffs s|) * q₁.coeffs v + (1 / |q₂.coeffs s|) * q₂.coeffs v := by
   simp [combinePair, hv]
+
 @[simp] theorem combinePair_bound (q₁ q₂ : LinearInequality V K) (s : V) :
     (combinePair q₁ q₂ s).bound =
       (1 / |q₁.coeffs s|) * q₁.bound + (1 / |q₂.coeffs s|) * q₂.bound := by rfl
@@ -254,6 +269,7 @@ def elimVar (S : List (LinearInequality V K)) (s : V) : List (LinearInequality V
 theorem elimVar_def (S : List (LinearInequality V K)) (s : V) :
     elimVar S s = zeroRows S s ++ (posRows S s).flatMap fun q₁ ↦
       (negRows S s).map fun q₂ ↦ combinePair q₁ q₂ s := by rfl
+
 @[grind =] theorem mem_elimVar_iff {S : List (LinearInequality V K)} {s : V}
     {q : LinearInequality V K} :
     q ∈ elimVar S s ↔
@@ -487,6 +503,7 @@ def dropCoords {V K : Type*} (D : Finset V) (y : V → K) : {v : V // v ∉ D} �
 /-- Definitional unfolding of `dropCoords`. -/
 theorem dropCoords_def {V K : Type*} (D : Finset V) (y : V → K) :
     dropCoords D y = fun v ↦ y v.1 := by rfl
+
 @[simp, grind =] theorem dropCoords_apply {V K : Type*} (D : Finset V) (y : V → K)
     (v : {v : V // v ∉ D}) :
     dropCoords D y v = y v.1 := by rfl
@@ -525,8 +542,10 @@ def elimList (S : List (LinearInequality V K)) (σ : List V) : List (LinearInequ
 /-- Definitional unfolding of `elimList`. -/
 theorem elimList_def (S : List (LinearInequality V K)) (σ : List V) :
     elimList S σ = σ.foldl elimVar S := by rfl
+
 @[simp] theorem elimList_nil (S : List (LinearInequality V K)) :
     elimList S [] = S := by rfl
+
 @[simp] theorem elimList_cons (S : List (LinearInequality V K)) (s : V) (σ : List V) :
     elimList S (s :: σ) = elimList (elimVar S s) σ := by rfl
 

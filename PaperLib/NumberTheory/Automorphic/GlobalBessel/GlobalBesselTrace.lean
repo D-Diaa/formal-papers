@@ -946,6 +946,7 @@ theorem bruhatStabilizer_weylLongGL2 (R : Type*) [CommRing R] :
   bruhatStabilizer_eq_bot_iff.mpr (isRegularCell_weylLongGL2 R)
 
 private abbrev s3Flip : Equiv.Perm (Fin 3) := Equiv.swap (0 : Fin 3) 1
+
 private abbrev s3Weyl : Equiv.Perm (Fin 3) := Equiv.swap (1 : Fin 3) 2
 
 private lemma s3_univ_eq :

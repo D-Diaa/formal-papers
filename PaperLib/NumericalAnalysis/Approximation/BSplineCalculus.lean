@@ -68,10 +68,12 @@ and to `+∞` at `+∞`. -/
 def IsKnotVector (t : ℤ → ℝ) : Prop :=
   Monotone t ∧ Filter.Tendsto t Filter.atBot Filter.atBot ∧
     Filter.Tendsto t Filter.atTop Filter.atTop
+
 theorem isKnotVector_def (t : ℤ → ℝ) :
     IsKnotVector t ↔
       Monotone t ∧ Filter.Tendsto t Filter.atBot Filter.atBot ∧
         Filter.Tendsto t Filter.atTop Filter.atTop := Iff.rfl
+
 @[simp, grind =] theorem isKnotVector_iff (t : ℤ → ℝ) :
     IsKnotVector t ↔
       Monotone t ∧ Filter.Tendsto t Filter.atBot Filter.atBot ∧
@@ -79,9 +81,11 @@ theorem isKnotVector_def (t : ℤ → ℝ) :
 
 /-- Every bi-infinite knot vector is monotone nondecreasing. -/
 theorem IsKnotVector.monotone {t : ℤ → ℝ} (ht : IsKnotVector t) : Monotone t := ht.1
+
 /-- Every bi-infinite knot vector tends to `-∞` along `Filter.atBot`. -/
 theorem IsKnotVector.tendsto_atBot {t : ℤ → ℝ} (ht : IsKnotVector t) :
     Filter.Tendsto t Filter.atBot Filter.atBot := ht.2.1
+
 /-- Every bi-infinite knot vector tends to `+∞` along `Filter.atTop`. -/
 theorem IsKnotVector.tendsto_atTop {t : ℤ → ℝ} (ht : IsKnotVector t) :
     Filter.Tendsto t Filter.atTop Filter.atTop := ht.2.2
@@ -107,8 +111,10 @@ theorem exists_not_isKnotVector : ∃ t : ℤ → ℝ, ¬ IsKnotVector t := by
 /-- Multiplicity of `τ : ℝ` in the finite knot slice `{t i : a ≤ i ≤ b}` of `t : ℤ → ℝ`. -/
 noncomputable def knotMult (t : ℤ → ℝ) (a b : ℤ) (τ : ℝ) : ℕ :=
   ((Finset.Icc a b).filter fun i ↦ t i = τ).card
+
 theorem knotMult_def (t : ℤ → ℝ) (a b : ℤ) :
     knotMult t a b = fun τ ↦ ((Finset.Icc a b).filter fun i ↦ t i = τ).card := rfl
+
 @[simp, grind =] theorem knotMult_apply (t : ℤ → ℝ) (a b : ℤ) (τ : ℝ) :
     knotMult t a b τ = ((Finset.Icc a b).filter fun i ↦ t i = τ).card := rfl
 
@@ -133,12 +139,14 @@ def IsClampedKnotVector (t : ℤ → ℝ) (p N : ℕ) (a b : ℝ) : Prop :=
     (∀ k ∈ Finset.Icc (-(p : ℤ)) 0, t k = a) ∧ a < t 1 ∧
     t ((N : ℤ) - (p : ℤ) - 1) < b ∧
     (∀ k ∈ Finset.Icc ((N : ℤ) - (p : ℤ)) (N : ℤ), t k = b)
+
 theorem isClampedKnotVector_def (t : ℤ → ℝ) (p N : ℕ) (a b : ℝ) :
     IsClampedKnotVector t p N a b ↔
       p + 1 ≤ N ∧ a < b ∧ Monotone t ∧
         (∀ k ∈ Finset.Icc (-(p : ℤ)) 0, t k = a) ∧ a < t 1 ∧
         t ((N : ℤ) - (p : ℤ) - 1) < b ∧
         (∀ k ∈ Finset.Icc ((N : ℤ) - (p : ℤ)) (N : ℤ), t k = b) := Iff.rfl
+
 @[simp, grind =] theorem isClampedKnotVector_iff (t : ℤ → ℝ) (p N : ℕ) (a b : ℝ) :
     IsClampedKnotVector t p N a b ↔
       p + 1 ≤ N ∧ a < b ∧ Monotone t ∧
@@ -152,27 +160,36 @@ variable {t : ℤ → ℝ} {p N : ℕ} {a b : ℝ}
 
 /-- Lower bound `p + 1 ≤ N` for a clamped knot vector. -/
 theorem IsClampedKnotVector.add_one_le (ht : IsClampedKnotVector t p N a b) : p + 1 ≤ N := ht.1
+
 /-- Strict endpoint ordering `a < b` for a clamped knot vector. -/
 theorem IsClampedKnotVector.lt_endpoints (ht : IsClampedKnotVector t p N a b) : a < b := ht.2.1
+
 /-- Monotonicity of a clamped knot vector. -/
 theorem IsClampedKnotVector.monotone (ht : IsClampedKnotVector t p N a b) : Monotone t := ht.2.2.1
+
 /-- Left clamping `t k = a` on `Finset.Icc (-p) 0`. -/
 theorem IsClampedKnotVector.left_clamped (ht : IsClampedKnotVector t p N a b) {k : ℤ}
     (hk : k ∈ Finset.Icc (-(p : ℤ)) 0) : t k = a := ht.2.2.2.1 k hk
+
 /-- Strict first interior step `a < t 1` for a clamped knot vector. -/
 theorem IsClampedKnotVector.lt_one (ht : IsClampedKnotVector t p N a b) : a < t 1 := ht.2.2.2.2.1
+
 /-- Strict last interior step `t (N - p - 1) < b` for a clamped knot vector. -/
 theorem IsClampedKnotVector.sub_one_lt (ht : IsClampedKnotVector t p N a b) :
     t ((N : ℤ) - (p : ℤ) - 1) < b := ht.2.2.2.2.2.1
+
 /-- Right clamping `t k = b` on `Finset.Icc (N - p) N`. -/
 theorem IsClampedKnotVector.right_clamped (ht : IsClampedKnotVector t p N a b) {k : ℤ}
     (hk : k ∈ Finset.Icc ((N : ℤ) - (p : ℤ)) (N : ℤ)) : t k = b := ht.2.2.2.2.2.2 k hk
+
 /-- Evaluation `t 0 = a` for a clamped knot vector on `[a, b]`. -/
 theorem IsClampedKnotVector.eval_zero (ht : IsClampedKnotVector t p N a b) : t 0 = a :=
   ht.left_clamped (Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩)
+
 /-- Evaluation `t (N - p) = b` for a clamped knot vector on `[a, b]`. -/
 theorem IsClampedKnotVector.eval_N_sub_p (ht : IsClampedKnotVector t p N a b) :
     t ((N : ℤ) - (p : ℤ)) = b := ht.right_clamped (Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩)
+
 /-- Evaluation `t N = b` for a clamped knot vector on `[a, b]`. -/
 theorem IsClampedKnotVector.eval_N (ht : IsClampedKnotVector t p N a b) : t (N : ℤ) = b :=
   ht.right_clamped (Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩)
@@ -181,8 +198,10 @@ end ClampedProjections
 
 /-- Single-span Bézier knot vector on `[a, b]`, equal to `a` for `k ≤ 0` and `b` for `k > 0`. -/
 def bezierKnotVector (a b : ℝ) (k : ℤ) : ℝ := if k ≤ 0 then a else b
+
 theorem bezierKnotVector_def (a b : ℝ) :
     bezierKnotVector a b = fun k ↦ if k ≤ 0 then a else b := rfl
+
 @[simp, grind =] theorem bezierKnotVector_apply (a b : ℝ) (k : ℤ) :
     bezierKnotVector a b k = if k ≤ 0 then a else b := rfl
 
@@ -210,8 +229,10 @@ theorem exists_not_isClampedKnotVector (p : ℕ) :
 /-- Finite set of breakpoint knot values `{t i : 0 ≤ i ≤ N}`. -/
 noncomputable def breakpointNodes (t : ℤ → ℝ) (N : ℕ) : Finset ℝ :=
   (Finset.Icc (0 : ℤ) (N : ℤ)).image t
+
 theorem breakpointNodes_def (t : ℤ → ℝ) (N : ℕ) :
     breakpointNodes t N = (Finset.Icc (0 : ℤ) (N : ℤ)).image t := rfl
+
 @[simp, grind =] theorem mem_breakpointNodes (t : ℤ → ℝ) (N : ℕ) (x : ℝ) :
     x ∈ breakpointNodes t N ↔ ∃ i ∈ Finset.Icc (0 : ℤ) (N : ℤ), t i = x := by
   simp [breakpointNodes_def]
@@ -219,8 +240,10 @@ theorem breakpointNodes_def (t : ℤ → ℝ) (N : ℕ) :
 /-- Finite set of interior and right-endpoint knot values `{t i : 1 ≤ i ≤ N}`. -/
 noncomputable def interiorAndRightNodes (t : ℤ → ℝ) (N : ℕ) : Finset ℝ :=
   (Finset.Icc (1 : ℤ) (N : ℤ)).image t
+
 theorem interiorAndRightNodes_def (t : ℤ → ℝ) (N : ℕ) :
     interiorAndRightNodes t N = (Finset.Icc (1 : ℤ) (N : ℤ)).image t := rfl
+
 @[simp, grind =] theorem mem_interiorAndRightNodes (t : ℤ → ℝ) (N : ℕ) (x : ℝ) :
     x ∈ interiorAndRightNodes t N ↔ ∃ i ∈ Finset.Icc (1 : ℤ) (N : ℤ), t i = x := by
   simp [interiorAndRightNodes_def]
@@ -249,8 +272,10 @@ noncomputable def zBasis (t : ℤ → ℝ) : ℕ → ℤ → ℝ → ℝ
   | p + 1, i, x =>
       ((x - t (i - 1)) / (t (i + (p : ℤ)) - t (i - 1))) * zBasis t p i x +
         ((t (i + (p : ℤ) + 1) - x) / (t (i + (p : ℤ) + 1) - t i)) * zBasis t p (i + 1) x
+
 theorem zBasis_zero_def (t : ℤ → ℝ) (i : ℤ) :
     zBasis t 0 i = fun x ↦ if t (i - 1) ≤ x ∧ x < t i then 1 else 0 := rfl
+
 @[simp, grind =] theorem zBasis_zero (t : ℤ → ℝ) (i : ℤ) (x : ℝ) :
     zBasis t 0 i x = if t (i - 1) ≤ x ∧ x < t i then 1 else 0 := rfl
 
@@ -305,10 +330,12 @@ theorem mem_Ico_of_zBasis_ne_zero {t : ℤ → ℝ} (ht : Monotone t) {p : ℕ} 
 theorem zBasis_eq_zero_of_lt_left {t : ℤ → ℝ} (ht : Monotone t) (p : ℕ) (i : ℤ) {x : ℝ}
     (hx : x < t (i - 1)) : zBasis t p i x = 0 := by
   by_contra hne; exact not_le_of_gt hx (mem_Ico_of_zBasis_ne_zero ht hne).1
+
 /-- Vanishing of `BSpline.zBasis t p i x` for `t (i + p) ≤ x` on a monotone knot sequence. -/
 theorem zBasis_eq_zero_of_right_le {t : ℤ → ℝ} (ht : Monotone t) (p : ℕ) (i : ℤ) {x : ℝ}
     (hx : t (i + (p : ℤ)) ≤ x) : zBasis t p i x = 0 := by
   by_contra hne; exact not_lt_of_ge hx (mem_Ico_of_zBasis_ne_zero ht hne).2
+
 /-- Vanishing of `BSpline.zBasis t p i x` outside `Set.Ico (t (i - 1)) (t (i + p))`. -/
 theorem zBasis_eq_zero_of_not_mem_Ico {t : ℤ → ℝ} (ht : Monotone t) (p : ℕ) (i : ℤ) {x : ℝ}
     (hx : x ∉ Set.Ico (t (i - 1)) (t (i + (p : ℤ)))) : zBasis t p i x = 0 := by
@@ -318,6 +345,7 @@ theorem zBasis_eq_zero_of_not_mem_Ico {t : ℤ → ℝ} (ht : Monotone t) (p : �
 theorem support_zBasis_subset_Ico {t : ℤ → ℝ} (ht : Monotone t) (p : ℕ) (i : ℤ) :
     Function.support (zBasis t p i) ⊆ Set.Ico (t (i - 1)) (t (i + (p : ℤ))) :=
   fun _ hx ↦ mem_Ico_of_zBasis_ne_zero ht hx
+
 /-- Support of `BSpline.zBasis t p i` is contained in `Set.Icc (t (i - 1)) (t (i + p))`. -/
 theorem support_zBasis_subset_Icc {t : ℤ → ℝ} (ht : Monotone t) (p : ℕ) (i : ℤ) :
     Function.support (zBasis t p i) ⊆ Set.Icc (t (i - 1)) (t (i + (p : ℤ))) :=
@@ -328,6 +356,7 @@ theorem zBasis_nonneg {t : ℤ → ℝ} (ht : Monotone t) (p : ℕ) (i : ℤ) (x
     0 ≤ zBasis t p i x := by
   have h := zBasis_eq_basis_shift t i p 0 x; rw [Nat.cast_zero, add_zero] at h
   exact h.symm ▸ BSpline.basis_nonneg (monotone_shift_knot ht i) p 0 x
+
 /-- Global upper bound `BSpline.zBasis t p i x ≤ 1` on any monotone knot sequence. -/
 theorem zBasis_le_one {t : ℤ → ℝ} (ht : Monotone t) (p : ℕ) (i : ℤ) (x : ℝ) :
     zBasis t p i x ≤ 1 := by
@@ -627,10 +656,12 @@ theorem tendsto_zBasis_clamped_right_endpoint_eq_zero_of_ne {t : ℤ → ℝ} {p
 noncomputable def zBasisDeriv (t : ℤ → ℝ) (p : ℕ) (i : ℤ) (x : ℝ) : ℝ :=
   ((p + 1 : ℝ) / (t (i + (p : ℤ)) - t (i - 1))) * zBasis t p i x -
     ((p + 1 : ℝ) / (t (i + (p : ℤ) + 1) - t i)) * zBasis t p (i + 1) x
+
 theorem zBasisDeriv_def (t : ℤ → ℝ) (p : ℕ) (i : ℤ) :
     zBasisDeriv t p i = fun x ↦
       ((p + 1 : ℝ) / (t (i + (p : ℤ)) - t (i - 1))) * zBasis t p i x -
         ((p + 1 : ℝ) / (t (i + (p : ℤ) + 1) - t i)) * zBasis t p (i + 1) x := rfl
+
 @[simp, grind =] theorem zBasisDeriv_apply (t : ℤ → ℝ) (p : ℕ) (i : ℤ) (x : ℝ) :
     zBasisDeriv t p i x =
       ((p + 1 : ℝ) / (t (i + (p : ℤ)) - t (i - 1))) * zBasis t p i x -

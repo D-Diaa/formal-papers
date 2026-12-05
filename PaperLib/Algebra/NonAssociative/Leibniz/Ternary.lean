@@ -88,9 +88,11 @@ variable {L : Type*} [AddCommGroup L] [TernaryBracket L] [IsLeftLeibniz3Ring L]
 
 @[simp, grind =] theorem add_lie3 (a₁ a₂ b c : L) : ⁅a₁ + a₂, b, c⁆ = ⁅a₁, b, c⁆ + ⁅a₂, b, c⁆ :=
   IsLeftLeibniz3Ring.add_lie3 a₁ a₂ b c
+
 @[simp, grind =] theorem lie3_add_mid (a b₁ b₂ c : L) :
     ⁅a, b₁ + b₂, c⁆ = ⁅a, b₁, c⁆ + ⁅a, b₂, c⁆ :=
   IsLeftLeibniz3Ring.lie3_add_mid a b₁ b₂ c
+
 @[simp, grind =] theorem lie3_add (a b c₁ c₂ : L) : ⁅a, b, c₁ + c₂⁆ = ⁅a, b, c₁⁆ + ⁅a, b, c₂⁆ :=
   IsLeftLeibniz3Ring.lie3_add a b c₁ c₂
 
@@ -101,37 +103,49 @@ theorem leibniz_lie3 (x y a b c : L) :
 
 @[simp, grind =] theorem zero_lie3 (b c : L) : ⁅(0 : L), b, c⁆ = 0 :=
   add_left_cancel (by rw [← add_lie3, zero_add, add_zero])
+
 @[simp, grind =] theorem lie3_zero_mid (a c : L) : ⁅a, (0 : L), c⁆ = 0 :=
   add_left_cancel (by rw [← lie3_add_mid, zero_add, add_zero])
+
 @[simp, grind =] theorem lie3_zero (a b : L) : ⁅a, b, (0 : L)⁆ = 0 :=
   add_left_cancel (by rw [← lie3_add, zero_add, add_zero])
+
 @[simp, grind =] theorem neg_lie3 (a b c : L) : ⁅-a, b, c⁆ = -⁅a, b, c⁆ :=
   eq_neg_of_add_eq_zero_left (by rw [← add_lie3, neg_add_cancel, zero_lie3])
+
 @[simp, grind =] theorem lie3_neg_mid (a b c : L) : ⁅a, -b, c⁆ = -⁅a, b, c⁆ :=
   eq_neg_of_add_eq_zero_left (by rw [← lie3_add_mid, neg_add_cancel, lie3_zero_mid])
+
 @[simp, grind =] theorem lie3_neg (a b c : L) : ⁅a, b, -c⁆ = -⁅a, b, c⁆ :=
   eq_neg_of_add_eq_zero_left (by rw [← lie3_add, neg_add_cancel, lie3_zero])
+
 @[simp, grind =] theorem sub_lie3 (a₁ a₂ b c : L) : ⁅a₁ - a₂, b, c⁆ = ⁅a₁, b, c⁆ - ⁅a₂, b, c⁆ := by
   rw [sub_eq_add_neg, add_lie3, neg_lie3, ← sub_eq_add_neg]
+
 @[simp, grind =] theorem lie3_sub_mid (a b₁ b₂ c : L) :
     ⁅a, b₁ - b₂, c⁆ = ⁅a, b₁, c⁆ - ⁅a, b₂, c⁆ := by
   rw [sub_eq_add_neg, lie3_add_mid, lie3_neg_mid, ← sub_eq_add_neg]
+
 @[simp, grind =] theorem lie3_sub (a b c₁ c₂ : L) : ⁅a, b, c₁ - c₂⁆ = ⁅a, b, c₁⁆ - ⁅a, b, c₂⁆ := by
   rw [sub_eq_add_neg, lie3_add, lie3_neg, ← sub_eq_add_neg]
 
 @[simp, grind =] theorem nsmul_lie3 (n : ℕ) (a b c : L) : ⁅n • a, b, c⁆ = n • ⁅a, b, c⁆ :=
   map_nsmul (AddMonoidHom.mk' (fun x ↦ ⁅x, b, c⁆) fun x y ↦ add_lie3 x y b c) n a
+
 @[simp, grind =] theorem lie3_nsmul_mid (n : ℕ) (a b c : L) : ⁅a, n • b, c⁆ = n • ⁅a, b, c⁆ :=
   map_nsmul (AddMonoidHom.mk' (fun x ↦ ⁅a, x, c⁆) fun x y ↦ lie3_add_mid a x y c) n b
+
 @[simp, grind =] theorem lie3_nsmul (n : ℕ) (a b c : L) : ⁅a, b, n • c⁆ = n • ⁅a, b, c⁆ :=
   map_nsmul (AddMonoidHom.mk' (fun x ↦ ⁅a, b, x⁆) fun x y ↦ lie3_add a b x y) n c
 
 /-- Integer scalar multiplication pulls out of the first argument of a left Leibniz $3$-bracket. -/
 theorem zsmul_lie3 (n : ℤ) (a b c : L) : ⁅n • a, b, c⁆ = n • ⁅a, b, c⁆ :=
   map_zsmul (AddMonoidHom.mk' (fun x ↦ ⁅x, b, c⁆) fun x y ↦ add_lie3 x y b c) n a
+
 /-- Integer scalar multiplication pulls out of the middle argument of a left Leibniz $3$-bracket. -/
 theorem lie3_zsmul_mid (n : ℤ) (a b c : L) : ⁅a, n • b, c⁆ = n • ⁅a, b, c⁆ :=
   map_zsmul (AddMonoidHom.mk' (fun x ↦ ⁅a, x, c⁆) fun x y ↦ lie3_add_mid a x y c) n b
+
 /-- Integer scalar multiplication pulls out of the third argument of a left Leibniz $3$-bracket. -/
 theorem lie3_zsmul (n : ℤ) (a b c : L) : ⁅a, b, n • c⁆ = n • ⁅a, b, c⁆ :=
   map_zsmul (AddMonoidHom.mk' (fun x ↦ ⁅a, b, x⁆) fun x y ↦ lie3_add a b x y) n c
@@ -140,10 +154,12 @@ theorem lie3_zsmul (n : ℤ) (a b c : L) : ⁅a, b, n • c⁆ = n • ⁅a, b, 
 theorem sum_lie3 {ι : Type*} (s : Finset ι) (f : ι → L) (b c : L) :
     ⁅∑ i ∈ s, f i, b, c⁆ = ∑ i ∈ s, ⁅f i, b, c⁆ :=
   map_sum (AddMonoidHom.mk' (fun x ↦ ⁅x, b, c⁆) fun x y ↦ add_lie3 x y b c) f s
+
 /-- Finite sums distribute through the middle argument of a left Leibniz $3$-bracket. -/
 theorem lie3_sum_mid {ι : Type*} (s : Finset ι) (f : ι → L) (a c : L) :
     ⁅a, ∑ i ∈ s, f i, c⁆ = ∑ i ∈ s, ⁅a, f i, c⁆ :=
   map_sum (AddMonoidHom.mk' (fun x ↦ ⁅a, x, c⁆) fun x y ↦ lie3_add_mid a x y c) f s
+
 /-- Finite sums distribute through the third argument of a left Leibniz $3$-bracket. -/
 theorem lie3_sum {ι : Type*} (s : Finset ι) (f : ι → L) (a b : L) :
     ⁅a, b, ∑ i ∈ s, f i⁆ = ∑ i ∈ s, ⁅a, b, f i⁆ :=
@@ -168,8 +184,10 @@ variable {R L : Type*} [CommSemiring R] [AddCommGroup L] [Module R L]
 
 @[simp, grind =] theorem smul_lie3 (r : R) (a b c : L) : ⁅r • a, b, c⁆ = r • ⁅a, b, c⁆ :=
   IsLeftLeibniz3Algebra.smul_lie3 r a b c
+
 @[simp, grind =] theorem lie3_smul_mid (r : R) (a b c : L) : ⁅a, r • b, c⁆ = r • ⁅a, b, c⁆ :=
   IsLeftLeibniz3Algebra.lie3_smul_mid r a b c
+
 @[simp, grind =] theorem lie3_smul (r : R) (a b c : L) : ⁅a, b, r • c⁆ = r • ⁅a, b, c⁆ :=
   IsLeftLeibniz3Algebra.lie3_smul r a b c
 
@@ -441,6 +459,7 @@ instance instTop : Top (LeftLeibniz3Ideal R L) where
 instance instInhabited : Inhabited (LeftLeibniz3Ideal R L) := ⟨⊤⟩
 
 @[simp] theorem mem_top (x : L) : x ∈ (⊤ : LeftLeibniz3Ideal R L) := trivial
+
 @[simp] theorem top_toSubmodule : (⊤ : LeftLeibniz3Ideal R L).toSubmodule = ⊤ := rfl
 
 instance instMin : Min (LeftLeibniz3Ideal R L) where
@@ -452,6 +471,7 @@ instance instMin : Min (LeftLeibniz3Ideal R L) where
 
 @[simp, grind =] theorem mem_inf {I₁ I₂ : LeftLeibniz3Ideal R L} {x : L} :
     x ∈ I₁ ⊓ I₂ ↔ x ∈ I₁ ∧ x ∈ I₂ := Iff.rfl
+
 @[simp] theorem inf_toSubmodule (I₁ I₂ : LeftLeibniz3Ideal R L) :
     (I₁ ⊓ I₂).toSubmodule = I₁.toSubmodule ⊓ I₂.toSubmodule := rfl
 
@@ -901,6 +921,7 @@ variable {R : Type*}
 def mk (a b : R) : LeftLeibniz3Witness R := (a, b)
 
 @[simp] theorem fst_mk (a b : R) : (mk a b).1 = a := rfl
+
 @[simp] theorem snd_mk (a b : R) : (mk a b).2 = b := rfl
 
 end Basic

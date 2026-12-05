@@ -33,14 +33,17 @@ variable {d : ℕ}
 def taylorPolyOrder (k : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i ∈ Finset.range (k + 1), (i.factorial : ℝ)⁻¹ * iteratedFDeriv ℝ i f x (fun _ ↦ y - x)
+
 /-- Unscaled homogeneous-differential sum $\sum_{i=0}^k D^i f(x)(y - x, \dots, y - x)$. -/
 def unscaledTaylorPolyOrder (k : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i ∈ Finset.range (k + 1), iteratedFDeriv ℝ i f x (fun _ ↦ y - x)
+
 /-- Multi-index partial derivative $D_s f = \partial_0^{s_0}\cdots\partial_{d-1}^{s_{d-1}} f$. -/
 def multiPartialDeriv (s : Fin d → ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
     EuclideanSpace ℝ (Fin d) → ℝ :=
   TauCeti.coordinateDeriv (List.flatten (List.ofFn fun j : Fin d ↦ List.replicate (s j) j)) f
+
 /-- Finite set of all multi-indices `s : Fin d → ℕ` with total order `∑ j, s j ≤ k`. -/
 def multiIndexFinset (d k : ℕ) : Finset (Fin d → ℕ) :=
   (Fintype.piFinset fun _ : Fin d ↦ Finset.range (k + 1)).filter fun s ↦ ∑ j, s j ≤ k
@@ -48,23 +51,30 @@ section ExplicitTaylor
 variable (k : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) (x y : EuclideanSpace ℝ (Fin d))
 theorem taylorPolyOrder_def : taylorPolyOrder k f x y = ∑ i ∈ Finset.range (k + 1),
     (i.factorial : ℝ)⁻¹ * iteratedFDeriv ℝ i f x (fun _ ↦ y - x) := by rfl
+
 @[simp, grind =] theorem taylorPolyOrder_zero :
     taylorPolyOrder 0 f x y = f x := by simp [taylorPolyOrder_def]
+
 @[simp, grind =] theorem taylorPolyOrder_self : taylorPolyOrder k f x x = f x := by
   rw [taylorPolyOrder_def, Finset.sum_range_succ']; simp [sub_self, fun i ↦
     (iteratedFDeriv ℝ (i + 1) f x).map_coord_zero (m := fun _ ↦ 0) 0 rfl]
+
 /-- Recursive step from order `k` to `k + 1` for `EuclideanSpace.taylorPolyOrder`. -/
 theorem taylorPolyOrder_succ : taylorPolyOrder (k + 1) f x y = taylorPolyOrder k f x y +
     ((k + 1).factorial : ℝ)⁻¹ * iteratedFDeriv ℝ (k + 1) f x (fun _ ↦ y - x) := by
   rw [taylorPolyOrder_def, taylorPolyOrder_def, Finset.sum_range_succ]
+
 /-- The $k$-th order Taylor polynomial of a constant function equals that constant. -/
 theorem taylorPolyOrder_const (c : ℝ) : taylorPolyOrder k (fun _ ↦ c) x y = c := by
   simp [taylorPolyOrder_def, Finset.sum_range_succ', iteratedFDeriv_const_of_ne]
+
 /-- Negation of `EuclideanSpace.taylorPolyOrder`. -/
 theorem taylorPolyOrder_neg : taylorPolyOrder k (-f) x y = -taylorPolyOrder k f x y := by
   simp [taylorPolyOrder_def, iteratedFDeriv_neg_apply, Finset.sum_neg_distrib]
+
 theorem unscaledTaylorPolyOrder_def : unscaledTaylorPolyOrder k f x y =
     ∑ i ∈ Finset.range (k + 1), iteratedFDeriv ℝ i f x (fun _ ↦ y - x) := by rfl
+
 @[simp, grind =] theorem unscaledTaylorPolyOrder_zero :
     unscaledTaylorPolyOrder 0 f x y = f x := by simp [unscaledTaylorPolyOrder_def]
 end ExplicitTaylor
@@ -79,6 +89,7 @@ theorem taylorPolyOrder_add (hf : ContDiffAt ℝ k f x) (hg : ContDiffAt ℝ k g
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   have hik : (i : WithTop ℕ∞) ≤ k := by exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
   rw [iteratedFDeriv_add_apply (hf.of_le hik) (hg.of_le hik), add_apply, mul_add]
+
 /-- Scalar multiplication of `EuclideanSpace.taylorPolyOrder` under $C^k$ regularity at `x`. -/
 theorem taylorPolyOrder_const_smul (hf : ContDiffAt ℝ k f x) (c : ℝ)
     (y : EuclideanSpace ℝ (Fin d)) :
@@ -87,10 +98,12 @@ theorem taylorPolyOrder_const_smul (hf : ContDiffAt ℝ k f x) (c : ℝ)
   have hs := iteratedFDeriv_const_smul_apply' (a := c)
     (hf.of_le (by exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)))
   simp only [smul_eq_mul] at hs; rw [hs, smul_apply, smul_eq_mul]; ring
+
 /-- Local congruence of `EuclideanSpace.taylorPolyOrder` for functions agreeing near `x`. -/
 theorem taylorPolyOrder_congr_nhds (h : f =ᶠ[𝓝 x] g) (y : EuclideanSpace ℝ (Fin d)) :
     taylorPolyOrder k f x y = taylorPolyOrder k g x y :=
   Finset.sum_congr rfl fun i _ ↦ by rw [(h.iteratedFDeriv ℝ i).eq_of_nhds]
+
 /-- For orders `k ≤ 1`, `unscaledTaylorPolyOrder` agrees with `taylorPolyOrder`. -/
 theorem unscaledTaylorPolyOrder_eq_taylorPolyOrder_of_le_one (hk : k ≤ 1)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
@@ -128,11 +141,14 @@ theorem exists_unscaledTaylorPolyOrder_ne_taylorPolyOrder {d : ℕ} (hd : 1 ≤ 
 theorem multiPartialDeriv_def (s : Fin d → ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
     multiPartialDeriv s f = TauCeti.coordinateDeriv
       (List.flatten (List.ofFn fun j : Fin d ↦ List.replicate (s j) j)) f := by rfl
+
 @[simp, grind =] theorem multiPartialDeriv_zero (f : EuclideanSpace ℝ (Fin d) → ℝ) :
     multiPartialDeriv (0 : Fin d → ℕ) f = f := by
   simp [multiPartialDeriv_def, Pi.zero_def, TauCeti.coordinateDeriv_nil]
+
 theorem multiIndexFinset_def (d k : ℕ) : multiIndexFinset d k =
     (Fintype.piFinset fun _ : Fin d ↦ Finset.range (k + 1)).filter fun s ↦ ∑ j, s j ≤ k := by rfl
+
 @[simp, grind =] theorem mem_multiIndexFinset {d k : ℕ} {s : Fin d → ℕ} :
     s ∈ multiIndexFinset d k ↔ ∑ j, s j ≤ k :=
   ⟨fun h ↦ (Finset.mem_filter.mp h).2, fun h ↦ Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr
@@ -148,6 +164,7 @@ private lemma contDiffAt_iteratedFDerivAlong {ls : List (EuclideanSpace ℝ (Fin
   | cons _ ls ih => simpa [TauCeti.iteratedFDerivAlong_cons] using ((ih (m := m + 1) (by
       simpa [add_assoc, add_comm] using hf)).fderiv_right
       (m := (m : WithTop ℕ∞)) (by norm_cast)).clm_apply contDiffAt_const
+
 private lemma iteratedFDerivAlong_ofFn_eq_at {k : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {x : EuclideanSpace ℝ (Fin d)} (hf : ContDiffAt ℝ k f x)
     (v : Fin k → EuclideanSpace ℝ (Fin d)) :
@@ -161,6 +178,7 @@ private lemma iteratedFDerivAlong_ofFn_eq_at {k : ℕ} {f : EuclideanSpace ℝ (
     rw [List.ofFn_succ, TauCeti.iteratedFDerivAlong_cons_apply, hev.fderiv_eq,
       fderiv_continuousMultilinear_apply_const_apply
         (hf.differentiableAt_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_self k))]; rfl
+
 private lemma iteratedFDerivAlong_perm_eq_at {vs ws : List (EuclideanSpace ℝ (Fin d))}
     (hperm : vs.Perm ws) {f : EuclideanSpace ℝ (Fin d) → ℝ} {x : EuclideanSpace ℝ (Fin d)}
     (hf : ContDiffAt ℝ (vs.length : ℕ) f x) :
@@ -182,12 +200,15 @@ private lemma iteratedFDerivAlong_perm_eq_at {vs ws : List (EuclideanSpace ℝ (
     simp only [TauCeti.iteratedFDerivAlong_cons_apply, TauCeti.iteratedFDerivAlong_cons]
     rw [hfd v, hfd w]; exact h2.isSymmSndFDerivAt (by simp) w v
   | trans h₁₂ _ ih₁ ih₂ => exact (ih₁ hf).trans (ih₂ (h₁₂.length_eq ▸ hf))
+
 private def coordCounts {i d : ℕ} (w : Fin i → Fin d) : Fin d → ℕ :=
   fun j ↦ (Finset.univ.filter fun p : Fin i ↦ w p = j).card
+
 private lemma perm_ofFn_flatten_replicate {i d : ℕ} (w : Fin i → Fin d) : (List.ofFn w).Perm
     (List.flatten (List.ofFn fun j : Fin d ↦ List.replicate (coordCounts w j) j)) := by
   rw [List.perm_iff_count]; intro j; simp [List.count_flatten, List.map_ofFn, List.sum_ofFn,
     List.count_ofFn, List.count_replicate, coordCounts]
+
 private lemma card_filter_counts_mul_prod_factorial {i d : ℕ} (s : Fin d → ℕ)
     (hs : ∑ j : Fin d, s j = i) : (Finset.univ.filter fun w : Fin i → Fin d ↦
       coordCounts w = s).card * ∏ j : Fin d, (s j).factorial = i.factorial := by
@@ -293,6 +314,7 @@ theorem taylorPolyOrder_eq_sum_multiIndex_of_contDiff {k : ℕ} {f : EuclideanSp
       ∑ s ∈ multiIndexFinset d k, ((∏ j : Fin d, ((s j).factorial : ℝ))⁻¹) *
         multiPartialDeriv s f x * ∏ j : Fin d, (y j - x j) ^ (s j) :=
   taylorPolyOrder_eq_sum_multiIndex hf.contDiffAt y
+
 /-- Multi-index Taylor polynomial equivalence on an open set `U` where `f` is $C^k$. -/
 theorem taylorPolyOrder_eq_sum_multiIndex_of_contDiffOn {k : ℕ}
     {f : EuclideanSpace ℝ (Fin d) → ℝ} {U : Set (EuclideanSpace ℝ (Fin d))} (hU : IsOpen U)
@@ -311,6 +333,7 @@ def IsHolderSmoothOn (β Kβ : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (A : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   0 < β ∧ 0 ≤ Kβ ∧ ContDiffOn ℝ ⌊β⌋₊ f A ∧
     ∀ x ∈ A, ∀ y ∈ A, |f y - EuclideanSpace.taylorPolyOrder ⌊β⌋₊ f x y| ≤ Kβ * ‖x - y‖ ^ β
+
 theorem isHolderSmoothOn_def (β Kβ : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (A : Set (EuclideanSpace ℝ (Fin d))) : IsHolderSmoothOn β Kβ f A = (0 < β ∧ 0 ≤ Kβ ∧
       ContDiffOn ℝ ⌊β⌋₊ f A ∧ ∀ x ∈ A, ∀ y ∈ A,
@@ -321,23 +344,28 @@ variable {β Kβ K₁ K₂ : ℝ} {f g : EuclideanSpace ℝ (Fin d) → ℝ}
 @[simp, grind =] theorem isHolderSmoothOn_iff : IsHolderSmoothOn β Kβ f A ↔ 0 < β ∧ 0 ≤ Kβ ∧
     ContDiffOn ℝ ⌊β⌋₊ f A ∧ ∀ x ∈ A, ∀ y ∈ A,
       |f y - EuclideanSpace.taylorPolyOrder ⌊β⌋₊ f x y| ≤ Kβ * ‖x - y‖ ^ β := by rfl
+
 /-- Monotonicity of `IsHolderSmoothOn` in the Hölder constant `Kβ`. -/
 theorem IsHolderSmoothOn.mono_const (h : IsHolderSmoothOn β K₁ f A) (hK : K₁ ≤ K₂) :
     IsHolderSmoothOn β K₂ f A := ⟨h.1, h.2.1.trans hK, h.2.2.1, fun _ hx _ hy ↦
   (h.2.2.2 _ hx _ hy).trans (mul_le_mul_of_nonneg_right hK (Real.rpow_nonneg (norm_nonneg _) _))⟩
+
 /-- Monotonicity of `IsHolderSmoothOn` under shrinking the domain `A`. -/
 theorem IsHolderSmoothOn.mono_set (h : IsHolderSmoothOn β Kβ f A) (hBA : B ⊆ A) :
     IsHolderSmoothOn β Kβ f B :=
   ⟨h.1, h.2.1, h.2.2.1.mono hBA, fun _ hx _ hy ↦ h.2.2.2 _ (hBA hx) _ (hBA hy)⟩
+
 /-- Every constant function is `(β, Kβ)`-Hölder smooth on any set for `0 < β` and `0 ≤ Kβ`. -/
 theorem isHolderSmoothOn_const (hβ : 0 < β) (hK : 0 ≤ Kβ) (c : ℝ)
     (A : Set (EuclideanSpace ℝ (Fin d))) : IsHolderSmoothOn β Kβ (fun _ ↦ c) A :=
   ⟨hβ, hK, contDiffOn_const, fun _ _ _ _ ↦ by
     rw [EuclideanSpace.taylorPolyOrder_const, sub_self, abs_zero]; positivity⟩
+
 /-- Negation preserves `IsHolderSmoothOn` unconditionally. -/
 theorem IsHolderSmoothOn.neg (h : IsHolderSmoothOn β Kβ f A) : IsHolderSmoothOn β Kβ (-f) A :=
   ⟨h.1, h.2.1, h.2.2.1.neg, fun x hx y hy ↦ by rw [Pi.neg_apply,
     EuclideanSpace.taylorPolyOrder_neg, neg_sub_neg, abs_sub_comm]; exact h.2.2.2 x hx y hy⟩
+
 /-- Sum of Hölder-smooth functions at points of ambient $C^{\lfloor\beta\rfloor}$ regularity. -/
 theorem IsHolderSmoothOn.add (hf : IsHolderSmoothOn β K₁ f A) (hg : IsHolderSmoothOn β K₂ g A)
     (hfat : ∀ x ∈ A, ContDiffAt ℝ ⌊β⌋₊ f x) (hgat : ∀ x ∈ A, ContDiffAt ℝ ⌊β⌋₊ g x) :
@@ -346,11 +374,13 @@ theorem IsHolderSmoothOn.add (hf : IsHolderSmoothOn β K₁ f A) (hg : IsHolderS
     rw [Pi.add_apply, EuclideanSpace.taylorPolyOrder_add (hfat x hx) (hgat x hx),
       add_sub_add_comm, add_mul]
     exact (abs_add_le _ _).trans (add_le_add (hf.2.2.2 x hx y hy) (hg.2.2.2 x hx y hy))⟩
+
 /-- On an open set, `IsHolderSmoothOn` is closed under addition. -/
 theorem IsHolderSmoothOn.add_of_isOpen (hA : IsOpen A) (hf : IsHolderSmoothOn β K₁ f A)
     (hg : IsHolderSmoothOn β K₂ g A) : IsHolderSmoothOn β (K₁ + K₂) (f + g) A :=
   hf.add hg (fun _ hx ↦ hf.2.2.1.contDiffAt (hA.mem_nhds hx))
     (fun _ hx ↦ hg.2.2.1.contDiffAt (hA.mem_nhds hx))
+
 /-- For `β < 1`, `IsHolderSmoothOn` is closed under addition on arbitrary sets. -/
 theorem IsHolderSmoothOn.add_of_lt_one (hβ : β < 1) (hf : IsHolderSmoothOn β K₁ f A)
     (hg : IsHolderSmoothOn β K₂ g A) : IsHolderSmoothOn β (K₁ + K₂) (f + g) A :=
@@ -358,6 +388,7 @@ theorem IsHolderSmoothOn.add_of_lt_one (hβ : β < 1) (hf : IsHolderSmoothOn β 
     have h1 := hf.2.2.2 x hx y hy; have h2 := hg.2.2.2 x hx y hy
     rw [Nat.floor_eq_zero.mpr hβ, EuclideanSpace.taylorPolyOrder_zero] at h1 h2 ⊢
     simpa [add_sub_add_comm, add_mul] using (abs_add_le _ _).trans (add_le_add h1 h2)⟩
+
 /-- Scalar multiple with ambient $C^{\lfloor\beta\rfloor}$ regularity. -/
 theorem IsHolderSmoothOn.smul (hf : IsHolderSmoothOn β Kβ f A)
     (hfat : ∀ x ∈ A, ContDiffAt ℝ ⌊β⌋₊ f x) (c : ℝ) :
@@ -365,10 +396,12 @@ theorem IsHolderSmoothOn.smul (hf : IsHolderSmoothOn β Kβ f A)
   ⟨hf.1, mul_nonneg (abs_nonneg c) hf.2.1, hf.2.2.1.const_smul c, fun x hx y hy ↦ by
     rw [EuclideanSpace.taylorPolyOrder_const_smul (hfat x hx), ← mul_sub, abs_mul, mul_assoc]
     exact mul_le_mul_of_nonneg_left (hf.2.2.2 x hx y hy) (abs_nonneg c)⟩
+
 /-- On an open set, `IsHolderSmoothOn` is closed under scalar multiplication. -/
 theorem IsHolderSmoothOn.smul_of_isOpen (hA : IsOpen A) (hf : IsHolderSmoothOn β Kβ f A)
     (c : ℝ) : IsHolderSmoothOn β (|c| * Kβ) (fun z ↦ c * f z) A :=
   hf.smul (fun _ hx ↦ hf.2.2.1.contDiffAt (hA.mem_nhds hx)) c
+
 /-- For `β < 1`, `IsHolderSmoothOn` is closed under scalar multiplication on arbitrary sets. -/
 theorem IsHolderSmoothOn.smul_of_lt_one (hβ : β < 1) (hf : IsHolderSmoothOn β Kβ f A)
     (c : ℝ) : IsHolderSmoothOn β (|c| * Kβ) (fun z ↦ c * f z) A :=
@@ -431,18 +464,21 @@ private lemma volume_box_pi (a b : Fin d → ℝ) :
       (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc).nullMeasurableSet]
   change (Measure.pi fun _ : Fin d ↦ (volume : Measure ℝ)) _ = _
   rw [Measure.pi_pi]; simp [Real.volume_Icc]
+
 private lemma volume_symm_box_pi (x : EuclideanSpace ℝ (Fin d)) {s : ℝ} (hs : 0 ≤ s) :
     (volume : Measure (EuclideanSpace ℝ (Fin d))) {y | ∀ j, y j ∈ Set.Icc (x j - s) (x j + s)} =
       ENNReal.ofReal ((2 * s) ^ d) := by
   rw [volume_box_pi, Finset.prod_congr rfl fun j _ ↦ congrArg ENNReal.ofReal
       (show x j + s - (x j - s) = 2 * s by ring), Finset.prod_const, Finset.card_univ,
     Fintype.card_fin, ← ENNReal.ofReal_pow (mul_nonneg zero_le_two hs)]
+
 private lemma dist_le_sqrt_mul_of_coord_le {x y : EuclideanSpace ℝ (Fin d)}
     {s : ℝ} (hs : 0 ≤ s) (hxy : ∀ j, |y j - x j| ≤ s) : dist y x ≤ Real.sqrt d * s := by
   rw [EuclideanSpace.dist_eq, ← Real.sqrt_sq hs, ← Real.sqrt_mul (Nat.cast_nonneg d)]
   exact Real.sqrt_le_sqrt <| by
     simpa [Finset.sum_const, Fintype.card_fin, nsmul_eq_mul, Real.dist_eq] using
       Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦ pow_le_pow_left₀ (abs_nonneg _) (hxy j) 2
+
 private lemma closedBall_subset_symm_box (x : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
     Metric.closedBall x r ⊆ {y | ∀ j, y j ∈ Set.Icc (x j - r) (x j + r)} := fun y hy j ↦
   let h := abs_le.mp ((by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (y - x) j :
@@ -454,6 +490,7 @@ and `ENNReal.ofReal c₀ * volume (Metric.closedBall x r) ≤ volume (A ∩ Metr
 def IsRegularSet (c₀ r₀ : ℝ) (A : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   0 < c₀ ∧ 0 < r₀ ∧ MeasurableSet A ∧ ∀ x ∈ A, ∀ r ∈ Set.Ioc 0 r₀,
     ENNReal.ofReal c₀ * volume (Metric.closedBall x r) ≤ volume (A ∩ Metric.closedBall x r)
+
 theorem isRegularSet_def (c₀ r₀ : ℝ) (A : Set (EuclideanSpace ℝ (Fin d))) :
     IsRegularSet c₀ r₀ A = (0 < c₀ ∧ 0 < r₀ ∧ MeasurableSet A ∧ ∀ x ∈ A, ∀ r ∈ Set.Ioc 0 r₀,
       ENNReal.ofReal c₀ * volume (Metric.closedBall x r) ≤
@@ -464,14 +501,17 @@ variable {c₀ c₀' r₀ r₀' : ℝ} {A : Set (EuclideanSpace ℝ (Fin d))}
 @[simp, grind =] theorem isRegularSet_iff : IsRegularSet c₀ r₀ A ↔ 0 < c₀ ∧ 0 < r₀ ∧
     MeasurableSet A ∧ ∀ x ∈ A, ∀ r ∈ Set.Ioc 0 r₀, ENNReal.ofReal c₀ *
       volume (Metric.closedBall x r) ≤ volume (A ∩ Metric.closedBall x r) := by rfl
+
 /-- Monotonicity of `IsRegularSet` when decreasing `c₀`. -/
 theorem IsRegularSet.mono_const (hA : IsRegularSet c₀ r₀ A) (hc' : 0 < c₀') (hcc' : c₀' ≤ c₀) :
     IsRegularSet c₀' r₀ A := ⟨hc', hA.2.1, hA.2.2.1, fun _ hx _ hr ↦
   (mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal hcc') bot_le).trans (hA.2.2.2 _ hx _ hr)⟩
+
 /-- Monotonicity of `IsRegularSet` when shrinking `r₀`. -/
 theorem IsRegularSet.mono_radius (hA : IsRegularSet c₀ r₀ A) (hr' : 0 < r₀') (hrr' : r₀' ≤ r₀) :
     IsRegularSet c₀ r₀' A :=
   ⟨hA.1, hr', hA.2.2.1, fun _ hx _ hr ↦ hA.2.2.2 _ hx _ ⟨hr.1, hr.2.trans hrr'⟩⟩
+
 private lemma volume_closedBall_pos_and_ne_top (x : EuclideanSpace ℝ (Fin d)) {r : ℝ}
     (hr : 0 < r) : 0 < volume (Metric.closedBall x r) ∧ volume (Metric.closedBall x r) ≠ ⊤ :=
   let s : ℝ := r / ((d : ℝ) + 1); have hs : 0 < s := by positivity
@@ -483,6 +523,7 @@ private lemma volume_closedBall_pos_and_ne_top (x : EuclideanSpace ℝ (Fin d)) 
             Real.sqrt d ≤ (d : ℝ) + 1) hs.le).trans_eq (by dsimp only [s]; field_simp)))),
     ne_top_of_le_ne_top (volume_symm_box_pi x hr.le ▸ ENNReal.ofReal_ne_top)
       (measure_mono (closedBall_subset_symm_box x r))⟩
+
 /-- Every nonempty regular set satisfies `c₀ ≤ 1`. -/
 theorem IsRegularSet.le_one_of_nonempty (hA : IsRegularSet c₀ r₀ A) (hne : A.Nonempty) :
     c₀ ≤ 1 := by
@@ -490,6 +531,7 @@ theorem IsRegularSet.le_one_of_nonempty (hA : IsRegularSet c₀ r₀ A) (hne : A
   exact ENNReal.ofReal_le_one.mp ((ENNReal.mul_le_mul_iff_left hp.ne' ht).mp <|
     (hA.2.2.2 x hx r₀ ⟨hA.2.1, le_rfl⟩).trans
       (by rw [one_mul]; exact measure_mono inter_subset_right))
+
 /-- Every nonempty regular set has strictly positive Lebesgue volume. -/
 theorem IsRegularSet.volume_pos_of_nonempty (hA : IsRegularSet c₀ r₀ A) (hne : A.Nonempty) :
     0 < volume A := by
@@ -508,6 +550,7 @@ def HasStrongDensity (c₀ r₀ μmin μmax : ℝ) (P : Measure (EuclideanSpace 
     (pX : EuclideanSpace ℝ (Fin d) → ℝ), IsCompact A ∧ MeasureTheory.IsRegularSet c₀ r₀ A ∧
       (P = volume.withDensity fun x ↦ ENNReal.ofReal (pX x)) ∧ (∀ x ∉ A, pX x = 0) ∧
       (∀ x ∈ A, μmin ≤ pX x ∧ pX x ≤ μmax) ∧ Measurable pX
+
 theorem hasStrongDensity_def (c₀ r₀ μmin μmax : ℝ) (P : Measure (EuclideanSpace ℝ (Fin d))) :
     HasStrongDensity c₀ r₀ μmin μmax P = (IsProbabilityMeasure P ∧
       ∃ (A : Set (EuclideanSpace ℝ (Fin d))) (pX : EuclideanSpace ℝ (Fin d) → ℝ),
@@ -522,6 +565,7 @@ variable {c₀ c₀' r₀ r₀' μmin μmin' μmax μmax' : ℝ} {P : Measure (E
       (pX : EuclideanSpace ℝ (Fin d) → ℝ), IsCompact A ∧ MeasureTheory.IsRegularSet c₀ r₀ A ∧
         (P = volume.withDensity fun x ↦ ENNReal.ofReal (pX x)) ∧ (∀ x ∉ A, pX x = 0) ∧
         (∀ x ∈ A, μmin ≤ pX x ∧ pX x ≤ μmax) ∧ Measurable pX := by rfl
+
 /-- Support-like properties of the compact regular witness `(A, pX)` under `HasStrongDensity`. -/
 theorem HasStrongDensity.exists_support_witness (hP : HasStrongDensity c₀ r₀ μmin μmax P) :
     ∃ (A : Set (EuclideanSpace ℝ (Fin d))) (pX : EuclideanSpace ℝ (Fin d) → ℝ),
@@ -552,24 +596,29 @@ theorem HasStrongDensity.exists_support_witness (hP : HasStrongDensity c₀ r₀
     rw [← setLIntegral_const, hPeq, withDensity_apply']
     exact setLIntegral_mono_ae' (hAreg.2.2.1.inter isClosed_closedBall.measurableSet)
       (Filter.Eventually.of_forall fun y hy ↦ ENNReal.ofReal_le_ofReal (hpbounds y hy.1).1)
+
 /-- Under `HasStrongDensity c₀ r₀ μmin μmax P`, necessarily `μmin ≤ μmax`. -/
 theorem HasStrongDensity.le_max (hP : HasStrongDensity c₀ r₀ μmin μmax P) : μmin ≤ μmax :=
   let ⟨_, _, _, _, _, _, hb, _, _, _, ⟨x, hx⟩, _⟩ := hP.exists_support_witness
   (hb x hx).1.trans (hb x hx).2
+
 /-- Under `HasStrongDensity c₀ r₀ μmin μmax P`, necessarily `0 < μmax`. -/
 theorem HasStrongDensity.max_pos (hP : HasStrongDensity c₀ r₀ μmin μmax P) : 0 < μmax := by
   obtain ⟨A, _, _, _, _, _, _, _, _, hPA, _, _, _, hu, _⟩ := hP.exists_support_witness
   by_contra hle; have h1 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal μmax * volume A := hPA ▸ hu A
   simp [ENNReal.ofReal_eq_zero.mpr (not_lt.mp hle)] at h1
+
 /-- Under `HasStrongDensity c₀ r₀ μmin μmax P`, the regularity constant satisfies `c₀ ≤ 1`. -/
 theorem HasStrongDensity.c₀_le_one (hP : HasStrongDensity c₀ r₀ μmin μmax P) : c₀ ≤ 1 :=
   let ⟨_, _, _, hr, _, _, _, _, _, _, hne, _⟩ := hP.exists_support_witness
   hr.le_one_of_nonempty hne
+
 /-- Monotonicity of `HasStrongDensity` in `[μmin, μmax]`. -/
 theorem HasStrongDensity.mono_bounds (hP : HasStrongDensity c₀ r₀ μmin μmax P)
     (hmin : μmin' ≤ μmin) (hmax : μmax ≤ μmax') : HasStrongDensity c₀ r₀ μmin' μmax' P :=
   let ⟨h1, A, p, h2, h3, h4, h5, hb, h6⟩ := hP
   ⟨h1, A, p, h2, h3, h4, h5, fun x hx ↦ ⟨hmin.trans (hb x hx).1, (hb x hx).2.trans hmax⟩, h6⟩
+
 /-- Monotonicity of `HasStrongDensity` in `(c₀, r₀)`. -/
 theorem HasStrongDensity.mono_regularity (hP : HasStrongDensity c₀ r₀ μmin μmax P)
     (hc' : 0 < c₀') (hcc' : c₀' ≤ c₀) (hr' : 0 < r₀') (hrr' : r₀' ≤ r₀) :
@@ -581,18 +630,23 @@ end ProbabilityTheory
 namespace EuclideanSpace
 /-- The closed unit hypercube $[0, 1]^d \subset \mathbb{R}^d$. -/
 def closedUnitCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) := {x | ∀ j, x j ∈ Set.Icc (0 : ℝ) 1}
+
 theorem closedUnitCube_def (d : ℕ) :
     closedUnitCube d = {x : EuclideanSpace ℝ (Fin d) | ∀ j, x j ∈ Set.Icc (0 : ℝ) 1} := by rfl
+
 @[simp, grind =] theorem mem_closedUnitCube {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ closedUnitCube d ↔ ∀ j, x j ∈ Set.Icc (0 : ℝ) 1 := by rfl
+
 /-- `EuclideanSpace.closedUnitCube d` is closed. -/
 theorem isClosed_closedUnitCube (d : ℕ) : IsClosed (closedUnitCube d) :=
   (show closedUnitCube d = ⋂ j : Fin d, (EuclideanSpace.proj (𝕜 := ℝ) j) ⁻¹' Set.Icc 0 1 by
     ext x; simp) ▸ isClosed_iInter fun j ↦
       isClosed_Icc.preimage (EuclideanSpace.proj (𝕜 := ℝ) j).continuous
+
 /-- `EuclideanSpace.closedUnitCube d` is Borel measurable. -/
 theorem measurableSet_closedUnitCube (d : ℕ) : MeasurableSet (closedUnitCube d) :=
   (isClosed_closedUnitCube d).measurableSet
+
 /-- `EuclideanSpace.closedUnitCube d` is compact. -/
 theorem isCompact_closedUnitCube (d : ℕ) : IsCompact (closedUnitCube d) :=
   Metric.isCompact_of_isClosed_isBounded (isClosed_closedUnitCube d) (Metric.isBounded_iff.mpr
@@ -602,10 +656,12 @@ theorem isCompact_closedUnitCube (d : ℕ) : IsCompact (closedUnitCube d) :=
       have h1 := Set.mem_Icc.mp (mem_closedUnitCube.mp hx j)
       have h2 := Set.mem_Icc.mp (mem_closedUnitCube.mp hy j)
       exact abs_le.mpr ⟨by linarith [h1.1, h2.2], by linarith [h1.2, h2.1]⟩⟩)
+
 /-- The Lebesgue volume of `EuclideanSpace.closedUnitCube d` equals `1`. -/
 @[simp] theorem volume_closedUnitCube (d : ℕ) :
     (volume : Measure (EuclideanSpace ℝ (Fin d))) (closedUnitCube d) = 1 := by
   rw [closedUnitCube_def, MeasureTheory.volume_box_pi]; simp
+
 /-- `EuclideanSpace.closedUnitCube d` is `(((4 * Real.sqrt d)⁻¹) ^ d, 1)`-regular for `d : ℕ`. -/
 theorem isRegularSet_closedUnitCube (d : ℕ) :
     MeasureTheory.IsRegularSet (((4 * Real.sqrt d)⁻¹) ^ d) 1 (closedUnitCube d) := by
@@ -637,6 +693,7 @@ theorem isRegularSet_closedUnitCube (d : ℕ) :
       rw [show Real.sqrt d * s = r / 2 by dsimp only [s]; field_simp [hsd.ne']]; linarith [hr.1]
     have h1 := hy j; dsimp only [a, b] at h1
     split_ifs at h1 <;> exact abs_le.mpr ⟨by linarith [h1.1], by linarith [h1.2]⟩
+
 /-- The uniform probability measure `volume.restrict (closedUnitCube d)` satisfies
 `HasStrongDensity` with `c₀ = ((4 * Real.sqrt d)⁻¹) ^ d`, `r₀ = 1`, `μmin = 1`, `μmax = 1`. -/
 theorem hasStrongDensity_restrict_closedUnitCube (d : ℕ) :

@@ -36,9 +36,11 @@ private lemma unitI_mem_T : unitI ∈ binaryTetrahedralSubgroup := by
   refine binaryDihedralUnitarySubgroup_two_le_binaryTetrahedralSubgroup ?_
   rw [show unitI = binaryDihedralUnitaryRotation 2 by ext <;> simp]
   exact binaryDihedralUnitaryRotation_mem 2
+
 private lemma unitJ_mem_T : unitJ ∈ binaryTetrahedralSubgroup :=
   binaryDihedralUnitarySubgroup_two_le_binaryTetrahedralSubgroup
     (unitJ_mem_binaryDihedralUnitarySubgroup 2)
+
 private lemma unitK_mem_T : unitK ∈ binaryTetrahedralSubgroup := by
   rw [show unitK = unitI * unitJ by ext <;> simp]; exact mul_mem unitI_mem_T unitJ_mem_T
 
@@ -74,15 +76,19 @@ private lemma coord_sq_of_mem_binaryTetrahedral {q : unitary ℍ[ℝ]}
       rw [Submonoid.coe_mul]; simp, neg_sq] at h
 
 private noncomputable def halfSign (b : Bool) : ℝ := if b then 1 / 2 else -1 / 2
+
 private lemma halfSign_sq (b : Bool) : halfSign b ^ 2 = 1 / 4 := by cases b <;> norm_num [halfSign]
+
 private lemma halfSign_decide_of_sq {x : ℝ} (hx : x ^ 2 = 1 / 4) :
     halfSign (decide (0 < x)) = x := by
   rcases sq_eq_one_iff.mp (by linarith : (2 * x) ^ 2 = 1) with hp | hm
   exacts [by rw [show x = 1 / 2 by linarith]; norm_num [halfSign],
     by rw [show x = -1 / 2 by linarith]; norm_num [halfSign]]
+
 private noncomputable def halfQuat (s : Bool × Bool × Bool) : unitary ℍ[ℝ] :=
   ⟨⟨1 / 2, halfSign s.1, halfSign s.2.1, halfSign s.2.2⟩, (mem_unitary_iff_normSq_eq_one _).mpr
     (by rw [normSq_def']; nlinarith [halfSign_sq s.1, halfSign_sq s.2.1, halfSign_sq s.2.2])⟩
+
 private lemma halfQuat_mem_binaryTetrahedral (s : Bool × Bool × Bool) :
     halfQuat s ∈ binaryTetrahedralSubgroup := by
   classical
@@ -107,9 +113,12 @@ private lemma halfQuat_mem_binaryTetrahedral (s : Bool × Bool × Bool) :
   have hbij : Function.Bijective encode :=
     (Fintype.bijective_iff_injective_and_card encode).mpr ⟨hinj, by rw [hcard_half]; decide⟩
   obtain ⟨g, rfl⟩ := hbij.2 s; rw [hleft g]; exact g.1.2
+
 private noncomputable def hurwitzOmega : unitary ℍ[ℝ] := halfQuat (true, true, true)
+
 @[simp] private lemma coe_hurwitzOmega : (hurwitzOmega : ℍ[ℝ]) = ⟨1 / 2, 1 / 2, 1 / 2, 1 / 2⟩ := by
   ext <;> norm_num [hurwitzOmega, halfQuat, halfSign]
+
 private lemma hurwitzOmega_mem_binaryTetrahedral : hurwitzOmega ∈ binaryTetrahedralSubgroup :=
   halfQuat_mem_binaryTetrahedral (true, true, true)
 

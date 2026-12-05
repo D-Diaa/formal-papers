@@ -544,6 +544,7 @@ end ZonalLegendreS2
 section MonomialQuadratureS2
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev S2 := Metric.sphere (0 : E3) 1
 
 private noncomputable def fin3EquivFinrank : Fin 3 ≃ Fin (Module.finrank ℝ E3) :=

@@ -57,6 +57,7 @@ open scoped MatrixGroups
 /-- Level-$1$, weight-$10$ modular form $E_4 E_6 \in M_{10}(\mathrm{SL}_2(\mathbb{Z}))$. -/
 noncomputable def e4MulE6ModularForm : ModularForm 𝒮ℒ 10 :=
   ModularForm.mcast (by decide) (E₄.mul E₆)
+
 /-- Definitional characterization of `e4MulE6ModularForm` as the weight-cast product `E₄.mul E₆`. -/
 theorem e4MulE6ModularForm_def :
     e4MulE6ModularForm = ModularForm.mcast (by decide) (E₄.mul E₆) := rfl

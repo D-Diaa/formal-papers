@@ -85,37 +85,46 @@ variable {V W : Type*} {G G' : SimpleGraph V} {H : SimpleGraph W}
 positive integers to every pair of adjacent vertices. -/
 def IsCoprimeLabeling (G : SimpleGraph V) (f : V → ℕ+) : Prop :=
   Function.Injective f ∧ ∀ ⦃u v : V⦄, G.Adj u v → (f u).Coprime (f v)
+
 /-- Definitional expansion of `SimpleGraph.IsCoprimeLabeling`. -/
 theorem isCoprimeLabeling_def (G : SimpleGraph V) (f : V → ℕ+) :
     G.IsCoprimeLabeling f =
       (Function.Injective f ∧ ∀ ⦃u v : V⦄, G.Adj u v → (f u).Coprime (f v)) := rfl
+
 @[simp, grind =] theorem isCoprimeLabeling_iff {f : V → ℕ+} :
     G.IsCoprimeLabeling f ↔
       Function.Injective f ∧ ∀ ⦃u v : V⦄, G.Adj u v → (f u).Coprime (f v) := Iff.rfl
+
 /-- Every coprime labeling is injective. -/
 theorem IsCoprimeLabeling.injective {f : V → ℕ+} (hf : G.IsCoprimeLabeling f) :
     Function.Injective f := hf.1
+
 /-- Adjacent vertices carry coprime `ℕ+` labels under a coprime labeling. -/
 theorem IsCoprimeLabeling.coprime {f : V → ℕ+} (hf : G.IsCoprimeLabeling f) ⦃u v : V⦄
     (hadj : G.Adj u v) : (f u).Coprime (f v) := hf.2 hadj
+
 /-- Adjacent vertices carry `Nat.Coprime` labels under a coprime labeling. -/
 theorem IsCoprimeLabeling.nat_coprime {f : V → ℕ+} (hf : G.IsCoprimeLabeling f) ⦃u v : V⦄
     (hadj : G.Adj u v) : Nat.Coprime (f u : ℕ) (f v : ℕ) :=
   PNat.coprime_coe.mpr (hf.coprime hadj)
+
 /-- Anti-monotonicity of coprime labelings along spanning subgraphs `G ≤ G'`. -/
 theorem IsCoprimeLabeling.mono {f : V → ℕ+} (hle : G ≤ G') (hf : G'.IsCoprimeLabeling f) :
     G.IsCoprimeLabeling f :=
   ⟨hf.injective, fun _ _ hadj ↦ hf.coprime (hle hadj)⟩
+
 /-- Pulling back a coprime labeling along a graph embedding `e : H ↪g G` yields a coprime labeling
 of `H`. -/
 theorem IsCoprimeLabeling.comp_embedding (e : H ↪g G) {f : V → ℕ+} (hf : G.IsCoprimeLabeling f) :
     H.IsCoprimeLabeling (f ∘ e) :=
   ⟨hf.injective.comp e.injective, fun _ _ hadj ↦ hf.coprime (e.map_adj_iff.mpr hadj)⟩
+
 /-- Graph isomorphisms preserve and reflect coprime labelings under composition. -/
 theorem isCoprimeLabeling_comp_iso_iff (e : H ≃g G) {f : V → ℕ+} :
     H.IsCoprimeLabeling (f ∘ e) ↔ G.IsCoprimeLabeling f :=
   ⟨fun hf ↦ by simpa [Function.comp_def] using hf.comp_embedding e.symm.toEmbedding,
     fun hf ↦ hf.comp_embedding e.toEmbedding⟩
+
 /-- On an edgeless graph `⊥`, coprime labelings are precisely injective maps `V → ℕ+`. -/
 theorem isCoprimeLabeling_bot_iff {f : V → ℕ+} :
     (⊥ : SimpleGraph V).IsCoprimeLabeling f ↔ Function.Injective f :=
@@ -127,32 +136,40 @@ coprime. -/
 def IsBoundedCoprimeLabeling (G : SimpleGraph V) (k : ℕ) (f : V → ℕ+) : Prop :=
   Nat.card V ≤ k ∧ Function.Injective f ∧ (∀ v : V, (f v : ℕ) ≤ k) ∧
     ∀ ⦃u v : V⦄, G.Adj u v → (f u).Coprime (f v)
+
 /-- Definitional expansion of `SimpleGraph.IsBoundedCoprimeLabeling`. -/
 theorem isBoundedCoprimeLabeling_def (G : SimpleGraph V) (k : ℕ) (f : V → ℕ+) :
     G.IsBoundedCoprimeLabeling k f =
       (Nat.card V ≤ k ∧ Function.Injective f ∧ (∀ v : V, (f v : ℕ) ≤ k) ∧
         ∀ ⦃u v : V⦄, G.Adj u v → (f u).Coprime (f v)) := rfl
+
 @[simp, grind =] theorem isBoundedCoprimeLabeling_iff {k : ℕ} {f : V → ℕ+} :
     G.IsBoundedCoprimeLabeling k f ↔
       Nat.card V ≤ k ∧ Function.Injective f ∧ (∀ v : V, (f v : ℕ) ≤ k) ∧
         ∀ ⦃u v : V⦄, G.Adj u v → (f u).Coprime (f v) := Iff.rfl
+
 /-- Every `k`-bounded coprime labeling satisfies `Nat.card V ≤ k`. -/
 theorem IsBoundedCoprimeLabeling.card_le {k : ℕ} {f : V → ℕ+}
     (hf : G.IsBoundedCoprimeLabeling k f) : Nat.card V ≤ k := hf.1
+
 /-- Every `k`-bounded coprime labeling is injective. -/
 theorem IsBoundedCoprimeLabeling.injective {k : ℕ} {f : V → ℕ+}
     (hf : G.IsBoundedCoprimeLabeling k f) : Function.Injective f := hf.2.1
+
 /-- Every vertex label under a `k`-bounded coprime labeling is at most `k`. -/
 theorem IsBoundedCoprimeLabeling.le {k : ℕ} {f : V → ℕ+} (hf : G.IsBoundedCoprimeLabeling k f)
     (v : V) : (f v : ℕ) ≤ k := hf.2.2.1 v
+
 /-- Adjacent vertices carry coprime labels under a `k`-bounded coprime labeling. -/
 theorem IsBoundedCoprimeLabeling.coprime {k : ℕ} {f : V → ℕ+}
     (hf : G.IsBoundedCoprimeLabeling k f) ⦃u v : V⦄ (hadj : G.Adj u v) : (f u).Coprime (f v) :=
   hf.2.2.2 hadj
+
 /-- Every `k`-bounded coprime labeling is a coprime labeling. -/
 theorem IsBoundedCoprimeLabeling.isCoprimeLabeling {k : ℕ} {f : V → ℕ+}
     (hf : G.IsBoundedCoprimeLabeling k f) : G.IsCoprimeLabeling f :=
   ⟨hf.injective, hf.coprime⟩
+
 /-- Any graph admitting a `k`-bounded coprime labeling has a finite vertex type. -/
 theorem IsBoundedCoprimeLabeling.finite {k : ℕ} {f : V → ℕ+}
     (hf : G.IsBoundedCoprimeLabeling k f) : Finite V := by
@@ -161,10 +178,12 @@ theorem IsBoundedCoprimeLabeling.finite {k : ℕ} {f : V → ℕ+}
   have hsub : (f u : ℕ) - 1 = (f v : ℕ) - 1 := congrArg Fin.val huv
   have hu := (f u).pos; have hv := (f v).pos
   exact hf.injective (PNat.eq (by omega))
+
 /-- Anti-monotonicity of `k`-bounded coprime labelings along spanning subgraphs `G ≤ G'`. -/
 theorem IsBoundedCoprimeLabeling.anti_left {k : ℕ} {f : V → ℕ+} (hle : G ≤ G')
     (hf : G'.IsBoundedCoprimeLabeling k f) : G.IsBoundedCoprimeLabeling k f :=
   ⟨hf.card_le, hf.injective, hf.le, fun _ _ hadj ↦ hf.coprime (hle hadj)⟩
+
 /-- Upward monotonicity of `k`-bounded coprime labelings in the label bound `k`. -/
 theorem IsBoundedCoprimeLabeling.mono_right {k k' : ℕ} {f : V → ℕ+} (hk : k ≤ k')
     (hf : G.IsBoundedCoprimeLabeling k f) : G.IsBoundedCoprimeLabeling k' f :=
@@ -217,39 +236,49 @@ adjacent vertices. -/
 def IsPrimeLabeling (G : SimpleGraph V) (f : V → ℕ+) : Prop :=
   Set.BijOn f Set.univ {m : ℕ+ | (m : ℕ) ≤ Nat.card V} ∧
     ∀ ⦃u v : V⦄, G.Adj u v → (f u).Coprime (f v)
+
 /-- Definitional expansion of `SimpleGraph.IsPrimeLabeling`. -/
 theorem isPrimeLabeling_def (G : SimpleGraph V) (f : V → ℕ+) :
     G.IsPrimeLabeling f =
       (Set.BijOn f Set.univ {m : ℕ+ | (m : ℕ) ≤ Nat.card V} ∧
         ∀ ⦃u v : V⦄, G.Adj u v → (f u).Coprime (f v)) := rfl
+
 @[simp, grind =] theorem isPrimeLabeling_iff {f : V → ℕ+} :
     G.IsPrimeLabeling f ↔
       Set.BijOn f Set.univ {m : ℕ+ | (m : ℕ) ≤ Nat.card V} ∧
         ∀ ⦃u v : V⦄, G.Adj u v → (f u).Coprime (f v) := Iff.rfl
+
 /-- Bijection component of a prime labeling onto `{1, ..., Nat.card V}`. -/
 theorem IsPrimeLabeling.bijOn {f : V → ℕ+} (hf : G.IsPrimeLabeling f) :
     Set.BijOn f Set.univ {m : ℕ+ | (m : ℕ) ≤ Nat.card V} := hf.1
+
 /-- Edge-coprimality component of a prime labeling. -/
 theorem IsPrimeLabeling.coprime {f : V → ℕ+} (hf : G.IsPrimeLabeling f) ⦃u v : V⦄
     (hadj : G.Adj u v) : (f u).Coprime (f v) := hf.2 hadj
+
 /-- Every prime labeling is injective. -/
 theorem IsPrimeLabeling.injective {f : V → ℕ+} (hf : G.IsPrimeLabeling f) :
     Function.Injective f := Set.injOn_univ.mp hf.bijOn.injOn
+
 /-- Every label under a prime labeling is at most `Nat.card V`. -/
 theorem IsPrimeLabeling.le_card {f : V → ℕ+} (hf : G.IsPrimeLabeling f) (v : V) :
     (f v : ℕ) ≤ Nat.card V := hf.bijOn.mapsTo (Set.mem_univ v)
+
 /-- Every positive integer `m ≤ Nat.card V` appears as a vertex label under a prime labeling. -/
 theorem IsPrimeLabeling.exists_eq_of_le {f : V → ℕ+} (hf : G.IsPrimeLabeling f) {m : ℕ+}
     (hm : (m : ℕ) ≤ Nat.card V) : ∃ v : V, f v = m := by
   obtain ⟨v, -, rfl⟩ := hf.bijOn.surjOn hm; exact ⟨v, rfl⟩
+
 /-- Every prime labeling is a `Nat.card V`-bounded coprime labeling. -/
 theorem IsPrimeLabeling.isBoundedCoprimeLabeling {f : V → ℕ+} (hf : G.IsPrimeLabeling f) :
     G.IsBoundedCoprimeLabeling (Nat.card V) f :=
   ⟨le_rfl, hf.injective, hf.le_card, hf.coprime⟩
+
 /-- Every prime labeling is a coprime labeling. -/
 theorem IsPrimeLabeling.isCoprimeLabeling {f : V → ℕ+} (hf : G.IsPrimeLabeling f) :
     G.IsCoprimeLabeling f :=
   hf.isBoundedCoprimeLabeling.isCoprimeLabeling
+
 /-- Pigeonhole characterization of prime labelings: `f : V → ℕ+` is a prime labeling of `G` if and
 only if `f` is injective, bounded above by `Nat.card V`, and coprime on adjacent vertices. -/
 theorem isPrimeLabeling_iff_injective_and_le {f : V → ℕ+} :
@@ -258,14 +287,17 @@ theorem isPrimeLabeling_iff_injective_and_le {f : V → ℕ+} :
         ∀ ⦃u v : V⦄, G.Adj u v → (f u).Coprime (f v) :=
   ⟨fun hf ↦ ⟨hf.injective, hf.le_card, hf.coprime⟩,
     fun ⟨hinj, hle, hcop⟩ ↦ ⟨bijOn_univ_of_injective_of_le_card hinj hle, hcop⟩⟩
+
 /-- A `Nat.card V`-bounded coprime labeling is equivalent to a prime labeling. -/
 theorem isBoundedCoprimeLabeling_card_iff_isPrimeLabeling {f : V → ℕ+} :
     G.IsBoundedCoprimeLabeling (Nat.card V) f ↔ G.IsPrimeLabeling f := by
   rw [isBoundedCoprimeLabeling_iff, isPrimeLabeling_iff_injective_and_le, and_iff_right le_rfl]
+
 /-- Anti-monotonicity of prime labelings along spanning subgraphs `G ≤ G'`. -/
 theorem IsPrimeLabeling.mono {f : V → ℕ+} (hle : G ≤ G') (hf : G'.IsPrimeLabeling f) :
     G.IsPrimeLabeling f :=
   ⟨hf.bijOn, fun _ _ hadj ↦ hf.coprime (hle hadj)⟩
+
 /-- Graph isomorphisms preserve and reflect prime labelings under composition. -/
 theorem isPrimeLabeling_comp_iso_iff (e : H ≃g G) {f : V → ℕ+} :
     H.IsPrimeLabeling (f ∘ e) ↔ G.IsPrimeLabeling f := by
@@ -275,18 +307,23 @@ theorem isPrimeLabeling_comp_iso_iff (e : H ≃g G) {f : V → ℕ+} :
 
 /-- A simple graph `G` is prime-labeled if it admits a prime labeling `f : V → ℕ+`. -/
 def IsPrimeLabeled (G : SimpleGraph V) : Prop := ∃ f, G.IsPrimeLabeling f
+
 /-- Definitional expansion of `SimpleGraph.IsPrimeLabeled`. -/
 theorem isPrimeLabeled_def (G : SimpleGraph V) :
     G.IsPrimeLabeled = ∃ f, G.IsPrimeLabeling f := rfl
+
 @[simp, grind =] theorem isPrimeLabeled_iff :
     G.IsPrimeLabeled ↔ ∃ f, G.IsPrimeLabeling f := Iff.rfl
+
 /-- Anti-monotonicity of `IsPrimeLabeled` along spanning subgraphs `G ≤ G'`. -/
 theorem IsPrimeLabeled.mono (hle : G ≤ G') (hG' : G'.IsPrimeLabeled) : G.IsPrimeLabeled :=
   let ⟨f, hf⟩ := hG'; ⟨f, hf.mono hle⟩
+
 /-- Being prime-labeled is invariant under graph isomorphism. -/
 theorem Iso.isPrimeLabeled_iff (e : G ≃g H) : G.IsPrimeLabeled ↔ H.IsPrimeLabeled :=
   ⟨fun ⟨f, hf⟩ ↦ ⟨f ∘ e.symm, (isPrimeLabeling_comp_iso_iff e.symm).mpr hf⟩,
     fun ⟨f, hf⟩ ↦ ⟨f ∘ e, (isPrimeLabeling_comp_iso_iff e).mpr hf⟩⟩
+
 /-- Every edgeless graph `⊥` on a finite vertex type is prime-labeled. -/
 theorem isPrimeLabeled_bot [Finite V] : (⊥ : SimpleGraph V).IsPrimeLabeled := by
   let e := Finite.equivFin V
@@ -303,26 +340,32 @@ def IsNeighborhoodPrimeLabeling (G : SimpleGraph V) (f : V → ℕ+) : Prop :=
   Set.BijOn f Set.univ {m : ℕ+ | (m : ℕ) ≤ Nat.card V} ∧
     ∀ v : V, 2 ≤ (G.neighborSet v).ncard →
       ∀ d : ℕ, (∀ u ∈ G.neighborSet v, d ∣ (f u : ℕ)) → d = 1
+
 /-- Definitional expansion of `SimpleGraph.IsNeighborhoodPrimeLabeling`. -/
 theorem isNeighborhoodPrimeLabeling_def (G : SimpleGraph V) (f : V → ℕ+) :
     G.IsNeighborhoodPrimeLabeling f =
       (Set.BijOn f Set.univ {m : ℕ+ | (m : ℕ) ≤ Nat.card V} ∧
         ∀ v : V, 2 ≤ (G.neighborSet v).ncard →
           ∀ d : ℕ, (∀ u ∈ G.neighborSet v, d ∣ (f u : ℕ)) → d = 1) := rfl
+
 @[simp, grind =] theorem isNeighborhoodPrimeLabeling_iff {f : V → ℕ+} :
     G.IsNeighborhoodPrimeLabeling f ↔
       Set.BijOn f Set.univ {m : ℕ+ | (m : ℕ) ≤ Nat.card V} ∧
         ∀ v : V, 2 ≤ (G.neighborSet v).ncard →
           ∀ d : ℕ, (∀ u ∈ G.neighborSet v, d ∣ (f u : ℕ)) → d = 1 := Iff.rfl
+
 /-- Bijection component of a neighborhood-prime labeling. -/
 theorem IsNeighborhoodPrimeLabeling.bijOn {f : V → ℕ+} (hf : G.IsNeighborhoodPrimeLabeling f) :
     Set.BijOn f Set.univ {m : ℕ+ | (m : ℕ) ≤ Nat.card V} := hf.1
+
 /-- Every neighborhood-prime labeling is injective. -/
 theorem IsNeighborhoodPrimeLabeling.injective {f : V → ℕ+} (hf : G.IsNeighborhoodPrimeLabeling f) :
     Function.Injective f := Set.injOn_univ.mp hf.bijOn.injOn
+
 /-- Every label under a neighborhood-prime labeling is at most `Nat.card V`. -/
 theorem IsNeighborhoodPrimeLabeling.le_card {f : V → ℕ+} (hf : G.IsNeighborhoodPrimeLabeling f)
     (v : V) : (f v : ℕ) ≤ Nat.card V := hf.bijOn.mapsTo (Set.mem_univ v)
+
 /-- Pigeonhole characterization of neighborhood-prime labelings via injectivity and upper bound
 `Nat.card V`. -/
 theorem isNeighborhoodPrimeLabeling_iff_injective_and_le {f : V → ℕ+} :
@@ -332,6 +375,7 @@ theorem isNeighborhoodPrimeLabeling_iff_injective_and_le {f : V → ℕ+} :
           ∀ d : ℕ, (∀ u ∈ G.neighborSet v, d ∣ (f u : ℕ)) → d = 1 :=
   ⟨fun hf ↦ ⟨hf.injective, hf.le_card, hf.2⟩,
     fun ⟨hinj, hle, hnbhd⟩ ↦ ⟨bijOn_univ_of_injective_of_le_card hinj hle, hnbhd⟩⟩
+
 /-- At any locally finite vertex `v`, every common divisor of `{(f u : ℕ) | u ∈ G.neighborSet v}`
 equals `1` if and only if `(G.neighborFinset v).gcd (fun u ↦ (f u : ℕ)) = 1`. -/
 theorem forall_dvd_neighborSet_eq_one_iff_gcd_eq_one (v : V) [Fintype (G.neighborSet v)]
@@ -341,6 +385,7 @@ theorem forall_dvd_neighborSet_eq_one_iff_gcd_eq_one (v : V) [Fintype (G.neighbo
   ⟨fun h ↦ h _ fun u hu ↦ Finset.gcd_dvd ((G.mem_neighborFinset v u).mpr hu),
     fun hgcd d hd ↦ Nat.eq_one_of_dvd_one
       (hgcd ▸ Finset.dvd_gcd fun u hu ↦ hd u ((G.mem_neighborFinset v u).mp hu) : d ∣ 1)⟩
+
 /-- Finite `Finset.gcd` characterization of `SimpleGraph.IsNeighborhoodPrimeLabeling`. -/
 theorem isNeighborhoodPrimeLabeling_iff_finset_gcd [Fintype V] [DecidableRel G.Adj]
     {f : V → ℕ+} :
@@ -358,9 +403,11 @@ theorem isNeighborhoodPrimeLabeling_iff_finset_gcd [Fintype V] [DecidableRel G.A
 neighborhood-prime labeling. -/
 def IsNeighborhoodPrimeGraph (G : SimpleGraph V) : Prop :=
   ∃ f, G.IsNeighborhoodPrimeLabeling f
+
 /-- Definitional expansion of `SimpleGraph.IsNeighborhoodPrimeGraph`. -/
 theorem isNeighborhoodPrimeGraph_def (G : SimpleGraph V) :
     G.IsNeighborhoodPrimeGraph = ∃ f, G.IsNeighborhoodPrimeLabeling f := rfl
+
 @[simp, grind =] theorem isNeighborhoodPrimeGraph_iff :
     G.IsNeighborhoodPrimeGraph ↔ ∃ f, G.IsNeighborhoodPrimeLabeling f := Iff.rfl
 
@@ -418,16 +465,21 @@ variable {V W : Type*} {G G' : SimpleGraph V} {H : SimpleGraph W}
 /-- The `i`-th prime number (`0`-indexed: `2, 3, 5, ...`) packaged as an element of `ℕ+`. -/
 noncomputable def nthPrimePNat (i : ℕ) : ℕ+ :=
   ⟨Nat.nth Nat.Prime i, (Nat.prime_nth_prime i).pos⟩
+
 /-- Definitional expansion of `SimpleGraph.nthPrimePNat`. -/
 theorem nthPrimePNat_def (i : ℕ) :
     nthPrimePNat i = ⟨Nat.nth Nat.Prime i, (Nat.prime_nth_prime i).pos⟩ := rfl
+
 @[simp, grind =] theorem coe_nthPrimePNat (i : ℕ) :
     (nthPrimePNat i : ℕ) = Nat.nth Nat.Prime i := rfl
+
 /-- Every `nthPrimePNat i` is prime in `ℕ+`. -/
 theorem prime_nthPrimePNat (i : ℕ) : (nthPrimePNat i).Prime := Nat.prime_nth_prime i
+
 /-- Every `nthPrimePNat i` is at least `2`. -/
 theorem two_le_coe_nthPrimePNat (i : ℕ) : 2 ≤ (nthPrimePNat i : ℕ) :=
   (Nat.prime_nth_prime i).two_le
+
 /-- Every `nthPrimePNat i` is at least `i + 2`. -/
 theorem add_two_le_coe_nthPrimePNat (i : ℕ) : i + 2 ≤ (nthPrimePNat i : ℕ) := by
   induction i with
@@ -436,14 +488,18 @@ theorem add_two_le_coe_nthPrimePNat (i : ℕ) : i + 2 ≤ (nthPrimePNat i : ℕ)
     have hlt : (nthPrimePNat i : ℕ) < (nthPrimePNat (i + 1) : ℕ) :=
       Nat.nth_strictMono Nat.infinite_setOfPred_prime (Nat.lt_succ_self i)
     omega
+
 /-- `nthPrimePNat` is strictly monotone. -/
 theorem nthPrimePNat_strictMono : StrictMono nthPrimePNat := fun _ _ hij ↦
   Nat.nth_strictMono Nat.infinite_setOfPred_prime hij
+
 /-- `nthPrimePNat` is injective. -/
 theorem nthPrimePNat_injective : Function.Injective nthPrimePNat :=
   nthPrimePNat_strictMono.injective
+
 @[simp, grind =] theorem nthPrimePNat_inj {i j : ℕ} :
     nthPrimePNat i = nthPrimePNat j ↔ i = j := nthPrimePNat_injective.eq_iff
+
 /-- Two indexed primes `nthPrimePNat i` and `nthPrimePNat j` are coprime if and only if `i ≠ j`. -/
 @[simp, grind =] theorem coprime_nthPrimePNat_iff {i j : ℕ} :
     (nthPrimePNat i).Coprime (nthPrimePNat j) ↔ i ≠ j := by
@@ -475,23 +531,28 @@ vertex types the defining set of bounds is nonempty and attains its least elemen
 exists). -/
 noncomputable def minimumCoprimeLabel (G : SimpleGraph V) : ℕ :=
   sInf {k : ℕ | ∃ f, G.IsBoundedCoprimeLabeling k f}
+
 /-- Definitional expansion of `SimpleGraph.minimumCoprimeLabel`. -/
 theorem minimumCoprimeLabel_def (G : SimpleGraph V) :
     G.minimumCoprimeLabel = sInf {k : ℕ | ∃ f, G.IsBoundedCoprimeLabeling k f} := rfl
+
 /-- On a finite vertex type, `G.minimumCoprimeLabel` is the least `k : ℕ` for which `G` admits a
 `k`-bounded coprime labeling. -/
 theorem isLeast_minimumCoprimeLabel [Finite V] (G : SimpleGraph V) :
     IsLeast {k : ℕ | ∃ f, G.IsBoundedCoprimeLabeling k f} G.minimumCoprimeLabel :=
   ⟨Nat.sInf_mem (let ⟨k, f, hf⟩ := exists_isBoundedCoprimeLabeling G; ⟨k, f, hf⟩),
     fun _ hk ↦ Nat.sInf_le hk⟩
+
 /-- On a finite vertex type, `G` admits a `G.minimumCoprimeLabel`-bounded coprime labeling. -/
 theorem exists_isBoundedCoprimeLabeling_minimumCoprimeLabel [Finite V] (G : SimpleGraph V) :
     ∃ f, G.IsBoundedCoprimeLabeling G.minimumCoprimeLabel f :=
   (isLeast_minimumCoprimeLabel G).1
+
 /-- Any `k`-bounded coprime labeling of `G` witnesses `G.minimumCoprimeLabel ≤ k`. -/
 theorem minimumCoprimeLabel_le_of_isBoundedCoprimeLabeling {k : ℕ} {f : V → ℕ+}
     (hf : G.IsBoundedCoprimeLabeling k f) : G.minimumCoprimeLabel ≤ k :=
   Nat.sInf_le ⟨f, hf⟩
+
 /-- On a finite vertex type, `G.minimumCoprimeLabel ≤ k` holds if and only if `G` admits a
 `k`-bounded coprime labeling. -/
 theorem minimumCoprimeLabel_le_iff [Finite V] {k : ℕ} :
@@ -499,16 +560,19 @@ theorem minimumCoprimeLabel_le_iff [Finite V] {k : ℕ} :
   ⟨fun hle ↦ let ⟨f, hf⟩ := exists_isBoundedCoprimeLabeling_minimumCoprimeLabel G
       ⟨f, hf.mono_right hle⟩,
     fun ⟨_, hf⟩ ↦ minimumCoprimeLabel_le_of_isBoundedCoprimeLabeling hf⟩
+
 /-- On a finite vertex type, `Nat.card V ≤ G.minimumCoprimeLabel`. -/
 theorem card_le_minimumCoprimeLabel [Finite V] (G : SimpleGraph V) :
     Nat.card V ≤ G.minimumCoprimeLabel :=
   let ⟨_, hf⟩ := exists_isBoundedCoprimeLabeling_minimumCoprimeLabel G; hf.card_le
+
 /-- Monotonicity of `minimumCoprimeLabel` along spanning subgraphs `G ≤ G'` on a finite vertex
 type. -/
 theorem minimumCoprimeLabel_mono [Finite V] (hle : G ≤ G') :
     G.minimumCoprimeLabel ≤ G'.minimumCoprimeLabel :=
   let ⟨_, hf⟩ := exists_isBoundedCoprimeLabeling_minimumCoprimeLabel G'
   minimumCoprimeLabel_le_of_isBoundedCoprimeLabeling (hf.anti_left hle)
+
 /-- Graph isomorphisms preserve `minimumCoprimeLabel`. -/
 theorem Iso.minimumCoprimeLabel_eq (e : G ≃g H) :
     G.minimumCoprimeLabel = H.minimumCoprimeLabel := by
@@ -516,6 +580,7 @@ theorem Iso.minimumCoprimeLabel_eq (e : G ≃g H) :
   congr 1; ext k
   exact ⟨fun ⟨f, hf⟩ ↦ ⟨f ∘ e.symm, (isBoundedCoprimeLabeling_comp_iso_iff e.symm).mpr hf⟩,
     fun ⟨f, hf⟩ ↦ ⟨f ∘ e, (isBoundedCoprimeLabeling_comp_iso_iff e).mpr hf⟩⟩
+
 /-- A finite simple graph `G` is prime-labeled if and only if
 `G.minimumCoprimeLabel = Nat.card V`. -/
 theorem isPrimeLabeled_iff_minimumCoprimeLabel_eq_card [Finite V] :
@@ -526,6 +591,7 @@ theorem isPrimeLabeled_iff_minimumCoprimeLabel_eq_card [Finite V] :
     fun heq ↦ ?_⟩
   obtain ⟨f, hf⟩ := exists_isBoundedCoprimeLabeling_minimumCoprimeLabel G
   exact ⟨f, isBoundedCoprimeLabeling_card_iff_isPrimeLabeling.mp (heq ▸ hf)⟩
+
 /-- Every edgeless graph `⊥` on a finite vertex type has `minimumCoprimeLabel` equal to
 `Nat.card V`. -/
 @[simp] theorem minimumCoprimeLabel_bot [Finite V] :
@@ -544,10 +610,13 @@ def pathPrimeLabeling (n : ℕ) (i : Fin n) : ℕ+ := ⟨i.val + 1, Nat.succ_pos
 /-- Definitional expansion of `SimpleGraph.pathPrimeLabeling`. -/
 theorem pathPrimeLabeling_def (n : ℕ) (i : Fin n) :
     pathPrimeLabeling n i = ⟨i.val + 1, Nat.succ_pos _⟩ := rfl
+
 @[simp, grind =] theorem coe_pathPrimeLabeling (n : ℕ) (i : Fin n) :
     (pathPrimeLabeling n i : ℕ) = i.val + 1 := rfl
+
 private lemma pathPrimeLabeling_injective (n : ℕ) : Function.Injective (pathPrimeLabeling n) :=
   fun _ _ h ↦ Fin.ext (Nat.succ_inj.mp (congrArg PNat.val h))
+
 /-- For every `n : ℕ`, `pathPrimeLabeling n` is a prime labeling of `pathGraph n`. -/
 theorem isPrimeLabeling_pathPrimeLabeling (n : ℕ) :
     (pathGraph n).IsPrimeLabeling (pathPrimeLabeling n) := by
@@ -559,9 +628,11 @@ theorem isPrimeLabeling_pathPrimeLabeling (n : ℕ) :
     exact Nat.coprime_self_add_right.mpr (Nat.coprime_one_right _)
   · rw [← hji, show j.val + 1 + 1 = (j.val + 1) + 1 from rfl]
     exact (Nat.coprime_self_add_right.mpr (Nat.coprime_one_right _)).symm
+
 /-- Every path graph `pathGraph n` is prime-labeled. -/
 theorem isPrimeLabeled_pathGraph (n : ℕ) : (pathGraph n).IsPrimeLabeled :=
   ⟨pathPrimeLabeling n, isPrimeLabeling_pathPrimeLabeling n⟩
+
 /-- Every path graph `pathGraph n` has minimum coprime label `n`. -/
 @[simp] theorem minimumCoprimeLabel_pathGraph (n : ℕ) :
     (pathGraph n).minimumCoprimeLabel = n := by
@@ -601,6 +672,7 @@ theorem not_isNeighborhoodPrimeLabeling_pathPrimeLabeling_of_four_le {n : ℕ} (
     · dsimp [v] at hvu; omega
     · dsimp [v] at huv; omega
   omega
+
 /-- The sequential labeling `pathPrimeLabeling n` is a neighborhood-prime labeling of
 `pathGraph n` if and only if `n ≤ 3`. -/
 theorem isNeighborhoodPrimeLabeling_pathPrimeLabeling_iff {n : ℕ} :
@@ -619,14 +691,17 @@ theorem isNeighborhoodPrimeLabeling_pathPrimeLabeling_iff {n : ℕ} :
 def pathNeighborhoodPrimeLabeling (n : ℕ) (i : Fin n) : ℕ+ :=
   ⟨if i.val % 2 = 0 then i.val / 2 + 1 else (n + 1) / 2 + i.val / 2 + 1, by
     split_ifs <;> exact Nat.succ_pos _⟩
+
 /-- Definitional expansion of `SimpleGraph.pathNeighborhoodPrimeLabeling`. -/
 theorem pathNeighborhoodPrimeLabeling_def (n : ℕ) (i : Fin n) :
     pathNeighborhoodPrimeLabeling n i =
       ⟨if i.val % 2 = 0 then i.val / 2 + 1 else (n + 1) / 2 + i.val / 2 + 1, by
         split_ifs <;> exact Nat.succ_pos _⟩ := rfl
+
 @[simp, grind =] theorem coe_pathNeighborhoodPrimeLabeling (n : ℕ) (i : Fin n) :
     (pathNeighborhoodPrimeLabeling n i : ℕ) =
       if i.val % 2 = 0 then i.val / 2 + 1 else (n + 1) / 2 + i.val / 2 + 1 := rfl
+
 /-- For every `n : ℕ`, `pathNeighborhoodPrimeLabeling n` is a neighborhood-prime labeling of
 `pathGraph n`. -/
 theorem isNeighborhoodPrimeLabeling_pathNeighborhoodPrimeLabeling (n : ℕ) :
@@ -652,6 +727,7 @@ theorem isNeighborhoodPrimeLabeling_pathNeighborhoodPrimeLabeling (n : ℕ) :
       simp only [coe_pathNeighborhoodPrimeLabeling, u₁, u₂]; split_ifs <;> omega
     rw [hconsec] at hd₂
     exact Nat.eq_one_of_dvd_one ((Nat.dvd_add_right hd₁).mp hd₂)
+
 /-- Every path graph `pathGraph n` is a neighborhood-prime graph (Patel–Shrimali, 2015). -/
 theorem isNeighborhoodPrimeGraph_pathGraph (n : ℕ) :
     (pathGraph n).IsNeighborhoodPrimeGraph :=
@@ -659,11 +735,14 @@ theorem isNeighborhoodPrimeGraph_pathGraph (n : ℕ) :
 
 /-- Sequential positive-integer labeling `i ↦ i + 1` of `Fin n` for `cycleGraph n`. -/
 def cyclePrimeLabeling (n : ℕ) (i : Fin n) : ℕ+ := ⟨i.val + 1, Nat.succ_pos _⟩
+
 /-- Definitional expansion of `SimpleGraph.cyclePrimeLabeling`. -/
 theorem cyclePrimeLabeling_def (n : ℕ) (i : Fin n) :
     cyclePrimeLabeling n i = ⟨i.val + 1, Nat.succ_pos _⟩ := rfl
+
 @[simp, grind =] theorem coe_cyclePrimeLabeling (n : ℕ) (i : Fin n) :
     (cyclePrimeLabeling n i : ℕ) = i.val + 1 := rfl
+
 private lemma coprime_of_sub_val_eq_one {n : ℕ} {u v : Fin n} (h : (u - v).val = 1) :
     (cyclePrimeLabeling n u).Coprime (cyclePrimeLabeling n v) := by
   rw [← PNat.coprime_coe, coe_cyclePrimeLabeling, coe_cyclePrimeLabeling]
@@ -677,6 +756,7 @@ private lemma coprime_of_sub_val_eq_one {n : ℕ} {u v : Fin n} (h : (u - v).val
     have hu0 : u.val = 0 := by have := v.isLt; omega
     rw [hu0]
     exact Nat.coprime_one_left _
+
 /-- For every `n : ℕ`, `cyclePrimeLabeling n` is a prime labeling of `cycleGraph n`. -/
 theorem isPrimeLabeling_cyclePrimeLabeling (n : ℕ) :
     (cycleGraph n).IsPrimeLabeling (cyclePrimeLabeling n) := by
@@ -685,9 +765,11 @@ theorem isPrimeLabeling_cyclePrimeLabeling (n : ℕ) :
   rcases cycleGraph_adj'.mp hadj with huv | hvu
   · exact coprime_of_sub_val_eq_one huv
   · exact (coprime_of_sub_val_eq_one hvu).symm
+
 /-- Every cycle graph `cycleGraph n` is prime-labeled. -/
 theorem isPrimeLabeled_cycleGraph (n : ℕ) : (cycleGraph n).IsPrimeLabeled :=
   ⟨cyclePrimeLabeling n, isPrimeLabeling_cyclePrimeLabeling n⟩
+
 /-- Every cycle graph `cycleGraph n` has minimum coprime label `n`. -/
 @[simp] theorem minimumCoprimeLabel_cycleGraph (n : ℕ) :
     (cycleGraph n).minimumCoprimeLabel = n := by
@@ -705,10 +787,13 @@ to `1` and rim vertex `some i` to `nthPrimePNat i.val`. -/
 noncomputable def wheelCoprimeLabeling (n : ℕ) : Option (Fin n) → ℕ+
   | none => 1
   | some i => nthPrimePNat i.val
+
 /-- Definitional expansion of `SimpleGraph.wheelCoprimeLabeling`. -/
 theorem wheelCoprimeLabeling_def (n : ℕ) (x : Option (Fin n)) :
     wheelCoprimeLabeling n x = match x with | none => 1 | some i => nthPrimePNat i.val := rfl
+
 @[simp, grind =] theorem wheelCoprimeLabeling_none (n : ℕ) : wheelCoprimeLabeling n none = 1 := rfl
+
 @[simp, grind =] theorem wheelCoprimeLabeling_some (n : ℕ) (i : Fin n) :
     wheelCoprimeLabeling n (some i) = nthPrimePNat i.val := rfl
 
@@ -801,13 +886,17 @@ def wheelGraphThreeIsoTopFinFour : wheelGraph 3 ≃g (⊤ : SimpleGraph (Fin 4))
 theorem wheelGraphThreeIsoTopFinFour_def :
     (wheelGraphThreeIsoTopFinFour : Option (Fin 3) → Fin 4) =
       fun x ↦ match x with | none => 0 | some i => i.succ := rfl
+
 @[simp, grind =] theorem wheelGraphThreeIsoTopFinFour_none :
     wheelGraphThreeIsoTopFinFour none = 0 := rfl
+
 @[simp, grind =] theorem wheelGraphThreeIsoTopFinFour_some (i : Fin 3) :
     wheelGraphThreeIsoTopFinFour (some i) = i.succ := rfl
+
 /-- The wheel graph $W_3$ (`wheelGraph 3`) is not prime-labeled. -/
 theorem not_isPrimeLabeled_wheelGraph_three : ¬ (wheelGraph 3).IsPrimeLabeled :=
   wheelGraphThreeIsoTopFinFour.isPrimeLabeled_iff.not.mpr not_isPrimeLabeled_top_fin_four
+
 /-- The complete graph $K_4$ (`⊤ : SimpleGraph (Fin 4)`) has minimum coprime label `5`, achieved
 by the label tuple `(1, 2, 3, 5)`. -/
 @[simp] theorem minimumCoprimeLabel_top_fin_four :
@@ -827,10 +916,12 @@ by the label tuple `(1, 2, 3, 5)`. -/
       not_isPrimeLabeled_top_fin_four
         (isPrimeLabeled_iff_minimumCoprimeLabel_eq_card.mpr (by simpa using h4))
     omega
+
 /-- The wheel graph $W_3$ (`wheelGraph 3`) has minimum coprime label `5`. -/
 @[simp] theorem minimumCoprimeLabel_wheelGraph_three :
     (wheelGraph 3).minimumCoprimeLabel = 5 :=
   wheelGraphThreeIsoTopFinFour.minimumCoprimeLabel_eq.trans minimumCoprimeLabel_top_fin_four
+
 /-- The sequential map `pathPrimeLabeling 4` (`i ↦ i + 1`) is a neighborhood-prime labeling of
 $K_4$ (`⊤ : SimpleGraph (Fin 4)`). -/
 theorem isNeighborhoodPrimeLabeling_top_fin_four :
@@ -842,10 +933,12 @@ theorem isNeighborhoodPrimeLabeling_top_fin_four :
     have hd3 : d ∣ 3 := by simpa using hd 2 (by decide : (0 : Fin 4) ≠ 2)
     exact Nat.eq_one_of_dvd_one ((Nat.dvd_add_right hd2).mp (show d ∣ 2 + 1 from hd3))
   · exact Nat.eq_one_of_dvd_one (by simpa using hd 0 hv0)
+
 /-- The complete graph $K_4$ is a neighborhood-prime graph (despite not being prime-labeled). -/
 theorem isNeighborhoodPrimeGraph_top_fin_four :
     (⊤ : SimpleGraph (Fin 4)).IsNeighborhoodPrimeGraph :=
   ⟨pathPrimeLabeling 4, isNeighborhoodPrimeLabeling_top_fin_four⟩
+
 /-- The wheel graph $W_3$ is a neighborhood-prime graph (despite not being prime-labeled). -/
 theorem isNeighborhoodPrimeGraph_wheelGraph_three :
     (wheelGraph 3).IsNeighborhoodPrimeGraph :=
@@ -864,11 +957,13 @@ odd-indexed primes `nthPrimePNat (2 * k + 1)` to color `1`. -/
 noncomputable def twoColoringCoprimeLabeling {V : Type*} [Finite V] {G : SimpleGraph V}
     (c : G.Coloring (Fin 2)) (v : V) : ℕ+ :=
   nthPrimePNat (2 * (Finite.equivFin V v).val + (c v).val)
+
 /-- Definitional expansion of `SimpleGraph.twoColoringCoprimeLabeling`. -/
 theorem twoColoringCoprimeLabeling_def {V : Type*} [Finite V] {G : SimpleGraph V}
     (c : G.Coloring (Fin 2)) (v : V) :
     twoColoringCoprimeLabeling c v =
       nthPrimePNat (2 * (Finite.equivFin V v).val + (c v).val) := rfl
+
 /-- For every proper `2`-coloring `c : G.Coloring (Fin 2)` on a finite graph `G`,
 `twoColoringCoprimeLabeling c` is a coprime labeling of `G`. -/
 theorem isCoprimeLabeling_twoColoringCoprimeLabeling {V : Type*} [Finite V] {G : SimpleGraph V}
@@ -888,10 +983,12 @@ theorem isCoprimeLabeling_twoColoringCoprimeLabeling {V : Type*} [Finite V] {G :
 noncomputable def bipartiteCoprimeLabeling {V : Type*} [Finite V] {G : SimpleGraph V}
     (hbip : G.IsBipartite) : V → ℕ+ :=
   twoColoringCoprimeLabeling hbip.some
+
 /-- Definitional expansion of `SimpleGraph.bipartiteCoprimeLabeling`. -/
 theorem bipartiteCoprimeLabeling_def {V : Type*} [Finite V] {G : SimpleGraph V}
     (hbip : G.IsBipartite) :
     bipartiteCoprimeLabeling hbip = twoColoringCoprimeLabeling hbip.some := rfl
+
 /-- For every finite bipartite graph `G`, `bipartiteCoprimeLabeling hbip` is a coprime labeling of
 `G`. -/
 theorem isCoprimeLabeling_bipartiteCoprimeLabeling {V : Type*} [Finite V] {G : SimpleGraph V}
@@ -902,14 +999,17 @@ theorem isCoprimeLabeling_bipartiteCoprimeLabeling {V : Type*} [Finite V] {G : S
 /-- Binary rank $\sum_{j = 0}^{n - 1} x_j 2^j$ of a Boolean bitstring `x : Fin n → Bool`. -/
 def hypercubeBitRank (n : ℕ) (x : Fin n → Bool) : ℕ :=
   ∑ j : Fin n, (x j).toNat * 2 ^ j.val
+
 /-- Definitional expansion of `SimpleGraph.hypercubeBitRank`. -/
 theorem hypercubeBitRank_def (n : ℕ) (x : Fin n → Bool) :
     hypercubeBitRank n x = ∑ j : Fin n, (x j).toNat * 2 ^ j.val := rfl
+
 private lemma hypercubeBitRank_succ {m : ℕ} (x : Fin (m + 1) → Bool) :
     hypercubeBitRank (m + 1) x = (x 0).toNat + 2 * hypercubeBitRank m (x ∘ Fin.succ) := by
   rw [hypercubeBitRank_def, Fin.sum_univ_succ, hypercubeBitRank_def, Finset.mul_sum]
   simp only [Fin.val_zero, pow_zero, mul_one, Function.comp_apply, Fin.val_succ]
   congr 1; refine Finset.sum_congr rfl fun j _ ↦ ?_; rw [pow_succ']; ring
+
 /-- Binary rank `hypercubeBitRank n` is injective on `Fin n → Bool`. -/
 theorem hypercubeBitRank_injective (n : ℕ) : Function.Injective (hypercubeBitRank n) := by
   induction n with
@@ -927,11 +1027,14 @@ theorem hypercubeBitRank_injective (n : ℕ) : Function.Injective (hypercubeBitR
 /-- Coordinate-sum parity `({j | x j = true}).card % 2` of a bitstring `x : Fin n → Bool`. -/
 def hypercubeBitParity (n : ℕ) (x : Fin n → Bool) : ℕ :=
   (Finset.univ.filter fun j : Fin n ↦ x j = true).card % 2
+
 /-- Definitional expansion of `SimpleGraph.hypercubeBitParity`. -/
 theorem hypercubeBitParity_def (n : ℕ) (x : Fin n → Bool) :
     hypercubeBitParity n x = (Finset.univ.filter fun j : Fin n ↦ x j = true).card % 2 := rfl
+
 private lemma hypercubeBitParity_lt_two (n : ℕ) (x : Fin n → Bool) :
     hypercubeBitParity n x < 2 := Nat.mod_lt _ (by decide)
+
 private lemma hypercubeBitParity_ne_of_adj {n : ℕ} {x y : Fin n → Bool}
     (hadj : (hypercubeGraph n).Adj x y) :
     hypercubeBitParity n x ≠ hypercubeBitParity n y := by
@@ -959,10 +1062,12 @@ private lemma hypercubeBitParity_ne_of_adj {n : ℕ} {x y : Fin n → Bool}
 and parity of `true` coordinates. -/
 noncomputable def hypercubeCoprimeLabeling (n : ℕ) (x : Fin n → Bool) : ℕ+ :=
   nthPrimePNat (2 * hypercubeBitRank n x + hypercubeBitParity n x)
+
 /-- Definitional expansion of `SimpleGraph.hypercubeCoprimeLabeling`. -/
 theorem hypercubeCoprimeLabeling_def (n : ℕ) (x : Fin n → Bool) :
     hypercubeCoprimeLabeling n x =
       nthPrimePNat (2 * hypercubeBitRank n x + hypercubeBitParity n x) := rfl
+
 @[simp, grind =] theorem coe_hypercubeCoprimeLabeling (n : ℕ) (x : Fin n → Bool) :
     (hypercubeCoprimeLabeling n x : ℕ) =
       Nat.nth Nat.Prime (2 * hypercubeBitRank n x + hypercubeBitParity n x) := rfl

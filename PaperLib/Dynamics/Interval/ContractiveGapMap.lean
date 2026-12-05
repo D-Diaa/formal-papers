@@ -61,32 +61,43 @@ section CayleyAndRiccatiDefs
 
 /-- Cayley order-preserving bijection $x \mapsto x / (x + 1)$ from $[0, \infty)$ to $[0, 1)$. -/
 noncomputable def cayleyUnit (x : ℝ) : ℝ := x / (x + 1)
+
 theorem cayleyUnit_def (x : ℝ) : cayleyUnit x = x / (x + 1) := rfl
+
 @[simp, grind =] theorem cayleyUnit_apply (x : ℝ) : cayleyUnit x = x / (x + 1) := rfl
 
 /-- Inverse Cayley map $u \mapsto u / (1 - u)$ from $[0, 1)$ to $[0, \infty)$. -/
 noncomputable def cayleyUnitInv (u : ℝ) : ℝ := u / (1 - u)
+
 theorem cayleyUnitInv_def (u : ℝ) : cayleyUnitInv u = u / (1 - u) := rfl
+
 @[simp, grind =] theorem cayleyUnitInv_apply (u : ℝ) : cayleyUnitInv u = u / (1 - u) := rfl
 
 /-- Passive scalar Riccati branch $\varphi_0(x) = x + 1$. -/
 def riccatiPassive (x : ℝ) : ℝ := x + 1
+
 theorem riccatiPassive_def (x : ℝ) : riccatiPassive x = x + 1 := rfl
+
 @[simp, grind =] theorem riccatiPassive_apply (x : ℝ) : riccatiPassive x = x + 1 := rfl
 
 /-- Active scalar Riccati–Möbius branch $\varphi_1(x) = (x + 1) / (\theta (x + 1) + 1)$. -/
 noncomputable def riccatiActive (θ x : ℝ) : ℝ := (x + 1) / (θ * (x + 1) + 1)
+
 theorem riccatiActive_def (θ x : ℝ) : riccatiActive θ x = (x + 1) / (θ * (x + 1) + 1) := rfl
+
 @[simp, grind =] theorem riccatiActive_apply (θ x : ℝ) :
     riccatiActive θ x = (x + 1) / (θ * (x + 1) + 1) := rfl
 
 /-- Boolean-indexed Riccati–Möbius branch map (`true` active, `false` passive). -/
 noncomputable def riccatiBranch (θ : ℝ) (a : Bool) (x : ℝ) : ℝ :=
   if a then riccatiActive θ x else riccatiPassive x
+
 theorem riccatiBranch_def (θ : ℝ) (a : Bool) (x : ℝ) :
     riccatiBranch θ a x = if a then riccatiActive θ x else riccatiPassive x := rfl
+
 @[simp, grind =] theorem riccatiBranch_false (θ x : ℝ) :
     riccatiBranch θ false x = riccatiPassive x := rfl
+
 @[simp, grind =] theorem riccatiBranch_true (θ x : ℝ) :
     riccatiBranch θ true x = riccatiActive θ x := rfl
 
@@ -94,13 +105,18 @@ theorem riccatiBranch_def (θ : ℝ) (a : Bool) (x : ℝ) :
 $\varphi_{w_1 \cdots w_n}(x) = \varphi_{w_n}(\cdots \varphi_{w_1}(x))$. -/
 noncomputable def riccatiWord (θ : ℝ) (w : List Bool) (x : ℝ) : ℝ :=
   w.foldl (fun y a ↦ riccatiBranch θ a y) x
+
 theorem riccatiWord_def (θ : ℝ) (w : List Bool) (x : ℝ) :
     riccatiWord θ w x = w.foldl (fun y a ↦ riccatiBranch θ a y) x := rfl
+
 @[simp, grind =] theorem riccatiWord_nil (θ x : ℝ) : riccatiWord θ [] x = x := rfl
+
 @[simp, grind =] theorem riccatiWord_cons (θ : ℝ) (a : Bool) (w : List Bool) (x : ℝ) :
     riccatiWord θ (a :: w) x = riccatiWord θ w (riccatiBranch θ a x) := rfl
+
 @[simp, grind =] theorem riccatiWord_singleton (θ : ℝ) (a : Bool) (x : ℝ) :
     riccatiWord θ [a] x = riccatiBranch θ a x := rfl
+
 @[simp, grind =] theorem riccatiWord_append (θ : ℝ) (w₁ w₂ : List Bool) (x : ℝ) :
     riccatiWord θ (w₁ ++ w₂) x = riccatiWord θ w₂ (riccatiWord θ w₁ x) := by
   simp [riccatiWord, List.foldl_append]
@@ -239,8 +255,10 @@ theorem abs_riccatiWord_sub_le {θ x y : ℝ} (hθ : 0 < θ) (w : List Bool)
 /-- The contraction factor `(1 / (θ + 1)^2) ^ (w.count true)` as a `ℝ≥0` constant. -/
 noncomputable def riccatiContractionConst (θ : ℝ) (w : List Bool) : ℝ≥0 :=
   ⟨(1 / (θ + 1) ^ 2) ^ (w.count true), by positivity⟩
+
 theorem riccatiContractionConst_def (θ : ℝ) (w : List Bool) :
     riccatiContractionConst θ w = ⟨(1 / (θ + 1) ^ 2) ^ (w.count true), by positivity⟩ := rfl
+
 @[simp, grind =] theorem coe_riccatiContractionConst (θ : ℝ) (w : List Bool) :
     (riccatiContractionConst θ w : ℝ) = (1 / (θ + 1) ^ 2) ^ (w.count true) := rfl
 
@@ -488,20 +506,26 @@ section ThresholdDynamics
 /-- Threshold-switched step on $\mathbb{R}$: apply $\varphi_1$ if $x > z$ and $\varphi_0$ if
 $x \le z$. -/
 noncomputable def thresholdStep (φ₀ φ₁ : ℝ → ℝ) (z x : ℝ) : ℝ := if x > z then φ₁ x else φ₀ x
+
 theorem thresholdStep_def (φ₀ φ₁ : ℝ → ℝ) (z x : ℝ) :
     thresholdStep φ₀ φ₁ z x = if x > z then φ₁ x else φ₀ x := rfl
+
 @[simp, grind =] theorem thresholdStep_of_gt {φ₀ φ₁ : ℝ → ℝ} {z x : ℝ} (h : z < x) :
     thresholdStep φ₀ φ₁ z x = φ₁ x := by simp [thresholdStep, h]
+
 @[simp, grind =] theorem thresholdStep_of_le {φ₀ φ₁ : ℝ → ℝ} {z x : ℝ} (h : x ≤ z) :
     thresholdStep φ₀ φ₁ z x = φ₀ x := by simp [thresholdStep, not_lt.mpr h]
 
 /-- State trajectory $X_t = (\mathrm{thresholdStep}\,\varphi_0\,\varphi_1\,z)^{[t]}(x)$. -/
 noncomputable def thresholdOrbit (φ₀ φ₁ : ℝ → ℝ) (z x : ℝ) (t : ℕ) : ℝ :=
   (thresholdStep φ₀ φ₁ z)^[t] x
+
 theorem thresholdOrbit_def (φ₀ φ₁ : ℝ → ℝ) (z x : ℝ) (t : ℕ) :
     thresholdOrbit φ₀ φ₁ z x t = (thresholdStep φ₀ φ₁ z)^[t] x := rfl
+
 @[simp, grind =] theorem thresholdOrbit_zero (φ₀ φ₁ : ℝ → ℝ) (z x : ℝ) :
     thresholdOrbit φ₀ φ₁ z x 0 = x := rfl
+
 @[simp, grind =] theorem thresholdOrbit_succ (φ₀ φ₁ : ℝ → ℝ) (z x : ℝ) (t : ℕ) :
     thresholdOrbit φ₀ φ₁ z x (t + 1) =
       thresholdStep φ₀ φ₁ z (thresholdOrbit φ₀ φ₁ z x t) := Function.iterate_succ_apply' _ _ _
@@ -509,12 +533,15 @@ theorem thresholdOrbit_def (φ₀ φ₁ : ℝ → ℝ) (z x : ℝ) (t : ℕ) :
 /-- Symbolic action itinerary $A_t = \mathbf{1}_{X_t > z}$ along the threshold-switched orbit. -/
 noncomputable def thresholdAction (φ₀ φ₁ : ℝ → ℝ) (z x : ℝ) (t : ℕ) : Bool := by
   classical exact decide (thresholdOrbit φ₀ φ₁ z x t > z)
+
 theorem thresholdAction_def (φ₀ φ₁ : ℝ → ℝ) (z x : ℝ) (t : ℕ) :
     thresholdAction φ₀ φ₁ z x t =
       (by classical exact decide (thresholdOrbit φ₀ φ₁ z x t > z)) := rfl
+
 @[simp, grind =] theorem thresholdAction_eq_true_iff (φ₀ φ₁ : ℝ → ℝ) (z x : ℝ) (t : ℕ) :
     thresholdAction φ₀ φ₁ z x t = true ↔ z < thresholdOrbit φ₀ φ₁ z x t := by
   classical simp [thresholdAction]
+
 @[simp, grind =] theorem thresholdAction_eq_false_iff (φ₀ φ₁ : ℝ → ℝ) (z x : ℝ) (t : ℕ) :
     thresholdAction φ₀ φ₁ z x t = false ↔ thresholdOrbit φ₀ φ₁ z x t ≤ z := by
   classical simp [thresholdAction]

@@ -56,9 +56,12 @@ namespace NonUnitalAlgebra
 section Multilinearization
 
 private def wordList {X : Type*} (w : FreeSemigroup X) : List X := w.head :: w.tail
+
 private lemma wordList_of {X : Type*} (x : X) : wordList (FreeSemigroup.of x) = [x] := rfl
+
 private lemma wordList_mul {X : Type*} (u v : FreeSemigroup X) :
     wordList (u * v) = wordList u ++ wordList v := rfl
+
 private lemma length_wordList {X : Type*} (w : FreeSemigroup X) :
     (wordList w).length = w.length := by simp [wordList, FreeSemigroup.length]
 

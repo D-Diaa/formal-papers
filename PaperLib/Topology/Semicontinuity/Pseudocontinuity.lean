@@ -70,34 +70,42 @@ variable {X : Type*} [TopologicalSpace X]
 `f x < f y`, the strict inequality `f x' < f y` holds eventually for `x'` in `𝓝 x`. -/
 def IsUpperPseudocontinuousAt (f : X → ℝ) (x : X) : Prop :=
   ∀ y : X, f x < f y → ∀ᶠ x' in 𝓝 x, f x' < f y
+
 /-- A function `f : X → ℝ` is **upper pseudo-continuous on `s`** if for all `x ∈ s` and `y ∈ s`
 with `f x < f y`, the strict inequality `f x' < f y` holds eventually for `x'` in `𝓝[s] x`. -/
 def IsUpperPseudocontinuousOn (f : X → ℝ) (s : Set X) : Prop :=
   ∀ x ∈ s, ∀ y ∈ s, f x < f y → ∀ᶠ x' in 𝓝[s] x, f x' < f y
+
 /-- A function `f : X → ℝ` is **upper pseudo-continuous** if for all `x, y : X` with `f x < f y`,
 the strict inequality `f x' < f y` holds eventually for `x'` in `𝓝 x`. -/
 def IsUpperPseudocontinuous (f : X → ℝ) : Prop :=
   ∀ x y : X, f x < f y → ∀ᶠ x' in 𝓝 x, f x' < f y
+
 /-- A function `f : X → ℝ` is **lower pseudo-continuous at `x`** if `z ↦ -f z` is upper
 pseudo-continuous at `x`. -/
 def IsLowerPseudocontinuousAt (f : X → ℝ) (x : X) : Prop :=
   IsUpperPseudocontinuousAt (fun z ↦ -f z) x
+
 /-- A function `f : X → ℝ` is **lower pseudo-continuous on `s`** if `z ↦ -f z` is upper
 pseudo-continuous on `s`. -/
 def IsLowerPseudocontinuousOn (f : X → ℝ) (s : Set X) : Prop :=
   IsUpperPseudocontinuousOn (fun z ↦ -f z) s
+
 /-- A function `f : X → ℝ` is **lower pseudo-continuous** if `z ↦ -f z` is upper
 pseudo-continuous. -/
 def IsLowerPseudocontinuous (f : X → ℝ) : Prop :=
   IsUpperPseudocontinuous (fun z ↦ -f z)
+
 /-- A function `f : X → ℝ` is **pseudo-continuous at `x`** if it is both lower and upper
 pseudo-continuous at `x`. -/
 def IsPseudocontinuousAt (f : X → ℝ) (x : X) : Prop :=
   IsLowerPseudocontinuousAt f x ∧ IsUpperPseudocontinuousAt f x
+
 /-- A function `f : X → ℝ` is **pseudo-continuous on `s`** if it is both lower and upper
 pseudo-continuous on `s`. -/
 def IsPseudocontinuousOn (f : X → ℝ) (s : Set X) : Prop :=
   IsLowerPseudocontinuousOn f s ∧ IsUpperPseudocontinuousOn f s
+
 /-- A function `f : X → ℝ` is **pseudo-continuous** if it is both lower and upper
 pseudo-continuous. -/
 def IsPseudocontinuous (f : X → ℝ) : Prop :=
@@ -106,30 +114,38 @@ def IsPseudocontinuous (f : X → ℝ) : Prop :=
 /-- Definitional unfolding of `IsUpperPseudocontinuousAt`. -/
 theorem isUpperPseudocontinuousAt_def (f : X → ℝ) (x : X) :
     IsUpperPseudocontinuousAt f x = (∀ y : X, f x < f y → ∀ᶠ x' in 𝓝 x, f x' < f y) := rfl
+
 /-- Definitional unfolding of `IsUpperPseudocontinuousOn`. -/
 theorem isUpperPseudocontinuousOn_def (f : X → ℝ) (s : Set X) :
     IsUpperPseudocontinuousOn f s =
       (∀ x ∈ s, ∀ y ∈ s, f x < f y → ∀ᶠ x' in 𝓝[s] x, f x' < f y) := rfl
+
 /-- Definitional unfolding of `IsUpperPseudocontinuous`. -/
 theorem isUpperPseudocontinuous_def (f : X → ℝ) :
     IsUpperPseudocontinuous f = (∀ x y : X, f x < f y → ∀ᶠ x' in 𝓝 x, f x' < f y) := rfl
+
 /-- Definitional unfolding of `IsLowerPseudocontinuousAt`. -/
 theorem isLowerPseudocontinuousAt_def (f : X → ℝ) (x : X) :
     IsLowerPseudocontinuousAt f x = IsUpperPseudocontinuousAt (fun z ↦ -f z) x := rfl
+
 /-- Definitional unfolding of `IsLowerPseudocontinuousOn`. -/
 theorem isLowerPseudocontinuousOn_def (f : X → ℝ) (s : Set X) :
     IsLowerPseudocontinuousOn f s = IsUpperPseudocontinuousOn (fun z ↦ -f z) s := rfl
+
 /-- Definitional unfolding of `IsLowerPseudocontinuous`. -/
 theorem isLowerPseudocontinuous_def (f : X → ℝ) :
     IsLowerPseudocontinuous f = IsUpperPseudocontinuous (fun z ↦ -f z) := rfl
+
 /-- Definitional unfolding of `IsPseudocontinuousAt`. -/
 theorem isPseudocontinuousAt_def (f : X → ℝ) (x : X) :
     IsPseudocontinuousAt f x = (IsLowerPseudocontinuousAt f x ∧ IsUpperPseudocontinuousAt f x) :=
   rfl
+
 /-- Definitional unfolding of `IsPseudocontinuousOn`. -/
 theorem isPseudocontinuousOn_def (f : X → ℝ) (s : Set X) :
     IsPseudocontinuousOn f s = (IsLowerPseudocontinuousOn f s ∧ IsUpperPseudocontinuousOn f s) :=
   rfl
+
 /-- Definitional unfolding of `IsPseudocontinuous`. -/
 theorem isPseudocontinuous_def (f : X → ℝ) :
     IsPseudocontinuous f = (IsLowerPseudocontinuous f ∧ IsUpperPseudocontinuous f) := rfl
@@ -138,40 +154,48 @@ theorem isPseudocontinuous_def (f : X → ℝ) :
 @[simp low, grind =]
 theorem isUpperPseudocontinuousAt_iff {f : X → ℝ} {x : X} :
     IsUpperPseudocontinuousAt f x ↔ ∀ y : X, f x < f y → ∀ᶠ x' in 𝓝 x, f x' < f y := Iff.rfl
+
 /-- Relative neighborhood-filter characterization of `IsUpperPseudocontinuousOn`. -/
 @[simp low, grind =]
 theorem isUpperPseudocontinuousOn_iff {f : X → ℝ} {s : Set X} :
     IsUpperPseudocontinuousOn f s ↔ ∀ x ∈ s, ∀ y ∈ s, f x < f y → ∀ᶠ x' in 𝓝[s] x, f x' < f y :=
   Iff.rfl
+
 /-- Global neighborhood-filter characterization of `IsUpperPseudocontinuous`. -/
 @[simp low, grind =]
 theorem isUpperPseudocontinuous_iff {f : X → ℝ} :
     IsUpperPseudocontinuous f ↔ ∀ x y : X, f x < f y → ∀ᶠ x' in 𝓝 x, f x' < f y := Iff.rfl
+
 /-- Direct strict-inequality characterization of `IsLowerPseudocontinuousAt`. -/
 @[simp low, grind =]
 theorem isLowerPseudocontinuousAt_iff {f : X → ℝ} {x : X} :
     IsLowerPseudocontinuousAt f x ↔ ∀ y : X, f y < f x → ∀ᶠ x' in 𝓝 x, f y < f x' := by
   simp only [isLowerPseudocontinuousAt_def, isUpperPseudocontinuousAt_iff, neg_lt_neg_iff]
+
 /-- Direct strict-inequality characterization of `IsLowerPseudocontinuousOn`. -/
 @[simp low, grind =]
 theorem isLowerPseudocontinuousOn_iff {f : X → ℝ} {s : Set X} :
     IsLowerPseudocontinuousOn f s ↔ ∀ x ∈ s, ∀ y ∈ s, f y < f x → ∀ᶠ x' in 𝓝[s] x, f y < f x' := by
   simp only [isLowerPseudocontinuousOn_def, isUpperPseudocontinuousOn_iff, neg_lt_neg_iff]
+
 /-- Direct strict-inequality characterization of `IsLowerPseudocontinuous`. -/
 @[simp low, grind =]
 theorem isLowerPseudocontinuous_iff {f : X → ℝ} :
     IsLowerPseudocontinuous f ↔ ∀ x y : X, f y < f x → ∀ᶠ x' in 𝓝 x, f y < f x' := by
   simp only [isLowerPseudocontinuous_def, isUpperPseudocontinuous_iff, neg_lt_neg_iff]
+
 /-- Conjunctive characterization of `IsPseudocontinuousAt`. -/
 @[simp low, grind =]
 theorem isPseudocontinuousAt_iff {f : X → ℝ} {x : X} :
     IsPseudocontinuousAt f x ↔ IsLowerPseudocontinuousAt f x ∧ IsUpperPseudocontinuousAt f x :=
   Iff.rfl
+
 /-- Conjunctive characterization of `IsPseudocontinuousOn`. -/
 @[simp low, grind =]
 theorem isPseudocontinuousOn_iff {f : X → ℝ} {s : Set X} :
     IsPseudocontinuousOn f s ↔ IsLowerPseudocontinuousOn f s ∧ IsUpperPseudocontinuousOn f s :=
   Iff.rfl
+
 /-- Conjunctive characterization of `IsPseudocontinuous`. -/
 @[simp low, grind =]
 theorem isPseudocontinuous_iff {f : X → ℝ} :
@@ -180,9 +204,11 @@ theorem isPseudocontinuous_iff {f : X → ℝ} :
 /-- Global upper pseudo-continuity is equivalent to upper pseudo-continuity at every point. -/
 theorem isUpperPseudocontinuous_iff_forall {f : X → ℝ} :
     IsUpperPseudocontinuous f ↔ ∀ x : X, IsUpperPseudocontinuousAt f x := Iff.rfl
+
 /-- Global lower pseudo-continuity is equivalent to lower pseudo-continuity at every point. -/
 theorem isLowerPseudocontinuous_iff_forall {f : X → ℝ} :
     IsLowerPseudocontinuous f ↔ ∀ x : X, IsLowerPseudocontinuousAt f x := Iff.rfl
+
 /-- Global pseudo-continuity is equivalent to pseudo-continuity at every point. -/
 theorem isPseudocontinuous_iff_forall {f : X → ℝ} :
     IsPseudocontinuous f ↔ ∀ x : X, IsPseudocontinuousAt f x := forall_and.symm
@@ -190,20 +216,25 @@ theorem isPseudocontinuous_iff_forall {f : X → ℝ} :
 /-- Global upper pseudo-continuity implies upper pseudo-continuity at every point `x`. -/
 theorem IsUpperPseudocontinuous.isUpperPseudocontinuousAt {f : X → ℝ}
     (hf : IsUpperPseudocontinuous f) (x : X) : IsUpperPseudocontinuousAt f x := hf x
+
 /-- Global lower pseudo-continuity implies lower pseudo-continuity at every point `x`. -/
 theorem IsLowerPseudocontinuous.isLowerPseudocontinuousAt {f : X → ℝ}
     (hf : IsLowerPseudocontinuous f) (x : X) : IsLowerPseudocontinuousAt f x := hf x
+
 /-- Global pseudo-continuity implies pseudo-continuity at every point `x`. -/
 theorem IsPseudocontinuous.isPseudocontinuousAt {f : X → ℝ}
     (hf : IsPseudocontinuous f) (x : X) : IsPseudocontinuousAt f x := ⟨hf.1 x, hf.2 x⟩
+
 /-- Global upper pseudo-continuity implies relative upper pseudo-continuity on any subset `s`. -/
 theorem IsUpperPseudocontinuous.isUpperPseudocontinuousOn {f : X → ℝ}
     (hf : IsUpperPseudocontinuous f) (s : Set X) : IsUpperPseudocontinuousOn f s :=
   fun x _ y _ hxy ↦ (hf x y hxy).filter_mono nhdsWithin_le_nhds
+
 /-- Global lower pseudo-continuity implies relative lower pseudo-continuity on any subset `s`. -/
 theorem IsLowerPseudocontinuous.isLowerPseudocontinuousOn {f : X → ℝ}
     (hf : IsLowerPseudocontinuous f) (s : Set X) : IsLowerPseudocontinuousOn f s :=
   IsUpperPseudocontinuous.isUpperPseudocontinuousOn hf s
+
 /-- Global pseudo-continuity implies relative pseudo-continuity on any subset `s`. -/
 theorem IsPseudocontinuous.isPseudocontinuousOn {f : X → ℝ}
     (hf : IsPseudocontinuous f) (s : Set X) : IsPseudocontinuousOn f s :=
@@ -214,11 +245,13 @@ theorem IsPseudocontinuous.isPseudocontinuousOn {f : X → ℝ}
     IsUpperPseudocontinuousOn f Set.univ ↔ IsUpperPseudocontinuous f := by
   simp only [isUpperPseudocontinuousOn_iff, isUpperPseudocontinuous_iff, mem_univ, nhdsWithin_univ,
     forall_const]
+
 /-- Lower pseudo-continuity on `Set.univ` is equivalent to global lower pseudo-continuity. -/
 @[simp] theorem isLowerPseudocontinuousOn_univ_iff {f : X → ℝ} :
     IsLowerPseudocontinuousOn f Set.univ ↔ IsLowerPseudocontinuous f := by
   simp only [isLowerPseudocontinuousOn_def, isLowerPseudocontinuous_def,
     isUpperPseudocontinuousOn_univ_iff]
+
 /-- Pseudo-continuity on `Set.univ` is equivalent to global pseudo-continuity. -/
 @[simp] theorem isPseudocontinuousOn_univ_iff {f : X → ℝ} :
     IsPseudocontinuousOn f Set.univ ↔ IsPseudocontinuous f := by
@@ -234,11 +267,13 @@ theorem IsPseudocontinuous.isPseudocontinuousOn {f : X → ℝ}
   rw [SetCoe.forall]
   refine forall₂_congr fun y _ ↦ imp_congr_right fun _ ↦ ?_
   simp only [nhdsWithin_eq_map_subtype_coe hx, eventually_map, domRestrict_apply]
+
 /-- Global lower pseudo-continuity of `s.domRestrict f` on the subtype `↥s` is equivalent to
 `IsLowerPseudocontinuousOn f s`. -/
 @[simp] theorem isLowerPseudocontinuous_domRestrict_iff {f : X → ℝ} {s : Set X} :
     IsLowerPseudocontinuous (s.domRestrict f) ↔ IsLowerPseudocontinuousOn f s :=
   isUpperPseudocontinuous_domRestrict_iff (f := fun z ↦ -f z)
+
 /-- Global pseudo-continuity of `s.domRestrict f` on the subtype `↥s` is equivalent to
 `IsPseudocontinuousOn f s`. -/
 @[simp] theorem isPseudocontinuous_domRestrict_iff {f : X → ℝ} {s : Set X} :
@@ -249,37 +284,45 @@ theorem IsPseudocontinuous.isPseudocontinuousOn {f : X → ℝ}
 /-- Negation exchanges upper and lower pseudo-continuity at `x`. -/
 theorem isUpperPseudocontinuousAt_neg_iff {f : X → ℝ} {x : X} :
     IsUpperPseudocontinuousAt (fun z ↦ -f z) x ↔ IsLowerPseudocontinuousAt f x := Iff.rfl
+
 /-- Negation exchanges upper and lower pseudo-continuity on `s`. -/
 theorem isUpperPseudocontinuousOn_neg_iff {f : X → ℝ} {s : Set X} :
     IsUpperPseudocontinuousOn (fun z ↦ -f z) s ↔ IsLowerPseudocontinuousOn f s := Iff.rfl
+
 /-- Negation exchanges global upper and lower pseudo-continuity. -/
 theorem isUpperPseudocontinuous_neg_iff {f : X → ℝ} :
     IsUpperPseudocontinuous (fun z ↦ -f z) ↔ IsLowerPseudocontinuous f := Iff.rfl
+
 /-- Lower pseudo-continuity of `-f` at `x` is equivalent to upper pseudo-continuity of `f` at
 `x`. -/
 theorem isLowerPseudocontinuousAt_neg_iff {f : X → ℝ} {x : X} :
     IsLowerPseudocontinuousAt (fun z ↦ -f z) x ↔ IsUpperPseudocontinuousAt f x := by
   simp only [isLowerPseudocontinuousAt_iff, isUpperPseudocontinuousAt_iff, neg_lt_neg_iff]
+
 /-- Lower pseudo-continuity of `-f` on `s` is equivalent to upper pseudo-continuity of `f` on
 `s`. -/
 theorem isLowerPseudocontinuousOn_neg_iff {f : X → ℝ} {s : Set X} :
     IsLowerPseudocontinuousOn (fun z ↦ -f z) s ↔ IsUpperPseudocontinuousOn f s := by
   simp only [isLowerPseudocontinuousOn_iff, isUpperPseudocontinuousOn_iff, neg_lt_neg_iff]
+
 /-- Global lower pseudo-continuity of `-f` is equivalent to global upper pseudo-continuity of
 `f`. -/
 theorem isLowerPseudocontinuous_neg_iff {f : X → ℝ} :
     IsLowerPseudocontinuous (fun z ↦ -f z) ↔ IsUpperPseudocontinuous f := by
   simp only [isLowerPseudocontinuous_iff, isUpperPseudocontinuous_iff, neg_lt_neg_iff]
+
 /-- Negation preserves `IsPseudocontinuousAt`. -/
 theorem isPseudocontinuousAt_neg_iff {f : X → ℝ} {x : X} :
     IsPseudocontinuousAt (fun z ↦ -f z) x ↔ IsPseudocontinuousAt f x := by
   rw [isPseudocontinuousAt_def, isPseudocontinuousAt_def, isLowerPseudocontinuousAt_neg_iff,
     isUpperPseudocontinuousAt_neg_iff, and_comm]
+
 /-- Negation preserves `IsPseudocontinuousOn`. -/
 theorem isPseudocontinuousOn_neg_iff {f : X → ℝ} {s : Set X} :
     IsPseudocontinuousOn (fun z ↦ -f z) s ↔ IsPseudocontinuousOn f s := by
   rw [isPseudocontinuousOn_def, isPseudocontinuousOn_def, isLowerPseudocontinuousOn_neg_iff,
     isUpperPseudocontinuousOn_neg_iff, and_comm]
+
 /-- Negation preserves `IsPseudocontinuous`. -/
 theorem isPseudocontinuous_neg_iff {f : X → ℝ} :
     IsPseudocontinuous (fun z ↦ -f z) ↔ IsPseudocontinuous f := by
@@ -290,31 +333,39 @@ theorem isPseudocontinuous_neg_iff {f : X → ℝ} :
 theorem IsUpperPseudocontinuousAt.neg {f : X → ℝ} {x : X}
     (hf : IsUpperPseudocontinuousAt f x) : IsLowerPseudocontinuousAt (fun z ↦ -f z) x :=
   isLowerPseudocontinuousAt_neg_iff.mpr hf
+
 /-- Negation sends `IsUpperPseudocontinuousOn` to `IsLowerPseudocontinuousOn`. -/
 theorem IsUpperPseudocontinuousOn.neg {f : X → ℝ} {s : Set X}
     (hf : IsUpperPseudocontinuousOn f s) : IsLowerPseudocontinuousOn (fun z ↦ -f z) s :=
   isLowerPseudocontinuousOn_neg_iff.mpr hf
+
 /-- Negation sends `IsUpperPseudocontinuous` to `IsLowerPseudocontinuous`. -/
 theorem IsUpperPseudocontinuous.neg {f : X → ℝ}
     (hf : IsUpperPseudocontinuous f) : IsLowerPseudocontinuous (fun z ↦ -f z) :=
   isLowerPseudocontinuous_neg_iff.mpr hf
+
 /-- Negation sends `IsLowerPseudocontinuousAt` to `IsUpperPseudocontinuousAt`. -/
 theorem IsLowerPseudocontinuousAt.neg {f : X → ℝ} {x : X}
     (hf : IsLowerPseudocontinuousAt f x) : IsUpperPseudocontinuousAt (fun z ↦ -f z) x := hf
+
 /-- Negation sends `IsLowerPseudocontinuousOn` to `IsUpperPseudocontinuousOn`. -/
 theorem IsLowerPseudocontinuousOn.neg {f : X → ℝ} {s : Set X}
     (hf : IsLowerPseudocontinuousOn f s) : IsUpperPseudocontinuousOn (fun z ↦ -f z) s := hf
+
 /-- Negation sends `IsLowerPseudocontinuous` to `IsUpperPseudocontinuous`. -/
 theorem IsLowerPseudocontinuous.neg {f : X → ℝ}
     (hf : IsLowerPseudocontinuous f) : IsUpperPseudocontinuous (fun z ↦ -f z) := hf
+
 /-- Negation preserves `IsPseudocontinuousAt`. -/
 theorem IsPseudocontinuousAt.neg {f : X → ℝ} {x : X}
     (hf : IsPseudocontinuousAt f x) : IsPseudocontinuousAt (fun z ↦ -f z) x :=
   isPseudocontinuousAt_neg_iff.mpr hf
+
 /-- Negation preserves `IsPseudocontinuousOn`. -/
 theorem IsPseudocontinuousOn.neg {f : X → ℝ} {s : Set X}
     (hf : IsPseudocontinuousOn f s) : IsPseudocontinuousOn (fun z ↦ -f z) s :=
   isPseudocontinuousOn_neg_iff.mpr hf
+
 /-- Negation preserves `IsPseudocontinuous`. -/
 theorem IsPseudocontinuous.neg {f : X → ℝ}
     (hf : IsPseudocontinuous f) : IsPseudocontinuous (fun z ↦ -f z) :=
@@ -324,10 +375,12 @@ theorem IsPseudocontinuous.neg {f : X → ℝ}
 theorem IsUpperPseudocontinuousOn.mono {f : X → ℝ} {s t : Set X}
     (hf : IsUpperPseudocontinuousOn f s) (hts : t ⊆ s) : IsUpperPseudocontinuousOn f t :=
   fun x hx y hy hxy ↦ (hf x (hts hx) y (hts hy) hxy).filter_mono (nhdsWithin_mono x hts)
+
 /-- Monotonicity of `IsLowerPseudocontinuousOn` under subset inclusion `t ⊆ s`. -/
 theorem IsLowerPseudocontinuousOn.mono {f : X → ℝ} {s t : Set X}
     (hf : IsLowerPseudocontinuousOn f s) (hts : t ⊆ s) : IsLowerPseudocontinuousOn f t :=
   IsUpperPseudocontinuousOn.mono hf hts
+
 /-- Monotonicity of `IsPseudocontinuousOn` under subset inclusion `t ⊆ s`. -/
 theorem IsPseudocontinuousOn.mono {f : X → ℝ} {s t : Set X}
     (hf : IsPseudocontinuousOn f s) (hts : t ⊆ s) : IsPseudocontinuousOn f t :=
@@ -336,29 +389,37 @@ theorem IsPseudocontinuousOn.mono {f : X → ℝ} {s t : Set X}
 /-- Every constant map is upper pseudo-continuous at `x`. -/
 theorem isUpperPseudocontinuousAt_const {c : ℝ} {x : X} :
     IsUpperPseudocontinuousAt (fun _ : X ↦ c) x := fun _ h ↦ (lt_irrefl c h).elim
+
 /-- Every constant map is upper pseudo-continuous on `s`. -/
 theorem isUpperPseudocontinuousOn_const {c : ℝ} {s : Set X} :
     IsUpperPseudocontinuousOn (fun _ : X ↦ c) s := fun _ _ _ _ h ↦ (lt_irrefl c h).elim
+
 /-- Every constant map is globally upper pseudo-continuous. -/
 theorem isUpperPseudocontinuous_const {c : ℝ} :
     IsUpperPseudocontinuous (fun _ : X ↦ c) := fun _ _ h ↦ (lt_irrefl c h).elim
+
 /-- Every constant map is lower pseudo-continuous at `x`. -/
 theorem isLowerPseudocontinuousAt_const {c : ℝ} {x : X} :
     IsLowerPseudocontinuousAt (fun _ : X ↦ c) x := isUpperPseudocontinuousAt_const
+
 /-- Every constant map is lower pseudo-continuous on `s`. -/
 theorem isLowerPseudocontinuousOn_const {c : ℝ} {s : Set X} :
     IsLowerPseudocontinuousOn (fun _ : X ↦ c) s := isUpperPseudocontinuousOn_const
+
 /-- Every constant map is globally lower pseudo-continuous. -/
 theorem isLowerPseudocontinuous_const {c : ℝ} :
     IsLowerPseudocontinuous (fun _ : X ↦ c) := isUpperPseudocontinuous_const
+
 /-- Every constant map is pseudo-continuous at `x`. -/
 theorem isPseudocontinuousAt_const {c : ℝ} {x : X} :
     IsPseudocontinuousAt (fun _ : X ↦ c) x :=
   ⟨isLowerPseudocontinuousAt_const, isUpperPseudocontinuousAt_const⟩
+
 /-- Every constant map is pseudo-continuous on `s`. -/
 theorem isPseudocontinuousOn_const {c : ℝ} {s : Set X} :
     IsPseudocontinuousOn (fun _ : X ↦ c) s :=
   ⟨isLowerPseudocontinuousOn_const, isUpperPseudocontinuousOn_const⟩
+
 /-- Every constant map is globally pseudo-continuous. -/
 theorem isPseudocontinuous_const {c : ℝ} :
     IsPseudocontinuous (fun _ : X ↦ c) :=
@@ -374,16 +435,19 @@ theorem IsUpperPseudocontinuousAt.comp_continuousAt {f : X → ℝ} {g : Z → X
     (hf : IsUpperPseudocontinuousAt f (g z)) (hg : ContinuousAt g z) :
     IsUpperPseudocontinuousAt (f ∘ g) z :=
   fun w hzw ↦ hg.eventually (hf (g w) hzw)
+
 /-- Precomposition with a map continuous at `z` preserves `IsLowerPseudocontinuousAt`. -/
 theorem IsLowerPseudocontinuousAt.comp_continuousAt {f : X → ℝ} {g : Z → X} {z : Z}
     (hf : IsLowerPseudocontinuousAt f (g z)) (hg : ContinuousAt g z) :
     IsLowerPseudocontinuousAt (f ∘ g) z :=
   IsUpperPseudocontinuousAt.comp_continuousAt (f := fun x ↦ -f x) hf hg
+
 /-- Precomposition with a map continuous at `z` preserves `IsPseudocontinuousAt`. -/
 theorem IsPseudocontinuousAt.comp_continuousAt {f : X → ℝ} {g : Z → X} {z : Z}
     (hf : IsPseudocontinuousAt f (g z)) (hg : ContinuousAt g z) :
     IsPseudocontinuousAt (f ∘ g) z :=
   ⟨hf.1.comp_continuousAt hg, hf.2.comp_continuousAt hg⟩
+
 /-- Precomposition with a `ContinuousOn` map sending `t` into `s` preserves
 `IsUpperPseudocontinuousOn`. -/
 theorem IsUpperPseudocontinuousOn.comp_continuousOn {f : X → ℝ} {g : Z → X} {s : Set X}
@@ -391,28 +455,33 @@ theorem IsUpperPseudocontinuousOn.comp_continuousOn {f : X → ℝ} {g : Z → X
     (hmaps : MapsTo g t s) : IsUpperPseudocontinuousOn (f ∘ g) t :=
   fun z₁ hz₁ z₂ hz₂ hlt ↦
     ((hg z₁ hz₁).tendsto_nhdsWithin hmaps).eventually (hf (g z₁) (hmaps hz₁) (g z₂) (hmaps hz₂) hlt)
+
 /-- Precomposition with a `ContinuousOn` map sending `t` into `s` preserves
 `IsLowerPseudocontinuousOn`. -/
 theorem IsLowerPseudocontinuousOn.comp_continuousOn {f : X → ℝ} {g : Z → X} {s : Set X}
     {t : Set Z} (hf : IsLowerPseudocontinuousOn f s) (hg : ContinuousOn g t)
     (hmaps : MapsTo g t s) : IsLowerPseudocontinuousOn (f ∘ g) t :=
   IsUpperPseudocontinuousOn.comp_continuousOn (f := fun x ↦ -f x) hf hg hmaps
+
 /-- Precomposition with a `ContinuousOn` map sending `t` into `s` preserves
 `IsPseudocontinuousOn`. -/
 theorem IsPseudocontinuousOn.comp_continuousOn {f : X → ℝ} {g : Z → X} {s : Set X}
     {t : Set Z} (hf : IsPseudocontinuousOn f s) (hg : ContinuousOn g t)
     (hmaps : MapsTo g t s) : IsPseudocontinuousOn (f ∘ g) t :=
   ⟨hf.1.comp_continuousOn hg hmaps, hf.2.comp_continuousOn hg hmaps⟩
+
 /-- Precomposition with a continuous map preserves `IsUpperPseudocontinuous`. -/
 theorem IsUpperPseudocontinuous.comp_continuous {f : X → ℝ} {g : Z → X}
     (hf : IsUpperPseudocontinuous f) (hg : Continuous g) :
     IsUpperPseudocontinuous (f ∘ g) :=
   fun z ↦ (hf.isUpperPseudocontinuousAt (g z)).comp_continuousAt hg.continuousAt
+
 /-- Precomposition with a continuous map preserves `IsLowerPseudocontinuous`. -/
 theorem IsLowerPseudocontinuous.comp_continuous {f : X → ℝ} {g : Z → X}
     (hf : IsLowerPseudocontinuous f) (hg : Continuous g) :
     IsLowerPseudocontinuous (f ∘ g) :=
   IsUpperPseudocontinuous.comp_continuous (f := fun x ↦ -f x) hf hg
+
 /-- Precomposition with a continuous map preserves `IsPseudocontinuous`. -/
 theorem IsPseudocontinuous.comp_continuous {f : X → ℝ} {g : Z → X}
     (hf : IsPseudocontinuous f) (hg : Continuous g) :
@@ -430,34 +499,40 @@ theorem isUpperPseudocontinuousAt_comp_strictMono_iff {φ : ℝ → ℝ} (hφ : 
     {f : X → ℝ} {x : X} :
     IsUpperPseudocontinuousAt (φ ∘ f) x ↔ IsUpperPseudocontinuousAt f x := by
   simp only [isUpperPseudocontinuousAt_iff, comp_apply, hφ.lt_iff_lt]
+
 /-- Postcomposition with any strictly increasing map `φ : ℝ → ℝ` preserves and reflects
 `IsUpperPseudocontinuousOn`. -/
 theorem isUpperPseudocontinuousOn_comp_strictMono_iff {φ : ℝ → ℝ} (hφ : StrictMono φ)
     {f : X → ℝ} {s : Set X} :
     IsUpperPseudocontinuousOn (φ ∘ f) s ↔ IsUpperPseudocontinuousOn f s := by
   simp only [isUpperPseudocontinuousOn_iff, comp_apply, hφ.lt_iff_lt]
+
 /-- Postcomposition with any strictly increasing map `φ : ℝ → ℝ` preserves and reflects
 `IsUpperPseudocontinuous`. -/
 theorem isUpperPseudocontinuous_comp_strictMono_iff {φ : ℝ → ℝ} (hφ : StrictMono φ) {f : X → ℝ} :
     IsUpperPseudocontinuous (φ ∘ f) ↔ IsUpperPseudocontinuous f := by
   simp only [isUpperPseudocontinuous_iff, comp_apply, hφ.lt_iff_lt]
+
 /-- Postcomposition with any strictly increasing map `φ : ℝ → ℝ` preserves and reflects
 `IsLowerPseudocontinuousAt`. -/
 theorem isLowerPseudocontinuousAt_comp_strictMono_iff {φ : ℝ → ℝ} (hφ : StrictMono φ)
     {f : X → ℝ} {x : X} :
     IsLowerPseudocontinuousAt (φ ∘ f) x ↔ IsLowerPseudocontinuousAt f x := by
   simp only [isLowerPseudocontinuousAt_iff, comp_apply, hφ.lt_iff_lt]
+
 /-- Postcomposition with any strictly increasing map `φ : ℝ → ℝ` preserves and reflects
 `IsLowerPseudocontinuousOn`. -/
 theorem isLowerPseudocontinuousOn_comp_strictMono_iff {φ : ℝ → ℝ} (hφ : StrictMono φ)
     {f : X → ℝ} {s : Set X} :
     IsLowerPseudocontinuousOn (φ ∘ f) s ↔ IsLowerPseudocontinuousOn f s := by
   simp only [isLowerPseudocontinuousOn_iff, comp_apply, hφ.lt_iff_lt]
+
 /-- Postcomposition with any strictly increasing map `φ : ℝ → ℝ` preserves and reflects
 `IsLowerPseudocontinuous`. -/
 theorem isLowerPseudocontinuous_comp_strictMono_iff {φ : ℝ → ℝ} (hφ : StrictMono φ) {f : X → ℝ} :
     IsLowerPseudocontinuous (φ ∘ f) ↔ IsLowerPseudocontinuous f := by
   simp only [isLowerPseudocontinuous_iff, comp_apply, hφ.lt_iff_lt]
+
 /-- Postcomposition with any strictly increasing map `φ : ℝ → ℝ` preserves and reflects
 `IsPseudocontinuousAt`. -/
 theorem isPseudocontinuousAt_comp_strictMono_iff {φ : ℝ → ℝ} (hφ : StrictMono φ)
@@ -466,6 +541,7 @@ theorem isPseudocontinuousAt_comp_strictMono_iff {φ : ℝ → ℝ} (hφ : Stric
   rw [isPseudocontinuousAt_def, isPseudocontinuousAt_def,
     isLowerPseudocontinuousAt_comp_strictMono_iff hφ,
     isUpperPseudocontinuousAt_comp_strictMono_iff hφ]
+
 /-- Postcomposition with any strictly increasing map `φ : ℝ → ℝ` preserves and reflects
 `IsPseudocontinuousOn`. -/
 theorem isPseudocontinuousOn_comp_strictMono_iff {φ : ℝ → ℝ} (hφ : StrictMono φ)
@@ -474,6 +550,7 @@ theorem isPseudocontinuousOn_comp_strictMono_iff {φ : ℝ → ℝ} (hφ : Stric
   rw [isPseudocontinuousOn_def, isPseudocontinuousOn_def,
     isLowerPseudocontinuousOn_comp_strictMono_iff hφ,
     isUpperPseudocontinuousOn_comp_strictMono_iff hφ]
+
 /-- Postcomposition with any strictly increasing map `φ : ℝ → ℝ` preserves and reflects
 `IsPseudocontinuous`. -/
 theorem isPseudocontinuous_comp_strictMono_iff {φ : ℝ → ℝ} (hφ : StrictMono φ) {f : X → ℝ} :
@@ -488,48 +565,56 @@ theorem StrictMono.comp_isUpperPseudocontinuousAt {φ : ℝ → ℝ} (hφ : Stri
     {f : X → ℝ} {x : X} (hf : IsUpperPseudocontinuousAt f x) :
     IsUpperPseudocontinuousAt (φ ∘ f) x :=
   (isUpperPseudocontinuousAt_comp_strictMono_iff hφ).mpr hf
+
 /-- Postcomposition with a strictly increasing map `φ : ℝ → ℝ` preserves
 `IsUpperPseudocontinuousOn`. -/
 theorem StrictMono.comp_isUpperPseudocontinuousOn {φ : ℝ → ℝ} (hφ : StrictMono φ)
     {f : X → ℝ} {s : Set X} (hf : IsUpperPseudocontinuousOn f s) :
     IsUpperPseudocontinuousOn (φ ∘ f) s :=
   (isUpperPseudocontinuousOn_comp_strictMono_iff hφ).mpr hf
+
 /-- Postcomposition with a strictly increasing map `φ : ℝ → ℝ` preserves
 `IsUpperPseudocontinuous`. -/
 theorem StrictMono.comp_isUpperPseudocontinuous {φ : ℝ → ℝ} (hφ : StrictMono φ)
     {f : X → ℝ} (hf : IsUpperPseudocontinuous f) :
     IsUpperPseudocontinuous (φ ∘ f) :=
   (isUpperPseudocontinuous_comp_strictMono_iff hφ).mpr hf
+
 /-- Postcomposition with a strictly increasing map `φ : ℝ → ℝ` preserves
 `IsLowerPseudocontinuousAt`. -/
 theorem StrictMono.comp_isLowerPseudocontinuousAt {φ : ℝ → ℝ} (hφ : StrictMono φ)
     {f : X → ℝ} {x : X} (hf : IsLowerPseudocontinuousAt f x) :
     IsLowerPseudocontinuousAt (φ ∘ f) x :=
   (isLowerPseudocontinuousAt_comp_strictMono_iff hφ).mpr hf
+
 /-- Postcomposition with a strictly increasing map `φ : ℝ → ℝ` preserves
 `IsLowerPseudocontinuousOn`. -/
 theorem StrictMono.comp_isLowerPseudocontinuousOn {φ : ℝ → ℝ} (hφ : StrictMono φ)
     {f : X → ℝ} {s : Set X} (hf : IsLowerPseudocontinuousOn f s) :
     IsLowerPseudocontinuousOn (φ ∘ f) s :=
   (isLowerPseudocontinuousOn_comp_strictMono_iff hφ).mpr hf
+
 /-- Postcomposition with a strictly increasing map `φ : ℝ → ℝ` preserves
 `IsLowerPseudocontinuous`. -/
 theorem StrictMono.comp_isLowerPseudocontinuous {φ : ℝ → ℝ} (hφ : StrictMono φ)
     {f : X → ℝ} (hf : IsLowerPseudocontinuous f) :
     IsLowerPseudocontinuous (φ ∘ f) :=
   (isLowerPseudocontinuous_comp_strictMono_iff hφ).mpr hf
+
 /-- Postcomposition with a strictly increasing map `φ : ℝ → ℝ` preserves
 `IsPseudocontinuousAt`. -/
 theorem StrictMono.comp_isPseudocontinuousAt {φ : ℝ → ℝ} (hφ : StrictMono φ)
     {f : X → ℝ} {x : X} (hf : IsPseudocontinuousAt f x) :
     IsPseudocontinuousAt (φ ∘ f) x :=
   (isPseudocontinuousAt_comp_strictMono_iff hφ).mpr hf
+
 /-- Postcomposition with a strictly increasing map `φ : ℝ → ℝ` preserves
 `IsPseudocontinuousOn`. -/
 theorem StrictMono.comp_isPseudocontinuousOn {φ : ℝ → ℝ} (hφ : StrictMono φ)
     {f : X → ℝ} {s : Set X} (hf : IsPseudocontinuousOn f s) :
     IsPseudocontinuousOn (φ ∘ f) s :=
   (isPseudocontinuousOn_comp_strictMono_iff hφ).mpr hf
+
 /-- Postcomposition with a strictly increasing map `φ : ℝ → ℝ` preserves
 `IsPseudocontinuous`. -/
 theorem StrictMono.comp_isPseudocontinuous {φ : ℝ → ℝ} (hφ : StrictMono φ)
@@ -543,6 +628,7 @@ theorem isUpperPseudocontinuous_iff_isOpen_lt {f : X → ℝ} :
     IsUpperPseudocontinuous f ↔ ∀ y : X, IsOpen {x : X | f x < f y} :=
   ⟨fun h y ↦ isOpen_iff_mem_nhds.mpr fun x hx ↦ h x y hx,
     fun h _ y hxy ↦ (h y).mem_nhds hxy⟩
+
 /-- A function `f : X → ℝ` is upper pseudo-continuous if and only if every range-indexed
 superlevel set `{x : X | f y ≤ f x}` is closed. -/
 theorem isUpperPseudocontinuous_iff_isClosed_le {f : X → ℝ} :
@@ -554,12 +640,14 @@ theorem isUpperPseudocontinuous_iff_isClosed_le {f : X → ℝ} :
     ext x
     simp only [mem_compl_iff, mem_ofPred_eq, not_le]
   rw [hcompl]
+
 /-- A function `f : X → ℝ` is lower pseudo-continuous if and only if every range-indexed strict
 superlevel set `{x : X | f y < f x}` is open. -/
 theorem isLowerPseudocontinuous_iff_isOpen_gt {f : X → ℝ} :
     IsLowerPseudocontinuous f ↔ ∀ y : X, IsOpen {x : X | f y < f x} := by
   rw [isLowerPseudocontinuous_def, isUpperPseudocontinuous_iff_isOpen_lt]
   simp only [neg_lt_neg_iff]
+
 /-- A function `f : X → ℝ` is lower pseudo-continuous if and only if every range-indexed sublevel
 set `{x : X | f x ≤ f y}` is closed. -/
 theorem isLowerPseudocontinuous_iff_isClosed_le {f : X → ℝ} :
@@ -623,36 +711,44 @@ theorem isPseudocontinuousOn_iff_exists_nhdsWithin_lt {f : X → ℝ} {s : Set X
 theorem UpperSemicontinuousAt.isUpperPseudocontinuousAt {f : X → ℝ} {x : X}
     (hf : UpperSemicontinuousAt f x) : IsUpperPseudocontinuousAt f x :=
   fun y hxy ↦ hf (f y) hxy
+
 /-- Every function upper semicontinuous on `s` is upper pseudo-continuous on `s`. -/
 theorem UpperSemicontinuousOn.isUpperPseudocontinuousOn {f : X → ℝ} {s : Set X}
     (hf : UpperSemicontinuousOn f s) : IsUpperPseudocontinuousOn f s :=
   fun x hx y _ hxy ↦ hf x hx (f y) hxy
+
 /-- Every globally upper semicontinuous function is globally upper pseudo-continuous. -/
 theorem UpperSemicontinuous.isUpperPseudocontinuous {f : X → ℝ}
     (hf : UpperSemicontinuous f) : IsUpperPseudocontinuous f :=
   fun x ↦ (hf.upperSemicontinuousAt x).isUpperPseudocontinuousAt
+
 /-- Every function lower semicontinuous at `x` is lower pseudo-continuous at `x`. -/
 theorem LowerSemicontinuousAt.isLowerPseudocontinuousAt {f : X → ℝ} {x : X}
     (hf : LowerSemicontinuousAt f x) : IsLowerPseudocontinuousAt f x :=
   isLowerPseudocontinuousAt_iff.mpr fun y hyx ↦ hf (f y) hyx
+
 /-- Every function lower semicontinuous on `s` is lower pseudo-continuous on `s`. -/
 theorem LowerSemicontinuousOn.isLowerPseudocontinuousOn {f : X → ℝ} {s : Set X}
     (hf : LowerSemicontinuousOn f s) : IsLowerPseudocontinuousOn f s :=
   isLowerPseudocontinuousOn_iff.mpr fun x hx y _ hyx ↦ hf x hx (f y) hyx
+
 /-- Every globally lower semicontinuous function is globally lower pseudo-continuous. -/
 theorem LowerSemicontinuous.isLowerPseudocontinuous {f : X → ℝ}
     (hf : LowerSemicontinuous f) : IsLowerPseudocontinuous f :=
   fun x ↦ (hf.lowerSemicontinuousAt x).isLowerPseudocontinuousAt
+
 /-- Every function continuous at `x` is pseudo-continuous at `x`. -/
 theorem ContinuousAt.isPseudocontinuousAt {f : X → ℝ} {x : X}
     (hf : ContinuousAt f x) : IsPseudocontinuousAt f x :=
   ⟨hf.lowerSemicontinuousAt.isLowerPseudocontinuousAt,
     hf.upperSemicontinuousAt.isUpperPseudocontinuousAt⟩
+
 /-- Every function continuous on `s` is pseudo-continuous on `s`. -/
 theorem ContinuousOn.isPseudocontinuousOn {f : X → ℝ} {s : Set X}
     (hf : ContinuousOn f s) : IsPseudocontinuousOn f s :=
   ⟨hf.lowerSemicontinuousOn.isLowerPseudocontinuousOn,
     hf.upperSemicontinuousOn.isUpperPseudocontinuousOn⟩
+
 /-- Every continuous real-valued function is pseudo-continuous. -/
 theorem Continuous.isPseudocontinuous {f : X → ℝ}
     (hf : Continuous f) : IsPseudocontinuous f :=
@@ -667,15 +763,19 @@ section MorganScalzoWitness
 two-sided pseudo-continuous yet fails to be upper semicontinuous at `0`. -/
 noncomputable def morganScalzoStep (x : ℝ) : ℝ :=
   if x ≤ 0 then 0 else 1 + x
+
 /-- Definitional unfolding of `morganScalzoStep`. -/
 theorem morganScalzoStep_def (x : ℝ) : morganScalzoStep x = if x ≤ 0 then 0 else 1 + x := rfl
+
 /-- Evaluation of `morganScalzoStep` on `(-∞, 0]`. -/
 @[simp, grind =]
 theorem morganScalzoStep_of_nonpos {x : ℝ} (hx : x ≤ 0) : morganScalzoStep x = 0 := ite_eq_left hx
+
 /-- Evaluation of `morganScalzoStep` on `(0, ∞)`. -/
 @[simp, grind =]
 theorem morganScalzoStep_of_pos {x : ℝ} (hx : 0 < x) : morganScalzoStep x = 1 + x :=
   ite_eq_right hx.not_ge
+
 /-- Value of `morganScalzoStep` at `0`. -/
 theorem morganScalzoStep_zero : morganScalzoStep 0 = 0 := morganScalzoStep_of_nonpos le_rfl
 
@@ -939,6 +1039,7 @@ variable {X Y : Type*}
 for a feasible correspondence `T : X → Set Y` and objective `f : X × Y → ℝ`. -/
 def pseudocontinuousArgmin (T : X → Set Y) (f : X × Y → ℝ) (x : X) : Set Y :=
   {y ∈ T x | ∀ w ∈ T x, f (x, y) ≤ f (x, w)}
+
 /-- The **parametric maximizer correspondence** `x ↦ {y ∈ T x | ∀ w ∈ T x, f (x, w) ≤ f (x, y)}`
 for a feasible correspondence `T : X → Set Y` and objective `f : X × Y → ℝ`. -/
 def pseudocontinuousArgmax (T : X → Set Y) (f : X × Y → ℝ) (x : X) : Set Y :=
@@ -947,6 +1048,7 @@ def pseudocontinuousArgmax (T : X → Set Y) (f : X × Y → ℝ) (x : X) : Set 
 /-- Definitional unfolding of `pseudocontinuousArgmin`. -/
 theorem pseudocontinuousArgmin_def (T : X → Set Y) (f : X × Y → ℝ) (x : X) :
     pseudocontinuousArgmin T f x = {y ∈ T x | ∀ w ∈ T x, f (x, y) ≤ f (x, w)} := rfl
+
 /-- Definitional unfolding of `pseudocontinuousArgmax`. -/
 theorem pseudocontinuousArgmax_def (T : X → Set Y) (f : X × Y → ℝ) (x : X) :
     pseudocontinuousArgmax T f x = {y ∈ T x | ∀ w ∈ T x, f (x, w) ≤ f (x, y)} := rfl
@@ -955,6 +1057,7 @@ theorem pseudocontinuousArgmax_def (T : X → Set Y) (f : X × Y → ℝ) (x : X
 @[simp, grind =]
 theorem mem_pseudocontinuousArgmin_iff {T : X → Set Y} {f : X × Y → ℝ} {x : X} {y : Y} :
     y ∈ pseudocontinuousArgmin T f x ↔ y ∈ T x ∧ ∀ w ∈ T x, f (x, y) ≤ f (x, w) := Iff.rfl
+
 /-- Membership characterization for `pseudocontinuousArgmax`. -/
 @[simp, grind =]
 theorem mem_pseudocontinuousArgmax_iff {T : X → Set Y} {f : X × Y → ℝ} {x : X} {y : Y} :
@@ -963,6 +1066,7 @@ theorem mem_pseudocontinuousArgmax_iff {T : X → Set Y} {f : X × Y → ℝ} {x
 /-- Every parametric minimizer at `x` lies in the feasible set `T x`. -/
 theorem pseudocontinuousArgmin_subset (T : X → Set Y) (f : X × Y → ℝ) (x : X) :
     pseudocontinuousArgmin T f x ⊆ T x := fun _ hy ↦ hy.1
+
 /-- Every parametric maximizer at `x` lies in the feasible set `T x`. -/
 theorem pseudocontinuousArgmax_subset (T : X → Set Y) (f : X × Y → ℝ) (x : X) :
     pseudocontinuousArgmax T f x ⊆ T x := fun _ hy ↦ hy.1
@@ -972,6 +1076,7 @@ theorem pseudocontinuousArgmax_eq_pseudocontinuousArgmin_neg (T : X → Set Y) (
     pseudocontinuousArgmax T f = pseudocontinuousArgmin T (fun p ↦ -f p) := by
   ext x y
   simp only [mem_pseudocontinuousArgmax_iff, mem_pseudocontinuousArgmin_iff, neg_le_neg_iff]
+
 /-- Pointwise negation duality between `pseudocontinuousArgmax` and `pseudocontinuousArgmin`. -/
 theorem pseudocontinuousArgmax_apply_eq_pseudocontinuousArgmin_neg
     (T : X → Set Y) (f : X × Y → ℝ) (x : X) :

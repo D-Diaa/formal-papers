@@ -64,14 +64,17 @@ variable {n m : ℕ}
 def staggeredStiffness (aN : Fin n → ℝ) (aM : Fin m → ℝ)
     (DN : Matrix (Fin m) (Fin n) ℝ) (DM : Matrix (Fin n) (Fin m) ℝ) : Matrix (Fin n) (Fin m) ℝ :=
   Matrix.diagonal aN * DM + (Matrix.diagonal aM * DN)ᵀ
+
 theorem staggeredStiffness_def (aN : Fin n → ℝ) (aM : Fin m → ℝ)
     (DN : Matrix (Fin m) (Fin n) ℝ) (DM : Matrix (Fin n) (Fin m) ℝ) :
     staggeredStiffness aN aM DN DM = Matrix.diagonal aN * DM + (Matrix.diagonal aM * DN)ᵀ := rfl
+
 @[simp, grind =] theorem staggeredStiffness_apply (aN : Fin n → ℝ) (aM : Fin m → ℝ)
     (DN : Matrix (Fin m) (Fin n) ℝ) (DM : Matrix (Fin n) (Fin m) ℝ) (i : Fin n) (j : Fin m) :
     staggeredStiffness aN aM DN DM i j = aN i * DM i j + aM j * DN j i := by
   rw [staggeredStiffness_def, Matrix.add_apply, Matrix.diagonal_mul,
     Matrix.transpose_apply, Matrix.diagonal_mul]
+
 /-- Transposing `staggeredStiffness` swaps the primal and dual grid roles. -/
 theorem staggeredStiffness_transpose (aN : Fin n → ℝ) (aM : Fin m → ℝ)
     (DN : Matrix (Fin m) (Fin n) ℝ) (DM : Matrix (Fin n) (Fin m) ℝ) :
@@ -81,40 +84,50 @@ theorem staggeredStiffness_transpose (aN : Fin n → ℝ) (aM : Fin m → ℝ)
 /-- Rank-at-most-two staggered boundary projection matrix $B_{e, p} = -e_L p_L^T + e_R p_R^T$. -/
 def boundaryRankOne (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ) : Matrix (Fin n) (Fin m) ℝ :=
   Matrix.of fun i j ↦ -(eL i * pL j) + eR i * pR j
+
 theorem boundaryRankOne_def (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ) :
     boundaryRankOne eL eR pL pR = Matrix.of fun i j ↦ -(eL i * pL j) + eR i * pR j := rfl
+
 @[simp, grind =] theorem boundaryRankOne_apply (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ)
     (i : Fin n) (j : Fin m) : boundaryRankOne eL eR pL pR i j = -(eL i * pL j) + eR i * pR j := rfl
+
 @[simp, grind =] theorem boundaryRankOne_zero (n m : ℕ) :
     boundaryRankOne (0 : Fin n → ℝ) 0 (0 : Fin m → ℝ) 0 = 0 := by ext i j; simp
+
 /-- Outer-product factorization via `Matrix.vecMulVec`. -/
 theorem boundaryRankOne_eq_vecMulVec (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ) :
     boundaryRankOne eL eR pL pR = -Matrix.vecMulVec eL pL + Matrix.vecMulVec eR pR := by
   ext i j; simp [Matrix.vecMulVec_apply]
+
 /-- Single-column matrix product factorization via `Matrix.replicateCol Unit`. -/
 theorem boundaryRankOne_eq_replicateCol_mul_transpose (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ) :
     boundaryRankOne eL eR pL pR = -(Matrix.replicateCol Unit eL * (Matrix.replicateCol Unit pL)ᵀ) +
       Matrix.replicateCol Unit eR * (Matrix.replicateCol Unit pR)ᵀ := by
   ext i j; simp [Matrix.mul_apply, Matrix.replicateCol]
+
 /-- Transposing `boundaryRankOne` exchanges `(eL, eR)` with `(pL, pR)`. -/
 theorem boundaryRankOne_transpose (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ) :
     (boundaryRankOne eL eR pL pR)ᵀ = boundaryRankOne pL pR eL eR := by ext j i; simp [mul_comm]
+
 /-- Action of `boundaryRankOne` on a dual-grid vector $v \in \mathbb{R}^m$. -/
 theorem boundaryRankOne_mulVec (eL eR : Fin n → ℝ) (pL pR v : Fin m → ℝ) :
     boundaryRankOne eL eR pL pR *ᵥ v = (-(pL ⬝ᵥ v)) • eL + (pR ⬝ᵥ v) • eR := by
   ext i; simp only [Matrix.mulVec, dotProduct, boundaryRankOne_apply, Pi.add_apply, Pi.smul_apply,
     smul_eq_mul, neg_mul, Finset.sum_mul, ← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Action of `(boundaryRankOne eL eR pL pR)ᵀ` on a primal-grid vector $\sigma \in \mathbb{R}^n$. -/
 theorem boundaryRankOne_transpose_mulVec (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ) (σ : Fin n → ℝ) :
     (boundaryRankOne eL eR pL pR)ᵀ *ᵥ σ = (-(eL ⬝ᵥ σ)) • pL + (eR ⬝ᵥ σ) • pR := by
   rw [boundaryRankOne_transpose, boundaryRankOne_mulVec]
+
 /-- Endpoint bilinear identity for `boundaryRankOne`. -/
 theorem dotProduct_boundaryRankOne_mulVec (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ)
     (σ : Fin n → ℝ) (v : Fin m → ℝ) :
     σ ⬝ᵥ (boundaryRankOne eL eR pL pR *ᵥ v) = -(eL ⬝ᵥ σ) * (pL ⬝ᵥ v) + (eR ⬝ᵥ σ) * (pR ⬝ᵥ v) := by
   rw [boundaryRankOne_mulVec, dotProduct_add, dotProduct_smul, dotProduct_smul,
     smul_eq_mul, smul_eq_mul, dotProduct_comm σ eL, dotProduct_comm σ eR]; ring
+
 /-- Transposed endpoint bilinear identity for `boundaryRankOne`. -/
 theorem dotProduct_boundaryRankOne_transpose_mulVec (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ)
     (σ : Fin n → ℝ) (v : Fin m → ℝ) : v ⬝ᵥ ((boundaryRankOne eL eR pL pR)ᵀ *ᵥ σ) =
@@ -128,11 +141,13 @@ def IsStaggeredSBPOperator (aN : Fin n → ℝ) (aM : Fin m → ℝ)
     (DN : Matrix (Fin m) (Fin n) ℝ) (DM : Matrix (Fin n) (Fin m) ℝ)
     (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ) : Prop :=
   (∀ i, 0 < aN i) ∧ (∀ j, 0 < aM j) ∧ staggeredStiffness aN aM DN DM = boundaryRankOne eL eR pL pR
+
 theorem isStaggeredSBPOperator_def (aN : Fin n → ℝ) (aM : Fin m → ℝ)
     (DN : Matrix (Fin m) (Fin n) ℝ) (DM : Matrix (Fin n) (Fin m) ℝ)
     (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ) : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR =
       ((∀ i, 0 < aN i) ∧ (∀ j, 0 < aM j) ∧
         staggeredStiffness aN aM DN DM = boundaryRankOne eL eR pL pR) := rfl
+
 theorem isStaggeredSBPOperator_iff (aN : Fin n → ℝ) (aM : Fin m → ℝ)
     (DN : Matrix (Fin m) (Fin n) ℝ) (DM : Matrix (Fin n) (Fin m) ℝ)
     (eL eR : Fin n → ℝ) (pL pR : Fin m → ℝ) : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR ↔
@@ -146,27 +161,34 @@ variable {aN eL eR : Fin n → ℝ} {aM pL pR : Fin m → ℝ}
 /-- Strict positivity of every primal-grid quadrature weight $a_{N, i} > 0$. -/
 theorem aN_pos (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR) (i : Fin n) :
     0 < aN i := hop.1 i
+
 /-- Strict positivity of every dual-grid quadrature weight $a_{M, j} > 0$. -/
 theorem aM_pos (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR) (j : Fin m) :
     0 < aM j := hop.2.1 j
+
 /-- Non-negativity of every primal-grid quadrature weight $a_{N, i} \ge 0$. -/
 theorem aN_nonneg (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR) (i : Fin n) :
     0 ≤ aN i := (hop.aN_pos i).le
+
 /-- Non-negativity of every dual-grid quadrature weight $a_{M, j} \ge 0$. -/
 theorem aM_nonneg (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR) (j : Fin m) :
     0 ≤ aM j := (hop.aM_pos j).le
+
 /-- Staggered SBP matrix identity $A_N D_M + (A_M D_N)^T = -e_L p_L^T + e_R p_R^T$. -/
 theorem stiffness_eq (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR) :
     staggeredStiffness aN aM DN DM = boundaryRankOne eL eR pL pR := hop.2.2
+
 /-- Entrywise staggered SBP identity. -/
 theorem stiffness_apply (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR)
     (i : Fin n) (j : Fin m) : aN i * DM i j + aM j * DN j i = -(eL i * pL j) + eR i * pR j := by
   simpa using congr_fun (congr_fun hop.stiffness_eq i) j
+
 /-- Primal-dual transpose symmetry of `IsStaggeredSBPOperator`. -/
 theorem dual (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR) :
     IsStaggeredSBPOperator aM aN DM DN pL pR eL eR := by
   refine ⟨hop.aM_pos, hop.aN_pos, ?_⟩
   rw [← staggeredStiffness_transpose, hop.stiffness_eq, boundaryRankOne_transpose]
+
 /-- Discrete staggered integration by parts:
 $\sigma^T A_N D_M v + v^T A_M D_N \sigma = -(e_L^T \sigma)(p_L^T v) + (e_R^T \sigma)(p_R^T v)$. -/
 theorem discrete_ibp (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR)
@@ -184,6 +206,7 @@ theorem discrete_ibp (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR)
           rw [← dotProduct_add, ← Matrix.add_mulVec, staggeredStiffness_def]
     _ = -(eL ⬝ᵥ σ) * (pL ⬝ᵥ v) + (eR ⬝ᵥ σ) * (pR ⬝ᵥ v) := by
           rw [hop.stiffness_eq, dotProduct_boundaryRankOne_mulVec]
+
 /-- Explicit summation form of discrete staggered integration by parts. -/
 theorem discrete_ibp_sum (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR)
     (σ : Fin n → ℝ) (v : Fin m → ℝ) :
@@ -192,6 +215,7 @@ theorem discrete_ibp_sum (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR)
   rw [← hop.discrete_ibp σ v]; congr 1
   · simp only [dotProduct, Matrix.mulVec_diagonal]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
   · simp only [dotProduct, Matrix.mulVec_diagonal]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Mesh-spacing scaling invariance for $h > 0$. -/
 theorem scale (hop : IsStaggeredSBPOperator aN aM DN DM eL eR pL pR) {h : ℝ} (hh : 0 < h) :
     IsStaggeredSBPOperator (h • aN) (h • aM) (h⁻¹ • DN) (h⁻¹ • DM) eL eR pL pR := by
@@ -205,9 +229,11 @@ end IsStaggeredSBPOperator
 def IsPeriodicStaggeredSBP (aN : Fin n → ℝ) (aM : Fin m → ℝ)
     (DN : Matrix (Fin m) (Fin n) ℝ) (DM : Matrix (Fin n) (Fin m) ℝ) : Prop :=
   IsStaggeredSBPOperator aN aM DN DM 0 0 0 0
+
 theorem isPeriodicStaggeredSBP_def (aN : Fin n → ℝ) (aM : Fin m → ℝ)
     (DN : Matrix (Fin m) (Fin n) ℝ) (DM : Matrix (Fin n) (Fin m) ℝ) :
     IsPeriodicStaggeredSBP aN aM DN DM = IsStaggeredSBPOperator aN aM DN DM 0 0 0 0 := rfl
+
 theorem isPeriodicStaggeredSBP_iff (aN : Fin n → ℝ) (aM : Fin m → ℝ)
     (DN : Matrix (Fin m) (Fin n) ℝ) (DM : Matrix (Fin n) (Fin m) ℝ) :
     IsPeriodicStaggeredSBP aN aM DN DM ↔
@@ -220,17 +246,21 @@ variable {aN : Fin n → ℝ} {aM : Fin m → ℝ}
 /-- Strict positivity of primal quadrature weights in a periodic staggered SBP pair. -/
 theorem aN_pos (hop : IsPeriodicStaggeredSBP aN aM DN DM) (i : Fin n) : 0 < aN i :=
   IsStaggeredSBPOperator.aN_pos hop i
+
 /-- Strict positivity of dual quadrature weights in a periodic staggered SBP pair. -/
 theorem aM_pos (hop : IsPeriodicStaggeredSBP aN aM DN DM) (j : Fin m) : 0 < aM j :=
   IsStaggeredSBPOperator.aM_pos hop j
+
 /-- Skew-adjointness identity $A_N D_M + (A_M D_N)^T = 0$ for periodic staggered SBP operators. -/
 theorem stiffness_eq_zero (hop : IsPeriodicStaggeredSBP aN aM DN DM) :
     staggeredStiffness aN aM DN DM = 0 := (isPeriodicStaggeredSBP_iff aN aM DN DM).mp hop |>.2.2
+
 /-- Zero-boundary discrete integration by parts $\sigma^T A_N D_M v + v^T A_M D_N \sigma = 0$. -/
 theorem discrete_ibp (hop : IsPeriodicStaggeredSBP aN aM DN DM)
     (σ : Fin n → ℝ) (v : Fin m → ℝ) :
     σ ⬝ᵥ (Matrix.diagonal aN *ᵥ (DM *ᵥ v)) + v ⬝ᵥ (Matrix.diagonal aM *ᵥ (DN *ᵥ σ)) = 0 := by
   simpa using IsStaggeredSBPOperator.discrete_ibp hop σ v
+
 /-- Mesh-spacing scaling invariance for periodic staggered SBP operators. -/
 theorem scale (hop : IsPeriodicStaggeredSBP aN aM DN DM) {h : ℝ} (hh : 0 < h) :
     IsPeriodicStaggeredSBP (h • aN) (h • aM) (h⁻¹ • DN) (h⁻¹ • DM) :=
@@ -247,16 +277,19 @@ noncomputable def staggeredEnergy1D {n m : ℕ} (aN βN : Fin n → ℝ) (aM ρM
     (v : Fin m → ℝ) (σ : Fin n → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (v ⬝ᵥ (Matrix.diagonal (aM * ρM) *ᵥ v)) +
     (1 / 2 : ℝ) * (σ ⬝ᵥ (Matrix.diagonal (aN * βN) *ᵥ σ))
+
 theorem staggeredEnergy1D_def {n m : ℕ} (aN βN : Fin n → ℝ) (aM ρM : Fin m → ℝ)
     (v : Fin m → ℝ) (σ : Fin n → ℝ) : staggeredEnergy1D aN βN aM ρM v σ =
       (1 / 2 : ℝ) * (v ⬝ᵥ (Matrix.diagonal (aM * ρM) *ᵥ v)) +
         (1 / 2 : ℝ) * (σ ⬝ᵥ (Matrix.diagonal (aN * βN) *ᵥ σ)) := rfl
+
 /-- Bridge expressing `staggeredEnergy1D` via `weightedNormSq` on the dual and primal grids. -/
 theorem staggeredEnergy1D_eq_weightedNormSq {n m : ℕ} (aN βN : Fin n → ℝ) (aM ρM : Fin m → ℝ)
     (v : Fin m → ℝ) (σ : Fin n → ℝ) : staggeredEnergy1D aN βN aM ρM v σ =
       (1 / 2 : ℝ) * weightedNormSq (aM * ρM) v + (1 / 2 : ℝ) * weightedNormSq (aN * βN) σ := by
   rw [staggeredEnergy1D_def, weightedNormSq_def, weightedNormSq_def,
     weightedInner_eq_dotProduct, weightedInner_eq_dotProduct]
+
 /-- Non-negativity of `staggeredEnergy1D` for non-negative weights and material parameters. -/
 theorem staggeredEnergy1D_nonneg {n m : ℕ} {aN βN : Fin n → ℝ} {aM ρM : Fin m → ℝ}
     (haN : ∀ i, 0 ≤ aN i) (hβN : ∀ i, 0 ≤ βN i) (haM : ∀ j, 0 ≤ aM j) (hρM : ∀ j, 0 ≤ ρM j)
@@ -267,6 +300,7 @@ theorem staggeredEnergy1D_nonneg {n m : ℕ} {aN βN : Fin n → ℝ} {aM ρM : 
   have hσ : 0 ≤ weightedNormSq (aN * βN) σ :=
     weightedNormSq_nonneg (fun i ↦ mul_nonneg (haN i) (hβN i)) σ
   linarith
+
 /-- Strict positive-definiteness of `staggeredEnergy1D` under positive weights and coefficients. -/
 theorem staggeredEnergy1D_eq_zero_iff {n m : ℕ} {aN βN : Fin n → ℝ} {aM ρM : Fin m → ℝ}
     (haN : ∀ i, 0 < aN i) (hβN : ∀ i, 0 < βN i) (haM : ∀ j, 0 < aM j) (hρM : ∀ j, 0 < ρM j)
@@ -393,11 +427,14 @@ section CompatibleTransfer
 
 /-- Quadrature-weighted bilinear inner product $\langle u, v \rangle_w = \sum_i w_i u_i v_i$. -/
 def wInner {ι : Type*} [Fintype ι] (w u v : ι → ℝ) : ℝ := ∑ i : ι, w i * u i * v i
+
 theorem wInner_def {ι : Type*} [Fintype ι] (w u v : ι → ℝ) :
     wInner w u v = ∑ i : ι, w i * u i * v i := rfl
+
 /-- On `Fin N`, `wInner` coincides with `weightedInner`. -/
 theorem wInner_fin_eq_weightedInner {N : ℕ} (w u v : Fin N → ℝ) :
     wInner w u v = weightedInner w u v := by simp only [wInner_def, weightedInner_def, mul_assoc]
+
 /-- Diagonal-matrix dot-product representation of `wInner`. -/
 theorem wInner_eq_dotProduct_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι] (w u v : ι → ℝ) :
     wInner w u v = u ⬝ᵥ (Matrix.diagonal w *ᵥ v) := by
@@ -409,25 +446,32 @@ variable {ι : Type*} [Fintype ι]
 /-- Symmetry of `wInner`: $\langle u, v \rangle_w = \langle v, u \rangle_w$. -/
 theorem wInner_comm (w u v : ι → ℝ) : wInner w u v = wInner w v u := by
   simp only [wInner_def]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp, grind =] theorem wInner_zero_left (w v : ι → ℝ) : wInner w 0 v = 0 := by simp [wInner]
+
 @[simp, grind =] theorem wInner_zero_right (w u : ι → ℝ) : wInner w u 0 = 0 := by simp [wInner]
+
 theorem wInner_add_right (w u v₁ v₂ : ι → ℝ) :
     wInner w u (v₁ + v₂) = wInner w u v₁ + wInner w u v₂ := by
   simp only [wInner_def, Pi.add_apply, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem wInner_sub_right (w u v₁ v₂ : ι → ℝ) :
     wInner w u (v₁ - v₂) = wInner w u v₁ - wInner w u v₂ := by
   simp only [wInner_def, Pi.sub_apply, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem wInner_smul_right (w : ι → ℝ) (c : ℝ) (u v : ι → ℝ) :
     wInner w u (c • v) = c * wInner w u v := by
   simp only [wInner_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Non-negativity of $\langle u, u \rangle_w$ for non-negative weights $w_i \ge 0$. -/
 theorem wInner_self_nonneg {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (u : ι → ℝ) : 0 ≤ wInner w u u := by
   rw [wInner_def]
   exact Finset.sum_nonneg fun i _ ↦ by
     simpa only [mul_assoc] using mul_nonneg (hw i) (mul_self_nonneg (u i))
+
 /-- Positive-definiteness of $\langle u, u \rangle_w$ for strictly positive weights $w_i > 0$. -/
 theorem wInner_self_eq_zero_iff {w : ι → ℝ} (hw : ∀ i, 0 < w i) (u : ι → ℝ) :
     wInner w u u = 0 ↔ u = 0 := by
@@ -444,15 +488,18 @@ $T_- \in \mathbb{R}^{\iota_+ \times \iota_-}$ and $T_+ \in \mathbb{R}^{\iota_- \
 def IsCompatibleTransfer {ιPlus ιMinus : Type*} (aPlus : ιPlus → ℝ) (aMinus : ιMinus → ℝ)
     (TMinus : Matrix ιPlus ιMinus ℝ) (TPlus : Matrix ιMinus ιPlus ℝ) : Prop :=
   ∀ i j, aPlus i * TMinus i j = aMinus j * TPlus j i
+
 theorem isCompatibleTransfer_def {ιPlus ιMinus : Type*} (aPlus : ιPlus → ℝ) (aMinus : ιMinus → ℝ)
     (TMinus : Matrix ιPlus ιMinus ℝ) (TPlus : Matrix ιMinus ιPlus ℝ) :
     IsCompatibleTransfer aPlus aMinus TMinus TPlus =
       (∀ i j, aPlus i * TMinus i j = aMinus j * TPlus j i) := rfl
+
 theorem isCompatibleTransfer_iff {ιPlus ιMinus : Type*}
     (aPlus : ιPlus → ℝ) (aMinus : ιMinus → ℝ)
     (TMinus : Matrix ιPlus ιMinus ℝ) (TPlus : Matrix ιMinus ιPlus ℝ) :
     IsCompatibleTransfer aPlus aMinus TMinus TPlus ↔
       ∀ i j, aPlus i * TMinus i j = aMinus j * TPlus j i := Iff.rfl
+
 /-- Diagonal-matrix characterization $\mathrm{diag}(a_+)\,T_- = (\mathrm{diag}(a_-)\,T_+)^T$. -/
 theorem isCompatibleTransfer_iff_diagonal {ιPlus ιMinus : Type*}
     [Fintype ιPlus] [Fintype ιMinus] [DecidableEq ιPlus] [DecidableEq ιMinus]
@@ -470,12 +517,14 @@ theorem symm {ιPlus ιMinus : Type*} {aPlus : ιPlus → ℝ} {aMinus : ιMinus
     {TMinus : Matrix ιPlus ιMinus ℝ} {TPlus : Matrix ιMinus ιPlus ℝ}
     (h : IsCompatibleTransfer aPlus aMinus TMinus TPlus) :
     IsCompatibleTransfer aMinus aPlus TPlus TMinus := fun j i ↦ (h i j).symm
+
 /-- Conforming identity transfer $(I, I)$ on a shared interface grid is norm-compatible. -/
 theorem id {ι : Type*} [DecidableEq ι] (a : ι → ℝ) :
     IsCompatibleTransfer a a (1 : Matrix ι ι ℝ) (1 : Matrix ι ι ℝ) := by
   intro i j; by_cases hij : i = j
   · subst hij; simp
   · simp [hij, Ne.symm hij]
+
 /-- Composition closure of norm-compatible interface transfer operators. -/
 theorem comp {ι₁ ι₂ ι₃ : Type*} [Fintype ι₂] {a₁ : ι₁ → ℝ} {a₂ : ι₂ → ℝ} {a₃ : ι₃ → ℝ}
     {T₁₂ : Matrix ι₁ ι₂ ℝ} {T₂₁ : Matrix ι₂ ι₁ ℝ} {T₂₃ : Matrix ι₂ ι₃ ℝ} {T₃₂ : Matrix ι₃ ι₂ ℝ}
@@ -486,6 +535,7 @@ theorem comp {ι₁ ι₂ ι₃ : Type*} [Fintype ι₂] {a₁ : ι₁ → ℝ} 
     a₁ i * (T₁₂ i j * T₂₃ j k) = (a₁ i * T₁₂ i j) * T₂₃ j k := by ring
     _ = (a₂ j * T₂₃ j k) * T₂₁ j i := by rw [h₁₂ i j]; ring
     _ = a₃ k * (T₃₂ k j * T₂₁ j i) := by rw [h₂₃ j k]; ring
+
 /-- Quadrature-weighted bilinear adjointness of norm-compatible transfers. -/
 theorem wInner_mulVec {ιPlus ιMinus : Type*} [Fintype ιPlus] [Fintype ιMinus]
     {aPlus : ιPlus → ℝ} {aMinus : ιMinus → ℝ}
@@ -499,6 +549,7 @@ theorem wInner_mulVec {ιPlus ιMinus : Type*} [Fintype ιPlus] [Fintype ιMinus
     aPlus i * uPlus i * (TMinus i j * uMinus j)
       = (aPlus i * TMinus i j) * uPlus i * uMinus j := by ring
     _ = aMinus j * uMinus j * (TPlus j i * uPlus i) := by rw [h i j]; ring
+
 /-- Explicit summation form of quadrature-weighted adjointness without `DecidableEq`. -/
 theorem sum_mul_mulVec {ιPlus ιMinus : Type*} [Fintype ιPlus] [Fintype ιMinus]
     {aPlus : ιPlus → ℝ} {aMinus : ιMinus → ℝ}
@@ -507,6 +558,7 @@ theorem sum_mul_mulVec {ιPlus ιMinus : Type*} [Fintype ιPlus] [Fintype ιMinu
     (uPlus : ιPlus → ℝ) (uMinus : ιMinus → ℝ) :
     ∑ i : ιPlus, aPlus i * uPlus i * (TMinus *ᵥ uMinus) i =
       ∑ j : ιMinus, aMinus j * uMinus j * (TPlus *ᵥ uPlus) j := h.wInner_mulVec uPlus uMinus
+
 /-- Diagonal-matrix `dotProduct` form of norm-compatible adjointness. -/
 theorem dotProduct_diagonal_mulVec {ιPlus ιMinus : Type*}
     [Fintype ιPlus] [Fintype ιMinus] [DecidableEq ιPlus] [DecidableEq ιMinus]
@@ -518,6 +570,7 @@ theorem dotProduct_diagonal_mulVec {ιPlus ιMinus : Type*}
       uMinus ⬝ᵥ (Matrix.diagonal aMinus *ᵥ (TPlus *ᵥ uPlus)) := by
   rw [← wInner_eq_dotProduct_diagonal, ← wInner_eq_dotProduct_diagonal]
   exact h.wInner_mulVec uPlus uMinus
+
 /-- Two-dimensional Kronecker product closure under product surface quadrature weights. -/
 theorem kronecker {ιxP ιxM ιyP ιyM : Type*} {axPlus : ιxP → ℝ} {axMinus : ιxM → ℝ}
     {TxMinus : Matrix ιxP ιxM ℝ} {TxPlus : Matrix ιxM ιxP ℝ}
@@ -561,6 +614,7 @@ theorem compatible_interface_sat_cancel (hCompat : IsCompatibleTransfer wPlus wM
   rw [wInner_sub_right, wInner_sub_right, wInner_sub_right, wInner_sub_right,
     wInner_comm wPlus vPlus sPlus, wInner_comm wMinus vMinus sMinus,
     hCompat.wInner_mulVec vPlus sMinus, hCompat.wInner_mulVec sPlus vMinus]; ring
+
 /-- Expanded 10-term form of the split-SAT interface energy cancellation identity. -/
 theorem compatible_interface_sat_cancel_expanded
     (hCompat : IsCompatibleTransfer wPlus wMinus TMinus TPlus)
@@ -601,15 +655,19 @@ variable {I₁ I₂ I₃ J₁ J₂ J₃ : Type*}
 def kronecker3 (A : Matrix I₁ J₁ ℝ) (B : Matrix I₂ J₂ ℝ) (C : Matrix I₃ J₃ ℝ) :
     Matrix (I₁ × I₂ × I₃) (J₁ × J₂ × J₃) ℝ :=
   Matrix.of fun p q ↦ A p.1 q.1 * B p.2.1 q.2.1 * C p.2.2 q.2.2
+
 theorem kronecker3_def (A : Matrix I₁ J₁ ℝ) (B : Matrix I₂ J₂ ℝ) (C : Matrix I₃ J₃ ℝ) :
     kronecker3 A B C = Matrix.of fun p q ↦ A p.1 q.1 * B p.2.1 q.2.1 * C p.2.2 q.2.2 := rfl
+
 @[simp, grind =] theorem kronecker3_apply (A : Matrix I₁ J₁ ℝ) (B : Matrix I₂ J₂ ℝ)
     (C : Matrix I₃ J₃ ℝ) (p : I₁ × I₂ × I₃) (q : J₁ × J₂ × J₃) :
     kronecker3 A B C p q = A p.1 q.1 * B p.2.1 q.2.1 * C p.2.2 q.2.2 := rfl
+
 /-- Bridge expressing `kronecker3 A B C` as nested `Matrix.kroneckerMap (· * ·)`. -/
 theorem kronecker3_eq_kroneckerMap (A : Matrix I₁ J₁ ℝ) (B : Matrix I₂ J₂ ℝ) (C : Matrix I₃ J₃ ℝ) :
     kronecker3 A B C = Matrix.kroneckerMap (· * ·) A (Matrix.kroneckerMap (· * ·) B C) := by
   ext p q; simp [mul_assoc]
+
 /-- Transpose identity $(A \otimes B \otimes C)^T = A^T \otimes B^T \otimes C^T$. -/
 theorem kronecker3_transpose (A : Matrix I₁ J₁ ℝ) (B : Matrix I₂ J₂ ℝ) (C : Matrix I₃ J₃ ℝ) :
     (kronecker3 A B C)ᵀ = kronecker3 Aᵀ Bᵀ Cᵀ := rfl
@@ -624,6 +682,7 @@ theorem kronecker3_mul {I₁ I₂ I₃ J₁ J₂ J₃ K₁ K₂ K₃ : Type*} [F
   rw [kronecker3_eq_kroneckerMap, kronecker3_eq_kroneckerMap, kronecker3_eq_kroneckerMap]
   change (A₁ ⊗ₖ (B₁ ⊗ₖ C₁)) * (A₂ ⊗ₖ (B₂ ⊗ₖ C₂)) = (A₁ * A₂) ⊗ₖ ((B₁ * B₂) ⊗ₖ (C₁ * C₂))
   rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
+
 /-- Three-fold Kronecker product of diagonal matrices is the diagonal matrix of product weights. -/
 theorem kronecker3_diagonal {I₁ I₂ I₃ : Type*} [DecidableEq I₁] [DecidableEq I₂] [DecidableEq I₃]
     (a : I₁ → ℝ) (b : I₂ → ℝ) (c : I₃ → ℝ) :
@@ -635,6 +694,7 @@ theorem kronecker3_diagonal {I₁ I₂ I₃ : Type*} [DecidableEq I₁] [Decidab
     · subst h2; by_cases h3 : i₃ = j₃ <;> simp [h3]
     · simp [h2]
   · simp [h1]
+
 /-- Three-fold Kronecker product of identity matrices is the 3D identity matrix. -/
 theorem kronecker3_one {I₁ I₂ I₃ : Type*} [DecidableEq I₁] [DecidableEq I₂] [DecidableEq I₃] :
     kronecker3 (1 : Matrix I₁ I₁ ℝ) (1 : Matrix I₂ I₂ ℝ) (1 : Matrix I₃ I₃ ℝ) = 1 := by
@@ -652,6 +712,7 @@ theorem kronecker3_one {I₁ I₂ I₃ : Type*} [DecidableEq I₁] [DecidableEq 
   refine Finset.sum_congr rfl fun jx _ ↦ ?_
   rw [Fintype.sum_eq_single iy fun jy hjy ↦ by simp [Ne.symm hjy],
     Fintype.sum_eq_single iz fun jz hjz ↦ by simp [Ne.symm hjz]]; simp
+
 /-- Coordinate-slice action of `kronecker3 1 Dy 1` along axis 2 (`y`). -/
 @[simp, grind =] theorem kronecker3_one_mulVec_one {Ix Iy Jy Iz : Type*}
     [Fintype Ix] [Fintype Jy] [Fintype Iz] [DecidableEq Ix] [DecidableEq Iz]
@@ -663,6 +724,7 @@ theorem kronecker3_one {I₁ I₂ I₃ : Type*} [DecidableEq I₁] [DecidableEq 
   rw [Fintype.sum_eq_single ix fun jx hjx ↦ by simp [Ne.symm hjx]]
   refine Finset.sum_congr rfl fun jy _ ↦ ?_
   rw [Fintype.sum_eq_single iz fun jz hjz ↦ by simp [Ne.symm hjz]]; simp
+
 /-- Coordinate-slice action of `kronecker3 1 1 Dz` along axis 3 (`z`). -/
 @[simp, grind =] theorem kronecker3_one_one_mulVec {Ix Iy Iz Jz : Type*}
     [Fintype Ix] [Fintype Iy] [Fintype Jz] [DecidableEq Ix] [DecidableEq Iy]
@@ -677,29 +739,40 @@ theorem kronecker3_one {I₁ I₂ I₃ : Type*} [DecidableEq I₁] [DecidableEq 
 
 /-- Product quadrature weight $(q_1, q_2) \mapsto w_1(q_1)\,w_2(q_2)$ on a 2D coordinate face. -/
 def faceWeight2D {I₁ I₂ : Type*} (w₁ : I₁ → ℝ) (w₂ : I₂ → ℝ) (q : I₁ × I₂) : ℝ := w₁ q.1 * w₂ q.2
+
 theorem faceWeight2D_def {I₁ I₂ : Type*} (w₁ : I₁ → ℝ) (w₂ : I₂ → ℝ) :
     faceWeight2D w₁ w₂ = fun q ↦ w₁ q.1 * w₂ q.2 := rfl
+
 @[simp, grind =] theorem faceWeight2D_apply {I₁ I₂ : Type*} (w₁ : I₁ → ℝ) (w₂ : I₂ → ℝ)
     (q : I₁ × I₂) : faceWeight2D w₁ w₂ q = w₁ q.1 * w₂ q.2 := rfl
+
 /-- Boundary extrapolation trace along axis 1 (`x`) yielding a 2D face field on $I_y \times I_z$. -/
 def trace3D1 {Ix Iy Iz : Type*} [Fintype Ix] (b : Ix → ℝ) (u : Ix × Iy × Iz → ℝ) (q : Iy × Iz) :
     ℝ := b ⬝ᵥ fun ix ↦ u (ix, q.1, q.2)
+
 theorem trace3D1_def {Ix Iy Iz : Type*} [Fintype Ix] (b : Ix → ℝ) (u : Ix × Iy × Iz → ℝ) :
     trace3D1 b u = fun q ↦ b ⬝ᵥ fun ix ↦ u (ix, q.1, q.2) := rfl
+
 @[simp, grind =] theorem trace3D1_apply {Ix Iy Iz : Type*} [Fintype Ix] (b : Ix → ℝ)
     (u : Ix × Iy × Iz → ℝ) (q : Iy × Iz) : trace3D1 b u q = b ⬝ᵥ fun ix ↦ u (ix, q.1, q.2) := rfl
+
 /-- Boundary extrapolation trace along axis 2 (`y`) yielding a 2D face field on $I_x \times I_z$. -/
 def trace3D2 {Ix Iy Iz : Type*} [Fintype Iy] (b : Iy → ℝ) (u : Ix × Iy × Iz → ℝ) (q : Ix × Iz) :
     ℝ := b ⬝ᵥ fun iy ↦ u (q.1, iy, q.2)
+
 theorem trace3D2_def {Ix Iy Iz : Type*} [Fintype Iy] (b : Iy → ℝ) (u : Ix × Iy × Iz → ℝ) :
     trace3D2 b u = fun q ↦ b ⬝ᵥ fun iy ↦ u (q.1, iy, q.2) := rfl
+
 @[simp, grind =] theorem trace3D2_apply {Ix Iy Iz : Type*} [Fintype Iy] (b : Iy → ℝ)
     (u : Ix × Iy × Iz → ℝ) (q : Ix × Iz) : trace3D2 b u q = b ⬝ᵥ fun iy ↦ u (q.1, iy, q.2) := rfl
+
 /-- Boundary extrapolation trace along axis 3 (`z`) yielding a 2D face field on $I_x \times I_y$. -/
 def trace3D3 {Ix Iy Iz : Type*} [Fintype Iz] (b : Iz → ℝ) (u : Ix × Iy × Iz → ℝ) (q : Ix × Iy) :
     ℝ := b ⬝ᵥ fun iz ↦ u (q.1, q.2, iz)
+
 theorem trace3D3_def {Ix Iy Iz : Type*} [Fintype Iz] (b : Iz → ℝ) (u : Ix × Iy × Iz → ℝ) :
     trace3D3 b u = fun q ↦ b ⬝ᵥ fun iz ↦ u (q.1, q.2, iz) := rfl
+
 @[simp, grind =] theorem trace3D3_apply {Ix Iy Iz : Type*} [Fintype Iz] (b : Iz → ℝ)
     (u : Ix × Iy × Iz → ℝ) (q : Ix × Iy) : trace3D3 b u q = b ⬝ᵥ fun iz ↦ u (q.1, q.2, iz) := rfl
 
@@ -715,6 +788,7 @@ private lemma fiber_dotProduct_dir1 {Kx Mx Iy Iz : Type*} [Fintype Kx] [Fintype 
     kronecker3_mulVec_one_one, Fintype.sum_prod_type, Finset.mul_sum]
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun iy _ ↦ ?_; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun iz _ ↦ Finset.sum_congr rfl fun ix _ ↦ by ring
+
 private lemma fiber_dotProduct_dir2 {Ix Ky My Iz : Type*} [Fintype Ix] [Fintype Ky]
     [Fintype My] [Fintype Iz] [DecidableEq Ix] [DecidableEq Ky] [DecidableEq Iz]
     (wx : Ix → ℝ) (wy : Ky → ℝ) (wz : Iz → ℝ) (Dy : Matrix Ky My ℝ)
@@ -727,6 +801,7 @@ private lemma fiber_dotProduct_dir2 {Ix Ky My Iz : Type*} [Fintype Ix] [Fintype 
     kronecker3_one_mulVec_one, Fintype.sum_prod_type, Finset.mul_sum]
   refine Finset.sum_congr rfl fun ix _ ↦ ?_; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun iz _ ↦ Finset.sum_congr rfl fun iy _ ↦ by ring
+
 private lemma fiber_dotProduct_dir3 {Ix Iy Kz Mz : Type*} [Fintype Ix] [Fintype Iy]
     [Fintype Kz] [Fintype Mz] [DecidableEq Ix] [DecidableEq Iy] [DecidableEq Kz]
     (wx : Ix → ℝ) (wy : Iy → ℝ) (wz : Kz → ℝ) (Dz : Matrix Kz Mz ℝ)
@@ -757,6 +832,7 @@ theorem ibp_kronecker3_dir1 {nx mx : ℕ} {Iy Iz : Type*}
   simp only [wInner_def, faceWeight2D_apply, trace3D1_apply, ← Finset.sum_neg_distrib,
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun q _ ↦ ?_; rw [← mul_add, hx.discrete_ibp]; ring
+
 /-- Directional 3D staggered integration by parts along axis 2 (`y`). -/
 theorem ibp_kronecker3_dir2 {ny my : ℕ} {Ix Iz : Type*}
     [Fintype Ix] [Fintype Iz] [DecidableEq Ix] [DecidableEq Iz]
@@ -774,6 +850,7 @@ theorem ibp_kronecker3_dir2 {ny my : ℕ} {Ix Iz : Type*}
   simp only [wInner_def, faceWeight2D_apply, trace3D2_apply, ← Finset.sum_neg_distrib,
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun q _ ↦ ?_; rw [← mul_add, hy.discrete_ibp]; ring
+
 /-- Directional 3D staggered integration by parts along axis 3 (`z`). -/
 theorem ibp_kronecker3_dir3 {nz mz : ℕ} {Ix Iy : Type*}
     [Fintype Ix] [Fintype Iy] [DecidableEq Ix] [DecidableEq Iy]
@@ -801,6 +878,7 @@ theorem dotProduct_lift3D1 {Ix Iy Iz : Type*} [Fintype Ix] [Fintype Iy] [Fintype
     Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun iy _ ↦ ?_; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun iz _ ↦ Finset.sum_congr rfl fun ix _ ↦ by ring
+
 /-- Adjointness between a lifted axis-2 SAT penalty field and `trace3D2`. -/
 theorem dotProduct_lift3D2 {Ix Iy Iz : Type*} [Fintype Ix] [Fintype Iy] [Fintype Iz]
     (wx : Ix → ℝ) (wz : Iz → ℝ) (b : Iy → ℝ) (u : Ix × Iy × Iz → ℝ) (g : Ix × Iz → ℝ) :
@@ -810,6 +888,7 @@ theorem dotProduct_lift3D2 {Ix Iy Iz : Type*} [Fintype Ix] [Fintype Iy] [Fintype
     Finset.sum_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun ix _ ↦ ?_; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun iz _ ↦ Finset.sum_congr rfl fun iy _ ↦ by ring
+
 /-- Adjointness between a lifted axis-3 SAT penalty field and `trace3D3`. -/
 theorem dotProduct_lift3D3 {Ix Iy Iz : Type*} [Fintype Ix] [Fintype Iy] [Fintype Iz]
     (wx : Ix → ℝ) (wy : Iy → ℝ) (b : Iz → ℝ) (u : Ix × Iy × Iz → ℝ) (g : Ix × Iy → ℝ) :
@@ -827,28 +906,43 @@ section Witnesses
 
 /-- Primal endpoint weights $[1/2, 1/2]^T$ on $[0, 1]$ for the $(n = 2, m = 1)$ witness. -/
 noncomputable def midpointStaggeredAN : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+
 /-- Dual midpoint quadrature weight $[1]^T$ on $[0, 1]$ for the $(n = 2, m = 1)$ witness. -/
 def midpointStaggeredAM : Fin 1 → ℝ := ![1]
+
 /-- Primal-to-dual central difference matrix $[-1\;\;1] \in \mathbb{R}^{1 \times 2}$ on $[0, 1]$. -/
 def midpointStaggeredDN : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ j ↦ if j = 0 then -1 else 1
+
 /-- Dual-to-primal differentiation matrix $0 \in \mathbb{R}^{2 \times 1}$ on a single-cell grid. -/
 def midpointStaggeredDM : Matrix (Fin 2) (Fin 1) ℝ := 0
+
 /-- Left primal boundary selector $[1, 0]^T$ for the $(n = 2, m = 1)$ staggered grid. -/
 def midpointStaggeredEL : Fin 2 → ℝ := ![1, 0]
+
 /-- Right primal boundary selector $[0, 1]^T$ for the $(n = 2, m = 1)$ staggered grid. -/
 def midpointStaggeredER : Fin 2 → ℝ := ![0, 1]
+
 /-- Left dual constant-extrapolation vector $[1]^T$ for the $(n = 2, m = 1)$ staggered grid. -/
 def midpointStaggeredPL : Fin 1 → ℝ := ![1]
+
 /-- Right dual constant-extrapolation vector $[1]^T$ for the $(n = 2, m = 1)$ staggered grid. -/
 def midpointStaggeredPR : Fin 1 → ℝ := ![1]
+
 theorem midpointStaggeredAN_def : midpointStaggeredAN = ![1 / 2, 1 / 2] := rfl
+
 theorem midpointStaggeredAM_def : midpointStaggeredAM = ![1] := rfl
+
 theorem midpointStaggeredDN_def :
     midpointStaggeredDN = Matrix.of fun _ j ↦ if j = 0 then -1 else 1 := rfl
+
 theorem midpointStaggeredDM_def : midpointStaggeredDM = 0 := rfl
+
 theorem midpointStaggeredEL_def : midpointStaggeredEL = ![1, 0] := rfl
+
 theorem midpointStaggeredER_def : midpointStaggeredER = ![0, 1] := rfl
+
 theorem midpointStaggeredPL_def : midpointStaggeredPL = ![1] := rfl
+
 theorem midpointStaggeredPR_def : midpointStaggeredPR = ![1] := rfl
 
 /-- Non-vacuity witness: the $(n = 2, m = 1)$ operator pair satisfies `IsStaggeredSBPOperator`. -/
@@ -865,20 +959,27 @@ theorem isStaggeredSBPOperator_midpoint :
 
 /-- Primal quadrature weights $[1/2, 1, 1/2]^T$ on $[0, 2]$ for the $(n = 3, m = 2)$ witness. -/
 noncomputable def twoCellStaggeredAN : Fin 3 → ℝ := ![1 / 2, 1, 1 / 2]
+
 /-- Dual quadrature weights $[1, 1]^T$ on $[0, 2]$ for the $(n = 3, m = 2)$ witness. -/
 def twoCellStaggeredAM : Fin 2 → ℝ := ![1, 1]
+
 /-- Primal-to-dual difference matrix for the two-cell $(n = 3, m = 2)$ staggered SBP witness. -/
 def twoCellStaggeredDN : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of fun j i ↦ if j = 0 then (if i = 0 then -1 else if i = 1 then 1 else 0)
     else (if i = 1 then -1 else if i = 2 then 1 else 0)
+
 /-- Non-zero dual-to-primal difference matrix for the $(n = 3, m = 2)$ staggered SBP witness. -/
 def twoCellStaggeredDM : Matrix (Fin 3) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 1 then (if j = 0 then -1 else 1) else 0
+
 theorem twoCellStaggeredAN_def : twoCellStaggeredAN = ![1 / 2, 1, 1 / 2] := rfl
+
 theorem twoCellStaggeredAM_def : twoCellStaggeredAM = ![1, 1] := rfl
+
 theorem twoCellStaggeredDN_def : twoCellStaggeredDN = Matrix.of fun j i ↦
     if j = 0 then (if i = 0 then -1 else if i = 1 then 1 else 0)
     else (if i = 1 then -1 else if i = 2 then 1 else 0) := rfl
+
 theorem twoCellStaggeredDM_def : twoCellStaggeredDM =
     Matrix.of fun i j ↦ if i = 1 then (if j = 0 then -1 else 1) else 0 := rfl
 

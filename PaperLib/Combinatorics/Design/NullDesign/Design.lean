@@ -83,17 +83,20 @@ private theorem finsetSum_single_apply [DecidableEq σ] (A : Finset σ) (w : σ 
     rcases eq_or_ne a j with rfl | hne
     · simp [ha]
     · simp [hne, Ne.symm hne]
+
 private theorem support_finsetSum_single_subset (A : Finset σ) (w : σ → ℕ) :
     (∑ i ∈ A, Finsupp.single i (w i)).support ⊆ A := by
   classical
   intro j hj; rw [Finsupp.mem_support_iff, finsetSum_single_apply] at hj
   by_contra hnot; simp [hnot] at hj
+
 private theorem support_finsetSum_single_eq_of_pos {A : Finset σ} {w : σ → ℕ}
     (hw : ∀ i ∈ A, 0 < w i) : (∑ i ∈ A, Finsupp.single i (w i)).support = A := by
   classical
   ext j; simp only [Finsupp.mem_support_iff, finsetSum_single_apply, ne_eq, ite_eq_right_iff,
     Classical.not_imp]
   exact ⟨fun h ↦ h.1, fun hj ↦ ⟨hj, (hw j hj).ne'⟩⟩
+
 private theorem prod_finset_X_pow_eq_monomial (R : Type*) [CommSemiring R] (A : Finset σ)
     (w : σ → ℕ) :
     (∏ i ∈ A, (X i : MvPolynomial σ R) ^ w i) = monomial (∑ i ∈ A, Finsupp.single i (w i)) 1 := by
@@ -103,9 +106,11 @@ private theorem prod_finset_X_pow_eq_monomial (R : Type*) [CommSemiring R] (A : 
   | insert a B ha ih =>
     rw [Finset.prod_insert ha, ih, X_pow_eq_monomial, Finset.sum_insert ha,
       monomial_mul_monomial, mul_one]
+
 private theorem monomial_coeff_eq_smul {R : Type*} [CommSemiring R] (f : MvPolynomial σ R)
     (d : σ →₀ ℕ) : monomial d (f.coeff d) = f.coeff d • monomial d 1 := by
   rw [smul_monomial, smul_eq_mul, mul_one]
+
 private theorem vars_prod_X_pow_subset (R : Type*) [CommSemiring R] (A : Finset σ) (w : σ → ℕ) :
     (∏ i ∈ A, (X i : MvPolynomial σ R) ^ w i).vars ⊆ A := by
   rw [prod_finset_X_pow_eq_monomial]; by_cases h1 : (1 : R) = 0
@@ -156,6 +161,7 @@ theorem totalDegree_squarefreeMonomial [Nontrivial R] (A : Finset σ) :
 /-- The variables occurring in `squarefreeMonomial R A` are contained in `A`. -/
 theorem vars_squarefreeMonomial_subset (A : Finset σ) : (squarefreeMonomial R A).vars ⊆ A := by
   simpa [squarefreeMonomial_def] using vars_prod_X_pow_subset R A (fun _ ↦ 1)
+
 /-- Every multilinear polynomial `f ∈ restrictDegree σ R 1` of total degree at most `t` lies in the
 `R`-span of squarefree monomials `squarefreeMonomial R A` with `A.card ≤ t`. -/
 theorem mem_span_squarefreeMonomial_of_mem_restrictDegree_one {f : MvPolynomial σ R} {t : ℕ}
@@ -181,10 +187,12 @@ section RestrictVarsCard
 most `t` distinct variables. -/
 noncomputable def restrictVarsCard (σ R : Type*) [CommSemiring R] (t : ℕ) :
     Submodule R (MvPolynomial σ R) := restrictSupport R {d : σ →₀ ℕ | d.support.card ≤ t}
+
 /-- Explicit `restrictSupport` formula for `restrictVarsCard`. -/
 theorem restrictVarsCard_def (σ R : Type*) [CommSemiring R] (t : ℕ) :
     restrictVarsCard σ R t = restrictSupport R {d : σ →₀ ℕ | d.support.card ≤ t} := by
   unfold restrictVarsCard; rfl
+
 private theorem prod_X_pow_mem_restrictVarsCard (R : Type*) [CommSemiring R] {σ : Type*}
     {A : Finset σ} {t : ℕ} (w : σ → ℕ) (hA : A.card ≤ t) :
     (∏ i ∈ A, (X i : MvPolynomial σ R) ^ w i) ∈ restrictVarsCard σ R t := by
@@ -211,6 +219,7 @@ theorem restrictTotalDegree_le_restrictVarsCard (t : ℕ) :
       rw [Finsupp.sum, Finset.card_eq_sum_ones]
       exact Finset.sum_le_sum fun i hi ↦ Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hi)
     exact hcard.trans hd
+
 private theorem rename_mem_restrictVarsCard_of_fn (g : σ → τ) {f : MvPolynomial σ R} {t : ℕ}
     (hf : f ∈ restrictVarsCard σ R t) : rename g f ∈ restrictVarsCard τ R t := by
   classical
@@ -374,6 +383,7 @@ theorem IsNullDesign.augmentation_eq_zero {t : ℕ} {ν : MonoidAlgebra R (Equiv
 theorem IsOrderedNullDesign.augmentation_eq_zero {t : ℕ} {ν : MonoidAlgebra R (Equiv.Perm σ)}
     (h : IsOrderedNullDesign t ν) : MonoidAlgebra.augmentation R (Equiv.Perm σ) ν = 0 :=
   h.isNullDesign.augmentation_eq_zero
+
 /-- A null `t`-design annihilates every multilinear polynomial `f ∈ restrictDegree σ R 1` of total
 degree at most `t`. -/
 theorem IsNullDesign.permAlgebraHom_eq_zero {t : ℕ} {ν : MonoidAlgebra R (Equiv.Perm σ)}
@@ -385,6 +395,7 @@ theorem IsNullDesign.permAlgebraHom_eq_zero {t : ℕ} {ν : MonoidAlgebra R (Equ
   · rintro _ ⟨A, hA, rfl⟩; exact hν A hA
   · intro g₁ g₂ _ _ ih₁ ih₂; simp [map_add, ih₁, ih₂]
   · intro c g _ ih; simp [map_smul, ih]
+
 /-- `ν` is a null `t`-design iff it kills all `f ∈ restrictDegree σ R 1` of total degree `≤ t`. -/
 theorem isNullDesign_iff_forall_mem_restrictDegree_one {t : ℕ}
     {ν : MonoidAlgebra R (Equiv.Perm σ)} :
@@ -394,6 +405,7 @@ theorem isNullDesign_iff_forall_mem_restrictDegree_one {t : ℕ}
     fun h A hA ↦ h (MvPolynomial.squarefreeMonomial R A)
       (MvPolynomial.squarefreeMonomial_mem_restrictDegree_one A)
       ((MvPolynomial.totalDegree_squarefreeMonomial_le A).trans hA)⟩
+
 private theorem permAlgebraHom_expand (k : ℕ) (α : MonoidAlgebra R (Equiv.Perm σ))
     (φ : MvPolynomial σ R) :
     MvPolynomial.permAlgebraHom σ R α (MvPolynomial.expand k φ) =
@@ -421,6 +433,7 @@ theorem isOrderedNullDesign_one_iff_isNullDesign {ν : MonoidAlgebra R (Equiv.Pe
       · rw [Finsupp.notMem_support_iff.mp (by simp [ha, hne]), Finsupp.single_eq_of_ne hne]
     rw [hd_single, ← MvPolynomial.X_pow_eq_monomial, ← MvPolynomial.expand_X, permAlgebraHom_expand,
       ← MvPolynomial.squarefreeMonomial_singleton R, hν {a} (by simp), map_zero]
+
 private theorem coeff_permAlgebraHom_monomial_one [DecidableEq σ]
     (ν : MonoidAlgebra R (Equiv.Perm σ)) (d e : σ →₀ ℕ) :
     (MvPolynomial.permAlgebraHom σ R ν (MvPolynomial.monomial d 1)).coeff e =
@@ -429,6 +442,7 @@ private theorem coeff_permAlgebraHom_monomial_one [DecidableEq σ]
     Finsupp.finsetSum_apply, Finset.sum_filter]; refine Finset.sum_congr rfl fun π _ ↦ ?_
   rw [MvPolynomial.rename_monomial, AddMonoidAlgebra.coeff_smul_apply, MvPolynomial.coeff_monomial,
     smul_eq_mul]; split_ifs <;> simp
+
 private theorem mapDomain_finsetSum_single_eq_iff {A : Finset σ} {w : σ → ℕ}
     (hw_pos : ∀ i ∈ A, 0 < w i) (hw_inj : Set.InjOn w A) (π τ : Equiv.Perm σ) :
     (∑ i ∈ A, Finsupp.single i (w i)).mapDomain π =
@@ -451,6 +465,7 @@ private theorem mapDomain_finsetSum_single_eq_iff {A : Finset σ} {w : σ → �
     simpa using congrArg π (hw_inj hmem hi (hdj ▸ hval)).symm
   · rw [Finsupp.mapDomain, Finsupp.mapDomain]; exact Finsupp.sum_congr fun i hi ↦ by
       rw [h i (MvPolynomial.support_finsetSum_single_subset A w hi)]
+
 private theorem sum_coeff_support_filter_eq_zero_of_prod_X_pow [DecidableEq σ]
     {ν : MonoidAlgebra R (Equiv.Perm σ)} {A : Finset σ} {w : σ → ℕ}
     (hw_pos : ∀ i ∈ A, 0 < w i) (hw_inj : Set.InjOn w A)
@@ -500,6 +515,7 @@ theorem isOrderedNullDesign_iff_sum_coeff_support_filter_eq_zero [DecidableEq σ
       rw [← hτe, Finsupp.mapDomain, Finsupp.mapDomain]
       exact Finsupp.sum_congr fun i hi ↦ by rw [h.2 i hi]
     rw [hfilt]; exact hfiber d.support (MvPolynomial.mem_restrictVarsCard.mp hf d hd) τ
+
 /-- On finite `σ`, `ν` is an ordered null `t`-design iff every partial-permutation fiber sum over
 `A.card ≤ t` vanishes. -/
 theorem isOrderedNullDesign_iff_sum_coeff_filter_eq_zero [Fintype σ] [DecidableEq σ] {t : ℕ}
@@ -521,6 +537,7 @@ theorem isOrderedNullDesign_iff_sum_coeff_filter_eq_zero [Fintype σ] [Decidable
       ((congrArg (∑ π ∈ ·, ν.coeff π) (hdec A τ _ _)).trans (h A hA τ)),
     fun h A hA τ ↦
       (congrArg (∑ π ∈ ·, ν.coeff π) (hdec A τ _ _)).trans ((hsum A τ).trans (h A hA τ))⟩
+
 /-- For injective positive `w : σ → ℕ`, `ν` is an ordered null `t`-design iff `ν` kills
 `∏ i ∈ A, X i ^ w i` whenever `A.card ≤ t`. -/
 theorem isOrderedNullDesign_iff_forall_prod_X_pow {t : ℕ} {ν : MonoidAlgebra R (Equiv.Perm σ)}
@@ -532,6 +549,7 @@ theorem isOrderedNullDesign_iff_forall_prod_X_pow {t : ℕ} {ν : MonoidAlgebra 
   rw [isOrderedNullDesign_iff_sum_coeff_support_filter_eq_zero]
   exact fun A hA τ ↦ sum_coeff_support_filter_eq_zero_of_prod_X_pow (fun i _ ↦ hw_pos i)
     hw_inj.injOn (h A hA) τ
+
 /-- On `Fin n`, `ν` is an ordered null `t`-design iff `ν` kills `orderedDesignMonomial R A` for all
 `A.card ≤ t`. -/
 theorem isOrderedNullDesign_iff_forall_orderedDesignMonomial {n t : ℕ}
@@ -562,6 +580,7 @@ theorem IsOrderedNullDesign.neg {t : ℕ} {ν : MonoidAlgebra R (Equiv.Perm σ)}
 theorem IsOrderedNullDesign.sub {t : ℕ} {μ ν : MonoidAlgebra R (Equiv.Perm σ)}
     (hμ : IsOrderedNullDesign t μ) (hν : IsOrderedNullDesign t ν) :
     IsOrderedNullDesign t (μ - ν) := fun f hf ↦ by simp [map_sub, hμ f hf, hν f hf]
+
 /-- Odd-part action of a null `t`-design negates its even-part action on multilinear polynomials of
 total degree `≤ t`. -/
 theorem IsNullDesign.permAlgebraHom_oddPart_eq_neg_evenPart [Fintype σ] [DecidableEq σ] {t : ℕ}
@@ -573,6 +592,7 @@ theorem IsNullDesign.permAlgebraHom_oddPart_eq_neg_evenPart [Fintype σ] [Decida
   apply eq_neg_of_add_eq_zero_left
   rw [add_comm, ← LinearMap.add_apply, ← map_add, evenPart_add_oddPart]
   exact hν.permAlgebraHom_eq_zero hf ht
+
 /-- Odd-part action of an ordered null `t`-design negates its even-part action on
 `restrictVarsCard σ R t`. -/
 theorem IsOrderedNullDesign.permAlgebraHom_oddPart_eq_neg_evenPart [Fintype σ] [DecidableEq σ]
@@ -605,6 +625,7 @@ theorem IsNullDesign.permAlgebraHom_squarefreeMonomial_eq_zero_of_card_inter_le 
       (disjoint_sdiff_self_right.mono_left Finset.inter_subset_right),
     MvPolynomial.permAlgebraHom_mul_of_disjoint_vars hvars,
     hν (A ∩ permPointSupport ν) hA, zero_mul]
+
 /-- An ordered null `t`-design `ν` annihilates `∏ i ∈ A, X i ^ w i` whenever `A` meets
 `permPointSupport ν` in at most `t` points. -/
 theorem IsOrderedNullDesign.permAlgebraHom_prod_X_pow_eq_zero_of_card_inter_le {t : ℕ}
@@ -619,6 +640,7 @@ theorem IsOrderedNullDesign.permAlgebraHom_prod_X_pow_eq_zero_of_card_inter_le {
     Finset.prod_union (disjoint_sdiff_self_right.mono_left Finset.inter_subset_right),
     MvPolynomial.permAlgebraHom_mul_of_disjoint_vars hvars,
     hν _ (MvPolynomial.prod_X_pow_mem_restrictVarsCard R w hA), zero_mul]
+
 /-- An ordered null `t`-design `ν` annihilates any `f` whose nonzero monomials each meet
 `permPointSupport ν` in at most `t` variables. -/
 theorem IsOrderedNullDesign.permAlgebraHom_eq_zero_of_card_support_inter_le {t : ℕ}
@@ -628,6 +650,7 @@ theorem IsOrderedNullDesign.permAlgebraHom_eq_zero_of_card_support_inter_le {t :
   rw [f.as_sum, map_sum]; refine Finset.sum_eq_zero fun d hd ↦ ?_
   rw [MvPolynomial.monomial_coeff_eq_smul, map_smul, ← MvPolynomial.prod_X_pow_eq_monomial,
     hν.permAlgebraHom_prod_X_pow_eq_zero_of_card_inter_le d (hf d hd), smul_zero]
+
 /-- An ordered null `t`-design `ν` annihilates any `f` whose variable set meets
 `permPointSupport ν` in at most `t` points. -/
 theorem IsOrderedNullDesign.permAlgebraHom_eq_zero_of_card_vars_inter_le {t : ℕ}
@@ -658,6 +681,7 @@ private theorem permAlgebraHom_mapDomain_viaEmbeddingHom_mul_sdiff (e : σ ↪ �
     congr 2; rw [map_prod]; refine Finset.prod_congr rfl fun y hy ↦ ?_
     rw [map_pow, MvPolynomial.rename_X, Equiv.Perm.viaEmbeddingHom_apply,
       Equiv.Perm.viaEmbedding_apply_of_notMem π e y (hC y hy)]
+
 private theorem permAlgebraHom_mapDomain_viaEmbeddingHom_prod_X_pow (e : σ ↪ τ)
     (ν : MonoidAlgebra R (Equiv.Perm σ)) (B : Finset τ) (w : τ → ℕ)
     (hkill : MvPolynomial.permAlgebraHom σ R ν
@@ -678,10 +702,12 @@ private theorem permAlgebraHom_mapDomain_viaEmbeddingHom_prod_X_pow (e : σ ↪ 
   rw [← Finset.union_sdiff_of_subset hsub, Finset.prod_union Finset.disjoint_sdiff,
     permAlgebraHom_mapDomain_viaEmbeddingHom_mul_sdiff e ν _ (B \ A.map e) hC w, hprod_map,
     MvPolynomial.permAlgebraHom_mapDomain_viaEmbeddingHom_rename, hkill, map_zero, zero_mul]
+
 private theorem card_preimage_embedding_le (e : σ ↪ τ) (B : Finset τ) :
     (B.preimage e e.injective.injOn).card ≤ B.card := by
   rw [← Finset.card_map e]; refine Finset.card_le_card fun y hy ↦ ?_
   rcases Finset.mem_map.mp hy with ⟨x, hx, rfl⟩; exact Finset.mem_preimage.mp hx
+
 /-- Pushing a null `t`-design forward along `Equiv.Perm.viaEmbeddingHom e` yields a null
 `t`-design. -/
 theorem IsNullDesign.mapDomain_viaEmbeddingHom (e : σ ↪ τ) {t : ℕ}
@@ -691,6 +717,7 @@ theorem IsNullDesign.mapDomain_viaEmbeddingHom (e : σ ↪ τ) {t : ℕ}
     permAlgebraHom_mapDomain_viaEmbeddingHom_prod_X_pow e ν B (fun _ ↦ 1)
       (by simpa [MvPolynomial.squarefreeMonomial_def] using
         hν _ ((card_preimage_embedding_le e B).trans hB))
+
 /-- Pushing `ν` forward along `Equiv.Perm.viaEmbeddingHom e` yields a null `t`-design iff `ν` is a
 null `t`-design. -/
 theorem isNullDesign_mapDomain_viaEmbeddingHom_iff (e : σ ↪ τ) {t : ℕ}
@@ -700,6 +727,7 @@ theorem isNullDesign_mapDomain_viaEmbeddingHom_iff (e : σ ↪ τ) {t : ℕ}
     IsNullDesign.mapDomain_viaEmbeddingHom e⟩
   rw [map_zero, ← MvPolynomial.permAlgebraHom_mapDomain_viaEmbeddingHom_rename,
     MvPolynomial.rename_squarefreeMonomial]; exact h (A.map e) (by simpa using hA)
+
 /-- When `Fintype.card σ ≤ t`, pushing a null `t`-design `ν` on `σ` forward along `e : σ ↪ τ`
 produces a null `s`-design on `τ` for every strength `s : ℕ`. -/
 theorem IsNullDesign.mapDomain_viaEmbeddingHom_of_card_le [Fintype σ] (e : σ ↪ τ) {t : ℕ}
@@ -709,6 +737,7 @@ theorem IsNullDesign.mapDomain_viaEmbeddingHom_of_card_le [Fintype σ] (e : σ �
     permAlgebraHom_mapDomain_viaEmbeddingHom_prod_X_pow e ν B (fun _ ↦ 1)
       (by simpa [MvPolynomial.squarefreeMonomial_def] using
         hν _ ((Finset.card_le_univ _).trans ht))
+
 /-- Pushing an ordered null `t`-design forward along `Equiv.Perm.viaEmbeddingHom e` yields an
 ordered null `t`-design. -/
 theorem IsOrderedNullDesign.mapDomain_viaEmbeddingHom (e : σ ↪ τ) {t : ℕ}
@@ -720,6 +749,7 @@ theorem IsOrderedNullDesign.mapDomain_viaEmbeddingHom (e : σ ↪ τ) {t : ℕ}
     (MvPolynomial.mem_restrictVarsCard.mp hf d hd)
   rw [permAlgebraHom_mapDomain_viaEmbeddingHom_prod_X_pow e ν d.support d
     (hν _ (MvPolynomial.prod_X_pow_mem_restrictVarsCard R (fun x ↦ d (e x)) hcard)), smul_zero]
+
 /-- Pushing `ν` forward along `Equiv.Perm.viaEmbeddingHom e` yields an ordered null `t`-design iff
 `ν` is an ordered null `t`-design. -/
 theorem isOrderedNullDesign_mapDomain_viaEmbeddingHom_iff (e : σ ↪ τ) {t : ℕ}
@@ -748,6 +778,7 @@ private theorem swap_fixing_compl_and_map {X A : Finset σ} {a b : σ} (haX : a 
   · rcases eq_or_ne x b with rfl | hxb
     · simpa using hiff
     · rw [Equiv.swap_apply_of_ne_of_ne hxa hxb]
+
 private theorem exists_swap_fixing_squarefreeMonomial_of_three_le_card {X : Finset σ}
     (hX : 3 ≤ X.card) (A : Finset σ) :
     ∃ τ₀ : Equiv.Perm σ, (∀ k ∉ X, τ₀ k = k) ∧ τ₀ * τ₀ = 1 ∧ Equiv.Perm.sign τ₀ = -1 ∧
@@ -762,6 +793,7 @@ private theorem exists_swap_fixing_squarefreeMonomial_of_three_le_card {X : Fins
   · rcases Finset.one_lt_card_iff.mp h2 with ⟨a, b, ha, hb, hab⟩
     rcases Finset.mem_sdiff.mp ha with ⟨haX, haA⟩; rcases Finset.mem_sdiff.mp hb with ⟨hbX, hbA⟩
     exact ⟨Equiv.swap a b, swap_fixing_compl_and_map haX hbX hab (by simp [haA, hbA])⟩
+
 /-- Whenever `3 ≤ X.card`, `TauCeti.antisymmetrizerOn R X` annihilates every squarefree monomial
 `MvPolynomial.squarefreeMonomial R A` over any commutative ring `R`. -/
 theorem permAlgebraHom_antisymmetrizerOn_squarefreeMonomial_eq_zero {X : Finset σ}
@@ -790,15 +822,18 @@ theorem permAlgebraHom_antisymmetrizerOn_squarefreeMonomial_eq_zero {X : Finset 
   · intro π hπ; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hπ ⊢
     exact fun k hk ↦ by rw [Equiv.Perm.mul_apply, hτX k hk, hπ k hk]
   · exact fun π _ ↦ by rw [mul_assoc, hτ_sq, mul_one]
+
 /-- Whenever `3 ≤ X.card`, `TauCeti.antisymmetrizerOn R X` is a null `t`-design for every `t : ℕ`
 over any commutative ring `R`. -/
 theorem isNullDesign_antisymmetrizerOn {X : Finset σ} (hX : 3 ≤ X.card) (t : ℕ) :
     IsNullDesign t (TauCeti.antisymmetrizerOn R X) :=
   fun A _ ↦ permAlgebraHom_antisymmetrizerOn_squarefreeMonomial_eq_zero hX A
+
 /-- Whenever `3 ≤ X.card`, `TauCeti.antisymmetrizerOn R X` is an ordered null `1`-design. -/
 theorem isOrderedNullDesign_one_antisymmetrizerOn {X : Finset σ} (hX : 3 ≤ X.card) :
     IsOrderedNullDesign 1 (TauCeti.antisymmetrizerOn R X) :=
   isOrderedNullDesign_one_iff_isNullDesign.mpr (isNullDesign_antisymmetrizerOn hX 1)
+
 /-- The even part of `TauCeti.antisymmetrizerOn R X` is the sum of all even permutations fixing
 `Xᶜ` pointwise. -/
 theorem evenPart_antisymmetrizerOn_eq_sum (X : Finset σ) :
@@ -809,6 +844,7 @@ theorem evenPart_antisymmetrizerOn_eq_sum (X : Finset σ) :
   ext π; rw [coeff_evenPart, TauCeti.antisymmetrizerOn_coeff, coeff_sum, Finsupp.finsetSum_apply]
   simp only [coeff_single, Finsupp.single_apply, Finset.sum_ite_eq']
   by_cases hs : Equiv.Perm.sign π = 1 <;> by_cases hX : ∀ k ∉ X, π k = k <;> simp [hs, hX]
+
 private theorem card_perm_fixing_compl_eq_factorial (X : Finset σ) :
     (Finset.univ.filter (fun π : Equiv.Perm σ ↦ ∀ k ∉ X, π k = k)).card = X.card.factorial := by
   have hbij : (Finset.univ : Finset (Equiv.Perm X)).card =
@@ -824,6 +860,7 @@ private theorem card_perm_fixing_compl_eq_factorial (X : Finset σ) :
       exact ⟨π.subtypePerm hmem, Finset.mem_univ _,
         Equiv.Perm.ofSubtype_subtypePerm _ fun k hk ↦ by_contra fun hkX ↦ hk (hπ k hkX)⟩
   rw [← hbij, Finset.card_univ, Fintype.card_perm, Fintype.card_coe]
+
 /-- Whenever `2 ≤ X.card`, the even part of `TauCeti.antisymmetrizerOn R X` has augmentation
 `(X.card.factorial / 2 : ℕ)` in `R`. -/
 theorem augmentation_evenPart_antisymmetrizerOn {X : Finset σ} (hX : 2 ≤ X.card) :
@@ -861,6 +898,7 @@ theorem augmentation_evenPart_antisymmetrizerOn {X : Finset σ} (hX : 2 ≤ X.ca
     rw [← card_perm_fixing_compl_eq_factorial X, show _ = S.card from rfl, ← hunion,
       Finset.card_union_of_disjoint hdisj, ← hcard_eq, two_mul]
   rw [htot, Nat.mul_div_right _ zero_lt_two]
+
 /-- When `X.card = 3`, the even part of `TauCeti.antisymmetrizerOn R X` has augmentation `3`. -/
 theorem augmentation_evenPart_antisymmetrizerOn_three {X : Finset σ} (hX : X.card = 3) :
     MonoidAlgebra.augmentation R (Equiv.Perm σ)
@@ -894,6 +932,7 @@ theorem IsNullDesign.mul_of_disjoint {s t : ℕ} {μ ν : MonoidAlgebra R (Equiv
       hν.permAlgebraHom_squarefreeMonomial_eq_zero_of_card_inter_le h₂, map_zero]
   · rw [mul_comm_of_disjoint_permPointSupport hdisj, map_mul, mul_apply_eq_comp,
       hμ.permAlgebraHom_squarefreeMonomial_eq_zero_of_card_inter_le h₁, map_zero]
+
 /-- Graver–Jurkat disjoint-support product for ordered null designs: disjoint ordered null `s`- and
 `t`-designs multiply to an ordered null `(s + t + 1)`-design. -/
 theorem IsOrderedNullDesign.mul_of_disjoint {s t : ℕ} {μ ν : MonoidAlgebra R (Equiv.Perm σ)}
@@ -916,6 +955,7 @@ theorem isOrderedNullDesign_zero_one_sub_swap {σ R : Type*} [DecidableEq σ] [C
     (a b : σ) : IsOrderedNullDesign 0 (1 - single (Equiv.swap a b) (1 : R)) := by
   rw [isOrderedNullDesign_zero_iff, map_sub, map_one, MonoidAlgebra.augmentation_single,
     sub_self]
+
 /-- `1 - single (Equiv.swap a b) 1` is a null `0`-design. -/
 theorem isNullDesign_zero_one_sub_swap {σ R : Type*} [DecidableEq σ] [CommRing R] (a b : σ) :
     IsNullDesign 0 (1 - single (Equiv.swap a b) (1 : R)) :=
@@ -984,6 +1024,7 @@ theorem finTranspositionPod_succ (R : Type*) [Ring R] (n m : ℕ) (hm : 2 * (m +
         (1 - single (Equiv.swap ⟨2 * m, by omega⟩ ⟨2 * m + 1, by omega⟩) 1) := by
   rw [finTranspositionPod_def, List.ofFn_succ', List.concat_eq_append, List.prod_append,
     List.prod_singleton, finTranspositionPod_def]; rfl
+
 /-- The point support of `finTranspositionPod R n m hm` lies in `{x : Fin n | x.val < 2 * m}`. -/
 theorem permPointSupport_finTranspositionPod_subset {R : Type*} [Ring R] (n m : ℕ)
     (hm : 2 * m ≤ n) :
@@ -1001,6 +1042,7 @@ theorem permPointSupport_finTranspositionPod_subset {R : Type*} [Ring R] (n m : 
           hx₂) with rfl | hsingleton
       · simp
       · rw [Finset.mem_singleton.mp hsingleton]; simp; omega
+
 /-- The `(t + 1)`-factor transposition pod on `Fin n` (`2 * t + 2 ≤ n`) is an ordered null
 `t`-design over any commutative ring `R`. -/
 theorem isOrderedNullDesign_finTranspositionPod {R : Type*} [CommRing R] (t n : ℕ)
@@ -1022,10 +1064,12 @@ theorem isOrderedNullDesign_finTranspositionPod {R : Type*} [CommRing R] (t n : 
       · simp at hlt
       · rw [Finset.mem_singleton.mp hx'] at hlt; simp at hlt
     exact (ih (by omega)).mul_of_disjoint (isOrderedNullDesign_zero_one_sub_swap _ _) hdisj
+
 /-- The `(t + 1)`-factor transposition pod on `Fin n` (`2 * t + 2 ≤ n`) is a null `t`-design. -/
 theorem isNullDesign_finTranspositionPod {R : Type*} [CommRing R] (t n : ℕ) (hn : 2 * t + 2 ≤ n) :
     IsNullDesign t (finTranspositionPod R n (t + 1) hn) :=
   (isOrderedNullDesign_finTranspositionPod t n hn).isNullDesign
+
 /-- The even part of `finTranspositionPod R n (t + 1) hn` has augmentation `2 ^ t` in `R`. -/
 theorem augmentation_evenPart_finTranspositionPod {R : Type*} [CommRing R] (t n : ℕ)
     (hn : 2 * t + 2 ≤ n) :
@@ -1051,6 +1095,7 @@ section Sharpness
 theorem permAlgebraHom_one_sub_swap_X {σ R : Type*} [DecidableEq σ] [CommRing R] (a b : σ) :
     MvPolynomial.permAlgebraHom σ R (1 - single (Equiv.swap a b) (1 : R)) (MvPolynomial.X a) =
       MvPolynomial.X a - MvPolynomial.X b := by simp [map_sub]
+
 /-- Over nontrivial `R`, `1 - single (Equiv.swap a b) 1` (`a ≠ b`) is not a null `1`-design. -/
 theorem not_isNullDesign_one_one_sub_swap {σ R : Type*} [DecidableEq σ] [CommRing R] [Nontrivial R]
     {a b : σ} (hab : a ≠ b) : ¬ IsNullDesign 1 (1 - single (Equiv.swap a b) (1 : R)) := by
@@ -1060,14 +1105,17 @@ theorem not_isNullDesign_one_one_sub_swap {σ R : Type*} [DecidableEq σ] [CommR
   have hne : Finsupp.single a 1 ≠ Finsupp.single b 1 :=
     (Finsupp.single_left_injective one_ne_zero).ne hab
   simp [MvPolynomial.coeff_X, hne, eq_comm] at hc
+
 /-- On `Fin 2`, `1 - single (Equiv.swap 0 1) 1` over `ℤ` is not a null `1`-design. -/
 theorem not_isNullDesign_one_one_sub_swap_fin_two :
     ¬ IsNullDesign 1 (1 - single (Equiv.swap (0 : Fin 2) 1) (1 : ℤ)) :=
   not_isNullDesign_one_one_sub_swap (by decide)
+
 /-- On `Fin 3`, `1 - single (Equiv.swap 0 1) 1` over `ℤ` is not a null `1`-design. -/
 theorem not_isNullDesign_one_one_sub_swap_fin_three :
     ¬ IsNullDesign 1 (1 - single (Equiv.swap (0 : Fin 3) 1) (1 : ℤ)) :=
   not_isNullDesign_one_one_sub_swap (by decide)
+
 /-- On `Fin 3`, `TauCeti.antisymmetrizerOn R Finset.univ` maps `X 0 * X 1 ^ 2` to the Vandermonde
 determinant `(X 1 - X 0) * (X 2 - X 0) * (X 2 - X 1)`. -/
 theorem permAlgebraHom_antisymmetrizerOn_fin_three_X_mul_X_sq {R : Type*} [CommRing R] :
@@ -1099,6 +1147,7 @@ theorem permAlgebraHom_antisymmetrizerOn_fin_three_X_mul_X_sq {R : Type*} [CommR
   rcases hev with ⟨ha1, hb1, ha2, hb2, ha3, hb3, ha4, hb4, ha5, hb5⟩
   rw [Equiv.Perm.one_apply, Equiv.Perm.one_apply, ha1, hb1, ha2, hb2, ha3, hb3, ha4, hb4, ha5, hb5]
   ring
+
 /-- Over nontrivial `R`, the full antisymmetrizer on `Fin 3` is not an ordered null `2`-design. -/
 theorem not_isOrderedNullDesign_two_antisymmetrizerOn_univ_fin_three {R : Type*} [CommRing R]
     [Nontrivial R] :
@@ -1112,10 +1161,12 @@ theorem not_isOrderedNullDesign_two_antisymmetrizerOn_univ_fin_three {R : Type*}
       (TauCeti.antisymmetrizerOn R (Finset.univ : Finset (Fin 3))).coeff π) = 0 := by
     rwa [← hsingleton]
   simp [TauCeti.antisymmetrizerOn_coeff] at h1
+
 /-- Over `ℤ`, the full antisymmetrizer on `Fin 3` is not an ordered null `2`-design. -/
 theorem not_isOrderedNullDesign_two_antisymmetrizerOn_fin_three :
     ¬ IsOrderedNullDesign 2 (TauCeti.antisymmetrizerOn ℤ (Finset.univ : Finset (Fin 3))) :=
   not_isOrderedNullDesign_two_antisymmetrizerOn_univ_fin_three
+
 /-- Multiplying `antisymmetrizerOn R {0, 1, 2}` on `Fin 5` by `1 - single (Equiv.swap 3 4) 1`
 produces an ordered null `2`-design. -/
 theorem isOrderedNullDesign_two_antisymmetrizerOn_mul_one_sub_swap_fin_five {R : Type*}
@@ -1133,6 +1184,7 @@ theorem isOrderedNullDesign_two_antisymmetrizerOn_mul_one_sub_swap_fin_five {R :
     · exact hπ rfl
   exact (isNullDesign_antisymmetrizerOn hcard 1).isOrderedNullDesign_two_mul_one_sub_swap
     (hnotMem 3 (by decide)) (hnotMem 4 (by decide))
+
 /-- The even part of `antisymmetrizerOn R {0, 1, 2} * (1 - single (Equiv.swap 3 4) 1)` on `Fin 5`
 has augmentation `6`. -/
 theorem augmentation_evenPart_antisymmetrizerOn_mul_one_sub_swap_fin_five {R : Type*}

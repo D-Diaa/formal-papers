@@ -47,6 +47,7 @@ private theorem sum_support_smul_fockBasis {A : Type*} [Semiring A] (v : FockSpa
     ∑ S ∈ v.support, v S • fockBasis S = v := by
   change (v.sum fun S c ↦ c • fockBasis S) = v
   simp only [fockBasis_def, Finsupp.smul_single, smul_eq_mul, mul_one]; exact Finsupp.sum_single v
+
 private theorem mem_support_sum_exists {A ι : Type*} [Semiring A] {s : Finset ι}
     {f : ι → FockSpace A} {T : Finset ℤ} (hT : T ∈ (∑ i ∈ s, f i).support) :
     ∃ i ∈ s, T ∈ (f i).support := by
@@ -58,9 +59,11 @@ private theorem mem_support_sum_exists {A ι : Type*} [Semiring A] {s : Finset �
     rcases Finset.mem_union.mp (Finsupp.support_add hT) with hTa | hTs
     · exact ⟨a, Finset.mem_insert_self a s, hTa⟩
     · rcases ih hTs with ⟨i, hi, hTi⟩; exact ⟨i, Finset.mem_insert_of_mem hi, hTi⟩
+
 private theorem sup_fockWeight_fockBasis_le {A : Type*} [Semiring A] (S : Finset ℤ) :
     (fockBasis (R := A) S).support.sup fockWeight ≤ fockWeight S := by
   rw [fockBasis_def]; exact le_trans (Finset.sup_mono Finsupp.support_single_subset) (by simp)
+
 private theorem fockEnd_sum_eq_of_vanish {A ι : Type*} [CommRing A]
     (L : Module.End A (FockSpace A)) (g : ι → Module.End A (FockSpace A))
     (s : Finset ℤ → Finset ι) (hL : ∀ S, L (fockBasis S) = ∑ i ∈ s S, g i (fockBasis S))
@@ -81,27 +84,36 @@ variable {A : Type*} [CommRing A] [Algebra ℚ A]
 /-- Single-variable bosonic coupling sequence `n ↦ c^n / n` (`0` at `n = 0`). -/
 def singleVarCoupling (c : A) (n : ℕ) : A :=
   if n = 0 then 0 else algebraMap ℚ A (1 / (n : ℚ)) * c ^ n
+
 theorem singleVarCoupling_def (c : A) : singleVarCoupling c =
     fun n : ℕ ↦ if n = 0 then 0 else algebraMap ℚ A (1 / (n : ℚ)) * c ^ n := by rfl
+
 theorem singleVarCoupling_apply (c : A) (n : ℕ) : singleVarCoupling c n =
     if n = 0 then 0 else algebraMap ℚ A (1 / (n : ℚ)) * c ^ n := by rfl
+
 @[simp] theorem singleVarCoupling_zero (c : A) : singleVarCoupling c 0 = 0 := by
   simp [singleVarCoupling]
+
 @[simp] theorem singleVarCoupling_succ (c : A) (n : ℕ) : singleVarCoupling c (n + 1) =
     algebraMap ℚ A (1 / ((n + 1 : ℕ) : ℚ)) * c ^ (n + 1) := by simp [singleVarCoupling]
+
 /-- Evaluation of `singleVarCoupling c n` for nonzero `n`. -/
 theorem singleVarCoupling_of_ne_zero (c : A) {n : ℕ} (hn : n ≠ 0) :
     singleVarCoupling c n = algebraMap ℚ A (1 / (n : ℚ)) * c ^ n := by simp [singleVarCoupling, hn]
 
 /-- Power-sum bosonic coupling sequence `n ↦ p_n(X) / n = (1 / n) ∑_i X_i^n` (`0` at `n = 0`). -/
 def powerSumCoupling {ι : Type*} [Fintype ι] (X : ι → A) : ℕ → A := ∑ i : ι, singleVarCoupling (X i)
+
 theorem powerSumCoupling_def {ι : Type*} [Fintype ι] (X : ι → A) :
     powerSumCoupling X = ∑ i : ι, singleVarCoupling (X i) := by rfl
+
 theorem powerSumCoupling_apply {ι : Type*} [Fintype ι] (X : ι → A) (n : ℕ) : powerSumCoupling X n =
     if n = 0 then 0 else algebraMap ℚ A (1 / (n : ℚ)) * ∑ i : ι, X i ^ n := by
   rw [powerSumCoupling, Finset.sum_apply]; cases n <;> simp [Finset.mul_sum]
+
 @[simp] theorem powerSumCoupling_zero {ι : Type*} [Fintype ι] (X : ι → A) :
     powerSumCoupling X 0 = 0 := by rw [powerSumCoupling_apply]; simp
+
 @[simp] theorem powerSumCoupling_succ {ι : Type*} [Fintype ι] (X : ι → A) (n : ℕ) :
     powerSumCoupling X (n + 1) =
       algebraMap ℚ A (1 / ((n + 1 : ℕ) : ℚ)) * ∑ i : ι, X i ^ (n + 1) := by
@@ -121,13 +133,16 @@ private theorem currentOp_nat_fockBasis_eq_zero_of_weight_lt {n : ℕ} (hn : 1 �
 def posHamiltonian (t : ℕ → A) : Module.End A (FockSpace A) :=
   Finsupp.linearCombination A fun S : Finset ℤ ↦
     ∑ n ∈ Finset.Icc 1 (fockWeight S), t n • currentOp (R := A) (n : ℤ) (fockBasis S)
+
 theorem posHamiltonian_def (t : ℕ → A) : posHamiltonian t = Finsupp.linearCombination A
     fun S : Finset ℤ ↦ ∑ n ∈ Finset.Icc 1 (fockWeight S),
       t n • currentOp (R := A) (n : ℤ) (fockBasis S) := by rfl
+
 @[simp] theorem posHamiltonian_fockBasis (t : ℕ → A) (S : Finset ℤ) :
     posHamiltonian t (fockBasis S) =
       ∑ n ∈ Finset.Icc 1 (fockWeight S), t n • currentOp (R := A) (n : ℤ) (fockBasis S) := by
   simp [posHamiltonian, fockBasis_def]
+
 /-- Truncation of `posHamiltonian t v` to modes `1 ≤ n ≤ N` whenever `sup_S w(S) ≤ 2 * N`. -/
 theorem posHamiltonian_apply_eq_sum (t : ℕ → A) (v : FockSpace A) {N : ℕ}
     (hN : v.support.sup fockWeight ≤ 2 * N) :
@@ -150,11 +165,13 @@ theorem posHamiltonian_apply_eq_sum (t : ℕ → A) (v : FockSpace A) {N : ℕ}
         rw [LinearMap.smul_apply, currentOp_nat_fockBasis_eq_zero_of_weight_lt hn1 (by omega),
           smul_zero]
       · rfl)).trans (Finset.sum_congr rfl fun n hn ↦ by simp [(Finset.mem_Icc.mp hn).1])
+
 /-- Truncation of `posHamiltonian t (fockBasis S)` to `1 ≤ n ≤ N` for `w(S) ≤ 2 * N`. -/
 theorem posHamiltonian_fockBasis_eq_sum (t : ℕ → A) (S : Finset ℤ) {N : ℕ}
     (hN : fockWeight S ≤ 2 * N) : posHamiltonian t (fockBasis S) =
       ∑ n ∈ Finset.Icc 1 N, t n • currentOp (R := A) (n : ℤ) (fockBasis S) :=
   posHamiltonian_apply_eq_sum t _ (le_trans (sup_fockWeight_fockBasis_le S) hN)
+
 /-- Unbounded finite-support expansion `posHamiltonian t v = ∑ᶠ n : ℕ+, t n • a_n v`. -/
 theorem posHamiltonian_apply_eq_finsum (t : ℕ → A) (v : FockSpace A) :
     posHamiltonian t v = ∑ᶠ n : ℕ+, t (n : ℕ) • currentOp (R := A) (n : ℤ) v := by
@@ -175,19 +192,25 @@ theorem posHamiltonian_apply_eq_finsum (t : ℕ → A) (v : FockSpace A) :
     (fun _ _ _ _ h ↦ by omega)
     (fun b hb ↦ ⟨b - 1, Finset.mem_range.mpr (by have := Finset.mem_Icc.mp hb; omega),
       Nat.sub_add_cancel (Finset.mem_Icc.mp hb).1⟩) (fun _ _ ↦ rfl)
+
 @[simp] theorem posHamiltonian_zero : posHamiltonian (0 : ℕ → A) = 0 := by
   apply fockEnd_ext; intro S; simp
+
 @[simp] theorem posHamiltonian_add (t₁ t₂ : ℕ → A) :
     posHamiltonian (t₁ + t₂) = posHamiltonian t₁ + posHamiltonian t₂ := by
   apply fockEnd_ext; intro S; simp [add_smul, Finset.sum_add_distrib]
+
 @[simp] theorem posHamiltonian_neg (t : ℕ → A) : posHamiltonian (-t) = -posHamiltonian t := by
   apply fockEnd_ext; intro S; simp [neg_smul, Finset.sum_neg_distrib]
+
 @[simp] theorem posHamiltonian_sub (t₁ t₂ : ℕ → A) :
     posHamiltonian (t₁ - t₂) = posHamiltonian t₁ - posHamiltonian t₂ := by
   rw [sub_eq_add_neg, posHamiltonian_add, posHamiltonian_neg, ← sub_eq_add_neg]
+
 @[simp] theorem posHamiltonian_smul (c : A) (t : ℕ → A) :
     posHamiltonian (c • t) = c • posHamiltonian t := by
   apply fockEnd_ext; intro S; simp [mul_smul, Finset.smul_sum]
+
 /-- Finite linearity of `posHamiltonian` over `Finset` sums of coupling sequences. -/
 theorem posHamiltonian_sum {ι : Type*} (s : Finset ι) (f : ι → ℕ → A) :
     posHamiltonian (∑ i ∈ s, f i) = ∑ i ∈ s, posHamiltonian (f i) := by
@@ -195,6 +218,7 @@ theorem posHamiltonian_sum {ι : Type*} (s : Finset ι) (f : ι → ℕ → A) :
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
+
 /-- Every basis component in `posHamiltonian t (fockBasis S)` lowers conformal weight by at least
 `2`. -/
 theorem fockWeight_mem_support_posHamiltonian {t : ℕ → A} {S T : Finset ℤ}
@@ -202,6 +226,7 @@ theorem fockWeight_mem_support_posHamiltonian {t : ℕ → A} {S T : Finset ℤ}
   rw [posHamiltonian_fockBasis] at hT; rcases mem_support_sum_exists hT with ⟨n, hn, hTn⟩
   have hn1 : 1 ≤ n := (Finset.mem_Icc.mp hn).1
   have := fockWeight_mem_support_currentOp (Finsupp.support_smul hTn); omega
+
 /-- Every basis component in `(posHamiltonian t ^ k) v` lowers conformal weight by at least
 `2 * k` relative to some `S ∈ v.support`. -/
 theorem fockWeight_mem_support_posHamiltonian_pow {t : ℕ → A} :
@@ -215,6 +240,7 @@ theorem fockWeight_mem_support_posHamiltonian_pow {t : ℕ → A} :
       have := fockWeight_mem_support_posHamiltonian (Finsupp.support_smul hTU)
       rcases fockWeight_mem_support_posHamiltonian_pow hU with ⟨S, hS, _⟩
       exact ⟨S, hS, by omega⟩
+
 /-- Positive bosonic Hamiltonians `H_+(t₁)` and `H_+(t₂)` commute in `Module.End A (FockSpace A)`.
 -/
 theorem posHamiltonian_comm (t₁ t₂ : ℕ → A) :
@@ -233,15 +259,18 @@ theorem posHamiltonian_comm (t₁ t₂ : ℕ → A) :
   have hc := congr_arg (fun f : Module.End A (FockSpace A) ↦ f (fockBasis S))
     (currentOp_comm_of_pos (R := A) hm0 hn0)
   simp only [mul_apply_eq_comp] at hc; rw [smul_comm, hc]
+
 /-- Commutativity of `posHamiltonian t₁` and `posHamiltonian t₂`. -/
 theorem commute_posHamiltonian (t₁ t₂ : ℕ → A) : Commute (posHamiltonian t₁) (posHamiltonian t₂) :=
   posHamiltonian_comm t₁ t₂
+
 /-- Vanishing of `(posHamiltonian t ^ k) v` whenever `sup_S w(S) < 2 * k`. -/
 theorem posHamiltonian_pow_eq_zero_of_weight_lt {t : ℕ → A} {k : ℕ} {v : FockSpace A}
     (hv : v.support.sup fockWeight < 2 * k) : (posHamiltonian t ^ k) v = 0 := by
   by_contra hne; rcases Finsupp.support_nonempty_iff.mpr hne with ⟨T, hT⟩
   rcases fockWeight_mem_support_posHamiltonian_pow hT with ⟨S, hS, _⟩
   have := Finset.le_sup (f := fockWeight) hS; omega
+
 private theorem posHamiltonian_pow_mul_pow_eq_zero_of_weight_lt {t₁ t₂ : ℕ → A} {a b : ℕ}
     {v : FockSpace A} (hv : v.support.sup fockWeight < 2 * (a + b)) :
     (posHamiltonian t₁ ^ a * posHamiltonian t₂ ^ b) v = 0 := by
@@ -250,10 +279,12 @@ private theorem posHamiltonian_pow_mul_pow_eq_zero_of_weight_lt {t₁ t₂ : ℕ
   rcases fockWeight_mem_support_posHamiltonian_pow hT with ⟨U, hU, _⟩
   rcases fockWeight_mem_support_posHamiltonian_pow hU with ⟨S, hS, _⟩
   have := Finset.le_sup (f := fockWeight) hS; omega
+
 /-- Local nilpotency of `posHamiltonian t` on every `v : FockSpace A`. -/
 theorem exists_pow_posHamiltonian_eq_zero (t : ℕ → A) (v : FockSpace A) :
     ∃ k : ℕ, (posHamiltonian t ^ k) v = 0 :=
   ⟨v.support.sup fockWeight + 1, posHamiltonian_pow_eq_zero_of_weight_lt (by omega)⟩
+
 /-- Every positive Hamiltonian annihilates every shifted vacuum `|r⟩`. -/
 @[simp] theorem posHamiltonian_shiftedVacuum (t : ℕ → A) (r : ℤ) :
     posHamiltonian t (shiftedVacuum r) = 0 := by
@@ -261,8 +292,10 @@ theorem exists_pow_posHamiltonian_eq_zero (t : ℕ → A) (v : FockSpace A) :
     (N := (shiftedVacuum (R := A) r).support.sup fockWeight) (by omega)]
   exact Finset.sum_eq_zero fun n hn ↦ by
     rw [currentOp_shiftedVacuum_of_pos (by exact_mod_cast (Finset.mem_Icc.mp hn).1), smul_zero]
+
 @[simp] theorem posHamiltonian_vacuum (t : ℕ → A) : posHamiltonian t (vacuum A) = 0 := by
   rw [← shiftedVacuum_zero, posHamiltonian_shiftedVacuum]
+
 /-- Heisenberg commutator `[H_+(t), a_{-n}] = n t_n • 1` for `n ≥ 1`. -/
 theorem posHamiltonian_comm_currentOp_neg (t : ℕ → A) {n : ℕ} (hn : 1 ≤ n) :
     posHamiltonian t * currentOp (-(n : ℤ)) - currentOp (-(n : ℤ)) * posHamiltonian t =
@@ -293,13 +326,16 @@ variable {A : Type*} [CommRing A] [Algebra ℚ A]
 def expPosEnd (t : ℕ → A) : Module.End A (FockSpace A) :=
   Finsupp.linearCombination A fun S : Finset ℤ ↦ ∑ k ∈ Finset.range (fockWeight S + 1),
     algebraMap ℚ A (1 / (k.factorial : ℚ)) • (posHamiltonian t ^ k) (fockBasis S)
+
 theorem expPosEnd_def (t : ℕ → A) : expPosEnd t = Finsupp.linearCombination A
     fun S : Finset ℤ ↦ ∑ k ∈ Finset.range (fockWeight S + 1),
       algebraMap ℚ A (1 / (k.factorial : ℚ)) • (posHamiltonian t ^ k) (fockBasis S) := by rfl
+
 @[simp] theorem expPosEnd_fockBasis (t : ℕ → A) (S : Finset ℤ) : expPosEnd t (fockBasis S) =
     ∑ k ∈ Finset.range (fockWeight S + 1),
       algebraMap ℚ A (1 / (k.factorial : ℚ)) • (posHamiltonian t ^ k) (fockBasis S) := by
   simp [expPosEnd, fockBasis_def]
+
 /-- Truncation of `expPosEnd t v` to `k < K` whenever `sup_S w(S) < 2 * K`. -/
 theorem expPosEnd_apply_eq_sum (t : ℕ → A) (v : FockSpace A) {K : ℕ}
     (hK : v.support.sup fockWeight < 2 * K) : expPosEnd t v = ∑ k ∈ Finset.range K,
@@ -314,11 +350,13 @@ theorem expPosEnd_apply_eq_sum (t : ℕ → A) (v : FockSpace A) {K : ℕ}
       rw [Finset.mem_range, not_lt] at hk
       have := lt_of_le_of_lt (Finset.le_sup hS) hK; have := sup_fockWeight_fockBasis_le (A := A) S
       rw [LinearMap.smul_apply, posHamiltonian_pow_eq_zero_of_weight_lt (by omega), smul_zero])
+
 /-- Truncation of `expPosEnd t (fockBasis S)` to `k < K` for `w(S) < 2 * K`. -/
 theorem expPosEnd_fockBasis_eq_sum (t : ℕ → A) (S : Finset ℤ) {K : ℕ} (hK : fockWeight S < 2 * K) :
     expPosEnd t (fockBasis S) = ∑ k ∈ Finset.range K,
       algebraMap ℚ A (1 / (k.factorial : ℚ)) • (posHamiltonian t ^ k) (fockBasis S) :=
   expPosEnd_apply_eq_sum t _ (lt_of_le_of_lt (sup_fockWeight_fockBasis_le S) hK)
+
 /-- Finite-support sum expansion `expPosEnd t v = ∑ᶠ k, (1 / k!) • H_+(t)^k v`. -/
 theorem expPosEnd_apply_eq_finsum (t : ℕ → A) (v : FockSpace A) : expPosEnd t v =
     ∑ᶠ k : ℕ, algebraMap ℚ A (1 / (k.factorial : ℚ)) • (posHamiltonian t ^ k) v := by
@@ -327,6 +365,7 @@ theorem expPosEnd_apply_eq_finsum (t : ℕ → A) (v : FockSpace A) : expPosEnd 
   exact (finsum_eq_sum_of_support_subset (s := Finset.range K) _ fun k hk ↦ by
     rw [Function.mem_support] at hk; rw [Finset.mem_coe, Finset.mem_range]; by_contra hge
     exact hk (by rw [posHamiltonian_pow_eq_zero_of_weight_lt (by omega), smul_zero])).symm
+
 @[simp] theorem expPosEnd_zero : expPosEnd (0 : ℕ → A) = 1 := by
   apply fockEnd_ext; intro S
   rw [expPosEnd_fockBasis_eq_sum 0 S (K := fockWeight S + 1) (by omega), Finset.sum_range_succ']
@@ -358,13 +397,16 @@ theorem expPosEnd_add (t₁ t₂ : ℕ → A) : expPosEnd (t₁ + t₂) = expPos
   simp_rw [hterm]; rw [sum_range_antidiag_eq K]
   · simp_rw [map_sum, map_smul, Finset.smul_sum, smul_smul, mul_apply_eq_comp]
   · intro p hp; rw [posHamiltonian_pow_mul_pow_eq_zero_of_weight_lt (by omega), smul_zero]
+
 /-- Positive vertex operators `expPosEnd t₁` and `expPosEnd t₂` commute. -/
 theorem expPosEnd_comm (t₁ t₂ : ℕ → A) :
     expPosEnd t₁ * expPosEnd t₂ = expPosEnd t₂ * expPosEnd t₁ := by
   rw [← expPosEnd_add, add_comm, expPosEnd_add]
+
 /-- Right inverse law `expPosEnd t * expPosEnd (-t) = 1`. -/
 theorem expPosEnd_mul_neg (t : ℕ → A) : expPosEnd t * expPosEnd (-t) = 1 := by
   rw [← expPosEnd_add, add_neg_cancel, expPosEnd_zero]
+
 /-- Left inverse law `expPosEnd (-t) * expPosEnd t = 1`. -/
 theorem expPosEnd_neg_mul (t : ℕ → A) : expPosEnd (-t) * expPosEnd t = 1 := by
   rw [← expPosEnd_add, neg_add_cancel, expPosEnd_zero]
@@ -372,20 +414,27 @@ theorem expPosEnd_neg_mul (t : ℕ → A) : expPosEnd (-t) * expPosEnd t = 1 := 
 /-- Invertible positive bosonic vertex operator `e^{H_+(t)}` in `(Module.End A (FockSpace A))ˣ`. -/
 def expPosUnit (t : ℕ → A) : (Module.End A (FockSpace A))ˣ :=
   ⟨expPosEnd t, expPosEnd (-t), expPosEnd_mul_neg t, expPosEnd_neg_mul t⟩
+
 theorem expPosUnit_def (t : ℕ → A) : expPosUnit t =
     ⟨expPosEnd t, expPosEnd (-t), expPosEnd_mul_neg t, expPosEnd_neg_mul t⟩ := by rfl
+
 @[simp] theorem val_expPosUnit (t : ℕ → A) :
     ((expPosUnit t : (Module.End A (FockSpace A))ˣ) : Module.End A (FockSpace A)) =
       expPosEnd t := by rfl
+
 /-- Underlying endomorphism of `(expPosUnit t)⁻¹`, namely `expPosEnd (-t)`. -/
 theorem val_inv_expPosUnit (t : ℕ → A) :
     (((expPosUnit t)⁻¹ : (Module.End A (FockSpace A))ˣ) : Module.End A (FockSpace A)) =
       expPosEnd (-t) := by rfl
+
 @[simp] theorem expPosUnit_inv (t : ℕ → A) : (expPosUnit t)⁻¹ = expPosUnit (-t) := Units.ext rfl
+
 @[simp] theorem expPosUnit_zero : expPosUnit (0 : ℕ → A) = 1 := Units.ext expPosEnd_zero
+
 /-- Multiplicative addition law `expPosUnit (t₁ + t₂) = expPosUnit t₁ * expPosUnit t₂`. -/
 theorem expPosUnit_add (t₁ t₂ : ℕ → A) : expPosUnit (t₁ + t₂) = expPosUnit t₁ * expPosUnit t₂ :=
   Units.ext (expPosEnd_add t₁ t₂)
+
 /-- Integer power law `(expPosUnit t) ^ k = expPosUnit (k • t)` for `k : ℤ`. -/
 theorem expPosUnit_zpow (t : ℕ → A) (k : ℤ) : expPosUnit t ^ k = expPosUnit (k • t) := by
   induction k with
@@ -393,6 +442,7 @@ theorem expPosUnit_zpow (t : ℕ → A) (k : ℤ) : expPosUnit t ^ k = expPosUni
   | succ _ ih => rw [zpow_add_one, ih, ← expPosUnit_add, add_smul, one_smul]
   | pred _ ih => rw [sub_eq_add_neg, zpow_add, zpow_neg_one, ih, expPosUnit_inv, ← expPosUnit_add,
       add_smul, neg_one_smul]
+
 /-- Every shifted vacuum `|r⟩` is fixed by `expPosEnd t`. -/
 @[simp] theorem expPosEnd_shiftedVacuum (t : ℕ → A) (r : ℤ) :
     expPosEnd t (shiftedVacuum r) = shiftedVacuum r := by
@@ -402,6 +452,7 @@ theorem expPosUnit_zpow (t : ℕ → A) (k : ℤ) : expPosUnit t ^ k = expPosUni
     one_smul]
   rw [Finset.sum_eq_zero fun _ _ ↦ by
     rw [pow_succ, mul_apply_eq_comp, posHamiltonian_shiftedVacuum, map_zero, smul_zero], zero_add]
+
 @[simp] theorem expPosEnd_vacuum (t : ℕ → A) : expPosEnd t (vacuum A) = vacuum A := by
   rw [← shiftedVacuum_zero, expPosEnd_shiftedVacuum]
 
@@ -471,10 +522,12 @@ private def shiftSeriesOp (op : ℤ → Module.End A (FockSpace A)) (step : ℤ)
     (bound : ℤ → Finset ℤ → ℕ) (f : PowerSeries A) (m : ℤ) : Module.End A (FockSpace A) :=
   Finsupp.linearCombination A fun S : Finset ℤ ↦
     ∑ N ∈ Finset.range (bound m S + 1), coeff N f • op (m + step * N) (fockBasis S)
+
 private theorem shiftSeriesOp_fockBasis (op : ℤ → Module.End A (FockSpace A)) (step : ℤ)
     (bound : ℤ → Finset ℤ → ℕ) (f : PowerSeries A) (m : ℤ) (S : Finset ℤ) :
     shiftSeriesOp op step bound f m (fockBasis S) = ∑ N ∈ Finset.range (bound m S + 1),
       coeff N f • op (m + step * N) (fockBasis S) := by simp [shiftSeriesOp, fockBasis_def]
+
 private theorem shiftSeriesOp_apply_eq_sum (op : ℤ → Module.End A (FockSpace A)) (step : ℤ)
     (bound : ℤ → Finset ℤ → ℕ) (hvan : ∀ m S N, bound m S < N → op (m + step * N) (fockBasis S) = 0)
     (f : PowerSeries A) (m : ℤ) (v : FockSpace A) {K : ℕ} (hK : ∀ S ∈ v.support, bound m S < K) :
@@ -485,6 +538,7 @@ private theorem shiftSeriesOp_apply_eq_sum (op : ℤ → Module.End A (FockSpace
       hvan m S N (by omega), smul_zero]) v (Finset.range K) (fun S hS N hN ↦ by
       rw [Finset.mem_range, not_lt] at hN; have := hK S hS
       rw [LinearMap.smul_apply, hvan m S N (by omega), smul_zero])
+
 private theorem shiftSeriesOp_fockBasis_eq_sum (op : ℤ → Module.End A (FockSpace A)) (step : ℤ)
     (bound : ℤ → Finset ℤ → ℕ) (hvan : ∀ m S N, bound m S < N → op (m + step * N) (fockBasis S) = 0)
     (f : PowerSeries A) (m : ℤ) (S : Finset ℤ) {K : ℕ} (hK : bound m S < K) :
@@ -492,6 +546,7 @@ private theorem shiftSeriesOp_fockBasis_eq_sum (op : ℤ → Module.End A (FockS
       ∑ N ∈ Finset.range K, coeff N f • op (m + step * N) (fockBasis S) := by
   apply shiftSeriesOp_apply_eq_sum op step bound hvan; intro T hT; rw [fockBasis_def] at hT
   rcases Finset.mem_singleton.mp (Finsupp.support_single_subset hT) with rfl; exact hK
+
 private theorem shiftSeriesOp_apply_eq_finsum (op : ℤ → Module.End A (FockSpace A)) (step : ℤ)
     (bound : ℤ → Finset ℤ → ℕ) (hvan : ∀ m S N, bound m S < N → op (m + step * N) (fockBasis S) = 0)
     (f : PowerSeries A) (m : ℤ) (v : FockSpace A) :
@@ -506,6 +561,7 @@ private theorem shiftSeriesOp_apply_eq_finsum (op : ℤ → Module.End A (FockSp
     rw [← sum_support_smul_fockBasis v, map_sum]; refine Finset.sum_eq_zero fun S hS ↦ ?_
     have := hK S hS; rw [map_smul, hvan m S N (by omega), smul_zero]
   exact hN (by rw [hz, smul_zero])
+
 private theorem shiftSeriesOp_mul_X (op : ℤ → Module.End A (FockSpace A)) (step : ℤ)
     (bound : ℤ → Finset ℤ → ℕ) (hvan : ∀ m S N, bound m S < N → op (m + step * N) (fockBasis S) = 0)
     (f : PowerSeries A) (m : ℤ) :
@@ -526,6 +582,7 @@ private theorem psiEnd_sub_eq_zero_of_lt {m : ℤ} {S : Finset ℤ} {N : ℕ}
   have hnot : m - (N : ℤ) ∉ S := fun hmem ↦ by
     have := Finset.le_sup (f := fun x : ℤ ↦ (-x).toNat) hmem; omega
   rw [psiEnd_of_neg (by omega), annihilOp_fockBasis, ite_eq_right_iff.mpr fun h ↦ absurd h hnot]
+
 private theorem psiStarEnd_add_eq_zero_of_lt {m : ℤ} {S : Finset ℤ} {N : ℕ}
     (hN : (-m).toNat + S.sup Int.toNat < N) :
     psiStarEnd (R := A) (m + (N : ℤ)) (fockBasis S) = 0 := by
@@ -539,19 +596,23 @@ def psiShiftSeriesOp (f : PowerSeries A) (m : ℤ) : Module.End A (FockSpace A) 
   Finsupp.linearCombination A fun S : Finset ℤ ↦
     ∑ N ∈ Finset.range (m.toNat + S.sup (fun x ↦ (-x).toNat) + 1),
       coeff N f • psiEnd (R := A) (m - (N : ℤ)) (fockBasis S)
+
 theorem psiShiftSeriesOp_def (f : PowerSeries A) (m : ℤ) :
     psiShiftSeriesOp f m = Finsupp.linearCombination A fun S : Finset ℤ ↦
       ∑ N ∈ Finset.range (m.toNat + S.sup (fun x ↦ (-x).toNat) + 1),
         coeff N f • psiEnd (R := A) (m - (N : ℤ)) (fockBasis S) := by rfl
+
 private theorem psiShiftSeriesOp_eq_shiftSeriesOp (f : PowerSeries A) (m : ℤ) :
     psiShiftSeriesOp f m = shiftSeriesOp psiEnd (-1)
       (fun m S ↦ m.toNat + S.sup (fun x ↦ (-x).toNat)) f m := by
   simp [psiShiftSeriesOp, shiftSeriesOp, sub_eq_add_neg]
+
 @[simp] theorem psiShiftSeriesOp_fockBasis (f : PowerSeries A) (m : ℤ) (S : Finset ℤ) :
     psiShiftSeriesOp f m (fockBasis S) =
       ∑ N ∈ Finset.range (m.toNat + S.sup (fun x ↦ (-x).toNat) + 1),
         coeff N f • psiEnd (R := A) (m - (N : ℤ)) (fockBasis S) := by
   simp [psiShiftSeriesOp, fockBasis_def]
+
 /-- Truncation of `psiShiftSeriesOp f m v` to `range K` when negative modes vanish beyond `K`. -/
 theorem psiShiftSeriesOp_apply_eq_sum (f : PowerSeries A) (m : ℤ) (v : FockSpace A) {K : ℕ}
     (hK : ∀ S ∈ v.support, m.toNat + S.sup (fun x ↦ (-x).toNat) < K) : psiShiftSeriesOp f m v =
@@ -559,6 +620,7 @@ theorem psiShiftSeriesOp_apply_eq_sum (f : PowerSeries A) (m : ℤ) (v : FockSpa
   rw [psiShiftSeriesOp_eq_shiftSeriesOp]; simpa [sub_eq_add_neg] using
     shiftSeriesOp_apply_eq_sum psiEnd (-1) _
       (fun m S N hN ↦ by simpa [sub_eq_add_neg] using psiEnd_sub_eq_zero_of_lt (A := A) hN) f m v hK
+
 /-- Truncation of `psiShiftSeriesOp f m (fockBasis S)` to `range K`. -/
 theorem psiShiftSeriesOp_fockBasis_eq_sum (f : PowerSeries A) (m : ℤ) (S : Finset ℤ) {K : ℕ}
     (hK : m.toNat + S.sup (fun x ↦ (-x).toNat) < K) : psiShiftSeriesOp f m (fockBasis S) =
@@ -566,33 +628,41 @@ theorem psiShiftSeriesOp_fockBasis_eq_sum (f : PowerSeries A) (m : ℤ) (S : Fin
   rw [psiShiftSeriesOp_eq_shiftSeriesOp]; simpa [sub_eq_add_neg] using
     shiftSeriesOp_fockBasis_eq_sum psiEnd (-1) _
       (fun m S N hN ↦ by simpa [sub_eq_add_neg] using psiEnd_sub_eq_zero_of_lt (A := A) hN) f m S hK
+
 /-- Unbounded finite-support expansion `psiShiftSeriesOp f m v = ∑ᶠ N, coeff N f • ψ_{m-N} v`. -/
 theorem psiShiftSeriesOp_apply_eq_finsum (f : PowerSeries A) (m : ℤ) (v : FockSpace A) :
     psiShiftSeriesOp f m v = ∑ᶠ N : ℕ, coeff N f • psiEnd (R := A) (m - (N : ℤ)) v := by
   rw [psiShiftSeriesOp_eq_shiftSeriesOp]; simpa [sub_eq_add_neg] using
     shiftSeriesOp_apply_eq_finsum psiEnd (-1) _
       (fun m S N hN ↦ by simpa [sub_eq_add_neg] using psiEnd_sub_eq_zero_of_lt (A := A) hN) f m v
+
 @[simp] theorem psiShiftSeriesOp_zero (m : ℤ) : psiShiftSeriesOp (0 : PowerSeries A) m = 0 := by
   apply fockEnd_ext; intro S; simp
+
 @[simp] theorem psiShiftSeriesOp_one (m : ℤ) : psiShiftSeriesOp (1 : PowerSeries A) m = psiEnd m :=
   by apply fockEnd_ext; intro S; rw [psiShiftSeriesOp_fockBasis, Finset.sum_range_succ']
      simp [coeff_one]
+
 @[simp] theorem psiShiftSeriesOp_C (a : A) (m : ℤ) : psiShiftSeriesOp (C a) m = a • psiEnd m := by
   apply fockEnd_ext; intro S; rw [psiShiftSeriesOp_fockBasis, Finset.sum_range_succ']
   simp [coeff_C]
+
 /-- Additivity of `psiShiftSeriesOp` in the formal coefficient series `f`. -/
 theorem psiShiftSeriesOp_add (f g : PowerSeries A) (m : ℤ) :
     psiShiftSeriesOp (f + g) m = psiShiftSeriesOp f m + psiShiftSeriesOp g m := by
   apply fockEnd_ext; intro S; simp [add_smul, Finset.sum_add_distrib]
+
 /-- Negation linearity of `psiShiftSeriesOp` in `f`. -/
 theorem psiShiftSeriesOp_neg (f : PowerSeries A) (m : ℤ) :
     psiShiftSeriesOp (-f) m = -psiShiftSeriesOp f m := by
   apply fockEnd_ext; intro S; simp [neg_smul, Finset.sum_neg_distrib]
+
 /-- Subtraction linearity of `psiShiftSeriesOp` in `f`. -/
 theorem psiShiftSeriesOp_sub (f g : PowerSeries A) (m : ℤ) :
     psiShiftSeriesOp (f - g) m = psiShiftSeriesOp f m - psiShiftSeriesOp g m := by
   rw [sub_eq_add_neg, psiShiftSeriesOp_add, psiShiftSeriesOp_neg,
     sub_eq_add_neg (psiShiftSeriesOp f m)]
+
 /-- Multiplying `f` by `X` shifts the mode index in `psiShiftSeriesOp` by `-1`. -/
 theorem psiShiftSeriesOp_mul_X (f : PowerSeries A) (m : ℤ) :
     psiShiftSeriesOp (f * X) m = psiShiftSeriesOp f (m - 1) := by
@@ -606,58 +676,71 @@ def psiStarShiftSeriesOp (f : PowerSeries A) (m : ℤ) : Module.End A (FockSpace
   Finsupp.linearCombination A fun S : Finset ℤ ↦
     ∑ N ∈ Finset.range ((-m).toNat + S.sup Int.toNat + 1),
       coeff N f • psiStarEnd (R := A) (m + (N : ℤ)) (fockBasis S)
+
 theorem psiStarShiftSeriesOp_def (f : PowerSeries A) (m : ℤ) :
     psiStarShiftSeriesOp f m = Finsupp.linearCombination A fun S : Finset ℤ ↦
       ∑ N ∈ Finset.range ((-m).toNat + S.sup Int.toNat + 1),
         coeff N f • psiStarEnd (R := A) (m + (N : ℤ)) (fockBasis S) := by rfl
+
 private theorem psiStarShiftSeriesOp_eq_shiftSeriesOp (f : PowerSeries A) (m : ℤ) :
     psiStarShiftSeriesOp f m = shiftSeriesOp psiStarEnd 1
       (fun m S ↦ (-m).toNat + S.sup Int.toNat) f m := by simp [psiStarShiftSeriesOp, shiftSeriesOp]
+
 @[simp] theorem psiStarShiftSeriesOp_fockBasis (f : PowerSeries A) (m : ℤ) (S : Finset ℤ) :
     psiStarShiftSeriesOp f m (fockBasis S) =
       ∑ N ∈ Finset.range ((-m).toNat + S.sup Int.toNat + 1),
         coeff N f • psiStarEnd (R := A) (m + (N : ℤ)) (fockBasis S) := by
   simp [psiStarShiftSeriesOp, fockBasis_def]
+
 /-- Truncation of `psiStarShiftSeriesOp f m v` to `range K`. -/
 theorem psiStarShiftSeriesOp_apply_eq_sum (f : PowerSeries A) (m : ℤ) (v : FockSpace A) {K : ℕ}
     (hK : ∀ S ∈ v.support, (-m).toNat + S.sup Int.toNat < K) : psiStarShiftSeriesOp f m v =
       ∑ N ∈ Finset.range K, coeff N f • psiStarEnd (R := A) (m + (N : ℤ)) v := by
   rw [psiStarShiftSeriesOp_eq_shiftSeriesOp]; simpa using shiftSeriesOp_apply_eq_sum psiStarEnd 1 _
     (fun m S N hN ↦ by simpa using psiStarEnd_add_eq_zero_of_lt (A := A) hN) f m v hK
+
 /-- Truncation of `psiStarShiftSeriesOp f m (fockBasis S)` to `range K`. -/
 theorem psiStarShiftSeriesOp_fockBasis_eq_sum (f : PowerSeries A) (m : ℤ) (S : Finset ℤ) {K : ℕ}
     (hK : (-m).toNat + S.sup Int.toNat < K) : psiStarShiftSeriesOp f m (fockBasis S) =
       ∑ N ∈ Finset.range K, coeff N f • psiStarEnd (R := A) (m + (N : ℤ)) (fockBasis S) := by
   rw [psiStarShiftSeriesOp_eq_shiftSeriesOp]; simpa using shiftSeriesOp_fockBasis_eq_sum psiStarEnd
     1 _ (fun m S N hN ↦ by simpa using psiStarEnd_add_eq_zero_of_lt (A := A) hN) f m S hK
+
 /-- Unbounded finite-support expansion
 `psiStarShiftSeriesOp f m v = ∑ᶠ N, coeff N f • ψ*_{m+N} v`. -/
 theorem psiStarShiftSeriesOp_apply_eq_finsum (f : PowerSeries A) (m : ℤ) (v : FockSpace A) :
     psiStarShiftSeriesOp f m v = ∑ᶠ N : ℕ, coeff N f • psiStarEnd (R := A) (m + (N : ℤ)) v := by
   rw [psiStarShiftSeriesOp_eq_shiftSeriesOp]; simpa using shiftSeriesOp_apply_eq_finsum psiStarEnd 1
     _ (fun m S N hN ↦ by simpa using psiStarEnd_add_eq_zero_of_lt (A := A) hN) f m v
+
 @[simp] theorem psiStarShiftSeriesOp_zero (m : ℤ) :
     psiStarShiftSeriesOp (0 : PowerSeries A) m = 0 := by apply fockEnd_ext; intro S; simp
+
 @[simp] theorem psiStarShiftSeriesOp_one (m : ℤ) :
     psiStarShiftSeriesOp (1 : PowerSeries A) m = psiStarEnd m := by
   apply fockEnd_ext; intro S; rw [psiStarShiftSeriesOp_fockBasis, Finset.sum_range_succ']
   simp [coeff_one]
+
 @[simp] theorem psiStarShiftSeriesOp_C (a : A) (m : ℤ) :
     psiStarShiftSeriesOp (C a) m = a • psiStarEnd m := by
   apply fockEnd_ext; intro S; rw [psiStarShiftSeriesOp_fockBasis, Finset.sum_range_succ']
   simp [coeff_C]
+
 /-- Additivity of `psiStarShiftSeriesOp` in the formal coefficient series `f`. -/
 theorem psiStarShiftSeriesOp_add (f g : PowerSeries A) (m : ℤ) :
     psiStarShiftSeriesOp (f + g) m = psiStarShiftSeriesOp f m + psiStarShiftSeriesOp g m := by
   apply fockEnd_ext; intro S; simp [add_smul, Finset.sum_add_distrib]
+
 /-- Negation linearity of `psiStarShiftSeriesOp` in `f`. -/
 theorem psiStarShiftSeriesOp_neg (f : PowerSeries A) (m : ℤ) :
     psiStarShiftSeriesOp (-f) m = -psiStarShiftSeriesOp f m := by
   apply fockEnd_ext; intro S; simp [neg_smul, Finset.sum_neg_distrib]
+
 /-- Subtraction linearity of `psiStarShiftSeriesOp` in `f`. -/
 theorem psiStarShiftSeriesOp_sub (f g : PowerSeries A) (m : ℤ) :
     psiStarShiftSeriesOp (f - g) m = psiStarShiftSeriesOp f m - psiStarShiftSeriesOp g m := by
   rw [sub_eq_add_neg, psiStarShiftSeriesOp_add, psiStarShiftSeriesOp_neg, sub_eq_add_neg]
+
 /-- Multiplying `f` by `X` shifts the mode index in `psiStarShiftSeriesOp` by `+1`. -/
 theorem psiStarShiftSeriesOp_mul_X (f : PowerSeries A) (m : ℤ) :
     psiStarShiftSeriesOp (f * X) m = psiStarShiftSeriesOp f (m + 1) := by
@@ -671,14 +754,18 @@ variable {A : Type*} [CommRing A] [Algebra ℚ A]
 
 private def couplingSeries {B : Type*} [Zero B] (t : ℕ → B) : PowerSeries B :=
   mk fun n ↦ if n = 0 then 0 else t n
+
 private theorem constantCoeff_couplingSeries {B : Type*} [Semiring B] (t : ℕ → B) :
     constantCoeff (couplingSeries t) = 0 := by
   rw [← coeff_zero_eq_constantCoeff_apply]; simp [couplingSeries]
+
 private theorem couplingSeries_neg {B : Type*} [Ring B] (t : ℕ → B) :
     couplingSeries (-t) = -couplingSeries t := by ext n; cases n <;> simp [couplingSeries]
+
 private theorem couplingSeries_sum {B ι : Type*} [CommRing B] (s : Finset ι) (f : ι → ℕ → B) :
     couplingSeries (∑ i ∈ s, f i) = ∑ i ∈ s, couplingSeries (f i) := by
   ext n; cases n <;> simp [couplingSeries, Finset.sum_apply]
+
 private theorem couplingSeries_singleVar (c : A) :
     couplingSeries (singleVarCoupling c) = logSeries (C c * X) := by
   ext d; cases d with
@@ -689,6 +776,7 @@ private theorem couplingSeries_singleVar (c : A) :
     · intro n _ hne; rw [mul_pow, ← map_pow, coeff_C_mul_X_pow,
         ite_eq_right_iff.mpr fun h ↦ absurd h.symm hne, mul_zero]
     · intro hnot; exact absurd (Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩) hnot
+
 private theorem expSeries_couplingSeries_singleVar (c : A) :
     expSeries (couplingSeries (singleVarCoupling c)) = mk fun n ↦ c ^ n := by
   rw [couplingSeries_singleVar, expSeries_logSeries (by simp)]
@@ -697,14 +785,17 @@ private theorem expSeries_couplingSeries_singleVar (c : A) :
   · intro N _ hne; rw [mul_pow, ← map_pow, coeff_C_mul_X_pow,
       ite_eq_right_iff.mpr fun h ↦ absurd h.symm hne]
   · intro hnot; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self d)) hnot
+
 private theorem expSeries_neg_couplingSeries_singleVar (c : A) :
     expSeries (-couplingSeries (singleVarCoupling c)) = 1 - C c * X := by
   rw [couplingSeries_singleVar, expSeries_neg_logSeries (by simp)]
+
 private theorem expSeries_couplingSeries_powerSum {ι : Type*} [Fintype ι] (X : ι → A) :
     expSeries (couplingSeries (powerSumCoupling X)) = ∏ i : ι, mk fun n ↦ X i ^ n := by
   rw [powerSumCoupling_def, couplingSeries_sum,
     expSeries_sum _ _ fun i _ ↦ constantCoeff_couplingSeries _]
   exact Finset.prod_congr rfl fun i _ ↦ expSeries_couplingSeries_singleVar (X i)
+
 private theorem expSeries_neg_couplingSeries_powerSum {ι : Type*} [Fintype ι] (X : ι → A) :
     expSeries (-couplingSeries (powerSumCoupling X)) = ∏ i : ι, (1 - C (X i) * PowerSeries.X) :=
   by rw [powerSumCoupling_def, couplingSeries_sum, ← Finset.sum_neg_distrib,
@@ -861,6 +952,7 @@ theorem expPosEnd_singleVar_conj_psiShiftSeriesOp (c : A) (g : PowerSeries A) (m
       couplingSeries (singleVarCoupling c) from rfl,
     expSeries_couplingSeries_singleVar, mul_comm _ g] at h
   exact h
+
 /-- Inverse single-variable positive bosonic conjugation of `psiShiftSeriesOp g m`. -/
 theorem expPosEnd_neg_singleVar_conj_psiShiftSeriesOp (c : A) (g : PowerSeries A) (m : ℤ) :
     expPosEnd (-singleVarCoupling c) * psiShiftSeriesOp g m * expPosEnd (singleVarCoupling c) =
@@ -870,17 +962,20 @@ theorem expPosEnd_neg_singleVar_conj_psiShiftSeriesOp (c : A) (g : PowerSeries A
       couplingSeries (-singleVarCoupling c) from rfl,
     couplingSeries_neg, expSeries_neg_couplingSeries_singleVar, mul_comm _ g] at h
   exact h
+
 /-- Inverse single-variable positive bosonic conjugation `e^{-H_+(c)} ψ_m e^{H_+(c)}`. -/
 theorem expPosEnd_neg_singleVar_conj_psiEnd (c : A) (m : ℤ) :
     expPosEnd (-singleVarCoupling c) * psiEnd m * expPosEnd (singleVarCoupling c) =
       psiEnd m - c • psiEnd (m - 1) := by
   rw [← psiShiftSeriesOp_one m, expPosEnd_neg_singleVar_conj_psiShiftSeriesOp, one_mul,
     psiShiftSeriesOp_sub, psiShiftSeriesOp_one, psiShiftSeriesOp_mul_X, psiShiftSeriesOp_C]
+
 /-- Single-variable positive bosonic conjugation `e^{H_+(c)} ψ_m e^{-H_+(c)}`. -/
 theorem expPosEnd_singleVar_conj_psiEnd (c : A) (m : ℤ) :
     expPosEnd (singleVarCoupling c) * psiEnd m * expPosEnd (-singleVarCoupling c) =
       psiShiftSeriesOp (mk fun n ↦ c ^ n) m := by
   rw [← psiShiftSeriesOp_one m, expPosEnd_singleVar_conj_psiShiftSeriesOp, one_mul]
+
 /-- Pointwise Fock-vector form of `expPosEnd_singleVar_conj_psiEnd`. -/
 theorem expPosEnd_singleVar_conj_psiEnd_apply (c : A) (m : ℤ) (v : FockSpace A) :
     (expPosEnd (singleVarCoupling c) * psiEnd (R := A) m * expPosEnd (-singleVarCoupling c)) v =
@@ -896,6 +991,7 @@ theorem expPosEnd_singleVar_conj_psiStarShiftSeriesOp (c : A) (g : PowerSeries A
       -couplingSeries (singleVarCoupling c) from rfl,
     expSeries_neg_couplingSeries_singleVar, mul_comm _ g] at h
   exact h
+
 /-- Inverse single-variable positive bosonic conjugation of `psiStarShiftSeriesOp g m`. -/
 theorem expPosEnd_neg_singleVar_conj_psiStarShiftSeriesOp (c : A) (g : PowerSeries A) (m : ℤ) :
     expPosEnd (-singleVarCoupling c) * psiStarShiftSeriesOp g m * expPosEnd (singleVarCoupling c) =
@@ -905,6 +1001,7 @@ theorem expPosEnd_neg_singleVar_conj_psiStarShiftSeriesOp (c : A) (g : PowerSeri
       -couplingSeries (-singleVarCoupling c) from rfl,
     couplingSeries_neg, neg_neg, expSeries_couplingSeries_singleVar, mul_comm _ g] at h
   exact h
+
 /-- Single-variable positive bosonic conjugation `e^{H_+(c)} ψ*_m e^{-H_+(c)}`. -/
 theorem expPosEnd_singleVar_conj_psiStarEnd (c : A) (m : ℤ) :
     expPosEnd (singleVarCoupling c) * psiStarEnd m * expPosEnd (-singleVarCoupling c) =
@@ -912,11 +1009,13 @@ theorem expPosEnd_singleVar_conj_psiStarEnd (c : A) (m : ℤ) :
   rw [← psiStarShiftSeriesOp_one m, expPosEnd_singleVar_conj_psiStarShiftSeriesOp, one_mul,
     psiStarShiftSeriesOp_sub, psiStarShiftSeriesOp_one, psiStarShiftSeriesOp_mul_X,
     psiStarShiftSeriesOp_C]
+
 /-- Inverse single-variable positive bosonic conjugation `e^{-H_+(c)} ψ*_m e^{H_+(c)}`. -/
 theorem expPosEnd_neg_singleVar_conj_psiStarEnd (c : A) (m : ℤ) :
     expPosEnd (-singleVarCoupling c) * psiStarEnd m * expPosEnd (singleVarCoupling c) =
       psiStarShiftSeriesOp (mk fun n ↦ c ^ n) m := by
   rw [← psiStarShiftSeriesOp_one m, expPosEnd_neg_singleVar_conj_psiStarShiftSeriesOp, one_mul]
+
 /-- Pointwise Fock-vector form of `expPosEnd_neg_singleVar_conj_psiStarEnd`. -/
 theorem expPosEnd_neg_singleVar_conj_psiStarEnd_apply (c : A) (m : ℤ) (v : FockSpace A) :
     (expPosEnd (-singleVarCoupling c) * psiStarEnd (R := A) m * expPosEnd (singleVarCoupling c)) v =
@@ -933,6 +1032,7 @@ theorem expPosEnd_powerSum_conj_psiShiftSeriesOp {ι : Type*} [Fintype ι] (X : 
       couplingSeries (powerSumCoupling X) from rfl,
     expSeries_couplingSeries_powerSum, mul_comm _ g] at h
   exact h
+
 /-- Inverse multi-variable positive bosonic conjugation of `psiShiftSeriesOp g m`. -/
 theorem expPosEnd_neg_powerSum_conj_psiShiftSeriesOp {ι : Type*} [Fintype ι] (X : ι → A)
     (g : PowerSeries A) (m : ℤ) :
@@ -943,11 +1043,13 @@ theorem expPosEnd_neg_powerSum_conj_psiShiftSeriesOp {ι : Type*} [Fintype ι] (
       couplingSeries (-powerSumCoupling X) from rfl,
     couplingSeries_neg, expSeries_neg_couplingSeries_powerSum, mul_comm _ g] at h
   exact h
+
 /-- Multi-variable positive bosonic vertex operator conjugation of `psiEnd`. -/
 theorem expPosEnd_powerSum_conj_psiEnd {ι : Type*} [Fintype ι] (X : ι → A) (m : ℤ) :
     expPosEnd (powerSumCoupling X) * psiEnd m * expPosEnd (-powerSumCoupling X) =
       psiShiftSeriesOp (∏ i : ι, mk fun n ↦ X i ^ n) m := by
   rw [← psiShiftSeriesOp_one m, expPosEnd_powerSum_conj_psiShiftSeriesOp, one_mul]
+
 /-- Inverse multi-variable positive bosonic vertex operator conjugation of `psiEnd`. -/
 theorem expPosEnd_neg_powerSum_conj_psiEnd {ι : Type*} [Fintype ι] (X : ι → A) (m : ℤ) :
     expPosEnd (-powerSumCoupling X) * psiEnd m * expPosEnd (powerSumCoupling X) =
@@ -964,6 +1066,7 @@ theorem expPosEnd_powerSum_conj_psiStarShiftSeriesOp {ι : Type*} [Fintype ι] (
       -couplingSeries (powerSumCoupling X) from rfl,
     expSeries_neg_couplingSeries_powerSum, mul_comm _ g] at h
   exact h
+
 /-- Inverse multi-variable positive bosonic conjugation of `psiStarShiftSeriesOp g m`. -/
 theorem expPosEnd_neg_powerSum_conj_psiStarShiftSeriesOp {ι : Type*} [Fintype ι] (X : ι → A)
     (g : PowerSeries A) (m : ℤ) :
@@ -974,11 +1077,13 @@ theorem expPosEnd_neg_powerSum_conj_psiStarShiftSeriesOp {ι : Type*} [Fintype �
       -couplingSeries (-powerSumCoupling X) from rfl,
     couplingSeries_neg, neg_neg, expSeries_couplingSeries_powerSum, mul_comm _ g] at h
   exact h
+
 /-- Multi-variable positive bosonic vertex operator conjugation of `psiStarEnd`. -/
 theorem expPosEnd_powerSum_conj_psiStarEnd {ι : Type*} [Fintype ι] (X : ι → A) (m : ℤ) :
     expPosEnd (powerSumCoupling X) * psiStarEnd m * expPosEnd (-powerSumCoupling X) =
       psiStarShiftSeriesOp (∏ i : ι, (1 - C (X i) * PowerSeries.X)) m := by
   rw [← psiStarShiftSeriesOp_one m, expPosEnd_powerSum_conj_psiStarShiftSeriesOp, one_mul]
+
 /-- Inverse multi-variable positive bosonic vertex operator conjugation of `psiStarEnd`. -/
 theorem expPosEnd_neg_powerSum_conj_psiStarEnd {ι : Type*} [Fintype ι] (X : ι → A) (m : ℤ) :
     expPosEnd (-powerSumCoupling X) * psiStarEnd m * expPosEnd (powerSumCoupling X) =

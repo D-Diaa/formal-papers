@@ -69,10 +69,12 @@ variable {V : Type*}
 
 /-- Equip a simple graph `G` with positive sign `1` on every edge. -/
 def toAllPos (G : SimpleGraph V) : SignedGraph V := ⟨G, fun _ ↦ 1⟩
+
 theorem toAllPos_def (G : SimpleGraph V) : G.toAllPos = ⟨G, fun _ ↦ 1⟩ := rfl
 
 /-- Equip a simple graph `G` with negative sign `-1` on every edge. -/
 def toAllNeg (G : SimpleGraph V) : SignedGraph V := ⟨G, fun _ ↦ -1⟩
+
 theorem toAllNeg_def (G : SimpleGraph V) : G.toAllNeg = ⟨G, fun _ ↦ -1⟩ := rfl
 
 end AllSigned
@@ -159,9 +161,12 @@ instance instNeg : Neg (SignedGraph V) where
   neg S := { ground := S.ground, sign := fun e ↦ -S.sign e }
 
 theorem neg_def (S : SignedGraph V) : -S = ⟨S.ground, fun e ↦ -S.sign e⟩ := rfl
+
 @[simp, grind =] theorem ground_neg (S : SignedGraph V) : (-S).ground = S.ground := rfl
+
 @[simp, grind =] theorem sign_neg (S : SignedGraph V) (e : S.ground.edgeSet) :
     (-S).sign e = -S.sign e := rfl
+
 @[simp, grind =] theorem edgeSign_neg (S : SignedGraph V) {u v : V} (h : S.ground.Adj u v) :
     (-S).edgeSign h = -S.edgeSign h := rfl
 
@@ -178,13 +183,18 @@ instance instInvolutiveNeg : InvolutiveNeg (SignedGraph V) where
   ext e; simp [neg_eq_iff_eq_neg]
 
 @[simp] theorem ground_toAllPos (G : SimpleGraph V) : G.toAllPos.ground = G := rfl
+
 @[simp] theorem ground_toAllNeg (G : SimpleGraph V) : G.toAllNeg.ground = G := rfl
+
 @[simp] theorem edgeSign_toAllPos (G : SimpleGraph V) {u v : V} (h : G.Adj u v) :
     G.toAllPos.edgeSign h = 1 := rfl
+
 @[simp] theorem edgeSign_toAllNeg (G : SimpleGraph V) {u v : V} (h : G.Adj u v) :
     G.toAllNeg.edgeSign h = -1 := rfl
+
 @[simp] theorem neg_toAllPos (G : SimpleGraph V) : -G.toAllPos = G.toAllNeg :=
   ext_edgeSign rfl fun _ _ _ _ ↦ rfl
+
 @[simp] theorem neg_toAllNeg (G : SimpleGraph V) : -G.toAllNeg = G.toAllPos :=
   ext_edgeSign rfl fun _ _ _ _ ↦ neg_neg 1
 
@@ -421,13 +431,18 @@ def induce (S : SignedGraph V) (s : Set V) : SignedGraph s where
 
 theorem induce_def (S : SignedGraph V) (s : Set V) :
     S.induce s = ⟨S.ground.induce s, fun e ↦ S.sign ((Embedding.induce s).mapEdgeSet e)⟩ := rfl
+
 @[simp] theorem ground_induce (S : SignedGraph V) (s : Set V) :
     (S.induce s).ground = S.ground.induce s := rfl
+
 @[simp, grind =] theorem edgeSign_induce (S : SignedGraph V) (s : Set V) {u v : s}
     (h : S.ground.Adj u v) : (S.induce s).edgeSign h = S.edgeSign h := rfl
+
 @[simp] theorem induce_neg (S : SignedGraph V) (s : Set V) : (-S).induce s = -(S.induce s) := rfl
+
 @[simp] theorem induce_toAllPos (G : SimpleGraph V) (s : Set V) :
     G.toAllPos.induce s = (G.induce s).toAllPos := rfl
+
 @[simp] theorem induce_toAllNeg (G : SimpleGraph V) (s : Set V) :
     G.toAllNeg.induce s = (G.induce s).toAllNeg := rfl
 
@@ -460,15 +475,20 @@ def deleteVertex (S : SignedGraph V) (v : V) : SignedGraph {w : V // w ≠ v} :=
 
 theorem deleteVertex_def (S : SignedGraph V) (v : V) :
     S.deleteVertex v = S.induce {w : V | w ≠ v} := rfl
+
 @[simp] theorem ground_deleteVertex (S : SignedGraph V) (v : V) :
     (S.deleteVertex v).ground = S.ground.induce {w : V | w ≠ v} := rfl
+
 @[simp, grind =] theorem edgeSign_deleteVertex (S : SignedGraph V) (v : V)
     {u w : {x : V // x ≠ v}} (h : S.ground.Adj u w) :
     (S.deleteVertex v).edgeSign h = S.edgeSign h := rfl
+
 @[simp] theorem deleteVertex_neg (S : SignedGraph V) (v : V) :
     (-S).deleteVertex v = -(S.deleteVertex v) := rfl
+
 @[simp] theorem deleteVertex_toAllPos (G : SimpleGraph V) (v : V) :
     G.toAllPos.deleteVertex v = (G.induce {w : V | w ≠ v}).toAllPos := rfl
+
 @[simp] theorem deleteVertex_toAllNeg (G : SimpleGraph V) (v : V) :
     G.toAllNeg.deleteVertex v = (G.induce {w : V | w ≠ v}).toAllNeg := rfl
 
@@ -485,20 +505,26 @@ def sum (S₁ : SignedGraph V) (S₂ : SignedGraph W) : SignedGraph (V ⊕ W) wh
 theorem sum_def (S₁ : SignedGraph V) (S₂ : SignedGraph W) :
     S₁.sum S₂ = ⟨S₁.ground ⊕g S₂.ground, fun e ↦ Sum.elim S₁.sign S₂.sign (edgeSetSumEquiv e)⟩ :=
   rfl
+
 @[simp] theorem ground_sum (S₁ : SignedGraph V) (S₂ : SignedGraph W) :
     (S₁.sum S₂).ground = S₁.ground ⊕g S₂.ground := rfl
+
 @[simp, grind =] theorem edgeSign_sum_inl (S₁ : SignedGraph V) (S₂ : SignedGraph W) {u v : V}
     (h : S₁.ground.Adj u v) :
     (S₁.sum S₂).edgeSign (u := .inl u) (v := .inl v) h = S₁.edgeSign h := rfl
+
 @[simp, grind =] theorem edgeSign_sum_inr (S₁ : SignedGraph V) (S₂ : SignedGraph W) {u v : W}
     (h : S₂.ground.Adj u v) :
     (S₁.sum S₂).edgeSign (u := .inr u) (v := .inr v) h = S₂.edgeSign h := rfl
+
 @[simp] theorem sum_neg (S₁ : SignedGraph V) (S₂ : SignedGraph W) :
     (-S₁).sum (-S₂) = -(S₁.sum S₂) :=
   ext_edgeSign rfl fun u v _ _ ↦ by cases u <;> cases v <;> first | contradiction | rfl
+
 @[simp] theorem sum_toAllPos (G : SimpleGraph V) (H : SimpleGraph W) :
     G.toAllPos.sum H.toAllPos = (G ⊕g H).toAllPos :=
   ext_edgeSign rfl fun u v _ _ ↦ by cases u <;> cases v <;> first | contradiction | rfl
+
 @[simp] theorem sum_toAllNeg (G : SimpleGraph V) (H : SimpleGraph W) :
     G.toAllNeg.sum H.toAllNeg = (G ⊕g H).toAllNeg :=
   ext_edgeSign rfl fun u v _ _ ↦ by cases u <;> cases v <;> first | contradiction | rfl
@@ -544,6 +570,7 @@ theorem map_edgeSign {S₁ : SignedGraph V} {S₂ : SignedGraph W} (φ : SignedI
 
 /-- Identity signed isomorphism on `S`. -/
 def refl (S : SignedGraph V) : SignedIso S S := ⟨Iso.refl, fun _ ↦ rfl⟩
+
 @[simp] theorem refl_apply (S : SignedGraph V) (v : V) : SignedIso.refl S v = v := rfl
 
 /-- Inverse of a signed isomorphism `φ : SignedIso S₁ S₂`. -/
@@ -555,6 +582,7 @@ def symm {S₁ : SignedGraph V} {S₂ : SignedGraph W} (φ : SignedIso S₁ S₂
 
 @[simp] theorem symm_apply_apply {S₁ : SignedGraph V} {S₂ : SignedGraph W} (φ : SignedIso S₁ S₂)
     (v : V) : φ.symm (φ v) = v := φ.toIso.symm_apply_apply v
+
 @[simp] theorem apply_symm_apply {S₁ : SignedGraph V} {S₂ : SignedGraph W} (φ : SignedIso S₁ S₂)
     (w : W) : φ (φ.symm w) = w := φ.toIso.apply_symm_apply w
 
@@ -794,6 +822,7 @@ theorem charpolyRing_eq_charpoly (S : SignedGraph V) (R : Type*) [CommRing R] [F
 /-- Real adjacency characteristic polynomial `S.charpolyRing ℝ` of a finite signed simple graph
 `S`. -/
 noncomputable def charpoly (S : SignedGraph V) [Fintype V] : Polynomial ℝ := S.charpolyRing ℝ
+
 theorem charpoly_def (S : SignedGraph V) [Fintype V] : S.charpoly = S.charpolyRing ℝ := rfl
 
 /-- Identification of `S.charpoly` with `(S.adjMatrix ℝ).charpoly` for any `DecidableEq V`

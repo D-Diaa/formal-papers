@@ -62,37 +62,46 @@ variable {D : Type u} [CStarAlgebra D]
 embedding the first `n` tensor factors into sites `{0, …, n - 1} ⊆ ℕ`. -/
 def includeFinitePow (n : ℕ) : MaxTensorPow D n →⋆ₐ[ℂ] MaxTensorInf D :=
   reindexHom Fin.valEmbedding
+
 /-- Definitional formula for `includeFinitePow`. -/
 theorem includeFinitePow_def (n : ℕ) :
     includeFinitePow (D := D) n = reindexHom Fin.valEmbedding := by rfl
+
 @[simp, grind =] theorem includeFinitePow_includeCopy (n : ℕ) (i : Fin n) (a : D) :
     includeFinitePow n (includeCopy i a) = includeCopy (i : ℕ) a :=
   reindexHom_includeCopy Fin.valEmbedding i a
+
 @[simp] theorem includeFinitePow_comp_includeCopy (n : ℕ) (i : Fin n) :
     (includeFinitePow (D := D) n).comp (includeCopy i) = includeCopy (i : ℕ) :=
   StarAlgHom.ext (includeFinitePow_includeCopy n i)
+
 /-- Prefix embeddings commute with finite transition homomorphisms `castLeHom`. -/
 @[simp] theorem includeFinitePow_comp_castLeHom {m n : ℕ} (h : m ≤ n) :
     (includeFinitePow (D := D) n).comp (castLeHom h) = includeFinitePow m :=
   maxTensor_hom_ext fun i a ↦ by simp
+
 @[simp, grind =] theorem includeFinitePow_castLeHom {m n : ℕ} (h : m ≤ n)
     (x : MaxTensorPow D m) : includeFinitePow n (castLeHom h x) = includeFinitePow m x :=
   DFunLike.congr_fun (includeFinitePow_comp_castLeHom h) x
+
 /-- Action of `includeFinitePow n` on elementary finite-support products. -/
 theorem includeFinitePow_prodIncludeCopy (n : ℕ) (s : Finset (Fin n)) (a : ℕ → D) :
     includeFinitePow n (prodIncludeCopy s (a ∘ Fin.valEmbedding)) =
       prodIncludeCopy (s.map Fin.valEmbedding) a :=
   reindexHom_prodIncludeCopy Fin.valEmbedding s a
+
 /-- **Isometricity of `includeFinitePow`**: whenever `1 ≤ n ∨ Nontrivial D`, `includeFinitePow n`
 preserves norms. -/
 theorem norm_includeFinitePow {n : ℕ} (h : 1 ≤ n ∨ Nontrivial D) (x : MaxTensorPow D n) :
     ‖includeFinitePow n x‖ = ‖x‖ := by
   rw [includeFinitePow_def]
   exact norm_reindexHom Fin.valEmbedding (h.imp (fun hn ↦ ⟨⟨0, hn⟩⟩) id) x
+
 /-- Whenever `1 ≤ n ∨ Nontrivial D`, `includeFinitePow n` is an isometry. -/
 theorem isometry_includeFinitePow {n : ℕ} (h : 1 ≤ n ∨ Nontrivial D) :
     Isometry (includeFinitePow (D := D) n) :=
   AddMonoidHomClass.isometry_of_norm (includeFinitePow n) (norm_includeFinitePow h)
+
 /-- Whenever `1 ≤ n ∨ Nontrivial D`, `includeFinitePow n` is injective. -/
 theorem includeFinitePow_injective {n : ℕ} (h : 1 ≤ n ∨ Nontrivial D) :
     Function.Injective (includeFinitePow (D := D) n) := (isometry_includeFinitePow h).injective
@@ -112,11 +121,14 @@ def maxTensorPowZeroEquiv (D : Type u) [CStarAlgebra D] : MaxTensorPow D 0 ≃�
   StarAlgEquiv.ofStarAlgHom fwd bwd (maxTensor_hom_ext fun i ↦ Fin.elim0 i)
     (StarAlgHom.ext fun c ↦ by
       change fwd (algebraMap ℂ (MaxTensorPow D 0) c) = c; rw [AlgHomClass.commutes]; rfl)
+
 @[simp, grind =] theorem maxTensorPowZeroEquiv_symm_apply {D : Type u} [CStarAlgebra D] (c : ℂ) :
     (maxTensorPowZeroEquiv D).symm c = algebraMap ℂ (MaxTensorPow D 0) c := by rfl
+
 /-- `MaxTensorPow D 0` is always nontrivial (`1 ≠ 0`), even when `D` is subsingleton. -/
 theorem nontrivial_maxTensorPow_zero (D : Type u) [CStarAlgebra D] :
     Nontrivial (MaxTensorPow D 0) := (maxTensorPowZeroEquiv D).symm.injective.nontrivial
+
 /-- When `D` is subsingleton, `MaxTensorInf D` is subsingleton because site `0` embeds `D`
 unitally. -/
 theorem subsingleton_maxTensorInf_of_subsingleton (D : Type u) [CStarAlgebra D] [Subsingleton D] :
@@ -124,6 +136,7 @@ theorem subsingleton_maxTensorInf_of_subsingleton (D : Type u) [CStarAlgebra D] 
   refine subsingleton_of_zero_eq_one ?_
   rw [← map_zero (includeCopy (D := D) (0 : ℕ)), ← map_one (includeCopy (D := D) (0 : ℕ)),
     Subsingleton.elim (0 : D) 1]
+
 /-- **Sharpness of `1 ≤ n ∨ Nontrivial D` (injectivity)**: when `D` is subsingleton,
 `includeFinitePow 0` maps `MaxTensorPow D 0 ≃ ℂ` into subsingleton `MaxTensorInf D`. -/
 theorem not_injective_includeFinitePow_zero_of_subsingleton (D : Type u) [CStarAlgebra D]
@@ -132,11 +145,13 @@ theorem not_injective_includeFinitePow_zero_of_subsingleton (D : Type u) [CStarA
   have _ : Nontrivial (MaxTensorPow D 0) := nontrivial_maxTensorPow_zero D
   intro hinj; obtain ⟨x, y, hxy⟩ := exists_pair_ne (MaxTensorPow D 0)
   exact hxy (hinj (Subsingleton.elim _ _))
+
 /-- **Sharpness of `1 ≤ n ∨ Nontrivial D` (isometricity)**: when `D` is subsingleton,
 `includeFinitePow 0` is not an isometry. -/
 theorem not_isometry_includeFinitePow_zero_of_subsingleton (D : Type u) [CStarAlgebra D]
     [Subsingleton D] : ¬ Isometry (includeFinitePow (D := D) 0) := fun hiso ↦
   not_injective_includeFinitePow_zero_of_subsingleton D hiso.injective
+
 /-- Concrete zero-algebra witness `Fin 0 → ℂ` showing `includeFinitePow 0` is neither injective nor
 isometric when both `1 ≤ n` and `Nontrivial D` are omitted. -/
 theorem not_injective_includeFinitePow_zero_finZeroPi :
@@ -152,6 +167,7 @@ variable {D : Type u} [CStarAlgebra D]
 theorem range_includeFinitePow_mono {m n : ℕ} (h : m ≤ n) :
     Set.range (includeFinitePow (D := D) m) ⊆ Set.range (includeFinitePow (D := D) n) := by
   rintro _ ⟨x, rfl⟩; exact ⟨castLeHom h x, includeFinitePow_castLeHom h x⟩
+
 private def iUnionRangeIncludeFinitePowStarSubalgebra : StarSubalgebra ℂ (MaxTensorInf D) where
   carrier := ⋃ n : ℕ, Set.range (includeFinitePow (D := D) n)
   mul_mem' := by
@@ -173,6 +189,7 @@ private def iUnionRangeIncludeFinitePowStarSubalgebra : StarSubalgebra ℂ (MaxT
   star_mem' := by
     rintro _ h₁; rcases Set.mem_iUnion.mp h₁ with ⟨m, u, rfl⟩
     exact Set.mem_iUnion.mpr ⟨m, star u, map_star (includeFinitePow m) u⟩
+
 /-- **Inductive-limit norm density**: the ascending union of the images of all finite tensor powers
 `MaxTensorPow D n` under `includeFinitePow n` is norm-dense in `MaxTensorInf D`. -/
 theorem dense_iUnion_range_includeFinitePow :
@@ -185,6 +202,7 @@ theorem dense_iUnion_range_includeFinitePow :
   rcases Set.mem_iUnion.mp hx with ⟨k, d, rfl⟩
   exact Set.mem_iUnion.mpr ⟨k + 1, includeCopy (Fin.last k) d,
     includeFinitePow_includeCopy (k + 1) (Fin.last k) d⟩
+
 /-- Unital $*$-homomorphisms out of `MaxTensorInf D` are uniquely determined by their compositions
 with `includeFinitePow n` for `1 ≤ n`. -/
 theorem maxTensorInf_hom_ext_of_one_le {E : Type w} [CStarAlgebra E]
@@ -194,11 +212,13 @@ theorem maxTensorInf_hom_ext_of_one_le {E : Type w} [CStarAlgebra E]
     have hk : includeCopy (D := D) k a = includeFinitePow (k + 1) (includeCopy (Fin.last k) a) :=
       (includeFinitePow_includeCopy (k + 1) (Fin.last k) a).symm
     rw [hk]; exact DFunLike.congr_fun (h (k + 1) (Nat.le_add_left 1 k)) (includeCopy (Fin.last k) a)
+
 /-- **Inductive-limit extensionality**: two unital $*$-homomorphisms out of `MaxTensorInf D`
 agreeing on every finite tensor power `includeFinitePow n` are equal. -/
 theorem maxTensorInf_hom_ext {E : Type w} [CStarAlgebra E] {φ ψ : MaxTensorInf D →⋆ₐ[ℂ] E}
     (h : ∀ n : ℕ, φ.comp (includeFinitePow n) = ψ.comp (includeFinitePow n)) : φ = ψ :=
   maxTensorInf_hom_ext_of_one_le fun n _ ↦ h n
+
 private lemma commute_coneSiteHom {E : Type w} [CStarAlgebra E]
     (f : ∀ n : ℕ, MaxTensorPow D n →⋆ₐ[ℂ] E)
     (hf : ∀ {m n : ℕ} (h : m ≤ n), (f n).comp (castLeHom h) = f m)
@@ -209,17 +229,20 @@ private lemma commute_coneSiteHom {E : Type w} [CStarAlgebra E]
   have hi : i + 1 ≤ N := le_max_left _ _; have hj : j + 1 ≤ N := le_max_right _ _
   rw [← hf hi, ← hf hj]; simp only [StarAlgHom.comp_apply, castLeHom_includeCopy]
   exact (commute_includeCopy (fun heq ↦ hij (by simpa using congrArg Fin.val heq)) a b).map (f N)
+
 /-- **Inductive-limit universal property of `MaxTensorInf D`**: any `castLeHom`-compatible cone of
 unital $*$-homomorphisms `f n : MaxTensorPow D n →⋆ₐ[ℂ] E` lifts to `MaxTensorInf D →⋆ₐ[ℂ] E`. -/
 def liftFinitePowCone {E : Type w} [CStarAlgebra E] (f : ∀ n : ℕ, MaxTensorPow D n →⋆ₐ[ℂ] E)
     (hf : ∀ {m n : ℕ} (h : m ≤ n), (f n).comp (castLeHom h) = f m) : MaxTensorInf D →⋆ₐ[ℂ] E :=
   liftMaxTensor (fun k ↦ (f (k + 1)).comp (includeCopy (Fin.last k)))
     fun _ _ hij a b ↦ commute_coneSiteHom f hf hij a b
+
 @[simp, grind =] theorem liftFinitePowCone_includeCopy {E : Type w} [CStarAlgebra E]
     (f : ∀ n : ℕ, MaxTensorPow D n →⋆ₐ[ℂ] E)
     (hf : ∀ {m n : ℕ} (h : m ≤ n), (f n).comp (castLeHom h) = f m) (k : ℕ) (a : D) :
     liftFinitePowCone f hf (includeCopy k a) = f (k + 1) (includeCopy (Fin.last k) a) :=
   liftMaxTensor_includeCopy _ _ k a
+
 @[simp] theorem liftFinitePowCone_comp_includeFinitePow {E : Type w} [CStarAlgebra E]
     (f : ∀ n : ℕ, MaxTensorPow D n →⋆ₐ[ℂ] E)
     (hf : ∀ {m n : ℕ} (h : m ≤ n), (f n).comp (castLeHom h) = f m) (n : ℕ) :
@@ -229,11 +252,13 @@ def liftFinitePowCone {E : Type w} [CStarAlgebra E] (f : ∀ n : ℕ, MaxTensorP
     rw [StarAlgHom.comp_apply, includeFinitePow_includeCopy, liftFinitePowCone_includeCopy,
       ← hf hin, StarAlgHom.comp_apply, castLeHom_includeCopy, show Fin.castLE hin
         (Fin.last (i : ℕ)) = i from Fin.ext rfl]
+
 @[simp, grind =] theorem liftFinitePowCone_includeFinitePow {E : Type w} [CStarAlgebra E]
     (f : ∀ n : ℕ, MaxTensorPow D n →⋆ₐ[ℂ] E)
     (hf : ∀ {m n : ℕ} (h : m ≤ n), (f n).comp (castLeHom h) = f m)
     (n : ℕ) (x : MaxTensorPow D n) : liftFinitePowCone f hf (includeFinitePow n x) = f n x :=
   DFunLike.congr_fun (liftFinitePowCone_comp_includeFinitePow f hf n) x
+
 /-- Uniqueness of `liftFinitePowCone`: any unital $*$-homomorphism factoring every `f n` along
 `includeFinitePow n` equals `liftFinitePowCone f hf`. -/
 theorem eq_liftFinitePowCone_of_comp_eq {E : Type w} [CStarAlgebra E]
@@ -242,6 +267,7 @@ theorem eq_liftFinitePowCone_of_comp_eq {E : Type w} [CStarAlgebra E]
     {Φ : MaxTensorInf D →⋆ₐ[ℂ] E} (hΦ : ∀ n : ℕ, Φ.comp (includeFinitePow n) = f n) :
     Φ = liftFinitePowCone f hf :=
   maxTensorInf_hom_ext fun n ↦ (hΦ n).trans (liftFinitePowCone_comp_includeFinitePow f hf n).symm
+
 /-- Bundled universal equivalence identifying unital $*$-homomorphisms `MaxTensorInf D →⋆ₐ[ℂ] E`
 with `castLeHom`-compatible cones `(f n : MaxTensorPow D n →⋆ₐ[ℂ] E)_{n : ℕ}`. -/
 def liftFinitePowConeEquiv {E : Type w} [CStarAlgebra E] :
@@ -253,9 +279,11 @@ def liftFinitePowConeEquiv {E : Type w} [CStarAlgebra E] :
   invFun f := liftFinitePowCone f.1 f.2
   left_inv Φ := (eq_liftFinitePowCone_of_comp_eq _ fun _ ↦ rfl).symm
   right_inv f := Subtype.ext (funext (liftFinitePowCone_comp_includeFinitePow f.1 f.2))
+
 @[simp] theorem liftFinitePowConeEquiv_apply {E : Type w} [CStarAlgebra E]
     (Φ : MaxTensorInf D →⋆ₐ[ℂ] E) (n : ℕ) :
     (liftFinitePowConeEquiv Φ).1 n = Φ.comp (includeFinitePow n) := by rfl
+
 @[simp] theorem liftFinitePowConeEquiv_symm_apply {E : Type w} [CStarAlgebra E]
     (f : {f : ∀ n : ℕ, MaxTensorPow D n →⋆ₐ[ℂ] E //
       ∀ {m n : ℕ} (h : m ≤ n), (f n).comp (castLeHom h) = f m}) :
@@ -272,6 +300,7 @@ recovers the $n$-fold product state $\Pi_\sigma^n$. -/
     (n : ℕ) (x : MaxTensorPow D n) :
     productState ℕ σ hσ (includeFinitePow n x) = productStatePow n σ hσ x :=
   productState_reindexHom σ hσ Fin.valEmbedding x
+
 /-- **Hahn–Banach state extension along `includeFinitePow`**: whenever `1 ≤ n ∨ Nontrivial D`,
 every state on `MaxTensorPow D n` extends to a state on `MaxTensorInf D`. -/
 theorem exists_stateSpace_extension_includeFinitePow_of_or {D : Type u} [CStarAlgebra D]
@@ -290,6 +319,7 @@ theorem exists_stateSpace_extension_includeFinitePow_of_or {D : Type u} [CStarAl
   refine ⟨ω, TauCeti.mem_stateSpace_iff_norm_eq_one_and_map_one.mpr
     ⟨by simpa [ω, hρ_norm] using hL_norm, ?_⟩, hω_ext⟩
   rw [← map_one (includeFinitePow (D := D) n), hω_ext 1, hρ_one]
+
 /-- **Hahn–Banach state extension from $K(D^{\otimes_{\max} n})$ to $K(D^{\otimes_{\max} \infty})$**
 for `1 ≤ n`. -/
 theorem exists_stateSpace_extension_includeFinitePow {D : Type u} [CStarAlgebra D]
@@ -299,6 +329,7 @@ theorem exists_stateSpace_extension_includeFinitePow {D : Type u} [CStarAlgebra 
       ω ∈ TauCeti.stateSpace (MaxTensorInf D) ∧
         ∀ x : MaxTensorPow D n, ω (includeFinitePow n x) = ρ x :=
   exists_stateSpace_extension_includeFinitePow_of_or (Or.inl hn) hρ
+
 /-- Sharpness of `1 ≤ n` in `exists_stateSpace_extension_includeFinitePow`: when `D` is
 subsingleton, `TauCeti.stateSpace (MaxTensorInf D)` is empty while `MaxTensorPow D 0 ≃ ℂ` has a
 state. -/
@@ -327,20 +358,25 @@ private lemma clm_eq_of_forall_prodIncludeCopy {ι : Type*} {D : Type u} [CStarA
         Set (MaxTensor ι D)) ⊆ (E : Set (MaxTensor ι D)) :=
     Submodule.span_le (p := E).mpr fun _ ⟨s, a, hsa⟩ ↦ hsa ▸ h s a
   exact closure_minimal hsub hclosed (dense_span_prodIncludeCopy x)
+
 /-- Canonical extension of a finite permutation `π : Equiv.Perm (Fin n)` to `Equiv.Perm ℕ` acting
 as `π` on `{0, …, n - 1}` and fixing all `k ≥ n`. -/
 def finPermExtend (n : ℕ) (π : Equiv.Perm (Fin n)) : Equiv.Perm ℕ :=
   π.extendDomain Fin.equivSubtype
+
 /-- Definitional formula for `finPermExtend`. -/
 theorem finPermExtend_def (n : ℕ) (π : Equiv.Perm (Fin n)) :
     finPermExtend n π = π.extendDomain Fin.equivSubtype := by rfl
+
 @[simp, grind =] theorem finPermExtend_coe (n : ℕ) (π : Equiv.Perm (Fin n)) (i : Fin n) :
     finPermExtend n π (i : ℕ) = (π i : ℕ) := by
   simpa [finPermExtend_def] using π.extendDomain_apply_image Fin.equivSubtype i
+
 /-- `finPermExtend n π` fixes every index `k ≥ n`. -/
 theorem finPermExtend_of_le (n : ℕ) (π : Equiv.Perm (Fin n)) {k : ℕ} (hk : n ≤ k) :
     finPermExtend n π k = k :=
   π.extendDomain_apply_not_subtype Fin.equivSubtype (Nat.not_lt.mpr hk)
+
 private lemma exists_finPerm_agree_on_finset (π : Equiv.Perm ℕ) (s : Finset ℕ) :
     ∃ (M : ℕ) (A : Finset (Fin M)) (π' : Equiv.Perm (Fin M)),
       A.map Fin.valEmbedding = s ∧ ∀ i ∈ A, (π' i : ℕ) = π (i : ℕ) := by
@@ -387,13 +423,16 @@ variable {D : Type u} [CStarAlgebra D]
 under all permutations `π : Equiv.Perm ℕ` of the tensor factors. -/
 def IsSymmetricState (ρ : WeakDual ℂ (MaxTensorInf D)) : Prop :=
   ∀ (π : Equiv.Perm ℕ) (x : MaxTensorInf D), ρ (reindexEquiv π x) = ρ x
+
 /-- Definitional formula for `IsSymmetricState`. -/
 theorem isSymmetricState_def (ρ : WeakDual ℂ (MaxTensorInf D)) :
     IsSymmetricState ρ = ∀ (π : Equiv.Perm ℕ) (x : MaxTensorInf D), ρ (reindexEquiv π x) = ρ x :=
   by rfl
+
 @[simp, grind =] theorem isSymmetricState_iff {ρ : WeakDual ℂ (MaxTensorInf D)} :
     IsSymmetricState ρ ↔ ∀ (π : Equiv.Perm ℕ) (x : MaxTensorInf D), ρ (reindexEquiv π x) = ρ x :=
   Iff.rfl
+
 /-- `includeFinitePow n` intertwines `permAut π` on `MaxTensorPow D n` with
 `reindexEquiv (finPermExtend n π)` on `MaxTensorInf D`. -/
 @[simp] theorem reindexEquiv_finPermExtend_includeFinitePow (n : ℕ) (π : Equiv.Perm (Fin n))
@@ -402,6 +441,7 @@ theorem isSymmetricState_def (ρ : WeakDual ℂ (MaxTensorInf D)) :
   DFunLike.congr_fun (maxTensor_hom_ext (φ := (reindexEquiv (finPermExtend n π)).toStarAlgHom.comp
     (includeFinitePow n)) (ψ := (includeFinitePow n).comp (permAut π).toStarAlgHom)
     fun _ _ ↦ by simp [toStarAlgHom_reindexEquiv, permAut_def]) x
+
 /-- **Finite-permutation characterization of `IsSymmetricState`**: `ρ` on `MaxTensorInf D` is
 invariant under all `π : Equiv.Perm ℕ` iff it is invariant under `permAut π` along every
 `includeFinitePow n`. -/
@@ -441,6 +481,7 @@ theorem isSymmetricState_iff_forall_permAut {ρ : WeakDual ℂ (MaxTensorInf D)}
         rcases Finset.mem_map.mp (hA_map.symm ▸ hk) with ⟨i, hi, rfl⟩
         exact ⟨π' i, ⟨i, hi, rfl⟩, hπ'_agree i hi⟩
     rw [← hperm_u, ← hu]; exact h M π' u
+
 /-- The set of permutation-symmetric functionals on `MaxTensorInf D` is weak-$*$ closed. -/
 theorem isClosed_setOf_isSymmetricState :
     IsClosed {ρ : WeakDual ℂ (MaxTensorInf D) | IsSymmetricState ρ} := by
@@ -449,16 +490,19 @@ theorem isClosed_setOf_isSymmetricState :
     ext; simp [IsSymmetricState]]
   exact isClosed_iInter fun π ↦ isClosed_iInter fun x ↦
     isClosed_eq (eval_continuous (reindexEquiv π x)) (eval_continuous x)
+
 /-- The symmetric state space on `MaxTensorInf D` is weak-$*$ compact. -/
 theorem isCompact_stateSpace_inter_isSymmetricState :
     IsCompact (TauCeti.stateSpace (MaxTensorInf D) ∩ {ρ | IsSymmetricState ρ}) :=
   TauCeti.isCompact_stateSpace.inter_right isClosed_setOf_isSymmetricState
+
 /-- The set of permutation-symmetric functionals on `MaxTensorInf D` is convex over `ℝ`. -/
 theorem convex_setOf_isSymmetricState :
     Convex ℝ {ρ : WeakDual ℂ (MaxTensorInf D) | IsSymmetricState ρ} := by
   intro ρ₁ h₁ ρ₂ h₂ a b _ _ _ π x
   change a • ρ₁ (reindexEquiv π x) + b • ρ₂ (reindexEquiv π x) = a • ρ₁ x + b • ρ₂ x
   rw [h₁ π x, h₂ π x]
+
 /-- The symmetric state space on `MaxTensorInf D` is convex over `ℝ`. -/
 theorem convex_stateSpace_inter_isSymmetricState :
     Convex ℝ (TauCeti.stateSpace (MaxTensorInf D) ∩ {ρ | IsSymmetricState ρ}) :=
@@ -476,11 +520,13 @@ variable {D : Type u} [CStarAlgebra D] [PartialOrder D] [StarOrderedRing D]
 /-- Every infinite symmetric product state `productState ℕ σ hσ` satisfies `IsSymmetricState`. -/
 theorem isSymmetricState_productState (σ : WeakDual ℂ D) (hσ : σ ∈ TauCeti.stateSpace D) :
     IsSymmetricState (productState ℕ σ hσ) := fun π x ↦ productState_reindexEquiv σ hσ π x
+
 /-- Symmetric product states commute with the $*$-involution:
 $\Pi_\sigma^\iota(x^*) = \overline{\Pi_\sigma^\iota(x)}$. -/
 @[simp] theorem productState_star {ι : Type v} (σ : WeakDual ℂ D) (hσ : σ ∈ TauCeti.stateSpace D)
     (x : MaxTensor ι D) : productState ι σ hσ (star x) = star (productState ι σ hσ x) :=
   map_star_of_mem_stateSpace (productState_mem_stateSpace σ hσ) x
+
 /-- **Disjoint-support factorization of `productState`**: for embeddings `e₁ : ι₁ ↪ κ` and
 `e₂ : ι₂ ↪ κ` with disjoint ranges, `productState` factors across products. -/
 theorem productState_reindexHom_mul_of_disjoint {ι₁ ι₂ κ : Type*} (σ : WeakDual ℂ D)
@@ -539,10 +585,13 @@ theorem productState_reindexHom_mul_of_disjoint {ι₁ ι₂ κ : Type*} (σ : W
     (fun s a ↦ (hstep1 s a y).trans (mul_comm _ _)) x).trans (mul_comm _ _)
 
 private def evenNatEmb : ℕ ↪ ℕ := ⟨fun k ↦ 2 * k, fun _ _ h ↦ by dsimp at h; omega⟩
+
 private def oddNatEmb : ℕ ↪ ℕ := ⟨fun k ↦ 2 * k + 1, fun _ _ h ↦ by dsimp at h; omega⟩
+
 private lemma disjoint_range_evenNatEmb_oddNatEmb :
     Disjoint (Set.range evenNatEmb) (Set.range oddNatEmb) := by
   rw [Set.disjoint_left]; rintro _ ⟨i, rfl⟩ ⟨j, hj⟩; change 2 * j + 1 = 2 * i at hj; omega
+
 private def productStateEvalRangeStarSubalgebra : StarSubalgebra ℂ C(TauCeti.stateSpace D, ℂ) where
   carrier := Set.range (productStateEvalContinuousMap (ι := ℕ) (D := D))
   mul_mem' := by
@@ -565,6 +614,7 @@ private def productStateEvalRangeStarSubalgebra : StarSubalgebra ℂ C(TauCeti.s
       mul_one]
   star_mem' := by
     rintro _ ⟨x, rfl⟩; exact ⟨star x, by ext σ; exact productState_star σ.1 σ.2 x⟩
+
 /-- **Stone–Weierstrass density of symmetric product-state evaluations**: as `x` ranges over
 `MaxTensorInf D`, the continuous functions `σ ↦ productState ℕ σ.1 σ.2 x` form a norm-dense
 $*$-subalgebra of `C(TauCeti.stateSpace D, ℂ)`. -/

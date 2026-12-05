@@ -48,16 +48,21 @@ degrees. -/
 @[expose] noncomputable def cochainDegreeHomology
     (K : CochainComplex (ModuleCat.{v} R) ℕ) : ℤ → ModuleCat.{v} R
   | .ofNat n => K.homology n | .negSucc _ => (0 : ModuleCat.{v} R)
+
 /-- Definitional unfolding of `cochainDegreeHomology`. -/
 theorem cochainDegreeHomology_def (K : CochainComplex (ModuleCat.{v} R) ℕ) :
     cochainDegreeHomology K = fun n ↦ match n with
       | .ofNat m => K.homology m | .negSucc _ => (0 : ModuleCat.{v} R) := rfl
+
 @[simp] theorem cochainDegreeHomology_ofNat (K : CochainComplex (ModuleCat.{v} R) ℕ) (n : ℕ) :
     cochainDegreeHomology K (n : ℤ) = K.homology n := rfl
+
 @[simp] theorem cochainDegreeHomology_natCast_add_one (K : CochainComplex (ModuleCat.{v} R) ℕ)
     (n : ℕ) : cochainDegreeHomology K ((n : ℤ) + 1) = K.homology (n + 1) := by norm_cast
+
 @[simp] theorem cochainDegreeHomology_negSucc (K : CochainComplex (ModuleCat.{v} R) ℕ) (n : ℕ) :
     cochainDegreeHomology K (Int.negSucc n) = (0 : ModuleCat.{v} R) := rfl
+
 /-- For any negative integer `n < 0`, `cochainDegreeHomology K n` is a zero object. -/
 theorem isZero_cochainDegreeHomology_of_neg (K : CochainComplex (ModuleCat.{v} R) ℕ)
     {n : ℤ} (hn : n < 0) : IsZero (cochainDegreeHomology K n) := by
@@ -68,20 +73,25 @@ theorem isZero_cochainDegreeHomology_of_neg (K : CochainComplex (ModuleCat.{v} R
     {K L : CochainComplex (ModuleCat.{v} R) ℕ} (f : K ⟶ L) :
     ∀ n : ℤ, cochainDegreeHomology K n ⟶ cochainDegreeHomology L n
   | .ofNat m => HomologicalComplex.homologyMap f m | .negSucc _ => 0
+
 /-- Definitional unfolding of `cochainDegreeHomologyMap`. -/
 theorem cochainDegreeHomologyMap_def {K L : CochainComplex (ModuleCat.{v} R) ℕ} (f : K ⟶ L)
     (n : ℤ) : cochainDegreeHomologyMap f n = match n with
       | .ofNat m => HomologicalComplex.homologyMap f m | .negSucc _ => 0 := rfl
+
 @[simp] theorem cochainDegreeHomologyMap_ofNat {K L : CochainComplex (ModuleCat.{v} R) ℕ}
     (f : K ⟶ L) (n : ℕ) : cochainDegreeHomologyMap f (n : ℤ) =
     HomologicalComplex.homologyMap f n := rfl
+
 @[simp] theorem cochainDegreeHomologyMap_negSucc {K L : CochainComplex (ModuleCat.{v} R) ℕ}
     (f : K ⟶ L) (n : ℕ) : cochainDegreeHomologyMap f (Int.negSucc n) = 0 := rfl
+
 @[simp] theorem cochainDegreeHomologyMap_id (K : CochainComplex (ModuleCat.{v} R) ℕ) (n : ℤ) :
     cochainDegreeHomologyMap (𝟙 K) n = 𝟙 (cochainDegreeHomology K n) := by
   cases n with
   | ofNat _ => simp
   | negSucc _ => exact (isZero_zero _).eq_of_src _ _
+
 @[reassoc, simp] theorem cochainDegreeHomologyMap_comp
     {K L M : CochainComplex (ModuleCat.{v} R) ℕ} (f : K ⟶ L) (g : L ⟶ M) (n : ℤ) :
     cochainDegreeHomologyMap (f ≫ g) n =
@@ -89,6 +99,7 @@ theorem cochainDegreeHomologyMap_def {K L : CochainComplex (ModuleCat.{v} R) ℕ
   cases n with
   | ofNat _ => simp [HomologicalComplex.homologyMap_comp]
   | negSucc _ => exact (isZero_zero _).eq_of_src _ _
+
 @[reassoc] theorem cochainDegreeHomologyMap_eqToHom
     {K L : CochainComplex (ModuleCat.{v} R) ℕ} (f : K ⟶ L) {m n : ℤ} (h : m = n) :
     cochainDegreeHomologyMap f m ≫ eqToHom (congrArg (cochainDegreeHomology L) h) =
@@ -105,26 +116,31 @@ private lemma function_exact_of_isIso_of_isZero {A B C : ModuleCat.{v} R} (f : A
     [IsIso f] (hC : IsZero C) : Function.Exact f.hom g.hom :=
   fun b ↦ ⟨fun _ ↦ ⟨(inv f) b, by rw [← ModuleCat.comp_apply, IsIso.inv_hom_id]; rfl⟩,
     fun _ ↦ by rw [hC.eq_of_tgt g 0, ModuleCat.hom_zero, LinearMap.zero_apply]⟩
+
 private lemma function_exact_of_isZero_left {A B C : ModuleCat.{v} R} (f : A ⟶ B) (g : B ⟶ C)
     (hA : IsZero A) [Mono g] : Function.Exact f.hom g.hom :=
   fun b ↦ ⟨fun hb ↦ ⟨0, by rw [((ModuleCat.mono_iff_injective g).mp inferInstance)
     (by rw [hb, map_zero] : g b = g 0), map_zero]⟩, fun ⟨_, ha⟩ ↦ by
     rw [← ha, hA.eq_of_src f 0, ModuleCat.hom_zero, LinearMap.zero_apply, map_zero]⟩
+
 private lemma function_exact_of_epi_of_zero {A B C : ModuleCat.{v} R} (f : A ⟶ B) (g : B ⟶ C)
     [Epi f] (hg : g = 0) : Function.Exact f.hom g.hom :=
   fun b ↦ ⟨fun _ ↦ ((ModuleCat.epi_iff_surjective f).mp inferInstance) b,
     fun _ ↦ by rw [hg, ModuleCat.hom_zero, LinearMap.zero_apply]⟩
+
 private lemma function_exact_of_isZero_middle {A B C : ModuleCat.{v} R} (f : A ⟶ B) (g : B ⟶ C)
     (hB : IsZero B) : Function.Exact f.hom g.hom :=
   fun b ↦ ⟨fun _ ↦ ⟨0, by rw [map_zero]; simpa using
     (congrArg (fun φ : B ⟶ B ↦ φ b) (hB.eq_of_tgt (𝟙 B) 0)).symm⟩,
     fun _ ↦ by rw [hB.eq_of_src g 0, ModuleCat.hom_zero, LinearMap.zero_apply]⟩
+
 private lemma function_exact_conj {A₀ A B₀ B C₀ C : ModuleCat.{v} R} {eA : A₀ = A} {eB : B₀ = B}
     {eC : C₀ = C} {f₀ : A₀ ⟶ B₀} {g₀ : B₀ ⟶ C₀} {f : A ⟶ B} {g : B ⟶ C}
     (hf : f₀ ≫ eqToHom eB = eqToHom eA ≫ f) (hg : g₀ ≫ eqToHom eC = eqToHom eB ≫ g)
     (h : Function.Exact f.hom g.hom) : Function.Exact f₀.hom g₀.hom := by
   subst eA eB eC; simp only [eqToHom_refl, Category.comp_id, Category.id_comp] at hf hg
   rw [hf, hg]; exact h
+
 private lemma mono_of_conj {A₁ A₂ B₁ B₂ : ModuleCat.{v} R} {e₁ : A₁ = A₂} {e₂ : B₁ = B₂}
     {f : A₁ ⟶ B₁} {g : A₂ ⟶ B₂} (h : f ≫ eqToHom e₂ = eqToHom e₁ ≫ g) [Mono g] : Mono f := by
   subst e₁ e₂; simp only [eqToHom_refl, Category.comp_id, Category.id_comp] at h
@@ -138,34 +154,45 @@ variable (S : ShortComplex (CochainComplex (ModuleCat.{v} R) ℕ))
   | (.ofNat 0, q) => cochainDegreeHomology S.X₂ q
   | (.ofNat 1, q) => cochainDegreeHomology S.X₁ (q + 1)
   | (.ofNat (_ + 2), _) => (0 : ModuleCat.{v} R)
+
 /-- Page graded object `E(p, q)` of the two-step exact couple of `S`. -/
 @[expose] noncomputable def shortExactCoupleE : ℤ × ℤ → ModuleCat.{v} R
   | (.ofNat 0, q) => cochainDegreeHomology S.X₃ q
   | (.ofNat 1, q) => cochainDegreeHomology S.X₁ (q + 1)
   | (_, _) => (0 : ModuleCat.{v} R)
+
 theorem shortExactCoupleA_def : shortExactCoupleA S = fun pq ↦ match pq with
     | (.negSucc m, q) => cochainDegreeHomology S.X₂ (.negSucc m + q)
     | (.ofNat 0, q) => cochainDegreeHomology S.X₂ q
     | (.ofNat 1, q) => cochainDegreeHomology S.X₁ (q + 1)
     | (.ofNat (_ + 2), _) => (0 : ModuleCat.{v} R) := rfl
+
 theorem shortExactCoupleE_def : shortExactCoupleE S = fun pq ↦ match pq with
     | (.ofNat 0, q) => cochainDegreeHomology S.X₃ q
     | (.ofNat 1, q) => cochainDegreeHomology S.X₁ (q + 1)
     | (_, _) => (0 : ModuleCat.{v} R) := rfl
+
 @[simp] theorem shortExactCoupleA_zero (q : ℤ) :
     shortExactCoupleA S (0, q) = cochainDegreeHomology S.X₂ q := rfl
+
 @[simp] theorem shortExactCoupleA_one (q : ℤ) :
     shortExactCoupleA S (1, q) = cochainDegreeHomology S.X₁ (q + 1) := rfl
+
 @[simp] theorem shortExactCoupleA_negSucc (m : ℕ) (q : ℤ) :
     shortExactCoupleA S (Int.negSucc m, q) = cochainDegreeHomology S.X₂ (Int.negSucc m + q) := rfl
+
 @[simp] theorem shortExactCoupleA_add_two (m : ℕ) (q : ℤ) :
     shortExactCoupleA S ((m : ℤ) + 2, q) = (0 : ModuleCat.{v} R) := rfl
+
 @[simp] theorem shortExactCoupleE_zero (q : ℤ) :
     shortExactCoupleE S (0, q) = cochainDegreeHomology S.X₃ q := rfl
+
 @[simp] theorem shortExactCoupleE_one (q : ℤ) :
     shortExactCoupleE S (1, q) = cochainDegreeHomology S.X₁ (q + 1) := rfl
+
 @[simp] theorem shortExactCoupleE_negSucc (m : ℕ) (q : ℤ) :
     shortExactCoupleE S (Int.negSucc m, q) = (0 : ModuleCat.{v} R) := rfl
+
 @[simp] theorem shortExactCoupleE_add_two (m : ℕ) (q : ℤ) :
     shortExactCoupleE S ((m : ℤ) + 2, q) = (0 : ModuleCat.{v} R) := rfl
 
@@ -176,6 +203,7 @@ theorem isZero_shortExactCoupleA_of_two_le {p q : ℤ} (hp : 2 ≤ p) :
   · change (1 : ℤ) ≥ 2 at hp; omega
   · exact isZero_zero _
   · omega
+
 theorem isZero_shortExactCoupleE_of_ne {p q : ℤ} (hp0 : p ≠ 0) (hp1 : p ≠ 1) :
     IsZero (shortExactCoupleE S (p, q)) := by
   rcases p with (_ | _ | _) | _
@@ -193,6 +221,7 @@ theorem isZero_shortExactCoupleE_of_ne {p q : ℤ} (hp0 : p ≠ 0) (hp1 : p ≠ 
       change q = (-1 : ℤ) + (q + 1); lia))
   | (.ofNat 1, q) => cochainDegreeHomologyMap S.f (q + 1)
   | (.ofNat (_ + 2), _) => 0
+
 theorem shortExactCoupleI_def (pq : ℤ × ℤ) : shortExactCoupleI S pq = match pq with
     | (.negSucc m, q) => eqToHom (congrArg (cochainDegreeHomology S.X₂) (by
         change Int.negSucc m + q = (Int.negSucc m + (-1 : ℤ)) + (q + 1); lia))
@@ -200,8 +229,10 @@ theorem shortExactCoupleI_def (pq : ℤ × ℤ) : shortExactCoupleI S pq = match
         change q = (-1 : ℤ) + (q + 1); lia))
     | (.ofNat 1, q) => cochainDegreeHomologyMap S.f (q + 1)
     | (.ofNat (_ + 2), _) => 0 := rfl
+
 @[simp] theorem shortExactCoupleI_one (q : ℤ) :
     shortExactCoupleI S (1, q) = cochainDegreeHomologyMap S.f (q + 1) := rfl
+
 @[simp] theorem shortExactCoupleI_add_two (m : ℕ) (q : ℤ) :
     shortExactCoupleI S ((m : ℤ) + 2, q) = 0 := rfl
 
@@ -212,11 +243,13 @@ theorem shortExactCoupleI_def (pq : ℤ × ℤ) : shortExactCoupleI S pq = match
       eqToHom (congrArg (cochainDegreeHomology S.X₃) (add_zero q).symm)
   | (.ofNat 1, q) => eqToHom (congrArg (cochainDegreeHomology S.X₁) (by simp only [add_zero]))
   | (.negSucc _, _) | (.ofNat (_ + 2), _) => 0
+
 theorem shortExactCoupleJ_def (pq : ℤ × ℤ) : shortExactCoupleJ S pq = match pq with
     | (.ofNat 0, q) => cochainDegreeHomologyMap S.g q ≫
         eqToHom (congrArg (cochainDegreeHomology S.X₃) (add_zero q).symm)
     | (.ofNat 1, q) => eqToHom (congrArg (cochainDegreeHomology S.X₁) (by simp only [add_zero]))
     | (.negSucc _, _) | (.ofNat (_ + 2), _) => 0 := rfl
+
 theorem shortExactCoupleJ_zero_nat_eq (n : ℕ) :
     shortExactCoupleJ S (0, (n : ℤ)) ≫ eqToHom (show shortExactCoupleE S
         ((0, (n : ℤ)) + (0, 0)) = S.X₃.homology n by simp) =
@@ -225,6 +258,7 @@ theorem shortExactCoupleJ_zero_nat_eq (n : ℕ) :
     (add_zero (n : ℤ)).symm)) ≫ eqToHom (show cochainDegreeHomology S.X₃ ((n : ℤ) + 0) =
       S.X₃.homology n by simp) = _
   rw [Category.assoc, eqToHom_trans, cochainDegreeHomologyMap_ofNat]; exact Category.comp_id _
+
 @[simp] theorem shortExactCoupleJ_one (q : ℤ) : shortExactCoupleJ S (1, q) =
     eqToHom (congrArg (cochainDegreeHomology S.X₁) (by simp only [add_zero])) := rfl
 
@@ -234,16 +268,21 @@ couple. -/
     ∀ pq : ℤ × ℤ, shortExactCoupleE S pq ⟶ shortExactCoupleA S (pq + (1, 0))
   | (.ofNat 0, .ofNat n) => hS.δ n (n + 1) rfl
   | (.ofNat 0, .negSucc _) | (.ofNat 1, _) | (.negSucc _, _) | (.ofNat (_ + 2), _) => 0
+
 theorem shortExactCoupleK_def (hS : S.ShortExact) (pq : ℤ × ℤ) :
     shortExactCoupleK S hS pq = match pq with
       | (.ofNat 0, .ofNat n) => hS.δ n (n + 1) rfl
       | (.ofNat 0, .negSucc _) | (.ofNat 1, _) | (.negSucc _, _) | (.ofNat (_ + 2), _) => 0 := rfl
+
 @[simp] theorem shortExactCoupleK_zero_ofNat (hS : S.ShortExact) (n : ℕ) :
     shortExactCoupleK S hS (0, (n : ℤ)) = hS.δ n (n + 1) rfl := rfl
+
 @[simp] theorem shortExactCoupleK_zero_negSucc (hS : S.ShortExact) (m : ℕ) :
     shortExactCoupleK S hS (0, Int.negSucc m) = 0 := rfl
+
 @[simp] theorem shortExactCoupleK_one (hS : S.ShortExact) (q : ℤ) :
     shortExactCoupleK S hS (1, q) = 0 := rfl
+
 private lemma shortExactCoupleK_eq_zero (hS : S.ShortExact) {p q : ℤ} (h : p ≠ 0 ∨ q < 0) :
     shortExactCoupleK S hS (p, q) = 0 := by
   rcases p with (_ | _ | _) | _
@@ -255,6 +294,7 @@ private lemma shortExactCoupleK_eq_zero (hS : S.ShortExact) {p q : ℤ} (h : p �
   · rfl
   · rfl
   · rfl
+
 theorem shortExactCoupleK_zero_nat_eq (hS : S.ShortExact) (n : ℕ) :
     shortExactCoupleK S hS (0, (n : ℤ)) ≫ eqToHom (show shortExactCoupleA S
         ((0, (n : ℤ)) + (1, 0)) = S.X₁.homology (n + 1) by simp) = hS.δ n (n + 1) rfl :=
@@ -263,31 +303,37 @@ theorem shortExactCoupleK_zero_nat_eq (hS : S.ShortExact) (n : ℕ) :
 private lemma shortExactCoupleI_congr {p q : ℤ × ℤ} (h : p = q) :
     shortExactCoupleI S p ≫ eqToHom (congrArg (shortExactCoupleA S) (congrArg (· + (-1, 1)) h)) =
       eqToHom (congrArg (shortExactCoupleA S) h) ≫ shortExactCoupleI S q := by subst h; simp
+
 private lemma shortExactCoupleJ_congr {p q : ℤ × ℤ} (h : p = q) :
     shortExactCoupleJ S p ≫ eqToHom (congrArg (shortExactCoupleE S) (congrArg (· + (0, 0)) h)) =
       eqToHom (congrArg (shortExactCoupleA S) h) ≫ shortExactCoupleJ S q := by subst h; simp
+
 private lemma cochainDegreeHomologyMap_congr
     {K L : CochainComplex (ModuleCat.{v} R) ℕ} (f : K ⟶ L) {m : ℤ} {n : ℕ} (h : m = (n : ℤ)) :
     cochainDegreeHomologyMap f m ≫ eqToHom (by rw [h]; rfl) =
       eqToHom (by rw [h]; rfl) ≫ HomologicalComplex.homologyMap f n := by
   subst h; change HomologicalComplex.homologyMap f n ≫ eqToHom rfl = eqToHom rfl ≫ _; simp
+
 private lemma shortExactCoupleI_of_eq {pq : ℤ × ℤ} {n : ℕ} (hpq : pq = (1, (n : ℤ))) :
     shortExactCoupleI S pq ≫ eqToHom (show shortExactCoupleA S (pq + (-1, 1)) =
         S.X₂.homology (n + 1) by rw [hpq]; simp) = eqToHom (show shortExactCoupleA S pq =
         S.X₁.homology (n + 1) by rw [hpq]; simp) ≫ HomologicalComplex.homologyMap S.f (n + 1) := by
   subst hpq; rw [shortExactCoupleI_one]; exact cochainDegreeHomologyMap_congr S.f (by norm_cast)
+
 private lemma shortExactCoupleJ_of_eq {pq : ℤ × ℤ} {n : ℕ} (hpq : pq = (0, (n : ℤ))) :
     shortExactCoupleJ S pq ≫ eqToHom (show shortExactCoupleE S (pq + (0, 0)) = S.X₃.homology n by
         rw [hpq]; simp) = eqToHom (show shortExactCoupleA S pq = S.X₂.homology n by
         rw [hpq]; simp) ≫ HomologicalComplex.homologyMap S.g n := by
   subst hpq; exact (shortExactCoupleJ_zero_nat_eq S n).trans ((Category.id_comp _).symm.trans
     (congrArg (· ≫ HomologicalComplex.homologyMap S.g n) (eqToHom_refl _ _).symm))
+
 private lemma shortExactCoupleK_of_eq (hS : S.ShortExact) {pq : ℤ × ℤ} {n : ℕ}
     (hpq : pq = (0, (n : ℤ))) : shortExactCoupleK S hS pq ≫ eqToHom (show shortExactCoupleA S
         (pq + (1, 0)) = S.X₁.homology (n + 1) by rw [hpq]; simp) = eqToHom (show
         shortExactCoupleE S pq = S.X₃.homology n by rw [hpq]; simp) ≫ hS.δ n (n + 1) rfl := by
   subst hpq; exact (shortExactCoupleK_zero_nat_eq S hS n).trans ((Category.id_comp _).symm.trans
     (congrArg (· ≫ hS.δ n (n + 1) rfl) (eqToHom_refl _ _).symm))
+
 private lemma isIso_shortExactCoupleI_of_le_zero {p : ℤ} (hp : p ≤ 0) (q : ℤ) :
     IsIso (shortExactCoupleI S (p, q)) := by
   rcases p with (_ | n) | m
@@ -296,6 +342,7 @@ private lemma isIso_shortExactCoupleI_of_le_zero {p : ℤ} (hp : p ≤ 0) (q : �
   · change ((n + 1 : ℕ) : ℤ) ≤ 0 at hp; omega
   · change IsIso (eqToHom (congrArg (cochainDegreeHomology S.X₂) (by
       change Int.negSucc m + q = (Int.negSucc m + (-1 : ℤ)) + (q + 1); lia))); infer_instance
+
 private lemma isIso_shortExactCoupleJ_one (q : ℤ) : IsIso (shortExactCoupleJ S (1, q)) := by
   change IsIso (eqToHom (congrArg (cochainDegreeHomology S.X₁) (by simp only [add_zero])))
   infer_instance
@@ -387,34 +434,44 @@ cochain complexes of `R`-modules. -/
   j := shortExactCoupleJ S; k := shortExactCoupleK S hS
   exact_ij := shortExactCouple_exact_ij S hS; exact_jk := shortExactCouple_exact_jk S hS
   exact_ki := shortExactCouple_exact_ki S hS
+
 theorem shortExactCohomologicalExactCouple_def (hS : S.ShortExact) :
     shortExactCohomologicalExactCouple S hS =
       { A := shortExactCoupleA S, E := shortExactCoupleE S, i := shortExactCoupleI S,
         j := shortExactCoupleJ S, k := shortExactCoupleK S hS,
         exact_ij := shortExactCouple_exact_ij S hS, exact_jk := shortExactCouple_exact_jk S hS,
         exact_ki := shortExactCouple_exact_ki S hS } := rfl
+
 @[simp] theorem shortExactCohomologicalExactCouple_A (hS : S.ShortExact) (pq : ℤ × ℤ) :
     (shortExactCohomologicalExactCouple S hS).A pq = shortExactCoupleA S pq := rfl
+
 @[simp] theorem shortExactCohomologicalExactCouple_E (hS : S.ShortExact) (pq : ℤ × ℤ) :
     (shortExactCohomologicalExactCouple S hS).E pq = shortExactCoupleE S pq := rfl
+
 @[simp] theorem shortExactCohomologicalExactCouple_i (hS : S.ShortExact) (pq : ℤ × ℤ) :
     (shortExactCohomologicalExactCouple S hS).i pq = shortExactCoupleI S pq := rfl
+
 @[simp] theorem shortExactCohomologicalExactCouple_j (hS : S.ShortExact) (pq : ℤ × ℤ) :
     (shortExactCohomologicalExactCouple S hS).j pq = shortExactCoupleJ S pq := rfl
+
 @[simp] theorem shortExactCohomologicalExactCouple_k (hS : S.ShortExact) (pq : ℤ × ℤ) :
     (shortExactCohomologicalExactCouple S hS).k pq = shortExactCoupleK S hS pq := rfl
+
 /-- Canonical isomorphism `E(0, n) ≅ Hⁿ(S.X₃)` for `n : ℕ`. -/
 noncomputable def shortExactCoupleEZeroNatIso (hS : S.ShortExact) (n : ℕ) :
     (shortExactCohomologicalExactCouple S hS).E (0, (n : ℤ)) ≅ S.X₃.homology n := Iso.refl _
+
 /-- Canonical isomorphism `E(1, n) ≅ Hⁿ⁺¹(S.X₁)` for `n : ℕ`. -/
 noncomputable def shortExactCoupleEOneNatIso (hS : S.ShortExact) (n : ℕ) :
     (shortExactCohomologicalExactCouple S hS).E (1, (n : ℤ)) ≅ S.X₁.homology (n + 1) :=
   eqToIso (by simp)
+
 private lemma shortExactCoupleJ_one_nat_eq {pq : ℤ × ℤ} {n : ℕ} (hpq : pq = (1, (n : ℤ))) :
     shortExactCoupleJ S pq ≫ eqToHom (show shortExactCoupleE S (pq + (0, 0)) =
         S.X₁.homology (n + 1) by rw [hpq]; simp) =
       eqToHom (show shortExactCoupleA S pq = S.X₁.homology (n + 1) by rw [hpq]; simp) := by
   subst hpq; rw [shortExactCoupleJ_one]; exact eqToHom_trans _ _
+
 /-- On `(0, n)` for `n : ℕ`, the couple differential `d` agrees with `hS.δ n (n + 1) rfl`. -/
 theorem shortExactCohomologicalExactCouple_d_zero_nat (hS : S.ShortExact) (n : ℕ) :
     (shortExactCohomologicalExactCouple S hS).d (0, (n : ℤ)) ≫ eqToHom (show
@@ -431,10 +488,12 @@ theorem shortExactCohomologicalExactCouple_d_zero_nat (hS : S.ShortExact) (n : �
     eqToHom (show shortExactCoupleA S (((0 : ℤ), (n : ℤ)) + (1, 0)) = S.X₁.homology (n + 1) by
       rw [h01]; simp) at hJ
   rw [hJ, shortExactCoupleK_zero_nat_eq S hS n]
+
 @[simp] theorem shortExactCohomologicalExactCouple_d_eq_zero_of_ne (hS : S.ShortExact)
     {p q : ℤ} (hp : p ≠ 0) : (shortExactCohomologicalExactCouple S hS).d (p, q) = 0 := by
   rw [ExactCouple.d_def]; dsimp only [shortExactCohomologicalExactCouple]
   rw [shortExactCoupleK_eq_zero S hS (Or.inl hp), zero_comp]; rfl
+
 @[simp] theorem shortExactCohomologicalExactCouple_d_eq_zero_of_neg (hS : S.ShortExact)
     {p q : ℤ} (hq : q < 0) : (shortExactCohomologicalExactCouple S hS).d (p, q) = 0 := by
   rw [ExactCouple.d_def]; dsimp only [shortExactCohomologicalExactCouple]
@@ -453,29 +512,36 @@ variable {R : Type u} [Ring R] {S₁ S₂ : ShortComplex (CochainComplex (Module
   | (Int.ofNat 0, q) => cochainDegreeHomologyMap φ.τ₂ q
   | (Int.ofNat 1, q) => cochainDegreeHomologyMap φ.τ₁ (q + 1)
   | (Int.ofNat (_ + 2), _) => 0
+
 /-- Component `fE` of the morphism of two-step exact couples induced by `φ : S₁ ⟶ S₂`. -/
 @[expose] noncomputable def shortExactCoupleMapE (φ : S₁ ⟶ S₂) :
     ∀ pq : ℤ × ℤ, shortExactCoupleE S₁ pq ⟶ shortExactCoupleE S₂ pq
   | (Int.ofNat 0, q) => cochainDegreeHomologyMap φ.τ₃ q
   | (Int.ofNat 1, q) => cochainDegreeHomologyMap φ.τ₁ (q + 1)
   | (_, _) => 0
+
 theorem shortExactCoupleMapA_def (φ : S₁ ⟶ S₂) (pq : ℤ × ℤ) :
     shortExactCoupleMapA φ pq = match pq with
       | (Int.negSucc m, q) => cochainDegreeHomologyMap φ.τ₂ (Int.negSucc m + q)
       | (Int.ofNat 0, q) => cochainDegreeHomologyMap φ.τ₂ q
       | (Int.ofNat 1, q) => cochainDegreeHomologyMap φ.τ₁ (q + 1)
       | (Int.ofNat (_ + 2), _) => 0 := rfl
+
 theorem shortExactCoupleMapE_def (φ : S₁ ⟶ S₂) (pq : ℤ × ℤ) :
     shortExactCoupleMapE φ pq = match pq with
       | (Int.ofNat 0, q) => cochainDegreeHomologyMap φ.τ₃ q
       | (Int.ofNat 1, q) => cochainDegreeHomologyMap φ.τ₁ (q + 1)
       | (_, _) => 0 := rfl
+
 @[simp] theorem shortExactCoupleMapA_zero (φ : S₁ ⟶ S₂) (q : ℤ) :
     shortExactCoupleMapA φ (0, q) = cochainDegreeHomologyMap φ.τ₂ q := rfl
+
 @[simp] theorem shortExactCoupleMapA_one (φ : S₁ ⟶ S₂) (q : ℤ) :
     shortExactCoupleMapA φ (1, q) = cochainDegreeHomologyMap φ.τ₁ (q + 1) := rfl
+
 @[simp] theorem shortExactCoupleMapE_zero (φ : S₁ ⟶ S₂) (q : ℤ) :
     shortExactCoupleMapE φ (0, q) = cochainDegreeHomologyMap φ.τ₃ q := rfl
+
 @[simp] theorem shortExactCoupleMapE_one (φ : S₁ ⟶ S₂) (q : ℤ) :
     shortExactCoupleMapE φ (1, q) = cochainDegreeHomologyMap φ.τ₁ (q + 1) := rfl
 
@@ -490,6 +556,7 @@ theorem shortExactCoupleMapA_comm_i (φ : S₁ ⟶ S₂) (pq : ℤ × ℤ) :
   · exact (isZero_zero _).eq_of_src _ _
   · exact (cochainDegreeHomologyMap_eqToHom φ.τ₂ (by
       change Int.negSucc m + q = (Int.negSucc m + (-1 : ℤ)) + (q + 1); lia)).symm
+
 theorem shortExactCoupleMap_comm_j (φ : S₁ ⟶ S₂) (pq : ℤ × ℤ) :
     shortExactCoupleJ S₁ pq ≫ shortExactCoupleMapE φ (pq + (0, 0)) =
       shortExactCoupleMapA φ pq ≫ shortExactCoupleJ S₂ pq := by
@@ -504,6 +571,7 @@ theorem shortExactCoupleMap_comm_j (φ : S₁ ⟶ S₂) (pq : ℤ × ℤ) :
     exact (cochainDegreeHomologyMap_eqToHom φ.τ₁ (by simp only [add_zero])).symm
   · exact (isZero_zero _).eq_of_tgt _ _
   · exact (isZero_zero _).eq_of_tgt _ _
+
 theorem shortExactCoupleMap_comm_k (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact) (φ : S₁ ⟶ S₂)
     (pq : ℤ × ℤ) : shortExactCoupleK S₁ hS₁ pq ≫ shortExactCoupleMapA φ (pq + (1, 0)) =
       shortExactCoupleMapE φ pq ≫ shortExactCoupleK S₂ hS₂ pq := by
@@ -522,18 +590,22 @@ theorem shortExactCoupleMap_comm_k (hS₁ : S₁.ShortExact) (hS₂ : S₂.Short
   fA := shortExactCoupleMapA φ; fE := shortExactCoupleMapE φ
   comm_i := shortExactCoupleMapA_comm_i φ; comm_j := shortExactCoupleMap_comm_j φ
   comm_k := shortExactCoupleMap_comm_k hS₁ hS₂ φ
+
 theorem shortExactCohomologicalExactCoupleHom_def
     (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact) (φ : S₁ ⟶ S₂) :
     shortExactCohomologicalExactCoupleHom hS₁ hS₂ φ =
       { fA := shortExactCoupleMapA φ, fE := shortExactCoupleMapE φ,
         comm_i := shortExactCoupleMapA_comm_i φ, comm_j := shortExactCoupleMap_comm_j φ,
         comm_k := shortExactCoupleMap_comm_k hS₁ hS₂ φ } := rfl
+
 @[simp] theorem shortExactCohomologicalExactCoupleHom_fA
     (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact) (φ : S₁ ⟶ S₂) (pq : ℤ × ℤ) :
     (shortExactCohomologicalExactCoupleHom hS₁ hS₂ φ).fA pq = shortExactCoupleMapA φ pq := rfl
+
 @[simp] theorem shortExactCohomologicalExactCoupleHom_fE
     (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact) (φ : S₁ ⟶ S₂) (pq : ℤ × ℤ) :
     (shortExactCohomologicalExactCoupleHom hS₁ hS₂ φ).fE pq = shortExactCoupleMapE φ pq := rfl
+
 @[simp] theorem shortExactCohomologicalExactCoupleHom_id
     (S : ShortComplex (CochainComplex (ModuleCat.{v} R) ℕ)) (hS : S.ShortExact) :
     shortExactCohomologicalExactCoupleHom hS hS (𝟙 S) =
@@ -541,6 +613,7 @@ theorem shortExactCohomologicalExactCoupleHom_def
   refine ExactCouple.hom_ext (fun ⟨p, q⟩ ↦ ?_) (fun ⟨p, q⟩ ↦ ?_) <;>
     rcases p with (_ | _ | _) | m <;>
     first | exact cochainDegreeHomologyMap_id _ _ | exact (isZero_zero _).eq_of_src _ _
+
 @[reassoc, simp] theorem shortExactCohomologicalExactCoupleHom_comp
     {S₃ : ShortComplex (CochainComplex (ModuleCat.{v} R) ℕ)}
     (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact) (hS₃ : S₃.ShortExact)
@@ -551,6 +624,7 @@ theorem shortExactCohomologicalExactCoupleHom_def
   refine ExactCouple.hom_ext (fun ⟨p, q⟩ ↦ ?_) (fun ⟨p, q⟩ ↦ ?_) <;>
     rcases p with (_ | _ | _) | m <;>
     first | exact cochainDegreeHomologyMap_comp _ _ _ | exact (isZero_zero _).eq_of_src _ _
+
 /-- Compatibility of `shortExactCohomologicalExactCoupleHom.fE_comp_d` at `(0, n)`. -/
 theorem shortExactCohomologicalExactCoupleHom_fE_comp_d_zero_nat
     (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact) (φ : S₁ ⟶ S₂) (n : ℕ) :
@@ -575,6 +649,7 @@ theorem shortExactCohomologicalExactCouple_isZero_page_X (hS : S.ShortExact)
   SpectralSequence.isZero_page_X_of_le
     (E := (shortExactCohomologicalExactCouple S hS).toCohomologicalSpectralSequence)
     (r := 1) le_rfl (isZero_shortExactCoupleE_of_ne S hp0 hp1) r hr
+
 private lemma derived_k_eq_zero_of_step {C : ExactCouple.CohomologicalExactCouple.{v} R}
     (hk : ∀ p q, p ≠ 0 → C.k (p, q) = 0) (hi : ∀ pq : ℤ × ℤ, 2 ≤ pq.1 → C.i pq = 0)
     (pq : ℤ × ℤ) : C.derived.k pq = 0 := by
@@ -588,11 +663,13 @@ private lemma derived_k_eq_zero_of_step {C : ExactCouple.CohomologicalExactCoupl
   · rw [ExactCouple.derived_k, ← cancel_epi (C.page.homologyπ pq), ← cancel_mono (C.rangeIncl _),
       Category.assoc, ExactCouple.homologyπ_comp_derivedK_assoc,
       ExactCouple.cyclesToDerivedA_comp_rangeIncl, hk pq.1 pq.2 hp0]; simp
+
 /-- The connecting map `C.derived.k` of the first derived couple vanishes everywhere. -/
 theorem shortExactCohomologicalExactCouple_derived_k_eq_zero (hS : S.ShortExact) (pq : ℤ × ℤ) :
     (shortExactCohomologicalExactCouple S hS).derived.k pq = 0 :=
   derived_k_eq_zero_of_step (fun _ _ hp ↦ shortExactCoupleK_eq_zero S hS (Or.inl hp))
     (fun _ hpq ↦ (isZero_shortExactCoupleA_of_two_le S hpq).eq_of_src _ 0) pq
+
 /-- The connecting map `(C.iteratedDerived 1).k` vanishes everywhere. -/
 theorem shortExactCohomologicalExactCouple_iteratedDerived_one_k_eq_zero
     (hS : S.ShortExact) (pq : ℤ × ℤ) :
@@ -603,6 +680,7 @@ theorem shortExactCohomologicalExactCouple_iteratedDerived_one_k_eq_zero
       change shortExactCoupleK S hS (p, q) ≫ eqToHom _ = 0
       rw [shortExactCoupleK_eq_zero S hS (Or.inl hp), zero_comp])
     (fun ⟨p, q⟩ hpq ↦ (isZero_shortExactCoupleA_of_two_le S hpq).eq_of_src _ 0) pq, zero_comp]
+
 /-- **Collapse from `E₂`** for the cohomological spectral sequence of `S`. -/
 theorem shortExactCohomologicalExactCouple_isCollapsedFrom_two (hS : S.ShortExact) :
     (shortExactCohomologicalExactCouple S hS).toCohomologicalSpectralSequence.IsCollapsedFrom 2
@@ -621,10 +699,12 @@ theorem shortExactCohomologicalExactCouple_isCollapsedFrom_two (hS : S.ShortExac
 private lemma eq_zero_of_comp_eqToHom_eq_zero {C : Type*} [Category C] [HasZeroMorphisms C]
     {X Y Z : C} {f : X ⟶ Y} {h : Y = Z} (hf : f ≫ eqToHom h = 0) : f = 0 := by
   subst h; simpa using hf
+
 private lemma castDegK_d {κ : Type*} [AddCommGroup κ] {degI degJ degK degK' : κ}
     (C : ExactCouple.{v} R κ degI degJ degK) (h : degK = degK') (p : κ) :
     (C.castDegK h).d p = C.d p ≫ eqToHom (congrArg (fun t ↦ C.E (p + (t + degJ))) h) := by
   subst h; rw [eqToHom_refl, Category.comp_id]; rfl
+
 /-- If `hS.δ n (n + 1) rfl ≠ 0`, then the spectral sequence does not collapse from `E₁`. -/
 theorem shortExactCohomologicalExactCouple_not_isCollapsedFrom_one_of_δ_ne_zero
     (hS : S.ShortExact) {n : ℕ} (hδ : hS.δ n (n + 1) rfl ≠ 0) :
@@ -640,6 +720,7 @@ theorem shortExactCohomologicalExactCouple_not_isCollapsedFrom_one_of_δ_ne_zero
   change (C.castDegK _).d (0, (n : ℤ)) = 0 at hd0; rw [castDegK_d] at hd0
   exact hδ ((shortExactCohomologicalExactCouple_d_zero_nat S hS n).symm.trans
     (by rw [eq_zero_of_comp_eqToHom_eq_zero hd0, zero_comp]; rfl))
+
 /-- **Page stabilization**: `E_r^{p, q} ≅ E_2^{p, q}` for all `r ≥ 2`. -/
 noncomputable def shortExactCohomologicalExactCouplePageStabilizeIso (hS : S.ShortExact)
     (pq : ℤ × ℤ) (r : ℤ) (hr : 2 ≤ r) :
@@ -660,6 +741,7 @@ private noncomputable def kernelIsoOfCompIso {C : Type*} [Category C] [HasZeroMo
       (by rw [Category.assoc, hfac, Limits.kernel.lift_ι, Category.id_comp])
     inv_hom_id := by rw [← cancel_mono (Limits.kernel.ι f'), Category.assoc, Limits.kernel.lift_ι,
       hfac, Category.id_comp] }
+
 private noncomputable def cokernelIsoOfCongr {C : Type*} [Category C] [HasZeroMorphisms C]
     {A A' B B' : C} {f : A ⟶ B} {f' : A' ⟶ B'} [HasCokernel f'] (eA : A ≅ A') (eB : B ≅ B')
     (h : f ≫ eB.hom = eA.hom ≫ f') (c : CokernelCofork f) (hc : IsColimit c) :
@@ -677,6 +759,7 @@ private noncomputable def cokernelIsoOfCongr {C : Type*} [Category C] [HasZeroMo
         Category.comp_id])
     inv_hom_id := by rw [← cancel_epi (Limits.cokernel.π f'), Limits.cokernel.π_desc_assoc,
       Category.assoc, hfac, Iso.inv_hom_id_assoc, Category.comp_id] }
+
 private lemma page_d_zero_nat_eq (hS : S.ShortExact) {p₁ p₂ : ℤ × ℤ} {n : ℕ}
     (hp₁ : p₁ = (0, (n : ℤ))) (hp₂ : p₂ = (1, (n : ℤ))) :
     (shortExactCohomologicalExactCouple S hS).page.d p₁ p₂ ≫ eqToHom (show
@@ -707,6 +790,7 @@ noncomputable def shortExactCohomologicalExactCouplePageTwoZeroNatIso (hS : S.Sh
       S.X₁.homology (n + 1) by simp [C, next₀])) hd (KernelFork.ofι (C.page.iCycles (0, (n : ℤ)))
       (C.page.iCycles_d _ _)) (C.page.cyclesIsKernel (0, (n : ℤ)) next₀
       ((ComplexShape.up' ((1, 0) + (0, 0) : ℤ × ℤ)).next_eq' rfl))
+
 /-- Identification of `E₂^{1, n}` as the cokernel of `hS.δ n (n + 1) rfl`. -/
 noncomputable def shortExactCohomologicalExactCouplePageTwoOneNatIso (hS : S.ShortExact)
     (n : ℕ) : (((shortExactCohomologicalExactCouple S hS).toCohomologicalSpectralSequence).page 2
@@ -725,6 +809,7 @@ noncomputable def shortExactCohomologicalExactCouplePageTwoOneNatIso (hS : S.Sho
       (page_d_zero_nat_eq S hS hprev rfl) (CokernelCofork.ofπ (C.page.pOpcycles (1, (n : ℤ)))
       (C.page.d_pOpcycles _ _)) (C.page.opcyclesIsCokernel prev₁ (1, (n : ℤ))
         ((ComplexShape.up' ((1, 0) + (0, 0) : ℤ × ℤ)).prev_eq' (sub_add_cancel _ _)))
+
 /-- Identification of `E₂^{1, -1}` as `H⁰(S.X₁)`. -/
 noncomputable def shortExactCohomologicalExactCouplePageTwoOneNegOneIso (hS : S.ShortExact) :
     (((shortExactCohomologicalExactCouple S hS).toCohomologicalSpectralSequence).page 2
@@ -759,16 +844,20 @@ variable {C : Type u} [Category.{v, u} C] [HasCoproducts C] [Abelian C]
     CategoryTheory.ExactCouple.CohomologicalExactCouple.{v} k :=
   shortExactCohomologicalExactCouple (SSet.mayerVietorisCochainShortComplex R k M sq.toCommSq)
     (SSet.shortExact_mayerVietorisCochainShortComplex R k M sq)
+
 theorem mayerVietorisExactCouple_def (sq : IsPushout t l r b) [Mono t] :
     mayerVietorisExactCouple R k M sq =
       shortExactCohomologicalExactCouple (SSet.mayerVietorisCochainShortComplex R k M sq.toCommSq)
         (SSet.shortExact_mayerVietorisCochainShortComplex R k M sq) := rfl
+
 @[simp] theorem mayerVietorisExactCouple_A (sq : IsPushout t l r b) [Mono t] (pq : ℤ × ℤ) :
     (mayerVietorisExactCouple R k M sq).A pq =
       shortExactCoupleA (SSet.mayerVietorisCochainShortComplex R k M sq.toCommSq) pq := rfl
+
 @[simp] theorem mayerVietorisExactCouple_E (sq : IsPushout t l r b) [Mono t] (pq : ℤ × ℤ) :
     (mayerVietorisExactCouple R k M sq).E pq =
       shortExactCoupleE (SSet.mayerVietorisCochainShortComplex R k M sq.toCommSq) pq := rfl
+
 /-- Identification of `A(0, n)` with `Hⁿ(X₂) ⊞ Hⁿ(X₃)` via `homologyBiprodIso`. -/
 noncomputable def mayerVietorisExactCoupleAZeroNatIso (sq : IsPushout t l r b) [Mono t] (n : ℕ) :
     (mayerVietorisExactCouple R k M sq).A (0, (n : ℤ)) ≅
@@ -776,10 +865,12 @@ noncomputable def mayerVietorisExactCoupleAZeroNatIso (sq : IsPushout t l r b) [
         ((X₃.chainComplex R).linearYonedaObj k M).homology n :=
   HomologicalComplex.homologyBiprodIso
     ((X₂.chainComplex R).linearYonedaObj k M) ((X₃.chainComplex R).linearYonedaObj k M) n
+
 /-- Identification of `E(0, n)` with `Hⁿ(X₁)`. -/
 noncomputable def mayerVietorisExactCoupleEZeroNatIso (sq : IsPushout t l r b) [Mono t] (n : ℕ) :
     (mayerVietorisExactCouple R k M sq).E (0, (n : ℤ)) ≅
       ((X₁.chainComplex R).linearYonedaObj k M).homology n := Iso.refl _
+
 /-- Identification of `E(1, n)` with `Hⁿ⁺¹(X₄)`. -/
 noncomputable def mayerVietorisExactCoupleEOneNatIso (sq : IsPushout t l r b) [Mono t] (n : ℕ) :
     (mayerVietorisExactCouple R k M sq).E (1, (n : ℤ)) ≅
@@ -851,16 +942,19 @@ theorem mayerVietorisExactCouple_d_zero_nat (sq : IsPushout t l r b) [Mono t] (n
       SSet.mayerVietorisCochainδ R k M sq n (n + 1) rfl :=
   (shortExactCohomologicalExactCouple_d_zero_nat _ _ n).trans
     (SSet.mayerVietorisCochainδ_def R k M sq n (n + 1) rfl).symm
+
 /-- Collapse of the simplicial Mayer--Vietoris cohomological spectral sequence from `E₂`. -/
 theorem mayerVietorisExactCouple_isCollapsedFrom_two (sq : IsPushout t l r b) [Mono t] :
     (mayerVietorisExactCouple R k M sq).toCohomologicalSpectralSequence.IsCollapsedFrom 2
       (by lia) := shortExactCohomologicalExactCouple_isCollapsedFrom_two _ _
+
 /-- Page stabilization `E_r^{p, q} ≅ E_2^{p, q}` (`r ≥ 2`) for the Mayer--Vietoris couple. -/
 noncomputable def mayerVietorisExactCouplePageStabilizeIso
     (sq : IsPushout t l r b) [Mono t] (pq : ℤ × ℤ) (r : ℤ) (hr : 2 ≤ r) :
     (((mayerVietorisExactCouple R k M sq).toCohomologicalSpectralSequence).page r
       (by lia)).X pq ≅ (((mayerVietorisExactCouple R k M sq).toCohomologicalSpectralSequence).page 2
         (by lia)).X pq := shortExactCohomologicalExactCouplePageStabilizeIso _ _ pq r hr
+
 /-- Identification of `E₂^{0, n}` as the kernel of `SSet.mayerVietorisCochainδ`. -/
 noncomputable def mayerVietorisExactCouplePageTwoZeroNatIso
     (sq : IsPushout t l r b) [Mono t] (n : ℕ) :
@@ -870,6 +964,7 @@ noncomputable def mayerVietorisExactCouplePageTwoZeroNatIso
   shortExactCohomologicalExactCouplePageTwoZeroNatIso _ _ n ≪≫ Limits.kernelIsoOfEq
     (g := SSet.mayerVietorisCochainδ R k M sq n (n + 1) rfl)
       (SSet.mayerVietorisCochainδ_def R k M sq n (n + 1) rfl).symm
+
 /-- Identification of `E₂^{1, n}` as the cokernel of `SSet.mayerVietorisCochainδ`. -/
 noncomputable def mayerVietorisExactCouplePageTwoOneNatIso
     (sq : IsPushout t l r b) [Mono t] (n : ℕ) :
@@ -905,12 +1000,15 @@ theorem mayerVietorisCochainShortComplexMap_def :
         τ₂ := biprod.map (SSet.cochainComplexMap φ₂) (SSet.cochainComplexMap φ₃)
         comm₁₂ := by apply biprod.hom_ext <;> simp [← SSet.cochainComplexMap_comp, hr, hb]
         comm₂₃ := by apply biprod.hom_ext' <;> simp [← SSet.cochainComplexMap_comp, ht, hl] } := rfl
+
 @[simp] theorem mayerVietorisCochainShortComplexMap_τ₁ :
     (mayerVietorisCochainShortComplexMap R k M sq sq' φ₁ φ₂ φ₃ φ₄ ht hl hr hb).τ₁ =
       SSet.cochainComplexMap φ₄ := rfl
+
 @[simp] theorem mayerVietorisCochainShortComplexMap_τ₂ :
     (mayerVietorisCochainShortComplexMap R k M sq sq' φ₁ φ₂ φ₃ φ₄ ht hl hr hb).τ₂ =
       biprod.map (SSet.cochainComplexMap φ₂) (SSet.cochainComplexMap φ₃) := rfl
+
 @[simp] theorem mayerVietorisCochainShortComplexMap_τ₃ :
     (mayerVietorisCochainShortComplexMap R k M sq sq' φ₁ φ₂ φ₃ φ₄ ht hl hr hb).τ₃ =
       SSet.cochainComplexMap φ₁ := rfl
@@ -962,10 +1060,12 @@ theorem mayerVietorisExactCoupleHom_def :
     mayerVietorisExactCoupleHom R k M sq sq' φ₁ φ₂ φ₃ φ₄ ht hl hr hb =
       shortExactCohomologicalExactCoupleHom _ _ (mayerVietorisCochainShortComplexMap R k M
         sq.toCommSq sq'.toCommSq φ₁ φ₂ φ₃ φ₄ ht hl hr hb) := rfl
+
 @[simp] theorem mayerVietorisExactCoupleHom_fA (pq : ℤ × ℤ) :
     (mayerVietorisExactCoupleHom R k M sq sq' φ₁ φ₂ φ₃ φ₄ ht hl hr hb).fA pq =
       shortExactCoupleMapA (mayerVietorisCochainShortComplexMap R k M sq.toCommSq sq'.toCommSq
         φ₁ φ₂ φ₃ φ₄ ht hl hr hb) pq := rfl
+
 @[simp] theorem mayerVietorisExactCoupleHom_fE (pq : ℤ × ℤ) :
     (mayerVietorisExactCoupleHom R k M sq sq' φ₁ φ₂ φ₃ φ₄ ht hl hr hb).fE pq =
       shortExactCoupleMapE (mayerVietorisCochainShortComplexMap R k M sq.toCommSq sq'.toCommSq
@@ -1051,14 +1151,17 @@ variable {C : Type u} [Category.{v, u} C] [HasCoproducts C] [Abelian C]
   ShortComplex.mk (SSet.mayerVietorisCochainToBiprod R k M r b n)
     (SSet.mayerVietorisCochainFromBiprod R k M t l n)
     (SSet.mayerVietorisCochainToBiprod_fromBiprod R k M sq n)
+
 theorem mayerVietorisBiprodShortComplex_def (sq : CommSq t l r b) (n : ℕ) :
     mayerVietorisBiprodShortComplex R k M sq n =
       ShortComplex.mk (SSet.mayerVietorisCochainToBiprod R k M r b n)
         (SSet.mayerVietorisCochainFromBiprod R k M t l n)
         (SSet.mayerVietorisCochainToBiprod_fromBiprod R k M sq n) := rfl
+
 @[simp] theorem mayerVietorisBiprodShortComplex_f (sq : CommSq t l r b) (n : ℕ) :
     (mayerVietorisBiprodShortComplex R k M sq n).f =
       SSet.mayerVietorisCochainToBiprod R k M r b n := rfl
+
 @[simp] theorem mayerVietorisBiprodShortComplex_g (sq : CommSq t l r b) (n : ℕ) :
     (mayerVietorisBiprodShortComplex R k M sq n).g =
       SSet.mayerVietorisCochainFromBiprod R k M t l n := rfl
@@ -1071,6 +1174,7 @@ theorem mayerVietoris_toBiprod_fromBiprod_shortExact_zero_iff (sq : IsPushout t 
   exact ⟨fun h ↦ hepi.mp h.epi_g, fun h ↦ ShortComplex.ShortExact.mk'
     (SSet.mayerVietorisCochain_exact₂ R k M sq 0)
     (SSet.mono_mayerVietorisCochainToBiprod_zero R k M sq) (hepi.mpr h)⟩
+
 /-- In degree `n + 1`, `(toBiprod (n + 1), fromBiprod (n + 1))` is short exact iff both adjacent
 connecting morphisms vanish. -/
 theorem mayerVietoris_toBiprod_fromBiprod_shortExact_iff_succ
@@ -1082,6 +1186,7 @@ theorem mayerVietoris_toBiprod_fromBiprod_shortExact_iff_succ
   have hepi := (SSet.mayerVietorisCochain_exact₃ R k M sq (n + 1) (n + 2) rfl).epi_f_iff
   exact ⟨fun h ↦ ⟨hmono.mp h.mono_f, hepi.mp h.epi_g⟩, fun ⟨h1, h2⟩ ↦ ShortComplex.ShortExact.mk'
     (SSet.mayerVietorisCochain_exact₂ R k M sq (n + 1)) (hmono.mpr h1) (hepi.mpr h2)⟩
+
 /-- **Splitting characterization (retraction form)** over any ring `k`. -/
 theorem mayerVietoris_toBiprod_fromBiprod_split_iff (sq : IsPushout t l r b) [Mono t] (n : ℕ) :
     Nonempty (mayerVietorisBiprodShortComplex R k M sq.toCommSq n).Splitting ↔
@@ -1091,6 +1196,7 @@ theorem mayerVietoris_toBiprod_fromBiprod_split_iff (sq : IsPushout t l r b) [Mo
   exact ⟨fun ⟨s⟩ ↦ ⟨⟨⟨s.r, s.f_r⟩⟩, hepi.mp s.shortExact.epi_g⟩, fun ⟨⟨⟨ret⟩⟩, hδ⟩ ↦
     ⟨ShortComplex.Splitting.ofExactOfRetraction _ (SSet.mayerVietorisCochain_exact₂ R k M sq n)
       ret.retraction ret.id (hepi.mpr hδ)⟩⟩
+
 /-- **Dual splitting characterization (section form)** over any ring `k`. -/
 theorem mayerVietoris_toBiprod_fromBiprod_split_iff_isSplitEpi
     (sq : IsPushout t l r b) [Mono t] (n : ℕ) :
@@ -1100,6 +1206,7 @@ theorem mayerVietoris_toBiprod_fromBiprod_split_iff_isSplitEpi
   ⟨fun ⟨s⟩ ↦ ⟨s.shortExact.mono_f, ⟨⟨s.s, s.s_g⟩⟩⟩, fun ⟨hmono, ⟨⟨sec⟩⟩⟩ ↦
     ⟨ShortComplex.Splitting.ofExactOfSection _ (SSet.mayerVietorisCochain_exact₂ R k M sq n)
       sec.section_ sec.id hmono⟩⟩
+
 /-- Equivalence between `IsSplitMono` of `toBiprod n` and `IsSplitEpi` of `fromBiprod n`. -/
 theorem mayerVietoris_toBiprod_fromBiprod_isSplitMono_iff_isSplitEpi
     (sq : CommSq t l r b) (n : ℕ)
@@ -1107,11 +1214,13 @@ theorem mayerVietoris_toBiprod_fromBiprod_isSplitMono_iff_isSplitEpi
     IsSplitMono (SSet.mayerVietorisCochainToBiprod R k M r b n) ↔
       IsSplitEpi (SSet.mayerVietorisCochainFromBiprod R k M t l n) :=
   hS.isSplitMono_f_iff_isSplitEpi_g
+
 private lemma isSplitMono_of_mono_of_field {F : Type u'} [Field F]
     {A B : ModuleCat.{v} F} (f : A ⟶ B) [Mono f] : IsSplitMono f := by
   have hinj : Function.Injective f := (ModuleCat.mono_iff_injective f).mp inferInstance
   obtain ⟨r, hr⟩ := LinearMap.exists_leftInverse_of_injective f.hom (LinearMap.ker_eq_bot.mpr hinj)
   exact ⟨⟨ModuleCat.ofHom r, ModuleCat.hom_ext hr⟩⟩
+
 /-- **Splitting over a field**: `toBiprod n` is mono and `δ n (n + 1) = 0`. -/
 theorem mayerVietoris_toBiprod_fromBiprod_split_iff_of_field
     {F : Type u'} [Field F] [Linear F C] (sq : IsPushout t l r b) [Mono t] (n : ℕ) :
@@ -1120,6 +1229,7 @@ theorem mayerVietoris_toBiprod_fromBiprod_split_iff_of_field
         SSet.mayerVietorisCochainδ R F M sq n (n + 1) rfl = 0 := by
   rw [mayerVietoris_toBiprod_fromBiprod_split_iff R F M sq n]
   exact ⟨fun ⟨_, hδ⟩ ↦ ⟨inferInstance, hδ⟩, fun ⟨_, hδ⟩ ↦ ⟨isSplitMono_of_mono_of_field _, hδ⟩⟩
+
 /-- **Degree-0 splitting over a field**: splitting reduces to `δ 0 1 = 0`. -/
 theorem mayerVietoris_toBiprod_fromBiprod_zero_split_iff_of_field
     {F : Type u'} [Field F] [Linear F C] (sq : IsPushout t l r b) [Mono t] :
@@ -1128,6 +1238,7 @@ theorem mayerVietoris_toBiprod_fromBiprod_zero_split_iff_of_field
   rw [mayerVietoris_toBiprod_fromBiprod_split_iff_of_field R M (F := F) sq 0]
   have := SSet.mono_mayerVietorisCochainToBiprod_zero R F M sq
   exact ⟨fun ⟨_, hδ⟩ ↦ hδ, fun hδ ↦ ⟨inferInstance, hδ⟩⟩
+
 /-- **Degree-`(n + 1)` splitting over a field**: both adjacent connecting maps vanish. -/
 theorem mayerVietoris_toBiprod_fromBiprod_succ_split_iff_of_field
     {F : Type u'} [Field F] [Linear F C] (sq : IsPushout t l r b) [Mono t] (n : ℕ) :

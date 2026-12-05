@@ -85,11 +85,13 @@ theorem centralWord_count_true {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
     rw [← List.countTrue_def, List.countTrue_lowerChristoffel (by omega)]
   rw [hct, List.cons_append, List.count_cons, List.count_append, List.count_singleton] at hc
   simp only [beq_iff_eq, Bool.false_eq_true, ↓reduceIte, add_zero] at hc; omega
+
 /-- Number of `false` entries in `List.centralWord a b` for `a, b ≥ 1`. -/
 theorem centralWord_count_false {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
     (List.centralWord a b).count false = a - 1 := by
   have := bool_count_false_add_count_true (List.centralWord a b)
   have := List.length_centralWord a b; have := centralWord_count_true ha hb; omega
+
 /-- For `a, b ≥ 2`, `List.centralWord a b` contains both `false` and `true`. -/
 theorem centralWord_mem_false_and_true {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) :
     false ∈ List.centralWord a b ∧ true ∈ List.centralWord a b :=
@@ -129,6 +131,7 @@ theorem minimalPeriod_dvd_of_threshold {α : Type*} {w : List α} {q : ℕ}
     (hq : w.HasBoundedPeriod q)
     (hlen : w.minimalPeriod + q - Nat.gcd w.minimalPeriod q ≤ w.length) :
     w.minimalPeriod ∣ q := List.minimalPeriod_dvd hq hlen
+
 /-- **Fine–Wilf Periodicity Theorem**: two bounded periods `p, q` on a word of length
 `≥ p + q - Nat.gcd p q` imply bounded period `Nat.gcd p q`. -/
 theorem fineWilfTheorem_twoPeriods_gcdThreshold {α : Type*} {w : List α} {p q : ℕ}
@@ -139,15 +142,19 @@ private lemma div_lt_of_lt_mul_add_pred {d m i : ℕ}
     (hi : i < d * m + (d - 1)) (hmod : i % d = d - 1) : i / d < m := by
   have hdecomp := (Nat.div_add_mod i d).symm; rw [hmod] at hdecomp
   by_contra! hge; have := Nat.mul_le_mul_left d hge; omega
+
 private def inflateBool (d : ℕ) (w₀ : List Bool) : List Bool :=
   List.ofFn fun i : Fin (d * w₀.length + (d - 1)) ↦
     if h : i.1 % d = d - 1 then w₀[i.1 / d]'(div_lt_of_lt_mul_add_pred i.2 h) else false
+
 private lemma length_inflateBool (d : ℕ) (w₀ : List Bool) :
     (inflateBool d w₀).length = d * w₀.length + (d - 1) := by simp [inflateBool]
+
 private lemma getElem_inflateBool {d : ℕ} (w₀ : List Bool) {i : ℕ}
     (hi : i < (inflateBool d w₀).length) : (inflateBool d w₀)[i] = if h : i % d = d - 1 then
       w₀[i / d]'(div_lt_of_lt_mul_add_pred (by simpa [length_inflateBool] using hi) h)
     else false := by simp only [inflateBool, List.getElem_ofFn]
+
 private lemma inflateBool_hasBoundedPeriod {d r : ℕ} (hd : 1 ≤ d) {w₀ : List Bool}
     (hr : w₀.HasBoundedPeriod r) : (inflateBool d w₀).HasBoundedPeriod (d * r) := by
   rw [List.hasBoundedPeriod_iff_getElem]; have hlen := length_inflateBool d w₀
@@ -163,6 +170,7 @@ private lemma inflateBool_hasBoundedPeriod {d r : ℕ} (hd : 1 ≤ d) {w₀ : Li
       have := div_lt_of_lt_mul_add_pred (by simpa [hlen] using hi) hmod'; rwa [hdiv_eq] at this
     exact (hr.getElem_eq_add hlt').trans (by congr 1; exact hdiv_eq.symm)
   · simp only [hmod, show (i + d * r) % d ≠ d - 1 by rwa [hmod_eq], ↓reduceDIte]
+
 private lemma inflateBool_not_hasBoundedPeriod {d : ℕ} (hd : 1 ≤ d) {w₀ : List Bool}
     (hf : false ∈ w₀) (ht : true ∈ w₀) : ¬ (inflateBool d w₀).HasBoundedPeriod d := by
   intro hper; obtain ⟨i₀, hi₀, hw₀_f⟩ := List.getElem_of_mem hf
@@ -205,12 +213,14 @@ theorem fineWilf_parametric_sharpness {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q)
     rw [hmul]; omega
   · rw [← hp_eq]; exact inflateBool_hasBoundedPeriod hd hper_p'
   · rw [← hq_eq]; exact inflateBool_hasBoundedPeriod hd hper_q'
+
 /-- Divisibility-negated formulation of parametric Fine–Wilf sharpness. -/
 theorem fineWilf_parametric_sharpness_of_not_dvd {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q)
     (hpq : ¬ p ∣ q) (hqp : ¬ q ∣ p) :
     ∃ w : List Bool, w.length = p + q - Nat.gcd p q - 1 ∧
       w.HasBoundedPeriod p ∧ w.HasBoundedPeriod q ∧ ¬ w.HasBoundedPeriod (Nat.gcd p q) :=
   fineWilf_parametric_sharpness hp hq ((fineWilf_not_dvd_iff_gcd_lt_min hp hq).mpr ⟨hpq, hqp⟩)
+
 /-- **Sharp Fine–Wilf Periodicity Theorem (packaged)**. -/
 theorem fineWilfTheorem_twoPeriods_gcdThreshold_sharp.{u} :
     (∀ {α : Type u} {w : List α} {p q : ℕ},
@@ -247,12 +257,15 @@ variable {α : Type*}
 
 /-- A finite word `w : List α` is cube-free if no nonempty `u` satisfies `(u ++ u ++ u) <:+: w`. -/
 def IsWordCubeFree (w : List α) : Prop := ∀ u : List α, u ≠ [] → ¬ (u ++ u ++ u) <:+: w
+
 /-- Definitional unfolding of `IsWordCubeFree`. -/
 theorem isWordCubeFree_def (w : List α) :
     IsWordCubeFree w = (∀ u : List α, u ≠ [] → ¬ (u ++ u ++ u) <:+: w) := by rfl
+
 /-- Characterization of `IsWordCubeFree`. -/
 theorem isWordCubeFree_iff {w : List α} :
     IsWordCubeFree w ↔ ∀ u : List α, u ≠ [] → ¬ (u ++ u ++ u) <:+: w := by rfl
+
 /-- Negated-existential characterization of `IsWordCubeFree`. -/
 theorem isWordCubeFree_iff_not_exists_cube {w : List α} :
     IsWordCubeFree w ↔ ¬ ∃ u : List α, u ≠ [] ∧ (u ++ u ++ u) <:+: w := by
@@ -260,17 +273,21 @@ theorem isWordCubeFree_iff_not_exists_cube {w : List α} :
 
 /-- An infinite word `w : ℕ → α` is cube-free if no nonempty `u` has `u ++ u ++ u` as a factor. -/
 def IsInfCubeFree (w : ℕ → α) : Prop := ∀ u : List α, u ≠ [] → ¬ List.IsFactorOfInf (u ++ u ++ u) w
+
 /-- Definitional unfolding of `IsInfCubeFree`. -/
 theorem isInfCubeFree_def (w : ℕ → α) :
     IsInfCubeFree w = (∀ u : List α, u ≠ [] → ¬ List.IsFactorOfInf (u ++ u ++ u) w) := by rfl
+
 /-- Characterization of `IsInfCubeFree`. -/
 theorem isInfCubeFree_iff {w : ℕ → α} :
     IsInfCubeFree w ↔ ∀ u : List α, u ≠ [] → ¬ List.IsFactorOfInf (u ++ u ++ u) w := by rfl
+
 /-- Slice characterization of `IsInfCubeFree`. -/
 theorem isInfCubeFree_iff_forall_infSlice {w : ℕ → α} : IsInfCubeFree w ↔
     ∀ u : List α, u ≠ [] → ¬ ∃ i : ℕ, List.infSlice w i (3 * u.length) = u ++ u ++ u := by
   rw [isInfCubeFree_iff]; simp only [List.isFactorOfInf_iff, List.length_append,
     show ∀ n : ℕ, n + n + n = 3 * n from fun n ↦ by omega]
+
 /-- Prefix characterization of `IsInfCubeFree`. -/
 theorem isInfCubeFree_iff_forall_infPrefix {w : ℕ → α} :
     IsInfCubeFree w ↔ ∀ n : ℕ, IsWordCubeFree (List.infPrefix w n) := by
@@ -283,26 +300,31 @@ theorem isWordCubeFree_of_isOverlapFreeWord {w : List α} (hw : w.IsOverlapFreeW
   obtain ⟨a, u', rfl⟩ := List.exists_cons_of_ne_nil hu
   exact hw ([a] ++ u' ++ [a] ++ u' ++ [a]) (List.IsInfix.trans
     ⟨[], u', by simp only [List.nil_append, List.cons_append, List.append_assoc]⟩ hinf) ⟨a, u', rfl⟩
+
 /-- Every overlap-free infinite word is cube-free. -/
 theorem isInfCubeFree_of_isOverlapFreeInf {w : ℕ → α} (hw : List.IsOverlapFreeInf w) :
     IsInfCubeFree w := by
   rw [List.isOverlapFreeInf_iff_forall_infPrefix] at hw; rw [isInfCubeFree_iff_forall_infPrefix]
   exact fun n ↦ isWordCubeFree_of_isOverlapFreeWord (hw n)
+
 private lemma isOverlapFree_iff_isOverlapFreeWord {w : List α} :
     List.IsOverlapFree w ↔ w.IsOverlapFreeWord := by
   rw [List.isOverlapFree_iff_forall_singleton, List.isOverlapFreeWord_iff]
   exact ⟨fun h _ hinf ⟨a, z, hz⟩ ↦ h a z (hz ▸ hinf),
     fun h a z hinf ↦ h ([a] ++ z ++ [a] ++ z ++ [a]) hinf ⟨a, z, rfl⟩⟩
+
 /-- `TauCeti.thueMorseMorphism.expandWord` preserves and reflects overlap-freeness. -/
 theorem isOverlapFree_expandWord_iff {x : List Bool} :
     (TauCeti.thueMorseMorphism.expandWord x).IsOverlapFreeWord ↔ x.IsOverlapFreeWord := by
   simpa only [← isOverlapFree_iff_isOverlapFreeWord] using
     (List.isOverlapFree_expandWord_thueMorseMorphism_iff (w := x))
+
 /-- `TauCeti.thueMorseMorphism` is prolongable at `false` with fixed point `TauCeti.thueMorse`. -/
 theorem thueMorse_isProlongable_and_fixedPoint :
     TauCeti.thueMorseMorphism.IsProlongable false ∧
       TauCeti.thueMorseMorphism.fixedPoint false = TauCeti.thueMorse :=
   ⟨TauCeti.isProlongable_thueMorseMorphism, TauCeti.fixedPoint_thueMorseMorphism⟩
+
 /-- **Axel Thue's Overlap-Free and Cube-Free Theorem for Thue–Morse**. -/
 theorem thueMorseWord_isOverlapFree_cubeFree :
     TauCeti.thueMorseMorphism.IsProlongable false ∧
@@ -328,6 +350,7 @@ private theorem overlap_not_cube_witness :
   obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp (by omega : u.length = 1)
   cases a <;> [exact (by decide : ¬ ([false, false, false] <:+: w)) hinf;
     exact (by decide : ¬ ([true, true, true] <:+: w)) hinf]
+
 /-- Concrete cube witness: `[false, false, false]`. -/
 private theorem cube_word_witness :
     let w : List Bool := [false, false, false]
@@ -336,6 +359,7 @@ private theorem cube_word_witness :
   intro w; have hncf : ¬ IsWordCubeFree w := fun h ↦ h [false] (by decide) List.infix_rfl
   exact ⟨⟨[false], by decide, List.infix_rfl⟩, hncf,
     fun h ↦ hncf (isWordCubeFree_of_isOverlapFreeWord h)⟩
+
 /-- Concrete Thue–Morse prefix witness: `[false, true, true, false]`. -/
 private theorem overlapFree_four_witness :
     let w : List Bool := [false, true, true, false]
@@ -351,6 +375,7 @@ private theorem overlapFree_four_witness :
     rw [hslice, List.infSlice_zero_left]
     exact List.isOverlapFreeInf_iff_forall_infPrefix.mp List.isOverlapFreeInf_thueMorse 4
   exact ⟨hslice, hovf, isWordCubeFree_of_isOverlapFreeWord hovf⟩
+
 /-- Constant infinite words are not cube-free. -/
 theorem not_isInfCubeFree_const : ¬ IsInfCubeFree (fun _ : ℕ ↦ false) := fun h ↦
   h [false] (by decide) (List.isFactorOfInf_iff.mpr ⟨0, by simp [List.infSlice_def]⟩)
@@ -366,9 +391,11 @@ variable {α : Type*}
 /-- The set of length-`n` contiguous factors of a right-infinite word `w : ℕ → α`. -/
 def factorSetOfLength (w : ℕ → α) (n : ℕ) : Set (List α) :=
   {u | u.length = n ∧ List.IsFactorOfInf u w}
+
 /-- Definitional unfolding of `factorSetOfLength`. -/
 theorem factorSetOfLength_def (w : ℕ → α) (n : ℕ) :
     factorSetOfLength w n = {u | u.length = n ∧ List.IsFactorOfInf u w} := by rfl
+
 /-- Membership characterization of `factorSetOfLength` via `List.infSlice`. -/
 @[grind =] theorem mem_factorSetOfLength_iff {w : ℕ → α} {n : ℕ} {u : List α} :
     u ∈ factorSetOfLength w n ↔ ∃ i : ℕ, List.infSlice w i n = u := by
@@ -379,6 +406,7 @@ theorem factorSetOfLength_def (w : ℕ → α) (n : ℕ) :
 
 /-- Subword complexity `p_w(n)` of a right-infinite word `w : ℕ → α`. -/
 noncomputable def subwordComplexity (w : ℕ → α) (n : ℕ) : ℕ := (factorSetOfLength w n).ncard
+
 /-- Definitional unfolding of `subwordComplexity`. -/
 theorem subwordComplexity_def (w : ℕ → α) (n : ℕ) :
     subwordComplexity w n = (factorSetOfLength w n).ncard := by rfl
@@ -387,14 +415,17 @@ theorem subwordComplexity_def (w : ℕ → α) (n : ℕ) :
 `true`-count by at most `1`. -/
 def IsBalancedBinary (w : ℕ → Bool) : Prop :=
   ∀ n i j : ℕ, (List.infSlice w i n).count true ≤ (List.infSlice w j n).count true + 1
+
 /-- Definitional unfolding of `IsBalancedBinary`. -/
 theorem isBalancedBinary_def (w : ℕ → Bool) : IsBalancedBinary w =
     (∀ n i j : ℕ, (List.infSlice w i n).count true ≤ (List.infSlice w j n).count true + 1) := by
   rfl
+
 /-- Characterization of `IsBalancedBinary`. -/
 @[grind =] theorem isBalancedBinary_iff {w : ℕ → Bool} : IsBalancedBinary w ↔
     ∀ n i j : ℕ, (List.infSlice w i n).count true ≤ (List.infSlice w j n).count true + 1 := by
   rfl
+
 /-- Factor-set characterization of `IsBalancedBinary`. -/
 theorem isBalancedBinary_iff_factorSetOfLength {w : ℕ → Bool} :
     IsBalancedBinary w ↔ ∀ n : ℕ, ∀ u ∈ factorSetOfLength w n, ∀ v ∈ factorSetOfLength w n,
@@ -407,18 +438,22 @@ theorem isBalancedBinary_iff_factorSetOfLength {w : ℕ → Bool} :
 `p > 0` and all sufficiently large `n`. -/
 def IsEventuallyPeriodicInf (w : ℕ → α) : Prop :=
   ∃ N p : ℕ, 0 < p ∧ ∀ n : ℕ, N ≤ n → w (n + p) = w n
+
 /-- Definitional unfolding of `IsEventuallyPeriodicInf`. -/
 theorem isEventuallyPeriodicInf_def (w : ℕ → α) : IsEventuallyPeriodicInf w =
     (∃ N p : ℕ, 0 < p ∧ ∀ n : ℕ, N ≤ n → w (n + p) = w n) := by rfl
+
 /-- Characterization of `IsEventuallyPeriodicInf`. -/
 @[grind =] theorem isEventuallyPeriodicInf_iff {w : ℕ → α} : IsEventuallyPeriodicInf w ↔
     ∃ N p : ℕ, 0 < p ∧ ∀ n : ℕ, N ≤ n → w (n + p) = w n := by rfl
 
 /-- A binary word `w : ℕ → Bool` is Sturmian if `subwordComplexity w n = n + 1` for all `n`. -/
 def IsSturmianBinary (w : ℕ → Bool) : Prop := ∀ n : ℕ, subwordComplexity w n = n + 1
+
 /-- Definitional unfolding of `IsSturmianBinary`. -/
 theorem isSturmianBinary_def (w : ℕ → Bool) :
     IsSturmianBinary w = (∀ n : ℕ, subwordComplexity w n = n + 1) := by rfl
+
 /-- Characterization of `IsSturmianBinary`. -/
 @[grind =] theorem isSturmianBinary_iff {w : ℕ → Bool} :
     IsSturmianBinary w ↔ ∀ n : ℕ, subwordComplexity w n = n + 1 := by rfl
@@ -427,14 +462,17 @@ theorem isSturmianBinary_def (w : ℕ → Bool) :
 def IsRightSpecialFactor (w : ℕ → α) (u : List α) : Prop :=
   ∃ a b : α, a ≠ b ∧ (u ++ [a]) ∈ factorSetOfLength w (u.length + 1) ∧
     (u ++ [b]) ∈ factorSetOfLength w (u.length + 1)
+
 /-- Definitional unfolding of `IsRightSpecialFactor`. -/
 theorem isRightSpecialFactor_def (w : ℕ → α) (u : List α) : IsRightSpecialFactor w u =
     (∃ a b : α, a ≠ b ∧ (u ++ [a]) ∈ factorSetOfLength w (u.length + 1) ∧
       (u ++ [b]) ∈ factorSetOfLength w (u.length + 1)) := by rfl
+
 /-- Characterization of `IsRightSpecialFactor`. -/
 theorem isRightSpecialFactor_iff {w : ℕ → α} {u : List α} : IsRightSpecialFactor w u ↔
     ∃ a b : α, a ≠ b ∧ (u ++ [a]) ∈ factorSetOfLength w (u.length + 1) ∧
       (u ++ [b]) ∈ factorSetOfLength w (u.length + 1) := by rfl
+
 /-- Boolean specialization of `IsRightSpecialFactor`. -/
 theorem isRightSpecialFactor_bool_iff {w : ℕ → Bool} {u : List Bool} :
     IsRightSpecialFactor w u ↔ (u ++ [false]) ∈ factorSetOfLength w (u.length + 1) ∧
@@ -446,6 +484,7 @@ theorem isRightSpecialFactor_bool_iff {w : ℕ → Bool} {u : List Bool} :
 private lemma length_eq_of_mem_factorSet {w : ℕ → α} {n : ℕ} {u : List α}
     (hu : u ∈ factorSetOfLength w n) : u.length = n := by
   obtain ⟨i, rfl⟩ := mem_factorSetOfLength_iff.mp hu; exact List.length_infSlice w i n
+
 private lemma factorSetOfLength_finite [Finite α] (w : ℕ → α) (n : ℕ) :
     (factorSetOfLength w n).Finite :=
   (Set.finite_range (List.ofFn : (Fin n → α) → List α)).subset fun _ h ↦ by
@@ -472,23 +511,28 @@ private lemma factorSetOfLength_take {w : ℕ → α} {m k : ℕ} {x : List α}
     (hx : x ∈ factorSetOfLength w m) (hk : k ≤ m) : x.take k ∈ factorSetOfLength w k := by
   obtain ⟨i, rfl⟩ := mem_factorSetOfLength_iff.mp hx
   exact mem_factorSetOfLength_iff.mpr ⟨i, by rw [List.infSlice_take, Nat.min_eq_left hk]⟩
+
 private lemma factorSetOfLength_drop {w : ℕ → α} {n k : ℕ} {x : List α}
     (hx : x ∈ factorSetOfLength w n) : x.drop k ∈ factorSetOfLength w (n - k) := by
   obtain ⟨i, rfl⟩ := mem_factorSetOfLength_iff.mp hx
   exact mem_factorSetOfLength_iff.mpr ⟨i + k, (List.infSlice_drop w i n k).symm⟩
+
 private lemma infSlice_succ_right (w : ℕ → α) (i k : ℕ) :
     List.infSlice w i (k + 1) = List.infSlice w i k ++ [w (i + k)] := by
   simpa [List.infSlice_one] using List.infSlice_add w i k 1
+
 private lemma infSlice_succ_left (w : ℕ → α) (i k : ℕ) :
     List.infSlice w i (k + 1) = w i :: List.infSlice w (i + 1) k := by
   have := List.infSlice_add w i 1 k
   rw [show 1 + k = k + 1 by omega, List.infSlice_one] at this; simpa using this
+
 private lemma filter_take_subset_pair (w : ℕ → Bool) (n : ℕ) (E : Finset (List Bool))
     (hE : ∀ e ∈ E, e ∈ factorSetOfLength w (n + 1)) (u : List Bool) :
     E.filter (fun e ↦ e.take n = u) ⊆ {u ++ [false], u ++ [true]} := fun e he ↦ by
   rw [Finset.mem_filter] at he; obtain ⟨i, hi⟩ := mem_factorSetOfLength_iff.mp (hE e he.1)
   have htk := he.2; rw [← hi, List.infSlice_take, Nat.min_eq_left (by omega)] at htk
   rw [← hi, infSlice_succ_right, htk]; cases w (i + n) <;> simp
+
 private lemma filter_pi_card_sum {V E : Finset (List Bool)} (π : List Bool → List Bool)
     (hmap : ∀ e ∈ E, π e ∈ V) : ∑ u ∈ V, (E.filter fun e ↦ π e = u).card = E.card := by
   rw [← Finset.card_biUnion]
@@ -496,6 +540,7 @@ private lemma filter_pi_card_sum {V E : Finset (List Bool)} (π : List Bool → 
     exact ⟨fun ⟨_, _, he, _⟩ ↦ he, fun he ↦ ⟨π e, hmap e he, he, rfl⟩⟩
   · intro u _ v _ huv; exact Finset.disjoint_left.2 fun e heu hev ↦ by
       simp only [Finset.mem_filter] at heu hev; exact huv (heu.2.symm.trans hev.2)
+
 private lemma not_balanced_pair_mem {w : ℕ → Bool} (hw : IsBalancedBinary w) {n : ℕ}
     {s : List Bool} (ht : (true :: s ++ [true]) ∈ factorSetOfLength w n)
     (hf : (false :: s ++ [false]) ∈ factorSetOfLength w n) : False := by
@@ -587,6 +632,7 @@ private lemma infSlice_getElem_of_eq {w : ℕ → α} {k n r : ℕ} {u : List α
   rw [List.getElem?_eq_getElem (by simp [hr]), List.getElem_infSlice,
     List.getElem?_eq_getElem (by rw [← heq, List.length_infSlice]; exact hr)] at h
   exact Option.some.inj h
+
 private lemma exists_complexity_succ_eq_of_le {p : ℕ → ℕ} (hp0 : p 0 = 1) (hmono : Monotone p)
     {n : ℕ} (hn : p n ≤ n) : ∃ k < n, p (k + 1) = p k := by
   have hn_pos : 0 < n := by cases n with | zero => simp [hp0] at hn | succ _ => omega
@@ -596,6 +642,7 @@ private lemma exists_complexity_succ_eq_of_le {p : ℕ → ℕ} (hp0 : p 0 = 1) 
     | succ k ih => intro _; have := ih (by omega); have := hmono (Nat.le_add_right k 1)
                    have := hno k (by omega); omega
   have := hge n le_rfl; omega
+
 private lemma oneSided_eq_tail_of_succ_eq [Finite α] (w : ℕ → α) {n : ℕ}
     (h : subwordComplexity w (n + 1) = subwordComplexity w n)
     {i j : ℕ} (hij : List.infSlice w i n = List.infSlice w j n) :
@@ -669,9 +716,11 @@ private lemma list_eq_cons_mid_append {x y : Bool} {u : List Bool} {m : ℕ} (hm
     rw [List.take_of_length_le (by simp; omega : ([x] : List Bool).length ≤ m - 1),
       show m - 1 - 1 = m - 2 by omega, List.singleton_append]
   rw [← hmid, ← htl, List.take_append_drop]
+
 private lemma count_true_head_drop_one {x : List Bool} {m : ℕ} (hm : 1 ≤ m) (hx : x.length = m) :
     x.count true = (if x[0]'(by omega) = true then 1 else 0) + (x.drop 1).count true := by
   cases x with | nil => simp at hx; omega | cons c _ => cases c <;> simp [Nat.add_comm]
+
 private lemma count_true_take_last {x : List Bool} {m : ℕ} (hm : 2 ≤ m) (hx : x.length = m) :
     x.count true = (x.take (m - 1)).count true + (if x[m - 1]'(by omega) = true then 1 else 0) := by
   have hdr : x.drop (m - 1) = [x[m - 1]'(by omega)] := by
@@ -680,6 +729,7 @@ private lemma count_true_take_last {x : List Bool} {m : ℕ} (hm : 2 ≤ m) (hx 
   have hsp : x.count true = (x.take (m - 1)).count true + (x.drop (m - 1)).count true := by
     conv_lhs => rw [← List.take_append_drop (m - 1) x, List.count_append]
   rw [hsp, hdr]; cases x[m - 1]'(by omega) <;> simp
+
 private lemma exists_minimal_unbalanced_witness {w : ℕ → Bool} (hunbal : ¬ IsBalancedBinary w) :
     ∃ (m : ℕ) (s : List Bool), 2 ≤ m ∧ s.length = m - 2 ∧
       (true :: s ++ [true]) ∈ factorSetOfLength w m ∧
@@ -757,6 +807,7 @@ private lemma exists_minimal_unbalanced_witness {w : ℕ → Bool} (hunbal : ¬ 
   exact ⟨m, s, hm2, by simp [s, hlen_u]; omega,
     (list_eq_cons_mid_append hm2 hlen_u hhead.1 hlast.1) ▸ hu,
     (hs_v ▸ list_eq_cons_mid_append hm2 hlen_v hhead.2 hlast.2) ▸ hv⟩
+
 private lemma isSturmianBinary_isRecurrent {w : ℕ → Bool} (hw : IsSturmianBinary w)
     {n : ℕ} {u : List Bool} (hu : u ∈ factorSetOfLength w n) (N : ℕ) :
     ∃ i ≥ N, List.infSlice w i n = u := by
@@ -777,6 +828,7 @@ private lemma isSturmianBinary_isRecurrent {w : ℕ → Bool} (hw : IsSturmianBi
     (factorSetOfLength_finite w n)
   obtain ⟨k, hk⟩ := mem_factorSetOfLength_iff.mp (heq ▸ hu : u ∈ factorSetOfLength wN n)
   exact ⟨k + N, by omega, (hsh k).symm.trans hk⟩
+
 private lemma unique_two_fiber_of_card_succ {k : ℕ} (V E : Finset (List Bool))
     (hVk : V.card = k + 1) (hEk : E.card = k + 2) (π b₀ b₁ : List Bool → List Bool)
     (hmap : ∀ e ∈ E, π e ∈ V) (hsub : ∀ u ∈ V, E.filter (fun e ↦ π e = u) ⊆ {b₀ u, b₁ u})
@@ -810,9 +862,11 @@ private lemma unique_two_fiber_of_card_succ {k : ℕ} (V E : Finset (List Bool))
     have hm : u ∈ V.filter fun v ↦ (ext v).card = 2 :=
       Finset.mem_filter.2 ⟨hu, (hr_spec u hu).2 hsp⟩
     simpa [hr_eq] using hm⟩
+
 private lemma ncard_toFinset_sturmian {w : ℕ → Bool} (hw : IsSturmianBinary w) (m : ℕ)
     (hm : (factorSetOfLength w m).Finite) : hm.toFinset.card = m + 1 := by
   rw [← Set.ncard_eq_toFinset_card _ hm, ← subwordComplexity_def, hw m]
+
 private lemma sturmian_unique_right_special {w : ℕ → Bool} (hw : IsSturmianBinary w) (k : ℕ) :
     ∃! r ∈ factorSetOfLength w k,
       (r ++ [false]) ∈ factorSetOfLength w (k + 1) ∧
@@ -832,6 +886,7 @@ private lemma sturmian_unique_right_special {w : ℕ → Bool} (hw : IsSturmianB
       exact Finset.card_pos.2 ⟨List.infSlice w i (k + 1), Finset.mem_filter.2
         ⟨hk1.mem_toFinset.2 (mem_factorSetOfLength_iff.mpr ⟨i, rfl⟩),
           by rw [List.infSlice_take, Nat.min_eq_left (by omega)]⟩⟩)
+
 private lemma sturmian_unique_left_special {w : ℕ → Bool} (hw : IsSturmianBinary w) (k : ℕ) :
     ∃! l ∈ factorSetOfLength w k,
       (false :: l) ∈ factorSetOfLength w (k + 1) ∧ (true :: l) ∈ factorSetOfLength w (k + 1) := by
@@ -853,6 +908,7 @@ private lemma sturmian_unique_left_special {w : ℕ → Bool} (hw : IsSturmianBi
       exact Finset.card_pos.2 ⟨List.infSlice w (i - 1) (k + 1), Finset.mem_filter.2
         ⟨hk1.mem_toFinset.2 (mem_factorSetOfLength_iff.mpr ⟨i - 1, rfl⟩),
           by rw [List.infSlice_drop, show i - 1 + 1 = i by omega, Nat.add_sub_cancel, hi]⟩⟩)
+
 private lemma rauzy_shift_contradiction {w : ℕ → Bool} {a b : Bool} (hab : a ≠ b) {m d q i₀ j₀ : ℕ}
     (hm : 2 ≤ m) (hd : 1 ≤ d) (hdm : d + q + 1 = m) {s : List Bool} (hs_len : s.length = m - 2)
     (hi₀_va : List.infSlice w i₀ (m - 1) = a :: s) (hi₀_b : w (i₀ + (m - 1)) = b)
@@ -929,10 +985,12 @@ private lemma rauzy_shift_contradiction {w : ℕ → Bool} {a b : Bool} (hab : a
           ext x; simp
         rw [hf_eq, Finset.card_pair hiq_ne]; norm_num
       omega
+
 private lemma bool_pair_of_ne {a b x y : Bool} (hab : a ≠ b) (hxy : x ≠ y)
     (hrange : ∀ c : Bool, c = a ∨ c = b) {P : Bool → Prop} (hx : P x) (hy : P y) : P a ∧ P b := by
   rcases hrange x with rfl | rfl <;> rcases hrange y with rfl | rfl <;>
     first | exact absurd rfl hxy | exact ⟨hx, hy⟩ | exact ⟨hy, hx⟩
+
 private lemma rauzy_walk_step {w : ℕ → Bool} (hw : IsSturmianBinary w) {a b : Bool} (hab : a ≠ b)
     {m : ℕ} (hm : 2 ≤ m) {s : List Bool} (hs_len : s.length = m - 2)
     (hea : (a :: s ++ [a]) ∈ factorSetOfLength w m)
@@ -1138,6 +1196,7 @@ private lemma rauzy_walk_step {w : ℕ → Bool} (hw : IsSturmianBinary w) {a b 
       ncard_toFinset_sturmian hw (m - 1) hfin_m1] at hc; omega
   exact rauzy_shift_contradiction hab hm (d := p + 1) (q := q) (by omega) (by omega) hs_len
     hi₀_va hi₀_b (by rwa [show i₀ + (p + 1) = i₀ + 1 + p by omega]) hj₀_va hj₀_a hq_vb
+
 private lemma isSturmianBinary_isBalancedBinary {w : ℕ → Bool} (hw : IsSturmianBinary w) :
     IsBalancedBinary w := by
   by_contra hunbal
@@ -1204,6 +1263,7 @@ private lemma fib_sub_goldenRatio_mul_fib (j : ℕ) :
           Real.goldenConj ^ (j + 2) + Real.goldenConj ^ (j + 3) := by
         rw [show j + 4 = (j + 2) + 2 by omega, pow_add, Real.goldenConj_sq]; ring
       rw [show j + 2 + 2 = j + 4 from rfl, hf1, hf2, mul_add]; linarith
+
 private lemma infSlice_fibonacciWord_eq_take_iter (N : ℕ) :
     List.infSlice List.fibonacciWord 0 N = (List.fibonacciWordIter N).take N := by
   have hle : N ≤ Nat.fib (N + 2) := by
@@ -1219,6 +1279,7 @@ private lemma infSlice_fibonacciWord_eq_take_iter (N : ℕ) :
   rw [List.getElem_infSlice, Nat.zero_add, List.getElem_take]
   exact List.fibonacciWord_eq_getElem
     (by rw [List.length_fibonacciWordIter]; simp only [List.length_infSlice] at hk₁; omega)
+
 private lemma fibonacciWord_prefix_count_eq_floor (N : ℕ) :
     ((List.infSlice List.fibonacciWord 0 N).count true : ℤ) =
       ⌊((N + 1 : ℕ) : ℝ) * (1 - 1 / Real.goldenRatio)⌋ := by
@@ -1338,6 +1399,7 @@ theorem isBalancedBinary_fibonacciWord : IsBalancedBinary List.fibonacciWord := 
           Int.lt_floor_add_one ((n : ℝ) * α)]
     omega
   have := hslice i; have := hslice j; have := hbd i; have := hbd j; omega
+
 /-- **Fibonacci Sturmian Witness**: `List.fibonacciWord : ℕ → Bool` is Sturmian, has complexity
 `n + 1` for all `n : ℕ`, is `1`-balanced, is not eventually periodic, and has values `1, 2, 3,
 4`. -/
@@ -1353,6 +1415,7 @@ private theorem fibonacciWord_sturmianComplexity_nPlus1_witness :
   have hst := isSturmianBinary_iff_isBalancedBinary_and_not_eventuallyPeriodic.mpr ⟨hbal, hnep⟩
   have hcomp := isSturmianBinary_iff.mp hst
   exact ⟨hst, hcomp, hbal, hnep, hcomp 0, hcomp 1, hcomp 2, hcomp 3⟩
+
 /-- Explicit small-factor witness for `List.fibonacciWord`. -/
 private theorem fibonacciWord_small_factors_witness :
     List.infSlice List.fibonacciWord 0 7 = [false, true, false, false, true, false, true] ∧
@@ -1377,6 +1440,7 @@ private theorem fibonacciWord_small_factors_witness :
     mem_factorSetOfLength_iff.mpr ⟨1, by rw [hslice_from 1 (by omega)]; rfl⟩,
     mem_factorSetOfLength_iff.mpr ⟨2, by rw [hslice_from 2 (by omega)]; rfl⟩,
     mem_factorSetOfLength_iff.mpr ⟨4, by rw [hslice_from 4 (by omega)]; rfl⟩⟩
+
 /-- `[false]` is a right-special factor of `List.fibonacciWord`, whereas `[true]` is not. -/
 private theorem rightSpecial_fibonacci_false_witness :
     IsRightSpecialFactor List.fibonacciWord [false] ∧
@@ -1390,6 +1454,7 @@ private theorem rightSpecial_fibonacci_false_witness :
     exact List.fibonacciWord_no_adj_true i
       ⟨by simpa using infSlice_getElem_of_eq hi (r := 0) (by decide),
        by simpa using infSlice_getElem_of_eq hi (r := 1) (by decide)⟩
+
 /-- The `4`-periodic word `true, true, false, false, ...` is not `1`-balanced. -/
 theorem not_isBalancedBinary_periodic_four :
     ¬ IsBalancedBinary (fun n : ℕ ↦ decide (n % 4 < 2)) := fun h ↦ by
@@ -1397,6 +1462,7 @@ theorem not_isBalancedBinary_periodic_four :
   have : (List.infSlice (fun n : ℕ ↦ decide (n % 4 < 2)) 0 2).count true = 2 := by decide
   have : (List.infSlice (fun n : ℕ ↦ decide (n % 4 < 2)) 2 2).count true = 0 := by decide
   omega
+
 /-- Constant words are not Sturmian. -/
 theorem not_isSturmianBinary_const : ¬ IsSturmianBinary (fun _ : ℕ ↦ false) := fun h ↦
   (isSturmianBinary_iff_isBalancedBinary_and_not_eventuallyPeriodic.mp h).2

@@ -278,18 +278,25 @@ noncomputable def degMatrix (Γ : OrientedHypergraph V) : Matrix V V ℝ :=
 
 lemma degMatrix_def (Γ : OrientedHypergraph V) :
     Γ.degMatrix = Matrix.diagonal fun v ↦ (Γ.degree v : ℝ) := rfl
+
 @[simp, grind =] theorem degMatrix_apply_self (Γ : OrientedHypergraph V) (v : V) :
     Γ.degMatrix v v = (Γ.degree v : ℝ) := by simp [degMatrix_def]
+
 @[simp, grind =] theorem degMatrix_apply_of_ne (Γ : OrientedHypergraph V) {v w : V} (h : v ≠ w) :
     Γ.degMatrix v w = 0 := by simp [degMatrix_def, h]
+
 theorem isSymm_degMatrix (Γ : OrientedHypergraph V) : Γ.degMatrix.IsSymm :=
   Matrix.isSymm_diagonal _
+
 theorem isHermitian_degMatrix (Γ : OrientedHypergraph V) : Γ.degMatrix.IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr Γ.isSymm_degMatrix
+
 @[simp] theorem degMatrix_bot : (⊥ : OrientedHypergraph V).degMatrix = 0 := by
   ext v w; by_cases h : v = w <;> simp [h]
+
 @[simp] theorem negOrient_degMatrix (Γ : OrientedHypergraph V) :
     Γ.negOrient.degMatrix = Γ.degMatrix := by ext v w; by_cases h : v = w <;> simp [h]
+
 @[simp] theorem underlying_degMatrix (Γ : OrientedHypergraph V) :
     Γ.underlying.degMatrix = Γ.degMatrix := by ext v w; by_cases h : v = w <;> simp [h]
 
@@ -300,18 +307,25 @@ noncomputable def invDegMatrix (Γ : OrientedHypergraph V) : Matrix V V ℝ :=
 
 lemma invDegMatrix_def (Γ : OrientedHypergraph V) :
     Γ.invDegMatrix = Matrix.diagonal fun v ↦ (Γ.degree v : ℝ)⁻¹ := rfl
+
 @[simp, grind =] theorem invDegMatrix_apply_self (Γ : OrientedHypergraph V) (v : V) :
     Γ.invDegMatrix v v = (Γ.degree v : ℝ)⁻¹ := by simp [invDegMatrix_def]
+
 @[simp, grind =] theorem invDegMatrix_apply_of_ne (Γ : OrientedHypergraph V) {v w : V}
     (h : v ≠ w) : Γ.invDegMatrix v w = 0 := by simp [invDegMatrix_def, h]
+
 theorem isSymm_invDegMatrix (Γ : OrientedHypergraph V) : Γ.invDegMatrix.IsSymm :=
   Matrix.isSymm_diagonal _
+
 theorem isHermitian_invDegMatrix (Γ : OrientedHypergraph V) : Γ.invDegMatrix.IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr Γ.isSymm_invDegMatrix
+
 @[simp] theorem invDegMatrix_bot : (⊥ : OrientedHypergraph V).invDegMatrix = 0 := by
   ext v w; by_cases h : v = w <;> simp [h]
+
 @[simp] theorem negOrient_invDegMatrix (Γ : OrientedHypergraph V) :
     Γ.negOrient.invDegMatrix = Γ.invDegMatrix := by ext v w; by_cases h : v = w <;> simp [h]
+
 @[simp] theorem underlying_invDegMatrix (Γ : OrientedHypergraph V) :
     Γ.underlying.invDegMatrix = Γ.invDegMatrix := by ext v w; by_cases h : v = w <;> simp [h]
 
@@ -322,18 +336,25 @@ noncomputable def sqrtDegMatrix (Γ : OrientedHypergraph V) : Matrix V V ℝ :=
 
 lemma sqrtDegMatrix_def (Γ : OrientedHypergraph V) :
     Γ.sqrtDegMatrix = Matrix.diagonal fun v ↦ Real.sqrt (Γ.degree v) := rfl
+
 @[simp, grind =] theorem sqrtDegMatrix_apply_self (Γ : OrientedHypergraph V) (v : V) :
     Γ.sqrtDegMatrix v v = Real.sqrt (Γ.degree v) := by simp [sqrtDegMatrix_def]
+
 @[simp, grind =] theorem sqrtDegMatrix_apply_of_ne (Γ : OrientedHypergraph V) {v w : V}
     (h : v ≠ w) : Γ.sqrtDegMatrix v w = 0 := by simp [sqrtDegMatrix_def, h]
+
 theorem isSymm_sqrtDegMatrix (Γ : OrientedHypergraph V) : Γ.sqrtDegMatrix.IsSymm :=
   Matrix.isSymm_diagonal _
+
 theorem isHermitian_sqrtDegMatrix (Γ : OrientedHypergraph V) : Γ.sqrtDegMatrix.IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr Γ.isSymm_sqrtDegMatrix
+
 @[simp] theorem sqrtDegMatrix_bot : (⊥ : OrientedHypergraph V).sqrtDegMatrix = 0 := by
   ext v w; by_cases h : v = w <;> simp [h]
+
 @[simp] theorem negOrient_sqrtDegMatrix (Γ : OrientedHypergraph V) :
     Γ.negOrient.sqrtDegMatrix = Γ.sqrtDegMatrix := by ext v w; by_cases h : v = w <;> simp [h]
+
 @[simp] theorem underlying_sqrtDegMatrix (Γ : OrientedHypergraph V) :
     Γ.underlying.sqrtDegMatrix = Γ.sqrtDegMatrix := by ext v w; by_cases h : v = w <;> simp [h]
 
@@ -344,19 +365,26 @@ noncomputable def invSqrtDegMatrix (Γ : OrientedHypergraph V) : Matrix V V ℝ 
 
 lemma invSqrtDegMatrix_def (Γ : OrientedHypergraph V) :
     Γ.invSqrtDegMatrix = Matrix.diagonal fun v ↦ (Real.sqrt (Γ.degree v))⁻¹ := rfl
+
 @[simp, grind =] theorem invSqrtDegMatrix_apply_self (Γ : OrientedHypergraph V) (v : V) :
     Γ.invSqrtDegMatrix v v = (Real.sqrt (Γ.degree v))⁻¹ := by simp [invSqrtDegMatrix_def]
+
 @[simp, grind =] theorem invSqrtDegMatrix_apply_of_ne (Γ : OrientedHypergraph V) {v w : V}
     (h : v ≠ w) : Γ.invSqrtDegMatrix v w = 0 := by simp [invSqrtDegMatrix_def, h]
+
 theorem isSymm_invSqrtDegMatrix (Γ : OrientedHypergraph V) : Γ.invSqrtDegMatrix.IsSymm :=
   Matrix.isSymm_diagonal _
+
 theorem isHermitian_invSqrtDegMatrix (Γ : OrientedHypergraph V) :
     Γ.invSqrtDegMatrix.IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr Γ.isSymm_invSqrtDegMatrix
+
 @[simp] theorem invSqrtDegMatrix_bot : (⊥ : OrientedHypergraph V).invSqrtDegMatrix = 0 := by
   ext v w; by_cases h : v = w <;> simp [h]
+
 @[simp] theorem negOrient_invSqrtDegMatrix (Γ : OrientedHypergraph V) :
     Γ.negOrient.invSqrtDegMatrix = Γ.invSqrtDegMatrix := by ext v w; by_cases h : v = w <;> simp [h]
+
 @[simp] theorem underlying_invSqrtDegMatrix (Γ : OrientedHypergraph V) :
     Γ.underlying.invSqrtDegMatrix = Γ.invSqrtDegMatrix := by
   ext v w; by_cases h : v = w <;> simp [h]
@@ -887,12 +915,16 @@ theorem degInner_smul_right (Γ : OrientedHypergraph V) (c : ℝ) (f g : V → �
 
 @[simp] theorem degInner_zero_left (Γ : OrientedHypergraph V) (g : V → ℝ) :
     Γ.degInner 0 g = 0 := by simp [degInner_def]
+
 @[simp] theorem degInner_zero_right (Γ : OrientedHypergraph V) (f : V → ℝ) :
     Γ.degInner f 0 = 0 := by simp [degInner_def]
+
 @[simp] theorem degInner_bot (f g : V → ℝ) :
     (⊥ : OrientedHypergraph V).degInner f g = 0 := by simp [degInner_def]
+
 @[simp] theorem negOrient_degInner (Γ : OrientedHypergraph V) (f g : V → ℝ) :
     Γ.negOrient.degInner f g = Γ.degInner f g := by simp [degInner_def]
+
 @[simp] theorem underlying_degInner (Γ : OrientedHypergraph V) (f g : V → ℝ) :
     Γ.underlying.degInner f g = Γ.degInner f g := by simp [degInner_def]
 

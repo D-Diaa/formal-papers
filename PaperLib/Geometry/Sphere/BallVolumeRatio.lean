@@ -63,11 +63,14 @@ open scoped ENNReal RealInnerProductSpace Topology
 
 /-- The consecutive Euclidean unit-ball volume ratio `ω_{n - 1} / ω_n` (with `0 - 1 = 0` on `ℕ`). -/
 def unitBallVolumeRatio (n : ℕ) : ℝ := unitBallVolume (n - 1) / unitBallVolume n
+
 /-- Definitional unfolding of `Metric.unitBallVolumeRatio`. -/
 theorem unitBallVolumeRatio_def (n : ℕ) :
     unitBallVolumeRatio n = unitBallVolume (n - 1) / unitBallVolume n := by rfl
+
 /-- The consecutive Euclidean unit-sphere surface-area ratio `σ_{n - 1} / σ_n` (`0` at `n = 0`). -/
 def unitSphereAreaRatio (n : ℕ) : ℝ := unitSphereArea (n - 1) / unitSphereArea n
+
 /-- Definitional unfolding of `Metric.unitSphereAreaRatio`. -/
 theorem unitSphereAreaRatio_def (n : ℕ) :
     unitSphereAreaRatio n = unitSphereArea (n - 1) / unitSphereArea n := by rfl
@@ -83,11 +86,14 @@ theorem unitSphereAreaRatio_def (n : ℕ) :
     rw [Real.Gamma_add_one (by norm_num), show (3 : ℝ) / 2 = 1 / 2 + 1 by norm_num,
       Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq]; ring
   rw [unitBallVolume_def, Nat.cast_ofNat, hpow, hGamma]; field_simp [hsqrt_ne]
+
 /-- In dimension `1`, the Euclidean unit-sphere area (`S^0 ⊆ ℝ^1`) equals `2`. -/
 @[simp, grind =] theorem unitSphereArea_one : unitSphereArea 1 = 2 := by simp [unitSphereArea_def]
+
 /-- In dimension `2`, the Euclidean unit-sphere area (`S^1 ⊆ ℝ^2`) equals `2 * π`. -/
 @[simp, grind =] theorem unitSphereArea_two : unitSphereArea 2 = 2 * Real.pi := by
   simp [unitSphereArea_def]
+
 /-- In dimension `3`, the Euclidean unit-sphere area (`S^2 ⊆ ℝ^3`) equals `4 * π`. -/
 @[simp, grind =] theorem unitSphereArea_three : unitSphereArea 3 = 4 * Real.pi := by
   rw [unitSphereArea_def, Nat.cast_ofNat, unitBallVolume_three]; ring
@@ -95,23 +101,29 @@ theorem unitSphereAreaRatio_def (n : ℕ) :
 /-- For every `n : ℕ`, `Metric.unitBallVolumeRatio n` is strictly positive. -/
 theorem unitBallVolumeRatio_pos (n : ℕ) : 0 < unitBallVolumeRatio n :=
   div_pos (unitBallVolume_pos (n - 1)) (unitBallVolume_pos n)
+
 /-- For every `n : ℕ`, `Metric.unitBallVolumeRatio n` is nonzero. -/
 theorem unitBallVolumeRatio_ne_zero (n : ℕ) : unitBallVolumeRatio n ≠ 0 :=
   (unitBallVolumeRatio_pos n).ne'
+
 /-- Exact Gamma-quotient formula for `Metric.unitBallVolumeRatio n` when `1 ≤ n`. -/
 theorem unitBallVolumeRatio_eq_Gamma {n : ℕ} (hn : 1 ≤ n) :
     unitBallVolumeRatio n =
       Real.Gamma ((n : ℝ) / 2 + 1) / (Real.sqrt Real.pi * Real.Gamma (((n : ℝ) + 1) / 2)) := by
   rw [unitBallVolumeRatio_def, unitBallVolume_pred_div_unitBallVolume hn]
+
 /-- For every `n : ℕ`, `Metric.unitSphereAreaRatio n` is nonnegative. -/
 theorem unitSphereAreaRatio_nonneg (n : ℕ) : 0 ≤ unitSphereAreaRatio n :=
   div_nonneg (unitSphereArea_nonneg (n - 1)) (unitSphereArea_nonneg n)
+
 /-- For every integer `n ≥ 2`, `Metric.unitSphereAreaRatio n` is strictly positive. -/
 theorem unitSphereAreaRatio_pos {n : ℕ} (hn : 2 ≤ n) : 0 < unitSphereAreaRatio n :=
   div_pos (unitSphereArea_pos (by omega)) (unitSphereArea_pos (by omega))
+
 /-- For every integer `n ≥ 2`, `Metric.unitSphereAreaRatio n` is nonzero. -/
 theorem unitSphereAreaRatio_ne_zero {n : ℕ} (hn : 2 ≤ n) : unitSphereAreaRatio n ≠ 0 :=
   (unitSphereAreaRatio_pos hn).ne'
+
 /-- For every integer `n ≥ 1`, `unitSphereAreaRatio n = ((n - 1) / n) * unitBallVolumeRatio n`. -/
 theorem unitSphereAreaRatio_eq_mul_unitBallVolumeRatio {n : ℕ} (hn : 1 ≤ n) :
     unitSphereAreaRatio n = ((n : ℝ) - 1) / n * unitBallVolumeRatio n := by
@@ -121,26 +133,33 @@ theorem unitSphereAreaRatio_eq_mul_unitBallVolumeRatio {n : ℕ} (hn : 1 ≤ n) 
 /-- At `n = 0`, `Metric.unitBallVolumeRatio 0 = 1`. -/
 @[simp, grind =] theorem unitBallVolumeRatio_zero : unitBallVolumeRatio 0 = 1 := by
   simp [unitBallVolumeRatio_def]
+
 /-- In dimension `1`, `Metric.unitBallVolumeRatio 1 = 1 / 2`. -/
 @[simp, grind =] theorem unitBallVolumeRatio_one : unitBallVolumeRatio 1 = 1 / 2 := by
   simp [unitBallVolumeRatio_def]
+
 /-- In dimension `2`, `Metric.unitBallVolumeRatio 2 = 2 / π`. -/
 @[simp, grind =] theorem unitBallVolumeRatio_two : unitBallVolumeRatio 2 = 2 / Real.pi := by
   simp [unitBallVolumeRatio_def]
+
 /-- In dimension `3`, `Metric.unitBallVolumeRatio 3 = 3 / 4`. -/
 @[simp, grind =] theorem unitBallVolumeRatio_three : unitBallVolumeRatio 3 = 3 / 4 := by
   rw [unitBallVolumeRatio_def, show (3 : ℕ) - 1 = 2 by rfl, unitBallVolume_two,
     unitBallVolume_three]; field_simp [Real.pi_pos.ne']
+
 /-- At `n = 0`, `Metric.unitSphereAreaRatio 0 = 0`. -/
 @[simp, grind =] theorem unitSphereAreaRatio_zero : unitSphereAreaRatio 0 = 0 := by
   simp [unitSphereAreaRatio_def]
+
 /-- In dimension `1`, `Metric.unitSphereAreaRatio 1 = 0`. -/
 @[simp, grind =] theorem unitSphereAreaRatio_one : unitSphereAreaRatio 1 = 0 := by
   simp [unitSphereAreaRatio_def]
+
 /-- In dimension `2`, `Metric.unitSphereAreaRatio 2 = 1 / π`. -/
 @[simp, grind =] theorem unitSphereAreaRatio_two : unitSphereAreaRatio 2 = 1 / Real.pi := by
   rw [unitSphereAreaRatio_def, show (2 : ℕ) - 1 = 1 by rfl, unitSphereArea_one, unitSphereArea_two]
   field_simp [Real.pi_pos.ne']
+
 /-- In dimension `3`, `Metric.unitSphereAreaRatio 3 = 1 / 2`. -/
 @[simp, grind =] theorem unitSphereAreaRatio_three : unitSphereAreaRatio 3 = 1 / 2 := by
   rw [unitSphereAreaRatio_def, show (3 : ℕ) - 1 = 2 by rfl, unitSphereArea_two,
@@ -190,9 +209,12 @@ theorem unitBallVolumeRatio_borgwardt_bounds {n : ℕ} (hn : 1 ≤ n) :
     exact div_le_div_of_nonneg_right hhigh hsqrt_pi_pos.le
 
 private def alzerSeq (m : ℕ) : ℝ := 2 * Real.pi * unitBallVolumeRatio m ^ 2
+
 private def alzerUpperAux (m : ℕ) : ℝ := (m : ℝ) + 1 / 2 + 1 / (8 * (m : ℝ) + 4)
+
 private lemma alzerSeq_pos (m : ℕ) : 0 < alzerSeq m :=
   mul_pos (mul_pos two_pos Real.pi_pos) (pow_pos (unitBallVolumeRatio_pos m) 2)
+
 private lemma alzerUpperAux_pos (m : ℕ) : 0 < alzerUpperAux m := by
   dsimp only [alzerUpperAux]; positivity
 
@@ -421,13 +443,16 @@ theorem unitSphereAreaRatio_three_sharp :
 
 /-- The colatitude sine-power integral `∫ θ in 0..γ, sin θ ^ (n - 2)` governing spherical caps. -/
 def sphericalCapSineIntegral (n : ℕ) (γ : ℝ) : ℝ := ∫ θ in (0 : ℝ)..γ, Real.sin θ ^ (n - 2)
+
 /-- Definitional unfolding of `Metric.sphericalCapSineIntegral`. -/
 theorem sphericalCapSineIntegral_def (n : ℕ) (γ : ℝ) :
     sphericalCapSineIntegral n γ = ∫ θ in (0 : ℝ)..γ, Real.sin θ ^ (n - 2) := by rfl
+
 /-- The normalized spherical cap area `unitSphereAreaRatio n * ∫ θ in 0..γ, sin θ ^ (n - 2)` of a
 cap of colatitude angle `γ` on the unit sphere in `ℝ^n`. -/
 def normalizedSphericalCapArea (n : ℕ) (γ : ℝ) : ℝ :=
   unitSphereAreaRatio n * sphericalCapSineIntegral n γ
+
 /-- Definitional unfolding of `Metric.normalizedSphericalCapArea`. -/
 theorem normalizedSphericalCapArea_def (n : ℕ) (γ : ℝ) :
     normalizedSphericalCapArea n γ = unitSphereAreaRatio n * sphericalCapSineIntegral n γ := by rfl
@@ -573,6 +598,7 @@ theorem uniformSphereMeasure_openSphericalCap_euclideanSpace_toReal {n : ℕ} (h
   simpa only [finrank_euclideanSpace_fin] using
     uniformSphereMeasure_openSphericalCap_toReal
       (E := EuclideanSpace ℝ (Fin n)) (by simpa using hn) hv hγ
+
 /-- Euclidean specialization of `Metric.uniformSphereMeasure_closedSphericalCap_toReal` (`2 ≤ n`).
 -/
 theorem uniformSphereMeasure_closedSphericalCap_euclideanSpace_toReal {n : ℕ} (hn : 2 ≤ n)
@@ -588,21 +614,26 @@ theorem uniformSphereMeasure_closedSphericalCap_euclideanSpace_toReal {n : ℕ} 
 /-- At colatitude `0`, `Metric.sphericalCapSineIntegral n 0 = 0`. -/
 @[simp, grind =] theorem sphericalCapSineIntegral_zero (n : ℕ) :
     sphericalCapSineIntegral n 0 = 0 := by simp [sphericalCapSineIntegral_def]
+
 /-- At colatitude `0`, `Metric.normalizedSphericalCapArea n 0 = 0`. -/
 @[simp, grind =] theorem normalizedSphericalCapArea_zero (n : ℕ) :
     normalizedSphericalCapArea n 0 = 0 := by simp [normalizedSphericalCapArea_def]
+
 /-- In dimension `0`, `Metric.normalizedSphericalCapArea 0 γ = 0`. -/
 @[simp, grind =] theorem normalizedSphericalCapArea_zero_dim (γ : ℝ) :
     normalizedSphericalCapArea 0 γ = 0 := by simp [normalizedSphericalCapArea_def]
+
 /-- In dimension `1`, `Metric.normalizedSphericalCapArea 1 γ = 0`. -/
 @[simp, grind =] theorem normalizedSphericalCapArea_one_dim (γ : ℝ) :
     normalizedSphericalCapArea 1 γ = 0 := by simp [normalizedSphericalCapArea_def]
+
 /-- In dimension `2` (`S^1 ⊆ ℝ^2`), `normalizedSphericalCapArea 2 γ = γ / π` for all `γ : ℝ`. -/
 theorem normalizedSphericalCapArea_two (γ : ℝ) :
     normalizedSphericalCapArea 2 γ = γ / Real.pi := by
   rw [normalizedSphericalCapArea_def, unitSphereAreaRatio_two, sphericalCapSineIntegral_def,
     Nat.sub_self]
   simp only [pow_zero, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one]; ring
+
 /-- In dimension `3` (`S^2 ⊆ ℝ^3`), `normalizedSphericalCapArea 3 γ = (1 - cos γ) / 2` for all
 `γ : ℝ`. -/
 theorem normalizedSphericalCapArea_three (γ : ℝ) :
@@ -655,18 +686,21 @@ theorem normalizedSphericalCapArea_pi_div_two {n : ℕ} (hn : 2 ≤ n) :
 theorem hasStrictDerivAt_sphericalCapSineIntegral (n : ℕ) (γ : ℝ) :
     HasStrictDerivAt (sphericalCapSineIntegral n) (Real.sin γ ^ (n - 2)) γ :=
   (by fun_prop : Continuous fun θ : ℝ ↦ Real.sin θ ^ (n - 2)).integral_hasStrictDerivAt 0 γ
+
 /-- Strict derivative of `Metric.normalizedSphericalCapArea n` at every `γ : ℝ`:
 `HasStrictDerivAt (normalizedSphericalCapArea n) (unitSphereAreaRatio n * sin γ ^ (n - 2)) γ`. -/
 theorem hasStrictDerivAt_normalizedSphericalCapArea (n : ℕ) (γ : ℝ) :
     HasStrictDerivAt (normalizedSphericalCapArea n)
       (unitSphereAreaRatio n * Real.sin γ ^ (n - 2)) γ :=
   (hasStrictDerivAt_sphericalCapSineIntegral n γ).const_mul (unitSphereAreaRatio n)
+
 /-- Derivative of `Metric.normalizedSphericalCapArea n` at every `γ : ℝ`:
 `HasDerivAt (normalizedSphericalCapArea n) (unitSphereAreaRatio n * sin γ ^ (n - 2)) γ`. -/
 theorem hasDerivAt_normalizedSphericalCapArea (n : ℕ) (γ : ℝ) :
     HasDerivAt (normalizedSphericalCapArea n)
       (unitSphereAreaRatio n * Real.sin γ ^ (n - 2)) γ :=
   (hasStrictDerivAt_normalizedSphericalCapArea n γ).hasDerivAt
+
 /-- For every `n : ℕ`, `Metric.normalizedSphericalCapArea n` is globally continuous on `ℝ`. -/
 theorem continuous_normalizedSphericalCapArea (n : ℕ) :
     Continuous (normalizedSphericalCapArea n) :=
@@ -702,6 +736,7 @@ theorem normalizedSphericalCapArea_mem_Icc {n : ℕ} (hn : 2 ≤ n) {γ : ℝ}
 /-! ### Inverse Spherical Cap Colatitude Angle `Metric.sphericalCapAngle` -/
 
 private def signedCapProfile (n : ℕ) (γ : ℝ) : ℝ := 2 * normalizedSphericalCapArea n γ - 1
+
 private lemma strictMonoOn_signedCapProfile {n : ℕ} (hn : 2 ≤ n) :
     StrictMonoOn (signedCapProfile n) (Icc 0 Real.pi) := fun _ h₁ _ h₂ hlt ↦ by
   dsimp only [signedCapProfile]; linarith [strictMonoOn_normalizedSphericalCapArea hn h₁ h₂ hlt]
@@ -739,16 +774,19 @@ theorem existsUnique_sphericalCapAngle {n : ℕ} (hn : 2 ≤ n) {a : ℝ} (ha : 
 outside that domain. -/
 def sphericalCapAngle (n : ℕ) (a : ℝ) : ℝ :=
   if h : 2 ≤ n ∧ a ∈ Icc (-1 : ℝ) 1 then (existsUnique_sphericalCapAngle h.1 h.2).choose else 0
+
 /-- Definitional unfolding of `Metric.sphericalCapAngle`. -/
 theorem sphericalCapAngle_def (n : ℕ) (a : ℝ) :
     sphericalCapAngle n a =
       if h : 2 ≤ n ∧ a ∈ Icc (-1 : ℝ) 1 then (existsUnique_sphericalCapAngle h.1 h.2).choose
       else 0 := by rfl
+
 /-- For `n ≥ 2` and `a ∈ [-1, 1]`, `Metric.sphericalCapAngle n a` lies in `[0, π]`. -/
 theorem sphericalCapAngle_mem_Icc {n : ℕ} (hn : 2 ≤ n) {a : ℝ} (ha : a ∈ Icc (-1 : ℝ) 1) :
     sphericalCapAngle n a ∈ Icc 0 Real.pi := by
   rw [sphericalCapAngle_def, dite_eq_left ⟨hn, ha⟩]
   exact (existsUnique_sphericalCapAngle hn ha).choose_spec.1.1
+
 /-- Defining right-inverse identity: for `n ≥ 2` and `a ∈ [-1, 1]`,
 `normalizedSphericalCapArea n (sphericalCapAngle n a) = (1 + a) / 2`. -/
 theorem normalizedSphericalCapArea_sphericalCapAngle {n : ℕ} (hn : 2 ≤ n) {a : ℝ}
@@ -789,12 +827,14 @@ private lemma sphericalCapAngle_eq_orderIso_symm {n : ℕ} (hn : 2 ≤ n) {a : �
 @[simp, grind =] theorem sphericalCapAngle_neg_one {n : ℕ} (hn : 2 ≤ n) :
     sphericalCapAngle n (-1) = 0 :=
   (sphericalCapAngle_eq_iff hn ⟨le_rfl, by norm_num⟩).mpr ⟨⟨le_rfl, Real.pi_pos.le⟩, by simp⟩
+
 /-- At `a = 0` in dimension `n ≥ 2`, `sphericalCapAngle n 0 = π / 2`. -/
 @[simp, grind =] theorem sphericalCapAngle_zero {n : ℕ} (hn : 2 ≤ n) :
     sphericalCapAngle n 0 = Real.pi / 2 :=
   (sphericalCapAngle_eq_iff hn ⟨by norm_num, by norm_num⟩).mpr
     ⟨⟨by positivity, by linarith [Real.pi_pos]⟩, by
       rw [normalizedSphericalCapArea_pi_div_two hn]; norm_num⟩
+
 /-- At `a = 1` in dimension `n ≥ 2`, `sphericalCapAngle n 1 = π`. -/
 @[simp, grind =] theorem sphericalCapAngle_one {n : ℕ} (hn : 2 ≤ n) :
     sphericalCapAngle n 1 = Real.pi :=
@@ -810,10 +850,12 @@ theorem sphericalCapAngle_neg {n : ℕ} (hn : 2 ≤ n) {a : ℝ} (ha : a ∈ Icc
     ⟨⟨by linarith, by linarith⟩, ?_⟩
   rw [normalizedSphericalCapArea_pi_sub hn, normalizedSphericalCapArea_sphericalCapAngle hn ha]
   ring
+
 /-- Even symmetry of `sin (sphericalCapAngle n a)` on `[-1, 1]` for `n ≥ 2`. -/
 theorem sin_sphericalCapAngle_neg {n : ℕ} (hn : 2 ≤ n) {a : ℝ} (ha : a ∈ Icc (-1 : ℝ) 1) :
     Real.sin (sphericalCapAngle n (-a)) = Real.sin (sphericalCapAngle n a) := by
   rw [sphericalCapAngle_neg hn ha, Real.sin_pi_sub]
+
 /-- Odd symmetry of `cos (sphericalCapAngle n a)` on `[-1, 1]` for `n ≥ 2`. -/
 theorem cos_sphericalCapAngle_neg {n : ℕ} (hn : 2 ≤ n) {a : ℝ} (ha : a ∈ Icc (-1 : ℝ) 1) :
     Real.cos (sphericalCapAngle n (-a)) = -Real.cos (sphericalCapAngle n a) := by
@@ -842,16 +884,19 @@ theorem sphericalCapAngle_mem_Ioo {n : ℕ} (hn : 2 ≤ n) {a : ℝ} (ha : a ∈
       strictMonoOn_sphericalCapAngle hn ⟨le_rfl, by norm_num⟩ ha_icc ha.1,
     sphericalCapAngle_one hn ▸
       strictMonoOn_sphericalCapAngle hn ha_icc ⟨by norm_num, le_rfl⟩ ha.2⟩
+
 /-- For `n ≥ 2` and `a ∈ (-1, 1)`, `sin (sphericalCapAngle n a)` is strictly positive. -/
 theorem sin_sphericalCapAngle_pos {n : ℕ} (hn : 2 ≤ n) {a : ℝ} (ha : a ∈ Ioo (-1 : ℝ) 1) :
     0 < Real.sin (sphericalCapAngle n a) :=
   Real.sin_pos_of_pos_of_lt_pi (sphericalCapAngle_mem_Ioo hn ha).1
     (sphericalCapAngle_mem_Ioo hn ha).2
+
 /-- For `n ≥ 2` and `a ∈ [-1, 1]`, `sin (sphericalCapAngle n a)` is nonnegative. -/
 theorem sin_sphericalCapAngle_nonneg {n : ℕ} (hn : 2 ≤ n) {a : ℝ} (ha : a ∈ Icc (-1 : ℝ) 1) :
     0 ≤ Real.sin (sphericalCapAngle n a) :=
   Real.sin_nonneg_of_nonneg_of_le_pi (sphericalCapAngle_mem_Icc hn ha).1
     (sphericalCapAngle_mem_Icc hn ha).2
+
 /-- For `n ≥ 2` and `a ∈ [0, 1]`, `Metric.sphericalCapAngle n a` lies in `[π / 2, π]`. -/
 theorem sphericalCapAngle_mem_Icc_pi_div_two {n : ℕ} (hn : 2 ≤ n) {a : ℝ}
     (ha : a ∈ Icc (0 : ℝ) 1) : sphericalCapAngle n a ∈ Icc (Real.pi / 2) Real.pi :=
@@ -897,24 +942,28 @@ theorem sphericalCapAngle_two {a : ℝ} (ha : a ∈ Icc (-1 : ℝ) 1) :
     ⟨⟨div_nonneg (mul_nonneg hpi_pos.le (by linarith [ha.1])) zero_le_two,
       by nlinarith [ha.2, hpi_pos]⟩, ?_⟩
   rw [normalizedSphericalCapArea_two]; field_simp [hpi_pos.ne']
+
 /-- Explicit sine formula in dimension `2`: for `a ∈ [-1, 1]`,
 `sin (sphericalCapAngle 2 a) = cos (π * a / 2)`. -/
 theorem sin_sphericalCapAngle_two {a : ℝ} (ha : a ∈ Icc (-1 : ℝ) 1) :
     Real.sin (sphericalCapAngle 2 a) = Real.cos (Real.pi * a / 2) := by
   rw [sphericalCapAngle_two ha, show Real.pi * (1 + a) / 2 = Real.pi * a / 2 + Real.pi / 2 by ring,
     Real.sin_add_pi_div_two]
+
 /-- Explicit cosine formula in dimension `3`: for `a ∈ [-1, 1]`, `cos (sphericalCapAngle 3 a) = -a`.
 -/
 theorem cos_sphericalCapAngle_three {a : ℝ} (ha : a ∈ Icc (-1 : ℝ) 1) :
     Real.cos (sphericalCapAngle 3 a) = -a := by
   have h := normalizedSphericalCapArea_sphericalCapAngle (by decide : 2 ≤ 3) ha
   rw [normalizedSphericalCapArea_three] at h; linarith
+
 /-- Explicit arccosine formula in dimension `3`: for `a ∈ [-1, 1]`,
 `sphericalCapAngle 3 a = arccos (-a)`. -/
 theorem sphericalCapAngle_three {a : ℝ} (ha : a ∈ Icc (-1 : ℝ) 1) :
     sphericalCapAngle 3 a = Real.arccos (-a) := by
   obtain ⟨h0, hpi⟩ := sphericalCapAngle_mem_Icc (by decide : 2 ≤ 3) ha
   rw [← cos_sphericalCapAngle_three ha, Real.arccos_cos h0 hpi]
+
 /-- Explicit squared-sine formula in dimension `3`: for `a ∈ [-1, 1]`,
 `sin (sphericalCapAngle 3 a) ^ 2 = 1 - a ^ 2`. -/
 theorem sin_sq_sphericalCapAngle_three {a : ℝ} (ha : a ∈ Icc (-1 : ℝ) 1) :

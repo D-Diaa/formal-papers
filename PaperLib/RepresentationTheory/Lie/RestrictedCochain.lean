@@ -1104,19 +1104,28 @@ instance instModuleTwoCochain : Module R (TwoCochain p R L) where
 variable {p R L}
 
 @[simp] theorem TwoCochain.zero_cochain : (0 : TwoCochain p R L).cochain = 0 := (rfl)
+
 @[simp] theorem TwoCochain.zero_map : (0 : TwoCochain p R L).map = 0 := (rfl)
+
 @[simp] theorem TwoCochain.add_cochain (x y : TwoCochain p R L) :
     (x + y).cochain = x.cochain + y.cochain := (rfl)
+
 @[simp] theorem TwoCochain.add_map (x y : TwoCochain p R L) :
     (x + y).map = x.map + y.map := (rfl)
+
 @[simp] theorem TwoCochain.neg_cochain (x : TwoCochain p R L) : (-x).cochain = -x.cochain := (rfl)
+
 @[simp] theorem TwoCochain.neg_map (x : TwoCochain p R L) : (-x).map = -x.map := (rfl)
+
 @[simp] theorem TwoCochain.sub_cochain (x y : TwoCochain p R L) :
     (x - y).cochain = x.cochain - y.cochain := (rfl)
+
 @[simp] theorem TwoCochain.sub_map (x y : TwoCochain p R L) :
     (x - y).map = x.map - y.map := (rfl)
+
 @[simp] theorem TwoCochain.smul_cochain (a : R) (x : TwoCochain p R L) :
     (a • x).cochain = a • x.cochain := (rfl)
+
 @[simp] theorem TwoCochain.smul_map (a : R) (x : TwoCochain p R L) :
     (a • x).map = a • x.map := (rfl)
 

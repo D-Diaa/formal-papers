@@ -79,6 +79,7 @@ private lemma measurePreserving_complexFrameEquiv [Fintype X] [Fintype I] :
           (PiLp.volume_preserving_symm_measurableEquiv_toLp (fun _ : X ↦ ℂ)))))
 
 private noncomputable def rePartHom : ℂ →+ ℝ := ⟨⟨Complex.re, Complex.zero_re⟩, Complex.add_re⟩
+
 private noncomputable def imPartHom : ℂ →+ ℝ := ⟨⟨Complex.im, Complex.zero_im⟩, Complex.add_im⟩
 
 private noncomputable def mvPolyComplexPart {ι : Type*} (f : ℂ →+ ℝ) (Q : MvPolynomial ι ℂ) :

@@ -151,7 +151,9 @@ def discAutMap (a z : ℂ) : ℂ := (a + z) / (1 + starRingEnd ℂ a * z)
 theorem discAutMap_def (a z : ℂ) : discAutMap a z = (a + z) / (1 + starRingEnd ℂ a * z) := rfl
 
 @[simp, grind =] theorem discAutMap_zero_left (z : ℂ) : discAutMap 0 z = z := by simp [discAutMap]
+
 @[simp, grind =] theorem discAutMap_apply_zero (a : ℂ) : discAutMap a 0 = a := by simp [discAutMap]
+
 @[simp] theorem discAutMap_apply_neg_self (a : ℂ) : discAutMap a (-a) = 0 := by simp [discAutMap]
 
 /-- Identification of `discAutMap a z` with `blaschkeFactor (-a) z`. -/

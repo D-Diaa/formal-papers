@@ -31,10 +31,12 @@ section GridAndTaylor
 def taylorGridPoint (d M : ℕ) (a : Fin d → Fin (M + 1)) : Fin d → ℝ := fun j ↦
   if (a j).val = 0 then 1 / (2 * (M : ℝ))
   else if (a j).val = M then 1 - 1 / (2 * (M : ℝ)) else (a j : ℝ) / (M : ℝ)
+
 /-- Definitional expansion of `ReluNetwork.taylorGridPoint`. -/
 theorem taylorGridPoint_def (d M : ℕ) (a : Fin d → Fin (M + 1)) :
     taylorGridPoint d M a = fun j ↦ if (a j).val = 0 then 1 / (2 * (M : ℝ))
       else if (a j).val = M then 1 - 1 / (2 * (M : ℝ)) else (a j : ℝ) / (M : ℝ) := by rfl
+
 /-- Coordinatewise formula for `ReluNetwork.taylorGridPoint`. -/
 theorem taylorGridPoint_apply (d M : ℕ) (a : Fin d → Fin (M + 1)) (j : Fin d) :
     taylorGridPoint d M a j = if (a j).val = 0 then 1 / (2 * (M : ℝ))
@@ -83,6 +85,7 @@ theorem norm_sub_taylorGridPoint_le {d M : ℕ} (hM : 1 ≤ M) {z : Fin d → �
 /-- Index type `(k, ι, mask)` for monomials of total degree `k ≤ s` in `d` variables. -/
 abbrev TaylorTermIdx (d s : ℕ) : Type :=
   Σ k : Fin (s + 1), (Fin k.val → Fin d) × (Fin k.val → Bool)
+
 /-- Cardinality bound `Fintype.card (TaylorTermIdx d s) ≤ (s + 1) * (2 * d + 1) ^ s`. -/
 theorem card_taylorTermIdx_le (d s : ℕ) :
     Fintype.card (TaylorTermIdx d s) ≤ (s + 1) * (2 * d + 1) ^ s := by
@@ -100,6 +103,7 @@ def taylorMonomialCoeff {d k : ℕ}
   (k.factorial : ℝ)⁻¹ * T (fun r ↦ Pi.single (ι r) (1 : ℝ)) *
     ((-1 : ℝ) ^ (Finset.univ.filter fun r ↦ !mask r).card *
       ∏ r : Fin k, if mask r then 1 else c (ι r))
+
 /-- Definitional expansion of `ReluNetwork.taylorMonomialCoeff`. -/
 theorem taylorMonomialCoeff_def {d k : ℕ}
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin k ↦ Fin d → ℝ) ℝ)
@@ -111,6 +115,7 @@ theorem taylorMonomialCoeff_def {d k : ℕ}
 /-- Monomial product `∏ r, (if mask r then z (ι r) else 1)` in `z : Fin d → ℝ`. -/
 def taylorMonomialProd {d k : ℕ} (ι : Fin k → Fin d) (mask : Fin k → Bool)
     (z : Fin d → ℝ) : ℝ := ∏ r : Fin k, if mask r then z (ι r) else 1
+
 /-- Definitional expansion of `ReluNetwork.taylorMonomialProd`. -/
 theorem taylorMonomialProd_def {d k : ℕ} (ι : Fin k → Fin d) (mask : Fin k → Bool)
     (z : Fin d → ℝ) :
@@ -173,6 +178,7 @@ theorem abs_taylorMonomialCoeff_le {d k : ℕ}
 def taylorTermCoeff {d s : ℕ} (f : (Fin d → ℝ) → ℝ) (c : Fin d → ℝ)
     (idx : TaylorTermIdx d s) : ℝ :=
   taylorMonomialCoeff (iteratedFDeriv ℝ idx.1.val f c) c idx.2.1 idx.2.2
+
 /-- Definitional expansion of `ReluNetwork.taylorTermCoeff`. -/
 theorem taylorTermCoeff_def {d s : ℕ} (f : (Fin d → ℝ) → ℝ) (c : Fin d → ℝ)
     (idx : TaylorTermIdx d s) : taylorTermCoeff f c idx =
@@ -229,16 +235,21 @@ theorem compArch_le_of_le {L₁ L₂ B : ℕ} {p₁ : Fin (L₁ + 2) → ℕ} {p
 /-- Input width of `compArch p₁ p₂` equals `p₁ 0`. -/
 theorem compArch_zero {L₁ L₂ : ℕ} (p₁ : Fin (L₁ + 2) → ℕ) (p₂ : Fin (L₂ + 2) → ℕ) :
     compArch p₁ p₂ 0 = p₁ 0 := rfl
+
 private lemma addLayerArch_zero {L : ℕ} (p : Fin (L + 2) → ℕ) : addLayerArch p 0 = p 0 := rfl
+
 /-- Input width of `castDepthArch hL p` equals `p 0`. -/
 theorem castDepthArch_zero {L₁ L₂ : ℕ} (hL : L₁ = L₂) (p : Fin (L₁ + 2) → ℕ) :
     castDepthArch hL p 0 = p 0 := by subst hL; rfl
+
 /-- Output width of `castDepthArch hL p` equals `p (Fin.last (L₁ + 1))`. -/
 theorem castDepthArch_last {L₁ L₂ : ℕ} (hL : L₁ = L₂) (p : Fin (L₁ + 2) → ℕ) :
     castDepthArch hL p (Fin.last (L₂ + 1)) = p (Fin.last (L₁ + 1)) := by subst hL; rfl
+
 /-- Index formula for `castDepthArch hL p j`. -/
 theorem castDepthArch_eq_finCast {L₁ L₂ : ℕ} (hL : L₁ = L₂) (p : Fin (L₁ + 2) → ℕ)
     (j : Fin (L₂ + 2)) : castDepthArch hL p j = p ⟨j.val, by omega⟩ := by subst hL; rfl
+
 /-- Layer-width upper bound transfers along `castDepthArch`. -/
 theorem le_of_castDepthArch {L₁ L₂ B : ℕ} (hL : L₁ = L₂) {p : Fin (L₁ + 2) → ℕ}
     (hp : ∀ j, p j ≤ B) (j : Fin (L₂ + 2)) : castDepthArch hL p j ≤ B := by subst hL; exact hp j
@@ -249,6 +260,7 @@ def transportParams : ∀ {L₁ L₂ : ℕ} (hL : L₁ = L₂) {p : Fin (L₁ + 
     {q : Fin (L₂ + 2) → ℕ}, Params L₁ p → (∀ j, castDepthArch hL p j = q j) → Params L₂ q
   | _, _, rfl, _, _, θ, hq =>
     castArch θ fun j ↦ (castDepthArch_eq_finCast rfl _ j).symm.trans (hq j)
+
 /-- Exact evaluation identity for `transportParams`. -/
 theorem eval_transportParams {L₁ L₂ : ℕ} (hL : L₁ = L₂) {p : Fin (L₁ + 2) → ℕ}
     {q : Fin (L₂ + 2) → ℕ} (θ : Params L₁ p) (hq : ∀ j, castDepthArch hL p j = q j)
@@ -256,12 +268,14 @@ theorem eval_transportParams {L₁ L₂ : ℕ} (hL : L₁ = L₂) {p : Fin (L₁
     (z : Fin (q 0) → ℝ) (i : Fin (q (Fin.last (L₂ + 1)))) :
     eval (transportParams hL θ hq) z i = eval θ (castVec h0 z) (Fin.cast hl i) := by
   subst hL; exact (congrFun (eval_castArch θ _ z) i).trans (by rw [castVec_apply])
+
 /-- Weight boundedness transfers along `transportParams`. -/
 theorem isWeightBounded_transportParams {L₁ L₂ : ℕ} (hL : L₁ = L₂)
     {p : Fin (L₁ + 2) → ℕ} {q : Fin (L₂ + 2) → ℕ} {θ : Params L₁ p}
     (hq : ∀ j, castDepthArch hL p j = q j) {B : ℝ} (hθ : IsWeightBounded θ B) :
     IsWeightBounded (transportParams hL θ hq) B := by
   subst hL; exact (isWeightBounded_castArch θ _ B).mpr hθ
+
 /-- Total sparsity is preserved by `transportParams`. -/
 theorem totalSparsity_transportParams {L₁ L₂ : ℕ} (hL : L₁ = L₂)
     {p : Fin (L₁ + 2) → ℕ} {q : Fin (L₂ + 2) → ℕ} (θ : Params L₁ p)
@@ -275,12 +289,14 @@ theorem eval_widen_apply {L : ℕ} {p q : Fin (L + 2) → ℕ} (θ : Params L p)
     (z : Fin (q 0) → ℝ) (i : Fin (q (Fin.last (L + 1)))) :
     eval (widenParams θ hle) z i = eval θ (castVec h0.symm z) (Fin.cast hl.symm i) := by
   rw [eval_widenParams θ hle h0 hl z, castVec_apply]
+
 /-- Coordinate-applied evaluation identity for `padDepth`. -/
 theorem eval_pad_apply {L : ℕ} (k : ℕ) {p : Fin (L + 2) → ℕ} (θ : Params L p)
     (z : Fin (padArch p k 0) → ℝ) (i : Fin (padArch p k (Fin.last (L + k + 1)))) :
     eval (padDepth θ k) z i =
       eval θ (castVec (padArch_zero_idx p k) z) (Fin.cast (padArch_last p k) i) := by
   rw [eval_padDepth θ k z, castVec_apply]
+
 /-- Coordinate-applied evaluation identity for `compParams`. -/
 theorem eval_comp_apply {L₁ L₂ : ℕ} {p₁ : Fin (L₁ + 2) → ℕ} {p₂ : Fin (L₂ + 2) → ℕ}
     (θ₁ : Params L₁ p₁) (θ₂ : Params L₂ p₂) (h : p₁ (Fin.last (L₁ + 1)) = p₂ 0)
@@ -289,12 +305,14 @@ theorem eval_comp_apply {L₁ L₂ : ℕ} {p₁ : Fin (L₁ + 2) → ℕ} {p₂ 
       (castVec (compArch_zero p₁ p₂) z))) (Fin.cast (compArch_last p₁ p₂) i) :=
   (congrFun (eval_compParams θ₁ θ₂ h (castVec (compArch_zero p₁ p₂) z)) i).trans
     (castVec_apply (compArch_last p₁ p₂).symm _ i)
+
 private lemma eval_addLayer_apply {L : ℕ} {p : Fin (L + 2) → ℕ} (θ : Params L p)
     (z : Fin (addLayerArch p 0) → ℝ) (i : Fin (addLayerArch p (Fin.last (L + 2)))) :
     eval (addLayerParams θ) z i =
       eval θ (castVec (addLayerArch_zero p) z) (Fin.cast (addLayerArch_last p) i) :=
   (congrFun (eval_addLayerParams θ (castVec (addLayerArch_zero p) z)) i).trans
     (castVec_apply (addLayerArch_last p).symm _ i)
+
 /-- Coordinate-applied evaluation identity for `scaleByTwoPowParams`. -/
 theorem eval_scaleByTwoPowParams_apply (r k : ℕ) (z : Fin (scaleByTwoPowArch r k 0) → ℝ)
     (i : Fin (scaleByTwoPowArch r k (Fin.last (k + 1)))) :
@@ -302,11 +320,13 @@ theorem eval_scaleByTwoPowParams_apply (r k : ℕ) (z : Fin (scaleByTwoPowArch r
       ((scaleByTwoPowArch_last r k).trans (scaleByTwoPowArch_zero r k).symm) i) :=
   (congrFun (eval_scaleByTwoPowParams r k (castVec (scaleByTwoPowArch_zero r k) z)) i).trans
     (by rw [castVec_apply]; rfl)
+
 /-- Dividing a scalar with `|x| ≤ 2^k` by `2^k` gives a weight bounded by `1`. -/
 theorem abs_mul_inv_two_pow_le_one {x : ℝ} {k : ℕ} (hx : |x| ≤ (2 : ℝ) ^ k) :
     |x * ((2 : ℝ) ^ k)⁻¹| ≤ 1 := by
   have h2 : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
   rw [abs_mul, abs_inv, abs_of_pos h2]; exact (div_le_one h2).mpr hx
+
 /-- Total sparsity of a scalar constant network `constParams d fun _ ↦ c` is at most `2`. -/
 theorem totalSparsity_const1_le {d : ℕ} (c : ℝ) :
     totalSparsity (constParams d fun _ : Fin 1 ↦ c) ≤ 2 := by
@@ -344,6 +364,7 @@ private def scalar131 (w₀ v w₁ : Fin 3 → ℝ) : Params 1 ![1, 3, 1] where
     (Matrix.of fun i _ ↦ w₀ i) (Fin.cases (Matrix.of fun _ i ↦ w₁ i) fun j ↦ j.elim0)
   shifts := Fin.cases (motive := fun j : Fin 1 ↦ Fin (![1, 3, 1] j.succ.castSucc) → ℝ)
     v fun j ↦ j.elim0
+
 private lemma eval_scalar131 (w₀ v w₁ : Fin 3 → ℝ) (z : Fin 1 → ℝ) :
     eval (scalar131 w₀ v w₁) z = fun _ ↦ ∑ i : Fin 3, w₁ i * Real.relu (w₀ i * z 0 - v i) := by
   let z' : Fin (![1, 3, 1] 0) → ℝ := z
@@ -352,11 +373,13 @@ private lemma eval_scalar131 (w₀ v w₁ : Fin 3 → ℝ) (z : Fin 1 → ℝ) :
   change (Matrix.of fun _ i ↦ w₁ i).mulVec
     (reluVec v ((Matrix.of fun i _ ↦ w₀ i).mulVec z)) 0 = _
   simp [Matrix.mulVec_apply_eq_sum, reluVec_apply]
+
 private lemma isWeightBounded_scalar131 {w₀ v w₁ : Fin 3 → ℝ}
     (h0 : ∀ i, |w₀ i| ≤ 1) (hv : ∀ i, |v i| ≤ 1) (h1 : ∀ i, |w₁ i| ≤ 1) :
     IsWeightBounded (scalar131 w₀ v w₁) 1 :=
   ⟨fun j i k ↦ by fin_cases j <;> [exact h0 i; exact h1 k],
     fun j i ↦ by obtain rfl : j = 0 := Fin.eq_zero j; exact hv i⟩
+
 private lemma totalSparsity_scalar131_le (w₀ v w₁ : Fin 3 → ℝ) :
     totalSparsity (scalar131 w₀ v w₁) ≤ 9 := by
   rw [totalSparsity_def, hiddenSparsity_def, Fin.sum_univ_one]
@@ -369,12 +392,15 @@ private lemma totalSparsity_scalar131_le (w₀ v w₁ : Fin 3 → ℝ) :
 `clipIccParamsUnif`, with input/output width `1` and all layer widths at most `4`. -/
 @[expose] def affine1DUnifArch (k : ℕ) : Fin (1 + 1 + k + 2) → ℕ :=
   compArch ![1, 3, 1] (scaleByTwoPowArch 1 k)
+
 /-- Input width of `affine1DUnifArch k` equals `1`. -/
 @[simp, grind =] theorem affine1DUnifArch_zero (k : ℕ) : affine1DUnifArch k 0 = 1 := rfl
+
 /-- Output width of `affine1DUnifArch k` equals `1`. -/
 @[simp, grind =] theorem affine1DUnifArch_last (k : ℕ) :
     affine1DUnifArch k (Fin.last (1 + 1 + k + 1)) = 1 :=
   (compArch_last _ _).trans (scaleByTwoPowArch_last 1 k)
+
 /-- Every layer width of `affine1DUnifArch k` is at most `4`. -/
 theorem affine1DUnifArch_le (k : ℕ) (j : Fin (1 + 1 + k + 2)) : affine1DUnifArch k j ≤ 4 :=
   compArch_le_of_le (fun t ↦ by fin_cases t <;> decide) (by simp) (scaleByTwoPowArch_le 1 k) j
@@ -400,6 +426,7 @@ private lemma eval_scaled131_eq (θ : Params 1 ![1, 3, 1]) (k : ℕ) (f : ℝ �
       (congrArg (fun x ↦ f x * ((2 : ℝ) ^ k)⁻¹) ((castVec_apply _ _ _).trans rfl))
   have hpow : (2 : ℝ) ^ k ≠ 0 := by positivity
   exact ((h1.trans h2).trans (congrArg ((2 : ℝ) ^ k * ·) h3)).trans (by field_simp [hpow])
+
 private lemma totalSparsity_scaled131_le (θ : Params 1 ![1, 3, 1]) (hθ : totalSparsity θ ≤ 9)
     (k : ℕ) : totalSparsity (compParams θ (scaleByTwoPowParams 1 k) rfl) ≤ 32 * (k + 1) := by
   have := totalSparsity_compParams_le θ (scaleByTwoPowParams 1 k) rfl
@@ -410,6 +437,7 @@ def affine1DParamsUnif (k : ℕ) (c b : ℝ) : Params (1 + 1 + k) (affine1DUnifA
   let s := ((2 : ℝ) ^ k)⁻¹
   compParams (scalar131 ![1, -1, 0] ![0, 0, -1] ![c * s, -(c * s), b * s])
     (scaleByTwoPowParams 1 k) rfl
+
 /-- Exact evaluation formula for `affine1DParamsUnif k c b`. -/
 theorem eval_affine1DParamsUnif (k : ℕ) (c b : ℝ) (z : Fin (affine1DUnifArch k 0) → ℝ)
     (i : Fin (affine1DUnifArch k (Fin.last (1 + 1 + k + 1)))) :
@@ -420,6 +448,7 @@ theorem eval_affine1DParamsUnif (k : ℕ) (c b : ℝ) (z : Fin (affine1DUnifArch
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, one_mul, neg_one_mul,
     zero_mul, sub_zero, zero_sub, neg_neg, Real.relu_of_nonneg zero_le_one, mul_one]
   linear_combination (c * ((2 : ℝ) ^ k)⁻¹) * Real.relu_sub_relu_neg (v 0)
+
 /-- `affine1DParamsUnif k c b` is `1`-weight-bounded when `|c|, |b| ≤ 2^k`. -/
 theorem isWeightBounded_affine1DParamsUnif {k : ℕ} {c b : ℝ} (hc : |c| ≤ (2 : ℝ) ^ k)
     (hb : |b| ≤ (2 : ℝ) ^ k) : IsWeightBounded (affine1DParamsUnif k c b) 1 :=
@@ -428,10 +457,12 @@ theorem isWeightBounded_affine1DParamsUnif {k : ℕ} {c b : ℝ} (hc : |c| ≤ (
     fun i ↦ by fin_cases i <;> [exact abs_mul_inv_two_pow_le_one hc;
       (change |-(c * ((2 : ℝ) ^ k)⁻¹)| ≤ 1; rw [abs_neg]; exact abs_mul_inv_two_pow_le_one hc);
       exact abs_mul_inv_two_pow_le_one hb]) (isWeightBounded_scaleByTwoPowParams 1 k)
+
 /-- Total sparsity bound for `affine1DParamsUnif k c b`. -/
 theorem totalSparsity_affine1DParamsUnif_le (k : ℕ) (c b : ℝ) :
     totalSparsity (affine1DParamsUnif k c b) ≤ 32 * (k + 1) :=
   totalSparsity_scaled131_le _ (totalSparsity_scalar131_le _ _ _) k
+
 /-- Hidden sparsity bound for `affine1DParamsUnif k c b`. -/
 theorem hiddenSparsity_affine1DParamsUnif_le (k : ℕ) (c b : ℝ) :
     hiddenSparsity (affine1DParamsUnif k c b) ≤ 32 * (k + 1) :=
@@ -443,6 +474,7 @@ private lemma relu_inv_two_pow_mul (k : ℕ) (t : ℝ) :
   rcases le_total 0 t with ht | ht
   · rw [Real.relu_of_nonneg (mul_nonneg h ht), Real.relu_of_nonneg ht]
   · rw [Real.relu_of_nonpos (mul_nonpos_of_nonneg_of_nonpos h ht), Real.relu_of_nonpos ht, mul_zero]
+
 private lemma clip_relu_eq_max_min {a b x : ℝ} (hab : a ≤ b) :
     a + Real.relu (x - a) - Real.relu (x - b) = max a (min b x) := by
   rcases le_total x a with hxa | hax <;> rcases le_total x b with hxb | hbx
@@ -461,6 +493,7 @@ def clipIccParamsUnif (k : ℕ) (lo hi : ℝ) : Params (1 + 1 + k) (affine1DUnif
   let s := ((2 : ℝ) ^ k)⁻¹
   compParams (scalar131 ![s, s, 0] ![lo * s, hi * s, -1] ![1, -1, lo * s])
     (scaleByTwoPowParams 1 k) rfl
+
 /-- Exact clipping identity for `clipIccParamsUnif k lo hi` when `lo ≤ hi`. -/
 theorem eval_clipIccParamsUnif {k : ℕ} {lo hi : ℝ} (h : lo ≤ hi)
     (z : Fin (affine1DUnifArch k 0) → ℝ)
@@ -475,12 +508,14 @@ theorem eval_clipIccParamsUnif {k : ℕ} {lo hi : ℝ} (h : lo ≤ hi)
   rw [show ((2 : ℝ) ^ k)⁻¹ * v 0 - lo * ((2 : ℝ) ^ k)⁻¹ = ((2 : ℝ) ^ k)⁻¹ * (v 0 - lo) by ring,
     show ((2 : ℝ) ^ k)⁻¹ * v 0 - hi * ((2 : ℝ) ^ k)⁻¹ = ((2 : ℝ) ^ k)⁻¹ * (v 0 - hi) by ring,
     relu_inv_two_pow_mul, relu_inv_two_pow_mul]; ring
+
 /-- Whenever `lo ≤ hi`, `eval (clipIccParamsUnif k lo hi) z i ∈ Set.Icc lo hi`. -/
 theorem eval_clipIccParamsUnif_mem_Icc {k : ℕ} {lo hi : ℝ} (h : lo ≤ hi)
     (z : Fin (affine1DUnifArch k 0) → ℝ)
     (i : Fin (affine1DUnifArch k (Fin.last (1 + 1 + k + 1)))) :
     eval (clipIccParamsUnif k lo hi) z i ∈ Set.Icc lo hi := by
   rw [eval_clipIccParamsUnif h]; exact ⟨le_max_left _ _, max_le h (min_le_left _ _)⟩
+
 /-- Clipping via `clipIccParamsUnif k lo hi` is contractive relative to `w ∈ Set.Icc lo hi`. -/
 theorem abs_eval_clipIccParamsUnif_sub_le {k : ℕ} {lo hi w : ℝ} (h : lo ≤ hi)
     (hw : w ∈ Set.Icc lo hi) (z : Fin (affine1DUnifArch k 0) → ℝ)
@@ -489,6 +524,7 @@ theorem abs_eval_clipIccParamsUnif_sub_le {k : ℕ} {lo hi w : ℝ} (h : lo ≤ 
       |z (Fin.cast (affine1DUnifArch_zero k).symm 0) - w| := by
   rw [eval_clipIccParamsUnif h]; obtain ⟨_, _⟩ := hw
   simp only [abs, min_def, max_def]; split_ifs <;> linarith
+
 /-- `clipIccParamsUnif k lo hi` is `1`-weight-bounded when `|lo|, |hi| ≤ 2^k`. -/
 theorem isWeightBounded_clipIccParamsUnif {k : ℕ} {lo hi : ℝ} (hlo : |lo| ≤ (2 : ℝ) ^ k)
     (hhi : |hi| ≤ (2 : ℝ) ^ k) : IsWeightBounded (clipIccParamsUnif k lo hi) 1 := by
@@ -501,10 +537,12 @@ theorem isWeightBounded_clipIccParamsUnif {k : ℕ} {lo hi : ℝ} (hlo : |lo| �
       [exact abs_mul_inv_two_pow_le_one hlo; exact abs_mul_inv_two_pow_le_one hhi; norm_num])
     fun i ↦ by fin_cases i <;> [norm_num; norm_num; exact abs_mul_inv_two_pow_le_one hlo])
     (isWeightBounded_scaleByTwoPowParams 1 k)
+
 /-- Total sparsity bound for `clipIccParamsUnif k lo hi`. -/
 theorem totalSparsity_clipIccParamsUnif_le (k : ℕ) (lo hi : ℝ) :
     totalSparsity (clipIccParamsUnif k lo hi) ≤ 32 * (k + 1) :=
   totalSparsity_scaled131_le _ (totalSparsity_scalar131_le _ _ _) k
+
 /-- Hidden sparsity bound for `clipIccParamsUnif k lo hi`. -/
 theorem hiddenSparsity_clipIccParamsUnif_le (k : ℕ) (lo hi : ℝ) :
     hiddenSparsity (clipIccParamsUnif k lo hi) ≤ 32 * (k + 1) :=
@@ -513,14 +551,18 @@ theorem hiddenSparsity_clipIccParamsUnif_le (k : ℕ) (lo hi : ℝ) :
 /-- Uniform width-`4` branch architecture for a single factor in `taylorBranchParams`. -/
 @[expose] def unitBranchArch (d M : ℕ) : Fin (0 + 1 + hatGridDepth M + 2) → ℕ :=
   fun l ↦ if l.val = 0 then d else if l.val = 0 + 1 + hatGridDepth M + 1 then 1 else 4
+
 /-- Input width of `unitBranchArch d M` equals `d`. -/
 @[simp, grind =] theorem unitBranchArch_zero (d M : ℕ) : unitBranchArch d M 0 = d := rfl
+
 /-- Output width of `unitBranchArch d M` equals `1`. -/
 @[simp, grind =] theorem unitBranchArch_last (d M : ℕ) :
     unitBranchArch d M (Fin.last (0 + 1 + hatGridDepth M + 1)) = 1 := by simp [unitBranchArch]
+
 /-- Every layer width of `unitBranchArch d M` is at most `max d 4`. -/
 theorem unitBranchArch_le (d M : ℕ) (l : Fin (0 + 1 + hatGridDepth M + 2)) :
     unitBranchArch d M l ≤ max d 4 := by dsimp only [unitBranchArch]; split_ifs <;> omega
+
 private lemma le_unitBranchArch {d M : ℕ} {q : Fin (0 + 1 + hatGridDepth M + 2) → ℕ}
     (hq0 : q 0 = d) (hql : q (Fin.last (0 + 1 + hatGridDepth M + 1)) = 1)
     (hq4 : ∀ l : Fin (0 + 1 + hatGridDepth M + 2), l.val ≠ 0 → q l ≤ 4) :
@@ -535,6 +577,7 @@ private lemma le_unitBranchArch {d M : ℕ} {q : Fin (0 + 1 + hatGridDepth M + 2
 
 private lemma coordHatBridge (d M : ℕ) : ![d, 1] (Fin.last (0 + 1)) = hatGridArch M 0 :=
   (hatGridArch_zero M).symm
+
 private lemma coordHatBranch_le (d M : ℕ) :
     ∀ l, compArch ![d, 1] (hatGridArch M) l ≤ unitBranchArch d M l :=
   le_unitBranchArch rfl ((compArch_last _ _).trans (hatGridArch_last M)) fun ⟨lv, hlv⟩ hl0 ↦ by
@@ -544,15 +587,19 @@ private lemma coordHatBranch_le (d M : ℕ) :
         hatGridArch_zero]; decide
     · rw [show (⟨lv, hlv⟩ : Fin _) = ⟨0 + 1 + (lv - 1), by omega⟩ from Fin.ext (by simp; omega),
         compArch_right _ _ (by omega) (by omega)]; exact hatGridArch_le M _
+
 private def coordHatBranch (d M : ℕ) (j : Fin d) (b : Fin (M + 1)) :
     Params (0 + 1 + hatGridDepth M) (unitBranchArch d M) :=
   widenParams (compParams (coordParams fun _ : Fin 1 ↦ j) (hatGridParams M b)
     (coordHatBridge d M)) (coordHatBranch_le d M)
+
 private lemma vec2_zero (d : ℕ) : d = ![d, 1] 0 := rfl
+
 private lemma eval_coord1 {d : ℕ} (j : Fin d) (z : Fin (![d, 1] 0) → ℝ)
     (i : Fin (![d, 1] (Fin.last (0 + 1)))) :
     eval (coordParams fun _ : Fin 1 ↦ j) z i = z (Fin.cast (vec2_zero d) j) :=
   (eval_coordParams (fun _ : Fin 1 ↦ j) z i).trans rfl
+
 private lemma eval_coordHatBranch (d M : ℕ) (j : Fin d) (b : Fin (M + 1))
     (z : Fin (unitBranchArch d M 0) → ℝ) :
     eval (coordHatBranch d M j b) z (Fin.cast (unitBranchArch_last d M).symm 0) =
@@ -570,10 +617,12 @@ private lemma coordIdBranch_le (d M : ℕ) :
     (padArch_le_of_le (B := 4) (by decide)
       (addLayerArch_le_of_le (by decide) (fun t ht ↦ by fin_cases t <;> simp_all) rfl)
       (addLayerArch_last ![d, 1]) (hatGridDepth M))
+
 private def coordIdBranch (d M : ℕ) (j : Fin d) :
     Params (0 + 1 + hatGridDepth M) (unitBranchArch d M) :=
   widenParams (padDepth (addLayerParams (coordParams fun _ : Fin 1 ↦ j)) (hatGridDepth M))
     (coordIdBranch_le d M)
+
 private lemma eval_coordIdBranch (d M : ℕ) (j : Fin d) (z : Fin (unitBranchArch d M 0) → ℝ) :
     eval (coordIdBranch d M j) z (Fin.cast (unitBranchArch_last d M).symm 0) =
       z (Fin.cast (unitBranchArch_zero d M).symm j) := by
@@ -591,9 +640,11 @@ private lemma constOneBranch_le (d M : ℕ) :
   le_unitBranchArch (padArch_zero_idx _ _) (padArch_last _ _)
     (padArch_le_of_le (B := 4) (by decide) (fun t ht ↦ by fin_cases t <;> simp_all) rfl
       (hatGridDepth M))
+
 private def constOneBranch (d M : ℕ) : Params (0 + 1 + hatGridDepth M) (unitBranchArch d M) :=
   widenParams (padDepth (constParams d fun _ : Fin 1 ↦ (1 : ℝ)) (hatGridDepth M))
     (constOneBranch_le d M)
+
 private lemma eval_constOneBranch (d M : ℕ) (z : Fin (unitBranchArch d M 0) → ℝ) :
     eval (constOneBranch d M) z (Fin.cast (unitBranchArch_last d M).symm 0) = 1 := by
   have h0 : padArch ![d, 1, 1] (hatGridDepth M) 0 = unitBranchArch d M 0 := padArch_zero_idx _ _
@@ -609,10 +660,12 @@ private def taylorFactorFn (d s M : ℕ) (a : Fin d → Fin (M + 1)) (idx : Tayl
     (fun r : Fin s ↦ if hr : r.val < idx.1.val then
       if idx.2.2 ⟨r.val, hr⟩ then coordIdBranch d M (idx.2.1 ⟨r.val, hr⟩)
       else constOneBranch d M else constOneBranch d M)
+
 private def taylorFactorBank (d s M : ℕ) (a : Fin d → Fin (M + 1)) (idx : TaylorTermIdx d s) :
     Params (0 + 1 + hatGridDepth M)
       (parallelFinArch d (fun _ : Fin (d + s) ↦ unitBranchArch d M)) :=
   parallelFinParams (taylorFactorFn d s M a idx) (fun _ ↦ unitBranchArch_zero d M)
+
 private lemma taylorFactorBank_last (d s M m : ℕ) :
     parallelFinArch d (fun _ : Fin (d + s) ↦ unitBranchArch d M)
       (Fin.last (0 + 1 + hatGridDepth M + 1)) = prodUnitArch (d + s) m 0 := by
@@ -626,27 +679,34 @@ private lemma taylorFactorBank_last (d s M m : ℕ) :
 /-- Uniform branch depth `taylorBranchDepth d s M m`. -/
 @[expose] def taylorBranchDepth (d s M m : ℕ) : ℕ :=
   (0 + 1 + hatGridDepth M) + 1 + prodUnitDepth (d + s) m
+
 /-- Definitional unfolding of `ReluNetwork.taylorBranchDepth`. -/
 theorem taylorBranchDepth_def (d s M m : ℕ) :
     taylorBranchDepth d s M m = (0 + 1 + hatGridDepth M) + 1 + prodUnitDepth (d + s) m := rfl
+
 /-- Closed-form formula for `ReluNetwork.taylorBranchDepth`. -/
 theorem taylorBranchDepth_eq (d s M m : ℕ) :
     taylorBranchDepth d s M m = Nat.clog 2 (max M 1) + Nat.clog 2 (d + s) * (m + 7) + 7 := by
   have := hatGridDepth_eq M; have := prodUnitDepth_eq (d + s) m; rw [taylorBranchDepth_def]; omega
+
 /-- Polynomial upper bound for `ReluNetwork.taylorBranchDepth`. -/
 theorem taylorBranchDepth_le (d s M m : ℕ) :
     taylorBranchDepth d s M m ≤ Nat.clog 2 (max M 1) + (d + s + 1) * (m + 7) + 7 := by
   have := hatGridDepth_eq M; have := prodUnitDepth_le (d + s) m; rw [taylorBranchDepth_def]; omega
+
 /-- Uniform-in-`(a, idx)` branch architecture for `taylorBranchParams d s M m a idx`. -/
 @[expose] def taylorBranchArch (d s M m : ℕ) : Fin (taylorBranchDepth d s M m + 2) → ℕ :=
   compArch (parallelFinArch d (fun _ : Fin (d + s) ↦ unitBranchArch d M)) (prodUnitArch (d + s) m)
+
 /-- Input width of `taylorBranchArch d s M m` equals `d`. -/
 @[simp, grind =] theorem taylorBranchArch_zero (d s M m : ℕ) : taylorBranchArch d s M m 0 = d :=
   (compArch_lt _ _ (Nat.zero_le _)).trans (parallelFinArch_zero _)
+
 /-- Output width of `taylorBranchArch d s M m` equals `1`. -/
 @[simp, grind =] theorem taylorBranchArch_last (d s M m : ℕ) :
     taylorBranchArch d s M m (Fin.last (taylorBranchDepth d s M m + 1)) = 1 :=
   (compArch_last _ _).trans (prodUnitArch_last (d + s) m)
+
 /-- Every layer width of `taylorBranchArch d s M m` is bounded uniformly by `52 * (d + s + 1)`. -/
 theorem taylorBranchArch_le (d s M m : ℕ) (j : Fin (taylorBranchDepth d s M m + 2)) :
     taylorBranchArch d s M m j ≤ 52 * (d + s + 1) := by
@@ -665,6 +725,7 @@ theorem taylorBranchArch_le (d s M m : ℕ) (j : Fin (taylorBranchDepth d s M m 
   exact compArch_le_of_le hbank (by rw [prodUnitArch_zero]; omega)
     (fun k ↦ (prodUnitArch_le (d + s) m k).trans
       (Nat.mul_le_mul_left 52 (max_le (by omega) (by omega)))) j
+
 /-- Uniform-architecture, `1`-weight-bounded branch network approximating
 `pouExact d M a z * taylorMonomialProd idx.2.1 idx.2.2 z` on `unitCubeSet d`. -/
 def taylorBranchParams (d s M m : ℕ) (a : Fin d → Fin (M + 1)) (idx : TaylorTermIdx d s) :
@@ -677,6 +738,7 @@ private def branchInputVec {d s M : ℕ} (a : Fin d → Fin (M + 1)) (idx : Tayl
   Fin.addCases (fun j : Fin d ↦ hatFun ((M : ℝ) * z j - (a j : ℝ)))
     (fun r : Fin s ↦ if hr : r.val < idx.1.val then
       if idx.2.2 ⟨r.val, hr⟩ then z (idx.2.1 ⟨r.val, hr⟩) else 1 else 1)
+
 private lemma prod_branchInputVec {d s M : ℕ} (a : Fin d → Fin (M + 1)) (idx : TaylorTermIdx d s)
     (z : Fin d → ℝ) : ∏ i : Fin (d + s), branchInputVec (M := M) a idx z i =
       pouExact d M a z * taylorMonomialProd idx.2.1 idx.2.2 z := by
@@ -694,6 +756,7 @@ private lemma prod_branchInputVec {d s M : ℕ} (a : Fin d → Fin (M + 1)) (idx
       (fun k _ ↦ ⟨⟨k.val, lt_of_lt_of_le k.isLt (Nat.lt_succ_iff.mp idx.1.isLt)⟩,
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, k.isLt⟩, Fin.ext rfl⟩)
       fun r hr ↦ by simp [(Finset.mem_filter.mp hr).2]
+
 private lemma eval_taylorBranchParams_eq_prodUnit (d s M m : ℕ) (a : Fin d → Fin (M + 1))
     (idx : TaylorTermIdx d s) (z : Fin (taylorBranchArch d s M m 0) → ℝ)
     (i : Fin (taylorBranchArch d s M m (Fin.last (taylorBranchDepth d s M m + 1)))) :
@@ -745,12 +808,14 @@ theorem isWeightBounded_taylorBranchParams (d s M m : ℕ) (a : Fin d → Fin (M
         (isWeightBounded_addLayerParams le_rfl (isWeightBounded_coordParams _ le_rfl)))
     all_goals exact isWeightBounded_widenParams _ zero_le_one (isWeightBounded_padDepth _ le_rfl
       (isWeightBounded_constParams _ _ le_rfl fun _ ↦ by norm_num))
+
 /-- Global range bound: `eval (taylorBranchParams d s M m a idx) z i ∈ Set.Icc 0 1`. -/
 theorem eval_taylorBranchParams_mem_Icc (d s M m : ℕ) (a : Fin d → Fin (M + 1))
     (idx : TaylorTermIdx d s) (z : Fin (taylorBranchArch d s M m 0) → ℝ)
     (i : Fin (taylorBranchArch d s M m (Fin.last (taylorBranchDepth d s M m + 1)))) :
     eval (taylorBranchParams d s M m a idx) z i ∈ Set.Icc (0 : ℝ) 1 := by
   rw [eval_taylorBranchParams_eq_prodUnit]; exact eval_prodUnitParams_mem_Icc (d + s) m _ _
+
 /-- Exact vanishing for multi-indices outside `activePouSet d M z`, globally on `ℝ^d`. -/
 theorem eval_taylorBranchParams_eq_zero_of_not_mem_activePouSet (d s M m : ℕ)
     {z : Fin d → ℝ} {a : Fin d → Fin (M + 1)} (ha : a ∉ activePouSet d M z)
@@ -763,6 +828,7 @@ theorem eval_taylorBranchParams_eq_zero_of_not_mem_activePouSet (d s M m : ℕ)
   rw [mem_activePouSet, not_forall] at ha; rcases ha with ⟨j, hj⟩; refine ⟨Fin.castAdd s j, ?_⟩
   simp only [branchInputVec, Fin.addCases_left, castVec_castVec, castVec_rfl]
   exact hatFun_eq_zero_of_abs_ge_one (not_lt.mp hj)
+
 /-- Approximation error of `taylorBranchParams d s M m a idx` on `unitCubeSet d`. -/
 theorem abs_eval_taylorBranchParams_sub_le (d s M m : ℕ) (a : Fin d → Fin (M + 1))
     (idx : TaylorTermIdx d s) {z : Fin d → ℝ} (hz : z ∈ unitCubeSet d)
@@ -777,6 +843,7 @@ theorem abs_eval_taylorBranchParams_sub_le (d s M m : ℕ) (a : Fin d → Fin (M
     (fun j ↦ by simp only [branchInputVec, Fin.addCases_left]; exact hatFun_mem_Icc _)
     fun q ↦ by simp only [branchInputVec, Fin.addCases_right]; split_ifs <;>
       [exact mem_unitCubeSet.mp hz _; exact ⟨zero_le_one, le_rfl⟩; exact ⟨zero_le_one, le_rfl⟩]
+
 /-- Total sparsity bound for `taylorBranchParams d s M m a idx`. -/
 theorem totalSparsity_taylorBranchParams_le (d s M m : ℕ) (a : Fin d → Fin (M + 1))
     (idx : TaylorTermIdx d s) : totalSparsity (taylorBranchParams d s M m a idx) ≤
@@ -816,6 +883,7 @@ theorem totalSparsity_taylorBranchParams_le (d s M m : ℕ) (a : Fin d → Fin (
     (taylorFactorBank_last d s M m)) ≤ _
   nlinarith [show k + 1 ≤ k + m + 1 by omega, show m + 1 ≤ k + m + 1 by omega,
     Nat.mul_le_mul_right (k + 1) hds4]
+
 /-- Hidden sparsity bound for `taylorBranchParams d s M m a idx`. -/
 theorem hiddenSparsity_taylorBranchParams_le (d s M m : ℕ) (a : Fin d → Fin (M + 1))
     (idx : TaylorTermIdx d s) : hiddenSparsity (taylorBranchParams d s M m a idx) ≤

@@ -53,6 +53,7 @@ variable {U V : Type*}
 conditional relation coincides with the underlying rule relation $R_0$. -/
 def SatisfiesCondModAX1 (M : (U → I) → (U → I) → I) (D : U → I) (R₀ : U → V → I)
     (Rcond : (U → I) → U → V → I) : Prop := ∀ D', M D' D = 1 → Rcond D' = R₀
+
 /-- Definitional unfolding of `SatisfiesCondModAX1`. -/
 lemma satisfiesCondModAX1_iff {M : (U → I) → (U → I) → I} {D : U → I}
     {R₀ : U → V → I} {Rcond : (U → I) → U → V → I} :
@@ -62,6 +63,7 @@ lemma satisfiesCondModAX1_iff {M : (U → I) → (U → I) → I} {D : U → I}
 conditional relation is the universal relation $\top$. -/
 def SatisfiesCondModAX2 (M : (U → I) → (U → I) → I) (D : U → I)
     (Rcond : (U → I) → U → V → I) : Prop := ∀ D', M D' D = 0 → Rcond D' = ⊤
+
 /-- Definitional unfolding of `SatisfiesCondModAX2`. -/
 lemma satisfiesCondModAX2_iff {M : (U → I) → (U → I) → I} {D : U → I}
     {Rcond : (U → I) → U → V → I} :
@@ -72,6 +74,7 @@ modified conditional relation decreases pointwise ($M(D', D) \le M(D'', D) \impl
 R_{\mathrm{cond}}(D'') \le R_{\mathrm{cond}}(D')$). -/
 def SatisfiesCondModAX3 (M : (U → I) → (U → I) → I) (D : U → I)
     (Rcond : (U → I) → U → V → I) : Prop := ∀ ⦃D' D''⦄, M D' D ≤ M D'' D → Rcond D'' ≤ Rcond D'
+
 /-- Definitional unfolding of `SatisfiesCondModAX3`. -/
 lemma satisfiesCondModAX3_iff {M : (U → I) → (U → I) → I} {D : U → I}
     {Rcond : (U → I) → U → V → I} :
@@ -81,16 +84,20 @@ lemma satisfiesCondModAX3_iff {M : (U → I) → (U → I) → I} {D : U → I}
 $K(0, r) = 1$, and $s \mapsto K(s, r)$ is antitone for every $r \in [0, 1]$. -/
 def IsRahaModifier (K : I → I → I) : Prop :=
   IsLeftNeutral K 1 ∧ (∀ r, K 0 r = 1) ∧ ∀ r, Antitone (fun s ↦ K s r)
+
 /-- Definitional unfolding of `IsRahaModifier`. -/
 lemma isRahaModifier_iff {K : I → I → I} :
     IsRahaModifier K ↔ IsLeftNeutral K 1 ∧ (∀ r, K 0 r = 1) ∧ ∀ r, Antitone (fun s ↦ K s r) :=
   Iff.rfl
+
 /-- A scalar Raha modifier has $1$ as a left neutral element. -/
 lemma IsRahaModifier.isLeftNeutral_one {K : I → I → I} (hK : IsRahaModifier K) :
     IsLeftNeutral K 1 := hK.1
+
 /-- A scalar Raha modifier satisfies $K(0, r) = 1$ for every $r \in [0, 1]$. -/
 lemma IsRahaModifier.zero_left {K : I → I → I} (hK : IsRahaModifier K) (r : I) : K 0 r = 1 :=
   hK.2.1 r
+
 /-- A scalar Raha modifier is antitone in its first argument. -/
 lemma IsRahaModifier.antitone_left {K : I → I → I} (hK : IsRahaModifier K) (r : I) :
     Antitone (fun s ↦ K s r) := hK.2.2 r
@@ -99,10 +106,12 @@ lemma IsRahaModifier.antitone_left {K : I → I → I} (hK : IsRahaModifier K) (
 induced by a binary modifier $K : [0, 1]^2 \to [0, 1]$ and similarity map $M$. -/
 def modifiedCondRel (K : I → I → I) (M : (U → I) → (U → I) → I) (D : U → I) (R₀ : U → V → I)
     (D' : U → I) (x : U) (y : V) : I := K (M D' D) (R₀ x y)
+
 /-- Pointwise evaluation of `modifiedCondRel`. -/
 @[simp, grind =] lemma modifiedCondRel_apply (K : I → I → I) (M : (U → I) → (U → I) → I)
     (D : U → I) (R₀ : U → V → I) (D' : U → I) (x : U) (y : V) :
     modifiedCondRel K M D R₀ D' x y = K (M D' D) (R₀ x y) := rfl
+
 /-- Function-level definitional unfolding of `modifiedCondRel`. -/
 lemma modifiedCondRel_def (K : I → I → I) (M : (U → I) → (U → I) → I) (D : U → I)
     (R₀ : U → V → I) (D' : U → I) :
@@ -158,10 +167,12 @@ theorem TNorm.isRahaModifier_resid (T : TNorm) : IsRahaModifier T.resid :=
 $B'(y) = \bigsqcup_{x \in U} K(M(D', D), R_0(x, y))$. -/
 noncomputable def rahaSimFMP (K : I → I → I) (M : (U → I) → (U → I) → I) (D : U → I)
     (R₀ : U → V → I) (D' : U → I) (y : V) : I := ⨆ x : U, modifiedCondRel K M D R₀ D' x y
+
 /-- Pointwise evaluation of `rahaSimFMP`. -/
 @[simp, grind =] lemma rahaSimFMP_apply (K : I → I → I) (M : (U → I) → (U → I) → I) (D : U → I)
     (R₀ : U → V → I) (D' : U → I) (y : V) :
     rahaSimFMP K M D R₀ D' y = ⨆ x : U, K (M D' D) (R₀ x y) := rfl
+
 /-- Function-level definitional unfolding of `rahaSimFMP`. -/
 lemma rahaSimFMP_def (K : I → I → I) (M : (U → I) → (U → I) → I) (D : U → I)
     (R₀ : U → V → I) (D' : U → I) :
@@ -171,10 +182,12 @@ lemma rahaSimFMP_def (K : I → I → I) (M : (U → I) → (U → I) → I) (D 
 $B'(y) = \bigsqcap_{x \in U} K(M(D', D), R_0(x, y))$. -/
 noncomputable def rahaSimInfFMP (K : I → I → I) (M : (U → I) → (U → I) → I) (D : U → I)
     (R₀ : U → V → I) (D' : U → I) (y : V) : I := ⨅ x : U, modifiedCondRel K M D R₀ D' x y
+
 /-- Pointwise evaluation of `rahaSimInfFMP`. -/
 @[simp, grind =] lemma rahaSimInfFMP_apply (K : I → I → I) (M : (U → I) → (U → I) → I)
     (D : U → I) (R₀ : U → V → I) (D' : U → I) (y : V) :
     rahaSimInfFMP K M D R₀ D' y = ⨅ x : U, K (M D' D) (R₀ x y) := rfl
+
 /-- Function-level definitional unfolding of `rahaSimInfFMP`. -/
 lemma rahaSimInfFMP_def (K : I → I → I) (M : (U → I) → (U → I) → I) (D : U → I)
     (R₀ : U → V → I) (D' : U → I) :
@@ -198,6 +211,7 @@ def IsFuzzySimilarity (S : (U → I) → (U → I) → I) : Prop :=
     (∀ ⦃D D'⦄, IsNonNullFuzzySet D → IsNonNullFuzzySet D' → S D D' = 0 →
       ∀ x, min (D x) (D' x) = 0) ∧
     ∀ ⦃D D' D''⦄, D ≤ D' → D' ≤ D'' → S D D'' ≤ min (S D D') (S D' D'')
+
 /-- Definitional unfolding of `IsFuzzySimilarity`. -/
 lemma isFuzzySimilarity_iff {S : (U → I) → (U → I) → I} :
     IsFuzzySimilarity S ↔
@@ -255,6 +269,7 @@ $S_2(F(D'), B) \le S_2(F(D''), B)$. -/
 def SatisfiesGMP2Sim (S₁ : (U → I) → (U → I) → I) (S₂ : (V → I) → (V → I) → I)
     (D : U → I) (B : V → I) (F : (U → I) → (V → I)) : Prop :=
   ∀ ⦃D' D''⦄, S₁ D' D ≤ S₁ D'' D → S₂ (F D') B ≤ S₂ (F D'') B
+
 /-- Definitional unfolding of `SatisfiesGMP2Sim`. -/
 lemma satisfiesGMP2Sim_iff {S₁ : (U → I) → (U → I) → I}
     {S₂ : (V → I) → (V → I) → I} {D : U → I} {B : V → I} {F : (U → I) → (V → I)} :
@@ -283,20 +298,24 @@ theorem satisfiesGMP2Sim_of_antitone_conclusion {S₁ : (U → I) → (U → I) 
 
 /-- Numerator $\sum_{x \in U} \min(D(x), D'(x))$ of the finite Jaccard fuzzy similarity measure. -/
 def jaccardNumer [Fintype U] (D D' : U → I) : ℝ := ∑ x, min (D x : ℝ) (D' x : ℝ)
+
 /-- Pointwise sum evaluation of `jaccardNumer`. -/
 @[simp, grind =] lemma jaccardNumer_apply [Fintype U] (D D' : U → I) :
     jaccardNumer D D' = ∑ x, min (D x : ℝ) (D' x : ℝ) := rfl
 
 /-- Denominator $\sum_{x \in U} \max(D(x), D'(x))$ of the finite Jaccard similarity measure. -/
 def jaccardDenom [Fintype U] (D D' : U → I) : ℝ := ∑ x, max (D x : ℝ) (D' x : ℝ)
+
 /-- Pointwise sum evaluation of `jaccardDenom`. -/
 @[simp, grind =] lemma jaccardDenom_apply [Fintype U] (D D' : U → I) :
     jaccardDenom D D' = ∑ x, max (D x : ℝ) (D' x : ℝ) := rfl
 
 private lemma jaccardNumer_nonneg [Fintype U] (D D' : U → I) : 0 ≤ jaccardNumer D D' :=
   Finset.sum_nonneg fun x _ ↦ le_min (D x).2.1 (D' x).2.1
+
 private lemma jaccardDenom_nonneg [Fintype U] (D D' : U → I) : 0 ≤ jaccardDenom D D' :=
   Finset.sum_nonneg fun x _ ↦ le_trans (D x).2.1 (le_max_left _ _)
+
 private lemma jaccardNumer_le_jaccardDenom [Fintype U] (D D' : U → I) :
     jaccardNumer D D' ≤ jaccardDenom D D' := Finset.sum_le_sum fun _ _ ↦ min_le_max
 
@@ -320,6 +339,7 @@ noncomputable def jaccardFuzzySimilarity [Fintype U] (D D' : U → I) : I :=
     · exact unitInterval.one_mem
     · exact unitInterval.div_mem (jaccardNumer_nonneg D D') (jaccardDenom_nonneg D D')
         (jaccardNumer_le_jaccardDenom D D')⟩
+
 /-- Real coercion of `jaccardFuzzySimilarity`. -/
 @[simp, grind =] lemma coe_jaccardFuzzySimilarity [Fintype U] (D D' : U → I) :
     (jaccardFuzzySimilarity D D' : ℝ) =
@@ -466,11 +486,13 @@ variable {U V : Type*}
 $\mathcal{M}_I(D, B, D'; B')(x, y) = I(I(D(x), B(y)), I(I(D'(x), D(x)), I(D'(x), B'(y))))$. -/
 def qipFMPObjective (J : I → I → I) (D : U → I) (B : V → I) (D' : U → I) (B' : V → I)
     (x : U) (y : V) : I := J (J (D x) (B y)) (J (J (D' x) (D x)) (J (D' x) (B' y)))
+
 /-- Pointwise evaluation of `qipFMPObjective`. -/
 @[simp, grind =] lemma qipFMPObjective_apply (J : I → I → I) (D : U → I) (B : V → I)
     (D' : U → I) (B' : V → I) (x : U) (y : V) :
     qipFMPObjective J D B D' B' x y = J (J (D x) (B y)) (J (J (D' x) (D x)) (J (D' x) (B' y))) :=
   rfl
+
 /-- Function-level definitional unfolding of `qipFMPObjective`. -/
 lemma qipFMPObjective_def (J : I → I → I) (D : U → I) (B : V → I) (D' : U → I) (B' : V → I) :
     qipFMPObjective J D B D' B' =
@@ -480,11 +502,13 @@ lemma qipFMPObjective_def (J : I → I → I) (D : U → I) (B : V → I) (D' : 
 $\mathcal{N}_I(D, B, B'; D')(x, y) = I(I(D(x), B(y)), I(I(B(y), B'(y)), I(D(x), D'(x))))$. -/
 def qipFMTObjective (J : I → I → I) (D : U → I) (B B' : V → I) (D' : U → I) (x : U) (y : V) : I :=
   J (J (D x) (B y)) (J (J (B y) (B' y)) (J (D x) (D' x)))
+
 /-- Pointwise evaluation of `qipFMTObjective`. -/
 @[simp, grind =] lemma qipFMTObjective_apply (J : I → I → I) (D : U → I) (B B' : V → I)
     (D' : U → I) (x : U) (y : V) :
     qipFMTObjective J D B B' D' x y = J (J (D x) (B y)) (J (J (B y) (B' y)) (J (D x) (D' x))) :=
   rfl
+
 /-- Function-level definitional unfolding of `qipFMTObjective`. -/
 lemma qipFMTObjective_def (J : I → I → I) (D : U → I) (B B' : V → I) (D' : U → I) :
     qipFMTObjective J D B B' D' =
@@ -494,6 +518,7 @@ lemma qipFMTObjective_def (J : I → I → I) (D : U → I) (B B' : V → I) (D'
 $U \times V$ if every candidate $C : V \to [0, 1]$ is bounded above by $B'$ at every $(x, y)$. -/
 def IsQIPFMPMaximizer (J : I → I → I) (D : U → I) (B : V → I) (D' : U → I) (B' : V → I) : Prop :=
   ∀ (C : V → I) (x : U) (y : V), qipFMPObjective J D B D' C x y ≤ qipFMPObjective J D B D' B' x y
+
 /-- Definitional unfolding of `IsQIPFMPMaximizer`. -/
 lemma isQIPFMPMaximizer_iff {J : I → I → I} {D : U → I} {B : V → I}
     {D' : U → I} {B' : V → I} :
@@ -505,6 +530,7 @@ lemma isQIPFMPMaximizer_iff {J : I → I → I} {D : U → I} {B : V → I}
 $U \times V$ if every candidate $C : U \to [0, 1]$ is bounded above by $D'$ at every $(x, y)$. -/
 def IsQIPFMTMaximizer (J : I → I → I) (D : U → I) (B B' : V → I) (D' : U → I) : Prop :=
   ∀ (C : U → I) (x : U) (y : V), qipFMTObjective J D B B' C x y ≤ qipFMTObjective J D B B' D' x y
+
 /-- Definitional unfolding of `IsQIPFMTMaximizer`. -/
 lemma isQIPFMTMaximizer_iff {J : I → I → I} {D : U → I} {B B' : V → I}
     {D' : U → I} :
@@ -516,6 +542,7 @@ lemma isQIPFMTMaximizer_iff {J : I → I → I} {D : U → I} {B B' : V → I}
 it is the least element of the set of pointwise FMP maximizers. -/
 def IsQIPFMPSolution (J : I → I → I) (D : U → I) (B : V → I) (D' : U → I) (B' : V → I) : Prop :=
   IsLeast {C : V → I | IsQIPFMPMaximizer J D B D' C} B'
+
 /-- Definitional unfolding of `IsQIPFMPSolution`. -/
 @[simp, grind =] lemma isQIPFMPSolution_iff {J : I → I → I} {D : U → I} {B : V → I}
     {D' : U → I} {B' : V → I} :
@@ -525,6 +552,7 @@ def IsQIPFMPSolution (J : I → I → I) (D : U → I) (B : V → I) (D' : U →
 it is the least element of the set of pointwise FMT maximizers. -/
 def IsQIPFMTSolution (J : I → I → I) (D : U → I) (B B' : V → I) (D' : U → I) : Prop :=
   IsLeast {C : U → I | IsQIPFMTMaximizer J D B B' C} D'
+
 /-- Definitional unfolding of `IsQIPFMTSolution`. -/
 @[simp, grind =] lemma isQIPFMTSolution_iff {J : I → I → I} {D : U → I} {B B' : V → I}
     {D' : U → I} :
@@ -534,6 +562,7 @@ def IsQIPFMTSolution (J : I → I → I) (D : U → I) (B B' : V → I) (D' : U 
 pointwise FMP maximizers in the complete lattice $V \to [0, 1]$. -/
 noncomputable def qipFMP (J : I → I → I) (D : U → I) (B : V → I) (D' : U → I) : V → I :=
   sInf {C : V → I | IsQIPFMPMaximizer J D B D' C}
+
 /-- Definitional unfolding of `qipFMP` as the infimum of all pointwise FMP maximizers. -/
 lemma qipFMP_def (J : I → I → I) (D : U → I) (B : V → I) (D' : U → I) :
     qipFMP J D B D' = sInf {C : V → I | IsQIPFMPMaximizer J D B D' C} := rfl
@@ -542,6 +571,7 @@ lemma qipFMP_def (J : I → I → I) (D : U → I) (B : V → I) (D' : U → I) 
 pointwise FMT maximizers in the complete lattice $U \to [0, 1]$. -/
 noncomputable def qipFMT (J : I → I → I) (D : U → I) (B B' : V → I) : U → I :=
   sInf {C : U → I | IsQIPFMTMaximizer J D B B' C}
+
 /-- Definitional unfolding of `qipFMT` as the infimum of all pointwise FMT maximizers. -/
 lemma qipFMT_def (J : I → I → I) (D : U → I) (B B' : V → I) :
     qipFMT J D B B' = sInf {C : U → I | IsQIPFMTMaximizer J D B B' C} := rfl
@@ -759,6 +789,7 @@ lemma exists_isQIPFMPMaximizer :
     ∃ (J : I → I → I) (D D' B B' : Fin 2 → I), IsQIPFMPMaximizer J D B D' B' :=
   ⟨TNorm.godel.resid, crispFuzzySet {0}, crispFuzzySet {0}, crispFuzzySet {0}, ⊤,
     isQIPFMPMaximizer_top TNorm.godel.resid_mono_right _ _ _⟩
+
 /-- Non-tautology witness for `IsQIPFMPMaximizer`. -/
 lemma exists_not_isQIPFMPMaximizer :
     ∃ (J : I → I → I) (D D' B B' : Fin 2 → I), ¬ IsQIPFMPMaximizer J D B D' B' :=
@@ -769,11 +800,13 @@ lemma exists_not_isQIPFMPMaximizer :
           (TNorm.godel.resid ((⊤ : Fin 2 → I) x) ((⊤ : Fin 2 → I) 0))) :=
       le_trans (by simp [TNorm.isResiduated_godel.resid_self]) (le_iSup _ (0 : Fin 2))
     exact one_ne_zero (le_antisymm (h1.trans hle) (nonneg 1))⟩
+
 /-- Non-vacuity witness for `IsQIPFMPSolution`. -/
 lemma exists_isQIPFMPSolution :
     ∃ (J : I → I → I) (D D' B B' : Fin 2 → I), IsQIPFMPSolution J D B D' B' :=
   ⟨TNorm.godel.resid, crispFuzzySet {0}, crispFuzzySet {0}, crispFuzzySet {0}, _,
     TNorm.isResiduated_godel.isQIPFMPSolution_resid _ _ _⟩
+
 /-- Non-tautology witness for `IsQIPFMPSolution`. -/
 lemma exists_not_isQIPFMPSolution :
     ∃ (J : I → I → I) (D D' B B' : Fin 2 → I), ¬ IsQIPFMPSolution J D B D' B' :=
@@ -784,11 +817,13 @@ lemma exists_not_isQIPFMPSolution :
       have hr0 : TNorm.godel.resid ⊤ ⊥ = ⊥ := TNorm.isResiduated_godel.one_resid 0
       simp [hr0]
     exact one_ne_zero (le_antisymm (h.2 hbot 0) (nonneg 1))⟩
+
 /-- Non-vacuity witness for `IsQIPFMTMaximizer`. -/
 lemma exists_isQIPFMTMaximizer :
     ∃ (J : I → I → I) (D D' B B' : Fin 2 → I), IsQIPFMTMaximizer J D B B' D' :=
   ⟨TNorm.godel.resid, crispFuzzySet {0}, ⊤, crispFuzzySet {0}, crispFuzzySet {0},
     isQIPFMTMaximizer_top TNorm.godel.resid_mono_right _ _ _⟩
+
 /-- Non-tautology witness for `IsQIPFMTMaximizer`. -/
 lemma exists_not_isQIPFMTMaximizer :
     ∃ (J : I → I → I) (D D' B B' : Fin 2 → I), ¬ IsQIPFMTMaximizer J D B B' D' :=
@@ -799,11 +834,13 @@ lemma exists_not_isQIPFMTMaximizer :
           (TNorm.godel.resid ((⊤ : Fin 2 → I) y) ((⊤ : Fin 2 → I) y))) :=
       le_trans (by simp [TNorm.isResiduated_godel.resid_self]) (le_iSup _ (0 : Fin 2))
     exact one_ne_zero (le_antisymm (h1.trans hle) (nonneg 1))⟩
+
 /-- Non-vacuity witness for `IsQIPFMTSolution`. -/
 lemma exists_isQIPFMTSolution :
     ∃ (J : I → I → I) (D D' B B' : Fin 2 → I), IsQIPFMTSolution J D B B' D' :=
   ⟨TNorm.godel.resid, crispFuzzySet {0}, _, crispFuzzySet {0}, crispFuzzySet {0},
     TNorm.isResiduated_godel.isQIPFMTSolution_resid _ _ _⟩
+
 /-- Non-tautology witness for `IsQIPFMTSolution`. -/
 lemma exists_not_isQIPFMTSolution :
     ∃ (J : I → I → I) (D D' B B' : Fin 2 → I), ¬ IsQIPFMTSolution J D B B' D' :=

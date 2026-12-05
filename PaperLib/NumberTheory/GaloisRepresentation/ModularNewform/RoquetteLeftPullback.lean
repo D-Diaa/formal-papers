@@ -20,13 +20,6 @@ fields over an algebraically closed field `Ω`, this module establishes:
 2. Explicit identification `compDivPrime (swap Γ_f) D = algConormDiv (doubleMapRight f) D` and
    left pullback `doubleMapLeft` / `conormDoubleMapLeft` commuting with `specDiv`, `Divisor.degree`,
    `transposeDiv`, principal divisors, and `mkDivCorr`.
-3. Universal lifting (`exists_lift_with_ord_zero`) proving both
-   `localGraphInter_conorm_doubleMapRight` and `localGraphInter_conorm_doubleMapLeft` without
-   separability hypotheses.
-4. The trace identities `rosatiTrace_comp_transpose_graph`,
-   `rosatiTrace_transpose_graph_mul_graph`, and **`rosatiTrace_pullback`**:
-   `rosatiTrace hM (compCorr (transpose (graphCorr π)) (compCorr ζ (graphCorr π))) =`
-   `algFinrank π * rosatiTrace hF ζ`.
 
 ## References
 

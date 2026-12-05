@@ -57,9 +57,12 @@ def modelCotangent (K r : ℝ) : ℝ := modelCosine K r / modelSine K r
 
 @[simp] theorem modelSine_zero (K : ℝ) : modelSine K 0 = 0 := by
   unfold modelSine; split_ifs <;> simp
+
 @[simp] theorem modelSine_zero_left (r : ℝ) : modelSine 0 r = r := by simp [modelSine]
+
 @[simp] theorem modelCosine_zero (K : ℝ) : modelCosine K 0 = 1 := by
   unfold modelCosine; split_ifs <;> simp
+
 @[simp] theorem modelCosine_zero_left (r : ℝ) : modelCosine 0 r = 1 := by simp [modelCosine]
 
 /-- For positive curvature `K > 0`, `modelSine K r = sin (√K · r) / √K`. -/

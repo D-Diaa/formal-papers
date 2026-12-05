@@ -28,8 +28,8 @@ function spaces. All results are proved unconditionally under standard Lean axio
 3. **Diagonal endomorphism algebra and `TauCeti.productDensity` calculus**
    (`PaperLib.Finsupp.diagonalEnd`, `PaperLib.Finsupp.diagonalEndAlgHom`): coordinatewise scalar
    multiplication `R`-algebra homomorphism `(α → R) →ₐ[R] Module.End R (α →₀ M)`, identification
-   `PaperLib.productDensity_eq_diagonalEnd`, bundled `PaperLib.productDensityMonoidHom` and
-   `PaperLib.productDensityUnitsHom` (with unit constructor `PaperLib.productDensityUnits`),
+   `PaperLib.productDensity_eq_diagonalEnd`, bundled monoid homomorphism
+   `PaperLib.productDensityMonoidHom`, unit constructor `PaperLib.productDensityUnits`,
    powers, commutativity, zero-length normalization, and sharp invertibility
    (`PaperLib.isUnit_productDensity_iff`) for `0 < n`.
 4. **Equivariance, alphabet covariance, and trace formula**: commutation with position
@@ -47,9 +47,9 @@ function spaces. All results are proved unconditionally under standard Lean axio
   semilinear map between free finitely supported modules.
 * `PaperLib.Finsupp.diagonalEnd`, `PaperLib.Finsupp.diagonalEndAlgHom`: diagonal endomorphisms of
   `α →₀ M` and the embedding `(α → R) →ₐ[R] Module.End R (α →₀ M)`.
-* `PaperLib.productDensityMonoidHom`, `PaperLib.productDensityUnitsHom`,
-  `PaperLib.productDensityUnits`: multiplicative monoid and unit-group homomorphisms (and unit
-  constructor) into `Module.End R ((Fin n → ι) →₀ R)` via `TauCeti.productDensity`.
+* `PaperLib.productDensityMonoidHom`, `PaperLib.productDensityUnits`: multiplicative monoid
+  homomorphism into `Module.End R ((Fin n → ι) →₀ R)` and explicit unit constructor in
+  `(Module.End R ((Fin n → ι) →₀ R))ˣ` via `TauCeti.productDensity`.
 
 ## Main results
 

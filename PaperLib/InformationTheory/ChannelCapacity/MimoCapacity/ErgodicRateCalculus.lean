@@ -62,6 +62,7 @@ private def posLogDetFDerivCLM {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℂ) :
       map_smul' := fun r X ↦ by
         rw [RingHom.id_apply, RCLike.real_smul_eq_coe_smul (K := ℂ), Matrix.mul_smul,
           Matrix.trace_smul, smul_eq_mul, smul_eq_mul]; exact Complex.re_ofReal_mul r _ }
+
 private lemma hasFDerivAt_posLogDet {m : ℕ} {A₀ : Matrix (Fin m) (Fin m) ℂ}
     (hA₀ : A₀.PosSemidef) : HasFDerivAt (fun A : Matrix (Fin m) (Fin m) ℂ ↦ Matrix.posLogDet A)
       (posLogDetFDerivCLM A₀) A₀ := by
@@ -89,6 +90,7 @@ private def weichselbergerRecvMat {K L N : ℕ} {n : Fin K → ℕ}
     (sample : WeichselbergerSample K N n) : Matrix (Fin L) (Fin L) ℂ :=
   ((σsq⁻¹ : ℝ) : ℂ) • ∑ k : Fin K, weichselbergerChannel (FR k) 1 (Ωtilde k) (sample k) * Q k *
       (weichselbergerChannel (FR k) 1 (Ωtilde k) (sample k))ᴴ
+
 private lemma hasDerivAt_posLogDet_smul {L : ℕ} {M : Matrix (Fin L) (Fin L) ℂ}
     (hM : M.PosSemidef) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (fun u : ℝ ↦ Matrix.posLogDet ((u : ℂ) • M))
@@ -97,6 +99,7 @@ private lemma hasDerivAt_posLogDet_smul {L : ℕ} {M : Matrix (Fin L) (Fin L) �
   rw [one_smul] at h; exact (hasFDerivAt_posLogDet (posSemidef_smul_real hM ht)).comp_hasDerivAt t
     (h.congr_of_eventuallyEq (Eventually.of_forall fun u ↦
       (RCLike.real_smul_eq_coe_smul (K := ℂ) u M).symm))
+
 private lemma weichselbergerRecvMat_posSemidef {K L N : ℕ} {n : Fin K → ℕ}
     (FR : Fin K → Matrix (Fin L) (Fin N) ℂ) (Ωtilde : ∀ k, Matrix (Fin N) (Fin (n k)) ℝ)
     {σsq : ℝ} (hσ : 0 < σsq) {Q : ∀ k, Matrix (Fin (n k)) (Fin (n k)) ℂ} (hQ : ∀ k,
@@ -106,6 +109,7 @@ private lemma weichselbergerRecvMat_posSemidef {K L N : ℕ} {n : Fin K → ℕ}
   posSemidef_smul_real
     (Matrix.posSemidef_sum Finset.univ fun k _ ↦ (hQ k).mul_mul_conjTranspose_same _)
     (inv_nonneg.2 hσ.le)
+
 private lemma measurable_weichselbergerRecvMat {K L N : ℕ} {n : Fin K → ℕ}
     (FR : Fin K → Matrix (Fin L) (Fin N) ℂ) (Ωtilde : ∀ k, Matrix (Fin N) (Fin (n k)) ℝ)
     (σsq : ℝ) (Q : ∀ k, Matrix (Fin (n k)) (Fin (n k)) ℂ) :
@@ -125,6 +129,7 @@ private lemma measurable_weichselbergerRecvMat {K L N : ℕ} {n : Fin K → ℕ}
     Finset.measurable_sum Finset.univ fun x _ ↦
       (Finset.measurable_sum Finset.univ fun y _ ↦ (hch k a y).mul measurable_const).mul
         (continuous_star.measurable.comp (hch k b x)))
+
 private lemma weichselbergerRecvMat_trace_integrable {K L N : ℕ} {n : Fin K → ℕ}
     (FR : Fin K → Matrix (Fin L) (Fin N) ℂ) (Ωtilde : ∀ k, Matrix (Fin N) (Fin (n k)) ℝ)
     {σsq : ℝ} (hσ : 0 < σsq) {Q : ∀ k, Matrix (Fin (n k)) (Fin (n k)) ℂ}
@@ -191,6 +196,7 @@ private lemma weichselbergerRecvMat_trace_integrable {K L N : ℕ} {n : Fin K �
         exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
           simp only [W, Matrix.of_apply, norm_mul, Complex.norm_real, Real.norm_eq_abs,
             mul_pow, sq_abs]
+
 private lemma ergodicJointSumRate_smul_eq {K L N : ℕ} {n : Fin K → ℕ}
     (FR : Fin K → Matrix (Fin L) (Fin N) ℂ) (Ωtilde : ∀ k, Matrix (Fin N) (Fin (n k)) ℝ)
     (σsq : ℝ) (Q : ∀ k, Matrix (Fin (n k)) (Fin (n k)) ℂ) (t : ℝ) :
@@ -201,6 +207,7 @@ private lemma ergodicJointSumRate_smul_eq {K L N : ℕ} {n : Fin K → ℕ}
   refine integral_congr_ae (ae_of_all _ fun sample ↦ congrArg Matrix.posLogDet ?_)
   simp only [weichselbergerRecvMat, Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum,
     smul_comm (t : ℂ), Complex.ofReal_inv]
+
 private lemma integrable_posLogDet_smul_recvMat {K L N : ℕ} {n : Fin K → ℕ}
     (FR : Fin K → Matrix (Fin L) (Fin N) ℂ) (Ωtilde : ∀ k, Matrix (Fin N) (Fin (n k)) ℝ)
     {σsq : ℝ} (hσ : 0 < σsq) {Q : ∀ k, Matrix (Fin (n k)) (Fin (n k)) ℂ}

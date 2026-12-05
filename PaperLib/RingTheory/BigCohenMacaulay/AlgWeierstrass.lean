@@ -12,11 +12,19 @@ import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import Mathlib.RingTheory.Polynomial.GaussLemma
 
 /-!
-# Weierstrass Preparation, Division, and Noetherianity for `AlgPowSer k d`
+# Weierstrass Preparation and Division for `AlgPowSer k d`
 
-This file proves the Weierstrass preparation theorem, Weierstrass division theorem (in
-characteristic `0`), monic-factor closure, and the Noetherian property for the ring
-`AlgPowSer k d` of algebraic formal power series over a field `k`.
+This file proves monic-factor closure, the Weierstrass preparation theorem, and the Weierstrass
+division theorem (in characteristic `0`) for the ring `AlgPowSer k d` of algebraic formal power
+series over a field `k`.
+
+## Main results
+
+* `BigCohenMacaulay.monic_dvd_mem_algPowSer`: monic divisors in `(MvPowerSeries (Fin d) k)[X]`
+  of monic polynomials in `(AlgPowSer k d)[X]` have coefficients in `AlgPowSer k d`.
+* `BigCohenMacaulay.weierstrassPrep_algPowSer`: Weierstrass preparation for `AlgPowSer k (d + 1)`.
+* `BigCohenMacaulay.weierstrassDiv_algPowSer`: Weierstrass division for `AlgPowSer k (d + 1)`
+  in characteristic `0`.
 -/
 
 @[expose] public section

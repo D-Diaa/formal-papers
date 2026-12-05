@@ -31,6 +31,7 @@ theorem uniformMixture_univ_eq_finiteMixtureMeasure [Nonempty ι] (P : ι → Me
   rw [uniformMixture_def, Finset.card_univ, finiteMixtureMeasure_def, Finset.smul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [uniformStdSimplex_weights,
     ENNReal.coe_inv (Nat.cast_ne_zero.mpr Fintype.card_ne_zero), ENNReal.coe_natCast]
+
 /-- **Empirical average-KL centroid identity (`ℝ≥0∞` form)** on `uniformMixture Finset.univ P`. -/
 theorem sum_klDiv_uniformMixture_univ_add_card_mul [Nonempty ι] (P : ι → Measure X)
     [hP : ∀ i, IsProbabilityMeasure (P i)] (Q : Measure X) [IsProbabilityMeasure Q] :
@@ -45,11 +46,13 @@ theorem sum_klDiv_uniformMixture_univ_add_card_mul [Nonempty ι] (P : ι → Mea
   have hmul := congrArg ((Fintype.card ι : ℝ≥0∞) * ·) havg
   rwa [mul_add, ← mul_assoc, ENNReal.mul_inv_cancel hc0 hctop, one_mul,
     ← mul_assoc, ENNReal.mul_inv_cancel hc0 hctop, one_mul] at hmul
+
 /-- **Empirical average-KL centroid optimality (`ℝ≥0∞` form)** on `uniformMixture Finset.univ P`. -/
 theorem sum_klDiv_uniformMixture_univ_le [Nonempty ι] (P : ι → Measure X)
     [∀ i, IsProbabilityMeasure (P i)] (Q : Measure X) [IsProbabilityMeasure Q] :
     ∑ i : ι, klDiv (P i) (uniformMixture Finset.univ P) ≤ ∑ i : ι, klDiv (P i) Q :=
   sum_klDiv_uniformMixture_univ_add_card_mul P Q ▸ le_self_add
+
 /-- **Unique attainment of the empirical average-KL centroid (`ℝ≥0∞` form)**. -/
 theorem sum_klDiv_uniformMixture_univ_eq_iff [Nonempty ι] (P : ι → Measure X)
     [hP : ∀ i, IsProbabilityMeasure (P i)] (Q : Measure X) [IsProbabilityMeasure Q] :
@@ -66,6 +69,7 @@ theorem sum_klDiv_uniformMixture_univ_eq_iff [Nonempty ι] (P : ι → Measure X
   have h0 : (Fintype.card ι : ℝ≥0∞) * klDiv (uniformMixture Finset.univ P) Q = 0 :=
     (ENNReal.add_right_inj hsum_ne).mp (by simpa using h.symm)
   exact (klDiv_eq_zero_iff.mp ((mul_eq_zero.mp h0).resolve_left hc0)).symm
+
 /-- **Empirical average-KL centroid identity (`ℝ` form)** when `∀ i, klDiv (P i) Q ≠ ∞`. -/
 theorem sum_toReal_klDiv_uniformMixture_univ_add_card_mul [Nonempty ι] (P : ι → Measure X)
     [hP : ∀ i, IsProbabilityMeasure (P i)] {Q : Measure X} [IsProbabilityMeasure Q]
@@ -84,6 +88,7 @@ theorem sum_toReal_klDiv_uniformMixture_univ_add_card_mul [Nonempty ι] (P : ι 
   have h := congrArg ENNReal.toReal (sum_klDiv_uniformMixture_univ_add_card_mul P Q)
   rwa [ENNReal.toReal_add hsum₁ hmul_ne, ENNReal.toReal_mul, ENNReal.toReal_natCast,
     ENNReal.toReal_sum fun i _ ↦ hself i, ENNReal.toReal_sum fun i _ ↦ hfin i] at h
+
 /-- **Empirical average-KL centroid optimality (`ℝ` form)** when `∀ i, klDiv (P i) Q ≠ ∞`. -/
 theorem sum_toReal_klDiv_uniformMixture_univ_le [Nonempty ι] (P : ι → Measure X)
     [hP : ∀ i, IsProbabilityMeasure (P i)] {Q : Measure X} [IsProbabilityMeasure Q]
@@ -95,6 +100,7 @@ theorem sum_toReal_klDiv_uniformMixture_univ_le [Nonempty ι] (P : ι → Measur
   linarith [sum_toReal_klDiv_uniformMixture_univ_add_card_mul P hfin,
     mul_nonneg (Nat.cast_nonneg (α := ℝ) (Fintype.card ι))
       (ENNReal.toReal_nonneg (a := klDiv (uniformMixture Finset.univ P) Q))]
+
 /-- **Unique attainment of the empirical average-KL centroid (`ℝ` form)**. -/
 theorem sum_toReal_klDiv_uniformMixture_univ_eq_iff [Nonempty ι] (P : ι → Measure X)
     [hP : ∀ i, IsProbabilityMeasure (P i)] {Q : Measure X} [IsProbabilityMeasure Q]
@@ -129,6 +135,7 @@ private lemma categoricalMeasure_eq_withDensity [MeasurableSpace ι] [Measurable
   by_cases hγ0 : γ.weights m = 0; · simp [hγ0]
   · exact (ENNReal.div_mul_cancel
       (ENNReal.coe_ne_zero.mpr (hsupp m (pos_iff_ne_zero.mpr hγ0)).ne') ENNReal.coe_ne_top).symm
+
 private lemma klDiv_categoricalMeasure_ne_top_iff [MeasurableSpace ι] [MeasurableSingletonClass ι]
     (γ α : StdSimplex ℝ≥0 ι) : klDiv (categoricalMeasure γ) (categoricalMeasure α) ≠ ∞ ↔
       ∀ m : ι, 0 < γ.weights m → 0 < α.weights m := by
@@ -138,6 +145,7 @@ private lemma klDiv_categoricalMeasure_ne_top_iff [MeasurableSpace ι] [Measurab
       categoricalMeasure α {m} = 0)
     rw [categoricalMeasure_singleton, ENNReal.coe_eq_zero] at hγ0; exact hm.ne' hγ0
   · rw [categoricalMeasure_eq_withDensity hsupp]; exact withDensity_absolutelyContinuous _ _
+
 private lemma toReal_klDiv_categoricalMeasure [MeasurableSpace ι] [MeasurableSingletonClass ι]
     {γ α : StdSimplex ℝ≥0 ι} (hsupp : ∀ m : ι, 0 < γ.weights m → 0 < α.weights m) :
     (klDiv (categoricalMeasure γ) (categoricalMeasure α)).toReal =
@@ -159,6 +167,7 @@ private lemma toReal_klDiv_categoricalMeasure [MeasurableSpace ι] [MeasurableSi
       have h0 := measure_mono_null (fun x hx ↦ mem_singleton_iff.mp hx ▸ hne) hrn
       rw [categoricalMeasure_singleton, ENNReal.coe_eq_zero] at h0; exact hα_pos.ne' h0
     dsimp only [llr_def]; rw [hrn_m, ENNReal.toReal_div, ENNReal.coe_toReal, ENNReal.coe_toReal]
+
 /-- **Hershey–Olsen / Durrieu–Thiran–Kelly variational upper bound (`ℝ≥0∞` form)**. -/
 theorem klDiv_finiteMixtureMeasure_le [MeasurableSpace ι] [MeasurableSingletonClass ι]
     (P : Measure X) [IsProbabilityMeasure P] (α γ : StdSimplex ℝ≥0 ι) (Q : ι → Measure X)
@@ -180,6 +189,7 @@ theorem klDiv_finiteMixtureMeasure_le [MeasurableSpace ι] [MeasurableSingletonC
           ∑ m : ι, (γ.weights m : ℝ≥0∞) * klDiv P (Q m) := by
         rw [TauCeti.klDiv_compProd_eq_add_lintegral, lintegral_fintype]; congr 1
         exact Finset.sum_congr rfl fun m _ ↦ by rw [categoricalMeasure_singleton, mul_comm]; rfl
+
 /-- Finiteness of `klDiv P (finiteMixtureMeasure α Q)` under support-wise finiteness. -/
 theorem klDiv_finiteMixtureMeasure_ne_top (P : Measure X) [IsProbabilityMeasure P]
     {α γ : StdSimplex ℝ≥0 ι} {Q : ι → Measure X} [∀ m, IsProbabilityMeasure (Q m)]
@@ -194,6 +204,7 @@ theorem klDiv_finiteMixtureMeasure_ne_top (P : Measure X) [IsProbabilityMeasure 
           (hfin m (pos_iff_ne_zero.mpr hγ0)).2).lt_top).ne
   exact ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hcat, hsum⟩)
     (klDiv_finiteMixtureMeasure_le P α γ Q)
+
 /-- Finiteness of `klDiv P (finiteMixtureMeasure α Q)` from one finite positive-weight component. -/
 theorem klDiv_finiteMixtureMeasure_ne_top_of_exists (P : Measure X) [IsProbabilityMeasure P]
     {α : StdSimplex ℝ≥0 ι} {Q : ι → Measure X} [∀ m, IsProbabilityMeasure (Q m)]
@@ -205,6 +216,7 @@ theorem klDiv_finiteMixtureMeasure_ne_top_of_exists (P : Measure X) [IsProbabili
   rw [StdSimplex.weights_single, Finsupp.single_apply] at hm
   split_ifs at hm with h; · subst h; exact ⟨hm₀, hfin₀⟩
   · exact absurd hm (lt_irrefl 0)
+
 /-- **Hershey–Olsen / Durrieu–Thiran–Kelly variational upper bound (`ℝ` form)**. -/
 theorem toReal_klDiv_finiteMixtureMeasure_le (P : Measure X) [IsProbabilityMeasure P]
     {α γ : StdSimplex ℝ≥0 ι} {Q : ι → Measure X} [∀ m, IsProbabilityMeasure (Q m)]
@@ -226,6 +238,7 @@ theorem toReal_klDiv_finiteMixtureMeasure_le (P : Measure X) [IsProbabilityMeasu
   by_cases hγ0 : γ.weights m = 0; · simp [hγ0]
   · rw [ENNReal.toReal_mul, ENNReal.coe_toReal, show log ((γ.weights m : ℝ) / (α.weights m : ℝ)) =
       -log ((α.weights m : ℝ) / (γ.weights m : ℝ)) by rw [← inv_div, log_inv]]; ring
+
 /-- Optimal variational responsibility weights proportional to `α_m * exp (-D(P ‖ Q_m))`. -/
 noncomputable def klVariationalResp (P : Measure X) (α : StdSimplex ℝ≥0 ι) (Q : ι → Measure X) :
     StdSimplex ℝ≥0 ι := by
@@ -236,6 +249,7 @@ noncomputable def klVariationalResp (P : Measure X) (α : StdSimplex ℝ≥0 ι)
     ⟨Finsupp.equivFunOnFinite.symm fun m ↦ u m / ∑ k : ι, u k, fun _ ↦ by simp, by
       rw [Finsupp.sum_fintype _ _ (by simp)]; simp only [Finsupp.coe_equivFunOnFinite_symm,
         div_eq_mul_inv, ← Finset.sum_mul]; exact mul_inv_cancel₀ hZ⟩
+
 /-- Definitional unfolding of `klVariationalResp`. -/
 theorem klVariationalResp_def (P : Measure X) (α : StdSimplex ℝ≥0 ι) (Q : ι → Measure X) :
     klVariationalResp P α Q = by
@@ -246,6 +260,7 @@ theorem klVariationalResp_def (P : Measure X) (α : StdSimplex ℝ≥0 ι) (Q : 
         ⟨Finsupp.equivFunOnFinite.symm fun m ↦ u m / ∑ k : ι, u k, fun _ ↦ by simp, by
           rw [Finsupp.sum_fintype _ _ (by simp)]; simp only [Finsupp.coe_equivFunOnFinite_symm,
             div_eq_mul_inv, ← Finset.sum_mul]; exact mul_inv_cancel₀ hZ⟩ := by rfl
+
 private lemma sum_klVariationalUnnorm_pos {P : Measure X} {α : StdSimplex ℝ≥0 ι} {Q : ι → Measure X}
     (hex : ∃ m : ι, 0 < α.weights m ∧ klDiv P (Q m) ≠ ∞) : 0 < ∑ m : ι,
       (α.weights m : ℝ) * (if klDiv P (Q m) = ∞ then 0 else exp (-(klDiv P (Q m)).toReal)) := by
@@ -253,6 +268,7 @@ private lemma sum_klVariationalUnnorm_pos {P : Measure X} {α : StdSimplex ℝ�
   refine Finset.sum_pos' (fun m _ ↦ mul_nonneg (NNReal.coe_nonneg _) (by split_ifs <;> positivity))
     ⟨m₀, Finset.mem_univ m₀, ?_⟩
   simp only [hfin₀, ↓reduceIte]; exact mul_pos (NNReal.coe_pos.mpr hm₀) (exp_pos _)
+
 /-- Real evaluation of `klVariationalResp P α Q` when a positive-weight component is finite. -/
 theorem weights_klVariationalResp_coe_apply {P : Measure X} {α : StdSimplex ℝ≥0 ι}
     {Q : ι → Measure X} (hex : ∃ m : ι, 0 < α.weights m ∧ klDiv P (Q m) ≠ ∞) (m : ι) :
@@ -270,6 +286,7 @@ theorem weights_klVariationalResp_coe_apply {P : Measure X} {α : StdSimplex ℝ
   have hw : (klVariationalResp P α Q).weights m = u m / ∑ k : ι, u k := by
     rw [klVariationalResp_def]; dsimp only; rw [dite_eq_right hZ]; simp [u]
   rw [hw, NNReal.coe_div, NNReal.coe_sum, hu]; simp only [hu]
+
 /-- Clean real evaluation of `klVariationalResp P α Q` when all `klDiv P (Q m) ≠ ∞`. -/
 theorem weights_klVariationalResp_coe_apply_of_ne_top {P : Measure X} {α : StdSimplex ℝ≥0 ι}
     {Q : ι → Measure X} (hfin : ∀ m : ι, klDiv P (Q m) ≠ ∞) (m : ι) :
@@ -278,6 +295,7 @@ theorem weights_klVariationalResp_coe_apply_of_ne_top {P : Measure X} {α : StdS
   obtain ⟨m₀, hm₀⟩ := α.support_weights_nonempty
   simpa [hfin] using weights_klVariationalResp_coe_apply
     ⟨m₀, pos_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hm₀), hfin m₀⟩ m
+
 /-- Support characterization of `klVariationalResp P α Q`. -/
 theorem weights_klVariationalResp_pos_iff {P : Measure X} {α : StdSimplex ℝ≥0 ι} {Q : ι → Measure X}
     (hex : ∃ m : ι, 0 < α.weights m ∧ klDiv P (Q m) ≠ ∞) (m : ι) :
@@ -285,6 +303,7 @@ theorem weights_klVariationalResp_pos_iff {P : Measure X} {α : StdSimplex ℝ�
   rw [← NNReal.coe_pos, weights_klVariationalResp_coe_apply hex m,
     div_pos_iff_of_pos_right (sum_klVariationalUnnorm_pos hex)]
   by_cases htop : klDiv P (Q m) = ∞ <;> simp [htop, mul_pos_iff_of_pos_right (exp_pos _)]
+
 /-- Constant component families leave `klVariationalResp` equal to the prior weights `α`. -/
 @[simp] theorem klVariationalResp_const (P Q₀ : Measure X) (α : StdSimplex ℝ≥0 ι) :
     klVariationalResp P α (fun _ ↦ Q₀) = α := by
@@ -301,6 +320,7 @@ theorem weights_klVariationalResp_pos_iff {P : Measure X} {α : StdSimplex ℝ�
     have hsum : (∑ k : ι, (α.weights k : ℝ)) = 1 := by exact_mod_cast α.total_of_fintype
     simp only [htop, ↓reduceIte, ← Finset.sum_mul, hsum, one_mul,
       mul_div_cancel_right₀ _ (exp_pos _).ne']
+
 private lemma variational_objective_eq_neg_log_add {P : Measure X} {α γ : StdSimplex ℝ≥0 ι}
     {Q : ι → Measure X} (hfin : ∀ m : ι, 0 < γ.weights m → 0 < α.weights m ∧ klDiv P (Q m) ≠ ∞) :
     (∃ m : ι, 0 < α.weights m ∧ klDiv P (Q m) ≠ ∞) ∧
@@ -334,6 +354,7 @@ private lemma variational_objective_eq_neg_log_add {P : Measure X} {α γ : StdS
     rw [log_div hγ_r.ne' (NNReal.coe_pos.mpr (hsupp_star m hγm)).ne', hstar_eq,
       log_div (mul_pos hα_r (exp_pos _)).ne' hZ_pos.ne', log_mul hα_r.ne' (exp_pos _).ne',
       log_exp, log_div hα_r.ne' hγ_r.ne']; ring
+
 /-- Evaluating the Hershey–Olsen variational objective at `γ = klVariationalResp P α Q`. -/
 theorem sum_mul_klVariationalResp_eq_neg_log {P : Measure X} {α : StdSimplex ℝ≥0 ι}
     {Q : ι → Measure X} (hex : ∃ m : ι, 0 < α.weights m ∧ klDiv P (Q m) ≠ ∞) :
@@ -347,6 +368,7 @@ theorem sum_mul_klVariationalResp_eq_neg_log {P : Measure X} {α : StdSimplex �
         ((klVariationalResp P α Q).weights m : ℝ)) = 0 := Finset.sum_eq_zero fun m _ ↦ by
     by_cases hm : ((klVariationalResp P α Q).weights m : ℝ) = 0 <;> simp [hm]
   linarith
+
 /-- Clean LogSumExp evaluation at `γ = klVariationalResp P α Q` when `∀ m, klDiv P (Q m) ≠ ∞`. -/
 theorem sum_mul_klVariationalResp_eq_neg_log_of_ne_top {P : Measure X} {α : StdSimplex ℝ≥0 ι}
     {Q : ι → Measure X} (hfin : ∀ m : ι, klDiv P (Q m) ≠ ∞) :
@@ -356,6 +378,7 @@ theorem sum_mul_klVariationalResp_eq_neg_log_of_ne_top {P : Measure X} {α : Std
   obtain ⟨m₀, hm₀⟩ := α.support_weights_nonempty
   simpa [hfin] using sum_mul_klVariationalResp_eq_neg_log
     ⟨m₀, pos_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hm₀), hfin m₀⟩
+
 /-- **Global optimality of `klVariationalResp`** over all `γ` with finite variational objective. -/
 theorem neg_log_sum_exp_le_variational_bound {P : Measure X} {α γ : StdSimplex ℝ≥0 ι}
     {Q : ι → Measure X} (hfin : ∀ m : ι, 0 < γ.weights m → 0 < α.weights m ∧ klDiv P (Q m) ≠ ∞) :
@@ -367,6 +390,7 @@ theorem neg_log_sum_exp_le_variational_bound {P : Measure X} {α γ : StdSimplex
      rw [hdecomp, ← toReal_klDiv_categoricalMeasure hsupp_star]
      linarith [ENNReal.toReal_nonneg (a := klDiv (categoricalMeasure γ)
        (categoricalMeasure (klVariationalResp P α Q)))]
+
 /-- **Unique global minimizer characterization of `klVariationalResp`**. -/
 theorem variational_bound_eq_neg_log_sum_exp_iff {P : Measure X} {α γ : StdSimplex ℝ≥0 ι}
     {Q : ι → Measure X} (hfin : ∀ m : ι, 0 < γ.weights m → 0 < α.weights m ∧ klDiv P (Q m) ≠ ∞) :
@@ -385,6 +409,7 @@ theorem variational_bound_eq_neg_log_sum_exp_iff {P : Measure X} {α γ : StdSim
   refine StdSimplex.ext (Finsupp.ext fun m ↦ ?_)
   simpa only [categoricalMeasure_singleton, ENNReal.coe_inj] using
     congrArg (fun μ : Measure ι ↦ μ {m}) hcat
+
 /-- **Collapsed LogSumExp variational upper bound (general form)**. -/
 theorem toReal_klDiv_finiteMixtureMeasure_le_neg_log_ite (P : Measure X) [IsProbabilityMeasure P]
     {α : StdSimplex ℝ≥0 ι} {Q : ι → Measure X} [∀ m, IsProbabilityMeasure (Q m)]
@@ -394,6 +419,7 @@ theorem toReal_klDiv_finiteMixtureMeasure_le_neg_log_ite (P : Measure X) [IsProb
   (toReal_klDiv_finiteMixtureMeasure_le P
     (fun m hm ↦ (weights_klVariationalResp_pos_iff hex m).mp hm)).trans_eq
     (sum_mul_klVariationalResp_eq_neg_log hex)
+
 /-- **Collapsed LogSumExp variational upper bound (finite-component form)**. -/
 theorem toReal_klDiv_finiteMixtureMeasure_le_neg_log (P : Measure X) [IsProbabilityMeasure P]
     (α : StdSimplex ℝ≥0 ι) {Q : ι → Measure X} [∀ m, IsProbabilityMeasure (Q m)]
@@ -408,30 +434,37 @@ section GaussianProductLowerBound
 /-- Bromiley's closed-form univariate Gaussian product scaling factor. -/
 noncomputable def gaussianProductIntegral1D (m₁ m₂ : ℝ) (v₁ v₂ : ℝ≥0) : ℝ :=
   (sqrt (2 * π * ((v₁ : ℝ) + v₂)))⁻¹ * exp (-(m₁ - m₂) ^ 2 / (2 * ((v₁ : ℝ) + v₂)))
+
 /-- Definitional unfolding of `gaussianProductIntegral1D`. -/
 theorem gaussianProductIntegral1D_def (m₁ m₂ : ℝ) (v₁ v₂ : ℝ≥0) :
     gaussianProductIntegral1D m₁ m₂ v₁ v₂ =
       (sqrt (2 * π * ((v₁ : ℝ) + v₂)))⁻¹ * exp (-(m₁ - m₂) ^ 2 / (2 * ((v₁ : ℝ) + v₂))) := by rfl
+
 /-- Identification of `gaussianProductIntegral1D` with `gaussianPDFReal m₂ (v₁ + v₂) m₁`. -/
 theorem gaussianProductIntegral1D_eq_gaussianPDFReal (m₁ m₂ : ℝ) (v₁ v₂ : ℝ≥0) :
     gaussianProductIntegral1D m₁ m₂ v₁ v₂ = gaussianPDFReal m₂ (v₁ + v₂) m₁ := by
   rw [gaussianProductIntegral1D_def, gaussianPDFReal_def, NNReal.coe_add]
+
 /-- Symmetry of `gaussianProductIntegral1D`. -/
 theorem gaussianProductIntegral1D_comm (m₁ m₂ : ℝ) (v₁ v₂ : ℝ≥0) :
     gaussianProductIntegral1D m₁ m₂ v₁ v₂ = gaussianProductIntegral1D m₂ m₁ v₂ v₁ := by
   rw [gaussianProductIntegral1D_def, gaussianProductIntegral1D_def, add_comm (v₁ : ℝ),
     show -(m₁ - m₂) ^ 2 = -(m₂ - m₁) ^ 2 by ring]
+
 /-- Nonnegativity of `gaussianProductIntegral1D`. -/
 theorem gaussianProductIntegral1D_nonneg (m₁ m₂ : ℝ) (v₁ v₂ : ℝ≥0) :
     0 ≤ gaussianProductIntegral1D m₁ m₂ v₁ v₂ :=
   gaussianProductIntegral1D_eq_gaussianPDFReal m₁ m₂ v₁ v₂ ▸ gaussianPDFReal_nonneg _ _ _
+
 /-- Vanishing of `gaussianProductIntegral1D` at `v₁ = v₂ = 0`. -/
 @[simp] theorem gaussianProductIntegral1D_zero_zero (m₁ m₂ : ℝ) :
     gaussianProductIntegral1D m₁ m₂ 0 0 = 0 := by
   simp [gaussianProductIntegral1D_def]
+
 /-- Strict positivity of `gaussianProductIntegral1D` when `0 < (v₁ : ℝ) + v₂`. -/
 theorem gaussianProductIntegral1D_pos (m₁ m₂ : ℝ) {v₁ v₂ : ℝ≥0} (hv : 0 < (v₁ : ℝ) + v₂) :
     0 < gaussianProductIntegral1D m₁ m₂ v₁ v₂ := by rw [gaussianProductIntegral1D_def]; positivity
+
 /-- **Bromiley's pointwise product identity for two univariate Gaussian densities**. -/
 theorem gaussianPDFReal_mul_gaussianPDFReal (m₁ m₂ : ℝ) {v₁ v₂ : ℝ≥0} (hv₁ : v₁ ≠ 0)
     (hv₂ : v₂ ≠ 0) (x : ℝ) : gaussianPDFReal m₁ v₁ x * gaussianPDFReal m₂ v₂ x =
@@ -447,6 +480,7 @@ theorem gaussianPDFReal_mul_gaussianPDFReal (m₁ m₂ : ℝ) {v₁ v₂ : ℝ�
     ← sqrt_mul (by positivity), ← exp_add, ← exp_add]
   congr 1; · congr 2; field_simp [hsum.ne']
   · congr 1; field_simp [hs₁.ne', hs₂.ne', hsum.ne']; ring
+
 /-- **Bromiley's 1D Gaussian product integral (Lebesgue form)**. -/
 theorem integral_gaussianPDFReal_mul_gaussianPDFReal (m₁ m₂ : ℝ) {v₁ v₂ : ℝ≥0} (hv₁ : v₁ ≠ 0)
     (hv₂ : v₂ ≠ 0) : ∫ x : ℝ, gaussianPDFReal m₁ v₁ x * gaussianPDFReal m₂ v₂ x =
@@ -455,6 +489,7 @@ theorem integral_gaussianPDFReal_mul_gaussianPDFReal (m₁ m₂ : ℝ) {v₁ v�
   simp_rw [gaussianPDFReal_mul_gaussianPDFReal m₁ m₂ hv₁ hv₂]
   rw [integral_const_mul, integral_gaussianPDFReal_eq_one _
     (div_ne_zero (mul_ne_zero hv₁ hv₂) hv_pos.ne'), mul_one]
+
 /-- **Bromiley's 1D Gaussian product integral (`gaussianReal` expectation form)**. -/
 theorem integral_gaussianPDFReal_gaussianReal (m₁ m₂ : ℝ) {v₁ v₂ : ℝ≥0} (hv₁ : v₁ ≠ 0)
     (hv₂ : v₂ ≠ 0) : ∫ x : ℝ, gaussianPDFReal m₂ v₂ x ∂gaussianReal m₁ v₁ =
@@ -466,35 +501,43 @@ variable {d ι : Type*} [Fintype d] [Fintype ι]
 /-- Closed-form product integral for two `d`-dimensional diagonal Gaussian densities. -/
 noncomputable def diagGaussianProductIntegral (m₁ m₂ : d → ℝ) (v₁ v₂ : d → ℝ≥0) : ℝ :=
   ∏ j : d, gaussianProductIntegral1D (m₁ j) (m₂ j) (v₁ j) (v₂ j)
+
 /-- Definitional unfolding of `diagGaussianProductIntegral`. -/
 theorem diagGaussianProductIntegral_def (m₁ m₂ : d → ℝ) (v₁ v₂ : d → ℝ≥0) :
     diagGaussianProductIntegral m₁ m₂ v₁ v₂ =
       ∏ j : d, gaussianProductIntegral1D (m₁ j) (m₂ j) (v₁ j) (v₂ j) := by rfl
+
 /-- Symmetry of `diagGaussianProductIntegral`. -/
 theorem diagGaussianProductIntegral_comm (m₁ m₂ : d → ℝ) (v₁ v₂ : d → ℝ≥0) :
     diagGaussianProductIntegral m₁ m₂ v₁ v₂ = diagGaussianProductIntegral m₂ m₁ v₂ v₁ := by
   simp_rw [diagGaussianProductIntegral_def, gaussianProductIntegral1D_comm]
+
 /-- Empty coordinate index simplifies `diagGaussianProductIntegral` to `1`. -/
 @[simp] theorem diagGaussianProductIntegral_of_isEmpty [IsEmpty d] (m₁ m₂ : d → ℝ)
     (v₁ v₂ : d → ℝ≥0) : diagGaussianProductIntegral m₁ m₂ v₁ v₂ = 1 := by
   simp [diagGaussianProductIntegral_def]
+
 /-- Vanishing of `diagGaussianProductIntegral` at `v₁ = v₂ = 0` on nonempty index sets. -/
 @[simp] theorem diagGaussianProductIntegral_zero_zero [Nonempty d] (m₁ m₂ : d → ℝ) :
     diagGaussianProductIntegral m₁ m₂ 0 0 = 0 := by
   simp [diagGaussianProductIntegral_def]
+
 /-- Nonnegativity of `diagGaussianProductIntegral`. -/
 theorem diagGaussianProductIntegral_nonneg (m₁ m₂ : d → ℝ) (v₁ v₂ : d → ℝ≥0) :
     0 ≤ diagGaussianProductIntegral m₁ m₂ v₁ v₂ :=
   Finset.prod_nonneg fun j _ ↦ gaussianProductIntegral1D_nonneg (m₁ j) (m₂ j) (v₁ j) (v₂ j)
+
 /-- Strict positivity of `diagGaussianProductIntegral` when `∀ j, 0 < (v₁ j : ℝ) + v₂ j`. -/
 theorem diagGaussianProductIntegral_pos (m₁ m₂ : d → ℝ) {v₁ v₂ : d → ℝ≥0}
     (hv : ∀ j : d, 0 < (v₁ j : ℝ) + v₂ j) : 0 < diagGaussianProductIntegral m₁ m₂ v₁ v₂ :=
   Finset.prod_pos fun j _ ↦ gaussianProductIntegral1D_pos (m₁ j) (m₂ j) (hv j)
+
 private lemma prod_sqrt_eq {α : Type*} (s : Finset α) (f : α → ℝ) (hf : ∀ j ∈ s, 0 ≤ f j) :
     ∏ j ∈ s, sqrt (f j) = sqrt (∏ j ∈ s, f j) := by
   classical induction s using Finset.induction_on with | empty => simp | insert a t hat ih =>
     rw [Finset.prod_insert hat, Finset.prod_insert hat, ih fun j hj ↦
       hf j (Finset.mem_insert_of_mem hj), ← sqrt_mul (hf a (Finset.mem_insert_self a t))]
+
 /-- Combined exponential-over-product-root form of `diagGaussianProductIntegral`. -/
 theorem diagGaussianProductIntegral_eq_exp_div_sqrt (m₁ m₂ : d → ℝ) {v₁ v₂ : d → ℝ≥0}
     (hv : ∀ j : d, 0 < (v₁ j : ℝ) + v₂ j) : diagGaussianProductIntegral m₁ m₂ v₁ v₂ =
@@ -504,6 +547,7 @@ theorem diagGaussianProductIntegral_eq_exp_div_sqrt (m₁ m₂ : d → ℝ) {v�
   rw [Finset.prod_mul_distrib, Finset.prod_inv_distrib,
     prod_sqrt_eq _ _ fun j _ ↦ (mul_pos two_pi_pos (hv j)).le, ← exp_sum, div_eq_inv_mul]
   congr 2; rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun j _ ↦ neg_div _ _
+
 /-- **Bromiley's `d`-dimensional diagonal Gaussian product integral**. -/
 theorem integral_prod_gaussianPDFReal_pi_gaussianReal (m₁ m₂ : d → ℝ) {v₁ v₂ : d → ℝ≥0}
     (hv₁ : ∀ j : d, v₁ j ≠ 0) (hv₂ : ∀ j : d, v₂ j ≠ 0) :
@@ -512,6 +556,7 @@ theorem integral_prod_gaussianPDFReal_pi_gaussianReal (m₁ m₂ : d → ℝ) {v
   by rw [integral_fintype_prod_eq_prod (f := fun j y ↦ gaussianPDFReal (m₂ j) (v₂ j) y)
        (μ := fun j ↦ gaussianReal (m₁ j) (v₁ j)), diagGaussianProductIntegral_def]
      exact Finset.prod_congr rfl fun j _ ↦ integral_gaussianPDFReal_gaussianReal _ _ (hv₁ j) (hv₂ j)
+
 private lemma integrable_sum_and_integral {X α : Type*} [MeasurableSpace X] {μ : Measure X}
     (s : Finset α) {f : α → X → ℝ} (hf : ∀ i ∈ s, Integrable (f i) μ) :
     Integrable (fun x ↦ ∑ i ∈ s, f i x) μ ∧ ∫ x, (∑ i ∈ s, f i x) ∂μ = ∑ i ∈ s, ∫ x, f i x ∂μ := by
@@ -519,12 +564,14 @@ private lemma integrable_sum_and_integral {X α : Type*} [MeasurableSpace X] {μ
     obtain ⟨ht_int, ht_eq⟩ := ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     have ha_int := hf a (Finset.mem_insert_self a t); simp_rw [Finset.sum_insert hat]
     exact ⟨ha_int.add ht_int, (integral_add ha_int ht_int).trans (congrArg _ ht_eq)⟩
+
 private lemma lintegral_sum_eq {X α : Type*} [MeasurableSpace X] (μ : Measure X) (s : Finset α)
     {f : α → X → ℝ≥0∞} (hf : ∀ i ∈ s, Measurable (f i)) :
     ∫⁻ x, (∑ i ∈ s, f i x) ∂μ = ∑ i ∈ s, ∫⁻ x, f i x ∂μ := by
   classical induction s using Finset.induction_on with | empty => simp | insert a t hat ih =>
     simp_rw [Finset.sum_insert hat]; rw [lintegral_add_left (hf a (Finset.mem_insert_self a t)),
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
+
 private lemma pi_gaussianReal_eq_volume_withDensity (m : d → ℝ) {v : d → ℝ≥0}
     (hv : ∀ j : d, v j ≠ 0) : (Measure.pi fun j : d ↦ gaussianReal (m j) (v j)) =
       (volume : Measure (d → ℝ)).withDensity
@@ -540,6 +587,7 @@ private lemma pi_gaussianReal_eq_volume_withDensity (m : d → ℝ) {v : d → �
     fun j ↦ (measurable_gaussianPDFReal (m j) (v j)).ennreal_ofReal]
   exact withDensity_congr_ae (ae_of_all _ fun x ↦
     (ENNReal.ofReal_prod_of_nonneg fun j _ ↦ gaussianPDFReal_nonneg (m j) (v j) (x j)).symm)
+
 private lemma finiteMixture_withDensity_eq {X : Type*} [MeasurableSpace X] (ν : Measure X)
     (α : StdSimplex ℝ≥0 ι) {f : ι → X → ℝ} (hf_meas : ∀ m : ι, Measurable (f m))
     (hf_nn : ∀ m x, 0 ≤ f m x) : finiteMixtureMeasure α
@@ -555,6 +603,7 @@ private lemma finiteMixture_withDensity_eq {X : Type*} [MeasurableSpace X] (ν :
     fun m _ ↦ ((hf_meas m).ennreal_ofReal).const_mul _]
   exact Finset.sum_congr rfl fun m _ ↦ by rw [smul_apply, smul_eq_mul, withDensity_apply _ hs,
     lintegral_const_mul _ (hf_meas m).ennreal_ofReal]
+
 private lemma integrable_and_integral_log_prod_gaussianPDFReal (m_p : d → ℝ) {v_p : d → ℝ≥0}
     (hv_p : ∀ j : d, v_p j ≠ 0) :
     Integrable (fun x : d → ℝ ↦ log (∏ j : d, gaussianPDFReal (m_p j) (v_p j) (x j)))
@@ -595,6 +644,7 @@ private lemma integrable_and_integral_log_prod_gaussianPDFReal (m_p : d → ℝ)
   rw [← log_prod fun j _ ↦ by
     have : (0 : ℝ) < v_p j := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr (hv_p j)); positivity,
     Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ]
+
 private lemma integral_log_le_log_integral {X : Type*} [MeasurableSpace X] {P : Measure X}
     [IsProbabilityMeasure P] {q : X → ℝ} (hq_pos : ∀ x, 0 < q x) (hq_int : Integrable q P)
     (hlog_int : Integrable (fun x ↦ log (q x)) P) : ∫ x, log (q x) ∂P ≤ log (∫ x, q x ∂P) := by
@@ -609,6 +659,7 @@ private lemma integral_log_le_log_integral {X : Type*} [MeasurableSpace X] {P : 
     integral_mono hlog_int ((integrable_const (log M - 1)).add (hq_int.div_const M)) hpt
   rw [integral_add (integrable_const _) (hq_int.div_const M), integral_const, integral_div,
     probReal_univ, smul_eq_mul, one_mul, div_self hM_pos.ne'] at hmono; linarith
+
 /-- Finiteness of KL divergence from a diagonal Gaussian to a diagonal Gaussian mixture. -/
 theorem klDiv_pi_gaussianReal_finiteMixtureMeasure_ne_top (m_p : d → ℝ) {v_p : d → ℝ≥0}
     (hv_p : ∀ j : d, v_p j ≠ 0) (α : StdSimplex ℝ≥0 ι) (m_q : ι → d → ℝ) {v_q : ι → d → ℝ≥0}
@@ -616,6 +667,7 @@ theorem klDiv_pi_gaussianReal_finiteMixtureMeasure_ne_top (m_p : d → ℝ) {v_p
       (finiteMixtureMeasure α (fun m ↦ Measure.pi fun j : d ↦ gaussianReal (m_q m j) (v_q m j))) ≠
       ∞ := klDiv_finiteMixtureMeasure_ne_top (γ := α) _ fun m hm ↦
     ⟨hm, klDiv_pi_gaussianReal_ne_top m_p (m_q m) hv_p (hv_q m)⟩
+
 /-- **Durrieu–Thiran–Kelly product-of-Gaussians lower bound** for diagonal Gaussian mixtures. -/
 theorem neg_half_log_sub_log_le_toReal_klDiv_pi_gaussianReal_finiteMixtureMeasure (m_p : d → ℝ)
     {v_p : d → ℝ≥0} (hv_p : ∀ j : d, v_p j ≠ 0) (α : StdSimplex ℝ≥0 ι) (m_q : ι → d → ℝ)
@@ -686,10 +738,12 @@ theorem neg_half_log_sub_log_le_toReal_klDiv_pi_gaussianReal_finiteMixtureMeasur
   have hjensen := hq_integral ▸ integral_log_le_log_integral hq_pos hq_int hint_log_q
   rw [toReal_klDiv_of_measure_eq hPQ (by simp), integral_congr_ae hllr_ae,
     integral_sub hint_log_p hint_log_q, hval_log_p]; linarith
+
 private lemma gaussianMixtureMeasure_eq_finiteMixtureMeasure (α : StdSimplex ℝ≥0 ι)
     (m_q : ι → ℝ) (v_q : ι → ℝ≥0) : gaussianMixtureMeasure α m_q v_q =
       finiteMixtureMeasure α fun m ↦ gaussianReal (m_q m) (v_q m) := by
   rw [gaussianMixtureMeasure_def, finiteMixtureMeasure_def]
+
 private lemma klDiv_map_measurableEquiv {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν] (e : X ≃ᵐ Y) :
     klDiv (μ.map e) (ν.map e) = klDiv μ ν := by
@@ -698,6 +752,7 @@ private lemma klDiv_map_measurableEquiv {X Y : Type*} [MeasurableSpace X] [Measu
   exact le_antisymm (klDiv_map_le μ ν e.measurable) (by
     simpa [Measure.map_map e.symm.measurable e.measurable] using
       klDiv_map_le (μ.map e) (ν.map e) e.symm.measurable)
+
 /-- Finiteness of `klDiv (gaussianReal m_p v_p) (gaussianMixtureMeasure α m_q v_q)`. -/
 theorem klDiv_gaussianReal_gaussianMixtureMeasure_ne_top (m_p : ℝ) {v_p : ℝ≥0} (hv_p : v_p ≠ 0)
     (α : StdSimplex ℝ≥0 ι) (m_q : ι → ℝ) {v_q : ι → ℝ≥0} (hv_q : ∀ m : ι, v_q m ≠ 0) :
@@ -705,6 +760,7 @@ theorem klDiv_gaussianReal_gaussianMixtureMeasure_ne_top (m_p : ℝ) {v_p : ℝ�
   rw [gaussianMixtureMeasure_eq_finiteMixtureMeasure]
   exact klDiv_finiteMixtureMeasure_ne_top (γ := α) _ fun m hm ↦
     ⟨hm, klDiv_gaussianReal_ne_top hv_p (hv_q m)⟩
+
 /-- **Univariate Durrieu–Thiran–Kelly lower bound** against `gaussianMixtureMeasure`. -/
 theorem neg_half_log_sub_log_le_toReal_klDiv_gaussianMixtureMeasure (m_p : ℝ) {v_p : ℝ≥0}
     (hv_p : v_p ≠ 0) (α : StdSimplex ℝ≥0 ι) (m_q : ι → ℝ) {v_q : ι → ℝ≥0}
@@ -726,6 +782,7 @@ theorem neg_half_log_sub_log_le_toReal_klDiv_gaussianMixtureMeasure (m_p : ℝ) 
     (fun m _ ↦ m_q m) (v_q := fun m _ ↦ v_q m) (fun m _ ↦ hv_q m)
   rw [← klDiv_map_measurableEquiv _ _ e, h1, hmix_map, Fintype.card_fin, pow_one,
     Fin.prod_univ_one] at hdtk; simpa [diagGaussianProductIntegral_def] using hdtk
+
 /-- **Univariate collapsed LogSumExp variational upper bound** against `gaussianMixtureMeasure`. -/
 theorem toReal_klDiv_gaussianMixtureMeasure_le_neg_log (m_p : ℝ) {v_p : ℝ≥0} (hv_p : v_p ≠ 0)
     (α : StdSimplex ℝ≥0 ι) (m_q : ι → ℝ) {v_q : ι → ℝ≥0} (hv_q : ∀ m : ι, v_q m ≠ 0) :

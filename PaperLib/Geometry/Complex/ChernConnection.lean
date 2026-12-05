@@ -58,6 +58,7 @@ class IsContMDiffHermitianBundle : Prop where
     ContMDiff IB (IB.prod 𝓘(ℝ, F →L[ℝ] F →L[ℝ] ℂ)) n
       (fun b ↦ TotalSpace.mk' (F →L[ℝ] F →L[ℝ] ℂ) b (h b)) ∧
     ∀ (x : B) (v w : V x), inner ℂ v w = h x v w
+
 /-- Lowering regularity preserves `IsContMDiffHermitianBundle`. -/
 theorem IsContMDiffHermitianBundle.of_le [h : IsContMDiffHermitianBundle IB n F V] (h' : n' ≤ n) :
     IsContMDiffHermitianBundle IB n' F V :=
@@ -77,18 +78,23 @@ namespace IsContMDiffHermitianBundle
 /-- Every smooth (`C^∞`) Hermitian bundle is `C^a` Hermitian for all `a ≤ ∞`. -/
 instance instOfLEInfty {a : ℕ∞ω} [IsContMDiffHermitianBundle IB ∞ F V] [h : LEInfty a] :
     IsContMDiffHermitianBundle IB a F V := .of_le h.out
+
 /-- Every real-analytic (`C^ω`) Hermitian bundle is `C^a` Hermitian for any regularity `a`. -/
 instance instOfAnalytic {a : ℕ∞ω} [IsContMDiffHermitianBundle IB ω F V] :
     IsContMDiffHermitianBundle IB a F V := .of_le le_top
+
 /-- Every `C^1` Hermitian bundle is `C^0` Hermitian. -/
 instance instZeroOfOne [IsContMDiffHermitianBundle IB 1 F V] :
     IsContMDiffHermitianBundle IB 0 F V := .of_le zero_le_one
+
 /-- Every `C^2` Hermitian bundle is `C^1` Hermitian. -/
 instance instOneOfTwo [IsContMDiffHermitianBundle IB 2 F V] :
     IsContMDiffHermitianBundle IB 1 F V := .of_le one_le_two
+
 /-- Every `C^3` Hermitian bundle is `C^2` Hermitian. -/
 instance instTwoOfThree [IsContMDiffHermitianBundle IB 3 F V] :
     IsContMDiffHermitianBundle IB 2 F V := .of_le (n := 3) (by norm_cast)
+
 /-- The trivial vector bundle with fiber a complex inner product space `F₁` is `C^n` Hermitian. -/
 instance instTrivial {F₁ : Type*} [NormedAddCommGroup F₁] [InnerProductSpace ℂ F₁] :
     IsContMDiffHermitianBundle IB n F₁ (Bundle.Trivial B F₁) := by
@@ -114,24 +120,28 @@ theorem ContMDiffWithinAt.inner_hermitian_bundle [h : IsContMDiffHermitianBundle
         (contMDiffWithinAt_totalSpace_iff.mp hv).1)
       hv hw
   exact (contMDiffWithinAt_totalSpace_iff.mp htot).2
+
 /-- Complex inner product of two `C^n` bundle maps at a point is `C^n` at that point. -/
 theorem ContMDiffAt.inner_hermitian_bundle [IsContMDiffHermitianBundle IB n F V]
     (hv : CMDiffAt n (fun m ↦ (v m : TotalSpace F V)) x)
     (hw : CMDiffAt n (fun m ↦ (w m : TotalSpace F V)) x) :
     ContMDiffAt IM 𝓘(ℝ, ℂ) n (fun m ↦ inner ℂ (v m) (w m)) x :=
   ContMDiffWithinAt.inner_hermitian_bundle hv hw
+
 /-- Complex inner product of two `C^n` bundle maps on a set is `C^n` on that set. -/
 theorem ContMDiffOn.inner_hermitian_bundle [IsContMDiffHermitianBundle IB n F V]
     (hv : CMDiff[s] n (fun m ↦ (v m : TotalSpace F V)))
     (hw : CMDiff[s] n (fun m ↦ (w m : TotalSpace F V))) :
     ContMDiffOn IM 𝓘(ℝ, ℂ) n (fun m ↦ inner ℂ (v m) (w m)) s :=
   fun x hx ↦ (hv x hx).inner_hermitian_bundle (hw x hx)
+
 /-- Complex inner product of two `C^n` bundle maps is `C^n`. -/
 theorem ContMDiff.inner_hermitian_bundle [IsContMDiffHermitianBundle IB n F V]
     (hv : CMDiff n (fun m ↦ (v m : TotalSpace F V)))
     (hw : CMDiff n (fun m ↦ (w m : TotalSpace F V))) :
     ContMDiff IM 𝓘(ℝ, ℂ) n (fun m ↦ inner ℂ (v m) (w m)) :=
   fun x ↦ (hv x).inner_hermitian_bundle (hw x)
+
 /-- Complex inner product of two bundle maps differentiable within a set is differentiable. -/
 theorem MDifferentiableWithinAt.inner_hermitian_bundle [h : IsContMDiffHermitianBundle IB 1 F V]
     (hv : MDifferentiableWithinAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F V)) s x)
@@ -145,18 +155,21 @@ theorem MDifferentiableWithinAt.inner_hermitian_bundle [h : IsContMDiffHermitian
       (MDifferentiableAt.comp_mdifferentiableWithinAt x (hs.mdifferentiableAt one_ne_zero) hb)
       hv hw
   exact ((mdifferentiableWithinAt_totalSpace ..).mp htot).2
+
 /-- Complex inner product of two bundle maps differentiable at `x` is differentiable at `x`. -/
 theorem MDifferentiableAt.inner_hermitian_bundle [IsContMDiffHermitianBundle IB 1 F V]
     (hv : MDifferentiableAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F V)) x)
     (hw : MDifferentiableAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (w m : TotalSpace F V)) x) :
     MDifferentiableAt IM 𝓘(ℝ, ℂ) (fun m ↦ inner ℂ (v m) (w m)) x :=
   MDifferentiableWithinAt.inner_hermitian_bundle hv hw
+
 /-- Complex inner product of two bundle maps differentiable on `s` is differentiable on `s`. -/
 theorem MDifferentiableOn.inner_hermitian_bundle [IsContMDiffHermitianBundle IB 1 F V]
     (hv : MDifferentiableOn IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F V)) s)
     (hw : MDifferentiableOn IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (w m : TotalSpace F V)) s) :
     MDifferentiableOn IM 𝓘(ℝ, ℂ) (fun m ↦ inner ℂ (v m) (w m)) s :=
   fun x hx ↦ (hv x hx).inner_hermitian_bundle (hw x hx)
+
 /-- Complex inner product of two differentiable bundle maps is differentiable. -/
 theorem MDifferentiable.inner_hermitian_bundle [IsContMDiffHermitianBundle IB 1 F V]
     (hv : MDifferentiable IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F V)))
@@ -183,6 +196,7 @@ theorem isOneZeroForm_iff_isComplexLinear (η : TangentSpace I x →L[ℝ] V x) 
     j.IsOneZeroForm η ↔ IsComplexLinear (j.toEndomorphism x).toLinearMap
       (DistribSMul.toLinearMap ℝ (V x) Complex.I) η.toLinearMap :=
   ⟨fun h ↦ isComplexLinear_of_apply h, fun h v ↦ h.apply v⟩
+
 private theorem toEndomorphism_comp_self (x : M) :
     (j.toEndomorphism x).toLinearMap ∘ₗ (j.toEndomorphism x).toLinearMap = -LinearMap.id :=
   LinearMap.ext fun v ↦ by simp
@@ -192,28 +206,34 @@ variable (j) in
 /-- The `(1,0)`-part `η^{1,0} v = ½ (η v - i • η (j x v))` of a `V`-valued one-form `η`. -/
 def oneZeroPart (η : TangentSpace I x →L[ℝ] V x) : TangentSpace I x →L[ℝ] V x :=
   (2⁻¹ : ℝ) • (η - Complex.I • η.comp (j.toEndomorphism x))
+
 /-- Definitional formula for `SmoothAlmostComplexStructure.oneZeroPart`. -/
 theorem oneZeroPart_def (η : TangentSpace I x →L[ℝ] V x) :
     j.oneZeroPart η = (2⁻¹ : ℝ) • (η - Complex.I • η.comp (j.toEndomorphism x)) := (rfl)
+
 /-- Pointwise evaluation of `SmoothAlmostComplexStructure.oneZeroPart`. -/
 @[simp, grind =] theorem oneZeroPart_apply (η : TangentSpace I x →L[ℝ] V x)
     (v : TangentSpace I x) : j.oneZeroPart η v = (2⁻¹ : ℝ) • (η v - Complex.I • η (j x v)) := (rfl)
+
 /-- `oneZeroPart` agrees with `TauCeti.complexLinearPart` for `j` and `i`. -/
 theorem toLinearMap_oneZeroPart (η : TangentSpace I x →L[ℝ] V x) :
     (j.oneZeroPart η).toLinearMap = complexLinearPart (j.toEndomorphism x).toLinearMap
       (DistribSMul.toLinearMap ℝ (V x) Complex.I) η.toLinearMap := by
   ext v; simp [oneZeroPart_apply, complexLinearPart_apply]
+
 /-- Canonical bidegree decomposition `η^{1,0} + η^{0,1} = η`. -/
 theorem oneZeroPart_add_zeroOnePart (η : TangentSpace I x →L[ℝ] V x) :
     j.oneZeroPart η + j.zeroOnePart η = η := ContinuousLinearMap.coe_injective <| by
   push_cast; rw [toLinearMap_oneZeroPart, toLinearMap_zeroOnePart]
   exact complexLinearPart_add_complexAntilinearPart _ _ _
+
 /-- The `(1,0)`-part of any one-form is a `(1,0)`-form. -/
 theorem isOneZeroForm_oneZeroPart (η : TangentSpace I x →L[ℝ] V x) :
     j.IsOneZeroForm (j.oneZeroPart η) := by
   rw [isOneZeroForm_iff_isComplexLinear, toLinearMap_oneZeroPart]
   exact isComplexLinear_complexLinearPart (toEndomorphism_comp_self x)
     Complex.toLinearMap_I_comp_toLinearMap_I _
+
 /-- A one-form is fixed by `oneZeroPart` if and only if it is a `(1,0)`-form. -/
 theorem oneZeroPart_eq_self_iff {η : TangentSpace I x →L[ℝ] V x} :
     j.oneZeroPart η = η ↔ j.IsOneZeroForm η :=
@@ -221,13 +241,16 @@ theorem oneZeroPart_eq_self_iff {η : TangentSpace I x →L[ℝ] V x} :
     rw [toLinearMap_oneZeroPart]
     exact ((isOneZeroForm_iff_isComplexLinear η).1 h).complexLinearPart_eq
       Complex.toLinearMap_I_comp_toLinearMap_I⟩
+
 /-- A `(1,0)`-form equals its own `(1,0)`-part. -/
 theorem IsOneZeroForm.oneZeroPart_eq {η : TangentSpace I x →L[ℝ] V x}
     (h : j.IsOneZeroForm η) : j.oneZeroPart η = η := oneZeroPart_eq_self_iff.2 h
+
 /-- Idempotence of the `(1,0)`-projection `oneZeroPart`. -/
 @[simp] theorem oneZeroPart_oneZeroPart (η : TangentSpace I x →L[ℝ] V x) :
     j.oneZeroPart (j.oneZeroPart η) = j.oneZeroPart η :=
   (isOneZeroForm_oneZeroPart η).oneZeroPart_eq
+
 /-- Orthogonality of `(1,0)`- and `(0,1)`-projections: `(η^{0,1})^{1,0} = 0`. -/
 @[simp] theorem oneZeroPart_zeroOnePart (η : TangentSpace I x →L[ℝ] V x) :
     j.oneZeroPart (j.zeroOnePart η) = 0 := ContinuousLinearMap.coe_injective <| by
@@ -235,6 +258,7 @@ theorem IsOneZeroForm.oneZeroPart_eq {η : TangentSpace I x →L[ℝ] V x}
   exact (isComplexAntilinear_complexAntilinearPart (toEndomorphism_comp_self x)
     Complex.toLinearMap_I_comp_toLinearMap_I η.toLinearMap).complexLinearPart_eq_zero
       Complex.toLinearMap_I_comp_toLinearMap_I
+
 /-- Orthogonality of `(0,1)`- and `(1,0)`-projections: `(η^{1,0})^{0,1} = 0`. -/
 @[simp] theorem zeroOnePart_oneZeroPart (η : TangentSpace I x →L[ℝ] V x) :
     j.zeroOnePart (j.oneZeroPart η) = 0 := ContinuousLinearMap.coe_injective <| by
@@ -242,6 +266,7 @@ theorem IsOneZeroForm.oneZeroPart_eq {η : TangentSpace I x →L[ℝ] V x}
   exact (isComplexLinear_complexLinearPart (toEndomorphism_comp_self x)
     Complex.toLinearMap_I_comp_toLinearMap_I η.toLinearMap).complexAntilinearPart_eq_zero
       Complex.toLinearMap_I_comp_toLinearMap_I
+
 /-- A one-form is a `(1,0)`-form if and only if its `(0,1)`-part vanishes. -/
 theorem isOneZeroForm_iff_zeroOnePart_eq_zero {η : TangentSpace I x →L[ℝ] V x} :
     j.IsOneZeroForm η ↔ j.zeroOnePart η = 0 := by
@@ -249,14 +274,17 @@ theorem isOneZeroForm_iff_zeroOnePart_eq_zero {η : TangentSpace I x →L[ℝ] V
     isComplexLinear_iff_complexAntilinearPart_eq_zero Complex.toLinearMap_I_comp_toLinearMap_I,
     ← toLinearMap_zeroOnePart]
   exact ⟨fun h ↦ ContinuousLinearMap.coe_injective h, fun h ↦ congrArg toLinearMap h⟩
+
 /-- The `(1,0)`-projection is additive. -/
 theorem oneZeroPart_add (η η' : TangentSpace I x →L[ℝ] V x) :
     j.oneZeroPart (η + η') = j.oneZeroPart η + j.oneZeroPart η' := by
   ext v; simp only [oneZeroPart_apply, add_apply, smul_add, smul_sub]; abel
+
 /-- The `(1,0)`-projection commutes with real scalar multiplication. -/
 theorem oneZeroPart_smul (c : ℝ) (η : TangentSpace I x →L[ℝ] V x) :
     j.oneZeroPart (c • η) = c • j.oneZeroPart η := by
   ext v; simp [oneZeroPart_apply, smul_sub, smul_comm Complex.I c, smul_comm (2⁻¹ : ℝ) c]
+
 /-- The `(1,0)`-projection commutes with complex scalar multiplication. -/
 theorem oneZeroPart_complex_smul (c : ℂ) (η : TangentSpace I x →L[ℝ] V x) :
     j.oneZeroPart (c • η) = c • j.oneZeroPart η := by
@@ -277,18 +305,22 @@ variable {V : M → Type*} [TopologicalSpace (TotalSpace F V)] [∀ x, Topologic
 /-- `cov` is a *complex connection* if it commutes with `Complex.I` on differentiable sections. -/
 def IsComplexConnection (cov : CovariantDerivative I F V) : Prop :=
   ∀ ⦃σ : Π x : M, V x⦄ ⦃x : M⦄, MDiffAt (T% σ) x → cov (Complex.I • σ) x = Complex.I • cov σ x
+
 /-- Definitional equality for `CovariantDerivative.IsComplexConnection`. -/
 theorem isComplexConnection_def (cov : CovariantDerivative I F V) :
     cov.IsComplexConnection = ∀ ⦃σ : Π x : M, V x⦄ ⦃x : M⦄, MDiffAt (T% σ) x →
       cov (Complex.I • σ) x = Complex.I • cov σ x := (rfl)
+
 /-- Unfolding characterization of `CovariantDerivative.IsComplexConnection`. -/
 @[simp, grind =] theorem isComplexConnection_iff {cov : CovariantDerivative I F V} :
     cov.IsComplexConnection ↔ ∀ ⦃σ : Π x : M, V x⦄ ⦃x : M⦄, MDiffAt (T% σ) x →
       cov (Complex.I • σ) x = Complex.I • cov σ x := Iff.rfl
+
 /-- A complex connection commutes with `Complex.I` on sections differentiable at `x`. -/
 theorem IsComplexConnection.complex_I_smul {cov : CovariantDerivative I F V}
     (hcov : cov.IsComplexConnection) {σ : Π x : M, V x} {x : M} (hσ : MDiffAt (T% σ) x) :
     cov (Complex.I • σ) x = Complex.I • cov σ x := hcov hσ
+
 /-- A complex connection commutes with every constant complex scalar. -/
 theorem IsComplexConnection.complex_smul [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F]
     [VectorBundle ℝ F V] [VectorBundle ℂ F V] {cov : CovariantDerivative I F V}
@@ -305,6 +337,7 @@ theorem IsComplexConnection.complex_smul [NormedSpace ℂ F] [IsScalarTower ℝ 
       funext fun y ↦ (hre_im (σ y)).symm,
     cov.isCovariantDerivativeOnUniv.add (hσ.const_smul_section c.re) (hIσ.const_smul_section c.im),
     hconst c.re hσ, hconst c.im hIσ, hcov hσ]; ext v; exact hre_im (cov σ x v)
+
 /-- The `(0,1)`-part of a complex connection is a complex-linear real Cauchy–Riemann operator. -/
 theorem IsComplexConnection.isComplexLinearOperator_zeroOnePart [IsManifold I ∞ M]
     (j : SmoothAlmostComplexStructure I M) {cov : CovariantDerivative I F V}
@@ -320,16 +353,19 @@ def IsHermitianCompatible (cov : CovariantDerivative I F V) : Prop :=
   ∀ ⦃x : M⦄ ⦃σ τ : Π x : M, V x⦄, MDiffAt (T% σ) x → MDiffAt (T% τ) x →
     ∀ v : TangentSpace I x, mvfderiv I (fun y ↦ inner ℂ (σ y) (τ y)) x v =
       inner ℂ (cov σ x v) (τ x) + inner ℂ (σ x) (cov τ x v)
+
 /-- Definitional equality for `CovariantDerivative.IsHermitianCompatible`. -/
 theorem isHermitianCompatible_def (cov : CovariantDerivative I F V) :
     cov.IsHermitianCompatible = ∀ ⦃x : M⦄ ⦃σ τ : Π x : M, V x⦄, MDiffAt (T% σ) x →
       MDiffAt (T% τ) x → ∀ v : TangentSpace I x, mvfderiv I (fun y ↦ inner ℂ (σ y) (τ y)) x v =
         inner ℂ (cov σ x v) (τ x) + inner ℂ (σ x) (cov τ x v) := (rfl)
+
 /-- Unfolding characterization of `CovariantDerivative.IsHermitianCompatible`. -/
 @[simp, grind =] theorem isHermitianCompatible_iff {cov : CovariantDerivative I F V} :
     cov.IsHermitianCompatible ↔ ∀ ⦃x : M⦄ ⦃σ τ : Π x : M, V x⦄, MDiffAt (T% σ) x →
       MDiffAt (T% τ) x → ∀ v : TangentSpace I x, mvfderiv I (fun y ↦ inner ℂ (σ y) (τ y)) x v =
         inner ℂ (cov σ x v) (τ x) + inner ℂ (σ x) (cov τ x v) := Iff.rfl
+
 /-- Directional derivative of `inner ℂ (σ ·) (τ ·)` along a Hermitian-compatible connection. -/
 theorem IsHermitianCompatible.mvfderiv_inner_eq {cov : CovariantDerivative I F V}
     (hcov : cov.IsHermitianCompatible) {x : M} {σ τ : Π y : M, V y}
@@ -346,23 +382,28 @@ def IsChernConnection (j : SmoothAlmostComplexStructure I M)
     (cov : CovariantDerivative I F V) : Prop :=
   cov.IsComplexConnection ∧ cov.IsHermitianCompatible ∧
     ∀ ⦃σ : Π x : M, V x⦄ ⦃x : M⦄, MDiffAt (T% σ) x → j.zeroOnePart (cov σ x) = dbar σ x
+
 /-- Definitional equality for `CovariantDerivative.IsChernConnection`. -/
 theorem isChernConnection_def (j : SmoothAlmostComplexStructure I M)
     (dbar : (Π x : M, V x) → Π x : M, TangentSpace I x →L[ℝ] V x)
     (cov : CovariantDerivative I F V) :
     cov.IsChernConnection j dbar = (cov.IsComplexConnection ∧ cov.IsHermitianCompatible ∧
       ∀ ⦃σ : Π x : M, V x⦄ ⦃x : M⦄, MDiffAt (T% σ) x → j.zeroOnePart (cov σ x) = dbar σ x) := (rfl)
+
 /-- Unfolding characterization of `CovariantDerivative.IsChernConnection`. -/
 @[simp, grind =] theorem isChernConnection_iff :
     cov.IsChernConnection j dbar ↔ cov.IsComplexConnection ∧ cov.IsHermitianCompatible ∧
       ∀ ⦃σ : Π x : M, V x⦄ ⦃x : M⦄, MDiffAt (T% σ) x → j.zeroOnePart (cov σ x) = dbar σ x :=
   Iff.rfl
+
 /-- A Chern connection is a complex connection. -/
 theorem IsChernConnection.isComplexConnection (h : cov.IsChernConnection j dbar) :
     cov.IsComplexConnection := h.1
+
 /-- A Chern connection is Hermitian-compatible. -/
 theorem IsChernConnection.isHermitianCompatible (h : cov.IsChernConnection j dbar) :
     cov.IsHermitianCompatible := h.2.1
+
 /-- The `(0,1)`-part of a Chern connection agrees with `dbar` on differentiable sections. -/
 theorem IsChernConnection.zeroOnePart_eq (h : cov.IsChernConnection j dbar)
     {σ : Π x : M, V x} {x : M} (hσ : MDiffAt (T% σ) x) :
@@ -409,6 +450,7 @@ theorem IsChernConnection.inner_oneZeroPart_eq {cov : CovariantDerivative I F V}
   linear_combination ((2 : ℂ)⁻¹ * (-inner ℂ (j.oneZeroPart (cov σ x) v) (τ x) +
     inner ℂ (j.zeroOnePart (cov σ x) v) (τ x) + inner ℂ (σ x) (j.oneZeroPart (cov τ x) v) -
     inner ℂ (σ x) (j.zeroOnePart (cov τ x) v))) * Complex.I_mul_I
+
 /-- Uniqueness of the Chern connection under an explicit point-extension hypothesis at `x`. -/
 theorem IsChernConnection.eq_of_isChernConnection_of_forall_exists
     {cov₁ cov₂ : CovariantDerivative I F V} (h₁ : cov₁.IsChernConnection j dbar)
@@ -423,6 +465,7 @@ theorem IsChernConnection.eq_of_isChernConnection_of_forall_exists
     rw [hσx, inner_self_eq_zero (𝕜 := ℂ)] at hdiff; exact sub_eq_zero.mp hdiff
   rw [← j.oneZeroPart_add_zeroOnePart (cov₁ τ x), ← j.oneZeroPart_add_zeroOnePart (cov₂ τ x), h10,
     h₁.zeroOnePart_eq hτ, h₂.zeroOnePart_eq hτ]
+
 /-- Uniqueness of the Chern connection on any smooth manifold `(M, j)`. -/
 theorem IsChernConnection.eq_of_isChernConnection {cov₁ cov₂ : CovariantDerivative I F V}
     (h₁ : cov₁.IsChernConnection j dbar) (h₂ : cov₂.IsChernConnection j dbar) {x : M}
@@ -476,12 +519,14 @@ theorem IsHermitianCompatible.curvatureOperator_skewHermitian {σ τ : Π x : M,
     hcov.mvfderiv_mvfderiv_inner (n := ∞) (by simp) hY hσ hτ x,
     hcov.mvfderiv_mvfderiv_inner (n := ∞) (by simp) hX hσ hτ x] at hcomm
   simp only [curvatureOperator_apply, inner_sub_left, inner_sub_right]; linear_combination -hcomm
+
 /-- Skew-adjointness in equality form for the curvature operator of a Hermitian connection. -/
 theorem IsHermitianCompatible.inner_curvatureOperator_eq_neg {σ τ : Π x : M, V x}
     (hσ : CMDiff ∞ (T% σ)) (hτ : CMDiff ∞ (T% τ)) (x : M) :
     inner ℂ (cov.curvatureOperator X Y σ x) (τ x) =
       -inner ℂ (σ x) (cov.curvatureOperator X Y τ x) :=
   eq_neg_of_add_eq_zero_left (hcov.curvatureOperator_skewHermitian hX hY hσ hτ x)
+
 /-- `inner ℂ (i • R(X, Y) σ x) (σ x)` has zero imaginary part for Hermitian-compatible `cov`. -/
 theorem IsHermitianCompatible.im_inner_I_smul_curvatureOperator_self {σ : Π x : M, V x}
     (hσ : CMDiff ∞ (T% σ)) (x : M) :
@@ -501,6 +546,7 @@ private theorem eq_zero_of_add_I_smul_eq_zero {V : Type*} [AddCommGroup V] [Modu
     (a + Complex.I • b) - (a - Complex.I • b) by rw [mul_smul]; module, hplus, hminus, sub_self]
   exact ⟨(smul_eq_zero.mp ha).resolve_left two_ne_zero,
     (smul_eq_zero.mp hb).resolve_left (mul_ne_zero two_ne_zero Complex.I_ne_zero)⟩
+
 private theorem eq_zero_of_skewHermitian_pair {W : Type*} [NormedAddCommGroup W]
     [InnerProductSpace ℂ W] {a b : W → W} (ha : ∀ ξ η, inner ℂ (a ξ) η = -inner ℂ ξ (a η))
     (hb : ∀ ξ η, inner ℂ (b ξ) η = -inner ℂ ξ (b η)) (hplus : ∀ η, a η + Complex.I • b η = 0)
@@ -511,6 +557,7 @@ private theorem eq_zero_of_skewHermitian_pair {W : Type*} [NormedAddCommGroup W]
   rw [inner_add_left, inner_smul_left, Complex.conj_I, ha η ξ, hb η ξ] at h0
   change inner ℂ η (a ξ - Complex.I • b ξ) = 0
   rw [inner_sub_right, inner_smul_right]; linear_combination -h0
+
 /-- Pure `(1,1)`-type of a skew-Hermitian endomorphism-valued bilinear form on `(T, J₀)` whose
 `(0,2)`-component vanishes (`J₀` satisfying `∀ u, J₀ (J₀ u) = -u`). -/
 theorem pure_one_one_of_skewHermitian_of_zero_two_eq_zero
@@ -575,6 +622,7 @@ theorem IsHermitianCompatible.curvatureOperator_pure_one_one_of_forall_exists [C
   rw [hηx, inner_self_eq_zero (𝕜 := ℂ)] at hself
   obtain ⟨ha, hb⟩ := eq_zero_of_add_I_smul_eq_zero (h02 σ hσ) hself
   exact ⟨(sub_eq_zero.mp ha).symm, hb⟩
+
 /-- Fiberwise pure `(1,1)`-type of curvature on Hausdorff finite-dimensional bases. -/
 theorem IsHermitianCompatible.curvatureOperator_pure_one_one [FiniteDimensional ℝ E] [T2Space M]
     [ContMDiffVectorBundle ∞ F V I] {σ : Π y : M, V y} (hσ : CMDiff ∞ (T% σ)) :
@@ -595,46 +643,57 @@ variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topologic
 /-- Projected subbundle covariant derivative `∇^S_X σ = P (∇_X (P σ))`. -/
 def subbundleDeriv (X : Π x : M, TangentSpace I x) (σ : Π x : M, V x) (x : M) : V x :=
   P x (cov (fun y ↦ P y (σ y)) x (X x))
+
 /-- Definitional formula for `CovariantDerivative.subbundleDeriv`. -/
 theorem subbundleDeriv_def (X : Π x : M, TangentSpace I x) (σ : Π x : M, V x) :
     subbundleDeriv P cov X σ = fun x ↦ P x (cov (fun y ↦ P y (σ y)) x (X x)) := (rfl)
+
 /-- Pointwise evaluation of `CovariantDerivative.subbundleDeriv`. -/
 @[simp, grind =] theorem subbundleDeriv_apply (X : Π x : M, TangentSpace I x) (σ : Π x : M, V x)
     (x : M) : subbundleDeriv P cov X σ x = P x (cov (fun y ↦ P y (σ y)) x (X x)) := (rfl)
+
 /-- Curvature `R_{∇^S}(X, Y) σ = ∇^S_X (∇^S_Y σ) - ∇^S_Y (∇^S_X σ) - ∇^S_{[X, Y]} σ`. -/
 def subbundleCurvature (X Y : Π x : M, TangentSpace I x) (σ : Π x : M, V x) (x : M) : V x :=
   subbundleDeriv P cov X (subbundleDeriv P cov Y σ) x -
     subbundleDeriv P cov Y (subbundleDeriv P cov X σ) x -
     subbundleDeriv P cov (mlieBracket I X Y) σ x
+
 /-- Definitional formula for `CovariantDerivative.subbundleCurvature`. -/
 theorem subbundleCurvature_def (X Y : Π x : M, TangentSpace I x) (σ : Π x : M, V x) :
     subbundleCurvature P cov X Y σ = fun x ↦ subbundleDeriv P cov X (subbundleDeriv P cov Y σ) x -
       subbundleDeriv P cov Y (subbundleDeriv P cov X σ) x -
       subbundleDeriv P cov (mlieBracket I X Y) σ x := (rfl)
+
 /-- Pointwise evaluation of `CovariantDerivative.subbundleCurvature`. -/
 @[simp, grind =] theorem subbundleCurvature_apply (X Y : Π x : M, TangentSpace I x)
     (σ : Π x : M, V x) (x : M) : subbundleCurvature P cov X Y σ x =
       subbundleDeriv P cov X (subbundleDeriv P cov Y σ) x -
         subbundleDeriv P cov Y (subbundleDeriv P cov X σ) x -
         subbundleDeriv P cov (mlieBracket I X Y) σ x := (rfl)
+
 /-- Griffiths second fundamental form `β_X(σ) = (Id - P) (∇_X (P σ))`. -/
 def secondFundamentalForm (X : Π x : M, TangentSpace I x) (σ : Π x : M, V x) (x : M) : V x :=
   (ContinuousLinearMap.id ℂ (V x) - P x) (cov (fun y ↦ P y (σ y)) x (X x))
+
 /-- Definitional formula for `CovariantDerivative.secondFundamentalForm`. -/
 theorem secondFundamentalForm_def (X : Π x : M, TangentSpace I x) (σ : Π x : M, V x) :
     secondFundamentalForm P cov X σ =
       fun x ↦ (ContinuousLinearMap.id ℂ (V x) - P x) (cov (fun y ↦ P y (σ y)) x (X x)) := (rfl)
+
 /-- Pointwise evaluation of `CovariantDerivative.secondFundamentalForm`. -/
 @[simp, grind =] theorem secondFundamentalForm_apply (X : Π x : M, TangentSpace I x)
     (σ : Π x : M, V x) (x : M) : secondFundamentalForm P cov X σ x =
       (ContinuousLinearMap.id ℂ (V x) - P x) (cov (fun y ↦ P y (σ y)) x (X x)) := (rfl)
+
 /-- Complementary off-diagonal coupling `γ_X(σ) = P (∇_X ((Id - P) σ))`. -/
 def complementSecondForm (X : Π x : M, TangentSpace I x) (σ : Π x : M, V x) (x : M) : V x :=
   P x (cov (fun y ↦ (ContinuousLinearMap.id ℂ (V y) - P y) (σ y)) x (X x))
+
 /-- Definitional formula for `CovariantDerivative.complementSecondForm`. -/
 theorem complementSecondForm_def (X : Π x : M, TangentSpace I x) (σ : Π x : M, V x) :
     complementSecondForm P cov X σ =
       fun x ↦ P x (cov (fun y ↦ (ContinuousLinearMap.id ℂ (V y) - P y) (σ y)) x (X x)) := (rfl)
+
 /-- Pointwise evaluation of `CovariantDerivative.complementSecondForm`. -/
 @[simp, grind =] theorem complementSecondForm_apply (X : Π x : M, TangentSpace I x)
     (σ : Π x : M, V x) (x : M) : complementSecondForm P cov X σ x =
@@ -655,6 +714,7 @@ include hP in
 private theorem contMDiff_proj_apply {σ : Π x : M, V x} (hσ : CMDiff ∞ (T% σ)) :
     CMDiff ∞ (T% (fun y ↦ P y (σ y))) :=
   ContMDiff.clm_bundle_apply (F₁ := F) (F₂ := F) (E₂ := V) hP hσ
+
 include hP in
 private theorem contMDiff_compl_apply {σ : Π x : M, V x} (hσ : CMDiff ∞ (T% σ)) :
     CMDiff ∞ (T% (fun y ↦ (ContinuousLinearMap.id ℂ (V y) - P y) (σ y))) := by
@@ -746,6 +806,7 @@ theorem IsHermitianCompatible.inner_I_smul_subbundleCurvature_eq :
   rw [inner_smul_left, inner_smul_left, Complex.conj_I, hcurv, hhol, inner_smul_left,
     inner_smul_right, Complex.conj_I, inner_self_eq_norm_sq_to_K]
   linear_combination (2 * (‖secondFundamentalForm P cov X σ x‖ : ℂ) ^ 2) * Complex.I_mul_I
+
 private theorem re_subbundleCurvature_sub_eq :
     (inner ℂ (Complex.I • subbundleCurvature P cov X (fun y ↦ j y (X y)) σ x) (σ x)).re =
       (inner ℂ (Complex.I • cov.curvatureOperator X (fun y ↦ j y (X y)) σ x) (σ x)).re -
@@ -755,12 +816,14 @@ private theorem re_subbundleCurvature_sub_eq :
   have hre : ((2 : ℂ) * (‖secondFundamentalForm P cov X σ x‖ : ℂ) ^ 2).re =
       2 * ‖secondFundamentalForm P cov X σ x‖ ^ 2 := by norm_cast
   rwa [Complex.sub_re, hre] at heq
+
 /-- Real-part curvature-decreasing inequality for `∇^{0,1}`-invariant subbundles. -/
 theorem IsHermitianCompatible.re_inner_I_smul_subbundleCurvature_le :
     (inner ℂ (Complex.I • subbundleCurvature P cov X (fun y ↦ j y (X y)) σ x) (σ x)).re ≤
       (inner ℂ (Complex.I • cov.curvatureOperator X (fun y ↦ j y (X y)) σ x) (σ x)).re := by
   have heq := re_subbundleCurvature_sub_eq hcov hP hidem hsymm j hX hσ hPσ hhol
   linarith [sq_nonneg ‖secondFundamentalForm P cov X σ x‖]
+
 /-- Equality in curvature decreasing holds at `(X, σ, x)` iff `secondFundamentalForm P cov X σ x`
 vanishes. -/
 theorem IsHermitianCompatible.re_inner_I_smul_subbundleCurvature_eq_iff :
@@ -830,6 +893,7 @@ theorem IsHermitianCompatible.subbundle_orthogonal_splitting_of_forall_exists
     ← show cov σQ x (X x) = (ContinuousLinearMap.id ℂ (V x) - P x) (cov σQ x (X x)) by
       rw [sub_apply, id_apply, show P x (cov σQ x (X x)) = complementSecondForm P cov X σ x from
         rfl, hγ0, sub_zero]]
+
 /-- Holomorphic orthogonal splitting of `cov` on Hausdorff finite-dimensional bases. -/
 theorem IsHermitianCompatible.subbundle_orthogonal_splitting [FiniteDimensional ℝ E] [T2Space M]
     [ContMDiffVectorBundle ∞ F V I] {σ : Π y : M, V y} (hσ : CMDiff ∞ (T% σ)) :
@@ -846,7 +910,9 @@ namespace TauCeti
 open CovariantDerivative SmoothAlmostComplexStructure
 open scoped InnerProductSpace TauCeti.ComplexManifold
 private abbrev E₂ := EuclideanSpace ℂ (Fin 2)
+
 private abbrev trivCov₂ := CovariantDerivative.trivial (I := 𝓘(ℝ, ℂ)) (M := ℂ) E₂
+
 /-- The canonical flat connection on `Bundle.Trivial ℂ (EuclideanSpace ℂ (Fin 2))` is a Chern
 connection for the standard Hermitian inner product and its own `(0,1)`-part. -/
 theorem isChernConnection_trivial_euclideanTwo :
@@ -868,6 +934,7 @@ theorem isChernConnection_trivial_euclideanTwo :
       TauCeti.mvfderiv_eq_fderiv_apply]
     exact (fderiv_inner_apply (𝕜 := ℂ) (htriv hσ).differentiableAt
       (htriv hτ).differentiableAt (v : ℂ)).trans (add_comm _ _)
+
 /-- For a smooth nowhere-vanishing map $s : E \to F$ from a real normed space $E$ into a
 finite-dimensional complex inner product space $F$, the rank-one orthogonal projection
 $x \mapsto \mathrm{proj}_{\mathbb{C} s(x)}$ defines a smooth section of the real endomorphism
@@ -900,6 +967,7 @@ theorem contMDiff_starProjection_span_singleton
         Trivial.continuousLinearMapAt_trivialization, Trivial.symmL_trivialization]
       exact (((ℂ ∙ s w).starProjection).restrictScalars ℝ).id_comp.trans
         (((ℂ ∙ s w).starProjection).restrictScalars ℝ).comp_id⟩
+
 private theorem starProj_props {s : ℂ → E₂} (hs : ContDiff ℝ ∞ s) (hne : ∀ z, s z ≠ 0) :
     ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, E₂ →L[ℝ] E₂)) ∞
       (fun z ↦ TotalSpace.mk' (E₂ →L[ℝ] E₂)
@@ -911,6 +979,7 @@ private theorem starProj_props {s : ℂ → E₂} (hs : ContDiff ℝ ∞ s) (hne
   ⟨contMDiff_starProjection_span_singleton hs hne,
     fun z u ↦ DFunLike.congr_fun (ℂ ∙ s z).isIdempotentElem_starProjection.eq u,
     fun z u w ↦ Submodule.inner_starProjection_left_eq_right (ℂ ∙ s z) u w⟩
+
 /-- Non-vacuity and sharpness witnesses on `Bundle.Trivial ℂ (EuclideanSpace ℂ (Fin 2))`. -/
 theorem exists_nontrivial_chernConnection_and_secondFundamentalForm_witnesses :
     let F₂ := EuclideanSpace ℂ (Fin 2)

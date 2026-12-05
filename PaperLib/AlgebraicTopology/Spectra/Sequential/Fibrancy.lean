@@ -180,6 +180,7 @@ attribute [instance] IsLevelFibrant.kanComplex_level
 @[simp, grind =] lemma isLevelFibrant_iff (X : SequentialSpectrum) :
     X.IsLevelFibrant ↔ ∀ n : ℕ, SSet.KanComplex (X.level n).right :=
   ⟨fun h ↦ h.kanComplex_level, fun h ↦ ⟨h⟩⟩
+
 open SSet.modelCategoryQuillen in
 /-- Level fibrancy transfers along isomorphisms of sequential spectra. -/
 theorem isLevelFibrant_of_iso {X Y : SequentialSpectrum} (e : X ≅ Y) [X.IsLevelFibrant] :
@@ -189,6 +190,7 @@ theorem isLevelFibrant_of_iso {X Y : SequentialSpectrum} (e : X ≅ Y) [X.IsLeve
       ((Under.forget (Δ[0] : SSet.{0})).mapIso
         ((SequentialPrespectrum.evaluation PointedSSet.circle n).mapIso e)).isIso_inv
     HomotopicalAlgebra.isFibrant_of_fibration (p := (e.inv.app n).right)
+
 /-- Level fibrancy is invariant under isomorphism of sequential spectra. -/
 theorem isLevelFibrant_iff_of_iso {X Y : SequentialSpectrum} (e : X ≅ Y) :
     X.IsLevelFibrant ↔ Y.IsLevelFibrant :=
@@ -220,6 +222,7 @@ instance nontrivial_free_zero_circle_level_zero :
         PointedSSet.circle).level 0).right.obj (op ⦋1⦌)) := by
   rw [SequentialPrespectrum.free_obj, SequentialPrespectrum.freeObj_level_self]
   exact ⟨⟨simplicialCircleLoop, PointedSSet.circle.point (op ⦋1⦌), circleLoop_ne_point⟩⟩
+
 /-- `(SequentialPrespectrum.free S¹ 0).obj S¹` is not level fibrant because level `0` is `S¹`. -/
 theorem not_isLevelFibrant_free_zero_circle :
     ¬ IsLevelFibrant

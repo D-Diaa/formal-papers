@@ -171,21 +171,28 @@ variable {G : Type*} [Group G] {H : Subgroup G} {a b : G}
 
 /-- Normality of $H$ extracted from `Subgroup.IsIndexThreeTriple`. -/
 theorem normal (hHab : IsIndexThreeTriple H a b) : H.Normal := hHab.1
+
 /-- Index $[G : H] = 3$ extracted from `Subgroup.IsIndexThreeTriple`. -/
 theorem index_eq (hHab : IsIndexThreeTriple H a b) : H.index = 3 := hHab.2.1
+
 /-- Membership exclusion $a \notin H$ extracted from `Subgroup.IsIndexThreeTriple`. -/
 theorem a_notMem (hHab : IsIndexThreeTriple H a b) : a ∉ H := hHab.2.2.1
+
 /-- Membership exclusion $b \notin H$ extracted from `Subgroup.IsIndexThreeTriple`. -/
 theorem b_notMem (hHab : IsIndexThreeTriple H a b) : b ∉ H := hHab.2.2.2.1
+
 /-- Membership exclusion $a^{-1} b \notin H$ extracted from `Subgroup.IsIndexThreeTriple`. -/
 theorem inv_mul_notMem (hHab : IsIndexThreeTriple H a b) : a⁻¹ * b ∉ H := hHab.2.2.2.2
 
 /-- The canonical coset representatives `![1, a, b]` for an index-three triple. -/
 @[expose] def cosetRep (_hHab : IsIndexThreeTriple H a b) : Fin 3 → G := ![1, a, b]
+
 /-- Evaluation of `cosetRep` at `0`. -/
 @[simp] theorem cosetRep_zero (hHab : IsIndexThreeTriple H a b) : hHab.cosetRep 0 = 1 := rfl
+
 /-- Evaluation of `cosetRep` at `1`. -/
 @[simp] theorem cosetRep_one (hHab : IsIndexThreeTriple H a b) : hHab.cosetRep 1 = a := rfl
+
 /-- Evaluation of `cosetRep` at `2`. -/
 @[simp] theorem cosetRep_two (hHab : IsIndexThreeTriple H a b) : hHab.cosetRep 2 = b := rfl
 

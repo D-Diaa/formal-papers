@@ -64,19 +64,24 @@ variable {ι : Type*}
 private lemma zmod_two_add_one_add_one (x : ι → ZMod 2) : x + 1 + 1 = x := by
   ext i; simp only [Pi.add_apply, Pi.one_apply, add_assoc]
   rw [show (1 : ZMod 2) + 1 = 0 from by decide, add_zero]
+
 private lemma zmod_two_ne_zero_iff_eq_one (a : ZMod 2) : a ≠ 0 ↔ a = 1 :=
   (by decide : ∀ x : ZMod 2, x ≠ 0 ↔ x = 1) a
+
 private lemma zmod_two_add_one_apply_eq_zero {x : ι → ZMod 2} {i : ι} (hx : x i ≠ 0) :
     (x + 1) i = 0 := by
   rw [Pi.add_apply, Pi.one_apply, (zmod_two_ne_zero_iff_eq_one (x i)).mp hx]; decide
+
 private lemma zmod_two_add_one_apply_ne (x : ι → ZMod 2) (i : ι) : (x + 1) i ≠ x i := by
   rw [Pi.add_apply, Pi.one_apply]; exact fun h ↦ one_ne_zero (add_eq_left.mp h)
 
 /-- A binary code `C ⊆ ι → ZMod 2` is complement-closed if `c + 1 ∈ C` for every `c ∈ C`. -/
 def IsComplementClosed (C : Set (ι → ZMod 2)) : Prop := ∀ c ∈ C, c + 1 ∈ C
+
 /-- Definitional expansion of `InformationTheory.IsComplementClosed`. -/
 theorem isComplementClosed_def (C : Set (ι → ZMod 2)) :
     IsComplementClosed C = (∀ c ∈ C, c + 1 ∈ C) := by rfl
+
 @[simp, grind =] theorem isComplementClosed_iff {C : Set (ι → ZMod 2)} :
     IsComplementClosed C ↔ ∀ c ∈ C, c + 1 ∈ C := by rfl
 
@@ -94,9 +99,11 @@ theorem isComplementClosed_of_isEmpty [IsEmpty ι] (C : Set (ι → ZMod 2)) :
 `c ∈ C`, and `c ∈ H → c + 1 ∉ H`. -/
 def IsComplementFreeRep (C H : Set (ι → ZMod 2)) : Prop :=
   H ⊆ C ∧ (∀ c ∈ C, c ∈ H ∨ c + 1 ∈ H) ∧ ∀ c ∈ H, c + 1 ∉ H
+
 /-- Definitional expansion of `InformationTheory.IsComplementFreeRep`. -/
 theorem isComplementFreeRep_def (C H : Set (ι → ZMod 2)) :
     IsComplementFreeRep C H = (H ⊆ C ∧ (∀ c ∈ C, c ∈ H ∨ c + 1 ∈ H) ∧ ∀ c ∈ H, c + 1 ∉ H) := by rfl
+
 @[simp, grind =] theorem isComplementFreeRep_iff {C H : Set (ι → ZMod 2)} :
     IsComplementFreeRep C H ↔ H ⊆ C ∧ (∀ c ∈ C, c ∈ H ∨ c + 1 ∈ H) ∧ ∀ c ∈ H, c + 1 ∉ H := by rfl
 
@@ -130,9 +137,11 @@ theorem not_isComplementFreeRep_of_isEmpty [IsEmpty ι] {C H : Set (ι → ZMod 
 /-- Canonical complement-free representative set `H(C)` anchored at `i₀`. -/
 def complementFreeRep (C : Set (ι → ZMod 2)) (i₀ : ι) : Set (ι → ZMod 2) :=
   {c ∈ C | c i₀ = 0 ∨ c + 1 ∉ C}
+
 /-- Definitional expansion of `InformationTheory.complementFreeRep`. -/
 theorem complementFreeRep_def (C : Set (ι → ZMod 2)) (i₀ : ι) :
     complementFreeRep C i₀ = {c ∈ C | c i₀ = 0 ∨ c + 1 ∉ C} := by rfl
+
 @[simp, grind =] theorem mem_complementFreeRep {C : Set (ι → ZMod 2)} {i₀ : ι} {c : ι → ZMod 2} :
     c ∈ complementFreeRep C i₀ ↔ c ∈ C ∧ (c i₀ = 0 ∨ c + 1 ∉ C) := by rfl
 
@@ -152,6 +161,7 @@ theorem isComplementFreeRep_complementFreeRep (C : Set (ι → ZMod 2)) (i₀ : 
 /-- The half-code cardinality `c_hat(C)` of a binary code `C` of positive length. -/
 noncomputable def complementFreeCard [Nonempty ι] (C : Set (ι → ZMod 2)) : ℕ :=
   Nat.card (complementFreeRep C (Classical.arbitrary ι))
+
 /-- Definitional expansion of `InformationTheory.complementFreeCard`. -/
 theorem complementFreeCard_def [Nonempty ι] (C : Set (ι → ZMod 2)) :
     complementFreeCard C = Nat.card (complementFreeRep C (Classical.arbitrary ι)) := by rfl
@@ -201,11 +211,14 @@ variable {ι₁ ι₂ α : Type*}
 /-- Cartesian product code `C₁ × C₂` on the disjoint union `ι₁ ⊕ ι₂ → α`. -/
 def prodCode (C₁ : Set (ι₁ → α)) (C₂ : Set (ι₂ → α)) : Set (ι₁ ⊕ ι₂ → α) :=
   {z | (fun i ↦ z (.inl i)) ∈ C₁ ∧ (fun j ↦ z (.inr j)) ∈ C₂}
+
 /-- Definitional expansion of `InformationTheory.prodCode`. -/
 theorem prodCode_def (C₁ : Set (ι₁ → α)) (C₂ : Set (ι₂ → α)) :
     prodCode C₁ C₂ = {z | (fun i ↦ z (.inl i)) ∈ C₁ ∧ (fun j ↦ z (.inr j)) ∈ C₂} := by rfl
+
 @[simp, grind =] theorem mem_prodCode {C₁ : Set (ι₁ → α)} {C₂ : Set (ι₂ → α)} {z : ι₁ ⊕ ι₂ → α} :
     z ∈ prodCode C₁ C₂ ↔ (fun i ↦ z (.inl i)) ∈ C₁ ∧ (fun j ↦ z (.inr j)) ∈ C₂ := by rfl
+
 theorem sumElim_mem_prodCode {C₁ : Set (ι₁ → α)} {C₂ : Set (ι₂ → α)}
     {x : ι₁ → α} {y : ι₂ → α} : Sum.elim x y ∈ prodCode C₁ C₂ ↔ x ∈ C₁ ∧ y ∈ C₂ := by rfl
 
@@ -326,9 +339,11 @@ variable {ι α : Type*}
 
 /-- The coordinate slice `C_i^(a) = {c ∈ C | c i = a}`. -/
 def coordSlice (C : Set (ι → α)) (i : ι) (a : α) : Set (ι → α) := {c ∈ C | c i = a}
+
 /-- Definitional expansion of `InformationTheory.coordSlice`. -/
 theorem coordSlice_def (C : Set (ι → α)) (i : ι) (a : α) :
     coordSlice C i a = {c ∈ C | c i = a} := by rfl
+
 @[simp, grind =] theorem mem_coordSlice {C : Set (ι → α)} {i : ι} {a : α} {c : ι → α} :
     c ∈ coordSlice C i a ↔ c ∈ C ∧ c i = a := by rfl
 
@@ -338,9 +353,11 @@ variable [Fintype ι] [DecidableEq α]
 /-- Extended natural-number Hamming distance `d_H^∞(y, S) = ⨅ c ∈ S, d_H(y, c)` in `ℕ∞`. -/
 noncomputable def hammingDistInfENat (y : ι → α) (S : Set (ι → α)) : ℕ∞ :=
   ⨅ c ∈ S, (hammingDist y c : ℕ∞)
+
 /-- Definitional expansion of `InformationTheory.hammingDistInfENat`. -/
 theorem hammingDistInfENat_def (y : ι → α) (S : Set (ι → α)) :
     hammingDistInfENat y S = ⨅ c ∈ S, (hammingDist y c : ℕ∞) := by rfl
+
 @[simp] theorem hammingDistInfENat_empty (y : ι → α) :
     hammingDistInfENat y (∅ : Set (ι → α)) = ⊤ := by simp [hammingDistInfENat_def]
 
@@ -364,6 +381,7 @@ variable [Fintype α]
 /-- Coordinate covering norm `N^(i)(C) = ⨆ y, ∑ a, d_H^∞(y, C_i^(a))` in `ℕ∞`. -/
 noncomputable def coordCoveringNorm (C : Set (ι → α)) (i : ι) : ℕ∞ :=
   ⨆ y : ι → α, ∑ a : α, hammingDistInfENat y (coordSlice C i a)
+
 /-- Definitional expansion of `InformationTheory.coordCoveringNorm`. -/
 theorem coordCoveringNorm_def (C : Set (ι → α)) (i : ι) :
     coordCoveringNorm C i = ⨆ y : ι → α, ∑ a : α, hammingDistInfENat y (coordSlice C i a) := by rfl
@@ -383,10 +401,12 @@ theorem coordCoveringNorm_eq_top_of_slice_empty [Nonempty (ι → α)] {C : Set 
 def IsAcceptableCoord (C : Set (ι → α)) (i : ι) : Prop :=
   (∀ a : α, (coordSlice C i a).Nonempty) ∧
     coordCoveringNorm C i ≤ (((coveringRadius C + 1) * Fintype.card α - 1 : ℕ) : ℕ∞)
+
 /-- Definitional expansion of `InformationTheory.IsAcceptableCoord`. -/
 theorem isAcceptableCoord_def (C : Set (ι → α)) (i : ι) :
     IsAcceptableCoord C i = ((∀ a : α, (coordSlice C i a).Nonempty) ∧
       coordCoveringNorm C i ≤ (((coveringRadius C + 1) * Fintype.card α - 1 : ℕ) : ℕ∞)) := by rfl
+
 @[simp, grind =] theorem isAcceptableCoord_iff {C : Set (ι → α)} {i : ι} :
     IsAcceptableCoord C i ↔ (∀ a : α, (coordSlice C i a).Nonempty) ∧
       coordCoveringNorm C i ≤ (((coveringRadius C + 1) * Fintype.card α - 1 : ℕ) : ℕ∞) := by rfl
@@ -402,9 +422,11 @@ theorem isAcceptableCoord_iff_sum_le {C : Set (ι → α)} {i : ι} :
 
 /-- A code `C` is normal if it has at least one acceptable coordinate. -/
 def IsNormalCode (C : Set (ι → α)) : Prop := ∃ i : ι, IsAcceptableCoord C i
+
 /-- Definitional expansion of `InformationTheory.IsNormalCode`. -/
 theorem isNormalCode_def (C : Set (ι → α)) :
     IsNormalCode C = ∃ i : ι, IsAcceptableCoord C i := by rfl
+
 @[simp, grind =] theorem isNormalCode_iff {C : Set (ι → α)} :
     IsNormalCode C ↔ ∃ i : ι, IsAcceptableCoord C i := by rfl
 
@@ -429,32 +451,39 @@ theorem card_amalgamatedCoord [Fintype ι₁] [Fintype ι₂] (i₁ : ι₁) (i�
 noncomputable def amalgProjLeft (i₁ : ι₁) (i₂ : ι₂)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) : ι₁ → α := by
   classical exact fun x ↦ if hx : x = i₁ then z (.inr (.inl ())) else z (.inl ⟨x, hx⟩)
+
 /-- Right projection from `AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α` to `ι₂ → α`. -/
 noncomputable def amalgProjRight (i₁ : ι₁) (i₂ : ι₂)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) : ι₂ → α := by
   classical exact fun y ↦ if hy : y = i₂ then z (.inr (.inl ())) else z (.inr (.inr ⟨y, hy⟩))
+
 /-- Definitional expansion of `InformationTheory.amalgProjLeft`. -/
 theorem amalgProjLeft_def [DecidableEq ι₁] (i₁ : ι₁) (i₂ : ι₂)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) :
     amalgProjLeft i₁ i₂ z = fun x ↦
       if hx : x = i₁ then z (.inr (.inl ())) else z (.inl ⟨x, hx⟩) := by
   ext x; unfold amalgProjLeft; split_ifs <;> rfl
+
 /-- Definitional expansion of `InformationTheory.amalgProjRight`. -/
 theorem amalgProjRight_def [DecidableEq ι₂] (i₁ : ι₁) (i₂ : ι₂)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) :
     amalgProjRight i₁ i₂ z = fun y ↦
       if hy : y = i₂ then z (.inr (.inl ())) else z (.inr (.inr ⟨y, hy⟩)) := by
   ext y; unfold amalgProjRight; split_ifs <;> rfl
+
 @[simp, grind =] theorem amalgProjLeft_self (i₁ : ι₁) (i₂ : ι₂)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) : amalgProjLeft i₁ i₂ z i₁ = z (.inr (.inl ())) := by
   classical rw [amalgProjLeft_def]; simp
+
 @[simp, grind =] theorem amalgProjLeft_ne {i₁ : ι₁} (i₂ : ι₂)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) {x : ι₁} (hx : x ≠ i₁) :
     amalgProjLeft i₁ i₂ z x = z (.inl ⟨x, hx⟩) := by
   classical rw [amalgProjLeft_def]; simp [hx]
+
 @[simp, grind =] theorem amalgProjRight_self (i₁ : ι₁) (i₂ : ι₂)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) : amalgProjRight i₁ i₂ z i₂ = z (.inr (.inl ())) := by
   classical rw [amalgProjRight_def]; simp
+
 @[simp, grind =] theorem amalgProjRight_ne (i₁ : ι₁) {i₂ : ι₂}
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) {y : ι₂} (hy : y ≠ i₂) :
     amalgProjRight i₁ i₂ z y = z (.inr (.inr ⟨y, hy⟩)) := by
@@ -464,27 +493,34 @@ theorem amalgProjRight_def [DecidableEq ι₂] (i₁ : ι₁) (i₂ : ι₂)
     (z₁ z₂ : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) :
     amalgProjLeft i₁ i₂ (z₁ + z₂) = amalgProjLeft i₁ i₂ z₁ + amalgProjLeft i₁ i₂ z₂ := by
   classical ext x; by_cases hx : x = i₁ <;> simp [hx]
+
 @[simp] theorem amalgProjRight_add [Add α] (i₁ : ι₁) (i₂ : ι₂)
     (z₁ z₂ : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) :
     amalgProjRight i₁ i₂ (z₁ + z₂) = amalgProjRight i₁ i₂ z₁ + amalgProjRight i₁ i₂ z₂ := by
   classical ext y; by_cases hy : y = i₂ <;> simp [hy]
+
 @[simp] theorem amalgProjLeft_smul {R : Type*} [SMul R α] (i₁ : ι₁) (i₂ : ι₂) (r : R)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) :
     amalgProjLeft i₁ i₂ (r • z) = r • amalgProjLeft i₁ i₂ z := by
   classical ext x; by_cases hx : x = i₁ <;> simp [hx]
+
 @[simp] theorem amalgProjRight_smul {R : Type*} [SMul R α] (i₁ : ι₁) (i₂ : ι₂) (r : R)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) :
     amalgProjRight i₁ i₂ (r • z) = r • amalgProjRight i₁ i₂ z := by
   classical ext y; by_cases hy : y = i₂ <;> simp [hy]
+
 @[simp] theorem amalgProjLeft_zero [Zero α] (i₁ : ι₁) (i₂ : ι₂) :
     amalgProjLeft i₁ i₂ (0 : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) = 0 := by
   classical ext x; by_cases hx : x = i₁ <;> simp [hx]
+
 @[simp] theorem amalgProjRight_zero [Zero α] (i₁ : ι₁) (i₂ : ι₂) :
     amalgProjRight i₁ i₂ (0 : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) = 0 := by
   classical ext y; by_cases hy : y = i₂ <;> simp [hy]
+
 @[simp] theorem amalgProjLeft_one [One α] (i₁ : ι₁) (i₂ : ι₂) :
     amalgProjLeft i₁ i₂ (1 : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) = 1 := by
   classical ext x; by_cases hx : x = i₁ <;> simp [hx]
+
 @[simp] theorem amalgProjRight_one [One α] (i₁ : ι₁) (i₂ : ι₂) :
     amalgProjRight i₁ i₂ (1 : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) = 1 := by
   classical ext y; by_cases hy : y = i₂ <;> simp [hy]
@@ -493,18 +529,24 @@ theorem amalgProjRight_def [DecidableEq ι₂] (i₁ : ι₁) (i₂ : ι₂)
 def amalgGlue (i₁ : ι₁) (i₂ : ι₂) (u : ι₁ → α) (v : ι₂ → α) :
     AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α
   | .inl x => u x.1 | .inr (.inl ()) => u i₁ | .inr (.inr y) => v y.1
+
 @[simp, grind =] theorem amalgGlue_inl (i₁ : ι₁) (i₂ : ι₂) (u : ι₁ → α) (v : ι₂ → α)
     (x : {x : ι₁ // x ≠ i₁}) : amalgGlue i₁ i₂ u v (.inl x) = u x.1 := by rfl
+
 @[simp, grind =] theorem amalgGlue_star (i₁ : ι₁) (i₂ : ι₂) (u : ι₁ → α) (v : ι₂ → α) :
     amalgGlue i₁ i₂ u v (.inr (.inl ())) = u i₁ := by rfl
+
 @[simp, grind =] theorem amalgGlue_inr (i₁ : ι₁) (i₂ : ι₂) (u : ι₁ → α) (v : ι₂ → α)
     (y : {y : ι₂ // y ≠ i₂}) : amalgGlue i₁ i₂ u v (.inr (.inr y)) = v y.1 := by rfl
+
 @[simp] theorem amalgProjLeft_amalgGlue (i₁ : ι₁) (i₂ : ι₂) (u : ι₁ → α) (v : ι₂ → α) :
     amalgProjLeft i₁ i₂ (amalgGlue i₁ i₂ u v) = u := by
   classical ext x; by_cases hx : x = i₁ <;> simp [hx]
+
 @[simp] theorem amalgProjRight_amalgGlue (i₁ : ι₁) (i₂ : ι₂) {u : ι₁ → α} {v : ι₂ → α}
     (h : u i₁ = v i₂) : amalgProjRight i₁ i₂ (amalgGlue i₁ i₂ u v) = v := by
   classical ext y; by_cases hy : y = i₂ <;> simp [hy, h]
+
 @[simp] theorem amalgGlue_amalgProjLeft_amalgProjRight (i₁ : ι₁) (i₂ : ι₂)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) :
     amalgGlue i₁ i₂ (amalgProjLeft i₁ i₂ z) (amalgProjRight i₁ i₂ z) = z := by
@@ -514,10 +556,12 @@ def amalgGlue (i₁ : ι₁) (i₂ : ι₂) (u : ι₁ → α) (v : ι₂ → α
 def amalgamatedDirectSum (A : Set (ι₁ → α)) (B : Set (ι₂ → α)) (i₁ : ι₁) (i₂ : ι₂) :
     Set (AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α) :=
   {z | amalgProjLeft i₁ i₂ z ∈ A ∧ amalgProjRight i₁ i₂ z ∈ B}
+
 /-- Definitional expansion of `InformationTheory.amalgamatedDirectSum`. -/
 theorem amalgamatedDirectSum_def (A : Set (ι₁ → α)) (B : Set (ι₂ → α)) (i₁ : ι₁) (i₂ : ι₂) :
     amalgamatedDirectSum A B i₁ i₂ =
       {z | amalgProjLeft i₁ i₂ z ∈ A ∧ amalgProjRight i₁ i₂ z ∈ B} := by rfl
+
 @[simp, grind =] theorem mem_amalgamatedDirectSum {A : Set (ι₁ → α)} {B : Set (ι₂ → α)}
     {i₁ : ι₁} {i₂ : ι₂} {z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → α} :
     z ∈ amalgamatedDirectSum A B i₁ i₂ ↔
@@ -528,14 +572,17 @@ noncomputable def amalgProjLeftLinearMap (F : Type*) [Semiring F] (i₁ : ι₁)
     (AmalgamatedCoord ι₁ ι₂ i₁ i₂ → F) →ₗ[F] (ι₁ → F) where
   toFun := amalgProjLeft i₁ i₂; map_add' := amalgProjLeft_add i₁ i₂
   map_smul' := amalgProjLeft_smul i₁ i₂
+
 /-- Right projection as an `F`-linear map. -/
 noncomputable def amalgProjRightLinearMap (F : Type*) [Semiring F] (i₁ : ι₁) (i₂ : ι₂) :
     (AmalgamatedCoord ι₁ ι₂ i₁ i₂ → F) →ₗ[F] (ι₂ → F) where
   toFun := amalgProjRight i₁ i₂; map_add' := amalgProjRight_add i₁ i₂
   map_smul' := amalgProjRight_smul i₁ i₂
+
 @[simp] theorem amalgProjLeftLinearMap_apply (F : Type*) [Semiring F] (i₁ : ι₁) (i₂ : ι₂)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → F) :
     amalgProjLeftLinearMap F i₁ i₂ z = amalgProjLeft i₁ i₂ z := by rfl
+
 @[simp] theorem amalgProjRightLinearMap_apply (F : Type*) [Semiring F] (i₁ : ι₁) (i₂ : ι₂)
     (z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → F) :
     amalgProjRightLinearMap F i₁ i₂ z = amalgProjRight i₁ i₂ z := by rfl
@@ -546,17 +593,20 @@ noncomputable def amalgamatedDirectSumSubmodule {F : Type*} [Semiring F]
     (A : LinearCode F ι₁) (B : LinearCode F ι₂) (i₁ : ι₁) (i₂ : ι₂) :
     LinearCode F (AmalgamatedCoord ι₁ ι₂ i₁ i₂) :=
   A.comap (amalgProjLeftLinearMap F i₁ i₂) ⊓ B.comap (amalgProjRightLinearMap F i₁ i₂)
+
 /-- Definitional expansion of `InformationTheory.amalgamatedDirectSumSubmodule`. -/
 theorem amalgamatedDirectSumSubmodule_def {F : Type*} [Semiring F]
     (A : LinearCode F ι₁) (B : LinearCode F ι₂) (i₁ : ι₁) (i₂ : ι₂) :
     amalgamatedDirectSumSubmodule A B i₁ i₂ =
       A.comap (amalgProjLeftLinearMap F i₁ i₂) ⊓
         B.comap (amalgProjRightLinearMap F i₁ i₂) := by rfl
+
 @[simp, grind =] theorem mem_amalgamatedDirectSumSubmodule {F : Type*} [Semiring F]
     {A : LinearCode F ι₁} {B : LinearCode F ι₂} {i₁ : ι₁} {i₂ : ι₂}
     {z : AmalgamatedCoord ι₁ ι₂ i₁ i₂ → F} :
     z ∈ amalgamatedDirectSumSubmodule A B i₁ i₂ ↔
       amalgProjLeft i₁ i₂ z ∈ A ∧ amalgProjRight i₁ i₂ z ∈ B := by rfl
+
 @[simp] theorem coe_amalgamatedDirectSumSubmodule {F : Type*} [Semiring F]
     (A : LinearCode F ι₁) (B : LinearCode F ι₂) (i₁ : ι₁) (i₂ : ι₂) :
     (amalgamatedDirectSumSubmodule A B i₁ i₂ : Set (AmalgamatedCoord ι₁ ι₂ i₁ i₂ → F)) =
@@ -655,6 +705,7 @@ def amalgGeneratorMatrix [Zero F] [One F] {k₁ k₂ : ℕ}
     else if _hr' : r.1 = k₁ then match c with
       | .inl x => G₁ (Fin.last k₁) x.1 | .inr (.inl ()) => 1 | .inr (.inr y) => G₂ 0 y.1
     else match c with | .inr (.inr y) => G₂ ⟨r.1 - k₁, by omega⟩ y.1 | _ => 0
+
 /-- Definitional expansion of `InformationTheory.amalgGeneratorMatrix`. -/
 theorem amalgGeneratorMatrix_def [Zero F] [One F] {k₁ k₂ : ℕ}
     (G₁ : Matrix (Fin (k₁ + 1)) ι₁ F) (G₂ : Matrix (Fin (k₂ + 1)) ι₂ F) (i₁ : ι₁) (i₂ : ι₂) :
@@ -667,11 +718,13 @@ theorem amalgGeneratorMatrix_def [Zero F] [One F] {k₁ k₂ : ℕ}
 private lemma vecMul_apply {m n : Type*} [Fintype m] [Semiring F]
     (c : m → F) (M : Matrix m n F) (j : n) : (c ᵥ* M) j = ∑ r : m, c r * M r j := by
   rw [Matrix.vecMul_eq_sum]; simp
+
 private lemma sum_fin_split {M : Type*} [AddCommMonoid M] {k₁ k₂ : ℕ}
     (f : Fin (k₁ + 1 + k₂) → M) : (∑ r : Fin (k₁ + 1 + k₂), f r) =
       (∑ r : Fin k₁, f ⟨r.1, by omega⟩) + f ⟨k₁, by omega⟩ +
         ∑ s : Fin k₂, f ⟨k₁ + 1 + s.1, by omega⟩ := by
   rw [Fin.sum_univ_add, Fin.sum_univ_castSucc]; rfl
+
 private lemma amalgGeneratorMatrix_lt [Zero F] [One F] {k₁ k₂ : ℕ}
     (G₁ : Matrix (Fin (k₁ + 1)) ι₁ F) (G₂ : Matrix (Fin (k₂ + 1)) ι₂ F) (i₁ : ι₁) (i₂ : ι₂)
     (r : Fin k₁) (c : AmalgamatedCoord ι₁ ι₂ i₁ i₂) :
@@ -679,6 +732,7 @@ private lemma amalgGeneratorMatrix_lt [Zero F] [One F] {k₁ k₂ : ℕ}
       match c with | .inl x => G₁ r.castSucc x.1 | _ => 0 := by
   simp only [amalgGeneratorMatrix_def, Matrix.of_apply]
   split_ifs with h1 <;> [rfl; exact absurd r.2 h1; exact absurd r.2 h1]
+
 private lemma amalgGeneratorMatrix_eq [Zero F] [One F] {k₁ k₂ : ℕ}
     (G₁ : Matrix (Fin (k₁ + 1)) ι₁ F) (G₂ : Matrix (Fin (k₂ + 1)) ι₂ F) (i₁ : ι₁) (i₂ : ι₂)
     (c : AmalgamatedCoord ι₁ ι₂ i₁ i₂) :
@@ -686,6 +740,7 @@ private lemma amalgGeneratorMatrix_eq [Zero F] [One F] {k₁ k₂ : ℕ}
       match c with
       | .inl x => G₁ (Fin.last k₁) x.1 | .inr (.inl ()) => 1 | .inr (.inr y) => G₂ 0 y.1 := by
   simp [amalgGeneratorMatrix_def]
+
 private lemma amalgGeneratorMatrix_gt [Zero F] [One F] {k₁ k₂ : ℕ}
     (G₁ : Matrix (Fin (k₁ + 1)) ι₁ F) (G₂ : Matrix (Fin (k₂ + 1)) ι₂ F) (i₁ : ι₁) (i₂ : ι₂)
     (s : Fin k₂) (c : AmalgamatedCoord ι₁ ι₂ i₁ i₂) :
@@ -877,6 +932,7 @@ theorem isAcceptableCoord_repetitionCode_odd (k : ℕ) (i : Fin (2 * k + 1)) :
   rw [isAcceptableCoord_iff, coordCoveringNorm_repetitionCode_odd,
     coveringRadius_repetitionCode_odd, ZMod.card]
   exact ⟨fun _ ↦ by simp, le_of_eq (congrArg Nat.cast (by omega))⟩
+
 /-- Every odd-length binary repetition code `R_{2k+1}` is normal. -/
 theorem isNormalCode_repetitionCode_odd (k : ℕ) :
     IsNormalCode (repetitionCode (ZMod 2) (Fin (2 * k + 1)) : Set (Fin (2 * k + 1) → ZMod 2)) :=
@@ -900,11 +956,13 @@ noncomputable def amalgamatedRepProjLeftEquiv {R ι₁ ι₂ : Type*} [Semiring 
       rw [← hb]; simp
     simpa [hR] using amalgGlue_amalgProjLeft_amalgProjRight i₁ i₂ z.1
   right_inv u := Subtype.ext (amalgProjLeft_amalgGlue i₁ i₂ u.1 (Function.const ι₂ (u.1 i₁)))
+
 @[simp] theorem amalgamatedRepProjLeftEquiv_apply {R ι₁ ι₂ : Type*}
     [Semiring R] (A : Set (ι₁ → R)) (i₁ : ι₁) (i₂ : ι₂)
     (z : amalgamatedDirectSum A (repetitionCode R ι₂ : Set (ι₂ → R)) i₁ i₂) :
     (amalgamatedRepProjLeftEquiv A i₁ i₂ z : ι₁ → R) =
       amalgProjLeft i₁ i₂ z.1 := by rfl
+
 @[simp] theorem amalgamatedRepProjLeftEquiv_symm_apply {R ι₁ ι₂ : Type*}
     [Semiring R] (A : Set (ι₁ → R)) (i₁ : ι₁) (i₂ : ι₂) (u : A) :
     ((amalgamatedRepProjLeftEquiv A i₁ i₂).symm u :
@@ -959,30 +1017,37 @@ variable {ι κ α : Type*}
 /-- Hamming weight of `x : ι → α` restricted to a coordinate block `s : Finset ι`. -/
 def blockWeight [Zero α] [DecidableEq α] (s : Finset ι) (x : ι → α) : ℕ :=
   (s.filter fun i ↦ x i ≠ 0).card
+
 /-- Definitional expansion of `InformationTheory.blockWeight`. -/
 theorem blockWeight_def [Zero α] [DecidableEq α] (s : Finset ι) (x : ι → α) :
     blockWeight s x = (s.filter fun i ↦ x i ≠ 0).card := by rfl
+
 theorem blockWeight_le_card [Zero α] [DecidableEq α] (s : Finset ι) (x : ι → α) :
     blockWeight s x ≤ s.card := Finset.card_filter_le s _
+
 @[simp] theorem blockWeight_univ [Fintype ι] [Zero α] [DecidableEq α] (x : ι → α) :
     blockWeight Finset.univ x = hammingNorm x := by rfl
 
 /-- The block-weight vector `(wt_j(x))_j` of `x : ι → α` with respect to `B : κ → Finset ι`. -/
 def blockWeightVec [Zero α] [DecidableEq α] (B : κ → Finset ι) (x : ι → α) : κ → ℕ :=
   fun j ↦ blockWeight (B j) x
+
 /-- Definitional expansion of `InformationTheory.blockWeightVec`. -/
 theorem blockWeightVec_def [Zero α] [DecidableEq α] (B : κ → Finset ι) (x : ι → α) :
     blockWeightVec B x = fun j ↦ blockWeight (B j) x := by rfl
+
 @[simp, grind =] theorem blockWeightVec_apply [Zero α] [DecidableEq α] (B : κ → Finset ι)
     (x : ι → α) (j : κ) : blockWeightVec B x j = blockWeight (B j) x := by rfl
 
 /-- `C ⊆ ι → α` is piecewise-constant wrt `B` if membership depends only on `blockWeightVec B`. -/
 def IsPiecewiseConstant [Zero α] [DecidableEq α] (C : Set (ι → α)) (B : κ → Finset ι) : Prop :=
   ∀ x y : ι → α, blockWeightVec B x = blockWeightVec B y → (x ∈ C ↔ y ∈ C)
+
 /-- Definitional expansion of `InformationTheory.IsPiecewiseConstant`. -/
 theorem isPiecewiseConstant_def [Zero α] [DecidableEq α] (C : Set (ι → α)) (B : κ → Finset ι) :
     IsPiecewiseConstant C B =
       (∀ x y : ι → α, blockWeightVec B x = blockWeightVec B y → (x ∈ C ↔ y ∈ C)) := by rfl
+
 @[simp, grind =] theorem isPiecewiseConstant_iff [Zero α] [DecidableEq α] {C : Set (ι → α)}
     {B : κ → Finset ι} :
     IsPiecewiseConstant C B ↔
@@ -992,10 +1057,12 @@ theorem isPiecewiseConstant_def [Zero α] [DecidableEq α] (C : Set (ι → α))
 def piecewiseConstantCode (α : Type*) [Zero α] [DecidableEq α]
     (B : κ → Finset ι) (W : Set (κ → ℕ)) : Set (ι → α) :=
   {x : ι → α | blockWeightVec B x ∈ W}
+
 /-- Definitional expansion of `InformationTheory.piecewiseConstantCode`. -/
 theorem piecewiseConstantCode_def (α : Type*) [Zero α] [DecidableEq α]
     (B : κ → Finset ι) (W : Set (κ → ℕ)) :
     piecewiseConstantCode α B W = {x : ι → α | blockWeightVec B x ∈ W} := by rfl
+
 @[simp, grind =] theorem mem_piecewiseConstantCode [Zero α] [DecidableEq α]
     {B : κ → Finset ι} {W : Set (κ → ℕ)} {x : ι → α} :
     x ∈ piecewiseConstantCode α B W ↔ blockWeightVec B x ∈ W := by rfl
@@ -1014,11 +1081,14 @@ theorem isPiecewiseConstant_iff_exists_eq_piecewiseConstantCode [Zero α] [Decid
 /-- Manhattan (L1) distance `∑ j, |u j - v j|` on integer-valued profiles `κ → ℕ`. -/
 def manhattanDist [Fintype κ] (u v : κ → ℕ) : ℕ :=
   ∑ j : κ, Int.natAbs ((u j : ℤ) - (v j : ℤ))
+
 /-- Definitional expansion of `InformationTheory.manhattanDist`. -/
 theorem manhattanDist_def [Fintype κ] (u v : κ → ℕ) :
     manhattanDist u v = ∑ j : κ, Int.natAbs ((u j : ℤ) - (v j : ℤ)) := by rfl
+
 @[simp] theorem manhattanDist_self [Fintype κ] (u : κ → ℕ) : manhattanDist u u = 0 := by
   simp [manhattanDist_def]
+
 theorem manhattanDist_comm [Fintype κ] (u v : κ → ℕ) : manhattanDist u v = manhattanDist v u :=
   Finset.sum_congr rfl fun j _ ↦ by rw [← Int.natAbs_neg, neg_sub]
 
@@ -1224,9 +1294,11 @@ variable {ι α : Type*} [Fintype ι] [DecidableEq α]
 /-- Joint discrepancy support `Δ(y, c) = {i ∈ ι | ∃ k, y k i ≠ c k i}` of two `θ`-tuples. -/
 def jointDiscrepancySupport {θ : ℕ} (y c : Fin θ → ι → α) : Finset ι :=
   Finset.univ.filter fun i ↦ ∃ k : Fin θ, y k i ≠ c k i
+
 /-- Definitional expansion of `InformationTheory.jointDiscrepancySupport`. -/
 theorem jointDiscrepancySupport_def {θ : ℕ} (y c : Fin θ → ι → α) :
     jointDiscrepancySupport y c = Finset.univ.filter fun i ↦ ∃ k : Fin θ, y k i ≠ c k i := by rfl
+
 @[simp, grind =] theorem mem_jointDiscrepancySupport {θ : ℕ} {y c : Fin θ → ι → α} {i : ι} :
     i ∈ jointDiscrepancySupport y c ↔ ∃ k : Fin θ, y k i ≠ c k i := by
   simp [jointDiscrepancySupport_def]
@@ -1239,6 +1311,7 @@ noncomputable def generalizedCoveringRadius (C : Set (ι → α)) (θ : ℕ) : �
   exact if C.Nonempty then Finset.univ.sup fun y : Fin θ → ι → α ↦
     sInf ((fun c : Fin θ → ι → α ↦ (jointDiscrepancySupport y c).card) ''
       {c : Fin θ → ι → α | ∀ k, c k ∈ C}) else 0
+
 /-- Definitional expansion of `InformationTheory.generalizedCoveringRadius`. -/
 theorem generalizedCoveringRadius_def (C : Set (ι → α)) (θ : ℕ) :
     generalizedCoveringRadius C θ = by
@@ -1246,6 +1319,7 @@ theorem generalizedCoveringRadius_def (C : Set (ι → α)) (θ : ℕ) :
       exact if C.Nonempty then Finset.univ.sup fun y : Fin θ → ι → α ↦
         sInf ((fun c : Fin θ → ι → α ↦ (jointDiscrepancySupport y c).card) ''
           {c : Fin θ → ι → α | ∀ k, c k ∈ C}) else 0 := by rfl
+
 @[simp] theorem generalizedCoveringRadius_empty (θ : ℕ) :
     generalizedCoveringRadius (∅ : Set (ι → α)) θ = 0 := by simp [generalizedCoveringRadius_def]
 

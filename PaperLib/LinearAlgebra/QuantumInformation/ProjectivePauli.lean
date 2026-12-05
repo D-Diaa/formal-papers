@@ -109,13 +109,21 @@ lemma pauliXor_def (a b : Fin 4) :
       | _, _ => 0 := by rfl
 
 @[simp, grind =] lemma pauliXor_zero_left (a : Fin 4) : pauliXor 0 a = a := by fin_cases a <;> rfl
+
 @[simp, grind =] lemma pauliXor_zero_right (a : Fin 4) : pauliXor a 0 = a := by fin_cases a <;> rfl
+
 @[simp, grind =] lemma pauliXor_self (a : Fin 4) : pauliXor a a = 0 := by fin_cases a <;> rfl
+
 @[simp, grind =] lemma pauliXor_one_two : pauliXor 1 2 = 3 := by rfl
+
 @[simp, grind =] lemma pauliXor_two_one : pauliXor 2 1 = 3 := by rfl
+
 @[simp, grind =] lemma pauliXor_two_three : pauliXor 2 3 = 1 := by rfl
+
 @[simp, grind =] lemma pauliXor_three_two : pauliXor 3 2 = 1 := by rfl
+
 @[simp, grind =] lemma pauliXor_three_one : pauliXor 3 1 = 2 := by rfl
+
 @[simp, grind =] lemma pauliXor_one_three : pauliXor 1 3 = 2 := by rfl
 
 /-- `pauliXor` is commutative. -/
@@ -176,10 +184,15 @@ lemma pauliCocycle_def (a b : Fin 4) :
   fin_cases a <;> rfl
 
 @[simp, grind =] lemma pauliCocycle_one_two : pauliCocycle 1 2 = Complex.I := by rfl
+
 @[simp, grind =] lemma pauliCocycle_two_one : pauliCocycle 2 1 = -Complex.I := by rfl
+
 @[simp, grind =] lemma pauliCocycle_two_three : pauliCocycle 2 3 = Complex.I := by rfl
+
 @[simp, grind =] lemma pauliCocycle_three_two : pauliCocycle 3 2 = -Complex.I := by rfl
+
 @[simp, grind =] lemma pauliCocycle_three_one : pauliCocycle 3 1 = Complex.I := by rfl
+
 @[simp, grind =] lemma pauliCocycle_one_three : pauliCocycle 1 3 = -Complex.I := by rfl
 
 /-- Every value of `pauliCocycle` lies in $\{1, -1, i, -i\}$. -/
@@ -405,16 +418,22 @@ def pauliSymplecticEquiv1 : Fin 4 ≃ (ZMod 2 × ZMod 2) where
   right_inv p := by rcases p with ⟨x, z⟩; fin_cases x <;> fin_cases z <;> rfl
 
 @[simp, grind =] lemma pauliSymplecticEquiv1_zero : pauliSymplecticEquiv1 0 = (0, 0) := by rfl
+
 @[simp, grind =] lemma pauliSymplecticEquiv1_one : pauliSymplecticEquiv1 1 = (1, 0) := by rfl
+
 @[simp, grind =] lemma pauliSymplecticEquiv1_two : pauliSymplecticEquiv1 2 = (1, 1) := by rfl
+
 @[simp, grind =] lemma pauliSymplecticEquiv1_three : pauliSymplecticEquiv1 3 = (0, 1) := by rfl
 
 @[simp, grind =] lemma pauliSymplecticEquiv1_symm_zero_zero :
     pauliSymplecticEquiv1.symm (0, 0) = 0 := by rfl
+
 @[simp, grind =] lemma pauliSymplecticEquiv1_symm_one_zero :
     pauliSymplecticEquiv1.symm (1, 0) = 1 := by rfl
+
 @[simp, grind =] lemma pauliSymplecticEquiv1_symm_one_one :
     pauliSymplecticEquiv1.symm (1, 1) = 2 := by rfl
+
 @[simp, grind =] lemma pauliSymplecticEquiv1_symm_zero_one :
     pauliSymplecticEquiv1.symm (0, 1) = 3 := by rfl
 

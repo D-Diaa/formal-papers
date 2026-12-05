@@ -37,26 +37,35 @@ private lemma realize_bvar_M {M : Type*} [Language.arithmetic.Structure M] {n : 
     (xs : Fin n → M) (i : Fin n) :
     Term.realize (Sum.elim Empty.elim xs) (&i : Language.arithmetic.Term (Empty ⊕ Fin n)) =
       xs i := rfl
+
 private lemma fin_snoc_0 {α : Type*} (x : α) : Fin.snoc (default : Fin 0 → α) x = ![x] := by
   ext i; fin_cases i; rfl
+
 private lemma fin_snoc_1 {α : Type*} (a b : α) : Fin.snoc ![a] b = ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_2 {α : Type*} (a b c : α) : Fin.snoc ![a, b] c = ![a, b, c] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_3 {α : Type*} (a b c d : α) : Fin.snoc ![a, b, c] d = ![a, b, c, d] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_4 {α : Type*} (a b c d e : α) :
     Fin.snoc ![a, b, c, d] e = ![a, b, c, d, e] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_5 {α : Type*} (a b c d e f : α) :
     Fin.snoc ![a, b, c, d, e] f = ![a, b, c, d, e, f] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_6 {α : Type*} (a b c d e f g : α) :
     Fin.snoc ![a, b, c, d, e, f] g = ![a, b, c, d, e, f, g] := by ext i; fin_cases i <;> rfl
+
 private lemma realize_subst2_M {M : Type*} [Language.arithmetic.Structure M] {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty 2)
     (t₀ t₁ : Language.arithmetic.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :
     (φ.substBound ![t₀, t₁]).Realize Empty.elim xs ↔ φ.Realize Empty.elim
       ![t₀.realize (Sum.elim Empty.elim xs), t₁.realize (Sum.elim Empty.elim xs)] := by
   rw [realize_substBound]; exact iff_of_eq (congrArg _ (by ext k; fin_cases k <;> rfl))
+
 private lemma realize_subst3_M {M : Type*} [Language.arithmetic.Structure M] {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty 3)
     (t₀ t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :
@@ -64,6 +73,7 @@ private lemma realize_subst3_M {M : Type*} [Language.arithmetic.Structure M] {n 
       ![t₀.realize (Sum.elim Empty.elim xs), t₁.realize (Sum.elim Empty.elim xs),
         t₂.realize (Sum.elim Empty.elim xs)] := by
   rw [realize_substBound]; exact iff_of_eq (congrArg _ (by ext k; fin_cases k <;> rfl))
+
 private lemma realize_subst4_M {M : Type*} [Language.arithmetic.Structure M] {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty 4)
     (t₀ t₁ t₂ t₃ : Language.arithmetic.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :
@@ -71,10 +81,13 @@ private lemma realize_subst4_M {M : Type*} [Language.arithmetic.Structure M] {n 
       ![t₀.realize (Sum.elim Empty.elim xs), t₁.realize (Sum.elim Empty.elim xs),
         t₂.realize (Sum.elim Empty.elim xs), t₃.realize (Sum.elim Empty.elim xs)] := by
   rw [realize_substBound]; exact iff_of_eq (congrArg _ (by ext k; fin_cases k <;> rfl))
+
 private lemma isOrderDelta0_bdEqual_M {k : ℕ} (t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin k)) :
     (t₁ =' t₂).IsOrderDelta0 := (BoundedFormula.IsAtomic.equal t₁ t₂).isOrderDelta0
+
 private lemma isOrderDelta0_term_le_M {k : ℕ} (t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin k)) :
     (t₁.le t₂).IsOrderDelta0 := (BoundedFormula.IsAtomic.rel leSymb ![t₁, t₂]).isOrderDelta0
+
 private lemma isOrderDelta0_term_lt_M {k : ℕ} (t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin k)) :
     (t₁.lt t₂).IsOrderDelta0 :=
   (isOrderDelta0_term_le_M t₁ t₂).inf (isOrderDelta0_term_le_M t₂ t₁).not
@@ -87,12 +100,14 @@ variable {M : Type*} [CommSemiring M] [LinearOrder M] [CompatibleArithmetic M]
 private lemma one_le_of_pos_M {x : M} (hx : 0 < x) : (1 : M) ≤ x := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
   simpa only [zero_add] using Order.add_one_le_iff.mpr hx
+
 private lemma pos_of_ne_zero_M {x : M} (hx : x ≠ 0) : (0 : M) < x := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
   exact lt_of_le_of_ne zero_le hx.symm
 
 /-- Bit extraction `bitVal w i = (w / 2^i) % 2` in any model of `iDelta0ExpTheory`. -/
 noncomputable def bitVal (w i : M) : M := modM (divM w (pow2 i)) 2
+
 theorem bitVal_def (w i : M) : bitVal w i = modM (divM w (pow2 i)) 2 := rfl
 
 private lemma two_pos_M : (0 : M) < 2 := by
@@ -130,9 +145,11 @@ theorem bitVal_add_pow2_self {w j : M} (hw : w < pow2 j) : bitVal (w + pow2 j) j
 def digitAtFormula : Language.arithmetic.BoundedFormula Empty 4 :=
   bdExLe (&0) (bdExLe (&0) (Term.lt (L := Language.arithmetic) (&5) (&1) ⊓
     Term.lt (L := Language.arithmetic) (&3) (&2) ⊓ (&0 =' (&1 * (&2 * &4 + &3) + &5))))
+
 theorem digitAtFormula_def :
     digitAtFormula = bdExLe (&0) (bdExLe (&0) (Term.lt (L := Language.arithmetic) (&5) (&1) ⊓
       Term.lt (L := Language.arithmetic) (&3) (&2) ⊓ (&0 =' (&1 * (&2 * &4 + &3) + &5)))) := rfl
+
 theorem isOrderDelta0_digitAtFormula : digitAtFormula.IsOrderDelta0 :=
   .bdExLe _ (.bdExLe _ (((isOrderDelta0_term_lt_M _ _).inf (isOrderDelta0_term_lt_M _ _)).inf
     (isOrderDelta0_bdEqual_M _ _)))
@@ -263,9 +280,12 @@ end IDelta0ExpCoding
 `(a + b) * (a + b) + a = p`. -/
 def polyPairFormula : Language.arithmetic.BoundedFormula Empty 3 :=
   ((&0 + &1) * (&0 + &1) + &0) =' &2
+
 theorem polyPairFormula_def :
     polyPairFormula = (((&0 + &1) * (&0 + &1) + &0) =' &2) := rfl
+
 theorem isOrderDelta0_polyPairFormula : polyPairFormula.IsOrderDelta0 := isOrderDelta0_bdEqual_M _ _
+
 @[simp, grind =] theorem realize_polyPairFormula_iff {M : Type*} [CommSemiring M] [LE M]
     [CompatibleArithmetic M] (a b p : M) :
     polyPairFormula.Realize Empty.elim ![a, b, p] ↔ (a + b) * (a + b) + a = p := by
@@ -393,10 +413,12 @@ def base2mSeqFormula : Language.arithmetic.BoundedFormula Empty 3 :=
   bdExLe (&2) (bdExLe (&2) (pairFormula.substBound ![&3, &4, &2] ⊓
     ∃' (expGraphFormula.substBound ![&3 * &1, &5] ⊓
       ∃' (expGraphFormula.substBound ![&3, &6] ⊓ digitAtFormula.substBound ![&4, &5, &6, &0]))))
+
 theorem base2mSeqFormula_def :
     base2mSeqFormula = bdExLe (&2) (bdExLe (&2) (pairFormula.substBound ![&3, &4, &2] ⊓
       ∃' (expGraphFormula.substBound ![&3 * &1, &5] ⊓ ∃' (expGraphFormula.substBound ![&3, &6] ⊓
         digitAtFormula.substBound ![&4, &5, &6, &0])))) := rfl
+
 theorem isOrderSigma1_base2mSeqFormula : base2mSeqFormula.IsOrderSigma1 :=
   .bdExLe _ (.bdExLe _ ((isOrderDelta0_pairFormula.substBound _).isOrderSigma1.inf
     ((isOrderSigma1_expGraphFormula.substBound _).inf
@@ -595,12 +617,15 @@ theorem realize_paritySentence_of_models_iDelta0Theory (M : Type*)
 theorem NonnegIntPoly.not_models_iDelta0Theory : ¬ (NonnegIntPoly ⊨ iDelta0Theory) := fun h ↦
   NonnegIntPoly.not_realize_paritySentence_nonnegIntPoly
     (@realize_paritySentence_of_models_iDelta0Theory NonnegIntPoly _ h)
+
 /-- Kaye's polynomial semiring `NonnegIntPoly` does not model `iDelta0ExpTheory`. -/
 theorem NonnegIntPoly.not_models_iDelta0ExpTheory : ¬ (NonnegIntPoly ⊨ iDelta0ExpTheory) :=
   fun h ↦ NonnegIntPoly.not_models_iDelta0Theory (@instModelsIDelta0OfIDelta0Exp NonnegIntPoly _ h)
+
 /-- `iDelta0Theory` is strictly stronger than `paMinusTheory`. -/
 theorem iDelta0Theory_ne_paMinusTheory : iDelta0Theory ≠ paMinusTheory := fun heq ↦
   NonnegIntPoly.not_models_iDelta0Theory (heq ▸ NonnegIntPoly.models_paMinusTheory)
+
 /-- Semantic separation witness: `ℕ` models `iDelta0ExpTheory`, while `NonnegIntPoly` is a
 nontrivial model of `paMinusTheory` refuting `iDelta0Theory`. -/
 theorem not_entails_iDelta0Theory_paMinusTheory :

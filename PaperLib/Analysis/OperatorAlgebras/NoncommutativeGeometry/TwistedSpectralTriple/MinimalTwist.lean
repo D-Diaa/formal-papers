@@ -941,10 +941,15 @@ private def σBoth : (Fin 2 × Fin 2) ≃ (Fin 2 × Fin 2) where
   right_inv := fun ⟨i, j⟩ ↦ by fin_cases i <;> fin_cases j <;> rfl
 
 private def wCoord1 : Fin 2 × Fin 2 → Fin 2 := Prod.fst
+
 private def wCoord2 : Fin 2 × Fin 2 → Fin 2 := fun ij ↦ if ij = (1, 1) then 1 else 0
+
 private def wGrad1 : Fin 2 × Fin 2 → ℂ := fun ij ↦ fin2Sign ij.1 * fin2Sign ij.2
+
 private def wGrad2 : Fin 2 × Fin 2 → ℂ := fun ij ↦ fin2Sign ij.2
+
 private def wDirac1 : E22 →L[ℂ] E22 := permCLM σFst + permCLM σSnd
+
 private def wDirac2 : E22 →L[ℂ] E22 := permCLM σBoth
 
 private theorem isSelfAdjoint_wDirac1 : IsSelfAdjoint wDirac1 :=
@@ -972,8 +977,11 @@ private def wEven2 : TauCeti.EvenSpectralTriple (ℂ × ℂ) E22 :=
       simp [wDirac2, wGrad2, σBoth, fin2Flip, fin2Sign])
 
 @[simp] private theorem wEven1_rep : wEven1.rep = pairRep wCoord1 := rfl
+
 @[simp] private theorem wEven1_grading : wEven1.grading = diagCLM wGrad1 := rfl
+
 @[simp] private theorem wEven2_rep : wEven2.rep = pairRep wCoord2 := rfl
+
 @[simp] private theorem wEven2_grading : wEven2.grading = diagCLM wGrad2 := rfl
 
 private theorem wEven1_commutator (a : ℂ × ℂ) :

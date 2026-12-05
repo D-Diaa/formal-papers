@@ -121,12 +121,16 @@ theorem swapTwoMatrix_def :
 
 @[simp, grind =] theorem swapTwoMatrix_zero_zero :
     (swapTwoMatrix : Matrix (Fin 2) (Fin 2) R) 0 0 = 0 := by rfl
+
 @[simp, grind =] theorem swapTwoMatrix_zero_one :
     (swapTwoMatrix : Matrix (Fin 2) (Fin 2) R) 0 1 = 1 := by rfl
+
 @[simp, grind =] theorem swapTwoMatrix_one_zero :
     (swapTwoMatrix : Matrix (Fin 2) (Fin 2) R) 1 0 = 1 := by rfl
+
 @[simp, grind =] theorem swapTwoMatrix_one_one :
     (swapTwoMatrix : Matrix (Fin 2) (Fin 2) R) 1 1 = 0 := by rfl
+
 @[simp] theorem swapTwoMatrix_mul_self :
     (swapTwoMatrix : Matrix (Fin 2) (Fin 2) R) * swapTwoMatrix = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
@@ -177,8 +181,10 @@ theorem partialInvMatrix_def {m : ℕ} (b : Fin (m + 1) → R) :
 
 @[simp, grind =] theorem partialInvMatrix_last {m : ℕ} (b : Fin (m + 1) → R) (j : Fin (m + 2)) :
     partialInvMatrix b (Fin.last (m + 1)) j = if j = 0 then 1 else 0 := by simp [partialInvMatrix]
+
 @[simp, grind =] theorem partialInvMatrix_castSucc_zero {m : ℕ} (b : Fin (m + 1) → R)
     (i : Fin (m + 1)) : partialInvMatrix b i.castSucc 0 = -b i := by simp [partialInvMatrix]
+
 @[simp, grind =] theorem partialInvMatrix_castSucc_succ {m : ℕ} (b : Fin (m + 1) → R)
     (i j : Fin (m + 1)) :
     partialInvMatrix b i.castSucc j.succ = if i = j then 1 else 0 := by simp [partialInvMatrix]
@@ -207,6 +213,7 @@ def partialMatrixGL {m : ℕ} (b : Fin (m + 1) → R) :
 
 @[simp, grind =] theorem partialMatrixGL_val {m : ℕ} (b : Fin (m + 1) → R) :
     (partialMatrixGL b).1 = partialMatrix b := by rfl
+
 @[simp, grind =] theorem partialMatrixGL_inv_val {m : ℕ} (b : Fin (m + 1) → R) :
     ((partialMatrixGL b)⁻¹).1 = partialInvMatrix b := by rfl
 
@@ -229,6 +236,7 @@ def partialMatrixTransposeGL {m : ℕ} (b : Fin (m + 1) → R) :
 
 @[simp, grind =] theorem partialMatrixTransposeGL_val {m : ℕ} (b : Fin (m + 1) → R) :
     (partialMatrixTransposeGL b).1 = (partialMatrix b).transpose := by rfl
+
 @[grind =] theorem partialMatrixTransposeGL_inv_val {m : ℕ} (b : Fin (m + 1) → R) :
     ((partialMatrixTransposeGL b)⁻¹).1 = (partialInvMatrix b).transpose := by rfl
 
@@ -270,8 +278,10 @@ theorem cumulMatrix_def {m : ℕ} (B : ℕ → Fin (m + 1) → R) (k : ℕ) :
 
 @[simp, grind =] theorem cumulMatrix_zero {m : ℕ} (B : ℕ → Fin (m + 1) → R) :
     cumulMatrix B 0 = 1 := by rfl
+
 @[simp, grind =] theorem cumulMatrix_succ {m : ℕ} (B : ℕ → Fin (m + 1) → R) (k : ℕ) :
     cumulMatrix B (k + 1) = cumulMatrix B k * partialMatrix (B k) := by rfl
+
 @[simp] theorem cumulMatrix_const {m : ℕ} (b : Fin (m + 1) → R) (k : ℕ) :
     cumulMatrix (fun _ ↦ b) k = partialMatrix b ^ k := by
   induction k with | zero => rfl | succ k ih => rw [cumulMatrix_succ, ih, pow_succ]
@@ -367,8 +377,10 @@ def cumulMatrixGL {m : ℕ} (B : ℕ → Fin (m + 1) → R) :
 
 @[simp, grind =] theorem cumulMatrixGL_zero {m : ℕ} (B : ℕ → Fin (m + 1) → R) :
     cumulMatrixGL B 0 = 1 := by rfl
+
 @[simp, grind =] theorem cumulMatrixGL_succ {m : ℕ} (B : ℕ → Fin (m + 1) → R) (k : ℕ) :
     cumulMatrixGL B (k + 1) = cumulMatrixGL B k * partialMatrixGL (B k) := by rfl
+
 @[simp, grind =] theorem cumulMatrixGL_val {m : ℕ} (B : ℕ → Fin (m + 1) → R) (k : ℕ) :
     (cumulMatrixGL B k).1 = cumulMatrix B k := by
   induction k with | zero => rfl | succ k ih => simp [ih]
@@ -484,11 +496,14 @@ theorem jpStep_def {m : ℕ} (v : Fin (m + 1) → ℝ) :
 
 @[grind =] theorem jpStep_of_not_active {m : ℕ} {v : Fin (m + 1) → ℝ}
     (hv : ¬ IsStepActive v) : jpStep v = 0 := by simp [jpStep, not_not.mp hv]
+
 @[grind =] theorem jpStep_zero {m : ℕ} : jpStep (0 : Fin (m + 1) → ℝ) = 0 :=
   jpStep_of_not_active not_isStepActive_zero
+
 @[grind =] theorem jpStep_castSucc {m : ℕ} {v : Fin (m + 1) → ℝ} (hv : IsStepActive v)
     (i : Fin m) : jpStep v i.castSucc = Int.fract (v i.succ) / Int.fract (v 0) := by
   simp [jpStep, isStepActive_iff.mp hv]
+
 @[grind =] theorem jpStep_last {m : ℕ} {v : Fin (m + 1) → ℝ} (hv : IsStepActive v) :
     jpStep v (Fin.last m) = 1 / Int.fract (v 0) := by simp [jpStep, isStepActive_iff.mp hv]
 
@@ -568,6 +583,7 @@ theorem jpRem_def {m : ℕ} (v : Fin (m + 1) → ℝ) (k : ℕ) :
     jpRem v k = match k with | 0 => v | n + 1 => jpStep (jpRem v n) := by cases k <;> rfl
 
 @[simp, grind =] theorem jpRem_zero {m : ℕ} (v : Fin (m + 1) → ℝ) : jpRem v 0 = v := by rfl
+
 @[simp, grind =] theorem jpRem_succ {m : ℕ} (v : Fin (m + 1) → ℝ) (k : ℕ) :
     jpRem v (k + 1) = jpStep (jpRem v k) := by rfl
 
@@ -635,6 +651,7 @@ theorem jpScale_def {m : ℕ} (v : Fin (m + 1) → ℝ) (k : ℕ) :
 
 @[simp, grind =] theorem jpScale_zero {m : ℕ} (v : Fin (m + 1) → ℝ) : jpScale v 0 = 1 := by
   simp [jpScale]
+
 @[simp, grind =] theorem jpScale_succ {m : ℕ} (v : Fin (m + 1) → ℝ) (k : ℕ) :
     jpScale v (k + 1) = jpScale v k * Int.fract (jpRem v k 0) := by
   simp [jpScale, Finset.prod_range_succ]
@@ -652,6 +669,7 @@ def IsNonTerminating {m : ℕ} (v : Fin (m + 1) → ℝ) : Prop := ∀ k : ℕ, 
 
 @[simp, grind =] theorem isTerminating_iff {m : ℕ} {v : Fin (m + 1) → ℝ} :
     IsTerminating v ↔ ∃ k : ℕ, ¬ IsStepActive (jpRem v k) := Iff.rfl
+
 @[simp, grind =] theorem isNonTerminating_iff {m : ℕ} {v : Fin (m + 1) → ℝ} :
     IsNonTerminating v ↔ ∀ k : ℕ, IsStepActive (jpRem v k) := Iff.rfl
 

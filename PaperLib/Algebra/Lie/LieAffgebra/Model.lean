@@ -137,6 +137,7 @@ def val (x : Model K g κ lam hpair s) : g := x
 @[ext] theorem ext {x y : Model K g κ lam hpair s} (h : val x = val y) : x = y := h
 
 @[simp] theorem val_ofVal (a : g) : val (ofVal a : Model K g κ lam hpair s) = a := by rfl
+
 @[simp] theorem ofVal_val (x : Model K g κ lam hpair s) : ofVal (val x) = x := by rfl
 
 /-- Canonical bijection between `Model K g κ lam hpair s` and `g`. -/
@@ -145,10 +146,12 @@ def valEquiv : Model K g κ lam hpair s ≃ g :=
 
 @[simp, grind =] theorem valEquiv_apply (x : Model K g κ lam hpair s) :
     valEquiv x = val x := by rfl
+
 @[simp, grind =] theorem valEquiv_symm_apply (a : g) :
     (valEquiv : Model K g κ lam hpair s ≃ g).symm a = ofVal a := by rfl
 
 instance instVAdd : VAdd g (Model K g κ lam hpair s) := ⟨fun v x ↦ ofVal (v + val x)⟩
+
 instance instVSub : VSub g (Model K g κ lam hpair s) := ⟨fun x y ↦ val x - val y⟩
 
 instance instAddTorsor : AddTorsor g (Model K g κ lam hpair s) where
@@ -161,8 +164,10 @@ instance instAddTorsor : AddTorsor g (Model K g κ lam hpair s) where
 
 @[simp, grind =] theorem val_vadd (v : g) (x : Model K g κ lam hpair s) :
     val (v +ᵥ x) = v + val x := by rfl
+
 @[simp, grind =] theorem vsub_eq (x y : Model K g κ lam hpair s) :
     x -ᵥ y = val x - val y := by rfl
+
 @[simp, grind =] theorem vadd_ofVal (v a : g) :
     (v +ᵥ ofVal a : Model K g κ lam hpair s) = ofVal (v + a) := by rfl
 

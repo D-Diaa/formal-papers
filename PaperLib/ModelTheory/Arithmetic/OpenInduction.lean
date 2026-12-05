@@ -485,18 +485,21 @@ theorem provable_shoenfieldAlgTheory_iff_openInduction (σ : linearArithmetic.Se
       Theory.Provable (shoenfieldBaseTheory ∪ openInductionTheory) σ :=
   ⟨provable_of_models_imp fun _ _ _ _ _ ↦ models_shoenfieldAlgTheory_iff_openInduction.mpr,
    provable_of_models_imp fun _ _ _ _ _ ↦ models_shoenfieldAlgTheory_iff_openInduction.mp⟩
+
 /-- Over `shoenfieldBaseTheory`, literal induction and open induction prove the same sentences. -/
 theorem provable_literalInduction_iff_openInduction (σ : linearArithmetic.Sentence) :
     Theory.Provable (shoenfieldBaseTheory ∪ literalInductionTheory) σ ↔
       Theory.Provable (shoenfieldBaseTheory ∪ openInductionTheory) σ :=
   ⟨provable_of_models_imp fun _ _ _ _ _ ↦ models_literalInduction_iff_openInduction.mpr,
    provable_of_models_imp fun _ _ _ _ _ ↦ models_literalInduction_iff_openInduction.mp⟩
+
 /-- Every quantifier-free parametric induction instance is provable in `shoenfieldAlgTheory`. -/
 theorem provable_openInduction_of_isQF {k : ℕ} {φ : linearArithmetic.BoundedFormula Empty (k + 1)}
     (hφ : φ.IsQF) : Theory.Provable shoenfieldAlgTheory (inductionSentence φ) :=
   provable_of_forall_compatible fun _ _ _ _ _ _ hM ↦
     (models_openInductionTheory_of_shoenfieldAlgTheory hM).realize_of_mem _
       (mem_openInductionTheory_iff.mpr ⟨k, φ, hφ, rfl⟩)
+
 /-- Unprovability of `torsionFreeSentence m` (`2 ≤ m`) in `shoenfieldAlgTheory`. -/
 theorem not_provable_torsionFreeSentence_of_shoenfieldAlgTheory {m : ℕ} (hm : 2 ≤ m) :
     ¬ Theory.Provable shoenfieldAlgTheory (torsionFreeSentence m) := fun h ↦ by
@@ -506,12 +509,14 @@ theorem not_provable_torsionFreeSentence_of_shoenfieldAlgTheory {m : ℕ} (hm : 
   exact not_models_torsionFreeSentence_torsionCountermodel hm
     (Theory.models_sentence_iff.mp ((Theory.provable_iff_models _ _).mp h)
       (Theory.ModelType.of shoenfieldAlgTheory (TorsionCountermodel m)))
+
 /-- Unprovability of `torsionFreeSentence m` (`2 ≤ m`) from `shoenfieldBaseTheory` and open
 induction. -/
 theorem not_provable_torsionFreeSentence_of_openInduction {m : ℕ} (hm : 2 ≤ m) :
     ¬ Theory.Provable (shoenfieldBaseTheory ∪ openInductionTheory) (torsionFreeSentence m) := by
   rw [← provable_shoenfieldAlgTheory_iff_openInduction]
   exact not_provable_torsionFreeSentence_of_shoenfieldAlgTheory hm
+
 /-- Unprovability of `nonDivisibleSentence m n` (`0 < n < m`) in `shoenfieldAlgTheory`. -/
 theorem not_provable_nonDivisibleSentence_of_shoenfieldAlgTheory {m n : ℕ}
     (hn : 0 < n) (hnm : n < m) :
@@ -522,6 +527,7 @@ theorem not_provable_nonDivisibleSentence_of_shoenfieldAlgTheory {m n : ℕ}
   exact not_models_nonDivisibleSentence_divisibleCountermodel hn hnm
     (Theory.models_sentence_iff.mp ((Theory.provable_iff_models _ _).mp h)
       (Theory.ModelType.of shoenfieldAlgTheory DivisibleCountermodel))
+
 /-- Unprovability of `nonDivisibleSentence m n` (`0 < n < m`) from `shoenfieldBaseTheory` and open
 induction. -/
 theorem not_provable_nonDivisibleSentence_of_openInduction {m n : ℕ}

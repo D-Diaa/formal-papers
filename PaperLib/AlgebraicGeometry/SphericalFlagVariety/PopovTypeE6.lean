@@ -59,10 +59,15 @@ section TypeE6
 /-! ### Section 1: $E_6$ Shell Setup and Helpers -/
 
 private abbrev e6I0 : Fin DynkinType.E6.rank := ⟨0, by decide⟩
+
 private abbrev e6I1 : Fin DynkinType.E6.rank := ⟨1, by decide⟩
+
 private abbrev e6I2 : Fin DynkinType.E6.rank := ⟨2, by decide⟩
+
 private abbrev e6I3 : Fin DynkinType.E6.rank := ⟨3, by decide⟩
+
 private abbrev e6I4 : Fin DynkinType.E6.rank := ⟨4, by decide⟩
+
 private abbrev e6I5 : Fin DynkinType.E6.rank := ⟨5, by decide⟩
 
 private def e6r (x0 x1 x2 x3 x4 x5 : ℤ) : List ℤ :=
@@ -206,9 +211,12 @@ private theorem e6_hself_i1 (ht : DynkinType.E6.Valid) (γ : Fin DynkinType.E6.n
   rwa [show graphPermE6 e6I1 = e6I1 from graphPermE6_apply_one] at h
 
 private def e6HighRoot : List ℤ := e6r 1 2 2 3 2 1
+
 private def e6LowRoot : List ℤ := e6r (-1) (-2) (-2) (-3) (-2) (-1)
+
 private def e6Node1W1 : List (List ℤ) :=
   [ e6r (-1) (-1) (-2) (-2) (-1) (-1), e6r 0 (-1) 0 (-1) (-1) 0 ]
+
 private def e6Node1Y2 : List (List ℤ) := [ e6LowRoot ]
 
 private theorem e6_node1_check :

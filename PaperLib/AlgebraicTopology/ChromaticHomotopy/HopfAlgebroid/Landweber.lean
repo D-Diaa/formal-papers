@@ -51,6 +51,7 @@ variable {R : Type u} [CommRing R]
 private abbrev tensorRes {M : ModuleCat.{u} R} (P : ProjectiveResolution M) (X : ModuleCat.{u} R) :
     ChainComplex (ModuleCat.{u} R) ℕ :=
   (((tensoringLeft (ModuleCat.{u} R)).obj X).mapHomologicalComplex _).obj P.complex
+
 private abbrev tensorResShortComplex {M : ModuleCat.{u} R} (P : ProjectiveResolution M)
     (S : ShortComplex (ModuleCat.{u} R)) : ShortComplex (ChainComplex (ModuleCat.{u} R) ℕ) :=
   ShortComplex.mk
@@ -187,6 +188,7 @@ inductive HasLandweberFiltration (F : FormalGroup R) : ModuleCat.{u} R → Prop
 theorem hasLandweberFiltration_congr {F : FormalGroup R} {N₁ N₂ : ModuleCat.{u} R}
     (e : N₁ ≅ N₂) : F.HasLandweberFiltration N₁ ↔ F.HasLandweberFiltration N₂ :=
   ⟨HasLandweberFiltration.of_iso e, HasLandweberFiltration.of_iso e.symm⟩
+
 /-- The free rank-one module `R` admits a finite Landweber filtration for every formal group law
 `F`, realized at `n = 0` via `R ⧸ F.heightIdeal 2 0 ≅ R`. -/
 theorem hasLandweberFiltration_self (F : FormalGroup R) :
@@ -195,6 +197,7 @@ theorem hasLandweberFiltration_self (F : FormalGroup R) :
     ((Submodule.quotEquivOfEq _ _ F.heightIdeal_zero).trans
       (Submodule.quotEquivOfEqBot (⊥ : Ideal R) rfl)).toModuleIso
     (HasLandweberFiltration.of_quotient Nat.prime_two 0)
+
 /-- Binary biproducts of Landweber-filtered modules admit a finite Landweber filtration. -/
 theorem HasLandweberFiltration.biprod {F : FormalGroup R} {N₁ N₂ : ModuleCat.{u} R}
     (h₁ : F.HasLandweberFiltration N₁) (h₂ : F.HasLandweberFiltration N₂) :

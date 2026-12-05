@@ -42,68 +42,111 @@ open scoped AlgebraicGeometry.Scheme PaperLib.AlgebraicGeometry.Cohomology
 universe u v
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev EtSh (X : Scheme.{u}) := Sheaf X.smallEtaleTopology AddCommGrpCat.{u}
+
 private local instance (X : Scheme.{u}) : HasExt.{u} (EtSh.{u} X) := inferInstance
+
 private abbrev eB {X Y : Scheme.{u}} (f : X ⟶ Y) := smallEtalePullback AddCommGrpCat.{u} f
+
 private abbrev eF {X Y : Scheme.{u}} (f : X ⟶ Y) := smallEtalePushforward f AddCommGrpCat.{u}
+
 private abbrev eA {X Y : Scheme.{u}} (f : X ⟶ Y) := smallEtaleAdjunction AddCommGrpCat.{u} f
+
 private abbrev sbc {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtaleBaseChange
+
 private abbrev sbcP {X Y : Scheme.{u}} (f : X ⟶ Y) := smallEtaleBaseChangeProj f
+
 private abbrev bC := @smallEtalePullbackComp.{u}
+
 private abbrev bE := @smallEtalePullbackEq.{u}
+
 private abbrev pC := @smallEtalePushforwardComp.{u}
+
 private abbrev pE := @smallEtalePushforwardEq.{u}
+
 private abbrev bcC := @smallEtaleBaseChangeComp.{u}
+
 private abbrev bcE := @smallEtaleBaseChangeEq.{u}
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
+
 private abbrev cbc := @coneBaseChangeIso.{u}
+
 private abbrev uZ (G : AddCommGrpCat.{u}) := AddCommGrpCat.uliftZMultiplesAddEquiv G
+
 private abbrev etFgt (X : Scheme.{u}) := Scheme.Etale.forget X ⋙ Over.forget X
+
 private abbrev UL (m : ℕ) := ULift.{u} (Fin m)
+
 private abbrev qcs (X : Scheme.{u}) := CompactSpace X ∧ QuasiSeparatedSpace X
+
 private lemma shMap {X : Scheme.{u}} (F : EtSh X) {U V W : X.Etale} (f : U ⟶ V) (g : V ⟶ W) (s) :
   F.obj.map f.op (F.obj.map g.op s) = F.obj.map (f ≫ g).op s := by
   rw [op_comp, F.obj.map_comp, ConcreteCategory.comp_apply]
+
 private abbrev ccA := @ConcreteCategory.comp_apply
+
 private abbrev ccB := @ConcreteCategory.bijective_of_isIso
+
 private abbrev oMk := @MorphismProperty.Over.homMk
+
 private abbrev pbI := @smallEtaleBaseChangeIsoPullback.{u}
+
 private abbrev tBC := @isTerminalBaseChangeTop.{u}
+
 private abbrev tET := @isTerminalEtaleTop.{u}
+
 private abbrev eT := @etaleTop.{u}
+
 private abbrev crH := @CommRingCat.ofHom.{u}
+
 private abbrev etMk := @Scheme.Etale.mk.{u}
+
 private abbrev eSM := @equivSmallModel.{u}
+
 private abbrev isQQ := @isQCQSEtale_iff.{u}
+
 private abbrev pU {A B} (f : A ⟶ B) (G : EtSh B) (U) := ((eA f).unit.app G).hom.app (op U)
+
 private abbrev pψ {A B C} (f : A ⟶ B) (g : B ⟶ C) {k : A ⟶ C} (h : f ≫ g = k) (G : EtSh C) :=
   (bC f g).inv.app G ≫ (bE h).hom.app G
+
 private lemma shNat {X : Scheme.{u}} {F G : EtSh X} (η : F ⟶ G) {A B : X.Etale} (φ : A ⟶ B) (x) :
   η.hom.app (op A) (F.obj.map φ.op x) = G.obj.map φ.op (η.hom.app (op B) x) :=
   (ccA _ _ x).symm.trans <| (cH (η.hom.naturality φ.op) x).trans (ccA _ _ x)
+
 private lemma pUNat {A B : Scheme.{u}} (f : A ⟶ B) {F G : EtSh B} (η : F ⟶ G) (U : B.Etale) (x) :
   pU f G U (η.hom.app (op U) x) = ((eB f).map η).hom.app (op ((sbc f).obj U)) (pU f F U x) :=
   (ccA _ _ x).symm.trans <| (cH (cA (fun τ : F ⟶ _ ↦ τ.hom.app (op U))
     ((eA f).unit.naturality η)) x).trans (ccA _ _ x)
+
 private lemma shComp {X : Scheme.{u}} {F G H : EtSh X} {α : F ⟶ G} {β : G ⟶ H} {γ : F ⟶ H}
   (h : α ≫ β = γ) (U : X.Etale) (x) : β.hom.app (op U) (α.hom.app (op U) x) = γ.hom.app (op U) x :=
   (ccA _ _ x).symm.trans (cH (cA (fun τ : F ⟶ H ↦ τ.hom.app (op U)) h) x)
+
 private lemma pbI_inv_fst {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Etale) {T : Scheme.{u}} (u : T ⟶
   pullback f V.hom) : (u ≫ (pbI f V).inv) ≫ ((sbc f).obj V).hom = u ≫ pullback.fst f V.hom := by
   rw [assoc, ← smallEtaleBaseChangeIsoPullback_hom_fst f V, inv_hom_id_assoc]
+
 private lemma pbI_inv_snd {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Etale) {T : Scheme.{u}} (u : T ⟶
   pullback f V.hom) : (u ≫ (pbI f V).inv) ≫ sbcP f V = u ≫ pullback.snd f V.hom := by
   dsimp only [sbcP]; rw [assoc, ← smallEtaleBaseChangeIsoPullback_hom_snd f V, inv_hom_id_assoc]
+
 private lemma etIsoHI {X : Scheme.{u}} {A B : X.Etale} (e : A ≅ B) : e.hom.left ≫ e.inv.left = 𝟙
   A.left := cA CommaMorphism.left ((Scheme.Etale.forget X).congr_map e.hom_inv_id)
+
 private lemma etIsoHI_app {X : Scheme.{u}} {A B : X.Etale} (e : A ≅ B) (x) : e.inv.left (e.hom.left
   x) = x := (Scheme.Hom.comp_apply e.hom.left e.inv.left x).symm.trans (cA (fun φ : A.left ⟶ A.left
   ↦ φ x) (etIsoHI e))
+
 private lemma unit_nat {X Y : Scheme.{u}} (f : X ⟶ Y) (G : EtSh Y) {A B : Y.Etale} (φ : A ⟶ B) (s :
   G.obj.obj (op B)) : ((eB f).obj G).obj.map ((sbc f).map φ).op (((eA f).unit.app G).hom.app (op B)
   s) = ((eA f).unit.app G).hom.app (op A) (G.obj.map φ.op s) := (ccA _ _ _).symm.trans <| (cH (((eA
   f).unit.app G).hom.naturality φ.op) s).symm.trans (ccA _ _ _)
+
 private lemma sbc_double_ext {W X Y : Scheme.{u}} (f : W ⟶ X) (g : X ⟶ Y) {U : Y.Etale} {A :
   W.Etale} {a b : A ⟶ (sbc f).obj ((sbc g).obj U)} (h : a.left ≫ sbcP f _ ≫ sbcP g U = b.left ≫ sbcP
   f _ ≫ sbcP g U) : a = b := smallEtaleBaseChange_hom_ext f <| smallEtaleBaseChange_scheme_hom_ext g
@@ -112,23 +155,28 @@ private lemma sbc_double_ext {W X Y : Scheme.{u}} (f : W ⟶ X) (g : X ⟶ Y) {U
       A.hom ≫ f := by
       rw [assoc, smallEtaleBaseChangeProj_comp_hom, ← assoc, MorphismProperty.Over.w γ]
     exact (hw a).trans (hw b).symm
+
 @[reassoc] private lemma bcC_inv_proj {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (U : Z.Etale) :
   ((bcC f g).inv.app U).left ≫ sbcP (f ≫ g) U = sbcP f ((sbc g).obj U) ≫ sbcP g U := by
   dsimp only [sbcP]; have hih : ((bcC f g).inv.app U).left ≫ ((bcC f g).hom.app U).left = 𝟙 _ := cA
     CommaMorphism.left ((Scheme.Etale.forget X).congr_map ((bcC f g).inv_hom_id_app U)); rw [←
     smallEtaleBaseChangeComp_hom_proj f g U, ← assoc, ← assoc, hih, id_comp]
+
 @[reassoc] private lemma bcE_hom_proj {X Y : Scheme.{u}} {f₁ f₂ : X ⟶ Y} (h : f₁ = f₂) (U : Y.Etale)
   : ((bcE h).hom.app U).left ≫ sbcP f₂ U = sbcP f₁ U := smallEtaleBaseChangeEq_hom_proj h U
+
 private lemma piAb_ext {ι : Type u} (F : ι → Ab) {x y : ToType (∏ᶜ F)} (h : ∀ i, Pi.π F i x = Pi.π F
   i y) : x = y := (uZ _).symm.injective <| Pi.hom_ext _ _ fun i ↦ (uZ _).injective <| (ccA ((uZ (∏ᶜ
   F)).symm x) (Pi.π F i) (ULift.up (1 : ℤ))).trans <| (cA (Pi.π F i) ((uZ _).apply_symm_apply
   x)).trans <| (h i).trans <| (cA (Pi.π F i) ((uZ _).apply_symm_apply y)).symm.trans (ccA ((uZ (∏ᶜ
   F)).symm y) (Pi.π F i) (ULift.up (1 : ℤ))).symm
+
 private lemma shFor_fin {X : Scheme.{u}} (G : EtSh X) {U : X.Etale} {m : ℕ} (V : Fin m → X.Etale) (f
   : ∀ a, V a ⟶ U) (hcov : ⋃ a, Set.range (f a).left = Set.univ) : Presieve.IsSheafFor (G.obj ⋙
   forget Ab) (Presieve.ofArrows V f) := (Presieve.isSheafFor_comp_forget_addCommGrpCat_iff
   (Presieve.ofArrows V f) G.obj).mpr fun E ↦ (Presieve.isSheafFor_iff_generate _).2 (G.property
   E.unop _ ((Scheme.ofArrows_mem_smallEtaleTopology_iff _).mpr hcov))
+
 /-- Separation for small-étale sheaves along a finite jointly surjective étale cover. -/
 theorem sh_sep_smallEtale {X : Scheme.{u}} (G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) {U :
   X.Etale} {m : ℕ} (V : Fin m → X.Etale) (f : ∀ a, V a ⟶ U) (hcov : ⋃ a, Set.range (f a).left =
@@ -137,6 +185,7 @@ theorem sh_sep_smallEtale {X : Scheme.{u}} (G : Sheaf X.smallEtaleTopology AddCo
     hcov) (fun _ ↦ (0 : G.obj.obj (op (V _)))) (fun _ _ _ _ _ _ ↦ (map_zero (G.obj.map _).hom).trans
     (map_zero (G.obj.map _).hom).symm); exact (huniq x hx).trans (huniq 0 fun a ↦ map_zero
     (G.obj.map (f a).op).hom).symm
+
 /-- Gluing for small-étale sheaves along a finite jointly surjective étale cover. -/
 theorem sh_glue_smallEtale {X : Scheme.{u}} (G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u})
   {U : X.Etale} {m : ℕ} (V : Fin m → X.Etale) (f : ∀ a, V a ⟶ U)
@@ -145,7 +194,9 @@ theorem sh_glue_smallEtale {X : Scheme.{u}} (G : Sheaf X.smallEtaleTopology AddC
   (f b)).op (x b)) : ∃ s : G.obj.obj (op U), ∀ a, G.obj.map (f a).op s = x a :=
   let ⟨s, hs, _⟩ := (Presieve.isSheafFor_arrows_iff_pullbacks (G.obj ⋙ forget Ab) f).mp (shFor_fin G
     V f hcov) x hx; ⟨s, hs⟩
+
 /-! ### Section 1: Small-Étale Neighbourhood and Slice Pullback Helpers -/
+
 /-- A geometric point of `V : Y.Etale` over `Spec R ⟶ Y` factors through an affine étale chart. -/
 theorem exists_affineEtale_nbhd {Y : Scheme.{u}} {R Ω : Type u} [CommRing R] [Field Ω] [Algebra R Ω]
   (ι : Spec (.of R) ⟶ Y) (V : Y.Etale) (v : Spec (.of Ω) ⟶ V.left) (hv : v ≫
@@ -171,6 +222,7 @@ theorem exists_affineEtale_nbhd {Y : Scheme.{u}} {R Ω : Type u} [CommRing R] [F
     ιW ≫ pullback.fst V.hom ι, by rw [assoc, pullback.condition, ← assoc ιW, ← hgB]; rfl, ?_⟩
   rw [← assoc]; change Spec.map ψ ≫ ιW ≫ pullback.fst V.hom ι = v; rw [hψ, ← assoc, hvB,
     pullback.lift_fst]
+
 /-- Maps from `Spec A` (`A` local) to an étale `Y`-scheme agreeing over `Y` and at `m_A` agree. -/
 theorem eq_of_etale_localRing_closedPoint {A : Type u} [CommRing A] [IsLocalRing A] {Y V :
   Scheme.{u}} (v : V ⟶ Y) [Etale v] {Ω : Type u} [Field Ω] (t : Spec (.of Ω) ⟶ Spec (.of A)) (ht : t
@@ -197,7 +249,9 @@ theorem eq_of_etale_localRing_closedPoint {A : Type u} [CommRing A] [IsLocalRing
     simpa only [assoc, p12, diag, pullback.lift_snd, pullback.diagonal_snd, comp_id] using cA (sec ≫
       · ≫ pullback.snd v v) (pullback.condition (f := p12) (g := diag))
   have h := hfst.trans hsnd.symm; rwa [← assoc, hsec, id_comp, ← assoc, hsec, id_comp] at h
+
 /-! ### Section 2: Small-Étale Slice Localization and Injective Pullback -/
+
 private def sbcForgetIsoFromPb {X Y : Scheme.{u}} (f : X ⟶ Y) : sbc f ⋙ Scheme.Etale.forget X ≅
   Scheme.Etale.forget Y ⋙ CategoryTheory.Over.pullback f := by
   have hP (W : Y.Etale) : ((pbI f W).hom ≫ (pullbackSymmetry f W.hom).hom) ≫ pullback.fst W.hom f =
@@ -214,15 +268,18 @@ private def sbcForgetIsoFromPb {X Y : Scheme.{u}} (f : X ⟶ Y) : sbc f ⋙ Sche
   · exact (assoc ..).trans <| (cA (_ ≫ ·) (hW V)).trans <| (MorphismProperty.Over.w ((sbc f).map
     φ)).trans <| (hW U).symm.trans <| (cA (_ ≫ ·) ((pullback.lift_snd ..).trans (comp_id
     _)).symm).trans (assoc ..).symm
+
 private def slLA {X : Scheme.{u}} (U : X.Etale) : X.etaleLocalizationFunctor U ⋙
   CategoryTheory.Over.forget U ⊣ sbc U.hom := (CategoryTheory.Over.mapPullbackAdj
   U.hom).restrictFullyFaithful (Scheme.Etale.forgetFullyFaithful U.left)
   (Scheme.Etale.forgetFullyFaithful X) (Iso.refl _) (sbcForgetIsoFromPb U.hom).symm
+
 private lemma slLAc {X : Scheme.{u}} (U V : X.Etale) :
     ((slLA U).counit.app V).left = sbcP U.hom V := by
   change (((sbcForgetIsoFromPb U.hom).hom.app V).left ≫ pullback.fst V.hom U.hom) ≫ 𝟙 _ = _
   rw [comp_id]; exact (assoc ..).trans <| (cA (_ ≫ ·) (pullbackSymmetry_hom_comp_fst ..)).trans
     (smallEtaleBaseChangeIsoPullback_hom_snd U.hom V)
+
 private lemma sliceRestrict_sheafToPresheaf_eq {X : Scheme.{u}} (U : X.Etale) :
   smallEtaleSliceRestrict X U Ab ⋙ sheafToPresheaf U.left.smallEtaleTopology Ab = sheafToPresheaf
   X.smallEtaleTopology Ab ⋙ (Functor.whiskeringLeft U.left.Etaleᵒᵖ X.Etaleᵒᵖ Ab).obj
@@ -230,6 +287,7 @@ private lemma sliceRestrict_sheafToPresheaf_eq {X : Scheme.{u}} (U : X.Etale) :
   rw [smallEtaleSliceRestrict_def, X.etaleSliceSheafEquiv_def, Functor.assoc]; change
     X.smallEtaleTopology.overPullback Ab U ⋙ (sheafToPresheaf _ Ab ⋙ (Functor.whiskeringLeft _ _
     Ab).obj (X.etaleLocalizationEquiv U).functor.op) = _; rw [X.etaleLocalizationEquiv_functor]; rfl
+
 private def slRA {X : Scheme.{u}} (U : X.Etale) : smallEtaleSliceRestrict X U Ab ⊣ eF U.hom :=
   have : (sbc U.hom).IsContinuous X.smallEtaleTopology U.left.smallEtaleTopology :=
     Scheme.Hom.instIsContinuousSmallEtaleBaseChangeEtale U.hom; ((slLA U).op.whiskerLeft
@@ -238,6 +296,7 @@ private def slRA {X : Scheme.{u}} (U : X.Etale) : smallEtaleSliceRestrict X U Ab
     (sliceRestrict_sheafToPresheaf_eq U).symm) ((sbc
     U.hom).sheafPushforwardContinuousCompSheafToPresheafIso Ab X.smallEtaleTopology
     U.left.smallEtaleTopology).symm
+
 private lemma slRAu {X : Scheme.{u}} (U : X.Etale) (G : EtSh X) (V : X.Etale) : ((slRA U).unit.app
   G).hom.app (op V) = G.obj.map ((slLA U).counit.app V).op ≫ eqToHom
   (smallEtaleSliceRestrict_obj_obj X U G (op ((sbc U.hom).obj V))).symm := by
@@ -249,16 +308,19 @@ private lemma slRAu {X : Scheme.{u}} (U : X.Etale) (G : EtSh X) (V : X.Etale) : 
   exact (cA (fun η : G.obj ⟶ _ ↦ η.app (op V)) h1).trans (by
     change G.obj.map ((slLA U).counit.app V).op ≫ (hE.hom.app G).app (op ((sbc U.hom).obj V)) = _
     congr 1; simp only [hE, eqToIso.hom, eqToHom_app])
+
 /-- Canonical iso between `smallEtaleSliceRestrict X U` and `U.hom.smallEtalePullback`. -/
 def smallEtaleSliceRestrictIsoPullback {X : Scheme.{u}} (U : X.Etale) : smallEtaleSliceRestrict X U
   AddCommGrpCat.{u} ≅ U.hom.smallEtalePullback AddCommGrpCat.{u} := (slRA U).leftAdjointUniq
   (U.hom.smallEtaleAdjunction Ab)
+
 private lemma preservesMonos_of_equiv {C D : Type*} [Category* C] [Category* D] (e : C ≌ D) :
   e.functor.PreservesMonomorphisms := ⟨fun {A B} g _ ↦ ⟨fun {Z} u v h ↦ by
     apply e.inverse.map_injective; have hn : e.inverse.map (e.functor.map g) ≫ e.unitIso.inv.app B =
       e.unitIso.inv.app A ≫ g := e.unitIso.inv.naturality g; have h2 := congrArg (· ≫
       e.unitIso.inv.app B) (congrArg e.inverse.map h); simp only [Functor.map_comp, assoc, hn] at h2
     exact (cancel_mono (e.unitIso.inv.app A)).mp ((cancel_mono g).mp (by simpa [assoc] using h2))⟩⟩
+
 /-- For any étale morphism `f : X ⟶ Y`, small-étale pullback `f^*` preserves injectives. -/
 theorem injective_smallEtalePullback_of_etale {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f] (I : Sheaf
   Y.smallEtaleTopology AddCommGrpCat.{u}) [Injective I] : Injective ((f.smallEtalePullback
@@ -271,7 +333,9 @@ theorem injective_smallEtalePullback_of_etale {X Y : Scheme.{u}} (f : X ⟶ Y) [
     (Y.etaleSliceSheafEquiv U Ab).toAdjunction.map_injective _ inferInstance; change Injective
     ((U.hom.smallEtalePullback Ab).obj I); exact Injective.of_iso
     ((smallEtaleSliceRestrictIsoPullback U).app I) hSl
+
 /-! ### Section 3: Strict-Local Stalk Formula for Higher Direct Images -/
+
 private lemma exUniqSL {Y : Scheme.{u}} {R Ω : Type u} [CommRing R] [Field Ω] [Algebra R Ω] (ι :
   Spec (.of R) ⟶ Y) (V : Y.Etale) (v : Spec (.of Ω) ⟶ V.left) (hv : v ≫ V.hom =
   Spec.map (crH (algebraMap R Ω)) ≫ ι) : ∃! σ : Spec (.of (algebra R Ω)) ⟶ V.left, σ ≫ V.hom =
@@ -292,14 +356,17 @@ private lemma exUniqSL {Y : Scheme.{u}} {R Ω : Type u} [CommRing R] [Field Ω] 
       DFunLike.congr_fun hhAlg b
   exact ⟨σ, ⟨hσ_w, hσ_t⟩, fun σ' ⟨h1, h2⟩ ↦ eq_of_etale_localRing_closedPoint V.hom t ht_pt
     (h1.trans hσ_w.symm) (h2.trans hσ_t.symm)⟩
+
 private def slBaseD (R Ω : Type u) [CommRing R] [CommRing Ω] [Algebra R Ω] : (SmallModel
   (Neighbourhood R Ω))ᵒᵖ ⥤ Scheme.{u} := (diagram R Ω ⋙ forget₂ (CommAlgCat.{u} R)
   CommRingCat.{u}).op ⋙ Scheme.Spec
+
 private def slBaseC (R Ω : Type u) [CommRing R] [CommRing Ω] [Algebra R Ω] : Cone (slBaseD R Ω) :=
   ⟨Spec (.of (algebra R Ω)), ⟨fun i ↦ Spec.map (crH (stage R Ω ((eSM (Neighbourhood
     R Ω)).inverse.obj i.unop)).toRingHom), fun {i j} f ↦ by
       dsimp [slBaseD]; rw [id_comp, ← Spec.map_comp]; congr 1; apply CommRingCat.hom_ext; ext b
       exact (stage_hom_apply R Ω ((eSM _).inverse.map f.unop) b).symm⟩⟩
+
 private def slBaseL (R Ω : Type u) [CommRing R] [CommRing Ω] [Algebra R Ω] : IsLimit (slBaseC R Ω)
     := by
   let J := SmallModel (Neighbourhood R Ω); have : IsFiltered J := IsFiltered.of_equivalence (eSM
@@ -315,7 +382,9 @@ private def slBaseL (R Ω : Type u) [CommRing R] [CommRing Ω] [Algebra R Ω] : 
     b; exact (cA (algebraIsoColimitDiagram R Ω).hom.hom (DFunLike.congr_fun
     (algebraIsoColimitDiagram_inv_comp_ι R Ω i.unop) b).symm).trans (cH (algebraIsoColimitDiagram R
     Ω).inv_hom_id _)
+
 private abbrev sB := @slBaseD.{u}
+
 private abbrev sC := @slBaseC.{u}
 section PullbackFilteredLimit
 private lemma cHE_app {C D E : Type*} [Category* C] [Category* D] [Category* E] {F₁ : C ⥤ D} {G₁ : D
@@ -323,14 +392,17 @@ private lemma cHE_app {C D E : Type*} [Category* C] [Category* D] [Category* E] 
   (F₁.obj X) ⟶ Y) : (adj₁.comp adj₂).homEquiv X Y f = adj₁.homEquiv X (G₂.obj Y) (adj₂.homEquiv
   (F₁.obj X) Y f) := by
   simp [Adjunction.homEquiv_apply, Adjunction.comp]
+
 private lemma pEr {X Y : Scheme.{u}} (f : X ⟶ Y) (F : EtSh X) : (pE (rfl : f = f)).hom.app F = 𝟙 _
   := by
   rw [← cancel_mono ((pE (rfl : f = f)).hom.app F), id_comp]; exact
     (smallEtalePushforwardEq_hom_trans rfl rfl F).symm
+
 private lemma bEr {X Y : Scheme.{u}} (f : X ⟶ Y) (F : EtSh Y) : (bE (rfl : f = f)).hom.app F = 𝟙 _
   := ((eA f).homEquiv _ _).injective <| by
   rw [← comp_id ((bE (rfl : f = f)).hom.app F), smallEtaleAdj_homEquiv_pullbackEq rfl,
     smallEtalePushforwardEq_inv_eq_symm, pEr, comp_id]
+
 private lemma pfi_coh_comp {W X Y Z : Scheme.{u}} (a : W ⟶ X) (b : W ⟶ Y) (c : W ⟶ Z) (f : X ⟶ Y) (g
   : Y ⟶ Z) (fg : X ⟶ Z) (hfg : fg = f ≫ g) (hf : a ≫ f = b) (hg : b ≫ g = c) (hp : a ≫ fg = c) (F :
   EtSh W) : (pE hp.symm).hom.app F ≫ (pC a fg).hom.app F = (pE hg.symm).hom.app F ≫ (pC b g).hom.app
@@ -343,6 +415,7 @@ private lemma pfi_coh_comp {W X Y Z : Scheme.{u}} (a : W ⟶ X) (b : W ⟶ Y) (c
     F) ≫ (pC a f).inv.app F ≫ (pE hf.symm).inv.app F = 𝟙 _ :=
     (by rw [assoc, hom_inv_id_app_assoc, hom_inv_id_app]); rw [← (eF g).map_comp_assoc, hL, (eF
     g).map_id, id_comp, hom_inv_id_app_assoc, hom_inv_id_app_assoc] at h; exact h.symm
+
 private lemma pb_coh_inv {W X Y Z : Scheme.{u}} (f : W ⟶ X) (g : X ⟶ Y) (p : Y ⟶ Z) {fg : W ⟶ Y}
   (hfg : f ≫ g = fg) {gp : X ⟶ Z} (hgp : g ≫ p = gp) {fgp : W ⟶ Z} (h1 : fg ≫ p = fgp) (h2 : f ≫ gp
   = fgp) (F : EtSh Z) : (eB f).map ((bC g p).inv.app F ≫ (bE hgp).hom.app F) ≫ (bC f gp).inv.app F ≫
@@ -368,6 +441,7 @@ private lemma pb_coh_inv {W X Y Z : Scheme.{u}} (f : W ⟶ X) (g : X ⟶ Y) (p :
     smallEtalePushforwardEq_inv_eq_symm h2 G]; simp only [assoc]; have hstep := cA (· ≫ (pC f
     _).inv.app G) (pfi_coh_comp f (f ≫ g) _ g p (g ≫ p) rfl rfl rfl h2 G); simp only [pEr, id_comp,
     comp_id, assoc, hom_inv_id_app] at hstep; exact cA (_ ≫ ·) hstep
+
 private lemma pfC_hom_app_app {A B C : Scheme.{u}} (g : A ⟶ B) (h : B ⟶ C) (L : EtSh A) (U :
   C.Etale) : ((pC g h).hom.app L).hom.app (op U) = L.obj.map ((bcC g h).inv.app U).op := by
   have : IsIso (((pC g h).inv.app L).hom.app (op U)) := (sheafToPresheaf _ _ ⋙ (evaluation _ _).obj
@@ -378,6 +452,7 @@ private lemma pfC_hom_app_app {A B C : Scheme.{u}} (g : A ⟶ B) (h : B ⟶ C) (
     [smallEtalePushforwardComp_inv_app_app]; change L.obj.map ((bcC g h).inv.app U).op ≫ L.obj.map
     ((bcC g h).hom.app U).op = _; rw [← L.obj.map_comp, ← op_comp, Iso.hom_inv_id_app, op_id,
     L.obj.map_id]
+
 private lemma pbUC {A B C : Scheme.{u}} (g : A ⟶ B) (h : B ⟶ C) (k : A ⟶ C) (hk : g ≫ h = k) (G :
   EtSh C) (U : C.Etale) (s : G.obj.obj (op U)) : (pψ g h hk G).hom.app (op ((sbc g).obj ((sbc h).obj
   U))) (pU g ((eB h).obj G) _ (pU h G U s)) = ((eB k).obj G).obj.map ((bcC g h).inv.app U ≫ (bcE
@@ -404,12 +479,14 @@ private lemma cbc_inv_eq {c : Cone D} {a b : I} (f : b ⟶ a) (A : (D.obj a).Eta
     (c.w f)).hom.app A).left) ≫ sbcP (c.π.app a) A = 𝟙 _ ≫ sbcP (c.π.app a) A; rw [id_comp, assoc,
     assoc, bcE_hom_proj, bcC_inv_proj]; dsimp only [sbcP]; exact coneBaseChangeIso_hom_proj_left c f
     A
+
 private lemma cbc_nat {c : Cone D} {a b : I} (f : b ⟶ a) {A B : (D.obj a).Etale} (φ : A ⟶ B) : (sbc
   (c.π.app b)).map ((sbc (D.map f)).map φ) ≫ (cbc c f B).inv = (cbc c f A).inv ≫ (sbc (c.π.app
   a)).map φ := by
   rw [← cbc_inv_eq, ← cbc_inv_eq, ← assoc]
   exact (cA (· ≫ _) ((bcC (c.π.app b) (D.map f)).inv.naturality φ)).trans <| (assoc ..).trans (cA (_
     ≫ ·) ((bcE (c.w f)).hom.naturality φ))
+
 private lemma cbc_inv_comp {c : Cone D} {a b d : I} (g : d ⟶ b) (f : b ⟶ a) (A : (D.obj a).Etale) :
   (sbc (c.π.app d)).map ((bcE (D.map_comp g f) ≪≫ bcC (D.map g) (D.map f)).inv.app A) ≫ (cbc c (g ≫
   f) A).inv = (cbc c g ((sbc (D.map f)).obj A)).inv ≫ (cbc c f A).inv := by
@@ -420,18 +497,22 @@ private lemma cbc_inv_comp {c : Cone D} {a b d : I} (g : d ⟶ b) (f : b ⟶ a) 
 variable [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)]
 private lemma qIso {X Y : Scheme.{u}} (e : X ⟶ Y) [IsIso e] [CompactSpace Y] [QuasiSeparatedSpace Y]
   : qcs X := ⟨QuasiCompact.compactSpace_of_compactSpace e, quasiSeparatedSpace_of_quasiSeparated e⟩
+
 private abbrev qMk {X : Scheme.{u}} (Z : X.Etale) (h : qcs Z.left) : EtaleQCQS X := ⟨Z, (isQQ Z).mpr
   h⟩
+
 private abbrev qTop (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X] : EtaleQCQS X := qMk
   (eT X) <|
     let e : eT X ≅ etMk (𝟙 X) := (tET X).uniqueUpToIso (Scheme.Etale.mkIdTerminal X); @qIso _ X
       e.hom.left ((etFgt X).mapIso e).isIso_hom ‹_› ‹_›
+
 private abbrev qbc {X Y : Scheme.{u}} (f : X ⟶ Y) [IsAffineHom f] (Z : EtaleQCQS Y) : EtaleQCQS X :=
   qMk ((sbc f).obj Z.obj) <| by
     have : CompactSpace ((𝟭 Scheme).obj Z.obj.left) := ((isQQ _).mp Z.property).1; have :
       QuasiSeparatedSpace ((𝟭 Scheme).obj Z.obj.left) := ((isQQ _).mp Z.property).2; have :=
       (compact_qs_pullback_of_isAffineHom f Z.obj.hom).1; have :=
       (compact_qs_pullback_of_isAffineHom f Z.obj.hom).2; exact qIso (pbI f Z.obj).hom
+
 private lemma cofiltBnd {α : Type*} (s : Finset α) (i₀ : I) (k : α → I) (f : ∀ a, k a ⟶ i₀) : ∃ (l :
   I) (g : l ⟶ i₀), ∀ a ∈ s, ∃ h : l ⟶ k a, h ≫ f a = g := by
   classical
@@ -444,6 +525,7 @@ private lemma cofiltBnd {α : Type*} (s : Finset α) (i₀ : I) (k : α → I) (
     rcases Finset.mem_insert.mp hb with rfl | hbs
     · exact ⟨l ≫ p₂, (assoc ..).trans (IsCofiltered.eq_condition (p₁ ≫ g₁) (p₂ ≫ f b)).symm⟩
     · obtain ⟨h, hh⟩ := h₁ b hbs; exact ⟨l ≫ p₁ ≫ h, by rw [assoc, assoc, hh]⟩
+
 private lemma pbUInj {c : Cone D} (hc : IsLimit c) {i₀ : I} (G₀ : EtSh (D.obj i₀)) (Z₀ : EtaleQCQS
   (D.obj i₀)) (s : G₀.obj.obj (op Z₀.obj)) (hs : pU (c.π.app i₀) G₀ Z₀.obj s = 0) : ∃ (k : I) (f : k
   ⟶ i₀), pU (D.map f) G₀ Z₀.obj s = 0 := by
@@ -489,6 +571,7 @@ private lemma pbUInj {c : Cone D} (hc : IsLimit c) {i₀ : I} (G₀ : EtSh (D.ob
     mem_iUnion] at hmemΩ; obtain ⟨x, hx, hz⟩ := hmemΩ; let q := eFin.symm ⟨x, hx⟩; exact ⟨q,
     (range_smallEtaleBaseChange_map dg (v (eFin q).1)).symm ▸ (cA Subtype.val (eFin.apply_symm_apply
     ⟨x, hx⟩)).symm ▸ hz⟩
+
 private lemma pbUSurj {c : Cone D} (hc : IsLimit c) {i₀ : I} (G₀ : EtSh (D.obj i₀)) (Z₀ : EtaleQCQS
   (D.obj i₀)) (t : ((eB (c.π.app i₀)).obj G₀).obj.obj (op ((sbc (c.π.app i₀)).obj Z₀.obj))) : ∃ (l :
   I) (f : l ⟶ i₀) (s : ((eB (D.map f)).obj G₀).obj.obj (op ((sbc (D.map f)).obj Z₀.obj))), (pψ
@@ -628,6 +711,7 @@ private lemma pbUSurj {c : Cone D} (hc : IsLimit c) {i₀ : I} (G₀ : EtSh (D.o
     _ ⟶ _ ↦ L.obj.map φ.op) _) t; rw [← F_l.map_comp]; exact ((cA (· ≫ _) (F_l.map_comp (gl a)
     (eBC.inv.app Z₀.obj))).trans <| (assoc ..).trans <| (cA (_ ≫ ·) (cbc_inv_comp w (u₃ ≫ u₁)
     Z₀.obj)).trans <| (assoc ..).symm.trans <| (cA (· ≫ _) (cbc_nat w (g₃ a))).trans (assoc ..))
+
 private lemma presProdOver {C E : Type*} [Category* C] [Category* E] (F : C ⥤ E)
   [PreservesFiniteLimits F] (B : C) (n : ℕ) : PreservesLimitsOfShape (Discrete (Fin n)) (Over.post
   (X := B) F) := by
@@ -645,6 +729,7 @@ private lemma presProdOver {C E : Type*} [Category* C] [Category* E] (F : C ⥤ 
     (IsLimit.ofRightAdjoint (conesEquiv _ _).symm.toAdjunction hcT) (Cone.ext (c' := (Over.post
     F).mapCone c) (Over.isoMk (Iso.refl _) ((id_comp _).trans (comp_id _).symm)) fun ⟨j⟩ ↦
     Over.OverMorphism.ext ((comp_id _).trans (id_comp _).symm))⟩
+
 private lemma piCompIso {X Y : Scheme.{u}} (f : X ⟶ Y) {Z : Y.Etale} {U : X.Etale} (eZ : (sbc f).obj
   Z ≅ U) {m r : ℕ} (W : UL m → Over Z) (a : Fin (r + 1) → UL m) : IsIso (piComparison (Over.post
   (sbc f) ⋙ Over.map eZ.hom) fun j ↦ W (a j)) := by
@@ -653,10 +738,12 @@ private lemma piCompIso {X Y : Scheme.{u}} (f : X ⟶ Y) {Z : Y.Etale} {U : X.Et
     eZ.inv) (NatIso.ofComponents (fun _ ↦ Over.isoMk (Iso.refl _) (by simp)) (by intros; ext; simp))
     (NatIso.ofComponents (fun _ ↦ Over.isoMk (Iso.refl _) (by simp))
     (by intros; ext; simp))).isEquivalence_functor; exact inferInstance
+
 private lemma qcqs_of_over_iso {X : Scheme.{u}} {U : X.Etale} {A B : Over U} (e : A ≅ B)
   [CompactSpace B.left.left] [QuasiSeparatedSpace B.left.left] : qcs A.left.left :=
   have : IsIso e.hom.left.left := (etFgt X).map_isIso ((Over.forget U).map e.hom); qIso
     e.hom.left.left
+
 private lemma qcqs_pi_over {X : Scheme.{u}} {U : X.Etale} [QuasiSeparatedSpace
   U.left] {ι : Type*} (V : ι → Over U) (hV : ∀ a, qcs (V a).left.left) (n : ℕ) (a : Fin (n + 1) → ι)
   : qcs (∏ᶜ fun j : Fin (n + 1) ↦ V (a j)).left.left := by
@@ -692,6 +779,7 @@ private lemma qcqs_pi_over {X : Scheme.{u}} {U : X.Etale} [QuasiSeparatedSpace
       P.hom.left Q.hom.left; have hQ := quasiSeparatedSpace_pullback_of_qcqs P.hom.left Q.hom.left;
       have hpb := @qIso _ _ e2.hom e2.isIso_hom hC hQ; exact @qcqs_of_over_iso _ _ _ _
       ((limit.isLimit _).conePointUniqueUpToIso hLim) hpb.1 hpb.2
+
 private lemma subHLim [∀ i, CompactSpace (D.obj i)] [∀ i, QuasiSeparatedSpace (D.obj i)] {c : Cone
   D} (hc : IsLimit c) {X : Scheme.{u}} (p : ∀ i, D.obj i ⟶ X) (hp : ∀ {i j} (f : i ⟶ j), D.map f ≫ p
   j = p i) (hpEt : ∀ i, Etale (p i)) (p_lim : c.pt ⟶ X) (hp_lim : ∀ i, c.π.app i ≫ p i = p_lim)
@@ -881,15 +969,19 @@ section StrictLocalAlpha
 section Base
 variable (R Ω : Type u) [CommRing R] [Field Ω] [Algebra R Ω]
 private abbrev sB₀ : Neighbourhood R Ω := Neighbourhood.mk' R (Algebra.ofId R Ω)
+
 private abbrev sI : (SmallModel (Neighbourhood R Ω))ᵒᵖ := op ((eSM _).functor.obj (sB₀ R Ω))
+
 private def sE : (sB R Ω).obj (sI R Ω) ≅ Spec (.of R) := Scheme.Spec.mapIso ((forget₂ _
   CommRingCat.{u}).mapIso ((algebraFunctor R Ω).mapIso ((eSM _).unitIso.symm.app (sB₀ R
   Ω)))).op.symm
+
 private lemma sHc : (sC R Ω).π.app (sI R Ω) ≫ (sE R Ω).hom = Spec.map (crH (algebraMap R (algebra R
   Ω))) := by
   dsimp [slBaseC, sE]; change Spec.map _ ≫ Spec.map _ = _; rw [← Spec.map_comp]; congr 1; ext r;
     exact (stage_hom_apply R Ω ((eSM _).unitIso.symm.app (sB₀ R Ω)).inv r).trans ((stage R Ω (sB₀ R
     Ω)).commutes r)
+
 private lemma sDm (k : Over (sI R Ω)) : (sB R Ω).map k.hom ≫ (sE R Ω).hom = Spec.map (crH
   (algebraMap R ((eSM (Neighbourhood R Ω)).inverse.obj k.left.unop).obj.left)) := by
   dsimp [slBaseD, sE]; change Spec.map _ ≫ Spec.map _ = _; rw [← Spec.map_comp]; congr 1; ext r;
@@ -900,26 +992,38 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) {R : Type u} (Ω : Type u) [CommRing R
   Ω] (ι : Spec (.of R) ⟶ Y)
 private local instance instSL_filt : IsFiltered (SmallModel (Neighbourhood R Ω)) :=
   IsFiltered.of_equivalence (eSM _)
+
 private local instance instSL_aff (i) : IsAffine ((sB R Ω).obj i) := by
   dsimp [sB, slBaseD]; exact inferInstance
+
 private local instance instSL_affH {i j} (α : i ⟶ j) : IsAffineHom ((sB R Ω).map α) := inferInstance
+
 private abbrev sYsh := Spec.map (crH (algebraMap R (algebra R Ω))) ≫ ι
+
 private abbrev sU := pullback.snd f ((sE R Ω).hom ≫ ι)
+
 private abbrev sD := pullbackDiagram (sB R Ω) (sI R Ω) (sU f Ω ι)
+
 private abbrev sX := pullbackCone (sB R Ω) (sC R Ω) (sI R Ω) (sU f Ω ι)
+
 private abbrev sP (k : Over (sI R Ω)) : (sD f Ω ι).obj k ⟶ X := pullback.snd ((sB R Ω).map k.hom)
   (sU f Ω ι) ≫ pullback.fst f ((sE R Ω).hom ≫ ι)
+
 private abbrev sL : (sX f Ω ι).pt ⟶ X := pullback.snd ((sC R Ω).π.app (sI R Ω)) (sU f Ω ι) ≫
   pullback.fst f ((sE R Ω).hom ≫ ι)
+
 private lemma sHp {k₁ k₂} (α : k₁ ⟶ k₂) : (sD f Ω ι).map α ≫ sP f Ω ι k₂ = sP f Ω ι k₁ :=
   pbBaseMap_snd_assoc ((sB R Ω).map α.left) (by rw [← (sB R Ω).map_comp, Over.w α]) (sU f Ω ι) _
+
 private lemma sHL (k : Over (sI R Ω)) : (sX f Ω ι).π.app k ≫ sP f Ω ι k = sL f Ω ι :=
   pbBaseMap_snd_assoc ((sC R Ω).π.app k.left) ((sC R Ω).w k.hom) (sU f Ω ι) _
+
 private lemma sPb : IsPullback (sL f Ω ι) (pullback.fst ((sC R Ω).π.app (sI R Ω)) (sU f Ω ι)) f
   (sYsh Ω ι) := by
   have h1 := ((IsPullback.of_hasPullback ((sC R Ω).π.app (sI R Ω)) (sU f Ω ι)).flip).paste_horiz
     (IsPullback.of_hasPullback f ((sE R Ω).hom ≫ ι)); rwa [(assoc ..).symm.trans (cA (· ≫ ι) (sHc R
     Ω))] at h1
+
 private def sEP (G : EtSh X) (k : Over (sI R Ω)) : (eB ((sX f Ω ι).π.app k)).obj ((eB (sP f Ω ι
   k)).obj G) ≅ (eB (sL f Ω ι)).obj G := (bC ((sX f Ω ι).π.app k) (sP f Ω ι k)).symm.app G ≪≫ (bE
   (sHL f Ω ι k)).app G
@@ -928,28 +1032,37 @@ private lemma sEG (k : Over (sI R Ω)) : Etale ((sB R Ω).map k.hom ≫ (sE R Ω
   rw [← assoc, sDm R Ω k]; exact MorphismProperty.comp_mem (@Etale) _ _
     ((HasRingHomProperty.Spec_iff (P := @Etale)).mpr ((RingHom.etale_algebraMap (R := R) (S :=
     _)).mpr ((eSM _).inverse.obj k.left.unop).etale)) inferInstance
+
 private abbrev sG (k : Over (sI R Ω)) : Y.Etale :=
   have := sEG Ω ι k; etMk ((sB R Ω).map k.hom ≫ (sE R Ω).hom ≫ ι)
+
 private lemma sPK (k : Over (sI R Ω)) : IsPullback (sP f Ω ι k) (pullback.fst ((sB R Ω).map k.hom)
   (sU f Ω ι)) f (sG Ω ι k).hom := ((IsPullback.of_hasPullback ((sB R Ω).map k.hom) (sU f Ω
   ι)).flip).paste_horiz (IsPullback.of_hasPullback f ((sE R Ω).hom ≫ ι))
+
 private lemma sEPt (k : Over (sI R Ω)) : Etale (sP f Ω ι k) := MorphismProperty.of_isPullback (sPK f
   Ω ι k).flip (sEG Ω ι k)
+
 private abbrev sUk (k : Over (sI R Ω)) : X.Etale := have := sEPt f Ω ι k; etMk (sP f Ω ι k)
+
 private def sEX (k : Over (sI R Ω)) : sUk f Ω ι k ≅ (sbc f).obj (sG Ω ι k) :=
   let := sEPt f Ω ι k; MorphismProperty.Over.isoMk ((sPK f Ω ι k).isoPullback ≪≫ (pbI f (sG Ω ι
     k)).symm) ((pbI_inv_fst f (sG Ω ι k) _).trans (IsPullback.isoPullback_hom_fst _))
+
 private lemma sEXp (k : Over (sI R Ω)) : (sEX f Ω ι k).hom.left ≫ sbcP f (sG Ω ι k) = pullback.fst
   ((sB R Ω).map k.hom) (sU f Ω ι) := (pbI_inv_snd f (sG Ω ι k) _).trans
   (IsPullback.isoPullback_hom_snd _)
+
 private def sDU (k : Over (sI R Ω)) : eT ((sD f Ω ι).obj k) ⟶ (sbc (sP f Ω ι k)).obj (sUk f Ω ι k)
   :=
   let := sEPt f Ω ι k; let Uk : X.Etale := etMk (sP f Ω ι k); oMk (pullback.lift (eT ((sD f Ω ι).obj
     k)).hom (eT ((sD f Ω ι).obj k)).hom rfl ≫ (pbI (sP f Ω ι k) Uk).inv) ((pbI_inv_fst _ Uk _).trans
     (pullback.lift_fst ..)) trivial
+
 private lemma sDUp (k : Over (sI R Ω)) : (sDU f Ω ι k).left ≫ sbcP (sP f Ω ι k) (sUk f Ω ι k) = (eT
   ((sD f Ω ι).obj k)).hom :=
   let := sEPt f Ω ι k; (pbI_inv_snd _ _ _).trans (pullback.lift_snd ..)
+
 private def sTS (G : EtSh X) (k : Over (sI R Ω)) : ((eF f).obj G).obj.obj (op (sG Ω ι k)) ≅ ((eB (sP
   f Ω ι k)).obj G).obj.obj (op (eT ((sD f Ω ι).obj k))) := by
   let := sEPt f Ω ι k; let Uk : X.Etale := etMk (sP f Ω ι k); let eSl := ((slRA Uk).leftAdjointUniq
@@ -959,6 +1072,7 @@ private def sTS (G : EtSh X) (k : Over (sI R Ω)) : ((eF f).obj G).obj.obj (op (
     ≪≫ G.obj.mapIso eIdUk.op ≪≫ (eqToIso (smallEtaleSliceRestrict_obj_obj X Uk G (op (etMk (𝟙
     _))))).symm ≪≫ ((smallEtaleSliceRestrict X Uk Ab).obj G).obj.mapIso eTop.op ≪≫ (sheafToPresheaf
     _ Ab ⋙ (evaluation _ _).obj (op (eT ((sD f Ω ι).obj k)))).mapIso eSl
+
 private lemma sHd (G : EtSh X) (k : Over (sI R Ω)) (s : ((eF f).obj G).obj.obj (op (sG Ω ι k))) :
   (sTS f Ω ι G k).hom s = ((eB (sP f Ω ι k)).obj G).obj.map (sDU f Ω ι k).op (pU (sP f Ω ι k) G (sUk
   f Ω ι k) (G.obj.map (sEX f Ω ι k).hom.op s)) := by
@@ -991,6 +1105,7 @@ private lemma sHd (G : EtSh X) (k : Over (sI R Ω)) (s : ((eF f).obj G).obj.obj 
     <| ((cA (DU.left ≫ ·) (slLAc Uk Uk)).trans (sDUp f Ω ι k)).trans ((comp_id _).trans
     (MorphismProperty.Over.w eTop.hom)).symm
   exact hL.trans <| (cA eT0 (cH (cA (fun φ : _ ⟶ Uk ↦ G.obj.map φ.op) hmEq) s1)).trans hR.symm
+
 private lemma sHT (G : EtSh X) {T : Scheme.{u}} (k : Over (sI R Ω)) (m : T ⟶ (sD f Ω ι).obj k) (q :
   T ⟶ X) (hm : m ≫ sP f Ω ι k = q) (γ : eT T ⟶ (sbc q).obj ((sbc f).obj (sG Ω ι k))) (hγ : γ.left ≫
   sbcP q _ ≫ sbcP f (sG Ω ι k) = (eT T).hom ≫ m ≫ pullback.fst ((sB R Ω).map k.hom) (sU f Ω ι)) (s :
@@ -1021,29 +1136,35 @@ private lemma sHT (G : EtSh X) {T : Scheme.{u}} (k : Over (sI R Ω)) (m : T ⟶ 
     (assoc ..).symm.trans (cA (· ≫ m ≫ pf) (MorphismProperty.Over.w ((tBC m).from (eT T))))
 variable [IsSepClosed Ω]
 private abbrev sΦ := Scheme.pointSmallEtale (Spec.map (crH (algebraMap R Ω)) ≫ ι)
+
 private def sLV (V : Y.Etale) (v : (sΦ Ω ι).fiber.obj V) : Spec (.of (algebra R Ω)) ⟶ V.left :=
   (exUniqSL ι V v.left (Over.w v)).choose
+
 omit [IsOpenImmersion ι] in private lemma sLVn {V W : Y.Etale} (φ : V ⟶ W) (v) : sLV Ω ι V v ≫
   φ.left = sLV Ω ι W ((sΦ Ω ι).fiber.map φ v) := (exUniqSL ι W _ (Over.w _)).choose_spec.2 (sLV Ω ι
   V v ≫ φ.left) ⟨(assoc ..).trans <| (cA (_ ≫ ·) (MorphismProperty.Over.w φ)).trans (exUniqSL ι V
   v.left (Over.w v)).choose_spec.1.1, (assoc ..).symm.trans (cA (· ≫ φ.left) (exUniqSL ι V v.left
   (Over.w v)).choose_spec.1.2)⟩
+
 private def sCF (V : Y.Etale) (v : (sΦ Ω ι).fiber.obj V) : (eT (sX f Ω ι).pt).left ⟶ ((sbc f).obj
   V).left := pullback.lift ((eT (sX f Ω ι).pt).hom ≫ sL f Ω ι) ((eT (sX f Ω ι).pt).hom ≫
   pullback.fst ((sC R Ω).π.app (sI R Ω)) (sU f Ω ι) ≫ sLV Ω ι V v) ((assoc ..).trans <| (cA (_ ≫ ·)
   ((sPb f Ω ι).w.trans <| (cA (_ ≫ ·) (exUniqSL ι V v.left (Over.w v)).choose_spec.1.1.symm).trans
   (assoc ..).symm)).trans (assoc ..).symm) ≫ (pbI f V).inv
+
 private def sBC (V : Y.Etale) (v : (sΦ Ω ι).fiber.obj V) : eT (sX f Ω ι).pt ⟶ (sbc (sL f Ω ι)).obj
   ((sbc f).obj V) := by
   let T := eT (sX f Ω ι).pt; have hc : sCF f Ω ι V v ≫ ((sbc f).obj V).hom = T.hom ≫ sL f Ω ι :=
     (pbI_inv_fst f V _).trans (pullback.lift_fst ..); exact oMk (pullback.lift T.hom (sCF f Ω ι V v)
     hc.symm ≫ (pbI (sL f Ω ι) ((sbc f).obj V)).inv) ((pbI_inv_fst _ _ _).trans (pullback.lift_fst
     ..)) trivial
+
 omit [IsOpenImmersion ι] in private lemma sBCp2 (V : Y.Etale) (v) : (sBC f Ω ι V v).left ≫
   sbcP (sL f Ω ι) ((sbc f).obj V) ≫ sbcP f V = (eT (sX f Ω ι).pt).hom ≫ pullback.fst ((sC R
   Ω).π.app (sI R Ω)) (sU f Ω ι) ≫ sLV Ω ι V v := (assoc ..).symm.trans <| (cA (· ≫ sbcP f V)
   ((pbI_inv_snd _ _ _).trans (pullback.lift_snd ..))).trans <| (pbI_inv_snd f V _).trans
   (pullback.lift_snd ..)
+
 omit [IsOpenImmersion ι] in private lemma sBCn {V W : Y.Etale} (φ : V ⟶ W) (v) : sBC f Ω ι V v ≫
   (sbc (sL f Ω ι)).map ((sbc f).map φ) = sBC f Ω ι W ((sΦ Ω ι).fiber.map φ v) :=
   let b := (sBC f Ω ι V v).left; sbc_double_ext (sL f Ω ι) f <| (assoc ..).trans <| (cA (b ≫ ·)
@@ -1052,6 +1173,7 @@ omit [IsOpenImmersion ι] in private lemma sBCn {V W : Y.Etale} (φ : V ⟶ W) (
   ).trans <| (assoc ..).symm.trans <| (cA (· ≫ φ.left) (sBCp2 f Ω ι V v)).trans <| (assoc ..
   ).trans <| (cA ((eT (sX f Ω ι).pt).hom ≫ ·) ((assoc ..).trans (cA (pullback.fst _ _ ≫ ·) (sLVn Ω ι
   φ v)))).trans (sBCp2 f Ω ι W _).symm
+
 private def sAl : eF f ⋙ (sΦ Ω ι).sheafFiber ⟶ eB (sL f Ω ι) ⋙ sheafToPresheaf (sX f Ω
   ι).pt.smallEtaleTopology Ab ⋙ (evaluation (sX f Ω ι).pt.Etaleᵒᵖ Ab).obj (op (eT (sX f Ω ι).pt))
   where
@@ -1073,11 +1195,13 @@ private def sAl : eF f ⋙ (sΦ Ω ι).sheafFiber ⟶ eB (sL f Ω ι) ⋙ sheafT
       ι)).unit.naturality ψ)
     exact (assoc ..).symm.trans <| (cA (· ≫ _) hnat).trans <| (assoc ..).trans <| cA (_ ≫ ·) (((eB
       (sL f Ω ι)).map ψ).hom.naturality (sBC f Ω ι V v).op).symm
+
 private def sGP (k : Over (sI R Ω)) : (sΦ Ω ι).fiber.obj (sG Ω ι k) :=
   let B := (eSM (Neighbourhood R Ω)).inverse.obj k.left.unop; Over.homMk (Spec.map (crH
     B.point.toRingHom)) <| (cA (Spec.map (crH B.point.toRingHom) ≫ ·) ((assoc ..).symm.trans (cA (·
     ≫ ι) (sDm R Ω k)))).trans <| (assoc ..).symm.trans <| cA (· ≫ ι) <| (Spec.map_comp _
     _).symm.trans <| cA Spec.map (CommRingCat.hom_ext (RingHom.ext fun r ↦ B.point.commutes r))
+
 private lemma sCG (V : Y.Etale) (v : (sΦ Ω ι).fiber.obj V) : ∃ (k : Over (sI R Ω)) (φ : sG Ω ι k ⟶
   V), (sΦ Ω ι).fiber.map φ (sGP Ω ι k) = v := by
   let eM := eSM (Neighbourhood R Ω); obtain ⟨B, _, _, _, pt, m, hm_w, hm_v⟩ :=
@@ -1094,6 +1218,7 @@ private lemma sCG (V : Y.Etale) (v : (sΦ Ω ι).fiber.obj V) : ∃ (k : Over (s
   exact (assoc ..).symm.trans <| (cA (· ≫ m) <| (Spec.map_comp _ _).symm.trans <| cA Spec.map
     (CommRingCat.hom_ext (RingHom.ext fun b ↦ (Neighbourhood.point_hom_apply (eM.unitIso.hom.app NB)
     b).trans (congrFun (congrArg DFunLike.coe (Neighbourhood.point_mk' B pt)) b)))).trans hm_v
+
 private lemma sHGP {k' k : Over (sI R Ω)} (β : k' ⟶ k) : (sΦ Ω ι).fiber.map (oMk ((sB R Ω).map
   β.left) (by
       change (sB R Ω).map β.left ≫ (sB R Ω).map k.hom ≫ (sE R Ω).hom ≫ ι = (sB R Ω).map k'.hom ≫ (sE
@@ -1101,6 +1226,7 @@ private lemma sHGP {k' k : Over (sI R Ω)} (β : k' ⟶ k) : (sΦ Ω ι).fiber.m
       rw [← assoc, ← (sB R Ω).map_comp, Over.w β]) trivial) (sGP Ω ι k') = sGP Ω ι k :=
   Over.OverMorphism.ext <| (Spec.map_comp _ _).symm.trans <| cA Spec.map (CommRingCat.hom_ext
     (RingHom.ext fun b ↦ Neighbourhood.point_hom_apply ((eSM _).inverse.map β.left.unop) b))
+
 private lemma sHα (G : EtSh X) (k : Over (sI R Ω)) (s : ((eF f).obj G).obj.obj (op (sG Ω ι k))) :
   (sAl f Ω ι).app G ((sΦ Ω ι).toPresheafFiber (sG Ω ι k) (sGP Ω ι k) ((eF f).obj G).obj s) = ((eB
   (sL f Ω ι)).obj G).obj.map ((tBC ((sX f Ω ι).π.app k)).from (eT (sX f Ω ι).pt)).op ((sEP f Ω ι G
@@ -1115,19 +1241,25 @@ private lemma sHα (G : EtSh X) (k : Over (sI R Ω)) (s : ((eF f).obj G).obj.obj
     k ((sX f Ω ι).π.app k) (sL f Ω ι) (sHL f Ω ι k) (sBC f Ω ι (sG Ω ι k) (sGP Ω ι k)) ((sBCp2 f Ω ι
     (sG Ω ι k) (sGP Ω ι k)).trans <| cA ((eT (sX f Ω ι).pt).hom ≫ ·) <| (cA (_ ≫ ·) hcb.symm).trans
     (pbBaseMap_fst ((sC R Ω).π.app k.left) ((sC R Ω).w k.hom) (sU f Ω ι)).symm) s
+
 private local instance instSL_da {k₁ k₂} (α : k₁ ⟶ k₂) : IsAffineHom ((sD f Ω ι).map α) :=
   isAffineHom_pullbackDiagram_map (sB R Ω) (sI R Ω) (sU f Ω ι) α
 variable [QuasiCompact f] [QuasiSeparated f]
 private local instance instSL_pbC : CompactSpace ↥(pullback f ((sE R Ω).hom ≫ ι)) :=
   QuasiCompact.compactSpace_of_compactSpace (sU f Ω ι)
+
 private local instance instSL_pbQ : QuasiSeparatedSpace ↥(pullback f ((sE R Ω).hom ≫ ι)) :=
   quasiSeparatedSpace_of_quasiSeparated (sU f Ω ι)
+
 private local instance instSL_dc (k) : CompactSpace ((sD f Ω ι).obj k) :=
   compactSpace_pullbackDiagram_obj (sB R Ω) (sI R Ω) (sU f Ω ι) k
+
 private local instance instSL_dq (k) : QuasiSeparatedSpace ((sD f Ω ι).obj k) :=
   quasiSeparatedSpace_pullbackDiagram_obj (sB R Ω) (sI R Ω) (sU f Ω ι) k
+
 private def sHX : IsLimit (sX f Ω ι) := isLimitPullbackCone (sB R Ω) (sC R Ω) (slBaseL R Ω) (sI R Ω)
   (sU f Ω ι)
+
 private lemma sAi (G : EtSh X) : Function.Injective ((sAl f Ω ι).app G) := by
   let Φ := sΦ Ω ι; let DX := sD f Ω ι; let CX := sX f Ω ι; let P := sP f Ω ι; let PL := sL f Ω ι;
     refine (injective_iff_map_eq_zero _).mpr fun x hx ↦ ?_; obtain ⟨V, v, s, rfl⟩ :=
@@ -1173,6 +1305,7 @@ private lemma sAi (G : EtSh X) : Function.Injective ((sAl f Ω ι).app G) := by
       γβ hγβ t).trans <| (cA f0 hβ).trans f0.hom.map_zero
   have hw := cH (Φ.toPresheafFiber_w φβ (sGP Ω ι k') _) t; dsimp only [Φ] at hw
   rw [ccA, sHGP Ω ι β, hzero, map_zero] at hw; exact hw.symm
+
 private lemma sAs (G : EtSh X) : Function.Surjective ((sAl f Ω ι).app G) := by
   let Φ := sΦ Ω ι; let DX := sD f Ω ι; let CX := sX f Ω ι; let P := sP f Ω ι; let PL := sL f Ω ι;
     intro y; let k₀ : Over (sI R Ω) := Over.mk (𝟙 (sI R Ω)); let T_lim := eT CX.pt; let eT0 := (tBC
@@ -1202,6 +1335,7 @@ private lemma sAs (G : EtSh X) : Function.Surjective ((sAl f Ω ι).app G) := by
     (ψβ.hom.app _) ((sEP f Ω ι G k₀).hom.hom.app _) x2).trans hnat_eP0).trans <| (shMap ((eB PL).obj
     G) _ _ y).trans <| (cH (cA (fun φ : T_lim ⟶ T_lim ↦ ((eB PL).obj G).obj.map φ.op) hT_id)
     y).trans (cH (((eB PL).obj G).obj.map_id (op T_lim)) y)
+
 private def sTrI {X Z cPt : Scheme.{u}} (psh : Z ⟶ X) (eXsh : cPt ≅ Z) (F : EtSh X) (q : ℕ) :
   AddCommGrpCat.of (((eB (eXsh.hom ≫ psh)).obj F).H q) ≅ AddCommGrpCat.of (((psh.smallEtalePullback
   Ab).obj F).H q) := ((((Sheaf.functorH cPt.smallEtaleTopology q).mapIso ((bC eXsh.hom psh).app F ≪≫

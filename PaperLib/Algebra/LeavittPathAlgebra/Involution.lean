@@ -73,9 +73,11 @@ theorem star_def (f : pathAlgebra k Q) :
 
 private theorem star_zero_aux : star (0 : pathAlgebra k Q) = 0 := by
   rw [star_def, map_zero, Finsupp.sum_zero_index]
+
 private theorem star_add_aux (f g : pathAlgebra k Q) : star (f + g) = star f + star g := by
   rw [star_def, star_def, star_def, map_add]
   exact Finsupp.sum_add_index' (fun _ ↦ by simp) (fun _ _ _ ↦ by rw [star_add, single_add])
+
 private theorem star_involutive_aux (f : pathAlgebra k Q) : star (star f) = f := by
   induction f using PathAlgebra.induction_linear with
   | zero => rw [star_zero_aux, star_zero_aux]
@@ -156,12 +158,14 @@ variable (R : Type w) {E : Type u} [Semiring R] [StarRing R] [Quiver.{v} E]
 @[simp] theorem star_doubledVertexIdempotent (v : E) :
     star (doubledVertexIdempotent R v) = doubledVertexIdempotent R v := by
   rw [doubledVertexIdempotent_def, star_vertexIdempotent]
+
 /-- Every head backtrack `headBacktrackElem R e` in `pathAlgebra R (Symmetrify E)` is
 self-adjoint. -/
 @[simp] theorem star_headBacktrackElem {u v : E} (e : u ⟶ v) :
     star (headBacktrackElem R e) = headBacktrackElem R e := by
   rw [← ofArrow_mul_ofArrow_reverse_eq_headBacktrackElem, star_mul, star_ofArrow, star_ofArrow,
     Quiver.reverse_reverse, ofArrow_mul_ofArrow_reverse_eq_headBacktrackElem]
+
 /-- Every tail backtrack `tailBacktrackElem R e` in `pathAlgebra R (Symmetrify E)` is
 self-adjoint. -/
 @[simp] theorem star_tailBacktrackElem {u v : E} (e : u ⟶ v) :
@@ -214,14 +218,17 @@ variable (R : Type w) {E : Type u} [CommRing R] [StarRing R] [Quiver.{v} E]
 @[simp] theorem star_doubledRealArrow {u v : E} (e : u ⟶ v) :
     star (doubledRealArrow R e) = doubledGhostArrow R e := by
   rw [doubledRealArrow_def, doubledGhostArrow_def, star_ofArrow]
+
 /-- Path reversal maps `doubledGhostArrow R e` to `doubledRealArrow R e`. -/
 @[simp] theorem star_doubledGhostArrow {u v : E} (e : u ⟶ v) :
     star (doubledGhostArrow R e) = doubledRealArrow R e := by
   rw [doubledGhostArrow_def, doubledRealArrow_def, star_ofArrow, Quiver.reverse_reverse]
+
 /-- Path reversal maps `doubledRealPath R p` to `doubledGhostPath R p`. -/
 @[simp] theorem star_doubledRealPath {u v : E} (p : Path u v) :
     star (doubledRealPath R p) = doubledGhostPath R p := by
   rw [doubledRealPath_def, doubledGhostPath_def, star_ofPath, Quiver.TotalPath.reverse_mk]
+
 /-- Path reversal maps `doubledGhostPath R p` to `doubledRealPath R p`. -/
 @[simp] theorem star_doubledGhostPath {u v : E} (p : Path u v) :
     star (doubledGhostPath R p) = doubledRealPath R p := by
@@ -403,9 +410,11 @@ def oneLoopScaledCKFamily (q q_inv : ℚ) (hq : q * q_inv = 1) :
 @[simp, grind =] theorem oneLoopScaledCKFamily_vertex (q q_inv : ℚ) (hq : q * q_inv = 1)
     (v : Quiver.OneLoop) : (oneLoopScaledCKFamily q q_inv hq).vertex v = 1 := by
   rw [oneLoopScaledCKFamily]
+
 @[simp, grind =] theorem oneLoopScaledCKFamily_realArrow (q q_inv : ℚ) (hq : q * q_inv = 1)
     {a b : Quiver.OneLoop} (e : a ⟶ b) :
     (oneLoopScaledCKFamily q q_inv hq).realArrow e = q := by rw [oneLoopScaledCKFamily]
+
 @[simp, grind =] theorem oneLoopScaledCKFamily_ghostArrow (q q_inv : ℚ) (hq : q * q_inv = 1)
     {a b : Quiver.OneLoop} (e : a ⟶ b) :
     (oneLoopScaledCKFamily q q_inv hq).ghostArrow e = q_inv := by rw [oneLoopScaledCKFamily]
@@ -478,6 +487,7 @@ theorem mkStarAlgHom_def :
 
 @[simp] theorem toAlgHom_mkStarAlgHom : (mkStarAlgHom R E).toAlgHom = mk R E := by
   rw [mkStarAlgHom_def]
+
 @[simp, grind =] theorem mkStarAlgHom_apply (x : pathAlgebra R (Symmetrify E)) :
     mkStarAlgHom R E x = mk R E x := by rw [mkStarAlgHom_def]; rfl
 
@@ -486,22 +496,27 @@ variable {E}
 /-- Every canonical vertex idempotent `vertex R v` is self-adjoint. -/
 @[simp, grind =] theorem star_vertex (v : E) : star (vertex R v) = vertex R v := by
   rw [vertex_def, ← mk_star, star_doubledVertexIdempotent]
+
 /-- The involution maps each real-arrow generator `realArrow R e` to `ghostArrow R e`. -/
 @[simp, grind =] theorem star_realArrow {u v : E} (e : u ⟶ v) :
     star (realArrow R e) = ghostArrow R e := by
   rw [realArrow_def, ghostArrow_def, ← mk_star, star_doubledRealArrow]
+
 /-- The involution maps each ghost-arrow generator `ghostArrow R e` to `realArrow R e`. -/
 @[simp, grind =] theorem star_ghostArrow {u v : E} (e : u ⟶ v) :
     star (ghostArrow R e) = realArrow R e := by
   rw [ghostArrow_def, realArrow_def, ← mk_star, star_doubledGhostArrow]
+
 /-- The involution maps each positive path element `realPath R p` to `ghostPath R p`. -/
 @[simp, grind =] theorem star_realPath {u v : E} (p : Path u v) :
     star (realPath R p) = ghostPath R p := by
   rw [← mk_doubledRealPath, ← mk_doubledGhostPath, ← mk_star, star_doubledRealPath]
+
 /-- The involution maps each reversed ghost-path element `ghostPath R p` to `realPath R p`. -/
 @[simp, grind =] theorem star_ghostPath {u v : E} (p : Path u v) :
     star (ghostPath R p) = realPath R p := by
   rw [← mk_doubledGhostPath, ← mk_doubledRealPath, ← mk_star, star_doubledGhostPath]
+
 /-- The involution swaps ghost-monomial factors: `star (ȳ_μ x̄_ν) = ȳ_ν x̄_μ`. -/
 @[simp, grind =] theorem star_ghostPath_mul_realPath {u v u' v' : E}
     (μ : Path u v) (ν : Path u' v') :
@@ -642,9 +657,11 @@ theorem liftStarAlgHom_def (C : CuntzKriegerFamily E A) (hC : C.IsSelfAdjoint) :
 
 @[simp] theorem toAlgHom_liftStarAlgHom (C : CuntzKriegerFamily E A) (hC : C.IsSelfAdjoint) :
     (liftStarAlgHom R C hC).toAlgHom = lift R C := by rw [liftStarAlgHom_def]
+
 @[simp, grind =] theorem liftStarAlgHom_apply (C : CuntzKriegerFamily E A)
     (hC : C.IsSelfAdjoint) (z : leavittPathAlgebra R E) :
     liftStarAlgHom R C hC z = lift R C z := by rw [liftStarAlgHom_def]; rfl
+
 /-- Evaluation of `liftStarAlgHom R C hC` at a canonical vertex idempotent `vertex R v`. -/
 @[grind =] theorem liftStarAlgHom_vertex (C : CuntzKriegerFamily E A)
     (hC : C.IsSelfAdjoint) (v : E) : liftStarAlgHom R C hC (vertex R v) = C.vertex v := by
@@ -686,6 +703,7 @@ noncomputable def liftStarAlgEquiv :
 
 @[simp] theorem liftStarAlgEquiv_apply (C : {C : CuntzKriegerFamily E A // C.IsSelfAdjoint}) :
     liftStarAlgEquiv R E A C = liftStarAlgHom R C.1 C.2 := by rw [liftStarAlgEquiv]; rfl
+
 @[simp] theorem liftStarAlgEquiv_symm_apply (φ : leavittPathAlgebra R E →⋆ₐ[R] A) :
     (liftStarAlgEquiv R E A).symm φ =
       ⟨(canonicalCKFamily R E).map φ, (isSelfAdjoint_canonicalCKFamily R E).map φ⟩ := by

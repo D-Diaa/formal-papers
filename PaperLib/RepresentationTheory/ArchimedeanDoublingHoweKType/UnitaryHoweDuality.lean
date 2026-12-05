@@ -587,14 +587,17 @@ theorem howeLieRingModulePQPos_bracket (p q r s : ℕ) (A : Matrix (Fin p) (Fin 
     (P : MvPolynomial.FischerSpace (ModeIndex p q r s) ℂ) :
     @Bracket.bracket _ _ (howeLieRingModulePQPos p q r s).toBracket A P =
       weilPQPosLieHom p q r s A P := by rfl
+
 theorem howeLieRingModulePQNeg_bracket (p q r s : ℕ) (B : Matrix (Fin q) (Fin q) ℂ)
     (P : MvPolynomial.FischerSpace (ModeIndex p q r s) ℂ) :
     @Bracket.bracket _ _ (howeLieRingModulePQNeg p q r s).toBracket B P =
       weilPQNegLieHom p q r s B P := by rfl
+
 theorem howeLieRingModuleRSPos_bracket (p q r s : ℕ) (C : Matrix (Fin r) (Fin r) ℂ)
     (P : MvPolynomial.FischerSpace (ModeIndex p q r s) ℂ) :
     @Bracket.bracket _ _ (howeLieRingModuleRSPos p q r s).toBracket C P =
       weilRSPosLieHom p q r s C P := by rfl
+
 theorem howeLieRingModuleRSNeg_bracket (p q r s : ℕ) (D : Matrix (Fin s) (Fin s) ℂ)
     (P : MvPolynomial.FischerSpace (ModeIndex p q r s) ℂ) :
     @Bracket.bracket _ _ (howeLieRingModuleRSNeg p q r s).toBracket D P =

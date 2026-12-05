@@ -44,6 +44,7 @@ variable {k : ℕ}
 private def matrixSpaceAction {E : Type*} [AddCommGroup E] [Module ℝ E]
     (B : Matrix (Fin k) (Fin k) ℝ) (U : Fin k → E) : Fin k → E :=
   fun r ↦ ∑ s : Fin k, B r s • U s
+
 private lemma norm_matrixSpaceAction_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : Matrix (Fin k) (Fin k) ℝ) (U : Fin k → E) :
     ‖matrixSpaceAction B U‖ ≤ matrixInfNorm B * ‖U‖ := by
@@ -55,14 +56,17 @@ private lemma norm_matrixSpaceAction_le {E : Type*} [NormedAddCommGroup E] [Norm
     _ = (∑ s : Fin k, |B r s|) * ‖U‖ := (Finset.sum_mul _ _ _).symm
     _ ≤ matrixInfNorm B * ‖U‖ :=
         mul_le_mul_of_nonneg_right (row_sum_le_matrixInfNorm B r) (norm_nonneg U)
+
 private lemma matrixSpaceAction_one {E : Type*} [AddCommGroup E] [Module ℝ E] (U : Fin k → E) :
     matrixSpaceAction (1 : Matrix (Fin k) (Fin k) ℝ) U = U := by
   ext r; simp [matrixSpaceAction, Matrix.one_apply]
+
 private lemma matrixSpaceAction_mul {E : Type*} [AddCommGroup E] [Module ℝ E]
     (A B : Matrix (Fin k) (Fin k) ℝ) (U : Fin k → E) :
     matrixSpaceAction (A * B) U = matrixSpaceAction A (matrixSpaceAction B U) := by
   ext r; simp only [matrixSpaceAction, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, mul_smul]
   rw [Finset.sum_comm]
+
 private lemma companion_step_inhomog {E : Type*} [AddCommGroup E] [Module ℝ E]
     (M : LinearMultistep k) (U : Fin k → E) (w : E) :
     matrixSpaceAction M.companionMatrix U + (fun r : Fin k ↦ if (r : ℕ) + 1 < k then 0 else w) =
@@ -76,6 +80,7 @@ private lemma companion_step_inhomog {E : Type*} [AddCommGroup E] [Module ℝ E]
     · intro s _ hs; simp [show (s : ℕ) ≠ (r : ℕ) + 1 from fun h ↦ hs (Fin.ext h)]
     · intro h; exact False.elim (h (Finset.mem_univ _))
   · simp only [ite_eq_right hr, dite_eq_right hr, ← Finset.sum_neg_distrib, neg_smul]
+
 private lemma companion_sliding_window {E : Type*} [AddCommGroup E] [Module ℝ E] (hk : 1 ≤ k)
     {M : LinearMultistep k} (hnorm : M.IsNormalized) {y : ℕ → E}
     (hrec : ∀ m : ℕ, ∑ j : Fin (k + 1), M.alpha j • y (m + (j : ℕ)) = 0) :
@@ -94,18 +99,22 @@ private lemma companion_sliding_window {E : Type*} [AddCommGroup E] [Module ℝ 
       have h0 := hrec n; rw [Fin.sum_univ_castSucc] at h0
       simp only [Fin.val_castSucc, Fin.val_last, isNormalized_iff.mp hnorm, one_smul] at h0
       exact (eq_neg_of_add_eq_zero_right h0).symm
+
 private def linRecSeq (M : LinearMultistep k) (u : Fin k → ℝ) : ℕ → ℝ
   | m => if hm : m < k then u ⟨m, hm⟩
          else -∑ j : Fin k, M.alpha (Fin.castSucc j) * linRecSeq M u (m - k + (j : ℕ))
 termination_by m => m
 decreasing_by have := j.isLt; omega
+
 private lemma linRecSeq_lt (M : LinearMultistep k) (u : Fin k → ℝ) {m : ℕ}
     (hm : m < k) : linRecSeq M u m = u ⟨m, hm⟩ := by rw [linRecSeq, dite_eq_left hm]
+
 private lemma linRecSeq_add (M : LinearMultistep k) (u : Fin k → ℝ) (n : ℕ) :
     linRecSeq M u (n + k) =
       -∑ j : Fin k, M.alpha (Fin.castSucc j) * linRecSeq M u (n + (j : ℕ)) := by
   rw [linRecSeq, dite_eq_right (by omega : ¬ n + k < k)]; congr 1
   exact Finset.sum_congr rfl fun j _ ↦ by rw [show n + k - k + (j : ℕ) = n + (j : ℕ) by omega]
+
 private lemma aeval_companionMatrix_rhoPoly (hk : 1 ≤ k) {M : LinearMultistep k}
     (hnorm : M.IsNormalized) : aeval M.companionMatrix M.rhoPoly = 0 := by
   ext r s
@@ -134,6 +143,7 @@ private lemma aeval_companionMatrix_rhoPoly (hk : 1 ≤ k) {M : LinearMultistep 
         Finset.sum_congr rfl fun j _ ↦ by rw [hpow u (j : ℕ), add_comm]; rfl]
     exact hrec u (r : ℕ)
   simpa [Matrix.mulVec_single_one] using hcol (Pi.single s 1)
+
 private lemma matrixInfNorm_finset_sum_smul_le {ι : Type*} (S : Finset ι) (c : ι → ℝ)
     (F : ι → Matrix (Fin k) (Fin k) ℝ) :
     matrixInfNorm (∑ i ∈ S, c i • F i) ≤ ∑ i ∈ S, |c i| * matrixInfNorm (F i) := by
@@ -147,6 +157,7 @@ private lemma matrixInfNorm_finset_sum_smul_le {ι : Type*} (S : Finset ι) (c :
         rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).symm
     _ ≤ ∑ i ∈ S, |c i| * matrixInfNorm (F i) := Finset.sum_le_sum fun i _ ↦
         mul_le_mul_of_nonneg_left (row_sum_le_matrixInfNorm (F i) r) (abs_nonneg _)
+
 private lemma aeval_rhoPoly_geom_rec (M : LinearMultistep k) {ζ : ℂ}
     (hζ0 : aeval ζ M.rhoPoly = 0) (m : ℕ) :
     ∑ j : Fin (k + 1), (M.alpha j : ℂ) * ζ ^ (m + (j : ℕ)) = 0 := by
@@ -156,6 +167,7 @@ private lemma aeval_rhoPoly_geom_rec (M : LinearMultistep k) {ζ : ℂ}
       Algebra.algebraMap_eq_smul_one, mul_one, map_pow, aeval_X, Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by rw [pow_add]; ring
   rw [h1, hζ0, mul_zero]
+
 private lemma aeval_rhoPoly_arith_geom_rec (M : LinearMultistep k) {ζ : ℂ}
     (hζ0 : aeval ζ M.rhoPoly = 0) (hderiv0 : aeval ζ M.rhoPoly.derivative = 0) (m : ℕ) :
     ∑ j : Fin (k + 1), (M.alpha j : ℂ) *
@@ -178,6 +190,7 @@ private lemma aeval_rhoPoly_arith_geom_rec (M : LinearMultistep k) {ζ : ℂ}
           simp [rhoPoly_def, Complex.real_smul, Algebra.algebraMap_eq_smul_one],
         hderiv_eval, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by rw [pow_add]; push_cast; ring, hζ0, hderiv0]; ring
+
 private lemma complex_root_cond_mod_bounded :
     ∀ (d : ℕ) (P : ℂ[X]), P.Monic → P.natDegree = d →
       SatisfiesDahlquistRootCondition P →
@@ -417,6 +430,7 @@ theorem existsUnique_step_solution
         _ = _ := by dsimp [G, w]; abel
   exact ⟨hcontr.fixedPoint G, (heq_iff _).mpr hcontr.fixedPoint_isFixedPt,
     fun z hz ↦ hcontr.fixedPoint_unique ((heq_iff z).mp hz)⟩
+
 private lemma discrete_gronwall_envelope {a : ℕ → ℝ} {h Λ D : ℝ} {p N : ℕ}
     (hh : 0 < h) (hΛ0 : 0 ≤ Λ) (hD0 : 0 ≤ D) (ha0 : 0 ≤ a 0)
     (hstep : ∀ n < N, a (n + 1) ≤ (1 + h * Λ) * a n + D * h ^ (p + 1)) :
@@ -615,6 +629,7 @@ def IsConvergentOnConstantComplexODEs (M : LinearMultistep k) : Prop :=
       ‖fun j : Fin k ↦ yGrid N (j : ℕ) - (y0 + μ * ((j : ℂ) / (N : ℂ)))‖)
       Filter.atTop (nhds 0) →
     Filter.Tendsto (fun N : ℕ ↦ yGrid N N) Filter.atTop (nhds (y0 + μ))
+
 /-- Definitional equality unfolding `IsConvergentOnConstantComplexODEs`. -/
 lemma isConvergentOnConstantComplexODEs_def (M : LinearMultistep k) :
     M.IsConvergentOnConstantComplexODEs = (∀ (y0 μ : ℂ) (yGrid : ℕ → ℕ → ℂ),
@@ -635,6 +650,7 @@ scalar ODEs. -/
         (fun N : ℕ ↦ ‖fun j : Fin k ↦ yGrid N (j : ℕ) - (y0 + μ * ((j : ℂ) / N))‖)
         Filter.atTop (nhds 0) →
       Filter.Tendsto (fun N : ℕ ↦ yGrid N N) Filter.atTop (nhds (y0 + μ)) := Iff.rfl
+
 private lemma rhoPoly_deriv_eval_one (M : LinearMultistep k) :
     M.rhoPoly.derivative.eval 1 = ∑ j : Fin (k + 1), M.alpha j * (j : ℝ) := by
   simp only [rhoPoly_def, derivative_sum, eval_finsetSum]
@@ -642,6 +658,7 @@ private lemma rhoPoly_deriv_eval_one (M : LinearMultistep k) :
   rcases Nat.eq_zero_or_pos (j : ℕ) with hj0 | _
   · simp [hj0]
   · rw [derivative_C_mul_X_pow]; simp
+
 private lemma tendsto_scaled_homog_ode {M : LinearMultistep k}
     (hconv : M.IsConvergentOnConstantComplexODEs) (u : ℕ → ℂ)
     (hrec : ∀ n : ℕ, ∑ j : Fin (k + 1), (M.alpha j : ℂ) * u (n + (j : ℕ)) = 0) :

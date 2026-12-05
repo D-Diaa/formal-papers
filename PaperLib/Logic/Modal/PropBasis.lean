@@ -73,42 +73,49 @@ variable {F F₁ F₂ F₃ : Set BooleanOp} {V : Type u} {V₁ : Type u₁} {V�
 /-- Nullary verum formula $\top\langle\rangle$ when `BooleanOp.verum ∈ F`. -/
 def verum (h : BooleanOp.verum ∈ F) : PropBasisFormula F V :=
   .app BooleanOp.verum h (Fin.elim0 : Fin 0 → PropBasisFormula F V)
+
 lemma verum_def (h : BooleanOp.verum ∈ F) : (verum (V := V) h) =
     .app BooleanOp.verum h (Fin.elim0 : Fin 0 → PropBasisFormula F V) := rfl
 
 /-- Nullary falsum formula $\bot\langle\rangle$ when `BooleanOp.falsum ∈ F`. -/
 def falsum (h : BooleanOp.falsum ∈ F) : PropBasisFormula F V :=
   .app BooleanOp.falsum h (Fin.elim0 : Fin 0 → PropBasisFormula F V)
+
 lemma falsum_def (h : BooleanOp.falsum ∈ F) : (falsum (V := V) h) =
     .app BooleanOp.falsum h (Fin.elim0 : Fin 0 → PropBasisFormula F V) := rfl
 
 /-- Unary negation formula $\lnot\langle\varphi\rangle$ when `BooleanOp.neg ∈ F`. -/
 def neg (h : BooleanOp.neg ∈ F) (φ : PropBasisFormula F V) : PropBasisFormula F V :=
   .app BooleanOp.neg h (fun _ : Fin 1 ↦ φ)
+
 lemma neg_def (h : BooleanOp.neg ∈ F) (φ : PropBasisFormula F V) :
     neg h φ = .app BooleanOp.neg h (fun _ : Fin 1 ↦ φ) := rfl
 
 /-- Binary conjunction formula $\land\langle\varphi, \psi\rangle$ when `BooleanOp.conj ∈ F`. -/
 def conj (h : BooleanOp.conj ∈ F) (φ ψ : PropBasisFormula F V) : PropBasisFormula F V :=
   .app BooleanOp.conj h (Fin.cons φ (fun _ : Fin 1 ↦ ψ) : Fin 2 → PropBasisFormula F V)
+
 lemma conj_def (h : BooleanOp.conj ∈ F) (φ ψ : PropBasisFormula F V) : conj h φ ψ =
     .app BooleanOp.conj h (Fin.cons φ (fun _ : Fin 1 ↦ ψ) : Fin 2 → PropBasisFormula F V) := rfl
 
 /-- Binary disjunction formula $\lor\langle\varphi, \psi\rangle$ when `BooleanOp.disj ∈ F`. -/
 def disj (h : BooleanOp.disj ∈ F) (φ ψ : PropBasisFormula F V) : PropBasisFormula F V :=
   .app BooleanOp.disj h (Fin.cons φ (fun _ : Fin 1 ↦ ψ) : Fin 2 → PropBasisFormula F V)
+
 lemma disj_def (h : BooleanOp.disj ∈ F) (φ ψ : PropBasisFormula F V) : disj h φ ψ =
     .app BooleanOp.disj h (Fin.cons φ (fun _ : Fin 1 ↦ ψ) : Fin 2 → PropBasisFormula F V) := rfl
 
 /-- Binary bi-implication formula for `BooleanOp.biimp ∈ F`. -/
 def biimp (h : BooleanOp.biimp ∈ F) (φ ψ : PropBasisFormula F V) : PropBasisFormula F V :=
   .app BooleanOp.biimp h (Fin.cons φ (fun _ : Fin 1 ↦ ψ) : Fin 2 → PropBasisFormula F V)
+
 lemma biimp_def (h : BooleanOp.biimp ∈ F) (φ ψ : PropBasisFormula F V) : biimp h φ ψ =
     .app BooleanOp.biimp h (Fin.cons φ (fun _ : Fin 1 ↦ ψ) : Fin 2 → PropBasisFormula F V) := rfl
 
 /-- Atomic application $f\langle p_1, \dots, p_k \rangle$ of $f \in F$ to a variable tuple. -/
 def opTuple (f : BooleanOp) (hf : f ∈ F) (p : Fin f.arity → V) : PropBasisFormula F V :=
   .app f hf (fun i ↦ .var (p i))
+
 lemma opTuple_def (f : BooleanOp) (hf : f ∈ F) (p : Fin f.arity → V) :
     opTuple f hf p = .app f hf (fun i ↦ .var (p i)) := rfl
 
@@ -116,41 +123,57 @@ lemma opTuple_def (f : BooleanOp) (hf : f ∈ F) (p : Fin f.arity → V) :
 
 /-- Syntax-tree node count $|\varphi| \in \mathbb{N}$ of a propositional formula. -/
 def size : PropBasisFormula F V → ℕ | .var _ => 1 | .app _ _ args => 1 + ∑ i, (args i).size
+
 lemma size_def (φ : PropBasisFormula F V) :
     φ.size = match φ with | .var _ => 1 | .app _ _ args => 1 + ∑ i, (args i).size := by
   cases φ <;> rfl
+
 @[simp, grind =] theorem size_var (p : V) : (var (F := F) p).size = 1 := rfl
+
 @[simp, grind =] theorem size_app (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V) :
     (app f hf args).size = 1 + ∑ i, (args i).size := rfl
+
 theorem size_pos (φ : PropBasisFormula F V) : 0 < φ.size := by cases φ <;> simp
+
 theorem one_le_size (φ : PropBasisFormula F V) : 1 ≤ φ.size := φ.size_pos
+
 @[simp] theorem size_verum (h : BooleanOp.verum ∈ F) : (verum (V := V) h).size = 1 := rfl
+
 @[simp] theorem size_falsum (h : BooleanOp.falsum ∈ F) : (falsum (V := V) h).size = 1 := rfl
+
 @[simp] theorem size_neg (h) (φ : PropBasisFormula F V) : (neg h φ).size = 1 + φ.size := by
   dsimp only [neg, size]; exact congrArg (1 + ·) (Fin.sum_univ_one _)
+
 @[simp] theorem size_conj (h) (φ ψ : PropBasisFormula F V) :
     (conj h φ ψ).size = 1 + (φ.size + ψ.size) := by
   dsimp only [conj, size]; exact congrArg (1 + ·) (Fin.sum_univ_two _)
+
 @[simp] theorem size_disj (h) (φ ψ : PropBasisFormula F V) :
     (disj h φ ψ).size = 1 + (φ.size + ψ.size) := by
   dsimp only [disj, size]; exact congrArg (1 + ·) (Fin.sum_univ_two _)
+
 @[simp] theorem size_biimp (h) (φ ψ : PropBasisFormula F V) :
     (biimp h φ ψ).size = 1 + (φ.size + ψ.size) := by
   dsimp only [biimp, size]; exact congrArg (1 + ·) (Fin.sum_univ_two _)
+
 @[simp] theorem size_opTuple (f : BooleanOp) (hf : f ∈ F) (p : Fin f.arity → V) :
     (opTuple f hf p).size = 1 + f.arity := by simp [opTuple_def]
 
 /-- Total leaf count $\|\varphi\| \in \mathbb{N}$ (variable and nullary constant leaves). -/
 def leafCount : PropBasisFormula F V → ℕ
   | .var _ => 1 | .app f _ args => if f.arity = 0 then 1 else ∑ i, (args i).leafCount
+
 lemma leafCount_def (φ : PropBasisFormula F V) : φ.leafCount = match φ with
     | .var _ => 1 | .app f _ args => if f.arity = 0 then 1 else ∑ i, (args i).leafCount := by
   cases φ <;> rfl
+
 @[simp, grind =] theorem leafCount_var (p : V) : (var (F := F) p).leafCount = 1 := rfl
+
 @[simp, grind =] theorem leafCount_app (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V) :
     (app f hf args).leafCount = if f.arity = 0 then 1 else ∑ i, (args i).leafCount := rfl
+
 theorem one_le_leafCount (φ : PropBasisFormula F V) : 1 ≤ φ.leafCount := by
   induction φ with
   | var _ => exact le_rfl
@@ -159,6 +182,7 @@ theorem one_le_leafCount (φ : PropBasisFormula F V) : 1 ≤ φ.leafCount := by
     let i₀ : Fin f.arity := ⟨0, Nat.pos_of_ne_zero hk⟩
     exact (ih i₀).trans (Finset.single_le_sum (f := fun i ↦ (args i).leafCount)
       (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i₀))
+
 theorem leafCount_le_size (φ : PropBasisFormula F V) : φ.leafCount ≤ φ.size := by
   induction φ with
   | var _ => exact le_rfl
@@ -171,15 +195,19 @@ theorem leafCount_le_size (φ : PropBasisFormula F V) : φ.leafCount ≤ φ.size
 def depth : PropBasisFormula F V → ℕ
   | .var _ => 0
   | .app f _ args => if f.arity = 0 then 0 else 1 + Finset.univ.sup (fun i ↦ (args i).depth)
+
 lemma depth_def (φ : PropBasisFormula F V) : φ.depth = match φ with
     | .var _ => 0
     | .app f _ args =>
         if f.arity = 0 then 0 else 1 + Finset.univ.sup (fun i ↦ (args i).depth) := by
   cases φ <;> rfl
+
 @[simp, grind =] theorem depth_var (p : V) : (var (F := F) p).depth = 0 := rfl
+
 @[simp, grind =] theorem depth_app (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V) : (app f hf args).depth =
     if f.arity = 0 then 0 else 1 + Finset.univ.sup (fun i ↦ (args i).depth) := rfl
+
 theorem size_le_two_pow_depth_succ_sub_one (hF : ∀ f ∈ F, f.arity ≤ 2)
     (φ : PropBasisFormula F V) : φ.size ≤ 2 ^ (φ.depth + 1) - 1 := by
   induction φ with
@@ -200,36 +228,47 @@ theorem size_le_two_pow_depth_succ_sub_one (hF : ∀ f ∈ F, f.arity ≤ 2)
 
 /-- Set of propositional variables $\mathrm{var}(\varphi) \subseteq V$ occurring in $\varphi$. -/
 def vars : PropBasisFormula F V → Set V | .var p => {p} | .app _ _ args => ⋃ i, (args i).vars
+
 lemma vars_def (φ : PropBasisFormula F V) :
     φ.vars = match φ with | .var p => {p} | .app _ _ args => ⋃ i, (args i).vars := by
   cases φ <;> rfl
+
 @[simp, grind =] theorem vars_var (p : V) : (var (F := F) p).vars = {p} := rfl
+
 @[simp, grind =] theorem vars_app (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V) : (app f hf args).vars = ⋃ i, (args i).vars := rfl
+
 theorem finite_vars (φ : PropBasisFormula F V) : φ.vars.Finite := by
   induction φ with | var p => exact Set.finite_singleton p | app _ _ _ ih =>
     exact Set.finite_iUnion ih
+
 @[simp] theorem vars_verum (h : BooleanOp.verum ∈ F) : (verum (V := V) h).vars = ∅ := by
   dsimp only [verum, vars]; ext p
   exact ⟨fun hm ↦ Fin.elim0 (Fin.cast BooleanOp.arity_verum (Set.mem_iUnion.mp hm).choose),
     False.elim⟩
+
 @[simp] theorem vars_falsum (h : BooleanOp.falsum ∈ F) : (falsum (V := V) h).vars = ∅ := by
   dsimp only [falsum, vars]; ext p
   exact ⟨fun hm ↦ Fin.elim0 (Fin.cast BooleanOp.arity_falsum (Set.mem_iUnion.mp hm).choose),
     False.elim⟩
+
 @[simp] theorem vars_neg (h) (φ : PropBasisFormula F V) : (neg h φ).vars = φ.vars := by
   dsimp only [neg, vars]; ext p
   exact ⟨fun hm ↦ (Set.mem_iUnion.mp hm).choose_spec,
     fun hp ↦ Set.mem_iUnion.mpr ⟨⟨0, by simp [BooleanOp.arity_neg]⟩, hp⟩⟩
+
 @[simp] theorem vars_conj (h) (φ ψ : PropBasisFormula F V) :
     (conj h φ ψ).vars = φ.vars ∪ ψ.vars := by
   dsimp only [conj, vars]; ext p; exact Set.mem_iUnion.trans Fin.exists_fin_two
+
 @[simp] theorem vars_disj (h) (φ ψ : PropBasisFormula F V) :
     (disj h φ ψ).vars = φ.vars ∪ ψ.vars := by
   dsimp only [disj, vars]; ext p; exact Set.mem_iUnion.trans Fin.exists_fin_two
+
 @[simp] theorem vars_biimp (h) (φ ψ : PropBasisFormula F V) :
     (biimp h φ ψ).vars = φ.vars ∪ ψ.vars := by
   dsimp only [biimp, vars]; ext p; exact Set.mem_iUnion.trans Fin.exists_fin_two
+
 @[simp] theorem vars_opTuple (f : BooleanOp) (hf : f ∈ F) (p : Fin f.arity → V) :
     (opTuple f hf p).vars = Set.range p := by ext q; simp [opTuple_def, eq_comm]
 
@@ -237,18 +276,24 @@ theorem finite_vars (φ : PropBasisFormula F V) : φ.vars.Finite := by
 noncomputable def varCount (p : V) : PropBasisFormula F V → ℕ
   | .var q => by classical exact if q = p then 1 else 0
   | .app _ _ args => ∑ i, (args i).varCount p
+
 lemma varCount_def (p : V) (φ : PropBasisFormula F V) : φ.varCount p = match φ with
     | .var q => by classical exact if q = p then 1 else 0
     | .app _ _ args => ∑ i, (args i).varCount p := by cases φ <;> rfl
+
 lemma varCount_var (p q : V) :
     (var (F := F) q).varCount p = (by classical exact if q = p then 1 else 0) := rfl
+
 @[simp, grind =] theorem varCount_var_self (p : V) : (var (F := F) p).varCount p = 1 := by
   classical simp [varCount_var]
+
 @[simp] theorem varCount_var_of_ne {p q : V} (h : q ≠ p) : (var (F := F) q).varCount p = 0 := by
   classical simp [varCount_var, h]
+
 @[simp, grind =] theorem varCount_app (p : V) (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V) :
     (app f hf args).varCount p = ∑ i, (args i).varCount p := rfl
+
 theorem mem_vars_iff_varCount_pos {φ : PropBasisFormula F V} {p : V} :
     p ∈ φ.vars ↔ 0 < φ.varCount p := by
   induction φ with
@@ -257,26 +302,35 @@ theorem mem_vars_iff_varCount_pos {φ : PropBasisFormula F V} {p : V} :
     simp only [vars_app, Set.mem_iUnion, varCount_app, Nat.pos_iff_ne_zero, ne_eq,
       Finset.sum_eq_zero_iff, Finset.mem_univ, true_implies, not_forall]
     exact exists_congr fun i ↦ (ih i).trans Nat.pos_iff_ne_zero
+
 theorem varCount_eq_zero_iff {φ : PropBasisFormula F V} {p : V} :
     φ.varCount p = 0 ↔ p ∉ φ.vars := by
   rw [mem_vars_iff_varCount_pos, Nat.pos_iff_ne_zero, not_not]
+
 theorem varCount_le_size (p : V) (φ : PropBasisFormula F V) : φ.varCount p ≤ φ.size := by
   induction φ with
   | var q => by_cases h : q = p <;> [subst h; skip] <;> simp [*]
   | app _ _ _ ih => exact (Finset.sum_le_sum fun i _ ↦ ih i).trans (Nat.le_add_left _ 1)
+
 @[simp] theorem varCount_verum (p : V) (h) : (verum (F := F) h).varCount p = 0 := rfl
+
 @[simp] theorem varCount_falsum (p : V) (h) : (falsum (F := F) h).varCount p = 0 := rfl
+
 @[simp] theorem varCount_neg (p : V) (h) (φ : PropBasisFormula F V) :
     (neg h φ).varCount p = φ.varCount p := by dsimp only [neg, varCount]; exact Fin.sum_univ_one _
+
 @[simp] theorem varCount_conj (p : V) (h) (φ ψ : PropBasisFormula F V) :
     (conj h φ ψ).varCount p = φ.varCount p + ψ.varCount p := by
   dsimp only [conj, varCount]; exact Fin.sum_univ_two _
+
 @[simp] theorem varCount_disj (p : V) (h) (φ ψ : PropBasisFormula F V) :
     (disj h φ ψ).varCount p = φ.varCount p + ψ.varCount p := by
   dsimp only [disj, varCount]; exact Fin.sum_univ_two _
+
 @[simp] theorem varCount_biimp (p : V) (h) (φ ψ : PropBasisFormula F V) :
     (biimp h φ ψ).varCount p = φ.varCount p + ψ.varCount p := by
   dsimp only [biimp, varCount]; exact Fin.sum_univ_two _
+
 @[simp] theorem varCount_opTuple_apply {f : BooleanOp} (hf : f ∈ F) {p : Fin f.arity → V}
     (hp : Function.Injective p) (i : Fin f.arity) : (opTuple f hf p).varCount (p i) = 1 := by
   simp only [opTuple_def, varCount_app]
@@ -286,9 +340,12 @@ theorem varCount_le_size (p : V) (φ : PropBasisFormula F V) : φ.varCount p ≤
 /-- Total number of variable leaves $m(\varphi) \in \mathbb{N}$ in $\varphi$. -/
 def varLeafCount : PropBasisFormula F V → ℕ
   | .var _ => 1 | .app _ _ args => ∑ i, (args i).varLeafCount
+
 lemma varLeafCount_def (φ : PropBasisFormula F V) : φ.varLeafCount = match φ with
     | .var _ => 1 | .app _ _ args => ∑ i, (args i).varLeafCount := by cases φ <;> rfl
+
 @[simp, grind =] theorem varLeafCount_var (p : V) : (var (F := F) p).varLeafCount = 1 := rfl
+
 @[simp, grind =] theorem varLeafCount_app (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V) :
     (app f hf args).varLeafCount = ∑ i, (args i).varLeafCount := rfl
@@ -298,19 +355,25 @@ lemma varLeafCount_def (φ : PropBasisFormula F V) : φ.varLeafCount = match φ 
 /-- Variable renaming $\mathrm{ren}_r \colon \mathrm{PL}[F](V_1) \to \mathrm{PL}[F](V_2)$. -/
 def mapVar (r : V₁ → V₂) : PropBasisFormula F V₁ → PropBasisFormula F V₂
   | .var p => .var (r p) | .app f hf args => .app f hf (fun i ↦ (args i).mapVar r)
+
 lemma mapVar_def (r : V₁ → V₂) (φ : PropBasisFormula F V₁) : φ.mapVar r = match φ with
     | .var p => .var (r p) | .app f hf args => .app f hf (fun i ↦ (args i).mapVar r) := by
   cases φ <;> rfl
+
 @[simp, grind =] theorem mapVar_var (r : V₁ → V₂) (p : V₁) :
     (var (F := F) p).mapVar r = .var (r p) := rfl
+
 @[simp, grind =] theorem mapVar_app (r : V₁ → V₂) (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V₁) :
     (app f hf args).mapVar r = .app f hf (fun i ↦ (args i).mapVar r) := rfl
+
 @[simp, grind =] theorem mapVar_id (φ : PropBasisFormula F V) : φ.mapVar id = φ := by
   induction φ <;> simp_all
+
 @[simp, grind =] theorem mapVar_comp (r₁ : V₁ → V₂) (r₂ : V₂ → V₃) (φ : PropBasisFormula F V₁) :
     (φ.mapVar r₁).mapVar r₂ = φ.mapVar (r₂ ∘ r₁) := by
   induction φ <;> simp_all [Function.comp_apply]
+
 theorem mapVar_congr {r₁ r₂ : V₁ → V₂} {φ : PropBasisFormula F V₁}
     (h : ∀ p ∈ φ.vars, r₁ p = r₂ p) : φ.mapVar r₁ = φ.mapVar r₂ := by
   induction φ with
@@ -318,17 +381,23 @@ theorem mapVar_congr {r₁ r₂ : V₁ → V₂} {φ : PropBasisFormula F V₁}
   | app _ _ _ ih =>
     simp only [mapVar_app, app.injEq, heq_eq_eq, true_and]
     exact funext fun i ↦ ih i fun p hp ↦ h p (Set.mem_iUnion.mpr ⟨i, hp⟩)
+
 @[simp, grind =] theorem size_mapVar (r : V₁ → V₂) (φ : PropBasisFormula F V₁) :
     (φ.mapVar r).size = φ.size := by induction φ <;> simp_all
+
 @[simp, grind =] theorem leafCount_mapVar (r : V₁ → V₂) (φ : PropBasisFormula F V₁) :
     (φ.mapVar r).leafCount = φ.leafCount := by induction φ <;> simp_all
+
 @[simp, grind =] theorem depth_mapVar (r : V₁ → V₂) (φ : PropBasisFormula F V₁) :
     (φ.mapVar r).depth = φ.depth := by induction φ <;> simp_all
+
 @[simp, grind =] theorem varLeafCount_mapVar (r : V₁ → V₂) (φ : PropBasisFormula F V₁) :
     (φ.mapVar r).varLeafCount = φ.varLeafCount := by induction φ <;> simp_all
+
 @[simp, grind =] theorem vars_mapVar (r : V₁ → V₂) (φ : PropBasisFormula F V₁) :
     (φ.mapVar r).vars = r '' φ.vars := by
   induction φ with | var _ => simp | app _ _ _ ih => simp [ih, Set.image_iUnion]
+
 theorem varCount_mapVar_of_injective {r : V₁ → V₂} (hr : Function.Injective r) (p : V₁)
     (φ : PropBasisFormula F V₁) : (φ.mapVar r).varCount (r p) = φ.varCount p := by
   induction φ with
@@ -338,22 +407,29 @@ theorem varCount_mapVar_of_injective {r : V₁ → V₂} (hr : Function.Injectiv
 /-- Simultaneous substitution $\mathrm{sub}_\sigma$ on propositional formulas. -/
 def bindVar (σ : V₁ → PropBasisFormula F V₂) : PropBasisFormula F V₁ → PropBasisFormula F V₂
   | .var p => σ p | .app f hf args => .app f hf (fun i ↦ (args i).bindVar σ)
+
 lemma bindVar_def (σ : V₁ → PropBasisFormula F V₂) (φ : PropBasisFormula F V₁) :
     φ.bindVar σ = match φ with
       | .var p => σ p | .app f hf args => .app f hf (fun i ↦ (args i).bindVar σ) := by
   cases φ <;> rfl
+
 @[simp, grind =] theorem bindVar_var (σ : V₁ → PropBasisFormula F V₂) (p : V₁) :
     (var (F := F) p).bindVar σ = σ p := rfl
+
 @[simp, grind =] theorem bindVar_app (σ : V₁ → PropBasisFormula F V₂) (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V₁) :
     (app f hf args).bindVar σ = .app f hf (fun i ↦ (args i).bindVar σ) := rfl
+
 @[simp, grind =] theorem bindVar_var_left (φ : PropBasisFormula F V) :
     φ.bindVar PropBasisFormula.var = φ := by induction φ <;> simp_all
+
 @[simp, grind =] theorem bindVar_comp (σ : V₁ → PropBasisFormula F V₂)
     (τ : V₂ → PropBasisFormula F V₃) (φ : PropBasisFormula F V₁) :
     (φ.bindVar σ).bindVar τ = φ.bindVar (fun p ↦ (σ p).bindVar τ) := by induction φ <;> simp_all
+
 theorem bindVar_eq_mapVar (r : V₁ → V₂) (φ : PropBasisFormula F V₁) :
     φ.bindVar (fun p ↦ .var (r p)) = φ.mapVar r := by induction φ <;> simp_all
+
 theorem bindVar_congr {σ₁ σ₂ : V₁ → PropBasisFormula F V₂} {φ : PropBasisFormula F V₁}
     (h : ∀ p ∈ φ.vars, σ₁ p = σ₂ p) : φ.bindVar σ₁ = φ.bindVar σ₂ := by
   induction φ with
@@ -361,6 +437,7 @@ theorem bindVar_congr {σ₁ σ₂ : V₁ → PropBasisFormula F V₂} {φ : Pro
   | app _ _ _ ih =>
     simp only [bindVar_app, app.injEq, heq_eq_eq, true_and]
     exact funext fun i ↦ ih i fun p hp ↦ h p (Set.mem_iUnion.mpr ⟨i, hp⟩)
+
 @[simp] theorem vars_bindVar (σ : V₁ → PropBasisFormula F V₂) (φ : PropBasisFormula F V₁) :
     (φ.bindVar σ).vars = ⋃ p ∈ φ.vars, (σ p).vars := by
   induction φ with
@@ -388,10 +465,12 @@ theorem varCount_bindVar (σ : V₁ → PropBasisFormula F V₂) (φ : PropBasis
       ∑ p ∈ φ.finite_vars.toFinset, φ.varCount p * (σ p).varCount q :=
   varCount_bindVar_eq_sum_of_subset σ φ q φ.finite_vars.toFinset fun _ hp ↦
     φ.finite_vars.mem_toFinset.mpr hp
+
 theorem varCount_bindVar_eq_zero {σ : V₁ → PropBasisFormula F V₂} {φ : PropBasisFormula F V₁}
     {q : V₂} (h : ∀ p ∈ φ.vars, (σ p).varCount q = 0) : (φ.bindVar σ).varCount q = 0 := by
   rw [varCount_bindVar]
   exact Finset.sum_eq_zero fun p hp ↦ by rw [h p (φ.finite_vars.mem_toFinset.mp hp), mul_zero]
+
 theorem varCount_bindVar_le_of_unique {σ : V₁ → PropBasisFormula F V₂}
     {φ : PropBasisFormula F V₁} {q : V₂} (hφ : ∀ p ∈ φ.vars, φ.varCount p ≤ 1)
     (hσ : ∀ p ∈ φ.vars, (σ p).varCount q ≤ 1)
@@ -412,23 +491,28 @@ theorem varCount_bindVar_le_of_unique {σ : V₁ → PropBasisFormula F V₂}
 noncomputable def substTuple {k : ℕ} (ω : PropBasisFormula F V) (p : Fin k → V)
     (γ : Fin k → PropBasisFormula F V) : PropBasisFormula F V :=
   ω.bindVar (fun q ↦ by classical exact if h : ∃ j : Fin k, p j = q then γ h.choose else .var q)
+
 lemma substTuple_def {k : ℕ} (ω : PropBasisFormula F V) (p : Fin k → V)
     (γ : Fin k → PropBasisFormula F V) : ω.substTuple p γ = ω.bindVar (fun q ↦
       by classical exact if h : ∃ j : Fin k, p j = q then γ h.choose else .var q) := rfl
+
 @[simp] theorem substTuple_var_apply {k : ℕ} {p : Fin k → V} (hp : Function.Injective p)
     (γ : Fin k → PropBasisFormula F V) (i : Fin k) :
     (var (F := F) (p i)).substTuple p γ = γ i := by
   classical simp only [substTuple_def, bindVar_var]; split_ifs with hex
   · exact congrArg γ (hp hex.choose_spec)
   · exact absurd ⟨i, rfl⟩ hex
+
 @[simp] theorem substTuple_var_of_notMem_range {k : ℕ} {p : Fin k → V}
     (γ : Fin k → PropBasisFormula F V) {q : V} (hq : q ∉ Set.range p) :
     (var (F := F) q).substTuple p γ = .var q := by
   classical have hno : ¬ ∃ j : Fin k, p j = q := hq; simp [substTuple_def, hno]
+
 @[simp, grind =] theorem substTuple_app {k : ℕ} (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V) (p : Fin k → V)
     (γ : Fin k → PropBasisFormula F V) :
     (app f hf args).substTuple p γ = .app f hf (fun i ↦ (args i).substTuple p γ) := rfl
+
 @[simp] theorem substTuple_opTuple {f : BooleanOp} (hf : f ∈ F) {p : Fin f.arity → V}
     (hp : Function.Injective p) (γ : Fin f.arity → PropBasisFormula F V) :
     (opTuple f hf p).substTuple p γ = .app f hf γ := by simp [opTuple_def, hp]
@@ -436,19 +520,25 @@ lemma substTuple_def {k : ℕ} (ω : PropBasisFormula F V) (p : Fin k → V)
 /-- Basis inclusion $\iota_{F_1 \subseteq F_2}$ on propositional formulas. -/
 def castLE (h : F₁ ⊆ F₂) : PropBasisFormula F₁ V → PropBasisFormula F₂ V
   | .var p => .var p | .app f hf args => .app f (h hf) (fun i ↦ (args i).castLE h)
+
 lemma castLE_def (h : F₁ ⊆ F₂) (φ : PropBasisFormula F₁ V) : φ.castLE h = match φ with
     | .var p => .var p | .app f hf args => .app f (h hf) (fun i ↦ (args i).castLE h) := by
   cases φ <;> rfl
+
 @[simp, grind =] theorem castLE_var (h : F₁ ⊆ F₂) (p : V) :
     (var p : PropBasisFormula F₁ V).castLE h = .var p := rfl
+
 @[simp, grind =] theorem castLE_app (h : F₁ ⊆ F₂) (f : BooleanOp) (hf : f ∈ F₁)
     (args : Fin f.arity → PropBasisFormula F₁ V) :
     (app f hf args).castLE h = .app f (h hf) (fun i ↦ (args i).castLE h) := rfl
+
 @[simp, grind =] theorem castLE_rfl (φ : PropBasisFormula F V) :
     φ.castLE Set.Subset.rfl = φ := by induction φ <;> simp_all
+
 @[simp, grind =] theorem castLE_castLE (h₁₂ : F₁ ⊆ F₂) (h₂₃ : F₂ ⊆ F₃)
     (φ : PropBasisFormula F₁ V) :
     (φ.castLE h₁₂).castLE h₂₃ = φ.castLE (h₁₂.trans h₂₃) := by induction φ <;> simp_all
+
 theorem castLE_injective (h : F₁ ⊆ F₂) : Function.Injective (castLE (V := V) h) := by
   intro φ ψ hEq; induction φ generalizing ψ with
   | var _ => cases ψ <;> simp_all
@@ -457,21 +547,29 @@ theorem castLE_injective (h : F₁ ⊆ F₂) : Function.Injective (castLE (V := 
       simp only [castLE_app, app.injEq] at hEq; obtain ⟨rfl, hargs⟩ := hEq
       have hfun : (fun i ↦ (args₁ i).castLE h) = (fun i ↦ (args₂ i).castLE h) := eq_of_heq hargs
       simp only [app.injEq, heq_eq_eq, true_and]; exact funext fun i ↦ ih i (congrFun hfun i)
+
 @[simp, grind =] theorem size_castLE (h : F₁ ⊆ F₂) (φ : PropBasisFormula F₁ V) :
     (φ.castLE h).size = φ.size := by induction φ <;> simp_all
+
 @[simp, grind =] theorem leafCount_castLE (h : F₁ ⊆ F₂) (φ : PropBasisFormula F₁ V) :
     (φ.castLE h).leafCount = φ.leafCount := by induction φ <;> simp_all
+
 @[simp, grind =] theorem depth_castLE (h : F₁ ⊆ F₂) (φ : PropBasisFormula F₁ V) :
     (φ.castLE h).depth = φ.depth := by induction φ <;> simp_all
+
 @[simp, grind =] theorem vars_castLE (h : F₁ ⊆ F₂) (φ : PropBasisFormula F₁ V) :
     (φ.castLE h).vars = φ.vars := by induction φ <;> simp_all
+
 @[simp, grind =] theorem varCount_castLE (h : F₁ ⊆ F₂) (p : V) (φ : PropBasisFormula F₁ V) :
     (φ.castLE h).varCount p = φ.varCount p := by
   induction φ with | var _ => rfl | app _ _ _ ih => simp [ih]
+
 @[simp, grind =] theorem varLeafCount_castLE (h : F₁ ⊆ F₂) (φ : PropBasisFormula F₁ V) :
     (φ.castLE h).varLeafCount = φ.varLeafCount := by induction φ <;> simp_all
+
 theorem mapVar_castLE (h : F₁ ⊆ F₂) (r : V₁ → V₂) (φ : PropBasisFormula F₁ V₁) :
     (φ.castLE h).mapVar r = (φ.mapVar r).castLE h := by induction φ <;> simp_all
+
 theorem bindVar_castLE (h : F₁ ⊆ F₂) (σ : V₁ → PropBasisFormula F₁ V₂)
     (φ : PropBasisFormula F₁ V₁) :
     (φ.castLE h).bindVar (fun p ↦ (σ p).castLE h) = (φ.bindVar σ).castLE h := by
@@ -484,13 +582,16 @@ def linearize : (φ : PropBasisFormula F V) → PropBasisFormula F (Fin φ.varLe
   | .var _ => .var ⟨0, Nat.zero_lt_one⟩
   | .app f hf args => .app f hf (fun i ↦ (args i).linearize.mapVar
       (fun j ↦ finSigmaFinEquiv (n := fun k ↦ (args k).varLeafCount) ⟨i, j⟩))
+
 lemma linearize_def (φ : PropBasisFormula F V) : φ.linearize = match φ with
     | .var _ => .var ⟨0, Nat.zero_lt_one⟩
     | .app f hf args => .app f hf (fun i ↦ (args i).linearize.mapVar
         (fun j ↦ finSigmaFinEquiv (n := fun k ↦ (args k).varLeafCount) ⟨i, j⟩)) := by
   cases φ <;> rfl
+
 @[simp, grind =] theorem linearize_var (p : V) :
     (var (F := F) p).linearize = .var ⟨0, Nat.zero_lt_one⟩ := rfl
+
 @[simp, grind =] theorem linearize_app (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V) : (app f hf args).linearize =
     .app f hf (fun i ↦ (args i).linearize.mapVar
@@ -502,18 +603,22 @@ def occVar : (φ : PropBasisFormula F V) → Fin φ.varLeafCount → V
   | .app _ _ args => fun j ↦
       let ij := (finSigmaFinEquiv (n := fun k ↦ (args k).varLeafCount)).symm j
       (args ij.1).occVar ij.2
+
 lemma occVar_def (φ : PropBasisFormula F V) : φ.occVar = match φ with
     | .var p => fun _ ↦ p
     | .app _ _ args => fun j ↦
         let ij := (finSigmaFinEquiv (n := fun k ↦ (args k).varLeafCount)).symm j
         (args ij.1).occVar ij.2 := by cases φ <;> rfl
+
 @[simp, grind =] theorem occVar_var (p : V) (j : Fin (var (F := F) p).varLeafCount) :
     (var (F := F) p).occVar j = p := rfl
+
 @[simp, grind =] theorem occVar_app (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V) (j : Fin (app f hf args).varLeafCount) :
     (app f hf args).occVar j =
       (args ((finSigmaFinEquiv (n := fun k ↦ (args k).varLeafCount)).symm j).1).occVar
         ((finSigmaFinEquiv (n := fun k ↦ (args k).varLeafCount)).symm j).2 := rfl
+
 @[simp, grind =] theorem mapVar_occVar_linearize (φ : PropBasisFormula F V) :
     φ.linearize.mapVar φ.occVar = φ := by
   induction φ with
@@ -524,6 +629,7 @@ lemma occVar_def (φ : PropBasisFormula F V) : φ.occVar = match φ with
     have hcomp : ((fun j ↦ (args (e.symm j).1).occVar (e.symm j).2) ∘ fun j ↦ e ⟨i, j⟩) =
         (args i).occVar := by funext j; simp only [Function.comp_apply]; rw [e.symm_apply_apply]
     rw [hcomp, ih i]
+
 @[simp] theorem varCount_linearize (φ : PropBasisFormula F V) (j : Fin φ.varLeafCount) :
     φ.linearize.varCount j = 1 := by
   induction φ with
@@ -540,10 +646,13 @@ lemma occVar_def (φ : PropBasisFormula F V) : φ.occVar = match φ with
     · intro i _ hne; refine varCount_eq_zero_iff.mpr ?_; rw [vars_mapVar]
       rintro ⟨l, _, hEq⟩; exact hne (congrArg Sigma.fst (e.injective hEq))
     · exact fun hno ↦ absurd (Finset.mem_univ i₀) hno
+
 @[simp, grind =] theorem size_linearize (φ : PropBasisFormula F V) :
     φ.linearize.size = φ.size := by induction φ <;> simp_all
+
 @[simp, grind =] theorem leafCount_linearize (φ : PropBasisFormula F V) :
     φ.linearize.leafCount = φ.leafCount := by induction φ <;> simp_all
+
 @[simp, grind =] theorem depth_linearize (φ : PropBasisFormula F V) :
     φ.linearize.depth = φ.depth := by induction φ <;> simp_all
 
@@ -585,6 +694,7 @@ theorem disjoint_setOf_occVar_eq (φ : PropBasisFormula F V) {p₁ p₂ : V} (hn
     Disjoint {j : Fin φ.varLeafCount | φ.occVar j = p₁}
       {j : Fin φ.varLeafCount | φ.occVar j = p₂} :=
   Set.disjoint_left.mpr fun _ h₁ h₂ ↦ hne (h₁.symm.trans h₂)
+
 theorem disjoint_filter_occVar_eq (φ : PropBasisFormula F V) {p₁ p₂ : V} (hne : p₁ ≠ p₂) :
     Disjoint (α := Finset (Fin φ.varLeafCount))
       (by classical exact Finset.univ.filter (fun j ↦ φ.occVar j = p₁))
@@ -596,60 +706,83 @@ theorem disjoint_filter_occVar_eq (φ : PropBasisFormula F V) {p₁ p₂ : V} (h
 /-- Recursive Boolean evaluation $\mathcal{I}(\varphi) \in \mathrm{Bool}$ under `I : V → Bool`. -/
 def eval (I : V → Bool) : PropBasisFormula F V → Bool
   | .var p => I p | .app f _ args => f (fun i ↦ (args i).eval I)
+
 lemma eval_def (I : V → Bool) (φ : PropBasisFormula F V) :
     φ.eval I = match φ with | .var p => I p | .app f _ args => f (fun i ↦ (args i).eval I) := by
   cases φ <;> rfl
+
 @[simp, grind =] theorem eval_var (I : V → Bool) (p : V) : (var (F := F) p).eval I = I p := rfl
+
 @[simp, grind =] theorem eval_app (I : V → Bool) (f : BooleanOp) (hf : f ∈ F)
     (args : Fin f.arity → PropBasisFormula F V) :
     (app f hf args).eval I = f (fun i ↦ (args i).eval I) := rfl
+
 @[simp] theorem eval_verum (I : V → Bool) (h) : (verum (F := F) h).eval I = true := rfl
+
 @[simp] theorem eval_falsum (I : V → Bool) (h) : (falsum (F := F) h).eval I = false := rfl
+
 @[simp] theorem eval_neg (I : V → Bool) (h) (φ : PropBasisFormula F V) :
     (neg h φ).eval I = !(φ.eval I) := rfl
+
 @[simp] theorem eval_conj (I : V → Bool) (h) (φ ψ : PropBasisFormula F V) :
     (conj h φ ψ).eval I = (φ.eval I && ψ.eval I) := rfl
+
 @[simp] theorem eval_disj (I : V → Bool) (h) (φ ψ : PropBasisFormula F V) :
     (disj h φ ψ).eval I = (φ.eval I || ψ.eval I) := rfl
+
 @[simp] theorem eval_biimp (I : V → Bool) (h) (φ ψ : PropBasisFormula F V) :
     (biimp h φ ψ).eval I = (φ.eval I == ψ.eval I) := rfl
+
 @[simp] theorem eval_opTuple (I : V → Bool) (f : BooleanOp) (hf : f ∈ F) (p : Fin f.arity → V) :
     (opTuple f hf p).eval I = f (I ∘ p) := rfl
+
 theorem eval_congr {I₁ I₂ : V → Bool} {φ : PropBasisFormula F V}
     (h : ∀ p ∈ φ.vars, I₁ p = I₂ p) : φ.eval I₁ = φ.eval I₂ := by
   induction φ with
   | var p => exact h p (Set.mem_singleton p)
   | app _ _ _ ih =>
     exact congrArg _ (funext fun i ↦ ih i fun p hp ↦ h p (Set.mem_iUnion.mpr ⟨i, hp⟩))
+
 @[simp, grind =] theorem eval_mapVar (I : V₂ → Bool) (r : V₁ → V₂) (φ : PropBasisFormula F V₁) :
     (φ.mapVar r).eval I = φ.eval (I ∘ r) := by induction φ <;> simp_all [Function.comp_apply]
+
 @[simp, grind =] theorem eval_bindVar (I : V₂ → Bool) (σ : V₁ → PropBasisFormula F V₂)
     (φ : PropBasisFormula F V₁) :
     (φ.bindVar σ).eval I = φ.eval (fun p ↦ (σ p).eval I) := by induction φ <;> simp_all
+
 @[simp, grind =] theorem eval_castLE (I : V → Bool) (h : F₁ ⊆ F₂) (φ : PropBasisFormula F₁ V) :
     (φ.castLE h).eval I = φ.eval I := by induction φ <;> simp_all
+
 @[simp, grind =] theorem eval_linearize (I : V → Bool) (φ : PropBasisFormula F V) :
     φ.linearize.eval (I ∘ φ.occVar) = φ.eval I := by rw [← eval_mapVar, mapVar_occVar_linearize]
 
 /-- Logical equivalence $\varphi \equiv \psi$ across possibly distinct bases $F_1, F_2$. -/
 def Equiv (φ : PropBasisFormula F₁ V) (ψ : PropBasisFormula F₂ V) : Prop :=
   ∀ I : V → Bool, φ.eval I = ψ.eval I
+
 lemma equiv_def (φ : PropBasisFormula F₁ V) (ψ : PropBasisFormula F₂ V) :
     Equiv φ ψ = (∀ I : V → Bool, φ.eval I = ψ.eval I) := rfl
+
 @[simp, grind =] theorem equiv_iff {φ : PropBasisFormula F₁ V} {ψ : PropBasisFormula F₂ V} :
     Equiv φ ψ ↔ ∀ I : V → Bool, φ.eval I = ψ.eval I := Iff.rfl
+
 theorem Equiv.refl (φ : PropBasisFormula F V) : Equiv φ φ := fun _ ↦ rfl
+
 theorem Equiv.symm {φ : PropBasisFormula F₁ V} {ψ : PropBasisFormula F₂ V} (h : Equiv φ ψ) :
     Equiv ψ φ := fun I ↦ (h I).symm
+
 theorem Equiv.trans {φ : PropBasisFormula F₁ V} {ψ : PropBasisFormula F₂ V}
     {χ : PropBasisFormula F₃ V} (h₁ : Equiv φ ψ) (h₂ : Equiv ψ χ) : Equiv φ χ :=
   fun I ↦ (h₁ I).trans (h₂ I)
+
 theorem Equiv.castLE_left {φ : PropBasisFormula F₁ V} {ψ : PropBasisFormula F₃ V}
     (hF : F₁ ⊆ F₂) (h : Equiv φ ψ) : Equiv (φ.castLE hF) ψ :=
   fun I ↦ (eval_castLE I hF φ).trans (h I)
+
 theorem Equiv.castLE_right {φ : PropBasisFormula F₁ V} {ψ : PropBasisFormula F₂ V}
     (hF : F₂ ⊆ F₃) (h : Equiv φ ψ) : Equiv φ (ψ.castLE hF) :=
   fun I ↦ (h I).trans (eval_castLE I hF ψ).symm
+
 theorem Equiv.bindVar_congr {φ : PropBasisFormula F₁ V₁} {ψ : PropBasisFormula F₂ V₁}
     {σ₁ : V₁ → PropBasisFormula F₁ V₂} {σ₂ : V₁ → PropBasisFormula F₂ V₂}
     (hφψ : Equiv φ ψ) (hσ : ∀ p, Equiv (σ₁ p) (σ₂ p)) :
@@ -659,13 +792,16 @@ theorem Equiv.bindVar_congr {φ : PropBasisFormula F₁ V₁} {ψ : PropBasisFor
 /-- Canonical Boolean valuation extending `a : Fin n → Bool` along `y : Fin n → V`. -/
 noncomputable def tupleVal {n : ℕ} (y : Fin n → V) (a : Fin n → Bool) (q : V) : Bool :=
   by classical exact if h : ∃ i : Fin n, y i = q then a h.choose else false
+
 lemma tupleVal_def {n : ℕ} (y : Fin n → V) (a : Fin n → Bool) : tupleVal y a =
     fun q ↦ by classical exact if h : ∃ i : Fin n, y i = q then a h.choose else false := rfl
+
 @[simp] theorem tupleVal_apply {n : ℕ} {y : Fin n → V} (hy : Function.Injective y)
     (a : Fin n → Bool) (i : Fin n) : tupleVal y a (y i) = a i := by
   classical simp only [tupleVal]; split_ifs with hex
   · exact congrArg a (hy hex.choose_spec)
   · exact absurd ⟨i, rfl⟩ hex
+
 @[simp] theorem tupleVal_of_notMem_range {n : ℕ} (y : Fin n → V) (a : Fin n → Bool) {q : V}
     (hq : q ∉ Set.range y) : tupleVal y a q = false := by
   classical have hno : ¬ ∃ i : Fin n, y i = q := hq; simp [tupleVal, hno]
@@ -673,14 +809,18 @@ lemma tupleVal_def {n : ℕ} (y : Fin n → V) (a : Fin n → Bool) : tupleVal y
 /-- Induced $n$-ary Boolean truth function $\llbracket \varphi ; y_1, \dots, y_n \rrbracket$. -/
 noncomputable def semFun {n : ℕ} (φ : PropBasisFormula F V) (y : Fin n → V)
     (a : Fin n → Bool) : Bool := φ.eval (tupleVal y a)
+
 lemma semFun_def {n : ℕ} (φ : PropBasisFormula F V) (y : Fin n → V) :
     φ.semFun y = fun a ↦ φ.eval (tupleVal y a) := rfl
+
 @[simp, grind =] theorem semFun_apply {n : ℕ} (φ : PropBasisFormula F V) (y : Fin n → V)
     (a : Fin n → Bool) : φ.semFun y a = φ.eval (tupleVal y a) := rfl
+
 theorem eval_eq_semFun {n : ℕ} {φ : PropBasisFormula F V} {y : Fin n → V}
     (hy : Function.Injective y) (hvars : φ.vars ⊆ Set.range y) (I : V → Bool) :
     φ.eval I = φ.semFun y (I ∘ y) :=
   eval_congr fun _ hp ↦ by obtain ⟨i, rfl⟩ := hvars hp; simp [hy]
+
 theorem semFun_eq_iff_equiv {n : ℕ} {φ : PropBasisFormula F₁ V} {ψ : PropBasisFormula F₂ V}
     {y : Fin n → V} (hy : Function.Injective y) (hφ : φ.vars ⊆ Set.range y)
     (hψ : ψ.vars ⊆ Set.range y) : φ.semFun y = ψ.semFun y ↔ Equiv φ ψ :=
@@ -732,9 +872,11 @@ namespace BooleanOp
 def IsFuncComplete (V : Type u) (G : Set BooleanOp) : Prop :=
   ∀ (k : ℕ), 0 < k → ∀ (f : (Fin k → Bool) → Bool) (y : Fin k → V), Function.Injective y →
     ∃ φ : PropBasisFormula G V, φ.vars ⊆ Set.range y ∧ φ.semFun y = f
+
 lemma isFuncComplete_def (V : Type u) (G : Set BooleanOp) : IsFuncComplete V G =
     (∀ (k : ℕ), 0 < k → ∀ (f : (Fin k → Bool) → Bool) (y : Fin k → V), Function.Injective y →
       ∃ φ : PropBasisFormula G V, φ.vars ⊆ Set.range y ∧ φ.semFun y = f) := rfl
+
 @[simp, grind =] theorem isFuncComplete_iff {V : Type u} {G : Set BooleanOp} :
     IsFuncComplete V G ↔ ∀ (k : ℕ), 0 < k → ∀ (f : (Fin k → Bool) → Bool) (y : Fin k → V),
       Function.Injective y → ∃ φ : PropBasisFormula G V, φ.vars ⊆ Set.range y ∧ φ.semFun y = f :=
@@ -743,9 +885,11 @@ lemma isFuncComplete_def (V : Type u) (G : Set BooleanOp) : IsFuncComplete V G =
 /-- Expressive completeness of a Boolean basis `G` over `V`. -/
 def IsComplete (V : Type u) (G : Set BooleanOp) : Prop :=
   ∀ ψ : PropBasisFormula deMorganBasis V, ∃ φ : PropBasisFormula G V, PropBasisFormula.Equiv φ ψ
+
 lemma isComplete_def (V : Type u) (G : Set BooleanOp) : IsComplete V G =
     (∀ ψ : PropBasisFormula deMorganBasis V,
       ∃ φ : PropBasisFormula G V, PropBasisFormula.Equiv φ ψ) := rfl
+
 @[simp, grind =] theorem isComplete_iff {V : Type u} {G : Set BooleanOp} :
     IsComplete V G ↔ ∀ ψ : PropBasisFormula deMorganBasis V,
       ∃ φ : PropBasisFormula G V, PropBasisFormula.Equiv φ ψ := Iff.rfl
@@ -756,6 +900,7 @@ theorem IsFuncComplete.mono {V : Type u} {G₁ G₂ : Set BooleanOp} (h : G₁ �
   let ⟨φ, hvars, hsem⟩ := hG k hk f y hy
   ⟨φ.castLE h, by simpa using hvars,
     funext fun a ↦ by simpa [PropBasisFormula.semFun_apply] using congrFun hsem a⟩
+
 theorem IsComplete.mono {V : Type u} {G₁ G₂ : Set BooleanOp} (h : G₁ ⊆ G₂)
     (hG : IsComplete V G₁) : IsComplete V G₂ := fun ψ ↦
   let ⟨φ, hφ⟩ := hG ψ; ⟨φ.castLE h, hφ.castLE_left h⟩
@@ -763,10 +908,13 @@ theorem IsComplete.mono {V : Type u} {G₁ G₂ : Set BooleanOp} (h : G₁ ⊆ G
 /-- The De Morgan and extended De Morgan bases are functionally and expressively complete. -/
 theorem isFuncComplete_deMorganBasis (V : Type u) : IsFuncComplete V deMorganBasis :=
   fun k _ f _ hy ↦ PropBasisFormula.exists_deMorgan_semFun_eq k f hy
+
 theorem isComplete_deMorganBasis (V : Type u) : IsComplete V deMorganBasis :=
   fun ψ ↦ ⟨ψ, PropBasisFormula.Equiv.refl ψ⟩
+
 theorem isComplete_extDeMorganBasis (V : Type u) : IsComplete V extDeMorganBasis :=
   (isComplete_deMorganBasis V).mono deMorganBasis_subset_extDeMorganBasis
+
 theorem isFuncComplete_extDeMorganBasis (V : Type u) : IsFuncComplete V extDeMorganBasis :=
   (isFuncComplete_deMorganBasis V).mono deMorganBasis_subset_extDeMorganBasis
 

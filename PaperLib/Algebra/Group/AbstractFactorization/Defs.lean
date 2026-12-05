@@ -81,18 +81,23 @@ variable {M : Type*}
 -/
 def PreorderStrict (r : M → M → Prop) (u v : M) : Prop :=
   r u v ∧ ¬ r v u
+
 /-- Definitional unfolding of `PaperLib.Monoid.PreorderStrict`. -/
 lemma preorderStrict_def (r : M → M → Prop) (u v : M) :
     PreorderStrict r u v = (r u v ∧ ¬ r v u) := by rfl
+
 /-- Characterization of `PaperLib.Monoid.PreorderStrict`. -/
 @[simp, grind =] theorem preorderStrict_iff {r : M → M → Prop} {u v : M} :
     PreorderStrict r u v ↔ r u v ∧ ¬ r v u := Iff.rfl
+
 /-- `PaperLib.Monoid.PreorderStrict r` is irreflexive for every relation $r$. -/
 theorem PreorderStrict.irrefl {r : M → M → Prop} (u : M) : ¬ PreorderStrict r u u :=
   fun h ↦ h.2 h.1
+
 /-- `PaperLib.Monoid.PreorderStrict r` is asymmetric for every relation $r$. -/
 theorem PreorderStrict.asymm {r : M → M → Prop} {u v : M} (h : PreorderStrict r u v) :
     ¬ PreorderStrict r v u := fun h' ↦ h.2 h'.1
+
 /-- Elements related by `PaperLib.Monoid.PreorderStrict r` are distinct. -/
 theorem PreorderStrict.ne {r : M → M → Prop} {u v : M} (h : PreorderStrict r u v) : u ≠ v :=
   fun heq ↦ PreorderStrict.irrefl v (heq ▸ h)
@@ -107,9 +112,11 @@ variable {M : Type*} [Monoid M]
 $r(1, u)$ and $r(u, 1)$ both hold. -/
 def IsPreorderUnit (r : M → M → Prop) (u : M) : Prop :=
   r 1 u ∧ r u 1
+
 /-- Definitional unfolding of `PaperLib.Monoid.IsPreorderUnit`. -/
 lemma isPreorderUnit_def (r : M → M → Prop) (u : M) :
     IsPreorderUnit r u = (r 1 u ∧ r u 1) := by rfl
+
 /-- Characterization of `PaperLib.Monoid.IsPreorderUnit`. -/
 @[simp, grind =] theorem isPreorderUnit_iff {r : M → M → Prop} {u : M} :
     IsPreorderUnit r u ↔ r 1 u ∧ r u 1 := Iff.rfl
@@ -120,12 +127,14 @@ def IsPreorderIrreducible (r : M → M → Prop) (a : M) : Prop :=
   ¬ IsPreorderUnit r a ∧
     ∀ x y : M, ¬ IsPreorderUnit r x → ¬ IsPreorderUnit r y →
       PreorderStrict r x a → PreorderStrict r y a → a ≠ x * y
+
 /-- Definitional unfolding of `PaperLib.Monoid.IsPreorderIrreducible`. -/
 lemma isPreorderIrreducible_def (r : M → M → Prop) (a : M) :
     IsPreorderIrreducible r a =
       (¬ IsPreorderUnit r a ∧
         ∀ x y : M, ¬ IsPreorderUnit r x → ¬ IsPreorderUnit r y →
           PreorderStrict r x a → PreorderStrict r y a → a ≠ x * y) := by rfl
+
 /-- Characterization of `PaperLib.Monoid.IsPreorderIrreducible`. -/
 @[grind =] theorem isPreorderIrreducible_iff {r : M → M → Prop} {a : M} :
     IsPreorderIrreducible r a ↔
@@ -137,11 +146,13 @@ lemma isPreorderIrreducible_def (r : M → M → Prop) (a : M) :
 as $a = x y$ with both $x$ and $y$ non-$r$-units. -/
 def IsPreorderAtom (r : M → M → Prop) (a : M) : Prop :=
   ¬ IsPreorderUnit r a ∧ ∀ x y : M, ¬ IsPreorderUnit r x → ¬ IsPreorderUnit r y → a ≠ x * y
+
 /-- Definitional unfolding of `PaperLib.Monoid.IsPreorderAtom`. -/
 lemma isPreorderAtom_def (r : M → M → Prop) (a : M) :
     IsPreorderAtom r a =
       (¬ IsPreorderUnit r a ∧
         ∀ x y : M, ¬ IsPreorderUnit r x → ¬ IsPreorderUnit r y → a ≠ x * y) := by rfl
+
 /-- Characterization of `PaperLib.Monoid.IsPreorderAtom`. -/
 @[grind =] theorem isPreorderAtom_iff {r : M → M → Prop} {a : M} :
     IsPreorderAtom r a ↔
@@ -152,10 +163,12 @@ lemma isPreorderAtom_def (r : M → M → Prop) (a : M) :
 strictly $r$-below $a$ is an $r$-unit. -/
 def IsPreorderQuark (r : M → M → Prop) (a : M) : Prop :=
   ¬ IsPreorderUnit r a ∧ ∀ b : M, PreorderStrict r b a → IsPreorderUnit r b
+
 /-- Definitional unfolding of `PaperLib.Monoid.IsPreorderQuark`. -/
 lemma isPreorderQuark_def (r : M → M → Prop) (a : M) :
     IsPreorderQuark r a =
       (¬ IsPreorderUnit r a ∧ ∀ b : M, PreorderStrict r b a → IsPreorderUnit r b) := by rfl
+
 /-- Characterization of `PaperLib.Monoid.IsPreorderQuark`. -/
 @[grind =] theorem isPreorderQuark_iff {r : M → M → Prop} {a : M} :
     IsPreorderQuark r a ↔
@@ -165,6 +178,7 @@ lemma isPreorderQuark_def (r : M → M → Prop) (a : M) :
 theorem IsPreorderAtom.isPreorderIrreducible {r : M → M → Prop} {a : M}
     (ha : IsPreorderAtom r a) : IsPreorderIrreducible r a :=
   ⟨ha.1, fun x y hx hy _ _ ↦ ha.2 x y hx hy⟩
+
 /-- Every $r$-quark in a monoid $M$ is $r$-irreducible. -/
 theorem IsPreorderQuark.isPreorderIrreducible {r : M → M → Prop} {a : M}
     (ha : IsPreorderQuark r a) : IsPreorderIrreducible r a :=
@@ -181,17 +195,22 @@ variable {M : Type*} [Monoid M]
 /-- Two-sided divisibility in a monoid $M$: $x \mid_M y$ iff $\exists u, v \in M,\, u x v = y$. -/
 def TwoSidedDvd (x y : M) : Prop :=
   ∃ u v : M, u * x * v = y
+
 /-- Definitional unfolding of `PaperLib.Monoid.TwoSidedDvd`. -/
 lemma twoSidedDvd_def (x y : M) : TwoSidedDvd x y = ∃ u v : M, u * x * v = y := by rfl
+
 /-- Characterization of `PaperLib.Monoid.TwoSidedDvd`. -/
 @[grind =] theorem twoSidedDvd_iff {x y : M} :
     TwoSidedDvd x y ↔ ∃ u v : M, u * x * v = y := Iff.rfl
+
 /-- On any monoid $M$, two-sided divisibility $x \mid_M y$ coincides with Green's two-sided
 quasi-order $y \le_{\mathcal{J}} x$. -/
 theorem twoSidedDvd_iff_greenJLE {x y : M} : TwoSidedDvd x y ↔ Semigroup.GreenJLE y x :=
   Semigroup.greenJLE_monoid_iff.symm
+
 /-- Reflexivity of `Monoid.TwoSidedDvd`. -/
 @[refl] theorem TwoSidedDvd.refl (x : M) : TwoSidedDvd x x := ⟨1, 1, by rw [one_mul, mul_one]⟩
+
 /-- Transitivity of `Monoid.TwoSidedDvd`. -/
 theorem TwoSidedDvd.trans {x y z : M} (hxy : TwoSidedDvd x y) (hyz : TwoSidedDvd y z) :
     TwoSidedDvd x z :=
@@ -200,12 +219,16 @@ theorem TwoSidedDvd.trans {x y z : M} (hxy : TwoSidedDvd x y) (hyz : TwoSidedDvd
   ⟨u₂ * u₁, v₁ * v₂, by
     calc (u₂ * u₁) * x * (v₁ * v₂) = u₂ * (u₁ * x * v₁) * v₂ := by simp only [mul_assoc]
       _ = z := by rw [h₁, h₂]⟩
+
 /-- The identity element $1 \in M$ two-sided divides every element of $M$. -/
 theorem one_twoSidedDvd (x : M) : TwoSidedDvd 1 x := ⟨x, 1, by rw [mul_one, mul_one]⟩
+
 /-- Every element $y \in M$ two-sided divides $x y$. -/
 theorem twoSidedDvd_mul_left (x y : M) : TwoSidedDvd y (x * y) := ⟨x, 1, mul_one (x * y)⟩
+
 /-- Every element $x \in M$ two-sided divides $x y$. -/
 theorem twoSidedDvd_mul_right (x y : M) : TwoSidedDvd x (x * y) := ⟨1, y, by rw [one_mul]⟩
+
 /-- Monoid homomorphisms preserve `Monoid.TwoSidedDvd`. -/
 theorem TwoSidedDvd.map {N : Type*} [Monoid N] (f : M →* N) {x y : M} (h : TwoSidedDvd x y) :
     TwoSidedDvd (f x) (f y) :=
@@ -214,30 +237,38 @@ theorem TwoSidedDvd.map {N : Type*} [Monoid N] (f : M →* N) {x y : M} (h : Two
 /-- Two-sided association in a monoid $M$: $x \mid_M y$ and $y \mid_M x$. -/
 def TwoSidedAssociated (x y : M) : Prop :=
   TwoSidedDvd x y ∧ TwoSidedDvd y x
+
 /-- Definitional unfolding of `Monoid.TwoSidedAssociated`. -/
 lemma twoSidedAssociated_def (x y : M) :
     TwoSidedAssociated x y = (TwoSidedDvd x y ∧ TwoSidedDvd y x) := by rfl
+
 /-- Characterization of `Monoid.TwoSidedAssociated`. -/
 @[simp, grind =] theorem twoSidedAssociated_iff {x y : M} :
     TwoSidedAssociated x y ↔ TwoSidedDvd x y ∧ TwoSidedDvd y x := Iff.rfl
+
 /-- On any monoid $M$, `Monoid.TwoSidedAssociated` coincides with Green's $\mathcal{J}$-relation
 `Semigroup.GreenJ`. -/
 theorem twoSidedAssociated_iff_greenJ {x y : M} :
     TwoSidedAssociated x y ↔ Semigroup.GreenJ x y :=
   (and_congr twoSidedDvd_iff_greenJLE twoSidedDvd_iff_greenJLE).trans and_comm
+
 /-- Reflexivity of `Monoid.TwoSidedAssociated`. -/
 @[refl] theorem TwoSidedAssociated.refl (x : M) : TwoSidedAssociated x x :=
   ⟨TwoSidedDvd.refl x, TwoSidedDvd.refl x⟩
+
 /-- Symmetry of `Monoid.TwoSidedAssociated`. -/
 @[symm] theorem TwoSidedAssociated.symm {x y : M} (h : TwoSidedAssociated x y) :
     TwoSidedAssociated y x := ⟨h.2, h.1⟩
+
 /-- Transitivity of `Monoid.TwoSidedAssociated`. -/
 theorem TwoSidedAssociated.trans {x y z : M} (hxy : TwoSidedAssociated x y)
     (hyz : TwoSidedAssociated y z) : TwoSidedAssociated x z :=
   ⟨hxy.1.trans hyz.1, hyz.2.trans hxy.2⟩
+
 /-- `Monoid.TwoSidedAssociated` is an equivalence relation on $M$. -/
 theorem twoSidedAssociated_equivalence : Equivalence (TwoSidedAssociated (M := M)) :=
   ⟨.refl, .symm, .trans⟩
+
 variable (M) in
 /-- Setoid on $M$ induced by `Monoid.TwoSidedAssociated`. -/
 def twoSidedAssociatedSetoid : Setoid M := ⟨TwoSidedAssociated, twoSidedAssociated_equivalence⟩
@@ -245,12 +276,15 @@ def twoSidedAssociatedSetoid : Setoid M := ⟨TwoSidedAssociated, twoSidedAssoci
 /-- Proper two-sided divisibility in a monoid $M$: $x \mid_M y$ and $y \nmid_M x$. -/
 def ProperTwoSidedDvd (x y : M) : Prop :=
   TwoSidedDvd x y ∧ ¬ TwoSidedDvd y x
+
 /-- Definitional unfolding of `Monoid.ProperTwoSidedDvd`. -/
 lemma properTwoSidedDvd_def (x y : M) :
     ProperTwoSidedDvd x y = (TwoSidedDvd x y ∧ ¬ TwoSidedDvd y x) := by rfl
+
 /-- Characterization of `Monoid.ProperTwoSidedDvd`. -/
 @[simp, grind =] theorem properTwoSidedDvd_iff {x y : M} :
     ProperTwoSidedDvd x y ↔ TwoSidedDvd x y ∧ ¬ TwoSidedDvd y x := Iff.rfl
+
 /-- `Monoid.ProperTwoSidedDvd` is the strict preorder relation induced by `Monoid.TwoSidedDvd`. -/
 theorem properTwoSidedDvd_iff_preorderStrict {x y : M} :
     ProperTwoSidedDvd x y ↔ PreorderStrict TwoSidedDvd x y := Iff.rfl
@@ -258,10 +292,13 @@ theorem properTwoSidedDvd_iff_preorderStrict {x y : M} :
 /-- An element $x$ of a monoid $M$ is a *unit-divisor* if $x$ two-sided divides $1$. -/
 def IsUnitDivisor (x : M) : Prop :=
   TwoSidedDvd x 1
+
 /-- Definitional unfolding of `Monoid.IsUnitDivisor`. -/
 lemma isUnitDivisor_def (x : M) : IsUnitDivisor x = TwoSidedDvd x 1 := by rfl
+
 /-- Characterization of `Monoid.IsUnitDivisor`. -/
 @[simp, grind =] theorem isUnitDivisor_iff {x : M} : IsUnitDivisor x ↔ TwoSidedDvd x 1 := Iff.rfl
+
 /-- Unit-divisors in $M$ coincide with preorder units of `Monoid.TwoSidedDvd`. -/
 theorem isUnitDivisor_iff_isPreorderUnit {x : M} :
     IsUnitDivisor x ↔ IsPreorderUnit TwoSidedDvd x :=
@@ -270,14 +307,18 @@ theorem isUnitDivisor_iff_isPreorderUnit {x : M} :
 /-- Every unit of a monoid $M$ is a unit-divisor. -/
 theorem isUnitDivisor_of_isUnit {x : M} (hx : IsUnit x) : IsUnitDivisor x :=
   let ⟨y, hy⟩ := hx.exists_right_inv; ⟨1, y, by rw [one_mul, hy]⟩
+
 /-- The identity element $1 \in M$ is a unit-divisor. -/
 theorem isUnitDivisor_one : IsUnitDivisor (1 : M) := isUnitDivisor_of_isUnit isUnit_one
+
 /-- Every unit-divisor in $M$ two-sided divides every element of $M$. -/
 theorem IsUnitDivisor.twoSidedDvd_all {x : M} (hx : IsUnitDivisor x) (y : M) : TwoSidedDvd x y :=
   hx.trans (one_twoSidedDvd y)
+
 /-- Any two-sided divisor of a unit-divisor is again a unit-divisor. -/
 theorem isUnitDivisor_of_twoSidedDvd {x y : M} (hxy : TwoSidedDvd x y) (hy : IsUnitDivisor y) :
     IsUnitDivisor x := hxy.trans hy
+
 /-- In a Dedekind-finite monoid $M$, an element is a unit-divisor if and only if it is a unit. -/
 theorem isUnitDivisor_iff_isUnit [IsDedekindFiniteMonoid M] {x : M} :
     IsUnitDivisor x ↔ IsUnit x :=
@@ -289,9 +330,11 @@ theorem isUnitDivisor_iff_isUnit [IsDedekindFiniteMonoid M] {x : M} :
 respect to `PaperLib.Monoid.TwoSidedDvd`. -/
 def IsIrreducibleDiv (a : M) : Prop :=
   IsPreorderIrreducible TwoSidedDvd a
+
 /-- Definitional unfolding of `PaperLib.Monoid.IsIrreducibleDiv`. -/
 lemma isIrreducibleDiv_def (a : M) :
     IsIrreducibleDiv a = IsPreorderIrreducible TwoSidedDvd a := by rfl
+
 /-- Characterization of `PaperLib.Monoid.IsIrreducibleDiv` in terms of unit-divisors and proper
 two-sided divisibility. -/
 @[grind =] theorem isIrreducibleDiv_iff {a : M} :
@@ -306,18 +349,22 @@ two-sided divisibility. -/
 to `PaperLib.Monoid.TwoSidedDvd`. -/
 def IsAtomDiv (a : M) : Prop :=
   IsPreorderAtom TwoSidedDvd a
+
 /-- Definitional unfolding of `PaperLib.Monoid.IsAtomDiv`. -/
 lemma isAtomDiv_def (a : M) : IsAtomDiv a = IsPreorderAtom TwoSidedDvd a := by rfl
+
 /-- Characterization of `PaperLib.Monoid.IsAtomDiv` in terms of unit-divisors. -/
 @[grind =] theorem isAtomDiv_iff {a : M} :
     IsAtomDiv a ↔
       ¬ IsUnitDivisor a ∧ ∀ x y : M, ¬ IsUnitDivisor x → ¬ IsUnitDivisor y → a ≠ x * y := by
   simp only [isAtomDiv_def, isPreorderAtom_iff, ← isUnitDivisor_iff_isPreorderUnit]
+
 /-- In a Dedekind-finite monoid $M$, an element is a divisibility-atom if and only if it is a
 non-unit that does not factor as a product of two non-units. -/
 theorem isAtomDiv_iff_of_isDedekindFinite [IsDedekindFiniteMonoid M] {a : M} :
     IsAtomDiv a ↔ ¬ IsUnit a ∧ ∀ x y : M, ¬ IsUnit x → ¬ IsUnit y → a ≠ x * y := by
   simp only [isAtomDiv_iff, isUnitDivisor_iff_isUnit]
+
 /-- No divisibility-atom in a monoid $M$ is idempotent. -/
 theorem IsAtomDiv.not_isIdempotentElem {a : M} (ha : IsAtomDiv a) : ¬ IsIdempotentElem a :=
   fun hid ↦ (isAtomDiv_iff.mp ha).2 a a (isAtomDiv_iff.mp ha).1 (isAtomDiv_iff.mp ha).1 hid.eq.symm
@@ -326,14 +373,17 @@ theorem IsAtomDiv.not_isIdempotentElem {a : M} (ha : IsAtomDiv a) : ¬ IsIdempot
 to `PaperLib.Monoid.TwoSidedDvd`. -/
 def IsQuarkDiv (a : M) : Prop :=
   IsPreorderQuark TwoSidedDvd a
+
 /-- Definitional unfolding of `PaperLib.Monoid.IsQuarkDiv`. -/
 lemma isQuarkDiv_def (a : M) : IsQuarkDiv a = IsPreorderQuark TwoSidedDvd a := by rfl
+
 /-- Characterization of `PaperLib.Monoid.IsQuarkDiv` in terms of unit-divisors and proper
 two-sided divisibility. -/
 @[grind =] theorem isQuarkDiv_iff {a : M} :
     IsQuarkDiv a ↔ ¬ IsUnitDivisor a ∧ ∀ b : M, ProperTwoSidedDvd b a → IsUnitDivisor b := by
   simp only [isQuarkDiv_def, isPreorderQuark_iff, ← isUnitDivisor_iff_isPreorderUnit,
     ← properTwoSidedDvd_iff_preorderStrict]
+
 /-- Characterization of `Monoid.IsQuarkDiv`: $a$ is a quark if and only if it is not a
 unit-divisor and every two-sided divisor of $a$ is either a unit-divisor or two-sided associated to
 $a$. -/
@@ -350,6 +400,7 @@ theorem isQuarkDiv_iff_forall_twoSidedDvd {a : M} :
 /-- Every divisibility-atom in a monoid $M$ is divisibility-irreducible. -/
 theorem IsAtomDiv.isIrreducibleDiv {a : M} (ha : IsAtomDiv a) : IsIrreducibleDiv a :=
   IsPreorderAtom.isPreorderIrreducible ha
+
 /-- Every divisibility-quark in a monoid $M$ is divisibility-irreducible. -/
 theorem IsQuarkDiv.isIrreducibleDiv {a : M} (ha : IsQuarkDiv a) : IsIrreducibleDiv a :=
   IsPreorderQuark.isPreorderIrreducible ha
@@ -357,9 +408,11 @@ theorem IsQuarkDiv.isIrreducibleDiv {a : M} (ha : IsQuarkDiv a) : IsIrreducibleD
 variable (M) in
 /-- The set of divisibility-irreducible elements of a monoid $M$. -/
 def irreducibleDivSet : Set M := {a | IsIrreducibleDiv a}
+
 variable (M) in
 /-- Definitional unfolding of `Monoid.irreducibleDivSet`. -/
 lemma irreducibleDivSet_def : irreducibleDivSet M = {a | IsIrreducibleDiv a} := by rfl
+
 /-- Membership characterization of `Monoid.irreducibleDivSet`. -/
 @[simp, grind =] theorem mem_irreducibleDivSet {a : M} :
     a ∈ irreducibleDivSet M ↔ IsIrreducibleDiv a := Iff.rfl
@@ -367,24 +420,29 @@ lemma irreducibleDivSet_def : irreducibleDivSet M = {a | IsIrreducibleDiv a} := 
 variable (M) in
 /-- The set of divisibility-atoms of a monoid $M$. -/
 def atomDivSet : Set M := {a | IsAtomDiv a}
+
 variable (M) in
 /-- Definitional unfolding of `Monoid.atomDivSet`. -/
 lemma atomDivSet_def : atomDivSet M = {a | IsAtomDiv a} := by rfl
+
 /-- Membership characterization of `Monoid.atomDivSet`. -/
 @[simp, grind =] theorem mem_atomDivSet {a : M} : a ∈ atomDivSet M ↔ IsAtomDiv a := Iff.rfl
 
 variable (M) in
 /-- The set of divisibility-quarks of a monoid $M$. -/
 def quarkDivSet : Set M := {a | IsQuarkDiv a}
+
 variable (M) in
 /-- Definitional unfolding of `Monoid.quarkDivSet`. -/
 lemma quarkDivSet_def : quarkDivSet M = {a | IsQuarkDiv a} := by rfl
+
 /-- Membership characterization of `Monoid.quarkDivSet`. -/
 @[simp, grind =] theorem mem_quarkDivSet {a : M} : a ∈ quarkDivSet M ↔ IsQuarkDiv a := Iff.rfl
 
 /-- Every divisibility-atom belongs to `Monoid.irreducibleDivSet`. -/
 theorem atomDivSet_subset_irreducibleDivSet : atomDivSet M ⊆ irreducibleDivSet M :=
   fun _ ↦ IsAtomDiv.isIrreducibleDiv
+
 /-- Every divisibility-quark belongs to `Monoid.irreducibleDivSet`. -/
 theorem quarkDivSet_subset_irreducibleDivSet : quarkDivSet M ⊆ irreducibleDivSet M :=
   fun _ ↦ IsQuarkDiv.isIrreducibleDiv
@@ -397,15 +455,19 @@ section StructuralPredicates
 
 /-- A monoid $M$ is *reduced* if its only unit is $1$. -/
 def IsReduced (M : Type*) [Monoid M] : Prop := ∀ u : Mˣ, u = 1
+
 /-- Definitional unfolding of `Monoid.IsReduced`. -/
 lemma isReduced_def (M : Type*) [Monoid M] : IsReduced M = ∀ u : Mˣ, u = 1 := by rfl
+
 /-- Characterization of `Monoid.IsReduced`. -/
 @[grind =] theorem isReduced_iff {M : Type*} [Monoid M] :
     IsReduced M ↔ ∀ u : Mˣ, u = 1 := Iff.rfl
+
 /-- A monoid $M$ is reduced if and only if its group of units $M^\times$ is subsingleton. -/
 theorem isReduced_iff_subsingleton_units {M : Type*} [Monoid M] :
     IsReduced M ↔ Subsingleton Mˣ :=
   ⟨fun h ↦ subsingleton_of_forall_eq 1 h, fun _ u ↦ Subsingleton.elim u 1⟩
+
 /-- A monoid $M$ is reduced if and only if every unit of $M$ equals $1$. -/
 theorem isReduced_iff_forall_isUnit {M : Type*} [Monoid M] :
     IsReduced M ↔ ∀ x : M, IsUnit x → x = 1 :=
@@ -415,9 +477,11 @@ theorem isReduced_iff_forall_isUnit {M : Type*} [Monoid M] :
 non-unit. -/
 def IsAcyclic (M : Type*) [Monoid M] : Prop :=
   ∀ u v x : M, (¬ IsUnit u ∨ ¬ IsUnit v) → x ≠ u * x * v
+
 /-- Definitional unfolding of `PaperLib.Monoid.IsAcyclic`. -/
 lemma isAcyclic_def (M : Type*) [Monoid M] :
     IsAcyclic M = ∀ u v x : M, (¬ IsUnit u ∨ ¬ IsUnit v) → x ≠ u * x * v := by rfl
+
 /-- Characterization of `PaperLib.Monoid.IsAcyclic`. -/
 @[grind =] theorem isAcyclic_iff {M : Type*} [Monoid M] :
     IsAcyclic M ↔ ∀ u v x : M, (¬ IsUnit u ∨ ¬ IsUnit v) → x ≠ u * x * v := Iff.rfl
@@ -500,17 +564,21 @@ theorem IsAcyclic.isQuarkDiv_iff_isIrreducibleDiv {M : Type*} [Monoid M] (h : Is
 -/
 def IsUnitCancellative (M : Type*) [Monoid M] : Prop :=
   ∀ x y : M, ¬ IsUnit y → x * y ≠ x ∧ y * x ≠ x
+
 /-- Definitional unfolding of `Monoid.IsUnitCancellative`. -/
 lemma isUnitCancellative_def (M : Type*) [Monoid M] :
     IsUnitCancellative M = ∀ x y : M, ¬ IsUnit y → x * y ≠ x ∧ y * x ≠ x := by rfl
+
 /-- Characterization of `PaperLib.Monoid.IsUnitCancellative`. -/
 @[grind =] theorem isUnitCancellative_iff {M : Type*} [Monoid M] :
     IsUnitCancellative M ↔ ∀ x y : M, ¬ IsUnit y → x * y ≠ x ∧ y * x ≠ x := Iff.rfl
+
 /-- Every acyclic monoid is unit-cancellative. -/
 theorem IsAcyclic.isUnitCancellative {M : Type*} [Monoid M] (h : IsAcyclic M) :
     IsUnitCancellative M := fun x y hy ↦
   ⟨fun hxy ↦ h 1 y x (Or.inr hy) (by rw [one_mul, hxy]),
    fun hyx ↦ h y 1 x (Or.inl hy) (by rw [mul_one, hyx])⟩
+
 /-- In a commutative monoid $M$, unit-cancellativity is equivalent to acyclicity. -/
 theorem isUnitCancellative_iff_isAcyclic {M : Type*} [CommMonoid M] :
     IsUnitCancellative M ↔ IsAcyclic M := by
@@ -521,6 +589,7 @@ theorem isUnitCancellative_iff_isAcyclic {M : Type*} [CommMonoid M] :
   refine (huc x (u * v) hnuv).1 ?_
   calc x * (u * v) = u * x * v := by rw [mul_left_comm, mul_assoc]
     _ = x := huxv.symm
+
 /-- Every commutative cancellative monoid is acyclic. -/
 theorem isAcyclic_of_isCancelMul {M : Type*} [CommMonoid M] [IsCancelMul M] : IsAcyclic M := by
   refine isUnitCancellative_iff_isAcyclic.mp fun x y hy ↦ ⟨fun hxy ↦ hy ?_, fun hyx ↦ hy ?_⟩
@@ -583,9 +652,11 @@ theorem isPeriodic_iff_forall_finite_submonoid {M : Type*} [Monoid M] :
 $S$ belongs to $S$. -/
 def IsDivisorClosed {M : Type*} [Monoid M] (S : Submonoid M) : Prop :=
   ∀ x y : M, x ∈ S → TwoSidedDvd y x → y ∈ S
+
 /-- Definitional unfolding of `Monoid.IsDivisorClosed`. -/
 lemma isDivisorClosed_def {M : Type*} [Monoid M] (S : Submonoid M) :
     IsDivisorClosed S = ∀ x y : M, x ∈ S → TwoSidedDvd y x → y ∈ S := by rfl
+
 /-- Characterization of `PaperLib.Monoid.IsDivisorClosed`. -/
 @[grind =] theorem isDivisorClosed_iff {M : Type*} [Monoid M] {S : Submonoid M} :
     IsDivisorClosed S ↔ ∀ x y : M, x ∈ S → TwoSidedDvd y x → y ∈ S := Iff.rfl
@@ -602,20 +673,24 @@ theorem IsDivisorClosed.twoSidedDvd_iff (hS : IsDivisorClosed S) {x y : S} :
   have hu : u ∈ S := hS y u y.2 ⟨1, (x : M) * v, by rw [one_mul, ← mul_assoc, huv]⟩
   have hv : v ∈ S := hS y v y.2 ⟨u * (x : M), 1, by rw [mul_one, huv]⟩
   exact ⟨⟨u, hu⟩, ⟨v, hv⟩, Subtype.ext huv⟩
+
 /-- Two-sided association in a divisor-closed submonoid $S \le M$ agrees with two-sided
 association in $M$. -/
 theorem IsDivisorClosed.twoSidedAssociated_iff (hS : IsDivisorClosed S) {x y : S} :
     TwoSidedAssociated x y ↔ TwoSidedAssociated (x : M) (y : M) :=
   and_congr hS.twoSidedDvd_iff hS.twoSidedDvd_iff
+
 /-- Proper two-sided divisibility in a divisor-closed submonoid $S \le M$ agrees with proper
 two-sided divisibility in $M$. -/
 theorem IsDivisorClosed.properTwoSidedDvd_iff (hS : IsDivisorClosed S) {x y : S} :
     ProperTwoSidedDvd x y ↔ ProperTwoSidedDvd (x : M) (y : M) :=
   and_congr hS.twoSidedDvd_iff (not_congr hS.twoSidedDvd_iff)
+
 /-- Unit-divisors in a divisor-closed submonoid $S \le M$ coincide with elements of $S$ that are
 unit-divisors in $M$. -/
 theorem IsDivisorClosed.isUnitDivisor_iff (hS : IsDivisorClosed S) {x : S} :
     IsUnitDivisor x ↔ IsUnitDivisor (x : M) := hS.twoSidedDvd_iff (y := 1)
+
 /-- Divisibility-irreducibles in a divisor-closed submonoid $S \le M$ coincide with elements of $S$
 that are divisibility-irreducible in $M$. -/
 theorem IsDivisorClosed.isIrreducibleDiv_iff (hS : IsDivisorClosed S) {a : S} :
@@ -629,6 +704,7 @@ theorem IsDivisorClosed.isIrreducibleDiv_iff (hS : IsDivisorClosed S) {a : S} :
   have hyS : y ∈ S := hS a y a.2 hpy.1
   exact h ⟨x, hxS⟩ ⟨y, hyS⟩ (mt hS.isUnitDivisor_iff.mp hx) (mt hS.isUnitDivisor_iff.mp hy)
     (hS.properTwoSidedDvd_iff.mpr hpx) (hS.properTwoSidedDvd_iff.mpr hpy) (Subtype.ext hxy)
+
 /-- Divisibility-atoms in a divisor-closed submonoid $S \le M$ coincide with elements of $S$ that
 are divisibility-atoms in $M$. -/
 theorem IsDivisorClosed.isAtomDiv_iff (hS : IsDivisorClosed S) {a : S} :
@@ -641,6 +717,7 @@ theorem IsDivisorClosed.isAtomDiv_iff (hS : IsDivisorClosed S) {a : S} :
   have hyS : y ∈ S := hS a y a.2 (hxy ▸ twoSidedDvd_mul_left x y)
   exact h ⟨x, hxS⟩ ⟨y, hyS⟩ (mt hS.isUnitDivisor_iff.mp hx) (mt hS.isUnitDivisor_iff.mp hy)
     (Subtype.ext hxy)
+
 /-- Divisibility-quarks in a divisor-closed submonoid $S \le M$ coincide with elements of $S$ that
 are divisibility-quarks in $M$. -/
 theorem IsDivisorClosed.isQuarkDiv_iff (hS : IsDivisorClosed S) {a : S} :
@@ -656,24 +733,30 @@ end DivisorClosedTransfer
 /-- Predicate stating that the non-units of a monoid $M$ are closed under multiplication. -/
 def IsNonUnitsSubsemigroup (M : Type*) [Monoid M] : Prop :=
   ∀ x y : M, ¬ IsUnit x → ¬ IsUnit y → ¬ IsUnit (x * y)
+
 /-- Definitional unfolding of `PaperLib.Monoid.IsNonUnitsSubsemigroup`. -/
 lemma isNonUnitsSubsemigroup_def (M : Type*) [Monoid M] :
     IsNonUnitsSubsemigroup M = ∀ x y : M, ¬ IsUnit x → ¬ IsUnit y → ¬ IsUnit (x * y) := by rfl
+
 /-- Characterization of `PaperLib.Monoid.IsNonUnitsSubsemigroup`. -/
 @[grind =] theorem isNonUnitsSubsemigroup_iff {M : Type*} [Monoid M] :
     IsNonUnitsSubsemigroup M ↔ ∀ x y : M, ¬ IsUnit x → ¬ IsUnit y → ¬ IsUnit (x * y) := Iff.rfl
+
 /-- In any Dedekind-finite monoid $M$, the non-units form a subsemigroup. -/
 theorem isNonUnitsSubsemigroup_of_isDedekindFinite {M : Type*} [Monoid M]
     [IsDedekindFiniteMonoid M] : IsNonUnitsSubsemigroup M :=
   fun _ _ hx _ hxy ↦ hx (isUnit_of_mul_isUnit_left hxy)
+
 /-- The subsemigroup of non-units of $M$, constructed from `Monoid.IsNonUnitsSubsemigroup M`. -/
 def nonUnitsSubsemigroup (M : Type*) [Monoid M] (h : IsNonUnitsSubsemigroup M) :
     Subsemigroup M where
   carrier := {x : M | ¬ IsUnit x}
   mul_mem' hx hy := h _ _ hx hy
+
 /-- Membership characterization of `Monoid.nonUnitsSubsemigroup`. -/
 @[simp, grind =] theorem mem_nonUnitsSubsemigroup {M : Type*} [Monoid M]
     (h : IsNonUnitsSubsemigroup M) {x : M} : x ∈ nonUnitsSubsemigroup M h ↔ ¬ IsUnit x := Iff.rfl
+
 /-- The submonoid of $M$ consisting of $1$ together with all non-units, constructed from
 `Monoid.IsNonUnitsSubsemigroup M`. -/
 def nonUnitsWithOne (M : Type*) [Monoid M] (h : IsNonUnitsSubsemigroup M) : Submonoid M where
@@ -685,6 +768,7 @@ def nonUnitsWithOne (M : Type*) [Monoid M] (h : IsNonUnitsSubsemigroup M) : Subm
     · rcases hb with rfl | hb'
       · rw [mul_one]; exact Or.inr ha'
       · exact Or.inr (h a b ha' hb')
+
 /-- Membership characterization of `Monoid.nonUnitsWithOne`. -/
 @[simp, grind =] theorem mem_nonUnitsWithOne {M : Type*} [Monoid M]
     (h : IsNonUnitsSubsemigroup M) {x : M} :
@@ -704,17 +788,21 @@ variable {M N : Type*} [Monoid M] [Monoid N] (e : M ≃* N)
       simpa only [MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply] using
         TwoSidedDvd.map e.symm.toMonoidHom h,
     TwoSidedDvd.map e.toMonoidHom⟩
+
 /-- Multiplicative equivalences preserve and reflect `Monoid.TwoSidedAssociated`. -/
 @[grind =] theorem twoSidedAssociated_map_iff {x y : M} :
     TwoSidedAssociated (e x) (e y) ↔ TwoSidedAssociated x y :=
   and_congr (twoSidedDvd_map_iff e) (twoSidedDvd_map_iff e)
+
 /-- Multiplicative equivalences preserve and reflect `Monoid.ProperTwoSidedDvd`. -/
 @[grind =] theorem properTwoSidedDvd_map_iff {x y : M} :
     ProperTwoSidedDvd (e x) (e y) ↔ ProperTwoSidedDvd x y :=
   and_congr (twoSidedDvd_map_iff e) (not_congr (twoSidedDvd_map_iff e))
+
 /-- Multiplicative equivalences preserve and reflect `Monoid.IsUnitDivisor`. -/
 @[grind =] theorem isUnitDivisor_map_iff {x : M} : IsUnitDivisor (e x) ↔ IsUnitDivisor x := by
   rw [isUnitDivisor_iff, isUnitDivisor_iff, ← map_one e, twoSidedDvd_map_iff]
+
 /-- Multiplicative equivalences preserve and reflect `Monoid.IsIrreducibleDiv`. -/
 @[grind =] theorem isIrreducibleDiv_map_iff {a : M} :
     IsIrreducibleDiv (e a) ↔ IsIrreducibleDiv a := by
@@ -722,11 +810,13 @@ variable {M N : Type*} [Monoid M] [Monoid N] (e : M ≃* N)
   refine and_congr_right fun _ ↦ ?_
   simp only [e.surjective.forall, isUnitDivisor_map_iff, properTwoSidedDvd_map_iff, ← map_mul,
     e.injective.ne_iff]
+
 /-- Multiplicative equivalences preserve and reflect `Monoid.IsAtomDiv`. -/
 @[grind =] theorem isAtomDiv_map_iff {a : M} : IsAtomDiv (e a) ↔ IsAtomDiv a := by
   rw [isAtomDiv_iff, isAtomDiv_iff, isUnitDivisor_map_iff]
   refine and_congr_right fun _ ↦ ?_
   simp only [e.surjective.forall, isUnitDivisor_map_iff, ← map_mul, e.injective.ne_iff]
+
 /-- Multiplicative equivalences preserve and reflect `Monoid.IsQuarkDiv`. -/
 @[grind =] theorem isQuarkDiv_map_iff {a : M} : IsQuarkDiv (e a) ↔ IsQuarkDiv a := by
   rw [isQuarkDiv_iff, isQuarkDiv_iff, isUnitDivisor_map_iff]
@@ -742,10 +832,12 @@ variable {M N : Type*} [Monoid M] [Monoid N]
 theorem isReduced_congr (e : M ≃* N) : IsReduced M ↔ IsReduced N := by
   rw [isReduced_iff_forall_isUnit, isReduced_iff_forall_isUnit]
   simp only [e.surjective.forall, MulEquiv.isUnit_map, ← map_one e, e.injective.eq_iff]
+
 /-- Multiplicative equivalences preserve `Monoid.IsAcyclic`. -/
 theorem isAcyclic_congr (e : M ≃* N) : IsAcyclic M ↔ IsAcyclic N := by
   rw [isAcyclic_iff, isAcyclic_iff]
   simp only [e.surjective.forall, MulEquiv.isUnit_map, ← map_mul, e.injective.ne_iff]
+
 /-- Multiplicative equivalences preserve `Monoid.IsUnitCancellative`. -/
 theorem isUnitCancellative_congr (e : M ≃* N) : IsUnitCancellative M ↔ IsUnitCancellative N := by
   rw [isUnitCancellative_iff, isUnitCancellative_iff]
@@ -761,18 +853,22 @@ variable {M : Type*} [Monoid M]
 @[grind =] theorem twoSidedDvd_op_iff {x y : M} :
     TwoSidedDvd (MulOpposite.op x) (MulOpposite.op y) ↔ TwoSidedDvd x y :=
   twoSidedDvd_iff_greenJLE.trans (Semigroup.greenJLE_op_iff.trans twoSidedDvd_iff_greenJLE.symm)
+
 /-- Passing to `MulOpposite` preserves `Monoid.TwoSidedAssociated`. -/
 @[grind =] theorem twoSidedAssociated_op_iff {x y : M} :
     TwoSidedAssociated (MulOpposite.op x) (MulOpposite.op y) ↔ TwoSidedAssociated x y :=
   and_congr twoSidedDvd_op_iff twoSidedDvd_op_iff
+
 /-- Passing to `MulOpposite` preserves `Monoid.ProperTwoSidedDvd`. -/
 @[grind =] theorem properTwoSidedDvd_op_iff {x y : M} :
     ProperTwoSidedDvd (MulOpposite.op x) (MulOpposite.op y) ↔ ProperTwoSidedDvd x y :=
   and_congr twoSidedDvd_op_iff (not_congr twoSidedDvd_op_iff)
+
 /-- Passing to `MulOpposite` preserves `Monoid.IsUnitDivisor`. -/
 @[grind =] theorem isUnitDivisor_op_iff {x : M} :
     IsUnitDivisor (MulOpposite.op x) ↔ IsUnitDivisor x := by
   rw [isUnitDivisor_iff, isUnitDivisor_iff, ← MulOpposite.op_one, twoSidedDvd_op_iff]
+
 /-- Passing to `MulOpposite` preserves `Monoid.IsIrreducibleDiv`. -/
 @[grind =] theorem isIrreducibleDiv_op_iff {a : M} :
     IsIrreducibleDiv (MulOpposite.op a) ↔ IsIrreducibleDiv a := by
@@ -782,6 +878,7 @@ variable {M : Type*} [Monoid M]
     ← MulOpposite.op_mul, MulOpposite.op_injective.ne_iff]
   exact ⟨fun h x y hx hy hpx hpy ↦ h y x hy hx hpy hpx,
     fun h x y hx hy hpx hpy ↦ h y x hy hx hpy hpx⟩
+
 /-- Passing to `MulOpposite` preserves `Monoid.IsAtomDiv`. -/
 @[grind =] theorem isAtomDiv_op_iff {a : M} : IsAtomDiv (MulOpposite.op a) ↔ IsAtomDiv a := by
   rw [isAtomDiv_iff, isAtomDiv_iff, isUnitDivisor_op_iff]
@@ -789,16 +886,19 @@ variable {M : Type*} [Monoid M]
   simp only [MulOpposite.op_surjective.forall, isUnitDivisor_op_iff, ← MulOpposite.op_mul,
     MulOpposite.op_injective.ne_iff]
   exact ⟨fun h x y hx hy ↦ h y x hy hx, fun h x y hx hy ↦ h y x hy hx⟩
+
 /-- Passing to `MulOpposite` preserves `Monoid.IsQuarkDiv`. -/
 @[grind =] theorem isQuarkDiv_op_iff {a : M} : IsQuarkDiv (MulOpposite.op a) ↔ IsQuarkDiv a := by
   rw [isQuarkDiv_iff, isQuarkDiv_iff, isUnitDivisor_op_iff]
   refine and_congr_right fun _ ↦ ?_
   simp only [MulOpposite.op_surjective.forall, properTwoSidedDvd_op_iff, isUnitDivisor_op_iff]
+
 /-- Passing to `MulOpposite` preserves `Monoid.IsReduced`. -/
 theorem isReduced_op_iff : IsReduced Mᵐᵒᵖ ↔ IsReduced M := by
   rw [isReduced_iff_forall_isUnit, isReduced_iff_forall_isUnit]
   simp only [MulOpposite.op_surjective.forall, isUnit_op, ← MulOpposite.op_one,
     MulOpposite.op_injective.eq_iff]
+
 /-- Passing to `MulOpposite` preserves `Monoid.IsAcyclic`. -/
 theorem isAcyclic_op_iff : IsAcyclic Mᵐᵒᵖ ↔ IsAcyclic M := by
   rw [isAcyclic_iff, isAcyclic_iff]
@@ -806,6 +906,7 @@ theorem isAcyclic_op_iff : IsAcyclic Mᵐᵒᵖ ↔ IsAcyclic M := by
     MulOpposite.op_injective.ne_iff]
   refine ⟨fun h u v x huv heq ↦ h v u x huv.symm (by simpa only [mul_assoc] using heq),
     fun h u v x huv heq ↦ h v u x huv.symm (by simpa only [mul_assoc] using heq)⟩
+
 /-- Passing to `MulOpposite` preserves `Monoid.IsUnitCancellative`. -/
 theorem isUnitCancellative_op_iff : IsUnitCancellative Mᵐᵒᵖ ↔ IsUnitCancellative M := by
   rw [isUnitCancellative_iff, isUnitCancellative_iff]

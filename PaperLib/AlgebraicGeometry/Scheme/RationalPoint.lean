@@ -139,6 +139,7 @@ variable {F : Type u} [CommRing F] {S : _root_.AlgebraicGeometry.Scheme.{u}}
 
 /-- The underlying scheme morphism `Spec (.of R) ⟶ S` of an `R`-valued point. -/
 @[expose] def hom (p : RatPoint f R) : Spec (.of R) ⟶ S := p.1
+
 lemma hom_def (p : RatPoint f R) : p.hom = p.1 := rfl
 
 @[reassoc (attr := simp), grind =]
@@ -149,10 +150,13 @@ lemma hom_comp (p : RatPoint f R) : p.hom ≫ f = Spec.map (CommRingCat.ofHom (a
 /-- Construct an `R`-valued point of `f : S ⟶ Spec (.of F)` from a morphism over `Spec (.of F)`. -/
 @[expose] def mk (p : Spec (.of R) ⟶ S)
     (hp : p ≫ f = Spec.map (CommRingCat.ofHom (algebraMap F R))) : RatPoint f R := ⟨p, hp⟩
+
 lemma mk_def (p : Spec (.of R) ⟶ S)
     (hp : p ≫ f = Spec.map (CommRingCat.ofHom (algebraMap F R))) : mk p hp = ⟨p, hp⟩ := rfl
+
 @[simp, grind =] lemma mk_hom (p : Spec (.of R) ⟶ S)
     (hp : p ≫ f = Spec.map (CommRingCat.ofHom (algebraMap F R))) : (mk p hp).hom = p := rfl
+
 @[simp, grind =] lemma eta (p : RatPoint f R) : mk p.hom p.hom_comp = p := rfl
 
 variable (f R) in
@@ -165,6 +169,7 @@ variable (f R) in
 
 @[simp, grind =] lemma equivValuedPoint_apply_hom (p : RatPoint f R) :
     (equivValuedPoint f R p).hom = p.hom := rfl
+
 @[simp, grind =] lemma equivValuedPoint_symm_apply_hom
     (q : f.ValuedPoint (Spec.map (CommRingCat.ofHom (algebraMap F R)))) :
     ((equivValuedPoint f R).symm q).hom = q.hom := rfl
@@ -183,11 +188,14 @@ variable (f R) in
 
 lemma equivOverHom_apply (p : RatPoint f R) :
     equivOverHom f R p = Over.homMk p.hom p.hom_comp := rfl
+
 lemma equivOverHom_symm_apply
     (m : Over.mk (Spec.map (CommRingCat.ofHom (algebraMap F R))) ⟶ Over.mk f) :
     (equivOverHom f R).symm m = mk m.left m.w := rfl
+
 @[simp, grind =] lemma equivOverHom_apply_left (p : RatPoint f R) :
     (equivOverHom f R p).left = p.hom := rfl
+
 @[simp, grind =] lemma equivOverHom_symm_apply_hom
     (m : Over.mk (Spec.map (CommRingCat.ofHom (algebraMap F R))) ⟶ Over.mk f) :
     ((equivOverHom f R).symm m).hom = m.left := rfl
@@ -222,6 +230,7 @@ variable (f R) in
 
 @[simp, grind =] lemma mulEquivOverHom_apply [SemigroupObj (Over.mk f)] (p : RatPoint f R) :
     mulEquivOverHom f R p = equivOverHom f R p := rfl
+
 @[simp, grind =] lemma mulEquivOverHom_symm_apply [SemigroupObj (Over.mk f)]
     (m : Over.mk (Spec.map (CommRingCat.ofHom (algebraMap F R))) ⟶ Over.mk f) :
     (mulEquivOverHom f R).symm m = (equivOverHom f R).symm m := rfl
@@ -259,8 +268,10 @@ noncomputable instance instMonoid [MonObj (Over.mk f)] : Monoid (RatPoint f R) w
 
 @[simp, grind =] lemma equivOverHom_one [MonObj (Over.mk f)] :
     equivOverHom f R (1 : RatPoint f R) = 1 := (equivOverHom f R).apply_symm_apply 1
+
 @[simp, grind =] lemma equivOverHom_symm_one [MonObj (Over.mk f)] :
     (equivOverHom f R).symm 1 = (1 : RatPoint f R) := rfl
+
 @[simp, grind =] lemma one_hom [MonObj (Over.mk f)] : (1 : RatPoint f R).hom =
     Spec.map (CommRingCat.ofHom (algebraMap F R)) ≫ (MonObj.one (X := Over.mk f)).left := rfl
 
@@ -277,10 +288,12 @@ noncomputable instance instGroup [GrpObj (Over.mk f)] : Group (RatPoint f R) whe
 
 @[simp, grind =] lemma equivOverHom_inv [GrpObj (Over.mk f)] (p : RatPoint f R) :
     equivOverHom f R p⁻¹ = (equivOverHom f R p)⁻¹ := (equivOverHom f R).apply_symm_apply _
+
 @[simp, grind =] lemma equivOverHom_symm_inv [GrpObj (Over.mk f)]
     (m : Over.mk (Spec.map (CommRingCat.ofHom (algebraMap F R))) ⟶ Over.mk f) :
     (equivOverHom f R).symm m⁻¹ = ((equivOverHom f R).symm m)⁻¹ :=
   (mulEquivOverHom f R).symm.map_inv m
+
 @[simp, grind =] lemma inv_hom [GrpObj (Over.mk f)] (p : RatPoint f R) :
     p⁻¹.hom = p.hom ≫ (GrpObj.inv (X := Over.mk f)).left := rfl
 
@@ -306,6 +319,7 @@ composition, so `dsimp` simplifies its `.obj` application and prevents `@[simp]`
 the next two lemmas. -/
 @[grind =] lemma mulEquivAlgebraPointsFunctor_apply_left [GrpObj (Over.mk f)]
     (p : RatPoint f R) : (mulEquivAlgebraPointsFunctor f R p).left = p.hom := rfl
+
 @[grind =] lemma mulEquivAlgebraPointsFunctor_symm_apply_hom [GrpObj (Over.mk f)]
     (m : ((TauCeti.GroupScheme.algebraPointsFunctor F (Grp.mk (Over.mk f))).obj
       (CommAlgCat.of F R))) :
@@ -331,6 +345,7 @@ variable {F : Type u} [CommRing F] {S : Scheme.{u}} (f : S ⟶ Spec (.of F))
 
 @[simp, grind =] lemma equivRationalPoint_apply_hom (p : RatPoint f L) :
     (equivRationalPoint f L p).hom = p.hom := rfl
+
 @[simp, grind =] lemma equivRationalPoint_symm_apply_hom (q : f.RationalPoint L) :
     ((equivRationalPoint f L).symm q).hom = q.hom := rfl
 
@@ -356,10 +371,13 @@ variable {F : Type u} [CommRing F] {S X Y Z : Scheme.{u}} {f : S ⟶ Spec (.of F
 
 lemma map_def (p : RatPoint fX R) (g : X ⟶ Y) (hg : g ≫ fY = fX) :
     p.map g hg = mk (p.hom ≫ g) (by rw [Category.assoc, hg, p.hom_comp]) := rfl
+
 @[simp, grind =] lemma map_hom (p : RatPoint fX R) (g : X ⟶ Y) (hg : g ≫ fY = fX) :
     (p.map g hg).hom = p.hom ≫ g := rfl
+
 @[simp, grind =] lemma map_id (p : RatPoint fX R) : p.map (𝟙 X) (Category.id_comp fX) = p :=
   ext (Category.comp_id p.hom)
+
 @[simp, grind =] lemma map_comp (p : RatPoint fX R) (g : X ⟶ Y) (hg : g ≫ fY = fX)
     (h : Y ⟶ Z) (hh : h ≫ fZ = fY) :
     (p.map g hg).map h hh = p.map (g ≫ h) (by rw [Category.assoc, hh, hg]) :=
@@ -376,6 +394,7 @@ lemma map_def (p : RatPoint fX R) (g : X ⟶ Y) (hg : g ≫ fY = fX) :
 lemma baseChange_def {R' : Type u} [CommRing R'] [Algebra F R'] (φ : R →ₐ[F] R')
     (p : RatPoint f R) : baseChange φ p =
       mk (Spec.map (CommRingCat.ofHom φ.toRingHom) ≫ p.hom) (baseChange φ p).hom_comp := rfl
+
 @[simp, grind =] lemma baseChange_hom {R' : Type u} [CommRing R'] [Algebra F R'] (φ : R →ₐ[F] R')
     (p : RatPoint f R) : (baseChange φ p).hom = Spec.map (CommRingCat.ofHom φ.toRingHom) ≫ p.hom :=
   rfl
@@ -415,8 +434,10 @@ object. -/
 lemma baseChangeHom_def [SemigroupObj (Over.mk f)]
     {R' : Type u} [CommRing R'] [Algebra F R'] (φ : R →ₐ[F] R') :
     baseChangeHom (f := f) φ = ⟨baseChange φ, (baseChangeHom (f := f) φ).map_mul'⟩ := rfl
+
 @[simp, grind =] lemma baseChangeHom_id [SemigroupObj (Over.mk f)] :
     baseChangeHom (f := f) (AlgHom.id F R) = MulHom.id (RatPoint f R) := by ext p; simp
+
 @[simp, grind =] lemma baseChangeHom_comp [SemigroupObj (Over.mk f)]
     {R' R'' : Type u} [CommRing R'] [Algebra F R'] [CommRing R''] [Algebra F R'']
     (ψ : R' →ₐ[F] R'') (φ : R →ₐ[F] R') : baseChangeHom (f := f) (ψ.comp φ) =
@@ -442,11 +463,14 @@ object. -/
 @[simp, grind =] lemma baseChangeMonoidHom_apply [MonObj (Over.mk f)] {R' : Type u} [CommRing R']
     [Algebra F R'] (φ : R →ₐ[F] R') (p : RatPoint f R) :
     baseChangeMonoidHom (f := f) φ p = baseChange φ p := rfl
+
 lemma baseChangeMonoidHom_def [MonObj (Over.mk f)] {R' : Type u} [CommRing R'] [Algebra F R']
     (φ : R →ₐ[F] R') : baseChangeMonoidHom (f := f) φ =
       ⟨⟨baseChange φ, baseChange_one φ⟩, (baseChangeHom (f := f) φ).map_mul'⟩ := rfl
+
 @[simp, grind =] lemma baseChangeMonoidHom_id [MonObj (Over.mk f)] :
     baseChangeMonoidHom (f := f) (AlgHom.id F R) = MonoidHom.id (RatPoint f R) := by ext p; simp
+
 @[simp, grind =] lemma baseChangeMonoidHom_comp [MonObj (Over.mk f)] {R' R'' : Type u}
     [CommRing R'] [CommRing R''] [Algebra F R'] [Algebra F R'']
     (ψ : R' →ₐ[F] R'') (φ : R →ₐ[F] R') : baseChangeMonoidHom (f := f) (ψ.comp φ) =
@@ -484,6 +508,7 @@ lemma mapMulHom_def {S' : Scheme.{u}} {f' : S' ⟶ Spec (.of F)}
 
 @[simp, grind =] lemma mapMulHom_id [SemigroupObj (Over.mk f)] :
     mapMulHom R (𝟙 (Over.mk f)) = MulHom.id (RatPoint f R) := by ext p; simp
+
 @[simp, grind =] lemma mapMulHom_comp {S' S'' : Scheme.{u}} {f' : S' ⟶ Spec (.of F)}
     {f'' : S'' ⟶ Spec (.of F)} [SemigroupObj (Over.mk f)] [SemigroupObj (Over.mk f')]
     [SemigroupObj (Over.mk f'')] (h₁ : Over.mk f ⟶ Over.mk f') (h₂ : Over.mk f' ⟶ Over.mk f'')
@@ -530,8 +555,10 @@ variable {F K : Type u} [CommRing F] [CommRing K] [Algebra F K]
 
 @[simp, grind =] lemma galoisMulAut_apply (σ : K ≃ₐ[F] K) (p : RatPoint f K) :
     galoisMulAut (f := f) σ p = baseChange σ.toAlgHom p := rfl
+
 @[simp, grind =] lemma galoisMulAut_symm_apply (σ : K ≃ₐ[F] K) (p : RatPoint f K) :
     (galoisMulAut (f := f) σ).symm p = baseChange σ.symm.toAlgHom p := rfl
+
 lemma galoisMulAut_def (σ : K ≃ₐ[F] K) : galoisMulAut (f := f) σ =
     ⟨(galoisMulAut (f := f) σ).toEquiv, (baseChangeHom (f := f) σ.toAlgHom).map_mul'⟩ := rfl
 
@@ -591,10 +618,12 @@ variable {F K R : Type u} [CommRing F] [CommRing K] [CommRing R]
     (p : RatPoint (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap F K)))) R) :
     (pullbackEquiv (F := F) (K := K) (R := R) f p).hom =
       p.hom ≫ pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap F K))) := rfl
+
 @[reassoc (attr := simp), grind =] lemma pullbackEquiv_symm_hom_fst (q : RatPoint f R) :
     ((pullbackEquiv (F := F) (K := K) (R := R) f).symm q).hom ≫
         pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap F K))) = q.hom :=
   pullback.lift_fst _ _ _
+
 lemma pullbackEquiv_def : pullbackEquiv (F := F) (K := K) (R := R) f =
     ⟨(pullbackEquiv (F := F) (K := K) (R := R) f).toFun,
       (pullbackEquiv (F := F) (K := K) (R := R) f).invFun,
@@ -620,21 +649,25 @@ lemma pullbackEquiv_def : pullbackEquiv (F := F) (K := K) (R := R) f =
     (p : RatPoint (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap F K)))) R) :
     pullbackMulEquiv (F := F) (K := K) (R := R) f p =
       pullbackEquiv (F := F) (K := K) (R := R) f p := rfl
+
 @[simp, grind =] lemma pullbackMulEquiv_symm_apply [SemigroupObj (Over.mk f)] (q : RatPoint f R) :
     (pullbackMulEquiv (F := F) (K := K) (R := R) f).symm q =
       (pullbackEquiv (F := F) (K := K) (R := R) f).symm q := rfl
+
 @[simp, grind =] lemma pullbackEquiv_mul [SemigroupObj (Over.mk f)]
     (p q : RatPoint (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap F K)))) R) :
     pullbackEquiv (F := F) (K := K) (R := R) f (p * q) =
       pullbackEquiv (F := F) (K := K) (R := R) f p *
         pullbackEquiv (F := F) (K := K) (R := R) f q :=
   (pullbackMulEquiv (F := F) (K := K) (R := R) f).map_mul p q
+
 @[simp, grind =] lemma pullbackEquiv_symm_mul [SemigroupObj (Over.mk f)]
     (q₁ q₂ : RatPoint f R) :
     (pullbackEquiv (F := F) (K := K) (R := R) f).symm (q₁ * q₂) =
       (pullbackEquiv (F := F) (K := K) (R := R) f).symm q₁ *
         (pullbackEquiv (F := F) (K := K) (R := R) f).symm q₂ :=
   (pullbackMulEquiv (F := F) (K := K) (R := R) f).symm.map_mul q₁ q₂
+
 lemma pullbackMulEquiv_def [SemigroupObj (Over.mk f)] :
     pullbackMulEquiv (F := F) (K := K) (R := R) f =
       ⟨pullbackEquiv (F := F) (K := K) (R := R) f,
@@ -665,10 +698,12 @@ base-changed scheme `X ×_{Spec F} Spec K` over `Spec K`. -/
 
 lemma baseChangePullback_def (q : RatPoint f F) : baseChangePullback K q =
     (pullbackEquiv (F := F) (K := K) (R := K) f).symm (baseChange (Algebra.ofId F K) q) := rfl
+
 @[reassoc (attr := simp), grind =] lemma baseChangePullback_hom_fst (q : RatPoint f F) :
     (baseChangePullback K q).hom ≫ pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap F K))) =
       Spec.map (CommRingCat.ofHom (algebraMap F K)) ≫ q.hom := by
   rw [baseChangePullback_def, pullbackEquiv_symm_hom_fst, baseChange_hom]; rfl
+
 @[simp, grind =] lemma pullbackEquiv_baseChangePullback (q : RatPoint f F) :
     pullbackEquiv (F := F) (K := K) (R := K) f (baseChangePullback K q) =
       baseChange (Algebra.ofId F K) q :=
@@ -699,9 +734,11 @@ lemma pairRatPoint_def {R : Type u} [CommRing R] [Algebra F R]
     (q₁ : RatPoint f R) (q₂ : RatPoint f' R) :
     pairRatPoint q₁ q₂ = mk (pullback.lift q₁.hom q₂.hom (q₁.hom_comp.trans q₂.hom_comp.symm))
       (pairRatPoint q₁ q₂).hom_comp := rfl
+
 @[reassoc (attr := simp), grind =] lemma pairRatPoint_hom_fst {R : Type u} [CommRing R]
     [Algebra F R] (q₁ : RatPoint f R) (q₂ : RatPoint f' R) :
     (pairRatPoint q₁ q₂).hom ≫ pullback.fst f f' = q₁.hom := pullback.lift_fst _ _ _
+
 @[reassoc (attr := simp), grind =] lemma pairRatPoint_hom_snd {R : Type u} [CommRing R]
     [Algebra F R] (q₁ : RatPoint f R) (q₂ : RatPoint f' R) :
     (pairRatPoint q₁ q₂).hom ≫ pullback.snd f f' = q₂.hom := pullback.lift_snd _ _ _
@@ -723,6 +760,7 @@ variable {F : Type u} [CommRing F] {S : Scheme.{u}} {f : S ⟶ Spec (.of F)}
 
 lemma toOverUnitHom_def (x : RatPoint f F) : toOverUnitHom x =
     Over.homMk (U := Over.mk (𝟙 (Spec (.of F)))) (V := Over.mk f) x.hom (toOverUnitHom x).w := rfl
+
 @[simp, grind =] lemma toOverUnitHom_left (x : RatPoint f F) : (toOverUnitHom x).left = x.hom := rfl
 
 section SemigroupTranslations
@@ -737,27 +775,35 @@ variable [SemigroupObj (Over.mk f)]
 /-- Left translation morphism $\lambda_x : S \to S$ over $F$ in `Over (Spec (.of F))`. -/
 @[expose] noncomputable def mulLeftOver (x : RatPoint f F) : Over.mk f ⟶ Over.mk f :=
   (toUnit (Over.mk f) ≫ toOverUnitHom x) * 𝟙 (Over.mk f)
+
 /-- Right translation morphism $\rho_x : S \to S$ over $F$ in `Over (Spec (.of F))`. -/
 @[expose] noncomputable def mulRightOver (x : RatPoint f F) : Over.mk f ⟶ Over.mk f :=
   𝟙 (Over.mk f) * (toUnit (Over.mk f) ≫ toOverUnitHom x)
 
 lemma mulLeftOver_def (x : RatPoint f F) :
     mulLeftOver x = (toUnit (Over.mk f) ≫ toOverUnitHom x) * 𝟙 (Over.mk f) := rfl
+
 lemma mulRightOver_def (x : RatPoint f F) :
     mulRightOver x = 𝟙 (Over.mk f) * (toUnit (Over.mk f) ≫ toOverUnitHom x) := rfl
 
 /-- Underlying scheme endomorphism $\lambda_x : S \to S$ of left translation by `x`. -/
 @[expose] noncomputable def mulLeft (x : RatPoint f F) : S ⟶ S := (mulLeftOver x).left
+
 /-- Underlying scheme endomorphism $\rho_x : S \to S$ of right translation by `x`. -/
 @[expose] noncomputable def mulRight (x : RatPoint f F) : S ⟶ S := (mulRightOver x).left
 
 lemma mulLeft_def (x : RatPoint f F) : mulLeft x = (mulLeftOver x).left := rfl
+
 lemma mulRight_def (x : RatPoint f F) : mulRight x = (mulRightOver x).left := rfl
+
 @[simp, grind =] lemma mulLeftOver_left (x : RatPoint f F) : (mulLeftOver x).left = mulLeft x := rfl
+
 @[simp, grind =] lemma mulRightOver_left (x : RatPoint f F) :
     (mulRightOver x).left = mulRight x := rfl
+
 @[reassoc (attr := simp), grind =] lemma mulLeft_comp_base (x : RatPoint f F) :
     mulLeft x ≫ f = f := Over.w (mulLeftOver x)
+
 @[reassoc (attr := simp), grind =] lemma mulRight_comp_base (x : RatPoint f F) :
     mulRight x ≫ f = f := Over.w (mulRightOver x)
 
@@ -867,8 +913,10 @@ translations are the identity on `S`. -/
 
 lemma toMonObj_one (e : RatPoint f F) (hl : e.mulLeft = 𝟙 S) (hr : e.mulRight = 𝟙 S) :
     (e.toMonObj hl hr).one = e.toOverUnitHom := rfl
+
 lemma toMonObj_mul (e : RatPoint f F) (hl : e.mulLeft = 𝟙 S) (hr : e.mulRight = 𝟙 S) :
     (e.toMonObj hl hr).mul = SemigroupObj.mul := rfl
+
 lemma toMonObj_def (e : RatPoint f F) (hl : e.mulLeft = 𝟙 S) (hr : e.mulRight = 𝟙 S) :
     e.toMonObj hl hr = ⟨e.toOverUnitHom, SemigroupObj.mul, (e.toMonObj hl hr).one_mul,
       (e.toMonObj hl hr).mul_one, SemigroupObj.mul_assoc (Over.mk f)⟩ := rfl
@@ -941,8 +989,10 @@ the internal monoid-object unit `MonObj.one`. -/
 
 @[simp, grind =] lemma mulLeftIso_hom (u : (RatPoint f F)ˣ) :
     (mulLeftIso u).hom = mulLeft (u : RatPoint f F) := rfl
+
 @[simp, grind =] lemma mulLeftIso_inv (u : (RatPoint f F)ˣ) :
     (mulLeftIso u).inv = mulLeft (↑u⁻¹ : RatPoint f F) := rfl
+
 lemma mulLeftIso_def (u : (RatPoint f F)ˣ) : mulLeftIso u = ⟨mulLeft (u : RatPoint f F),
     mulLeft (↑u⁻¹ : RatPoint f F), (mulLeftIso u).hom_inv_id, (mulLeftIso u).inv_hom_id⟩ := rfl
 
@@ -954,8 +1004,10 @@ lemma mulLeftIso_def (u : (RatPoint f F)ˣ) : mulLeftIso u = ⟨mulLeft (u : Rat
 
 @[simp, grind =] lemma mulRightIso_hom (u : (RatPoint f F)ˣ) :
     (mulRightIso u).hom = mulRight (u : RatPoint f F) := rfl
+
 @[simp, grind =] lemma mulRightIso_inv (u : (RatPoint f F)ˣ) :
     (mulRightIso u).inv = mulRight (↑u⁻¹ : RatPoint f F) := rfl
+
 lemma mulRightIso_def (u : (RatPoint f F)ˣ) : mulRightIso u = ⟨mulRight (u : RatPoint f F),
     mulRight (↑u⁻¹ : RatPoint f F), (mulRightIso u).hom_inv_id, (mulRightIso u).inv_hom_id⟩ := rfl
 
@@ -992,9 +1044,11 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {S : _root_.AlgebraicGeometry.Sc
 
 @[simp, grind =] lemma equivClosedPoint_apply_coe (p : RatPoint f k) :
     ((equivClosedPoint f p : closedPoints S) : S) = p.hom (IsLocalRing.closedPoint k) := rfl
+
 @[simp, grind =] lemma equivClosedPoint_symm_apply (x : closedPoints S) (a : Spec (.of k)) :
     ((equivClosedPoint f).symm x).hom a = x.1 :=
   pointOfClosedPoint_apply f x.1 x.2 a
+
 lemma equivClosedPoint_def : equivClosedPoint f =
     ⟨(equivClosedPoint f).toFun, (equivClosedPoint f).invFun,
       (equivClosedPoint f).left_inv, (equivClosedPoint f).right_inv⟩ := rfl

@@ -563,6 +563,7 @@ theorem proj_of_mem {K : ProperCone ℝ E} {z : E} (hz : z ∈ K) : K.proj z = z
 
 /-- Metric projection onto `K` fixes `0`. -/
 @[simp] lemma proj_zero (K : ProperCone ℝ E) : K.proj 0 = 0 := proj_of_mem K.zero_mem
+
 /-- Metric projection onto `K` is idempotent. -/
 @[simp] lemma proj_idem (K : ProperCone ℝ E) (z : E) : K.proj (K.proj z) = K.proj z :=
   proj_of_mem (K.proj_mem z)

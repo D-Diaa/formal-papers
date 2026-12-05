@@ -65,14 +65,17 @@ def IsQSmooth (q : ℝ) : Prop := ∃ K, IsQSmoothWith E q K
 /-- Definitional equality for `NormedSpace.IsQSmoothWith`. -/
 theorem isQSmoothWith_def (q K : ℝ) : IsQSmoothWith E q K =
     (1 < q ∧ 0 < K ∧ ∀ τ : ℝ, 0 < τ → modulusOfSmoothness E τ ≤ K * τ ^ q) := rfl
+
 /-- Definitional equality for `NormedSpace.IsQSmooth`. -/
 theorem isQSmooth_def (q : ℝ) : IsQSmooth E q = ∃ K, IsQSmoothWith E q K := rfl
+
 /-- The secant slope `τ ↦ modulusOfSmoothness E τ / τ` is monotone nondecreasing on `(0, ∞)`. -/
 theorem monotoneOn_modulusOfSmoothness_div :
     MonotoneOn (fun τ : ℝ ↦ modulusOfSmoothness E τ / τ) (Set.Ioi 0) := by
   intro s hs t ht hst
   simpa [modulusOfSmoothness_zero] using (convexOn_modulusOfSmoothness E).secant_mono
     (mem_univ (0 : ℝ)) (mem_univ s) (mem_univ t) (ne_of_gt hs) (ne_of_gt ht) hst
+
 /-- Every subsingleton real seminormed space is $q$-smooth for any `1 < q` and `0 < K`. -/
 theorem isQSmoothWith_of_subsingleton [Subsingleton E] {q K : ℝ} (hq : 1 < q) (hK : 0 < K) :
     IsQSmoothWith E q K := by
@@ -85,22 +88,29 @@ variable {E}
 /-- Characterization of `NormedSpace.IsQSmoothWith`. -/
 theorem isQSmoothWith_iff {q K : ℝ} : IsQSmoothWith E q K ↔
     1 < q ∧ 0 < K ∧ ∀ τ : ℝ, 0 < τ → modulusOfSmoothness E τ ≤ K * τ ^ q := Iff.rfl
+
 /-- Characterization of `NormedSpace.IsQSmooth`. -/
 theorem isQSmooth_iff {q : ℝ} : IsQSmooth E q ↔ ∃ K, IsQSmoothWith E q K := Iff.rfl
+
 /-- Quantitative $q$-smoothness implies $q$-smoothness. -/
 theorem IsQSmoothWith.isQSmooth {q K : ℝ} (h : IsQSmoothWith E q K) : IsQSmooth E q := ⟨K, h⟩
+
 /-- The smoothness exponent `q` of `IsQSmoothWith E q K` satisfies `1 < q`. -/
 theorem IsQSmoothWith.one_lt {q K : ℝ} (h : IsQSmoothWith E q K) : 1 < q := h.1
+
 /-- The smoothness constant `K` of `IsQSmoothWith E q K` satisfies `0 < K`. -/
 theorem IsQSmoothWith.const_pos {q K : ℝ} (h : IsQSmoothWith E q K) : 0 < K := h.2.1
+
 /-- The smoothness exponent `q` of `IsQSmooth E q` satisfies `1 < q`. -/
 theorem IsQSmooth.one_lt {q : ℝ} (h : IsQSmooth E q) : 1 < q := h.choose_spec.one_lt
+
 /-- Quantitative $q$-smoothness bound `modulusOfSmoothness E τ ≤ K * τ ^ q` for all `0 ≤ τ`. -/
 theorem IsQSmoothWith.modulusOfSmoothness_le {q K : ℝ} (h : IsQSmoothWith E q K)
     {τ : ℝ} (hτ : 0 ≤ τ) : modulusOfSmoothness E τ ≤ K * τ ^ q := by
   rcases eq_or_lt_of_le hτ with rfl | hτ_pos
   · simp [Real.zero_rpow (by linarith [h.one_lt] : q ≠ 0)]
   · exact h.2.2 τ hτ_pos
+
 /-- Every $q$-smooth real seminormed space (with constant `K`) is uniformly smooth. -/
 theorem IsQSmoothWith.isUniformlySmooth {q K : ℝ} (h : IsQSmoothWith E q K) :
     IsUniformlySmooth E := by
@@ -116,6 +126,7 @@ theorem IsQSmoothWith.isUniformlySmooth {q K : ℝ} (h : IsQSmoothWith E q K) :
     have hcont : Continuous (fun τ : ℝ ↦ K * τ ^ (q - 1)) := continuous_const.mul
       (continuous_id.rpow_const fun _ ↦ Or.inr hq1.le)
     simpa [Real.zero_rpow hq1.ne'] using ((hcont.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds)
+
 /-- Every $q$-smooth real seminormed space is uniformly smooth. -/
 theorem IsQSmooth.isUniformlySmooth {q : ℝ} (h : IsQSmooth E q) : IsUniformlySmooth E :=
   h.choose_spec.isUniformlySmooth
@@ -127,6 +138,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Every $q$-smooth real normed space (with constant `K`) has a smooth norm. -/
 theorem IsQSmoothWith.isSmoothNorm {q K : ℝ} (h : IsQSmoothWith E q K) : IsSmoothNorm E :=
   @IsUniformlySmooth.toIsSmoothNorm E _ _ h.isUniformlySmooth
+
 /-- Every $q$-smooth real normed space has a smooth norm. -/
 theorem IsQSmooth.isSmoothNorm {q : ℝ} (h : IsQSmooth E q) : IsSmoothNorm E :=
   h.choose_spec.isSmoothNorm
@@ -141,6 +153,7 @@ variable {E F : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 theorem isQSmoothWith {q K : ℝ} (f : E →ₗᵢ[ℝ] F) (h : NormedSpace.IsQSmoothWith F q K) :
     NormedSpace.IsQSmoothWith E q K :=
   ⟨h.one_lt, h.const_pos, fun τ hτ ↦ (f.modulusOfSmoothness_le τ).trans (h.2.2 τ hτ)⟩
+
 /-- Linear isometric embeddings pull back `IsQSmooth F q` to `IsQSmooth E q`. -/
 theorem isQSmooth {q : ℝ} (f : E →ₗᵢ[ℝ] F) (h : NormedSpace.IsQSmooth F q) :
     NormedSpace.IsQSmooth E q := ⟨h.choose, f.isQSmoothWith h.choose_spec⟩
@@ -153,6 +166,7 @@ variable {E F : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 theorem isQSmoothWith_iff (f : E ≃ₗᵢ[ℝ] F) (q K : ℝ) :
     NormedSpace.IsQSmoothWith E q K ↔ NormedSpace.IsQSmoothWith F q K :=
   ⟨fun h ↦ f.symm.toLinearIsometry.isQSmoothWith h, fun h ↦ f.toLinearIsometry.isQSmoothWith h⟩
+
 /-- Linear isometric equivalences preserve and reflect `IsQSmooth`. -/
 theorem isQSmooth_iff (f : E ≃ₗᵢ[ℝ] F) (q : ℝ) :
     NormedSpace.IsQSmooth E q ↔ NormedSpace.IsQSmooth F q :=
@@ -165,6 +179,7 @@ variable {R E : Type*} [SMul ℝ R] [Ring R] [SeminormedAddCommGroup E] [NormedS
 /-- Every submodule of a $q$-smooth space with constant `K` is $q$-smooth with constant `K`. -/
 theorem isQSmoothWith (s : Submodule R E) {q K : ℝ} (h : NormedSpace.IsQSmoothWith E q K) :
     NormedSpace.IsQSmoothWith s q K := (s.restrictScalars ℝ).subtypeₗᵢ.isQSmoothWith h
+
 /-- Every submodule of a $q$-smooth space is $q$-smooth. -/
 theorem isQSmooth (s : Submodule R E) {q : ℝ} (h : NormedSpace.IsQSmooth E q) :
     NormedSpace.IsQSmooth s q := (s.restrictScalars ℝ).subtypeₗᵢ.isQSmooth h
@@ -290,6 +305,7 @@ variable (E : Type*) [SeminormedAddCommGroup E] [NormedSpace ℝ E] [IsSmoothNor
 `bregmanDist q x y ≤ G / q * ‖x - y‖ ^ q` for all `x, y : E`. -/
 def IsQSmoothBregmanWith (q G : ℝ) : Prop :=
   0 < G ∧ ∀ x y : E, bregmanDist q x y ≤ G / q * ‖x - y‖ ^ q
+
 /-- Definitional equality for `NormedSpace.IsQSmoothBregmanWith`. -/
 theorem isQSmoothBregmanWith_def (q G : ℝ) : IsQSmoothBregmanWith E q G =
     (0 < G ∧ ∀ x y : E, bregmanDist q x y ≤ G / q * ‖x - y‖ ^ q) := rfl
@@ -299,6 +315,7 @@ variable {E}
 /-- Characterization of `NormedSpace.IsQSmoothBregmanWith`. -/
 theorem isQSmoothBregmanWith_iff {q G : ℝ} : IsQSmoothBregmanWith E q G ↔
     0 < G ∧ ∀ x y : E, bregmanDist q x y ≤ G / q * ‖x - y‖ ^ q := Iff.rfl
+
 /-- **Xu's $q$-smoothness norm inequality**: if `IsQSmoothBregmanWith E q G`, then
 `‖x + y‖ ^ q / q ≤ ‖x‖ ^ q / q + dualityMapP q x y + G / q * ‖y‖ ^ q` for all `x, y : E`. -/
 theorem IsQSmoothBregmanWith.norm_add_rpow_le {q G : ℝ} (h : IsQSmoothBregmanWith E q G)
@@ -938,6 +955,7 @@ theorem isQSmoothWith_two : NormedSpace.IsQSmoothWith H 2 (1 / 2) := by
     (Real.sqrt_le_left (by positivity)).mpr (by nlinarith [sq_nonneg τ])
   have hle := modulusOfSmoothness_le ℝ (H := H) τ
   rw [Real.rpow_two]; linarith
+
 /-- Every real inner product space is $2$-smooth. -/
 theorem isQSmooth_two : NormedSpace.IsQSmooth H 2 := isQSmoothWith_two.isQSmooth
 end Seminormed
@@ -949,8 +967,10 @@ namespace NormedSpace
 
 /-- `ℝ` is $2$-smooth with constant `1 / 2`. -/
 theorem isQSmoothWith_real_two : IsQSmoothWith ℝ 2 (1 / 2) := InnerProductSpace.isQSmoothWith_two
+
 /-- `ℝ` is $2$-smooth. -/
 theorem isQSmooth_real_two : IsQSmooth ℝ 2 := InnerProductSpace.isQSmooth_two
+
 /-- `ℝ` satisfies Xu's Bregman upper bound `IsQSmoothBregmanWith ℝ 2 1`. -/
 theorem isQSmoothBregmanWith_real_two_one : IsQSmoothBregmanWith ℝ 2 1 := by
   refine ⟨zero_lt_one, fun x y ↦ ?_⟩

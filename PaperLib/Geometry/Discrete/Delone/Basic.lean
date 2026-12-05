@@ -80,32 +80,41 @@ at least one point of `X`. -/
 def IsDeloneSet (r R : ℝ) (X : Set E) : Prop :=
   0 < r ∧ r ≤ R ∧ (∀ y : E, (X ∩ Metric.ball y r).Subsingleton) ∧
     ∀ y : E, (X ∩ Metric.closedBall y R).Nonempty
+
 theorem isDeloneSet_def (r R : ℝ) (X : Set E) :
     IsDeloneSet r R X =
       (0 < r ∧ r ≤ R ∧ (∀ y : E, (X ∩ Metric.ball y r).Subsingleton) ∧
         ∀ y : E, (X ∩ Metric.closedBall y R).Nonempty) := by rfl
+
 @[grind =]
 theorem isDeloneSet_iff {r R : ℝ} {X : Set E} :
     IsDeloneSet r R X ↔
       0 < r ∧ r ≤ R ∧ (∀ y : E, (X ∩ Metric.ball y r).Subsingleton) ∧
         ∀ y : E, (X ∩ Metric.closedBall y R).Nonempty := Iff.rfl
+
 /-- The packing parameter `r` of an `(r, R)`-Delone set is strictly positive. -/
 theorem IsDeloneSet.pos_r {r R : ℝ} {X : Set E} (h : IsDeloneSet r R X) : 0 < r := h.1
+
 /-- An `(r, R)`-Delone set satisfies `r ≤ R`. -/
 theorem IsDeloneSet.le_R {r R : ℝ} {X : Set E} (h : IsDeloneSet r R X) : r ≤ R := h.2.1
+
 /-- The covering parameter `R` of an `(r, R)`-Delone set is strictly positive. -/
 theorem IsDeloneSet.pos_R {r R : ℝ} {X : Set E} (h : IsDeloneSet r R X) : 0 < R :=
   h.1.trans_le h.2.1
+
 /-- Every open ball of radius `r` meets an `(r, R)`-Delone set in at most one point. -/
 theorem IsDeloneSet.inter_ball_subsingleton {r R : ℝ} {X : Set E} (h : IsDeloneSet r R X)
     (y : E) : (X ∩ Metric.ball y r).Subsingleton := h.2.2.1 y
+
 /-- Every closed ball of radius `R` meets an `(r, R)`-Delone set in at least one point. -/
 theorem IsDeloneSet.inter_closedBall_nonempty {r R : ℝ} {X : Set E} (h : IsDeloneSet r R X)
     (y : E) : (X ∩ Metric.closedBall y R).Nonempty := h.2.2.2 y
+
 /-- In a nonempty ambient space, every Delone set is nonempty. -/
 theorem IsDeloneSet.nonempty [Nonempty E] {r R : ℝ} {X : Set E} (h : IsDeloneSet r R X) :
     X.Nonempty :=
   let ⟨x, hx, _⟩ := h.inter_closedBall_nonempty (Classical.arbitrary E); ⟨x, hx⟩
+
 /-- In a nonempty ambient space, the empty set is never a Delone set. -/
 theorem not_isDeloneSet_empty [Nonempty E] (r R : ℝ) : ¬ IsDeloneSet r R (∅ : Set E) :=
   fun h ↦ Set.not_nonempty_empty h.nonempty
@@ -128,20 +137,24 @@ def IsExactDeloneParams (r R : ℝ) (X : Set E) : Prop :=
   IsDeloneSet r R X ∧
     (∀ r' : ℝ, r < r' → ¬ ∀ y : E, (X ∩ Metric.ball y r').Subsingleton) ∧
     ∀ R' : ℝ, 0 < R' → R' < R → ¬ ∀ y : E, (X ∩ Metric.closedBall y R').Nonempty
+
 theorem isExactDeloneParams_def (r R : ℝ) (X : Set E) :
     IsExactDeloneParams r R X =
       (IsDeloneSet r R X ∧
         (∀ r' : ℝ, r < r' → ¬ ∀ y : E, (X ∩ Metric.ball y r').Subsingleton) ∧
         ∀ R' : ℝ, 0 < R' → R' < R → ¬ ∀ y : E, (X ∩ Metric.closedBall y R').Nonempty) := by rfl
+
 @[grind =]
 theorem isExactDeloneParams_iff {r R : ℝ} {X : Set E} :
     IsExactDeloneParams r R X ↔
       IsDeloneSet r R X ∧
         (∀ r' : ℝ, r < r' → ¬ ∀ y : E, (X ∩ Metric.ball y r').Subsingleton) ∧
         ∀ R' : ℝ, 0 < R' → R' < R → ¬ ∀ y : E, (X ∩ Metric.closedBall y R').Nonempty := Iff.rfl
+
 /-- Exact Delone parameters satisfy `IsDeloneSet`. -/
 theorem IsExactDeloneParams.isDeloneSet {r R : ℝ} {X : Set E} (h : IsExactDeloneParams r R X) :
     IsDeloneSet r R X := h.1
+
 /-- Isometric equivalences preserve exact Delone parameters. -/
 theorem IsExactDeloneParams.image_isometryEquiv {r R : ℝ} {X : Set E}
     (h : IsExactDeloneParams r R X) (g : E ≃ᵢ E') : IsExactDeloneParams r R (g '' X) := by
@@ -375,21 +388,26 @@ variable {E : Type*} [PseudoMetricSpace E]
 
 /-- The `ρ`-cluster of `X` centered at `x`: `X ∩ Metric.closedBall x ρ`. -/
 def deloneCluster (X : Set E) (x : E) (ρ : ℝ) : Set E := X ∩ Metric.closedBall x ρ
+
 theorem deloneCluster_def (X : Set E) (x : E) (ρ : ℝ) :
     deloneCluster X x ρ = X ∩ Metric.closedBall x ρ := by rfl
+
 @[simp, grind =]
 theorem mem_deloneCluster_iff {X : Set E} {x y : E} {ρ : ℝ} :
     y ∈ deloneCluster X x ρ ↔ y ∈ X ∧ dist y x ≤ ρ := by
   rw [deloneCluster, Set.mem_inter_iff, Metric.mem_closedBall]
+
 /-- Monotonicity of `deloneCluster` in the radius `ρ`. -/
 theorem deloneCluster_mono {X : Set E} {x : E} {ρ₁ ρ₂ : ℝ} (hρ : ρ₁ ≤ ρ₂) :
     deloneCluster X x ρ₁ ⊆ deloneCluster X x ρ₂ :=
   Set.inter_subset_inter_right X (Metric.closedBall_subset_closedBall hρ)
+
 /-- Intersection identity restricting a larger cluster to a smaller radius. -/
 theorem deloneCluster_inter_closedBall {X : Set E} {x : E} {ρ₁ ρ₂ : ℝ} (hρ : ρ₁ ≤ ρ₂) :
     deloneCluster X x ρ₂ ∩ Metric.closedBall x ρ₁ = deloneCluster X x ρ₁ := by
   rw [deloneCluster, deloneCluster, Set.inter_assoc,
     Set.inter_eq_right.mpr (Metric.closedBall_subset_closedBall hρ)]
+
 /-- If `x ∈ X` and `0 ≤ ρ`, then `x` belongs to `deloneCluster X x ρ`. -/
 theorem self_mem_deloneCluster {X : Set E} {x : E} {ρ : ℝ} (hx : x ∈ X) (hρ : 0 ≤ ρ) :
     x ∈ deloneCluster X x ρ :=
@@ -401,11 +419,14 @@ def deloneSymmetryGroup (X : Set E) : Subgroup (E ≃ᵢ E) where
   mul_mem' {g₁ g₂} hg₁ hg₂ := by change (g₁ ∘ g₂) '' X = X; rw [Set.image_comp, hg₂, hg₁]
   one_mem' := by change id '' X = X; simp
   inv_mem' {g} hg := by change g.symm '' X = X; nth_rw 1 [← hg]; rw [Set.image_image]; simp
+
 theorem deloneSymmetryGroup_def (X : Set E) :
     (deloneSymmetryGroup X : Set (E ≃ᵢ E)) = { g : E ≃ᵢ E | g '' X = X } := by rfl
+
 @[simp, grind =]
 theorem mem_deloneSymmetryGroup_iff {X : Set E} {g : E ≃ᵢ E} :
     g ∈ deloneSymmetryGroup X ↔ g '' X = X := Iff.rfl
+
 /-- A global symmetry maps every cluster `deloneCluster X x ρ` onto `deloneCluster X (g x) ρ`. -/
 theorem image_deloneCluster_of_mem_deloneSymmetryGroup {X : Set E} {g : E ≃ᵢ E}
     (hg : g ∈ deloneSymmetryGroup X) (x : E) (ρ : ℝ) :
@@ -420,18 +441,22 @@ def deloneClusterGroup (X : Set E) (x : E) (ρ : ℝ) : Subgroup (E ≃ᵢ E) wh
   one_mem' := ⟨rfl, by change id '' _ = _; simp⟩
   inv_mem' {g} hg := ⟨g.symm_apply_eq.mpr hg.1.symm,
     by change g.symm '' _ = _; nth_rw 1 [← hg.2]; rw [Set.image_image]; simp⟩
+
 theorem deloneClusterGroup_def (X : Set E) (x : E) (ρ : ℝ) :
     (deloneClusterGroup X x ρ : Set (E ≃ᵢ E)) =
       { g : E ≃ᵢ E | g x = x ∧ g '' deloneCluster X x ρ = deloneCluster X x ρ } := by rfl
+
 @[simp, grind =]
 theorem mem_deloneClusterGroup_iff {X : Set E} {x : E} {ρ : ℝ} {g : E ≃ᵢ E} :
     g ∈ deloneClusterGroup X x ρ ↔
       g x = x ∧ g '' deloneCluster X x ρ = deloneCluster X x ρ := Iff.rfl
+
 /-- Every global symmetry of `X` fixing `x` belongs to `deloneClusterGroup X x ρ`. -/
 theorem mem_deloneClusterGroup_of_mem_deloneSymmetryGroup {X : Set E} {x : E} {g : E ≃ᵢ E}
     (hg : g ∈ deloneSymmetryGroup X) (hgx : g x = x) (ρ : ℝ) :
     g ∈ deloneClusterGroup X x ρ :=
   ⟨hgx, by rw [image_deloneCluster_of_mem_deloneSymmetryGroup hg x ρ, hgx]⟩
+
 /-- Cluster groups decrease monotonically as the cluster radius increases. -/
 theorem deloneClusterGroup_antitone {X : Set E} {x : E} {ρ₁ ρ₂ : ℝ} (hρ : ρ₁ ≤ ρ₂) :
     deloneClusterGroup X x ρ₂ ≤ deloneClusterGroup X x ρ₁ := by
@@ -443,22 +468,27 @@ theorem deloneClusterGroup_antitone {X : Set E} {x : E} {ρ₁ ρ₂ : ℝ} (hρ
 equivalence sends `x` to `x'` and `deloneCluster X x ρ` onto `deloneCluster X x' ρ`. -/
 def AreEquivalentClusters (X : Set E) (x x' : E) (ρ : ℝ) : Prop :=
   ∃ g : E ≃ᵢ E, g x = x' ∧ g '' deloneCluster X x ρ = deloneCluster X x' ρ
+
 theorem areEquivalentClusters_def (X : Set E) (x x' : E) (ρ : ℝ) :
     AreEquivalentClusters X x x' ρ =
       (∃ g : E ≃ᵢ E, g x = x' ∧ g '' deloneCluster X x ρ = deloneCluster X x' ρ) := by rfl
+
 @[grind =]
 theorem areEquivalentClusters_iff {X : Set E} {x x' : E} {ρ : ℝ} :
     AreEquivalentClusters X x x' ρ ↔
       ∃ g : E ≃ᵢ E, g x = x' ∧ g '' deloneCluster X x ρ = deloneCluster X x' ρ := Iff.rfl
+
 /-- Reflexivity of `AreEquivalentClusters`. -/
 theorem AreEquivalentClusters.refl (X : Set E) (x : E) (ρ : ℝ) :
     AreEquivalentClusters X x x ρ := ⟨1, rfl, by change id '' _ = _; simp⟩
+
 /-- Symmetry of `AreEquivalentClusters`. -/
 theorem AreEquivalentClusters.symm {X : Set E} {x x' : E} {ρ : ℝ}
     (h : AreEquivalentClusters X x x' ρ) : AreEquivalentClusters X x' x ρ := by
   rcases h with ⟨g, hgx, hgC⟩
   refine ⟨g⁻¹, by simp [← hgx], ?_⟩
   change g.symm '' deloneCluster X x' ρ = deloneCluster X x ρ; rw [← hgC, Set.image_image]; simp
+
 /-- Transitivity of `AreEquivalentClusters`. -/
 theorem AreEquivalentClusters.trans {X : Set E} {x x' x'' : E} {ρ : ℝ}
     (h₁ : AreEquivalentClusters X x x' ρ) (h₂ : AreEquivalentClusters X x' x'' ρ) :
@@ -466,6 +496,7 @@ theorem AreEquivalentClusters.trans {X : Set E} {x x' x'' : E} {ρ : ℝ}
   rcases h₁ with ⟨g₁, hgx₁, hgC₁⟩; rcases h₂ with ⟨g₂, hgx₂, hgC₂⟩
   exact ⟨g₂ * g₁, by change g₂ (g₁ x) = x''; rw [hgx₁, hgx₂],
     by change (g₂ ∘ g₁) '' _ = _; rw [Set.image_comp, hgC₁, hgC₂]⟩
+
 /-- Downward monotonicity of `AreEquivalentClusters` in the radius `ρ`. -/
 theorem AreEquivalentClusters.of_le {X : Set E} {x x' : E} {ρ₁ ρ₂ : ℝ} (hρ : ρ₁ ≤ ρ₂)
     (h : AreEquivalentClusters X x x' ρ₂) : AreEquivalentClusters X x x' ρ₁ := by
@@ -499,12 +530,14 @@ noncomputable def AreEquivalentClusters.mulEquivDeloneClusterGroup {X : Set E} {
       right_inv := fun k ↦ Subtype.ext (by group)
       map_mul' := fun k₁ k₂ ↦ Subtype.ext (by
         change g * (k₁.1 * k₂.1) * g⁻¹ = (g * k₁.1 * g⁻¹) * (g * k₂.1 * g⁻¹); group) }
+
 @[simp, grind =]
 theorem AreEquivalentClusters.coe_mulEquivDeloneClusterGroup_apply {X : Set E} {x x' : E} {ρ : ℝ}
     (h : AreEquivalentClusters X x x' ρ) (k : deloneClusterGroup X x ρ) :
     ((h.mulEquivDeloneClusterGroup k : deloneClusterGroup X x' ρ) : E ≃ᵢ E) =
       (areEquivalentClusters_iff.mp h).choose * k.1 *
         (areEquivalentClusters_iff.mp h).choose⁻¹ := by rfl
+
 /-- Equivalent `ρ`-clusters have cluster groups of equal `Nat.card`. -/
 theorem AreEquivalentClusters.natCard_deloneClusterGroup_eq {X : Set E} {x x' : E} {ρ : ℝ}
     (h : AreEquivalentClusters X x x' ρ) :
@@ -515,15 +548,19 @@ theorem AreEquivalentClusters.natCard_deloneClusterGroup_eq {X : Set E} {x x' : 
 -/
 def IsClusterIsometric (X : Set E) (ρ : ℝ) : Prop :=
   ∀ x ∈ X, ∀ x' ∈ X, AreEquivalentClusters X x x' ρ
+
 theorem isClusterIsometric_def (X : Set E) (ρ : ℝ) :
     IsClusterIsometric X ρ = (∀ x ∈ X, ∀ x' ∈ X, AreEquivalentClusters X x x' ρ) := by rfl
+
 @[grind =]
 theorem isClusterIsometric_iff {X : Set E} {ρ : ℝ} :
     IsClusterIsometric X ρ ↔ ∀ x ∈ X, ∀ x' ∈ X, AreEquivalentClusters X x x' ρ := Iff.rfl
+
 /-- Downward monotonicity of `IsClusterIsometric` in the radius `ρ`. -/
 theorem IsClusterIsometric.of_le {X : Set E} {ρ₁ ρ₂ : ℝ} (hρ : ρ₁ ≤ ρ₂)
     (h : IsClusterIsometric X ρ₂) : IsClusterIsometric X ρ₁ :=
   fun x hx x' hx' ↦ (h x hx x' hx').of_le hρ
+
 /-- Isometric equivalences preserve `IsClusterIsometric`. -/
 theorem IsClusterIsometric.image_isometryEquiv {E' : Type*} [PseudoMetricSpace E']
     {X : Set E} {ρ : ℝ} (h : IsClusterIsometric X ρ) (f : E ≃ᵢ E') :
@@ -542,11 +579,14 @@ theorem IsClusterIsometric.image_isometryEquiv {E' : Type*} [PseudoMetricSpace E
 /-- A set `X` is a regular system if `deloneSymmetryGroup X` acts transitively on `X`. -/
 def IsRegularSystem (X : Set E) : Prop :=
   ∀ x ∈ X, ∀ x' ∈ X, ∃ g ∈ deloneSymmetryGroup X, g x = x'
+
 theorem isRegularSystem_def (X : Set E) :
     IsRegularSystem X = (∀ x ∈ X, ∀ x' ∈ X, ∃ g ∈ deloneSymmetryGroup X, g x = x') := by rfl
+
 @[grind =]
 theorem isRegularSystem_iff {X : Set E} :
     IsRegularSystem X ↔ ∀ x ∈ X, ∀ x' ∈ X, ∃ g ∈ deloneSymmetryGroup X, g x = x' := Iff.rfl
+
 /-- Every regular system is `ρ`-cluster-isometric at every radius `ρ : ℝ`. -/
 theorem IsRegularSystem.isClusterIsometric {X : Set E} (h : IsRegularSystem X) (ρ : ℝ) :
     IsClusterIsometric X ρ := fun x hx x' hx' ↦
@@ -781,8 +821,10 @@ section PrimeFactorBounds
 order `1`). -/
 noncomputable def groupPrimeFactorCount (G : Type*) : ℕ :=
   ArithmeticFunction.cardFactors (Nat.card G)
+
 theorem groupPrimeFactorCount_def (G : Type*) :
     groupPrimeFactorCount G = ArithmeticFunction.cardFactors (Nat.card G) := by rfl
+
 @[simp, grind =]
 theorem groupPrimeFactorCount_subsingleton (G : Type*) [Subsingleton G] :
     groupPrimeFactorCount G = 0 := by
@@ -848,14 +890,17 @@ theorem groupPrimeFactorCount_lt_of_lt {G : Type*} [Group G] {H K : Subgroup G}
 noncomputable def deloneClusterOmega {E : Type*} [PseudoMetricSpace E]
     (X : Set E) (x : E) (ρ : ℝ) : ℕ :=
   groupPrimeFactorCount (deloneClusterGroup X x ρ)
+
 theorem deloneClusterOmega_def {E : Type*} [PseudoMetricSpace E] (X : Set E) (x : E) (ρ : ℝ) :
     deloneClusterOmega X x ρ = groupPrimeFactorCount (deloneClusterGroup X x ρ) := by rfl
+
 /-- Equivalent `ρ`-clusters have equal prime-factor multiplicity `deloneClusterOmega`. -/
 theorem AreEquivalentClusters.deloneClusterOmega_eq {E : Type*} [PseudoMetricSpace E]
     {X : Set E} {x x' : E} {ρ : ℝ} (h : AreEquivalentClusters X x x' ρ) :
     deloneClusterOmega X x ρ = deloneClusterOmega X x' ρ := by
   rw [deloneClusterOmega, deloneClusterOmega, groupPrimeFactorCount, groupPrimeFactorCount,
     h.natCard_deloneClusterGroup_eq]
+
 /-- For `2 * R ≤ ρ₁ ≤ ρ₂` and `x ∈ X`, `deloneClusterOmega X x ρ` is antitone in `ρ`. -/
 theorem IsDeloneSet.deloneClusterOmega_antitone {d : ℕ} {r R ρ₁ ρ₂ : ℝ}
     {X : Set (EuclideanSpace ℝ (Fin d))} (hX : IsDeloneSet r R X)
@@ -872,8 +917,10 @@ section IntGridBenchmark
 /-- The standard integer lattice `ℤ^d` embedded into `EuclideanSpace ℝ (Fin d)`. -/
 def intGridDelone (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   Set.range fun z : Fin d → ℤ ↦ WithLp.toLp 2 fun i ↦ (z i : ℝ)
+
 theorem intGridDelone_def (d : ℕ) :
     intGridDelone d = Set.range fun z : Fin d → ℤ ↦ WithLp.toLp 2 fun i ↦ (z i : ℝ) := by rfl
+
 @[grind =]
 theorem mem_intGridDelone_iff {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ intGridDelone d ↔ ∃ z : Fin d → ℤ, WithLp.toLp 2 (fun i ↦ (z i : ℝ)) = x := Iff.rfl

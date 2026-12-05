@@ -575,6 +575,7 @@ theorem natCard_offDiagSymplecticGroup_one : Nat.card (offDiagSymplecticGroup 1)
   exact Nat.card_unique
 
 private def finThreeBasisVec₁ : Fin 3 → ZMod 2 := Pi.single 0 1 + Pi.single 1 1
+
 private def finThreeBasisVec₂ : Fin 3 → ZMod 2 := Pi.single 0 1 + Pi.single 2 1
 
 private lemma finThree_decomp (x : Fin 3 → ZMod 2) :

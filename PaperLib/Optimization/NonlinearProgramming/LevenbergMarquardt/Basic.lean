@@ -84,10 +84,14 @@ variable [Fintype m]
 
 /-- Least-squares gradient vector `Jᵀ *ᵥ r`. -/
 @[expose] def lmGrad (J : Matrix m n ℝ) (r : m → ℝ) : n → ℝ := Jᵀ *ᵥ r
+
 lemma lmGrad_def (J : Matrix m n ℝ) (r : m → ℝ) : lmGrad J r = Jᵀ *ᵥ r := rfl
+
 @[simp, grind =] lemma lmGrad_apply (J : Matrix m n ℝ) (r : m → ℝ) (j : n) :
     lmGrad J r j = ∑ i : m, J i j * r i := by simp [lmGrad, Matrix.mulVec, dotProduct]
+
 @[simp, grind =] lemma lmGrad_zero_right (J : Matrix m n ℝ) : lmGrad J 0 = 0 := by simp [lmGrad]
+
 @[simp, grind =] lemma lmGrad_zero_left (r : m → ℝ) : lmGrad (0 : Matrix m n ℝ) r = 0 := by
   simp [lmGrad]
 
@@ -95,10 +99,13 @@ variable [DecidableEq n]
 
 /-- Levenberg–Marquardt damped normal matrix `Jᵀ * J + lam • 1`, via `ambientCurvature`. -/
 @[expose] def lmMatrix (J : Matrix m n ℝ) (lam : ℝ) : Matrix n n ℝ := ambientCurvature J lam
+
 lemma lmMatrix_eq_ambientCurvature (J : Matrix m n ℝ) (lam : ℝ) :
     lmMatrix J lam = ambientCurvature J lam := rfl
+
 lemma lmMatrix_def (J : Matrix m n ℝ) (lam : ℝ) :
     lmMatrix J lam = Jᵀ * J + lam • (1 : Matrix n n ℝ) := ambientCurvature_def J lam
+
 @[simp, grind =] lemma lmMatrix_apply (J : Matrix m n ℝ) (lam : ℝ) (i j : n) :
     lmMatrix J lam i j = (∑ k : m, J k i * J k j) + if i = j then lam else 0 := by
   rw [lmMatrix_def]; simp [Matrix.mul_apply, Matrix.one_apply]
@@ -145,6 +152,7 @@ theorem lmMatrix_det_ne_zero (J : Matrix m n ℝ) {lam : ℝ} (hlam : 0 < lam) :
 /-- The Levenberg–Marquardt step `-(lmMatrix J lam)⁻¹ *ᵥ (Jᵀ *ᵥ r)`. -/
 @[expose] noncomputable def lmStep (J : Matrix m n ℝ) (r : m → ℝ) (lam : ℝ) : n → ℝ :=
   -(lmMatrix J lam)⁻¹ *ᵥ (Jᵀ *ᵥ r)
+
 lemma lmStep_def (J : Matrix m n ℝ) (r : m → ℝ) (lam : ℝ) :
     lmStep J r lam = -(lmMatrix J lam)⁻¹ *ᵥ (Jᵀ *ᵥ r) := rfl
 
@@ -165,6 +173,7 @@ theorem lmStep_eq_of_mulVec {J : Matrix m n ℝ} {r : m → ℝ} {lam : ℝ} {d 
 /-- Whenever `Jᵀ *ᵥ r = 0`, `lmStep J r lam = 0`. -/
 theorem lmStep_zero_grad {J : Matrix m n ℝ} {r : m → ℝ} (lam : ℝ) (hgrad : Jᵀ *ᵥ r = 0) :
     lmStep J r lam = 0 := by rw [lmStep_def, hgrad, Matrix.mulVec_zero]
+
 @[simp, grind =] lemma lmStep_zero_res (J : Matrix m n ℝ) (lam : ℝ) : lmStep J 0 lam = 0 := by
   rw [lmStep_def, Matrix.mulVec_zero, Matrix.mulVec_zero]
 
@@ -190,8 +199,10 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 @[expose] noncomputable def lmQuadModel (J : Matrix m n ℝ) (r : m → ℝ) (lam : ℝ) (d : n → ℝ) :
     ℝ :=
   (1 / 2) * ((r + J *ᵥ d) ⬝ᵥ (r + J *ᵥ d)) + (lam / 2) * (d ⬝ᵥ d)
+
 lemma lmQuadModel_def (J : Matrix m n ℝ) (r : m → ℝ) (lam : ℝ) (d : n → ℝ) :
     lmQuadModel J r lam d = (1 / 2) * ((r + J *ᵥ d) ⬝ᵥ (r + J *ᵥ d)) + (lam / 2) * (d ⬝ᵥ d) := rfl
+
 @[simp, grind =] lemma lmQuadModel_zero (J : Matrix m n ℝ) (r : m → ℝ) (lam : ℝ) :
     lmQuadModel J r lam 0 = (1 / 2) * (r ⬝ᵥ r) := by simp [lmQuadModel]
 
@@ -518,16 +529,21 @@ variable {m n : Type*}
 /-- Row-subsampled Jacobian matrix `J.submatrix Subtype.val id` restricted to `S : Finset m`. -/
 @[expose] def subsampledMatrix (J : Matrix m n ℝ) (S : Finset m) : Matrix S n ℝ :=
   J.submatrix Subtype.val id
+
 lemma subsampledMatrix_def (J : Matrix m n ℝ) (S : Finset m) :
     subsampledMatrix J S = J.submatrix Subtype.val id := rfl
+
 @[simp, grind =] lemma subsampledMatrix_apply (J : Matrix m n ℝ) (S : Finset m) (i : S) (j : n) :
     subsampledMatrix J S i j = J i.1 j := rfl
 
 /-- Row-subsampled residual vector `r ∘ Subtype.val` restricted to `S : Finset m`. -/
 @[expose] def subsampledVec (r : m → ℝ) (S : Finset m) : S → ℝ := r ∘ Subtype.val
+
 lemma subsampledVec_def (r : m → ℝ) (S : Finset m) : subsampledVec r S = r ∘ Subtype.val := rfl
+
 @[simp, grind =] lemma subsampledVec_apply (r : m → ℝ) (S : Finset m) (i : S) :
     subsampledVec r S i = r i.1 := rfl
+
 @[simp, grind =] lemma subsampledVec_zero (S : Finset m) : subsampledVec (0 : m → ℝ) S = 0 := rfl
 
 /-- Outer-product decomposition `Jᵀ * J = ∑ i : m, Matrix.vecMulVec (J i) (J i)`. -/
@@ -558,6 +574,7 @@ variable [DecidableEq n]
 /-- Subsampled / mini-batch stochastic Levenberg–Marquardt matrix. -/
 @[expose] def stochasticLMMatrix (J : Matrix m n ℝ) (S : Finset m) (lam : ℝ) : Matrix n n ℝ :=
   lmMatrix (subsampledMatrix J S) lam
+
 lemma stochasticLMMatrix_def (J : Matrix m n ℝ) (S : Finset m) (lam : ℝ) :
     stochasticLMMatrix J S lam = lmMatrix (subsampledMatrix J S) lam := rfl
 
@@ -566,13 +583,16 @@ theorem stochasticLMMatrix_eq_sum (J : Matrix m n ℝ) (S : Finset m) (lam : ℝ
     stochasticLMMatrix J S lam =
       (∑ i ∈ S, Matrix.vecMulVec (J i) (J i)) + lam • (1 : Matrix n n ℝ) := by
   rw [stochasticLMMatrix_def, lmMatrix_def, subsampledMatrix_transpose_mul]
+
 @[simp, grind =] lemma stochasticLMMatrix_apply (J : Matrix m n ℝ) (S : Finset m) (lam : ℝ)
     (a b : n) : stochasticLMMatrix J S lam a b = (∑ i ∈ S, J i a * J i b) +
       if a = b then lam else 0 := by
   rw [stochasticLMMatrix_eq_sum]; simp [Matrix.sum_apply, Matrix.vecMulVec_apply, Matrix.one_apply]
+
 @[simp, grind =] lemma stochasticLMMatrix_empty (J : Matrix m n ℝ) (lam : ℝ) :
     stochasticLMMatrix J ∅ lam = lam • (1 : Matrix n n ℝ) := by
   rw [stochasticLMMatrix_eq_sum, Finset.sum_empty, zero_add]
+
 @[simp, grind =] lemma stochasticLMMatrix_univ [Fintype m] (J : Matrix m n ℝ) (lam : ℝ) :
     stochasticLMMatrix J Finset.univ lam = lmMatrix J lam := by
   rw [stochasticLMMatrix_eq_sum, lmMatrix_def, transpose_mul_eq_sum_rows]
@@ -628,11 +648,14 @@ variable [Fintype n] [DecidableEq n]
 /-- Subsampled / mini-batch stochastic Levenberg–Marquardt step. -/
 @[expose] noncomputable def stochasticLMStep (J : Matrix m n ℝ) (r : m → ℝ) (S : Finset m)
     (lam : ℝ) : n → ℝ := lmStep (subsampledMatrix J S) (subsampledVec r S) lam
+
 lemma stochasticLMStep_def (J : Matrix m n ℝ) (r : m → ℝ) (S : Finset m) (lam : ℝ) :
     stochasticLMStep J r S lam = lmStep (subsampledMatrix J S) (subsampledVec r S) lam := rfl
+
 @[simp, grind =] lemma stochasticLMStep_empty (J : Matrix m n ℝ) (r : m → ℝ) (lam : ℝ) :
     stochasticLMStep J r ∅ lam = 0 :=
   lmStep_zero_grad lam (by ext i; simp [Matrix.mulVec, dotProduct])
+
 @[simp, grind =] lemma stochasticLMStep_univ [Fintype m] (J : Matrix m n ℝ) (r : m → ℝ) (lam : ℝ) :
     stochasticLMStep J r Finset.univ lam = lmStep J r lam := by
   have hgrad : (subsampledMatrix J Finset.univ)ᵀ *ᵥ subsampledVec r Finset.univ = Jᵀ *ᵥ r := by

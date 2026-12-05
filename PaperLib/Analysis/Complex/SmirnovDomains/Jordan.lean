@@ -87,12 +87,16 @@ theorem isJordanCurveParam_iff (γ : ℝ → ℂ) (a b : ℝ) :
 
 theorem IsJordanCurveParam.lt {γ : ℝ → ℂ} {a b : ℝ} (hγ : IsJordanCurveParam γ a b) : a < b :=
   hγ.1
+
 theorem IsJordanCurveParam.le {γ : ℝ → ℂ} {a b : ℝ} (hγ : IsJordanCurveParam γ a b) : a ≤ b :=
   hγ.1.le
+
 theorem IsJordanCurveParam.continuousOn {γ : ℝ → ℂ} {a b : ℝ} (hγ : IsJordanCurveParam γ a b) :
     ContinuousOn γ (Icc a b) := hγ.2.1
+
 theorem IsJordanCurveParam.closed {γ : ℝ → ℂ} {a b : ℝ} (hγ : IsJordanCurveParam γ a b) :
     γ a = γ b := hγ.2.2.1
+
 theorem IsJordanCurveParam.injOn {γ : ℝ → ℂ} {a b : ℝ} (hγ : IsJordanCurveParam γ a b) :
     InjOn γ (Ico a b) := hγ.2.2.2
 
@@ -136,27 +140,37 @@ theorem isRectifiableJordanCurve_iff (γ : ℝ → ℂ) (a b : ℝ) :
 
 theorem IsRectifiableJordanCurve.isJordanCurveParam {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : IsRectifiableJordanCurve γ a b) : IsJordanCurveParam γ a b := hγ.1
+
 theorem IsRectifiableJordanCurve.isRectifiablePath {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : IsRectifiableJordanCurve γ a b) : IsRectifiablePath γ a b := hγ.2
+
 theorem IsRectifiableJordanCurve.lt {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : IsRectifiableJordanCurve γ a b) : a < b := hγ.1.lt
+
 theorem IsRectifiableJordanCurve.le {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : IsRectifiableJordanCurve γ a b) : a ≤ b := hγ.1.le
+
 theorem IsRectifiableJordanCurve.continuousOn {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : IsRectifiableJordanCurve γ a b) : ContinuousOn γ (Icc a b) := hγ.1.continuousOn
+
 theorem IsRectifiableJordanCurve.closed {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : IsRectifiableJordanCurve γ a b) : γ a = γ b := hγ.1.closed
+
 theorem IsRectifiableJordanCurve.injOn {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : IsRectifiableJordanCurve γ a b) : InjOn γ (Ico a b) := hγ.1.injOn
+
 theorem IsRectifiableJordanCurve.boundedVariationOn {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : IsRectifiableJordanCurve γ a b) : BoundedVariationOn γ (Icc a b) :=
   hγ.2.boundedVariationOn
+
 theorem IsRectifiableJordanCurve.isJordanCurve_image {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : IsRectifiableJordanCurve γ a b) : TauCeti.IsJordanCurve (γ '' Icc a b) :=
   hγ.1.isJordanCurve_image
+
 theorem IsRectifiableJordanCurve.isCompact_image {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : IsRectifiableJordanCurve γ a b) : IsCompact (γ '' Icc a b) :=
   hγ.1.isCompact_image
+
 theorem IsRectifiableJordanCurve.isConnected_image {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : IsRectifiableJordanCurve γ a b) : IsConnected (γ '' Icc a b) :=
   hγ.1.isConnected_image

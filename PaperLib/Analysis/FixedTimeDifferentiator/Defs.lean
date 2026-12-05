@@ -503,8 +503,10 @@ theorem differentiatorSwitch_def (Tu t : ℝ) :
 @[simp] theorem differentiatorSwitch_of_lt {Tu t : ℝ} (ht : t < Tu) :
     differentiatorSwitch Tu t = 0 := by
   rw [differentiatorSwitch_def, scalarSgn_of_neg (sub_neg.mpr ht)]; norm_num
+
 @[simp] theorem differentiatorSwitch_self (Tu : ℝ) : differentiatorSwitch Tu Tu = 1 / 2 := by
   rw [differentiatorSwitch_def, sub_self, scalarSgn_zero, zero_add]
+
 @[simp] theorem differentiatorSwitch_of_gt {Tu t : ℝ} (ht : Tu < t) :
     differentiatorSwitch Tu t = 1 := by
   rw [differentiatorSwitch_def, scalarSgn_of_pos (sub_pos.mpr ht)]; norm_num

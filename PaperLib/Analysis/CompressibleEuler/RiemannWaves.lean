@@ -78,8 +78,11 @@ structure PrimState where
 namespace PrimState
 
 @[simp] theorem mk_rho (ρ u p : ℝ) : (PrimState.mk ρ u p).rho = ρ := rfl
+
 @[simp] theorem mk_u (ρ u p : ℝ) : (PrimState.mk ρ u p).u = u := rfl
+
 @[simp] theorem mk_p (ρ u p : ℝ) : (PrimState.mk ρ u p).p = p := rfl
+
 @[simp] theorem eta (s : PrimState) : PrimState.mk s.rho s.u s.p = s := rfl
 
 end PrimState
@@ -108,8 +111,10 @@ theorem toCons_def (γ : ℝ) (s : PrimState) :
       (s.rho, EuclideanSpace.single 0 (s.rho * s.u), s.p / (γ - 1) + s.rho * s.u ^ 2 / 2) := rfl
 
 @[simp, grind =] theorem toCons_fst (γ : ℝ) (s : PrimState) : (s.toCons γ).1 = s.rho := rfl
+
 @[simp, grind =] theorem toCons_momentum (γ : ℝ) (s : PrimState) :
     (s.toCons γ).2.1 = EuclideanSpace.single 0 (s.rho * s.u) := rfl
+
 @[simp, grind =] theorem toCons_energy (γ : ℝ) (s : PrimState) :
     (s.toCons γ).2.2 = s.p / (γ - 1) + s.rho * s.u ^ 2 / 2 := rfl
 
@@ -225,8 +230,10 @@ theorem eulerFlux1D_def (γ : ℝ) (s : PrimState) :
 
 @[simp, grind =] theorem eulerFlux1D_zero (γ : ℝ) (s : PrimState) :
     eulerFlux1D γ s 0 = s.rho * s.u := rfl
+
 @[simp, grind =] theorem eulerFlux1D_one (γ : ℝ) (s : PrimState) :
     eulerFlux1D γ s 1 = s.rho * s.u ^ 2 + s.p := rfl
+
 @[simp, grind =] theorem eulerFlux1D_two (γ : ℝ) (s : PrimState) :
     eulerFlux1D γ s 2 = (s.p / (γ - 1) + s.rho * s.u ^ 2 / 2 + s.p) * s.u := rfl
 
@@ -495,15 +502,19 @@ theorem toroWaveCurve_eq_zero_iff {γ : ℝ} {s₀ : PrimState} (hs₀ : IsPrimA
   · rintro rfl; exact toroWaveCurve_self hs₀.2.2.ne'
 
 private def PrimState.reflect (s : PrimState) : PrimState := ⟨s.rho, -s.u, s.p⟩
+
 private lemma PrimState.reflect_soundSpeed (γ : ℝ) (s : PrimState) :
     s.reflect.soundSpeed γ = s.soundSpeed γ := by simp [PrimState.soundSpeed_def, PrimState.reflect]
+
 private lemma isPrimAdmissible_reflect_iff (γ : ℝ) (s : PrimState) :
     IsPrimAdmissible γ s.reflect ↔ IsPrimAdmissible γ s := by
   simp [isPrimAdmissible_iff, PrimState.reflect]
+
 private lemma isJumpRH_reflect_iff (γ s : ℝ) (sL sR : PrimState) :
     IsJumpRH γ (-s) sR.reflect sL.reflect ↔ IsJumpRH γ s sL sR := by
   simp only [isJumpRH_iff_components, PrimState.reflect]
   constructor <;> rintro ⟨h0, h1, h2⟩ <;> exact ⟨by linarith, by linarith, by linarith⟩
+
 private lemma isThreeShock_iff_isOneShock_reflect (γ s : ℝ) (sL sR : PrimState) :
     IsThreeShock γ s sL sR ↔ IsOneShock γ (-s) sR.reflect sL.reflect := by
   rw [isThreeShock_iff, isOneShock_iff, isPrimAdmissible_reflect_iff, isPrimAdmissible_reflect_iff,
@@ -608,12 +619,15 @@ private lemma isOneShock_spec {γ s : ℝ} {sL sR : PrimState} (h : IsOneShock �
 /-- Pressure increases across a Lax 1-shock ($p_L < p_R$). -/
 theorem isOneShock_p_lt {γ s : ℝ} {sL sR : PrimState} (h : IsOneShock γ s sL sR) :
     sL.p < sR.p := (isOneShock_spec h).1
+
 /-- Density increases across a Lax 1-shock ($\rho_L < \rho_R$). -/
 theorem isOneShock_rho_lt {γ s : ℝ} {sL sR : PrimState} (h : IsOneShock γ s sL sR) :
     sL.rho < sR.rho := (isOneShock_spec h).2.1
+
 /-- Velocity decreases across a Lax 1-shock ($u_R < u_L$). -/
 theorem isOneShock_u_lt {γ s : ℝ} {sL sR : PrimState} (h : IsOneShock γ s sL sR) :
     sR.u < sL.u := (isOneShock_spec h).2.2.1
+
 /-- Exact Toro pressure–velocity shock relation across a Lax 1-shock:
 $u_R = u_L - f_\gamma^{\mathrm{wave}}(W_L, p_R)$. -/
 theorem isOneShock_toro_eq {γ s : ℝ} {sL sR : PrimState} (h : IsOneShock γ s sL sR) :
@@ -624,16 +638,19 @@ theorem isThreeShock_p_gt {γ s : ℝ} {sL sR : PrimState} (h : IsThreeShock γ 
     sR.p < sL.p := by
   simpa [PrimState.reflect] using
     isOneShock_p_lt ((isThreeShock_iff_isOneShock_reflect γ s sL sR).mp h)
+
 /-- Density decreases across a Lax 3-shock ($\rho_R < \rho_L$). -/
 theorem isThreeShock_rho_gt {γ s : ℝ} {sL sR : PrimState} (h : IsThreeShock γ s sL sR) :
     sR.rho < sL.rho := by
   simpa [PrimState.reflect] using
     isOneShock_rho_lt ((isThreeShock_iff_isOneShock_reflect γ s sL sR).mp h)
+
 /-- Velocity decreases across a Lax 3-shock ($u_R < u_L$). -/
 theorem isThreeShock_u_lt {γ s : ℝ} {sL sR : PrimState} (h : IsThreeShock γ s sL sR) :
     sR.u < sL.u := by
   have hu := isOneShock_u_lt ((isThreeShock_iff_isOneShock_reflect γ s sL sR).mp h)
   change -sL.u < -sR.u at hu; linarith
+
 /-- Exact Toro pressure–velocity shock relation across a Lax 3-shock:
 $u_L = u_R + f_\gamma^{\mathrm{wave}}(W_R, p_L)$. -/
 theorem isThreeShock_toro_eq {γ s : ℝ} {sL sR : PrimState} (h : IsThreeShock γ s sL sR) :
@@ -665,9 +682,11 @@ theorem centeredOneRarefaction_def (γ : ℝ) (sL : PrimState) (ξ : ℝ) :
 @[simp, grind =] theorem centeredOneRarefaction_rho (γ : ℝ) (sL : PrimState) (ξ : ℝ) :
     (centeredOneRarefaction γ sL ξ).rho = sL.rho * ((((γ - 1) * (sL.u - ξ) +
       2 * sL.soundSpeed γ) / (γ + 1)) / sL.soundSpeed γ) ^ (2 / (γ - 1)) := rfl
+
 @[simp, grind =] theorem centeredOneRarefaction_u (γ : ℝ) (sL : PrimState) (ξ : ℝ) :
     (centeredOneRarefaction γ sL ξ).u =
       ((γ - 1) * sL.u + 2 * sL.soundSpeed γ + 2 * ξ) / (γ + 1) := rfl
+
 @[simp, grind =] theorem centeredOneRarefaction_p (γ : ℝ) (sL : PrimState) (ξ : ℝ) :
     (centeredOneRarefaction γ sL ξ).p = sL.rho * ((((γ - 1) * (sL.u - ξ) +
       2 * sL.soundSpeed γ) / (γ + 1)) / sL.soundSpeed γ) ^ (2 / (γ - 1)) *
@@ -688,9 +707,11 @@ theorem centeredThreeRarefaction_def (γ : ℝ) (sR : PrimState) (ξ : ℝ) :
 @[simp, grind =] theorem centeredThreeRarefaction_rho (γ : ℝ) (sR : PrimState) (ξ : ℝ) :
     (centeredThreeRarefaction γ sR ξ).rho = sR.rho * ((((γ - 1) * (ξ - sR.u) +
       2 * sR.soundSpeed γ) / (γ + 1)) / sR.soundSpeed γ) ^ (2 / (γ - 1)) := rfl
+
 @[simp, grind =] theorem centeredThreeRarefaction_u (γ : ℝ) (sR : PrimState) (ξ : ℝ) :
     (centeredThreeRarefaction γ sR ξ).u =
       ((γ - 1) * sR.u - 2 * sR.soundSpeed γ + 2 * ξ) / (γ + 1) := rfl
+
 @[simp, grind =] theorem centeredThreeRarefaction_p (γ : ℝ) (sR : PrimState) (ξ : ℝ) :
     (centeredThreeRarefaction γ sR ξ).p = sR.rho * ((((γ - 1) * (ξ - sR.u) +
       2 * sR.soundSpeed γ) / (γ + 1)) / sR.soundSpeed γ) ^ (2 / (γ - 1)) *

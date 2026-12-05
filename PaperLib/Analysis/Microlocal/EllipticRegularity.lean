@@ -778,6 +778,7 @@ end LaplacianDelta
 
 section PlaneCharacteristicWitness
 private abbrev planeE0 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 (1 : ℝ)
+
 private abbrev planeE1 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 1 (1 : ℝ)
 
 private theorem planeE1_ne_zero : planeE1 ≠ 0 := fun h0 ↦ by

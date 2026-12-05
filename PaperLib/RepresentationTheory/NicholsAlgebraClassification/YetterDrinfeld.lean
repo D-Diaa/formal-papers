@@ -43,6 +43,7 @@ private lemma single_one_mul_smul (a b : G) (v : V) :
     MonoidAlgebra.single a (1 : K) • (MonoidAlgebra.single b (1 : K) • v) =
       MonoidAlgebra.single (a * b) (1 : K) • v := by
   rw [← mul_smul, MonoidAlgebra.single_mul_single, one_mul]
+
 /-- The identity group element acts trivially on any `MonoidAlgebra K G`-module. -/
 lemma single_one_one_smul (v : V) : MonoidAlgebra.single (1 : G) (1 : K) • v = v := by
   change (1 : MonoidAlgebra K G) • v = v; exact one_smul _ v
@@ -64,12 +65,16 @@ noncomputable def ydActEquiv (g : G) : V ≃ₗ[K] V where
   left_inv v := by dsimp; rw [single_one_mul_smul, inv_mul_cancel, single_one_one_smul]
   right_inv v := by dsimp; rw [single_one_mul_smul, mul_inv_cancel, single_one_one_smul]
   map_add' _ _ := smul_add _ _ _; map_smul' r v := single_one_smul_smul g r v
+
 @[simp, grind =] lemma ydActEquiv_apply (g : G) (v : V) :
     ydActEquiv K G V g v = MonoidAlgebra.single g (1 : K) • v := rfl
+
 @[simp, grind =] lemma ydActEquiv_symm_apply (g : G) (v : V) :
     (ydActEquiv K G V g).symm v = MonoidAlgebra.single g⁻¹ (1 : K) • v := rfl
+
 @[simp] lemma ydActEquiv_one : ydActEquiv K G V 1 = LinearEquiv.refl K V := by
   ext v; exact single_one_one_smul v
+
 lemma ydActEquiv_mul (a b : G) :
     ydActEquiv K G V (a * b) = (ydActEquiv K G V b).trans (ydActEquiv K G V a) := by
   ext v; exact (single_one_mul_smul a b v).symm
@@ -118,8 +123,10 @@ lemma tensor_ext_weight_right {M : Type*} [AddCommMonoid M] [Module K M]
 variable (K G V) in
 /-- The group support `ydSupport K G V = {g : G | weightSpace K G V g ≠ ⊥}`. -/
 def ydSupport : Set G := {g : G | weightSpace K G V g ≠ ⊥}
+
 variable (K G V) in
 lemma ydSupport_def : ydSupport K G V = {g : G | weightSpace K G V g ≠ ⊥} := rfl
+
 variable (K G V) in
 @[simp, grind =] lemma mem_ydSupport_iff (g : G) :
     g ∈ ydSupport K G V ↔ weightSpace K G V g ≠ ⊥ := Iff.rfl
@@ -164,6 +171,7 @@ noncomputable def ydBraid : (V ⊗[K] V) ≃ₗ[K] (V ⊗[K] V) :=
         LinearMap.mk₂_apply, weightDecomposition_of_mem_weightSpace hv, Finsupp.lsum_single,
         LinearMap.flip_apply, TensorProduct.mk_apply, single_one_mul_smul, inv_mul_cancel,
         single_one_one_smul])
+
 /-- Formula for `ydBraid` on a pure tensor with homogeneous left factor `v ∈ V_g`. -/
 theorem ydBraid_tmul_of_mem_weightSpace {g : G} {v : V} (hv : v ∈ weightSpace K G V g) (w : V) :
     ydBraid K G V (v ⊗ₜ[K] w) = (MonoidAlgebra.single g (1 : K) • w) ⊗ₜ[K] v := by
@@ -177,6 +185,7 @@ variable [YetterDrinfeldModule K G V]
 theorem ydAct_mem_weightSpace (g h : G) {v : V} (hv : v ∈ weightSpace K G V h) :
     MonoidAlgebra.single g (1 : K) • v ∈ weightSpace K G V (conjAct g h) :=
   YetterDrinfeldModule.smul_mem_weightSpace g h hv
+
 /-- Intertwining of the group action with `TauCeti.Comodule.weightProj`. -/
 theorem ydAct_weightProj (g h : G) (v : V) :
     MonoidAlgebra.single g (1 : K) • weightProj K G V h v =
@@ -261,10 +270,12 @@ variable (K G) in
 def IsYDSubmodule (S : Submodule K V) : Prop :=
   (∀ (g : G) ⦃v : V⦄, v ∈ S → MonoidAlgebra.single g (1 : K) • v ∈ S) ∧
     (∀ (g : G) ⦃v : V⦄, v ∈ S → weightProj K G V g v ∈ S)
+
 variable (K G) in
 lemma isYDSubmodule_def (S : Submodule K V) : IsYDSubmodule K G S =
     ((∀ (g : G) ⦃v : V⦄, v ∈ S → MonoidAlgebra.single g (1 : K) • v ∈ S) ∧
       (∀ (g : G) ⦃v : V⦄, v ∈ S → weightProj K G V g v ∈ S)) := rfl
+
 variable (K G) in
 @[simp, grind =] lemma isYDSubmodule_iff (S : Submodule K V) : IsYDSubmodule K G S ↔
     (∀ (g : G) ⦃v : V⦄, v ∈ S → MonoidAlgebra.single g (1 : K) • v ∈ S) ∧
@@ -317,9 +328,11 @@ variable (K G V) in
 /-- A Yetter–Drinfeld module is simple if it is nontrivial with no proper nonzero YD submodules. -/
 def IsSimpleYDModule : Prop :=
   Nontrivial V ∧ ∀ S : Submodule K V, IsYDSubmodule K G S → S = ⊥ ∨ S = ⊤
+
 variable (K G V) in
 lemma isSimpleYDModule_def : IsSimpleYDModule K G V =
     (Nontrivial V ∧ ∀ S : Submodule K V, IsYDSubmodule K G S → S = ⊥ ∨ S = ⊤) := rfl
+
 variable (K G V) in
 @[simp, grind =] lemma isSimpleYDModule_iff : IsSimpleYDModule K G V ↔
     Nontrivial V ∧ ∀ S : Submodule K V, IsYDSubmodule K G S → S = ⊥ ∨ S = ⊤ := Iff.rfl
@@ -375,9 +388,11 @@ variable [TauCeti.Comodule K (MonoidAlgebra K G) V]
 variable (K G V) in
 /-- A `K[G]`-comodule has generating support if `Subgroup.closure (ydSupport K G V) = ⊤`. -/
 def HasGeneratingYDSupport : Prop := Subgroup.closure (ydSupport K G V) = ⊤
+
 variable (K G V) in
 lemma hasGeneratingYDSupport_def :
     HasGeneratingYDSupport K G V = (Subgroup.closure (ydSupport K G V) = ⊤) := rfl
+
 variable (K G V) in
 @[simp, grind =] lemma hasGeneratingYDSupport_iff :
     HasGeneratingYDSupport K G V ↔ Subgroup.closure (ydSupport K G V) = ⊤ := Iff.rfl
@@ -425,6 +440,7 @@ noncomputable def centralizerRep (g : G) :
       map_smul' := fun r w ↦ Subtype.ext (single_one_smul_smul c.1 r w.1) }
   map_one' := by ext w; exact single_one_one_smul w.1
   map_mul' a b := by ext w; exact (single_one_mul_smul a.1 b.1 w.1).symm
+
 @[simp, grind =] lemma centralizerRep_apply_coe (g : G) (c : centralizer ({g} : Set G))
     (w : weightSpace K G V g) :
     ((centralizerRep K G V g c w : weightSpace K G V g) : V) =
@@ -436,10 +452,12 @@ def IsIrreducibleCentralizerRep {W : Type*} [AddCommMonoid W] [Module K W] {g : 
     (ρ : centralizer ({g} : Set G) →* (W ≃ₗ[K] W)) : Prop :=
   Nontrivial W ∧ ∀ S : Submodule K W,
     (∀ (c : centralizer ({g} : Set G)) ⦃w : W⦄, w ∈ S → ρ c w ∈ S) → S = ⊥ ∨ S = ⊤
+
 lemma isIrreducibleCentralizerRep_def {W : Type*} [AddCommMonoid W] [Module K W] {g : G}
     (ρ : centralizer ({g} : Set G) →* (W ≃ₗ[K] W)) :
     IsIrreducibleCentralizerRep ρ = (Nontrivial W ∧ ∀ S : Submodule K W,
       (∀ (c : centralizer ({g} : Set G)) ⦃w : W⦄, w ∈ S → ρ c w ∈ S) → S = ⊥ ∨ S = ⊤) := rfl
+
 @[simp, grind =] lemma isIrreducibleCentralizerRep_iff {W : Type*} [AddCommMonoid W] [Module K W]
     {g : G} (ρ : centralizer ({g} : Set G) →* (W ≃ₗ[K] W)) :
     IsIrreducibleCentralizerRep ρ ↔ Nontrivial W ∧ ∀ S : Submodule K W,
@@ -448,6 +466,7 @@ lemma isIrreducibleCentralizerRep_def {W : Type*} [AddCommMonoid W] [Module K W]
 variable (K G) in
 /-- The trivial 1-dimensional representation of `C_G(g)` on `K`. -/
 def trivialCentralizerRep (g : G) : centralizer ({g} : Set G) →* (K ≃ₗ[K] K) := 1
+
 @[simp, grind =] lemma trivialCentralizerRep_apply (g : G)
     (c : centralizer ({g} : Set G)) (r : K) : trivialCentralizerRep K G g c r = r := rfl
 end YetterDrinfeldSubAndSupport
@@ -522,10 +541,12 @@ theorem ydComponent_one_eq_bot_of_finite_nichols [CharZero K]
   exact not_finite_braidedNicholsAlgebra_of_braid_self_eq_self hv0
     (by change ydBraid K G V (v ⊗ₜ[K] v) = v ⊗ₜ[K] v
         rw [ydBraid_tmul_of_mem_weightSpace hv, single_one_one_smul]) hfin
+
 /-- Over a characteristic-zero field, finite Nichols algebra implies `1 ∉ ydSupport`. -/
 theorem one_notMem_ydSupport_of_finite_nichols [CharZero K]
     (hfin : Module.Finite K (YDNicholsAlgebra K G V)) : (1 : G) ∉ ydSupport K G V := fun h ↦
   h (ydComponent_one_eq_bot_of_finite_nichols hfin)
+
 /-- Any nontrivial YD module with finite Nichols algebra in char `0` has support element `≠ 1`. -/
 theorem exists_ne_one_mem_ydSupport_of_finite_nichols [CharZero K] [Nontrivial V]
     (hfin : Module.Finite K (YDNicholsAlgebra K G V)) : ∃ g ∈ ydSupport K G V, g ≠ 1 := by
@@ -539,6 +560,7 @@ theorem exists_ne_one_mem_ydSupport_of_finite_nichols [CharZero K] [Nontrivial V
     have hm := weightProj_mem_weightSpace (R := K) (G := G) g v
     rwa [hbot, Submodule.mem_bot] at hm)
   exact ⟨g, hgs, fun h1 ↦ one_notMem_ydSupport_of_finite_nichols hfin (h1 ▸ hgs)⟩
+
 /-- Over a char-`0` field and a simple group `G`, nontrivial YD modules with finite Nichols algebra
 have generating support. -/
 theorem hasGeneratingYDSupport_of_isSimpleGroup_of_finite_nichols [CharZero K] [IsSimpleGroup G]
@@ -547,6 +569,7 @@ theorem hasGeneratingYDSupport_of_isSimpleGroup_of_finite_nichols [CharZero K] [
   obtain ⟨g, hg, hg1⟩ := exists_ne_one_mem_ydSupport_of_finite_nichols hfin
   exact (normal_closure_ydSupport K G V).eq_bot_or_eq_top.resolve_left fun hbot ↦
     hg1 (Subgroup.mem_bot.mp (hbot ▸ Subgroup.subset_closure hg))
+
 /-- Every finite-dimensional nontrivial group YD module contains a simple YD submodule whose
 inclusion is braided. -/
 theorem exists_simple_ydSubmodule_of_finite [Module.Finite K V] [Nontrivial V] :

@@ -1330,19 +1330,26 @@ theorem natCard_le_max_qBinom_of_isSIntersecting {F V : Type*} [Field F] [Finite
 
 section FinSixZModTwoWitnesses
 private abbrev V₂₆ := Fin 6 → ZMod 2
+
 private def stdVec₂₆ (i : Fin 6) : V₂₆ := Pi.single i 1
+
 private def coordLine₂₆ (i : Fin 6) : Submodule (ZMod 2) V₂₆ := ZMod 2 ∙ stdVec₂₆ i
+
 private def coordPlane₂₆ (i j : Fin 6) : Submodule (ZMod 2) V₂₆ := coordLine₂₆ i ⊔ coordLine₂₆ j
+
 private def coordThree₂₆ (i j k : Fin 6) : Submodule (ZMod 2) V₂₆ :=
   coordPlane₂₆ i j ⊔ coordLine₂₆ k
+
 private lemma finrank_coordLine₂₆ (i : Fin 6) : Module.finrank (ZMod 2) (coordLine₂₆ i) = 1 :=
   finrank_span_singleton (fun h ↦ by simpa [stdVec₂₆] using congr_fun h i)
+
 private lemma finrank_coordPlane₂₆ {i j : Fin 6} (hij : i ≠ j) :
     Module.finrank (ZMod 2) (coordPlane₂₆ i j) = 2 := by
   have hnot : stdVec₂₆ j ∉ coordLine₂₆ i := fun h ↦ by
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h
     simpa [stdVec₂₆, Pi.single_eq_of_ne hij.symm] using congr_fun hc j
   exact (Submodule.finrank_sup_span_singleton hnot).trans (by rw [finrank_coordLine₂₆ i])
+
 private lemma mem_coordThree₂₆_eq_zero {i j k : Fin 6} {x : V₂₆} (hx : x ∈ coordThree₂₆ i j k)
     {l : Fin 6} (hli : l ≠ i) (hlj : l ≠ j) (hlk : l ≠ k) : x l = 0 := by
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hx
@@ -1351,6 +1358,7 @@ private lemma mem_coordThree₂₆_eq_zero {i j k : Fin 6} {x : V₂₆} (hx : x
   obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp hu₂
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
   simp [stdVec₂₆, Pi.single_eq_of_ne hli, Pi.single_eq_of_ne hlj, Pi.single_eq_of_ne hlk]
+
 private lemma finrank_coordThree₂₆ {i j k : Fin 6} (hij : i ≠ j) (hik : k ≠ i) (hjk : k ≠ j) :
     Module.finrank (ZMod 2) (coordThree₂₆ i j k) = 3 := by
   have hnot : stdVec₂₆ k ∉ coordPlane₂₆ i j := fun hmem ↦ by
@@ -1360,6 +1368,7 @@ private lemma finrank_coordThree₂₆ {i j k : Fin 6} (hij : i ≠ j) (hik : k 
     have hk := congr_fun huw k
     simp [stdVec₂₆, Pi.single_eq_of_ne hik, Pi.single_eq_of_ne hjk] at hk
   exact (Submodule.finrank_sup_span_singleton hnot).trans (by rw [finrank_coordPlane₂₆ hij])
+
 private lemma isSIntersecting_two_inside_four {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] (W : Submodule (ZMod 2) V)
     (hW : Module.finrank (ZMod 2) W = 4) :
@@ -1367,11 +1376,13 @@ private lemma isSIntersecting_two_inside_four {V : Type*} [AddCommGroup V] [Modu
   intro A₁ hA₁ A₂ hA₂; have := hA₁.2; have := hA₂.2
   have := Submodule.finrank_mono (sup_le hA₁.1 hA₂.1)
   have := Submodule.finrank_sup_add_finrank_inf_eq A₁ A₂; omega
+
 private lemma finrank_ker_surj {n m : ℕ} (L : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin m → ZMod 2))
     (hsurj : Function.Surjective L) : Module.finrank (ZMod 2) (LinearMap.ker L) = n - m := by
   have hrn := LinearMap.finrank_range_add_finrank_ker L
   rw [LinearMap.range_eq_top.mpr hsurj, finrank_top, Module.finrank_fin_fun,
     Module.finrank_fin_fun] at hrn; omega
+
 private lemma qBinom_two_four_one : qBinom 2 4 1 = 15 := by decide
 
 /-- Positive sharpness witness on `Fin 6 → ZMod 2` ($n = 6, k = 3, s = 2$): the $2$-star of all

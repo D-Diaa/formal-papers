@@ -56,24 +56,31 @@ variable (R M : Type u) [CommRing R] [AddCommGroup M] [Module R M] (k₁ k₂ : 
 
 /-- The relative Grassmannian pair scheme `Gr_R(k₁, M) ×_{Spec R} Gr_R(k₂, M)`. -/
 @[expose] noncomputable def flagPairScheme : Scheme.{u} := pullback (toSpec R M k₁) (toSpec R M k₂)
+
 /-- Definitional unfolding of `flagPairScheme`. -/
 theorem flagPairScheme_def : flagPairScheme R M k₁ k₂ = pullback (toSpec R M k₁) (toSpec R M k₂) :=
   rfl
+
 /-- First canonical projection `flagPairScheme R M k₁ k₂ ⟶ scheme R M k₁`. -/
 @[expose] noncomputable def flagPairFst : flagPairScheme R M k₁ k₂ ⟶ scheme R M k₁ :=
   pullback.fst (toSpec R M k₁) (toSpec R M k₂)
+
 /-- Definitional unfolding of `flagPairFst`. -/
 theorem flagPairFst_def :
     flagPairFst R M k₁ k₂ = pullback.fst (toSpec R M k₁) (toSpec R M k₂) := rfl
+
 /-- Second canonical projection `flagPairScheme R M k₁ k₂ ⟶ scheme R M k₂`. -/
 @[expose] noncomputable def flagPairSnd : flagPairScheme R M k₁ k₂ ⟶ scheme R M k₂ :=
   pullback.snd (toSpec R M k₁) (toSpec R M k₂)
+
 /-- Definitional unfolding of `flagPairSnd`. -/
 theorem flagPairSnd_def :
     flagPairSnd R M k₁ k₂ = pullback.snd (toSpec R M k₁) (toSpec R M k₂) := rfl
+
 /-- Structure morphism `flagPairScheme R M k₁ k₂ ⟶ Spec (.of R)`. -/
 @[expose] noncomputable def flagPairToSpec : flagPairScheme R M k₁ k₂ ⟶ Spec (.of R) :=
   flagPairFst R M k₁ k₂ ≫ toSpec R M k₁
+
 /-- Definitional unfolding of `flagPairToSpec`. -/
 theorem flagPairToSpec_def : flagPairToSpec R M k₁ k₂ = flagPairFst R M k₁ k₂ ≫ toSpec R M k₁ := rfl
 
@@ -82,43 +89,53 @@ variable {R M k₁ k₂}
 /-- `flagPairFst` commutes with the structure morphisms to `Spec (.of R)`. -/
 @[reassoc (attr := simp)] theorem flagPairFst_toSpec :
     flagPairFst R M k₁ k₂ ≫ toSpec R M k₁ = flagPairToSpec R M k₁ k₂ := rfl
+
 /-- `flagPairSnd` commutes with the structure morphisms to `Spec (.of R)`. -/
 @[reassoc (attr := simp)] theorem flagPairSnd_toSpec :
     flagPairSnd R M k₁ k₂ ≫ toSpec R M k₂ = flagPairToSpec R M k₁ k₂ := pullback.condition.symm
+
 /-- `flagPairToSpec R M k₁ k₂` is unconditionally separated. -/
 instance isSeparated_flagPairToSpec : IsSeparated (flagPairToSpec R M k₁ k₂) := by
   change IsSeparated (pullback.fst (toSpec R M k₁) (toSpec R M k₂) ≫ toSpec R M k₁); infer_instance
+
 /-- When `M` is finitely generated over `R`, `flagPairToSpec R M k₁ k₂` is proper. -/
 instance isProper_flagPairToSpec [Module.Finite R M] : IsProper (flagPairToSpec R M k₁ k₂) := by
   change IsProper (pullback.fst (toSpec R M k₁) (toSpec R M k₂) ≫ toSpec R M k₁); infer_instance
+
 /-- Morphism `Spec (.of A) ⟶ flagPairScheme R M k₁ k₂` classifying `(N₁, N₂)`. -/
 noncomputable def toFlagPairHom {A : Type u} [CommRing A] [Algebra R A]
     (N₁ : G(k₁, A ⊗[R] M; A)) (N₂ : G(k₂, A ⊗[R] M; A)) :
     Spec (.of A) ⟶ flagPairScheme R M k₁ k₂ :=
   pullback.lift (toSchemeHom N₁) (toSchemeHom N₂)
     ((toSchemeHom_toSpec N₁).trans (toSchemeHom_toSpec N₂).symm)
+
 /-- Definitional unfolding of `toFlagPairHom`. -/
 theorem toFlagPairHom_def {A : Type u} [CommRing A] [Algebra R A]
     (N₁ : G(k₁, A ⊗[R] M; A)) (N₂ : G(k₂, A ⊗[R] M; A)) :
     toFlagPairHom N₁ N₂ = pullback.lift (toSchemeHom N₁) (toSchemeHom N₂)
       ((toSchemeHom_toSpec N₁).trans (toSchemeHom_toSpec N₂).symm) := by rfl
+
 /-- Composing `toFlagPairHom N₁ N₂` with `flagPairFst` recovers `toSchemeHom N₁`. -/
 @[reassoc (attr := simp)] theorem toFlagPairHom_fst {A : Type u} [CommRing A] [Algebra R A]
     (N₁ : G(k₁, A ⊗[R] M; A)) (N₂ : G(k₂, A ⊗[R] M; A)) :
     toFlagPairHom N₁ N₂ ≫ flagPairFst R M k₁ k₂ = toSchemeHom N₁ := pullback.lift_fst _ _ _
+
 /-- Composing `toFlagPairHom N₁ N₂` with `flagPairSnd` recovers `toSchemeHom N₂`. -/
 @[reassoc (attr := simp)] theorem toFlagPairHom_snd {A : Type u} [CommRing A] [Algebra R A]
     (N₁ : G(k₁, A ⊗[R] M; A)) (N₂ : G(k₂, A ⊗[R] M; A)) :
     toFlagPairHom N₁ N₂ ≫ flagPairSnd R M k₁ k₂ = toSchemeHom N₂ := pullback.lift_snd _ _ _
+
 /-- `toFlagPairHom N₁ N₂` is a `Spec (.of R)`-morphism. -/
 @[reassoc (attr := simp)] theorem toFlagPairHom_toSpec {A : Type u} [CommRing A] [Algebra R A]
     (N₁ : G(k₁, A ⊗[R] M; A)) (N₂ : G(k₂, A ⊗[R] M; A)) :
     toFlagPairHom N₁ N₂ ≫ flagPairToSpec R M k₁ k₂ =
       Spec.map (CommRingCat.ofHom (algebraMap R A)) := by
   rw [← flagPairFst_toSpec, toFlagPairHom_fst_assoc, toSchemeHom_toSpec]
+
 private theorem flagPair_hom_ext {X : Scheme.{u}} {f g : X ⟶ flagPairScheme R M k₁ k₂}
     (h₁ : f ≫ flagPairFst R M k₁ k₂ = g ≫ flagPairFst R M k₁ k₂)
     (h₂ : f ≫ flagPairSnd R M k₁ k₂ = g ≫ flagPairSnd R M k₁ k₂) : f = g := pullback.hom_ext h₁ h₂
+
 /-- Naturality of `toFlagPairHom` under base change along `f : A →ₐ[R] B`. -/
 theorem toFlagPairHom_map {A B : Type u} [CommRing A] [Algebra R A] [CommRing B] [Algebra R B]
     (f : A →ₐ[R] B) (N₁ : G(k₁, A ⊗[R] M; A)) (N₂ : G(k₂, A ⊗[R] M; A)) :
@@ -126,6 +143,7 @@ theorem toFlagPairHom_map {A B : Type u} [CommRing A] [Algebra R A] [CommRing B]
       Spec.map (CommRingCat.ofHom (f : A →+* B)) ≫ toFlagPairHom N₁ N₂ :=
   flagPair_hom_ext (by rw [toFlagPairHom_fst, Category.assoc, toFlagPairHom_fst, toSchemeHom_map])
     (by rw [toFlagPairHom_snd, Category.assoc, toFlagPairHom_snd, toSchemeHom_map])
+
 /-- Distinct Grassmannian pairs over `A` induce distinct morphisms into `flagPairScheme`. -/
 theorem toFlagPairHom_injective {A : Type u} [CommRing A] [Algebra R A] : Function.Injective
     (fun p : G(k₁, A ⊗[R] M; A) × G(k₂, A ⊗[R] M; A) ↦ toFlagPairHom p.1 p.2) := by
@@ -133,6 +151,7 @@ theorem toFlagPairHom_injective {A : Type u} [CommRing A] [Algebra R A] : Functi
   exact Prod.ext
     (toSchemeHom_injective (by rw [← toFlagPairHom_fst N₁ N₂, ← toFlagPairHom_fst N₁' N₂', h]))
     (toSchemeHom_injective (by rw [← toFlagPairHom_snd N₁ N₂, ← toFlagPairHom_snd N₁' N₂', h]))
+
 /-- Every `Spec (.of R)`-morphism `Spec (.of A) ⟶ flagPairScheme R M k₁ k₂` classifies a pair. -/
 theorem exists_toFlagPairHom_eq {A : Type u} [CommRing A] [Algebra R A]
     (t : Spec (.of A) ⟶ flagPairScheme R M k₁ k₂)
@@ -156,17 +175,20 @@ noncomputable def flagPairHomEquiv (A : Type u) [CommRing A] [Algebra R A] :
       rw [Category.assoc, flagPairSnd_toSpec, t.2]⟩)
   left_inv _ := Prod.ext (toSchemeHom_injective (by simp)) (toSchemeHom_injective (by simp))
   right_inv _ := Subtype.ext <| flagPair_hom_ext (by simp) (by simp)
+
 /-- Underlying scheme morphism of `flagPairHomEquiv R M k₁ k₂ A p`. -/
 @[simp] theorem coe_flagPairHomEquiv_apply {A : Type u} [CommRing A] [Algebra R A]
     (p : G(k₁, A ⊗[R] M; A) × G(k₂, A ⊗[R] M; A)) :
     (flagPairHomEquiv R M k₁ k₂ A p : Spec (.of A) ⟶ flagPairScheme R M k₁ k₂) =
       toFlagPairHom p.1 p.2 := by rfl
+
 /-- First component morphism of `(flagPairHomEquiv R M k₁ k₂ A).symm t`. -/
 @[simp] theorem toSchemeHom_flagPairHomEquiv_symm_fst {A : Type u} [CommRing A] [Algebra R A]
     (t : {t : Spec (.of A) ⟶ flagPairScheme R M k₁ k₂ //
       t ≫ flagPairToSpec R M k₁ k₂ = Spec.map (CommRingCat.ofHom (algebraMap R A))}) :
     toSchemeHom ((flagPairHomEquiv R M k₁ k₂ A).symm t).1 = t.1 ≫ flagPairFst R M k₁ k₂ :=
   toSchemeHom_schemeHomEquiv_symm_apply _
+
 /-- Second component morphism of `(flagPairHomEquiv R M k₁ k₂ A).symm t`. -/
 @[simp] theorem toSchemeHom_flagPairHomEquiv_symm_snd {A : Type u} [CommRing A] [Algebra R A]
     (t : {t : Spec (.of A) ⟶ flagPairScheme R M k₁ k₂ //
@@ -186,17 +208,20 @@ private theorem fromSpec_flagPairToSpec {U : (flagPairScheme R M k₁ k₂).Open
     (hU : IsAffineOpen U) : hU.fromSpec ≫ flagPairToSpec R M k₁ k₂ =
       Spec.map (CommRingCat.ofHom (algebraMap R Γ(flagPairScheme R M k₁ k₂, U))) := by
   rw [IsAffineOpen.fromSpec_comp_eq_SpecMap]; rfl
+
 private noncomputable def pairAffinePoint {k : ℕ} (pr : flagPairScheme R M k₁ k₂ ⟶ scheme R M k)
     (hpr : pr ≫ toSpec R M k = flagPairToSpec R M k₁ k₂)
     {U : (flagPairScheme R M k₁ k₂).Opens} (hU : IsAffineOpen U) :
     G(k, Γ(flagPairScheme R M k₁ k₂, U) ⊗[R] M; Γ(flagPairScheme R M k₁ k₂, U)) :=
   (schemeHomEquiv R M k _).symm ⟨hU.fromSpec ≫ pr, by
     rw [Category.assoc, hpr, fromSpec_flagPairToSpec]⟩
+
 private noncomputable def pairResₐ {U V : (flagPairScheme R M k₁ k₂).Opens} (h : V ≤ U) :
     Γ(flagPairScheme R M k₁ k₂, U) →ₐ[R] Γ(flagPairScheme R M k₁ k₂, V) where
   toRingHom := ((flagPairScheme R M k₁ k₂).presheaf.map (homOfLE h).op).hom
   commutes' r := congr(($((flagPairToSpec R M k₁ k₂).appLE_map (U := ⊤) (fun _ _ ↦ trivial)
     (homOfLE h).op)).hom ((Scheme.ΓSpecIso (.of R)).inv.hom r))
+
 private theorem map_pairResₐ_pairAffinePoint {k : ℕ} (pr : flagPairScheme R M k₁ k₂ ⟶ scheme R M k)
     (hpr : pr ≫ toSpec R M k = flagPairToSpec R M k₁ k₂)
     {U V : (flagPairScheme R M k₁ k₂).Opens} (hU : IsAffineOpen U) (hV : IsAffineOpen V)
@@ -216,6 +241,7 @@ noncomputable def schemeIncidenceLocus : (flagPairScheme R M k₁ k₂).IdealShe
         (Scheme.basicOpen_le _ f),
       ← map_pairResₐ_pairAffinePoint _ _ U.2 (Scheme.affineBasicOpen _ f).2
         (Scheme.basicOpen_le _ f), incidenceLocus_map]; rfl
+
 private theorem map_ideal_schemeIncidenceLocus {C : Type u} [CommRing C] [Algebra R C]
     {U : (flagPairScheme R M k₁ k₂).Opens} (hU : IsAffineOpen U)
     (φ : Γ(flagPairScheme R M k₁ k₂, U) →ₐ[R] C)
@@ -230,6 +256,7 @@ private theorem map_ideal_schemeIncidenceLocus {C : Type u} [CommRing C] [Algebr
   have hN₁ := hpt (flagPairFst R M k₁ k₂) flagPairFst_toSpec N₁ (toFlagPairHom_fst N₁ N₂)
   have hN₂ := hpt (flagPairSnd R M k₁ k₂) flagPairSnd_toSpec N₂ (toFlagPairHom_snd N₁ N₂)
   change (incidenceLocus _ _).map φ = _; rw [← incidenceLocus_map, hN₁, hN₂]
+
 /-- Pulling back `schemeIncidenceLocus R M k₁ k₂` along `toFlagPairHom N₁ N₂` yields the affine
 ideal sheaf generated by `incidenceLocus N₁ N₂`. -/
 theorem comap_toFlagPairHom_schemeIncidenceLocus {A : Type u} [CommRing A] [Algebra R A]
@@ -265,6 +292,7 @@ theorem comap_toFlagPairHom_schemeIncidenceLocus {A : Type u} [CommRing A] [Alge
         (map_ideal_schemeIncidenceLocus U.2 φ _ _ hφ).trans (incidenceLocus_map ψ N₁ N₂)
       _ = (ofIdealTop ((incidenceLocus N₁ N₂).map (Scheme.ΓSpecIso (.of A)).inv.hom)).ideal V := by
         rw [ofIdealTop_ideal, Ideal.map_map]; rfl
+
 /-- **Universal property of `schemeIncidenceLocus`**: `toFlagPairHom N₁ N₂` factors through
 `(schemeIncidenceLocus R M k₁ k₂).subscheme` iff `N₁.toSubmodule ≤ N₂.toSubmodule`. -/
 theorem schemeIncidenceLocus_le_ker_toFlagPairHom_iff {A : Type u} [CommRing A] [Algebra R A]
@@ -282,35 +310,45 @@ variable (R M k₁ k₂)
 /-- The **relative two-step incidence flag scheme** `Fl_R(k₁, k₂; M)`. -/
 @[expose] noncomputable def incidenceFlagScheme : Scheme.{u} :=
   (schemeIncidenceLocus R M k₁ k₂).subscheme
+
 /-- Definitional unfolding of `incidenceFlagScheme`. -/
 theorem incidenceFlagScheme_def :
     incidenceFlagScheme R M k₁ k₂ = (schemeIncidenceLocus R M k₁ k₂).subscheme := rfl
+
 /-- Canonical closed immersion `incidenceFlagScheme R M k₁ k₂ ⟶ flagPairScheme R M k₁ k₂`. -/
 @[expose] noncomputable def incidenceFlagSubschemeι :
     incidenceFlagScheme R M k₁ k₂ ⟶ flagPairScheme R M k₁ k₂ :=
   (schemeIncidenceLocus R M k₁ k₂).subschemeι
+
 /-- `incidenceFlagSubschemeι R M k₁ k₂` is a closed immersion. -/
 instance isClosedImmersion_incidenceFlagSubschemeι :
     IsClosedImmersion (incidenceFlagSubschemeι R M k₁ k₂) :=
   inferInstanceAs (IsClosedImmersion (schemeIncidenceLocus R M k₁ k₂).subschemeι)
+
 /-- Definitional unfolding of `incidenceFlagSubschemeι`. -/
 theorem incidenceFlagSubschemeι_def (k₁' k₂' : ℕ) :
     incidenceFlagSubschemeι R M k₁' k₂' = (schemeIncidenceLocus R M k₁' k₂').subschemeι := rfl
+
 /-- First forgetful projection `incidenceFlagScheme R M k₁ k₂ ⟶ scheme R M k₁`. -/
 @[expose] noncomputable def incidenceFlagFst : incidenceFlagScheme R M k₁ k₂ ⟶ scheme R M k₁ :=
   incidenceFlagSubschemeι R M k₁ k₂ ≫ flagPairFst R M k₁ k₂
+
 /-- Definitional unfolding of `incidenceFlagFst`. -/
 theorem incidenceFlagFst_def :
     incidenceFlagFst R M k₁ k₂ = incidenceFlagSubschemeι R M k₁ k₂ ≫ flagPairFst R M k₁ k₂ := rfl
+
 /-- Second forgetful projection `incidenceFlagScheme R M k₁ k₂ ⟶ scheme R M k₂`. -/
 @[expose] noncomputable def incidenceFlagSnd : incidenceFlagScheme R M k₁ k₂ ⟶ scheme R M k₂ :=
   incidenceFlagSubschemeι R M k₁ k₂ ≫ flagPairSnd R M k₁ k₂
+
 /-- Definitional unfolding of `incidenceFlagSnd`. -/
 theorem incidenceFlagSnd_def :
     incidenceFlagSnd R M k₁ k₂ = incidenceFlagSubschemeι R M k₁ k₂ ≫ flagPairSnd R M k₁ k₂ := rfl
+
 /-- Structure morphism `incidenceFlagScheme R M k₁ k₂ ⟶ Spec (.of R)`. -/
 @[expose] noncomputable def incidenceFlagToSpec : incidenceFlagScheme R M k₁ k₂ ⟶ Spec (.of R) :=
   incidenceFlagSubschemeι R M k₁ k₂ ≫ flagPairToSpec R M k₁ k₂
+
 /-- Definitional unfolding of `incidenceFlagToSpec`. -/
 theorem incidenceFlagToSpec_def : incidenceFlagToSpec R M k₁ k₂ =
     incidenceFlagSubschemeι R M k₁ k₂ ≫ flagPairToSpec R M k₁ k₂ := rfl
@@ -320,21 +358,26 @@ variable {R M k₁ k₂}
 /-- Composing `incidenceFlagSubschemeι` with `flagPairFst` yields `incidenceFlagFst`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagSubschemeι_fst :
     incidenceFlagSubschemeι R M k₁ k₂ ≫ flagPairFst R M k₁ k₂ = incidenceFlagFst R M k₁ k₂ := rfl
+
 /-- Composing `incidenceFlagSubschemeι` with `flagPairSnd` yields `incidenceFlagSnd`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagSubschemeι_snd :
     incidenceFlagSubschemeι R M k₁ k₂ ≫ flagPairSnd R M k₁ k₂ = incidenceFlagSnd R M k₁ k₂ := rfl
+
 /-- `incidenceFlagSubschemeι` commutes with the structure morphisms to `Spec (.of R)`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagSubschemeι_toSpec :
     incidenceFlagSubschemeι R M k₁ k₂ ≫ flagPairToSpec R M k₁ k₂ =
       incidenceFlagToSpec R M k₁ k₂ := rfl
+
 /-- `incidenceFlagFst` commutes with the structure morphisms to `Spec (.of R)`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagFst_toSpec :
     incidenceFlagFst R M k₁ k₂ ≫ toSpec R M k₁ = incidenceFlagToSpec R M k₁ k₂ := by
   rw [incidenceFlagFst_def, Category.assoc, flagPairFst_toSpec, incidenceFlagToSpec_def]
+
 /-- `incidenceFlagSnd` commutes with the structure morphisms to `Spec (.of R)`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagSnd_toSpec :
     incidenceFlagSnd R M k₁ k₂ ≫ toSpec R M k₂ = incidenceFlagToSpec R M k₁ k₂ := by
   rw [incidenceFlagSnd_def, Category.assoc, flagPairSnd_toSpec, incidenceFlagToSpec_def]
+
 private theorem toImage_inclusion_subschemeι {A : Type u} [CommRing A] [Algebra R A]
     {N₁ : G(k₁, A ⊗[R] M; A)} {N₂ : G(k₂, A ⊗[R] M; A)} (h : N₁.toSubmodule ≤ N₂.toSubmodule) :
     ((toFlagPairHom N₁ N₂).toImage ≫
@@ -342,6 +385,7 @@ private theorem toImage_inclusion_subschemeι {A : Type u} [CommRing A] [Algebra
       incidenceFlagSubschemeι R M k₁ k₂ = toFlagPairHom N₁ N₂ := by
   change (_ ≫ inclusion _) ≫ (schemeIncidenceLocus R M k₁ k₂).subschemeι = _
   rw [Category.assoc, inclusion_subschemeι, Scheme.Hom.toImage_imageι]
+
 private theorem flagPairHomEquiv_symm_toFlagPairHom {A : Type u} [CommRing A] [Algebra R A]
     (t : {t : Spec (.of A) ⟶ flagPairScheme R M k₁ k₂ //
       t ≫ flagPairToSpec R M k₁ k₂ = Spec.map (CommRingCat.ofHom (algebraMap R A))}) :
@@ -381,6 +425,7 @@ noncomputable def incidenceFlagHomEquiv (A : Type u) [CommRing A] [Algebra R A] 
       h.1 ≫ incidenceFlagSubschemeι R M k₁ k₂
     rw [Category.assoc, inclusion_subschemeι, Scheme.Hom.toImage_imageι]
     exact flagPairHomEquiv_symm_toFlagPairHom _
+
 /-- Composing `incidenceFlagHomEquiv R M k₁ k₂ A p` with `incidenceFlagSubschemeι` recovers
 `toFlagPairHom p.1.1 p.1.2`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagHomEquiv_apply_comp_subschemeι
@@ -390,6 +435,7 @@ noncomputable def incidenceFlagHomEquiv (A : Type u) [CommRing A] [Algebra R A] 
       toFlagPairHom p.1.1 p.1.2 := by
   dsimp only [incidenceFlagHomEquiv, Equiv.coe_fn_mk]
   exact toImage_inclusion_subschemeι p.2
+
 /-- Composing `incidenceFlagHomEquiv R M k₁ k₂ A p` with `incidenceFlagFst` recovers
 `toSchemeHom p.1.1`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagHomEquiv_apply_comp_fst {A : Type u}
@@ -398,6 +444,7 @@ noncomputable def incidenceFlagHomEquiv (A : Type u) [CommRing A] [Algebra R A] 
     (incidenceFlagHomEquiv R M k₁ k₂ A p).1 ≫ incidenceFlagFst R M k₁ k₂ = toSchemeHom p.1.1 := by
   rw [incidenceFlagFst_def, ← Category.assoc, incidenceFlagHomEquiv_apply_comp_subschemeι,
     toFlagPairHom_fst]
+
 /-- Composing `incidenceFlagHomEquiv R M k₁ k₂ A p` with `incidenceFlagSnd` recovers
 `toSchemeHom p.1.2`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagHomEquiv_apply_comp_snd {A : Type u}
@@ -406,6 +453,7 @@ noncomputable def incidenceFlagHomEquiv (A : Type u) [CommRing A] [Algebra R A] 
     (incidenceFlagHomEquiv R M k₁ k₂ A p).1 ≫ incidenceFlagSnd R M k₁ k₂ = toSchemeHom p.1.2 := by
   rw [incidenceFlagSnd_def, ← Category.assoc, incidenceFlagHomEquiv_apply_comp_subschemeι,
     toFlagPairHom_snd]
+
 /-- The classifying pair of `(incidenceFlagHomEquiv R M k₁ k₂ A).symm h` maps to
 `h.1 ≫ incidenceFlagSubschemeι`. -/
 @[simp] theorem toFlagPairHom_incidenceFlagHomEquiv_symm {A : Type u} [CommRing A] [Algebra R A]
@@ -424,18 +472,22 @@ noncomputable def incidenceFlagIteratedHomEquiv (A : Type u) [CommRing A] [Algeb
       {h : Spec (.of A) ⟶ incidenceFlagScheme R M k₁ k₂ //
         h ≫ incidenceFlagToSpec R M k₁ k₂ = Spec.map (CommRingCat.ofHom (algebraMap R A))} :=
   (flagEquiv k₁ k₂).symm.trans (incidenceFlagHomEquiv R M k₁ k₂ A)
+
 /-- Forward evaluation of `incidenceFlagIteratedHomEquiv`. -/
 @[simp] theorem incidenceFlagIteratedHomEquiv_apply {A : Type u} [CommRing A] [Algebra R A]
     (x : Σ N₁ : G(k₁, A ⊗[R] M; A), G(k₂, (A ⊗[R] M) ⧸ N₁.toSubmodule; A)) :
     incidenceFlagIteratedHomEquiv R M k₁ k₂ A x =
       incidenceFlagHomEquiv R M k₁ k₂ A ((flagEquiv k₁ k₂).symm x) := by rfl
+
 /-- `incidenceFlagToSpec R M k₁ k₂` is unconditionally separated for every `R`-module `M`. -/
 instance isSeparated_incidenceFlagToSpec : IsSeparated (incidenceFlagToSpec R M k₁ k₂) :=
   inferInstanceAs (IsSeparated (incidenceFlagSubschemeι R M k₁ k₂ ≫ flagPairToSpec R M k₁ k₂))
+
 /-- When `M` is finitely generated over `R`, `incidenceFlagToSpec R M k₁ k₂` is proper. -/
 instance isProper_incidenceFlagToSpec [Module.Finite R M] :
     IsProper (incidenceFlagToSpec R M k₁ k₂) :=
   inferInstanceAs (IsProper (incidenceFlagSubschemeι R M k₁ k₂ ≫ flagPairToSpec R M k₁ k₂))
+
 /-- **Over-rank emptiness**: whenever `k₁ < k₂`, `incidenceFlagScheme R M k₁ k₂` is empty. -/
 theorem isEmpty_incidenceFlagScheme_of_lt (h : k₁ < k₂) :
     IsEmpty (incidenceFlagScheme R M k₁ k₂) := ⟨fun x ↦ by
@@ -463,12 +515,16 @@ private theorem eq_of_nested_equal_rank {A P : Type*} [CommRing A] [AddCommGroup
     fun _ _ ↦ by rw [N₁.rankAtStalk_eq, N₂.rankAtStalk_eq]
   exact ext <| le_antisymm hle fun _ hz ↦ (Submodule.Quotient.mk_eq_zero _).mp <|
     hbij.injective (((Submodule.Quotient.mk_eq_zero _).mpr hz).trans (map_zero _).symm)
+
 private noncomputable def flagPairDiag : scheme R M k ⟶ flagPairScheme R M k k :=
   pullback.diagonal (toSpec R M k)
+
 private theorem flagPairDiag_fst : flagPairDiag R M k ≫ flagPairFst R M k k = 𝟙 _ :=
   pullback.diagonal_fst (toSpec R M k)
+
 private theorem flagPairDiag_snd : flagPairDiag R M k ≫ flagPairSnd R M k k = 𝟙 _ :=
   pullback.diagonal_snd (toSpec R M k)
+
 private theorem schemeIncidenceLocus_le_ker_diag :
     schemeIncidenceLocus R M k k ≤ (flagPairDiag R M k).ker := by
   let 𝒰 : (scheme R M k).OpenCover :=
@@ -488,28 +544,34 @@ private theorem schemeIncidenceLocus_le_ker_diag :
   rw [← comap_comp, comap_bot, ← le_bot_iff, ← le_map_iff_comap_le, Scheme.IdealSheafData.map_bot]
   change schemeIncidenceLocus R M k k ≤ (chartι R x₀ ≫ flagPairDiag R M k).ker
   rw [hdiag, schemeIncidenceLocus_le_ker_toFlagPairHom_iff]
+
 /-- Diagonal lift morphism `scheme R M k ⟶ incidenceFlagScheme R M k k`. -/
 noncomputable def incidenceFlagDiagHom : scheme R M k ⟶ incidenceFlagScheme R M k k :=
   IsClosedImmersion.lift (incidenceFlagSubschemeι R M k k) (flagPairDiag R M k)
     ((ker_subschemeι _).trans_le (schemeIncidenceLocus_le_ker_diag R M k))
+
 /-- Composing `incidenceFlagDiagHom` with `incidenceFlagSubschemeι` recovers the diagonal. -/
 @[reassoc (attr := simp)] theorem incidenceFlagDiagHom_subschemeι :
     incidenceFlagDiagHom R M k ≫ incidenceFlagSubschemeι R M k k =
       pullback.diagonal (toSpec R M k) := IsClosedImmersion.lift_fac _ _ _
+
 /-- Composing `incidenceFlagDiagHom` with `incidenceFlagFst` is the identity. -/
 @[reassoc (attr := simp)] theorem incidenceFlagDiagHom_fst :
     incidenceFlagDiagHom R M k ≫ incidenceFlagFst R M k k = 𝟙 (scheme R M k) := by
   rw [incidenceFlagFst_def, ← Category.assoc, incidenceFlagDiagHom_subschemeι]
   exact flagPairDiag_fst R M k
+
 /-- Composing `incidenceFlagDiagHom` with `incidenceFlagSnd` is the identity. -/
 @[reassoc (attr := simp)] theorem incidenceFlagDiagHom_snd :
     incidenceFlagDiagHom R M k ≫ incidenceFlagSnd R M k k = 𝟙 (scheme R M k) := by
   rw [incidenceFlagSnd_def, ← Category.assoc, incidenceFlagDiagHom_subschemeι]
   exact flagPairDiag_snd R M k
+
 /-- `incidenceFlagDiagHom` commutes with the structure morphisms to `Spec (.of R)`. -/
 @[reassoc (attr := simp)] theorem incidenceFlagDiagHom_toSpec :
     incidenceFlagDiagHom R M k ≫ incidenceFlagToSpec R M k k = toSpec R M k := by
   rw [← incidenceFlagFst_toSpec, ← Category.assoc, incidenceFlagDiagHom_fst, Category.id_comp]
+
 private theorem spec_comp_incidenceFlagFst_eq_snd {C : CommRingCat.{u}}
     (h : Spec C ⟶ incidenceFlagScheme R M k k) :
     h ≫ incidenceFlagFst R M k k = h ≫ incidenceFlagSnd R M k k := by
@@ -530,6 +592,7 @@ theorem incidenceFlagFst_eq_incidenceFlagSnd :
     rw [← cancel_epi ((incidenceFlagScheme R M k k).affineCover.X i).isoSpec.inv,
       ← Category.assoc, ← Category.assoc]
     exact spec_comp_incidenceFlagFst_eq_snd R M k _
+
 /-- Composing `incidenceFlagFst` with `incidenceFlagDiagHom` is the identity at equal rank. -/
 @[reassoc (attr := simp)] theorem incidenceFlagFst_diagHom :
     incidenceFlagFst R M k k ≫ incidenceFlagDiagHom R M k = 𝟙 (incidenceFlagScheme R M k k) := by
@@ -548,16 +611,20 @@ theorem incidenceFlagFst_eq_incidenceFlagSnd :
   inv := incidenceFlagFst R M k k
   hom_inv_id := incidenceFlagDiagHom_fst R M k
   inv_hom_id := incidenceFlagFst_diagHom R M k
+
 /-- Forward morphism of `incidenceFlagDiagIso`. -/
 @[simp] theorem incidenceFlagDiagIso_hom :
     (incidenceFlagDiagIso R M k).hom = incidenceFlagDiagHom R M k := rfl
+
 /-- Inverse morphism of `incidenceFlagDiagIso`. -/
 @[simp] theorem incidenceFlagDiagIso_inv :
     (incidenceFlagDiagIso R M k).inv = incidenceFlagFst R M k k := rfl
+
 /-- Slice isomorphism `Over.mk (toSpec R M k) ≅ Over.mk (incidenceFlagToSpec R M k k)`. -/
 @[expose] noncomputable def incidenceFlagDiagOverIso :
     Over.mk (toSpec R M k) ≅ Over.mk (incidenceFlagToSpec R M k k) :=
   Over.isoMk (incidenceFlagDiagIso R M k) (incidenceFlagDiagHom_toSpec R M k)
+
 /-- Underlying morphism of `incidenceFlagDiagOverIso`. -/
 @[simp] theorem incidenceFlagDiagOverIso_hom_left :
     (incidenceFlagDiagOverIso R M k).hom.left = incidenceFlagDiagHom R M k := rfl
@@ -575,17 +642,21 @@ namespace Module
 @[expose] def IsQuotientFlag {A P : Type*} [CommRing A] [AddCommGroup P] [Module A P]
     {r : ℕ} {k : Fin r → ℕ} (F : ∀ i : Fin r, Grassmannian A P (k i)) : Prop :=
   ∀ ⦃i j : Fin r⦄, i ≤ j → (F i).toSubmodule ≤ (F j).toSubmodule
+
 /-- Definitional unfolding of `Module.IsQuotientFlag`. -/
 theorem isQuotientFlag_def {A P : Type*} [CommRing A] [AddCommGroup P] [Module A P]
     {r : ℕ} {k : Fin r → ℕ} (F : ∀ i : Fin r, Grassmannian A P (k i)) :
     IsQuotientFlag F = ∀ ⦃i j : Fin r⦄, i ≤ j → (F i).toSubmodule ≤ (F j).toSubmodule := rfl
+
 /-- Characterization of `Module.IsQuotientFlag` by monotonicity of kernel submodules. -/
 @[grind =] theorem isQuotientFlag_iff {A P : Type*} [CommRing A] [AddCommGroup P] [Module A P]
     {r : ℕ} {k : Fin r → ℕ} {F : ∀ i : Fin r, Grassmannian A P (k i)} :
     IsQuotientFlag F ↔ ∀ ⦃i j : Fin r⦄, i ≤ j → (F i).toSubmodule ≤ (F j).toSubmodule := Iff.rfl
+
 /-- The carrier `Fl(k; P; A)` of `r`-step quotient flags of profile `k : Fin r → ℕ` in `P`. -/
 @[expose] def QuotientFlag (A P : Type*) [CommRing A] [AddCommGroup P] [Module A P] {r : ℕ}
     (k : Fin r → ℕ) : Type _ := {F : ∀ i : Fin r, Grassmannian A P (k i) // IsQuotientFlag F}
+
 /-- Definitional unfolding of `Module.QuotientFlag`. -/
 theorem quotientFlag_def (A P : Type*) [CommRing A] [AddCommGroup P] [Module A P] {r : ℕ}
     (k : Fin r → ℕ) : QuotientFlag A P k = {F : ∀ i, Grassmannian A P (k i) // IsQuotientFlag F} :=
@@ -603,6 +674,7 @@ instance instCoeFun : CoeFun (QuotientFlag A P k) (fun _ ↦ ∀ i, Grassmannian
 /-- Constructor for `Module.QuotientFlag` from `F` and `IsQuotientFlag F`. -/
 @[expose] def mk (F : ∀ i : Fin r, Grassmannian A P (k i)) (hF : IsQuotientFlag F) :
     QuotientFlag A P k := ⟨F, hF⟩
+
 /-- Evaluation of `QuotientFlag.mk F hF` at step `i`. -/
 @[simp, grind =] theorem mk_apply (F : ∀ i : Fin r, Grassmannian A P (k i))
     (hF : IsQuotientFlag F) (i : Fin r) : mk F hF i = F i := rfl
@@ -622,18 +694,23 @@ theorem antitone_rank [Nontrivial A] (F : QuotientFlag A P k) {i j : Fin r} (hij
 /-- Monotone forgetful projection along an order-preserving map `σ : Fin s → Fin r`. -/
 @[expose] def forget {s : ℕ} (σ : Fin s → Fin r) (hσ : Monotone σ) (F : QuotientFlag A P k) :
     QuotientFlag A P (k ∘ σ) := mk (fun j ↦ F (σ j)) fun _ _ hij ↦ F.mono (hσ hij)
+
 /-- Definitional unfolding of `QuotientFlag.forget`. -/
 theorem forget_def {s : ℕ} (σ : Fin s → Fin r) (hσ : Monotone σ) (F : QuotientFlag A P k) :
     F.forget σ hσ = mk (fun j ↦ F (σ j)) (fun _ _ hij ↦ F.mono (hσ hij)) := rfl
+
 /-- Evaluation of `QuotientFlag.forget` at step `j`. -/
 @[simp, grind =] theorem forget_apply {s : ℕ} (σ : Fin s → Fin r) (hσ : Monotone σ)
     (F : QuotientFlag A P k) (j : Fin s) : F.forget σ hσ j = F (σ j) := rfl
+
 /-- Forgetting along `id` is the identity on quotient flags. -/
 @[simp] theorem forget_id (F : QuotientFlag A P k) : F.forget id monotone_id = F := rfl
+
 /-- Associativity of monotone forgetting along composable order-preserving maps. -/
 theorem forget_comp {s t : ℕ} (σ : Fin s → Fin r) (hσ : Monotone σ)
     (τ : Fin t → Fin s) (hτ : Monotone τ) (F : QuotientFlag A P k) :
     (F.forget σ hσ).forget τ hτ = F.forget (σ ∘ τ) (hσ.comp hτ) := rfl
+
 private def finTwoTuple {α : Fin 2 → Type*} (x₀ : α 0) (x₁ : α 1) : ∀ i : Fin 2, α i
   | ⟨0, _⟩ => x₀ | ⟨1, _⟩ => x₁
 
@@ -646,16 +723,20 @@ def quotientFlagTwoEquiv (k : Fin 2 → ℕ) : QuotientFlag A P k ≃
     fin_cases i <;> fin_cases j <;> first | exact le_rfl | exact p.2 | exact absurd hij (by decide)
   left_inv F := by ext i; fin_cases i <;> rfl
   right_inv _ := Subtype.ext (Prod.ext rfl rfl)
+
 /-- First component of `quotientFlagTwoEquiv k F`. -/
 @[simp, grind =] theorem quotientFlagTwoEquiv_apply_fst {k : Fin 2 → ℕ} (F : QuotientFlag A P k) :
     (quotientFlagTwoEquiv k F).1.1 = F 0 := by rfl
+
 /-- Second component of `quotientFlagTwoEquiv k F`. -/
 @[simp, grind =] theorem quotientFlagTwoEquiv_apply_snd {k : Fin 2 → ℕ} (F : QuotientFlag A P k) :
     (quotientFlagTwoEquiv k F).1.2 = F 1 := by rfl
+
 /-- Initial step of `(quotientFlagTwoEquiv k).symm p`. -/
 @[simp] theorem quotientFlagTwoEquiv_symm_zero {k : Fin 2 → ℕ}
     (p : {p : Grassmannian A P (k 0) × Grassmannian A P (k 1) //
       p.1.toSubmodule ≤ p.2.toSubmodule}) : (quotientFlagTwoEquiv k).symm p 0 = p.1.1 := by rfl
+
 /-- Second step of `(quotientFlagTwoEquiv k).symm p`. -/
 @[simp] theorem quotientFlagTwoEquiv_symm_one {k : Fin 2 → ℕ}
     (p : {p : Grassmannian A P (k 0) × Grassmannian A P (k 1) //
@@ -665,6 +746,7 @@ def quotientFlagTwoEquiv (k : Fin 2 → ℕ) : QuotientFlag A P k ≃
 @[expose] noncomputable def quotientFlagTwoIteratedEquiv (k : Fin 2 → ℕ) : QuotientFlag A P k ≃
     Σ N₀ : Grassmannian A P (k 0), Grassmannian A (P ⧸ N₀.toSubmodule) (k 1) :=
   (quotientFlagTwoEquiv k).trans (PaperLib.Module.Grassmannian.flagEquiv (k 0) (k 1))
+
 /-- First sigma component of `quotientFlagTwoIteratedEquiv k F`. -/
 @[simp] theorem quotientFlagTwoIteratedEquiv_fst {k : Fin 2 → ℕ} (F : QuotientFlag A P k) :
     (quotientFlagTwoIteratedEquiv k F).1 = F 0 := by rfl
@@ -686,12 +768,15 @@ noncomputable def map (f : A →ₐ[R] B) (F : QuotientFlag A (A ⊗[R] M) k) :
       PaperLib.Module.Grassmannian.incidenceLocus_map,
       (PaperLib.Module.Grassmannian.incidenceLocus_eq_bot_iff (F i) (F j)).2 (F.mono hij),
       Ideal.map_bot]
+
 /-- Componentwise evaluation of `QuotientFlag.map`. -/
 @[simp, grind =] theorem map_apply (f : A →ₐ[R] B) (F : QuotientFlag A (A ⊗[R] M) k) (i : Fin r) :
     F.map f i = Grassmannian.map f (F i) := by rfl
+
 /-- Base change of a relative quotient flag along `AlgHom.id R A` is the identity. -/
 @[simp] theorem map_id (F : QuotientFlag A (A ⊗[R] M) k) : F.map (AlgHom.id R A) = F :=
   ext fun i ↦ (map_apply _ F i).trans (Grassmannian.map_id (k i) (.of R A) (F i))
+
 /-- Functorial composition law for base change of relative quotient flags. -/
 theorem map_comp (f : A →ₐ[R] B) (g : B →ₐ[R] C) (F : QuotientFlag A (A ⊗[R] M) k) :
     F.map (g.comp f) = (F.map f).map g := ext fun _ ↦ by simp [Grassmannian.map_comp]
@@ -717,13 +802,16 @@ def congr (e : M ≃ₗ[R] M') : QuotientFlag A (A ⊗[R] M) k ≃ QuotientFlag 
     change Grassmannian.mapLinearEquiv e (Grassmannian.mapLinearEquiv e.symm (F' i)) = F' i
     rw [← Grassmannian.mapLinearEquiv_symm_apply]
     exact (Grassmannian.mapLinearEquiv e).apply_symm_apply (F' i)
+
 /-- Componentwise evaluation of `QuotientFlag.congr`. -/
 @[simp, grind =] theorem congr_apply (e : M ≃ₗ[R] M') (F : QuotientFlag A (A ⊗[R] M) k)
     (i : Fin r) : congr e F i = Grassmannian.mapLinearEquiv e (F i) := by rfl
+
 /-- Inverse of `QuotientFlag.congr e` is `QuotientFlag.congr e.symm`. -/
 @[simp] theorem congr_symm (e : M ≃ₗ[R] M') :
     (congr e : QuotientFlag A (A ⊗[R] M) k ≃ QuotientFlag A (A ⊗[R] M') k).symm =
       congr e.symm := by ext F' i; rfl
+
 /-- Transport along `LinearEquiv.refl R M` is the identity on quotient flags. -/
 @[simp] theorem congr_refl (F : QuotientFlag A (A ⊗[R] M) k) : congr (LinearEquiv.refl R M) F = F :=
   ext fun _ ↦ by simp
@@ -738,6 +826,7 @@ noncomputable def comapSurjective (f : M →ₗ[R] M') (hf : Function.Surjective
   mk (fun i ↦ Grassmannian.comapSurjective f hf (F' i)) fun _ _ hij ↦ by
     rw [Grassmannian.toSubmodule_comapSurjective, Grassmannian.toSubmodule_comapSurjective]
     exact Submodule.comap_mono (F'.mono hij)
+
 /-- Componentwise evaluation of `QuotientFlag.comapSurjective`. -/
 @[simp, grind =] theorem comapSurjective_apply (f : M →ₗ[R] M') (hf : Function.Surjective f)
     (F' : QuotientFlag A (A ⊗[R] M') k) (i : Fin r) :
@@ -780,6 +869,7 @@ noncomputable def comapSurjectiveEquiv (f : M →ₗ[R] M') (hf : Function.Surje
     change Grassmannian.comapSurjective f hf ((Grassmannian.comapSurjectiveEquiv f hf).symm _) = _
     rw [← Grassmannian.coe_comapSurjectiveEquiv_apply]
     exact congrArg Subtype.val ((Grassmannian.comapSurjectiveEquiv f hf).apply_symm_apply _)
+
 /-- Underlying pulled-back flag of `comapSurjectiveEquiv f hf F'`. -/
 @[simp] theorem coe_comapSurjectiveEquiv_apply (f : M →ₗ[R] M') (hf : Function.Surjective f)
     (F' : QuotientFlag A (A ⊗[R] M') k) :
@@ -791,6 +881,7 @@ noncomputable def comapSurjectiveSuccEquiv {m : ℕ} {k : Fin (m + 1) → ℕ}
       {F : QuotientFlag A (A ⊗[R] M) k // LinearMap.ker (f.baseChange A) ≤ (F 0).toSubmodule} :=
   (comapSurjectiveEquiv f hf).trans <|
     Equiv.subtypeEquivRight fun F ↦ ⟨fun h ↦ h 0, fun h0 i ↦ h0.trans (F.mono (Fin.zero_le i))⟩
+
 /-- Underlying pulled-back flag of `comapSurjectiveSuccEquiv f hf F'`. -/
 @[simp] theorem coe_comapSurjectiveSuccEquiv_apply {m : ℕ} {k : Fin (m + 1) → ℕ}
     (f : M →ₗ[R] M') (hf : Function.Surjective f) (F' : QuotientFlag A (A ⊗[R] M') k) :
@@ -820,6 +911,7 @@ noncomputable def dual (hn : ∀ p : PrimeSpectrum R, Module.rankAtStalk M p = n
   mk (fun i ↦ Grassmannian.dualPoint hn (hk i.rev) (F i.rev)) fun _ _ hij _ hz ↦ by
     rw [Grassmannian.mem_toSubmodule_dualPoint_iff] at hz ⊢
     exact fun x hx ↦ hz x (F.mono (Fin.rev_le_rev.mpr hij) hx)
+
 /-- Componentwise evaluation of `QuotientFlag.dual`. -/
 @[simp, grind =] theorem dual_apply (hn : ∀ p : PrimeSpectrum R, Module.rankAtStalk M p = n)
     (hk : ∀ i : Fin r, k i ≤ n) (F : QuotientFlag A (A ⊗[R] M) k) (i : Fin r) :
@@ -860,6 +952,7 @@ noncomputable def dualEquiv (hn : ∀ p : PrimeSpectrum R, Module.rankAtStalk M 
         ((Grassmannian.dualPointEquiv hn (hk i.rev)).apply_symm_apply g)
     exact Grassmannian.ext <| (congrArg Grassmannian.toSubmodule hpt).trans <| by
       change (G i.rev.rev).toSubmodule = (G i).toSubmodule; rw [Fin.rev_rev]
+
 /-- Forward evaluation of `QuotientFlag.dualEquiv`. -/
 @[simp] theorem dualEquiv_apply (hn : ∀ p : PrimeSpectrum R, Module.rankAtStalk M p = n)
     (hk : ∀ i : Fin r, k i ≤ n) (F : QuotientFlag A (A ⊗[R] M) k) :
@@ -897,11 +990,13 @@ noncomputable def equivPartialFlag {K V : Type*} [Field K] [AddCommGroup V] [Mod
     have hki := hk i; rw [hstalk]; omega⟩) fun _ _ hij ↦ E.mono hij
   left_inv _ := ext fun _ ↦ Grassmannian.ext rfl
   right_inv _ := PartialFlag.ext rfl
+
 /-- Subspace at step `i` of `equivPartialFlag hV hk F`. -/
 @[simp, grind =] theorem equivPartialFlag_subspace {K V : Type*} [Field K] [AddCommGroup V]
     [Module K V] [Module.Finite K V] {n r : ℕ} {k : Fin r → ℕ} (hV : Module.rank K V = n)
     (hk : ∀ i : Fin r, k i ≤ n) (F : QuotientFlag K V k) (i : Fin r) :
     (equivPartialFlag hV hk F).subspace i = (F i).toSubmodule := by rfl
+
 /-- Kernel submodule at step `i` of `(equivPartialFlag hV hk).symm E`. -/
 @[simp, grind =] theorem toSubmodule_equivPartialFlag_symm {K V : Type*} [Field K] [AddCommGroup V]
     [Module K V] [Module.Finite K V] {n r : ℕ} {k : Fin r → ℕ} (hV : Module.rank K V = n)

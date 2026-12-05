@@ -190,10 +190,13 @@ def totalDeg {n : ℕ} (α : Fin n → ℕ) : ℕ := ∑ i : Fin n, α i
 theorem totalDeg_def {n : ℕ} (α : Fin n → ℕ) : totalDeg α = ∑ i : Fin n, α i := by rfl
 
 @[simp] theorem totalDeg_zero {n : ℕ} : totalDeg (0 : Fin n → ℕ) = 0 := by simp [totalDeg_def]
+
 @[simp] theorem totalDeg_single {n : ℕ} (i : Fin n) (k : ℕ) :
     totalDeg (Pi.single i k : Fin n → ℕ) = k := by simp [totalDeg_def]
+
 @[simp] theorem totalDeg_add {n : ℕ} (α β : Fin n → ℕ) :
     totalDeg (α + β) = totalDeg α + totalDeg β := by simp [totalDeg_def, Finset.sum_add_distrib]
+
 @[simp] theorem totalDeg_eq_zero_iff {n : ℕ} {α : Fin n → ℕ} : totalDeg α = 0 ↔ α = 0 := by
   simp [totalDeg_def, Finset.sum_eq_zero_iff, funext_iff]
 
@@ -660,8 +663,10 @@ def polynomialExtension (R : Type u) [Ring R] :
 
 @[simp] theorem polynomialExtension_baseHom (R : Type u) [Ring R] :
     (polynomialExtension R).baseHom = Polynomial.C := by rfl
+
 @[simp] theorem polynomialExtension_gen (R : Type u) [Ring R] (i : Fin 1) :
     (polynomialExtension R).gen i = Polynomial.X := by rfl
+
 @[simp] theorem polynomialExtension_sigma (R : Type u) [Ring R] (i : Fin 1) :
     (polynomialExtension R).sigma i = RingEquiv.refl R := by rfl
 

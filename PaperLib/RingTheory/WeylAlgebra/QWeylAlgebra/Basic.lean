@@ -188,28 +188,35 @@ section Instances
 /-- Semiring instance on `QWeylAlgebra k q h s`. -/
 instance instSemiring (k : Type*) [CommSemiring k] (q h : k) (s : ℕ) :
     Semiring (QWeylAlgebra k q h s) := inferInstanceAs (Semiring (RingQuot (Rel k q h s)))
+
 /-- Ring instance on `QWeylAlgebra R q h s` over `[CommRing R]`. -/
 instance instRing (R : Type*) [CommRing R] (q h : R) (s : ℕ) :
     Ring (QWeylAlgebra R q h s) := inferInstanceAs (Ring (RingQuot (Rel R q h s)))
+
 /-- Default `0` inhabitant on `QWeylAlgebra k q h s`. -/
 instance instInhabited (k : Type*) [CommSemiring k] (q h : k) (s : ℕ) :
     Inhabited (QWeylAlgebra k q h s) := inferInstanceAs (Inhabited (RingQuot (Rel k q h s)))
+
 /-- Scalar action on `QWeylAlgebra k q h s` delegated to `RingQuot`. -/
 instance (priority := 900) instSMul (R k : Type*) [CommSemiring R] [CommSemiring k] [Algebra R k]
     (q h : k) (s : ℕ) : SMul R (QWeylAlgebra k q h s) :=
   inferInstanceAs (SMul R (RingQuot (Rel k q h s)))
+
 /-- `R`-algebra structure on `QWeylAlgebra k q h s` for `[Algebra R k]`. -/
 instance (priority := 900) instAlgebraTower (R k : Type*) [CommSemiring R] [CommSemiring k]
     [Algebra R k] (q h : k) (s : ℕ) : Algebra R (QWeylAlgebra k q h s) :=
   inferInstanceAs (Algebra R (RingQuot (Rel k q h s)))
+
 /-- Canonical `k`-algebra structure on `QWeylAlgebra k q h s`. -/
 instance instAlgebra (k : Type*) [CommSemiring k] (q h : k) (s : ℕ) :
     Algebra k (QWeylAlgebra k q h s) := inferInstance
+
 /-- Scalar tower compatibility on `QWeylAlgebra k q h s`. -/
 instance instIsScalarTower (R S k : Type*) [CommSemiring R] [CommSemiring S] [CommSemiring k]
     [SMul R S] [Algebra R k] [Algebra S k] [IsScalarTower R S k] (q h : k) (s : ℕ) :
     IsScalarTower R S (QWeylAlgebra k q h s) :=
   inferInstanceAs (IsScalarTower R S (RingQuot (Rel k q h s)))
+
 /-- Commuting scalar actions on `QWeylAlgebra k q h s`. -/
 instance instSMulCommClass (R S k : Type*) [CommSemiring R] [CommSemiring S] [CommSemiring k]
     [Algebra R k] [Algebra S k] (q h : k) (s : ℕ) :
@@ -343,17 +350,20 @@ theorem algHom_ext_iff {q h : k} {s : ℕ} {A : Type*} [Semiring A] [Algebra k A
     f = g ↔ f (X k q h s) = g (X k q h s) ∧ f (D k q h s) = g (D k q h s) :=
   ⟨fun hfg ↦ ⟨congrArg (· (X k q h s)) hfg, congrArg (· (D k q h s)) hfg⟩,
     fun ⟨hX, hD⟩ ↦ algHom_ext hX hD⟩
+
 /-- Generator extensionality for $k$-algebra equivalences out of `QWeylAlgebra k q h s`. -/
 @[ext (iff := false)]
 theorem algEquiv_ext {q h : k} {s : ℕ} {A : Type*} [Semiring A] [Algebra k A]
     {f g : QWeylAlgebra k q h s ≃ₐ[k] A}
     (hX : f (X k q h s) = g (X k q h s)) (hD : f (D k q h s) = g (D k q h s)) : f = g :=
   AlgEquiv.coe_toAlgHom_injective (algHom_ext hX hD)
+
 theorem algEquiv_ext_iff {q h : k} {s : ℕ} {A : Type*} [Semiring A] [Algebra k A]
     {f g : QWeylAlgebra k q h s ≃ₐ[k] A} :
     f = g ↔ f (X k q h s) = g (X k q h s) ∧ f (D k q h s) = g (D k q h s) :=
   ⟨fun hfg ↦ ⟨congrArg (· (X k q h s)) hfg, congrArg (· (D k q h s)) hfg⟩,
     fun ⟨hX, hD⟩ ↦ algEquiv_ext hX hD⟩
+
 /-- Structural induction principle on `QWeylAlgebra k q h s`. -/
 @[elab_as_elim]
 theorem induction_on {q h : k} {s : ℕ} {motive : QWeylAlgebra k q h s → Prop}
@@ -368,6 +378,7 @@ theorem induction_on {q h : k} {s : ℕ} {motive : QWeylAlgebra k q h s → Prop
   | grade1 b => cases b <;> assumption
   | mul _ _ ha hb => rw [map_mul]; exact hmul _ _ ha hb
   | add _ _ ha hb => rw [map_add]; exact hadd _ _ ha hb
+
 variable (k) in
 /-- Canonical $k$-algebra isomorphism `QWeylAlgebra k 1 1 0 ≃ₐ[k] WeylAlgebra k Unit`. -/
 def weylAlgebraUnitAlgEquiv : QWeylAlgebra k 1 1 0 ≃ₐ[k] WeylAlgebra k Unit :=
@@ -377,6 +388,7 @@ def weylAlgebraUnitAlgEquiv : QWeylAlgebra k 1 1 0 ≃ₐ[k] WeylAlgebra k Unit 
     (WeylAlgebra.lift k ⟨(fun _ ↦ X k 1 1 0, fun _ ↦ D k 1 1 0),
       (isQWeylPair_one_one_zero_iff k).mp (isQWeylPair_X_D k 1 1 0)⟩)
     (by ext i <;> cases i <;> simp) (by ext <;> simp)
+
 theorem weylAlgebraUnitAlgEquiv_def :
     weylAlgebraUnitAlgEquiv k =
       AlgEquiv.ofAlgHom
@@ -386,13 +398,17 @@ theorem weylAlgebraUnitAlgEquiv_def :
         (WeylAlgebra.lift k ⟨(fun _ ↦ X k 1 1 0, fun _ ↦ D k 1 1 0),
           (isQWeylPair_one_one_zero_iff k).mp (isQWeylPair_X_D k 1 1 0)⟩)
         (by ext i <;> cases i <;> simp) (by ext <;> simp) := by rfl
+
 @[simp, grind =] theorem weylAlgebraUnitAlgEquiv_X :
     weylAlgebraUnitAlgEquiv k (X k 1 1 0) = WeylAlgebra.X k () := by simp [weylAlgebraUnitAlgEquiv]
+
 @[simp, grind =] theorem weylAlgebraUnitAlgEquiv_D :
     weylAlgebraUnitAlgEquiv k (D k 1 1 0) = WeylAlgebra.D k () := by simp [weylAlgebraUnitAlgEquiv]
+
 @[simp, grind =] theorem weylAlgebraUnitAlgEquiv_symm_X :
     (weylAlgebraUnitAlgEquiv k).symm (WeylAlgebra.X k ()) = X k 1 1 0 := by
   simp [weylAlgebraUnitAlgEquiv]
+
 @[simp, grind =] theorem weylAlgebraUnitAlgEquiv_symm_D :
     (weylAlgebraUnitAlgEquiv k).symm (WeylAlgebra.D k ()) = D k 1 1 0 := by
   simp [weylAlgebraUnitAlgEquiv]
@@ -760,6 +776,7 @@ theorem pbwLinearEquiv_symm_eq_symbolEndAlgHom_one {q h : k} {s : ℕ}
     (u : QWeylAlgebra k q h s) :
     (pbwLinearEquiv k q h s).symm u = symbolEndAlgHom k q h s u 1 := by
   conv_rhs => rw [← pbwLinearMap_pbwLinearEquiv_symm_apply u, symbolEndAlgHom_pbwLinearMap_one]
+
 /-- Injectivity of `algebraMap k (QWeylAlgebra k q h s)` over any commutative semiring `k`. -/
 theorem algebraMap_injective (q h : k) (s : ℕ) :
     Function.Injective (algebraMap k (QWeylAlgebra k q h s)) := by
@@ -768,31 +785,41 @@ theorem algebraMap_injective (q h : k) (s : ℕ) :
       pbwLinearMap k q h s (Polynomial.C (Polynomial.C r₂)) := by
     simpa [Polynomial.algebraMap_eq] using hr
   exact Polynomial.C_injective (Polynomial.C_injective (pbwLinearMap_injective k q h s h12))
+
 /-- Nontriviality of `QWeylAlgebra k q h s` over any nontrivial commutative semiring `k`. -/
 instance instNontrivial [Nontrivial k] (q h : k) (s : ℕ) :
     Nontrivial (QWeylAlgebra k q h s) :=
   ⟨⟨1, 0, fun h10 ↦ one_ne_zero (algebraMap_injective q h s (by simpa using h10))⟩⟩
+
 /-! ### PBW coordinates and multiplication recurrences -/
+
 /-- The `(i, j)`-th PBW coordinate of `u : QWeylAlgebra k q h s`, extracting the coefficient of
 $X^i D^j$ in its normal-ordered PBW expansion. -/
 noncomputable def pbwCoeff {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s) (i j : ℕ) : k :=
   (((pbwLinearEquiv k q h s).symm u).coeff j).coeff i
+
 theorem pbwCoeff_def {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s) (i j : ℕ) :
     pbwCoeff u i j = (((pbwLinearEquiv k q h s).symm u).coeff j).coeff i := by rfl
+
 /-- Extensionality for `QWeylAlgebra` in terms of PBW coordinates. -/
 @[ext (iff := false)]
 theorem pbwCoeff_ext {q h : k} {s : ℕ} {u v : QWeylAlgebra k q h s}
     (huv : ∀ i j : ℕ, pbwCoeff u i j = pbwCoeff v i j) : u = v := by
   apply (pbwLinearEquiv k q h s).symm.injective; ext j i; exact huv i j
+
 @[simp, grind =] theorem pbwCoeff_zero {q h : k} {s : ℕ} (i j : ℕ) :
     pbwCoeff (0 : QWeylAlgebra k q h s) i j = 0 := by simp [pbwCoeff_def]
+
 @[simp, grind =] theorem pbwCoeff_add {q h : k} {s : ℕ} (u v : QWeylAlgebra k q h s) (i j : ℕ) :
     pbwCoeff (u + v) i j = pbwCoeff u i j + pbwCoeff v i j := by simp [pbwCoeff_def]
+
 @[simp, grind =] theorem pbwCoeff_smul {q h : k} {s : ℕ} (r : k) (u : QWeylAlgebra k q h s)
     (i j : ℕ) : pbwCoeff (r • u) i j = r * pbwCoeff u i j := by simp [pbwCoeff_def]
+
 @[simp, grind =] theorem pbwCoeff_pbwLinearMap {q h : k} {s : ℕ}
     (c : Polynomial (Polynomial k)) (i j : ℕ) :
     pbwCoeff (pbwLinearMap k q h s c) i j = (c.coeff j).coeff i := by simp [pbwCoeff_def]
+
 @[simp, grind =] theorem pbwCoeff_X_pow_mul_D_pow {q h : k} {s : ℕ} (a b i j : ℕ) :
     pbwCoeff (X k q h s ^ a * D k q h s ^ b) i j = if i = a ∧ j = b then 1 else 0 := by
   have hmon : X k q h s ^ a * D k q h s ^ b =
@@ -805,9 +832,11 @@ theorem pbwCoeff_ext {q h : k} {s : ℕ} {u v : QWeylAlgebra k q h s}
   · subst hjb; simp [hia, Polynomial.coeff_monomial]
   · subst hia; simp [hjb]
   · simp [hjb, hia]
+
 @[simp, grind =] theorem pbwCoeff_one {q h : k} {s : ℕ} (i j : ℕ) :
     pbwCoeff (1 : QWeylAlgebra k q h s) i j = if i = 0 ∧ j = 0 then 1 else 0 := by
   simpa using pbwCoeff_X_pow_mul_D_pow (k := k) (q := q) (h := h) (s := s) 0 0 i j
+
 @[simp, grind =] theorem pbwCoeff_sum {ι : Type*} {q h : k} {s : ℕ} (t : Finset ι)
     (f : ι → QWeylAlgebra k q h s) (i j : ℕ) :
     pbwCoeff (∑ a ∈ t, f a) i j = ∑ a ∈ t, pbwCoeff (f a) i j := by
@@ -815,6 +844,7 @@ theorem pbwCoeff_ext {q h : k} {s : ℕ} {u v : QWeylAlgebra k q h s}
   induction t using Finset.induction with
   | empty => simp
   | insert a t ha ih => simp [ha, ih]
+
 /-- Finite-sum PBW reconstruction of an element `u : QWeylAlgebra k q h s` over its support. -/
 theorem eq_sum_pbwCoeff {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s) :
     u = ∑ j ∈ ((pbwLinearEquiv k q h s).symm u).support,
@@ -831,6 +861,7 @@ theorem eq_sum_pbwCoeff {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s) :
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← Polynomial.C_mul_X_pow_eq_monomial, map_mul, Polynomial.aeval_C, map_pow,
     Polynomial.aeval_X, ← Algebra.smul_def, smul_mul_assoc, pbwCoeff_def]
+
 /-- Finite-sum PBW reconstruction over rectangular bounds `Finset.range (N + 1)` and
 `Finset.range (M + 1)`. -/
 theorem eq_sum_range_pbwCoeff {q h : k} {s : ℕ} {u : QWeylAlgebra k q h s} {M N : ℕ}
@@ -890,20 +921,24 @@ private lemma pbwLinearEquiv_symm_mul_D {q h : k} {s : ℕ} (u : QWeylAlgebra k 
 /-- Left multiplication by `X` vanishes on `i = 0` PBW coordinates. -/
 @[simp, grind =] theorem pbwCoeff_X_mul_zero {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s) (j : ℕ) :
     pbwCoeff (X k q h s * u) 0 j = 0 := by simp [pbwCoeff_def, pbwLinearEquiv_symm_X_mul]
+
 /-- Left multiplication by `X` shifts `i`-indices upward by `1`. -/
 @[simp, grind =] theorem pbwCoeff_X_mul_succ {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s)
     (i j : ℕ) : pbwCoeff (X k q h s * u) (i + 1) j = pbwCoeff u i j := by
   simp [pbwCoeff_def, pbwLinearEquiv_symm_X_mul]
+
 /-- Unified left-multiplication recurrence by `X` for PBW coordinates. -/
 theorem pbwCoeff_X_mul {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s) (i j : ℕ) :
     pbwCoeff (X k q h s * u) i j = if i = 0 then 0 else pbwCoeff u (i - 1) j := by
   cases i <;> simp
+
 @[simp, grind =] theorem pbwCoeff_X_pow_mul_add {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s)
     (a i j : ℕ) : pbwCoeff (X k q h s ^ a * u) (i + a) j = pbwCoeff u i j := by
   induction a with
   | zero => simp
   | succ a ih =>
     rw [pow_succ', mul_assoc, ← add_assoc i a 1, pbwCoeff_X_mul_succ, ih]
+
 /-- Left multiplication by `X ^ a` vanishes on PBW coordinates with `i < a`. -/
 theorem pbwCoeff_X_pow_mul_of_lt {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s) {a i : ℕ}
     (hi : i < a) (j : ℕ) : pbwCoeff (X k q h s ^ a * u) i j = 0 := by
@@ -947,15 +982,18 @@ theorem pbwCoeff_D_mul_one_one {q : k} (u : QWeylAlgebra k q 1 1) (i j : ℕ) :
 /-- Right multiplication by `D` vanishes on `j = 0` PBW coordinates. -/
 @[simp, grind =] theorem pbwCoeff_mul_D_zero {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s) (i : ℕ) :
     pbwCoeff (u * D k q h s) i 0 = 0 := by simp [pbwCoeff_def, pbwLinearEquiv_symm_mul_D]
+
 /-- Right multiplication by `D` shifts `j`-indices upward by `1`. -/
 @[simp, grind =] theorem pbwCoeff_mul_D_succ {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s)
     (i j : ℕ) : pbwCoeff (u * D k q h s) i (j + 1) = pbwCoeff u i j := by
   simp [pbwCoeff_def, pbwLinearEquiv_symm_mul_D]
+
 @[simp, grind =] theorem pbwCoeff_mul_D_pow_add {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s)
     (b i j : ℕ) : pbwCoeff (u * D k q h s ^ b) i (j + b) = pbwCoeff u i j := by
   induction b with
   | zero => simp
   | succ b ih => rw [pow_succ, ← mul_assoc, ← add_assoc, pbwCoeff_mul_D_succ, ih]
+
 /-- Right multiplication by `D ^ b` vanishes on PBW coordinates with `j < b`. -/
 theorem pbwCoeff_mul_D_pow_of_lt {q h : k} {s : ℕ} (u : QWeylAlgebra k q h s) {b : ℕ} (i : ℕ)
     {j : ℕ} (hj : j < b) : pbwCoeff (u * D k q h s ^ b) i j = 0 := by
@@ -984,6 +1022,7 @@ theorem evalStep_def (q h : k) (s : ℕ) (st : DyckStep) :
 variable {k}
 
 @[simp, grind =] theorem evalStep_U (q h : k) (s : ℕ) : evalStep k q h s .U = X k q h s := by rfl
+
 @[simp, grind =] theorem evalStep_D (q h : k) (s : ℕ) : evalStep k q h s .D = D k q h s := by rfl
 
 variable (k)
@@ -998,18 +1037,24 @@ theorem evalWord_def (q h : k) (s : ℕ) (w : List DyckStep) :
 variable {k}
 
 @[simp, grind =] theorem evalWord_nil (q h : k) (s : ℕ) : evalWord k q h s [] = 1 := by rfl
+
 /-- Word evaluation on a prepended step. -/
 theorem evalWord_cons (q h : k) (s : ℕ) (st : DyckStep) (w : List DyckStep) :
     evalWord k q h s (st :: w) = evalStep k q h s st * evalWord k q h s w := by rfl
+
 @[simp, grind =] theorem evalWord_cons_U (q h : k) (s : ℕ) (w : List DyckStep) :
     evalWord k q h s (.U :: w) = X k q h s * evalWord k q h s w := by rfl
+
 @[simp, grind =] theorem evalWord_cons_D (q h : k) (s : ℕ) (w : List DyckStep) :
     evalWord k q h s (.D :: w) = D k q h s * evalWord k q h s w := by rfl
+
 @[simp, grind =] theorem evalWord_append (q h : k) (s : ℕ) (w₁ w₂ : List DyckStep) :
     evalWord k q h s (w₁ ++ w₂) = evalWord k q h s w₁ * evalWord k q h s w₂ := by
   simp [evalWord_def]
+
 @[simp, grind =] theorem evalWord_replicate_U (q h : k) (s a : ℕ) :
     evalWord k q h s (List.replicate a .U) = X k q h s ^ a := by simp [evalWord_def]
+
 @[simp, grind =] theorem evalWord_replicate_D (q h : k) (s b : ℕ) :
     evalWord k q h s (List.replicate b .D) = D k q h s ^ b := by simp [evalWord_def]
 
@@ -1066,6 +1111,7 @@ variable {k}
 
 @[simp, grind =] theorem qShiftNormalCoeff_nil (q : k) (j : ℕ) :
     qShiftNormalCoeff k q [] j = if j = 0 then 1 else 0 := by simp [qShiftNormalCoeff_def]
+
 /-- Vanishing of `qShiftNormalCoeff k q w j` for `w.count .D < j`. -/
 theorem qShiftNormalCoeff_of_lt (q : k) (w : List DyckStep) {j : ℕ} (hj : w.count .D < j) :
     qShiftNormalCoeff k q w j = 0 := by
@@ -1198,12 +1244,14 @@ variable {k}
 
 @[simp, grind =] theorem qWeylNormalCoeff_nil (q : k) (j : ℕ) :
     qWeylNormalCoeff k q [] j = if j = 0 then 1 else 0 := by simp [qWeylNormalCoeff_def]
+
 /-- Vanishing of `qWeylNormalCoeff k q w j` for `w.count .D < j`. -/
 theorem qWeylNormalCoeff_of_lt (q : k) (w : List DyckStep) {j : ℕ} (hj : w.count .D < j) :
     qWeylNormalCoeff k q w j = 0 := by
   rw [qWeylNormalCoeff_def]; split_ifs
   · exact pbwCoeff_evalWord_qWeyl_eq_zero_of_lt q w _ hj
   · rfl
+
 /-- Vanishing of `qWeylNormalCoeff k q w j` when `w.count .U + j < w.count .D`. -/
 theorem qWeylNormalCoeff_of_add_lt (q : k) (w : List DyckStep) {j : ℕ}
     (hj : w.count .U + j < w.count .D) : qWeylNormalCoeff k q w j = 0 := by

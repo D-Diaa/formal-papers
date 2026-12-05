@@ -697,14 +697,18 @@ variable {K : Type*} [Field K]
 private lemma symp_apply {β : Type*} [Fintype β] (u v : (β ⊕ β) → K) :
     doublingSympBilin β K u v =
       ∑ i : β, (u (Sum.inl i) * v (Sum.inr i) - u (Sum.inr i) * v (Sum.inl i)) := rfl
+
 private lemma finrank_vec4 : Module.finrank K (DoublingVec4 K) = 4 := by
   rw [Module.finrank_pi_fintype]; simp
+
 private lemma finrank_vec2 : Module.finrank K (Fin 2 → K) = 2 := by
   rw [Module.finrank_pi_fintype]; simp
+
 private lemma symp_skew {β : Type*} [Fintype β] (u v : (β ⊕ β) → K) :
     doublingSympBilin β K u v = -doublingSympBilin β K v u := by
   rw [symp_apply, symp_apply, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma symp_self {β : Type*} [Fintype β] (u : (β ⊕ β) → K) :
     doublingSympBilin β K u u = 0 := by rw [symp_apply]; simp [mul_comm]
 
@@ -736,8 +740,10 @@ private lemma exists_symp_dual {v : DoublingVec4 K} (hv : v ≠ 0) :
 
 private lemma proj1_pair (v₁ v₂ : DoublingVec4 K) : doublingProj1 (doublingPairVec v₁ v₂) = v₁ := by
   ext x; rcases x with _ | _ <;> rfl
+
 private lemma proj2_pair (v₁ v₂ : DoublingVec4 K) : doublingProj2 (doublingPairVec v₁ v₂) = v₂ := by
   ext x; rcases x with _ | _ <;> rfl
+
 private lemma pair_proj (w : DoublingVec8 K) :
     doublingPairVec (doublingProj1 w) (doublingProj2 w) = w := by
   ext x; rcases x with (_ | _) | (_ | _) <;> rfl

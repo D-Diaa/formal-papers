@@ -121,24 +121,30 @@ noncomputable def Divisor.placeSetDegree (S : Finset (Place k F)) : ℕ := ∑ P
 /-- Definitional unfolding of `Divisor.placeSetDegree`. -/
 theorem Divisor.placeSetDegree_def (S : Finset (Place k F)) :
     Divisor.placeSetDegree S = ∑ P ∈ S, P.degree := rfl
+
 /-- The empty set of places has total degree `0`. -/
 @[simp, grind =] theorem Divisor.placeSetDegree_empty :
     Divisor.placeSetDegree (∅ : Finset (Place k F)) = 0 := rfl
+
 /-- A singleton set of places `{P}` has total degree `P.degree`. -/
 @[simp, grind =] theorem Divisor.placeSetDegree_singleton (P : Place k F) :
     Divisor.placeSetDegree ({P} : Finset (Place k F)) = P.degree := Finset.sum_singleton _ P
+
 /-- Monotonicity of `Divisor.placeSetDegree` under subset inclusion. -/
 theorem Divisor.placeSetDegree_mono {S T : Finset (Place k F)} (hST : S ⊆ T) :
     Divisor.placeSetDegree S ≤ Divisor.placeSetDegree T := Finset.sum_le_sum_of_subset hST
+
 /-- Subadditivity `deg(S ∪ T) ≤ deg(S) + deg(T)` for finite sets of places. -/
 theorem Divisor.placeSetDegree_union_le (S T : Finset (Place k F)) :
     Divisor.placeSetDegree (S ∪ T) ≤ Divisor.placeSetDegree S + Divisor.placeSetDegree T := by
   have h := Finset.sum_union_inter (s₁ := S) (s₂ := T) (f := fun P ↦ P.degree)
   rw [Divisor.placeSetDegree_def, Divisor.placeSetDegree_def, Divisor.placeSetDegree_def]; omega
+
 /-- Additivity of `Divisor.placeSetDegree` on disjoint unions `S ∪ T`. -/
 theorem Divisor.placeSetDegree_union_of_disjoint {S T : Finset (Place k F)} (hST : Disjoint S T) :
     Divisor.placeSetDegree (S ∪ T) = Divisor.placeSetDegree S + Divisor.placeSetDegree T :=
   Finset.sum_union hST
+
 /-- Additivity of `Divisor.placeSetDegree` on `Finset.disjUnion`. -/
 theorem Divisor.placeSetDegree_disjUnion (S T : Finset (Place k F)) (hST : Disjoint S T) :
     Divisor.placeSetDegree (S.disjUnion T hST) =
@@ -158,16 +164,20 @@ noncomputable def divisorSupport (hF : IsFunctionField k F) (u : Fˣ) : Finset (
 /-- Definitional unfolding of `divisorSupport`. -/
 theorem divisorSupport_def (hF : IsFunctionField k F) (u : Fˣ) :
     divisorSupport hF u = (Divisor.principal hF u).support := rfl
+
 /-- A place `P` lies in `divisorSupport hF u` iff `P.ord u ≠ 0`. -/
 @[simp, grind =]
 theorem mem_divisorSupport_iff (hF : IsFunctionField k F) {u : Fˣ} {P : Place k F} :
     P ∈ divisorSupport hF u ↔ P.ord (u : F) ≠ 0 := Divisor.mem_support_principal_iff hF
+
 /-- The divisor support of `1` is empty. -/
 @[simp, grind =] theorem divisorSupport_one (hF : IsFunctionField k F) :
     divisorSupport hF 1 = ∅ := by ext P; simp
+
 /-- Negation preserves `divisorSupport`. -/
 @[simp] theorem divisorSupport_neg (hF : IsFunctionField k F) (u : Fˣ) :
     divisorSupport hF (-u) = divisorSupport hF u := by ext P; simp
+
 /-- Inversion preserves `divisorSupport`. -/
 @[simp] theorem divisorSupport_inv (hF : IsFunctionField k F) (u : Fˣ) :
     divisorSupport hF u⁻¹ = divisorSupport hF u := by ext P; simp
@@ -183,15 +193,19 @@ noncomputable def radicalDegree (hF : IsFunctionField k F) (u : Fˣ) : ℕ :=
 /-- Definitional unfolding of `radicalDegree`. -/
 theorem radicalDegree_def (hF : IsFunctionField k F) (u : Fˣ) :
     radicalDegree hF u = Divisor.placeSetDegree (divisorSupport hF u) := rfl
+
 /-- The radical degree of `1` is `0`. -/
 @[simp, grind =] theorem radicalDegree_one (hF : IsFunctionField k F) : radicalDegree hF 1 = 0 := by
   simp [radicalDegree_def]
+
 /-- Negation preserves `radicalDegree`. -/
 @[simp] theorem radicalDegree_neg (hF : IsFunctionField k F) (u : Fˣ) :
     radicalDegree hF (-u) = radicalDegree hF u := by simp [radicalDegree_def]
+
 /-- Inversion preserves `radicalDegree`. -/
 @[simp] theorem radicalDegree_inv (hF : IsFunctionField k F) (u : Fˣ) :
     radicalDegree hF u⁻¹ = radicalDegree hF u := by simp [radicalDegree_def]
+
 /-- Nonzero powers preserve `radicalDegree`: `N_{F/k}(u ^ n) = N_{F/k}(u)` for `n ≠ 0`. -/
 theorem radicalDegree_pow (hF : IsFunctionField k F) (u : Fˣ) {n : ℕ} (hn : n ≠ 0) :
     radicalDegree hF (u ^ n) = radicalDegree hF u := by

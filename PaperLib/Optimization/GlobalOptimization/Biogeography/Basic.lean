@@ -99,12 +99,15 @@ schedule `μ : Fin N → ℝ`. -/
 
 /-- Definitional equality for `PaperLib.Optimization.Biogeography.immigrationRate`. -/
 lemma immigrationRate_def (μ : Fin N → ℝ) : immigrationRate μ = fun k ↦ 1 - μ k := rfl
+
 /-- Pointwise evaluation of `PaperLib.Optimization.Biogeography.immigrationRate`. -/
 @[simp, grind =] lemma immigrationRate_apply (μ : Fin N → ℝ) (k : Fin N) :
     immigrationRate μ k = 1 - μ k := rfl
+
 /-- Applying `immigrationRate` twice recovers the original rate schedule. -/
 @[simp] theorem immigrationRate_immigrationRate (μ : Fin N → ℝ) :
     immigrationRate (immigrationRate μ) = μ := by ext k; simp
+
 /-- The complementary rate transform `immigrationRate` is injective. -/
 theorem immigrationRate_injective : Function.Injective (immigrationRate (N := N)) :=
   Function.LeftInverse.injective immigrationRate_immigrationRate
@@ -114,15 +117,19 @@ theorem immigrationRate_injective : Function.Injective (immigrationRate (N := N)
 
 /-- Definitional equality for `PaperLib.Optimization.Biogeography.IsRateSchedule`. -/
 lemma isRateSchedule_def (μ : Fin N → ℝ) : IsRateSchedule μ = ∀ k, μ k ∈ Set.Icc 0 1 := rfl
+
 /-- Logical characterization of `PaperLib.Optimization.Biogeography.IsRateSchedule`. -/
 lemma isRateSchedule_iff {μ : Fin N → ℝ} :
     IsRateSchedule μ ↔ ∀ k, μ k ∈ Set.Icc 0 1 := Iff.rfl
+
 /-- Every entry of a rate schedule belongs to `Set.Icc 0 1`. -/
 lemma IsRateSchedule.mem_Icc {μ : Fin N → ℝ} (h : IsRateSchedule μ) (k : Fin N) :
     μ k ∈ Set.Icc 0 1 := h k
+
 /-- Every entry of a rate schedule is nonnegative. -/
 lemma IsRateSchedule.nonneg {μ : Fin N → ℝ} (h : IsRateSchedule μ) (k : Fin N) :
     0 ≤ μ k := (h k).1
+
 /-- Every entry of a rate schedule is at most `1`. -/
 lemma IsRateSchedule.le_one {μ : Fin N → ℝ} (h : IsRateSchedule μ) (k : Fin N) :
     μ k ≤ 1 := (h k).2
@@ -141,6 +148,7 @@ theorem isRateSchedule_immigrationRate_iff {μ : Fin N → ℝ} :
 /-- Emigration rate and complementary immigration rate sum to `1` at every rank `k`. -/
 theorem emigration_add_immigration (μ : Fin N → ℝ) (k : Fin N) :
     μ k + immigrationRate μ k = 1 := by simp
+
 /-- Complementary immigration rate and emigration rate sum to `1` at every rank `k`. -/
 theorem immigration_add_emigration (μ : Fin N → ℝ) (k : Fin N) :
     immigrationRate μ k + μ k = 1 := by rw [add_comm, emigration_add_immigration]
@@ -149,14 +157,17 @@ theorem immigration_add_emigration (μ : Fin N → ℝ) (k : Fin N) :
 in cost rank. -/
 theorem immigrationRate_mono_of_antitone {μ : Fin N → ℝ} (hμ : Antitone μ) :
     Monotone (immigrationRate μ) := fun _ _ hij ↦ sub_le_sub_left (hμ hij) 1
+
 /-- `immigrationRate μ` is monotone if and only if `μ` is antitone. -/
 theorem monotone_immigrationRate_iff {μ : Fin N → ℝ} :
     Monotone (immigrationRate μ) ↔ Antitone μ :=
   ⟨fun h _ _ hij ↦ by simpa using sub_le_sub_left (h hij) 1, immigrationRate_mono_of_antitone⟩
+
 /-- If the emigration schedule `μ` is strictly antitone in cost rank, then `immigrationRate μ` is
 strictly monotone in cost rank. -/
 theorem immigrationRate_strictMono_of_strictAnti {μ : Fin N → ℝ} (hμ : StrictAnti μ) :
     StrictMono (immigrationRate μ) := fun _ _ hij ↦ sub_lt_sub_left (hμ hij) 1
+
 /-- `immigrationRate μ` is strictly monotone if and only if `μ` is strictly antitone. -/
 theorem strictMono_immigrationRate_iff {μ : Fin N → ℝ} :
     StrictMono (immigrationRate μ) ↔ StrictAnti μ :=
@@ -171,9 +182,11 @@ slots `k : Fin N`, assigning species count `N - k` to rank `k`. -/
 /-- Definitional equality for `PaperLib.Optimization.Biogeography.linearEmigrationRate`. -/
 lemma linearEmigrationRate_def (N : ℕ) :
     linearEmigrationRate N = fun k : Fin N ↦ ((N : ℝ) - (k.val : ℝ)) / (N : ℝ) := rfl
+
 /-- Pointwise evaluation of `PaperLib.Optimization.Biogeography.linearEmigrationRate`. -/
 @[simp, grind =] lemma linearEmigrationRate_apply (N : ℕ) (k : Fin N) :
     linearEmigrationRate N k = ((N : ℝ) - (k.val : ℝ)) / (N : ℝ) := rfl
+
 /-- At the best rank `k = 0`, `linearEmigrationRate N 0 = 1`. -/
 theorem linearEmigrationRate_zero (N : ℕ) [NeZero N] : linearEmigrationRate N 0 = 1 := by
   have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
@@ -216,6 +229,7 @@ theorem strictMono_immigrationRate_linearEmigrationRate (N : ℕ) [NeZero N] :
 /-- The constant function `2` fails `IsRateSchedule` because it exceeds `1`. -/
 theorem not_isRateSchedule_const_two : ¬ IsRateSchedule (fun _ : Fin 2 ↦ (2 : ℝ)) := by
   intro h; have hle := h.le_one 0; norm_num at hle
+
 /-- The constant function `-1` fails `IsRateSchedule` because it is negative. -/
 theorem not_isRateSchedule_const_neg_one : ¬ IsRateSchedule (fun _ : Fin 2 ↦ (-1 : ℝ)) := by
   intro h; have hnn := h.nonneg 0; norm_num at hnn
@@ -234,15 +248,18 @@ variable {H : Type*} {N : ℕ}
 
 /-- Definitional equality for `PaperLib.Optimization.Biogeography.rankPerm`. -/
 lemma rankPerm_def (cost : H → ℝ) (x : Fin N → H) : rankPerm cost x = Tuple.sort (cost ∘ x) := rfl
+
 /-- Costs along `rankPerm cost x` are monotone nondecreasing in rank `k : Fin N`. -/
 theorem monotone_cost_rankPerm (cost : H → ℝ) (x : Fin N → H) :
     Monotone (fun k ↦ cost (x (rankPerm cost x k))) :=
   Tuple.monotone_sort (cost ∘ x)
+
 /-- Among two ranks `k₁ ≤ k₂` of equal cost, `rankPerm` places the smaller original index first. -/
 theorem rankPerm_le_of_cost_eq {cost : H → ℝ} {x : Fin N → H} {k₁ k₂ : Fin N}
     (hk : k₁ ≤ k₂) (hc : cost (x (rankPerm cost x k₁)) = cost (x (rankPerm cost x k₂))) :
     rankPerm cost x k₁ ≤ rankPerm cost x k₂ :=
   Tuple.isStable_sort (cost ∘ x) hk hc
+
 /-- `rankPerm cost x` is the identity permutation if and only if `k ↦ cost (x k)` is already
 monotone. -/
 theorem rankPerm_eq_refl_iff_monotone {cost : H → ℝ} {x : Fin N → H} :
@@ -270,16 +287,20 @@ theorem rankPerm_eq_of_strictMono {cost : H → ℝ} {x : Fin N → H} {σ : Equ
 /-- Definitional equality for `PaperLib.Optimization.Biogeography.sortedPop`. -/
 lemma sortedPop_def (cost : H → ℝ) (x : Fin N → H) :
     sortedPop cost x = fun k ↦ x (rankPerm cost x k) := rfl
+
 /-- Pointwise evaluation of `PaperLib.Optimization.Biogeography.sortedPop`. -/
 @[simp, grind =] lemma sortedPop_apply (cost : H → ℝ) (x : Fin N → H) (k : Fin N) :
     sortedPop cost x k = x (rankPerm cost x k) := rfl
+
 /-- Costs along `sortedPop cost x` are monotone nondecreasing in rank `k : Fin N`. -/
 theorem monotone_cost_sortedPop (cost : H → ℝ) (x : Fin N → H) :
     Monotone (fun k ↦ cost (sortedPop cost x k)) :=
   monotone_cost_rankPerm cost x
+
 /-- Every habitat in `sortedPop cost x` belongs to the original population `x`. -/
 theorem sortedPop_mem_range (cost : H → ℝ) (x : Fin N → H) (k : Fin N) :
     ∃ i, sortedPop cost x k = x i := ⟨rankPerm cost x k, rfl⟩
+
 /-- Every habitat `x i` of the original population appears at some rank of `sortedPop cost x`. -/
 theorem exists_sortedPop_eq (cost : H → ℝ) (x : Fin N → H) (i : Fin N) :
     ∃ k, sortedPop cost x k = x i := ⟨(rankPerm cost x).symm i, by simp⟩
@@ -294,9 +315,11 @@ theorem sortedPop_eq_self_of_monotone {cost : H → ℝ} {x : Fin N → H}
 @[simp] theorem sortedPop_sortedPop (cost : H → ℝ) (x : Fin N → H) :
     sortedPop cost (sortedPop cost x) = sortedPop cost x :=
   sortedPop_eq_self_of_monotone (monotone_cost_sortedPop cost x)
+
 /-- Cost-ranked sorting fixes any homogeneous constant population `fun _ ↦ h`. -/
 @[simp] theorem sortedPop_const (cost : H → ℝ) (h : H) :
     sortedPop cost (fun _ : Fin N ↦ h) = fun _ ↦ h := by ext k; simp
+
 /-- `sortedPop` preserves any habitat predicate `P` satisfied across `x`. -/
 theorem sortedPop_preserves {P : H → Prop} (cost : H → ℝ) {x : Fin N → H}
     (hx : ∀ i, P (x i)) (k : Fin N) : P (sortedPop cost x k) := hx (rankPerm cost x k)
@@ -308,13 +331,16 @@ theorem sortedPop_preserves {P : H → Prop} (cost : H → ℝ) {x : Fin N → H
 /-- Definitional equality for `PaperLib.Optimization.Biogeography.popMinCost`. -/
 lemma popMinCost_def [NeZero N] (cost : H → ℝ) (x : Fin N → H) :
     popMinCost cost x = Finset.univ.inf' Finset.univ_nonempty (fun i ↦ cost (x i)) := rfl
+
 /-- `popMinCost cost x` is a lower bound on `cost (x i)` for every slot `i : Fin N`. -/
 theorem popMinCost_le [NeZero N] (cost : H → ℝ) (x : Fin N → H) (i : Fin N) :
     popMinCost cost x ≤ cost (x i) :=
   Finset.inf'_le (fun j ↦ cost (x j)) (Finset.mem_univ i)
+
 /-- A threshold `c` bounds `popMinCost cost x` from below iff it bounds `cost (x i)` for all `i`. -/
 theorem le_popMinCost_iff [NeZero N] {cost : H → ℝ} {x : Fin N → H} {c : ℝ} :
     c ≤ popMinCost cost x ↔ ∀ i, c ≤ cost (x i) := by simp [popMinCost_def]
+
 /-- `popMinCost cost x` is strictly below `c` iff some habitat `x i` has cost strictly below `c`. -/
 theorem popMinCost_lt_iff [NeZero N] {cost : H → ℝ} {x : Fin N → H} {c : ℝ} :
     popMinCost cost x < c ↔ ∃ i, cost (x i) < c := by simp [popMinCost_def]
@@ -367,14 +393,17 @@ theorem rankPerm_zero_le_of_cost_eq_popMinCost [NeZero N] {cost : H → ℝ} {x 
 /-- Definitional equality for `PaperLib.Optimization.Biogeography.bestHabitat`. -/
 lemma bestHabitat_def [NeZero N] (cost : H → ℝ) (x : Fin N → H) :
     bestHabitat cost x = sortedPop cost x 0 := rfl
+
 /-- The cost of `bestHabitat cost x` equals `popMinCost cost x`. -/
 theorem cost_bestHabitat_eq_popMinCost [NeZero N] (cost : H → ℝ) (x : Fin N → H) :
     cost (bestHabitat cost x) = popMinCost cost x :=
   cost_sortedPop_zero_eq_popMinCost cost x
+
 /-- `bestHabitat cost x` has cost at most `cost (x i)` for every slot `i : Fin N`. -/
 theorem cost_bestHabitat_le [NeZero N] (cost : H → ℝ) (x : Fin N → H) (i : Fin N) :
     cost (bestHabitat cost x) ≤ cost (x i) :=
   (cost_bestHabitat_eq_popMinCost cost x).trans_le (popMinCost_le cost x i)
+
 /-- `bestHabitat cost x` is realized by one of the habitats in `x`. -/
 theorem bestHabitat_mem_range [NeZero N] (cost : H → ℝ) (x : Fin N → H) :
     ∃ i, bestHabitat cost x = x i := sortedPop_mem_range cost x 0
@@ -396,12 +425,14 @@ lemma replaceWorstWithElites_def (cost : H → ℝ) (E : ℕ) (x z : Fin N → H
       let e := min E N
       if hk : k.val < N - e then sortedPop cost z k
       else sortedPop cost x ⟨k.val - (N - e), by omega⟩ := rfl
+
 /-- Evaluation of `replaceWorstWithElites` in the surviving offspring regime
 `k.val < N - min E N`. -/
 theorem replaceWorstWithElites_apply_of_lt (cost : H → ℝ) (E : ℕ) (x z : Fin N → H)
     {k : Fin N} (hk : k.val < N - min E N) :
     replaceWorstWithElites cost E x z k = sortedPop cost z k := by
   simp [replaceWorstWithElites_def, hk]
+
 /-- Evaluation of `replaceWorstWithElites` in the parent-elite replacement regime
 `N - min E N ≤ k.val`. -/
 theorem replaceWorstWithElites_apply_of_ge (cost : H → ℝ) (E : ℕ) (x z : Fin N → H)
@@ -410,10 +441,12 @@ theorem replaceWorstWithElites_apply_of_ge (cost : H → ℝ) (E : ℕ) (x z : F
       sortedPop cost x ⟨k.val - (N - min E N), by omega⟩ := by
   have hnot : ¬ k.val < N - min E N := not_lt.mpr hk
   simp [replaceWorstWithElites_def, hnot]
+
 /-- With zero elites (`E = 0`), `replaceWorstWithElites` reduces to `sortedPop cost z`. -/
 @[simp] theorem replaceWorstWithElites_zero (cost : H → ℝ) (x z : Fin N → H) :
     replaceWorstWithElites cost 0 x z = sortedPop cost z := by
   ext k; rw [replaceWorstWithElites_apply_of_lt cost 0 x z (by simp [k.isLt])]
+
 /-- When `N ≤ E`, all `N` slots are overwritten by `sortedPop cost x`. -/
 theorem replaceWorstWithElites_of_ge (cost : H → ℝ) {E : ℕ} (hEN : N ≤ E) (x z : Fin N → H) :
     replaceWorstWithElites cost E x z = sortedPop cost x := by
@@ -540,14 +573,17 @@ lemma migrateHabitat_def (immigrate : S → Bool) (srcIdx : S → Fin N) (x : Fi
     (dst : S → α) :
     migrateHabitat immigrate srcIdx x dst =
       fun s ↦ if immigrate s then x (srcIdx s) s else dst s := rfl
+
 /-- Pointwise evaluation of `PaperLib.Optimization.Biogeography.migrateHabitat`. -/
 @[simp, grind =] lemma migrateHabitat_apply (immigrate : S → Bool) (srcIdx : S → Fin N)
     (x : Fin N → S → α) (dst : S → α) (s : S) :
     migrateHabitat immigrate srcIdx x dst s =
       if immigrate s then x (srcIdx s) s else dst s := rfl
+
 /-- With zero immigration (`fun _ ↦ false`), `migrateHabitat` leaves `dst` unchanged. -/
 @[simp] theorem migrateHabitat_false (srcIdx : S → Fin N) (x : Fin N → S → α) (dst : S → α) :
     migrateHabitat (fun _ ↦ false) srcIdx x dst = dst := by ext s; simp
+
 /-- With full immigration (`fun _ ↦ true`), `migrateHabitat` assembles `s ↦ x (srcIdx s) s`. -/
 @[simp] theorem migrateHabitat_true (srcIdx : S → Fin N) (x : Fin N → S → α) (dst : S → α) :
     migrateHabitat (fun _ ↦ true) srcIdx x dst = fun s ↦ x (srcIdx s) s := by ext s; simp
@@ -587,16 +623,19 @@ lemma productBboEvolve_def (immigrate : Fin N → S → Bool) (srcIdx : Fin N �
     (mutate : Fin N → (S → α) → (S → α)) (x : Fin N → S → α) :
     productBboEvolve immigrate srcIdx mutate x =
       fun k ↦ mutate k (migrateHabitat (immigrate k) (srcIdx k) x (x k)) := rfl
+
 /-- Pointwise evaluation of `PaperLib.Optimization.Biogeography.productBboEvolve`. -/
 @[simp, grind =] lemma productBboEvolve_apply (immigrate : Fin N → S → Bool)
     (srcIdx : Fin N → S → Fin N) (mutate : Fin N → (S → α) → (S → α))
     (x : Fin N → S → α) (k : Fin N) :
     productBboEvolve immigrate srcIdx mutate x k =
       mutate k (migrateHabitat (immigrate k) (srcIdx k) x (x k)) := rfl
+
 /-- Under zero immigration and identity mutation, `productBboEvolve` is the identity on
 populations. -/
 @[simp] theorem productBboEvolve_id_false (srcIdx : Fin N → S → Fin N) (x : Fin N → S → α) :
     productBboEvolve (fun _ _ ↦ false) srcIdx (fun _ ↦ id) x = x := by ext k s; simp
+
 /-- If `mutate k` fixes `h` for every slot `k`, then `productBboEvolve` fixes `fun _ ↦ h`. -/
 theorem productBboEvolve_const_of_mutate_fix (immigrate : Fin N → S → Bool)
     (srcIdx : Fin N → S → Fin N) {mutate : Fin N → (S → α) → (S → α)} {h : S → α}
@@ -627,6 +666,7 @@ variable {H : Type*} {N : ℕ}
 lemma bboGenStep_def (cost : H → ℝ) (E : ℕ) (evolve : (Fin N → H) → (Fin N → H))
     (x : Fin N → H) :
     bboGenStep cost E evolve x = replaceWorstWithElites cost E x (evolve x) := rfl
+
 /-- Slotwise evaluation of `PaperLib.Optimization.Biogeography.bboGenStep`. -/
 lemma bboGenStep_apply (cost : H → ℝ) (E : ℕ) (evolve : (Fin N → H) → (Fin N → H))
     (x : Fin N → H) (k : Fin N) :
@@ -643,6 +683,7 @@ schedule `evolve : ℕ → (Fin N → H) → (Fin N → H)`. -/
 @[simp, grind =] theorem bboTrajectory_zero (cost : H → ℝ) (E : ℕ)
     (evolve : ℕ → (Fin N → H) → (Fin N → H)) (x₀ : Fin N → H) :
     bboTrajectory cost E evolve x₀ 0 = x₀ := rfl
+
 /-- Generation `t + 1` of `bboTrajectory` applies `bboGenStep cost E (evolve t)` to generation
 `t`. -/
 @[simp, grind =] theorem bboTrajectory_succ (cost : H → ℝ) (E : ℕ)

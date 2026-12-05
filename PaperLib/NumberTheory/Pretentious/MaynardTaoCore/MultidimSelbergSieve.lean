@@ -57,10 +57,12 @@ open scoped BigOperators
 noncomputable def maynardSieveWeight {k : ℕ} (S : Finset (Fin k → ℕ))
     (lam : (Fin k → ℕ) → ℝ) (h : Fin k → ℕ) (n : ℕ) : ℝ :=
   (∑ v ∈ S, if ∀ i, v i ∣ n + h i then lam v else 0) ^ 2
+
 theorem maynardSieveWeight_def {k : ℕ} (S : Finset (Fin k → ℕ))
     (lam : (Fin k → ℕ) → ℝ) (h : Fin k → ℕ) (n : ℕ) :
     maynardSieveWeight S lam h n =
       (∑ v ∈ S, if ∀ i, v i ∣ n + h i then lam v else 0) ^ 2 := by rfl
+
 theorem maynardSieveWeight_nonneg {k : ℕ} (S : Finset (Fin k → ℕ))
     (lam : (Fin k → ℕ) → ℝ) (h : Fin k → ℕ) (n : ℕ) : 0 ≤ maynardSieveWeight S lam h n :=
   sq_nonneg _
@@ -69,9 +71,11 @@ theorem maynardSieveWeight_nonneg {k : ℕ} (S : Finset (Fin k → ℕ))
 noncomputable def maynardSieveS1 (A : Finset ℕ) (w : ℕ → ℝ) {k : ℕ}
     (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) (h : Fin k → ℕ) : ℝ :=
   ∑ n ∈ A, w n * maynardSieveWeight S lam h n
+
 theorem maynardSieveS1_def (A : Finset ℕ) (w : ℕ → ℝ) {k : ℕ}
     (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) (h : Fin k → ℕ) :
     maynardSieveS1 A w S lam h = ∑ n ∈ A, w n * maynardSieveWeight S lam h n := by rfl
+
 theorem maynardSieveS1_nonneg {A : Finset ℕ} {w : ℕ → ℝ} (hw : ∀ n ∈ A, 0 ≤ w n)
     {k : ℕ} (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) (h : Fin k → ℕ) :
     0 ≤ maynardSieveS1 A w S lam h :=
@@ -81,10 +85,12 @@ theorem maynardSieveS1_nonneg {A : Finset ℕ} {w : ℕ → ℝ} (hw : ∀ n ∈
 noncomputable def maynardSieveS2 (A : Finset ℕ) (w : ℕ → ℝ) {k : ℕ}
     (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) (h : Fin k → ℕ) (j : Fin k) : ℝ :=
   ∑ n ∈ A, if (n + h j).Prime then w n * maynardSieveWeight S lam h n else 0
+
 theorem maynardSieveS2_def (A : Finset ℕ) (w : ℕ → ℝ) {k : ℕ}
     (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) (h : Fin k → ℕ) (j : Fin k) :
     maynardSieveS2 A w S lam h j =
       ∑ n ∈ A, if (n + h j).Prime then w n * maynardSieveWeight S lam h n else 0 := by rfl
+
 theorem maynardSieveS2_nonneg {A : Finset ℕ} {w : ℕ → ℝ} (hw : ∀ n ∈ A, 0 ≤ w n)
     {k : ℕ} (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) (h : Fin k → ℕ) (j : Fin k) :
     0 ≤ maynardSieveS2 A w S lam h j :=
@@ -140,6 +146,7 @@ theorem exists_mem_card_primes_ge_of_maynardSieve_gt {A : Finset ℕ} {w : ℕ �
 /-- Congruence sum $\sum_{n \in A,\, \forall i,\, m_i \mid n + h_i} w(n)$. -/
 def congruenceSum (A : Finset ℕ) (w : ℕ → ℝ) {k : ℕ} (h : Fin k → ℕ) (m : Fin k → ℕ) : ℝ :=
   ∑ n ∈ A, if ∀ i, m i ∣ n + h i then w n else 0
+
 theorem congruenceSum_def (A : Finset ℕ) (w : ℕ → ℝ) {k : ℕ} (h : Fin k → ℕ) (m : Fin k → ℕ) :
     congruenceSum A w h m = ∑ n ∈ A, if ∀ i, m i ∣ n + h i then w n else 0 := by rfl
 
@@ -148,6 +155,7 @@ theorem congruenceSum_def (A : Finset ℕ) (w : ℕ → ℝ) {k : ℕ} (h : Fin 
 def primeCongruenceSum (A : Finset ℕ) (w : ℕ → ℝ) {k : ℕ} (h : Fin k → ℕ)
     (j : Fin k) (m : Fin k → ℕ) : ℝ :=
   ∑ n ∈ A, if (n + h j).Prime ∧ ∀ i, m i ∣ n + h i then w n else 0
+
 theorem primeCongruenceSum_def (A : Finset ℕ) (w : ℕ → ℝ) {k : ℕ} (h : Fin k → ℕ)
     (j : Fin k) (m : Fin k → ℕ) :
     primeCongruenceSum A w h j m =
@@ -243,12 +251,16 @@ theorem abs_maynardSieveS2_sub_le (A : Finset ℕ) (w : ℕ → ℝ) {k : ℕ}
 
 /-- Shifted totient function $\varphi_2(r) = \prod_{p \mid r} (p - 2)$. -/
 def selbergShiftTotient (r : ℕ) : ℕ := ∏ p ∈ r.primeFactors, (p - 2)
+
 theorem selbergShiftTotient_def (r : ℕ) :
     selbergShiftTotient r = ∏ p ∈ r.primeFactors, (p - 2) := by rfl
+
 @[simp] theorem selbergShiftTotient_one : selbergShiftTotient 1 = 1 := by
   simp [selbergShiftTotient_def]
+
 theorem selbergShiftTotient_prime {p : ℕ} (hp : p.Prime) : selbergShiftTotient p = p - 2 := by
   simp [selbergShiftTotient_def, hp.primeFactors]
+
 theorem selbergShiftTotient_mul_of_coprime {a b : ℕ} (hab : a.Coprime b) :
     selbergShiftTotient (a * b) = selbergShiftTotient a * selbergShiftTotient b := by
   by_cases ha : a = 0
@@ -396,23 +408,29 @@ private lemma selbergQuadForm_eq_diag_aux {k : ℕ} {S Rset : Finset (Fin k → 
 noncomputable def selbergQuadForm1 {k : ℕ} (S : Finset (Fin k → ℕ))
     (lam : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ v₁ ∈ S, ∑ v₂ ∈ S, lam v₁ * lam v₂ / ∏ i : Fin k, (Nat.lcm (v₁ i) (v₂ i) : ℝ)
+
 theorem selbergQuadForm1_def {k : ℕ} (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) :
     selbergQuadForm1 S lam =
       ∑ v₁ ∈ S, ∑ v₂ ∈ S, lam v₁ * lam v₂ / ∏ i : Fin k, (Nat.lcm (v₁ i) (v₂ i) : ℝ) := by rfl
+
 /-- Selberg linear form $y_1(r) = \sum_{v \in S,\, r \mid v} \lambda_v / \prod_i v_i$. -/
 noncomputable def maynardY1 {k : ℕ} (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ)
     (r : Fin k → ℕ) : ℝ :=
   ∑ v ∈ S, if ∀ i, r i ∣ v i then lam v / ∏ i : Fin k, (v i : ℝ) else 0
+
 theorem maynardY1_def {k : ℕ} (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) (r : Fin k → ℕ) :
     maynardY1 S lam r =
       ∑ v ∈ S, if ∀ i, r i ∣ v i then lam v / ∏ i : Fin k, (v i : ℝ) else 0 := by rfl
+
 /-- Diagonalized $S_1$ Selberg quadratic form $\sum_{r \in R} (\prod_i \varphi(r_i)) y(r)^2$. -/
 noncomputable def maynardDiagQuadForm1 {k : ℕ} (Rset : Finset (Fin k → ℕ))
     (y : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ r ∈ Rset, (∏ i : Fin k, ((r i).totient : ℝ)) * (y r) ^ 2
+
 theorem maynardDiagQuadForm1_def {k : ℕ} (Rset : Finset (Fin k → ℕ)) (y : (Fin k → ℕ) → ℝ) :
     maynardDiagQuadForm1 Rset y =
       ∑ r ∈ Rset, (∏ i : Fin k, ((r i).totient : ℝ)) * (y r) ^ 2 := by rfl
+
 /-- **Exact Multidimensional Selberg Diagonalization for $S_1$**. -/
 theorem selbergQuadForm1_eq_diag {k : ℕ} {S Rset : Finset (Fin k → ℕ)}
     (lam : (Fin k → ℕ) → ℝ) (hpos : ∀ v ∈ S, ∀ i, v i ≠ 0)
@@ -420,6 +438,7 @@ theorem selbergQuadForm1_eq_diag {k : ℕ} {S Rset : Finset (Fin k → ℕ)}
     selbergQuadForm1 S lam = maynardDiagQuadForm1 Rset (maynardY1 S lam) :=
   selbergQuadForm_eq_diag_aux lam (fun n ↦ (n : ℝ)) (fun r ↦ (r.totient : ℝ)) hpos hdiv
     fun v₁ hv₁ v₂ hv₂ i ↦ inv_lcm_eq_sum_totient (hpos v₁ hv₁ i) (hpos v₂ hv₂ i)
+
 /-- Positive semidefiniteness of `selbergQuadForm1`. -/
 theorem selbergQuadForm1_nonneg {k : ℕ} {S : Finset (Fin k → ℕ)} (lam : (Fin k → ℕ) → ℝ)
     (hpos : ∀ v ∈ S, ∀ i, v i ≠ 0) : 0 ≤ selbergQuadForm1 S lam := by
@@ -434,24 +453,30 @@ theorem selbergQuadForm1_nonneg {k : ℕ} {S : Finset (Fin k → ℕ)} (lam : (F
 noncomputable def selbergQuadForm2 {k : ℕ} (S : Finset (Fin k → ℕ))
     (lam : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ v₁ ∈ S, ∑ v₂ ∈ S, lam v₁ * lam v₂ / ∏ i : Fin k, ((Nat.lcm (v₁ i) (v₂ i)).totient : ℝ)
+
 theorem selbergQuadForm2_def {k : ℕ} (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) :
     selbergQuadForm2 S lam = ∑ v₁ ∈ S, ∑ v₂ ∈ S,
       lam v₁ * lam v₂ / ∏ i : Fin k, ((Nat.lcm (v₁ i) (v₂ i)).totient : ℝ) := by rfl
+
 /-- Prime-weighted Selberg linear form $y_2(r) = \sum_{v \in S,\, r \mid v} \lambda_v /
 \prod_i \varphi(v_i)$. -/
 noncomputable def maynardY2 {k : ℕ} (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ)
     (r : Fin k → ℕ) : ℝ :=
   ∑ v ∈ S, if ∀ i, r i ∣ v i then lam v / ∏ i : Fin k, ((v i).totient : ℝ) else 0
+
 theorem maynardY2_def {k : ℕ} (S : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) (r : Fin k → ℕ) :
     maynardY2 S lam r =
       ∑ v ∈ S, if ∀ i, r i ∣ v i then lam v / ∏ i : Fin k, ((v i).totient : ℝ) else 0 := by rfl
+
 /-- Diagonalized $S_2$ Selberg quadratic form $\sum_{r \in R} (\prod_i \varphi_2(r_i)) y(r)^2$. -/
 noncomputable def maynardDiagQuadForm2 {k : ℕ} (Rset : Finset (Fin k → ℕ))
     (y : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ r ∈ Rset, (∏ i : Fin k, (selbergShiftTotient (r i) : ℝ)) * (y r) ^ 2
+
 theorem maynardDiagQuadForm2_def {k : ℕ} (Rset : Finset (Fin k → ℕ)) (y : (Fin k → ℕ) → ℝ) :
     maynardDiagQuadForm2 Rset y =
       ∑ r ∈ Rset, (∏ i : Fin k, (selbergShiftTotient (r i) : ℝ)) * (y r) ^ 2 := by rfl
+
 /-- **Exact Multidimensional Selberg Diagonalization for $S_2$**. -/
 theorem selbergQuadForm2_eq_diag {k : ℕ} {S Rset : Finset (Fin k → ℕ)}
     (lam : (Fin k → ℕ) → ℝ)
@@ -462,6 +487,7 @@ theorem selbergQuadForm2_eq_diag {k : ℕ} {S Rset : Finset (Fin k → ℕ)}
     (fun v hv i ↦ (hodd v hv i).1.ne_zero) hdiv fun v₁ hv₁ v₂ hv₂ i ↦
       inv_totient_lcm_eq_sum_shiftTotient (hodd v₁ hv₁ i).1 (hodd v₁ hv₁ i).2
         (hodd v₂ hv₂ i).1.ne_zero
+
 /-- Positive semidefiniteness of `selbergQuadForm2` on odd squarefree divisor supports. -/
 theorem selbergQuadForm2_nonneg {k : ℕ} {S : Finset (Fin k → ℕ)} (lam : (Fin k → ℕ) → ℝ)
     (hodd : ∀ v ∈ S, ∀ i, Squarefree (v i) ∧ (v i).Coprime 2) :

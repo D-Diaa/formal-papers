@@ -549,8 +549,8 @@ theorem norm_torusResShellFun_le {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ} {�
   rw [nsmul_eq_mul]
   refine (mul_le_mul_of_nonneg_right hcard (by positivity)).trans_eq ?_; ring
 
-/-- **Conjunct 3**: Resonant product convergence and $\mathcal{C}^{\alpha + \beta}$ bound when
-$\alpha + \beta > 0$. -/
+/-- Resonant product convergence (`HasTorusResonantProduct`) and $\mathcal{C}^{\alpha + \beta}$
+Besov–Hölder bound for $u \circ v$ when $\alpha + \beta > 0$. -/
 theorem torusResonant_bound {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hLP : IsDyadicLPPartition d χ ϱ) {α β : ℝ} (hαβ : 0 < α + β) :
     ∃ C : ℝ, 0 < C ∧ ∀ u v : TorusDistribution d,
@@ -829,7 +829,8 @@ theorem torusProduct_eq_ofFun_of_pos {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ
       rw [hcast1]
   rw [h1, h2, h3]
 
-/-- **Conjunct 5**: Smooth classical consistency of the Bony–Young product. -/
+/-- Smooth consistency of the Bony–Young product: for smooth distributions $u, v$,
+`torusProduct χ ϱ u v` agrees with the pointwise product of their continuous representatives. -/
 theorem torusProduct_eq_ofFun_smooth {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hLP : IsDyadicLPPartition d χ ϱ) {u v : TorusDistribution d}
     (hu : IsSmoothTorusDist u) (hv : IsSmoothTorusDist v) :

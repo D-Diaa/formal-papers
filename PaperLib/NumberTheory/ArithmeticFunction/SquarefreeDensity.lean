@@ -373,6 +373,7 @@ private lemma log_nat_ge_sum_rat (k : ℕ) (hk : 1 ≤ k) :
     linarith
 
 private def chi36HarmRat (k : ℕ) : ℚ := ∑ n ∈ Finset.Icc 1 k, (chi36Nat n : ℚ) / (n : ℚ)
+
 private def logLoRat (k : ℕ) : ℚ := ∑ j ∈ Finset.Ico 1 k, (2 : ℚ) / (2 * (j : ℚ) + 1)
 
 private lemma chi36HarmRat_le_small :
@@ -416,6 +417,7 @@ theorem sum_abs_moebius_div_le {v : ℝ} (hv : 1 ≤ v) :
     rw [hsplit, hrat_eq 36] at h1; norm_num at hlog36; linarith
 
 private def sqrtInvUp (n : ℕ) : ℕ := Nat.sqrt ((1000000 + n - 1) / n - 1) + 1
+
 private def chi36SqrtUpSum (k : ℕ) : ℕ := ∑ n ∈ Finset.Icc 1 k, chi36Nat n * sqrtInvUp n
 
 private lemma chi36SqrtUpSum_small :

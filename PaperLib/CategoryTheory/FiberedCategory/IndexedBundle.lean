@@ -40,9 +40,11 @@ universe v₁ u₁ v₂ u₂
 private lemma Cat.map_of_functor_eq {A B : Cat.{v₂, u₂}} {F G : A ⥤ B} (h : F = G) {x y : A}
     (f : x ⟶ y) : F.map f = eqToHom (by rw [h]) ≫ G.map f ≫ eqToHom (by rw [h]) := by
   subst h; simp
+
 private lemma comp_comp_eqToHom {D : Type u₂} [Category.{v₂} D] {a b c d e : D}
     (u : a ⟶ b) (v : b ⟶ c) (h₁ : c = d) (h₂ : d = e) (h₃ : c = e) :
     u ≫ v ≫ eqToHom h₃ = (u ≫ v ≫ eqToHom h₁) ≫ eqToHom h₂ := by subst h₁ h₂; simp
+
 private lemma cat_eqToHom_app_eq {A B : Cat.{v₂, u₂}} {F G : A ⟶ B} (h : F = G) (x : A)
     {y : B} (h₁ : F.toFunctor.obj x = y) (h₂ : y = G.toFunctor.obj x) :
     (eqToHom h).toNatTrans.app x = eqToHom h₁ ≫ eqToHom h₂ := by subst h h₁; simp
@@ -94,13 +96,16 @@ instance instCategoryStruct : CategoryStruct (IndexedBundle Bun) where
 @[ext (iff := false)] lemma hom_ext {X Y : IndexedBundle Bun} {f g : X ⟶ Y} (hb : f.base = g.base)
     (hf : f.fiber = g.fiber ≫ eqToHom (by rw [hb])) : f = g := by
   cases f; cases g; dsimp at hb; subst hb; congr; simpa using hf
+
 private lemma id_comp_fiber {X Y : IndexedBundle Bun} (f : X ⟶ Y) :
     (𝟙 X ≫ f).fiber = f.fiber ≫ eqToHom (by simp) := by
   simp only [comp_fiber, id_fiber]; dsimp only [id_base]
   rw [Cat.map_of_functor_eq (by rw [op_id, Bun.map_id, Cat.Hom.id_toFunctor] :
     (Bun.map (𝟙 X.base).op).toFunctor = 𝟭 _)]; simp
+
 private lemma comp_id_fiber {X Y : IndexedBundle Bun} (f : X ⟶ Y) :
     (f ≫ 𝟙 Y).fiber = f.fiber ≫ eqToHom (by simp) := by simp [comp_fiber, id_fiber, eqToHom_map]
+
 private lemma assoc_fiber {W X Y Z : IndexedBundle Bun} (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) :
     ((f ≫ g) ≫ h).fiber = (f ≫ g ≫ h).fiber ≫ eqToHom (by simp) := by
   simp only [comp_fiber, Functor.map_comp, Category.assoc]; dsimp only [comp_base]
@@ -229,6 +234,7 @@ $\pi_{\mathsf{Bun}} : \int \mathsf{Bun} \to \mathcal{C}$. -/
 class IsSection {Bun : Cᵒᵖ ⥤ Cat.{v₂, u₂}} (F : C ⥤ IndexedBundle Bun) : Prop where
   /-- Strict section identity $F \gg \pi_{\mathsf{Bun}} = \mathrm{id}_{\mathcal{C}}$. -/
   comp_forget : F ⋙ forget Bun = 𝟭 C
+
 /-- A functor `F : C ⥤ IndexedBundle Bun` satisfies `IsSection F` if and only if
 `F ⋙ forget Bun = 𝟭 C`. -/
 @[grind =] lemma isSection_iff {Bun : Cᵒᵖ ⥤ Cat.{v₂, u₂}} {F : C ⥤ IndexedBundle Bun} :
@@ -255,6 +261,7 @@ attribute [simp, grind =] DepSection.map_id
   map f := ⟨f, S.map f⟩
   map_id c := hom_ext rfl (by simp [S.map_id c])
   map_comp f g := hom_ext rfl (by simp [S.map_comp f g])
+
 /-- Definitional expansion of `DepSection.toFunctor`. -/
 lemma DepSection.toFunctor_def {Bun : Cᵒᵖ ⥤ Cat.{v₂, u₂}} (S : DepSection Bun) : S.toFunctor =
     { obj := fun c ↦ ⟨c, S.obj c⟩, map := fun f ↦ ⟨f, S.map f⟩,
@@ -285,6 +292,7 @@ private lemma ofFunctor_map_aux {Bun : Cᵒᵖ ⥤ Cat.{v₂, u₂}} (F : C ⥤ 
     rw [← Cat.Hom.comp_toFunctor, ← Bun.map_comp, ← op_comp,
       ← Cat.Hom.comp_toFunctor, ← Bun.map_comp, ← op_comp, hf]; simp
   exact congrArg (fun G ↦ G.obj (F.obj c').fiber) hFun
+
 private lemma ofFunctor_map_comp_aux {Bun : Cᵒᵖ ⥤ Cat.{v₂, u₂}} (F : C ⥤ IndexedBundle Bun)
     {c₁ c₂ c₃ : C} (hc₁ : c₁ = (F.obj c₁).base) (hc₂ : c₂ = (F.obj c₂).base)
     (hc₃ : c₃ = (F.obj c₃).base) [hF : IsSection F] (f : c₁ ⟶ c₂) (g : c₂ ⟶ c₃) :
@@ -351,9 +359,11 @@ lemma Cat.prodFunctor_def : Cat.prodFunctor.{v₂, u₂, v₃, u₃} =
 /-- Definitional expansion of `indexedCatProd`. -/
 lemma indexedCatProd_def (Bun₁ : Cᵒᵖ ⥤ Cat.{v₂, u₂}) (Bun₂ : Cᵒᵖ ⥤ Cat.{v₃, u₃}) :
     indexedCatProd Bun₁ Bun₂ = (Bun₁.prod' Bun₂) ⋙ Cat.prodFunctor := rfl
+
 private lemma catOf_prod_eqToHom_fst (A : Cat.{v₂, u₂}) (B : Cat.{v₃, u₃})
     {x y : Cat.of (A × B)} (h : x = y) (h₁ : x.1 = y.1) :
     (@eqToHom (Cat.of (A × B)) _ x y h).1 = eqToHom h₁ := by subst h; rfl
+
 private lemma catOf_prod_eqToHom_snd (A : Cat.{v₂, u₂}) (B : Cat.{v₃, u₃})
     {x y : Cat.of (A × B)} (h : x = y) (h₂ : x.2 = y.2) :
     (@eqToHom (Cat.of (A × B)) _ x y h).2 = eqToHom h₂ := by subst h; rfl
@@ -405,6 +415,7 @@ lemma prodSnd_def (Bun₁ : Cᵒᵖ ⥤ Cat.{v₂, u₂}) (Bun₂ : Cᵒᵖ ⥤ 
 /-- `prodSnd` commutes strictly with base projections to `C`. -/
 @[simp] lemma prodSnd_comp_forget (Bun₁ : Cᵒᵖ ⥤ Cat.{v₂, u₂}) (Bun₂ : Cᵒᵖ ⥤ Cat.{v₃, u₃}) :
     prodSnd Bun₁ Bun₂ ⋙ forget Bun₂ = forget (indexedCatProd Bun₁ Bun₂) := rfl
+
 private lemma prod_section_obj_eq {Bun₁ : Cᵒᵖ ⥤ Cat.{v₂, u₂}} {Bun₂ : Cᵒᵖ ⥤ Cat.{v₃, u₃}}
     {c : C} {x y : (indexedCatProd Bun₁ Bun₂).obj (op c)} (f : x ⟶ y) (h : x = y)
     {h₁' : x.1 = y.1} {h₂' : x.2 = y.2} (h₁ : f.1 = eqToHom h₁') (h₂ : f.2 = eqToHom h₂') :
@@ -412,6 +423,7 @@ private lemma prod_section_obj_eq {Bun₁ : Cᵒᵖ ⥤ Cat.{v₂, u₂}} {Bun�
   CategoryTheory.Prod.hom_ext
     (h₁.trans (catOf_prod_eqToHom_fst (Bun₁.obj (op c)) (Bun₂.obj (op c)) h h₁').symm)
     (h₂.trans (catOf_prod_eqToHom_snd (Bun₁.obj (op c)) (Bun₂.obj (op c)) h h₂').symm)
+
 private lemma prod_section_comp_eq {Bun₁ : Cᵒᵖ ⥤ Cat.{v₂, u₂}} {Bun₂ : Cᵒᵖ ⥤ Cat.{v₃, u₃}}
     {c : C} {x y z w : (indexedCatProd Bun₁ Bun₂).obj (op c)}
     (fg : x ⟶ w) (u : x ⟶ y) (v : y ⟶ z) (h : z = w) {h₁' : z.1 = w.1} {h₂' : z.2 = w.2}
@@ -536,8 +548,10 @@ lemma verticalHom_def {c : C} {A A' : Bun.obj (op c)} (u : A ⟶ A') :
 /-- Every canonical vertical bundle morphism `verticalHom u` satisfies `IsVertical`. -/
 lemma isVertical_verticalHom {c : C} {A A' : Bun.obj (op c)} (u : A ⟶ A') :
     IsVertical (verticalHom u) := ⟨rfl, rfl⟩
+
 private lemma id_comp_eqToHom_eq {D : Type u₂} [Category.{v₂} D] {a b : D} (h₁ h₂ : a = b) :
     𝟙 a ≫ eqToHom h₁ = eqToHom h₂ := by subst h₁; simp
+
 private lemma reindex_id_comp_eqToHom {D : Type u₂} [Category.{v₂} D] {a₁ a₂ a₃ b₃ b₃' b₃'' : D}
     (u : a₁ ⟶ a₂) (v : a₂ ⟶ a₃) (F : D ⥤ D) (hF : F = 𝟭 D) (h₁ : a₂ = F.obj a₂)
     (h₂ : a₃ = b₃) (h₃ : F.obj b₃ = b₃') (h₄ : b₃' = b₃'') (h₅ : a₃ = b₃'') :
@@ -573,6 +587,7 @@ lemma cartesianLift_def {c c' : C} (f : c ⟶ c') (A' : Bun.obj (op c')) :
 /-- Every canonical cartesian lift `cartesianLift f A'` satisfies `IsCartesianHom`. -/
 lemma isCartesianHom_cartesianLift {c c' : C} (f : c ⟶ c') (A' : Bun.obj (op c')) :
     IsCartesianHom (cartesianLift f A') := IsIso.id ((Bun.map f.op).toFunctor.obj A')
+
 private lemma factorize_fiber_aux {D : Type u₂} [Category.{v₂} D] {a b b' : D}
     (u : a ⟶ b) (F : D ⥤ D) (hF : F = 𝟭 D) (h₁ : b = F.obj b) (h₂ : F.obj b = b') (h₃ : b' = b) :
     u = ((u ≫ eqToHom h₁) ≫ F.map (𝟙 b) ≫ eqToHom h₂) ≫ eqToHom h₃ := by subst hF h₂; simp
@@ -585,6 +600,7 @@ theorem factorize_vertical_cartesian {X Y : IndexedBundle Bun} (g : X ⟶ Y) :
     simp only [comp_fiber, verticalHom_fiber, cartesianLift_fiber]
     have hF : (Bun.map (𝟙 X.base).op).toFunctor = 𝟭 _ := by rw [op_id, Bun.map_id]; rfl
     exact factorize_fiber_aux g.fiber _ hF _ _ _)
+
 private lemma base_eq_of_isHomLift {X Y : IndexedBundle Bun} (f : X.base ⟶ Y.base)
     (g : X ⟶ Y) [(forget Bun).IsHomLift f g] : g.base = f := by
   have h₁ : X.base = X.base := IsHomLift.domain_eq (forget Bun) f g
@@ -607,19 +623,23 @@ theorem isVertical_iff_isHomLift {X Y : IndexedBundle Bun} (g : X ⟶ Y) :
     have hf : g.base = eqToHom hdom ≫ 𝟙 X.base ≫ eqToHom hcod.symm :=
       IsHomLift.fac' (forget Bun) (𝟙 X.base) g
     exact ⟨hcod.symm, by simpa using hf⟩
+
 private lemma map_comp_eqToHom_aux {D E : Type u₂} [Category.{v₂} D] [Category.{v₂} E]
     (F : D ⥤ E) {a b b' : D} (u : a ⟶ b) (h : b = b') (h' : F.obj b = F.obj b') :
     F.map (u ≫ eqToHom h) = F.map u ≫ eqToHom h' := by subst h; simp
+
 private lemma map_verticalHom_fiber {c d : C} (k : d ⟶ c) {A A' : Bun.obj (op c)} (u : A ⟶ A') :
     (Bun.map k.op).toFunctor.map (verticalHom u).fiber =
       (Bun.map k.op).toFunctor.map u ≫ eqToHom (by simp) :=
   map_comp_eqToHom_aux (Bun.map k.op).toFunctor u _ _
+
 private lemma comp_cartesianLift_fiber {c c' : C} (f : c ⟶ c') (A' : Bun.obj (op c'))
     {P : IndexedBundle Bun} (g : P ⟶ ⟨c, (Bun.map f.op).toFunctor.obj A'⟩) :
     (g ≫ cartesianLift f A').fiber = g.fiber ≫ eqToHom (by
       rw [← Functor.comp_obj, ← Cat.Hom.comp_toFunctor, ← Bun.map_comp, ← op_comp]; rfl) := by
   change g.fiber ≫ (Bun.map g.base.op).toFunctor.map (𝟙 ((Bun.map f.op).toFunctor.obj A')) ≫
     eqToHom _ = _; rw [Functor.map_id, Category.id_comp]
+
 private lemma isStronglyCartesian_of_isCartesianHom {X Y : IndexedBundle Bun} {g : X ⟶ Y}
     (hg : IsCartesianHom g) : (forget Bun).IsStronglyCartesian g.base g where
   toIsHomLift := IsHomLift.map (forget Bun) g
@@ -655,16 +675,19 @@ private lemma isStronglyCartesian_of_isCartesianHom {X Y : IndexedBundle Bun} {g
       change χ'f = (φ'.fiber ≫ eqToHom hObj ≫ (Bun.map k₀.op).toFunctor.map (inv g.fiber)) ≫
         eqToHom _
       simpa [Category.assoc, ← Functor.map_comp, IsIso.hom_inv_id] using hInv
+
 private lemma left_inv_aux {D : Type u₂} [Category.{v₂} D] {a b a' a'' a''' : D}
     (gf : a ⟶ b) (χf : b ⟶ a') (F : D ⥤ D) (hF : F = 𝟭 D)
     (h₁ : b = F.obj b) (h₂ : F.obj a' = a'') (h₃ : a = a''') (h₄ : a''' = a'')
     (hfib : (gf ≫ eqToHom h₁) ≫ F.map χf ≫ eqToHom h₂ = eqToHom h₃ ≫ eqToHom h₄)
     (h₅ : a' = a) : gf ≫ χf ≫ eqToHom h₅ = 𝟙 a := by subst hF h₂ h₃ h₅; simpa using hfib
+
 private lemma right_inv_aux {D : Type u₂} [Category.{v₂} D] {a b b' : D}
     (F : D ⥤ D) (hF : F = 𝟭 D) (χf : b ⟶ F.obj a) (gf : a ⟶ b) (h₁ : F.obj b = b') (h₂ : b = b')
     (hfib : χf ≫ F.map gf ≫ eqToHom h₁ = 𝟙 b ≫ eqToHom h₂) (h₃ : F.obj a = a) :
     (χf ≫ eqToHom h₃) ≫ gf = 𝟙 b := by
   subst hF h₁; simpa using (cancel_mono (eqToHom h₂.symm)).mp (by simpa [Category.assoc] using hfib)
+
 private lemma isCartesianHom_of_isCartesian {X Y : IndexedBundle Bun} {g : X ⟶ Y}
     (hg : (forget Bun).IsCartesian g.base g) : IsCartesianHom g := by
   rcases X with ⟨c, A⟩; rcases Y with ⟨c', A'⟩; rcases g with ⟨f, gf⟩
@@ -717,10 +740,12 @@ instance instIsFiberedForget : (forget Bun).IsFibered :=
     ⟨⟨c, (Bun.map f.op).toFunctor.obj Y.fiber⟩, cartesianLift f Y.fiber,
       (isCartesianHom_iff_isStronglyCartesian (cartesianLift f Y.fiber)).mp
         (isCartesianHom_cartesianLift f Y.fiber)⟩
+
 private lemma comp_map_of_functor_eq {A B D : Cat.{v₂, u₂}} {F : A ⥤ B} {G : B ⥤ D} {H : A ⥤ D}
     (h : F ⋙ G = H) {x y : A} (u : x ⟶ y) : G.map (F.map u) =
       eqToHom (by rw [← Functor.comp_obj, h]) ≫ H.map u ≫ eqToHom (by rw [← h, Functor.comp_obj]) :=
   Cat.map_of_functor_eq h u
+
 private lemma lift_vertical_cartesian_fst {c c' : C} (f : c ⟶ c') {A₁' A₂' : Bun.obj (op c')}
     (u : A₁' ⟶ A₂') {P : IndexedBundle Bun} {fb₁ : P.base ⟶ c}
     (ff₁ : P.fiber ⟶ (Bun.map fb₁.op).toFunctor.obj ((Bun.map f.op).toFunctor.obj A₂'))
@@ -743,6 +768,7 @@ private lemma lift_vertical_cartesian_fst {c c' : C} (f : c ⟶ c') {A₁' A₂'
       eqToHom (by rw [op_comp, Bun.map_comp, Cat.Hom.comp_toFunctor, Functor.comp_obj]) :=
     (cancel_mono (eqToHom hTarget.symm)).mp (by simpa [Category.assoc] using hfib)
   rw [hfib']; simp
+
 private lemma lift_vertical_cartesian_snd {c c' : C} (f : c ⟶ c') {A₁' : Bun.obj (op c')}
     {P : IndexedBundle Bun} {fb₁ : P.base ⟶ c} {fb₂ : P.base ⟶ c'}
     (ff₂ : P.fiber ⟶ (Bun.map fb₂.op).toFunctor.obj A₁') (hs : fb₁ ≫ f = fb₂) :
@@ -750,6 +776,7 @@ private lemma lift_vertical_cartesian_snd {c c' : C} (f : c ⟶ c') {A₁' : Bun
         rw [← hs, op_comp, Bun.map_comp, Cat.Hom.comp_toFunctor, Functor.comp_obj])⟩ :
         P ⟶ ⟨c, (Bun.map f.op).toFunctor.obj A₁'⟩) ≫ cartesianLift f A₁') = ⟨fb₂, ff₂⟩ := by
   subst hs; refine hom_ext (by simp) ?_; rw [comp_cartesianLift_fiber]; simp
+
 private lemma vert_cart_comm_aux {D D' : Type u₂} [Category.{v₂} D] [Category.{v₂} D']
     {a₁ a₂ b₂ : D'} (u : a₁ ⟶ a₂) (G : D' ⥤ D) (F : D ⥤ D) (hF : F = 𝟭 D)
     {b b' : D} (h₁ : G.obj a₂ = F.obj (G.obj a₂)) (h₂ : F.obj (G.obj a₂) = b)
@@ -790,6 +817,7 @@ theorem isPullback_vertical_cartesian {c c' : C} (f : c ⟶ c')
           rw [← hs, op_comp, Bun.map_comp, Cat.Hom.comp_toFunctor, Functor.comp_obj]) :=
         (cancel_mono (eqToHom hTarget.symm)).mp (by simpa [Category.assoc] using hmf)
       simpa using hmf'))
+
 private lemma vertical_cospan_cond {c : C} {A₁ A₂ A₃ : Bun.obj (op c)} {u : A₁ ⟶ A₃}
     {v : A₂ ⟶ A₃} {P : IndexedBundle Bun} {fb₁ fb₂ : P.base ⟶ c}
     (ff₁ : P.fiber ⟶ (Bun.map fb₁.op).toFunctor.obj A₁)

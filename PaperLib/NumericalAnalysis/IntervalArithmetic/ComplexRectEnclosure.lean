@@ -158,36 +158,44 @@ theorem ofRealInterval_mul (I J : RealInterval) :
 
 /-- Nonnegative width `I.hi - I.lo` of a `RealInterval` in `NNReal`. -/
 def realNNWid (I : RealInterval) : NNReal := ⟨I.wid, I.wid_nonneg⟩
+
 /-- Definitional formula for `realNNWid`. -/
 theorem realNNWid_def (I : RealInterval) : realNNWid I = ⟨I.wid, I.wid_nonneg⟩ := by
   unfold realNNWid; rfl
+
 /-- Coercion of `realNNWid I` to `ℝ` equals `I.wid`. -/
 @[simp] theorem realNNWid_coe (I : RealInterval) : (realNNWid I : ℝ) = I.wid := by
   rw [realNNWid_def]; rfl
 
 /-- Nonnegative radius `(I.hi - I.lo) / 2` of a `RealInterval` in `NNReal`. -/
 def realNNRad (I : RealInterval) : NNReal := ⟨I.rad, I.rad_nonneg⟩
+
 /-- Definitional formula for `realNNRad`. -/
 theorem realNNRad_def (I : RealInterval) : realNNRad I = ⟨I.rad, I.rad_nonneg⟩ := by
   unfold realNNRad; rfl
+
 /-- Coercion of `realNNRad I` to `ℝ` equals `I.rad`. -/
 @[simp] theorem realNNRad_coe (I : RealInterval) : (realNNRad I : ℝ) = I.rad := by
   rw [realNNRad_def]; rfl
 
 /-- Nonnegative magnitude `max |I.lo| |I.hi|` of a `RealInterval` in `NNReal`. -/
 def realNNMag (I : RealInterval) : NNReal := ⟨I.abs.hi, le_trans I.abs_lo_nonneg I.abs.le⟩
+
 /-- Definitional formula for `realNNMag`. -/
 theorem realNNMag_def (I : RealInterval) :
     realNNMag I = ⟨I.abs.hi, le_trans I.abs_lo_nonneg I.abs.le⟩ := by unfold realNNMag; rfl
+
 /-- Coercion of `realNNMag I` to `ℝ` equals `I.abs.hi`. -/
 @[simp] theorem realNNMag_coe (I : RealInterval) : (realNNMag I : ℝ) = I.abs.hi := by
   rw [realNNMag_def]; rfl
 
 /-- Nonnegative mignitude `min_{x ∈ I} |x| = max 0 (max I.lo (-I.hi))` in `NNReal`. -/
 def realNNMig (I : RealInterval) : NNReal := ⟨I.abs.lo, I.abs_lo_nonneg⟩
+
 /-- Definitional formula for `realNNMig`. -/
 theorem realNNMig_def (I : RealInterval) : realNNMig I = ⟨I.abs.lo, I.abs_lo_nonneg⟩ := by
   unfold realNNMig; rfl
+
 /-- Coercion of `realNNMig I` to `ℝ` equals `I.abs.lo`. -/
 @[simp] theorem realNNMig_coe (I : RealInterval) : (realNNMig I : ℝ) = I.abs.lo := by
   rw [realNNMig_def]; rfl
@@ -195,11 +203,13 @@ theorem realNNMig_def (I : RealInterval) : realNNMig I = ⟨I.abs.lo, I.abs_lo_n
 /-- `NNReal`-valued Hausdorff distance `max |I.lo - J.lo| |I.hi - J.hi|` on `RealInterval`. -/
 def realNNHausdorff (I J : RealInterval) : NNReal :=
   ⟨max |I.lo - J.lo| |I.hi - J.hi|, le_trans (abs_nonneg _) (le_max_left _ _)⟩
+
 /-- Definitional formula for `realNNHausdorff`. -/
 theorem realNNHausdorff_def (I J : RealInterval) :
     realNNHausdorff I J =
       ⟨max |I.lo - J.lo| |I.hi - J.hi|, le_trans (abs_nonneg _) (le_max_left _ _)⟩ := by
   unfold realNNHausdorff; rfl
+
 /-- Coercion of `realNNHausdorff I J` to `ℝ`. -/
 @[simp] theorem realNNHausdorff_coe (I J : RealInterval) :
     (realNNHausdorff I J : ℝ) = max |I.lo - J.lo| |I.hi - J.hi| := by
@@ -401,21 +411,26 @@ theorem realNNHausdorff_add_right_eq_realNNMag (I E : RealInterval) :
 
 /-- Complex midpoint `⟨Z.re.mid, Z.im.mid⟩` of a `ComplexRectInterval`. -/
 def complexRectMid (Z : ComplexRectInterval) : ℂ := ⟨Z.re.mid, Z.im.mid⟩
+
 /-- Definitional formula for `complexRectMid`. -/
 theorem complexRectMid_def (Z : ComplexRectInterval) :
     complexRectMid Z = ⟨Z.re.mid, Z.im.mid⟩ := by unfold complexRectMid; rfl
+
 /-- Real part of `complexRectMid Z`. -/
 @[simp] theorem complexRectMid_re (Z : ComplexRectInterval) : (complexRectMid Z).re = Z.re.mid := by
   rw [complexRectMid_def]
+
 /-- Imaginary part of `complexRectMid Z`. -/
 @[simp] theorem complexRectMid_im (Z : ComplexRectInterval) : (complexRectMid Z).im = Z.im.mid := by
   rw [complexRectMid_def]
 
 /-- Nonnegative `ℓ₁`-width `realNNWid Z.re + realNNWid Z.im` of a `ComplexRectInterval`. -/
 def complexRectNNWid (Z : ComplexRectInterval) : NNReal := realNNWid Z.re + realNNWid Z.im
+
 /-- Definitional formula for `complexRectNNWid`. -/
 theorem complexRectNNWid_def (Z : ComplexRectInterval) :
     complexRectNNWid Z = realNNWid Z.re + realNNWid Z.im := by unfold complexRectNNWid; rfl
+
 /-- Coercion of `complexRectNNWid Z` to `ℝ`. -/
 @[simp] theorem complexRectNNWid_coe (Z : ComplexRectInterval) :
     (complexRectNNWid Z : ℝ) = Z.re.wid + Z.im.wid := by
@@ -423,9 +438,11 @@ theorem complexRectNNWid_def (Z : ComplexRectInterval) :
 
 /-- Nonnegative `ℓ₁`-radius `realNNRad Z.re + realNNRad Z.im` of a `ComplexRectInterval`. -/
 def complexRectNNRad (Z : ComplexRectInterval) : NNReal := realNNRad Z.re + realNNRad Z.im
+
 /-- Definitional formula for `complexRectNNRad`. -/
 theorem complexRectNNRad_def (Z : ComplexRectInterval) :
     complexRectNNRad Z = realNNRad Z.re + realNNRad Z.im := by unfold complexRectNNRad; rfl
+
 /-- Coercion of `complexRectNNRad Z` to `ℝ`. -/
 @[simp] theorem complexRectNNRad_coe (Z : ComplexRectInterval) :
     (complexRectNNRad Z : ℝ) = Z.re.rad + Z.im.rad := by
@@ -433,9 +450,11 @@ theorem complexRectNNRad_def (Z : ComplexRectInterval) :
 
 /-- Nonnegative `ℓ₁`-magnitude `realNNMag Z.re + realNNMag Z.im` of a `ComplexRectInterval`. -/
 def complexRectNNMag (Z : ComplexRectInterval) : NNReal := realNNMag Z.re + realNNMag Z.im
+
 /-- Definitional formula for `complexRectNNMag`. -/
 theorem complexRectNNMag_def (Z : ComplexRectInterval) :
     complexRectNNMag Z = realNNMag Z.re + realNNMag Z.im := by unfold complexRectNNMag; rfl
+
 /-- Coercion of `complexRectNNMag Z` to `ℝ`. -/
 @[simp] theorem complexRectNNMag_coe (Z : ComplexRectInterval) :
     (complexRectNNMag Z : ℝ) = Z.re.abs.hi + Z.im.abs.hi := by
@@ -444,9 +463,11 @@ theorem complexRectNNMag_def (Z : ComplexRectInterval) :
 /-- Nonnegative `ℓ∞`-mignitude `max (realNNMig Z.re) (realNNMig Z.im)` of a rectangle. -/
 def complexRectNNMig (Z : ComplexRectInterval) : NNReal :=
   max (realNNMig Z.re) (realNNMig Z.im)
+
 /-- Definitional formula for `complexRectNNMig`. -/
 theorem complexRectNNMig_def (Z : ComplexRectInterval) :
     complexRectNNMig Z = max (realNNMig Z.re) (realNNMig Z.im) := by unfold complexRectNNMig; rfl
+
 /-- Coercion of `complexRectNNMig Z` to `ℝ`. -/
 @[simp] theorem complexRectNNMig_coe (Z : ComplexRectInterval) :
     (complexRectNNMig Z : ℝ) = max Z.re.abs.lo Z.im.abs.lo := by
@@ -455,11 +476,13 @@ theorem complexRectNNMig_def (Z : ComplexRectInterval) :
 /-- `NNReal`-valued product Hausdorff metric on `ComplexRectInterval`. -/
 def complexRectNNHausdorff (Z W : ComplexRectInterval) : NNReal :=
   max (realNNHausdorff Z.re W.re) (realNNHausdorff Z.im W.im)
+
 /-- Definitional formula for `complexRectNNHausdorff`. -/
 theorem complexRectNNHausdorff_def (Z W : ComplexRectInterval) :
     complexRectNNHausdorff Z W =
       max (realNNHausdorff Z.re W.re) (realNNHausdorff Z.im W.im) := by
   unfold complexRectNNHausdorff; rfl
+
 /-- Coercion of `complexRectNNHausdorff Z W` to `ℝ`. -/
 @[simp] theorem complexRectNNHausdorff_coe (Z W : ComplexRectInterval) :
     (complexRectNNHausdorff Z W : ℝ) =
@@ -468,9 +491,11 @@ theorem complexRectNNHausdorff_def (Z W : ComplexRectInterval) :
 
 /-- Nonnegative radius of a `ComplexDiscInterval` in `NNReal`. -/
 def complexDiscNNRad (D : ComplexDiscInterval) : NNReal := ⟨D.rad, D.rad_nonneg⟩
+
 /-- Definitional formula for `complexDiscNNRad`. -/
 theorem complexDiscNNRad_def (D : ComplexDiscInterval) :
     complexDiscNNRad D = ⟨D.rad, D.rad_nonneg⟩ := by unfold complexDiscNNRad; rfl
+
 /-- Coercion of `complexDiscNNRad D` to `ℝ`. -/
 @[simp] theorem complexDiscNNRad_coe (D : ComplexDiscInterval) :
     (complexDiscNNRad D : ℝ) = D.rad := by rw [complexDiscNNRad_def]; rfl
@@ -478,10 +503,12 @@ theorem complexDiscNNRad_def (D : ComplexDiscInterval) :
 /-- Nonnegative disc magnitude `‖D.mid‖ + D.rad` of a `ComplexDiscInterval` in `NNReal`. -/
 def complexDiscNNMag (D : ComplexDiscInterval) : NNReal :=
   ⟨‖D.mid‖ + D.rad, add_nonneg (norm_nonneg _) D.rad_nonneg⟩
+
 /-- Definitional formula for `complexDiscNNMag`. -/
 theorem complexDiscNNMag_def (D : ComplexDiscInterval) :
     complexDiscNNMag D = ⟨‖D.mid‖ + D.rad, add_nonneg (norm_nonneg _) D.rad_nonneg⟩ := by
   unfold complexDiscNNMag; rfl
+
 /-- Coercion of `complexDiscNNMag D` to `ℝ`. -/
 @[simp] theorem complexDiscNNMag_coe (D : ComplexDiscInterval) :
     (complexDiscNNMag D : ℝ) = ‖D.mid‖ + D.rad := by rw [complexDiscNNMag_def]; rfl
@@ -818,15 +845,18 @@ theorem complexRectMidpointRadiusNNRealEquiv_conj (Z : ComplexRectInterval) :
 /-- Centered perturbation rectangle `Z - singleton (mid Z)` around the origin. -/
 def centeredDelta (Z : ComplexRectInterval) : ComplexRectInterval :=
   Z.sub (ComplexRectInterval.singleton (complexRectMid Z))
+
 /-- Definitional formula for `centeredDelta`. -/
 theorem centeredDelta_def (Z : ComplexRectInterval) :
     centeredDelta Z = Z.sub (ComplexRectInterval.singleton (complexRectMid Z)) := by
   unfold centeredDelta; rfl
+
 /-- Real-part interval of `centeredDelta Z`. -/
 @[simp] theorem centeredDelta_re (Z : ComplexRectInterval) :
     (centeredDelta Z).re = Z.re.sub (RealInterval.singleton Z.re.mid) := by
   rw [centeredDelta_def, ComplexRectInterval.sub_re, ComplexRectInterval.singleton_re,
     complexRectMid_re]
+
 /-- Imaginary-part interval of `centeredDelta Z`. -/
 @[simp] theorem centeredDelta_im (Z : ComplexRectInterval) :
     (centeredDelta Z).im = Z.im.sub (RealInterval.singleton Z.im.mid) := by
@@ -870,6 +900,7 @@ def centeredMulLinear (Z W : ComplexRectInterval) : ComplexRectInterval :=
   let mZ := ComplexRectInterval.singleton (complexRectMid Z)
   let mW := ComplexRectInterval.singleton (complexRectMid W)
   ((mZ.mul mW).add (mZ.mul (centeredDelta W))).add (mW.mul (centeredDelta Z))
+
 /-- Definitional formula for `centeredMulLinear`. -/
 theorem centeredMulLinear_def (Z W : ComplexRectInterval) :
     centeredMulLinear Z W =
@@ -882,6 +913,7 @@ theorem centeredMulLinear_def (Z W : ComplexRectInterval) :
 /-- Centered multiplication enclosure `m_Z m_W + m_Z Δ_W + m_W Δ_Z + Δ_Z Δ_W`. -/
 def centeredMul (Z W : ComplexRectInterval) : ComplexRectInterval :=
   (centeredMulLinear Z W).add ((centeredDelta Z).mul (centeredDelta W))
+
 /-- Definitional formula for `centeredMul`. -/
 theorem centeredMul_def (Z W : ComplexRectInterval) :
     centeredMul Z W = (centeredMulLinear Z W).add ((centeredDelta Z).mul (centeredDelta W)) := by
@@ -936,8 +968,10 @@ theorem centeredMul_excess_wid_le (Z W : ComplexRectInterval) :
 def evalComplexPoly : List ℂ → ℂ → ℂ
   | [], _ => 0
   | a :: as, z => a + z * evalComplexPoly as z
+
 /-- Evaluation of the zero polynomial `[]`. -/
 @[simp] theorem evalComplexPoly_nil (z : ℂ) : evalComplexPoly [] z = 0 := by rfl
+
 /-- Horner recurrence for `evalComplexPoly (a :: as) z`. -/
 @[simp] theorem evalComplexPoly_cons (a : ℂ) (as : List ℂ) (z : ℂ) :
     evalComplexPoly (a :: as) z = a + z * evalComplexPoly as z := by rfl
@@ -951,9 +985,11 @@ def taylorLinearAndRem : List ℂ → ℂ → ComplexRectInterval → ℂ × ℂ
     (a + m * q.1, q.1 + m * q.2.1,
       (ComplexRectInterval.singleton q.2.1).add
         (((ComplexRectInterval.singleton m).add Δ).mul q.2.2))
+
 /-- Base case of `taylorLinearAndRem` on the empty coefficient list. -/
 @[simp] theorem taylorLinearAndRem_nil (m : ℂ) (Δ : ComplexRectInterval) :
     taylorLinearAndRem [] m Δ = (0, 0, ComplexRectInterval.singleton 0) := by rfl
+
 /-- Recursive step of `taylorLinearAndRem` on `a :: as`. -/
 @[simp] theorem taylorLinearAndRem_cons (a : ℂ) (as : List ℂ) (m : ℂ) (Δ : ComplexRectInterval) :
     taylorLinearAndRem (a :: as) m Δ =
@@ -988,6 +1024,7 @@ def complexRectLinearPoly (coeffs : List ℂ) (Z : ComplexRectInterval) : Comple
   let t := taylorLinearAndRem coeffs (complexRectMid Z) (centeredDelta Z)
   (ComplexRectInterval.singleton t.1).add
     ((ComplexRectInterval.singleton t.2.1).mul (centeredDelta Z))
+
 /-- Definitional formula for `complexRectLinearPoly`. -/
 theorem complexRectLinearPoly_def (coeffs : List ℂ) (Z : ComplexRectInterval) :
     complexRectLinearPoly coeffs Z =
@@ -1001,6 +1038,7 @@ def complexRectCenteredPoly (coeffs : List ℂ) (Z : ComplexRectInterval) : Comp
   let Δ := centeredDelta Z
   let R := (taylorLinearAndRem coeffs (complexRectMid Z) Δ).2.2
   (complexRectLinearPoly coeffs Z).add (R.mul (Δ.mul Δ))
+
 /-- Definitional formula for `complexRectCenteredPoly`. -/
 theorem complexRectCenteredPoly_def (coeffs : List ℂ) (Z : ComplexRectInterval) :
     complexRectCenteredPoly coeffs Z =

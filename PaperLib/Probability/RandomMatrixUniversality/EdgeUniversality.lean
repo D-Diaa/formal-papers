@@ -69,6 +69,7 @@ private lemma integral_pi_fin_zero_det (t : ℝ) (M : (Fin 0 → ℝ) → Matrix
     show Set.pi Set.univ (fun _ : Fin 0 ↦ Set.Ioi t) = Set.univ by ext x; simp,
     Measure.restrict_univ, Measure.real_def]
   change ((Measure.pi fun _ : Fin 0 ↦ (volume : Measure ℝ)) Set.univ).toReal = 1; simp
+
 private lemma integral_pi_fin_one_det (t : ℝ) (f : ℝ → ℝ)
     (M : (Fin 1 → ℝ) → Matrix (Fin 1) (Fin 1) ℝ) (hM : ∀ x, M x 0 0 = f (x 0)) :
     ∫ x in Set.pi Set.univ (fun _ : Fin 1 ↦ Set.Ioi t), (M x).det = ∫ u in Set.Ioi t, f u := by
@@ -82,20 +83,25 @@ private lemma integral_pi_fin_one_det (t : ℝ) (f : ℝ → ℝ)
 def airyFredholmTerm (k : ℕ) (s : ℝ) : ℝ :=
   ∫ x in Set.pi Set.univ (fun _ : Fin k ↦ Set.Ioi s),
     (Matrix.of fun i j : Fin k ↦ (airyKernel (x i) (x j)).re).det
+
 /-- Definitional expansion of `ProbabilityTheory.airyFredholmTerm`. -/
 theorem airyFredholmTerm_def (k : ℕ) (s : ℝ) :
     airyFredholmTerm k s = ∫ x in Set.pi Set.univ (fun _ : Fin k ↦ Set.Ioi s),
       (Matrix.of fun i j : Fin k ↦ (airyKernel (x i) (x j)).re).det := (rfl)
+
 /-- The `k = 0` Airy Fredholm term equals `1`. -/
 @[simp, grind =] theorem airyFredholmTerm_zero (s : ℝ) : airyFredholmTerm 0 s = 1 :=
   integral_pi_fin_zero_det s _
+
 /-- The `k = 1` Airy Fredholm term equals `∫_{t > s} K_{Ai}(t, t) dt`. -/
 theorem airyFredholmTerm_one (s : ℝ) :
     airyFredholmTerm 1 s = ∫ t in Set.Ioi s, (airyKernel (t : ℂ) (t : ℂ)).re :=
   integral_pi_fin_one_det s _ _ fun _ ↦ rfl
+
 /-- The GUE (`β = 2`) Tracy--Widom CDF `F₂(s)` given by the Airy Fredholm expansion. -/
 def tracyWidomGUECdf (s : ℝ) : ℝ :=
   ∑' k : ℕ, (-1 : ℝ) ^ k / (k.factorial : ℝ) * airyFredholmTerm k s
+
 /-- Definitional expansion of `ProbabilityTheory.tracyWidomGUECdf`. -/
 theorem tracyWidomGUECdf_def (s : ℝ) :
     tracyWidomGUECdf s = ∑' k : ℕ, (-1 : ℝ) ^ k / (k.factorial : ℝ) * airyFredholmTerm k s := (rfl)
@@ -104,20 +110,25 @@ theorem tracyWidomGUECdf_def (s : ℝ) :
 def airyHankelFredholmTerm (k : ℕ) (s : ℝ) : ℝ :=
   ∫ x in Set.pi Set.univ (fun _ : Fin k ↦ Set.Ioi (0 : ℝ)),
     (Matrix.of fun i j : Fin k ↦ (TauCeti.airyAi (x i + x j + s)).re).det
+
 /-- Definitional expansion of `ProbabilityTheory.airyHankelFredholmTerm`. -/
 theorem airyHankelFredholmTerm_def (k : ℕ) (s : ℝ) :
     airyHankelFredholmTerm k s = ∫ x in Set.pi Set.univ (fun _ : Fin k ↦ Set.Ioi (0 : ℝ)),
       (Matrix.of fun i j : Fin k ↦ (TauCeti.airyAi (x i + x j + s)).re).det := (rfl)
+
 /-- The `k = 0` Hankel Airy Fredholm term equals `1`. -/
 @[simp, grind =] theorem airyHankelFredholmTerm_zero (s : ℝ) : airyHankelFredholmTerm 0 s = 1 :=
   integral_pi_fin_zero_det 0 _
+
 /-- The `k = 1` Hankel Airy Fredholm term equals `∫_{t > 0} Ai(2 t + s) dt`. -/
 theorem airyHankelFredholmTerm_one (s : ℝ) :
     airyHankelFredholmTerm 1 s = ∫ t in Set.Ioi (0 : ℝ), (TauCeti.airyAi (t + t + s)).re :=
   integral_pi_fin_one_det 0 _ _ fun _ ↦ rfl
+
 /-- The GOE (`β = 1`) Tracy--Widom CDF `F₁(s)` given by the Ferrari--Spohn Hankel expansion. -/
 def tracyWidomGOECdf (s : ℝ) : ℝ :=
   ∑' k : ℕ, (-1 : ℝ) ^ k / (k.factorial : ℝ) * airyHankelFredholmTerm k s
+
 /-- Definitional expansion of `ProbabilityTheory.tracyWidomGOECdf`. -/
 theorem tracyWidomGOECdf_def (s : ℝ) :
     tracyWidomGOECdf s =
@@ -125,11 +136,14 @@ theorem tracyWidomGOECdf_def (s : ℝ) :
 
 /-- Scale parameter `t_α = √((α - 2) / α)` normalizing symmetric Pareto(`α`) to variance `1`. -/
 def symmParetoScale (α : ℝ) : ℝ := Real.sqrt ((α - 2) / α)
+
 /-- Definitional expansion of `ProbabilityTheory.symmParetoScale`. -/
 theorem symmParetoScale_def (α : ℝ) : symmParetoScale α = Real.sqrt ((α - 2) / α) := (rfl)
+
 /-- For `2 < α`, `symmParetoScale α` is strictly positive. -/
 theorem symmParetoScale_pos {α : ℝ} (hα : 2 < α) : 0 < symmParetoScale α :=
   Real.sqrt_pos.mpr (div_pos (by linarith) (by linarith))
+
 /-- For `2 < α`, `(symmParetoScale α) ^ 2 = (α - 2) / α`. -/
 theorem symmParetoScale_sq {α : ℝ} (hα : 2 < α) : symmParetoScale α ^ 2 = (α - 2) / α :=
   Real.sq_sqrt (div_nonneg (by linarith) (by linarith))
@@ -138,21 +152,25 @@ theorem symmParetoScale_sq {α : ℝ} (hα : 2 < α) : symmParetoScale α ^ 2 = 
 def symmParetoMeasure (α : ℝ) : Measure ℝ :=
   ((1 / 2 : ENNReal) • paretoMeasure (symmParetoScale α) α) +
     ((1 / 2 : ENNReal) • (paretoMeasure (symmParetoScale α) α).map Neg.neg)
+
 /-- Definitional expansion of `ProbabilityTheory.symmParetoMeasure`. -/
 theorem symmParetoMeasure_def (α : ℝ) :
     symmParetoMeasure α = ((1 / 2 : ENNReal) • paretoMeasure (symmParetoScale α) α) +
       ((1 / 2 : ENNReal) • (paretoMeasure (symmParetoScale α) α).map Neg.neg) := (rfl)
+
 private lemma symmParetoMeasure_apply (α : ℝ) {s : Set ℝ} (hs : MeasurableSet s) :
     symmParetoMeasure α s = (1 / 2 : ENNReal) * paretoMeasure (symmParetoScale α) α s +
       (1 / 2 : ENNReal) * paretoMeasure (symmParetoScale α) α (Neg.neg ⁻¹' s) := by
   simp only [symmParetoMeasure_def, FunLike.coe_add, Pi.add_apply, FunLike.coe_smul, Pi.smul_apply,
     smul_eq_mul, Measure.map_apply measurable_neg hs]
+
 /-- For every `2 < α`, `symmParetoMeasure α` is a probability measure on `ℝ`. -/
 theorem isProbabilityMeasure_symmParetoMeasure {α : ℝ} (hα : 2 < α) :
     IsProbabilityMeasure (symmParetoMeasure α) := by
   have _ := isProbabilityMeasure_paretoMeasure (symmParetoScale_pos hα) (by linarith)
   exact ⟨by rw [symmParetoMeasure_apply α MeasurableSet.univ, Set.preimage_univ, measure_univ];
             simpa using ENNReal.add_halves 1⟩
+
 /-- `symmParetoMeasure α` is invariant under negation `x ↦ -x` for every `α : ℝ`. -/
 theorem symmParetoMeasure_map_neg (α : ℝ) :
     (symmParetoMeasure α).map Neg.neg = symmParetoMeasure α := by
@@ -160,6 +178,7 @@ theorem symmParetoMeasure_map_neg (α : ℝ) :
     Measure.map_smul _ measurable_neg.aemeasurable, Measure.map_smul _ measurable_neg.aemeasurable,
     Measure.map_map measurable_neg measurable_neg,
     show Neg.neg ∘ (Neg.neg : ℝ → ℝ) = id from funext neg_neg, Measure.map_id, add_comm]
+
 /-- Exact real-power integrability criterion under `symmParetoMeasure α` (`2 < α`). -/
 theorem integrable_rpow_abs_symmParetoMeasure_iff {α : ℝ} (hα : 2 < α) (q : ℝ) :
     Integrable (fun y : ℝ ↦ |y| ^ q) (symmParetoMeasure α) ↔ q < α := by
@@ -172,17 +191,20 @@ theorem integrable_rpow_abs_symmParetoMeasure_iff {α : ℝ} (hα : 2 < α) (q :
   exact (integrable_congr ((ae_paretoMeasure_mem_Ici _ α).mono fun y hy ↦ by
     rw [abs_of_nonneg (ht.le.trans hy)])).trans
       (integrable_rpow_paretoMeasure_iff ht (by linarith) q)
+
 /-- For `2 < α ≤ 4`, the fourth moment of `symmParetoMeasure α` diverges. -/
 theorem not_integrable_pow_four_symmParetoMeasure {α : ℝ} (hα2 : 2 < α) (hα4 : α ≤ 4) :
     ¬ Integrable (fun y : ℝ ↦ |y| ^ 4) (symmParetoMeasure α) := by
   rw [show (fun y : ℝ ↦ |y| ^ 4) = fun y : ℝ ↦ |y| ^ (4 : ℝ) from funext fun y ↦ by
     rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast],
     integrable_rpow_abs_symmParetoMeasure_iff hα2 4]; linarith
+
 /-- For `2 < α`, the identity lies in `L²(symmParetoMeasure α)`. -/
 theorem memLp_two_symmParetoMeasure {α : ℝ} (hα : 2 < α) : MemLp id 2 (symmParetoMeasure α) := by
   rw [memLp_two_iff_integrable_sq measurable_id.aestronglyMeasurable,
     show (fun y : ℝ ↦ id y ^ 2) = fun y : ℝ ↦ |y| ^ (2 : ℝ) from funext fun y ↦ by
       rw [id_eq, Real.rpow_two, sq_abs], integrable_rpow_abs_symmParetoMeasure_iff hα 2]; exact hα
+
 /-- By negation symmetry, `symmParetoMeasure α` has mean `0`. -/
 theorem integral_id_symmParetoMeasure (α : ℝ) : ∫ y : ℝ, y ∂symmParetoMeasure α = 0 := by
   have h1 : ∫ y : ℝ, y ∂symmParetoMeasure α = -∫ y : ℝ, y ∂symmParetoMeasure α := by
@@ -191,6 +213,7 @@ theorem integral_id_symmParetoMeasure (α : ℝ) : ∫ y : ℝ, y ∂symmParetoM
       measurable_neg.aemeasurable measurable_id.aestronglyMeasurable).trans
       (integral_neg (f := fun x : ℝ ↦ x))
   linarith
+
 /-- For `2 < α`, `symmParetoMeasure α` has unit second moment `∫ y² = 1`. -/
 theorem integral_sq_symmParetoMeasure {α : ℝ} (hα : 2 < α) :
     ∫ y : ℝ, y ^ 2 ∂symmParetoMeasure α = 1 := by
@@ -204,6 +227,7 @@ theorem integral_sq_symmParetoMeasure {α : ℝ} (hα : 2 < α) :
   simp only [neg_sq, smul_eq_mul, ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat]
   rw [integral_sq_paretoMeasure ht hα, symmParetoScale_sq hα]
   field_simp [(show α ≠ 0 by linarith), (show α - 2 ≠ 0 by linarith)]; norm_num
+
 private lemma paretoMeasure_singleton_zero {t α : ℝ} (x : ℝ) : paretoMeasure t α {x} = 0 := by
   rw [paretoMeasure_eq_withDensity_ofReal, withDensity_apply _ (measurableSet_singleton x),
     Measure.restrict_singleton, Real.volume_singleton, zero_smul, lintegral_zero_measure]
@@ -230,6 +254,7 @@ theorem symmParetoMeasure_real_abs_ge {α : ℝ} (hα : 2 < α) {x : ℝ} (hx : 
       (measurableSet_le measurable_const continuous_abs.measurable),
     show Neg.neg ⁻¹' {y : ℝ | x ≤ |y|} = {y : ℝ | x ≤ |y|} by ext y; simp, htail, ← add_mul,
     ENNReal.add_halves, one_mul, ENNReal.toReal_ofReal (by positivity)]
+
 /-- Exact closed-ball probability `{y | |y| ≤ x}` under `symmParetoMeasure α` (`2 < α`). -/
 theorem symmParetoMeasure_real_abs_le {α : ℝ} (hα : 2 < α) {x : ℝ} (hx : symmParetoScale α ≤ x) :
     (symmParetoMeasure α).real {y : ℝ | |y| ≤ x} = 1 - (symmParetoScale α / x) ^ α := by
@@ -334,6 +359,7 @@ theorem tracy_widom_goe_of_subexp_tail (hsym : ∀ N, 0 < N → IsRealSymmetricE
     (mul_pos hB (Real.Gamma_pos_of_pos (by positivity))) hW hsym
     (fun N hN i j ↦ (five_moment_of_subexp_tail P H (hW N hN) (htail N hN) i j).1)
     (fun N hN i j ↦ (five_moment_of_subexp_tail P H (hW N hN) (htail N hN) i j).2) s
+
 /-- **Subexponential complex Hermitian edge universality**: subexponential tails imply `TW₂`. -/
 theorem tracy_widom_gue_of_subexp_tail (hsym : ∀ N, 0 < N → IsComplexHermitianEnsemble (H N) (P N))
     (htail : ∀ N, 0 < N → ∀ i j : Fin N,
@@ -363,6 +389,7 @@ theorem tracy_widom_goe_lower_edge_universality (hsym : ∀ N, 0 < N → IsRealS
     (fun N hN ↦ (hW N hN).neg) (fun N hN ↦ (hsym N hN).neg)
     (fun N hN i j ↦ by convert (hmem N hN i j).neg using 1; ext ω; simp)
     (fun N hN i j ↦ by simpa only [Matrix.neg_apply, mul_neg, norm_neg] using hmom N hN i j) s
+
 /-- **Lower-edge `TW₂` universality**: `N^{2/3} (-λ_{\min}(H_N) - 2) → F₂(s)`. -/
 theorem tracy_widom_gue_lower_edge_universality
     (hsym : ∀ N, 0 < N → IsComplexHermitianEnsemble (H N) (P N))
@@ -388,6 +415,7 @@ theorem goe_tracy_widom_edge_law (s : ℝ) :
   tracy_widom_goe_of_subexp_tail gaussianMatrixMeasure (gaussianEnsemble 1) zero_lt_one
     (by positivity) isAsymptoticWignerMatrix_gaussianEnsemble_one
     (fun N _ ↦ isRealSymmetricEnsemble_gaussianEnsemble_one N) hasSubexpTail_gaussianEnsemble_one s
+
 /-- **GUE Tracy--Widom edge law**: `GUE(N)` converges to `tracyWidomGUECdf`. -/
 theorem gue_tracy_widom_edge_law (s : ℝ) :
     Tendsto (fun n : ℕ ↦ (gaussianMatrixMeasure (n + 1)).real {g | ((n + 1 : ℝ) ^ ((2 : ℝ) / 3)) *
@@ -586,6 +614,7 @@ theorem goe_gue_one_largest_eigenvalue_hasLaw :
   have hlaw := hasLaw_eval_gaussianMatrixMeasure 1 (0, 0)
   exact ⟨gaussianEnsemble_one_zero_zero_hasLaw ev hlaw,
     gaussianEnsemble_two_zero_zero_hasLaw ev hlaw⟩
+
 /-- Exact formula for the largest eigenvalue of `2 × 2` GOE in terms of the Gaussian array `g`. -/
 theorem goe_two_largest_eigenvalue_eq (g : Fin 2 × Fin 2 → ℝ) :
     (isHermitian_gaussianEnsemble 1 2 g).eigenvalues₀ 0 = (g (0, 0) + g (1, 1)) / 2 +
@@ -599,6 +628,7 @@ theorem goe_two_largest_eigenvalue_eq (g : Fin 2 × Fin 2 → ℝ) :
       abs_of_nonneg (Real.sqrt_nonneg _), inv_pow, Nat.cast_ofNat, Real.sq_sqrt zero_le_two, sq_abs]
     ring
   rw [hdiag 0, hdiag 1, h01]; ring_nf
+
 /-- Exact formula for the largest eigenvalue of `2 × 2` GUE in terms of the Gaussian array `g`. -/
 theorem gue_two_largest_eigenvalue_eq (g : Fin 2 × Fin 2 → ℝ) :
     (isHermitian_gaussianEnsemble 2 2 g).eigenvalues₀ 0 =
@@ -616,9 +646,11 @@ theorem gue_two_largest_eigenvalue_eq (g : Fin 2 × Fin 2 → ℝ) :
   rw [hdiag 0, hdiag 1, h01, show (g (0, 0) / Real.sqrt 2 - g (1, 1) / Real.sqrt 2) ^ 2 +
       4 * ((g (0, 1) ^ 2 + g (1, 0) ^ 2) / 4) =
     ((g (0, 0) - g (1, 1)) / Real.sqrt 2) ^ 2 + g (0, 1) ^ 2 + g (1, 0) ^ 2 by ring]; ring
+
 private lemma gaussian_coord_integrable (p : Fin 2 × Fin 2) :
     Integrable (fun g : Fin 2 × Fin 2 → ℝ ↦ g p) (gaussianMatrixMeasure 2) :=
   ((hasLaw_eval_gaussianMatrixMeasure 2 p).memLp (memLp_id_gaussianReal 1)).integrable le_rfl
+
 private lemma integral_two_diag_sum_zero (d : ℝ) :
     ∫ g : Fin 2 × Fin 2 → ℝ, (g (0, 0) + g (1, 1)) / d ∂gaussianMatrixMeasure 2 = 0 := by
   have h00 := gaussian_coord_integrable (0, 0); have h11 := gaussian_coord_integrable (1, 1)
@@ -695,6 +727,7 @@ theorem gue_two_largest_eigenvalue_mean_eq :
 theorem goe_two_largest_eigenvalue_mean_pos :
     0 < ∫ g, (isHermitian_gaussianEnsemble 1 2 g).eigenvalues₀ 0 ∂gaussianMatrixMeasure 2 := by
   rw [goe_two_largest_eigenvalue_mean_eq]; positivity
+
 /-- **Base case (`N = 2`, GUE positivity)**: expected largest eigenvalue of `GUE(2)` is `> 0`. -/
 theorem gue_two_largest_eigenvalue_mean_pos :
     0 < ∫ g, (isHermitian_gaussianEnsemble 2 2 g).eigenvalues₀ 0 ∂gaussianMatrixMeasure 2 := by
@@ -703,7 +736,9 @@ theorem gue_two_largest_eigenvalue_mean_pos :
 /-! ### Heavy-tailed (`α ∈ (2, 4)`) hollow symmetric Pareto edge-failure counterexamples -/
 
 private abbrev Upper (N : ℕ) := {ij : Fin N × Fin N // ij.1 < ij.2}
+
 private abbrev UpperLe (N : ℕ) := {ij : Fin N × Fin N // ij.1 ≤ ij.2}
+
 private lemma card_upperOffDiag_real (n : ℕ) :
     (Fintype.card (Upper (n + 2)) : ℝ) = ((n + 2 : ℕ) : ℝ) * (((n + 2 : ℕ) : ℝ) - 1) / 2 := by
   have h2 : 2 * Fintype.card (Upper (n + 2)) = (n + 2) * (n + 2 - 1) := by
@@ -716,6 +751,7 @@ private lemma card_upperOffDiag_real (n : ℕ) :
       ((n + 2 : ℕ) : ℝ) * (((n + 2 : ℕ) : ℝ) - 1) := by
     zify [show 1 ≤ n + 2 by omega] at h2; exact_mod_cast h2
   linarith
+
 private lemma iIndepFun_extend_zero_diag {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {N : ℕ} {X : Upper N → Ω → ℂ} (hX : iIndepFun X P)
     {Y : UpperLe N → Ω → ℂ} (hYlt : ∀ p : UpperLe N, (h : p.1.1 < p.1.2) → Y p = X ⟨p.1, h⟩)
@@ -750,6 +786,7 @@ private lemma iIndepFun_extend_zero_diag {Ω : Type*} [MeasurableSpace Ω] {P : 
       Finset.prod_congr rfl fun q _ ↦ by rw [hYe q]]
     exact (iIndepFun_iff_measure_inter_preimage_eq_mul.mp hX) T fun q hq ↦
       hsets (e q) (Finset.mem_preimage.mp hq)
+
 private lemma isGeneralizedWignerMatrix_of_hollow_pi {E : Type*} [MeasurableSpace E]
     {μ : Measure E} [IsProbabilityMeasure μ] {N : ℕ} (hN : 2 ≤ N)
     (f : E → ℂ) (hf_meas : Measurable f) (hf_mem : MemLp f 2 μ)
@@ -796,6 +833,7 @@ private lemma isGeneralizedWignerMatrix_of_hollow_pi {E : Type*} [MeasurableSpac
     Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub (by omega : 1 ≤ N), Nat.cast_one,
     mul_inv_cancel₀ hN1.ne']
+
 private lemma measureReal_pi_ball_pareto {E : Type*} [MeasurableSpace E] {α u : ℝ} (hα : 2 < α)
     (hu : symmParetoScale α ≤ u) {μ : Measure E} [IsProbabilityMeasure μ] {proj : E → ℝ}
     (hproj : MeasurePreserving proj μ (symmParetoMeasure α)) (n : ℕ) :
@@ -807,6 +845,7 @@ private lemma measureReal_pi_ball_pareto {E : Type*} [MeasurableSpace E] {α u :
     Measure.real_def, Measure.pi_pi, Finset.prod_const, Finset.card_univ, ENNReal.toReal_pow,
     hproj.measure_preimage (measurableSet_le continuous_abs.measurable
       measurable_const).nullMeasurableSet, ← Measure.real_def, symmParetoMeasure_real_abs_le hα hu]
+
 private lemma tendsto_one_sub_pow_exp {m : ℕ → ℕ} {p : ℕ → ℝ} {L : ℝ}
     (hp0 : ∀ᶠ n in atTop, 0 ≤ p n) (hp_zero : Tendsto p atTop (nhds 0))
     (hmp : Tendsto (fun n ↦ (m n : ℝ) * p n) atTop (nhds L)) :
@@ -826,8 +865,10 @@ private lemma tendsto_one_sub_pow_exp {m : ℕ → ℕ} {p : ℕ → ℝ} {L : �
           (Nat.cast_nonneg (m n)))
   exact (Real.continuous_exp.continuousAt.tendsto.comp hlog).congr' (hpos.mono fun n h1 ↦ by
     simp [Real.exp_nat_mul, Real.exp_log h1])
+
 private lemma tendsto_nat_add_two_cast : Tendsto (fun n : ℕ ↦ ((n + 2 : ℕ) : ℝ)) atTop atTop :=
   tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2)
+
 private lemma tendsto_hollow_pareto_edge_zero {E : Type*} [MeasurableSpace E]
     {α c₀ : ℝ} (hα : α ∈ Set.Ioo (2 : ℝ) 4) (hc₀ : 0 < c₀)
     {μ : Measure E} [IsProbabilityMeasure μ] {proj : E → ℝ}
@@ -902,32 +943,39 @@ def hollowSymmMatrix (N : ℕ) (x : {ij : Fin N × Fin N // ij.1 < ij.2} → ℝ
     Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun i j ↦ if hij : i < j then ((x ⟨(i, j), hij⟩ / Real.sqrt ((N : ℝ) - 1) : ℝ) : ℂ)
     else if hji : j < i then ((x ⟨(j, i), hji⟩ / Real.sqrt ((N : ℝ) - 1) : ℝ) : ℂ) else 0
+
 /-- Definitional expansion of `ProbabilityTheory.hollowSymmMatrix`. -/
 theorem hollowSymmMatrix_def (N : ℕ) (x : {ij : Fin N × Fin N // ij.1 < ij.2} → ℝ) :
     hollowSymmMatrix N x = Matrix.of fun i j ↦
       if hij : i < j then ((x ⟨(i, j), hij⟩ / Real.sqrt ((N : ℝ) - 1) : ℝ) : ℂ)
       else if hji : j < i then ((x ⟨(j, i), hji⟩ / Real.sqrt ((N : ℝ) - 1) : ℝ) : ℂ)
       else 0 := (rfl)
+
 /-- Product measure of i.i.d. `symmParetoMeasure α` off-diagonal entries for `hollowSymmMatrix`. -/
 def hollowSymmMeasure (α : ℝ) (N : ℕ) : Measure ({ij : Fin N × Fin N // ij.1 < ij.2} → ℝ) :=
   Measure.pi fun _ ↦ symmParetoMeasure α
+
 /-- Definitional expansion of `ProbabilityTheory.hollowSymmMeasure`. -/
 theorem hollowSymmMeasure_def (α : ℝ) (N : ℕ) :
     hollowSymmMeasure α N = Measure.pi fun _ ↦ symmParetoMeasure α := (rfl)
+
 /-- Every realization of `hollowSymmMatrix` is Hermitian. -/
 theorem isHermitian_hollowSymmMatrix (N : ℕ) (x : {ij : Fin N × Fin N // ij.1 < ij.2} → ℝ) :
     (hollowSymmMatrix N x).IsHermitian := by
   ext i j; simp only [Matrix.conjTranspose_apply, hollowSymmMatrix_def, Matrix.of_apply]
   rcases lt_trichotomy i j with h | rfl | h <;> first | simp [h, not_lt.mpr h.le] | simp
+
 /-- Every diagonal entry of `hollowSymmMatrix` is `0`. -/
 @[simp, grind =]
 theorem hollowSymmMatrix_diag (N : ℕ) (x : {ij : Fin N × Fin N // ij.1 < ij.2} → ℝ) (i : Fin N) :
     hollowSymmMatrix N x i i = 0 := by simp [hollowSymmMatrix_def]
+
 /-- `hollowSymmMatrix N` belongs to the real symmetric (`β = 1`) symmetry class. -/
 theorem isRealSymmetricEnsemble_hollowSymmMatrix (N : ℕ) :
     IsRealSymmetricEnsemble (hollowSymmMatrix N) := by
   rw [isRealSymmetricEnsemble_def]; intro x i j
   simp only [hollowSymmMatrix_def, Matrix.of_apply]; split_ifs <;> simp
+
 /-- For `N ≥ 2` and `2 < α`, `hollowSymmMatrix N` under `hollowSymmMeasure α N` is a generalized
 Wigner matrix with variance bounds `(1, 2)`. -/
 theorem isGeneralizedWignerMatrix_hollowSymmMatrix {α : ℝ} (hα : 2 < α) {N : ℕ} (hN : 2 ≤ N) :
@@ -949,9 +997,11 @@ theorem isGeneralizedWignerMatrix_hollowSymmMatrix {α : ℝ} (hα : 2 < α) {N 
 of an `N × N` real symmetric hollow Pareto(`α`) matrix. -/
 def paretoEdgeScale (α : ℝ) (N : ℕ) : ℝ :=
   symmParetoScale α * (2 : ℝ) ^ (-(1 / α)) * (N : ℝ) ^ (2 / α - 1 / 2)
+
 /-- Definitional expansion of `ProbabilityTheory.paretoEdgeScale`. -/
 theorem paretoEdgeScale_def (α : ℝ) (N : ℕ) : paretoEdgeScale α N =
     symmParetoScale α * (2 : ℝ) ^ (-(1 / α)) * (N : ℝ) ^ (2 / α - 1 / 2) := (rfl)
+
 /-- For `2 < α` and `0 < N`, `paretoEdgeScale α N` is strictly positive. -/
 theorem paretoEdgeScale_pos {α : ℝ} (hα : 2 < α) {N : ℕ} (hN : 0 < N) :
     0 < paretoEdgeScale α N :=
@@ -1060,6 +1110,7 @@ def hollowHermMatrix (N : ℕ) (ω : {ij : Fin N × Fin N // ij.1 < ij.2} → �
       (Real.sqrt (2 * ((N : ℝ) - 1)) : ℝ)
     else if hji : j < i then (((ω ⟨(j, i), hji⟩).1 : ℂ) - Complex.I * ((ω ⟨(j, i), hji⟩).2 : ℂ)) /
       (Real.sqrt (2 * ((N : ℝ) - 1)) : ℝ) else 0
+
 /-- Definitional expansion of `ProbabilityTheory.hollowHermMatrix`. -/
 theorem hollowHermMatrix_def (N : ℕ) (ω : {ij : Fin N × Fin N // ij.1 < ij.2} → ℝ × ℝ) :
     hollowHermMatrix N ω = Matrix.of fun i j ↦
@@ -1067,23 +1118,28 @@ theorem hollowHermMatrix_def (N : ℕ) (ω : {ij : Fin N × Fin N // ij.1 < ij.2
         (Real.sqrt (2 * ((N : ℝ) - 1)) : ℝ)
       else if hji : j < i then (((ω ⟨(j, i), hji⟩).1 : ℂ) - Complex.I * ((ω ⟨(j, i), hji⟩).2 : ℂ))
         / (Real.sqrt (2 * ((N : ℝ) - 1)) : ℝ) else 0 := (rfl)
+
 /-- Product measure of i.i.d. `(symmParetoMeasure α).prod (symmParetoMeasure α)` off-diagonal
 entries for `hollowHermMatrix`. -/
 def hollowHermMeasure (α : ℝ) (N : ℕ) : Measure ({ij : Fin N × Fin N // ij.1 < ij.2} → ℝ × ℝ) :=
   Measure.pi fun _ ↦ (symmParetoMeasure α).prod (symmParetoMeasure α)
+
 /-- Definitional expansion of `ProbabilityTheory.hollowHermMeasure`. -/
 theorem hollowHermMeasure_def (α : ℝ) (N : ℕ) : hollowHermMeasure α N =
     Measure.pi fun _ ↦ (symmParetoMeasure α).prod (symmParetoMeasure α) := (rfl)
+
 /-- Every realization of `hollowHermMatrix` is Hermitian. -/
 theorem isHermitian_hollowHermMatrix (N : ℕ) (ω : {ij : Fin N × Fin N // ij.1 < ij.2} → ℝ × ℝ) :
     (hollowHermMatrix N ω).IsHermitian := by
   ext i j; simp only [Matrix.conjTranspose_apply, hollowHermMatrix_def, Matrix.of_apply]
   rcases lt_trichotomy i j with h | rfl | h <;>
     first | simp [h, not_lt.mpr h.le, sub_eq_add_neg] | simp
+
 /-- Every diagonal entry of `hollowHermMatrix` is `0`. -/
 @[simp, grind =]
 theorem hollowHermMatrix_diag (N : ℕ) (ω : {ij : Fin N × Fin N // ij.1 < ij.2} → ℝ × ℝ)
     (i : Fin N) : hollowHermMatrix N ω i i = 0 := by simp [hollowHermMatrix_def]
+
 /-- `hollowHermMatrix N` belongs to the complex Hermitian (`β = 2`) symmetry class. -/
 theorem isComplexHermitianEnsemble_hollowHermMatrix {α : ℝ} (hα : 2 < α) (N : ℕ) :
     IsComplexHermitianEnsemble (hollowHermMatrix N) (hollowHermMeasure α N) := by
@@ -1107,6 +1163,7 @@ theorem isComplexHermitianEnsemble_hollowHermMatrix {α : ℝ} (hα : 2 < α) (N
     ).comp (measurable_id.div_const s) (measurable_id.div_const s),
     (hfst.integral_comp (f := fun y : ℝ ↦ (y / s) ^ 2) (by fun_prop)).trans
       (hsnd.integral_comp (f := fun y : ℝ ↦ (y / s) ^ 2) (by fun_prop)).symm⟩
+
 /-- For `N ≥ 2` and `2 < α`, `hollowHermMatrix N` under `hollowHermMeasure α N` is a generalized
 Wigner matrix with variance bounds `(1, 2)`. -/
 theorem isGeneralizedWignerMatrix_hollowHermMatrix {α : ℝ} (hα : 2 < α) {N : ℕ} (hN : 2 ≤ N) :
@@ -1145,9 +1202,11 @@ theorem isGeneralizedWignerMatrix_hollowHermMatrix {α : ℝ} (hα : 2 < α) {N 
 entry of an `N × N` complex Hermitian hollow Pareto(`α`) matrix. -/
 def paretoEdgeScaleComplex (α : ℝ) (N : ℕ) : ℝ :=
   symmParetoScale α * (2 : ℝ) ^ (-(1 / 2 : ℝ)) * (N : ℝ) ^ (2 / α - 1 / 2)
+
 /-- Definitional expansion of `ProbabilityTheory.paretoEdgeScaleComplex`. -/
 theorem paretoEdgeScaleComplex_def (α : ℝ) (N : ℕ) : paretoEdgeScaleComplex α N =
     symmParetoScale α * (2 : ℝ) ^ (-(1 / 2 : ℝ)) * (N : ℝ) ^ (2 / α - 1 / 2) := (rfl)
+
 /-- For `2 < α` and `0 < N`, `paretoEdgeScaleComplex α N` is strictly positive. -/
 theorem paretoEdgeScaleComplex_pos {α : ℝ} (hα : 2 < α) {N : ℕ} (hN : 0 < N) :
     0 < paretoEdgeScaleComplex α N :=

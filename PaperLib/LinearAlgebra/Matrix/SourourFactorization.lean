@@ -95,10 +95,13 @@ private def blockSumEquiv (k : ℕ) : Fin 1 ⊕ Fin k ≃ Fin (k + 1) :=
 
 private lemma blockSumEquiv_inl {k : ℕ} : blockSumEquiv k (Sum.inl 0) = 0 := by
   ext; simp [blockSumEquiv]
+
 private lemma blockSumEquiv_inr {k : ℕ} (j : Fin k) :
     blockSumEquiv k (Sum.inr j) = j.succ := by ext; simp [blockSumEquiv]
+
 private lemma blockSumEquiv_symm_zero {k : ℕ} : (blockSumEquiv k).symm 0 = Sum.inl 0 :=
   (blockSumEquiv k).symm_apply_eq.mpr blockSumEquiv_inl.symm
+
 private lemma blockSumEquiv_symm_succ {k : ℕ} (j : Fin k) :
     (blockSumEquiv k).symm j.succ = Sum.inr j :=
   (blockSumEquiv k).symm_apply_eq.mpr (blockSumEquiv_inr j).symm

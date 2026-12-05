@@ -223,25 +223,30 @@ private theorem sigma_exists_forall_lt (Z : Set ℕ) (n : ℕ) :
 theorem IsSigma.exists_lt {Z : Set ℕ} {n : ℕ} {α : Type u} [Primcodable α] {B : α → ℕ}
     {p : α × ℕ → Prop} (hp : IsSigma Z n p) (hB : ComputableIn {Z.oracle} B) :
     IsSigma Z n (fun x ↦ ∃ k < B x, p (x, k)) := (sigma_exists_forall_lt Z n hp hB).1
+
 /-- Bounded universal quantification preserves `IsSigma Z n` at every level `n : ℕ`. -/
 theorem IsSigma.forall_lt {Z : Set ℕ} {n : ℕ} {α : Type u} [Primcodable α] {B : α → ℕ}
     {p : α × ℕ → Prop} (hp : IsSigma Z n p) (hB : ComputableIn {Z.oracle} B) :
     IsSigma Z n (fun x ↦ ∀ k < B x, p (x, k)) := (sigma_exists_forall_lt Z n hp hB).2
+
 /-- Bounded existential quantification preserves `IsPi Z n` at every level `n : ℕ`. -/
 theorem IsPi.exists_lt {Z : Set ℕ} {n : ℕ} {α : Type u} [Primcodable α] {B : α → ℕ}
     {p : α × ℕ → Prop} (hp : IsPi Z n p) (hB : ComputableIn {Z.oracle} B) :
     IsPi Z n (fun x ↦ ∃ k < B x, p (x, k)) := by
   classical exact isSigma_not_iff.1 (((isSigma_not_iff.2 hp).forall_lt hB).of_eq fun _ ↦ by simp)
+
 /-- Bounded universal quantification preserves `IsPi Z n` at every level `n : ℕ`. -/
 theorem IsPi.forall_lt {Z : Set ℕ} {n : ℕ} {α : Type u} [Primcodable α] {B : α → ℕ}
     {p : α × ℕ → Prop} (hp : IsPi Z n p) (hB : ComputableIn {Z.oracle} B) :
     IsPi Z n (fun x ↦ ∀ k < B x, p (x, k)) := by
   classical exact isSigma_not_iff.1 (((isSigma_not_iff.2 hp).exists_lt hB).of_eq fun _ ↦ by simp)
+
 /-- Bounded existential quantification preserves `IsDelta Z n` at every level `n : ℕ`. -/
 theorem IsDelta.exists_lt {Z : Set ℕ} {n : ℕ} {α : Type u} [Primcodable α] {B : α → ℕ}
     {p : α × ℕ → Prop} (hp : IsDelta Z n p) (hB : ComputableIn {Z.oracle} B) :
     IsDelta Z n (fun x ↦ ∃ k < B x, p (x, k)) :=
   isDelta_iff.2 ⟨(isDelta_iff.1 hp).1.exists_lt hB, (isDelta_iff.1 hp).2.exists_lt hB⟩
+
 /-- Bounded universal quantification preserves `IsDelta Z n` at every level `n : ℕ`. -/
 theorem IsDelta.forall_lt {Z : Set ℕ} {n : ℕ} {α : Type u} [Primcodable α] {B : α → ℕ}
     {p : α × ℕ → Prop} (hp : IsDelta Z n p) (hB : ComputableIn {Z.oracle} B) :
@@ -265,22 +270,27 @@ private lemma isDelta_mem_of_finite_aux {Z : Set ℕ} {α : Type*} [Primcodable 
 theorem IsSigma.diff_finite {Z : Set ℕ} {n : ℕ} {α : Type*} [Primcodable α] {A F : Set α}
     (hA : IsSigma Z n (· ∈ A)) (hF : F.Finite) : IsSigma Z n (· ∈ A \ F) :=
   hA.and (isSigma_not_iff.2 (isDelta_iff.1 (isDelta_mem_of_finite_aux hF n)).2)
+
 /-- Adjoining a finite set preserves `IsSigma Z n`. -/
 theorem IsSigma.union_finite {Z : Set ℕ} {n : ℕ} {α : Type*} [Primcodable α] {A F : Set α}
     (hA : IsSigma Z n (· ∈ A)) (hF : F.Finite) : IsSigma Z n (· ∈ A ∪ F) :=
   hA.or (isDelta_iff.1 (isDelta_mem_of_finite_aux hF n)).1
+
 /-- Removing a finite set preserves `IsPi Z n`. -/
 theorem IsPi.diff_finite {Z : Set ℕ} {n : ℕ} {α : Type*} [Primcodable α] {A F : Set α}
     (hA : IsPi Z n (· ∈ A)) (hF : F.Finite) : IsPi Z n (· ∈ A \ F) :=
   hA.and (isPi_not_iff.2 (isDelta_iff.1 (isDelta_mem_of_finite_aux hF n)).1)
+
 /-- Adjoining a finite set preserves `IsPi Z n`. -/
 theorem IsPi.union_finite {Z : Set ℕ} {n : ℕ} {α : Type*} [Primcodable α] {A F : Set α}
     (hA : IsPi Z n (· ∈ A)) (hF : F.Finite) : IsPi Z n (· ∈ A ∪ F) :=
   hA.or (isDelta_iff.1 (isDelta_mem_of_finite_aux hF n)).2
+
 /-- Removing a finite set preserves `IsDelta Z n`. -/
 theorem IsDelta.diff_finite {Z : Set ℕ} {n : ℕ} {α : Type*} [Primcodable α] {A F : Set α}
     (hA : IsDelta Z n (· ∈ A)) (hF : F.Finite) : IsDelta Z n (· ∈ A \ F) :=
   isDelta_iff.2 ⟨(isDelta_iff.1 hA).1.diff_finite hF, (isDelta_iff.1 hA).2.diff_finite hF⟩
+
 /-- Adjoining a finite set preserves `IsDelta Z n`. -/
 theorem IsDelta.union_finite {Z : Set ℕ} {n : ℕ} {α : Type*} [Primcodable α] {A F : Set α}
     (hA : IsDelta Z n (· ∈ A)) (hF : F.Finite) : IsDelta Z n (· ∈ A ∪ F) :=
@@ -306,6 +316,7 @@ theorem IsSigma.image_of_computable_bound {Z : Set ℕ} {n : ℕ} {A : Set ℕ}
   (((isSigma_zero_eq_comp_snd hg).of_le (Nat.zero_le n)).and
     (hA.preimage ComputableIn.snd)).exists_lt hB |>.of_eq
     fun y ↦ (mem_image_iff_exists_lt_bound hbound y).symm
+
 /-- Forward images under `Z`-computable maps with a `Z`-computable fiber bound preserve
 `IsPi Z n`. -/
 theorem IsPi.image_of_computable_bound {Z : Set ℕ} {n : ℕ} {A : Set ℕ}
@@ -315,6 +326,7 @@ theorem IsPi.image_of_computable_bound {Z : Set ℕ} {n : ℕ} {A : Set ℕ}
   (((isPi_zero_iff.2 (isSigma_zero_eq_comp_snd hg)).of_le (Nat.zero_le n)).and
     (hA.preimage ComputableIn.snd)).exists_lt hB |>.of_eq
     fun y ↦ (mem_image_iff_exists_lt_bound hbound y).symm
+
 /-- Forward images under `Z`-computable maps with a `Z`-computable fiber bound preserve
 `IsDelta Z n`. -/
 theorem IsDelta.image_of_computable_bound {Z : Set ℕ} {n : ℕ} {A : Set ℕ}
@@ -323,6 +335,7 @@ theorem IsDelta.image_of_computable_bound {Z : Set ℕ} {n : ℕ} {A : Set ℕ}
     IsDelta Z n (· ∈ g '' A) :=
   isDelta_iff.2 ⟨(isDelta_iff.1 hA).1.image_of_computable_bound hg hB hbound,
     (isDelta_iff.1 hA).2.image_of_computable_bound hg hB hbound⟩
+
 /-- At level `n + 1`, forward images under `Z`-computable maps preserve `IsSigma Z (n + 1)`. -/
 theorem IsSigma.image {Z : Set ℕ} {n : ℕ} {A : Set ℕ} (hA : IsSigma Z (n + 1) (· ∈ A))
     {g : ℕ → ℕ} (hg : ComputableIn {Z.oracle} g) : IsSigma Z (n + 1) (· ∈ g '' A) :=
@@ -346,9 +359,11 @@ section FiniteToOne
 fibers translates `· ∈ A` to `· ∈ B`. -/
 def FiniteToOneReducible (A B : Set ℕ) : Prop :=
   ∃ f : ℕ → ℕ, Computable f ∧ (∀ y : ℕ, (f ⁻¹' {y}).Finite) ∧ ∀ n : ℕ, n ∈ A ↔ f n ∈ B
+
 /-- Definitional unfolding of `Set.FiniteToOneReducible`. -/
 theorem finiteToOneReducible_def (A B : Set ℕ) : FiniteToOneReducible A B =
     ∃ f : ℕ → ℕ, Computable f ∧ (∀ y : ℕ, (f ⁻¹' {y}).Finite) ∧ ∀ n : ℕ, n ∈ A ↔ f n ∈ B := rfl
+
 /-- Equivalence characterization of `Set.FiniteToOneReducible`. -/
 @[simp, grind =] theorem finiteToOneReducible_iff {A B : Set ℕ} : FiniteToOneReducible A B ↔
     ∃ f : ℕ → ℕ, Computable f ∧ (∀ y : ℕ, (f ⁻¹' {y}).Finite) ∧ ∀ n : ℕ, n ∈ A ↔ f n ∈ B := Iff.rfl
@@ -356,27 +371,33 @@ theorem finiteToOneReducible_def (A B : Set ℕ) : FiniteToOneReducible A B =
 /-- Reflexivity of finite-to-one reducibility. -/
 @[refl] theorem FiniteToOneReducible.refl (A : Set ℕ) : FiniteToOneReducible A A :=
   ⟨id, Computable.id, fun y ↦ (Set.finite_singleton y).subset fun _ hx ↦ hx, fun _ ↦ Iff.rfl⟩
+
 /-- Transitivity of finite-to-one reducibility. -/
 @[trans] theorem FiniteToOneReducible.trans {A B C : Set ℕ} (hAB : FiniteToOneReducible A B)
     (hBC : FiniteToOneReducible B C) : FiniteToOneReducible A C :=
   let ⟨f, hf, hffib, hfiff⟩ := hAB; let ⟨g, hg, hgfib, hgiff⟩ := hBC
   ⟨g ∘ f, hg.comp hf, fun z ↦ ((hgfib z).biUnion fun y _ ↦ hffib y).subset
     fun _ hx ↦ Set.mem_biUnion hx rfl, fun n ↦ (hfiff n).trans (hgiff (f n))⟩
+
 /-- Every finite-to-one reduction is a many-one reduction. -/
 theorem FiniteToOneReducible.toManyOne {A B : Set ℕ} (h : FiniteToOneReducible A B) :
     ManyOneReducible (· ∈ A) (· ∈ B) := let ⟨f, hf, _, hiff⟩ := h; ⟨f, hf, hiff⟩
+
 /-- Every one-one reduction gives a finite-to-one reduction. -/
 theorem FiniteToOneReducible.of_oneOneReducible {A B : Set ℕ}
     (h : OneOneReducible (· ∈ A) (· ∈ B)) : FiniteToOneReducible A B :=
   let ⟨f, hf, hinj, hiff⟩ := h; ⟨f, hf, fun y ↦ (Set.finite_singleton y).preimage hinj.injOn, hiff⟩
+
 /-- `IsSigma Z n` pulls back along finite-to-one reductions. -/
 theorem FiniteToOneReducible.isSigma {Z : Set ℕ} {n : ℕ} {A B : Set ℕ}
     (hAB : FiniteToOneReducible A B) (hB : IsSigma Z n (· ∈ B)) : IsSigma Z n (· ∈ A) :=
   let ⟨_, hf, _, hiff⟩ := hAB; (hB.preimage hf.computableIn).of_eq fun k ↦ (hiff k).symm
+
 /-- `IsPi Z n` pulls back along finite-to-one reductions. -/
 theorem FiniteToOneReducible.isPi {Z : Set ℕ} {n : ℕ} {A B : Set ℕ}
     (hAB : FiniteToOneReducible A B) (hB : IsPi Z n (· ∈ B)) : IsPi Z n (· ∈ A) :=
   let ⟨_, hf, _, hiff⟩ := hAB; (hB.preimage hf.computableIn).of_eq fun k ↦ (hiff k).symm
+
 /-- `IsDelta Z n` pulls back along finite-to-one reductions. -/
 theorem FiniteToOneReducible.isDelta {Z : Set ℕ} {n : ℕ} {A B : Set ℕ}
     (hAB : FiniteToOneReducible A B) (hB : IsDelta Z n (· ∈ B)) : IsDelta Z n (· ∈ A) :=
@@ -386,10 +407,12 @@ theorem FiniteToOneReducible.isDelta {Z : Set ℕ} {n : ℕ} {A B : Set ℕ}
 member is infinite and `A.Infinite → B ∈ ℬ → FiniteToOneReducible A B → A ∈ ℬ`. -/
 def IsFiniteToOneDownwardClosed (ℬ : Set (Set ℕ)) : Prop :=
   (∀ N ∈ ℬ, N.Infinite) ∧ ∀ ⦃A B : Set ℕ⦄, A.Infinite → B ∈ ℬ → FiniteToOneReducible A B → A ∈ ℬ
+
 /-- Definitional unfolding of `Set.IsFiniteToOneDownwardClosed`. -/
 theorem isFiniteToOneDownwardClosed_def (ℬ : Set (Set ℕ)) : IsFiniteToOneDownwardClosed ℬ =
     ((∀ N ∈ ℬ, N.Infinite) ∧
       ∀ ⦃A B : Set ℕ⦄, A.Infinite → B ∈ ℬ → FiniteToOneReducible A B → A ∈ ℬ) := rfl
+
 /-- Equivalence characterization of `Set.IsFiniteToOneDownwardClosed`. -/
 @[simp, grind =] theorem isFiniteToOneDownwardClosed_iff {ℬ : Set (Set ℕ)} :
     IsFiniteToOneDownwardClosed ℬ ↔ (∀ N ∈ ℬ, N.Infinite) ∧
@@ -403,6 +426,7 @@ section InfiniteClasses
 theorem isDelta_mem_of_finite {Z : Set ℕ} {α : Type*} [Primcodable α] {F : Set α}
     (hF : F.Finite) (n : ℕ) : IsDelta Z n (· ∈ F) :=
   isDelta_mem_of_finite_aux hF n
+
 /-- Membership in any upper interval `Set.Ici b` is `Δ⁰ₙ(Z)`. -/
 theorem isDelta_mem_Ici (Z : Set ℕ) (b n : ℕ) : IsDelta Z n (· ∈ Set.Ici b) :=
   (isDelta_zero_iff.2 (isSigma_zero_iff.2 ⟨fun x ↦ decide (b ≤ x),
@@ -412,27 +436,35 @@ theorem isDelta_mem_Ici (Z : Set ℕ) (b n : ℕ) : IsDelta Z n (· ∈ Set.Ici 
 /-- The class of infinite `Δ⁰ₙ(Z)` sets of natural numbers. -/
 def infiniteDeltaClass (Z : Set ℕ) (n : ℕ) : Set (Set ℕ) :=
   {N : Set ℕ | N.Infinite ∧ IsDelta Z n (· ∈ N)}
+
 /-- The class of infinite `Σ⁰ₙ(Z)` sets of natural numbers. -/
 def infiniteSigmaClass (Z : Set ℕ) (n : ℕ) : Set (Set ℕ) :=
   {N : Set ℕ | N.Infinite ∧ IsSigma Z n (· ∈ N)}
+
 /-- The class of infinite `Π⁰ₙ(Z)` sets of natural numbers. -/
 def infinitePiClass (Z : Set ℕ) (n : ℕ) : Set (Set ℕ) :=
   {N : Set ℕ | N.Infinite ∧ IsPi Z n (· ∈ N)}
+
 /-- Definitional unfolding of `Set.infiniteDeltaClass`. -/
 theorem infiniteDeltaClass_def (Z : Set ℕ) (n : ℕ) :
     infiniteDeltaClass Z n = {N : Set ℕ | N.Infinite ∧ IsDelta Z n (· ∈ N)} := rfl
+
 /-- Definitional unfolding of `Set.infiniteSigmaClass`. -/
 theorem infiniteSigmaClass_def (Z : Set ℕ) (n : ℕ) :
     infiniteSigmaClass Z n = {N : Set ℕ | N.Infinite ∧ IsSigma Z n (· ∈ N)} := rfl
+
 /-- Definitional unfolding of `Set.infinitePiClass`. -/
 theorem infinitePiClass_def (Z : Set ℕ) (n : ℕ) :
     infinitePiClass Z n = {N : Set ℕ | N.Infinite ∧ IsPi Z n (· ∈ N)} := rfl
+
 /-- Membership in `Set.infiniteDeltaClass Z n`. -/
 @[simp, grind =] theorem mem_infiniteDeltaClass {Z : Set ℕ} {n : ℕ} {N : Set ℕ} :
     N ∈ infiniteDeltaClass Z n ↔ N.Infinite ∧ IsDelta Z n (· ∈ N) := Iff.rfl
+
 /-- Membership in `Set.infiniteSigmaClass Z n`. -/
 @[simp, grind =] theorem mem_infiniteSigmaClass {Z : Set ℕ} {n : ℕ} {N : Set ℕ} :
     N ∈ infiniteSigmaClass Z n ↔ N.Infinite ∧ IsSigma Z n (· ∈ N) := Iff.rfl
+
 /-- Membership in `Set.infinitePiClass Z n`. -/
 @[simp, grind =] theorem mem_infinitePiClass {Z : Set ℕ} {n : ℕ} {N : Set ℕ} :
     N ∈ infinitePiClass Z n ↔ N.Infinite ∧ IsPi Z n (· ∈ N) := Iff.rfl
@@ -441,10 +473,12 @@ theorem infinitePiClass_def (Z : Set ℕ) (n : ℕ) :
 theorem isFiniteToOneDownwardClosed_infiniteDeltaClass (Z : Set ℕ) (n : ℕ) :
     IsFiniteToOneDownwardClosed (infiniteDeltaClass Z n) :=
   ⟨fun _ hN ↦ hN.1, fun _ _ hA hB hAB ↦ ⟨hA, hAB.isDelta hB.2⟩⟩
+
 /-- `Set.infiniteSigmaClass Z n` is finite-to-one downward closed. -/
 theorem isFiniteToOneDownwardClosed_infiniteSigmaClass (Z : Set ℕ) (n : ℕ) :
     IsFiniteToOneDownwardClosed (infiniteSigmaClass Z n) :=
   ⟨fun _ hN ↦ hN.1, fun _ _ hA hB hAB ↦ ⟨hA, hAB.isSigma hB.2⟩⟩
+
 /-- `Set.infinitePiClass Z n` is finite-to-one downward closed. -/
 theorem isFiniteToOneDownwardClosed_infinitePiClass (Z : Set ℕ) (n : ℕ) :
     IsFiniteToOneDownwardClosed (infinitePiClass Z n) :=
@@ -467,18 +501,22 @@ private lemma infinite_inter_Ici {N : Set ℕ} (hN : N.Infinite) (b : ℕ) : (N 
 theorem infiniteDeltaClass_diff_finite {Z : Set ℕ} {n : ℕ} {N F : Set ℕ}
     (hN : N ∈ infiniteDeltaClass Z n) (hF : F.Finite) : N \ F ∈ infiniteDeltaClass Z n :=
   ⟨hN.1.sdiff hF, hN.2.diff_finite hF⟩
+
 /-- Adjoining finitely many elements preserves `Set.infiniteDeltaClass Z n`. -/
 theorem infiniteDeltaClass_union_finite {Z : Set ℕ} {n : ℕ} {N F : Set ℕ}
     (hN : N ∈ infiniteDeltaClass Z n) (hF : F.Finite) : N ∪ F ∈ infiniteDeltaClass Z n :=
   ⟨hN.1.mono Set.subset_union_left, hN.2.union_finite hF⟩
+
 /-- Truncating to `Set.Ici b` preserves `Set.infiniteDeltaClass Z n`. -/
 theorem infiniteDeltaClass_inter_Ici {Z : Set ℕ} {n : ℕ} {N : Set ℕ}
     (hN : N ∈ infiniteDeltaClass Z n) (b : ℕ) : N ∩ Set.Ici b ∈ infiniteDeltaClass Z n :=
   ⟨infinite_inter_Ici hN.1 b, hN.2.and (isDelta_mem_Ici Z b n)⟩
+
 /-- Computable preimages preserving infinitude preserve `Set.infiniteDeltaClass Z n`. -/
 theorem infiniteDeltaClass_preimage {Z : Set ℕ} {n : ℕ} {B : Set ℕ}
     (hB : B ∈ infiniteDeltaClass Z n) {f : ℕ → ℕ} (hf : ComputableIn {Z.oracle} f)
     (hinf : (f ⁻¹' B).Infinite) : f ⁻¹' B ∈ infiniteDeltaClass Z n := ⟨hinf, hB.2.preimage hf⟩
+
 /-- Computably bounded forward images preserve `Set.infiniteDeltaClass Z n`. -/
 theorem infiniteDeltaClass_image_of_computable_bound {Z : Set ℕ} {n : ℕ} {N : Set ℕ}
     (hN : N ∈ infiniteDeltaClass Z n) {g B : ℕ → ℕ} (hg : ComputableIn {Z.oracle} g)
@@ -490,24 +528,29 @@ theorem infiniteDeltaClass_image_of_computable_bound {Z : Set ℕ} {n : ℕ} {N 
 theorem infiniteSigmaClass_diff_finite {Z : Set ℕ} {n : ℕ} {N F : Set ℕ}
     (hN : N ∈ infiniteSigmaClass Z n) (hF : F.Finite) : N \ F ∈ infiniteSigmaClass Z n :=
   ⟨hN.1.sdiff hF, hN.2.diff_finite hF⟩
+
 /-- Adjoining finitely many elements preserves `Set.infiniteSigmaClass Z n`. -/
 theorem infiniteSigmaClass_union_finite {Z : Set ℕ} {n : ℕ} {N F : Set ℕ}
     (hN : N ∈ infiniteSigmaClass Z n) (hF : F.Finite) : N ∪ F ∈ infiniteSigmaClass Z n :=
   ⟨hN.1.mono Set.subset_union_left, hN.2.union_finite hF⟩
+
 /-- Truncating to `Set.Ici b` preserves `Set.infiniteSigmaClass Z n`. -/
 theorem infiniteSigmaClass_inter_Ici {Z : Set ℕ} {n : ℕ} {N : Set ℕ}
     (hN : N ∈ infiniteSigmaClass Z n) (b : ℕ) : N ∩ Set.Ici b ∈ infiniteSigmaClass Z n :=
   ⟨infinite_inter_Ici hN.1 b, hN.2.and (isDelta_iff.1 (isDelta_mem_Ici Z b n)).1⟩
+
 /-- Computable preimages preserving infinitude preserve `Set.infiniteSigmaClass Z n`. -/
 theorem infiniteSigmaClass_preimage {Z : Set ℕ} {n : ℕ} {B : Set ℕ}
     (hB : B ∈ infiniteSigmaClass Z n) {f : ℕ → ℕ} (hf : ComputableIn {Z.oracle} f)
     (hinf : (f ⁻¹' B).Infinite) : f ⁻¹' B ∈ infiniteSigmaClass Z n := ⟨hinf, hB.2.preimage hf⟩
+
 /-- Computably bounded forward images preserve `Set.infiniteSigmaClass Z n`. -/
 theorem infiniteSigmaClass_image_of_computable_bound {Z : Set ℕ} {n : ℕ} {N : Set ℕ}
     (hN : N ∈ infiniteSigmaClass Z n) {g B : ℕ → ℕ} (hg : ComputableIn {Z.oracle} g)
     (hB : ComputableIn {Z.oracle} B) (hbound : ∀ m : ℕ, m < B (g m)) :
     g '' N ∈ infiniteSigmaClass Z n :=
   ⟨infinite_image_of_bound hN.1 hbound, hN.2.image_of_computable_bound hg hB hbound⟩
+
 /-- At level `n + 1`, `Z`-computable finite-to-one images preserve `infiniteSigmaClass`. -/
 theorem infiniteSigmaClass_image_of_finite_fibers {Z : Set ℕ} {n : ℕ} {N : Set ℕ}
     (hN : N ∈ infiniteSigmaClass Z (n + 1)) {g : ℕ → ℕ} (hg : ComputableIn {Z.oracle} g)
@@ -518,18 +561,22 @@ theorem infiniteSigmaClass_image_of_finite_fibers {Z : Set ℕ} {n : ℕ} {N : S
 theorem infinitePiClass_diff_finite {Z : Set ℕ} {n : ℕ} {N F : Set ℕ}
     (hN : N ∈ infinitePiClass Z n) (hF : F.Finite) : N \ F ∈ infinitePiClass Z n :=
   ⟨hN.1.sdiff hF, hN.2.diff_finite hF⟩
+
 /-- Adjoining finitely many elements preserves `Set.infinitePiClass Z n`. -/
 theorem infinitePiClass_union_finite {Z : Set ℕ} {n : ℕ} {N F : Set ℕ}
     (hN : N ∈ infinitePiClass Z n) (hF : F.Finite) : N ∪ F ∈ infinitePiClass Z n :=
   ⟨hN.1.mono Set.subset_union_left, hN.2.union_finite hF⟩
+
 /-- Truncating to `Set.Ici b` preserves `Set.infinitePiClass Z n`. -/
 theorem infinitePiClass_inter_Ici {Z : Set ℕ} {n : ℕ} {N : Set ℕ}
     (hN : N ∈ infinitePiClass Z n) (b : ℕ) : N ∩ Set.Ici b ∈ infinitePiClass Z n :=
   ⟨infinite_inter_Ici hN.1 b, hN.2.and (isDelta_iff.1 (isDelta_mem_Ici Z b n)).2⟩
+
 /-- Computable preimages preserving infinitude preserve `Set.infinitePiClass Z n`. -/
 theorem infinitePiClass_preimage {Z : Set ℕ} {n : ℕ} {B : Set ℕ}
     (hB : B ∈ infinitePiClass Z n) {f : ℕ → ℕ} (hf : ComputableIn {Z.oracle} f)
     (hinf : (f ⁻¹' B).Infinite) : f ⁻¹' B ∈ infinitePiClass Z n := ⟨hinf, hB.2.preimage hf⟩
+
 /-- Computably bounded forward images preserve `Set.infinitePiClass Z n`. -/
 theorem infinitePiClass_image_of_computable_bound {Z : Set ℕ} {n : ℕ} {N : Set ℕ}
     (hN : N ∈ infinitePiClass Z n) {g B : ℕ → ℕ} (hg : ComputableIn {Z.oracle} g)
@@ -540,12 +587,15 @@ theorem infinitePiClass_image_of_computable_bound {Z : Set ℕ} {n : ℕ} {N : S
 /-- `Set.infiniteDeltaClass Z n ⊆ Set.infiniteSigmaClass Z n`. -/
 theorem infiniteDeltaClass_subset_infiniteSigmaClass (Z : Set ℕ) (n : ℕ) :
     infiniteDeltaClass Z n ⊆ infiniteSigmaClass Z n := fun _ hN ↦ ⟨hN.1, (isDelta_iff.1 hN.2).1⟩
+
 /-- `Set.infiniteDeltaClass Z n ⊆ Set.infinitePiClass Z n`. -/
 theorem infiniteDeltaClass_subset_infinitePiClass (Z : Set ℕ) (n : ℕ) :
     infiniteDeltaClass Z n ⊆ infinitePiClass Z n := fun _ hN ↦ ⟨hN.1, (isDelta_iff.1 hN.2).2⟩
+
 /-- Positive witness: `Set.univ ∈ Set.infiniteDeltaClass Z n`. -/
 theorem univ_mem_infiniteDeltaClass (Z : Set ℕ) (n : ℕ) : Set.univ ∈ infiniteDeltaClass Z n :=
   ⟨Set.infinite_univ, (isDelta_mem_Ici Z 0 n).of_eq fun _ ↦ by simp⟩
+
 /-- Negative witness: `∅ ∉ Set.infiniteDeltaClass Z n`. -/
 theorem not_empty_mem_infiniteDeltaClass (Z : Set ℕ) (n : ℕ) :
     (∅ : Set ℕ) ∉ infiniteDeltaClass Z n := fun h ↦ h.1 Set.finite_empty
@@ -557,18 +607,22 @@ section ClassImmunity
 /-- A set `A : Set ℕ` is **class-immune** with respect to `ℬ : Set (Set ℕ)` when `A` is infinite
 and contains no infinite member of `ℬ`. -/
 def ClassImmune (ℬ : Set (Set ℕ)) (A : Set ℕ) : Prop := A.Infinite ∧ ∀ B ∈ ℬ, B.Infinite → ¬B ⊆ A
+
 /-- Definitional unfolding of `Set.ClassImmune`. -/
 theorem classImmune_def (ℬ : Set (Set ℕ)) (A : Set ℕ) :
     ClassImmune ℬ A = (A.Infinite ∧ ∀ B ∈ ℬ, B.Infinite → ¬B ⊆ A) := rfl
+
 /-- Equivalence characterization of `Set.ClassImmune`. -/
 @[simp, grind =] theorem classImmune_iff {ℬ : Set (Set ℕ)} {A : Set ℕ} :
     ClassImmune ℬ A ↔ A.Infinite ∧ ∀ B ∈ ℬ, B.Infinite → ¬B ⊆ A := Iff.rfl
 
 /-- A set `A : Set ℕ` is **class-coimmune** with respect to `ℬ` when `Aᶜ` is `ℬ`-immune. -/
 def ClassCoimmune (ℬ : Set (Set ℕ)) (A : Set ℕ) : Prop := ClassImmune ℬ Aᶜ
+
 /-- Definitional unfolding of `Set.ClassCoimmune`. -/
 theorem classCoimmune_def (ℬ : Set (Set ℕ)) (A : Set ℕ) :
     ClassCoimmune ℬ A = ClassImmune ℬ Aᶜ := rfl
+
 /-- Equivalence characterization of `Set.ClassCoimmune`. -/
 @[simp, grind =] theorem classCoimmune_iff {ℬ : Set (Set ℕ)} {A : Set ℕ} :
     ClassCoimmune ℬ A ↔ Aᶜ.Infinite ∧ ∀ B ∈ ℬ, B.Infinite → ¬B ⊆ Aᶜ := Iff.rfl
@@ -577,18 +631,22 @@ theorem classCoimmune_def (ℬ : Set (Set ℕ)) (A : Set ℕ) :
 theorem ClassImmune.mono {ℬ : Set (Set ℕ)} {A Y : Set ℕ} (hA : ClassImmune ℬ A) (hYA : Y ⊆ A)
     (hY : Y.Infinite) : ClassImmune ℬ Y :=
   ⟨hY, fun B hB hBinf hBY ↦ hA.2 B hB hBinf (hBY.trans hYA)⟩
+
 /-- Class immunity is antitone in `ℬ`. -/
 theorem ClassImmune.anti_class {ℬ₁ ℬ₂ : Set (Set ℕ)} {A : Set ℕ} (hsub : ℬ₁ ⊆ ℬ₂)
     (hA : ClassImmune ℬ₂ A) : ClassImmune ℬ₁ A := ⟨hA.1, fun B hB ↦ hA.2 B (hsub hB)⟩
+
 /-- Removing finitely many elements from a `ℬ`-immune set preserves `ℬ`-immunity. -/
 theorem ClassImmune.diff_finite {ℬ : Set (Set ℕ)} {A F : Set ℕ} (hA : ClassImmune ℬ A)
     (hF : F.Finite) : ClassImmune ℬ (A \ F) := hA.mono Set.sdiff_subset (hA.1.sdiff hF)
+
 /-- Adjoining finitely many elements preserves `ℬ`-immunity when `ℬ` is closed under `\ F`. -/
 theorem ClassImmune.union_finite_of_diff {ℬ : Set (Set ℕ)} {A F : Set ℕ} (hA : ClassImmune ℬ A)
     (hF : F.Finite) (hclosed : ∀ B ∈ ℬ, (B \ F).Infinite → B \ F ∈ ℬ) : ClassImmune ℬ (A ∪ F) :=
   ⟨hA.1.mono Set.subset_union_left, fun B hB hBinf hsub ↦
     let hBF := hBinf.sdiff hF
     hA.2 (B \ F) (hclosed B hB hBF) hBF fun _ hx ↦ (hsub hx.1).resolve_right hx.2⟩
+
 /-- A `ℬ`-coimmune set meets every infinite member of `ℬ`. -/
 theorem ClassCoimmune.inter_nonempty {ℬ : Set (Set ℕ)} {A B : Set ℕ} (hA : ClassCoimmune ℬ A)
     (hB : B ∈ ℬ) (hBinf : B.Infinite) : (B ∩ A).Nonempty := by
@@ -618,9 +676,11 @@ section Cohesiveness
 set splits `C` unevenly: either `W ∩ C` or `Wᶜ ∩ C` is finite. -/
 def IsCohesiveIn (Z : Set ℕ) (C : Set ℕ) : Prop :=
   C.Infinite ∧ ∀ W : Set ℕ, IsSigma Z 1 (· ∈ W) → (W ∩ C).Finite ∨ (Wᶜ ∩ C).Finite
+
 /-- Definitional unfolding of `Set.IsCohesiveIn`. -/
 theorem isCohesiveIn_def (Z : Set ℕ) (C : Set ℕ) : IsCohesiveIn Z C =
     (C.Infinite ∧ ∀ W : Set ℕ, IsSigma Z 1 (· ∈ W) → (W ∩ C).Finite ∨ (Wᶜ ∩ C).Finite) := rfl
+
 /-- Equivalence characterization of `Set.IsCohesiveIn`. -/
 @[simp, grind =] theorem isCohesiveIn_iff {Z C : Set ℕ} : IsCohesiveIn Z C ↔
     C.Infinite ∧ ∀ W : Set ℕ, IsSigma Z 1 (· ∈ W) → (W ∩ C).Finite ∨ (Wᶜ ∩ C).Finite := Iff.rfl
@@ -809,6 +869,7 @@ open PaperLib.ArithmeticalHierarchy
 noncomputable def postWitnessIn (Z : Set ℕ) : ℕ →. ℕ := fun e ↦
   (Nat.rfind fun n ↦ Part.some (decide (2 * e < n.unpair.2) &&
     (evaln (setAnswers Z) n.unpair.1 (ofNat Code e) n.unpair.2).isSome)).map fun n ↦ n.unpair.2
+
 /-- Definitional unfolding of `Computability.postWitnessIn`. -/
 theorem postWitnessIn_def (Z : Set ℕ) (e : ℕ) : postWitnessIn Z e =
     (Nat.rfind fun n ↦ Part.some (decide (2 * e < n.unpair.2) &&
@@ -868,9 +929,11 @@ theorem postWitnessIn_dom_iff {Z : Set ℕ} {e : ℕ} :
 
 /-- **Relativized Post's simple set** relative to `Z`: the range of `postWitnessIn Z`. -/
 noncomputable def postSimpleSetIn (Z : Set ℕ) : Set ℕ := {x | ∃ e, x ∈ postWitnessIn Z e}
+
 /-- Definitional unfolding of `Computability.postSimpleSetIn`. -/
 theorem postSimpleSetIn_def (Z : Set ℕ) :
     postSimpleSetIn Z = {x | ∃ e, x ∈ postWitnessIn Z e} := rfl
+
 /-- Membership in `Computability.postSimpleSetIn Z`. -/
 @[simp, grind =] theorem mem_postSimpleSetIn {Z : Set ℕ} {x : ℕ} :
     x ∈ postSimpleSetIn Z ↔ ∃ e, x ∈ postWitnessIn Z e := Iff.rfl

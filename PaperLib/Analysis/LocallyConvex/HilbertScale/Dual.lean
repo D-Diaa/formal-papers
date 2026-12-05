@@ -483,14 +483,19 @@ private def WithFinTop {α : Type*} (_ : TopologicalSpace α) : Type _ := α
 section WithFinTopInst
 variable {α : Type*} (τ : TopologicalSpace α)
 private instance [AddGroup α] : AddGroup (WithFinTop τ) := inferInstanceAs (AddGroup α)
+
 private instance [AddCommGroup α] : AddCommGroup (WithFinTop τ) :=
   inferInstanceAs (AddCommGroup α)
+
 private instance {R : Type*} [SMul R α] : SMul R (WithFinTop τ) := inferInstanceAs (SMul R α)
+
 private instance {R : Type*} [Semiring R] [AddCommGroup α] [Module R α] :
     Module R (WithFinTop τ) := inferInstanceAs (Module R α)
+
 private instance {R₁ R₂ : Type*} [SMul R₁ R₂] [SMul R₁ α] [SMul R₂ α]
     [IsScalarTower R₁ R₂ α] : IsScalarTower R₁ R₂ (WithFinTop τ) :=
   inferInstanceAs (IsScalarTower R₁ R₂ α)
+
 private instance : TopologicalSpace (WithFinTop τ) := τ
 end WithFinTopInst
 

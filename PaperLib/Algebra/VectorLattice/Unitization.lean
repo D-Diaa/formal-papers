@@ -135,16 +135,27 @@ instance instAddCommGroup : AddCommGroup (AlexandroffUnitization t) where
   add_comm a b := by ext <;> exact add_comm _ _
 
 @[simp] lemma zero_fst : (0 : AlexandroffUnitization t).fst = 0 := rfl
+
 @[simp] lemma zero_snd : (0 : AlexandroffUnitization t).snd = 0 := rfl
+
 @[simp] lemma add_fst (p q : AlexandroffUnitization t) : (p + q).fst = p.fst + q.fst := rfl
+
 @[simp] lemma add_snd (p q : AlexandroffUnitization t) : (p + q).snd = p.snd + q.snd := rfl
+
 @[simp] lemma neg_fst (p : AlexandroffUnitization t) : (-p).fst = -p.fst := rfl
+
 @[simp] lemma neg_snd (p : AlexandroffUnitization t) : (-p).snd = -p.snd := rfl
+
 @[simp] lemma sub_fst (p q : AlexandroffUnitization t) : (p - q).fst = p.fst - q.fst := rfl
+
 @[simp] lemma sub_snd (p q : AlexandroffUnitization t) : (p - q).snd = p.snd - q.snd := rfl
+
 @[simp] lemma nsmul_fst (n : ℕ) (p : AlexandroffUnitization t) : (n • p).fst = n • p.fst := rfl
+
 @[simp] lemma nsmul_snd (n : ℕ) (p : AlexandroffUnitization t) : (n • p).snd = n • p.snd := rfl
+
 @[simp] lemma zsmul_fst (k : ℤ) (p : AlexandroffUnitization t) : (k • p).fst = k • p.fst := rfl
+
 @[simp] lemma zsmul_snd (k : ℤ) (p : AlexandroffUnitization t) : (k • p).snd = k • p.snd := rfl
 
 instance instModule [Module ℝ E] : Module ℝ (AlexandroffUnitization t) where
@@ -158,6 +169,7 @@ instance instModule [Module ℝ E] : Module ℝ (AlexandroffUnitization t) where
 
 @[simp] lemma smul_fst [Module ℝ E] (r : ℝ) (p : AlexandroffUnitization t) :
     (r • p).fst = r • p.fst := rfl
+
 @[simp] lemma smul_snd [Module ℝ E] (r : ℝ) (p : AlexandroffUnitization t) :
     (r • p).snd = r • p.snd := rfl
 
@@ -795,6 +807,7 @@ variable (t) in
 @[expose] def unit : AlexandroffUnitization t := ⟨0, 1⟩
 
 @[simp] lemma unit_fst : (unit t).fst = 0 := rfl
+
 @[simp] lemma unit_snd : (unit t).snd = 1 := rfl
 
 end UnorderedUnit
@@ -818,6 +831,7 @@ variable (t) in
   map_smul' _ _ := by ext <;> simp
 
 @[simp] lemma inl_fst (x : E) : (inl t x).fst = x := rfl
+
 @[simp] lemma inl_snd (x : E) : (inl t x).snd = 0 := rfl
 
 theorem inl_injective : Function.Injective (inl t) := fun _ _ h ↦ congrArg fst h

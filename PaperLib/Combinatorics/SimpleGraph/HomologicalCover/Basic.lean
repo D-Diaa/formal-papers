@@ -97,14 +97,19 @@ instance instCoeFunSkewChain : CoeFun (SkewChain Γ R) (fun _ ↦ Γ.Dart → R)
     (c : Γ.Dart → R) d.symm = -(c : Γ.Dart → R) d := c.property d
 
 @[simp] lemma skewChain_zero_apply (d : Γ.Dart) : ((0 : SkewChain Γ R) : Γ.Dart → R) d = 0 := rfl
+
 @[simp] lemma skewChain_add_apply (c₁ c₂ : SkewChain Γ R) (d : Γ.Dart) :
     ((c₁ + c₂ : SkewChain Γ R) : Γ.Dart → R) d = (c₁ : Γ.Dart → R) d + (c₂ : Γ.Dart → R) d := rfl
+
 @[simp] lemma skewChain_neg_apply (c : SkewChain Γ R) (d : Γ.Dart) :
     ((-c : SkewChain Γ R) : Γ.Dart → R) d = -(c : Γ.Dart → R) d := rfl
+
 @[simp] lemma skewChain_sub_apply (c₁ c₂ : SkewChain Γ R) (d : Γ.Dart) :
     ((c₁ - c₂ : SkewChain Γ R) : Γ.Dart → R) d = (c₁ : Γ.Dart → R) d - (c₂ : Γ.Dart → R) d := rfl
+
 @[simp] lemma skewChain_nsmul_apply (n : ℕ) (c : SkewChain Γ R) (d : Γ.Dart) :
     ((n • c : SkewChain Γ R) : Γ.Dart → R) d = n • (c : Γ.Dart → R) d := rfl
+
 @[simp] lemma skewChain_zsmul_apply (z : ℤ) (c : SkewChain Γ R) (d : Γ.Dart) :
     ((z • c : SkewChain Γ R) : Γ.Dart → R) d = z • (c : Γ.Dart → R) d := rfl
 
@@ -155,16 +160,22 @@ lemma skewChainScale_def (r : R) (c : SkewChain Γ R) (d : Γ.Dart) :
 
 @[simp, grind =] lemma skewChainScale_apply (r : R) (c : SkewChain Γ R) (d : Γ.Dart) :
     (skewChainScale r c : Γ.Dart → R) d = r * (c : Γ.Dart → R) d := rfl
+
 @[simp] lemma skewChainScale_zero (c : SkewChain Γ R) : skewChainScale (0 : R) c = 0 := by
   ext d; simp
+
 @[simp] lemma skewChainScale_one (c : SkewChain Γ R) : skewChainScale (1 : R) c = c := by
   ext d; simp
+
 lemma skewChainScale_add (r s : R) (c : SkewChain Γ R) :
     skewChainScale (r + s) c = skewChainScale r c + skewChainScale s c := by ext d; simp [add_mul]
+
 lemma skewChainScale_neg (r : R) (c : SkewChain Γ R) :
     skewChainScale (-r) c = -skewChainScale r c := by ext d; simp
+
 lemma skewChainScale_sub (r s : R) (c : SkewChain Γ R) :
     skewChainScale (r - s) c = skewChainScale r c - skewChainScale s c := by ext d; simp [sub_mul]
+
 lemma skewChainScale_mul (r s : R) (c : SkewChain Γ R) :
     skewChainScale (r * s) c = skewChainScale r (skewChainScale s c) := by ext d; simp [mul_assoc]
 
@@ -573,10 +584,13 @@ lemma homologicalCoverProj_def (m : ℕ) (v₀ : V) (p : Γ.HomologicalCoverVert
 @[simp, grind =] lemma homologicalCoverProj_mk {m : ℕ} {v₀ u : V} {a : SkewChain Γ (ZMod m)}
     (ha : skewBoundary Γ (ZMod m) a = Pi.single u 1 - Pi.single v₀ 1) :
     Γ.homologicalCoverProj m v₀ ⟨(u, a), ha⟩ = u := rfl
+
 @[simp, grind =] lemma homologicalCoverProj_basepoint (m : ℕ) (v₀ : V) :
     Γ.homologicalCoverProj m v₀ (Γ.homologicalCoverBasepoint m v₀) = v₀ := rfl
+
 @[simp] lemma homologicalCoverBasepoint_fst (m : ℕ) (v₀ : V) :
     (Γ.homologicalCoverBasepoint m v₀).1.1 = v₀ := rfl
+
 @[simp] lemma homologicalCoverBasepoint_snd (m : ℕ) (v₀ : V) :
     (Γ.homologicalCoverBasepoint m v₀).1.2 = 0 := rfl
 
@@ -643,11 +657,14 @@ def homologicalCoverStep {m : ℕ} {v₀ : V} (p : Γ.HomologicalCoverVert m v�
 
 @[simp] lemma homologicalCoverStep_fst {m : ℕ} {v₀ : V} (p : Γ.HomologicalCoverVert m v₀) {u : V}
     (h : Γ.Adj p.1.1 u) : (Γ.homologicalCoverStep p h).1.1 = u := rfl
+
 @[simp] lemma homologicalCoverStep_snd {m : ℕ} {v₀ : V} (p : Γ.HomologicalCoverVert m v₀) {u : V}
     (h : Γ.Adj p.1.1 u) :
     (Γ.homologicalCoverStep p h).1.2 = p.1.2 + dartSkewChain Γ (ZMod m) ⟨(p.1.1, u), h⟩ := rfl
+
 @[simp] lemma homologicalCoverProj_step {m : ℕ} {v₀ : V} (p : Γ.HomologicalCoverVert m v₀) {u : V}
     (h : Γ.Adj p.1.1 u) : Γ.homologicalCoverProj m v₀ (Γ.homologicalCoverStep p h) = u := rfl
+
 lemma homologicalCover_adj_step {m : ℕ} {v₀ : V} (p : Γ.HomologicalCoverVert m v₀) {u : V}
     (h : Γ.Adj p.1.1 u) : (Γ.homologicalCover m v₀).Adj p (Γ.homologicalCoverStep p h) := ⟨h, rfl⟩
 
@@ -675,6 +692,7 @@ def homologicalCoverNeighborEquiv (m : ℕ) (v₀ : V) (p : Γ.HomologicalCoverV
 @[simp, grind =] lemma homologicalCoverNeighborEquiv_apply_coe (m : ℕ) (v₀ : V)
     (p : Γ.HomologicalCoverVert m v₀) (w : (Γ.homologicalCover m v₀).neighborSet p) :
     (Γ.homologicalCoverNeighborEquiv m v₀ p w : V) = w.1.1.1 := rfl
+
 @[simp, grind =] lemma homologicalCoverNeighborEquiv_symm_apply_coe (m : ℕ) (v₀ : V)
     (p : Γ.HomologicalCoverVert m v₀) (u : Γ.neighborSet p.1.1) :
     ((Γ.homologicalCoverNeighborEquiv m v₀ p).symm u : Γ.HomologicalCoverVert m v₀) =
@@ -774,6 +792,7 @@ def homologicalCoverWalkEnd {m : ℕ} {v₀ v : V} (p : Γ.HomologicalCoverVert 
 
 @[simp] lemma homologicalCoverWalkEnd_fst {m : ℕ} {v₀ v : V} (p : Γ.HomologicalCoverVert m v₀)
     (q : Γ.Walk p.1.1 v) : (homologicalCoverWalkEnd p q).1.1 = v := rfl
+
 @[simp] lemma homologicalCoverWalkEnd_snd {m : ℕ} {v₀ v : V} (p : Γ.HomologicalCoverVert m v₀)
     (q : Γ.Walk p.1.1 v) :
     (homologicalCoverWalkEnd p q).1.2 = p.1.2 + walkSkewChain (ZMod m) q := rfl

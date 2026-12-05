@@ -49,18 +49,24 @@ def setBall (G : SimpleGraph X) (C : Set X) (r : ℕ) : Set X :=
 
 lemma setBall_def (G : SimpleGraph X) (C : Set X) (r : ℕ) :
     G.setBall C r = {y : X | ∃ x ∈ C, G.edist x y ≤ (r : ℕ)} := rfl
+
 @[simp, grind =] lemma mem_setBall {G : SimpleGraph X} {C : Set X} {r : ℕ} {y : X} :
     y ∈ G.setBall C r ↔ ∃ x ∈ C, G.edist x y ≤ (r : ℕ) := Iff.rfl
+
 lemma self_subset_setBall (G : SimpleGraph X) (C : Set X) (r : ℕ) :
     C ⊆ G.setBall C r := fun x hx ↦ ⟨x, hx, by simp⟩
+
 @[simp, grind =] lemma setBall_zero (G : SimpleGraph X) (C : Set X) : G.setBall C 0 = C := by
   ext y; simp only [mem_setBall, Nat.cast_zero, nonpos_iff_eq_zero, G.edist_eq_zero_iff]
   exact ⟨fun ⟨x, hx, hxy⟩ ↦ hxy ▸ hx, fun hy ↦ ⟨y, hy, rfl⟩⟩
+
 @[simp, grind =] lemma setBall_empty (G : SimpleGraph X) (r : ℕ) : G.setBall ∅ r = ∅ := by
   ext; simp
+
 lemma setBall_mono {G : SimpleGraph X} {C₁ C₂ : Set X} {r₁ r₂ : ℕ}
     (hC : C₁ ⊆ C₂) (hr : r₁ ≤ r₂) : G.setBall C₁ r₁ ⊆ G.setBall C₂ r₂ :=
   fun _ ⟨x, hx, hd⟩ ↦ ⟨x, hC hx, hd.trans (Nat.cast_le.mpr hr)⟩
+
 lemma setBall_singleton (G : SimpleGraph X) (x : X) (r : ℕ) :
     G.setBall {x} r = {y : X | G.edist x y ≤ (r : ℕ)} := by ext; simp
 
@@ -397,9 +403,13 @@ variable {X : Type*}
 def ofFinset (s : Finset X) : BorelFinset X := ⟨s⟩
 
 lemma ofFinset_def (s : Finset X) : ofFinset s = ⟨s⟩ := rfl
+
 @[simp, grind =] lemma toFinset_ofFinset (s : Finset X) : (ofFinset s).toFinset = s := rfl
+
 @[simp, grind =] lemma ofFinset_toFinset (B : BorelFinset X) : ofFinset B.toFinset = B := rfl
+
 @[simp, grind =] lemma mem_ofFinset {s : Finset X} {x : X} : x ∈ ofFinset s ↔ x ∈ s := Iff.rfl
+
 @[simp, grind =] lemma card_ofFinset (s : Finset X) : (ofFinset s).card = s.card := rfl
 
 /-- Pushforward of a `BorelFinset Y` along an injective map `f : Y ↪ X`. -/
@@ -407,8 +417,10 @@ def mapEmbedding {Y : Type*} (f : Y ↪ X) (B : BorelFinset Y) : BorelFinset X :
 
 lemma mapEmbedding_def {Y : Type*} (f : Y ↪ X) (B : BorelFinset Y) :
     mapEmbedding f B = ⟨B.toFinset.map f⟩ := rfl
+
 @[simp, grind =] lemma toFinset_mapEmbedding {Y : Type*} (f : Y ↪ X) (B : BorelFinset Y) :
     (mapEmbedding f B).toFinset = B.toFinset.map f := rfl
+
 @[simp, grind =] lemma card_mapEmbedding {Y : Type*} (f : Y ↪ X) (B : BorelFinset Y) :
     (mapEmbedding f B).card = B.card := Finset.card_map f
 
@@ -647,7 +659,9 @@ private def toastGrow (q : ℕ) : ℕ → ℕ
       g + (2 * (q + g) + 2 * (toastBaseRad q n + g))
 
 private def toastRad (q n : ℕ) : ℕ := q + toastGrow q n
+
 private def toastDiam (q n : ℕ) : ℕ := 2 * (toastBaseRad q n + toastGrow q n)
+
 private def toastSep (q n : ℕ) : ℕ := toastDiam q n + 3 * toastRad q n + 4 * q + 4
 
 private lemma toastGrow_succ (q n : ℕ) :

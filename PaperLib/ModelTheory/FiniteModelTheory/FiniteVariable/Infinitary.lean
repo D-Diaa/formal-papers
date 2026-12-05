@@ -94,9 +94,13 @@ protected def not (φ : FinVarInfFormula L ι k) : FinVarInfFormula L ι k := φ
 protected def verum : FinVarInfFormula L ι k := FinVarInfFormula.not .falsum
 
 instance : Bot (FinVarInfFormula L ι k) := ⟨.falsum⟩
+
 instance : Top (FinVarInfFormula L ι k) := ⟨FinVarInfFormula.verum⟩
+
 instance : Inhabited (FinVarInfFormula L ι k) := ⟨⊥⟩
+
 instance : Min (FinVarInfFormula L ι k) := ⟨fun φ ψ ↦ (φ.imp ψ.not).not⟩
+
 instance : Max (FinVarInfFormula L ι k) := ⟨fun φ ψ ↦ φ.not.imp ψ⟩
 
 /-- Logical biconditional `(φ.imp ψ) ⊓ (ψ.imp φ)` in `FinVarInfFormula`. -/
@@ -110,16 +114,22 @@ protected def ex (i : Fin k) (φ : FinVarInfFormula L ι k) : FinVarInfFormula L
 
 /-- Definitional unfolding of `⊥` in `FinVarInfFormula`. -/
 theorem bot_def : (⊥ : FinVarInfFormula L ι k) = falsum := rfl
+
 /-- Definitional unfolding of `⊤` in `FinVarInfFormula`. -/
 theorem top_def : (⊤ : FinVarInfFormula L ι k) = FinVarInfFormula.not falsum := rfl
+
 /-- Definitional unfolding of `FinVarInfFormula.not`. -/
 theorem not_def (φ : FinVarInfFormula L ι k) : φ.not = φ.imp falsum := rfl
+
 /-- Definitional unfolding of `φ ⊓ ψ` in `FinVarInfFormula`. -/
 theorem inf_def (φ ψ : FinVarInfFormula L ι k) : φ ⊓ ψ = (φ.imp ψ.not).not := rfl
+
 /-- Definitional unfolding of `φ ⊔ ψ` in `FinVarInfFormula`. -/
 theorem sup_def (φ ψ : FinVarInfFormula L ι k) : φ ⊔ ψ = φ.not.imp ψ := rfl
+
 /-- Definitional unfolding of `FinVarInfFormula.iff`. -/
 theorem iff_def (φ ψ : FinVarInfFormula L ι k) : φ.iff ψ = φ.imp ψ ⊓ ψ.imp φ := rfl
+
 /-- Definitional unfolding of `FinVarInfFormula.ex`. -/
 theorem ex_def (i : Fin k) (φ : FinVarInfFormula L ι k) : φ.ex i = (all i φ.not).not := rfl
 
@@ -151,36 +161,49 @@ theorem freeVarSet_def (φ : FinVarInfFormula L ι k) :
 
 @[simp, grind =] theorem freeVarSet_falsum :
     (falsum : FinVarInfFormula L ι k).freeVarSet = ∅ := rfl
+
 @[simp, grind =] theorem freeVarSet_bot :
     (⊥ : FinVarInfFormula L ι k).freeVarSet = ∅ := rfl
+
 @[simp, grind =] theorem freeVarSet_equal (t₁ t₂ : L.Term (Fin k)) :
     (equal t₁ t₂ : FinVarInfFormula L ι k).freeVarSet = t₁.varSet ∪ t₂.varSet := rfl
+
 @[simp, grind =] theorem freeVarSet_rel {l : ℕ} (R : L.Relations l)
     (ts : Fin l → L.Term (Fin k)) :
     (rel R ts : FinVarInfFormula L ι k).freeVarSet = ⋃ r, (ts r).varSet := rfl
+
 @[simp, grind =] theorem freeVarSet_imp (φ ψ : FinVarInfFormula L ι k) :
     (φ.imp ψ).freeVarSet = φ.freeVarSet ∪ ψ.freeVarSet := rfl
+
 @[simp, grind =] theorem freeVarSet_all (i : Fin k) (φ : FinVarInfFormula L ι k) :
     (all i φ).freeVarSet = φ.freeVarSet \ {i} := rfl
+
 @[simp, grind =] theorem freeVarSet_iSup (φs : ι → FinVarInfFormula L ι k) :
     (iSup φs).freeVarSet = ⋃ idx, (φs idx).freeVarSet := rfl
+
 @[simp, grind =] theorem freeVarSet_iInf (φs : ι → FinVarInfFormula L ι k) :
     (iInf φs).freeVarSet = ⋃ idx, (φs idx).freeVarSet := rfl
+
 @[simp, grind =] theorem freeVarSet_not (φ : FinVarInfFormula L ι k) :
     φ.not.freeVarSet = φ.freeVarSet := by
   simp [not_def]
+
 @[simp, grind =] theorem freeVarSet_top :
     (⊤ : FinVarInfFormula L ι k).freeVarSet = ∅ := by
   simp [top_def]
+
 @[simp, grind =] theorem freeVarSet_inf (φ ψ : FinVarInfFormula L ι k) :
     (φ ⊓ ψ).freeVarSet = φ.freeVarSet ∪ ψ.freeVarSet := by
   simp [inf_def]
+
 @[simp, grind =] theorem freeVarSet_sup (φ ψ : FinVarInfFormula L ι k) :
     (φ ⊔ ψ).freeVarSet = φ.freeVarSet ∪ ψ.freeVarSet := by
   simp [sup_def]
+
 @[simp, grind =] theorem freeVarSet_iff (φ ψ : FinVarInfFormula L ι k) :
     (φ.iff ψ).freeVarSet = φ.freeVarSet ∪ ψ.freeVarSet := by
   simp [iff_def, Set.union_comm ψ.freeVarSet]
+
 @[simp, grind =] theorem freeVarSet_ex (i : Fin k) (φ : FinVarInfFormula L ι k) :
     (φ.ex i).freeVarSet = φ.freeVarSet \ {i} := by
   simp [ex_def]
@@ -213,33 +236,46 @@ variable {M : Type w} [L.Structure M] {v : Fin k → M}
 
 @[simp, grind =] theorem realize_falsum : (falsum : FinVarInfFormula L ι k).Realize v ↔ False :=
   Iff.rfl
+
 @[simp, grind =] theorem realize_bot : (⊥ : FinVarInfFormula L ι k).Realize v ↔ False := Iff.rfl
+
 @[simp, grind =] theorem realize_equal (t₁ t₂ : L.Term (Fin k)) :
     (equal t₁ t₂ : FinVarInfFormula L ι k).Realize v ↔ t₁.realize v = t₂.realize v := Iff.rfl
+
 @[simp, grind =] theorem realize_rel {l : ℕ} (R : L.Relations l) (ts : Fin l → L.Term (Fin k)) :
     (rel R ts : FinVarInfFormula L ι k).Realize v ↔ Structure.RelMap R fun r ↦ (ts r).realize v :=
   Iff.rfl
+
 @[simp, grind =] theorem realize_imp (φ ψ : FinVarInfFormula L ι k) :
     (φ.imp ψ).Realize v ↔ (φ.Realize v → ψ.Realize v) := Iff.rfl
+
 @[simp, grind =] theorem realize_all (i : Fin k) (φ : FinVarInfFormula L ι k) :
     (all i φ).Realize v ↔ ∀ x : M, φ.Realize (Function.update v i x) := Iff.rfl
+
 @[simp, grind =] theorem realize_iSup (φs : ι → FinVarInfFormula L ι k) :
     (iSup φs).Realize v ↔ ∃ idx, (φs idx).Realize v := Iff.rfl
+
 @[simp, grind =] theorem realize_iInf (φs : ι → FinVarInfFormula L ι k) :
     (iInf φs).Realize v ↔ ∀ idx, (φs idx).Realize v := Iff.rfl
+
 @[simp, grind =] theorem realize_not (φ : FinVarInfFormula L ι k) :
     φ.not.Realize v ↔ ¬ φ.Realize v := Iff.rfl
+
 @[simp, grind =] theorem realize_top : (⊤ : FinVarInfFormula L ι k).Realize v ↔ True := by
   simp [top_def]
+
 @[simp, grind =] theorem realize_inf (φ ψ : FinVarInfFormula L ι k) :
     (φ ⊓ ψ).Realize v ↔ φ.Realize v ∧ ψ.Realize v := by
   simp [inf_def]
+
 @[simp, grind =] theorem realize_sup (φ ψ : FinVarInfFormula L ι k) :
     (φ ⊔ ψ).Realize v ↔ φ.Realize v ∨ ψ.Realize v := by
   simp only [sup_def, realize_imp, realize_not]; tauto
+
 @[simp, grind =] theorem realize_iff (φ ψ : FinVarInfFormula L ι k) :
     (φ.iff ψ).Realize v ↔ (φ.Realize v ↔ ψ.Realize v) := by
   simp [iff_def, _root_.iff_def]
+
 @[simp, grind =] theorem realize_ex (i : Fin k) (φ : FinVarInfFormula L ι k) :
     (φ.ex i).Realize v ↔ ∃ x : M, φ.Realize (Function.update v i x) := by
   simp [ex_def]
@@ -311,33 +347,46 @@ theorem castLE_def (h : m ≤ n) (φ : FinVarInfFormula L ι m) :
 
 @[simp, grind =] theorem castLE_falsum (h : m ≤ n) :
     (falsum : FinVarInfFormula L ι m).castLE h = falsum := rfl
+
 @[simp, grind =] theorem castLE_bot (h : m ≤ n) :
     (⊥ : FinVarInfFormula L ι m).castLE h = ⊥ := rfl
+
 @[simp, grind =] theorem castLE_equal (h : m ≤ n) (t₁ t₂ : L.Term (Fin m)) :
     (equal t₁ t₂ : FinVarInfFormula L ι m).castLE h =
       equal (t₁.relabel (Fin.castLE h)) (t₂.relabel (Fin.castLE h)) := rfl
+
 @[simp, grind =] theorem castLE_rel (h : m ≤ n) {l : ℕ} (R : L.Relations l)
     (ts : Fin l → L.Term (Fin m)) :
     (rel R ts : FinVarInfFormula L ι m).castLE h =
       rel R fun r ↦ (ts r).relabel (Fin.castLE h) := rfl
+
 @[simp, grind =] theorem castLE_imp (h : m ≤ n) (φ ψ : FinVarInfFormula L ι m) :
     (φ.imp ψ).castLE h = (φ.castLE h).imp (ψ.castLE h) := rfl
+
 @[simp, grind =] theorem castLE_all (h : m ≤ n) (i : Fin m) (φ : FinVarInfFormula L ι m) :
     (all i φ).castLE h = all (Fin.castLE h i) (φ.castLE h) := rfl
+
 @[simp, grind =] theorem castLE_iSup (h : m ≤ n) (φs : ι → FinVarInfFormula L ι m) :
     (iSup φs).castLE h = iSup fun idx ↦ (φs idx).castLE h := rfl
+
 @[simp, grind =] theorem castLE_iInf (h : m ≤ n) (φs : ι → FinVarInfFormula L ι m) :
     (iInf φs).castLE h = iInf fun idx ↦ (φs idx).castLE h := rfl
+
 @[simp, grind =] theorem castLE_not (h : m ≤ n) (φ : FinVarInfFormula L ι m) :
     φ.not.castLE h = (φ.castLE h).not := rfl
+
 @[simp, grind =] theorem castLE_top (h : m ≤ n) :
     (⊤ : FinVarInfFormula L ι m).castLE h = ⊤ := rfl
+
 @[simp, grind =] theorem castLE_inf (h : m ≤ n) (φ ψ : FinVarInfFormula L ι m) :
     (φ ⊓ ψ).castLE h = φ.castLE h ⊓ ψ.castLE h := rfl
+
 @[simp, grind =] theorem castLE_sup (h : m ≤ n) (φ ψ : FinVarInfFormula L ι m) :
     (φ ⊔ ψ).castLE h = φ.castLE h ⊔ ψ.castLE h := rfl
+
 @[simp, grind =] theorem castLE_iff (h : m ≤ n) (φ ψ : FinVarInfFormula L ι m) :
     (φ.iff ψ).castLE h = (φ.castLE h).iff (ψ.castLE h) := rfl
+
 @[simp, grind =] theorem castLE_ex (h : m ≤ n) (i : Fin m) (φ : FinVarInfFormula L ι m) :
     (φ.ex i).castLE h = (φ.castLE h).ex (Fin.castLE h i) := rfl
 
@@ -395,32 +444,43 @@ theorem ofFinVarFormula_def (φ : FinVarFormula L k) :
 
 @[simp, grind =] theorem ofFinVarFormula_falsum :
     (ofFinVarFormula (.falsum : FinVarFormula L k) : FinVarInfFormula L ι k) = .falsum := rfl
+
 @[simp, grind =] theorem ofFinVarFormula_bot :
     (ofFinVarFormula (⊥ : FinVarFormula L k) : FinVarInfFormula L ι k) = ⊥ := rfl
+
 @[simp, grind =] theorem ofFinVarFormula_equal (t₁ t₂ : L.Term (Fin k)) :
     (ofFinVarFormula (.equal t₁ t₂ : FinVarFormula L k) : FinVarInfFormula L ι k) =
       .equal t₁ t₂ := rfl
+
 @[simp, grind =] theorem ofFinVarFormula_rel {l : ℕ} (R : L.Relations l)
     (ts : Fin l → L.Term (Fin k)) :
     (ofFinVarFormula (.rel R ts : FinVarFormula L k) : FinVarInfFormula L ι k) = .rel R ts := rfl
+
 @[simp, grind =] theorem ofFinVarFormula_imp (φ ψ : FinVarFormula L k) :
     (ofFinVarFormula (φ.imp ψ) : FinVarInfFormula L ι k) =
       (ofFinVarFormula φ).imp (ofFinVarFormula ψ) := rfl
+
 @[simp, grind =] theorem ofFinVarFormula_all (i : Fin k) (φ : FinVarFormula L k) :
     (ofFinVarFormula (.all i φ) : FinVarInfFormula L ι k) = .all i (ofFinVarFormula φ) := rfl
+
 @[simp, grind =] theorem ofFinVarFormula_not (φ : FinVarFormula L k) :
     (ofFinVarFormula φ.not : FinVarInfFormula L ι k) = (ofFinVarFormula φ).not := rfl
+
 @[simp, grind =] theorem ofFinVarFormula_top :
     (ofFinVarFormula (⊤ : FinVarFormula L k) : FinVarInfFormula L ι k) = ⊤ := rfl
+
 @[simp, grind =] theorem ofFinVarFormula_inf (φ ψ : FinVarFormula L k) :
     (ofFinVarFormula (φ ⊓ ψ) : FinVarInfFormula L ι k) =
       ofFinVarFormula φ ⊓ ofFinVarFormula ψ := rfl
+
 @[simp, grind =] theorem ofFinVarFormula_sup (φ ψ : FinVarFormula L k) :
     (ofFinVarFormula (φ ⊔ ψ) : FinVarInfFormula L ι k) =
       ofFinVarFormula φ ⊔ ofFinVarFormula ψ := rfl
+
 @[simp, grind =] theorem ofFinVarFormula_iff (φ ψ : FinVarFormula L k) :
     (ofFinVarFormula (φ.iff ψ) : FinVarInfFormula L ι k) =
       (ofFinVarFormula φ).iff (ofFinVarFormula ψ) := rfl
+
 @[simp, grind =] theorem ofFinVarFormula_ex (i : Fin k) (φ : FinVarFormula L k) :
     (ofFinVarFormula (φ.ex i) : FinVarInfFormula L ι k) = (ofFinVarFormula φ).ex i := rfl
 
@@ -589,39 +649,52 @@ variable {M : Type w} [L.Structure M] {a : Fin k → Option M}
 
 @[simp, grind =] theorem realizeAt_falsum :
     (falsum : FinVarInfFormula L ι k).RealizeAt a ↔ False := Iff.rfl
+
 @[simp, grind =] theorem realizeAt_bot :
     (⊥ : FinVarInfFormula L ι k).RealizeAt a ↔ False := Iff.rfl
+
 @[simp, grind =] theorem realizeAt_equal (t₁ t₂ : L.Term (Fin k)) :
     (equal t₁ t₂ : FinVarInfFormula L ι k).RealizeAt a ↔
       ∃ m₁ m₂ : M,
         Term.evalOption a t₁ = some m₁ ∧ Term.evalOption a t₂ = some m₂ ∧ m₁ = m₂ := Iff.rfl
+
 @[simp, grind =] theorem realizeAt_rel {l : ℕ} (R : L.Relations l)
     (ts : Fin l → L.Term (Fin k)) :
     (rel R ts : FinVarInfFormula L ι k).RealizeAt a ↔
       ∃ ms : Fin l → M, (∀ r, Term.evalOption a (ts r) = some (ms r)) ∧ Structure.RelMap R ms :=
   Iff.rfl
+
 @[simp, grind =] theorem realizeAt_imp (φ ψ : FinVarInfFormula L ι k) :
     (φ.imp ψ).RealizeAt a ↔ (φ.RealizeAt a → ψ.RealizeAt a) := Iff.rfl
+
 @[simp, grind =] theorem realizeAt_all (i : Fin k) (φ : FinVarInfFormula L ι k) :
     (all i φ).RealizeAt a ↔ ∀ x : M, φ.RealizeAt (Function.update a i (some x)) := Iff.rfl
+
 @[simp, grind =] theorem realizeAt_iSup (φs : ι → FinVarInfFormula L ι k) :
     (iSup φs).RealizeAt a ↔ ∃ idx, (φs idx).RealizeAt a := Iff.rfl
+
 @[simp, grind =] theorem realizeAt_iInf (φs : ι → FinVarInfFormula L ι k) :
     (iInf φs).RealizeAt a ↔ ∀ idx, (φs idx).RealizeAt a := Iff.rfl
+
 @[simp, grind =] theorem realizeAt_not (φ : FinVarInfFormula L ι k) :
     φ.not.RealizeAt a ↔ ¬ φ.RealizeAt a := Iff.rfl
+
 @[simp, grind =] theorem realizeAt_top :
     (⊤ : FinVarInfFormula L ι k).RealizeAt a ↔ True := by
   simp [top_def]
+
 @[simp, grind =] theorem realizeAt_inf (φ ψ : FinVarInfFormula L ι k) :
     (φ ⊓ ψ).RealizeAt a ↔ φ.RealizeAt a ∧ ψ.RealizeAt a := by
   simp [inf_def]
+
 @[simp, grind =] theorem realizeAt_sup (φ ψ : FinVarInfFormula L ι k) :
     (φ ⊔ ψ).RealizeAt a ↔ φ.RealizeAt a ∨ ψ.RealizeAt a := by
   simp only [sup_def, realizeAt_imp, realizeAt_not]; tauto
+
 @[simp, grind =] theorem realizeAt_iff (φ ψ : FinVarInfFormula L ι k) :
     (φ.iff ψ).RealizeAt a ↔ (φ.RealizeAt a ↔ ψ.RealizeAt a) := by
   simp [iff_def, _root_.iff_def]
+
 @[simp, grind =] theorem realizeAt_ex (i : Fin k) (φ : FinVarInfFormula L ι k) :
     (φ.ex i).RealizeAt a ↔ ∃ x : M, φ.RealizeAt (Function.update a i (some x)) := by
   simp [ex_def]
@@ -686,9 +759,13 @@ protected def iff (φ ψ : FinVarInfSentence L ι k) : FinVarInfSentence L ι k 
   ⟨φ.1.iff ψ.1, by simp [φ.2, ψ.2]⟩
 
 instance : Bot (FinVarInfSentence L ι k) := ⟨⟨⊥, rfl⟩⟩
+
 instance : Top (FinVarInfSentence L ι k) := ⟨⟨⊤, by simp⟩⟩
+
 instance : Inhabited (FinVarInfSentence L ι k) := ⟨⊥⟩
+
 instance : Min (FinVarInfSentence L ι k) := ⟨fun φ ψ ↦ ⟨φ.1 ⊓ ψ.1, by simp [φ.2, ψ.2]⟩⟩
+
 instance : Max (FinVarInfSentence L ι k) := ⟨fun φ ψ ↦ ⟨φ.1 ⊔ ψ.1, by simp [φ.2, ψ.2]⟩⟩
 
 /-- Infinitary disjunction of `FinVarInfSentence`s indexed by `ι`. -/
@@ -752,23 +829,31 @@ theorem toSentenceInf_def (φ : FinVarInfSentence L ι k) :
 
 @[simp] theorem toSentenceInf_bot : (⊥ : FinVarInfSentence L ι k).toSentenceInf = ⊥ := by
   rw [toSentenceInf_def, BoundedFormulaInf.bot_def]; rfl
+
 @[simp] theorem toSentenceInf_not (φ : FinVarInfSentence L ι k) :
     φ.not.toSentenceInf = φ.toSentenceInf.not := rfl
+
 @[simp] theorem toSentenceInf_top : (⊤ : FinVarInfSentence L ι k).toSentenceInf = ⊤ := by
   rw [BoundedFormulaInf.top_def]; rfl
+
 @[simp] theorem toSentenceInf_imp (φ ψ : FinVarInfSentence L ι k) :
     (φ.imp ψ).toSentenceInf = φ.toSentenceInf.imp ψ.toSentenceInf := rfl
+
 @[simp] theorem toSentenceInf_inf (φ ψ : FinVarInfSentence L ι k) :
     (φ ⊓ ψ).toSentenceInf = φ.toSentenceInf ⊓ ψ.toSentenceInf := by
   rw [BoundedFormulaInf.inf_def]; rfl
+
 @[simp] theorem toSentenceInf_sup (φ ψ : FinVarInfSentence L ι k) :
     (φ ⊔ ψ).toSentenceInf = φ.toSentenceInf ⊔ ψ.toSentenceInf := by
   rw [BoundedFormulaInf.sup_def]; rfl
+
 @[simp] theorem toSentenceInf_iff (φ ψ : FinVarInfSentence L ι k) :
     (φ.iff ψ).toSentenceInf = φ.toSentenceInf.iff ψ.toSentenceInf := by
   rw [BoundedFormulaInf.iff_def, BoundedFormulaInf.inf_def]; rfl
+
 @[simp] theorem toSentenceInf_iSup (φs : ι → FinVarInfSentence L ι k) :
     (FinVarInfSentence.iSup φs).toSentenceInf = .iSup fun idx ↦ (φs idx).toSentenceInf := rfl
+
 @[simp] theorem toSentenceInf_iInf (φs : ι → FinVarInfSentence L ι k) :
     (FinVarInfSentence.iInf φs).toSentenceInf = .iInf fun idx ↦ (φs idx).toSentenceInf := rfl
 
@@ -785,27 +870,35 @@ theorem realize_def (φ : FinVarInfSentence L ι k) (M : Type w) [L.Structure M]
 @[simp] theorem realize_bot (M : Type w) [L.Structure M] :
     (⊥ : FinVarInfSentence L ι k).Realize M ↔ False := by
   simp [realize_def]
+
 @[simp] theorem realize_top (M : Type w) [L.Structure M] :
     (⊤ : FinVarInfSentence L ι k).Realize M ↔ True := by
   simp [realize_def, SentenceInf.realize_def, FormulaInf.realize_def]
+
 @[simp] theorem realize_not (φ : FinVarInfSentence L ι k) (M : Type w) [L.Structure M] :
     φ.not.Realize M ↔ ¬ φ.Realize M := by
   simp [realize_def]
+
 @[simp] theorem realize_imp (φ ψ : FinVarInfSentence L ι k) (M : Type w) [L.Structure M] :
     (φ.imp ψ).Realize M ↔ (φ.Realize M → ψ.Realize M) := by
   simp [realize_def]
+
 @[simp] theorem realize_inf (φ ψ : FinVarInfSentence L ι k) (M : Type w) [L.Structure M] :
     (φ ⊓ ψ).Realize M ↔ φ.Realize M ∧ ψ.Realize M := by
   simp [realize_def]
+
 @[simp] theorem realize_sup (φ ψ : FinVarInfSentence L ι k) (M : Type w) [L.Structure M] :
     (φ ⊔ ψ).Realize M ↔ φ.Realize M ∨ ψ.Realize M := by
   simp [realize_def]
+
 @[simp] theorem realize_iff (φ ψ : FinVarInfSentence L ι k) (M : Type w) [L.Structure M] :
     (φ.iff ψ).Realize M ↔ (φ.Realize M ↔ ψ.Realize M) := by
   simp [realize_def]
+
 @[simp] theorem realize_iSup (φs : ι → FinVarInfSentence L ι k) (M : Type w) [L.Structure M] :
     (FinVarInfSentence.iSup φs).Realize M ↔ ∃ idx, (φs idx).Realize M := by
   simp [realize_def]
+
 @[simp] theorem realize_iInf (φs : ι → FinVarInfSentence L ι k) (M : Type w) [L.Structure M] :
     (FinVarInfSentence.iInf φs).Realize M ↔ ∀ idx, (φs idx).Realize M := by
   simp [realize_def]

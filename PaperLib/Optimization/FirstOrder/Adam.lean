@@ -90,18 +90,23 @@ theorem AdamParams.isAdmissible_iff (cfg : AdamParams) :
 /-- Strict positivity of `lr` for admissible Adam parameters. -/
 theorem AdamParams.IsAdmissible.lr_pos {cfg : AdamParams} (h : cfg.IsAdmissible) :
     0 < cfg.lr := h.1
+
 /-- Nonnegativity of `beta1` for admissible Adam parameters. -/
 theorem AdamParams.IsAdmissible.beta1_nonneg {cfg : AdamParams} (h : cfg.IsAdmissible) :
     0 ≤ cfg.beta1 := h.2.1
+
 /-- Strict upper bound `beta1 < 1` for admissible Adam parameters. -/
 theorem AdamParams.IsAdmissible.beta1_lt_one {cfg : AdamParams} (h : cfg.IsAdmissible) :
     cfg.beta1 < 1 := h.2.2.1
+
 /-- Nonnegativity of `beta2` for admissible Adam parameters. -/
 theorem AdamParams.IsAdmissible.beta2_nonneg {cfg : AdamParams} (h : cfg.IsAdmissible) :
     0 ≤ cfg.beta2 := h.2.2.2.1
+
 /-- Strict upper bound `beta2 < 1` for admissible Adam parameters. -/
 theorem AdamParams.IsAdmissible.beta2_lt_one {cfg : AdamParams} (h : cfg.IsAdmissible) :
     cfg.beta2 < 1 := h.2.2.2.2.1
+
 /-- Strict positivity of `eps` for admissible Adam parameters. -/
 theorem AdamParams.IsAdmissible.eps_pos {cfg : AdamParams} (h : cfg.IsAdmissible) :
     0 < cfg.eps := h.2.2.2.2.2
@@ -120,8 +125,11 @@ theorem adamDefaultParams_def :
       { lr := 1 / 1000, beta1 := 9 / 10, beta2 := 999 / 1000, eps := 1 / 100000000 } := rfl
 
 @[simp, grind =] theorem adamDefaultParams_lr : adamDefaultParams.lr = 1 / 1000 := rfl
+
 @[simp, grind =] theorem adamDefaultParams_beta1 : adamDefaultParams.beta1 = 9 / 10 := rfl
+
 @[simp, grind =] theorem adamDefaultParams_beta2 : adamDefaultParams.beta2 = 999 / 1000 := rfl
+
 @[simp, grind =] theorem adamDefaultParams_eps : adamDefaultParams.eps = 1 / 100000000 := rfl
 
 /-- The canonical Kingma–Ba default hyperparameters are admissible. -/
@@ -151,10 +159,13 @@ theorem AdamState.init_def {ι : Type*} (θ₀ : ι → ℝ) :
 
 @[simp, grind =] theorem AdamState.init_step {ι : Type*} (θ₀ : ι → ℝ) :
     (AdamState.init θ₀).step = 0 := rfl
+
 @[simp, grind =] theorem AdamState.init_params {ι : Type*} (θ₀ : ι → ℝ) :
     (AdamState.init θ₀).params = θ₀ := rfl
+
 @[simp, grind =] theorem AdamState.init_firstMoment {ι : Type*} (θ₀ : ι → ℝ) :
     (AdamState.init θ₀).firstMoment = 0 := rfl
+
 @[simp, grind =] theorem AdamState.init_secondMoment {ι : Type*} (θ₀ : ι → ℝ) :
     (AdamState.init θ₀).secondMoment = 0 := rfl
 

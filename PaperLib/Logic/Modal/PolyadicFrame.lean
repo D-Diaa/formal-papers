@@ -100,7 +100,9 @@ variable {I : Type u} {τ : I → ℕ} {W : Type w}
 
 /-- The complementary polyadic frame negating each accessibility relation of `F` pointwise. -/
 def Frame.compl (F : Frame τ W) : Frame τ W := ⟨fun i xs w ↦ ¬ F.rel i xs w⟩
+
 lemma Frame.compl_def (F : Frame τ W) : F.compl = ⟨fun i xs w ↦ ¬ F.rel i xs w⟩ := (rfl)
+
 @[simp, grind =] theorem Frame.compl_rel (F : Frame τ W) (i : I) (xs : Fin (τ i) → W) (w : W) :
     F.compl.rel i xs w ↔ ¬ F.rel i xs w := Iff.rfl
 
@@ -121,21 +123,28 @@ variable {I : Type u} {τ : I → ℕ}
 
 /-- Bundle an explicit carrier type `W` and polyadic frame `F : Frame τ W`. -/
 @[expose] def BundledFrame.of (W : Type w) (F : Frame τ W) : BundledFrame.{u, w} τ := ⟨W, F⟩
+
 lemma BundledFrame.of_def (W : Type w) (F : Frame τ W) : BundledFrame.of W F = ⟨W, F⟩ := (rfl)
+
 @[simp] theorem BundledFrame.of_carrier (W : Type w) (F : Frame τ W) :
     (BundledFrame.of W F).Carrier = W := (rfl)
+
 @[simp] theorem BundledFrame.of_toFrame (W : Type w) (F : Frame τ W) :
     (BundledFrame.of W F).toFrame = F := (rfl)
 
 /-- Complementary bundled frame preserving the carrier and complementing each relation. -/
 @[expose] def BundledFrame.compl (B : BundledFrame.{u, w} τ) : BundledFrame.{u, w} τ :=
   ⟨B.Carrier, B.toFrame.compl⟩
+
 lemma BundledFrame.compl_def (B : BundledFrame.{u, w} τ) :
     B.compl = ⟨B.Carrier, B.toFrame.compl⟩ := (rfl)
+
 @[simp] theorem BundledFrame.compl_carrier (B : BundledFrame.{u, w} τ) :
     B.compl.Carrier = B.Carrier := (rfl)
+
 @[simp] theorem BundledFrame.compl_toFrame (B : BundledFrame.{u, w} τ) :
     B.compl.toFrame = B.toFrame.compl := (rfl)
+
 @[simp] theorem BundledFrame.compl_of (W : Type w) (F : Frame τ W) :
     (BundledFrame.of W F).compl = BundledFrame.of W F.compl := (rfl)
 
@@ -146,8 +155,10 @@ lemma BundledFrame.compl_def (B : BundledFrame.{u, w} τ) :
 /-- The complementary class of bundled frames `{B | B.compl ∈ C}`. -/
 def complClass (C : Set (BundledFrame.{u, w} τ)) : Set (BundledFrame.{u, w} τ) :=
   {B | B.compl ∈ C}
+
 lemma complClass_def (C : Set (BundledFrame.{u, w} τ)) :
     complClass C = {B | B.compl ∈ C} := (rfl)
+
 @[simp, grind =] theorem mem_complClass_iff {C : Set (BundledFrame.{u, w} τ)}
     {B : BundledFrame.{u, w} τ} : B ∈ complClass C ↔ B.compl ∈ C := Iff.rfl
 
@@ -374,10 +385,12 @@ variable {I : Type u} {τ : I → ℕ} {K : Type v} {K₁ : Type v₁} {K₂ : T
 
 /-- Classical material implication `φ → ψ` defined as `(¬ φ) ∨ ψ`. -/
 def Formula.imp (φ ψ : Formula τ K) : Formula τ K := φ.neg.or ψ
+
 lemma Formula.imp_def (φ ψ : Formula τ K) : φ.imp ψ = φ.neg.or ψ := (rfl)
 
 /-- Classical bi-implication `φ ↔ ψ` defined as `(φ → ψ) ∧ (ψ → φ)`. -/
 def Formula.iff (φ ψ : Formula τ K) : Formula τ K := (φ.imp ψ).and (ψ.imp φ)
+
 lemma Formula.iff_def (φ ψ : Formula τ K) : φ.iff ψ = (φ.imp ψ).and (ψ.imp φ) := (rfl)
 
 /-- Tarskian truth set of a polyadic possibility formula `φ` in `F` under `val : K → Set W`. -/
@@ -393,22 +406,30 @@ def Formula.truthSet (F : Frame τ W) (val : K → Set W) : Formula τ K → Set
 
 @[simp, grind =] theorem Formula.truthSet_var (F : Frame τ W) (val : K → Set W) (k : K) :
     (.var k : Formula τ K).truthSet F val = val k := (rfl)
+
 @[simp, grind =] theorem Formula.truthSet_top (F : Frame τ W) (val : K → Set W) :
     (.top : Formula τ K).truthSet F val = Set.univ := (rfl)
+
 @[simp, grind =] theorem Formula.truthSet_bot (F : Frame τ W) (val : K → Set W) :
     (.bot : Formula τ K).truthSet F val = ∅ := (rfl)
+
 @[simp, grind =] theorem Formula.truthSet_neg (F : Frame τ W) (val : K → Set W) (φ : Formula τ K) :
     φ.neg.truthSet F val = (φ.truthSet F val)ᶜ := (rfl)
+
 @[simp, grind =] theorem Formula.truthSet_and (F : Frame τ W) (val : K → Set W)
     (φ ψ : Formula τ K) : (φ.and ψ).truthSet F val = φ.truthSet F val ∩ ψ.truthSet F val := (rfl)
+
 @[simp, grind =] theorem Formula.truthSet_or (F : Frame τ W) (val : K → Set W)
     (φ ψ : Formula τ K) : (φ.or ψ).truthSet F val = φ.truthSet F val ∪ ψ.truthSet F val := (rfl)
+
 @[simp, grind =] theorem Formula.truthSet_dia (F : Frame τ W) (val : K → Set W) (i : I)
     (args : Fin (τ i) → Formula τ K) :
     (Formula.dia i args).truthSet F val =
       {w : W | ∃ xs : Fin (τ i) → W, (∀ j, xs j ∈ (args j).truthSet F val) ∧ F.rel i xs w} := (rfl)
+
 @[simp, grind =] theorem Formula.truthSet_imp (F : Frame τ W) (val : K → Set W)
     (φ ψ : Formula τ K) : (φ.imp ψ).truthSet F val = (φ.truthSet F val)ᶜ ∪ ψ.truthSet F val := (rfl)
+
 @[simp, grind =] theorem Formula.truthSet_iff (F : Frame τ W) (val : K → Set W)
     (φ ψ : Formula τ K) :
     (φ.iff ψ).truthSet F val =
@@ -417,8 +438,10 @@ def Formula.truthSet (F : Frame τ W) (val : K → Set W) : Formula τ K → Set
 /-- Validity of a polyadic possibility formula `φ` on `F` across all valuations `K → Set W`. -/
 def Formula.ValidOnFrame (F : Frame τ W) (φ : Formula τ K) : Prop :=
   ∀ val : K → Set W, φ.truthSet F val = Set.univ
+
 lemma Formula.validOnFrame_def (F : Frame τ W) (φ : Formula τ K) :
     φ.ValidOnFrame F = (∀ val : K → Set W, φ.truthSet F val = Set.univ) := (rfl)
+
 @[simp, grind =] theorem Formula.validOnFrame_iff {F : Frame τ W} {φ : Formula τ K} :
     φ.ValidOnFrame F ↔ ∀ val : K → Set W, φ.truthSet F val = Set.univ := Iff.rfl
 
@@ -434,14 +457,20 @@ def Formula.mapVars (ρ : K₁ → K₂) : Formula τ K₁ → Formula τ K₂
 
 @[simp] theorem Formula.mapVars_var (ρ : K₁ → K₂) (k : K₁) :
     (.var k : Formula τ K₁).mapVars ρ = .var (ρ k) := (rfl)
+
 @[simp] theorem Formula.mapVars_top (ρ : K₁ → K₂) : (.top : Formula τ K₁).mapVars ρ = .top := (rfl)
+
 @[simp] theorem Formula.mapVars_bot (ρ : K₁ → K₂) : (.bot : Formula τ K₁).mapVars ρ = .bot := (rfl)
+
 @[simp] theorem Formula.mapVars_neg (ρ : K₁ → K₂) (φ : Formula τ K₁) :
     φ.neg.mapVars ρ = (φ.mapVars ρ).neg := (rfl)
+
 @[simp] theorem Formula.mapVars_and (ρ : K₁ → K₂) (φ ψ : Formula τ K₁) :
     (φ.and ψ).mapVars ρ = (φ.mapVars ρ).and (ψ.mapVars ρ) := (rfl)
+
 @[simp] theorem Formula.mapVars_or (ρ : K₁ → K₂) (φ ψ : Formula τ K₁) :
     (φ.or ψ).mapVars ρ = (φ.mapVars ρ).or (ψ.mapVars ρ) := (rfl)
+
 @[simp] theorem Formula.mapVars_dia (ρ : K₁ → K₂) (i : I) (args : Fin (τ i) → Formula τ K₁) :
     (Formula.dia i args).mapVars ρ = .dia i (fun j ↦ (args j).mapVars ρ) := (rfl)
 
@@ -464,13 +493,19 @@ def Formula.varList : Formula τ K → List K
   | .dia i args => (List.finRange (τ i)).flatMap (fun j ↦ (args j).varList)
 
 @[simp] theorem Formula.varList_var (k : K) : (.var k : Formula τ K).varList = [k] := (rfl)
+
 @[simp] theorem Formula.varList_top : (.top : Formula τ K).varList = [] := (rfl)
+
 @[simp] theorem Formula.varList_bot : (.bot : Formula τ K).varList = [] := (rfl)
+
 @[simp] theorem Formula.varList_neg (φ : Formula τ K) : φ.neg.varList = φ.varList := (rfl)
+
 @[simp] theorem Formula.varList_and (φ ψ : Formula τ K) :
     (φ.and ψ).varList = φ.varList ++ ψ.varList := (rfl)
+
 @[simp] theorem Formula.varList_or (φ ψ : Formula τ K) :
     (φ.or ψ).varList = φ.varList ++ ψ.varList := (rfl)
+
 @[simp] theorem Formula.varList_dia (i : I) (args : Fin (τ i) → Formula τ K) :
     (Formula.dia i args).varList = (List.finRange (τ i)).flatMap (fun j ↦ (args j).varList) := (rfl)
 
@@ -594,10 +629,12 @@ variable {I : Type u} {τ : I → ℕ} {K : Type v} {W : Type w} {W₁ : Type w�
 
 /-- Classical material implication `ψ₁ → ψ₂` in the sufficiency language. -/
 def SuffFormula.imp (ψ₁ ψ₂ : SuffFormula τ K) : SuffFormula τ K := ψ₁.neg.or ψ₂
+
 lemma SuffFormula.imp_def (ψ₁ ψ₂ : SuffFormula τ K) : ψ₁.imp ψ₂ = ψ₁.neg.or ψ₂ := (rfl)
 
 /-- Classical bi-implication `ψ₁ ↔ ψ₂` in the sufficiency language. -/
 def SuffFormula.iff (ψ₁ ψ₂ : SuffFormula τ K) : SuffFormula τ K := (ψ₁.imp ψ₂).and (ψ₂.imp ψ₁)
+
 lemma SuffFormula.iff_def (ψ₁ ψ₂ : SuffFormula τ K) :
     ψ₁.iff ψ₂ = (ψ₁.imp ψ₂).and (ψ₂.imp ψ₁) := (rfl)
 
@@ -614,25 +651,33 @@ def SuffFormula.truthSet (F : Frame τ W) (val : K → Set W) : SuffFormula τ K
 
 @[simp, grind =] theorem SuffFormula.truthSet_var (F : Frame τ W) (val : K → Set W) (k : K) :
     (.var k : SuffFormula τ K).truthSet F val = val k := (rfl)
+
 @[simp, grind =] theorem SuffFormula.truthSet_top (F : Frame τ W) (val : K → Set W) :
     (.top : SuffFormula τ K).truthSet F val = Set.univ := (rfl)
+
 @[simp, grind =] theorem SuffFormula.truthSet_bot (F : Frame τ W) (val : K → Set W) :
     (.bot : SuffFormula τ K).truthSet F val = ∅ := (rfl)
+
 @[simp, grind =] theorem SuffFormula.truthSet_neg (F : Frame τ W) (val : K → Set W)
     (ψ : SuffFormula τ K) : ψ.neg.truthSet F val = (ψ.truthSet F val)ᶜ := (rfl)
+
 @[simp, grind =] theorem SuffFormula.truthSet_and (F : Frame τ W) (val : K → Set W)
     (ψ₁ ψ₂ : SuffFormula τ K) :
     (ψ₁.and ψ₂).truthSet F val = ψ₁.truthSet F val ∩ ψ₂.truthSet F val := (rfl)
+
 @[simp, grind =] theorem SuffFormula.truthSet_or (F : Frame τ W) (val : K → Set W)
     (ψ₁ ψ₂ : SuffFormula τ K) :
     (ψ₁.or ψ₂).truthSet F val = ψ₁.truthSet F val ∪ ψ₂.truthSet F val := (rfl)
+
 @[simp, grind =] theorem SuffFormula.truthSet_suff (F : Frame τ W) (val : K → Set W) (i : I)
     (args : Fin (τ i) → SuffFormula τ K) :
     (SuffFormula.suff i args).truthSet F val =
       {w : W | ∀ xs : Fin (τ i) → W, (∀ j, xs j ∈ (args j).truthSet F val) → F.rel i xs w} := (rfl)
+
 @[simp, grind =] theorem SuffFormula.truthSet_imp (F : Frame τ W) (val : K → Set W)
     (ψ₁ ψ₂ : SuffFormula τ K) :
     (ψ₁.imp ψ₂).truthSet F val = (ψ₁.truthSet F val)ᶜ ∪ ψ₂.truthSet F val := (rfl)
+
 @[simp, grind =] theorem SuffFormula.truthSet_iff (F : Frame τ W) (val : K → Set W)
     (ψ₁ ψ₂ : SuffFormula τ K) :
     (ψ₁.iff ψ₂).truthSet F val =
@@ -642,8 +687,10 @@ def SuffFormula.truthSet (F : Frame τ W) (val : K → Set W) : SuffFormula τ K
 /-- Validity of a polyadic sufficiency formula `ψ` on `F` across all valuations `K → Set W`. -/
 def SuffFormula.ValidOnFrame (F : Frame τ W) (ψ : SuffFormula τ K) : Prop :=
   ∀ val : K → Set W, ψ.truthSet F val = Set.univ
+
 lemma SuffFormula.validOnFrame_def (F : Frame τ W) (ψ : SuffFormula τ K) :
     ψ.ValidOnFrame F = (∀ val : K → Set W, ψ.truthSet F val = Set.univ) := (rfl)
+
 @[simp, grind =] theorem SuffFormula.validOnFrame_iff {F : Frame τ W} {ψ : SuffFormula τ K} :
     ψ.ValidOnFrame F ↔ ∀ val : K → Set W, ψ.truthSet F val = Set.univ := Iff.rfl
 
@@ -660,16 +707,22 @@ def SuffFormula.toComplFormula : SuffFormula τ K → Formula τ K
 
 @[simp] theorem SuffFormula.toComplFormula_var (k : K) :
     (.var k : SuffFormula τ K).toComplFormula = .var k := (rfl)
+
 @[simp] theorem SuffFormula.toComplFormula_top :
     (.top : SuffFormula τ K).toComplFormula = .top := (rfl)
+
 @[simp] theorem SuffFormula.toComplFormula_bot :
     (.bot : SuffFormula τ K).toComplFormula = .bot := (rfl)
+
 @[simp] theorem SuffFormula.toComplFormula_neg (ψ : SuffFormula τ K) :
     ψ.neg.toComplFormula = ψ.toComplFormula.neg := (rfl)
+
 @[simp] theorem SuffFormula.toComplFormula_and (ψ₁ ψ₂ : SuffFormula τ K) :
     (ψ₁.and ψ₂).toComplFormula = ψ₁.toComplFormula.and ψ₂.toComplFormula := (rfl)
+
 @[simp] theorem SuffFormula.toComplFormula_or (ψ₁ ψ₂ : SuffFormula τ K) :
     (ψ₁.or ψ₂).toComplFormula = ψ₁.toComplFormula.or ψ₂.toComplFormula := (rfl)
+
 @[simp] theorem SuffFormula.toComplFormula_suff (i : I) (args : Fin (τ i) → SuffFormula τ K) :
     (SuffFormula.suff i args).toComplFormula =
       (Formula.dia i (fun j ↦ (args j).toComplFormula)).neg := (rfl)
@@ -687,16 +740,22 @@ def Formula.toComplSuffFormula : Formula τ K → SuffFormula τ K
 
 @[simp] theorem Formula.toComplSuffFormula_var (k : K) :
     (.var k : Formula τ K).toComplSuffFormula = .var k := (rfl)
+
 @[simp] theorem Formula.toComplSuffFormula_top :
     (.top : Formula τ K).toComplSuffFormula = .top := (rfl)
+
 @[simp] theorem Formula.toComplSuffFormula_bot :
     (.bot : Formula τ K).toComplSuffFormula = .bot := (rfl)
+
 @[simp] theorem Formula.toComplSuffFormula_neg (φ : Formula τ K) :
     φ.neg.toComplSuffFormula = φ.toComplSuffFormula.neg := (rfl)
+
 @[simp] theorem Formula.toComplSuffFormula_and (φ ψ : Formula τ K) :
     (φ.and ψ).toComplSuffFormula = φ.toComplSuffFormula.and ψ.toComplSuffFormula := (rfl)
+
 @[simp] theorem Formula.toComplSuffFormula_or (φ ψ : Formula τ K) :
     (φ.or ψ).toComplSuffFormula = φ.toComplSuffFormula.or ψ.toComplSuffFormula := (rfl)
+
 @[simp] theorem Formula.toComplSuffFormula_dia (i : I) (args : Fin (τ i) → Formula τ K) :
     (Formula.dia i args).toComplSuffFormula =
       (SuffFormula.suff i (fun j ↦ (args j).toComplSuffFormula)).neg := (rfl)

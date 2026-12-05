@@ -81,16 +81,20 @@ def IsProperPartialColoring (G : SimpleGraph V) (c : V → Option (Fin k)) : Pro
 lemma isProperPartialColoring_def (G : SimpleGraph V) (c : V → Option (Fin k)) :
     IsProperPartialColoring G c =
       ∀ ⦃u v : V⦄, G.Adj u v → ∀ a : Fin k, c u = some a → c v ≠ some a := rfl
+
 @[grind =]
 lemma isProperPartialColoring_iff (G : SimpleGraph V) (c : V → Option (Fin k)) :
     IsProperPartialColoring G c ↔
       ∀ ⦃u v : V⦄, G.Adj u v → ∀ a : Fin k, c u = some a → c v ≠ some a := Iff.rfl
+
 lemma isProperPartialColoring_empty (G : SimpleGraph V) {k : ℕ} :
     IsProperPartialColoring G (fun _ : V ↦ (none : Option (Fin k))) := by
   simp [isProperPartialColoring_iff]
+
 lemma IsProperPartialColoring.symm {G : SimpleGraph V} {c : V → Option (Fin k)}
     (hc : IsProperPartialColoring G c) ⦃u v : V⦄ (huv : G.Adj u v) (a : Fin k)
     (hv : c v = some a) : c u ≠ some a := hc huv.symm a hv
+
 lemma IsProperPartialColoring.mono_graph {G H : SimpleGraph V} {c : V → Option (Fin k)}
     (hc : IsProperPartialColoring G c) (hHG : H ≤ G) : IsProperPartialColoring H c :=
   fun _ _ hadj ↦ hc (hHG hadj)
@@ -116,13 +120,17 @@ def IsLegalColorMove (G : SimpleGraph V) (c : V → Option (Fin k)) (v : V) (a :
 
 lemma isLegalColorMove_def (G : SimpleGraph V) (c : V → Option (Fin k)) (v : V) (a : Fin k) :
     IsLegalColorMove G c v a = (c v = none ∧ ∀ u : V, G.Adj v u → c u ≠ some a) := rfl
+
 @[grind =]
 lemma isLegalColorMove_iff (G : SimpleGraph V) (c : V → Option (Fin k)) (v : V) (a : Fin k) :
     IsLegalColorMove G c v a ↔ c v = none ∧ ∀ u : V, G.Adj v u → c u ≠ some a := Iff.rfl
+
 lemma IsLegalColorMove.eq_none {G : SimpleGraph V} {c : V → Option (Fin k)} {v : V} {a : Fin k}
     (h : IsLegalColorMove G c v a) : c v = none := h.1
+
 lemma IsLegalColorMove.adj_ne {G : SimpleGraph V} {c : V → Option (Fin k)} {v : V} {a : Fin k}
     (h : IsLegalColorMove G c v a) {u : V} (hvu : G.Adj v u) : c u ≠ some a := h.2 u hvu
+
 lemma isLegalColorMove_empty (G : SimpleGraph V) (v : V) (a : Fin k) :
     IsLegalColorMove G (fun _ : V ↦ (none : Option (Fin k))) v a := by
   simp [isLegalColorMove_iff]
@@ -247,12 +255,15 @@ def AliceWinsColoringGameBobStart (G : SimpleGraph V) (k : ℕ) : Prop :=
 lemma aliceWinsColoringGame_def [DecidableEq V] (G : SimpleGraph V) (k : ℕ) :
     AliceWinsColoringGame G k = ColoringGameWin G k true (fun _ ↦ none) := by
   simp only [AliceWinsColoringGame]; congr 1
+
 lemma aliceWinsColoringGame_iff [DecidableEq V] (G : SimpleGraph V) (k : ℕ) :
     AliceWinsColoringGame G k ↔ ColoringGameWin G k true (fun _ ↦ none) :=
   (aliceWinsColoringGame_def G k).to_iff
+
 lemma aliceWinsColoringGameBobStart_def [DecidableEq V] (G : SimpleGraph V) (k : ℕ) :
     AliceWinsColoringGameBobStart G k = ColoringGameWin G k false (fun _ ↦ none) := by
   simp only [AliceWinsColoringGameBobStart]; congr 1
+
 lemma aliceWinsColoringGameBobStart_iff [DecidableEq V] (G : SimpleGraph V) (k : ℕ) :
     AliceWinsColoringGameBobStart G k ↔ ColoringGameWin G k false (fun _ ↦ none) :=
   (aliceWinsColoringGameBobStart_def G k).to_iff
@@ -261,6 +272,7 @@ lemma aliceWinsColoringGameBobStart_iff [DecidableEq V] (G : SimpleGraph V) (k :
 @[expose]
 noncomputable def gameChromaticNumber (G : SimpleGraph V) : ℕ∞ :=
   ⨅ k ∈ Set.ofPred (AliceWinsColoringGame G), (k : ℕ∞)
+
 lemma gameChromaticNumber_def (G : SimpleGraph V) :
     gameChromaticNumber G = ⨅ k ∈ Set.ofPred (AliceWinsColoringGame G), (k : ℕ∞) := rfl
 
@@ -268,6 +280,7 @@ lemma gameChromaticNumber_def (G : SimpleGraph V) :
 @[expose]
 noncomputable def bobStartGameChromaticNumber (G : SimpleGraph V) : ℕ∞ :=
   ⨅ k ∈ Set.ofPred (AliceWinsColoringGameBobStart G), (k : ℕ∞)
+
 lemma bobStartGameChromaticNumber_def (G : SimpleGraph V) :
     bobStartGameChromaticNumber G =
       ⨅ k ∈ Set.ofPred (AliceWinsColoringGameBobStart G), (k : ℕ∞) := rfl
@@ -288,29 +301,38 @@ private lemma mem_of_enat_biInf_eq {P : ℕ → Prop} {k : ℕ}
 
 lemma gameChromaticNumber_le_of_aliceWins {G : SimpleGraph V} {k : ℕ}
     (h : AliceWinsColoringGame G k) : gameChromaticNumber G ≤ k := iInf₂_le k h
+
 lemma le_gameChromaticNumber_iff {G : SimpleGraph V} {n : ℕ∞} :
     n ≤ gameChromaticNumber G ↔ ∀ k : ℕ, AliceWinsColoringGame G k → n ≤ k := by
   simp [gameChromaticNumber_def]
+
 lemma gameChromaticNumber_eq_of_aliceWins_of_forall_lt {G : SimpleGraph V} {k : ℕ}
     (hk : AliceWinsColoringGame G k) (hlt : ∀ m : ℕ, m < k → ¬ AliceWinsColoringGame G m) :
     gameChromaticNumber G = k := enat_biInf_eq_of_mem_of_forall_lt hk hlt
+
 lemma gameChromaticNumber_ne_top_iff_exists (G : SimpleGraph V) :
     gameChromaticNumber G ≠ ⊤ ↔ ∃ k : ℕ, AliceWinsColoringGame G k := by
   simp [gameChromaticNumber_def]
+
 lemma aliceWinsColoringGame_of_gameChromaticNumber_eq {G : SimpleGraph V} {k : ℕ}
     (h : gameChromaticNumber G = k) : AliceWinsColoringGame G k := mem_of_enat_biInf_eq h
+
 lemma bobStartGameChromaticNumber_le_of_aliceWins {G : SimpleGraph V} {k : ℕ}
     (h : AliceWinsColoringGameBobStart G k) : bobStartGameChromaticNumber G ≤ k := iInf₂_le k h
+
 lemma le_bobStartGameChromaticNumber_iff {G : SimpleGraph V} {n : ℕ∞} :
     n ≤ bobStartGameChromaticNumber G ↔ ∀ k : ℕ, AliceWinsColoringGameBobStart G k → n ≤ k := by
   simp [bobStartGameChromaticNumber_def]
+
 lemma bobStartGameChromaticNumber_eq_of_aliceWins_of_forall_lt {G : SimpleGraph V} {k : ℕ}
     (hk : AliceWinsColoringGameBobStart G k)
     (hlt : ∀ m : ℕ, m < k → ¬ AliceWinsColoringGameBobStart G m) :
     bobStartGameChromaticNumber G = k := enat_biInf_eq_of_mem_of_forall_lt hk hlt
+
 lemma bobStartGameChromaticNumber_ne_top_iff_exists (G : SimpleGraph V) :
     bobStartGameChromaticNumber G ≠ ⊤ ↔ ∃ k : ℕ, AliceWinsColoringGameBobStart G k := by
   simp [bobStartGameChromaticNumber_def]
+
 lemma aliceWinsColoringGameBobStart_of_bobStartGameChromaticNumber_eq {G : SimpleGraph V} {k : ℕ}
     (h : bobStartGameChromaticNumber G = k) : AliceWinsColoringGameBobStart G k :=
   mem_of_enat_biInf_eq h

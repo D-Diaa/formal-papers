@@ -54,23 +54,29 @@ vanishes on scalars (`L 1 = 0`), has norm-dense Lipschitz domain, and makes `(A,
 quantum metric space. -/
 def IsLipNorm (L : ExtendedLipSeminorm A) : Prop :=
   L.VanishesOnScalars ∧ Dense (L.lipschitzSubmodule : Set A) ∧ L.IsCompactQuantumMetric
+
 /-- Definitional characterization of `L.IsLipNorm`. -/
 theorem isLipNorm_def (L : ExtendedLipSeminorm A) :
     L.IsLipNorm = (L.VanishesOnScalars ∧ Dense (L.lipschitzSubmodule : Set A) ∧
       L.IsCompactQuantumMetric) := by rfl
+
 /-- Equivalence unfolding `L.IsLipNorm`. -/
 @[simp, grind =] theorem isLipNorm_iff {L : ExtendedLipSeminorm A} :
     L.IsLipNorm ↔ L.VanishesOnScalars ∧ Dense (L.lipschitzSubmodule : Set A) ∧
       L.IsCompactQuantumMetric := by rfl
+
 /-- A Lip-norm vanishes on the identity element `1`. -/
 theorem IsLipNorm.vanishesOnScalars {L : ExtendedLipSeminorm A} (hL : L.IsLipNorm) :
     L.VanishesOnScalars := hL.1
+
 /-- The Lipschitz domain of a Lip-norm is norm-dense. -/
 theorem IsLipNorm.dense_lipschitzSubmodule {L : ExtendedLipSeminorm A} (hL : L.IsLipNorm) :
     Dense (L.lipschitzSubmodule : Set A) := hL.2.1
+
 /-- A Lip-norm induces a compact quantum metric on `TauCeti.stateSpace A`. -/
 theorem IsLipNorm.isCompactQuantumMetric {L : ExtendedLipSeminorm A} (hL : L.IsLipNorm) :
     L.IsCompactQuantumMetric := hL.2.2
+
 /-- The `MetricSpace` structure on `TauCeti.stateSpace A` induced by the Monge–Kantorovich metric
 of a Lip-norm `L` (exposed as a reducible definition to avoid a topology diamond with the subtype
 weak-$*$ topology). -/
@@ -90,12 +96,14 @@ theorem IsLipNorm.compactSpace_stateSpaceMetricSpace {L : ExtendedLipSeminorm A}
       hL.stateSpaceMetricSpace.toUniformSpace.toTopologicalSpace := by
   change @CompactSpace (TauCeti.stateSpace A) L.stateSpaceMetricTopology
   rw [hL.isCompactQuantumMetric.2]; exact isCompact_iff_compactSpace.mp TauCeti.isCompact_stateSpace
+
 /-- Criterion for `IsLipNorm` from norm-total boundedness of a state-centered self-adjoint unit
 ball. -/
 theorem IsLipNorm.of_totallyBounded {L : ExtendedLipSeminorm A}
     (h1 : L.VanishesOnScalars) (hdense : Dense (L.lipschitzSubmodule : Set A))
     {μ : WeakDual ℂ A} (htb : TotallyBounded (L.centeredSelfAdjointUnitBall μ)) :
     L.IsLipNorm := ⟨h1, hdense, (L.isCompactQuantumMetric_of_totallyBounded hdense htb).1⟩
+
 private lemma norm_sa_eq_zero_of_forall_state_zero {y : A} (hy : IsSelfAdjoint y)
     (h : ∀ φ ∈ TauCeti.stateSpace A, φ y = 0) [Nontrivial A] : y = 0 := by
   obtain ⟨μ, hμ⟩ := TauCeti.stateSpace_nonempty (A := A)
@@ -103,6 +111,7 @@ private lemma norm_sa_eq_zero_of_forall_state_zero {y : A} (hy : IsSelfAdjoint y
   refine le_antisymm (csSup_le ⟨‖μ y‖, μ, hμ, rfl⟩ ?_) ?_
   · rintro _ ⟨φ, hφ, rfl⟩; simp [h φ hφ]
   · rw [← norm_eq_sSup_stateSpace_of_isSelfAdjoint hy]; exact norm_nonneg _
+
 /-- **Scalar rigidity of the kernel of a Lip-norm**: on a nontrivial unital $C^*$-algebra `A`,
 every element `a : A` with `L a = 0` is a complex scalar multiple of `1`. -/
 theorem eq_smul_one_of_map_eq_zero [Nontrivial A] {L : ExtendedLipSeminorm A}
@@ -418,6 +427,7 @@ def prodSndPullback : WeakDual ℂ B →L[ℂ] WeakDual ℂ (A × B) where
 /-- Evaluation formula for `prodFstPullback`. -/
 @[simp, grind =] theorem prodFstPullback_apply (φ : WeakDual ℂ A) (p : A × B) :
     prodFstPullback φ p = φ p.1 := by rfl
+
 /-- Evaluation formula for `prodSndPullback`. -/
 @[simp, grind =] theorem prodSndPullback_apply (ψ : WeakDual ℂ B) (p : A × B) :
     prodSndPullback ψ p = ψ p.2 := by rfl
@@ -453,10 +463,12 @@ variable {E Q : Type*} [NonUnitalSeminormedRing E] [Module ℂ E] [Star E]
 def IsQuotientInduced (π : E → Q) (L : ExtendedLipSeminorm E) (L_Q : ExtendedLipSeminorm Q) :
     Prop :=
   ∀ q : Q, (⨅ (x : E) (_ : π x = q), L x) = L_Q q
+
 /-- Definitional characterization of `IsQuotientInduced`. -/
 theorem isQuotientInduced_def (π : E → Q) (L : ExtendedLipSeminorm E)
     (L_Q : ExtendedLipSeminorm Q) :
     IsQuotientInduced π L L_Q = ∀ q : Q, (⨅ (x : E) (_ : π x = q), L x) = L_Q q := by rfl
+
 /-- Equivalence unfolding `IsQuotientInduced`. -/
 @[simp, grind =] theorem isQuotientInduced_iff {π : E → Q} {L : ExtendedLipSeminorm E}
     {L_Q : ExtendedLipSeminorm Q} :
@@ -473,12 +485,14 @@ def IsCouplingLipSeminorm (L_A : ExtendedLipSeminorm A) (L_B : ExtendedLipSemino
     (L : ExtendedLipSeminorm (A × B)) : Prop :=
   L.IsLipNorm ∧ (∀ a : A, (⨅ b : B, L (a, b)) = L_A a) ∧
     (∀ b : B, (⨅ a : A, L (a, b)) = L_B b)
+
 /-- Definitional characterization of `IsCouplingLipSeminorm`. -/
 theorem isCouplingLipSeminorm_def (L_A : ExtendedLipSeminorm A) (L_B : ExtendedLipSeminorm B)
     (L : ExtendedLipSeminorm (A × B)) :
     IsCouplingLipSeminorm L_A L_B L =
       (L.IsLipNorm ∧ (∀ a : A, (⨅ b : B, L (a, b)) = L_A a) ∧
         (∀ b : B, (⨅ a : A, L (a, b)) = L_B b)) := by rfl
+
 /-- Equivalence unfolding `IsCouplingLipSeminorm`. -/
 @[simp, grind =] theorem isCouplingLipSeminorm_iff {L_A : ExtendedLipSeminorm A}
     {L_B : ExtendedLipSeminorm B} {L : ExtendedLipSeminorm (A × B)} :
@@ -598,6 +612,7 @@ def IsBridge (L_A : ExtendedLipSeminorm A) (L_B : ExtendedLipSeminorm B)
     (N (1, 1) = 0 ∧ N (1, 0) ≠ 0) ∧
     (∀ a : A, ∀ {δ : ℝ}, 0 < δ → ∃ b : B, max (L_B b) (N (a, b)) ≤ L_A a + ENNReal.ofReal δ) ∧
     (∀ b : B, ∀ {δ : ℝ}, 0 < δ → ∃ a : A, max (L_A a) (N (a, b)) ≤ L_B b + ENNReal.ofReal δ)
+
 /-- Definitional characterization of `IsBridge`. -/
 theorem isBridge_def (L_A : ExtendedLipSeminorm A) (L_B : ExtendedLipSeminorm B)
     (N : ExtendedLipSeminorm (A × B)) :
@@ -608,6 +623,7 @@ theorem isBridge_def (L_A : ExtendedLipSeminorm A) (L_B : ExtendedLipSeminorm B)
           max (L_B b) (N (a, b)) ≤ L_A a + ENNReal.ofReal δ) ∧
         (∀ b : B, ∀ {δ : ℝ}, 0 < δ → ∃ a : A,
           max (L_A a) (N (a, b)) ≤ L_B b + ENNReal.ofReal δ)) := by rfl
+
 /-- Equivalence unfolding `IsBridge`. -/
 @[simp, grind =] theorem isBridge_iff {L_A : ExtendedLipSeminorm A} {L_B : ExtendedLipSeminorm B}
     {N : ExtendedLipSeminorm (A × B)} :
@@ -634,10 +650,12 @@ variable {A B : Type*} [CStarAlgebra A] [PartialOrder A] [CStarAlgebra B] [Parti
 def couplingLipSeminorms (L_A : ExtendedLipSeminorm A) (L_B : ExtendedLipSeminorm B) :
     Set (ExtendedLipSeminorm (A × B)) :=
   {L | ExtendedLipSeminorm.IsCouplingLipSeminorm L_A L_B L}
+
 /-- Definitional characterization of `couplingLipSeminorms`. -/
 theorem couplingLipSeminorms_def (L_A : ExtendedLipSeminorm A) (L_B : ExtendedLipSeminorm B) :
     couplingLipSeminorms L_A L_B =
       {L | ExtendedLipSeminorm.IsCouplingLipSeminorm L_A L_B L} := by rfl
+
 /-- Membership characterization of `couplingLipSeminorms`. -/
 @[simp, grind =] theorem mem_couplingLipSeminorms_iff {L_A : ExtendedLipSeminorm A}
     {L_B : ExtendedLipSeminorm B} {L : ExtendedLipSeminorm (A × B)} :
@@ -656,6 +674,7 @@ coupling Lip-norms `L ∈ couplingLipSeminorms L_A L_B`. -/
 def quantumGromovHausdorffEDist (L_A : ExtendedLipSeminorm A) (L_B : ExtendedLipSeminorm B) :
     ℝ≥0∞ :=
   ⨅ L ∈ couplingLipSeminorms L_A L_B, couplingStateHausdorffEDist L
+
 /-- Definitional characterization of `quantumGromovHausdorffEDist`. -/
 theorem quantumGromovHausdorffEDist_def (L_A : ExtendedLipSeminorm A)
     (L_B : ExtendedLipSeminorm B) :
@@ -666,6 +685,7 @@ theorem quantumGromovHausdorffEDist_def (L_A : ExtendedLipSeminorm A)
 `dist_q((A, L_A), (B, L_B)) = (quantumGromovHausdorffEDist L_A L_B).toReal`. -/
 def quantumGromovHausdorffDist (L_A : ExtendedLipSeminorm A) (L_B : ExtendedLipSeminorm B) : ℝ :=
   (quantumGromovHausdorffEDist L_A L_B).toReal
+
 /-- Definitional characterization of `quantumGromovHausdorffDist`. -/
 theorem quantumGromovHausdorffDist_def (L_A : ExtendedLipSeminorm A)
     (L_B : ExtendedLipSeminorm B) :

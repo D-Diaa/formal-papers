@@ -83,28 +83,39 @@ variable {σ : Type*}
 @[expose] def LinIneq.zeroLeOne : LinIneq σ := ⟨0, 1⟩
 
 noncomputable instance LinIneq.instAdd : Add (LinIneq σ) := ⟨LinIneq.add⟩
+
 noncomputable instance LinIneq.instSMulInt : SMul ℤ (LinIneq σ) := ⟨LinIneq.smul⟩
 
 theorem LinIneq.add_def (I₁ I₂ : LinIneq σ) :
     I₁ + I₂ = ⟨I₁.coeff + I₂.coeff, I₁.rhs + I₂.rhs⟩ := rfl
+
 theorem LinIneq.smul_def (c : ℤ) (I : LinIneq σ) : c • I = ⟨c • I.coeff, c * I.rhs⟩ := rfl
+
 theorem LinIneq.divCeil_def (I : LinIneq σ) (c : ℤ) :
     I.divCeil c = ⟨I.coeff.mapRange (· / c) (Int.zero_ediv c), (I.rhs + c - 1) / c⟩ := rfl
+
 theorem LinIneq.zeroLeOne_def : (LinIneq.zeroLeOne : LinIneq σ) = ⟨0, 1⟩ := rfl
 
 @[simp, grind =] theorem LinIneq.coeff_add (I₁ I₂ : LinIneq σ) :
     (I₁ + I₂).coeff = I₁.coeff + I₂.coeff := rfl
+
 @[simp, grind =] theorem LinIneq.rhs_add (I₁ I₂ : LinIneq σ) :
     (I₁ + I₂).rhs = I₁.rhs + I₂.rhs := rfl
+
 @[simp, grind =] theorem LinIneq.coeff_smul (c : ℤ) (I : LinIneq σ) :
     (c • I).coeff = c • I.coeff := rfl
+
 @[simp, grind =] theorem LinIneq.rhs_smul (c : ℤ) (I : LinIneq σ) :
     (c • I).rhs = c * I.rhs := rfl
+
 @[simp, grind =] theorem LinIneq.coeff_divCeil (I : LinIneq σ) (c : ℤ) (x : σ) :
     (I.divCeil c).coeff x = I.coeff x / c := rfl
+
 @[simp, grind =] theorem LinIneq.rhs_divCeil (I : LinIneq σ) (c : ℤ) :
     (I.divCeil c).rhs = (I.rhs + c - 1) / c := rfl
+
 @[simp, grind =] theorem LinIneq.coeff_zeroLeOne : (LinIneq.zeroLeOne : LinIneq σ).coeff = 0 := rfl
+
 @[simp, grind =] theorem LinIneq.rhs_zeroLeOne : (LinIneq.zeroLeOne : LinIneq σ).rhs = 1 := rfl
 
 /-- Semantic evaluation of `I : LinIneq σ` under `a : σ → Bool`:
@@ -218,11 +229,13 @@ theorem clauseToLinIneq_def (posVars negVars : Finset σ) :
 
 /-- Satisfiability of a finite set of integer linear inequalities over Boolean variables. -/
 def IsSatisfiable (F : Finset (LinIneq σ)) : Prop := ∃ a : σ → Bool, ∀ I ∈ F, I.eval a
+
 @[simp, grind =] theorem isSatisfiable_iff {F : Finset (LinIneq σ)} :
     IsSatisfiable F ↔ ∃ a : σ → Bool, ∀ I ∈ F, I.eval a := Iff.rfl
 
 /-- Unsatisfiability of a finite set of integer linear inequalities over Boolean variables. -/
 def IsUnsatisfiable (F : Finset (LinIneq σ)) : Prop := ¬ IsSatisfiable F
+
 @[simp, grind =] theorem isUnsatisfiable_iff {F : Finset (LinIneq σ)} :
     IsUnsatisfiable F ↔ ¬ IsSatisfiable F := Iff.rfl
 
@@ -254,14 +267,17 @@ variable {F : Finset (LinIneq σ)}
 
 /-- Number of lines in a Cutting Planes proof. -/
 @[expose] def size (π : CPProof F) : ℕ := π.lines.length
+
 theorem size_def (π : CPProof F) : π.size = π.lines.length := rfl
 
 /-- Predicate asserting that `π` derives inequality `I`. -/
 @[expose] def Proves (π : CPProof F) (I : LinIneq σ) : Prop := I ∈ π.lines
+
 theorem proves_def (π : CPProof F) (I : LinIneq σ) : π.Proves I ↔ I ∈ π.lines := Iff.rfl
 
 /-- Predicate asserting that `π` is a Cutting Planes refutation (deriving `0 ≥ 1`). -/
 @[expose] def IsRefutation (π : CPProof F) : Prop := (LinIneq.zeroLeOne : LinIneq σ) ∈ π.lines
+
 theorem isRefutation_def (π : CPProof F) :
     π.IsRefutation ↔ (LinIneq.zeroLeOne : LinIneq σ) ∈ π.lines := Iff.rfl
 
@@ -679,11 +695,13 @@ variable {R : Type*} [CommRing R] {σ : Type*} {F : Finset (MvPolynomial σ R)}
 
 /-- Number of lines in a Polynomial Calculus proof. -/
 @[expose] def size (π : PCProof R F) : ℕ := π.lines.length
+
 theorem size_def (π : PCProof R F) : π.size = π.lines.length := rfl
 
 /-- Maximum total degree across all polynomials derived in `π` (`0` if empty). -/
 @[expose] noncomputable def degree (π : PCProof R F) : ℕ :=
   π.lines.foldr (fun f d ↦ max f.totalDegree d) 0
+
 theorem degree_def (π : PCProof R F) :
     π.degree = π.lines.foldr (fun f d ↦ max f.totalDegree d) 0 := rfl
 
@@ -710,11 +728,13 @@ theorem totalDegree_le_of_mem {π : PCProof R F} {f : MvPolynomial σ R} (hf : f
 
 /-- Predicate asserting that `π` derives polynomial `f`. -/
 @[expose] def Proves (π : PCProof R F) (f : MvPolynomial σ R) : Prop := f ∈ π.lines
+
 theorem proves_def (π : PCProof R F) (f : MvPolynomial σ R) :
     π.Proves f ↔ f ∈ π.lines := Iff.rfl
 
 /-- Predicate asserting that `π` is a Polynomial Calculus refutation (deriving `1`). -/
 @[expose] def IsRefutation (π : PCProof R F) : Prop := (1 : MvPolynomial σ R) ∈ π.lines
+
 theorem isRefutation_def (π : PCProof R F) :
     π.IsRefutation ↔ (1 : MvPolynomial σ R) ∈ π.lines := Iff.rfl
 

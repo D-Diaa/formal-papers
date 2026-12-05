@@ -208,10 +208,13 @@ theorem not_isCIGroup_prod_zmod_nine_four :
 
 private def alt5U : alternatingGroup (Fin 5) :=
   ⟨Equiv.swap 0 4 * Equiv.swap 1 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
+
 private def alt5T : alternatingGroup (Fin 5) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 3 4, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
+
 private def alt5A : alternatingGroup (Fin 5) :=
   ⟨Equiv.swap 1 2 * Equiv.swap 3 4, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
+
 private def alt5B : alternatingGroup (Fin 5) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
 

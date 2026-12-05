@@ -589,10 +589,14 @@ private theorem five_dvd_neg_one_fifth_den : 5 ∣ (-1 / 5 : ℚ).den := by
   rw [h]; decide
 
 private theorem zmod5_sign_eight : ((-1 : ZMod 5) ^ (8 * (8 - 1) / 2)) = 1 := by decide
+
 private theorem zmod5_four_pow_five : ((4 : ZMod 5) ^ 5) = 4 := by decide
+
 private theorem zmod5_f5_eval_four : (4 : ZMod 5) ^ 8 + (4 : ZMod 5) ^ 3 + 2 = 2 := by decide
+
 private theorem zmod5_res_eval :
     (3 : ZMod 5) ^ 8 * ((-1) ^ (8 * 2) * 2 ^ 2 * ((-1) ^ (8 * 5) * 2 ^ 5)) = 3 := by decide
+
 private theorem zmod5_not_isSquare_three : ¬ IsSquare (3 : ZMod 5) := by decide
 
 /-- **Degree-8 Newton index witness.** The Eisenstein polynomial `X ^ 8 + 6 * X ^ 3 + 12` over `ℚ`

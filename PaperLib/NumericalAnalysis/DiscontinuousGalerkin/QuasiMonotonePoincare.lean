@@ -41,22 +41,28 @@ namespace NumericalAnalysis.DiscontinuousGalerkin
 section WeightedLaplacian
 /-- Weighted arithmetic mean `(∑ j, ρ j * α j) / (∑ j, ρ j)` on `Fin m`. -/
 noncomputable def weightedMean {m : ℕ} (ρ α : Fin m → ℝ) : ℝ := (∑ j, ρ j * α j) / (∑ j, ρ j)
+
 theorem weightedMean_def {m : ℕ} (ρ α : Fin m → ℝ) :
     weightedMean ρ α = (∑ j, ρ j * α j) / (∑ j, ρ j) := rfl
+
 /-- Weighted variance `∑ j, ρ j * (α j - weightedMean ρ α)^2` on `Fin m`. -/
 noncomputable def weightedVariance {m : ℕ} (ρ α : Fin m → ℝ) : ℝ :=
   ∑ j, ρ j * (α j - weightedMean ρ α) ^ 2
+
 theorem weightedVariance_def {m : ℕ} (ρ α : Fin m → ℝ) :
     weightedVariance ρ α = ∑ j, ρ j * (α j - weightedMean ρ α) ^ 2 := rfl
+
 /-- Nonnegativity of `weightedVariance` for nonnegative weights. -/
 theorem weightedVariance_nonneg {m : ℕ} {ρ : Fin m → ℝ} (hρ : ∀ j, 0 ≤ ρ j) (α : Fin m → ℝ) :
     0 ≤ weightedVariance ρ α := Finset.sum_nonneg fun j _ ↦ mul_nonneg (hρ j) (sq_nonneg _)
+
 /-- Orthogonality of fluctuations `α - weightedMean ρ α` against `ρ` when `∑ j, ρ j ≠ 0`. -/
 theorem weightedMean_orth {m : ℕ} {ρ : Fin m → ℝ} (hsum : ∑ j, ρ j ≠ 0) (α : Fin m → ℝ) :
     ∑ j, ρ j * (α j - weightedMean ρ α) = 0 := by
   rw [show ∑ j, ρ j * (α j - weightedMean ρ α) = (∑ j, ρ j * α j) - (∑ j, ρ j) * weightedMean ρ α
     by simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul],
     weightedMean, mul_div_cancel₀ _ hsum, sub_self]
+
 /-- Exact bias-variance decomposition for `weightedVariance`. -/
 theorem weightedVariance_add_sq {m : ℕ} {ρ : Fin m → ℝ} (hsum : ∑ j, ρ j ≠ 0) (α : Fin m → ℝ)
     (t : ℝ) : ∑ j, ρ j * (α j - t) ^ 2 =
@@ -65,6 +71,7 @@ theorem weightedVariance_add_sq {m : ℕ} {ρ : Fin m → ℝ} (hsum : ∑ j, ρ
   simp_rw [show ∀ j : Fin m, ρ j * (α j - t) ^ 2 = ρ j * (α j - μ) ^ 2 +
     2 * (μ - t) * (ρ j * (α j - μ)) + ρ j * (μ - t) ^ 2 from fun _ ↦ by ring,
     Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, horth]; rw [weightedVariance]; ring
+
 /-- Variational optimality of `weightedMean` for nonnegative weights. -/
 theorem weightedMean_minimizes {m : ℕ} {ρ : Fin m → ℝ} (hρ : ∀ j, 0 ≤ ρ j) (α : Fin m → ℝ)
     (t : ℝ) : weightedVariance ρ α ≤ ∑ j, ρ j * (α j - t) ^ 2 := by
@@ -73,41 +80,54 @@ theorem weightedMean_minimizes {m : ℕ} {ρ : Fin m → ℝ} (hρ : ∀ j, 0 �
       ((Finset.single_le_sum (fun k _ ↦ hρ k) (Finset.mem_univ j)).trans_eq hsum) (hρ j)]
   · rw [weightedVariance_add_sq hsum α t]
     linarith [mul_nonneg hsum_nn (sq_nonneg (weightedMean ρ α - t))]
+
 /-- Harmonic-weighted cycle Dirichlet energy on `Fin m`. -/
 noncomputable def harmonicCycleEnergy {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ) : ℝ :=
   ∑ j : Fin m, harmonicMean (ρ j) (ρ (j + 1)) * (α (j + 1) - α j) ^ 2
+
 theorem harmonicCycleEnergy_def {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ) : harmonicCycleEnergy ρ α =
     ∑ j : Fin m, harmonicMean (ρ j) (ρ (j + 1)) * (α (j + 1) - α j) ^ 2 := rfl
+
 /-- Harmonic-weighted open-path Dirichlet energy omitting the closing edge `(m - 1, 0)`. -/
 noncomputable def harmonicPathEnergy {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ) : ℝ :=
   ∑ j : Fin m, if j.val + 1 < m then harmonicMean (ρ j) (ρ (j + 1)) * (α (j + 1) - α j) ^ 2 else 0
+
 theorem harmonicPathEnergy_def {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ) : harmonicPathEnergy ρ α = ∑ j,
     if j.val + 1 < m then harmonicMean (ρ j) (ρ (j + 1)) * (α (j + 1) - α j) ^ 2 else 0 := rfl
+
 /-- The open-path energy is bounded above by the closed-cycle energy for nonnegative weights. -/
 theorem harmonicPathEnergy_le_cycle {m : ℕ} [NeZero m] {ρ : Fin m → ℝ}
     (hρ : ∀ j, 0 ≤ ρ j) (α : Fin m → ℝ) : harmonicPathEnergy ρ α ≤ harmonicCycleEnergy ρ α :=
   Finset.sum_le_sum fun j _ ↦ by split_ifs <;>
     [exact le_rfl; exact mul_nonneg (harmonicMean_nonneg (hρ j) (hρ (j + 1))) (sq_nonneg _)]
+
 /-- Diagonal vertex-weight matrix `D_ρ = diag(ρ)`. -/
 def diagWeight {m : ℕ} (ρ : Fin m → ℝ) : Matrix (Fin m) (Fin m) ℝ := Matrix.diagonal ρ
+
 theorem diagWeight_def {m : ℕ} (ρ : Fin m → ℝ) : diagWeight ρ = Matrix.diagonal ρ := rfl
+
 @[simp, grind =] theorem diagWeight_apply {m : ℕ} (ρ : Fin m → ℝ) (i j : Fin m) :
     diagWeight ρ i j = if i = j then ρ i else 0 := Matrix.diagonal_apply ρ i j
+
 /-- Rank-one elementary edge Laplacian matrix `w * (e_p - e_q) (e_p - e_q)ᵀ`. -/
 def edgeLaplacian {m : ℕ} (w : ℝ) (p q : Fin m) : Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun i k ↦ w * ((if i = p then 1 else 0) - (if i = q then 1 else 0)) *
     ((if k = p then 1 else 0) - (if k = q then 1 else 0))
+
 theorem edgeLaplacian_def {m : ℕ} (w : ℝ) (p q : Fin m) : edgeLaplacian w p q =
     Matrix.of fun i k ↦ w * ((if i = p then 1 else 0) - (if i = q then 1 else 0)) *
       ((if k = p then 1 else 0) - (if k = q then 1 else 0)) := rfl
+
 @[simp, grind =] theorem edgeLaplacian_apply {m : ℕ} (w : ℝ) (p q i k : Fin m) :
     edgeLaplacian w p q i k = w * ((if i = p then 1 else 0) - (if i = q then 1 else 0)) *
       ((if k = p then 1 else 0) - (if k = q then 1 else 0)) := rfl
+
 private lemma mulVec_edgeLaplacian {m : ℕ} (w : ℝ) (p q : Fin m) (α : Fin m → ℝ) (i : Fin m) :
     (edgeLaplacian w p q *ᵥ α) i =
       w * ((if i = p then 1 else 0) - (if i = q then 1 else 0)) * (α p - α q) := by
   simp only [Matrix.mulVec, dotProduct, edgeLaplacian_apply]
   simp_rw [mul_assoc (w * _), ← Finset.mul_sum]; congr 1; simp [sub_mul]
+
 private lemma dotProduct_edgeLaplacian {m : ℕ} (w : ℝ) (p q : Fin m) (α : Fin m → ℝ) :
     dotProduct α (edgeLaplacian w p q *ᵥ α) = w * (α q - α p) ^ 2 := by
   rw [dotProduct]; simp_rw [mulVec_edgeLaplacian]
@@ -117,11 +137,14 @@ private lemma dotProduct_edgeLaplacian {m : ℕ} (w : ℝ) (p q : Fin m) (α : F
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring,
     show ∑ i : Fin m, α i * ((if i = p then 1 else 0) - (if i = q then 1 else 0)) = α p - α q by
       simp [mul_sub]]; ring
+
 /-- Harmonic-weighted cycle graph Laplacian `L_ρ` on `Fin m`. -/
 noncomputable def cycleLaplacian {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   ∑ j : Fin m, edgeLaplacian (harmonicMean (ρ j) (ρ (j + 1))) j (j + 1)
+
 theorem cycleLaplacian_def {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) :
     cycleLaplacian ρ = ∑ j : Fin m, edgeLaplacian (harmonicMean (ρ j) (ρ (j + 1))) j (j + 1) := rfl
+
 /-- Action of `cycleLaplacian ρ` on a vector `α : Fin m → ℝ`. -/
 theorem cycleLaplacian_mulVec_apply {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ) (i : Fin m) :
     (cycleLaplacian ρ *ᵥ α) i = ∑ j : Fin m, harmonicMean (ρ j) (ρ (j + 1)) *
@@ -131,20 +154,25 @@ theorem cycleLaplacian_mulVec_apply {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ)
     simp only [cycleLaplacian, Matrix.mulVec, dotProduct, Matrix.sum_apply, Finset.sum_mul]
     exact Finset.sum_comm]
   exact Finset.sum_congr rfl fun j _ ↦ mulVec_edgeLaplacian _ j (j + 1) α i
+
 /-- Harmonic-weighted open-path graph Laplacian on `Fin m`, summing over `j.val + 1 < m`. -/
 noncomputable def pathLaplacian {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   ∑ j, if j.val + 1 < m then edgeLaplacian (harmonicMean (ρ j) (ρ (j + 1))) j (j + 1) else 0
+
 theorem pathLaplacian_def {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) : pathLaplacian ρ = ∑ j : Fin m,
     if j.val + 1 < m then edgeLaplacian (harmonicMean (ρ j) (ρ (j + 1))) j (j + 1) else 0 := rfl
+
 /-- Symmetry of `cycleLaplacian ρ`. -/
 theorem isSymm_cycleLaplacian {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) : (cycleLaplacian ρ).IsSymm := by
   ext i k; simp only [cycleLaplacian, Matrix.transpose_apply, Matrix.sum_apply, edgeLaplacian_apply]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Symmetry of `pathLaplacian ρ`. -/
 theorem isSymm_pathLaplacian {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) : (pathLaplacian ρ).IsSymm := by
   ext i k; simp only [pathLaplacian, Matrix.transpose_apply, Matrix.sum_apply]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   split_ifs <;> [(simp only [edgeLaplacian_apply]; ring); simp]
+
 /-- Quadratic form identity `α ⬝ᵥ (cycleLaplacian ρ *ᵥ α) = harmonicCycleEnergy ρ α`. -/
 theorem dotProduct_cycleLaplacian {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ) :
     dotProduct α (cycleLaplacian ρ *ᵥ α) = harmonicCycleEnergy ρ α := by
@@ -153,6 +181,7 @@ theorem dotProduct_cycleLaplacian {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ) :
     ext i; simp only [cycleLaplacian, Matrix.mulVec, dotProduct, Matrix.sum_apply, Finset.sum_apply,
       Finset.sum_mul]; exact Finset.sum_comm, dotProduct_sum, harmonicCycleEnergy]
   exact Finset.sum_congr rfl fun j _ ↦ dotProduct_edgeLaplacian _ j (j + 1) α
+
 /-- Quadratic form identity `α ⬝ᵥ (pathLaplacian ρ *ᵥ α) = harmonicPathEnergy ρ α`. -/
 theorem dotProduct_pathLaplacian {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ) :
     dotProduct α (pathLaplacian ρ *ᵥ α) = harmonicPathEnergy ρ α := by
@@ -162,15 +191,18 @@ theorem dotProduct_pathLaplacian {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ) :
       Finset.sum_mul]; exact Finset.sum_comm, dotProduct_sum, harmonicPathEnergy]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   split_ifs <;> [exact dotProduct_edgeLaplacian _ j (j + 1) α; simp]
+
 /-- Constant vectors lie in the kernel of `cycleLaplacian ρ`. -/
 @[simp, grind =] theorem cycleLaplacian_mulVec_one {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) :
     cycleLaplacian ρ *ᵥ (fun _ ↦ (1 : ℝ)) = 0 := by ext i; rw [cycleLaplacian_mulVec_apply]; simp
+
 /-- Positive semidefiniteness of `cycleLaplacian ρ` for nonnegative weights. -/
 theorem posSemidef_cycleLaplacian {m : ℕ} [NeZero m] {ρ : Fin m → ℝ} (hρ : ∀ j, 0 ≤ ρ j) :
     (cycleLaplacian ρ).PosSemidef := Matrix.posSemidef_iff_dotProduct_mulVec.mpr
   ⟨Matrix.isHermitian_iff_isSymm.mpr (isSymm_cycleLaplacian ρ), fun α ↦ by
     rw [star_trivial, dotProduct_cycleLaplacian]; exact Finset.sum_nonneg fun j _ ↦
       mul_nonneg (harmonicMean_nonneg (hρ j) (hρ (j + 1))) (sq_nonneg _)⟩
+
 /-- Matrix quadratic-form representation of `weightedVariance` via `diagWeight ρ`. -/
 theorem weightedVariance_eq_dotProduct_diagWeight {m : ℕ} (ρ α : Fin m → ℝ) :
     let γ : Fin m → ℝ := fun j ↦ α j - weightedMean ρ α
@@ -201,19 +233,23 @@ theorem harmonicCycleEnergy_eq_zero_iff {m : ℕ} [NeZero m] {ρ : Fin m → ℝ
           [omega; rw [Nat.mod_eq_of_lt hm2, Nat.mod_eq_of_lt hn]]
       rw [← hsucc, hstep ⟨n, hn'⟩, ih hn']
   exact fun j k ↦ (hnat j.val j.isLt).trans (hnat k.val k.isLt).symm
+
 /-- Normalized symmetric cycle Laplacian `D_ρ^{-1/2} L_ρ D_ρ^{-1/2}`. -/
 noncomputable def normalizedCycleLaplacian {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
   (Matrix.diagonal fun j ↦ (Real.sqrt (ρ j))⁻¹) * cycleLaplacian ρ *
     Matrix.diagonal fun j ↦ (Real.sqrt (ρ j))⁻¹
+
 theorem normalizedCycleLaplacian_def {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) :
     normalizedCycleLaplacian ρ = (Matrix.diagonal fun j ↦ (Real.sqrt (ρ j))⁻¹) * cycleLaplacian ρ *
       Matrix.diagonal fun j ↦ (Real.sqrt (ρ j))⁻¹ := rfl
+
 /-- Symmetry of `normalizedCycleLaplacian ρ`. -/
 theorem isSymm_normalizedCycleLaplacian {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) :
     (normalizedCycleLaplacian ρ).IsSymm := by dsimp only [normalizedCycleLaplacian]; rw [
   Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_mul, Matrix.diagonal_transpose,
   (isSymm_cycleLaplacian ρ).eq, Matrix.mul_assoc]
+
 private lemma dotProduct_normalizedCycleLaplacian {m : ℕ} [NeZero m] (ρ w : Fin m → ℝ) :
     dotProduct w (normalizedCycleLaplacian ρ *ᵥ w) =
       harmonicCycleEnergy ρ (fun j ↦ (Real.sqrt (ρ j))⁻¹ * w j) := by
@@ -223,18 +259,22 @@ private lemma dotProduct_normalizedCycleLaplacian {m : ℕ} [NeZero m] (ρ w : F
     change (s * cycleLaplacian ρ * s) *ᵥ w = _; rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec],
     hs.dotProduct_mulVec_comm, dotProduct_comm, dotProduct_cycleLaplacian]
   congr 1; ext j; simp [s, Matrix.mulVec_diagonal]
+
 private lemma posSemidef_normalizedCycleLaplacian {m : ℕ} [NeZero m] {ρ : Fin m → ℝ}
     (hρ : ∀ j, 0 ≤ ρ j) : (normalizedCycleLaplacian ρ).PosSemidef :=
   Matrix.posSemidef_iff_dotProduct_mulVec.mpr
     ⟨Matrix.isHermitian_iff_isSymm.mpr (isSymm_normalizedCycleLaplacian ρ), fun w ↦ by
       rw [star_trivial, dotProduct_normalizedCycleLaplacian]; exact Finset.sum_nonneg fun j _ ↦
         mul_nonneg (harmonicMean_nonneg (hρ j) (hρ (j + 1))) (sq_nonneg _)⟩
+
 /-- Generalized algebraic connectivity `λ₂(L_ρ, D_ρ)` of a weighted `m`-cycle. -/
 noncomputable def cycleSpectralGap {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) : ℝ := sInf {μ ∈ Set.range
   (Matrix.isHermitian_iff_isSymm.mpr (isSymm_normalizedCycleLaplacian ρ)).eigenvalues | 0 < μ}
+
 theorem cycleSpectralGap_def {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) : cycleSpectralGap ρ = sInf
     {μ ∈ Set.range (Matrix.isHermitian_iff_isSymm.mpr
       (isSymm_normalizedCycleLaplacian ρ)).eigenvalues | 0 < μ} := rfl
+
 private lemma cycleSpectralGap_mem {m : ℕ} [NeZero m] (hm : 2 ≤ m) {ρ : Fin m → ℝ}
     (hρ : ∀ j, 0 < ρ j) : cycleSpectralGap ρ ∈ {μ ∈ Set.range
       (Matrix.isHermitian_iff_isSymm.mpr (isSymm_normalizedCycleLaplacian ρ)).eigenvalues |
@@ -257,9 +297,11 @@ private lemma cycleSpectralGap_mem {m : ℕ} [NeZero m] (hm : 2 ≤ m) {ρ : Fin
     simp [γ, hne.symm] at hconst
   obtain ⟨i, hi⟩ := hex; rw [cycleSpectralGap_def]
   exact Set.Nonempty.csInf_mem ⟨hH.eigenvalues i, ⟨i, rfl⟩, hi⟩ hfin
+
 /-- Strict positivity `0 < cycleSpectralGap ρ` for `m ≥ 2` and positive weights. -/
 theorem cycleSpectralGap_pos {m : ℕ} [NeZero m] (hm : 2 ≤ m) {ρ : Fin m → ℝ}
     (hρ : ∀ j, 0 < ρ j) : 0 < cycleSpectralGap ρ := (cycleSpectralGap_mem hm hρ).2
+
 /-- Existence of a `D_ρ`-orthogonal generalized eigenvector attaining `cycleSpectralGap ρ`. -/
 theorem exists_generalized_eigenvector_cycleSpectralGap {m : ℕ} [NeZero m] (hm : 2 ≤ m)
     {ρ : Fin m → ℝ} (hρ : ∀ j, 0 < ρ j) : ∃ v : Fin m → ℝ, v ≠ 0 ∧ ∑ j, ρ j * v j = 0 ∧
@@ -308,6 +350,7 @@ theorem exists_generalized_eigenvector_cycleSpectralGap {m : ℕ} [NeZero m] (hm
   rw [← dotProduct_cycleLaplacian, hLv, dotProduct_smul, smul_eq_mul]; congr 1
   simp only [weightedVariance, hmean0, sub_zero, diagWeight, Matrix.mulVec_diagonal, dotProduct]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Generalized Poincaré–Rayleigh lower bound on the `m`-cycle. -/
 theorem cycleSpectralGap_mul_weightedVariance_le {m : ℕ} [NeZero m]
     {ρ : Fin m → ℝ} (hρ : ∀ j, 0 < ρ j) (α : Fin m → ℝ) :
@@ -370,6 +413,7 @@ theorem cycleSpectralGap_mul_weightedVariance_le {m : ℕ} [NeZero m]
     have hfin : {μ ∈ Set.range hH.eigenvalues | 0 < μ}.Finite :=
       (Set.finite_range hH.eigenvalues).subset fun _ hx ↦ hx.1
     rw [cycleSpectralGap_def]; exact csInf_le hfin.bddBelow ⟨⟨i, rfl⟩, hpos⟩
+
 /-- Optimal weighted Poincaré inequality on the `m`-cycle (`m ≥ 2`). -/
 theorem weightedVariance_le_inv_cycleSpectralGap_mul {m : ℕ} [NeZero m] (hm : 2 ≤ m)
     {ρ : Fin m → ℝ} (hρ : ∀ j, 0 < ρ j) (α : Fin m → ℝ) :
@@ -382,39 +426,50 @@ end SpectralGap
 section QuasiMonotone
 /-- Undirected cycle adjacency on `Fin m`: `q = p + 1` or `p = q + 1`. -/
 def IsCycleAdj {m : ℕ} [NeZero m] (p q : Fin m) : Prop := q = p + 1 ∨ p = q + 1
+
 @[simp, grind =] theorem isCycleAdj_iff {m : ℕ} [NeZero m] (p q : Fin m) :
     IsCycleAdj p q ↔ q = p + 1 ∨ p = q + 1 := Iff.rfl
+
 /-- Symmetry of `IsCycleAdj`. -/
 theorem IsCycleAdj.symm {m : ℕ} [NeZero m] {p q : Fin m} (h : IsCycleAdj p q) :
     IsCycleAdj q p := Or.symm h
+
 /-- Undirected open-path adjacency on `Fin m` (excluding the closing wrap-around edge). -/
 def IsPathAdj {m : ℕ} [NeZero m] (p q : Fin m) : Prop :=
   (p.val + 1 < m ∧ q = p + 1) ∨ (q.val + 1 < m ∧ p = q + 1)
+
 @[simp, grind =] theorem isPathAdj_iff {m : ℕ} [NeZero m] (p q : Fin m) :
     IsPathAdj p q ↔ (p.val + 1 < m ∧ q = p + 1) ∨ (q.val + 1 < m ∧ p = q + 1) := Iff.rfl
+
 /-- Symmetry of `IsPathAdj`. -/
 theorem IsPathAdj.symm {m : ℕ} [NeZero m] {p q : Fin m} (h : IsPathAdj p q) :
     IsPathAdj q p := Or.symm h
+
 /-- Quasi-monotonicity of weights `ρ` on the `m`-cycle via duplicate-free nondecreasing walks. -/
 def IsQuasiMonotoneCycle {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) : Prop :=
   ∃ j_max : Fin m, ∀ j : Fin m, ∃ l : List (Fin m),
     l.Nodup ∧ l.head? = some j ∧ l.getLast? = some j_max ∧
       l.IsChain (fun p q ↦ IsCycleAdj p q ∧ ρ p ≤ ρ q)
+
 theorem isQuasiMonotoneCycle_iff {m : ℕ} [NeZero m] (ρ : Fin m → ℝ) :
     IsQuasiMonotoneCycle ρ ↔ ∃ j_max : Fin m, ∀ j : Fin m, ∃ l : List (Fin m),
       l.Nodup ∧ l.head? = some j ∧ l.getLast? = some j_max ∧
         l.IsChain (fun p q ↦ IsCycleAdj p q ∧ ρ p ≤ ρ q) := Iff.rfl
+
 /-- Boundary-anchored quasi-monotonicity on an open `m`-path with boundary vertex set `B`. -/
 def IsBoundaryQuasiMonotonePath {m : ℕ} [NeZero m] (B : Finset (Fin m)) (ρ : Fin m → ℝ) : Prop :=
   ∀ j : Fin m, ∃ j_b ∈ B, ∃ l : List (Fin m),
     l.Nodup ∧ l.head? = some j ∧ l.getLast? = some j_b ∧
       l.IsChain (fun p q ↦ IsPathAdj p q ∧ ρ p ≤ ρ q)
+
 theorem isBoundaryQuasiMonotonePath_iff {m : ℕ} [NeZero m] (B : Finset (Fin m)) (ρ : Fin m → ℝ) :
     IsBoundaryQuasiMonotonePath B ρ ↔ ∀ j : Fin m, ∃ j_b ∈ B, ∃ l : List (Fin m),
       l.Nodup ∧ l.head? = some j ∧ l.getLast? = some j_b ∧
         l.IsChain (fun p q ↦ IsPathAdj p q ∧ ρ p ≤ ρ q) := Iff.rfl
+
 private lemma nodup_length_le_card {m : ℕ} {l : List (Fin m)} (hnd : l.Nodup) : l.length ≤ m := by
   simpa [l.toFinset_card_of_nodup hnd] using Finset.card_le_univ l.toFinset
+
 private lemma chain_endpoint_le {V : Type*} {Adj : V → V → Prop} {ρ : V → ℝ} :
     ∀ (l : List V) {u v : V}, l.head? = some u → l.getLast? = some v →
       l.IsChain (fun p q ↦ Adj p q ∧ ρ p ≤ ρ q) → ρ u ≤ ρ v
@@ -426,8 +481,10 @@ private lemma chain_endpoint_le {V : Type*} {Adj : V → V → Prop} {ρ : V →
     simp only [List.head?_cons, Option.some.injEq] at hh; subst hh
     rw [List.isChain_cons_cons] at hc; exact hc.1.2.trans
       (chain_endpoint_le (y :: ys) rfl (by simpa [List.getLast?_cons_cons] using hl) hc.2)
+
 private def walkStepSum {V : Type*} (stepVal : V → V → ℝ) : List V → ℝ
   | [] => 0 | [_] => 0 | x :: y :: ys => stepVal x y + walkStepSum stepVal (y :: ys)
+
 private lemma walk_energy_bound {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ) (hρ : ∀ j, 0 ≤ ρ j)
     (valid : Fin m → Prop) [DecidablePred valid] {l : List (Fin m)} {u v : Fin m} (hnd : l.Nodup)
     (hhead : l.head? = some u) (hlast : l.getLast? = some v)
@@ -529,6 +586,7 @@ private lemma walk_energy_bound {m : ℕ} [NeZero m] (ρ α : Fin m → ℝ) (h�
   have hsum := (hsub l hnd (hchain.imp fun _ _ h ↦ h.1)).trans
     (Finset.sum_le_sum fun i _ ↦ by split_ifs <;> [exact le_rfl; exact hterm i])
   exact (htel l hhead hlast hchain).trans (mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg _))
+
 /-- Contrast-independent weighted Poincaré inequality on a quasi-monotone `m`-cycle. -/
 theorem weightedVariance_le_sq_of_isQuasiMonotoneCycle {m : ℕ} [NeZero m] {ρ : Fin m → ℝ}
     (hρ : ∀ j, 0 ≤ ρ j) (hqm : IsQuasiMonotoneCycle ρ) (α : Fin m → ℝ) :
@@ -552,6 +610,7 @@ theorem weightedVariance_le_sq_of_isQuasiMonotoneCycle {m : ℕ} [NeZero m] {ρ 
     _ ≤ (m : ℝ) * ((m : ℝ) * harmonicCycleEnergy ρ α) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h1 henergy_nn) (Nat.cast_nonneg m)
     _ = (m : ℝ) ^ 2 * harmonicCycleEnergy ρ α := by ring
+
 /-- Contrast-independent lower bound `((m : ℝ)^2)⁻¹ ≤ cycleSpectralGap ρ` for quasi-monotone `ρ`. -/
 theorem inv_sq_le_cycleSpectralGap_of_isQuasiMonotoneCycle {m : ℕ} [NeZero m] (hm : 2 ≤ m)
     {ρ : Fin m → ℝ} (hρ : ∀ j, 0 < ρ j) (hqm : IsQuasiMonotoneCycle ρ) :
@@ -561,6 +620,7 @@ theorem inv_sq_le_cycleSpectralGap_of_isQuasiMonotoneCycle {m : ℕ} [NeZero m] 
   rw [← henergy_eq] at hqm_bound
   rw [inv_le_iff_one_le_mul₀ (by positivity : (0 : ℝ) < (m : ℝ) ^ 2)]
   exact le_of_mul_le_mul_right (a := weightedVariance ρ v) (by linarith) hvar_pos
+
 /-- Contrast-independent boundary-anchored weighted Poincaré inequality on an open `m`-path. -/
 theorem weightedSqSum_le_sq_of_isBoundaryQuasiMonotonePath {m : ℕ} [NeZero m]
     {B : Finset (Fin m)} {ρ : Fin m → ℝ}
@@ -617,6 +677,7 @@ theorem weightedSqSum_le_sq_of_isBoundaryQuasiMonotonePath {m : ℕ} [NeZero m]
         Finset.sum_le_sum fun j _ ↦ hterm j
     _ = (m : ℝ) ^ 2 * E_tot := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
+
 /-- Positive and negative witnesses for `IsBoundaryQuasiMonotonePath` on `Fin 2`. -/
 theorem isBoundaryQuasiMonotonePath_fin2_witness :
     IsBoundaryQuasiMonotonePath ({1} : Finset (Fin 2)) ![1, 2] ∧
@@ -634,10 +695,13 @@ end QuasiMonotone
 section Sharpness
 /-- Checkerboard diffusion profile `![M, 1, M, 1]` on the 4-cycle `Fin 4`. -/
 def checkerboard4Weight (M : ℝ) : Fin 4 → ℝ := ![M, 1, M, 1]
+
 theorem checkerboard4Weight_def (M : ℝ) : checkerboard4Weight M = ![M, 1, M, 1] := rfl
+
 private lemma checkerboard4_vals (M : ℝ) :
     checkerboard4Weight M 0 = M ∧ checkerboard4Weight M 1 = 1 ∧
       checkerboard4Weight M 2 = M ∧ checkerboard4Weight M 3 = 1 := ⟨rfl, rfl, rfl, rfl⟩
+
 /-- For `M > 1`, the checkerboard 4-cycle `![M, 1, M, 1]` fails quasi-monotonicity. -/
 theorem not_isQuasiMonotoneCycle_checkerboard4 {M : ℝ} (hM : 1 < M) :
     ¬ IsQuasiMonotoneCycle (checkerboard4Weight M) := by
@@ -661,6 +725,7 @@ theorem not_isQuasiMonotoneCycle_checkerboard4 {M : ℝ} (hM : 1 < M) :
         [change IsCycleAdj 2 y at hadj; change IsCycleAdj 0 y at hadj] <;>
         (fin_cases y <;> [simp [IsCycleAdj] at hadj; rfl; simp [IsCycleAdj] at hadj; rfl])
     linarith
+
 /-- Explicit generalized eigenpairs `(0, ![1, 1, 1, 1])`, `(4 / (M + 1), ![1, 0, -1, 0])`,
 `(4 M / (M + 1), ![0, 1, 0, -1])`, and `(4, ![1, -M, 1, -M])` on the checkerboard 4-cycle. -/
 theorem checkerboard4_eigenpairs {M : ℝ} (hM : M + 1 ≠ 0) : let ρ := checkerboard4Weight M
@@ -698,6 +763,7 @@ theorem checkerboard4_eigenpairs {M : ℝ} (hM : M + 1 ≠ 0) : let ρ := checke
     · change (cycleLaplacian _ *ᵥ v) 3 = lam * (checkerboard4Weight M 3 * v 3)
       rw [hexp 3, h3, hv3]; simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte]; linarith [e3]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> refine heig _ _ _ _ _ ?_ ?_ ?_ ?_ <;> (field_simp [hM]; ring)
+
 private lemma checkerboard4_energy_eq (M : ℝ) (α : Fin 4 → ℝ) :
     harmonicCycleEnergy (checkerboard4Weight M) α = (2 * M / (M + 1)) *
       ((α 1 - α 0) ^ 2 + (α 2 - α 1) ^ 2 + (α 3 - α 2) ^ 2 + (α 0 - α 3) ^ 2) := by
@@ -705,6 +771,7 @@ private lemma checkerboard4_energy_eq (M : ℝ) (α : Fin 4 → ℝ) :
   rw [harmonicCycleEnergy, Fin.sum_univ_four]; simp only [Fin.isValue, Fin.reduceAdd, h0, h1, h2,
     h3, show harmonicMean M 1 = 2 * M / (M + 1) by rw [harmonicMean_def]; ring,
     show harmonicMean 1 M = 2 * M / (M + 1) by rw [harmonicMean_def]; ring]; ring
+
 /-- Sharp weighted Poincaré inequality on the checkerboard 4-cycle (`M ≥ 1`). -/
 theorem weightedVariance_checkerboard4_le {M : ℝ} (hM : 1 ≤ M) (α : Fin 4 → ℝ) :
     weightedVariance (checkerboard4Weight M) α ≤
@@ -721,6 +788,7 @@ theorem weightedVariance_checkerboard4_le {M : ℝ} (hM : 1 ≤ M) (α : Fin 4 �
         (M ^ 2 / (2 * (M + 1))) * (α 0 + α 2 - α 1 - α 3) ^ 2 := by field_simp [hM1.ne']; ring
   linarith [mul_nonneg (by linarith : 0 ≤ (M - 1) / 2) (sq_nonneg (α 1 - α 3)),
     (by positivity : 0 ≤ (M ^ 2 / (2 * (M + 1))) * (α 0 + α 2 - α 1 - α 3) ^ 2)]
+
 /-- Exact attainment of `(M + 1) / 4` on the checkerboard 4-cycle at `α = ![1, 0, -1, 0]`. -/
 theorem weightedVariance_checkerboard4_attained {M : ℝ} (hM : 0 < M) :
     let ρ := checkerboard4Weight M; let α : Fin 4 → ℝ := ![1, 0, -1, 0]
@@ -736,20 +804,28 @@ theorem weightedVariance_checkerboard4_attained {M : ℝ} (hM : 0 < M) :
     = ((M + 1) / 4) * harmonicCycleEnergy (checkerboard4Weight M) α
   rw [hvar, checkerboard4_energy_eq, hv0, hv1, hv2, hv3]
   exact ⟨by linarith, by field_simp [hM1]; ring⟩
+
 /-- Five-element patch diffusion profile `![M, 1, 1, 1, M]` on `Fin 5`. -/
 def patch5Weight (M : ℝ) : Fin 5 → ℝ := ![M, 1, 1, 1, M]
+
 theorem patch5Weight_def (M : ℝ) : patch5Weight M = ![M, 1, 1, 1, M] := rfl
+
 private lemma patch5_vals (M : ℝ) :
     patch5Weight M 0 = M ∧ patch5Weight M 1 = 1 ∧ patch5Weight M 2 = 1 ∧
       patch5Weight M 3 = 1 ∧ patch5Weight M 4 = M := ⟨rfl, rfl, rfl, rfl, rfl⟩
+
 /-- Exact optimal Poincaré constant `2 / (5 - √((9 M + 1) / (M + 1)))` on the closed 5-cycle. -/
 noncomputable def patch5CycleConst (M : ℝ) : ℝ := 2 / (5 - Real.sqrt ((9 * M + 1) / (M + 1)))
+
 theorem patch5CycleConst_def (M : ℝ) :
     patch5CycleConst M = 2 / (5 - Real.sqrt ((9 * M + 1) / (M + 1))) := rfl
+
 /-- Exact optimal Poincaré constant `(M + 1) * (3 + √(9 - 8 / (M + 1))) / 4` on the open 5-path. -/
 noncomputable def patch5PathConst (M : ℝ) : ℝ := (M + 1) * (3 + Real.sqrt (9 - 8 / (M + 1))) / 4
+
 theorem patch5PathConst_def (M : ℝ) :
     patch5PathConst M = (M + 1) * (3 + Real.sqrt (9 - 8 / (M + 1))) / 4 := rfl
+
 /-- For `M ≥ 1`, `patch5Weight M = ![M, 1, 1, 1, M]` is quasi-monotone on the 5-cycle. -/
 theorem isQuasiMonotoneCycle_patch5 {M : ℝ} (hM : 1 ≤ M) :
     IsQuasiMonotoneCycle (patch5Weight M) := by
@@ -763,6 +839,7 @@ theorem isQuasiMonotoneCycle_patch5 {M : ℝ} (hM : 1 ≤ M) :
       List.isChain_cons_cons.mpr ⟨⟨Or.inl rfl, by linarith⟩, List.isChain_singleton _⟩⟩⟩
   · exact ⟨[4, 0], by decide, rfl, rfl, List.isChain_cons_cons.mpr ⟨⟨Or.inl rfl, by linarith⟩,
       List.isChain_singleton _⟩⟩
+
 private lemma patch5_sqrt_info {M : ℝ} (hM : 1 ≤ M) : let S := Real.sqrt ((9 * M + 1) / (M + 1))
     2 < S ∧ S < 3 ∧ (M + 1) * S ^ 2 = 9 * M + 1 := by
   intro S; have hM1 : 0 < M + 1 := by linarith
@@ -771,11 +848,13 @@ private lemma patch5_sqrt_info {M : ℝ} (hM : 1 ≤ M) : let S := Real.sqrt ((9
     (Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 3)).symm ▸
       Real.sqrt_lt_sqrt (by positivity) (by rw [div_lt_iff₀ hM1]; linarith), ?_⟩
   dsimp only [S]; rw [Real.sq_sqrt (by positivity)]; field_simp [hM1.ne']
+
 /-- Contrast-uniform upper bound `patch5CycleConst M ≤ 1` (and strict positivity) for `M ≥ 1`. -/
 theorem patch5CycleConst_le_one {M : ℝ} (hM : 1 ≤ M) :
     0 < patch5CycleConst M ∧ patch5CycleConst M ≤ 1 := by
   obtain ⟨_, hlt3, _⟩ := patch5_sqrt_info hM; rw [patch5CycleConst]
   exact ⟨div_pos (by norm_num) (by linarith), (div_le_one (by linarith)).mpr (by linarith)⟩
+
 /-- Linear contrast growth `(3 / 2) * M ≤ patch5PathConst M` for `M ≥ 1` on the open 5-path. -/
 theorem patch5PathConst_ge_linear {M : ℝ} (hM : 1 ≤ M) : (3 / 2 : ℝ) * M ≤ patch5PathConst M := by
   have hM1 : 0 < M + 1 := by linarith
@@ -785,6 +864,7 @@ theorem patch5PathConst_ge_linear {M : ℝ} (hM : 1 ≤ M) : (3 / 2 : ℝ) * M �
     nlinarith [mul_nonneg hM1.le (by linarith : 0 ≤ S), sq_nonneg ((M + 1) * S - (3 * M - 3))]
   rw [patch5PathConst, show 9 - 8 / (M + 1) = (9 * M + 1) / (M + 1) by field_simp [hM1.ne']; ring]
   change (3 / 2 : ℝ) * M ≤ (M + 1) * (3 + S) / 4; linarith
+
 private lemma patch5_energies_eval {M : ℝ} (hM : 0 < M) (v : Fin 5 → ℝ) :
     harmonicPathEnergy (patch5Weight M) v = (2 * M / (M + 1)) * ((v 1 - v 0) ^ 2 + (v 4 - v 3) ^ 2)
       + (v 2 - v 1) ^ 2 + (v 3 - v 2) ^ 2 ∧ harmonicCycleEnergy (patch5Weight M) v =
@@ -802,6 +882,7 @@ private lemma patch5_energies_eval {M : ℝ} (hM : 0 < M) (v : Fin 5 → ℝ) :
     show harmonicMean M 1 = 2 * M / (M + 1) by rw [harmonicMean_def]; ring,
     show harmonicMean 1 M = 2 * M / (M + 1) by rw [harmonicMean_def]; ring,
     harmonicMean_self one_ne_zero, harmonicMean_self hM.ne']; ring
+
 private lemma patch5_even_odd_decomp {M : ℝ} (hM : 1 ≤ M) (α : Fin 5 → ℝ) :
     let γ : Fin 5 → ℝ := fun j ↦ α j - weightedMean (patch5Weight M) α
     let a_e : ℝ := (γ 0 + γ 4) / 2; let b_e : ℝ := (γ 1 + γ 3) / 2
@@ -834,6 +915,7 @@ private lemma patch5_even_odd_decomp {M : ℝ} (hM : 1 ≤ M) (α : Fin 5 → �
     h2, h3, h4, hγ2]; dsimp only [a_e, b_e, c_e, a_o, b_o]; ring,
     by rw [hsp, hp_γ, hγ2]; dsimp only [a_e, b_e, c_e, a_o, b_o]; field_simp [hM1]; ring,
     by rw [hsc, hc_γ, ← hsp]; dsimp only [a_o]; ring⟩
+
 private lemma patch5_quad_identities {M : ℝ} (hM : 1 ≤ M) (a b : ℝ) :
     let S := Real.sqrt ((9 * M + 1) / (M + 1))
     let D1 := 7 * M + 3 + 3 * (M + 1) * S; let B1 := 2 * M * (M - 1 + (M + 1) * S)
@@ -850,6 +932,7 @@ private lemma patch5_quad_identities {M : ℝ} (hM : 1 ≤ M) (a b : ℝ) :
   refine ⟨?_, ?_, ?_⟩ <;> field_simp [hM1] <;> [linear_combination M * (M + 1) * (2 * M + 3) *
     a ^ 2 * hS_sq; linear_combination M * (M + 1) * a ^ 2 * hS_sq;
     linear_combination M * (M + 1) * a ^ 2 * hS_sq]
+
 private lemma patch5_sector_bounds {M : ℝ} (hM : 1 ≤ M) (a b : ℝ) :
     ((5 - Real.sqrt ((9 * M + 1) / (M + 1))) / 2) *
       (2 * M * a ^ 2 + 2 * b ^ 2 + (-2 * M * a - 2 * b) ^ 2) ≤
@@ -866,6 +949,7 @@ private lemma patch5_sector_bounds {M : ℝ} (hM : 1 ≤ M) (a b : ℝ) :
     by linarith [nonneg_of_mul_nonneg_right (hq3 ▸ add_nonneg (sq_nonneg _)
       (mul_nonneg h8 (sq_nonneg a))) (mul_pos (by nlinarith) hM1)],
     by linarith [nonneg_of_mul_nonneg_right (hq2 ▸ sq_nonneg _) (mul_pos (by nlinarith) hM1)]⟩
+
 private lemma patch5PathConst_inv_eq {M : ℝ} (hM : 1 ≤ M) :
     patch5PathConst M = ((3 - Real.sqrt ((9 * M + 1) / (M + 1))) / 2)⁻¹ := by
   have hM1 : 0 < M + 1 := by linarith
@@ -873,6 +957,7 @@ private lemma patch5PathConst_inv_eq {M : ℝ} (hM : 1 ≤ M) :
   refine eq_inv_of_mul_eq_one_left ?_
   rw [patch5PathConst, show 9 - 8 / (M + 1) = (9 * M + 1) / (M + 1) by field_simp [hM1.ne']; ring]
   change ((M + 1) * (3 + S) / 4) * ((3 - S) / 2) = 1; linear_combination -hS_sq / 8
+
 /-- Exact weighted Poincaré inequality on the closed 5-cycle (`M ≥ 1`). -/
 theorem weightedVariance_patch5_cycle_le {M : ℝ} (hM : 1 ≤ M) (α : Fin 5 → ℝ) :
     weightedVariance (patch5Weight M) α ≤
@@ -893,6 +978,7 @@ theorem weightedVariance_patch5_cycle_le {M : ℝ} (hM : 1 ≤ M) (α : Fin 5 �
     rw [patch5CycleConst]; dsimp only [lam_cyc, S]; field_simp [hlam_pos.ne']]
   exact (inv_mul_cancel_left₀ hlam_pos.ne' _).symm.trans_le
     (mul_le_mul_of_nonneg_left hcomb (inv_pos.mpr hlam_pos).le)
+
 /-- Exact attainment of `patch5CycleConst M` on the closed 5-cycle (`M ≥ 1`). -/
 theorem exists_weightedVariance_patch5_cycle_eq {M : ℝ} (hM : 1 ≤ M) :
     ∃ α : Fin 5 → ℝ, 0 < weightedVariance (patch5Weight M) α ∧
@@ -932,6 +1018,7 @@ theorem exists_weightedVariance_patch5_cycle_eq {M : ℝ} (hM : 1 ≤ M) :
       show patch5CycleConst M = lam_cyc⁻¹ by
         rw [patch5CycleConst]; dsimp only [lam_cyc, S]; field_simp [hlam_pos.ne'],
       inv_mul_cancel_left₀ hlam_pos.ne']
+
 /-- Exact weighted Poincaré inequality on the open 5-path (`M ≥ 1`), omitting edge `(4, 0)`. -/
 theorem weightedVariance_patch5_path_le {M : ℝ} (hM : 1 ≤ M) (α : Fin 5 → ℝ) :
     weightedVariance (patch5Weight M) α ≤
@@ -954,6 +1041,7 @@ theorem weightedVariance_patch5_path_le {M : ℝ} (hM : 1 ≤ M) (α : Fin 5 →
     rw [hvar, hpath]; dsimp only [lam_path, S]; linarith
   rw [patch5PathConst_inv_eq hM]; exact (inv_mul_cancel_left₀ hlam_pos.ne' _).symm.trans_le
     (mul_le_mul_of_nonneg_left hcomb (inv_pos.mpr hlam_pos).le)
+
 /-- Exact attainment of `patch5PathConst M` on the open 5-path (`M ≥ 1`) by `![a, b, 0, -b, -a]`. -/
 theorem exists_weightedVariance_patch5_path_eq {M : ℝ} (hM : 1 ≤ M) :
     ∃ α : Fin 5 → ℝ, 0 < weightedVariance (patch5Weight M) α ∧

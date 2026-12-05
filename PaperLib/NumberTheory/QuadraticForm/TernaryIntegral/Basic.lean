@@ -76,18 +76,21 @@ def evalOver {R : Type*} [CommRing R] (f : TernaryForm) (v : Fin 3 → R) : R :=
 
 /-- Evaluation of a ternary quadratic form over `ℤ`. -/
 def eval (f : TernaryForm) (v : Fin 3 → ℤ) : ℤ := f.evalOver v
+
 @[simp, grind =] theorem eval_apply (f : TernaryForm) (v : Fin 3 → ℤ) : f.eval v =
     f.a * v 0 ^ 2 + f.b * v 1 ^ 2 + f.c * v 2 ^ 2 +
       f.r * v 1 * v 2 + f.s * v 0 * v 2 + f.t * v 0 * v 1 := rfl
 
 /-- Evaluation of a ternary quadratic form over `ℚ`. -/
 def evalRat (f : TernaryForm) (v : Fin 3 → ℚ) : ℚ := f.evalOver v
+
 @[simp, grind =] theorem evalRat_apply (f : TernaryForm) (v : Fin 3 → ℚ) : f.evalRat v =
     f.a * v 0 ^ 2 + f.b * v 1 ^ 2 + f.c * v 2 ^ 2 +
       f.r * v 1 * v 2 + f.s * v 0 * v 2 + f.t * v 0 * v 1 := rfl
 
 /-- Evaluation of a ternary quadratic form over `ℝ`. -/
 def evalReal (f : TernaryForm) (v : Fin 3 → ℝ) : ℝ := f.evalOver v
+
 @[simp, grind =] theorem evalReal_apply (f : TernaryForm) (v : Fin 3 → ℝ) : f.evalReal v =
     f.a * v 0 ^ 2 + f.b * v 1 ^ 2 + f.c * v 2 ^ 2 +
       f.r * v 1 * v 2 + f.s * v 0 * v 2 + f.t * v 0 * v 1 := rfl
@@ -95,6 +98,7 @@ def evalReal (f : TernaryForm) (v : Fin 3 → ℝ) : ℝ := f.evalOver v
 /-- Evaluation of a ternary quadratic form over `ℚ_[p]`. -/
 noncomputable def evalPadic (f : TernaryForm) (p : ℕ) [Fact p.Prime] (v : Fin 3 → ℚ_[p]) :
     ℚ_[p] := f.evalOver v
+
 @[simp, grind =] theorem evalPadic_apply (f : TernaryForm) (p : ℕ) [Fact p.Prime]
     (v : Fin 3 → ℚ_[p]) : f.evalPadic p v = f.a * v 0 ^ 2 + f.b * v 1 ^ 2 + f.c * v 2 ^ 2 +
       f.r * v 1 * v 2 + f.s * v 0 * v 2 + f.t * v 0 * v 1 := rfl
@@ -115,6 +119,7 @@ def gramMatrix (f : TernaryForm) : Matrix (Fin 3) (Fin 3) ℤ :=
     | 0, 0 => 2 * f.a | 0, 1 => f.t | 0, 2 => f.s
     | 1, 0 => f.t | 1, 1 => 2 * f.b | 1, 2 => f.r
     | 2, 0 => f.s | 2, 1 => f.r | 2, 2 => 2 * f.c
+
 @[simp, grind =] theorem gramMatrix_apply (f : TernaryForm) (i j : Fin 3) :
     f.gramMatrix i j = match i, j with
       | 0, 0 => 2 * f.a | 0, 1 => f.t | 0, 2 => f.s
@@ -157,6 +162,7 @@ theorem two_mul_evalPadic (f : TernaryForm) (p : ℕ) [Fact p.Prime] (v : Fin 3 
 /-- A ternary form is primitive if the gcd of its six coefficients is `1`. -/
 def IsPrimitive (f : TernaryForm) : Prop :=
   Int.gcd f.a (Int.gcd f.b (Int.gcd f.c (Int.gcd f.r (Int.gcd f.s f.t)))) = 1
+
 @[simp, grind =] theorem isPrimitive_iff {f : TernaryForm} : f.IsPrimitive ↔
     Int.gcd f.a (Int.gcd f.b (Int.gcd f.c (Int.gcd f.r (Int.gcd f.s f.t)))) = 1 := Iff.rfl
 
@@ -212,10 +218,15 @@ theorem det_gramMatrix (f : TernaryForm) : f.gramMatrix.det = 2 * f.discriminant
   rw [Matrix.det_fin_three, discriminant]; simp only [gramMatrix_apply]; ring
 
 /-- Cofactor `M₁₁`. -/ def cofactor11 (f : TernaryForm) : ℤ := 4 * f.b * f.c - f.r ^ 2
+
 /-- Cofactor `M₂₂`. -/ def cofactor22 (f : TernaryForm) : ℤ := 4 * f.a * f.c - f.s ^ 2
+
 /-- Cofactor `M₃₃`. -/ def cofactor33 (f : TernaryForm) : ℤ := 4 * f.a * f.b - f.t ^ 2
+
 /-- Cofactor `M₂₃`. -/ def cofactor23 (f : TernaryForm) : ℤ := f.s * f.t - 2 * f.a * f.r
+
 /-- Cofactor `M₁₃`. -/ def cofactor13 (f : TernaryForm) : ℤ := f.r * f.t - 2 * f.b * f.s
+
 /-- Cofactor `M₁₂`. -/ def cofactor12 (f : TernaryForm) : ℤ := f.r * f.s - 2 * f.c * f.t
 
 /-- The symmetric cofactor (adjugate) matrix of `f.gramMatrix`. -/
@@ -224,6 +235,7 @@ def cofactorMatrix (f : TernaryForm) : Matrix (Fin 3) (Fin 3) ℤ := Matrix.of f
   | 0, 0 => f.cofactor11 | 0, 1 => f.cofactor12 | 0, 2 => f.cofactor13
   | 1, 0 => f.cofactor12 | 1, 1 => f.cofactor22 | 1, 2 => f.cofactor23
   | 2, 0 => f.cofactor13 | 2, 1 => f.cofactor23 | 2, 2 => f.cofactor33
+
 @[simp, grind =] theorem cofactorMatrix_apply (f : TernaryForm) (i j : Fin 3) :
     f.cofactorMatrix i j = match i, j with
       | 0, 0 => f.cofactor11 | 0, 1 => f.cofactor12 | 0, 2 => f.cofactor13
@@ -387,6 +399,7 @@ theorem toIntegralLattice_level {f : TernaryForm} (hd : f.discriminant ≠ 0) :
 
 /-- A ternary form `f` is positive definite if `f(v) > 0` for all nonzero `v : Fin 3 → ℝ`. -/
 def IsPosDef (f : TernaryForm) : Prop := ∀ v : Fin 3 → ℝ, v ≠ 0 → 0 < f.evalReal v
+
 @[simp, grind =] theorem isPosDef_iff {f : TernaryForm} :
     f.IsPosDef ↔ ∀ v : Fin 3 → ℝ, v ≠ 0 → 0 < f.evalReal v := Iff.rfl
 
@@ -533,6 +546,7 @@ theorem IsPosDef.finite_reprSet {f : TernaryForm} (hf : f.IsPosDef) (n : ℕ) :
 unimodular `U : Matrix (Fin 3) (Fin 3) ℤ`. -/
 def Equiv (f g : TernaryForm) : Prop :=
   ∃ U : Matrix (Fin 3) (Fin 3) ℤ, IsUnit U.det ∧ Uᵀ * f.gramMatrix * U = g.gramMatrix
+
 @[simp, grind =] theorem equiv_iff {f g : TernaryForm} : Equiv f g ↔
     ∃ U : Matrix (Fin 3) (Fin 3) ℤ, IsUnit U.det ∧ Uᵀ * f.gramMatrix * U = g.gramMatrix :=
   Iff.rfl
@@ -638,6 +652,7 @@ abbrev FormClass : Type := Quotient setoid
 
 /-- The equivalence class `[f]` of a ternary form `f`. -/
 def toClass (f : TernaryForm) : FormClass := Quotient.mk setoid f
+
 @[simp] theorem toClass_eq_toClass_iff {f g : TernaryForm} : toClass f = toClass g ↔ Equiv f g :=
   Quotient.eq
 
@@ -945,6 +960,7 @@ theorem SameGenus.isPosDef_iff {f g : TernaryForm} (h : f.SameGenus g) :
 /-- `f` is isotropic at `p` if `f(v) = 0` for some nonzero `v : Fin 3 → ℚ_[p]`. -/
 def IsIsotropicAt (f : TernaryForm) (p : ℕ) [Fact p.Prime] : Prop :=
   ∃ v : Fin 3 → ℚ_[p], v ≠ 0 ∧ f.evalPadic p v = 0
+
 @[simp, grind =] theorem isIsotropicAt_iff {f : TernaryForm} (p : ℕ) [Fact p.Prime] :
     f.IsIsotropicAt p ↔ ∃ v : Fin 3 → ℚ_[p], v ≠ 0 ∧ f.evalPadic p v = 0 := Iff.rfl
 
@@ -981,6 +997,7 @@ theorem Equiv.isIsotropicAt_iff {f g : TernaryForm} (h : Equiv f g) (p : ℕ) [F
 /-- Local isotropy at `p`, well-defined on equivalence classes `FormClass`. -/
 def IsIsotropicAtClass (c : FormClass) (p : ℕ) [Fact p.Prime] : Prop :=
   Quotient.liftOn c (fun f ↦ f.IsIsotropicAt p) (fun _ _ h ↦ propext (h.isIsotropicAt_iff p))
+
 @[simp, grind =] theorem isIsotropicAtClass_toClass (f : TernaryForm) (p : ℕ) [Fact p.Prime] :
     IsIsotropicAtClass (toClass f) p ↔ f.IsIsotropicAt p := Iff.rfl
 
@@ -990,6 +1007,7 @@ def GenusClassSet (N d : ℕ) (S : Finset ℕ) : Set FormClass :=
   {c : FormClass | ∃ f : TernaryForm, c = toClass f ∧ f.IsPrimitive ∧ f.IsPosDef ∧
     f.level = N ∧ f.discriminant = (d : ℤ) ∧
     ∀ (p : ℕ) [Fact p.Prime], ¬ f.IsIsotropicAt p ↔ p ∈ S}
+
 @[simp, grind =] theorem mem_genusClassSet_iff {N d : ℕ} {S : Finset ℕ} {c : FormClass} :
     c ∈ GenusClassSet N d S ↔
       ∃ f : TernaryForm, c = toClass f ∧ f.IsPrimitive ∧ f.IsPosDef ∧

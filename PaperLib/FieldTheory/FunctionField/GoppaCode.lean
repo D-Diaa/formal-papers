@@ -52,10 +52,12 @@ variable {k F : Type*} [Field k] [Field F] [Algebra k F]
 noncomputable def evalAtRational {P : Place k F} (hP : P.degree = 1) : P.integers →ₐ[k] k :=
   (P.residueFieldEquivOfDegreeEqOne hP).symm.toAlgHom.comp
     (IsScalarTower.toAlgHom k P.integers P.ResidueField)
+
 /-- Definitional formula for `TauCeti.Place.evalAtRational`. -/
 theorem evalAtRational_def {P : Place k F} (hP : P.degree = 1) :
     P.evalAtRational hP = (P.residueFieldEquivOfDegreeEqOne hP).symm.toAlgHom.comp
       (IsScalarTower.toAlgHom k P.integers P.ResidueField) := (rfl)
+
 /-- Evaluation formula for `P.evalAtRational hP` via `residueFieldEquivOfDegreeEqOne` and
 `IsLocalRing.residue`. -/
 theorem evalAtRational_apply {P : Place k F} (hP : P.degree = 1) (z : P.integers) :
@@ -63,15 +65,18 @@ theorem evalAtRational_apply {P : Place k F} (hP : P.degree = 1) (z : P.integers
       (P.residueFieldEquivOfDegreeEqOne hP).symm (IsLocalRing.residue P.integers z) := by
   rw [evalAtRational_def, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
     IsScalarTower.toAlgHom_apply, IsLocalRing.ResidueField.algebraMap_eq]
+
 /-- Mapping `P.evalAtRational hP z` into `P.ResidueField` recovers the residue of `z`. -/
 @[simp, grind =]
 theorem algebraMap_evalAtRational {P : Place k F} (hP : P.degree = 1) (z : P.integers) :
     algebraMap k P.ResidueField (P.evalAtRational hP z) = IsLocalRing.residue P.integers z := by
   rw [evalAtRational_apply, ← P.residueFieldEquivOfDegreeEqOne_apply hP, AlgEquiv.apply_symm_apply]
+
 /-- Evaluating a constant `c : k` at a rational place returns `c`. -/
 @[grind =]
 theorem evalAtRational_algebraMap {P : Place k F} (hP : P.degree = 1) (c : k) :
     P.evalAtRational hP (algebraMap k P.integers c) = c := AlgHom.commutes (P.evalAtRational hP) c
+
 /-- Every `z ∈ 𝒪_P` at a rational place `P` satisfies `v_P(z - P.evalAtRational hP z) < 1`. -/
 theorem valuation_sub_evalAtRational_lt_one {P : Place k F} (hP : P.degree = 1) (z : P.integers) :
     P.valuation ((z : F) - algebraMap k F (P.evalAtRational hP z)) < 1 := by
@@ -80,33 +85,39 @@ theorem valuation_sub_evalAtRational_lt_one {P : Place k F} (hP : P.degree = 1) 
     rw [AddSubgroupClass.coe_sub, P.coe_algebraMap_constants]
   rw [← hcoe, ← P.residue_eq_zero_iff_valuation_lt_one, map_sub, sub_eq_zero,
     ← P.algebraMap_residueField, P.algebraMap_evalAtRational hP]
+
 /-- Additive form of `valuation_sub_evalAtRational_lt_one` when `(z : F) - c ≠ 0`. -/
 theorem one_le_ord_sub_evalAtRational {P : Place k F} (hP : P.degree = 1) {z : P.integers}
     (hz : (z : F) - algebraMap k F (P.evalAtRational hP z) ≠ 0) :
     1 ≤ P.ord ((z : F) - algebraMap k F (P.evalAtRational hP z)) := by
   have hpos := (P.valuation_lt_one_iff_ord_pos hz).mp (P.valuation_sub_evalAtRational_lt_one hP z)
   omega
+
 /-- Uniqueness characterization: `P.evalAtRational hP z = c ↔ v_P(z - c) < 1`. -/
 theorem evalAtRational_eq_iff_valuation_sub_lt_one {P : Place k F} (hP : P.degree = 1)
     (z : P.integers) (c : k) :
     P.evalAtRational hP z = c ↔ P.valuation ((z : F) - algebraMap k F c) < 1 :=
   ⟨fun h ↦ h ▸ P.valuation_sub_evalAtRational_lt_one hP z, fun hc ↦
     P.eq_of_valuation_sub_lt_one (P.valuation_sub_evalAtRational_lt_one hP z) hc⟩
+
 /-- Unique existence of `c ∈ k` satisfying `v_P(z - c) < 1` for `z ∈ 𝒪_P` at a rational place. -/
 theorem existsUnique_valuation_sub_lt_one {P : Place k F} (hP : P.degree = 1) (z : P.integers) :
     ∃! c : k, P.valuation ((z : F) - algebraMap k F c) < 1 :=
   ⟨P.evalAtRational hP z, P.valuation_sub_evalAtRational_lt_one hP z, fun c hc ↦
     ((P.evalAtRational_eq_iff_valuation_sub_lt_one hP z c).mpr hc).symm⟩
+
 /-- `P.evalAtRational hP z = 0` iff `z` belongs to the maximal ideal of `P.integers`. -/
 @[simp, grind =]
 theorem evalAtRational_eq_zero_iff {P : Place k F} (hP : P.degree = 1) (z : P.integers) :
     P.evalAtRational hP z = 0 ↔ z ∈ IsLocalRing.maximalIdeal P.integers := by
   rw [P.evalAtRational_eq_iff_valuation_sub_lt_one hP z 0, map_zero, sub_zero,
     P.mem_maximalIdeal_iff_valuation_lt_one]
+
 /-- `P.evalAtRational hP z = 0` iff `P.valuation (z : F) < 1`. -/
 theorem evalAtRational_eq_zero_iff_valuation_lt_one {P : Place k F} (hP : P.degree = 1)
     (z : P.integers) : P.evalAtRational hP z = 0 ↔ P.valuation (z : F) < 1 := by
   rw [P.evalAtRational_eq_zero_iff hP, P.mem_maximalIdeal_iff_valuation_lt_one]
+
 /-- Evaluating `RatFunc.X` at the finite rational place `P_{X - a}` returns `a`. -/
 @[simp, grind =]
 theorem evalAtRational_X_adicOfIrreducible_X_sub_C (a : k) :
@@ -114,6 +125,7 @@ theorem evalAtRational_X_adicOfIrreducible_X_sub_C (a : k) :
         (degree_adicOfIrreducible_X_sub_C a) ⟨RatFunc.X, X_mem_integers_adicOfIrreducible _⟩ = a :=
   (algebraMap k (adicOfIrreducible (irreducible_X_sub_C a)).ResidueField).injective <| by
     rw [algebraMap_evalAtRational, residue_X_adicOfIrreducible_X_sub_C]
+
 /-- Evaluating any polynomial `p ∈ k[X]` (in `RatFunc k`) at `P_{X - a}` computes `p.eval a`. -/
 @[grind =]
 theorem evalAtRational_algebraMap_polynomial_adicOfIrreducible_X_sub_C (a : k) (p : k[X]) :
@@ -150,6 +162,7 @@ theorem mem_integers_of_mem_riemannRochSpace {G : Divisor k F} {Q : Place k F}
     (hG : G.coeff Q = 0) {f : F} (hf : f ∈ riemannRochSpace G) : f ∈ Q.integers := by
   rw [Place.mem_integers_iff]
   have h := mem_riemannRochSpace_iff.mp hf Q; rwa [hG, WithZero.exp_zero] at h
+
 /-- **Goppa functional evaluation map** `ev_{P, G} : L(G) →ₗ[k] (ι → k)`, `f ↦ (ev_{P_i}(f))_i`. -/
 noncomputable def goppaEvalLinearMap {P : ι → Place k F} (hP : ∀ i, (P i).degree = 1)
     {G : Divisor k F} (hG : ∀ i, G.coeff (P i) = 0) : riemannRochSpace G →ₗ[k] (ι → k) where
@@ -164,26 +177,31 @@ noncomputable def goppaEvalLinearMap {P : ι → Place k F} (hP : ∀ i, (P i).d
         (P i).integers) = c • ⟨f.1, mem_integers_of_mem_riemannRochSpace (hG i) f.2⟩ :=
       Subtype.ext (by simp [Algebra.smul_def])
     rw [RingHom.id_apply, Pi.smul_apply, hsmul, AlgHom.map_smul_of_tower]
+
 /-- Coordinatewise evaluation formula for `goppaEvalLinearMap`. -/
 @[simp, grind =]
 theorem goppaEvalLinearMap_apply {P : ι → Place k F} (hP : ∀ i, (P i).degree = 1)
     {G : Divisor k F} (hG : ∀ i, G.coeff (P i) = 0) (f : riemannRochSpace G) (i : ι) :
     goppaEvalLinearMap hP hG f i =
       (P i).evalAtRational (hP i) ⟨f.1, mem_integers_of_mem_riemannRochSpace (hG i) f.2⟩ := (rfl)
+
 /-- The **functional Goppa code** `C_L(P, G) = im(ev_{P, G}) : LinearCode k ι`. -/
 noncomputable def goppaEvalCode {P : ι → Place k F} (hP : ∀ i, (P i).degree = 1)
     {G : Divisor k F} (hG : ∀ i, G.coeff (P i) = 0) : LinearCode k ι :=
   LinearMap.range (goppaEvalLinearMap hP hG)
+
 /-- Definitional formula for `TauCeti.Divisor.goppaEvalCode`. -/
 theorem goppaEvalCode_def {P : ι → Place k F} (hP : ∀ i, (P i).degree = 1)
     {G : Divisor k F} (hG : ∀ i, G.coeff (P i) = 0) :
     goppaEvalCode hP hG = LinearMap.range (goppaEvalLinearMap hP hG) := (rfl)
+
 /-- Membership in `goppaEvalCode hP hG` is existence of a preimage in `riemannRochSpace G`. -/
 @[simp, grind =]
 theorem mem_goppaEvalCode_iff {P : ι → Place k F} {hP : ∀ i, (P i).degree = 1}
     {G : Divisor k F} {hG : ∀ i, G.coeff (P i) = 0} {c : ι → k} :
     c ∈ goppaEvalCode hP hG ↔ ∃ f : riemannRochSpace G, goppaEvalLinearMap hP hG f = c :=
   LinearMap.mem_range
+
 private theorem coeff_sum_ofPoint_eq_one {P : ι → Place k F} (hPinj : Function.Injective P)
     {S : Finset ι} {i : ι} (hi : i ∈ S) :
     (∑ j ∈ S, WeilDivisor.ofPoint (P j)).coeff (P i) = 1 := by
@@ -191,6 +209,7 @@ private theorem coeff_sum_ofPoint_eq_one {P : ι → Place k F} (hPinj : Functio
   · exact WeilDivisor.coeff_ofPoint_self (P i)
   · exact fun j _ hji ↦ WeilDivisor.coeff_ofPoint_of_ne (hPinj.ne hji.symm)
   · exact fun h ↦ absurd hi h
+
 private theorem coeff_sum_ofPoint_eq_zero {P : ι → Place k F} {S : Finset ι} {Q : Place k F}
     (hQ : ∀ i ∈ S, Q ≠ P i) : (∑ j ∈ S, WeilDivisor.ofPoint (P j)).coeff Q = 0 := by
   rw [WeilDivisor.coeff, Finsupp.finsetSum_apply]
@@ -201,32 +220,39 @@ variable {k F ι : Type*} [Field k] [Field F] [Algebra k F] [Fintype ι]
 /-- The **Goppa evaluation divisor** `D_P = ∑ i : ι, P_i` associated to `P : ι → Place k F`. -/
 noncomputable def goppaEvalDivisor (P : ι → Place k F) : Divisor k F :=
   ∑ i : ι, WeilDivisor.ofPoint (P i)
+
 /-- Definitional formula for `TauCeti.Divisor.goppaEvalDivisor`. -/
 theorem goppaEvalDivisor_def (P : ι → Place k F) :
     goppaEvalDivisor P = ∑ i : ι, WeilDivisor.ofPoint (P i) := (rfl)
+
 /-- The Goppa evaluation divisor `goppaEvalDivisor P` is effective (`0 ≤ D_P`). -/
 @[simp]
 theorem goppaEvalDivisor_nonneg (P : ι → Place k F) : 0 ≤ goppaEvalDivisor P :=
   Finset.sum_nonneg fun i _ ↦ WeilDivisor.ofPoint_nonneg (P i)
+
 /-- For `P` injective, `goppaEvalDivisor P = WeilDivisor.ofFinset (Finset.univ.image P)`. -/
 theorem goppaEvalDivisor_eq_ofFinset [DecidableEq (Place k F)] {P : ι → Place k F}
     (hPinj : Function.Injective P) :
     goppaEvalDivisor P = WeilDivisor.ofFinset (Finset.univ.image P) := by
   rw [goppaEvalDivisor_def, WeilDivisor.ofFinset_eq_sum,
     Finset.sum_image fun i _ j _ hij ↦ hPinj hij]
+
 /-- For injective `P`, the coefficient of `goppaEvalDivisor P` at `P i` is `1`. -/
 @[simp]
 theorem coeff_goppaEvalDivisor_apply {P : ι → Place k F} (hPinj : Function.Injective P) (i : ι) :
     (goppaEvalDivisor P).coeff (P i) = 1 :=
   coeff_sum_ofPoint_eq_one hPinj (Finset.mem_univ i)
+
 /-- Outside `{P i | i : ι}`, `goppaEvalDivisor P` has coefficient `0`. -/
 theorem coeff_goppaEvalDivisor_of_forall_ne {P : ι → Place k F} {Q : Place k F}
     (hQ : ∀ i, Q ≠ P i) : (goppaEvalDivisor P).coeff Q = 0 :=
   coeff_sum_ofPoint_eq_zero fun i _ ↦ hQ i
+
 private lemma coeff_sub_goppaEvalDivisor_apply {P : ι → Place k F} (hPinj : Function.Injective P)
     {G : Divisor k F} (hG : ∀ i, G.coeff (P i) = 0) (i : ι) :
     (G - goppaEvalDivisor P).coeff (P i) = -1 := by
   rw [WeilDivisor.coeff_sub, hG i, coeff_goppaEvalDivisor_apply hPinj i, zero_sub]
+
 /-- Coefficient of `goppaEvalDivisor P` for injective `P`: `1` on `Set.range P`, `0` elsewhere. -/
 theorem coeff_goppaEvalDivisor {P : ι → Place k F} [DecidablePred (· ∈ Set.range P)]
     (hPinj : Function.Injective P) (Q : Place k F) :
@@ -234,6 +260,7 @@ theorem coeff_goppaEvalDivisor {P : ι → Place k F} [DecidablePred (· ∈ Set
   split_ifs with hQ
   · obtain ⟨i, rfl⟩ := hQ; exact coeff_goppaEvalDivisor_apply hPinj i
   · exact coeff_goppaEvalDivisor_of_forall_ne fun i h ↦ hQ ⟨i, h.symm⟩
+
 /-- A place `Q` belongs to `(goppaEvalDivisor P).support` iff `Q = P i` for some `i : ι`. -/
 @[grind =]
 theorem mem_support_goppaEvalDivisor {P : ι → Place k F} {Q : Place k F} :
@@ -250,38 +277,46 @@ theorem mem_support_goppaEvalDivisor {P : ι → Place k F} {Q : Place k F} :
         (fun j _ ↦ WeilDivisor.coeff_nonneg (WeilDivisor.ofPoint_nonneg (P j)) (P i))
         (Finset.mem_univ i)
     omega
+
 /-- Weighted degree of `goppaEvalDivisor P`: the sum of the degrees of the places `P i`. -/
 theorem degree_goppaEvalDivisor_eq_sum (P : ι → Place k F) :
     Divisor.degree (goppaEvalDivisor P) = ∑ i : ι, ((P i).degree : ℤ) := by
   rw [goppaEvalDivisor_def, map_sum]; exact Finset.sum_congr rfl fun i _ ↦ degree_ofPoint (P i)
+
 /-- When every `P i` is rational (`(P i).degree = 1`), `goppaEvalDivisor P` has degree `|ι|`. -/
 @[simp, grind =]
 theorem degree_goppaEvalDivisor {P : ι → Place k F} (hP : ∀ i, (P i).degree = 1) :
     Divisor.degree (goppaEvalDivisor P) = Fintype.card ι := by
   rw [degree_goppaEvalDivisor_eq_sum]; simp [hP]
+
 /-- **Goppa differential map** `res_{P, G} : Ω_F(G - D_P) →ₗ[k] (ι → k)`, `ω ↦ (ω_{P_i}(1))_i`. -/
 noncomputable def goppaDiffLinearMap (P : ι → Place k F) (G : Divisor k F) :
     ↥(weilDifferentialFiltration (G - goppaEvalDivisor P)) →ₗ[k] (ι → k) where
   toFun ω i := repartitionDualComponent ω.1 (P i) 1
   map_add' ω η := funext fun i ↦ by simp
   map_smul' c ω := funext fun i ↦ by simp
+
 /-- Coordinatewise formula for `goppaDiffLinearMap` via local repartition dual components. -/
 @[simp, grind =]
 theorem goppaDiffLinearMap_apply (P : ι → Place k F) (G : Divisor k F)
     (ω : ↥(weilDifferentialFiltration (G - goppaEvalDivisor P))) (i : ι) :
     goppaDiffLinearMap P G ω i = repartitionDualComponent ω.1 (P i) 1 := (rfl)
+
 /-- The **differential Goppa code** `C_Ω(P, G) = im(res_{P, G}) : LinearCode k ι`. -/
 noncomputable def goppaDiffCode (P : ι → Place k F) (G : Divisor k F) : LinearCode k ι :=
   LinearMap.range (goppaDiffLinearMap P G)
+
 /-- Definitional formula for `TauCeti.Divisor.goppaDiffCode`. -/
 theorem goppaDiffCode_def (P : ι → Place k F) (G : Divisor k F) :
     goppaDiffCode P G = LinearMap.range (goppaDiffLinearMap P G) := (rfl)
+
 /-- Membership in `goppaDiffCode P G` is existence of a preimage in `Ω_F(G - D_P)`. -/
 @[simp, grind =]
 theorem mem_goppaDiffCode_iff {P : ι → Place k F} {G : Divisor k F} {w : ι → k} :
     w ∈ goppaDiffCode P G ↔
       ∃ ω : ↥(weilDifferentialFiltration (G - goppaEvalDivisor P)),
         goppaDiffLinearMap P G ω = w := LinearMap.mem_range
+
 /-- Bridge from Weil local components to Laurent residues: writing a Weil differential as
 `z_i · dt_i` for a separating uniformizer `t_i` at a rational place `Q` identifies
 `(z_i · dt_i)_Q(1)` with `res_{Q, t_i}(z_i)`. -/
@@ -297,6 +332,7 @@ theorem repartitionDualComponent_one_repartitionDualMul_weilDifferentialOfSepara
   have hres : Q.residue hQ ht₀ = Q.residue hQ ht := by simp only [map_zero, sub_zero]
   rw [repartitionDualComponent_repartitionDualMul, mul_one,
     repartitionDualComponent_weilDifferentialOfSeparating hF htr hQ ht₀, hres]
+
 /-- Residue bridge for `goppaDiffLinearMap` at a rational place `P i` with uniformizer `t`. -/
 theorem goppaDiffLinearMap_apply_eq_residue (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) {P : ι → Place k F} {G : Divisor k F}
@@ -330,6 +366,7 @@ private theorem valuation_le_exp_neg_one_of_lt_one {Q : Place k F} {x : F}
   · simp
   · have hpos := (Q.valuation_lt_one_iff_ord_pos hx).mp hlt
     rw [Q.valuation_eq_exp_neg_ord hx, WithZero.exp_le_exp]; omega
+
 /-- `f ∈ L(G)` vanishes under `goppaEvalLinearMap hP hG` if and only if `f ∈ L(G - D_P)`. -/
 theorem goppaEvalLinearMap_eq_zero_iff {P : ι → Place k F} (hPinj : Function.Injective P)
     (hP : ∀ i, (P i).degree = 1) {G : Divisor k F} (hG : ∀ i, G.coeff (P i) = 0)
@@ -353,6 +390,7 @@ theorem goppaEvalLinearMap_eq_zero_iff {P : ι → Place k F} (hPinj : Function.
     have h := hf (P i)
     rw [coeff_sub_goppaEvalDivisor_apply hPinj hG i] at h
     exact h.trans_lt (WithZero.exp_lt_exp.mpr (by omega))
+
 /-- The kernel of `goppaEvalLinearMap hP hG : L(G) →ₗ[k] (ι → k)` is `L(G - D_P)` inside `L(G)`. -/
 theorem ker_goppaEvalLinearMap {P : ι → Place k F} (hPinj : Function.Injective P)
     (hP : ∀ i, (P i).degree = 1) {G : Divisor k F} (hG : ∀ i, G.coeff (P i) = 0) :
@@ -361,6 +399,7 @@ theorem ker_goppaEvalLinearMap {P : ι → Place k F} (hPinj : Function.Injectiv
   ext f
   rw [LinearMap.mem_ker, Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply]
   exact goppaEvalLinearMap_eq_zero_iff hPinj hP hG f
+
 /-- Canonical `k`-linear isomorphism `L(G) ⧸ L(G - D_P) ≃ₗ[k] C_L(P, G)`. -/
 noncomputable def goppaEvalQuotientEquiv {P : ι → Place k F} (hPinj : Function.Injective P)
     (hP : ∀ i, (P i).degree = 1) {G : Divisor k F} (hG : ∀ i, G.coeff (P i) = 0) :
@@ -369,6 +408,7 @@ noncomputable def goppaEvalQuotientEquiv {P : ι → Place k F} (hPinj : Functio
       goppaEvalCode hP hG :=
   (Submodule.quotEquivOfEq _ _ (ker_goppaEvalLinearMap hPinj hP hG).symm).trans
     (LinearMap.quotKerEquivRange (goppaEvalLinearMap hP hG))
+
 /-- `goppaEvalQuotientEquiv` acts on quotient classes by applying `goppaEvalLinearMap`. -/
 @[simp]
 theorem goppaEvalQuotientEquiv_mk {P : ι → Place k F} (hPinj : Function.Injective P)
@@ -376,6 +416,7 @@ theorem goppaEvalQuotientEquiv_mk {P : ι → Place k F} (hPinj : Function.Injec
     (f : riemannRochSpace G) :
     (goppaEvalQuotientEquiv hPinj hP hG (Submodule.Quotient.mk f) : ι → k) =
       goppaEvalLinearMap hP hG f := (rfl)
+
 /-- Exact dimension formula `dim_k C_L(P, G) = ℓ(G) - ℓ(G - D_P)` (with `ℓ(G - D_P) ≤ ℓ(G)`). -/
 theorem finrank_goppaEvalCode (hF : IsFunctionField k F) {P : ι → Place k F}
     (hPinj : Function.Injective P) (hP : ∀ i, (P i).degree = 1) {G : Divisor k F}
@@ -391,6 +432,7 @@ theorem finrank_goppaEvalCode (hF : IsFunctionField k F) {P : ι → Place k F}
   have hquot := Submodule.finrank_quotient_add_finrank
     ((riemannRochSpace (G - goppaEvalDivisor P)).submoduleOf (riemannRochSpace G))
   rw [(goppaEvalQuotientEquiv hPinj hP hG).finrank_eq, hsub, ← dim_def G] at hquot; omega
+
 /-- Integer-cast form `(dim_k C_L(P, G) : ℤ) = ℓ(G) - ℓ(G - D_P)`. -/
 theorem intCast_finrank_goppaEvalCode (hF : IsFunctionField k F) {P : ι → Place k F}
     (hPinj : Function.Injective P) (hP : ∀ i, (P i).degree = 1) {G : Divisor k F}
@@ -399,6 +441,7 @@ theorem intCast_finrank_goppaEvalCode (hF : IsFunctionField k F) {P : ι → Pla
       (G.dim : ℤ) - ((G - goppaEvalDivisor P).dim : ℤ) := by
   rw [finrank_goppaEvalCode hF hPinj hP hG,
     Nat.cast_sub (dim_mono hF (sub_le_self G (goppaEvalDivisor_nonneg P)))]
+
 /-- When `deg G < |ι|`, `L(G - D_P) = ⊥` and `goppaEvalLinearMap hP hG` is injective. -/
 theorem goppaEvalLinearMap_injective_of_degree_lt (hF : IsFunctionField k F) {P : ι → Place k F}
     (hPinj : Function.Injective P) (hP : ∀ i, (P i).degree = 1) {G : Divisor k F}
@@ -409,6 +452,7 @@ theorem goppaEvalLinearMap_injective_of_degree_lt (hF : IsFunctionField k F) {P 
   rw [← LinearMap.ker_eq_bot, ker_goppaEvalLinearMap hPinj hP hG,
     riemannRochSpace_eq_bot_of_degree_neg hF hneg, Submodule.submoduleOf, Submodule.comap_bot,
     Submodule.ker_subtype]
+
 /-- When `deg G < |ι|`, the functional Goppa code has dimension `ℓ(G)`. -/
 theorem finrank_goppaEvalCode_of_degree_lt (hF : IsFunctionField k F) {P : ι → Place k F}
     (hPinj : Function.Injective P) (hP : ∀ i, (P i).degree = 1) {G : Divisor k F}
@@ -417,6 +461,7 @@ theorem finrank_goppaEvalCode_of_degree_lt (hF : IsFunctionField k F) {P : ι �
   have hneg : Divisor.degree (G - goppaEvalDivisor P) < 0 := by
     rw [degree_sub, degree_goppaEvalDivisor hP]; omega
   rw [finrank_goppaEvalCode hF hPinj hP hG, dim_eq_zero_of_degree_neg hF hneg, Nat.sub_zero]
+
 /-- **Designed weight lower bound**: every nonzero `c ∈ C_L(P, G)` has `|ι| - deg G ≤ wt(c)`. -/
 theorem sub_degree_le_hammingNorm_of_mem_goppaEvalCode [DecidableEq k] (hF : IsFunctionField k F)
     {P : ι → Place k F} (hPinj : Function.Injective P) (hP : ∀ i, (P i).degree = 1)
@@ -451,6 +496,7 @@ theorem sub_degree_le_hammingNorm_of_mem_goppaEvalCode [DecidableEq k] (hF : IsF
   have hZcard : Z.card + hammingNorm (goppaEvalLinearMap hP hG f) = Fintype.card ι := by
     simpa [Z, hnorm] using hpart
   omega
+
 private lemma le_hammingMinDist_of_forall_le_hammingNorm [DecidableEq k] {C : LinearCode k ι}
     (hne : C ≠ ⊥) {b : ℤ} (hb : ∀ c ∈ C, c ≠ 0 → b ≤ hammingNorm c) :
     b ≤ (Set.hammingMinDist (C : Set (ι → k)) : ℤ) := by
@@ -458,6 +504,7 @@ private lemma le_hammingMinDist_of_forall_le_hammingNorm [DecidableEq k] {C : Li
     (E := C.toAddSubgroup) (fun h ↦ hne (Submodule.toAddSubgroup_injective h))
   rw [Submodule.coe_toAddSubgroup] at hcd
   exact hcd ▸ hb c hc hc0
+
 /-- **Designed minimum distance of `goppaEvalCode`**: `|ι| - deg G ≤ d(C_L(P, G))` when `≠ ⊥`. -/
 theorem sub_degree_le_hammingMinDist_goppaEvalCode [DecidableEq k] (hF : IsFunctionField k F)
     {P : ι → Place k F} (hPinj : Function.Injective P) (hP : ∀ i, (P i).degree = 1)
@@ -484,6 +531,7 @@ private theorem repartitionDualComponent_apply_eq_evalAtRational_mul
   have hkill := repartitionDualComponent_apply_eq_zero_of_le hω Q hle
   have hsmul : algebraMap k F c = c • (1 : F) := by rw [Algebra.smul_def, mul_one]
   rw [map_sub, hsmul, map_smul, smul_eq_mul, sub_eq_zero] at hkill; exact hkill
+
 /-- `ω ∈ Ω_F(G - D_P)` vanishes under `goppaDiffLinearMap P G` if and only if `ω ∈ Ω_F(G)`. -/
 theorem goppaDiffLinearMap_eq_zero_iff {P : ι → Place k F} (hPinj : Function.Injective P)
     (hP : ∀ i, (P i).degree = 1) {G : Divisor k F} (hG : ∀ i, G.coeff (P i) = 0)
@@ -505,6 +553,7 @@ theorem goppaDiffLinearMap_eq_zero_iff {P : ι → Place k F} (hPinj : Function.
       exact repartitionDualComponent_apply_eq_zero_of_le ω.2 Q (hcoeff ▸ hz)
   · rw [Pi.zero_apply, goppaDiffLinearMap_apply]
     exact hωG (P i) 1 (by rw [hG i, WithZero.exp_zero, map_one])
+
 /-- The kernel of `goppaDiffLinearMap P G` is `Ω_F(G)` inside `Ω_F(G - D_P)`. -/
 theorem ker_goppaDiffLinearMap {P : ι → Place k F} (hPinj : Function.Injective P)
     (hP : ∀ i, (P i).degree = 1) {G : Divisor k F} (hG : ∀ i, G.coeff (P i) = 0) :
@@ -514,6 +563,7 @@ theorem ker_goppaDiffLinearMap {P : ι → Place k F} (hPinj : Function.Injectiv
   ext ω
   rw [LinearMap.mem_ker, Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply]
   exact goppaDiffLinearMap_eq_zero_iff hPinj hP hG ω
+
 /-- Canonical `k`-linear isomorphism `Ω_F(G - D_P) ⧸ Ω_F(G) ≃ₗ[k] C_Ω(P, G)`. -/
 noncomputable def goppaDiffQuotientEquiv {P : ι → Place k F} (hPinj : Function.Injective P)
     (hP : ∀ i, (P i).degree = 1) {G : Divisor k F} (hG : ∀ i, G.coeff (P i) = 0) :
@@ -523,6 +573,7 @@ noncomputable def goppaDiffQuotientEquiv {P : ι → Place k F} (hPinj : Functio
       goppaDiffCode P G :=
   (Submodule.quotEquivOfEq _ _ (ker_goppaDiffLinearMap hPinj hP hG).symm).trans
     (LinearMap.quotKerEquivRange (goppaDiffLinearMap P G))
+
 /-- `goppaDiffQuotientEquiv` acts on quotient classes by applying `goppaDiffLinearMap`. -/
 @[simp]
 theorem goppaDiffQuotientEquiv_mk {P : ι → Place k F} (hPinj : Function.Injective P)
@@ -530,6 +581,7 @@ theorem goppaDiffQuotientEquiv_mk {P : ι → Place k F} (hPinj : Function.Injec
     (ω : ↥(weilDifferentialFiltration (G - goppaEvalDivisor P))) :
     (goppaDiffQuotientEquiv hPinj hP hG (Submodule.Quotient.mk ω) : ι → k) =
       goppaDiffLinearMap P G ω := (rfl)
+
 /-- Exact dimension `(dim_k C_Ω(P, G) : ℤ) = i(G - D_P) - i(G)` over an exact constant field. -/
 theorem intCast_finrank_goppaDiffCode (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn k F)
     {P : ι → Place k F} (hPinj : Function.Injective P) (hP : ∀ i, (P i).degree = 1)
@@ -550,6 +602,7 @@ theorem intCast_finrank_goppaDiffCode (hF : IsFunctionField k F) (hex : IsIntegr
   have h1 := finrank_weilDifferentialFiltration hF hex (G - goppaEvalDivisor P)
   have h2 := finrank_weilDifferentialFiltration hF hex G
   omega
+
 /-- Natural-number dimension formula `dim_k C_Ω(P, G) = (i(G - D_P) - i(G)).toNat`. -/
 theorem finrank_goppaDiffCode (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn k F)
     {P : ι → Place k F} (hPinj : Function.Injective P) (hP : ∀ i, (P i).degree = 1)
@@ -557,6 +610,7 @@ theorem finrank_goppaDiffCode (hF : IsFunctionField k F) (hex : IsIntegrallyClos
     Module.finrank k (goppaDiffCode P G) =
       ((G - goppaEvalDivisor P).indexOfSpecialty - G.indexOfSpecialty).toNat := by
   have h := intCast_finrank_goppaDiffCode hF hex hPinj hP hG; omega
+
 /-- When `2g - 2 < deg G`, `Ω_F(G) = ⊥` and `goppaDiffLinearMap P G` is injective. -/
 theorem goppaDiffLinearMap_injective_of_two_mul_genus_sub_two_lt_degree
     (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn k F) {P : ι → Place k F}
@@ -567,6 +621,7 @@ theorem goppaDiffLinearMap_injective_of_two_mul_genus_sub_two_lt_degree
   have hbot := (weilDifferentialFiltration_eq_bot_iff_indexOfSpecialty_eq_zero hF hex G).mpr hiG
   rw [← LinearMap.ker_eq_bot, ker_goppaDiffLinearMap hPinj hP hG, hbot,
     Submodule.submoduleOf, Submodule.comap_bot, Submodule.ker_subtype]
+
 /-- When `2g - 2 < deg G`, `dim_k C_Ω(P, G) = (G - goppaEvalDivisor P).indexOfSpecialty.toNat`. -/
 theorem finrank_goppaDiffCode_of_two_mul_genus_sub_two_lt_degree
     (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn k F) {P : ι → Place k F}
@@ -576,6 +631,7 @@ theorem finrank_goppaDiffCode_of_two_mul_genus_sub_two_lt_degree
   rw [finrank_goppaDiffCode hF hex hPinj hP hG,
     indexOfSpecialty_eq_zero_of_two_mul_genus_sub_one_le_degree hF hex (D := G) (by omega),
     sub_zero]
+
 /-- When `2g - 2 < deg G`, `(dim_k C_Ω(P, G) : ℤ) = |ι| - deg G + g - 1 + ℓ(G - D_P)`. -/
 theorem intCast_finrank_goppaDiffCode_of_two_mul_genus_sub_two_lt_degree
     (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn k F) {P : ι → Place k F}
@@ -586,6 +642,7 @@ theorem intCast_finrank_goppaDiffCode_of_two_mul_genus_sub_two_lt_degree
   rw [intCast_finrank_goppaDiffCode hF hex hPinj hP hG,
     indexOfSpecialty_eq_zero_of_two_mul_genus_sub_one_le_degree hF hex (D := G) (by omega),
     sub_zero, indexOfSpecialty_def, degree_sub, degree_goppaEvalDivisor hP]; ring
+
 /-- **Designed weight bound**: every nonzero `w ∈ C_Ω(P, G)` has `deg G - (2g - 2) ≤ wt(w)`. -/
 theorem degree_sub_two_mul_genus_sub_two_le_hammingNorm_of_mem_goppaDiffCode [DecidableEq k]
     (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn k F) {P : ι → Place k F}
@@ -626,6 +683,7 @@ theorem degree_sub_two_mul_genus_sub_two_le_hammingNorm_of_mem_goppaDiffCode [De
   rw [degree_sub, hDS_deg, degree_weilDifferentialDivisor hF hex hωS hω0] at hdegle
   have hnorm : hammingNorm (goppaDiffLinearMap P G ω) = S.card := rfl
   omega
+
 /-- **Designed minimum distance**: `deg G - (2g - 2) ≤ d(C_Ω(P, G))` when `C_Ω(P, G) ≠ ⊥`. -/
 theorem degree_sub_two_mul_genus_sub_two_le_hammingMinDist_goppaDiffCode [DecidableEq k]
     (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn k F) {P : ι → Place k F}
@@ -666,6 +724,7 @@ theorem dotProduct_goppaEvalLinearMap_goppaDiffLinearMap (hF : IsFunctionField k
   exact (repartitionDualComponent_apply_eq_evalAtRational_mul ω.2 (hP i)
     (coeff_sub_goppaEvalDivisor_apply hPinj hG i)
     ⟨f.1, mem_integers_of_mem_riemannRochSpace (hG i) f.2⟩).symm
+
 /-- Inclusion half of Goppa duality: `C_Ω(P, G) ≤ C_L(P, G)^⊥`. -/
 theorem goppaDiffCode_le_euclideanDual_goppaEvalCode (hF : IsFunctionField k F)
     {P : ι → Place k F} (hPinj : Function.Injective P) (hP : ∀ i, (P i).degree = 1)
@@ -673,6 +732,7 @@ theorem goppaDiffCode_le_euclideanDual_goppaEvalCode (hF : IsFunctionField k F)
     goppaDiffCode P G ≤ Submodule.euclideanDual (goppaEvalCode hP hG) := by
   rintro w ⟨ω, rfl⟩; rw [Submodule.mem_euclideanDual]; rintro c ⟨f, rfl⟩
   exact dotProduct_goppaEvalLinearMap_goppaDiffLinearMap hF hPinj hP hG f ω
+
 /-- Complementary dimensions `dim_k C_L(P, G) + dim_k C_Ω(P, G) = |ι|`. -/
 theorem finrank_goppaEvalCode_add_finrank_goppaDiffCode (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) {P : ι → Place k F} (hPinj : Function.Injective P)
@@ -685,6 +745,7 @@ theorem finrank_goppaEvalCode_add_finrank_goppaDiffCode (hF : IsFunctionField k 
       intCast_finrank_goppaDiffCode hF hex hPinj hP hG, indexOfSpecialty_def, indexOfSpecialty_def,
       degree_sub, degree_goppaEvalDivisor hP]; ring
   exact_mod_cast hsum
+
 /-- **Euclidean duality of Goppa codes**: `C_Ω(P, G) = C_L(P, G)^⊥`. -/
 theorem goppaDiffCode_eq_euclideanDual_goppaEvalCode (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) {P : ι → Place k F} (hPinj : Function.Injective P)
@@ -695,6 +756,7 @@ theorem goppaDiffCode_eq_euclideanDual_goppaEvalCode (hF : IsFunctionField k F)
   have h1 := finrank_goppaEvalCode_add_finrank_goppaDiffCode hF hex hPinj hP hG
   have h2 := Submodule.finrank_add_finrank_euclideanDual (goppaEvalCode hP hG)
   omega
+
 /-- **Euclidean biduality of Goppa codes**: `C_L(P, G) = C_Ω(P, G)^⊥`. -/
 theorem goppaEvalCode_eq_euclideanDual_goppaDiffCode (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) {P : ι → Place k F} (hPinj : Function.Injective P)
@@ -702,6 +764,7 @@ theorem goppaEvalCode_eq_euclideanDual_goppaDiffCode (hF : IsFunctionField k F)
     goppaEvalCode hP hG = Submodule.euclideanDual (goppaDiffCode P G) := by
   rw [goppaDiffCode_eq_euclideanDual_goppaEvalCode hF hex hPinj hP hG,
     Submodule.euclideanDual_euclideanDual]
+
 /-- **Nonspecial dimension of `goppaEvalCode`**: when `2g - 2 < deg G < |ι|`,
 `(dim_k C_L(P, G) : ℤ) = deg G + 1 - g`. -/
 theorem finrank_goppaEvalCode_of_nonspecial (hF : IsFunctionField k F)
@@ -712,6 +775,7 @@ theorem finrank_goppaEvalCode_of_nonspecial (hF : IsFunctionField k F)
     (Module.finrank k (goppaEvalCode hP hG) : ℤ) = Divisor.degree G + 1 - genus k F := by
   rw [finrank_goppaEvalCode_of_degree_lt hF hPinj hP hG hhigh,
     dim_eq_degree_add_one_sub_genus_of_two_mul_genus_sub_one_le_degree hF hex (by omega)]
+
 /-- **Nonspecial dimension of `goppaDiffCode`**: when `2g - 2 < deg G < |ι|`,
 `(dim_k C_Ω(P, G) : ℤ) = |ι| - deg G + g - 1`. -/
 theorem finrank_goppaDiffCode_of_nonspecial (hF : IsFunctionField k F)
@@ -725,6 +789,7 @@ theorem finrank_goppaDiffCode_of_nonspecial (hF : IsFunctionField k F)
       (Module.finrank k (goppaDiffCode P G) : ℤ) = Fintype.card ι := by
     exact_mod_cast finrank_goppaEvalCode_add_finrank_goppaDiffCode hF hex hPinj hP hG
   linarith [finrank_goppaEvalCode_of_nonspecial hF hex hPinj hP hG hlow hhigh]
+
 /-- **Goppa–Singleton lower bound**: whenever `C_L(P, G) ≠ ⊥` and `deg G < |ι|`,
 `|ι| + 1 - g ≤ dim_k C_L(P, G) + d(C_L(P, G))`. -/
 theorem card_add_one_sub_genus_le_finrank_add_hammingMinDist_goppaEvalCode [DecidableEq k]
@@ -737,6 +802,7 @@ theorem card_add_one_sub_genus_le_finrank_add_hammingMinDist_goppaEvalCode [Deci
   rw [finrank_goppaEvalCode_of_degree_lt hF hPinj hP hG hdeg]
   linarith [degree_add_one_sub_genus_le_dim hF G,
     sub_degree_le_hammingMinDist_goppaEvalCode hF hPinj hP hG hne]
+
 /-- Combined **Goppa–Singleton double sandwich** in `ℤ`: whenever `C_L(P, G) ≠ ⊥` and
 `deg G < |ι|`, `|ι| + 1 - g ≤ dim_k C_L(P, G) + d(C_L(P, G)) ≤ |ι| + 1`. -/
 theorem goppaEvalCode_singleton_sandwich [DecidableEq k] (hF : IsFunctionField k F)
@@ -760,30 +826,37 @@ variable {k ι : Type*} [Field k]
 /-- Finite rational places `P_i = P_{X - a_i}` on `RatFunc k` attached to `a : ι → k`. -/
 noncomputable def ratFuncReedSolomonPlace (a : ι → k) (i : ι) : Place k (RatFunc k) :=
   Place.adicOfIrreducible (irreducible_X_sub_C (a i))
+
 /-- Definitional formula for `TauCeti.Divisor.ratFuncReedSolomonPlace`. -/
 theorem ratFuncReedSolomonPlace_def (a : ι → k) (i : ι) :
     ratFuncReedSolomonPlace a i = Place.adicOfIrreducible (irreducible_X_sub_C (a i)) := (rfl)
+
 /-- Every finite Reed–Solomon evaluation place `ratFuncReedSolomonPlace a i` has degree `1`. -/
 @[simp, grind =]
 theorem degree_ratFuncReedSolomonPlace (a : ι → k) (i : ι) :
     (ratFuncReedSolomonPlace a i).degree = 1 := Place.degree_adicOfIrreducible_X_sub_C (a i)
+
 /-- Distinct evaluation points `a : ι → k` yield distinct finite rational places on `RatFunc k`. -/
 theorem ratFuncReedSolomonPlace_injective {a : ι → k} (ha : Function.Injective a) :
     Function.Injective (ratFuncReedSolomonPlace a) :=
   Place.adicOfIrreducible_X_sub_C_injective.comp ha
+
 /-- Every finite Reed–Solomon place `P_{X - a_i}` avoids the support of `m • P_∞`. -/
 theorem coeff_zsmul_ofPoint_infty_ratFuncReedSolomonPlace (a : ι → k) (m : ℤ) (i : ι) :
     (m • WeilDivisor.ofPoint (Place.infty k)).coeff (ratFuncReedSolomonPlace a i) = 0 := by
   rw [ratFuncReedSolomonPlace_def, WeilDivisor.coeff_zsmul,
     WeilDivisor.coeff_ofPoint_of_ne (Place.adicOfIrreducible_ne_infty _), mul_zero]
+
 /-- The **rational Reed–Solomon Goppa code** `C_L(P_a, m P_∞)` on `RatFunc k`. -/
 noncomputable def ratFuncReedSolomonCode (a : ι → k) (m : ℕ) : LinearCode k ι :=
   goppaEvalCode (degree_ratFuncReedSolomonPlace a)
     (coeff_zsmul_ofPoint_infty_ratFuncReedSolomonPlace a (m : ℤ))
+
 /-- Definitional formula for `TauCeti.Divisor.ratFuncReedSolomonCode`. -/
 theorem ratFuncReedSolomonCode_def (a : ι → k) (m : ℕ) :
     ratFuncReedSolomonCode a m = goppaEvalCode (degree_ratFuncReedSolomonPlace a)
       (coeff_zsmul_ofPoint_infty_ratFuncReedSolomonPlace a (m : ℤ)) := (rfl)
+
 /-- Membership in `ratFuncReedSolomonCode a m` is polynomial evaluation `(p.eval (a i))_{i : ι}`
 for polynomials `p ∈ k[X]` of degree at most `m`. -/
 theorem mem_ratFuncReedSolomonCode_iff (a : ι → k) (m : ℕ) {c : ι → k} :
@@ -820,11 +893,13 @@ theorem finrank_ratFuncReedSolomonCode {a : ι → k} (ha : Function.Injective a
     finrank_goppaEvalCode_of_degree_lt (IsFunctionField.ratFunc k)
       (ratFuncReedSolomonPlace_injective ha) (degree_ratFuncReedSolomonPlace a) _ hdeg,
     dim_natCast_zsmul_ofPoint_infty]
+
 /-- Whenever `m < Fintype.card ι` and `a : ι → k` is injective, `ratFuncReedSolomonCode a m ≠ ⊥`. -/
 theorem ratFuncReedSolomonCode_ne_bot {a : ι → k} (ha : Function.Injective a) {m : ℕ}
     (hm : m < Fintype.card ι) : ratFuncReedSolomonCode a m ≠ ⊥ := by
   have hdim := finrank_ratFuncReedSolomonCode ha hm
   intro hbot; rw [hbot, finrank_bot] at hdim; omega
+
 /-- **Exact minimum Hamming distance of the rational Reed–Solomon Goppa code**: for `a : ι → k`
 injective and `m < Fintype.card ι`, `d(C_L(P_a, m P_∞)) = |ι| - m`. -/
 theorem hammingMinDist_ratFuncReedSolomonCode [DecidableEq k] {a : ι → k}
@@ -842,6 +917,7 @@ theorem hammingMinDist_ratFuncReedSolomonCode [DecidableEq k] {a : ι → k}
   have hhigh := TauCeti.finrank_add_hammingMinDist_le_card_add_one hne
   rw [genus_ratFunc, Nat.cast_zero, sub_zero, ← ratFuncReedSolomonCode_def, hdim] at hlow
   rw [hdim] at hhigh; omega
+
 /-- **MDS Singleton equality for the rational Reed–Solomon Goppa code**: for `a : ι → k` injective
 and `m < Fintype.card ι`, `dim_k C + d(C) = |ι| + 1`. -/
 theorem finrank_add_hammingMinDist_ratFuncReedSolomonCode [DecidableEq k] {a : ι → k}
@@ -849,6 +925,7 @@ theorem finrank_add_hammingMinDist_ratFuncReedSolomonCode [DecidableEq k] {a : �
     Module.finrank k (ratFuncReedSolomonCode a m) +
       Set.hammingMinDist (ratFuncReedSolomonCode a m : Set (ι → k)) = Fintype.card ι + 1 := by
   rw [finrank_ratFuncReedSolomonCode ha hm, hammingMinDist_ratFuncReedSolomonCode ha hm]; omega
+
 /-- Every rational Reed–Solomon Goppa code `C_L(P_a, m P_∞)` with `m < Fintype.card ι` is MDS. -/
 theorem isMDS_ratFuncReedSolomonCode [DecidableEq k] {a : ι → k}
     (ha : Function.Injective a) {m : ℕ} (hm : m < Fintype.card ι) :
@@ -863,23 +940,29 @@ section ConcreteWitness
 attribute [local instance 2000] RatFunc.instAlgebraOfPolynomial
 /-- Concrete injective evaluation family `i ↦ (i : ℚ)` on `Fin 4`. -/
 def ratReedSolomonPointsFin4 (i : Fin 4) : ℚ := (i : ℕ)
+
 /-- Injectivity of the concrete evaluation family `ratReedSolomonPointsFin4` on `Fin 4`. -/
 theorem ratReedSolomonPointsFin4_injective : Function.Injective ratReedSolomonPointsFin4 :=
   fun _ _ hij ↦ Fin.ext (Nat.cast_injective (R := ℚ) hij)
+
 /-- Concrete `[4, 2, 3]` Reed–Solomon functional Goppa code on `RatFunc ℚ`. -/
 noncomputable def ratReedSolomonEvalCodeFin4 : LinearCode ℚ (Fin 4) :=
   ratFuncReedSolomonCode ratReedSolomonPointsFin4 1
+
 /-- Dual `[4, 2, 3]` differential Goppa code on `RatFunc ℚ` for `1 • P_∞`. -/
 noncomputable def ratReedSolomonDiffCodeFin4 : LinearCode ℚ (Fin 4) :=
   goppaDiffCode (ratFuncReedSolomonPlace ratReedSolomonPointsFin4)
     ((1 : ℤ) • WeilDivisor.ofPoint (Place.infty ℚ))
+
 /-- The concrete Reed–Solomon Goppa code on `RatFunc ℚ` (`ι = Fin 4`, `m = 1`) has dimension `2`. -/
 theorem finrank_ratReedSolomonEvalCodeFin4 : Module.finrank ℚ ratReedSolomonEvalCodeFin4 = 2 :=
   finrank_ratFuncReedSolomonCode ratReedSolomonPointsFin4_injective (by decide)
+
 /-- Concrete Reed–Solomon code `ratReedSolomonEvalCodeFin4` has minimum Hamming distance `3`. -/
 theorem hammingMinDist_ratReedSolomonEvalCodeFin4 :
     Set.hammingMinDist (ratReedSolomonEvalCodeFin4 : Set (Fin 4 → ℚ)) = 3 :=
   hammingMinDist_ratFuncReedSolomonCode ratReedSolomonPointsFin4_injective (by decide)
+
 /-- The concrete differential Goppa code on `RatFunc ℚ` (`ι = Fin 4`, `m = 1`) has dimension `2`. -/
 theorem finrank_ratReedSolomonDiffCodeFin4 : Module.finrank ℚ ratReedSolomonDiffCodeFin4 = 2 := by
   have h := finrank_goppaDiffCode_of_nonspecial (IsFunctionField.ratFunc ℚ)
@@ -890,6 +973,7 @@ theorem finrank_ratReedSolomonDiffCodeFin4 : Module.finrank ℚ ratReedSolomonDi
     (by simp) (by simp)
   rw [genus_ratFunc, degree_zsmul, degree_ofPoint, Place.degree_infty, Fintype.card_fin] at h
   change (Module.finrank ℚ ratReedSolomonDiffCodeFin4 : ℤ) = _ at h; omega
+
 /-- Both the concrete functional Goppa code and the concrete differential Goppa code on `RatFunc ℚ`
 (`ι = Fin 4`, `m = 1`) are `[Nontrivial]` proper subspaces of `Fin 4 → ℚ` and exact Euclidean duals
 of one another. -/

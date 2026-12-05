@@ -68,22 +68,28 @@ variable {α β : Type*}
 /-- Domain-restricted set-valued lift $F|_D$ of $F : \alpha \to \beta$ to $D \subseteq \alpha$,
 evaluating to $\{F(x)\}$ for $x \in D$ and $\varnothing$ for $x \notin D$. -/
 def ofFunOn (D : Set α) (F : α → β) (x : α) : Set β := {u | x ∈ D ∧ u = F x}
+
 /-- Definitional unfolding of `MonotoneOperator.ofFunOn`. -/
 theorem ofFunOn_def (D : Set α) (F : α → β) (x : α) :
     ofFunOn D F x = {u | x ∈ D ∧ u = F x} := rfl
+
 /-- Membership characterization for `MonotoneOperator.ofFunOn`. -/
 @[simp, grind =] theorem mem_ofFunOn_iff {D : Set α} {F : α → β} {x : α} {u : β} :
     u ∈ ofFunOn D F x ↔ x ∈ D ∧ u = F x := Iff.rfl
+
 /-- The effective domain of `ofFunOn D F` equals `D`. -/
 @[simp] theorem effectiveDomain_ofFunOn (D : Set α) (F : α → β) :
     effectiveDomain (ofFunOn D F) = D := by
   ext x; exact ⟨fun ⟨_, hx, _⟩ ↦ hx, fun hx ↦ ⟨F x, hx, rfl⟩⟩
+
 /-- Over `Set.univ`, `ofFunOn` agrees with `ofFun`. -/
 @[simp] theorem ofFunOn_univ (F : α → β) : ofFunOn Set.univ F = ofFun F := by
   funext x; ext u; simp
+
 /-- At any `x ∈ D`, `ofFunOn D F x` equals `{F x}`. -/
 theorem ofFunOn_of_mem {D : Set α} (F : α → β) {x : α} (hx : x ∈ D) :
     ofFunOn D F x = {F x} := by ext u; simp [hx]
+
 /-- At any `x ∉ D`, `ofFunOn D F x` is empty. -/
 theorem ofFunOn_of_notMem {D : Set α} (F : α → β) {x : α} (hx : x ∉ D) :
     ofFunOn D F x = ∅ := by ext u; simp [hx]
@@ -105,18 +111,22 @@ theorem isSetMonotone_ofFunOn_iff {D : Set H} {F : H → H} :
 $\beta \|F(x) - F(y)\|^2 \le \langle F(x) - F(y), x - y \rangle$ for all $x, y \in D$. -/
 def IsCocoerciveOn (D : Set H) (β : ℝ) (F : H → H) : Prop :=
   ∀ ⦃x y : H⦄, x ∈ D → y ∈ D → β * ‖F x - F y‖ ^ 2 ≤ ⟪F x - F y, x - y⟫_ℝ
+
 /-- Definitional unfolding of `MonotoneOperator.IsCocoerciveOn`. -/
 theorem isCocoerciveOn_def (D : Set H) (β : ℝ) (F : H → H) :
     IsCocoerciveOn D β F ↔
       ∀ ⦃x y : H⦄, x ∈ D → y ∈ D → β * ‖F x - F y‖ ^ 2 ≤ ⟪F x - F y, x - y⟫_ℝ := Iff.rfl
+
 /-- Logical characterization of `MonotoneOperator.IsCocoerciveOn`. -/
 @[simp, grind =] theorem isCocoerciveOn_iff {D : Set H} {β : ℝ} {F : H → H} :
     IsCocoerciveOn D β F ↔
       ∀ ⦃x y : H⦄, x ∈ D → y ∈ D → β * ‖F x - F y‖ ^ 2 ≤ ⟪F x - F y, x - y⟫_ℝ := Iff.rfl
+
 /-- Over `Set.univ`, `IsCocoerciveOn` coincides with `IsCocoercive`. -/
 theorem isCocoerciveOn_univ_iff {β : ℝ} {F : H → H} :
     IsCocoerciveOn Set.univ β F ↔ IsCocoercive β F := by
   simp [isCocoerciveOn_iff, isCocoercive_iff]
+
 /-- Restriction of `IsCocoerciveOn` to a smaller subset. -/
 theorem IsCocoerciveOn.mono {D₁ D₂ : Set H} {β : ℝ} {F : H → H}
     (h : IsCocoerciveOn D₂ β F) (hsub : D₁ ⊆ D₂) : IsCocoerciveOn D₁ β F :=
@@ -429,12 +439,15 @@ variable {ι : Type*} {H : ι → Type*}
 /-- Coordinatewise $L^2$-product operator on a dependent product `PiLp 2 H`. -/
 def depProdOp (A : ∀ i, H i → Set (H i)) (x : PiLp 2 H) : Set (PiLp 2 H) :=
   {u | ∀ i, u i ∈ A i (x i)}
+
 /-- Definitional unfolding of `MonotoneOperator.depProdOp`. -/
 theorem depProdOp_def (A : ∀ i, H i → Set (H i)) (x : PiLp 2 H) :
     depProdOp A x = {u | ∀ i, u i ∈ A i (x i)} := rfl
+
 /-- Membership characterization for `MonotoneOperator.depProdOp`. -/
 @[simp, grind =] theorem mem_depProdOp_iff {A : ∀ i, H i → Set (H i)} {x u : PiLp 2 H} :
     u ∈ depProdOp A x ↔ ∀ i, u i ∈ A i (x i) := Iff.rfl
+
 /-- Coordinatewise zero-set characterization for `MonotoneOperator.depProdOp`. -/
 theorem mem_zeroSet_depProdOp_iff [∀ i, AddCommGroup (H i)] {A : ∀ i, H i → Set (H i)}
     {x : PiLp 2 H} : x ∈ zeroSet (depProdOp A) ↔ ∀ i, x i ∈ zeroSet (A i) := Iff.rfl

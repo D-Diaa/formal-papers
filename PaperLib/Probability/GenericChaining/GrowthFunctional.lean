@@ -393,11 +393,14 @@ variable {X : Type*} {d : X → X → ℝ} {K : ℝ}
 
 private lemma two_rpow_half_pos' (h : ℕ) : (0 : ℝ) < (2 : ℝ) ^ ((h : ℝ) / 2) :=
   Real.rpow_pos_of_pos zero_lt_two _
+
 private lemma two_rpow_half_succ' (h : ℕ) :
     (2 : ℝ) ^ (((h + 1 : ℕ) : ℝ) / 2) = Real.sqrt 2 * (2 : ℝ) ^ ((h : ℝ) / 2) := by
   rw [Nat.cast_add, Nat.cast_one, add_div, Real.rpow_add zero_lt_two, ← Real.sqrt_eq_rpow, mul_comm]
+
 private lemma real_sqrt_two_le_142 : Real.sqrt 2 ≤ 1.42 := by
   have := Real.sqrt_nonneg 2; nlinarith [Real.sq_sqrt zero_le_two]
+
 private lemma gamma2_le_of_ennreal_bound {T : Set X} (hfin : quasiEDiam d T ≠ ⊤)
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : ennrealGamma2 T d ≤ ENNReal.ofReal a + ENNReal.ofReal b * quasiEDiam d T) :
@@ -428,8 +431,11 @@ private lemma sum_range_sub_shift_three (g : ℕ → ℝ) (N : ℕ) :
     (∑ j ∈ Finset.range (N + 1), (g j - g (j + 3))) =
       (g 0 + g 1 + g 2) - (g (N + 1) + g (N + 2) + g (N + 3)) := by
   induction N with | zero => simp; ring | succ n ih => rw [Finset.sum_range_succ, ih]; ring
+
 private def treeBudget : ℕ → ℕ | 0 => 1 | h + 1 => treeBudget h * (admissibleCard (h + 1) + 1)
+
 private def treeExp : ℕ → ℕ | 0 => 0 | h + 1 => treeExp h + (2 ^ (h + 1) + 1)
+
 private lemma treeBudget_le_admissibleCard (h : ℕ) : treeBudget h ≤ admissibleCard (h + 2) := by
   have hle : ∀ n, treeBudget n ≤ 2 ^ treeExp n := fun n ↦ by
     induction n with
@@ -1106,13 +1112,16 @@ variable {X : Type*} {d : X → X → ℝ} {K : ℝ}
 
 private noncomputable def truncatedWeight (k L c_star : ℝ) (j : ℕ) : ℝ :=
   c_star * L * (2 : ℝ) ^ (((j : ℝ) - 1) / 2 - (2 : ℝ) ^ j / k)
+
 private lemma truncatedWeight_nonneg {k L c_star : ℝ} (hL : 0 ≤ L) (hc : 0 ≤ c_star) (j : ℕ) :
     0 ≤ truncatedWeight k L c_star j :=
   mul_nonneg (mul_nonneg hc hL) (Real.rpow_pos_of_pos zero_lt_two _).le
+
 private lemma exp_bound_of_horizon_lt {k : ℝ} (hk : 1 ≤ k) {j : ℕ} (hj : growthHorizon k < j) :
     ((j : ℝ) - 1) / 2 - (2 : ℝ) ^ j / k < 0 := by
   have hgt := lt_two_mul_two_pow_of_growthHorizon_lt hj
   rw [sub_lt_zero, div_lt_div_iff₀ zero_lt_two (by linarith)]; linarith
+
 private lemma exp_tail_le {k : ℝ} (hk : 1 ≤ k) {m : ℕ} (hm3 : 3 ≤ m) (hmh : growthHorizon k < m) :
     ∀ n : ℕ, ((m + n : ℕ) - 1 : ℝ) / 2 - (2 : ℝ) ^ (m + n) / k ≤ -(n : ℝ) / 2 := fun n ↦ by
   induction n with
@@ -1125,6 +1134,7 @@ private lemma exp_tail_le {k : ℝ} (hk : 1 ≤ k) {m : ℕ} (hm3 : 3 ≤ m) (hm
       rw [one_lt_div (by linarith : 0 < k)]; push_cast at hge3 hgt; nlinarith
     rw [show (2 : ℝ) ^ (m + (t + 1)) = 2 * (2 : ℝ) ^ (m + t) by rw [← add_assoc, pow_succ'],
       mul_div_assoc]; push_cast at ih ⊢; linarith
+
 private lemma truncatedWeight_tail_le {k L c_star : ℝ} (hk : 1 ≤ k) (hL : 0 ≤ L) (hc : 0 ≤ c_star)
     {s : ℕ} (hs3 : 3 ≤ s) (hsh : growthHorizon k < s) (n : ℕ) :
     truncatedWeight k L c_star (s + n) ≤ (c_star * L) * ((2 : ℝ) ^ (-(1 : ℝ) / 2)) ^ n := by
@@ -1132,6 +1142,7 @@ private lemma truncatedWeight_tail_le {k L c_star : ℝ} (hk : 1 ≤ k) (hL : 0 
   conv_rhs => rw [← Real.rpow_natCast, ← Real.rpow_mul zero_le_two,
     show -(1 : ℝ) / 2 * (n : ℝ) = -(n : ℝ) / 2 by ring]
   exact Real.rpow_le_rpow_of_exponent_le one_le_two (exp_tail_le hk hs3 hsh n)
+
 private lemma summable_truncatedWeight {k L c_star : ℝ} (hk : 1 ≤ k) (hL : 0 ≤ L)
     (hc : 0 < c_star) (h : ℕ) (hh : growthHorizon k ≤ h) :
     Summable fun n : ℕ ↦ truncatedWeight k L c_star (h + 1 + n) := by

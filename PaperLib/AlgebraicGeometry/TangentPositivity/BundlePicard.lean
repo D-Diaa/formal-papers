@@ -24,16 +24,16 @@ import TauCeti.LinearAlgebra.SymmetricAlgebra.BasisComparison
 import TauCeti.RingTheory.Flat.LocalCriterion
 
 /-!
-# Picard Group of Trivial Projective Bundles and Rank-2+ Splitting
+# Picard and Class Group Lemmas for Trivial Projective Bundles
 
-This module proves that on a smooth projective variety $Y$ over $K = \overline{K}$, any
-projectively trivial vector bundle $\mathcal{G}$ of rank $r \ge 2$ splits as
-$\mathcal{M}^{\oplus r}$ for some invertible sheaf $\mathcal{M}$ on $Y$.
-
-The proof decomposes $\mathrm{Pic}(\mathbb{P}_Y(\mathcal{O}_Y^{\oplus r}))$ into
-$\pi_0^* \mathrm{Pic}(Y) \oplus \mathbb{Z} \cdot [\mathcal{O}(1)]$ via Nagata localization,
-Gauss–Nagata polynomial homotopy, and projective-space Picard generation, and then compares
-ranks of local pushforwards along $\pi_0$ to force the twisting degree to be $1$.
+Develops class group and Picard group ingredients for trivial projective bundles
+`ℙ_Y(𝒪_Y^{⊕(n+1)})` over a smooth projective variety `Y` over a field `K`:
+`exists_zsmul_eq_projectiveSpaceTwistingOne` (`Pic(ℙⁿ_K)` generation by `[𝒪(1)]`),
+`flat_freeProjToBase`/`flat_freeProjMap`/`freeBundle_smooth_properties` (flatness and regularity),
+`weilClassGroupEquivPicardOfRegular_flatPullback` (compatibility with flat pullback),
+`flatClassGroupPullback_proj_open_surjective` (`Cl(Y) → Cl(α⁻¹(D₊(X₀)))` via Nagata localization
+and polynomial homotopy), and `codimensionOnePoint_notMem_basicOpen_zero_unique` (uniqueness of
+the codimension-one point outside `α⁻¹(D₊(X₀))` and its identification with the ramified pullback).
 -/
 
 public section

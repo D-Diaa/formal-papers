@@ -107,11 +107,14 @@ variable (R P₁ P₂ : Type*) [CommSemiring R]
 /-- First coordinate projection `P₁ × P₂ → P₁` bundled as a `NambuPoissonHom`. -/
 @[expose] def fst : NambuPoissonHom R (P₁ × P₂) P₁ :=
   ⟨NonUnitalAlgHom.fst R P₁ P₂, fun a b c ↦ Prod.fst_lie3 a b c⟩
+
 /-- Definitional unfolding of `NambuPoissonHom.fst`. -/
 theorem fst_def (x : P₁ × P₂) : fst R P₁ P₂ x = x.1 := rfl
+
 /-- Second coordinate projection `P₁ × P₂ → P₂` bundled as a `NambuPoissonHom`. -/
 @[expose] def snd : NambuPoissonHom R (P₁ × P₂) P₂ :=
   ⟨NonUnitalAlgHom.snd R P₁ P₂, fun a b c ↦ Prod.snd_lie3 a b c⟩
+
 /-- Definitional unfolding of `NambuPoissonHom.snd`. -/
 theorem snd_def (x : P₁ × P₂) : snd R P₁ P₂ x = x.2 := rfl
 end ProdProjections
@@ -123,9 +126,12 @@ variable {R P P₁ P₂ : Type*} [CommSemiring R]
   [NonUnitalCommRing P₂] [Module R P₂] [TernaryBracket P₂]
 
 @[simp, grind =] theorem fst_apply (x : P₁ × P₂) : fst R P₁ P₂ x = x.1 := rfl
+
 @[simp, grind =] theorem snd_apply (x : P₁ × P₂) : snd R P₁ P₂ x = x.2 := rfl
+
 /-- The first projection `NambuPoissonHom.fst` is surjective. -/
 theorem fst_surjective : Function.Surjective (fst R P₁ P₂) := fun x ↦ ⟨(x, 0), rfl⟩
+
 /-- The second projection `NambuPoissonHom.snd` is surjective. -/
 theorem snd_surjective : Function.Surjective (snd R P₁ P₂) := fun y ↦ ⟨(0, y), rfl⟩
 
@@ -134,17 +140,22 @@ theorem snd_surjective : Function.Surjective (snd R P₁ P₂) := fun y ↦ ⟨(
     NambuPoissonHom R P (P₁ × P₂) where
   toNonUnitalAlgHom := f.toNonUnitalAlgHom.prod g.toNonUnitalAlgHom
   map_lie3' a b c := Prod.ext (f.map_lie3 a b c) (g.map_lie3 a b c)
+
 /-- Definitional unfolding of `NambuPoissonHom.prod`. -/
 theorem prod_def (f : NambuPoissonHom R P P₁) (g : NambuPoissonHom R P P₂) (x : P) :
     f.prod g x = (f x, g x) := rfl
+
 @[simp, grind =] theorem prod_apply (f : NambuPoissonHom R P P₁) (g : NambuPoissonHom R P P₂)
     (x : P) : f.prod g x = (f x, g x) := rfl
+
 @[simp] theorem fst_comp_prod (f : NambuPoissonHom R P P₁) (g : NambuPoissonHom R P P₂) :
     (fst R P₁ P₂).comp (f.prod g) = f :=
   ext fun x ↦ by simp only [comp_apply, fst_apply, prod_apply]
+
 @[simp] theorem snd_comp_prod (f : NambuPoissonHom R P P₁) (g : NambuPoissonHom R P P₂) :
     (snd R P₁ P₂).comp (f.prod g) = g :=
   ext fun x ↦ by simp only [comp_apply, snd_apply, prod_apply]
+
 /-- Uniqueness in the categorical product universal property of `P₁ × P₂`. -/
 theorem prod_unique {f : NambuPoissonHom R P P₁} {g : NambuPoissonHom R P P₂}
     {h : NambuPoissonHom R P (P₁ × P₂)} (hf : (fst R P₁ P₂).comp h = f)
@@ -160,12 +171,15 @@ variable (R P₁ P₂ : Type*) [CommSemiring R]
 /-- Left coordinate inclusion `x₁ ↦ (x₁, 0)` into `P₁ × P₂` as a `NambuPoissonHom`. -/
 @[expose] def inl [IsLie3Ring P₂] : NambuPoissonHom R P₁ (P₁ × P₂) :=
   (id : NambuPoissonHom R P₁ P₁).prod 0
+
 /-- Definitional unfolding of `NambuPoissonHom.inl`. -/
 theorem inl_def [IsLie3Ring P₂] (x : P₁) : inl R P₁ P₂ x = (x, 0) := by
   simp only [inl, prod_apply, id_apply, zero_apply]
+
 /-- Right coordinate inclusion `x₂ ↦ (0, x₂)` into `P₁ × P₂` as a `NambuPoissonHom`. -/
 @[expose] def inr [IsLie3Ring P₁] : NambuPoissonHom R P₂ (P₁ × P₂) :=
   (0 : NambuPoissonHom R P₂ P₁).prod id
+
 /-- Definitional unfolding of `NambuPoissonHom.inr`. -/
 theorem inr_def [IsLie3Ring P₁] (y : P₂) : inr R P₁ P₂ y = (0, y) := by
   simp only [inr, prod_apply, id_apply, zero_apply]
@@ -178,20 +192,25 @@ variable {R P₁ P₂ : Type*} [CommSemiring R]
 
 @[simp, grind =] theorem inl_apply [IsLie3Ring P₂] (x : P₁) : inl R P₁ P₂ x = (x, 0) :=
   inl_def R P₁ P₂ x
+
 @[simp, grind =] theorem inr_apply [IsLie3Ring P₁] (y : P₂) : inr R P₁ P₂ y = (0, y) :=
   inr_def R P₁ P₂ y
+
 /-- The left coordinate inclusion `NambuPoissonHom.inl` is injective. -/
 theorem inl_injective [IsLie3Ring P₂] : Function.Injective (inl R P₁ P₂) :=
   fun _ _ h ↦ (Prod.mk.inj h).1
+
 /-- The right coordinate inclusion `NambuPoissonHom.inr` is injective. -/
 theorem inr_injective [IsLie3Ring P₁] : Function.Injective (inr R P₁ P₂) :=
   fun _ _ h ↦ (Prod.mk.inj h).2
+
 /-- The range of `NambuPoissonHom.inl` equals the kernel ideal of `NambuPoissonHom.snd`. -/
 theorem range_inl_eq_ker_snd [IsLie3Ring P₂] :
     (inl R P₁ P₂).range = (snd R P₁ P₂).ker.toNambuPoissonSubalgebra := by
   ext x; simp only [mem_range, inl_apply, NambuPoissonIdeal.mem_toNambuPoissonSubalgebra, mem_ker,
     snd_apply]
   exact ⟨fun ⟨a, ha⟩ ↦ ha ▸ rfl, fun hx ↦ ⟨x.1, Prod.ext rfl hx.symm⟩⟩
+
 /-- The range of `NambuPoissonHom.inr` equals the kernel ideal of `NambuPoissonHom.fst`. -/
 theorem range_inr_eq_ker_fst [IsLie3Ring P₁] :
     (inr R P₁ P₂).range = (fst R P₁ P₂).ker.toNambuPoissonSubalgebra := by
@@ -215,10 +234,12 @@ coordinates lie in the respective centers. -/
     Prod.snd_zero]
   exact ⟨fun h ↦ ⟨fun b₁ c₁ ↦ (h (b₁, 0) (c₁, 0)).1, fun b₂ c₂ ↦ (h (0, b₂) (0, c₂)).2⟩,
     fun ⟨h₁, h₂⟩ b c ↦ ⟨h₁ b.1 c.1, h₂ b.2 c.2⟩⟩
+
 /-- Set-level decomposition `center R (L₁ × L₂) = center R L₁ ×ˢ center R L₂`. -/
 theorem coe_center_prod :
     (center R (L₁ × L₂) : Set (L₁ × L₂)) = (center R L₁ : Set L₁) ×ˢ (center R L₂ : Set L₂) := by
   ext x; exact mem_center_prod_iff
+
 /-- Submodule-level decomposition of `Lie3Algebra.center` on `L₁ × L₂`. -/
 theorem center_prod_toSubmodule :
     (center R (L₁ × L₂)).toSubmodule = (center R L₁).toSubmodule.prod (center R L₂).toSubmodule :=
@@ -270,10 +291,12 @@ its first and second coordinates belong to `center R P₁` and `center R P₂`. 
   have h3 : x.2 ∈ center R P₂ ↔ x.2 ∈ Lie3Algebra.center R P₂ :=
     mem_center_iff.trans Lie3Algebra.mem_center_iff.symm
   exact h1.trans (Lie3Algebra.mem_center_prod_iff.trans (and_congr h2.symm h3.symm))
+
 /-- Set-level product decomposition `center R (P₁ × P₂) = center R P₁ ×ˢ center R P₂`. -/
 theorem coe_center_prod :
     (center R (P₁ × P₂) : Set (P₁ × P₂)) = (center R P₁ : Set P₁) ×ˢ (center R P₂ : Set P₂) := by
   ext x; exact mem_center_prod_iff
+
 /-- Submodule-level product decomposition of `NambuPoissonAlgebra.center` on `P₁ × P₂`. -/
 theorem center_prod_toSubmodule :
     (center R (P₁ × P₂)).toSubmodule =
@@ -292,6 +315,7 @@ associated with three derivations `D₁, D₂, D₃ : _root_.Derivation R P P`. 
     (D₁ D₂ D₃ : _root_.Derivation R P P) (f g h : P) : P :=
   D₁ f * (D₂ g * D₃ h - D₃ g * D₂ h) - D₂ f * (D₁ g * D₃ h - D₃ g * D₁ h) +
     D₃ f * (D₁ g * D₂ h - D₂ g * D₁ h)
+
 /-- Definitional unfolding of `Derivation.nambuBracket`. -/
 theorem nambuBracket_def {R P : Type*} [CommRing R] [CommRing P] [Algebra R P]
     (D₁ D₂ D₃ : _root_.Derivation R P P) (f g h : P) :
@@ -364,11 +388,14 @@ variable {R P : Type*} [CommRing R] [CommRing P] [Algebra R P]
 /-- Commutative ring structure on `NambuJacobian D₁ D₂ D₃` inherited from `P`. -/
 instance instCommRing : CommRing (NambuJacobian D₁ D₂ D₃) :=
   inferInstanceAs (CommRing P)
+
 /-- `NambuJacobian D₁ D₂ D₃` is inhabited by `0`. -/
 instance instInhabited : Inhabited (NambuJacobian D₁ D₂ D₃) := ⟨0⟩
+
 /-- `Nontrivial` transfer to `NambuJacobian D₁ D₂ D₃`. -/
 instance instNontrivial [Nontrivial P] : Nontrivial (NambuJacobian D₁ D₂ D₃) :=
   inferInstanceAs (Nontrivial P)
+
 /-- `R`-algebra structure on `NambuJacobian D₁ D₂ D₃` inherited from `P`. -/
 instance instAlgebra : Algebra R (NambuJacobian D₁ D₂ D₃) :=
   inferInstanceAs (Algebra R P)
@@ -385,40 +412,57 @@ variable {R P : Type*} [CommRing R] [CommRing P] [Algebra R P]
 
 /-- Embeds an element of `P` into `NambuJacobian D₁ D₂ D₃`. -/
 @[expose] def ofVal (x : P) : NambuJacobian D₁ D₂ D₃ := x
+
 /-- Extracts the underlying element of `P` from `NambuJacobian D₁ D₂ D₃`. -/
 @[expose] def toVal (x : NambuJacobian D₁ D₂ D₃) : P := x
 
 @[simp, grind =] theorem toVal_ofVal (x : P) :
     toVal (ofVal x : NambuJacobian D₁ D₂ D₃) = x := rfl
+
 @[simp, grind =] theorem ofVal_toVal (x : NambuJacobian D₁ D₂ D₃) : ofVal (toVal x) = x := rfl
+
 @[simp] theorem algEquiv_apply (x : P) : algEquiv D₁ D₂ D₃ x = ofVal x := rfl
+
 @[simp] theorem algEquiv_symm_apply (x : NambuJacobian D₁ D₂ D₃) :
     (algEquiv D₁ D₂ D₃).symm x = toVal x := rfl
+
 @[ext] theorem ext {x y : NambuJacobian D₁ D₂ D₃} (h : toVal x = toVal y) : x = y := h
 
 @[simp] theorem ofVal_zero : (ofVal (0 : P) : NambuJacobian D₁ D₂ D₃) = 0 := rfl
+
 @[simp] theorem ofVal_one : (ofVal (1 : P) : NambuJacobian D₁ D₂ D₃) = 1 := rfl
+
 @[simp] theorem ofVal_add (x y : P) :
     (ofVal (x + y) : NambuJacobian D₁ D₂ D₃) = ofVal x + ofVal y := rfl
+
 @[simp] theorem ofVal_mul (x y : P) :
     (ofVal (x * y) : NambuJacobian D₁ D₂ D₃) = ofVal x * ofVal y := rfl
+
 @[simp] theorem ofVal_smul (r : R) (x : P) :
     (ofVal (r • x) : NambuJacobian D₁ D₂ D₃) = r • ofVal x := rfl
+
 @[simp] theorem toVal_zero : toVal (0 : NambuJacobian D₁ D₂ D₃) = 0 := rfl
+
 @[simp] theorem toVal_one : toVal (1 : NambuJacobian D₁ D₂ D₃) = 1 := rfl
+
 @[simp] theorem toVal_add (x y : NambuJacobian D₁ D₂ D₃) : toVal (x + y) = toVal x + toVal y := rfl
+
 @[simp] theorem toVal_mul (x y : NambuJacobian D₁ D₂ D₃) : toVal (x * y) = toVal x * toVal y := rfl
+
 @[simp] theorem toVal_smul (r : R) (x : NambuJacobian D₁ D₂ D₃) : toVal (r • x) = r • toVal x := rfl
 
 /-- Jacobian ternary bracket `⁅f, g, h⁆ = Derivation.nambuBracket D₁ D₂ D₃ f g h` on
 `NambuJacobian D₁ D₂ D₃`. -/
 instance instTernaryBracket : TernaryBracket (NambuJacobian D₁ D₂ D₃) where
   lie3 f g h := ofVal (Derivation.nambuBracket D₁ D₂ D₃ (toVal f) (toVal g) (toVal h))
+
 /-- Definitional unfolding of the ternary bracket on `NambuJacobian D₁ D₂ D₃`. -/
 theorem lie3_def (f g h : NambuJacobian D₁ D₂ D₃) :
     ⁅f, g, h⁆ = ofVal (Derivation.nambuBracket D₁ D₂ D₃ (toVal f) (toVal g) (toVal h)) := rfl
+
 @[simp, grind =] theorem toVal_lie3 (f g h : NambuJacobian D₁ D₂ D₃) :
     toVal ⁅f, g, h⁆ = Derivation.nambuBracket D₁ D₂ D₃ (toVal f) (toVal g) (toVal h) := rfl
+
 @[simp, grind =] theorem lie3_ofVal (f g h : P) :
     ⁅(ofVal f : NambuJacobian D₁ D₂ D₃), ofVal g, ofVal h⁆ =
       ofVal (Derivation.nambuBracket D₁ D₂ D₃ f g h) := rfl
@@ -513,6 +557,7 @@ namespace SqZeroDetNambu
 /-- The $3 \times 3$ determinant of the first three coordinates of `u, v, w : Fin 4 → R`. -/
 @[expose] def det3 {R : Type*} [CommRing R] (u v w : Fin 4 → R) : R :=
   u 0 * (v 1 * w 2 - v 2 * w 1) - u 1 * (v 0 * w 2 - v 2 * w 0) + u 2 * (v 0 * w 1 - v 1 * w 0)
+
 /-- Definitional unfolding of `SqZeroDetNambu.det3`. -/
 theorem det3_def {R : Type*} [CommRing R] (u v w : Fin 4 → R) :
     det3 u v w = u 0 * (v 1 * w 2 - v 2 * w 1) - u 1 * (v 0 * w 2 - v 2 * w 0) +
@@ -534,17 +579,22 @@ variable {R : Type*}
 
 /-- Wraps an element of `TrivSqZeroExt R (Fin 4 → R)` as an element of `SqZeroDetNambu R`. -/
 @[expose] def ofTrivial (x : TrivSqZeroExt R (Fin 4 → R)) : SqZeroDetNambu R := x
+
 /-- Unwraps an element of `SqZeroDetNambu R` to `TrivSqZeroExt R (Fin 4 → R)`. -/
 @[expose] def toTrivial (x : SqZeroDetNambu R) : TrivSqZeroExt R (Fin 4 → R) := x
+
 /-- Scalar component `x.fst : R` of `x : SqZeroDetNambu R`. -/
 @[expose] def fst (x : SqZeroDetNambu R) : R := (toTrivial x).fst
+
 /-- Square-zero vector component `x.snd : Fin 4 → R` of `x : SqZeroDetNambu R`. -/
 @[expose] def snd (x : SqZeroDetNambu R) : Fin 4 → R := (toTrivial x).snd
 
 @[ext] theorem ext {x y : SqZeroDetNambu R} (h1 : x.fst = y.fst) (h2 : x.snd = y.snd) : x = y :=
   TrivSqZeroExt.ext h1 h2
+
 @[simp, grind =] theorem toTrivial_ofTrivial (x : TrivSqZeroExt R (Fin 4 → R)) :
     toTrivial (ofTrivial x) = x := rfl
+
 @[simp, grind =] theorem ofTrivial_toTrivial (x : SqZeroDetNambu R) :
     ofTrivial (toTrivial x) = x := rfl
 end Carrier
@@ -556,11 +606,14 @@ variable {R : Type*} [CommRing R]
 -/
 instance instCommRing : CommRing (SqZeroDetNambu R) :=
   inferInstanceAs (CommRing (TrivSqZeroExt R (Fin 4 → R)))
+
 /-- `SqZeroDetNambu R` is inhabited by `0`. -/
 instance instInhabited : Inhabited (SqZeroDetNambu R) := ⟨0⟩
+
 /-- `Nontrivial` transfer to `SqZeroDetNambu R`. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (SqZeroDetNambu R) :=
   TrivSqZeroExt.instNontrivial_of_left
+
 /-- `R`-algebra structure on `SqZeroDetNambu R` inherited from `TrivSqZeroExt R (Fin 4 → R)`. -/
 instance instAlgebra : Algebra R (SqZeroDetNambu R) :=
   inferInstanceAs (Algebra R (TrivSqZeroExt R (Fin 4 → R)))
@@ -569,27 +622,42 @@ instance instAlgebra : Algebra R (SqZeroDetNambu R) :=
 -/
 @[expose] def basisVec (i : Fin 4) : SqZeroDetNambu R :=
   ofTrivial (TrivSqZeroExt.inr (Pi.single i 1))
+
 /-- Definitional unfolding of `SqZeroDetNambu.basisVec`. -/
 theorem basisVec_def (i : Fin 4) :
     (basisVec i : SqZeroDetNambu R) = ofTrivial (TrivSqZeroExt.inr (Pi.single i 1)) := rfl
 
 @[simp, grind =] theorem fst_zero : (0 : SqZeroDetNambu R).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_zero : (0 : SqZeroDetNambu R).snd = 0 := rfl
+
 @[simp, grind =] theorem fst_one : (1 : SqZeroDetNambu R).fst = 1 := rfl
+
 @[simp, grind =] theorem snd_one : (1 : SqZeroDetNambu R).snd = 0 := rfl
+
 @[simp, grind =] theorem fst_add (x y : SqZeroDetNambu R) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] theorem snd_add (x y : SqZeroDetNambu R) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] theorem fst_sub (x y : SqZeroDetNambu R) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp, grind =] theorem snd_sub (x y : SqZeroDetNambu R) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp, grind =] theorem fst_smul (r : R) (x : SqZeroDetNambu R) : (r • x).fst = r • x.fst := rfl
+
 @[simp, grind =] theorem snd_smul (r : R) (x : SqZeroDetNambu R) : (r • x).snd = r • x.snd := rfl
+
 @[simp, grind =] theorem fst_mul (x y : SqZeroDetNambu R) : (x * y).fst = x.fst * y.fst := rfl
+
 @[simp, grind =] theorem snd_mul (x y : SqZeroDetNambu R) :
     (x * y).snd = x.fst • y.snd + y.fst • x.snd := by
   change (toTrivial x * toTrivial y).snd = _; rw [TrivSqZeroExt.snd_mul, op_smul_eq_smul]; rfl
+
 @[simp, grind =] theorem fst_basisVec (i : Fin 4) : (basisVec i : SqZeroDetNambu R).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_basisVec (i : Fin 4) :
     (basisVec i : SqZeroDetNambu R).snd = Pi.single i 1 := rfl
+
 /-- Any two square-zero basis vectors `basisVec i` and `basisVec j` multiply to `0`. -/
 @[simp, grind =] theorem basisVec_mul_basisVec (i j : Fin 4) :
     (basisVec i : SqZeroDetNambu R) * basisVec j = 0 := by ext <;> simp
@@ -597,13 +665,17 @@ theorem basisVec_def (i : Fin 4) :
 /-- Ternary bracket `⁅x, y, z⁆ = (0, det3 x.snd y.snd z.snd • e₃)` on `SqZeroDetNambu R`. -/
 instance instTernaryBracket : TernaryBracket (SqZeroDetNambu R) where
   lie3 x y z := ofTrivial (TrivSqZeroExt.inr (Pi.single (3 : Fin 4) (det3 x.snd y.snd z.snd)))
+
 /-- Definitional unfolding of the ternary bracket on `SqZeroDetNambu R`. -/
 theorem lie3_def (x y z : SqZeroDetNambu R) :
     ⁅x, y, z⁆ =
       ofTrivial (TrivSqZeroExt.inr (Pi.single (3 : Fin 4) (det3 x.snd y.snd z.snd))) := rfl
+
 @[simp, grind =] theorem fst_lie3 (x y z : SqZeroDetNambu R) : ⁅x, y, z⁆.fst = 0 := rfl
+
 @[simp, grind =] theorem snd_lie3 (x y z : SqZeroDetNambu R) :
     ⁅x, y, z⁆.snd = Pi.single (3 : Fin 4) (det3 x.snd y.snd z.snd) := rfl
+
 /-- Every ternary bracket in `SqZeroDetNambu R` equals `det3 x.snd y.snd z.snd • basisVec 3`. -/
 theorem lie3_eq_smul_basisVec3 (x y z : SqZeroDetNambu R) :
     ⁅x, y, z⁆ = det3 x.snd y.snd z.snd • basisVec 3 := by ext k <;> simp [Pi.single_apply]
@@ -724,6 +796,7 @@ coordinates vanish (`x.snd 0 = 0 ∧ x.snd 1 = 0 ∧ x.snd 2 = 0`). -/
 square-zero coordinates `x.snd 0, x.snd 1, x.snd 2`. -/
 @[expose] def projFirstThree : SqZeroDetNambu R →ₗ[R] (Fin 3 → R) where
   toFun x i := x.snd i.castSucc; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem projFirstThree_apply (x : SqZeroDetNambu R) (i : Fin 3) :
     projFirstThree x i = x.snd i.castSucc := rfl
 
@@ -733,9 +806,11 @@ square-zero coordinates `x.snd 0, x.snd 1, x.snd 2`. -/
   toFun u := u 0 • basisVec 0 + u 1 • basisVec 1 + u 2 • basisVec 2
   map_add' _ _ := by simp only [Pi.add_apply, add_smul]; abel
   map_smul' _ _ := by simp only [Pi.smul_apply, smul_eq_mul, mul_smul, RingHom.id_apply, smul_add]
+
 /-- Definitional evaluation of `SqZeroDetNambu.sectFirstThree`. -/
 theorem sectFirstThree_apply (u : Fin 3 → R) :
     sectFirstThree u = u 0 • basisVec 0 + u 1 • basisVec 1 + u 2 • basisVec 2 := rfl
+
 @[simp] theorem projFirstThree_sectFirstThree (u : Fin 3 → R) :
     projFirstThree (sectFirstThree u) = u := by
   funext i; fin_cases i <;> simp [sectFirstThree_apply]
@@ -759,9 +834,11 @@ theorem sectFirstThree_apply (u : Fin 3 → R) :
       have h := congrFun (projFirstThree_sectFirstThree (projFirstThree x))
       exact ⟨sub_eq_zero.mpr (h 0), sub_eq_zero.mpr (h 1), sub_eq_zero.mpr (h 2)⟩
     right_inv := projFirstThree_sectFirstThree }
+
 /-- Pointwise evaluation of `SqZeroDetNambu.quotientCenterLinearEquiv` on quotient classes. -/
 theorem quotientCenterLinearEquiv_mk (x : SqZeroDetNambu R) (i : Fin 3) :
     quotientCenterLinearEquiv (Submodule.Quotient.mk x) i = x.snd i.castSucc := rfl
+
 /-- Inverse evaluation of `SqZeroDetNambu.quotientCenterLinearEquiv`. -/
 theorem quotientCenterLinearEquiv_symm_apply (u : Fin 3 → R) :
     quotientCenterLinearEquiv.symm u =
@@ -782,36 +859,47 @@ ternary bracket, turning it into an abelian Nambu--Poisson `R`-algebra. -/
 namespace AbelianNambu
 /-- Wraps an element of `P` into `AbelianNambu P`. -/
 @[expose] def ofVal {P : Type*} (x : P) : AbelianNambu P := x
+
 /-- Unwraps an element of `AbelianNambu P` back to `P`. -/
 @[expose] def toVal {P : Type*} (x : AbelianNambu P) : P := x
+
 @[simp, grind =] theorem toVal_ofVal {P : Type*} (x : P) : toVal (ofVal x) = x := rfl
+
 @[simp, grind =] theorem ofVal_toVal {P : Type*} (x : AbelianNambu P) : ofVal (toVal x) = x := rfl
 
 /-- `Inhabited` instance on `AbelianNambu P` when `P` has `0`. -/
 instance instInhabited {P : Type*} [Zero P] : Inhabited (AbelianNambu P) := ⟨(0 : P)⟩
+
 /-- `Subsingleton` transfer to `AbelianNambu P`. -/
 instance instSubsingleton {P : Type*} [Subsingleton P] : Subsingleton (AbelianNambu P) :=
   inferInstanceAs (Subsingleton P)
+
 /-- `Nontrivial` transfer to `AbelianNambu P`. -/
 instance instNontrivial {P : Type*} [Nontrivial P] : Nontrivial (AbelianNambu P) :=
   inferInstanceAs (Nontrivial P)
+
 /-- Non-unital commutative ring structure on `AbelianNambu P` inherited from `P`. -/
 instance instNonUnitalCommRing {P : Type*} [NonUnitalCommRing P] :
     NonUnitalCommRing (AbelianNambu P) := inferInstanceAs (NonUnitalCommRing P)
+
 /-- Unital commutative ring structure on `AbelianNambu P` inherited from `P`. -/
 instance instCommRing {P : Type*} [CommRing P] : CommRing (AbelianNambu P) :=
   inferInstanceAs (CommRing P)
+
 /-- `R`-module structure on `AbelianNambu P` inherited from `P`. -/
 instance instModule {R P : Type*} [CommSemiring R] [NonUnitalCommRing P] [Module R P] :
     Module R (AbelianNambu P) := inferInstanceAs (Module R P)
+
 /-- `IsScalarTower` transfer to `AbelianNambu P`. -/
 instance instIsScalarTower {R P : Type*} [CommSemiring R] [NonUnitalCommRing P] [Module R P]
     [IsScalarTower R P P] : IsScalarTower R (AbelianNambu P) (AbelianNambu P) :=
   inferInstanceAs (IsScalarTower R P P)
+
 /-- `SMulCommClass` transfer to `AbelianNambu P`. -/
 instance instSMulCommClass {R P : Type*} [CommSemiring R] [NonUnitalCommRing P] [Module R P]
     [SMulCommClass R P P] : SMulCommClass R (AbelianNambu P) (AbelianNambu P) :=
   inferInstanceAs (SMulCommClass R P P)
+
 /-- Unital `R`-algebra structure on `AbelianNambu P` inherited from `P`. -/
 instance instAlgebra {R P : Type*} [CommSemiring R] [CommRing P] [Algebra R P] :
     Algebra R (AbelianNambu P) := inferInstanceAs (Algebra R P)
@@ -819,6 +907,7 @@ instance instAlgebra {R P : Type*} [CommSemiring R] [CommRing P] [Algebra R P] :
 /-- Canonical `R`-linear equivalence between `P` and `AbelianNambu P`. -/
 @[expose] def linearEquiv (R P : Type*) [CommSemiring R] [NonUnitalCommRing P] [Module R P] :
     P ≃ₗ[R] AbelianNambu P := LinearEquiv.refl R P
+
 /-- Canonical `R`-algebra equivalence between `P` and `AbelianNambu P`. -/
 @[expose] def algEquiv (R P : Type*) [CommSemiring R] [CommRing P] [Algebra R P] :
     P ≃ₐ[R] AbelianNambu P := AlgEquiv.refl
@@ -826,11 +915,14 @@ instance instAlgebra {R P : Type*} [CommSemiring R] [CommRing P] [Algebra R P] :
 /-- Identically zero ternary bracket on `AbelianNambu P`. -/
 instance instTernaryBracket {P : Type*} [NonUnitalCommRing P] :
     TernaryBracket (AbelianNambu P) := ⟨fun _ _ _ ↦ 0⟩
+
 /-- Definitional unfolding of the zero ternary bracket on `AbelianNambu P`. -/
 theorem lie3_def {P : Type*} [NonUnitalCommRing P] (a b c : AbelianNambu P) : ⁅a, b, c⁆ = 0 := rfl
+
 /-- `AbelianNambu P` is $3$-Lie abelian. -/
 instance instIsLie3Abelian {P : Type*} [NonUnitalCommRing P] : IsLie3Abelian (AbelianNambu P) :=
   ⟨fun _ _ _ ↦ rfl⟩
+
 /-- Filippov $3$-Lie ring structure on `AbelianNambu P`. -/
 instance instIsLie3Ring {P : Type*} [NonUnitalCommRing P] : IsLie3Ring (AbelianNambu P) where
   add_lie3 _ _ _ _ := (add_zero 0).symm
@@ -838,10 +930,12 @@ instance instIsLie3Ring {P : Type*} [NonUnitalCommRing P] : IsLie3Ring (AbelianN
   lie3_add _ _ _ _ := (add_zero 0).symm
   lie3_self_left_mid _ _ := rfl; lie3_self_left_right _ _ := rfl; lie3_self_mid_right _ _ := rfl
   filippov_lie3 _ _ _ _ _ := by simp only [lie3_def, add_zero]
+
 /-- Filippov $3$-Lie `R`-algebra structure on `AbelianNambu P`. -/
 instance instIsLie3Algebra {R P : Type*} [CommSemiring R] [NonUnitalCommRing P] [Module R P] :
     IsLie3Algebra R (AbelianNambu P) :=
   IsLie3Algebra.of_smul_left fun r _ _ _ ↦ (smul_zero r).symm
+
 /-- Abelian Nambu--Poisson `R`-algebra structure on `AbelianNambu P`. -/
 instance instIsNambuPoissonAlgebra {R P : Type*} [CommSemiring R] [NonUnitalCommRing P]
     [Module R P] [IsScalarTower R P P] [SMulCommClass R P P] :
@@ -852,11 +946,13 @@ theorem mem_center {R P : Type*} [CommSemiring R] [NonUnitalCommRing P]
     [Module R P] [IsScalarTower R P P] [SMulCommClass R P P] (x : AbelianNambu P) :
     x ∈ NambuPoissonAlgebra.center R (AbelianNambu P) :=
   NambuPoissonAlgebra.mem_center_iff.mpr fun _ _ ↦ rfl
+
 @[simp] theorem center_eq_top {R P : Type*} [CommSemiring R] [NonUnitalCommRing P] [Module R P]
     [IsScalarTower R P P] [SMulCommClass R P P] :
     NambuPoissonAlgebra.center R (AbelianNambu P) = ⊤ :=
   NambuPoissonSubalgebra.ext fun x ↦
     ⟨fun _ ↦ NambuPoissonSubalgebra.mem_top x, fun _ ↦ mem_center x⟩
+
 @[simp] theorem derivedIdeal_eq_bot {R P : Type*} [CommRing R] [NonUnitalCommRing P] [Module R P] :
     Lie3Algebra.derivedIdeal R (AbelianNambu P) = ⊥ :=
   (Lie3Algebra.isLie3Abelian_iff_derivedIdeal_eq_bot (R := R)).mp inferInstance
@@ -943,6 +1039,7 @@ square-zero coordinates of `x.1` vanish. -/
 /-- Pointwise evaluation of `InfCodimThreeNambu.quotientCenterLinearEquiv` on quotient classes. -/
 theorem quotientCenterLinearEquiv_mk (x : InfCodimThreeNambu F) (i : Fin 3) :
     quotientCenterLinearEquiv (Submodule.Quotient.mk x) i = x.1.snd i.castSucc := rfl
+
 /-- Inverse evaluation of `InfCodimThreeNambu.quotientCenterLinearEquiv`. -/
 theorem quotientCenterLinearEquiv_symm_apply (u : Fin 3 → F) :
     quotientCenterLinearEquiv.symm u =

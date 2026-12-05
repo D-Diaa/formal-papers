@@ -95,6 +95,7 @@ field `k`, the kernel of `π` equals `maximalIdeal A`. -/
 theorem ker_eq_maximalIdeal_of_surjective {A k : Type*} [CommRing A] [IsLocalRing A] [Field k]
     {π : A →+* k} (hπ : Function.Surjective π) : RingHom.ker π = maximalIdeal A :=
   IsLocalRing.ker_eq_maximalIdeal π hπ
+
 /-- Under a surjective ring homomorphism `π : A →+* k` from a local ring `A` onto a field `k`, an
 element `a : A` lies in `maximalIdeal A` if and only if `π a = 0`. -/
 theorem mem_maximalIdeal_iff_map_eq_zero_of_surjective {A k : Type*} [CommRing A] [IsLocalRing A]
@@ -102,12 +103,14 @@ theorem mem_maximalIdeal_iff_map_eq_zero_of_surjective {A k : Type*} [CommRing A
     a ∈ maximalIdeal A ↔ π a = 0 := by
   rw [← ker_eq_maximalIdeal_of_surjective hπ]
   exact RingHom.mem_ker
+
 /-- Under a surjective ring homomorphism `π : A →+* k` from a local ring `A` onto a field `k`, an
 element `a : A` is a unit in `A` if and only if `π a ≠ 0`. -/
 theorem isUnit_iff_map_ne_zero_of_surjective {A k : Type*} [CommRing A] [IsLocalRing A] [Field k]
     {π : A →+* k} (hπ : Function.Surjective π) {a : A} : IsUnit a ↔ π a ≠ 0 := by
   rw [← notMem_maximalIdeal]
   exact (mem_maximalIdeal_iff_map_eq_zero_of_surjective hπ).not
+
 /-- **Pairwise Unit Separation Lemma**: if `α : n → A` has pairwise distinct reductions in `k`
 under a surjective residue homomorphism `π : A →+* k`, then `IsUnit (α i - α j)` whenever `i ≠ j`.
 -/
@@ -116,12 +119,14 @@ theorem isUnit_sub_of_injective_comp {A k n : Type*} [CommRing A] [IsLocalRing A
     {i j : n} (hij : i ≠ j) : IsUnit (α i - α j) := by
   rw [isUnit_iff_map_ne_zero_of_surjective hπ, map_sub, sub_ne_zero]
   exact fun heq ↦ hij (hα heq)
+
 /-- Specialization of pairwise unit separation to `A : ArtinLocalAlg Λ k` via `A.augmentation`. -/
 theorem isUnit_sub_of_injective_augmentation {Λ k n : Type*} [CommRing Λ] [Field k] [Algebra Λ k]
     (A : ArtinLocalAlg Λ k) {α : n → A.obj.left}
     (hα : Function.Injective (A.augmentation ∘ α)) {i j : n} (hij : i ≠ j) :
     IsUnit (α i - α j) :=
   isUnit_sub_of_injective_comp A.augmentation_surjective hα hij
+
 /-- Ring-general diagonal centralizer characterization: over any commutative ring `R`, if
 `α i - α j` is a unit whenever `i ≠ j`, then `X` commutes with `Matrix.diagonal α` if and only if
 `X` is diagonal. -/
@@ -143,6 +148,7 @@ theorem mem_centralizer_diagonal_iff_isDiag_of_pairwise_isUnit {R n : Type*} [Co
     · subst hij
       exact mul_comm (α i) (X i i)
     · rw [hdiag hij, mul_zero, zero_mul]
+
 /-- **Diagonal Centralizer Theorem (CHT Lemma 2.4.4)**: over a commutative local ring `A` with a
 surjective homomorphism `π : A →+* k` onto a field `k`, if `π ∘ α` is injective, then `X` lies in
 `centralizerSubmodule (Matrix.diagonal α)` if and only if `X.IsDiag`. -/
@@ -152,6 +158,7 @@ theorem mem_centralizer_diagonal_iff_isDiag {A k n : Type*} [CommRing A] [IsLoca
     X ∈ centralizerSubmodule (Matrix.diagonal α) ↔ X.IsDiag :=
   mem_centralizer_diagonal_iff_isDiag_of_pairwise_isUnit fun _ _ hij ↦
     isUnit_sub_of_injective_comp hπ hα hij
+
 /-- Specialization of `mem_centralizer_diagonal_iff_isDiag` to `A : ArtinLocalAlg Λ k`. -/
 theorem mem_centralizer_diagonal_iff_isDiag_artinLocalAlg {Λ k n : Type*} [CommRing Λ] [Field k]
     [Algebra Λ k] [Fintype n] [DecidableEq n] (A : ArtinLocalAlg Λ k) {α : n → A.obj.left}
@@ -342,6 +349,7 @@ theorem isDiag_inertia_of_frob_eq_diagonal {π : A →+* k} (hπ : Function.Surj
   have hcomm_mat : Matrix.diagonal α * (ρ (δ, 1)).val = (ρ (δ, 1)).val * Matrix.diagonal α := by
     rw [← hφ, ← Units.val_mul, ← Units.val_mul, ← map_mul, ← map_mul, hcomm_grp]
   exact (mem_centralizer_diagonal_iff_isDiag hπ hα).mp hcomm_mat
+
 /-- **Tame Inertia Character Extraction (`taylorWilesInertialChar`)**: the `i`-th diagonal character
 `Δ →* Aˣ` extracted from a local lift `ρ : (Δ × Multiplicative ℤ) →* GL_n(A)` with diagonal
 distinct-eigenvalue Frobenius `ρ (1, ofAdd 1) = Matrix.diagonal α`. -/
@@ -369,6 +377,7 @@ distinct-eigenvalue Frobenius `ρ (1, ofAdd 1) = Matrix.diagonal α`. -/
     have hprod : (δ₁ * δ₂, (1 : Multiplicative ℤ)) = (δ₁, 1) * (δ₂, 1) := Prod.ext rfl (by simp)
     rw [hprod, map_mul, Units.val_mul,
       isDiag_mul_apply_left (isDiag_inertia_of_frob_eq_diagonal hπ ρ hφ hα δ₁)]
+
 /-- Coercing `taylorWilesInertialChar hπ ρ hφ hα i δ` to `A` yields `(ρ (δ, 1)).val i i`. -/
 @[simp, grind =] theorem val_taylorWilesInertialChar_apply {π : A →+* k}
     (hπ : Function.Surjective π) {α : n → A}
@@ -376,6 +385,7 @@ distinct-eigenvalue Frobenius `ρ (1, ofAdd 1) = Matrix.diagonal α`. -/
     (hφ : (ρ (1, Multiplicative.ofAdd 1)).val = Matrix.diagonal α)
     (hα : Function.Injective (π ∘ α)) (i : n) (δ : Δ) :
     (taylorWilesInertialChar hπ ρ hφ hα i δ : A) = (ρ (δ, 1)).val i i := rfl
+
 /-- Reconstruction of the inertia matrix `(ρ (δ, 1)).val` as the diagonal matrix of its `n`
 Taylor–Wiles inertial characters. -/
 theorem inertia_val_eq_diagonal_taylorWilesInertialChar {π : A →+* k} (hπ : Function.Surjective π)
@@ -389,6 +399,7 @@ theorem inertia_val_eq_diagonal_taylorWilesInertialChar {π : A →+* k} (hπ : 
   · subst hij
     simp
   · rw [hdiag hij, Matrix.diagonal_apply_ne _ hij]
+
 /-- If `ρ` is residually unramified on `Δ` (`GL_n(π)(ρ(δ, 1)) = 1`), then every Taylor–Wiles
 inertial character takes values in `1 + maximalIdeal A`. -/
 theorem taylorWilesInertialChar_sub_one_mem_maximalIdeal {π : A →+* k} (hπ : Function.Surjective π)
@@ -402,6 +413,7 @@ theorem taylorWilesInertialChar_sub_one_mem_maximalIdeal {π : A →+* k} (hπ :
   have hi : (Matrix.GeneralLinearGroup.map π (ρ (δ, 1))).val i i = (1 : Matrix n n k) i i := by
     rw [hur δ, Units.val_one]
   simpa [Matrix.GeneralLinearGroup.map_apply] using hi
+
 /-- **Diamond Group-Algebra Homomorphism**: canonical `Λ`-algebra map `MonoidAlgebra Λ Δ →ₐ[Λ] A`
 extending the `i`-th Taylor–Wiles tame inertial character. -/
 @[expose]
@@ -411,6 +423,7 @@ noncomputable def taylorWilesDiamondAlgHom (Λ : Type*) [CommRing Λ] [Algebra �
     (hφ : (ρ (1, Multiplicative.ofAdd 1)).val = Matrix.diagonal α)
     (hα : Function.Injective (π ∘ α)) (i : n) : MonoidAlgebra Λ Δ →ₐ[Λ] A :=
   MonoidAlgebra.lift Λ A Δ ((Units.coeHom A).comp (taylorWilesInertialChar hπ ρ hφ hα i))
+
 /-- Evaluating `taylorWilesDiamondAlgHom` on `[δ] = MonoidAlgebra.single δ 1` yields the `i`-th
 Taylor–Wiles inertial character at `δ`. -/
 @[simp, grind =] theorem taylorWilesDiamondAlgHom_single_one (Λ : Type*) [CommRing Λ] [Algebra Λ A]
@@ -421,6 +434,7 @@ Taylor–Wiles inertial character at `δ`. -/
     taylorWilesDiamondAlgHom Λ hπ ρ hφ hα i (MonoidAlgebra.single δ 1) =
       (taylorWilesInertialChar hπ ρ hφ hα i δ : A) := by
   simp [taylorWilesDiamondAlgHom]
+
 /-- Existence and uniqueness of the diamond `Λ`-algebra homomorphism `MonoidAlgebra Λ Δ →ₐ[Λ] A`
 sending `[δ]` to `taylorWilesInertialChar hπ ρ hφ hα i δ`. -/
 theorem existsUnique_algHom_comp_of_eq_taylorWilesInertialChar (Λ : Type*) [CommRing Λ]
@@ -436,6 +450,7 @@ theorem existsUnique_algHom_comp_of_eq_taylorWilesInertialChar (Λ : Type*) [Com
   ext δ
   rw [MonoidAlgebra.lift_symm_apply, hΦ δ]
   simp [taylorWilesDiamondAlgHom]
+
 /-- **Coinvariant / Unramifiedness Equivalence (single place)**: all `n` Taylor–Wiles inertial
 characters equal `1` if and only if `ρ` is unramified on inertia (`∀ δ : Δ, ρ (δ, 1) = 1`). -/
 theorem forall_taylorWilesInertialChar_eq_one_iff_unramified {π : A →+* k}
@@ -463,14 +478,17 @@ end SinglePlace
 group-like generator `[m]` to `1`. -/
 @[expose] noncomputable def monoidAlgebraAugmentation (Λ M : Type*) [CommSemiring Λ] [Monoid M] :
     MonoidAlgebra Λ M →ₐ[Λ] Λ := MonoidAlgebra.lift Λ Λ M 1
+
 /-- Evaluating `monoidAlgebraAugmentation Λ M` on `MonoidAlgebra.single m c` yields `c`. -/
 @[simp, grind =] theorem monoidAlgebraAugmentation_single (Λ M : Type*) [CommSemiring Λ] [Monoid M]
     (m : M) (c : Λ) : monoidAlgebraAugmentation Λ M (MonoidAlgebra.single m c) = c := by
   simp [monoidAlgebraAugmentation]
+
 /-- The augmentation ideal `ker (monoidAlgebraAugmentation Λ M)` of `MonoidAlgebra Λ M`. -/
 @[expose] noncomputable def monoidAlgebraAugmentationIdeal (Λ M : Type*) [CommRing Λ] [Monoid M] :
     Ideal (MonoidAlgebra Λ M) :=
   RingHom.ker (monoidAlgebraAugmentation Λ M : MonoidAlgebra Λ M →+* Λ)
+
 /-- For any monoid `M` and character `χ : M →* Aˣ`, the `Λ`-algebra homomorphism induced by `χ`
 annihilates `monoidAlgebraAugmentationIdeal Λ M` if and only if `χ = 1`. -/
 @[simp] theorem augmentationIdeal_le_ker_lift_iff_eq_one (Λ : Type*) {A M : Type*} [CommRing Λ]
@@ -501,6 +519,7 @@ annihilates `monoidAlgebraAugmentationIdeal Λ M` if and only if `χ = 1`. -/
     rw [hcomp, AlgHom.comp_apply]
     have hx' : monoidAlgebraAugmentation Λ M x = 0 := hx
     rw [hx', map_zero]
+
 /-- Every diamond algebra map `taylorWilesDiamondAlgHom Λ hπ ρ hφ hα i` factors through the
 augmentation ideal if and only if `ρ` is unramified on inertia. -/
 theorem forall_augmentationIdeal_le_ker_taylorWilesDiamondAlgHom_iff_unramified (Λ : Type*)
@@ -534,6 +553,7 @@ variable {V A k n : Type*} {Δ : V → Type*} [CommRing A] [IsLocalRing A] [Fiel
     rw [← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun i _ ↦
       map_mul (taylorWilesInertialChar hπ (ρ v) (hφ v) (hα v) i) (d₁ v i) (d₂ v i)
+
 /-- Multi-place diamond `Λ`-algebra homomorphism `MonoidAlgebra Λ (∀ v : Q, n → Δ v.1) →ₐ[Λ] A`. -/
 @[expose] noncomputable def taylorWilesMultiDiamondAlgHom (Λ : Type*) [CommRing Λ] [Algebra Λ A]
     (Q : Finset V) {π : A →+* k} (hπ : Function.Surjective π) {α : Q → n → A}
@@ -543,6 +563,7 @@ variable {V A k n : Type*} {Δ : V → Type*} [CommRing A] [IsLocalRing A] [Fiel
     MonoidAlgebra Λ (∀ v : Q, n → Δ v.1) →ₐ[Λ] A :=
   MonoidAlgebra.lift Λ A (∀ v : Q, n → Δ v.1)
     ((Units.coeHom A).comp (taylorWilesMultiInertialChar Q hπ ρ hφ hα))
+
 /-- **Multi-Place Coinvariant / Unramifiedness Equivalence**: the multi-place diamond algebra
 homomorphism annihilates `monoidAlgebraAugmentationIdeal` if and only if every local lift `ρ v`
 (`v ∈ Q`) is unramified on inertia. -/
@@ -621,6 +642,7 @@ structure IsTaylorWilesKillSet (B : ∀ v : V, Hloc v →ₗ[k] HlocDual v →�
     LinearMap.ker
       (NumberTheory.strictifyEvalMap locDual (NumberTheory.dualSelmerStructure B F) (Q : Set V)) =
       ⊥
+
 /-- Injectivity of `strictifyEvalMap` on `dualSelmerStructure B F` along `Q` holds if and only if
 every dual Selmer class vanishing locally at all `v ∈ Q` is `0`. -/
 theorem ker_strictifyEvalMap_dual_eq_bot_iff
@@ -649,6 +671,7 @@ theorem ker_strictifyEvalMap_dual_eq_bot_iff
       NumberTheory.mem_selmerModule_strictify_iff] at hmem
     rw [Submodule.mem_bot]
     exact Subtype.ext (h ψ hψ fun v hv ↦ hmem.2 v hv)
+
 /-- Unfolded pointwise characterization of `IsTaylorWilesKillSet`. -/
 theorem isTaylorWilesKillSet_iff (B : ∀ v : V, Hloc v →ₗ[k] HlocDual v →ₗ[k] D)
     (loc : ∀ v : V, Hglob →ₗ[k] Hloc v) (locDual : ∀ v : V, HglobDual →ₗ[k] HlocDual v)
@@ -660,6 +683,7 @@ theorem isTaylorWilesKillSet_iff (B : ∀ v : V, Hloc v →ₗ[k] HlocDual v →
   rw [← ker_strictifyEvalMap_dual_eq_bot_iff]
   exact ⟨fun h ↦ ⟨h.globalReciprocity, h.separatingRight, h.ker_strictifyEvalMap_eq_bot⟩,
     fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
+
 /-- Monotonicity of `IsTaylorWilesKillSet` under enlarging `Q ⊆ Q'` when `B v` remains
 right-separating on `Q'`. -/
 theorem IsTaylorWilesKillSet.mono {B : ∀ v : V, Hloc v →ₗ[k] HlocDual v →ₗ[k] D}
@@ -669,6 +693,7 @@ theorem IsTaylorWilesKillSet.mono {B : ∀ v : V, Hloc v →ₗ[k] HlocDual v �
     (hsep' : ∀ v ∈ Q', (B v).SeparatingRight) : IsTaylorWilesKillSet B loc locDual F Q' := by
   rw [isTaylorWilesKillSet_iff] at hTW ⊢
   exact ⟨hTW.1, hsep', fun ψ hψ hvan ↦ hTW.2.2 ψ hψ fun v hv ↦ hvan v (hsub hv)⟩
+
 /-- **Exact Dual Selmer Vanishing (`selmerModule_dual_relax_eq_bot`)**: for a Taylor–Wiles
 Selmer-killing set `Q`, the dual Selmer module of `F.relax Q` vanishes identically. -/
 theorem selmerModule_dual_relax_eq_bot {B : ∀ v : V, Hloc v →ₗ[k] HlocDual v →ₗ[k] D}
@@ -761,6 +786,7 @@ theorem exists_finset_strictify_eq_bot (locDual : ∀ v : V, HglobDual →ₗ[k]
     ∃ Q : Finset V, Q.card ≤ Module.finrank k (NumberTheory.selmerModule locDual G) ∧
       NumberTheory.selmerModule locDual (G.strictify (Q : Set V)) = ⊥ :=
   exists_finset_strictify_eq_bot_aux locDual _ G rfl hpick
+
 /-- **Inductive Basis-Vector Selection Theorem (`exists_finset_taylorWiles_kill_dual_selmer`)**:
 given a finite-dimensional dual Selmer space `S_dual` of dimension `q`, global right-separability
 of `B`, and local nonvanishing on `S_dual`, there exists `Q : Finset V` with `Q.card ≤ q`
@@ -781,6 +807,7 @@ theorem exists_finset_taylorWiles_kill_dual_selmer (B : ∀ v : V, Hloc v →ₗ
   refine ⟨Q, hQcard, ?_⟩
   rw [NumberTheory.dualSelmerStructure_relax_of_separatingRight B F (fun v _ ↦ hsep v)]
   exact hQbot
+
 /-- Exact-cardinality refinement of `exists_finset_taylorWiles_kill_dual_selmer`: when `V` contains
 at least `q = finrank k S_dual` distinct places and global reciprocity holds, there exists `Q` of
 exact cardinality `Q.card = q` satisfying `IsTaylorWilesKillSet` with vanishing relaxed dual
@@ -836,6 +863,7 @@ theorem exists_finset_card_eq_taylorWiles_kill_dual_selmer
   refine ⟨Q, ?_, hTW, selmerModule_dual_relax_eq_bot hTW⟩
   rw [Finset.card_map]
   exact htcard
+
 /-- **Relaxed Tangent Dimension Bound**: `finrank k (selmerModule loc (F.relax Q))` is finite and
 bounded above by `finrank k (selmerModule loc F) + ∑ v ∈ Q.attach, finrank k (Hloc v ⧸ F(v))`. -/
 theorem finrank_selmerModule_relax_le (loc : ∀ v : V, Hglob →ₗ[k] Hloc v)
@@ -871,6 +899,7 @@ theorem finrank_selmerModule_relax_le (loc : ∀ v : V, Hglob →ₗ[k] Hloc v)
     rw [Module.finrank_pi_fintype]
     rfl
   omega
+
 /-- **Surjectivity of the Poitou–Tate Pairing**: when `D = k` and `B v` is right-separating at every
 `v ∈ Q`, `poitouTatePairing B locDual F Q` is surjective onto the dual of the relative dual Selmer
 quotient. -/
@@ -907,6 +936,7 @@ theorem poitouTatePairing_surjective_of_separatingRight
   change Function.Surjective PT
   rw [hPT_eq]
   exact (LinearMap.dualMap_surjective_of_injective hflip_inj).comp (Module.evalEquiv k W).surjective
+
 /-- **Greenberg–Wiles Poitou–Tate Dimension Balance**: under global reciprocity, right-separability
 on `Q`, and Poitou–Tate exactness `Function.Exact (relaxObstructionMap ...) (poitouTatePairing ..)`,
 the primal and dual Selmer dimensions satisfy the subtraction-free Euler characteristic balance. -/
@@ -973,6 +1003,7 @@ theorem finrank_selmerModule_relax_add_dual_eq (B : ∀ v : V, Hloc v →ₗ[k] 
   rw [hrange_PT_dim, hW_dim] at hrn_PT
   rw [hN_dim] at hquot_dim
   omega
+
 /-- Specialization of Greenberg–Wiles dimension balance to a `IsTaylorWilesKillSet` set `Q`. -/
 theorem finrank_selmerModule_relax_of_isTaylorWilesKillSet
     {B : ∀ v : V, Hloc v →ₗ[k] HlocDual v →ₗ[k] k}
@@ -992,6 +1023,7 @@ theorem finrank_selmerModule_relax_of_isTaylorWilesKillSet
   have hbal := finrank_selmerModule_relax_add_dual_eq B loc locDual F Q hTW.separatingRight hexact
   rw [finrank_selmerModule_dual_relax_eq_zero hTW, add_zero] at hbal
   exact hbal
+
 /-- **Balanced Greenberg–Wiles / CHT Generator Count**: when `F` is balanced
 (`finrank S = finrank S_dual`) and `Q` satisfies `IsTaylorWilesKillSet` with exact
 Poitou–Tate sequence, `finrank (selmerModule loc (F.relax Q))` equals the sum of local quotient
@@ -1042,6 +1074,7 @@ attribute [local instance] fact_prime_five
     · exact TrivSqZeroExt.ext (by simp) (by simp)
     · exact TrivSqZeroExt.ext (by change (3 : ZMod 5) * 2 = 1; rfl)
         (by change (3 : ZMod 5) * 0 + 0 * 2 = 0; simp)
+
 /-- Tame cyclic inertia homomorphism `Multiplicative (ZMod 5) →* GL_2(DualNumber (ZMod 5))` acting
 on the `(0, 0)` entry via `δ ↦ 1 + toAdd(δ) • ε`. -/
 @[expose] def zmodFiveInertiaHom :
@@ -1050,6 +1083,7 @@ on the `(0, 0)` entry via `δ ↦ 1 + toAdd(δ) • ε`. -/
   map_one' := by simp
   map_mul' δ₁ δ₂ := by
     rw [← Matrix.GeneralLinearGroup.oneAddEps_add, toAdd_mul, Matrix.single_add]
+
 /-- Concrete rank-`2` residually unramified Taylor–Wiles local lift over `DualNumber (ZMod 5)` with
 distinct Frobenius eigenvalues `(1, 2)` and cyclic order-`5` inertia `Multiplicative (ZMod 5)`. -/
 @[expose] def zmodFiveTaylorWilesLift :
@@ -1093,6 +1127,7 @@ distinct Frobenius eigenvalues `(1, 2)` and cyclic order-`5` inertia `Multiplica
             (zmodFiveInertiaHom p₂.1 * zmodFiveFrobUnit ^ Multiplicative.toAdd p₂.2) := by
               rw [(hcomm p₂.1 (Multiplicative.toAdd p₁.2)).eq]
               simp only [mul_assoc]
+
 /-- The concrete local lift `zmodFiveTaylorWilesLift` has distinct residual Frobenius eigenvalues
 `(1, 2)` in `ZMod 5`, trivial residual inertia, and nontrivial `0`-th Taylor–Wiles inertial
 character `taylorWilesInertialChar ... 0 ≠ 1`. -/
@@ -1154,6 +1189,7 @@ theorem taylorWilesInertialChar_zmodFive_ne_one :
 /-- Signed two-place local pairing family on `ZMod 5` indexed by `Bool`. -/
 @[expose] def signedZModFivePairing (b : Bool) : ZMod 5 →ₗ[ZMod 5] ZMod 5 →ₗ[ZMod 5] ZMod 5 :=
   if b then LinearMap.mul (ZMod 5) (ZMod 5) else -LinearMap.mul (ZMod 5) (ZMod 5)
+
 /-- **Concrete Producer 1 (`isTaylorWilesKillSet_signedZModFive`)**: unconditional
 `IsTaylorWilesKillSet` over `ZMod 5` on `Bool` killing the `1`-dimensional dual Selmer module
 of `strictSelmerStructure` via `Q = {true}`. -/
@@ -1181,10 +1217,12 @@ theorem isTaylorWilesKillSet_signedZModFive :
   let H : (ℚ × ℚ) →ₗ[ℚ] (ℚ × ℚ) →ₗ[ℚ] ℚ :=
     ((LinearMap.mul ℚ ℚ).comp p₁).compl₂ p₂ + ((LinearMap.mul ℚ ℚ).comp p₂).compl₂ p₁
   if b then H else -H
+
 /-- First-coordinate Lagrangian Selmer structure `ℚ × {0}` on `ℚ × ℚ` indexed by `Bool`. -/
 @[expose]
 def firstCoordRatSelmer : NumberTheory.LinearSelmerStructure ℚ (fun _ : Bool ↦ ℚ × ℚ) where
   localCond _ := LinearMap.ker (LinearMap.snd ℚ ℚ ℚ)
+
 /-- **Concrete Producer 2 (`isTaylorWilesKillSet_hyperbolicRat`)**: unconditional balanced
 `IsTaylorWilesKillSet` over `ℚ` on `Bool` for `firstCoordRatSelmer` at `Q = {true}`. -/
 theorem isTaylorWilesKillSet_hyperbolicRat :
@@ -1205,6 +1243,7 @@ theorem isTaylorWilesKillSet_hyperbolicRat :
         (by simpa [hyperbolicRatPairing] using h10)
     · exact Prod.ext (by simpa [hyperbolicRatPairing] using h01)
         (by simpa [hyperbolicRatPairing] using h10)
+
 /-- Joint concrete instantiation of the balanced Greenberg–Wiles Poitou–Tate hypotheses on
 `firstCoordRatSelmer` over `ℚ`: `finrank S = finrank S_dual = 1`, exactness of
 `(relaxObstructionMap, poitouTatePairing)` at `Q = {true}`, vanishing of the relaxed dual Selmer
@@ -1312,6 +1351,7 @@ theorem balanced_greenbergWiles_hyperbolicRat :
 @[expose]
 def unipotentDualNumberMatrix (k : Type*) [CommRing k] : Matrix (Fin 2) (Fin 2) (DualNumber k) :=
   ![![1, DualNumber.eps], ![0, 1]]
+
 /-- **Repeated-Eigenvalue Sharpness**: for any field `k`, `unipotentDualNumberMatrix k` commutes
 with `Matrix.diagonal (fun _ : Fin 2 ↦ 1)` over `DualNumber k` and defines a residually trivial
 local lift `(Multiplicative ℤ × Multiplicative ℤ) →* GL_2(DualNumber k)` with Frobenius image
@@ -1354,6 +1394,7 @@ theorem mem_centralizer_diagonal_and_not_isDiag_unipotentDualNumber (k : Type*) 
           (by simp [ρ, unipotentDualNumberMatrix])
       · exact TrivSqZeroExt.ext (by simp [ρ, unipotentDualNumberMatrix])
           (by simp [ρ, unipotentDualNumberMatrix])
+
 /-- Existential sharpness witness showing necessity of `Function.Injective (π ∘ α)` in
 `mem_centralizer_diagonal_iff_isDiag`: over `DualNumber k` with surjective residue map `π`, there
 exist `α : Fin 2 → DualNumber k` and `U : Matrix (Fin 2) (Fin 2) (DualNumber k)` commuting with

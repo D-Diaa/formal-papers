@@ -44,6 +44,7 @@ open scoped Matrix
 namespace Real
 
 private abbrev ExpPoly (N : ℕ) := MvPolynomial (Fin N ⊕ Fin N) ℝ
+
 private noncomputable abbrev Lexp := realExpansion expFunctionFamily
 
 /-! ### Section 1: First-Order Term Encoding of Exponential Polynomials -/

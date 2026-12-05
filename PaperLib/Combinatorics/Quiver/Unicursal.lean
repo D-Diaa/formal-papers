@@ -82,37 +82,46 @@ variable {V : Type u} [Quiver.{v} V]
 `p.toTotalList` is duplicate-free and contains every bundled arrow of `Quiver.Total V`. -/
 def Path.IsUnicursal {i j : V} (p : Path i j) : Prop :=
   p.toTotalList.Nodup ∧ ∀ a : Quiver.Total V, a ∈ p.toTotalList
+
 /-- Defining equation for `Quiver.Path.IsUnicursal`. -/
 theorem Path.isUnicursal_def {i j : V} (p : Path i j) :
     p.IsUnicursal = (p.toTotalList.Nodup ∧ ∀ a : Quiver.Total V, a ∈ p.toTotalList) := rfl
+
 /-- `p.IsUnicursal` holds iff `p.toTotalList` has no duplicates and contains every arrow of `V`. -/
 @[simp, grind =]
 theorem Path.isUnicursal_iff {i j : V} {p : Path i j} :
     p.IsUnicursal ↔ p.toTotalList.Nodup ∧ ∀ a : Quiver.Total V, a ∈ p.toTotalList := Iff.rfl
+
 /-- The arrow list of a unicursal path has no duplicates. -/
 theorem Path.IsUnicursal.nodup {i j : V} {p : Path i j} (hp : p.IsUnicursal) :
     p.toTotalList.Nodup := hp.1
+
 /-- Every bundled arrow of `V` occurs in the arrow list of a unicursal path. -/
 theorem Path.IsUnicursal.mem_toTotalList {i j : V} {p : Path i j} (hp : p.IsUnicursal)
     (a : Quiver.Total V) : a ∈ p.toTotalList := hp.2 a
+
 /-- A quiver admitting a unicursal path has finitely many bundled arrows. -/
 theorem Path.IsUnicursal.finite_total {i j : V} {p : Path i j} (hp : p.IsUnicursal) :
     Finite (Quiver.Total V) :=
   @Finite.of_fintype _ ⟨⟨p.toTotalList, hp.1⟩, hp.2⟩
+
 /-- The length of any unicursal path equals `Nat.card (Quiver.Total V)`. -/
 theorem Path.IsUnicursal.length_eq_natCard {i j : V} {p : Path i j} (hp : p.IsUnicursal) :
     p.length = Nat.card (Quiver.Total V) := by
   let f : Fintype (Quiver.Total V) := ⟨⟨p.toTotalList, hp.1⟩, hp.2⟩
   rw [@Nat.card_eq_fintype_card (Quiver.Total V) f]
   exact (Path.length_toTotalList p).symm
+
 /-- Relative to an arrow numbering `e : Quiver.Total V ≃ Fin m`, every unicursal path has arrow list
 of length `m`. -/
 theorem Path.IsUnicursal.length_toTotalList_eq {m : ℕ} (e : Quiver.Total V ≃ Fin m)
     {i j : V} {p : Path i j} (hp : p.IsUnicursal) : p.toTotalList.length = m := by
   rw [Path.length_toTotalList, hp.length_eq_natCard, Nat.card_congr e, Nat.card_fin]
+
 /-- The type of unicursal paths (Eulerian tours) from `i` to `j` in a quiver `V`. -/
 abbrev UnicursalPath (V : Type u) [Quiver.{v} V] (i j : V) :=
   { p : Path i j // p.IsUnicursal }
+
 /-- The permutation in `Equiv.Perm (Fin m)` recording the order in which a unicursal path `p`
 traverses the arrows of `V` under the numbering `e : Quiver.Total V ≃ Fin m`. -/
 noncomputable def Path.unicursalPerm {m : ℕ} (e : Quiver.Total V ≃ Fin m) {i j : V}
@@ -121,6 +130,7 @@ noncomputable def Path.unicursalPerm {m : ℕ} (e : Quiver.Total V ≃ Fin m) {i
     (fun k : Fin m ↦ e (p.toTotalList[k.1]'(by rw [hp.length_toTotalList_eq e]; exact k.2)))
     (Finite.injective_iff_bijective.mp fun _ _ h ↦
       Fin.ext ((List.Nodup.getElem_inj_iff hp.1).mp (e.injective h)))
+
 /-- Defining equation for `Quiver.Path.unicursalPerm`. -/
 theorem Path.unicursalPerm_def {m : ℕ} (e : Quiver.Total V ≃ Fin m) {i j : V}
     (p : Path i j) (hp : p.IsUnicursal) :
@@ -129,27 +139,32 @@ theorem Path.unicursalPerm_def {m : ℕ} (e : Quiver.Total V ≃ Fin m) {i j : V
         (fun k : Fin m ↦ e (p.toTotalList[k.1]'(by rw [hp.length_toTotalList_eq e]; exact k.2)))
         (Finite.injective_iff_bijective.mp fun _ _ h ↦
           Fin.ext ((List.Nodup.getElem_inj_iff hp.1).mp (e.injective h))) := rfl
+
 /-- Evaluating `unicursalPerm e p hp` at step `k` gives the `e`-index of the `k`-th arrow of `p`. -/
 @[simp, grind =]
 theorem Path.unicursalPerm_apply {m : ℕ} (e : Quiver.Total V ≃ Fin m) {i j : V}
     (p : Path i j) (hp : p.IsUnicursal) (k : Fin m) :
     Path.unicursalPerm e p hp k =
       e (p.toTotalList[k.1]'(by rw [hp.length_toTotalList_eq e]; exact k.2)) := rfl
+
 /-- Applying `e.symm` along `unicursalPerm e p hp` reconstructs `p.toTotalList`. -/
 theorem Path.ofFn_unicursalPerm {m : ℕ} (e : Quiver.Total V ≃ Fin m) {i j : V}
     (p : Path i j) (hp : p.IsUnicursal) :
     List.ofFn (fun k : Fin m ↦ e.symm (Path.unicursalPerm e p hp k)) = p.toTotalList :=
   List.ext_getElem (by simp [hp.length_toTotalList_eq e]) fun _ _ _ ↦ by simp
+
 /-- Two unicursal paths with the same endpoints and the same traversal permutation are equal. -/
 theorem Path.eq_of_unicursalPerm_eq {m : ℕ} (e : Quiver.Total V ≃ Fin m) {i j : V}
     {p q : Path i j} {hp : p.IsUnicursal} {hq : q.IsUnicursal}
     (h : Path.unicursalPerm e p hp = Path.unicursalPerm e q hq) : p = q := by
   apply Path.toTotalList_injective i j
   rw [← Path.ofFn_unicursalPerm e p hp, ← Path.ofFn_unicursalPerm e q hq, h]
+
 /-- At fixed endpoints `i, j`, `unicursalPerm e` is injective on `UnicursalPath V i j`. -/
 theorem unicursalPerm_injective {m : ℕ} (e : Quiver.Total V ≃ Fin m) (i j : V) :
     Function.Injective (fun p : UnicursalPath V i j ↦ Path.unicursalPerm e p.1 p.2) :=
   fun _ _ h ↦ Subtype.ext (Path.eq_of_unicursalPerm_eq e h)
+
 /-- For any quiver `V` and vertices `i, j`, `UnicursalPath V i j` is unconditionally finite. -/
 instance instFiniteUnicursalPath (V : Type u) [Quiver.{v} V] (i j : V) :
     Finite (UnicursalPath V i j) := by
@@ -158,25 +173,30 @@ instance instFiniteUnicursalPath (V : Type u) [Quiver.{v} V] (i j : V) :
   · have : Finite (Quiver.Total V) := hp₀.finite_total
     obtain ⟨m, ⟨e⟩⟩ := Finite.exists_equiv_fin (Quiver.Total V)
     exact Finite.of_injective _ (unicursalPerm_injective e i j)
+
 /-- Renumbering arrows by `τ : Equiv.Perm (Fin m)` left-multiplies `unicursalPerm` by `τ`. -/
 theorem Path.unicursalPerm_comp_equiv {m : ℕ} (e : Quiver.Total V ≃ Fin m)
     (τ : Equiv.Perm (Fin m)) {i j : V} (p : Path i j) (hp : p.IsUnicursal) :
     Path.unicursalPerm (e.trans τ) p hp = τ * Path.unicursalPerm e p hp := by
   ext k; simp [Equiv.Perm.mul_apply]
+
 /-- The permutation sign `ℤˣ` of a unicursal path `p` relative to an arrow numbering
 `e : Quiver.Total V ≃ Fin m`. -/
 noncomputable def Path.unicursalSign {m : ℕ} (e : Quiver.Total V ≃ Fin m) {i j : V}
     (p : Path i j) (hp : p.IsUnicursal) : ℤˣ :=
   Equiv.Perm.sign (Path.unicursalPerm e p hp)
+
 /-- Defining equation for `Quiver.Path.unicursalSign`. -/
 theorem Path.unicursalSign_def {m : ℕ} (e : Quiver.Total V ≃ Fin m) {i j : V}
     (p : Path i j) (hp : p.IsUnicursal) :
     Path.unicursalSign e p hp = Equiv.Perm.sign (Path.unicursalPerm e p hp) := rfl
+
 /-- Renumbering arrows by `τ : Equiv.Perm (Fin m)` multiplies `unicursalSign` by `sign τ`. -/
 theorem Path.unicursalSign_comp_equiv {m : ℕ} (e : Quiver.Total V ≃ Fin m)
     (τ : Equiv.Perm (Fin m)) {i j : V} (p : Path i j) (hp : p.IsUnicursal) :
     Path.unicursalSign (e.trans τ) p hp = Equiv.Perm.sign τ * Path.unicursalSign e p hp := by
   rw [Path.unicursalSign_def, Path.unicursalPerm_comp_equiv, map_mul, ← Path.unicursalSign_def]
+
 /-- Changing between any two arrow numberings `e₁, e₂ : Quiver.Total V ≃ Fin m` multiplies
 `unicursalSign` by the sign of the transition permutation `e₁.symm.trans e₂`. -/
 theorem Path.unicursalSign_congr_equiv {m : ℕ} (e₁ e₂ : Quiver.Total V ≃ Fin m) {i j : V}
@@ -198,18 +218,22 @@ variable {V : Type u} [Quiver.{v} V]
 /-- The integer flow of a vertex `v` in a quiver `V`: out-degree minus in-degree. -/
 noncomputable def flow (V : Type u) [Quiver.{v} V] (v : V) : ℤ :=
   (Quiver.outDegree V v : ℤ) - (Quiver.inDegree V v : ℤ)
+
 /-- Defining equation for `Quiver.flow`. -/
 theorem flow_def (V : Type u) [Quiver.{v} V] (v : V) :
     flow V v = (Quiver.outDegree V v : ℤ) - (Quiver.inDegree V v : ℤ) := rfl
+
 /-- A vertex has flow zero iff its out-degree equals its in-degree. -/
 theorem flow_eq_zero_iff (V : Type u) [Quiver.{v} V] (v : V) :
     flow V v = 0 ↔ Quiver.outDegree V v = Quiver.inDegree V v := by
   rw [flow_def, sub_eq_zero, Nat.cast_inj]
+
 /-- A quiver is balanced iff every vertex has flow zero. -/
 theorem isBalanced_iff_forall_flow_eq_zero (V : Type u) [Quiver.{v} V] :
     IsBalanced V ↔ ∀ v : V, flow V v = 0 := by
   simp only [isBalanced_iff, flow_eq_zero_iff]
   exact forall_congr' fun _ ↦ eq_comm
+
 /-- Reversing all arrows negates the flow at every vertex. -/
 @[simp, grind =]
 theorem flow_op (V : Type u) [Quiver.{v} V] (v : V) :
@@ -346,6 +370,7 @@ theorem Path.IsUnicursal.mem_vertices_of_hasNoIsolatedVertex {i j : V} {p : Path
   rcases (hasNoIsolatedVertex_iff V).mp hno v with hs | hc
   · obtain ⟨⟨w, e⟩⟩ := hs; exact left_mem_vertices_of_mem_toTotalList (hp.2 ⟨v, w, e⟩)
   · obtain ⟨⟨u, e⟩⟩ := hc; exact right_mem_vertices_of_mem_toTotalList (hp.2 ⟨u, v, e⟩)
+
 /-- **Path-connectedness of unicursal quivers without isolated vertices**: for every two vertices
 `u, v`, there exists a directed path from `u` to `v` or from `v` to `u`. -/
 theorem Path.IsUnicursal.nonempty_path_or_nonempty_path {i j : V} {p : Path i j}
@@ -353,12 +378,14 @@ theorem Path.IsUnicursal.nonempty_path_or_nonempty_path {i j : V} {p : Path i j}
     Nonempty (Path u v) ∨ Nonempty (Path v u) :=
   exists_path_or_path_of_mem_vertices p (hp.mem_vertices_of_hasNoIsolatedVertex hno u)
     (hp.mem_vertices_of_hasNoIsolatedVertex hno v)
+
 /-- If a quiver without isolated vertices admits a unicursal path, then every pair of vertices is
 joined by a directed path in at least one direction. -/
 theorem path_connected_of_exists_isUnicursal
     (hex : ∃ (i j : V) (p : Path i j), p.IsUnicursal) (hno : HasNoIsolatedVertex V) (u v : V) :
     Nonempty (Path u v) ∨ Nonempty (Path v u) := by
   obtain ⟨_, _, _, hp⟩ := hex; exact hp.nonempty_path_or_nonempty_path hno u v
+
 /-- **Swan's Proposition 1 (connectedness)**: if a quiver admits a unicursal path and has no
 isolated vertices (or is a subsingleton), its underlying simple graph is preconnected. -/
 theorem Path.IsUnicursal.preconnected_underlyingGraph {i j : V} {p : Path i j}
@@ -370,6 +397,7 @@ theorem Path.IsUnicursal.preconnected_underlyingGraph {i j : V} {p : Path i j}
     · obtain ⟨q⟩ := hq; exact reachable_underlyingGraph_of_path q
     · obtain ⟨q⟩ := hq; exact (reachable_underlyingGraph_of_path q).symm
   · rw [Subsingleton.elim u v]
+
 /-- In a quiver admitting a unicursal path, underlying-graph preconnectedness holds if and only if
 the quiver has no isolated vertices or is a subsingleton. -/
 theorem Path.IsUnicursal.preconnected_underlyingGraph_iff {i j : V} {p : Path i j}
@@ -388,12 +416,14 @@ theorem Path.IsUnicursal.preconnected_underlyingGraph_iff {i j : V} {p : Path i 
       rcases (TauCeti.Quiver.underlyingGraph_adj.mp hadj).2 with he | he
       · obtain ⟨e⟩ := he; exact Or.inl ⟨⟨u, e⟩⟩
       · obtain ⟨e⟩ := he; exact Or.inr ⟨⟨u, e⟩⟩
+
 /-- A nonempty quiver admitting a unicursal path and having no isolated vertices (or a single
 vertex) has connected underlying simple graph. -/
 theorem Path.IsUnicursal.connected_underlyingGraph [Nonempty V] {i j : V} {p : Path i j}
     (hp : p.IsUnicursal) (h : HasNoIsolatedVertex V ∨ Subsingleton V) :
     (TauCeti.Quiver.underlyingGraph V).Connected :=
   ⟨hp.preconnected_underlyingGraph h⟩
+
 /-- **Strong path-connectedness of zero-flow unicursal quivers**: if a quiver without isolated
 vertices admits a unicursal path and every vertex has flow `0`, then the quiver is strongly
 connected. -/
@@ -407,6 +437,7 @@ theorem Path.IsUnicursal.isStronglyConnected_of_flow_eq_zero {i j : V} {p : Path
   obtain ⟨qv₁, _, -⟩ :=
     p.exists_eq_comp_of_mem_vertices (hp.mem_vertices_of_hasNoIsolatedVertex hno v)
   exact ⟨pu₂.comp qv₁⟩
+
 /-- If a quiver without isolated vertices admits a unicursal path and every vertex has flow `0`,
 then it is strongly connected. -/
 theorem isStronglyConnected_of_exists_isUnicursal_of_flow_eq_zero
@@ -422,14 +453,17 @@ structure IsolatedVertexUnicursalCounterexample : Type where
   /-- Underlying vertex label in `Fin 3`. -/
   val : Fin 3
   deriving DecidableEq
+
 /-- Arrow family of `IsolatedVertexUnicursalCounterexample`: a single arrow `⟨0⟩ ⟶ ⟨1⟩`. -/
 inductive IsolatedVertexHom :
     IsolatedVertexUnicursalCounterexample → IsolatedVertexUnicursalCounterexample → Type
   | /-- The unique arrow from vertex `0` to vertex `1`. -/
     arrow01 : IsolatedVertexHom ⟨0⟩ ⟨1⟩
+
 /-- Canonical quiver instance on `IsolatedVertexUnicursalCounterexample`. -/
 instance instQuiverIsolatedVertexUnicursalCounterexample :
     Quiver IsolatedVertexUnicursalCounterexample := ⟨IsolatedVertexHom⟩
+
 /-- `IsolatedVertexUnicursalCounterexample` is nontrivial (`⟨0⟩ ≠ ⟨2⟩`). -/
 instance instNontrivialIsolatedVertexUnicursalCounterexample :
     Nontrivial IsolatedVertexUnicursalCounterexample := ⟨⟨⟨0⟩, ⟨2⟩, by decide⟩⟩
@@ -442,6 +476,7 @@ theorem exists_isUnicursal :
   refine ⟨Quiver.Hom.toPath (V := IsolatedVertexUnicursalCounterexample) IsolatedVertexHom.arrow01,
     by simp, ?_⟩
   rintro ⟨_, _, f⟩; cases f; simp
+
 /-- The underlying graph of `IsolatedVertexUnicursalCounterexample` is not preconnected. -/
 theorem not_preconnected_underlyingGraph :
     ¬ (TauCeti.Quiver.underlyingGraph IsolatedVertexUnicursalCounterexample).Preconnected := by
@@ -451,6 +486,7 @@ theorem not_preconnected_underlyingGraph :
     rcases (TauCeti.Quiver.underlyingGraph_adj.mp hadj).2 with hf | hf
     · obtain ⟨f⟩ := hf; cases f
     · obtain ⟨f⟩ := hf; cases f
+
 /-- `IsolatedVertexUnicursalCounterexample` fails `HasNoIsolatedVertex` at vertex `⟨2⟩`. -/
 theorem not_hasNoIsolatedVertex :
     ¬ HasNoIsolatedVertex IsolatedVertexUnicursalCounterexample := by
@@ -617,6 +653,7 @@ and two negative-sign unicursal paths `0 ⟶* 0`. -/
   /-- Underlying vertex label in `Fin 2`. -/
   val : Fin 2
   deriving DecidableEq
+
 /-- Arrow family of `SwanDoubleTwoCycle`: two arrows `0 ⟶ 1` and two arrows `1 ⟶ 0`. -/
 inductive SwanDoubleTwoCycleHom : SwanDoubleTwoCycle → SwanDoubleTwoCycle → Type
   | /-- First forward arrow `0 ⟶ 1`. -/ fwd₀ : SwanDoubleTwoCycleHom ⟨0⟩ ⟨1⟩
@@ -624,14 +661,18 @@ inductive SwanDoubleTwoCycleHom : SwanDoubleTwoCycle → SwanDoubleTwoCycle → 
   | /-- First backward arrow `1 ⟶ 0`. -/ bwd₀ : SwanDoubleTwoCycleHom ⟨1⟩ ⟨0⟩
   | /-- Second backward arrow `1 ⟶ 0`. -/ bwd₁ : SwanDoubleTwoCycleHom ⟨1⟩ ⟨0⟩
   deriving DecidableEq
+
 /-- Canonical quiver instance on `SwanDoubleTwoCycle`. -/
 instance instQuiverSwanDoubleTwoCycle : Quiver SwanDoubleTwoCycle := ⟨SwanDoubleTwoCycleHom⟩
+
 /-- `SwanDoubleTwoCycle` is nontrivial (`⟨0⟩ ≠ ⟨1⟩`). -/
 instance instNontrivialSwanDoubleTwoCycle : Nontrivial SwanDoubleTwoCycle :=
   ⟨⟨⟨0⟩, ⟨1⟩, by decide⟩⟩
+
 /-- Vertex equivalence `SwanDoubleTwoCycle ≃ Fin 2`. -/
 def SwanDoubleTwoCycle.vertexEquiv : SwanDoubleTwoCycle ≃ Fin 2 :=
   ⟨SwanDoubleTwoCycle.val, SwanDoubleTwoCycle.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- `SwanDoubleTwoCycle` is finite of cardinality `2`. -/
 instance instFiniteSwanDoubleTwoCycle : Finite SwanDoubleTwoCycle :=
   Finite.of_equiv (Fin 2) SwanDoubleTwoCycle.vertexEquiv.symm
@@ -647,6 +688,7 @@ def arrowEquiv : Quiver.Total SwanDoubleTwoCycle ≃ Fin 4 where
     | ⟨2, _⟩ => ⟨⟨0⟩, ⟨1⟩, .fwd₁⟩ | ⟨3, _⟩ => ⟨⟨1⟩, ⟨0⟩, .bwd₁⟩
   left_inv := by rintro ⟨_, _, f⟩; cases f <;> rfl
   right_inv := by intro k; fin_cases k <;> rfl
+
 /-- `SwanDoubleTwoCycle` satisfies `2 * Nat.card G ≤ Nat.card (Total G)` with `4 = 2 * 2`. -/
 theorem two_mul_card_le :
     2 * Nat.card SwanDoubleTwoCycle ≤ Nat.card (Quiver.Total SwanDoubleTwoCycle) := by
@@ -729,6 +771,7 @@ theorem card_unicursalPath_sign_one_eq_two :
         rw [Path.unicursalSign_def, hp, Equiv.Perm.sign_swap (by decide : (0 : Fin 4) ≠ 2)] at hs
         exact absurd hs (by decide)⟩
   rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_bool]
+
 /-- In `SwanDoubleTwoCycle`, there are exactly `2` unicursal paths `0 ⟶* 0` of sign `-1`. -/
 theorem card_unicursalPath_sign_neg_one_eq_two :
     Nat.card { p : UnicursalPath SwanDoubleTwoCycle ⟨0⟩ ⟨0⟩ //
@@ -744,20 +787,25 @@ end SwanDoubleTwoCycle
   /-- Underlying vertex label in `Fin 2`. -/
   val : Fin 2
   deriving DecidableEq
+
 /-- Arrow family of `SwanTwoCycleCounterexample`: one arrow `0 ⟶ 1` and one arrow `1 ⟶ 0`. -/
 inductive SwanTwoCycleHom : SwanTwoCycleCounterexample → SwanTwoCycleCounterexample → Type
   | /-- Forward arrow `0 ⟶ 1`. -/ fwd : SwanTwoCycleHom ⟨0⟩ ⟨1⟩
   | /-- Backward arrow `1 ⟶ 0`. -/ bwd : SwanTwoCycleHom ⟨1⟩ ⟨0⟩
   deriving DecidableEq
+
 /-- Canonical quiver instance on `SwanTwoCycleCounterexample`. -/
 instance instQuiverSwanTwoCycleCounterexample : Quiver SwanTwoCycleCounterexample :=
   ⟨SwanTwoCycleHom⟩
+
 /-- `SwanTwoCycleCounterexample` is nontrivial (`⟨0⟩ ≠ ⟨1⟩`). -/
 instance instNontrivialSwanTwoCycleCounterexample : Nontrivial SwanTwoCycleCounterexample :=
   ⟨⟨⟨0⟩, ⟨1⟩, by decide⟩⟩
+
 /-- Vertex equivalence `SwanTwoCycleCounterexample ≃ Fin 2`. -/
 def SwanTwoCycleCounterexample.vertexEquiv : SwanTwoCycleCounterexample ≃ Fin 2 :=
   ⟨SwanTwoCycleCounterexample.val, SwanTwoCycleCounterexample.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- `SwanTwoCycleCounterexample` is finite of cardinality `2`. -/
 instance instFiniteSwanTwoCycleCounterexample : Finite SwanTwoCycleCounterexample :=
   Finite.of_equiv (Fin 2) SwanTwoCycleCounterexample.vertexEquiv.symm
@@ -770,18 +818,22 @@ def arrowEquiv : Quiver.Total SwanTwoCycleCounterexample ≃ Fin 2 where
   invFun | ⟨0, _⟩ => ⟨⟨0⟩, ⟨1⟩, .fwd⟩ | ⟨1, _⟩ => ⟨⟨1⟩, ⟨0⟩, .bwd⟩
   left_inv := by rintro ⟨_, _, f⟩; cases f <;> rfl
   right_inv := by intro k; fin_cases k <;> rfl
+
 /-- `SwanTwoCycleCounterexample` strictly violates Swan's threshold (`2 < 4`). -/
 theorem card_total_lt_two_mul :
     Nat.card (Quiver.Total SwanTwoCycleCounterexample) <
       2 * Nat.card SwanTwoCycleCounterexample := by
   rw [Nat.card_congr vertexEquiv, Nat.card_congr arrowEquiv, Nat.card_fin]; omega
+
 /-- The unique unicursal path `0 ⟶* 0` in `SwanTwoCycleCounterexample`. -/
 def uniqueTour : Path (⟨0⟩ : SwanTwoCycleCounterexample) ⟨0⟩ :=
   (Quiver.Hom.toPath (V := SwanTwoCycleCounterexample) SwanTwoCycleHom.fwd).cons SwanTwoCycleHom.bwd
+
 /-- `uniqueTour` is unicursal. -/
 theorem isUnicursal_uniqueTour : uniqueTour.IsUnicursal := by
   refine ⟨by simp [uniqueTour, Hom.toPath], fun ⟨_, _, f⟩ ↦ ?_⟩
   cases f <;> simp [uniqueTour, Hom.toPath]
+
 /-- Every unicursal path `0 ⟶* 0` in `SwanTwoCycleCounterexample` equals `uniqueTour`. -/
 theorem eq_uniqueTour (p : UnicursalPath SwanTwoCycleCounterexample ⟨0⟩ ⟨0⟩) :
     p.1 = uniqueTour := by
@@ -796,6 +848,7 @@ theorem eq_uniqueTour (p : UnicursalPath SwanTwoCycleCounterexample ⟨0⟩ ⟨0
       cases e₁
       have hq0 : q₀.length = 0 := by simp only [Path.length_cons] at hlen; omega
       obtain rfl := q₀.eq_nil_of_length_zero hq0; rfl
+
 /-- In `SwanTwoCycleCounterexample`, there is `1` unicursal path `0 ⟶* 0` of sign `1` and `0` of
 sign `-1`, witnessing sharpness of `2 * Nat.card G ≤ Nat.card (Quiver.Total G)`. -/
 theorem card_unicursalPath_sign_ne :

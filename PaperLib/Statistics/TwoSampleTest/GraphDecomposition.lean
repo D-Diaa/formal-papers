@@ -98,51 +98,64 @@ $U_w(W, \sigma) = \frac{n - 1}{N - 2} U_x(W, \sigma) + \frac{m - 1}{N - 2} U_y(W
 def graphStatW (N m n : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) (σ : Equiv.Perm (Fin N)) : ℝ :=
   ((n : ℝ) - 1) / ((N : ℝ) - 2) * graphStatX m W σ +
     ((m : ℝ) - 1) / ((N : ℝ) - 2) * graphStatY m W σ
+
 /-- Definitional unfolding of `graphStatW`. -/
 theorem graphStatW_def (N m n : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) (σ : Equiv.Perm (Fin N)) :
     graphStatW N m n W σ = ((n : ℝ) - 1) / ((N : ℝ) - 2) * graphStatX m W σ +
       ((m : ℝ) - 1) / ((N : ℝ) - 2) * graphStatY m W σ := rfl
+
 /-- Scale-sensitive within-sample edge-weight difference $U_{\mathrm{diff}} = U_x - U_y$. -/
 def graphStatDiff (m : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) (σ : Equiv.Perm (Fin N)) : ℝ :=
   graphStatX m W σ - graphStatY m W σ
+
 /-- Definitional unfolding of `graphStatDiff`. -/
 theorem graphStatDiff_def (m : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) (σ : Equiv.Perm (Fin N)) :
     graphStatDiff m W σ = graphStatX m W σ - graphStatY m W σ := rfl
+
 /-- Exact permutation mean $\mu_w(W)$ of `graphStatW`. -/
 def graphMeanW (N m n : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ((n : ℝ) - 1) / ((N : ℝ) - 2) * graphMeanX N m W +
     ((m : ℝ) - 1) / ((N : ℝ) - 2) * graphMeanY N n W
+
 /-- Definitional unfolding of `graphMeanW`. -/
 theorem graphMeanW_def (N m n : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) :
     graphMeanW N m n W = ((n : ℝ) - 1) / ((N : ℝ) - 2) * graphMeanX N m W +
       ((m : ℝ) - 1) / ((N : ℝ) - 2) * graphMeanY N n W := rfl
+
 /-- Exact permutation mean $\mu_{\mathrm{diff}}(W) = \mu_x(W) - \mu_y(W)$ of `graphStatDiff`. -/
 def graphMeanDiff (N m n : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   graphMeanX N m W - graphMeanY N n W
+
 /-- Definitional unfolding of `graphMeanDiff`. -/
 theorem graphMeanDiff_def (N m n : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) :
     graphMeanDiff N m n W = graphMeanX N m W - graphMeanY N n W := rfl
+
 /-- Exact permutation covariance $\mathrm{Cov}(U_w(W), U_w(W'))$. -/
 def graphCovWW (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   (2 * (m : ℝ) * (n : ℝ) * ((m : ℝ) - 1) * ((n : ℝ) - 1)) /
     ((N : ℝ) * ((N : ℝ) - 1) * ((N : ℝ) - 2) * ((N : ℝ) - 3)) *
     (graphCenteredWeight2 W W' - 2 / ((N : ℝ) - 2) * graphCenteredWeight3 W W')
+
 /-- Definitional unfolding of `graphCovWW`. -/
 theorem graphCovWW_def (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCovWW N m n W W' = (2 * (m : ℝ) * (n : ℝ) * ((m : ℝ) - 1) * ((n : ℝ) - 1)) /
       ((N : ℝ) * ((N : ℝ) - 1) * ((N : ℝ) - 2) * ((N : ℝ) - 3)) *
       (graphCenteredWeight2 W W' - 2 / ((N : ℝ) - 2) * graphCenteredWeight3 W W') := rfl
+
 /-- Symmetry of `graphCovWW` in `(W, W')`. -/
 theorem graphCovWW_comm (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCovWW N m n W W' = graphCovWW N m n W' W := by
   rw [graphCovWW, graphCovWW, graphCenteredWeight2_comm, graphCenteredWeight3_comm]
+
 /-- Exact permutation covariance $\mathrm{Cov}(U_{\mathrm{diff}}(W), U_{\mathrm{diff}}(W'))$. -/
 def graphCovDiff (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   (4 * (m : ℝ) * (n : ℝ)) / ((N : ℝ) * ((N : ℝ) - 1)) * graphCenteredWeight3 W W'
+
 /-- Definitional unfolding of `graphCovDiff`. -/
 theorem graphCovDiff_def (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCovDiff N m n W W' =
       (4 * (m : ℝ) * (n : ℝ)) / ((N : ℝ) * ((N : ℝ) - 1)) * graphCenteredWeight3 W W' := rfl
+
 /-- Symmetry of `graphCovDiff` in `(W, W')`. -/
 theorem graphCovDiff_comm (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCovDiff N m n W W' = graphCovDiff N m n W' W := by
@@ -343,32 +356,38 @@ $\mathbf{v}_w(\sigma) = (U_w(W^{(s)}, \sigma) - \mu_w(W^{(s)}))_{s=1}^S \in \mat
 def multiViewCenteredW (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) : EuclideanSpace ℝ (Fin S) :=
   WithLp.toLp 2 (fun s : Fin S ↦ graphStatW N m n (W s) σ - graphMeanW N m n (W s))
+
 /-- Definitional unfolding of `multiViewCenteredW`. -/
 theorem multiViewCenteredW_def (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) :
     multiViewCenteredW N m n W σ =
       WithLp.toLp 2 (fun s : Fin S ↦ graphStatW N m n (W s) σ - graphMeanW N m n (W s)) := rfl
+
 /-- Coordinate evaluation of `multiViewCenteredW`. -/
 @[simp, grind =]
 theorem multiViewCenteredW_apply (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) (s : Fin S) :
     multiViewCenteredW N m n W σ s = graphStatW N m n (W s) σ - graphMeanW N m n (W s) := rfl
+
 /-- Centered multi-view difference vector
 $\mathbf{v}_{\mathrm{diff}}(\sigma) = (U_{\mathrm{diff}}(W^{(s)}, \sigma) -
 \mu_{\mathrm{diff}}(W^{(s)}))_{s=1}^S \in \mathbb{R}^S$. -/
 def multiViewCenteredDiff (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) : EuclideanSpace ℝ (Fin S) :=
   WithLp.toLp 2 (fun s : Fin S ↦ graphStatDiff m (W s) σ - graphMeanDiff N m n (W s))
+
 /-- Definitional unfolding of `multiViewCenteredDiff`. -/
 theorem multiViewCenteredDiff_def (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) :
     multiViewCenteredDiff N m n W σ =
       WithLp.toLp 2 (fun s : Fin S ↦ graphStatDiff m (W s) σ - graphMeanDiff N m n (W s)) := rfl
+
 /-- Coordinate evaluation of `multiViewCenteredDiff`. -/
 @[simp, grind =]
 theorem multiViewCenteredDiff_apply (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) (s : Fin S) :
     multiViewCenteredDiff N m n W σ s = graphStatDiff m (W s) σ - graphMeanDiff N m n (W s) := rfl
+
 /-- Stacked centered multi-view statistic vector
 $\mathbf{v}_S(\sigma) \in \mathbb{R}^{S \oplus S}$. -/
 def multiViewCenteredVec (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
@@ -376,45 +395,55 @@ def multiViewCenteredVec (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ
   WithLp.toLp 2 (Sum.elim
     (fun s : Fin S ↦ graphStatX m (W s) σ - graphMeanX N m (W s))
     (fun s : Fin S ↦ graphStatY m (W s) σ - graphMeanY N n (W s)))
+
 /-- Definitional unfolding of `multiViewCenteredVec`. -/
 theorem multiViewCenteredVec_def (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) :
     multiViewCenteredVec N m n W σ = WithLp.toLp 2 (Sum.elim
       (fun s : Fin S ↦ graphStatX m (W s) σ - graphMeanX N m (W s))
       (fun s : Fin S ↦ graphStatY m (W s) σ - graphMeanY N n (W s))) := rfl
+
 /-- Left-block (`Sum.inl s`) evaluation of `multiViewCenteredVec`. -/
 @[simp, grind =]
 theorem multiViewCenteredVec_inl (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) (s : Fin S) :
     multiViewCenteredVec N m n W σ (Sum.inl s) = graphStatX m (W s) σ - graphMeanX N m (W s) := rfl
+
 /-- Right-block (`Sum.inr s`) evaluation of `multiViewCenteredVec`. -/
 @[simp, grind =]
 theorem multiViewCenteredVec_inr (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) (s : Fin S) :
     multiViewCenteredVec N m n W σ (Sum.inr s) = graphStatY m (W s) σ - graphMeanY N n (W s) := rfl
+
 /-- Multi-view covariance matrix $\boldsymbol{\Sigma}_w \in \mathbb{R}^{S \times S}$ of
 `multiViewCenteredW`. -/
 def multiViewCovW (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin S) (Fin S) ℝ :=
   Matrix.of fun s t : Fin S ↦ graphCovWW N m n (W s) (W t)
+
 /-- Definitional unfolding of `multiViewCovW`. -/
 theorem multiViewCovW_def (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ) :
     multiViewCovW N m n W = Matrix.of fun s t : Fin S ↦ graphCovWW N m n (W s) (W t) := rfl
+
 /-- Entrywise evaluation of `multiViewCovW`. -/
 @[simp, grind =]
 theorem multiViewCovW_apply (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ) (s t : Fin S) :
     multiViewCovW N m n W s t = graphCovWW N m n (W s) (W t) := rfl
+
 /-- Multi-view covariance matrix $\boldsymbol{\Sigma}_{\mathrm{diff}} \in \mathbb{R}^{S \times S}$
 of `multiViewCenteredDiff`. -/
 def multiViewCovDiff (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ) :
     Matrix (Fin S) (Fin S) ℝ :=
   Matrix.of fun s t : Fin S ↦ graphCovDiff N m n (W s) (W t)
+
 /-- Definitional unfolding of `multiViewCovDiff`. -/
 theorem multiViewCovDiff_def (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ) :
     multiViewCovDiff N m n W = Matrix.of fun s t : Fin S ↦ graphCovDiff N m n (W s) (W t) := rfl
+
 /-- Entrywise evaluation of `multiViewCovDiff`. -/
 @[simp, grind =]
 theorem multiViewCovDiff_apply (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ) (s t : Fin S) :
     multiViewCovDiff N m n W s t = graphCovDiff N m n (W s) (W t) := rfl
+
 /-- Full $2S \times 2S$ block covariance matrix $\boldsymbol{\Sigma}_S$ of
 `multiViewCenteredVec`. -/
 def multiViewCovMatrix (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ) :
@@ -424,6 +453,7 @@ def multiViewCovMatrix (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ) 
     (Matrix.of fun s t : Fin S ↦ graphCovXY N m n (W s) (W t))
     (Matrix.of fun s t : Fin S ↦ graphCovXY N m n (W s) (W t))
     (Matrix.of fun s t : Fin S ↦ graphCovYY N m n (W s) (W t))
+
 /-- Definitional unfolding of `multiViewCovMatrix`. -/
 theorem multiViewCovMatrix_def (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ) :
     multiViewCovMatrix N m n W = Matrix.fromBlocks
@@ -431,12 +461,14 @@ theorem multiViewCovMatrix_def (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin 
       (Matrix.of fun s t : Fin S ↦ graphCovXY N m n (W s) (W t))
       (Matrix.of fun s t : Fin S ↦ graphCovXY N m n (W s) (W t))
       (Matrix.of fun s t : Fin S ↦ graphCovYY N m n (W s) (W t)) := rfl
+
 /-- Generalized multi-view Mahalanobis test statistic
 $T_S(\sigma) = \mathbf{v}_S(\sigma)^{\mathsf{T}} \boldsymbol{\Sigma}_S^{-1}
 \mathbf{v}_S(\sigma)$. -/
 def multiViewTestStat (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) : ℝ :=
   mahalanobisForm (multiViewCovMatrix N m n W) (multiViewCenteredVec N m n W σ)
+
 /-- Definitional unfolding of `multiViewTestStat`. -/
 theorem multiViewTestStat_def (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) :
@@ -927,17 +959,21 @@ theorem graphStatDiff_eq_of_rowSum_eq_const {m n : ℕ} (hmn : m + n = N)
 /-- Complete hollow weight matrix $W_{ij} = c\,\mathbf{1}_{\{i \neq j\}}$ on `Fin N`. -/
 def completeHollowWeightMatrix (N : ℕ) (c : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j : Fin N ↦ if i = j then 0 else c
+
 /-- Definitional unfolding of `completeHollowWeightMatrix`. -/
 theorem completeHollowWeightMatrix_def (N : ℕ) (c : ℝ) :
     completeHollowWeightMatrix N c = Matrix.of fun i j : Fin N ↦ if i = j then 0 else c := rfl
+
 /-- Entrywise evaluation of `completeHollowWeightMatrix`. -/
 @[simp, grind =]
 theorem completeHollowWeightMatrix_apply (N : ℕ) (c : ℝ) (i j : Fin N) :
     completeHollowWeightMatrix N c i j = if i = j then 0 else c := rfl
+
 /-- `completeHollowWeightMatrix N c` is symmetric. -/
 @[simp] theorem isSymm_completeHollowWeightMatrix (N : ℕ) (c : ℝ) :
     (completeHollowWeightMatrix N c).IsSymm := by
   ext i j; simp only [Matrix.transpose_apply, completeHollowWeightMatrix_apply, eq_comm]
+
 /-- `completeHollowWeightMatrix N c` is hollow. -/
 theorem isHollowMatrix_completeHollowWeightMatrix (N : ℕ) (c : ℝ) :
     IsHollowMatrix (completeHollowWeightMatrix N c) := fun i ↦ by simp
@@ -946,14 +982,17 @@ theorem isHollowMatrix_completeHollowWeightMatrix (N : ℕ) (c : ℝ) :
 generated by a vertex potential $\alpha : \mathrm{Fin}\,N \to \mathbb{R}$. -/
 def additiveDegreeWeightMatrix (α : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j : Fin N ↦ if i = j then 0 else α i + α j
+
 /-- Definitional unfolding of `additiveDegreeWeightMatrix`. -/
 theorem additiveDegreeWeightMatrix_def (α : Fin N → ℝ) :
     additiveDegreeWeightMatrix α = Matrix.of fun i j : Fin N ↦ if i = j then 0 else α i + α j :=
   rfl
+
 /-- Entrywise evaluation of `additiveDegreeWeightMatrix`. -/
 @[simp, grind =]
 theorem additiveDegreeWeightMatrix_apply (α : Fin N → ℝ) (i j : Fin N) :
     additiveDegreeWeightMatrix α i j = if i = j then 0 else α i + α j := rfl
+
 /-- `additiveDegreeWeightMatrix α` is symmetric. -/
 @[simp] theorem isSymm_additiveDegreeWeightMatrix (α : Fin N → ℝ) :
     (additiveDegreeWeightMatrix α).IsSymm := by
@@ -961,6 +1000,7 @@ theorem additiveDegreeWeightMatrix_apply (α : Fin N → ℝ) (i j : Fin N) :
   by_cases hij : i = j
   · subst hij; simp
   · simp [hij, Ne.symm hij, add_comm]
+
 /-- `additiveDegreeWeightMatrix α` is hollow. -/
 theorem isHollowMatrix_additiveDegreeWeightMatrix (α : Fin N → ℝ) :
     IsHollowMatrix (additiveDegreeWeightMatrix α) := fun i ↦ by simp

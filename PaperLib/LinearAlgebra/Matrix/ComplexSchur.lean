@@ -833,8 +833,11 @@ theorem jordanHalfFinTwo_def :
     jordanHalfFinTwo = Matrix.of ![![(1 / 2 : ℂ), 1], ![0, 1 / 2]] := rfl
 
 @[simp] theorem jordanHalfFinTwo_zero_zero : jordanHalfFinTwo 0 0 = 1 / 2 := rfl
+
 @[simp] theorem jordanHalfFinTwo_zero_one : jordanHalfFinTwo 0 1 = 1 := rfl
+
 @[simp] theorem jordanHalfFinTwo_one_zero : jordanHalfFinTwo 1 0 = 0 := rfl
+
 @[simp] theorem jordanHalfFinTwo_one_one : jordanHalfFinTwo 1 1 = 1 / 2 := rfl
 
 /-- `PaperLib.Matrix.jordanHalfFinTwo` is upper triangular. -/
@@ -950,8 +953,11 @@ def jordanOneFinTwo : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![(1 : ℂ), 1],
 theorem jordanOneFinTwo_def : jordanOneFinTwo = Matrix.of ![![(1 : ℂ), 1], ![0, 1]] := rfl
 
 @[simp] theorem jordanOneFinTwo_zero_zero : jordanOneFinTwo 0 0 = 1 := rfl
+
 @[simp] theorem jordanOneFinTwo_zero_one : jordanOneFinTwo 0 1 = 1 := rfl
+
 @[simp] theorem jordanOneFinTwo_one_zero : jordanOneFinTwo 1 0 = 0 := rfl
+
 @[simp] theorem jordanOneFinTwo_one_one : jordanOneFinTwo 1 1 = 1 := rfl
 
 /-- `PaperLib.Matrix.jordanOneFinTwo` is upper triangular. -/

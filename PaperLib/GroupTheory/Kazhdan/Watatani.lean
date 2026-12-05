@@ -116,11 +116,14 @@ section CountableTransport
 universe u v
 private def CountableULiftCopy (G : Type v) [Countable G] : Type u :=
   Set.range (fun g : G ↦ ULift.up.{u} ((exists_injective_nat G).choose g))
+
 private noncomputable def countableULiftEquiv (G : Type v) [Countable G] :
     CountableULiftCopy.{u} G ≃ G :=
   (Equiv.ofInjective _ (ULift.up_injective.comp (exists_injective_nat G).choose_spec)).symm
+
 private noncomputable instance instGroupCountableULiftCopy (G : Type v) [Group G] [Countable G] :
     Group (CountableULiftCopy.{u} G) := (countableULiftEquiv.{u} G).group
+
 private noncomputable def countableULiftMulEquiv (G : Type v) [Group G] [Countable G] :
     G ≃* CountableULiftCopy.{u} G := (countableULiftEquiv.{u} G).mulEquiv.symm
 end CountableTransport

@@ -1132,20 +1132,29 @@ private lemma ae_pos_expMeasure {r : ℝ} (hr : 0 < r) : ∀ᵐ t ∂(expMeasure
 
 private noncomputable abbrev witnessMarkLaw : Measure (Fin 2) :=
   (2 : ℝ≥0∞)⁻¹ • Measure.dirac 0 + (2 : ℝ≥0∞)⁻¹ • Measure.dirac 1
+
 private instance : IsProbabilityMeasure witnessMarkLaw :=
   ⟨by simp [witnessMarkLaw, ENNReal.inv_two_add_inv_two]⟩
+
 private noncomputable abbrev witnessLaw (n : ℕ) : Measure (ℝ × Fin 2) :=
   (expMeasure (1 / ((n : ℝ) + 1))).prod witnessMarkLaw
+
 private instance (n : ℕ) : IsProbabilityMeasure (witnessLaw n) :=
   have := isProbabilityMeasure_expMeasure (by positivity : (0 : ℝ) < 1 / ((n : ℝ) + 1))
   inferInstance
+
 private noncomputable def witnessIntensity (t : ℝ) : ℝ≥0 := ⟨max t 0 ^ 4, by positivity⟩
+
 private lemma witnessIntensity_coe (t : ℝ) : (witnessIntensity t : ℝ) = max t 0 ^ 4 := rfl
+
 private abbrev witnessSpace (n : ℕ) := Fin (n + 1) → ℝ × Fin 2
+
 private noncomputable abbrev witnessProb (n : ℕ) : Measure (witnessSpace n) :=
   Measure.pi (fun _ ↦ witnessLaw n)
+
 private noncomputable def witnessDist (n : ℕ) (ω : witnessSpace n) (i : Fin (n + 1)) : ℝ :=
   (max (ω i).1 0) ^ ((4 : ℝ)⁻¹)
+
 private def witnessMark (n : ℕ) (ω : witnessSpace n) (i : Fin (n + 1)) : Fin 2 := (ω i).2
 
 private lemma witness_hreg (n : ℕ) :

@@ -60,10 +60,13 @@ lemma isTwoBlockDifferenceFamily_def (v r s l : ℕ) (X Y : Finset G) :
 
 lemma IsTwoBlockDifferenceFamily.card_group {v r s l : ℕ} {X Y : Finset G}
     (h : IsTwoBlockDifferenceFamily v r s l X Y) : Fintype.card G = v := h.1
+
 lemma IsTwoBlockDifferenceFamily.card_left {v r s l : ℕ} {X Y : Finset G}
     (h : IsTwoBlockDifferenceFamily v r s l X Y) : #X = r := h.2.1
+
 lemma IsTwoBlockDifferenceFamily.card_right {v r s l : ℕ} {X Y : Finset G}
     (h : IsTwoBlockDifferenceFamily v r s l X Y) : #Y = s := h.2.2.1
+
 lemma IsTwoBlockDifferenceFamily.addDiffCount_add_eq {v r s l : ℕ} {X Y : Finset G}
     (h : IsTwoBlockDifferenceFamily v r s l X Y) {d : G} (hd : d ≠ 0) :
     addDiffCount X X d + addDiffCount Y Y d = l := h.2.2.2 d hd
@@ -378,8 +381,10 @@ lemma isTwoBlockDFMultiplier_def {v : ℕ} (μ : ZMod v) (X Y : Finset (ZMod v))
 
 lemma IsTwoBlockDFMultiplier.isUnit {v : ℕ} {μ : ZMod v} {X Y : Finset (ZMod v)}
     (h : IsTwoBlockDFMultiplier μ X Y) : IsUnit μ := h.1
+
 lemma IsTwoBlockDFMultiplier.eq_image {v : ℕ} {μ : ZMod v} {X Y : Finset (ZMod v)}
     (h : IsTwoBlockDFMultiplier μ X Y) : Y = X.image (μ * ·) := h.2
+
 lemma IsTwoBlockDFMultiplier.card_eq {v : ℕ} {μ : ZMod v} {X Y : Finset (ZMod v)}
     (h : IsTwoBlockDFMultiplier μ X Y) : #Y = #X := by
   rw [h.eq_image, card_image_of_injective X h.isUnit.mul_right_injective]
@@ -439,6 +444,7 @@ lemma dOptimalParamOfPair_def (x y : ℕ) : dOptimalParamOfPair x y =
 
 /-- Coordinate pair `(x, y) = (r - l, s - l)` of a normalized D-optimal parameter set. -/
 def pairOfDOptimalParam (r s l : ℕ) : ℕ × ℕ := (r - l, s - l)
+
 lemma pairOfDOptimalParam_def (r s l : ℕ) : pairOfDOptimalParam r s l = (r - l, s - l) := by rfl
 
 private lemma two_mul_choose_two_sub (n : ℕ) : 2 * (n * (n - 1) / 2) = n * (n - 1) := by
@@ -526,6 +532,7 @@ def dOptimalParamEquiv :
 
 @[simp, grind =] lemma dOptimalParamEquiv_apply (p : {p : ℕ × ℕ // p.2 ≤ p.1}) :
     (dOptimalParamEquiv p).1 = dOptimalParamOfPair p.1.1 p.1.2 := by rfl
+
 @[simp, grind =] lemma dOptimalParamEquiv_symm_apply
     (q : {q : ℕ × ℕ × ℕ × ℕ // IsNormalizedDOptimalDFParamSet q.1 q.2.1 q.2.2.1 q.2.2.2}) :
     (dOptimalParamEquiv.symm q).1 = pairOfDOptimalParam q.1.2.1 q.1.2.2.1 q.1.2.2.2 := by rfl
@@ -868,6 +875,7 @@ def DOptimalDifferenceFamilyConjecture : Prop :=
 
 lemma dOptimalDifferenceFamilyConjecture_def : DOptimalDifferenceFamilyConjecture =
     ∀ v r s l : ℕ, DOptimalDifferenceFamilyConjectureAt v r s l := by rfl
+
 @[simp, grind =] lemma dOptimalDifferenceFamilyConjecture_iff :
     DOptimalDifferenceFamilyConjecture ↔
       ∀ v r s l : ℕ, DOptimalDifferenceFamilyConjectureAt v r s l := by rfl
@@ -913,8 +921,10 @@ lemma kswxMultiplierConjectureAt_def (x : ℕ) : KswxMultiplierConjectureAt x = 
 /-- Global multiplier conjecture of Koukouvinos, Seberry, Whiteman, and Xia, *Journal of
 Statistical Planning and Inference* 62 (1997), 81-90. -/
 def KswxMultiplierConjecture : Prop := ∀ x : ℕ, KswxMultiplierConjectureAt x
+
 lemma kswxMultiplierConjecture_def :
     KswxMultiplierConjecture = ∀ x : ℕ, KswxMultiplierConjectureAt x := by rfl
+
 @[simp, grind =] lemma kswxMultiplierConjecture_iff :
     KswxMultiplierConjecture ↔ ∀ x : ℕ, KswxMultiplierConjectureAt x := by rfl
 

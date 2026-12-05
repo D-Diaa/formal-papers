@@ -59,15 +59,20 @@ namespace CylindricPartition
 
 theorem nextIdx_def {r : ℕ} [NeZero r] (i : Fin r) :
     nextIdx i = ⟨(i.val + 1) % r, Nat.mod_lt _ (NeZero.pos r)⟩ := rfl
+
 theorem prevIdx_def {r : ℕ} [NeZero r] (i : Fin r) :
     prevIdx i = ⟨(i.val + r - 1) % r, Nat.mod_lt _ (NeZero.pos r)⟩ := rfl
+
 @[simp, grind =] theorem nextIdx_val {r : ℕ} [NeZero r] (i : Fin r) :
     (nextIdx i).val = (i.val + 1) % r := rfl
+
 @[simp, grind =] theorem prevIdx_val {r : ℕ} [NeZero r] (i : Fin r) :
     (prevIdx i).val = (i.val + r - 1) % r := rfl
+
 /-- When `i.val + 1 < r`, `nextIdx i` increments `i.val` by `1`. -/
 theorem nextIdx_val_of_lt {r : ℕ} [NeZero r] {i : Fin r} (hi : i.val + 1 < r) :
     (nextIdx i).val = i.val + 1 := Nat.mod_eq_of_lt hi
+
 /-- At the last index `i.val + 1 = r`, `nextIdx i` wraps around to `0`. -/
 theorem nextIdx_val_last {r : ℕ} [NeZero r] {i : Fin r} (hi : i.val + 1 = r) :
     (nextIdx i).val = 0 := by simp [nextIdx_val, hi]
@@ -98,6 +103,7 @@ theorem nextIdx_prevIdx {r : ℕ} [NeZero r] (i : Fin r) : nextIdx (prevIdx i) =
 
 @[simp, grind =] theorem nextIdxEquiv_apply {r : ℕ} [NeZero r] (i : Fin r) :
     nextIdxEquiv r i = nextIdx i := rfl
+
 @[simp, grind =] theorem nextIdxEquiv_symm_apply {r : ℕ} [NeZero r] (i : Fin r) :
     (nextIdxEquiv r).symm i = prevIdx i := rfl
 
@@ -255,12 +261,15 @@ partitions of the cyclically shifted profile `i ↦ c (nextIdx i)`. -/
 
 @[simp, grind =] theorem rotateEquiv_apply_part (Λ : CylindricPartition c) (i : Fin r) (j : ℕ) :
     (rotateEquiv c Λ).part i j = Λ.part (nextIdx i) j := rfl
+
 @[simp, grind =] theorem rotateEquiv_symm_apply_part
     (Λ : CylindricPartition (fun i ↦ c (nextIdx i))) (i : Fin r) (j : ℕ) :
     ((rotateEquiv c).symm Λ).part i j = Λ.part (prevIdx i) j := rfl
+
 @[simp, grind =] theorem size_rotateEquiv (Λ : CylindricPartition c) :
     (rotateEquiv c Λ).size = Λ.size :=
   Fintype.sum_equiv (nextIdxEquiv r) _ _ (fun _ ↦ rfl)
+
 @[simp, grind =] theorem maxPart_rotateEquiv (Λ : CylindricPartition c) :
     (rotateEquiv c Λ).maxPart = Λ.maxPart :=
   le_antisymm (Finset.sup_le fun i _ ↦ Λ.part_le_maxPart (nextIdx i) 0)
@@ -313,11 +322,13 @@ variable {r : ℕ}
 
 /-- Total profile sum `d = ∑ i, c i`. -/
 @[expose] def profileSum (c : Fin r → ℕ) : ℕ := ∑ i : Fin r, c i
+
 theorem profileSum_def (c : Fin r → ℕ) : profileSum c = ∑ i : Fin r, c i := rfl
 
 /-- Tail sum `ν_i = ∑_{m > i} c_m` defining the inner skew boundary of shape `(L^r) / ν / d`. -/
 @[expose] def profileTail (c : Fin r → ℕ) (i : Fin r) : ℕ :=
   ∑ m ∈ Finset.univ.filter (fun m : Fin r ↦ i.val < m.val), c m
+
 theorem profileTail_def (c : Fin r → ℕ) (i : Fin r) :
     profileTail c i = ∑ m ∈ Finset.univ.filter (fun m : Fin r ↦ i.val < m.val), c m := rfl
 
@@ -403,12 +414,14 @@ private theorem size_le_of_bounded {c : Fin r → ℕ} {N L : ℕ}
 `(L^r) / ν / d` with maximum part at most `N`. -/
 @[expose] noncomputable def gkBoundedPoly {R : Type*} [CommSemiring R] (c : Fin r → ℕ) (N L : ℕ)
     (q : R) : R := ∑ Λ : BoundedCylindricPartition c N L, q ^ Λ.1.size
+
 theorem gkBoundedPoly_def {R : Type*} [CommSemiring R] (c : Fin r → ℕ) (N L : ℕ) (q : R) :
     gkBoundedPoly c N L q = ∑ Λ : BoundedCylindricPartition c N L, q ^ Λ.1.size := rfl
 
 /-- Number of cylindric partitions of profile `c`, size `n`, and maximum part at most `N`. -/
 @[expose] noncomputable def gkBoundedCount (c : Fin r → ℕ) (N n : ℕ) : ℕ :=
   Fintype.card {Λ : CylindricPartition c // Λ.size = n ∧ Λ.maxPart ≤ N}
+
 theorem gkBoundedCount_def (c : Fin r → ℕ) (N n : ℕ) :
     gkBoundedCount c N n = Fintype.card {Λ : CylindricPartition c // Λ.size = n ∧ Λ.maxPart ≤ N} :=
   rfl
@@ -416,6 +429,7 @@ theorem gkBoundedCount_def (c : Fin r → ℕ) (N n : ℕ) :
 /-- Number of cylindric partitions of profile `c`, maximum part `m`, and size `n`. -/
 @[expose] noncomputable def gkCount (c : Fin r → ℕ) (m n : ℕ) : ℕ :=
   Fintype.card {Λ : CylindricPartition c // Λ.maxPart = m ∧ Λ.size = n}
+
 theorem gkCount_def (c : Fin r → ℕ) (m n : ℕ) :
     gkCount c m n = Fintype.card {Λ : CylindricPartition c // Λ.maxPart = m ∧ Λ.size = n} := rfl
 
@@ -531,12 +545,14 @@ variable {r : ℕ} [NeZero r]
 /-- Analytic generating function `GK_{c, N}(q) = ∑_{n ≥ 0} gkBoundedCount c N n * q^n`. -/
 @[expose] noncomputable def gkBounded (c : Fin r → ℕ) (N : ℕ) (q : ℂ) : ℂ :=
   ∑' n : ℕ, (gkBoundedCount c N n : ℂ) * q ^ n
+
 theorem gkBounded_def (c : Fin r → ℕ) (N : ℕ) (q : ℂ) :
     gkBounded c N q = ∑' n : ℕ, (gkBoundedCount c N n : ℂ) * q ^ n := rfl
 
 /-- Bivariate analytic generating function `GK_c(z, q) = ∑_{m, n ≥ 0} gkCount c m n * z^m * q^n`. -/
 @[expose] noncomputable def gkBivariate (c : Fin r → ℕ) (z q : ℂ) : ℂ :=
   ∑' p : ℕ × ℕ, (gkCount c p.1 p.2 : ℂ) * z ^ p.1 * q ^ p.2
+
 theorem gkBivariate_def (c : Fin r → ℕ) (z q : ℂ) :
     gkBivariate c z q = ∑' p : ℕ × ℕ, (gkCount c p.1 p.2 : ℂ) * z ^ p.1 * q ^ p.2 := rfl
 

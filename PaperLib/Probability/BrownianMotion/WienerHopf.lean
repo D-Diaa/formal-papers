@@ -1454,6 +1454,7 @@ theorem exists_gluedWiener_sequential_wienerHopf_witness :
     hB.iIndepFun_sequentialWienerHopfTerm hmeas hcont h0 hΔ_meas hΔ_ind one_pos hΔ_law hind,
     fun m ↦ hsqrt ▸ hB.hasLaw_sequentialWienerHopfTerm hmeas hcont h0 hΔ_meas hΔ_ind
       one_pos hΔ_law hind m⟩
+
 /-- **Sharpness**: the zero path is not pre-Brownian under `expMeasure q` (`q > 0`). -/
 theorem not_isPreBrownianReal_zero_expMeasure {q : ℝ} (hq : 0 < q) :
     ¬ IsPreBrownianReal (fun (_ : ℝ≥0) (_ : ℝ) ↦ (0 : ℝ)) (expMeasure q) := by
@@ -1461,6 +1462,7 @@ theorem not_isPreBrownianReal_zero_expMeasure {q : ℝ} (hq : 0 < q) :
   have h0 := congrArg (fun μ : Measure ℝ ↦ μ {0}) (h.hasLaw_eval 1).map_eq.symm
   rw [Measure.map_const, measure_univ, one_smul, Measure.dirac_apply_of_mem (mem_singleton 0),
     (nullSingletonClass_gaussianReal one_ne_zero).measure_singleton 0] at h0; exact zero_ne_one h0
+
 /-- **Sharpness**: even when `τ ~ Exp(q)` (`q > 0`), the deterministic zero path has
 `-processRunningInf (fun _ _ ↦ 0) (τ x) x = 0`, failing the `expMeasure √(2 * q)` law. -/
 theorem not_hasLaw_neg_processRunningInf_zero_path {q : ℝ} (hq : 0 < q) :

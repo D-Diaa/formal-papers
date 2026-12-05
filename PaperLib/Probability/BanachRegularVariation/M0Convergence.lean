@@ -115,43 +115,53 @@ variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
 /-- A measure finite away from zero assigns zero mass to `{0}`. -/
 theorem IsFiniteAwayFromZero.measure_singleton_zero {μ : Measure E}
     (hμ : IsFiniteAwayFromZero μ) : μ {0} = 0 := hμ.1
+
 /-- A measure finite away from zero assigns finite mass to `{x : E | r ≤ ‖x‖}` for `r > 0`. -/
 theorem IsFiniteAwayFromZero.measure_ge_lt_top {μ : Measure E}
     (hμ : IsFiniteAwayFromZero μ) {r : ℝ} (hr : 0 < r) : μ {x : E | r ≤ ‖x‖} < ∞ := hμ.2 r hr
+
 /-- The zero measure is finite away from zero. -/
 theorem IsFiniteAwayFromZero.zero : IsFiniteAwayFromZero (0 : Measure E) :=
   ⟨by simp, fun _ _ ↦ by simp⟩
+
 /-- Every finite measure vanishing on `{0}` is finite away from zero. -/
 theorem IsFiniteAwayFromZero.of_isFiniteMeasure_of_singleton_zero {μ : Measure E}
     [IsFiniteMeasure μ] (h0 : μ {0} = 0) : IsFiniteAwayFromZero μ :=
   ⟨h0, fun _ _ ↦ measure_lt_top μ _⟩
+
 /-- The sum of two measures finite away from zero is finite away from zero. -/
 theorem IsFiniteAwayFromZero.add {μ ν : Measure E} (hμ : IsFiniteAwayFromZero μ)
     (hν : IsFiniteAwayFromZero ν) : IsFiniteAwayFromZero (μ + ν) :=
   ⟨by simp [hμ.1, hν.1], fun r hr ↦ by simp [ENNReal.add_lt_top, hμ.2 r hr, hν.2 r hr]⟩
+
 /-- Finite scalar multiplication preserves `IsFiniteAwayFromZero`. -/
 theorem IsFiniteAwayFromZero.smul {μ : Measure E} (hμ : IsFiniteAwayFromZero μ) {c : ℝ≥0∞}
     (hc : c ≠ ∞) : IsFiniteAwayFromZero (c • μ) :=
   ⟨by simp [hμ.1], fun r hr ↦ by simp [ENNReal.mul_lt_top hc.lt_top (hμ.2 r hr)]⟩
+
 /-- Restriction to any subset preserves `IsFiniteAwayFromZero`. -/
 theorem IsFiniteAwayFromZero.restrict {μ : Measure E} (hμ : IsFiniteAwayFromZero μ) (s : Set E) :
     IsFiniteAwayFromZero (μ.restrict s) :=
   ⟨le_antisymm ((Measure.restrict_apply_le s {0}).trans_eq hμ.1) bot_le,
     fun r hr ↦ (Measure.restrict_apply_le s _).trans_lt (hμ.2 r hr)⟩
+
 /-- Any set bounded away from `0` has finite `μ`-measure when `μ` is finite away from zero. -/
 theorem IsFiniteAwayFromZero.measure_lt_top_of_away {μ : Measure E}
     (hμ : IsFiniteAwayFromZero μ) {A : Set E} (hA : ∃ r : ℝ, 0 < r ∧ ∀ x ∈ A, r ≤ ‖x‖) :
     μ A < ∞ :=
   let ⟨r, hr, hsub⟩ := hA; (measure_mono fun x hx ↦ hsub x hx).trans_lt (hμ.2 r hr)
+
 /-- Any set bounded away from `0` has `μ`-measure different from `∞`. -/
 theorem IsFiniteAwayFromZero.measure_ne_top_of_away {μ : Measure E}
     (hμ : IsFiniteAwayFromZero μ) {A : Set E} (hA : ∃ r : ℝ, 0 < r ∧ ∀ x ∈ A, r ≤ ‖x‖) :
     μ A ≠ ∞ := (hμ.measure_lt_top_of_away hA).ne
+
 /-- Restricting a measure finite away from zero to a set bounded away from `0` is finite. -/
 theorem IsFiniteAwayFromZero.isFiniteMeasure_restrict_away {μ : Measure E}
     (hμ : IsFiniteAwayFromZero μ) {A : Set E} (hA : ∃ r : ℝ, 0 < r ∧ ∀ x ∈ A, r ≤ ‖x‖) :
     IsFiniteMeasure (μ.restrict A) :=
   ⟨by rw [Measure.restrict_apply_univ]; exact hμ.measure_lt_top_of_away hA⟩
+
 /-- Every measure finite away from zero is $\sigma$-finite. -/
 theorem IsFiniteAwayFromZero.sigmaFinite {μ : Measure E} (hμ : IsFiniteAwayFromZero μ) :
     SigmaFinite μ := by
@@ -162,6 +172,7 @@ theorem IsFiniteAwayFromZero.sigmaFinite {μ : Measure E} (hμ : IsFiniteAwayFro
     by_cases hx : x = 0
     · exact ⟨0, by simp [hx]⟩
     · obtain ⟨k, hk⟩ := exists_nat_one_div_lt (norm_pos_iff.mpr hx); exact ⟨k + 1, hk.le⟩
+
 /-- A measure finite away from zero charges at most countably many spheres centered at `0`. -/
 theorem IsFiniteAwayFromZero.countable_sphere_measure_ne_zero [OpensMeasurableSpace E]
     {μ : Measure E} (hμ : IsFiniteAwayFromZero μ) :
@@ -172,6 +183,7 @@ theorem IsFiniteAwayFromZero.countable_sphere_measure_ne_zero [OpensMeasurableSp
       hne ((mem_sphere_zero_iff_norm.mp hx₁).symm.trans (mem_sphere_zero_iff_norm.mp hx₂))
   exact (Measure.countable_meas_pos_of_disjoint_iUnion (fun _ ↦ isClosed_sphere.measurableSet)
     hdisj).mono fun _ hr ↦ pos_iff_ne_zero.mpr hr.2
+
 /-- In any nonempty open interval `(a, b)` with `0 ≤ a`, some radius `r` has zero sphere mass. -/
 theorem IsFiniteAwayFromZero.exists_sphere_measure_eq_zero [OpensMeasurableSpace E]
     {μ : Measure E} (hμ : IsFiniteAwayFromZero μ) {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
@@ -181,6 +193,7 @@ theorem IsFiniteAwayFromZero.exists_sphere_measure_eq_zero [OpensMeasurableSpace
     fun r hr ↦ ⟨ha.trans_lt hr.1, hnot r hr⟩
   exact (Cardinal.Real.Ioo_countable_iff.mp (hμ.countable_sphere_measure_ne_zero.mono hsub)).not_gt
     hab
+
 /-- Restricting the first-coordinate pushforward of a measure finite away from zero on `E₁ × E₂`
 off `{0}` yields a measure finite away from zero on `E₁`. -/
 theorem IsFiniteAwayFromZero.fst {E₁ E₂ : Type*} [NormedAddCommGroup E₁]
@@ -193,6 +206,7 @@ theorem IsFiniteAwayFromZero.fst {E₁ E₂ : Type*} [NormedAddCommGroup E₁]
       (isClosed_le continuous_const continuous_norm).measurableSet
     rw [Measure.map_apply measurable_fst hA]
     exact (measure_mono fun p hp ↦ le_trans hp (norm_fst_le p)).trans_lt (hμ.2 r hr)
+
 /-- Restricting the second-coordinate pushforward of a measure finite away from zero on `E₁ × E₂`
 off `{0}` yields a measure finite away from zero on `E₂`. -/
 theorem IsFiniteAwayFromZero.snd {E₁ E₂ : Type*} [NormedAddCommGroup E₁]
@@ -230,28 +244,35 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Any function vanishing near zero vanishes at `0`. -/
 theorem VanishesNearZero.apply_zero {f : E → ℝ} (hf : VanishesNearZero f) : f 0 = 0 :=
   let ⟨r, hr, hz⟩ := hf; hz 0 (by simpa using hr)
+
 /-- The zero function vanishes near zero. -/
 theorem VanishesNearZero.zero : VanishesNearZero (0 : E → ℝ) := ⟨1, one_pos, fun _ _ ↦ rfl⟩
+
 /-- Scalar multiplication preserves vanishing near zero. -/
 theorem VanishesNearZero.const_mul {f : E → ℝ} (hf : VanishesNearZero f) (c : ℝ) :
     VanishesNearZero (fun x ↦ c * f x) :=
   let ⟨r, hr, hz⟩ := hf; ⟨r, hr, fun x hx ↦ by dsimp only; rw [hz x hx, mul_zero]⟩
+
 /-- Negation preserves vanishing near zero. -/
 theorem VanishesNearZero.neg {f : E → ℝ} (hf : VanishesNearZero f) : VanishesNearZero (-f) :=
   let ⟨r, hr, hz⟩ := hf; ⟨r, hr, fun x hx ↦ by simp [hz x hx]⟩
+
 /-- The sum of two functions vanishing near zero vanishes near zero. -/
 theorem VanishesNearZero.add {f g : E → ℝ} (hf : VanishesNearZero f) (hg : VanishesNearZero g) :
     VanishesNearZero (f + g) := by
   obtain ⟨r₁, hr₁, h₁⟩ := hf; obtain ⟨r₂, hr₂, h₂⟩ := hg
   exact ⟨min r₁ r₂, lt_min hr₁ hr₂, fun x hx ↦ by
     simp [h₁ x (hx.trans_le (min_le_left _ _)), h₂ x (hx.trans_le (min_le_right _ _))]⟩
+
 /-- The difference of two functions vanishing near zero vanishes near zero. -/
 theorem VanishesNearZero.sub {f g : E → ℝ} (hf : VanishesNearZero f) (hg : VanishesNearZero g) :
     VanishesNearZero (f - g) := by simpa [sub_eq_add_neg] using hf.add hg.neg
+
 /-- Multiplying on the left by any function preserves vanishing near zero. -/
 theorem VanishesNearZero.mul_left {f : E → ℝ} (g : E → ℝ) (hf : VanishesNearZero f) :
     VanishesNearZero (g * f) :=
   let ⟨r, hr, hz⟩ := hf; ⟨r, hr, fun x hx ↦ by simp [hz x hx]⟩
+
 /-- Multiplying on the right by any function preserves vanishing near zero. -/
 theorem VanishesNearZero.mul_right {f : E → ℝ} (hf : VanishesNearZero f) (g : E → ℝ) :
     VanishesNearZero (f * g) :=
@@ -319,22 +340,27 @@ variable {ι κ E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
 /-- The limit measure of an $M_0$-convergent family is finite away from zero. -/
 theorem TendstoM0.isFiniteAwayFromZero_limit {μs : ι → Measure E} {l : Filter ι}
     {μ : Measure E} (h : TendstoM0 μs l μ) : IsFiniteAwayFromZero μ := h.1
+
 /-- An $M_0$-convergent family is eventually finite away from zero. -/
 theorem TendstoM0.eventually_isFiniteAwayFromZero {μs : ι → Measure E} {l : Filter ι}
     {μ : Measure E} (h : TendstoM0 μs l μ) : ∀ᶠ i in l, IsFiniteAwayFromZero (μs i) := h.2.1
+
 /-- $M_0$-convergence is preserved under precomposition with a map tending to the base filter. -/
 theorem TendstoM0.comp_tendsto {μs : ι → Measure E} {l : Filter ι} {l' : Filter κ}
     {μ : Measure E} {u : κ → ι} (h : TendstoM0 μs l μ) (hu : Tendsto u l' l) :
     TendstoM0 (fun k ↦ μs (u k)) l' μ :=
   ⟨h.1, hu.eventually h.2.1, fun f hf ↦ (h.2.2 f hf).comp hu⟩
+
 /-- $M_0$-convergence is antitone in the filter argument. -/
 theorem TendstoM0.mono_left {μs : ι → Measure E} {l₁ l₂ : Filter ι} {μ : Measure E}
     (h : TendstoM0 μs l₂ μ) (hl : l₁ ≤ l₂) : TendstoM0 μs l₁ μ :=
   h.comp_tendsto (tendsto_id'.2 hl)
+
 /-- Any constant family of a measure finite away from zero converges in $M_0$ to itself. -/
 theorem tendstoM0_const {μ : Measure E} (hμ : IsFiniteAwayFromZero μ) (l : Filter ι) :
     TendstoM0 (fun _ ↦ μ) l μ :=
   ⟨hμ, Eventually.of_forall fun _ ↦ hμ, fun _ _ ↦ tendsto_const_nhds⟩
+
 /-- Under $M_0$-convergence, integrals converge for continuous bounded functions vanishing near
 zero. -/
 theorem TendstoM0.tendsto_integral_of_vanishesNearZero {μs : ι → Measure E} {l : Filter ι}
@@ -355,23 +381,30 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 private noncomputable def radialRamp (s₁ s₂ : ℝ) (x : E) : ℝ :=
   min 1 (max 0 ((‖x‖ - s₁) / (s₂ - s₁)))
+
 private lemma continuous_radialRamp (s₁ s₂ : ℝ) : Continuous (radialRamp (E := E) s₁ s₂) :=
   continuous_const.min <| continuous_const.max <| (continuous_norm.sub continuous_const).div_const _
+
 private lemma radialRamp_nonneg (s₁ s₂ : ℝ) (x : E) : 0 ≤ radialRamp s₁ s₂ x :=
   le_min zero_le_one (le_max_left _ _)
+
 private lemma radialRamp_le_one (s₁ s₂ : ℝ) (x : E) : radialRamp s₁ s₂ x ≤ 1 := min_le_left _ _
+
 private lemma radialRamp_eq_zero_of_le {s₁ s₂ : ℝ} (hs : s₁ < s₂) {x : E} (hx : ‖x‖ ≤ s₁) :
     radialRamp s₁ s₂ x = 0 := by
   have hle : (‖x‖ - s₁) / (s₂ - s₁) ≤ 0 :=
     div_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
   simp [radialRamp, max_eq_left hle]
+
 private lemma radialRamp_eq_one_of_le {s₁ s₂ : ℝ} (hs : s₁ < s₂) {x : E} (hx : s₂ ≤ ‖x‖) :
     radialRamp s₁ s₂ x = 1 := by
   have hge : 1 ≤ (‖x‖ - s₁) / (s₂ - s₁) := (one_le_div (by linarith)).mpr (by linarith)
   simp [radialRamp, min_eq_left (hge.trans (le_max_right _ _))]
+
 private lemma vanishesNearZero_radialRamp {s₁ s₂ : ℝ} (hs₁ : 0 < s₁) (hs : s₁ < s₂) :
     VanishesNearZero (radialRamp (E := E) s₁ s₂) :=
   ⟨s₁, hs₁, fun _ hx ↦ radialRamp_eq_zero_of_le hs hx.le⟩
+
 private noncomputable def radialRampBCF (s₁ s₂ : ℝ) : E →ᵇ ℝ :=
   BoundedContinuousFunction.ofNormedAddCommGroup (radialRamp s₁ s₂) (continuous_radialRamp s₁ s₂) 1
     fun x ↦ by
@@ -396,17 +429,20 @@ private lemma isFiniteMeasure_withDensity_radialRamp {ρ : Measure E}
         · simp [hx, radialRamp_eq_zero_of_le hs (not_le.mp hx).le]
     _ = ρ {x : E | s₁ ≤ ‖x‖} := by rw [lintegral_indicator hB, setLIntegral_one]
     _ < ∞ := hρ.2 s₁ hs₁⟩
+
 private noncomputable def radialFiniteMeasure (ρ : Measure E) (s₁ s₂ : ℝ) (hs₁ : 0 < s₁)
     (hs : s₁ < s₂) : FiniteMeasure E := by
   classical
   exact if hρ : IsFiniteAwayFromZero ρ then
     ⟨ρ.withDensity fun x ↦ ENNReal.ofReal (radialRamp s₁ s₂ x),
       isFiniteMeasure_withDensity_radialRamp hρ hs₁ hs⟩ else 0
+
 private lemma radialFiniteMeasure_toMeasure {ρ : Measure E} (hρ : IsFiniteAwayFromZero ρ)
     {s₁ s₂ : ℝ} (hs₁ : 0 < s₁) (hs : s₁ < s₂) :
     (radialFiniteMeasure ρ s₁ s₂ hs₁ hs : Measure E) =
       ρ.withDensity fun x ↦ ENNReal.ofReal (radialRamp s₁ s₂ x) :=
   congrArg FiniteMeasure.toMeasure (dite_eq_left hρ)
+
 private lemma withDensity_radialRamp_restrict_eq {ρ : Measure E} {s₁ s₂ r : ℝ} (hs : s₁ < s₂)
     (hr : s₂ ≤ r) :
     (ρ.withDensity fun x ↦ ENNReal.ofReal (radialRamp s₁ s₂ x)).restrict {x : E | r ≤ ‖x‖} =
@@ -417,12 +453,14 @@ private lemma withDensity_radialRamp_restrict_eq {ρ : Measure E} {s₁ s₂ r :
   rw [Measure.restrict_apply ht, Measure.restrict_apply ht, withDensity_apply _ (ht.inter hB)]
   exact (setLIntegral_congr_fun (ht.inter hB) fun x hx ↦ by
     simp [radialRamp_eq_one_of_le hs (hr.trans hx.2)]).trans (setLIntegral_one _)
+
 omit [OpensMeasurableSpace E] in
 private lemma withDensity_radialRamp_le (ρ : Measure E) (s₁ s₂ : ℝ) :
     ρ.withDensity (fun x ↦ ENNReal.ofReal (radialRamp s₁ s₂ x)) ≤ ρ := by
   refine Measure.le_iff.mpr fun t ht ↦ ?_; rw [withDensity_apply _ ht]
   exact (setLIntegral_mono_ae measurable_const.aemeasurable (ae_of_all _ fun x _ ↦
     ENNReal.ofReal_le_one.mpr (radialRamp_le_one s₁ s₂ x))).trans_eq (setLIntegral_one _)
+
 private lemma tendsto_radialFiniteMeasure {μs : ι → Measure E} {l : Filter ι}
     {μ : Measure E} (h : TendstoM0 μs l μ) {s₁ s₂ : ℝ} (hs₁ : 0 < s₁) (hs : s₁ < s₂) :
     Tendsto (fun i ↦ radialFiniteMeasure (μs i) s₁ s₂ hs₁ hs) l
@@ -442,6 +480,7 @@ private lemma tendsto_radialFiniteMeasure {μs : ι → Measure E} {l : Filter �
       simp [ENNReal.toReal_ofReal (radialRamp_nonneg s₁ s₂ x), g, radialRampBCF])
   rw [hint μ h.1]
   exact (h.2.2 g hg_van).congr' (h.2.1.mono fun i hi ↦ (hint (μs i) hi).symm)
+
 /-- Forward Portmanteau implication for $M_0$-convergence: if `μs` converges in $M_0$ to `μ` along
 an arbitrary filter `l`, then `μs i A → μ A` for every set `A` bounded away from `0` whose
 frontier has zero `μ`-measure (without requiring `A` measurable or `l` countably generated). -/
@@ -468,6 +507,7 @@ theorem TendstoM0.tendsto_measure_of_null_frontier_of_away {μs : ι → Measure
       _ = (ρ.restrict {x : E | r ≤ ‖x‖}) A := by rw [withDensity_radialRamp_restrict_eq hs hs₂r]
       _ = ρ A := Measure.restrict_eq_self _ fun x hx ↦ hAr x hx
   rw [heq μ h.1] at hA_tend; exact hA_tend.congr' (h.2.1.mono fun i hi ↦ heq (μs i) hi)
+
 /-- Real-valued forward Portmanteau implication for $M_0$-convergence on sets bounded away from `0`
 with `μ`-null frontier. -/
 theorem TendstoM0.tendsto_measureReal_of_null_frontier_of_away {μs : ι → Measure E} {l : Filter ι}
@@ -476,12 +516,14 @@ theorem TendstoM0.tendsto_measureReal_of_null_frontier_of_away {μs : ι → Mea
     Tendsto (fun i ↦ (μs i).real A) l (𝓝 (μ.real A)) :=
   (ENNReal.tendsto_toReal (h.1.measure_ne_top_of_away hA)).comp
     (h.tendsto_measure_of_null_frontier_of_away hA hfront)
+
 private lemma frontier_inter_open_subset {X : Type*} [TopologicalSpace X] (C B : Set X)
     (hB : IsOpen B) : frontier (C ∩ B) ⊆ (frontier C ∩ B) ∪ frontier B := fun x hx ↦ by
   by_cases hxB : x ∈ B
   · left; refine ⟨⟨closure_mono inter_subset_left hx.1, fun hc ↦ hx.2 ?_⟩, hxB⟩
     rw [interior_inter, hB.interior_eq]; exact ⟨hc, hxB⟩
   · right; exact ⟨closure_mono inter_subset_right hx.1, by rwa [hB.interior_eq]⟩
+
 omit [MeasurableSpace E] [OpensMeasurableSpace E] in
 private lemma frontier_norm_gt_subset_sphere (s : ℝ) :
     frontier {x : E | s < ‖x‖} ⊆ Metric.sphere (0 : E) s := fun x hx ↦ by
@@ -491,12 +533,14 @@ private lemma frontier_norm_gt_subset_sphere (s : ℝ) :
     (isOpen_lt continuous_const continuous_norm).interior_eq
   have hnot : ¬ s < ‖x‖ := by simpa [hint] using hx.2
   rw [mem_sphere_zero_iff_norm]; exact le_antisymm (not_lt.mp hnot) (hcl hx.1)
+
 omit [OpensMeasurableSpace E] in
 private noncomputable def restrictAwayFiniteMeasure (ρ : Measure E) (B : Set E)
     (hB : ∃ r : ℝ, 0 < r ∧ ∀ x ∈ B, r ≤ ‖x‖) : FiniteMeasure E := by
   classical
   exact if hρ : IsFiniteAwayFromZero ρ then ⟨ρ.restrict B, hρ.isFiniteMeasure_restrict_away hB⟩
   else 0
+
 omit [OpensMeasurableSpace E] in
 private lemma restrictAwayFiniteMeasure_toMeasure {ρ : Measure E}
     (hρ : IsFiniteAwayFromZero ρ) {B : Set E} (hB : ∃ r : ℝ, 0 < r ∧ ∀ x ∈ B, r ≤ ‖x‖) :
@@ -587,6 +631,7 @@ theorem tendstoM0_iff_forall_continuitySet {l : Filter ι} [l.IsCountablyGenerat
           μ (frontier A) = 0 → Tendsto (fun i ↦ μs i A) l (𝓝 (μ A)) :=
   ⟨fun h ↦ ⟨h.1, h.2.1, fun _ _ hA hfront ↦ h.tendsto_measure_of_null_frontier_of_away hA hfront⟩,
     fun ⟨hμ, hμs, hA⟩ ↦ tendstoM0_of_forall_continuitySet hμ hμs hA⟩
+
 private lemma finiteMeasure_tendsto_integral_of_ae_continuousAt {l : Filter ι}
     [l.IsCountablyGenerated] {νs : ι → FiniteMeasure E} {ν : FiniteMeasure E}
     (hν : Tendsto νs l (𝓝 ν)) {f : E → ℝ} (hf_meas : Measurable f) {M : ℝ}
@@ -706,11 +751,13 @@ theorem isFiniteAwayFromZero_dirac_of_ne_zero {E : Type*} [NormedAddCommGroup E]
   .of_isFiniteMeasure_of_singleton_zero <| by
     rw [Measure.dirac_apply' _ (measurableSet_singleton 0), indicator_of_notMem]
     exact fun h0 ↦ hx (mem_singleton_iff.mp h0)
+
 /-- The Dirac mass at `0` fails `IsFiniteAwayFromZero`. -/
 theorem not_isFiniteAwayFromZero_dirac_zero {E : Type*} [NormedAddCommGroup E]
     [MeasurableSpace E] [MeasurableSingletonClass E] :
     ¬ IsFiniteAwayFromZero (Measure.dirac (0 : E)) := fun h ↦ by
   have h0 := h.measure_singleton_zero; simp at h0
+
 /-- Infinite-mass sharpness witness on `ℝ`: `∑ₙ δ_{1 / (n + 1)}` is finite away from zero yet has
 infinite total mass. -/
 theorem exists_isFiniteAwayFromZero_infinite_real :
@@ -735,6 +782,7 @@ theorem exists_isFiniteAwayFromZero_infinite_real :
     simp only [Measure.dirac_apply' _ MeasurableSet.univ, indicator_of_mem (mem_univ _),
       Pi.one_apply]
     exact ENNReal.tsum_const_eq_top_of_ne_zero one_ne_zero
+
 /-- Positive witness on `ℝ`: `δ_{1 + 1 / (n + 1)} →_{M₀} δ₁`. -/
 theorem tendstoM0_dirac_inv_add_one_real :
     TendstoM0 (fun n : ℕ ↦ Measure.dirac (1 + 1 / ((n : ℝ) + 1))) atTop
@@ -745,6 +793,7 @@ theorem tendstoM0_dirac_inv_add_one_real :
   simp_rw [integral_dirac]
   exact (f.continuous.tendsto 1).comp (by simpa only [add_zero] using
     (tendsto_const_nhds (x := (1 : ℝ))).add tendsto_one_div_add_atTop_nhds_zero_nat)
+
 /-- Negative convergence witness on `ℝ`: `δ₂` does not converge in $M_0$ to `δ₁`. -/
 theorem not_tendstoM0_dirac_two_one_real :
     ¬ TendstoM0 (fun _ : ℕ ↦ Measure.dirac (2 : ℝ)) atTop (Measure.dirac (1 : ℝ)) := by
@@ -754,10 +803,12 @@ theorem not_tendstoM0_dirac_two_one_real :
   have hf1 : f 1 = 0 := radialRamp_eq_zero_of_le (by norm_num) (by norm_num)
   simp only [integral_dirac, hf2, hf1] at hlim
   exact one_ne_zero (tendsto_nhds_unique (tendsto_const_nhds (x := (1 : ℝ))) hlim)
+
 /-- Negative `IsFiniteAwayFromZero` witness on `ℝ`: `δ₀` does not converge in $M_0$ to `0`. -/
 theorem not_tendstoM0_dirac_zero_real :
     ¬ TendstoM0 (fun _ : ℕ ↦ Measure.dirac (0 : ℝ)) atTop (0 : Measure ℝ) :=
   fun h ↦ not_isFiniteAwayFromZero_dirac_zero h.2.1.exists.choose_spec
+
 /-- General Dirac $M_0$-convergence criterion on a normed space. -/
 theorem tendstoM0_dirac_of_tendsto {ι E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     [MeasurableSingletonClass E] {x : ι → E} {x₀ : E} {l : Filter ι}
@@ -820,11 +871,15 @@ theorem not_tendstoM0_dirac_of_separated {E : Type*} [NormedAddCommGroup E] [Mea
     exact mem_iUnion.mpr ⟨k, mem_ball.mpr hxk⟩
   have hint_zero : ∫ x, g x ∂μ = 0 := by simp [integral_congr_ae hg_ae0]
   exact one_ne_zero (hint_one.symm.trans hint_zero)
+
 private noncomputable def lpTwoBasis (k : ℕ) : lp (fun _ : ℕ ↦ ℝ) 2 := lp.single 2 k (1 : ℝ)
+
 private lemma lpTwoBasis_norm (k : ℕ) : ‖lpTwoBasis k‖ = 1 := by
   rw [lpTwoBasis, lp.norm_single (by norm_num), norm_one]
+
 private lemma lpTwoBasis_ne_zero (k : ℕ) : lpTwoBasis k ≠ 0 := fun h0 ↦ by
   have hn := lpTwoBasis_norm k; rw [h0, norm_zero] at hn; exact zero_ne_one hn
+
 private lemma lpTwoBasis_sep {j k : ℕ} (hjk : j ≠ k) :
     1 ≤ dist (lpTwoBasis j) (lpTwoBasis k) := by
   have hj : (lpTwoBasis j - lpTwoBasis k) j = 1 := by
@@ -870,6 +925,7 @@ theorem exists_tendstoM0_lp_two_witness :
   rw [hx_apply, show lpTwoBasis 0 (n + 1) = 0 from by simp [lpTwoBasis],
     show lpTwoBasis (n + 1) (n + 1) = 1 from by simp [lpTwoBasis], zero_add, mul_one] at hc
   exact absurd hc (one_div_ne_zero (by positivity))
+
 /-- Negative infinite-dimensional non-compactness witness on `lp (fun _ : ℕ ↦ ℝ) 2`: the Dirac
 masses on the orthonormal basis vectors are finite away from zero yet fail to converge in $M_0$ to
 any Borel measure. -/

@@ -517,16 +517,21 @@ private lemma btm_pow_three {d : ℕ} (u : BurnsideThreeModel d) : u ^ 3 = 1 := 
   rw [this, inv_mul_cancel]
 
 private lemma btm_one_a {d : ℕ} (i : Fin d) : (1 : BurnsideThreeModel d).a i = 0 := rfl
+
 private lemma btm_one_b {d : ℕ} (p : {p : Fin d × Fin d // p.1 < p.2}) :
     (1 : BurnsideThreeModel d).b p = 0 := rfl
+
 private lemma btm_one_c {d : ℕ}
     (t : {t : Fin d × Fin d × Fin d // t.1 < t.2.1 ∧ t.2.1 < t.2.2}) :
     (1 : BurnsideThreeModel d).c t = 0 := rfl
+
 private lemma btm_mul_a {d : ℕ} (u v : BurnsideThreeModel d) (i : Fin d) :
     (u * v).a i = u.a i + v.a i := rfl
+
 private lemma btm_mul_b {d : ℕ} (u v : BurnsideThreeModel d)
     (p : {p : Fin d × Fin d // p.1 < p.2}) :
     (u * v).b p = u.b p + v.b p + u.a p.1.2 * v.a p.1.1 := rfl
+
 private lemma btm_mul_c {d : ℕ} (u v : BurnsideThreeModel d)
     (t : {t : Fin d × Fin d × Fin d // t.1 < t.2.1 ∧ t.2.1 < t.2.2}) :
     (u * v).c t = u.c t + v.c t +

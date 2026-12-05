@@ -179,6 +179,7 @@ private lemma preimage_union_map_inl_inr {α β : Type*} [DecidableEq α] [Decid
   | inr b => simp [Function.Embedding.inr_apply]
 
 private abbrev inlEmb (n₀ n₁ : ℕ) : Fin n₀ ↪ Fin n₀ ⊕ Fin n₁ := Function.Embedding.inl
+
 private abbrev inrEmb (n₀ n₁ : ℕ) : Fin n₁ ↪ Fin n₀ ⊕ Fin n₁ := Function.Embedding.inr
 
 private def splitTuranGraph {n₀ n₁ r : ℕ} (hr : 2 ≤ r)

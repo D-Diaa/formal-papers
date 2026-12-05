@@ -454,8 +454,11 @@ theorem patilPsi_mem_curveIdeal (K : Type*) [CommRing K] (p a d b j : ℕ) :
 section PatilReduction
 
 private def idxSum {p : ℕ} (u : Fin (p + 1) →₀ ℕ) : ℕ := ∑ i : Fin (p + 1), i.1 * u i
+
 private def midWeight {p : ℕ} (u : Fin (p + 1) →₀ ℕ) : ℕ := ∑ i : Fin (p + 1), i.1 * (p - i.1) * u i
+
 private def expDeg {p : ℕ} (u : Fin (p + 1) →₀ ℕ) : ℕ := ∑ i : Fin (p + 1), u i
+
 private def midCount {p : ℕ} (u : Fin (p + 1) →₀ ℕ) : ℕ :=
   ∑ i : Fin (p + 1), if 1 ≤ i.1 ∧ i.1 ≤ p - 1 then u i else 0
 

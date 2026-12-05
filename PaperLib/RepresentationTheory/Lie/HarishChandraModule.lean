@@ -85,10 +85,12 @@ def kFiniteSubmodule (πK : Representation k K V) : Submodule k V where
     have _ : FiniteDimensional k (Submodule.span k (Set.range fun g : K ↦ πK g v)) := hv
     refine finite_of_le_finite (Submodule.span_le.mpr (Set.range_subset_iff.mpr fun g ↦ ?_)) ‹_›
     rw [SetLike.mem_coe, map_smul]; exact Submodule.smul_mem _ c (Submodule.subset_span ⟨g, rfl⟩)
+
 /-- Membership in `πK.kFiniteSubmodule` means the `K`-orbit span is finite-dimensional. -/
 @[simp, grind =] theorem mem_kFiniteSubmodule (πK : Representation k K V) {v : V} :
     v ∈ πK.kFiniteSubmodule ↔
       FiniteDimensional k (Submodule.span k (Set.range fun g : K ↦ πK g v)) := Iff.rfl
+
 /-- The `K`-finite submodule is `K`-invariant. -/
 theorem apply_mem_kFiniteSubmodule_of_mem (πK : Representation k K V) {v : V}
     (hv : v ∈ πK.kFiniteSubmodule) (h : K) : πK h v ∈ πK.kFiniteSubmodule := by
@@ -96,10 +98,12 @@ theorem apply_mem_kFiniteSubmodule_of_mem (πK : Representation k K V) {v : V}
   refine finite_of_le_finite (Submodule.span_le.mpr (Set.range_subset_iff.mpr fun g ↦ ?_)) ‹_›
   simp only [SetLike.mem_coe, ← mul_apply_eq_comp, ← map_mul]
   exact Submodule.subset_span ⟨g * h, rfl⟩
+
 /-- The canonical `K`-subrepresentation of `K`-finite vectors inside `πK`. -/
 def kFiniteSubrep (πK : Representation k K V) : Subrepresentation πK :=
   { toSubmodule := πK.kFiniteSubmodule
     apply_mem_toSubmodule := fun g _ hv ↦ πK.apply_mem_kFiniteSubmodule_of_mem hv g }
+
 /-- Underlying submodule of `Representation.kFiniteSubrep`. -/
 @[simp] theorem toSubmodule_kFiniteSubrep (πK : Representation k K V) :
     πK.kFiniteSubrep.toSubmodule = πK.kFiniteSubmodule := (rfl)
@@ -120,9 +124,11 @@ variable {k : Type u} {K : Type uK} {V : Type v}
 /-- A representation `πK` is **`K`-finite** if every `v : V` generates a finite-dim orbit. -/
 def IsKFinite (πK : Representation k K V) : Prop :=
   ∀ v : V, FiniteDimensional k (Submodule.span k (Set.range fun g : K ↦ πK g v))
+
 /-- Orbit-span characterization of `LieModule.IsKFinite`. -/
 @[simp, grind =] theorem isKFinite_iff (πK : Representation k K V) : IsKFinite πK ↔
     ∀ v : V, FiniteDimensional k (Submodule.span k (Set.range fun g : K ↦ πK g v)) := Iff.rfl
+
 /-- A representation is `K`-finite iff its `K`-finite submodule is the whole space. -/
 theorem isKFinite_iff_kFiniteSubmodule_eq_top (πK : Representation k K V) :
     IsKFinite πK ↔ πK.kFiniteSubmodule = ⊤ := by simp [IsKFinite, Submodule.eq_top_iff']
@@ -145,14 +151,17 @@ theorem isKFinite_kFiniteSubrep (πK : Representation k K V) :
     IsKFinite πK.kFiniteSubrep.toRepresentation :=
   isKFinite_of_inj πK.kFiniteSubrep.subtype πK.kFiniteSubrep.subtype_injective fun v ↦ by
     simpa [Subrepresentation.coe_subtype] using v.2
+
 /-- Every finite-dimensional representation is `K`-finite. -/
 theorem isKFinite_of_finiteDimensional (πK : Representation k K V) [FiniteDimensional k V] :
     IsKFinite πK := fun _ ↦ inferInstance
+
 /-- `K`-finiteness passes to any subrepresentation. -/
 theorem isKFinite_subrepresentation {πK : Representation k K V} (h : IsKFinite πK)
     (S : Subrepresentation πK) : IsKFinite S.toRepresentation :=
   isKFinite_of_inj S.subtype S.subtype_injective fun v ↦ by
     simpa [Subrepresentation.coe_subtype] using h (v : V)
+
 /-- `K`-finiteness passes along any surjective intertwining map. -/
 theorem isKFinite_of_surjective {W : Type w} [AddCommGroup W] [Module k W]
     {πK : Representation k K V} {τK : Representation k K W}
@@ -163,11 +172,13 @@ theorem isKFinite_of_surjective {W : Type w} [AddCommGroup W] [Module k W]
     (Q := Submodule.map f.toLinearMap (Submodule.span k (Set.range fun g : K ↦ πK g v)))
     (Submodule.span_le.mpr (Set.range_subset_iff.mpr fun g ↦
       ⟨πK g v, Submodule.subset_span ⟨g, rfl⟩, f.isIntertwining _ _ g v⟩)) inferInstance
+
 /-- `K`-finiteness passes to any quotient representation. -/
 theorem isKFinite_quotient {πK : Representation k K V} (h : IsKFinite πK)
     (S : Subrepresentation πK) : IsKFinite S.quotient :=
   isKFinite_of_surjective { toLinearMap := S.toSubmodule.mkQ, isIntertwining' := fun _ ↦ rfl }
     S.toSubmodule.mkQ_surjective h
+
 /-- `K`-finiteness is closed under finite direct sums (products). -/
 theorem isKFinite_prod {W : Type w} [AddCommGroup W] [Module k W]
     {πK : Representation k K V} {τK : Representation k K W}
@@ -188,15 +199,18 @@ def IsKAdmissible (πK : Representation k K V) : Prop :=
   IsKFinite πK ∧ ∀ (W : Type u) [AddCommGroup W] [Module k W] [FiniteDimensional k W]
     (σ : Representation k K W) [σ.IsIrreducible],
     FiniteDimensional k (Representation.IntertwiningMap σ πK)
+
 /-- Characterization of `LieModule.IsKAdmissible`. -/
 @[simp, grind =] theorem isKAdmissible_iff (πK : Representation k K V) : IsKAdmissible πK ↔
     (∀ v : V, FiniteDimensional k (Submodule.span k (Set.range fun g : K ↦ πK g v))) ∧
       ∀ (W : Type u) [AddCommGroup W] [Module k W] [FiniteDimensional k W]
         (σ : Representation k K W) [σ.IsIrreducible],
         FiniteDimensional k (Representation.IntertwiningMap σ πK) := Iff.rfl
+
 /-- Every `K`-admissible representation is `K`-finite. -/
 theorem IsKAdmissible.isKFinite {πK : Representation k K V} (h : IsKAdmissible πK) :
     IsKFinite πK := h.1
+
 /-- An admissible representation has finite multiplicity for any finite-dim irreducible
 representation in an arbitrary universe. -/
 theorem IsKAdmissible.finiteDimensional_intertwiningMap
@@ -219,6 +233,7 @@ theorem IsKAdmissible.finiteDimensional_intertwiningMap
       map_add' := fun _ _ ↦ by ext; simp, map_smul' := fun _ _ ↦ by ext; simp }
   exact Module.Finite.of_injective Φ fun _ _ hf ↦ by
     ext w; simpa [Φ] using congrArg (fun φ : Representation.IntertwiningMap σ₀ πK ↦ φ (e w)) hf
+
 /-- Every finite-dimensional representation is `K`-admissible. -/
 theorem isKAdmissible_of_finiteDimensional (πK : Representation k K V) [FiniteDimensional k V] :
     IsKAdmissible πK :=
@@ -271,6 +286,7 @@ theorem isKAdmissible_quotient_of_isSemisimple {πK : Representation k K V}
     (isBijective_comp_of_isCompl_ker q S.toSubmodule.mkQ_surjective hST)
   exact isKAdmissible_of_inj e.symm.toIntertwiningMap e.symm.injective
     (isKAdmissible_subrepresentation h T)
+
 /-- `K`-admissibility is closed under finite direct sums (products). -/
 theorem isKAdmissible_prod {W : Type w} [AddCommGroup W] [Module k W]
     {πK : Representation k K V} {τK : Representation k K W}
@@ -285,6 +301,7 @@ theorem isKAdmissible_prod {W : Type w} [AddCommGroup W] [Module k W]
       map_add' := fun _ _ ↦ by ext <;> rfl, map_smul' := fun _ _ ↦ by ext <;> rfl }
   exact Module.Finite.of_injective Φ fun _ _ hφ ↦ by
     ext u <;> [exact congrArg (fun p ↦ p.1 u) hφ; exact congrArg (fun p ↦ p.2 u) hφ]
+
 /-- A `K`-admissible group representation has finite-dimensional `K`-invariants. -/
 theorem IsKAdmissible.finiteDimensional_invariants {G : Type uK} [Group G]
     {πG : Representation k G V} (h : IsKAdmissible πG) : FiniteDimensional k πG.invariants := by
@@ -314,6 +331,7 @@ variable {k : Type u} {K : Type uK} {𝔤 : Type*} {V : Type v}
 `πK g ⁅X, v⁆ = ⁅AdK g X, πK g v⁆`. -/
 def IsGKCompatible (AdK : Representation k K 𝔤) (πK : Representation k K V) : Prop :=
   ∀ (g : K) (X : 𝔤) (v : V), πK g ⁅X, v⁆ = ⁅AdK g X, πK g v⁆
+
 omit [LieModule k 𝔤 V] in
 /-- Equational characterization of `LieModule.IsGKCompatible`. -/
 @[simp, grind =] theorem isGKCompatible_iff (AdK : Representation k K 𝔤)
@@ -341,10 +359,12 @@ def kFiniteLieSubmodule [FiniteDimensional k 𝔤] (AdK : Representation k K �
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK) : LieSubmodule k 𝔤 V :=
   { toSubmodule := πK.kFiniteSubmodule
     lie_mem := fun {X _} hv ↦ lie_mem_kFiniteSubmodule hcomp hv X }
+
 /-- Coercing `kFiniteLieSubmodule` to `Submodule k V` yields `πK.kFiniteSubmodule`. -/
 @[simp] theorem toSubmodule_kFiniteLieSubmodule [FiniteDimensional k 𝔤]
     (AdK : Representation k K 𝔤) (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK) :
     (kFiniteLieSubmodule AdK πK hcomp).toSubmodule = πK.kFiniteSubmodule := (rfl)
+
 /-- Canonical `K`-representation on `kFiniteLieSubmodule AdK πK hcomp`. -/
 def kFiniteRepresentation [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK) :
@@ -353,12 +373,14 @@ def kFiniteRepresentation [FiniteDimensional k 𝔤] (AdK : Representation k K �
     map_one' := LinearMap.ext fun _ ↦ Subtype.ext (by simp)
     map_mul' := fun g₁ g₂ ↦ LinearMap.ext fun x ↦ Subtype.ext <| by
       change πK (g₁ * g₂) x.1 = πK g₁ (πK g₂ x.1); rw [map_mul, mul_apply_eq_comp] }
+
 /-- Evaluation of `LieModule.kFiniteRepresentation` on a `K`-finite vector. -/
 @[simp] theorem kFiniteRepresentation_apply [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK) (g : K)
     (v : kFiniteLieSubmodule AdK πK hcomp) :
     ((kFiniteRepresentation AdK πK hcomp g v : kFiniteLieSubmodule AdK πK hcomp) : V) =
       πK g v := (rfl)
+
 /-- The canonical `K`-representation on `kFiniteLieSubmodule` is `K`-finite. -/
 theorem isKFinite_kFiniteRepresentation [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK) :
@@ -368,6 +390,7 @@ theorem isKFinite_kFiniteRepresentation [FiniteDimensional k 𝔤] (AdK : Repres
         { toFun := fun x ↦ ⟨x.1, x.2⟩, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl },
       isIntertwining' := fun _ ↦ rfl }
     (fun x ↦ ⟨⟨x.1, x.2⟩, rfl⟩) (isKFinite_kFiniteSubrep πK)
+
 /-- The `K`-finite submodule `(kFiniteLieSubmodule, kFiniteRepresentation)` is compatible. -/
 theorem isGKCompatible_kFiniteRepresentation [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK) :
@@ -393,12 +416,14 @@ def IsInfinitesimalGKCompatible {V : Type v} [AddCommGroup V] [Module k V] [LieR
     (ιK : GroupLieAlgebra I K →ₗ⁅ℝ⁆ 𝔤) (πK : Representation k K V) : Prop :=
   ∀ (X : GroupLieAlgebra I K) (v : V) (φ : Module.Dual k V),
     HasDerivAt (fun t : ℝ ↦ φ (πK (mulInvariantExp (t • X)) v)) (φ ⁅ιK X, v⁆) 0
+
 /-- Functional-derivative characterization of `LieModule.IsInfinitesimalGKCompatible`. -/
 @[simp, grind =] theorem isInfinitesimalGKCompatible_iff {V : Type v} [AddCommGroup V]
     [Module k V] [LieRingModule 𝔤 V] (ιK : GroupLieAlgebra I K →ₗ⁅ℝ⁆ 𝔤)
     (πK : Representation k K V) : IsInfinitesimalGKCompatible ιK πK ↔
       ∀ (X : GroupLieAlgebra I K) (v : V) (φ : Module.Dual k V),
         HasDerivAt (fun t : ℝ ↦ φ (πK (mulInvariantExp (t • X)) v)) (φ ⁅ιK X, v⁆) 0 := Iff.rfl
+
 /-- Any `K`-invariant subspace of an infinitesimally compatible module is `ιK`-stable. -/
 theorem IsInfinitesimalGKCompatible.mem_of_apply_mem {V : Type v} [AddCommGroup V] [Module k V]
     [LieRingModule 𝔤 V] {ιK : GroupLieAlgebra I K →ₗ⁅ℝ⁆ 𝔤} {πK : Representation k K V}
@@ -409,6 +434,7 @@ theorem IsInfinitesimalGKCompatible.mem_of_apply_mem {V : Type v} [AddCommGroup 
   have hz : (fun t : ℝ ↦ φ (πK (mulInvariantExp (t • X)) v)) = fun _ ↦ 0 :=
     funext fun t ↦ (Submodule.mem_dualAnnihilator φ).mp hφ _ (hS _ v hv)
   have hd := hinf X v φ; rw [hz] at hd; exact hd.unique (hasDerivAt_const (0 : ℝ) (0 : k))
+
 /-- On a finite-dim normed space over `k`, infinitesimal compatibility yields strong
 `HasDerivAt`. -/
 theorem IsInfinitesimalGKCompatible.hasDerivAt_finiteDimensional {V : Type v}
@@ -435,6 +461,7 @@ def IsAlgGKCompatible {k : Type u} {K : Type uK} {𝔤 : Type*} {V : Type v}
   (∀ (g : K) (X : 𝔤), X ∈ 𝔨 → AdK g X ∈ 𝔨) ∧
     (∀ (S : Subrepresentation πK), FiniteDimensional k S.toSubmodule →
       ∀ (X : 𝔤), X ∈ 𝔨 → ∀ v ∈ S.toSubmodule, ⁅X, v⁆ ∈ S.toSubmodule)
+
 /-- Characterization of `LieModule.IsAlgGKCompatible`. -/
 @[simp, grind =] theorem isAlgGKCompatible_iff {k : Type u} {K : Type uK} {𝔤 : Type*}
     {V : Type v} [Field k] [LieRing 𝔤] [LieAlgebra k 𝔤] [Monoid K] [AddCommGroup V] [Module k V]
@@ -443,6 +470,7 @@ def IsAlgGKCompatible {k : Type u} {K : Type uK} {𝔤 : Type*} {V : Type v}
       (∀ (g : K) (X : 𝔤), X ∈ 𝔨 → AdK g X ∈ 𝔨) ∧
         (∀ (S : Subrepresentation πK), FiniteDimensional k S.toSubmodule →
           ∀ (X : 𝔤), X ∈ 𝔨 → ∀ v ∈ S.toSubmodule, ⁅X, v⁆ ∈ S.toSubmodule) := Iff.rfl
+
 /-- Infinitesimal compatibility implies algebraic compatibility when `𝔨` is spanned by `ιK`. -/
 theorem isAlgGKCompatible_of_isInfinitesimalGKCompatible
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -486,10 +514,12 @@ variable (K L M : Type*) [Field K] [LieRing L] [LieAlgebra K L]
 /-- An `L`-module `M` is **`Z(L)`-finite** if `Z(L)` acts through a finite-dim subalgebra. -/
 def IsCenterFinite : Prop := FiniteDimensional K (AlgHom.range ((representation K L M).comp
   (Subalgebra.center K (UniversalEnvelopingAlgebra K L)).val))
+
 /-- Range characterization of `LieModule.IsCenterFinite`. -/
 @[simp, grind =] theorem isCenterFinite_iff : IsCenterFinite K L M ↔
     FiniteDimensional K (AlgHom.range ((representation K L M).comp
       (Subalgebra.center K (UniversalEnvelopingAlgebra K L)).val)) := Iff.rfl
+
 /-- Every finite-dimensional `L`-module over a field `K` is center-finite. -/
 theorem isCenterFinite_of_finiteDimensional [FiniteDimensional K M] : IsCenterFinite K L M :=
   Module.Finite.of_injective (AlgHom.range ((representation K L M).comp
@@ -538,6 +568,7 @@ theorem isCenterFinite_lieSubmodule (h : IsCenterFinite K L M) (N : LieSubmodule
     change (N.incl (representation K L N z.val ⟨n, hn⟩) : M) = 0
     rw [map_representation K L N M N.incl z.val ⟨n, hn⟩]
     simpa using congrArg (fun φ : Module.End K M ↦ φ n) hz
+
 /-- Center-finiteness passes along any surjective `LieModuleHom`. -/
 theorem isCenterFinite_of_surjective {N : Type*} [AddCommGroup N] [Module K N]
     [LieRingModule L N] [LieModule K L N] (f : M →ₗ⁅K,L⁆ N) (hf : Function.Surjective f)
@@ -548,10 +579,12 @@ theorem isCenterFinite_of_surjective {N : Type*} [AddCommGroup N] [Module K N]
     have h0 : representation K L M z.val m = 0 := by
       simpa using congrArg (fun φ : Module.End K M ↦ φ m) hz
     simpa [h0] using (map_representation K L M N f z.val m).symm
+
 /-- Center-finiteness passes to any quotient `LieModule`. -/
 theorem isCenterFinite_quotient (h : IsCenterFinite K L M) (N : LieSubmodule K L M) :
     IsCenterFinite K L (M ⧸ N) :=
   isCenterFinite_of_surjective (LieSubmodule.Quotient.mk' N) (Submodule.mkQ_surjective _) h
+
 /-- Center-finiteness is closed under finite products of `L`-modules. -/
 theorem isCenterFinite_prod {N : Type*} [AddCommGroup N] [Module K N]
     [LieRingModule L N] [LieModule K L N]
@@ -773,6 +806,7 @@ def genCenterCharEigenspace (K L M : Type*) [CommRing K] [LieRing L] [LieAlgebra
         rw [pow_succ', mul_apply_eq_comp, ih]
         simp [T, representation_lie_of_mem_center K L M z.2]) n
     rw [hcomm k m, hk, lie_zero]
+
 /-- Membership in `LieModule.genCenterCharEigenspace`. -/
 @[simp, grind =]
 theorem mem_genCenterCharEigenspace {K L M : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
@@ -935,15 +969,18 @@ variable {k : Type u} {K : Type uK} {𝔤 : Type*} {V : Type v}
 /-- A **Harish-Chandra `(𝔤, K)`-module** is `(𝔤, K)`-compatible, `K`-admissible, center-finite. -/
 def IsHarishChandraModule (AdK : Representation k K 𝔤) (πK : Representation k K V) : Prop :=
   IsGKCompatible AdK πK ∧ IsKAdmissible πK ∧ IsCenterFinite k 𝔤 V
+
 /-- Characterization of `LieModule.IsHarishChandraModule`. -/
 @[grind =] theorem isHarishChandraModule_iff (AdK : Representation k K 𝔤)
     (πK : Representation k K V) : IsHarishChandraModule AdK πK ↔
       IsGKCompatible AdK πK ∧ IsKAdmissible πK ∧ IsCenterFinite k 𝔤 V := Iff.rfl
+
 /-- An **algebraic Harish-Chandra `(𝔤, K)`-module** relative to `𝔨 ≤ 𝔤` adds
 `IsAlgGKCompatible 𝔨 AdK πK`. -/
 def IsAlgHarishChandraModule (𝔨 : LieSubalgebra k 𝔤) (AdK : Representation k K 𝔤)
     (πK : Representation k K V) : Prop :=
   IsHarishChandraModule AdK πK ∧ IsAlgGKCompatible 𝔨 AdK πK
+
 /-- Characterization of `LieModule.IsAlgHarishChandraModule`. -/
 @[grind =] theorem isAlgHarishChandraModule_iff (𝔨 : LieSubalgebra k 𝔤)
     (AdK : Representation k K 𝔤) (πK : Representation k K V) :
@@ -966,6 +1003,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 def IsInfinitesimalHarishChandraModule (AdK : Representation k K 𝔤)
     (ιK : GroupLieAlgebra I K →ₗ⁅ℝ⁆ 𝔤) (πK : Representation k K V) : Prop :=
   IsHarishChandraModule AdK πK ∧ IsInfinitesimalGKCompatible ιK πK
+
 /-- Characterization of `LieModule.IsInfinitesimalHarishChandraModule`. -/
 @[grind =] theorem isInfinitesimalHarishChandraModule_iff (AdK : Representation k K 𝔤)
     (ιK : GroupLieAlgebra I K →ₗ⁅ℝ⁆ 𝔤) (πK : Representation k K V) :

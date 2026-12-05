@@ -65,11 +65,13 @@ private lemma starProjection_orth_add_inner_smul {w : E} (hw : ‖w‖ = 1) (x :
     rw [inner_sub_left, real_inner_smul_right, real_inner_smul_right, real_inner_smul_left,
       real_inner_self_eq_norm_sq, hw, one_pow, mul_one, real_inner_comm x w]; ring
   rw [hspan, add_comm] at h; exact h
+
 private lemma isCompact_lineSection_aux (L : ConvexBody E) {w : E} (hw : ‖w‖ = 1)
     (y : (ℝ ∙ w)ᗮ) : IsCompact {s : ℝ | (y : E) + s • w ∈ (L : Set E)} :=
   (Isometry.of_dist_eq fun a b ↦ by
     rw [dist_eq_norm, add_sub_add_left_eq_sub, ← sub_smul, norm_smul, hw, mul_one,
       Real.norm_eq_abs, Real.dist_eq]).isClosedEmbedding.isCompact_preimage L.isCompact
+
 private lemma lineSection_eq_Icc_of_nonempty {L : ConvexBody E} {w : E} (hw : ‖w‖ = 1)
     {y : (ℝ ∙ w)ᗮ} (hne : {s : ℝ | (y : E) + s • w ∈ (L : Set E)}.Nonempty) :
     {s : ℝ | (y : E) + s • w ∈ (L : Set E)} =
@@ -86,22 +88,28 @@ private lemma lineSection_eq_Icc_of_nonempty {L : ConvexBody E} {w : E} (hw : �
     exact L.convex ha hb hu hv huv
   exact Set.Subset.antisymm (fun _ hs ↦ ⟨csInf_le hcpt.bddBelow hs, le_csSup hcpt.bddAbove hs⟩)
     (hconv.ordConnected.out (hcpt.sInf_mem hne) (hcpt.sSup_mem hne))
+
 private noncomputable def maxNorm {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (K : ConvexBody V) : ℝ := sSup ((‖·‖) '' (K : Set V))
+
 private lemma maxNorm_nonneg {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (K : ConvexBody V) : 0 ≤ K.maxNorm := K.sSup_norm_image_nonneg
+
 private lemma norm_le_maxNorm {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {K : ConvexBody V} {x : V} (hx : x ∈ K) : ‖x‖ ≤ K.maxNorm :=
   le_csSup (K.isCompact.image continuous_norm).bddAbove ⟨x, hx, rfl⟩
+
 private lemma maxNorm_le_iff {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {K : ConvexBody V} {R : ℝ} : K.maxNorm ≤ R ↔ ∀ x ∈ K, ‖x‖ ≤ R :=
   ⟨fun hR _ hx ↦ (K.norm_le_maxNorm hx).trans hR,
     fun hR ↦ csSup_le (K.nonempty.image _) fun _ ⟨x, hx, h⟩ ↦ h ▸ hR x hx⟩
+
 private lemma innerSupportFun_smul_eq_mul_of_nonneg [FiniteDimensional ℝ E] {c : ℝ}
     (hc : 0 ≤ c) (K : ConvexBody E) (u : E) :
     (c • K).innerSupportFun u = c * K.innerSupportFun u := by
   rw [innerSupportFun_eq_supportFun_toDual, supportFun_smul_eq_mul_of_nonneg hc,
     ← innerSupportFun_eq_supportFun_toDual]
+
 private lemma innerSupportFun_map_linearIsometryEquiv (f : E ≃ₗᵢ[ℝ] E) (K : ConvexBody E)
     (u : E) :
     (K.map f.toLinearIsometry.toContinuousLinearMap).innerSupportFun u =
@@ -119,11 +127,13 @@ private lemma volume_real_pos_of_interior_nonempty {K : ConvexBody E}
     (hK : (interior (K : Set E)).Nonempty) : 0 < volume.real (K : Set E) :=
   ENNReal.toReal_pos (K.convex.addHaar_pos_iff_interior_nonempty.mpr hK).ne'
     K.isCompact.measure_lt_top.ne
+
 private lemma volume_real_closedBall_zero_one_eq_unitBallVol :
     volume.real (Metric.closedBall (0 : E) 1) = unitBallVol (finrank ℝ E) := by
   rw [unitBallVol_def, TauCeti.volume_real_unitBall, finrank_euclideanSpace_fin,
     Measure.addHaar_real_closedBall volume (0 : E) zero_le_one, one_pow, one_mul,
     TauCeti.volume_real_unitBall]
+
 private lemma integrable_and_volume_real_eq_integral_lineSection (M : ConvexBody E) {w : E}
     (hw : ‖w‖ = 1) :
     Integrable (fun y : (ℝ ∙ w)ᗮ ↦
@@ -152,6 +162,7 @@ private lemma integrable_and_volume_real_eq_integral_lineSection (M : ConvexBody
     exact M.isCompact.measure_lt_top
   · rw [Measure.real, TauCeti.volume_eq_lintegral_volume_lineSection w hw hnull,
       ← integral_toReal hae (Eventually.of_forall hfin)]; rfl
+
 private lemma volume_real_map_linearIsometryEquiv {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
     (U : E ≃ₗᵢ[ℝ] F) (s : Set E) :
@@ -164,6 +175,7 @@ private lemma volume_real_map_linearIsometryEquiv {F : Type*} [NormedAddCommGrou
       fun ⟨x, hx, hxy⟩ ↦ by rwa [← hxy, U.symm_apply_apply]⟩
   rw [← hpre, measureReal_def, measureReal_def,
     U.symm.measurePreserving.measure_preimage_equiv (f := U.symm.toMeasurableEquiv)]
+
 private lemma volume_real_symmDiff_eq (A B : ConvexBody E) :
     volume.real ((A : Set E) ∆ (B : Set E)) =
       volume.real ((A : Set E) \ (B : Set E)) + volume.real ((B : Set E) \ (A : Set E)) := by
@@ -171,6 +183,7 @@ private lemma volume_real_symmDiff_eq (A B : ConvexBody E) :
     (B.isClosed.measurableSet.diff A.isClosed.measurableSet)
     (ne_top_of_le_ne_top A.isCompact.measure_lt_top.ne (measure_mono sdiff_subset))
     (ne_top_of_le_ne_top B.isCompact.measure_lt_top.ne (measure_mono sdiff_subset))]
+
 private lemma tendsto_volume_real_symmDiff_of_tendsto {α : Type*} {l : Filter α}
     {L : α → ConvexBody E} {K : ConvexBody E} (hL : Tendsto L l (𝓝 K)) :
     Tendsto (fun a ↦ volume.real ((L a : Set E) ∆ (K : Set E))) l (𝓝 0) := by
@@ -282,6 +295,7 @@ private lemma tendsto_volume_real_symmDiff_of_tendsto {α : Type*} {l : Filter �
   filter_upwards [hpart1, hpart2] with a ha1 ha2
   rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg, volume_real_symmDiff_eq]
   linarith
+
 private lemma abs_volume_real_sub_le_symmDiff (A B : ConvexBody E) :
     |volume.real (A : Set E) - volume.real (B : Set E)| ≤
       volume.real ((A : Set E) ∆ (B : Set E)) := by

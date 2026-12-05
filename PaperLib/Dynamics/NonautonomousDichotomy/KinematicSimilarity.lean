@@ -67,21 +67,27 @@ bounded by $M \mu(t)^{\mathrm{sign}(t)\,\varepsilon}$ for all $t \in \mathbb{R}$
 def IsLyapunovTransformWith (S : ℝ → E ≃L[ℝ] E) (μ : ℝ → ℝ) (ε M : ℝ) : Prop :=
   0 ≤ ε ∧ 0 < M ∧ (∀ t : ℝ, ‖(S t : E →L[ℝ] E)‖ ≤ M * growthWeight μ ε t) ∧
     (∀ t : ℝ, ‖((S t).symm : E →L[ℝ] E)‖ ≤ M * growthWeight μ ε t)
+
 lemma isLyapunovTransformWith_def (S : ℝ → E ≃L[ℝ] E) (μ : ℝ → ℝ) (ε M : ℝ) :
     IsLyapunovTransformWith S μ ε M = (0 ≤ ε ∧ 0 < M ∧
       (∀ t : ℝ, ‖(S t : E →L[ℝ] E)‖ ≤ M * growthWeight μ ε t) ∧
       (∀ t : ℝ, ‖((S t).symm : E →L[ℝ] E)‖ ≤ M * growthWeight μ ε t)) := rfl
+
 lemma isLyapunovTransformWith_iff {S : ℝ → E ≃L[ℝ] E} {μ : ℝ → ℝ} {ε M : ℝ} :
     IsLyapunovTransformWith S μ ε M ↔ 0 ≤ ε ∧ 0 < M ∧
       (∀ t : ℝ, ‖(S t : E →L[ℝ] E)‖ ≤ M * growthWeight μ ε t) ∧
       (∀ t : ℝ, ‖((S t).symm : E →L[ℝ] E)‖ ≤ M * growthWeight μ ε t) := Iff.rfl
+
 lemma IsLyapunovTransformWith.eps_nonneg {S : ℝ → E ≃L[ℝ] E} {μ : ℝ → ℝ} {ε M : ℝ}
     (h : IsLyapunovTransformWith S μ ε M) : 0 ≤ ε := h.1
+
 lemma IsLyapunovTransformWith.pos {S : ℝ → E ≃L[ℝ] E} {μ : ℝ → ℝ} {ε M : ℝ}
     (h : IsLyapunovTransformWith S μ ε M) : 0 < M := h.2.1
+
 lemma IsLyapunovTransformWith.norm_le {S : ℝ → E ≃L[ℝ] E} {μ : ℝ → ℝ} {ε M : ℝ}
     (h : IsLyapunovTransformWith S μ ε M) (t : ℝ) :
     ‖(S t : E →L[ℝ] E)‖ ≤ M * growthWeight μ ε t := h.2.2.1 t
+
 lemma IsLyapunovTransformWith.norm_symm_le {S : ℝ → E ≃L[ℝ] E} {μ : ℝ → ℝ} {ε M : ℝ}
     (h : IsLyapunovTransformWith S μ ε M) (t : ℝ) :
     ‖((S t).symm : E →L[ℝ] E)‖ ≤ M * growthWeight μ ε t := h.2.2.2 t
@@ -137,8 +143,10 @@ theorem IsLyapunovTransformWith.mono {S : ℝ → E ≃L[ℝ] E} {μ : ℝ → �
 if `IsLyapunovTransformWith S μ ε M` holds for some $M > 0$. -/
 def IsLyapunovTransform (S : ℝ → E ≃L[ℝ] E) (μ : ℝ → ℝ) (ε : ℝ) : Prop :=
   ∃ M : ℝ, IsLyapunovTransformWith S μ ε M
+
 lemma isLyapunovTransform_def (S : ℝ → E ≃L[ℝ] E) (μ : ℝ → ℝ) (ε : ℝ) :
     IsLyapunovTransform S μ ε = ∃ M : ℝ, IsLyapunovTransformWith S μ ε M := rfl
+
 lemma isLyapunovTransform_iff {S : ℝ → E ≃L[ℝ] E} {μ : ℝ → ℝ} {ε : ℝ} :
     IsLyapunovTransform S μ ε ↔ ∃ M : ℝ, IsLyapunovTransformWith S μ ε M := Iff.rfl
 
@@ -146,8 +154,10 @@ lemma isLyapunovTransform_iff {S : ℝ → E ≃L[ℝ] E} {μ : ℝ → ℝ} {ε
 ($\varepsilon = 0$) with respect to $\mu$. -/
 def IsUniformLyapunovTransform (S : ℝ → E ≃L[ℝ] E) (μ : ℝ → ℝ) : Prop :=
   IsLyapunovTransform S μ 0
+
 lemma isUniformLyapunovTransform_def (S : ℝ → E ≃L[ℝ] E) (μ : ℝ → ℝ) :
     IsUniformLyapunovTransform S μ = IsLyapunovTransform S μ 0 := rfl
+
 lemma isUniformLyapunovTransform_iff {S : ℝ → E ≃L[ℝ] E} {μ : ℝ → ℝ} :
     IsUniformLyapunovTransform S μ ↔ ∃ M : ℝ, IsLyapunovTransformWith S μ 0 M := Iff.rfl
 
@@ -164,20 +174,25 @@ def IsKinematicallySimilarWith (Φ Ψ : ℝ → ℝ → E →L[ℝ] E) (S : ℝ 
     (μ : ℝ → ℝ) (ε M : ℝ) : Prop :=
   IsLyapunovTransformWith S μ ε M ∧
     ∀ t s : ℝ, (Φ t s).comp (S s : E →L[ℝ] E) = (S t : E →L[ℝ] E).comp (Ψ t s)
+
 lemma isKinematicallySimilarWith_def (Φ Ψ : ℝ → ℝ → E →L[ℝ] E) (S : ℝ → E ≃L[ℝ] E)
     (μ : ℝ → ℝ) (ε M : ℝ) : IsKinematicallySimilarWith Φ Ψ S μ ε M =
       (IsLyapunovTransformWith S μ ε M ∧
         ∀ t s : ℝ, (Φ t s).comp (S s : E →L[ℝ] E) = (S t : E →L[ℝ] E).comp (Ψ t s)) := rfl
+
 lemma isKinematicallySimilarWith_iff {Φ Ψ : ℝ → ℝ → E →L[ℝ] E}
     {S : ℝ → E ≃L[ℝ] E} {μ : ℝ → ℝ} {ε M : ℝ} :
     IsKinematicallySimilarWith Φ Ψ S μ ε M ↔ IsLyapunovTransformWith S μ ε M ∧
       ∀ t s : ℝ, (Φ t s).comp (S s : E →L[ℝ] E) = (S t : E →L[ℝ] E).comp (Ψ t s) := Iff.rfl
+
 lemma IsKinematicallySimilarWith.lyapunov {Φ Ψ : ℝ → ℝ → E →L[ℝ] E} {S : ℝ → E ≃L[ℝ] E}
     {μ : ℝ → ℝ} {ε M : ℝ} (h : IsKinematicallySimilarWith Φ Ψ S μ ε M) :
     IsLyapunovTransformWith S μ ε M := h.1
+
 lemma IsKinematicallySimilarWith.intertwine {Φ Ψ : ℝ → ℝ → E →L[ℝ] E} {S : ℝ → E ≃L[ℝ] E}
     {μ : ℝ → ℝ} {ε M : ℝ} (h : IsKinematicallySimilarWith Φ Ψ S μ ε M) (t s : ℝ) :
     (Φ t s).comp (S s : E →L[ℝ] E) = (S t : E →L[ℝ] E).comp (Ψ t s) := h.2 t s
+
 lemma IsKinematicallySimilarWith.intertwine_apply {Φ Ψ : ℝ → ℝ → E →L[ℝ] E} {S : ℝ → E ≃L[ℝ] E}
     {μ : ℝ → ℝ} {ε M : ℝ} (h : IsKinematicallySimilarWith Φ Ψ S μ ε M) (t s : ℝ) (x : E) :
     Φ t s (S s x) = S t (Ψ t s x) := DFunLike.congr_fun (h.intertwine t s) x
@@ -226,9 +241,11 @@ theorem IsKinematicallySimilarWith.mono {Φ Ψ : ℝ → ℝ → E →L[ℝ] E} 
 /-- Nonuniform $(\mu, \varepsilon)$-kinematic similarity of operator families $\Phi$ and $\Psi$. -/
 def IsKinematicallySimilar (Φ Ψ : ℝ → ℝ → E →L[ℝ] E) (μ : ℝ → ℝ) (ε : ℝ) : Prop :=
   ∃ (S : ℝ → E ≃L[ℝ] E) (M : ℝ), IsKinematicallySimilarWith Φ Ψ S μ ε M
+
 lemma isKinematicallySimilar_def (Φ Ψ : ℝ → ℝ → E →L[ℝ] E) (μ : ℝ → ℝ) (ε : ℝ) :
     IsKinematicallySimilar Φ Ψ μ ε =
       ∃ (S : ℝ → E ≃L[ℝ] E) (M : ℝ), IsKinematicallySimilarWith Φ Ψ S μ ε M := rfl
+
 lemma isKinematicallySimilar_iff {Φ Ψ : ℝ → ℝ → E →L[ℝ] E} {μ : ℝ → ℝ} {ε : ℝ} :
     IsKinematicallySimilar Φ Ψ μ ε ↔
       ∃ (S : ℝ → E ≃L[ℝ] E) (M : ℝ), IsKinematicallySimilarWith Φ Ψ S μ ε M := Iff.rfl
@@ -236,8 +253,10 @@ lemma isKinematicallySimilar_iff {Φ Ψ : ℝ → ℝ → E →L[ℝ] E} {μ : �
 /-- Uniform kinematic similarity ($\varepsilon = 0$) of operator families $\Phi$ and $\Psi$. -/
 def IsUniformlyKinematicallySimilar (Φ Ψ : ℝ → ℝ → E →L[ℝ] E) (μ : ℝ → ℝ) : Prop :=
   IsKinematicallySimilar Φ Ψ μ 0
+
 lemma isUniformlyKinematicallySimilar_def (Φ Ψ : ℝ → ℝ → E →L[ℝ] E) (μ : ℝ → ℝ) :
     IsUniformlyKinematicallySimilar Φ Ψ μ = IsKinematicallySimilar Φ Ψ μ 0 := rfl
+
 lemma isUniformlyKinematicallySimilar_iff {Φ Ψ : ℝ → ℝ → E →L[ℝ] E}
     {μ : ℝ → ℝ} : IsUniformlyKinematicallySimilar Φ Ψ μ ↔
       ∃ (S : ℝ → E ≃L[ℝ] E) (M : ℝ), IsKinematicallySimilarWith Φ Ψ S μ 0 M := Iff.rfl
@@ -324,8 +343,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- `IsEvolTrajectory Φ y` states that $y : \mathbb{R} \to E$ is a whole-line trajectory of the
 evolution family $\Phi$, i.e., $y(t) = \Phi(t, s) y(s)$ for all $t, s \in \mathbb{R}$. -/
 def IsEvolTrajectory (Φ : ℝ → ℝ → E →L[ℝ] E) (y : ℝ → E) : Prop := ∀ t s : ℝ, y t = Φ t s (y s)
+
 lemma isEvolTrajectory_def (Φ : ℝ → ℝ → E →L[ℝ] E) (y : ℝ → E) :
     IsEvolTrajectory Φ y = ∀ t s : ℝ, y t = Φ t s (y s) := rfl
+
 @[simp, grind =] lemma isEvolTrajectory_iff {Φ : ℝ → ℝ → E →L[ℝ] E} {y : ℝ → E} :
     IsEvolTrajectory Φ y ↔ ∀ t s : ℝ, y t = Φ t s (y s) := Iff.rfl
 
@@ -615,11 +636,15 @@ theorem hasUniformMuGrowth_iff_of_isUniformlyKinematicallySimilar {Φ Ψ : ℝ �
 $S : \mathbb{R} \to E \simeq_L E$. -/
 def conjProj (S : ℝ → E ≃L[ℝ] E) (P : ℝ → E →L[ℝ] E) (s : ℝ) : E →L[ℝ] E :=
   ((S s).symm : E →L[ℝ] E).comp ((P s).comp (S s : E →L[ℝ] E))
+
 lemma conjProj_def (S : ℝ → E ≃L[ℝ] E) (P : ℝ → E →L[ℝ] E) (s : ℝ) :
     conjProj S P s = ((S s).symm : E →L[ℝ] E).comp ((P s).comp (S s : E →L[ℝ] E)) := rfl
+
 @[simp, grind =] lemma conjProj_apply (S : ℝ → E ≃L[ℝ] E) (P : ℝ → E →L[ℝ] E) (s : ℝ) (x : E) :
     conjProj S P s x = (S s).symm (P s (S s x)) := rfl
+
 @[simp, grind =] lemma conjProj_zero (S : ℝ → E ≃L[ℝ] E) : conjProj S 0 = 0 := by ext s x; simp
+
 @[simp, grind =] lemma conjProj_id (S : ℝ → E ≃L[ℝ] E) :
     conjProj S (fun _ ↦ ContinuousLinearMap.id ℝ E) = fun _ ↦ ContinuousLinearMap.id ℝ E := by
   ext s x; simp
@@ -861,18 +886,23 @@ noncomputable def expScaleEquiv (c t : ℝ) : E ≃L[ℝ] E :=
     (Real.exp (c * t) • ContinuousLinearMap.id ℝ E)
     (Real.exp (-(c * t)) • ContinuousLinearMap.id ℝ E)
     (fun x ↦ by simp [smul_smul, ← Real.exp_add]) (fun x ↦ by simp [smul_smul, ← Real.exp_add])
+
 lemma expScaleEquiv_def (c t : ℝ) :
     expScaleEquiv (E := E) c t = ContinuousLinearEquiv.equivOfInverse
       (Real.exp (c * t) • ContinuousLinearMap.id ℝ E)
       (Real.exp (-(c * t)) • ContinuousLinearMap.id ℝ E)
       (fun x ↦ by simp [smul_smul, ← Real.exp_add])
       (fun x ↦ by simp [smul_smul, ← Real.exp_add]) := rfl
+
 @[simp, grind =] lemma expScaleEquiv_apply (c t : ℝ) (x : E) :
     expScaleEquiv c t x = Real.exp (c * t) • x := rfl
+
 @[simp, grind =] lemma expScaleEquiv_symm_apply (c t : ℝ) (x : E) :
     (expScaleEquiv c t).symm x = Real.exp (-(c * t)) • x := rfl
+
 @[simp, grind =] lemma coe_expScaleEquiv (c t : ℝ) :
     (expScaleEquiv (E := E) c t : E →L[ℝ] E) = Real.exp (c * t) • ContinuousLinearMap.id ℝ E := rfl
+
 @[simp, grind =] lemma coe_expScaleEquiv_symm (c t : ℝ) :
     ((expScaleEquiv (E := E) c t).symm : E →L[ℝ] E) =
       Real.exp (-(c * t)) • ContinuousLinearMap.id ℝ E := rfl

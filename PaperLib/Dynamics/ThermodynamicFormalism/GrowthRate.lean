@@ -59,6 +59,7 @@ section Helpers
 private lemma tendsto_coe_ereal {α : Type*} {l : Filter α} {f : α → ℝ} {a : ℝ}
     (hf : Tendsto f l (𝓝 a)) : Tendsto (fun x ↦ (f x : EReal)) l (𝓝 (a : EReal)) :=
   (EReal.continuous_coe_iff.mpr continuous_id).continuousAt.tendsto.comp hf
+
 private lemma tendsto_log_const_div_atTop {c : ℝ≥0∞} (hc0 : c ≠ 0) (hcT : c ≠ ∞) :
     Tendsto (fun T : ℝ ↦ ENNReal.log c / (T : EReal)) atTop (𝓝 0) := by
   have hlog : ENNReal.log c = ((ENNReal.log c).toReal : EReal) :=
@@ -66,6 +67,7 @@ private lemma tendsto_log_const_div_atTop {c : ℝ≥0∞} (hc0 : c ≠ 0) (hcT 
   rw [hlog]
   exact (tendsto_coe_ereal (tendsto_const_nhds.div_atTop tendsto_id)).congr
     fun _ ↦ EReal.coe_div _ _
+
 private lemma limsup_add_tendsto_coe {α : Type*} {l : Filter α} [NeBot l]
     {u v : α → EReal} {c : ℝ} (hv : Tendsto v l (𝓝 (c : EReal))) :
     limsup (fun x ↦ u x + v x) l = limsup u l + (c : EReal) := by
@@ -74,31 +76,39 @@ private lemma limsup_add_tendsto_coe {α : Type*} {l : Filter α} [NeBot l]
   · simpa [hv.limsup_eq] using EReal.limsup_add_le (u := u) (v := v) (f := l)
       (Or.inr (hv.limsup_eq ▸ EReal.coe_ne_top c)) (Or.inr (hv.limsup_eq ▸ EReal.coe_ne_bot c))
   · have h := EReal.le_limsup_add (u := u) (v := v) (f := l); rwa [hv.liminf_eq] at h
+
 private lemma exp_coe_real (r T : ℝ) :
     EReal.exp ((r : EReal) * (T : EReal)) = ENNReal.ofReal (Real.exp (r * T)) := by
   rw [← EReal.coe_mul, EReal.exp_coe]
+
 private lemma exp_coe_nat (r : ℝ) (n : ℕ) :
     EReal.exp ((r : EReal) * (n : EReal)) = ENNReal.ofReal (Real.exp (r * n)) := by
   rw [← EReal.coe_natCast, exp_coe_real]
+
 private lemma expGrowthSup_ofReal_exp (r : ℝ) :
     expGrowthSup (fun n : ℕ ↦ ENNReal.ofReal (Real.exp (r * (n : ℝ)))) = (r : EReal) := by
   simp_rw [← exp_coe_nat]; exact expGrowthSup_exp
+
 private lemma tsum_finset_sum_ennreal {ι α : Type*} (s : Finset α) (F : α → ι → ℝ≥0∞) :
     (∑' i : ι, ∑ a ∈ s, F a i) = ∑ a ∈ s, ∑' i : ι, F a i := by
   classical induction s using Finset.induction_on with
   | empty => simp
   | insert a t ha ih => simp_rw [Finset.sum_insert ha]; rw [tsum_add, ih]
+
 private lemma tsum_expWeight_eq {ι : Type*} (w : ι → ℝ) (S : Set ι) :
     (∑' i : S, ENNReal.ofReal (Real.exp (w i))) =
       ∑' i : ι, S.indicator (fun j ↦ ENNReal.ofReal (Real.exp (w j))) i := by
   classical exact _root_.tsum_subtype S (fun j ↦ ENNReal.ofReal (Real.exp (w j)))
+
 private lemma tsum_subtype_le_of_subset {ι : Type*} {s t : Set ι} (hst : s ⊆ t) (f : ι → ℝ≥0∞) :
     (∑' i : s, f i) ≤ ∑' i : t, f i := by
   classical rw [_root_.tsum_subtype, _root_.tsum_subtype]
   exact tsum_le_tsum fun i ↦ Set.indicator_le_indicator_of_subset hst (fun _ ↦ bot_le) i
+
 private lemma tsum_expWeight_mono {ι : Type*} (w : ι → ℝ) {s t : Set ι} (hst : s ⊆ t) :
     (∑' i : s, ENNReal.ofReal (Real.exp (w i))) ≤ ∑' i : t, ENNReal.ofReal (Real.exp (w i)) :=
   tsum_subtype_le_of_subset hst (fun i ↦ ENNReal.ofReal (Real.exp (w i)))
+
 private lemma div_le_exp_sub {x y : ℝ≥0∞} {α β T : ℝ}
     (hx : x ≤ ENNReal.ofReal (Real.exp (α * T))) (hy : ENNReal.ofReal (Real.exp (β * T)) ≤ y) :
     x / y ≤ ENNReal.ofReal (Real.exp ((α - β) * T)) := by
@@ -106,6 +116,7 @@ private lemma div_le_exp_sub {x y : ℝ≥0∞} {α β T : ℝ}
   rw [ENNReal.div_eq_inv_mul, ← ENNReal.ofReal_inv_of_pos (Real.exp_pos _),
     ← ENNReal.ofReal_mul (inv_nonneg.mpr (Real.exp_pos _).le), ← Real.exp_neg, ← Real.exp_add]
   congr 2; ring
+
 private lemma tendsto_zero_of_le_exp_sub {α : Type*} {l : Filter α} {f : α → ℝ≥0∞} {u : α → ℝ}
     {a b : ℝ} (hab : a < b) (hu : Tendsto u l atTop)
     (hle : ∀ᶠ x in l, f x ≤ ENNReal.ofReal (Real.exp ((a - b) * u x))) :
@@ -115,6 +126,7 @@ private lemma tendsto_zero_of_le_exp_sub {α : Type*} {l : Filter α} {f : α �
       (Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (sub_neg.mpr hab)))
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hexp.comp hu)
     (Eventually.of_forall fun _ ↦ bot_le) hle
+
 private lemma le_log_div_iff {x : ℝ≥0∞} {b : EReal} {T : ℝ} (hT : 0 < T) :
     b ≤ ENNReal.log x / (T : EReal) ↔ EReal.exp (b * (T : EReal)) ≤ x := by
   nth_rw 1 [EReal.le_div_iff_mul_le (EReal.coe_pos.mpr hT) (EReal.coe_ne_top T),
@@ -129,11 +141,14 @@ section ContinuousRates
 /-- Upper exponential growth rate of `f : ℝ → ℝ≥0∞` as `T → ∞`, in `EReal` via `ENNReal.log`. -/
 noncomputable def upperExpRate (f : ℝ → ℝ≥0∞) : EReal :=
   limsup (fun T : ℝ ↦ ENNReal.log (f T) / (T : EReal)) atTop
+
 /-- Lower exponential growth rate of `f : ℝ → ℝ≥0∞` as `T → ∞`, in `EReal` via `ENNReal.log`. -/
 noncomputable def lowerExpRate (f : ℝ → ℝ≥0∞) : EReal :=
   liminf (fun T : ℝ ↦ ENNReal.log (f T) / (T : EReal)) atTop
+
 lemma upperExpRate_def (f : ℝ → ℝ≥0∞) :
     upperExpRate f = limsup (fun T : ℝ ↦ ENNReal.log (f T) / (T : EReal)) atTop := rfl
+
 lemma lowerExpRate_def (f : ℝ → ℝ≥0∞) :
     lowerExpRate f = liminf (fun T : ℝ ↦ ENNReal.log (f T) / (T : EReal)) atTop := rfl
 
@@ -144,18 +159,24 @@ theorem upperExpRate_inv (f : ℝ → ℝ≥0∞) : upperExpRate f⁻¹ = -lower
   rw [lowerExpRate, ← EReal.limsup_neg]
   exact limsup_congr (Eventually.of_forall fun _ ↦ by
     rw [Pi.neg_apply, Pi.inv_apply, ENNReal.log_inv, div_eq_mul_inv, div_eq_mul_inv, EReal.neg_mul])
+
 /-- Inversion duality: `lowerExpRate f⁻¹ = -upperExpRate f`. -/
 theorem lowerExpRate_inv (f : ℝ → ℝ≥0∞) : lowerExpRate f⁻¹ = -upperExpRate f := by
   rw [← inv_inv f, upperExpRate_inv, inv_inv, neg_neg]
+
 theorem upperExpRate_congr (h : f =ᶠ[atTop] g) : upperExpRate f = upperExpRate g :=
   limsup_congr (h.mono fun _ hf ↦ hf ▸ rfl)
+
 theorem upperExpRate_mono_eventually (h : f ≤ᶠ[atTop] g) : upperExpRate f ≤ upperExpRate g :=
   limsup_le_limsup <| h.and (eventually_ge_atTop (0 : ℝ)) |>.mono fun _ ⟨hfg, hT⟩ ↦
     EReal.monotone_div_right_of_nonneg (EReal.coe_nonneg.mpr hT) (ENNReal.log_monotone hfg)
+
 theorem upperExpRate_mono : Monotone upperExpRate :=
   fun _ _ h ↦ upperExpRate_mono_eventually (Eventually.of_forall h)
+
 theorem lowerExpRate_le_upperExpRate (f : ℝ → ℝ≥0∞) : lowerExpRate f ≤ upperExpRate f :=
   liminf_le_limsup
+
 /-- Exponential upper-bound characterization of `upperExpRate`. -/
 theorem upperExpRate_le_iff :
     upperExpRate f ≤ a ↔ ∀ b > a, ∀ᶠ T : ℝ in atTop, f T ≤ EReal.exp (b * (T : EReal)) := by
@@ -163,6 +184,7 @@ theorem upperExpRate_le_iff :
   refine forall₂_congr fun b _ ↦ eventually_congr ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦ ?_)
   rw [EReal.div_le_iff_le_mul (EReal.coe_pos.mpr hT) (EReal.coe_ne_top T), mul_comm (T : EReal) b]
   nth_rw 1 [← EReal.log_exp (b * (T : EReal))]; exact ENNReal.log_le_log_iff
+
 private lemma upperExpRate_le_of_forall_coe
     (h : ∀ β : ℝ, a < (β : EReal) → ∀ᶠ T : ℝ in atTop, f T ≤ ENNReal.ofReal (Real.exp (β * T))) :
     upperExpRate f ≤ a := by
@@ -173,12 +195,14 @@ private lemma upperExpRate_le_of_forall_coe
     exact (eventually_gt_atTop (0 : ℝ)).mono fun _ hT ↦ by
       rw [EReal.top_mul_of_pos (EReal.coe_pos.mpr hT), EReal.exp_top]; exact le_top
   | coe β => simpa [exp_coe_real] using h β hb
+
 /-- Exponential lower-bound characterization of `upperExpRate`. -/
 theorem le_upperExpRate_iff :
     a ≤ upperExpRate f ↔ ∀ b < a, ∃ᶠ T : ℝ in atTop, EReal.exp (b * (T : EReal)) ≤ f T := by
   rw [upperExpRate, le_limsup_iff']
   exact forall₂_congr fun _ _ ↦
     frequently_congr ((eventually_gt_atTop (0 : ℝ)).mono fun _ hT ↦ le_log_div_iff hT)
+
 /-- Exponential lower-bound characterization of `lowerExpRate`. -/
 theorem le_lowerExpRate_iff :
     a ≤ lowerExpRate f ↔ ∀ b < a, ∀ᶠ T : ℝ in atTop, EReal.exp (b * (T : EReal)) ≤ f T := by
@@ -191,13 +215,16 @@ theorem le_lowerExpRate_iff :
   exact limsup_congr ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦ by
     rw [Pi.zero_apply, ENNReal.log_zero,
       EReal.bot_div_of_pos_ne_top (EReal.coe_pos.mpr hT) (EReal.coe_ne_top T)])
+
 @[simp, grind =] theorem upperExpRate_top : upperExpRate ⊤ = ⊤ :=
   top_le_iff.mp ((by
     rw [show (⊤ : ℝ → ℝ≥0∞) = (0 : ℝ → ℝ≥0∞)⁻¹ from funext fun _ ↦ by simp,
       lowerExpRate_inv, upperExpRate_zero]; rfl :
     ⊤ = lowerExpRate ⊤).trans_le (lowerExpRate_le_upperExpRate ⊤))
+
 theorem upperExpRate_const (hc0 : c ≠ 0) (hcT : c ≠ ∞) : upperExpRate (fun _ ↦ c) = 0 :=
   (tendsto_log_const_div_atTop hc0 hcT).limsup_eq
+
 @[simp] theorem upperExpRate_exp (a : EReal) :
     upperExpRate (fun T : ℝ ↦ EReal.exp (a * (T : EReal))) = a :=
   le_antisymm
@@ -205,9 +232,11 @@ theorem upperExpRate_const (hc0 : c ≠ 0) (hcT : c ≠ ∞) : upperExpRate (fun
       EReal.exp_monotone (mul_le_mul_of_nonneg_right hb.le (EReal.coe_nonneg.mpr hT)))
     (le_upperExpRate_iff.mpr fun _ hb ↦ ((eventually_ge_atTop (0 : ℝ)).mono fun _ hT ↦
       EReal.exp_monotone (mul_le_mul_of_nonneg_right hb.le (EReal.coe_nonneg.mpr hT))).frequently)
+
 @[simp] theorem upperExpRate_ofReal_exp (r : ℝ) :
     upperExpRate (fun T : ℝ ↦ ENNReal.ofReal (Real.exp (r * T))) = (r : EReal) := by
   simpa [exp_coe_real] using upperExpRate_exp (r : EReal)
+
 @[simp] theorem lowerExpRate_ofReal_exp (r : ℝ) :
     lowerExpRate (fun T : ℝ ↦ ENNReal.ofReal (Real.exp (r * T))) = (r : EReal) := by
   have h : (fun T : ℝ ↦ ENNReal.ofReal (Real.exp (r * T))) =
@@ -220,11 +249,13 @@ theorem upperExpRate_ofReal_eq_limsup_log_div {f : ℝ → ℝ} (hf : ∀ᶠ T :
     upperExpRate (fun T ↦ ENNReal.ofReal (f T)) =
       limsup (fun T : ℝ ↦ ((Real.log (f T) / T : ℝ) : EReal)) atTop :=
   limsup_congr (hf.mono fun _ hT ↦ by rw [ENNReal.log_ofReal_of_pos hT, EReal.coe_div])
+
 /-- Bridge between `lowerExpRate` and `liminf` of `Real.log (f T) / T` for positive `f : ℝ → ℝ`. -/
 theorem lowerExpRate_ofReal_eq_liminf_log_div {f : ℝ → ℝ} (hf : ∀ᶠ T : ℝ in atTop, 0 < f T) :
     lowerExpRate (fun T ↦ ENNReal.ofReal (f T)) =
       liminf (fun T : ℝ ↦ ((Real.log (f T) / T : ℝ) : EReal)) atTop :=
   liminf_congr (hf.mono fun _ hT ↦ by rw [ENNReal.log_ofReal_of_pos hT, EReal.coe_div])
+
 /-- If lower and upper rates of eventually positive `f` equal `r : ℝ`, `Real.log (f T) / T → r`. -/
 theorem tendsto_real_log_div_of_lowerExpRate_eq_upperExpRate {f : ℝ → ℝ} {r : ℝ}
     (hf : ∀ᶠ T : ℝ in atTop, 0 < f T)
@@ -243,10 +274,12 @@ theorem upperExpRate_mul_of_tendsto_zero {p : ℝ → ℝ≥0∞}
   refine (limsup_congr ((eventually_ge_atTop (0 : ℝ)).mono fun _ hT ↦ ?_)).trans
     (by simpa using limsup_add_tendsto_coe (c := 0) hp)
   rw [ENNReal.log_mul_add, add_comm, EReal.add_div_of_nonneg_right (EReal.coe_nonneg.mpr hT)]
+
 /-- Constant positive finite factor invariance of `upperExpRate`. -/
 theorem upperExpRate_const_mul (hc0 : c ≠ 0) (hcT : c ≠ ∞) :
     upperExpRate (fun T ↦ c * f T) = upperExpRate f :=
   upperExpRate_mul_of_tendsto_zero (tendsto_log_const_div_atTop hc0 hcT)
+
 /-- Real-power factor invariance of `upperExpRate`. -/
 theorem upperExpRate_rpow_mul (k : ℝ) :
     upperExpRate (fun T ↦ ENNReal.ofReal (T ^ k) * f T) = upperExpRate f := by
@@ -259,11 +292,13 @@ theorem upperExpRate_rpow_mul (k : ℝ) :
       ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦ by
         dsimp only; rw [ENNReal.log_ofReal_of_pos (Real.rpow_pos_of_pos hT k), Real.log_rpow hT,
           ← EReal.coe_div]; congr 1; ring)
+
 /-- Natural-power factor invariance of `upperExpRate`. -/
 theorem upperExpRate_pow_mul (k : ℕ) :
     upperExpRate (fun T ↦ ENNReal.ofReal (T ^ k) * f T) = upperExpRate f :=
   (upperExpRate_congr ((eventually_gt_atTop (0 : ℝ)).mono fun _ _ ↦ by
     rw [Real.rpow_natCast])).trans (upperExpRate_rpow_mul (k : ℝ))
+
 /-- Exponential twist formula for `upperExpRate`. -/
 theorem upperExpRate_exp_mul (r : ℝ) (f : ℝ → ℝ≥0∞) :
     upperExpRate (fun T ↦ ENNReal.ofReal (Real.exp (r * T)) * f T) =
@@ -275,6 +310,7 @@ theorem upperExpRate_exp_mul (r : ℝ) (f : ℝ → ℝ≥0∞) :
   rw [ENNReal.log_mul_add, ENNReal.log_ofReal_of_pos (Real.exp_pos _), Real.log_exp,
     EReal.add_div_of_nonneg_right (EReal.coe_nonneg.mpr hT.le), ← EReal.coe_div, add_comm]
   congr 2; exact mul_div_cancel_right₀ r hT.ne'
+
 /-- `upperExpRate` preserves binary suprema. -/
 theorem upperExpRate_sup (f g : ℝ → ℝ≥0∞) :
     upperExpRate (f ⊔ g) = upperExpRate f ⊔ upperExpRate g := by
@@ -282,6 +318,7 @@ theorem upperExpRate_sup (f g : ℝ → ℝ≥0∞) :
   refine limsup_congr ((eventually_ge_atTop (0 : ℝ)).mono fun _ hT ↦ ?_)
   rw [Pi.sup_apply, ENNReal.log_monotone.map_max]
   exact (EReal.monotone_div_right_of_nonneg (EReal.coe_nonneg.mpr hT)).map_max
+
 /-- `upperExpRate` of a pointwise sum equals the maximum of the individual rates. -/
 theorem upperExpRate_add (f g : ℝ → ℝ≥0∞) :
     upperExpRate (f + g) = upperExpRate f ⊔ upperExpRate g := by
@@ -291,12 +328,14 @@ theorem upperExpRate_add (f g : ℝ → ℝ≥0∞) :
       exact add_le_add (le_max_left _ _) (le_max_right _ _)).trans_eq
     (upperExpRate_const_mul (by norm_num) ENNReal.ofNat_ne_top))
     (upperExpRate_mono fun T ↦ sup_le (self_le_add_right _ _) (self_le_add_left _ _))
+
 /-- `upperExpRate` of a finite sum equals the supremum of the summand rates. -/
 theorem upperExpRate_sum {α : Type*} (F : α → ℝ → ℝ≥0∞) (s : Finset α) :
     upperExpRate (∑ x ∈ s, F x) = ⨆ x ∈ s, upperExpRate (F x) := by
   classical induction s using Finset.induction_on with
   | empty => simp [upperExpRate_zero]
   | insert a t ha ih => rw [Finset.sum_insert ha, upperExpRate_add, Finset.iSup_insert, ih]
+
 private lemma upperExpRate_shift_le (f : ℝ → ℝ≥0∞) (a : ℝ) :
     upperExpRate (fun T ↦ f (T + a)) ≤ upperExpRate f :=
   upperExpRate_le_of_forall_coe fun β hb ↦ by
@@ -307,16 +346,19 @@ private lemma upperExpRate_shift_le (f : ℝ → ℝ≥0∞) (a : ℝ) :
     have h2 := (div_le_iff₀ (sub_pos.mpr (EReal.coe_lt_coe_iff.mp hr2))).mp
       ((le_max_right _ _).trans hT)
     exact h1.trans (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (by linarith)))
+
 /-- Time-shift invariance of `upperExpRate`. -/
 theorem upperExpRate_shift (f : ℝ → ℝ≥0∞) (a : ℝ) :
     upperExpRate (fun T ↦ f (T + a)) = upperExpRate f :=
   le_antisymm (upperExpRate_shift_le f a) <| by
     simpa [add_assoc] using upperExpRate_shift_le (fun T ↦ f (T + a)) (-a)
+
 /-- Discrete upper growth rate along integer times never exceeds continuous `upperExpRate`. -/
 theorem expGrowthSup_le_upperExpRate (f : ℝ → ℝ≥0∞) :
     expGrowthSup (fun n : ℕ ↦ f n) ≤ upperExpRate f :=
   expGrowthSup_le_iff.mpr fun b hb ↦ ((tendsto_natCast_atTop_atTop (R := ℝ)).eventually
     (upperExpRate_le_iff.mp le_rfl b hb)).mono fun _ hn ↦ by simpa [EReal.coe_natCast] using hn
+
 /-- Floor-piecewise extension of `u : ℕ → ℝ≥0∞` preserves its upper exponential growth rate. -/
 theorem upperExpRate_comp_floor (u : ℕ → ℝ≥0∞) :
     upperExpRate (fun T : ℝ ↦ u ⌊T⌋₊) = expGrowthSup u := by
@@ -334,6 +376,7 @@ theorem upperExpRate_comp_floor (u : ℕ → ℝ≥0∞) :
   have h2 := (div_le_iff₀ (sub_pos.mpr (EReal.coe_lt_coe_iff.mp hr2))).mp
     ((le_max_right _ _).trans hT)
   exact h1.trans (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (by linarith)))
+
 /-- For monotone `f : ℝ → ℝ≥0∞`, continuous and integer-sampled upper growth rates coincide. -/
 theorem upperExpRate_eq_expGrowthSup_of_monotone (hf : Monotone f) :
     upperExpRate f = expGrowthSup (fun n : ℕ ↦ f n) :=
@@ -369,15 +412,20 @@ private lemma expGrowthSup_nat_add_one_eq_zero :
 
 /-- Cumulative discrete partial sum `S(N) = ∑_{n=0}^N a n`. -/
 noncomputable def cumulativeSum (a : ℕ → ℝ≥0∞) (N : ℕ) : ℝ≥0∞ := ∑ n ∈ Finset.range (N + 1), a n
+
 lemma cumulativeSum_def (a : ℕ → ℝ≥0∞) (N : ℕ) :
     cumulativeSum a N = ∑ n ∈ Finset.range (N + 1), a n := rfl
+
 @[simp, grind =] lemma cumulativeSum_zero (a : ℕ → ℝ≥0∞) : cumulativeSum a 0 = a 0 := by
   simp [cumulativeSum]
+
 @[simp, grind =] lemma cumulativeSum_succ (a : ℕ → ℝ≥0∞) (N : ℕ) :
     cumulativeSum a (N + 1) = cumulativeSum a N + a (N + 1) := by
   rw [cumulativeSum, Finset.sum_range_succ, cumulativeSum]
+
 theorem cumulativeSum_monotone (a : ℕ → ℝ≥0∞) : Monotone (cumulativeSum a) :=
   fun _ _ hmn ↦ Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.succ_le_succ hmn))
+
 theorem le_cumulativeSum (a : ℕ → ℝ≥0∞) (N : ℕ) : a N ≤ cumulativeSum a N :=
   Finset.single_le_sum (fun _ _ ↦ bot_le) (Finset.mem_range.mpr (Nat.lt_succ_self N))
 
@@ -425,6 +473,7 @@ theorem expGrowthSup_cumulativeSum_of_ne_zero {a : ℕ → ℝ≥0∞} (hfin : �
     (max_le ((cumulativeSum_monotone a).expGrowthSup_nonneg fun hS ↦ hne (funext fun n ↦
       le_antisymm ((le_cumulativeSum a n).trans_eq (congrFun hS n)) bot_le))
       (expGrowthSup_monotone (le_cumulativeSum a)))
+
 /-- If `∀ n, a n ≠ ⊤` and `0 < expGrowthSup (cumulativeSum a)`, cumulative and shell rates agree. -/
 theorem expGrowthSup_cumulativeSum_eq_of_pos {a : ℕ → ℝ≥0∞} (hfin : ∀ n, a n ≠ ⊤)
     (hpos : 0 < expGrowthSup (cumulativeSum a)) :
@@ -437,14 +486,18 @@ theorem expGrowthSup_cumulativeSum_eq_of_pos {a : ℕ → ℝ≥0∞} (hfin : �
 /-- Discrete backward window sum `W(N, w) = ∑_{n ∈ [N - w, N)} a n`. -/
 noncomputable def discreteWindowSum (a : ℕ → ℝ≥0∞) (w N : ℕ) : ℝ≥0∞ :=
   ∑ n ∈ Finset.Ico (N - w) N, a n
+
 lemma discreteWindowSum_def (a : ℕ → ℝ≥0∞) (w N : ℕ) :
     discreteWindowSum a w N = ∑ n ∈ Finset.Ico (N - w) N, a n := rfl
+
 @[simp, grind =] lemma discreteWindowSum_zero (a : ℕ → ℝ≥0∞) (N : ℕ) :
     discreteWindowSum a 0 N = 0 := by simp [discreteWindowSum]
+
 theorem discreteWindowSum_le_cumulativeSum (a : ℕ → ℝ≥0∞) (w N : ℕ) :
     discreteWindowSum a w N ≤ cumulativeSum a N :=
   Finset.sum_le_sum_of_subset fun _ hn ↦ by
     simp only [Finset.mem_Ico, Finset.mem_range] at hn ⊢; omega
+
 /-- Window-width independence for discrete window sums (`w ≥ 1`). -/
 theorem expGrowthSup_discreteWindowSum (a : ℕ → ℝ≥0∞) {w : ℕ} (hw : 1 ≤ w) :
     expGrowthSup (discreteWindowSum a w) = expGrowthSup a := by
@@ -462,6 +515,7 @@ theorem expGrowthSup_discreteWindowSum (a : ℕ → ℝ≥0∞) {w : ℕ} (hw : 
 /-- If `upperExpRate a < upperExpRate b`, adding `a` does not change `upperExpRate b`. -/
 theorem upperExpRate_add_of_lt {a b : ℝ → ℝ≥0∞} (h : upperExpRate a < upperExpRate b) :
     upperExpRate (a + b) = upperExpRate b := by rw [upperExpRate_add, sup_eq_right.mpr h.le]
+
 /-- Under `upperExpRate a < α` and `β < upperExpRate b`, frequently `a T / b T ≤ exp ((α-β)*T)`. -/
 theorem frequently_div_le_exp_of_upperExpRate_lt {a b : ℝ → ℝ≥0∞} {α β : ℝ}
     (ha : upperExpRate a < (α : EReal)) (hb : (β : EReal) < upperExpRate b) :
@@ -469,6 +523,7 @@ theorem frequently_div_le_exp_of_upperExpRate_lt {a b : ℝ → ℝ≥0∞} {α 
   ((le_upperExpRate_iff.mp le_rfl β hb).and_eventually
     (upperExpRate_le_iff.mp le_rfl α ha)).mono fun _ ⟨hbT, haT⟩ ↦
       div_le_exp_sub (by rwa [exp_coe_real] at haT) (by rwa [exp_coe_real] at hbT)
+
 /-- If `upperExpRate a < upperExpRate b`, some `u → ∞` satisfies `a (u n) / b (u n) → 0`. -/
 theorem exists_seq_div_tendsto_zero_of_upperExpRate_lt {a b : ℝ → ℝ≥0∞}
     (h : upperExpRate a < upperExpRate b) :
@@ -480,12 +535,14 @@ theorem exists_seq_div_tendsto_zero_of_upperExpRate_lt {a b : ℝ → ℝ≥0∞
   have hu : Tendsto u atTop atTop := tendsto_atTop_mono hu_ge tendsto_natCast_atTop_atTop
   exact ⟨u, hu, tendsto_zero_of_le_exp_sub (EReal.coe_lt_coe_iff.mp hβ₁) hu
     (Eventually.of_forall hu_le)⟩
+
 /-- If `upperExpRate a < α` and `β < lowerExpRate b`, eventually `a T / b T ≤ exp ((α - β) * T)`. -/
 theorem eventually_div_le_exp_of_upperExpRate_lt_lowerExpRate {a b : ℝ → ℝ≥0∞} {α β : ℝ}
     (ha : upperExpRate a < (α : EReal)) (hb : (β : EReal) < lowerExpRate b) :
     ∀ᶠ T : ℝ in atTop, a T / b T ≤ ENNReal.ofReal (Real.exp ((α - β) * T)) :=
   ((upperExpRate_le_iff.mp le_rfl α ha).and (le_lowerExpRate_iff.mp le_rfl β hb)).mono
     fun _ ⟨haT, hbT⟩ ↦ div_le_exp_sub (by rwa [exp_coe_real] at haT) (by rwa [exp_coe_real] at hbT)
+
 /-- If `upperExpRate a < lowerExpRate b`, then `a T / b T → 0` as `T → ∞`. -/
 theorem tendsto_div_zero_of_upperExpRate_lt_lowerExpRate {a b : ℝ → ℝ≥0∞}
     (h : upperExpRate a < lowerExpRate b) : Tendsto (fun T : ℝ ↦ a T / b T) atTop (𝓝 0) := by
@@ -493,6 +550,7 @@ theorem tendsto_div_zero_of_upperExpRate_lt_lowerExpRate {a b : ℝ → ℝ≥0�
   obtain ⟨β, hβ₁, hβ₂⟩ := EReal.exists_between_coe_real hα₂
   exact tendsto_zero_of_le_exp_sub (EReal.coe_lt_coe_iff.mp hβ₁) tendsto_id
     (eventually_div_le_exp_of_upperExpRate_lt_lowerExpRate hα₁ hβ₂)
+
 /-- Discrete ratio decay: if `expGrowthSup u < expGrowthInf v`, then `u n / v n → 0`. -/
 theorem tendsto_div_zero_of_expGrowthSup_lt_expGrowthInf {u v : ℕ → ℝ≥0∞}
     (h : expGrowthSup u < expGrowthInf v) : Tendsto (fun n : ℕ ↦ u n / v n) atTop (𝓝 0) := by
@@ -512,32 +570,44 @@ variable {ι : Type*}
 /-- Unit length-shell weighted sum `∑_{n ≤ ℓ i < n + 1} exp (w i)` in `ℝ≥0∞`. -/
 noncomputable def shellSum (ℓ w : ι → ℝ) (n : ℕ) : ℝ≥0∞ :=
   ∑' i : (ℓ ⁻¹' Set.Ico (n : ℝ) ((n : ℝ) + 1)), ENNReal.ofReal (Real.exp (w i))
+
 /-- Cumulative weighted sum `∑_{ℓ i ≤ T} exp (w i)` in `ℝ≥0∞`. -/
 noncomputable def cumulativeWeight (ℓ w : ι → ℝ) (T : ℝ) : ℝ≥0∞ :=
   ∑' i : (ℓ ⁻¹' Set.Iic T), ENNReal.ofReal (Real.exp (w i))
+
 /-- Windowed weighted sum `∑_{T - δ ≤ ℓ i < T} exp (w i)` in `ℝ≥0∞`. -/
 noncomputable def windowWeight (ℓ w : ι → ℝ) (δ T : ℝ) : ℝ≥0∞ :=
   ∑' i : (ℓ ⁻¹' Set.Ico (T - δ) T), ENNReal.ofReal (Real.exp (w i))
+
 lemma shellSum_def (ℓ w : ι → ℝ) (n : ℕ) : shellSum ℓ w n =
     ∑' i : (ℓ ⁻¹' Set.Ico (n : ℝ) ((n : ℝ) + 1)), ENNReal.ofReal (Real.exp (w i)) := rfl
+
 lemma cumulativeWeight_def (ℓ w : ι → ℝ) (T : ℝ) : cumulativeWeight ℓ w T =
     ∑' i : (ℓ ⁻¹' Set.Iic T), ENNReal.ofReal (Real.exp (w i)) := rfl
+
 lemma windowWeight_def (ℓ w : ι → ℝ) (δ T : ℝ) : windowWeight ℓ w δ T =
     ∑' i : (ℓ ⁻¹' Set.Ico (T - δ) T), ENNReal.ofReal (Real.exp (w i)) := rfl
+
 @[simp, grind =] lemma shellSum_of_isEmpty [IsEmpty ι] (ℓ w : ι → ℝ) (n : ℕ) :
     shellSum ℓ w n = 0 := by simp [shellSum]
+
 @[simp, grind =] lemma cumulativeWeight_of_isEmpty [IsEmpty ι] (ℓ w : ι → ℝ) (T : ℝ) :
     cumulativeWeight ℓ w T = 0 := by simp [cumulativeWeight]
+
 @[simp, grind =] lemma windowWeight_of_isEmpty [IsEmpty ι] (ℓ w : ι → ℝ) (δ T : ℝ) :
     windowWeight ℓ w δ T = 0 := by simp [windowWeight]
+
 @[simp, grind =] lemma windowWeight_one_add_one_eq_shellSum (ℓ w : ι → ℝ) (n : ℕ) :
     windowWeight ℓ w 1 ((n : ℝ) + 1) = shellSum ℓ w n := by
   rw [windowWeight, shellSum, add_sub_cancel_right]
+
 theorem cumulativeWeight_monotone (ℓ w : ι → ℝ) : Monotone (cumulativeWeight ℓ w) :=
   fun _ _ h ↦ tsum_expWeight_mono w (Set.preimage_mono (Set.Iic_subset_Iic.mpr h))
+
 theorem windowWeight_le_cumulativeWeight (ℓ w : ι → ℝ) (δ T : ℝ) :
     windowWeight ℓ w δ T ≤ cumulativeWeight ℓ w T :=
   tsum_expWeight_mono w (Set.preimage_mono fun _ hi ↦ (Set.mem_Ico.mp hi).2.le)
+
 theorem upperExpRate_windowWeight_le_cumulativeWeight (ℓ w : ι → ℝ) (δ : ℝ) :
     upperExpRate (windowWeight ℓ w δ) ≤ upperExpRate (cumulativeWeight ℓ w) :=
   upperExpRate_mono (windowWeight_le_cumulativeWeight ℓ w δ)
@@ -562,6 +632,7 @@ private lemma windowWeight_le_sum_shifted (ℓ w : ι → ℝ) {δ₁ δ₂ : �
     exact (Finset.single_le_sum (fun _ _ ↦ bot_le) (Finset.mem_range.mpr (by omega : k < m))).trans'
       (by simp [Set.indicator_of_mem hi_k])
   · simp [Set.indicator_of_notMem hi]
+
 /-- Window-width independence: `upperExpRate (windowWeight ℓ w δ)` is independent of `δ > 0`. -/
 theorem upperExpRate_windowWeight_eq_of_pos (ℓ w : ι → ℝ) {δ₁ δ₂ : ℝ}
     (hδ₁ : 0 < δ₁) (hδ₂ : 0 < δ₂) :
@@ -578,6 +649,7 @@ theorem upperExpRate_windowWeight_eq_of_pos (ℓ w : ι → ℝ) {δ₁ δ₂ : 
     exact iSup₂_le fun k _ ↦ by simpa [sub_eq_add_neg, neg_mul] using
       (upperExpRate_shift (windowWeight ℓ w b) (-(k : ℝ) * b)).le
   exact le_antisymm (hle hδ₂) (hle hδ₁)
+
 /-- For any `δ > 0`, `upperExpRate (windowWeight ℓ w δ) = expGrowthSup (shellSum ℓ w)`. -/
 theorem upperExpRate_windowWeight_eq_expGrowthSup_shellSum (ℓ w : ι → ℝ) {δ : ℝ} (hδ : 0 < δ) :
     upperExpRate (windowWeight ℓ w δ) = expGrowthSup (shellSum ℓ w) := by
@@ -607,6 +679,7 @@ theorem upperExpRate_windowWeight_eq_expGrowthSup_shellSum (ℓ w : ι → ℝ) 
       funext fun n ↦ (windowWeight_one_add_one_eq_shellSum ℓ w n).symm]
     exact (expGrowthSup_le_upperExpRate (fun T : ℝ ↦ windowWeight ℓ w 1 (T + 1))).trans_eq
       (upperExpRate_shift (windowWeight ℓ w 1) 1)
+
 /-- Bridge between `cumulativeWeight` and `cumulativeSum (shellSum ℓ w)` when `ℓ ≥ 0`. -/
 theorem upperExpRate_cumulativeWeight_eq_expGrowthSup_cumulativeSum
     {ℓ w : ι → ℝ} (hℓ : ∀ i, 0 ≤ ℓ i) :
@@ -636,6 +709,7 @@ theorem upperExpRate_cumulativeWeight_eq_expGrowthSup_cumulativeSum
       exact tsum_expWeight_mono w (Set.preimage_mono fun _ hx ↦ by
         rw [Nat.cast_add, Nat.cast_one]; exact (Set.mem_Iio.mp hx).le)).trans_eq
       (expGrowthSup_shift (fun n : ℕ ↦ cumulativeWeight ℓ w n) 1))
+
 /-- For nonempty `ι` with `0 ≤ ℓ i` and finite shells, cumulative rate is `max 0 (shell rate)`. -/
 theorem upperExpRate_cumulativeWeight_eq_max_zero_shellSum
     {ℓ w : ι → ℝ} [Nonempty ι] (hℓ : ∀ i, 0 ≤ ℓ i) (hfin : ∀ n, shellSum ℓ w n ≠ ⊤) :
@@ -648,6 +722,7 @@ theorem upperExpRate_cumulativeWeight_eq_max_zero_shellSum
   exact ((ENNReal.ofReal_pos.mpr (Real.exp_pos (w i₀))).trans_le (le_tsum
     (fun i : (ℓ ⁻¹' Set.Ico (⌊ℓ i₀⌋₊ : ℝ) ((⌊ℓ i₀⌋₊ : ℝ) + 1)) ↦
       ENNReal.ofReal (Real.exp (w i.1))) ⟨i₀, hmem⟩)).ne' (congrFun hz ⌊ℓ i₀⌋₊)
+
 /-- Pollicott's equivalence: under `0 ≤ ℓ i`, finite shells, and positive cumulative rate,
 cumulative and window rates coincide for all `δ > 0`. -/
 theorem upperExpRate_cumulativeWeight_eq_windowWeight_of_pos
@@ -663,19 +738,24 @@ theorem upperExpRate_cumulativeWeight_eq_windowWeight_of_pos
 /-- Weighted Poincaré series `∑' i, exp (w i - s * ℓ i)` in `ℝ≥0∞`. -/
 noncomputable def poincareSeries (ℓ w : ι → ℝ) (s : ℝ) : ℝ≥0∞ :=
   ∑' i : ι, ENNReal.ofReal (Real.exp (w i - s * ℓ i))
+
 /-- Critical exponent of the weighted Poincaré series in `EReal`. -/
 noncomputable def criticalExponent (ℓ w : ι → ℝ) : EReal :=
   sInf {s : EReal | ∃ r : ℝ, s = (r : EReal) ∧ poincareSeries ℓ w r < ⊤}
+
 lemma poincareSeries_def (ℓ w : ι → ℝ) (s : ℝ) :
     poincareSeries ℓ w s = ∑' i : ι, ENNReal.ofReal (Real.exp (w i - s * ℓ i)) := rfl
+
 lemma criticalExponent_def (ℓ w : ι → ℝ) : criticalExponent ℓ w =
     sInf {s : EReal | ∃ r : ℝ, s = (r : EReal) ∧ poincareSeries ℓ w r < ⊤} := rfl
+
 @[simp, grind =] lemma poincareSeries_of_isEmpty [IsEmpty ι] (ℓ w : ι → ℝ) (s : ℝ) :
     poincareSeries ℓ w s = 0 := by simp [poincareSeries]
 
 private lemma criticalExponent_le_coe {ℓ w : ι → ℝ} {r : ℝ} (hr : poincareSeries ℓ w r < ⊤) :
     criticalExponent ℓ w ≤ (r : EReal) :=
   sInf_le (s := {s : EReal | ∃ r' : ℝ, s = (r' : EReal) ∧ poincareSeries ℓ w r' < ⊤}) ⟨r, rfl, hr⟩
+
 private lemma poincareSeries_le_exp_mul {ℓ ℓ' w w' : ι → ℝ} {C s : ℝ}
     (h : ∀ i, w i - s * ℓ i ≤ C + (w' i - s * ℓ' i)) :
     poincareSeries ℓ w s ≤ ENNReal.ofReal (Real.exp C) * poincareSeries ℓ' w' s := by
@@ -710,20 +790,24 @@ theorem poincareSeries_lt_top_of_gt_criticalExponent {ℓ w : ι → ℝ} (hℓ 
     {s : ℝ} (hs : criticalExponent ℓ w < (s : EReal)) : poincareSeries ℓ w s < ⊤ := by
   obtain ⟨_, ⟨r, rfl, hr⟩, hxs⟩ := sInf_lt_iff.mp hs
   exact (poincareSeries_antitone hℓ (EReal.coe_lt_coe_iff.mp hxs).le).trans_lt hr
+
 /-- For `s < criticalExponent ℓ w`, the Poincaré series diverges. -/
 theorem poincareSeries_eq_top_of_lt_criticalExponent {ℓ w : ι → ℝ}
     {s : ℝ} (hs : (s : EReal) < criticalExponent ℓ w) : poincareSeries ℓ w s = ⊤ :=
   by_contra fun h ↦ not_le_of_gt hs (criticalExponent_le_coe (lt_top_iff_ne_top.mpr h))
+
 theorem criticalExponent_le_iff {ℓ w : ι → ℝ} (hℓ : ∀ i, 0 ≤ ℓ i) {a : EReal} :
     criticalExponent ℓ w ≤ a ↔ ∀ r : ℝ, a < (r : EReal) → poincareSeries ℓ w r < ⊤ :=
   ⟨fun h _ hr ↦ poincareSeries_lt_top_of_gt_criticalExponent hℓ (h.trans_lt hr), fun h ↦
     le_of_forall_gt_imp_ge_of_dense fun _ hb ↦ by
       obtain ⟨r, hr1, hr2⟩ := EReal.exists_between_coe_real hb
       exact (criticalExponent_le_coe (h r hr1)).trans hr2.le⟩
+
 theorem le_criticalExponent_iff {ℓ w : ι → ℝ} {a : EReal} :
     a ≤ criticalExponent ℓ w ↔ ∀ r : ℝ, poincareSeries ℓ w r < ⊤ → a ≤ (r : EReal) := by
   rw [criticalExponent, le_sInf_iff]
   exact ⟨fun h r hr ↦ h (r : EReal) ⟨r, rfl, hr⟩, fun h _ ⟨r, hr_eq, hr⟩ ↦ hr_eq ▸ h r hr⟩
+
 @[simp] theorem poincareSeries_add_mul (ℓ w : ι → ℝ) (c s : ℝ) :
     poincareSeries ℓ (fun i ↦ w i + c * ℓ i) s = poincareSeries ℓ w (s - c) :=
   tsum_congr fun _ ↦ by congr 2; ring
@@ -749,12 +833,14 @@ theorem criticalExponent_le_of_weight_le_add {ℓ w w' : ι → ℝ} {C : ℝ}
   sInf_le_sInf fun _ ⟨r, hr_eq, hr⟩ ↦ ⟨r, hr_eq,
     (poincareSeries_le_exp_mul (C := C) fun i ↦ by linarith [h i]).trans_lt
       (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hr)⟩
+
 /-- Uniformly bounded weight perturbation invariance of `criticalExponent`. -/
 theorem criticalExponent_congr_weight_bounded {ℓ w w' : ι → ℝ} {C : ℝ}
     (h : ∀ i, |w i - w' i| ≤ C) : criticalExponent ℓ w = criticalExponent ℓ w' :=
   le_antisymm
     (criticalExponent_le_of_weight_le_add fun i ↦ by linarith [(abs_le.mp (h i)).2])
     (criticalExponent_le_of_weight_le_add fun i ↦ by linarith [(abs_le.mp (h i)).1])
+
 /-- Uniformly bounded length perturbation invariance of `criticalExponent`. -/
 theorem criticalExponent_congr_length_bounded {ℓ ℓ' w : ι → ℝ} {C : ℝ}
     (h : ∀ i, |ℓ i - ℓ' i| ≤ C) : criticalExponent ℓ w = criticalExponent ℓ' w := by
@@ -800,6 +886,7 @@ theorem poincareSeries_lt_top_iff_tsum_shellSum {ℓ w : ι → ℝ} (hℓ : ∀
     (dsimp only [shellSum]; rw [← ENNReal.tsum_mul_right, ← ENNReal.tsum_mul_left])
   · exact tsum_le_tsum fun ⟨i, hi⟩ ↦ (hcmp n i hi).2
   · exact tsum_le_tsum fun ⟨i, hi⟩ ↦ (hcmp n i hi).1
+
 /-- Unconditional lower bound: for `0 ≤ ℓ i`, `expGrowthSup (shellSum ℓ w) ≤ criticalExponent`. -/
 theorem expGrowthSup_shellSum_le_criticalExponent {ℓ w : ι → ℝ} (hℓ : ∀ i, 0 ≤ ℓ i) :
     expGrowthSup (shellSum ℓ w) ≤ criticalExponent ℓ w := by
@@ -842,18 +929,21 @@ theorem criticalExponent_le_expGrowthSup_shellSum {ℓ w : ι → ℝ}
   exact hle.trans_lt (ENNReal.add_lt_top.mpr
     ⟨ENNReal.sum_lt_top.mpr fun n _ ↦ ENNReal.mul_lt_top (hfin n).lt_top ENNReal.ofReal_lt_top,
       hgeom⟩)
+
 /-- Cauchy–Hadamard formula for weighted Poincaré series. -/
 theorem criticalExponent_eq_expGrowthSup_shellSum {ℓ w : ι → ℝ}
     (hℓ : ∀ i, 0 ≤ ℓ i) (hfin : ∀ n, shellSum ℓ w n ≠ ⊤) :
     criticalExponent ℓ w = expGrowthSup (shellSum ℓ w) :=
   le_antisymm (criticalExponent_le_expGrowthSup_shellSum hℓ hfin)
     (expGrowthSup_shellSum_le_criticalExponent hℓ)
+
 /-- Continuous-time window characterization of the Poincaré critical exponent. -/
 theorem criticalExponent_eq_upperExpRate_windowWeight {ℓ w : ι → ℝ}
     (hℓ : ∀ i, 0 ≤ ℓ i) (hfin : ∀ n, shellSum ℓ w n ≠ ⊤) {δ : ℝ} (hδ : 0 < δ) :
     criticalExponent ℓ w = upperExpRate (windowWeight ℓ w δ) := by
   rw [criticalExponent_eq_expGrowthSup_shellSum hℓ hfin,
     upperExpRate_windowWeight_eq_expGrowthSup_shellSum ℓ w hδ]
+
 /-- Cumulative-weight characterization of the Poincaré critical exponent when positive. -/
 theorem criticalExponent_eq_upperExpRate_cumulativeWeight {ℓ w : ι → ℝ}
     (hℓ : ∀ i, 0 ≤ ℓ i) (hfin : ∀ n, shellSum ℓ w n ≠ ⊤)
@@ -867,31 +957,41 @@ theorem criticalExponent_eq_upperExpRate_cumulativeWeight {ℓ w : ι → ℝ}
 /-- Subset-restricted weighted Poincaré series `∑' i : S, exp (w i - s * ℓ i)`. -/
 noncomputable def poincareSeriesOn (ℓ w : ι → ℝ) (S : Set ι) (s : ℝ) : ℝ≥0∞ :=
   poincareSeries (fun i : S ↦ ℓ i) (fun i : S ↦ w i) s
+
 /-- Subset-restricted critical exponent. -/
 noncomputable def criticalExponentOn (ℓ w : ι → ℝ) (S : Set ι) : EReal :=
   criticalExponent (fun i : S ↦ ℓ i) (fun i : S ↦ w i)
+
 lemma poincareSeriesOn_def (ℓ w : ι → ℝ) (S : Set ι) (s : ℝ) :
     poincareSeriesOn ℓ w S s = poincareSeries (fun i : S ↦ ℓ i) (fun i : S ↦ w i) s := rfl
+
 lemma criticalExponentOn_def (ℓ w : ι → ℝ) (S : Set ι) :
     criticalExponentOn ℓ w S = criticalExponent (fun i : S ↦ ℓ i) (fun i : S ↦ w i) := rfl
+
 @[simp, grind =] lemma poincareSeriesOn_empty (ℓ w : ι → ℝ) (s : ℝ) :
     poincareSeriesOn ℓ w ∅ s = 0 := poincareSeries_of_isEmpty _ _ s
+
 @[simp, grind =] lemma criticalExponentOn_empty (ℓ w : ι → ℝ) :
     criticalExponentOn ℓ w ∅ = ⊥ := criticalExponent_of_isEmpty _ _
+
 @[simp, grind =] lemma poincareSeriesOn_univ (ℓ w : ι → ℝ) (s : ℝ) :
     poincareSeriesOn ℓ w Set.univ s = poincareSeries ℓ w s := by
   classical rw [poincareSeriesOn, poincareSeries, poincareSeries,
     _root_.tsum_subtype Set.univ (fun i ↦ ENNReal.ofReal (Real.exp (w i - s * ℓ i)))]; simp
+
 @[simp, grind =] lemma criticalExponentOn_univ (ℓ w : ι → ℝ) :
     criticalExponentOn ℓ w Set.univ = criticalExponent ℓ w := by
   simp only [criticalExponentOn, criticalExponent]; congr 1; ext x; simp only [Set.mem_ofPred_eq]
   exact exists_congr fun r ↦ and_congr_right fun _ ↦ (poincareSeriesOn_univ ℓ w r) ▸ Iff.rfl
+
 theorem poincareSeriesOn_mono {ℓ w : ι → ℝ} {S₁ S₂ : Set ι} (h : S₁ ⊆ S₂) (s : ℝ) :
     poincareSeriesOn ℓ w S₁ s ≤ poincareSeriesOn ℓ w S₂ s :=
   tsum_subtype_le_of_subset h (fun i ↦ ENNReal.ofReal (Real.exp (w i - s * ℓ i)))
+
 theorem criticalExponentOn_mono {ℓ w : ι → ℝ} {S₁ S₂ : Set ι} (h : S₁ ⊆ S₂) :
     criticalExponentOn ℓ w S₁ ≤ criticalExponentOn ℓ w S₂ :=
   sInf_le_sInf fun _ ⟨r, hr_eq, hr⟩ ↦ ⟨r, hr_eq, (poincareSeriesOn_mono h r).trans_lt hr⟩
+
 theorem poincareSeriesOn_union_le (ℓ w : ι → ℝ) (S₁ S₂ : Set ι) (s : ℝ) :
     poincareSeriesOn ℓ w (S₁ ∪ S₂) s ≤ poincareSeriesOn ℓ w S₁ s + poincareSeriesOn ℓ w S₂ s := by
   classical
@@ -901,6 +1001,7 @@ theorem poincareSeriesOn_union_le (ℓ w : ι → ℝ) (S₁ S₂ : Set ι) (s :
   exact tsum_le_tsum fun i ↦ by
     by_cases h1 : i ∈ S₁ <;> by_cases h2 : i ∈ S₂ <;>
       simp [Set.indicator_of_mem, Set.indicator_of_notMem, h1, h2]
+
 /-- Binary union `max` law for `criticalExponentOn` when lengths are nonnegative on `S₁ ∪ S₂`. -/
 theorem criticalExponentOn_union {ℓ w : ι → ℝ} {S₁ S₂ : Set ι} (hℓ : ∀ i ∈ S₁ ∪ S₂, 0 ≤ ℓ i) :
     criticalExponentOn ℓ w (S₁ ∪ S₂) = criticalExponentOn ℓ w S₁ ⊔ criticalExponentOn ℓ w S₂ := by
@@ -912,6 +1013,7 @@ theorem criticalExponentOn_union {ℓ w : ι → ℝ} {S₁ S₂ : Set ι} (hℓ
         (fun i : S₁ ↦ hℓ i.1 (Set.mem_union_left S₂ i.2)) (le_sup_left.trans_lt hr),
       poincareSeries_lt_top_of_gt_criticalExponent
         (fun i : S₂ ↦ hℓ i.1 (Set.mem_union_right S₁ i.2)) (le_sup_right.trans_lt hr)⟩)
+
 /-- Finite-union supremum law for `criticalExponentOn`. -/
 theorem criticalExponentOn_biUnion {α : Type*} {ℓ w : ι → ℝ} (s : Finset α) (S : α → Set ι)
     (hℓ : ∀ a ∈ s, ∀ i ∈ S a, 0 ≤ ℓ i) :
@@ -940,6 +1042,7 @@ theorem poincareSeries_nat_linear_lt_top_iff (c s : ℝ) :
         rw [← ENNReal.ofReal_pow (Real.exp_pos _).le, ← Real.exp_nat_mul]; congr 2; ring,
     ENNReal.tsum_geometric, ENNReal.inv_lt_top, tsub_pos_iff_lt,
     ENNReal.ofReal_lt_one, Real.exp_lt_one_iff, sub_lt_zero]
+
 /-- Exact critical exponent of `ℓ n = n`, `w n = c * n` on `ℕ` equals `c`. -/
 theorem criticalExponent_nat_linear (c : ℝ) :
     criticalExponent (fun n : ℕ ↦ (n : ℝ)) (fun n : ℕ ↦ c * (n : ℝ)) = (c : EReal) :=
@@ -947,6 +1050,7 @@ theorem criticalExponent_nat_linear (c : ℝ) :
       (poincareSeries_nat_linear_lt_top_iff c r).mpr (EReal.coe_lt_coe_iff.mp hr))
     (le_criticalExponent_iff.mpr fun r hr ↦
       EReal.coe_le_coe_iff.mpr ((poincareSeries_nat_linear_lt_top_iff c r).mp hr).le)
+
 /-- Separation witness: `a n = exp (-n)` has shell rate `-1` and cumulative rate `0`. -/
 theorem expGrowthSup_neg_exp_lt_cumulativeSum :
     let a : ℕ → ℝ≥0∞ := fun n ↦ ENNReal.ofReal (Real.exp (-(n : ℝ)))
@@ -959,6 +1063,7 @@ theorem expGrowthSup_neg_exp_lt_cumulativeSum :
       (fun h0 ↦ by simpa [a] using congrFun h0 0), ha]
     exact max_eq_left (by norm_num)
   exact ⟨ha, hcum, by rw [ha, hcum]; norm_num⟩
+
 /-- Exponential gap witness: for `α < β`, `exp (α * T)` vs `exp (β * T)`. -/
 theorem exp_gap_witness {α β : ℝ} (hαβ : α < β) :
     let a : ℝ → ℝ≥0∞ := fun T ↦ ENNReal.ofReal (Real.exp (α * T))
@@ -973,6 +1078,7 @@ theorem exp_gap_witness {α β : ℝ} (hαβ : α < β) :
   exact ⟨upperExpRate_ofReal_exp α, lowerExpRate_ofReal_exp β, hlt,
     by rw [upperExpRate_add_of_lt (by simp [EReal.coe_lt_coe_iff, hαβ]), upperExpRate_ofReal_exp],
     tendsto_div_zero_of_upperExpRate_lt_lowerExpRate hlt⟩
+
 /-- Sharpness counterexample for `∀ n, shellSum ℓ w n ≠ ⊤`: `ℓ = w = 0` on `ℕ` gives
 `criticalExponent ℓ w = ⊤` while `expGrowthSup (shellSum ℓ w) = ⊥`. -/
 theorem criticalExponent_ne_expGrowthSup_shellSum_of_infinite_shell :

@@ -86,17 +86,27 @@ section AddCommGroup
 variable {A : Type u} {E : Type w} [AddCommGroup E]
 
 instance instZero : Zero (ConjugateModule A E) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (ConjugateModule A E) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance instNeg : Neg (ConjugateModule A E) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance instSub : Sub (ConjugateModule A E) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance instSMulNat : SMul ℕ (ConjugateModule A E) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance instSMulInt : SMul ℤ (ConjugateModule A E) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
 
 @[simp] theorem val_zero : (0 : ConjugateModule A E).val = 0 := by rfl
+
 @[simp] theorem val_add (x y : ConjugateModule A E) : (x + y).val = x.val + y.val := by rfl
+
 @[simp] theorem val_neg (x : ConjugateModule A E) : (-x).val = -x.val := by rfl
+
 @[simp] theorem val_sub (x y : ConjugateModule A E) : (x - y).val = x.val - y.val := by rfl
+
 @[simp] theorem val_nsmul (n : ℕ) (x : ConjugateModule A E) : (n • x).val = n • x.val := by rfl
+
 @[simp] theorem val_zsmul (z : ℤ) (x : ConjugateModule A E) : (z • x).val = z • x.val := by rfl
 
 instance instAddCommGroup : AddCommGroup (ConjugateModule A E) where

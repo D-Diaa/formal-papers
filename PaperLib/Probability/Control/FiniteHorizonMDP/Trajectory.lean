@@ -215,8 +215,10 @@ def KernelMDP.tail {N : ℕ} (M : KernelMDP X U (N + 1)) : KernelMDP X U N where
 
 @[simp, grind =] lemma KernelMDP.tail_kernel {N : ℕ} (M : KernelMDP X U (N + 1)) :
     M.tail.kernel = M.kernel := rfl
+
 @[simp, grind =] lemma KernelMDP.tail_stageCost {N : ℕ} (M : KernelMDP X U (N + 1))
     (k : Fin N) : M.tail.stageCost k = M.stageCost k.succ := rfl
+
 @[simp, grind =] lemma KernelMDP.tail_terminalCost {N : ℕ}
     (M : KernelMDP X U (N + 1)) : M.tail.terminalCost = M.terminalCost := rfl
 
@@ -235,9 +237,11 @@ def KernelMDP.withCosts {N : ℕ} (M : KernelMDP X U N)
 @[simp, grind =] lemma KernelMDP.withCosts_kernel {N : ℕ} (M : KernelMDP X U N)
     (s' : Fin N → X → U → ℝ) (t' : X → ℝ) (hs : ∀ k u, Measurable fun x ↦ s' k x u)
     (ht : Measurable t') : (M.withCosts s' t' hs ht).kernel = M.kernel := rfl
+
 @[simp, grind =] lemma KernelMDP.withCosts_stageCost {N : ℕ} (M : KernelMDP X U N)
     (s' : Fin N → X → U → ℝ) (t' : X → ℝ) (hs : ∀ k u, Measurable fun x ↦ s' k x u)
     (ht : Measurable t') : (M.withCosts s' t' hs ht).stageCost = s' := rfl
+
 @[simp, grind =] lemma KernelMDP.withCosts_terminalCost {N : ℕ}
     (M : KernelMDP X U N) (s' : Fin N → X → U → ℝ) (t' : X → ℝ)
     (hs : ∀ k u, Measurable fun x ↦ s' k x u) (ht : Measurable t') :
@@ -259,11 +263,14 @@ def DetMarkovPolicy.cons {N : ℕ} (μ₀ : X → U) (hμ₀ : Measurable μ₀)
 
 @[simp, grind =] lemma DetMarkovPolicy.cons_act_zero {N : ℕ} (μ₀ : X → U) (hμ₀ : Measurable μ₀)
     (π : DetMarkovPolicy X U N) : (DetMarkovPolicy.cons μ₀ hμ₀ π).act 0 = μ₀ := rfl
+
 @[simp, grind =] lemma DetMarkovPolicy.cons_act_succ {N : ℕ} (μ₀ : X → U) (hμ₀ : Measurable μ₀)
     (π : DetMarkovPolicy X U N) (k : Fin N) :
     (DetMarkovPolicy.cons μ₀ hμ₀ π).act k.succ = π.act k := rfl
+
 @[simp, grind =] lemma DetMarkovPolicy.tail_cons {N : ℕ} (μ₀ : X → U) (hμ₀ : Measurable μ₀)
     (π : DetMarkovPolicy X U N) : (DetMarkovPolicy.cons μ₀ hμ₀ π).tail = π := by ext k x; rfl
+
 @[simp] lemma DetMarkovPolicy.cons_head_tail {N : ℕ} (π : DetMarkovPolicy X U (N + 1)) :
     DetMarkovPolicy.cons (π.act 0) (π.measurable_act 0) π.tail = π := by
   ext k x; cases k using Fin.cases <;> rfl

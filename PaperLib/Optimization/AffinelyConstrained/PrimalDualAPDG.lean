@@ -70,11 +70,13 @@ def IsAdmissible (c : APDGConfig) : Prop :=
   0 < c.etaX ∧ 0 < c.etaY ∧ 0 < c.alphaX ∧ 0 < c.betaX ∧ 0 < c.betaY ∧
     c.tauX ∈ Set.Ioc 0 1 ∧ c.tauY ∈ Set.Ioc 0 1 ∧ c.sigmaX ∈ Set.Ioc 0 1 ∧
     c.sigmaY ∈ Set.Ioc 0 1 ∧ c.theta ∈ Set.Ioo 0 1
+
 /-- Definitional unfolding of `Optimization.APDGConfig.IsAdmissible`. -/
 theorem isAdmissible_def (c : APDGConfig) : c.IsAdmissible =
     (0 < c.etaX ∧ 0 < c.etaY ∧ 0 < c.alphaX ∧ 0 < c.betaX ∧ 0 < c.betaY ∧
       c.tauX ∈ Set.Ioc 0 1 ∧ c.tauY ∈ Set.Ioc 0 1 ∧ c.sigmaX ∈ Set.Ioc 0 1 ∧
       c.sigmaY ∈ Set.Ioc 0 1 ∧ c.theta ∈ Set.Ioo 0 1) := rfl
+
 /-- Componentwise characterization of `Optimization.APDGConfig.IsAdmissible`. -/
 theorem isAdmissible_iff {c : APDGConfig} : c.IsAdmissible ↔
     0 < c.etaX ∧ 0 < c.etaY ∧ 0 < c.alphaX ∧ 0 < c.betaX ∧ 0 < c.betaY ∧
@@ -97,14 +99,20 @@ end APDGConfig
 
 /-- Canonical APDG initialization `(x0, y0, y0, x0, y0)` from `(x0, y0)`. -/
 def apdgInit {X Y : Type*} (x0 : X) (y0 : Y) : APDGState X Y := ⟨x0, y0, y0, x0, y0⟩
+
 /-- Definitional formula for `Optimization.apdgInit`. -/
 theorem apdgInit_def {X Y : Type*} (x0 : X) (y0 : Y) : apdgInit x0 y0 = ⟨x0, y0, y0, x0, y0⟩ := rfl
+
 @[simp, grind =] theorem apdgInit_x {X Y : Type*} (x0 : X) (y0 : Y) : (apdgInit x0 y0).x = x0 := rfl
+
 @[simp, grind =] theorem apdgInit_y {X Y : Type*} (x0 : X) (y0 : Y) : (apdgInit x0 y0).y = y0 := rfl
+
 @[simp, grind =] theorem apdgInit_yPrev {X Y : Type*} (x0 : X) (y0 : Y) :
     (apdgInit x0 y0).yPrev = y0 := rfl
+
 @[simp, grind =]
 theorem apdgInit_xF {X Y : Type*} (x0 : X) (y0 : Y) : (apdgInit x0 y0).xF = x0 := rfl
+
 @[simp, grind =]
 theorem apdgInit_yF {X Y : Type*} (x0 : X) (y0 : Y) : (apdgInit x0 y0).yF = y0 := rfl
 
@@ -115,9 +123,11 @@ variable {X Y : Type*} [AddCommGroup X] [Module ℝ X]
 
 /-- Primal Nesterov interpolation point `x_g^k = \tau_x x^k + (1 - \tau_x) x_f^k`. -/
 def apdgXG (c : APDGConfig) (s : APDGState X Y) : X := c.tauX • s.x + (1 - c.tauX) • s.xF
+
 /-- Definitional formula for `Optimization.apdgXG`. -/
 theorem apdgXG_def (c : APDGConfig) (s : APDGState X Y) :
     apdgXG c s = c.tauX • s.x + (1 - c.tauX) • s.xF := rfl
+
 @[simp, grind =] theorem apdgXG_apply (c : APDGConfig) (s : APDGState X Y) :
     apdgXG c s = c.tauX • s.x + (1 - c.tauX) • s.xF := rfl
 end AuxX
@@ -127,17 +137,21 @@ variable {X Y : Type*} [AddCommGroup Y] [Module ℝ Y]
 
 /-- Dual momentum extrapolation point `y_m^k = y^k + \theta (y^k - y^{k-1})`. -/
 def apdgYM (c : APDGConfig) (s : APDGState X Y) : Y := s.y + c.theta • (s.y - s.yPrev)
+
 /-- Definitional formula for `Optimization.apdgYM`. -/
 theorem apdgYM_def (c : APDGConfig) (s : APDGState X Y) :
     apdgYM c s = s.y + c.theta • (s.y - s.yPrev) := rfl
+
 @[simp, grind =] theorem apdgYM_apply (c : APDGConfig) (s : APDGState X Y) :
     apdgYM c s = s.y + c.theta • (s.y - s.yPrev) := rfl
 
 /-- Dual interpolation point `y_g^k = \tau_y y^k + (1 - \tau_y) y_f^k`. -/
 def apdgYG (c : APDGConfig) (s : APDGState X Y) : Y := c.tauY • s.y + (1 - c.tauY) • s.yF
+
 /-- Definitional formula for `Optimization.apdgYG`. -/
 theorem apdgYG_def (c : APDGConfig) (s : APDGState X Y) :
     apdgYG c s = c.tauY • s.y + (1 - c.tauY) • s.yF := rfl
+
 @[simp, grind =] theorem apdgYG_apply (c : APDGConfig) (s : APDGState X Y) :
     apdgYG c s = c.tauY • s.y + (1 - c.tauY) • s.yF := rfl
 end AuxY
@@ -166,14 +180,18 @@ theorem apdgStep_def (c : APDGConfig) (g : X → X) (A : X →ₗ[ℝ] Y) (AT : 
 private lemma apdgStep_x (c : APDGConfig) (g : X → X) (A : X →ₗ[ℝ] Y) (AT : Y →ₗ[ℝ] X)
     (s : APDGState X Y) : (apdgStep c g A AT s).x = s.x + (c.etaX * c.alphaX) • (apdgXG c s - s.x) -
       (c.etaX * c.betaX) • AT (A s.x) - c.etaX • (g (apdgXG c s) + AT (apdgYM c s)) := rfl
+
 private lemma apdgStep_y (c : APDGConfig) (g : X → X) (A : X →ₗ[ℝ] Y) (AT : Y →ₗ[ℝ] X)
     (s : APDGState X Y) : (apdgStep c g A AT s).y = s.y -
       (c.etaY * c.betaY) • A (AT s.y + g (apdgXG c s)) + c.etaY • A (apdgStep c g A AT s).x := rfl
+
 @[simp, grind =] theorem apdgStep_yPrev (c : APDGConfig) (g : X → X) (A : X →ₗ[ℝ] Y)
     (AT : Y →ₗ[ℝ] X) (s : APDGState X Y) : (apdgStep c g A AT s).yPrev = s.y := rfl
+
 private lemma apdgStep_xF (c : APDGConfig) (g : X → X) (A : X →ₗ[ℝ] Y) (AT : Y →ₗ[ℝ] X)
     (s : APDGState X Y) : (apdgStep c g A AT s).xF =
       apdgXG c s + c.sigmaX • ((apdgStep c g A AT s).x - s.x) := rfl
+
 private lemma apdgStep_yF (c : APDGConfig) (g : X → X) (A : X →ₗ[ℝ] Y) (AT : Y →ₗ[ℝ] X)
     (s : APDGState X Y) : (apdgStep c g A AT s).yF =
       apdgYG c s + c.sigmaY • ((apdgStep c g A AT s).y - s.y) := rfl
@@ -189,6 +207,7 @@ theorem apdgIter_def (c : APDGConfig) (g : X → X) (A : X →ₗ[ℝ] Y) (AT : 
 
 @[simp, grind =] theorem apdgIter_zero (c : APDGConfig) (g : X → X) (A : X →ₗ[ℝ] Y)
     (AT : Y →ₗ[ℝ] X) (x0 : X) (y0 : Y) : apdgIter c g A AT x0 y0 0 = apdgInit x0 y0 := rfl
+
 @[simp, grind =] theorem apdgIter_succ (c : APDGConfig) (g : X → X) (A : X →ₗ[ℝ] Y)
     (AT : Y →ₗ[ℝ] X) (x0 : X) (y0 : Y) (k : ℕ) :
     apdgIter c g A AT x0 y0 (k + 1) = apdgStep c g A AT (apdgIter c g A AT x0 y0 k) := rfl
@@ -239,12 +258,16 @@ theorem apdgCanonicalConfig_def (μ L μA LA : ℝ) : apdgCanonicalConfig μ L �
 @[simp, grind =]
 theorem apdgCanonicalConfig_alphaX (μ L μA LA : ℝ) : (apdgCanonicalConfig μ L μA LA).alphaX = μ :=
   rfl
+
 @[simp, grind =] theorem apdgCanonicalConfig_betaY (μ L μA LA : ℝ) :
     (apdgCanonicalConfig μ L μA LA).betaY = 1 / (2 * L) := rfl
+
 @[simp, grind =] theorem apdgCanonicalConfig_tauY (μ L μA LA : ℝ) :
     (apdgCanonicalConfig μ L μA LA).tauY = 1 / 2 := rfl
+
 @[simp, grind =] theorem apdgCanonicalConfig_sigmaY (μ L μA LA : ℝ) :
     (apdgCanonicalConfig μ L μA LA).sigmaY = 1 / 2 := rfl
+
 /-- `betaX = 2 * etaY` under `apdgCanonicalConfig`. -/
 theorem apdgCanonicalConfig_betaX (μ L μA LA : ℝ) :
     (apdgCanonicalConfig μ L μA LA).betaX = 2 * (apdgCanonicalConfig μ L μA LA).etaY := rfl

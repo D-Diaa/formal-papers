@@ -68,6 +68,7 @@ variable {𝕜 Y : Type*} [RCLike 𝕜] [AddCommGroup Y] [Module 𝕜 Y]
 under `T` in `ℝ≥0∞`. -/
 noncomputable def orbitDiam (ρ : FunctionModular 𝕜 Y) (T : Y → Y) (x : Y) : ℝ≥0∞ :=
   ⨆ (m : ℕ) (n : ℕ), ρ (T^[n] x - T^[m] x)
+
 /-- Definitional unfolding of `FunctionModular.orbitDiam`. -/
 theorem orbitDiam_def (ρ : FunctionModular 𝕜 Y) (T : Y → Y) (x : Y) :
     ρ.orbitDiam T x = ⨆ (m : ℕ) (n : ℕ), ρ (T^[n] x - T^[m] x) := rfl
@@ -84,6 +85,7 @@ theorem orbitDiam_le_iff {ρ : FunctionModular 𝕜 Y} {T : Y → Y} {x : Y} {c 
 /-- The `k`-th modular tail orbit diameter `⨆ (m ≥ k) (n ≥ k), ρ (T^[n] x - T^[m] x)` in `ℝ≥0∞`. -/
 noncomputable def tailOrbitDiam (ρ : FunctionModular 𝕜 Y) (T : Y → Y) (x : Y) (k : ℕ) : ℝ≥0∞ :=
   ⨆ (m : ℕ) (_ : k ≤ m) (n : ℕ) (_ : k ≤ n), ρ (T^[n] x - T^[m] x)
+
 /-- Definitional unfolding of `FunctionModular.tailOrbitDiam`. -/
 theorem tailOrbitDiam_def (ρ : FunctionModular 𝕜 Y) (T : Y → Y) (x : Y) (k : ℕ) :
     ρ.tailOrbitDiam T x k = ⨆ (m : ℕ) (_ : k ≤ m) (n : ℕ) (_ : k ≤ n), ρ (T^[n] x - T^[m] x) := rfl
@@ -121,6 +123,7 @@ def IsQuasiContractionOn (ρ : FunctionModular 𝕜 Y) (K : ℝ) (C : Set Y) (T 
   ∀ x ∈ C, ∀ y ∈ C,
     ρ (T x - T y) ≤ ENNReal.ofReal K *
       max (ρ (x - y)) (max (ρ (x - T x)) (max (ρ (y - T y)) (max (ρ (x - T y)) (ρ (y - T x)))))
+
 /-- Definitional unfolding of `FunctionModular.IsQuasiContractionOn`. -/
 theorem isQuasiContractionOn_def (ρ : FunctionModular 𝕜 Y) (K : ℝ) (C : Set Y) (T : Y → Y) :
     ρ.IsQuasiContractionOn K C T =
@@ -128,6 +131,7 @@ theorem isQuasiContractionOn_def (ρ : FunctionModular 𝕜 Y) (K : ℝ) (C : Se
         ρ (T x - T y) ≤ ENNReal.ofReal K *
           max (ρ (x - y))
             (max (ρ (x - T x)) (max (ρ (y - T y)) (max (ρ (x - T y)) (ρ (y - T x))))) := rfl
+
 /-- Logical equivalence unfolding `FunctionModular.IsQuasiContractionOn`. -/
 theorem isQuasiContractionOn_iff (ρ : FunctionModular 𝕜 Y) {K : ℝ} {C : Set Y} {T : Y → Y} :
     ρ.IsQuasiContractionOn K C T ↔
@@ -152,10 +156,12 @@ theorem IsQuasiContractionOn.mono {ρ : FunctionModular 𝕜 Y} {K : ℝ} {C D :
 `ρ (T x - T y) ≤ ENNReal.ofReal K * ρ (x - y)` for all `x, y ∈ C`. -/
 def IsStrictContractionOn (ρ : FunctionModular 𝕜 Y) (K : ℝ) (C : Set Y) (T : Y → Y) : Prop :=
   ∀ x ∈ C, ∀ y ∈ C, ρ (T x - T y) ≤ ENNReal.ofReal K * ρ (x - y)
+
 /-- Definitional unfolding of `FunctionModular.IsStrictContractionOn`. -/
 theorem isStrictContractionOn_def (ρ : FunctionModular 𝕜 Y) (K : ℝ) (C : Set Y) (T : Y → Y) :
     ρ.IsStrictContractionOn K C T =
       ∀ x ∈ C, ∀ y ∈ C, ρ (T x - T y) ≤ ENNReal.ofReal K * ρ (x - y) := rfl
+
 /-- Logical equivalence unfolding `FunctionModular.IsStrictContractionOn`. -/
 theorem isStrictContractionOn_iff (ρ : FunctionModular 𝕜 Y) {K : ℝ} {C : Set Y} {T : Y → Y} :
     ρ.IsStrictContractionOn K C T ↔

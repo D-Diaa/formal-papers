@@ -55,17 +55,21 @@ private lemma exists_edgeMinimal_not_dSeparated {V : Type*} [Finite V] {D : Digr
       obtain ⟨D', hD'le, hD'sep, hD'min⟩ := ih _ (hcnt ▸ arcCount_deleteArc_lt huv)
         (deleteArc E u v) rfl ((deleteArc_le E u v).trans hED) hdel
       exact ⟨D', hD'le.trans (deleteArc_le E u v), hD'sep, hD'min⟩
+
 private def IsFwdWalk {V : Type*} (D : Digraph V) {u v : V}
     (q : D.toSimpleGraphInclusive.Walk u v) : Prop :=
   ∀ k < q.length, D.Adj (q.getVert k) (q.getVert (k + 1))
+
 private lemma isFwdWalk_nil {V : Type*} (D : Digraph V) (u : V) :
     IsFwdWalk D (.nil : D.toSimpleGraphInclusive.Walk u u) := fun _ hk ↦ (Nat.not_lt_zero _ hk).elim
+
 private lemma isFwdWalk_cons {V : Type*} {D : Digraph V} (hD : D.IsAcyclic) {u v w : V}
     (huv : D.Adj u v) {q : D.toSimpleGraphInclusive.Walk v w} (hq : IsFwdWalk D q) :
     IsFwdWalk D (.cons (toSimpleGraphInclusive_adj_iff'.mpr
       ⟨hD.isLoopless.ne_of_adj huv, .inl huv⟩) q) := by
   rintro (_ | k') hk; · simp [huv]
   · rw [SimpleGraph.Walk.length_cons] at hk; simpa using hq k' (Nat.lt_of_succ_lt_succ hk)
+
 private lemma isFwdWalk_take {V : Type*} {D : Digraph V} {u v : V}
     {q : D.toSimpleGraphInclusive.Walk u v} (hq : IsFwdWalk D q) (t : ℕ) :
     IsFwdWalk D (q.take t) := by
@@ -73,12 +77,14 @@ private lemma isFwdWalk_take {V : Type*} {D : Digraph V} {u v : V}
   rw [SimpleGraph.Walk.take_getVert, SimpleGraph.Walk.take_getVert,
     Nat.min_eq_right (by omega : k ≤ t), Nat.min_eq_right (by omega : k + 1 ≤ t)]
   exact hq k (lt_of_lt_of_le hk (Nat.min_le_right _ _))
+
 private lemma isFwdWalk_drop {V : Type*} {D : Digraph V} {u v : V}
     {q : D.toSimpleGraphInclusive.Walk u v} (hq : IsFwdWalk D q) (t : ℕ) :
     IsFwdWalk D (q.drop t) := by
   intro k hk; rw [SimpleGraph.Walk.drop_length] at hk
   simp only [SimpleGraph.Walk.drop_getVert, show t + (k + 1) = t + k + 1 by omega]
   exact hq (t + k) (by omega)
+
 private lemma isFwdWalk_transGen_getVert {V : Type*} {D : Digraph V} {u v : V}
     {q : D.toSimpleGraphInclusive.Walk u v} (hq : IsFwdWalk D q) :
     ∀ {i j : ℕ}, i < j → j ≤ q.length → TransGen D.Adj (q.getVert i) (q.getVert j) := by
@@ -99,6 +105,7 @@ private lemma isFwdWalk_isPath {V : Type*} {D : Digraph V} (hD : D.IsAcyclic) {u
   · exact (hD.not_transGen_self _ (heq ▸ isFwdWalk_transGen_getVert hq hlt (by omega))).elim
   · rfl
   · exact (hD.not_transGen_self _ (heq.symm ▸ isFwdWalk_transGen_getVert hq hgt (by omega))).elim
+
 private lemma exists_isFwdWalk_of_reflTransGen {V : Type*} {D : Digraph V} (hD : D.IsAcyclic)
     {u v : V} (huv : ReflTransGen D.Adj u v) :
     ∃ q : D.toSimpleGraphInclusive.Walk u v, IsFwdWalk D q := by
@@ -107,6 +114,7 @@ private lemma exists_isFwdWalk_of_reflTransGen {V : Type*} {D : Digraph V} (hD :
   | @head x y hxy _ ih =>
     obtain ⟨q, hq⟩ := ih
     exact ⟨.cons ⟨hD.isLoopless.ne_of_adj hxy, .inl hxy⟩ q, isFwdWalk_cons hD hxy hq⟩
+
 private lemma exists_shortest_isFwdWalk_to {V : Type*} {D : Digraph V} (hD : D.IsAcyclic)
     {C : Set V} {u : V} (hu : u ∈ D.ancestralClosure C) :
     ∃ c ∈ C, ∃ q : D.toSimpleGraphInclusive.Walk u c,
@@ -120,13 +128,16 @@ private lemma exists_shortest_isFwdWalk_to {V : Type*} {D : Digraph V} (hD : D.I
   refine ⟨c, hc, q, hq, isFwdWalk_isPath hD hq, fun i hi hiC ↦ ?_⟩
   exact Nat.find_min hex (by rw [SimpleGraph.Walk.take_length, Nat.min_eq_left hi.le]; omega)
     ⟨q.getVert i, hiC, q.take i, isFwdWalk_take hq i, rfl⟩
+
 private def IsColliderIdx {V : Type*} (D : Digraph V) {a b : V}
     (p : D.toSimpleGraphInclusive.Walk a b) (k : ℕ) : Prop :=
   k + 1 < p.length ∧
     D.Adj (p.getVert k) (p.getVert (k + 1)) ∧ D.Adj (p.getVert (k + 2)) (p.getVert (k + 1))
+
 private def IsColliderVert {V : Type*} (D : Digraph V) {a b : V}
     (p : D.toSimpleGraphInclusive.Walk a b) (v : V) : Prop :=
   ∃ k : ℕ, IsColliderIdx D p k ∧ p.getVert (k + 1) = v
+
 private lemma mem_edges_iff_exists_getVert {V : Type*} {G : SimpleGraph V} :
     ∀ {u v : V} (p : G.Walk u v) {e : Sym2 V},
       e ∈ p.edges ↔ ∃ i < p.length, e = s(p.getVert i, p.getVert (i + 1))

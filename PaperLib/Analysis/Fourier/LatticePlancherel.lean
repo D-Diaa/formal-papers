@@ -1316,6 +1316,7 @@ private lemma re_fourier_one_bound (t : UnitAddCircle) :
     (Complex.re_le_norm _).trans h1.le⟩
 
 private def xHalf : UnitAddTorus (Fin 1) := fun _ ↦ ((1 / 2 : ℝ) : UnitAddCircle)
+
 private def xQuarter : UnitAddTorus (Fin 1) := fun _ ↦ ((1 / 4 : ℝ) : UnitAddCircle)
 
 private lemma bddAbove_range_norm_measureFourier (ν : Measure (Fin 1 → ℤ)) [IsFiniteMeasure ν] :

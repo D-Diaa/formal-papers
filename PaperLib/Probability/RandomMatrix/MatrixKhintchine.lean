@@ -58,15 +58,20 @@ section SeriesDefs
 variable {ι n : Type*} [Fintype ι]
 /-- Finite real matrix series `∑ i, ξ i • Q i` formed from `Q i` and scalar weights `ξ i`. -/
 def symmMatrixSeries (Q : ι → Matrix n n ℝ) (ξ : ι → ℝ) : Matrix n n ℝ := ∑ i, ξ i • Q i
+
 /-- Explicit sum formula for `symmMatrixSeries`. -/
 theorem symmMatrixSeries_def (Q : ι → Matrix n n ℝ) (ξ : ι → ℝ) :
     symmMatrixSeries Q ξ = ∑ i, ξ i • Q i := by rfl
+
 @[simp, grind =] theorem symmMatrixSeries_apply (Q : ι → Matrix n n ℝ) (ξ : ι → ℝ) (a b : n) :
     symmMatrixSeries Q ξ a b = ∑ i, ξ i * Q i a b := by simp [symmMatrixSeries, Matrix.sum_apply]
+
 @[simp, grind =] theorem symmMatrixSeries_zero_left (ξ : ι → ℝ) :
     symmMatrixSeries (0 : ι → Matrix n n ℝ) ξ = 0 := by simp [symmMatrixSeries]
+
 @[simp, grind =] theorem symmMatrixSeries_zero_right (Q : ι → Matrix n n ℝ) :
     symmMatrixSeries Q 0 = 0 := by simp [symmMatrixSeries]
+
 /-- If every `Q i` is symmetric, then `symmMatrixSeries Q ξ` is symmetric for every `ξ`. -/
 theorem isSymm_symmMatrixSeries {Q : ι → Matrix n n ℝ} (hQ : ∀ i, (Q i).IsSymm) (ξ : ι → ℝ) :
     (symmMatrixSeries Q ξ).IsSymm := by
@@ -76,19 +81,24 @@ end SeriesDefs
 
 private lemma isSymm_smul {n : Type*} {A : Matrix n n ℝ} (hA : A.IsSymm) (c : ℝ) : (c • A).IsSymm :=
   by ext a b; simp [hA.apply a b]
+
 private lemma isSymm_add_sum_smul {ι n : Type*} (s : Finset ι) {M : Matrix n n ℝ} (hM : M.IsSymm)
     {Q : ι → Matrix n n ℝ} (hQ : ∀ i, (Q i).IsSymm) (c : ι → ℝ) :
     (M + ∑ j ∈ s, c j • Q j).IsSymm :=
   hM.add (Finset.sum_induction _ Matrix.IsSymm (fun _ _ h₁ h₂ ↦ h₁.add h₂) isSymm_zero
     fun j _ ↦ isSymm_smul (hQ j) _)
+
 private lemma posSemidef_mul_self {n : Type*} [Fintype n] {M : Matrix n n ℝ}
     (hM : M.IsSymm) : (M * M).PosSemidef := by
   nth_rw 1 [← (isHermitian_iff_isSymm.mpr hM).eq]; exact posSemidef_conjTranspose_mul_self M
+
 private lemma isSymm_mul_self {n : Type*} [Fintype n] {A : Matrix n n ℝ} (hA : A.IsSymm) :
     (A * A).IsSymm := isHermitian_iff_isSymm.mp (posSemidef_mul_self hA).isHermitian
+
 private lemma posSemidef_sum {α n : Type*} (s : Finset α) {F : α → Matrix n n ℝ}
     (hF : ∀ i ∈ s, (F i).PosSemidef) : (∑ i ∈ s, F i).PosSemidef :=
   Finset.sum_induction _ Matrix.PosSemidef (fun _ _ h₁ h₂ ↦ h₁.add h₂) PosSemidef.zero hF
+
 private lemma continuous_trace_matrix {n : Type*} [Fintype n] :
     Continuous (Matrix.trace : Matrix n n ℝ → ℝ) := by
   change Continuous fun M : Matrix n n ℝ ↦ ∑ a : n, M a a; fun_prop
@@ -97,19 +107,25 @@ section VarianceAndOrder
 variable {ι n : Type*} [Fintype ι] [Fintype n] [DecidableEq n]
 /-- Matrix variance proxy `‖∑ i, Q i * Q i‖` in the Euclidean `ℓ²` operator norm. -/
 noncomputable def symmMatrixVariance (Q : ι → Matrix n n ℝ) : ℝ := ‖∑ i, Q i * Q i‖
+
 /-- Explicit operator-norm formula for `symmMatrixVariance`. -/
 theorem symmMatrixVariance_def (Q : ι → Matrix n n ℝ) : symmMatrixVariance Q = ‖∑ i, Q i * Q i‖ :=
   by rfl
+
 @[simp, grind =] theorem symmMatrixVariance_zero : symmMatrixVariance (0 : ι → Matrix n n ℝ) = 0 :=
   by simp [symmMatrixVariance]
+
 /-- Equivalence of `symmMatrixVariance` with the operator norm of `toEuclideanLin`. -/
 theorem symmMatrixVariance_eq_opNorm_toEuclideanLin (Q : ι → Matrix n n ℝ) :
     symmMatrixVariance Q = ‖(toEuclideanLin (∑ i, Q i * Q i)).toContinuousLinearMap‖ := by rfl
+
 /-- Equivalence of `symmMatrixVariance` with `‖Matrix.toEuclideanCLM (∑ i, Q i * Q i)‖`. -/
 theorem symmMatrixVariance_eq_opNorm_toEuclideanCLM (Q : ι → Matrix n n ℝ) :
     symmMatrixVariance Q = ‖toEuclideanCLM (n := n) (𝕜 := ℝ) (∑ i, Q i * Q i)‖ := by rfl
+
 /-- The matrix variance proxy `symmMatrixVariance Q` is nonnegative. -/
 theorem symmMatrixVariance_nonneg (Q : ι → Matrix n n ℝ) : 0 ≤ symmMatrixVariance Q := norm_nonneg _
+
 private lemma opNorm_le_of_le_smul_one {S : Matrix n n ℝ} (hS : S.PosSemidef) {v : ℝ} (hv : 0 ≤ v)
     (hle : S ≤ v • (1 : Matrix n n ℝ)) : ‖S‖ ≤ v := by
   rw [hS.isHermitian.l2_opNorm_eq_norm_eigenvalues]
@@ -123,6 +139,7 @@ private lemma opNorm_le_of_le_smul_one {S : Matrix n n ℝ} (hS : S.PosSemidef) 
     rw [EuclideanSpace.norm_sq_eq] at hn; simpa [dotProduct, Real.norm_eq_abs, sq_abs, sq] using hn
   simpa only [RCLike.re_to_real, star_trivial, sub_mulVec, smul_mulVec, one_mulVec, hSu,
     dotProduct_sub, dotProduct_smul, smul_eq_mul, huu, mul_one, sub_nonneg] using hquad
+
 private lemma le_opNorm_smul_one {S : Matrix n n ℝ} (hS : S.PosSemidef) :
     S ≤ ‖S‖ • (1 : Matrix n n ℝ) := by
   rw [Matrix.le_iff]; refine PosSemidef.of_dotProduct_mulVec_nonneg
@@ -136,11 +153,13 @@ private lemma le_opNorm_smul_one {S : Matrix n n ℝ} (hS : S.PosSemidef) :
         (by rw [l2_opNorm_toEuclideanCLM]; ring))
   simpa only [star_trivial, sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul,
     smul_eq_mul, hnx, sub_nonneg] using hcs
+
 /-- Loewner bound `∑ i, Q i * Q i ≤ v • 1` implies `symmMatrixVariance Q ≤ v`. -/
 theorem symmMatrixVariance_le_of_sum_sq_le_smul_one {Q : ι → Matrix n n ℝ} (hQ : ∀ i, (Q i).IsSymm)
     {v : ℝ} (hv : 0 ≤ v) (hsum : ∑ i, Q i * Q i ≤ v • (1 : Matrix n n ℝ)) :
     symmMatrixVariance Q ≤ v :=
   opNorm_le_of_le_smul_one (posSemidef_sum Finset.univ fun i _ ↦ posSemidef_mul_self (hQ i)) hv hsum
+
 /-- For symmetric `M : Matrix n n ℝ` and `0 ≤ r`, `M * M ≤ r • 1` iff `‖M‖ ≤ √r`. -/
 theorem mul_self_le_smul_one_iff_opNorm_le_sqrt {M : Matrix n n ℝ} (hM : M.IsSymm) {r : ℝ}
     (hr : 0 ≤ r) : M * M ≤ r • (1 : Matrix n n ℝ) ↔ ‖M‖ ≤ Real.sqrt r := by
@@ -160,10 +179,12 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 private lemma cfc_real_exp_eq_exp {A : Matrix n n ℝ} (hA : A.IsSymm) : cfc Real.exp A = exp A := by
   let _ : NormedAlgebra ℝ (Matrix n n ℝ) := Matrix.l2OpNormedAlgebraReal
   exact CFC.real_exp_eq_normedSpace_exp (isHermitian_iff_isSymm.mpr hA).isSelfAdjoint
+
 private lemma cfc_exp_mul_eq {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (c : ℝ) :
     cfc (fun x : ℝ ↦ Real.exp (c * x)) Q = exp (c • Q) := by
   rw [← cfc_real_exp_eq_exp (isSymm_smul hQ c), ← cfc_comp_smul c Real.exp Q
     Real.continuous_exp.continuousOn (isHermitian_iff_isSymm.mpr hQ).isSelfAdjoint]; rfl
+
 private lemma cfc_exp_sq_eq {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (c : ℝ) :
     cfc (fun x : ℝ ↦ Real.exp (c * x ^ 2)) Q = exp (c • (Q * Q)) := by
   have hQH := isHermitian_iff_isSymm.mpr hQ; have hfin := Q.finite_real_spectrum
@@ -173,6 +194,7 @@ private lemma cfc_exp_sq_eq {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (c : ℝ) :
   change cfc (Real.exp ∘ fun x : ℝ ↦ c * x ^ 2) Q = _
   rw [cfc_comp Real.exp (fun x : ℝ ↦ c * x ^ 2) Q (ha := hQH.isSelfAdjoint), ← hsq,
     cfc_real_exp_eq_exp (isSymm_smul (isSymm_mul_self hQ) c)]
+
 /-- **Matrix hyperbolic-cosine inequality** in the Loewner order for symmetric `Q`. -/
 theorem half_smul_exp_add_exp_neg_le_exp_sq {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (θ : ℝ) :
     (1 / 2 : ℝ) • exp (θ • Q) + (1 / 2 : ℝ) • exp ((-θ) • Q) ≤ exp ((θ ^ 2 / 2) • (Q * Q)) := by
@@ -184,9 +206,11 @@ theorem half_smul_exp_add_exp_neg_le_exp_sq {Q : Matrix n n ℝ} (hQ : Q.IsSymm)
   refine cfc_mono (fun x _ ↦ ?_) (hfin.continuousOn _) (hfin.continuousOn _)
   have hc := cosh_le_exp_sq_div_two (θ * x)
   rw [Real.cosh_eq, ← neg_mul, show (θ * x) ^ 2 / 2 = θ ^ 2 / 2 * x ^ 2 by ring] at hc; linarith
+
 private def eigenProj {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (a : n) : Matrix n n ℝ :=
   let U : Matrix n n ℝ := (isHermitian_iff_isSymm.mpr hQ).eigenvectorUnitary
   U * diagonal (Pi.single a 1) * Uᴴ
+
 private lemma eigenProj_posSemidef {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (a : n) :
     (eigenProj hQ a).PosSemidef := by
   let U : Matrix n n ℝ := (isHermitian_iff_isSymm.mpr hQ).eigenvectorUnitary
@@ -203,6 +227,7 @@ private lemma eigenProj_posSemidef {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (a : n) 
     rw [conjTranspose_mul, conjTranspose_conjTranspose, hDh, Matrix.mul_assoc,
       ← Matrix.mul_assoc D D Uᴴ, hDD, ← Matrix.mul_assoc]; rfl
   exact hDU ▸ posSemidef_conjTranspose_mul_self (D * Uᴴ)
+
 private lemma cfc_eq_sum_eigenProj {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (f : ℝ → ℝ) :
     cfc f Q = ∑ a : n, f ((isHermitian_iff_isSymm.mpr hQ).eigenvalues a) • eigenProj hQ a := by
   set hQH := isHermitian_iff_isSymm.mpr hQ
@@ -213,10 +238,12 @@ private lemma cfc_eq_sum_eigenProj {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (f : ℝ
   simp only [Function.comp_def, RCLike.ofReal_real_eq_id, id_eq]
   rw [hdiag, Matrix.mul_sum, Matrix.sum_mul]
   exact Finset.sum_congr rfl fun a _ ↦ by simp [eigenProj]
+
 private lemma continuous_exp_matrix : Continuous (exp : Matrix n n ℝ → Matrix n n ℝ) := by
   let _ : NormedAlgebra ℝ (Matrix n n ℝ) := Matrix.l2OpNormedAlgebraReal
   let +nondep : NormedAlgebra ℚ (Matrix n n ℝ) := .restrictScalars ℚ ℝ (Matrix n n ℝ)
   exact NormedSpace.exp_continuous
+
 private lemma norm_exp_le_of_isSymm {A : Matrix n n ℝ} (hA : A.IsSymm) {r : ℝ} (hr : ‖A‖ ≤ r) :
     ‖exp A‖ ≤ Real.exp r := by
   let _ : NormedAlgebra ℝ (Matrix n n ℝ) := Matrix.l2OpNormedAlgebraReal
@@ -227,25 +254,30 @@ private lemma norm_exp_le_of_isSymm {A : Matrix n n ℝ} (hA : A.IsSymm) {r : �
   have hle : |hAH.eigenvalues a| ≤ ‖A‖ := by
     simpa [hAH.l2_opNorm_eq_norm_eigenvalues] using norm_le_pi_norm hAH.eigenvalues a
   exact Real.exp_le_exp.mpr ((le_abs_self _).trans (hle.trans hr))
+
 private lemma trace_exp_nonneg {A : Matrix n n ℝ} (hA : A.IsSymm) : 0 ≤ (exp A).trace := by
   have hpos := (isHermitian_iff_isSymm.mpr hA).posDef_exp.posSemidef
   have htr := hpos.isHermitian.trace_eq_sum_eigenvalues
   simp only [RCLike.ofReal_real_eq_id, id_eq] at htr; rw [htr]
   exact Finset.sum_nonneg fun a _ ↦ hpos.eigenvalues_nonneg a
+
 private lemma trace_exp_le_card_exp {A : Matrix n n ℝ} (hA : A.IsSymm) {r : ℝ} (hr : ‖A‖ ≤ r) :
     (exp A).trace ≤ (Fintype.card n : ℝ) * Real.exp r := by
   have h1 := norm_trace_le_card_mul_l2_opNorm (exp A)
   rw [Real.norm_of_nonneg (trace_exp_nonneg hA)] at h1
   exact h1.trans (mul_le_mul_of_nonneg_left (norm_exp_le_of_isSymm hA hr) (Nat.cast_nonneg _))
+
 private lemma trace_exp_smul_one (c : ℝ) :
     (exp (c • (1 : Matrix n n ℝ))).trace = (Fintype.card n : ℝ) * Real.exp c := by
   rw [show c • (1 : Matrix n n ℝ) = diagonal (fun _ : n ↦ c) by
     ext a b; by_cases h : a = b <;> simp [h], Matrix.exp_diagonal]
   simp [Matrix.trace, Real.exp_eq_exp_ℝ]
+
 private lemma continuous_trace_exp_series {ι : Type*} [Fintype ι] (Q : ι → Matrix n n ℝ) (θ : ℝ) :
     Continuous (fun x : ι → ℝ ↦ (exp (θ • symmMatrixSeries Q x)).trace) := by
   have := continuous_exp_matrix (n := n); have := continuous_trace_matrix (n := n)
   simp only [symmMatrixSeries_def]; fun_prop
+
 private lemma integrable_trace_exp_finset {ι : Type*} [Fintype ι] {ν : ι → Measure ℝ}
     [∀ i, IsProbabilityMeasure (ν i)] {φ : ι → ℝ → ℝ} (hφc : ∀ i, Continuous (φ i)) {B : ι → ℝ}
     (hB : ∀ i, ∀ᵐ y ∂ν i, |φ i y| ≤ B i) (Q : ι → Matrix n n ℝ) (hQ : ∀ i, (Q i).IsSymm) (θ : ℝ)
@@ -263,6 +295,7 @@ private lemma integrable_trace_exp_finset {ι : Type*} [Fintype ι] {ν : ι →
   refine (norm_sum_le s _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
   rw [norm_smul, Real.norm_eq_abs, abs_mul]; exact mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left ((hx j).trans (le_max_right 0 (B j))) (abs_nonneg θ)) (norm_nonneg _)
+
 private lemma integral_trace_exp_finset_pi_le {ι : Type*} [Fintype ι] {ν : ι → Measure ℝ}
     [∀ i, IsProbabilityMeasure (ν i)] {φ : ι → ℝ → ℝ} (hφc : ∀ i, Continuous (φ i)) {B : ι → ℝ}
     (hB : ∀ i, ∀ᵐ y ∂ν i, |φ i y| ≤ B i) {Q : ι → Matrix n n ℝ} (hQ : ∀ i, (Q i).IsSymm) {θ : ℝ}
@@ -309,6 +342,7 @@ private lemma integral_trace_exp_finset_pi_le {ι : Type*} [Fintype ι] {ν : ι
           (congrArg (fun A : Matrix n n ℝ ↦ (exp A).trace) (by dsimp only [Hx]; abel)))
     refine (integral_mono hinner hg_int hstep).trans ((ih hM').trans_eq ?_)
     rw [Finset.sum_insert hi₀]; exact congrArg (fun A : Matrix n n ℝ ↦ (exp A).trace) (by abel)
+
 private lemma integral_trace_exp_bounded_pi_le {ι : Type*} [Fintype ι] {ν : ι → Measure ℝ}
     [∀ i, IsProbabilityMeasure (ν i)] {φ : ι → ℝ → ℝ} (hφc : ∀ i, Continuous (φ i)) {B : ι → ℝ}
     (hB : ∀ i, ∀ᵐ y ∂ν i, |φ i y| ≤ B i) {Q : ι → Matrix n n ℝ} (hQ : ∀ i, (Q i).IsSymm) {θ : ℝ}
@@ -317,6 +351,7 @@ private lemma integral_trace_exp_bounded_pi_le {ι : Type*} [Fintype ι] {ν : �
       (exp ((θ ^ 2 / 2) • ∑ i, Q i * Q i)).trace := by
   simpa only [zero_add, symmMatrixSeries_def, Finset.smul_sum, smul_smul] using
     integral_trace_exp_finset_pi_le hφc hB hQ hmgf Finset.univ isSymm_zero
+
 private lemma trace_exp_sum_sq_le_card_mul_exp {ι : Type*} [Fintype ι] {Q : ι → Matrix n n ℝ}
     (hQ : ∀ i, (Q i).IsSymm) (θ : ℝ) : (exp ((θ ^ 2 / 2) • ∑ i, Q i * Q i)).trace ≤
       (Fintype.card n : ℝ) * Real.exp (θ ^ 2 * symmMatrixVariance Q / 2) := by
@@ -339,16 +374,19 @@ variable {Ω ι n : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 private lemma ae_abs_le_one_rademacher : ∀ᵐ y ∂rademacherMeasure, |y| ≤ (1 : ℝ) := by
   filter_upwards [ae_eq_one_or_eq_neg_one_of_map_eq_rademacherMeasure Measure.map_id] with y hy
   rcases hy with rfl | rfl <;> norm_num
+
 private lemma integral_exp_rademacher_le {A : Matrix n n ℝ} (hA : A.IsSymm) (θ : ℝ) :
     ∫ y, exp ((θ * y) • A) ∂rademacherMeasure ≤ exp ((θ ^ 2 / 2) • (A * A)) := by
   rw [integral_rademacherMeasure]; simp only [mul_neg, mul_one, add_comm (_ • exp ((-θ) • A))]
   exact half_smul_exp_add_exp_neg_le_exp_sq hA θ
+
 /-- **Rademacher matrix Laplace-transform bound on product space.** -/
 theorem integral_trace_exp_rademacherMatrixSeries_pi_le (hQ : ∀ i, (Q i).IsSymm) (θ : ℝ) :
     ∫ x : ι → ℝ, (exp (θ • symmMatrixSeries Q x)).trace
       ∂Measure.pi (fun _ : ι ↦ rademacherMeasure) ≤ (exp ((θ ^ 2 / 2) • ∑ i, Q i * Q i)).trace :=
   integral_trace_exp_bounded_pi_le (φ := fun _ ↦ id) (fun _ ↦ continuous_id)
     (fun _ ↦ ae_abs_le_one_rademacher) hQ (fun i ↦ integral_exp_rademacher_le (hQ i) θ)
+
 /-- Scalar variance-proxy form of `integral_trace_exp_rademacherMatrixSeries_pi_le`. -/
 theorem integral_trace_exp_rademacherMatrixSeries_pi_le_exp (hQ : ∀ i, (Q i).IsSymm) (θ : ℝ) :
     ∫ x : ι → ℝ, (exp (θ • symmMatrixSeries Q x)).trace
@@ -356,6 +394,7 @@ theorem integral_trace_exp_rademacherMatrixSeries_pi_le_exp (hQ : ∀ i, (Q i).I
       (Fintype.card n : ℝ) * Real.exp (θ ^ 2 * symmMatrixVariance Q / 2) :=
   (integral_trace_exp_rademacherMatrixSeries_pi_le hQ θ).trans
     (trace_exp_sum_sq_le_card_mul_exp hQ θ)
+
 private lemma integrable_trace_exp_rademacher_pi (hQ : ∀ i, (Q i).IsSymm) (θ : ℝ) :
     Integrable (fun x : ι → ℝ ↦ (exp (θ • symmMatrixSeries Q x)).trace)
       (Measure.pi fun _ : ι ↦ rademacherMeasure) :=
@@ -363,11 +402,13 @@ private lemma integrable_trace_exp_rademacher_pi (hQ : ∀ i, (Q i).IsSymm) (θ 
     (fun _ ↦ continuous_id) (fun _ ↦ ae_abs_le_one_rademacher) Q hQ θ 0 isSymm_zero
     Finset.univ).congr <| ae_of_all _ fun _ ↦ by
       simp [symmMatrixSeries_def, Finset.smul_sum, smul_smul]
+
 /-- Integrability of `(exp (θ • S_Q(ξ))).trace` for mutually independent Rademacher `ξ i`. -/
 theorem integrable_trace_exp_rademacherMatrixSeries (hQ : ∀ i, (Q i).IsSymm)
     (hindep : iIndepFun ξ P) (hlaw : ∀ i, HasLaw (ξ i) rademacherMeasure P) (θ : ℝ) :
     Integrable (fun ω ↦ (exp (θ • symmMatrixSeries Q (fun i ↦ ξ i ω))).trace) P :=
   (hindep.hasLaw_pi hlaw).integrable_fun_comp (integrable_trace_exp_rademacher_pi hQ θ)
+
 /-- **Rademacher matrix Laplace-transform bound** for mutually independent Rademacher `ξ i`. -/
 theorem integral_trace_exp_rademacherMatrixSeries_le
     (hQ : ∀ i, (Q i).IsSymm) (hindep : iIndepFun ξ P)
@@ -377,6 +418,7 @@ theorem integral_trace_exp_rademacherMatrixSeries_le
   change ∫ ω, ((fun x : ι → ℝ ↦ (exp (θ • symmMatrixSeries Q x)).trace) ∘ fun ω i ↦ ξ i ω) ω ∂P ≤ _
   rw [(hindep.hasLaw_pi hlaw).integral_comp (continuous_trace_exp_series Q θ).aestronglyMeasurable]
   exact integral_trace_exp_rademacherMatrixSeries_pi_le hQ θ
+
 /-- Scalar variance-proxy form of `integral_trace_exp_rademacherMatrixSeries_le`. -/
 theorem integral_trace_exp_rademacherMatrixSeries_le_exp
     (hQ : ∀ i, (Q i).IsSymm) (hindep : iIndepFun ξ P)
@@ -385,24 +427,32 @@ theorem integral_trace_exp_rademacherMatrixSeries_le_exp
       (Fintype.card n : ℝ) * Real.exp (θ ^ 2 * symmMatrixVariance Q / 2) :=
   (integral_trace_exp_rademacherMatrixSeries_le hQ hindep hlaw θ).trans
     (trace_exp_sum_sq_le_card_mul_exp hQ θ)
+
 private def clamp (B x : ℝ) : ℝ := max (-B) (min B x)
+
 private lemma continuous_clamp (B : ℝ) : Continuous (clamp B) :=
   continuous_const.max (continuous_const.min continuous_id)
+
 private lemma clamp_eq_ite {B : ℝ} (hB : 0 ≤ B) (x : ℝ) :
     clamp B x = if x < -B then -B else if B < x then B else x := by
   simp only [clamp]; split_ifs with h1 h2
   · rw [min_eq_right (by linarith), max_eq_left h1.le]
   · rw [min_eq_left h2.le, max_eq_right (by linarith)]
   · rw [min_eq_right (by linarith), max_eq_right (by linarith)]
+
 private lemma clamp_neg {B : ℝ} (hB : 0 ≤ B) (x : ℝ) : clamp B (-x) = -clamp B x := by
   rw [clamp_eq_ite hB, clamp_eq_ite hB]; split_ifs <;> linarith
+
 private lemma abs_clamp_le_bound {B : ℝ} (hB : 0 ≤ B) (x : ℝ) : |clamp B x| ≤ B := by
   rw [clamp_eq_ite hB, abs_le]; split_ifs <;> constructor <;> linarith
+
 private lemma abs_clamp_le_abs {B : ℝ} (hB : 0 ≤ B) (x : ℝ) : |clamp B x| ≤ |x| := by
   rw [clamp_eq_ite hB, abs_le]
   split_ifs <;> constructor <;> linarith [le_abs_self x, neg_le_abs x]
+
 private lemma clamp_eq_of_abs_le {B x : ℝ} (hx : |x| ≤ B) : clamp B x = x := by
   rw [clamp_eq_ite ((abs_nonneg x).trans hx)]; rw [abs_le] at hx; split_ifs <;> linarith
+
 private lemma integrable_exp_clamp_gauss (c B : ℝ) (hB : 0 ≤ B) :
     Integrable (fun u : ℝ ↦ Real.exp (c * clamp B u)) (gaussianReal 0 1) := by
   refine Integrable.of_bound (Real.continuous_exp.comp
@@ -411,6 +461,7 @@ private lemma integrable_exp_clamp_gauss (c B : ℝ) (hB : 0 ≤ B) :
   rw [Real.norm_of_nonneg (Real.exp_nonneg _), Real.exp_le_exp]
   exact (le_abs_self _).trans ((abs_mul _ _).le.trans
     (mul_le_mul_of_nonneg_left (abs_clamp_le_bound hB u) (abs_nonneg _)))
+
 private lemma integral_exp_clamp_gauss_le (c : ℝ) {B : ℝ} (hB : 0 ≤ B) :
     ∫ u : ℝ, Real.exp (c * clamp B u) ∂gaussianReal 0 1 ≤ Real.exp (c ^ 2 / 2) := by
   have hp := integrable_exp_clamp_gauss c B hB; have hn := integrable_exp_clamp_gauss (-c) B hB
@@ -433,6 +484,7 @@ private lemma integral_exp_clamp_gauss_le (c : ℝ) {B : ℝ} (hB : 0 ≤ B) :
   rw [integral_div, integral_add hp hn, ← hsym, integral_div,
     integral_add (integrable_exp_mul_gaussianReal c) (integrable_exp_mul_gaussianReal (-c)),
     hmgf c, hmgf (-c), neg_sq] at hle; linarith
+
 private lemma integral_exp_clamp_matrix_le {A : Matrix n n ℝ} (hA : A.IsSymm) {B : ℝ} (hB : 0 ≤ B)
     (θ : ℝ) : ∫ u, exp ((θ * clamp B u) • A) ∂gaussianReal 0 1 ≤ exp ((θ ^ 2 / 2) • (A * A)) := by
   set hAH := isHermitian_iff_isSymm.mpr hA
@@ -447,13 +499,16 @@ private lemma integral_exp_clamp_matrix_le {A : Matrix n n ℝ} (hA : A.IsSymm) 
   exact (eigenProj_posSemidef hA a).smul (sub_nonneg.mpr
     ((integral_exp_clamp_gauss_le (θ * hAH.eigenvalues a) hB).trans_eq
       (congrArg Real.exp (by ring))))
+
 private def gaussMajorant (Q : ι → Matrix n n ℝ) (θ : ℝ) (x : ι → ℝ) : ℝ :=
   (Fintype.card n : ℝ) *
     ∏ i : ι, (Real.exp ((|θ| * ‖Q i‖) * x i) + Real.exp ((-(|θ| * ‖Q i‖)) * x i))
+
 private lemma integrable_gaussMajorant (Q : ι → Matrix n n ℝ) (θ : ℝ) :
     Integrable (gaussMajorant Q θ) (Measure.pi fun _ : ι ↦ gaussianReal 0 1) :=
   (Integrable.fintype_prod fun i ↦ (integrable_exp_mul_gaussianReal (|θ| * ‖Q i‖)).add
     (integrable_exp_mul_gaussianReal (-(|θ| * ‖Q i‖)))).const_mul _
+
 private lemma trace_exp_series_le_majorant (hQ : ∀ i, (Q i).IsSymm) (θ : ℝ) {x y : ι → ℝ}
     (hyx : ∀ i, |y i| ≤ |x i|) :
     ‖(exp (θ • symmMatrixSeries Q y)).trace‖ ≤ gaussMajorant Q θ x := by
@@ -470,6 +525,7 @@ private lemma trace_exp_series_le_majorant (hQ : ∀ i, (Q i).IsSymm) (θ : ℝ)
   rcases le_total 0 (x i) with hxi | hxi
   · rw [abs_of_nonneg hxi]; linarith [Real.exp_pos ((-(|θ| * ‖Q i‖)) * x i)]
   · rw [abs_of_nonpos hxi, mul_neg, ← neg_mul]; linarith [Real.exp_pos ((|θ| * ‖Q i‖) * x i)]
+
 /-- **Gaussian matrix Laplace-transform bound on product space.** -/
 theorem integral_trace_exp_gaussianMatrixSeries_pi_le (hQ : ∀ i, (Q i).IsSymm) (θ : ℝ) :
     ∫ x : ι → ℝ, (exp (θ • symmMatrixSeries Q x)).trace
@@ -495,21 +551,25 @@ theorem integral_trace_exp_gaussianMatrixSeries_pi_le (hQ : ∀ i, (Q i).IsSymm)
     (integrable_gaussMajorant Q θ) (fun k ↦ ae_of_all _ fun x ↦
       trace_exp_series_le_majorant hQ θ fun i ↦ abs_clamp_le_abs (Nat.cast_nonneg k) (x i)) hlim)
     hF_le
+
 /-- Scalar variance-proxy form of `integral_trace_exp_gaussianMatrixSeries_pi_le`. -/
 theorem integral_trace_exp_gaussianMatrixSeries_pi_le_exp (hQ : ∀ i, (Q i).IsSymm) (θ : ℝ) :
     ∫ x : ι → ℝ, (exp (θ • symmMatrixSeries Q x)).trace ∂Measure.pi (fun _ : ι ↦ gaussianReal 0 1) ≤
       (Fintype.card n : ℝ) * Real.exp (θ ^ 2 * symmMatrixVariance Q / 2) :=
   (integral_trace_exp_gaussianMatrixSeries_pi_le hQ θ).trans (trace_exp_sum_sq_le_card_mul_exp hQ θ)
+
 private lemma integrable_trace_exp_gaussian_pi (hQ : ∀ i, (Q i).IsSymm) (θ : ℝ) :
     Integrable (fun x : ι → ℝ ↦ (exp (θ • symmMatrixSeries Q x)).trace)
       (Measure.pi fun _ : ι ↦ gaussianReal 0 1) :=
   (integrable_gaussMajorant Q θ).mono' (continuous_trace_exp_series Q θ).aestronglyMeasurable
     (ae_of_all _ fun _ ↦ trace_exp_series_le_majorant hQ θ fun _ ↦ le_rfl)
+
 /-- Integrability of `(exp (θ • S_Q(ξ))).trace` for mutually independent standard Gaussian `ξ i`. -/
 theorem integrable_trace_exp_symmGaussianSeries (hQ : ∀ i, (Q i).IsSymm)
     (hindep : iIndepFun ξ P) (hlaw : ∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) (θ : ℝ) :
     Integrable (fun ω ↦ (exp (θ • symmMatrixSeries Q (fun i ↦ ξ i ω))).trace) P :=
   (hindep.hasLaw_pi hlaw).integrable_fun_comp (integrable_trace_exp_gaussian_pi hQ θ)
+
 /-- **Gaussian matrix Laplace-transform bound** for mutually independent standard Gaussian `ξ i`. -/
 theorem integral_trace_exp_symmGaussianSeries_le
     (hQ : ∀ i, (Q i).IsSymm) (hindep : iIndepFun ξ P)
@@ -519,6 +579,7 @@ theorem integral_trace_exp_symmGaussianSeries_le
   change ∫ ω, ((fun x : ι → ℝ ↦ (exp (θ • symmMatrixSeries Q x)).trace) ∘ fun ω i ↦ ξ i ω) ω ∂P ≤ _
   rw [(hindep.hasLaw_pi hlaw).integral_comp (continuous_trace_exp_series Q θ).aestronglyMeasurable]
   exact integral_trace_exp_gaussianMatrixSeries_pi_le hQ θ
+
 /-- Scalar variance-proxy form of `integral_trace_exp_symmGaussianSeries_le`. -/
 theorem integral_trace_exp_gaussianMatrixSeries_le_exp
     (hQ : ∀ i, (Q i).IsSymm) (hindep : iIndepFun ξ P)
@@ -556,6 +617,7 @@ private lemma exp_opNorm_le_trace_exp_add [Nonempty n] {M : Matrix n n ℝ} (hM 
   exact hterm.trans (Finset.single_le_sum
     (f := fun a : n ↦ Real.exp (θ * hMH.eigenvalues a) + Real.exp (-θ * hMH.eigenvalues a))
     (fun _ _ ↦ by positivity) (Finset.mem_univ a₀))
+
 private lemma tail_ge_mgf_pos {S : Ω → Matrix n n ℝ} (hSs : ∀ ω, (S ω).IsSymm) (hv : 0 < v)
     (ht : 0 < t) (hint : ∀ θ : ℝ, Integrable (fun ω ↦ (exp (θ • S ω)).trace) P)
     (hmgf : ∀ θ : ℝ, ∫ ω, (exp (θ • S ω)).trace ∂P ≤
@@ -581,6 +643,7 @@ private lemma tail_ge_mgf_pos {S : Ω → Matrix n n ℝ} (hSs : ∀ ω, (S ω).
   · have _ : IsEmpty n := not_nonempty_iff.mp hn
     have hempty : {ω | t ≤ ‖S ω‖} = ∅ := by ext ω; simp [Subsingleton.elim (S ω) 0, not_le_of_gt ht]
     rw [hempty, measureReal_empty, Fintype.card_eq_zero, Nat.cast_zero, mul_zero, zero_mul]
+
 private lemma series_eq_zero_of_var_le_zero (hQ : ∀ i, (Q i).IsSymm) (hv0 : v ≤ 0)
     (hvar : symmMatrixVariance Q ≤ v) (x : ι → ℝ) : symmMatrixSeries Q x = 0 := by
   classical
@@ -596,6 +659,7 @@ private lemma series_eq_zero_of_var_le_zero (hQ : ∀ i, (Q i).IsSymm) (hv0 : v 
     rw [l2_opNorm_conjTranspose_mul_self] at hn0
     exact norm_le_zero_iff.mp (by nlinarith [norm_nonneg (Q i)])
   simp [symmMatrixSeries_def, hQi_zero]
+
 private lemma tail_ge_mgf [Nonempty n] (hQ : ∀ i, (Q i).IsSymm) {η : Ω → ι → ℝ} (hv : 0 < v)
     (hvar : symmMatrixVariance Q ≤ v) (ht : 0 ≤ t)
     (hint : ∀ θ : ℝ, Integrable (fun ω ↦ (exp (θ • symmMatrixSeries Q (η ω))).trace) P)
@@ -609,6 +673,7 @@ private lemma tail_ge_mgf [Nonempty n] (hQ : ∀ i, (Q i).IsSymm) {η : Ω → �
       Real.exp_zero, mul_one]; exact (measureReal_le_one (μ := P)).trans (by linarith)
   · refine tail_ge_mgf_pos (fun _ ↦ isSymm_symmMatrixSeries hQ _) hv ht_pos hint fun θ ↦
       (hmgf θ).trans (by gcongr)
+
 private lemma tail_gt_mgf (hQ : ∀ i, (Q i).IsSymm) {η : Ω → ι → ℝ} (hv : 0 ≤ v)
     (hvar : symmMatrixVariance Q ≤ v) (ht : 0 ≤ t)
     (hint : ∀ θ : ℝ, Integrable (fun ω ↦ (exp (θ • symmMatrixSeries Q (η ω))).trace) P)
@@ -629,6 +694,7 @@ private lemma tail_gt_mgf (hQ : ∀ i, (Q i).IsSymm) {η : Ω → ι → ℝ} (h
       have hempty : {ω | t < ‖symmMatrixSeries Q (η ω)‖} = ∅ := by
         ext ω; simp [Subsingleton.elim (symmMatrixSeries Q (η ω)) 0, not_lt_of_ge ht]
       rw [hempty, measureReal_empty]; positivity
+
 private lemma tail_not_sq_mgf (hQ : ∀ i, (Q i).IsSymm) {η : Ω → ι → ℝ} (hs : 0 ≤ s) (hγ : 0 < γ)
     (hsum : ∑ i, Q i * Q i ≤ s • (1 : Matrix n n ℝ))
     (hint : ∀ θ : ℝ, Integrable (fun ω ↦ (exp (θ • symmMatrixSeries Q (η ω))).trace) P)
@@ -649,6 +715,7 @@ private lemma tail_not_sq_mgf (hQ : ∀ i, (Q i).IsSymm) {η : Ω → ι → ℝ
     rw [hempty, measureReal_empty]; positivity
   · refine (tail_gt_mgf hQ hs hvar (Real.sqrt_nonneg _) hint hmgf).trans_eq ?_
     congr 2; rw [Real.sq_sqrt (mul_nonneg hγ.le hs)]; field_simp [hs_pos.ne']
+
 /-- **Tropp's Rademacher matrix Khintchine tail bound (`t < ‖S(ξ)‖`)** for `0 ≤ v`, `0 ≤ t`. -/
 theorem measureReal_opNorm_rademacherMatrixSeries_gt_le (hQ : ∀ i, (Q i).IsSymm)
     (hindep : iIndepFun ξ P) (hlaw : ∀ i, HasLaw (ξ i) rademacherMeasure P)
@@ -657,6 +724,7 @@ theorem measureReal_opNorm_rademacherMatrixSeries_gt_le (hQ : ∀ i, (Q i).IsSym
       2 * (Fintype.card n : ℝ) * Real.exp (-t ^ 2 / (2 * v)) :=
   tail_gt_mgf hQ hv hvar ht (integrable_trace_exp_rademacherMatrixSeries hQ hindep hlaw)
     (integral_trace_exp_rademacherMatrixSeries_le_exp hQ hindep hlaw)
+
 /-- **Tropp's Rademacher matrix Khintchine tail bound (`t ≤ ‖S(ξ)‖`)** for `[Nonempty n]`. -/
 theorem measureReal_opNorm_rademacherMatrixSeries_ge_le [Nonempty n] (hQ : ∀ i, (Q i).IsSymm)
     (hindep : iIndepFun ξ P) (hlaw : ∀ i, HasLaw (ξ i) rademacherMeasure P)
@@ -665,6 +733,7 @@ theorem measureReal_opNorm_rademacherMatrixSeries_ge_le [Nonempty n] (hQ : ∀ i
       2 * (Fintype.card n : ℝ) * Real.exp (-t ^ 2 / (2 * v)) :=
   tail_ge_mgf hQ hv hvar ht (integrable_trace_exp_rademacherMatrixSeries hQ hindep hlaw)
     (integral_trace_exp_rademacherMatrixSeries_le_exp hQ hindep hlaw)
+
 /-- Product-space specialization of `measureReal_opNorm_rademacherMatrixSeries_ge_le`. -/
 theorem measureReal_opNorm_rademacherMatrixSeries_pi_ge_le [Nonempty n] (hQ : ∀ i, (Q i).IsSymm)
     (hv : 0 < v) (hvar : symmMatrixVariance Q ≤ v) (ht : 0 ≤ t) :
@@ -672,6 +741,7 @@ theorem measureReal_opNorm_rademacherMatrixSeries_pi_ge_le [Nonempty n] (hQ : �
       2 * (Fintype.card n : ℝ) * Real.exp (-t ^ 2 / (2 * v)) :=
   tail_ge_mgf (η := id) hQ hv hvar ht (integrable_trace_exp_rademacher_pi hQ)
     (integral_trace_exp_rademacherMatrixSeries_pi_le_exp hQ)
+
 /-- **Tropp's Gaussian matrix Khintchine tail bound (`t < ‖S(ξ)‖`)** for `0 ≤ v`, `0 ≤ t`. -/
 theorem measureReal_opNorm_gaussianMatrixSeries_gt_le (hQ : ∀ i, (Q i).IsSymm)
     (hindep : iIndepFun ξ P) (hlaw : ∀ i, HasLaw (ξ i) (gaussianReal 0 1) P)
@@ -680,6 +750,7 @@ theorem measureReal_opNorm_gaussianMatrixSeries_gt_le (hQ : ∀ i, (Q i).IsSymm)
       2 * (Fintype.card n : ℝ) * Real.exp (-t ^ 2 / (2 * v)) :=
   tail_gt_mgf hQ hv hvar ht (integrable_trace_exp_symmGaussianSeries hQ hindep hlaw)
     (integral_trace_exp_gaussianMatrixSeries_le_exp hQ hindep hlaw)
+
 /-- **Tropp's Gaussian matrix Khintchine tail bound (`t ≤ ‖S(ξ)‖`)** for `[Nonempty n]`. -/
 theorem measureReal_opNorm_symmGaussianSeries_ge_le [Nonempty n] (hQ : ∀ i, (Q i).IsSymm)
     (hindep : iIndepFun ξ P) (hlaw : ∀ i, HasLaw (ξ i) (gaussianReal 0 1) P)
@@ -688,6 +759,7 @@ theorem measureReal_opNorm_symmGaussianSeries_ge_le [Nonempty n] (hQ : ∀ i, (Q
       2 * (Fintype.card n : ℝ) * Real.exp (-t ^ 2 / (2 * v)) :=
   tail_ge_mgf hQ hv hvar ht (integrable_trace_exp_symmGaussianSeries hQ hindep hlaw)
     (integral_trace_exp_gaussianMatrixSeries_le_exp hQ hindep hlaw)
+
 /-- Product-space specialization of `measureReal_opNorm_symmGaussianSeries_ge_le`. -/
 theorem measureReal_opNorm_gaussianMatrixSeries_pi_ge_le [Nonempty n] (hQ : ∀ i, (Q i).IsSymm)
     (hv : 0 < v) (hvar : symmMatrixVariance Q ≤ v) (ht : 0 ≤ t) :
@@ -695,6 +767,7 @@ theorem measureReal_opNorm_gaussianMatrixSeries_pi_ge_le [Nonempty n] (hQ : ∀ 
       2 * (Fintype.card n : ℝ) * Real.exp (-t ^ 2 / (2 * v)) :=
   tail_ge_mgf (η := id) hQ hv hvar ht (integrable_trace_exp_gaussian_pi hQ)
     (integral_trace_exp_gaussianMatrixSeries_pi_le_exp hQ)
+
 /-- **Loewner square tail bound for Rademacher matrix series.** -/
 theorem measureReal_not_sq_rademacherMatrixSeries_le (hQ : ∀ i, (Q i).IsSymm)
     (hindep : iIndepFun ξ P) (hlaw : ∀ i, HasLaw (ξ i) rademacherMeasure P)
@@ -703,6 +776,7 @@ theorem measureReal_not_sq_rademacherMatrixSeries_le (hQ : ∀ i, (Q i).IsSymm)
       (γ * s) • (1 : Matrix n n ℝ))} ≤ 2 * (Fintype.card n : ℝ) * Real.exp (-γ / 2) :=
   tail_not_sq_mgf hQ hs hγ hsum (integrable_trace_exp_rademacherMatrixSeries hQ hindep hlaw)
     (integral_trace_exp_rademacherMatrixSeries_le_exp hQ hindep hlaw)
+
 /-- Product-space specialization of `measureReal_not_sq_rademacherMatrixSeries_le`. -/
 theorem measureReal_not_sq_rademacherMatrixSeries_pi_le (hQ : ∀ i, (Q i).IsSymm)
     (hs : 0 ≤ s) (hγ : 0 < γ) (hsum : ∑ i, Q i * Q i ≤ s • (1 : Matrix n n ℝ)) :
@@ -711,6 +785,7 @@ theorem measureReal_not_sq_rademacherMatrixSeries_pi_le (hQ : ∀ i, (Q i).IsSym
       2 * (Fintype.card n : ℝ) * Real.exp (-γ / 2) :=
   tail_not_sq_mgf (η := id) hQ hs hγ hsum (integrable_trace_exp_rademacher_pi hQ)
     (integral_trace_exp_rademacherMatrixSeries_pi_le_exp hQ)
+
 /-- **Loewner square tail bound for Gaussian matrix series.** -/
 theorem measureReal_not_sq_gaussianMatrixSeries_le (hQ : ∀ i, (Q i).IsSymm)
     (hindep : iIndepFun ξ P) (hlaw : ∀ i, HasLaw (ξ i) (gaussianReal 0 1) P)
@@ -719,6 +794,7 @@ theorem measureReal_not_sq_gaussianMatrixSeries_le (hQ : ∀ i, (Q i).IsSymm)
       (γ * s) • (1 : Matrix n n ℝ))} ≤ 2 * (Fintype.card n : ℝ) * Real.exp (-γ / 2) :=
   tail_not_sq_mgf hQ hs hγ hsum (integrable_trace_exp_symmGaussianSeries hQ hindep hlaw)
     (integral_trace_exp_gaussianMatrixSeries_le_exp hQ hindep hlaw)
+
 /-- Product-space specialization of `measureReal_not_sq_gaussianMatrixSeries_le`. -/
 theorem measureReal_not_sq_gaussianMatrixSeries_pi_le (hQ : ∀ i, (Q i).IsSymm)
     (hs : 0 ≤ s) (hγ : 0 < γ) (hsum : ∑ i, Q i * Q i ≤ s • (1 : Matrix n n ℝ)) :
@@ -735,11 +811,13 @@ section Witnesses
 private def pauliPair : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ
   | 0 => Matrix.of fun i j ↦ match i, j with | 0, 0 => 1 | 0, 1 => 0 | 1, 0 => 0 | 1, 1 => -1
   | 1 => Matrix.of fun i j ↦ match i, j with | 0, 0 => 0 | 0, 1 => 1 | 1, 0 => 1 | 1, 1 => 0
+
 private lemma norm_smul_one_fin_two (c : ℝ) : ‖c • (1 : Matrix (Fin 2) (Fin 2) ℝ)‖ = |c| := by
   rw [show c • (1 : Matrix (Fin 2) (Fin 2) ℝ) = diagonal (fun _ : Fin 2 ↦ c) by
     ext a b; fin_cases a <;> fin_cases b <;> simp, l2_opNorm_diagonal]
   refine le_antisymm ((pi_norm_le_iff_of_nonneg (abs_nonneg c)).mpr fun _ ↦ by simp) ?_
   have h0 := norm_le_pi_norm (fun _ : Fin 2 ↦ c) 0; rwa [Real.norm_eq_abs] at h0
+
 /-- **Non-commuting `2 × 2` Rademacher matrix series witness** on Pauli matrices. -/
 theorem rademacherMatrixSeries_witness_fin_two :
     ∃ Q : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ, (∀ i, (Q i).IsSymm) ∧ Q 0 * Q 1 ≠ Q 1 * Q 0 ∧
@@ -763,6 +841,7 @@ theorem rademacherMatrixSeries_witness_fin_two :
   · have ht := measureReal_opNorm_rademacherMatrixSeries_pi_ge_le hsymm (v := 2) (t := 2)
       (by norm_num) (le_of_eq hvar) (by norm_num)
     rw [Fintype.card_fin] at ht; exact ht.trans_eq (by norm_num)
+
 /-- **Sharpness of linear variance scaling** in `exp (-t ^ 2 / (2 * v))`. -/
 theorem counterexample_rademacherMatrixSeries_variance_scaling :
     ∃ (Q : Fin 1 → Matrix (Fin 2) (Fin 2) ℝ) (v t : ℝ),

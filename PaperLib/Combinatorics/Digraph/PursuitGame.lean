@@ -79,32 +79,38 @@ inductive AvoidWalk (D : Digraph V) (X : Set V) : ℕ → V → V → Prop
 theorem AvoidWalk.left_notMem {D : Digraph V} {X : Set V} {n : ℕ} {u v : V}
     (h : D.AvoidWalk X n u v) : u ∉ X := by
   cases h with | refl hu => exact hu | step hu _ _ => exact hu
+
 /-- The ending vertex of a cop-avoiding walk lies outside `X`. -/
 theorem AvoidWalk.right_notMem {D : Digraph V} {X : Set V} {n : ℕ} {u v : V}
     (h : D.AvoidWalk X n u v) : v ∉ X := by
   induction h with | refl hu => exact hu | step _ _ _ ih => exact ih
+
 @[simp, grind =] theorem avoidWalk_zero_iff {D : Digraph V} {X : Set V} {u v : V} :
     D.AvoidWalk X 0 u v ↔ u = v ∧ u ∉ X := by
   refine ⟨fun h ↦ ?_, fun ⟨heq, hu⟩ ↦ heq ▸ .refl hu⟩
   cases h with | refl hu => exact ⟨rfl, hu⟩
+
 /-- Concatenation of cop-avoiding walks adds their lengths. -/
 theorem AvoidWalk.trans {D : Digraph V} {X : Set V} {m n : ℕ} {u v w : V}
     (h₁ : D.AvoidWalk X m u v) (h₂ : D.AvoidWalk X n v w) : D.AvoidWalk X (m + n) u w := by
   induction h₁ with
   | refl _ => simpa using h₂
   | step hu huv _ ih => rw [Nat.succ_add]; exact .step hu huv (ih h₂)
+
 /-- Cop-avoiding walks are antitone in the forbidden set `X`. -/
 theorem AvoidWalk.anti {D : Digraph V} {X Y : Set V} {n : ℕ} {u v : V}
     (hsub : Y ⊆ X) (h : D.AvoidWalk X n u v) : D.AvoidWalk Y n u v := by
   induction h with
   | refl hu => exact .refl fun hy ↦ hu (hsub hy)
   | step hu huv _ ih => exact .step (fun hy ↦ hu (hsub hy)) huv ih
+
 /-- Cop-avoiding walks are monotone with respect to spanning subdigraph inclusion. -/
 theorem AvoidWalk.mono {D₁ D₂ : Digraph V} {X : Set V} {n : ℕ} {u v : V}
     (hle : D₁ ≤ D₂) (h : D₁.AvoidWalk X n u v) : D₂.AvoidWalk X n u v := by
   induction h with
   | refl hu => exact .refl hu
   | step hu huv _ ih => exact .step hu (hle huv) ih
+
 /-- Self-loops can be excised from a cop-avoiding walk without increasing its length. -/
 theorem AvoidWalk.loopless_exists_le {D : Digraph V} {X : Set V} {n : ℕ} {u v : V}
     (h : D.AvoidWalk X n u v) : ∃ m ≤ n, D.loopless.AvoidWalk X m u v := by
@@ -218,34 +224,45 @@ theorem exists_avoidWalk_empty_iff_reflTransGen {D : Digraph V} {u v : V} :
 along a directed walk of length at most `s` avoiding `X`. -/
 def RobberReachable (D : Digraph V) (s : ℕ∞) (X : Set V) (u v : V) : Prop :=
   ∃ n : ℕ, (n : ℕ∞) ≤ s ∧ D.AvoidWalk X n u v
+
 lemma robberReachable_def (D : Digraph V) (s : ℕ∞) (X : Set V) (u v : V) :
     D.RobberReachable s X u v = ∃ n : ℕ, (n : ℕ∞) ≤ s ∧ D.AvoidWalk X n u v := rfl
+
 @[simp, grind =] theorem robberReachable_iff {D : Digraph V} {s : ℕ∞} {X : Set V} {u v : V} :
     D.RobberReachable s X u v ↔ ∃ n : ℕ, (n : ℕ∞) ≤ s ∧ D.AvoidWalk X n u v := .rfl
+
 theorem RobberReachable.refl {D : Digraph V} {s : ℕ∞} {X : Set V} {u : V} (hu : u ∉ X) :
     D.RobberReachable s X u u := ⟨0, by simp, .refl hu⟩
+
 theorem RobberReachable.left_notMem {D : Digraph V} {s : ℕ∞} {X : Set V} {u v : V}
     (h : D.RobberReachable s X u v) : u ∉ X := let ⟨_, _, hw⟩ := h; hw.left_notMem
+
 theorem RobberReachable.right_notMem {D : Digraph V} {s : ℕ∞} {X : Set V} {u v : V}
     (h : D.RobberReachable s X u v) : v ∉ X := let ⟨_, _, hw⟩ := h; hw.right_notMem
+
 theorem RobberReachable.mono_speed {D : Digraph V} {s₁ s₂ : ℕ∞} {X : Set V} {u v : V}
     (hs : s₁ ≤ s₂) (h : D.RobberReachable s₁ X u v) : D.RobberReachable s₂ X u v :=
   let ⟨n, hn, hw⟩ := h; ⟨n, hn.trans hs, hw⟩
+
 theorem RobberReachable.anti_set {D : Digraph V} {s : ℕ∞} {X Y : Set V} {u v : V}
     (hsub : Y ⊆ X) (h : D.RobberReachable s X u v) : D.RobberReachable s Y u v :=
   let ⟨n, hn, hw⟩ := h; ⟨n, hn, hw.anti hsub⟩
+
 theorem RobberReachable.mono_digraph {D₁ D₂ : Digraph V} {s : ℕ∞} {X : Set V} {u v : V}
     (hle : D₁ ≤ D₂) (h : D₁.RobberReachable s X u v) : D₂.RobberReachable s X u v :=
   let ⟨n, hn, hw⟩ := h; ⟨n, hn, hw.mono hle⟩
+
 theorem RobberReachable.trans_top {D : Digraph V} {X : Set V} {u v w : V}
     (h₁ : D.RobberReachable ⊤ X u v) (h₂ : D.RobberReachable ⊤ X v w) :
     D.RobberReachable ⊤ X u w :=
   let ⟨m, _, hw₁⟩ := h₁; let ⟨n, _, hw₂⟩ := h₂; ⟨m + n, le_top, hw₁.trans hw₂⟩
+
 theorem robberReachable_loopless_iff {D : Digraph V} {s : ℕ∞} {X : Set V} {u v : V} :
     D.loopless.RobberReachable s X u v ↔ D.RobberReachable s X u v := by
   refine ⟨RobberReachable.mono_digraph D.loopless_le, fun ⟨n, hn, hw⟩ ↦ ?_⟩
   obtain ⟨m, hm, hml⟩ := hw.loopless_exists_le
   exact ⟨m, (Nat.cast_le.mpr hm).trans hn, hml⟩
+
 theorem Iso.robberReachable_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {s : ℕ∞}
     {X : Set V} {u v : V} :
     E.RobberReachable s (φ '' X) (φ u) (φ v) ↔ D.RobberReachable s X u v := by
@@ -255,23 +272,31 @@ theorem Iso.robberReachable_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {
 directed walk (equivalently, a directed path). -/
 def forwardReachable (D : Digraph V) (X : Set V) (x : V) : Set V :=
   {y | D.RobberReachable ⊤ X x y}
+
 lemma forwardReachable_def (D : Digraph V) (X : Set V) (x : V) :
     D.forwardReachable X x = {y | D.RobberReachable ⊤ X x y} := rfl
+
 @[simp, grind =] theorem mem_forwardReachable_iff {D : Digraph V} {X : Set V} {x y : V} :
     y ∈ D.forwardReachable X x ↔ D.RobberReachable ⊤ X x y := .rfl
+
 theorem self_mem_forwardReachable_iff {D : Digraph V} {X : Set V} {x : V} :
     x ∈ D.forwardReachable X x ↔ x ∉ X := ⟨fun h ↦ h.left_notMem, RobberReachable.refl⟩
+
 /-- If `x ∈ X`, then `D.forwardReachable X x` is empty. -/
 theorem forwardReachable_eq_empty_of_mem {D : Digraph V} {X : Set V} {x : V} (hx : x ∈ X) :
     D.forwardReachable X x = ∅ := by
   ext y; exact ⟨fun hy ↦ (hy.left_notMem hx).elim, False.elim⟩
+
 theorem forwardReachable_subset_compl (D : Digraph V) (X : Set V) (x : V) :
     D.forwardReachable X x ⊆ Xᶜ := fun _ hy ↦ hy.right_notMem
+
 theorem forwardReachable_anti {D : Digraph V} {X Y : Set V} (hsub : X ⊆ Y) (x : V) :
     D.forwardReachable Y x ⊆ D.forwardReachable X x := fun _ hy ↦ hy.anti_set hsub
+
 theorem forwardReachable_trans {D : Digraph V} {X : Set V} {x y : V}
     (hxy : y ∈ D.forwardReachable X x) :
     D.forwardReachable X y ⊆ D.forwardReachable X x := fun _ hyz ↦ hxy.trans_top hyz
+
 /-- In a strongly connected digraph, the unobstructed forward reachable set of any vertex is
 `Set.univ`. -/
 theorem forwardReachable_empty_eq_univ_of_isStronglyConnected {D : Digraph V}
@@ -280,6 +305,7 @@ theorem forwardReachable_empty_eq_univ_of_isStronglyConnected {D : Digraph V}
   simp only [mem_forwardReachable_iff, robberReachable_iff, le_top, true_and, Set.mem_univ,
     iff_true]
   exact exists_avoidWalk_empty_iff_reflTransGen.mpr (h x y)
+
 /-- Digraph isomorphisms intertwine `Digraph.forwardReachable` with set image. -/
 theorem Iso.forwardReachable_image {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
     (X : Set V) (x : V) :
@@ -288,6 +314,7 @@ theorem Iso.forwardReachable_image {D : Digraph V} {E : Digraph W} (φ : D.Iso E
   refine ⟨fun hw ↦ ?_, fun ⟨y, hy, hfy⟩ ↦ hfy ▸ φ.robberReachable_iff.mpr hy⟩
   obtain ⟨y, rfl⟩ := φ.surjective w
   exact ⟨y, φ.robberReachable_iff.mp hw, rfl⟩
+
 @[simp] theorem forwardReachable_loopless (D : Digraph V) (X : Set V) (x : V) :
     D.loopless.forwardReachable X x = D.forwardReachable X x := by
   ext y; simp only [mem_forwardReachable_iff, robberReachable_loopless_iff]
@@ -320,21 +347,27 @@ variable {V W : Type*}
 vertex or traverses a single directed arc of `D`. -/
 def IsLegalCopMove (D : Digraph V) {k : ℕ} (c c' : Fin k → V) : Prop :=
   ∀ i : Fin k, c' i = c i ∨ D.Adj (c i) (c' i)
+
 lemma isLegalCopMove_def (D : Digraph V) {k : ℕ} (c c' : Fin k → V) :
     D.IsLegalCopMove c c' = ∀ i : Fin k, c' i = c i ∨ D.Adj (c i) (c' i) := rfl
+
 @[simp, grind =] theorem isLegalCopMove_iff {D : Digraph V} {k : ℕ} {c c' : Fin k → V} :
     D.IsLegalCopMove c c' ↔ ∀ i : Fin k, c' i = c i ∨ D.Adj (c i) (c' i) := .rfl
+
 theorem IsLegalCopMove.refl (D : Digraph V) {k : ℕ} (c : Fin k → V) : D.IsLegalCopMove c c :=
   fun _ ↦ .inl rfl
+
 theorem IsLegalCopMove.mono {D₁ D₂ : Digraph V} {k : ℕ} {c c' : Fin k → V}
     (hle : D₁ ≤ D₂) (h : D₁.IsLegalCopMove c c') : D₂.IsLegalCopMove c c' :=
   fun i ↦ (h i).imp id fun hadj ↦ hle hadj
+
 theorem isLegalCopMove_loopless_iff {D : Digraph V} {k : ℕ} {c c' : Fin k → V} :
     D.loopless.IsLegalCopMove c c' ↔ D.IsLegalCopMove c c' := by
   refine ⟨IsLegalCopMove.mono D.loopless_le, fun h i ↦ ?_⟩
   by_cases heq : c' i = c i
   · exact .inl heq
   · exact .inr ⟨(h i).resolve_left heq, Ne.symm heq⟩
+
 theorem Iso.isLegalCopMove_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {k : ℕ}
     {c c' : Fin k → V} : E.IsLegalCopMove (φ ∘ c) (φ ∘ c') ↔ D.IsLegalCopMove c c' := by
   simp only [Digraph.isLegalCopMove_iff, Function.comp_apply, φ.injective.eq_iff, φ.map_rel_iff]
@@ -354,16 +387,19 @@ theorem CopCapturesFrom.of_copMove_capture {D : Digraph V} {s : ℕ∞} {k : ℕ
     {c c' : Fin k → V} {r : V} (hmove : D.IsLegalCopMove c c') (hr : r ∈ Set.range c') :
     D.CopCapturesFrom s c r :=
   .step c' hmove fun _ hreach ↦ (hreach.left_notMem hr).elim
+
 /-- If a cop already occupies the robber's vertex `r`, the cops stay put and win immediately. -/
 theorem CopCapturesFrom.of_mem_range {D : Digraph V} {s : ℕ∞} {k : ℕ}
     {c : Fin k → V} {r : V} (hr : r ∈ Set.range c) : D.CopCapturesFrom s c r :=
   .of_copMove_capture (IsLegalCopMove.refl D c) hr
+
 /-- Capture is antitone in the robber's speed bound `s`. -/
 theorem CopCapturesFrom.anti_speed {D : Digraph V} {s₁ s₂ : ℕ∞} {k : ℕ}
     {c : Fin k → V} {r : V} (hs : s₁ ≤ s₂) (h : D.CopCapturesFrom s₂ c r) :
     D.CopCapturesFrom s₁ c r := by
   induction h with
   | step c' hmove _ ih => exact .step c' hmove fun r' hr' ↦ ih r' (hr'.mono_speed hs)
+
 @[simp] theorem CopCapturesFrom.loopless_iff {D : Digraph V} {s : ℕ∞} {k : ℕ}
     {c : Fin k → V} {r : V} : D.loopless.CopCapturesFrom s c r ↔ D.CopCapturesFrom s c r := by
   constructor
@@ -487,32 +523,40 @@ theorem CopCapturesFrom.of_walk_phase {D : Digraph V} {s : ℕ∞} {k : ℕ}
 on `D`. -/
 def IsCopWin (D : Digraph V) (s : ℕ∞) (k : ℕ) : Prop :=
   ∃ c₀ : Fin k → V, ∀ r₀ : V, D.CopCapturesFrom s c₀ r₀
+
 lemma isCopWin_def (D : Digraph V) (s : ℕ∞) (k : ℕ) :
     D.IsCopWin s k = ∃ c₀ : Fin k → V, ∀ r₀ : V, D.CopCapturesFrom s c₀ r₀ := rfl
+
 @[simp, grind =] theorem isCopWin_iff {D : Digraph V} {s : ℕ∞} {k : ℕ} :
     D.IsCopWin s k ↔ ∃ c₀ : Fin k → V, ∀ r₀ : V, D.CopCapturesFrom s c₀ r₀ := .rfl
+
 /-- Adding cops preserves `Digraph.IsCopWin` on any nonempty vertex type. -/
 theorem IsCopWin.mono_cops [Nonempty V] {D : Digraph V} {s : ℕ∞} {k k' : ℕ}
     (hle : k ≤ k') (h : D.IsCopWin s k) : D.IsCopWin s k' := by
   obtain ⟨v₀⟩ := ‹Nonempty V›; obtain ⟨c₀, hc₀⟩ := h
   let c₁ : Fin k' → V := fun j ↦ if hj : j.val < k then c₀ ⟨j.val, hj⟩ else v₀
   exact ⟨c₁, fun r₀ ↦ (hc₀ r₀).of_prefix hle fun i ↦ by simp [c₁, i.isLt]⟩
+
 /-- `Digraph.IsCopWin` is antitone in the robber's speed `s`. -/
 theorem IsCopWin.anti_speed {D : Digraph V} {s₁ s₂ : ℕ∞} {k : ℕ}
     (hs : s₁ ≤ s₂) (h : D.IsCopWin s₂ k) : D.IsCopWin s₁ k :=
   let ⟨c₀, hc₀⟩ := h; ⟨c₀, fun r₀ ↦ (hc₀ r₀).anti_speed hs⟩
+
 /-- On any finite vertex type `V`, `Nat.card V` cops always win by occupying every vertex. -/
 theorem isCopWin_natCard [Finite V] (D : Digraph V) (s : ℕ∞) : D.IsCopWin s (Nat.card V) := by
   let _ : Fintype V := Fintype.ofFinite V
   let e : Fin (Nat.card V) ≃ V := (Fintype.equivFinOfCardEq (Nat.card_eq_fintype_card.symm)).symm
   exact ⟨e, fun r₀ ↦ .of_mem_range ⟨e.symm r₀, e.apply_symm_apply r₀⟩⟩
+
 /-- On a nonempty vertex type, zero cops can never win. -/
 theorem not_isCopWin_zero [Nonempty V] (D : Digraph V) (s : ℕ∞) : ¬ D.IsCopWin s 0 := by
   obtain ⟨r₀⟩ := ‹Nonempty V›; rintro ⟨c₀, hc₀⟩
   exact D.not_copCapturesFrom_zero s c₀ r₀ (hc₀ r₀)
+
 theorem isCopWin_loopless_iff {D : Digraph V} {s : ℕ∞} {k : ℕ} :
     D.loopless.IsCopWin s k ↔ D.IsCopWin s k := by
   simp only [isCopWin_iff, CopCapturesFrom.loopless_iff]
+
 /-- Digraph isomorphisms preserve and reflect `Digraph.IsCopWin`. -/
 theorem Iso.isCopWin_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {s : ℕ∞} {k : ℕ} :
     D.IsCopWin s k ↔ E.IsCopWin s k := by
@@ -522,6 +566,7 @@ theorem Iso.isCopWin_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {s : ℕ
   · rintro ⟨c₀, hc₀⟩; refine ⟨φ.symm ∘ c₀, fun r₀ ↦ ?_⟩
     have hcomp : φ ∘ (φ.symm ∘ c₀) = c₀ := by ext i; exact φ.apply_symm_apply (c₀ i)
     exact φ.copCapturesFrom_iff.mp (hcomp.symm ▸ hc₀ (φ r₀))
+
 /-- Robber evasion invariant refuting `D.IsCopWin s k`. -/
 theorem not_isCopWin_of_invariant {D : Digraph V} {s : ℕ∞} {k : ℕ}
     (I : (Fin k → V) → V → Prop)
@@ -536,41 +581,52 @@ the least number of cops with a winning strategy. -/
 @[nolint unusedArguments]
 noncomputable def fastCopNumber [Finite V] (D : Digraph V) (s : ℕ∞) : ℕ :=
   sInf {k : ℕ | D.IsCopWin s k}
+
 @[nolint unusedArguments]
 lemma fastCopNumber_def [Finite V] (D : Digraph V) (s : ℕ∞) :
     D.fastCopNumber s = sInf {k : ℕ | D.IsCopWin s k} := rfl
+
 /-- On any finite vertex type, `D.fastCopNumber s` cops have a winning strategy on `D`. -/
 theorem isCopWin_fastCopNumber [Finite V] (D : Digraph V) (s : ℕ∞) :
     D.IsCopWin s (D.fastCopNumber s) :=
   Nat.sInf_mem (s := {k : ℕ | D.IsCopWin s k}) ⟨Nat.card V, D.isCopWin_natCard s⟩
+
 theorem fastCopNumber_le_of_isCopWin [Finite V] {D : Digraph V} {s : ℕ∞} {k : ℕ}
     (h : D.IsCopWin s k) : D.fastCopNumber s ≤ k := Nat.sInf_le h
+
 @[simp, grind =] theorem fastCopNumber_le_iff [Finite V] [Nonempty V] {D : Digraph V} {s : ℕ∞}
     {k : ℕ} : D.fastCopNumber s ≤ k ↔ D.IsCopWin s k :=
   ⟨fun hle ↦ (D.isCopWin_fastCopNumber s).mono_cops hle, fastCopNumber_le_of_isCopWin⟩
+
 /-- On a finite nonempty vertex type, at least one cop is always required. -/
 theorem one_le_fastCopNumber [Finite V] [Nonempty V] (D : Digraph V) (s : ℕ∞) :
     1 ≤ D.fastCopNumber s := by
   by_contra hlt
   have h0 : D.fastCopNumber s = 0 := by omega
   exact D.not_isCopWin_zero s (h0 ▸ D.isCopWin_fastCopNumber s)
+
 theorem fastCopNumber_eq_zero_of_isEmpty [IsEmpty V] (D : Digraph V) (s : ℕ∞) :
     D.fastCopNumber s = 0 :=
   Nat.le_zero.mp (fastCopNumber_le_of_isCopWin ⟨Fin.elim0, fun r ↦ isEmptyElim r⟩)
+
 /-- On any finite vertex type, `D.fastCopNumber s ≤ Nat.card V`. -/
 theorem fastCopNumber_le_natCard [Finite V] (D : Digraph V) (s : ℕ∞) :
     D.fastCopNumber s ≤ Nat.card V := fastCopNumber_le_of_isCopWin (D.isCopWin_natCard s)
+
 /-- The fast cop number is monotone in the robber's speed bound `s`. -/
 theorem fastCopNumber_mono_speed [Finite V] (D : Digraph V) {s₁ s₂ : ℕ∞} (hs : s₁ ≤ s₂) :
     D.fastCopNumber s₁ ≤ D.fastCopNumber s₂ :=
   fastCopNumber_le_of_isCopWin ((D.isCopWin_fastCopNumber s₂).anti_speed hs)
+
 @[simp] theorem fastCopNumber_loopless [Finite V] (D : Digraph V) (s : ℕ∞) :
     D.loopless.fastCopNumber s = D.fastCopNumber s := by
   simp only [fastCopNumber_def, isCopWin_loopless_iff]
+
 /-- Digraph isomorphisms preserve `Digraph.fastCopNumber`. -/
 theorem Iso.fastCopNumber_eq [Finite V] [Finite W] {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) (s : ℕ∞) : D.fastCopNumber s = E.fastCopNumber s := by
   simp only [fastCopNumber_def, φ.isCopWin_iff]
+
 /-- **Robber evasion lower bound**: a robber invariant on `k` cops proves `k < D.fastCopNumber s`
 on any finite nonempty vertex type. -/
 theorem lt_fastCopNumber_of_invariant [Finite V] [Nonempty V] {D : Digraph V} {s : ℕ∞} {k : ℕ}
@@ -596,18 +652,23 @@ variable {V W : Type*}
 bidirected digraph `G.toDigraph`. -/
 noncomputable def fastCopNumber [Finite V] (G : SimpleGraph V) (s : ℕ∞) : ℕ :=
   G.toDigraph.fastCopNumber s
+
 lemma fastCopNumber_def [Finite V] (G : SimpleGraph V) (s : ℕ∞) :
     G.fastCopNumber s = G.toDigraph.fastCopNumber s := rfl
+
 /-- Simple-graph isomorphisms preserve `SimpleGraph.fastCopNumber`. -/
 theorem Iso.fastCopNumber_eq [Finite V] [Finite W] {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (s : ℕ∞) : G.fastCopNumber s = H.fastCopNumber s := by
   let φ : G.toDigraph.Iso H.toDigraph :=
     { toEquiv := e.toEquiv, map_rel_iff' := fun {_ _} ↦ e.map_rel_iff }
   exact φ.fastCopNumber_eq s
+
 theorem one_le_fastCopNumber [Finite V] [Nonempty V] (G : SimpleGraph V) (s : ℕ∞) :
     1 ≤ G.fastCopNumber s := G.toDigraph.one_le_fastCopNumber s
+
 theorem fastCopNumber_le_natCard [Finite V] (G : SimpleGraph V) (s : ℕ∞) :
     G.fastCopNumber s ≤ Nat.card V := G.toDigraph.fastCopNumber_le_natCard s
+
 theorem fastCopNumber_mono_speed [Finite V] (G : SimpleGraph V) {s₁ s₂ : ℕ∞} (hs : s₁ ≤ s₂) :
     G.fastCopNumber s₁ ≤ G.fastCopNumber s₂ := G.toDigraph.fastCopNumber_mono_speed hs
 
@@ -615,11 +676,14 @@ theorem fastCopNumber_mono_speed [Finite V] (G : SimpleGraph V) {s₁ s₂ : ℕ
 
 private noncomputable def treePath {I : Type*} {T : SimpleGraph I} (hT : T.IsTree) (a b : I) :
     T.Walk a b := (hT.existsUnique_path a b).choose
+
 private lemma treePath_isPath {I : Type*} {T : SimpleGraph I} (hT : T.IsTree) (a b : I) :
     (treePath hT a b).IsPath := (hT.existsUnique_path a b).choose_spec.1
+
 private lemma treePath_unique {I : Type*} {T : SimpleGraph I} (hT : T.IsTree) {a b : I}
     (p : T.Walk a b) (hp : p.IsPath) : p = treePath hT a b :=
   (hT.existsUnique_path a b).choose_spec.2 p hp
+
 private def treeBranch {I : Type*} {T : SimpleGraph I} (hT : T.IsTree) (t t' : I) : Set I :=
   {u : I | t ∉ (treePath hT t' u).support}
 

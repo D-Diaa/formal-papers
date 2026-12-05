@@ -203,6 +203,7 @@ private lemma conjW_brW {n : ℕ} (K : HermitianLieConstants n)
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
 private def eL {n : ℕ} (i : Fin n) : (Fin n → ℂ) × (Fin n → ℂ) := (Pi.single i 1, 0)
+
 private def eR {n : ℕ} (i : Fin n) : (Fin n → ℂ) × (Fin n → ℂ) := (0, Pi.single i 1)
 
 private lemma conjW_eL {n : ℕ} (i : Fin n) : conjW (eL i) = eR i := by
@@ -215,6 +216,7 @@ private lemma eL_fst {n : ℕ} (i l : Fin n) : (eL i).1 l = if l = i then 1 else
   simp [eL, Pi.single_apply]
 
 private lemma eL_snd {n : ℕ} (i l : Fin n) : (eL i).2 l = 0 := rfl
+
 private lemma eR_fst {n : ℕ} (i l : Fin n) : (eR i).1 l = 0 := rfl
 
 private lemma eR_snd {n : ℕ} (i l : Fin n) : (eR i).2 l = if l = i then 1 else 0 := by

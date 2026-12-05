@@ -313,6 +313,7 @@ noncomputable def invCayleyTransform (u : Module.End R M) (hu : IsUnit (1 + u)) 
 /-- Definitional expansion of `Module.End.invCayleyTransform`. -/
 theorem invCayleyTransform_def (u : Module.End R M) (hu : IsUnit (1 + u)) :
     invCayleyTransform u hu = (u - 1) * ↑hu.unit⁻¹ := rfl
+
 /-- The Cayley transform of $0$ is $1$. -/
 @[simp]
 theorem cayleyTransform_zero (h0 : IsUnit (1 - (0 : Module.End R M))) :

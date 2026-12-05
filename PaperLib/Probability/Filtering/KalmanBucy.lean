@@ -54,6 +54,7 @@ private lemma continuous_finset_sum_real {α X : Type*} [TopologicalSpace X] (s 
   | insert a s ha ih =>
     simp_rw [Finset.sum_insert ha]
     exact (hf a (by simp)).add (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 private lemma continuous_finset_prod_real {α X : Type*} [TopologicalSpace X] (s : Finset α)
     {f : α → X → ℝ} (hf : ∀ a ∈ s, Continuous (f a)) : Continuous fun x ↦ ∏ a ∈ s, f a x := by
   classical induction s using Finset.induction_on with
@@ -61,6 +62,7 @@ private lemma continuous_finset_prod_real {α X : Type*} [TopologicalSpace X] (s
   | insert a s ha ih =>
     simp_rw [Finset.prod_insert ha]
     exact (hf a (by simp)).mul (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 private lemma tendsto_finset_sum_real {α β : Type*} (s : Finset α) {f : α → β → ℝ} {l : Filter β}
     {g : α → ℝ} (hf : ∀ a ∈ s, Tendsto (f a) l (𝓝 (g a))) :
     Tendsto (fun x ↦ ∑ a ∈ s, f a x) l (𝓝 (∑ a ∈ s, g a)) := by
@@ -69,12 +71,14 @@ private lemma tendsto_finset_sum_real {α β : Type*} (s : Finset α) {f : α �
   | insert a s ha ih =>
     simp_rw [Finset.sum_insert ha]
     exact (hf a (by simp)).add (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 private lemma continuous_matrix_det_real {ι : Type*} [Fintype ι] [DecidableEq ι] :
     Continuous fun M : Matrix ι ι ℝ ↦ M.det := by
   simp_rw [Matrix.det_apply']
   exact continuous_finset_sum_real Finset.univ fun σ _ ↦ continuous_const.mul
     (continuous_finset_prod_real Finset.univ fun i _ ↦
       (continuous_apply i).comp (continuous_apply (σ i)))
+
 private lemma continuous_matrix_adjugate_entry {ι : Type*} [Fintype ι] [DecidableEq ι] (i j : ι) :
     Continuous fun M : Matrix ι ι ℝ ↦ M.adjugate i j := by
   simp_rw [Matrix.adjugate_apply]
@@ -82,6 +86,7 @@ private lemma continuous_matrix_adjugate_entry {ι : Type*} [Fintype ι] [Decida
   by_cases hr : r = j
   · subst hr; simp [Matrix.updateRow_self, continuous_const]
   · simp only [Matrix.updateRow_ne hr]; exact (continuous_apply c).comp (continuous_apply r)
+
 private lemma differentiableAt_finset_prod_real {α : Type*} (s : Finset α) {f : α → ℝ → ℝ} {τ : ℝ}
     (hf : ∀ a ∈ s, DifferentiableAt ℝ (f a) τ) : DifferentiableAt ℝ (fun t ↦ ∏ a ∈ s, f a t) τ := by
   classical induction s using Finset.induction_on with
@@ -89,12 +94,14 @@ private lemma differentiableAt_finset_prod_real {α : Type*} (s : Finset α) {f 
   | insert a s ha ih =>
     simp_rw [Finset.prod_insert ha]
     exact (hf a (by simp)).mul (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 private lemma differentiableAt_matrix_det_real {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : ℝ → Matrix ι ι ℝ} {τ : ℝ} (hA : ∀ i j, DifferentiableAt ℝ (fun s ↦ A s i j) τ) :
     DifferentiableAt ℝ (fun s ↦ (A s).det) τ := by
   simp_rw [Matrix.det_apply']
   exact DifferentiableAt.fun_sum fun σ _ ↦ DifferentiableAt.const_mul
     (differentiableAt_finset_prod_real Finset.univ fun i _ ↦ hA (σ i) i) _
+
 private lemma differentiableAt_matrix_inv_entry {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : ℝ → Matrix ι ι ℝ} {τ : ℝ} (hA : ∀ i j, DifferentiableAt ℝ (fun s ↦ A s i j) τ)
     (hUnit : IsUnit (A τ)) (i j : ι) : DifferentiableAt ℝ (fun s ↦ (A s)⁻¹ i j) τ := by
@@ -107,6 +114,7 @@ private lemma differentiableAt_matrix_inv_entry {ι : Type*} [Fintype ι] [Decid
   have hfn : (fun s ↦ (A s)⁻¹ i j) = fun s ↦ ((A s).det)⁻¹ * (A s).adjugate i j := by
     ext s; simp [Matrix.inv_def, Ring.inverse_eq_inv']
   rw [hfn]; exact ((differentiableAt_matrix_det_real hA).inv hdet0).mul hadj
+
 private lemma hasDerivAt_matrix_mul_entry {α β γ : Type*} [Fintype β] {M : ℝ → Matrix α β ℝ}
     {M' : Matrix α β ℝ} {N : ℝ → Matrix β γ ℝ} {N' : Matrix β γ ℝ} {τ : ℝ}
     (hM : ∀ i k, HasDerivAt (fun s ↦ M s i k) (M' i k) τ)
@@ -114,6 +122,7 @@ private lemma hasDerivAt_matrix_mul_entry {α β γ : Type*} [Fintype β] {M : �
     HasDerivAt (fun s ↦ (M s * N s) i j) ((M' * N τ + M τ * N') i j) τ := by
   simp_rw [Matrix.mul_apply, Matrix.add_apply, Matrix.mul_apply, ← Finset.sum_add_distrib]
   exact HasDerivAt.fun_sum fun k _ ↦ (hM i k).mul (hN k j)
+
 private lemma hasDerivAt_matrix_mulVec_entry {α β : Type*} [Fintype β] {M : ℝ → Matrix α β ℝ}
     {M' : Matrix α β ℝ} {v : ℝ → β → ℝ} {v' : β → ℝ} {τ : ℝ}
     (hM : ∀ i k, HasDerivAt (fun s ↦ M s i k) (M' i k) τ)
@@ -122,17 +131,20 @@ private lemma hasDerivAt_matrix_mulVec_entry {α β : Type*} [Fintype β] {M : �
   simp_rw [Matrix.mulVec, dotProduct, Pi.add_apply, Matrix.mulVec, dotProduct,
     ← Finset.sum_add_distrib]
   exact HasDerivAt.fun_sum fun k _ ↦ (hM i k).mul (hv k)
+
 private lemma hasDerivAt_matrix_iff {α β : Type*} [Finite β] {M : ℝ → Matrix α β ℝ}
     {M' : Matrix α β ℝ} {τ : ℝ} :
     HasDerivAt M M' τ ↔ ∀ i j, HasDerivAt (fun s ↦ M s i j) (M' i j) τ := by
   cases nonempty_fintype β
   exact ⟨fun h i j ↦ hasDerivAt_pi.mp (hasDerivAt_pi.mp h i) j,
     fun h ↦ hasDerivAt_pi.mpr fun i ↦ hasDerivAt_pi.mpr fun j ↦ h i j⟩
+
 private lemma hasDerivAt_exp_neg_real (τ : ℝ) :
     HasDerivAt (fun s : ℝ ↦ Real.exp (-s)) (-Real.exp (-τ)) τ := by
   have h : HasDerivAt (fun s : ℝ ↦ Real.exp (-s)) (Real.exp (-τ) * -1) τ :=
     ((hasDerivAt_id' τ).neg).exp
   rwa [mul_neg_one] at h
+
 private lemma intervalIntegrable_finset_sum_real {α : Type*} (u : Finset α) {g : α → ℝ → ℝ}
     {a b : ℝ} (hg : ∀ x ∈ u, IntervalIntegrable (g x) volume a b) :
     IntervalIntegrable (fun s ↦ ∑ x ∈ u, g x s) volume a b := by
@@ -154,11 +166,13 @@ theorem continuousAt_matrix_nonsing_inv {M₀ : Matrix ι ι ℝ} (hUnit : IsUni
     ext M; simp [Matrix.inv_def, Ring.inverse_eq_inv']
   rw [hfn]; exact ((continuous_matrix_det_real.continuousAt).inv₀ hdet0).mul
     (continuous_matrix_adjugate_entry i j).continuousAt
+
 /-- Differentiability of `s ↦ (A s)⁻¹` at `τ` when `A` is differentiable and `IsUnit (A τ)`. -/
 theorem differentiableAt_matrix_nonsing_inv {A : ℝ → Matrix ι ι ℝ} {τ : ℝ}
     (hA : DifferentiableAt ℝ A τ) (hUnit : IsUnit (A τ)) : DifferentiableAt ℝ (fun s ↦ (A s)⁻¹) τ :=
   differentiableAt_pi.mpr fun i ↦ differentiableAt_pi.mpr fun j ↦ differentiableAt_matrix_inv_entry
     (fun r c ↦ differentiableAt_pi.mp (differentiableAt_pi.mp hA r) c) hUnit i j
+
 /-- Derivative `(A⁻¹)'(τ) = -(A τ)⁻¹ * A' * (A τ)⁻¹` when `IsUnit (A τ)`. -/
 theorem hasDerivAt_matrix_nonsing_inv {A : ℝ → Matrix ι ι ℝ} {A' : Matrix ι ι ℝ} {τ : ℝ}
     (hA : HasDerivAt A A' τ) (hUnit : IsUnit (A τ)) :
@@ -181,6 +195,7 @@ theorem hasDerivAt_matrix_nonsing_inv {A : ℝ → Matrix ι ι ℝ} {A' : Matri
     rw [← Matrix.nonsing_inv_mul_cancel_left (A τ) D hdet, eq_neg_of_add_eq_zero_right hmul0]
     simp [Matrix.mul_assoc]
   rw [← hDeq]; exact hasDerivAt_matrix_iff.mpr hDe
+
 /-- Precision-flow linearization `((S s)⁻¹)' = H` along `S' = -S τ * H * S τ`. -/
 theorem hasDerivAt_nonsing_inv_of_riccati {S : ℝ → Matrix ι ι ℝ} {H : Matrix ι ι ℝ} {τ : ℝ}
     (hUnit : IsUnit (S τ)) (hS : HasDerivAt S (-S τ * H * S τ) τ) :
@@ -212,56 +227,71 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
 /-- Homotopy gain $K_\tau = \tau \Sigma_0 G^\top (\Gamma + \tau G \Sigma_0 G^\top)^{-1}$. -/
 noncomputable def kalmanBucyGain (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ) (S₀ : Matrix ι ι ℝ)
     (τ : ℝ) : Matrix ι κ ℝ := τ • (S₀ * Gᵀ * (Γ + τ • (G * S₀ * Gᵀ))⁻¹)
+
 /-- Definitional unfolding of `kalmanBucyGain G Γ S₀ τ`. -/
 lemma kalmanBucyGain_def (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ) (S₀ : Matrix ι ι ℝ) (τ : ℝ) :
     kalmanBucyGain G Γ S₀ τ = τ • (S₀ * Gᵀ * (Γ + τ • (G * S₀ * Gᵀ))⁻¹) := rfl
+
 /-- Entry `(i, j)` of `kalmanBucyGain G Γ S₀ τ`. -/
 @[simp, grind =] lemma kalmanBucyGain_apply (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ)
     (S₀ : Matrix ι ι ℝ) (τ : ℝ) (i : ι) (j : κ) :
     kalmanBucyGain G Γ S₀ τ i j = τ * (S₀ * Gᵀ * (Γ + τ • (G * S₀ * Gᵀ))⁻¹) i j := rfl
+
 /-- Homotopy covariance $\Sigma_\tau = \Sigma_0 - K_\tau G \Sigma_0$. -/
 noncomputable def kalmanBucyCov (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ) (S₀ : Matrix ι ι ℝ)
     (τ : ℝ) : Matrix ι ι ℝ := S₀ - kalmanBucyGain G Γ S₀ τ * G * S₀
+
 /-- Definitional unfolding of `kalmanBucyCov G Γ S₀ τ`. -/
 lemma kalmanBucyCov_def (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ) (S₀ : Matrix ι ι ℝ) (τ : ℝ) :
     kalmanBucyCov G Γ S₀ τ = S₀ - kalmanBucyGain G Γ S₀ τ * G * S₀ := rfl
+
 /-- Entry `(i, j)` of `kalmanBucyCov G Γ S₀ τ`. -/
 @[simp, grind =] lemma kalmanBucyCov_apply (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ)
     (S₀ : Matrix ι ι ℝ) (τ : ℝ) (i j : ι) :
     kalmanBucyCov G Γ S₀ τ i j = S₀ i j - (kalmanBucyGain G Γ S₀ τ * G * S₀) i j := rfl
+
 /-- Homotopy mean $\mu_\tau = m_0 - K_\tau (G m_0 - y)$. -/
 noncomputable def kalmanBucyMean (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ) (S₀ : Matrix ι ι ℝ)
     (m₀ : ι → ℝ) (y : κ → ℝ) (τ : ℝ) : ι → ℝ := m₀ - kalmanBucyGain G Γ S₀ τ *ᵥ (G *ᵥ m₀ - y)
+
 /-- Definitional unfolding of `kalmanBucyMean G Γ S₀ m₀ y τ`. -/
 lemma kalmanBucyMean_def (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ) (S₀ : Matrix ι ι ℝ) (m₀ : ι → ℝ)
     (y : κ → ℝ) (τ : ℝ) :
     kalmanBucyMean G Γ S₀ m₀ y τ = m₀ - kalmanBucyGain G Γ S₀ τ *ᵥ (G *ᵥ m₀ - y) := rfl
+
 /-- Coordinate `i` of `kalmanBucyMean G Γ S₀ m₀ y τ`. -/
 @[simp, grind =] lemma kalmanBucyMean_apply (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ)
     (S₀ : Matrix ι ι ℝ) (m₀ : ι → ℝ) (y : κ → ℝ) (τ : ℝ) (i : ι) :
     kalmanBucyMean G Γ S₀ m₀ y τ i = m₀ i - (kalmanBucyGain G Γ S₀ τ *ᵥ (G *ᵥ m₀ - y)) i := rfl
+
 /-- At $\tau = 0$, `kalmanBucyGain G Γ S₀ 0 = 0`. -/
 @[simp] theorem kalmanBucyGain_zero (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ) (S₀ : Matrix ι ι ℝ) :
     kalmanBucyGain G Γ S₀ 0 = 0 := by simp [kalmanBucyGain_def]
+
 /-- At $\tau = 0$, `kalmanBucyCov G Γ S₀ 0 = S₀`. -/
 @[simp] theorem kalmanBucyCov_zero (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ) (S₀ : Matrix ι ι ℝ) :
     kalmanBucyCov G Γ S₀ 0 = S₀ := by simp [kalmanBucyCov_def]
+
 /-- At $\tau = 0$, `kalmanBucyMean G Γ S₀ m₀ y 0 = m₀`. -/
 @[simp] theorem kalmanBucyMean_zero (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ) (S₀ : Matrix ι ι ℝ)
     (m₀ : ι → ℝ) (y : κ → ℝ) : kalmanBucyMean G Γ S₀ m₀ y 0 = m₀ := by simp [kalmanBucyMean_def]
+
 /-- Bridge at $\tau = 1$: `kalmanBucyGain G Γ S₀ 1 = kalmanFilterGain G Γ S₀`. -/
 theorem kalmanBucyGain_one (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ) (S₀ : Matrix ι ι ℝ) :
     kalmanBucyGain G Γ S₀ 1 = kalmanFilterGain G Γ S₀ := by
   rw [kalmanBucyGain_def, kalmanFilterGain_def, one_smul, one_smul, add_comm Γ (G * S₀ * Gᵀ)]
+
 /-- Bridge at $\tau = 1$: `kalmanBucyCov G Γ S₀ 1 = kalmanMeasUpdateCov G Γ S₀`. -/
 theorem kalmanBucyCov_one [DecidableEq ι] (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ)
     (S₀ : Matrix ι ι ℝ) : kalmanBucyCov G Γ S₀ 1 = kalmanMeasUpdateCov G Γ S₀ := by
   rw [kalmanBucyCov_def, kalmanBucyGain_one, kalmanMeasUpdateCov_eq_sub]
+
 /-- Bridge at $\tau = 1$: `kalmanBucyMean G Γ S₀ m₀ y 1` applies `kalmanFilterGain G Γ S₀`. -/
 theorem kalmanBucyMean_one (G : Matrix κ ι ℝ) (Γ : Matrix κ κ ℝ) (S₀ : Matrix ι ι ℝ)
     (m₀ : ι → ℝ) (y : κ → ℝ) :
     kalmanBucyMean G Γ S₀ m₀ y 1 = m₀ - kalmanFilterGain G Γ S₀ *ᵥ (G *ᵥ m₀ - y) := by
   rw [kalmanBucyMean_def, kalmanBucyGain_one]
+
 /-- Strict positive definiteness of $\Sigma_0^{-1} + \tau G^\top \Gamma^{-1} G$ on $\tau \ge 0$. -/
 theorem posDef_kalmanBucyPrecision [DecidableEq ι] (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ}
     {S₀ : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ) (hS₀ : S₀.PosDef) (hΓ : Γ.PosDef) :
@@ -270,6 +300,7 @@ theorem posDef_kalmanBucyPrecision [DecidableEq ι] (G : Matrix κ ι ℝ) {Γ :
     simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
       hΓ.inv.posSemidef.conjTranspose_mul_mul_same G
   exact hS₀.inv.add_posSemidef (hQuad.smul hτ)
+
 private lemma eventually_isUnit_kalmanBucyInnov (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ}
     {S₀ : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ) (hS₀ : S₀.PosSemidef) (hΓ : Γ.PosDef) :
     ∀ᶠ s in 𝓝 τ, IsUnit (Γ + s • (G * S₀ * Gᵀ)) := by
@@ -279,6 +310,7 @@ private lemma eventually_isUnit_kalmanBucyInnov (G : Matrix κ ι ℝ) {Γ : Mat
     continuous_matrix_det_real.comp (continuous_const.add (continuous_id.smul continuous_const))
   filter_upwards [hCont.continuousAt.eventually_ne (isUnit_iff_ne_zero.mp hSτ)] with s hs
   exact (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hs)
+
 private lemma kalmanBucyGain_eq_smul_cov_mul_inv_of_isUnit (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ}
     (S₀ : Matrix ι ι ℝ) {s : ℝ} (hΓ : IsUnit Γ) (hInn : IsUnit (Γ + s • (G * S₀ * Gᵀ))) :
     kalmanBucyGain G Γ S₀ s = s • (kalmanBucyCov G Γ S₀ s * Gᵀ * Γ⁻¹) := by
@@ -299,6 +331,7 @@ private lemma kalmanBucyGain_eq_smul_cov_mul_inv_of_isUnit (G : Matrix κ ι ℝ
       _ = (s • (S₀ * Gᵀ * Inn⁻¹)) * Γ := by rw [hInnInv, Matrix.mul_one, sub_self, zero_add]
   rw [← Matrix.mul_one (kalmanBucyGain G Γ S₀ s), ← hΓinv, ← Matrix.mul_assoc, ← hPush,
     Matrix.smul_mul]
+
 private lemma kalmanBucyCov_eq_inv_precision_of_isUnit [DecidableEq ι] (G : Matrix κ ι ℝ)
     {Γ : Matrix κ κ ℝ} {S₀ : Matrix ι ι ℝ} {s : ℝ} (hS₀ : IsUnit S₀) (hΓ : IsUnit Γ)
     (hInn : IsUnit (Γ + s • (G * S₀ * Gᵀ))) :
@@ -320,6 +353,7 @@ private lemma kalmanBucyCov_eq_inv_precision_of_isUnit [DecidableEq ι] (G : Mat
       (by rw [← Matrix.det_mul, mul_eq_one_comm.mp hMulOne, Matrix.det_one])
   rw [← Matrix.mul_one (kalmanBucyCov G Γ S₀ s), ← Matrix.mul_nonsing_inv _ hΛdet,
     ← Matrix.mul_assoc, hMulOne, Matrix.one_mul]
+
 private lemma kalmanBucyMean_eq_cov_mulVec_precision_of_isUnit [DecidableEq ι] (G : Matrix κ ι ℝ)
     {Γ : Matrix κ κ ℝ} {S₀ : Matrix ι ι ℝ} (m₀ : ι → ℝ) (y : κ → ℝ) {s : ℝ} (hS₀ : IsUnit S₀)
     (hΓ : IsUnit Γ) (hInn : IsUnit (Γ + s • (G * S₀ * Gᵀ))) : kalmanBucyMean G Γ S₀ m₀ y s =
@@ -331,34 +365,40 @@ private lemma kalmanBucyMean_eq_cov_mulVec_precision_of_isUnit [DecidableEq ι] 
   rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, hCovInv, Matrix.mulVec_smul, Matrix.mulVec_mulVec,
     ← Matrix.mul_assoc, ← Matrix.smul_mulVec, ← hGain, Matrix.sub_mulVec, Matrix.one_mulVec,
     kalmanBucyMean_def, Matrix.mulVec_sub, Matrix.mulVec_mulVec]; abel
+
 /-- Push-through gain identity $K_\tau = \tau \Sigma_\tau G^\top \Gamma^{-1}$ on $\tau \ge 0$. -/
 theorem kalmanBucyGain_eq_smul_cov_mul_inv (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ}
     {S₀ : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ) (hS₀ : S₀.PosSemidef) (hΓ : Γ.PosDef) :
     kalmanBucyGain G Γ S₀ τ = τ • (kalmanBucyCov G Γ S₀ τ * Gᵀ * Γ⁻¹) :=
   kalmanBucyGain_eq_smul_cov_mul_inv_of_isUnit G S₀ hΓ.isUnit
     (posDef_kalmanBucyInnov G hτ hS₀ hΓ).isUnit
+
 /-- Woodbury precision identity $\Sigma_\tau = (\Sigma_0^{-1} + \tau G^\top \Gamma^{-1} G)^{-1}$. -/
 theorem kalmanBucyCov_eq_inv_precision [DecidableEq ι] (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ}
     {S₀ : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ) (hS₀ : S₀.PosDef) (hΓ : Γ.PosDef) :
     kalmanBucyCov G Γ S₀ τ = (S₀⁻¹ + τ • (Gᵀ * Γ⁻¹ * G))⁻¹ :=
   kalmanBucyCov_eq_inv_precision_of_isUnit G hS₀.isUnit hΓ.isUnit
     (posDef_kalmanBucyInnov G hτ hS₀.posSemidef hΓ).isUnit
+
 /-- Strict positive definiteness of `kalmanBucyCov G Γ S₀ τ` on $\tau \ge 0$. -/
 theorem posDef_kalmanBucyCov (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ} {S₀ : Matrix ι ι ℝ} {τ : ℝ}
     (hτ : 0 ≤ τ) (hS₀ : S₀.PosDef) (hΓ : Γ.PosDef) : (kalmanBucyCov G Γ S₀ τ).PosDef := by
   classical
   rw [kalmanBucyCov_eq_inv_precision G hτ hS₀ hΓ]
   exact (posDef_kalmanBucyPrecision G hτ hS₀ hΓ).inv
+
 /-- Symmetry of `kalmanBucyCov G Γ S₀ τ` on $\tau \ge 0$. -/
 theorem isSymm_kalmanBucyCov (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ} {S₀ : Matrix ι ι ℝ} {τ : ℝ}
     (hτ : 0 ≤ τ) (hS₀ : S₀.PosDef) (hΓ : Γ.PosDef) : (kalmanBucyCov G Γ S₀ τ).IsSymm :=
   (posDef_kalmanBucyCov G hτ hS₀ hΓ).isHermitian.isSymm
+
 /-- Precision update $\Sigma_\tau^{-1} = \Sigma_0^{-1} + \tau G^\top \Gamma^{-1} G$. -/
 theorem inv_kalmanBucyCov_eq_precision [DecidableEq ι] (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ}
     {S₀ : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ) (hS₀ : S₀.PosDef) (hΓ : Γ.PosDef) :
     (kalmanBucyCov G Γ S₀ τ)⁻¹ = S₀⁻¹ + τ • (Gᵀ * Γ⁻¹ * G) := by
   rw [kalmanBucyCov_eq_inv_precision G hτ hS₀ hΓ, Matrix.nonsing_inv_nonsing_inv _
     ((Matrix.isUnit_iff_isUnit_det _).mp (posDef_kalmanBucyPrecision G hτ hS₀ hΓ).isUnit)]
+
 /-- Precision-weighted mean `Στ *ᵥ (S₀⁻¹ *ᵥ m₀ + τ • ((Gᵀ * Γ⁻¹) *ᵥ y))`. -/
 theorem kalmanBucyMean_eq_cov_mulVec_precision [DecidableEq ι] (G : Matrix κ ι ℝ)
     {Γ : Matrix κ κ ℝ} {S₀ : Matrix ι ι ℝ} (m₀ : ι → ℝ) (y : κ → ℝ) {τ : ℝ}
@@ -366,6 +406,7 @@ theorem kalmanBucyMean_eq_cov_mulVec_precision [DecidableEq ι] (G : Matrix κ �
       kalmanBucyCov G Γ S₀ τ *ᵥ (S₀⁻¹ *ᵥ m₀ + τ • ((Gᵀ * Γ⁻¹) *ᵥ y)) :=
   kalmanBucyMean_eq_cov_mulVec_precision_of_isUnit G m₀ y hS₀.isUnit hΓ.isUnit
     (posDef_kalmanBucyInnov G hτ hS₀.posSemidef hΓ).isUnit
+
 /-- Exact Kalman–Bucy covariance ODE `Σ' = -Σ * Gᵀ * Γ⁻¹ * G * Σ` on `0 ≤ τ`. -/
 theorem hasDerivAt_kalmanBucyCov (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ} {S₀ : Matrix ι ι ℝ}
     {τ : ℝ} (hτ : 0 ≤ τ) (hS₀ : S₀.PosDef) (hΓ : Γ.PosDef) : HasDerivAt (kalmanBucyCov G Γ S₀)
@@ -386,6 +427,7 @@ theorem hasDerivAt_kalmanBucyCov (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ} 
   refine hasDerivAt_matrix_iff.mpr fun i j ↦ ?_
   rw [← hTarget]; exact (hInv i j).congr_of_eventuallyEq
     (hEvEq.mono fun s hs ↦ congrFun (congrFun hs i) j)
+
 /-- Linearized precision derivative $(\Sigma_\tau^{-1})' = G^\top \Gamma^{-1} G$ on $\tau \ge 0$. -/
 theorem hasDerivAt_inv_kalmanBucyCov [DecidableEq ι] (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ}
     {S₀ : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ) (hS₀ : S₀.PosDef) (hΓ : Γ.PosDef) :
@@ -396,6 +438,7 @@ theorem hasDerivAt_inv_kalmanBucyCov [DecidableEq ι] (G : Matrix κ ι ℝ) {Γ
     simp only [Matrix.mul_assoc]
   rw [hAssoc] at hODE
   exact hasDerivAt_nonsing_inv_of_riccati (posDef_kalmanBucyCov G hτ hS₀ hΓ).isUnit hODE
+
 /-- Exact Kalman–Bucy mean ODE `μ' = -(Σ * Gᵀ * Γ⁻¹) *ᵥ (G *ᵥ μ - y)` on `0 ≤ τ`. -/
 theorem hasDerivAt_kalmanBucyMean (G : Matrix κ ι ℝ) {Γ : Matrix κ κ ℝ} {S₀ : Matrix ι ι ℝ}
     (m₀ : ι → ℝ) (y : κ → ℝ) {τ : ℝ} (hτ : 0 ≤ τ) (hS₀ : S₀.PosDef) (hΓ : Γ.PosDef) :
@@ -433,41 +476,52 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Langevin precision $e^{-\tau}\Sigma_0^{-1} + (1-e^{-\tau})\Sigma_{\mathrm{post}}^{-1}$. -/
 noncomputable def langevinPrecision (S₀ Spost : Matrix ι ι ℝ) (τ : ℝ) : Matrix ι ι ℝ :=
   Real.exp (-τ) • S₀⁻¹ + (1 - Real.exp (-τ)) • Spost⁻¹
+
 /-- Definitional unfolding of `langevinPrecision S₀ Spost τ`. -/
 lemma langevinPrecision_def (S₀ Spost : Matrix ι ι ℝ) (τ : ℝ) :
     langevinPrecision S₀ Spost τ = Real.exp (-τ) • S₀⁻¹ + (1 - Real.exp (-τ)) • Spost⁻¹ := rfl
+
 /-- Entry `(i, j)` of `langevinPrecision S₀ Spost τ`. -/
 @[simp, grind =] lemma langevinPrecision_apply (S₀ Spost : Matrix ι ι ℝ) (τ : ℝ) (i j : ι) :
     langevinPrecision S₀ Spost τ i j =
       Real.exp (-τ) * S₀⁻¹ i j + (1 - Real.exp (-τ)) * Spost⁻¹ i j := rfl
+
 /-- Langevin covariance $\Sigma^{\mathrm{OU}}_\tau = (\Lambda^{\mathrm{OU}}_\tau)^{-1}$. -/
 noncomputable def langevinCov (S₀ Spost : Matrix ι ι ℝ) (τ : ℝ) : Matrix ι ι ℝ :=
   (langevinPrecision S₀ Spost τ)⁻¹
+
 /-- Definitional unfolding of `langevinCov S₀ Spost τ`. -/
 lemma langevinCov_def (S₀ Spost : Matrix ι ι ℝ) (τ : ℝ) :
     langevinCov S₀ Spost τ = (langevinPrecision S₀ Spost τ)⁻¹ := rfl
+
 /-- Entry `(i, j)` of `langevinCov S₀ Spost τ`. -/
 @[simp, grind =] lemma langevinCov_apply (S₀ Spost : Matrix ι ι ℝ) (τ : ℝ) (i j : ι) :
     langevinCov S₀ Spost τ i j = (langevinPrecision S₀ Spost τ)⁻¹ i j := rfl
+
 /-- Langevin mean `mpost + exp (-τ) • ((langevinCov S₀ Spost τ * S₀⁻¹) *ᵥ (m₀ - mpost))`. -/
 noncomputable def langevinMean (S₀ Spost : Matrix ι ι ℝ) (m₀ mpost : ι → ℝ) (τ : ℝ) : ι → ℝ :=
   mpost + Real.exp (-τ) • ((langevinCov S₀ Spost τ * S₀⁻¹) *ᵥ (m₀ - mpost))
+
 /-- Definitional unfolding of `langevinMean S₀ Spost m₀ mpost τ`. -/
 lemma langevinMean_def (S₀ Spost : Matrix ι ι ℝ) (m₀ mpost : ι → ℝ) (τ : ℝ) :
     langevinMean S₀ Spost m₀ mpost τ =
       mpost + Real.exp (-τ) • ((langevinCov S₀ Spost τ * S₀⁻¹) *ᵥ (m₀ - mpost)) := rfl
+
 /-- Coordinate `i` of `langevinMean S₀ Spost m₀ mpost τ`. -/
 @[simp, grind =] lemma langevinMean_apply (S₀ Spost : Matrix ι ι ℝ) (m₀ mpost : ι → ℝ)
     (τ : ℝ) (i : ι) : langevinMean S₀ Spost m₀ mpost τ i =
       mpost i + Real.exp (-τ) * ((langevinCov S₀ Spost τ * S₀⁻¹) *ᵥ (m₀ - mpost)) i := rfl
+
 /-- At $\tau = 0$, `langevinPrecision S₀ Spost 0 = S₀⁻¹`. -/
 @[simp] theorem langevinPrecision_zero (S₀ Spost : Matrix ι ι ℝ) :
     langevinPrecision S₀ Spost 0 = S₀⁻¹ := by simp [langevinPrecision_def]
+
 /-- At $\tau = 0$, for invertible $\Sigma_0$, `langevinCov S₀ Spost 0 = S₀`. -/
 theorem langevinCov_zero {S₀ : Matrix ι ι ℝ} (Spost : Matrix ι ι ℝ) (hS₀ : IsUnit S₀) :
     langevinCov S₀ Spost 0 = S₀ := by
   rw [langevinCov_def, langevinPrecision_zero,
     Matrix.nonsing_inv_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det S₀).mp hS₀)]
+
 /-- At $\tau = 0$, for invertible $\Sigma_0$, `langevinMean S₀ Spost m₀ mpost 0 = m₀`. -/
 theorem langevinMean_zero {S₀ : Matrix ι ι ℝ} (Spost : Matrix ι ι ℝ) (m₀ mpost : ι → ℝ)
     (hS₀ : IsUnit S₀) : langevinMean S₀ Spost m₀ mpost 0 = m₀ := by
@@ -475,30 +529,36 @@ theorem langevinMean_zero {S₀ : Matrix ι ι ℝ} (Spost : Matrix ι ι ℝ) (
     Matrix.mul_nonsing_inv S₀ ((Matrix.isUnit_iff_isUnit_det S₀).mp hS₀)
   rw [langevinMean_def, langevinCov_zero Spost hS₀, neg_zero, Real.exp_zero, one_smul, hInv,
     Matrix.one_mulVec, add_sub_cancel]
+
 /-- Strict positive definiteness of `langevinPrecision S₀ Spost τ` on $\tau \ge 0$. -/
 theorem posDef_langevinPrecision {S₀ Spost : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ)
     (hS₀ : S₀.PosDef) (hSpost : Spost.PosDef) : (langevinPrecision S₀ Spost τ).PosDef := by
   rw [langevinPrecision_def]
   exact (hS₀.inv.smul (Real.exp_pos (-τ))).add_posSemidef
     (hSpost.inv.posSemidef.smul (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr hτ))))
+
 /-- Symmetry of `langevinPrecision S₀ Spost τ` on $\tau \ge 0$. -/
 theorem isSymm_langevinPrecision {S₀ Spost : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ)
     (hS₀ : S₀.PosDef) (hSpost : Spost.PosDef) : (langevinPrecision S₀ Spost τ).IsSymm :=
   (posDef_langevinPrecision hτ hS₀ hSpost).isHermitian.isSymm
+
 /-- Strict positive definiteness of `langevinCov S₀ Spost τ` on $\tau \ge 0$. -/
 theorem posDef_langevinCov {S₀ Spost : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ)
     (hS₀ : S₀.PosDef) (hSpost : Spost.PosDef) : (langevinCov S₀ Spost τ).PosDef :=
   (posDef_langevinPrecision hτ hS₀ hSpost).inv
+
 /-- Symmetry of `langevinCov S₀ Spost τ` on $\tau \ge 0$. -/
 theorem isSymm_langevinCov {S₀ Spost : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ)
     (hS₀ : S₀.PosDef) (hSpost : Spost.PosDef) : (langevinCov S₀ Spost τ).IsSymm :=
   (posDef_langevinCov hτ hS₀ hSpost).isHermitian.isSymm
+
 /-- Inverse relation `(langevinCov S₀ Spost τ)⁻¹ = langevinPrecision S₀ Spost τ` on $\tau \ge 0$. -/
 theorem inv_langevinCov {S₀ Spost : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ)
     (hS₀ : S₀.PosDef) (hSpost : Spost.PosDef) :
     (langevinCov S₀ Spost τ)⁻¹ = langevinPrecision S₀ Spost τ :=
   Matrix.nonsing_inv_nonsing_inv _
     ((Matrix.isUnit_iff_isUnit_det _).mp (posDef_langevinPrecision hτ hS₀ hSpost).isUnit)
+
 /-- Relaxation ODE `Λ' = Spost⁻¹ - langevinPrecision S₀ Spost τ`. -/
 theorem hasDerivAt_langevinPrecision (S₀ Spost : Matrix ι ι ℝ) (τ : ℝ) :
     HasDerivAt (langevinPrecision S₀ Spost) (Spost⁻¹ - langevinPrecision S₀ Spost τ) τ := by
@@ -509,6 +569,7 @@ theorem hasDerivAt_langevinPrecision (S₀ Spost : Matrix ι ι ℝ) (τ : ℝ) 
       (Spost⁻¹ - langevinPrecision S₀ Spost τ) i j := by
     simp only [Matrix.sub_apply, langevinPrecision_apply]; ring
   rwa [heq] at h1
+
 /-- Langevin Riccati ODE `Σ' = -Σ * Spost⁻¹ * Σ + Σ` on $\tau \ge 0$. -/
 theorem hasDerivAt_langevinCov {S₀ Spost : Matrix ι ι ℝ} {τ : ℝ} (hτ : 0 ≤ τ)
     (hS₀ : S₀.PosDef) (hSpost : Spost.PosDef) : HasDerivAt (langevinCov S₀ Spost)
@@ -525,6 +586,7 @@ theorem hasDerivAt_langevinCov {S₀ Spost : Matrix ι ι ℝ} {τ : ℝ} (hτ :
           Matrix.sub_apply, Matrix.neg_apply, Matrix.mul_assoc]; ring
       _ = -Λ⁻¹ * Spost⁻¹ * Λ⁻¹ + Λ⁻¹ := by rw [hL, Matrix.one_mul]
   rw [langevinCov_def, ← halg]; exact hInvDeriv
+
 /-- Langevin mean ODE `m' = -(Σ * Spost⁻¹) *ᵥ (m - mpost)` on $\tau \ge 0$. -/
 theorem hasDerivAt_langevinMean {S₀ Spost : Matrix ι ι ℝ} (m₀ mpost : ι → ℝ) {τ : ℝ}
     (hτ : 0 ≤ τ) (hS₀ : S₀.PosDef) (hSpost : Spost.PosDef) :
@@ -548,6 +610,7 @@ theorem hasDerivAt_langevinMean {S₀ Spost : Matrix ι ι ℝ} (m₀ mpost : ι
   refine hasDerivAt_pi.mpr fun i ↦ ?_
   rw [← halg]; exact ((hasDerivAt_matrix_mulVec_entry hCov hu i).const_add (mpost i)
     ).congr_of_eventuallyEq (Eventually.of_forall fun s ↦ congrFun (hfn s) i)
+
 /-- Convergence `langevinPrecision S₀ Spost τ → Spost⁻¹` as `τ → +∞`. -/
 theorem tendsto_langevinPrecision_atTop (S₀ Spost : Matrix ι ι ℝ) :
     Tendsto (langevinPrecision S₀ Spost) atTop (𝓝 Spost⁻¹) := by
@@ -555,6 +618,7 @@ theorem tendsto_langevinPrecision_atTop (S₀ Spost : Matrix ι ι ℝ) :
     Real.tendsto_exp_atBot.comp tendsto_neg_atTop_atBot
   have hlim : (0 : ℝ) • S₀⁻¹ + (1 - (0 : ℝ)) • Spost⁻¹ = Spost⁻¹ := by simp
   rw [← hlim]; exact (hexp.smul_const S₀⁻¹).add (((tendsto_const_nhds.sub hexp)).smul_const Spost⁻¹)
+
 /-- Convergence `langevinCov S₀ Spost τ → Spost` as `τ → +∞` when `Spost.PosDef`. -/
 theorem tendsto_langevinCov_atTop (S₀ : Matrix ι ι ℝ) {Spost : Matrix ι ι ℝ}
     (hSpost : Spost.PosDef) : Tendsto (langevinCov S₀ Spost) atTop (𝓝 Spost) := by
@@ -564,6 +628,7 @@ theorem tendsto_langevinCov_atTop (S₀ : Matrix ι ι ℝ) {Spost : Matrix ι �
     (continuousAt_matrix_nonsing_inv hSpost.inv.isUnit).tendsto.comp
       (tendsto_langevinPrecision_atTop S₀ Spost)
   rwa [hInvInv] at hComp
+
 /-- Convergence `langevinMean S₀ Spost m₀ mpost τ → mpost` as `τ → +∞` when `Spost.PosDef`. -/
 theorem tendsto_langevinMean_atTop (S₀ : Matrix ι ι ℝ) {Spost : Matrix ι ι ℝ}
     (m₀ mpost : ι → ℝ) (hSpost : Spost.PosDef) :
@@ -587,24 +652,31 @@ variable {ι κ : Type*}
 /-- Entrywise Bochner interval integral $\int_a^b R_s\,\mathrm{d}s$ over $[a, b]$. -/
 noncomputable def matrixIntervalIntegral (R : ℝ → Matrix ι κ ℝ) (a b : ℝ) : Matrix ι κ ℝ :=
   Matrix.of fun i j ↦ ∫ s in a..b, R s i j
+
 /-- Definitional unfolding of `matrixIntervalIntegral R a b`. -/
 lemma matrixIntervalIntegral_def (R : ℝ → Matrix ι κ ℝ) (a b : ℝ) :
     matrixIntervalIntegral R a b = Matrix.of fun i j ↦ ∫ s in a..b, R s i j := rfl
+
 /-- Entry `(i, j)` of `matrixIntervalIntegral R a b`. -/
 @[simp, grind =] lemma matrixIntervalIntegral_apply (R : ℝ → Matrix ι κ ℝ) (a b : ℝ)
     (i : ι) (j : κ) : matrixIntervalIntegral R a b i j = ∫ s in a..b, R s i j := rfl
+
 /-- Over $[a, a]$, `matrixIntervalIntegral R a a = 0`. -/
 @[simp] lemma matrixIntervalIntegral_same (R : ℝ → Matrix ι κ ℝ) (a : ℝ) :
     matrixIntervalIntegral R a a = 0 := by ext i j; simp
+
 /-- The interval integral of `0` vanishes. -/
 @[simp] lemma matrixIntervalIntegral_zero (a b : ℝ) :
     matrixIntervalIntegral (0 : ℝ → Matrix ι κ ℝ) a b = 0 := by ext i j; simp
+
 /-- The interval integral of a constant matrix $M$ over $[a, b]$ equals $(b - a) \bullet M$. -/
 @[simp] lemma matrixIntervalIntegral_const (M : Matrix ι κ ℝ) (a b : ℝ) :
     matrixIntervalIntegral (fun _ ↦ M) a b = (b - a) • M := by ext i j; simp
+
 /-- Commutation of `matrixIntervalIntegral` with matrix transposition. -/
 lemma transpose_matrixIntervalIntegral (R : ℝ → Matrix ι κ ℝ) (a b : ℝ) :
     (matrixIntervalIntegral R a b)ᵀ = matrixIntervalIntegral (fun s ↦ (R s)ᵀ) a b := rfl
+
 /-- `matrixIntervalIntegral R a b` is positive semidefinite for $a \le b$ and $R_s \succeq 0$. -/
 theorem posSemidef_matrixIntervalIntegral [Finite ι] {R : ℝ → Matrix ι ι ℝ} {a b : ℝ}
     (hab : a ≤ b) (hInt : ∀ i j, IntervalIntegrable (fun s ↦ R s i j) volume a b)
@@ -693,6 +765,7 @@ theorem hasDerivAt_inv_mul_mul_inv_of_riccati_lyapunov {S P : ℝ → Matrix ι 
   refine hasDerivAt_matrix_iff.mpr fun i j ↦ ?_
   rw [← halg]; exact hasDerivAt_matrix_mul_entry
     (fun r c ↦ hasDerivAt_matrix_mul_entry hSinve hPe r c) hSinve i j
+
 /-- Conjugated identity `(S τ)⁻¹ * P τ * (S τ)⁻¹ = matrixIntervalIntegral R 0 τ` when `P 0 = 0`. -/
 theorem inv_mul_mul_inv_eq_matrixIntervalIntegral {S P H R : ℝ → Matrix ι ι ℝ} {τ : ℝ}
     (hτ : 0 ≤ τ) (hUnit : ∀ s ∈ Icc 0 τ, IsUnit (S s))
@@ -708,6 +781,7 @@ theorem inv_mul_mul_inv_eq_matrixIntervalIntegral {S P H R : ℝ → Matrix ι �
   rw [matrixIntervalIntegral_apply,
     intervalIntegral.integral_eq_sub_of_hasDerivAt hDerivEntry (hInt i j), hP₀,
     Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_apply, sub_zero]
+
 /-- Integrating-factor solution `P τ = S τ * matrixIntervalIntegral R 0 τ * S τ` when `P 0 = 0`. -/
 theorem coupled_lyapunov_eq_mul_matrixIntervalIntegral {S P H R : ℝ → Matrix ι ι ℝ} {τ : ℝ}
     (hτ : 0 ≤ τ) (hUnit : ∀ s ∈ Icc 0 τ, IsUnit (S s))
@@ -722,6 +796,7 @@ theorem coupled_lyapunov_eq_mul_matrixIntervalIntegral {S P H R : ℝ → Matrix
           rw [Matrix.mul_nonsing_inv _ hdet, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mul,
             Matrix.mul_one]
     _ = S τ * matrixIntervalIntegral R 0 τ * S τ := by simp only [Matrix.mul_assoc, ← hConj]
+
 /-- Horizon-$[0, T]$ form of `coupled_lyapunov_eq_mul_matrixIntervalIntegral` on `Icc 0 T`. -/
 theorem coupled_lyapunov_eq_mul_matrixIntervalIntegral_on_Icc {S P H R : ℝ → Matrix ι ι ℝ}
     {T τ : ℝ} (hτ : τ ∈ Icc 0 T) (hUnit : ∀ s ∈ Icc 0 T, IsUnit (S s))
@@ -733,6 +808,7 @@ theorem coupled_lyapunov_eq_mul_matrixIntervalIntegral_on_Icc {S P H R : ℝ →
     (fun s hs ↦ hUnit s (Icc_subset_Icc_right hτ.2 hs))
     (fun s hs ↦ hS s (Icc_subset_Icc_right hτ.2 hs))
     (fun s hs ↦ hP s (Icc_subset_Icc_right hτ.2 hs)) hP₀ hInt
+
 /-- Constant-forcing identity `P τ = (τ * Δτ) • (S τ * Ω * S τ)` for `P 0 = 0` and `0 ≤ τ`. -/
 theorem coupled_lyapunov_eq_smul_of_const_forcing {S P H : ℝ → Matrix ι ι ℝ}
     (Δτ : ℝ) (Ω : Matrix ι ι ℝ) {τ : ℝ} (hτ : 0 ≤ τ) (hUnit : ∀ s ∈ Icc 0 τ, IsUnit (S s))
@@ -742,6 +818,7 @@ theorem coupled_lyapunov_eq_smul_of_const_forcing {S P H : ℝ → Matrix ι ι 
   have hSol := coupled_lyapunov_eq_mul_matrixIntervalIntegral hτ hUnit hS hP hP₀
     (fun _ _ ↦ intervalIntegrable_const)
   rw [hSol, matrixIntervalIntegral_const, sub_zero, smul_smul, Matrix.mul_smul, Matrix.smul_mul]
+
 /-- Constant-forcing identity at `τ = 1`: `P 1 = Δτ • (S 1 * Ω * S 1)`. -/
 theorem coupled_lyapunov_one_eq_smul_of_const_forcing {S P H : ℝ → Matrix ι ι ℝ}
     (Δτ : ℝ) (Ω : Matrix ι ι ℝ) (hUnit : ∀ s ∈ Icc 0 1, IsUnit (S s))
@@ -750,6 +827,7 @@ theorem coupled_lyapunov_one_eq_smul_of_const_forcing {S P H : ℝ → Matrix ι
     (hP₀ : P 0 = 0) : P 1 = Δτ • (S 1 * Ω * S 1) := by
   simpa only [one_mul] using
     coupled_lyapunov_eq_smul_of_const_forcing Δτ Ω zero_le_one hUnit hS hP hP₀
+
 /-- Strict Loewner excess `(P 1 - (Δτ / 2) • (S 1 * Ω * S 1)).PosDef` at `τ = 1`. -/
 theorem posDef_coupled_lyapunov_one_sub_half_smul {S P H : ℝ → Matrix ι ι ℝ}
     {Δτ : ℝ} {Ω : Matrix ι ι ℝ} (hΔτ : 0 < Δτ) (hΩ : Ω.PosDef) (hSymm : (S 1).IsSymm)
@@ -766,6 +844,7 @@ theorem posDef_coupled_lyapunov_one_sub_half_smul {S P H : ℝ → Matrix ι ι 
   rw [hDiff, hEq]
   exact ((Matrix.IsUnit.posDef_star_right_conjugate_iff (hUnit 1 ⟨zero_le_one, le_rfl⟩)).mpr
     hΩ).smul (half_pos hΔτ)
+
 /-- Lower Loewner bound `(P τ).PosSemidef` for symmetric `S τ` and `(R s).PosSemidef`. -/
 theorem posSemidef_coupled_lyapunov_of_posSemidef {S P H R : ℝ → Matrix ι ι ℝ} {τ : ℝ}
     (hτ : 0 ≤ τ) (hUnit : ∀ s ∈ Icc 0 τ, IsUnit (S s))
@@ -778,6 +857,7 @@ theorem posSemidef_coupled_lyapunov_of_posSemidef {S P H R : ℝ → Matrix ι �
   have hEq : S τ * matrixIntervalIntegral R 0 τ * S τ =
       S τ * matrixIntervalIntegral R 0 τ * (S τ)ᴴ := by rw [hConj]
   rw [hEq]; exact (posSemidef_matrixIntervalIntegral hτ hInt hPSD).mul_mul_conjTranspose_same (S τ)
+
 /-- Two-sided Loewner sandwich `0 ≼ P τ ≼ τ • (S τ * M * S τ)` for `0 ≼ R s ≼ M` on `[0, τ]`. -/
 theorem coupled_lyapunov_loewner_bounds {S P H R : ℝ → Matrix ι ι ℝ} {M : Matrix ι ι ℝ} {τ : ℝ}
     (hτ : 0 ≤ τ) (hUnit : ∀ s ∈ Icc 0 τ, IsUnit (S s))
@@ -809,14 +889,18 @@ section PlanarWitnesses
 /-- Coupled non-diagonal symmetric $2 \times 2$ matrix `![![2, 1], ![1, 2]]` on `Fin 2`. -/
 def planarCoupledCovFinTwo : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun | 0, 0 => 2 | 0, 1 => 1 | 1, 0 => 1 | 1, 1 => 2
+
 /-- Definitional unfolding of `planarCoupledCovFinTwo`. -/
 lemma planarCoupledCovFinTwo_def :
     planarCoupledCovFinTwo = Matrix.of fun | 0, 0 => 2 | 0, 1 => 1 | 1, 0 => 1 | 1, 1 => 2 := rfl
+
 /-- Entry `(i, j)` of `planarCoupledCovFinTwo`. -/
 @[simp, grind =] lemma planarCoupledCovFinTwo_apply (i j : Fin 2) :
     planarCoupledCovFinTwo i j = if i = j then 2 else 1 := by fin_cases i <;> fin_cases j <;> rfl
+
 /-- Off-diagonal entry `(0, 1)` of `planarCoupledCovFinTwo` is nonzero. -/
 theorem planarCoupledCovFinTwo_offDiag_ne_zero : planarCoupledCovFinTwo 0 1 ≠ 0 := by simp
+
 /-- Strict positive definiteness of `planarCoupledCovFinTwo` on `Fin 2`. -/
 theorem posDef_planarCoupledCovFinTwo : planarCoupledCovFinTwo.PosDef := by
   have hSymm : planarCoupledCovFinTwo.IsSymm := by ext i j; fin_cases i <;> fin_cases j <;> simp
@@ -831,6 +915,7 @@ theorem posDef_planarCoupledCovFinTwo : planarCoupledCovFinTwo.PosDef := by
   rw [hquad]; rcases hne with h0 | h1
   · nlinarith [sq_pos_of_ne_zero h0, sq_nonneg (v 1), sq_nonneg (v 0 + v 1)]
   · nlinarith [sq_pos_of_ne_zero h1, sq_nonneg (v 0), sq_nonneg (v 0 + v 1)]
+
 /-- For all $\tau \ge 0$, `kalmanBucyCov 1 1 planarCoupledCovFinTwo τ` is coupled off-diagonal. -/
 theorem kalmanBucyCov_planarCoupledCovFinTwo_offDiag_ne_zero {τ : ℝ} (hτ : 0 ≤ τ) :
     kalmanBucyCov (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 planarCoupledCovFinTwo τ 0 1 ≠ 0 := by
@@ -863,6 +948,7 @@ theorem kalmanBucyCov_planarCoupledCovFinTwo_offDiag_ne_zero {τ : ℝ} (hτ : 0
       (by intro hc; have := congrFun hc 0; norm_num at this)
     simpa [dotProduct, Matrix.mulVec, Fin.sum_univ_two] using hq
   linarith
+
 /-- Non-diagonal `Fin 2` witness for Kalman–Bucy homotopy and coupled Riccati–Lyapunov excess. -/
 theorem exists_kalmanBucy_and_coupled_lyapunov_fin_two {Δτ : ℝ} (hΔτ : 0 < Δτ) :
     ∃ (S₀ G Γ Ω : Matrix (Fin 2) (Fin 2) ℝ) (P : ℝ → Matrix (Fin 2) (Fin 2) ℝ),

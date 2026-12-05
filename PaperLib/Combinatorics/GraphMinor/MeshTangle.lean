@@ -102,18 +102,22 @@ open _root_.Combinatorics.Grid
     (u.2 = v.2 → min (u.1 : ℕ) (v.1 : ℕ) % 2 = (u.2 : ℕ) % 2)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun hc ↦ by rw [min_comm, hc]; exact h.2 hc.symm⟩⟩
   loopless := ⟨fun u h ↦ (rectGridGraph n (2 * m)).loopless.irrefl u h.1⟩
+
 /-- Adjacency characterization in `PaperLib.Combinatorics.Grid.elementaryWallGrid`. -/
 @[simp, grind =] lemma elementaryWallGrid_adj {n m : ℕ} {u v : Fin n × Fin (2 * m)} :
     (elementaryWallGrid n m).Adj u v ↔ (rectGridGraph n (2 * m)).Adj u v ∧
       (u.2 = v.2 → min (u.1 : ℕ) (v.1 : ℕ) % 2 = (u.2 : ℕ) % 2) := Iff.rfl
+
 /-- Adjacency in `PaperLib.Combinatorics.Grid.elementaryWallGrid` is decidable. -/
 instance instDecidableRelElementaryWallGridAdj (n m : ℕ) :
     DecidableRel (elementaryWallGrid n m).Adj :=
   fun u v ↦ inferInstanceAs (Decidable ((rectGridGraph n (2 * m)).Adj u v ∧
     (u.2 = v.2 → min (u.1 : ℕ) (v.1 : ℕ) % 2 = (u.2 : ℕ) % 2)))
+
 /-- `elementaryWallGrid n m` is a spanning subgraph of `rectGridGraph n (2 * m)`. -/
 theorem elementaryWallGrid_le_rectGridGraph (n m : ℕ) :
     elementaryWallGrid n m ≤ rectGridGraph n (2 * m) := fun _ _ h ↦ h.1
+
 /-- Every `elementaryWallGrid n m` is bipartite. -/
 theorem isBipartite_elementaryWallGrid (n m : ℕ) : (elementaryWallGrid n m).IsBipartite :=
   let ⟨c⟩ := isBipartite_rectGridGraph n (2 * m)
@@ -122,9 +126,11 @@ theorem isBipartite_elementaryWallGrid (n m : ℕ) : (elementaryWallGrid n m).Is
 /-- Vertices of `elementaryWallGrid n m` of degree at least $2$. -/
 @[expose] def elementaryWallVertices (n m : ℕ) : Set (Fin n × Fin (2 * m)) :=
   {v | 2 ≤ (elementaryWallGrid n m).degree v}
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.elementaryWallVertices`. -/
 lemma elementaryWallVertices_def (n m : ℕ) :
     elementaryWallVertices n m = {v | 2 ≤ (elementaryWallGrid n m).degree v} := rfl
+
 /-- Membership characterization for `PaperLib.Combinatorics.Grid.elementaryWallVertices`. -/
 @[simp, grind =] lemma mem_elementaryWallVertices_iff {n m : ℕ} {v : Fin n × Fin (2 * m)} :
     v ∈ elementaryWallVertices n m ↔ 2 ≤ (elementaryWallGrid n m).degree v := Iff.rfl
@@ -132,12 +138,15 @@ lemma elementaryWallVertices_def (n m : ℕ) :
 /-- The elementary $(n \times m)$-wall obtained by deleting vertices of degree at most $1$. -/
 @[expose] def elementaryWall (n m : ℕ) : _root_.SimpleGraph (elementaryWallVertices n m) :=
   (elementaryWallGrid n m).induce (elementaryWallVertices n m)
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.elementaryWall`. -/
 lemma elementaryWall_def (n m : ℕ) :
     elementaryWall n m = (elementaryWallGrid n m).induce (elementaryWallVertices n m) := rfl
+
 /-- Adjacency characterization in `PaperLib.Combinatorics.Grid.elementaryWall`. -/
 @[simp, grind =] lemma elementaryWall_adj {n m : ℕ} {u v : elementaryWallVertices n m} :
     (elementaryWall n m).Adj u v ↔ (elementaryWallGrid n m).Adj u.1 v.1 := Iff.rfl
+
 /-- Every elementary $(n \times m)$-wall is bipartite. -/
 theorem isBipartite_elementaryWall (n m : ℕ) : (elementaryWall n m).IsBipartite :=
   let ⟨c⟩ := isBipartite_elementaryWallGrid n m
@@ -160,25 +169,32 @@ open _root_.Combinatorics.Grid
 /-- A graph `G` contains an $(n \times m)$-wall if `elementaryWall n m` is a topological minor. -/
 @[expose] def IsWall (G : SimpleGraph V) (n m : ℕ) : Prop :=
   IsTopologicalMinor (elementaryWall n m) G
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.IsWall`. -/
 lemma isWall_def (G : SimpleGraph V) (n m : ℕ) :
     IsWall G n m = IsTopologicalMinor (elementaryWall n m) G := rfl
+
 /-- Unfolding characterization of `PaperLib.SimpleGraph.IsWall`. -/
 @[grind =] lemma isWall_iff {G : SimpleGraph V} {n m : ℕ} :
     IsWall G n m ↔ IsTopologicalMinor (elementaryWall n m) G := Iff.rfl
+
 /-- The elementary $(n \times m)$-wall contains an $(n \times m)$-wall. -/
 theorem isWall_elementaryWall (n m : ℕ) : IsWall (elementaryWall n m) n m :=
   IsTopologicalMinor.refl _
+
 /-- The pre-trimmed elementary wall grid contains an $(n \times m)$-wall. -/
 theorem isWall_elementaryWallGrid (n m : ℕ) : IsWall (elementaryWallGrid n m) n m :=
   (SimpleGraph.Embedding.induce (elementaryWallVertices n m)).toCopy.isTopologicalMinor
+
 /-- The $(n \times 2m)$-grid contains an $(n \times m)$-wall. -/
 theorem isWall_rectGridGraph (n m : ℕ) : IsWall (rectGridGraph n (2 * m)) n m :=
   (isWall_elementaryWallGrid n m).trans
     (SimpleGraph.Copy.ofLE _ _ (elementaryWallGrid_le_rectGridGraph n m)).isTopologicalMinor
+
 /-- Containing an $(n \times m)$-wall is monotone with respect to supergraphs. -/
 theorem IsWall.mono {G₁ G₂ : SimpleGraph V} {n m : ℕ} (hle : G₁ ≤ G₂) (h : IsWall G₁ n m) :
     IsWall G₂ n m := h.trans (SimpleGraph.Copy.ofLE G₁ G₂ hle).isTopologicalMinor
+
 /-- Every graph containing an $(n \times m)$-wall has `elementaryWall n m` as a minor. -/
 theorem IsWall.isMinor {G : SimpleGraph V} {n m : ℕ} (h : IsWall G n m) :
     IsMinor (elementaryWall n m) G := IsTopologicalMinor.isMinor h
@@ -232,41 +248,53 @@ variable {G : SimpleGraph V} {n m w h : ℕ}
 
 /-- The vertex set of the $i$-th horizontal path of a mesh. -/
 @[expose] def horizSet (M : Mesh G n m) (i : Fin n) : Set V := {v : V | v ∈ (M.horiz i).support}
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.Mesh.horizSet`. -/
 lemma horizSet_def (M : Mesh G n m) (i : Fin n) :
     M.horizSet i = {v : V | v ∈ (M.horiz i).support} := rfl
+
 /-- Membership characterization for `PaperLib.SimpleGraph.Mesh.horizSet`. -/
 @[simp, grind =] lemma mem_horizSet_iff {M : Mesh G n m} {i : Fin n} {v : V} :
     v ∈ M.horizSet i ↔ v ∈ (M.horiz i).support := Iff.rfl
+
 /-- The vertex set of the $j$-th vertical path of a mesh. -/
 @[expose] def vertSet (M : Mesh G n m) (j : Fin m) : Set V := {v : V | v ∈ (M.vert j).support}
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.Mesh.vertSet`. -/
 lemma vertSet_def (M : Mesh G n m) (j : Fin m) :
     M.vertSet j = {v : V | v ∈ (M.vert j).support} := rfl
+
 /-- Membership characterization for `PaperLib.SimpleGraph.Mesh.vertSet`. -/
 @[simp, grind =] lemma mem_vertSet_iff {M : Mesh G n m} {j : Fin m} {v : V} :
     v ∈ M.vertSet j ↔ v ∈ (M.vert j).support := Iff.rfl
+
 /-- Every horizontal path of a mesh has nonempty vertex set. -/
 theorem horizSet_nonempty (M : Mesh G n m) (i : Fin n) : (M.horizSet i).Nonempty :=
   ⟨M.horizStart i, Walk.start_mem_support _⟩
+
 /-- Every vertical path of a mesh has nonempty vertex set. -/
 theorem vertSet_nonempty (M : Mesh G n m) (j : Fin m) : (M.vertSet j).Nonempty :=
   ⟨M.vertStart j, Walk.start_mem_support _⟩
+
 /-- Every horizontal path meets every vertical path in a nonempty set of vertices. -/
 theorem inter_nonempty (M : Mesh G n m) (i : Fin n) (j : Fin m) :
     (M.horizSet i ∩ M.vertSet j).Nonempty :=
   let ⟨a, _, q, _, hsupp, _⟩ := M.inter_isPath i j
   ⟨a, (hsupp a).mp (Walk.start_mem_support q)⟩
+
 /-- The union of all vertex sets of horizontal and vertical paths of a mesh. -/
 @[expose] def vertexSet (M : Mesh G n m) : Set V :=
   (⋃ i : Fin n, M.horizSet i) ∪ (⋃ j : Fin m, M.vertSet j)
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.Mesh.vertexSet`. -/
 lemma vertexSet_def (M : Mesh G n m) :
     M.vertexSet = (⋃ i : Fin n, M.horizSet i) ∪ (⋃ j : Fin m, M.vertSet j) := rfl
+
 /-- Membership characterization for `PaperLib.SimpleGraph.Mesh.vertexSet`. -/
 @[grind =] lemma mem_vertexSet_iff {M : Mesh G n m} {v : V} :
     v ∈ M.vertexSet ↔ (∃ i : Fin n, v ∈ M.horizSet i) ∨ (∃ j : Fin m, v ∈ M.vertSet j) := by
   simp [vertexSet_def]
+
 /-- The union subgraph of a mesh `M` on `M.vertexSet`. -/
 @[expose] def graph (M : Mesh G n m) : SimpleGraph M.vertexSet where
   Adj u v := (∃ i : Fin n, s(u.1, v.1) ∈ (M.horiz i).edges) ∨
@@ -276,10 +304,12 @@ lemma vertexSet_def (M : Mesh G n m) :
   loopless := ⟨fun u h ↦ h.elim
     (fun ⟨i, hi⟩ ↦ G.loopless.irrefl u.1 ((M.horiz i).edges_subset_edgeSet hi))
     (fun ⟨j, hj⟩ ↦ G.loopless.irrefl u.1 ((M.vert j).edges_subset_edgeSet hj))⟩
+
 /-- Adjacency characterization in `PaperLib.SimpleGraph.Mesh.graph`. -/
 @[simp, grind =] lemma graph_adj {M : Mesh G n m} {u v : M.vertexSet} :
     M.graph.Adj u v ↔ (∃ i : Fin n, s(u.1, v.1) ∈ (M.horiz i).edges) ∨
       (∃ j : Fin m, s(u.1, v.1) ∈ (M.vert j).edges) := Iff.rfl
+
 /-- Every edge of `M.graph` is an edge of `G.induce M.vertexSet`. -/
 theorem graph_le_induce (M : Mesh G n m) : M.graph ≤ G.induce M.vertexSet := fun _ _ h ↦
   h.elim (fun ⟨i, hi⟩ ↦ (M.horiz i).edges_subset_edgeSet hi)
@@ -344,11 +374,14 @@ theorem inter_connected (M : Mesh G n m) (i : Fin n) (j : Fin m) :
 
 /-- A mesh is *bipartite* if its union graph `M.graph` is bipartite. -/
 @[expose] def IsBipartite (M : Mesh G n m) : Prop := M.graph.IsBipartite
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.Mesh.IsBipartite`. -/
 lemma isBipartite_def (M : Mesh G n m) : M.IsBipartite = M.graph.IsBipartite := rfl
+
 /-- Unfolding characterization of `PaperLib.SimpleGraph.Mesh.IsBipartite`. -/
 @[simp, grind =] lemma isBipartite_iff {M : Mesh G n m} :
     M.IsBipartite ↔ M.graph.IsBipartite := Iff.rfl
+
 /-- Every mesh in a bipartite graph is bipartite. -/
 theorem isBipartite_of_isBipartite (M : Mesh G n m) (hG : G.IsBipartite) : M.IsBipartite :=
   let ⟨c⟩ := hG
@@ -362,6 +395,7 @@ subpath (up to reversal) of some horizontal (resp. vertical) path of `M`. -/
     (M'.horiz i').support <:+: (M.horiz i).support.reverse) ∧
   (∀ j' : Fin m', ∃ j : Fin m, (M'.vert j').support <:+: (M.vert j).support ∨
     (M'.vert j').support <:+: (M.vert j).support.reverse)
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.Mesh.IsSubmesh`. -/
 lemma isSubmesh_def {n' m' n m : ℕ} (M' : Mesh G n' m') (M : Mesh G n m) :
     M'.IsSubmesh M = ((∀ i' : Fin n', ∃ i : Fin n,
@@ -369,6 +403,7 @@ lemma isSubmesh_def {n' m' n m : ℕ} (M' : Mesh G n' m') (M : Mesh G n m) :
       (M'.horiz i').support <:+: (M.horiz i).support.reverse) ∧
       (∀ j' : Fin m', ∃ j : Fin m, (M'.vert j').support <:+: (M.vert j).support ∨
         (M'.vert j').support <:+: (M.vert j).support.reverse)) := rfl
+
 /-- Unfolding characterization of `PaperLib.SimpleGraph.Mesh.IsSubmesh`. -/
 @[grind =] lemma isSubmesh_iff {n' m' n m : ℕ} {M' : Mesh G n' m'} {M : Mesh G n m} :
     M'.IsSubmesh M ↔ (∀ i' : Fin n', ∃ i : Fin n,
@@ -376,6 +411,7 @@ lemma isSubmesh_def {n' m' n m : ℕ} (M' : Mesh G n' m') (M : Mesh G n m) :
       (M'.horiz i').support <:+: (M.horiz i).support.reverse) ∧
       (∀ j' : Fin m', ∃ j : Fin m, (M'.vert j').support <:+: (M.vert j).support ∨
         (M'.vert j').support <:+: (M.vert j).support.reverse) := Iff.rfl
+
 /-- Every mesh is a submesh of itself. -/
 theorem IsSubmesh.refl (M : Mesh G n m) : M.IsSubmesh M :=
   ⟨fun i ↦ ⟨i, Or.inl List.infix_rfl⟩, fun j ↦ ⟨j, Or.inl List.infix_rfl⟩⟩
@@ -421,6 +457,7 @@ open PaperLib.SimpleGraph
   | 0, _ => .nil
   | k + 1, h => (rectGridRowWalk n m i k (by omega)).concat
       (by rw [rectGridGraph_adj_iff]; exact Or.inl ⟨rfl, Or.inl rfl⟩)
+
 /-- Vertical walk along column `j` of `rectGridGraph n m` from row `0` to row `k`. -/
 @[expose] def rectGridColWalk (n m : ℕ) (j : Fin m) :
     ∀ (k : ℕ) (h : k < n), (rectGridGraph n m).Walk (⟨0, by omega⟩, j) (⟨k, h⟩, j)
@@ -437,6 +474,7 @@ private lemma rectGridRowWalk_support (n m : ℕ) (i : Fin n) (k : ℕ) (h : k <
       rw [rectGridRowWalk, _root_.SimpleGraph.Walk.support_concat, ih (by omega),
         ← List.concat_eq_append]
       exact (List.ofFn_succ' (fun t : Fin (k + 2) ↦ (i, (⟨t.1, by omega⟩ : Fin m)))).symm
+
 private lemma rectGridColWalk_support (n m : ℕ) (j : Fin m) (k : ℕ) (h : k < n) :
     (rectGridColWalk n m j k h).support =
       List.ofFn fun t : Fin (k + 1) ↦ ((⟨t.1, by omega⟩ : Fin n), j) := by
@@ -446,10 +484,12 @@ private lemma rectGridColWalk_support (n m : ℕ) (j : Fin m) (k : ℕ) (h : k <
       rw [rectGridColWalk, _root_.SimpleGraph.Walk.support_concat, ih (by omega),
         ← List.concat_eq_append]
       exact (List.ofFn_succ' (fun t : Fin (k + 2) ↦ ((⟨t.1, by omega⟩ : Fin n), j))).symm
+
 private lemma mem_rectGridRowWalk_support (n m : ℕ) (i : Fin n) (hm : 0 < m)
     {v : Fin n × Fin m} : v ∈ (rectGridRowWalk n m i (m - 1) (by omega)).support ↔ v.1 = i := by
   rw [rectGridRowWalk_support, List.mem_ofFn]
   exact ⟨fun ⟨_, h⟩ ↦ h ▸ rfl, fun hv ↦ ⟨⟨v.2.1, by omega⟩, Prod.ext hv.symm rfl⟩⟩
+
 private lemma mem_rectGridColWalk_support (n m : ℕ) (j : Fin m) (hn : 0 < n)
     {v : Fin n × Fin m} : v ∈ (rectGridColWalk n m j (n - 1) (by omega)).support ↔ v.2 = j := by
   rw [rectGridColWalk_support, List.mem_ofFn]
@@ -497,10 +537,12 @@ def rectGridGraphMesh (n m : ℕ) (hn : 0 < n) (hm : 0 < m) :
 @[simp, grind =] lemma rectGridGraphMesh_horizSet (n m : ℕ) (hn : 0 < n) (hm : 0 < m)
     (i : Fin n) : (rectGridGraphMesh n m hn hm).horizSet i = {v : Fin n × Fin m | v.1 = i} := by
   ext v; exact mem_rectGridRowWalk_support n m i hm
+
 /-- The vertical path vertex sets of `rectGridGraphMesh n m` are the grid columns. -/
 @[simp, grind =] lemma rectGridGraphMesh_vertSet (n m : ℕ) (hn : 0 < n) (hm : 0 < m)
     (j : Fin m) : (rectGridGraphMesh n m hn hm).vertSet j = {v : Fin n × Fin m | v.2 = j} := by
   ext v; exact mem_rectGridColWalk_support n m j hn
+
 /-- The canonical mesh of every rectangular grid is bipartite. -/
 theorem rectGridGraphMesh_isBipartite (n m : ℕ) (hn : 0 < n) (hm : 0 < m) :
     (rectGridGraphMesh n m hn hm).IsBipartite :=
@@ -521,14 +563,18 @@ variable {V : Type u}
 
 /-- A tangle (or orientation) `𝒟` is a *truncation* of `𝒯` if `𝒟 ⊆ 𝒯`. -/
 @[expose] def IsTangleTruncation (𝒟 𝒯 : Set (Set V × Set V)) : Prop := 𝒟 ⊆ 𝒯
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.IsTangleTruncation`. -/
 lemma isTangleTruncation_def (𝒟 𝒯 : Set (Set V × Set V)) :
     IsTangleTruncation 𝒟 𝒯 = (𝒟 ⊆ 𝒯) := rfl
+
 /-- Unfolding characterization of `PaperLib.SimpleGraph.IsTangleTruncation`. -/
 @[grind =] lemma isTangleTruncation_iff {𝒟 𝒯 : Set (Set V × Set V)} :
     IsTangleTruncation 𝒟 𝒯 ↔ 𝒟 ⊆ 𝒯 := Iff.rfl
+
 /-- Tangle truncation is reflexive. -/
 theorem IsTangleTruncation.refl (𝒯 : Set (Set V × Set V)) : IsTangleTruncation 𝒯 𝒯 := Set.Subset.rfl
+
 /-- Tangle truncation is transitive. -/
 theorem IsTangleTruncation.trans {𝒯₁ 𝒯₂ 𝒯₃ : Set (Set V × Set V)}
     (h₁₂ : IsTangleTruncation 𝒯₁ 𝒯₂) (h₂₃ : IsTangleTruncation 𝒯₂ 𝒯₃) :
@@ -539,11 +585,13 @@ theorem IsTangleTruncation.trans {𝒯₁ 𝒯₂ 𝒯₃ : Set (Set V × Set V)
     (k : ℕ) (X : Set V) : Set (Set (Xᶜ : Set V) × Set (Xᶜ : Set V)) :=
   {p | (G.induce Xᶜ).IsSeparation p.1 p.2 ∧ (p.1 ∩ p.2).encard < (k : ℕ∞) ∧
     (Subtype.val '' p.1 ∪ X, Subtype.val '' p.2 ∪ X) ∈ 𝒯}
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.tangleDelete`. -/
 lemma tangleDelete_def (G : _root_.SimpleGraph V) (𝒯 : Set (Set V × Set V)) (k : ℕ) (X : Set V) :
     tangleDelete G 𝒯 k X =
       {p | (G.induce Xᶜ).IsSeparation p.1 p.2 ∧ (p.1 ∩ p.2).encard < (k : ℕ∞) ∧
         (Subtype.val '' p.1 ∪ X, Subtype.val '' p.2 ∪ X) ∈ 𝒯} := rfl
+
 /-- Membership characterization for `PaperLib.SimpleGraph.tangleDelete`. -/
 @[grind =] lemma mem_tangleDelete_iff {G : _root_.SimpleGraph V} {𝒯 : Set (Set V × Set V)}
     {k : ℕ} {X : Set V} {p : Set (Xᶜ : Set V) × Set (Xᶜ : Set V)} :
@@ -670,6 +718,7 @@ private lemma walk_reachable_start {G : SimpleGraph V} {u v : V} (p : G.Walk u v
           ⟨fun w ↦ ⟨w.1, List.mem_cons_of_mem a w.2⟩, fun h ↦ h⟩
         exact (show (G.induce {x : V | x ∈ (Walk.cons hab q).support}).Adj
           ⟨a, Walk.start_mem_support _⟩ ⟨b, by simp⟩ from hab).reachable.trans ((ih hz').map f)
+
 private lemma walk_support_connected {G : SimpleGraph V} {u v : V} (p : G.Walk u v) :
     (G.induce {x : V | x ∈ p.support}).Connected :=
   { preconnected := fun ⟨_, hx⟩ ⟨_, hy⟩ ↦ (walk_reachable_start p hx).symm.trans
@@ -726,10 +775,12 @@ private lemma cov_perm {G : SimpleGraph V} {p₁ p₂ p₃ a b c : Set V × Set 
     Set (Set V × Set V) :=
   {p | G.IsSeparation p.1 p.2 ∧ (p.1 ∩ p.2).encard < (r : ℕ∞) ∧
     (∃ i : Fin w, M.horizSet i ⊆ p.2 \ p.1) ∧ (∃ j : Fin h, M.vertSet j ⊆ p.2 \ p.1)}
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.meshTangle`. -/
 lemma meshTangle_def (G : SimpleGraph V) {w h : ℕ} (M : Mesh G w h) (r : ℕ) :
     meshTangle G M r = {p | G.IsSeparation p.1 p.2 ∧ (p.1 ∩ p.2).encard < (r : ℕ∞) ∧
       (∃ i : Fin w, M.horizSet i ⊆ p.2 \ p.1) ∧ (∃ j : Fin h, M.vertSet j ⊆ p.2 \ p.1)} := rfl
+
 /-- Membership characterization for `PaperLib.SimpleGraph.meshTangle`. -/
 @[grind =] lemma mem_meshTangle_iff {G : SimpleGraph V} {w h : ℕ} {M : Mesh G w h}
     {r : ℕ} {p : Set V × Set V} :
@@ -921,10 +972,12 @@ theorem Mesh.isTangle_meshTangle_three {G : SimpleGraph V} {w h : ℕ} (M : Mesh
 @[expose] def cliqueMinorTangle (G : SimpleGraph V) {t : ℕ} (B : Fin t → Set V) (k : ℕ) :
     Set (Set V × Set V) :=
   {p | G.IsSeparation p.1 p.2 ∧ (p.1 ∩ p.2).encard < (k : ℕ∞) ∧ ∃ i : Fin t, B i ⊆ p.2 \ p.1}
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.cliqueMinorTangle`. -/
 lemma cliqueMinorTangle_def (G : SimpleGraph V) {t : ℕ} (B : Fin t → Set V) (k : ℕ) :
     cliqueMinorTangle G B k = {p | G.IsSeparation p.1 p.2 ∧ (p.1 ∩ p.2).encard < (k : ℕ∞) ∧
       ∃ i : Fin t, B i ⊆ p.2 \ p.1} := rfl
+
 /-- Membership characterization for `PaperLib.SimpleGraph.cliqueMinorTangle`. -/
 @[grind =] lemma mem_cliqueMinorTangle_iff {G : SimpleGraph V} {t : ℕ} {B : Fin t → Set V}
     {k : ℕ} {p : Set V × Set V} : p ∈ cliqueMinorTangle G B k ↔
@@ -1023,10 +1076,12 @@ theorem not_isTangle_completeGraph_of_lt {t k : ℕ} (hk : 2 * t + 2 < 3 * k)
 @[expose] def blockTangle (G : SimpleGraph V) (B : G.BlockVertex) : Set (Set V × Set V) :=
   {p | G.IsSeparation p.1 p.2 ∧ (p.1 ∩ p.2).encard < (2 : ℕ∞) ∧
     (B : Set V) ⊆ p.2 ∧ ¬ ((B : Set V) ⊆ p.1)}
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.blockTangle`. -/
 lemma blockTangle_def (G : SimpleGraph V) (B : G.BlockVertex) :
     blockTangle G B = {p | G.IsSeparation p.1 p.2 ∧ (p.1 ∩ p.2).encard < (2 : ℕ∞) ∧
       (B : Set V) ⊆ p.2 ∧ ¬ ((B : Set V) ⊆ p.1)} := rfl
+
 /-- Membership characterization for `PaperLib.SimpleGraph.blockTangle`. -/
 @[grind =] lemma mem_blockTangle_iff {G : SimpleGraph V} {B : G.BlockVertex}
     {p : Set V × Set V} : p ∈ blockTangle G B ↔ G.IsSeparation p.1 p.2 ∧
@@ -1069,9 +1124,11 @@ theorem blockTangle_isTangle {G : SimpleGraph V} (B : G.BlockVertex)
 /-- A block `B` is a *large block* of a tangle `𝒯` if `blockTangle G B` is a truncation of `𝒯`. -/
 @[expose] def IsLargeBlockOfTangle (G : SimpleGraph V) (𝒯 : Set (Set V × Set V))
     (B : G.BlockVertex) : Prop := IsTangleTruncation (blockTangle G B) 𝒯
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.IsLargeBlockOfTangle`. -/
 lemma isLargeBlockOfTangle_def (G : SimpleGraph V) (𝒯 : Set (Set V × Set V)) (B : G.BlockVertex) :
     IsLargeBlockOfTangle G 𝒯 B = IsTangleTruncation (blockTangle G B) 𝒯 := rfl
+
 /-- Unfolding characterization of `PaperLib.SimpleGraph.IsLargeBlockOfTangle`. -/
 @[grind =] lemma isLargeBlockOfTangle_iff {G : SimpleGraph V} {𝒯 : Set (Set V × Set V)}
     {B : G.BlockVertex} : IsLargeBlockOfTangle G 𝒯 B ↔ blockTangle G B ⊆ 𝒯 := Iff.rfl
@@ -1140,10 +1197,12 @@ theorem IsTangle.eq_of_isLargeBlockOfTangle [Finite V] {G : SimpleGraph V}
     {W : Type*} (B : W → Set V) : Prop :=
   ∀ ⦃A C : Set V⦄, G.IsSeparation A C → (A, C) ∈ 𝒯 →
     (A ∩ C).encard < (Nat.card W : ℕ∞) → ∀ x : W, ¬ (B x ⊆ A \ C)
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.IsControlledByTangle`. -/
 lemma isControlledByTangle_def (G : SimpleGraph V) (𝒯 : Set (Set V × Set V)) {W : Type*}
     (B : W → Set V) : IsControlledByTangle G 𝒯 B = (∀ ⦃A C : Set V⦄, G.IsSeparation A C →
       (A, C) ∈ 𝒯 → (A ∩ C).encard < (Nat.card W : ℕ∞) → ∀ x : W, ¬ (B x ⊆ A \ C)) := rfl
+
 /-- Unfolding characterization of `PaperLib.SimpleGraph.IsControlledByTangle`. -/
 @[grind =] lemma isControlledByTangle_iff {G : SimpleGraph V} {𝒯 : Set (Set V × Set V)}
     {W : Type*} {B : W → Set V} : IsControlledByTangle G 𝒯 B ↔ ∀ ⦃A C : Set V⦄, G.IsSeparation A C →
@@ -1156,11 +1215,13 @@ from `S` leaves `S` connected in `G - Z` to every `Z`-disjoint horizontal path o
   ∀ Z : Set V, Z.encard < (t : ℕ∞) → Disjoint S Z →
     ∀ i : Fin w, Disjoint (M.horizSet i) Z →
       ∀ x ∈ S, ∀ y ∈ M.horizSet i, ∃ p : G.Walk x y, ∀ v ∈ p.support, v ∉ Z
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.Mesh.IsLinkedTo`. -/
 lemma Mesh.isLinkedTo_def {G : SimpleGraph V} {w h : ℕ} (M : Mesh G w h) (t : ℕ) (S : Set V) :
     M.IsLinkedTo t S = (∀ Z : Set V, Z.encard < (t : ℕ∞) → Disjoint S Z →
       ∀ i : Fin w, Disjoint (M.horizSet i) Z →
         ∀ x ∈ S, ∀ y ∈ M.horizSet i, ∃ p : G.Walk x y, ∀ v ∈ p.support, v ∉ Z) := rfl
+
 /-- Unfolding characterization of `PaperLib.SimpleGraph.Mesh.IsLinkedTo`. -/
 @[grind =] lemma Mesh.isLinkedTo_iff {G : SimpleGraph V} {w h : ℕ} {M : Mesh G w h}
     {t : ℕ} {S : Set V} : M.IsLinkedTo t S ↔ ∀ Z : Set V, Z.encard < (t : ℕ∞) → Disjoint S Z →
@@ -1219,9 +1280,11 @@ theorem Mesh.IsLinkedTo.not_subset_left_of_mem_meshTangle {G : SimpleGraph V}
 every branch set `B x` is `t`-linked to `M`. -/
 @[expose] def IsControlledByMesh {G : SimpleGraph V} {w h t : ℕ} (M : Mesh G w h)
     (B : Fin t → Set V) : Prop := t ≤ min w h ∧ ∀ x : Fin t, M.IsLinkedTo t (B x)
+
 /-- Definitional unfolding of `PaperLib.SimpleGraph.IsControlledByMesh`. -/
 lemma isControlledByMesh_def {G : SimpleGraph V} {w h t : ℕ} (M : Mesh G w h) (B : Fin t → Set V) :
     IsControlledByMesh M B = (t ≤ min w h ∧ ∀ x : Fin t, M.IsLinkedTo t (B x)) := rfl
+
 /-- Unfolding characterization of `PaperLib.SimpleGraph.IsControlledByMesh`. -/
 @[grind =] lemma isControlledByMesh_iff {G : SimpleGraph V} {w h t : ℕ} {M : Mesh G w h}
     {B : Fin t → Set V} : IsControlledByMesh M B ↔
@@ -1245,6 +1308,7 @@ theorem rectGridGraph_four_mesh_isTangle_three :
     (rectGridGraph 4 4).IsTangle 3
       (meshTangle (rectGridGraph 4 4) (rectGridGraphMesh 4 4 (by omega) (by omega)) 3) :=
   (rectGridGraphMesh 4 4 (by omega) (by omega)).isTangle_meshTangle (by omega) (by omega)
+
 /-- Positive witness: `rectGridGraph 3 3` carries a $(3 \times 3)$-mesh with an order-$3$ tangle. -/
 theorem rectGridGraph_three_mesh_isTangle_three :
     (rectGridGraph 3 3).IsTangle 3
@@ -1273,11 +1337,13 @@ example : ((completeGraph (Fin 4)).induce ({(0 : Fin 4)}ᶜ : Set (Fin 4))).IsTa
 /-- Negative sharpness witness: `completeGraph (Fin 4)` admits no tangle of order $4$. -/
 theorem not_isTangle_completeGraph_fin4_four (𝒯 : Set (Set (Fin 4) × Set (Fin 4))) :
     ¬ (completeGraph (Fin 4)).IsTangle 4 𝒯 := not_isTangle_completeGraph_of_lt (by omega) 𝒯
+
 /-- Positive witness: `completeGraph (Fin 5)` has a clique-minor tangle of order $4$. -/
 theorem isTangle_cliqueMinorTangle_completeGraph_fin5_four :
     (completeGraph (Fin 5)).IsTangle 4
       (cliqueMinorTangle (completeGraph (Fin 5)) (fun i : Fin 5 ↦ ({i} : Set (Fin 5))) 4) :=
   IsMinorModel.isTangle_cliqueMinorTangle isMinorModel_self_singleton (by omega) (by omega)
+
 /-- Negative witness: an edgeless graph `⊥` has no $(2 \times 2)$-mesh. -/
 theorem isEmpty_mesh_bot_two : IsEmpty (Mesh (⊥ : SimpleGraph V) 2 2) := ⟨fun M ↦ by
   have hwalk : ∀ {u v : V} (p : (⊥ : SimpleGraph V).Walk u v), p.support = [u] := fun p ↦ by
@@ -1286,6 +1352,7 @@ theorem isEmpty_mesh_bot_two : IsEmpty (Mesh (⊥ : SimpleGraph V) 2 2) := ⟨fu
   rw [Mesh.mem_horizSet_iff, hwalk (M.horiz 0), List.mem_singleton] at hx0 hy0
   exact Set.disjoint_left.mp (M.vert_disjoint (by decide : (0 : Fin 2) ≠ 1))
     (hx0 ▸ hxv0) (hy0 ▸ hyv1)⟩
+
 /-- Negative witness: `⊥` on `Fin 2` does not contain a $(2 \times 1)$-wall. -/
 theorem not_isWall_bot_two_one : ¬ IsWall (⊥ : SimpleGraph (Fin 2)) 2 1 := fun hwall ↦ by
   have hbot : elementaryWall 2 1 = ⊥ := IsMinor.eq_bot_of_eq_bot hwall.isMinor rfl

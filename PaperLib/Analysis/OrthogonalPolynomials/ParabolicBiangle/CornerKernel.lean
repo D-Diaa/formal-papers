@@ -85,9 +85,11 @@ theorem parabolicCornerArg_mem_Icc {x : ℝ × ℝ} (hx : x ∈ parabolicBiangle
       mul_nonneg (by positivity : 0 ≤ (1 / 2 : ℝ) * (1 - t) ^ 2) (sub_nonneg.mpr hx_hi)]
 
 private lemma ae_ne_one : ∀ᵐ x : ℝ ∂volume, x ≠ 1 := by rw [ae_iff]; simp
+
 private lemma gamma_add_nat {x : ℝ} (hx : 0 < x) (m : ℕ) : Γ (x + m) = poch(m, x) * Γ x := by
   rw [← Real.Gamma_add_nat_div_Gamma_eq x fun k ↦ by linarith [Nat.cast_nonneg (α := ℝ) k],
     div_mul_cancel₀ _ (Real.Gamma_pos_of_pos hx).ne']
+
 private lemma ring_choose_add_nat_eq (s : ℝ) (n : ℕ) :
     Ring.choose (s + n) n = poch(n, s + 1) / (n ! : ℝ) := by
   rw [eq_div_iff (Nat.cast_ne_zero.mpr n.factorial_ne_zero), mul_comm]

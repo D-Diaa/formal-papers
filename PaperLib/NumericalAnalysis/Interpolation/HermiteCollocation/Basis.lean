@@ -106,12 +106,19 @@ def septicScalePow : Fin 8 → ℕ := ![0, 1, 2, 3, 3, 2, 0, 1]
 theorem septicScalePow_def : septicScalePow = ![0, 1, 2, 3, 3, 2, 0, 1] := by rfl
 
 @[simp, grind =] theorem septicScalePow_zero : septicScalePow 0 = 0 := by rfl
+
 @[simp, grind =] theorem septicScalePow_one : septicScalePow 1 = 1 := by rfl
+
 @[simp, grind =] theorem septicScalePow_two : septicScalePow 2 = 2 := by rfl
+
 @[simp, grind =] theorem septicScalePow_three : septicScalePow 3 = 3 := by rfl
+
 @[simp, grind =] theorem septicScalePow_four : septicScalePow 4 = 3 := by rfl
+
 @[simp, grind =] theorem septicScalePow_five : septicScalePow 5 = 2 := by rfl
+
 @[simp, grind =] theorem septicScalePow_six : septicScalePow 6 = 0 := by rfl
+
 @[simp, grind =] theorem septicScalePow_seven : septicScalePow 7 = 1 := by rfl
 
 /-- The eight reference degree-$7$ Hermite interpolation basis polynomials on `[0, 1]`

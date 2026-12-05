@@ -54,7 +54,9 @@ variable {M : RibbonGraph.{0}} (hconn : M.IsConnected)
 @[expose] def edgeRevMotion : EuclideanMotion2D := ⟨-1, 1⟩
 
 @[simp] theorem edgeRevMotion_rot : edgeRevMotion.rot = -1 := by rfl
+
 @[simp] theorem edgeRevMotion_trans : edgeRevMotion.trans = 1 := by rfl
+
 theorem edgeRevMotion_smul (w : ℂ) : edgeRevMotion • w = 1 - w := by
   change ((-1 : Circle) : ℂ) * w + 1 = 1 - w
   rw [Circle.coe_neg, Circle.coe_one]; ring

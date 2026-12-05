@@ -48,6 +48,7 @@ section KelvinChristoffelSymbol
 /-- Counterclockwise `90°` orthogonal vector `ξ^⊥ = (-ξ_1, ξ_0)` on `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def orthogVec (xi : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   planarRealVecMk (-xi 1) (xi 0)
+
 /-- Definitional unfolding of `orthogVec`. -/
 lemma orthogVec_def (xi : EuclideanSpace ℝ (Fin 2)) :
     orthogVec xi = planarRealVecMk (-xi 1) (xi 0) := rfl
@@ -211,6 +212,7 @@ noncomputable def kelvinChristoffelSymbolInv (lam mu : ℝ)
     (xi : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦
     (mu * ‖xi‖ ^ 2)⁻¹ * (if i = j then 1 else 0) -
       (lam + mu) / (mu * (lam + 2 * mu) * ‖xi‖ ^ 4) * xi i * xi j
+
 /-- Definitional unfolding of `kelvinChristoffelSymbolInv`. -/
 lemma kelvinChristoffelSymbolInv_def (lam mu : ℝ) (xi : EuclideanSpace ℝ (Fin 2)) :
     kelvinChristoffelSymbolInv lam mu xi =

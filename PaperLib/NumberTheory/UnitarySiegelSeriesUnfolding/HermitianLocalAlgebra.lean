@@ -65,7 +65,9 @@ variable {R S T : Type*}
   cases x; cases y; congr
 
 instance [SMul S R] : SMul S (SwapProd R) := ⟨fun s x ↦ ⟨s • x.fst, s • x.snd⟩⟩
+
 instance : Star (SwapProd R) := ⟨fun x ↦ ⟨x.snd, x.fst⟩⟩
+
 instance [SMul S T] [SMul T R] [SMul S R] [IsScalarTower S T R] :
     IsScalarTower S T (SwapProd R) := ⟨fun _ _ _ ↦ by ext <;> exact smul_assoc _ _ _⟩
 
@@ -116,22 +118,39 @@ instance [CommRing R] : CommRing (SwapProd R) where
   intCast_negSucc _ := ext (Int.cast_negSucc _) (Int.cast_negSucc _)
 
 @[simp] theorem fst_zero [CommRing R] : (0 : SwapProd R).fst = 0 := rfl
+
 @[simp] theorem snd_zero [CommRing R] : (0 : SwapProd R).snd = 0 := rfl
+
 @[simp] theorem fst_one [CommRing R] : (1 : SwapProd R).fst = 1 := rfl
+
 @[simp] theorem snd_one [CommRing R] : (1 : SwapProd R).snd = 1 := rfl
+
 @[simp] theorem fst_add [CommRing R] (x y : SwapProd R) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] theorem snd_add [CommRing R] (x y : SwapProd R) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp] theorem fst_neg [CommRing R] (x : SwapProd R) : (-x).fst = -x.fst := rfl
+
 @[simp] theorem snd_neg [CommRing R] (x : SwapProd R) : (-x).snd = -x.snd := rfl
+
 @[simp] theorem fst_sub [CommRing R] (x y : SwapProd R) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp] theorem snd_sub [CommRing R] (x y : SwapProd R) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp] theorem fst_mul [CommRing R] (x y : SwapProd R) : (x * y).fst = x.fst * y.fst := rfl
+
 @[simp] theorem snd_mul [CommRing R] (x y : SwapProd R) : (x * y).snd = x.snd * y.snd := rfl
+
 @[simp] theorem fst_pow [CommRing R] (x : SwapProd R) (n : ℕ) : (x ^ n).fst = x.fst ^ n := rfl
+
 @[simp] theorem snd_pow [CommRing R] (x : SwapProd R) (n : ℕ) : (x ^ n).snd = x.snd ^ n := rfl
+
 @[simp] theorem fst_smul [SMul S R] (s : S) (x : SwapProd R) : (s • x).fst = s • x.fst := rfl
+
 @[simp] theorem snd_smul [SMul S R] (s : S) (x : SwapProd R) : (s • x).snd = s • x.snd := rfl
+
 @[simp] theorem fst_star (x : SwapProd R) : (star x).fst = x.snd := rfl
+
 @[simp] theorem snd_star (x : SwapProd R) : (star x).snd = x.fst := rfl
 
 instance [CommRing R] : StarRing (SwapProd R) where
@@ -151,6 +170,7 @@ instance [CommSemiring S] [CommRing R] [Algebra S R] : Algebra S (SwapProd R) wh
 
 @[simp] theorem fst_algebraMap [CommSemiring S] [CommRing R] [Algebra S R] (s : S) :
     (algebraMap S (SwapProd R) s).fst = algebraMap S R s := rfl
+
 @[simp] theorem snd_algebraMap [CommSemiring S] [CommRing R] [Algebra S R] (s : S) :
     (algebraMap S (SwapProd R) s).snd = algebraMap S R s := rfl
 
@@ -164,6 +184,7 @@ instance [CommSemiring S] [CommRing R] [Algebra S R] : Algebra S (SwapProd R) wh
 
 @[simp] theorem fst_mapRingHom [CommRing R] [CommRing S] (f : R →+* S) (x : SwapProd R) :
     (mapRingHom f x).fst = f x.fst := rfl
+
 @[simp] theorem snd_mapRingHom [CommRing R] [CommRing S] (f : R →+* S) (x : SwapProd R) :
     (mapRingHom f x).snd = f x.snd := rfl
 
@@ -193,6 +214,7 @@ noncomputable def basis (R : Type*) [CommRing R] : Module.Basis (Fin 2) R (SwapP
   map_mul' _ _ := by simp; ring
 
 @[simp] theorem quadTrace_apply [CommRing R] (x : SwapProd R) : quadTrace x = x.fst + x.snd := rfl
+
 @[simp] theorem quadNorm_apply [CommRing R] (x : SwapProd R) : quadNorm x = x.fst * x.snd := rfl
 
 end SwapProd
@@ -287,8 +309,10 @@ variable {O F O_E E : Type*}
 
 theorem star_algebraMap_O_OE (U : UnramifiedQuadEtale O F O_E E) (a : O) :
     star (algebraMap O O_E a) = algebraMap O O_E a := (U.star_eq_self_int_iff _).2 ⟨a, rfl⟩
+
 theorem star_algebraMap_F_E (U : UnramifiedQuadEtale O F O_E E) (a : F) :
     star (algebraMap F E a) = algebraMap F E a := (U.star_eq_self_field_iff _).2 ⟨a, rfl⟩
+
 theorem star_algebraMap_O_E (U : UnramifiedQuadEtale O F O_E E) (a : O) :
     star (algebraMap O E a) = algebraMap O E a := by
   rw [IsScalarTower.algebraMap_apply O F E, U.star_algebraMap_F_E]
@@ -306,15 +330,19 @@ theorem algebraMap_O_OE_quadNormInt (U : UnramifiedQuadEtale O F O_E E) (x : O_E
 @[simp] theorem quadTrace_star (U : UnramifiedQuadEtale O F O_E E) (x : E) :
     U.quadTrace (star x) = U.quadTrace x :=
   U.algebraMap_F_E_inj (by rw [U.algebraMap_quadTrace, U.algebraMap_quadTrace, star_star, add_comm])
+
 @[simp] theorem quadNorm_star (U : UnramifiedQuadEtale O F O_E E) (x : E) :
     U.quadNorm (star x) = U.quadNorm x :=
   U.algebraMap_F_E_inj (by rw [U.algebraMap_quadNorm, U.algebraMap_quadNorm, star_star, mul_comm])
+
 @[simp] theorem quadTraceInt_star (U : UnramifiedQuadEtale O F O_E E) (x : O_E) :
     U.quadTraceInt (star x) = U.quadTraceInt x := U.algebraMap_O_OE_inj (by
   rw [U.algebraMap_O_OE_quadTraceInt, U.algebraMap_O_OE_quadTraceInt, star_star, add_comm])
+
 @[simp] theorem quadNormInt_star (U : UnramifiedQuadEtale O F O_E E) (x : O_E) :
     U.quadNormInt (star x) = U.quadNormInt x := U.algebraMap_O_OE_inj (by
   rw [U.algebraMap_O_OE_quadNormInt, U.algebraMap_O_OE_quadNormInt, star_star, mul_comm])
+
 @[simp] theorem quadNormInt_algebraMap (U : UnramifiedQuadEtale O F O_E E) (a : O) :
     U.quadNormInt (algebraMap O O_E a) = a ^ 2 := U.algebraMap_O_OE_inj (by
   rw [U.algebraMap_O_OE_quadNormInt, U.star_algebraMap_O_OE, map_pow, sq])
@@ -448,6 +476,7 @@ theorem finite_and_card_quot_O_pow (U : UnramifiedQuadEtale O F O_E E) (e : ℕ)
 
 theorem finite_quot_O_pow (U : UnramifiedQuadEtale O F O_E E) (e : ℕ) :
     Finite (O ⧸ Ideal.span {U.ϖ ^ e}) := (U.finite_and_card_quot_O_pow e).1
+
 theorem card_quot_O_pow (U : UnramifiedQuadEtale O F O_E E) (e : ℕ) :
     Nat.card (O ⧸ Ideal.span {U.ϖ ^ e}) = U.resCard ^ e := (U.finite_and_card_quot_O_pow e).2
 
@@ -1018,10 +1047,13 @@ variable {O F O_E E : Type*}
 
 instance (U : UnramifiedQuadEtale O F O_E E) (e : ℕ) : CommRing (QuotO U e) :=
   inferInstanceAs (CommRing (O ⧸ Ideal.span {U.ϖ ^ e}))
+
 instance (U : UnramifiedQuadEtale O F O_E E) (e : ℕ) : Finite (QuotO U e) :=
   U.finite_quot_O_pow e
+
 instance (U : UnramifiedQuadEtale O F O_E E) (e : ℕ) : CommRing (QuotOE U e) :=
   inferInstanceAs (CommRing (O_E ⧸ Ideal.span {algebraMap O O_E (U.ϖ ^ e)}))
+
 instance (U : UnramifiedQuadEtale O F O_E E) (e : ℕ) : Finite (QuotOE U e) :=
   U.finite_quot_OE_pow e
 
@@ -1035,6 +1067,7 @@ instance (U : UnramifiedQuadEtale O F O_E E) (e : ℕ) : Finite (QuotOE U e) :=
 
 theorem QuotO.card (U : UnramifiedQuadEtale O F O_E E) (e : ℕ) :
     Nat.card (QuotO U e) = U.resCard ^ e := U.card_quot_O_pow e
+
 theorem QuotOE.card (U : UnramifiedQuadEtale O F O_E E) (e : ℕ) :
     Nat.card (QuotOE U e) = U.resCard ^ (2 * e) := U.card_quot_OE_pow e
 

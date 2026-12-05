@@ -264,13 +264,17 @@ theorem hasMellinConstantTerm_div_sq (c : ℂ) : HasMellinConstantTerm (fun ρ :
 
 @[simp] theorem mellinConstantTerm_const (c : ℂ) : mellinConstantTerm (fun _ : ℂ ↦ c) = c :=
   (hasMellinConstantTerm_const c).mellinConstantTerm_eq
+
 theorem mellinConstantTerm_zero : mellinConstantTerm (fun _ : ℂ ↦ (0 : ℂ)) = 0 :=
   mellinConstantTerm_const 0
+
 @[simp] theorem mellinConstantTerm_div_pow_succ (c : ℂ) (n : ℕ) :
     mellinConstantTerm (fun ρ : ℂ ↦ c / ρ ^ (n + 1)) = 0 :=
   (hasMellinConstantTerm_div_pow_succ c n).mellinConstantTerm_eq
+
 @[simp] theorem mellinConstantTerm_div_self (c : ℂ) : mellinConstantTerm (fun ρ : ℂ ↦ c / ρ) = 0 :=
   (hasMellinConstantTerm_div_self c).mellinConstantTerm_eq
+
 theorem mellinConstantTerm_div_sq (c : ℂ) :
     mellinConstantTerm (fun ρ : ℂ ↦ c / ρ ^ 2) = 0 :=
   (hasMellinConstantTerm_div_sq c).mellinConstantTerm_eq

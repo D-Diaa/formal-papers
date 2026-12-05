@@ -76,9 +76,11 @@ theorem cauchyGapMatrix_def [Zero 𝕜] [Sub 𝕜] [Inv 𝕜] (lam : n → 𝕜)
 /-- Entrywise evaluation of `Matrix.cauchyGapMatrix`. -/
 @[simp, grind =] theorem cauchyGapMatrix_apply [Zero 𝕜] [Sub 𝕜] [Inv 𝕜] (lam : n → 𝕜) (i j : n) :
     cauchyGapMatrix lam i j = if i = j then 0 else (lam i - lam j)⁻¹ := by rfl
+
 /-- Diagonal entries of `Matrix.cauchyGapMatrix` vanish. -/
 theorem cauchyGapMatrix_apply_diag [Zero 𝕜] [Sub 𝕜] [Inv 𝕜] (lam : n → 𝕜)
     (i : n) : cauchyGapMatrix lam i i = 0 := by simp [cauchyGapMatrix_apply]
+
 /-- Off-diagonal entries of `Matrix.cauchyGapMatrix` equal `(lam i - lam j)⁻¹`. -/
 theorem cauchyGapMatrix_apply_of_ne [Zero 𝕜] [Sub 𝕜] [Inv 𝕜] (lam : n → 𝕜) {i j : n}
     (hij : i ≠ j) : cauchyGapMatrix lam i j = (lam i - lam j)⁻¹ := by
@@ -116,10 +118,12 @@ theorem firstOrderModalSkew_def [Zero 𝕜] [Sub 𝕜] [Inv 𝕜] [Mul 𝕜] (la
 @[simp, grind =] theorem firstOrderModalSkew_apply [Zero 𝕜] [Sub 𝕜] [Inv 𝕜] [Mul 𝕜] (lam : n → 𝕜)
     (Φ : Matrix n n 𝕜) (i j : n) :
     firstOrderModalSkew lam Φ i j = (if i = j then 0 else (lam i - lam j)⁻¹) * Φ i j := by rfl
+
 /-- Diagonal entries of `Matrix.firstOrderModalSkew` vanish. -/
 theorem firstOrderModalSkew_apply_diag [MulZeroClass 𝕜] [Sub 𝕜] [Inv 𝕜]
     (lam : n → 𝕜) (Φ : Matrix n n 𝕜) (i : n) : firstOrderModalSkew lam Φ i i = 0 := by
   simp [firstOrderModalSkew_apply]
+
 /-- Off-diagonal entries of `Matrix.firstOrderModalSkew`. -/
 theorem firstOrderModalSkew_apply_of_ne [Zero 𝕜] [Sub 𝕜] [Inv 𝕜] [Mul 𝕜] (lam : n → 𝕜)
     (Φ : Matrix n n 𝕜) {i j : n} (hij : i ≠ j) :
@@ -134,6 +138,7 @@ variable {n 𝕜 : Type*}
 /-- Modal perturbation matrix `Φ = Uinv * V * U` expressing `V` in the eigenbasis `(U, Uinv)`. -/
 def firstOrderModalCoeff [Fintype n] [NonUnitalNonAssocSemiring 𝕜]
     (U Uinv V : Matrix n n 𝕜) : Matrix n n 𝕜 := Uinv * V * U
+
 /-- Definitional expansion of `Matrix.firstOrderModalCoeff`. -/
 theorem firstOrderModalCoeff_def [Fintype n] [NonUnitalNonAssocSemiring 𝕜]
     (U Uinv V : Matrix n n 𝕜) : firstOrderModalCoeff U Uinv V = Uinv * V * U := by rfl
@@ -141,9 +146,11 @@ theorem firstOrderModalCoeff_def [Fintype n] [NonUnitalNonAssocSemiring 𝕜]
 /-- First-order perturbed eigenvalue vector `λ_i + a Φ_{ii}`. -/
 def firstOrderEigvals [Add 𝕜] [Mul 𝕜] (lam : n → 𝕜) (Φ : Matrix n n 𝕜) (a : 𝕜) (i : n) : 𝕜 :=
   lam i + a * Φ i i
+
 /-- Definitional expansion of `Matrix.firstOrderEigvals`. -/
 theorem firstOrderEigvals_def [Add 𝕜] [Mul 𝕜] (lam : n → 𝕜) (Φ : Matrix n n 𝕜) (a : 𝕜) (i : n) :
     firstOrderEigvals lam Φ a i = lam i + a * Φ i i := by rfl
+
 /-- Evaluation formula for `Matrix.firstOrderEigvals`. -/
 @[simp, grind =] theorem firstOrderEigvals_apply [Add 𝕜] [Mul 𝕜] (lam : n → 𝕜) (Φ : Matrix n n 𝕜)
     (a : 𝕜) (i : n) : firstOrderEigvals lam Φ a i = lam i + a * Φ i i := by rfl
@@ -152,10 +159,12 @@ theorem firstOrderEigvals_def [Add 𝕜] [Mul 𝕜] (lam : n → 𝕜) (Φ : Mat
 def firstOrderEigvalMatrix [DecidableEq n] [Zero 𝕜] [Add 𝕜] [Mul 𝕜]
     (lam : n → 𝕜) (Φ : Matrix n n 𝕜) (a : 𝕜) : Matrix n n 𝕜 :=
   diagonal (firstOrderEigvals lam Φ a)
+
 /-- Definitional expansion of `Matrix.firstOrderEigvalMatrix`. -/
 theorem firstOrderEigvalMatrix_def [DecidableEq n] [Zero 𝕜] [Add 𝕜] [Mul 𝕜]
     (lam : n → 𝕜) (Φ : Matrix n n 𝕜) (a : 𝕜) :
     firstOrderEigvalMatrix lam Φ a = diagonal (fun i ↦ lam i + a * Φ i i) := by rfl
+
 /-- Entrywise evaluation of `Matrix.firstOrderEigvalMatrix`. -/
 @[simp, grind =] theorem firstOrderEigvalMatrix_apply [DecidableEq n] [Zero 𝕜] [Add 𝕜] [Mul 𝕜]
     (lam : n → 𝕜) (Φ : Matrix n n 𝕜) (a : 𝕜) (i j : n) :
@@ -173,9 +182,11 @@ theorem firstOrderEigvalMatrix_eq_add [DecidableEq n] [Semiring 𝕜]
 /-- First-order perturbed right eigenvector matrix `U - a • (U * W)`. -/
 def firstOrderRightVecs [Fintype n] [NonUnitalNonAssocRing 𝕜] [SMul 𝕜 𝕜]
     (U W : Matrix n n 𝕜) (a : 𝕜) : Matrix n n 𝕜 := U - a • (U * W)
+
 /-- Definitional expansion of `Matrix.firstOrderRightVecs`. -/
 theorem firstOrderRightVecs_def [Fintype n] [NonUnitalNonAssocRing 𝕜] [SMul 𝕜 𝕜]
     (U W : Matrix n n 𝕜) (a : 𝕜) : firstOrderRightVecs U W a = U - a • (U * W) := by rfl
+
 /-- Entrywise evaluation of `Matrix.firstOrderRightVecs`. -/
 @[simp, grind =] theorem firstOrderRightVecs_apply [Fintype n] [NonUnitalNonAssocRing 𝕜]
     [SMul 𝕜 𝕜] (U W : Matrix n n 𝕜) (a : 𝕜) (i j : n) :
@@ -184,10 +195,12 @@ theorem firstOrderRightVecs_def [Fintype n] [NonUnitalNonAssocRing 𝕜] [SMul �
 /-- First-order perturbed left eigenvector matrix `Uinv + a • (W * Uinv)`. -/
 def firstOrderLeftVecs [Fintype n] [NonUnitalNonAssocSemiring 𝕜] [SMul 𝕜 𝕜]
     (Uinv W : Matrix n n 𝕜) (a : 𝕜) : Matrix n n 𝕜 := Uinv + a • (W * Uinv)
+
 /-- Definitional expansion of `Matrix.firstOrderLeftVecs`. -/
 theorem firstOrderLeftVecs_def [Fintype n] [NonUnitalNonAssocSemiring 𝕜] [SMul 𝕜 𝕜]
     (Uinv W : Matrix n n 𝕜) (a : 𝕜) :
     firstOrderLeftVecs Uinv W a = Uinv + a • (W * Uinv) := by rfl
+
 /-- Entrywise evaluation of `Matrix.firstOrderLeftVecs`. -/
 @[simp, grind =] theorem firstOrderLeftVecs_apply [Fintype n] [NonUnitalNonAssocSemiring 𝕜]
     [SMul 𝕜 𝕜] (Uinv W : Matrix n n 𝕜) (a : 𝕜) (i j : n) :
@@ -395,6 +408,7 @@ variable {n 𝕜 : Type*} [Fintype n] [DecidableEq n]
 /-- The rank-one oblique spectral projector `P_α = U * diagonal (Pi.single α 1) * Uinv`. -/
 def simpleRankOneProj [Semiring 𝕜] (U Uinv : Matrix n n 𝕜) (α : n) : Matrix n n 𝕜 :=
   U * diagonal (Pi.single α (1 : 𝕜)) * Uinv
+
 /-- Definitional expansion of `Matrix.simpleRankOneProj`. -/
 theorem simpleRankOneProj_def [Semiring 𝕜] (U Uinv : Matrix n n 𝕜) (α : n) :
     simpleRankOneProj U Uinv α = U * diagonal (Pi.single α (1 : 𝕜)) * Uinv := by rfl
@@ -402,6 +416,7 @@ theorem simpleRankOneProj_def [Semiring 𝕜] (U Uinv : Matrix n n 𝕜) (α : n
 /-- The simple reduced resolvent `R_α = U * diag(j ≠ α ↦ (λ_j - λ_α)⁻¹) * Uinv`. -/
 def simpleReducedResolvent [Field 𝕜] (U Uinv : Matrix n n 𝕜) (lam : n → 𝕜) (α : n) :
     Matrix n n 𝕜 := U * diagonal (fun j ↦ if j = α then 0 else (lam j - lam α)⁻¹) * Uinv
+
 /-- Definitional expansion of `Matrix.simpleReducedResolvent`. -/
 theorem simpleReducedResolvent_def [Field 𝕜] (U Uinv : Matrix n n 𝕜) (lam : n → 𝕜) (α : n) :
     simpleReducedResolvent U Uinv lam α =
@@ -413,6 +428,7 @@ private theorem col_eq_mulVec_single [Semiring 𝕜] (M : Matrix n n 𝕜) (α :
   · simp [Pi.single_eq_same]
   · intro j _ hj; simp [Pi.single_eq_of_ne hj]
   · intro h; exact absurd (Finset.mem_univ α) h
+
 private theorem row_eq_single_vecMul [Semiring 𝕜] (M : Matrix n n 𝕜) (α : n) :
     Pi.single α (1 : 𝕜) ᵥ* M = M α := by
   ext k; rw [vecMul, dotProduct, Finset.sum_eq_single α]
@@ -880,6 +896,7 @@ def bamiehStep [Field 𝕜] (U : Matrix n n 𝕜) (lam : n → 𝕜) (Uinv V : M
     Matrix n n 𝕜 × (n → 𝕜) × Matrix n n 𝕜 :=
   let Φ := firstOrderModalCoeff U Uinv V; let W := firstOrderModalSkew lam Φ
   (firstOrderRightVecs U W a, firstOrderEigvals lam Φ a, firstOrderLeftVecs Uinv W a)
+
 /-- Definitional expansion of `Matrix.bamiehStep`. -/
 theorem bamiehStep_def [Field 𝕜] (U : Matrix n n 𝕜) (lam : n → 𝕜) (Uinv V : Matrix n n 𝕜) (a : 𝕜) :
     bamiehStep U lam Uinv V a =
@@ -894,10 +911,12 @@ def bamiehIter [Field 𝕜] (U₀ : Matrix n n 𝕜) (lam₀ : n → 𝕜) (Uinv
     ℕ → Matrix n n 𝕜 × (n → 𝕜) × Matrix n n 𝕜
   | 0 => (U₀, lam₀, Uinv₀)
   | k + 1 => let s := bamiehIter U₀ lam₀ Uinv₀ V a k; bamiehStep s.1 s.2.1 s.2.2 V a
+
 /-- Zero-step base case of `Matrix.bamiehIter`. -/
 @[simp, grind =] theorem bamiehIter_zero [Field 𝕜] (U₀ : Matrix n n 𝕜) (lam₀ : n → 𝕜)
     (Uinv₀ V : Matrix n n 𝕜) (a : 𝕜) :
     bamiehIter U₀ lam₀ Uinv₀ V a 0 = (U₀, lam₀, Uinv₀) := by rfl
+
 /-- Recursive step of `Matrix.bamiehIter`. -/
 @[simp, grind =] theorem bamiehIter_succ [Field 𝕜] (U₀ : Matrix n n 𝕜) (lam₀ : n → 𝕜)
     (Uinv₀ V : Matrix n n 𝕜) (a : 𝕜) (k : ℕ) :
@@ -908,6 +927,7 @@ private theorem rightEigenResidual_eq_of_approx [CommRing 𝕜] (A U Uinv : Matr
     (lam : n → 𝕜) : A * U - U * diagonal lam =
       U * diagonal lam * (Uinv * U - 1) - (U * diagonal lam * Uinv - A) * U := by
   simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.mul_assoc]; abel
+
 private theorem leftEigenResidual_eq_of_approx [CommRing 𝕜] (A U Uinv : Matrix n n 𝕜)
     (lam : n → 𝕜) : Uinv * A - diagonal lam * Uinv =
       (Uinv * U - 1) * diagonal lam * Uinv - Uinv * (U * diagonal lam * Uinv - A) := by
@@ -933,6 +953,7 @@ private theorem real_affine_recurrence_le {m : ℕ} {r c : ℝ} (hr : 1 ≤ r) (
 private theorem norm_mul_three_le [NormedRing 𝕜] (A B C : Matrix n n 𝕜) :
     ‖A * B * C‖ ≤ ‖A‖ * ‖B‖ * ‖C‖ :=
   (linfty_opNorm_mul _ _).trans (mul_le_mul_of_nonneg_right (linfty_opNorm_mul _ _) (norm_nonneg _))
+
 private theorem norm_modalCoeff_and_skew_le [NormedField 𝕜] {U Uinv : Matrix n n 𝕜}
     (V : Matrix n n 𝕜) {lam : n → 𝕜} {B_U B_Uinv gap : ℝ} (hgap : 0 < gap)
     (hU : ‖U‖ ≤ B_U) (hUinv : ‖Uinv‖ ≤ B_Uinv) (hsep : ∀ i j, i ≠ j → gap ≤ ‖lam i - lam j‖) :

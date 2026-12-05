@@ -101,10 +101,12 @@ private lemma mul_poly_growth_le (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (a b 
 satisfies `|φ x - φ y| ≤ C * (1 + ‖x‖ ^ m + ‖y‖ ^ m) * ‖x - y‖` for some `C > 0` and `m : ℕ`. -/
 def IsPengLocalLip {E : Type*} [SeminormedAddCommGroup E] (φ : E → ℝ) : Prop :=
   ∃ C > 0, ∃ m : ℕ, ∀ x y : E, |φ x - φ y| ≤ C * (1 + ‖x‖ ^ m + ‖y‖ ^ m) * ‖x - y‖
+
 /-- Definitional unfolding of `IsPengLocalLip φ`. -/
 theorem isPengLocalLip_def {E : Type*} [SeminormedAddCommGroup E] (φ : E → ℝ) :
     IsPengLocalLip φ =
       (∃ C > 0, ∃ m : ℕ, ∀ x y : E, |φ x - φ y| ≤ C * (1 + ‖x‖ ^ m + ‖y‖ ^ m) * ‖x - y‖) := by rfl
+
 /-- Characterization of `IsPengLocalLip φ`. -/
 @[simp, grind =] theorem isPengLocalLip_iff {E : Type*} [SeminormedAddCommGroup E] {φ : E → ℝ} :
     IsPengLocalLip φ ↔
@@ -114,10 +116,12 @@ theorem isPengLocalLip_def {E : Type*} [SeminormedAddCommGroup E] (φ : E → �
 and globally Lipschitz. -/
 def IsPengBoundedLip {E : Type*} [SeminormedAddCommGroup E] (φ : E → ℝ) : Prop :=
   ∃ C > 0, (∀ x : E, |φ x| ≤ C) ∧ ∀ x y : E, |φ x - φ y| ≤ C * ‖x - y‖
+
 /-- Definitional unfolding of `IsPengBoundedLip φ`. -/
 theorem isPengBoundedLip_def {E : Type*} [SeminormedAddCommGroup E] (φ : E → ℝ) :
     IsPengBoundedLip φ =
       (∃ C > 0, (∀ x : E, |φ x| ≤ C) ∧ ∀ x y : E, |φ x - φ y| ≤ C * ‖x - y‖) := by rfl
+
 /-- Characterization of `IsPengBoundedLip φ`. -/
 @[simp, grind =] theorem isPengBoundedLip_iff {E : Type*} [SeminormedAddCommGroup E]
     {φ : E → ℝ} :
@@ -238,9 +242,11 @@ theorem IsPengLocalLip.continuous {E : Type*} [SeminormedAddCommGroup E] {φ : E
 theorem IsPengLocalLip.measurable {E : Type*} [SeminormedAddCommGroup E] [MeasurableSpace E]
     [OpensMeasurableSpace E] {φ : E → ℝ} (hφ : IsPengLocalLip φ) : Measurable φ :=
   hφ.continuous.measurable
+
 /-- Every `IsPengBoundedLip` function is continuous. -/
 theorem IsPengBoundedLip.continuous {E : Type*} [SeminormedAddCommGroup E] {φ : E → ℝ}
     (hφ : IsPengBoundedLip φ) : Continuous φ := hφ.isPengLocalLip.continuous
+
 /-- Every `IsPengBoundedLip` function is measurable for any `OpensMeasurableSpace` topology. -/
 theorem IsPengBoundedLip.measurable {E : Type*} [SeminormedAddCommGroup E] [MeasurableSpace E]
     [OpensMeasurableSpace E] {φ : E → ℝ} (hφ : IsPengBoundedLip φ) : Measurable φ :=
@@ -433,6 +439,7 @@ theorem isPengBoundedLip_const {E : Type*} [SeminormedAddCommGroup E] (c : ℝ) 
     IsPengBoundedLip (fun _ : E ↦ c) :=
   ⟨|c| + 1, by positivity, fun _ ↦ by linarith, fun _ _ ↦ by
     simp only [sub_self, abs_zero]; positivity⟩
+
 /-- Every constant function belongs to `IsPengLocalLip`. -/
 theorem isPengLocalLip_const {E : Type*} [SeminormedAddCommGroup E] (c : ℝ) :
     IsPengLocalLip (fun _ : E ↦ c) := (isPengBoundedLip_const c).isPengLocalLip
@@ -450,6 +457,7 @@ theorem isPengLocalLip_of_continuousLinearMap {E : Type*} [SeminormedAddCommGrou
 /-- The identity function `id : ℝ → ℝ` belongs to `IsPengLocalLip`. -/
 theorem isPengLocalLip_id : IsPengLocalLip (id : ℝ → ℝ) :=
   isPengLocalLip_of_continuousLinearMap (ContinuousLinearMap.id ℝ ℝ)
+
 /-- Every coordinate projection `x ↦ x i` on `Fin n → ℝ` belongs to `IsPengLocalLip`. -/
 theorem isPengLocalLip_coord {n : ℕ} (i : Fin n) : IsPengLocalLip (fun x : Fin n → ℝ ↦ x i) := by
   have h : IsPengLocalLip
@@ -457,6 +465,7 @@ theorem isPengLocalLip_coord {n : ℕ} (i : Fin n) : IsPengLocalLip (fun x : Fin
     isPengLocalLip_of_continuousLinearMap
       (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i)
   simpa only [ContinuousLinearMap.proj_apply] using h
+
 /-- The norm function `x ↦ ‖x‖` belongs to `IsPengLocalLip`. -/
 theorem isPengLocalLip_norm {E : Type*} [SeminormedAddCommGroup E] :
     IsPengLocalLip (fun x : E ↦ ‖x‖) := by
@@ -825,9 +834,11 @@ theorem isPengBoundedLip_exp_mul_clamp (t ε : ℝ) :
 /-- Continuous piecewise-linear radial cutoff `g : ℝ → [0, 1]` satisfying `g x = 1` for
 `|x| ≤ μ` and `g x = 0` for `|x| ≥ 1`. -/
 noncomputable def pengRadialCutoff (μ x : ℝ) : ℝ := max 0 (min 1 ((1 - |x|) / (1 - μ)))
+
 /-- Function-level unfolding of `pengRadialCutoff μ`. -/
 theorem pengRadialCutoff_def (μ : ℝ) :
     pengRadialCutoff μ = fun x ↦ max 0 (min 1 ((1 - |x|) / (1 - μ))) := by rfl
+
 /-- Pointwise evaluation of `pengRadialCutoff μ x`. -/
 @[simp, grind =] theorem pengRadialCutoff_apply (μ x : ℝ) :
     pengRadialCutoff μ x = max 0 (min 1 ((1 - |x|) / (1 - μ))) := by rfl
@@ -835,16 +846,20 @@ theorem pengRadialCutoff_def (μ : ℝ) :
 /-- Symmetry of `pengRadialCutoff μ` (`pengRadialCutoff μ (-x) = pengRadialCutoff μ x`). -/
 theorem pengRadialCutoff_neg (μ x : ℝ) : pengRadialCutoff μ (-x) = pengRadialCutoff μ x := by
   simp only [pengRadialCutoff_apply, abs_neg]
+
 /-- Nonnegativity `0 ≤ pengRadialCutoff μ x`. -/
 theorem pengRadialCutoff_nonneg (μ x : ℝ) : 0 ≤ pengRadialCutoff μ x := le_max_left _ _
+
 /-- Upper bound `pengRadialCutoff μ x ≤ 1`. -/
 theorem pengRadialCutoff_le_one (μ x : ℝ) : pengRadialCutoff μ x ≤ 1 :=
   max_le zero_le_one (min_le_left _ _)
+
 /-- `pengRadialCutoff μ x = 1` whenever `|x| ≤ μ < 1`. -/
 theorem pengRadialCutoff_eq_one {μ x : ℝ} (hμ : μ < 1) (hx : |x| ≤ μ) :
     pengRadialCutoff μ x = 1 := by
   rw [pengRadialCutoff_apply, min_eq_left ((one_le_div (sub_pos.mpr hμ)).mpr (by linarith)),
     max_eq_right zero_le_one]
+
 /-- `pengRadialCutoff μ x = 0` whenever `μ < 1 ≤ |x|`. -/
 theorem pengRadialCutoff_eq_zero {μ x : ℝ} (hμ : μ < 1) (hx : 1 ≤ |x|) :
     pengRadialCutoff μ x = 0 := by
@@ -852,6 +867,7 @@ theorem pengRadialCutoff_eq_zero {μ x : ℝ} (hμ : μ < 1) (hx : 1 ≤ |x|) :
   have hle : (1 - |x|) / (1 - μ) ≤ 0 :=
     div_nonpos_of_nonpos_of_nonneg (by linarith) (sub_pos.mpr hμ).le
   exact max_eq_left ((min_le_right _ _).trans hle)
+
 /-- Antitonicity of `pengRadialCutoff μ` on absolute values: `|x| ≤ |y|` implies
 `pengRadialCutoff μ y ≤ pengRadialCutoff μ x` when `μ < 1`. -/
 theorem pengRadialCutoff_anti_abs {μ x y : ℝ} (hμ : μ < 1) (hxy : |x| ≤ |y|) :
@@ -943,11 +959,13 @@ theorem pengRadialCutoff_indicator_bounds {Ω : Type*} {μ : ℝ} (hμ : μ < 1)
 noncomputable def radialAnnulusCutoff (μ r y : ℝ) : ℝ :=
   min (max 0 (min 1 ((|y| - μ * r) / (r - μ * r))))
     (max 0 (min 1 ((1 + μ - |y|) / μ)))
+
 /-- Function-level unfolding of `radialAnnulusCutoff μ r`. -/
 theorem radialAnnulusCutoff_def (μ r : ℝ) :
     radialAnnulusCutoff μ r = fun y ↦
       min (max 0 (min 1 ((|y| - μ * r) / (r - μ * r))))
         (max 0 (min 1 ((1 + μ - |y|) / μ))) := by rfl
+
 /-- Pointwise evaluation of `radialAnnulusCutoff μ r y`. -/
 @[simp, grind =] theorem radialAnnulusCutoff_apply (μ r y : ℝ) :
     radialAnnulusCutoff μ r y =
@@ -957,9 +975,11 @@ theorem radialAnnulusCutoff_def (μ r : ℝ) :
 /-- Nonnegativity `0 ≤ radialAnnulusCutoff μ r y`. -/
 theorem radialAnnulusCutoff_nonneg (μ r y : ℝ) : 0 ≤ radialAnnulusCutoff μ r y :=
   le_min (le_max_left _ _) (le_max_left _ _)
+
 /-- Upper bound `radialAnnulusCutoff μ r y ≤ 1`. -/
 theorem radialAnnulusCutoff_le_one (μ r y : ℝ) : radialAnnulusCutoff μ r y ≤ 1 :=
   (min_le_left _ _).trans (max_le zero_le_one (min_le_left _ _))
+
 /-- `radialAnnulusCutoff μ r y = 1` whenever `0 < r ≤ 1`, `0 < μ < 1`, and `r ≤ |y| ≤ 1`. -/
 theorem radialAnnulusCutoff_eq_one {μ r y : ℝ} (hμ0 : 0 < μ) (hμ1 : μ < 1) (hr0 : 0 < r)
     (hlo : r ≤ |y|) (hhi : |y| ≤ 1) : radialAnnulusCutoff μ r y = 1 := by
@@ -969,6 +989,7 @@ theorem radialAnnulusCutoff_eq_one {μ r y : ℝ} (hμ0 : 0 < μ) (hμ1 : μ < 1
   have h2 : max 0 (min 1 ((1 + μ - |y|) / μ)) = 1 := by
     rw [min_eq_left ((one_le_div hμ0).mpr (by linarith)), max_eq_right zero_le_one]
   rw [radialAnnulusCutoff_apply, h1, h2, min_self]
+
 /-- `radialAnnulusCutoff μ r y = 0` whenever `|y| ≤ μ * r` or `1 + μ ≤ |y|`
 (`0 < μ < 1`, `0 < r`). -/
 theorem radialAnnulusCutoff_eq_zero {μ r y : ℝ} (hμ0 : 0 < μ) (hμ1 : μ < 1) (hr0 : 0 < r)
@@ -982,6 +1003,7 @@ theorem radialAnnulusCutoff_eq_zero {μ r y : ℝ} (hμ0 : 0 < μ) (hμ1 : μ < 
   · have hR0 : max 0 (min 1 ((1 + μ - |y|) / μ)) = 0 :=
       max_eq_left ((min_le_right _ _).trans (div_nonpos_of_nonpos_of_nonneg (by linarith) hμ0.le))
     rw [hR0, min_eq_right (le_max_left _ _)]
+
 /-- `radialAnnulusCutoff μ r` belongs to `IsPengBoundedLip` for all `μ r : ℝ`. -/
 theorem isPengBoundedLip_radialAnnulusCutoff (μ r : ℝ) :
     IsPengBoundedLip (radialAnnulusCutoff μ r) := by

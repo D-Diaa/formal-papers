@@ -289,10 +289,12 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 def evalNodesCLM (P : IntervalSubdivision a b) :
     IntervalEnergySpace H a b →L[ℝ] (Fin (P.n + 1) → H) :=
   ContinuousLinearMap.pi fun j ↦ evalAtL ⟨P.pts j, P.pts_mem_Icc j⟩
+
 /-- Unfolding identity for `evalNodesCLM`. -/
 theorem evalNodesCLM_def (P : IntervalSubdivision a b) :
     evalNodesCLM (H := H) P =
       ContinuousLinearMap.pi fun j ↦ evalAtL ⟨P.pts j, P.pts_mem_Icc j⟩ := by rfl
+
 /-- Nodal evaluation formula `(evalNodesCLM P u) j = evalAtL ⟨P.pts j, P.pts_mem_Icc j⟩ u`. -/
 @[simp, grind =]
 theorem evalNodesCLM_apply (P : IntervalSubdivision a b) (u : IntervalEnergySpace H a b)
@@ -486,9 +488,11 @@ associated with a strict subdivision `P`. -/
 def p1Submodule (P : IntervalSubdivision a b) (hP : StrictMono P.pts) :
     Submodule ℝ (IntervalEnergySpace H a b) :=
   LinearMap.range (p1OfNodes (H := H) P hP).toLinearMap
+
 /-- Unfolding identity for `p1Submodule`. -/
 theorem p1Submodule_def (P : IntervalSubdivision a b) (hP : StrictMono P.pts) :
     p1Submodule (H := H) P hP = LinearMap.range (p1OfNodes (H := H) P hP).toLinearMap := by rfl
+
 /-- Membership characterization for `p1Submodule P hP`. -/
 @[simp, grind =]
 theorem mem_p1Submodule_iff (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
@@ -506,12 +510,14 @@ def p1NodesCLE (P : IntervalSubdivision a b) (hP : StrictMono P.pts) :
     (fun ⟨u, hu⟩ ↦ Subtype.ext <| by
       rcases (mem_p1Submodule_iff P hP).mp hu with ⟨vals, rfl⟩
       exact congrArg (p1OfNodes P hP) (evalNodesCLM_p1OfNodes P hP vals))
+
 /-- Evaluation formula for `p1NodesCLE`. -/
 @[simp, grind =]
 theorem coe_p1NodesCLE_apply (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
     (vals : Fin (P.n + 1) → H) :
     ((p1NodesCLE P hP vals : p1Submodule P hP) : IntervalEnergySpace H a b) =
       p1OfNodes P hP vals := by rfl
+
 /-- Inverse evaluation formula for `p1NodesCLE`. -/
 @[simp, grind =]
 theorem p1NodesCLE_symm_apply (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
@@ -547,10 +553,12 @@ instance instFiniteDimensional_p1Submodule [FiniteDimensional ℝ H] (P : Interv
 def hatBasisEnergy (P : IntervalSubdivision a b) (hP : StrictMono P.pts) (j : Fin (P.n + 1)) :
     IntervalEnergySpace ℝ a b :=
   p1OfNodes (H := ℝ) P hP (Pi.single j 1)
+
 /-- Unfolding identity for `hatBasisEnergy`. -/
 theorem hatBasisEnergy_def (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
     (j : Fin (P.n + 1)) :
     hatBasisEnergy P hP j = p1OfNodes (H := ℝ) P hP (Pi.single j 1) := by rfl
+
 /-- Kronecker-delta nodal property `hatBasisEnergy P hP j (P.pts k) = if k = j then 1 else 0`. -/
 @[simp, grind =]
 theorem evalAtL_hatBasisEnergy_pts (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
@@ -588,17 +596,21 @@ theorem span_hatBasisEnergy_eq_p1Submodule (P : IntervalSubdivision a b) (hP : S
 def p1Interp (P : IntervalSubdivision a b) (hP : StrictMono P.pts) :
     IntervalEnergySpace H a b →L[ℝ] IntervalEnergySpace H a b :=
   (p1OfNodes (H := H) P hP).comp (evalNodesCLM (H := H) P)
+
 /-- Unfolding identity for `p1Interp`. -/
 theorem p1Interp_def (P : IntervalSubdivision a b) (hP : StrictMono P.pts) :
     p1Interp (H := H) P hP = (p1OfNodes (H := H) P hP).comp (evalNodesCLM (H := H) P) := by rfl
+
 /-- Evaluation identity `p1Interp P hP u = p1OfNodes P hP (evalNodesCLM P u)`. -/
 theorem p1Interp_apply (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
     (u : IntervalEnergySpace H a b) :
     p1Interp P hP u = p1OfNodes P hP (evalNodesCLM P u) := by rfl
+
 /-- `p1Interp P hP u` belongs to `p1Submodule P hP`. -/
 theorem p1Interp_mem_p1Submodule (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
     (u : IntervalEnergySpace H a b) : p1Interp P hP u ∈ p1Submodule P hP :=
   ⟨evalNodesCLM P u, rfl⟩
+
 /-- `p1Interp P hP u` agrees with `u` at every node `P.pts j`. -/
 @[simp, grind =]
 theorem evalAtL_p1Interp_pts (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
@@ -606,6 +618,7 @@ theorem evalAtL_p1Interp_pts (P : IntervalSubdivision a b) (hP : StrictMono P.pt
     evalAtL ⟨P.pts j, P.pts_mem_Icc j⟩ (p1Interp P hP u) =
       evalAtL ⟨P.pts j, P.pts_mem_Icc j⟩ u :=
   evalAtL_p1OfNodes_pts P hP (evalNodesCLM P u) j
+
 /-- `p1Interp P hP` preserves the left-endpoint trace `evalLeftL`. -/
 @[simp, grind =]
 theorem evalLeftL_p1Interp (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
@@ -613,6 +626,7 @@ theorem evalLeftL_p1Interp (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
   have h0 : leftEndpoint a b = ⟨P.pts 0, P.pts_mem_Icc 0⟩ :=
     Subtype.ext (by rw [coe_leftEndpoint]; exact P.pts_zero.symm)
   rw [← evalAtL_leftEndpoint, h0, evalAtL_p1Interp_pts, ← h0, evalAtL_leftEndpoint]
+
 /-- `p1Interp P hP` preserves the right-endpoint trace `evalRightL`. -/
 @[simp, grind =]
 theorem evalRightL_p1Interp (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
@@ -620,6 +634,7 @@ theorem evalRightL_p1Interp (P : IntervalSubdivision a b) (hP : StrictMono P.pts
   have hlast : rightEndpoint a b = ⟨P.pts (Fin.last P.n), P.pts_mem_Icc (Fin.last P.n)⟩ :=
     Subtype.ext (by rw [coe_rightEndpoint]; exact P.pts_last.symm)
   rw [← evalAtL_rightEndpoint, hlast, evalAtL_p1Interp_pts, ← hlast, evalAtL_rightEndpoint]
+
 /-- The continuous representative of `p1Interp P hP u` agrees on `Icc a b` with
 `P.piecewiseLinear` applied to the clamped continuous representative of `u`. -/
 theorem toContinuousMapL_p1Interp_apply (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
@@ -629,12 +644,14 @@ theorem toContinuousMapL_p1Interp_apply (P : IntervalSubdivision a b) (hP : Stri
   toContinuousMapL_p1OfNodes_eq_piecewiseLinear P hP (evalNodesCLM P u) (fun j ↦ by
     rw [projIcc_of_mem (Fact.out : a < b).le (P.pts_mem_Icc j), evalNodesCLM_apply,
       evalAtL_eq_toContinuousMapL_apply]) t
+
 /-- `p1Interp P hP` fixes every element of `p1Submodule P hP`. -/
 theorem p1Interp_eq_self_of_mem (P : IntervalSubdivision a b) (hP : StrictMono P.pts)
     {v : IntervalEnergySpace H a b} (hv : v ∈ p1Submodule P hP) :
     p1Interp P hP v = v := by
   rcases (mem_p1Submodule_iff P hP).mp hv with ⟨vals, rfl⟩
   rw [p1Interp_apply, evalNodesCLM_p1OfNodes]
+
 /-- `p1Interp P hP` is a continuous linear projection (`p1Interp ∘ p1Interp = p1Interp`). -/
 theorem isIdempotentElem_p1Interp (P : IntervalSubdivision a b) (hP : StrictMono P.pts) :
     IsIdempotentElem (p1Interp (H := H) P hP) :=
@@ -993,19 +1010,23 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 that `ψ' = -w`, `ψ(a) = ∫ s in a..b, w s`, and `ψ(b) = 0`. -/
 def backwardVolterra (w : Lp H 2 (volume.restrict (Ioo a b))) : IntervalEnergySpace H a b :=
   volterraPrimitiveLIE (WithLp.toLp 2 (-w, ∫ s in a..b, w s))
+
 /-- Unfolding identity for `backwardVolterra`. -/
 theorem backwardVolterra_def (w : Lp H 2 (volume.restrict (Ioo a b))) :
     backwardVolterra w = volterraPrimitiveLIE (WithLp.toLp 2 (-w, ∫ s in a..b, w s)) := by rfl
+
 /-- The weak derivative of `backwardVolterra w` is `-w`. -/
 @[simp, grind =]
 theorem weakDerivL_backwardVolterra (w : Lp H 2 (volume.restrict (Ioo a b))) :
     weakDerivL (backwardVolterra w) = -w := by
   rw [backwardVolterra_def, weakDerivL_volterraPrimitiveLIE]; rfl
+
 /-- The left-endpoint value of `backwardVolterra w` is `∫ s in a..b, w s`. -/
 @[simp, grind =]
 theorem evalLeftL_backwardVolterra (w : Lp H 2 (volume.restrict (Ioo a b))) :
     evalLeftL (backwardVolterra w) = ∫ s in a..b, w s := by
   rw [backwardVolterra_def, evalLeftL_volterraPrimitiveLIE]; rfl
+
 /-- The right-endpoint value of `backwardVolterra w` vanishes. -/
 @[simp, grind =]
 theorem evalRightL_backwardVolterra (w : Lp H 2 (volume.restrict (Ioo a b))) :
@@ -1024,16 +1045,19 @@ characterized by `⟪φ, v⟫_ℝ = ⟪w, toL2L v⟫_ℝ` for all `v : IntervalE
 `φ'' = -w`. -/
 def aubinNitscheDual (w : Lp H 2 (volume.restrict (Ioo a b))) : IntervalEnergySpace H a b :=
   volterraPrimitiveLIE (WithLp.toLp 2 (toL2L (backwardVolterra w), evalLeftL (backwardVolterra w)))
+
 /-- Unfolding identity for `aubinNitscheDual`. -/
 theorem aubinNitscheDual_def (w : Lp H 2 (volume.restrict (Ioo a b))) :
     aubinNitscheDual w =
       volterraPrimitiveLIE
         (WithLp.toLp 2 (toL2L (backwardVolterra w), evalLeftL (backwardVolterra w))) := by rfl
+
 /-- Regularity `aubinNitscheDual w ∈ intervalH2Submodule H a b`. -/
 theorem aubinNitscheDual_mem_intervalH2Submodule (w : Lp H 2 (volume.restrict (Ioo a b))) :
     aubinNitscheDual w ∈ intervalH2Submodule H a b :=
   (volterraPrimitive_toL2L_mem_intervalH2Submodule (backwardVolterra w)
     (evalLeftL (backwardVolterra w))).1
+
 /-- Second weak derivative identity `secondWeakDeriv (aubinNitscheDual w) = -w`. -/
 @[simp, grind =]
 theorem secondWeakDeriv_aubinNitscheDual (w : Lp H 2 (volume.restrict (Ioo a b))) :
@@ -1042,6 +1066,7 @@ theorem secondWeakDeriv_aubinNitscheDual (w : Lp H 2 (volume.restrict (Ioo a b))
     (volterraPrimitive_toL2L_mem_intervalH2Submodule (backwardVolterra w)
       (evalLeftL (backwardVolterra w))).2,
     weakDerivL_backwardVolterra]
+
 /-- Exact `H²` regularity bound `‖secondWeakDeriv (aubinNitscheDual w)‖ = ‖w‖`. -/
 @[grind =]
 theorem norm_secondWeakDeriv_aubinNitscheDual (w : Lp H 2 (volume.restrict (Ioo a b))) :

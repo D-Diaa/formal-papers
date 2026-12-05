@@ -601,7 +601,9 @@ theorem exists_ncard_neighborSet_triangleBarbellGraph_eq_two :
   ⟨0, by rw [ncard_neighborSet]; decide⟩
 
 private def barbellLeftTriangle : Finset (Fin 6) := {0, 1, 2}
+
 private def barbellRightTriangle : Finset (Fin 6) := {3, 4, 5}
+
 private def barbellOuterVertices : Finset (Fin 6) := {0, 1, 4, 5}
 
 private def barbellLeftSets : Finset (Finset (Fin 6)) :=

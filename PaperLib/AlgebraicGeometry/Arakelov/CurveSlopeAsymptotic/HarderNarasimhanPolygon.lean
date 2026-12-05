@@ -225,6 +225,7 @@ variable [FiniteDimensional K E]
 
 private lemma minimalArakelovSlope_finrank_pos_of_ne_bot {U : Submodule K E} (hU : U ≠ ⊥) :
     0 < (Module.finrank K U : ℝ) := Nat.cast_pos.mpr (Submodule.one_le_finrank_iff.mpr hU)
+
 private lemma minimalArakelovSlope_finrank_sub_pos_of_lt {U W : Submodule K E} (hUW : U < W) :
     0 < (Module.finrank K W : ℝ) - (Module.finrank K U : ℝ) :=
   sub_pos.mpr (Nat.cast_lt.mpr (Submodule.finrank_lt_finrank_of_lt hUW))

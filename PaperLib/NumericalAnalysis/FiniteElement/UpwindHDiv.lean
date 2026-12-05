@@ -76,19 +76,28 @@ def brokenNormSq (v : ∀ T : Elem, V T) : ℝ := ∑ T : Elem, ‖v T‖ ^ 2
 noncomputable def brokenNorm (v : ∀ T : Elem, V T) : ℝ := Real.sqrt (brokenNormSq v)
 
 theorem brokenNormSq_def (v : ∀ T : Elem, V T) : brokenNormSq v = ∑ T : Elem, ‖v T‖ ^ 2 := rfl
+
 theorem brokenNorm_def (v : ∀ T : Elem, V T) : brokenNorm v = Real.sqrt (brokenNormSq v) := rfl
+
 theorem brokenNormSq_nonneg (v : ∀ T : Elem, V T) : 0 ≤ brokenNormSq v :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 @[simp] theorem brokenNormSq_zero : brokenNormSq (0 : ∀ T : Elem, V T) = 0 := by
   simp [brokenNormSq_def]
+
 @[simp] theorem brokenNormSq_neg (v : ∀ T : Elem, V T) : brokenNormSq (-v) = brokenNormSq v := by
   simp [brokenNormSq_def]
+
 theorem brokenNorm_nonneg (v : ∀ T : Elem, V T) : 0 ≤ brokenNorm v := Real.sqrt_nonneg _
+
 @[simp] theorem brokenNorm_zero : brokenNorm (0 : ∀ T : Elem, V T) = 0 := by simp [brokenNorm_def]
+
 @[simp] theorem brokenNorm_neg (v : ∀ T : Elem, V T) : brokenNorm (-v) = brokenNorm v := by
   simp [brokenNorm_def]
+
 @[simp] theorem sq_brokenNorm (v : ∀ T : Elem, V T) : brokenNorm v ^ 2 = brokenNormSq v :=
   Real.sq_sqrt (brokenNormSq_nonneg v)
+
 theorem brokenNorm_sub_comm (u v : ∀ T : Elem, V T) : brokenNorm (u - v) = brokenNorm (v - u) := by
   rw [← neg_sub v u, brokenNorm_neg]
 
@@ -118,54 +127,72 @@ on element-boundary trace spaces `V T = L^2(∂T)`. -/
 def brokenBdryInner (v w : ∀ T : Elem, V T) : ℝ := ∑ T : Elem, ⟪v T, w T⟫
 
 theorem brokenInner_def (u v : ∀ T : Elem, V T) : brokenInner u v = ∑ T : Elem, ⟪u T, v T⟫ := rfl
+
 theorem brokenBdryInner_def (v w : ∀ T : Elem, V T) :
     brokenBdryInner v w = ∑ T : Elem, ⟪v T, w T⟫ := rfl
+
 theorem brokenBdryInner_eq_brokenInner (v w : ∀ T : Elem, V T) :
     brokenBdryInner v w = brokenInner v w := rfl
+
 theorem brokenInner_self (v : ∀ T : Elem, V T) : brokenInner v v = brokenNormSq v := by
   simp only [brokenInner_def, brokenNormSq_def, real_inner_self_eq_norm_sq]
+
 theorem brokenInner_comm (u v : ∀ T : Elem, V T) : brokenInner u v = brokenInner v u := by
   simp only [brokenInner_def, real_inner_comm]
+
 @[simp] theorem brokenInner_zero_left (v : ∀ T : Elem, V T) : brokenInner 0 v = 0 := by
   simp [brokenInner_def]
+
 @[simp] theorem brokenInner_zero_right (u : ∀ T : Elem, V T) : brokenInner u 0 = 0 := by
   simp [brokenInner_def]
+
 theorem brokenInner_add_left (u₁ u₂ v : ∀ T : Elem, V T) :
     brokenInner (u₁ + u₂) v = brokenInner u₁ v + brokenInner u₂ v := by
   simp only [brokenInner_def, Pi.add_apply, inner_add_left, Finset.sum_add_distrib]
+
 theorem brokenInner_add_right (u v₁ v₂ : ∀ T : Elem, V T) :
     brokenInner u (v₁ + v₂) = brokenInner u v₁ + brokenInner u v₂ := by
   simp only [brokenInner_def, Pi.add_apply, inner_add_right, Finset.sum_add_distrib]
+
 theorem brokenInner_sub_left (u₁ u₂ v : ∀ T : Elem, V T) :
     brokenInner (u₁ - u₂) v = brokenInner u₁ v - brokenInner u₂ v := by
   simp only [brokenInner_def, Pi.sub_apply, inner_sub_left, Finset.sum_sub_distrib]
+
 theorem brokenInner_sub_right (u v₁ v₂ : ∀ T : Elem, V T) :
     brokenInner u (v₁ - v₂) = brokenInner u v₁ - brokenInner u v₂ := by
   simp only [brokenInner_def, Pi.sub_apply, inner_sub_right, Finset.sum_sub_distrib]
+
 @[simp] theorem brokenInner_neg_left (u v : ∀ T : Elem, V T) :
     brokenInner (-u) v = -brokenInner u v := by
   simp only [brokenInner_def, Pi.neg_apply, inner_neg_left, Finset.sum_neg_distrib]
+
 @[simp] theorem brokenInner_neg_right (u v : ∀ T : Elem, V T) :
     brokenInner u (-v) = -brokenInner u v := by
   simp only [brokenInner_def, Pi.neg_apply, inner_neg_right, Finset.sum_neg_distrib]
+
 theorem brokenInner_smul_left (c : ℝ) (u v : ∀ T : Elem, V T) :
     brokenInner (c • u) v = c * brokenInner u v := by
   simp only [brokenInner_def, Pi.smul_apply, real_inner_smul_left, Finset.mul_sum]
+
 theorem brokenInner_smul_right (c : ℝ) (u v : ∀ T : Elem, V T) :
     brokenInner u (c • v) = c * brokenInner u v := by
   simp only [brokenInner_def, Pi.smul_apply, real_inner_smul_right, Finset.mul_sum]
+
 theorem brokenNormSq_smul (c : ℝ) (v : ∀ T : Elem, V T) :
     brokenNormSq (c • v) = c ^ 2 * brokenNormSq v := by
   simp only [brokenNormSq_def, Pi.smul_apply, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
     Finset.mul_sum]
+
 theorem brokenNorm_smul (c : ℝ) (v : ∀ T : Elem, V T) :
     brokenNorm (c • v) = |c| * brokenNorm v := by
   rw [brokenNorm_def, brokenNormSq_smul, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs,
     ← brokenNorm_def]
+
 theorem brokenNormSq_add (u v : ∀ T : Elem, V T) :
     brokenNormSq (u + v) = brokenNormSq u + 2 * brokenInner u v + brokenNormSq v := by
   rw [← brokenInner_self, brokenInner_add_left, brokenInner_add_right, brokenInner_add_right,
     brokenInner_self, brokenInner_self, brokenInner_comm v u]; ring
+
 theorem brokenNormSq_sub (u v : ∀ T : Elem, V T) :
     brokenNormSq (u - v) = brokenNormSq u - 2 * brokenInner u v + brokenNormSq v := by
   rw [← brokenInner_self, brokenInner_sub_left, brokenInner_sub_right, brokenInner_sub_right,
@@ -224,18 +251,25 @@ noncomputable def downwindTrace (βn : ℝ) (vInt vExt : E) : E := if 0 ≤ βn 
 
 theorem upwindTrace_def (βn : ℝ) (vInt vExt : E) :
     upwindTrace βn vInt vExt = if 0 ≤ βn then vInt else vExt := rfl
+
 theorem downwindTrace_def (βn : ℝ) (vInt vExt : E) :
     downwindTrace βn vInt vExt = if 0 ≤ βn then vExt else vInt := rfl
+
 @[simp] theorem upwindTrace_of_nonneg {βn : ℝ} (h : 0 ≤ βn) (vInt vExt : E) :
     upwindTrace βn vInt vExt = vInt := by simp [upwindTrace_def, h]
+
 @[simp] theorem upwindTrace_of_neg {βn : ℝ} (h : βn < 0) (vInt vExt : E) :
     upwindTrace βn vInt vExt = vExt := by simp [upwindTrace_def, not_le.mpr h]
+
 @[simp] theorem downwindTrace_of_nonneg {βn : ℝ} (h : 0 ≤ βn) (vInt vExt : E) :
     downwindTrace βn vInt vExt = vExt := by simp [downwindTrace_def, h]
+
 @[simp] theorem downwindTrace_of_neg {βn : ℝ} (h : βn < 0) (vInt vExt : E) :
     downwindTrace βn vInt vExt = vInt := by simp [downwindTrace_def, not_le.mpr h]
+
 @[simp, grind =] theorem upwindTrace_self (βn : ℝ) (v : E) : upwindTrace βn v v = v := by
   rw [upwindTrace_def, ite_self]
+
 @[simp, grind =] theorem downwindTrace_self (βn : ℝ) (v : E) : downwindTrace βn v v = v := by
   rw [downwindTrace_def, ite_self]
 
@@ -248,15 +282,19 @@ theorem upwindTrace_neg_swap {βn : ℝ} (hβn : βn ≠ 0) (v₁ v₂ : E) :
 section Additive
 variable [AddCommGroup E]
 theorem upwindTrace_zero (βn : ℝ) : upwindTrace βn (0 : E) 0 = 0 := upwindTrace_self βn 0
+
 theorem upwindTrace_add (βn : ℝ) (u₁ u₂ v₁ v₂ : E) :
     upwindTrace βn (u₁ + v₁) (u₂ + v₂) = upwindTrace βn u₁ u₂ + upwindTrace βn v₁ v₂ := by
   by_cases h : 0 ≤ βn <;> simp [upwindTrace_def, h]
+
 theorem upwindTrace_sub (βn : ℝ) (u₁ u₂ v₁ v₂ : E) :
     upwindTrace βn (u₁ - v₁) (u₂ - v₂) = upwindTrace βn u₁ u₂ - upwindTrace βn v₁ v₂ := by
   by_cases h : 0 ≤ βn <;> simp [upwindTrace_def, h]
+
 @[simp] theorem upwindTrace_neg (βn : ℝ) (v₁ v₂ : E) :
     upwindTrace βn (-v₁) (-v₂) = -upwindTrace βn v₁ v₂ := by
   by_cases h : 0 ≤ βn <;> simp [upwindTrace_def, h]
+
 theorem upwindTrace_add_downwindTrace (βn : ℝ) (vInt vExt : E) :
     upwindTrace βn vInt vExt + downwindTrace βn vInt vExt = vInt + vExt := by
   by_cases h : 0 ≤ βn
@@ -269,6 +307,7 @@ variable [AddCommGroup E] [Module ℝ E]
 theorem upwindTrace_smul (βn c : ℝ) (v₁ v₂ : E) :
     upwindTrace βn (c • v₁) (c • v₂) = c • upwindTrace βn v₁ v₂ := by
   by_cases h : 0 ≤ βn <;> simp [upwindTrace_def, h]
+
 /-- Single-valuedness of the upwind normal flux across an interior facet: negating `βn` and
 swapping the two sides negates `βn • upwindTrace βn v₁ v₂`. -/
 theorem smul_upwindTrace_neg_swap (βn : ℝ) (v₁ v₂ : E) :
@@ -329,27 +368,37 @@ variable {d : ℕ}
 @[expose]
 def outerProduct (v n : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ v i * n j
+
 /-- Interior facet tensor jump `⟦v ⊗ n⟧ = v₁ ⊗ n₁ + v₂ ⊗ n₂` across an interior facet. -/
 @[expose]
 def facetJump (v₁ n₁ v₂ n₂ : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   outerProduct v₁ n₁ + outerProduct v₂ n₂
+
 /-- Boundary facet tensor jump `⟦v ⊗ n⟧ = v ⊗ n` on a domain boundary facet. -/
 @[expose]
 def bdryFacetJump (v n : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ := outerProduct v n
+
 theorem outerProduct_def (v n : EuclideanSpace ℝ (Fin d)) :
     outerProduct v n = Matrix.of fun i j ↦ v i * n j := rfl
+
 @[simp, grind =] theorem outerProduct_apply (v n : EuclideanSpace ℝ (Fin d)) (i j : Fin d) :
     outerProduct v n i j = v i * n j := rfl
+
 theorem facetJump_def (v₁ n₁ v₂ n₂ : EuclideanSpace ℝ (Fin d)) :
     facetJump v₁ n₁ v₂ n₂ = outerProduct v₁ n₁ + outerProduct v₂ n₂ := rfl
+
 theorem bdryFacetJump_def (v n : EuclideanSpace ℝ (Fin d)) :
     bdryFacetJump v n = outerProduct v n := rfl
+
 @[simp] theorem outerProduct_zero_left (n : EuclideanSpace ℝ (Fin d)) :
     outerProduct (0 : EuclideanSpace ℝ (Fin d)) n = 0 := by ext i j; simp
+
 @[simp] theorem outerProduct_zero_right (v : EuclideanSpace ℝ (Fin d)) :
     outerProduct v (0 : EuclideanSpace ℝ (Fin d)) = 0 := by ext i j; simp
+
 theorem outerProduct_sub_left (v₁ v₂ n : EuclideanSpace ℝ (Fin d)) :
     outerProduct (v₁ - v₂) n = outerProduct v₁ n - outerProduct v₂ n := by ext i j; simp [sub_mul]
+
 @[simp] theorem outerProduct_neg_right (v n : EuclideanSpace ℝ (Fin d)) :
     outerProduct v (-n) = -outerProduct v n := by ext i j; simp
 
@@ -366,19 +415,23 @@ theorem frobenius_norm_sq_outerProduct (v n : EuclideanSpace ℝ (Fin d)) :
 theorem facetJump_of_neg_normal {v₁ n₁ v₂ n₂ : EuclideanSpace ℝ (Fin d)} (hn : n₂ = -n₁) :
     facetJump v₁ n₁ v₂ n₂ = outerProduct (v₁ - v₂) n₁ := by
   rw [facetJump_def, hn, outerProduct_neg_right, outerProduct_sub_left, sub_eq_add_neg]
+
 theorem facetJump_eq_zero_of_eq_of_neg_normal {v n₁ n₂ : EuclideanSpace ℝ (Fin d)}
     (hn : n₂ = -n₁) : facetJump v n₁ v n₂ = 0 := by
   rw [facetJump_of_neg_normal hn, sub_self, outerProduct_zero_left]
+
 /-- For opposite unit normals `n₂ = -n₁`, `‖n₁‖ = 1`, `‖⟦v ⊗ n⟧‖² = ‖v₁ - v₂‖²` under
 `Matrix.Norms.Frobenius`. -/
 theorem frobenius_norm_sq_facetJump_of_unit_normal {v₁ n₁ v₂ n₂ : EuclideanSpace ℝ (Fin d)}
     (hunit : ‖n₁‖ = 1) (hneg : n₂ = -n₁) :
     ‖facetJump v₁ n₁ v₂ n₂‖ ^ 2 = ‖v₁ - v₂‖ ^ 2 := by
   rw [facetJump_of_neg_normal hneg, frobenius_norm_sq_outerProduct, hunit]; ring
+
 /-- For a unit boundary normal `‖n‖ = 1`, `‖v ⊗ n‖² = ‖v‖²` under `Matrix.Norms.Frobenius`. -/
 theorem frobenius_norm_sq_bdryFacetJump_of_unit_normal {v n : EuclideanSpace ℝ (Fin d)}
     (hunit : ‖n‖ = 1) : ‖bdryFacetJump v n‖ ^ 2 = ‖v‖ ^ 2 := by
   rw [bdryFacetJump_def, frobenius_norm_sq_outerProduct, hunit]; ring
+
 /-- Euclidean tensor-jump form of the pointwise interior-facet upwind identity for opposite unit
 normals `n₂ = -n₁` with `‖n₁‖ = 1`, using the canonical `Matrix.Norms.Frobenius` norm. -/
 theorem upwind_interior_facet_tensorJump_identity (βn : ℝ)
@@ -407,9 +460,12 @@ noncomputable def constNegFluxOp (βn : ℝ) : E →ₗ[ℝ] E := Real.sqrt (max
 
 @[simp] theorem constPosFluxOp_apply (βn : ℝ) (v : E) :
     constPosFluxOp βn v = Real.sqrt (max βn 0) • v := rfl
+
 @[simp] theorem constNegFluxOp_apply (βn : ℝ) (v : E) :
     constNegFluxOp βn v = Real.sqrt (max (-βn) 0) • v := rfl
+
 @[simp] theorem constPosFluxOp_zero : constPosFluxOp (E := E) 0 = 0 := by ext v; simp
+
 @[simp] theorem constNegFluxOp_zero : constNegFluxOp (E := E) 0 = 0 := by ext v; simp
 end Linear
 
@@ -504,35 +560,44 @@ theorem upwindJumpSeminormSq_def (v : W) :
       (∑ F : IntFacet, (‖sqrtPosInt F (jumpInt F v)‖ ^ 2 + ‖sqrtNegInt F (jumpInt F v)‖ ^ 2)) +
         (∑ F : BdryFacet,
           (‖sqrtPosBdry F (traceBdry F v)‖ ^ 2 + ‖sqrtNegBdry F (traceBdry F v)‖ ^ 2)) := rfl
+
 theorem upwindJumpSeminorm_def (v : W) :
     upwindJumpSeminorm sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry v =
       Real.sqrt (upwindJumpSeminormSq sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry
         jumpInt traceBdry v) := rfl
+
 theorem upwindJumpSeminormSq_nonneg (v : W) :
     0 ≤ upwindJumpSeminormSq sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry v :=
   add_nonneg (Finset.sum_nonneg fun _ _ ↦ add_nonneg (sq_nonneg _) (sq_nonneg _))
     (Finset.sum_nonneg fun _ _ ↦ add_nonneg (sq_nonneg _) (sq_nonneg _))
+
 theorem upwindJumpSeminorm_nonneg (v : W) :
     0 ≤ upwindJumpSeminorm sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry v :=
   Real.sqrt_nonneg _
+
 @[simp] theorem sq_upwindJumpSeminorm (v : W) :
     upwindJumpSeminorm sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry v ^ 2 =
       upwindJumpSeminormSq sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry v :=
   Real.sq_sqrt (upwindJumpSeminormSq_nonneg ..)
+
 @[simp] theorem upwindJumpSeminormSq_zero :
     upwindJumpSeminormSq sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry 0 = 0 := by
   simp [upwindJumpSeminormSq_def]
+
 @[simp] theorem upwindJumpSeminorm_zero :
     upwindJumpSeminorm sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry 0 = 0 := by
   simp [upwindJumpSeminorm_def]
+
 @[simp] theorem upwindJumpSeminormSq_neg (v : W) :
     upwindJumpSeminormSq sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry (-v) =
       upwindJumpSeminormSq sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry v := by
   simp [upwindJumpSeminormSq_def]
+
 @[simp] theorem upwindJumpSeminorm_neg (v : W) :
     upwindJumpSeminorm sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry (-v) =
       upwindJumpSeminorm sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry v := by
   simp [upwindJumpSeminorm_def]
+
 theorem upwindJumpSeminormSq_of_bdry_zero
     {sqrtPosBdry sqrtNegBdry : ∀ F : BdryFacet, L2Bdry F →ₗ[ℝ] L2Bdry F}
     (hPosBdry : ∀ F : BdryFacet, sqrtPosBdry F = 0)
@@ -540,6 +605,7 @@ theorem upwindJumpSeminormSq_of_bdry_zero
     upwindJumpSeminormSq sqrtPosInt sqrtNegInt sqrtPosBdry sqrtNegBdry jumpInt traceBdry v =
       ∑ F : IntFacet, (‖sqrtPosInt F (jumpInt F v)‖ ^ 2 + ‖sqrtNegInt F (jumpInt F v)‖ ^ 2) := by
   simp [upwindJumpSeminormSq_def, hPosBdry, hNegBdry]
+
 theorem upwindJumpSeminormSq_eq_zero_of_continuous
     {sqrtPosBdry sqrtNegBdry : ∀ F : BdryFacet, L2Bdry F →ₗ[ℝ] L2Bdry F} {v : W}
     (hInt : ∀ F : IntFacet, jumpInt F v = 0) (hPosBdry : ∀ F : BdryFacet, sqrtPosBdry F = 0)
@@ -666,12 +732,15 @@ theorem upwindBdryInner_def (u w : W) :
           (⟪sqrtPosInt F (trace₁ F u), sqrtPosInt F (trace₁ F w - trace₂ F w)⟫ -
             ⟪sqrtNegInt F (trace₂ F u), sqrtNegInt F (trace₁ F w - trace₂ F w)⟫)) +
         (∑ F : BdryFacet, ⟪sqrtPosBdry F (traceBdry F u), sqrtPosBdry F (traceBdry F w)⟫) := rfl
+
 @[simp] theorem upwindBdryInner_zero_left (w : W) :
     upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry 0 w = 0 := by
   simp [upwindBdryInner_def]
+
 @[simp] theorem upwindBdryInner_zero_right (u : W) :
     upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u 0 = 0 := by
   simp [upwindBdryInner_def]
+
 theorem upwindBdryInner_of_bdry_zero {sqrtPosBdry : ∀ F : BdryFacet, L2Bdry F →ₗ[ℝ] L2Bdry F}
     (hPosBdry : ∀ F : BdryFacet, sqrtPosBdry F = 0) (u w : W) :
     upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u w =
@@ -679,6 +748,7 @@ theorem upwindBdryInner_of_bdry_zero {sqrtPosBdry : ∀ F : BdryFacet, L2Bdry F 
         (⟪sqrtPosInt F (trace₁ F u), sqrtPosInt F (trace₁ F w - trace₂ F w)⟫ -
           ⟪sqrtNegInt F (trace₂ F u), sqrtNegInt F (trace₁ F w - trace₂ F w)⟫) := by
   simp [upwindBdryInner_def, hPosBdry]
+
 /-- Constant-per-facet specialization of `upwindBdryInner` recovers the scalar `upwindTrace`
 form. -/
 theorem upwindBdryInner_constFlux (βnInt : IntFacet → ℝ) (βnBdry : BdryFacet → ℝ) (u w : W) :
@@ -694,6 +764,7 @@ theorem upwindBdryInner_constFlux (βnInt : IntFacet → ℝ) (βnBdry : BdryFac
       simpa [map_zero, inner_zero_left, sub_zero] using
         inner_constPosFluxOp_sub_constNegFluxOp_eq_upwindTrace (βnBdry F) (traceBdry F u) 0
           (traceBdry F w)
+
 /-- Element-by-element two-sided expansion of `upwindBdryInner`, matching
 `∑_{T ∈ T_h} ∫_{∂T} (β·n_T) û · w ds`. -/
 theorem upwindBdryInner_eq_two_sides (u w : W) :
@@ -706,12 +777,14 @@ theorem upwindBdryInner_eq_two_sides (u w : W) :
         (∑ F : BdryFacet, ⟪sqrtPosBdry F (traceBdry F u), sqrtPosBdry F (traceBdry F w)⟫) := by
   rw [upwindBdryInner_def]; congr 1
   exact Finset.sum_congr rfl fun F _ ↦ by simp only [map_sub, inner_sub_right]; ring
+
 theorem upwindBdryInner_add_left (u₁ u₂ w : W) :
     upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry (u₁ + u₂) w =
       upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u₁ w +
         upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u₂ w := by
   simp only [upwindBdryInner_def, map_add, inner_add_left, Finset.sum_sub_distrib,
     Finset.sum_add_distrib]; ring
+
 theorem upwindBdryInner_add_right (u w₁ w₂ : W) :
     upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u (w₁ + w₂) =
       upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u w₁ +
@@ -720,6 +793,7 @@ theorem upwindBdryInner_add_right (u w₁ w₂ : W) :
   have hI : ∀ F : IntFacet, trace₁ F w₁ + trace₁ F w₂ - (trace₂ F w₁ + trace₂ F w₂) =
       (trace₁ F w₁ - trace₂ F w₁) + (trace₁ F w₂ - trace₂ F w₂) := fun _ ↦ by abel
   simp only [hI, map_add, inner_add_right, Finset.sum_sub_distrib, Finset.sum_add_distrib]; ring
+
 theorem upwindBdryInner_sub_left (u₁ u₂ w : W) :
     upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry (u₁ - u₂) w =
       upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u₁ w -
@@ -727,6 +801,7 @@ theorem upwindBdryInner_sub_left (u₁ u₂ w : W) :
   have h := upwindBdryInner_add_left sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry
     (u₁ - u₂) u₂ w
   rw [sub_add_cancel] at h; linarith
+
 theorem upwindBdryInner_sub_right (u w₁ w₂ : W) :
     upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u (w₁ - w₂) =
       upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u w₁ -
@@ -734,21 +809,25 @@ theorem upwindBdryInner_sub_right (u w₁ w₂ : W) :
   have h := upwindBdryInner_add_right sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry
     u (w₁ - w₂) w₂
   rw [sub_add_cancel] at h; linarith
+
 @[simp] theorem upwindBdryInner_neg_left (u w : W) :
     upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry (-u) w =
       -upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u w := by
   simpa only [zero_sub, upwindBdryInner_zero_left] using
     upwindBdryInner_sub_left sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry 0 u w
+
 @[simp] theorem upwindBdryInner_neg_right (u w : W) :
     upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u (-w) =
       -upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u w := by
   simpa only [zero_sub, upwindBdryInner_zero_right] using
     upwindBdryInner_sub_right sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u 0 w
+
 theorem upwindBdryInner_smul_left (c : ℝ) (u w : W) :
     upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry (c • u) w =
       c * upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u w := by
   simp only [upwindBdryInner_def, map_smul, real_inner_smul_left, mul_add, Finset.mul_sum]
   congr 1; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem upwindBdryInner_smul_right (c : ℝ) (u w : W) :
     upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u (c • w) =
       c * upwindBdryInner sqrtPosInt sqrtNegInt sqrtPosBdry trace₁ trace₂ traceBdry u w := by
@@ -884,19 +963,24 @@ end UpwindBdryForm
 section TwoElementWitness
 private noncomputable def e0Vec : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]
+
 private noncomputable def e1Vec : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, 1]
+
 private lemma norm_e0Vec : ‖e0Vec‖ = 1 := by
   have hsq : ‖e0Vec‖ ^ 2 = 1 := by rw [EuclideanSpace.norm_sq_eq]; simp [e0Vec, Fin.sum_univ_two]
   nlinarith [norm_nonneg e0Vec]
+
 private lemma norm_e1Vec : ‖e1Vec‖ = 1 := by
   have hsq : ‖e1Vec‖ ^ 2 = 1 := by rw [EuclideanSpace.norm_sq_eq]; simp [e1Vec, Fin.sum_univ_two]
   nlinarith [norm_nonneg e1Vec]
+
 private noncomputable def coordProj0 :
     EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) where
   toFun x := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![x 0, 0]
   map_add' _ _ := by ext i; fin_cases i <;> simp
   map_smul' _ _ := by ext i; fin_cases i <;> simp
+
 private noncomputable def coordProj1 :
     EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) where
   toFun x := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, x 1]

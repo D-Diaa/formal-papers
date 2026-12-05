@@ -314,22 +314,30 @@ theorem parabolicCellCov_def (T : ℝ≥0) (N q : ℕ) :
 
 @[simp, grind =] theorem parabolicCellCov_inl_0_0 (T : ℝ≥0) (N q : ℕ) :
     parabolicCellCov T N q (Sum.inl 0) (Sum.inl 0) = (T : ℝ) / N := by rfl
+
 @[simp, grind =] theorem parabolicCellCov_inl_0_1 (T : ℝ≥0) (N q : ℕ) :
     parabolicCellCov T N q (Sum.inl 0) (Sum.inl 1) = ((T : ℝ) / N) ^ 2 / 2 := by rfl
+
 @[simp, grind =] theorem parabolicCellCov_inl_1_0 (T : ℝ≥0) (N q : ℕ) :
     parabolicCellCov T N q (Sum.inl 1) (Sum.inl 0) = ((T : ℝ) / N) ^ 2 / 2 := by rfl
+
 @[simp, grind =] theorem parabolicCellCov_inl_1_1 (T : ℝ≥0) (N q : ℕ) :
     parabolicCellCov T N q (Sum.inl 1) (Sum.inl 1) = ((T : ℝ) / N) ^ 3 / 3 := by rfl
+
 @[simp, grind =] theorem parabolicCellCov_inl_0_inr (T : ℝ≥0) (N q : ℕ) (j : Fin q) :
     parabolicCellCov T N q (Sum.inl 0) (Sum.inr j) = (T : ℝ) / (N * q) := by rfl
+
 @[simp, grind =] theorem parabolicCellCov_inl_1_inr (T : ℝ≥0) (N q : ℕ) (j : Fin q) :
     parabolicCellCov T N q (Sum.inl 1) (Sum.inr j) =
       ((T : ℝ) / (N * q)) ^ 2 * ((q : ℝ) + 1 / 2 - ((j : ℝ) + 1)) := by rfl
+
 @[simp, grind =] theorem parabolicCellCov_inr_inl_0 (T : ℝ≥0) (N q : ℕ) (j : Fin q) :
     parabolicCellCov T N q (Sum.inr j) (Sum.inl 0) = (T : ℝ) / (N * q) := by rfl
+
 @[simp, grind =] theorem parabolicCellCov_inr_inl_1 (T : ℝ≥0) (N q : ℕ) (j : Fin q) :
     parabolicCellCov T N q (Sum.inr j) (Sum.inl 1) =
       ((T : ℝ) / (N * q)) ^ 2 * ((q : ℝ) + 1 / 2 - ((j : ℝ) + 1)) := by rfl
+
 @[simp, grind =] theorem parabolicCellCov_inr_inr (T : ℝ≥0) (N q : ℕ) (j k : Fin q) :
     parabolicCellCov T N q (Sum.inr j) (Sum.inr k) = if j = k then (T : ℝ) / (N * q) else 0 := by
   rfl

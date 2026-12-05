@@ -1316,6 +1316,7 @@ private lemma pathIsingWeight_eval (a b c : Bool) :
   rw [one_mul, pathIsingEnergy_apply]; rfl
 
 private lemma finThreeBoolEquiv_zero (a b c : Bool) : finThreeBoolEquiv (a, b, c) 0 = a := rfl
+
 private lemma finThreeBoolEquiv_two (a b c : Bool) : finThreeBoolEquiv (a, b, c) 2 = c := rfl
 
 private lemma cylinderMarginal_pathIsingDist_eq (S : Finset (Fin 3)) (x : Fin 3 → Bool) :

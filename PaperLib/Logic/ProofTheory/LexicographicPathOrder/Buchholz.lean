@@ -550,7 +550,9 @@ private abbrev lpoFinAr : Fin 3 → ℕ
   | ⟨2, _⟩ => 0
 
 private abbrev lpoZero : GroundTerm (Fin 3) lpoFinAr := GroundTerm.func 0 Fin.elim0
+
 private abbrev lpoTop : GroundTerm (Fin 3) lpoFinAr := GroundTerm.func 2 Fin.elim0
+
 private abbrev lpoSucc (t : GroundTerm (Fin 3) lpoFinAr) : GroundTerm (Fin 3) lpoFinAr :=
   GroundTerm.func 1 (fun _ ↦ t)
 
@@ -622,8 +624,11 @@ private abbrev lpoSepAr : Fin 4 → ℕ
   | ⟨3, _⟩ => 0
 
 private abbrev lpoSepLow : GroundTerm (Fin 4) lpoSepAr := GroundTerm.func 1 Fin.elim0
+
 private abbrev lpoSepHigh : GroundTerm (Fin 4) lpoSepAr := GroundTerm.func 3 Fin.elim0
+
 private abbrev lpoSepS : GroundTerm (Fin 4) lpoSepAr := GroundTerm.func 2 (fun _ ↦ lpoSepLow)
+
 private abbrev lpoSepT : GroundTerm (Fin 4) lpoSepAr := GroundTerm.func 0 (fun _ ↦ lpoSepHigh)
 
 private lemma lpoSepLow_ne_lpoSepHigh : lpoSepLow ≠ lpoSepHigh :=
@@ -639,6 +644,7 @@ private instance instNontrivialGroundTermLpoSepAr : Nontrivial (GroundTerm (Fin 
   ⟨⟨lpoSepLow, lpoSepHigh, lpoSepLow_ne_lpoSepHigh⟩⟩
 
 private lemma lpoSepLow_depth : lpoSepLow.depth = 0 := rfl
+
 private lemma lpoSepHigh_depth : lpoSepHigh.depth = 0 := rfl
 
 private lemma lpoSepS_depth : lpoSepS.depth = 1 :=

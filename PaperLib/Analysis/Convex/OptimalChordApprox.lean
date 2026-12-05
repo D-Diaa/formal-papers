@@ -273,6 +273,7 @@ private lemma concaveOn_slope_anti_triple {f : ℝ → ℝ} {a b u v w : ℝ}
   rw [hneg, hneg] at h1 h2; linarith
 
 private def lSlope (f : ℝ → ℝ) (a x : ℝ) : ℝ := if 0 < x then sInf (slope f x '' Ico 0 x) else a
+
 private def rSlope (f : ℝ → ℝ) (b x : ℝ) : ℝ := if x < 1 then sSup (slope f x '' Ioc x 1) else b
 
 private lemma lSlope_rSlope_props {f : ℝ → ℝ} {a b : ℝ} (hab : b < a)

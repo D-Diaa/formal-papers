@@ -67,25 +67,33 @@ local notation "det3(" m₁ ", " m₂ ", " m₃ ")" =>
 /-- The three-variable trinomial `X^{m₁} + X^{m₂} + X^{m₃} ∈ R[X₀, X₁, X₂]`. -/
 noncomputable def trinomialPoly (R : Type*) [CommSemiring R] (m₁ m₂ m₃ : Fin 3 → ℕ) :
     MvPolynomial (Fin 3) R := (∏ r, X r ^ m₁ r) + (∏ r, X r ^ m₂ r) + (∏ r, X r ^ m₃ r)
+
 theorem trinomialPoly_def (R : Type*) [CommSemiring R] (m₁ m₂ m₃ : Fin 3 → ℕ) :
     trinomialPoly R m₁ m₂ m₃ = (∏ r, X r ^ m₁ r) + (∏ r, X r ^ m₂ r) + (∏ r, X r ^ m₃ r) := by rfl
+
 @[simp] theorem eval_trinomialPoly {R : Type*} [CommSemiring R] (m₁ m₂ m₃ : Fin 3 → ℕ)
     (u : Fin 3 → R) : eval u (trinomialPoly R m₁ m₂ m₃) =
       (∏ r, u r ^ m₁ r) + (∏ r, u r ^ m₂ r) + (∏ r, u r ^ m₃ r) := by simp [trinomialPoly_def]
 
 private def maxDiff (A B : Fin 3 → ℕ) : ℕ := Finset.univ.sup fun k ↦ B k - A k
+
 private def critSet (A B : Fin 3 → ℕ) : Finset (Fin 3) :=
   Finset.univ.filter fun k ↦ B k - A k = maxDiff A B ∨ A k - B k = maxDiff B A
+
 private def twoTermMeasure (A B : Fin 3 → ℕ) : ℕ :=
   4 * (maxDiff A B + maxDiff B A) + (critSet A B).card
+
 private def pickMax (f : Fin 3 → ℕ) : Fin 3 :=
   if f 1 ≤ f 0 ∧ f 2 ≤ f 0 then 0 else if f 2 ≤ f 1 then 1 else 2
+
 private lemma twoTermMeasure_comm (A B : Fin 3 → ℕ) : twoTermMeasure B A = twoTermMeasure A B := by
   have hc : critSet B A = critSet A B := by ext k; simp [critSet, or_comm]
   simp [twoTermMeasure, hc, add_comm]
+
 private lemma pickMax_spec (f : Fin 3 → ℕ) : f (pickMax f) = Finset.univ.sup f := by
   apply le_antisymm (Finset.le_sup (Finset.mem_univ _))
   rw [Finset.sup_le_iff]; intro k _; fin_cases k <;> dsimp [pickMax] <;> split_ifs <;> omega
+
 private lemma twoTermMeasure_upd_lt {A B : Fin 3 → ℕ} {i j : Fin 3}
     (hi : A i < B i) (hj : A j - B j = maxDiff B A) (hm : 0 < maxDiff B A) :
     twoTermMeasure (fun k ↦ if k = j then A i + A j else A k)
@@ -140,16 +148,19 @@ decreasing_by
 
 private def pullExp {d : ℕ} (V : Matrix (Fin d) (Fin d) ℕ) (m : Fin d → ℕ) : Fin d → ℕ :=
   fun s ↦ ∑ r : Fin d, V r s * m r
+
 private lemma pullExp_mul {d : ℕ} (V₁ V₂ : Matrix (Fin d) (Fin d) ℕ) (m : Fin d → ℕ) :
     pullExp (V₁ * V₂) m = pullExp V₂ (pullExp V₁ m) := by
   ext s; simp only [pullExp, Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma pullExp_axisStep {i j : Fin 3} (m : Fin 3 → ℕ) :
     pullExp (axisStepMatrix 3 i j) m = fun k ↦ if k = j then m i + m j else m k := by
   ext k; simp only [pullExp, axisStepMatrix_def, add_mul, boole_mul, Finset.sum_add_distrib]
   rw [show (∑ r : Fin 3, if r = k then m r else 0) = m k by simp]
   by_cases hkj : k = j; · subst hkj; simp [add_comm]
   · simp [hkj]
+
 private lemma pullExp_mono {d : ℕ} (V : Matrix (Fin d) (Fin d) ℕ) {m₁ m₂ : Fin d → ℕ}
     (h : ∀ r, m₁ r ≤ m₂ r) (s : Fin d) : pullExp V m₁ s ≤ pullExp V m₂ s :=
   Finset.sum_le_sum fun r _ ↦ Nat.mul_le_mul_left _ (h r)
@@ -183,6 +194,7 @@ def trinomialResolutionTree (m₁ m₂ m₃ : Fin 3 → ℕ) : AxisBlowupTree 3 
     let V₁ := leafMatrix (twoTermBlowupTree m₁ m₂) l₁
     twoTermBlowupTree (fun s ↦ min (∑ r, V₁ r s * m₁ r) (∑ r, V₁ r s * m₂ r))
       (fun s ↦ ∑ r, V₁ r s * m₃ r)
+
 theorem trinomialResolutionTree_def (m₁ m₂ m₃ : Fin 3 → ℕ) :
     trinomialResolutionTree m₁ m₂ m₃ = (twoTermBlowupTree m₁ m₂).bind fun l₁ ↦
       let V₁ := leafMatrix (twoTermBlowupTree m₁ m₂) l₁
@@ -218,6 +230,7 @@ private lemma trinomialTree_dom (m₁ m₂ m₃ : Fin 3 → ℕ) (l : TriLeaf(m�
 def trinomialLeafMult (m₁ m₂ m₃ : Fin 3 → ℕ) (l : TriLeaf(m₁, m₂, m₃)) (s : Fin 3) : ℕ :=
   let V := leafMatrix (trinomialResolutionTree m₁ m₂ m₃) l
   min (min (∑ r, V r s * m₁ r) (∑ r, V r s * m₂ r)) (∑ r, V r s * m₃ r)
+
 theorem trinomialLeafMult_def (m₁ m₂ m₃ : Fin 3 → ℕ) (l : TriLeaf(m₁, m₂, m₃)) (s : Fin 3) :
     trinomialLeafMult m₁ m₂ m₃ l s =
       min (min (∑ r, leafMatrix (trinomialResolutionTree m₁ m₂ m₃) l r s * m₁ r)
@@ -232,6 +245,7 @@ def trinomialLeafAlpha (m₁ m₂ m₃ : Fin 3 → ℕ) (l : TriLeaf(m₁, m₂,
   else if ∀ s, pullExp V m₂ s ≤ pullExp V m₁ s ∧ pullExp V m₂ s ≤ pullExp V m₃ s then
     fun s ↦ pullExp V m₁ s - pullExp V m₂ s
   else fun s ↦ pullExp V m₁ s - pullExp V m₃ s
+
 theorem trinomialLeafAlpha_def (m₁ m₂ m₃ : Fin 3 → ℕ) (l : TriLeaf(m₁, m₂, m₃)) :
     trinomialLeafAlpha m₁ m₂ m₃ l =
       let V := leafMatrix (trinomialResolutionTree m₁ m₂ m₃) l
@@ -251,6 +265,7 @@ def trinomialLeafBeta (m₁ m₂ m₃ : Fin 3 → ℕ) (l : TriLeaf(m₁, m₂, 
   else if ∀ s, pullExp V m₂ s ≤ pullExp V m₁ s ∧ pullExp V m₂ s ≤ pullExp V m₃ s then
     fun s ↦ pullExp V m₃ s - pullExp V m₂ s
   else fun s ↦ pullExp V m₂ s - pullExp V m₃ s
+
 theorem trinomialLeafBeta_def (m₁ m₂ m₃ : Fin 3 → ℕ) (l : TriLeaf(m₁, m₂, m₃)) :
     trinomialLeafBeta m₁ m₂ m₃ l =
       let V := leafMatrix (trinomialResolutionTree m₁ m₂ m₃) l
@@ -266,10 +281,12 @@ theorem trinomialLeafBeta_def (m₁ m₂ m₃ : Fin 3 → ℕ) (l : TriLeaf(m₁
 noncomputable def trinomialStrictTransform (R : Type*) [CommSemiring R] (m₁ m₂ m₃ : Fin 3 → ℕ)
     (l : TriLeaf(m₁, m₂, m₃)) : MvPolynomial (Fin 3) R :=
   1 + (∏ s, X s ^ trinomialLeafAlpha m₁ m₂ m₃ l s) + (∏ s, X s ^ trinomialLeafBeta m₁ m₂ m₃ l s)
+
 theorem trinomialStrictTransform_def (R : Type*) [CommSemiring R] (m₁ m₂ m₃ : Fin 3 → ℕ)
     (l : TriLeaf(m₁, m₂, m₃)) : trinomialStrictTransform R m₁ m₂ m₃ l =
       1 + (∏ s, X s ^ trinomialLeafAlpha m₁ m₂ m₃ l s) +
         (∏ s, X s ^ trinomialLeafBeta m₁ m₂ m₃ l s) := by rfl
+
 @[simp] theorem eval_trinomialStrictTransform {R : Type*} [CommSemiring R] (m₁ m₂ m₃ : Fin 3 → ℕ)
     (l : TriLeaf(m₁, m₂, m₃)) (u : Fin 3 → R) :
     eval u (trinomialStrictTransform R m₁ m₂ m₃ l) =
@@ -794,31 +811,45 @@ section DuValResolution
 
 /-- First trinomial exponent vector `![2, 0, 0]` of a Du Val surface polynomial. -/
 def duValExp1 : AffineDynkinType → Fin 3 → ℕ := fun _ ↦ ![2, 0, 0]
+
 theorem duValExp1_def (t : AffineDynkinType) : duValExp1 t = ![2, 0, 0] := by rfl
+
 @[simp] theorem duValExp1_apply (t : AffineDynkinType) : duValExp1 t = ![2, 0, 0] := by rfl
 
 /-- Second trinomial exponent vector of a Du Val surface polynomial. -/
 def duValExp2 : AffineDynkinType → Fin 3 → ℕ
   | .A _ => ![0, 2, 0] | .D _ => ![0, 2, 1] | .E6 | .E7 | .E8 => ![0, 3, 0]
+
 theorem duValExp2_def (t : AffineDynkinType) : duValExp2 t = match t with
   | .A _ => ![0, 2, 0] | .D _ => ![0, 2, 1] | .E6 | .E7 | .E8 => ![0, 3, 0] := by rfl
+
 @[simp] theorem duValExp2_A (n : ℕ) : duValExp2 (.A n) = ![0, 2, 0] := by rfl
+
 @[simp] theorem duValExp2_D (n : ℕ) : duValExp2 (.D n) = ![0, 2, 1] := by rfl
+
 @[simp] theorem duValExp2_E6 : duValExp2 .E6 = ![0, 3, 0] := by rfl
+
 @[simp] theorem duValExp2_E7 : duValExp2 .E7 = ![0, 3, 0] := by rfl
+
 @[simp] theorem duValExp2_E8 : duValExp2 .E8 = ![0, 3, 0] := by rfl
 
 /-- Third trinomial exponent vector of a Du Val surface polynomial. -/
 def duValExp3 : AffineDynkinType → Fin 3 → ℕ
   | .A n => ![0, 0, n + 1] | .D n => ![0, 0, n - 1]
   | .E6 => ![0, 0, 4] | .E7 => ![0, 1, 3] | .E8 => ![0, 0, 5]
+
 theorem duValExp3_def (t : AffineDynkinType) : duValExp3 t = match t with
   | .A n => ![0, 0, n + 1] | .D n => ![0, 0, n - 1]
   | .E6 => ![0, 0, 4] | .E7 => ![0, 1, 3] | .E8 => ![0, 0, 5] := by rfl
+
 @[simp] theorem duValExp3_A (n : ℕ) : duValExp3 (.A n) = ![0, 0, n + 1] := by rfl
+
 @[simp] theorem duValExp3_D (n : ℕ) : duValExp3 (.D n) = ![0, 0, n - 1] := by rfl
+
 @[simp] theorem duValExp3_E6 : duValExp3 .E6 = ![0, 0, 4] := by rfl
+
 @[simp] theorem duValExp3_E7 : duValExp3 .E7 = ![0, 1, 3] := by rfl
+
 @[simp] theorem duValExp3_E8 : duValExp3 .E8 = ![0, 0, 5] := by rfl
 
 /-- The trinomial of `(duValExp1 t, duValExp2 t, duValExp3 t)` equals `duValPoly R t`. -/
@@ -864,6 +895,7 @@ private lemma exists_cone_duValExp {t : AffineDynkinType} (ht : t.Valid) :
 /-- Binary axis-blowup resolution tree of the canonical Du Val polynomial of type `t`. -/
 @[expose] def duValResolutionTree (t : AffineDynkinType) : AxisBlowupTree 3 :=
   trinomialResolutionTree (duValExp1 t) (duValExp2 t) (duValExp3 t)
+
 theorem duValResolutionTree_def (t : AffineDynkinType) :
     duValResolutionTree t = trinomialResolutionTree (duValExp1 t) (duValExp2 t) (duValExp3 t) := by
   rfl
@@ -873,6 +905,7 @@ local notation "DVLeaf(" t ")" => AxisBlowupLeaf (duValResolutionTree t)
 /-- Exceptional divisor multiplicity vector `N_ℓ` on leaf `l` of `duValResolutionTree t`. -/
 def duValLeafMult (t : AffineDynkinType) (l : DVLeaf(t)) : Fin 3 → ℕ :=
   trinomialLeafMult (duValExp1 t) (duValExp2 t) (duValExp3 t) l
+
 theorem duValLeafMult_def (t : AffineDynkinType) (l : DVLeaf(t)) :
     duValLeafMult t l = trinomialLeafMult (duValExp1 t) (duValExp2 t) (duValExp3 t) l := by rfl
 
@@ -880,9 +913,11 @@ theorem duValLeafMult_def (t : AffineDynkinType) (l : DVLeaf(t)) :
 noncomputable def duValStrictTransform (R : Type*) [CommSemiring R] (t : AffineDynkinType)
     (l : DVLeaf(t)) : MvPolynomial (Fin 3) R :=
   trinomialStrictTransform R (duValExp1 t) (duValExp2 t) (duValExp3 t) l
+
 theorem duValStrictTransform_def (R : Type*) [CommSemiring R] (t : AffineDynkinType)
     (l : DVLeaf(t)) : duValStrictTransform R t l =
       trinomialStrictTransform R (duValExp1 t) (duValExp2 t) (duValExp3 t) l := by rfl
+
 @[simp] theorem eval_duValStrictTransform {R : Type*} [CommSemiring R] (t : AffineDynkinType)
     (l : DVLeaf(t)) (u : Fin 3 → R) : eval u (duValStrictTransform R t l) =
       eval u (trinomialStrictTransform R (duValExp1 t) (duValExp2 t) (duValExp3 t) l) := by
@@ -924,6 +959,7 @@ def duValExceptionalMin (t : AffineDynkinType) (ht : t.Valid) : ℚ :=
     (fun l _ ↦ nonempty_filter_duValLeafMult_pos ht l)
     (fun l s ↦ (leafJacExp (duValResolutionTree t) l s : ℚ))
     (fun l s ↦ (duValLeafMult t l s : ℚ))
+
 theorem duValExceptionalMin_def (t : AffineDynkinType) (ht : t.Valid) :
     duValExceptionalMin t ht = twoLevelZetaPoleMin Finset.univ Finset.univ_nonempty
       (fun l ↦ Finset.univ.filter fun s : Fin 3 ↦ 0 < duValLeafMult t l s)

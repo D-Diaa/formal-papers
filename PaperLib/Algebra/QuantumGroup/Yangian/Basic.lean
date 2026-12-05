@@ -452,7 +452,9 @@ def sl2F (r : ℕ) : YangianSl2 := xNeg sl2Cartan sl2Symm () r
 def sl2H (r : ℕ) : YangianSl2 := hGen sl2Cartan sl2Symm () r
 
 theorem sl2E_def (r : ℕ) : sl2E r = xPos sl2Cartan sl2Symm () r := by rfl
+
 theorem sl2F_def (r : ℕ) : sl2F r = xNeg sl2Cartan sl2Symm () r := by rfl
+
 theorem sl2H_def (r : ℕ) : sl2H r = hGen sl2Cartan sl2Symm () r := by rfl
 
 private theorem sl2_half_coeff : ((1 / 2 : ℂ) * sl2Symm () * (sl2Cartan () () : ℂ)) = 1 := by
@@ -587,21 +589,29 @@ theorem sl2_induction {C : YangianSl2 → Prop}
   induction algebraMap (fun _ ↦ sl2E) (fun _ ↦ sl2F) (fun _ ↦ sl2H) mul add a
 
 private def matE : Matrix (Fin 2) (Fin 2) ℂ := Matrix.single 0 1 1
+
 private def matF : Matrix (Fin 2) (Fin 2) ℂ := Matrix.single 1 0 1
+
 private def matH : Matrix (Fin 2) (Fin 2) ℂ := Matrix.single 0 0 1 - Matrix.single 1 1 1
 
 private theorem matH_mul_matE : matH * matE = matE := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [matH, matE]
+
 private theorem matE_mul_matH : matE * matH = -matE := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [matH, matE]
+
 private theorem matH_mul_matF : matH * matF = -matF := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [matH, matF]
+
 private theorem matF_mul_matH : matF * matH = matF := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [matH, matF]
+
 private theorem matE_mul_matF_sub : matE * matF - matF * matE = matH := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [matH, matE, matF]
+
 private theorem matE_mul_matE : matE * matE = 0 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [matE]
+
 private theorem matF_mul_matF : matF * matF = 0 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [matF]
 

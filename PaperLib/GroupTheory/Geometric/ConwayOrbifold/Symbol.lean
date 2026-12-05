@@ -89,14 +89,19 @@ namespace ConwayOrbifoldSymbol
 
 @[simp] lemma mk_handles (g k b p : ℕ) (cones : List ℕ) (kals : List (List ℕ)) :
     (ConwayOrbifoldSymbol.mk g k b p cones kals).handles = g := rfl
+
 @[simp] lemma mk_crosscaps (g k b p : ℕ) (cones : List ℕ) (kals : List (List ℕ)) :
     (ConwayOrbifoldSymbol.mk g k b p cones kals).crosscaps = k := rfl
+
 @[simp] lemma mk_boundaries (g k b p : ℕ) (cones : List ℕ) (kals : List (List ℕ)) :
     (ConwayOrbifoldSymbol.mk g k b p cones kals).boundaries = b := rfl
+
 @[simp] lemma mk_punctures (g k b p : ℕ) (cones : List ℕ) (kals : List (List ℕ)) :
     (ConwayOrbifoldSymbol.mk g k b p cones kals).punctures = p := rfl
+
 @[simp] lemma mk_coneOrders (g k b p : ℕ) (cones : List ℕ) (kals : List (List ℕ)) :
     (ConwayOrbifoldSymbol.mk g k b p cones kals).coneOrders = cones := rfl
+
 @[simp] lemma mk_kaleidoscopes (g k b p : ℕ) (cones : List ℕ) (kals : List (List ℕ)) :
     (ConwayOrbifoldSymbol.mk g k b p cones kals).kaleidoscopes = kals := rfl
 
@@ -210,14 +215,19 @@ lemma conesToPunctures_def (σ : ConwayOrbifoldSymbol) :
 
 @[simp, grind =] lemma handles_conesToPunctures (σ : ConwayOrbifoldSymbol) :
     σ.conesToPunctures.handles = σ.handles := rfl
+
 @[simp, grind =] lemma crosscaps_conesToPunctures (σ : ConwayOrbifoldSymbol) :
     σ.conesToPunctures.crosscaps = σ.crosscaps := rfl
+
 @[simp, grind =] lemma boundaries_conesToPunctures (σ : ConwayOrbifoldSymbol) :
     σ.conesToPunctures.boundaries = σ.boundaries := rfl
+
 @[simp, grind =] lemma punctures_conesToPunctures (σ : ConwayOrbifoldSymbol) :
     σ.conesToPunctures.punctures = σ.punctures + σ.coneOrders.length := rfl
+
 @[simp, grind =] lemma coneOrders_conesToPunctures (σ : ConwayOrbifoldSymbol) :
     σ.conesToPunctures.coneOrders = [] := rfl
+
 @[simp, grind =] lemma kaleidoscopes_conesToPunctures (σ : ConwayOrbifoldSymbol) :
     σ.conesToPunctures.kaleidoscopes = σ.kaleidoscopes := rfl
 
@@ -242,7 +252,9 @@ lemma coneDefect_of_lt_two {m : ℕ} (hm : m < 2) : coneDefect m = 0 := by
   simp [coneDefect_def, hm]
 
 @[simp, grind =] lemma coneDefect_zero : coneDefect 0 = 0 := by simp [coneDefect_def]
+
 @[simp, grind =] lemma coneDefect_one : coneDefect 1 = 0 := by simp [coneDefect_def]
+
 @[simp, grind =] lemma coneDefect_two : coneDefect 2 = 1 / 2 := by norm_num [coneDefect_def]
 
 @[grind =]
@@ -339,18 +351,23 @@ lemma toConwayOrbifoldSymbol_def (σ : PaperLib.FuchsianSignature) :
 @[simp, grind =]
 lemma handles_toConwayOrbifoldSymbol (σ : PaperLib.FuchsianSignature) :
     σ.toConwayOrbifoldSymbol.handles = σ.orbitGenus := rfl
+
 @[simp, grind =]
 lemma crosscaps_toConwayOrbifoldSymbol (σ : PaperLib.FuchsianSignature) :
     σ.toConwayOrbifoldSymbol.crosscaps = 0 := rfl
+
 @[simp, grind =]
 lemma boundaries_toConwayOrbifoldSymbol (σ : PaperLib.FuchsianSignature) :
     σ.toConwayOrbifoldSymbol.boundaries = 0 := rfl
+
 @[simp, grind =]
 lemma punctures_toConwayOrbifoldSymbol (σ : PaperLib.FuchsianSignature) :
     σ.toConwayOrbifoldSymbol.punctures = 0 := rfl
+
 @[simp, grind =]
 lemma coneOrders_toConwayOrbifoldSymbol (σ : PaperLib.FuchsianSignature) :
     σ.toConwayOrbifoldSymbol.coneOrders = σ.branchPeriods := rfl
+
 @[simp, grind =]
 lemma kaleidoscopes_toConwayOrbifoldSymbol (σ : PaperLib.FuchsianSignature) :
     σ.toConwayOrbifoldSymbol.kaleidoscopes = [] := rfl
@@ -534,24 +551,41 @@ def conway2223 : ConwayOrbifoldSymbol := ⟨0, 0, 0, 0, [2, 2, 2, 3], []⟩
 def closedSurface (g : ℕ) : ConwayOrbifoldSymbol := ⟨g, 0, 0, 0, [], []⟩
 
 lemma star246_def : star246 = ⟨0, 0, 0, 0, [], [[2, 4, 6]]⟩ := by rw [star246]
+
 lemma star237_def : star237 = ⟨0, 0, 0, 0, [], [[2, 3, 7]]⟩ := by rw [star237]
+
 lemma star238_def : star238 = ⟨0, 0, 0, 0, [], [[2, 3, 8]]⟩ := by rw [star238]
+
 lemma star2226_def : star2226 = ⟨0, 0, 0, 0, [], [[2, 2, 2, 6]]⟩ := by rw [star2226]
+
 lemma conway237_def : conway237 = ⟨0, 0, 0, 0, [2, 3, 7], []⟩ := by rw [conway237]
+
 lemma conway246_def : conway246 = ⟨0, 0, 0, 0, [2, 4, 6], []⟩ := by rw [conway246]
+
 lemma conway22222_def : conway22222 = ⟨0, 0, 0, 0, [2, 2, 2, 2, 2], []⟩ := by rw [conway22222]
+
 lemma conway2224_def : conway2224 = ⟨0, 0, 0, 0, [2, 2, 2, 4], []⟩ := by rw [conway2224]
+
 lemma conway2223_def : conway2223 = ⟨0, 0, 0, 0, [2, 2, 2, 3], []⟩ := by rw [conway2223]
+
 lemma closedSurface_def (g : ℕ) : closedSurface g = ⟨g, 0, 0, 0, [], []⟩ := by rw [closedSurface]
 
 instance instIsAdmissibleStar246 : star246.IsAdmissible := ⟨by decide, by decide⟩
+
 instance instIsAdmissibleStar237 : star237.IsAdmissible := ⟨by decide, by decide⟩
+
 instance instIsAdmissibleStar238 : star238.IsAdmissible := ⟨by decide, by decide⟩
+
 instance instIsAdmissibleStar2226 : star2226.IsAdmissible := ⟨by decide, by decide⟩
+
 instance instIsAdmissibleConway237 : conway237.IsAdmissible := ⟨by decide, by decide⟩
+
 instance instIsAdmissibleConway246 : conway246.IsAdmissible := ⟨by decide, by decide⟩
+
 instance instIsAdmissibleConway22222 : conway22222.IsAdmissible := ⟨by decide, by decide⟩
+
 instance instIsAdmissibleConway2224 : conway2224.IsAdmissible := ⟨by decide, by decide⟩
+
 instance instIsAdmissibleConway2223 : conway2223.IsAdmissible := ⟨by decide, by decide⟩
 
 instance instIsAdmissibleClosedSurface (g : ℕ) : (closedSurface g).IsAdmissible where

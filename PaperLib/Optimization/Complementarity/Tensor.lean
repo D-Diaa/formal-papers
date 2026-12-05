@@ -57,17 +57,21 @@ variable {m : ℕ} {ι R : Type*} [Zero R]
 `1 ≤ m` (and `0` when `m = 0`). -/
 def rowSubtensor (A : (Fin m → ι) → R) (i : ι) : (Fin (m - 1) → ι) → R :=
   if hm : 1 ≤ m then fun α ↦ A (Fin.cons i α ∘ Fin.cast (Nat.sub_add_cancel hm).symm) else 0
+
 theorem rowSubtensor_def (A : (Fin m → ι) → R) (i : ι) :
     rowSubtensor A i =
       if hm : 1 ≤ m then fun α ↦ A (Fin.cons i α ∘ Fin.cast (Nat.sub_add_cancel hm).symm)
       else 0 := rfl
+
 @[simp, grind =] theorem rowSubtensor_apply (hm : 1 ≤ m) (A : (Fin m → ι) → R) (i : ι)
     (α : Fin (m - 1) → ι) :
     rowSubtensor A i α = A (Fin.cons i α ∘ Fin.cast (Nat.sub_add_cancel hm).symm) := by
   simp [rowSubtensor, hm]
+
 /-- The row subtensor of an order-`0` tensor is `0`. -/
 @[simp] theorem rowSubtensor_zero (A : (Fin 0 → ι) → R) (i : ι) : rowSubtensor A i = 0 := by
   simp [rowSubtensor]
+
 /-- Continuity of the `i`-th row subtensor map `A ↦ rowSubtensor A i`. -/
 @[fun_prop] theorem continuous_rowSubtensor [TopologicalSpace R] (i : ι) :
     Continuous (fun A : (Fin m → ι) → R ↦ rowSubtensor A i) := by
@@ -85,17 +89,20 @@ def tensorMulVec (A : (Fin m → ι) → R) (x : ι → R) : ι → R :=
     fun i ↦ ∑ α : Fin (m - 1) → ι,
       A (Fin.cons i α ∘ Fin.cast (Nat.sub_add_cancel hm).symm) * ∏ j : Fin (m - 1), x (α j)
   else 0
+
 theorem tensorMulVec_def (A : (Fin m → ι) → R) (x : ι → R) :
     tensorMulVec A x =
       if hm : 1 ≤ m then
         fun i ↦ ∑ α : Fin (m - 1) → ι,
           A (Fin.cons i α ∘ Fin.cast (Nat.sub_add_cancel hm).symm) * ∏ j : Fin (m - 1), x (α j)
       else 0 := rfl
+
 /-- Coordinate formula for `tensorMulVec A x` when `1 ≤ m`. -/
 theorem tensorMulVec_apply (hm : 1 ≤ m) (A : (Fin m → ι) → R) (x : ι → R) (i : ι) :
     tensorMulVec A x i = ∑ α : Fin (m - 1) → ι,
       A (Fin.cons i α ∘ Fin.cast (Nat.sub_add_cancel hm).symm) * ∏ j : Fin (m - 1), x (α j) := by
   simp [tensorMulVec, hm]
+
 @[simp] theorem tensorMulVec_zero_order (A : (Fin 0 → ι) → R) (x : ι → R) :
     tensorMulVec A x = 0 := by simp [tensorMulVec]
 
@@ -176,6 +183,7 @@ theorem tensorMulVec_le_tensorMulVec [PartialOrder R] [IsOrderedRing R]
 
 /-- The degree-`m` homogeneous tensor form `x ⬝ᵥ tensorMulVec A x`. -/
 def tensorForm (A : (Fin m → ι) → R) (x : ι → R) : R := x ⬝ᵥ tensorMulVec A x
+
 theorem tensorForm_def (A : (Fin m → ι) → R) (x : ι → R) :
     tensorForm A x = x ⬝ᵥ tensorMulVec A x := rfl
 
@@ -247,19 +255,25 @@ variable {ι R : Type*}
 
 /-- View a square matrix `M : Matrix ι ι R` as an order-`2` tensor `(Fin 2 → ι) → R`. -/
 def tensorOfMatrix (M : Matrix ι ι R) : (Fin 2 → ι) → R := fun α ↦ M (α 0) (α 1)
+
 theorem tensorOfMatrix_def (M : Matrix ι ι R) :
     tensorOfMatrix M = fun α ↦ M (α 0) (α 1) := rfl
+
 @[simp, grind =] theorem tensorOfMatrix_apply (M : Matrix ι ι R) (α : Fin 2 → ι) :
     tensorOfMatrix M α = M (α 0) (α 1) := rfl
 
 /-- View an order-`2` tensor `A : (Fin 2 → ι) → R` as a square matrix `Matrix ι ι R`. -/
 def matrixOfTensor (A : (Fin 2 → ι) → R) : Matrix ι ι R := Matrix.of fun i j ↦ A ![i, j]
+
 theorem matrixOfTensor_def (A : (Fin 2 → ι) → R) :
     matrixOfTensor A = Matrix.of fun i j ↦ A ![i, j] := rfl
+
 @[simp, grind =] theorem matrixOfTensor_apply (A : (Fin 2 → ι) → R) (i j : ι) :
     matrixOfTensor A i j = A ![i, j] := rfl
+
 @[simp, grind =] theorem matrixOfTensor_tensorOfMatrix (M : Matrix ι ι R) :
     matrixOfTensor (tensorOfMatrix M) = M := by ext i j; rfl
+
 @[simp, grind =] theorem tensorOfMatrix_matrixOfTensor (A : (Fin 2 → ι) → R) :
     tensorOfMatrix (matrixOfTensor A) = A := by
   funext α; simpa only [tensorOfMatrix_apply, matrixOfTensor_apply] using
@@ -346,8 +360,10 @@ variable {m : ℕ} {ι : Type*} [Fintype ι]
 /-- A vector `x : ι → ℝ` solves the **tensor complementarity problem** `TCP(A, q)`. -/
 def IsTCPSolution (A : (Fin m → ι) → ℝ) (q x : ι → ℝ) : Prop :=
   IsNCPSolution (fun v ↦ tensorMulVec A v + q) x
+
 theorem isTCPSolution_def (A : (Fin m → ι) → ℝ) (q x : ι → ℝ) :
     IsTCPSolution A q x ↔ IsNCPSolution (fun v ↦ tensorMulVec A v + q) x := Iff.rfl
+
 @[simp, grind =] theorem isTCPSolution_iff {A : (Fin m → ι) → ℝ} {q x : ι → ℝ} :
     IsTCPSolution A q x ↔ (∀ i, 0 ≤ x i) ∧ (∀ i, 0 ≤ (tensorMulVec A x + q) i) ∧
       ∀ i, x i * (tensorMulVec A x + q) i = 0 := isNCPSolution_iff
@@ -366,8 +382,10 @@ theorem isTCPSolution_tensorOfMatrix_iff_isLCPSolution {M : Matrix ι ι ℝ} {q
 /-- The feasible set `{x : ι → ℝ | 0 ≤ x ∧ 0 ≤ tensorMulVec A x + q}` of `TCP(A, q)`. -/
 def tcpFeasibleSet (A : (Fin m → ι) → ℝ) (q : ι → ℝ) : Set (ι → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ ∀ i, 0 ≤ (tensorMulVec A x + q) i}
+
 theorem tcpFeasibleSet_def (A : (Fin m → ι) → ℝ) (q : ι → ℝ) :
     tcpFeasibleSet A q = {x | (∀ i, 0 ≤ x i) ∧ ∀ i, 0 ≤ (tensorMulVec A x + q) i} := rfl
+
 @[simp, grind =] theorem mem_tcpFeasibleSet {A : (Fin m → ι) → ℝ} {q x : ι → ℝ} :
     x ∈ tcpFeasibleSet A q ↔ (∀ i, 0 ≤ x i) ∧ ∀ i, 0 ≤ (tensorMulVec A x + q) i := Iff.rfl
 
@@ -382,8 +400,10 @@ theorem isClosed_tcpFeasibleSet (A : (Fin m → ι) → ℝ) (q : ι → ℝ) :
 /-- The solution set `{x : ι → ℝ | IsTCPSolution A q x}` of `TCP(A, q)`. -/
 def tcpSolutionSet (A : (Fin m → ι) → ℝ) (q : ι → ℝ) : Set (ι → ℝ) :=
   ncpSolutionSet (fun v ↦ tensorMulVec A v + q)
+
 theorem tcpSolutionSet_def (A : (Fin m → ι) → ℝ) (q : ι → ℝ) :
     tcpSolutionSet A q = ncpSolutionSet (fun v ↦ tensorMulVec A v + q) := rfl
+
 @[simp, grind =] theorem mem_tcpSolutionSet {A : (Fin m → ι) → ℝ} {q x : ι → ℝ} :
     x ∈ tcpSolutionSet A q ↔ IsTCPSolution A q x := mem_ncpSolutionSet
 
@@ -400,23 +420,29 @@ theorem isClosed_tcpSolutionSet (A : (Fin m → ι) → ℝ) (q : ι → ℝ) :
 /-- `A` is an **S-tensor** if `∃ x ∈ posOrthant ι, tensorMulVec A x ∈ posOrthant ι`. -/
 def IsSTensor (A : (Fin m → ι) → ℝ) : Prop :=
   ∃ x : ι → ℝ, x ∈ posOrthant ι ∧ tensorMulVec A x ∈ posOrthant ι
+
 theorem isSTensor_def (A : (Fin m → ι) → ℝ) :
     IsSTensor A ↔ ∃ x : ι → ℝ, x ∈ posOrthant ι ∧ tensorMulVec A x ∈ posOrthant ι := Iff.rfl
+
 @[simp, grind =] theorem isSTensor_iff {A : (Fin m → ι) → ℝ} :
     IsSTensor A ↔ ∃ x : ι → ℝ, (∀ i, 0 < x i) ∧ ∀ i, 0 < tensorMulVec A x i := Iff.rfl
 
 /-- `A` is a **P-tensor** if every nonzero `x : ι → ℝ` has `0 < x i * tensorMulVec A x i`. -/
 def IsPTensor (A : (Fin m → ι) → ℝ) : Prop :=
   ∀ x : ι → ℝ, x ≠ 0 → ∃ i : ι, 0 < x i * tensorMulVec A x i
+
 theorem isPTensor_def (A : (Fin m → ι) → ℝ) :
     IsPTensor A ↔ ∀ x : ι → ℝ, x ≠ 0 → ∃ i : ι, 0 < x i * tensorMulVec A x i := Iff.rfl
+
 @[simp, grind =] theorem isPTensor_iff {A : (Fin m → ι) → ℝ} :
     IsPTensor A ↔ ∀ x : ι → ℝ, x ≠ 0 → ∃ i : ι, 0 < x i * tensorMulVec A x i := Iff.rfl
 
 /-- `A` is an **R₀-tensor** if `0` is the only solution to `TCP(A, 0)`. -/
 def IsR0Tensor (A : (Fin m → ι) → ℝ) : Prop := ∀ x : ι → ℝ, IsTCPSolution A 0 x → x = 0
+
 theorem isR0Tensor_def (A : (Fin m → ι) → ℝ) :
     IsR0Tensor A ↔ ∀ x : ι → ℝ, IsTCPSolution A 0 x → x = 0 := Iff.rfl
+
 @[simp, grind =] theorem isR0Tensor_iff {A : (Fin m → ι) → ℝ} :
     IsR0Tensor A ↔ ∀ x : ι → ℝ, IsTCPSolution A 0 x → x = 0 := Iff.rfl
 
@@ -574,10 +600,13 @@ variable {E : Type*}
 `{x : E | f x ≤ α}` (`0 ≤ α`) is bounded in `E`. -/
 def IsLevelBounded [Bornology E] (f : E → ℝ) : Prop :=
   ∀ α : ℝ, 0 ≤ α → Bornology.IsBounded {x : E | f x ≤ α}
+
 theorem isLevelBounded_def [Bornology E] (f : E → ℝ) :
     IsLevelBounded f ↔ ∀ α : ℝ, 0 ≤ α → Bornology.IsBounded {x : E | f x ≤ α} := Iff.rfl
+
 @[simp, grind =] theorem isLevelBounded_iff [Bornology E] {f : E → ℝ} :
     IsLevelBounded f ↔ ∀ α : ℝ, 0 ≤ α → Bornology.IsBounded {x : E | f x ≤ α} := Iff.rfl
+
 /-- Level boundedness for nonnegative levels is equivalent to boundedness of all sublevel sets. -/
 theorem isLevelBounded_iff_forall_real [Bornology E] {f : E → ℝ} :
     IsLevelBounded f ↔ ∀ α : ℝ, Bornology.IsBounded {x : E | f x ≤ α} :=
@@ -629,17 +658,21 @@ variable {E : Type*} [PseudoMetricSpace E]
 /-- Global error bound for a set `S : Set E` with residual `r : E → ℝ`. -/
 def HasErrorBound (S : Set E) (r : E → ℝ) : Prop :=
   ∃ c > 0, ∀ x : E, Metric.infDist x S ≤ c * r x
+
 theorem hasErrorBound_def (S : Set E) (r : E → ℝ) :
     HasErrorBound S r ↔ ∃ c > 0, ∀ x : E, Metric.infDist x S ≤ c * r x := Iff.rfl
+
 @[simp, grind =] theorem hasErrorBound_iff {S : Set E} {r : E → ℝ} :
     HasErrorBound S r ↔ ∃ c > 0, ∀ x : E, Metric.infDist x S ≤ c * r x := Iff.rfl
 
 /-- Local error bound for `S` with residual `r`: `infDist x S ≤ c * r x` whenever `r x ≤ δ`. -/
 def HasLocalErrorBound (S : Set E) (r : E → ℝ) : Prop :=
   ∃ c > 0, ∃ δ > 0, ∀ x : E, r x ≤ δ → Metric.infDist x S ≤ c * r x
+
 theorem hasLocalErrorBound_def (S : Set E) (r : E → ℝ) :
     HasLocalErrorBound S r ↔ ∃ c > 0, ∃ δ > 0, ∀ x : E, r x ≤ δ → Metric.infDist x S ≤ c * r x :=
   Iff.rfl
+
 @[simp, grind =] theorem hasLocalErrorBound_iff {S : Set E} {r : E → ℝ} :
     HasLocalErrorBound S r ↔ ∃ c > 0, ∃ δ > 0, ∀ x : E, r x ≤ δ → Metric.infDist x S ≤ c * r x :=
   Iff.rfl
@@ -647,8 +680,10 @@ theorem hasLocalErrorBound_def (S : Set E) (r : E → ℝ) :
 /-- Global `ε`-error bound for `S` with residual `r`: `infDist x S ≤ c * r x + ε` for all `x`. -/
 def HasEpsErrorBound (S : Set E) (r : E → ℝ) (ε : ℝ) : Prop :=
   ∃ c > 0, ∀ x : E, Metric.infDist x S ≤ c * r x + ε
+
 theorem hasEpsErrorBound_def (S : Set E) (r : E → ℝ) (ε : ℝ) :
     HasEpsErrorBound S r ε ↔ ∃ c > 0, ∀ x : E, Metric.infDist x S ≤ c * r x + ε := Iff.rfl
+
 @[simp, grind =] theorem hasEpsErrorBound_iff {S : Set E} {r : E → ℝ} {ε : ℝ} :
     HasEpsErrorBound S r ε ↔ ∃ c > 0, ∀ x : E, Metric.infDist x S ≤ c * r x + ε := Iff.rfl
 
@@ -707,29 +742,38 @@ section SignedRpow
 
 /-- Signed real power `x ↦ Real.sign x * |x| ^ p`. -/
 noncomputable def signedRpow (p x : ℝ) : ℝ := Real.sign x * |x| ^ p
+
 theorem signedRpow_def (p x : ℝ) : signedRpow p x = Real.sign x * |x| ^ p := rfl
+
 @[simp] theorem signedRpow_zero (p : ℝ) : signedRpow p 0 = 0 := by simp [signedRpow]
+
 @[simp] theorem signedRpow_neg (p x : ℝ) : signedRpow p (-x) = -signedRpow p x := by
   simp [signedRpow, Real.sign_neg]
+
 @[simp] theorem abs_signedRpow {p : ℝ} (hp : p ≠ 0) (x : ℝ) : |signedRpow p x| = |x| ^ p := by
   rcases lt_trichotomy x 0 with hx | rfl | hx
   · simp [signedRpow, Real.sign_of_neg hx, abs_of_pos (Real.rpow_pos_of_pos (abs_pos.mpr hx.ne) p)]
   · simp [Real.zero_rpow hp]
   · simp [signedRpow, Real.sign_of_pos hx, abs_of_pos (Real.rpow_pos_of_pos (abs_pos.mpr hx.ne') p)]
+
 @[simp] theorem signedRpow_pos_iff (p x : ℝ) : 0 < signedRpow p x ↔ 0 < x := by
   rcases lt_trichotomy x 0 with hx | rfl | hx
   · simp [signedRpow, Real.sign_of_neg hx, hx.not_gt, Real.rpow_nonneg (abs_nonneg x) p]
   · simp
   · simp [signedRpow, Real.sign_of_pos hx, Real.rpow_pos_of_pos (abs_pos.mpr hx.ne') p, hx]
+
 @[simp] theorem signedRpow_neg_iff (p x : ℝ) : signedRpow p x < 0 ↔ x < 0 := by
   rcases lt_trichotomy x 0 with hx | rfl | hx
   · simp [signedRpow, Real.sign_of_neg hx, Real.rpow_pos_of_pos (abs_pos.mpr hx.ne) p, hx]
   · simp
   · simp [signedRpow, Real.sign_of_pos hx, hx.not_gt, Real.rpow_nonneg (abs_nonneg x) p]
+
 @[simp] theorem signedRpow_nonneg_iff (p x : ℝ) : 0 ≤ signedRpow p x ↔ 0 ≤ x := by
   simp only [← not_lt, signedRpow_neg_iff]
+
 @[simp] theorem signedRpow_nonpos_iff (p x : ℝ) : signedRpow p x ≤ 0 ↔ x ≤ 0 := by
   simp only [← not_lt, signedRpow_pos_iff]
+
 @[simp] theorem signedRpow_eq_zero_iff (p x : ℝ) : signedRpow p x = 0 ↔ x = 0 := by
   simp only [le_antisymm_iff, signedRpow_nonpos_iff, signedRpow_nonneg_iff]
 
@@ -798,6 +842,7 @@ noncomputable def pTensorResidual (m : ℕ) {ι : Type*} [Fintype ι] (A : (Fin 
     min (x i)
       (signedRpow (1 / ((m : ℝ) - 1)) (tensorMulVec A (x - y) i) +
         signedRpow (1 / ((m : ℝ) - 1)) (tensorMulVec A y i + q i))‖
+
 theorem pTensorResidual_def (m : ℕ) {ι : Type*} [Fintype ι] (A : (Fin m → ι) → ℝ)
     (q y x : ι → ℝ) :
     pTensorResidual m A q y x = ‖WithLp.toLp 2 fun i ↦ min (x i)
@@ -1158,12 +1203,15 @@ section Witnesses
 when `0 < m` (and `0` when `m = 0`). -/
 def idTensor (m : ℕ) (ι : Type*) [DecidableEq ι] : (Fin m → ι) → ℝ :=
   fun α ↦ if hm : 0 < m then if ∀ j : Fin m, α j = α ⟨0, hm⟩ then 1 else 0 else 0
+
 theorem idTensor_def (m : ℕ) (ι : Type*) [DecidableEq ι] :
     idTensor m ι =
       fun α ↦ if hm : 0 < m then if ∀ j : Fin m, α j = α ⟨0, hm⟩ then 1 else 0 else 0 := rfl
+
 @[simp, grind =] theorem idTensor_apply (m : ℕ) {ι : Type*} [DecidableEq ι] (α : Fin m → ι) :
     idTensor m ι α =
       if hm : 0 < m then if ∀ j : Fin m, α j = α ⟨0, hm⟩ then 1 else 0 else 0 := rfl
+
 theorem idTensor_apply_of_pos {m : ℕ} (hm : 0 < m) {ι : Type*} [DecidableEq ι] (α : Fin m → ι) :
     idTensor m ι α = if ∀ j : Fin m, α j = α ⟨0, hm⟩ then 1 else 0 := by simp [hm]
 
@@ -1233,6 +1281,7 @@ theorem not_isPTensor_fin_one_of_odd {m : ℕ} (ho : Odd m) (hm : 1 ≤ m)
 
 /-- Symmetric `Fin 2` order-2 swap tensor: an `S`-tensor that is not an `R₀`-tensor. -/
 def swapTensor2 : (Fin 2 → Fin 2) → ℝ := tensorOfMatrix (Matrix.of ![![0, 1], ![1, 0]])
+
 theorem swapTensor2_def : swapTensor2 = tensorOfMatrix (Matrix.of ![![0, 1], ![1, 0]]) := rfl
 
 /-- `swapTensor2` is an `S`-tensor. -/
@@ -1252,6 +1301,7 @@ theorem not_isR0Tensor_swapTensor2 : ¬ IsR0Tensor swapTensor2 := by
 
 /-- Negated identity order-2 tensor on `Fin 2`: an `R₀`-tensor that is not an `S`-tensor. -/
 def negIdTensor2 : (Fin 2 → Fin 2) → ℝ := tensorOfMatrix (-1 : Matrix (Fin 2) (Fin 2) ℝ)
+
 theorem negIdTensor2_def : negIdTensor2 = tensorOfMatrix (-1 : Matrix (Fin 2) (Fin 2) ℝ) := rfl
 
 /-- `negIdTensor2` is an `R₀`-tensor. -/
@@ -1278,9 +1328,11 @@ theorem exists_isR0Tensor_not_isSTensor_fin_two :
 /-- Explicit order-4, dimension-2 non-diagonal `P`-tensor witness (which is not copositive). -/
 def nonDiagPTensor4 : (Fin 4 → Fin 2) → ℝ :=
   fun α ↦ idTensor 4 (Fin 2) α + if α 0 = 0 ∧ α 1 = 1 ∧ α 2 = 1 ∧ α 3 = 1 then -3 else 0
+
 theorem nonDiagPTensor4_def :
     nonDiagPTensor4 = fun α ↦ idTensor 4 (Fin 2) α +
       if α 0 = 0 ∧ α 1 = 1 ∧ α 2 = 1 ∧ α 3 = 1 then -3 else 0 := rfl
+
 @[simp, grind =] theorem nonDiagPTensor4_apply (α : Fin 4 → Fin 2) :
     nonDiagPTensor4 α = idTensor 4 (Fin 2) α +
       if α 0 = 0 ∧ α 1 = 1 ∧ α 2 = 1 ∧ α 3 = 1 then -3 else 0 := rfl

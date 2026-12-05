@@ -56,15 +56,20 @@ section UniformGridsAndNumbers
 
 /-- Spatial node $x_i = i\,\Delta x$ on a uniform 1D grid of spacing $\Delta x$. -/
 def uniformGridNode (dx : ℝ) (i : ℤ) : ℝ := (i : ℝ) * dx
+
 lemma uniformGridNode_def (dx : ℝ) : uniformGridNode dx = fun i : ℤ ↦ (i : ℝ) * dx := rfl
+
 @[simp, grind =] lemma uniformGridNode_apply (dx : ℝ) (i : ℤ) :
     uniformGridNode dx i = (i : ℝ) * dx := rfl
+
 lemma uniformGridNode_add (dx : ℝ) (i k : ℤ) :
     uniformGridNode dx (i + k) = uniformGridNode dx i + (k : ℝ) * dx := by
   simp only [uniformGridNode_apply, Int.cast_add]; ring
+
 lemma uniformGridNode_sub (dx : ℝ) (i k : ℤ) :
     uniformGridNode dx (i - k) = uniformGridNode dx i - (k : ℝ) * dx := by
   simp only [uniformGridNode_apply, Int.cast_sub]; ring
+
 /-- When `dx ≠ 0`, `uniformGridNode dx` is injective. -/
 theorem uniformGridNode_injective {dx : ℝ} (hdx : dx ≠ 0) :
     Function.Injective (uniformGridNode dx) := by
@@ -73,19 +78,25 @@ theorem uniformGridNode_injective {dx : ℝ} (hdx : dx ≠ 0) :
 
 /-- Temporal node $t_n = n\,\Delta t$ on a uniform time grid of step size $\Delta t$. -/
 def uniformTimeNode (dt : ℝ) (n : ℕ) : ℝ := (n : ℝ) * dt
+
 lemma uniformTimeNode_def (dt : ℝ) : uniformTimeNode dt = fun n : ℕ ↦ (n : ℝ) * dt := rfl
+
 @[simp, grind =] lemma uniformTimeNode_apply (dt : ℝ) (n : ℕ) :
     uniformTimeNode dt n = (n : ℝ) * dt := rfl
+
 lemma uniformTimeNode_succ (dt : ℝ) (n : ℕ) :
     uniformTimeNode dt (n + 1) = uniformTimeNode dt n + dt := by
   simp only [uniformTimeNode_apply, Nat.cast_add, Nat.cast_one]; ring
+
 lemma uniformTimeNode_nonneg {dt : ℝ} (hdt : 0 ≤ dt) (n : ℕ) : 0 ≤ uniformTimeNode dt n :=
   mul_nonneg (Nat.cast_nonneg n) hdt
 
 /-- Nodal sampling of a scalar function `w : ℝ → ℝ` on the uniform spatial grid `x_i = i Δx`. -/
 def sampleUniformGrid (dx : ℝ) (w : ℝ → ℝ) : ℤ → ℝ := fun i ↦ w (uniformGridNode dx i)
+
 lemma sampleUniformGrid_def (dx : ℝ) (w : ℝ → ℝ) :
     sampleUniformGrid dx w = fun i ↦ w (uniformGridNode dx i) := rfl
+
 @[simp, grind =] lemma sampleUniformGrid_apply (dx : ℝ) (w : ℝ → ℝ) (i : ℤ) :
     sampleUniformGrid dx w i = w (uniformGridNode dx i) := rfl
 
@@ -93,48 +104,63 @@ lemma sampleUniformGrid_def (dx : ℝ) (w : ℝ → ℝ) :
 `0 < dt`, `0 ≤ T`, and `n * dt ≤ T`. -/
 def IsAdmissibleTimeStepIndex (dt T : ℝ) (n : ℕ) : Prop :=
   0 < dt ∧ 0 ≤ T ∧ (n : ℝ) * dt ≤ T
+
 lemma isAdmissibleTimeStepIndex_def (dt T : ℝ) (n : ℕ) :
     IsAdmissibleTimeStepIndex dt T n = (0 < dt ∧ 0 ≤ T ∧ (n : ℝ) * dt ≤ T) := rfl
+
 @[simp, grind =] lemma isAdmissibleTimeStepIndex_iff (dt T : ℝ) (n : ℕ) :
     IsAdmissibleTimeStepIndex dt T n ↔ 0 < dt ∧ 0 ≤ T ∧ (n : ℝ) * dt ≤ T := Iff.rfl
+
 /-- Every admissible time-step index `n` maps to a time node inside `[0, T]`. -/
 theorem uniformTimeNode_mem_Icc_of_isAdmissibleTimeStepIndex {dt T : ℝ} {n : ℕ}
     (h : IsAdmissibleTimeStepIndex dt T n) : uniformTimeNode dt n ∈ Set.Icc 0 T :=
   ⟨uniformTimeNode_nonneg h.1.le n, h.2.2⟩
+
 /-- For `0 < dt` and `0 ≤ T`, `IsAdmissibleTimeStepIndex dt T n` holds iff `n ≤ T / dt`. -/
 theorem isAdmissibleTimeStepIndex_iff_natCast_le_div {dt T : ℝ} (hdt : 0 < dt) (hT : 0 ≤ T)
     (n : ℕ) : IsAdmissibleTimeStepIndex dt T n ↔ (n : ℝ) ≤ T / dt := by
   simp only [isAdmissibleTimeStepIndex_iff, hdt, hT, true_and, le_div_iff₀ hdt]
+
 /-- Positive witness for `IsAdmissibleTimeStepIndex`. -/
 theorem isAdmissibleTimeStepIndex_witness : IsAdmissibleTimeStepIndex (1 / 2) 1 2 :=
   ⟨by norm_num, by norm_num, by norm_num⟩
+
 /-- Negative witness for `IsAdmissibleTimeStepIndex`. -/
 theorem not_isAdmissibleTimeStepIndex_witness : ¬ IsAdmissibleTimeStepIndex (1 / 2) 1 3 := by
   intro h; norm_num [isAdmissibleTimeStepIndex_iff] at h
 
 /-- Cell index `⌊x / dx⌋` locating `x` on the uniform grid of step `dx`. -/
 def gridCellIndex (dx x : ℝ) : ℤ := ⌊x / dx⌋
+
 lemma gridCellIndex_def : gridCellIndex = fun dx x ↦ ⌊x / dx⌋ := rfl
+
 @[simp, grind =] lemma gridCellIndex_apply (dx x : ℝ) : gridCellIndex dx x = ⌊x / dx⌋ := rfl
+
 /-- Normalized local coordinate `x / dx - ⌊x / dx⌋` within the grid cell `[x_i, x_{i+1})`. -/
 def gridLocalCoord (dx x : ℝ) : ℝ := x / dx - (gridCellIndex dx x : ℝ)
+
 lemma gridLocalCoord_def :
     gridLocalCoord = fun dx x ↦ x / dx - (gridCellIndex dx x : ℝ) := rfl
+
 @[simp, grind =] lemma gridLocalCoord_apply (dx x : ℝ) :
     gridLocalCoord dx x = x / dx - (gridCellIndex dx x : ℝ) := rfl
+
 /-- The normalized local coordinate `gridLocalCoord dx x` always lies in `[0, 1)`. -/
 theorem gridLocalCoord_mem_Ico (dx x : ℝ) :
     0 ≤ gridLocalCoord dx x ∧ gridLocalCoord dx x < 1 := by
   simp only [gridLocalCoord_apply, gridCellIndex_apply]
   exact ⟨sub_nonneg.mpr (Int.floor_le (x / dx)), sub_lt_iff_lt_add'.mpr (Int.lt_floor_add_one _)⟩
+
 /-- Decomposition `x = x_i + θ * Δx` of any point `x : ℝ` when `dx ≠ 0`. -/
 theorem uniformGridNode_add_localCoord {dx : ℝ} (hdx : dx ≠ 0) (x : ℝ) :
     x = uniformGridNode dx (gridCellIndex dx x) + gridLocalCoord dx x * dx := by
   simp only [uniformGridNode_apply, gridLocalCoord_apply]; field_simp; ring
+
 /-- Shifting `x` by `k * dx` (`dx ≠ 0`) shifts `gridCellIndex dx` by `k`. -/
 theorem gridCellIndex_add_intCast_mul {dx : ℝ} (hdx : dx ≠ 0) (x : ℝ) (k : ℤ) :
     gridCellIndex dx (x + (k : ℝ) * dx) = gridCellIndex dx x + k := by
   simp only [gridCellIndex_apply]; rw [add_div, mul_div_cancel_right₀ _ hdx, Int.floor_add_intCast]
+
 /-- Shifting `x` by `k * dx` (`dx ≠ 0`) leaves `gridLocalCoord dx` invariant. -/
 theorem gridLocalCoord_add_intCast_mul {dx : ℝ} (hdx : dx ≠ 0) (x : ℝ) (k : ℤ) :
     gridLocalCoord dx (x + (k : ℝ) * dx) = gridLocalCoord dx x := by
@@ -143,24 +169,36 @@ theorem gridLocalCoord_add_intCast_mul {dx : ℝ} (hdx : dx ≠ 0) (x : ℝ) (k 
 
 /-- Advective Courant number $C = a\,\Delta t / \Delta x$. -/
 def courantNumber (a dt dx : ℝ) : ℝ := a * dt / dx
+
 lemma courantNumber_def : courantNumber = fun a dt dx ↦ a * dt / dx := rfl
+
 @[simp, grind =] lemma courantNumber_apply (a dt dx : ℝ) :
     courantNumber a dt dx = a * dt / dx := rfl
+
 /-- Parabolic stability parameter $\mu = \nu\,\Delta t / (2\,\Delta x^2)$. -/
 def parabolicStabilityParam (ν dt dx : ℝ) : ℝ := ν * dt / (2 * dx ^ 2)
+
 lemma parabolicStabilityParam_def :
     parabolicStabilityParam = fun ν dt dx ↦ ν * dt / (2 * dx ^ 2) := rfl
+
 @[simp, grind =] lemma parabolicStabilityParam_apply (ν dt dx : ℝ) :
     parabolicStabilityParam ν dt dx = ν * dt / (2 * dx ^ 2) := rfl
+
 /-- Macroscopic Péclet number $\mathrm{Pe} = |a|\,L / \nu$. -/
 def pecletNumber (a L ν : ℝ) : ℝ := |a| * L / ν
+
 lemma pecletNumber_def : pecletNumber = fun a L ν ↦ |a| * L / ν := rfl
+
 @[simp, grind =] lemma pecletNumber_apply (a L ν : ℝ) : pecletNumber a L ν = |a| * L / ν := rfl
+
 /-- Half-cell mesh Péclet number $\mathrm{Pe}_{\Delta x} = |a|\,\Delta x / (2\,\nu)$. -/
 def meshPecletNumber (a dx ν : ℝ) : ℝ := |a| * dx / (2 * ν)
+
 lemma meshPecletNumber_def : meshPecletNumber = fun a dx ν ↦ |a| * dx / (2 * ν) := rfl
+
 @[simp, grind =] lemma meshPecletNumber_apply (a dx ν : ℝ) :
     meshPecletNumber a dx ν = |a| * dx / (2 * ν) := rfl
+
 /-- Ratio $|C| / (2\mu)$ expressed via `meshPecletNumber` when `ν > 0`, `dt > 0`, and `dx ≠ 0`:
 since $\mu = \nu \Delta t / (2 \Delta x^2)$ and $\mathrm{Pe}_{\Delta x} = |a| \Delta x / (2 \nu)$,
 $|C| / (2\mu) = |a|\,|\Delta x| / \nu = 2\,\mathrm{Pe}_{|\Delta x|}$. -/
@@ -171,6 +209,7 @@ theorem abs_courantNumber_div_two_mul_parabolicStabilityParam (a : ℝ) {ν dt d
   simp only [courantNumber_apply, parabolicStabilityParam_apply, meshPecletNumber_apply]
   rw [abs_div, abs_mul, abs_of_pos hdt, ← sq_abs dx]
   have hν_ne := hν.ne'; have hdt_ne := hdt.ne'; have habs_ne := abs_ne_zero.mpr hdx; field_simp
+
 /-- For `ν > 0`, `dt > 0`, and `dx > 0`, `|C| / (4 μ) = meshPecletNumber a dx ν`. -/
 theorem abs_courantNumber_div_four_mul_parabolicStabilityParam (a : ℝ) {ν dt dx : ℝ}
     (hν : 0 < ν) (hdt : 0 < dt) (hdx : 0 < dx) :
@@ -179,6 +218,7 @@ theorem abs_courantNumber_div_four_mul_parabolicStabilityParam (a : ℝ) {ν dt 
   simp only [courantNumber_apply, parabolicStabilityParam_apply, meshPecletNumber_apply]
   rw [abs_div, abs_mul, abs_of_pos hdt, abs_of_pos hdx]
   have hν_ne := hν.ne'; have hdt_ne := hdt.ne'; have hdx_ne := hdx.ne'; field_simp; ring
+
 /-- For `ν > 0`, `dt > 0`, and `dx > 0`, `|C| / (2 μ)` equals `pecletNumber a dx ν`. -/
 theorem abs_courantNumber_div_two_mul_parabolicStabilityParam_eq_pecletNumber (a : ℝ)
     {ν dt dx : ℝ} (hν : 0 < ν) (hdt : 0 < dt) (hdx : 0 < dx) :
@@ -197,18 +237,24 @@ private lemma le_mul_of_sq_le_mul_sq {a b c : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c)
 /-- Squared scaled discrete $\ell^2_{\Delta x}$ norm $\Delta x \sum_{j=0}^{N-1} W_j^2$ on
 `Fin N → ℝ`. -/
 def periodicGridL2NormSq (dx : ℝ) {N : ℕ} (W : Fin N → ℝ) : ℝ := dx * ∑ j : Fin N, (W j) ^ 2
+
 lemma periodicGridL2NormSq_def (dx : ℝ) (N : ℕ) :
     periodicGridL2NormSq dx (N := N) = fun W : Fin N → ℝ ↦ dx * ∑ j : Fin N, (W j) ^ 2 := rfl
+
 @[simp, grind =] lemma periodicGridL2NormSq_apply (dx : ℝ) {N : ℕ} (W : Fin N → ℝ) :
     periodicGridL2NormSq dx W = dx * ∑ j : Fin N, (W j) ^ 2 := rfl
+
 lemma periodicGridL2NormSq_zero (dx : ℝ) (N : ℕ) :
     periodicGridL2NormSq dx (0 : Fin N → ℝ) = 0 := by simp
+
 lemma periodicGridL2NormSq_nonneg {dx : ℝ} (hdx : 0 ≤ dx) {N : ℕ} (W : Fin N → ℝ) :
     0 ≤ periodicGridL2NormSq dx W := mul_nonneg hdx (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 lemma periodicGridL2NormSq_smul (dx c : ℝ) {N : ℕ} (W : Fin N → ℝ) :
     periodicGridL2NormSq dx (c • W) = c ^ 2 * periodicGridL2NormSq dx W := by
   simp only [periodicGridL2NormSq_apply, Pi.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum]
   ring
+
 lemma periodicGridL2NormSq_equiv (dx : ℝ) {N : ℕ} (σ : Equiv.Perm (Fin N)) (W : Fin N → ℝ) :
     periodicGridL2NormSq dx (W ∘ σ) = periodicGridL2NormSq dx W := by
   rw [periodicGridL2NormSq_apply, periodicGridL2NormSq_apply]
@@ -217,34 +263,43 @@ lemma periodicGridL2NormSq_equiv (dx : ℝ) {N : ℕ} (σ : Equiv.Perm (Fin N)) 
 /-- Scaled discrete $\ell^2_{\Delta x}$ norm on `Fin N → ℝ`. -/
 def periodicGridL2Norm (dx : ℝ) {N : ℕ} (W : Fin N → ℝ) : ℝ :=
   Real.sqrt (periodicGridL2NormSq dx W)
+
 lemma periodicGridL2Norm_def (dx : ℝ) (N : ℕ) :
     periodicGridL2Norm dx (N := N) =
       fun W : Fin N → ℝ ↦ Real.sqrt (periodicGridL2NormSq dx W) := rfl
+
 @[simp, grind =] lemma periodicGridL2Norm_apply (dx : ℝ) {N : ℕ} (W : Fin N → ℝ) :
     periodicGridL2Norm dx W = Real.sqrt (periodicGridL2NormSq dx W) := rfl
+
 lemma periodicGridL2Norm_zero (dx : ℝ) (N : ℕ) :
     periodicGridL2Norm dx (0 : Fin N → ℝ) = 0 := by simp
+
 /-- Nonnegativity of `periodicGridL2Norm`. -/
 theorem periodicGridL2Norm_nonneg (dx : ℝ) {N : ℕ} (W : Fin N → ℝ) :
     0 ≤ periodicGridL2Norm dx W := Real.sqrt_nonneg _
+
 /-- For `0 ≤ dx`, `(periodicGridL2Norm dx W) ^ 2 = periodicGridL2NormSq dx W`. -/
 theorem sq_periodicGridL2Norm {dx : ℝ} (hdx : 0 ≤ dx) {N : ℕ} (W : Fin N → ℝ) :
     periodicGridL2Norm dx W ^ 2 = periodicGridL2NormSq dx W :=
   Real.sq_sqrt (periodicGridL2NormSq_nonneg hdx W)
+
 /-- Scaling relation `‖W‖_{ℓ²_{Δx}} = √Δx · ‖W‖_{ℓ²}` for `0 ≤ dx` on periodic grids. -/
 theorem periodicGridL2Norm_eq_sqrt_mul {dx : ℝ} (hdx : 0 ≤ dx) {N : ℕ} (W : Fin N → ℝ) :
     periodicGridL2Norm dx W = Real.sqrt dx * periodicGridL2Norm 1 W := by
   rw [periodicGridL2Norm_apply, periodicGridL2Norm_apply, periodicGridL2NormSq_apply,
     periodicGridL2NormSq_apply, one_mul, Real.sqrt_mul hdx]
+
 /-- Absolute homogeneity of `periodicGridL2Norm` under scalar multiplication. -/
 theorem periodicGridL2Norm_smul (dx c : ℝ) {N : ℕ} (W : Fin N → ℝ) :
     periodicGridL2Norm dx (c • W) = |c| * periodicGridL2Norm dx W := by
   rw [periodicGridL2Norm_apply, periodicGridL2NormSq_smul, Real.sqrt_mul (sq_nonneg c),
     Real.sqrt_sq_eq_abs, periodicGridL2Norm_apply]
+
 /-- Invariance of `periodicGridL2Norm` under permutations of `Fin N`. -/
 theorem periodicGridL2Norm_equiv (dx : ℝ) {N : ℕ} (σ : Equiv.Perm (Fin N)) (W : Fin N → ℝ) :
     periodicGridL2Norm dx (W ∘ σ) = periodicGridL2Norm dx W := by
   rw [periodicGridL2Norm_apply, periodicGridL2NormSq_equiv, periodicGridL2Norm_apply]
+
 /-- Triangle inequality for `periodicGridL2Norm` when `0 ≤ dx`. -/
 theorem periodicGridL2Norm_add_le {dx : ℝ} (hdx : 0 ≤ dx) {N : ℕ} (U V : Fin N → ℝ) :
     periodicGridL2Norm dx (U + V) ≤ periodicGridL2Norm dx U + periodicGridL2Norm dx V := by
@@ -270,6 +325,7 @@ theorem periodicGridL2Norm_add_le {dx : ℝ} (hdx : 0 ≤ dx) {N : ℕ} (U V : F
     linarith
   exact (Real.sqrt_le_sqrt hsq).trans_eq
     (Real.sqrt_sq (add_nonneg (periodicGridL2Norm_nonneg dx U) (periodicGridL2Norm_nonneg dx V)))
+
 /-- Linear/convex-combination norm bound `‖a • U + b • V‖₂ ≤ |a| ‖U‖₂ + |b| ‖V‖₂`
 for `periodicGridL2Norm` when `0 ≤ dx`. -/
 theorem periodicGridL2Norm_convexComb_le {dx : ℝ} (hdx : 0 ≤ dx) {N : ℕ} (a b : ℝ)
@@ -282,19 +338,27 @@ theorem periodicGridL2Norm_convexComb_le {dx : ℝ} (hdx : 0 ≤ dx) {N : ℕ} (
 /-- Squared scaled discrete $\ell^2_{\Delta x}$ norm $\Delta x \sum_{j \in \mathbb{Z}} W_j^2$ on
 `ℤ → ℝ`. -/
 def gridL2NormSq (dx : ℝ) (W : ℤ → ℝ) : ℝ := dx * ∑' j : ℤ, (W j) ^ 2
+
 lemma gridL2NormSq_def (dx : ℝ) :
     gridL2NormSq dx = fun W : ℤ → ℝ ↦ dx * ∑' j : ℤ, (W j) ^ 2 := rfl
+
 @[simp, grind =] lemma gridL2NormSq_apply (dx : ℝ) (W : ℤ → ℝ) :
     gridL2NormSq dx W = dx * ∑' j : ℤ, (W j) ^ 2 := rfl
+
 lemma gridL2NormSq_zero (dx : ℝ) : gridL2NormSq dx (0 : ℤ → ℝ) = 0 := by simp
+
 lemma gridL2NormSq_nonneg {dx : ℝ} (hdx : 0 ≤ dx) (W : ℤ → ℝ) : 0 ≤ gridL2NormSq dx W :=
   mul_nonneg hdx (tsum_nonneg fun _ ↦ sq_nonneg _)
+
 /-- Scaled discrete $\ell^2_{\Delta x}$ norm on `ℤ → ℝ`. -/
 def gridL2Norm (dx : ℝ) (W : ℤ → ℝ) : ℝ := Real.sqrt (gridL2NormSq dx W)
+
 lemma gridL2Norm_def (dx : ℝ) :
     gridL2Norm dx = fun W : ℤ → ℝ ↦ Real.sqrt (gridL2NormSq dx W) := rfl
+
 @[simp, grind =] lemma gridL2Norm_apply (dx : ℝ) (W : ℤ → ℝ) :
     gridL2Norm dx W = Real.sqrt (gridL2NormSq dx W) := rfl
+
 lemma gridL2Norm_zero (dx : ℝ) : gridL2Norm dx (0 : ℤ → ℝ) = 0 := by simp
 
 /-- Closure of square-summability on `ℤ` under addition. -/
@@ -303,42 +367,52 @@ theorem summable_sq_add {U V : ℤ → ℝ} (hU : Summable (fun j : ℤ ↦ (U j
     Summable (fun j : ℤ ↦ ((U + V) j) ^ 2) := by
   refine ((hU.mul_left 2).add (hV.mul_left 2)).of_nonneg_of_le (fun _ ↦ sq_nonneg _) fun j ↦ ?_
   simp only [Pi.add_apply]; nlinarith [sq_nonneg (U j - V j)]
+
 /-- Closure of square-summability on `ℤ` under scalar multiplication. -/
 theorem summable_sq_smul (c : ℝ) {U : ℤ → ℝ} (hU : Summable (fun j : ℤ ↦ (U j) ^ 2)) :
     Summable (fun j : ℤ ↦ ((c • U) j) ^ 2) := by
   have hfun : (fun j : ℤ ↦ ((c • U) j) ^ 2) = fun j : ℤ ↦ c ^ 2 * (U j) ^ 2 := by
     ext j; simp only [Pi.smul_apply, smul_eq_mul, mul_pow]
   rw [hfun]; exact hU.mul_left (c ^ 2)
+
 /-- Closure of square-summability on `ℤ` under linear combinations `a • U + b • V`. -/
 theorem summable_sq_linearComb (a b : ℝ) {U V : ℤ → ℝ}
     (hU : Summable (fun j : ℤ ↦ (U j) ^ 2)) (hV : Summable (fun j : ℤ ↦ (V j) ^ 2)) :
     Summable (fun j : ℤ ↦ ((a • U + b • V) j) ^ 2) :=
   summable_sq_add (summable_sq_smul a hU) (summable_sq_smul b hV)
+
 /-- Equivalence of square-summability under integer grid translation `j ↦ j + k`. -/
 theorem summable_sq_shift (W : ℤ → ℝ) (k : ℤ) :
     Summable (fun j : ℤ ↦ (W (j + k)) ^ 2) ↔ Summable (fun j : ℤ ↦ (W j) ^ 2) :=
   (Equiv.addRight k).summable_iff (f := fun j : ℤ ↦ (W j) ^ 2)
+
 /-- Shift-invariance of `gridL2NormSq` under integer grid translation `j ↦ j + k`. -/
 theorem gridL2NormSq_shift (dx : ℝ) (W : ℤ → ℝ) (k : ℤ) :
     gridL2NormSq dx (fun j ↦ W (j + k)) = gridL2NormSq dx W := by
   simp only [gridL2NormSq_apply]; congr 1; exact (Equiv.addRight k).tsum_eq (fun j ↦ (W j) ^ 2)
+
 /-- Shift-invariance of `gridL2Norm` under integer grid translation `j ↦ j + k`. -/
 theorem gridL2Norm_shift (dx : ℝ) (W : ℤ → ℝ) (k : ℤ) :
     gridL2Norm dx (fun j ↦ W (j + k)) = gridL2Norm dx W := by
   rw [gridL2Norm_apply, gridL2NormSq_shift, gridL2Norm_apply]
+
 /-- Nonnegativity of `gridL2Norm`. -/
 theorem gridL2Norm_nonneg (dx : ℝ) (W : ℤ → ℝ) : 0 ≤ gridL2Norm dx W := Real.sqrt_nonneg _
+
 /-- For `0 ≤ dx`, `(gridL2Norm dx W) ^ 2 = gridL2NormSq dx W`. -/
 theorem sq_gridL2Norm {dx : ℝ} (hdx : 0 ≤ dx) (W : ℤ → ℝ) :
     gridL2Norm dx W ^ 2 = gridL2NormSq dx W := Real.sq_sqrt (gridL2NormSq_nonneg hdx W)
+
 /-- Scaling relation `‖W‖_{ℓ²_{Δx}} = √Δx · ‖W‖_{ℓ²}` for `0 ≤ dx` on infinite grids. -/
 theorem gridL2Norm_eq_sqrt_mul {dx : ℝ} (hdx : 0 ≤ dx) (W : ℤ → ℝ) :
     gridL2Norm dx W = Real.sqrt dx * gridL2Norm 1 W := by
   rw [gridL2Norm_apply, gridL2Norm_apply, gridL2NormSq_apply, gridL2NormSq_apply, one_mul,
     Real.sqrt_mul hdx]
+
 lemma gridL2NormSq_smul (dx c : ℝ) (W : ℤ → ℝ) :
     gridL2NormSq dx (c • W) = c ^ 2 * gridL2NormSq dx W := by
   simp only [gridL2NormSq_apply, Pi.smul_apply, smul_eq_mul, mul_pow, tsum_mul_left]; ring
+
 /-- Absolute homogeneity of `gridL2Norm` under scalar multiplication. -/
 theorem gridL2Norm_smul (dx c : ℝ) (W : ℤ → ℝ) :
     gridL2Norm dx (c • W) = |c| * gridL2Norm dx W := by
@@ -425,9 +499,11 @@ section OperatorStabilityAndMonotonicity
 /-- Non-expansiveness of a periodic grid operator `B` in `periodicGridL2Norm dx`. -/
 def IsPeriodicL2NonExpansive (dx : ℝ) {N : ℕ} (B : (Fin N → ℝ) → (Fin N → ℝ)) : Prop :=
   ∀ W : Fin N → ℝ, periodicGridL2Norm dx (B W) ≤ periodicGridL2Norm dx W
+
 lemma isPeriodicL2NonExpansive_def (dx : ℝ) {N : ℕ} (B : (Fin N → ℝ) → (Fin N → ℝ)) :
     IsPeriodicL2NonExpansive dx B =
       (∀ W : Fin N → ℝ, periodicGridL2Norm dx (B W) ≤ periodicGridL2Norm dx W) := rfl
+
 @[simp, grind =] lemma isPeriodicL2NonExpansive_iff (dx : ℝ) {N : ℕ}
     (B : (Fin N → ℝ) → (Fin N → ℝ)) :
     IsPeriodicL2NonExpansive dx B ↔
@@ -436,13 +512,16 @@ lemma isPeriodicL2NonExpansive_def (dx : ℝ) {N : ℕ} (B : (Fin N → ℝ) →
 /-- Isometric invariance of a periodic grid operator `B` in `periodicGridL2Norm dx`. -/
 def IsPeriodicL2Isometry (dx : ℝ) {N : ℕ} (B : (Fin N → ℝ) → (Fin N → ℝ)) : Prop :=
   ∀ W : Fin N → ℝ, periodicGridL2Norm dx (B W) = periodicGridL2Norm dx W
+
 lemma isPeriodicL2Isometry_def (dx : ℝ) {N : ℕ} (B : (Fin N → ℝ) → (Fin N → ℝ)) :
     IsPeriodicL2Isometry dx B =
       (∀ W : Fin N → ℝ, periodicGridL2Norm dx (B W) = periodicGridL2Norm dx W) := rfl
+
 @[simp, grind =] lemma isPeriodicL2Isometry_iff (dx : ℝ) {N : ℕ}
     (B : (Fin N → ℝ) → (Fin N → ℝ)) :
     IsPeriodicL2Isometry dx B ↔
       ∀ W : Fin N → ℝ, periodicGridL2Norm dx (B W) = periodicGridL2Norm dx W := Iff.rfl
+
 /-- Every periodic $\ell^2_{\Delta x}$ isometry is periodic $\ell^2_{\Delta x}$ non-expansive. -/
 theorem IsPeriodicL2Isometry.isPeriodicL2NonExpansive {dx : ℝ} {N : ℕ}
     {B : (Fin N → ℝ) → (Fin N → ℝ)} (hB : IsPeriodicL2Isometry dx B) :
@@ -452,16 +531,19 @@ theorem IsPeriodicL2Isometry.isPeriodicL2NonExpansive {dx : ℝ} {N : ℕ}
 periodic grid operator `B`. -/
 def IsPeriodicL2QuasiNonExpansive (dx C dt : ℝ) {N : ℕ} (B : (Fin N → ℝ) → (Fin N → ℝ)) : Prop :=
   ∀ W : Fin N → ℝ, periodicGridL2Norm dx (B W) ≤ (1 + C * dt) * periodicGridL2Norm dx W
+
 lemma isPeriodicL2QuasiNonExpansive_def (dx C dt : ℝ) {N : ℕ}
     (B : (Fin N → ℝ) → (Fin N → ℝ)) :
     IsPeriodicL2QuasiNonExpansive dx C dt B =
       (∀ W : Fin N → ℝ, periodicGridL2Norm dx (B W) ≤ (1 + C * dt) * periodicGridL2Norm dx W) :=
   rfl
+
 @[simp, grind =] lemma isPeriodicL2QuasiNonExpansive_iff (dx C dt : ℝ) {N : ℕ}
     (B : (Fin N → ℝ) → (Fin N → ℝ)) :
     IsPeriodicL2QuasiNonExpansive dx C dt B ↔
       ∀ W : Fin N → ℝ, periodicGridL2Norm dx (B W) ≤ (1 + C * dt) * periodicGridL2Norm dx W :=
   Iff.rfl
+
 /-- Every non-expansive operator is quasi-non-expansive whenever `0 ≤ C * dt`. -/
 theorem IsPeriodicL2NonExpansive.isPeriodicL2QuasiNonExpansive {dx C dt : ℝ} (hCdt : 0 ≤ C * dt)
     {N : ℕ} {B : (Fin N → ℝ) → (Fin N → ℝ)} (hB : IsPeriodicL2NonExpansive dx B) :
@@ -471,10 +553,13 @@ theorem IsPeriodicL2NonExpansive.isPeriodicL2QuasiNonExpansive {dx C dt : ℝ} (
 /-- Pointwise order monotonicity of a grid operator `B : (α → ℝ) → (α → ℝ)`. -/
 def IsMonotoneGridOperator {α : Type*} (B : (α → ℝ) → (α → ℝ)) : Prop :=
   ∀ ⦃U V : α → ℝ⦄, U ≤ V → B U ≤ B V
+
 lemma isMonotoneGridOperator_def {α : Type*} (B : (α → ℝ) → (α → ℝ)) :
     IsMonotoneGridOperator B = (∀ ⦃U V : α → ℝ⦄, U ≤ V → B U ≤ B V) := rfl
+
 @[simp, grind =] lemma isMonotoneGridOperator_iff {α : Type*} (B : (α → ℝ) → (α → ℝ)) :
     IsMonotoneGridOperator B ↔ ∀ ⦃U V : α → ℝ⦄, U ≤ V → B U ≤ B V := Iff.rfl
+
 /-- Equivalence between `IsMonotoneGridOperator B` and Mathlib's `Monotone B`. -/
 theorem isMonotoneGridOperator_iff_monotone {α : Type*} (B : (α → ℝ) → (α → ℝ)) :
     IsMonotoneGridOperator B ↔ Monotone B := Iff.rfl
@@ -497,6 +582,7 @@ theorem isPeriodicL2NonExpansive_convexComb {dx θ : ℝ} (hdx : 0 ≤ dx) (hθ 
   have h1 := mul_le_mul_of_nonneg_left (hPlus W) hθ.1
   have h2 := mul_le_mul_of_nonneg_left (hMinus W) (sub_nonneg.mpr hθ.2)
   linarith
+
 /-- Midpoint averages `V i ↦ (1 / 2) * BPlus V i + (1 / 2) * BMinus V i` preserve
 `IsPeriodicL2NonExpansive` when `0 ≤ dx`. -/
 theorem isPeriodicL2NonExpansive_midpoint {dx : ℝ} (hdx : 0 ≤ dx) {N : ℕ}
@@ -520,6 +606,7 @@ theorem isPeriodicL2QuasiNonExpansive_convexComb {dx C dt θ : ℝ} (hdx : 0 ≤
   have h1 := mul_le_mul_of_nonneg_left (hPlus W) hθ.1
   have h2 := mul_le_mul_of_nonneg_left (hMinus W) (sub_nonneg.mpr hθ.2)
   linarith
+
 /-- Midpoint averages preserve `IsPeriodicL2QuasiNonExpansive` when `0 ≤ dx`. -/
 theorem isPeriodicL2QuasiNonExpansive_midpoint {dx C dt : ℝ} (hdx : 0 ≤ dx) {N : ℕ}
     {BPlus BMinus : (Fin N → ℝ) → (Fin N → ℝ)}
@@ -539,6 +626,7 @@ theorem isMonotoneGridOperator_convexComb {α : Type*} {θ : ℝ} (hθ : θ ∈ 
   intro U V hUV i; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   exact add_le_add (mul_le_mul_of_nonneg_left (hPlus hUV i) hθ.1)
     (mul_le_mul_of_nonneg_left (hMinus hUV i) (sub_nonneg.mpr hθ.2))
+
 /-- Midpoint averages preserve `IsMonotoneGridOperator`. -/
 theorem isMonotoneGridOperator_midpoint {α : Type*} {BPlus BMinus : (α → ℝ) → (α → ℝ)}
     (hPlus : IsMonotoneGridOperator BPlus) (hMinus : IsMonotoneGridOperator BMinus) :
@@ -568,6 +656,7 @@ theorem isPeriodicL2NonExpansive_iterate {dx : ℝ} {N : ℕ} {B : (Fin N → �
   intro W; induction n generalizing W with
   | zero => simp
   | succ k ih => rw [Function.iterate_succ_apply]; exact (ih (B W)).trans (hB W)
+
 /-- Iterated isometric invariance: `B^[n]` is a periodic $\ell^2_{\Delta x}$ isometry. -/
 theorem isPeriodicL2Isometry_iterate {dx : ℝ} {N : ℕ} {B : (Fin N → ℝ) → (Fin N → ℝ)}
     (hB : IsPeriodicL2Isometry dx B) (n : ℕ) :
@@ -575,6 +664,7 @@ theorem isPeriodicL2Isometry_iterate {dx : ℝ} {N : ℕ} {B : (Fin N → ℝ) �
   intro W; induction n generalizing W with
   | zero => simp
   | succ k ih => rw [Function.iterate_succ_apply]; exact (ih (B W)).trans (hB W)
+
 /-- Iterated quasi-non-expansive bound `‖B^[n] W‖₂ ≤ (1 + C dt)^n ‖W‖₂` when `0 ≤ 1 + C * dt`. -/
 theorem periodicGridL2Norm_iterate_le_pow_of_isPeriodicL2QuasiNonExpansive
     {dx C dt : ℝ} (hfactor : 0 ≤ 1 + C * dt) {N : ℕ} {B : (Fin N → ℝ) → (Fin N → ℝ)}
@@ -590,6 +680,7 @@ theorem periodicGridL2Norm_iterate_le_pow_of_isPeriodicL2QuasiNonExpansive
       _ ≤ (1 + C * dt) ^ k * ((1 + C * dt) * periodicGridL2Norm dx W) :=
           mul_le_mul_of_nonneg_left (hB W) (pow_nonneg hfactor k)
       _ = (1 + C * dt) * (1 + C * dt) ^ k * periodicGridL2Norm dx W := by ring
+
 /-- Exponential iterated quasi-non-expansive bound `‖B^[n] W‖₂ ≤ exp (C * T) * ‖W‖₂` when
 `0 ≤ C`, `0 ≤ dt`, and `n * dt ≤ T`. -/
 theorem periodicGridL2Norm_iterate_le_exp_of_isPeriodicL2QuasiNonExpansive
@@ -606,12 +697,14 @@ theorem periodicGridL2Norm_iterate_le_exp_of_isPeriodicL2QuasiNonExpansive
       pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp (C * dt)]) n
     _ = Real.exp ((n : ℝ) * (C * dt)) := (Real.exp_nat_mul (C * dt) n).symm
     _ ≤ Real.exp (C * T) := Real.exp_le_exp.mpr (by nlinarith)
+
 /-- Iterated monotonicity: `B^[n]` is a monotone grid operator for every `n : ℕ`. -/
 theorem isMonotoneGridOperator_iterate {α : Type*} {B : (α → ℝ) → (α → ℝ)}
     (hB : IsMonotoneGridOperator B) (n : ℕ) : IsMonotoneGridOperator (B^[n]) := by
   intro U V hUV; induction n with
   | zero => exact hUV
   | succ k ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply']; exact hB ih
+
 /-- Iterated $\ell^2_{\Delta x}$ non-expansiveness on `ℤ → ℝ` under square-summability closure. -/
 theorem gridL2Norm_iterate_le_of_nonexpansive {dx : ℝ} (B : (ℤ → ℝ) → (ℤ → ℝ))
     (hsum : ∀ V : ℤ → ℝ, Summable (fun j : ℤ ↦ (V j) ^ 2) →
@@ -628,29 +721,35 @@ periodic $\ell^2_{\Delta x}$ isometries. -/
 theorem isPeriodicL2Isometry_comp_perm (dx : ℝ) {N : ℕ} (σ : Equiv.Perm (Fin N)) :
     IsPeriodicL2Isometry dx (fun W : Fin N → ℝ ↦ W ∘ σ) :=
   fun W ↦ periodicGridL2Norm_equiv dx σ W
+
 /-- Positive witness for `IsPeriodicL2NonExpansive` on `Fin 2 → ℝ`. -/
 theorem isPeriodicL2NonExpansive_swap_finTwo (dx : ℝ) :
     IsPeriodicL2NonExpansive dx (fun W : Fin 2 → ℝ ↦ W ∘ Equiv.swap 0 1) :=
   (isPeriodicL2Isometry_comp_perm dx (Equiv.swap (0 : Fin 2) 1)).isPeriodicL2NonExpansive
+
 private lemma periodicGridL2Norm_const_one_finTwo_pos {dx : ℝ} (hdx : 0 < dx) :
     0 < periodicGridL2Norm dx (fun _ : Fin 2 ↦ (1 : ℝ)) := by
   rw [periodicGridL2Norm_apply, periodicGridL2NormSq_apply]
   exact Real.sqrt_pos.mpr (by norm_num; exact hdx)
+
 /-- Negative witness for `IsPeriodicL2NonExpansive` on `Fin 2 → ℝ` (`0 < dx`). -/
 theorem not_isPeriodicL2NonExpansive_two_smul {dx : ℝ} (hdx : 0 < dx) :
     ¬ IsPeriodicL2NonExpansive dx (fun W : Fin 2 → ℝ ↦ (2 : ℝ) • W) := by
   intro h; have hle := h (fun _ ↦ 1)
   rw [periodicGridL2Norm_smul, abs_of_pos zero_lt_two] at hle
   linarith [periodicGridL2Norm_const_one_finTwo_pos hdx]
+
 /-- Negative witness for `IsPeriodicL2Isometry` on `Fin 2 → ℝ` (`0 < dx`). -/
 theorem not_isPeriodicL2Isometry_zero {dx : ℝ} (hdx : 0 < dx) :
     ¬ IsPeriodicL2Isometry dx (fun _ : Fin 2 → ℝ ↦ 0) := by
   intro h; have heq := h (fun _ ↦ 1); rw [periodicGridL2Norm_zero] at heq
   linarith [periodicGridL2Norm_const_one_finTwo_pos hdx]
+
 /-- Positive witness for `IsPeriodicL2QuasiNonExpansive` on `Fin 2 → ℝ` when `0 ≤ C * dt`. -/
 theorem isPeriodicL2QuasiNonExpansive_swap_finTwo {dx C dt : ℝ} (hCdt : 0 ≤ C * dt) :
     IsPeriodicL2QuasiNonExpansive dx C dt (fun W : Fin 2 → ℝ ↦ W ∘ Equiv.swap 0 1) :=
   (isPeriodicL2NonExpansive_swap_finTwo dx).isPeriodicL2QuasiNonExpansive hCdt
+
 /-- Negative witness for `IsPeriodicL2QuasiNonExpansive` on `Fin 2 → ℝ`
 (`0 < dx`, `0 ≤ 1 + C * dt`). -/
 theorem not_isPeriodicL2QuasiNonExpansive_finTwo {dx C dt : ℝ} (hdx : 0 < dx)
@@ -659,10 +758,12 @@ theorem not_isPeriodicL2QuasiNonExpansive_finTwo {dx C dt : ℝ} (hdx : 0 < dx)
   intro h; have hle := h (fun _ ↦ 1)
   rw [periodicGridL2Norm_smul, abs_of_nonneg (by linarith)] at hle
   nlinarith [periodicGridL2Norm_const_one_finTwo_pos hdx]
+
 /-- Positive witness for `IsMonotoneGridOperator`: integer shift on `ℤ → ℝ`. -/
 theorem isMonotoneGridOperator_shift (k : ℤ) :
     IsMonotoneGridOperator (fun W : ℤ → ℝ ↦ fun j ↦ W (j + k)) :=
   fun _ _ hUV j ↦ hUV (j + k)
+
 /-- Negative witness for `IsMonotoneGridOperator` on any nonempty carrier (`Fin 2`, `ℤ`, etc.). -/
 theorem not_isMonotoneGridOperator_neg (α : Type*) [Nonempty α] :
     ¬ IsMonotoneGridOperator (fun W : α → ℝ ↦ -W) := by
@@ -676,18 +777,22 @@ section FiniteDifferencesAndThetaMethod
 /-- Fourth-order centered finite-difference first-derivative stencil on spacing `dx`. -/
 def centeredAdvectionDiff4 (dx : ℝ) (W : ℝ → ℝ) (x : ℝ) : ℝ :=
   (-W (x + 2 * dx) + 8 * W (x + dx) - 8 * W (x - dx) + W (x - 2 * dx)) / (12 * dx)
+
 lemma centeredAdvectionDiff4_def (dx : ℝ) (W : ℝ → ℝ) :
     centeredAdvectionDiff4 dx W =
       fun x ↦ (-W (x + 2 * dx) + 8 * W (x + dx) - 8 * W (x - dx) + W (x - 2 * dx)) /
         (12 * dx) := rfl
+
 @[simp, grind =] lemma centeredAdvectionDiff4_apply (dx : ℝ) (W : ℝ → ℝ) (x : ℝ) :
     centeredAdvectionDiff4 dx W x =
       (-W (x + 2 * dx) + 8 * W (x + dx) - 8 * W (x - dx) + W (x - 2 * dx)) / (12 * dx) := rfl
+
 /-- Fourth-order centered advection stencil is exact on all quartic polynomials when `dx ≠ 0`. -/
 theorem centeredAdvectionDiff4_poly4_exact {dx : ℝ} (hdx : dx ≠ 0) (c₄ c₃ c₂ c₁ c₀ x : ℝ) :
     centeredAdvectionDiff4 dx (fun y ↦ c₄ * y ^ 4 + c₃ * y ^ 3 + c₂ * y ^ 2 + c₁ * y + c₀) x =
       4 * c₄ * x ^ 3 + 3 * c₃ * x ^ 2 + 2 * c₂ * x + c₁ := by
   rw [centeredAdvectionDiff4_apply]; field_simp; ring
+
 /-- Fourth-order centered advection stencil reproduces the exact derivative of any cubic
 polynomial when `dx ≠ 0`. -/
 theorem centeredAdvectionDiff4_poly3_exact {dx : ℝ} (hdx : dx ≠ 0) (c₃ c₂ c₁ c₀ x : ℝ) :
@@ -699,31 +804,37 @@ theorem centeredAdvectionDiff4_poly3_exact {dx : ℝ} (hdx : dx ≠ 0) (c₃ c�
 diffusion $(\nu W_x)_x$ on spacing `dx`. -/
 def centeredDiffusionDiff2 (dx : ℝ) (ν W : ℝ → ℝ) (x : ℝ) : ℝ :=
   (ν (x + dx / 2) * (W (x + dx) - W x) - ν (x - dx / 2) * (W x - W (x - dx))) / dx ^ 2
+
 lemma centeredDiffusionDiff2_def (dx : ℝ) (ν W : ℝ → ℝ) :
     centeredDiffusionDiff2 dx ν W =
       fun x ↦ (ν (x + dx / 2) * (W (x + dx) - W x) -
         ν (x - dx / 2) * (W x - W (x - dx))) / dx ^ 2 := rfl
+
 @[simp, grind =] lemma centeredDiffusionDiff2_apply (dx : ℝ) (ν W : ℝ → ℝ) (x : ℝ) :
     centeredDiffusionDiff2 dx ν W x =
       (ν (x + dx / 2) * (W (x + dx) - W x) - ν (x - dx / 2) * (W x - W (x - dx))) / dx ^ 2 :=
   rfl
+
 /-- For constant diffusivity `ν ≡ ν₀`, `centeredDiffusionDiff2` reduces to the three-point
 Laplacian stencil. -/
 theorem centeredDiffusionDiff2_const (dx ν₀ : ℝ) (W : ℝ → ℝ) (x : ℝ) :
     centeredDiffusionDiff2 dx (fun _ ↦ ν₀) W x =
       ν₀ * (W (x + dx) - 2 * W x + W (x - dx)) / dx ^ 2 := by
   rw [centeredDiffusionDiff2_apply]; ring
+
 /-- For constant diffusivity `ν₀` and `dx ≠ 0`, `centeredDiffusionDiff2` reproduces
 `ν₀ * (6 α x + 2 β)` on every cubic polynomial `α y^3 + β y^2 + γ y + δ`. -/
 theorem centeredDiffusionDiff2_cubic_eq {dx : ℝ} (hdx : dx ≠ 0) (ν₀ α β γ δ x : ℝ) :
     centeredDiffusionDiff2 dx (fun _ ↦ ν₀)
       (fun y ↦ α * y ^ 3 + β * y ^ 2 + γ * y + δ) x = ν₀ * (6 * α * x + 2 * β) := by
   rw [centeredDiffusionDiff2_const]; field_simp; ring
+
 /-- For constant diffusivity `ν₀` and `dx ≠ 0`, `centeredDiffusionDiff2` reproduces `2 α ν₀` on
 every quadratic polynomial `α y^2 + β y + γ`. -/
 theorem centeredDiffusionDiff2_quadratic_eq {dx : ℝ} (hdx : dx ≠ 0) (ν₀ α β γ x : ℝ) :
     centeredDiffusionDiff2 dx (fun _ ↦ ν₀) (fun y ↦ α * y ^ 2 + β * y + γ) x = 2 * α * ν₀ := by
   rw [centeredDiffusionDiff2_const]; field_simp; ring
+
 /-- Adjacent-cell flux telescoping identity for `centeredDiffusionDiff2`. -/
 theorem centeredDiffusionDiff2_add_succ (dx : ℝ) (ν W : ℝ → ℝ) (x : ℝ) :
     centeredDiffusionDiff2 dx ν W x + centeredDiffusionDiff2 dx ν W (x + dx) =
@@ -736,12 +847,15 @@ theorem centeredDiffusionDiff2_add_succ (dx : ℝ) (ν W : ℝ → ℝ) (x : ℝ
 /-- Two-level $\theta$-method temporal residual `(u₁ - u₀) / dt - (θ * rhs₁ + (1 - θ) * rhs₀)`. -/
 def thetaMethodResidual (θ dt rhs₀ rhs₁ u₀ u₁ : ℝ) : ℝ :=
   (u₁ - u₀) / dt - (θ * rhs₁ + (1 - θ) * rhs₀)
+
 lemma thetaMethodResidual_def :
     thetaMethodResidual =
       fun θ dt rhs₀ rhs₁ u₀ u₁ ↦ (u₁ - u₀) / dt - (θ * rhs₁ + (1 - θ) * rhs₀) := rfl
+
 @[simp, grind =] lemma thetaMethodResidual_apply (θ dt rhs₀ rhs₁ u₀ u₁ : ℝ) :
     thetaMethodResidual θ dt rhs₀ rhs₁ u₀ u₁ =
       (u₁ - u₀) / dt - (θ * rhs₁ + (1 - θ) * rhs₀) := rfl
+
 /-- Exact residual of the $\theta$-method on a quadratic trajectory `a t^2 + b t + c` with
 derivative `2 a t + b`, isolating the $O(\Delta t)$ truncation term `(1 - 2 θ) a dt`. -/
 theorem thetaMethodResidual_quadratic_eq {dt : ℝ} (hdt : dt ≠ 0) (θ a b c t : ℝ) :
@@ -755,16 +869,19 @@ def IsSecondOrderThetaWeight (θ : ℝ) : Prop :=
   ∀ a b c t dt : ℝ, dt ≠ 0 →
     thetaMethodResidual θ dt (2 * a * t + b) (2 * a * (t + dt) + b)
       (a * t ^ 2 + b * t + c) (a * (t + dt) ^ 2 + b * (t + dt) + c) = 0
+
 lemma isSecondOrderThetaWeight_def (θ : ℝ) :
     IsSecondOrderThetaWeight θ =
       (∀ a b c t dt : ℝ, dt ≠ 0 →
         thetaMethodResidual θ dt (2 * a * t + b) (2 * a * (t + dt) + b)
           (a * t ^ 2 + b * t + c) (a * (t + dt) ^ 2 + b * (t + dt) + c) = 0) := rfl
+
 @[simp, grind =] lemma isSecondOrderThetaWeight_iff (θ : ℝ) :
     IsSecondOrderThetaWeight θ ↔
       ∀ a b c t dt : ℝ, dt ≠ 0 →
         thetaMethodResidual θ dt (2 * a * t + b) (2 * a * (t + dt) + b)
           (a * t ^ 2 + b * t + c) (a * (t + dt) ^ 2 + b * (t + dt) + c) = 0 := Iff.rfl
+
 /-- Second-order temporal accuracy of the $\theta$-method holds iff `θ = 1 / 2`. -/
 theorem isSecondOrderThetaWeight_iff_eq_half (θ : ℝ) :
     IsSecondOrderThetaWeight θ ↔ θ = 1 / 2 := by
@@ -772,24 +889,31 @@ theorem isSecondOrderThetaWeight_iff_eq_half (θ : ℝ) :
   · intro h; have h1 := h 1 0 0 0 1 one_ne_zero
     rw [thetaMethodResidual_quadratic_eq one_ne_zero] at h1; linarith
   · rintro rfl a b c t dt hdt; rw [thetaMethodResidual_quadratic_eq hdt]; ring
+
 /-- Second-order temporal accuracy of the $\theta$-method holds iff `θ = 1 - θ`. -/
 theorem isSecondOrderThetaWeight_iff_symm (θ : ℝ) : IsSecondOrderThetaWeight θ ↔ θ = 1 - θ := by
   rw [isSecondOrderThetaWeight_iff_eq_half]; constructor <;> intro h <;> linarith
+
 /-- Positive witness for `IsSecondOrderThetaWeight`: Crank–Nicolson `θ = 1 / 2`. -/
 theorem isSecondOrderThetaWeight_half : IsSecondOrderThetaWeight (1 / 2) :=
   (isSecondOrderThetaWeight_iff_eq_half (1 / 2)).mpr rfl
+
 /-- Negative witness for `IsSecondOrderThetaWeight`: off-centered `θ = 13 / 25`. -/
 theorem not_isSecondOrderThetaWeight_offCentered : ¬ IsSecondOrderThetaWeight (13 / 25) := by
   rw [isSecondOrderThetaWeight_iff_eq_half]; norm_num
 
 /-- Explicit forward-Euler three-point diffusion center stencil weight `1 - 4 μ`. -/
 def explicitCenterWeight (μ : ℝ) : ℝ := 1 - 4 * μ
+
 lemma explicitCenterWeight_def : explicitCenterWeight = fun μ ↦ 1 - 4 * μ := rfl
+
 @[simp, grind =] lemma explicitCenterWeight_apply (μ : ℝ) :
     explicitCenterWeight μ = 1 - 4 * μ := rfl
+
 /-- Nonnegativity of `explicitCenterWeight μ = 1 - 4 μ` holds iff `μ ≤ 1 / 4`. -/
 theorem explicitCenterWeight_nonneg_iff (μ : ℝ) : 0 ≤ explicitCenterWeight μ ↔ μ ≤ 1 / 4 := by
   rw [explicitCenterWeight_apply, sub_nonneg]; constructor <;> intro h <;> linarith
+
 /-- For `0 < ν` and `dx ≠ 0`, `0 ≤ explicitCenterWeight (parabolicStabilityParam ν dt dx)`
 is equivalent to the explicit parabolic CFL restriction `dt ≤ dx ^ 2 / (2 * ν)`. -/
 theorem explicitCenterWeight_parabolicStabilityParam_nonneg_iff {ν dx : ℝ}
@@ -800,6 +924,7 @@ theorem explicitCenterWeight_parabolicStabilityParam_nonneg_iff {ν dx : ℝ}
   have h2dx2 : 0 < 2 * dx ^ 2 := by positivity
   have h2ν : 0 < 2 * ν := by positivity
   rw [div_le_iff₀ h2dx2, le_div_iff₀ h2ν]; constructor <;> intro h <;> linarith
+
 /-- Exceeding the explicit parabolic CFL threshold makes `explicitCenterWeight` negative. -/
 theorem explicitCenterWeight_parabolicStabilityParam_neg_of_lt {ν dx dt : ℝ}
     (hν : 0 < ν) (hdx : dx ≠ 0) (hdt : dx ^ 2 / (2 * ν) < dt) :
@@ -812,6 +937,7 @@ theorem explicitCenterWeight_parabolicStabilityParam_neg_of_lt {ν dx dt : ℝ}
 theorem sum_periodicFluxDiff_eq_zero {N : ℕ} (σ : Equiv.Perm (Fin N)) (F : Fin N → ℝ) :
     ∑ i : Fin N, (F (σ i) - F i) = 0 := by
   rw [Finset.sum_sub_distrib, Equiv.sum_comp σ F, sub_self]
+
 /-- Scaled discrete periodic flux conservation: `∑ i, (F (σ i) - F i) / dx = 0`. -/
 theorem sum_periodicFluxDiff_div_eq_zero (dx : ℝ) {N : ℕ} (σ : Equiv.Perm (Fin N))
     (F : Fin N → ℝ) : ∑ i : Fin N, (F (σ i) - F i) / dx = 0 := by

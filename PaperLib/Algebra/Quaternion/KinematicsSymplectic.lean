@@ -99,20 +99,35 @@ theorem omegaMat_def (ω : Fin 3 → ℝ) :
           ![ω 2, ω 1, -ω 0, 0]] := rfl
 
 @[simp, grind =] theorem omegaMat_zero_zero (ω : Fin 3 → ℝ) : omegaMat ω 0 0 = 0 := rfl
+
 @[simp, grind =] theorem omegaMat_zero_one (ω : Fin 3 → ℝ) : omegaMat ω 0 1 = -ω 0 := rfl
+
 @[simp, grind =] theorem omegaMat_zero_two (ω : Fin 3 → ℝ) : omegaMat ω 0 2 = -ω 1 := rfl
+
 @[simp, grind =] theorem omegaMat_zero_three (ω : Fin 3 → ℝ) : omegaMat ω 0 3 = -ω 2 := rfl
+
 @[simp, grind =] theorem omegaMat_one_zero (ω : Fin 3 → ℝ) : omegaMat ω 1 0 = ω 0 := rfl
+
 @[simp, grind =] theorem omegaMat_one_one (ω : Fin 3 → ℝ) : omegaMat ω 1 1 = 0 := rfl
+
 @[simp, grind =] theorem omegaMat_one_two (ω : Fin 3 → ℝ) : omegaMat ω 1 2 = ω 2 := rfl
+
 @[simp, grind =] theorem omegaMat_one_three (ω : Fin 3 → ℝ) : omegaMat ω 1 3 = -ω 1 := rfl
+
 @[simp, grind =] theorem omegaMat_two_zero (ω : Fin 3 → ℝ) : omegaMat ω 2 0 = ω 1 := rfl
+
 @[simp, grind =] theorem omegaMat_two_one (ω : Fin 3 → ℝ) : omegaMat ω 2 1 = -ω 2 := rfl
+
 @[simp, grind =] theorem omegaMat_two_two (ω : Fin 3 → ℝ) : omegaMat ω 2 2 = 0 := rfl
+
 @[simp, grind =] theorem omegaMat_two_three (ω : Fin 3 → ℝ) : omegaMat ω 2 3 = ω 0 := rfl
+
 @[simp, grind =] theorem omegaMat_three_zero (ω : Fin 3 → ℝ) : omegaMat ω 3 0 = ω 2 := rfl
+
 @[simp, grind =] theorem omegaMat_three_one (ω : Fin 3 → ℝ) : omegaMat ω 3 1 = ω 1 := rfl
+
 @[simp, grind =] theorem omegaMat_three_two (ω : Fin 3 → ℝ) : omegaMat ω 3 2 = -ω 0 := rfl
+
 @[simp, grind =] theorem omegaMat_three_three (ω : Fin 3 → ℝ) : omegaMat ω 3 3 = 0 := rfl
 
 /-- Squared Euclidean norm $\|\boldsymbol{\omega}\|^2 = \omega_0^2 + \omega_1^2 + \omega_2^2$. -/
@@ -340,12 +355,19 @@ def darbouxEquiv : Fin 2 ⊕ Fin 2 ≃ Fin 4 where
   right_inv i := by fin_cases i <;> rfl
 
 @[simp, grind =] theorem darbouxEquiv_inl_zero : darbouxEquiv (.inl 0) = 0 := rfl
+
 @[simp, grind =] theorem darbouxEquiv_inl_one : darbouxEquiv (.inl 1) = 2 := rfl
+
 @[simp, grind =] theorem darbouxEquiv_inr_zero : darbouxEquiv (.inr 0) = 1 := rfl
+
 @[simp, grind =] theorem darbouxEquiv_inr_one : darbouxEquiv (.inr 1) = 3 := rfl
+
 @[simp, grind =] theorem darbouxEquiv_symm_zero : darbouxEquiv.symm 0 = .inl 0 := rfl
+
 @[simp, grind =] theorem darbouxEquiv_symm_one : darbouxEquiv.symm 1 = .inr 0 := rfl
+
 @[simp, grind =] theorem darbouxEquiv_symm_two : darbouxEquiv.symm 2 = .inl 1 := rfl
+
 @[simp, grind =] theorem darbouxEquiv_symm_three : darbouxEquiv.symm 3 = .inr 1 := rfl
 
 /-- Reindex a $4 \times 4$ matrix in quaternion coordinates $[e_0, e_1, e_2, e_3]^T$ into

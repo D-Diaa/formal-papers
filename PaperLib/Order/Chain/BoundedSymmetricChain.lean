@@ -1300,8 +1300,11 @@ end BooleanHypercube
 section Witnesses
 
 private def w00 : Fin 2 → Fin 3 := ![0, 0]
+
 private def w10 : Fin 2 → Fin 3 := ![1, 0]
+
 private def w11 : Fin 2 → Fin 3 := ![1, 1]
+
 private def w12 : Fin 2 → Fin 3 := ![1, 2]
 
 /-- Positive and negative witnesses for `Order.IsBoundedSymmetricChain` on `Fin 2 → Fin 3` with

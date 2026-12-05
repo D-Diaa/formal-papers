@@ -18,7 +18,7 @@ of a finite Galois extension `L/K` of nonarchimedean local fields, the cutoff-fr
 and Swan conductor sums `artinConductorRat` and `swanConductorRat` on finite-dimensional Galois
 representations, their class-function and character inner-product identities, base-change
 invariance, additivity on biproducts and short exact sequences, unramified and tamely ramified
-criteria, and inflation invariance along normal intermediate fields.
+criteria, and inflation invariance along Galois intermediate fields.
 
 These rational invariants serve as the foundation for
 `PaperLib.NumberTheory.LocalField.ArtinConductor`, which establishes Artin–Brauer integrality,
@@ -42,9 +42,6 @@ conductor–discriminant formula.
   sequences in `FDRep k Gal(L/K)`.
 - `TauCeti.LocalFieldsRamification.artinConductorRat_eq_zero_iff`,
   `TauCeti.LocalFieldsRamification.swanConductorRat_eq_zero_iff`: unramified and tame criteria.
-- `TauCeti.LocalFieldsRamification.artinConductorRat_actionRes_restrictNormalHom`,
-  `TauCeti.LocalFieldsRamification.swanConductorRat_actionRes_restrictNormalHom`: inflation
-  invariance along normal intermediate fields.
 -/
 
 public section

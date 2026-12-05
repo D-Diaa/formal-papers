@@ -128,12 +128,16 @@ section Basic
 variable (i : Fin p) (c : ℝ) (u : (Fin p → ℝ) → ℝ) (z : Fin p → ℝ)
 lemma spatialPartial_def :
     spatialPartial i u z = deriv (fun τ : ℝ ↦ u (z + τ • Pi.single i (1 : ℝ))) 0 := by rfl
+
 @[simp] lemma spatialPartial_zero : spatialPartial i (0 : (Fin p → ℝ) → ℝ) z = 0 := by
   simp [spatialPartial_def]
+
 @[simp] lemma spatialPartial_const : spatialPartial i (fun _ : Fin p → ℝ ↦ c) z = 0 := by
   simp [spatialPartial_def]
+
 @[simp] lemma spatialPartial_neg :
     spatialPartial i (fun w ↦ -u w) z = -spatialPartial i u z := deriv.neg
+
 @[simp] lemma spatialPartial_smul :
     spatialPartial i (fun w ↦ c * u w) z = c * spatialPartial i u z := deriv_const_mul_field c
 end Basic
@@ -265,20 +269,29 @@ section Basic
 variable (i : Fin p) (c : ℝ) (F : (Fin p → ℝ) × ℝ → ℝ) (z : Fin p → ℝ) (u : ℝ)
 lemma indepPartial_def :
     indepPartial i F z u = deriv (fun τ : ℝ ↦ F (z + τ • Pi.single i (1 : ℝ), u)) 0 := by rfl
+
 lemma depPartial_def : depPartial F z u = deriv (fun τ : ℝ ↦ F (z, u + τ)) 0 := by rfl
+
 @[simp] lemma indepPartial_zero : indepPartial i (0 : (Fin p → ℝ) × ℝ → ℝ) z u = 0 := by
   simp [indepPartial_def]
+
 @[simp] lemma indepPartial_const : indepPartial i (fun _ : (Fin p → ℝ) × ℝ ↦ c) z u = 0 := by
   simp [indepPartial_def]
+
 @[simp] lemma indepPartial_neg :
     indepPartial i (fun q ↦ -F q) z u = -indepPartial i F z u := deriv.neg
+
 @[simp] lemma indepPartial_smul :
     indepPartial i (fun q ↦ c * F q) z u = c * indepPartial i F z u := deriv_const_mul_field c
+
 @[simp] lemma depPartial_zero : depPartial (0 : (Fin p → ℝ) × ℝ → ℝ) z u = 0 := by
   simp [depPartial_def]
+
 @[simp] lemma depPartial_const : depPartial (fun _ : (Fin p → ℝ) × ℝ ↦ c) z u = 0 := by
   simp [depPartial_def]
+
 @[simp] lemma depPartial_neg : depPartial (fun q ↦ -F q) z u = -depPartial F z u := deriv.neg
+
 @[simp] lemma depPartial_smul :
     depPartial (fun q ↦ c * F q) z u = c * depPartial F z u := deriv_const_mul_field c
 end Basic
@@ -317,10 +330,13 @@ theorem fderiv_eq_indep_dep_sum (hF : DifferentiableAt ℝ F (z, u)) (δz : Fin 
 
 @[simp] lemma indepPartial_fst_only (i : Fin p) (g : (Fin p → ℝ) → ℝ) (z : Fin p → ℝ) (u : ℝ) :
     indepPartial i (fun q : (Fin p → ℝ) × ℝ ↦ g q.1) z u = spatialPartial i g z := by rfl
+
 @[simp] lemma depPartial_fst_only (g : (Fin p → ℝ) → ℝ) (z : Fin p → ℝ) (u : ℝ) :
     depPartial (fun q : (Fin p → ℝ) × ℝ ↦ g q.1) z u = 0 := by simp [depPartial_def]
+
 @[simp] lemma indepPartial_snd_id (i : Fin p) (z : Fin p → ℝ) (u : ℝ) :
     indepPartial i (fun q : (Fin p → ℝ) × ℝ ↦ q.2) z u = 0 := by simp [indepPartial_def]
+
 @[simp] lemma depPartial_snd_id (z : Fin p → ℝ) (u : ℝ) :
     depPartial (fun q : (Fin p → ℝ) × ℝ ↦ q.2) z u = 1 := by simp [depPartial_def]
 
@@ -432,22 +448,35 @@ namespace ScalarPdeVectorField
 variable {p : ℕ}
 
 instance instZero : Zero (ScalarPdeVectorField p) := ⟨⟨0, 0⟩⟩
+
 instance instAdd : Add (ScalarPdeVectorField p) := ⟨fun X Y ↦ ⟨X.xi + Y.xi, X.eta + Y.eta⟩⟩
+
 instance instNeg : Neg (ScalarPdeVectorField p) := ⟨fun X ↦ ⟨-X.xi, -X.eta⟩⟩
+
 instance instSub : Sub (ScalarPdeVectorField p) := ⟨fun X Y ↦ ⟨X.xi - Y.xi, X.eta - Y.eta⟩⟩
+
 instance instSMul : SMul ℝ (ScalarPdeVectorField p) := ⟨fun c X ↦ ⟨c • X.xi, c • X.eta⟩⟩
 
 section AlgebraicSimp
 variable (c : ℝ) (X Y : ScalarPdeVectorField p) (z : Fin p → ℝ) (u : ℝ)
 @[simp] lemma zero_xi : (0 : ScalarPdeVectorField p).xi z u = 0 := by rfl
+
 @[simp] lemma zero_eta : (0 : ScalarPdeVectorField p).eta z u = 0 := by rfl
+
 @[simp] lemma add_xi : (X + Y).xi z u = X.xi z u + Y.xi z u := by rfl
+
 @[simp] lemma add_eta : (X + Y).eta z u = X.eta z u + Y.eta z u := by rfl
+
 @[simp] lemma neg_xi : (-X).xi z u = -X.xi z u := by rfl
+
 @[simp] lemma neg_eta : (-X).eta z u = -X.eta z u := by rfl
+
 @[simp] lemma sub_xi : (X - Y).xi z u = X.xi z u - Y.xi z u := by rfl
+
 @[simp] lemma sub_eta : (X - Y).eta z u = X.eta z u - Y.eta z u := by rfl
+
 @[simp] lemma smul_xi : (c • X).xi z u = c • X.xi z u := by rfl
+
 @[simp] lemma smul_eta : (c • X).eta z u = c * X.eta z u := by rfl
 end AlgebraicSimp
 
@@ -483,18 +512,25 @@ instance instModule : Module ℝ (ScalarPdeVectorField p) where
 /-- Independent-coordinate translation generator `∂_{z^i}`. -/
 @[expose] def coordTrans (i : Fin p) : ScalarPdeVectorField p :=
   ⟨fun _ _ ↦ Pi.single i 1, fun _ _ ↦ 0⟩
+
 /-- Dependent-field translation generator `∂_u`. -/
 @[expose] def fieldTrans (p : ℕ) : ScalarPdeVectorField p := ⟨fun _ _ ↦ 0, fun _ _ ↦ 1⟩
+
 /-- Dependent-field scaling generator `u ∂_u`. -/
 @[expose] def fieldScale (p : ℕ) : ScalarPdeVectorField p := ⟨fun _ _ ↦ 0, fun _ u ↦ u⟩
 
 section GeneratorSimp
 variable (i : Fin p) (z : Fin p → ℝ) (u : ℝ)
 @[simp] lemma coordTrans_xi : (coordTrans i).xi z u = Pi.single i 1 := by rfl
+
 @[simp] lemma coordTrans_eta : (coordTrans i).eta z u = 0 := by rfl
+
 @[simp] lemma fieldTrans_xi : (fieldTrans p).xi z u = 0 := by rfl
+
 @[simp] lemma fieldTrans_eta : (fieldTrans p).eta z u = 1 := by rfl
+
 @[simp] lemma fieldScale_xi : (fieldScale p).xi z u = 0 := by rfl
+
 @[simp] lemma fieldScale_eta : (fieldScale p).eta z u = u := by rfl
 end GeneratorSimp
 
@@ -516,18 +552,24 @@ lemma IsSmooth.contDiff_eta {X : ScalarPdeVectorField p} (hX : X.IsSmooth) :
 
 private def toVec (X : ScalarPdeVectorField p) (q : (Fin p → ℝ) × ℝ) : (Fin p → ℝ) × ℝ :=
   (X.xi q.1 q.2, X.eta q.1 q.2)
+
 private lemma isSmooth_iff_toVec {X : ScalarPdeVectorField p} :
     X.IsSmooth ↔ ContDiff ℝ ∞ X.toVec := ⟨fun h ↦ h.1.prodMk h.2, fun h ↦ ⟨h.fst, h.snd⟩⟩
 
 lemma isSmooth_zero : (0 : ScalarPdeVectorField p).IsSmooth := ⟨contDiff_const, contDiff_const⟩
+
 lemma IsSmooth.add {X Y : ScalarPdeVectorField p} (hX : X.IsSmooth) (hY : Y.IsSmooth) :
     (X + Y).IsSmooth := ⟨hX.1.add hY.1, hX.2.add hY.2⟩
+
 lemma IsSmooth.neg {X : ScalarPdeVectorField p} (hX : X.IsSmooth) : (-X).IsSmooth :=
   ⟨hX.1.neg, hX.2.neg⟩
+
 lemma IsSmooth.sub {X Y : ScalarPdeVectorField p} (hX : X.IsSmooth) (hY : Y.IsSmooth) :
     (X - Y).IsSmooth := ⟨hX.1.sub hY.1, hX.2.sub hY.2⟩
+
 lemma IsSmooth.smul {X : ScalarPdeVectorField p} (hX : X.IsSmooth) (c : ℝ) :
     (c • X).IsSmooth := ⟨hX.1.const_smul c, hX.2.const_smul c⟩
+
 lemma isSmooth_sum {ι : Type*} (t : Finset ι) (f : ι → ScalarPdeVectorField p)
     (hf : ∀ a ∈ t, (f a).IsSmooth) : (∑ a ∈ t, f a).IsSmooth := by
   induction t using Finset.cons_induction with
@@ -535,9 +577,13 @@ lemma isSmooth_sum {ι : Type*} (t : Finset ι) (f : ι → ScalarPdeVectorField
   | cons a s _ ih =>
     rw [Finset.sum_cons]
     exact (hf a (Finset.mem_cons_self a s)).add (ih fun b hb ↦ hf b (Finset.mem_cons_of_mem hb))
+
 lemma isSmooth_coordTrans (i : Fin p) : (coordTrans i).IsSmooth := ⟨contDiff_const, contDiff_const⟩
+
 lemma isSmooth_fieldTrans : (fieldTrans p).IsSmooth := ⟨contDiff_const, contDiff_const⟩
+
 lemma isSmooth_fieldScale : (fieldScale p).IsSmooth := ⟨contDiff_const, contDiff_snd⟩
+
 lemma IsSmooth.contDiff_xi_coord {X : ScalarPdeVectorField p} (hX : X.IsSmooth) (i : Fin p) :
     ContDiff ℝ ∞ (fun q : (Fin p → ℝ) × ℝ ↦ X.xi q.1 q.2 i) :=
   (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin p ↦ ℝ) i).contDiff.comp hX.1
@@ -549,21 +595,29 @@ noncomputable def actionBase (X : ScalarPdeVectorField p) (F : (Fin p → ℝ) �
 section ActionSimp
 variable (c : ℝ) (X Y : ScalarPdeVectorField p) (F : (Fin p → ℝ) × ℝ → ℝ) (z : Fin p → ℝ) (u : ℝ)
 lemma actionBase_def : X.actionBase F z u = fderiv ℝ F (z, u) (X.xi z u, X.eta z u) := by rfl
+
 @[simp] lemma actionBase_zero_left : (0 : ScalarPdeVectorField p).actionBase F z u = 0 := by
   rw [actionBase_def, zero_xi, zero_eta]; exact map_zero _
+
 @[simp] lemma actionBase_zero_right : X.actionBase (0 : (Fin p → ℝ) × ℝ → ℝ) z u = 0 := by
   simp [actionBase_def]
+
 @[simp] lemma actionBase_const : X.actionBase (fun _ ↦ c) z u = 0 := by simp [actionBase_def]
+
 @[simp] lemma actionBase_add_left :
     (X + Y).actionBase F z u = X.actionBase F z u + Y.actionBase F z u := by
   simp only [actionBase_def, add_xi, add_eta, ← Prod.mk_add_mk, map_add]
+
 @[simp] lemma actionBase_neg_left : (-X).actionBase F z u = -X.actionBase F z u := by
   simp only [actionBase_def, neg_xi, neg_eta, ← Prod.neg_mk, map_neg]
+
 @[simp] lemma actionBase_sub_left :
     (X - Y).actionBase F z u = X.actionBase F z u - Y.actionBase F z u := by
   simp only [actionBase_def, sub_xi, sub_eta, ← Prod.mk_sub_mk, map_sub]
+
 @[simp] lemma actionBase_smul_left : (c • X).actionBase F z u = c * X.actionBase F z u := by
   simp only [actionBase_def, smul_xi, smul_eta, ← smul_eq_mul, ← Prod.smul_mk, map_smul]
+
 @[simp] lemma actionBase_smul_right :
     X.actionBase (fun q ↦ c * F q) z u = c * X.actionBase F z u := by
   simp only [actionBase_def, fderiv_const_mul_uncond, smul_apply, smul_eq_mul]
@@ -598,18 +652,25 @@ variable (c : ℝ) (X Y : ScalarPdeVectorField p) (z : Fin p → ℝ) (u : ℝ) 
 @[simp] lemma lieBracket_xi : (X.lieBracket Y).xi z u i =
     X.actionBase (fun q ↦ Y.xi q.1 q.2 i) z u -
       Y.actionBase (fun q ↦ X.xi q.1 q.2 i) z u := by rfl
+
 @[simp] lemma lieBracket_eta : (X.lieBracket Y).eta z u =
     X.actionBase (fun q ↦ Y.eta q.1 q.2) z u -
       Y.actionBase (fun q ↦ X.eta q.1 q.2) z u := by rfl
+
 /-- Skew-symmetry of the Lie bracket: `[X, Y] = -[Y, X]`. -/
 theorem lieBracket_skew : X.lieBracket Y = -(Y.lieBracket X) := by ext z u j <;> simp [neg_sub]
+
 @[simp] lemma lieBracket_self : X.lieBracket X = 0 := by ext <;> simp
+
 @[simp] lemma lieBracket_zero_left : (0 : ScalarPdeVectorField p).lieBracket Y = 0 := by
   ext z u j <;> simp
+
 @[simp] lemma lieBracket_zero_right : X.lieBracket 0 = 0 := by
   rw [lieBracket_skew, lieBracket_zero_left, neg_zero]
+
 lemma lieBracket_smul_left : (c • X).lieBracket Y = c • (X.lieBracket Y) := by
   ext z u j <;> simp [mul_sub]
+
 lemma lieBracket_smul_right : X.lieBracket (c • Y) = c • (X.lieBracket Y) := by
   rw [lieBracket_skew, lieBracket_smul_left, ← smul_neg, ← lieBracket_skew]
 end LieSimp
@@ -782,8 +843,10 @@ end ScalarPdeVectorField
 
 /-- Canonical first-order scalar jet space `(z, u, u₁)` in `p` independent variables. -/
 abbrev ScalarJet1 (p : ℕ) := (Fin p → ℝ) × ℝ × (Fin p → ℝ)
+
 /-- Canonical second-order scalar jet space `(z, u, u₁, u₂)` in `p` independent variables. -/
 abbrev ScalarJet2 (p : ℕ) := (Fin p → ℝ) × ℝ × (Fin p → ℝ) × (Fin p → Fin p → ℝ)
+
 /-- Canonical third-order scalar jet space `(z, u, u₁, u₂, u₃)` in `p` independent variables. -/
 abbrev ScalarJet3 (p : ℕ) :=
   (Fin p → ℝ) × ℝ × (Fin p → ℝ) × (Fin p → Fin p → ℝ) × (Fin p → Fin p → Fin p → ℝ)
@@ -794,9 +857,11 @@ variable {p : ℕ}
 /-- First-order jet extension `j¹u(z) = (z, u(z), ∂u(z))` of `u : (Fin p → ℝ) → ℝ`. -/
 noncomputable def jet1Ext (u : (Fin p → ℝ) → ℝ) (z : Fin p → ℝ) : ScalarJet1 p :=
   (z, u z, fun i ↦ spatialPartial i u z)
+
 /-- Second-order jet extension `j²u(z) = (z, u(z), ∂u(z), ∂²u(z))` of `u : (Fin p → ℝ) → ℝ`. -/
 noncomputable def jet2Ext (u : (Fin p → ℝ) → ℝ) (z : Fin p → ℝ) : ScalarJet2 p :=
   (z, u z, (fun i ↦ spatialPartial i u z), fun i j ↦ spatialPartial i (spatialPartial j u) z)
+
 /-- Third-order jet extension `j³u(z) = (z, u(z), ∂u(z), ∂²u(z), ∂³u(z))` of
 `u : (Fin p → ℝ) → ℝ`. -/
 noncomputable def jet3Ext (u : (Fin p → ℝ) → ℝ) (z : Fin p → ℝ) : ScalarJet3 p :=
@@ -805,9 +870,11 @@ noncomputable def jet3Ext (u : (Fin p → ℝ) → ℝ) (z : Fin p → ℝ) : Sc
 
 lemma jet1Ext_def (u : (Fin p → ℝ) → ℝ) (z : Fin p → ℝ) :
     jet1Ext u z = (z, u z, fun i ↦ spatialPartial i u z) := by rfl
+
 lemma jet2Ext_def (u : (Fin p → ℝ) → ℝ) (z : Fin p → ℝ) :
     jet2Ext u z = (z, u z, (fun i ↦ spatialPartial i u z),
       fun i j ↦ spatialPartial i (spatialPartial j u) z) := by rfl
+
 lemma jet3Ext_def (u : (Fin p → ℝ) → ℝ) (z : Fin p → ℝ) :
     jet3Ext u z = (z, u z, (fun i ↦ spatialPartial i u z),
       (fun i j ↦ spatialPartial i (spatialPartial j u) z),
@@ -834,9 +901,11 @@ theorem isSymmJet3_jet3Ext {u : (Fin p → ℝ) → ℝ} {z : Fin p → ℝ} (hu
 
 private def taylorLin (z₀ : Fin p → ℝ) (v₁ : Fin p → ℝ) (z : Fin p → ℝ) : ℝ :=
   ∑ a : Fin p, v₁ a * (z a - z₀ a)
+
 private noncomputable def taylorQuad (z₀ : Fin p → ℝ) (v₂ : Fin p → Fin p → ℝ)
     (z : Fin p → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ a : Fin p, ∑ b : Fin p, v₂ a b * ((z a - z₀ a) * (z b - z₀ b))
+
 private noncomputable def taylorCubic (z₀ : Fin p → ℝ) (v₃ : Fin p → Fin p → Fin p → ℝ)
     (z : Fin p → ℝ) : ℝ :=
   (1 / 6 : ℝ) * ∑ a : Fin p, ∑ b : Fin p, ∑ c : Fin p,
@@ -845,13 +914,16 @@ private noncomputable def taylorCubic (z₀ : Fin p → ℝ) (v₃ : Fin p → F
 private lemma contDiff_coord_sub (a : Fin p) (z₀ : Fin p → ℝ) :
     ContDiff ℝ ∞ (fun z : Fin p → ℝ ↦ z a - z₀ a) :=
   ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin p ↦ ℝ) a).contDiff).sub contDiff_const
+
 private lemma contDiff_taylorLin (z₀ : Fin p → ℝ) (v₁ : Fin p → ℝ) :
     ContDiff ℝ ∞ (taylorLin z₀ v₁) :=
   ContDiff.sum fun a _ ↦ contDiff_const.mul (contDiff_coord_sub a z₀)
+
 private lemma contDiff_taylorQuad (z₀ : Fin p → ℝ) (v₂ : Fin p → Fin p → ℝ) :
     ContDiff ℝ ∞ (taylorQuad z₀ v₂) :=
   contDiff_const.mul <| ContDiff.sum fun a _ ↦ ContDiff.sum fun b _ ↦
     contDiff_const.mul ((contDiff_coord_sub a z₀).mul (contDiff_coord_sub b z₀))
+
 private lemma contDiff_taylorCubic (z₀ : Fin p → ℝ) (v₃ : Fin p → Fin p → Fin p → ℝ) :
     ContDiff ℝ ∞ (taylorCubic z₀ v₃) :=
   contDiff_const.mul <| ContDiff.sum fun a _ ↦ ContDiff.sum fun b _ ↦ ContDiff.sum fun c _ ↦

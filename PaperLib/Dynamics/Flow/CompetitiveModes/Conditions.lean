@@ -114,9 +114,11 @@ variable {m : ℕ} {α : Type*}
 distinct indices `i ≠ j` whose frequencies align positively (`g i x = g j x` and `0 < g i x`). -/
 @[expose] def IsCompetitivePairAt (g : Fin m → α → ℝ) (x : α) (i j : Fin m) : Prop :=
   i ≠ j ∧ g i x = g j x ∧ 0 < g i x
+
 /-- Definitional equality for `PaperLib.Dynamics.IsCompetitivePairAt`. -/
 theorem isCompetitivePairAt_def (g : Fin m → α → ℝ) (x : α) (i j : Fin m) :
     IsCompetitivePairAt g x i j = (i ≠ j ∧ g i x = g j x ∧ 0 < g i x) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.IsCompetitivePairAt`. -/
 @[grind =] theorem isCompetitivePairAt_iff {g : Fin m → α → ℝ} {x : α} {i j : Fin m} :
     IsCompetitivePairAt g x i j ↔ i ≠ j ∧ g i x = g j x ∧ 0 < g i x := Iff.rfl
@@ -159,10 +161,12 @@ theorem exists_isCompetitivePairAt_iff_modeAlignmentPairs (g : Fin m → α → 
 `0 < g i x`, and `0 < g j x`. -/
 @[expose] def IsNearlyCompetitivePairAt (g : Fin m → α → ℝ) (ε : ℝ) (x : α) (i j : Fin m) : Prop :=
   i ≠ j ∧ |g i x - g j x| ≤ ε ∧ 0 < g i x ∧ 0 < g j x
+
 /-- Definitional equality for `PaperLib.Dynamics.IsNearlyCompetitivePairAt`. -/
 theorem isNearlyCompetitivePairAt_def (g : Fin m → α → ℝ) (ε : ℝ) (x : α) (i j : Fin m) :
     IsNearlyCompetitivePairAt g ε x i j =
       (i ≠ j ∧ |g i x - g j x| ≤ ε ∧ 0 < g i x ∧ 0 < g j x) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.IsNearlyCompetitivePairAt`. -/
 @[grind =] theorem isNearlyCompetitivePairAt_iff {g : Fin m → α → ℝ} {ε : ℝ} {x : α}
     {i j : Fin m} :
@@ -216,15 +220,19 @@ theorem IsCompetitivePairAt.isNearlyCompetitivePairAt {g : Fin m → α → ℝ}
 
 /-- Competitive alignment locus `{x | g i x - g j x = 0}` for mode pair `(i, j)`. -/
 @[expose] def competitiveLocus (g : Fin m → α → ℝ) (i j : Fin m) : Set α := {x | g i x - g j x = 0}
+
 /-- Definitional equality for `PaperLib.Dynamics.competitiveLocus`. -/
 theorem competitiveLocus_def (g : Fin m → α → ℝ) (i j : Fin m) :
     competitiveLocus g i j = {x | g i x - g j x = 0} := rfl
+
 /-- Membership characterization for `PaperLib.Dynamics.competitiveLocus`. -/
 @[simp, grind =] theorem mem_competitiveLocus {g : Fin m → α → ℝ} {i j : Fin m} {x : α} :
     x ∈ competitiveLocus g i j ↔ g i x - g j x = 0 := Iff.rfl
+
 /-- Symmetry of `PaperLib.Dynamics.competitiveLocus` in `(i, j)`. -/
 theorem competitiveLocus_comm (g : Fin m → α → ℝ) (i j : Fin m) :
     competitiveLocus g i j = competitiveLocus g j i := by ext x; simp [sub_eq_zero, eq_comm]
+
 /-- Diagonal alignment locus `competitiveLocus g i i = Set.univ`. -/
 @[simp] theorem competitiveLocus_self (g : Fin m → α → ℝ) (i : Fin m) :
     competitiveLocus g i i = Set.univ := by ext x; simp
@@ -232,12 +240,15 @@ theorem competitiveLocus_comm (g : Fin m → α → ℝ) (i j : Fin m) :
 /-- Positive competitive region `{x | 0 < g i x ∧ 0 < g j x}` for mode pair `(i, j)`. -/
 @[expose] def positiveCompetitiveSet (g : Fin m → α → ℝ) (i j : Fin m) : Set α :=
   {x | 0 < g i x ∧ 0 < g j x}
+
 /-- Definitional equality for `PaperLib.Dynamics.positiveCompetitiveSet`. -/
 theorem positiveCompetitiveSet_def (g : Fin m → α → ℝ) (i j : Fin m) :
     positiveCompetitiveSet g i j = {x | 0 < g i x ∧ 0 < g j x} := rfl
+
 /-- Membership characterization for `PaperLib.Dynamics.positiveCompetitiveSet`. -/
 @[simp, grind =] theorem mem_positiveCompetitiveSet {g : Fin m → α → ℝ} {i j : Fin m} {x : α} :
     x ∈ positiveCompetitiveSet g i j ↔ 0 < g i x ∧ 0 < g j x := Iff.rfl
+
 /-- Symmetry of `PaperLib.Dynamics.positiveCompetitiveSet` in `(i, j)`. -/
 theorem positiveCompetitiveSet_comm (g : Fin m → α → ℝ) (i j : Fin m) :
     positiveCompetitiveSet g i j = positiveCompetitiveSet g j i := by ext x; simp [and_comm]
@@ -287,9 +298,11 @@ variable {m n : ℕ} {α : Type*}
 `S`. -/
 @[expose] def HasNonconstModeFreqOn (g : Fin m → α → ℝ) (S : Set α) : Prop :=
   ∃ i : Fin m, ∃ x ∈ S, ∃ y ∈ S, g i x ≠ g i y
+
 /-- Definitional equality for `PaperLib.Dynamics.HasNonconstModeFreqOn`. -/
 theorem hasNonconstModeFreqOn_def (g : Fin m → α → ℝ) (S : Set α) :
     HasNonconstModeFreqOn g S = (∃ i : Fin m, ∃ x ∈ S, ∃ y ∈ S, g i x ≠ g i y) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.HasNonconstModeFreqOn`. -/
 theorem hasNonconstModeFreqOn_iff {g : Fin m → α → ℝ} {S : Set α} :
     HasNonconstModeFreqOn g S ↔ ∃ i : Fin m, ∃ x ∈ S, ∃ y ∈ S, g i x ≠ g i y := Iff.rfl
@@ -301,16 +314,20 @@ theorem HasNonconstModeFreqOn.mono {g : Fin m → α → ℝ} {S₁ S₂ : Set �
 
 /-- Global Condition (3): at least one mode frequency `g i` is nonconstant on `α`. -/
 @[expose] def HasNonconstModeFreq (g : Fin m → α → ℝ) : Prop := ∃ i x y, g i x ≠ g i y
+
 /-- Definitional equality for `PaperLib.Dynamics.HasNonconstModeFreq`. -/
 theorem hasNonconstModeFreq_def (g : Fin m → α → ℝ) :
     HasNonconstModeFreq g = (∃ i x y, g i x ≠ g i y) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.HasNonconstModeFreq`. -/
 theorem hasNonconstModeFreq_iff {g : Fin m → α → ℝ} :
     HasNonconstModeFreq g ↔ ∃ i x y, g i x ≠ g i y := Iff.rfl
+
 /-- `HasNonconstModeFreqOn g Set.univ` is equivalent to `HasNonconstModeFreq g`. -/
 theorem hasNonconstModeFreqOn_univ_iff {g : Fin m → α → ℝ} :
     HasNonconstModeFreqOn g Set.univ ↔ HasNonconstModeFreq g := by
   simp [hasNonconstModeFreqOn_iff, hasNonconstModeFreq_iff]
+
 /-- Nonconstancy of `g` on any subset `S` implies global `HasNonconstModeFreq g`. -/
 theorem HasNonconstModeFreqOn.hasNonconstModeFreq {g : Fin m → α → ℝ} {S : Set α}
     (h : HasNonconstModeFreqOn g S) : HasNonconstModeFreq g := by
@@ -319,9 +336,11 @@ theorem HasNonconstModeFreqOn.hasNonconstModeFreq {g : Fin m → α → ℝ} {S 
 /-- Autonomous Condition (4): at least one mode-forcing function `h i` is nonconstant on
 `Fin m → ℝ`. -/
 @[expose] def HasNonconstModeForcing (h : Fin m → (Fin m → ℝ) → ℝ) : Prop := ∃ i x y, h i x ≠ h i y
+
 /-- Definitional equality for `PaperLib.Dynamics.HasNonconstModeForcing`. -/
 theorem hasNonconstModeForcing_def (h : Fin m → (Fin m → ℝ) → ℝ) :
     HasNonconstModeForcing h = (∃ i x y, h i x ≠ h i y) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.HasNonconstModeForcing`. -/
 theorem hasNonconstModeForcing_iff {h : Fin m → (Fin m → ℝ) → ℝ} :
     HasNonconstModeForcing h ↔ ∃ i x y, h i x ≠ h i y := Iff.rfl
@@ -330,11 +349,13 @@ theorem hasNonconstModeForcing_iff {h : Fin m → (Fin m → ℝ) → ℝ} :
 time `t`, some forcing component `h i` varies genuinely with the spatial state `x : Fin n → ℝ`. -/
 @[expose] def HasStateDependentModeForcing (h : Fin (n + 1) → (Fin (n + 1) → ℝ) → ℝ) : Prop :=
   ∃ (i : Fin (n + 1)) (t : ℝ) (x y : Fin n → ℝ), h i (Fin.snoc x t) ≠ h i (Fin.snoc y t)
+
 /-- Definitional equality for `PaperLib.Dynamics.HasStateDependentModeForcing`. -/
 theorem hasStateDependentModeForcing_def (h : Fin (n + 1) → (Fin (n + 1) → ℝ) → ℝ) :
     HasStateDependentModeForcing h =
       (∃ (i : Fin (n + 1)) (t : ℝ) (x y : Fin n → ℝ),
         h i (Fin.snoc x t) ≠ h i (Fin.snoc y t)) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.HasStateDependentModeForcing`. -/
 theorem hasStateDependentModeForcing_iff
     {h : Fin (n + 1) → (Fin (n + 1) → ℝ) → ℝ} :
@@ -352,15 +373,19 @@ theorem HasStateDependentModeForcing.hasNonconstModeForcing
 `HasNonconstModeForcing` from `HasStateDependentModeForcing`. -/
 @[expose] def pureClockForcing (n : ℕ) (i : Fin (n + 1)) (y : Fin (n + 1) → ℝ) : ℝ :=
   if i = 0 then y (Fin.last n) else 0
+
 /-- Definitional equality for `PaperLib.Dynamics.pureClockForcing`. -/
 theorem pureClockForcing_def (n : ℕ) (i : Fin (n + 1)) (y : Fin (n + 1) → ℝ) :
     pureClockForcing n i y = if i = 0 then y (Fin.last n) else 0 := rfl
+
 /-- Pointwise evaluation of `PaperLib.Dynamics.pureClockForcing`. -/
 @[simp, grind =] theorem pureClockForcing_apply (n : ℕ) (i : Fin (n + 1)) (y : Fin (n + 1) → ℝ) :
     pureClockForcing n i y = if i = 0 then y (Fin.last n) else 0 := rfl
+
 /-- `pureClockForcing n` satisfies `HasNonconstModeForcing`. -/
 theorem hasNonconstModeForcing_pureClockForcing (n : ℕ) :
     HasNonconstModeForcing (pureClockForcing n) := ⟨0, Fin.snoc 0 0, Fin.snoc 0 1, by simp⟩
+
 /-- `pureClockForcing n` fails `HasStateDependentModeForcing` because at every fixed time `t` it is
 constant in the spatial state `x : Fin n → ℝ`. -/
 theorem not_hasStateDependentModeForcing_pureClockForcing (n : ℕ) :
@@ -372,11 +397,13 @@ theorem not_hasStateDependentModeForcing_pureClockForcing (n : ℕ) :
     (S : Set (Fin m → ℝ)) : Prop :=
   2 ≤ m ∧ (∃ x ∈ S, ∃ i j, IsCompetitivePairAt g x i j) ∧
     HasNonconstModeFreqOn g S ∧ HasNonconstModeForcing h
+
 /-- Definitional equality for `PaperLib.Dynamics.MeetsCompetitiveModesOn`. -/
 theorem meetsCompetitiveModesOn_def (g h : Fin m → (Fin m → ℝ) → ℝ) (S : Set (Fin m → ℝ)) :
     MeetsCompetitiveModesOn g h S =
       (2 ≤ m ∧ (∃ x ∈ S, ∃ i j, IsCompetitivePairAt g x i j) ∧
         HasNonconstModeFreqOn g S ∧ HasNonconstModeForcing h) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.MeetsCompetitiveModesOn`. -/
 theorem meetsCompetitiveModesOn_iff {g h : Fin m → (Fin m → ℝ) → ℝ}
     {S : Set (Fin m → ℝ)} :
@@ -389,12 +416,14 @@ theorem meetsCompetitiveModesOn_iff {g h : Fin m → (Fin m → ℝ) → ℝ}
     (S : Set (Fin m → ℝ)) : Prop :=
   2 ≤ m ∧ (∃ x ∈ S, ∃ i j, IsNearlyCompetitivePairAt g ε x i j) ∧
     HasNonconstModeFreqOn g S ∧ HasNonconstModeForcing h
+
 /-- Definitional equality for `PaperLib.Dynamics.MeetsNearlyCompetitiveModesOn`. -/
 theorem meetsNearlyCompetitiveModesOn_def (g h : Fin m → (Fin m → ℝ) → ℝ) (ε : ℝ)
     (S : Set (Fin m → ℝ)) :
     MeetsNearlyCompetitiveModesOn g h ε S =
       (2 ≤ m ∧ (∃ x ∈ S, ∃ i j, IsNearlyCompetitivePairAt g ε x i j) ∧
         HasNonconstModeFreqOn g S ∧ HasNonconstModeForcing h) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.MeetsNearlyCompetitiveModesOn`. -/
 theorem meetsNearlyCompetitiveModesOn_iff {g h : Fin m → (Fin m → ℝ) → ℝ} {ε : ℝ}
     {S : Set (Fin m → ℝ)} :
@@ -447,6 +476,7 @@ theorem meetsNonautCompetitiveModesAlong_def (g h : Fin (n + 1) → (Fin (n + 1)
       (2 ≤ n + 1 ∧ (∃ t i j, IsCompetitivePairAt g (Fin.snoc (γ t) t) i j) ∧
         (∃ i t₁ t₂, g i (Fin.snoc (γ t₁) t₁) ≠ g i (Fin.snoc (γ t₂) t₂)) ∧
         HasStateDependentModeForcing h) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.MeetsNonautCompetitiveModesAlong`. -/
 theorem meetsNonautCompetitiveModesAlong_iff
     {g h : Fin (n + 1) → (Fin (n + 1) → ℝ) → ℝ} {γ : ℝ → Fin n → ℝ} :
@@ -479,11 +509,13 @@ pseudometric space `X`. Note that this condition holds vacuously when `X` is emp
 @[expose] def HasSensitiveDependenceFlow {X : Type*} [PseudoMetricSpace X] (φ : Flow ℝ X) : Prop :=
   ∃ δ > (0 : ℝ), ∀ x : X, ∀ ε > (0 : ℝ), ∃ y : X, dist y x < ε ∧
     ∃ t ≥ (0 : ℝ), δ ≤ dist (φ t y) (φ t x)
+
 /-- Definitional equality for `PaperLib.Dynamics.HasSensitiveDependenceFlow`. -/
 theorem hasSensitiveDependenceFlow_def {X : Type*} [PseudoMetricSpace X] (φ : Flow ℝ X) :
     HasSensitiveDependenceFlow φ =
       (∃ δ > (0 : ℝ), ∀ x : X, ∀ ε > (0 : ℝ), ∃ y : X, dist y x < ε ∧
         ∃ t ≥ (0 : ℝ), δ ≤ dist (φ t y) (φ t x)) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.HasSensitiveDependenceFlow`. -/
 theorem hasSensitiveDependenceFlow_iff {X : Type*} [PseudoMetricSpace X]
     {φ : Flow ℝ X} :
@@ -497,11 +529,13 @@ dependence on initial conditions. -/
 @[expose] def IsDevaneyChaoticFlow {X : Type*} [PseudoMetricSpace X] (φ : Flow ℝ X) : Prop :=
   Nontrivial X ∧ IsTopologicallyTransitiveFlow φ ∧
     Dense {x : X | ∃ T > (0 : ℝ), φ T x = x} ∧ HasSensitiveDependenceFlow φ
+
 /-- Definitional equality for `PaperLib.Dynamics.IsDevaneyChaoticFlow`. -/
 theorem isDevaneyChaoticFlow_def {X : Type*} [PseudoMetricSpace X] (φ : Flow ℝ X) :
     IsDevaneyChaoticFlow φ =
       (Nontrivial X ∧ IsTopologicallyTransitiveFlow φ ∧
         Dense {x : X | ∃ T > (0 : ℝ), φ T x = x} ∧ HasSensitiveDependenceFlow φ) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.IsDevaneyChaoticFlow`. -/
 theorem isDevaneyChaoticFlow_iff {X : Type*} [PseudoMetricSpace X]
     {φ : Flow ℝ X} :
@@ -598,6 +632,7 @@ conditions `MeetsNearlyCompetitiveModesOn g h ε Λ` for every `ε > 0`. -/
     ∀ (hΛ_inv : ∀ t : ℝ, Set.MapsTo (TauCeti.flowOfLipschitz f hlip t) Λ Λ),
     IsDevaneyChaoticFlow ((TauCeti.flowOfLipschitz f hlip).restrict hΛ_inv) →
     ∀ ε > (0 : ℝ), MeetsNearlyCompetitiveModesOn g h ε Λ
+
 /-- Definitional equality for `PaperLib.Dynamics.CompetitiveModesChaosConjecture`. -/
 theorem competitiveModesChaosConjecture_def :
     CompetitiveModesChaosConjecture =
@@ -607,6 +642,7 @@ theorem competitiveModesChaosConjecture_def :
         ∀ (hΛ_inv : ∀ t : ℝ, Set.MapsTo (TauCeti.flowOfLipschitz f hlip t) Λ Λ),
         IsDevaneyChaoticFlow ((TauCeti.flowOfLipschitz f hlip).restrict hΛ_inv) →
         ∀ ε > (0 : ℝ), MeetsNearlyCompetitiveModesOn g h ε Λ) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.CompetitiveModesChaosConjecture`. -/
 theorem competitiveModesChaosConjecture_iff :
     CompetitiveModesChaosConjecture ↔
@@ -725,20 +761,25 @@ section HarmonicBenchmark
 
 /-- Uncoupled planar linear harmonic oscillator vector field `x ↦ ![ω * x 1, -(ω * x 0)]`. -/
 @[expose] def harmonic2DField (ω : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![ω * x 1, -(ω * x 0)]
+
 /-- Definitional equality for `PaperLib.Dynamics.harmonic2DField`. -/
 theorem harmonic2DField_def (ω : ℝ) (x : Fin 2 → ℝ) :
     harmonic2DField ω x = ![ω * x 1, -(ω * x 0)] := rfl
+
 /-- Coordinate evaluation of `PaperLib.Dynamics.harmonic2DField` at `0`. -/
 @[simp, grind =] theorem harmonic2DField_zero_apply (ω : ℝ) (x : Fin 2 → ℝ) :
     harmonic2DField ω x 0 = ω * x 1 := rfl
+
 /-- Coordinate evaluation of `PaperLib.Dynamics.harmonic2DField` at `1`. -/
 @[simp, grind =] theorem harmonic2DField_one_apply (ω : ℝ) (x : Fin 2 → ℝ) :
     harmonic2DField ω x 1 = -(ω * x 0) := rfl
 
 /-- Constant squared mode-frequency family `(i, x) ↦ ω ^ 2` of `harmonic2DField ω`. -/
 @[expose] def harmonic2DFreq (ω : ℝ) : Fin 2 → (Fin 2 → ℝ) → ℝ := fun _ _ ↦ ω ^ 2
+
 /-- Definitional equality for `PaperLib.Dynamics.harmonic2DFreq`. -/
 theorem harmonic2DFreq_def (ω : ℝ) : harmonic2DFreq ω = fun _ _ ↦ ω ^ 2 := rfl
+
 /-- Pointwise evaluation of `PaperLib.Dynamics.harmonic2DFreq`. -/
 @[simp, grind =] theorem harmonic2DFreq_apply (ω : ℝ) (i : Fin 2) (x : Fin 2 → ℝ) :
     harmonic2DFreq ω i x = ω ^ 2 := rfl
@@ -807,16 +848,20 @@ section LorenzBenchmark
 `u ↦ ![σ * (u 1 - u 0), ρ * u 0 - u 1 - u 0 * u 2, u 0 * u 1 - β * u 2]`. -/
 @[expose] def lorenzField (σ ρ β : ℝ) (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![σ * (u 1 - u 0), ρ * u 0 - u 1 - u 0 * u 2, u 0 * u 1 - β * u 2]
+
 /-- Definitional equality for `PaperLib.Dynamics.lorenzField`. -/
 theorem lorenzField_def (σ ρ β : ℝ) (u : Fin 3 → ℝ) :
     lorenzField σ ρ β u =
       ![σ * (u 1 - u 0), ρ * u 0 - u 1 - u 0 * u 2, u 0 * u 1 - β * u 2] := rfl
+
 /-- Coordinate `0` of `PaperLib.Dynamics.lorenzField`. -/
 @[simp, grind =] theorem lorenzField_zero_apply (σ ρ β : ℝ) (u : Fin 3 → ℝ) :
     lorenzField σ ρ β u 0 = σ * (u 1 - u 0) := rfl
+
 /-- Coordinate `1` of `PaperLib.Dynamics.lorenzField`. -/
 @[simp, grind =] theorem lorenzField_one_apply (σ ρ β : ℝ) (u : Fin 3 → ℝ) :
     lorenzField σ ρ β u 1 = ρ * u 0 - u 1 - u 0 * u 2 := rfl
+
 /-- Coordinate `2` of `PaperLib.Dynamics.lorenzField`. -/
 @[simp, grind =] theorem lorenzField_two_apply (σ ρ β : ℝ) (u : Fin 3 → ℝ) :
     lorenzField σ ρ β u 2 = u 0 * u 1 - β * u 2 := rfl
@@ -826,18 +871,22 @@ theorem lorenzField_def (σ ρ β : ℝ) (u : Fin 3 → ℝ) :
   ![fun u ↦ -σ ^ 2 - σ * (ρ - u 2),
     fun u ↦ -1 - σ * (ρ - u 2) + u 0 ^ 2,
     fun u ↦ -β ^ 2 + u 0 ^ 2]
+
 /-- Definitional equality for `PaperLib.Dynamics.lorenzFreq`. -/
 theorem lorenzFreq_def (σ ρ β : ℝ) :
     lorenzFreq σ ρ β =
       ![fun u ↦ -σ ^ 2 - σ * (ρ - u 2),
         fun u ↦ -1 - σ * (ρ - u 2) + u 0 ^ 2,
         fun u ↦ -β ^ 2 + u 0 ^ 2] := rfl
+
 /-- Mode `0` of `PaperLib.Dynamics.lorenzFreq`. -/
 @[simp, grind =] theorem lorenzFreq_zero_apply (σ ρ β : ℝ) (u : Fin 3 → ℝ) :
     lorenzFreq σ ρ β 0 u = -σ ^ 2 - σ * (ρ - u 2) := rfl
+
 /-- Mode `1` of `PaperLib.Dynamics.lorenzFreq`. -/
 @[simp, grind =] theorem lorenzFreq_one_apply (σ ρ β : ℝ) (u : Fin 3 → ℝ) :
     lorenzFreq σ ρ β 1 u = -1 - σ * (ρ - u 2) + u 0 ^ 2 := rfl
+
 /-- Mode `2` of `PaperLib.Dynamics.lorenzFreq`. -/
 @[simp, grind =] theorem lorenzFreq_two_apply (σ ρ β : ℝ) (u : Fin 3 → ℝ) :
     lorenzFreq σ ρ β 2 u = -β ^ 2 + u 0 ^ 2 := rfl
@@ -848,18 +897,22 @@ theorem lorenzFreq_def (σ ρ β : ℝ) :
   ![fun u ↦ -(σ + σ ^ 2) * u 1,
     fun u ↦ -(1 + σ) * ρ * u 0 + (1 + σ + β) * u 0 * u 2,
     fun u ↦ -(1 + σ + β) * u 0 * u 1 + ρ * u 0 ^ 2 + σ * u 1 ^ 2]
+
 /-- Definitional equality for `PaperLib.Dynamics.lorenzForcing`. -/
 theorem lorenzForcing_def (σ ρ β : ℝ) :
     lorenzForcing σ ρ β =
       ![fun u ↦ -(σ + σ ^ 2) * u 1,
         fun u ↦ -(1 + σ) * ρ * u 0 + (1 + σ + β) * u 0 * u 2,
         fun u ↦ -(1 + σ + β) * u 0 * u 1 + ρ * u 0 ^ 2 + σ * u 1 ^ 2] := rfl
+
 /-- Mode `0` of `PaperLib.Dynamics.lorenzForcing`. -/
 @[simp, grind =] theorem lorenzForcing_zero_apply (σ ρ β : ℝ) (u : Fin 3 → ℝ) :
     lorenzForcing σ ρ β 0 u = -(σ + σ ^ 2) * u 1 := rfl
+
 /-- Mode `1` of `PaperLib.Dynamics.lorenzForcing`. -/
 @[simp, grind =] theorem lorenzForcing_one_apply (σ ρ β : ℝ) (u : Fin 3 → ℝ) :
     lorenzForcing σ ρ β 1 u = -(1 + σ) * ρ * u 0 + (1 + σ + β) * u 0 * u 2 := rfl
+
 /-- Mode `2` of `PaperLib.Dynamics.lorenzForcing`. -/
 @[simp, grind =] theorem lorenzForcing_two_apply (σ ρ β : ℝ) (u : Fin 3 → ℝ) :
     lorenzForcing σ ρ β 2 u = -(1 + σ + β) * u 0 * u 1 + ρ * u 0 ^ 2 + σ * u 1 ^ 2 := rfl

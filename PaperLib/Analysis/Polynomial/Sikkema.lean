@@ -605,6 +605,7 @@ private lemma lower_tail_eq_upper_tail_one_sub (n : ℕ) (hn : 1 ≤ n) (x : ℝ
     ring
 
 private def sikkemaLargeSu : List ℕ := [88, 93, 99, 105, 111, 118, 125, 133, 142, 151]
+
 private def sikkemaLargeSl : List ℕ := [796, 464, 355, 296, 257, 229, 207, 190, 175, 162]
 
 private def checkLargeBin (j : ℕ) : Bool :=

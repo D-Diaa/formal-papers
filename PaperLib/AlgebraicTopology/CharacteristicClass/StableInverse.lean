@@ -80,35 +80,46 @@ private lemma gmul_congr_idx {B : ℕ → Type u} [GradedMonoid.GMul B] {a b₁ 
     (x : B a) (y : ∀ i, B i) (hb : b₁ = b₂) (h₁ : a + b₁ = c) (h₂ : a + b₂ = c) :
     (h₁ ▸ GradedMonoid.GMul.mul x (y b₁) : B c) =
       (h₂ ▸ GradedMonoid.GMul.mul x (y b₂) : B c) := by subst hb; rfl
+
 private lemma char_two_add_self {M : Type*} [AddCommMonoid M] [Module (ZMod 2) M] (x : M) :
     x + x = 0 := by
   rw [← one_smul (ZMod 2) x, ← add_smul, show (1 : ZMod 2) + 1 = 0 by decide, zero_smul]
+
 private lemma char_two_eq_of_add_eq_zero {M : Type*} [AddCommMonoid M] [Module (ZMod 2) M]
     {x y : M} (h : x + y = 0) : x = y := by
   rw [← add_zero x, ← char_two_add_self y, ← add_assoc, h, zero_add]
 
 variable {A : ℕ → Type u} [∀ i, AddCommMonoid (A i)]
 private lemma eq_rec_zero_si {a b : ℕ} (h : a = b) : (h ▸ (0 : A a) : A b) = 0 := by subst h; rfl
+
 private lemma of_eq_rec_si {a b : ℕ} (h : a = b) (x : A a) :
     DirectSum.of A b (h ▸ x) = DirectSum.of A a x := by subst h; rfl
+
 private lemma of_apply_eq_rec_si {a b : ℕ} (h : a = b) (x : A a) :
     DirectSum.of A a x b = h ▸ x := by subst h; exact DirectSum.of_eq_same a x
+
 /-- The trivial Stiefel–Whitney sequence `1` in degree `0` and `0` in all positive degrees. -/
 @[expose] def trivialSWSeq [GradedMonoid.GOne A] : ∀ i : ℕ, A i
   | 0 => GradedMonoid.GOne.one | _ + 1 => 0
+
 theorem trivialSWSeq_def [GradedMonoid.GOne A] :
     ∀ i : ℕ, trivialSWSeq (A := A) i = match i with | 0 => GradedMonoid.GOne.one | _ + 1 => 0
   | 0 | _ + 1 => rfl
+
 @[simp, grind =] theorem trivialSWSeq_zero [GradedMonoid.GOne A] :
     trivialSWSeq (A := A) 0 = GradedMonoid.GOne.one := rfl
+
 @[simp, grind =] theorem trivialSWSeq_succ [GradedMonoid.GOne A] (n : ℕ) :
     trivialSWSeq (A := A) (n + 1) = 0 := rfl
+
 /-- `trivialSWSeq` is a Stiefel–Whitney sequence of every rank `n : ℕ`. -/
 instance instIsStiefelWhitneySeqTrivial [GradedMonoid.GOne A] (n : ℕ) :
     IsStiefelWhitneySeq n (trivialSWSeq (A := A)) := ⟨rfl, fun {i} hi ↦ by cases i <;> [omega; rfl]⟩
+
 /-- `trivialSWSeq` is orientable. -/
 instance instIsOrientableSWTrivial [GradedMonoid.GOne A] :
     IsOrientableSW (trivialSWSeq (A := A)) := ⟨rfl⟩
+
 @[simp, grind =] theorem totalStiefelWhitney_trivialSWSeq [DirectSum.GSemiring A] (n : ℕ) :
     totalStiefelWhitney n (trivialSWSeq (A := A)) = 1 := by
   ext m; by_cases hm : m ≤ n
@@ -117,6 +128,7 @@ instance instIsOrientableSWTrivial [GradedMonoid.GOne A] :
     | succ k => exact (DirectSum.of_eq_of_ne 0 (k + 1) _ (Nat.succ_ne_zero k)).symm
   · rw [totalStiefelWhitney_apply_of_gt _ (Nat.lt_of_not_ge hm)]
     exact (DirectSum.of_eq_of_ne 0 m _ (by omega)).symm
+
 /-- Recursive inverse (dual) Stiefel–Whitney sequence `w̄` associated with a rank-`d` sequence `w`:
 `w̄ 0 = 1` and `w̄ (r + 1) = ∑_{j : Fin d, j + 1 ≤ r + 1} w (j + 1) · w̄ (r - j)`. -/
 @[expose] def invSWSeq [GradedMonoid.GOne A] [GradedMonoid.GMul A] (d : ℕ) (w : ∀ i : ℕ, A i) :
@@ -124,18 +136,22 @@ instance instIsOrientableSWTrivial [GradedMonoid.GOne A] :
   | 0 => GradedMonoid.GOne.one
   | r + 1 => ∑ j : Fin d, if h : (j.1 + 1) + (r - j.1) = r + 1 then
       h ▸ GradedMonoid.GMul.mul (w (j.1 + 1)) (invSWSeq d w (r - j.1)) else 0
+
 theorem invSWSeq_def [GradedMonoid.GOne A] [GradedMonoid.GMul A] (d : ℕ) (w : ∀ i : ℕ, A i) :
     ∀ r : ℕ, invSWSeq d w r = match r with
       | 0 => GradedMonoid.GOne.one
       | r + 1 => ∑ j : Fin d, if h : (j.1 + 1) + (r - j.1) = r + 1 then
           h ▸ GradedMonoid.GMul.mul (w (j.1 + 1)) (invSWSeq d w (r - j.1)) else 0
   | 0 | _ + 1 => by rw [invSWSeq]
+
 @[simp, grind =] theorem invSWSeq_zero [GradedMonoid.GOne A] [GradedMonoid.GMul A] (d : ℕ)
     (w : ∀ i : ℕ, A i) : invSWSeq d w 0 = GradedMonoid.GOne.one := by rw [invSWSeq]
+
 /-- Successor recurrence for `invSWSeq`. -/
 theorem invSWSeq_succ [GradedMonoid.GOne A] [GradedMonoid.GMul A] (d : ℕ) (w : ∀ i : ℕ, A i)
     (r : ℕ) : invSWSeq d w (r + 1) = ∑ j : Fin d, if h : (j.1 + 1) + (r - j.1) = r + 1 then
       h ▸ GradedMonoid.GMul.mul (w (j.1 + 1)) (invSWSeq d w (r - j.1)) else 0 := by rw [invSWSeq]
+
 /-- Positive-degree recurrence for `invSWSeq` when `1 ≤ r`. -/
 theorem invSWSeq_recurrence [GradedMonoid.GOne A] [GradedMonoid.GMul A] (d : ℕ)
     (w : ∀ i : ℕ, A i) {r : ℕ} (hr : 1 ≤ r) :
@@ -156,9 +172,11 @@ private lemma gMul_one_left_si (n : ℕ) (x : A n) :
     Nat.zero_add n ▸ GradedMonoid.GMul.mul (GradedMonoid.GOne.one : A 0) x = x :=
   eq_of_heq ((eqRec_heq (Nat.zero_add n) _).trans
     (Sigma.mk.inj (GradedMonoid.GMonoid.one_mul (GradedMonoid.mk n x))).2)
+
 private lemma gMul_one_right_si (n : ℕ) (x : A n) :
     GradedMonoid.GMul.mul x (GradedMonoid.GOne.one : A 0) = x :=
   eq_of_heq (Sigma.mk.inj (GradedMonoid.GMonoid.mul_one (GradedMonoid.mk n x))).2
+
 private lemma swWhitneySum_eq_sum_of_mul_apply (a b : ∀ i, A i) (m k : ℕ) (hk : k ≤ m) :
     ((∑ i ∈ Finset.range (m + 1), DirectSum.of A i (a i)) *
       (∑ j ∈ Finset.range (m + 1), DirectSum.of A j (b j))) k = swWhitneySum a b k := by
@@ -177,16 +195,19 @@ private lemma swWhitneySum_eq_sum_of_mul_apply (a b : ∀ i, A i) (m k : ℕ) (h
   rw [Finset.sum_congr rfl hinner]; symm
   exact Finset.sum_subset (Finset.range_mono (by omega : k + 1 ≤ m + 1)) fun i _ hnot ↦
     swWhitneyTerm_of_gt _ _ k i (by simp only [Finset.mem_range] at hnot; omega)
+
 @[simp, grind =] theorem swWhitneySum_trivialSWSeq_right (w : ∀ i : ℕ, A i) :
     swWhitneySum w trivialSWSeq = w := funext fun m ↦ by
   rw [← swWhitneySum_eq_sum_of_mul_apply w trivialSWSeq m m le_rfl, ← totalStiefelWhitney_def,
     ← totalStiefelWhitney_def, totalStiefelWhitney_trivialSWSeq, mul_one,
     totalStiefelWhitney_apply_of_le _ le_rfl]
+
 @[simp, grind =] theorem swWhitneySum_trivialSWSeq_left (w : ∀ i : ℕ, A i) :
     swWhitneySum trivialSWSeq w = w := funext fun m ↦ by
   rw [← swWhitneySum_eq_sum_of_mul_apply trivialSWSeq w m m le_rfl, ← totalStiefelWhitney_def,
     ← totalStiefelWhitney_def, totalStiefelWhitney_trivialSWSeq, one_mul,
     totalStiefelWhitney_apply_of_le _ le_rfl]
+
 @[simp, grind =] theorem invSWSeq_one_of_pos {d : ℕ} (hd : 1 ≤ d) (w : ∀ i : ℕ, A i) :
     invSWSeq d w 1 = w 1 := by
   rw [invSWSeq_succ, Finset.sum_eq_single (⟨0, hd⟩ : Fin d)]
@@ -195,6 +216,7 @@ private lemma swWhitneySum_eq_sum_of_mul_apply (a b : ∀ i, A i) (m k : ℕ) (h
   · exact fun j _ hne ↦
       dite_eq_right (fun h ↦ absurd h (by have : j.1 ≠ 0 := fun h0 ↦ hne (Fin.ext h0); omega))
   · exact fun hnot ↦ absurd (Finset.mem_univ _) hnot
+
 /-- For any rank-`d` Stiefel–Whitney sequence `w`, `invSWSeq d w 1 = w 1`. -/
 theorem invSWSeq_one {d : ℕ} (w : ∀ i : ℕ, A i) [hw : IsStiefelWhitneySeq d w] :
     invSWSeq d w 1 = w 1 := by
@@ -202,10 +224,12 @@ theorem invSWSeq_one {d : ℕ} (w : ∀ i : ℕ, A i) [hw : IsStiefelWhitneySeq 
   · rw [invSWSeq_succ, Finset.sum_eq_zero (fun j _ ↦ Fin.elim0 j),
       hw.w_eq_zero_of_gt (by decide : 0 < 1)]
   · exact invSWSeq_one_of_pos hd w
+
 /-- For any rank-`d` Stiefel–Whitney sequence `w`, `invSWSeq d w` is orientable iff `w` is. -/
 theorem isOrientableSW_invSWSeq_iff {d : ℕ} (w : ∀ i : ℕ, A i) [IsStiefelWhitneySeq d w] :
     IsOrientableSW (invSWSeq d w) ↔ IsOrientableSW w := by
   rw [isOrientableSW_iff, isOrientableSW_iff, invSWSeq_one (d := d) w]
+
 /-- Rank stabilization invariance of `invSWSeq`: if `w` has rank `d ≤ d'`, then
 `invSWSeq d' w = invSWSeq d w`. -/
 theorem invSWSeq_mono {d d' : ℕ} (hdd' : d ≤ d') (w : ∀ i : ℕ, A i)
@@ -232,6 +256,7 @@ theorem invSWSeq_mono {d d' : ℕ} (hdd' : d ≤ d') (w : ∀ i : ℕ, A i)
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       simp only [term, Fin.val_castLE]
       split_ifs with h <;> [rw [ih (m - j.1) (Nat.lt_succ_of_le (Nat.sub_le m j.1))]; rfl]
+
 @[simp, grind =] theorem invSWSeq_trivialSWSeq (d : ℕ) :
     invSWSeq d (trivialSWSeq (A := A)) = trivialSWSeq := funext fun r ↦ by
   rcases r with _ | m
@@ -239,6 +264,7 @@ theorem invSWSeq_mono {d d' : ℕ} (hdd' : d ≤ d') (w : ∀ i : ℕ, A i)
   · rw [invSWSeq_succ, trivialSWSeq_succ]; refine Finset.sum_eq_zero fun j _ ↦ ?_
     split_ifs with h <;>
       [rw [trivialSWSeq_succ, DirectSum.GNonUnitalNonAssocSemiring.zero_mul, eq_rec_zero_si]; rfl]
+
 private lemma swWhitneySum_succ_eq_add_fin_sum {d : ℕ} {w w' : ∀ i : ℕ, A i}
     [hw : IsStiefelWhitneySeq d w] (m : ℕ) :
     swWhitneySum w w' (m + 1) = w' (m + 1) + ∑ j : Fin d,
@@ -277,6 +303,7 @@ theorem swWhitneySum_invSWSeq_eq_trivial {d : ℕ} (w : ∀ i : ℕ, A i)
   | m + 1 => by
     rw [swWhitneySum_succ_eq_add_fin_sum (d := d) m, ← invSWSeq_succ d w m, trivialSWSeq_succ]
     exact char_two_add_self (invSWSeq d w (m + 1))
+
 /-- Degree-by-degree multiplicative inversion in `⨁ i, A i` up to any truncation `N`. -/
 theorem totalStiefelWhitney_mul_totalStiefelWhitney_invSWSeq_apply_of_le {d : ℕ}
     (w : ∀ i : ℕ, A i) [IsStiefelWhitneySeq d w] (N : ℕ) {m : ℕ} (hm : m ≤ N) :
@@ -297,6 +324,7 @@ theorem totalStiefelWhitney_mul_totalStiefelWhitney_invSWSeq_apply_of_le {d : �
   rw [hsum_eq, swWhitneySum_invSWSeq_eq_trivial w]; rcases m with _ | k
   · exact (DirectSum.of_eq_same 0 GradedMonoid.GOne.one).symm
   · exact (DirectSum.of_eq_of_ne 0 (k + 1) _ (Nat.succ_ne_zero k)).symm
+
 /-- Right multiplicative inverse in `⨁ i, A i` when `A i` vanishes above degree `M`. -/
 theorem totalStiefelWhitney_mul_totalStiefelWhitney_invSWSeq_eq_one_of_subsingleton {d M : ℕ}
     (w : ∀ i : ℕ, A i) [IsStiefelWhitneySeq d w] (hM : ∀ i : ℕ, M < i → Subsingleton (A i)) :
@@ -304,6 +332,7 @@ theorem totalStiefelWhitney_mul_totalStiefelWhitney_invSWSeq_eq_one_of_subsingle
   ext m; by_cases hm : m ≤ M
   · exact totalStiefelWhitney_mul_totalStiefelWhitney_invSWSeq_apply_of_le w M hm
   · have := hM m (Nat.lt_of_not_ge hm); exact Subsingleton.elim _ _
+
 /-- **Bounded-degree uniqueness of stable inverses**: if `w` has rank `d`, `w' 0 = 1`, and
 `(w ⊕ w')_m = 0` for `1 ≤ m ≤ r`, then `w' m = invSWSeq d w m` for all `m ≤ r`. -/
 theorem eq_invSWSeq_of_swWhitneySum_eq_zero {d r : ℕ} {w w' : ∀ i : ℕ, A i}
@@ -323,6 +352,7 @@ theorem eq_invSWSeq_of_swWhitneySum_eq_zero {d r : ℕ} {w w' : ∀ i : ℕ, A i
         split_ifs with h <;> [rw [ih (k - j.1) (Nat.lt_succ_of_le (Nat.sub_le k j.1)) (by omega)];
           rfl]
       rw [hsum] at h0; exact char_two_eq_of_add_eq_zero h0
+
 /-- **Global uniqueness of stable inverses**: if `w ⊕ w' = 1`, then `w' = invSWSeq d w`. -/
 theorem eq_invSWSeq_of_swWhitneySum_eq_trivial {d : ℕ} {w w' : ∀ i : ℕ, A i}
     [hw : IsStiefelWhitneySeq d w] (hsum : swWhitneySum w w' = trivialSWSeq) :
@@ -333,6 +363,7 @@ theorem eq_invSWSeq_of_swWhitneySum_eq_trivial {d : ℕ} {w w' : ∀ i : ℕ, A 
   funext r; exact eq_invSWSeq_of_swWhitneySum_eq_zero hw'0 (fun m hm _ ↦ by
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.one_le_iff_ne_zero.mp hm)
     exact (congrFun hsum (k + 1)).trans (trivialSWSeq_succ k)) r le_rfl
+
 /-- **Uniqueness from total Stiefel–Whitney inversion**: if `totalStiefelWhitney d w *
 totalStiefelWhitney k w' = 1` in `⨁ i, A i`, then `w' = invSWSeq d w`. -/
 theorem eq_invSWSeq_of_totalStiefelWhitney_mul_eq_one {d k : ℕ} {w w' : ∀ i : ℕ, A i}
@@ -347,18 +378,21 @@ theorem eq_invSWSeq_of_totalStiefelWhitney_mul_eq_one {d k : ℕ} {w w' : ∀ i 
   rcases m with _ | r
   · exact DirectSum.of_eq_same 0 GradedMonoid.GOne.one
   · exact DirectSum.of_eq_of_ne 0 (r + 1) _ (Nat.succ_ne_zero r)
+
 /-- **Complement invariance**: any two stable complements of `w` have equal SW sequences. -/
 theorem complement_swSeq_eq {d : ℕ} {w w₁' w₂' : ∀ i : ℕ, A i} [IsStiefelWhitneySeq d w]
     (h₁ : swWhitneySum w w₁' = trivialSWSeq) (h₂ : swWhitneySum w w₂' = trivialSWSeq) :
     w₁' = w₂' :=
   (eq_invSWSeq_of_swWhitneySum_eq_trivial (d := d) h₁).trans
     (eq_invSWSeq_of_swWhitneySum_eq_trivial (d := d) h₂).symm
+
 /-- **Rank-bound obstruction**: if `w` admits a rank-`k` stable complement, `invSWSeq d w m = 0`
 for every `m > k`. -/
 theorem invSWSeq_eq_zero_of_rank_complement {d k : ℕ} {w w' : ∀ i : ℕ, A i}
     [IsStiefelWhitneySeq d w] [hw' : IsStiefelWhitneySeq k w']
     (hsum : swWhitneySum w w' = trivialSWSeq) {m : ℕ} (hm : k < m) : invSWSeq d w m = 0 := by
   rw [← eq_invSWSeq_of_swWhitneySum_eq_trivial (d := d) hsum]; exact hw'.w_eq_zero_of_gt hm
+
 /-- **Trivial-summand splitting vanishing**: if a stable complement `w'` of `w` splits as
 `swWhitneySum wF trivialSWSeq` for a rank-`r` sequence `wF`, then `w' m = invSWSeq d w m = 0` for
 all `m > r`. -/
@@ -393,9 +427,11 @@ private lemma mul_sum_of_apply_eq_of_agree {z₁ z₂ : ⨁ i, A i} {c : ∀ i, 
   simp only [Finset.mul_sum, DirectSum.sum_apply]; refine Finset.sum_congr rfl fun j hj ↦ ?_
   have hjm : j ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   rw [hcoord z₁ j (c j) hjm, hcoord z₂ j (c j) hjm, hz (m - j) (Nat.sub_le m j)]
+
 private lemma swWhitneySum_comm (w₁ w₂ : ∀ i : ℕ, A i) : swWhitneySum w₁ w₂ = swWhitneySum w₂ w₁ :=
   funext fun m ↦ by rw [← swWhitneySum_eq_sum_of_mul_apply w₁ w₂ m m le_rfl,
     ← swWhitneySum_eq_sum_of_mul_apply w₂ w₁ m m le_rfl, mul_comm]
+
 private lemma swWhitneySum_assoc (w₁ w₂ w₃ : ∀ i : ℕ, A i) :
     swWhitneySum (swWhitneySum w₁ w₂) w₃ = swWhitneySum w₁ (swWhitneySum w₂ w₃) := by
   funext m
@@ -417,6 +453,7 @@ theorem totalStiefelWhitney_invSWSeq_mul_totalStiefelWhitney_eq_one_of_subsingle
     totalStiefelWhitney M (invSWSeq d w) * totalStiefelWhitney d w = 1 :=
   mul_comm (totalStiefelWhitney M (invSWSeq d w)) _ ▸
     totalStiefelWhitney_mul_totalStiefelWhitney_invSWSeq_eq_one_of_subsingleton w hM
+
 /-- **Multiplicativity of `invSWSeq` under Whitney sum**:
 `invSWSeq (d₁ + d₂) (swWhitneySum w₁ w₂) = swWhitneySum (invSWSeq d₁ w₁) (invSWSeq d₂ w₂)`. -/
 theorem invSWSeq_swWhitneySum {d₁ d₂ : ℕ} (w₁ w₂ : ∀ i : ℕ, A i)
@@ -459,43 +496,60 @@ section ModelDefs
 variable {A : ℕ → Type u} [∀ i, AddCommMonoid (A i)] [DirectSum.GSemiring A]
 /-- Rank-`1` Stiefel–Whitney sequence `1 + x` determined by a degree-`1` class `x : A 1`. -/
 @[expose] def lineSWSeq (x : A 1) : ∀ i : ℕ, A i | 0 => GradedMonoid.GOne.one | 1 => x | _ + 2 => 0
+
 @[simp, grind =] theorem lineSWSeq_zero (x : A 1) : lineSWSeq x 0 = GradedMonoid.GOne.one := rfl
+
 @[simp, grind =] theorem lineSWSeq_one (x : A 1) : lineSWSeq x 1 = x := rfl
+
 @[simp, grind =] theorem lineSWSeq_add_two (x : A 1) (n : ℕ) : lineSWSeq x (n + 2) = 0 := rfl
+
 /-- `lineSWSeq x` is a rank-`1` Stiefel–Whitney sequence. -/
 instance instIsStiefelWhitneySeqLine (x : A 1) : IsStiefelWhitneySeq 1 (lineSWSeq x) :=
   ⟨rfl, fun {i} hi ↦ by match i with | 0 | 1 => omega | _ + 2 => rfl⟩
+
 /-- Rank-`2` orientable Stiefel–Whitney sequence `1 + x` determined by `x : A 2`. -/
 @[expose] def singleDegTwoSWSeq (x : A 2) : ∀ i : ℕ, A i
   | 0 => GradedMonoid.GOne.one | 2 => x | 1 => 0 | _ + 3 => 0
+
 @[simp, grind =] theorem singleDegTwoSWSeq_zero (x : A 2) :
     singleDegTwoSWSeq x 0 = GradedMonoid.GOne.one := rfl
+
 @[simp, grind =] theorem singleDegTwoSWSeq_one (x : A 2) : singleDegTwoSWSeq x 1 = 0 := rfl
+
 @[simp, grind =] theorem singleDegTwoSWSeq_two (x : A 2) : singleDegTwoSWSeq x 2 = x := rfl
+
 @[simp, grind =] theorem singleDegTwoSWSeq_add_three (x : A 2) (n : ℕ) :
     singleDegTwoSWSeq x (n + 3) = 0 := rfl
+
 /-- `singleDegTwoSWSeq x` is a Stiefel–Whitney sequence of every rank `d ≥ 2`. -/
 theorem isStiefelWhitneySeq_singleDegTwoSWSeq {d : ℕ} (hd : 2 ≤ d) (x : A 2) :
     IsStiefelWhitneySeq d (singleDegTwoSWSeq x) :=
   ⟨rfl, fun {i} hi ↦ by match i with | 0 | 1 | 2 => omega | _ + 3 => rfl⟩
+
 /-- `singleDegTwoSWSeq x` is orientable. -/
 instance instIsOrientableSWSingleDegTwo (x : A 2) : IsOrientableSW (singleDegTwoSWSeq x) := ⟨rfl⟩
+
 /-- The rank-`3` orientable Whitney sum `w(ξ₁ ⊕ ξ₂ ⊕ (ξ₁ ⊗ ξ₂))` for degree-`1` classes `x, y`. -/
 @[expose] def rp1Rp2SWSeq (x y : A 1) : ∀ i : ℕ, A i :=
   swWhitneySum (swWhitneySum (lineSWSeq x) (lineSWSeq y)) (lineSWSeq (x + y))
+
 theorem rp1Rp2SWSeq_def (x y : A 1) :
     rp1Rp2SWSeq x y = swWhitneySum (swWhitneySum (lineSWSeq x) (lineSWSeq y)) (lineSWSeq (x + y)) :=
   rfl
+
 /-- `rp1Rp2SWSeq x y` is a rank-`3` Stiefel–Whitney sequence. -/
 instance instIsStiefelWhitneySeqRp1Rp2 (x y : A 1) : IsStiefelWhitneySeq 3 (rp1Rp2SWSeq x y) := by
   have : IsStiefelWhitneySeq 2 (swWhitneySum (lineSWSeq x) (lineSWSeq y)) :=
     IsStiefelWhitneySeq.swWhitneySum (n₁ := 1) (n₂ := 1)
   exact IsStiefelWhitneySeq.swWhitneySum (n₁ := 2) (n₂ := 1)
+
 /-- The rank-`5` orientable Whitney sum `w(ξ₁ ⊕ ξ₂ ⊕ (ξ₁ ⊗ ξ₂) ⊕ ξ₃)`. -/
 @[expose] def rp1Rp2CptSWSeq (x y : A 1) (z : A 2) : ∀ i : ℕ, A i :=
   swWhitneySum (rp1Rp2SWSeq x y) (singleDegTwoSWSeq z)
+
 theorem rp1Rp2CptSWSeq_def (x y : A 1) (z : A 2) :
     rp1Rp2CptSWSeq x y z = swWhitneySum (rp1Rp2SWSeq x y) (singleDegTwoSWSeq z) := rfl
+
 /-- `rp1Rp2CptSWSeq x y z` is a rank-`5` Stiefel–Whitney sequence. -/
 instance instIsStiefelWhitneySeqRp1Rp2Cpt (x y : A 1) (z : A 2) :
     IsStiefelWhitneySeq 5 (rp1Rp2CptSWSeq x y z) := by
@@ -515,6 +569,7 @@ private lemma invSWSeq_singleDegTwo_step (x : A 2) (r : ℕ) :
   rw [show (if h : 1 + (r + 1 - 0) = r + 2 then (0 : A (r + 2)) else 0) = 0 by split_ifs <;> rfl,
     zero_add, dite_eq_left h1]
   exact gmul_congr_idx x (invSWSeq 2 (singleDegTwoSWSeq x)) (by omega) h1 (Nat.add_comm 2 r)
+
 /-- In every odd degree `2 * j + 1`, the inverse sequence of `singleDegTwoSWSeq x` vanishes. -/
 theorem invSWSeq_singleDegTwoSWSeq_odd {d : ℕ} (hd : 2 ≤ d) (x : A 2) (j : ℕ) :
     invSWSeq d (singleDegTwoSWSeq x) (2 * j + 1) = 0 := by
@@ -524,6 +579,7 @@ theorem invSWSeq_singleDegTwoSWSeq_odd {d : ℕ} (hd : 2 ≤ d) (x : A 2) (j : �
   | succ j ih =>
     rw [show 2 * (j + 1) + 1 = (2 * j + 1) + 2 by ring, invSWSeq_singleDegTwo_step, ih,
       DirectSum.GNonUnitalNonAssocSemiring.mul_zero, eq_rec_zero_si]
+
 /-- **Complex projective inverse Stiefel–Whitney calculation**: for `2 ≤ d` and every `j : ℕ`,
 `DirectSum.of A (2 * j) (invSWSeq d (singleDegTwoSWSeq x) (2 * j)) = (DirectSum.of A 2 x) ^ j`. -/
 theorem of_invSWSeq_singleDegTwoSWSeq_even {d : ℕ} (hd : 2 ≤ d) (x : A 2) (j : ℕ) :
@@ -535,6 +591,7 @@ theorem of_invSWSeq_singleDegTwoSWSeq_even {d : ℕ} (hd : 2 ≤ d) (x : A 2) (j
   | succ j ih =>
     rw [show 2 * (j + 1) = 2 * j + 2 by ring, invSWSeq_singleDegTwo_step, of_eq_rec_si,
       ← DirectSum.of_mul_of, ih, pow_succ']
+
 private lemma totalStiefelWhitney_rp1Rp2SWSeq (x y : A 1) :
     totalStiefelWhitney 3 (rp1Rp2SWSeq x y) =
       (1 + DirectSum.of A 1 x) * (1 + DirectSum.of A 1 y) *
@@ -557,6 +614,7 @@ instance instIsOrientableSWRp1Rp2 (x y : A 1) : IsOrientableSW (rp1Rp2SWSeq x y)
     rw [rp1Rp2SWSeq_def, swWhitneySum_one (n₁ := 2) (n₂ := 1),
       swWhitneySum_one (n₁ := 1) (n₂ := 1), lineSWSeq_one, lineSWSeq_one, lineSWSeq_one]
     exact char_two_add_self (x + y)
+
 private lemma totalStiefelWhitney_rp1Rp2SWSeq_of_sq_zero {x y : A 1}
     (hx2 : (DirectSum.of A 1 x) ^ 2 = 0) :
     totalStiefelWhitney 3 (rp1Rp2SWSeq x y) =
@@ -572,6 +630,7 @@ private lemma totalStiefelWhitney_rp1Rp2SWSeq_of_sq_zero {x y : A 1}
           (X * Y + X * X * Y + X * Y * Y) := by ring
     _ = 1 + X * Y + Y ^ 2 + X * Y ^ 2 := by
           rw [h2 X, h2 Y, h2 (X * Y), hX2, mul_assoc X Y Y, sq]; ring
+
 /-- Under `x ^ 2 = 0`, the degree-`2` class of `rp1Rp2SWSeq x y` is `x y + y ^ 2`. -/
 theorem of_rp1Rp2SWSeq_two {x y : A 1} (hx2 : (DirectSum.of A 1 x) ^ 2 = 0) :
     DirectSum.of A 2 (rp1Rp2SWSeq x y 2) =
@@ -585,6 +644,7 @@ theorem of_rp1Rp2SWSeq_two {x y : A 1} (hx2 : (DirectSum.of A 1 x) ^ 2 = 0) :
       (GradedMonoid.GMul.mul x (GradedMonoid.GMul.mul y y))) 2 = 0 from
       DirectSum.of_eq_of_ne 3 2 _ (by decide),
     map_zero, zero_add, add_zero, DirectSum.of_eq_same, DirectSum.of_eq_same]
+
 /-- Under `x ^ 2 = 0`, the degree-`3` class of `rp1Rp2SWSeq x y` is `x y ^ 2`. -/
 theorem of_rp1Rp2SWSeq_three {x y : A 1} (hx2 : (DirectSum.of A 1 x) ^ 2 = 0) :
     DirectSum.of A 3 (rp1Rp2SWSeq x y 3) = DirectSum.of A 1 x * (DirectSum.of A 1 y) ^ 2 := by
@@ -601,6 +661,7 @@ theorem of_rp1Rp2SWSeq_three {x y : A 1} (hx2 : (DirectSum.of A 1 x) ^ 2 = 0) :
     show (DirectSum.of A (1 + 1) (GradedMonoid.GMul.mul y y)) 3 = 0 from
       DirectSum.of_eq_of_ne 2 3 _ (by decide),
     h3, map_zero, add_zero, add_zero, zero_add]; rfl
+
 /-- Under `x ^ 2 = 0` and `y ^ 3 = 0`, `(totalStiefelWhitney 3 (rp1Rp2SWSeq x y)) ^ 2 = 1`. -/
 theorem totalStiefelWhitney_rp1Rp2SWSeq_sq {x y : A 1}
     (hx2 : (DirectSum.of A 1 x) ^ 2 = 0) (hy3 : (DirectSum.of A 1 y) ^ 3 = 0) :
@@ -614,6 +675,7 @@ theorem totalStiefelWhitney_rp1Rp2SWSeq_sq {x y : A 1}
       _ = 0 := by rw [hy3, zero_mul]
   rw [totalStiefelWhitney_rp1Rp2SWSeq_of_sq_zero hx2, hsq_add, hsq_add, hsq_add, one_pow,
     mul_pow, hx2, zero_mul, add_zero, mul_pow, hx2, zero_mul, hy4, add_zero, add_zero]
+
 /-- **Self-inversion of `rp1Rp2SWSeq`**: under `x ^ 2 = 0` and `y ^ 3 = 0`, for every `3 ≤ d`,
 `invSWSeq d (rp1Rp2SWSeq x y) = rp1Rp2SWSeq x y`. -/
 theorem invSWSeq_rp1Rp2SWSeq {d : ℕ} (hd : 3 ≤ d) {x y : A 1}
@@ -622,11 +684,13 @@ theorem invSWSeq_rp1Rp2SWSeq {d : ℕ} (hd : 3 ≤ d) {x y : A 1}
   rw [invSWSeq_mono hd (rp1Rp2SWSeq x y)]
   exact (eq_invSWSeq_of_totalStiefelWhitney_mul_eq_one (d := 3) (k := 3)
     (by rw [← sq]; exact totalStiefelWhitney_rp1Rp2SWSeq_sq hx2 hy3)).symm
+
 /-- `rp1Rp2CptSWSeq x y z` is orientable. -/
 instance instIsOrientableSWRp1Rp2Cpt (x y : A 1) (z : A 2) :
     IsOrientableSW (rp1Rp2CptSWSeq x y z) := by
   have := isStiefelWhitneySeq_singleDegTwoSWSeq le_rfl z
   exact (isOrientableSW_swWhitneySum_iff_right (n₁ := 3) (n₂ := 2)).2 inferInstance
+
 /-- **`ℝP^1 × ℝP^2 × ℂP^t` inverse Stiefel–Whitney calculation**: under `x ^ 2 = 0` and `y ^ 3 = 0`,
 for `5 ≤ d`, `DirectSum.of A (2 * t + 3) (invSWSeq d (rp1Rp2CptSWSeq x y z) (2 * t + 3)) =
 x y ^ 2 z ^ t`. -/
@@ -686,20 +750,24 @@ theorem monomial_notMem_span_X_pow {σ R : Type*} [CommRing R] [Nontrivial R]
     simp only [Finsupp.single_eq_same] at hi; exact (he i).ne' hi
   intro hmem; have h0 := hvan _ hmem d hd
   rw [coeff_monomial, ite_eq_left rfl] at h0; exact one_ne_zero h0
+
 /-- Pure-power ideal `Ideal.span (Set.range fun i ↦ X i ^ bound i)` in `MvPolynomial σ (ZMod 2)`. -/
 @[expose] noncomputable def purePowerIdeal {σ : Type*} (bound : σ → ℕ) :
     Ideal (MvPolynomial σ (ZMod 2)) :=
   Ideal.span (Set.range fun i : σ ↦ (MvPolynomial.X i : MvPolynomial σ (ZMod 2)) ^ bound i)
+
 /-- Weighted homogeneous quotient piece of `MvPolynomial σ (ZMod 2) ⧸ purePowerIdeal bound`. -/
 noncomputable abbrev purePowerGradedPiece {σ : Type*} (wt bound : σ → ℕ) (i : ℕ) :
     Submodule (ZMod 2) (MvPolynomial σ (ZMod 2) ⧸ purePowerIdeal bound) :=
   TauCeti.GradedAlgebra.quotientPiece (weightedHomogeneousSubmodule (ZMod 2) wt)
     (purePowerIdeal bound) i
+
 /-- Graded generator `X̄ j` in degree `wt j` of `purePowerGradedPiece wt bound`. -/
 @[expose] noncomputable def purePowerGradedGen {σ : Type*} (wt bound : σ → ℕ) (j : σ) :
     purePowerGradedPiece wt bound (wt j) :=
   ⟨Ideal.Quotient.mk (purePowerIdeal bound) (MvPolynomial.X j),
     TauCeti.GradedAlgebra.mk_mem_quotientPiece _ _ (isWeightedHomogeneous_X (ZMod 2) wt j)⟩
+
 private lemma purePowerGradedGen_pow_eq_zero {σ : Type*} (wt bound : σ → ℕ) (j : σ) :
     let _ := weightedGradedAlgebra (ZMod 2) wt
     let _ : SetLike.GradedMonoid (purePowerGradedPiece wt bound) := inferInstance
@@ -718,6 +786,7 @@ private lemma purePowerGradedGen_pow_eq_zero {σ : Type*} (wt bound : σ → ℕ
   rw [map_zero]; change DirectSum.coeRingHom (purePowerGradedPiece wt bound) _ = 0
   rw [map_pow, DirectSum.coeRingHom_of]; change (Ideal.Quotient.mk _ _) ^ bound j = 0
   rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]; exact Ideal.subset_span ⟨j, rfl⟩
+
 /-- Nonvanishing of the top generator `X ^ k` in `(ZMod 2)[X] ⧸ Ideal.span {X ^ (k + 1)}`. -/
 theorem cpQuot_X_pow_ne_zero (k : ℕ) :
     (Ideal.Quotient.mk (Ideal.span {(Polynomial.X : Polynomial (ZMod 2)) ^ (k + 1)})
@@ -726,14 +795,17 @@ theorem cpQuot_X_pow_ne_zero (k : ℕ) :
     Polynomial.X_pow_dvd_iff]
   intro h; have h0 := h k (Nat.lt_succ_self k)
   rw [Polynomial.coeff_X_pow_self] at h0; exact one_ne_zero h0
+
 /-- Degree-`i` graded piece of `(ZMod 2)[X₀] / (X₀^{k+1})` where `deg X₀ = 2`. -/
 noncomputable abbrev cpGradedPiece (k : ℕ) (i : ℕ) :
     Submodule (ZMod 2)
       (MvPolynomial (Fin 1) (ZMod 2) ⧸ purePowerIdeal (fun _ : Fin 1 ↦ k + 1)) :=
   purePowerGradedPiece (fun _ : Fin 1 ↦ 2) (fun _ : Fin 1 ↦ k + 1) i
+
 /-- The degree-`2` generator `x̄` of `cpGradedPiece k`. -/
 noncomputable abbrev cpGradedGen (k : ℕ) : cpGradedPiece k 2 :=
   purePowerGradedGen (fun _ : Fin 1 ↦ 2) (fun _ : Fin 1 ↦ k + 1) 0
+
 /-- In `(ZMod 2)[x] / (x^{k+1})` (`deg x = 2`), `invSWSeq d (1 + x) (2 * k) ≠ 0` for `d ≥ 2`. -/
 theorem cpGradedInvSW_ne_zero {d : ℕ} (hd : 2 ≤ d) (k : ℕ) :
     let _ := weightedGradedAlgebra (ZMod 2) (fun _ : Fin 1 ↦ 2)
@@ -752,9 +824,11 @@ theorem cpGradedInvSW_ne_zero {d : ℕ} (hd : 2 ≤ d) (k : ℕ) :
   rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem, X_pow_eq_monomial] at hpow
   exact monomial_notMem_span_X_pow (fun _ : Fin 1 ↦ k + 1) (Finsupp.single 0 k)
     (fun i ↦ by fin_cases i; simp) hpow
+
 /-- The defining ideal `(x ^ 2, y ^ 3)` of the mod-`2` cohomology model of `ℝP^1 × ℝP^2`. -/
 noncomputable abbrev rp1Rp2Ideal : Ideal (MvPolynomial (Fin 2) (ZMod 2)) :=
   purePowerIdeal (fun i : Fin 2 ↦ if i = 0 then 2 else 3)
+
 /-- Nonvanishing of `x y ^ 2` in `(ZMod 2)[x, y] / (x ^ 2, y ^ 3)`. -/
 theorem rp1Rp2Quot_top_ne_zero :
     Ideal.Quotient.mk rp1Rp2Ideal (MvPolynomial.X 0) *
@@ -763,16 +837,20 @@ theorem rp1Rp2Quot_top_ne_zero :
     monomial_mul_monomial, one_mul] at h0
   exact monomial_notMem_span_X_pow (fun i : Fin 2 ↦ if i = 0 then 2 else 3)
     (Finsupp.single 0 1 + Finsupp.single 1 2) (fun i ↦ by fin_cases i <;> simp) h0
+
 /-- Degree-`i` graded piece of `(ZMod 2)[x, y] / (x ^ 2, y ^ 3)` with `deg x = deg y = 1`. -/
 noncomputable abbrev rp1Rp2GradedPiece (i : ℕ) :
     Submodule (ZMod 2) (MvPolynomial (Fin 2) (ZMod 2) ⧸ rp1Rp2Ideal) :=
   purePowerGradedPiece (fun _ : Fin 2 ↦ 1) (fun i : Fin 2 ↦ if i = 0 then 2 else 3) i
+
 /-- The degree-`1` generator `x̄` of `rp1Rp2GradedPiece`. -/
 noncomputable abbrev rp1Rp2GenX : rp1Rp2GradedPiece 1 :=
   purePowerGradedGen (fun _ : Fin 2 ↦ 1) (fun i : Fin 2 ↦ if i = 0 then 2 else 3) 0
+
 /-- The degree-`1` generator `ȳ` of `rp1Rp2GradedPiece`. -/
 noncomputable abbrev rp1Rp2GenY : rp1Rp2GradedPiece 1 :=
   purePowerGradedGen (fun _ : Fin 2 ↦ 1) (fun i : Fin 2 ↦ if i = 0 then 2 else 3) 1
+
 /-- In `(ZMod 2)[x, y] / (x ^ 2, y ^ 3)`, `invSWSeq d (rp1Rp2SWSeq x̄ ȳ) 3 ≠ 0` for `d ≥ 3`. -/
 theorem rp1Rp2GradedInvSW_three_ne_zero {d : ℕ} (hd : 3 ≤ d) :
     let _ := weightedGradedAlgebra (ZMod 2) (fun _ : Fin 2 ↦ (1 : ℕ))
@@ -797,14 +875,18 @@ theorem rp1Rp2GradedInvSW_three_ne_zero {d : ℕ} (hd : 3 ≤ d) :
   have hev := congrArg (DirectSum.coeRingHom rp1Rp2GradedPiece) hdeg
   simp only [DirectSum.coeRingHom_of, map_mul, map_pow] at hev
   rw [hinv, ZeroMemClass.coe_zero] at hev; exact rp1Rp2Quot_top_ne_zero hev.symm
+
 /-- Weight vector `(1, 1, 2)` for `(ZMod 2)[x, y, z] / (x ^ 2, y ^ 3, z ^ (t + 1))`. -/
 @[expose] def rp1Rp2CptWeight : Fin 3 → ℕ := fun i ↦ if i = 2 then 2 else 1
+
 /-- Pure-power bound `(2, 3, t + 1)` for `(ZMod 2)[x, y, z] / (x ^ 2, y ^ 3, z ^ (t + 1))`. -/
 @[expose] def rp1Rp2CptBound (t : ℕ) : Fin 3 → ℕ :=
   fun i ↦ if i = 0 then 2 else if i = 1 then 3 else t + 1
+
 /-- The defining ideal `(x ^ 2, y ^ 3, z ^ (t + 1))` of `ℝP^1 × ℝP^2 × ℂP^t`. -/
 noncomputable abbrev rp1Rp2CptIdeal (t : ℕ) : Ideal (MvPolynomial (Fin 3) (ZMod 2)) :=
   purePowerIdeal (rp1Rp2CptBound t)
+
 /-- Nonvanishing of `x y ^ 2 z ^ t` in `(ZMod 2)[x, y, z] / (x ^ 2, y ^ 3, z ^ (t + 1))`. -/
 theorem rp1Rp2CptQuot_top_ne_zero (t : ℕ) :
     Ideal.Quotient.mk (rp1Rp2CptIdeal t) (MvPolynomial.X 0) *
@@ -816,19 +898,24 @@ theorem rp1Rp2CptQuot_top_ne_zero (t : ℕ) :
   exact monomial_notMem_span_X_pow (rp1Rp2CptBound t)
     (Finsupp.single 0 1 + Finsupp.single 1 2 + Finsupp.single 2 t)
     (fun i ↦ by fin_cases i <;> simp [rp1Rp2CptBound]) h0
+
 /-- Degree-`i` graded piece of `(ZMod 2)[x, y, z] / (x ^ 2, y ^ 3, z ^ (t + 1))`. -/
 noncomputable abbrev rp1Rp2CptGradedPiece (t : ℕ) (i : ℕ) :
     Submodule (ZMod 2) (MvPolynomial (Fin 3) (ZMod 2) ⧸ rp1Rp2CptIdeal t) :=
   purePowerGradedPiece rp1Rp2CptWeight (rp1Rp2CptBound t) i
+
 /-- The degree-`1` generator `x̄` of `rp1Rp2CptGradedPiece t`. -/
 noncomputable abbrev rp1Rp2CptGenX (t : ℕ) : rp1Rp2CptGradedPiece t 1 :=
   purePowerGradedGen rp1Rp2CptWeight (rp1Rp2CptBound t) 0
+
 /-- The degree-`1` generator `ȳ` of `rp1Rp2CptGradedPiece t`. -/
 noncomputable abbrev rp1Rp2CptGenY (t : ℕ) : rp1Rp2CptGradedPiece t 1 :=
   purePowerGradedGen rp1Rp2CptWeight (rp1Rp2CptBound t) 1
+
 /-- The degree-`2` generator `z̄` of `rp1Rp2CptGradedPiece t`. -/
 noncomputable abbrev rp1Rp2CptGenZ (t : ℕ) : rp1Rp2CptGradedPiece t 2 :=
   purePowerGradedGen rp1Rp2CptWeight (rp1Rp2CptBound t) 2
+
 /-- In `(ZMod 2)[x, y, z] / (x^2, y^3, z^{t+1})`, the degree-`(2t + 3)` inverse Stiefel–Whitney
 class of `rp1Rp2CptSWSeq x̄ ȳ z̄` is nonzero for every rank `d ≥ 5`. -/
 theorem rp1Rp2CptGradedInvSW_ne_zero {d : ℕ} (hd : 5 ≤ d) (t : ℕ) :

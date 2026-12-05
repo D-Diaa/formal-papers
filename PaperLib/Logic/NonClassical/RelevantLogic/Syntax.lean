@@ -111,15 +111,19 @@ lemma complexity_def (φ : RelevantFormula α) :
 
 /-- Connective complexity of an atomic variable is `0`. -/
 @[simp, grind =] theorem complexity_var (a : α) : (var a).complexity = 0 := rfl
+
 /-- Connective complexity of `φ.and ψ` is `φ.complexity + ψ.complexity + 1`. -/
 @[simp, grind =] theorem complexity_and (φ ψ : RelevantFormula α) :
     (φ.and ψ).complexity = φ.complexity + ψ.complexity + 1 := rfl
+
 /-- Connective complexity of `φ.or ψ` is `φ.complexity + ψ.complexity + 1`. -/
 @[simp, grind =] theorem complexity_or (φ ψ : RelevantFormula α) :
     (φ.or ψ).complexity = φ.complexity + ψ.complexity + 1 := rfl
+
 /-- Connective complexity of `φ.neg` is `φ.complexity + 1`. -/
 @[simp, grind =] theorem complexity_neg (φ : RelevantFormula α) :
     φ.neg.complexity = φ.complexity + 1 := rfl
+
 /-- Connective complexity of `φ.imp ψ` is `φ.complexity + ψ.complexity + 1`. -/
 @[simp, grind =] theorem complexity_imp (φ ψ : RelevantFormula α) :
     (φ.imp ψ).complexity = φ.complexity + ψ.complexity + 1 := rfl
@@ -138,14 +142,18 @@ lemma firstVar_def (φ : RelevantFormula α) :
 
 /-- Leftmost variable of `var a` is `a`. -/
 @[simp, grind =] theorem firstVar_var (a : α) : (var a).firstVar = a := rfl
+
 /-- Leftmost variable of `φ.and ψ` is `φ.firstVar`. -/
 @[simp, grind =] theorem firstVar_and (φ ψ : RelevantFormula α) :
     (φ.and ψ).firstVar = φ.firstVar := rfl
+
 /-- Leftmost variable of `φ.or ψ` is `φ.firstVar`. -/
 @[simp, grind =] theorem firstVar_or (φ ψ : RelevantFormula α) :
     (φ.or ψ).firstVar = φ.firstVar := rfl
+
 /-- Leftmost variable of `φ.neg` is `φ.firstVar`. -/
 @[simp, grind =] theorem firstVar_neg (φ : RelevantFormula α) : φ.neg.firstVar = φ.firstVar := rfl
+
 /-- Leftmost variable of `φ.imp ψ` is `φ.firstVar`. -/
 @[simp, grind =] theorem firstVar_imp (φ ψ : RelevantFormula α) :
     (φ.imp ψ).firstVar = φ.firstVar := rfl
@@ -165,14 +173,18 @@ lemma varList_def (φ : RelevantFormula α) :
 
 /-- Variable occurrence list of `var a` is `[a]`. -/
 @[simp, grind =] theorem varList_var (a : α) : (var a).varList = [a] := rfl
+
 /-- Variable occurrence list of `φ.and ψ` is `φ.varList ++ ψ.varList`. -/
 @[simp, grind =] theorem varList_and (φ ψ : RelevantFormula α) :
     (φ.and ψ).varList = φ.varList ++ ψ.varList := rfl
+
 /-- Variable occurrence list of `φ.or ψ` is `φ.varList ++ ψ.varList`. -/
 @[simp, grind =] theorem varList_or (φ ψ : RelevantFormula α) :
     (φ.or ψ).varList = φ.varList ++ ψ.varList := rfl
+
 /-- Variable occurrence list of `φ.neg` is `φ.varList`. -/
 @[simp, grind =] theorem varList_neg (φ : RelevantFormula α) : φ.neg.varList = φ.varList := rfl
+
 /-- Variable occurrence list of `φ.imp ψ` is `φ.varList ++ ψ.varList`. -/
 @[simp, grind =] theorem varList_imp (φ ψ : RelevantFormula α) :
     (φ.imp ψ).varList = φ.varList ++ ψ.varList := rfl
@@ -203,14 +215,18 @@ lemma varSet_def (φ : RelevantFormula α) :
 
 /-- Variable set of `var a` is `{a}`. -/
 @[simp, grind =] theorem varSet_var (a : α) : (var a).varSet = {a} := rfl
+
 /-- Variable set of `φ.and ψ` is `φ.varSet ∪ ψ.varSet`. -/
 @[simp, grind =] theorem varSet_and (φ ψ : RelevantFormula α) :
     (φ.and ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 /-- Variable set of `φ.or ψ` is `φ.varSet ∪ ψ.varSet`. -/
 @[simp, grind =] theorem varSet_or (φ ψ : RelevantFormula α) :
     (φ.or ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 /-- Variable set of `φ.neg` is `φ.varSet`. -/
 @[simp, grind =] theorem varSet_neg (φ : RelevantFormula α) : φ.neg.varSet = φ.varSet := rfl
+
 /-- Variable set of `φ.imp ψ` is `φ.varSet ∪ ψ.varSet`. -/
 @[simp, grind =] theorem varSet_imp (φ ψ : RelevantFormula α) :
     (φ.imp ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
@@ -263,15 +279,19 @@ lemma map_def (f : α → β) (φ : RelevantFormula α) :
 
 /-- Variable renaming on `var a` applies `f` to `a`. -/
 @[simp, grind =] theorem map_var (f : α → β) (a : α) : (var a).map f = var (f a) := rfl
+
 /-- Variable renaming distributes over `RelevantFormula.and`. -/
 @[simp, grind =] theorem map_and (f : α → β) (φ ψ : RelevantFormula α) :
     (φ.and ψ).map f = (φ.map f).and (ψ.map f) := rfl
+
 /-- Variable renaming distributes over `RelevantFormula.or`. -/
 @[simp, grind =] theorem map_or (f : α → β) (φ ψ : RelevantFormula α) :
     (φ.or ψ).map f = (φ.map f).or (ψ.map f) := rfl
+
 /-- Variable renaming commutes with `RelevantFormula.neg`. -/
 @[simp, grind =] theorem map_neg (f : α → β) (φ : RelevantFormula α) :
     φ.neg.map f = (φ.map f).neg := rfl
+
 /-- Variable renaming distributes over `RelevantFormula.imp`. -/
 @[simp, grind =] theorem map_imp (f : α → β) (φ ψ : RelevantFormula α) :
     (φ.imp ψ).map f = (φ.map f).imp (ψ.map f) := rfl
@@ -349,17 +369,22 @@ def mapEquiv (e : α ≃ β) : RelevantFormula α ≃ RelevantFormula β where
 /-- Definitional expansion of `RelevantFormula.mapEquiv`. -/
 lemma mapEquiv_def (e : α ≃ β) :
     mapEquiv e = ⟨map e, map e.symm, (mapEquiv e).left_inv, (mapEquiv e).right_inv⟩ := rfl
+
 /-- Applying `mapEquiv e` to `φ` evaluates to `φ.map e`. -/
 @[simp, grind =] theorem mapEquiv_apply (e : α ≃ β) (φ : RelevantFormula α) :
     mapEquiv e φ = φ.map e := rfl
+
 /-- Applying `(mapEquiv e).symm` to `ψ` evaluates to `ψ.map e.symm`. -/
 @[simp, grind =] theorem mapEquiv_symm_apply (e : α ≃ β) (ψ : RelevantFormula β) :
     (mapEquiv e).symm ψ = ψ.map e.symm := rfl
+
 /-- Symmetry of `mapEquiv` commutes with symmetry of the underlying equivalence. -/
 theorem mapEquiv_symm (e : α ≃ β) : (mapEquiv e).symm = mapEquiv e.symm := rfl
+
 /-- `mapEquiv` sends the identity equivalence to the identity equivalence on formulas. -/
 @[simp] theorem mapEquiv_refl :
     mapEquiv (Equiv.refl α) = Equiv.refl (RelevantFormula α) := by ext φ; simp
+
 /-- `mapEquiv` preserves composition of equivalences. -/
 theorem mapEquiv_trans (e₁ : α ≃ β) (e₂ : β ≃ γ) :
     (mapEquiv e₁).trans (mapEquiv e₂) = mapEquiv (e₁.trans e₂) := by
@@ -384,15 +409,19 @@ lemma subst_def (σ : α → RelevantFormula β) (φ : RelevantFormula α) :
 /-- Plain substitution on `var a` returns `σ a`. -/
 @[simp, grind =] theorem subst_var (σ : α → RelevantFormula β) (a : α) :
     (var a).subst σ = σ a := rfl
+
 /-- Plain substitution distributes over `RelevantFormula.and`. -/
 @[simp, grind =] theorem subst_and (σ : α → RelevantFormula β) (φ ψ : RelevantFormula α) :
     (φ.and ψ).subst σ = (φ.subst σ).and (ψ.subst σ) := rfl
+
 /-- Plain substitution distributes over `RelevantFormula.or`. -/
 @[simp, grind =] theorem subst_or (σ : α → RelevantFormula β) (φ ψ : RelevantFormula α) :
     (φ.or ψ).subst σ = (φ.subst σ).or (ψ.subst σ) := rfl
+
 /-- Plain substitution commutes with `RelevantFormula.neg`. -/
 @[simp, grind =] theorem subst_neg (σ : α → RelevantFormula β) (φ : RelevantFormula α) :
     φ.neg.subst σ = (φ.subst σ).neg := rfl
+
 /-- Plain substitution distributes over `RelevantFormula.imp`. -/
 @[simp, grind =] theorem subst_imp (σ : α → RelevantFormula β) (φ ψ : RelevantFormula α) :
     (φ.imp ψ).subst σ = (φ.subst σ).imp (ψ.subst σ) := rfl
@@ -506,30 +535,37 @@ lemma trans_def {φ ψ χ : RelevantFormula α} (occ₁ : SubformulaOcc φ ψ)
 /-- Left identity of `SubformulaOcc.trans` at `SubformulaOcc.here`. -/
 @[simp, grind =] theorem here_trans {φ ψ : RelevantFormula α} (occ : SubformulaOcc φ ψ) :
     SubformulaOcc.here.trans occ = occ := rfl
+
 /-- Concatenating `andLeft occ₁` with `occ₂` steps into the left conjunct. -/
 @[simp, grind =] theorem andLeft_trans {φ₁ φ₂ ψ χ : RelevantFormula α}
     (occ₁ : SubformulaOcc φ₁ ψ) (occ₂ : SubformulaOcc ψ χ) :
     (andLeft (φ₂ := φ₂) occ₁).trans occ₂ = andLeft (occ₁.trans occ₂) := rfl
+
 /-- Concatenating `andRight occ₁` with `occ₂` steps into the right conjunct. -/
 @[simp, grind =] theorem andRight_trans {φ₁ φ₂ ψ χ : RelevantFormula α}
     (occ₁ : SubformulaOcc φ₂ ψ) (occ₂ : SubformulaOcc ψ χ) :
     (andRight (φ₁ := φ₁) occ₁).trans occ₂ = andRight (occ₁.trans occ₂) := rfl
+
 /-- Concatenating `orLeft occ₁` with `occ₂` steps into the left disjunct. -/
 @[simp, grind =] theorem orLeft_trans {φ₁ φ₂ ψ χ : RelevantFormula α}
     (occ₁ : SubformulaOcc φ₁ ψ) (occ₂ : SubformulaOcc ψ χ) :
     (orLeft (φ₂ := φ₂) occ₁).trans occ₂ = orLeft (occ₁.trans occ₂) := rfl
+
 /-- Concatenating `orRight occ₁` with `occ₂` steps into the right disjunct. -/
 @[simp, grind =] theorem orRight_trans {φ₁ φ₂ ψ χ : RelevantFormula α}
     (occ₁ : SubformulaOcc φ₂ ψ) (occ₂ : SubformulaOcc ψ χ) :
     (orRight (φ₁ := φ₁) occ₁).trans occ₂ = orRight (occ₁.trans occ₂) := rfl
+
 /-- Concatenating `negSub occ₁` with `occ₂` steps under negation. -/
 @[simp, grind =] theorem negSub_trans {φ ψ χ : RelevantFormula α}
     (occ₁ : SubformulaOcc φ ψ) (occ₂ : SubformulaOcc ψ χ) :
     (negSub occ₁).trans occ₂ = negSub (occ₁.trans occ₂) := rfl
+
 /-- Concatenating `impLeft occ₁` with `occ₂` steps into the antecedent. -/
 @[simp, grind =] theorem impLeft_trans {φ₁ φ₂ ψ χ : RelevantFormula α}
     (occ₁ : SubformulaOcc φ₁ ψ) (occ₂ : SubformulaOcc ψ χ) :
     (impLeft (φ₂ := φ₂) occ₁).trans occ₂ = impLeft (occ₁.trans occ₂) := rfl
+
 /-- Concatenating `impRight occ₁` with `occ₂` steps into the consequent. -/
 @[simp, grind =] theorem impRight_trans {φ₁ φ₂ ψ χ : RelevantFormula α}
     (occ₁ : SubformulaOcc φ₂ ψ) (occ₂ : SubformulaOcc ψ χ) :
@@ -567,24 +603,31 @@ lemma map_def (f : α → β) {φ ψ : RelevantFormula α} (occ : SubformulaOcc 
 /-- `SubformulaOcc.map` preserves `SubformulaOcc.here`. -/
 @[simp, grind =] theorem map_here (f : α → β) (φ : RelevantFormula α) :
     (here (φ := φ)).map f = here := rfl
+
 /-- `SubformulaOcc.map` commutes with `SubformulaOcc.andLeft`. -/
 @[simp, grind =] theorem map_andLeft (f : α → β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₁ ψ) : (andLeft (φ₂ := φ₂) occ).map f = andLeft (occ.map f) := rfl
+
 /-- `SubformulaOcc.map` commutes with `SubformulaOcc.andRight`. -/
 @[simp, grind =] theorem map_andRight (f : α → β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₂ ψ) : (andRight (φ₁ := φ₁) occ).map f = andRight (occ.map f) := rfl
+
 /-- `SubformulaOcc.map` commutes with `SubformulaOcc.orLeft`. -/
 @[simp, grind =] theorem map_orLeft (f : α → β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₁ ψ) : (orLeft (φ₂ := φ₂) occ).map f = orLeft (occ.map f) := rfl
+
 /-- `SubformulaOcc.map` commutes with `SubformulaOcc.orRight`. -/
 @[simp, grind =] theorem map_orRight (f : α → β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₂ ψ) : (orRight (φ₁ := φ₁) occ).map f = orRight (occ.map f) := rfl
+
 /-- `SubformulaOcc.map` commutes with `SubformulaOcc.negSub`. -/
 @[simp, grind =] theorem map_negSub (f : α → β) {φ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ ψ) : (negSub occ).map f = negSub (occ.map f) := rfl
+
 /-- `SubformulaOcc.map` commutes with `SubformulaOcc.impLeft`. -/
 @[simp, grind =] theorem map_impLeft (f : α → β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₁ ψ) : (impLeft (φ₂ := φ₂) occ).map f = impLeft (occ.map f) := rfl
+
 /-- `SubformulaOcc.map` commutes with `SubformulaOcc.impRight`. -/
 @[simp, grind =] theorem map_impRight (f : α → β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₂ ψ) : (impRight (φ₁ := φ₁) occ).map f = impRight (occ.map f) := rfl
@@ -617,29 +660,36 @@ lemma subst_def (σ : α → RelevantFormula β) {φ ψ : RelevantFormula α}
 /-- `SubformulaOcc.subst` preserves `SubformulaOcc.here`. -/
 @[simp, grind =] theorem subst_here (σ : α → RelevantFormula β) (φ : RelevantFormula α) :
     (here (φ := φ)).subst σ = here := rfl
+
 /-- `SubformulaOcc.subst` commutes with `SubformulaOcc.andLeft`. -/
 @[simp, grind =] theorem subst_andLeft (σ : α → RelevantFormula β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₁ ψ) :
     (andLeft (φ₂ := φ₂) occ).subst σ = andLeft (occ.subst σ) := rfl
+
 /-- `SubformulaOcc.subst` commutes with `SubformulaOcc.andRight`. -/
 @[simp, grind =] theorem subst_andRight (σ : α → RelevantFormula β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₂ ψ) :
     (andRight (φ₁ := φ₁) occ).subst σ = andRight (occ.subst σ) := rfl
+
 /-- `SubformulaOcc.subst` commutes with `SubformulaOcc.orLeft`. -/
 @[simp, grind =] theorem subst_orLeft (σ : α → RelevantFormula β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₁ ψ) :
     (orLeft (φ₂ := φ₂) occ).subst σ = orLeft (occ.subst σ) := rfl
+
 /-- `SubformulaOcc.subst` commutes with `SubformulaOcc.orRight`. -/
 @[simp, grind =] theorem subst_orRight (σ : α → RelevantFormula β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₂ ψ) :
     (orRight (φ₁ := φ₁) occ).subst σ = orRight (occ.subst σ) := rfl
+
 /-- `SubformulaOcc.subst` commutes with `SubformulaOcc.negSub`. -/
 @[simp, grind =] theorem subst_negSub (σ : α → RelevantFormula β) {φ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ ψ) : (negSub occ).subst σ = negSub (occ.subst σ) := rfl
+
 /-- `SubformulaOcc.subst` commutes with `SubformulaOcc.impLeft`. -/
 @[simp, grind =] theorem subst_impLeft (σ : α → RelevantFormula β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₁ ψ) :
     (impLeft (φ₂ := φ₂) occ).subst σ = impLeft (occ.subst σ) := rfl
+
 /-- `SubformulaOcc.subst` commutes with `SubformulaOcc.impRight`. -/
 @[simp, grind =] theorem subst_impRight (σ : α → RelevantFormula β) {φ₁ φ₂ ψ : RelevantFormula α}
     (occ : SubformulaOcc φ₂ ψ) :
@@ -725,19 +775,23 @@ def IsSubformula (φ ψ : RelevantFormula α) : Prop := Nonempty (SubformulaOcc 
 /-- Definitional expansion of `RelevantFormula.IsSubformula`. -/
 lemma isSubformula_def (φ ψ : RelevantFormula α) :
     IsSubformula φ ψ = Nonempty (SubformulaOcc φ ψ) := rfl
+
 /-- Characterization of `RelevantFormula.IsSubformula` as nonemptiness of `SubformulaOcc`. -/
 @[simp, grind =] theorem isSubformula_iff {φ ψ : RelevantFormula α} :
     IsSubformula φ ψ ↔ Nonempty (SubformulaOcc φ ψ) := Iff.rfl
 
 /-- Reflexivity of `RelevantFormula.IsSubformula`. -/
 theorem IsSubformula.refl (φ : RelevantFormula α) : IsSubformula φ φ := ⟨.here⟩
+
 /-- Transitivity of `RelevantFormula.IsSubformula`. -/
 theorem IsSubformula.trans {φ ψ χ : RelevantFormula α}
     (h₁ : IsSubformula φ ψ) (h₂ : IsSubformula ψ χ) : IsSubformula φ χ :=
   let ⟨occ₁⟩ := h₁; let ⟨occ₂⟩ := h₂; ⟨occ₁.trans occ₂⟩
+
 /-- Every subformula of `φ` has its variable set contained in `φ.varSet`. -/
 theorem IsSubformula.varSet_subset {φ ψ : RelevantFormula α} (h : IsSubformula φ ψ) :
     ψ.varSet ⊆ φ.varSet := let ⟨occ⟩ := h; occ.varSet_subset
+
 /-- Every subformula of `φ` has connective complexity at most `φ.complexity`. -/
 theorem IsSubformula.complexity_le {φ ψ : RelevantFormula α} (h : IsSubformula φ ψ) :
     ψ.complexity ≤ φ.complexity := let ⟨occ⟩ := h; occ.complexity_le
@@ -791,15 +845,19 @@ lemma evalBool_def (v : α → Bool) (φ : RelevantFormula α) :
 
 /-- Boolean evaluation of `var a` under `v` returns `v a`. -/
 @[simp, grind =] theorem evalBool_var (v : α → Bool) (a : α) : (var a).evalBool v = v a := rfl
+
 /-- Boolean evaluation of `φ.and ψ` is `φ.evalBool v && ψ.evalBool v`. -/
 @[simp, grind =] theorem evalBool_and (v : α → Bool) (φ ψ : RelevantFormula α) :
     (φ.and ψ).evalBool v = (φ.evalBool v && ψ.evalBool v) := rfl
+
 /-- Boolean evaluation of `φ.or ψ` is `φ.evalBool v || ψ.evalBool v`. -/
 @[simp, grind =] theorem evalBool_or (v : α → Bool) (φ ψ : RelevantFormula α) :
     (φ.or ψ).evalBool v = (φ.evalBool v || ψ.evalBool v) := rfl
+
 /-- Boolean evaluation of `φ.neg` is `!φ.evalBool v`. -/
 @[simp, grind =] theorem evalBool_neg (v : α → Bool) (φ : RelevantFormula α) :
     φ.neg.evalBool v = !φ.evalBool v := rfl
+
 /-- Boolean evaluation of `φ.imp ψ` is `!φ.evalBool v || ψ.evalBool v`. -/
 @[simp, grind =] theorem evalBool_imp (v : α → Bool) (φ ψ : RelevantFormula α) :
     (φ.imp ψ).evalBool v = (!φ.evalBool v || ψ.evalBool v) := rfl
@@ -848,30 +906,38 @@ lemma toPropForm_def (φ : RelevantFormula α) :
 
 /-- `toPropForm` sends `var a` to `PropForm.var a`. -/
 @[simp, grind =] theorem toPropForm_var (a : α) : (var a).toPropForm = .var a := rfl
+
 /-- `toPropForm` sends `φ.and ψ` to `φ.toPropForm.and ψ.toPropForm`. -/
 @[simp, grind =] theorem toPropForm_and (φ ψ : RelevantFormula α) :
     (φ.and ψ).toPropForm = φ.toPropForm.and ψ.toPropForm := rfl
+
 /-- `toPropForm` sends `φ.or ψ` to `φ.toPropForm.or ψ.toPropForm`. -/
 @[simp, grind =] theorem toPropForm_or (φ ψ : RelevantFormula α) :
     (φ.or ψ).toPropForm = φ.toPropForm.or ψ.toPropForm := rfl
+
 /-- `toPropForm` sends `φ.neg` to `φ.toPropForm.neg`. -/
 @[simp, grind =] theorem toPropForm_neg (φ : RelevantFormula α) :
     φ.neg.toPropForm = φ.toPropForm.neg := rfl
+
 /-- `toPropForm` sends `φ.imp ψ` to `φ.toPropForm.imp ψ.toPropForm`. -/
 @[simp, grind =] theorem toPropForm_imp (φ ψ : RelevantFormula α) :
     (φ.imp ψ).toPropForm = φ.toPropForm.imp ψ.toPropForm := rfl
+
 /-- `toPropForm` preserves the exact set of occurring propositional variables. -/
 @[simp, grind =] theorem varSet_toPropForm (φ : RelevantFormula α) :
     φ.toPropForm.varSet = φ.varSet := by induction φ <;> simp [*]
+
 /-- `toPropForm` commutes with Boolean truth evaluation under every valuation `v : α → Bool`. -/
 @[simp, grind =] theorem eval_toPropForm (v : α → Bool) (φ : RelevantFormula α) :
     φ.toPropForm.eval v = φ.evalBool v := by induction φ <;> simp [*]
 
 /-- Classical tautology predicate: `φ` evaluates to `true` under every Boolean valuation `v`. -/
 def IsClassicalTautology (φ : RelevantFormula α) : Prop := ∀ v : α → Bool, φ.evalBool v = true
+
 /-- Definitional expansion of `RelevantFormula.IsClassicalTautology`. -/
 lemma isClassicalTautology_def (φ : RelevantFormula α) :
     φ.IsClassicalTautology = ∀ v : α → Bool, φ.evalBool v = true := rfl
+
 /-- Characterization of `RelevantFormula.IsClassicalTautology`. -/
 @[simp, grind =] theorem isClassicalTautology_iff {φ : RelevantFormula α} :
     φ.IsClassicalTautology ↔ ∀ v : α → Bool, φ.evalBool v = true := Iff.rfl
@@ -892,8 +958,10 @@ theorem IsClassicalTautology.map {φ : RelevantFormula α} (h : φ.IsClassicalTa
 /-- Classical propositional logic $\mathbf{CL}$ over `α`, viewed as the set of all classical
 tautologies in `RelevantFormula α`. -/
 def classicalLogic (α : Type u) : Set (RelevantFormula α) := {φ | φ.IsClassicalTautology}
+
 /-- Definitional expansion of `RelevantFormula.classicalLogic`. -/
 lemma classicalLogic_def (α : Type u) : classicalLogic α = {φ | φ.IsClassicalTautology} := rfl
+
 /-- Membership characterization for `RelevantFormula.classicalLogic`. -/
 @[simp, grind =] theorem mem_classicalLogic_iff {φ : RelevantFormula α} :
     φ ∈ classicalLogic α ↔ φ.IsClassicalTautology := Iff.rfl
@@ -907,6 +975,7 @@ def ClassicalEntails (X : Set (RelevantFormula α)) (φ : RelevantFormula α) : 
 lemma classicalEntails_def (X : Set (RelevantFormula α)) (φ : RelevantFormula α) :
     ClassicalEntails X φ =
       ∀ v : α → Bool, (∀ ψ ∈ X, ψ.evalBool v = true) → φ.evalBool v = true := rfl
+
 /-- Characterization of `RelevantFormula.ClassicalEntails`. -/
 @[simp, grind =] theorem classicalEntails_iff {X : Set (RelevantFormula α)}
     {φ : RelevantFormula α} :
@@ -975,9 +1044,11 @@ In Standefer's classification, plain-substitution closure is the base requiremen
 propositional logic. -/
 def IsPlainSubstClosed (L : Set (RelevantFormula α)) : Prop :=
   ∀ ⦃φ⦄, φ ∈ L → ∀ σ : α → RelevantFormula α, φ.subst σ ∈ L
+
 /-- Definitional expansion of `RelevantFormula.IsPlainSubstClosed`. -/
 lemma isPlainSubstClosed_def (L : Set (RelevantFormula α)) :
     IsPlainSubstClosed L = ∀ ⦃φ⦄, φ ∈ L → ∀ σ : α → RelevantFormula α, φ.subst σ ∈ L := rfl
+
 /-- Characterization of `RelevantFormula.IsPlainSubstClosed`. -/
 @[simp, grind =] theorem isPlainSubstClosed_iff {L : Set (RelevantFormula α)} :
     IsPlainSubstClosed L ↔ ∀ ⦃φ⦄, φ ∈ L → ∀ σ : α → RelevantFormula α, φ.subst σ ∈ L := Iff.rfl
@@ -985,6 +1056,7 @@ lemma isPlainSubstClosed_def (L : Set (RelevantFormula α)) :
 /-- Applying a plain substitution preserves membership in a plain-substitution-closed set `L`. -/
 theorem IsPlainSubstClosed.subst_mem {L : Set (RelevantFormula α)} (hL : IsPlainSubstClosed L)
     {φ : RelevantFormula α} (hφ : φ ∈ L) (σ : α → RelevantFormula α) : φ.subst σ ∈ L := hL hφ σ
+
 /-- Applying a variable renaming preserves membership in a plain-substitution-closed set `L`. -/
 theorem IsPlainSubstClosed.map_mem {L : Set (RelevantFormula α)} (hL : IsPlainSubstClosed L)
     {φ : RelevantFormula α} (hφ : φ ∈ L) (f : α → α) : φ.map f ∈ L := by
@@ -994,10 +1066,12 @@ theorem IsPlainSubstClosed.map_mem {L : Set (RelevantFormula α)} (hL : IsPlainS
 antecedent `φ` and consequent `ψ` share at least one propositional variable. -/
 def HasVariableSharing (L : Set (RelevantFormula α)) : Prop :=
   ∀ ⦃φ ψ⦄, RelevantFormula.imp φ ψ ∈ L → (φ.varSet ∩ ψ.varSet).Nonempty
+
 /-- Definitional expansion of `RelevantFormula.HasVariableSharing`. -/
 lemma hasVariableSharing_def (L : Set (RelevantFormula α)) :
     HasVariableSharing L =
       ∀ ⦃φ ψ⦄, RelevantFormula.imp φ ψ ∈ L → (φ.varSet ∩ ψ.varSet).Nonempty := rfl
+
 /-- Characterization of `RelevantFormula.HasVariableSharing`. -/
 @[simp, grind =] theorem hasVariableSharing_iff {L : Set (RelevantFormula α)} :
     HasVariableSharing L ↔
@@ -1006,9 +1080,11 @@ lemma hasVariableSharing_def (L : Set (RelevantFormula α)) :
 /-- Closure of a formula set `L` under adjunction: from `φ ∈ L` and `ψ ∈ L`, infer `φ.and ψ ∈ L`. -/
 def IsClosedAdjunction (L : Set (RelevantFormula α)) : Prop :=
   ∀ ⦃φ ψ⦄, φ ∈ L → ψ ∈ L → RelevantFormula.and φ ψ ∈ L
+
 /-- Definitional expansion of `RelevantFormula.IsClosedAdjunction`. -/
 lemma isClosedAdjunction_def (L : Set (RelevantFormula α)) :
     IsClosedAdjunction L = ∀ ⦃φ ψ⦄, φ ∈ L → ψ ∈ L → RelevantFormula.and φ ψ ∈ L := rfl
+
 /-- Characterization of `RelevantFormula.IsClosedAdjunction`. -/
 @[simp, grind =] theorem isClosedAdjunction_iff {L : Set (RelevantFormula α)} :
     IsClosedAdjunction L ↔ ∀ ⦃φ ψ⦄, φ ∈ L → ψ ∈ L → RelevantFormula.and φ ψ ∈ L := Iff.rfl
@@ -1017,9 +1093,11 @@ lemma isClosedAdjunction_def (L : Set (RelevantFormula α)) :
 `ψ ∈ L`. -/
 def IsClosedModusPonens (L : Set (RelevantFormula α)) : Prop :=
   ∀ ⦃φ ψ⦄, φ ∈ L → RelevantFormula.imp φ ψ ∈ L → ψ ∈ L
+
 /-- Definitional expansion of `RelevantFormula.IsClosedModusPonens`. -/
 lemma isClosedModusPonens_def (L : Set (RelevantFormula α)) :
     IsClosedModusPonens L = ∀ ⦃φ ψ⦄, φ ∈ L → RelevantFormula.imp φ ψ ∈ L → ψ ∈ L := rfl
+
 /-- Characterization of `RelevantFormula.IsClosedModusPonens`. -/
 @[simp, grind =] theorem isClosedModusPonens_iff {L : Set (RelevantFormula α)} :
     IsClosedModusPonens L ↔ ∀ ⦃φ ψ⦄, φ ∈ L → RelevantFormula.imp φ ψ ∈ L → ψ ∈ L := Iff.rfl
@@ -1028,15 +1106,19 @@ lemma isClosedModusPonens_def (L : Set (RelevantFormula α)) :
 enjoys the variable-sharing property. -/
 def IsProtoRelevantLogic (L : Set (RelevantFormula α)) : Prop :=
   IsPlainSubstClosed L ∧ HasVariableSharing L
+
 /-- Definitional expansion of `RelevantFormula.IsProtoRelevantLogic`. -/
 lemma isProtoRelevantLogic_def (L : Set (RelevantFormula α)) :
     IsProtoRelevantLogic L = (IsPlainSubstClosed L ∧ HasVariableSharing L) := rfl
+
 /-- Characterization of `RelevantFormula.IsProtoRelevantLogic`. -/
 @[simp, grind =] theorem isProtoRelevantLogic_iff {L : Set (RelevantFormula α)} :
     IsProtoRelevantLogic L ↔ IsPlainSubstClosed L ∧ HasVariableSharing L := Iff.rfl
+
 /-- A proto-relevant logic is closed under plain uniform substitutions. -/
 theorem IsProtoRelevantLogic.isPlainSubstClosed {L : Set (RelevantFormula α)}
     (h : IsProtoRelevantLogic L) : IsPlainSubstClosed L := h.1
+
 /-- A proto-relevant logic satisfies the variable-sharing property. -/
 theorem IsProtoRelevantLogic.hasVariableSharing {L : Set (RelevantFormula α)}
     (h : IsProtoRelevantLogic L) : HasVariableSharing L := h.2
@@ -1045,10 +1127,12 @@ theorem IsProtoRelevantLogic.hasVariableSharing {L : Set (RelevantFormula α)}
 under modus ponens and adjunction. -/
 def IsRelevantLogic (L : Set (RelevantFormula α)) : Prop :=
   IsProtoRelevantLogic L ∧ IsClosedModusPonens L ∧ IsClosedAdjunction L
+
 /-- Definitional expansion of `RelevantFormula.IsRelevantLogic`. -/
 lemma isRelevantLogic_def (L : Set (RelevantFormula α)) :
     IsRelevantLogic L =
       (IsProtoRelevantLogic L ∧ IsClosedModusPonens L ∧ IsClosedAdjunction L) := rfl
+
 /-- Characterization of `RelevantFormula.IsRelevantLogic`. -/
 @[simp, grind =] theorem isRelevantLogic_iff {L : Set (RelevantFormula α)} :
     IsRelevantLogic L ↔
@@ -1057,15 +1141,19 @@ lemma isRelevantLogic_def (L : Set (RelevantFormula α)) :
 /-- Every relevant logic is a proto-relevant logic. -/
 theorem IsRelevantLogic.isProtoRelevantLogic {L : Set (RelevantFormula α)}
     (h : IsRelevantLogic L) : IsProtoRelevantLogic L := h.1
+
 /-- Every relevant logic is closed under plain uniform substitutions. -/
 theorem IsRelevantLogic.isPlainSubstClosed {L : Set (RelevantFormula α)}
     (h : IsRelevantLogic L) : IsPlainSubstClosed L := h.1.1
+
 /-- Every relevant logic satisfies the variable-sharing property. -/
 theorem IsRelevantLogic.hasVariableSharing {L : Set (RelevantFormula α)}
     (h : IsRelevantLogic L) : HasVariableSharing L := h.1.2
+
 /-- Every relevant logic is closed under modus ponens. -/
 theorem IsRelevantLogic.isClosedModusPonens {L : Set (RelevantFormula α)}
     (h : IsRelevantLogic L) : IsClosedModusPonens L := h.2.1
+
 /-- Every relevant logic is closed under adjunction. -/
 theorem IsRelevantLogic.isClosedAdjunction {L : Set (RelevantFormula α)}
     (h : IsRelevantLogic L) : IsClosedAdjunction L := h.2.2

@@ -480,27 +480,34 @@ theorem somborCoindex_def : G.somborCoindex =
 
 @[simp, grind =] theorem firstZagrebCoindex_top : (⊤ : SimpleGraph V).firstZagrebCoindex = 0 :=
   edgeDegreeCoindexSum_top _ _
+
 @[simp, grind =] theorem secondZagrebCoindex_top : (⊤ : SimpleGraph V).secondZagrebCoindex = 0 :=
   edgeDegreeCoindexSum_top _ _
+
 @[simp, grind =] theorem forgottenCoindex_top : (⊤ : SimpleGraph V).forgottenCoindex = 0 := by
   rw [forgottenCoindex_eq_edgeDegreeCoindexSum, edgeDegreeCoindexSum_top]
+
 @[simp, grind =] theorem somborCoindex_top : (⊤ : SimpleGraph V).somborCoindex = 0 :=
   edgeDegreeCoindexSum_top _ _
 
 @[simp, grind =] theorem firstZagrebCoindex_bot : (⊥ : SimpleGraph V).firstZagrebCoindex = 0 := by
   rw [firstZagrebCoindex_def, edgeDegreeCoindexSum_bot]; simp
+
 @[simp, grind =] theorem secondZagrebCoindex_bot :
     (⊥ : SimpleGraph V).secondZagrebCoindex = 0 := by
   rw [secondZagrebCoindex_def, edgeDegreeCoindexSum_bot]; simp
+
 @[simp, grind =] theorem somborCoindex_bot : (⊥ : SimpleGraph V).somborCoindex = 0 := by
   rw [somborCoindex_def, edgeDegreeCoindexSum_bot]; simp
 
 /-- Unconditional nonnegativity of `firstZagrebCoindex`. -/
 theorem firstZagrebCoindex_nonneg : 0 ≤ G.firstZagrebCoindex :=
   G.edgeDegreeCoindexSum_nonneg _ fun _ _ _ ↦ by positivity
+
 /-- Unconditional nonnegativity of `secondZagrebCoindex`. -/
 theorem secondZagrebCoindex_nonneg : 0 ≤ G.secondZagrebCoindex :=
   G.edgeDegreeCoindexSum_nonneg _ fun _ _ _ ↦ by positivity
+
 /-- Unconditional nonnegativity of `somborCoindex`. -/
 theorem somborCoindex_nonneg : 0 ≤ G.somborCoindex :=
   G.edgeDegreeCoindexSum_nonneg _ fun _ _ _ ↦ Real.sqrt_nonneg _

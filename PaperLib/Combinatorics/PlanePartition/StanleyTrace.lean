@@ -60,6 +60,7 @@ namespace PlanePartition
 private lemma nat_eq_of_forall_lt_iff {a b : ℕ} (h : ∀ k, k < a ↔ k < b) : a = b :=
   le_antisymm (not_lt.mp fun hab ↦ lt_irrefl _ ((h b).mp hab))
     (not_lt.mp fun hba ↦ lt_irrefl _ ((h a).mpr hba))
+
 private lemma strictAnti_fin_of_succ {d : ℕ} {α : Type*} [Preorder α] {f : Fin d → α}
     (h : ∀ (i : ℕ) (hi : i + 1 < d), f ⟨i + 1, hi⟩ < f ⟨i, Nat.lt_of_succ_lt hi⟩) :
     StrictAnti f := by
@@ -67,14 +68,17 @@ private lemma strictAnti_fin_of_succ {d : ℕ} {α : Type*} [Preorder α] {f : F
   induction j, Nat.succ_le_of_lt hij using Nat.le_induction with
   | base => exact h i hj
   | succ k hik ih => exact (h k hj).trans (ih (Nat.lt_of_succ_lt hj) hik)
+
 private lemma getElem_of_eq {α : Type*} {l₁ l₂ : List α} (h : l₁ = l₂) {k : ℕ}
     (hk : k < l₁.length) : l₁[k]'hk = l₂[k]'(h ▸ hk) := by subst h; rfl
+
 private lemma list_sum_map_range (n : ℕ) (f : ℕ → ℕ) :
     ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
   induction n with
   | zero => simp
   | succ n ih =>
     rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]; simp
+
 private lemma lt_card_filter_of_antitone {S : Finset ℕ} {P : ℕ → Prop} [DecidablePred P]
     (hanti : ∀ ⦃a b : ℕ⦄, a ≤ b → P b → P a) (hsupp : ∀ m, P m → m ∈ S) {k : ℕ} :
     k < #{m ∈ S | P m} ↔ P k :=
@@ -91,16 +95,19 @@ private lemma lt_card_filter_of_antitone {S : Finset ℕ} {P : ℕ → Prop} [De
 
 private noncomputable def chainRowLen (μ : ℕ → YoungDiagram)
     (hfin : {k : ℕ | μ k ≠ ⊥}.Finite) (r : ℕ) : ℕ := #{k ∈ hfin.toFinset | r < (μ k).durfee}
+
 private lemma lt_chainRowLen_iff {μ : ℕ → YoungDiagram} (hμ : IsAntitoneDiagramChain μ)
     {r k : ℕ} : k < chainRowLen μ (isAntitoneDiagramChain_iff.mp hμ).2 r ↔ r < (μ k).durfee := by
   obtain ⟨hanti, hfin⟩ := isAntitoneDiagramChain_iff.mp hμ
   exact lt_card_filter_of_antitone
     (fun _ _ hab hb ↦ hb.trans_le (YoungDiagram.durfee_mono (hanti hab)))
     (fun _ hm ↦ hfin.mem_toFinset.mpr (mt YoungDiagram.durfee_eq_zero_iff.mpr (by omega)))
+
 private lemma antitone_chainRowLen {μ : ℕ → YoungDiagram} (hμ : IsAntitoneDiagramChain μ) :
     Antitone (chainRowLen μ (isAntitoneDiagramChain_iff.mp hμ).2) :=
   fun _ _ hr ↦ Finset.card_le_card fun _ hk ↦
     Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hk).1, hr.trans_lt (Finset.mem_filter.mp hk).2⟩
+
 private lemma chainRowLen_eq_zero_of_durfee_le {μ : ℕ → YoungDiagram}
     (hμ : IsAntitoneDiagramChain μ) {r : ℕ} (hr : (μ 0).durfee ≤ r) :
     chainRowLen μ (isAntitoneDiagramChain_iff.mp hμ).2 r = 0 := by
@@ -109,9 +116,11 @@ private lemma chainRowLen_eq_zero_of_durfee_le {μ : ℕ → YoungDiagram}
 private noncomputable def chainRows {α : Type*} (μ : ℕ → YoungDiagram)
     (hfin : {k : ℕ | μ k ≠ ⊥}.Finite) (f : ℕ → ℕ → α) : List (List α) :=
   (List.range (μ 0).durfee).map fun r ↦ (List.range (chainRowLen μ hfin r)).map (f r)
+
 private lemma length_chainRows {α : Type*} (μ : ℕ → YoungDiagram)
     (hfin : {k : ℕ | μ k ≠ ⊥}.Finite) (f : ℕ → ℕ → α) :
     (chainRows μ hfin f).length = (μ 0).durfee := by simp [chainRows]
+
 private lemma getD_chainRows {α : Type*} {μ : ℕ → YoungDiagram} (hμ : IsAntitoneDiagramChain μ)
     (f : ℕ → ℕ → α) (r : ℕ) :
     (chainRows μ (isAntitoneDiagramChain_iff.mp hμ).2 f).getD r [] =
@@ -125,16 +134,19 @@ private lemma getD_chainRows {α : Type*} {μ : ℕ → YoungDiagram} (hμ : IsA
       rw [length_chainRows]; omega
     rw [List.getElem?_eq_none hlen, Option.getD_none,
       chainRowLen_eq_zero_of_durfee_le hμ (not_lt.mp hr)]; rfl
+
 private lemma length_getD_chainRows {α : Type*} {μ : ℕ → YoungDiagram}
     (hμ : IsAntitoneDiagramChain μ) (f : ℕ → ℕ → α) (r : ℕ) :
     ((chainRows μ (isAntitoneDiagramChain_iff.mp hμ).2 f).getD r []).length =
       chainRowLen μ (isAntitoneDiagramChain_iff.mp hμ).2 r := by
   rw [getD_chainRows hμ, List.length_map, List.length_range]
+
 private lemma getElem_getD_chainRows {α : Type*} {μ : ℕ → YoungDiagram}
     (hμ : IsAntitoneDiagramChain μ) (f : ℕ → ℕ → α) {r k : ℕ}
     (hk : k < ((chainRows μ (isAntitoneDiagramChain_iff.mp hμ).2 f).getD r []).length) :
     ((chainRows μ (isAntitoneDiagramChain_iff.mp hμ).2 f).getD r [])[k]'hk = f r k := by
   rw [getElem_of_eq (getD_chainRows hμ f r) hk, List.getElem_map, List.getElem_range]
+
 private lemma length_flatten_chainRows {α : Type*} (μ : ℕ → YoungDiagram)
     (hfin : {k : ℕ | μ k ≠ ⊥}.Finite) (f : ℕ → ℕ → α) :
     (chainRows μ hfin f).flatten.length =
@@ -143,6 +155,7 @@ private lemma length_flatten_chainRows {α : Type*} (μ : ℕ → YoungDiagram)
   have hfn : (List.length ∘ fun r ↦ (List.range (chainRowLen μ hfin r)).map (f r)) =
       chainRowLen μ hfin := by ext r; simp
   rw [hfn, list_sum_map_range]
+
 private lemma sum_map_flatten_chainRows {α : Type*} (μ : ℕ → YoungDiagram)
     (hfin : {k : ℕ | μ k ≠ ⊥}.Finite) (f : ℕ → ℕ → α) (w : α → ℕ) :
     ((chainRows μ hfin f).flatten.map w).sum =
@@ -181,13 +194,16 @@ private lemma isTableauRows_chainRows {α : Type*} [Preorder α] {μ : ℕ → Y
 private noncomputable def chainP (μ : ℕ → YoungDiagram)
     (hfin : {k : ℕ | μ k ≠ ⊥}.Finite) : List (List (ℕ+)ᵒᵈ) :=
   chainRows μ hfin fun r k ↦ OrderDual.toDual (Nat.succPNat ((μ k).frobeniusArm r))
+
 private noncomputable def chainQ (μ : ℕ → YoungDiagram)
     (hfin : {k : ℕ | μ k ≠ ⊥}.Finite) : List (List ℕᵒᵈ) :=
   chainRows μ hfin fun r k ↦ OrderDual.toDual ((μ k).frobeniusLeg r)
+
 private lemma getElem_getD_chainP {μ : ℕ → YoungDiagram} (hμ : IsAntitoneDiagramChain μ)
     {r k : ℕ} (hk : k < ((chainP μ (isAntitoneDiagramChain_iff.mp hμ).2).getD r []).length) :
     ((chainP μ (isAntitoneDiagramChain_iff.mp hμ).2).getD r [])[k]'hk =
       OrderDual.toDual (Nat.succPNat ((μ k).frobeniusArm r)) := getElem_getD_chainRows hμ _ hk
+
 private lemma getElem_getD_chainQ {μ : ℕ → YoungDiagram} (hμ : IsAntitoneDiagramChain μ)
     {r k : ℕ} (hk : k < ((chainQ μ (isAntitoneDiagramChain_iff.mp hμ).2).getD r []).length) :
     ((chainQ μ (isAntitoneDiagramChain_iff.mp hμ).2).getD r [])[k]'hk =
@@ -215,6 +231,7 @@ private lemma isTableauRows_chainQ {μ : ℕ → YoungDiagram} (hμ : IsAntitone
 
 private def tableauColLen {α : Type*} (rows : List (List α)) (k : ℕ) : ℕ :=
   #{r ∈ Finset.range rows.length | k < (rows.getD r []).length}
+
 private lemma length_getD_pos_iff_lt_length {α : Type*} [Preorder α] {rows : List (List α)}
     (hrows : rows.IsTableauRows) {r : ℕ} : 0 < (rows.getD r []).length ↔ r < rows.length :=
   ⟨fun hpos ↦ by
@@ -224,6 +241,7 @@ private lemma length_getD_pos_iff_lt_length {α : Type*} [Preorder α] {rows : L
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr, Option.getD_some,
       List.length_pos_iff]
     exact fun h0 ↦ hrows.nil_notMem (h0 ▸ List.getElem_mem hr)⟩
+
 private lemma lt_tableauColLen_iff {α : Type*} [Preorder α] {rows : List (List α)}
     (hrows : rows.IsTableauRows) {k r : ℕ} :
     r < tableauColLen rows k ↔ k < (rows.getD r []).length :=
@@ -232,9 +250,11 @@ private lemma lt_tableauColLen_iff {α : Type*} [Preorder α] {rows : List (List
       (antitone_nat_of_succ_le (f := fun i ↦ (rows.getD i []).length)
         hrows.length_getD_succ_le hab))
     (fun _ hm ↦ Finset.mem_range.mpr ((length_getD_pos_iff_lt_length hrows).mp (by omega)))
+
 private lemma antitone_tableauColLen {α : Type*} (rows : List (List α)) :
     Antitone (tableauColLen rows) := fun _ _ hk ↦ Finset.card_le_card fun _ hr ↦
   Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hr).1, hk.trans_lt (Finset.mem_filter.mp hr).2⟩
+
 private lemma tableauColLen_eq_zero_of_le {α : Type*} [Preorder α] {rows : List (List α)}
     (hrows : rows.IsTableauRows) {k : ℕ} (hk : (rows.getD 0 []).length ≤ k) :
     tableauColLen rows k = 0 := by
@@ -271,6 +291,7 @@ private lemma durfee_tableauPairToDiagram {P : List (List (ℕ+)ᵒᵈ)} {Q : Li
     (hshape : ∀ r, (P.getD r []).length = (Q.getD r []).length) (k : ℕ) :
     (tableauPairToDiagram hP hQ hshape k).durfee = tableauColLen P k :=
   YoungDiagram.durfee_frobeniusEquiv_symm _
+
 private lemma frobeniusArm_tableauPairToDiagram {P : List (List (ℕ+)ᵒᵈ)} {Q : List (List ℕᵒᵈ)}
     (hP : P.IsTableauRows) (hQ : Q.IsTableauRows)
     (hshape : ∀ r, (P.getD r []).length = (Q.getD r []).length) {k r : ℕ}
@@ -278,6 +299,7 @@ private lemma frobeniusArm_tableauPairToDiagram {P : List (List (ℕ+)ᵒᵈ)} {
     (tableauPairToDiagram hP hQ hshape k).frobeniusArm r =
       PNat.natPred (OrderDual.ofDual ((P.getD r [])[k]'((lt_tableauColLen_iff hP).mp hr))) :=
   YoungDiagram.frobeniusArm_frobeniusEquiv_symm _ ⟨r, hr⟩
+
 private lemma frobeniusLeg_tableauPairToDiagram {P : List (List (ℕ+)ᵒᵈ)} {Q : List (List ℕᵒᵈ)}
     (hP : P.IsTableauRows) (hQ : Q.IsTableauRows)
     (hshape : ∀ r, (P.getD r []).length = (Q.getD r []).length) {k r : ℕ}
@@ -286,6 +308,7 @@ private lemma frobeniusLeg_tableauPairToDiagram {P : List (List (ℕ+)ᵒᵈ)} {
       OrderDual.ofDual ((Q.getD r [])[k]'(by
         rw [← hshape]; exact (lt_tableauColLen_iff hP).mp hr)) :=
   YoungDiagram.frobeniusLeg_frobeniusEquiv_symm _ ⟨r, hr⟩
+
 private lemma sortedLE_getD {α : Type*} [Preorder α] {rows : List (List α)}
     (hrows : rows.IsTableauRows) (r : ℕ) : (rows.getD r []).SortedLE := by
   by_cases hr : r < rows.length
@@ -351,6 +374,7 @@ private lemma chainP_tableauPairToDiagram {P : List (List (ℕ+)ᵒᵈ)} {Q : Li
     (durfee_tableauPairToDiagram hP hQ hshape) fun r k hk ↦ by
       rw [frobeniusArm_tableauPairToDiagram hP hQ hshape ((lt_tableauColLen_iff hP).mpr hk),
         PNat.succPNat_natPred, OrderDual.toDual_ofDual]
+
 private lemma chainQ_tableauPairToDiagram {P : List (List (ℕ+)ᵒᵈ)} {Q : List (List ℕᵒᵈ)}
     (hP : P.IsTableauRows) (hQ : Q.IsTableauRows)
     (hshape : ∀ r, (P.getD r []).length = (Q.getD r []).length) :
@@ -365,6 +389,7 @@ private lemma chainQ_tableauPairToDiagram {P : List (List (ℕ+)ᵒᵈ)} {Q : Li
       have hkP : k < (P.getD r []).length := by rwa [hshape]
       rw [frobeniusLeg_tableauPairToDiagram hP hQ hshape ((lt_tableauColLen_iff hP).mpr hkP),
         OrderDual.toDual_ofDual]
+
 private lemma tableauPairToDiagram_chainPQ {μ : ℕ → YoungDiagram} (hμ : IsAntitoneDiagramChain μ)
     (k : ℕ) :
     tableauPairToDiagram (isTableauRows_chainP hμ) (isTableauRows_chainQ hμ)
@@ -392,6 +417,7 @@ private lemma tableauPairToDiagram_chainPQ {μ : ℕ → YoungDiagram} (hμ : Is
     exact ⟨(hcoords r hr).1.le, (hcoords r hr).2.le⟩
   · rw [durfee_tableauPairToDiagram, hdurf]
   · exact ⟨(hcoords r hr).1.symm.le, (hcoords r hr).2.symm.le⟩
+
 private noncomputable def chainSliceFrobeniusEquiv :
     {μ : ℕ → YoungDiagram // IsAntitoneDiagramChain μ} ≃
       {p : List (List (ℕ+)ᵒᵈ) × List (List ℕᵒᵈ) //
@@ -419,6 +445,7 @@ noncomputable def sliceFrobeniusEquiv :
         p.1.IsTableauRows ∧ p.2.IsTableauRows ∧
           ∀ r, (p.1.getD r []).length = (p.2.getD r []).length} :=
   heightSliceEquiv.toEquiv.trans chainSliceFrobeniusEquiv
+
 private lemma sliceFrobeniusEquiv_val_eq (π : PlanePartition) :
     (sliceFrobeniusEquiv π).1 =
       (chainP π.heightSlice
@@ -428,9 +455,11 @@ private lemma sliceFrobeniusEquiv_val_eq (π : PlanePartition) :
   have hμ : heightSliceEquiv π = ⟨π.heightSlice, π.isAntitoneDiagramChain_heightSlice⟩ :=
     Subtype.ext (funext (heightSliceEquiv_apply π))
   change (chainSliceFrobeniusEquiv (heightSliceEquiv π)).1 = _; rw [hμ]; rfl
+
 /-- The empty plane partition `⊥` maps to the pair of empty tableaux under `sliceFrobeniusEquiv`. -/
 @[simp] theorem sliceFrobeniusEquiv_bot : (sliceFrobeniusEquiv ⊥).1 = ([], []) := by
   rw [sliceFrobeniusEquiv_val_eq]; simp [chainP, chainQ, chainRows]
+
 /-- Column index `k` appears in row `r` of the insertion tableau `(sliceFrobeniusEquiv π).1.1` if
 and only if `r` is strictly less than the Durfee-square size `(π.heightSlice k).durfee`. -/
 theorem lt_length_getD_fst_sliceFrobeniusEquiv (π : PlanePartition) (r k : ℕ) :
@@ -438,11 +467,13 @@ theorem lt_length_getD_fst_sliceFrobeniusEquiv (π : PlanePartition) (r k : ℕ)
   rw [sliceFrobeniusEquiv_val_eq, chainP,
     length_getD_chainRows π.isAntitoneDiagramChain_heightSlice]
   exact lt_chainRowLen_iff π.isAntitoneDiagramChain_heightSlice
+
 /-- Column index `k` appears in row `r` of the recording tableau `(sliceFrobeniusEquiv π).1.2` if
 and only if `r` is strictly less than the Durfee-square size `(π.heightSlice k).durfee`. -/
 theorem lt_length_getD_snd_sliceFrobeniusEquiv (π : PlanePartition) (r k : ℕ) :
     k < ((sliceFrobeniusEquiv π).1.2.getD r []).length ↔ r < (π.heightSlice k).durfee := by
   rw [← (sliceFrobeniusEquiv π).2.2.2 r]; exact lt_length_getD_fst_sliceFrobeniusEquiv π r k
+
 /-- The `(r, k)`-entry of the insertion tableau `(sliceFrobeniusEquiv π).1.1` equals the shifted
 Frobenius arm `Nat.succPNat ((π.heightSlice k).frobeniusArm r)` viewed in `(ℕ+)ᵒᵈ`. -/
 theorem getElem_getD_fst_sliceFrobeniusEquiv (π : PlanePartition) {r k : ℕ}
@@ -452,6 +483,7 @@ theorem getElem_getD_fst_sliceFrobeniusEquiv (π : PlanePartition) {r k : ℕ}
   have heq := congrArg (fun p ↦ p.1.getD r []) (sliceFrobeniusEquiv_val_eq π)
   rw [getElem_of_eq heq hk]
   exact getElem_getD_chainP π.isAntitoneDiagramChain_heightSlice (heq ▸ hk)
+
 /-- The `(r, k)`-entry of the recording tableau `(sliceFrobeniusEquiv π).1.2` equals the Frobenius
 leg `(π.heightSlice k).frobeniusLeg r` viewed in `ℕᵒᵈ`. -/
 theorem getElem_getD_snd_sliceFrobeniusEquiv (π : PlanePartition) {r k : ℕ}
@@ -461,6 +493,7 @@ theorem getElem_getD_snd_sliceFrobeniusEquiv (π : PlanePartition) {r k : ℕ}
   have heq := congrArg (fun p ↦ p.2.getD r []) (sliceFrobeniusEquiv_val_eq π)
   rw [getElem_of_eq heq hk]
   exact getElem_getD_chainQ π.isAntitoneDiagramChain_heightSlice (heq ▸ hk)
+
 private lemma chainRowLen_heightSlice_le_volume (π : PlanePartition) (r : ℕ) :
     chainRowLen π.heightSlice
       (isAntitoneDiagramChain_iff.mp π.isAntitoneDiagramChain_heightSlice).2 r ≤ π.volume := by
@@ -468,6 +501,7 @@ private lemma chainRowLen_heightSlice_le_volume (π : PlanePartition) (r : ℕ) 
   have hmem := (lt_chainRowLen_iff π.isAntitoneDiagramChain_heightSlice).mp hlt
   rw [π.heightSlice_eq_bot_of_volume_le le_rfl, YoungDiagram.durfee_bot] at hmem
   exact Nat.not_lt_zero r hmem
+
 private lemma sum_heightSlice_chainRowLen (π : PlanePartition) (g : ℕ → ℕ → ℕ) :
     ∑ r ∈ Finset.range (π.heightSlice 0).durfee,
       ∑ k ∈ Finset.range
@@ -493,6 +527,7 @@ private lemma sum_heightSlice_chainRowLen (π : PlanePartition) (g : ℕ → ℕ
       (fun r ↦ r < (π.heightSlice k).durfee) = Finset.range (π.heightSlice k).durfee := by
     ext r; simp only [Finset.mem_filter, Finset.mem_range]; omega
   rw [hflt]
+
 /-- The flattened insertion tableau $P(\pi)$ of `sliceFrobeniusEquiv π` has length
 $\mathrm{tr}(\pi)$. -/
 theorem length_flatten_fst_sliceFrobeniusEquiv (π : PlanePartition) :
@@ -504,12 +539,14 @@ theorem length_flatten_fst_sliceFrobeniusEquiv (π : PlanePartition) :
         ∑ _ ∈ Finset.range (chainRowLen π.heightSlice hfin r), 1 := by simp
   rw [length_flatten_chainRows, h1, sum_heightSlice_chainRowLen,
     trace_eq_sum_range_durfee_heightSlice le_rfl]; simp
+
 /-- The flattened recording tableau $Q(\pi)$ of `sliceFrobeniusEquiv π` has length
 $\mathrm{tr}(\pi)$. -/
 theorem length_flatten_snd_sliceFrobeniusEquiv (π : PlanePartition) :
     (sliceFrobeniusEquiv π).1.2.flatten.length = π.trace := by
   rw [← length_flatten_fst_sliceFrobeniusEquiv, sliceFrobeniusEquiv_val_eq]
   simp [List.length_flatten, chainP, chainQ, chainRows, Function.comp_def]
+
 /-- The total entry sum of $\bigl(P(\pi), Q(\pi)\bigr)$ equals the volume $|\pi|$. -/
 theorem sum_sliceFrobeniusEquiv_eq_volume (π : PlanePartition) :
     ((sliceFrobeniusEquiv π).1.1.flatten.map (fun u ↦ ((OrderDual.ofDual u : ℕ+) : ℕ))).sum +
@@ -540,30 +577,36 @@ private def pairSwapDualLexEquiv : (ℕ+ × ℕ) ≃ (ℕᵒᵈ ×ₗ (ℕ+)ᵒ�
   ⟨fun p ↦ toLex (OrderDual.toDual p.2, OrderDual.toDual p.1),
    fun w ↦ (OrderDual.ofDual (ofLex w).2, OrderDual.ofDual (ofLex w).1),
    fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private noncomputable def multisetSortEquiv (γ : Type*) [LinearOrder γ] :
     Multiset γ ≃ {l : List γ // l.SortedLE} :=
   ⟨fun s ↦ ⟨s.sort (· ≤ ·), List.sortedLE_iff_pairwise.mpr (s.pairwise_sort (· ≤ ·))⟩,
    fun l ↦ (l.1 : Multiset γ), fun s ↦ s.sort_eq (· ≤ ·),
    fun l ↦ Subtype.ext <| by
      dsimp only; rw [Multiset.coe_sort]; exact List.mergeSort_eq_self _ l.2.pairwise⟩
+
 private def sortedLexListEquiv (α β : Type*) [LinearOrder α] [LinearOrder β] :
     {l : List (α ×ₗ β) // l.SortedLE} ≃ {ws : List (α × β) // (ws.map toLex).SortedLE} :=
   ⟨fun l ↦ ⟨l.1.map ofLex, by simpa [Function.comp_def] using l.2⟩,
    fun ws ↦ ⟨ws.1.map toLex, ws.2⟩, fun _ ↦ Subtype.ext (by simp [Function.comp_def]),
    fun _ ↦ Subtype.ext (by simp [Function.comp_def])⟩
+
 private def multisetMapPairSwapEquiv : Multiset (ℕ+ × ℕ) ≃ Multiset (ℕᵒᵈ ×ₗ (ℕ+)ᵒᵈ) :=
   ⟨Multiset.map pairSwapDualLexEquiv, Multiset.map pairSwapDualLexEquiv.symm,
    fun s ↦ by simp [Multiset.map_map], fun s ↦ by simp [Multiset.map_map]⟩
+
 private noncomputable def finsuppToSortedTwoLineEquiv :
     ((ℕ+ × ℕ) →₀ ℕ) ≃ {ws : List (ℕᵒᵈ × (ℕ+)ᵒᵈ) // (ws.map toLex).SortedLE} :=
   Multiset.toFinsupp.symm.toEquiv.trans <| multisetMapPairSwapEquiv.trans <|
     (multisetSortEquiv (ℕᵒᵈ ×ₗ (ℕ+)ᵒᵈ)).trans (sortedLexListEquiv ℕᵒᵈ (ℕ+)ᵒᵈ)
+
 private lemma coe_finsuppToSortedTwoLineEquiv (M : (ℕ+ × ℕ) →₀ ℕ) :
     ((finsuppToSortedTwoLineEquiv M).1 : Multiset (ℕᵒᵈ × (ℕ+)ᵒᵈ)) =
       M.toMultiset.map fun p ↦ (OrderDual.toDual p.2, OrderDual.toDual p.1) := by
   have heq : (finsuppToSortedTwoLineEquiv M).1 =
       ((M.toMultiset.map pairSwapDualLexEquiv).sort (· ≤ ·)).map ofLex := rfl
   rw [heq, ← Multiset.map_coe, Multiset.sort_eq, Multiset.map_map]; rfl
+
 /-- **Dual-order Robinson--Schensted--Knuth correspondence**: bijects finitely supported bipartite
 multiplicity arrays $M : (\mathbb{N}_+ \times \mathbb{N}) \to_0 \mathbb{N}$ onto pairs `(P, Q)` of
 reverse column-strict tableaux of common shape, with insertion tableau $P$ valued in `(ℕ+)ᵒᵈ` and
@@ -574,6 +617,7 @@ noncomputable def dualRSKEquiv :
         p.1.IsTableauRows ∧ p.2.IsTableauRows ∧
           ∀ r, (p.1.getD r []).length = (p.2.getD r []).length} :=
   finsuppToSortedTwoLineEquiv.trans (TauCeti.robinsonSchenstedKnuthEquiv (α := ℕᵒᵈ) (β := (ℕ+)ᵒᵈ))
+
 /-- The zero multiplicity array maps to the pair of empty tableaux under `dualRSKEquiv`. -/
 @[simp] theorem dualRSKEquiv_zero : (dualRSKEquiv 0).1 = ([], []) := by
   have hws : (finsuppToSortedTwoLineEquiv 0).1 = [] := by
@@ -582,6 +626,7 @@ noncomputable def dualRSKEquiv :
   change ((TauCeti.robinsonSchenstedKnuthEquiv (finsuppToSortedTwoLineEquiv 0) :
     List (List (ℕ+)ᵒᵈ) × List (List ℕᵒᵈ))) = ([], [])
   rw [TauCeti.robinsonSchenstedKnuthEquiv_apply_coe, hws, TauCeti.robinsonSchenstedKnuth_nil]
+
 private lemma coe_flatten_fst_dualRSKEquiv (M : (ℕ+ × ℕ) →₀ ℕ) :
     ((dualRSKEquiv M).1.1.flatten : Multiset (ℕ+)ᵒᵈ) =
       M.toMultiset.map fun p ↦ OrderDual.toDual p.1 := by
@@ -593,6 +638,7 @@ private lemma coe_flatten_fst_dualRSKEquiv (M : (ℕ+ × ℕ) →₀ ℕ) :
       (((finsuppToSortedTwoLineEquiv M).1.map Prod.snd : List _) : Multiset (ℕ+)ᵒᵈ) := by
     rw [hrsk]; exact Quot.sound hp
   rw [hcoe, ← Multiset.map_coe, coe_finsuppToSortedTwoLineEquiv, Multiset.map_map]; rfl
+
 private lemma coe_flatten_snd_dualRSKEquiv (M : (ℕ+ × ℕ) →₀ ℕ) :
     ((dualRSKEquiv M).1.2.flatten : Multiset ℕᵒᵈ) =
       M.toMultiset.map fun p ↦ OrderDual.toDual p.2 := by
@@ -604,6 +650,7 @@ private lemma coe_flatten_snd_dualRSKEquiv (M : (ℕ+ × ℕ) →₀ ℕ) :
       (((finsuppToSortedTwoLineEquiv M).1.map Prod.fst : List _) : Multiset ℕᵒᵈ) := by
     rw [hrsk]; exact Quot.sound hp
   rw [hcoe, ← Multiset.map_coe, coe_finsuppToSortedTwoLineEquiv, Multiset.map_map]; rfl
+
 private lemma multiset_count_map_toMultiset {α β : Type*} [DecidableEq β] (M : α →₀ ℕ)
     (f : α → β) (b : β) :
     (M.toMultiset.map f).count b = M.sum fun p c ↦ if f p = b then c else 0 := by
@@ -615,6 +662,7 @@ private lemma multiset_count_map_toMultiset {α β : Type*} [DecidableEq β] (M 
   by_cases h : f p = b
   · subst h; simp
   · have hne : b ≠ f p := Ne.symm h; simp [h, hne]
+
 private lemma multiset_sum_map_toMultiset {α : Type*} (M : α →₀ ℕ) (w : α → ℕ) :
     (M.toMultiset.map w).sum = M.sum fun p c ↦ c * w p := by
   rw [Finsupp.toMultiset_apply]
@@ -622,6 +670,7 @@ private lemma multiset_sum_map_toMultiset {α : Type*} (M : α →₀ ℕ) (w : 
   rw [Finsupp.sum, map_sum, Multiset.sum_sum]; refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [Multiset.coe_mapAddMonoidHom, Multiset.map_nsmul, Multiset.map_singleton,
     Multiset.sum_nsmul, Multiset.sum_singleton, smul_eq_mul]
+
 /-- Under `dualRSKEquiv`, every $u \in \mathbb{N}_+$ occurs in the insertion tableau $P$ with
 multiplicity $\sum_{v \ge 0} M(u, v)$. -/
 theorem count_fst_dualRSKEquiv (M : (ℕ+ × ℕ) →₀ ℕ) (u : ℕ+) :
@@ -629,6 +678,7 @@ theorem count_fst_dualRSKEquiv (M : (ℕ+ × ℕ) →₀ ℕ) (u : ℕ+) :
       M.sum fun p c ↦ if p.1 = u then c else 0 := by
   rw [← Multiset.coe_count, coe_flatten_fst_dualRSKEquiv, multiset_count_map_toMultiset]
   exact Finset.sum_congr rfl fun _ _ ↦ by simp
+
 /-- Under `dualRSKEquiv`, every $v \in \mathbb{N}$ occurs in the recording tableau $Q$ with
 multiplicity $\sum_{u \ge 1} M(u, v)$. -/
 theorem count_snd_dualRSKEquiv (M : (ℕ+ × ℕ) →₀ ℕ) (v : ℕ) :
@@ -636,20 +686,24 @@ theorem count_snd_dualRSKEquiv (M : (ℕ+ × ℕ) →₀ ℕ) (v : ℕ) :
       M.sum fun p c ↦ if p.2 = v then c else 0 := by
   rw [← Multiset.coe_count, coe_flatten_snd_dualRSKEquiv, multiset_count_map_toMultiset]
   exact Finset.sum_congr rfl fun _ _ ↦ by simp
+
 /-- **Bender--Knuth correspondence**: bijection between plane partitions and finitely supported
 bipartite multiplicity arrays $M : (\mathbb{N}_+ \times \mathbb{N}) \to_0 \mathbb{N}$, obtained by
 composing `sliceFrobeniusEquiv` with `dualRSKEquiv.symm`. -/
 noncomputable def benderKnuthEquiv : PlanePartition ≃ ((ℕ+ × ℕ) →₀ ℕ) :=
   sliceFrobeniusEquiv.trans dualRSKEquiv.symm
+
 /-- Definitional factorization of `benderKnuthEquiv` through `sliceFrobeniusEquiv` and
 `dualRSKEquiv.symm`. -/
 theorem benderKnuthEquiv_def :
     benderKnuthEquiv = sliceFrobeniusEquiv.trans dualRSKEquiv.symm := by rfl
+
 /-- The empty plane partition `⊥` corresponds to the zero array `0` under `benderKnuthEquiv`. -/
 @[simp] theorem benderKnuthEquiv_bot : benderKnuthEquiv ⊥ = 0 := by
   apply dualRSKEquiv.injective
   rw [benderKnuthEquiv_def, Equiv.trans_apply, dualRSKEquiv.apply_symm_apply]
   exact Subtype.ext (sliceFrobeniusEquiv_bot.trans dualRSKEquiv_zero.symm)
+
 /-- **Bender--Knuth trace weight formula**: the main-diagonal trace $\mathrm{tr}(\pi)$ equals the
 total multiplicity $\sum_{u, v} M_\pi(u, v)$ of `benderKnuthEquiv π`. -/
 theorem trace_eq_sum_benderKnuthEquiv (π : PlanePartition) :
@@ -659,6 +713,7 @@ theorem trace_eq_sum_benderKnuthEquiv (π : PlanePartition) :
     dualRSKEquiv.apply_symm_apply (sliceFrobeniusEquiv π)
   rw [← length_flatten_fst_sliceFrobeniusEquiv π, ← hPQ, ← Multiset.coe_card,
     coe_flatten_fst_dualRSKEquiv, Multiset.card_map, Finsupp.card_toMultiset]; rfl
+
 /-- **Bender--Knuth volume weight formula**: the volume $|\pi|$ equals the weighted multiplicity
 sum $\sum_{u, v} M_\pi(u, v) (u + v)$ of `benderKnuthEquiv π`. -/
 theorem volume_eq_sum_benderKnuthEquiv (π : PlanePartition) :
@@ -679,12 +734,14 @@ theorem natCard_volume_zero_trace_zero :
   have : Unique {π : PlanePartition // π.volume = 0 ∧ π.trace = 0} :=
     ⟨⟨⊥, volume_bot, trace_bot⟩, fun ⟨π, _, htr⟩ ↦ Subtype.ext (trace_eq_zero_iff.mp htr)⟩
   exact Nat.card_unique
+
 /-- No plane partition has volume strictly smaller than its main-diagonal trace. -/
 theorem natCard_volume_and_trace_eq_zero_of_lt {i j : ℕ} (hij : i < j) :
     Nat.card {π : PlanePartition // π.volume = i ∧ π.trace = j} = 0 := by
   have : IsEmpty {π : PlanePartition // π.volume = i ∧ π.trace = j} :=
     ⟨fun ⟨π, hv, ht⟩ ↦ not_le_of_gt hij (ht ▸ hv ▸ π.trace_le_volume)⟩
   exact Nat.card_of_isEmpty
+
 /-- Partitioning plane partitions of volume $i$ by their main-diagonal trace $j \in
 \{0, \dots, i\}$ yields $\sum_{j \le i} c_{i, j} = |\mathrm{PP}_i|$. -/
 theorem sum_range_natCard_volume_and_trace (i : ℕ) :
@@ -712,15 +769,18 @@ outer indeterminate $a$ (main-diagonal trace). -/
 noncomputable def traceGeneratingSeries (R : Type*) [CommRing R] : (R⟦X⟧)⟦X⟧ :=
   PowerSeries.mk fun j ↦
     PowerSeries.mk fun i ↦ (Nat.card {π : PlanePartition // π.volume = i ∧ π.trace = j} : R)
+
 /-- Explicit bivariate power-series formula for `PlanePartition.traceGeneratingSeries`. -/
 theorem traceGeneratingSeries_def (R : Type*) [CommRing R] :
     traceGeneratingSeries R = PowerSeries.mk fun j ↦ PowerSeries.mk fun i ↦
       (Nat.card {π : PlanePartition // π.volume = i ∧ π.trace = j} : R) := by rfl
+
 /-- Iterated coefficient extraction $[x^i][a^j]$ on `PlanePartition.traceGeneratingSeries R`. -/
 @[simp, grind =] theorem coeff_coeff_traceGeneratingSeries (R : Type*) [CommRing R] (j i : ℕ) :
     coeff i (coeff j (traceGeneratingSeries R)) =
       (Nat.card {π : PlanePartition // π.volume = i ∧ π.trace = j} : R) := by
   rw [traceGeneratingSeries_def, coeff_mk, coeff_mk]
+
 /-- The $a^0$-constant coefficient of `PlanePartition.traceGeneratingSeries R` equals `1`. -/
 @[simp] theorem constantCoeff_traceGeneratingSeries (R : Type*) [CommRing R] :
     constantCoeff (traceGeneratingSeries R) = 1 := by
@@ -731,30 +791,37 @@ theorem traceGeneratingSeries_def (R : Type*) [CommRing R] :
     have : IsEmpty {π : PlanePartition // π.volume = i ∧ π.trace = 0} :=
       ⟨fun ⟨π, hv, ht⟩ ↦ hi (hv.symm.trans ((trace_eq_zero_iff.mp ht) ▸ volume_bot))⟩
     rw [Nat.card_of_isEmpty, Nat.cast_zero]
+
 /-- The $x^0$-constant coefficient of $[a^{j + 1}]\,\mathrm{traceGeneratingSeries}(R)$ vanishes. -/
 @[simp] theorem constantCoeff_coeff_succ_traceGeneratingSeries (R : Type*) [CommRing R] (j : ℕ) :
     constantCoeff (coeff (j + 1) (traceGeneratingSeries R)) = 0 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_coeff_traceGeneratingSeries,
     natCard_volume_and_trace_eq_zero_of_lt (Nat.succ_pos j), Nat.cast_zero]
+
 /-- The $(x^0, a^{j + 1})$-coefficient of `PlanePartition.traceGeneratingSeries R` vanishes. -/
 theorem coeff_zero_coeff_succ_traceGeneratingSeries (R : Type*) [CommRing R] (j : ℕ) :
     coeff 0 (coeff (j + 1) (traceGeneratingSeries R)) = 0 := by
   rw [coeff_zero_eq_constantCoeff_apply, constantCoeff_coeff_succ_traceGeneratingSeries]
+
 /-- Whenever $i < j$, $[x^i][a^j]\,\mathrm{traceGeneratingSeries}(R) = 0$. -/
 theorem coeff_coeff_traceGeneratingSeries_eq_zero_of_lt (R : Type*) [CommRing R] {i j : ℕ}
     (hij : i < j) : coeff i (coeff j (traceGeneratingSeries R)) = 0 := by
   rw [coeff_coeff_traceGeneratingSeries, natCard_volume_and_trace_eq_zero_of_lt hij, Nat.cast_zero]
+
 /-- The $m$-th **Stanley factor** $(1 - a x^{m + 1})^{-(m + 1)} \in
 (R\llbracket X \rrbracket)\llbracket X \rrbracket$ ($m \in \mathbb{N}$). -/
 noncomputable def stanleyFactor (R : Type*) [CommRing R] (m : ℕ) : (R⟦X⟧)⟦X⟧ :=
   (invOfUnit (1 - C ((X : R⟦X⟧) ^ (m + 1)) * X) 1) ^ (m + 1)
+
 /-- Explicit `invOfUnit` formula for `PlanePartition.stanleyFactor`. -/
 theorem stanleyFactor_def (R : Type*) [CommRing R] (m : ℕ) :
     stanleyFactor R m = (invOfUnit (1 - C ((X : R⟦X⟧) ^ (m + 1)) * X) 1) ^ (m + 1) := by rfl
+
 /-- Every Stanley factor has $a^0$-constant coefficient `1` in $R\llbracket X \rrbracket$. -/
 @[simp] theorem constantCoeff_stanleyFactor (R : Type*) [CommRing R] (m : ℕ) :
     constantCoeff (stanleyFactor R m) = 1 := by
   rw [stanleyFactor_def, map_pow, constantCoeff_invOfUnit]; simp
+
 /-- Geometric-series expansion `invOfUnit (1 - C (X ^ k) * X) 1 = ∑_{r ≥ 0} X^{k r} a^r`. -/
 theorem invOfUnit_one_sub_C_X_pow_mul_X (R : Type*) [CommRing R] (k : ℕ) :
     invOfUnit (1 - C ((X : R⟦X⟧) ^ k) * X) 1 = PowerSeries.mk fun r ↦ (X : R⟦X⟧) ^ (k * r) := by
@@ -768,16 +835,20 @@ theorem invOfUnit_one_sub_C_X_pow_mul_X (R : Type*) [CommRing R] (k : ℕ) :
       _ = (invOfUnit u 1 * u) * g := (mul_assoc _ _ _).symm
       _ = g := by rw [hu, one_mul]
   rw [heq]; ext r; simp [g, pow_mul]
+
 /-- Left inverse identity $(1 - a x^{m + 1})^{m + 1} \cdot \mathrm{stanleyFactor}(R, m) = 1$. -/
 theorem one_sub_pow_mul_stanleyFactor (R : Type*) [CommRing R] (m : ℕ) :
     (1 - C ((X : R⟦X⟧) ^ (m + 1)) * X) ^ (m + 1) * stanleyFactor R m = 1 := by
   rw [stanleyFactor_def, ← mul_pow, mul_invOfUnit _ 1 (by simp), one_pow]
+
 /-- Right inverse identity $\mathrm{stanleyFactor}(R, m) \cdot (1 - a x^{m + 1})^{m + 1} = 1$. -/
 theorem stanleyFactor_mul_one_sub_pow (R : Type*) [CommRing R] (m : ℕ) :
     stanleyFactor R m * (1 - C ((X : R⟦X⟧) ^ (m + 1)) * X) ^ (m + 1) = 1 := by
   rw [mul_comm, one_sub_pow_mul_stanleyFactor]
+
 private def stanleySlice (m : ℕ) : Finset (ℕ+ × ℕ) :=
   (Finset.range (m + 1)).image fun v ↦ (Nat.succPNat (m - v), v)
+
 private lemma mem_stanleySlice {m : ℕ} {p : ℕ+ × ℕ} :
     p ∈ stanleySlice m ↔ (p.1 : ℕ) + p.2 = m + 1 := by
   simp only [stanleySlice, Finset.mem_image, Finset.mem_range]
@@ -785,9 +856,11 @@ private lemma mem_stanleySlice {m : ℕ} {p : ℕ+ × ℕ} :
   · subst hp; simp only [Nat.succPNat_coe]; omega
   · have := PNat.pos p.1
     exact ⟨p.2, by omega, Prod.ext (PNat.eq (by rw [Nat.succPNat_coe]; omega)) rfl⟩
+
 private lemma card_stanleySlice (m : ℕ) : (stanleySlice m).card = m + 1 := by
   rw [stanleySlice, Finset.card_image_of_injective _ (fun _ _ h ↦ congrArg Prod.snd h),
     Finset.card_range]
+
 /-- **Finite-cutoff coefficient theorem for Stanley's bivariate trace series**: over any
 commutative ring $R$, for all $i, j, N \in \mathbb{N}$ with $i \le N$, the $(x^i, a^j)$-coefficient
 of `traceGeneratingSeries R` equals that of $\prod_{m < N} (1 - a x^{m + 1})^{-(m + 1)}$. -/
@@ -918,6 +991,7 @@ theorem hasProd_stanleyFactor (R : Type*) [CommRing R] [TopologicalSpace R] :
   rw [PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto]; intro i
   exact tendsto_const_nhds.congr' (Filter.eventually_atTop.mpr
     ⟨Finset.range i, fun s hs ↦ (coeff_coeff_prod_stanleyFactor_of_subset hs j).symm⟩)
+
 open scoped PowerSeries.WithPiTopology in
 /-- **Stanley's infinite-product trace identity (`tprod` form)**: over any Hausdorff topological
 commutative ring $R$ (in particular $R$ with the discrete topology),
@@ -936,6 +1010,7 @@ theorem sum_range_coeff_coeff_traceGeneratingSeries (R : Type*) [CommRing R] (i 
       coeff i (generatingSeries R) := by
   simp_rw [coeff_coeff_traceGeneratingSeries, coeff_generatingSeries, ← Nat.cast_sum,
     sum_range_natCard_volume_and_trace]
+
 open scoped PowerSeries.WithPiTopology in
 /-- **Specialization of Stanley's trace series at $a = 1$ (`HasSum` form)**: over any topological
 commutative ring $R$, in `PowerSeries.WithPiTopology` on $R\llbracket X \rrbracket$, summing all
@@ -948,6 +1023,7 @@ theorem hasSum_coeff_traceGeneratingSeries (R : Type*) [CommRing R] [Topological
   rw [← sum_range_coeff_coeff_traceGeneratingSeries R i]
   refine Finset.sum_subset hs fun j _ hjnot ↦ ?_
   rw [Finset.mem_range] at hjnot; exact coeff_coeff_traceGeneratingSeries_eq_zero_of_lt R (by omega)
+
 open scoped PowerSeries.WithPiTopology in
 /-- **Specialization of Stanley's trace series at $a = 1$ (`tsum` form)**: over any Hausdorff
 topological commutative ring $R$,

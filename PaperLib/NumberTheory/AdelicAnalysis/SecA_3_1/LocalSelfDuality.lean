@@ -114,17 +114,21 @@ private lemma coe_adicCompletionIntegers_eq :
     (v.adicCompletionIntegers F : Set (v.adicCompletion F)) =
       (𝒪[v.adicCompletion F] : Set (v.adicCompletion F)) := by
   rw [v.integer_eq_adicCompletionIntegers (K := F)]; rfl
+
 private lemma isOpen_adicCompletionIntegers :
     IsOpen (v.adicCompletionIntegers F : Set (v.adicCompletion F)) :=
   coe_adicCompletionIntegers_eq v ▸ Valuation.isOpen_integer
+
 private lemma isCompact_adicCompletionIntegers :
     IsCompact (v.adicCompletionIntegers F : Set (v.adicCompletion F)) :=
   coe_adicCompletionIntegers_eq v ▸ IsNonarchimedeanLocalField.isCompact_closedBall _ 1
+
 private lemma isOpen_valuationBall_adicCompletion (n : ℤ) :
     IsOpen (valuationBall (v.adicCompletion F) n) := by
   obtain ⟨ϖ, hϖ⟩ := normalizedValuation_surjective (K := v.adicCompletion F) (.ofAdd 1)
   exact valuationBall_eq_smul_integer hϖ n ▸
     Valuation.isOpen_integer.smul₀ ((ϖ ^ n : (v.adicCompletion F)ˣ).ne_zero)
+
 private lemma localSchwartz_indicator_integers :
     ((v.adicCompletionIntegers F : Set (v.adicCompletion F)).indicator fun _ ↦ (1 : ℂ)) ∈
       localSchwartz (v.adicCompletion F) :=
@@ -422,28 +426,34 @@ section InfiniteHelpers
 private lemma secondCountableTopology_infiniteCompletion (w : InfinitePlace F) :
     SecondCountableTopology w.Completion :=
   (isometry_extensionEmbedding w).isClosedEmbedding.secondCountableTopology
+
 private lemma norm_isometryEquivReal_symm {w : InfinitePlace F} (hw : w.IsReal) (u : ℝ) :
     ‖(isometryEquivRealOfIsReal hw).symm u‖ = ‖u‖ :=
   (isometryEquivRealOfIsReal hw).symm.isometry.norm_map_of_map_zero
     (map_zero (ringEquivRealOfIsReal hw).symm) u
+
 private lemma norm_isometryEquivReal {w : InfinitePlace F} (hw : w.IsReal) (x : w.Completion) :
     ‖isometryEquivRealOfIsReal hw x‖ = ‖x‖ :=
   (isometryEquivRealOfIsReal hw).isometry.norm_map_of_map_zero
     (map_zero (ringEquivRealOfIsReal hw)) x
+
 private lemma norm_isometryEquivComplex_symm {w : InfinitePlace F} (hw : w.IsComplex) (u : ℂ) :
     ‖(isometryEquivComplexOfIsComplex hw).symm u‖ = ‖u‖ :=
   (isometryEquivComplexOfIsComplex hw).symm.isometry.norm_map_of_map_zero
     (map_zero (ringEquivComplexOfIsComplex hw).symm) u
+
 private lemma norm_isometryEquivComplex {w : InfinitePlace F} (hw : w.IsComplex)
     (x : w.Completion) : ‖isometryEquivComplexOfIsComplex hw x‖ = ‖x‖ :=
   (isometryEquivComplexOfIsComplex hw).isometry.norm_map_of_map_zero
     (map_zero (ringEquivComplexOfIsComplex hw)) x
+
 private lemma localInfiniteTamagawaMeasure_eq_map_symm_real {w : InfinitePlace F} (hw : w.IsReal)
     [MeasurableSpace w.Completion] [BorelSpace w.Completion] :
     localInfiniteTamagawaMeasure w =
       (volume : Measure ℝ).map (isometryEquivRealOfIsReal hw).toHomeomorph.toMeasurableEquiv.symm :=
   (localInfiniteTamagawaMeasure_of_isReal hw).trans
     (MeasurableEquiv.map_symm (isometryEquivRealOfIsReal hw).toHomeomorph.toMeasurableEquiv).symm
+
 private lemma localInfiniteTamagawaMeasure_eq_smul_map_symm_complex {w : InfinitePlace F}
     (hw : w.IsComplex) [MeasurableSpace w.Completion] [BorelSpace w.Completion] :
     localInfiniteTamagawaMeasure w =
@@ -453,6 +463,7 @@ private lemma localInfiniteTamagawaMeasure_eq_smul_map_symm_complex {w : Infinit
   exact congrArg ((2 : ℝ≥0∞) • ·)
     (MeasurableEquiv.map_symm
       (isometryEquivComplexOfIsComplex hw).toHomeomorph.toMeasurableEquiv).symm
+
 private lemma integral_localInfiniteTamagawa_of_isReal {w : InfinitePlace F} (hw : w.IsReal)
     [MeasurableSpace w.Completion] [BorelSpace w.Completion]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (h : w.Completion → E) :
@@ -461,6 +472,7 @@ private lemma integral_localInfiniteTamagawa_of_isReal {w : InfinitePlace F} (hw
   rw [localInfiniteTamagawaMeasure_eq_map_symm_real hw,
     (isometryEquivRealOfIsReal hw).toHomeomorph.toMeasurableEquiv.symm.measurableEmbedding
       |>.integral_map]; rfl
+
 private lemma integrable_localInfiniteTamagawa_iff_of_isReal {w : InfinitePlace F} (hw : w.IsReal)
     [MeasurableSpace w.Completion] [BorelSpace w.Completion]
     {E : Type*} [NormedAddCommGroup E] (h : w.Completion → E) :
@@ -469,6 +481,7 @@ private lemma integrable_localInfiniteTamagawa_iff_of_isReal {w : InfinitePlace 
   rw [localInfiniteTamagawaMeasure_eq_map_symm_real hw,
     (isometryEquivRealOfIsReal hw).toHomeomorph.toMeasurableEquiv.symm.measurableEmbedding
       |>.integrable_map_iff]; rfl
+
 private lemma integral_localInfiniteTamagawa_of_isComplex {w : InfinitePlace F} (hw : w.IsComplex)
     [MeasurableSpace w.Completion] [BorelSpace w.Completion]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (h : w.Completion → E) :
@@ -478,6 +491,7 @@ private lemma integral_localInfiniteTamagawa_of_isComplex {w : InfinitePlace F} 
     ENNReal.toReal_ofNat,
     (isometryEquivComplexOfIsComplex hw).toHomeomorph.toMeasurableEquiv.symm.measurableEmbedding
       |>.integral_map]; rfl
+
 private lemma integrable_localInfiniteTamagawa_iff_of_isComplex {w : InfinitePlace F}
     (hw : w.IsComplex) [MeasurableSpace w.Completion] [BorelSpace w.Completion]
     {E : Type*} [NormedAddCommGroup E] (h : w.Completion → E) :
@@ -487,6 +501,7 @@ private lemma integrable_localInfiniteTamagawa_iff_of_isComplex {w : InfinitePla
     integrable_smul_measure (by norm_num) (by norm_num),
     (isometryEquivComplexOfIsComplex hw).toHomeomorph.toMeasurableEquiv.symm.measurableEmbedding
       |>.integrable_map_iff]; rfl
+
 private lemma integral_comp_two_mul_conj {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (h : ℂ → E) : ∫ u : ℂ, h (2 * conj u) = (4 : ℝ)⁻¹ • ∫ v : ℂ, h v := by
   rw [show (fun u : ℂ ↦ h (2 * conj u)) = fun u ↦ h ((2 : ℝ) • Complex.conjLIE u) from
@@ -495,6 +510,7 @@ private lemma integral_comp_two_mul_conj {E : Type*} [NormedAddCommGroup E] [Nor
       Complex.conjLIE.toHomeomorph.measurableEmbedding (fun v : ℂ ↦ h ((2 : ℝ) • v)),
     Measure.integral_comp_smul (volume : Measure ℂ) h (2 : ℝ), Complex.finrank_real_complex]
   norm_num
+
 private lemma integrable_comp_two_mul_conj_iff {E : Type*} [NormedAddCommGroup E] (h : ℂ → E) :
     Integrable (fun u : ℂ ↦ h (2 * conj u)) ↔ Integrable h := by
   rw [show (fun u : ℂ ↦ h (2 * conj u)) = (fun v : ℂ ↦ h ((2 : ℝ) • v)) ∘ Complex.conjLIE from

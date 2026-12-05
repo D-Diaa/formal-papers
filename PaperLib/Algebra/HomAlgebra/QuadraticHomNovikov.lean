@@ -84,10 +84,12 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 @[expose] def IsHomBilinInvariant (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (B : LinearMap.BilinForm R A) : Prop :=
   ∀ x y z : A, B (μ x y) (α z) = B (α x) (μ y z)
+
 /-- Definitional unfolding of `HomAlgebra.IsHomBilinInvariant`. -/
 theorem isHomBilinInvariant_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (B : LinearMap.BilinForm R A) :
     IsHomBilinInvariant μ α B = ∀ x y z : A, B (μ x y) (α z) = B (α x) (μ y z) := rfl
+
 /-- Pointwise characterization of `HomAlgebra.IsHomBilinInvariant`. -/
 @[grind =] theorem isHomBilinInvariant_iff {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     {B : LinearMap.BilinForm R A} :
@@ -112,11 +114,13 @@ form. -/
 @[expose] def IsQuadraticHomNovikov (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (B : LinearMap.BilinForm R A) : Prop :=
   IsHomNovikov μ α ∧ B.IsSymm ∧ B.Nondegenerate ∧ IsHomBilinInvariant μ α B
+
 /-- Definitional unfolding of `HomAlgebra.IsQuadraticHomNovikov`. -/
 theorem isQuadraticHomNovikov_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (B : LinearMap.BilinForm R A) :
     IsQuadraticHomNovikov μ α B =
       (IsHomNovikov μ α ∧ B.IsSymm ∧ B.Nondegenerate ∧ IsHomBilinInvariant μ α B) := rfl
+
 /-- Characterization of `HomAlgebra.IsQuadraticHomNovikov`. -/
 @[simp, grind =] theorem isQuadraticHomNovikov_iff {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     {B : LinearMap.BilinForm R A} :
@@ -152,12 +156,14 @@ multiplicative Hom-Novikov `R`-algebra. -/
 @[expose] def IsMultiplicativeQuadraticHomNovikov (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (B : LinearMap.BilinForm R A) : Prop :=
   IsMultiplicativeHomNovikov μ α ∧ B.IsSymm ∧ B.Nondegenerate ∧ IsHomBilinInvariant μ α B
+
 /-- Definitional unfolding of `HomAlgebra.IsMultiplicativeQuadraticHomNovikov`. -/
 theorem isMultiplicativeQuadraticHomNovikov_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (B : LinearMap.BilinForm R A) :
     IsMultiplicativeQuadraticHomNovikov μ α B =
       (IsMultiplicativeHomNovikov μ α ∧ B.IsSymm ∧ B.Nondegenerate ∧
         IsHomBilinInvariant μ α B) := rfl
+
 /-- Characterization of `HomAlgebra.IsMultiplicativeQuadraticHomNovikov`. -/
 @[simp, grind =] theorem isMultiplicativeQuadraticHomNovikov_iff {μ : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} {B : LinearMap.BilinForm R A} :
@@ -532,7 +538,9 @@ variable (R : Type*) [CommRing R]
 
 /-- Definitional evaluation of `HomAlgebra.swapEquiv`. -/
 theorem swapEquiv_def (x : R × R) : swapEquiv R x = (x.2, x.1) := rfl
+
 @[simp, grind =] theorem swapEquiv_apply (x : R × R) : swapEquiv R x = (x.2, x.1) := rfl
+
 @[simp, grind =] theorem swapEquiv_symm : (swapEquiv R).symm = swapEquiv R := rfl
 
 /-- `swapEquiv R` is an involution: `(swapEquiv R).toLinearMap ∘ (swapEquiv R).toLinearMap = id`. -/
@@ -564,6 +572,7 @@ theorem swapEquiv_pow_succ_of_even {n : ℕ} (hn : Even n) :
 
 /-- Definitional evaluation of `HomAlgebra.swapProdMul`. -/
 theorem swapProdMul_def (x y : R × R) : swapProdMul R x y = (x.2 * y.2, x.1 * y.1) := rfl
+
 @[simp, grind =]
 theorem swapProdMul_apply (x y : R × R) : swapProdMul R x y = (x.2 * y.2, x.1 * y.1) := rfl
 
@@ -577,6 +586,7 @@ theorem swapProdMul_apply (x y : R × R) : swapProdMul R x y = (x.2 * y.2, x.1 *
 
 /-- Definitional evaluation of `HomAlgebra.dotFormProd`. -/
 theorem dotFormProd_def (x y : R × R) : dotFormProd R x y = x.1 * y.1 + x.2 * y.2 := rfl
+
 @[simp, grind =]
 theorem dotFormProd_apply (x y : R × R) : dotFormProd R x y = x.1 * y.1 + x.2 * y.2 := rfl
 
@@ -653,6 +663,7 @@ private def q6Delta (j : Fin 3) : Fin 3 → R := fun i ↦ if i = j then 1 else 
 
 /-- Definitional evaluation of `HomAlgebra.q6Mul`. -/
 theorem q6Mul_def (x y : Q6 R) : q6Mul R x y = (0, fun i ↦ x.1 (i + 1) * y.1 (i + 2)) := rfl
+
 @[simp, grind =]
 theorem q6Mul_apply (x y : Q6 R) : q6Mul R x y = (0, fun i ↦ x.1 (i + 1) * y.1 (i + 2)) := rfl
 
@@ -676,6 +687,7 @@ theorem q6Mul_apply (x y : Q6 R) : q6Mul R x y = (0, fun i ↦ x.1 (i + 1) * y.1
 /-- Definitional evaluation of `HomAlgebra.q6Form`. -/
 theorem q6Form_def (x y : Q6 R) :
     q6Form R x y = ∑ i : Fin 3, (x.1 i * y.2 i + x.2 i * y.1 i) := rfl
+
 @[simp, grind =]
 theorem q6Form_apply (x y : Q6 R) :
     q6Form R x y = ∑ i : Fin 3, (x.1 i * y.2 i + x.2 i * y.1 i) := rfl
@@ -754,7 +766,9 @@ theorem derived_commBilin_q6Mul_eq_novikovCenter :
 
 /-- Definitional unfolding of `HomAlgebra.q6SwapEquiv`. -/
 theorem q6SwapEquiv_def : q6SwapEquiv R = LinearEquiv.prodComm R (Q6 R) (Q6 R) := rfl
+
 @[simp, grind =] theorem q6SwapEquiv_apply (x : Q6 R × Q6 R) : q6SwapEquiv R x = (x.2, x.1) := rfl
+
 @[simp, grind =] theorem q6SwapEquiv_symm : (q6SwapEquiv R).symm = q6SwapEquiv R := rfl
 
 /-- Direct-product `R`-bilinear Novikov multiplication `(x, y) ↦ (q6Mul R x.1 y.1, q6Mul R x.2 y.2)`
@@ -771,6 +785,7 @@ on `Q6 R × Q6 R`. -/
 /-- Definitional evaluation of `HomAlgebra.q6ProdMul`. -/
 theorem q6ProdMul_def (x y : Q6 R × Q6 R) :
     q6ProdMul R x y = (q6Mul R x.1 y.1, q6Mul R x.2 y.2) := rfl
+
 @[simp, grind =]
 theorem q6ProdMul_apply (x y : Q6 R × Q6 R) :
     q6ProdMul R x y = (q6Mul R x.1 y.1, q6Mul R x.2 y.2) := rfl
@@ -783,6 +798,7 @@ on `Q6 R × Q6 R`, sending `(x, y)` to `(q6Mul R x.2 y.2, q6Mul R x.1 y.1)`. -/
 /-- Definitional unfolding of `HomAlgebra.q6TwistMul`. -/
 theorem q6TwistMul_def :
     q6TwistMul R = twistBilin (q6ProdMul R) (q6SwapEquiv R).toLinearMap := rfl
+
 @[simp, grind =]
 theorem q6TwistMul_apply (x y : Q6 R × Q6 R) :
     q6TwistMul R x y = (q6Mul R x.2 y.2, q6Mul R x.1 y.1) := rfl
@@ -801,6 +817,7 @@ theorem q6TwistMul_apply (x y : Q6 R × Q6 R) :
 /-- Definitional evaluation of `HomAlgebra.q6SumForm`. -/
 theorem q6SumForm_def (x y : Q6 R × Q6 R) :
     q6SumForm R x y = q6Form R x.1 y.1 + q6Form R x.2 y.2 := rfl
+
 @[simp, grind =]
 theorem q6SumForm_apply (x y : Q6 R × Q6 R) :
     q6SumForm R x y = q6Form R x.1 y.1 + q6Form R x.2 y.2 := rfl

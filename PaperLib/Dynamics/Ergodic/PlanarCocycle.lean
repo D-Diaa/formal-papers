@@ -335,6 +335,7 @@ section PlanarEuclideanSVD
 private abbrev E2 : Type := EuclideanSpace ℝ (Fin 2)
 
 private def e2Basis0 : E2 := WithLp.toLp 2 ![1, 0]
+
 private def e2Basis1 : E2 := WithLp.toLp 2 ![0, 1]
 
 private lemma e2Basis0_ne_zero : e2Basis0 ≠ 0 := fun h ↦ by
@@ -384,8 +385,11 @@ private lemma clm_apply_eq_basis (B : E2 →L[ℝ] E2) (x : E2) :
   conv_lhs => rw [hx, map_add, map_smul, map_smul]
 
 private noncomputable def gramA (B : E2 →L[ℝ] E2) : ℝ := ‖B e2Basis0‖ ^ 2
+
 private noncomputable def gramB (B : E2 →L[ℝ] E2) : ℝ := ⟪B e2Basis0, B e2Basis1⟫_ℝ
+
 private noncomputable def gramC (B : E2 →L[ℝ] E2) : ℝ := ‖B e2Basis1‖ ^ 2
+
 private noncomputable def gramDisc (B : E2 →L[ℝ] E2) : ℝ :=
   Real.sqrt ((gramA B - gramC B) ^ 2 + 4 * gramB B ^ 2)
 

@@ -617,6 +617,7 @@ namespace PushVar
   invFun u | _, .mk x => u _ x
   left_inv v := funext fun _ ↦ funext fun y ↦ by cases y; rfl
   right_inv _ := rfl
+
 /-- Inverse evaluation of `PushVar.equivVal` on a pushed-forward variable `.mk x`. -/
 @[simp, grind =] lemma equivVal_symm_mk (ρ : S₁ → S₂) (α : S₁ → Type z₁) (M : S₂ → Type w')
     (u : ∀ s, α s → M (ρ s)) {s : S₁} (x : α s) :

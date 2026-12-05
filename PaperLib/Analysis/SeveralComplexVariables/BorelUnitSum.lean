@@ -196,32 +196,42 @@ theorem isShiftInvariant_def (c : ι → R) (P : MvPolynomial ι R) :
     P.IsShiftInvariant c ↔ shiftAlgEquiv c P = P := by rfl
 
 theorem isShiftInvariant_zero (c : ι → R) : (0 : MvPolynomial ι R).IsShiftInvariant c := by simp
+
 theorem isShiftInvariant_one (c : ι → R) : (1 : MvPolynomial ι R).IsShiftInvariant c := by simp
+
 theorem isShiftInvariant_C (c : ι → R) (a : R) :
     (C a : MvPolynomial ι R).IsShiftInvariant c := by simp
+
 theorem isShiftInvariant_zero_vec (P : MvPolynomial ι R) :
     P.IsShiftInvariant (0 : ι → R) := by simp
 
 theorem IsShiftInvariant.add {c : ι → R} {P Q : MvPolynomial ι R}
     (hP : P.IsShiftInvariant c) (hQ : Q.IsShiftInvariant c) : (P + Q).IsShiftInvariant c := by
   rw [isShiftInvariant_iff, map_add, isShiftInvariant_iff.mp hP, isShiftInvariant_iff.mp hQ]
+
 theorem IsShiftInvariant.neg {c : ι → R} {P : MvPolynomial ι R} (hP : P.IsShiftInvariant c) :
     (-P).IsShiftInvariant c := by rw [isShiftInvariant_iff, map_neg, isShiftInvariant_iff.mp hP]
+
 theorem IsShiftInvariant.sub {c : ι → R} {P Q : MvPolynomial ι R}
     (hP : P.IsShiftInvariant c) (hQ : Q.IsShiftInvariant c) : (P - Q).IsShiftInvariant c := by
   rw [isShiftInvariant_iff, map_sub, isShiftInvariant_iff.mp hP, isShiftInvariant_iff.mp hQ]
+
 theorem IsShiftInvariant.mul {c : ι → R} {P Q : MvPolynomial ι R}
     (hP : P.IsShiftInvariant c) (hQ : Q.IsShiftInvariant c) : (P * Q).IsShiftInvariant c := by
   rw [isShiftInvariant_iff, map_mul, isShiftInvariant_iff.mp hP, isShiftInvariant_iff.mp hQ]
+
 theorem IsShiftInvariant.pow {c : ι → R} {P : MvPolynomial ι R} (hP : P.IsShiftInvariant c)
     (k : ℕ) : (P ^ k).IsShiftInvariant c := by
   rw [isShiftInvariant_iff, map_pow, isShiftInvariant_iff.mp hP]
+
 theorem IsShiftInvariant.smul {c : ι → R} {P : MvPolynomial ι R} (r : R)
     (hP : P.IsShiftInvariant c) : (r • P).IsShiftInvariant c := by
   rw [isShiftInvariant_iff, map_smul, isShiftInvariant_iff.mp hP]
+
 theorem IsShiftInvariant.pderiv {c : ι → R} {P : MvPolynomial ι R} (hP : P.IsShiftInvariant c)
     (i : ι) : (MvPolynomial.pderiv i P).IsShiftInvariant c := by
   rw [isShiftInvariant_iff, ← pderiv_shiftAlgEquiv, isShiftInvariant_iff.mp hP]
+
 theorem isShiftInvariant_neg_vec_iff {c : ι → R} {P : MvPolynomial ι R} :
     P.IsShiftInvariant (-c) ↔ P.IsShiftInvariant c := by
   rw [isShiftInvariant_iff, isShiftInvariant_iff, ← shiftAlgEquiv_symm,

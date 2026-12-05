@@ -947,6 +947,7 @@ theorem stableSymPowerRank_three_sixteen :
 /-- Exact rank at `(n, d, q) = (3, 16, 16)`: `symPowerRank 3 16 16 = 30`. -/
 theorem symPowerRank_three_sixteen_sixteen : symPowerRank 3 16 16 = 30 :=
   stableSymPowerRank_three_sixteen.1
+
 /-- Non-vacuity, separation, codimension-two, and sharpness witnesses on `Fin 2 → ℕ`. -/
 theorem exists_symPowerRank_witness :
     Nontrivial (Fin 2) ∧ (![0, 2] : Fin 2 → ℕ) ∈ symPowerTuples 2 2 2 ∧

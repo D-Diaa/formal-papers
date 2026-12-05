@@ -47,6 +47,7 @@ section SraDefs
 $d(x, y) \le \max\{d(x, z) + \alpha \, d(z, y),\; \alpha \, d(x, z) + d(z, y)\}$. -/
 def IsSra (α : ℝ) (X : Type*) [PseudoMetricSpace X] : Prop :=
   ∀ x y z : X, dist x y ≤ max (dist x z + α * dist z y) (α * dist x z + dist z y)
+
 lemma isSra_def (α : ℝ) (X : Type*) [PseudoMetricSpace X] :
     IsSra α X = ∀ x y z : X, dist x y ≤ max (dist x z + α * dist z y) (α * dist x z + dist z y) :=
   by rfl
@@ -55,6 +56,7 @@ lemma isSra_def (α : ℝ) (X : Type*) [PseudoMetricSpace X] :
 $d(x, y) \le \max\{d(x, z) + \alpha \, d(z, y),\; \alpha \, d(x, z) + d(z, y)\}$. -/
 def IsSraOn {X : Type*} [PseudoMetricSpace X] (α : ℝ) (S : Set X) : Prop :=
   ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, dist x y ≤ max (dist x z + α * dist z y) (α * dist x z + dist z y)
+
 lemma isSraOn_def {X : Type*} [PseudoMetricSpace X] (α : ℝ) (S : Set X) :
     IsSraOn α S = ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S,
       dist x y ≤ max (dist x z + α * dist z y) (α * dist x z + dist z y) := by rfl
@@ -63,6 +65,7 @@ lemma isSraOn_def {X : Type*} [PseudoMetricSpace X] (α : ℝ) (S : Set X) :
 subset of `X` satisfies `Metric.IsSraOn α`. -/
 def IsSraFree (k : ℕ) (α : ℝ) (X : Type*) [PseudoMetricSpace X] : Prop :=
   ∀ Y : Finset X, Y.card = k → ¬ IsSraOn α (Y : Set X)
+
 lemma isSraFree_def (k : ℕ) (α : ℝ) (X : Type*) [PseudoMetricSpace X] :
     IsSraFree k α X = ∀ Y : Finset X, Y.card = k → ¬ IsSraOn α (Y : Set X) := by rfl
 
@@ -349,6 +352,7 @@ section AtbDefs
 def IsATBAtWith {X : Type*} [PseudoMetricSpace X] (ε : ℝ) (L : ℕ) (R : ℝ) (p : X) : Prop :=
   ∀ y : Fin L → X, (∀ i, y i ∈ ball p R \ {p}) →
     ∃ i j : Fin L, i ≠ j ∧ comparisonAngle p (y i) (y j) < ε
+
 lemma isATBAtWith_def {X : Type*} [PseudoMetricSpace X] (ε : ℝ) (L : ℕ) (R : ℝ) (p : X) :
     IsATBAtWith ε L R p = ∀ y : Fin L → X, (∀ i, y i ∈ ball p R \ {p}) →
       ∃ i j : Fin L, i ≠ j ∧ comparisonAngle p (y i) (y j) < ε := by rfl
@@ -356,12 +360,14 @@ lemma isATBAtWith_def {X : Type*} [PseudoMetricSpace X] (ε : ℝ) (L : ℕ) (R 
 /-- Pointwise qualitative `ATB(ε)` at `p : X`. -/
 def IsATBAt {X : Type*} [PseudoMetricSpace X] (ε : ℝ) (p : X) : Prop :=
   ∃ (L : ℕ) (R : ℝ), 0 < R ∧ IsATBAtWith ε L R p
+
 lemma isATBAt_def {X : Type*} [PseudoMetricSpace X] (ε : ℝ) (p : X) :
     IsATBAt ε p = ∃ (L : ℕ) (R : ℝ), 0 < R ∧ IsATBAtWith ε L R p := by rfl
 
 /-- Locally `ATB(ε)` pseudometric space. -/
 def IsLocallyATB (ε : ℝ) (X : Type*) [PseudoMetricSpace X] : Prop :=
   ∀ x : X, ∃ (L : ℕ) (R : ℝ), 0 < R ∧ ∀ p ∈ ball x R, IsATBAtWith ε L R p
+
 lemma isLocallyATB_def (ε : ℝ) (X : Type*) [PseudoMetricSpace X] :
     IsLocallyATB ε X =
       ∀ x : X, ∃ (L : ℕ) (R : ℝ), 0 < R ∧ ∀ p ∈ ball x R, IsATBAtWith ε L R p := by rfl
@@ -370,12 +376,14 @@ lemma isLocallyATB_def (ε : ℝ) (X : Type*) [PseudoMetricSpace X] :
 def IsATBWith (ε : ℝ) (L : ℕ) (X : Type*) [PseudoMetricSpace X] : Prop :=
   ∀ (p : X) (y : Fin L → X), (∀ i, y i ≠ p) →
     ∃ i j : Fin L, i ≠ j ∧ comparisonAngle p (y i) (y j) < ε
+
 lemma isATBWith_def (ε : ℝ) (L : ℕ) (X : Type*) [PseudoMetricSpace X] :
     IsATBWith ε L X = ∀ (p : X) (y : Fin L → X), (∀ i, y i ≠ p) →
       ∃ i j : Fin L, i ≠ j ∧ comparisonAngle p (y i) (y j) < ε := by rfl
 
 /-- Global qualitative `ATB(ε)` pseudometric space. -/
 def IsATB (ε : ℝ) (X : Type*) [PseudoMetricSpace X] : Prop := ∃ L : ℕ, IsATBWith ε L X
+
 lemma isATB_def (ε : ℝ) (X : Type*) [PseudoMetricSpace X] :
     IsATB ε X = ∃ L : ℕ, IsATBWith ε L X := by rfl
 
@@ -386,13 +394,17 @@ lemma isATBAtWith_iff {ε : ℝ} {L : ℕ} {R : ℝ} {p : X} :
     IsATBAtWith ε L R p ↔ ∀ y : Fin L → X, (∀ i, dist (y i) p < R ∧ y i ≠ p) →
       ∃ i j : Fin L, i ≠ j ∧ comparisonAngle p (y i) (y j) < ε := by
   simp only [isATBAtWith_def, mem_sdiff, mem_ball, mem_singleton_iff]
+
 lemma isATBAt_iff {ε : ℝ} {p : X} :
     IsATBAt ε p ↔ ∃ (L : ℕ) (R : ℝ), 0 < R ∧ IsATBAtWith ε L R p := Iff.rfl
+
 lemma isLocallyATB_iff {ε : ℝ} : IsLocallyATB ε X ↔
     ∀ x : X, ∃ (L : ℕ) (R : ℝ), 0 < R ∧ ∀ p ∈ ball x R, IsATBAtWith ε L R p := Iff.rfl
+
 @[simp, grind =]
 lemma isATBWith_iff {ε : ℝ} {L : ℕ} : IsATBWith ε L X ↔ ∀ (p : X) (y : Fin L → X),
     (∀ i, y i ≠ p) → ∃ i j : Fin L, i ≠ j ∧ comparisonAngle p (y i) (y j) < ε := Iff.rfl
+
 lemma isATB_iff {ε : ℝ} : IsATB ε X ↔ ∃ L : ℕ, IsATBWith ε L X := Iff.rfl
 
 /-- Monotonicity of `Metric.IsATBAtWith` in `ε`, `L`, and antitonicity in `R`. -/
@@ -666,6 +678,7 @@ section SraFreeToDoubling
 
 /-- Number of ratio-$(1 + \alpha)$ bins covering the distance interval $(r/2, 2r]$ of ratio $4$. -/
 noncomputable def sraDoublingBins (α : ℝ) : ℕ := ⌈Real.log 4 / Real.log (1 + α)⌉₊
+
 lemma sraDoublingBins_def (α : ℝ) :
     sraDoublingBins α = ⌈Real.log 4 / Real.log (1 + α)⌉₊ := by rfl
 
@@ -686,6 +699,7 @@ theorem four_le_one_add_pow_sraDoublingBins {α : ℝ} (hα : 0 < α) :
 /-- Explicit closed-ball doubling constant for `(k, α)`-`SRA`-free pseudometric spaces. -/
 noncomputable def sraDoublingConst (k : ℕ) (α : ℝ) : ℕ :=
   Finset.hypergraphRamsey 2 (fun _ : Fin (sraDoublingBins α) ↦ k) - 1
+
 lemma sraDoublingConst_def (k : ℕ) (α : ℝ) :
     sraDoublingConst k α =
       Finset.hypergraphRamsey 2 (fun _ : Fin (sraDoublingBins α) ↦ k) - 1 := by rfl

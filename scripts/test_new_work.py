@@ -93,6 +93,73 @@ class NewWorkTest(unittest.TestCase):
       self.assertEqual((doc["sources"][0]["year"], doc["sources"][0]["source_category"]), (1962, "journals"))
       self.assertNotIn("axioms", doc["status"])
 
+  def test_cli_offline_license_and_paperlib_rev(self) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+      out = Path(tmp) / "formal-papers-2026"
+      rev = "c" * 40
+      rc = new_work.main([
+          "--arxiv", "2601.00042v2",
+          "--license", "CC-BY-SA-4.0",
+          "--paperlib-rev", rev,
+          "--no-fetch",
+          "--out", str(out),
+      ])
+      self.assertEqual(rc, 0)
+      work_dir = out / "arxiv" / "2601.00042"
+      self.assertFalse((work_dir / ".source").exists())
+      pkg0 = json.loads((work_dir / "lake-manifest.json").read_text())["packages"][0]
+      self.assertEqual(pkg0["rev"], rev)
+      doc, errs = formalization_yaml.validate_formalization_yaml_file(
+          work_dir / "formalization.yaml", require_intake_license=True
+      )
+      self.assertEqual(errs, [])
+      assert doc is not None
+      self.assertEqual(doc["sources"][0]["license"], "CC-BY-SA-4.0")
+
+  def test_cli_in_place_scope_preserves_existing_files(self) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+      rev = "d" * 40
+      legacy = Path(tmp) / "legacy"
+      (legacy / ".source").mkdir(parents=True)
+      (legacy / ".source" / "main.tex").write_text("hi\n", encoding="utf-8")
+      (legacy / "README.md").write_text("keep\n", encoding="utf-8")
+      rc = new_work.main([
+          "--in-place", "--no-fetch",
+          "--scope", "1997/arxiv/alg-geom-9712012",
+          "--arxiv-version", "2",
+          "--paperlib-rev", rev,
+          "--out", str(legacy),
+      ])
+      self.assertEqual(rc, 0)
+      self.assertEqual((legacy / "README.md").read_text(encoding="utf-8"), "keep\n")
+      self.assertTrue((legacy / "Papers/arxiv_alg_geom_9712012/Main.lean").is_file())
+      doc, errs = formalization_yaml.validate_formalization_yaml_file(
+          legacy / "formalization.yaml", require_intake_license=True
+      )
+      self.assertEqual(errs, [])
+      assert doc is not None
+      self.assertEqual(
+          (doc["sources"][0]["arxiv"], doc["sources"][0]["arxiv_version"], doc["sources"][0]["year"]),
+          ("alg-geom/9712012", "v2", 1997),
+      )
+
+      journal = Path(tmp) / "journal"
+      rc = new_work.main([
+          "--in-place", "--no-fetch",
+          "--scope", "journals/demo-thm",
+          "--year", "2025",
+          "--url", "https://doi.org/10.1000/demo",
+          "--paperlib-rev", rev,
+          "--out", str(journal),
+      ])
+      self.assertEqual(rc, 0)
+      self.assertTrue((journal / "Papers/demo_thm/Main.lean").is_file())
+      # Second --in-place call is a no-op once formalization.yaml exists.
+      self.assertEqual(
+          new_work.main(["--in-place", "--no-fetch", "--scope", "journals/demo-thm", "--year", "2025", "--out", str(journal)]),
+          0,
+      )
+
 
 if __name__ == "__main__":
   unittest.main()

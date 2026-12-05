@@ -26,16 +26,12 @@ tolerance.
   `ProbabilityTheory.orderedInteriorConfig_of_sum_dirac`,
   `ProbabilityTheory.measurable_interiorSymmetrizedMeasure`,
   `ProbabilityTheory.isProbabilityMeasure_symmetrizedTupleMeasure`.
-- `ProbabilityTheory.IsTolerantAt`, `ProbabilityTheory.IsTolerant`,
+- `ProbabilityTheory.boxLebesgue`, `ProbabilityTheory.IsTolerantAt`,
   `ProbabilityTheory.IsTolerantAbove`, `ProbabilityTheory.IsTolerantAt.congr_ae`,
-  `ProbabilityTheory.IsTolerantAt.congr_ae_iff`, `ProbabilityTheory.IsTolerant.congr_ae`,
-  `ProbabilityTheory.IsTolerant.congr_ae_iff`, `ProbabilityTheory.IsTolerantAbove.congr_ae`,
-  `ProbabilityTheory.IsTolerantAbove.congr_ae_iff`,
-  `ProbabilityTheory.IsTolerantAbove.isTolerant`.
+  `ProbabilityTheory.IsTolerantAbove.congr_ae`, `ProbabilityTheory.isTolerantAt_empty`.
 - `ProbabilityTheory.isTolerantAt_dirac_uniform`,
   `ProbabilityTheory.isNumberRigidAbove_halfLattice`,
   `ProbabilityTheory.not_isTolerantAt_halfLattice_Ioo`,
-  `ProbabilityTheory.not_isTolerant_halfLattice`,
   `ProbabilityTheory.not_isTolerantAbove_halfLattice`.
 -/
 

@@ -107,8 +107,10 @@ variable {S : Type*} [CommSemiring S]
 
 @[simp] lemma elemSymmFin_zero_left (v : Fin 0 → S) (d : ℕ) :
     elemSymmFin 0 v d = if d = 0 then 1 else 0 := rfl
+
 @[simp] lemma elemSymmFin_zero_right (n : ℕ) (v : Fin n → S) : elemSymmFin n v 0 = 1 := by
   cases n <;> rfl
+
 @[simp] lemma elemSymmFin_succ_succ (n : ℕ) (v : Fin (n + 1) → S) (d : ℕ) :
     elemSymmFin (n + 1) v (d + 1) = elemSymmFin n (v ∘ Fin.castSucc) (d + 1) +
       v (Fin.last n) * elemSymmFin n (v ∘ Fin.castSucc) d := rfl
@@ -127,6 +129,7 @@ lemma elemSymmFin_one (n : ℕ) (v : Fin n → S) : elemSymmFin n v 1 = ∑ i : 
 
 @[simp] lemma completeSymmFin_zero_left (v : Fin 0 → S) (d : ℕ) :
     completeSymmFin 0 v d = if d = 0 then 1 else 0 := rfl
+
 @[simp] lemma completeSymmFin_zero_right (n : ℕ) (v : Fin n → S) : completeSymmFin n v 0 = 1 := by
   induction n with
   | zero => rfl
@@ -818,8 +821,10 @@ private noncomputable def gammaInvEndHom :
 
 private lemma gammaEndHom_xVar (i : ℤ) : (gammaEndHom (R := R)) (xVar i) = xVar (i + 1) :=
   liftEnrichedAlgHom_xVar _ _ _ i
+
 private lemma gammaEndHom_yVarFl (i : ℤ) : (gammaEndHom (R := R)) (yVarFl i) = yVarFl (i + 1) :=
   liftEnrichedAlgHom_yVarFl _ _ _ i
+
 private lemma gammaEndHom_cVarFl (d : ℕ) :
     (gammaEndHom (R := R)) (cVarFl d) = gammaChernPiece d := by
   rcases d with _ | d
@@ -828,9 +833,11 @@ private lemma gammaEndHom_cVarFl (d : ℕ) :
 
 private lemma gammaInvEndHom_xVar (i : ℤ) : (gammaInvEndHom (R := R)) (xVar i) = xVar (i - 1) :=
   liftEnrichedAlgHom_xVar _ _ _ i
+
 private lemma gammaInvEndHom_yVarFl (i : ℤ) :
     (gammaInvEndHom (R := R)) (yVarFl i) = yVarFl (i - 1) :=
   liftEnrichedAlgHom_yVarFl _ _ _ i
+
 private lemma gammaInvEndHom_cVarFl (d : ℕ) :
     (gammaInvEndHom (R := R)) (cVarFl d) = gammaInvChernPiece d := by
   rcases d with _ | d
@@ -883,8 +890,10 @@ noncomputable def gammaAlgEquiv : EnrichedSchubertRing R ≃ₐ[R] EnrichedSchub
 
 @[simp, grind =] lemma gammaAlgEquiv_xVar (i : ℤ) :
     gammaAlgEquiv (xVar i : EnrichedSchubertRing R) = xVar (i + 1) := gammaEndHom_xVar i
+
 @[simp, grind =] lemma gammaAlgEquiv_yVarFl (i : ℤ) :
     gammaAlgEquiv (yVarFl i : EnrichedSchubertRing R) = yVarFl (i + 1) := gammaEndHom_yVarFl i
+
 @[simp, grind =] lemma gammaAlgEquiv_cVarFl (d : ℕ) :
     gammaAlgEquiv (cVarFl d : EnrichedSchubertRing R) = gammaChernPiece d :=
   gammaEndHom_cVarFl d

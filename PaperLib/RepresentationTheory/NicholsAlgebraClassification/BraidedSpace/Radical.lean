@@ -85,10 +85,12 @@ def braidedNicholsRadical : Submodule K (TensorAlgebra K V) where
   zero_mem' _ := by rw [map_zero, map_zero]
   add_mem' hu hv w := by rw [map_add, map_add, hu w, hv w, add_zero]
   smul_mem' _ _ hu w := by rw [map_smul, map_smul, hu w, smul_zero]
+
 theorem braidedNicholsRadical_def :
     (braidedNicholsRadical K V : Set (TensorAlgebra K V)) =
       {u | ∀ w : List (Module.Dual K V),
         TensorAlgebra.algebraMapInv (iteratedBraidedSkewDeriv w u) = 0} := rfl
+
 @[grind =] theorem mem_braidedNicholsRadical_iff {u : TensorAlgebra K V} :
     u ∈ braidedNicholsRadical K V ↔
       ∀ w : List (Module.Dual K V),
@@ -135,38 +137,48 @@ private def braidLeftT :
   (TensorProduct.assoc K V V (TensorAlgebra K V)).toLinearMap ∘ₗ
     ((BraidedVectorSpace.braid (K := K) (V := V)).toLinearMap.rTensor (TensorAlgebra K V)) ∘ₗ
     (TensorProduct.assoc K V V (TensorAlgebra K V)).symm.toLinearMap
+
 @[simp] private theorem braidLeftT_tmul (a b : V) (u : TensorAlgebra K V) :
     braidLeftT (a ⊗ₜ[K] (b ⊗ₜ[K] u)) = TensorProduct.assoc K V V (TensorAlgebra K V)
       ((BraidedVectorSpace.braid (K := K) (V := V)).toLinearMap (a ⊗ₜ[K] b) ⊗ₜ[K] u) := rfl
+
 private def braidStep₂ : V →ₗ[K] Module.End K (V ⊗[K] (V ⊗[K] TensorAlgebra K V)) :=
   TensorProduct.curry (((((mulLeftV K V).lTensor V) ∘ₗ braidLeftT).lTensor V) ∘ₗ
     (TensorProduct.assoc K V V (V ⊗[K] TensorAlgebra K V)).toLinearMap ∘ₗ
     ((BraidedVectorSpace.braid (K := K) (V := V)).toLinearMap.rTensor (V ⊗[K] TensorAlgebra K V)) ∘ₗ
     (TensorProduct.assoc K V V (V ⊗[K] TensorAlgebra K V)).symm.toLinearMap)
+
 @[simp] private theorem braidStep₂_tmul (v w : V) (η : V ⊗[K] TensorAlgebra K V) :
     braidStep₂ v (w ⊗ₜ[K] η) = ((((mulLeftV K V).lTensor V) ∘ₗ braidLeftT).lTensor V)
       (TensorProduct.assoc K V V (V ⊗[K] TensorAlgebra K V)
         ((BraidedVectorSpace.braid (K := K) (V := V)).toLinearMap (v ⊗ₜ[K] w) ⊗ₜ[K] η)) := rfl
+
 private def braidShift₂ :
     TensorAlgebra K V →ₐ[K] Module.End K (V ⊗[K] (V ⊗[K] TensorAlgebra K V)) :=
   TensorAlgebra.lift K braidStep₂
+
 private def applyBraidShift (η : V ⊗[K] TensorAlgebra K V) :
     V ⊗[K] TensorAlgebra K V →ₗ[K] V ⊗[K] (V ⊗[K] TensorAlgebra K V) :=
   TensorProduct.lift (LinearMap.mk₂ K (fun w u ↦ w ⊗ₜ[K] braidShift K V u η)
     (fun _ _ _ ↦ TensorProduct.add_tmul _ _ _) (fun _ _ _ ↦ TensorProduct.smul_tmul' _ _ _)
     (fun _ _ _ ↦ by simp [TensorProduct.tmul_add]) (fun _ _ _ ↦ by simp [TensorProduct.tmul_smul]))
+
 @[simp] private theorem applyBraidShift_tmul (η : V ⊗[K] TensorAlgebra K V) (w : V)
     (u : TensorAlgebra K V) : applyBraidShift η (w ⊗ₜ[K] u) = w ⊗ₜ[K] braidShift K V u η := rfl
+
 private def braidIntertwine (ξ : V ⊗[K] TensorAlgebra K V) :
     V ⊗[K] TensorAlgebra K V →ₗ[K] V ⊗[K] (V ⊗[K] TensorAlgebra K V) :=
   braidLeftT ∘ₗ applyBraidShift ξ
+
 @[simp] private theorem braidIntertwine_tmul (ξ : V ⊗[K] TensorAlgebra K V) (v : V)
     (u : TensorAlgebra K V) :
     braidIntertwine ξ (v ⊗ₜ[K] u) = braidLeftT (v ⊗ₜ[K] braidShift K V u ξ) := rfl
+
 private theorem braidStepMap_eq (v : V) (ξ : V ⊗[K] TensorAlgebra K V) :
     (((mulLeftV K V).lTensor V) ∘ₗ braidLeftT) (v ⊗ₜ[K] ξ) = braidStep K V v ξ := by
   induction ξ using TensorProduct.inductionOn with
   | tmul _ _ => rfl | add _ _ h₁ h₂ => simp [TensorProduct.tmul_add, map_add, h₁, h₂]
+
 private theorem leftDiff_lTensor_braidStep (v : V) (ξ : V ⊗[K] TensorAlgebra K V) :
     ((leftDiff K V).lTensor V) (braidStep K V v ξ) =
       braidLeftT (v ⊗ₜ[K] ξ) + braidStep₂ v (((leftDiff K V).lTensor V) ξ) := by
@@ -186,6 +198,7 @@ private theorem leftDiff_lTensor_braidStep (v : V) (ξ : V ⊗[K] TensorAlgebra 
         | add _ _ h₁ h₂ => simp only [TensorProduct.add_tmul, map_add, h₁, h₂, add_add_add_comm]
     exact hgen (BraidedVectorSpace.braid (v ⊗ₜ[K] w))
   | add _ _ h₁ h₂ => simp only [TensorProduct.tmul_add, map_add, h₁, h₂, add_add_add_comm]
+
 private theorem braidIntertwine_braidStep_yb (v w x : V) (c : TensorAlgebra K V) :
     braidIntertwine (x ⊗ₜ[K] c) (braidStep K V v (w ⊗ₜ[K] 1)) =
       braidStep₂ v (braidLeftT (w ⊗ₜ[K] (x ⊗ₜ[K] c))) := by
@@ -229,6 +242,7 @@ private theorem braidIntertwine_braidStep_yb (v w x : V) (c : TensorAlgebra K V)
       | add _ _ h₁ h₂ => simp [TensorProduct.add_tmul, map_add, h₁, h₂]
     | add _ _ h₁ h₂ => simp [TensorProduct.add_tmul, TensorProduct.tmul_add, map_add, h₁, h₂]
   rw [hL, hR, BraidedVectorSpace.braid_eq]
+
 private theorem braidIntertwine_braidShift (ξ : V ⊗[K] TensorAlgebra K V)
     (u : TensorAlgebra K V) (η : V ⊗[K] TensorAlgebra K V) :
     braidIntertwine ξ (braidShift K V u η) = braidShift₂ u (braidIntertwine ξ η) := by
@@ -255,6 +269,7 @@ private theorem braidIntertwine_braidShift (ξ : V ⊗[K] TensorAlgebra K V)
   | ι v => simpa [braidShift₂] using hstep v η
   | mul _ _ ihx ihy => rw [braidShift_mul, map_mul, mul_apply_eq_comp, ← ihy, ← ihx]
   | add _ _ ihx ihy => simp [map_add, ihx, ihy]
+
 private theorem leftDiff_lTensor_braidShift (u : TensorAlgebra K V) (ξ : V ⊗[K] TensorAlgebra K V) :
     ((leftDiff K V).lTensor V) (braidShift K V u ξ) =
       braidIntertwine ξ (leftDiff K V u) + braidShift₂ u (((leftDiff K V).lTensor V) ξ) := by
@@ -267,14 +282,17 @@ private theorem leftDiff_lTensor_braidShift (u : TensorAlgebra K V) (ξ : V ⊗[
     induction leftDiff K V x using TensorProduct.inductionOn with
     | tmul _ _ => simp | add _ _ h₁ h₂ => simp [map_add, h₁, h₂]
   | add _ _ ihx ihy => simp only [map_add, LinearMap.add_apply, ihx, ihy, add_add_add_comm]
+
 private def pairDual (φ ψ : Module.Dual K V) : V ⊗[K] V →ₗ[K] K :=
   TensorProduct.lift (LinearMap.mk₂ K (fun x y ↦ φ x * ψ y)
     (fun _ _ _ ↦ by rw [map_add, add_mul]) (fun _ _ _ ↦ by simp [mul_assoc])
     (fun _ _ _ ↦ by rw [map_add, mul_add]) (fun _ _ _ ↦ by simp [mul_left_comm]))
+
 private def braidDual (φ ψ : Module.Dual K V) (v : V) : Module.Dual K V where
   toFun w := pairDual φ ψ (BraidedVectorSpace.braid (v ⊗ₜ[K] w))
   map_add' _ _ := by rw [TensorProduct.tmul_add, map_add, map_add]
   map_smul' _ _ := by simp [TensorProduct.tmul_smul]
+
 private theorem evalDual₂_braidLeftT (φ ψ : Module.Dual K V) (v : V)
     (η : V ⊗[K] TensorAlgebra K V) :
     evalDual₂ φ ψ (braidLeftT (v ⊗ₜ[K] η)) = evalDual (braidDual φ ψ v) η := by
@@ -288,6 +306,7 @@ private theorem evalDual₂_braidLeftT (φ ψ : Module.Dual K V) (v : V)
       | add _ _ h₁ h₂ => simp [TensorProduct.add_tmul, map_add, add_smul, h₁, h₂]
     exact hgen (BraidedVectorSpace.braid (v ⊗ₜ[K] w))
   | add _ _ h₁ h₂ => simp [TensorProduct.tmul_add, map_add, h₁, h₂]
+
 private theorem braidShift₂_eq_applyBraidShift (u : TensorAlgebra K V) (w : V)
     (η : V ⊗[K] TensorAlgebra K V) :
     braidShift₂ u (w ⊗ₜ[K] η) = applyBraidShift η (braidShift K V u (w ⊗ₜ[K] 1)) := by
@@ -311,6 +330,7 @@ private theorem braidShift₂_eq_applyBraidShift (u : TensorAlgebra K V) (w : V)
     | mul _ _ iha ihb => intro _; rw [map_mul, mul_apply_eq_comp, ihb, iha, braidShift_mul]
     | add _ _ iha ihb => intro _; simp [map_add, iha, ihb]
   simpa using hgen u (w ⊗ₜ[K] 1)
+
 private theorem algebraMapInv_evalDual_braidShift (u : TensorAlgebra K V)
     (ξ : V ⊗[K] TensorAlgebra K V) (φ : Module.Dual K V) :
     TensorAlgebra.algebraMapInv (evalDual φ (braidShift K V u ξ)) =
@@ -330,6 +350,7 @@ private theorem algebraMapInv_evalDual_braidShift (u : TensorAlgebra K V)
     | add _ _ h₁ h₂ => simp [map_add, h₁, h₂]
   | mul _ _ ihx ihy => rw [braidShift_mul, ihx, ihy, map_mul, mul_assoc]
   | add _ _ ihx ihy => simp [map_add, ihx, ihy, add_mul]
+
 private theorem braidShift_vanishing_upTo (n : ℕ) :
     ∀ (u : TensorAlgebra K V), (∀ w : List (Module.Dual K V), w.length ≤ n →
         TensorAlgebra.algebraMapInv (iteratedBraidedSkewDeriv w u) = 0) →
@@ -415,8 +436,10 @@ def braidedNicholsIdeal : Ideal (TensorAlgebra K V) where
   zero_mem' := (braidedNicholsRadical K V).zero_mem
   add_mem' := (braidedNicholsRadical K V).add_mem
   smul_mem' a _ hu := mul_mem_braidedNicholsRadical_left a hu
+
 theorem braidedNicholsIdeal_def :
     (braidedNicholsIdeal K V : Set (TensorAlgebra K V)) = braidedNicholsRadical K V := rfl
+
 @[simp, grind =] theorem mem_braidedNicholsIdeal_iff {u : TensorAlgebra K V} :
     u ∈ braidedNicholsIdeal K V ↔ u ∈ braidedNicholsRadical K V := Iff.rfl
 

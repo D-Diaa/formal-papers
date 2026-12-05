@@ -493,14 +493,19 @@ def isUnit {a b : UnitCompletion V} : (a ⟶ b) → Prop | .orig _ => False | .u
 
 theorem orig_inj {a b : UnitCompletion V} {f g : a.val ⟶ b.val} :
     (Hom.orig f : a ⟶ b) = Hom.orig g ↔ f = g := ⟨fun h ↦ by cases h; rfl, by rintro rfl; rfl⟩
+
 @[simp] theorem orig_ne_unit {a b : UnitCompletion V} (f : a.val ⟶ b.val) (h : a.val = b.val) :
     (Hom.orig f : a ⟶ b) ≠ Hom.unit h := fun heq ↦ by cases heq
+
 @[simp] theorem unit_ne_orig {a b : UnitCompletion V} (h : a.val = b.val) (f : a.val ⟶ b.val) :
     (Hom.unit h : a ⟶ b) ≠ Hom.orig f := fun heq ↦ by cases heq
+
 theorem unit_eq {a b : UnitCompletion V} (h₁ h₂ : a.val = b.val) :
     (Hom.unit h₁ : a ⟶ b) = Hom.unit h₂ := rfl
+
 @[simp] theorem isUnit_orig {a b : UnitCompletion V} (f : a.val ⟶ b.val) :
     isUnit (Hom.orig f : a ⟶ b) ↔ False := Iff.rfl
+
 @[simp] theorem isUnit_unit {a b : UnitCompletion V} (h : a.val = b.val) :
     isUnit (Hom.unit h : a ⟶ b) ↔ True := Iff.rfl
 
@@ -535,14 +540,18 @@ noncomputable def star ⦃a b c : UnitCompletion V⦄ (x : a ⟶ b) (y : a ⟶ c
 
 @[simp] theorem star_unit_left (a : UnitCompletion V) {c : UnitCompletion V} (y : a ⟶ c) :
     star star₀ (unit a) y = some (Quiver.Star.mk y) := rfl
+
 theorem star_unit_hom_left {a b c : UnitCompletion V} (h : a.val = b.val) (y : a ⟶ c) :
     star star₀ (.unit h) y = some ⟨c, Quiver.homOfEq y (UnitCompletion.ext h) rfl⟩ := rfl
+
 @[simp] theorem star_unit_right {a b : UnitCompletion V} (x : a ⟶ b) :
     star star₀ x (unit a) = some (Quiver.Star.mk (unit b)) := by
   rcases hom_eq_orig_or_unit x with ⟨_, rfl⟩ | ⟨rfl, rfl⟩ <;> rfl
+
 theorem star_orig_unit_hom_right {a b c : UnitCompletion V}
     (f : a.val ⟶ b.val) (h : a.val = c.val) :
     star star₀ (.orig f) (.unit h) = some (Quiver.Star.mk (unit b)) := rfl
+
 @[simp] theorem star_orig_self {a b : UnitCompletion V} (f : a.val ⟶ b.val) :
     star star₀ (.orig f) (.orig f) = some (Quiver.Star.mk (unit b)) := by
   dsimp [star]; split_ifs <;> first | rfl | contradiction
@@ -1262,9 +1271,11 @@ def QuiverPathAll (P : ∀ ⦃a b : V⦄, (a ⟶ b) → Prop) {a : V} : ∀ {b :
 
 @[simp] theorem quiverPathAll_nil (P : ∀ ⦃a b : V⦄, (a ⟶ b) → Prop) (a : V) :
     QuiverPathAll P (.nil : Quiver.Path a a) := trivial
+
 @[simp, grind =] theorem quiverPathAll_cons (P : ∀ ⦃a b : V⦄, (a ⟶ b) → Prop) {a b c : V}
     (p : Quiver.Path a b) (e : b ⟶ c) :
     QuiverPathAll P (p.cons e) ↔ QuiverPathAll P p ∧ P e := Iff.rfl
+
 @[simp, grind =] theorem quiverPathAll_toPath (P : ∀ ⦃a b : V⦄, (a ⟶ b) → Prop) {a b : V}
     (e : a ⟶ b) : QuiverPathAll P e.toPath ↔ P e := by simp [Quiver.Hom.toPath]
 
@@ -1284,6 +1295,7 @@ def IsUnitPath (ε : ∀ a : V, a ⟶ a) {a b : V} (p : Quiver.Path a b) : Prop 
 
 theorem isUnitPath_def (ε : ∀ a : V, a ⟶ a) {a b : V} (p : Quiver.Path a b) :
     IsUnitPath ε p ↔ QuiverPathAll (IsUnitEdge ε) p := Iff.rfl
+
 @[simp, grind =] theorem isUnitPath_iff (ε : ∀ a : V, a ⟶ a) {a b : V} (p : Quiver.Path a b) :
     IsUnitPath ε p ↔ QuiverPathAll (IsUnitEdge ε) p := Iff.rfl
 
@@ -1321,31 +1333,37 @@ theorem pathGrid_unitPath_left [IsWeakRC star] {ε : ∀ a : V, a ⟶ a}
     (q : Quiver.Path a c) : ∃ u : Quiver.Path c c,
       pathGrid star p q = some ⟨c, q, u⟩ ∧ IsUnitPath ε u ∧ u.length = p.length :=
   let ⟨_, u, hgrid, hu, hlen⟩ := pathGrid_unitPath_left_aux star hU p hp q; ⟨u, hgrid, hu, hlen⟩
+
 theorem pathGrid_unitPath_right [IsWeakRC star] {ε : ∀ a : V, a ⟶ a}
     (hU : IsUnitFamily star ε) {a b : V} (p : Quiver.Path a b) {q : Quiver.Path a a}
     (hq : IsUnitPath ε q) : ∃ u : Quiver.Path b b,
       pathGrid star p q = some ⟨b, u, p⟩ ∧ IsUnitPath ε u ∧ u.length = q.length :=
   let ⟨u, h, hu, hl⟩ := pathGrid_unitPath_left star hU hq p
   ⟨u, pathGrid_symm_some star h, hu, hl⟩
+
 theorem pathGrid_unitPath_unitPath [IsWeakRC star] {ε : ∀ a : V, a ⟶ a}
     (hU : IsUnitFamily star ε) {a b c : V} {p : Quiver.Path a b} {q : Quiver.Path a c}
     (hp : IsUnitPath ε p) (hq : IsUnitPath ε q) : ∃ (r : Quiver.Path b c) (s : Quiver.Path c c),
       pathGrid star p q = some ⟨c, r, s⟩ ∧ IsUnitPath ε r ∧ IsUnitPath ε s := by
   obtain rfl : a = b := hp.source_eq_target; obtain rfl : a = c := hq.source_eq_target
   obtain ⟨u, hgrid, hu, _⟩ := pathGrid_unitPath_left star hU hp q; exact ⟨q, u, hgrid, hq, hu⟩
+
 theorem pathStar_unitPath_left [IsWeakRC star] {ε : ∀ a : V, a ⟶ a}
     (hU : IsUnitFamily star ε) {a c : V} {p : Quiver.Path a a} (hp : IsUnitPath ε p)
     (q : Quiver.Path a c) : pathStar star p q = some ⟨c, q⟩ := by
   obtain ⟨_, hgrid, _, _⟩ := pathGrid_unitPath_left star hU hp q; simp [pathStar, hgrid]
+
 theorem pathStar_unitPath_left_gen [IsWeakRC star] {ε : ∀ a : V, a ⟶ a}
     (hU : IsUnitFamily star ε) {a b c : V} {p : Quiver.Path a b} (hp : IsUnitPath ε p)
     (q : Quiver.Path a c) : ∃ h : a = b, pathStar star p q = some ⟨c, h ▸ q⟩ := by
   obtain rfl : a = b := hp.source_eq_target; exact ⟨rfl, pathStar_unitPath_left star hU hp q⟩
+
 theorem pathStar_unitPath_right [IsWeakRC star] {ε : ∀ a : V, a ⟶ a}
     (hU : IsUnitFamily star ε) {a b : V} (p : Quiver.Path a b) {q : Quiver.Path a a}
     (hq : IsUnitPath ε q) : ∃ u : Quiver.Path b b,
       pathStar star p q = some ⟨b, u⟩ ∧ IsUnitPath ε u ∧ u.length = q.length :=
   let ⟨u, h, hu, hl⟩ := pathGrid_unitPath_right star hU p hq; ⟨u, by simp [pathStar, h], hu, hl⟩
+
 theorem pathStar_unitPath_right_gen [IsWeakRC star] {ε : ∀ a : V, a ⟶ a}
     (hU : IsUnitFamily star ε) {a b c : V} (p : Quiver.Path a b) {q : Quiver.Path a c}
     (hq : IsUnitPath ε q) : ∃ u : Quiver.Path b b,

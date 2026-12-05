@@ -108,28 +108,35 @@ theorem isSweepingMovingSet_iff {C : ℝ → Set H} {v : ℝ → ℝ} {ρ : ℝ�
 /-- Time-interval order `T₀ ≤ T` from `ODE.IsSweepingMovingSet`. -/
 theorem IsSweepingMovingSet.le {C : ℝ → Set H} {v : ℝ → ℝ} {ρ : ℝ≥0∞} {T₀ T : ℝ}
     (hC : IsSweepingMovingSet C v ρ T₀ T) : T₀ ≤ T := hC.1
+
 /-- Absolute continuity of `v` from `ODE.IsSweepingMovingSet`. -/
 theorem IsSweepingMovingSet.ac {C : ℝ → Set H} {v : ℝ → ℝ} {ρ : ℝ≥0∞} {T₀ T : ℝ}
     (hC : IsSweepingMovingSet C v ρ T₀ T) : IsAbsolutelyContinuousOn v T₀ T := hC.2.1
+
 /-- Positivity of `ρ` from `ODE.IsSweepingMovingSet`. -/
 theorem IsSweepingMovingSet.pos {C : ℝ → Set H} {v : ℝ → ℝ} {ρ : ℝ≥0∞} {T₀ T : ℝ}
     (hC : IsSweepingMovingSet C v ρ T₀ T) : 0 < ρ := hC.2.2.1
+
 /-- Nonemptiness of `C t` (`t ∈ Icc T₀ T`) from `ODE.IsSweepingMovingSet`. -/
 theorem IsSweepingMovingSet.nonempty {C : ℝ → Set H} {v : ℝ → ℝ} {ρ : ℝ≥0∞} {T₀ T : ℝ}
     (hC : IsSweepingMovingSet C v ρ T₀ T) {t : ℝ} (ht : t ∈ Icc T₀ T) : (C t).Nonempty :=
   (hC.2.2.2.1 t ht).1
+
 /-- Uniform `ρ`-prox-regularity of `C t` (`t ∈ Icc T₀ T`) from `ODE.IsSweepingMovingSet`. -/
 theorem IsSweepingMovingSet.isUniformlyProxRegular {C : ℝ → Set H} {v : ℝ → ℝ} {ρ : ℝ≥0∞}
     {T₀ T : ℝ} (hC : IsSweepingMovingSet C v ρ T₀ T) {t : ℝ} (ht : t ∈ Icc T₀ T) :
     PaperLib.Optimization.IsUniformlyProxRegular (C t) ρ := (hC.2.2.2.1 t ht).2
+
 /-- Closedness of `C t` (`t ∈ Icc T₀ T`) from `ODE.IsSweepingMovingSet`. -/
 theorem IsSweepingMovingSet.isClosed {C : ℝ → Set H} {v : ℝ → ℝ} {ρ : ℝ≥0∞} {T₀ T : ℝ}
     (hC : IsSweepingMovingSet C v ρ T₀ T) {t : ℝ} (ht : t ∈ Icc T₀ T) : IsClosed (C t) :=
   (hC.isUniformlyProxRegular ht).isClosed
+
 /-- Hausdorff excess bound from `C t` to `C s` (`s, t ∈ Icc T₀ T`). -/
 theorem IsSweepingMovingSet.dist_le {C : ℝ → Set H} {v : ℝ → ℝ} {ρ : ℝ≥0∞} {T₀ T : ℝ}
     (hC : IsSweepingMovingSet C v ρ T₀ T) {s t : ℝ} (hs : s ∈ Icc T₀ T) (ht : t ∈ Icc T₀ T)
     {x : H} (hx : x ∈ C t) : ∃ y ∈ C s, ‖x - y‖ ≤ |v t - v s| := hC.2.2.2.2 s hs t ht x hx
+
 /-- Any fixed nonempty closed convex set `C₀` defines a moving uniformly `ρ`-prox-regular set with
 zero variation `v = fun _ ↦ 0` for every `0 < ρ : ℝ≥0∞` (including `ρ = ⊤`). -/
 theorem IsSweepingMovingSet.const_convex {C₀ : Set H} (hne : C₀.Nonempty) (hcl : IsClosed C₀)
@@ -320,6 +327,7 @@ theorem isSweepingSolOn_def (C : ℝ → Set H) (h : ℝ → H) (T₀ T : ℝ) (
       (IsAbsolutelyContinuousOn x T₀ T ∧
         ∀ᵐ t ∂volume.restrict (Icc T₀ T),
           h t - deriv x t ∈ PaperLib.Optimization.proximalNormalCone (C t) (x t)) := rfl
+
 /-- Logical characterization of `ODE.IsSweepingSolOn`. -/
 @[simp, grind =]
 theorem isSweepingSolOn_iff {C : ℝ → Set H} {h : ℝ → H} {T₀ T : ℝ} {x : ℝ → H} :
@@ -327,14 +335,17 @@ theorem isSweepingSolOn_iff {C : ℝ → Set H} {h : ℝ → H} {T₀ T : ℝ} {
       IsAbsolutelyContinuousOn x T₀ T ∧
         ∀ᵐ t ∂volume.restrict (Icc T₀ T),
           h t - deriv x t ∈ PaperLib.Optimization.proximalNormalCone (C t) (x t) := Iff.rfl
+
 /-- Bochner absolute continuity of a sweeping process solution. -/
 theorem IsSweepingSolOn.ac {C : ℝ → Set H} {h : ℝ → H} {T₀ T : ℝ} {x : ℝ → H}
     (hx : IsSweepingSolOn C h T₀ T x) : IsAbsolutelyContinuousOn x T₀ T := hx.1
+
 /-- Almost-everywhere proximal-normal inclusion along a sweeping process solution. -/
 theorem IsSweepingSolOn.ae_mem_proximalNormalCone {C : ℝ → Set H} {h : ℝ → H} {T₀ T : ℝ}
     {x : ℝ → H} (hx : IsSweepingSolOn C h T₀ T x) :
     ∀ᵐ t ∂volume.restrict (Icc T₀ T),
       h t - deriv x t ∈ PaperLib.Optimization.proximalNormalCone (C t) (x t) := hx.2
+
 /-- Viability along a sweeping process solution on `[T₀, T]` (`T₀ < T`): `x t ∈ C t` for all
 `t ∈ Icc T₀ T`. -/
 theorem IsSweepingSolOn.mem {C : ℝ → Set H} {v : ℝ → ℝ} {ρ : ℝ≥0∞} {T₀ T : ℝ}
@@ -343,6 +354,7 @@ theorem IsSweepingSolOn.mem {C : ℝ → Set H} {v : ℝ → ℝ} {ρ : ℝ≥0�
   hC.mem_of_ae_mem hT (hx.ac.continuousOn hC.le)
     (hx.ae_mem_proximalNormalCone.mono fun _ ht ↦
       (PaperLib.Optimization.mem_proximalNormalCone_iff.mp ht).1)
+
 /-- Translation invariance of perturbed sweeping process solutions under a Bochner AC shift
 `z : ℝ → H`. -/
 theorem IsSweepingSolOn.translate_iff [CompleteSpace H] (C : ℝ → Set H) (h z : ℝ → H)
@@ -880,6 +892,7 @@ theorem isSweepingSolOn_const_iff_vectorFieldProj {C₀ : Set H} (hclosed : IsCl
       rw [hdt]; exact (eq_sub_of_add_eq hdecomp.symm).symm
     rw [hdiff, PaperLib.Optimization.proximalNormalCone_eq_normalCone_of_convex hconv]
     exact normalConeProj_mem (hx_mem t ht) (h t)
+
 /-- Equivalence between fixed-convex sweeping process solutions and slow solutions on `[T₀, T]`
 (`T₀ < T`). -/
 theorem isSweepingSolOn_const_iff_slow {C₀ : Set H} (hclosed : IsClosed C₀)
@@ -905,6 +918,7 @@ theorem isSweepingSolOn_const_iff_slow {C₀ : Set H} (hclosed : IsClosed C₀)
             PaperLib.Optimization.vectorFieldProj C₀ (x t) (h t)) := by
             rw [← hd]
       _ = PaperLib.Optimization.vectorFieldProj C₀ (x t) (h t) := by abel
+
 /-- Three-way equivalence (`List.TFAE`) relating fixed-convex sweeping process solutions, slow
 solutions, and projected dynamical systems on `[T₀, T]` (`T₀ < T`). -/
 theorem isSweepingSolOn_const_tfae {C₀ : Set H} (hclosed : IsClosed C₀)
@@ -951,6 +965,7 @@ theorem sweepingMovingSet_compl_ball_translate_witness {r : ℝ} (hr : 0 < r) :
     refine ⟨fun _ ↦ e₁, intervalIntegrable_const, fun t _ ↦ ?_⟩
     rw [intervalIntegral.integral_const, sub_zero]; ext i; fin_cases i <;> simp [z, e₁]
   exact hC₀.translate hz_ac
+
 /-- Active fixed-convex slow/projected sweeping witness on `ℝ`: for `C₀ = Set.Ici (0 : ℝ)` and
 `h _ = -1`, the zero curve `x _ = 0` is simultaneously a sweeping, slow, and projected solution on
 `[0, 1]`. -/
@@ -973,6 +988,7 @@ theorem sweepingSolOn_nonneg_real_slow_witness :
   have h2 := (isSweepingSolOn_const_iff_vectorFieldProj isClosed_Ici (convex_Ici 0) (fun _ ↦ -1)
     zero_lt_one).mp hsol
   exact ⟨hsol, h1.2.1, h1.2.2, h2.2.2⟩
+
 /-- Sharpness of `T₀ < T` in `ODE.IsSweepingSolOn.mem`: on `[0, 0]`, `x _ = 1` satisfies
 `IsSweepingSolOn (fun _ ↦ {0}) 0 0 0 x` yet `x 0 ∉ {0}`. -/
 theorem sweepingSolOn_mem_degenerate_interval_counterexample :
@@ -982,6 +998,7 @@ theorem sweepingSolOn_mem_degenerate_interval_counterexample :
   have hC := IsSweepingMovingSet.const_convex (C₀ := ({0} : Set ℝ)) ⟨0, rfl⟩ isClosed_singleton
     (convex_singleton 0) one_pos (T₀ := (0 : ℝ)) (T := (0 : ℝ)) le_rfl
   exact ⟨hC, ⟨⟨fun _ ↦ 0, intervalIntegrable_const, fun _ _ ↦ by simp⟩, by simp⟩, by norm_num⟩
+
 private lemma neg_smul_mem_proximalNormalCone_compl_ball {x : EuclideanSpace ℝ (Fin 2)}
     (hx : ‖x‖ = 1) {c : ℝ} (hc : 0 ≤ c) :
     (-c) • x ∈ PaperLib.Optimization.proximalNormalCone
@@ -994,6 +1011,7 @@ private lemma neg_smul_mem_proximalNormalCone_compl_ball {x : EuclideanSpace ℝ
     rw [norm_sub_sq_real, real_inner_comm y x, hx]; linarith
   rw [real_inner_smul_left, inner_sub_right, real_inner_self_eq_norm_sq, hx, one_pow]
   nlinarith [mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ c / 2)]
+
 /-- Sharpness of `IntervalIntegrable h` in `ODE.IsSweepingSolOn.eqOn_of_eq`: on the uniformly
 `1`-prox-regular exterior `(Metric.ball 0 1)ᶜ ⊆ EuclideanSpace ℝ (Fin 2)`, the non-integrable
 perturbation `h t = !₂[-(Real.sin t)⁻¹, 0]` on `(0, 1]` admits distinct sweeping solutions

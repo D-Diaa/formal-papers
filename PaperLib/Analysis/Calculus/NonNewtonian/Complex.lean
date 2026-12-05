@@ -95,67 +95,88 @@ section Core
 /-- Construct a non-Newtonian complex number from a pair `(a, b) ∈ ℝ_α × ℝ_β`. -/
 def ofRealPair {α β : ℝ ↪ ℝ} (a : NonNewtonianReal α) (b : NonNewtonianReal β) :
     NonNewtonianComplex α β := ⟨a, b⟩
+
 /-- Definitional expansion of `NonNewtonianComplex.ofRealPair`. -/
 theorem ofRealPair_def {α β : ℝ ↪ ℝ} (a : NonNewtonianReal α) (b : NonNewtonianReal β) :
     ofRealPair a b = ⟨a, b⟩ := by rfl
+
 @[simp] theorem ofRealPair_re {α β : ℝ ↪ ℝ} (a : NonNewtonianReal α) (b : NonNewtonianReal β) :
     (ofRealPair a b).re = a := by rfl
+
 @[simp] theorem ofRealPair_im {α β : ℝ ↪ ℝ} (a : NonNewtonianReal α) (b : NonNewtonianReal β) :
     (ofRealPair a b).im = b := by rfl
+
 @[simp] theorem ofRealPair_re_im {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     ofRealPair z.re z.im = z := by rfl
 
 /-- Embed `z : ℂ` into `NonNewtonianComplex α β` as `(α(z.re), β(z.im))`. -/
 def ofComplex (α β : ℝ ↪ ℝ) (z : ℂ) : NonNewtonianComplex α β :=
   ⟨NonNewtonianReal.ofReal α z.re, NonNewtonianReal.ofReal β z.im⟩
+
 /-- Definitional expansion of `NonNewtonianComplex.ofComplex`. -/
 theorem ofComplex_def (α β : ℝ ↪ ℝ) (z : ℂ) :
     ofComplex α β z = ⟨NonNewtonianReal.ofReal α z.re, NonNewtonianReal.ofReal β z.im⟩ := by rfl
+
 @[simp] theorem ofComplex_re (α β : ℝ ↪ ℝ) (z : ℂ) :
     (ofComplex α β z).re = NonNewtonianReal.ofReal α z.re := by rfl
+
 @[simp] theorem ofComplex_im (α β : ℝ ↪ ℝ) (z : ℂ) :
     (ofComplex α β z).im = NonNewtonianReal.ofReal β z.im := by rfl
 
 /-- Project `z : NonNewtonianComplex α β` to `ℂ` via `(α⁻¹ z.re, β⁻¹ z.im)`. -/
 noncomputable def toComplexFun {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) : ℂ :=
   ⟨z.re.toReal, z.im.toReal⟩
+
 /-- Definitional expansion of `NonNewtonianComplex.toComplexFun`. -/
 theorem toComplexFun_def {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     z.toComplexFun = ⟨z.re.toReal, z.im.toReal⟩ := by rfl
+
 @[simp] theorem toComplexFun_re {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     z.toComplexFun.re = z.re.toReal := by rfl
+
 @[simp] theorem toComplexFun_im {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     z.toComplexFun.im = z.im.toReal := by rfl
+
 @[simp] theorem toComplexFun_ofComplex (α β : ℝ ↪ ℝ) (z : ℂ) :
     (ofComplex α β z).toComplexFun = z := by apply Complex.ext <;> simp
+
 @[simp] theorem ofComplex_toComplexFun (α β : ℝ ↪ ℝ) (z : NonNewtonianComplex α β) :
     ofComplex α β z.toComplexFun = z := by ext <;> simp
+
 /-- `ofComplex α β` is injective. -/
 theorem ofComplex_injective (α β : ℝ ↪ ℝ) : Function.Injective (ofComplex α β) := fun _ _ h ↦ by
   simpa using congrArg toComplexFun h
+
 @[simp] theorem ofComplex_inj (α β : ℝ ↪ ℝ) {z w : ℂ} :
     ofComplex α β z = ofComplex α β w ↔ z = w := (ofComplex_injective α β).eq_iff
+
 /-- `ofComplex α β` is surjective. -/
 theorem ofComplex_surjective (α β : ℝ ↪ ℝ) : Function.Surjective (ofComplex α β) :=
   fun z ↦ ⟨z.toComplexFun, ofComplex_toComplexFun α β z⟩
+
 /-- `toComplexFun` is injective on `NonNewtonianComplex α β`. -/
 theorem toComplexFun_injective (α β : ℝ ↪ ℝ) :
     Function.Injective (toComplexFun (α := α) (β := β)) := fun z w h ↦ by
   rw [← ofComplex_toComplexFun α β z, ← ofComplex_toComplexFun α β w, h]
+
 @[simp] theorem toComplexFun_inj {α β : ℝ ↪ ℝ} {z w : NonNewtonianComplex α β} :
     z.toComplexFun = w.toComplexFun ↔ z = w := (toComplexFun_injective α β).eq_iff
+
 /-- `toComplexFun` is surjective onto `ℂ`. -/
 theorem toComplexFun_surjective (α β : ℝ ↪ ℝ) :
     Function.Surjective (toComplexFun (α := α) (β := β)) :=
   fun z ↦ ⟨ofComplex α β z, toComplexFun_ofComplex α β z⟩
+
 /-- The canonical bijection between `NonNewtonianComplex α β` and `ℂ`. -/
 noncomputable def equivComplex (α β : ℝ ↪ ℝ) : NonNewtonianComplex α β ≃ ℂ where
   toFun := toComplexFun
   invFun := ofComplex α β
   left_inv := ofComplex_toComplexFun α β
   right_inv := toComplexFun_ofComplex α β
+
 @[simp] theorem equivComplex_apply (α β : ℝ ↪ ℝ) (z : NonNewtonianComplex α β) :
     equivComplex α β z = z.toComplexFun := by rfl
+
 @[simp] theorem equivComplex_symm_apply (α β : ℝ ↪ ℝ) (z : ℂ) :
     (equivComplex α β).symm z = ofComplex α β z := by rfl
 
@@ -167,31 +188,40 @@ section Arithmetic
 
 /-- The zero element `0_{\mathbb{C}(N)} = (\dot{0}, \ddot{0})`. -/
 instance instZero (α β : ℝ ↪ ℝ) : Zero (NonNewtonianComplex α β) where zero := ⟨0, 0⟩
+
 /-- The multiplicative identity `1_{\mathbb{C}(N)} = (\dot{1}, \ddot{0})`. -/
 instance instOne (α β : ℝ ↪ ℝ) : One (NonNewtonianComplex α β) where one := ⟨1, 0⟩
+
 /-- The imaginary unit `i_{\mathbb{C}(N)} = (\dot{0}, \ddot{1})`. -/
 def I (α β : ℝ ↪ ℝ) : NonNewtonianComplex α β := ⟨0, 1⟩
+
 /-- Definitional expansion of `NonNewtonianComplex.I`. -/
 theorem I_def (α β : ℝ ↪ ℝ) : I α β = ⟨0, 1⟩ := by rfl
+
 /-- Tekin--Başar non-Newtonian complex addition. -/
 noncomputable instance instAdd (α β : ℝ ↪ ℝ) : Add (NonNewtonianComplex α β) where
   add z w := ⟨z.re + w.re, z.im + w.im⟩
+
 /-- Tekin--Başar non-Newtonian complex negation. -/
 noncomputable instance instNeg (α β : ℝ ↪ ℝ) : Neg (NonNewtonianComplex α β) where
   neg z := ⟨-z.re, -z.im⟩
+
 /-- Tekin--Başar non-Newtonian complex subtraction. -/
 noncomputable instance instSub (α β : ℝ ↪ ℝ) : Sub (NonNewtonianComplex α β) where
   sub z w := ⟨z.re - w.re, z.im - w.im⟩
+
 /-- Tekin--Başar non-Newtonian complex multiplication. -/
 noncomputable instance instMul (α β : ℝ ↪ ℝ) : Mul (NonNewtonianComplex α β) where
   mul z w :=
     ⟨NonNewtonianReal.ofReal α (z.re.toReal * w.re.toReal - z.im.toReal * w.im.toReal),
       NonNewtonianReal.ofReal β (z.re.toReal * w.im.toReal + z.im.toReal * w.re.toReal)⟩
+
 /-- Tekin--Başar non-Newtonian complex multiplicative inverse. -/
 noncomputable instance instInv (α β : ℝ ↪ ℝ) : Inv (NonNewtonianComplex α β) where
   inv z :=
     ⟨NonNewtonianReal.ofReal α (z.re.toReal / (z.re.toReal ^ 2 + z.im.toReal ^ 2)),
       NonNewtonianReal.ofReal β (-z.im.toReal / (z.re.toReal ^ 2 + z.im.toReal ^ 2))⟩
+
 /-- Tekin--Başar non-Newtonian complex division. -/
 noncomputable instance instDiv (α β : ℝ ↪ ℝ) : Div (NonNewtonianComplex α β) where
   div z w :=
@@ -201,68 +231,100 @@ noncomputable instance instDiv (α β : ℝ ↪ ℝ) : Div (NonNewtonianComplex 
       NonNewtonianReal.ofReal β
         ((z.im.toReal * w.re.toReal - z.re.toReal * w.im.toReal) /
           (w.re.toReal ^ 2 + w.im.toReal ^ 2))⟩
+
 /-- Kadak non-Newtonian complex conjugation `star z = (z.re, \ddot{-} z.im)`. -/
 noncomputable instance instStar (α β : ℝ ↪ ℝ) : Star (NonNewtonianComplex α β) where
   star z := ⟨z.re, -z.im⟩
+
 /-- Natural-number cast into `NonNewtonianComplex α β`. -/
 instance instNatCast (α β : ℝ ↪ ℝ) : NatCast (NonNewtonianComplex α β) where natCast n := ⟨n, 0⟩
+
 /-- Integer cast into `NonNewtonianComplex α β`. -/
 instance instIntCast (α β : ℝ ↪ ℝ) : IntCast (NonNewtonianComplex α β) where intCast n := ⟨n, 0⟩
+
 /-- Nonnegative rational cast into `NonNewtonianComplex α β`. -/
 instance instNNRatCast (α β : ℝ ↪ ℝ) : NNRatCast (NonNewtonianComplex α β) where
   nnratCast q := ⟨q, 0⟩
+
 /-- Rational cast into `NonNewtonianComplex α β`. -/
 instance instRatCast (α β : ℝ ↪ ℝ) : RatCast (NonNewtonianComplex α β) where ratCast q := ⟨q, 0⟩
+
 /-- Natural-number powers in `NonNewtonianComplex α β`. -/
 noncomputable instance instPowNat (α β : ℝ ↪ ℝ) : Pow (NonNewtonianComplex α β) ℕ where
   pow z n := ofComplex α β (z.toComplexFun ^ n)
+
 /-- Integer powers in `NonNewtonianComplex α β`. -/
 noncomputable instance instPowInt (α β : ℝ ↪ ℝ) : Pow (NonNewtonianComplex α β) ℤ where
   pow z n := ofComplex α β (z.toComplexFun ^ n)
+
 /-- Natural scalar multiplication in `NonNewtonianComplex α β`. -/
 noncomputable instance instSMulNat (α β : ℝ ↪ ℝ) : SMul ℕ (NonNewtonianComplex α β) where
   smul n z := ⟨n • z.re, n • z.im⟩
+
 /-- Integer scalar multiplication in `NonNewtonianComplex α β`. -/
 noncomputable instance instSMulInt (α β : ℝ ↪ ℝ) : SMul ℤ (NonNewtonianComplex α β) where
   smul n z := ⟨n • z.re, n • z.im⟩
+
 /-- Nonnegative rational scalar multiplication in `NonNewtonianComplex α β`. -/
 noncomputable instance instSMulNNRat (α β : ℝ ↪ ℝ) : SMul ℚ≥0 (NonNewtonianComplex α β) where
   smul q z := ⟨q • z.re, q • z.im⟩
+
 /-- Rational scalar multiplication in `NonNewtonianComplex α β`. -/
 noncomputable instance instSMulRat (α β : ℝ ↪ ℝ) : SMul ℚ (NonNewtonianComplex α β) where
   smul q z := ⟨q • z.re, q • z.im⟩
 
 @[simp] theorem zero_re (α β : ℝ ↪ ℝ) : (0 : NonNewtonianComplex α β).re = 0 := by rfl
+
 @[simp] theorem zero_im (α β : ℝ ↪ ℝ) : (0 : NonNewtonianComplex α β).im = 0 := by rfl
+
 @[simp] theorem one_re (α β : ℝ ↪ ℝ) : (1 : NonNewtonianComplex α β).re = 1 := by rfl
+
 @[simp] theorem one_im (α β : ℝ ↪ ℝ) : (1 : NonNewtonianComplex α β).im = 0 := by rfl
+
 @[simp] theorem I_re (α β : ℝ ↪ ℝ) : (I α β).re = 0 := by rfl
+
 @[simp] theorem I_im (α β : ℝ ↪ ℝ) : (I α β).im = 1 := by rfl
+
 @[simp] theorem add_re {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     (z + w).re = z.re + w.re := by rfl
+
 @[simp] theorem add_im {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     (z + w).im = z.im + w.im := by rfl
+
 @[simp] theorem neg_re {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (-z).re = -z.re := by rfl
+
 @[simp] theorem neg_im {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (-z).im = -z.im := by rfl
+
 @[simp] theorem sub_re {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     (z - w).re = z.re - w.re := by rfl
+
 @[simp] theorem sub_im {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     (z - w).im = z.im - w.im := by rfl
+
 @[simp] theorem star_re {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (star z).re = z.re := by rfl
+
 @[simp] theorem star_im {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (star z).im = -z.im := by rfl
+
 @[simp] theorem natCast_re (α β : ℝ ↪ ℝ) (n : ℕ) : (n : NonNewtonianComplex α β).re = n := by rfl
+
 @[simp] theorem natCast_im (α β : ℝ ↪ ℝ) (n : ℕ) : (n : NonNewtonianComplex α β).im = 0 := by rfl
+
 @[simp] theorem intCast_re (α β : ℝ ↪ ℝ) (n : ℤ) : (n : NonNewtonianComplex α β).re = n := by rfl
+
 @[simp] theorem intCast_im (α β : ℝ ↪ ℝ) (n : ℤ) : (n : NonNewtonianComplex α β).im = 0 := by rfl
+
 @[simp] theorem nnratCast_re (α β : ℝ ↪ ℝ) (q : ℚ≥0) :
     (q : NonNewtonianComplex α β).re = q := by rfl
+
 @[simp] theorem nnratCast_im (α β : ℝ ↪ ℝ) (q : ℚ≥0) :
     (q : NonNewtonianComplex α β).im = 0 := by rfl
+
 @[simp] theorem ratCast_re (α β : ℝ ↪ ℝ) (q : ℚ) : (q : NonNewtonianComplex α β).re = q := by rfl
+
 @[simp] theorem ratCast_im (α β : ℝ ↪ ℝ) (q : ℚ) : (q : NonNewtonianComplex α β).im = 0 := by rfl
 
 /-- Real part of a product in `NonNewtonianComplex α β` expressed in `NonNewtonianReal α` via
@@ -298,21 +360,27 @@ theorem mul_im_ofReal {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
 /-- `toComplexFun` maps `0` to `0`. -/
 theorem toComplexFun_zero {α β : ℝ ↪ ℝ} : (0 : NonNewtonianComplex α β).toComplexFun = 0 := by
   apply Complex.ext <;> simp
+
 /-- `toComplexFun` maps `1` to `1`. -/
 theorem toComplexFun_one {α β : ℝ ↪ ℝ} : (1 : NonNewtonianComplex α β).toComplexFun = 1 := by
   apply Complex.ext <;> simp
+
 /-- `toComplexFun` preserves addition. -/
 theorem toComplexFun_add {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     (z + w).toComplexFun = z.toComplexFun + w.toComplexFun := by apply Complex.ext <;> simp
+
 /-- `toComplexFun` preserves negation. -/
 theorem toComplexFun_neg {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (-z).toComplexFun = -z.toComplexFun := by apply Complex.ext <;> simp
+
 /-- `toComplexFun` preserves subtraction. -/
 theorem toComplexFun_sub {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     (z - w).toComplexFun = z.toComplexFun - w.toComplexFun := by apply Complex.ext <;> simp
+
 /-- `toComplexFun` preserves multiplication. -/
 theorem toComplexFun_mul {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     (z * w).toComplexFun = z.toComplexFun * w.toComplexFun := by apply Complex.ext <;> simp
+
 /-- `toComplexFun` preserves multiplicative inverses. -/
 theorem toComplexFun_inv {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     z⁻¹.toComplexFun = z.toComplexFun⁻¹ := by
@@ -321,6 +389,7 @@ theorem toComplexFun_inv {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
   have him : z⁻¹.im = NonNewtonianReal.ofReal β
       (-z.im.toReal / (z.re.toReal ^ 2 + z.im.toReal ^ 2)) := rfl
   apply Complex.ext <;> simp [hre, him, Complex.normSq_apply, sq]
+
 /-- `toComplexFun` preserves division. -/
 theorem toComplexFun_div {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     (z / w).toComplexFun = z.toComplexFun / w.toComplexFun := by
@@ -332,44 +401,55 @@ theorem toComplexFun_div {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β)
         (w.re.toReal ^ 2 + w.im.toReal ^ 2)) := rfl
   apply Complex.ext <;>
     simp [hre, him, Complex.div_re, Complex.div_im, Complex.normSq_apply, sq, add_div, sub_div]
+
 /-- `toComplexFun` preserves complex conjugation `star`. -/
 theorem toComplexFun_star {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (star z).toComplexFun = star z.toComplexFun := by apply Complex.ext <;> simp
+
 /-- `toComplexFun` preserves `ℕ`-scalar multiplication. -/
 theorem toComplexFun_nsmul {α β : ℝ ↪ ℝ} (n : ℕ) (z : NonNewtonianComplex α β) :
     (n • z).toComplexFun = n • z.toComplexFun := by
   apply Complex.ext <;>
     simp [show (n • z).re = n • z.re from rfl, show (n • z).im = n • z.im from rfl]
+
 /-- `toComplexFun` preserves `ℤ`-scalar multiplication. -/
 theorem toComplexFun_zsmul {α β : ℝ ↪ ℝ} (n : ℤ) (z : NonNewtonianComplex α β) :
     (n • z).toComplexFun = n • z.toComplexFun := by
   apply Complex.ext <;>
     simp [show (n • z).re = n • z.re from rfl, show (n • z).im = n • z.im from rfl]
+
 /-- `toComplexFun` preserves `ℚ≥0`-scalar multiplication. -/
 theorem toComplexFun_nnqsmul {α β : ℝ ↪ ℝ} (q : ℚ≥0) (z : NonNewtonianComplex α β) :
     (q • z).toComplexFun = q • z.toComplexFun := by
   apply Complex.ext <;>
     simp [show (q • z).re = q • z.re from rfl, show (q • z).im = q • z.im from rfl]
+
 /-- `toComplexFun` preserves `ℚ`-scalar multiplication. -/
 theorem toComplexFun_qsmul {α β : ℝ ↪ ℝ} (q : ℚ) (z : NonNewtonianComplex α β) :
     (q • z).toComplexFun = q • z.toComplexFun := by
   apply Complex.ext <;>
     simp [show (q • z).re = q • z.re from rfl, show (q • z).im = q • z.im from rfl]
+
 /-- `toComplexFun` preserves `ℕ`-powers. -/
 theorem toComplexFun_pow {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) (n : ℕ) :
     (z ^ n).toComplexFun = z.toComplexFun ^ n := toComplexFun_ofComplex α β _
+
 /-- `toComplexFun` preserves `ℤ`-powers. -/
 theorem toComplexFun_zpow {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) (n : ℤ) :
     (z ^ n).toComplexFun = z.toComplexFun ^ n := toComplexFun_ofComplex α β _
+
 /-- `toComplexFun` preserves natural-number casts. -/
 theorem toComplexFun_natCast (α β : ℝ ↪ ℝ) (n : ℕ) :
     (n : NonNewtonianComplex α β).toComplexFun = n := by apply Complex.ext <;> simp
+
 /-- `toComplexFun` preserves integer casts. -/
 theorem toComplexFun_intCast (α β : ℝ ↪ ℝ) (n : ℤ) :
     (n : NonNewtonianComplex α β).toComplexFun = n := by apply Complex.ext <;> simp
+
 /-- `toComplexFun` preserves nonnegative rational casts. -/
 theorem toComplexFun_nnratCast (α β : ℝ ↪ ℝ) (q : ℚ≥0) :
     (q : NonNewtonianComplex α β).toComplexFun = q := by apply Complex.ext <;> simp
+
 /-- `toComplexFun` preserves rational casts. -/
 theorem toComplexFun_ratCast (α β : ℝ ↪ ℝ) (q : ℚ) :
     (q : NonNewtonianComplex α β).toComplexFun = q := by apply Complex.ext <;> simp
@@ -397,79 +477,111 @@ instance instCharZero (α β : ℝ ↪ ℝ) : CharZero (NonNewtonianComplex α �
     have h' := congrArg (equivComplex α β) hn
     rwa [equivComplex_apply, toComplexFun_natCast, equivComplex_apply, toComplexFun_zero,
       Nat.cast_eq_zero] at h'
+
 /-- The canonical `★`-ring isomorphism `NonNewtonianComplex α β ≃⋆+* ℂ`. -/
 noncomputable def toComplex (α β : ℝ ↪ ℝ) : NonNewtonianComplex α β ≃⋆+* ℂ where
   toEquiv := equivComplex α β
   map_mul' := toComplexFun_mul
   map_add' := toComplexFun_add
   map_star' := toComplexFun_star
+
 /-- The canonical `★`-ring isomorphism `ℂ ≃⋆+* NonNewtonianComplex α β`, inverse to `toComplex`. -/
 noncomputable def ofComplexEquiv (α β : ℝ ↪ ℝ) : ℂ ≃⋆+* NonNewtonianComplex α β :=
   (toComplex α β).symm
+
 /-- `toComplex α β` acts as `toComplexFun`. -/
 theorem toComplex_apply (α β : ℝ ↪ ℝ) (z : NonNewtonianComplex α β) :
     toComplex α β z = z.toComplexFun := by rfl
+
 /-- `ofComplexEquiv α β` acts as `ofComplex α β`. -/
 theorem ofComplexEquiv_apply (α β : ℝ ↪ ℝ) (z : ℂ) :
     ofComplexEquiv α β z = ofComplex α β z := by rfl
+
 /-- `toComplex α β` is injective. -/
 theorem toComplex_injective (α β : ℝ ↪ ℝ) : Function.Injective (toComplex α β) :=
   (toComplex α β).injective
 
 @[simp] theorem toComplex_symm (α β : ℝ ↪ ℝ) : (toComplex α β).symm = ofComplexEquiv α β := by rfl
+
 @[simp] theorem ofComplexEquiv_symm (α β : ℝ ↪ ℝ) :
     (ofComplexEquiv α β).symm = toComplex α β := by rfl
+
 @[simp] theorem toComplex_zero (α β : ℝ ↪ ℝ) : toComplex α β 0 = 0 := map_zero (toComplex α β)
+
 @[simp] theorem toComplex_one (α β : ℝ ↪ ℝ) : toComplex α β 1 = 1 := map_one (toComplex α β)
+
 @[simp] theorem toComplex_I (α β : ℝ ↪ ℝ) : toComplex α β (I α β) = Complex.I := by
   apply Complex.ext <;> simp [toComplex_apply]
+
 @[simp] theorem toComplex_add {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     toComplex α β (z + w) = toComplex α β z + toComplex α β w := map_add (toComplex α β) z w
+
 @[simp] theorem toComplex_sub {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     toComplex α β (z - w) = toComplex α β z - toComplex α β w := map_sub (toComplex α β) z w
+
 @[simp] theorem toComplex_neg {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     toComplex α β (-z) = -toComplex α β z := map_neg (toComplex α β) z
+
 @[simp] theorem toComplex_mul {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     toComplex α β (z * w) = toComplex α β z * toComplex α β w := map_mul (toComplex α β) z w
+
 @[simp 1100] theorem toComplex_inv {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     toComplex α β z⁻¹ = (toComplex α β z)⁻¹ := map_inv₀ (toComplex α β) z
+
 @[simp 1100] theorem toComplex_div {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     toComplex α β (z / w) = toComplex α β z / toComplex α β w := map_div₀ (toComplex α β) z w
+
 @[simp] theorem toComplex_star {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     toComplex α β (star z) = star (toComplex α β z) := map_star (toComplex α β) z
+
 @[simp] theorem toComplex_re {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (toComplex α β z).re = z.re.toReal := by rfl
+
 @[simp] theorem toComplex_im {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (toComplex α β z).im = z.im.toReal := by rfl
+
 @[simp] theorem toComplex_ofComplex (α β : ℝ ↪ ℝ) (z : ℂ) :
     toComplex α β (ofComplex α β z) = z := by exact toComplexFun_ofComplex α β z
+
 @[simp] theorem ofComplex_toComplex (α β : ℝ ↪ ℝ) (z : NonNewtonianComplex α β) :
     ofComplex α β (toComplex α β z) = z := by exact ofComplex_toComplexFun α β z
+
 @[simp] theorem ofComplexEquiv_toComplex (α β : ℝ ↪ ℝ) (z : NonNewtonianComplex α β) :
     ofComplexEquiv α β (toComplex α β z) = z := by exact ofComplex_toComplexFun α β z
+
 @[simp] theorem toComplex_ofComplexEquiv (α β : ℝ ↪ ℝ) (z : ℂ) :
     toComplex α β (ofComplexEquiv α β z) = z := by exact toComplexFun_ofComplex α β z
+
 @[simp 1100] theorem toComplex_natCast (α β : ℝ ↪ ℝ) (n : ℕ) :
     toComplex α β (n : NonNewtonianComplex α β) = n := map_natCast (toComplex α β) n
+
 @[simp 1100] theorem toComplex_intCast (α β : ℝ ↪ ℝ) (n : ℤ) :
     toComplex α β (n : NonNewtonianComplex α β) = n := map_intCast (toComplex α β) n
+
 @[simp 1100] theorem toComplex_ratCast (α β : ℝ ↪ ℝ) (q : ℚ) :
     toComplex α β (q : NonNewtonianComplex α β) = q := map_ratCast (toComplex α β) q
+
 @[simp] theorem toComplex_ofNat (α β : ℝ ↪ ℝ) (n : ℕ) [n.AtLeastTwo] :
     toComplex α β (ofNat(n) : NonNewtonianComplex α β) = OfNat.ofNat n := toComplex_natCast α β n
 
 @[simp] theorem I_mul_I (α β : ℝ ↪ ℝ) : I α β * I α β = -1 := by
   apply toComplex_injective α β; simp
+
 @[simp] theorem I_sq (α β : ℝ ↪ ℝ) : I α β ^ 2 = -1 := by rw [sq, I_mul_I]
+
 @[simp] theorem I_ne_zero (α β : ℝ ↪ ℝ) : I α β ≠ 0 := fun h ↦ by
   have h1 := congrArg (toComplex α β) h
   simp at h1
+
 @[simp] theorem star_I (α β : ℝ ↪ ℝ) : star (I α β) = -I α β := by
   apply toComplex_injective α β; simp
+
 @[simp] theorem inv_I (α β : ℝ ↪ ℝ) : (I α β)⁻¹ = -I α β := by
   apply toComplex_injective α β; simp
+
 @[simp] theorem div_I {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) : z / I α β = -(z * I α β) := by
   apply toComplex_injective α β; simp
+
 @[simp] theorem re_add_I_mul_im {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (⟨z.re, 0⟩ : NonNewtonianComplex α β) + I α β * ⟨NonNewtonianReal.iota β α z.im, 0⟩ = z := by
   apply toComplex_injective α β
@@ -492,6 +604,7 @@ noncomputable def ofNNReal (α β : ℝ ↪ ℝ) : NonNewtonianReal α →+* Non
 
 @[simp] theorem ofNNReal_apply (α β : ℝ ↪ ℝ) (a : NonNewtonianReal α) :
     ofNNReal α β a = ⟨a, 0⟩ := by rfl
+
 /-- `ofNNReal α β` is injective. -/
 theorem ofNNReal_injective (α β : ℝ ↪ ℝ) : Function.Injective (ofNNReal α β) :=
   fun _ _ h ↦ congrArg NonNewtonianComplex.re h
@@ -517,23 +630,28 @@ section Normed
 `√_β((ι(z.re)) ^ 2 + z.im ^ 2)`. -/
 noncomputable def nnNorm {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) : NonNewtonianReal β :=
   NonNewtonianReal.nnSqrt (NonNewtonianReal.iota α β z.re ^ 2 + z.im ^ 2)
+
 /-- Definitional expansion of `NonNewtonianComplex.nnNorm`. -/
 theorem nnNorm_def {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     z.nnNorm = NonNewtonianReal.nnSqrt (NonNewtonianReal.iota α β z.re ^ 2 + z.im ^ 2) := by rfl
+
 /-- Explicit `NonNewtonianReal.ofReal β` evaluation of `nnNorm`. -/
 theorem nnNorm_eq_ofReal_sqrt {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     z.nnNorm = NonNewtonianReal.ofReal β √(z.re.toReal ^ 2 + z.im.toReal ^ 2) := by
   rw [nnNorm_def, NonNewtonianReal.nnSqrt_def]; simp
+
 @[simp] theorem toReal_nnNorm {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     z.nnNorm.toReal = ‖toComplex α β z‖ := by
   rw [nnNorm_eq_ofReal_sqrt, NonNewtonianReal.toReal_ofReal, Complex.norm_def, Complex.normSq_apply]
   simp [sq]
+
 /-- Diamond-free `NormedField` structure on `NonNewtonianComplex α β` induced from `ℂ` along
 `toComplex α β`. -/
 noncomputable instance instNormedField (α β : ℝ ↪ ℝ) :
     NormedField (NonNewtonianComplex α β) :=
   NormedField.induced (NonNewtonianComplex α β) ℂ
     (toComplex α β).toRingEquiv.toRingHom (toComplex α β).injective
+
 /-- `NonNewtonianComplex α β` is a densely normed field (and hence a
 `NontriviallyNormedField`). -/
 noncomputable instance instDenselyNormedField (α β : ℝ ↪ ℝ) :
@@ -543,20 +661,25 @@ noncomputable instance instDenselyNormedField (α β : ℝ ↪ ℝ) :
     refine ⟨ofComplex α β w, ?_⟩
     have hn : ‖ofComplex α β w‖ = ‖w‖ := congrArg norm (toComplex_ofComplex α β w)
     rw [hn]; exact ⟨hw₁, hw₂⟩
+
 /-- The real norm on `NonNewtonianComplex α β` equals `(z.nnNorm).toReal`. -/
 theorem norm_eq_toReal_nnNorm {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     ‖z‖ = z.nnNorm.toReal := (toReal_nnNorm z).symm
+
 /-- `z.nnNorm` equals `NonNewtonianReal.ofReal β ‖z‖`. -/
 theorem nnNorm_eq_ofReal_norm {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     z.nnNorm = NonNewtonianReal.ofReal β ‖z‖ := by ext; simp [norm_eq_toReal_nnNorm]
+
 /-- `toComplex α β : NonNewtonianComplex α β → ℂ` is an isometry. -/
 theorem isometry_toComplex (α β : ℝ ↪ ℝ) : Isometry (toComplex α β) :=
   Isometry.of_dist_eq fun _ _ ↦ rfl
+
 /-- `ofComplex α β : ℂ → NonNewtonianComplex α β` is an isometry. -/
 theorem isometry_ofComplex (α β : ℝ ↪ ℝ) : Isometry (ofComplex α β) :=
   Isometry.of_dist_eq fun z w ↦ by
     change dist (toComplex α β (ofComplex α β z)) (toComplex α β (ofComplex α β w)) = dist z w
     simp
+
 /-- `ofComplexEquiv α β : ℂ → NonNewtonianComplex α β` is an isometry. -/
 theorem isometry_ofComplexEquiv (α β : ℝ ↪ ℝ) : Isometry (ofComplexEquiv α β) :=
   isometry_ofComplex α β
@@ -565,15 +688,18 @@ theorem isometry_ofComplexEquiv (α β : ℝ ↪ ℝ) : Isometry (ofComplexEquiv
 instance instCompleteSpace (α β : ℝ ↪ ℝ) : CompleteSpace (NonNewtonianComplex α β) :=
   ((isometry_toComplex α β).isUniformInducing.completeSpace_congr
     (toComplex α β).surjective).2 inferInstance
+
 /-- `NonNewtonianComplex α β` is a proper metric space (every closed ball is compact). -/
 instance instProperSpace (α β : ℝ ↪ ℝ) : ProperSpace (NonNewtonianComplex α β) :=
   (isometry_ofComplex α β).antilipschitzWith.properSpace
     (isometry_ofComplex α β).continuous (ofComplex_surjective α β)
+
 /-- `NonNewtonianComplex α β` is a `CStarRing`, satisfying `‖star z * z‖ = ‖z‖ * ‖z‖`. -/
 instance instCStarRing (α β : ℝ ↪ ℝ) : CStarRing (NonNewtonianComplex α β) where
   norm_mul_self_le z := by
     change ‖toComplex α β z‖ * ‖toComplex α β z‖ ≤ ‖toComplex α β (star z * z)‖
     rw [toComplex_mul, toComplex_star, CStarRing.norm_star_mul_self]
+
 /-- The `C*`-norm identity `‖star z * z‖ = ‖z‖ * ‖z‖` on `NonNewtonianComplex α β`. -/
 theorem norm_star_mul_self {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     ‖star z * z‖ = ‖z‖ * ‖z‖ := CStarRing.norm_star_mul_self
@@ -581,28 +707,38 @@ theorem norm_star_mul_self {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β)
 @[simp] theorem nnNorm_nonneg {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) : 0 ≤ z.nnNorm := by
   rw [NonNewtonianReal.le_def, NonNewtonianReal.toReal_zero, toReal_nnNorm]
   exact norm_nonneg _
+
 @[simp] theorem nnNorm_zero (α β : ℝ ↪ ℝ) : (0 : NonNewtonianComplex α β).nnNorm = 0 := by
   simp [← NonNewtonianReal.toReal_inj]
+
 @[simp] theorem nnNorm_one (α β : ℝ ↪ ℝ) : (1 : NonNewtonianComplex α β).nnNorm = 1 := by
   simp [← NonNewtonianReal.toReal_inj]
+
 @[simp] theorem nnNorm_I (α β : ℝ ↪ ℝ) : (I α β).nnNorm = 1 := by
   simp [← NonNewtonianReal.toReal_inj]
+
 @[simp] theorem nnNorm_eq_zero {α β : ℝ ↪ ℝ} {z : NonNewtonianComplex α β} :
     z.nnNorm = 0 ↔ z = 0 := by
   rw [← NonNewtonianReal.toReal_inj, NonNewtonianReal.toReal_zero, toReal_nnNorm, norm_eq_zero,
     map_eq_zero_iff (toComplex α β) (toComplex_injective α β)]
+
 @[simp] theorem nnNorm_pos_iff {α β : ℝ ↪ ℝ} {z : NonNewtonianComplex α β} :
     0 < z.nnNorm ↔ z ≠ 0 := by
   rw [NonNewtonianReal.lt_def, NonNewtonianReal.toReal_zero, toReal_nnNorm, norm_pos_iff, ne_eq,
     map_eq_zero_iff (toComplex α β) (toComplex_injective α β)]
+
 @[simp] theorem nnNorm_neg {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (-z).nnNorm = z.nnNorm := by simp [← NonNewtonianReal.toReal_inj]
+
 @[simp] theorem nnNorm_star {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (star z).nnNorm = z.nnNorm := by simp [← NonNewtonianReal.toReal_inj]
+
 @[simp] theorem nnNorm_mul {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     (z * w).nnNorm = z.nnNorm * w.nnNorm := by simp [← NonNewtonianReal.toReal_inj]
+
 @[simp 1100] theorem nnNorm_mul_star_self {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (z * star z).nnNorm = z.nnNorm ^ 2 := by rw [nnNorm_mul, nnNorm_star, sq]
+
 @[simp 1100] theorem nnNorm_star_mul_self {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     (star z * z).nnNorm = z.nnNorm ^ 2 := by rw [nnNorm_mul, nnNorm_star, sq]
 
@@ -641,6 +777,7 @@ theorem abs_nnNorm_sub_nnNorm_le {α β : ℝ ↪ ℝ} (z w : NonNewtonianComple
 
 @[simp] theorem nnNorm_inv {α β : ℝ ↪ ℝ} (z : NonNewtonianComplex α β) :
     z⁻¹.nnNorm = z.nnNorm⁻¹ := by simp [← NonNewtonianReal.toReal_inj]
+
 @[simp] theorem nnNorm_div {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β) :
     (z / w).nnNorm = z.nnNorm / w.nnNorm := by simp [← NonNewtonianReal.toReal_inj]
 
@@ -654,6 +791,7 @@ theorem tendsto_iff_toComplex {α β : ℝ ↪ ℝ} {ι : Type*} {l : Filter ι}
     {z : ι → NonNewtonianComplex α β} {L : NonNewtonianComplex α β} :
     Tendsto z l (𝓝 L) ↔ Tendsto (fun i ↦ toComplex α β (z i)) l (𝓝 (toComplex α β L)) :=
   (isometry_toComplex α β).isEmbedding.tendsto_nhds_iff
+
 /-- Cauchyness in `NonNewtonianComplex α β` is equivalent to classical Cauchyness of
 `toComplex α β`. -/
 theorem cauchySeq_iff_toComplex {α β : ℝ ↪ ℝ} {ι : Type*} [Preorder ι]
@@ -662,6 +800,7 @@ theorem cauchySeq_iff_toComplex {α β : ℝ ↪ ℝ} {ι : Type*} [Preorder ι]
   change Cauchy (Filter.map z atTop) ↔ Cauchy (Filter.map (toComplex α β ∘ z) atTop)
   rw [← Filter.map_map]
   exact (isometry_toComplex α β).isUniformInducing.cauchy_map_iff.symm
+
 /-- Convergence in `NonNewtonianComplex α β` is equivalent to coordinatewise convergence in
 `NonNewtonianReal α` and `NonNewtonianReal β`. -/
 theorem tendsto_iff_re_im {α β : ℝ ↪ ℝ} {ι : Type*} {l : Filter ι}
@@ -677,10 +816,12 @@ theorem tendsto_iff_re_im {α β : ℝ ↪ ℝ} {ι : Type*} {l : Filter ι}
   · rintro ⟨hre, him⟩
     rw [Complex.equivRealProdCLM.toHomeomorph.isInducing.tendsto_nhds_iff, Function.comp_def]
     simpa [Complex.equivRealProd_apply, nhds_prod_eq] using hre.prodMk him
+
 private theorem nnNorm_lt_iff_dist_lt {α β : ℝ ↪ ℝ} (z w : NonNewtonianComplex α β)
     (ε : NonNewtonianReal β) :
     (z - w).nnNorm < ε ↔ dist z w < ε.toReal := by
   rw [NonNewtonianReal.lt_def, ← norm_eq_toReal_nnNorm, dist_eq_norm]
+
 /-- Epsilon-`N` characterization of convergence in `NonNewtonianComplex α β` using `nnNorm`. -/
 theorem tendsto_iff_nnNorm_sub_lt {α β : ℝ ↪ ℝ} {ι : Type*} [Nonempty ι] [SemilatticeSup ι]
     {z : ι → NonNewtonianComplex α β} {L : NonNewtonianComplex α β} :
@@ -694,6 +835,7 @@ theorem tendsto_iff_nnNorm_sub_lt {α β : ℝ ↪ ℝ} {ι : Type*} [Nonempty �
   · intro h δ hδ
     obtain ⟨N, hN⟩ := h (NonNewtonianReal.ofReal β δ) (by simpa [NonNewtonianReal.lt_def] using hδ)
     exact ⟨N, fun n hn ↦ by simpa using (nnNorm_lt_iff_dist_lt (z n) L _).1 (hN n hn)⟩
+
 /-- Epsilon-`N` characterization of Cauchy sequences in `NonNewtonianComplex α β` using
 `nnNorm`. -/
 theorem cauchySeq_iff_nnNorm_sub_lt {α β : ℝ ↪ ℝ} {ι : Type*} [Nonempty ι] [SemilatticeSup ι]
@@ -708,6 +850,7 @@ theorem cauchySeq_iff_nnNorm_sub_lt {α β : ℝ ↪ ℝ} {ι : Type*} [Nonempty
   · intro h δ hδ
     obtain ⟨N, hN⟩ := h (NonNewtonianReal.ofReal β δ) (by simpa [NonNewtonianReal.lt_def] using hδ)
     exact ⟨N, fun m hm n hn ↦ by simpa using (nnNorm_lt_iff_dist_lt (z m) (z n) _).1 (hN m hm n hn)⟩
+
 /-- A series in `NonNewtonianComplex α β` whose `nnNorm`s are `β`-summable is summable in
 `NonNewtonianComplex α β`. -/
 theorem summable_of_nnNorm_summable {α β : ℝ ↪ ℝ} {ι : Type*}
@@ -800,11 +943,13 @@ theorem isNonNewtonianMetricSpace_iff_real (β : ℝ ↪ ℝ) (X : Type*) [NonNe
     · rw [← NonNewtonianReal.toReal_inj, NonNewtonianReal.toReal_zero]; exact hzero x y
     · rw [← NonNewtonianReal.toReal_inj]; exact hcomm x y
     · simpa [NonNewtonianReal.le_def] using htri x y z
+
 /-- Open `N`-balls coincide with open balls in `toMetricSpace β X`. -/
 theorem ball_eq_toMetricSpace_ball (β : ℝ ↪ ℝ) (X : Type*) [NonNewtonianDist β X]
     [IsNonNewtonianMetricSpace β X] (x₀ : X) (r : NonNewtonianReal β) :
     {x : X | nnDist x x₀ < r} =
       @Metric.ball X (toMetricSpace β X).toPseudoMetricSpace x₀ r.toReal := by rfl
+
 /-- Closed `N`-balls coincide with closed balls in `toMetricSpace β X`. -/
 theorem closedBall_eq_toMetricSpace_closedBall (β : ℝ ↪ ℝ) (X : Type*) [NonNewtonianDist β X]
     [IsNonNewtonianMetricSpace β X] (x₀ : X) (r : NonNewtonianReal β) :

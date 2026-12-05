@@ -56,6 +56,7 @@ variable {K L Q : Type*} [Loop K] [Loop L] [Loop Q]
 `1 → K → L → Q → 1` if `i` is injective, `p` is surjective, and `Set.range i = {x | p x = 1}`. -/
 def IsExtension (i : K →* L) (p : L →* Q) : Prop :=
   Function.Injective i ∧ Function.Surjective p ∧ Set.range i = {x : L | p x = 1}
+
 /-- A loop extension `(i, p)` is nuclear if the image of `i` lies in `Loop.nucleus L`. -/
 def IsNuclearExtension (i : K →* L) (p : L →* Q) : Prop :=
   IsExtension i p ∧ Set.range i ⊆ nucleus L
@@ -65,23 +66,34 @@ variable {i : K →* L} {p : L →* Q}
 @[simp, grind =] theorem isExtension_iff :
     IsExtension i p ↔
       Function.Injective i ∧ Function.Surjective p ∧ Set.range i = {x : L | p x = 1} := Iff.rfl
+
 theorem IsExtension.injective (h : IsExtension i p) : Function.Injective i := h.1
+
 theorem IsExtension.surjective (h : IsExtension i p) : Function.Surjective p := h.2.1
+
 theorem IsExtension.range_eq_ker (h : IsExtension i p) : Set.range i = {x : L | p x = 1} := h.2.2
+
 theorem IsExtension.mem_range_iff (h : IsExtension i p) {x : L} : x ∈ Set.range i ↔ p x = 1 := by
   rw [h.2.2]; rfl
+
 theorem IsExtension.proj_inl (h : IsExtension i p) (k : K) : p (i k) = 1 :=
   h.mem_range_iff.mp ⟨k, rfl⟩
+
 theorem IsExtension.exists_inl_eq (h : IsExtension i p) {x : L} (hx : p x = 1) :
     ∃ k : K, i k = x := h.mem_range_iff.mpr hx
+
 /-- The kernel image `Set.range i` of any loop extension is a normal subloop of `L`. -/
 theorem IsExtension.isNormalSubloop_range (h : IsExtension i p) : IsNormalSubloop (Set.range i) :=
   by rw [h.2.2]; exact isNormalSubloop_ker p
+
 @[simp, grind =] theorem isNuclearExtension_iff :
     IsNuclearExtension i p ↔ IsExtension i p ∧ Set.range i ⊆ nucleus L := Iff.rfl
+
 theorem IsNuclearExtension.isExtension (h : IsNuclearExtension i p) : IsExtension i p := h.1
+
 theorem IsNuclearExtension.range_subset_nucleus (h : IsNuclearExtension i p) :
     Set.range i ⊆ nucleus L := h.2
+
 theorem IsNuclearExtension.inl_mem_nucleus (h : IsNuclearExtension i p) (k : K) :
     i k ∈ nucleus L := h.2 ⟨k, rfl⟩
 end BasicAPI
@@ -93,13 +105,16 @@ variable {K L L₁ L₂ L₃ Q : Type*} [Loop K] [Loop L] [Loop L₁] [Loop L₂
 multiplicative isomorphism `φ : L₁ ≃* L₂` intertwining the inclusions and projections. -/
 def AreEquivalentExtensions (i₁ : K →* L₁) (p₁ : L₁ →* Q) (i₂ : K →* L₂) (p₂ : L₂ →* Q) : Prop :=
   ∃ φ : L₁ ≃* L₂, (∀ k : K, φ (i₁ k) = i₂ k) ∧ ∀ x : L₁, p₂ (φ x) = p₁ x
+
 theorem areEquivalentExtensions_iff {i₁ : K →* L₁} {p₁ : L₁ →* Q}
     {i₂ : K →* L₂} {p₂ : L₂ →* Q} :
     AreEquivalentExtensions i₁ p₁ i₂ p₂ ↔
       ∃ φ : L₁ ≃* L₂, (∀ k : K, φ (i₁ k) = i₂ k) ∧ ∀ x : L₁, p₂ (φ x) = p₁ x := Iff.rfl
+
 /-- Equivalence of loop extensions is reflexive. -/
 theorem AreEquivalentExtensions.refl (i : K →* L) (p : L →* Q) :
     AreEquivalentExtensions i p i p := ⟨MulEquiv.refl L, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Equivalence of loop extensions is symmetric. -/
 theorem AreEquivalentExtensions.symm {i₁ : K →* L₁} {p₁ : L₁ →* Q}
     {i₂ : K →* L₂} {p₂ : L₂ →* Q} (h : AreEquivalentExtensions i₁ p₁ i₂ p₂) :
@@ -107,6 +122,7 @@ theorem AreEquivalentExtensions.symm {i₁ : K →* L₁} {p₁ : L₁ →* Q}
   obtain ⟨φ, hi, hp⟩ := h
   exact ⟨φ.symm, fun k ↦ φ.injective (by rw [MulEquiv.apply_symm_apply, hi]),
     fun y ↦ by rw [← hp (φ.symm y), MulEquiv.apply_symm_apply]⟩
+
 /-- Equivalence of loop extensions is transitive. -/
 theorem AreEquivalentExtensions.trans {i₁ : K →* L₁} {p₁ : L₁ →* Q}
     {i₂ : K →* L₂} {p₂ : L₂ →* Q} {i₃ : K →* L₃} {p₃ : L₃ →* Q}
@@ -179,35 +195,42 @@ variable {L₁ L₂ : Type*} [Loop L₁] [Loop L₂]
 theorem IsCommutative.of_equiv (h : IsCommutative L₁) (e : L₁ ≃* L₂) : IsCommutative L₂ := by
   intro x y; obtain ⟨a, rfl⟩ := e.surjective x; obtain ⟨b, rfl⟩ := e.surjective y
   rw [← map_mul, ← map_mul, h]
+
 /-- The two-sided inverse property transfers across multiplicative loop isomorphisms. -/
 theorem HasTwoSidedInverses.of_equiv (h : HasTwoSidedInverses L₁) (e : L₁ ≃* L₂) :
     HasTwoSidedInverses L₂ := by
   intro x; obtain ⟨a, rfl⟩ := e.surjective x
   change leftInv (e.toMonoidHom a) = rightInv (e.toMonoidHom a)
   rw [← map_leftInv, ← map_rightInv, h a]
+
 /-- The left inverse property transfers across multiplicative loop isomorphisms. -/
 theorem HasLeftInverseProperty.of_equiv (h : HasLeftInverseProperty L₁) (e : L₁ ≃* L₂) :
     HasLeftInverseProperty L₂ := by
   intro x y; obtain ⟨a, rfl⟩ := e.surjective x; obtain ⟨b, rfl⟩ := e.surjective y
   change leftInv (e.toMonoidHom a) * (e.toMonoidHom a * e.toMonoidHom b) = e.toMonoidHom b
   rw [← map_leftInv, ← map_mul, ← map_mul, h a b]
+
 /-- The right inverse property transfers across multiplicative loop isomorphisms. -/
 theorem HasRightInverseProperty.of_equiv (h : HasRightInverseProperty L₁) (e : L₁ ≃* L₂) :
     HasRightInverseProperty L₂ := by
   intro x y; obtain ⟨a, rfl⟩ := e.surjective x; obtain ⟨b, rfl⟩ := e.surjective y
   change (e.toMonoidHom b * e.toMonoidHom a) * rightInv (e.toMonoidHom a) = e.toMonoidHom b
   rw [← map_rightInv, ← map_mul, ← map_mul, h a b]
+
 /-- The inverse property transfers across multiplicative loop isomorphisms. -/
 theorem HasInverseProperty.of_equiv (h : HasInverseProperty L₁) (e : L₁ ≃* L₂) :
     HasInverseProperty L₂ := ⟨h.1.of_equiv e, h.2.of_equiv e⟩
+
 /-- The left Bol identity transfers across multiplicative loop isomorphisms. -/
 theorem IsLeftBol.of_equiv (h : IsLeftBol L₁) (e : L₁ ≃* L₂) : IsLeftBol L₂ := by
   intro x y z; obtain ⟨a, rfl⟩ := e.surjective x; obtain ⟨b, rfl⟩ := e.surjective y
   obtain ⟨c, rfl⟩ := e.surjective z; simp only [← map_mul]; exact congrArg e (h a b c)
+
 /-- The right Bol identity transfers across multiplicative loop isomorphisms. -/
 theorem IsRightBol.of_equiv (h : IsRightBol L₁) (e : L₁ ≃* L₂) : IsRightBol L₂ := by
   intro x y z; obtain ⟨a, rfl⟩ := e.surjective x; obtain ⟨b, rfl⟩ := e.surjective y
   obtain ⟨c, rfl⟩ := e.surjective z; simp only [← map_mul]; exact congrArg e (h a b c)
+
 /-- The Moufang identity transfers across multiplicative loop isomorphisms. -/
 theorem IsMoufang.of_equiv (h : IsMoufang L₁) (e : L₁ ≃* L₂) : IsMoufang L₂ := by
   intro x y z; obtain ⟨a, rfl⟩ := e.surjective x; obtain ⟨b, rfl⟩ := e.surjective y
@@ -220,20 +243,26 @@ variable {K L Q : Type*} [Loop K] [Loop L] [Loop Q]
 /-- A function `s : Q → L` is a normalized section of `p : L →* Q` if `p (s x) = x` for all
 `x : Q` and `s 1 = 1`. -/
 def IsNormalizedSection (p : L →* Q) (s : Q → L) : Prop := (∀ x : Q, p (s x) = x) ∧ s 1 = 1
+
 @[simp, grind =] theorem isNormalizedSection_iff {p : L →* Q} {s : Q → L} :
     IsNormalizedSection p s ↔ (∀ x : Q, p (s x) = x) ∧ s 1 = 1 := Iff.rfl
+
 theorem IsNormalizedSection.proj_apply {p : L →* Q} {s : Q → L} (hs : IsNormalizedSection p s)
     (x : Q) : p (s x) = x := hs.1 x
+
 theorem IsNormalizedSection.map_one {p : L →* Q} {s : Q → L} (hs : IsNormalizedSection p s) :
     s 1 = 1 := hs.2
+
 theorem IsNormalizedSection.injective {p : L →* Q} {s : Q → L} (hs : IsNormalizedSection p s) :
     Function.Injective s := fun x y hxy ↦ by rw [← hs.1 x, ← hs.1 y, hxy]
+
 /-- Every surjective loop homomorphism admits a normalized section. -/
 theorem exists_normalizedSection {p : L →* Q} (hp : Function.Surjective p) :
     ∃ s : Q → L, IsNormalizedSection p s := by
   classical
   refine ⟨fun q ↦ if q = 1 then 1 else (hp q).choose, fun q ↦ ?_, by simp⟩
   by_cases hq : q = 1 <;> simp [hq, (hp q).choose_spec]
+
 /-- For a normalized section `s` of `p`, `p (Quasigroup.ldiv (s (p e)) e) = 1`. -/
 theorem proj_ldiv_section_eq_one {p : L →* Q} {s : Q → L} (hs : IsNormalizedSection p s) (e : L) :
     p (Quasigroup.ldiv (s (p e)) e) = 1 :=
@@ -250,6 +279,7 @@ loop extension `(i, p)`, uniquely characterized by `s x * s y = s (x * y) * i (f
 noncomputable def sectionFactorSet (xy : Q × Q) : K :=
   (hext.exists_inl_eq (x := Quasigroup.ldiv (s (xy.1 * xy.2)) (s xy.1 * s xy.2)) <| by
     have h := proj_ldiv_section_eq_one hs (s xy.1 * s xy.2); rwa [map_mul, hs.1, hs.1] at h).choose
+
 /-- Characterizing equation of `Loop.sectionFactorSet`. -/
 theorem sectionFactorSet_spec (x y : Q) :
     s x * s y = s (x * y) * i (sectionFactorSet hext hs (x, y)) := by
@@ -257,14 +287,17 @@ theorem sectionFactorSet_spec (x y : Q) :
     have h := proj_ldiv_section_eq_one hs (s x * s y); rwa [map_mul, hs.1, hs.1] at h).choose_spec
   change i (sectionFactorSet hext hs (x, y)) = Quasigroup.ldiv (s (x * y)) (s x * s y) at hspec
   rw [hspec, Quasigroup.mul_ldiv_cancel]
+
 /-- Uniqueness characterization of `Loop.sectionFactorSet`. -/
 theorem sectionFactorSet_eq_iff {x y : Q} {k : K} :
     sectionFactorSet hext hs (x, y) = k ↔ s x * s y = s (x * y) * i k :=
   ⟨by rintro rfl; exact sectionFactorSet_spec hext hs x y,
    fun h ↦ hext.injective (Quasigroup.mul_left_cancel (x := s (x * y))
      (by rw [← sectionFactorSet_spec hext hs x y, h]))⟩
+
 @[simp] theorem sectionFactorSet_one_left (y : Q) : sectionFactorSet hext hs (1, y) = 1 :=
   (sectionFactorSet_eq_iff hext hs).mpr <| by rw [hs.2, one_mul, one_mul, map_one, mul_one]
+
 @[simp] theorem sectionFactorSet_one_right (x : Q) : sectionFactorSet hext hs (x, 1) = 1 :=
   (sectionFactorSet_eq_iff hext hs).mpr <| by rw [hs.2, mul_one, mul_one, map_one, mul_one]
 end FactorSet
@@ -278,14 +311,17 @@ extension with abelian kernel `Multiplicative Z`. -/
 noncomputable def addSectionFactorSet (hext : IsExtension i p) {s : Q → L}
     (hs : IsNormalizedSection p s) (xy : Q × Q) : Z :=
   Multiplicative.toAdd (sectionFactorSet hext hs xy)
+
 theorem addSectionFactorSet_def (hext : IsExtension i p) {s : Q → L}
     (hs : IsNormalizedSection p s) (xy : Q × Q) :
     addSectionFactorSet hext hs xy = Multiplicative.toAdd (sectionFactorSet hext hs xy) := rfl
+
 /-- Characterizing equation of `Loop.addSectionFactorSet`. -/
 theorem addSectionFactorSet_spec (hext : IsExtension i p) {s : Q → L}
     (hs : IsNormalizedSection p s) (x y : Q) :
     s x * s y = s (x * y) * i (Multiplicative.ofAdd (addSectionFactorSet hext hs (x, y))) :=
   sectionFactorSet_spec hext hs x y
+
 /-- Uniqueness characterization of `Loop.addSectionFactorSet`. -/
 theorem addSectionFactorSet_eq_iff (hext : IsExtension i p) {s : Q → L}
     (hs : IsNormalizedSection p s) {x y : Q} {z : Z} :
@@ -294,12 +330,15 @@ theorem addSectionFactorSet_eq_iff (hext : IsExtension i p) {s : Q → L}
       sectionFactorSet hext hs (x, y) = Multiplicative.ofAdd z from
     ⟨fun h ↦ by rw [← h]; rfl, fun h ↦ congrArg Multiplicative.toAdd h⟩).trans
     (sectionFactorSet_eq_iff hext hs)
+
 @[simp] theorem addSectionFactorSet_one_left (hext : IsExtension i p) {s : Q → L}
     (hs : IsNormalizedSection p s) (y : Q) : addSectionFactorSet hext hs (1, y) = 0 :=
   by rw [addSectionFactorSet_def, sectionFactorSet_one_left]; rfl
+
 @[simp] theorem addSectionFactorSet_one_right (hext : IsExtension i p) {s : Q → L}
     (hs : IsNormalizedSection p s) (x : Q) : addSectionFactorSet hext hs (x, 1) = 0 :=
   by rw [addSectionFactorSet_def, sectionFactorSet_one_right]; rfl
+
 /-- Unique coset decomposition: relative to a normalized section `s`, every element `e : L` writes
 uniquely as `s (p e) * i (Multiplicative.ofAdd z)` for `z : Z`. -/
 theorem existsUnique_section_mul_inl (hext : IsExtension i p) {s : Q → L}
@@ -320,15 +359,20 @@ variable {Q Z : Type*} [MulOneClass Q] [AddCommGroup Z]
 `ρ (x * y) = (ρ y).comp (ρ x)` for all `x, y : Q`. -/
 def IsRightLoopAction (ρ : Q → (Z →+ Z)) : Prop :=
   ρ 1 = AddMonoidHom.id Z ∧ ∀ x y : Q, ρ (x * y) = (ρ y).comp (ρ x)
+
 @[simp, grind =] theorem isRightLoopAction_iff {ρ : Q → (Z →+ Z)} :
     IsRightLoopAction ρ ↔ ρ 1 = AddMonoidHom.id Z ∧ ∀ x y : Q, ρ (x * y) = (ρ y).comp (ρ x) :=
   Iff.rfl
+
 theorem IsRightLoopAction.map_one {ρ : Q → (Z →+ Z)} (hρ : IsRightLoopAction ρ) :
     ρ 1 = AddMonoidHom.id Z := hρ.1
+
 theorem IsRightLoopAction.apply_one {ρ : Q → (Z →+ Z)} (hρ : IsRightLoopAction ρ) (z : Z) :
     ρ 1 z = z := by rw [hρ.1]; rfl
+
 theorem IsRightLoopAction.map_mul {ρ : Q → (Z →+ Z)} (hρ : IsRightLoopAction ρ) (x y : Q) :
     ρ (x * y) = (ρ y).comp (ρ x) := hρ.2 x y
+
 theorem IsRightLoopAction.apply_mul {ρ : Q → (Z →+ Z)} (hρ : IsRightLoopAction ρ) (x y : Q)
     (z : Z) : ρ (x * y) z = ρ y (ρ x z) := by rw [hρ.2 x y]; rfl
 end RightLoopAction
@@ -343,6 +387,7 @@ theorem IsRightLoopAction.apply_leftInv_eq_rightInv (hρ : IsRightLoopAction ρ)
   calc ρ (leftInv x) z = ρ (rightInv x) (ρ x (ρ (leftInv x) z)) := by
         rw [← hρ.apply_mul x (rightInv x), mul_rightInv, hρ.apply_one]
     _ = ρ (rightInv x) z := by rw [← hρ.apply_mul (leftInv x) x z, leftInv_mul, hρ.apply_one]
+
 /-- Every right loop action `ρ : Q → (Z →+ Z)` of a loop `Q` automatically takes values in
 automorphisms `Z ≃+ Z`, with inverse `ρ (rightInv x)`. -/
 def IsRightLoopAction.toAddEquiv (hρ : IsRightLoopAction ρ) (x : Q) : Z ≃+ Z where
@@ -353,22 +398,29 @@ def IsRightLoopAction.toAddEquiv (hρ : IsRightLoopAction ρ) (x : Q) : Z ≃+ Z
     rw [← hρ.apply_leftInv_eq_rightInv x, ← hρ.apply_mul (leftInv x) x z, leftInv_mul,
       hρ.apply_one]
   map_add' := map_add (ρ x)
+
 @[simp, grind =] theorem IsRightLoopAction.toAddEquiv_apply (hρ : IsRightLoopAction ρ) (x : Q)
     (z : Z) : hρ.toAddEquiv x z = ρ x z := rfl
+
 @[grind =] theorem IsRightLoopAction.toAddEquiv_toAddMonoidHom (hρ : IsRightLoopAction ρ)
     (x : Q) : (hρ.toAddEquiv x).toAddMonoidHom = ρ x := AddMonoidHom.ext fun _ ↦ rfl
+
 @[simp, grind =] theorem IsRightLoopAction.toAddEquiv_symm_apply (hρ : IsRightLoopAction ρ)
     (x : Q) (z : Z) : (hρ.toAddEquiv x).symm z = ρ (rightInv x) z := rfl
 end RightLoopActionEquiv
 
 /-- The trivial right action of `Q` on `Z`, acting by `AddEquiv.refl Z` for every `q : Q`. -/
 def trivialRightAction (Q Z : Type*) [AddCommGroup Z] : Q → (Z ≃+ Z) := fun _ ↦ AddEquiv.refl Z
+
 theorem trivialRightAction_def (Q Z : Type*) [AddCommGroup Z] :
     trivialRightAction Q Z = fun _ ↦ AddEquiv.refl Z := rfl
+
 @[simp, grind =] theorem trivialRightAction_apply {Q Z : Type*} [AddCommGroup Z] (q : Q) (z : Z) :
     trivialRightAction Q Z q z = z := rfl
+
 @[simp, grind =] theorem trivialRightAction_symm_apply {Q Z : Type*} [AddCommGroup Z]
     (q : Q) (z : Z) : (trivialRightAction Q Z q).symm z = z := rfl
+
 /-- The trivial right action satisfies `Loop.IsRightLoopAction`. -/
 theorem isRightLoopAction_trivialRightAction (Q Z : Type*) [MulOneClass Q] [AddCommGroup Z] :
     IsRightLoopAction (fun q : Q ↦ (trivialRightAction Q Z q).toAddMonoidHom) :=
@@ -479,6 +531,7 @@ theorem isRightLoopAction_addNuclearActionHom : IsRightLoopAction (addNuclearAct
 abelian nuclear loop extension `1 → Multiplicative Z → L → Q → 1`. -/
 noncomputable def addNuclearAction : Q → (Z ≃+ Z) :=
   (isRightLoopAction_addNuclearActionHom hnuc).toAddEquiv
+
 /-- Characterizing conjugation identity of `Loop.addNuclearAction`: for every `e : L` and `z : Z`,
 `i (ofAdd z) * e = e * i (ofAdd (addNuclearAction hnuc (p e) z))`. -/
 theorem inl_mul_eq_mul_inl_addNuclearAction (e : L) (z : Z) :
@@ -489,12 +542,14 @@ theorem inl_mul_eq_mul_inl_addNuclearAction (e : L) (z : Z) :
     rw [addNuclearActionHom, addNuclearConjHom_eq_of_proj_eq hnuc
       (hnuc.1.surjective (p e)).choose_spec]
   rw [heq]; exact inl_mul_eq_mul_inl_addNuclearConjHom hnuc e z
+
 /-- The nuclear quotient action `Loop.addNuclearAction hnuc` is a right loop action of `Q`
 on `Z`. -/
 theorem isRightLoopAction_addNuclearAction :
     IsRightLoopAction (fun q ↦ (addNuclearAction hnuc q).toAddMonoidHom) := by
   simpa only [addNuclearAction, IsRightLoopAction.toAddEquiv_toAddMonoidHom] using
     isRightLoopAction_addNuclearActionHom hnuc
+
 /-- Uniqueness of `Loop.addNuclearAction`: any family `θ : Q → (Z ≃+ Z)` satisfying the
 conjugation identity coincides with `addNuclearAction hnuc`. -/
 theorem addNuclearAction_eq_of_conj_eq {θ : Q → Z ≃+ Z}
@@ -504,10 +559,12 @@ theorem addNuclearAction_eq_of_conj_eq {θ : Q → Z ≃+ Z}
   funext q; ext z; obtain ⟨e, rfl⟩ := hnuc.1.surjective q
   exact congrArg Multiplicative.toAdd (hnuc.1.injective (Quasigroup.mul_left_cancel (x := e)
     ((inl_mul_eq_mul_inl_addNuclearAction hnuc e z).symm.trans (hθ e z))))
+
 /-- In a commutative abelian nuclear extension, the induced nuclear quotient action is trivial. -/
 theorem addNuclearAction_eq_trivial_of_isCommutative (hcomm : IsCommutative L) :
     addNuclearAction hnuc = trivialRightAction Q Z :=
   addNuclearAction_eq_of_conj_eq hnuc fun e z ↦ hcomm (i (Multiplicative.ofAdd z)) e
+
 /-- Nuclear coset multiplication formula relative to a normalized section `s` of an abelian
 nuclear loop extension. -/
 theorem nuclear_section_mul_inl_mul {s : Q → L} (hs : IsNormalizedSection p s)
@@ -545,8 +602,10 @@ theorem addNuclearAction_eq_of_areEquivalentExtensions {Z L₁ L₂ Q : Type*} [
 `x : Q`. -/
 def IsNormalizedFactorSet {Q Z : Type*} [One Q] [Zero Z] (f : Q × Q → Z) : Prop :=
   ∀ x : Q, f (1, x) = 0 ∧ f (x, 1) = 0
+
 @[simp, grind =] theorem isNormalizedFactorSet_iff {Q Z : Type*} [One Q] [Zero Z]
     {f : Q × Q → Z} : IsNormalizedFactorSet f ↔ ∀ x : Q, f (1, x) = 0 ∧ f (x, 1) = 0 := Iff.rfl
+
 theorem isNormalizedFactorSet_addSectionFactorSet {Z L Q : Type*} [AddCommGroup Z] [Loop L]
     [Loop Q] {i : Multiplicative Z →* L} {p : L →* Q} (hext : IsExtension i p)
     {s : Q → L} (hs : IsNormalizedSection p s) :
@@ -567,12 +626,16 @@ section Carrier
 variable {Q Z : Type*} [Add Z] {θ : Q → Z ≃+ Z} {f : Q × Q → Z}
 /-- Canonical normalized section `q ↦ (q, 0)` into `Loop.CartesianExt θ f`. -/
 def sec [Zero Z] (q : Q) : CartesianExt θ f := ⟨q, 0⟩
+
 @[simp, grind =] theorem sec_fst [Zero Z] (q : Q) : (sec (θ := θ) (f := f) q).fst = q := rfl
+
 @[simp, grind =] theorem sec_snd [Zero Z] (q : Q) : (sec (θ := θ) (f := f) q).snd = 0 := rfl
+
 /-- `CartesianExt θ f` is nontrivial whenever `Q` is nontrivial and `Z` is nonempty. -/
 instance instNontrivialOfLeft [Nontrivial Q] [Nonempty Z] : Nontrivial (CartesianExt θ f) := by
   obtain ⟨q₁, q₂, hq⟩ := exists_pair_ne Q; obtain ⟨z⟩ := ‹Nonempty Z›
   exact ⟨⟨⟨q₁, z⟩, ⟨q₂, z⟩, fun h ↦ hq (congrArg CartesianExt.fst h)⟩⟩
+
 /-- `CartesianExt θ f` is nontrivial whenever `Q` is nonempty and `Z` is nontrivial. -/
 instance instNontrivialOfRight [Nonempty Q] [Nontrivial Z] : Nontrivial (CartesianExt θ f) := by
   obtain ⟨q⟩ := ‹Nonempty Q›; obtain ⟨z₁, z₂, hz⟩ := exists_pair_ne Z
@@ -620,9 +683,12 @@ def loopOfAction : Loop (CartesianExt θ f) where
       f (x.fst, y.fst) - y.snd = θ y.fst x.snd by abel, AddEquiv.symm_apply_apply]
 
 theorem one_fst : (@One.one _ (loopOfAction hθ hf).toOne).fst = 1 := rfl
+
 theorem one_snd : (@One.one _ (loopOfAction hθ hf).toOne).snd = 0 := rfl
+
 theorem mul_fst (x y : CartesianExt θ f) :
     (@HMul.hMul _ _ _ (@instHMul _ (loopOfAction hθ hf).toMul) x y).fst = x.fst * y.fst := rfl
+
 theorem mul_snd (x y : CartesianExt θ f) :
     (@HMul.hMul _ _ _ (@instHMul _ (loopOfAction hθ hf).toMul) x y).snd =
       f (x.fst, y.fst) + θ y.fst x.snd + y.snd := rfl
@@ -637,12 +703,15 @@ def inl : @MonoidHom (Multiplicative Z) (CartesianExt θ f) _ (loopOfAction hθ 
         f (1, 1) + θ 1 (Multiplicative.toAdd k₁) + Multiplicative.toAdd k₂
       rw [(hf 1).1, show θ 1 (Multiplicative.toAdd k₁) = Multiplicative.toAdd k₁ from
         hθ.apply_one _, zero_add]; rfl }
+
 /-- Canonical quotient projection `CartesianExt θ f →* Q`. -/
 def proj : @MonoidHom (CartesianExt θ f) Q (loopOfAction hθ hf).toMulOne _ :=
   let _ : Loop (CartesianExt θ f) := loopOfAction hθ hf
   { toFun := CartesianExt.fst, map_one' := rfl, map_mul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem inl_apply (k : Multiplicative Z) :
     inl hθ hf k = ⟨1, Multiplicative.toAdd k⟩ := rfl
+
 @[simp, grind =] theorem proj_apply (x : CartesianExt θ f) : proj hθ hf x = x.fst := rfl
 
 /-- `(CartesianExt.inl, CartesianExt.proj)` is a nuclear loop extension. -/
@@ -872,10 +941,12 @@ variable {Q : Type u} {Z : Type v} [Loop Q] [AddCommGroup Z] {θ : Q → Z ≃+ 
 /-- The induced nuclear action of a bundled `NuclearExtension` coincides with `θ`. -/
 theorem addNuclearAction_eq (E : NuclearExtension Q Z θ) : addNuclearAction E.isNuclear = θ :=
   addNuclearAction_eq_of_conj_eq E.isNuclear E.conj_eq
+
 /-- Existence of a bundled `NuclearExtension Q Z θ` forces `θ` to be a right loop action. -/
 theorem isRightLoopAction (E : NuclearExtension Q Z θ) :
     IsRightLoopAction (fun q ↦ (θ q).toAddMonoidHom) := by
   rw [← E.addNuclearAction_eq]; exact isRightLoopAction_addNuclearAction E.isNuclear
+
 /-- Construct a bundled `Loop.NuclearExtension Q Z θ` from a right loop action `θ` and a
 normalized factor set `f : Q × Q → Z`. -/
 def ofCartesianExt {f : Q × Q → Z} (hθ : IsRightLoopAction (fun q ↦ (θ q).toAddMonoidHom))
@@ -899,12 +970,15 @@ variable {Q : Type u} {Z : Type v} [Loop Q] [AddCommGroup Z] {θ : Q → Z ≃+ 
 /-- Canonical quotient map `NuclearExtension Q Z θ → NuclearExtClass Q Z θ`. -/
 def mk (E : NuclearExtension Q Z θ) : NuclearExtClass Q Z θ :=
   _root_.Quotient.mk (NuclearExtension.equivSetoid Q Z θ) E
+
 /-- Equality in `Loop.NuclearExtClass` characterizes equivalence of nuclear extensions. -/
 theorem mk_eq_mk_iff {E₁ E₂ : NuclearExtension Q Z θ} :
     mk E₁ = mk E₂ ↔ AreEquivalentExtensions E₁.inl E₁.proj E₂.inl E₂.proj := _root_.Quotient.eq
+
 /-- Induction principle for `Loop.NuclearExtClass`. -/
 theorem ind {P : NuclearExtClass Q Z θ → Prop} (h : ∀ E, P (mk E)) (c : NuclearExtClass Q Z θ) :
     P c := _root_.Quotient.ind h c
+
 /-- Every nuclear extension class in `Loop.NuclearExtClass Q Z θ` is represented by a Cartesian
 factor-set extension `NuclearExtension.ofCartesianExt`. -/
 theorem exists_ofCartesianExt (E : NuclearExtension Q Z θ) :
@@ -939,10 +1013,12 @@ def bolFactorSet :
     Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) → ZMod 2 :=
   fun xy ↦ (Multiplicative.toAdd xy.1).1 * (Multiplicative.toAdd xy.1).2 *
     (Multiplicative.toAdd xy.2).1
+
 /-- `Loop.bolFactorSet` is normalized. -/
 theorem isNormalizedFactorSet_bolFactorSet : IsNormalizedFactorSet bolFactorSet := fun x ↦
   ⟨by change (0 : ZMod 2) * 0 * (Multiplicative.toAdd x).1 = 0; simp,
    by change (Multiplicative.toAdd x).1 * (Multiplicative.toAdd x).2 * (0 : ZMod 2) = 0; simp⟩
+
 /-- Bundled 8-element non-associative central left Bol nuclear extension of
 `Multiplicative (ZMod 2 × ZMod 2)` by `ZMod 2`. -/
 def bolNuclearExtension :

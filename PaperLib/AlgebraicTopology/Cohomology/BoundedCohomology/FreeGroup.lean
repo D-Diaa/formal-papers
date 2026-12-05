@@ -102,46 +102,59 @@ theorem existsUnique_isReduced_mk (g : _root_.FreeGroup α) :
 /-- The unique reduced signed word $\mathrm{red}(g)$ representing $g \in F_\alpha$. -/
 def reducedWord (g : _root_.FreeGroup α) : List (α × Bool) :=
   (existsUnique_isReduced_mk g).choose
+
 /-- Definitional characterization of `PaperLib.FreeGroup.reducedWord`. -/
 lemma reducedWord_def (g : _root_.FreeGroup α) :
     reducedWord g = (existsUnique_isReduced_mk g).choose := by
   rw [reducedWord]
+
 /-- The canonical representative `reducedWord g` is a reduced word. -/
 lemma isReduced_reducedWord (g : _root_.FreeGroup α) : IsReduced (reducedWord g) :=
   (existsUnique_isReduced_mk g).choose_spec.1.1
+
 /-- Forming the free group element of `reducedWord g` recovers `g`. -/
 @[simp, grind =] lemma mk_reducedWord (g : _root_.FreeGroup α) : mk (reducedWord g) = g :=
   (existsUnique_isReduced_mk g).choose_spec.1.2
+
 /-- Characterization of `reducedWord g = u` as `u` being reduced with `mk u = g`. -/
 lemma reducedWord_eq_iff {g : _root_.FreeGroup α} {u : List (α × Bool)} :
     reducedWord g = u ↔ IsReduced u ∧ mk u = g :=
   ⟨by rintro rfl; exact ⟨isReduced_reducedWord g, mk_reducedWord g⟩,
     fun h ↦ ((existsUnique_isReduced_mk g).choose_spec.2 u h).symm⟩
+
 /-- The canonical reduced word of `mk u` for a reduced word `u` is `u` itself. -/
 @[simp, grind =] lemma reducedWord_mk_of_isReduced {u : List (α × Bool)} (hu : IsReduced u) :
     reducedWord (mk u) = u := reducedWord_eq_iff.2 ⟨hu, rfl⟩
+
 private lemma reducedWord_eq_toWord [DecidableEq α] (g : _root_.FreeGroup α) :
     reducedWord g = g.toWord := reducedWord_eq_iff.2 ⟨isReduced_toWord, mk_toWord⟩
+
 /-- The map `PaperLib.FreeGroup.reducedWord` is injective. -/
 lemma reducedWord_injective : Function.Injective (reducedWord (α := α)) := fun g h heq ↦ by
   rw [← mk_reducedWord g, ← mk_reducedWord h, heq]
+
 /-- Two elements of $F_\alpha$ are equal if and only if they have the same reduced word. -/
 @[simp, grind =] lemma reducedWord_inj {g h : _root_.FreeGroup α} :
     reducedWord g = reducedWord h ↔ g = h := reducedWord_injective.eq_iff
+
 /-- The reduced word of the identity element $1 \in F_\alpha$ is the empty word `[]`. -/
 @[simp, grind =] lemma reducedWord_one : reducedWord (1 : _root_.FreeGroup α) = [] :=
   reducedWord_eq_iff.2 ⟨IsReduced.nil, rfl⟩
+
 /-- The reduced word of $g \in F_\alpha$ is empty if and only if $g = 1$. -/
 @[simp, grind =] lemma reducedWord_eq_nil_iff {g : _root_.FreeGroup α} :
     reducedWord g = [] ↔ g = 1 := by rw [← reducedWord_one (α := α), reducedWord_inj]
+
 /-- The reduced word of a generator `of a` is the singleton `[(a, true)]`. -/
 @[simp, grind =] lemma reducedWord_of (a : α) : reducedWord (of a) = [(a, true)] := by
   classical
   exact reducedWord_eq_toWord (of a) ▸ toWord_of a
+
 /-- The reduced word of $g^{-1}$ is the reversed inverted word `invRev (reducedWord g)`. -/
 @[simp, grind =] lemma reducedWord_inv (g : _root_.FreeGroup α) :
     reducedWord g⁻¹ = invRev (reducedWord g) :=
   reducedWord_eq_iff.2 ⟨(isReduced_reducedWord g).invRev, by rw [← inv_mk, mk_reducedWord]⟩
+
 /-- The reduced word of `(of a) ^ n` is `List.replicate n (a, true)`. -/
 @[simp, grind =] lemma reducedWord_of_pow (a : α) (n : ℕ) :
     reducedWord (of a ^ n) = List.replicate n (a, true) := by
@@ -197,10 +210,12 @@ variable {α : Type*}
 $i + |w| \le |u|$ at which the length-$|w|$ slice of $u$ starting at $i$ equals $w$. -/
 def occurrenceCount (w u : List (α × Bool)) : ℕ :=
   Set.ncard {i : ℕ | i + w.length ≤ u.length ∧ (u.drop i).take w.length = w}
+
 /-- Definitional characterization of `PaperLib.FreeGroup.occurrenceCount`. -/
 lemma occurrenceCount_def (w u : List (α × Bool)) : occurrenceCount w u =
     Set.ncard {i : ℕ | i + w.length ≤ u.length ∧ (u.drop i).take w.length = w} := by
   rw [occurrenceCount]
+
 private lemma occurrenceCount_eq_card_filter [DecidableEq α] (w u : List (α × Bool)) :
     occurrenceCount w u = ((Finset.range (u.length + 1 - w.length)).filter
       fun i ↦ (u.drop i).take w.length = w).card := by
@@ -210,24 +225,29 @@ private lemma occurrenceCount_eq_card_filter [DecidableEq α] (w u : List (α ×
     ext i; simp only [s, Finset.mem_coe, Finset.mem_filter, Finset.mem_range, Set.mem_ofPred]
     exact ⟨fun ⟨_hi, htake⟩ ↦ ⟨by omega, htake⟩, fun ⟨_hi, htake⟩ ↦ ⟨by omega, htake⟩⟩
   rw [occurrenceCount_def, ← hs, Set.ncard_coe_finset]
+
 /-- A word `w` longer than `u` occurs $0$ times in `u`. -/
 lemma occurrenceCount_of_lt_length {w u : List (α × Bool)} (h : u.length < w.length) :
     occurrenceCount w u = 0 := by
   classical
   simp [occurrenceCount_eq_card_filter, show u.length + 1 - w.length = 0 by omega]
+
 /-- Every nonempty word `w` occurs $0$ times in the empty word `[]`. -/
 @[simp, grind =] lemma occurrenceCount_nil_right {w : List (α × Bool)} (hw : w ≠ []) :
     occurrenceCount w [] = 0 := occurrenceCount_of_lt_length (List.length_pos_iff.mpr hw)
+
 /-- The empty word `[]` occurs `u.length + 1` times in `u`. -/
 @[simp, grind =] lemma occurrenceCount_nil_left (u : List (α × Bool)) :
     occurrenceCount [] u = u.length + 1 := by
   classical
   simp [occurrenceCount_eq_card_filter]
+
 /-- Every word `w` occurs exactly once as a contiguous subword of itself. -/
 @[simp, grind =] lemma occurrenceCount_self (w : List (α × Bool)) : occurrenceCount w w = 1 := by
   classical
   rw [occurrenceCount_eq_card_filter, show w.length + 1 - w.length = 1 by omega,
     Finset.range_one, Finset.filter_singleton]; simp
+
 /-- If `w` contains a letter absent from `u`, then `w` occurs $0$ times in `u`. -/
 lemma occurrenceCount_eq_zero_of_not_mem {w u : List (α × Bool)} {x : α × Bool}
     (hxw : x ∈ w) (hxu : x ∉ u) : occurrenceCount w u = 0 := by
@@ -235,10 +255,12 @@ lemma occurrenceCount_eq_zero_of_not_mem {w u : List (α × Bool)} {x : α × Bo
   rw [occurrenceCount_eq_card_filter, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   intro i _ htake; apply hxu; rw [← htake] at hxw
   exact List.mem_of_mem_drop (List.mem_of_mem_take hxw)
+
 private lemma prefix_iff_le_length_and_take_eq {w u : List (α × Bool)} :
     w <+: u ↔ w.length ≤ u.length ∧ u.take w.length = w := by
   refine ⟨by rintro ⟨t, rfl⟩; exact ⟨by simp, List.take_left⟩, fun ⟨_, htake⟩ ↦ ⟨u.drop w.length,
     by conv_rhs => rw [← List.take_append_drop w.length u, htake]⟩⟩
+
 /-- Prepending a letter `x` to `xs` increments the occurrence count of `w` by $1$ when `w` is a
 prefix of `x :: xs`. -/
 lemma occurrenceCount_cons_of_prefix {w : List (α × Bool)} {x : α × Bool} {xs : List (α × Bool)}
@@ -254,6 +276,7 @@ lemma occurrenceCount_cons_of_prefix {w : List (α × Bool)} {x : α × Bool} {x
     simp
   rw [Finset.card_insert_of_notMem (fun hm ↦ h0 (Finset.mem_of_mem_filter 0 hm)),
     Finset.filter_map, Finset.card_map]; rfl
+
 /-- Prepending a letter `x` to `xs` leaves the occurrence count of `w` unchanged when `w` is not a
 prefix of `x :: xs`. -/
 lemma occurrenceCount_cons_of_not_prefix {w : List (α × Bool)} {x : α × Bool}
@@ -270,6 +293,7 @@ lemma occurrenceCount_cons_of_not_prefix {w : List (α × Bool)} {x : α × Bool
     simp only [List.drop_zero, htake, ↓reduceIte, Finset.filter_map, Finset.card_map]; rfl
   · rw [occurrenceCount_of_lt_length (lt_of_not_ge hlen),
       occurrenceCount_of_lt_length (by simp only [List.length_cons] at hlen; omega)]
+
 private lemma drop_take_invRev {u : List (α × Bool)} {i ℓ : ℕ} (hi : i + ℓ ≤ u.length) :
     ((invRev u).drop i).take ℓ = invRev ((u.drop (u.length - ℓ - i)).take ℓ) := by
   set a := u.length - ℓ - i; set A := u.take a; set B := (u.drop a).take ℓ
@@ -390,15 +414,18 @@ variable {α : Type*}
 $\psi_w(g) := C_w(\mathrm{red}(g)) - C_{w^{-1}}(\mathrm{red}(g))$. -/
 def brooksCount (w : List (α × Bool)) (g : _root_.FreeGroup α) : ℝ :=
   (occurrenceCount w (reducedWord g) : ℝ) - (occurrenceCount (invRev w) (reducedWord g) : ℝ)
+
 /-- Definitional characterization of `PaperLib.FreeGroup.brooksCount`. -/
 lemma brooksCount_def (w : List (α × Bool)) (g : _root_.FreeGroup α) :
     brooksCount w g =
       (occurrenceCount w (reducedWord g) : ℝ) -
         (occurrenceCount (invRev w) (reducedWord g) : ℝ) := by
   rw [brooksCount]
+
 /-- The Brooks counting function of the empty word vanishes identically. -/
 @[simp, grind =] lemma brooksCount_nil (g : _root_.FreeGroup α) : brooksCount [] g = 0 := by
   simp [brooksCount_def]
+
 /-- Every Brooks counting function vanishes at the identity element $1 \in F_\alpha$. -/
 @[simp, grind =] lemma brooksCount_one (w : List (α × Bool)) :
     brooksCount w (1 : _root_.FreeGroup α) = 0 := by
@@ -415,22 +442,27 @@ lemma brooksCount_def (w : List (α × Bool)) (g : _root_.FreeGroup α) :
       occurrenceCount (invRev w) (reducedWord g) := by
     rw [← occurrenceCount_invRev, invRev_invRev]
   rw [h1, occurrenceCount_invRev]; ring
+
 /-- Inverting and reversing the pattern word negates the Brooks counting function. -/
 @[simp, grind =] lemma brooksCount_invRev (w : List (α × Bool)) (g : _root_.FreeGroup α) :
     brooksCount (invRev w) g = -brooksCount w g := by
   rw [brooksCount_def, brooksCount_def, invRev_invRev]; ring
+
 /-- Evaluation of `brooksCount w` on `mk u` for a reduced word `u`. -/
 lemma brooksCount_mk_of_isReduced (w : List (α × Bool)) {u : List (α × Bool)} (hu : IsReduced u) :
     brooksCount w (mk u) = (occurrenceCount w u : ℝ) - (occurrenceCount (invRev w) u : ℝ) := by
   rw [brooksCount_def, reducedWord_mk_of_isReduced hu]
+
 private def rawBrooksCount (w u : List (α × Bool)) : ℝ :=
   (occurrenceCount w u : ℝ) - (occurrenceCount (invRev w) u : ℝ)
+
 private lemma rawBrooksCount_invRev (w u : List (α × Bool)) :
     rawBrooksCount w (invRev u) = -rawBrooksCount w u := by
   dsimp only [rawBrooksCount]
   have h1 : occurrenceCount w (invRev u) = occurrenceCount (invRev w) u := by
     rw [← occurrenceCount_invRev, invRev_invRev]
   rw [h1, occurrenceCount_invRev]; ring
+
 private lemma abs_rawBrooksCount_append_le {w : List (α × Bool)} (hw : w ≠ [])
     (u₁ u₂ : List (α × Bool)) :
     |rawBrooksCount w (u₁ ++ u₂) - rawBrooksCount w u₁ - rawBrooksCount w u₂| ≤
@@ -452,6 +484,7 @@ private lemma abs_rawBrooksCount_append_le {w : List (α × Bool)} (hw : w ≠ [
     have h := occurrenceCount_append_le hwi u₁ u₂
     rw [invRev_length] at h; rw [← hcast]; exact_mod_cast h
   dsimp only [rawBrooksCount]; rw [abs_le]; constructor <;> linarith
+
 private lemma abs_brooksCount_mul_sub_le {w : List (α × Bool)} (hw : w ≠ [])
     (g h : _root_.FreeGroup α) :
     |brooksCount w (g * h) - brooksCount w g - brooksCount w h| ≤ 6 * ((w.length : ℝ) - 1) := by
@@ -492,10 +525,12 @@ variable {α : Type*}
 /-- **Bigon pair-counting quasimorphism** $\psi_{a,b}^{\mathrm{pair}} := \psi_{ab}$. -/
 def bigonPairQuasimorphism (a b : α) : _root_.FreeGroup α → ℝ :=
   brooksCount [(a, true), (b, true)]
+
 /-- Definitional characterization of `PaperLib.FreeGroup.bigonPairQuasimorphism`. -/
 lemma bigonPairQuasimorphism_def (a b : α) :
     bigonPairQuasimorphism a b = brooksCount [(a, true), (b, true)] := by
   rw [bigonPairQuasimorphism]
+
 /-- Evaluation of `bigonPairQuasimorphism a b` via `brooksCount`. -/
 @[simp, grind =] lemma bigonPairQuasimorphism_apply (a b : α) (g : _root_.FreeGroup α) :
     bigonPairQuasimorphism a b g = brooksCount [(a, true), (b, true)] g := by
@@ -509,11 +544,13 @@ theorem isQuasimorphism_bigonPairQuasimorphism (a b : α) :
 /-- Homogenized bigon pair $\overline{\psi}_{a,b}^{\mathrm{pair}} \in \mathrm{QM}_h(F_\alpha)$. -/
 def homogenizedBigonPair (a b : α) : _root_.FreeGroup α → ℝ :=
   _root_.Group.homogenizeQuasimorphism (bigonPairQuasimorphism a b)
+
 /-- Definitional characterization of `PaperLib.FreeGroup.homogenizedBigonPair`. -/
 lemma homogenizedBigonPair_def (a b : α) :
     homogenizedBigonPair a b =
       _root_.Group.homogenizeQuasimorphism (bigonPairQuasimorphism a b) := by
   rw [homogenizedBigonPair]
+
 /-- Evaluation of `homogenizedBigonPair a b` via `_root_.Group.homogenizeQuasimorphism`. -/
 @[simp, grind =] lemma homogenizedBigonPair_apply (a b : α) (g : _root_.FreeGroup α) :
     homogenizedBigonPair a b g =
@@ -526,6 +563,7 @@ theorem isHomogeneousQuasimorphism_homogenizedBigonPair (a b : α) :
   rw [homogenizedBigonPair_def]
   exact _root_.Group.IsQuasimorphism.isHomogeneousQuasimorphism_homogenizeQuasimorphism
     (isQuasimorphism_bigonPairQuasimorphism a b)
+
 private lemma occurrenceCount_pair_cons [DecidableEq α] (x y z : α × Bool) (tl : List (α × Bool)) :
     occurrenceCount [x, y] (z :: tl) =
       occurrenceCount [x, y] tl + (if z = x ∧ tl.head? = some y then 1 else 0) := by
@@ -538,6 +576,7 @@ private lemma occurrenceCount_pair_cons [DecidableEq α] (x y z : α × Bool) (t
       · simp [h]
       · rintro ⟨t, ht⟩; injection ht with hz htl; injection htl with hw _
         exact h ⟨hz.symm, hw.symm⟩
+
 private lemma occurrenceCount_pair_append [DecidableEq α] (x y : α × Bool)
     (u v : List (α × Bool)) : occurrenceCount [x, y] (u ++ v) =
       occurrenceCount [x, y] u + occurrenceCount [x, y] v +
@@ -554,9 +593,11 @@ private lemma occurrenceCount_pair_append [DecidableEq α] (x y : α × Bool)
       rw [List.cons_append, occurrenceCount_pair_cons, ih,
         occurrenceCount_pair_cons x y z (w :: rest), List.getLast?_cons_cons]
       simp only [List.cons_append, List.head?_cons]; ac_rfl
+
 private def pairJunction [DecidableEq α] (a b : α) (u v : List (α × Bool)) : ℝ :=
   (if u.getLast? = some (a, true) ∧ v.head? = some (b, true) then (1 : ℝ) else 0) -
     (if u.getLast? = some (b, false) ∧ v.head? = some (a, false) then (1 : ℝ) else 0)
+
 private lemma rawBrooksCount_pair_append [DecidableEq α] (a b : α) (u v : List (α × Bool)) :
     rawBrooksCount [(a, true), (b, true)] (u ++ v) -
       rawBrooksCount [(a, true), (b, true)] u -
@@ -564,6 +605,7 @@ private lemma rawBrooksCount_pair_append [DecidableEq α] (a b : α) (u v : List
   have hinv : invRev [(a, true), (b, true)] = [(b, false), (a, false)] := by simp [invRev]
   dsimp only [rawBrooksCount, pairJunction]
   rw [hinv, occurrenceCount_pair_append, occurrenceCount_pair_append]; push_cast; ring
+
 private lemma pairJunction_cases [DecidableEq α] (a b : α) (u v : List (α × Bool)) :
     (pairJunction a b u v = 1 ∧ u.getLast? = some (a, true) ∧ v.head? = some (b, true)) ∨
     (pairJunction a b u v = -1 ∧ u.getLast? = some (b, false) ∧ v.head? = some (a, false)) ∨
@@ -578,11 +620,13 @@ private lemma pairJunction_cases [DecidableEq α] (a b : α) (u v : List (α × 
         ite_eq_left_iff.2 fun f ↦ (f h2).elim, zero_sub], h2⟩)
     · exact Or.inr (Or.inr (by rw [ite_eq_right_iff.2 fun ht ↦ (h1 ht).elim,
         ite_eq_right_iff.2 fun ht ↦ (h2 ht).elim, sub_zero]))
+
 private lemma getLast?_and_invRev_head?_of_ne_nil {p : List (α × Bool)} (hp : p ≠ []) :
     ∃ s dir, p.getLast? = some (s, dir) ∧ (invRev p).head? = some (s, !dir) := by
   induction p using List.reverseRecOn with
   | nil => contradiction
   | append_singleton l q _ => exact ⟨q.1, q.2, by simp, by simp [invRev]⟩
+
 private lemma abs_pairJunction_three_le [DecidableEq α] (a b : α) (X p Y : List (α × Bool)) :
     |pairJunction a b X Y - pairJunction a b X (invRev p) - pairJunction a b p Y| ≤ 1 := by
   rw [abs_le]
@@ -647,16 +691,20 @@ theorem quasimorphismDefect_homogenizedBigonPair_le (a b : α) :
   linarith [_root_.Group.quasimorphismDefect_homogenizeQuasimorphism_le
       (bigonPairQuasimorphism a b),
     quasimorphismDefect_bigonPairQuasimorphism_le a b]
+
 private def commutatorWord (a b : α) : List (α × Bool) :=
   [(a, true), (b, true), (a, false), (b, false)]
+
 private lemma mk_commutatorWord (a b : α) : mk (commutatorWord a b) = ⁅of a, of b⁆ := by
   rw [commutatorElement_def, of, of, inv_mk, inv_mk, mul_mk, mul_mk, mul_mk]; rfl
+
 private lemma isReduced_commutatorWord {a b : α} (hab : a ≠ b) :
     IsReduced (commutatorWord a b) := by
   dsimp only [commutatorWord]
   rw [isReduced_cons_cons, isReduced_cons_cons, isReduced_cons_cons]
   exact ⟨fun h ↦ (hab h).elim, fun h ↦ (hab.symm h).elim, fun h ↦ (hab h).elim,
     IsReduced.singleton⟩
+
 private lemma isReduced_replicate_flatten_commutatorWord {a b : α} (hab : a ≠ b) :
     ∀ n : ℕ, IsReduced (List.replicate n (commutatorWord a b)).flatten
   | 0 => IsReduced.nil
@@ -669,12 +717,14 @@ private lemma isReduced_replicate_flatten_commutatorWord {a b : α} (hab : a ≠
     simp only [commutatorWord, List.getLast?_cons_cons, List.getLast?_singleton,
       List.cons_append, List.head?_cons, Option.mem_def, Option.some.injEq] at hx hy
     subst hx hy; exact (hab hxy.symm).elim
+
 private lemma mk_replicate_flatten_commutatorWord (a b : α) :
     ∀ n : ℕ, mk (List.replicate n (commutatorWord a b)).flatten = ⁅of a, of b⁆ ^ n
   | 0 => rfl
   | n + 1 => by
     rw [List.replicate_succ, List.flatten_cons, ← mul_mk, mk_commutatorWord,
       mk_replicate_flatten_commutatorWord a b n, pow_succ']
+
 private lemma occurrenceCount_pair_commutatorWord {a b : α} (hab : a ≠ b) :
     occurrenceCount [(a, true), (b, true)] (commutatorWord a b) = 1 ∧
       occurrenceCount [(b, false), (a, false)] (commutatorWord a b) = 0 := by
@@ -684,6 +734,7 @@ private lemma occurrenceCount_pair_commutatorWord {a b : α} (hab : a ≠ b) :
       occurrenceCount_pair_cons, occurrenceCount_nil_right (by simp)]; simp [hab.symm]
   · rw [occurrenceCount_pair_cons, occurrenceCount_pair_cons, occurrenceCount_pair_cons,
       occurrenceCount_pair_cons, occurrenceCount_nil_right (by simp)]; simp [hab]
+
 private lemma bigonPairQuasimorphism_commutator_pow {a b : α} (hab : a ≠ b) (n : ℕ) :
     bigonPairQuasimorphism a b (⁅of a, of b⁆ ^ n) = n := by
   classical
@@ -747,6 +798,7 @@ variable {α : Type*}
 /-- The $k$-th **Brooks word** $w_{a,b,k} := a b^k a$ over $\alpha \times \mathrm{Bool}$. -/
 def brooksWord (a b : α) (k : ℕ) : List (α × Bool) :=
   [(a, true)] ++ List.replicate k (b, true) ++ [(a, true)]
+
 /-- Unfolding lemma for `brooksWord`. -/
 lemma brooksWord_def (a b : α) (k : ℕ) :
     brooksWord a b k = [(a, true)] ++ List.replicate k (b, true) ++ [(a, true)] := by
@@ -793,9 +845,11 @@ lemma isHomogeneousQuasimorphism_homogenizedBrooks (a b : α) (k : ℕ) :
   rw [homogenizedBrooks_def]
   exact _root_.Group.IsQuasimorphism.isHomogeneousQuasimorphism_homogenizeQuasimorphism
     (isQuasimorphism_brooksWordQuasimorphism a b k)
+
 private lemma mem_brooksWord_left (a b : α) (k : ℕ) :
     (a, true) ∈ brooksWord a b k ∧ (a, false) ∈ invRev (brooksWord a b k) :=
   ⟨by simp [brooksWord_def], by simp [brooksWord_def, invRev]⟩
+
 private lemma mem_brooksWord_right (a b : α) {k : ℕ} (hk : 1 ≤ k) :
     (b, true) ∈ brooksWord a b k ∧ (b, false) ∈ invRev (brooksWord a b k) :=
   ⟨by simp [brooksWord_def, show k ≠ 0 by omega],
@@ -827,32 +881,39 @@ theorem homogenizedBrooks_of_right {a b : α} (hab : a ≠ b) (k : ℕ) :
   simp [brooksWordQuasimorphism_apply, brooksCount_def,
     occurrenceCount_eq_zero_of_not_mem (u := List.replicate (n + 1) (b, true)) ha.1 (by simp [hab]),
     occurrenceCount_eq_zero_of_not_mem (u := List.replicate (n + 1) (b, true)) ha.2 (by simp)]
+
 private def abPowWord (a b : α) (m : ℕ) : List (α × Bool) := (a, true) :: List.replicate m (b, true)
+
 private lemma mk_abPowWord (a b : α) : ∀ m : ℕ, mk (abPowWord a b m) = of a * of b ^ m
   | 0 => by simp [abPowWord, of]
   | m + 1 => by
     rw [abPowWord, ← List.singleton_append, ← mul_mk, ← of]; congr 1
     rw [of, pow_mk, List.flatten_replicate_singleton]
+
 private lemma mk_replicate_flatten_abPowWord (a b : α) (m : ℕ) :
     ∀ n : ℕ, mk (List.replicate n (abPowWord a b m)).flatten = (of a * of b ^ m) ^ n
   | 0 => rfl
   | n + 1 => by
     rw [List.replicate_succ, List.flatten_cons, ← mul_mk, mk_abPowWord,
       mk_replicate_flatten_abPowWord a b m n, pow_succ']
+
 private lemma snd_eq_true_of_mem_abPowWord_flatten {a b : α} {m n : ℕ} {x : α × Bool}
     (hx : x ∈ (List.replicate n (abPowWord a b m)).flatten) : x.2 = true := by
   obtain ⟨l, hl, hxl⟩ := List.mem_flatten.mp hx
   rw [(List.mem_replicate.mp hl).2] at hxl
   simp only [abPowWord, List.mem_cons, List.mem_replicate] at hxl
   rcases hxl with rfl | ⟨_, rfl⟩ <;> rfl
+
 private lemma isReduced_abPowWord_flatten (a b : α) (m n : ℕ) :
     _root_.FreeGroup.IsReduced (List.replicate n (abPowWord a b m)).flatten := by
   rw [_root_.FreeGroup.IsReduced, List.isChain_iff_getElem]; intro i hi _
   rw [snd_eq_true_of_mem_abPowWord_flatten (List.getElem_mem _),
     snd_eq_true_of_mem_abPowWord_flatten (List.getElem_mem _)]
+
 private lemma brooksWord_eq_cons (a b : α) (k : ℕ) :
     brooksWord a b k = (a, true) :: (List.replicate k (b, true) ++ [(a, true)]) := by
   simp [brooksWord_def]
+
 private lemma occurrenceCount_brooksWord_replicate_append {a b : α} (hab : a ≠ b) (k : ℕ) :
     ∀ (r : ℕ) (rest : List (α × Bool)),
       occurrenceCount (brooksWord a b k) (List.replicate r (b, true) ++ rest) =
@@ -864,6 +925,7 @@ private lemma occurrenceCount_brooksWord_replicate_append {a b : α} (hab : a �
       exact hab (Prod.mk.inj hhead).1
     rw [List.replicate_succ, List.cons_append, occurrenceCount_cons_of_not_prefix hnp,
       occurrenceCount_brooksWord_replicate_append hab k r rest]
+
 private lemma replicate_append_singleton_prefix_iff {a b : α} (hab : a ≠ b) :
     ∀ (k m : ℕ) (rest : List (α × Bool)),
       List.replicate k (b, true) ++ [(a, true)] <+:
@@ -875,6 +937,7 @@ private lemma replicate_append_singleton_prefix_iff {a b : α} (hab : a ≠ b) :
     simp only [List.replicate_succ, List.cons_append, List.cons_prefix_cons, true_and,
       Nat.add_right_cancel_iff]
     exact replicate_append_singleton_prefix_iff hab k m rest
+
 private lemma occurrenceCount_brooksWord_abPowWord_flatten {a b : α} (hab : a ≠ b) (k m : ℕ) :
     ∀ n : ℕ, occurrenceCount (brooksWord a b k) (List.replicate (n + 1) (abPowWord a b m)).flatten =
       if k = m then n else 0
@@ -1021,6 +1084,7 @@ theorem boundedGroupCohomologySeminorm_brooksClass_pos {a b : α} (hab : a ≠ b
   rw [homogenizedBrooks_of_mul_of_pow hab k k, ite_eq_left_iff.2 fun f ↦ (f rfl).elim,
     homogenizedBrooks_of_left hab hk, homogenizedBrooks_of_right hab k] at hmul
   norm_num at hmul
+
 private lemma finsupp_sum_homogenizedBrooksElem_apply (l : {k : ℕ // 1 ≤ k} →₀ ℝ) (a b : α)
     (g : _root_.FreeGroup α) :
     ((l.sum fun k r ↦ r • homogenizedBrooksElem a b k.1 :
@@ -1085,6 +1149,7 @@ theorem linearIndependent_brooksClass_ker {a b : α} (hab : a ≠ b) :
     (PaperLib.groupCohomology.boundedGroupCohomologyComparison
       (_root_.Representation.trivial ℝ (_root_.FreeGroup α) ℝ)
       PaperLib.Representation.isUniformlyBounded_trivial 2).hom).subtype
+
 /-- The subtype of positive natural numbers `{k : ℕ // 1 ≤ k}` is infinite. -/
 private local instance instInfiniteGeOneNat : Infinite {k : ℕ // 1 ≤ k} :=
   Infinite.of_injective (fun n : ℕ ↦ (⟨n + 1, Nat.succ_pos n⟩ : {k : ℕ // 1 ≤ k}))

@@ -49,13 +49,16 @@ section RightMulSVD
 def CompactSVD.rightCore {m n r p : ℕ} (D : CompactSVD m n r)
     (W : Matrix (Fin n) (Fin p) ℝ) : Matrix (Fin r) (Fin p) ℝ :=
   Matrix.diagonal D.s * D.Vᵀ * W
+
 /-- Definitional expansion of `Matrix.CompactSVD.rightCore`. -/
 theorem CompactSVD.rightCore_def {m n r p : ℕ} (D : CompactSVD m n r)
     (W : Matrix (Fin n) (Fin p) ℝ) : D.rightCore W = Matrix.diagonal D.s * D.Vᵀ * W := rfl
+
 @[simp, grind =] theorem CompactSVD.rightCore_apply {m n r p : ℕ} (D : CompactSVD m n r)
     (W : Matrix (Fin n) (Fin p) ℝ) (i : Fin r) (j : Fin p) :
     D.rightCore W i j = D.s i * ∑ k : Fin n, D.V k i * W k j := by
   rw [CompactSVD.rightCore_def, Matrix.mul_assoc, Matrix.diagonal_mul, Matrix.mul_apply]; rfl
+
 @[simp, grind =] theorem CompactSVD.rightCore_submatrix_cols {m n r p p' : ℕ}
     (D : CompactSVD m n r) (W : Matrix (Fin n) (Fin p) ℝ) (e : Fin p' → Fin p) :
     D.rightCore (W.submatrix id e) = (D.rightCore W).submatrix id e := by
@@ -65,13 +68,17 @@ theorem CompactSVD.rightCore_def {m n r p : ℕ} (D : CompactSVD m n r)
 def CompactSVD.rightMul {m n r p q : ℕ} (D : CompactSVD m n r)
     (D_C : CompactSVD r p q) : CompactSVD m p q :=
   ⟨D.U * D_C.U, D_C.s, D_C.V⟩
+
 /-- Definitional expansion of `Matrix.CompactSVD.rightMul`. -/
 theorem CompactSVD.rightMul_def {m n r p q : ℕ} (D : CompactSVD m n r) (D_C : CompactSVD r p q) :
     D.rightMul D_C = ⟨D.U * D_C.U, D_C.s, D_C.V⟩ := rfl
+
 @[simp, grind =] theorem CompactSVD.rightMul_U {m n r p q : ℕ} (D : CompactSVD m n r)
     (D_C : CompactSVD r p q) : (D.rightMul D_C).U = D.U * D_C.U := rfl
+
 @[simp, grind =] theorem CompactSVD.rightMul_s {m n r p q : ℕ} (D : CompactSVD m n r)
     (D_C : CompactSVD r p q) : (D.rightMul D_C).s = D_C.s := rfl
+
 @[simp, grind =] theorem CompactSVD.rightMul_V {m n r p q : ℕ} (D : CompactSVD m n r)
     (D_C : CompactSVD r p q) : (D.rightMul D_C).V = D_C.V := rfl
 
@@ -103,6 +110,7 @@ theorem CompactSVD.IsCompactSVD.rightMul {m n r p q : ℕ} {D : CompactSVD m n r
 @[simp, grind =] theorem CompactSVD.antitone_rightMul_s_iff {m n r p q : ℕ}
     (D : CompactSVD m n r) (D_C : CompactSVD r p q) :
     Antitone (D.rightMul D_C).s ↔ Antitone D_C.s := Iff.rfl
+
 /-- `CompactSVD.rightMul` preserves nonincreasing ordering of singular values. -/
 theorem CompactSVD.antitone_rightMul_s {m n r p q : ℕ} (D : CompactSVD m n r)
     {D_C : CompactSVD r p q} (hanti : Antitone D_C.s) : Antitone (D.rightMul D_C).s := hanti
@@ -159,24 +167,30 @@ section IncrementalSVD
 def colAppend {m n₁ n₂ : ℕ} (X : Matrix (Fin m) (Fin n₁) ℝ)
     (Y : Matrix (Fin m) (Fin n₂) ℝ) : Matrix (Fin m) (Fin (n₁ + n₂)) ℝ :=
   (Matrix.fromCols X Y).submatrix id finSumFinEquiv.symm
+
 /-- Definitional expansion of `Matrix.colAppend`. -/
 theorem colAppend_def {m n₁ n₂ : ℕ} (X : Matrix (Fin m) (Fin n₁) ℝ)
     (Y : Matrix (Fin m) (Fin n₂) ℝ) :
     colAppend X Y = (Matrix.fromCols X Y).submatrix id finSumFinEquiv.symm := rfl
+
 @[simp, grind =] theorem colAppend_apply_castAdd {m n₁ n₂ : ℕ} (X : Matrix (Fin m) (Fin n₁) ℝ)
     (Y : Matrix (Fin m) (Fin n₂) ℝ) (i : Fin m) (j : Fin n₁) :
     colAppend X Y i (Fin.castAdd n₂ j) = X i j := by simp [colAppend_def]
+
 @[simp, grind =] theorem colAppend_apply_natAdd {m n₁ n₂ : ℕ} (X : Matrix (Fin m) (Fin n₁) ℝ)
     (Y : Matrix (Fin m) (Fin n₂) ℝ) (i : Fin m) (j : Fin n₂) :
     colAppend X Y i (Fin.natAdd n₁ j) = Y i j := by simp [colAppend_def]
+
 @[simp, grind =] theorem colAppend_apply_finSumFinEquiv {m n₁ n₂ : ℕ}
     (X : Matrix (Fin m) (Fin n₁) ℝ) (Y : Matrix (Fin m) (Fin n₂) ℝ)
     (i : Fin m) (s : Fin n₁ ⊕ Fin n₂) :
     colAppend X Y i (finSumFinEquiv s) = Sum.elim (X i) (Y i) s := by
   rcases s with j | j <;> simp
+
 @[grind =] theorem colAppend_apply_finSumFinEquiv_inl {m n₁ n₂ : ℕ}
     (X : Matrix (Fin m) (Fin n₁) ℝ) (Y : Matrix (Fin m) (Fin n₂) ℝ) (i : Fin m) (j : Fin n₁) :
     colAppend X Y i (finSumFinEquiv (Sum.inl j)) = X i j := by simp
+
 @[grind =] theorem colAppend_apply_finSumFinEquiv_inr {m n₁ n₂ : ℕ}
     (X : Matrix (Fin m) (Fin n₁) ℝ) (Y : Matrix (Fin m) (Fin n₂) ℝ) (i : Fin m) (j : Fin n₂) :
     colAppend X Y i (finSumFinEquiv (Sum.inr j)) = Y i j := by simp
@@ -191,22 +205,28 @@ theorem colAppend_mul_transpose {m n₁ n₂ : ℕ} (X : Matrix (Fin m) (Fin n�
 def diagAppend {m₁ m₂ n₁ n₂ : ℕ} (A : Matrix (Fin m₁) (Fin n₁) ℝ)
     (B : Matrix (Fin m₂) (Fin n₂) ℝ) : Matrix (Fin (m₁ + m₂)) (Fin (n₁ + n₂)) ℝ :=
   (Matrix.fromBlocks A 0 0 B).submatrix finSumFinEquiv.symm finSumFinEquiv.symm
+
 /-- Definitional expansion of `Matrix.diagAppend`. -/
 theorem diagAppend_def {m₁ m₂ n₁ n₂ : ℕ} (A : Matrix (Fin m₁) (Fin n₁) ℝ)
     (B : Matrix (Fin m₂) (Fin n₂) ℝ) : diagAppend A B =
       (Matrix.fromBlocks A 0 0 B).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := rfl
+
 @[simp, grind =] theorem diagAppend_apply_castAdd_castAdd {m₁ m₂ n₁ n₂ : ℕ}
     (A : Matrix (Fin m₁) (Fin n₁) ℝ) (B : Matrix (Fin m₂) (Fin n₂) ℝ) (i : Fin m₁) (j : Fin n₁) :
     diagAppend A B (Fin.castAdd m₂ i) (Fin.castAdd n₂ j) = A i j := by simp [diagAppend_def]
+
 @[simp, grind =] theorem diagAppend_apply_castAdd_natAdd {m₁ m₂ n₁ n₂ : ℕ}
     (A : Matrix (Fin m₁) (Fin n₁) ℝ) (B : Matrix (Fin m₂) (Fin n₂) ℝ) (i : Fin m₁) (j : Fin n₂) :
     diagAppend A B (Fin.castAdd m₂ i) (Fin.natAdd n₁ j) = 0 := by simp [diagAppend_def]
+
 @[simp, grind =] theorem diagAppend_apply_natAdd_castAdd {m₁ m₂ n₁ n₂ : ℕ}
     (A : Matrix (Fin m₁) (Fin n₁) ℝ) (B : Matrix (Fin m₂) (Fin n₂) ℝ) (i : Fin m₂) (j : Fin n₁) :
     diagAppend A B (Fin.natAdd m₁ i) (Fin.castAdd n₂ j) = 0 := by simp [diagAppend_def]
+
 @[simp, grind =] theorem diagAppend_apply_natAdd_natAdd {m₁ m₂ n₁ n₂ : ℕ}
     (A : Matrix (Fin m₁) (Fin n₁) ℝ) (B : Matrix (Fin m₂) (Fin n₂) ℝ) (i : Fin m₂) (j : Fin n₂) :
     diagAppend A B (Fin.natAdd m₁ i) (Fin.natAdd n₁ j) = B i j := by simp [diagAppend_def]
+
 @[simp, grind =] theorem diagAppend_apply_finSumFinEquiv {m₁ m₂ n₁ n₂ : ℕ}
     (A : Matrix (Fin m₁) (Fin n₁) ℝ) (B : Matrix (Fin m₂) (Fin n₂) ℝ)
     (r : Fin m₁ ⊕ Fin m₂) (c : Fin n₁ ⊕ Fin n₂) :
@@ -266,9 +286,11 @@ theorem IsOrthonormalCols.colAppend {m r₁ q : ℕ}
 def orthComplCols {m r₁ r₂ : ℕ} (U₁ : Matrix (Fin m) (Fin r₁) ℝ)
     (U₂ : Matrix (Fin m) (Fin r₂) ℝ) : Matrix (Fin m) (Fin r₂) ℝ :=
   U₂ - U₁ * (U₁ᵀ * U₂)
+
 /-- Definitional expansion of `Matrix.orthComplCols`. -/
 theorem orthComplCols_def {m r₁ r₂ : ℕ} (U₁ : Matrix (Fin m) (Fin r₁) ℝ)
     (U₂ : Matrix (Fin m) (Fin r₂) ℝ) : orthComplCols U₁ U₂ = U₂ - U₁ * (U₁ᵀ * U₂) := rfl
+
 @[simp, grind =] theorem orthComplCols_apply {m r₁ r₂ : ℕ} (U₁ : Matrix (Fin m) (Fin r₁) ℝ)
     (U₂ : Matrix (Fin m) (Fin r₂) ℝ) (i : Fin m) (j : Fin r₂) :
     orthComplCols U₁ U₂ i j = U₂ i j - (U₁ * (U₁ᵀ * U₂)) i j := rfl
@@ -322,28 +344,34 @@ def CompactSVD.incrementalCore {m n₁ n₂ r₁ r₂ q : ℕ}
     (R : Matrix (Fin q) (Fin r₂) ℝ) : Matrix (Fin (r₁ + q)) (Fin (r₁ + r₂)) ℝ :=
   (Matrix.fromBlocks (Matrix.diagonal D₁.s) (D₁.Uᵀ * D₂.U * Matrix.diagonal D₂.s)
     0 (R * Matrix.diagonal D₂.s)).submatrix finSumFinEquiv.symm finSumFinEquiv.symm
+
 /-- Definitional expansion of `Matrix.CompactSVD.incrementalCore`. -/
 theorem CompactSVD.incrementalCore_def {m n₁ n₂ r₁ r₂ q : ℕ}
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂) (R : Matrix (Fin q) (Fin r₂) ℝ) :
     D₁.incrementalCore D₂ R =
       (Matrix.fromBlocks (Matrix.diagonal D₁.s) (D₁.Uᵀ * D₂.U * Matrix.diagonal D₂.s)
         0 (R * Matrix.diagonal D₂.s)).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := rfl
+
 @[simp, grind =] theorem CompactSVD.incrementalCore_apply_castAdd_castAdd {m n₁ n₂ r₁ r₂ q : ℕ}
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂) (R : Matrix (Fin q) (Fin r₂) ℝ)
     (i j : Fin r₁) : D₁.incrementalCore D₂ R (Fin.castAdd q i) (Fin.castAdd r₂ j) =
       Matrix.diagonal D₁.s i j := by simp [CompactSVD.incrementalCore_def]
+
 @[simp, grind =] theorem CompactSVD.incrementalCore_apply_castAdd_natAdd {m n₁ n₂ r₁ r₂ q : ℕ}
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂) (R : Matrix (Fin q) (Fin r₂) ℝ)
     (i : Fin r₁) (j : Fin r₂) : D₁.incrementalCore D₂ R (Fin.castAdd q i) (Fin.natAdd r₁ j) =
       (D₁.Uᵀ * D₂.U * Matrix.diagonal D₂.s) i j := by simp [CompactSVD.incrementalCore_def]
+
 @[simp, grind =] theorem CompactSVD.incrementalCore_apply_natAdd_castAdd {m n₁ n₂ r₁ r₂ q : ℕ}
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂) (R : Matrix (Fin q) (Fin r₂) ℝ)
     (i : Fin q) (j : Fin r₁) : D₁.incrementalCore D₂ R (Fin.natAdd r₁ i) (Fin.castAdd r₂ j) = 0 :=
   by simp [CompactSVD.incrementalCore_def]
+
 @[simp, grind =] theorem CompactSVD.incrementalCore_apply_natAdd_natAdd {m n₁ n₂ r₁ r₂ q : ℕ}
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂) (R : Matrix (Fin q) (Fin r₂) ℝ)
     (i : Fin q) (j : Fin r₂) : D₁.incrementalCore D₂ R (Fin.natAdd r₁ i) (Fin.natAdd r₁ j) =
       (R * Matrix.diagonal D₂.s) i j := by simp [CompactSVD.incrementalCore_def]
+
 @[simp, grind =] theorem CompactSVD.incrementalCore_apply_finSumFinEquiv {m n₁ n₂ r₁ r₂ q : ℕ}
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂) (R : Matrix (Fin q) (Fin r₂) ℝ)
     (r : Fin r₁ ⊕ Fin q) (c : Fin r₁ ⊕ Fin r₂) :
@@ -358,20 +386,24 @@ def CompactSVD.incrementalAssemble {m n₁ n₂ r₁ r₂ q r : ℕ}
     (Q : Matrix (Fin m) (Fin q) ℝ)
     (D_G : CompactSVD (r₁ + q) (r₁ + r₂) r) : CompactSVD m (n₁ + n₂) r :=
   ⟨colAppend D₁.U Q * D_G.U, D_G.s, diagAppend D₁.V D₂.V * D_G.V⟩
+
 /-- Definitional expansion of `Matrix.CompactSVD.incrementalAssemble`. -/
 theorem CompactSVD.incrementalAssemble_def {m n₁ n₂ r₁ r₂ q r : ℕ}
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂)
     (Q : Matrix (Fin m) (Fin q) ℝ) (D_G : CompactSVD (r₁ + q) (r₁ + r₂) r) :
     D₁.incrementalAssemble D₂ Q D_G =
       ⟨colAppend D₁.U Q * D_G.U, D_G.s, diagAppend D₁.V D₂.V * D_G.V⟩ := rfl
+
 @[simp, grind =] theorem CompactSVD.incrementalAssemble_U {m n₁ n₂ r₁ r₂ q r : ℕ}
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂)
     (Q : Matrix (Fin m) (Fin q) ℝ) (D_G : CompactSVD (r₁ + q) (r₁ + r₂) r) :
     (D₁.incrementalAssemble D₂ Q D_G).U = colAppend D₁.U Q * D_G.U := rfl
+
 @[simp, grind =] theorem CompactSVD.incrementalAssemble_s {m n₁ n₂ r₁ r₂ q r : ℕ}
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂)
     (Q : Matrix (Fin m) (Fin q) ℝ) (D_G : CompactSVD (r₁ + q) (r₁ + r₂) r) :
     (D₁.incrementalAssemble D₂ Q D_G).s = D_G.s := rfl
+
 @[simp, grind =] theorem CompactSVD.incrementalAssemble_V {m n₁ n₂ r₁ r₂ q r : ℕ}
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂)
     (Q : Matrix (Fin m) (Fin q) ℝ) (D_G : CompactSVD (r₁ + q) (r₁ + r₂) r) :
@@ -424,6 +456,7 @@ theorem CompactSVD.IsCompactSVD.incrementalAssemble {m n₁ n₂ r₁ r₂ q r :
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂)
     (Q : Matrix (Fin m) (Fin q) ℝ) (D_G : CompactSVD (r₁ + q) (r₁ + r₂) r) :
     Antitone (D₁.incrementalAssemble D₂ Q D_G).s ↔ Antitone D_G.s := Iff.rfl
+
 /-- `CompactSVD.incrementalAssemble` preserves nonincreasing ordering of singular values. -/
 theorem CompactSVD.antitone_incrementalAssemble_s {m n₁ n₂ r₁ r₂ q r : ℕ}
     (D₁ : CompactSVD m n₁ r₁) (D₂ : CompactSVD m n₂ r₂) (Q : Matrix (Fin m) (Fin q) ℝ)
@@ -457,16 +490,21 @@ theorem CompactSVD.IsCompactSVD.exists_incrementalSVD {m n₁ n₂ r₁ r₂ : �
 def CompactSVD.truncateHead {m n r : ℕ} (D : CompactSVD m n r) (k : ℕ) (hk : k ≤ r) :
     CompactSVD m n k :=
   ⟨D.U.submatrix id (Fin.castLE hk), D.s ∘ Fin.castLE hk, D.V.submatrix id (Fin.castLE hk)⟩
+
 /-- Definitional expansion of `Matrix.CompactSVD.truncateHead`. -/
 theorem CompactSVD.truncateHead_def {m n r : ℕ} (D : CompactSVD m n r) (k : ℕ) (hk : k ≤ r) :
     D.truncateHead k hk = ⟨D.U.submatrix id (Fin.castLE hk), D.s ∘ Fin.castLE hk,
       D.V.submatrix id (Fin.castLE hk)⟩ := rfl
+
 @[simp, grind =] theorem CompactSVD.truncateHead_U {m n r : ℕ} (D : CompactSVD m n r)
     (k : ℕ) (hk : k ≤ r) : (D.truncateHead k hk).U = D.U.submatrix id (Fin.castLE hk) := rfl
+
 @[simp, grind =] theorem CompactSVD.truncateHead_s {m n r : ℕ} (D : CompactSVD m n r)
     (k : ℕ) (hk : k ≤ r) : (D.truncateHead k hk).s = D.s ∘ Fin.castLE hk := rfl
+
 @[simp, grind =] theorem CompactSVD.truncateHead_V {m n r : ℕ} (D : CompactSVD m n r)
     (k : ℕ) (hk : k ≤ r) : (D.truncateHead k hk).V = D.V.submatrix id (Fin.castLE hk) := rfl
+
 /-- `CompactSVD.truncateHead` preserves nonincreasing singular values. -/
 theorem CompactSVD.antitone_truncateHead_s {m n r : ℕ} {D : CompactSVD m n r}
     (hanti : Antitone D.s) (k : ℕ) (hk : k ≤ r) :
@@ -581,10 +619,12 @@ section Reorthogonalize
 /-- Diagonal Gram tolerance predicate: `1 - ε ≤ (Uᵀ * U) j j ≤ 1 + ε` for every column `j`. -/
 def WithinOrthonormalDiagTol (ε : ℝ) {m r : ℕ} (U : Matrix (Fin m) (Fin r) ℝ) : Prop :=
   ∀ j : Fin r, 1 - ε ≤ (Uᵀ * U) j j ∧ (Uᵀ * U) j j ≤ 1 + ε
+
 /-- Definitional expansion of `Matrix.WithinOrthonormalDiagTol`. -/
 theorem withinOrthonormalDiagTol_def (ε : ℝ) {m r : ℕ} (U : Matrix (Fin m) (Fin r) ℝ) :
     WithinOrthonormalDiagTol ε U ↔
       ∀ j : Fin r, 1 - ε ≤ (Uᵀ * U) j j ∧ (Uᵀ * U) j j ≤ 1 + ε := Iff.rfl
+
 @[simp, grind =] theorem withinOrthonormalDiagTol_iff {ε : ℝ} {m r : ℕ}
     {U : Matrix (Fin m) (Fin r) ℝ} : WithinOrthonormalDiagTol ε U ↔
       ∀ j : Fin r, 1 - ε ≤ (Uᵀ * U) j j ∧ (Uᵀ * U) j j ≤ 1 + ε := Iff.rfl
@@ -604,21 +644,27 @@ theorem IsOrthonormalCols.withinOrthonormalDiagTol {m r : ℕ} {U : Matrix (Fin 
 def CompactSVD.reorthogonalize {m n q r : ℕ} (Q : Matrix (Fin m) (Fin q) ℝ)
     (D_hat : CompactSVD q n r) : CompactSVD m n r :=
   ⟨Q * D_hat.U, D_hat.s, D_hat.V⟩
+
 /-- Definitional expansion of `Matrix.CompactSVD.reorthogonalize`. -/
 theorem CompactSVD.reorthogonalize_def {m n q r : ℕ} (Q : Matrix (Fin m) (Fin q) ℝ)
     (D_hat : CompactSVD q n r) :
     CompactSVD.reorthogonalize Q D_hat = ⟨Q * D_hat.U, D_hat.s, D_hat.V⟩ := rfl
+
 @[simp, grind =] theorem CompactSVD.reorthogonalize_U {m n q r : ℕ} (Q : Matrix (Fin m) (Fin q) ℝ)
     (D_hat : CompactSVD q n r) : (CompactSVD.reorthogonalize Q D_hat).U = Q * D_hat.U := rfl
+
 @[simp, grind =] theorem CompactSVD.reorthogonalize_s {m n q r : ℕ} (Q : Matrix (Fin m) (Fin q) ℝ)
     (D_hat : CompactSVD q n r) : (CompactSVD.reorthogonalize Q D_hat).s = D_hat.s := rfl
+
 @[simp, grind =] theorem CompactSVD.reorthogonalize_V {m n q r : ℕ} (Q : Matrix (Fin m) (Fin q) ℝ)
     (D_hat : CompactSVD q n r) : (CompactSVD.reorthogonalize Q D_hat).V = D_hat.V := rfl
+
 @[simp, grind =] theorem CompactSVD.reorthogonalize_eval {m n q r : ℕ}
     (Q : Matrix (Fin m) (Fin q) ℝ) (D_hat : CompactSVD q n r) :
     (CompactSVD.reorthogonalize Q D_hat).eval = Q * D_hat.eval := by
   simp only [CompactSVD.eval_def, CompactSVD.reorthogonalize_U, CompactSVD.reorthogonalize_s,
     CompactSVD.reorthogonalize_V, Matrix.mul_assoc]
+
 @[simp, grind =] theorem CompactSVD.antitone_reorthogonalize_s_iff {m n q r : ℕ}
     (Q : Matrix (Fin m) (Fin q) ℝ) (D_hat : CompactSVD q n r) :
     Antitone (CompactSVD.reorthogonalize Q D_hat).s ↔ Antitone D_hat.s := Iff.rfl

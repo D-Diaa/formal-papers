@@ -71,28 +71,42 @@ namespace CantorDyadicGroup
 instance instDFunLike : DFunLike CantorDyadicGroup ℕ (fun _ ↦ ZMod 2) where
   coe := CantorDyadicGroup.toSeq
   coe_injective := by rintro ⟨⟩ ⟨⟩ h; congr
+
 @[simp, grind =] theorem toSeq_eq_coe (x : CantorDyadicGroup) : x.toSeq = x := rfl
+
 @[simp, grind =] theorem ofSeq_apply (s : ℕ → ZMod 2) (i : ℕ) : ofSeq s i = s i := rfl
+
 @[simp] theorem eta (x : CantorDyadicGroup) : ofSeq x = x := rfl
+
 /-- Two elements of `CantorDyadicGroup` are equal if they agree at every coordinate. -/
 @[ext] theorem ext {x y : CantorDyadicGroup} (h : ∀ i, x i = y i) : x = y := DFunLike.ext x y h
 
 /-- Coordinatewise zero sequence in `CantorDyadicGroup`. -/
 instance instZero : Zero CantorDyadicGroup := ⟨ofSeq 0⟩
+
 /-- Coordinatewise addition modulo `2` in `CantorDyadicGroup`. -/
 instance instAdd : Add CantorDyadicGroup := ⟨fun x y ↦ ofSeq (x + y)⟩
+
 /-- Coordinatewise negation in `CantorDyadicGroup`. -/
 instance instNeg : Neg CantorDyadicGroup := ⟨fun x ↦ ofSeq (-x)⟩
+
 /-- Coordinatewise subtraction in `CantorDyadicGroup`. -/
 instance instSub : Sub CantorDyadicGroup := ⟨fun x y ↦ ofSeq (x - y)⟩
+
 /-- Coordinatewise natural scalar multiplication in `CantorDyadicGroup`. -/
 instance instSMulNat : SMul ℕ CantorDyadicGroup := ⟨fun n x ↦ ofSeq (n • (x : ℕ → ZMod 2))⟩
+
 /-- Coordinatewise integer scalar multiplication in `CantorDyadicGroup`. -/
 instance instSMulInt : SMul ℤ CantorDyadicGroup := ⟨fun n x ↦ ofSeq (n • (x : ℕ → ZMod 2))⟩
+
 @[simp, grind =] theorem zero_apply (i : ℕ) : (0 : CantorDyadicGroup) i = 0 := rfl
+
 @[simp, grind =] theorem add_apply (x y : CantorDyadicGroup) (i : ℕ) : (x + y) i = x i + y i := rfl
+
 theorem neg_apply (x : CantorDyadicGroup) (i : ℕ) : (-x) i = -x i := rfl
+
 @[simp, grind =] theorem sub_apply (x y : CantorDyadicGroup) (i : ℕ) : (x - y) i = x i - y i := rfl
+
 /-- Coordinatewise `AddCommGroup` structure on `CantorDyadicGroup`. -/
 instance instAddCommGroup : AddCommGroup CantorDyadicGroup :=
   DFunLike.coe_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
@@ -100,29 +114,38 @@ instance instAddCommGroup : AddCommGroup CantorDyadicGroup :=
 
 private theorem zmod2_eq_zero_or_one : ∀ a : ZMod 2, a = 0 ∨ a = 1
   | ⟨0, _⟩ => .inl rfl | ⟨1, _⟩ => .inr rfl | ⟨n + 2, h⟩ => by change n + 2 < 2 at h; omega
+
 private theorem zmod2_ne_zero_iff_eq_one {a : ZMod 2} : a ≠ 0 ↔ a = 1 := by
   rcases zmod2_eq_zero_or_one a with rfl | rfl <;> decide
+
 /-- Every element of `CantorDyadicGroup` is its own additive inverse. -/
 @[simp, grind =] theorem neg_eq_self (x : CantorDyadicGroup) : -x = x := by
   ext i; rcases zmod2_eq_zero_or_one (x i) with h | h <;> rw [neg_apply, h] <;> decide
+
 /-- Every element of `CantorDyadicGroup` has order at most `2`. -/
 @[simp, grind =] theorem add_self (x : CantorDyadicGroup) : x + x = 0 := by
   ext i; rcases zmod2_eq_zero_or_one (x i) with h | h <;> rw [add_apply, zero_apply, h] <;> decide
+
 /-- Subtraction in `CantorDyadicGroup` coincides with addition. -/
 theorem sub_eq_add (x y : CantorDyadicGroup) : x - y = x + y := by rw [sub_eq_add_neg, neg_eq_self]
 
 /-- The additive group isomorphism between `CantorDyadicGroup` and `ℕ → ZMod 2`. -/
 def toSeqAddEquiv : CantorDyadicGroup ≃+ (ℕ → ZMod 2) where
   toFun x := x; invFun := ofSeq; left_inv := eta; right_inv _ := rfl; map_add' _ _ := rfl
+
 @[simp, grind =]
 theorem toSeqAddEquiv_apply (x : CantorDyadicGroup) (i : ℕ) : toSeqAddEquiv x i = x i := rfl
+
 @[simp, grind =]
 theorem toSeqAddEquiv_symm_apply (s : ℕ → ZMod 2) : toSeqAddEquiv.symm s = ofSeq s := rfl
+
 /-- `CantorDyadicGroup` is inhabited by the zero sequence. -/
 instance instInhabited : Inhabited CantorDyadicGroup := ⟨0⟩
+
 /-- `CantorDyadicGroup` is nontrivial, as `0` and the constant-`1` sequence differ at index `0`. -/
 instance instNontrivial : Nontrivial CantorDyadicGroup :=
   ⟨⟨0, ofSeq (fun _ ↦ 1), fun h ↦ by simpa using congrArg (fun x : CantorDyadicGroup ↦ x 0) h⟩⟩
+
 /-- `CantorDyadicGroup` is infinite, being in bijection with `ℕ → ZMod 2`. -/
 instance instInfinite : Infinite CantorDyadicGroup :=
   Infinite.of_surjective toSeqAddEquiv toSeqAddEquiv.surjective
@@ -154,20 +177,25 @@ private theorem abs_val_sub_of_ne {a b : ZMod 2} (h : a ≠ b) :
   rw [abs_val_sub_eq_ite]; split_ifs with hab
   · exact absurd hab h
   · rfl
+
 private theorem abs_val_sub_le_one (a b : ZMod 2) :
     |((a : ZMod 2).val : ℝ) - ((b : ZMod 2).val : ℝ)| ≤ 1 := by
   rw [abs_val_sub_eq_ite]; split_ifs <;> norm_num
+
 private theorem summable_two_inv_pow_succ : Summable (fun i : ℕ ↦ (2 : ℝ)⁻¹ ^ (i + 1)) :=
   (summable_geometric_of_lt_one (by positivity) (by norm_num)).comp_injective (add_left_injective 1)
+
 private theorem summable_two_inv_pow_add_succ (n : ℕ) :
     Summable (fun k : ℕ ↦ (2 : ℝ)⁻¹ ^ (k + n + 1)) := by
   have h : (fun k : ℕ ↦ (2 : ℝ)⁻¹ ^ (k + n + 1)) =
       fun k : ℕ ↦ (2 : ℝ)⁻¹ ^ n * (2 : ℝ)⁻¹ ^ (k + 1) := funext fun _ ↦ by ring
   rw [h]; exact summable_two_inv_pow_succ.mul_left _
+
 private theorem tsum_two_inv_pow_succ : (∑' i : ℕ, (2 : ℝ)⁻¹ ^ (i + 1)) = 1 := by
   have h : (fun i : ℕ ↦ (2 : ℝ)⁻¹ ^ (i + 1)) = fun i : ℕ ↦ (2 : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ i :=
     funext fun _ ↦ by ring
   rw [h, tsum_mul_left, tsum_geometric_of_lt_one (by positivity) (by norm_num)]; norm_num
+
 private theorem tsum_two_inv_pow_add_succ (n : ℕ) :
     (∑' k : ℕ, (2 : ℝ)⁻¹ ^ (k + n + 1)) = (2 : ℝ)⁻¹ ^ n := by
   have h : (fun k : ℕ ↦ (2 : ℝ)⁻¹ ^ (k + n + 1)) =
@@ -178,24 +206,30 @@ private theorem tsum_two_inv_pow_add_succ (n : ℕ) :
 `CantorDyadicGroup`. -/
 noncomputable def pontryaginDist (x y : CantorDyadicGroup) : ℝ :=
   ∑' i : ℕ, (2 : ℝ)⁻¹ ^ (i + 1) * |((x i).val : ℝ) - ((y i).val : ℝ)|
+
 theorem pontryaginDist_def (x y : CantorDyadicGroup) :
     pontryaginDist x y =
       ∑' i : ℕ, (2 : ℝ)⁻¹ ^ (i + 1) * |((x i).val : ℝ) - ((y i).val : ℝ)| := rfl
+
 /-- The coordinatewise series defining `pontryaginDist x y` is summable. -/
 theorem summable_pontryaginDist_term (x y : CantorDyadicGroup) :
     Summable (fun i : ℕ ↦ (2 : ℝ)⁻¹ ^ (i + 1) * |((x i).val : ℝ) - ((y i).val : ℝ)|) :=
   Summable.of_nonneg_of_le (fun _ ↦ by positivity)
     (fun i ↦ mul_le_of_le_one_right (by positivity) (abs_val_sub_le_one (x i) (y i)))
     summable_two_inv_pow_succ
+
 /-- Expression of `pontryaginDist x y` via coordinate differences `x i - y i` in `ZMod 2`. -/
 theorem pontryaginDist_eq_tsum_val_sub (x y : CantorDyadicGroup) :
     pontryaginDist x y = ∑' i : ℕ, (2 : ℝ)⁻¹ ^ (i + 1) * (((x i - y i).val : ℕ) : ℝ) := by
   simp_rw [pontryaginDist_def, abs_val_sub_eq_val_sub]
+
 @[simp] theorem pontryaginDist_self (x : CantorDyadicGroup) : pontryaginDist x x = 0 := by
   simp [pontryaginDist_def]
+
 /-- Symmetry of the Pontryagin–Fine distance. -/
 theorem pontryaginDist_comm (x y : CantorDyadicGroup) :
     pontryaginDist x y = pontryaginDist y x := by simp_rw [pontryaginDist_def, abs_sub_comm]
+
 /-- Nonnegativity of the Pontryagin–Fine distance. -/
 theorem pontryaginDist_nonneg (x y : CantorDyadicGroup) : 0 ≤ pontryaginDist x y :=
   tsum_nonneg fun _ ↦ by positivity
@@ -216,6 +250,7 @@ private theorem pontryaginDist_le_of_forall_lt {n : ℕ} {x y : CantorDyadicGrou
   exact ((summable_pontryaginDist_term x y).comp_injective (add_left_injective n)).tsum_le_tsum
     (fun _ ↦ mul_le_of_le_one_right (by positivity) (abs_val_sub_le_one _ _))
     (summable_two_inv_pow_add_succ n)
+
 private theorem forall_lt_of_pontryaginDist_lt {n : ℕ} {x y : CantorDyadicGroup}
     (h : pontryaginDist x y < (2 : ℝ)⁻¹ ^ n) : ∀ i < n, x i = y i := by
   intro i hi; by_contra hne
@@ -228,9 +263,11 @@ private theorem forall_lt_of_pontryaginDist_lt {n : ℕ} {x y : CantorDyadicGrou
   have hpow : (2 : ℝ)⁻¹ ^ n ≤ (2 : ℝ)⁻¹ ^ (i + 1) :=
     pow_le_pow_of_le_one (by positivity) (by norm_num) (Nat.succ_le_of_lt hi)
   linarith
+
 /-- The Pontryagin–Fine distance is bounded above by `1`. -/
 theorem pontryaginDist_le_one (x y : CantorDyadicGroup) : pontryaginDist x y ≤ 1 := by
   simpa using pontryaginDist_le_of_forall_lt (n := 0) (x := x) (y := y) (by simp)
+
 /-- Triangle inequality for the Pontryagin–Fine distance. -/
 theorem pontryaginDist_triangle (x y z : CantorDyadicGroup) :
     pontryaginDist x z ≤ pontryaginDist x y + pontryaginDist y z := by
@@ -239,6 +276,7 @@ theorem pontryaginDist_triangle (x y z : CantorDyadicGroup) :
   refine (summable_pontryaginDist_term x z).tsum_le_tsum (fun i ↦ ?_)
     ((summable_pontryaginDist_term x y).add (summable_pontryaginDist_term y z))
   rw [← mul_add]; exact mul_le_mul_of_nonneg_left (abs_sub_le _ _ _) (by positivity)
+
 /-- `pontryaginDist x y` vanishes if and only if `x = y`. -/
 @[simp] theorem pontryaginDist_eq_zero_iff {x y : CantorDyadicGroup} :
     pontryaginDist x y = 0 ↔ x = y := by
@@ -250,10 +288,12 @@ theorem pontryaginDist_triangle (x y z : CantorDyadicGroup) :
 @[simp] theorem pontryaginDist_add_right (x y z : CantorDyadicGroup) :
     pontryaginDist (x + z) (y + z) = pontryaginDist x y := by
   simp_rw [pontryaginDist_eq_tsum_val_sub, add_apply, add_sub_add_right_eq_sub]
+
 /-- Left translation invariance of `pontryaginDist`. -/
 @[simp] theorem pontryaginDist_add_left (z x y : CantorDyadicGroup) :
     pontryaginDist (z + x) (z + y) = pontryaginDist x y := by
   simpa only [add_comm z] using pontryaginDist_add_right x y z
+
 /-- Distance from `0` to `x - y` equals `pontryaginDist x y`. -/
 theorem pontryaginDist_sub_eq_dist_zero (x y : CantorDyadicGroup) :
     pontryaginDist (x - y) 0 = pontryaginDist x y := by
@@ -300,21 +340,27 @@ noncomputable instance instMetricSpace : MetricSpace CantorDyadicGroup :=
 
 /-- The metric distance on `CantorDyadicGroup` equals `pontryaginDist`. -/
 theorem dist_eq_pontryaginDist (x y : CantorDyadicGroup) : dist x y = pontryaginDist x y := rfl
+
 /-- Explicit series formula for the Pontryagin–Fine metric on `CantorDyadicGroup`. -/
 theorem dist_eq (x y : CantorDyadicGroup) :
     dist x y = ∑' i : ℕ, (2 : ℝ)⁻¹ ^ (i + 1) * |((x i).val : ℝ) - ((y i).val : ℝ)| := rfl
+
 /-- Right translation invariance of `dist` on `CantorDyadicGroup`. -/
 theorem dist_add_right (x y z : CantorDyadicGroup) : dist (x + z) (y + z) = dist x y :=
   pontryaginDist_add_right x y z
+
 /-- Left translation invariance of `dist` on `CantorDyadicGroup`. -/
 theorem dist_add_left (z x y : CantorDyadicGroup) : dist (z + x) (z + y) = dist x y :=
   pontryaginDist_add_left z x y
+
 /-- Distance from `x` to `x + y` equals `dist 0 y`. -/
 @[simp] theorem dist_self_add (x y : CantorDyadicGroup) : dist x (x + y) = dist 0 y := by
   simpa using dist_add_left x 0 y
+
 /-- Translation identity `dist x y = dist (x - y) 0` on `CantorDyadicGroup`. -/
 theorem dist_eq_dist_sub_zero (x y : CantorDyadicGroup) : dist x y = dist (x - y) 0 :=
   (pontryaginDist_sub_eq_dist_zero x y).symm
+
 /-- `CantorDyadicGroup` acts on itself by isometries via addition. -/
 instance instIsIsometricVAdd : IsIsometricVAdd CantorDyadicGroup CantorDyadicGroup :=
   ⟨fun c ↦ Isometry.of_dist_eq fun x y ↦ dist_add_left c x y⟩
@@ -325,20 +371,27 @@ noncomputable def toSeqHomeomorph : CantorDyadicGroup ≃ₜ (ℕ → ZMod 2) wh
   continuous_toFun := continuous_induced_dom
   continuous_invFun := continuous_induced_rng.mpr
     (show Continuous (CantorDyadicGroup.toSeq ∘ ofSeq) from continuous_id)
+
 @[simp, grind =]
 theorem toSeqHomeomorph_apply (x : CantorDyadicGroup) (i : ℕ) : toSeqHomeomorph x i = x i := rfl
+
 @[simp, grind =]
 theorem toSeqHomeomorph_symm_apply (s : ℕ → ZMod 2) : toSeqHomeomorph.symm s = ofSeq s := rfl
+
 /-- The topological group isomorphism between `CantorDyadicGroup` and `ℕ → ZMod 2`. -/
 noncomputable def toSeqContinuousAddEquiv : CantorDyadicGroup ≃ₜ+ (ℕ → ZMod 2) :=
   toSeqAddEquiv.toContinuousAddEquiv fun s ↦ toSeqHomeomorph.isOpen_preimage (s := s)
+
 @[simp, grind =] theorem toSeqContinuousAddEquiv_apply (x : CantorDyadicGroup) (i : ℕ) :
     toSeqContinuousAddEquiv x i = x i := rfl
+
 @[simp, grind =] theorem toSeqContinuousAddEquiv_symm_apply (s : ℕ → ZMod 2) :
     toSeqContinuousAddEquiv.symm s = ofSeq s := rfl
+
 /-- Coordinate evaluation `x ↦ x i` on `CantorDyadicGroup` is continuous. -/
 @[fun_prop] theorem continuous_apply (i : ℕ) : Continuous (fun x : CantorDyadicGroup ↦ x i) :=
   (_root_.continuous_apply i).comp continuous_induced_dom
+
 /-- `CantorDyadicGroup` is a topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup CantorDyadicGroup where
   continuous_add := continuous_induced_rng.mpr
@@ -349,17 +402,22 @@ instance instIsTopologicalAddGroup : IsTopologicalAddGroup CantorDyadicGroup whe
 
 /-- `CantorDyadicGroup` is compact by Tychonoff's theorem transferred along `toSeqHomeomorph`. -/
 instance instCompactSpace : CompactSpace CantorDyadicGroup := toSeqHomeomorph.symm.compactSpace
+
 /-- `CantorDyadicGroup` is complete as a compact metric space. -/
 instance instCompleteSpace : CompleteSpace CantorDyadicGroup := complete_of_compact
+
 /-- `CantorDyadicGroup` is totally disconnected, being homeomorphic to `ℕ → ZMod 2`. -/
 instance instTotallyDisconnectedSpace : TotallyDisconnectedSpace CantorDyadicGroup :=
   toSeqHomeomorph.isEmbedding.isTotallyDisconnected_range.mp
     (isTotallyDisconnected_of_totallyDisconnectedSpace _)
+
 /-- Borel measurable space on `CantorDyadicGroup`. -/
 noncomputable instance instMeasurableSpace : MeasurableSpace CantorDyadicGroup :=
   borel CantorDyadicGroup
+
 /-- `CantorDyadicGroup` is a `BorelSpace`. -/
 instance instBorelSpace : BorelSpace CantorDyadicGroup := ⟨rfl⟩
+
 /-- Coordinate evaluation `x ↦ x i` on `CantorDyadicGroup` is Borel measurable. -/
 @[fun_prop] theorem measurable_apply (i : ℕ) : Measurable (fun x : CantorDyadicGroup ↦ x i) :=
   (continuous_apply i).measurable
@@ -376,11 +434,14 @@ def dyadicSubgroup (n : ℕ) : AddSubgroup CantorDyadicGroup where
 
 @[simp, grind =] theorem mem_dyadicSubgroup_iff {n : ℕ} {x : CantorDyadicGroup} :
     x ∈ dyadicSubgroup n ↔ ∀ i < n, x i = 0 := Iff.rfl
+
 /-- At level `0`, `dyadicSubgroup 0` is the whole group `⊤`. -/
 @[simp] theorem dyadicSubgroup_zero : dyadicSubgroup 0 = ⊤ := by ext x; simp
+
 /-- The filtration `n ↦ dyadicSubgroup n` is antitone. -/
 theorem dyadicSubgroup_antitone : Antitone dyadicSubgroup :=
   fun _ _ hmn _ hx i hi ↦ hx i (hi.trans_le hmn)
+
 /-- The filtration `n ↦ dyadicSubgroup n` is strictly decreasing. -/
 theorem dyadicSubgroup_strictAnti : StrictAnti dyadicSubgroup := by
   intro m n hmn; refine lt_of_le_not_ge (dyadicSubgroup_antitone hmn.le) fun hle ↦ ?_
@@ -388,18 +449,22 @@ theorem dyadicSubgroup_strictAnti : StrictAnti dyadicSubgroup := by
   have hx_m : x ∈ dyadicSubgroup m := fun i hi ↦ by simp [x, ne_of_lt hi]
   have hzero : x m = 0 := hle hx_m m hmn
   simp [x] at hzero
+
 /-- Every filtration subgroup `dyadicSubgroup n` is open. -/
 theorem isOpen_dyadicSubgroup (n : ℕ) : IsOpen (dyadicSubgroup n : Set CantorDyadicGroup) := by
   have hset : (dyadicSubgroup n : Set CantorDyadicGroup) =
       ⋂ i ∈ Finset.range n, (fun x : CantorDyadicGroup ↦ x i) ⁻¹' ({0} : Set (ZMod 2)) := by
     ext x; simp
   rw [hset]; exact isOpen_biInter_finset fun i _ ↦ (isOpen_discrete _).preimage (continuous_apply i)
+
 /-- Every filtration subgroup `dyadicSubgroup n` is closed. -/
 theorem isClosed_dyadicSubgroup (n : ℕ) : IsClosed (dyadicSubgroup n : Set CantorDyadicGroup) :=
   (dyadicSubgroup n).isClosed_of_isOpen (isOpen_dyadicSubgroup n)
+
 /-- Every filtration subgroup `dyadicSubgroup n` is clopen. -/
 theorem isClopen_dyadicSubgroup (n : ℕ) : IsClopen (dyadicSubgroup n : Set CantorDyadicGroup) :=
   ⟨isClosed_dyadicSubgroup n, isOpen_dyadicSubgroup n⟩
+
 /-- Every filtration subgroup `dyadicSubgroup n` is Borel measurable. -/
 theorem measurableSet_dyadicSubgroup (n : ℕ) :
     MeasurableSet (dyadicSubgroup n : Set CantorDyadicGroup) :=
@@ -409,23 +474,30 @@ theorem measurableSet_dyadicSubgroup (n : ℕ) :
 first `n` coordinates agree with `x`. -/
 def dyadicCoset (n : ℕ) (x : CantorDyadicGroup) : Set CantorDyadicGroup :=
   {y | y - x ∈ dyadicSubgroup n}
+
 theorem dyadicCoset_def (n : ℕ) (x : CantorDyadicGroup) :
     dyadicCoset n x = {y | y - x ∈ dyadicSubgroup n} := rfl
+
 @[simp, grind =] theorem mem_dyadicCoset_iff {n : ℕ} {x y : CantorDyadicGroup} :
     y ∈ dyadicCoset n x ↔ ∀ i < n, y i = x i := by simp [dyadicCoset_def, sub_eq_zero]
+
 /-- Every element belongs to its own level-`n` dyadic coset. -/
 theorem self_mem_dyadicCoset (n : ℕ) (x : CantorDyadicGroup) : x ∈ dyadicCoset n x := by
   simp
+
 /-- The coset `dyadicCoset n 0` at the origin equals the underlying set of `dyadicSubgroup n`. -/
 theorem dyadicCoset_zero_right (n : ℕ) :
     dyadicCoset n 0 = (dyadicSubgroup n : Set CantorDyadicGroup) := by ext y; simp
+
 @[simp] theorem dyadicCoset_zero_left (x : CantorDyadicGroup) : dyadicCoset 0 x = Set.univ := by
   ext y; simp
+
 /-- `dyadicCoset n x` is the right translate `(· + x) '' dyadicSubgroup n`. -/
 theorem dyadicCoset_eq_image_add (n : ℕ) (x : CantorDyadicGroup) :
     dyadicCoset n x = (fun z ↦ z + x) '' (dyadicSubgroup n : Set CantorDyadicGroup) := by
   ext y
   exact ⟨fun hy ↦ ⟨y - x, hy, sub_add_cancel y x⟩, by rintro ⟨z, hz, rfl⟩; simpa [dyadicCoset_def]⟩
+
 /-- Two level-`n` cosets `dyadicCoset n x` and `dyadicCoset n y` coincide iff
 `y ∈ dyadicCoset n x`. -/
 theorem dyadicCoset_eq_iff {n : ℕ} {x y : CantorDyadicGroup} :
@@ -434,6 +506,7 @@ theorem dyadicCoset_eq_iff {n : ℕ} {x y : CantorDyadicGroup} :
   simp only [mem_dyadicCoset_iff] at hy ⊢
   exact ⟨fun hz i hi ↦ (hz i hi).trans (hy i hi).symm,
     fun hz i hi ↦ (hz i hi).trans (hy i hi)⟩
+
 /-- Any two cosets of level `n` are either disjoint or equal. -/
 theorem disjoint_or_eq_dyadicCoset (n : ℕ) (x y : CantorDyadicGroup) :
     Disjoint (dyadicCoset n x) (dyadicCoset n y) ∨ dyadicCoset n x = dyadicCoset n y := by
@@ -442,18 +515,23 @@ theorem disjoint_or_eq_dyadicCoset (n : ℕ) (x y : CantorDyadicGroup) :
     exact Or.inr (dyadicCoset_eq_iff.mpr (mem_dyadicCoset_iff.mpr fun i hi ↦
       (mem_dyadicCoset_iff.mp hzy i hi).symm.trans (mem_dyadicCoset_iff.mp hzx i hi)))
   · exact Or.inl (disjoint_iff_inter_eq_empty.mpr (not_nonempty_iff_eq_empty.mp h))
+
 /-- Every dyadic coset `dyadicCoset n x` is open. -/
 theorem isOpen_dyadicCoset (n : ℕ) (x : CantorDyadicGroup) : IsOpen (dyadicCoset n x) :=
   (isOpen_dyadicSubgroup n).preimage (continuous_sub_right x)
+
 /-- Every dyadic coset `dyadicCoset n x` is closed. -/
 theorem isClosed_dyadicCoset (n : ℕ) (x : CantorDyadicGroup) : IsClosed (dyadicCoset n x) :=
   (isClosed_dyadicSubgroup n).preimage (continuous_sub_right x)
+
 /-- Every dyadic coset `dyadicCoset n x` is clopen. -/
 theorem isClopen_dyadicCoset (n : ℕ) (x : CantorDyadicGroup) : IsClopen (dyadicCoset n x) :=
   ⟨isClosed_dyadicCoset n x, isOpen_dyadicCoset n x⟩
+
 /-- Every dyadic coset `dyadicCoset n x` is Borel measurable. -/
 theorem measurableSet_dyadicCoset (n : ℕ) (x : CantorDyadicGroup) :
     MeasurableSet (dyadicCoset n x) := (isOpen_dyadicCoset n x).measurableSet
+
 /-- For fixed `x`, the family `n ↦ dyadicCoset n x` is antitone. -/
 theorem dyadicCoset_antitone (x : CantorDyadicGroup) : Antitone (fun n ↦ dyadicCoset n x) :=
   fun _ _ hmn _ hy i hi ↦ hy i (hi.trans_le hmn)
@@ -463,6 +541,7 @@ def prefixAddMonoidHom (n : ℕ) : CantorDyadicGroup →+ (Fin n → ZMod 2) whe
   toFun x i := x i.val
   map_zero' := rfl
   map_add' _ _ := rfl
+
 /-- The quotient group `CantorDyadicGroup ⧸ dyadicSubgroup n` is additively isomorphic to the
 finite prefix group `Fin n → ZMod 2`. -/
 def quotientDyadicSubgroupEquiv (n : ℕ) :
@@ -477,12 +556,15 @@ def quotientDyadicSubgroupEquiv (n : ℕ) :
     exact congrArg (fun z : CantorDyadicGroup ↦ z i) (add_self x)
   right_inv v := by ext ⟨i, hi⟩; simp [prefixAddMonoidHom, hi]
   map_add' := map_add _
+
 @[simp] theorem quotientDyadicSubgroupEquiv_mk (n : ℕ) (x : CantorDyadicGroup) (i : Fin n) :
     quotientDyadicSubgroupEquiv n (QuotientAddGroup.mk x) i = x i.val := rfl
+
 /-- Finite type structure on the quotient `CantorDyadicGroup ⧸ dyadicSubgroup n`. -/
 instance instFintypeQuotientDyadicSubgroup (n : ℕ) :
     Fintype (CantorDyadicGroup ⧸ dyadicSubgroup n) :=
   Fintype.ofEquiv (Fin n → ZMod 2) (quotientDyadicSubgroupEquiv n).symm.toEquiv
+
 /-- The quotient group `CantorDyadicGroup ⧸ dyadicSubgroup n` has cardinality `2 ^ n`. -/
 theorem natCard_quotient_dyadicSubgroup (n : ℕ) :
     Nat.card (CantorDyadicGroup ⧸ dyadicSubgroup n) = 2 ^ n := by
@@ -492,23 +574,29 @@ theorem natCard_quotient_dyadicSubgroup (n : ℕ) :
 first `n` coordinates match the reverse-ordered binary digits `j.val.testBit (n - 1 - i)`. -/
 def dyadicEnumCoset (n : ℕ) (j : Fin (2 ^ n)) : Set CantorDyadicGroup :=
   {x | ∀ i, i < n → x i = if j.val.testBit (n - 1 - i) then 1 else 0}
+
 theorem dyadicEnumCoset_def (n : ℕ) (j : Fin (2 ^ n)) :
     dyadicEnumCoset n j =
       {x | ∀ i, i < n → x i = if j.val.testBit (n - 1 - i) then 1 else 0} := rfl
+
 @[simp, grind =] theorem mem_dyadicEnumCoset_iff {n : ℕ} {j : Fin (2 ^ n)} {x : CantorDyadicGroup} :
     x ∈ dyadicEnumCoset n j ↔
       ∀ i < n, x i = if j.val.testBit (n - 1 - i) then 1 else 0 := Iff.rfl
+
 /-- Canonical representative of `dyadicEnumCoset n j`, supported on `{0, …, n - 1}`. -/
 def dyadicEnumRep (n : ℕ) (j : Fin (2 ^ n)) : CantorDyadicGroup :=
   ofSeq fun i ↦ if i < n then (if j.val.testBit (n - 1 - i) then 1 else 0) else 0
+
 theorem dyadicEnumRep_def (n : ℕ) (j : Fin (2 ^ n)) :
     dyadicEnumRep n j =
       ofSeq fun i ↦ if i < n then (if j.val.testBit (n - 1 - i) then 1 else 0) else 0 := rfl
+
 /-- Each enumerated coset `dyadicEnumCoset n j` equals the dyadic coset of `dyadicEnumRep n j`. -/
 theorem dyadicEnumCoset_eq_dyadicCoset (n : ℕ) (j : Fin (2 ^ n)) :
     dyadicEnumCoset n j = dyadicCoset n (dyadicEnumRep n j) := by
   ext x; simp only [mem_dyadicEnumCoset_iff, mem_dyadicCoset_iff, dyadicEnumRep_def, ofSeq_apply]
   exact forall₂_congr fun i hi ↦ by simp [hi]
+
 /-- Every enumerated set `dyadicEnumCoset n j` is a level-`n` coset `dyadicCoset n x`. -/
 theorem exists_dyadicCoset_eq_dyadicEnumCoset (n : ℕ) (j : Fin (2 ^ n)) :
     ∃ x : CantorDyadicGroup, dyadicEnumCoset n j = dyadicCoset n x :=
@@ -562,8 +650,10 @@ def dyadicFirstCoset (n : ℕ) : Set CantorDyadicGroup := (dyadicSubgroup n : Se
 
 theorem dyadicFirstCoset_def (n : ℕ) :
     dyadicFirstCoset n = (dyadicSubgroup n : Set CantorDyadicGroup) := rfl
+
 @[simp, grind =] theorem mem_dyadicFirstCoset_iff {n : ℕ} {x : CantorDyadicGroup} :
     x ∈ dyadicFirstCoset n ↔ ∀ i < n, x i = 0 := Iff.rfl
+
 /-- `dyadicFirstCoset n` coincides with `dyadicEnumCoset n ⟨0, _⟩`. -/
 theorem dyadicFirstCoset_eq_dyadicEnumCoset (n : ℕ) :
     dyadicFirstCoset n = dyadicEnumCoset n ⟨0, by positivity⟩ := by ext x; simp
@@ -572,15 +662,19 @@ theorem dyadicFirstCoset_eq_dyadicEnumCoset (n : ℕ) :
 `n = 0`. -/
 def dyadicSecondCoset (n : ℕ) : Set CantorDyadicGroup :=
   if n = 0 then ∅ else {x | (∀ i < n - 1, x i = 0) ∧ x (n - 1) = 1}
+
 theorem dyadicSecondCoset_def (n : ℕ) :
     dyadicSecondCoset n =
       if n = 0 then ∅ else {x | (∀ i < n - 1, x i = 0) ∧ x (n - 1) = 1} := rfl
+
 @[simp] theorem dyadicSecondCoset_zero : dyadicSecondCoset 0 = ∅ := rfl
+
 /-- Membership characterization of `dyadicSecondCoset n` for `1 ≤ n`. -/
 theorem mem_dyadicSecondCoset_iff {n : ℕ} (hn : 1 ≤ n) {x : CantorDyadicGroup} :
     x ∈ dyadicSecondCoset n ↔ (∀ i < n - 1, x i = 0) ∧ x (n - 1) = 1 := by
   have hn0 : n ≠ 0 := by omega
   simp [dyadicSecondCoset_def, hn0]
+
 /-- For `1 ≤ n`, `dyadicSecondCoset n` coincides with `dyadicEnumCoset n ⟨1, _⟩`. -/
 theorem dyadicSecondCoset_eq_dyadicEnumCoset {n : ℕ} (hn : 1 ≤ n) :
     dyadicSecondCoset n = dyadicEnumCoset n ⟨1, Nat.one_lt_two_pow (by omega)⟩ := by
@@ -594,6 +688,7 @@ theorem dyadicSecondCoset_eq_dyadicEnumCoset {n : ℕ} (hn : 1 ≤ n) :
     refine ⟨fun i hi ↦ ?_, by simpa [Nat.sub_self] using h (n - 1) (by omega)⟩
     have h1 := h i (by omega)
     rw [show n - 1 - i = (n - 2 - i) + 1 by omega, Nat.testBit_succ] at h1; simpa using h1
+
 /-- `dyadicSecondCoset (m + 1)` is the shell `dyadicFirstCoset m \ dyadicFirstCoset (m + 1)`. -/
 theorem dyadicSecondCoset_succ (m : ℕ) :
     dyadicSecondCoset (m + 1) = dyadicFirstCoset m \ dyadicFirstCoset (m + 1) := by
@@ -608,20 +703,24 @@ theorem dyadicSecondCoset_succ (m : ℕ) :
 theorem dyadicSecondCoset_eq_sdiff {n : ℕ} (hn : 1 ≤ n) :
     dyadicSecondCoset n = dyadicFirstCoset (n - 1) \ dyadicFirstCoset n := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn; simpa using dyadicSecondCoset_succ m
+
 /-- `dyadicFirstCoset (n + 1)` and `dyadicSecondCoset (n + 1)` are disjoint. -/
 theorem disjoint_dyadicFirstCoset_dyadicSecondCoset (n : ℕ) :
     Disjoint (dyadicFirstCoset (n + 1)) (dyadicSecondCoset (n + 1)) := by
   rw [dyadicSecondCoset_succ]; exact disjoint_sdiff_self_right
+
 /-- Decomposition `dyadicFirstCoset n = dyadicFirstCoset (n + 1) ∪ dyadicSecondCoset (n + 1)`. -/
 theorem dyadicFirstCoset_eq_union (n : ℕ) :
     dyadicFirstCoset n = dyadicFirstCoset (n + 1) ∪ dyadicSecondCoset (n + 1) := by
   have hsub : dyadicFirstCoset (n + 1) ⊆ dyadicFirstCoset n :=
     dyadicSubgroup_antitone (Nat.le_succ n)
   rw [dyadicSecondCoset_succ, Set.union_sdiff_cancel hsub]
+
 /-- The intersection of all `dyadicFirstCoset n` (`n ≥ 0`) is `{0}`. -/
 theorem iInter_dyadicFirstCoset : (⋂ n : ℕ, dyadicFirstCoset n) = {0} := by
   ext x; simp only [mem_iInter, mem_dyadicFirstCoset_iff, mem_singleton_iff]
   exact ⟨fun h ↦ ext fun i ↦ h (i + 1) i (Nat.lt_succ_self i), fun h _ _ _ ↦ by simp [h]⟩
+
 /-- The intersection of `dyadicFirstCoset (n + 1)` over all `n : ℕ` is `{0}`. -/
 theorem iInter_dyadicFirstCoset_succ : (⋂ n : ℕ, dyadicFirstCoset (n + 1)) = {0} := by
   ext x; simp only [mem_iInter, mem_dyadicFirstCoset_iff, mem_singleton_iff]
@@ -652,21 +751,26 @@ noncomputable def firstNonzero (x : CantorDyadicGroup) : ℕ :=
 
 theorem firstNonzero_def (x : CantorDyadicGroup) :
     firstNonzero x = PiNat.firstDiff (x : ℕ → ZMod 2) 0 := rfl
+
 @[simp] theorem firstNonzero_zero : firstNonzero 0 = 0 := by
   have h0 : ((0 : CantorDyadicGroup) : ℕ → ZMod 2) = 0 := rfl
   simp [firstNonzero_def, h0, PiNat.firstDiff_def]
+
 /-- Every coordinate strictly below `firstNonzero x` vanishes. -/
 theorem apply_eq_zero_of_lt_firstNonzero {x : CantorDyadicGroup} {i : ℕ}
     (hi : i < firstNonzero x) : x i = 0 := PiNat.apply_eq_of_lt_firstDiff hi
+
 /-- For `x ≠ 0`, the coordinate at `firstNonzero x` equals `1`. -/
 theorem apply_firstNonzero_eq_one {x : CantorDyadicGroup} (hx : x ≠ 0) :
     x (firstNonzero x) = 1 :=
   zmod2_ne_zero_iff_eq_one.mp (PiNat.apply_firstDiff_ne fun h ↦ hx (DFunLike.ext' h))
+
 /-- Every nonzero `x` belongs to `dyadicSecondCoset (firstNonzero x + 1)`. -/
 theorem mem_dyadicSecondCoset_firstNonzero_succ {x : CantorDyadicGroup} (hx : x ≠ 0) :
     x ∈ dyadicSecondCoset (firstNonzero x + 1) := by
   rw [mem_dyadicSecondCoset_iff (Nat.le_add_left 1 _)]; simp only [Nat.add_sub_cancel]
   exact ⟨fun _ hi ↦ apply_eq_zero_of_lt_firstNonzero hi, apply_firstNonzero_eq_one hx⟩
+
 /-- Every nonzero `x : CantorDyadicGroup` belongs to `dyadicSecondCoset n` for a unique `n ≥ 1`. -/
 theorem existsUnique_mem_dyadicSecondCoset {x : CantorDyadicGroup} (hx : x ≠ 0) :
     ∃! n : ℕ, 1 ≤ n ∧ x ∈ dyadicSecondCoset n := by
@@ -674,6 +778,7 @@ theorem existsUnique_mem_dyadicSecondCoset {x : CantorDyadicGroup} (hx : x ≠ 0
   rintro n ⟨_, hxn⟩; by_contra hne
   exact disjoint_left.mp (pairwise_disjoint_dyadicSecondCoset hne) hxn
     (mem_dyadicSecondCoset_firstNonzero_succ hx)
+
 /-- The complement of `{0}` in `CantorDyadicGroup` is the union of `dyadicSecondCoset (n + 1)`. -/
 theorem compl_zero_eq_iUnion_dyadicSecondCoset :
     ({0} : Set CantorDyadicGroup)ᶜ = ⋃ n : ℕ, dyadicSecondCoset (n + 1) := by
@@ -690,6 +795,7 @@ theorem compl_zero_eq_iUnion_dyadicSecondCoset :
 theorem mem_dyadicCoset_of_dist_lt {n : ℕ} {x y : CantorDyadicGroup}
     (h : dist x y < (2 : ℝ)⁻¹ ^ n) : y ∈ dyadicCoset n x :=
   mem_dyadicCoset_iff.mpr fun i hi ↦ (forall_lt_of_pontryaginDist_lt h i hi).symm
+
 /-- If `y ∈ dyadicCoset n x`, then `dist x y ≤ 2⁻¹ ^ n`. -/
 theorem dist_le_of_mem_dyadicCoset {n : ℕ} {x y : CantorDyadicGroup}
     (h : y ∈ dyadicCoset n x) : dist x y ≤ (2 : ℝ)⁻¹ ^ n :=
@@ -750,10 +856,12 @@ theorem not_forall_dist_lt_iff_mem_dyadicCoset (n : ℕ) :
     ¬ (∀ x y : CantorDyadicGroup, dist x y < (2 : ℝ)⁻¹ ^ n ↔ y ∈ dyadicCoset n x) := by
   intro H; obtain ⟨y, hy_mem, hy_dist⟩ := exists_mem_dyadicCoset_dist_eq n 0
   linarith [(H 0 y).mpr hy_mem]
+
 private theorem ofReal_two_inv_pow (n : ℕ) :
     ENNReal.ofReal ((2 : ℝ)⁻¹ ^ n) = (2 : ℝ≥0∞)⁻¹ ^ n := by
   rw [ENNReal.ofReal_pow (by positivity), ← one_div, ENNReal.ofReal_div_of_pos zero_lt_two,
     ENNReal.ofReal_one, ENNReal.ofReal_ofNat, one_div]
+
 /-- Extended metric diameter of any level-`n` coset `dyadicCoset n x` equals `2⁻¹ ^ n`. -/
 theorem ediam_dyadicCoset (n : ℕ) (x : CantorDyadicGroup) :
     Metric.ediam (dyadicCoset n x) = (2 : ℝ≥0∞)⁻¹ ^ n := by
@@ -769,6 +877,7 @@ theorem ediam_dyadicCoset (n : ℕ) (x : CantorDyadicGroup) :
       _ = edist x y := (edist_dist x y).symm
       _ ≤ Metric.ediam (dyadicCoset n x) :=
         Metric.edist_le_ediam_of_mem (self_mem_dyadicCoset n x) hy
+
 /-- Real metric diameter of any level-`n` coset `dyadicCoset n x` equals `2⁻¹ ^ n`. -/
 theorem diam_dyadicCoset (n : ℕ) (x : CantorDyadicGroup) :
     Metric.diam (dyadicCoset n x) = (2 : ℝ)⁻¹ ^ n := by
@@ -780,15 +889,19 @@ theorem diam_dyadicCoset (n : ℕ) (x : CantorDyadicGroup) :
 group `⊤ : PositiveCompacts CantorDyadicGroup`. -/
 noncomputable def haar : Measure CantorDyadicGroup :=
   Measure.addHaarMeasure (⊤ : TopologicalSpace.PositiveCompacts CantorDyadicGroup)
+
 theorem haar_def :
     haar = Measure.addHaarMeasure (⊤ : TopologicalSpace.PositiveCompacts CantorDyadicGroup) := rfl
+
 /-- `haar` is an additive Haar measure on `CantorDyadicGroup`. -/
 instance instIsAddHaarMeasureHaar : haar.IsAddHaarMeasure :=
   Measure.isAddHaarMeasure_addHaarMeasure _
+
 /-- `haar` is a probability measure (`haar Set.univ = 1`). -/
 instance instIsProbabilityMeasureHaar : IsProbabilityMeasure haar where
   measure_univ := by
     rw [← TopologicalSpace.PositiveCompacts.coe_top, haar_def, Measure.addHaarMeasure_self]
+
 private theorem haar_dyadicCoset_eq_haar_dyadicSubgroup (n : ℕ) (x : CantorDyadicGroup) :
     haar (dyadicCoset n x) = haar (dyadicSubgroup n : Set CantorDyadicGroup) := by
   have hpre : dyadicCoset n x =
@@ -824,22 +937,27 @@ theorem haar_dyadicSubgroup (n : ℕ) :
 theorem haar_dyadicCoset (n : ℕ) (x : CantorDyadicGroup) :
     haar (dyadicCoset n x) = (2 : ℝ≥0∞)⁻¹ ^ n := by
   rw [haar_dyadicCoset_eq_haar_dyadicSubgroup, haar_dyadicSubgroup]
+
 /-- `dyadicFirstCoset n` has normalized Haar measure `2⁻¹ ^ n`. -/
 theorem haar_dyadicFirstCoset (n : ℕ) : haar (dyadicFirstCoset n) = (2 : ℝ≥0∞)⁻¹ ^ n :=
   haar_dyadicSubgroup n
+
 /-- For `1 ≤ n`, `dyadicSecondCoset n` has normalized Haar measure `2⁻¹ ^ n`. -/
 theorem haar_dyadicSecondCoset {n : ℕ} (hn : 1 ≤ n) :
     haar (dyadicSecondCoset n) = (2 : ℝ≥0∞)⁻¹ ^ n := by
   rw [dyadicSecondCoset_eq_dyadicEnumCoset hn, dyadicEnumCoset_eq_dyadicCoset, haar_dyadicCoset]
+
 /-- Real-valued Haar measure of `dyadicCoset n x` equals `2⁻¹ ^ n`. -/
 theorem haarReal_dyadicCoset (n : ℕ) (x : CantorDyadicGroup) :
     haar.real (dyadicCoset n x) = (2 : ℝ)⁻¹ ^ n := by
   rw [Measure.real, haar_dyadicCoset, ← ofReal_two_inv_pow, ENNReal.toReal_ofReal (by positivity)]
+
 /-- Real-valued Haar measure of `dyadicFirstCoset n` equals `2⁻¹ ^ n`. -/
 theorem haarReal_dyadicFirstCoset (n : ℕ) :
     haar.real (dyadicFirstCoset n) = (2 : ℝ)⁻¹ ^ n := by
   rw [Measure.real, haar_dyadicFirstCoset, ← ofReal_two_inv_pow,
     ENNReal.toReal_ofReal (by positivity)]
+
 /-- For `1 ≤ n`, real-valued Haar measure of `dyadicSecondCoset n` equals `2⁻¹ ^ n`. -/
 theorem haarReal_dyadicSecondCoset {n : ℕ} (hn : 1 ≤ n) :
     haar.real (dyadicSecondCoset n) = (2 : ℝ)⁻¹ ^ n := by
@@ -920,6 +1038,7 @@ theorem half_le_hausdorffMeasure_one_univ :
     (2 : ℝ≥0∞)⁻¹ ≤ μH[1] (Set.univ : Set CantorDyadicGroup) :=
   (by simp : (2 : ℝ≥0∞)⁻¹ = ((2 : ℝ≥0∞)⁻¹ • haar) Set.univ).trans_le
     (half_smul_haar_le_hausdorffMeasure_one Set.univ)
+
 /-- The Hausdorff dimension of `CantorDyadicGroup` equals `1`. -/
 theorem dimH_univ : dimH (Set.univ : Set CantorDyadicGroup) = 1 := by
   have hne0 : μH[(1 : ℝ≥0)] (Set.univ : Set CantorDyadicGroup) ≠ 0 := by

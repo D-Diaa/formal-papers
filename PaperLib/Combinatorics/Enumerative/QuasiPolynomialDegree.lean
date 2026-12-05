@@ -152,38 +152,49 @@ theorem eventuallyIsQuasiPolynomialOfDegree_def :
 
 @[simp] theorem not_isQuasiPolynomialOfPeriodAndDegreeLE_zero (d : ℕ) (f : ℕ → R) :
     ¬ IsQuasiPolynomialOfPeriodAndDegreeLE R 0 d f := fun ⟨h, _⟩ ↦ lt_irrefl 0 h
+
 @[simp] theorem not_isQuasiPolynomialOfPeriodAndDegree_zero (d : ℕ) (f : ℕ → R) :
     ¬ IsQuasiPolynomialOfPeriodAndDegree R 0 d f := fun ⟨h, _⟩ ↦ lt_irrefl 0 h
+
 @[simp] theorem not_eventuallyIsQuasiPolynomialOfPeriodAndDegreeLE_zero (d : ℕ) (f : ℕ → R) :
     ¬ EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R 0 d f := fun ⟨h, _⟩ ↦ lt_irrefl 0 h
+
 @[simp] theorem not_eventuallyIsQuasiPolynomialOfPeriodAndDegree_zero (d : ℕ) (f : ℕ → R) :
     ¬ EventuallyIsQuasiPolynomialOfPeriodAndDegree R 0 d f := fun ⟨h, _⟩ ↦ lt_irrefl 0 h
 
 theorem IsQuasiPolynomialOfPeriodAndDegreeLE.pos
     (hf : IsQuasiPolynomialOfPeriodAndDegreeLE R T d f) : 0 < T := hf.1
+
 theorem IsQuasiPolynomialOfPeriodAndDegree.pos
     (hf : IsQuasiPolynomialOfPeriodAndDegree R T d f) : 0 < T := hf.1
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.pos
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d f) : 0 < T := hf.1
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegree.pos
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegree R T d f) : 0 < T := hf.1
 
 theorem IsQuasiPolynomialOfPeriodAndDegreeLE.toIsQuasiPolynomialOfPeriod
     (hf : IsQuasiPolynomialOfPeriodAndDegreeLE R T d f) : IsQuasiPolynomialOfPeriod R T f :=
   let ⟨hT, P, _, hP⟩ := hf; (isQuasiPolynomialOfPeriod_def R).mpr ⟨hT, P, hP⟩
+
 theorem IsQuasiPolynomialOfPeriodAndDegree.toIsQuasiPolynomialOfPeriodAndDegreeLE
     (hf : IsQuasiPolynomialOfPeriodAndDegree R T d f) :
     IsQuasiPolynomialOfPeriodAndDegreeLE R T d f :=
   let ⟨hT, P, hle, _, hP⟩ := hf; ⟨hT, P, hle, hP⟩
+
 theorem IsQuasiPolynomialOfPeriodAndDegree.toIsQuasiPolynomialOfPeriod
     (hf : IsQuasiPolynomialOfPeriodAndDegree R T d f) : IsQuasiPolynomialOfPeriod R T f :=
   hf.toIsQuasiPolynomialOfPeriodAndDegreeLE.toIsQuasiPolynomialOfPeriod
+
 theorem IsQuasiPolynomialOfDegreeLE.toIsQuasiPolynomial
     (hf : IsQuasiPolynomialOfDegreeLE R d f) : IsQuasiPolynomial R f :=
   let ⟨T, hT⟩ := hf; (isQuasiPolynomial_def R).mpr ⟨T, hT.toIsQuasiPolynomialOfPeriod⟩
+
 theorem IsQuasiPolynomialOfDegree.toIsQuasiPolynomialOfDegreeLE
     (hf : IsQuasiPolynomialOfDegree R d f) : IsQuasiPolynomialOfDegreeLE R d f :=
   let ⟨T, hT⟩ := hf; ⟨T, hT.toIsQuasiPolynomialOfPeriodAndDegreeLE⟩
+
 theorem IsQuasiPolynomialOfDegree.toIsQuasiPolynomial
     (hf : IsQuasiPolynomialOfDegree R d f) : IsQuasiPolynomial R f :=
   hf.toIsQuasiPolynomialOfDegreeLE.toIsQuasiPolynomial
@@ -192,23 +203,28 @@ theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.toEventuallyIsQuasiPolyno
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d f) :
     EventuallyIsQuasiPolynomialOfPeriod R T f :=
   let ⟨hT, N, P, _, hP⟩ := hf; (eventuallyIsQuasiPolynomialOfPeriod_def R).mpr ⟨hT, N, P, hP⟩
+
 theorem
     EventuallyIsQuasiPolynomialOfPeriodAndDegree.toEventuallyIsQuasiPolynomialOfPeriodAndDegreeLE
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegree R T d f) :
     EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d f :=
   let ⟨hT, N, P, hle, _, hP⟩ := hf; ⟨hT, N, P, hle, hP⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegree.toEventuallyIsQuasiPolynomialOfPeriod
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegree R T d f) :
     EventuallyIsQuasiPolynomialOfPeriod R T f :=
   hf.toEventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.toEventuallyIsQuasiPolynomialOfPeriod
+
 theorem EventuallyIsQuasiPolynomialOfDegreeLE.toEventuallyIsQuasiPolynomial
     (hf : EventuallyIsQuasiPolynomialOfDegreeLE R d f) : EventuallyIsQuasiPolynomial R f :=
   let ⟨T, hT⟩ := hf
   (eventuallyIsQuasiPolynomial_def R).mpr ⟨T, hT.toEventuallyIsQuasiPolynomialOfPeriod⟩
+
 theorem EventuallyIsQuasiPolynomialOfDegree.toEventuallyIsQuasiPolynomialOfDegreeLE
     (hf : EventuallyIsQuasiPolynomialOfDegree R d f) :
     EventuallyIsQuasiPolynomialOfDegreeLE R d f :=
   let ⟨T, hT⟩ := hf; ⟨T, hT.toEventuallyIsQuasiPolynomialOfPeriodAndDegreeLE⟩
+
 theorem EventuallyIsQuasiPolynomialOfDegree.toEventuallyIsQuasiPolynomial
     (hf : EventuallyIsQuasiPolynomialOfDegree R d f) : EventuallyIsQuasiPolynomial R f :=
   hf.toEventuallyIsQuasiPolynomialOfDegreeLE.toEventuallyIsQuasiPolynomial
@@ -217,13 +233,16 @@ theorem IsQuasiPolynomialOfPeriodAndDegreeLE.eventually
     (hf : IsQuasiPolynomialOfPeriodAndDegreeLE R T d f) :
     EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d f :=
   let ⟨hT, P, hle, hP⟩ := hf; ⟨hT, 0, P, hle, fun n _ ↦ hP n⟩
+
 theorem IsQuasiPolynomialOfPeriodAndDegree.eventually
     (hf : IsQuasiPolynomialOfPeriodAndDegree R T d f) :
     EventuallyIsQuasiPolynomialOfPeriodAndDegree R T d f :=
   let ⟨hT, P, hle, hex, hP⟩ := hf; ⟨hT, 0, P, hle, hex, fun n _ ↦ hP n⟩
+
 theorem IsQuasiPolynomialOfDegreeLE.eventually (hf : IsQuasiPolynomialOfDegreeLE R d f) :
     EventuallyIsQuasiPolynomialOfDegreeLE R d f :=
   let ⟨T, hT⟩ := hf; ⟨T, hT.eventually⟩
+
 theorem IsQuasiPolynomialOfDegree.eventually (hf : IsQuasiPolynomialOfDegree R d f) :
     EventuallyIsQuasiPolynomialOfDegree R d f :=
   let ⟨T, hT⟩ := hf; ⟨T, hT.eventually⟩
@@ -232,15 +251,18 @@ theorem IsQuasiPolynomialOfPeriodAndDegreeLE.mono_degree
     (hf : IsQuasiPolynomialOfPeriodAndDegreeLE R T d₁ f) (hd : d₁ ≤ d₂) :
     IsQuasiPolynomialOfPeriodAndDegreeLE R T d₂ f :=
   let ⟨hT, P, hle, hP⟩ := hf; ⟨hT, P, fun r ↦ (hle r).trans (WithBot.coe_le_coe.mpr hd), hP⟩
+
 theorem IsQuasiPolynomialOfDegreeLE.mono_degree
     (hf : IsQuasiPolynomialOfDegreeLE R d₁ f) (hd : d₁ ≤ d₂) :
     IsQuasiPolynomialOfDegreeLE R d₂ f :=
   let ⟨T, hT⟩ := hf; ⟨T, hT.mono_degree hd⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.mono_degree
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d₁ f) (hd : d₁ ≤ d₂) :
     EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d₂ f :=
   let ⟨hT, N, P, hle, hP⟩ := hf
   ⟨hT, N, P, fun r ↦ (hle r).trans (WithBot.coe_le_coe.mpr hd), hP⟩
+
 theorem EventuallyIsQuasiPolynomialOfDegreeLE.mono_degree
     (hf : EventuallyIsQuasiPolynomialOfDegreeLE R d₁ f) (hd : d₁ ≤ d₂) :
     EventuallyIsQuasiPolynomialOfDegreeLE R d₂ f :=
@@ -252,6 +274,7 @@ theorem IsQuasiPolynomialOfPeriodAndDegreeLE.of_dvd
   let ⟨hT, P, hle, hP⟩ := hf
   ⟨hT', fun r ↦ P ⟨r.val % T, Nat.mod_lt _ hT⟩, fun _ ↦ hle _,
     fun n ↦ by simpa [Nat.mod_mod_of_dvd n hdvd] using hP n⟩
+
 theorem IsQuasiPolynomialOfPeriodAndDegree.of_dvd
     (hf : IsQuasiPolynomialOfPeriodAndDegree R T d f) (hdvd : T ∣ T') (hT' : 0 < T') :
     IsQuasiPolynomialOfPeriodAndDegree R T' d f :=
@@ -260,12 +283,14 @@ theorem IsQuasiPolynomialOfPeriodAndDegree.of_dvd
     ⟨⟨r₀.val, lt_of_lt_of_le r₀.isLt (Nat.le_of_dvd hT' hdvd)⟩,
       by simpa [Nat.mod_eq_of_lt r₀.isLt] using hr₀⟩,
     fun n ↦ by simpa [Nat.mod_mod_of_dvd n hdvd] using hP n⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.of_dvd
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d f) (hdvd : T ∣ T') (hT' : 0 < T') :
     EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T' d f :=
   let ⟨hT, N, P, hle, hP⟩ := hf
   ⟨hT', N, fun r ↦ P ⟨r.val % T, Nat.mod_lt _ hT⟩, fun _ ↦ hle _,
     fun n hn ↦ by simpa [Nat.mod_mod_of_dvd n hdvd] using hP n hn⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegree.of_dvd
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegree R T d f) (hdvd : T ∣ T') (hT' : 0 < T') :
     EventuallyIsQuasiPolynomialOfPeriodAndDegree R T' d f :=
@@ -294,16 +319,19 @@ theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.congr_eventually
   let ⟨hT, N, P, hle, hP⟩ := hf
   ⟨hT, max N M, P, hle, fun n hn ↦ by
     rw [← hfg n (le_of_max_le_right hn), hP n (le_of_max_le_left hn)]⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegree.congr_eventually
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegree R T d f) {M : ℕ}
     (hfg : ∀ n ≥ M, f n = g n) : EventuallyIsQuasiPolynomialOfPeriodAndDegree R T d g :=
   let ⟨hT, N, P, hle, hex, hP⟩ := hf
   ⟨hT, max N M, P, hle, hex, fun n hn ↦ by
     rw [← hfg n (le_of_max_le_right hn), hP n (le_of_max_le_left hn)]⟩
+
 theorem EventuallyIsQuasiPolynomialOfDegreeLE.congr_eventually
     (hf : EventuallyIsQuasiPolynomialOfDegreeLE R d f) {M : ℕ}
     (hfg : ∀ n ≥ M, f n = g n) : EventuallyIsQuasiPolynomialOfDegreeLE R d g :=
   let ⟨T, hT⟩ := hf; ⟨T, hT.congr_eventually hfg⟩
+
 theorem EventuallyIsQuasiPolynomialOfDegree.congr_eventually
     (hf : EventuallyIsQuasiPolynomialOfDegree R d f) {M : ℕ}
     (hfg : ∀ n ≥ M, f n = g n) : EventuallyIsQuasiPolynomialOfDegree R d g :=
@@ -316,6 +344,7 @@ theorem IsQuasiPolynomialOfPeriodAndDegreeLE.add
   let ⟨hT, P, hPle, hP⟩ := hf; let ⟨_, Q, hQle, hQ⟩ := hg
   ⟨hT, fun r ↦ P r + Q r, fun r ↦ (degree_add_le _ _).trans (max_le (hPle r) (hQle r)),
     fun n ↦ by simp [hP n, hQ n]⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.add
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d f)
     (hg : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d g) :
@@ -324,11 +353,13 @@ theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.add
   ⟨hT, max N₁ N₂, fun r ↦ P r + Q r,
     fun r ↦ (degree_add_le _ _).trans (max_le (hPle r) (hQle r)),
     fun n hn ↦ by simp [hP n (le_of_max_le_left hn), hQ n (le_of_max_le_right hn)]⟩
+
 theorem IsQuasiPolynomialOfDegreeLE.add
     (hf : IsQuasiPolynomialOfDegreeLE R d f) (hg : IsQuasiPolynomialOfDegreeLE R d g) :
     IsQuasiPolynomialOfDegreeLE R d (fun n ↦ f n + g n) :=
   let ⟨T₁, h₁⟩ := hf; let ⟨T₂, h₂⟩ := hg; have hp := Nat.mul_pos h₁.pos h₂.pos
   ⟨T₁ * T₂, (h₁.of_dvd (dvd_mul_right _ _) hp).add (h₂.of_dvd (dvd_mul_left _ _) hp)⟩
+
 theorem EventuallyIsQuasiPolynomialOfDegreeLE.add
     (hf : EventuallyIsQuasiPolynomialOfDegreeLE R d f)
     (hg : EventuallyIsQuasiPolynomialOfDegreeLE R d g) :
@@ -346,15 +377,18 @@ theorem IsQuasiPolynomialOfPeriodAndDegreeLE.smul (c : R)
     IsQuasiPolynomialOfPeriodAndDegreeLE R T d (fun n ↦ c * f n) :=
   let ⟨hT, P, hPle, hP⟩ := hf
   ⟨hT, fun r ↦ C c * P r, fun r ↦ degree_C_mul_le_of_le c (hPle r), fun n ↦ by simp [hP n]⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.smul (c : R)
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d f) :
     EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d (fun n ↦ c * f n) :=
   let ⟨hT, N, P, hPle, hP⟩ := hf
   ⟨hT, N, fun r ↦ C c * P r, fun r ↦ degree_C_mul_le_of_le c (hPle r),
     fun n hn ↦ by simp [hP n hn]⟩
+
 theorem IsQuasiPolynomialOfDegreeLE.smul (c : R) (hf : IsQuasiPolynomialOfDegreeLE R d f) :
     IsQuasiPolynomialOfDegreeLE R d (fun n ↦ c * f n) :=
   let ⟨T, hT⟩ := hf; ⟨T, hT.smul c⟩
+
 theorem EventuallyIsQuasiPolynomialOfDegreeLE.smul (c : R)
     (hf : EventuallyIsQuasiPolynomialOfDegreeLE R d f) :
     EventuallyIsQuasiPolynomialOfDegreeLE R d (fun n ↦ c * f n) :=
@@ -372,6 +406,7 @@ theorem IsQuasiPolynomialOfPeriodAndDegreeLE.mul
   ⟨hT, fun r ↦ P r * Q r,
     fun r ↦ (degree_mul_le _ _).trans (by exact_mod_cast add_le_add (hPle r) (hQle r)),
     fun n ↦ by simp [hP n, hQ n]⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.mul
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d₁ f)
     (hg : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d₂ g) :
@@ -380,11 +415,13 @@ theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.mul
   ⟨hT, max N₁ N₂, fun r ↦ P r * Q r,
     fun r ↦ (degree_mul_le _ _).trans (by exact_mod_cast add_le_add (hPle r) (hQle r)),
     fun n hn ↦ by simp [hP n (le_of_max_le_left hn), hQ n (le_of_max_le_right hn)]⟩
+
 theorem IsQuasiPolynomialOfDegreeLE.mul
     (hf : IsQuasiPolynomialOfDegreeLE R d₁ f) (hg : IsQuasiPolynomialOfDegreeLE R d₂ g) :
     IsQuasiPolynomialOfDegreeLE R (d₁ + d₂) (fun n ↦ f n * g n) :=
   let ⟨T₁, h₁⟩ := hf; let ⟨T₂, h₂⟩ := hg; have hp := Nat.mul_pos h₁.pos h₂.pos
   ⟨T₁ * T₂, (h₁.of_dvd (dvd_mul_right _ _) hp).mul (h₂.of_dvd (dvd_mul_left _ _) hp)⟩
+
 theorem EventuallyIsQuasiPolynomialOfDegreeLE.mul
     (hf : EventuallyIsQuasiPolynomialOfDegreeLE R d₁ f)
     (hg : EventuallyIsQuasiPolynomialOfDegreeLE R d₂ g) :
@@ -401,30 +438,37 @@ theorem IsQuasiPolynomialOfPeriodAndDegreeLE.neg
     IsQuasiPolynomialOfPeriodAndDegreeLE R T d (fun n ↦ -f n) :=
   let ⟨hT, P, hPle, hP⟩ := hf
   ⟨hT, fun r ↦ -P r, fun r ↦ by simpa using hPle r, fun n ↦ by simp [hP n]⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.neg
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d f) :
     EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d (fun n ↦ -f n) :=
   let ⟨hT, N, P, hPle, hP⟩ := hf
   ⟨hT, N, fun r ↦ -P r, fun r ↦ by simpa using hPle r, fun n hn ↦ by simp [hP n hn]⟩
+
 theorem IsQuasiPolynomialOfPeriodAndDegreeLE.sub
     (hf : IsQuasiPolynomialOfPeriodAndDegreeLE R T d f)
     (hg : IsQuasiPolynomialOfPeriodAndDegreeLE R T d g) :
     IsQuasiPolynomialOfPeriodAndDegreeLE R T d (fun n ↦ f n - g n) := by
   simpa [sub_eq_add_neg] using hf.add hg.neg
+
 theorem EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE.sub
     (hf : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d f)
     (hg : EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d g) :
     EventuallyIsQuasiPolynomialOfPeriodAndDegreeLE R T d (fun n ↦ f n - g n) := by
   simpa [sub_eq_add_neg] using hf.add hg.neg
+
 theorem IsQuasiPolynomialOfDegreeLE.neg (hf : IsQuasiPolynomialOfDegreeLE R d f) :
     IsQuasiPolynomialOfDegreeLE R d (fun n ↦ -f n) := let ⟨T, hT⟩ := hf; ⟨T, hT.neg⟩
+
 theorem EventuallyIsQuasiPolynomialOfDegreeLE.neg
     (hf : EventuallyIsQuasiPolynomialOfDegreeLE R d f) :
     EventuallyIsQuasiPolynomialOfDegreeLE R d (fun n ↦ -f n) := let ⟨T, hT⟩ := hf; ⟨T, hT.neg⟩
+
 theorem IsQuasiPolynomialOfDegreeLE.sub
     (hf : IsQuasiPolynomialOfDegreeLE R d f) (hg : IsQuasiPolynomialOfDegreeLE R d g) :
     IsQuasiPolynomialOfDegreeLE R d (fun n ↦ f n - g n) := by
   simpa [sub_eq_add_neg] using hf.add hg.neg
+
 theorem EventuallyIsQuasiPolynomialOfDegreeLE.sub
     (hf : EventuallyIsQuasiPolynomialOfDegreeLE R d f)
     (hg : EventuallyIsQuasiPolynomialOfDegreeLE R d g) :

@@ -94,27 +94,35 @@ variable {Ω : Type*}
 /-- Deterministic cumulative hazard compensator `∫ s in 0..(min t (τ ω)), lam s` stopped at `τ`. -/
 def hazardCompensator (lam : ℝ → ℝ) (τ : Ω → ℝ≥0) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∫ s in (0 : ℝ)..(min t (τ ω) : ℝ≥0), lam s
+
 theorem hazardCompensator_def (lam : ℝ → ℝ) (τ : Ω → ℝ≥0) :
     hazardCompensator lam τ = fun t ω ↦ ∫ s in (0 : ℝ)..(min t (τ ω) : ℝ≥0), lam s := rfl
+
 @[simp, grind =]
 theorem hazardCompensator_apply (lam : ℝ → ℝ) (τ : Ω → ℝ≥0) (t : ℝ≥0) (ω : Ω) :
     hazardCompensator lam τ t ω = ∫ s in (0 : ℝ)..(min t (τ ω) : ℝ≥0), lam s := rfl
+
 theorem hazardCompensator_zero (lam : ℝ → ℝ) (τ : Ω → ℝ≥0) (ω : Ω) :
     hazardCompensator lam τ 0 ω = 0 := by simp [hazardCompensator_apply]
+
 theorem hazardCompensator_of_le {lam : ℝ → ℝ} {τ : Ω → ℝ≥0} {t : ℝ≥0} {ω : Ω} (h : τ ω ≤ t) :
     hazardCompensator lam τ t ω = ∫ s in (0 : ℝ)..(τ ω : ℝ), lam s := by
   rw [hazardCompensator_apply, min_eq_right h]
+
 theorem hazardCompensator_of_lt {lam : ℝ → ℝ} {τ : Ω → ℝ≥0} {t : ℝ≥0} {ω : Ω} (h : t < τ ω) :
     hazardCompensator lam τ t ω = ∫ s in (0 : ℝ)..(t : ℝ), lam s := by
   rw [hazardCompensator_apply, min_eq_left h.le]
+
 /-- Constant-rate specialization of `hazardCompensator`: `r * (min t (τ ω) : ℝ≥0)`. -/
 theorem hazardCompensator_const (r : ℝ) (τ : Ω → ℝ≥0) (t : ℝ≥0) (ω : Ω) :
     hazardCompensator (fun _ ↦ r) τ t ω = r * (min t (τ ω) : ℝ≥0) := by
   rw [hazardCompensator_apply, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm]
+
 theorem hazardCompensator_nonneg {lam : ℝ → ℝ} {τ : Ω → ℝ≥0} {t : ℝ≥0} {ω : Ω}
     (hnn : ∀ s ∈ Set.Icc (0 : ℝ) (t : ℝ), 0 ≤ lam s) : 0 ≤ hazardCompensator lam τ t ω :=
   intervalIntegral.integral_nonneg (NNReal.coe_nonneg _) fun s hs ↦
     hnn s ⟨hs.1, hs.2.trans (NNReal.coe_le_coe.mpr (min_le_left t (τ ω)))⟩
+
 theorem abs_hazardCompensator_le {lam : ℝ → ℝ} {τ : Ω → ℝ≥0} {t : ℝ≥0} (ω : Ω)
     (hlam : IntervalIntegrable lam volume 0 (t : ℝ)) :
     |hazardCompensator lam τ t ω| ≤ ∫ s in (0 : ℝ)..(t : ℝ), |lam s| := by
@@ -131,26 +139,32 @@ theorem abs_hazardCompensator_le {lam : ℝ → ℝ} {τ : Ω → ℝ≥0} {t : 
 /-- Compensated single-jump process `M_t(ω) = 1_{τ(ω) ≤ t} - ∫_0^{t ∧ τ(ω)} lam(s) ds`. -/
 def compensatedJumpMartingale (lam : ℝ → ℝ) (τ : Ω → ℝ≥0) (t : ℝ≥0) (ω : Ω) : ℝ :=
   defaultIndicator τ t ω - hazardCompensator lam τ t ω
+
 theorem compensatedJumpMartingale_def (lam : ℝ → ℝ) (τ : Ω → ℝ≥0) :
     compensatedJumpMartingale lam τ =
       fun t ω ↦ defaultIndicator τ t ω - hazardCompensator lam τ t ω := rfl
+
 @[simp, grind =]
 theorem compensatedJumpMartingale_apply (lam : ℝ → ℝ) (τ : Ω → ℝ≥0) (t : ℝ≥0) (ω : Ω) :
     compensatedJumpMartingale lam τ t ω =
       defaultIndicator τ t ω - hazardCompensator lam τ t ω := rfl
+
 theorem compensatedJumpMartingale_eq_compensatedDefaultProcess
     (lam : ℝ → ℝ) (τ : Ω → ℝ≥0) (t : ℝ≥0) (ω : Ω) :
     compensatedJumpMartingale lam τ t ω =
       compensatedDefaultProcess τ (fun s _ ↦ ∫ u in (0 : ℝ)..(s : ℝ), lam u) t ω := by
   rw [compensatedJumpMartingale_apply, hazardCompensator_apply, compensatedDefaultProcess_def]
+
 theorem compensatedJumpMartingale_of_lt {lam : ℝ → ℝ} {τ : Ω → ℝ≥0} {t : ℝ≥0} {ω : Ω}
     (h : t < τ ω) : compensatedJumpMartingale lam τ t ω = -∫ s in (0 : ℝ)..(t : ℝ), lam s := by
   rw [compensatedJumpMartingale_apply, defaultIndicator_of_lt h, hazardCompensator_of_lt h,
     zero_sub]
+
 theorem compensatedJumpMartingale_of_le {lam : ℝ → ℝ} {τ : Ω → ℝ≥0} {t : ℝ≥0} {ω : Ω}
     (h : τ ω ≤ t) :
     compensatedJumpMartingale lam τ t ω = 1 - ∫ s in (0 : ℝ)..(τ ω : ℝ), lam s := by
   rw [compensatedJumpMartingale_apply, defaultIndicator_of_le h, hazardCompensator_of_le h]
+
 theorem compensatedJumpMartingale_zero (lam : ℝ → ℝ) (τ : Ω → ℝ≥0) (ω : Ω) :
     compensatedJumpMartingale lam τ 0 ω = defaultIndicator τ 0 ω := by
   rw [compensatedJumpMartingale_apply, hazardCompensator_zero, sub_zero]
@@ -158,30 +172,37 @@ theorem compensatedJumpMartingale_zero (lam : ℝ → ℝ) (τ : Ω → ℝ≥0)
 /-- Weighted compensated jump-integral process `1_{τ ≤ t} k(τ) - ∫_0^{t ∧ τ} lam(s) k(s) ds`. -/
 def jumpWeightedMartingale (lam k : ℝ → ℝ) (τ : Ω → ℝ≥0) (t : ℝ≥0) (ω : Ω) : ℝ :=
   defaultIndicator τ t ω * k (τ ω) - ∫ s in (0 : ℝ)..(min t (τ ω) : ℝ≥0), lam s * k s
+
 theorem jumpWeightedMartingale_def (lam k : ℝ → ℝ) (τ : Ω → ℝ≥0) :
     jumpWeightedMartingale lam k τ = fun t ω ↦
       defaultIndicator τ t ω * k (τ ω) -
         ∫ s in (0 : ℝ)..(min t (τ ω) : ℝ≥0), lam s * k s := rfl
+
 @[simp, grind =]
 theorem jumpWeightedMartingale_apply (lam k : ℝ → ℝ) (τ : Ω → ℝ≥0) (t : ℝ≥0) (ω : Ω) :
     jumpWeightedMartingale lam k τ t ω =
       defaultIndicator τ t ω * k (τ ω) -
         ∫ s in (0 : ℝ)..(min t (τ ω) : ℝ≥0), lam s * k s := rfl
+
 theorem jumpWeightedMartingale_one (lam : ℝ → ℝ) (τ : Ω → ℝ≥0) :
     jumpWeightedMartingale lam (fun _ ↦ 1) τ = compensatedJumpMartingale lam τ := by
   ext t ω; simp [jumpWeightedMartingale_apply, compensatedJumpMartingale_apply]
+
 theorem jumpWeightedMartingale_eq_sub_hazardCompensator
     (lam k : ℝ → ℝ) (τ : Ω → ℝ≥0) (t : ℝ≥0) (ω : Ω) :
     jumpWeightedMartingale lam k τ t ω =
       defaultIndicator τ t ω * k (τ ω) - hazardCompensator (fun s ↦ lam s * k s) τ t ω := rfl
+
 theorem jumpWeightedMartingale_of_lt {lam k : ℝ → ℝ} {τ : Ω → ℝ≥0} {t : ℝ≥0} {ω : Ω}
     (h : t < τ ω) :
     jumpWeightedMartingale lam k τ t ω = -∫ s in (0 : ℝ)..(t : ℝ), lam s * k s := by
   rw [jumpWeightedMartingale_apply, defaultIndicator_of_lt h, zero_mul, min_eq_left h.le, zero_sub]
+
 theorem jumpWeightedMartingale_of_le {lam k : ℝ → ℝ} {τ : Ω → ℝ≥0} {t : ℝ≥0} {ω : Ω}
     (h : τ ω ≤ t) :
     jumpWeightedMartingale lam k τ t ω = k (τ ω) - ∫ s in (0 : ℝ)..(τ ω : ℝ), lam s * k s := by
   rw [jumpWeightedMartingale_apply, defaultIndicator_of_le h, one_mul, min_eq_right h]
+
 theorem jumpWeightedMartingale_zero (lam k : ℝ → ℝ) (τ : Ω → ℝ≥0) (ω : Ω) :
     jumpWeightedMartingale lam k τ 0 ω = defaultIndicator τ 0 ω * k (τ ω) := by
   simp [jumpWeightedMartingale_apply]
@@ -1119,8 +1140,10 @@ variable {Ω₀ : Type*} {mΩ₀ : MeasurableSpace Ω₀}
 /-- Product probability measure `P₀ ⊗ (Exp(rB) ⊗ Exp(rC))` on `Ω₀ × ℝ × ℝ`. -/
 def jumpDiffusionMeasure (P₀ : Measure Ω₀) (rB rC : ℝ) : Measure (Ω₀ × ℝ × ℝ) :=
   P₀.prod ((expMeasure rB).prod (expMeasure rC))
+
 theorem jumpDiffusionMeasure_def (P₀ : Measure Ω₀) (rB rC : ℝ) :
     jumpDiffusionMeasure P₀ rB rC = P₀.prod ((expMeasure rB).prod (expMeasure rC)) := rfl
+
 @[simp, grind =]
 theorem jumpDiffusionMeasure_prod (P₀ : Measure Ω₀) (rB rC : ℝ) (hrB : 0 < rB)
     (hrC : 0 < rC) (A : Set Ω₀) (B C : Set ℝ) :
@@ -1129,6 +1152,7 @@ theorem jumpDiffusionMeasure_prod (P₀ : Measure Ω₀) (rB rC : ℝ) (hrB : 0 
   have : IsProbabilityMeasure (expMeasure rB) := isProbabilityMeasure_expMeasure hrB
   have : IsProbabilityMeasure (expMeasure rC) := isProbabilityMeasure_expMeasure hrC
   rw [jumpDiffusionMeasure_def, Measure.prod_prod, Measure.prod_prod]
+
 theorem isProbabilityMeasure_jumpDiffusionMeasure (P₀ : Measure Ω₀) [IsProbabilityMeasure P₀]
     {rB rC : ℝ} (hrB : 0 < rB) (hrC : 0 < rC) :
     IsProbabilityMeasure (jumpDiffusionMeasure P₀ rB rC) := by
@@ -1138,23 +1162,29 @@ theorem isProbabilityMeasure_jumpDiffusionMeasure (P₀ : Measure Ω₀) [IsProb
 
 /-- First-coordinate lift of a Brownian process `W₀ : ℝ≥0 → Ω₀ → ℝ` to `Ω₀ × ℝ × ℝ`. -/
 def jumpDiffusionBrownian (W₀ : ℝ≥0 → Ω₀ → ℝ) (t : ℝ≥0) (ω : Ω₀ × ℝ × ℝ) : ℝ := W₀ t ω.1
+
 theorem jumpDiffusionBrownian_def (W₀ : ℝ≥0 → Ω₀ → ℝ) :
     jumpDiffusionBrownian W₀ = fun t ω ↦ W₀ t ω.1 := rfl
+
 @[simp, grind =]
 theorem jumpDiffusionBrownian_apply (W₀ : ℝ≥0 → Ω₀ → ℝ) (t : ℝ≥0) (ω : Ω₀ × ℝ × ℝ) :
     jumpDiffusionBrownian W₀ t ω = W₀ t ω.1 := rfl
 
 /-- First exponential jump time `τ_B(ω) = max(ω.2.1, 0)` on `Ω₀ × ℝ × ℝ`. -/
 def jumpDiffusionTimeB (ω : Ω₀ × ℝ × ℝ) : ℝ≥0 := ω.2.1.toNNReal
+
 theorem jumpDiffusionTimeB_def :
     (jumpDiffusionTimeB : Ω₀ × ℝ × ℝ → ℝ≥0) = fun ω ↦ ω.2.1.toNNReal := rfl
+
 @[simp, grind =]
 theorem jumpDiffusionTimeB_apply (ω : Ω₀ × ℝ × ℝ) : jumpDiffusionTimeB ω = ω.2.1.toNNReal := rfl
 
 /-- Second exponential jump time `τ_C(ω) = max(ω.2.2, 0)` on `Ω₀ × ℝ × ℝ`. -/
 def jumpDiffusionTimeC (ω : Ω₀ × ℝ × ℝ) : ℝ≥0 := ω.2.2.toNNReal
+
 theorem jumpDiffusionTimeC_def :
     (jumpDiffusionTimeC : Ω₀ × ℝ × ℝ → ℝ≥0) = fun ω ↦ ω.2.2.toNNReal := rfl
+
 @[simp, grind =]
 theorem jumpDiffusionTimeC_apply (ω : Ω₀ × ℝ × ℝ) : jumpDiffusionTimeC ω = ω.2.2.toNNReal := rfl
 
@@ -1164,10 +1194,12 @@ def jumpDiffusionFiltration (ℱ₀ : Filtration ℝ≥0 mΩ₀) :
   seq t := (ℱ₀ t).comap Prod.fst
   mono' _ _ hst := MeasurableSpace.comap_mono (ℱ₀.mono hst)
   le' t := (MeasurableSpace.comap_mono (ℱ₀.le t)).trans measurable_fst.comap_le
+
 theorem jumpDiffusionFiltration_def (ℱ₀ : Filtration ℝ≥0 mΩ₀) :
     jumpDiffusionFiltration ℱ₀ =
       ⟨fun t ↦ (ℱ₀ t).comap Prod.fst, fun _ _ hst ↦ MeasurableSpace.comap_mono (ℱ₀.mono hst),
         fun t ↦ (MeasurableSpace.comap_mono (ℱ₀.le t)).trans measurable_fst.comap_le⟩ := rfl
+
 @[simp, grind =]
 theorem jumpDiffusionFiltration_apply (ℱ₀ : Filtration ℝ≥0 mΩ₀) (t : ℝ≥0) :
     jumpDiffusionFiltration ℱ₀ t = (ℱ₀ t).comap Prod.fst := rfl

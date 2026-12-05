@@ -101,22 +101,26 @@ variable {α : Type*}
 subfamily `T` of `𝒜` has nonempty intersection `⋂₀ (T : Set (Set α))`. -/
 @[expose] def HasFiniteIntersectionProp (𝒜 : Set (Set α)) : Prop :=
   ∀ T : Finset (Set α), T.Nonempty → (T : Set (Set α)) ⊆ 𝒜 → (⋂₀ (T : Set (Set α))).Nonempty
+
 /-- Definitional unfolding of `PaperLib.Set.HasFiniteIntersectionProp`. -/
 theorem hasFiniteIntersectionProp_def (𝒜 : Set (Set α)) :
     HasFiniteIntersectionProp 𝒜 =
       (∀ T : Finset (Set α), T.Nonempty → (T : Set (Set α)) ⊆ 𝒜 →
         (⋂₀ (T : Set (Set α))).Nonempty) := rfl
+
 /-- Equivalence characterization of `PaperLib.Set.HasFiniteIntersectionProp`. -/
 @[grind =]
 theorem hasFiniteIntersectionProp_iff {𝒜 : Set (Set α)} :
     HasFiniteIntersectionProp 𝒜 ↔
       ∀ T : Finset (Set α), T.Nonempty → (T : Set (Set α)) ⊆ 𝒜 →
         (⋂₀ (T : Set (Set α))).Nonempty := Iff.rfl
+
 /-- Any subfamily of a family with the finite intersection property again has the finite
 intersection property. -/
 theorem HasFiniteIntersectionProp.mono {𝒜 ℬ : Set (Set α)} (hℬ : HasFiniteIntersectionProp ℬ)
     (h𝒜ℬ : 𝒜 ⊆ ℬ) : HasFiniteIntersectionProp 𝒜 :=
   fun T hTne hT ↦ hℬ T hTne (hT.trans h𝒜ℬ)
+
 /-- On a nonempty type `α`, `PaperLib.Set.HasFiniteIntersectionProp 𝒜` is equivalent to requiring
 every finite subfamily `T` of `𝒜` (including `T = ∅`) to have nonempty intersection. -/
 theorem hasFiniteIntersectionProp_iff_forall_finset [Nonempty α] {𝒜 : Set (Set α)} :
@@ -161,13 +165,16 @@ theorem hasFiniteIntersectionProp_sets (F : Filter α) [F.NeBot] :
 either `A ∈ F` or `B ∈ F`. -/
 @[expose] def IsPrime (F : Filter α) : Prop :=
   F.NeBot ∧ ∀ A B : Set α, A ∪ B ∈ F → A ∈ F ∨ B ∈ F
+
 /-- Definitional unfolding of `PaperLib.Filter.IsPrime`. -/
 theorem isPrime_def (F : Filter α) :
     IsPrime F = (F.NeBot ∧ ∀ A B : Set α, A ∪ B ∈ F → A ∈ F ∨ B ∈ F) := rfl
+
 /-- Equivalence characterization of `PaperLib.Filter.IsPrime`. -/
 @[grind =]
 theorem isPrime_iff {F : Filter α} :
     IsPrime F ↔ F.NeBot ∧ ∀ A B : Set α, A ∪ B ∈ F → A ∈ F ∨ B ∈ F := Iff.rfl
+
 /-- Every prime filter `F` is proper (`F.NeBot`). -/
 theorem IsPrime.neBot {F : Filter α} (hF : IsPrime F) : F.NeBot := hF.1
 
@@ -286,31 +293,40 @@ variable {α : Type*}
 /-- A set family `ℱ : Set (Set α)` is a *stack* if it is upward closed under set inclusion
 (`IsUpperSet ℱ`). -/
 @[expose] def IsStack (ℱ : Set (Set α)) : Prop := IsUpperSet ℱ
+
 /-- Definitional unfolding of `Set.IsStack`. -/
 theorem isStack_def (ℱ : Set (Set α)) : IsStack ℱ = IsUpperSet ℱ := rfl
+
 /-- Equivalence characterization of `Set.IsStack`. -/
 @[grind =]
 theorem isStack_iff {ℱ : Set (Set α)} :
     IsStack ℱ ↔ ∀ ⦃A B : Set α⦄, A ⊆ B → A ∈ ℱ → B ∈ ℱ := Iff.rfl
+
 /-- Any indexed union `⋃ i ∈ s, ℱ i` of stacks is a stack. -/
 theorem isStack_biUnion {ι : Type*} (s : Set ι) (ℱ : ι → Set (Set α))
     (h : ∀ i ∈ s, IsStack (ℱ i)) : IsStack (⋃ i ∈ s, ℱ i) :=
   isUpperSet_iUnion₂ fun i hi ↦ h i hi
+
 /-- The *mesh* `ℱ* = {A : Set α | Aᶜ ∉ ℱ}` of a family `ℱ : Set (Set α)`. -/
 @[expose] def mesh (ℱ : Set (Set α)) : Set (Set α) := {A : Set α | Aᶜ ∉ ℱ}
+
 /-- Definitional unfolding of `Set.mesh`. -/
 theorem mesh_def (ℱ : Set (Set α)) : mesh ℱ = {A : Set α | Aᶜ ∉ ℱ} := rfl
+
 /-- Membership characterization for `Set.mesh`. -/
 @[simp, grind =]
 theorem mem_mesh_iff {ℱ : Set (Set α)} {A : Set α} : A ∈ mesh ℱ ↔ Aᶜ ∉ ℱ := Iff.rfl
+
 /-- Double mesh involution: `(ℱ.mesh).mesh = ℱ` for every family `ℱ : Set (Set α)`. -/
 @[simp]
 theorem mesh_mesh (ℱ : Set (Set α)) : mesh (mesh ℱ) = ℱ := by
   ext A; simp only [mem_mesh_iff, compl_compl, not_not]
+
 /-- Contravariance of `Set.mesh` under inclusion of set families: if `ℱ ⊆ 𝒢`, then
 `𝒢.mesh ⊆ ℱ.mesh`. -/
 theorem mesh_mono {ℱ 𝒢 : Set (Set α)} (h : ℱ ⊆ 𝒢) : mesh 𝒢 ⊆ mesh ℱ :=
   fun _ hA hAc ↦ hA (h hAc)
+
 /-- The mesh of any stack `ℱ` is again a stack. -/
 theorem isStack_mesh {ℱ : Set (Set α)} (hℱ : IsStack ℱ) : IsStack (mesh ℱ) :=
   fun _ _ hAB hA hBc ↦ hA (hℱ (Set.compl_subset_compl.mpr hAB) hBc)
@@ -373,24 +389,30 @@ variable {α : Type*}
 consisting of all ultrafilters `p` refining `F` (`(p : Filter α) ≤ F`). -/
 @[expose] def filterClosure (F : Filter α) : Set (Ultrafilter α) :=
   {p : Ultrafilter α | (p : Filter α) ≤ F}
+
 /-- Definitional unfolding of `Ultrafilter.filterClosure`. -/
 theorem filterClosure_def (F : Filter α) :
     filterClosure F = {p : Ultrafilter α | (p : Filter α) ≤ F} := rfl
+
 /-- Membership characterization for `Ultrafilter.filterClosure`. -/
 @[simp, grind =]
 theorem mem_filterClosure_iff {F : Filter α} {p : Ultrafilter α} :
     p ∈ filterClosure F ↔ (p : Filter α) ≤ F := Iff.rfl
+
 /-- Set-inclusion characterization of `Ultrafilter.filterClosure`. -/
 theorem mem_filterClosure_iff_subset {F : Filter α} {p : Ultrafilter α} :
     p ∈ filterClosure F ↔ F.sets ⊆ (p : Filter α).sets := Iff.rfl
+
 /-- Monotonicity of `Ultrafilter.filterClosure` with respect to Mathlib's filter order
 (`F ≤ G → filterClosure F ⊆ filterClosure G`). -/
 theorem filterClosure_mono : Monotone (filterClosure : Filter α → Set (Ultrafilter α)) :=
   fun _ _ hFG _ hp ↦ hp.trans hFG
+
 /-- Antitonicity of `Ultrafilter.filterClosure` with respect to set inclusion of filter families
 (`F.sets ⊆ G.sets → filterClosure G ⊆ filterClosure F`). -/
 theorem filterClosure_antitone {F G : Filter α} (h : F.sets ⊆ G.sets) :
     filterClosure G ⊆ filterClosure F := filterClosure_mono h
+
 /-- `Ultrafilter.filterClosure F` is the intersection of the basic clopen sets
 `{p : Ultrafilter α | A ∈ p}` indexed by `A ∈ F`. -/
 theorem filterClosure_eq_biInter (F : Filter α) :
@@ -398,28 +420,35 @@ theorem filterClosure_eq_biInter (F : Filter α) :
   ext p
   simp only [mem_filterClosure_iff, Filter.le_def, Set.mem_iInter, Set.mem_ofPred_eq,
     Ultrafilter.mem_coe]
+
 /-- `Ultrafilter.filterClosure F` is closed in `Ultrafilter α`. -/
 theorem isClosed_filterClosure (F : Filter α) : IsClosed (filterClosure F) := by
   rw [filterClosure_eq_biInter]
   exact isClosed_biInter fun A _ ↦ ultrafilter_isClosed_basic A
+
 /-- `Ultrafilter.filterClosure F` is compact in `Ultrafilter α`. -/
 theorem isCompact_filterClosure (F : Filter α) : IsCompact (filterClosure F) :=
   (isClosed_filterClosure F).isCompact
+
 /-- For any proper filter `F : Filter α`, `Ultrafilter.filterClosure F` is nonempty. -/
 theorem nonempty_filterClosure (F : Filter α) [F.NeBot] : (filterClosure F).Nonempty :=
   Filter.exists_ultrafilter_le F
+
 /-- The filter closure of `⊤ : Filter α` is all of `Ultrafilter α`. -/
 @[simp]
 theorem filterClosure_top : filterClosure (⊤ : Filter α) = Set.univ := by ext p; simp
+
 /-- The filter closure of `⊥ : Filter α` is empty. -/
 @[simp]
 theorem filterClosure_bot : filterClosure (⊥ : Filter α) = ∅ := by
   ext p; simp [p.neBot.ne]
+
 /-- The filter closure of `𝓟 A` is the basic clopen set `{p : Ultrafilter α | A ∈ p}`. -/
 @[simp]
 theorem filterClosure_principal (A : Set α) :
     filterClosure (𝓟 A) = {p : Ultrafilter α | A ∈ p} := by
   ext p; exact Filter.le_principal_iff
+
 /-- The filter closure of `pure a : Filter α` is the singleton `{pure a}`. -/
 @[simp]
 theorem filterClosure_pure (a : α) :
@@ -524,27 +553,34 @@ variable {S : Type*} [Mul S]
 `A ∈ familyMul ℱ 𝒢 ↔ {x : S | (x * ·) ⁻¹' A ∈ 𝒢} ∈ ℱ`. -/
 @[expose] def familyMul (ℱ 𝒢 : Set (Set S)) : Set (Set S) :=
   {A : Set S | {x : S | (x * ·) ⁻¹' A ∈ 𝒢} ∈ ℱ}
+
 /-- Definitional unfolding of `Set.familyMul`. -/
 theorem familyMul_def (ℱ 𝒢 : Set (Set S)) :
     familyMul ℱ 𝒢 = {A : Set S | {x : S | (x * ·) ⁻¹' A ∈ 𝒢} ∈ ℱ} := rfl
+
 /-- Membership characterization for `Set.familyMul`. -/
 @[simp, grind =]
 theorem mem_familyMul_iff {ℱ 𝒢 : Set (Set S)} {A : Set S} :
     A ∈ familyMul ℱ 𝒢 ↔ {x : S | (x * ·) ⁻¹' A ∈ 𝒢} ∈ ℱ := Iff.rfl
+
 /-- The set-family product of two stacks is a stack. -/
 theorem isStack_familyMul {ℱ 𝒢 : Set (Set S)} (hℱ : IsStack ℱ) (h𝒢 : IsStack 𝒢) :
     IsStack (familyMul ℱ 𝒢) := fun _ _ hAB hA ↦
   hℱ (fun _ hx ↦ h𝒢 (Set.preimage_mono hAB) hx) hA
+
 /-- Left monotonicity of `Set.familyMul`. -/
 theorem familyMul_mono_left {ℱ₁ ℱ₂ 𝒢 : Set (Set S)} (h : ℱ₁ ⊆ ℱ₂) :
     familyMul ℱ₁ 𝒢 ⊆ familyMul ℱ₂ 𝒢 := fun _ hA ↦ h hA
+
 /-- Right monotonicity of `Set.familyMul` when the left factor is a stack. -/
 theorem familyMul_mono_right {ℱ 𝒢₁ 𝒢₂ : Set (Set S)} (hℱ : IsStack ℱ) (h : 𝒢₁ ⊆ 𝒢₂) :
     familyMul ℱ 𝒢₁ ⊆ familyMul ℱ 𝒢₂ := fun _ hA ↦ hℱ (fun _ hx ↦ h hx) hA
+
 /-- `Set.familyMul` distributes over indexed intersections in the left factor. -/
 theorem familyMul_biInter_left {ι : Type*} (s : Set ι) (ℱ : ι → Set (Set S)) (𝒢 : Set (Set S)) :
     familyMul (⋂ i ∈ s, ℱ i) 𝒢 = ⋂ i ∈ s, familyMul (ℱ i) 𝒢 := by
   ext A; simp only [mem_familyMul_iff, Set.mem_iInter]
+
 /-- `Set.familyMul` distributes over indexed unions in the left factor. -/
 theorem familyMul_biUnion_left {ι : Type*} (s : Set ι) (ℱ : ι → Set (Set S)) (𝒢 : Set (Set S)) :
     familyMul (⋃ i ∈ s, ℱ i) 𝒢 = ⋃ i ∈ s, familyMul (ℱ i) 𝒢 := by
@@ -592,13 +628,16 @@ variable {S : Type*} [Mul S]
 /-- The semigroup extension product `F.filterMul G = F.bind fun x ↦ G.map (x * ·)` of two
 filters on a multiplicative carrier `S`. -/
 @[expose] def filterMul (F G : Filter S) : Filter S := F.bind fun x ↦ G.map (x * ·)
+
 /-- Definitional unfolding of `Filter.filterMul`. -/
 theorem filterMul_def (F G : Filter S) :
     filterMul F G = F.bind fun x ↦ G.map (x * ·) := rfl
+
 /-- Membership characterization for `Filter.filterMul`. -/
 @[simp, grind =]
 theorem mem_filterMul_iff {F G : Filter S} {A : Set S} :
     A ∈ filterMul F G ↔ {x : S | (x * ·) ⁻¹' A ∈ G} ∈ F := Iff.rfl
+
 /-- The underlying set family of `Filter.filterMul F G` equals `Set.familyMul F.sets G.sets`. -/
 theorem coe_filterMul_sets (F G : Filter S) :
     (filterMul F G).sets = Set.familyMul F.sets G.sets := rfl
@@ -676,15 +715,18 @@ theorem mem_mul_iff {S : Type*} [Mul S] {p q : Ultrafilter S} {A : Set S} :
 theorem toFilter_mul {S : Type*} [Mul S] (p q : Ultrafilter S) :
     ((p * q : Ultrafilter S) : Filter S) = Filter.filterMul (p : Filter S) (q : Filter S) :=
   Filter.ext fun _ ↦ Iff.rfl
+
 /-- The underlying set family of `p * q : Ultrafilter S` equals
 `PaperLib.Set.familyMul (p : Filter S).sets (q : Filter S).sets`. -/
 theorem coe_mul_eq_familyMul {S : Type*} [Mul S] (p q : Ultrafilter S) :
     ((p * q : Ultrafilter S) : Filter S).sets =
       Set.familyMul (p : Filter S).sets (q : Filter S).sets := rfl
+
 /-- Multiplying on the left by `pure a` agrees with `Ultrafilter.map (a * ·)`. -/
 theorem pure_mul {S : Type*} [Mul S] (a : S) (q : Ultrafilter S) :
     (pure a : Ultrafilter S) * q = q.map (a * ·) := by
   ext A; simp only [mem_mul_iff, Ultrafilter.mem_map]; exact Ultrafilter.mem_pure
+
 /-- Multiplying on the right by `pure b` agrees with `Ultrafilter.map (· * b)`. -/
 theorem mul_pure {S : Type*} [Mul S] (p : Ultrafilter S) (b : S) :
     p * (pure b : Ultrafilter S) = p.map (· * b) := by
@@ -704,32 +746,38 @@ theorem pure_mul_pure {S : Type*} [Mul S] (a b : S) :
     Subsemigroup (Ultrafilter S) where
   carrier := filterClosure F
   mul_mem' {_ _} ha hb := hmul _ ha _ hb
+
 /-- The underlying carrier set of `filterClosureSubsemigroup F hmul` is `filterClosure F`. -/
 @[simp]
 theorem coe_filterClosureSubsemigroup {S : Type*} [Semigroup S] (F : Filter S)
     (hmul : ∀ p ∈ filterClosure F, ∀ q ∈ filterClosure F, p * q ∈ filterClosure F) :
     ((filterClosureSubsemigroup F hmul : Subsemigroup (Ultrafilter S)) : Set (Ultrafilter S)) =
       filterClosure F := rfl
+
 /-- Membership characterization for `filterClosureSubsemigroup`. -/
 @[simp, grind =]
 theorem mem_filterClosureSubsemigroup_iff {S : Type*} [Semigroup S] (F : Filter S)
     (hmul : ∀ p ∈ filterClosure F, ∀ q ∈ filterClosure F, p * q ∈ filterClosure F)
     {p : Ultrafilter S} :
     p ∈ filterClosureSubsemigroup F hmul ↔ p ∈ filterClosure F := Iff.rfl
+
 /-- The carrier of `filterClosureSubsemigroup F hmul` is closed in `Ultrafilter S`. -/
 theorem isClosed_filterClosureSubsemigroup {S : Type*} [Semigroup S] (F : Filter S)
     (hmul : ∀ p ∈ filterClosure F, ∀ q ∈ filterClosure F, p * q ∈ filterClosure F) :
     IsClosed (filterClosureSubsemigroup F hmul : Set (Ultrafilter S)) :=
   isClosed_filterClosure F
+
 /-- Any `filterClosureSubsemigroup F hmul` is a compact space in the subspace topology. -/
 theorem compactSpace_filterClosureSubsemigroup {S : Type*} [Semigroup S] (F : Filter S)
     (hmul : ∀ p ∈ filterClosure F, ∀ q ∈ filterClosure F, p * q ∈ filterClosure F) :
     CompactSpace (filterClosureSubsemigroup F hmul) :=
   isCompact_iff_compactSpace.mp (isCompact_filterClosure F)
+
 /-- Any `filterClosureSubsemigroup F hmul` is Hausdorff in the subspace topology. -/
 theorem t2Space_filterClosureSubsemigroup {S : Type*} [Semigroup S] (F : Filter S)
     (hmul : ∀ p ∈ filterClosure F, ∀ q ∈ filterClosure F, p * q ∈ filterClosure F) :
     T2Space (filterClosureSubsemigroup F hmul) := inferInstance
+
 /-- For any proper filter `F`, `filterClosureSubsemigroup F hmul` is nonempty. -/
 theorem nonempty_filterClosureSubsemigroup {S : Type*} [Semigroup S] (F : Filter S) [F.NeBot]
     (hmul : ∀ p ∈ filterClosure F, ∀ q ∈ filterClosure F, p * q ∈ filterClosure F) :
@@ -747,6 +795,7 @@ theorem isMinimalIdeal_minimalIdeal_filterClosureSubsemigroup {S : Type*} [Semig
     Semigroup.IsMinimalIdeal (filterClosureSubsemigroup F hmul)
       (Semigroup.minimalIdeal (filterClosureSubsemigroup F hmul)) :=
   Semigroup.isMinimalIdeal_minimalIdeal
+
 /-- For any proper filter `F` whose filter closure is closed under multiplication,
 `filterClosureSubsemigroup F hmul` contains an idempotent in its minimal ideal. -/
 theorem exists_mem_minimalIdempotents_filterClosureSubsemigroup {S : Type*} [Semigroup S]

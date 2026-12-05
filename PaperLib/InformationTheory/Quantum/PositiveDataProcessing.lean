@@ -101,6 +101,7 @@ private lemma IsHermitian.coe_re_trace {m : Type*} [Fintype m] {M : Matrix m m �
   classical
   rw [hM.trace_eq_sum_eigenvalues, map_sum, Complex.ofReal_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by simp
+
 private lemma PosDef.re_trace_cpow_ofReal_nonneg {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) (r : ℝ) : 0 ≤ RCLike.re (hM.cpow (r : ℂ)).trace := by
   have hP := hM.posDef_cpow_ofReal r
@@ -1066,6 +1067,7 @@ theorem PosSemidef.relativeEntropy_partialTraceRight_le {m n : Type*} [Fintype m
   simpa only [ContinuousLinearMap.coe_coe, partialTraceRightCLM_apply] using
     hA.relativeEntropy_map_le isPositiveMap_partialTraceRightCLM
       isTracePreservingMap_partialTraceRightCLM hB
+
 /-- **Right partial-trace monotonicity for bipartite density matrices**:
 `relativeEntropy ρ.partialTraceRight σ.partialTraceRight ≤ relativeEntropy ρ σ`. -/
 theorem IsDensityMatrix.relativeEntropy_partialTraceRight_le {m n : Type*} [Fintype m]
@@ -1073,6 +1075,7 @@ theorem IsDensityMatrix.relativeEntropy_partialTraceRight_le {m n : Type*} [Fint
     (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensityMatrix) :
     relativeEntropy ρ.partialTraceRight σ.partialTraceRight ≤ relativeEntropy ρ σ :=
   hρ.posSemidef.relativeEntropy_partialTraceRight_le hσ.posSemidef
+
 /-- **Left partial-trace monotonicity** for positive semidefinite bipartite matrices:
 `relativeEntropy A.partialTraceLeft B.partialTraceLeft ≤ relativeEntropy A B`. -/
 theorem PosSemidef.relativeEntropy_partialTraceLeft_le {m n : Type*} [Fintype m] [DecidableEq m]
@@ -1082,6 +1085,7 @@ theorem PosSemidef.relativeEntropy_partialTraceLeft_le {m n : Type*} [Fintype m]
   simpa only [ContinuousLinearMap.coe_coe, partialTraceLeftCLM_apply] using
     hA.relativeEntropy_map_le isPositiveMap_partialTraceLeftCLM
       isTracePreservingMap_partialTraceLeftCLM hB
+
 /-- **Left partial-trace monotonicity for bipartite density matrices**:
 `relativeEntropy ρ.partialTraceLeft σ.partialTraceLeft ≤ relativeEntropy ρ σ`. -/
 theorem IsDensityMatrix.relativeEntropy_partialTraceLeft_le {m n : Type*} [Fintype m]
@@ -1089,6 +1093,7 @@ theorem IsDensityMatrix.relativeEntropy_partialTraceLeft_le {m n : Type*} [Finty
     (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensityMatrix) :
     relativeEntropy ρ.partialTraceLeft σ.partialTraceLeft ≤ relativeEntropy ρ σ :=
   hρ.posSemidef.relativeEntropy_partialTraceLeft_le hσ.posSemidef
+
 /-- **Multipartite single-site marginal monotonicity** for positive semidefinite matrices:
 `relativeEntropy (Matrix.marginal i A) (Matrix.marginal i B) ≤ relativeEntropy A B`. -/
 theorem PosSemidef.relativeEntropy_marginal_le {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -1099,6 +1104,7 @@ theorem PosSemidef.relativeEntropy_marginal_le {ι : Type*} [Fintype ι] [Decida
   simpa only [marginalChannel_apply, marginalCLM_apply] using
     hA.relativeEntropy_map_le (isQuantumChannel_marginalCLM i).isPositiveMap
       (isQuantumChannel_marginalCLM i).isTracePreservingMap hB
+
 /-- **Multipartite single-site marginal monotonicity for density matrices**:
 `relativeEntropy (Matrix.marginal i ρ) (Matrix.marginal i σ) ≤ relativeEntropy ρ σ`. -/
 theorem IsDensityMatrix.relativeEntropy_marginal_le {ι : Type*} [Fintype ι] [DecidableEq ι]

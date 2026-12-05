@@ -99,6 +99,7 @@ private lemma integral_conj_mul_fourierSynthesis {ι : Type*} (models : ι → I
     ⟪(models i).basis k, ((models i).fourierOp g).adjoint (F i ((models i).basis k))⟫_ℂ
   rw [integral_conj, ← (models i).inner_fourierOp_right hg,
     ContinuousLinearMap.adjoint_inner_right, inner_conj_symm]
+
 /-- Analytic interpolation core via Hadamard's three-lines theorem on simple functions. -/
 private lemma norm_sum_trace_adjoint_fourierOp_simpleFunc_le
     {ι : Type*} {models : ι → IrrepModel ℂ G} (h : IsIrrepSkeleton models)
@@ -433,6 +434,7 @@ private lemma norm_sum_trace_adjoint_fourierOp_simpleFunc_le
             (MF ^ (p * (1 - θ)) * MF ^ (p / 2 * θ)) := by ring
       _ = Mψ * MF := by rw [hr hMψ_nonneg, hr hMF_nonneg]
   exact h3.trans_eq hexp_eq
+
 private lemma norm_sum_trace_adjoint_fourierOp_le
     {ι : Type*} {models : ι → IrrepModel ℂ G} (h : IsIrrepSkeleton models)
     {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2) [Fact (1 ≤ ENNReal.ofReal p)]
@@ -664,6 +666,7 @@ theorem schattenFamilyENorm_fourierOp_le_of_lp {ι : Type*} {models : ι → Irr
     (hp2 : p ≤ 2) (hpq : p.HolderConjugate q) (f : Lp ℂ p (haarProb G)) :
     schattenFamilyENorm models q (fun i ↦ (models i).fourierOp f) ≤ eLpNorm f p (haarProb G) :=
   schattenFamilyENorm_fourierOp_le_eLpNorm h hp2 hpq ((Lp.memLp f).integrable Fact.out)
+
 /-- **Canonical `IrrepClass` specialization of Kunze's noncommutative Hausdorff–Young
 inequality.** -/
 theorem schattenFamilyENorm_irrepClass_fourierOp_le_eLpNorm {p q : ℝ≥0∞}
@@ -672,6 +675,7 @@ theorem schattenFamilyENorm_irrepClass_fourierOp_le_eLpNorm {p q : ℝ≥0∞}
     schattenFamilyENorm (IrrepClass.model (𝕜 := ℂ) (G := G)) q
         (fun π ↦ (IrrepClass.model π).fourierOp f) ≤ eLpNorm f p (haarProb G) :=
   schattenFamilyENorm_fourierOp_le_eLpNorm (isIrrepSkeleton_model ℂ G) hp2 hpq hf
+
 private lemma eLpNorm_top_le_schattenFamilyENorm_one_fourierOp
     {ι : Type*} {models : ι → IrrepModel ℂ G} (h : IsIrrepSkeleton models)
     (f : Lp ℂ ∞ (haarProb G))
@@ -973,6 +977,7 @@ theorem eLpNorm_le_schattenFamilyENorm_fourierOp {ι : Type*} {models : ι → I
         rw [ENNReal.rpow_add (q.toReal - 1) 1 hne0 hf_ne_top, ENNReal.rpow_one]
       rw [hsplit_q] at hpow_le
       exact (ENNReal.mul_le_mul_iff_right hfac_ne0 hfac_ne_top).mp hpow_le
+
 /-- **Canonical `IrrepClass` specialization of the dual noncommutative Hausdorff–Young
 inequality.** -/
 theorem eLpNorm_le_schattenFamilyENorm_irrepClass_fourierOp {p q : ℝ≥0∞} [Fact (1 ≤ p)]

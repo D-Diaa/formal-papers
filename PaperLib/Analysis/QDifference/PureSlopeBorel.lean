@@ -415,21 +415,29 @@ private lemma coeff_eq_of_apply_convergentOp {q : ℝ} (hq : 1 < q)
 
 private noncomputable def qShift (q : ℝ) (k ℓ : ℕ+) (j m : ℕ) : ℝ :=
   q ^ (-(((j * ((ℓ : ℕ) - (k : ℕ)) + m : ℕ) : ℝ) / (k : ℝ)))
+
 private noncomputable def qQuad (q : ℝ) (k : ℕ+) (s : ℕ) : ℝ :=
   q ^ (-(((s * (s - 1) : ℕ) : ℝ) / (2 * (k : ℝ))))
+
 private noncomputable def borelWeight (q : ℝ) (k ℓ : ℕ+) (j s r : ℕ) : ℝ :=
   q ^ (-(((j * ((ℓ : ℕ) - (k : ℕ)) + (s - j * (ℓ : ℕ)) : ℕ) : ℝ) / (k : ℝ)) * (r : ℝ) -
     (((s * (s - 1) : ℕ) : ℝ) / (2 * (k : ℝ))))
+
 private lemma qShift_pos {q : ℝ} (hq : 1 < q) (k ℓ : ℕ+) (j m : ℕ) : 0 < qShift q k ℓ j m :=
   Real.rpow_pos_of_pos (zero_lt_one.trans hq) _
+
 private lemma qShift_le_one {q : ℝ} (hq : 1 < q) (k ℓ : ℕ+) (j m : ℕ) : qShift q k ℓ j m ≤ 1 :=
   Real.rpow_le_one_of_one_le_of_nonpos hq.le (neg_nonpos.mpr (by positivity))
+
 private lemma qQuad_pos {q : ℝ} (hq : 1 < q) (k : ℕ+) (s : ℕ) : 0 < qQuad q k s :=
   Real.rpow_pos_of_pos (zero_lt_one.trans hq) _
+
 private lemma qQuad_le_one {q : ℝ} (hq : 1 < q) (k : ℕ+) (s : ℕ) : qQuad q k s ≤ 1 :=
   Real.rpow_le_one_of_one_le_of_nonpos hq.le (neg_nonpos.mpr (by positivity))
+
 private lemma borelWeight_pos {q : ℝ} (hq : 1 < q) (k ℓ : ℕ+) (j s r : ℕ) :
     0 < borelWeight q k ℓ j s r := Real.rpow_pos_of_pos (zero_lt_one.trans hq) _
+
 private lemma borelWeight_le_one {q : ℝ} (hq : 1 < q) (k ℓ : ℕ+) (j s r : ℕ) :
     borelWeight q k ℓ j s r ≤ 1 := by
   refine Real.rpow_le_one_of_one_le_of_nonpos hq.le ?_

@@ -232,12 +232,15 @@ theorem bernoulliDist_def (p : ℕ) (k n : ℕ) (a : ZMod (p ^ n)) :
     have : Subsingleton (ZMod (p ^ 0)) := by rw [pow_zero]; infer_instance
     rw [Subsingleton.elim a 0, ZMod.val_zero]
   rw [bernoulliDist_def, ha]; simp
+
 @[simp, grind =] theorem bernoulliDist_zero (p : ℕ) (n : ℕ) (a : ZMod (p ^ n)) :
     bernoulliDist p 0 n a = (p ^ n : ℚ)⁻¹ := by simp [bernoulliDist_def, zpow_neg]
+
 /-- Evaluation of `PadicInt.bernoulliDist` at $k = 1$. -/
 theorem bernoulliDist_one (p : ℕ) (n : ℕ) (a : ZMod (p ^ n)) :
     bernoulliDist p 1 n a = (a.val : ℚ) / (p ^ n : ℕ) - 1 / 2 := by
   simp [bernoulliDist_def, one_div]
+
 /-- Compatibility of `PadicInt.bernoulliDist` with `PadicInt.toZModPow` and `PadicInt.appr`. -/
 theorem bernoulliDist_toZModPow (p : ℕ) [Fact p.Prime] (k n : ℕ) (x : ℤ_[p]) :
     bernoulliDist p k n (toZModPow n x) = (p : ℚ) ^ ((n : ℤ) * ((k : ℤ) - 1)) *
@@ -425,20 +428,25 @@ def intUnit {p : ℕ} [Fact p.Prime] {c : ℤ} (hc : ¬ (p : ℤ) ∣ c) : ℤ_[
 
 @[simp, grind =] theorem val_intUnit {p : ℕ} [Fact p.Prime] {c : ℤ} (hc : ¬ (p : ℤ) ∣ c) :
     ((intUnit hc : ℤ_[p]ˣ) : ℤ_[p]) = c := IsUnit.unit_spec _
+
 /-- The regularized Bernoulli distribution $E_{k, c}(a + p^n \mathbb{Z}_p) =
 E_k(a + p^n \mathbb{Z}_p) - c^k E_k(\{a / c\}_{p^n} + p^n \mathbb{Z}_p)$. -/
 def bernoulliRegDist (p : ℕ) (k : ℕ) (c : ℤ) (n : ℕ) (a : ZMod (p ^ n)) : ℚ :=
   bernoulliDist p k n a - (c : ℚ) ^ k * bernoulliDist p k n (Ring.inverse (c : ZMod (p ^ n)) * a)
+
 /-- Definitional unfolding of `PadicInt.bernoulliRegDist`. -/
 theorem bernoulliRegDist_def (p : ℕ) (k : ℕ) (c : ℤ) (n : ℕ) (a : ZMod (p ^ n)) :
     bernoulliRegDist p k c n a = bernoulliDist p k n a -
       (c : ℚ) ^ k * bernoulliDist p k n (Ring.inverse (c : ZMod (p ^ n)) * a) := by
   rw [bernoulliRegDist]
+
 @[simp, grind =] theorem bernoulliRegDist_zero (p : ℕ) (c : ℤ) (n : ℕ)
     (a : ZMod (p ^ n)) : bernoulliRegDist p 0 c n a = 0 := by simp [bernoulliRegDist_def]
+
 @[simp, grind =] theorem bernoulliRegDist_zero_level (p : ℕ) (k : ℕ) (c : ℤ)
     (a : ZMod (p ^ 0)) : bernoulliRegDist p k c 0 a = (1 - (c : ℚ) ^ k) * _root_.bernoulli k := by
   rw [bernoulliRegDist_def, bernoulliDist_zero_level, bernoulliDist_zero_level]; ring
+
 /-- Explicit formula for `PadicInt.bernoulliRegDist` at $k = 1$. -/
 theorem bernoulliRegDist_one (p : ℕ) (c : ℤ) (n : ℕ) (a : ZMod (p ^ n)) :
     bernoulliRegDist p 1 c n a = ((a.val : ℚ) -
@@ -846,26 +854,31 @@ def bernoulliRegMeasure (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (k : ℕ) (c : 
     (fun n a ↦ Padic.lift (bernoulliRegDist p k c n a : ℚ_[p])
       (norm_bernoulliRegDist_le_one hp2 hc k n a))
     (fun _ _ h a ↦ compatible_lift_bernoulliRegDist hp2 k hc h a)
+
 /-- The `ℚ_[p]`-valued extension of `PadicInt.bernoulliRegMeasure`. -/
 def bernoulliRegMeasureQ (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (k : ℕ) (c : ℤ)
     (hc : ¬ (p : ℤ) ∣ c) : D(ℤ_[p], ℚ_[p]) :=
   AbstractMeasure.extendCoefficients Coe.ringHom norm_coe_ringHom_le_one
     (bernoulliRegMeasure p hp2 k c hc)
+
 /-- Definitional unfolding of `PadicInt.bernoulliRegMeasureQ`. -/
 theorem bernoulliRegMeasureQ_def (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (k : ℕ) (c : ℤ)
     (hc : ¬ (p : ℤ) ∣ c) : bernoulliRegMeasureQ p hp2 k c hc = AbstractMeasure.extendCoefficients
       Coe.ringHom norm_coe_ringHom_le_one (bernoulliRegMeasure p hp2 k c hc) := by
   rw [bernoulliRegMeasureQ]
+
 @[simp] theorem bernoulliRegMeasure_fiberIndicator (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (k : ℕ)
     (c : ℤ) (hc : ¬ (p : ℤ) ∣ c) (n : ℕ) (a : ZMod (p ^ n)) : bernoulliRegMeasure p hp2 k c hc
       (fiberIndicator ⟨toZModPow n, continuous_toZModPow n⟩ a) = Padic.lift
       (bernoulliRegDist p k c n a : ℚ_[p]) (norm_bernoulliRegDist_le_one hp2 hc k n a) := by
   rw [bernoulliRegMeasure, AbstractMeasure.padicMeasureOfCompatible_fiberIndicator]
+
 /-- Coercion to `ℚ_[p]` of `PadicInt.bernoulliRegMeasure` on a residue-ball indicator. -/
 theorem coe_bernoulliRegMeasure_fiberIndicator (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (k : ℕ)
     (c : ℤ) (hc : ¬ (p : ℤ) ∣ c) (n : ℕ) (a : ZMod (p ^ n)) : (bernoulliRegMeasure p hp2 k c hc
       (fiberIndicator ⟨toZModPow n, continuous_toZModPow n⟩ a) : ℚ_[p]) =
       (bernoulliRegDist p k c n a : ℚ_[p]) := by simp
+
 @[simp] theorem bernoulliRegMeasureQ_fiberIndicator (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (k : ℕ)
     (c : ℤ) (hc : ¬ (p : ℤ) ∣ c) (n : ℕ) (a : ZMod (p ^ n)) : bernoulliRegMeasureQ p hp2 k c hc
       (fiberIndicator ⟨toZModPow n, continuous_toZModPow n⟩ a) =
@@ -873,6 +886,7 @@ theorem coe_bernoulliRegMeasure_fiberIndicator (p : ℕ) [Fact p.Prime] (hp2 : p
   rw [bernoulliRegMeasureQ_def, ← AbstractMeasure.finiteProjection_apply,
     AbstractMeasure.finiteProjection_extendCoefficients, Finsupp.mapRange_apply,
     AbstractMeasure.finiteProjection_apply, bernoulliRegMeasure_fiberIndicator]; simp
+
 @[simp] theorem bernoulliRegMeasure_zero (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (c : ℤ)
     (hc : ¬ (p : ℤ) ∣ c) : bernoulliRegMeasure p hp2 0 c hc = 0 := by
   refine AbstractMeasure.padicMeasure_ext_fiberIndicator fun n a ↦ PadicInt.coe_inj.mp ?_
@@ -1436,10 +1450,12 @@ theorem kubotaLeopoldtNumerator_one_eq_log {p : ℕ} [hp : Fact p.Prime] (hp2 : 
 
 section Witnesses
 private instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 /-- Concrete $3$-adic benchmark witness: $E_{1, 2}(0 + 3\mathbb{Z}_3) = 1/2$. -/
 theorem bernoulliRegDist_three_witness_zero : bernoulliRegDist 3 1 2 1 0 = 1 / 2 := by
   rw [bernoulliRegDist_one]; simp only [Int.cast_ofNat]
   rw [show Ring.inverse (2 : ZMod (3 ^ 1)) * 0 = 0 by ring]; norm_num
+
 /-- Concrete $3$-adic benchmark witness: $E_{1, 2}(1 + 3\mathbb{Z}_3) = -1/2$. -/
 theorem bernoulliRegDist_three_witness_one : bernoulliRegDist 3 1 2 1 1 = -1 / 2 := by
   rw [bernoulliRegDist_one]; simp only [Int.cast_ofNat]
@@ -1447,6 +1463,7 @@ theorem bernoulliRegDist_three_witness_one : bernoulliRegDist 3 1 2 1 1 = -1 / 2
   rw [show Ring.inverse (2 : ZMod (3 ^ 1)) * 1 = 2 by
       change Ring.inverse (u : ZMod (3 ^ 1)) * 1 = 2; rw [Ring.inverse_unit, mul_one]; rfl,
     show (1 : ZMod (3 ^ 1)).val = 1 by decide, show (2 : ZMod (3 ^ 1)).val = 2 by decide]; norm_num
+
 /-- Non-vanishing $3$-adic witness: $\lambda_{1 + 3}(1) \ne 0$. -/
 theorem kubotaLeopoldtNumerator_oneAddPUnit_three_one_ne_zero :
     kubotaLeopoldtNumerator (oneAddPUnit 3) 1 ≠ 0 := by

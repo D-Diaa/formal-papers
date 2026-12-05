@@ -86,6 +86,7 @@ section DiagProj
 
 theorem diagProj_def {n R : Type*} [DecidableEq n] [Zero R] (M : Matrix n n R) :
     diagProj M = Matrix.diagonal M.diag := rfl
+
 @[simp, grind =]
 theorem diagProj_apply {n R : Type*} [DecidableEq n] [Zero R] (M : Matrix n n R) (i j : n) :
     diagProj M i j = if i = j then M i i else 0 := Matrix.diagonal_apply M.diag i j
@@ -100,28 +101,38 @@ theorem diagProj_apply {n R : Type*} [DecidableEq n] [Zero R] (M : Matrix n n R)
 
 @[simp] theorem diag_diagProj {n R : Type*} [DecidableEq n] [Zero R] (M : Matrix n n R) :
     (diagProj M).diag = M.diag := Matrix.diag_diagonal M.diag
+
 @[simp] theorem diagProj_diagonal {n R : Type*} [DecidableEq n] [Zero R] (d : n → R) :
     diagProj (Matrix.diagonal d) = Matrix.diagonal d := by rw [diagProj_def, Matrix.diag_diagonal]
+
 @[simp] theorem diagProj_idem {n R : Type*} [DecidableEq n] [Zero R] (M : Matrix n n R) :
     diagProj (diagProj M) = diagProj M := by
   rw [diagProj_def (diagProj M), diag_diagProj, ← diagProj_def]
+
 @[simp] theorem diagProj_zero {n R : Type*} [DecidableEq n] [Zero R] :
     diagProj (0 : Matrix n n R) = 0 := Matrix.diagonal_zero
+
 @[simp] theorem diagProj_one {n R : Type*} [DecidableEq n] [Zero R] [One R] :
     diagProj (1 : Matrix n n R) = 1 := by rw [diagProj_def, Matrix.diag_one, Matrix.diagonal_one']
+
 @[simp] theorem diagProj_add {n R : Type*} [DecidableEq n] [AddZeroClass R] (M N : Matrix n n R) :
     diagProj (M + N) = diagProj M + diagProj N := (Matrix.diagonal_add M.diag N.diag).symm
+
 @[simp] theorem diagProj_neg {n R : Type*} [DecidableEq n] [NegZeroClass R] (M : Matrix n n R) :
     diagProj (-M) = -diagProj M := (Matrix.diagonal_neg M.diag).symm
+
 @[simp] theorem diagProj_sub {n R : Type*} [DecidableEq n] [SubNegZeroMonoid R]
     (M N : Matrix n n R) :
     diagProj (M - N) = diagProj M - diagProj N := (Matrix.diagonal_sub M.diag N.diag).symm
+
 @[simp] theorem diagProj_smul {n S R : Type*} [DecidableEq n] [Zero R] [SMulZeroClass S R]
     (c : S) (M : Matrix n n R) :
     diagProj (c • M) = c • diagProj M := Matrix.diagonal_smul c M.diag
+
 @[simp] theorem mul_diagProj {m n R : Type*} [Fintype n] [DecidableEq n]
     [NonUnitalNonAssocSemiring R] (A : Matrix m n R) (M : Matrix n n R) (i : m) (j : n) :
     (A * diagProj M) i j = A i j * M j j := Matrix.mul_diagonal M.diag A i j
+
 @[simp] theorem diagProj_mul {m n R : Type*} [Fintype m] [DecidableEq m]
     [NonUnitalNonAssocSemiring R] (M : Matrix m m R) (B : Matrix m n R) (i : m) (j : n) :
     (diagProj M * B) i j = M i i * B i j := Matrix.diagonal_mul M.diag B i j
@@ -192,6 +203,7 @@ product of `n` unit spheres `Metric.sphere (0 : EuclideanSpace ℝ r) 1` given c
 @[simp] theorem obliqueSphereHomeomorph_apply {r n : Type*} [Fintype r]
     (A : unitColNormSet r n) (j : n) :
     (obliqueSphereHomeomorph r n A j : EuclideanSpace ℝ r) = WithLp.toLp 2 (A.1.col j) := rfl
+
 @[simp] theorem obliqueSphereHomeomorph_symm_apply {r n : Type*} [Fintype r]
     (s : n → Metric.sphere (0 : EuclideanSpace ℝ r) 1) (i : r) (j : n) :
     ((obliqueSphereHomeomorph r n).symm s : Matrix r n ℝ) i j =
@@ -248,6 +260,7 @@ variable {r n : Type*} [Fintype r] [Fintype n] [DecidableEq n]
 
 theorem obliqueTangentSubspace_def (A : Matrix r n ℝ) :
     (obliqueTangentSubspace A : Set (Matrix r n ℝ)) = {Z | diagProj (Aᵀ * Z) = 0} := rfl
+
 @[simp, grind =] theorem mem_obliqueTangentSubspace_iff {A Z : Matrix r n ℝ} :
     Z ∈ obliqueTangentSubspace A ↔ diagProj (Aᵀ * Z) = 0 := Iff.rfl
 
@@ -273,6 +286,7 @@ theorem mem_obliqueTangentSubspace_iff_forall_sum {A Z : Matrix r n ℝ} :
 
 theorem obliqueNormalSubspace_def (A : Matrix r n ℝ) :
     (obliqueNormalSubspace A : Set (Matrix r n ℝ)) = {N | ∃ d, N = A * Matrix.diagonal d} := rfl
+
 @[grind =] theorem mem_obliqueNormalSubspace_iff {A N : Matrix r n ℝ} :
     N ∈ obliqueNormalSubspace A ↔ ∃ d : n → ℝ, N = A * Matrix.diagonal d := Iff.rfl
 
@@ -306,18 +320,23 @@ theorem obliqueNormalSubspace_le_orthogonal (A : Matrix r n ℝ) :
 
 theorem obliqueNormalProj_def (A Z : Matrix r n ℝ) :
     obliqueNormalProj A Z = A * diagProj (Aᵀ * Z) := rfl
+
 @[simp] theorem obliqueNormalProj_zero_right (A : Matrix r n ℝ) : obliqueNormalProj A 0 = 0 := by
   simp [obliqueNormalProj_def]
+
 @[simp] theorem obliqueNormalProj_neg_right (A Z : Matrix r n ℝ) :
     obliqueNormalProj A (-Z) = -obliqueNormalProj A Z := by simp [obliqueNormalProj_def]
+
 @[simp] theorem obliqueNormalProj_add_right (A Z₁ Z₂ : Matrix r n ℝ) :
     obliqueNormalProj A (Z₁ + Z₂) = obliqueNormalProj A Z₁ + obliqueNormalProj A Z₂ := by
   rw [obliqueNormalProj_def, obliqueNormalProj_def, obliqueNormalProj_def,
     Matrix.mul_add, diagProj_add, Matrix.mul_add]
+
 @[simp] theorem obliqueNormalProj_sub_right (A Z₁ Z₂ : Matrix r n ℝ) :
     obliqueNormalProj A (Z₁ - Z₂) = obliqueNormalProj A Z₁ - obliqueNormalProj A Z₂ := by
   rw [obliqueNormalProj_def, obliqueNormalProj_def, obliqueNormalProj_def,
     Matrix.mul_sub, diagProj_sub, Matrix.mul_sub]
+
 @[simp] theorem obliqueNormalProj_smul_right (A : Matrix r n ℝ) (c : ℝ) (Z : Matrix r n ℝ) :
     obliqueNormalProj A (c • Z) = c • obliqueNormalProj A Z := by
   rw [obliqueNormalProj_def, obliqueNormalProj_def, Matrix.mul_smul, diagProj_smul,
@@ -330,20 +349,25 @@ theorem obliqueNormalProj_def (A Z : Matrix r n ℝ) :
 
 theorem obliqueTangentProj_def (A Z : Matrix r n ℝ) :
     obliqueTangentProj A Z = Z - A * diagProj (Aᵀ * Z) := rfl
+
 @[simp] theorem obliqueTangentProj_zero_right (A : Matrix r n ℝ) : obliqueTangentProj A 0 = 0 := by
   simp [obliqueTangentProj_def]
+
 @[simp] theorem obliqueTangentProj_neg_right (A Z : Matrix r n ℝ) :
     obliqueTangentProj A (-Z) = -obliqueTangentProj A Z := by
   rw [obliqueTangentProj_def, obliqueTangentProj_def, Matrix.mul_neg, diagProj_neg,
     Matrix.mul_neg, sub_neg_eq_add, neg_sub]; abel
+
 @[simp] theorem obliqueTangentProj_add_right (A Z₁ Z₂ : Matrix r n ℝ) :
     obliqueTangentProj A (Z₁ + Z₂) = obliqueTangentProj A Z₁ + obliqueTangentProj A Z₂ := by
   rw [obliqueTangentProj_def, obliqueTangentProj_def, obliqueTangentProj_def,
     Matrix.mul_add, diagProj_add, Matrix.mul_add]; abel
+
 @[simp] theorem obliqueTangentProj_sub_right (A Z₁ Z₂ : Matrix r n ℝ) :
     obliqueTangentProj A (Z₁ - Z₂) = obliqueTangentProj A Z₁ - obliqueTangentProj A Z₂ := by
   rw [obliqueTangentProj_def, obliqueTangentProj_def, obliqueTangentProj_def,
     Matrix.mul_sub, diagProj_sub, Matrix.mul_sub]; abel
+
 @[simp] theorem obliqueTangentProj_smul_right (A : Matrix r n ℝ) (c : ℝ) (Z : Matrix r n ℝ) :
     obliqueTangentProj A (c • Z) = c • obliqueTangentProj A Z := by
   rw [obliqueTangentProj_def, obliqueTangentProj_def, Matrix.mul_smul, diagProj_smul,
@@ -603,6 +627,7 @@ variable {r n : Type*} [Fintype r] [Fintype n] [DecidableEq n]
 theorem obliqueMetricRetraction_def (A Z : Matrix r n ℝ) :
     obliqueMetricRetraction A Z =
       (A + Z) * Matrix.diagonal fun j ↦ (Real.sqrt (((A + Z)ᵀ * (A + Z)) j j))⁻¹ := rfl
+
 @[simp, grind =] theorem obliqueMetricRetraction_apply (A Z : Matrix r n ℝ) (i : r) (j : n) :
     obliqueMetricRetraction A Z i j =
       (A i j + Z i j) * (Real.sqrt (((A + Z)ᵀ * (A + Z)) j j))⁻¹ := by
@@ -689,6 +714,7 @@ section SimplexSet
 
 theorem unitSimplexColSet_def (r n : Type*) [Fintype r] :
     unitSimplexColSet r n = {H : Matrix r n ℝ | (∀ i j, 0 ≤ H i j) ∧ ∀ j, ∑ i, H i j = 1} := rfl
+
 @[grind =] theorem mem_unitSimplexColSet_iff {r n : Type*} [Fintype r] {H : Matrix r n ℝ} :
     H ∈ unitSimplexColSet r n ↔ (∀ i j, 0 ≤ H i j) ∧ ∀ j, ∑ i, H i j = 1 := Iff.rfl
 
@@ -829,13 +855,17 @@ private lemma one_mem_unitSimplexColSet_fin2 :
     (1 : Matrix (Fin 2) (Fin 2) ℝ) ∈ unitSimplexColSet (Fin 2) (Fin 2) :=
   ⟨fun i j ↦ by fin_cases i <;> fin_cases j <;> simp,
    fun j ↦ by fin_cases j <;> simp [Matrix.one_apply]⟩
+
 private lemma lHalfQuasiNorm_one_fin2 : lHalfQuasiNorm (1 : Matrix (Fin 2) (Fin 2) ℝ) = 2 := by
   simp [lHalfQuasiNorm_def, Fin.sum_univ_two, Matrix.one_apply]; norm_num
+
 private def swapSimplexFin2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = j then 0 else 1
+
 private lemma swapSimplexFin2_mem_unitSimplexColSet :
     swapSimplexFin2 ∈ unitSimplexColSet (Fin 2) (Fin 2) :=
   ⟨fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [swapSimplexFin2],
    fun j ↦ by fin_cases j <;> simp [swapSimplexFin2]⟩
+
 private lemma lHalfQuasiNorm_swapSimplexFin2 : lHalfQuasiNorm swapSimplexFin2 = 2 := by
   simp [lHalfQuasiNorm_def, swapSimplexFin2, Fin.sum_univ_two]; norm_num
 

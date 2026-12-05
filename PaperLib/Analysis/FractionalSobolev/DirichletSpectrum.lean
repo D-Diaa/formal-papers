@@ -146,9 +146,13 @@ instance : SMul ℤ (DirichletSpace hs₀ hs₁ hΩ) where
   smul n u := ⟨n • u.val, (zeroOutsideSubmodule E s Ω).toAddSubgroup.zsmul_mem u.mem n⟩
 
 @[simp] theorem val_zero : (0 : DirichletSpace hs₀ hs₁ hΩ).val = 0 := by rfl
+
 @[simp] theorem val_add (u v : DirichletSpace hs₀ hs₁ hΩ) : (u + v).val = u.val + v.val := by rfl
+
 @[simp] theorem val_neg (u : DirichletSpace hs₀ hs₁ hΩ) : (-u).val = -u.val := by rfl
+
 @[simp] theorem val_sub (u v : DirichletSpace hs₀ hs₁ hΩ) : (u - v).val = u.val - v.val := by rfl
+
 @[simp] theorem val_smul (c : ℝ) (u : DirichletSpace hs₀ hs₁ hΩ) :
     (c • u).val = c • u.val := by rfl
 

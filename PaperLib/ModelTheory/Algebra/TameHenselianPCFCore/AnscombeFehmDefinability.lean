@@ -319,8 +319,11 @@ private lemma isSpecial_of_relativized_pred {L₀ L : Language.{0, 0}} (ι : L�
 /-! ### 2. Two-Field Language and Special-Model Transfer -/
 
 private inductive TFFun0 | zeroA | oneA | zeroB | oneB deriving DecidableEq
+
 private inductive TFFun1 | neg | resMap deriving DecidableEq
+
 private inductive TFFun2 | add | mul deriving DecidableEq
+
 private inductive TFRel1 | predA | predB | predE | predV deriving DecidableEq
 
 private abbrev twoFieldLang : Language.{0, 0} where
@@ -470,15 +473,19 @@ private lemma henselian_of_ringEquiv {R S : Type*} [_root_.CommRing R] [_root_.C
       (by simpa using hu.map e.symm.toRingHom)
 
 private lemma vec1_of_fun {α : Type*} (f : Fin 1 → α) : f = ![f 0] := by ext i; fin_cases i; rfl
+
 private lemma vec2_of_fun {α : Type*} (f : Fin 2 → α) : f = ![f 0, f 1] := by
   ext i; fin_cases i <;> rfl
+
 private lemma funMap_eq_elim0 {M : Type u} [twoFieldLang.Structure M] (c : TFFun0) (xs : Fin 0 →
     M) :
     Structure.funMap (L := twoFieldLang) c xs = Structure.funMap (L := twoFieldLang) c Fin.elim0 :=
   congrArg _ (Subsingleton.elim _ _)
+
 private lemma funMap_eq_vec1 {M : Type u} [twoFieldLang.Structure M] (f : TFFun1) (xs : Fin 1 → M) :
     Structure.funMap (L := twoFieldLang) f xs = Structure.funMap (L := twoFieldLang) f ![xs 0] :=
   congrArg _ (vec1_of_fun xs)
+
 private lemma funMap_eq_vec2 {M : Type u} [twoFieldLang.Structure M] (f : TFFun2) (xs : Fin 2 → M) :
     Structure.funMap (L := twoFieldLang) f xs = Structure.funMap (L :=
       twoFieldLang) f ![xs 0, xs 1] :=

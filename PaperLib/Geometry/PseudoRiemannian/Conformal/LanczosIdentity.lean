@@ -110,24 +110,30 @@ def traceFreePart (g : BilinForm K V) (hnd : g.Nondegenerate) (B : BilinForm K V
 
 theorem traceFreePart_def (g : BilinForm K V) (hnd : g.Nondegenerate) (B : BilinForm K V) :
     g.traceFreePart hnd B = B - (g.metricTrace hnd B / (Module.finrank K V : K)) • g := by rfl
+
 @[simp, grind =] theorem traceFreePart_apply (g : BilinForm K V) (hnd : g.Nondegenerate)
     (B : BilinForm K V) (u v : V) :
     g.traceFreePart hnd B u v =
       B u v - (g.metricTrace hnd B / (Module.finrank K V : K)) * g u v := by
   simp [traceFreePart_def]
+
 @[simp] theorem traceFreePart_zero (g : BilinForm K V) (hnd : g.Nondegenerate) :
     g.traceFreePart hnd 0 = 0 := by simp [traceFreePart_def]
+
 @[simp] theorem traceFreePart_add (g : BilinForm K V) (hnd : g.Nondegenerate)
     (B₁ B₂ : BilinForm K V) :
     g.traceFreePart hnd (B₁ + B₂) = g.traceFreePart hnd B₁ + g.traceFreePart hnd B₂ := by
   ext u v; simp only [traceFreePart_apply, add_apply, metricTrace_add, add_div]; ring
+
 @[simp] theorem traceFreePart_neg (g : BilinForm K V) (hnd : g.Nondegenerate) (B : BilinForm K V) :
     g.traceFreePart hnd (-B) = -g.traceFreePart hnd B := by
   ext u v; simp only [traceFreePart_apply, neg_apply, metricTrace_neg, neg_div]; ring
+
 @[simp] theorem traceFreePart_sub (g : BilinForm K V) (hnd : g.Nondegenerate)
     (B₁ B₂ : BilinForm K V) :
     g.traceFreePart hnd (B₁ - B₂) = g.traceFreePart hnd B₁ - g.traceFreePart hnd B₂ := by
   ext u v; simp only [traceFreePart_apply, sub_apply, metricTrace_sub, sub_div]; ring
+
 @[simp] theorem traceFreePart_smul (g : BilinForm K V) (hnd : g.Nondegenerate) (c : K)
     (B : BilinForm K V) : g.traceFreePart hnd (c • B) = c • g.traceFreePart hnd B := by
   ext u v
@@ -395,12 +401,15 @@ variable {g : BilinForm K V} {hnd : g.Nondegenerate} {W : V →ₗ[K] V →ₗ[K
 /-- First-pair antisymmetry of an algebraic Weyl tensor. -/
 theorem antisymm_first (hW : g.IsAlgebraicWeyl hnd W) (u v w z : V) :
     W u v w z = -W v u w z := hW.1 u v w z
+
 /-- Last-pair antisymmetry of an algebraic Weyl tensor. -/
 theorem antisymm_last (hW : g.IsAlgebraicWeyl hnd W) (u v w z : V) :
     W u v w z = -W u v z w := hW.2.1 u v w z
+
 /-- Pair-interchange symmetry of an algebraic Weyl tensor. -/
 theorem swap_pairs (hW : g.IsAlgebraicWeyl hnd W) (u v w z : V) :
     W u v w z = W w z u v := hW.2.2.1 u v w z
+
 /-- Vanishing of the `(1, 4)`-metric trace of an algebraic Weyl tensor. -/
 theorem metricTrace_eq_zero (hW : g.IsAlgebraicWeyl hnd W) (u v : V) :
     g.metricTrace hnd ((W.flip u).flip v) = 0 := hW.2.2.2 u v
@@ -552,6 +561,7 @@ theorem weylQuadContract_eq_sum_pseudoOrthonormal {ι : Type*} [Fintype ι] [Dec
 @[simp] theorem weylQuadContract_zero (g : BilinForm K V) (hnd : g.Nondegenerate) :
     g.weylQuadContract hnd 0 = 0 := by
   ext u v; rw [weylQuadContract_eq_sum_dualBasis g hnd 0 (Module.finBasis K V) u v]; simp
+
 @[simp] theorem weylQuadContract_neg (g : BilinForm K V) (hnd : g.Nondegenerate)
     (W : V →ₗ[K] V →ₗ[K] V →ₗ[K] V →ₗ[K] K) :
     g.weylQuadContract hnd (-W) = g.weylQuadContract hnd W := by
@@ -559,6 +569,7 @@ theorem weylQuadContract_eq_sum_pseudoOrthonormal {ι : Type*} [Fintype ι] [Dec
   rw [weylQuadContract_eq_sum_dualBasis g hnd (-W) (Module.finBasis K V) u v,
     weylQuadContract_eq_sum_dualBasis g hnd W (Module.finBasis K V) u v]
   simp only [LinearMap.neg_apply, neg_mul_neg]
+
 @[simp] theorem weylQuadContract_smul (g : BilinForm K V) (hnd : g.Nondegenerate) (c : K)
     (W : V →ₗ[K] V →ₗ[K] V →ₗ[K] V →ₗ[K] K) :
     g.weylQuadContract hnd (c • W) = (c ^ 2) • g.weylQuadContract hnd W := by
@@ -630,10 +641,12 @@ theorem weylQuadScalar_eq_sum_pseudoOrthonormal {ι : Type*} [Fintype ι] [Decid
 @[simp] theorem weylQuadScalar_zero (g : BilinForm K V) (hnd : g.Nondegenerate) :
     g.weylQuadScalar hnd 0 = 0 := by
   rw [weylQuadScalar_def, weylQuadContract_zero, metricTrace_zero]
+
 @[simp] theorem weylQuadScalar_neg (g : BilinForm K V) (hnd : g.Nondegenerate)
     (W : V →ₗ[K] V →ₗ[K] V →ₗ[K] V →ₗ[K] K) :
     g.weylQuadScalar hnd (-W) = g.weylQuadScalar hnd W := by
   rw [weylQuadScalar_def, weylQuadContract_neg, ← weylQuadScalar_def]
+
 @[simp] theorem weylQuadScalar_smul (g : BilinForm K V) (hnd : g.Nondegenerate) (c : K)
     (W : V →ₗ[K] V →ₗ[K] V →ₗ[K] V →ₗ[K] K) :
     g.weylQuadScalar hnd (c • W) = c ^ 2 * g.weylQuadScalar hnd W := by
@@ -661,8 +674,10 @@ section LanczosFour
 
 private def weylCanonPair (f : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (a b c d : Fin 4) : ℝ :=
   if a < c ∨ (a = c ∧ b ≤ d) then f a b c d else f c d a b
+
 private def weylCanonLast (f : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (a b k l : Fin 4) : ℝ :=
   if k = l then 0 else if k < l then weylCanonPair f a b k l else -weylCanonPair f a b l k
+
 private def weylCanon (f : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (i j k l : Fin 4) : ℝ :=
   if i = j then 0 else if i < j then weylCanonLast f i j k l else -weylCanonLast f j i k l
 
@@ -877,6 +892,7 @@ private theorem diagBilinForm_isSymm {m : ℕ} (w : Fin m → ℝ) : (diagBilinF
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 private def minkowskiSign (n : ℕ) (i : Fin (n + 1)) : ℝ := if i = 0 then -1 else 1
+
 private theorem minkowskiSign_sq (n : ℕ) (i : Fin (n + 1)) : minkowskiSign n i ^ 2 = 1 := by
   dsimp only [minkowskiSign]; split_ifs <;> norm_num
 
@@ -909,19 +925,25 @@ private theorem minkowskiFormSucc_nondegenerate (n : ℕ) : (minkowskiFormSucc n
 
 /-- The 4-dimensional Minkowski bilinear form of signature `(-, +, +, +)` on `Fin 4 → ℝ`. -/
 def minkowskiForm4 : BilinForm ℝ (Fin 4 → ℝ) := minkowskiFormSucc 3
+
 @[simp, grind =] theorem minkowskiForm4_apply (u v : Fin 4 → ℝ) :
     minkowskiForm4 u v = ∑ i : Fin 4, (if i = 0 then -1 else 1) * u i * v i := by rfl
+
 /-- Symmetry of `minkowskiForm4`. -/
 theorem minkowskiForm4_isSymm : minkowskiForm4.IsSymm := diagBilinForm_isSymm _
+
 /-- Nondegeneracy of `minkowskiForm4`. -/
 theorem minkowskiForm4_nondegenerate : minkowskiForm4.Nondegenerate :=
   minkowskiFormSucc_nondegenerate 3
 
 private def planeForm01 : BilinForm ℝ (Fin 4 → ℝ) :=
   diagBilinForm fun i ↦ if i = 0 then -1 else if i = 1 then 1 else 0
+
 private def planeForm23 : BilinForm ℝ (Fin 4 → ℝ) :=
   diagBilinForm fun i ↦ if i = 2 ∨ i = 3 then 1 else 0
+
 private theorem planeForm01_isSymm : planeForm01.IsSymm := diagBilinForm_isSymm _
+
 private theorem planeForm23_isSymm : planeForm23.IsSymm := diagBilinForm_isSymm _
 
 /-- Concrete 4-dimensional Lorentzian algebraic Weyl tensor on `(Fin 4 → ℝ, minkowskiForm4)`
@@ -992,10 +1014,13 @@ theorem weylQuadScalar_lorentzWeylWitness4_ne_zero :
 
 /-- The 5-dimensional Minkowski bilinear form of signature `(-, +, +, +, +)` on `Fin 5 → ℝ`. -/
 def minkowskiForm5 : BilinForm ℝ (Fin 5 → ℝ) := minkowskiFormSucc 4
+
 @[simp, grind =] theorem minkowskiForm5_apply (u v : Fin 5 → ℝ) :
     minkowskiForm5 u v = ∑ i : Fin 5, (if i = 0 then -1 else 1) * u i * v i := by rfl
+
 /-- Symmetry of `minkowskiForm5`. -/
 theorem minkowskiForm5_isSymm : minkowskiForm5.IsSymm := diagBilinForm_isSymm _
+
 /-- Nondegeneracy of `minkowskiForm5`. -/
 theorem minkowskiForm5_nondegenerate : minkowskiForm5.Nondegenerate :=
   minkowskiFormSucc_nondegenerate 4
@@ -1006,7 +1031,9 @@ private theorem minkowskiForm5_single_four :
   simp [minkowskiSign]
 
 private def proj5to4 : (Fin 5 → ℝ) →ₗ[ℝ] (Fin 4 → ℝ) := LinearMap.funLeft ℝ ℝ Fin.castSucc
+
 private def planeForm01_5 : BilinForm ℝ (Fin 5 → ℝ) := planeForm01.compl₁₂ proj5to4 proj5to4
+
 private def planeForm23_5 : BilinForm ℝ (Fin 5 → ℝ) := planeForm23.compl₁₂ proj5to4 proj5to4
 
 /-- Concrete 5-dimensional Lorentzian algebraic Weyl tensor on `(Fin 5 → ℝ, minkowskiForm5)`

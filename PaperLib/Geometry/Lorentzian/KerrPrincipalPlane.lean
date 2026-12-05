@@ -35,32 +35,39 @@ namespace Lorentzian
 section Helpers
 
 private lemma fin4_cases (i : Fin 4) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by fin_cases i <;> decide
+
 private lemma sum2_congr {ι₁ ι₂ α : Type*} [Fintype ι₁] [Fintype ι₂] [AddCommMonoid α]
     {f g : ι₁ → ι₂ → α} (h : ∀ i j, f i j = g i j) : ∑ i, ∑ j, f i j = ∑ i, ∑ j, g i j :=
   Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ h i j
+
 private def prodBilinComplex {V : Type*} [AddCommGroup V] [Module ℝ V] (f₁ f₂ : V →ₗ[ℝ] ℂ) :
     V →ₗ[ℝ] V →ₗ[ℝ] ℂ :=
   LinearMap.mk₂ ℝ (fun x y ↦ f₁ x * f₂ y) (fun _ _ _ ↦ by simp [add_mul])
     (fun _ _ _ ↦ by simp [Complex.real_smul, mul_assoc]) (fun _ _ _ ↦ by simp [mul_add])
     (fun _ _ _ ↦ by simp [Complex.real_smul, mul_left_comm])
+
 private def ofRealBilin {V : Type*} [AddCommGroup V] [Module ℝ V] (B : BilinForm ℝ V) :
     V →ₗ[ℝ] V →ₗ[ℝ] ℂ :=
   LinearMap.mk₂ ℝ (fun a b ↦ (B a b : ℂ)) (fun _ _ _ ↦ by simp)
     (fun _ _ _ ↦ by simp [Complex.real_smul]) (fun _ _ _ ↦ by simp)
     (fun _ _ _ ↦ by simp [Complex.real_smul])
+
 private def conjLinear {V : Type*} [AddCommGroup V] [Module ℝ V] (f : V →ₗ[ℝ] ℂ) : V →ₗ[ℝ] ℂ where
   toFun v := star (f v)
   map_add' _ _ := by simp
   map_smul' _ _ := by simp [Complex.real_smul]
+
 private def conjBilin {V : Type*} [AddCommGroup V] [Module ℝ V] (Φ : V →ₗ[ℝ] V →ₗ[ℝ] ℂ) :
     V →ₗ[ℝ] V →ₗ[ℝ] ℂ :=
   LinearMap.mk₂ ℝ (fun u v ↦ star (Φ u v)) (fun _ _ _ ↦ by simp)
     (fun _ _ _ ↦ by simp [Complex.real_smul]) (fun _ _ _ ↦ by simp)
     (fun _ _ _ ↦ by simp [Complex.real_smul])
+
 private def pullbackBilin {V W : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
     (L : V →ₗ[ℝ] W) (Ψ : W →ₗ[ℝ] W →ₗ[ℝ] ℂ) : V →ₗ[ℝ] V →ₗ[ℝ] ℂ :=
   LinearMap.mk₂ ℝ (fun u v ↦ Ψ (L u) (L v))
     (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp)
+
 private lemma sum_dualBasis_complex_eq {V ι₁ ι₂ : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V] [Fintype ι₁] [DecidableEq ι₁] [Fintype ι₂] [DecidableEq ι₂]
     (g : BilinForm ℝ V) (hnd : g.Nondegenerate) (L : V →ₗ[ℝ] V →ₗ[ℝ] ℂ)
@@ -74,6 +81,7 @@ private lemma sum_dualBasis_complex_eq {V ι₁ ι₂ : Type*} [AddCommGroup V] 
       |>.trans (g.metricTrace_eq_sum_dualBasis hnd (mb Complex.reCLM.toLinearMap) b₂)
   · simpa [mb] using (g.metricTrace_eq_sum_dualBasis hnd (mb Complex.imCLM.toLinearMap) b₁).symm
       |>.trans (g.metricTrace_eq_sum_dualBasis hnd (mb Complex.imCLM.toLinearMap) b₂)
+
 private lemma sum_dualBasis₂_complex_eq {V ι₁ ι₂ : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V] [Fintype ι₁] [DecidableEq ι₁] [Fintype ι₂] [DecidableEq ι₂]
     (g : BilinForm ℝ V) (hnd : g.Nondegenerate) (Φ Ψ : V →ₗ[ℝ] V →ₗ[ℝ] ℂ)
@@ -85,6 +93,7 @@ private lemma sum_dualBasis₂_complex_eq {V ι₁ ι₂ : Type*} [AddCommGroup 
     (prodBilinComplex (Φ (d₁ p)) (Ψ (b₁ p))) b₁ b₂).trans (Finset.sum_comm.trans
     ((Finset.sum_congr rfl fun q _ ↦ sum_dualBasis_complex_eq g hnd
       (prodBilinComplex (Φ.flip (d₂ q)) (Ψ.flip (b₂ q))) b₁ b₂).trans Finset.sum_comm))
+
 private lemma dualBasis_eq_pseudoOrthonormal {V ι : Type*} [AddCommGroup V] [Module ℝ V]
     [Finite ι] [DecidableEq ι] (g : BilinForm ℝ V) (hnd : g.Nondegenerate)
     (b : Module.Basis ι ℝ V) (ε : ι → ℝ) (hε : ∀ i, ε i ^ 2 = 1)
@@ -92,12 +101,15 @@ private lemma dualBasis_eq_pseudoOrthonormal {V ι : Type*} [AddCommGroup V] [Mo
     g.dualBasis hnd b i = ε i • b i := by
   refine congrFun ((g.dualBasis_eq_iff hnd b fun k ↦ ε k • b k).2 fun k j ↦ ?_) i
   rw [map_smul, LinearMap.smul_apply, smul_eq_mul, hb k j]; split_ifs <;> simp_all [← sq]
+
 private lemma dualBasis_eq_lorentzBasis {V : Type*} [AddCommGroup V] [Module ℝ V]
     (g : BilinForm ℝ V) (hnd : g.Nondegenerate) (e : Module.Basis (Fin 4) ℝ V)
     (he : ∀ i j : Fin 4, g (e i) (e j) = if i = j then lorentzSign4 i else 0) (i : Fin 4) :
     g.dualBasis hnd e i = lorentzSign4 i • e i :=
   dualBasis_eq_pseudoOrthonormal g hnd e lorentzSign4 lorentzSign4_sq he i
+
 private def delta4Z (i j k l r c : Fin 4) : ℤ := if ![i, j, k, l] c = r then 1 else 0
+
 private lemma basis_det_eq_delta {V : Type*} [AddCommGroup V] [Module ℝ V]
     (e : Module.Basis (Fin 4) ℝ V) (i j k l : Fin 4) :
     e.det ![e i, e j, e k, e l] = ((Matrix.of (delta4Z i j k l)).det : ℝ) := by
@@ -106,6 +118,7 @@ private lemma basis_det_eq_delta {V : Type*} [AddCommGroup V] [Module ℝ V]
     ext r c; have hv : ![e i, e j, e k, e l] c = e (![i, j, k, l] c) := by fin_cases c <;> rfl
     simp [Module.Basis.toMatrix_apply, hv, delta4Z, Finsupp.single_apply, eq_comm],
     ← RingHom.map_det (Int.castRingHom ℝ)]; rfl
+
 private def dualClosedC (ε : Fin 4 → ℝ) (f : Fin 4 → Fin 4 → ℂ) (c d : Fin 4) : ℂ :=
   match c, d with
   | 0, 1 => (ε 2 : ℂ) * (ε 3 : ℂ) * f 2 3 | 1, 0 => -((ε 2 : ℂ) * (ε 3 : ℂ) * f 2 3)
@@ -115,6 +128,7 @@ private def dualClosedC (ε : Fin 4 → ℝ) (f : Fin 4 → Fin 4 → ℂ) (c d 
   | 1, 3 => -((ε 0 : ℂ) * (ε 2 : ℂ) * f 0 2) | 3, 1 => (ε 0 : ℂ) * (ε 2 : ℂ) * f 0 2
   | 2, 3 => (ε 0 : ℂ) * (ε 1 : ℂ) * f 0 1 | 3, 2 => -((ε 0 : ℂ) * (ε 1 : ℂ) * f 0 1)
   | _, _ => 0
+
 private lemma dualSumC_eq_dualClosedC (ε : Fin 4 → ℝ) (f : Fin 4 → Fin 4 → ℂ)
     (hf : ∀ p q, f p q = -f q p) (c d : Fin 4) :
     (1 / 2 : ℂ) * ∑ p : Fin 4, ∑ q : Fin 4, (ε p : ℂ) * (ε q : ℂ) *
@@ -123,6 +137,7 @@ private lemma dualSumC_eq_dualClosedC (ε : Fin 4 → ℝ) (f : Fin 4 → Fin 4 
     rcases fin4_cases d with rfl | rfl | rfl | rfl <;>
     simp only [Fin.sum_univ_four, Fin.isValue, dualClosedC, Matrix.det_fin_four, Matrix.of_apply,
       delta4Z, hf 3 2, hf 3 1, hf 2 1, hf 3 0, hf 2 0, hf 1 0] <;> norm_num <;> ring
+
 private lemma dualClosedC_selfDual_hermitian_real {ε : Fin 4 → ℝ} (hε : ∀ i, ε i ^ 2 = 1)
     {f : Fin 4 → Fin 4 → ℂ} (hf0 : ∀ p, f p p = 0) (hf : ∀ p q, f p q = -f q p)
     (hsd : ∀ c d, dualClosedC ε f c d = Complex.I * f c d) (a b : Fin 4) :
@@ -224,6 +239,7 @@ private lemma dualBasis_conformalScaleNeZero {ι : Type*} [Finite ι] [Decidable
   have hdual := (g x).toBilinForm.apply_dualBasis_left (g.nondegenerate x) b k j
   simp only [ContinuousLinearMap.toBilinForm_apply] at hdual ⊢
   rw [map_smul, _root_.smul_apply, smul_eq_mul, ← hsc, hdual]
+
 private lemma dualBasis_isLocalIsometry {F H' N ι : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'} [TopologicalSpace N] [ChartedSpace H' N]
     [IsManifold J ∞ N] [Finite ι] [DecidableEq ι]
@@ -242,6 +258,7 @@ private lemma dualBasis_isLocalIsometry {F H' N ι : Type*} [NormedAddCommGroup 
   rw [ContinuousLinearMap.toBilinForm_apply,
     show (b.map e.toLinearEquiv) k = mfderiv I J f x (b k) by simp [← he], hf.apply_mfderiv]
   exact (g x).toBilinForm.apply_dualBasis_left (g.nondegenerate x) b j k
+
 private lemma signature_scale_pointwise {g g₀ : ContMDiffNondegenerateMetric (I := I) (M := M)}
     {x : M} {c : ℝ} (hc : c ≠ 0) (hscale : ∀ u v, g x u v = c ^ 2 * g₀ x u v) :
     g.signature x = g₀.signature x := by
@@ -252,6 +269,7 @@ private lemma signature_scale_pointwise {g g₀ : ContMDiffNondegenerateMetric (
       QuadraticForm.sigPos_smul_of_pos _ (sq_pos_of_ne_zero hc)])
     (by rw [g.signature_snd, g₀.signature_snd, hQ,
       QuadraticForm.sigNeg_smul_of_pos _ (sq_pos_of_ne_zero hc)])
+
 private lemma signature_isLocalIsometry {F H' N : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'} [TopologicalSpace N] [ChartedSpace H' N]
     [IsManifold J ∞ N] {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
@@ -268,6 +286,7 @@ private lemma signature_isLocalIsometry {F H' N : Type*} [NormedAddCommGroup F] 
          rw [hv, hf.apply_mfderiv] }⟩
   exact Prod.ext (by rw [g.signature_fst, g'.signature_fst]; exact heq.sigPos_eq)
     (by rw [g.signature_snd, g'.signature_snd]; exact heq.sigNeg_eq)
+
 private lemma exists_oriented_pseudoOrthonormalBasis [FiniteDimensional ℝ E]
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (o : TauCeti.Manifold.Orientation I M (Fin 4)) (x : M) :
@@ -287,6 +306,7 @@ private lemma exists_oriented_pseudoOrthonormalBasis [FiniteDimensional ℝ E]
   by_cases hij : i = j
   · subst hij; rcases hadj i with h | h <;> simp [e, h, hb₁]
   · rcases hadj i with hi | hi <;> rcases hadj j with hj | hj <;> simp [e, hi, hj, hb₁, hij]
+
 private lemma lorentzianVolumeForm_eq_det_of_pseudoOrthonormal [FiniteDimensional ℝ E]
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (o : TauCeti.Manifold.Orientation I M (Fin 4)) (x : M)
@@ -318,10 +338,12 @@ def principalBivectorNormSq (x : M) (Φ : TangentSpace I x →ₗ[ℝ] TangentSp
   ‖let b := Module.finBasis ℝ (TangentSpace I x)
    let d := (g x).toBilinForm.dualBasis (g.nondegenerate x) b
    ∑ i, ∑ j, Φ (d i) (d j) * Φ (b i) (b j)‖
+
 theorem principalBivectorNormSq_def (x : M) (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ) :
     principalBivectorNormSq g x Φ = ‖let b := Module.finBasis ℝ (TangentSpace I x)
       let d := (g x).toBilinForm.dualBasis (g.nondegenerate x) b
       ∑ i, ∑ j, Φ (d i) (d j) * Φ (b i) (b j)‖ := by rfl
+
 /-- Basis-independent dual-basis evaluation of `principalBivectorNormSq`. -/
 theorem principalBivectorNormSq_eq_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableEq ι] (x : M)
     (b : Module.Basis ι ℝ (TangentSpace I x))
@@ -330,6 +352,7 @@ theorem principalBivectorNormSq_eq_sum_dualBasis {ι : Type*} [Fintype ι] [Deci
       ∑ i, ∑ j, Φ (d i) (d j) * Φ (b i) (b j)‖ :=
   congrArg norm (sum_dualBasis₂_complex_eq (g x).toBilinForm (g.nondegenerate x) Φ Φ
     (Module.finBasis ℝ (TangentSpace I x)) b)
+
 /-- Evaluation of `principalBivectorNormSq` in any Lorentzian orthonormal basis `e`. -/
 theorem principalBivectorNormSq_eq_sum_lorentzBasis (x : M)
     (e : Module.Basis (Fin 4) ℝ (TangentSpace I x))
@@ -349,11 +372,13 @@ def principalBivectorHermitian (x : M)
   let b := Module.finBasis ℝ (TangentSpace I x)
   let d := (g x).toBilinForm.dualBasis (g.nondegenerate x) b
   ∑ j, Φ u (d j) * star (Φ (b j) v)
+
 theorem principalBivectorHermitian_def (x : M)
     (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ) (u v : TangentSpace I x) :
     principalBivectorHermitian g x Φ u v = let b := Module.finBasis ℝ (TangentSpace I x)
       let d := (g x).toBilinForm.dualBasis (g.nondegenerate x) b
       ∑ j, Φ u (d j) * star (Φ (b j) v) := by rfl
+
 /-- Basis-independent dual-basis evaluation of `principalBivectorHermitian`. -/
 theorem principalBivectorHermitian_eq_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableEq ι]
     (x : M) (b : Module.Basis ι ℝ (TangentSpace I x))
@@ -363,6 +388,7 @@ theorem principalBivectorHermitian_eq_sum_dualBasis {ι : Type*} [Fintype ι] [D
       ∑ j, Φ u (d j) * star (Φ (b j) v) :=
   sum_dualBasis_complex_eq (g x).toBilinForm (g.nondegenerate x)
     (prodBilinComplex (Φ u) (conjLinear (Φ.flip v))) (Module.finBasis ℝ (TangentSpace I x)) b
+
 /-- Evaluation of `principalBivectorHermitian` in any Lorentzian orthonormal basis `e`. -/
 theorem principalBivectorHermitian_eq_sum_lorentzBasis (x : M)
     (e : Module.Basis (Fin 4) ℝ (TangentSpace I x))
@@ -374,12 +400,14 @@ theorem principalBivectorHermitian_eq_sum_lorentzBasis (x : M)
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [dualBasis_eq_lorentzBasis (g x).toBilinForm (g.nondegenerate x) e he j, map_smul,
       Complex.real_smul]
+
 private def principalBivectorHermitianBilin (x : M)
     (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ) :
     TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ :=
   let b := Module.finBasis ℝ (TangentSpace I x)
   ∑ j, prodBilinComplex (Φ.flip ((g x).toBilinForm.dualBasis (g.nondegenerate x) b j))
     (conjLinear (Φ (b j)))
+
 private lemma principalBivectorHermitianBilin_apply (x : M)
     (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ) (u v : TangentSpace I x) :
     principalBivectorHermitianBilin g x Φ u v = principalBivectorHermitian g x Φ u v := by
@@ -391,22 +419,27 @@ private lemma principalBivectorHermitianBilin_apply (x : M)
 def principalVMinusForm (x : M) (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ)
     (u v : TangentSpace I x) : ℂ :=
   (principalBivectorNormSq g x Φ : ℂ) * (g x u v : ℂ) + 4 * principalBivectorHermitian g x Φ u v
+
 theorem principalVMinusForm_def (x : M) (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ)
     (u v : TangentSpace I x) : principalVMinusForm g x Φ u v =
       (principalBivectorNormSq g x Φ : ℂ) * (g x u v : ℂ) +
         4 * principalBivectorHermitian g x Φ u v := by rfl
+
 @[simp, grind =] theorem principalVMinusForm_apply (x : M)
     (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ) (u v : TangentSpace I x) :
     principalVMinusForm g x Φ u v = (principalBivectorNormSq g x Φ : ℂ) * (g x u v : ℂ) +
       4 * principalBivectorHermitian g x Φ u v := by rfl
+
 private def principalVMinusFormBilin (x : M) (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ) :
     TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ :=
   (principalBivectorNormSq g x Φ : ℂ) • ofRealBilin (g x).toBilinForm +
     (4 : ℂ) • principalBivectorHermitianBilin g x Φ
+
 private lemma principalVMinusFormBilin_apply (x : M)
     (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ) (u v : TangentSpace I x) :
     principalVMinusFormBilin g x Φ u v = principalVMinusForm g x Φ u v := by
   simp [principalVMinusFormBilin, ofRealBilin, principalBivectorHermitianBilin_apply]
+
 /-- If `principalVMinusForm g x Φ (b i) v = 0` on a basis `b`, it vanishes for every vector `u`. -/
 theorem principalVMinusForm_eq_zero_of_basis {ι : Type*} (x : M)
     (b : Module.Basis ι ℝ (TangentSpace I x)) (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ)
@@ -422,11 +455,13 @@ def principalVMinusContraction (x : M) (Φ : TangentSpace I x →ₗ[ℝ] Tangen
   let b := Module.finBasis ℝ (TangentSpace I x)
   let d := (g x).toBilinForm.dualBasis (g.nondegenerate x) b
   ∑ i, principalVMinusForm g x Φ u (d i) * α (b i)
+
 theorem principalVMinusContraction_def (x : M) (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ)
     (α : TangentSpace I x →L[ℝ] ℂ) (u : TangentSpace I x) :
     principalVMinusContraction g x Φ α u = let b := Module.finBasis ℝ (TangentSpace I x)
       let d := (g x).toBilinForm.dualBasis (g.nondegenerate x) b
       ∑ i, principalVMinusForm g x Φ u (d i) * α (b i) := by rfl
+
 /-- Basis-independent dual-basis evaluation of `principalVMinusContraction`. -/
 theorem principalVMinusContraction_eq_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableEq ι]
     (x : M) (b : Module.Basis ι ℝ (TangentSpace I x))
@@ -441,6 +476,7 @@ theorem principalVMinusContraction_eq_sum_dualBasis {ι : Type*} [Fintype ι] [D
     sum_dualBasis_complex_eq (g x).toBilinForm (g.nondegenerate x)
       (prodBilinComplex (principalVMinusFormBilin g x Φ u) α.toLinearMap)
       (Module.finBasis ℝ (TangentSpace I x)) b
+
 /-- Evaluation of `principalVMinusContraction` in any Lorentzian orthonormal basis `e`. -/
 theorem principalVMinusContraction_eq_sum_lorentzBasis (x : M)
     (e : Module.Basis (Fin 4) ℝ (TangentSpace I x))
@@ -453,6 +489,7 @@ theorem principalVMinusContraction_eq_sum_lorentzBasis (x : M)
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [dualBasis_eq_lorentzBasis (g x).toBilinForm (g.nondegenerate x) e he i,
       ← principalVMinusFormBilin_apply, map_smul, Complex.real_smul, principalVMinusFormBilin_apply]
+
 /-- Right `ℂ`-scalar linearity of `principalVMinusContraction`. -/
 @[simp] theorem principalVMinusContraction_smul_right (x : M)
     (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ) (c : ℂ)
@@ -460,6 +497,7 @@ theorem principalVMinusContraction_eq_sum_lorentzBasis (x : M)
     principalVMinusContraction g x Φ (c • α) u = c * principalVMinusContraction g x Φ α u := by
   simp only [principalVMinusContraction_def, _root_.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- `ℝ`-linearity of `principalVMinusContraction` in the tangent vector `u`. -/
 theorem principalVMinusContraction_add_vec (x : M)
     (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ)
@@ -468,6 +506,7 @@ theorem principalVMinusContraction_add_vec (x : M)
       principalVMinusContraction g x Φ α u₁ + principalVMinusContraction g x Φ α u₂ := by
   simp only [principalVMinusContraction_def, ← principalVMinusFormBilin_apply, map_add,
     LinearMap.add_apply, add_mul, Finset.sum_add_distrib]
+
 /-- `ℝ`-scalar homogeneity of `principalVMinusContraction` in the tangent vector `u`. -/
 theorem principalVMinusContraction_smul_vec (x : M)
     (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ)
@@ -580,6 +619,7 @@ def IsPrincipalSelfDualBivectorAt [T2Space M]
     (o : TauCeti.Manifold.Orientation I M (Fin 4)) (x : M) (Φ : SelfDualBivector g o x) : Prop :=
   Φ ∈ LinearMap.ker (selfDualWeylEndo g o x +
     (2 * weylScalarW g o x) • (1 : Module.End ℂ (SelfDualBivector g o x)))
+
 theorem isPrincipalSelfDualBivectorAt_def [T2Space M]
     (o : TauCeti.Manifold.Orientation I M (Fin 4)) (x : M) (Φ : SelfDualBivector g o x) :
     IsPrincipalSelfDualBivectorAt g o x Φ ↔
@@ -591,12 +631,14 @@ def IsAnnihilatingPrincipalVMinus [T2Space M]
     (o : TauCeti.Manifold.Orientation I M (Fin 4)) (x : M) (α : TangentSpace I x →L[ℝ] ℂ) : Prop :=
   ∀ Φ : SelfDualBivector g o x, IsPrincipalSelfDualBivectorAt g o x Φ →
     ∀ u : TangentSpace I x, principalVMinusContraction g x Φ.1 α u = 0
+
 theorem isAnnihilatingPrincipalVMinus_def [T2Space M]
     (o : TauCeti.Manifold.Orientation I M (Fin 4)) (x : M) (α : TangentSpace I x →L[ℝ] ℂ) :
     IsAnnihilatingPrincipalVMinus g o x α ↔
       ∀ Φ ∈ LinearMap.ker (selfDualWeylEndo g o x +
           (2 * weylScalarW g o x) • (1 : Module.End ℂ (SelfDualBivector g o x))),
         ∀ u : TangentSpace I x, principalVMinusContraction g x Φ.1 α u = 0 := Iff.rfl
+
 /-- Nonzero complex scaling of `α` preserves `IsAnnihilatingPrincipalVMinus`. -/
 theorem isAnnihilatingPrincipalVMinus_smul_iff [T2Space M]
     (o : TauCeti.Manifold.Orientation I M (Fin 4)) (x : M) {c : ℂ} (hc : c ≠ 0)
@@ -633,6 +675,7 @@ private lemma conjBilin_mem_selfDualBivector_neg {x : M}
     map_sum, map_div₀, map_one, map_ofNat, Complex.conj_ofReal, Complex.conj_I, neg_mul,
     Finset.sum_neg_distrib] at h1 ⊢
   linear_combination -h1
+
 private lemma conjBilin_mem_ker_neg {x : M} {Φ : SelfDualBivector g o x}
     (hΦ : Φ ∈ LinearMap.ker (selfDualWeylEndo g o x +
       (2 * weylScalarW g o x) • (1 : Module.End ℂ (SelfDualBivector g o x)))) :
@@ -657,6 +700,7 @@ private lemma conjBilin_mem_ker_neg {x : M} {Φ : SelfDualBivector g o x}
     one_apply_eq_self, Submodule.coe_zero, LinearMap.zero_apply, conjBilin, LinearMap.mk₂_apply,
     smul_eq_mul, Complex.star_def, map_add, map_mul, map_ofNat, map_zero] using
     congrArg (fun Ψ : SelfDualBivector g o x ↦ star (Ψ.1 a b)) hΦ
+
 omit [T2Space M] in
 private lemma principalBivectorHermitian_real_of_mem_selfDualBivector (x : M)
     {Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ}
@@ -691,6 +735,7 @@ private lemma principalBivectorHermitian_real_of_mem_selfDualBivector (x : M)
       (fun p q ↦ hanti (e p) (e q)) hsd a b
   simpa only [conjBilin, LinearMap.mk₂_apply, principalBivectorHermitianBilin_apply] using
     congrArg (fun L : _ →ₗ[ℝ] _ →ₗ[ℝ] ℂ ↦ L u v) hH
+
 /-- Orientation-reversal invariance of `IsAnnihilatingPrincipalVMinus` for any 1-form `α`. -/
 @[simp] theorem isAnnihilatingPrincipalVMinus_neg_iff (x : M) (α : TangentSpace I x →L[ℝ] ℂ) :
     IsAnnihilatingPrincipalVMinus g (-o) x α ↔ IsAnnihilatingPrincipalVMinus g o x α := by
@@ -708,6 +753,7 @@ private lemma principalBivectorHermitian_real_of_mem_selfDualBivector (x : M)
     simpa only [principalVMinusContraction_def, principalVMinusForm_def,
       principalBivectorNormSq_conjBilin, hherm] using hu
   exact ⟨himp o, fun h ↦ himp (-o) (by simpa only [neg_neg] using h)⟩
+
 /-- Orientation-reversal invariance of `IsAnnihilatingPrincipalVMinus` on `conformalWeylOneForm`. -/
 theorem isAnnihilatingPrincipalVMinus_conformalWeylOneForm_neg_iff (x : M) :
     IsAnnihilatingPrincipalVMinus g (-o) x (conformalWeylOneForm g (-o) x) ↔
@@ -745,11 +791,13 @@ theorem bivectorHodgeStar_conformalScaleNeZero
     dualBasis_conformalScaleNeZero g Θ hΘ hΘ_ne x _ q]
   simp only [smul_apply, smul_eq_mul, map_smul, LinearMap.smul_apply,
     Complex.ofReal_mul, Complex.ofReal_pow, Complex.real_smul]; ring
+
 /-- Four-dimensional conformal invariance of `SelfDualBivector` under `conformalScaleNeZero`. -/
 theorem selfDualBivector_conformalScaleNeZero
     (o : TauCeti.Manifold.Orientation I M (Fin 4)) (x : M) :
     SelfDualBivector (g.conformalScaleNeZero Θ hΘ hΘ_ne) o x = SelfDualBivector g o x := by
   ext Φ; simp only [mem_selfDualBivector_iff, bivectorHodgeStar_conformalScaleNeZero]
+
 /-- Conformal rescaling law of `principalVMinusContraction`: factor `(Θ x : ℂ) ^ 4`. -/
 theorem principalVMinusContraction_conformalScaleNeZero (x : M)
     (Φ : TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ)
@@ -833,6 +881,7 @@ theorem isAnnihilatingPrincipalVMinus_conformalScaleNeZero_iff (x : M)
     exact hu.resolve_left (pow_ne_zero 4 hΘC)
   · rw [principalVMinusContraction_conformalScaleNeZero g Θ hΘ hΘ_ne x Φ.1 α u,
       h ⟨Φ.1, hSD.symm ▸ Φ.2⟩ ((hker Φ).mp hΦ) u, mul_zero]
+
 /-- Conformal invariance of `IsAnnihilatingPrincipalVMinus` on `conformalWeylOneForm`. -/
 theorem isAnnihilatingPrincipalVMinus_conformalWeylOneForm_conformalScaleNeZero_iff {x : M}
     (hW : g.weylScalar x ≠ 0)
@@ -844,6 +893,7 @@ theorem isAnnihilatingPrincipalVMinus_conformalWeylOneForm_conformalScaleNeZero_
     isAnnihilatingPrincipalVMinus_smul_iff g o x
       (pow_ne_zero 2 (Complex.ofReal_ne_zero.mpr (hΘ_ne x))),
     isAnnihilatingPrincipalVMinus_conformalScaleNeZero_iff g Θ hΘ hΘ_ne o x]
+
 /-- Lorentzian specialization of conformal invariance of `IsAnnihilatingPrincipalVMinus`. -/
 theorem
     isAnnihilatingPrincipalVMinus_conformalWeylOneForm_conformalScaleNeZero_of_isLorentzianMetric
@@ -893,6 +943,7 @@ private lemma principalVMinusContraction_isLocalIsometry (hf : g.IsLocalIsometry
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [principalVMinusForm_def, principalVMinusForm_def, hnorm, hherm, ← hf.apply_mfderiv,
       dualBasis_isLocalIsometry hf x e he b i, hα, hbm]
+
 private lemma pullbackBilin_mem_selfDualBivector_iff
     (hf : g.IsLocalIsometry g' f) (o : TauCeti.Manifold.Orientation I M (Fin 4))
     (o' : TauCeti.Manifold.Orientation J N (Fin 4)) {x : M}
@@ -924,6 +975,7 @@ private lemma pullbackBilin_mem_selfDualBivector_iff
       ContinuousLinearMap.coe_coe, ← he, ContinuousLinearEquiv.coe_coe,
       ContinuousLinearEquiv.apply_symm_apply] using h1
   · ext c d; rw [hstar_eq, hs]; rfl
+
 private lemma isAnnihilatingPrincipalVMinus_isLocalIsometry_of_orientationPreserving
     [T2Space M] [T2Space N] (hf : g.IsLocalIsometry g' f)
     (o : TauCeti.Manifold.Orientation I M (Fin 4))
@@ -983,6 +1035,7 @@ private lemma isAnnihilatingPrincipalVMinus_isLocalIsometry_of_orientationPreser
     have hΦeq : Φ = ⟨pullbackBilin (mfderiv I J f x).toLinearMap Ψ.1, hmem Ψ⟩ := Subtype.ext hpb
     rw [hΦeq] at hΦ ⊢; rw [principalVMinusContraction_isLocalIsometry hf Ψ.1 hα u]
     exact h Ψ ((hker Ψ).mp hΦ) (mfderiv I J f x u)
+
 /-- Local-isometry invariance of `IsAnnihilatingPrincipalVMinus` (both orientations). -/
 theorem isAnnihilatingPrincipalVMinus_isLocalIsometry_iff [T2Space M] [T2Space N]
     (hf : g.IsLocalIsometry g' f) (o : TauCeti.Manifold.Orientation I M (Fin 4))
@@ -998,6 +1051,7 @@ theorem isAnnihilatingPrincipalVMinus_isLocalIsometry_iff [T2Space M] [T2Space N
       ho_rev
     exact (isAnnihilatingPrincipalVMinus_isLocalIsometry_of_orientationPreserving
       hf o (-o') ho' hα).trans (isAnnihilatingPrincipalVMinus_neg_iff g' o' (f x) α')
+
 /-- Local-isometry invariance of `IsAnnihilatingPrincipalVMinus` on `conformalWeylOneForm`. -/
 theorem isAnnihilatingPrincipalVMinus_conformalWeylOneForm_isLocalIsometry_iff [T2Space M]
     [T2Space N] (hf : g.IsLocalIsometry g' f) (o : TauCeti.Manifold.Orientation I M (Fin 4))
@@ -1014,6 +1068,7 @@ theorem isAnnihilatingPrincipalVMinus_conformalWeylOneForm_isLocalIsometry_iff [
     exact (isAnnihilatingPrincipalVMinus_isLocalIsometry_of_orientationPreserving hf o (-o') ho'
       (conformalWeylOneForm_isLocalIsometry o (-o') hf ho' ha)).trans
       (isAnnihilatingPrincipalVMinus_conformalWeylOneForm_neg_iff g' o' (f x))
+
 /-- Open-submanifold restriction invariance of `IsAnnihilatingPrincipalVMinus`. -/
 theorem isAnnihilatingPrincipalVMinus_restrictOpenTangentSpace_iff [T2Space M]
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -1024,6 +1079,7 @@ theorem isAnnihilatingPrincipalVMinus_restrictOpenTangentSpace_iff [T2Space M]
       IsAnnihilatingPrincipalVMinus g o x α :=
   isAnnihilatingPrincipalVMinus_isLocalIsometry_iff (g.isLocalIsometry_subtype_val U)
     (o.restrict U) o fun v ↦ by simp [mfderiv_subtype_val]
+
 /-- Open-submanifold restriction invariance of `IsAnnihilatingPrincipalVMinus` on
 `conformalWeylOneForm`. -/
 @[simp] theorem isAnnihilatingPrincipalVMinus_conformalWeylOneForm_restrictOpenTangentSpace_iff

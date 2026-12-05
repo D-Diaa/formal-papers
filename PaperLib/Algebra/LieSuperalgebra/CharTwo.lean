@@ -566,6 +566,7 @@ def derivedSeriesTwo : ℕ → Submodule R L
   | n + 1 => derivedStep ℒ (derivedSeriesTwo n)
 
 @[simp, grind =] theorem derivedSeriesTwo_zero : derivedSeriesTwo ℒ 0 = ⊤ := rfl
+
 @[simp, grind =] theorem derivedSeriesTwo_succ (n : ℕ) :
     derivedSeriesTwo ℒ (n + 1) = derivedStep ℒ (derivedSeriesTwo ℒ n) := rfl
 

@@ -149,15 +149,20 @@ variable {Ω ι : Type*}
 /-- Pointwise Fréchet survival upper bound `min 1 (∑ i ∈ s, survivalFun (μ i) x)`. -/
 noncomputable def frechetMaxSurvival (s : Finset ι) (μ : ι → Measure ℝ) (x : ℝ) : ℝ :=
   min 1 (∑ i ∈ s, survivalFun (μ i) x)
+
 lemma frechetMaxSurvival_def (s : Finset ι) (μ : ι → Measure ℝ) :
     frechetMaxSurvival s μ = fun x ↦ min 1 (∑ i ∈ s, survivalFun (μ i) x) := by rfl
+
 @[simp, grind =] lemma frechetMaxSurvival_apply (s : Finset ι) (μ : ι → Measure ℝ) (x : ℝ) :
     frechetMaxSurvival s μ x = min 1 (∑ i ∈ s, survivalFun (μ i) x) := by rfl
+
 lemma frechetMaxSurvival_nonneg (s : Finset ι) (μ : ι → Measure ℝ) (x : ℝ) :
     0 ≤ frechetMaxSurvival s μ x :=
   le_min zero_le_one (Finset.sum_nonneg fun i _ ↦ survivalFun_nonneg (μ i) x)
+
 lemma frechetMaxSurvival_le_one (s : Finset ι) (μ : ι → Measure ℝ) (x : ℝ) :
     frechetMaxSurvival s μ x ≤ 1 := min_le_left _ _
+
 lemma antitone_frechetMaxSurvival (s : Finset ι) (μ : ι → Measure ℝ) :
     Antitone (frechetMaxSurvival s μ) := fun _ _ hxy ↦
   min_le_min_left 1 (Finset.sum_le_sum fun i _ ↦ antitone_survivalFun (μ i) hxy)
@@ -165,8 +170,10 @@ lemma antitone_frechetMaxSurvival (s : Finset ι) (μ : ι → Measure ℝ) :
 /-- Identical-marginal Fréchet extremal maximum law for `n` copies of `μ`. -/
 noncomputable def frechetMaxMeasure (μ : Measure ℝ) (n : ℕ) : Measure ℝ :=
   (volume.restrict (Set.Ioo (0 : ℝ) 1)).map fun u ↦ survivalQuantile μ (u / (n : ℝ))
+
 lemma frechetMaxMeasure_def (μ : Measure ℝ) (n : ℕ) : frechetMaxMeasure μ n =
     (volume.restrict (Set.Ioo (0 : ℝ) 1)).map fun u ↦ survivalQuantile μ (u / (n : ℝ)) := by rfl
+
 /-- The Fréchet extremal maximum law `frechetMaxMeasure μ n` is a probability measure. -/
 instance isProbabilityMeasure_frechetMaxMeasure (μ : Measure ℝ) (n : ℕ) :
     IsProbabilityMeasure (frechetMaxMeasure μ n) :=
@@ -322,6 +329,7 @@ section Coupling
 noncomputable def frechetMaxCouplingLaw [MeasurableSpace ι] (s : Finset ι) (p : ι → ℝ) :
     Measure (ι × ℝ) :=
   (∑ i ∈ s, ENNReal.ofReal (p i) • Measure.dirac i).prod (volume.restrict (Set.Ioo (0 : ℝ) 1))
+
 lemma frechetMaxCouplingLaw_def [MeasurableSpace ι] (s : Finset ι) (p : ι → ℝ) :
     frechetMaxCouplingLaw s p = (∑ i ∈ s, ENNReal.ofReal (p i) • Measure.dirac i).prod
       (volume.restrict (Set.Ioo (0 : ℝ) 1)) := by rfl
@@ -356,9 +364,11 @@ private lemma frechetMaxCouplingLaw_apply [MeasurableSpace ι] [DiscreteMeasurab
 noncomputable def frechetMaxCouplingRV [DecidableEq ι] (μ : ι → Measure ℝ) (p : ι → ℝ) (j : ι)
     (z : ι × ℝ) : ℝ := if z.1 = j then survivalQuantile (μ j) (p j * z.2)
   else survivalQuantile (μ j) (p j + (1 - p j) * z.2)
+
 lemma frechetMaxCouplingRV_def [DecidableEq ι] (μ : ι → Measure ℝ) (p : ι → ℝ) (j : ι) :
     frechetMaxCouplingRV μ p j = fun z ↦ if z.1 = j then survivalQuantile (μ j) (p j * z.2)
       else survivalQuantile (μ j) (p j + (1 - p j) * z.2) := by rfl
+
 @[simp, grind =] lemma frechetMaxCouplingRV_apply [DecidableEq ι] (μ : ι → Measure ℝ) (p : ι → ℝ)
     (j : ι) (z : ι × ℝ) : frechetMaxCouplingRV μ p j z =
       if z.1 = j then survivalQuantile (μ j) (p j * z.2)
@@ -559,14 +569,18 @@ variable {Ω ι κ : Type*}
 /-- Co-monotone sum function `u ↦ ∑ i ∈ s, survivalQuantile (μ i) u`. -/
 noncomputable def comonotoneSum (s : Finset ι) (μ : ι → Measure ℝ) (u : ℝ) : ℝ :=
   ∑ i ∈ s, survivalQuantile (μ i) u
+
 lemma comonotoneSum_def (s : Finset ι) (μ : ι → Measure ℝ) :
     comonotoneSum s μ = fun u ↦ ∑ i ∈ s, survivalQuantile (μ i) u := by rfl
+
 @[simp, grind =] lemma comonotoneSum_apply (s : Finset ι) (μ : ι → Measure ℝ) (u : ℝ) :
     comonotoneSum s μ u = ∑ i ∈ s, survivalQuantile (μ i) u := by rfl
+
 /-- The co-monotone sum function `comonotoneSum s μ` is antitone on `Set.Ioo 0 1`. -/
 theorem antitoneOn_comonotoneSum (s : Finset ι) (μ : ι → Measure ℝ) :
     AntitoneOn (comonotoneSum s μ) (Set.Ioo 0 1) := fun _ hu₁ _ hu₂ hle ↦
   Finset.sum_le_sum fun i _ ↦ antitoneOn_survivalQuantile (μ i) hu₁ hu₂ hle
+
 /-- The co-monotone sum function `comonotoneSum s μ` is Borel measurable. -/
 @[fun_prop] theorem measurable_comonotoneSum (s : Finset ι) (μ : ι → Measure ℝ) :
     Measurable (comonotoneSum s μ) :=
@@ -575,9 +589,11 @@ theorem antitoneOn_comonotoneSum (s : Finset ι) (μ : ι → Measure ℝ) :
 /-- The co-monotone sum law of a finite family `μ : ι → Measure ℝ` over `s : Finset ι`. -/
 noncomputable def comonotoneSumMeasure (s : Finset ι) (μ : ι → Measure ℝ) : Measure ℝ :=
   (volume.restrict (Set.Ioo (0 : ℝ) 1)).map (comonotoneSum s μ)
+
 lemma comonotoneSumMeasure_def (s : Finset ι) (μ : ι → Measure ℝ) :
     comonotoneSumMeasure s μ = (volume.restrict (Set.Ioo (0 : ℝ) 1)).map (comonotoneSum s μ) := by
   rfl
+
 /-- The co-monotone sum law `comonotoneSumMeasure s μ` is a probability measure. -/
 instance isProbabilityMeasure_comonotoneSumMeasure (s : Finset ι) (μ : ι → Measure ℝ) :
     IsProbabilityMeasure (comonotoneSumMeasure s μ) :=
@@ -812,8 +828,10 @@ variable {Ω ι κ : Type*}
 /-- Maximum of partial sums `max_{k ∈ K} ∑_{n ∈ I k} x n`. -/
 def partialSumMax (K : Finset κ) (hK : K.Nonempty) (I : κ → Finset ι) (x : ι → ℝ) : ℝ :=
   K.sup' hK fun k ↦ ∑ n ∈ I k, x n
+
 lemma partialSumMax_def (K : Finset κ) (hK : K.Nonempty) (I : κ → Finset ι) :
     partialSumMax K hK I = fun x ↦ K.sup' hK fun k ↦ ∑ n ∈ I k, x n := by rfl
+
 @[simp, grind =] lemma partialSumMax_apply (K : Finset κ) (hK : K.Nonempty) (I : κ → Finset ι)
     (x : ι → ℝ) : partialSumMax K hK I x = K.sup' hK fun k ↦ ∑ n ∈ I k, x n := by rfl
 
@@ -842,14 +860,18 @@ variable (s : Finset ι) (K : Finset κ) (hK : K.Nonempty) (I : κ → Finset ι
 /-- The Meilijson–Nádas dual convex upper bound envelope `B(t)`. -/
 noncomputable def meilijsonNadasEnvelope (t : ℝ) : ℝ :=
   ⨅ v : ι → ℝ, (∑ n ∈ s, callPriceMeasure (μ n) (v n) + callPayoff t (partialSumMax K hK I v))
+
 lemma meilijsonNadasEnvelope_def : meilijsonNadasEnvelope s K hK I μ = fun t ↦ ⨅ v : ι → ℝ,
     (∑ n ∈ s, callPriceMeasure (μ n) (v n) + callPayoff t (partialSumMax K hK I v)) := by rfl
+
 @[simp, grind =] lemma meilijsonNadasEnvelope_apply (t : ℝ) :
     meilijsonNadasEnvelope s K hK I μ t = ⨅ v : ι → ℝ,
       (∑ n ∈ s, callPriceMeasure (μ n) (v n) + callPayoff t (partialSumMax K hK I v)) := by rfl
+
 lemma meilijsonNadasEnvelope_nonneg (t : ℝ) : 0 ≤ meilijsonNadasEnvelope s K hK I μ t :=
   le_ciInf fun v ↦ add_nonneg
     (Finset.sum_nonneg fun n _ ↦ callPriceMeasure_nonneg (μ n) (v n)) (callPayoff_nonneg t _)
+
 lemma meilijsonNadasEnvelope_le (t : ℝ) (v : ι → ℝ) : meilijsonNadasEnvelope s K hK I μ t ≤
     ∑ n ∈ s, callPriceMeasure (μ n) (v n) + callPayoff t (partialSumMax K hK I v) :=
   ciInf_le ⟨0, fun _ ⟨w, hw⟩ ↦ hw ▸ add_nonneg
@@ -877,9 +899,11 @@ theorem meilijsonNadasEnvelope_sub_le {t₁ t₂ : ℝ} (hle : t₁ ≤ t₂) :
 /-- Constrained Meilijson–Nádas dual envelope over `{v | partialSumMax K hK I v ≤ t}`. -/
 noncomputable def meilijsonNadasConstrainedEnvelope (t : ℝ) : ℝ :=
   ⨅ v : {v : ι → ℝ // partialSumMax K hK I v ≤ t}, ∑ n ∈ s, callPriceMeasure (μ n) (v.1 n)
+
 lemma meilijsonNadasConstrainedEnvelope_def : meilijsonNadasConstrainedEnvelope s K hK I μ =
     fun t ↦ ⨅ v : {v : ι → ℝ // partialSumMax K hK I v ≤ t},
       ∑ n ∈ s, callPriceMeasure (μ n) (v.1 n) := by rfl
+
 @[simp, grind =] lemma meilijsonNadasConstrainedEnvelope_apply (t : ℝ) :
     meilijsonNadasConstrainedEnvelope s K hK I μ t =
       ⨅ v : {v : ι → ℝ // partialSumMax K hK I v ≤ t},
@@ -1020,10 +1044,13 @@ theorem meilijsonNadasEnvelope_eq_iInf_constrainedEnvelope (s : Finset ι) {K : 
 /-- Slope `-1` linear modification of `f : ℝ → ℝ` below threshold `x₀`. -/
 noncomputable def slopeNegOneMod (f : ℝ → ℝ) (x₀ t : ℝ) : ℝ :=
   if t ≤ x₀ then f x₀ + (x₀ - t) else f t
+
 lemma slopeNegOneMod_def (f : ℝ → ℝ) (x₀ : ℝ) :
     slopeNegOneMod f x₀ = fun t ↦ if t ≤ x₀ then f x₀ + (x₀ - t) else f t := by rfl
+
 @[simp, grind =] lemma slopeNegOneMod_apply (f : ℝ → ℝ) (x₀ t : ℝ) :
     slopeNegOneMod f x₀ t = if t ≤ x₀ then f x₀ + (x₀ - t) else f t := by rfl
+
 lemma slopeNegOneMod_nonneg {f : ℝ → ℝ} (hf : ∀ x, 0 ≤ f x) (x₀ t : ℝ) :
     0 ≤ slopeNegOneMod f x₀ t := by
   rw [slopeNegOneMod_apply]; split_ifs

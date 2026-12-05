@@ -107,10 +107,12 @@ obtained by dualizing `A *ᵥ x ≤ b` over `X : Set (n → ℝ)`. -/
 noncomputable def lagrangianDualFun [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) (X : Set (n → ℝ)) (lam : m → ℝ) : ℝ :=
   sInf ((fun x ↦ c ⬝ᵥ x + lam ⬝ᵥ (A *ᵥ x - b)) '' X)
+
 theorem lagrangianDualFun_def [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) (X : Set (n → ℝ)) :
     lagrangianDualFun A b c X =
       fun lam ↦ sInf ((fun x ↦ c ⬝ᵥ x + lam ⬝ᵥ (A *ᵥ x - b)) '' X) := by rfl
+
 @[simp, grind =] theorem lagrangianDualFun_apply [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) (X : Set (n → ℝ)) (lam : m → ℝ) :
     lagrangianDualFun A b c X lam =
@@ -120,9 +122,11 @@ theorem lagrangianDualFun_def [Fintype m] [Fintype n]
 def convexifiedPrimalSet [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (X : Set (n → ℝ)) : Set (n → ℝ) :=
   {x ∈ convexHull ℝ X | A *ᵥ x ≤ b}
+
 theorem convexifiedPrimalSet_def [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (X : Set (n → ℝ)) :
     convexifiedPrimalSet A b X = {x ∈ convexHull ℝ X | A *ᵥ x ≤ b} := by rfl
+
 @[simp, grind =] theorem mem_convexifiedPrimalSet_iff [Fintype n]
     {A : Matrix m n ℝ} {b : m → ℝ} {X : Set (n → ℝ)} {x : n → ℝ} :
     x ∈ convexifiedPrimalSet A b X ↔ x ∈ convexHull ℝ X ∧ A *ᵥ x ≤ b := by rfl
@@ -131,10 +135,12 @@ theorem convexifiedPrimalSet_def [Fintype n]
 noncomputable def convexifiedPrimalOptVal [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) (X : Set (n → ℝ)) : ℝ :=
   sInf ((c ⬝ᵥ ·) '' convexifiedPrimalSet A b X)
+
 theorem convexifiedPrimalOptVal_def [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) :
     convexifiedPrimalOptVal A b c =
       fun X ↦ sInf ((c ⬝ᵥ ·) '' convexifiedPrimalSet A b X) := by rfl
+
 @[simp, grind =] theorem convexifiedPrimalOptVal_apply [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) (X : Set (n → ℝ)) :
     convexifiedPrimalOptVal A b c X =
@@ -144,10 +150,12 @@ theorem convexifiedPrimalOptVal_def [Fintype n]
 noncomputable def lagrangianDualOptVal [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) (X : Set (n → ℝ)) : ℝ :=
   sSup (lagrangianDualFun A b c X '' {lam : m → ℝ | 0 ≤ lam})
+
 theorem lagrangianDualOptVal_def [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) :
     lagrangianDualOptVal A b c =
       fun X ↦ sSup (lagrangianDualFun A b c X '' {lam : m → ℝ | 0 ≤ lam}) := by rfl
+
 @[simp, grind =] theorem lagrangianDualOptVal_apply [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) (X : Set (n → ℝ)) :
     lagrangianDualOptVal A b c X =

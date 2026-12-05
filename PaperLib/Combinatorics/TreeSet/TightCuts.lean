@@ -119,12 +119,16 @@ lemma isTightCut_iff {Y : Graph α β} {s : V(Y) → ZMod 2} :
 
 lemma IsTightCut.isGraphCut {Y : Graph α β} {s : V(Y) → ZMod 2} (h : IsTightCut Y s) :
     IsGraphCut Y s := h.1
+
 lemma IsTightCut.mem_booleanRing {Y : Graph α β} {s : V(Y) → ZMod 2} (h : IsTightCut Y s) :
     s ∈ booleanRing Y := h.1.1
+
 lemma IsTightCut.not_isConstantCut {Y : Graph α β} {s : V(Y) → ZMod 2} (h : IsTightCut Y s) :
     ¬ IsConstantCut s := h.1.2
+
 lemma IsTightCut.connected_support {Y : Graph α β} {s : V(Y) → ZMod 2} (h : IsTightCut Y s) :
     (Y.induce (vertexSupport Y s)).Connected := h.2.1
+
 lemma IsTightCut.connected_cutCompl {Y : Graph α β} {s : V(Y) → ZMod 2} (h : IsTightCut Y s) :
     (Y.induce (vertexSupport Y (cutCompl s))).Connected := h.2.2
 

@@ -51,6 +51,7 @@ variable {α β : Type*}
 /-- Graph-extension (subfunction) relation on partial functions `α →. β`: `θ.IsSubfun f` holds
 when every defined value `y ∈ θ x` of `θ` at any input `x` is also a value `y ∈ f x` of `f`. -/
 def IsSubfun (θ f : α →. β) : Prop := ∀ x y, y ∈ θ x → y ∈ f x
+
 /-- Definitional unfolding of `PFun.IsSubfun`. -/
 theorem isSubfun_def (θ f : α →. β) : θ.IsSubfun f = ∀ x y, y ∈ θ x → y ∈ f x := (rfl)
 
@@ -159,6 +160,7 @@ theorem eval_none_eq : Code.none.eval = fun _ ↦ Part.none := funext eval_none
   ext a; simp
 
 private theorem eval_zero (x : ℕ) : Code.zero.eval x = Part.some 0 := eval_const 0 x
+
 private theorem not_dom_eval_zero_finite : ¬ Code.zero.eval.Dom.Finite := by
   have huniv : Code.zero.eval.Dom = Set.univ := by ext x; simp [PFun.mem_dom, eval_zero]
   exact fun hfin ↦ Set.infinite_univ (huniv ▸ hfin)
@@ -310,10 +312,12 @@ private theorem primrec_evaln_self_isSome :
   _root_.Primrec.option_isSome.comp <| primrec_evaln.comp
     ((_root_.Primrec.snd.pair (_root_.Primrec.fst.comp _root_.Primrec.fst)).pair
       (_root_.Primrec.encode.comp (_root_.Primrec.fst.comp _root_.Primrec.fst)))
+
 private theorem primrec_evaln_const (c : Code) :
     _root_.Primrec fun w : (Code × ℕ) × ℕ ↦ evaln w.2 c w.1.2 :=
   primrec_evaln.comp ((_root_.Primrec.snd.pair (_root_.Primrec.const c)).pair
     (_root_.Primrec.snd.comp _root_.Primrec.fst))
+
 private theorem evaln_eq_none_of_notMem_haltingSet {d : Code} (hd : d ∉ haltingSet) (s : ℕ) :
     evaln s d (encode d) = Option.none := by
   cases heq : evaln s d (encode d) with

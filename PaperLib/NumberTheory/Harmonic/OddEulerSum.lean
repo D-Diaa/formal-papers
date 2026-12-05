@@ -677,6 +677,7 @@ end GeneralEvaluations
 section ExplicitLowWeightEvaluations
 
 private lemma sum_Icc_one_zero (f : ℕ → ℝ) : ∑ j ∈ Icc 1 (1 - 1), f j = 0 := by simp
+
 private lemma sum_Icc_one_one (f : ℕ → ℝ) : ∑ j ∈ Icc 1 (2 - 1), f j = f 1 := by simp
 
 private lemma sum_Icc_one_two (f : ℕ → ℝ) : ∑ j ∈ Icc 1 (3 - 1), f j = f 1 + f 2 := by

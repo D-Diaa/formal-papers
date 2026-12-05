@@ -1259,7 +1259,9 @@ negaFibonacci representation of `n : ℤ`. -/
 theorem negaFibLSB_def (n : ℤ) : negaFibLSB n = (negaFibDigits n).headD false := rfl
 
 @[simp] theorem negaFibLSB_zero : negaFibLSB 0 = false := by simp [negaFibLSB_def]
+
 @[simp] theorem negaFibLSB_one : negaFibLSB 1 = true := by simp [negaFibLSB_def]
+
 @[simp] theorem negaFibLSB_neg_one : negaFibLSB (-1) = false := by simp [negaFibLSB_def]
 
 /-- Characterization of `Int.negaFibLSB n = true` via the least significant digit of

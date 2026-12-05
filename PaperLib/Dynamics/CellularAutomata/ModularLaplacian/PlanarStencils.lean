@@ -122,21 +122,27 @@ section PlanarDefinitions
 
 /-- The symmetric four-point von Neumann offset stencil on `Fin 2 → ℤ`. -/
 def vonNeumannStencil : Finset (Fin 2 → ℤ) := {![1, 0], ![-1, 0], ![0, 1], ![0, -1]}
+
 /-- Definitional expansion of `vonNeumannStencil`. -/
 theorem vonNeumannStencil_def :
     vonNeumannStencil = ({![1, 0], ![-1, 0], ![0, 1], ![0, -1]} : Finset (Fin 2 → ℤ)) := by rfl
+
 /-- Membership characterization for `vonNeumannStencil`. -/
 @[simp, grind =] theorem mem_vonNeumannStencil {u : Fin 2 → ℤ} :
     u ∈ vonNeumannStencil ↔ u = ![1, 0] ∨ u = ![-1, 0] ∨ u = ![0, 1] ∨ u = ![0, -1] := by
   simp [vonNeumannStencil_def]
+
 /-- `vonNeumannStencil` has cardinality `4`. -/
 @[simp, grind =] theorem card_vonNeumannStencil : vonNeumannStencil.card = 4 :=
   card_four_finset (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+
 /-- `0` is not in `vonNeumannStencil`. -/
 theorem zero_notMem_vonNeumannStencil : (0 : Fin 2 → ℤ) ∉ vonNeumannStencil := by decide
+
 /-- `vonNeumannStencil` is closed under negation. -/
 theorem neg_mem_vonNeumannStencil : ∀ u ∈ vonNeumannStencil, -u ∈ vonNeumannStencil := by
   intro u hu; rw [mem_vonNeumannStencil] at hu ⊢; rcases hu with rfl | rfl | rfl | rfl <;> decide
+
 /-- `vonNeumannStencil` is contained in `intLInfBall 0 1`. -/
 theorem vonNeumannStencil_subset_intLInfBall : vonNeumannStencil ⊆ intLInfBall 0 1 := by
   intro u hu; rw [mem_vonNeumannStencil] at hu; rw [vec2_mem_intLInfBall_iff]
@@ -154,25 +160,32 @@ theorem stencilGraph_vonNeumannStencil_eq_intLatticeGraph :
 
 /-- The symmetric four-point diagonal-Neumann offset stencil on `Fin 2 → ℤ`. -/
 def diagNeumannStencil : Finset (Fin 2 → ℤ) := {![1, 1], ![1, -1], ![-1, 1], ![-1, -1]}
+
 /-- Definitional expansion of `diagNeumannStencil`. -/
 theorem diagNeumannStencil_def :
     diagNeumannStencil = ({![1, 1], ![1, -1], ![-1, 1], ![-1, -1]} : Finset (Fin 2 → ℤ)) := by rfl
+
 /-- Membership characterization for `diagNeumannStencil`. -/
 @[simp, grind =] theorem mem_diagNeumannStencil {u : Fin 2 → ℤ} :
     u ∈ diagNeumannStencil ↔ u = ![1, 1] ∨ u = ![1, -1] ∨ u = ![-1, 1] ∨ u = ![-1, -1] := by
   simp [diagNeumannStencil_def]
+
 /-- `diagNeumannStencil` has cardinality `4`. -/
 @[simp, grind =] theorem card_diagNeumannStencil : diagNeumannStencil.card = 4 :=
   card_four_finset (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+
 /-- `0` is not in `diagNeumannStencil`. -/
 theorem zero_notMem_diagNeumannStencil : (0 : Fin 2 → ℤ) ∉ diagNeumannStencil := by decide
+
 /-- `diagNeumannStencil` is closed under negation. -/
 theorem neg_mem_diagNeumannStencil : ∀ u ∈ diagNeumannStencil, -u ∈ diagNeumannStencil := by
   intro u hu; rw [mem_diagNeumannStencil] at hu ⊢; rcases hu with rfl | rfl | rfl | rfl <;> decide
+
 /-- `diagNeumannStencil` is contained in `intLInfBall 0 1`. -/
 theorem diagNeumannStencil_subset_intLInfBall : diagNeumannStencil ⊆ intLInfBall 0 1 := by
   intro u hu; rw [mem_diagNeumannStencil] at hu; rw [vec2_mem_intLInfBall_iff]
   rcases hu with rfl | rfl | rfl | rfl <;> decide
+
 /-- The stencil graph of `diagNeumannStencil` is a subgraph of `intStarGraph 2`. -/
 theorem stencilGraph_diagNeumannStencil_le_intStarGraph :
     stencilGraph diagNeumannStencil zero_notMem_diagNeumannStencil neg_mem_diagNeumannStencil ≤
@@ -191,32 +204,41 @@ private lemma sum_diagNeumannStencil {A : Type*} [AddCommMonoid A] (f : (Fin 2 �
 
 /-- Single-point binary seed supported at `p₀`. -/
 def pointSeed (p₀ p : Fin 2 → ℤ) : ℤ := if p = p₀ then 1 else 0
+
 /-- Definitional expansion of `pointSeed`. -/
 theorem pointSeed_def (p₀ : Fin 2 → ℤ) : pointSeed p₀ = fun p ↦ if p = p₀ then 1 else 0 := by rfl
+
 /-- Pointwise evaluation of `pointSeed`. -/
 @[simp, grind =] theorem pointSeed_apply (p₀ p : Fin 2 → ℤ) :
     pointSeed p₀ p = if p = p₀ then 1 else 0 := by rfl
+
 /-- `pointSeed p₀` is binary-valued. -/
 theorem pointSeed_binary (p₀ p : Fin 2 → ℤ) : pointSeed p₀ p = 0 ∨ pointSeed p₀ p = 1 := by
   rw [pointSeed_apply]; split_ifs <;> simp
+
 /-- Support of `pointSeed p₀` is `{p₀}`. -/
 @[simp] theorem support_pointSeed (p₀ : Fin 2 → ℤ) : Function.support (pointSeed p₀) = {p₀} := by
   ext p; simp [Function.mem_support, pointSeed_apply]
 
 /-- Full-box binary seed equal to `1` on `intLInfBall 0 R` and `0` elsewhere. -/
 def boxSeed (R : ℕ) (p : Fin 2 → ℤ) : ℤ := if p ∈ intLInfBall 0 R then 1 else 0
+
 /-- Definitional expansion of `boxSeed`. -/
 theorem boxSeed_def (R : ℕ) : boxSeed R = fun p ↦ if p ∈ intLInfBall 0 R then 1 else 0 := by rfl
+
 /-- Pointwise evaluation of `boxSeed`. -/
 @[simp, grind =] theorem boxSeed_apply (R : ℕ) (p : Fin 2 → ℤ) :
     boxSeed R p = if p ∈ intLInfBall 0 R then 1 else 0 := by rfl
+
 /-- `boxSeed R` is binary-valued. -/
 theorem boxSeed_binary (R : ℕ) (p : Fin 2 → ℤ) : boxSeed R p = 0 ∨ boxSeed R p = 1 := by
   rw [boxSeed_apply]; split_ifs <;> simp
+
 /-- Support of `boxSeed R` coincides with `intLInfBall (0 : Fin 2 → ℤ) R`. -/
 @[simp] theorem support_boxSeed (R : ℕ) :
     Function.support (boxSeed R) = (intLInfBall (0 : Fin 2 → ℤ) R : Set (Fin 2 → ℤ)) := by
   ext p; simp [Function.mem_support, boxSeed_apply]
+
 /-- Support cardinality of `boxSeed R` is `(2 * R + 1) ^ 2`. -/
 theorem ncard_support_boxSeed (R : ℕ) : (Function.support (boxSeed R)).ncard = (2 * R + 1) ^ 2 := by
   rw [support_boxSeed, Set.ncard_coe_finset, card_intLInfBall]

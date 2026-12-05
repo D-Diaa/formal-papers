@@ -38,31 +38,51 @@ universe u
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 private local instance (priority := high) instHasSheafifySmallEtaleAbGm (X : Scheme.{u}) :
   HasSheafify X.smallEtaleTopology AddCommGrpCat.{u} := inferInstance
+
 private local instance (priority := high) instHasExtSmallEtaleAbGm (X : Scheme.{u}) : @HasExt.{u}
   (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) _ CategoryTheory.sheafIsAbelian :=
   (inferInstance : HasExt.{u} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}))
+
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev EtSh (X : Scheme.{u}) := Sheaf X.smallEtaleTopology Ab.{u}
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
+
 private abbrev cAp := @ConcreteCategory.comp_apply
+
 private abbrev etMk := @Scheme.Etale.mk
+
 private abbrev hMk := @MorphismProperty.Over.homMk
+
 private abbrev oExt := @MorphismProperty.Over.Hom.ext
+
 private abbrev omExt := @Over.OverMorphism.ext
+
 private abbrev crH := @CommRingCat.ofHom
+
 private abbrev rC := @CommRingCat.comp_apply
+
 private abbrev mSt := @Scheme.mem_smallEtaleTopology_iff
+
 private abbrev UL (m : ℕ) := ULift.{u} (Fin m)
+
 private abbrev gPt (U : Scheme.{u}) [IsIntegral U] := Scheme.GeometricPoint.ofPoint (genericPoint U)
+
 private abbrev genPt (U : Scheme.{u}) [IsIntegral U] := Scheme.pointSmallEtale (gPt U).hom
+
 private abbrev sF {X : Scheme.{u}} (Φ : GrothendieckTopology.Point X.smallEtaleTopology) :=
   Φ.sheafFiber (A := Ab.{u})
+
 /-! ### Section 1: Tsen `cd_ℓ(K(C)) ≤ 1` and Generic Pushforward Acyclicity -/
+
 /-- **Tsen's `C₁` theorem** for curve function fields `K / Ω` over algebraically closed `Ω`. -/
 theorem isC1_of_isFunctionField {Ω K : Type u} [Field Ω] [IsAlgClosed Ω] [Field K] [Algebra Ω K] (hK
   : TauCeti.IsFunctionField Ω K) : Field.IsC1 K := (Field.isCr_one_iff_isC1 K).mp <|
   PaperLib.Field.IsCr.of_trdeg_le (r := 1) (k := Ω) (L := K) (by rw [hK.trdeg_eq_one]; rfl)
+
 /-- Primewise cohomological dimension of a `C₁` field: `cd_p(G_K) ≤ 1` for every prime `p`. -/
 theorem cohomologicalDimensionAt_absoluteGaloisGroup_le_one_of_isC1 (K : Type u) [Field K]
   [Field.IsC1 K] (p : ℕ) [hp : Fact p.Prime] :
@@ -72,6 +92,7 @@ theorem cohomologicalDimensionAt_absoluteGaloisGroup_le_one_of_isC1 (K : Type u)
       cohomologicalDimensionAt_absoluteGaloisGroup_le_one_of_charP K p
   · exact PaperLib.Field.IsC1.cohomologicalDimensionAt_absoluteGaloisGroup_le_one
       (isUnit_iff_ne_zero.mpr hp0)
+
 /-- Total cohomological dimension of a `C₁` field: `cd(G_K) ≤ 1` in all characteristics. -/
 theorem cohomologicalDimension_absoluteGaloisGroup_le_one_of_isC1 (K : Type u) [Field K] [Field.IsC1
   K] : TauCeti.cohomologicalDimension.{u} (TauCeti.AbsoluteGaloisGroup K) ≤ 1 :=
@@ -79,16 +100,19 @@ theorem cohomologicalDimension_absoluteGaloisGroup_le_one_of_isC1 (K : Type u) [
     have _ : Fact p.Prime := ⟨hp⟩
     (cohomologicalDimensionAt_le_iff p _ 1).mp
       (cohomologicalDimensionAt_absoluteGaloisGroup_le_one_of_isC1 K p)
+
 /-- Tsen–Serre primewise cohomological dimension bound: `cd_p(G_K) ≤ 1` for `K / Ω`. -/
 theorem cohomologicalDimensionAt_functionField_le_one {Ω K : Type u} [Field Ω] [IsAlgClosed Ω]
   [Field K] [Algebra Ω K] (hK : TauCeti.IsFunctionField Ω K) (p : ℕ) [Fact p.Prime] :
   TauCeti.cohomologicalDimensionAt.{u} p (TauCeti.AbsoluteGaloisGroup K) ≤ 1 :=
   @cohomologicalDimensionAt_absoluteGaloisGroup_le_one_of_isC1 K _ (isC1_of_isFunctionField hK) p _
+
 /-- Total cohomological dimension bound for curve function fields: `cd(G_K) ≤ 1`. -/
 theorem cohomologicalDimension_functionField_le_one {Ω K : Type u} [Field Ω] [IsAlgClosed Ω] [Field
   K] [Algebra Ω K] (hK : TauCeti.IsFunctionField Ω K) : TauCeti.cohomologicalDimension.{u}
   (TauCeti.AbsoluteGaloisGroup K) ≤ 1 :=
   @cohomologicalDimension_absoluteGaloisGroup_le_one_of_isC1 K _ (isC1_of_isFunctionField hK)
+
 private lemma sub_contCoh3 (K : Type u) [Field K] [Field.IsC1 K] (M : Type u) [AddCommGroup M]
   [TopologicalSpace M] [DiscreteTopology M] [DistribMulAction (AbsoluteGaloisGroup K) M]
   [ContinuousSMul (AbsoluteGaloisGroup K) M] (n : ℕ) :
@@ -107,6 +131,7 @@ private lemma sub_contCoh3 (K : Type u) [Field K] [Field.IsC1 K] (M : Type u) [A
     (AbsoluteGaloisGroup K ⧸ (U : Subgroup _)) := Subgroup.quotient_finite_of_isOpen _ U.isOpen;
     have _ : Subgroup.FiniteIndex (U : Subgroup (AbsoluteGaloisGroup K)) := ⟨Nat.card_pos.ne'⟩;
     exact hkill _ Subgroup.index_pos _ hU
+
 /-- **Higher `𝔾_m` vanishing on a `C₁` field**: `H^{q+1}_ét(Spec K, 𝔾_m) = 0` for all `q ≥ 0`. -/
 theorem subsingleton_H_succ_smallEtaleGm_spec_of_isC1 (K : Type u) [Field K] [Field.IsC1 K] :
     ∀ q : ℕ, Subsingleton ((Spec (.of K)).smallEtaleGm.H (q + 1))
@@ -120,10 +145,12 @@ theorem subsingleton_H_succ_smallEtaleGm_spec_of_isC1 (K : Type u) [Field K] [Fi
   | n + 2 =>
     have _ := sub_contCoh3 K (UnitsCoeff K) n
     (etaleCohomologyGmEquivGalois K (n + 3)).injective.subsingleton
+
 private lemma isShFgt {X : Scheme.{u}} (F : EtSh X) {W : X.Etale} {S : Sieve W}
     (hS : S ∈ X.smallEtaleTopology W) : (S : Presieve W).IsSheafFor (F.obj ⋙ forget Ab.{u}) :=
   (Presieve.isSheafFor_comp_forget_addCommGrpCat_iff (S : Presieve W) F.obj).mpr fun E ↦
     F.property E.unop _ hS
+
 /-- Finite clopen splitting of small-étale cohomology presheaves. -/
 theorem subsingleton_H'_of_fin_clopen_cover {X : Scheme.{u}} (F : Sheaf X.smallEtaleTopology
   AddCommGrpCat.{u}) {n : ℕ} {T : X.Etale} {U : Fin n → X.Etale} (f : ∀ i, U i ⟶ T) [∀ i,
@@ -187,6 +214,7 @@ theorem subsingleton_H'_of_fin_clopen_cover {X : Scheme.{u}} (F : Sheaf X.smallE
       rw [← hψφ, ← comp_id ψ, ← biproduct.total, Preadditive.comp_sum, Preadditive.sum_comp]
     exact Finset.sum_congr rfl fun i _ ↦ by simp [φ, assoc]
   rw [← mk₀_id_comp z, hid, hsum]
+
 /-- Open immersion `Spec (A i) ↪ Spec (∀ j, A j)` for a finite product of commutative rings. -/
 theorem isOpenImmersion_spec_pi_eval {ι : Type} [DecidableEq ι] (A : ι → Type u) [∀ i, CommRing (A
   i)] (i : ι) : IsOpenImmersion (Spec.map (CommRingCat.ofHom (Pi.evalRingHom A i))) ∧ ∀ p : Spec
@@ -213,6 +241,7 @@ theorem isOpenImmersion_spec_pi_eval {ι : Type} [DecidableEq ι] (A : ι → Ty
     funext fun j ↦ if h : j = i then by subst h; simp [e] else by simp [e, h]
   exact ⟨fun h ↦ (p.isPrime.mem_or_mem (hmul.symm ▸ h)).resolve_left hp, fun h ↦ hmul ▸
     p.asIdeal.mul_mem_left _ h⟩
+
 /-- Product splitting of `F.H' q T` when `T ≅ Spec (∏ A_i)` and `F.H' q` vanishes on each factor. -/
 theorem subsingleton_H'_of_spec_pi {X : Scheme.{u}} (F : Sheaf X.smallEtaleTopology
   AddCommGrpCat.{u}) (q : ℕ) {n : ℕ} {A : Fin n → Type u} [∀ i, CommRing (A i)] {T : X.Etale} (eT :
@@ -246,6 +275,7 @@ theorem subsingleton_H'_of_spec_pi {X : Scheme.{u}} (F : Sheaf X.smallEtaleTopol
     let eU : etMk (π i ≫ eT.hom ≫ T.hom) ≅ U i := MorphismProperty.Over.isoMk (Iso.refl _)
       ((id_comp _).trans (assoc ..))
     exact ((F.cohomologyPresheaf q).mapIso eU.op).addCommGroupIsoToAddEquiv.injective.subsingleton
+
 /-- Affine-local vanishing criterion for small-étale higher direct images `R^q f_* F = 0`. -/
 theorem isZero_smallEtaleHigherDirectImage_of_affine {X Y : Scheme.{u}} (f : X ⟶ Y) (F : Sheaf
   X.smallEtaleTopology AddCommGrpCat.{u}) (q : ℕ) (haff : ∀ (U₀ : Y.Opens) (_ : IsAffineOpen U₀) (W
@@ -279,6 +309,7 @@ theorem isZero_smallEtaleHigherDirectImage_of_affine {X Y : Scheme.{u}} (f : X �
       change shP.obj.map (gf v).op ((toSheafify J P).app (op V) s) = (toSheafify J P).app (op (Wf
         v)) (P.map (gf v).op s) at hnat
       have _ := hsub v; rw [hnat, Subsingleton.elim (P.map (gf v).op s) 0, map_zero, map_zero]
+
 private def sliceGmIso (X : Scheme.{u}) (U : X.Etale) : (smallEtaleSliceRestrict X U Ab.{u}).obj
     X.smallEtaleGm ≅ U.left.smallEtaleGm :=
   let hobj (V : U.left.Etaleᵒᵖ) := smallEtaleSliceRestrict_obj_obj X U X.smallEtaleGm V
@@ -288,6 +319,7 @@ private def sliceGmIso (X : Scheme.{u}) (U : X.Etale) : (smallEtaleSliceRestrict
     exact (assoc ..).trans <| cA (eqToHom _ ≫ ·) <| (assoc ..).trans <| (cA (_ ≫ ·) ((eqToHom_trans
       ..).trans (eqToHom_refl _ rfl))).trans (comp_id _)
   ⟨⟨e.hom⟩, ⟨e.inv⟩, Sheaf.hom_ext e.hom_inv_id, Sheaf.hom_ext e.inv_hom_id⟩
+
 private lemma sub_H'_spec_aff {K : Type u} [Field K] (G : EtSh (Spec (.of K))) (q : ℕ) (T : (Spec
   (.of K)).Etale) [IsAffine T.left] (hL : ∀ (L : Type u) [Field L] [Algebra K L] [FiniteDimensional
   K L] [Algebra.IsSeparable K L] (f : Spec (.of L) ⟶ Spec (.of K)) [Etale f], Subsingleton (G.H' q
@@ -306,17 +338,21 @@ private lemma sub_H'_spec_aff {K : Type u} [Field K] (G : EtSh (Spec (.of K))) (
     (isOpenImmersion_spec_pi_eval L' i).1; have _ : Module.Finite K (L' i) := (hLfin _).1; have _ :
     Algebra.IsSeparable K (L' i) := (hLfin _).2; exact hL (L' i) (Spec.map (crH (Pi.evalRingHom L'
     i)) ≫ eT.hom ≫ T.hom)
+
 private def pbProj {X Y : Scheme.{u}} (f : X ⟶ Y) (W : Y.Etale) :
     (f.smallEtaleBaseChange.obj W).left ⟶ W.left :=
   (Comma.leftIso (f.smallEtaleBaseChangeCompForgetIso.app W)).hom ≫ pullback.fst W.hom f
+
 private lemma genMem {U : Scheme.{u}} [IsIntegral U] {U₀ : U.Opens} (h : (U₀ : Set U).Nonempty) :
     genericPoint U ∈ (U₀ : Set U) := by
   obtain ⟨_, hy⟩ := h; obtain ⟨_, hz1, hz2⟩ := mem_closure_iff.mp
     (by rw [genericPoint_spec U]; trivial) U₀ U₀.2 hy; exact (Set.mem_singleton_iff.mp hz2) ▸ hz1
+
 private def genPtLift {U : Scheme.{u}} [IsIntegral U] {U₀ : U.Opens} (hηU₀ : genericPoint U ∈ U₀) :
   Spec U.functionField ⟶ (U₀ : Scheme.{u}) := lift U₀.ι (genericPointHom U) <| by
     rw [Scheme.Opens.range_ι]; rintro _ ⟨x, rfl⟩; rw [Subsingleton.elim x (closedPoint _)]
     exact (@Scheme.fromSpecStalk_closedPoint U (genericPoint U)).symm ▸ hηU₀
+
 private def genPbIso {U : Scheme.{u}} [IsIntegral U] {U₀ : U.Opens} (hηU₀ : genericPoint U ∈ U₀) {W
   : U.Etale} (g : W.left ⟶ (U₀ : Scheme.{u})) (hg : g ≫ U₀.ι = W.hom) :
     { e : ((genericPointHom U).smallEtaleBaseChange.obj W).left ≅ pullback g (genPtLift hηU₀) //
@@ -332,6 +368,7 @@ private def genPbIso {U : Scheme.{u}} [IsIntegral U] {U₀ : U.Opens} (hηU₀ :
     j).isoIsPullback _ _ hpb, (cA (((IsPullback.of_hasPullback W.hom j).isoIsPullback _ _ hpb).inv ≫
     ·) ((Comma.leftIso (j.smallEtaleBaseChangeCompForgetIso.app W)).inv_hom_id_assoc _)).trans
     ((IsPullback.of_hasPullback W.hom j).isoIsPullback_inv_fst _ _ hpb)⟩
+
 /-- Higher direct image vanishing for `j : Spec K(U) ⟶ U` from finite separable extensions. -/
 theorem isZero_higherDirectImage_genericPoint_of_spec (U : Scheme.{u}) [IsIntegral U] (G : Sheaf
   (Spec U.functionField).smallEtaleTopology AddCommGrpCat.{u}) (q : ℕ) (hL : ∀ (L : Type u) [Field
@@ -351,6 +388,7 @@ theorem isZero_higherDirectImage_genericPoint_of_spec (U : Scheme.{u}) [IsIntegr
     have _ : ∀ i : Fin 0, IsOpenImmersion (f0 i).left := fun i ↦ i.elim0
     exact subsingleton_H'_of_fin_clopen_cover G f0
       (fun t ↦ (hU₀ne ⟨U₀.ι (g (pbProj j W t)), (g _).2⟩).elim) (fun i ↦ i.elim0) (fun i ↦ i.elim0)
+
 /-- Higher direct image vanishing `R^{q+1} j_* 𝔾_{m,K(U)} = 0` for integral `U` with `C₁` `K(U)`. -/
 theorem isZero_higherDirectImage_genericPoint_gm (U : Scheme.{u}) [IsIntegral U] [Field.IsC1
   U.functionField] (q : ℕ) : IsZero (((genericPointHom U).smallEtaleHigherDirectImage (q + 1)).obj
@@ -363,6 +401,7 @@ theorem isZero_higherDirectImage_genericPoint_gm (U : Scheme.{u}) [IsIntegral U]
     exact Function.Injective.subsingleton (f := Sheaf.H.map (sliceGmIso (Spec U.functionField)
       (etMk f)).hom (q + 1)) fun _ _ hab ↦ by
       simpa [← Sheaf.H.map_comp_apply] using cA (Sheaf.H.map (sliceGmIso _ _).inv (q + 1)) hab
+
 /-- **Higher cohomology vanishing for `j_* 𝔾_{m,K(U)}`**: `H^{q+1}_ét(U, j_* 𝔾_{m,K(U)}) = 0`. -/
 theorem subsingleton_H_succ_genericPoint_gm (U : Scheme.{u}) [IsIntegral U] [Field.IsC1
   U.functionField] (q : ℕ) : Subsingleton ((((genericPointHom U).smallEtalePushforward
@@ -371,7 +410,9 @@ theorem subsingleton_H_succ_genericPoint_gm (U : Scheme.{u}) [IsIntegral U] [Fie
   (smallEtaleLerayEdge_bijective_of_isZero_higherDirectImage (genericPointHom U)
     (Spec U.functionField).smallEtaleGm (n := q + 1) fun r _ ↦
     isZero_higherDirectImage_genericPoint_gm U r).1.subsingleton
+
 /-! ### Section 2: Smooth Curves, Generic-Stalk Acyclicity, and `𝔾_m`-Vanishing -/
+
 private lemma etHomApp {U : Scheme.{u}} {Z W : U.Etale} (g : Z ⟶ W) (z : Z.left) :
     Z.hom z = W.hom (g.left z) := by
   simpa only [Scheme.Hom.comp_apply] using cA (fun k : Z.left ⟶ U ↦ k z) (Over.w g.hom).symm
@@ -406,10 +447,12 @@ theorem isClosed_singleton_iff_ne_genericPoint_etale [IsIntegral U] {W : U.Etale
       ?_) subset_closure; have hww' : w ⤳ w' := specializes_iff_mem_closure.mpr hw'; exact
       ((f.isDiscrete_preimage_singleton (f w)).eq_of_specializes hww' rfl (Set.mem_singleton_iff.mp
       ((hww'.map f.continuous).mem_closed hu_cl rfl))).symm
+
 include Ω in
 private lemma clHom [IsIntegral U] {W : U.Etale} {w : W.left} {u : U} (h : W.hom w = u) (hu :
   IsClosed {u}) : IsClosed {w} := (isClosed_singleton_iff_ne_genericPoint_etale Ω w).mpr <| h ▸
     (isClosed_singleton_iff_ne_genericPoint_etale Ω (W := etMk (𝟙 U)) u).mp hu
+
 include Ω in
 /-- An étale morphism over a smooth curve `U / Ω` sends closed points to closed points. -/
 theorem isClosed_map_etale [IsIntegral U] {Z W : U.Etale} (g : Z ⟶ W) {z : Z.left} (hz : IsClosed
@@ -430,6 +473,7 @@ theorem isIso_residueFieldMap_closed_etale {W : U.Etale} {w : W.left} (hw : IsCl
     (π w)] (Spec (.of Ω)).residueField (π w) := IsAlgClosed.lift; exact
     (ConcreteCategory.isIso_iff_bijective (π.residueFieldMap w)).mpr ⟨(π.residueFieldMap
     w).hom.injective, fun y ↦ ⟨φ y, φ.injective (φ.commutes (φ y))⟩⟩
+
 /-- Canonical `Ω`-rational section `Spec Ω ⟶ W` supported at a closed point `w` of `W : U.Etale`. -/
 @[expose] def closedPtSec {W : U.Etale} {w : W.left} (hw : IsClosed ({w} : Set W.left)) : Spec (.of
   Ω) ⟶ W.left := have _ : IsIso ((W.hom ≫ (U ↘ Spec (.of Ω))).residueFieldMap w) :=
@@ -437,9 +481,11 @@ theorem isIso_residueFieldMap_closed_etale {W : U.Etale} {w : W.left} (hw : IsCl
   Spec.map (inv ((W.hom ≫ (U ↘ Spec (.of Ω))).residueFieldMap w) ≫
     (Scheme.Spec.residueFieldIsoOfField ((W.hom ≫ (U ↘ Spec (.of Ω))) w)).hom) ≫
     W.left.fromSpecResidueField w
+
 /-- `closedPtSec hw` maps the unique point of `Spec Ω` to `w`. -/
 theorem closedPtSec_apply {W : U.Etale} {w : W.left} (hw : IsClosed ({w} : Set W.left)) (z : Spec
   (.of Ω)) : closedPtSec Ω hw z = w := Scheme.fromSpecResidueField_apply w _
+
 /-- `closedPtSec hw` is a section of `W ⟶ U ⟶ Spec Ω`. -/
 theorem closedPtSec_comp_over {W : U.Etale} {w : W.left} (hw : IsClosed ({w} : Set W.left)) :
   closedPtSec Ω hw ≫ W.hom ≫ (U ↘ Spec (.of Ω)) = 𝟙 (Spec (.of Ω)) := by
@@ -459,6 +505,7 @@ theorem closedPtSec_comp_over {W : U.Etale} {w : W.left} (hw : IsClosed ({w} : S
     Ω)).fromSpecResidueField x ≫ ·) (toSpecΓ_SpecMap_ΓSpecIso_inv (CommRingCat.of Ω))
   rw [comp_id, ← assoc ((Spec (.of Ω)).fromSpecResidueField x), h1, ← Spec.map_comp, ←
     Spec.map_comp, assoc, hid, Spec.map_id] at h2; exact h2.symm
+
 /-- Functoriality of `closedPtSec` along morphisms `g : Z ⟶ W` in `U.Etale`. -/
 theorem closedPtSec_comp [IsIntegral U] {Z W : U.Etale} (g : Z ⟶ W) {z : Z.left} (hz : IsClosed ({z}
   : Set Z.left)) : closedPtSec Ω hz ≫ g.left = closedPtSec Ω (isClosed_map_etale Ω g hz) := by
@@ -470,6 +517,7 @@ theorem closedPtSec_comp [IsIntegral U] {Z W : U.Etale} (g : Z ⟶ W) {z : Z.lef
     isIso_residueFieldMap_closed_etale Ω hgz; refine hom_ext_of_isIso_residueFieldMap (f := W.hom ≫
     (U ↘ Spec (.of Ω))) ?_ (hpt.trans (closedPtSec_apply Ω hgz _).symm); rw [assoc, ← assoc g.left,
     Over.w g.hom]; exact (closedPtSec_comp_over Ω hz).trans (closedPtSec_comp_over Ω hgz).symm
+
 private lemma fin_closed_noeth {X : Scheme.{u}} [IsNoetherian X] {K : Set X} (hK : IsClosed K) (hcl
   : ∀ x ∈ K, IsClosed ({x} : Set X)) : K.Finite := by
   have _ : TopologicalSpace.NoetherianSpace X := inferInstance
@@ -482,10 +530,12 @@ private lemma fin_closed_noeth {X : Scheme.{u}} [IsNoetherian X] {K : Set X} (hK
         continuous_subtype_val
       exact ((hZ.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents Z
         hZ)).symm.trans hzcl.closure_eq).symm ▸ Set.finite_singleton x
+
 private def overEtObj {X : Scheme.{u}} {W : X.Etale} (V : Over W) : W.left.Etale :=
   have _ : Etale (V.hom.left ≫ W.hom) := (Over.w V.hom.hom).symm ▸ V.left.prop
   have _ : Etale V.hom.left := Etale.of_comp V.hom.left W.hom
   etMk V.hom.left
+
 private def overEtaleEquiv {X : Scheme.{u}} (W : X.Etale) : Over W ≌ W.left.Etale where
   functor := { obj := overEtObj, map := fun f ↦ hMk f.left.left (cA (·.left) (Over.w f)) }
   inverse :=
@@ -497,6 +547,7 @@ private def overEtaleEquiv {X : Scheme.{u}} (W : X.Etale) : Over W ≌ W.left.Et
       omExt (oExt ((comp_id f.left.left).trans (id_comp _).symm))
   counitIso := NatIso.ofComponents (fun _ ↦ MorphismProperty.Over.isoMk (Iso.refl _) (id_comp _))
     fun f ↦ oExt ((comp_id f.left).trans (id_comp f.left).symm)
+
 private lemma qcqs_pi_over {X : Scheme.{u}} {W : X.Etale} [QuasiSeparatedSpace W.left] {ι : Type*}
   (V : ι → Over W) (hV : ∀ a, CompactSpace (V a).left.left ∧ QuasiSeparatedSpace (V a).left.left)
   (n : ℕ) (a : Fin (n + 1) → ι) : CompactSpace (∏ᶜ fun j : Fin (n + 1) ↦ V (a j)).left.left ∧
@@ -540,16 +591,21 @@ private lemma qcqs_pi_over {X : Scheme.{u}} {W : X.Etale} [QuasiSeparatedSpace W
 section IntegralCurveVanishing
 variable [IsIntegral U]
 private abbrev clIff := @isClosed_singleton_iff_ne_genericPoint_etale
+
 private abbrev cP := @closedPtSec
+
 private abbrev closedPt {u : U} (hu : IsClosed {u}) : U.smallEtaleTopology.Point :=
   Scheme.pointSmallEtale (cP Ω (W := etMk (𝟙 U)) hu)
+
 private lemma cPtHom {W : U.Etale} {w : W.left} {u : U} (h : W.hom w = u) (hu : IsClosed {u}) :
   cP Ω (clHom Ω h hu) ≫ W.hom = cP Ω (W := etMk (𝟙 U)) hu := by
   have hc := closedPtSec_comp Ω (g := (hMk W.hom (comp_id W.hom) : W ⟶ etMk (𝟙 U))) (clHom Ω h hu)
   subst h; exact hc
+
 private def evCl (S : EtSh U) {u : U} (hu : IsClosed {u}) (W : U.Etale) (s : S.obj.obj (op W)) (w :
   W.left) (h : W.hom w = u) : (sF (closedPt Ω hu)).obj S := (closedPt Ω hu).toPresheafFiber W
   (Over.homMk (cP Ω (clHom Ω h hu)) (cPtHom Ω h hu)) S.obj s
+
 private lemma evCl_map (S : EtSh U) {u : U} (hu : IsClosed {u}) {Z W : U.Etale} (g : Z ⟶ W) (s :
   S.obj.obj (op W)) (z : Z.left) (h : Z.hom z = u) : evCl Ω S hu Z (S.obj.map g.op s) z h = evCl Ω S
   hu W s (g.left z) ((etHomApp g z).symm.trans h) := by
@@ -557,19 +613,24 @@ private lemma evCl_map (S : EtSh U) {u : U} (hu : IsClosed {u}) {Z W : U.Etale} 
     (cPtHom Ω h hu)) = Over.homMk (cP Ω (clHom Ω ((etHomApp g z).symm.trans h) hu)) (cPtHom Ω
     ((etHomApp g z).symm.trans h) hu) := omExt (closedPtSec_comp Ω g (clHom Ω h hu))
   exact (cH ((closedPt Ω hu).toPresheafFiber_w (P := S.obj) g _) s).trans (by rw [hf])
+
 private lemma evCl_sum {ι : Type*} (S : EtSh U) {u : U} (hu : IsClosed {u}) (T : Finset ι)
     (Z : U.Etale) (g : ι → S.obj.obj (op Z)) (z : Z.left) (h : Z.hom z = u) :
     evCl Ω S hu Z (∑ i ∈ T, g i) z h = ∑ i ∈ T, evCl Ω S hu Z (g i) z h :=
   map_sum ((closedPt Ω hu).toPresheafFiber Z _ S.obj).hom g T
+
 private lemma evCl_sub (S : EtSh U) {u : U} (hu : IsClosed {u}) {W : U.Etale} (s₁ s₂ : S.obj.obj (op
   W)) (w : W.left) (h : W.hom w = u) : evCl Ω S hu W (s₁ - s₂) w h = evCl Ω S hu W s₁ w h - evCl Ω S
   hu W s₂ w h := map_sub ((closedPt Ω hu).toPresheafFiber W _ S.obj).hom s₁ s₂
+
 private lemma evCl_zsmul (S : EtSh U) {u : U} (hu : IsClosed {u}) {W : U.Etale} (k : ℤ) (s :
   S.obj.obj (op W)) (w : W.left) (h : W.hom w = u) : evCl Ω S hu W (k • s) w h = k • evCl Ω S hu W
   s w h := map_zsmul ((closedPt Ω hu).toPresheafFiber W _ S.obj).hom k s
+
 private lemma evCl_congr (S : EtSh U) {u : U} (hu : IsClosed {u}) {W : U.Etale} (s : S.obj.obj (op
   W)) {w₁ w₂ : W.left} (hw : w₁ = w₂) (h1 : W.hom w₁ = u) (h2 : W.hom w₂ = u) : evCl Ω S hu W s w₁
   h1 = evCl Ω S hu W s w₂ h2 := by subst hw; rfl
+
 private lemma exists_vanish_pt (S : EtSh U) (hgen : Subsingleton ((sF (genPt U)).obj S)) {W :
   U.Etale} (s : S.obj.obj (op W)) (w : W.left) (h0 : ∀ (hu : IsClosed ({W.hom w} : Set U)),
   evCl Ω S hu W s w rfl = 0) :
@@ -592,6 +653,7 @@ private lemma exists_vanish_pt (S : EtSh U) (hgen : Subsingleton ((sF (genPt U))
     exact ⟨Z, f₁, ψ.left (closedPoint Ω), (cA (fun k : Over.mk (cP Ω (W := etMk (𝟙 U)) hu) ⟶
       (Scheme.Etale.forget U).obj W ↦ k.left (closedPoint Ω)) hψ₁).trans (closedPtSec_apply Ω hw _),
       by simpa using heq⟩
+
 private lemma evCl_eq_zero_iff (S : EtSh U) (hgen : Subsingleton ((sF (genPt U)).obj S)) {W :
   U.Etale} (s : S.obj.obj (op W)) : (∀ (u : U) (hu : IsClosed {u}) (w : W.left) (h : W.hom w = u),
   evCl Ω S hu W s w h = 0) ↔ s = 0 := by
@@ -601,6 +663,7 @@ private lemma evCl_eq_zero_iff (S : EtSh U) (hgen : Subsingleton ((sF (genPt U))
     ofArrows_mk Z g w, hgz w⟩)).isSeparatedFor.ext fun _ _ hf ↦ ?_; obtain ⟨w, u, rfl⟩ :=
     (mem_ofArrows_iff Z g _).mp hf; change S.obj.map (u ≫ g w).op s = S.obj.map (u ≫ g w).op 0; rw
     [map_zero, op_comp, S.obj.map_comp, cAp, hgs w, map_zero]
+
 private lemma finite_supp_evCl (S : EtSh U) (hgen : Subsingleton ((sF (genPt U)).obj S)) {W :
   U.Etale} [CompactSpace W.left] (s : S.obj.obj (op W)) : {w : W.left | ∃ hu : IsClosed {W.hom w},
   evCl Ω S hu W s w rfl ≠ 0}.Finite := by
@@ -629,6 +692,7 @@ private lemma finite_supp_evCl (S : EtSh U) (hgen : Subsingleton ((sF (genPt U))
     hKcl).subset fun w ⟨hu, hne⟩ hwV ↦ ?_; obtain ⟨V, hV0, hwV'⟩ := Set.mem_iUnion₂.mp hwV; have h1
     := evCl_map Ω S hu (oHom V) s ⟨w, hwV'⟩ rfl; rw [hV0, show evCl Ω S hu (oEt V) 0 ⟨w, hwV'⟩ rfl =
     0 from map_zero _] at h1; exact hne h1.symm
+
 private lemma exists_sec_single_pt (S : EtSh U) (hgen : Subsingleton ((sF (genPt U)).obj S)) {W :
   U.Etale} (w₀ : W.left) {u₀ : U} (hw₀u : W.hom w₀ = u₀) (hu₀ : IsClosed {u₀}) (g₀ : (sF (closedPt Ω
   hu₀)).obj S) : ∃ s : S.obj.obj (op W), evCl Ω S hu₀ W s w₀ hw₀u = g₀ ∧ ∀ (u : U) (hu : IsClosed
@@ -740,6 +804,7 @@ private lemma exists_sec_single_pt (S : EtSh U) (hgen : Subsingleton ((sF (genPt
       ιW' (id_comp ιW') (ofArrows_mk Ucov fcov false)); have he1 := evCl_map Ω S hu ιW' s ⟨w, hne⟩
       hwu; rw [hsw'] at he1; exact he1.symm.trans (map_zero ((closedPt Ω hu).toPresheafFiber W' _
       S.obj).hom)
+
 private lemma exists_sec_fin_supp (S : EtSh U) (hgen : Subsingleton ((sF (genPt U)).obj S)) {W :
   U.Etale} (val : ∀ (u : U) (hu : IsClosed {u}) (w : W.left) (_ : W.hom w = u), (sF (closedPt Ω
   hu)).obj S) (hfin : {w : W.left | ∃ hu : IsClosed ({W.hom w} : Set U), val (W.hom w) hu w rfl ≠
@@ -761,6 +826,7 @@ private lemma exists_sec_fin_supp (S : EtSh U) (hgen : Subsingleton ((sF (genPt 
   · rw [Finset.sum_eq_zero fun b _ ↦ by
       rw [hsw b.1 b.2 u hu w hwu, ite_eq_right_iff.mpr fun h ↦ by subst h; exact (hw b.2).elim]]
     symm; by_contra hne; subst hwu; exact hw (hfin.mem_toFinset.mpr ⟨hu, hne⟩)
+
 include Ω in
 /-- Higher cohomology vanishing `H^{q+1}_ét(U, S) = 0` for sheaves with trivial generic stalk. -/
 theorem subsingleton_H_succ_of_isZero_genericStalk [CompactSpace U] [QuasiSeparatedSpace U] (S :
@@ -940,6 +1006,7 @@ theorem subsingleton_H_succ_of_isZero_genericStalk [CompactSpace U] [QuasiSepara
     qcqs_pi_over V hV.1 k a) S hCech q (etMk (𝟙 U)) ⟨‹CompactSpace U›, ‹QuasiSeparatedSpace U›⟩
   exact (Sheaf.cohomologyPresheafObjIsoH S (q + 1) (Scheme.Etale.mkIdTerminal
     U)).addCommGroupIsoToAddEquiv.symm.subsingleton
+
 private lemma pbProj_appTop {X Y : Scheme.{u}} (f : X ⟶ Y) {Z W : Y.Etale} (g : Z ⟶ W) (s :
   Γ(W.left, ⊤)) : (f.smallEtaleBaseChange.map g).left.appTop ((pbProj f W).appTop s) = (pbProj f
   Z).appTop (g.left.appTop s) := by
@@ -949,6 +1016,7 @@ private lemma pbProj_appTop {X Y : Scheme.{u}} (f : X ⟶ Y) {Z W : Y.Etale} (g 
     ·) (pullback.lift_fst ..)).trans (assoc ..).symm
   have h := cA (fun m : (f.smallEtaleBaseChange.obj Z).left ⟶ W.left ↦ m.appTop s) he
   rwa [Scheme.Hom.comp_appTop, Scheme.Hom.comp_appTop, rC, rC] at h
+
 private lemma genPullbackEquiv {W : U.Etale} {U₀ : U.Opens} [Nonempty U₀] (hU₀ : IsAffineOpen U₀)
   (hηU₀ : genericPoint U ∈ U₀) {W₀ : W.left.Opens} (hW₀ : IsAffineOpen W₀)
   (hW₀U₀ : W₀ ≤ W.hom ⁻¹ᵁ U₀) :
@@ -999,6 +1067,7 @@ private lemma genPullbackEquiv {W : U.Etale} {U₀ : U.Opens} [Nonempty U₀] (h
     (W₀.topIso.inv a))) hcomp; rw [Scheme.Hom.comp_appTop, rC, hw1] at h1
   have h2 := cH (Scheme.ΓSpecIso_inv_naturality (crH incL : A ⟶ .of AK)) a; rw [rC, rC] at h2
   exact h1.trans (by rw [← h2, ← rC, Iso.inv_hom_id]; rfl)
+
 private lemma mono_gmPush_gen : Mono (smallEtaleGmPushHom (genericPointHom U)) := by
   let j := genericPointHom U; let α := smallEtaleGmPushHom j; let K := U.functionField
   have hApp (W : U.Etaleᵒᵖ) : Mono (α.hom.app W) := by
@@ -1029,6 +1098,7 @@ private lemma mono_gmPush_gen : Mono (smallEtaleGmPushHom (genericPointHom U)) :
       W₀ ⟶ ⊤).op x hxW₀) s).symm; exact (hg _).trans ((cA _ hreseq).trans (hg _).symm)
   exact ⟨fun {Z} f g hfg ↦ Sheaf.hom_ext (NatTrans.ext (funext fun W ↦ have _ := hApp W;
     (cancel_mono (α.hom.app W)).mp (cA (fun k : Z ⟶ _ ↦ k.hom.app W) hfg)))⟩
+
 private lemma exists_denom_unit_tensor {R A K : Type u} [CommRing R] [CommRing A] [Algebra R A]
   [Field K] [Algebra R K] [IsFractionRing R K] (u : (A ⊗[R] K)ˣ) : ∃ (a b : A) (r₁ r₂ r₃ :
   nonZeroDivisors R), u.1 * (algebraMap R A r₁.1 ⊗ₜ[R] (1 : K)) = a ⊗ₜ[R] 1 ∧ algebraMap R A r₃.1 *
@@ -1051,12 +1121,14 @@ private lemma exists_denom_unit_tensor {R A K : Type u} [CommRing R] [CommRing A
   obtain ⟨r₃, hr₃⟩ := (IsLocalizedModule.eq_iff_exists (nonZeroDivisors R) inc).mp (hab0.trans
     (map_zero _).symm); exact ⟨a, b, r₁, r₂, r₃, ha, by simpa [Submonoid.smul_def, Algebra.smul_def]
     using hr₃⟩
+
 private lemma isUnit_appTop_basicOpen {X : Scheme.{u}} (g : Γ(X, ⊤)) :
     IsUnit ((X.basicOpen g).ι.appTop g) := by
   have h : X.presheaf.map (homOfLE le_top : X.basicOpen g ⟶ ⊤).op ≫ (X.basicOpen g).topIso.inv =
       (X.basicOpen g).ι.appTop := by
     change X.presheaf.map _ ≫ X.presheaf.map _ = X.presheaf.map _; rw [← Functor.map_comp]; congr 1
   exact (cH h g) ▸ (X.toRingedSpace.isUnit_res_basicOpen g).map (X.basicOpen g).topIso.inv.hom
+
 private lemma sub_genStalk_coker_gm : Subsingleton ((sF (genPt U)).obj (cokernel
   (smallEtaleGmPushHom (genericPointHom U)))) := by
   let j := genericPointHom U; let α := smallEtaleGmPushHom j; let K := U.functionField; let bc :=
@@ -1133,6 +1205,7 @@ private lemma sub_genStalk_coker_gm : Subsingleton ((sF (genPt U)).obj (cokernel
     (by rw [← Functor.map_comp, cokernel.condition, Functor.map_zero, Limits.comp_zero])
   have hid : 𝟙 ((sF (genPt U)).obj (cokernel α)) = 0 := (cancel_epi ((sF (genPt U)).map
     (cokernel.π α))).mp (by simp [h0]); exact ⟨fun a b ↦ (cH hid a).trans (cH hid b).symm⟩
+
 include Ω in
 /-- **Grothendieck's `𝔾_m` vanishing (SGA 4 IX)**: `H^q_ét(U, 𝔾_m) = 0` (`q ≥ 2`) on smooth `U`. -/
 theorem curve_smallEtaleH_Gm_subsingleton_of_ge_two [CompactSpace U] [QuasiSeparatedSpace U] {q : ℕ}

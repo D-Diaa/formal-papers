@@ -52,15 +52,19 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] (S : ParacontactStructure V
 /-- The kernel `ker φ` coincides with Mathlib's `0`-eigenspace `Module.End.eigenspace S.φ 0`. -/
 theorem ker_φ_eq_eigenspace_zero : LinearMap.ker S.φ = Module.End.eigenspace S.φ 0 :=
   (Module.End.eigenspace_zero S.φ).symm
+
 /-- The `+1`-eigenspace `S.plusEigen` coincides with `Module.End.eigenspace S.φ 1`. -/
 theorem plusEigen_eq_eigenspace_one : S.plusEigen = Module.End.eigenspace S.φ 1 := by
   ext v; rw [S.mem_plusEigen_iff_φ_eq, Module.End.mem_eigenspace_iff, one_smul]
+
 /-- The `-1`-eigenspace `S.minusEigen` coincides with `Module.End.eigenspace S.φ (-1)`. -/
 theorem minusEigen_eq_eigenspace_neg_one : S.minusEigen = Module.End.eigenspace S.φ (-1) := by
   ext v; rw [S.mem_minusEigen_iff_φ_eq_neg, Module.End.mem_eigenspace_iff, neg_one_smul]
+
 /-- The kernel `ker φ` is one-dimensional (spanned by `ξ ≠ 0`). -/
 theorem finrank_ker_φ : Module.finrank ℝ (LinearMap.ker S.φ) = 1 := by
   rw [S.ker_φ]; exact finrank_span_singleton S.ξ_ne_zero
+
 /-- The `0`-eigenspace of `φ` is one-dimensional. -/
 theorem finrank_eigenspace_zero : Module.finrank ℝ (Module.End.eigenspace S.φ 0) = 1 := by
   rw [← S.ker_φ_eq_eigenspace_zero]; exact S.finrank_ker_φ
@@ -70,6 +74,7 @@ theorem projPlus_mem_plusEigen (w : V) :
     (1 / 2 : ℝ) • (w - S.η w • S.ξ + S.φ w) ∈ S.plusEigen := by
   refine ⟨by simp, ?_⟩
   simp only [map_smul, map_add, map_sub, S.φ_ξ, smul_zero, sub_zero, S.φ_apply_φ]; module
+
 /-- The `-1`-eigenspace projection `(1 / 2) • (w - η w • ξ - φ w)` lies in `S.minusEigen`. -/
 theorem projMinus_mem_minusEigen (w : V) :
     (1 / 2 : ℝ) • (w - S.η w • S.ξ - S.φ w) ∈ S.minusEigen := by
@@ -99,6 +104,7 @@ noncomputable def eigenspaceDecompEquiv : (ℝ × S.plusEigen × S.minusEigen) �
 
 @[simp, grind =] theorem eigenspaceDecompEquiv_apply (p : ℝ × S.plusEigen × S.minusEigen) :
     S.eigenspaceDecompEquiv p = p.1 • S.ξ + p.2.1.1 + p.2.2.1 := rfl
+
 @[simp, grind =] theorem eigenspaceDecompEquiv_symm_apply (w : V) :
     S.eigenspaceDecompEquiv.symm w =
       (S.η w, ⟨(1 / 2 : ℝ) • (w - S.η w • S.ξ + S.φ w), S.projPlus_mem_plusEigen w⟩,
@@ -123,9 +129,11 @@ theorem hasEigenvalue_φ_zero : Module.End.HasEigenvalue S.φ 0 :=
   Module.End.hasEigenvalue_of_hasEigenvector (x := S.ξ) <| by
     rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, zero_smul]
     exact ⟨S.φ_ξ, S.ξ_ne_zero⟩
+
 /-- `1` is an eigenvalue of `φ` whenever `S.plusEigen ≠ ⊥`. -/
 theorem hasEigenvalue_φ_one_of_ne_bot (h : S.plusEigen ≠ ⊥) : Module.End.HasEigenvalue S.φ 1 := by
   change Module.End.eigenspace S.φ 1 ≠ ⊥; rwa [← S.plusEigen_eq_eigenspace_one]
+
 /-- `-1` is an eigenvalue of `φ` whenever `S.minusEigen ≠ ⊥`. -/
 theorem hasEigenvalue_φ_neg_one_of_ne_bot (h : S.minusEigen ≠ ⊥) :
     Module.End.HasEigenvalue S.φ (-1) := by
@@ -176,6 +184,7 @@ noncomputable def ofCompatible (S : ParacontactStructure V) (B : LinearMap.Bilin
 @[simp, grind =] theorem ofCompatible_toParacontactStructure (S : ParacontactStructure V)
     (B : LinearMap.BilinForm ℝ V) (hS : S.Compatible B) (hB : B.IsAlt) :
     (ofCompatible S B hS hB).toParacontactStructure = S := rfl
+
 @[simp, grind =] theorem ofCompatible_g (S : ParacontactStructure V) (B : LinearMap.BilinForm ℝ V)
     (hS : S.Compatible B) (hB : B.IsAlt) :
     (ofCompatible S B hS hB).g = S.associatedMetric B 1 := rfl
@@ -185,38 +194,48 @@ variable (S : ParacontactMetric V)
 
 /-- Symmetry of the metric `g`: `g u v = g v u`. -/
 theorem g_comm (u v : V) : S.g u v = S.g v u := S.g_symm.eq u v
+
 /-- Pairing `ξ` on the left with any vector `u` recovers `η u`: `g ξ u = η u`. -/
 @[simp, grind =] theorem g_ξ_left (u : V) : S.g S.ξ u = S.η u := by
   have h := S.g_φ_φ S.ξ u
   rw [S.φ_ξ, map_zero, LinearMap.zero_apply, S.η_ξ, one_mul] at h; linarith
+
 /-- Pairing `ξ` on the right with any vector `u` recovers `η u`: `g u ξ = η u`. -/
 @[simp, grind =] theorem g_ξ_right (u : V) : S.g u S.ξ = S.η u := by rw [S.g_comm, S.g_ξ_left]
+
 /-- The characteristic vector `ξ` is unit spacelike: `g ξ ξ = 1`. -/
 @[grind =] theorem g_ξ_ξ : S.g S.ξ S.ξ = 1 := by rw [S.g_ξ_left, S.η_ξ]
+
 /-- Skew-adjointness of `φ` with respect to `g`: `g (φ u) v = -g u (φ v)`. -/
 theorem g_φ_left (u v : V) : S.g (S.φ u) v = -S.g u (S.φ v) := by
   have h := S.g_φ_φ (S.φ u) v
   simp only [S.φ_apply_φ, map_sub, LinearMap.sub_apply, map_smul, LinearMap.smul_apply, S.g_ξ_left,
     S.η_φ, smul_zero, sub_zero, zero_mul, add_zero] at h; linarith
+
 /-- Right skew-adjointness of `φ` with respect to `g`: `g u (φ v) = -g (φ u) v`. -/
 theorem g_φ_right (u v : V) : S.g u (S.φ v) = -S.g (S.φ u) v := by rw [S.g_φ_left, neg_neg]
+
 /-- Every vector `u` is `g`-orthogonal to `φ u`: `g u (φ u) = 0`. -/
 @[simp, grind =] theorem g_φ_self (u : V) : S.g u (S.φ u) = 0 := by
   have h := S.g_φ_right u u; rw [S.g_comm (S.φ u) u] at h; linarith
+
 /-- Left orthogonality `g (φ u) u = 0`. -/
 @[simp, grind =] theorem g_φ_self_left (u : V) : S.g (S.φ u) u = 0 := by
   rw [S.g_comm, S.g_φ_self]
+
 /-- The `+1`-eigenspace `S.plusEigen` is totally `g`-isotropic. -/
 theorem g_eq_zero_of_mem_plusEigen {u v : V} (hu : u ∈ S.plusEigen) (hv : v ∈ S.plusEigen) :
     S.g u v = 0 := by
   have h := S.g_φ_φ u v
   rw [hu.2, hv.2, LinearMap.mem_ker.mp hu.1, zero_mul, add_zero] at h; linarith
+
 /-- The `-1`-eigenspace `S.minusEigen` is totally `g`-isotropic. -/
 theorem g_eq_zero_of_mem_minusEigen {u v : V} (hu : u ∈ S.minusEigen) (hv : v ∈ S.minusEigen) :
     S.g u v = 0 := by
   have h := S.g_φ_φ u v
   simp only [hu.2, hv.2, map_neg, LinearMap.neg_apply, neg_neg, LinearMap.mem_ker.mp hu.1,
     zero_mul, add_zero] at h; linarith
+
 /-- The quadratic form `S.g.toQuadraticMap` associated to `g` is nondegenerate. -/
 theorem nondegenerate_toQuadraticMap : S.g.toQuadraticMap.Nondegenerate :=
   S.g_nondegenerate.toQuadraticMap (LinearMap.ext₂ fun u v ↦ S.g_comm v u)
@@ -227,19 +246,26 @@ theorem nondegenerate_toQuadraticMap : S.g.toQuadraticMap.Nondegenerate :=
 def fundamentalForm : LinearMap.BilinForm ℝ V := S.g.compl₂ S.φ
 
 theorem fundamentalForm_def : S.fundamentalForm = S.g.compl₂ S.φ := rfl
+
 @[simp, grind =] theorem fundamentalForm_apply (u v : V) :
     S.fundamentalForm u v = S.g u (S.φ v) := rfl
+
 /-- Skew-symmetry of the fundamental 2-form: `Φ(u, v) = -Φ(v, u)`. -/
 theorem fundamentalForm_skew (u v : V) : S.fundamentalForm u v = -S.fundamentalForm v u := by
   simp only [fundamentalForm_apply]; rw [S.g_φ_right, S.g_comm]
+
 /-- The fundamental 2-form vanishes on the diagonal: `Φ(u, u) = 0`. -/
 @[grind =] theorem fundamentalForm_self (u : V) : S.fundamentalForm u u = 0 := S.g_φ_self u
+
 /-- The fundamental 2-form is alternating. -/
 theorem isAlt_fundamentalForm : S.fundamentalForm.IsAlt := S.fundamentalForm_self
+
 /-- The Reeb vector `ξ` lies in the left kernel of `Φ`: `Φ(ξ, u) = 0`. -/
 @[grind =] theorem fundamentalForm_ξ_left (u : V) : S.fundamentalForm S.ξ u = 0 := by simp
+
 /-- The Reeb vector `ξ` lies in the right kernel of `Φ`: `Φ(u, ξ) = 0`. -/
 @[grind =] theorem fundamentalForm_ξ_right (u : V) : S.fundamentalForm u S.ξ = 0 := by simp
+
 /-- Anti-invariance of `Φ` under `φ`: `Φ(φ u, φ v) = -Φ(u, v)`. -/
 theorem fundamentalForm_φ_φ (u v : V) :
     S.fundamentalForm (S.φ u) (S.φ v) = -S.fundamentalForm u v := by
@@ -254,9 +280,11 @@ theorem nondegenerate_fundamentalForm_restrict :
   have hv : v = S.φ (S.φ v) + S.η v • S.ξ := by rw [S.φ_apply_φ]; abel
   rw [hv, map_add, map_smul, S.g_ξ_right, LinearMap.mem_ker.mp hu, smul_zero, add_zero]
   exact hker ⟨S.φ v, S.φ_mem_ker_η v⟩
+
 /-- The underlying almost paracontact structure is compatible with its fundamental 2-form `Φ`. -/
 theorem compatible_fundamentalForm : S.toParacontactStructure.Compatible S.fundamentalForm :=
   ⟨S.fundamentalForm_ξ_left, S.fundamentalForm_φ_φ, S.nondegenerate_fundamentalForm_restrict⟩
+
 /-- The contact covector `η` is contact with respect to the fundamental 2-form `Φ`. -/
 theorem isContact_fundamentalForm : S.η.IsContact S.fundamentalForm :=
   S.compatible_fundamentalForm.isContact
@@ -293,11 +321,13 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] (S : ParacontactMetric V)
 def plusMinusPairing : S.plusEigen →ₗ[ℝ] Module.Dual ℝ S.minusEigen :=
   LinearMap.mk₂ ℝ (fun u v ↦ S.g u.1 v.1)
     (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp)
+
 @[simp, grind =] theorem plusMinusPairing_apply (u : S.plusEigen) (v : S.minusEigen) :
     S.plusMinusPairing u v = S.g u.1 v.1 := rfl
 
 /-- The transpose pairing `S.minusEigen →ₗ[ℝ] Module.Dual ℝ S.plusEigen` via `v ↦ (u ↦ g u v)`. -/
 def minusPlusPairing : S.minusEigen →ₗ[ℝ] Module.Dual ℝ S.plusEigen := S.plusMinusPairing.flip
+
 @[simp, grind =] theorem minusPlusPairing_apply (v : S.minusEigen) (u : S.plusEigen) :
     S.minusPlusPairing v u = S.g u.1 v.1 := rfl
 
@@ -340,6 +370,7 @@ noncomputable def plusMinusPairingEquiv : S.plusEigen ≃ₗ[ℝ] Module.Dual �
     exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (by
       rw [Subspace.dual_finrank_eq, S.finrank_plusEigen_eq_finrank_minusEigen])).mp
       S.injective_plusMinusPairing⟩
+
 @[simp, grind =] theorem plusMinusPairingEquiv_apply (u : S.plusEigen) (v : S.minusEigen) :
     S.plusMinusPairingEquiv u v = S.g u.1 v.1 := rfl
 
@@ -349,6 +380,7 @@ noncomputable def minusPlusPairingEquiv : S.minusEigen ≃ₗ[ℝ] Module.Dual �
     exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (by
       rw [Subspace.dual_finrank_eq, S.finrank_plusEigen_eq_finrank_minusEigen])).mp
       S.injective_minusPlusPairing⟩
+
 @[simp, grind =] theorem minusPlusPairingEquiv_apply (v : S.minusEigen) (u : S.plusEigen) :
     S.minusPlusPairingEquiv v u = S.g u.1 v.1 := rfl
 
@@ -358,17 +390,21 @@ theorem finrank_eq_two_mul_add_one :
   have heq := S.eigenspaceDecompEquiv.finrank_eq
   rw [Module.finrank_prod, Module.finrank_prod, Module.finrank_self,
     ← S.finrank_plusEigen_eq_finrank_minusEigen] at heq; omega
+
 /-- If `dim V = 2 * n + 1`, then `dim S.plusEigen = n`. -/
 theorem finrank_plusEigen_eq {n : ℕ} (hdim : Module.finrank ℝ V = 2 * n + 1) :
     Module.finrank ℝ S.plusEigen = n := by have h := S.finrank_eq_two_mul_add_one; omega
+
 /-- If `dim V = 2 * n + 1`, then `dim S.minusEigen = n`. -/
 theorem finrank_minusEigen_eq {n : ℕ} (hdim : Module.finrank ℝ V = 2 * n + 1) :
     Module.finrank ℝ S.minusEigen = n := by
   rw [← S.finrank_plusEigen_eq_finrank_minusEigen]; exact S.finrank_plusEigen_eq hdim
+
 /-- If `dim V = 2 * n + 1`, `Module.End.eigenspace S.φ 1` has dimension `n`. -/
 theorem finrank_eigenspace_one {n : ℕ} (hdim : Module.finrank ℝ V = 2 * n + 1) :
     Module.finrank ℝ (Module.End.eigenspace S.φ 1) = n := by
   rw [← S.plusEigen_eq_eigenspace_one]; exact S.finrank_plusEigen_eq hdim
+
 /-- If `dim V = 2 * n + 1`, `Module.End.eigenspace S.φ (-1)` has dimension `n`. -/
 theorem finrank_eigenspace_neg_one {n : ℕ} (hdim : Module.finrank ℝ V = 2 * n + 1) :
     Module.finrank ℝ (Module.End.eigenspace S.φ (-1)) = n := by
@@ -383,6 +419,7 @@ theorem hasEigenvalue_φ_iff (hpos : 0 < Module.finrank ℝ S.plusEigen) (lam : 
   · exact S.hasEigenvalue_φ_one_of_ne_bot fun hbot ↦ by rw [hbot, finrank_bot] at hpos; omega
   · exact S.hasEigenvalue_φ_neg_one_of_ne_bot fun hbot ↦ by
       rw [S.finrank_plusEigen_eq_finrank_minusEigen, hbot, finrank_bot] at hpos; omega
+
 /-- When `dim V = 2 * n + 1` with `0 < n`, the real eigenvalues of `φ` are `{0, 1, -1}`. -/
 theorem hasEigenvalue_φ_iff_of_finrank {n : ℕ} (hdim : Module.finrank ℝ V = 2 * n + 1)
     (hn : 0 < n) (lam : ℝ) : Module.End.HasEigenvalue S.φ lam ↔ lam = 0 ∨ lam = 1 ∨ lam = -1 :=
@@ -400,8 +437,10 @@ def artinFrameVec : Unit ⊕ Fin n ⊕ Fin n → V
   | Sum.inl () => ξ | Sum.inr (Sum.inl i) => EPos i | Sum.inr (Sum.inr i) => ENeg i
 
 @[simp, grind =] theorem artinFrameVec_inl : artinFrameVec ξ EPos ENeg (Sum.inl ()) = ξ := rfl
+
 @[simp, grind =] theorem artinFrameVec_inr_inl (i : Fin n) :
     artinFrameVec ξ EPos ENeg (Sum.inr (Sum.inl i)) = EPos i := rfl
+
 @[simp, grind =] theorem artinFrameVec_inr_inr (i : Fin n) :
     artinFrameVec ξ EPos ENeg (Sum.inr (Sum.inr i)) = ENeg i := rfl
 
@@ -420,6 +459,7 @@ def artinInterleavedVec : Fin (2 * n + 1) → V :=
     if p.2 = 0 then EPos p.1 else ENeg p.1
 
 @[simp, grind =] theorem artinInterleavedVec_zero : artinInterleavedVec ξ EPos ENeg 0 = ξ := rfl
+
 @[simp, grind =] theorem artinInterleavedVec_succ (r : Fin (2 * n)) :
     artinInterleavedVec ξ EPos ENeg r.succ =
       let p := finProdFinEquiv.symm (Fin.cast (Nat.mul_comm 2 n) r)
@@ -472,31 +512,48 @@ variable {S : ParacontactMetric V} {n : ℕ} {EPos ENeg : Fin n → V} (hA : S.I
 include hA
 
 theorem φ_ePos (i : Fin n) : S.φ (EPos i) = EPos i := hA.1 i
+
 theorem φ_eNeg (i : Fin n) : S.φ (ENeg i) = -ENeg i := hA.2.1 i
+
 theorem g_ePos_eNeg (i j : Fin n) : S.g (EPos i) (ENeg j) = if i = j then 1 else 0 := hA.2.2.1 i j
+
 theorem g_ePos_eNeg_self (i : Fin n) : S.g (EPos i) (ENeg i) = 1 := by simp [hA.g_ePos_eNeg i i]
+
 theorem g_ePos_eNeg_of_ne {i j : Fin n} (hij : i ≠ j) : S.g (EPos i) (ENeg j) = 0 := by
   simp [hA.g_ePos_eNeg i j, hij]
+
 theorem span_eq_top : Submodule.span ℝ ({S.ξ} ∪ Set.range EPos ∪ Set.range ENeg) = ⊤ := hA.2.2.2
+
 theorem mem_plusEigen (i : Fin n) : EPos i ∈ S.plusEigen := S.mem_plusEigen_iff_φ_eq.mpr (hA.1 i)
+
 theorem mem_minusEigen (i : Fin n) : ENeg i ∈ S.minusEigen :=
   S.mem_minusEigen_iff_φ_eq_neg.mpr (hA.2.1 i)
+
 theorem η_ePos (i : Fin n) : S.η (EPos i) = 0 := LinearMap.mem_ker.mp (hA.mem_plusEigen i).1
+
 theorem η_eNeg (i : Fin n) : S.η (ENeg i) = 0 := LinearMap.mem_ker.mp (hA.mem_minusEigen i).1
+
 theorem g_ξ_ePos (i : Fin n) : S.g S.ξ (EPos i) = 0 := by rw [S.g_ξ_left, hA.η_ePos]
+
 theorem g_ξ_eNeg (i : Fin n) : S.g S.ξ (ENeg i) = 0 := by rw [S.g_ξ_left, hA.η_eNeg]
+
 theorem g_ePos_ePos (i j : Fin n) : S.g (EPos i) (EPos j) = 0 :=
   S.g_eq_zero_of_mem_plusEigen (hA.mem_plusEigen i) (hA.mem_plusEigen j)
+
 theorem g_eNeg_eNeg (i j : Fin n) : S.g (ENeg i) (ENeg j) = 0 :=
   S.g_eq_zero_of_mem_minusEigen (hA.mem_minusEigen i) (hA.mem_minusEigen j)
+
 /-- Linear independence of `(ξ, EPos, ENeg)` for any Artin frame. -/
 theorem linearIndependent : LinearIndependent ℝ (artinFrameVec S.ξ EPos ENeg) :=
   linearIndependent_artinFrameVec_of_eqs S hA.φ_ePos hA.φ_eNeg hA.g_ePos_eNeg
+
 /-- The `Module.Basis` of `V` indexed by `Unit ⊕ Fin n ⊕ Fin n` induced by an Artin frame. -/
 noncomputable def basis : Module.Basis (Unit ⊕ Fin n ⊕ Fin n) ℝ V :=
   Module.Basis.mk hA.linearIndependent (by rw [range_artinFrameVec, hA.span_eq_top])
+
 @[simp, grind =] theorem basis_apply (idx : Unit ⊕ Fin n ⊕ Fin n) :
     hA.basis idx = artinFrameVec S.ξ EPos ENeg idx := by simp [basis]
+
 /-- Dual expansion `v = η(v) ξ + ∑ i, g(v, E_i^-) E_i^+ + ∑ i, g(v, E_i^+) E_i^-`. -/
 theorem decomp (v : V) :
     v = S.η v • S.ξ + ∑ i, S.g v (ENeg i) • EPos i + ∑ i, S.g v (EPos i) • ENeg i := by
@@ -512,6 +569,7 @@ theorem decomp (v : V) :
   · simp [L, hA.η_ePos, hA.η_eNeg]
   · simp [L, hA.η_ePos, hA.g_ePos_ePos, hA.g_ePos_eNeg, ite_smul]
   · simp [L, hA.η_eNeg, hA.g_eNeg_eNeg, S.g_comm (ENeg j), hA.g_ePos_eNeg, ite_smul]
+
 /-- An Artin frame of `n` pairs implies `dim V = 2 * n + 1`. -/
 theorem finrank_eq : Module.finrank ℝ V = 2 * n + 1 := by
   rw [Module.finrank_eq_card_basis hA.basis, Fintype.card_sum, Fintype.card_sum,
@@ -548,13 +606,17 @@ theorem exists_isArtinFrame [FiniteDimensional ℝ V] (S : ParacontactMetric V) 
 
 /-- Hyperbolic gauge rescaling `E_i^+ ↦ f i • E_i^+` of the positive Artin vectors. -/
 def artinGaugeEPos {n : ℕ} (f : Fin n → ℝ) (EPos : Fin n → V) (i : Fin n) : V := f i • EPos i
+
 @[simp, grind =] theorem artinGaugeEPos_apply {n : ℕ} (f : Fin n → ℝ) (EPos : Fin n → V)
     (i : Fin n) : artinGaugeEPos f EPos i = f i • EPos i := rfl
+
 /-- Hyperbolic gauge rescaling `E_i^- ↦ (f i)⁻¹ • E_i^-` of the negative Artin vectors. -/
 noncomputable def artinGaugeENeg {n : ℕ} (f : Fin n → ℝ) (ENeg : Fin n → V) (i : Fin n) : V :=
   (f i)⁻¹ • ENeg i
+
 @[simp, grind =] theorem artinGaugeENeg_apply {n : ℕ} (f : Fin n → ℝ) (ENeg : Fin n → V)
     (i : Fin n) : artinGaugeENeg f ENeg i = (f i)⁻¹ • ENeg i := rfl
+
 /-- Hyperbolic gauge invariance of Artin frames: scaling `E_i^+ ↦ f_i E_i^+` and
 `E_i^- ↦ f_i⁻¹ E_i^-` for nowhere-zero `f : Fin n → ℝ` preserves `IsArtinFrame`. -/
 theorem IsArtinFrame.gauge {S : ParacontactMetric V} {n : ℕ} {EPos ENeg : Fin n → V}
@@ -621,14 +683,17 @@ theorem sigPos_g_eq_finrank_plusEigen_add_one :
     sigPos S.g.toQuadraticMap = Module.finrank ℝ S.plusEigen + 1 :=
   let ⟨_, _, hA⟩ := S.exists_isArtinFrame S.finrank_eq_two_mul_add_one
   (sigPos_and_sigNeg_of_isArtinFrame hA).1
+
 /-- On any finite-dimensional almost paracontact metric space, `sigNeg g = dim V⁺¹`. -/
 theorem sigNeg_g_eq_finrank_plusEigen : sigNeg S.g.toQuadraticMap = Module.finrank ℝ S.plusEigen :=
   let ⟨_, _, hA⟩ := S.exists_isArtinFrame S.finrank_eq_two_mul_add_one
   (sigPos_and_sigNeg_of_isArtinFrame hA).2
+
 /-- Sylvester signature: in dimension `2 * n + 1`, the positive index of inertia is `n + 1`. -/
 theorem sigPos_g {n : ℕ} (hdim : Module.finrank ℝ V = 2 * n + 1) :
     sigPos S.g.toQuadraticMap = n + 1 := by
   rw [S.sigPos_g_eq_finrank_plusEigen_add_one, S.finrank_plusEigen_eq hdim]
+
 /-- Sylvester signature: in dimension `2 * n + 1`, the negative index of inertia is `n`. -/
 theorem sigNeg_g {n : ℕ} (hdim : Module.finrank ℝ V = 2 * n + 1) : sigNeg S.g.toQuadraticMap = n :=
   by rw [S.sigNeg_g_eq_finrank_plusEigen, S.finrank_plusEigen_eq hdim]
@@ -646,6 +711,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 noncomputable def altWedge {p q : ℕ} (α : V [⋀^Fin p]→ₗ[ℝ] ℝ) (β : V [⋀^Fin q]→ₗ[ℝ] ℝ) :
     V [⋀^Fin (p + q)]→ₗ[ℝ] ℝ :=
   ((LinearMap.mul' ℝ ℝ).compAlternatingMap (α.domCoprod β)).domDomCongr finSumFinEquiv
+
 theorem altWedge_def {p q : ℕ} (α : V [⋀^Fin p]→ₗ[ℝ] ℝ) (β : V [⋀^Fin q]→ₗ[ℝ] ℝ) :
     altWedge α β =
       ((LinearMap.mul' ℝ ℝ).compAlternatingMap (α.domCoprod β)).domDomCongr finSumFinEquiv := rfl
@@ -654,8 +720,10 @@ theorem altWedge_def {p q : ℕ} (α : V [⋀^Fin p]→ₗ[ℝ] ℝ) (β : V [�
 noncomputable def altWedgePow (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) : (n : ℕ) → V [⋀^Fin (2 * n)]→ₗ[ℝ] ℝ
   | 0 => AlternatingMap.constOfIsEmpty ℝ V (Fin 0) 1
   | n + 1 => altWedge (altWedgePow ω n) ω
+
 @[simp, grind =] theorem altWedgePow_zero_apply (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (v : Fin 0 → V) :
     altWedgePow ω 0 v = 1 := rfl
+
 theorem altWedgePow_succ (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (n : ℕ) :
     altWedgePow ω (n + 1) = altWedge (altWedgePow ω n) ω := rfl
 
@@ -698,7 +766,9 @@ variable (S : ParacontactMetric V)
 
 /-- The contact 1-form `η` viewed as an alternating 1-form `V [⋀^Fin 1]→ₗ[ℝ] ℝ`. -/
 def etaAltForm : V [⋀^Fin 1]→ₗ[ℝ] ℝ := AlternatingMap.ofSubsingleton ℝ V ℝ (0 : Fin 1) S.η
+
 theorem etaAltForm_def : S.etaAltForm = AlternatingMap.ofSubsingleton ℝ V ℝ (0 : Fin 1) S.η := rfl
+
 @[simp, grind =] theorem etaAltForm_apply (v : Fin 1 → V) : S.etaAltForm v = S.η (v 0) := rfl
 
 /-- The top contact alternating `(2 * n + 1)`-form `η ∧ Φ^n : V [⋀^Fin (2 * n + 1)]→ₗ[ℝ] ℝ`
@@ -706,6 +776,7 @@ constructed via `AlternatingMap.domCoprod`. -/
 noncomputable def etaWedgePhiPow (n : ℕ) : V [⋀^Fin (2 * n + 1)]→ₗ[ℝ] ℝ :=
   (altWedge S.etaAltForm (altWedgePow S.fundamentalAltForm n)).domDomCongr
     (finCongr (Nat.add_comm 1 (2 * n)))
+
 theorem etaWedgePhiPow_def (n : ℕ) :
     S.etaWedgePhiPow n = (altWedge S.etaAltForm (altWedgePow S.fundamentalAltForm n)).domDomCongr
       (finCongr (Nat.add_comm 1 (2 * n))) := rfl
@@ -753,6 +824,7 @@ theorem etaWedgePhiPow_ne_zero_of_isArtinFrame {S : ParacontactMetric V} {n : �
   intro h0; have hev := etaWedgePhiPow_artinInterleavedVec hA; rw [h0, zero_apply] at hev
   exact (mul_ne_zero (pow_ne_zero n (by norm_num))
     (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))) hev.symm
+
 /-- On any `(2n + 1)`-dimensional almost paracontact metric space, `η ∧ Φ^n ≠ 0`. -/
 theorem etaWedgePhiPow_ne_zero [FiniteDimensional ℝ V] {n : ℕ}
     (hdim : Module.finrank ℝ V = 2 * n + 1) : S.etaWedgePhiPow n ≠ 0 :=
@@ -802,17 +874,22 @@ noncomputable def dHomothety (α : ℝ) (hα : α ≠ 0) : ParacontactMetric V w
 
 theorem dHomothety_g (α : ℝ) (hα : α ≠ 0) :
     (S.dHomothety α hα).g = α • S.g + (α * (α - 1)) • (S.η.smulRight S.η) := rfl
+
 @[simp, grind =] theorem dHomothety_φ (α : ℝ) (hα : α ≠ 0) : (S.dHomothety α hα).φ = S.φ := rfl
+
 @[simp, grind =] theorem dHomothety_ξ (α : ℝ) (hα : α ≠ 0) :
     (S.dHomothety α hα).ξ = α⁻¹ • S.ξ := rfl
+
 @[simp, grind =] theorem dHomothety_η (α : ℝ) (hα : α ≠ 0) :
     (S.dHomothety α hα).η = α • S.η := rfl
+
 @[simp, grind =] theorem dHomothety_g_apply (α : ℝ) (hα : α ≠ 0) (u v : V) :
     (S.dHomothety α hα).g u v = α * S.g u v + α * (α - 1) * (S.η u * S.η v) := by
   simp [dHomothety, mul_assoc]
 
 /-- The `D`-homothety at `α = 1` is the identity transformation. -/
 theorem dHomothety_one : S.dHomothety 1 one_ne_zero = S := by ext v <;> simp
+
 /-- Composition of two `D`-homotheties multiplies their parameters. -/
 theorem dHomothety_dHomothety {α β : ℝ} (hα : α ≠ 0) (hβ : β ≠ 0) :
     (S.dHomothety α hα).dHomothety β hβ = S.dHomothety (β * α) (mul_ne_zero hβ hα) := by
@@ -821,6 +898,7 @@ theorem dHomothety_dHomothety {α β : ℝ} (hα : α ≠ 0) (hβ : β ≠ 0) :
   · simp [smul_smul, mul_inv_rev, mul_comm]
   · simp [mul_assoc]
   · simp only [dHomothety_g_apply, dHomothety_η, LinearMap.smul_apply, smul_eq_mul]; ring
+
 /-- The fundamental 2-form scales linearly under `D`-homothety: `Φ' = α • Φ`. -/
 theorem fundamentalForm_dHomothety (α : ℝ) (hα : α ≠ 0) :
     (S.dHomothety α hα).fundamentalForm = α • S.fundamentalForm := by
@@ -844,6 +922,7 @@ def stdMetricForm : LinearMap.BilinForm ℝ (ℝ × (Fin n → ℝ) × (Fin n �
   let y (i : Fin n) : (ℝ × (Fin n → ℝ) × (Fin n → ℝ)) →ₗ[ℝ] ℝ :=
     (LinearMap.proj i).comp ((LinearMap.snd ℝ _ _).comp (LinearMap.snd ℝ _ _))
   t.smulRight t + ∑ i : Fin n, ((x i).smulRight (y i) + (y i).smulRight (x i))
+
 @[simp, grind =] theorem stdMetricForm_apply (u v : ℝ × (Fin n → ℝ) × (Fin n → ℝ)) :
     stdMetricForm n u v =
       u.1 * v.1 + ∑ i : Fin n, (u.2.1 i * v.2.2 i + u.2.2 i * v.2.1 i) := by
@@ -877,10 +956,13 @@ def stdParacontactMetric : ParacontactMetric (ℝ × (Fin n → ℝ) × (Fin n �
       zero_mul, zero_add, Pi.neg_apply, mul_neg, neg_mul, ← neg_add, Finset.sum_neg_distrib]; ring
 
 @[simp, grind =] theorem stdParacontactMetric_ξ : (stdParacontactMetric n).ξ = (1, 0, 0) := rfl
+
 @[simp, grind =] theorem stdParacontactMetric_η_apply (v : ℝ × (Fin n → ℝ) × (Fin n → ℝ)) :
     (stdParacontactMetric n).η v = v.1 := rfl
+
 @[simp, grind =] theorem stdParacontactMetric_φ_apply (v : ℝ × (Fin n → ℝ) × (Fin n → ℝ)) :
     (stdParacontactMetric n).φ v = (0, v.2.1, -v.2.2) := rfl
+
 @[simp, grind =] theorem stdParacontactMetric_g :
     (stdParacontactMetric n).g = stdMetricForm n := rfl
 
@@ -890,15 +972,21 @@ private lemma finrank_stdCarrier :
 
 /-- Standard positive null Artin basis vector `e_i^+ = (0, δ_i, 0)` on the flat model. -/
 def stdArtinEPos (i : Fin n) : ℝ × (Fin n → ℝ) × (Fin n → ℝ) := (0, Pi.single i 1, 0)
+
 @[simp, grind =] theorem stdArtinEPos_fst (i : Fin n) : (stdArtinEPos n i).1 = 0 := rfl
+
 @[simp, grind =] theorem stdArtinEPos_snd_fst (i : Fin n) :
     (stdArtinEPos n i).2.1 = Pi.single i 1 := rfl
+
 @[simp, grind =] theorem stdArtinEPos_snd_snd (i : Fin n) : (stdArtinEPos n i).2.2 = 0 := rfl
 
 /-- Standard negative null Artin basis vector `e_i^- = (0, 0, δ_i)` on the flat model. -/
 def stdArtinENeg (i : Fin n) : ℝ × (Fin n → ℝ) × (Fin n → ℝ) := (0, 0, Pi.single i 1)
+
 @[simp, grind =] theorem stdArtinENeg_fst (i : Fin n) : (stdArtinENeg n i).1 = 0 := rfl
+
 @[simp, grind =] theorem stdArtinENeg_snd_fst (i : Fin n) : (stdArtinENeg n i).2.1 = 0 := rfl
+
 @[simp, grind =] theorem stdArtinENeg_snd_snd (i : Fin n) :
     (stdArtinENeg n i).2.2 = Pi.single i 1 := rfl
 
@@ -919,16 +1007,19 @@ theorem stdParacontactMetric_one_signature :
       sigNeg (stdParacontactMetric 1).g.toQuadraticMap = 1 :=
   ⟨(stdParacontactMetric 1).sigPos_g (finrank_stdCarrier 1),
     (stdParacontactMetric 1).sigNeg_g (finrank_stdCarrier 1)⟩
+
 /-- Nontrivial 5D (`n = 2`) signature witness: `sigPos = 3`, `sigNeg = 2`. -/
 theorem stdParacontactMetric_two_signature :
     sigPos (stdParacontactMetric 2).g.toQuadraticMap = 3 ∧
       sigNeg (stdParacontactMetric 2).g.toQuadraticMap = 2 :=
   ⟨(stdParacontactMetric 2).sigPos_g (finrank_stdCarrier 2),
     (stdParacontactMetric 2).sigNeg_g (finrank_stdCarrier 2)⟩
+
 /-- Nontrivial 3D (`n = 1`) volume-form non-vanishing witness. -/
 theorem stdParacontactMetric_one_etaWedgePhiPow_ne_zero :
     (stdParacontactMetric 1).etaWedgePhiPow 1 ≠ 0 :=
   (stdParacontactMetric 1).etaWedgePhiPow_ne_zero (finrank_stdCarrier 1)
+
 /-- Nontrivial 5D (`n = 2`) volume-form non-vanishing witness. -/
 theorem stdParacontactMetric_two_etaWedgePhiPow_ne_zero :
     (stdParacontactMetric 2).etaWedgePhiPow 2 ≠ 0 :=
@@ -948,7 +1039,9 @@ diagonal normalization `g(E_i^+, E_i^-) = 1`, and spanning, yet fail off-diagona
 `g(E_1^+, E_0^-) = 0`. -/
 def shearedArtinEPos5D : Fin 2 → ℝ × (Fin 2 → ℝ) × (Fin 2 → ℝ)
   | 0 => stdArtinEPos 2 0 | 1 => stdArtinEPos 2 0 + stdArtinEPos 2 1
+
 @[simp, grind =] theorem shearedArtinEPos5D_zero : shearedArtinEPos5D 0 = stdArtinEPos 2 0 := rfl
+
 @[simp, grind =] theorem shearedArtinEPos5D_one :
     shearedArtinEPos5D 1 = stdArtinEPos 2 0 + stdArtinEPos 2 1 := rfl
 

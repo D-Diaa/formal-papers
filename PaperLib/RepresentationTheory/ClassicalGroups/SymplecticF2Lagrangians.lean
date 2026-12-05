@@ -1012,20 +1012,35 @@ def dualPolarB (i j : ℕ) : ℕ :=
   | _, _ => 0
 
 @[simp] theorem dualPolarB_zero_zero : dualPolarB 0 0 = 0 := rfl
+
 @[simp] theorem dualPolarB_zero_one : dualPolarB 0 1 = 14 := rfl
+
 @[simp] theorem dualPolarB_zero_two : dualPolarB 0 2 = 0 := rfl
+
 @[simp] theorem dualPolarB_zero_three : dualPolarB 0 3 = 0 := rfl
+
 @[simp] theorem dualPolarB_one_zero : dualPolarB 1 0 = 1 := rfl
+
 @[simp] theorem dualPolarB_one_one : dualPolarB 1 1 = 1 := rfl
+
 @[simp] theorem dualPolarB_one_two : dualPolarB 1 2 = 12 := rfl
+
 @[simp] theorem dualPolarB_one_three : dualPolarB 1 3 = 0 := rfl
+
 @[simp] theorem dualPolarB_two_zero : dualPolarB 2 0 = 0 := rfl
+
 @[simp] theorem dualPolarB_two_one : dualPolarB 2 1 = 3 := rfl
+
 @[simp] theorem dualPolarB_two_two : dualPolarB 2 2 = 3 := rfl
+
 @[simp] theorem dualPolarB_two_three : dualPolarB 2 3 = 8 := rfl
+
 @[simp] theorem dualPolarB_three_zero : dualPolarB 3 0 = 0 := rfl
+
 @[simp] theorem dualPolarB_three_one : dualPolarB 3 1 = 0 := rfl
+
 @[simp] theorem dualPolarB_three_two : dualPolarB 3 2 = 7 := rfl
+
 @[simp] theorem dualPolarB_three_three : dualPolarB 3 3 = 7 := rfl
 
 private lemma natCard_plane_containing_inter (L₁ L₂ : LagrangianSp6) :

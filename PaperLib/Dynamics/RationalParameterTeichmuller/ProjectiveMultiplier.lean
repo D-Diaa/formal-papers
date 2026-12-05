@@ -40,16 +40,21 @@ section SwapGL
 variable (R : Type*) [CommRing R]
 /-- The `(0, 0)` entry of `Dynamics.swapGL R` is `0`. -/
 @[simp, grind =] lemma swapGL_apply_00 : (swapGL R : Matrix (Fin 2) (Fin 2) R) 0 0 = 0 := rfl
+
 /-- The `(0, 1)` entry of `Dynamics.swapGL R` is `1`. -/
 @[simp, grind =] lemma swapGL_apply_01 : (swapGL R : Matrix (Fin 2) (Fin 2) R) 0 1 = 1 := rfl
+
 /-- The `(1, 0)` entry of `Dynamics.swapGL R` is `1`. -/
 @[simp, grind =] lemma swapGL_apply_10 : (swapGL R : Matrix (Fin 2) (Fin 2) R) 1 0 = 1 := rfl
+
 /-- The `(1, 1)` entry of `Dynamics.swapGL R` is `0`. -/
 @[simp, grind =] lemma swapGL_apply_11 : (swapGL R : Matrix (Fin 2) (Fin 2) R) 1 1 = 0 := rfl
+
 /-- The coordinate-inversion matrix `Dynamics.swapGL R` squares to the identity. -/
 @[simp] lemma swapGL_mul_self : swapGL R * swapGL R = 1 := by
   calc swapGL R * swapGL R = swapGL R * (swapGL R)⁻¹ := congrArg (swapGL R * ·) (swapGL_inv R).symm
     _ = 1 := mul_inv_cancel (swapGL R)
+
 /-- The determinant of `Dynamics.swapGL R` is `-1`. -/
 @[simp] lemma det_swapGL : (swapGL R).det = -1 := by
   ext; simp [Matrix.GeneralLinearGroup.val_det_apply, Matrix.det_fin_two]
@@ -66,22 +71,30 @@ def diag2 (u v : Rˣ) : GL (Fin 2) R where
   inv := Matrix.of ![![(↑u⁻¹ : R), 0], ![0, (↑v⁻¹ : R)]]
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Underlying matrix of `Matrix.GeneralLinearGroup.diag2 u v`. -/
 lemma diag2_def (u v : Rˣ) : ↑(diag2 u v) = Matrix.of ![![(u : R), 0], ![0, (v : R)]] := rfl
+
 /-- The `(0, 0)` entry of `diag2 u v` is `u`. -/
 @[simp, grind =] lemma diag2_apply_00 (u v : Rˣ) : (diag2 u v) 0 0 = (u : R) := rfl
+
 /-- The `(0, 1)` entry of `diag2 u v` is `0`. -/
 @[simp, grind =] lemma diag2_apply_01 (u v : Rˣ) : (diag2 u v) 0 1 = (0 : R) := rfl
+
 /-- The `(1, 0)` entry of `diag2 u v` is `0`. -/
 @[simp, grind =] lemma diag2_apply_10 (u v : Rˣ) : (diag2 u v) 1 0 = (0 : R) := rfl
+
 /-- The `(1, 1)` entry of `diag2 u v` is `v`. -/
 @[simp, grind =] lemma diag2_apply_11 (u v : Rˣ) : (diag2 u v) 1 1 = (v : R) := rfl
+
 /-- The inverse of `diag2 u v` is `diag2 u⁻¹ v⁻¹`. -/
 @[simp, grind =] lemma diag2_inv (u v : Rˣ) : (diag2 u v)⁻¹ = diag2 u⁻¹ v⁻¹ := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 /-- The determinant of `diag2 u v` is `u * v`. -/
 @[simp, grind =] lemma det_diag2 (u v : Rˣ) : (diag2 u v).det = u * v := by
   ext; simp [val_det_apply, Matrix.det_fin_two]
+
 /-- Upper-triangular unipotent shear $\begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix} \in
 \mathrm{GL}_2(R)$. -/
 def trans2 (t : R) : GL (Fin 2) R where
@@ -89,19 +102,26 @@ def trans2 (t : R) : GL (Fin 2) R where
   inv := Matrix.of ![![1, -t], ![0, 1]]
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Underlying matrix of `Matrix.GeneralLinearGroup.trans2 t`. -/
 lemma trans2_def (t : R) : ↑(trans2 t) = Matrix.of ![![(1 : R), t], ![0, 1]] := rfl
+
 /-- The `(0, 0)` entry of `trans2 t` is `1`. -/
 @[simp, grind =] lemma trans2_apply_00 (t : R) : (trans2 t) 0 0 = (1 : R) := rfl
+
 /-- The `(0, 1)` entry of `trans2 t` is `t`. -/
 @[simp, grind =] lemma trans2_apply_01 (t : R) : (trans2 t) 0 1 = t := rfl
+
 /-- The `(1, 0)` entry of `trans2 t` is `0`. -/
 @[simp, grind =] lemma trans2_apply_10 (t : R) : (trans2 t) 1 0 = (0 : R) := rfl
+
 /-- The `(1, 1)` entry of `trans2 t` is `1`. -/
 @[simp, grind =] lemma trans2_apply_11 (t : R) : (trans2 t) 1 1 = (1 : R) := rfl
+
 /-- The inverse of `trans2 t` is `trans2 (-t)`. -/
 @[simp, grind =] lemma trans2_inv (t : R) : (trans2 t)⁻¹ = trans2 (-t) := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 /-- The determinant of `trans2 t` is `1`. -/
 @[simp, grind =] lemma det_trans2 (t : R) : (trans2 t).det = 1 := by
   ext; simp [val_det_apply, Matrix.det_fin_two]
@@ -142,15 +162,19 @@ variable {R : Type*} [CommRing R]
 /-- The fractional linear numerator polynomial of `diag2 u v` is $u X$. -/
 @[simp, grind =] lemma mobiusNum_diag2 (u v : Rˣ) :
     mobiusNum ↑(Matrix.GeneralLinearGroup.diag2 u v) = C (u : R) * X := by simp [mobiusNum_def]
+
 /-- The fractional linear denominator polynomial of `diag2 u v` is the constant $v$. -/
 @[simp, grind =] lemma mobiusDen_diag2 (u v : Rˣ) :
     mobiusDen ↑(Matrix.GeneralLinearGroup.diag2 u v) = C (v : R) := by simp [mobiusDen_def]
+
 /-- The fractional linear numerator polynomial of `trans2 t` is $X + t$. -/
 @[simp, grind =] lemma mobiusNum_trans2 (t : R) :
     mobiusNum ↑(Matrix.GeneralLinearGroup.trans2 t) = X + C t := by simp [mobiusNum_def]
+
 /-- The fractional linear denominator polynomial of `trans2 t` is $1$. -/
 @[simp, grind =] lemma mobiusDen_trans2 (t : R) :
     mobiusDen ↑(Matrix.GeneralLinearGroup.trans2 t) = (1 : R[X]) := by simp [mobiusDen_def]
+
 /-- Degree-$d$ Möbius conjugation by `Dynamics.swapGL R` swaps and reflects $(p, q)$ when
 $\deg p, \deg q \le d$: $\mathcal{C}_d(J, (p, q)) = (\mathcal{R}_d(q), \mathcal{R}_d(p))$. -/
 theorem pairMobiusConj_swapGL {d : ℕ} {p q : R[X]}
@@ -178,20 +202,25 @@ section FixedPtPoly
 variable {R : Type*} [CommRing R]
 /-- Affine fixed-point polynomial $H_{p, q}(X) := X q(X) - p(X) \in R[X]$ of $(p, q)$. -/
 noncomputable def fixedPtPoly (p q : R[X]) : R[X] := X * q - p
+
 /-- Definitional unfolding of `Polynomial.fixedPtPoly`. -/
 lemma fixedPtPoly_def (p q : R[X]) : fixedPtPoly p q = X * q - p := rfl
+
 /-- Evaluation of `Polynomial.fixedPtPoly p q` at $x \in R$. -/
 @[simp, grind =] lemma eval_fixedPtPoly (p q : R[X]) (x : R) :
     (fixedPtPoly p q).eval x = x * q.eval x - p.eval x := by simp [fixedPtPoly_def]
+
 /-- Formal derivative of `Polynomial.fixedPtPoly p q`. -/
 @[simp, grind =] lemma derivative_fixedPtPoly (p q : R[X]) :
     (fixedPtPoly p q).derivative = q + X * q.derivative - p.derivative := by
   rw [fixedPtPoly_def, derivative_sub, derivative_mul, derivative_X, one_mul]
+
 /-- If $\deg p \le d + 1$ and $\deg q \le d$, then $\deg H_{p, q} \le d + 1$. -/
 lemma natDegree_fixedPtPoly_le {d : ℕ} {p q : R[X]} (hp : p.natDegree ≤ d + 1)
     (hq : q.natDegree ≤ d) : (fixedPtPoly p q).natDegree ≤ d + 1 := by
   rw [fixedPtPoly_def]; refine (natDegree_sub_le _ _).trans (max_le ?_ hp)
   exact natDegree_mul_le.trans (by have := natDegree_X_le (R := R); omega)
+
 /-- Scaling $(p, q)$ by $c \in R$ scales `Polynomial.fixedPtPoly p q` by $c$. -/
 @[simp, grind =] lemma fixedPtPoly_C_mul (c : R) (p q : R[X]) :
     fixedPtPoly (C c * p) (C c * q) = C c * fixedPtPoly p q := by
@@ -217,31 +246,38 @@ variable {K : Type*} [Field K]
 @[simp, grind =] lemma swapGL_smul_infty :
     Dynamics.swapGL K • (P1.infty : P1 K) = P1.finite 0 := by
   rw [smul_infty_of_ne_zero (by simp)]; simp
+
 /-- The coordinate inversion `Dynamics.swapGL K` maps `P1.finite 0` to $\infty$. -/
 @[simp, grind =] lemma swapGL_smul_finite_zero :
     Dynamics.swapGL K • P1.finite (0 : K) = P1.infty := smul_finite_of_eq_zero (by simp)
+
 /-- Every translation `trans2 t` fixes $\infty \in \mathbb{P}^1(K)$. -/
 @[simp, grind =] lemma trans2_smul_infty (t : K) :
     Matrix.GeneralLinearGroup.trans2 t • (P1.infty : P1 K) = P1.infty :=
   smul_infty_of_eq_zero (by simp)
+
 /-- On affine points, `trans2 t` acts by translation $x \mapsto x + t$. -/
 @[simp, grind =] lemma trans2_smul_finite (t x : K) :
     Matrix.GeneralLinearGroup.trans2 t • P1.finite x = P1.finite (x + t) := by
   rw [smul_finite_of_ne_zero (by simp)]; simp
+
 /-- Every diagonal matrix `diag2 u v` fixes $\infty \in \mathbb{P}^1(K)$. -/
 @[simp, grind =] lemma diag2_smul_infty (u v : Kˣ) :
     Matrix.GeneralLinearGroup.diag2 u v • (P1.infty : P1 K) = P1.infty :=
   smul_infty_of_eq_zero (by simp)
+
 /-- On affine points, `diag2 u v` acts by scaling $x \mapsto u x / v$. -/
 @[simp, grind =] lemma diag2_smul_finite (u v : Kˣ) (x : K) :
     Matrix.GeneralLinearGroup.diag2 u v • P1.finite x = P1.finite ((u : K) * x / (v : K)) := by
   rw [smul_finite_of_ne_zero (by simp [v.ne_zero])]; simp
+
 /-- Transitivity of $\mathrm{GL}_2(K)$ to $\infty \in \mathbb{P}^1(K)$: every $z \in
 \mathbb{P}^1(K)$ can be mapped to $\infty$ by some $g \in \mathrm{GL}_2(K)$. -/
 theorem exists_gl_smul_eq_infty (z : P1 K) : ∃ g : GL (Fin 2) K, g • z = P1.infty := by
   cases z with
   | infty => exact ⟨1, one_smul _ _⟩
   | finite x => exact ⟨Dynamics.swapGL K * .trans2 (-x), by simp [mul_smul]⟩
+
 /-- Double transitivity of $\mathrm{GL}_2(K)$ on $\mathbb{P}^1(K)$: any two distinct points
 $z_1 \neq z_2$ in $\mathbb{P}^1(K)$ can be simultaneously sent to $0$ and $\infty$. -/
 theorem exists_gl_smul_pair_zero_infty {z₁ z₂ : P1 K} (hne : z₁ ≠ z₂) :
@@ -289,6 +325,7 @@ noncomputable def projMultiplier (f : RatMap d K) (z : P1 K) : K :=
             mul_div_mul_left _ _ (pow_ne_zero 2 hu)]
         | infty => simp only [coeff_C_mul]; exact (mul_div_mul_left _ _ hu).symm
       · rfl
+
 /-- Definitional unfolding of `RatMap.projMultiplier` on a representative pair `[p : q]_d`. -/
 lemma projMultiplier_def (p q : K[X]) (h : IsRationalMapPair d p q) (z : P1 K) :
     (mkPair p q h).projMultiplier z = by
@@ -299,45 +336,57 @@ lemma projMultiplier_def (p q : K[X]) (h : IsRationalMapPair d p q) (z : P1 K) :
         | P1.infty => q.coeff (d - 1) / p.coeff d
       else 0 := by
   classical change (if Polynomial.evalP1 K d p q z = z then _ else 0) = _; congr 1
+
 /-- Outside `f.fixedPoints`, `RatMap.projMultiplier` takes the totalized default value `0`. -/
 lemma projMultiplier_of_notMem_fixedPoints {f : RatMap d K} {z : P1 K} (hz : z ∉ f.fixedPoints) :
     f.projMultiplier z = 0 := by
   induction f using RatMap.induction_on with | mk p q h =>
   rw [projMultiplier_def]; classical exact ite_eq_right hz
+
 /-- Formula for `RatMap.projMultiplier` of `[p : q]_d` at an affine fixed point `P1.finite x`. -/
 @[simp, grind =] lemma projMultiplier_mkPair_finite_of_mem {p q : K[X]}
     {h : IsRationalMapPair d p q} {x : K} (hx : P1.finite x ∈ (mkPair p q h).fixedPoints) :
     (mkPair p q h).projMultiplier (P1.finite x) =
       (p.derivative.eval x * q.eval x - p.eval x * q.derivative.eval x) / (q.eval x) ^ 2 := by
   rw [projMultiplier_def]; classical exact ite_eq_left hx
+
 /-- Formula for `RatMap.projMultiplier` of `[p : q]_d` at the fixed point `P1.infty`. -/
 @[simp, grind =] lemma projMultiplier_mkPair_infty_of_mem {p q : K[X]}
     {h : IsRationalMapPair d p q} (hinf : P1.infty ∈ (mkPair p q h).fixedPoints) :
     (mkPair p q h).projMultiplier P1.infty = q.coeff (d - 1) / p.coeff d := by
   rw [projMultiplier_def]; classical exact ite_eq_left hinf
+
 /-- A point $z \in \mathbb{P}^1(K)$ is a simple fixed point of $f \in \mathrm{Rat}_d(K)$ if
 $z \in \mathrm{Fix}(f)$ and $\lambda(f, z) \neq 1$. -/
 def IsSimpleFixedPt (f : RatMap d K) (z : P1 K) : Prop := z ∈ f.fixedPoints ∧ f.projMultiplier z ≠ 1
+
 /-- Definitional unfolding of `Dynamics.RatMap.IsSimpleFixedPt`. -/
 lemma isSimpleFixedPt_def (f : RatMap d K) (z : P1 K) :
     f.IsSimpleFixedPt z = (z ∈ f.fixedPoints ∧ f.projMultiplier z ≠ 1) := rfl
+
 /-- Unfolding characterization of `Dynamics.RatMap.IsSimpleFixedPt`. -/
 @[simp, grind =] lemma isSimpleFixedPt_iff {f : RatMap d K} {z : P1 K} :
     f.IsSimpleFixedPt z ↔ z ∈ f.fixedPoints ∧ f.projMultiplier z ≠ 1 := Iff.rfl
+
 /-- Every simple fixed point of $f$ belongs to `f.fixedPoints`. -/
 lemma IsSimpleFixedPt.mem_fixedPoints {f : RatMap d K} {z : P1 K} (h : f.IsSimpleFixedPt z) :
     z ∈ f.fixedPoints := h.1
+
 /-- Every simple fixed point of $f$ has multiplier $\lambda(f, z) \neq 1$. -/
 lemma IsSimpleFixedPt.projMultiplier_ne_one {f : RatMap d K} {z : P1 K} (h : f.IsSimpleFixedPt z) :
     f.projMultiplier z ≠ 1 := h.2
+
 /-- Holomorphic fixed-point index $\iota(f, z) := (1 - \lambda(f, z))^{-1} \in K$. -/
 noncomputable def holomorphicIndex (f : RatMap d K) (z : P1 K) : K := (1 - f.projMultiplier z)⁻¹
+
 /-- Evaluation of `Dynamics.RatMap.holomorphicIndex` as $(1 - \lambda(f, z))^{-1}$. -/
 @[simp, grind =] lemma holomorphicIndex_apply (f : RatMap d K) (z : P1 K) :
     f.holomorphicIndex z = (1 - f.projMultiplier z)⁻¹ := rfl
+
 /-- At a simple fixed point $z$ of $f$, the denominator $1 - \lambda(f, z)$ is nonzero. -/
 lemma IsSimpleFixedPt.one_sub_projMultiplier_ne_zero {f : RatMap d K} {z : P1 K}
     (h : f.IsSimpleFixedPt z) : 1 - f.projMultiplier z ≠ 0 := sub_ne_zero.mpr h.2.symm
+
 /-- At any affine fixed point `P1.finite x ∈ (mkPair p q h).fixedPoints`, $q(x) \neq 0$. -/
 lemma eval_right_ne_zero_of_finite_mem_fixedPoints {p q : K[X]} {h : IsRationalMapPair d p q}
     {x : K} (hx : P1.finite x ∈ (mkPair p q h).fixedPoints) : q.eval x ≠ 0 := fun hqx ↦ by
@@ -345,6 +394,7 @@ lemma eval_right_ne_zero_of_finite_mem_fixedPoints {p q : K[X]} {h : IsRationalM
     aeval_def, aeval_def, eval₂_eq_eval_map, eval₂_eq_eval_map, Algebra.algebraMap_self,
     Polynomial.map_id, Polynomial.map_id, hqx, P1.mkHom_zero_right] at hx
   exact P1.infty_ne_finite x hx
+
 /-- An affine point `P1.finite x` lies in `(mkPair p q h).fixedPoints` iff $H_{p, q}(x) = 0$. -/
 theorem finite_mem_fixedPoints_mkPair_iff (p q : K[X]) (h : IsRationalMapPair d p q) (x : K) :
     P1.finite x ∈ (mkPair p q h).fixedPoints ↔ (fixedPtPoly p q).eval x = 0 := by
@@ -356,6 +406,7 @@ theorem finite_mem_fixedPoints_mkPair_iff (p q : K[X]) (h : IsRationalMapPair d 
     refine ⟨fun hx ↦ absurd hx (P1.infty_ne_finite x), fun hpx ↦ ?_⟩
     obtain ⟨a, b, hab⟩ := h.isCoprime; have h1 := congrArg (eval x) hab; simp [hpx, hqx] at h1
   · rw [P1.mkHom_of_ne_zero _ hqx, P1.finite_inj, div_eq_iff hqx, eq_comm, sub_eq_zero]
+
 /-- At an affine fixed point $x$, $\lambda([p : q]_d, x) = (p'(x) - x q'(x)) / q(x)$. -/
 lemma projMultiplier_mkPair_finite_eq_sub_div {p q : K[X]} {h : IsRationalMapPair d p q} {x : K}
     (hx : P1.finite x ∈ (mkPair p q h).fixedPoints) :
@@ -364,6 +415,7 @@ lemma projMultiplier_mkPair_finite_eq_sub_div {p q : K[X]} {h : IsRationalMapPai
   have hqx := eval_right_ne_zero_of_finite_mem_fixedPoints hx
   have hev := (finite_mem_fixedPoints_mkPair_iff p q h x).mp hx; rw [eval_fixedPtPoly] at hev
   rw [projMultiplier_mkPair_finite_of_mem hx, (sub_eq_zero.mp hev).symm]; field_simp [hqx]
+
 /-- At an affine fixed point, $H'_{p, q}(x) = q(x)(1 - \lambda([p : q]_d, x))$. -/
 theorem eval_derivative_fixedPtPoly_eq {p q : K[X]} {h : IsRationalMapPair d p q} {x : K}
     (hx : P1.finite x ∈ (mkPair p q h).fixedPoints) :
@@ -372,6 +424,7 @@ theorem eval_derivative_fixedPtPoly_eq {p q : K[X]} {h : IsRationalMapPair d p q
   rw [projMultiplier_mkPair_finite_eq_sub_div hx, derivative_fixedPtPoly]
   simp only [eval_sub, eval_add, eval_mul, eval_X]
   field_simp [eval_right_ne_zero_of_finite_mem_fixedPoints hx]; ring
+
 /-- `P1.finite x` is a simple fixed point of `[p : q]_d` iff $H_{p, q}(x) = 0$ and
 $H'_{p, q}(x) \neq 0$. -/
 theorem isSimpleFixedPt_mkPair_finite_iff (p q : K[X]) (h : IsRationalMapPair d p q) (x : K) :
@@ -384,6 +437,7 @@ theorem isSimpleFixedPt_mkPair_finite_iff (p q : K[X]) (h : IsRationalMapPair d 
     exact mul_ne_zero (eval_right_ne_zero_of_finite_mem_fixedPoints hx) (sub_ne_zero.mpr hne.symm)
   · have hx := (finite_mem_fixedPoints_mkPair_iff p q h x).mpr heval
     rw [eval_derivative_fixedPtPoly_eq hx] at hderiv; exact fun h1 ↦ hderiv (by simp [h1])
+
 private lemma dvd_sq_iff_eval_and_derivative {H : K[X]} {x : K} :
     (X - C x) ^ 2 ∣ H ↔ H.eval x = 0 ∧ H.derivative.eval x = 0 := by
   refine ⟨fun ⟨g, hg⟩ ↦ by rw [hg, sq, mul_assoc]; simp [derivative_mul], fun ⟨he0, hd0⟩ ↦ ?_⟩
@@ -392,6 +446,7 @@ private lemma dvd_sq_iff_eval_and_derivative {H : K[X]} {x : K} :
     rw [hg, derivative_mul, derivative_sub, derivative_X, derivative_C]; simp
   obtain ⟨w, hw⟩ := dvd_iff_isRoot.mpr (IsRoot.def.mpr (hd.symm.trans hd0))
   exact ⟨w, by rw [hg, hw, sq, mul_assoc]⟩
+
 /-- When $H_{p, q} \neq 0$, $x \in K$ has root multiplicity $1$ in $H_{p, q}$ iff `P1.finite x` is
 a simple fixed point of `[p : q]_d`. -/
 theorem rootMultiplicity_fixedPtPoly_eq_one_iff {p q : K[X]} (h : IsRationalMapPair d p q)
@@ -400,15 +455,18 @@ theorem rootMultiplicity_fixedPtPoly_eq_one_iff {p q : K[X]} (h : IsRationalMapP
   rw [isSimpleFixedPt_mkPair_finite_iff, Nat.eq_iff_le_and_ge, rootMultiplicity_le_iff hH,
     le_rootMultiplicity_iff hH, pow_one, dvd_iff_isRoot, IsRoot.def, dvd_sq_iff_eval_and_derivative]
   tauto
+
 /-- $\infty \in \mathrm{Fix}([p : q]_d)$ iff $q_d = 0$. -/
 theorem infty_mem_fixedPoints_mkPair_iff (p q : K[X]) (h : IsRationalMapPair d p q) :
     P1.infty ∈ (mkPair p q h).fixedPoints ↔ q.coeff d = 0 := by
   rw [mem_fixedPoints_iff, evalP1_mkPair, evalP1_infty, Algebra.algebraMap_self, RingHom.id_apply,
     RingHom.id_apply]; by_cases hqd : q.coeff d = 0 <;> simp [hqd]
+
 /-- If $\infty \in \mathrm{Fix}([p : q]_d)$, then $p_d \neq 0$. -/
 lemma coeff_left_ne_zero_of_infty_mem_fixedPoints {p q : K[X]} {h : IsRationalMapPair d p q}
     (hinf : P1.infty ∈ (mkPair p q h).fixedPoints) : p.coeff d ≠ 0 :=
   h.coeff_ne_zero.resolve_right (not_not.mpr ((infty_mem_fixedPoints_mkPair_iff p q h).mp hinf))
+
 /-- When $d \ge 1$ and $\infty \in \mathrm{Fix}([p : q]_d)$, $[X^d] H_{p, q} = p_d (\lambda([p :
 q]_d, \infty) - 1)$. -/
 theorem coeff_fixedPtPoly_eq_of_infty_mem_fixedPoints {p q : K[X]} (hd : 1 ≤ d)
@@ -417,6 +475,7 @@ theorem coeff_fixedPtPoly_eq_of_infty_mem_fixedPoints {p q : K[X]} (hd : 1 ≤ d
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hd
   rw [projMultiplier_mkPair_infty_of_mem hinf, fixedPtPoly_def, coeff_sub, coeff_X_mul,
     Nat.add_sub_cancel]; field_simp [coeff_left_ne_zero_of_infty_mem_fixedPoints hinf]
+
 private lemma natDegree_fixedPtPoly_le_of_coeff_right_eq_zero {p q : K[X]}
     (h : IsRationalMapPair d p q) (hqd : q.coeff d = 0) : (fixedPtPoly p q).natDegree ≤ d := by
   rw [natDegree_le_iff_coeff_eq_zero]; intro n hn
@@ -426,6 +485,7 @@ private lemma natDegree_fixedPtPoly_le_of_coeff_right_eq_zero {p q : K[X]}
   rcases eq_or_lt_of_le (Nat.le_of_lt_succ hn) with rfl | hlt
   · simp [hqd, hpm]
   · simp [coeff_eq_zero_of_natDegree_lt (h.natDegree_right_le.trans_lt hlt), hpm]
+
 /-- When $d \ge 1$ and $\infty \in \mathrm{Fix}([p : q]_d)$, $\deg H_{p, q} = d$ iff $\lambda([p :
 q]_d, \infty) \neq 1$. -/
 theorem natDegree_fixedPtPoly_eq_iff_projMultiplier_infty_ne_one {p q : K[X]} (hd : 1 ≤ d)
@@ -441,6 +501,7 @@ theorem natDegree_fixedPtPoly_eq_iff_projMultiplier_infty_ne_one {p q : K[X]} (h
     rw [hH0, natDegree_zero] at hdeg; omega
   · rw [hcoeff]
     exact mul_ne_zero (coeff_left_ne_zero_of_infty_mem_fixedPoints hinf) (sub_ne_zero.mpr hmul)
+
 private lemma wronskian_pairMobiusConj (hd : 1 ≤ d) (g : GL (Fin 2) K) {p q : K[X]}
     (hp : p.natDegree ≤ d) (hq : q.natDegree ≤ d) :
     (pairMobiusConj d g (p, q)).1.wronskian (pairMobiusConj d g (p, q)).2 =
@@ -459,6 +520,7 @@ private lemma wronskian_pairMobiusConj (hd : 1 ≤ d) (g : GL (Fin 2) K) {p q : 
     rw [← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
   rw [pairMobiusConj_def, hl, pairRightComp_fst, pairRightComp_snd, wronskian_homComp hd hp hq, hm,
     mul_comm (homComp _ _ _ _), ← mul_assoc, ← C_mul, hdet, C_1, one_mul]
+
 private lemma eval_homComp_div {m : ℕ} {r A B : K[X]} (hr : r.natDegree ≤ m) {y : K}
     (hB : B.eval y ≠ 0) :
     (homComp m r A B).eval y = (B.eval y) ^ m * r.eval (A.eval y / B.eval y) := by
@@ -469,6 +531,7 @@ private lemma eval_homComp_div {m : ℕ} {r A B : K[X]} (hr : r.natDegree ≤ m)
   simp only [eval_mul, eval_C, eval_pow, eval_X, div_pow]
   rw [show B.eval y ^ m = B.eval y ^ i * B.eval y ^ (m - i) by
     rw [← pow_add, Nat.add_sub_of_le hi_le], ← mul_assoc]; field_simp [pow_ne_zero i hB]
+
 private lemma projMultiplier_gl_smul_finite_finite (hd : 1 ≤ d) (g : GL (Fin 2) K) (f : RatMap d K)
     {x y : K} (hgy : g • P1.finite x = P1.finite y) :
     (g • f).projMultiplier (P1.finite y) = f.projMultiplier (P1.finite x) := by
@@ -519,6 +582,7 @@ private lemma projMultiplier_gl_smul_finite_finite (hd : 1 ≤ d) (g : GL (Fin 2
   · rw [projMultiplier_of_notMem_fixedPoints
       (by rw [← hgy, fixedPoints_gl_smul, Set.smul_mem_smul_set_iff]; exact hz),
       projMultiplier_of_notMem_fixedPoints hz]
+
 private lemma projMultiplier_swapGL_infty (hd : 1 ≤ d) (f : RatMap d K) :
     (swapGL K • f).projMultiplier (P1.finite 0) = f.projMultiplier P1.infty := by
   induction f using RatMap.induction_on with | mk p q h =>
@@ -534,6 +598,7 @@ private lemma projMultiplier_swapGL_infty (hd : 1 ≤ d) (f : RatMap d K) :
   · rw [projMultiplier_of_notMem_fixedPoints
       (by rw [← P1.swapGL_smul_infty, fixedPoints_gl_smul, Set.smul_mem_smul_set_iff]; exact hz),
       projMultiplier_of_notMem_fixedPoints hz]
+
 /-- $\mathrm{GL}_2(K)$-conjugacy invariance of `RatMap.projMultiplier` for $d \ge 1$. -/
 @[simp] theorem projMultiplier_gl_smul (hd : 1 ≤ d) (g : GL (Fin 2) K) (f : RatMap d K)
     (z : P1 K) : (g • f).projMultiplier (g • z) = f.projMultiplier z := by
@@ -560,23 +625,28 @@ private lemma projMultiplier_swapGL_infty (hd : 1 ≤ d) (f : RatMap d K) :
         = (h₂ * g) • (h₁⁻¹ • (h₁ • z)) := by rw [← mul_smul, hh₁]
       _ = P1.finite 0 := by rw [inv_smul_smul, mul_smul, hh₂]
   rw [← hact]; exact projMultiplier_gl_smul_finite_finite hd (h₂ * g * h₁⁻¹) (h₁ • f) hpt
+
 /-- $\mathrm{PGL}_2(K)$-conjugacy invariance of `RatMap.projMultiplier` for $d \ge 1$. -/
 @[simp] theorem projMultiplier_smul (hd : 1 ≤ d) (γ : PGL(2, K)) (f : RatMap d K) (z : P1 K) :
     (γ • f).projMultiplier (γ • z) = f.projMultiplier z :=
   Matrix.ProjGenLinGroup.induction_on γ fun g ↦ projMultiplier_gl_smul hd g f z
+
 /-- $\mathrm{GL}_2(K)$-conjugacy invariance of `RatMap.IsSimpleFixedPt` for $d \ge 1$. -/
 theorem isSimpleFixedPt_gl_smul (hd : 1 ≤ d) (g : GL (Fin 2) K) (f : RatMap d K)
     (z : P1 K) : (g • f).IsSimpleFixedPt (g • z) ↔ f.IsSimpleFixedPt z := by
   rw [isSimpleFixedPt_iff, isSimpleFixedPt_iff, fixedPoints_gl_smul, Set.smul_mem_smul_set_iff,
     projMultiplier_gl_smul hd]
+
 /-- $\mathrm{PGL}_2(K)$-conjugacy invariance of `RatMap.IsSimpleFixedPt` for $d \ge 1$. -/
 theorem isSimpleFixedPt_smul (hd : 1 ≤ d) (γ : PGL(2, K)) (f : RatMap d K) (z : P1 K) :
     (γ • f).IsSimpleFixedPt (γ • z) ↔ f.IsSimpleFixedPt z :=
   Matrix.ProjGenLinGroup.induction_on γ fun g ↦ isSimpleFixedPt_gl_smul hd g f z
+
 /-- $\mathrm{GL}_2(K)$-conjugacy invariance of `RatMap.holomorphicIndex` for $d \ge 1$. -/
 theorem holomorphicIndex_gl_smul (hd : 1 ≤ d) (g : GL (Fin 2) K) (f : RatMap d K)
     (z : P1 K) : (g • f).holomorphicIndex (g • z) = f.holomorphicIndex z := by
   simp [projMultiplier_gl_smul hd]
+
 /-- $\mathrm{PGL}_2(K)$-conjugacy invariance of `RatMap.holomorphicIndex` for $d \ge 1$. -/
 theorem holomorphicIndex_smul (hd : 1 ≤ d) (γ : PGL(2, K)) (f : RatMap d K) (z : P1 K) :
     (γ • f).holomorphicIndex (γ • z) = f.holomorphicIndex z := by simp [projMultiplier_smul hd]
@@ -593,6 +663,7 @@ theorem hasDerivAt_div_projMultiplier {p q : 𝕜[X]} {h : IsRationalMapPair d p
       ((mkPair p q h).projMultiplier (P1.finite x)) x := by
   rw [projMultiplier_mkPair_finite_of_mem hx]
   exact (p.hasDerivAt x).div (q.hasDerivAt x) (eval_right_ne_zero_of_finite_mem_fixedPoints hx)
+
 /-- Over a nontrivially normed field $\mathbb{K}$, `Dynamics.fixedPtMultiplier` of
 $w \mapsto p(w) / q(w)$ at an affine fixed point equals `RatMap.projMultiplier`. -/
 theorem fixedPtMultiplier_div_eq_projMultiplier {p q : 𝕜[X]} {h : IsRationalMapPair d p q}
@@ -628,6 +699,7 @@ private lemma eq_C_leadingCoeff_mul_prod_of_card_roots {H : K[X]} (hH0 : H ≠ 0
   rw [hd, eval_mul, eval_C, hev]
   exact mul_ne_zero (leadingCoeff_ne_zero.mpr hH0) (Finset.prod_ne_zero_iff.mpr fun y hy ↦
     sub_ne_zero.mpr (Finset.mem_erase.mp hy).1.symm)
+
 private lemma lagrange_sum_inv_derivative {S : Finset K} {H q : K[X]} (hH0 : H ≠ 0)
     (hq : q.natDegree < S.card) (hH : H = C H.leadingCoeff * ∏ x ∈ S, (X - C x)) :
     H.leadingCoeff * (∑ x ∈ S, q.eval x / H.derivative.eval x) = q.coeff (S.card - 1) := by
@@ -644,6 +716,7 @@ private lemma lagrange_sum_inv_derivative {S : Finset K} {H q : K[X]} (hH0 : H �
   have hderiv : H.derivative.eval x = H.leadingCoeff * ∏ y ∈ S.erase x, (x - y) := by
     rw [hd, eval_mul, eval_C]; exact congrArg (H.leadingCoeff * ·) hev
   rw [hderiv, ← mul_div_assoc, mul_div_mul_left _ _ hlc]; rfl
+
 private lemma fixedPoints_eq_univ_of_fixedPtPoly_eq_zero {p q : K[X]} (h : IsRationalMapPair d p q)
     (hH0 : fixedPtPoly p q = 0) : d = 1 ∧ (mkPair p q h).fixedPoints = Set.univ := by
   have hp_eq : p = X * q := (sub_eq_zero.mp hH0).symm
@@ -656,6 +729,7 @@ private lemma fixedPoints_eq_univ_of_fixedPtPoly_eq_zero {p q : K[X]} (h : IsRat
   subst hd1; refine ⟨rfl, Set.eq_univ_of_forall fun z ↦ ?_⟩; cases z with
   | finite x => rw [finite_mem_fixedPoints_mkPair_iff, hH0, eval_zero]
   | infty => rw [infty_mem_fixedPoints_mkPair_iff]; exact coeff_eq_zero_of_natDegree_lt (by omega)
+
 private lemma finite_and_ncard_le_of_fixedPtPoly_ne_zero {p q : K[X]} (h : IsRationalMapPair d p q)
     (hH0 : fixedPtPoly p q ≠ 0) :
     (mkPair p q h).fixedPoints.Finite ∧ (mkPair p q h).fixedPoints.ncard ≤ d + 1 := by
@@ -687,6 +761,7 @@ private lemma finite_and_ncard_le_of_fixedPtPoly_ne_zero {p q : K[X]} (h : IsRat
             ((finite_mem_fixedPoints_mkPair_iff p q h x).mp hz))))
     exact ⟨T.finite_toSet.subset hsub, (Set.ncard_le_ncard hsub T.finite_toSet).trans (by
       simpa using Finset.card_image_le.trans (hcard_R.trans hdeg_le))⟩
+
 private lemma fixedPtPoly_ne_zero_of_finite_ncard_eq {p q : K[X]} (h : IsRationalMapPair d p q)
     (hfin : (mkPair p q h).fixedPoints.Finite)
     (hcard : (mkPair p q h).fixedPoints.ncard = d + 1) : fixedPtPoly p q ≠ 0 := fun hH0 ↦ by
@@ -699,6 +774,7 @@ private lemma fixedPtPoly_ne_zero_of_finite_ncard_eq {p q : K[X]} (h : IsRationa
   have hle : 3 ≤ (Set.univ : Set (P1 K)).ncard := by
     simpa [hT_card] using Set.ncard_le_ncard (Set.subset_univ (T : Set (P1 K))) hfin
   omega
+
 /-- For $f = [p : q]_d \in \mathrm{Rat}_d(K)$, $\mathrm{Fix}(f)$ is finite of cardinality $d + 1$
 iff $H_{p, q} \neq 0$ and $\mathrm{Fix}(f)$ is finite of cardinality $\ge d + 1$. -/
 theorem finite_and_ncard_fixedPoints_eq_iff {p q : K[X]} (h : IsRationalMapPair d p q) :
@@ -709,11 +785,13 @@ theorem finite_and_ncard_fixedPoints_eq_iff {p q : K[X]} (h : IsRationalMapPair 
       ⟨fixedPtPoly_ne_zero_of_finite_ncard_eq h hfin hcard, hfin, hcard.symm.le⟩,
     fun ⟨hH0, hfin, hge⟩ ↦
       ⟨hfin, le_antisymm (finite_and_ncard_le_of_fixedPtPoly_ne_zero h hH0).2 hge⟩⟩
+
 /-- When $d \ge 2$, `f.fixedPoints` is unconditionally finite with $|\mathrm{Fix}(f)| \le d + 1$. -/
 theorem finite_fixedPoints_of_two_le (hd : 2 ≤ d) (f : RatMap d K) :
     f.fixedPoints.Finite ∧ f.fixedPoints.ncard ≤ d + 1 :=
   RatMap.induction_on f fun _ _ h ↦
     finite_and_ncard_le_of_fixedPtPoly_ne_zero h (h.fixedPtPoly_ne_zero hd)
+
 private theorem isSimpleFixedPt_and_sum_holomorphicIndex_eq_one (hd : 1 ≤ d) {f : RatMap d K}
     {S : Finset (P1 K)} (hS : (S : Set (P1 K)) = f.fixedPoints) (hcard : S.card = d + 1) :
     (∀ z ∈ S, f.IsSimpleFixedPt z) ∧ ∑ z ∈ S, f.holomorphicIndex z = 1 := by
@@ -798,23 +876,27 @@ private theorem isSimpleFixedPt_and_sum_holomorphicIndex_eq_one (hd : 1 ≤ d) {
       rw [hS_eq, Finset.sum_image (fun _ _ _ _ heq ↦ P1.finite_injective heq),
         Finset.sum_congr rfl hterm]; apply mul_left_cancel₀ hqd
       rw [mul_one, ← hlc_H, hlag, hcard_Sfin, Nat.add_sub_cancel, hlc_H]
+
 /-- Whenever $1 \le d$ and $S$ equals `f.fixedPoints` with $|S| = d + 1$, every $z \in S$ is a
 simple fixed point of $f$. -/
 theorem isSimpleFixedPt_of_card_fixedPoints (hd : 1 ≤ d) {f : RatMap d K} {S : Finset (P1 K)}
     (hS : (S : Set (P1 K)) = f.fixedPoints) (hcard : S.card = d + 1) {z : P1 K} (hz : z ∈ S) :
     f.IsSimpleFixedPt z := (isSimpleFixedPt_and_sum_holomorphicIndex_eq_one hd hS hcard).1 z hz
+
 /-- Non-parabolic guard: when `(S : Set (P1 K)) = f.fixedPoints` and $|S| = d + 1$ ($d \ge 1$),
 every $z \in S$ has $\lambda(f, z) \neq 1$. -/
 theorem projMultiplier_ne_one_of_card_fixedPoints (hd : 1 ≤ d) {f : RatMap d K} {S : Finset (P1 K)}
     (hS : (S : Set (P1 K)) = f.fixedPoints) (hcard : S.card = d + 1) {z : P1 K} (hz : z ∈ S) :
     f.projMultiplier z ≠ 1 :=
   (isSimpleFixedPt_of_card_fixedPoints hd hS hcard hz).projMultiplier_ne_one
+
 /-- Rational holomorphic fixed-point index formula (`Finset` form): if $1 \le d$ and
 `f.fixedPoints` equals $S$ with $|S| = d + 1$, then $\sum_{z \in S} \iota(f, z) = 1$. -/
 theorem sum_holomorphicIndex_eq_one (hd : 1 ≤ d) {f : RatMap d K} {S : Finset (P1 K)}
     (hS : (S : Set (P1 K)) = f.fixedPoints) (hcard : S.card = d + 1) :
     ∑ z ∈ S, f.holomorphicIndex z = 1 :=
   (isSimpleFixedPt_and_sum_holomorphicIndex_eq_one hd hS hcard).2
+
 /-- Whenever $1 \le d$ and `f.fixedPoints` is finite of `ncard` equal to $d + 1$, every
 $z \in f.fixedPoints$ satisfies `f.IsSimpleFixedPt z`. -/
 theorem isSimpleFixedPt_of_ncard_fixedPoints (hd : 1 ≤ d) {f : RatMap d K}
@@ -822,6 +904,7 @@ theorem isSimpleFixedPt_of_ncard_fixedPoints (hd : 1 ≤ d) {f : RatMap d K}
     (hz : z ∈ f.fixedPoints) : f.IsSimpleFixedPt z :=
   isSimpleFixedPt_of_card_fixedPoints hd hf.coe_toFinset
     ((Set.ncard_eq_toFinset_card _ hf).symm.trans hcard) (hf.mem_toFinset.mpr hz)
+
 /-- Rational holomorphic fixed-point index formula (`Set.Finite.toFinset` form): if $1 \le d$ and
 `f.fixedPoints` is finite of cardinality $d + 1$, then $\sum_{z \in \mathrm{Fix}(f)} \iota(f, z) =
 1$. -/
@@ -830,6 +913,7 @@ theorem sum_toFinset_holomorphicIndex_eq_one (hd : 1 ≤ d) {f : RatMap d K}
     ∑ z ∈ hf.toFinset, f.holomorphicIndex z = 1 :=
   sum_holomorphicIndex_eq_one hd hf.coe_toFinset
     ((Set.ncard_eq_toFinset_card _ hf).symm.trans hcard)
+
 /-- Over an algebraically closed field $K$ for $d \ge 2$, every fixed point of
 $f \in \mathrm{Rat}_d(K)$ is simple ($\lambda(f, z) \neq 1$) iff $|\mathrm{Fix}(f)| = d + 1$. -/
 theorem forall_projMultiplier_ne_one_iff_ncard_fixedPoints [IsAlgClosed K] (hd : 2 ≤ d)
@@ -885,14 +969,17 @@ open Polynomial
 theorem isSimpleFixedPt_ratMapSq_zero : ratMapSq.IsSimpleFixedPt (P1.finite 0) := by
   have hsq : ratMapSq = RatMap.mkPair (X ^ 2) 1 isRationalMapPair_X_sq_one := rfl
   rw [hsq, RatMap.isSimpleFixedPt_mkPair_finite_iff, eval_fixedPtPoly, derivative_fixedPtPoly]; simp
+
 /-- Non-vacuity witness that `[X^2 : 1]_2` over $\mathbb{Q}$ admits a simple fixed point. -/
 lemma exists_isSimpleFixedPt_ratMapSq : ∃ z : P1 ℚ, ratMapSq.IsSimpleFixedPt z :=
   ⟨P1.finite 0, isSimpleFixedPt_ratMapSq_zero⟩
+
 /-- Negative witness: `0` is a parabolic fixed point ($\lambda = 1$) of `[X^2 + X : 1]_2` over
 $\mathbb{Q}$, hence not a simple fixed point. -/
 theorem not_isSimpleFixedPt_ratMapSqAddX_zero : ¬ ratMapSqAddX.IsSimpleFixedPt (P1.finite 0) := by
   have hsqx : ratMapSqAddX = RatMap.mkPair (X ^ 2 + X) 1 isRationalMapPair_X_sq_add_X_one := rfl
   rw [hsqx, RatMap.isSimpleFixedPt_mkPair_finite_iff, derivative_fixedPtPoly]; simp
+
 /-- Non-tautology witness: `[X^2 + X : 1]_2` over $\mathbb{Q}$ has a non-simple fixed point. -/
 lemma exists_not_isSimpleFixedPt_ratMapSqAddX :
     ∃ z ∈ ratMapSqAddX.fixedPoints, ¬ ratMapSqAddX.IsSimpleFixedPt z := by

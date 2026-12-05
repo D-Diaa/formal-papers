@@ -733,32 +733,45 @@ variable {E}
 
 @[simp, grind =] theorem equiv_apply {R : Type*} [Semiring R] [AddCommGroup E] [Module R E]
     (x : FinestSpace E) : equiv E R x = x.toCarrier := rfl
+
 @[simp, grind =] theorem equiv_symm_apply {R : Type*} [Semiring R] [AddCommGroup E] [Module R E]
     (x : E) : (equiv E R).symm x = ⟨x⟩ := rfl
+
 @[simp, grind =] theorem toCarrier_zero [AddCommGroup E] : (0 : FinestSpace E).toCarrier = 0 := rfl
+
 @[simp, grind =] theorem toCarrier_add [AddCommGroup E] (x y : FinestSpace E) :
     (x + y).toCarrier = x.toCarrier + y.toCarrier := rfl
+
 @[simp, grind =] theorem toCarrier_neg [AddCommGroup E] (x : FinestSpace E) :
     (-x).toCarrier = -x.toCarrier := rfl
+
 @[simp, grind =] theorem toCarrier_sub [AddCommGroup E] (x y : FinestSpace E) :
     (x - y).toCarrier = x.toCarrier - y.toCarrier := rfl
+
 @[simp, grind =] theorem toCarrier_smul {R : Type*} [SMul R E] (c : R) (x : FinestSpace E) :
     (c • x).toCarrier = c • x.toCarrier := rfl
+
 @[simp, grind =] theorem mk_zero [AddCommGroup E] : (mk 0 : FinestSpace E) = 0 := rfl
+
 @[simp, grind =] theorem mk_add [AddCommGroup E] (x y : E) :
     (mk (x + y) : FinestSpace E) = mk x + mk y := rfl
+
 @[simp, grind =] theorem mk_neg [AddCommGroup E] (x : E) :
     (mk (-x) : FinestSpace E) = -mk x := rfl
+
 @[simp, grind =] theorem mk_sub [AddCommGroup E] (x y : E) :
     (mk (x - y) : FinestSpace E) = mk x - mk y := rfl
+
 @[simp, grind =] theorem mk_smul {R : Type*} [SMul R E] (c : R) (x : E) :
     (mk (c • x) : FinestSpace E) = c • mk x := rfl
 
 /-- `FinestSpace E` inherits `Inhabited` from `E`. -/
 instance instInhabited [Inhabited E] : Inhabited (FinestSpace E) := ⟨⟨default⟩⟩
+
 /-- `FinestSpace E` inherits `Subsingleton` from `E`. -/
 instance instSubsingleton [Subsingleton E] : Subsingleton (FinestSpace E) :=
   (toEquiv E).subsingleton
+
 /-- `FinestSpace E` inherits `Nontrivial` from `E`. -/
 instance instNontrivial [Nontrivial E] : Nontrivial (FinestSpace E) :=
   (toEquiv E).nontrivial

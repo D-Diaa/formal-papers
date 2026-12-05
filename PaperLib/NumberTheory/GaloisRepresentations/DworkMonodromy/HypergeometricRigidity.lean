@@ -41,7 +41,9 @@ variable {R : Type*} [CommRing R]
 /-- The monic polynomial $X^d + \sum_{j=0}^{d-1} c_j X^j$ associated with `c : Fin d → R`. -/
 noncomputable def companionPoly {d : ℕ} (c : Fin d → R) : R[X] := X ^ d + ∑ j : Fin d, C (c j) * X ^
     (j : ℕ)
+
 @[simp] theorem companionPoly_zero (c : Fin 0 → R) : companionPoly c = 1 := by simp [companionPoly]
+
 private lemma coeff_companionPoly_lt {d : ℕ} (c : Fin d → R) (j : Fin d) : (companionPoly c).coeff
     (j : ℕ) = c j := by
   rw [companionPoly, coeff_add, coeff_X_pow, finsetSum_coeff]
@@ -49,17 +51,20 @@ private lemma coeff_companionPoly_lt {d : ℕ} (c : Fin d → R) (j : Fin d) : (
     mul_zero]
   exact Finset.sum_eq_single j (fun b _ hbj ↦ by simp [show (j : ℕ) ≠ (b : ℕ) from fun h ↦ hbj
     (Fin.ext h.symm)]) (fun hj ↦ absurd (Finset.mem_univ j) hj) |>.trans (by simp)
+
 private lemma coeff_companionPoly_self {d : ℕ} (c : Fin d → R) : (companionPoly c).coeff d = 1 := by
   rw [companionPoly, coeff_add, coeff_X_pow, finsetSum_coeff]
   simp only [↓reduceIte]
   suffices ∑ x : Fin d, (C (c x) * X ^ (x : ℕ)).coeff d = 0 by rw [this, add_zero]
   exact Finset.sum_eq_zero fun j _ ↦ by simp [coeff_C_mul, coeff_X_pow, (Nat.ne_of_lt j.isLt).symm]
+
 private lemma coeff_companionPoly_gt {d k : ℕ} (c : Fin d → R) (hk : d < k) : (companionPoly
     c).coeff k = 0 := by
   rw [companionPoly, coeff_add, coeff_X_pow, finsetSum_coeff]
   simp only [ne_of_gt hk, ↓reduceIte, zero_add]
   exact Finset.sum_eq_zero fun j _ ↦ by
     simp [coeff_C_mul, coeff_X_pow, ne_of_gt (lt_trans j.isLt hk)]
+
 private lemma companionPoly_coeff_eq_of_monic {d : ℕ} {P : R[X]} (hP : P.Monic) (hdeg : P.natDegree
     = d) : companionPoly (fun j : Fin d ↦ P.coeff (j : ℕ)) = P := by
   ext k
@@ -67,14 +72,18 @@ private lemma companionPoly_coeff_eq_of_monic {d : ℕ} {P : R[X]} (hP : P.Monic
   · exact coeff_companionPoly_lt (fun j : Fin d ↦ P.coeff (j : ℕ)) ⟨k, hlt⟩
   · rw [coeff_companionPoly_self, ← hdeg, ← leadingCoeff, hP.leadingCoeff]
   · rw [coeff_companionPoly_gt _ hgt, coeff_eq_zero_of_natDegree_lt (hdeg ▸ hgt)]
+
 /-- The $d \times d$ companion matrix of `companionPoly c`. -/
 def companionMat {d : ℕ} (c : Fin d → R) : Matrix (Fin d) (Fin d) R := Matrix.of fun i j ↦ if (j :
     ℕ) + 1 < d then (if (i : ℕ) = (j : ℕ) + 1 then 1 else 0) else -c i
+
 @[simp] theorem companionMat_apply_lt {d : ℕ} (c : Fin d → R) {i j : Fin d} (hj : (j : ℕ) + 1 < d) :
     companionMat c i j = if (i : ℕ) = (j : ℕ) + 1 then 1 else 0 := by simp [companionMat, hj]
+
 @[simp] theorem companionMat_apply_last {d : ℕ} (c : Fin d → R) (i : Fin d) {j : Fin d} (hj : (j :
     ℕ) + 1 = d) : companionMat c i j = -c i := by
   simp [companionMat, show ¬ ((j : ℕ) + 1 < d) by omega]
+
 private lemma companionMat_single_lt {d : ℕ} (c : Fin d → R) {j : Fin d} (hj : (j : ℕ) + 1 < d) :
     companionMat c *ᵥ Pi.single j 1 = Pi.single ⟨(j : ℕ) + 1, hj⟩ 1 := by
   ext i
@@ -82,10 +91,12 @@ private lemma companionMat_single_lt {d : ℕ} (c : Fin d → R) {j : Fin d} (hj
   by_cases hi : (i : ℕ) = (j : ℕ) + 1
   · simp [show i = ⟨(j : ℕ) + 1, hj⟩ from Fin.ext hi]
   · simp [hi, Pi.single_eq_of_ne (fun h : i = ⟨(j : ℕ) + 1, hj⟩ ↦ hi (congrArg Fin.val h))]
+
 private lemma companionMat_single_last {d : ℕ} (c : Fin d → R) {j : Fin d} (hj : (j : ℕ) + 1 = d) :
     companionMat c *ᵥ Pi.single j 1 = -c := by
   ext i
   rw [mulVec_single_one, col_apply, companionMat_apply_last c i hj, Pi.neg_apply]
+
 private lemma aeval_mulVec_single_zero {d : ℕ} (c : Fin d → R) (hd : 0 < d) {P : R[X]} (hP :
     P.natDegree < d) : (aeval (companionMat c) P) *ᵥ Pi.single ⟨0, hd⟩ 1 = fun i : Fin d ↦ P.coeff
     (i : ℕ) := by
@@ -108,6 +119,7 @@ private lemma aeval_mulVec_single_zero {d : ℕ} (c : Fin d → R) (hd : 0 < d) 
   simp only [hterm, Pi.smul_apply, smul_eq_mul]
   exact Finset.sum_eq_single i (fun _ _ hji ↦ by rw [Pi.single_eq_of_ne hji.symm, mul_zero]) (fun hi
     ↦ absurd (Finset.mem_univ i) hi) |>.trans (by simp)
+
 private lemma charmatrix_submatrix_succ {m : ℕ} (c : Fin (m + 2) → R) : (charmatrix (companionMat
     c)).submatrix Fin.succ Fin.succ = charmatrix (companionMat (c ∘ Fin.succ)) := by
   ext i j
@@ -119,6 +131,7 @@ private lemma charmatrix_submatrix_succ {m : ℕ} (c : Fin (m + 2) → R) : (cha
     rw [charmatrix_apply_eq, charmatrix_apply_eq, hentry]
   · rw [charmatrix_apply_ne _ _ _ (fun h ↦ hij (Fin.succ_inj.mp h)), charmatrix_apply_ne _ _ _ hij,
       hentry]
+
 private lemma det_charmatrix_minor_one {m : ℕ} (c : Fin (m + 2) → R) : ((charmatrix (companionMat
     c)).submatrix (1 : Fin (m + 2)).succAbove Fin.succ).det = C (c 0) := by
   let N : Matrix (Fin (m + 1)) (Fin (m + 1)) R[X] := (charmatrix (companionMat c)).submatrix (1 :
@@ -168,6 +181,7 @@ private lemma det_charmatrix_minor_one {m : ℕ} (c : Fin (m + 2) → R) : ((cha
       simp
     rw [hentry0, mul_zero, zero_mul]
   · exact fun h ↦ absurd (Finset.mem_univ _) h
+
 /-- The characteristic polynomial of `companionMat c` equals `companionPoly c`. -/
 theorem charpoly_companionMat {d : ℕ} (c : Fin d → R) : (companionMat c).charpoly = companionPoly c
     := by
@@ -208,16 +222,20 @@ theorem charpoly_companionMat {d : ℕ} (c : Fin d → R) : (companionMat c).cha
         linear_combination C (c x.succ) * (pow_succ' (X : R[X]) (x : ℕ)).symm
       rw [Finset.sum_congr rfl fun x _ ↦ hshift x, pow_succ']
       ring
+
 /-- Cayley–Hamilton identity on `companionMat c`. -/
 theorem aeval_companionMat_companionPoly {d : ℕ} (c : Fin d → R) : aeval (companionMat c)
     (companionPoly c) = 0 := charpoly_companionMat c ▸ aeval_self_charpoly (companionMat c)
+
 /-- Determinant of a nonempty companion matrix: $\det(\mathrm{companionMat}(c)) = (-1)^d c_0$. -/
 theorem det_companionMat {d : ℕ} [NeZero d] (c : Fin d → R) : (companionMat c).det = (-1) ^ d * c 0
     := by
   rw [det_eq_sign_charpoly_coeff, Fintype.card_fin, charpoly_companionMat, (Fin.val_zero d).symm,
     coeff_companionPoly_lt]
+
 /-- The Dwork polynomial at infinity $P_\infty(X) = \sum_{k=0}^{N-1} X^k$. -/
 noncomputable def dworkPolyInfty (N : ℕ) : R[X] := ∑ k ∈ Finset.range N, X ^ k
+
 /-- The Dwork polynomial at zero $P_0(X) = (X - 1)^{N-1}$. -/
 noncomputable def dworkPolyZero (N : ℕ) : R[X] := (X - 1) ^ (N - 1)
 end CompanionRing
@@ -225,10 +243,12 @@ private lemma natDegree_companionPoly {R : Type*} [CommRing R] [Nontrivial R] {d
     R) : (companionPoly c).natDegree = d := natDegree_eq_of_le_of_coeff_ne_zero
     (natDegree_le_iff_coeff_eq_zero.mpr fun _ ↦ coeff_companionPoly_gt c) (coeff_companionPoly_self
     c ▸ one_ne_zero)
+
 private lemma monic_companionPoly {R : Type*} [CommRing R] {d : ℕ} (c : Fin d → R) : (companionPoly
     c).Monic := by
   nontriviality R
   rw [Monic, leadingCoeff, natDegree_companionPoly, coeff_companionPoly_self]
+
 /-- Over a field and for $d \ge 1$, `minpoly K (companionMat c) = companionPoly c`. -/
 theorem minpoly_companionMat {K : Type*} [Field K] {d : ℕ} [NeZero d] (c : Fin d → K) : minpoly K
     (companionMat c) = companionPoly c := by
@@ -242,9 +262,11 @@ theorem minpoly_companionMat {K : Type*} [Field K] {d : ℕ} [NeZero d] (c : Fin
   have hvec := aeval_mulVec_single_zero c (NeZero.pos d) hlt
   rw [hq0, zero_mulVec] at hvec
   exact hqmonic.leadingCoeff.trans_ne one_ne_zero (by simpa using (congrFun hvec ⟨_, hlt⟩).symm)
+
 /-- The local monodromy companion matrix $A_\infty$ at infinity of rank $N - 1$. -/
 def dworkMatInfty (N : ℕ) (R : Type*) [CommRing R] : Matrix (Fin (N - 1)) (Fin (N - 1)) R :=
     companionMat (fun _ : Fin (N - 1) ↦ (1 : R))
+
 /-- The characteristic polynomial of `dworkMatInfty N R` equals `dworkPolyInfty N`. -/
 theorem charpoly_dworkMatInfty {R : Type*} [CommRing R] {N : ℕ} (hN : 1 ≤ N) :
     (dworkMatInfty N R).charpoly = dworkPolyInfty N := by
@@ -253,6 +275,7 @@ theorem charpoly_dworkMatInfty {R : Type*} [CommRing R] {N : ℕ} (hN : 1 ≤ N)
     Finset.sum_range_succ, add_comm, companionPoly, ← Fin.sum_univ_eq_sum_range (fun k ↦ (X : R[X])
     ^ k) d]
   simp
+
 /-- Determinant of `dworkMatInfty N R`: $\det A_\infty = (-1)^{N-1}$. -/
 theorem det_dworkMatInfty (N : ℕ) (R : Type*) [CommRing R] : (dworkMatInfty N R).det = (-1 : R) ^ (N
     - 1) := by
@@ -261,9 +284,11 @@ theorem det_dworkMatInfty (N : ℕ) (R : Type*) [CommRing R] : (dworkMatInfty N 
     rw [det_isEmpty, show N - 1 = 0 by omega, pow_zero]
   · have hpos : NeZero (N - 1) := ⟨by omega⟩
     rw [dworkMatInfty, det_companionMat, mul_one]
+
 /-- The determinant of `dworkMatInfty N R` is always a unit in `R`. -/
 theorem isUnit_det_dworkMatInfty (N : ℕ) (R : Type*) [CommRing R] : IsUnit (dworkMatInfty N R).det
     := det_dworkMatInfty N R ▸ IsUnit.pow _ isUnit_one.neg
+
 /-- Quasi-unipotence at infinity: $A_\infty^N = 1$ over any commutative ring. -/
 theorem dworkMatInfty_pow_self (N : ℕ) (R : Type*) [CommRing R] : dworkMatInfty N R ^ N = 1 := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
@@ -274,14 +299,17 @@ theorem dworkMatInfty_pow_self (N : ℕ) (R : Type*) [CommRing R] : dworkMatInft
       rw [map_mul, hch, mul_zero]
     rwa [dworkPolyInfty, mul_comm, geom_sum_mul, map_sub, map_pow, aeval_X, map_one, sub_eq_zero] at
       hmul
+
 /-- The maximally unipotent local monodromy companion matrix $A_0$ at zero of rank $N - 1$. -/
 def dworkMatZero (N : ℕ) (R : Type*) [CommRing R] : Matrix (Fin (N - 1)) (Fin (N - 1)) R :=
     companionMat (fun j : Fin (N - 1) ↦ (-1 : R) ^ (N - 1 - (j : ℕ)) * ((N - 1).choose (j : ℕ) : R))
+
 private lemma monic_deg_X_sub_one_pow {R : Type*} [CommRing R] [Nontrivial R] (k : ℕ) : ((X - 1 :
     R[X]) ^ k).Monic ∧ ((X - 1 : R[X]) ^ k).natDegree = k := by
   rw [← C_1]
   exact ⟨(monic_X_sub_C (1 : R)).pow k, by rw [(monic_X_sub_C (1 : R)).natDegree_pow,
     natDegree_X_sub_C, mul_one]⟩
+
 /-- The characteristic polynomial of `dworkMatZero N R` equals `dworkPolyZero N`. -/
 theorem charpoly_dworkMatZero (N : ℕ) (R : Type*) [CommRing R] :
     (dworkMatZero N R).charpoly = dworkPolyZero N := by
@@ -292,6 +320,7 @@ theorem charpoly_dworkMatZero (N : ℕ) (R : Type*) [CommRing R] :
   congr 1
   ext j
   rw [show (X - 1 : R[X]) = X + C (-1 : R) by simp [sub_eq_add_neg], coeff_X_add_C_pow]
+
 private lemma sum_dworkZero_coeffs {R : Type*} [CommRing R] {N : ℕ} (hN : 2 ≤ N) : (∑ i : Fin (N -
     1), (-1 : R) ^ (N - 1 - (i : ℕ)) * ((N - 1).choose (i : ℕ) : R)) = -1 := by
   have heval := congrArg (eval (1 : R)) (charpoly_dworkMatZero N R)
@@ -300,6 +329,7 @@ private lemma sum_dworkZero_coeffs {R : Type*} [CommRing R] {N : ℕ} (hN : 2 �
     omega)] at heval
   simp only [eval_mul, eval_C, eval_pow, eval_X, one_pow, mul_one] at heval
   linear_combination heval
+
 /-- Determinant of `dworkMatZero N R`: $\det A_0 = 1$. -/
 theorem det_dworkMatZero (N : ℕ) (R : Type*) [CommRing R] : (dworkMatZero N R).det = 1 := by
   rcases Nat.lt_or_ge N 2 with hlt | hN
@@ -309,13 +339,16 @@ theorem det_dworkMatZero (N : ℕ) (R : Type*) [CommRing R] : (dworkMatZero N R)
     rw [dworkMatZero, det_companionMat]
     simp only [Fin.val_zero, Nat.sub_zero, Nat.choose_zero_right, Nat.cast_one, mul_one, ← pow_add,
       ← two_mul, even_two_mul (N - 1) |>.neg_one_pow]
+
 /-- The determinant of `dworkMatZero N R` is always a unit in `R`. -/
 theorem isUnit_det_dworkMatZero (N : ℕ) (R : Type*) [CommRing R] : IsUnit (dworkMatZero N R).det :=
     det_dworkMatZero N R ▸ isUnit_one
+
 /-- Unipotence of `dworkMatZero N R`: $(A_0 - 1)^{N-1} = 0$. -/
 theorem dworkMatZero_sub_one_pow_eq_zero (N : ℕ) (R : Type*) [CommRing R] : (dworkMatZero N R - 1) ^
     (N - 1) = 0 := by
   simpa [charpoly_dworkMatZero, dworkPolyZero] using aeval_self_charpoly (dworkMatZero N R)
+
 /-- Maximal unipotence of `dworkMatZero N R`: $(A_0 - 1)^{N-2} \ne 0$ when $R$ is nontrivial. -/
 theorem dworkMatZero_sub_one_pow_pred_ne_zero {R : Type*} [CommRing R] [Nontrivial R] {N : ℕ} (hN :
     2 ≤ N) : (dworkMatZero N R - 1) ^ (N - 2) ≠ 0 := by
@@ -331,28 +364,35 @@ theorem dworkMatZero_sub_one_pow_pred_ne_zero {R : Type*} [CommRing R] [Nontrivi
   rw [← (show P.natDegree = N - 2 from hPdeg), ← leadingCoeff, (show P.Monic from
     hPmonic).leadingCoeff] at h1
   exact zero_ne_one h1
+
 /-- `dworkMatInfty N R` packaged as an element of $\mathrm{GL}_{N-1}(R)$. -/
 noncomputable def dworkMatInftyUnit (N : ℕ) (R : Type*) [CommRing R] : Matrix.GeneralLinearGroup
     (Fin (N - 1)) R := ((dworkMatInfty N R).isUnit_iff_isUnit_det.mpr (isUnit_det_dworkMatInfty N
     R)).unit
+
 /-- `dworkMatZero N R` packaged as an element of $\mathrm{GL}_{N-1}(R)$. -/
 noncomputable def dworkMatZeroUnit (N : ℕ) (R : Type*) [CommRing R] : Matrix.GeneralLinearGroup (Fin
     (N - 1)) R := ((dworkMatZero N R).isUnit_iff_isUnit_det.mpr (isUnit_det_dworkMatZero N R)).unit
+
 /-- The conifold monodromy element $M_1 = A_\infty^{-1} A_0 \in \mathrm{GL}_{N-1}(R)$. -/
 noncomputable def dworkMatOneUnit (N : ℕ) (R : Type*) [CommRing R] : Matrix.GeneralLinearGroup (Fin
     (N - 1)) R := (dworkMatInftyUnit N R)⁻¹ * dworkMatZeroUnit N R
+
 /-- The conifold monodromy matrix $M_1 = A_\infty^{-1} A_0 \in M_{N-1}(R)$. -/
 noncomputable def dworkMatOne (N : ℕ) (R : Type*) [CommRing R] : Matrix (Fin (N - 1)) (Fin (N - 1))
     R := ((dworkMatInftyUnit N R)⁻¹ * dworkMatZeroUnit N R : Matrix.GeneralLinearGroup (Fin (N - 1))
     R)
+
 private lemma dworkMatOne_eq_inv_mul (N : ℕ) (R : Type*) [CommRing R] : dworkMatOne N R =
     (dworkMatInfty N R)⁻¹ * dworkMatZero N R := by
   rw [dworkMatOne, Units.val_mul, Matrix.coe_units_inv, dworkMatInftyUnit, dworkMatZeroUnit,
     IsUnit.unit_spec, IsUnit.unit_spec]
+
 /-- Fundamental monodromy relation $A_\infty M_1 = A_0$. -/
 theorem dworkMatInfty_mul_dworkMatOne (N : ℕ) (R : Type*) [CommRing R] : dworkMatInfty N R *
     dworkMatOne N R = dworkMatZero N R := by
   rw [dworkMatOne_eq_inv_mul, mul_nonsing_inv_cancel_left _ _ (isUnit_det_dworkMatInfty N R)]
+
 /-- Determinant of the conifold monodromy matrix: $\det M_1 = (-1)^{N-1}$. -/
 theorem det_dworkMatOne (N : ℕ) (R : Type*) [CommRing R] : (dworkMatOne N R).det = (-1 : R) ^ (N -
     1) := by
@@ -383,11 +423,13 @@ private lemma mulVec_eq_last_smul {N : ℕ} (hN : 2 ≤ N) {M : Matrix (Fin (N -
   rw [mulVec_sum]
   exact Finset.sum_eq_single last (fun j _ hj ↦ by rw [mulVec_smul, hlt (val_add_one_lt_of_ne hN
     hj), smul_zero]) (fun hmem ↦ absurd (Finset.mem_univ last) hmem) |>.trans (mulVec_smul _ _ _)
+
 /-- `dworkMatZero N R` and `dworkMatInfty N R` agree on their first $N - 2$ columns. -/
 theorem dworkMatZero_sub_infty_single_lt {N : ℕ} {j : Fin (N - 1)} (hj : (j : ℕ) + 1 < N - 1) :
     (dworkMatZero N R - dworkMatInfty N R) *ᵥ Pi.single j 1 = 0 := by
   rw [sub_mulVec, dworkMatZero, dworkMatInfty, companionMat_single_lt _ hj, companionMat_single_lt _
     hj, sub_self]
+
 /-- The sum of the entries of the final column of $A_0 - A_\infty$ equals $(N : R)$. -/
 theorem sum_dworkMatZero_sub_dworkMatInfty_last {N : ℕ} (hN : 2 ≤ N) : (∑ i : Fin (N - 1),
     ((dworkMatZero N R - dworkMatInfty N R) *ᵥ Pi.single ⟨N - 2, by omega⟩ 1) i) = (N : R) := by
@@ -399,18 +441,22 @@ theorem sum_dworkMatZero_sub_dworkMatInfty_last {N : ℕ} (hN : 2 ≤ N) : (∑ 
   rw [Finset.sum_add_distrib, Finset.sum_neg_distrib, sum_dworkZero_coeffs hN, neg_neg,
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, ← Nat.cast_one, ←
     Nat.cast_add, show 1 + (N - 1) = N by omega]
+
 private lemma diff_last_ne_zero {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : R) ≠ 0) : (dworkMatZero N R -
     dworkMatInfty N R) *ᵥ Pi.single ⟨N - 2, by omega⟩ 1 ≠ 0 := fun hz ↦ hN0 (by simpa [hz] using
     (sum_dworkMatZero_sub_dworkMatInfty_last (R := R) hN).symm)
+
 private lemma matOne_single_lt {N : ℕ} {j : Fin (N - 1)} (hj : (j : ℕ) + 1 < N - 1) : dworkMatOne N
     R *ᵥ Pi.single j 1 = Pi.single j 1 := by
   have hsub := dworkMatZero_sub_infty_single_lt (R := R) hj
   rw [sub_mulVec, sub_eq_zero] at hsub
   rw [dworkMatOne_eq_inv_mul, ← mulVec_mulVec, hsub, mulVec_mulVec, nonsing_inv_mul _
     (isUnit_det_dworkMatInfty N R), one_mulVec]
+
 private lemma matOne_sub_single_lt {N : ℕ} {j : Fin (N - 1)} (hj : (j : ℕ) + 1 < N - 1) :
     (dworkMatOne N R - 1) *ᵥ Pi.single j 1 = 0 := by
   rw [sub_mulVec, matOne_single_lt hj, one_mulVec, sub_self]
+
 private lemma matOne_sub_last_ne_zero {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : R) ≠ 0) : (dworkMatOne N R -
     1) *ᵥ Pi.single ⟨N - 2, by omega⟩ 1 ≠ 0 := by
   intro hzero
@@ -419,6 +465,7 @@ private lemma matOne_sub_last_ne_zero {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : R) �
     rw [mulVec_mulVec, mul_sub, dworkMatInfty_mul_dworkMatOne, mul_one]
   rw [hzero, mulVec_zero] at himg
   exact diff_last_ne_zero hN hN0 himg.symm
+
 private lemma matOne_sub_last_last {N : ℕ} (hN : 2 ≤ N) : (dworkMatOne N R - 1) ⟨N - 2, by omega⟩ ⟨N
     - 2, by omega⟩ = (-1 : R) ^ (N - 1) - 1 := by
   let last : Fin (N - 1) := ⟨N - 2, by omega⟩
@@ -438,6 +485,7 @@ private lemma matOne_sub_last_last {N : ℕ} (hN : 2 ≤ N) : (dworkMatOne N R -
   rw [hprod1, mul_one] at hdet
   change dworkMatOne N R last last - (1 : Matrix (Fin (N - 1)) (Fin (N - 1)) R) last last = _
   rw [hdet, one_apply_eq]
+
 /-- Trace of `dworkMatOne N R - 1` for $N \ge 2$: $\mathrm{tr}(M_1 - 1) = (-1)^{N-1} - 1$. -/
 theorem trace_dworkMatOne_sub_one {N : ℕ} (hN : 2 ≤ N) : (dworkMatOne N R - 1).trace = (-1 : R) ^ (N
     - 1) - 1 := by
@@ -449,6 +497,7 @@ theorem trace_dworkMatOne_sub_one {N : ℕ} (hN : 2 ≤ N) : (dworkMatOne N R - 
     rw [mulVec_single_one, col_apply, Pi.zero_apply] at hcol
     simpa [diag_apply] using hcol
   · exact fun hmem ↦ absurd (Finset.mem_univ last) hmem
+
 /-- Universal quadratic relation $(M_1 - 1)^2 = ((-1)^{N-1} - 1) \cdot (M_1 - 1)$. -/
 theorem dworkMatOne_sub_one_sq {N : ℕ} (hN : 2 ≤ N) : (dworkMatOne N R - 1) ^ 2 = ((-1 : R) ^ (N -
     1) - 1) • (dworkMatOne N R - 1) := by
@@ -462,20 +511,24 @@ theorem dworkMatOne_sub_one_sq {N : ℕ} (hN : 2 ≤ N) : (dworkMatOne N R - 1) 
   rw [hcol ((dworkMatOne N R - 1) ^ 2), hcol (((-1 : R) ^ (N - 1) - 1) • (dworkMatOne N R - 1)), sq,
     ← mulVec_mulVec, h1 (Pi.single j 1), mulVec_smul, h1 ((dworkMatOne N R - 1) *ᵥ Pi.single last
     1), hulast, smul_mulVec, h1 (Pi.single j 1), smul_smul, smul_smul, mul_comm]
+
 /-- Odd-$N$ conifold transvection: when $N$ is odd, $\det M_1 = 1$. -/
 theorem det_dworkMatOne_of_odd {N : ℕ} (hodd : Odd N) : (dworkMatOne N R).det = 1 := by
   obtain ⟨k, rfl⟩ := hodd
   rw [det_dworkMatOne, Nat.add_sub_cancel, even_two_mul k |>.neg_one_pow]
+
 /-- Odd-$N$ conifold transvection: when $N \ge 2$ is odd, $(M_1 - 1)^2 = 0$. -/
 theorem dworkMatOne_sub_one_sq_eq_zero_of_odd {N : ℕ} (hN : 2 ≤ N) (hodd : Odd N) : (dworkMatOne N R
     - 1) ^ 2 = 0 := by
   obtain ⟨k, _⟩ := hodd
   rw [dworkMatOne_sub_one_sq hN, Even.neg_one_pow ⟨k, by omega⟩, sub_self, zero_smul]
+
 /-- Even-$N$ conifold reflection: when $N \ge 2$ is even, $\det M_1 = -1$. -/
 theorem det_dworkMatOne_of_even {N : ℕ} (hN : 2 ≤ N) (heven : Even N) : (dworkMatOne N R).det = -1
     := by
   obtain ⟨k, _⟩ := heven
   rw [det_dworkMatOne, Odd.neg_one_pow ⟨k - 1, by omega⟩]
+
 /-- Even-$N$ conifold involution: when $N \ge 2$ is even, $M_1^2 = 1$. -/
 theorem dworkMatOne_sq_eq_one_of_even {N : ℕ} (hN : 2 ≤ N) (heven : Even N) : dworkMatOne N R ^ 2 =
     1 := by
@@ -501,11 +554,13 @@ private lemma finrank_range_eq_one {N : ℕ} (hN : 2 ≤ N) {M : Matrix (Fin (N 
     rw [Matrix.toLin'_apply, mulVec_eq_last_smul hN hlt x]
     exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton v))
   rw [hspan, finrank_span_singleton hne]
+
 /-- Over any field $K$ with $(N : K) \ne 0$ and $N \ge 2$, $\mathrm{im}(A_0 - A_\infty)$ has
 dimension $1$. -/
 theorem finrank_range_dworkMatZero_sub_dworkMatInfty {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) ≠ 0) :
     Module.finrank K (LinearMap.range (Matrix.toLin' (dworkMatZero N K - dworkMatInfty N K))) = 1 :=
     finrank_range_eq_one hN dworkMatZero_sub_infty_single_lt (diff_last_ne_zero hN hN0)
+
 /-- Over any field $K$ with $(N : K) \ne 0$ and $N \ge 2$, $\dim_K \mathrm{im}(M_1 - 1) = 1$. -/
 theorem finrank_range_dworkMatOne_sub_one {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) ≠ 0) : Module.finrank
     K (LinearMap.range (Matrix.toLin' (dworkMatOne N K - 1))) = 1 := finrank_range_eq_one hN
@@ -518,9 +573,11 @@ variable {R : Type*} [CommRing R]
 /-- Predicate that $B \in M_{N-1}(R)$ is a bilinear form invariant under $A_0$ and $A_\infty$. -/
 def IsDworkInvariantForm (N : ℕ) (B : Matrix (Fin (N - 1)) (Fin (N - 1)) R) : Prop := (dworkMatZero
     N R)ᵀ * B * dworkMatZero N R = B ∧ (dworkMatInfty N R)ᵀ * B * dworkMatInfty N R = B
+
 @[simp] theorem isDworkInvariantForm_iff {N : ℕ} {B : Matrix (Fin (N - 1)) (Fin (N - 1)) R} :
     IsDworkInvariantForm N B ↔ (dworkMatZero N R)ᵀ * B * dworkMatZero N R = B ∧ (dworkMatInfty N R)ᵀ
     * B * dworkMatInfty N R = B := Iff.rfl
+
 /-- Equivalence of $(A_0, A_\infty)$-invariance and $(M_1, A_\infty)$-invariance of $B$. -/
 theorem isDworkInvariantForm_iff_one_infty {N : ℕ} {B : Matrix (Fin (N - 1)) (Fin (N - 1)) R} :
     IsDworkInvariantForm N B ↔ (dworkMatOne N R)ᵀ * B * dworkMatOne N R = B ∧ (dworkMatInfty N R)ᵀ *
@@ -539,10 +596,12 @@ theorem isDworkInvariantForm_iff_one_infty {N : ℕ} {B : Matrix (Fin (N - 1)) (
           (dworkMatOne N R)ᵀ * ((dworkMatInfty N R)ᵀ * B * dworkMatInfty N R) *
             dworkMatOne N R := by simp [transpose_mul, Matrix.mul_assoc]
       _ = B := by rw [hInf, h1]
+
 private lemma IsDworkInvariantForm.transpose {N : ℕ} {B : Matrix (Fin (N - 1)) (Fin (N - 1)) R}
     (hB : IsDworkInvariantForm N B) : IsDworkInvariantForm N Bᵀ :=
   ⟨by simpa [transpose_mul, Matrix.mul_assoc] using congrArg Matrix.transpose hB.1,
     by simpa [transpose_mul, Matrix.mul_assoc] using congrArg Matrix.transpose hB.2⟩
+
 private lemma conj_apply_dotProduct {d : ℕ} (C G : Matrix (Fin d) (Fin d) R) (i j : Fin d) : (Cᵀ * G
     * C) i j = dotProduct (C *ᵥ Pi.single i 1) (G *ᵥ (C *ᵥ Pi.single j 1)) := by
   calc
@@ -550,10 +609,13 @@ private lemma conj_apply_dotProduct {d : ℕ} (C G : Matrix (Fin d) (Fin d) R) (
       rw [single_dotProduct, one_mul, mulVec_single_one, col_apply]
     _ = dotProduct (C *ᵥ Pi.single i 1) (G *ᵥ (C *ᵥ Pi.single j 1)) := by
       rw [Matrix.mul_assoc, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose, ← mulVec_mulVec]
+
 private lemma infty_single_lt {N : ℕ} {j : Fin (N - 1)} (hj : (j : ℕ) + 1 < N - 1) : dworkMatInfty N
     R *ᵥ Pi.single j 1 = Pi.single ⟨(j : ℕ) + 1, hj⟩ 1 := companionMat_single_lt _ hj
+
 private lemma infty_single_last {N : ℕ} {j : Fin (N - 1)} (hj : (j : ℕ) + 1 = N - 1) : dworkMatInfty
     N R *ᵥ Pi.single j 1 = -(fun _ ↦ 1) := companionMat_single_last _ hj
+
 private lemma infty_sum_pow {N : ℕ} (hN : 1 ≤ N) : dworkMatInfty N R ^ (N - 1) + ∑ k : Fin (N - 1),
     dworkMatInfty N R ^ (k : ℕ) = 0 := by
   have hch : aeval (dworkMatInfty N R) (dworkPolyInfty N (R := R)) = 0 := charpoly_dworkMatInfty (R
@@ -561,6 +623,7 @@ private lemma infty_sum_pow {N : ℕ} (hN : 1 ≤ N) : dworkMatInfty N R ^ (N - 
   rw [dworkPolyInfty, congrArg Finset.range (show N = (N - 1) + 1 by omega), Finset.sum_range_succ,
     add_comm, ← Fin.sum_univ_eq_sum_range, map_add, map_sum] at hch
   simpa only [map_pow, aeval_X] using hch
+
 private lemma infty_mulVec_pos {N : ℕ} (hN : 2 ≤ N) (v : Fin (N - 1) → R) {i : Fin (N - 1)} (hi : 0
     < (i : ℕ)) : (dworkMatInfty N R *ᵥ v) i = v ⟨(i : ℕ) - 1, by omega⟩ - v ⟨N - 2, by omega⟩ := by
   let last : Fin (N - 1) := ⟨N - 2, by omega⟩
@@ -580,6 +643,7 @@ private lemma infty_mulVec_pos {N : ℕ} (hN : 2 ≤ N) (v : Fin (N - 1) → R) 
       omega))
     simp [companionMat_apply_lt _ (val_add_one_lt_of_ne hN (Finset.ne_of_mem_erase hj)), hine]
   · exact fun hmem ↦ absurd hprev_mem hmem
+
 private lemma infty_pow_u_last {N : ℕ} (hN : 2 ≤ N) {k : ℕ} (hk1 : 1 ≤ k) (hkd : k ≤ N - 1) :
     ((dworkMatInfty N R ^ k) *ᵥ ((dworkMatOne N R - 1) *ᵥ Pi.single ⟨N - 2, by omega⟩ 1)) ⟨N - 2, by
     omega⟩ = (-1 : R) ^ (k - 1) * (N.choose k : R) := by
@@ -650,6 +714,7 @@ theorem isCoprime_dworkPolyZero_dworkPolyInfty {N : ℕ} (hN0 : (N : K) ≠ 0) :
   refine ⟨-C (N : K)⁻¹ * Q, C (N : K)⁻¹, ?_⟩
   rw [sub_eq_iff_eq_add.mp hQ, show -C (N : K)⁻¹ * Q * (X - 1) + C (N : K)⁻¹ * ((X - 1) * Q + C (N :
     K)) = C (N : K)⁻¹ * C (N : K) by ring, ← map_mul, inv_mul_cancel₀ hN0, map_one]
+
 private lemma eq_bot_of_coprime {d : ℕ} {M0 MInf : Matrix (Fin d) (Fin d) K} {P0 PInf : K[X]} (hch0
     : aeval M0 P0 = 0) (hchInf : aeval MInf PInf = 0) (hcop : IsCoprime P0 PInf) {W : Submodule K
     (Fin d → K)} (hW0 : ∀ w ∈ W, M0 *ᵥ w ∈ W) (hagree : ∀ w ∈ W, M0 *ᵥ w = MInf *ᵥ w) : W = ⊥ := by
@@ -683,11 +748,13 @@ private lemma eq_bot_of_coprime {d : ℕ} {M0 MInf : Matrix (Fin d) (Fin d) K} {
   rw [hch0, mul_zero, zero_mulVec, zero_add, ← map_mul, mul_comm B PInf, map_mul, ← mulVec_mulVec,
     (haeval PInf (haeval B hw).1).2, hchInf, zero_mulVec] at hid
   exact hid.symm
+
 private def dotOrtho {d : ℕ} (U : Submodule K (Fin d → K)) : Submodule K (Fin d → K) where
   carrier := {y : Fin d → K | ∀ u ∈ U, dotProduct y u = 0}
   add_mem' ha hb u hu := by rw [add_dotProduct, ha u hu, hb u hu, add_zero]
   zero_mem' u _ := zero_dotProduct u
   smul_mem' c y hy u hu := by rw [smul_dotProduct, hy u hu, smul_eq_mul, mul_zero]
+
 private lemma eq_top_of_dotOrtho {d : ℕ} {U : Submodule K (Fin d → K)} (hbot : dotOrtho U = ⊥) : U =
     ⊤ := by
   refine Submodule.dualAnnihilator_eq_bot_iff.mp (eq_bot_iff.mpr fun φ hφ ↦ ?_)
@@ -703,6 +770,7 @@ private lemma eq_top_of_dotOrtho {d : ℕ} {U : Submodule K (Fin d → K)} (hbot
     hu)
   rw [hbot, Submodule.mem_bot] at hy
   exact LinearMap.ext fun x ↦ by rw [← hyφ x, hy, zero_dotProduct, LinearMap.zero_apply]
+
 /-- **Beukers–Heckman Absolute Irreducibility**: over any field $K$ with $(N : K) \ne 0$ and
 $N \ge 2$, every $(A_0, A_\infty)$-invariant subspace of $K^{N-1}$ is $\bot$ or $\top$. -/
 theorem dwork_irreducible_subspace {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) ≠ 0) (U : Submodule K (Fin (N
@@ -751,6 +819,7 @@ theorem dwork_irreducible_subspace {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) ≠ 0
       rw [dotProduct_single_one, sub_mulVec, Pi.sub_apply] at hdot
       exact sub_eq_zero.mp hdot
     exact eq_top_of_dotOrtho (eq_bot_of_coprime hch0T hchInfT hcop hortho0 hortho_agree)
+
 /-- Equivalent irreducibility criterion in terms of $(M_1, A_\infty)$. -/
 theorem dwork_irreducible_one_infty {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) ≠ 0) (U : Submodule K (Fin
     (N - 1) → K)) (hU1 : ∀ u ∈ U, Matrix.toLin' (dworkMatOne N K) u ∈ U) (hUInf : ∀ u ∈ U,
@@ -758,6 +827,7 @@ theorem dwork_irreducible_one_infty {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) ≠ 
   refine dwork_irreducible_subspace hN hN0 U (fun u hu ↦ ?_) hUInf
   rw [Matrix.toLin'_apply, ← dworkMatInfty_mul_dworkMatOne, ← mulVec_mulVec]
   exact hUInf _ (hU1 u hu)
+
 /-- **Schur Endomorphism Rigidity**: over any field $K$ with $(N : K) \ne 0$ and $N \ge 2$, every
 matrix commuting with both $A_0$ and $A_\infty$ is a $K$-scalar multiple of $1$. -/
 theorem eq_smul_one_of_commute_dwork {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) ≠ 0) (T : Matrix (Fin (N -
@@ -788,6 +858,7 @@ theorem eq_smul_one_of_commute_dwork {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) ≠
   have hUtop : U = ⊤ := (dwork_irreducible_subspace hN hN0 U (hU_inv _ hT0) (hU_inv _
     hTInf)).resolve_left hUne
   exact ⟨c, sub_eq_zero.mp ((Matrix.toLin'.map_eq_zero_iff).mp (LinearMap.ker_eq_top.mp hUtop))⟩
+
 /-- **Nondegeneracy of Invariant Bilinear Forms**: over a field $K$ with $(N : K) \ne 0$ and
 $N \ge 2$, every nonzero $(A_0, A_\infty)$-invariant matrix $B$ has unit determinant. -/
 theorem IsDworkInvariantForm.isUnit_det {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) ≠ 0) {B : Matrix (Fin (N
@@ -806,6 +877,7 @@ theorem IsDworkInvariantForm.isUnit_det {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) 
   have hUbot : U = ⊥ := (dwork_irreducible_subspace hN hN0 U (hU_inv _ (isUnit_det_dworkMatZero N K)
     hB.1) (hU_inv _ (isUnit_det_dworkMatInfty N K) hB.2)).resolve_right hUtop
   exact B.isUnit_iff_isUnit_det.mp (mulVec_injective_iff_isUnit.mp (LinearMap.ker_eq_bot.mp hUbot))
+
 /-- **Uniqueness up to $K^\times$ Scalar**: any two nonzero $(A_0, A_\infty)$-invariant bilinear
 forms differ by a unit scalar in $K^\times$. -/
 theorem IsDworkInvariantForm.exists_units_smul_eq {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) ≠ 0) {B₁ B₂ :
@@ -832,6 +904,7 @@ theorem IsDworkInvariantForm.exists_units_smul_eq {N : ℕ} (hN : 2 ≤ N) (hN0 
     rw [← mul_nonsing_inv_cancel_left B₁ B₂ hdet₁, show B₁ * (B₁⁻¹ * B₂) = B₁ * T from rfl, hc,
       mul_smul_comm, mul_one]
   exact ⟨Units.mk0 c (fun hc0 ↦ hB₂ne (by simpa [hc0] using hB₂eq)), hB₂eq⟩
+
 /-- **Exact Parity $(-1)^N$ of the Invariant Bilinear Form**: over any field $K$ with
 $(N : K) \ne 0$ and $N \ge 2$, every invariant form satisfies $B^{\mathsf{T}} = (-1)^N B$. -/
 theorem IsDworkInvariantForm.transpose_eq_neg_one_pow_smul {N : ℕ} (hN : 2 ≤ N) (hN0 : (N : K) ≠ 0)
@@ -890,26 +963,32 @@ theorem IsDworkInvariantForm.transpose_eq_neg_one_pow_smul {N : ℕ} (hN : 2 ≤
     rw [hNpow]
     linear_combination hsum0
   rw [hBT, hε]
+
 /-- Skew-symmetry (symplectic parity) of Dwork invariant forms for odd $N$. -/
 theorem IsDworkInvariantForm.transpose_eq_neg_of_odd {N : ℕ} (hN : 2 ≤ N) (hodd : Odd N) (hN0 : (N :
     K) ≠ 0) {B : Matrix (Fin (N - 1)) (Fin (N - 1)) K} (hB : IsDworkInvariantForm N B) : Bᵀ = -B :=
     by
   rw [hB.transpose_eq_neg_one_pow_smul hN hN0, hodd.neg_one_pow, neg_one_smul]
+
 /-- Symmetry (orthogonal parity) of Dwork invariant forms for even $N$. -/
 theorem IsDworkInvariantForm.transpose_eq_self_of_even {N : ℕ} (hN : 2 ≤ N) (heven : Even N) (hN0 :
     (N : K) ≠ 0) {B : Matrix (Fin (N - 1)) (Fin (N - 1)) K} (hB : IsDworkInvariantForm N B) : Bᵀ = B
     := by rw [hB.transpose_eq_neg_one_pow_smul hN hN0, heven.neg_one_pow, one_smul]
+
 private noncomputable def cycGram (N : ℕ) (hN : 2 ≤ N) : Matrix (Fin (N - 1)) (Fin (N - 1)) K :=
     Matrix.of fun i j ↦ (((dworkMatInfty N K ^ (N - (i : ℕ) + (j : ℕ))) *ᵥ ((dworkMatOne N K - 1) *ᵥ
     Pi.single ⟨N - 2, by omega⟩ 1)) ⟨N - 2, by omega⟩)
+
 private noncomputable def cycPert (N : ℕ) (hN : 2 ≤ N) : Matrix (Fin (N - 1)) (Fin (N - 1)) K := 1 +
     Matrix.of fun (i j : Fin (N - 1)) ↦ if (i : ℕ) = 0 then cycGram N hN ⟨0, by omega⟩ j else 0
+
 private lemma cycGram_row_zero {N : ℕ} (hN : 2 ≤ N) (j : Fin (N - 1)) : cycGram (K := K) N hN ⟨0, by
     omega⟩ j =
       (((dworkMatInfty N K ^ (j : ℕ)) *ᵥ
         ((dworkMatOne N K - 1) *ᵥ Pi.single ⟨N - 2, by omega⟩ 1)) ⟨N - 2, by omega⟩) := by
   change (((dworkMatInfty N K ^ (N - 0 + (j : ℕ))) *ᵥ _) _) = _
   rw [Nat.sub_zero, pow_add, dworkMatInfty_pow_self N K, one_mul]
+
 private lemma cycPert_single {N : ℕ} (hN : 2 ≤ N) (s : Fin (N - 1)) : cycPert (K := K) N hN *ᵥ
     Pi.single s 1 =
       Pi.single s 1 +
@@ -924,6 +1003,7 @@ private lemma cycPert_single {N : ℕ} (hN : 2 ≤ N) (s : Fin (N - 1)) : cycPer
   by_cases hr0 : (r : ℕ) = 0
   · simp [show r = ⟨0, by omega⟩ from Fin.ext hr0]
   · simp [hr0, Pi.single_eq_of_ne (fun h : r = ⟨0, by omega⟩ ↦ hr0 (congrArg Fin.val h))]
+
 private lemma cycGram_conj_infty {N : ℕ} (hN : 2 ≤ N) : (dworkMatInfty N K)ᵀ * cycGram (K := K) N hN
     * dworkMatInfty N K =
       cycGram (K := K) N hN := by
@@ -986,6 +1066,7 @@ private lemma cycGram_conj_infty {N : ℕ} (hN : 2 ≤ N) : (dworkMatInfty N K)�
       exact Finset.sum_congr rfl fun i _ ↦ by rw [pow_add]
     rw [hsumL, hsum_rev, neg_mul, neg_mulVec, Pi.neg_apply, neg_neg, ← pow_succ']
     exact congrArg (fun m ↦ ((dworkMatInfty N K ^ m *ᵥ u) last)) (by omega)
+
 private lemma cycGram_conj_pert {N : ℕ} (hN : 2 ≤ N) : (cycPert (K := K) N hN)ᵀ * cycGram (K := K) N
     hN *
         cycPert (K := K) N hN =
@@ -1032,6 +1113,7 @@ private lemma cycGram_conj_pert {N : ℕ} (hN : 2 ≤ N) : (cycPert (K := K) N h
     exact hul
   rw [hGi0 i, hG00, hNpow]
   ring
+
 /-- **Universal Existence of the Dwork Invariant Bilinear Pairing**: over every field $K$ with
 $(N : K) \ne 0$ and $N \ge 2$, there exists a nondegenerate $(A_0, A_\infty)$-invariant bilinear
 form $B \in M_{N-1}(K)$ satisfying $\det B \in K^\times$ and $B^{\mathsf{T}} = (-1)^N B$. -/
@@ -1131,74 +1213,91 @@ private lemma dworkMatOne_eq_of_mul {R : Type*} [CommRing R] {N : ℕ} {M : Matr
     (N - 1)) R} (hmul : dworkMatInfty N R * M = dworkMatZero N R) : dworkMatOne N R = M := by
   rw [dworkMatOne_eq_inv_mul, ← hmul, nonsing_inv_mul_cancel_left _ _ (isUnit_det_dworkMatInfty N
     R)]
+
 private lemma invForm_pair {R : Type*} [CommRing R] (d : ℕ) {A₀ Aᵢ B : Matrix (Fin d) (Fin d) R} (h
     : (∀ i j : Fin d, (A₀ᵀ * B * A₀) i j = B i j) ∧ ∀ i j : Fin d, (Aᵢᵀ * B * Aᵢ) i j = B i j) : A₀ᵀ
     * B * A₀ = B ∧ Aᵢᵀ * B * Aᵢ = B := ⟨Matrix.ext h.1, Matrix.ext h.2⟩
+
 /-- Explicit $2 \times 2$ matrix of `dworkMatInfty 3 R`. -/
 theorem dworkMatInfty_three (R : Type*) [CommRing R] : dworkMatInfty 3 R = Matrix.of ![![0, -1],
     ![1, -1]] := by simp [funext_iff, Fin.forall_fin_succ, dworkMatInfty, companionMat]
+
 /-- Explicit $2 \times 2$ matrix of `dworkMatZero 3 R`. -/
 theorem dworkMatZero_three (R : Type*) [CommRing R] : dworkMatZero 3 R = Matrix.of ![![0, -1], ![1,
     2]] := by norm_num [funext_iff, Fin.forall_fin_succ, dworkMatZero, companionMat]
+
 /-- Explicit $2 \times 2$ unipotent transvection matrix of `dworkMatOne 3 R`. -/
 theorem dworkMatOne_three (R : Type*) [CommRing R] : dworkMatOne 3 R = Matrix.of ![![1, 3], ![0, 1]]
     := by
   refine dworkMatOne_eq_of_mul ?_
   norm_num [← Matrix.ext_iff, Fin.forall_fin_succ, dworkMatInfty_three, dworkMatZero_three,
     Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Canonical $2 \times 2$ symplectic Gram matrix for the $N = 3$ Dwork monodromy triple. -/
 def dworkGramThree (R : Type*) [CommRing R] : Matrix (Fin (3 - 1)) (Fin (3 - 1)) R := Matrix.of
     ![![0, 1], ![-1, 0]]
+
 /-- `dworkGramThree R` is invariant under both `dworkMatZero 3 R` and `dworkMatInfty 3 R`. -/
 theorem isDworkInvariantForm_dworkGramThree (R : Type*) [CommRing R] : IsDworkInvariantForm 3
     (dworkGramThree R) := by
   rw [isDworkInvariantForm_iff, dworkMatZero_three, dworkMatInfty_three, dworkGramThree]
   exact invForm_pair 2 (by norm_num [Fin.forall_fin_succ, Matrix.mul_apply, Fin.sum_univ_two])
+
 /-- Explicit $3 \times 3$ matrix of `dworkMatInfty 4 R`. -/
 theorem dworkMatInfty_four (R : Type*) [CommRing R] : dworkMatInfty 4 R = Matrix.of ![![0, 0, -1],
     ![1, 0, -1], ![0, 1, -1]] := by
   simp [funext_iff, Fin.forall_fin_succ, dworkMatInfty, companionMat]
+
 /-- Explicit $3 \times 3$ matrix of `dworkMatZero 4 R`. -/
 theorem dworkMatZero_four (R : Type*) [CommRing R] : dworkMatZero 4 R = Matrix.of ![![0, 0, 1], ![1,
     0, -3], ![0, 1, 3]] := by
   norm_num [funext_iff, Fin.forall_fin_succ, dworkMatZero, companionMat]
+
 /-- Explicit $3 \times 3$ involution reflection matrix of `dworkMatOne 4 R`. -/
 theorem dworkMatOne_four (R : Type*) [CommRing R] : dworkMatOne 4 R = Matrix.of ![![1, 0, -4], ![0,
     1, 2], ![0, 0, -1]] := by
   refine dworkMatOne_eq_of_mul ?_
   norm_num [← Matrix.ext_iff, Fin.forall_fin_succ, dworkMatInfty_four, dworkMatZero_four,
     Matrix.mul_apply, Fin.sum_univ_three]
+
 /-- Symmetric integral Gram matrix for the $N = 4$ Dwork monodromy triple. -/
 def dworkGramFour (R : Type*) [CommRing R] : Matrix (Fin (4 - 1)) (Fin (4 - 1)) R := Matrix.of
     ![![3, 1, -5], ![1, 3, 1], ![-5, 1, 3]]
+
 /-- `dworkGramFour R` is invariant under both `dworkMatZero 4 R` and `dworkMatInfty 4 R`. -/
 theorem isDworkInvariantForm_dworkGramFour (R : Type*) [CommRing R] : IsDworkInvariantForm 4
     (dworkGramFour R) := by
   rw [isDworkInvariantForm_iff, dworkMatZero_four, dworkMatInfty_four, dworkGramFour]
   exact invForm_pair 3 (by norm_num [Fin.forall_fin_succ, Matrix.mul_apply, Fin.sum_univ_three])
+
 /-- Explicit $4 \times 4$ matrix of `dworkMatInfty 5 R`. -/
 theorem dworkMatInfty_five (R : Type*) [CommRing R] : dworkMatInfty 5 R = Matrix.of ![![0, 0, 0,
     -1], ![1, 0, 0, -1], ![0, 1, 0, -1], ![0, 0, 1, -1]] := by
   simp [funext_iff, Fin.forall_fin_succ, dworkMatInfty, companionMat]
+
 /-- Explicit $4 \times 4$ matrix of `dworkMatZero 5 R`. -/
 theorem dworkMatZero_five (R : Type*) [CommRing R] : dworkMatZero 5 R = Matrix.of ![![0, 0, 0, -1],
     ![1, 0, 0, 4], ![0, 1, 0, -6], ![0, 0, 1, 4]] := by
   norm_num [funext_iff, Fin.forall_fin_succ, dworkMatZero, companionMat, show Nat.choose 4 2 =
     6 by decide]
+
 /-- Explicit $4 \times 4$ conifold symplectic transvection matrix of `dworkMatOne 5 R`. -/
 theorem dworkMatOne_five (R : Type*) [CommRing R] : dworkMatOne 5 R = Matrix.of ![![1, 0, 0, 5],
     ![0, 1, 0, -5], ![0, 0, 1, 5], ![0, 0, 0, 1]] := by
   refine dworkMatOne_eq_of_mul ?_
   norm_num [← Matrix.ext_iff, Fin.forall_fin_succ, dworkMatInfty_five, dworkMatZero_five,
     Matrix.mul_apply, Fin.sum_univ_four]
+
 /-- Unimodular $4 \times 4$ symplectic Gram matrix for the $N = 5$ quintic mirror monodromy. -/
 def dworkGramFive (R : Type*) [CommRing R] : Matrix (Fin (5 - 1)) (Fin (5 - 1)) R := Matrix.of
     ![![0, 1, 1, -1], ![-1, 0, 1, 1], ![-1, -1, 0, 1], ![1, -1, -1, 0]]
+
 /-- `dworkGramFive R` is invariant under both `dworkMatZero 5 R` and `dworkMatInfty 5 R`. -/
 theorem isDworkInvariantForm_dworkGramFive (R : Type*) [CommRing R] : IsDworkInvariantForm 5
     (dworkGramFive R) := by
   rw [isDworkInvariantForm_iff, dworkMatZero_five, dworkMatInfty_five, dworkGramFive]
   exact invForm_pair 4 (by norm_num [Fin.forall_fin_succ, Matrix.mul_apply, Fin.sum_univ_four])
+
 private lemma ones_vecMul_companionMat {R : Type*} [CommRing R] {d : ℕ} {c : Fin d → R} (hsum : ∑ i
     : Fin d, c i = -1) : (fun _ : Fin d ↦ (1 : R)) ᵥ* companionMat c = fun _ ↦ 1 := by
   ext j
@@ -1211,10 +1310,12 @@ private lemma ones_vecMul_companionMat {R : Type*} [CommRing R] {d : ℕ} {c : F
   · have hjeq : (j : ℕ) + 1 = d := Nat.le_antisymm j.isLt (le_of_not_gt hj)
     rw [Finset.sum_congr rfl fun i _ ↦ companionMat_apply_last c i hjeq, Finset.sum_neg_distrib,
       hsum, neg_neg]
+
 /-- For $N \ge 2$, $(1, \dots, 1)$ is a left eigenvector of `dworkMatZero N R` of eigenvalue $1$. -/
 theorem ones_vecMul_dworkMatZero {R : Type*} [CommRing R] {N : ℕ} (hN : 2 ≤ N) : (fun _ : Fin (N -
     1) ↦ (1 : R)) ᵥ* dworkMatZero N R = fun _ ↦ 1 := ones_vecMul_companionMat (sum_dworkZero_coeffs
     hN)
+
 /-- When $(N : R) = 0$ and $N \ge 2$, $(1, \dots, 1)$ is a left eigenvector of `dworkMatInfty N R`
 with eigenvalue $1$. -/
 theorem ones_vecMul_dworkMatInfty_of_natCast_eq_zero {R : Type*} [CommRing R] {N : ℕ} (hN : 2 ≤ N)
@@ -1222,6 +1323,7 @@ theorem ones_vecMul_dworkMatInfty_of_natCast_eq_zero {R : Type*} [CommRing R] {N
   refine ones_vecMul_companionMat ?_
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, Nat.cast_sub (by
     omega : 1 ≤ N), Nat.cast_one, hN0, zero_sub]
+
 /-- The augmentation hyperplane $\{u \in R^{N-1} \mid \sum_{i=0}^{N-2} u_i = 0\}$. -/
 def dworkAugmentationHyperplane (N : ℕ) (R : Type*) [CommRing R] :
     Submodule R (Fin (N - 1) → R) where
@@ -1229,8 +1331,10 @@ def dworkAugmentationHyperplane (N : ℕ) (R : Type*) [CommRing R] :
   add_mem' {a b} (ha : ∑ i, a i = 0) (hb : ∑ i, b i = 0) := by simp [Finset.sum_add_distrib, ha, hb]
   zero_mem' := by simp
   smul_mem' c {u} (hu : ∑ i, u i = 0) := by simp [← Finset.mul_sum, hu]
+
 private lemma mem_augHyperplane_iff {R : Type*} [CommRing R] {N : ℕ} {u : Fin (N - 1) → R} : u ∈
     dworkAugmentationHyperplane N R ↔ ∑ i : Fin (N - 1), u i = 0 := Iff.rfl
+
 /-- **Sharpness Counterexample (`(N : R) = 0` Reducibility)**: over any nontrivial commutative ring
 in which $(N : R) = 0$ and for every $N \ge 3$, `dworkAugmentationHyperplane N R` is a proper,
 nonzero submodule invariant under both `toLin' (dworkMatZero N R)` and
@@ -1261,6 +1365,7 @@ theorem dwork_reducible_of_natCast_eq_zero {R : Type*} [CommRing R] [Nontrivial 
       htop.symm ▸ Submodule.mem_top
     rw [mem_augHyperplane_iff, Fintype.sum_pi_single'] at he0
     exact one_ne_zero he0
+
 /-- **Residual Characteristic-$p \mid N$ Reducibility**: for every prime $p \mid N$ ($N \ge 3$),
 the mod-$p$ Dwork monodromy representation on $(\mathbb{Z}/p\mathbb{Z})^{N-1}$ admits the proper
 nonzero invariant subspace `dworkAugmentationHyperplane N (ZMod p)`. -/
@@ -1270,6 +1375,7 @@ theorem dwork_reducible_zmod_of_dvd {p N : ℕ} [Fact p.Prime] (hN : 3 ≤ N) (h
     dworkAugmentationHyperplane N (ZMod p)) ∧ (∀ u ∈ dworkAugmentationHyperplane N (ZMod p),
     Matrix.toLin' (dworkMatInfty N (ZMod p)) u ∈ dworkAugmentationHyperplane N (ZMod p)) :=
     dwork_reducible_of_natCast_eq_zero hN ((ZMod.natCast_eq_zero_iff N p).mpr hpN)
+
 /-- Concrete unconditional $N = 3$, $K = \mathbb{Z}/3\mathbb{Z}$ reducibility witness. -/
 theorem dwork_reducible_three_zmod_three : dworkAugmentationHyperplane 3 (ZMod 3) ≠ ⊥ ∧
     dworkAugmentationHyperplane 3 (ZMod 3) ≠ ⊤ ∧ (∀ u ∈ dworkAugmentationHyperplane 3 (ZMod 3),
@@ -1277,6 +1383,7 @@ theorem dwork_reducible_three_zmod_three : dworkAugmentationHyperplane 3 (ZMod 3
     dworkAugmentationHyperplane 3 (ZMod 3), Matrix.toLin' (dworkMatInfty 3 (ZMod 3)) u ∈
     dworkAugmentationHyperplane 3 (ZMod 3)) := dwork_reducible_of_natCast_eq_zero (by decide) (by
     decide)
+
 /-- Concrete sharpness of Schur endomorphism rigidity at $N = 3$, $K = \mathbb{Z}/3\mathbb{Z}$:
 `dworkMatInfty 3 (ZMod 3)` commutes with both `dworkMatZero 3 (ZMod 3)` and
 `dworkMatInfty 3 (ZMod 3)` yet is not scalar. -/

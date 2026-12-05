@@ -53,6 +53,7 @@ private lemma sinh_le_mul_cosh {t : ℝ} (ht : 0 ≤ t) : Real.sinh t ≤ t * Re
             (Real.hasDerivAt_sinh u)).deriv]
       exact mul_nonneg hu0 (Real.sinh_nonneg_iff.2 hu0)
   simpa using hm (le_rfl : (0 : ℝ) ∈ Ici 0) ht ht
+
 private lemma monotoneOn_sinh_div_self : MonotoneOn (fun t : ℝ ↦ Real.sinh t / t) (Ioi 0) :=
   monotoneOn_of_deriv_nonneg (convex_Ioi 0)
     (Real.continuous_sinh.continuousOn.div continuousOn_id fun _ ht ↦ ne_of_gt ht)
@@ -64,6 +65,7 @@ private lemma monotoneOn_sinh_div_self : MonotoneOn (fun t : ℝ ↦ Real.sinh t
           ((Real.cosh t * t - Real.sinh t) / t ^ 2) t by
         simpa [mul_one] using (Real.hasDerivAt_sinh t).fun_div (hasDerivAt_id t) ht0.ne').deriv]
       exact div_nonneg (by linarith [sinh_le_mul_cosh ht0.le]) (sq_nonneg t)
+
 private lemma real_comparison_cos_le_hyp {a b c : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hc1 : |a - b| ≤ c) (hc2 : c ≤ a + b) :
     (a ^ 2 + b ^ 2 - c ^ 2) / (2 * a * b) ≤
@@ -103,6 +105,7 @@ private lemma real_comparison_cos_le_hyp {a b c : ℝ} (ha : 0 < a) (hb : 0 < b)
           (monotoneOn_sinh_div_self hc0 ht0 ht.1.le) hS.le)) ht0.le
         rw [(hmul ht0).1, (hmul ht0).2] at h; linarith
     linarith [ha' (left_mem_Icc.2 hc2) (right_mem_Icc.2 hc2) hc2]
+
 private lemma half_sq_sub_le_cosh_sub {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) :
     (v ^ 2 - u ^ 2) / 2 ≤ Real.cosh v - Real.cosh u := by
   have hm := monotoneOn_of_deriv_nonneg (convex_Ici (0 : ℝ))
@@ -113,6 +116,7 @@ private lemma half_sq_sub_le_cosh_sub {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v)
         ring).deriv]
       simpa only [Real.sinh_zero, sub_zero] using Real.sinh_sub_id_strictMono.monotone ht0
   linarith [hm hu (hu.trans huv) huv]
+
 private lemma exp_add_div_sixteen_le_sinh_mul {a b : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
     Real.exp (a + b) / 16 ≤ Real.sinh a * Real.sinh b := by
   have hq {t : ℝ} (ht : 1 ≤ t) : Real.exp t / 4 ≤ Real.sinh t := by
@@ -124,15 +128,18 @@ private lemma exp_add_div_sixteen_le_sinh_mul {a b : ℝ} (ha : 1 ≤ a) (hb : 1
     rw [Real.sinh_eq]; linarith
   rw [Real.exp_add]
   linarith [mul_le_mul (hq ha) (hq hb) (by positivity) (Real.sinh_nonneg_iff.2 (by linarith))]
+
 private lemma two_mul_sinh_mul_sinh_le_sinh_add {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
     2 * Real.sinh u * Real.sinh v ≤ Real.sinh (u + v) := by
   have hle (t : ℝ) : Real.sinh t ≤ Real.cosh t := by
     rw [Real.sinh_eq, Real.cosh_eq]; linarith [Real.exp_pos (-t)]
   rw [Real.sinh_add]; nlinarith [hle u, hle v, Real.sinh_nonneg_iff.2 hu, Real.sinh_nonneg_iff.2 hv]
+
 private lemma cosh_add_sub_cosh_le {u ε : ℝ} (hε : 0 ≤ ε) :
     Real.cosh (u + ε) - Real.cosh u ≤ (Real.exp ε - 1) / 2 * Real.exp u := by
   rw [Real.cosh_eq, Real.cosh_eq, Real.exp_add, neg_add, Real.exp_add]
   nlinarith [Real.exp_le_one_iff.2 (neg_nonpos.2 hε), Real.exp_pos (-u)]
+
 private lemma angle_le_of_sin_sq_le {θ B : ℝ} (h0 : 0 ≤ θ) (hpi : θ ≤ Real.pi) (hB : 0 ≤ B)
     (hsq : Real.sin (θ / 2) ^ 2 ≤ B ^ 2) : θ ≤ Real.pi * B := by
   have hnn : 0 ≤ Real.sin (θ / 2) := Real.sin_nonneg_of_nonneg_of_le_pi (div_nonneg h0 zero_le_two)
@@ -141,6 +148,7 @@ private lemma angle_le_of_sin_sq_le {θ B : ℝ} (h0 : 0 ≤ θ) (hpi : θ ≤ R
     (div_le_div_of_nonneg_right hpi zero_le_two)).trans
     (by nlinarith [sq_nonneg (Real.sin (θ / 2) - B)] : Real.sin (θ / 2) ≤ B)) Real.pi_pos.le
   rwa [show Real.pi * (2 / Real.pi * (θ / 2)) = θ by field_simp [Real.pi_pos.ne']] at hm
+
 private lemma tendsto_self_div_sinh : Tendsto (fun u : ℝ ↦ u / Real.sinh u) (𝓝[>] 0) (𝓝 1) := by
   have hd : HasDerivAt Real.sinh 1 0 := by simpa [Real.cosh_zero] using Real.hasDerivAt_sinh 0
   rw [hasDerivAt_iff_tendsto_slope] at hd
@@ -169,19 +177,26 @@ noncomputable def hypComparisonAngle (p x y : X) : ℝ := Real.arccos (hypCompar
 
 lemma hypComparisonAngle_def (p x y : X) :
     hypComparisonAngle p x y = Real.arccos (hypComparisonCos p x y) := by rfl
+
 lemma hypComparisonCos_comm (p x y : X) : hypComparisonCos p x y = hypComparisonCos p y x := by
   rw [hypComparisonCos_def, hypComparisonCos_def, dist_comm x y]; ring
+
 lemma hypComparisonAngle_comm (p x y : X) :
     hypComparisonAngle p x y = hypComparisonAngle p y x := by
   rw [hypComparisonAngle_def, hypComparisonAngle_def, hypComparisonCos_comm]
+
 @[simp, grind =] lemma hypComparisonCos_left_self (p y : X) : hypComparisonCos p p y = 0 := by
   simp [hypComparisonCos_def]
+
 @[simp, grind =] lemma hypComparisonCos_right_self (p x : X) : hypComparisonCos p x p = 0 := by
   simp [hypComparisonCos_def]
+
 @[simp, grind =] lemma hypComparisonAngle_left_self (p y : X) :
     hypComparisonAngle p p y = Real.pi / 2 := by simp [hypComparisonAngle_def]
+
 @[simp, grind =] lemma hypComparisonAngle_right_self (p x : X) :
     hypComparisonAngle p x p = Real.pi / 2 := by simp [hypComparisonAngle_def]
+
 lemma neg_one_le_hypComparisonCos (p x y : X) : -1 ≤ hypComparisonCos p x y := by
   rw [hypComparisonCos_def]
   rcases eq_or_lt_of_le (mul_nonneg (Real.sinh_nonneg_iff.2 (dist_nonneg (x := p) (y := x)))
@@ -192,6 +207,7 @@ lemma neg_one_le_hypComparisonCos (p x y : X) : -1 ≤ hypComparisonCos p x y :=
     rw [abs_of_nonneg dist_nonneg, abs_of_nonneg (by positivity)]
     simpa only [dist_comm x p] using dist_triangle x p y)
   rw [Real.cosh_add] at hle; linarith
+
 lemma hypComparisonCos_le_one (p x y : X) : hypComparisonCos p x y ≤ 1 := by
   rw [hypComparisonCos_def]
   rcases eq_or_lt_of_le (mul_nonneg (Real.sinh_nonneg_iff.2 (dist_nonneg (x := p) (y := x)))
@@ -202,13 +218,18 @@ lemma hypComparisonCos_le_one (p x y : X) : hypComparisonCos p x y ≤ 1 := by
     rw [abs_of_nonneg dist_nonneg]
     simpa only [dist_comm x p, dist_comm y p] using abs_dist_sub_le x y p)
   rw [Real.cosh_sub] at hle; linarith
+
 lemma hypComparisonCos_mem_Icc (p x y : X) : hypComparisonCos p x y ∈ Icc (-1 : ℝ) 1 :=
   ⟨neg_one_le_hypComparisonCos p x y, hypComparisonCos_le_one p x y⟩
+
 lemma hypComparisonAngle_nonneg (p x y : X) : 0 ≤ hypComparisonAngle p x y := Real.arccos_nonneg _
+
 lemma hypComparisonAngle_le_pi (p x y : X) : hypComparisonAngle p x y ≤ Real.pi :=
   Real.arccos_le_pi _
+
 lemma hypComparisonAngle_mem_Icc (p x y : X) : hypComparisonAngle p x y ∈ Icc 0 Real.pi :=
   ⟨hypComparisonAngle_nonneg p x y, hypComparisonAngle_le_pi p x y⟩
+
 lemma cos_hypComparisonAngle (p x y : X) :
     Real.cos (hypComparisonAngle p x y) = hypComparisonCos p x y :=
   Real.cos_arccos (neg_one_le_hypComparisonCos p x y) (hypComparisonCos_le_one p x y)
@@ -240,6 +261,7 @@ theorem sin_sq_hypComparisonAngle_div_two {p x y : X} (hx : 0 < dist p x) (hy : 
   have hden := (mul_pos (Real.sinh_pos_iff.2 hx) (Real.sinh_pos_iff.2 hy)).ne'
   rw [cos_hypComparisonAngle, hypComparisonCos_def] at hcos2
   rw [Real.cosh_sub]; field_simp at hcos2 ⊢; linarith
+
 theorem sin_sq_hypComparisonAngle_div_two_le {p x y : X} (hx : 0 < dist p x) (hy : 0 < dist p y) :
     Real.sin (hypComparisonAngle p x y / 2) ^ 2 ≤
       (Real.cosh (dist x y) - 1) / (2 * Real.sinh (dist p x) * Real.sinh (dist p y)) := by
@@ -256,6 +278,7 @@ theorem cos_sq_hypComparisonAngle_div_two {p x y : X} (hx : 0 < dist p x) (hy : 
   rw [mul_div_cancel₀ _ two_ne_zero, cos_hypComparisonAngle, hypComparisonCos_def] at h
   have hden := (mul_pos (Real.sinh_pos_iff.2 hx) (Real.sinh_pos_iff.2 hy)).ne'
   rw [Real.cosh_add]; field_simp at h ⊢; linarith
+
 theorem comparisonCos_le_hypComparisonCos (p x y : X) :
     comparisonCos p x y ≤ hypComparisonCos p x y := by
   rw [comparisonCos_def, hypComparisonCos_def]
@@ -270,6 +293,7 @@ theorem hypComparisonAngle_le_comparisonAngle (p x y : X) :
     hypComparisonAngle p x y ≤ comparisonAngle p x y := by
   rw [hypComparisonAngle_def, comparisonAngle_def]
   exact Real.arccos_le_arccos (comparisonCos_le_hypComparisonCos p x y)
+
 theorem one_sub_comparisonCos_mul_le_one_sub_hypComparisonCos {p x y : X}
     (hx : 0 < dist p x) (hy : 0 < dist p y) :
     (dist p x / Real.sinh (dist p x)) * (dist p y / Real.sinh (dist p y)) *
@@ -288,16 +312,20 @@ theorem one_sub_comparisonCos_mul_le_one_sub_hypComparisonCos {p x y : X}
         (Real.sinh (dist p x) * Real.sinh (dist p y)) by
       rw [hypComparisonCos_def, Real.cosh_sub]; field_simp [hshx.ne', hshy.ne']; ring]
   exact div_le_div_of_nonneg_right hcosh (mul_pos hshx hshy).le
+
 theorem _root_.Isometry.hypComparisonCos_eq {Y : Type*} [PseudoMetricSpace Y] {f : X → Y}
     (hf : Isometry f) (p x y : X) : hypComparisonCos (f p) (f x) (f y) = hypComparisonCos p x y :=
   by simp only [hypComparisonCos_def, hf.dist_eq]
+
 theorem _root_.Isometry.hypComparisonAngle_eq {Y : Type*} [PseudoMetricSpace Y] {f : X → Y}
     (hf : Isometry f) (p x y : X) :
     hypComparisonAngle (f p) (f x) (f y) = hypComparisonAngle p x y := by
   rw [hypComparisonAngle_def, hypComparisonAngle_def, hf.hypComparisonCos_eq]
+
 @[simp, grind =] theorem _root_.IsometryEquiv.hypComparisonCos_map {Y : Type*} [PseudoMetricSpace Y]
     (e : X ≃ᵢ Y) (p x y : X) : hypComparisonCos (e p) (e x) (e y) = hypComparisonCos p x y :=
   e.isometry.hypComparisonCos_eq p x y
+
 @[simp, grind =] theorem _root_.IsometryEquiv.hypComparisonAngle_map {Y : Type*}
     [PseudoMetricSpace Y] (e : X ≃ᵢ Y) (p x y : X) :
     hypComparisonAngle (e p) (e x) (e y) = hypComparisonAngle p x y :=
@@ -314,9 +342,11 @@ variable {X : Type*} [MetricSpace X]
   have hsh : Real.sinh (dist p x) ≠ 0 := (Real.sinh_pos_iff.2 (dist_pos.2 hx.symm)).ne'
   rw [hypComparisonCos_def, dist_self, Real.cosh_zero, div_eq_one_iff_eq (mul_ne_zero hsh hsh)]
   nlinarith [Real.cosh_sq_sub_sinh_sq (dist p x)]
+
 @[simp, grind =] lemma hypComparisonAngle_self {p x : X} (hx : x ≠ p) :
     hypComparisonAngle p x x = 0 := by
   rw [hypComparisonAngle_def, hypComparisonCos_self hx, Real.arccos_one]
+
 theorem hypComparisonCos_eq_neg_one_iff {p x y : X} (hx : x ≠ p) (hy : y ≠ p) :
     hypComparisonCos p x y = -1 ↔ dist x y = dist x p + dist p y := by
   have hpx := dist_pos.2 hx.symm; have hpy := dist_pos.2 hy.symm
@@ -324,10 +354,12 @@ theorem hypComparisonCos_eq_neg_one_iff {p x y : X} (hx : x ≠ p) (hy : y ≠ p
     (Real.sinh_pos_iff.2 hpy)).ne', dist_comm x p]
   exact ⟨fun h ↦ Real.cosh_injOn dist_nonneg (add_nonneg hpx.le hpy.le)
       (by rw [Real.cosh_add]; linarith), fun h ↦ by rw [h, Real.cosh_add]; ring⟩
+
 theorem hypComparisonAngle_eq_pi_iff {p x y : X} (hx : x ≠ p) (hy : y ≠ p) :
     hypComparisonAngle p x y = Real.pi ↔ dist x y = dist x p + dist p y := by
   rw [hypComparisonAngle_def, Real.arccos_eq_pi, ← hypComparisonCos_eq_neg_one_iff hx hy]
   exact ⟨fun h ↦ le_antisymm h (neg_one_le_hypComparisonCos p x y), fun h ↦ h.le⟩
+
 theorem hypComparisonCos_eq_one_iff {p x y : X} (hx : x ≠ p) (hy : y ≠ p) :
     hypComparisonCos p x y = 1 ↔ dist x y = |dist p x - dist p y| := by
   rw [hypComparisonCos_def, div_eq_iff (mul_pos (Real.sinh_pos_iff.2 (dist_pos.2 hx.symm))
@@ -335,10 +367,12 @@ theorem hypComparisonCos_eq_one_iff {p x y : X} (hx : x ≠ p) (hy : y ≠ p) :
   exact ⟨fun h ↦ Real.cosh_injOn dist_nonneg (abs_nonneg _)
       (by rw [Real.cosh_abs, Real.cosh_sub]; linarith),
     fun h ↦ by rw [h, Real.cosh_abs, Real.cosh_sub]; ring⟩
+
 theorem hypComparisonAngle_eq_zero_iff {p x y : X} (hx : x ≠ p) (hy : y ≠ p) :
     hypComparisonAngle p x y = 0 ↔ dist x y = |dist p x - dist p y| := by
   rw [hypComparisonAngle_def, Real.arccos_eq_zero, ← hypComparisonCos_eq_one_iff hx hy]
   exact ⟨fun h ↦ le_antisymm (hypComparisonCos_le_one p x y) h, fun h ↦ h.ge⟩
+
 theorem hypComparisonAngle_eq_zero_of_between {p z x : X} (hz : z ≠ p) (hx : x ≠ p)
     (hbet : dist p z + dist z x = dist p x) : hypComparisonAngle p z x = 0 := by
   rw [hypComparisonAngle_eq_zero_iff hz hx,
@@ -375,6 +409,7 @@ theorem hypComparisonAngle_le_exp_of_dist_le_of_one_le {p x y : X} {C : ℝ}
       -(dist p x + dist p y) / 2 ≤ -min (dist p x) (dist p y)))
     (show 0 ≤ 4 * Real.pi * Real.sinh (C / 2) by positivity)
   linarith
+
 /-- Uniform exponential decay in $\min(d(p, x), d(p, y))$. -/
 theorem hypComparisonAngle_le_exp_min_of_dist_le {p x y : X} {C : ℝ} (hxy : dist x y ≤ C) :
     hypComparisonAngle p x y ≤
@@ -390,6 +425,7 @@ theorem hypComparisonAngle_le_exp_min_of_dist_le {p x y : X} {C : ℝ} (hxy : di
   exact (hypComparisonAngle_le_exp_of_dist_le_of_one_le hxy (hm.le.trans (min_le_left _ _))
     (hm.le.trans (min_le_right _ _))).trans (mul_le_mul_of_nonneg_right
       (by linarith [mul_le_mul_of_nonneg_left hsh Real.pi_pos.le]) (Real.exp_pos _).le)
+
 /-- Uniform exponential decay in $d(p, x)$: whenever $d(x, y) \le C$,
 $\tilde{\angle}^{(-1)}_p(x, y) \le \pi e^{3 C / 2 + 1} e^{-d(p, x)}$. -/
 theorem hypComparisonAngle_le_exp_of_dist_le {p x y : X} {C : ℝ} (hxy : dist x y ≤ C) :
@@ -400,6 +436,7 @@ theorem hypComparisonAngle_le_exp_of_dist_le {p x y : X} {C : ℝ} (hxy : dist x
   refine (hypComparisonAngle_le_exp_min_of_dist_le hxy).trans ?_
   rw [mul_assoc, mul_assoc, ← Real.exp_add, ← Real.exp_add]
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith)) Real.pi_pos.le
+
 /-- Almost-geodesic hyperbolic comparison angle bound when $d(p, z), d(p, x) \ge 1$. -/
 theorem hypComparisonAngle_le_of_almost_geodesic {p z x : X} {ε : ℝ}
     (halm : dist p z + dist z x ≤ dist p x + ε) (hz : 1 ≤ dist p z) (hx : 1 ≤ dist p x) :
@@ -424,6 +461,7 @@ theorem hypComparisonAngle_le_of_almost_geodesic {p z x : X} {ε : ℝ}
     field_simp [(Real.exp_pos (dist p z)).ne', (Real.exp_pos (dist p x)).ne']; ring
   linarith [angle_le_of_sin_sq_le (hypComparisonAngle_nonneg p z x)
     (hypComparisonAngle_le_pi p z x) (by positivity) hsin_sq]
+
 /-- Almost-geodesic bound requiring only $\varepsilon + 1 \le d(p, z)$. -/
 theorem hypComparisonAngle_le_of_almost_geodesic_of_add_le {p z x : X} {ε : ℝ}
     (halm : dist p z + dist z x ≤ dist p x + ε) (hz : ε + 1 ≤ dist p z) :
@@ -431,6 +469,7 @@ theorem hypComparisonAngle_le_of_almost_geodesic_of_add_le {p z x : X} {ε : ℝ
       2 * Real.pi * Real.sqrt (Real.exp ε - 1) * Real.exp (-dist p z) :=
   hypComparisonAngle_le_of_almost_geodesic halm
     (by linarith [dist_triangle p z x]) (by linarith [dist_nonneg (x := z) (y := x)])
+
 /-- Almost-betweenness lower bound: $\pi - \tilde{\angle}^{(-1)}_p(x, y) \le
 2 \pi \sqrt{1 - e^{-\varepsilon}}$. -/
 theorem pi_sub_hypComparisonAngle_le_of_almost_between {p x y : X} {ε : ℝ}
@@ -484,6 +523,7 @@ theorem IsCATNegOneSpace.of_isometry {Y : Type*} [PseudoMetricSpace Y]
     simpa only [hf.dist_eq] using IsCATNegOneSpace.cosh_dist_le_of_dist_eq_half (x := f x)
       (y := f y) (m := f m) (by simpa only [hf.dist_eq] using hx)
       (by simpa only [hf.dist_eq] using hy) (f z)
+
 theorem IsCATNegOneSpace.of_isometryEquiv {Y : Type*} [PseudoMetricSpace Y]
     [IsCATNegOneSpace X] (e : X ≃ᵢ Y) : IsCATNegOneSpace Y :=
   have := TauCeti.IsGeodesicSpace.of_isometryEquiv e
@@ -672,12 +712,14 @@ theorem alexandrovAngle_le_hypComparisonAngle_of_isCATNegOneSpace [IsCATNegOneSp
   filter_upwards [Filter.prod_mem_prod (Ioo_mem_nhdsGT hs.1) (Ioo_mem_nhdsGT ht.1)] with q hq
   exact hypComparisonAngle_mono_of_isCATNegOneSpace hx hy hγ hσ
     ⟨hq.1.1, hq.1.2.le.trans hs.2⟩ hs ⟨hq.2.1, hq.2.2.le.trans ht.2⟩ ht hq.1.2.le hq.2.2.le
+
 /-- In a $\mathrm{CAT}(-1)$ space, `Metric.alexandrovAngle γ σ ≤ hypComparisonAngle p x y`. -/
 theorem alexandrovAngle_le_hypComparisonAngle_endpoints_of_isCATNegOneSpace [IsCATNegOneSpace X]
     {p x y : X} {γ σ : ℝ → X} (hx : x ≠ p) (hy : y ≠ p) (hγ : TauCeti.IsGeodesicSegment γ p x)
     (hσ : TauCeti.IsGeodesicSegment σ p y) : alexandrovAngle γ σ ≤ hypComparisonAngle p x y := by
   simpa only [hγ.target, hσ.target] using alexandrovAngle_le_hypComparisonAngle_of_isCATNegOneSpace
     hx hy hγ hσ ⟨zero_lt_one, le_rfl⟩ ⟨zero_lt_one, le_rfl⟩
+
 /-- Exponential decay of Alexandrov angles in a $\mathrm{CAT}(-1)$ space. -/
 theorem alexandrovAngle_exp_decay_of_isCATNegOneSpace [IsCATNegOneSpace X]
     {p x y : X} {γ σ : ℝ → X} {C : ℝ} (hx : x ≠ p) (hy : y ≠ p)
@@ -686,6 +728,7 @@ theorem alexandrovAngle_exp_decay_of_isCATNegOneSpace [IsCATNegOneSpace X]
     alexandrovAngle γ σ ≤ Real.pi * Real.exp (3 * C / 2 + 1) * Real.exp (-dist p x) :=
   (alexandrovAngle_le_hypComparisonAngle_endpoints_of_isCATNegOneSpace hx hy hγ hσ).trans
     (hypComparisonAngle_le_exp_of_dist_le hxy)
+
 /-- Almost-geodesic Alexandrov angle bound in a $\mathrm{CAT}(-1)$ space. -/
 theorem alexandrovAngle_le_of_almost_geodesic_of_isCATNegOneSpace [IsCATNegOneSpace X]
     {p z x : X} {γ σ : ℝ → X} {ε : ℝ} (hz : z ≠ p) (hx : x ≠ p)
@@ -713,10 +756,12 @@ private lemma tendsto_comparisonAngle_pi_of_dist_eq_add {p x y : X} {γ σ : ℝ
   rw [dist_comm x (γ q.1)] at h2; rw [dist_comm x p] at hbet; rw [dist_comm (γ q.1) p] at h1 ⊢
   linarith [hγ.dist_source_apply hsI, hγ.dist_apply_target hsI,
     hσ.dist_source_apply htI, hσ.dist_apply_target htI]
+
 theorem hasAlexandrovAngle_of_dist_eq_add {p x y : X} {γ σ : ℝ → X} (hx : x ≠ p) (hy : y ≠ p)
     (hγ : TauCeti.IsGeodesicSegment γ p x) (hσ : TauCeti.IsGeodesicSegment σ p y)
     (hbet : dist x y = dist x p + dist p y) : HasAlexandrovAngle γ σ :=
   hasAlexandrovAngle_iff.2 ⟨Real.pi, tendsto_comparisonAngle_pi_of_dist_eq_add hx hy hγ hσ hbet⟩
+
 theorem alexandrovAngle_eq_pi_of_dist_eq_add {p x y : X} {γ σ : ℝ → X} (hx : x ≠ p) (hy : y ≠ p)
     (hγ : TauCeti.IsGeodesicSegment γ p x) (hσ : TauCeti.IsGeodesicSegment σ p y)
     (hbet : dist x y = dist x p + dist p y) : alexandrovAngle γ σ = Real.pi :=

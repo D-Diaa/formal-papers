@@ -91,36 +91,55 @@ def ofMvPoly (p : MvPolynomial (Segment α) ℤ) : ZelevinskyRing α := ⟨p⟩
 
 @[simp, grind =] lemma toMvPoly_ofMvPoly (p : MvPolynomial (Segment α) ℤ) :
     (ofMvPoly p).toMvPoly = p := rfl
+
 @[simp, grind =] lemma ofMvPoly_toMvPoly (x : ZelevinskyRing α) :
     ofMvPoly x.toMvPoly = x := rfl
 
 instance instZero : Zero (ZelevinskyRing α) := ⟨⟨0⟩⟩
+
 instance instOne : One (ZelevinskyRing α) := ⟨⟨1⟩⟩
+
 instance instAdd : Add (ZelevinskyRing α) := ⟨fun x y ↦ ⟨x.toMvPoly + y.toMvPoly⟩⟩
+
 instance instNeg : Neg (ZelevinskyRing α) := ⟨fun x ↦ ⟨-x.toMvPoly⟩⟩
+
 instance instSub : Sub (ZelevinskyRing α) := ⟨fun x y ↦ ⟨x.toMvPoly - y.toMvPoly⟩⟩
+
 instance instMul : Mul (ZelevinskyRing α) := ⟨fun x y ↦ ⟨x.toMvPoly * y.toMvPoly⟩⟩
+
 instance instNSMul : SMul ℕ (ZelevinskyRing α) := ⟨fun n x ↦ ⟨n • x.toMvPoly⟩⟩
+
 instance instZSMul : SMul ℤ (ZelevinskyRing α) := ⟨fun n x ↦ ⟨n • x.toMvPoly⟩⟩
+
 instance instNPow : Pow (ZelevinskyRing α) ℕ := ⟨fun x n ↦ ⟨x.toMvPoly ^ n⟩⟩
+
 instance instNatCast : NatCast (ZelevinskyRing α) :=
   ⟨fun n ↦ ⟨(n : MvPolynomial (Segment α) ℤ)⟩⟩
+
 instance instIntCast : IntCast (ZelevinskyRing α) :=
   ⟨fun n ↦ ⟨(n : MvPolynomial (Segment α) ℤ)⟩⟩
 
 @[simp, grind =] lemma toMvPoly_zero : (0 : ZelevinskyRing α).toMvPoly = 0 := rfl
+
 @[simp, grind =] lemma toMvPoly_one : (1 : ZelevinskyRing α).toMvPoly = 1 := rfl
+
 @[simp, grind =] lemma toMvPoly_add (x y : ZelevinskyRing α) :
     (x + y).toMvPoly = x.toMvPoly + y.toMvPoly := rfl
+
 @[simp, grind =] lemma toMvPoly_neg (x : ZelevinskyRing α) : (-x).toMvPoly = -x.toMvPoly := rfl
+
 @[simp, grind =] lemma toMvPoly_sub (x y : ZelevinskyRing α) :
     (x - y).toMvPoly = x.toMvPoly - y.toMvPoly := rfl
+
 @[simp, grind =] lemma toMvPoly_mul (x y : ZelevinskyRing α) :
     (x * y).toMvPoly = x.toMvPoly * y.toMvPoly := rfl
+
 @[simp, grind =] lemma toMvPoly_nsmul (n : ℕ) (x : ZelevinskyRing α) :
     (n • x).toMvPoly = n • x.toMvPoly := rfl
+
 @[simp, grind =] lemma toMvPoly_zsmul (n : ℤ) (x : ZelevinskyRing α) :
     (n • x).toMvPoly = n • x.toMvPoly := rfl
+
 @[simp, grind =] lemma toMvPoly_pow (x : ZelevinskyRing α) (n : ℕ) :
     (x ^ n).toMvPoly = x.toMvPoly ^ n := rfl
 
@@ -208,6 +227,7 @@ def segZ (ρ : α) : ℕ → ZelevinskyRing α
   | k + 1 => ZClass ⟨ρ, k + 1, Nat.succ_pos k⟩
 
 @[simp, grind =] lemma segZ_zero (ρ : α) : segZ ρ 0 = 1 := rfl
+
 @[simp, grind =] lemma segZ_succ (ρ : α) (k : ℕ) :
     segZ ρ (k + 1) = ZClass ⟨ρ, k + 1, Nat.succ_pos k⟩ := rfl
 

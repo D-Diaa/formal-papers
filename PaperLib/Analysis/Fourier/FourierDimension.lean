@@ -169,6 +169,7 @@ theorem hasFourierDecay_iff_one_add_norm {μ : Measure (EuclideanSpace ℝ (Fin 
       _ ≤ C * ‖ξ‖ ^ (-β / 2) := mul_le_mul_of_nonneg_left hpow hC_nn
       _ ≤ max C 0 * ‖ξ‖ ^ (-β / 2) :=
           mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg (norm_nonneg ξ) _)
+
 /-- Scaling by a nonnegative constant preserves `HasFourierDecay`. -/
 theorem HasFourierDecay.smul {μ : Measure (EuclideanSpace ℝ (Fin d))} {β : ℝ}
     (h : HasFourierDecay μ β) (c : ℝ≥0∞) : HasFourierDecay (c • μ) β := by
@@ -177,6 +178,7 @@ theorem HasFourierDecay.smul {μ : Measure (EuclideanSpace ℝ (Fin d))} {β : �
     abs_of_nonneg ENNReal.toReal_nonneg, mul_assoc]
   exact mul_le_mul_of_nonneg_left ((hC ξ hξ).trans (mul_le_mul_of_nonneg_right
     (le_max_left _ _) (Real.rpow_nonneg (norm_nonneg ξ) _))) ENNReal.toReal_nonneg
+
 /-- Adding two finite measures preserves `HasFourierDecay`. -/
 theorem HasFourierDecay.add {μ ν : Measure (EuclideanSpace ℝ (Fin d))} [IsFiniteMeasure μ]
     [IsFiniteMeasure ν] {β : ℝ} (hμ : HasFourierDecay μ β) (hν : HasFourierDecay ν β) :
@@ -187,6 +189,7 @@ theorem HasFourierDecay.add {μ ν : Measure (EuclideanSpace ℝ (Fin d))} [IsFi
       ≤ ‖fourierMeasure μ ξ‖ + ‖fourierMeasure ν ξ‖ := norm_add_le _ _
     _ ≤ C₁ * ‖ξ‖ ^ (-β / 2) + C₂ * ‖ξ‖ ^ (-β / 2) := add_le_add (hC₁ ξ hξ) (hC₂ ξ hξ)
     _ = (C₁ + C₂) * ‖ξ‖ ^ (-β / 2) := by ring
+
 /-- Translation invariance of `HasFourierDecay`. -/
 theorem hasFourierDecay_map_add_const_iff (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (a : EuclideanSpace ℝ (Fin d)) (β : ℝ) :
@@ -195,6 +198,7 @@ theorem hasFourierDecay_map_add_const_iff (μ : Measure (EuclideanSpace ℝ (Fin
       ‖fourierMeasure (μ.map (· + a)) ξ‖ = ‖fourierMeasure μ ξ‖ := by
     rw [fourierMeasure_map_add_const, norm_mul, norm_expChar, one_mul]
   simp only [hasFourierDecay_iff, hnorm]
+
 private lemma fourierMeasure_map_linearIsometryEquiv (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (L : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
     (ξ : EuclideanSpace ℝ (Fin d)) : fourierMeasure (μ.map L) ξ = fourierMeasure μ (L.symm ξ) := by
@@ -203,6 +207,7 @@ private lemma fourierMeasure_map_linearIsometryEquiv (μ : Measure (EuclideanSpa
   congr 1 with x; rw [expChar_def, expChar_def]; congr 2
   exact congrArg Complex.ofReal
     (by rw [← L.apply_symm_apply ξ, L.inner_map_map, L.apply_symm_apply])
+
 /-- Orthogonal/isometric invariance of `HasFourierDecay`. -/
 theorem hasFourierDecay_map_linearIsometryEquiv_iff (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (L : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d)) (β : ℝ) :
@@ -212,12 +217,15 @@ theorem hasFourierDecay_map_linearIsometryEquiv_iff (μ : Measure (EuclideanSpac
     rwa [fourierMeasure_map_linearIsometryEquiv, L.symm_apply_apply, L.norm_map] at h
   · rw [fourierMeasure_map_linearIsometryEquiv, ← L.symm.norm_map]
     exact hC (L.symm ξ) (fun h0 ↦ hξ (L.symm.injective (by simpa using h0)))
+
 /-- The Fourier decay exponent of a Borel measure `μ` on `EuclideanSpace ℝ (Fin d)`. -/
 def fourierDecayExp (μ : Measure (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
   ⨆ (β : ℝ≥0) (_ : HasFourierDecay μ β), (β : ℝ≥0∞)
+
 /-- Definitional unfolding of `MeasureTheory.fourierDecayExp`. -/
 lemma fourierDecayExp_def (μ : Measure (EuclideanSpace ℝ (Fin d))) :
     fourierDecayExp μ = ⨆ (β : ℝ≥0) (_ : HasFourierDecay μ β), (β : ℝ≥0∞) := rfl
+
 /-- Any `HasFourierDecay μ β` gives `ENNReal.ofReal β ≤ fourierDecayExp μ`. -/
 lemma le_fourierDecayExp_of_hasFourierDecay {μ : Measure (EuclideanSpace ℝ (Fin d))} {β : ℝ}
     (h : HasFourierDecay μ β) : ENNReal.ofReal β ≤ fourierDecayExp μ := by

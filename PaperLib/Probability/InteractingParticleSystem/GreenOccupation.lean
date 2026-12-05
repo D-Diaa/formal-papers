@@ -77,24 +77,30 @@ variable {S : Type*}
 $q_A(x, y) = q(x, y)$ for $x \notin A$. -/
 def absorbedJumpRate (q : S → S → ℝ) (A : Set S) (x y : S) : ℝ := by
   classical exact if x ∈ A then 0 else q x y
+
 /-- Pointwise definitional expansion of `absorbedJumpRate`. -/
 theorem absorbedJumpRate_def (q : S → S → ℝ) (A : Set S) (x y : S) [Decidable (x ∈ A)] :
     absorbedJumpRate q A x y = if x ∈ A then 0 else q x y := by
   classical simp only [absorbedJumpRate]; split_ifs <;> rfl
+
 /-- The absorbed jump rate vanishes out of any state $x \in A$. -/
 @[simp, grind =] theorem absorbedJumpRate_of_mem (q : S → S → ℝ) {A : Set S} {x : S}
     (hx : x ∈ A) (y : S) : absorbedJumpRate q A x y = 0 := by
   classical simp [absorbedJumpRate, hx]
+
 /-- Outside the absorbing set $A$, `absorbedJumpRate q A` agrees with $q$. -/
 @[simp, grind =] theorem absorbedJumpRate_of_notMem (q : S → S → ℝ) {A : Set S} {x : S}
     (hx : x ∉ A) (y : S) : absorbedJumpRate q A x y = q x y := by
   classical simp [absorbedJumpRate, hx]
+
 /-- Absorbing on the empty set leaves a rate kernel unchanged. -/
 @[simp] theorem absorbedJumpRate_empty (q : S → S → ℝ) : absorbedJumpRate q ∅ = q := by
   ext x y; exact absorbedJumpRate_of_notMem q (Set.notMem_empty x) y
+
 /-- Absorbing on `Set.univ` produces the zero rate kernel. -/
 @[simp] theorem absorbedJumpRate_univ (q : S → S → ℝ) : absorbedJumpRate q Set.univ = 0 := by
   ext x y; exact absorbedJumpRate_of_mem q (Set.mem_univ x) y
+
 /-- Off-diagonal nonnegativity is preserved under absorption on any set $A$. -/
 theorem HasNonnegOffDiag.absorbedJumpRate {q : S → S → ℝ} (hq : HasNonnegOffDiag q) (A : Set S) :
     HasNonnegOffDiag (ProbabilityTheory.absorbedJumpRate q A) := fun x y hxy ↦ by
@@ -112,10 +118,12 @@ variable {S : Type*} [Fintype S]
 theorem jumpGenerator_absorbedJumpRate_of_mem (q : S → S → ℝ) {A : Set S} (g : S → ℝ)
     {x : S} (hx : x ∈ A) : jumpGenerator (absorbedJumpRate q A) g x = 0 := by
   simp [jumpGenerator_apply, absorbedJumpRate_of_mem q hx]
+
 /-- Outside the absorbing set $A$, the absorbed jump generator agrees with `jumpGenerator q`. -/
 theorem jumpGenerator_absorbedJumpRate_of_notMem (q : S → S → ℝ) {A : Set S} (g : S → ℝ)
     {x : S} (hx : x ∉ A) : jumpGenerator (absorbedJumpRate q A) g x = jumpGenerator q g x := by
   simp [jumpGenerator_apply, absorbedJumpRate_of_notMem q hx]
+
 /-- Starting from any state $x \in A$, the absorbed semigroup leaves every observable fixed. -/
 theorem jumpSemigroup_absorbedJumpRate_of_mem (q : S → S → ℝ) {A : Set S} (t : ℝ) (g : S → ℝ)
     {x : S} (hx : x ∈ A) : jumpSemigroup (absorbedJumpRate q A) t g x = g x := by
@@ -124,18 +132,21 @@ theorem jumpSemigroup_absorbedJumpRate_of_mem (q : S → S → ℝ) {A : Set S} 
       hasDerivAt_jumpSemigroup (absorbedJumpRate q A) g x s
   simpa using is_const_of_deriv_eq_zero (fun s ↦ (hderiv s).differentiableAt)
     (fun s ↦ (hderiv s).deriv) t 0
+
 /-- The absorbed hitting probability $(P_t^{q_A} \mathbf{1}_A)(x)$ is nonnegative for $t \ge 0$. -/
 theorem jumpSemigroup_absorbedJumpRate_indicator_mem_nonneg {q : S → S → ℝ}
     (hq : HasNonnegOffDiag q) (A : Set S) {t : ℝ} (ht : 0 ≤ t) (x : S) :
     0 ≤ jumpSemigroup (absorbedJumpRate q A) t (A.indicator 1) x :=
   jumpSemigroup_nonneg (hq.absorbedJumpRate A) ht
     (fun y ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) y) x
+
 /-- The absorbed hitting probability $(P_t^{q_A} \mathbf{1}_A)(x)$ is at most $1$ for $t \ge 0$. -/
 theorem jumpSemigroup_absorbedJumpRate_indicator_mem_le_one {q : S → S → ℝ}
     (hq : HasNonnegOffDiag q) (A : Set S) {t : ℝ} (ht : 0 ≤ t) (x : S) :
     jumpSemigroup (absorbedJumpRate q A) t (A.indicator 1) x ≤ 1 := by
   simpa [jumpSemigroup_const] using jumpSemigroup_mono (hq.absorbedJumpRate A) ht
     (fun y ↦ by by_cases hy : y ∈ A <;> simp [hy] : ∀ y, A.indicator (1 : S → ℝ) y ≤ 1) x
+
 /-- The hitting and survival probabilities under `absorbedJumpRate q A` sum to $1$. -/
 theorem jumpSemigroup_absorbedJumpRate_indicator_add_compl (q : S → S → ℝ) (A : Set S) (t : ℝ)
     (x : S) : jumpSemigroup (absorbedJumpRate q A) t (A.indicator 1) x +
@@ -145,6 +156,7 @@ theorem jumpSemigroup_absorbedJumpRate_indicator_add_compl (q : S → S → ℝ)
   rw [Set.indicator_self_add_compl, show (1 : S → ℝ) = fun _ ↦ 1 from rfl,
     jumpSemigroup_const] at hadd
   exact hadd.symm
+
 /-- The absorbed hitting probability $t \mapsto (P_t^{q_A} \mathbf{1}_A)(x)$ is increasing on
 $[0, \infty)$. -/
 theorem jumpSemigroup_absorbedJumpRate_indicator_mem_mono {q : S → S → ℝ}
@@ -158,11 +170,13 @@ theorem jumpSemigroup_absorbedJumpRate_indicator_mem_mono {q : S → S → ℝ}
   · rw [jumpGenerator_absorbedJumpRate_of_mem q _ hy]
   · refine jumpGenerator_nonneg_of_isMin (fun z ↦ ?_) (hq.absorbedJumpRate A)
     rw [Set.indicator_of_notMem hy]; exact Set.indicator_nonneg (fun _ _ ↦ zero_le_one) z
+
 /-- `MonotoneOn` form of `jumpSemigroup_absorbedJumpRate_indicator_mem_mono` on $[0, \infty)$. -/
 theorem monotoneOn_jumpSemigroup_absorbedJumpRate_indicator {q : S → S → ℝ}
     (hq : HasNonnegOffDiag q) (A : Set S) (x : S) :
     MonotoneOn (fun t ↦ jumpSemigroup (absorbedJumpRate q A) t (A.indicator 1) x) (Set.Ici 0) :=
   fun _ hs _ _ hst ↦ jumpSemigroup_absorbedJumpRate_indicator_mem_mono hq A hs hst x
+
 /-- Monotonicity of hitting probabilities in the target set: if $A \subseteq B$, then hitting $A$
 by time $t \ge 0$ is at most hitting $B$ by time $t$. -/
 theorem jumpSemigroup_absorbedJumpRate_subset_le {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
@@ -210,6 +224,7 @@ theorem jumpSemigroup_absorbedJumpRate_subset_le {q : S → S → ℝ} (hq : Has
     jumpSemigroup_mono (hq.absorbedJumpRate A) ht
       (fun y ↦ Set.indicator_le_indicator_of_subset hAB (fun _ ↦ zero_le_one) y) x
   linarith
+
 /-- Antitonicity of survival probabilities in the absorbing set: if $A \subseteq B$, then staying
 in $B^c$ through time $t \ge 0$ is at most staying in $A^c$ through time $t$. -/
 theorem jumpSemigroup_absorbedJumpRate_compl_subset_le {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
@@ -231,29 +246,37 @@ variable {S : Type*} [Fintype S]
 /-- Finite-horizon Green occupation integral $G_T^q f(x) = \int_0^T (P_s^q f)(x)\,\mathrm{d}s$. -/
 def greenOccupation (q : S → S → ℝ) (T : ℝ) (f : S → ℝ) (x : S) : ℝ :=
   ∫ s in (0 : ℝ)..T, jumpSemigroup q s f x
+
 /-- Infinite-horizon Green potential
 $G_\infty^q f(x) = \sup_{T \in \mathbb{N}} \mathrm{ofReal}(G_T^q f(x)) \in [0, \infty]$. -/
 def greenPotential (q : S → S → ℝ) (f : S → ℝ) (x : S) : ℝ≥0∞ :=
   ⨆ T : ℕ, ENNReal.ofReal (greenOccupation q (T : ℝ) f x)
+
 /-- Definitional expansion of `greenOccupation`. -/
 theorem greenOccupation_def (q : S → S → ℝ) (T : ℝ) (f : S → ℝ) (x : S) :
     greenOccupation q T f x = ∫ s in (0 : ℝ)..T, jumpSemigroup q s f x := rfl
+
 /-- Definitional expansion of `greenPotential`. -/
 theorem greenPotential_def (q : S → S → ℝ) (f : S → ℝ) (x : S) :
     greenPotential q f x = ⨆ T : ℕ, ENNReal.ofReal (greenOccupation q (T : ℝ) f x) := rfl
+
 /-- The Green occupation integral over horizon $T = 0$ vanishes identically. -/
 @[simp] theorem greenOccupation_zero (q : S → S → ℝ) (f : S → ℝ) (x : S) :
     greenOccupation q 0 f x = 0 := intervalIntegral.integral_same
+
 /-- The Green occupation integral of the zero observable vanishes identically. -/
 @[simp] theorem greenOccupation_zero_fun (q : S → S → ℝ) (T : ℝ) (x : S) :
     greenOccupation q T 0 x = 0 := by simp [greenOccupation_def]
+
 /-- The Green occupation integral of a constant observable $c$ over $[0, T]$ equals $T c$. -/
 theorem greenOccupation_const (q : S → S → ℝ) (T c : ℝ) (x : S) :
     greenOccupation q T (fun _ ↦ c) x = T * c := by simp [greenOccupation_def]
+
 /-- Nonnegativity of `greenOccupation` for $T \ge 0$, `HasNonnegOffDiag q`, and $f \ge 0$. -/
 theorem greenOccupation_nonneg {q : S → S → ℝ} (hq : HasNonnegOffDiag q) {T : ℝ} (hT : 0 ≤ T)
     {f : S → ℝ} (hf : ∀ y, 0 ≤ f y) (x : S) : 0 ≤ greenOccupation q T f x :=
   intervalIntegral.integral_nonneg hT fun _ hs ↦ jumpSemigroup_nonneg hq hs.1 hf x
+
 /-- Order monotonicity of `greenOccupation` in the observable for $T \ge 0$. -/
 theorem greenOccupation_mono_fun {q : S → S → ℝ} (hq : HasNonnegOffDiag q) {T : ℝ} (hT : 0 ≤ T)
     {f g : S → ℝ} (hfg : ∀ y, f y ≤ g y) (x : S) :
@@ -262,6 +285,7 @@ theorem greenOccupation_mono_fun {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
     ((continuous_jumpSemigroup_eval q f x).intervalIntegrable 0 T)
     ((continuous_jumpSemigroup_eval q g x).intervalIntegrable 0 T)
     fun _ hs ↦ jumpSemigroup_mono hq hs.1 hfg x
+
 /-- Monotonicity of `greenOccupation` in the horizon $0 \le T_1 \le T_2$ for $f \ge 0$. -/
 theorem greenOccupation_mono_time {q : S → S → ℝ} (hq : HasNonnegOffDiag q) {T₁ T₂ : ℝ}
     (hT₁ : 0 ≤ T₁) (hT : T₁ ≤ T₂) {f : S → ℝ} (hf : ∀ y, 0 ≤ f y) (x : S) :
@@ -272,6 +296,7 @@ theorem greenOccupation_mono_time {q : S → S → ℝ} (hq : HasNonnegOffDiag q
       ((continuous_jumpSemigroup_eval q f x).intervalIntegrable T₁ T₂)]
   exact le_add_of_nonneg_right
     (intervalIntegral.integral_nonneg hT fun _ hs ↦ jumpSemigroup_nonneg hq (hT₁.trans hs.1) hf x)
+
 /-- Additivity of `greenOccupation` in the observable argument. -/
 theorem greenOccupation_add_fun (q : S → S → ℝ) (T : ℝ) (f g : S → ℝ) (x : S) :
     greenOccupation q T (f + g) x = greenOccupation q T f x + greenOccupation q T g x := by
@@ -279,19 +304,23 @@ theorem greenOccupation_add_fun (q : S → S → ℝ) (T : ℝ) (f g : S → ℝ
   exact intervalIntegral.integral_add
     ((continuous_jumpSemigroup_eval q f x).intervalIntegrable 0 T)
     ((continuous_jumpSemigroup_eval q g x).intervalIntegrable 0 T)
+
 /-- Negation equivariance of `greenOccupation` in the observable argument. -/
 theorem greenOccupation_neg_fun (q : S → S → ℝ) (T : ℝ) (f : S → ℝ) (x : S) :
     greenOccupation q T (-f) x = -greenOccupation q T f x := by
   simp only [greenOccupation_def, map_neg, Pi.neg_apply, intervalIntegral.integral_neg]
+
 /-- Subtraction linearity of `greenOccupation` in the observable argument. -/
 theorem greenOccupation_sub_fun (q : S → S → ℝ) (T : ℝ) (f g : S → ℝ) (x : S) :
     greenOccupation q T (f - g) x = greenOccupation q T f x - greenOccupation q T g x := by
   rw [sub_eq_add_neg, greenOccupation_add_fun, greenOccupation_neg_fun, sub_eq_add_neg]
+
 /-- Scalar homogeneity of `greenOccupation` in the observable argument. -/
 theorem greenOccupation_smul_fun (q : S → S → ℝ) (T c : ℝ) (f : S → ℝ) (x : S) :
     greenOccupation q T (c • f) x = c * greenOccupation q T f x := by
   simp only [greenOccupation_def, map_smul, Pi.smul_apply, smul_eq_mul,
     intervalIntegral.integral_const_mul]
+
 /-- Time derivative of `greenOccupation`: $\frac{\mathrm{d}}{\mathrm{d}T} G_T^q f(x) =
 (P_T^q f)(x)$. -/
 theorem hasDerivAt_greenOccupation (q : S → S → ℝ) (f : S → ℝ) (x : S) (T : ℝ) :
@@ -330,6 +359,7 @@ theorem greenOccupation_add_time (q : S → S → ℝ) (T₁ T₂ : ℝ) (f : S 
   rw [add_zero] at hshift
   rw [← hshift]
   exact intervalIntegral.integral_congr fun s _ ↦ (jumpSemigroup_apply_add q T₁ s f ▸ rfl)
+
 /-- Commutation between `jumpSemigroup` and `greenOccupation`:
 $P_t^q (G_T^q f) = G_T^q (P_t^q f)$. -/
 theorem greenOccupation_semigroup_comm (q : S → S → ℝ) (t T : ℝ) (f : S → ℝ) :
@@ -338,6 +368,7 @@ theorem greenOccupation_semigroup_comm (q : S → S → ℝ) (t T : ℝ) (f : S 
   rw [clm_apply_greenOccupation q T f (jumpSemigroup q t) x, greenOccupation_def]
   exact intervalIntegral.integral_congr fun s _ ↦ by
     rw [← jumpSemigroup_apply_add, add_comm t s, jumpSemigroup_apply_add]
+
 /-- Commutation between `jumpGenerator` and `greenOccupation`:
 $L_q (G_T^q f) = G_T^q (L_q f)$. -/
 theorem jumpGenerator_greenOccupation (q : S → S → ℝ) (T : ℝ) (f : S → ℝ) :
@@ -347,6 +378,7 @@ theorem jumpGenerator_greenOccupation (q : S → S → ℝ) (T : ℝ) (f : S →
     greenOccupation_def]
   exact intervalIntegral.integral_congr fun s _ ↦ by
     rw [jumpGeneratorCLM_apply, jumpGenerator_jumpSemigroup_comm]
+
 /-- For nonnegative $f$ and $T \ge 0$, `ENNReal.ofReal (greenOccupation q T f x)` is at most
 `greenPotential q f x`. -/
 theorem greenOccupation_le_greenPotential {q : S → S → ℝ} (hq : HasNonnegOffDiag q) {T : ℝ}
@@ -354,11 +386,13 @@ theorem greenOccupation_le_greenPotential {q : S → S → ℝ} (hq : HasNonnegO
     ENNReal.ofReal (greenOccupation q T f x) ≤ greenPotential q f x :=
   (ENNReal.ofReal_le_ofReal (greenOccupation_mono_time hq hT (Nat.le_ceil T) hf x)).trans
     (le_iSup (fun n : ℕ ↦ ENNReal.ofReal (greenOccupation q (n : ℝ) f x)) ⌈T⌉₊)
+
 /-- Monotonicity of `greenPotential` in the observable argument under `HasNonnegOffDiag q`. -/
 theorem greenPotential_mono_fun {q : S → S → ℝ} (hq : HasNonnegOffDiag q) {f g : S → ℝ}
     (hfg : ∀ y, f y ≤ g y) (x : S) : greenPotential q f x ≤ greenPotential q g x :=
   iSup_mono fun n ↦ ENNReal.ofReal_le_ofReal
     (greenOccupation_mono_fun hq (Nat.cast_nonneg n) hfg x)
+
 /-- **Dynkin formula / Fundamental Theorem of Calculus** for finite-state jump semigroups:
 $(P_T^q V)(x) - V(x) = G_T^q (L_q V)(x)$ for every $T \in \mathbb{R}$. -/
 theorem jumpSemigroup_sub_eq_greenOccupation_jumpGenerator (q : S → S → ℝ) (T : ℝ) (V : S → ℝ)
@@ -369,11 +403,13 @@ theorem jumpSemigroup_sub_eq_greenOccupation_jumpGenerator (q : S → S → ℝ)
     (fun s _ ↦ hasDerivAt_jumpSemigroup_backward q V x s)
     ((continuous_jumpSemigroup_eval q (jumpGenerator q V) x).intervalIntegrable 0 T)
   rw [jumpSemigroup_zero_apply] at h; exact h.symm
+
 /-- Generator action on the Green occupation integral:
 $(L_q (G_T^q f))(x) = (P_T^q f)(x) - f(x)$. -/
 theorem jumpGenerator_greenOccupation_eq_sub (q : S → S → ℝ) (T : ℝ) (f : S → ℝ) (x : S) :
     jumpGenerator q (greenOccupation q T f) x = jumpSemigroup q T f x - f x := by
   rw [jumpGenerator_greenOccupation, ← jumpSemigroup_sub_eq_greenOccupation_jumpGenerator]
+
 /-- **Foster--Lyapunov finite-horizon occupation bound**: if $V \ge 0$ and $L_q V + f \le 0$
 everywhere on $S$, then $G_T^q f(x) \le V(x)$ for every $T \ge 0$. -/
 theorem greenOccupation_le_of_jumpGenerator_add_nonpos {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
@@ -384,6 +420,7 @@ theorem greenOccupation_le_of_jumpGenerator_add_nonpos {q : S → S → ℝ} (hq
     greenOccupation_mono_fun hq hT (fun y ↦ by simp only [Pi.neg_apply]; linarith [hdrift y]) x
   rw [greenOccupation_neg_fun, ← jumpSemigroup_sub_eq_greenOccupation_jumpGenerator] at hle
   linarith [jumpSemigroup_nonneg hq hT hV x]
+
 /-- **Foster--Lyapunov infinite-horizon Green potential bound**: if $V \ge 0$ and
 $L_q V + f \le 0$ everywhere on $S$, then $G_\infty^q f(x) \le \mathrm{ofReal}(V(x))$. -/
 theorem greenPotential_le_of_jumpGenerator_add_nonpos {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
@@ -391,6 +428,7 @@ theorem greenPotential_le_of_jumpGenerator_add_nonpos {q : S → S → ℝ} (hq 
     greenPotential q f x ≤ ENNReal.ofReal (V x) :=
   iSup_le fun n ↦ ENNReal.ofReal_le_ofReal
     (greenOccupation_le_of_jumpGenerator_add_nonpos hq (Nat.cast_nonneg n) hV hdrift x)
+
 /-- **Affine damped drift / Grönwall bound** for finite-state jump semigroups: if $\alpha > 0$ and
 $L_q V \le -\alpha V + \beta$ pointwise, then for all $t \ge 0$,
 $(P_t^q V)(x) \le e^{-\alpha t} V(x) + (\beta / \alpha)(1 - e^{-\alpha t})$. -/
@@ -428,6 +466,7 @@ theorem jumpSemigroup_le_of_jumpGenerator_le_neg_mul_add {q : S → S → ℝ} (
     dsimp only [g]
     rw [← mul_assoc, ← Real.exp_add, show -α * t + α * t = 0 by ring, Real.exp_zero, one_mul]
   rw [hcancel] at hmul; linarith
+
 /-- Sharp finite-horizon absorbed-hit occupation decomposition: for $T \ge 0$ and $f \ge 0$,
 $G_T^q f(x) \le G_T^{q_A} (\mathbf{1}_{A^c} f)(x) + P_T^{q_A} (\mathbf{1}_A G_T^q f)(x)$. -/
 theorem greenOccupation_le_absorbed_compl_indicator_add_semigroup {q : S → S → ℝ}
@@ -487,6 +526,7 @@ theorem greenOccupation_le_absorbed_compl_indicator_add_semigroup {q : S → S �
     have hhT : h T = A.indicator (u T) := by ext η; by_cases hη : η ∈ A <;> simp [h, hη, u]
     simp only [ψ, hhT]
   linarith
+
 /-- Finite-horizon absorbed-hit occupation decomposition: for $T \ge 0$ and $f \ge 0$,
 $G_T^q f(x) \le G_T^{q_A} f(x) + P_T^{q_A} (\mathbf{1}_A G_T^q f)(x)$. -/
 theorem greenOccupation_le_absorbed_add_semigroup {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
@@ -508,21 +548,26 @@ section FinBirthDeath
 at rate $b(k)$ (for $k < N$) and down to $k - 1$ at rate $d(k)$ (for $k \ge 1$). -/
 def finBirthDeathRate {N : ℕ} (b d : Fin (N + 1) → ℝ) (x y : Fin (N + 1)) : ℝ :=
   if y.1 = x.1 + 1 then b x else if x.1 = y.1 + 1 then d x else 0
+
 /-- Entrywise definitional expansion of `finBirthDeathRate`. -/
 theorem finBirthDeathRate_def {N : ℕ} (b d : Fin (N + 1) → ℝ) (x y : Fin (N + 1)) :
     finBirthDeathRate b d x y =
       if y.1 = x.1 + 1 then b x else if x.1 = y.1 + 1 then d x else 0 := rfl
+
 /-- Diagonal entries of `finBirthDeathRate` vanish identically. -/
 @[simp, grind =] theorem finBirthDeathRate_diag {N : ℕ} (b d : Fin (N + 1) → ℝ)
     (x : Fin (N + 1)) : finBirthDeathRate b d x x = 0 := by simp [finBirthDeathRate_def]
+
 /-- Upward step rate of `finBirthDeathRate` from $k$ to $k + 1$. -/
 theorem finBirthDeathRate_succ {N : ℕ} (b d : Fin (N + 1) → ℝ) {k : ℕ} (hk : k < N) :
     finBirthDeathRate b d ⟨k, by omega⟩ ⟨k + 1, by omega⟩ = b ⟨k, by omega⟩ := by
   simp [finBirthDeathRate_def]
+
 /-- Downward step rate of `finBirthDeathRate` from $k + 1$ to $k$. -/
 theorem finBirthDeathRate_pred {N : ℕ} (b d : Fin (N + 1) → ℝ) {k : ℕ} (hk : k < N) :
     finBirthDeathRate b d ⟨k + 1, by omega⟩ ⟨k, by omega⟩ = d ⟨k + 1, by omega⟩ := by
   simp only [finBirthDeathRate_def]; split_ifs <;> [omega; rfl]
+
 /-- Off-diagonal nonnegativity of `finBirthDeathRate` for nonnegative birth and death rates. -/
 theorem hasNonnegOffDiag_finBirthDeathRate {N : ℕ} {b d : Fin (N + 1) → ℝ}
     (hb : ∀ k : Fin (N + 1), k.1 < N → 0 ≤ b k) (hd : ∀ k : Fin (N + 1), 1 ≤ k.1 → 0 ≤ d k) :
@@ -531,6 +576,7 @@ theorem hasNonnegOffDiag_finBirthDeathRate {N : ℕ} {b d : Fin (N + 1) → ℝ}
   · exact hb x (by omega)
   · exact hd x (by omega)
   · exact le_rfl
+
 /-- Off-diagonal nonnegativity of the `0`-absorbed birth--death rate kernel. -/
 theorem hasNonnegOffDiag_absorbedJumpRate_finBirthDeathRate {N : ℕ} {b d : Fin (N + 1) → ℝ}
     (hb : ∀ k : Fin (N + 1), 1 ≤ k.1 → k.1 < N → 0 ≤ b k)
@@ -544,6 +590,7 @@ theorem hasNonnegOffDiag_absorbedJumpRate_finBirthDeathRate {N : ℕ} {b d : Fin
     · exact hb x hx1 (by omega)
     · exact hd x hx1
     · exact le_rfl
+
 /-- Explicit tridiagonal evaluation of `jumpGenerator (finBirthDeathRate b d)`. -/
 theorem jumpGenerator_finBirthDeathRate {N : ℕ} (b d g : Fin (N + 1) → ℝ) (k : Fin (N + 1)) :
     jumpGenerator (finBirthDeathRate b d) g k =
@@ -575,17 +622,21 @@ def finBirthDeathWeight {N : ℕ} (b d : Fin (N + 1) → ℝ) (k : Fin (N + 1)) 
   if k.1 = 0 then 0
   else ∏ m ∈ Finset.Ico 1 k.1,
     if hm : m < N then b ⟨m, by omega⟩ / d ⟨m + 1, by omega⟩ else 1
+
 /-- Definitional expansion of `finBirthDeathWeight`. -/
 theorem finBirthDeathWeight_def {N : ℕ} (b d : Fin (N + 1) → ℝ) (k : Fin (N + 1)) :
     finBirthDeathWeight b d k = if k.1 = 0 then 0 else
       ∏ m ∈ Finset.Ico 1 k.1,
         if hm : m < N then b ⟨m, by omega⟩ / d ⟨m + 1, by omega⟩ else 1 := rfl
+
 /-- At state `0`, `finBirthDeathWeight` vanishes by convention. -/
 @[simp] theorem finBirthDeathWeight_zero {N : ℕ} (b d : Fin (N + 1) → ℝ) :
     finBirthDeathWeight b d 0 = 0 := by simp [finBirthDeathWeight_def]
+
 /-- Normalization $\pi_1 = 1$ of `finBirthDeathWeight` when $N \ge 1$. -/
 theorem finBirthDeathWeight_one {N : ℕ} (hN : 1 ≤ N) (b d : Fin (N + 1) → ℝ) :
     finBirthDeathWeight b d ⟨1, by omega⟩ = 1 := by simp [finBirthDeathWeight_def]
+
 /-- One-step recurrence $\pi_{k+1} = \pi_k b_k / d_{k+1}$ for $1 \le k < N$. -/
 theorem finBirthDeathWeight_succ {N : ℕ} (b d : Fin (N + 1) → ℝ) {k : ℕ} (hk1 : 1 ≤ k)
     (hkN : k < N) : finBirthDeathWeight b d ⟨k + 1, by omega⟩ =
@@ -594,12 +645,14 @@ theorem finBirthDeathWeight_succ {N : ℕ} (b d : Fin (N + 1) → ℝ) {k : ℕ}
   simp only [finBirthDeathWeight_def, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
     hk0, Finset.prod_Ico_succ_top hk1, hkN, ↓reduceDIte]
   ring
+
 /-- Detailed balance $\pi_{k+1} d_{k+1} = \pi_k b_k$ for $1 \le k < N$ when $d_{k+1} \ne 0$. -/
 theorem finBirthDeathWeight_mul_death_eq {N : ℕ} (b d : Fin (N + 1) → ℝ) {k : ℕ} (hk1 : 1 ≤ k)
     (hkN : k < N) (hd : d ⟨k + 1, by omega⟩ ≠ 0) :
     finBirthDeathWeight b d ⟨k + 1, by omega⟩ * d ⟨k + 1, by omega⟩ =
       finBirthDeathWeight b d ⟨k, by omega⟩ * b ⟨k, by omega⟩ := by
   rw [finBirthDeathWeight_succ b d hk1 hkN, div_mul_cancel₀ _ hd]
+
 /-- Nonnegativity of `finBirthDeathWeight` under nonnegative rates. -/
 theorem finBirthDeathWeight_nonneg {N : ℕ} {b d : Fin (N + 1) → ℝ}
     (hb : ∀ k : Fin (N + 1), 1 ≤ k.1 → k.1 < N → 0 ≤ b k)
@@ -611,6 +664,7 @@ theorem finBirthDeathWeight_nonneg {N : ℕ} {b d : Fin (N + 1) → ℝ}
     · exact div_nonneg (hb ⟨m, by omega⟩ (Finset.mem_Ico.mp hm).1 hN)
         (hd ⟨m + 1, by omega⟩ (Nat.succ_le_succ (Nat.zero_le m)))
     · exact zero_le_one
+
 /-- Strict positivity of `finBirthDeathWeight` at $k \ge 1$ for strictly positive rates. -/
 theorem finBirthDeathWeight_pos {N : ℕ} {b d : Fin (N + 1) → ℝ}
     (hb : ∀ k : Fin (N + 1), 1 ≤ k.1 → k.1 < N → 0 < b k)
@@ -633,6 +687,7 @@ def finBirthDeathHitTime {N : ℕ} (b d : Fin (N + 1) → ℝ) (k : Fin (N + 1))
       (1 / d ⟨j, by omega⟩) * ∏ m ∈ Finset.Ico j i,
         if hm : m < N then b ⟨m, by omega⟩ / d ⟨m + 1, by omega⟩ else 1
     else 0
+
 /-- Definitional expansion of `finBirthDeathHitTime`. -/
 theorem finBirthDeathHitTime_def {N : ℕ} (b d : Fin (N + 1) → ℝ) (k : Fin (N + 1)) :
     finBirthDeathHitTime b d k =
@@ -641,9 +696,11 @@ theorem finBirthDeathHitTime_def {N : ℕ} (b d : Fin (N + 1) → ℝ) (k : Fin 
           (1 / d ⟨j, by omega⟩) * ∏ m ∈ Finset.Ico j i,
             if hm : m < N then b ⟨m, by omega⟩ / d ⟨m + 1, by omega⟩ else 1
         else 0 := rfl
+
 /-- At the absorbing state `0`, `finBirthDeathHitTime` equals `0`. -/
 @[simp] theorem finBirthDeathHitTime_zero {N : ℕ} (b d : Fin (N + 1) → ℝ) :
     finBirthDeathHitTime b d 0 = 0 := by simp [finBirthDeathHitTime_def]
+
 /-- Nonnegativity of `finBirthDeathHitTime` for $b_k \ge 0$ and $d_k > 0$ ($k \ge 1$). -/
 theorem finBirthDeathHitTime_nonneg {N : ℕ} {b d : Fin (N + 1) → ℝ}
     (hb : ∀ k : Fin (N + 1), 1 ≤ k.1 → k.1 < N → 0 ≤ b k)
@@ -660,6 +717,7 @@ theorem finBirthDeathHitTime_nonneg {N : ℕ} {b d : Fin (N + 1) → ℝ}
         (hd ⟨m + 1, by omega⟩ (Nat.succ_le_succ (Nat.zero_le m))).le
     · exact zero_le_one
   · exact le_rfl
+
 /-- One-step increment of `finBirthDeathHitTime` from $k$ to $k + 1$ ($k < N$). -/
 theorem finBirthDeathHitTime_succ_sub {N : ℕ} (b d : Fin (N + 1) → ℝ) {k : ℕ} (hk : k < N) :
     finBirthDeathHitTime b d ⟨k + 1, by omega⟩ - finBirthDeathHitTime b d ⟨k, by omega⟩ =
@@ -671,6 +729,7 @@ theorem finBirthDeathHitTime_succ_sub {N : ℕ} (b d : Fin (N + 1) → ℝ) {k :
   have hnot : k + 1 ∉ Finset.Icc 1 k := by simp
   simp only [finBirthDeathHitTime_def, hIcc, Finset.sum_insert hnot, add_sub_cancel_right]
   exact Finset.sum_congr rfl fun _ _ ↦ by simp only [show k + 1 ≤ N from hk, ↓reduceDIte]
+
 /-- Resistance-sum representation in terms of `finBirthDeathWeight` whenever all interior birth
 and death rates are nonzero. -/
 theorem finBirthDeathHitTime_eq_sum_weight {N : ℕ} {b d : Fin (N + 1) → ℝ}
@@ -699,6 +758,7 @@ theorem finBirthDeathHitTime_eq_sum_weight {N : ℕ} {b d : Fin (N + 1) → ℝ}
         (hd ⟨m + 1, by omega⟩ (Nat.succ_le_succ (Nat.zero_le m)))
     · exact one_ne_zero
   rw [hπi, mul_div_mul_left _ _ hπj_ne, one_div_mul_eq_div]
+
 /-- **Exact Poisson equation** for `finBirthDeathHitTime`: for every non-absorbing state
 $k \in \mathrm{Fin}(N + 1)$ ($1 \le k$), $(L_{q_{\{0\}}} h)(k) = -1$. -/
 theorem jumpGenerator_absorbedJumpRate_finBirthDeathHitTime {N : ℕ} (b : Fin (N + 1) → ℝ)
@@ -739,6 +799,7 @@ theorem jumpGenerator_absorbedJumpRate_finBirthDeathHitTime {N : ℕ} (b : Fin (
     rw [show k.1 = N by have := k.isLt; omega, Finset.Icc_self, Finset.sum_singleton,
       Finset.Ico_self, Finset.prod_empty, mul_one]
     field_simp [hdk]
+
 /-- **Foster--Lyapunov finite-horizon birth--death hitting-time bound**: for $T \ge 0$, $b_k \ge 0$,
 and $d_k > 0$ ($k \ge 1$), the expected time spent outside `0` before absorption at `0` up to
 horizon $T$ is at most `finBirthDeathHitTime b d k`. -/
@@ -758,6 +819,7 @@ theorem greenOccupation_absorbedJumpRate_finBirthDeathRate_le {N : ℕ} {b d : F
     rw [jumpGenerator_absorbedJumpRate_finBirthDeathHitTime b (fun m hm ↦ (hd m hm).ne') hy1,
       Set.indicator_of_mem (show y ∈ {x : Fin (N + 1) | x ≠ 0} from hy), Pi.one_apply]
     linarith
+
 /-- **Foster--Lyapunov infinite-horizon birth--death hitting-time potential bound**: the Green
 potential of $\mathbf{1}_{\{x \ne 0\}}$ under the `0`-absorbed birth--death chain is bounded by
 `ENNReal.ofReal (finBirthDeathHitTime b d k)`. -/

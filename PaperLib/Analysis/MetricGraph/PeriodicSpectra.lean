@@ -44,6 +44,7 @@ open scoped ENNReal InnerProductSpace
 noncomputable local instance instNormedAddCommGroupFormDomainPeriodicSpectra {V BEdge : Type*}
     [Fintype BEdge] {G : MetricGraph V BEdge Empty} {D : Set V} :
     NormedAddCommGroup (G.FormDomain D) := inferInstance
+
 /-- Real inner-product space structure on `G.FormDomain D` inherited from `G.GraphH1`. -/
 noncomputable local instance instInnerProductSpaceFormDomainPeriodicSpectra {V BEdge : Type*}
     [Fintype BEdge] {G : MetricGraph V BEdge Empty} {D : Set V} :
@@ -122,34 +123,42 @@ noncomputable def periodicFourierFun (L : ℝ) (k : ℕ) (x : ℝ) : ℝ :=
   else if k % 2 = 1 then
     Real.sqrt (2 / L) * Real.cos (2 * Real.pi * (((k + 1) / 2 : ℕ) : ℝ) * x / L)
   else Real.sqrt (2 / L) * Real.sin (2 * Real.pi * (((k + 1) / 2 : ℕ) : ℝ) * x / L)
+
 lemma periodicFourierFun_def (L : ℝ) (k : ℕ) (x : ℝ) : periodicFourierFun L k x =
     if k = 0 then 1 / Real.sqrt L
     else if k % 2 = 1 then
       Real.sqrt (2 / L) * Real.cos (2 * Real.pi * (((k + 1) / 2 : ℕ) : ℝ) * x / L)
     else Real.sqrt (2 / L) * Real.sin (2 * Real.pi * (((k + 1) / 2 : ℕ) : ℝ) * x / L) := by rfl
+
 @[simp, grind =] lemma periodicFourierFun_zero_index (L : ℝ) (x : ℝ) :
     periodicFourierFun L 0 x = 1 / Real.sqrt L := by rfl
+
 lemma periodicFourierFun_two_mul_add_one (L : ℝ) (m : ℕ) (x : ℝ) :
     periodicFourierFun L (2 * m + 1) x =
       Real.sqrt (2 / L) * Real.cos (2 * Real.pi * ((m + 1 : ℕ) : ℝ) * x / L) := by
   have h3 : (2 * m + 1 + 1) / 2 = m + 1 := by omega
   rw [periodicFourierFun_def, ite_eq_right_iff.mpr (by omega : 2 * m + 1 ≠ 0).elim,
     ite_eq_left_iff.mpr fun h ↦ absurd (by omega : (2 * m + 1) % 2 = 1) h, h3]
+
 lemma periodicFourierFun_two_mul_add_two (L : ℝ) (m : ℕ) (x : ℝ) :
     periodicFourierFun L (2 * m + 2) x =
       Real.sqrt (2 / L) * Real.sin (2 * Real.pi * ((m + 1 : ℕ) : ℝ) * x / L) := by
   have h3 : (2 * m + 2 + 1) / 2 = m + 1 := by omega
   rw [periodicFourierFun_def, ite_eq_right_iff.mpr (by omega : 2 * m + 2 ≠ 0).elim,
     ite_eq_right_iff.mpr (by omega : (2 * m + 2) % 2 ≠ 1).elim, h3]
+
 private lemma periodicFourierFun_two_mul_add_one_eq_neumann (L : ℝ) (m : ℕ) (x : ℝ) :
     periodicFourierFun L (2 * m + 1) x = neumannCosineFun L (2 * (m + 1)) x := by
   rw [periodicFourierFun_two_mul_add_one, neumannCosineFun_of_ne_zero L (by omega)]
   congr 2; push_cast; ring
+
 private def evenModePNat (m : ℕ) : ℕ+ := ⟨2 * (m + 1), by omega⟩
+
 private lemma periodicFourierFun_two_mul_add_two_eq_dirichlet (L : ℝ) (m : ℕ) (x : ℝ) :
     periodicFourierFun L (2 * m + 2) x = dirichletSineFun L (evenModePNat m) x := by
   rw [periodicFourierFun_two_mul_add_two, dirichletSineFun_def]
   simp only [evenModePNat, PNat.mk_coe]; congr 2; push_cast; ring
+
 private lemma periodicFourierFun_end_eq_zero_at {L : ℝ} (hL : L ≠ 0) (k : ℕ) :
     periodicFourierFun L k L = periodicFourierFun L k 0 := by
   rcases nat_zero_or_odd_or_even_pos k with rfl | ⟨m, rfl⟩ | ⟨m, rfl⟩
@@ -167,13 +176,16 @@ noncomputable def periodicFourierW1p {L : ℝ} (hL : 0 < L) (k : ℕ) :
   if hk : k = 0 then neumannCosineW1p hL 0
   else if k % 2 = 1 then neumannCosineW1p hL (2 * ((k + 1) / 2))
   else dirichletSineW1p hL (⟨2 * ((k + 1) / 2), by omega⟩ : ℕ+)
+
 private lemma periodicFourierW1p_zero {L : ℝ} (hL : 0 < L) :
     periodicFourierW1p hL 0 = neumannCosineW1p hL 0 := by simp [periodicFourierW1p]
+
 private lemma periodicFourierW1p_two_mul_add_one {L : ℝ} (hL : 0 < L) (m : ℕ) :
     periodicFourierW1p hL (2 * m + 1) = neumannCosineW1p hL (2 * (m + 1)) := by
   have h2 : (2 * m + 1) % 2 = 1 := by omega
   have h3 : (2 * m + 1 + 1) / 2 = m + 1 := by omega
   simp [periodicFourierW1p, h2, h3]
+
 private lemma periodicFourierW1p_two_mul_add_two {L : ℝ} (hL : 0 < L) (m : ℕ) :
     periodicFourierW1p hL (2 * m + 2) = dirichletSineW1p hL (evenModePNat m) := by
   have h3 : (2 * m + 2 + 1) / 2 = m + 1 := by omega
@@ -487,8 +499,10 @@ lemma disjointTwoSegments_def : disjointTwoSegments =
 
 @[simp, grind =] lemma disjointTwoSegments_src (b : Bool) :
     disjointTwoSegments.src b = (b, false) := by rfl
+
 @[simp, grind =] lemma disjointTwoSegments_tgt (b : Bool) :
     disjointTwoSegments.tgt b = (b, true) := by rfl
+
 @[simp, grind =] lemma disjointTwoSegments_edgeLen (b : Bool) :
     disjointTwoSegments.edgeLen b = 1 := by rfl
 
@@ -628,6 +642,7 @@ private lemma disjointTwoSegmentsOrbit_eq_iterate (b : Bool) (m : ℕ) (hm : 0 <
     disjointTwoSegments.orbitStepCount (disjointTwoSegmentsOrbit b m hm) = 2 * m := by
   simp [disjointTwoSegmentsOrbit, disjointTwoSegmentsStepList, ClosedStepList.stepCount_def,
     Nat.mul_comm]
+
 /-- Metric length of `disjointTwoSegmentsOrbit b m hm` equals `2 * (m : ℝ)`. -/
 @[simp, grind =] theorem orbitLength_disjointTwoSegmentsOrbit (b : Bool) (m : ℕ) (hm : 0 < m) :
     disjointTwoSegments.orbitLength (disjointTwoSegmentsOrbit b m hm) = 2 * (m : ℝ) := by
@@ -635,6 +650,7 @@ private lemma disjointTwoSegmentsOrbit_eq_iterate (b : Bool) (m : ℕ) (hm : 0 <
     ClosedStepList.iterate_one, orbitLength_mk, ClosedStepList.length_def]
   simp only [disjointTwoSegmentsStepList, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
     disjointTwoSegments_edgeLen, add_zero]; ring
+
 @[simp, grind =] theorem takePrim_disjointTwoSegmentsOrbit (b : Bool) (m : ℕ) (hm : 0 < m) :
     disjointTwoSegments.takePrim (disjointTwoSegmentsOrbit b m hm) =
       disjointTwoSegmentsOrbit b 1 Nat.one_pos := by
@@ -642,10 +658,12 @@ private lemma disjointTwoSegmentsOrbit_eq_iterate (b : Bool) (m : ℕ) (hm : 0 <
     ClosedStepList.iterate_one]
   exact disjointTwoSegments.takePrim_mk_of_stepCount_eq_two rfl
     (by simp [disjointTwoSegmentsStepList])
+
 /-- Primitive length of `disjointTwoSegmentsOrbit b m hm` equals `2`. -/
 @[simp, grind =] theorem primLength_disjointTwoSegmentsOrbit (b : Bool) (m : ℕ) (hm : 0 < m) :
     disjointTwoSegments.primLength (disjointTwoSegmentsOrbit b m hm) = 2 := by
   rw [primLength_def, takePrim_disjointTwoSegmentsOrbit, orbitLength_disjointTwoSegmentsOrbit]; simp
+
 @[simp, grind =] theorem repetitionCount_disjointTwoSegmentsOrbit (b : Bool) (m : ℕ) (hm : 0 < m) :
     disjointTwoSegments.repetitionCount (disjointTwoSegmentsOrbit b m hm) = m := by
   have h := disjointTwoSegments.orbitLength_eq_repetitionCount_mul_primLength
@@ -653,6 +671,7 @@ private lemma disjointTwoSegmentsOrbit_eq_iterate (b : Bool) (m : ℕ) (hm : 0 <
   rw [orbitLength_disjointTwoSegmentsOrbit, primLength_disjointTwoSegmentsOrbit] at h
   exact_mod_cast (by linarith :
     (disjointTwoSegments.repetitionCount (disjointTwoSegmentsOrbit b m hm) : ℝ) = (m : ℝ))
+
 /-- Standard Kirchhoff vertex scattering weight of `disjointTwoSegmentsOrbit b m hm` equals `1`. -/
 @[simp, grind =] theorem scatteringWeight_disjointTwoSegmentsOrbit (b : Bool) (m : ℕ) (hm : 0 < m) :
     disjointTwoSegments.scatteringWeight (disjointTwoSegmentsOrbit b m hm) = 1 := by
@@ -767,8 +786,10 @@ noncomputable def disjointTwoSegmentsOrbitEquiv :
         (disjointTwoSegmentsOrbit b m m.pos)).choose_spec.choose_spec.choose_spec.symm
     exact Prod.ext hb (Subtype.ext hm)
   right_inv p := (exists_eq_disjointTwoSegmentsOrbit p).choose_spec.choose_spec.choose_spec.symm
+
 @[simp, grind =] lemma disjointTwoSegmentsOrbitEquiv_apply (q : Bool × ℕ+) :
     disjointTwoSegmentsOrbitEquiv q = disjointTwoSegmentsOrbit q.1 q.2 q.2.pos := by rfl
+
 /-- Minimal periodic-orbit length of `disjointTwoSegments` equals `2`. -/
 @[simp, grind =] theorem minOrbitLength_disjointTwoSegments :
     disjointTwoSegments.minOrbitLength = 2 := by

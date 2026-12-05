@@ -231,6 +231,7 @@ theorem lt_iff {c d n : ℕ} {x y : FreeMon c d n} :
 
 @[simp, grind =] lemma addExp_emb {c d n : ℕ} (x : FreeMon c d n) (ν : (Fin c × Fin n) →₀ ℕ) :
     (x.addExp ν).emb = x.emb := rfl
+
 @[simp, grind =] lemma addExp_exp {c d n : ℕ} (x : FreeMon c d n) (ν : (Fin c × Fin n) →₀ ℕ) :
     (x.addExp ν).exp = x.exp + ν := rfl
 
@@ -265,6 +266,7 @@ lemma addExp_mono {c d n : ℕ} (ν : (Fin c × Fin n) →₀ ℕ) :
 
 @[simp, grind =] lemma map_emb {c d m n : ℕ} (f : Fin m ↪o Fin n) (x : FreeMon c d m) :
     (x.map f).emb = x.emb.trans f := rfl
+
 @[simp, grind =] lemma map_exp {c d m n : ℕ} (f : Fin m ↪o Fin n) (x : FreeMon c d m) :
     (x.map f).exp = Finsupp.mapDomain (Prod.map id f) x.exp := rfl
 

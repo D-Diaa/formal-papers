@@ -601,10 +601,12 @@ variable {K : Type u} [Field K] {n : ℕ}
 variable (K n) in
 private noncomputable abbrev stdComod :
     TauCeti.Comodule K (coordinateHopfAlgebra K n) (Fin n → K) := standardComodule K n
+
 variable (K n) in
 private noncomputable abbrev sqComod :
     TauCeti.Comodule K (coordinateHopfAlgebra K n) ((Fin n → K) ⊗[K] (Fin n → K)) :=
   let _ := stdComod K n; tensor K (coordinateHopfAlgebra K n) (Fin n → K) (Fin n → K)
+
 variable (K n) in
 private noncomputable abbrev homComod :
     TauCeti.Comodule K (coordinateHopfAlgebra K n) (TensorHomSpace K n) :=

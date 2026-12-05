@@ -49,10 +49,15 @@ open scoped TensorProduct ZeroObject
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale.ProjBundle.EquivTateRing
 universe u
 private abbrev ESite := @EquivEtaleSite
+
 private abbrev ETop := @equivEtaleTopology
+
 private abbrev EBC := @equivBaseChangeFunctor
+
 private abbrev ModSh := @EquivModSheaf
+
 private abbrev wL := @Functor.whiskerLeft
+
 private abbrev S2P := @sheafToPresheaf
 /-! ### 1. Equivariant Module Sheaves, Stalkwise Flatness, and Tate-Twist Sheaves -/
 section EquivModSheaves
@@ -65,16 +70,21 @@ instance isMonoidal_W_equivEtaleTopology :
     hasSheafCompose_of_preservesMulticospan _ _
   instIsMonoidalFunctorOppositeWOfHasSheafComposeForgetOfHasEnoughPoints.{u} (C := ESite H X ρ)
     (J := ETop H X ρ) (ModuleCat.{u} Λ)
+
 instance monoidalCategoryEquivModSheaf : MonoidalCategory (EquivModSheaf H X ρ Λ) :=
   Sheaf.monoidalCategory _ _
+
 instance symmetricCategoryEquivModSheaf : SymmetricCategory (EquivModSheaf H X ρ Λ) :=
   Sheaf.symmetricCategory _ _
+
 instance laxMonoidalSheafToPresheafEquivMod :
     (sheafToPresheaf (equivEtaleTopology H X ρ) (ModuleCat.{u} Λ)).LaxMonoidal :=
   (sheafificationAdjunction (equivEtaleTopology H X ρ) (ModuleCat.{u} Λ)).rightAdjointLaxMonoidal
+
 /-- Geometric stalk functor on `EquivModSheaf H X ρ Λ` at `x : X`. -/
 abbrev equivStalk (x : X) : EquivModSheaf H X ρ Λ ⥤ ModuleCat.{u} Λ :=
   (equivGeomPoint H X ρ x).sheafFiber
+
 instance additive_equivStalk (x : X) : (equivStalk H X ρ Λ x).Additive where
   map_add {F _} f g := (equivGeomPoint H X ρ x).presheafFiber_hom_ext fun U u ↦ by
     let Φ := equivGeomPoint H X ρ x; let t := Φ.toPresheafFiber U u F.obj
@@ -82,18 +92,21 @@ instance additive_equivStalk (x : X) : (equivStalk H X ρ Λ x).Additive where
       t ≫ (Φ.presheafFiber.map f.hom + Φ.presheafFiber.map g.hom)
     simp only [t, Preadditive.comp_add, GrothendieckTopology.Point.toPresheafFiber_naturality,
       NatTrans.app_add, Preadditive.add_comp]
+
 instance linear_equivStalk (x : X) : (equivStalk H X ρ Λ x).Linear Λ where
   map_smul {F _} f r := (equivGeomPoint H X ρ x).presheafFiber_hom_ext fun U u ↦ by
     let Φ := equivGeomPoint H X ρ x; let t := Φ.toPresheafFiber U u F.obj
     change t ≫ Φ.presheafFiber.map (r • f.hom) = t ≫ (r • Φ.presheafFiber.map f.hom)
     simp only [t, Linear.comp_smul, GrothendieckTopology.Point.toPresheafFiber_naturality,
       NatTrans.app_smul, Linear.smul_comp]
+
 /-- Equivariant geometric stalks jointly reflect isomorphisms in `EquivModSheaf H X ρ Λ`. -/
 theorem isIso_of_forall_equivStalk {F G : EquivModSheaf H X ρ Λ} (f : F ⟶ G)
     (h : ∀ x : X, IsIso ((equivStalk H X ρ Λ x).map f)) : IsIso f :=
   have : ∀ Φ : (ObjectProperty.ofObj (equivGeomPoint H X ρ)).FullSubcategory,
       IsIso (Φ.obj.sheafFiber.map f) := fun ⟨_, ⟨x⟩⟩ ↦ h x
   ((isConservativeFamilyOfPoints_equivGeomPoint H X ρ).jointlyReflectIsomorphisms _).isIso f
+
 /-- Equivariant geometric stalks are jointly faithful on `EquivModSheaf H X ρ Λ`. -/
 theorem hom_ext_of_forall_equivStalk {F G : EquivModSheaf H X ρ Λ} {f g : F ⟶ G}
     (h : ∀ x : X, (equivStalk H X ρ Λ x).map f = (equivStalk H X ρ Λ x).map g) : f = g := by
@@ -107,17 +120,20 @@ theorem hom_ext_of_forall_equivStalk {F G : EquivModSheaf H X ρ Λ} {f g : F �
       (comp_id _).symm.trans (IsLimit.conePointUniqueUpToIso_hom_comp hk hz .zero).symm]
     infer_instance
   rw [← id_comp (f - g), ← IsIso.inv_hom_id (kernel.ι (f - g)), assoc, kernel.condition, comp_zero]
+
 /-- A sheaf with zero geometric stalks at all `x : X` is zero. -/
 theorem isZero_of_forall_equivStalk {F : EquivModSheaf H X ρ Λ}
     (h : ∀ x : X, IsZero ((equivStalk H X ρ Λ x).obj F)) : IsZero F :=
   have : IsIso (0 : F ⟶ 0) := isIso_of_forall_equivStalk H X ρ Λ _ fun x ↦
     ⟨0, (h x).eq_of_src _ _, ((equivStalk H X ρ Λ x).map_isZero (isZero_zero _)).eq_of_src _ _⟩
   (isZero_zero _).of_iso (asIso (0 : F ⟶ 0))
+
 /-- Exactness in `EquivModSheaf H X ρ Λ` is detected on geometric stalks. -/
 theorem exact_iff_forall_equivStalk {S : ShortComplex (EquivModSheaf H X ρ Λ)} : S.Exact ↔
     ∀ x : X, (S.map (equivStalk H X ρ Λ x)).Exact := ⟨fun h _ ↦ h.map _, fun h ↦
   (ShortComplex.exact_iff_isZero_homology S).mpr <| isZero_of_forall_equivStalk H X ρ Λ fun x ↦
     ((ShortComplex.exact_iff_isZero_homology _).mp (h x)).of_iso (S.mapHomologyIso _).symm⟩
+
 /-- Godement embedding into a product of skyscraper sheaves is a monomorphism. -/
 theorem mono_godement_equivModSheaf {F : EquivModSheaf H X ρ Λ} (M : X → ModuleCat.{u} Λ)
     (j : ∀ x, (equivStalk H X ρ Λ x).obj F ⟶ M x) [∀ x, Mono (j x)] :
@@ -133,6 +149,7 @@ theorem mono_godement_equivModSheaf {F : EquivModSheaf H X ρ Λ} (M : X → Mod
       exact (adj.homEquiv_counit F (M x) _).symm.trans ((adj.homEquiv F (M x)).symm_apply_apply _)
     have : Mono (S.map ι) := mono_of_mono_fac hcomp
     exact (cancel_mono _).mp (by rw [← Functor.map_comp, ← Functor.map_comp, hg])⟩
+
 instance monoidalPreadditive_equivModSheaf : MonoidalPreadditive (EquivModSheaf H X ρ Λ) where
   whiskerLeft_zero {_ _ _} := hom_ext_of_forall_equivStalk H X ρ Λ fun _ ↦ by
     simp [map_whiskerLeft, MonoidalPreadditive.whiskerLeft_zero]
@@ -144,6 +161,7 @@ instance monoidalPreadditive_equivModSheaf : MonoidalPreadditive (EquivModSheaf 
   add_whiskerRight {_ _ _} _ _ := hom_ext_of_forall_equivStalk H X ρ Λ fun _ ↦ by
     simp only [map_whiskerRight, Functor.map_add, MonoidalPreadditive.add_whiskerRight,
       Preadditive.add_comp, Preadditive.comp_add]
+
 instance monoidalLinear_equivModSheaf : MonoidalLinear Λ (EquivModSheaf H X ρ Λ) where
   whiskerLeft_smul _ {_ _} _ _ := hom_ext_of_forall_equivStalk H X ρ Λ fun _ ↦ by
     simp only [map_whiskerLeft, Functor.map_smul, MonoidalLinear.whiskerLeft_smul,
@@ -157,11 +175,14 @@ variable {H : Type u} [Group H] {X : Scheme.{u}} {ρ : H →* Aut X} (Λ : Type 
 /-- Stalkwise flatness predicate on `EquivModSheaf H X ρ Λ`. -/
 @[expose] def IsEquivStalkwiseFlat (F : EquivModSheaf H X ρ Λ) : Prop :=
   ∀ x : X, Module.Flat Λ ((equivStalk H X ρ Λ x).obj F)
+
 /-- Unfolding lemma for `IsEquivStalkwiseFlat`. -/
 theorem isEquivStalkwiseFlat_iff (F : EquivModSheaf H X ρ Λ) :
     IsEquivStalkwiseFlat Λ F ↔ ∀ x : X, Module.Flat Λ ((equivStalk H X ρ Λ x).obj F) := Iff.rfl
+
 theorem isEquivStalkwiseFlat_unit : IsEquivStalkwiseFlat Λ (𝟙_ (EquivModSheaf H X ρ Λ)) := fun x ↦
   Module.Flat.of_linearEquiv (εIso (equivStalk H X ρ Λ x)).symm.toLinearEquiv
+
 theorem isEquivStalkwiseFlat_tensor {F G : EquivModSheaf H X ρ Λ} (hF : IsEquivStalkwiseFlat Λ F)
     (hG : IsEquivStalkwiseFlat Λ G) : IsEquivStalkwiseFlat Λ (F ⊗ G) := fun x ↦ by
   let Fx := (equivStalk H X ρ Λ x).obj F; let Gx := (equivStalk H X ρ Λ x).obj G
@@ -170,6 +191,7 @@ theorem isEquivStalkwiseFlat_tensor {F G : EquivModSheaf H X ρ Λ} (hF : IsEqui
       (NatIso.ofComponents (fun Z ↦ α_ Fx Gx Z) (fun f ↦ associator_naturality_right Fx Gx f) :
         tensorLeft (Fx ⊗ Gx) ≅ tensorLeft Gx ⋙ tensorLeft Fx).symm
   exact Module.Flat.of_linearEquiv (μIso (equivStalk H X ρ Λ x) F G).symm.toLinearEquiv
+
 /-- Tensoring on the left with a stalkwise-flat equivariant sheaf is exact. -/
 theorem exact_tensorLeft_of_isEquivStalkwiseFlat {F : EquivModSheaf H X ρ Λ}
     (hF : IsEquivStalkwiseFlat Λ F) :
@@ -179,6 +201,7 @@ theorem exact_tensorLeft_of_isEquivStalkwiseFlat {F : EquivModSheaf H X ρ Λ}
       (ShortComplex.exact_iff_of_iso (ShortComplex.isoMk (μIso Sx F K.X₁) (μIso Sx F K.X₂)
         (μIso Sx F K.X₃) (μ_natural_right Sx F K.f).symm (μ_natural_right Sx F K.g).symm)).mp
         (Module.Flat.lTensor_shortComplex_exact (Sx.obj F) _ (hK.map Sx))
+
 /-- Tensoring on the right with a stalkwise-flat equivariant sheaf is exact. -/
 theorem exact_tensorRight_of_isEquivStalkwiseFlat {G : EquivModSheaf H X ρ Λ}
     (hG : IsEquivStalkwiseFlat Λ G) :
@@ -201,24 +224,29 @@ variable (H : Type u) [Group H] (X : Scheme.{u}) (ρ : H →* Aut X)
     ext u; exact congrArg Additive.ofMul <| Subtype.ext <| Units.ext <| by
       change (g.unop.left ≫ f.unop.left).appTop.hom (u.toMul.1 : _) = _
       rw [Scheme.Hom.comp_appTop]; rfl
+
 /-- Equivariant small-étale `ZModULift.{u} n`-module sheaf `μ_{n, X}`. -/
 @[expose] def muModEquivSheaf (n : ℕ) : EquivModSheaf H X ρ (ZModULift.{u} n) :=
   ⟨muModEquivPresheaf H X ρ n, fun T ↦ (isSheaf_equivEtaleTopology_iff H X ρ _).mpr <|
     Presieve.isSheaf_iso (smallEtaleTopology X) (NatIso.ofComponents (fun _ ↦ Iso.refl _)
       fun _ ↦ rfl) ((muModEtaleSheaf X n).2 T)⟩
+
 /-- Equivariant `k`-th Tate-twist sheaf `μ_{n, X}^{⊗ k}`. -/
 abbrev tateTwistEquivSheaf (n : ℕ) : ℕ → EquivModSheaf H X ρ (ZModULift.{u} n)
   | 0 => 𝟙_ (EquivModSheaf H X ρ (ZModULift.{u} n))
   | k + 1 => tateTwistEquivSheaf n k ⊗ muModEquivSheaf H X ρ n
+
 /-- Canonical multiplication isomorphism `μ^{⊗ a} ⊗ μ^{⊗ b} ≅ μ^{⊗ (a + b)}`. -/
 @[expose] def tateTwistEquivMulIso (n a : ℕ) : ∀ b : ℕ, tateTwistEquivSheaf H X ρ n a ⊗
     tateTwistEquivSheaf H X ρ n b ≅ tateTwistEquivSheaf H X ρ n (a + b)
   | 0 => ρ_ _
   | b + 1 => (α_ _ _ _).symm ≪≫ whiskerRightIso (tateTwistEquivMulIso n a b) _
+
 /-- Reindexed Tate-twist multiplication isomorphism for `a + b = c`. -/
 @[expose] def tateTwistEquivMulIsoOfEq (n : ℕ) {a b c : ℕ} (h : a + b = c) :
     tateTwistEquivSheaf H X ρ n a ⊗ tateTwistEquivSheaf H X ρ n b ≅ tateTwistEquivSheaf H X ρ n c :=
   tateTwistEquivMulIso H X ρ n a b ≪≫ eqToIso (congrArg (tateTwistEquivSheaf H X ρ n) h)
+
 /-- Rank-1 freeness of geometric stalks of `muModEquivSheaf H X ρ n` when `IsUnit (n : Γ(X, ⊤))`. -/
 @[expose] def equivStalkMuModIso (n : ℕ) (hn : IsUnit (n : Γ(X, ⊤))) (x : X) :
     (equivStalk H X ρ (ZModULift.{u} n) x).obj (muModEquivSheaf H X ρ n) ≅
@@ -229,6 +257,7 @@ abbrev tateTwistEquivSheaf (n : ℕ) : ℕ → EquivModSheaf H X ρ (ZModULift.{
         fun _ ↦ (comp_id _).trans (id_comp _).symm) :
       (equivSheafForget H X ρ (ModuleCat.{u} (ZModULift.{u} n))).obj (muModEquivSheaf H X ρ n) ≅
         muModEtaleSheaf X n) ≪≫ etaleStalkMuModEtaleSheafIsoSelf X n hn _
+
 /-- Every geometric stalk of `tateTwistEquivSheaf H X ρ n k` is free of rank 1 over `ZModULift`. -/
 @[expose] def equivStalkTateTwistIso (n : ℕ) (hn : IsUnit (n : Γ(X, ⊤))) (x : X) : ∀ k : ℕ,
     (equivStalk H X ρ (ZModULift.{u} n) x).obj (tateTwistEquivSheaf H X ρ n k) ≅
@@ -236,12 +265,15 @@ abbrev tateTwistEquivSheaf (n : ℕ) : ℕ → EquivModSheaf H X ρ (ZModULift.{
   | 0 => (εIso (equivStalk H X ρ (ZModULift.{u} n) x)).symm
   | k + 1 => (μIso (equivStalk H X ρ (ZModULift.{u} n) x) _ _).symm ≪≫
       tensorIso (equivStalkTateTwistIso n hn x k) (equivStalkMuModIso H X ρ n hn x) ≪≫ λ_ _
+
 theorem isEquivStalkwiseFlat_tateTwistEquivSheaf (n : ℕ) (hn : IsUnit (n : Γ(X, ⊤))) (k : ℕ) :
     IsEquivStalkwiseFlat (ZModULift.{u} n) (tateTwistEquivSheaf H X ρ n k) := fun x ↦
   Module.Flat.of_linearEquiv (equivStalkTateTwistIso H X ρ n hn x k).toLinearEquiv
+
 /-- Bigraded equivariant Tate-twist cohomology `H^p_H(X, μ_n^{⊗ k})`. -/
 abbrev EquivTateCohom (n p k : ℕ) : Type u :=
   Ext.{u} (𝟙_ (EquivModSheaf H X ρ (ZModULift.{u} n))) (tateTwistEquivSheaf H X ρ n k) p
+
 /-- Unit element `1 ∈ EquivTateCohom H X ρ n 0 0`. -/
 @[expose] def equivTateOne (n : ℕ) : EquivTateCohom H X ρ n 0 0 := Ext.mk₀ (𝟙 _)
 end EquivMuAndTate
@@ -249,8 +281,10 @@ private abbrev TT := @tateTwistEquivSheaf
 section ZModGradedComm
 private def DivZMod (n : ℕ) (M : Type u) [AddCommGroup M] : Prop :=
   ∀ d q : ℕ, d * q = n → ∀ y : M, q • y = 0 → ∃ c : M, d • c = y
+
 private lemma zmodULift_nsmul (n : ℕ) {M : Type u} [AddCommGroup M] [Module (ZModULift.{u} n) M]
     (k : ℕ) (m : M) : (k : ZModULift.{u} n) • m = k • m := by rw [← nsmul_one, smul_assoc, one_smul]
+
 private lemma divZMod_zmodULift (n : ℕ) [NeZero n] : DivZMod n (ZModULift.{u} n) :=
   fun d q hdq y hqy ↦ by
     have hq0 : 0 < q := Nat.pos_of_ne_zero fun h ↦ by simp [h] at hdq; exact NeZero.ne n hdq.symm
@@ -261,6 +295,7 @@ private lemma divZMod_zmodULift (n : ℕ) [NeZero n] : DivZMod n (ZModULift.{u} 
     rw [← zmodULift_nsmul n, smul_eq_mul]; apply ULift.ext
     change (d : ZMod n) * ((y.down.val / d : ℕ) : ZMod n) = y.down
     rw [← Nat.cast_mul, mul_comm, Nat.div_mul_cancel hdvd, ZMod.natCast_zmod_val]
+
 private lemma injective_to_divZMod (n : ℕ) [NeZero n] (M : ModuleCat.{u} (ZModULift.{u} n))
     [Injective M] : DivZMod n M := fun d q hdq y hqy ↦ by
   let R := ZModULift.{u} n; let ψ : R →ₗ[R] R := LinearMap.mulLeft R (d : R)
@@ -281,6 +316,7 @@ private lemma injective_to_divZMod (n : ℕ) [NeZero n] (M : ModuleCat.{u} (ZMod
   refine ⟨G 1, ?_⟩; rw [← zmodULift_nsmul n, ← map_smul, smul_eq_mul, mul_one]
   exact (hG ⟨(d : R), hdR⟩).trans <| (congrArg g₀ h1).trans <|
     (Submodule.liftQ_apply _ _ (1 : R)).trans (one_smul _ y)
+
 private lemma divZMod_to_flat (n : ℕ) [NeZero n] {M : Type u} [AddCommGroup M]
     [Module (ZModULift.{u} n) M] (hM : DivZMod n M) : Module.Flat (ZModULift.{u} n) M := by
   let R := ZModULift.{u} n; rw [Module.Flat.iff_lift_lsmul_comp_subtype_injective]; intro I _
@@ -310,10 +346,12 @@ private lemma divZMod_to_flat (n : ℕ) [NeZero n] {M : Type u} [AddCommGroup M]
   have hqdI : (q : R) • dI = 0 := Subtype.ext <| ULift.ext <| by
     change (q : ZMod n) * (d : ZMod n) = 0; rw [← Nat.cast_mul, mul_comm, ← hq, ZMod.natCast_self]
   rw [← hc, ← zmodULift_nsmul n, ← TensorProduct.smul_tmul, hqdI, TensorProduct.zero_tmul]
+
 private lemma divZMod_of_addEquiv (n : ℕ) {M N : Type u} [AddCommGroup M] [AddCommGroup N] (e : M ≃+
     N) (hM : DivZMod n M) : DivZMod n N := fun d q hdq y hqy ↦
   let ⟨c, hc⟩ := hM d q hdq (e.symm y) (by rw [← map_nsmul, hqy, map_zero])
   ⟨e c, by rw [← map_nsmul, hc, e.apply_symm_apply]⟩
+
 private lemma divZMod_colimit {J : Type u} [Category.{u} J] [IsFiltered J] (n : ℕ)
     (F : J ⥤ ModuleCat.{u} (ZModULift.{u} n)) (hF : ∀ j, DivZMod n (F.obj j)) :
     DivZMod n (colimit F : ModuleCat.{u} (ZModULift.{u} n)) := fun d q hdq y hqy ↦ by
@@ -330,11 +368,14 @@ private lemma divZMod_colimit {J : Type u} [Category.{u} J] [IsFiltered J] (n : 
     have h1 : F.map f (q • yj) = F.map g (0 : F.obj j) := hf; rwa [map_nsmul, map_zero] at h1)
   exact ⟨colimit.ι F k c, by
     rw [← map_nsmul, hc, ← hy]; exact ConcreteCategory.congr_hom (colimit.w F f) yj⟩
+
 private lemma injective_pi {C : Type*} [Category* C] {ι : Type u} (F : ι → C) [HasProduct F]
     [∀ i, Injective (F i)] : Injective (∏ᶜ F) := ⟨fun {_ _} f g _ ↦
   ⟨Pi.lift fun i ↦ Injective.factorThru (f ≫ Pi.π F i) g, Pi.hom_ext _ _ fun _ ↦ by simp⟩⟩
+
 private def IsEquivDivZMod {H : Type u} [Group H] {X : Scheme.{u}} {ρ : H →* Aut X} (n : ℕ) (F :
     ModSh H X ρ (ZModULift.{u} n)) : Prop := ∀ x : X, DivZMod n ((equivStalk H X ρ _ x).obj F)
+
 private theorem exists_divZMod_injective_hull {H : Type u} [Group H] {X : Scheme.{u}}
     {ρ : H →* Aut X} (n : ℕ) [NeZero n] (F : ModSh H X ρ (ZModULift.{u} n))
     (hF : IsEquivDivZMod n F) : ∃ (I Q : ModSh H X ρ (ZModULift.{u} n)) (_ : Injective I)
@@ -383,8 +424,10 @@ section ExtGrid
 variable {C : Type*} [Category* C] [Abelian C] [HasExt.{u} C]
 private lemma ext_zsmul_comp {X Y Z : C} {a b c : ℕ} (k : ℤ) (α : Ext.{u} X Y a) (β : Ext.{u} Y Z b)
     (h : a + b = c) : (k • α).comp β h = k • (α.comp β h) := map_zsmul (β.postcomp X h) k α
+
 private lemma ext_comp_zsmul {X Y Z : C} {a b c : ℕ} (k : ℤ) (α : Ext.{u} X Y a) (β : Ext.{u} Y Z b)
     (h : a + b = c) : α.comp (k • β) h = k • (α.comp β h) := map_zsmul (α.precomp Z h) k β
+
 private lemma exists_coker_extClass {S : ShortComplex C} (hS : S.ShortExact) {A B : C} (α : A ⟶ B)
     [Mono α] (a : S.X₁ ⟶ A) (b : S.X₂ ⟶ B) (hsq : a ≫ α = S.f ≫ b) :
     ∃ c : S.X₃ ⟶ cokernel α, S.g ≫ c = b ≫ cokernel.π α ∧ hS.extClass.comp (Ext.mk₀ a) (add_zero 1)
@@ -393,6 +436,7 @@ private lemma exists_coker_extClass {S : ShortComplex C} (hS : S.ShortExact) {A 
   have := hS.epi_g
   let ⟨c, hc⟩ := hS.exact.desc' (b ≫ cokernel.π α) (by rw [← assoc, ← hsq, assoc]; simp)
   ⟨c, hc, hS.extClass_naturality ⟨ShortComplex.cokernelSequence_exact α⟩ ⟨a, b, c, hsq, hc.symm⟩⟩
+
 private lemma extClass_grid_add_eq_zero {A₁ B₁ C₁ A₂ B₂ C₂ A₃ B₃ C₃ : C} {f₁ : A₁ ⟶ B₁}
     {g₁ : B₁ ⟶ C₁} {zR₁ : f₁ ≫ g₁ = 0} {f₂ : A₂ ⟶ B₂} {g₂ : B₂ ⟶ C₂} {zR₂ : f₂ ≫ g₂ = 0}
     {f₃ : A₃ ⟶ B₃} {g₃ : B₃ ⟶ C₃} {zR₃ : f₃ ≫ g₃ = 0} {uA : A₁ ⟶ A₂} {vA : A₂ ⟶ A₃}
@@ -427,6 +471,7 @@ private lemma extClass_grid_add_eq_zero {A₁ B₁ C₁ A₂ B₂ C₂ A₃ B₃
     ← Ext.comp_assoc hCC.extClass (Ext.mk₀ u) _ (add_zero 1) (zero_add 1) rfl, hcol,
     ← Ext.comp_assoc hR₃.extClass (Ext.mk₀ v) _ (add_zero 1) (zero_add 1) rfl, hcC,
     Ext.mk₀_neg, Ext.neg_comp, Ext.neg_comp, neg_add_cancel]
+
 private lemma yonedaExtCup_equiv_comm_succ_alg [MonoidalCategory C] [SymmetricCategory C]
     [MonoidalPreadditive C] (Λ : Type*) [CommRing Λ] [CategoryTheory.Linear Λ C] [MonoidalLinear Λ
     C] {F I Q G : C} {ι : F ⟶ I} {π : I ⟶ Q} {hιπ : ι ≫ π = 0} (hS : (ShortComplex.mk ι π
@@ -522,6 +567,7 @@ private lemma extClass_wR_comp_wL (n : ℕ) [NeZero n] {F I Q : ModSh H X ρ (ZM
         1 + 1 = 2) (by omega), Ext.comp_assoc (γ.mapExactFunctor (tensorLeft Q)) (hT.map_of_exact
         (tensorLeft Q)).extClass _ rfl (rfl : 1 + 1 = 2) (by omega), hanti, Ext.comp_neg, pow_succ,
       mul_comm ((-1 : ℤ) ^ q) (-1), mul_zsmul, neg_one_zsmul, smul_neg, neg_neg]
+
 private lemma yonedaExtCup_equiv_comm (n : ℕ) [NeZero n] {F G : ModSh H X ρ (ZModULift.{u} n)}
     (hF : IsEquivDivZMod n F) (hG : IsEquivDivZMod n G) [PreservesFiniteLimits (tensorLeft F)]
     [PreservesFiniteColimits (tensorLeft F)] [PreservesFiniteLimits (tensorLeft G)]
@@ -650,6 +696,7 @@ private lemma equivStalk_braided (n : ℕ) (x : X) (F G : ModSh H X ρ (ZModULif
   rw [← cancel_epi (Sx.map eF.hom ⊗ₘ Sx.map eG.hom), μ_natural_assoc Sx, ← Functor.map_comp,
     braiding_naturality, Functor.map_comp, ← assoc (μ Sx _ _), hL F.obj G.obj, assoc,
     ← μ_natural Sx eG.hom eF.hom, ← braiding_naturality_assoc]
+
 private lemma tensor_leftUnitor_assoc {C : Type*} [Category* C] [MonoidalCategory C] {A B D : C}
     (f : A ⟶ 𝟙_ C) (g : B ⟶ 𝟙_ C) (h : D ⟶ 𝟙_ C) : (((f ⊗ₘ g) ≫ (λ_ (𝟙_ C)).hom) ⊗ₘ h) ≫
     (λ_ (𝟙_ C)).hom = (α_ A B D).hom ≫ (f ⊗ₘ ((g ⊗ₘ h) ≫ (λ_ (𝟙_ C)).hom)) ≫ (λ_ (𝟙_ C)).hom := by
@@ -696,12 +743,14 @@ private lemma stalk_tateTwistMulIso (x : X) (a : ℕ) : ∀ b : ℕ, μ (equivSt
       show μ Sx (T b) M ≫ (μIso Sx (T b) M).inv ≫ ((e b).hom ⊗ₘ eM.hom) ≫ (λ_ U).hom =
         ((e b).hom ⊗ₘ eM.hom) ≫ (λ_ U).hom by rw [← assoc, hμinv b, id_comp]]
     exact tensor_leftUnitor_assoc (e a).hom (e b).hom eM.hom
+
 private lemma stalk_tateTwistMulIsoOfEq (x : X) {a b c : ℕ} (h : a + b = c) : μ (equivStalk H X ρ
     (ZModULift.{u} n) x) (TT H X ρ n a) (TT H X ρ n b) ≫ (equivStalk H X ρ (ZModULift.{u} n) x).map
     (tateTwistEquivMulIsoOfEq H X ρ n h).hom ≫ (equivStalkTateTwistIso H X ρ n hn x c).hom =
     ((equivStalkTateTwistIso H X ρ n hn x a).hom ⊗ₘ (equivStalkTateTwistIso H X ρ n hn x b).hom) ≫
       (λ_ (ModuleCat.of (ZModULift.{u} n) (ZModULift.{u} n))).hom := by
   subst h; simpa [tateTwistEquivMulIsoOfEq] using stalk_tateTwistMulIso H X ρ n hn x a b
+
 private lemma tateTwistEquivMulIso_zero_left (b : ℕ) :
     (tateTwistEquivMulIsoOfEq H X ρ n (zero_add b)).hom = (λ_ (TT H X ρ n b)).hom :=
   hom_ext_of_forall_equivStalk H X ρ (ZModULift.{u} n) fun x ↦ by
@@ -715,6 +764,7 @@ private lemma tateTwistEquivMulIso_zero_left (b : ℕ) :
     rw [← Functor.LaxMonoidal.left_unitality_assoc Sx (T b), ← tensorHom_id,
       tensorHom_comp_tensorHom_assoc, id_comp, show ε Sx ≫ (e 0).hom = 𝟙 _ from
         (εIso Sx).hom_inv_id, id_tensorHom, leftUnitor_naturality]
+
 private lemma tateTwistEquivMulIso_assoc (a b c : ℕ) : ((tateTwistEquivMulIso H X ρ n a b).hom ▷
     TT H X ρ n c) ≫ (tateTwistEquivMulIso H X ρ n (a + b) c).hom ≫ eqToHom (congrArg (TT H X ρ n)
     (Nat.add_assoc a b c)) = (α_ _ _ _).hom ≫ (TT H X ρ n a ◁ (tateTwistEquivMulIso H X ρ n b
@@ -736,6 +786,7 @@ private lemma tateTwistEquivMulIso_assoc (a b c : ℕ) : ((tateTwistEquivMulIso 
       X ρ n hn x a (b + c), ← assoc (Sx.obj (T a) ◁ μ Sx (T b) (T c)), ← whiskerLeft_comp,
       ← id_tensorHom, tensorHom_comp_tensorHom_assoc, id_comp, assoc, stalk_tateTwistMulIso H X ρ n
       hn x b c]; exact tensor_leftUnitor_assoc (e a).hom (e b).hom (e c).hom
+
 private lemma braiding_tateTwistEquivMulIso {a b c : ℕ} (hab : a + b = c) (hba : b + a = c) :
     (β_ (TT H X ρ n a) (TT H X ρ n b)).hom ≫ (tateTwistEquivMulIsoOfEq H X ρ n hba).hom =
       (tateTwistEquivMulIsoOfEq H X ρ n hab).hom :=
@@ -753,9 +804,11 @@ private lemma neZero_of_nonempty_isUnit {n : ℕ} (hn : IsUnit (n : Γ(X, ⊤)))
   ⟨fun h0 ↦ ((by subst h0; simpa only [map_natCast] using (hn.map
       (X.fromSpecResidueField x).appTop.hom).map (Scheme.ΓSpecIso _).hom.hom) :
     IsUnit ((0 : ℕ) : X.residueField x)).ne_zero Nat.cast_zero⟩
+
 private lemma isEquivDivZMod_tateTwistEquivSheaf (n : ℕ) [NeZero n] (hn : IsUnit (n : Γ(X, ⊤)))
     (k : ℕ) : IsEquivDivZMod n (TT H X ρ n k) := fun x ↦ divZMod_of_addEquiv n
   (equivStalkTateTwistIso H X ρ n hn x k).symm.toLinearEquiv.toAddEquiv (divZMod_zmodULift n)
+
 /-- Degree-`k` graded summand `H^{2k}_H(X, μ_n^{⊗ k})` of `EquivEvenTateRing`. -/
 @[expose] def EquivEvenTateComp (n : ℕ) (_hn : IsUnit (n : Γ(X, ⊤))) (k : ℕ) : Type u :=
   EquivTateCohom H X ρ n (2 * k) k
@@ -774,17 +827,20 @@ include hn
     map_add' := fun _ _ ↦ by ext _; simp only [LinearMap.comp_apply, LinearMap.add_apply, map_add]
     map_smul' := fun _ _ ↦ by
       ext _; simp only [LinearMap.comp_apply, LinearMap.smul_apply, map_smul, RingHom.id_apply] }
+
 lemma equivTateCup_apply {p q r a b c : ℕ} (hdeg : p + q = r) (htw : a + b = c)
     [PreservesFiniteLimits (tensorLeft (tateTwistEquivSheaf H X ρ n a))] [PreservesFiniteColimits
     (tensorLeft (tateTwistEquivSheaf H X ρ n a))] (α : EquivTateCohom H X ρ n p a) (β :
     EquivTateCohom H X ρ n q b) : equivTateCup H X ρ n hn hdeg htw α β = (yonedaExtCup
       (ZModULift.{u} n) (tateTwistEquivSheaf H X ρ n a) (tateTwistEquivSheaf H X ρ n b) hdeg α
       β).comp (Ext.mk₀ (tateTwistEquivMulIsoOfEq H X ρ n htw).hom) (add_zero r) := rfl
+
 @[simp] theorem equivTateCup_one_left {q b : ℕ} (β : EquivTateCohom H X ρ n q b) :
     equivTateCup H X ρ n hn (zero_add q) (zero_add b) (equivTateOne H X ρ n) β = β := by
   rw [equivTateCup_apply, equivTateOne, tateTwistEquivMulIso_zero_left H X ρ n hn,
     yonedaExtCup_one_left, Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀, Iso.inv_hom_id,
     Ext.comp_mk₀_id]
+
 @[simp] theorem equivTateCup_one_right {p a : ℕ} (α : EquivTateCohom H X ρ n p a) :
     equivTateCup H X ρ n hn (add_zero p) (add_zero a) α (equivTateOne H X ρ n) = α := by
   have hfe := exact_tensorLeft_of_isEquivStalkwiseFlat _
@@ -792,6 +848,7 @@ lemma equivTateCup_apply {p q r a b c : ℕ} (hdeg : p + q = r) (htw : a + b = c
   rw [equivTateCup_apply, equivTateOne, show (tateTwistEquivMulIsoOfEq H X ρ n (add_zero a)).hom =
       (ρ_ (tateTwistEquivSheaf H X ρ n a)).hom from comp_id _, yonedaExtCup_one_right,
     Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀, Iso.inv_hom_id, Ext.comp_mk₀_id]
+
 theorem equivTateCup_assoc {p q r pq qr s a b c ab bc d : ℕ} (hpq : p + q = pq) (hqr : q + r = qr)
     (hpqr : pq + r = s) (hpqr' : p + qr = s) (hab : a + b = ab) (hbc : b + c = bc)
     (habc : ab + c = d) (habc' : a + bc = d) (α : EquivTateCohom H X ρ n p a)
@@ -818,6 +875,7 @@ theorem equivTateCup_assoc {p q r pq qr s a b c ab bc d : ℕ} (hpq : p + q = pq
       eqToHom (congrArg (TT H X ρ n) (Nat.add_assoc a b c)) from rfl, tateTwistEquivMulIso_assoc H
       X ρ n hn a b c, ← Ext.mk₀_comp_mk₀, ← Ext.comp_assoc_of_third_deg_zero _ (Ext.mk₀
       (α_ _ _ _).hom), yonedaExtCup_assoc (ZModULift.{u} n) _ _ _ hpq hqr hpqr hpqr' α β γ]
+
 /-- **Graded Commutativity of Equivariant Étale Tate-Twist Cup Product**. -/
 theorem equivTateCup_comm {p q r a b c : ℕ} (hpq : p + q = r) (hqp : q + p = r) (hab : a + b = c)
     (hba : b + a = c) (α : EquivTateCohom H X ρ n p a) (β : EquivTateCohom H X ρ n q b) :
@@ -839,15 +897,20 @@ theorem equivTateCup_comm {p q r a b c : ℕ} (hpq : p + q = r) (hqp : q + p = r
       have : Subsingleton (U ⟶ TT H X ρ n c) := ⟨fun _ _ ↦ hz.eq_of_tgt _ _⟩
       exact (Ext.addEquiv₀ (X := U) (Y := TT H X ρ n c)).injective.subsingleton.elim _ _
     | succ r => exact (Ext.subsingleton_of_injective (X := U) (I := TT H X ρ n c) r).elim _ _
+
 instance addCommGroupEquivEvenTateComp (k : ℕ) : AddCommGroup (EquivEvenTateComp H X ρ n hn k) :=
   inferInstanceAs (AddCommGroup (EquivTateCohom H X ρ n (2 * k) k))
+
 instance moduleEquivEvenTateComp (k : ℕ) :
     Module (ZModULift.{u} n) (EquivEvenTateComp H X ρ n hn k) :=
   inferInstanceAs (Module (ZModULift.{u} n) (EquivTateCohom H X ρ n (2 * k) k))
+
 instance gOneEquivEvenTateComp : GradedMonoid.GOne (EquivEvenTateComp H X ρ n hn) where
   one := equivTateOne H X ρ n
+
 instance gMulEquivEvenTateComp : GradedMonoid.GMul (EquivEvenTateComp H X ρ n hn) where
   mul {i j} a b := equivTateCup H X ρ n hn (Nat.mul_add 2 i j).symm rfl a b
+
 private lemma equivEvenTate_laws : (∀ a : GradedMonoid (EquivEvenTateComp H X ρ n hn), 1 * a = a) ∧
     (∀ a : GradedMonoid (EquivEvenTateComp H X ρ n hn), a * 1 = a) ∧ (∀ a b c : GradedMonoid
     (EquivEvenTateComp H X ρ n hn), a * b * c = a * (b * c)) ∧ (∀ a b : GradedMonoid
@@ -856,6 +919,7 @@ private lemma equivEvenTate_laws : (∀ a : GradedMonoid (EquivEvenTateComp H X 
     ρ n hn) (fun _ ↦ rfl) (equivTateOne H X ρ n) (fun h1 h2 ↦ equivTateCup H X ρ n hn h1 h2) rfl
     (fun _ _ ↦ rfl) (equivTateCup_one_left H X ρ n hn) (equivTateCup_one_right H X ρ n hn)
     (equivTateCup_assoc H X ρ n hn) (equivTateCup_comm H X ρ n hn)
+
 instance gCommRingEquivEvenTateComp : DirectSum.GCommRing (EquivEvenTateComp H X ρ n hn) where
   one_mul a := by exact (equivEvenTate_laws H X ρ n hn).1 a
   mul_one a := by exact (equivEvenTate_laws H X ρ n hn).2.1 a
@@ -867,11 +931,14 @@ instance gCommRingEquivEvenTateComp : DirectSum.GCommRing (EquivEvenTateComp H X
   natCast_succ m := succ_nsmul _ m; intCast z := z • equivTateOne H X ρ n
   intCast_ofNat m := natCast_zsmul _ m; intCast_negSucc_ofNat m := negSucc_zsmul _ m
   mul_comm a b := by exact (equivEvenTate_laws H X ρ n hn).2.2.2 a b
+
 /-- **Even Equivariant Étale Tate-Twist Cohomology Ring**: `⨁_{k : ℕ} H^{2k}_H(X, μ_n^{⊗ k})`. -/
 abbrev EquivEvenTateRing : Type u := DirectSum ℕ (EquivEvenTateComp H X ρ n hn)
+
 /-- Degree-`k` inclusion `H^{2k}_H(X, μ_n^{⊗ k}) →+ EquivEvenTateRing H X ρ n hn`. -/
 abbrev equivEvenTateOf (k : ℕ) : EquivEvenTateComp H X ρ n hn k →+ EquivEvenTateRing H X ρ n hn :=
   DirectSum.of (EquivEvenTateComp H X ρ n hn) k
+
 theorem equivEvenTateOf_mul {a b : ℕ} (x : EquivEvenTateComp H X ρ n hn a)
     (y : EquivEvenTateComp H X ρ n hn b) : equivEvenTateOf H X ρ n hn a x *
     equivEvenTateOf H X ρ n hn b y = equivEvenTateOf H X ρ n hn (a + b) (equivTateCup H X ρ n hn
@@ -910,6 +977,7 @@ instance instIsIsoEtaComp {C D E : Type*} [Category* C] [Category* D] [Category*
     [MonoidalCategory C] [MonoidalCategory D] [MonoidalCategory E] (Φ : C ⥤ D) (Ψ : D ⥤ E)
     [Φ.OplaxMonoidal] [Ψ.OplaxMonoidal] [IsIso (η Φ)] [IsIso (η Ψ)] : IsIso (η (Φ ⋙ Ψ)) :=
   inferInstanceAs (IsIso (Ψ.map (η Φ) ≫ η Ψ))
+
 /-- Compatibility of `yonedaExtCup` with exact oplax-monoidal functors having `IsIso (η Φ)`. -/
 theorem yonedaExtCup_mapExactOplax {Λ : Type*} [CommRing Λ] {C D : Type*} [Category* C] [Category*
     D] [Abelian C] [Abelian D] [CategoryTheory.Linear Λ C] [CategoryTheory.Linear Λ D]
@@ -997,6 +1065,7 @@ variable (u : EquivEtaleSite H₁ X₁ ρ₁ ⥤ EquivEtaleSite H₂ X₂ ρ₂)
         ← tensorHom_comp_tensorHom_assoc, id_tensorHom,
         ← Functor.LaxMonoidal.right_unitality_assoc F, tensorHom_id, rightUnitor_naturality_assoc,
         Iso.inv_hom_id_app, comp_id] }
+
 /-- Presheaf-level unit formula for `equivPushforwardLaxMonoidal`. -/
 theorem equivPushforward_ε_hom :
     let : (u.sheafPushforwardContinuous (ModuleCat.{u} Λ) (equivEtaleTopology H₁ X₁ ρ₁)
@@ -1017,6 +1086,7 @@ theorem equivPushforward_ε_hom :
     change toSheafify J _ ≫ (LJ.map φ).hom ≫ (adjJ.counit.app (pf.obj (𝟙_ _))).hom = φ
     rw [← assoc, ← toSheafify_naturality J φ, assoc]
     exact (congrArg (φ ≫ ·) (adjJ.right_triangle_components (pf.obj (𝟙_ _)))).trans (comp_id φ)
+
 /-- Presheaf-level tensor formula for `equivPushforwardLaxMonoidal`. -/
 theorem equivPushforward_μ_hom (F G : EquivModSheaf H₂ X₂ ρ₂ Λ) :
     let : (u.sheafPushforwardContinuous (ModuleCat.{u} Λ) (equivEtaleTopology H₁ X₁ ρ₁)
@@ -1052,6 +1122,7 @@ theorem equivSheaf_unit_hom_ext {G : EquivModSheaf H₁ X₁ ρ₁ Λ} {f g : �
   (cancel_epi (η (presheafToSheaf (ETop H₁ X₁ ρ₁) (ModuleCat.{u} Λ)))).mp <|
     ((sheafificationAdjunction (ETop H₁ X₁ ρ₁) (ModuleCat.{u} Λ)).homEquiv _ G).injective <|
       (assoc _ _ _).symm.trans (h.trans (assoc _ _ _))
+
 /-- Extensionality for morphisms out of a tensor product in `EquivModSheaf`. -/
 theorem equivSheaf_tensor_hom_ext {F₁ F₂ G : EquivModSheaf H₁ X₁ ρ₁ Λ} {f g : F₁ ⊗ F₂ ⟶ G}
     (h : μ (sheafToPresheaf (equivEtaleTopology H₁ X₁ ρ₁) (ModuleCat.{u} Λ)) F₁ F₂ ≫ f.hom =
@@ -1083,6 +1154,7 @@ theorem equivPushforward_comp_ε_hom :
   (assoc ..).symm.trans <| (congrArg (· ≫ wL u.op (ε (v.sheafPushforwardContinuous _ _ _)).hom)
     (equivPushforward_ε_hom Λ u)).trans <| (Functor.whiskerLeft_comp u.op _ _).symm.trans
     (congrArg (wL u.op) (equivPushforward_ε_hom Λ v))
+
 /-- Composite pushforward tensor formula for `equivPushforwardLaxMonoidal`. -/
 theorem equivPushforward_comp_μ_hom (A B : EquivModSheaf H₃ X₃ ρ₃ Λ) :
     let : (u.sheafPushforwardContinuous (ModuleCat.{u} Λ) (equivEtaleTopology H₁ X₁ ρ₁)
@@ -1177,6 +1249,7 @@ private lemma isIso_restrict_of_whisker {F₁ : ModSh H₁ X (ρ.comp φ) Λ} {G
         inferInstance; IsIso.of_isIso_comp_left (e.hom.app _) _
     have h2 : IsIso (Φ.presheafFiber.map α ≫ Φ.sheafFiber.map f) := hm ▸ hR
     exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ h1 h2
+
 theorem isIso_ε_equivSheafRestrict_mod :
     let : (equivSheafRestrict ρ φ (ModuleCat.{u} Λ)).LaxMonoidal :=
       equivPushforwardLaxMonoidal Λ (restrictActionFunctor ρ φ)
@@ -1191,6 +1264,7 @@ theorem isIso_ε_equivSheafRestrict_mod :
       from Ψ.presheafFiber.map_comp _ _]; exact @IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance hη
   isIso_restrict_of_whisker Λ ρ φ (ε (equivSheafRestrict ρ φ _)) _ _ _
     (equivPushforward_ε_hom Λ (restrictActionFunctor ρ φ)) (fun _ ↦ hεPt _) hεPt
+
 theorem isIso_μ_equivSheafRestrict_mod (F G : EquivModSheaf H₂ X ρ Λ) :
     let : (equivSheafRestrict ρ φ (ModuleCat.{u} Λ)).LaxMonoidal :=
       equivPushforwardLaxMonoidal Λ (restrictActionFunctor ρ φ)
@@ -1207,6 +1281,7 @@ theorem isIso_μ_equivSheafRestrict_mod (F G : EquivModSheaf H₂ X ρ Λ) :
     exact @IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance hδ
   isIso_restrict_of_whisker Λ ρ φ (μ (equivSheafRestrict ρ φ _) F G) (F.obj ⊗ G.obj) _ _
     (equivPushforward_μ_hom Λ (restrictActionFunctor ρ φ) F G) (fun _ ↦ hμPt _ _ _) (hμPt · F G)
+
 instance monoidalEquivSheafRestrictMod : (equivSheafRestrict ρ φ (ModuleCat.{u} Λ)).Monoidal :=
   let : (equivSheafRestrict ρ φ _).LaxMonoidal := equivPushforwardLaxMonoidal Λ _
   have := isIso_ε_equivSheafRestrict_mod Λ ρ φ; have := isIso_μ_equivSheafRestrict_mod Λ ρ φ
@@ -1218,10 +1293,12 @@ variable {H : Type u} [Group H] {X Y : Scheme.{u}} {ρX : H →* Aut X} {ρY : H
 instance laxMonoidalEquivBaseChangeSheafPushforwardMod : ((equivBaseChangeFunctor f
     hρ).sheafPushforwardContinuous (ModuleCat.{u} Λ) (equivEtaleTopology H Y ρY) (equivEtaleTopology
     H X ρX)).LaxMonoidal := equivPushforwardLaxMonoidal Λ (equivBaseChangeFunctor f hρ)
+
 instance oplaxMonoidalEquivBaseChangeSheafPullbackMod : ((equivBaseChangeFunctor f
     hρ).sheafPullback (ModuleCat.{u} Λ) (equivEtaleTopology H Y ρY) (equivEtaleTopology H X
     ρX)).OplaxMonoidal := ((equivBaseChangeFunctor f hρ).sheafAdjunctionContinuous (ModuleCat.{u} Λ)
     (equivEtaleTopology H Y ρY) (equivEtaleTopology H X ρX)).leftAdjointOplaxMonoidal
+
 instance isIso_η_equivBaseChange_sheafPullback_mod : IsIso (η ((equivBaseChangeFunctor f
     hρ).sheafPullback (ModuleCat.{u} Λ) (equivEtaleTopology H Y ρY) (equivEtaleTopology H X
     ρX))) := by

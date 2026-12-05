@@ -68,8 +68,10 @@ def ketBra (ψ : EuclideanSpace 𝕜 d) : Matrix d d 𝕜 := Matrix.vecMulVec ψ
 
 theorem ketBra_def (ψ : EuclideanSpace 𝕜 d) :
     ketBra ψ = Matrix.vecMulVec ψ.ofLp (star ψ.ofLp) := by rfl
+
 @[simp, grind =] theorem ketBra_apply (ψ : EuclideanSpace 𝕜 d) (i j : d) :
     ketBra ψ i j = ψ.ofLp i * star (ψ.ofLp j) := by simp [ketBra_def, vecMulVec_apply]
+
 @[simp, grind =] theorem ketBra_zero : ketBra (0 : EuclideanSpace 𝕜 d) = 0 := by ext i j; simp
 
 /-- Scaling `ψ` by `c : 𝕜` scales `ketBra ψ` by `‖c‖ ^ 2`. -/
@@ -163,12 +165,16 @@ def IsFinitePOVM (M : κ → Matrix d d 𝕜) : Prop := (∀ k, (M k).PosSemidef
 
 theorem isFinitePOVM_def (M : κ → Matrix d d 𝕜) :
     IsFinitePOVM M = ((∀ k, (M k).PosSemidef) ∧ ∑ k, M k = 1) := by rfl
+
 @[simp, grind =] theorem isFinitePOVM_iff {M : κ → Matrix d d 𝕜} :
     IsFinitePOVM M ↔ (∀ k, (M k).PosSemidef) ∧ ∑ k, M k = 1 := by rfl
+
 theorem IsFinitePOVM.posSemidef {M : κ → Matrix d d 𝕜} (hM : IsFinitePOVM M) (k : κ) :
     (M k).PosSemidef := hM.1 k
+
 theorem IsFinitePOVM.isHermitian {M : κ → Matrix d d 𝕜} (hM : IsFinitePOVM M) (k : κ) :
     (M k).IsHermitian := (hM.1 k).isHermitian
+
 theorem IsFinitePOVM.sum_eq_one {M : κ → Matrix d d 𝕜} (hM : IsFinitePOVM M) : ∑ k, M k = 1 := hM.2
 
 variable [Fintype κ'] in
@@ -223,6 +229,7 @@ def ensembleAvgState [Fintype ι] (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜
 
 theorem ensembleAvgState_def [Fintype ι] (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜) :
     ensembleAvgState π ρ = ∑ j, π j • ρ j := by rfl
+
 @[simp, grind =] theorem ensembleAvgState_apply [Fintype ι] (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜)
     (a b : d) : ensembleAvgState π ρ a b = ∑ j, π j • ρ j a b := by
   simp [ensembleAvgState_def, Matrix.sum_apply]
@@ -233,6 +240,7 @@ variable [Fintype d]
 def bornProb (ρ E : Matrix d d 𝕜) : ℝ := RCLike.re (ρ * E).trace
 
 theorem bornProb_def (ρ E : Matrix d d 𝕜) : bornProb ρ E = RCLike.re (ρ * E).trace := by rfl
+
 @[simp, grind =] theorem bornProb_apply (ρ E : Matrix d d 𝕜) :
     bornProb ρ E = RCLike.re (ρ * E).trace := by rfl
 
@@ -279,12 +287,16 @@ def IsQuantumEnsemble (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜) : Prop :=
 
 theorem isQuantumEnsemble_def (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜) :
     IsQuantumEnsemble π ρ = ((∀ j, 0 ≤ π j) ∧ ∑ j, π j = 1 ∧ ∀ j, (ρ j).IsDensityMatrix) := by rfl
+
 @[simp, grind =] theorem isQuantumEnsemble_iff {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜} :
     IsQuantumEnsemble π ρ ↔ (∀ j, 0 ≤ π j) ∧ ∑ j, π j = 1 ∧ ∀ j, (ρ j).IsDensityMatrix := by rfl
+
 theorem IsQuantumEnsemble.prob_nonneg {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜}
     (h : IsQuantumEnsemble π ρ) (j : ι) : 0 ≤ π j := h.1 j
+
 theorem IsQuantumEnsemble.sum_prob_eq_one {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜}
     (h : IsQuantumEnsemble π ρ) : ∑ j, π j = 1 := h.2.1
+
 theorem IsQuantumEnsemble.isDensityMatrix {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜}
     (h : IsQuantumEnsemble π ρ) (j : ι) : (ρ j).IsDensityMatrix := h.2.2 j
 
@@ -533,9 +545,11 @@ theorem ensembleMutualInfoLog2_unique_one {π : ι → ℝ} {ρ : ι → Matrix 
 outcome cardinalities `n : ℕ` and POVMs `M : Fin n → Matrix d d 𝕜`. -/
 def accessibleInfoSet (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜) : Set ℝ :=
   {v : ℝ | ∃ (n : ℕ) (M : Fin n → Matrix d d 𝕜), IsFinitePOVM M ∧ v = ensembleMutualInfo π ρ M}
+
 theorem accessibleInfoSet_def (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜) :
     accessibleInfoSet π ρ = {v : ℝ | ∃ (n : ℕ) (M : Fin n → Matrix d d 𝕜),
       IsFinitePOVM M ∧ v = ensembleMutualInfo π ρ M} := by rfl
+
 @[simp, grind =] theorem mem_accessibleInfoSet_iff {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜} {v : ℝ} :
     v ∈ accessibleInfoSet π ρ ↔
       ∃ (n : ℕ) (M : Fin n → Matrix d d 𝕜), IsFinitePOVM M ∧ v = ensembleMutualInfo π ρ M := by rfl
@@ -543,12 +557,14 @@ theorem accessibleInfoSet_def (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜) :
 /-- The *accessible information* (in nats) of `(π, ρ)`, defined as the supremum of
 `ensembleMutualInfo π ρ M` over all `n : ℕ` and POVMs `M : Fin n → Matrix d d 𝕜`. -/
 def accessibleInfo (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜) : ℝ := sSup (accessibleInfoSet π ρ)
+
 theorem accessibleInfo_def (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜) :
     accessibleInfo π ρ = sSup {v : ℝ | ∃ (n : ℕ) (M : Fin n → Matrix d d 𝕜),
       IsFinitePOVM M ∧ v = ensembleMutualInfo π ρ M} := by rfl
 
 /-- The *accessible information* in bits (base-2 logarithm) of `(π, ρ)`. -/
 def accessibleInfoLog2 (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜) : ℝ := accessibleInfo π ρ / Real.log 2
+
 theorem accessibleInfoLog2_def (π : ι → ℝ) (ρ : ι → Matrix d d 𝕜) :
     accessibleInfoLog2 π ρ = accessibleInfo π ρ / Real.log 2 := by rfl
 
@@ -589,6 +605,7 @@ theorem accessibleInfo_nonneg {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜} (h
     0 ≤ accessibleInfo π ρ := by
   rw [← ensembleMutualInfo_unique_one hens]
   exact ensembleMutualInfo_le_accessibleInfo hens isFinitePOVM_unique_one
+
 /-- Base-2 accessible information of a quantum state ensemble is nonnegative. -/
 theorem accessibleInfoLog2_nonneg {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜}
     (hens : IsQuantumEnsemble π ρ) : 0 ≤ accessibleInfoLog2 π ρ :=
@@ -621,11 +638,13 @@ theorem accessibleInfoLog2_le_iff {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜
 theorem accessibleInfo_le_prior_entropy {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜}
     (hens : IsQuantumEnsemble π ρ) : accessibleInfo π ρ ≤ ∑ j, Real.negMulLog (π j) :=
   (accessibleInfo_le_iff hens).mpr fun _ _ hM ↦ ensembleMutualInfo_le_prior_entropy hens hM
+
 /-- Accessible information (in nats) is bounded above by `log (Fintype.card ι)`. -/
 theorem accessibleInfo_le_log_card {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜}
     (hens : IsQuantumEnsemble π ρ) : accessibleInfo π ρ ≤ Real.log (Fintype.card ι) :=
   (accessibleInfo_le_prior_entropy hens).trans
     (sum_negMulLog_le_log_card hens.prob_nonneg hens.sum_prob_eq_one)
+
 /-- Base-2 accessible information is bounded above by `log₂ (Fintype.card ι)`. -/
 theorem accessibleInfoLog2_le_logb_card {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜}
     (hens : IsQuantumEnsemble π ρ) : accessibleInfoLog2 π ρ ≤ Real.logb 2 (Fintype.card ι) := by
@@ -643,6 +662,7 @@ theorem accessibleInfo_eq_of_isFinitePOVM_of_le {π : ι → ℝ} {ρ : ι → M
     accessibleInfo π ρ = B :=
   le_antisymm ((accessibleInfo_le_iff hens).mpr hle)
     (hatt ▸ ensembleMutualInfo_le_accessibleInfo hens hM₀)
+
 variable [Fintype κ] in
 /-- Optimality criterion for `accessibleInfoLog2`: if `M₀` attains `B` and every finite POVM has
 base-2 mutual information at most `B`, then `accessibleInfoLog2 π ρ = B`. -/
@@ -799,6 +819,7 @@ theorem accessibleInfo_const_eq_zero {π : ι → ℝ} {ρ : ι → Matrix d d �
   accessibleInfo_eq_of_isFinitePOVM_of_le hens isFinitePOVM_unique_one
     (ensembleMutualInfo_unique_one hens)
     fun _ _ hM ↦ (ensembleMutualInfo_const_eq_zero hens hM hconst).le
+
 /-- When all states in a quantum ensemble are identical, `accessibleInfoLog2` equals `0`. -/
 theorem accessibleInfoLog2_const_eq_zero {π : ι → ℝ} {ρ : ι → Matrix d d 𝕜}
     (hens : IsQuantumEnsemble π ρ) (hconst : ∃ σ, ∀ j, ρ j = σ) : accessibleInfoLog2 π ρ = 0 := by
@@ -834,6 +855,7 @@ theorem ensembleMutualInfo_orthonormalBasis (b : OrthonormalBasis d 𝕜 (Euclid
   simp_rw [hmarg, hdiag, add_sub_cancel_right, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     Real.negMulLog, Real.log_inv]
   field_simp [hcard]
+
 /-- Base-2 mutual information of a uniform orthonormal pure-state ensemble under its matching
 projective POVM equals `log₂ (Fintype.card d)`. -/
 theorem ensembleMutualInfoLog2_orthonormalBasis (b : OrthonormalBasis d 𝕜 (EuclideanSpace 𝕜 d)) :
@@ -852,6 +874,7 @@ theorem accessibleInfo_orthonormalBasis (b : OrthonormalBasis d 𝕜 (EuclideanS
     isQuantumEnsemble_uniform_pure fun j ↦ b.orthonormal.1 j
   exact accessibleInfo_eq_of_isFinitePOVM_of_le hens (isFinitePOVM_orthonormalBasis b)
     (ensembleMutualInfo_orthonormalBasis b) fun _ _ hM ↦ ensembleMutualInfo_le_log_card hens hM
+
 /-- Base-2 accessible information of a uniform orthonormal pure-state ensemble equals
 `log₂ (Fintype.card d)`. -/
 theorem accessibleInfoLog2_orthonormalBasis (b : OrthonormalBasis d 𝕜 (EuclideanSpace 𝕜 d)) :

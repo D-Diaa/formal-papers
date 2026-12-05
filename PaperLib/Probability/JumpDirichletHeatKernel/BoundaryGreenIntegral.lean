@@ -49,7 +49,9 @@ namespace ProbabilityTheory
 section Helpers
 
 private noncomputable abbrev bw (α A t : ℝ) : ℝ := (min 1 (A / min 1 (t ^ α⁻¹))) ^ (α / 2)
+
 private noncomputable abbrev sbw (α A t : ℝ) : ℝ := (min 1 (A / t ^ α⁻¹)) ^ (α / 2)
+
 private noncomputable abbrev psk (d : ℕ) (α r t : ℝ) : ℝ :=
   min (t ^ (-(d : ℝ) / α)) (t * r ^ (-(d : ℝ) - α))
 
@@ -153,15 +155,20 @@ private lemma setIntegral_Ioc_const_mul {a b c : ℝ} (hab : a ≤ b) :
 
 private lemma mul_mul_le_mul_mul {a b x y : ℝ} (hab : a ≤ b) (hx : 0 ≤ x) (hy : 0 ≤ y) :
     a * x * y ≤ b * x * y := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hab hx) hy
+
 private lemma rpow_min_one_nonneg {α x : ℝ} (hx : 0 ≤ x) : 0 ≤ (min 1 x) ^ (α / 2) :=
   Real.rpow_nonneg (le_min zero_le_one hx) _
+
 private lemma rpow_min_one_le_one {α x : ℝ} (hα : 0 ≤ α) (hx : 0 ≤ x) : (min 1 x) ^ (α / 2) ≤ 1 :=
   Real.rpow_le_one (le_min zero_le_one hx) (min_le_left _ _) (by linarith)
+
 private lemma measurable_globalBW (α A : ℝ) : Measurable (bw α A) :=
   (measurable_const.min (measurable_const.div
     (measurable_const.min (measurable_id.pow_const _)))).pow_const _
+
 private lemma measurable_smallBW (α A : ℝ) : Measurable (sbw α A) :=
   (measurable_const.min (measurable_const.div (measurable_id.pow_const _))).pow_const _
+
 private lemma globalBW_nonneg {α A t : ℝ} (ht : 0 ≤ t) (hA : 0 ≤ A) : 0 ≤ bw α A t :=
   rpow_min_one_nonneg (div_nonneg hA (le_min zero_le_one (Real.rpow_nonneg ht α⁻¹)))
 

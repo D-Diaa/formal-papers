@@ -307,10 +307,13 @@ def ofCoords (x₁ x₂ x₃ x₄ : R) : FourDimNonLie R := ⟨x₁, x₂, x₃,
 
 /-- First coordinate of `ofCoords x₁ x₂ x₃ x₄`. -/
 @[simp] theorem ofCoords_c₁ (x₁ x₂ x₃ x₄ : R) : (ofCoords x₁ x₂ x₃ x₄).c₁ = x₁ := by rfl
+
 /-- Second coordinate of `ofCoords x₁ x₂ x₃ x₄`. -/
 @[simp] theorem ofCoords_c₂ (x₁ x₂ x₃ x₄ : R) : (ofCoords x₁ x₂ x₃ x₄).c₂ = x₂ := by rfl
+
 /-- Third coordinate of `ofCoords x₁ x₂ x₃ x₄`. -/
 @[simp] theorem ofCoords_c₃ (x₁ x₂ x₃ x₄ : R) : (ofCoords x₁ x₂ x₃ x₄).c₃ = x₃ := by rfl
+
 /-- Fourth coordinate of `ofCoords x₁ x₂ x₃ x₄`. -/
 @[simp] theorem ofCoords_c₄ (x₁ x₂ x₃ x₄ : R) : (ofCoords x₁ x₂ x₃ x₄).c₄ = x₄ := by rfl
 
@@ -336,88 +339,125 @@ instance instModule [CommRing R] : Module R (FourDimNonLie R) :=
 
 /-- First coordinate of `0 : FourDimNonLie R`. -/
 @[simp] theorem zero_c₁ [CommRing R] : (0 : FourDimNonLie R).c₁ = 0 := by rfl
+
 /-- Second coordinate of `0 : FourDimNonLie R`. -/
 @[simp] theorem zero_c₂ [CommRing R] : (0 : FourDimNonLie R).c₂ = 0 := by rfl
+
 /-- Third coordinate of `0 : FourDimNonLie R`. -/
 @[simp] theorem zero_c₃ [CommRing R] : (0 : FourDimNonLie R).c₃ = 0 := by rfl
+
 /-- Fourth coordinate of `0 : FourDimNonLie R`. -/
 @[simp] theorem zero_c₄ [CommRing R] : (0 : FourDimNonLie R).c₄ = 0 := by rfl
+
 /-- First coordinate of `x + y`. -/
 @[simp] theorem add_c₁ [CommRing R] (x y : FourDimNonLie R) : (x + y).c₁ = x.c₁ + y.c₁ := by rfl
+
 /-- Second coordinate of `x + y`. -/
 @[simp] theorem add_c₂ [CommRing R] (x y : FourDimNonLie R) : (x + y).c₂ = x.c₂ + y.c₂ := by rfl
+
 /-- Third coordinate of `x + y`. -/
 @[simp] theorem add_c₃ [CommRing R] (x y : FourDimNonLie R) : (x + y).c₃ = x.c₃ + y.c₃ := by rfl
+
 /-- Fourth coordinate of `x + y`. -/
 @[simp] theorem add_c₄ [CommRing R] (x y : FourDimNonLie R) : (x + y).c₄ = x.c₄ + y.c₄ := by rfl
+
 /-- First coordinate of `-x`. -/
 @[simp] theorem neg_c₁ [CommRing R] (x : FourDimNonLie R) : (-x).c₁ = -x.c₁ := by rfl
+
 /-- Second coordinate of `-x`. -/
 @[simp] theorem neg_c₂ [CommRing R] (x : FourDimNonLie R) : (-x).c₂ = -x.c₂ := by rfl
+
 /-- Third coordinate of `-x`. -/
 @[simp] theorem neg_c₃ [CommRing R] (x : FourDimNonLie R) : (-x).c₃ = -x.c₃ := by rfl
+
 /-- Fourth coordinate of `-x`. -/
 @[simp] theorem neg_c₄ [CommRing R] (x : FourDimNonLie R) : (-x).c₄ = -x.c₄ := by rfl
+
 /-- First coordinate of `x - y`. -/
 @[simp] theorem sub_c₁ [CommRing R] (x y : FourDimNonLie R) : (x - y).c₁ = x.c₁ - y.c₁ := by rfl
+
 /-- Second coordinate of `x - y`. -/
 @[simp] theorem sub_c₂ [CommRing R] (x y : FourDimNonLie R) : (x - y).c₂ = x.c₂ - y.c₂ := by rfl
+
 /-- Third coordinate of `x - y`. -/
 @[simp] theorem sub_c₃ [CommRing R] (x y : FourDimNonLie R) : (x - y).c₃ = x.c₃ - y.c₃ := by rfl
+
 /-- Fourth coordinate of `x - y`. -/
 @[simp] theorem sub_c₄ [CommRing R] (x y : FourDimNonLie R) : (x - y).c₄ = x.c₄ - y.c₄ := by rfl
+
 /-- First coordinate of `r • x`. -/
 @[simp] theorem smul_c₁ [CommRing R] (r : R) (x : FourDimNonLie R) :
     (r • x).c₁ = r • x.c₁ := by rfl
+
 /-- Second coordinate of `r • x`. -/
 @[simp] theorem smul_c₂ [CommRing R] (r : R) (x : FourDimNonLie R) :
     (r • x).c₂ = r • x.c₂ := by rfl
+
 /-- Third coordinate of `r • x`. -/
 @[simp] theorem smul_c₃ [CommRing R] (r : R) (x : FourDimNonLie R) :
     (r • x).c₃ = r • x.c₃ := by rfl
+
 /-- Fourth coordinate of `r • x`. -/
 @[simp] theorem smul_c₄ [CommRing R] (r : R) (x : FourDimNonLie R) :
     (r • x).c₄ = r • x.c₄ := by rfl
 
 /-- Standard basis vector `e₁ = (1, 0, 0, 0)`. -/
 def e₁ [Zero R] [One R] : FourDimNonLie R := ofCoords 1 0 0 0
+
 /-- Standard basis vector `e₂ = (0, 1, 0, 0)`. -/
 def e₂ [Zero R] [One R] : FourDimNonLie R := ofCoords 0 1 0 0
+
 /-- Standard basis vector `e₃ = (0, 0, 1, 0)`. -/
 def e₃ [Zero R] [One R] : FourDimNonLie R := ofCoords 0 0 1 0
+
 /-- Standard basis vector `e₄ = (0, 0, 0, 1)`. -/
 def e₄ [Zero R] [One R] : FourDimNonLie R := ofCoords 0 0 0 1
 
 /-- First coordinate of `e₁`. -/
 @[simp] theorem e₁_c₁ [Zero R] [One R] : (e₁ : FourDimNonLie R).c₁ = 1 := by rfl
+
 /-- Second coordinate of `e₁`. -/
 @[simp] theorem e₁_c₂ [Zero R] [One R] : (e₁ : FourDimNonLie R).c₂ = 0 := by rfl
+
 /-- Third coordinate of `e₁`. -/
 @[simp] theorem e₁_c₃ [Zero R] [One R] : (e₁ : FourDimNonLie R).c₃ = 0 := by rfl
+
 /-- Fourth coordinate of `e₁`. -/
 @[simp] theorem e₁_c₄ [Zero R] [One R] : (e₁ : FourDimNonLie R).c₄ = 0 := by rfl
+
 /-- First coordinate of `e₂`. -/
 @[simp] theorem e₂_c₁ [Zero R] [One R] : (e₂ : FourDimNonLie R).c₁ = 0 := by rfl
+
 /-- Second coordinate of `e₂`. -/
 @[simp] theorem e₂_c₂ [Zero R] [One R] : (e₂ : FourDimNonLie R).c₂ = 1 := by rfl
+
 /-- Third coordinate of `e₂`. -/
 @[simp] theorem e₂_c₃ [Zero R] [One R] : (e₂ : FourDimNonLie R).c₃ = 0 := by rfl
+
 /-- Fourth coordinate of `e₂`. -/
 @[simp] theorem e₂_c₄ [Zero R] [One R] : (e₂ : FourDimNonLie R).c₄ = 0 := by rfl
+
 /-- First coordinate of `e₃`. -/
 @[simp] theorem e₃_c₁ [Zero R] [One R] : (e₃ : FourDimNonLie R).c₁ = 0 := by rfl
+
 /-- Second coordinate of `e₃`. -/
 @[simp] theorem e₃_c₂ [Zero R] [One R] : (e₃ : FourDimNonLie R).c₂ = 0 := by rfl
+
 /-- Third coordinate of `e₃`. -/
 @[simp] theorem e₃_c₃ [Zero R] [One R] : (e₃ : FourDimNonLie R).c₃ = 1 := by rfl
+
 /-- Fourth coordinate of `e₃`. -/
 @[simp] theorem e₃_c₄ [Zero R] [One R] : (e₃ : FourDimNonLie R).c₄ = 0 := by rfl
+
 /-- First coordinate of `e₄`. -/
 @[simp] theorem e₄_c₁ [Zero R] [One R] : (e₄ : FourDimNonLie R).c₁ = 0 := by rfl
+
 /-- Second coordinate of `e₄`. -/
 @[simp] theorem e₄_c₂ [Zero R] [One R] : (e₄ : FourDimNonLie R).c₂ = 0 := by rfl
+
 /-- Third coordinate of `e₄`. -/
 @[simp] theorem e₄_c₃ [Zero R] [One R] : (e₄ : FourDimNonLie R).c₃ = 0 := by rfl
+
 /-- Fourth coordinate of `e₄`. -/
 @[simp] theorem e₄_c₄ [Zero R] [One R] : (e₄ : FourDimNonLie R).c₄ = 1 := by rfl
 

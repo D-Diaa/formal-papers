@@ -56,8 +56,11 @@ namespace DaubechiesD4
 section Helpers
 
 private lemma sqrt_two_ne_zero : Real.sqrt 2 ≠ 0 := by positivity
+
 private lemma sq_sqrt_two : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+
 private lemma sq_sqrt_three : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+
 private lemma mul_self_sqrt_two : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
 
 private lemma sum_fin_two_mul {M : Type*} [AddCommMonoid M] (n : ℕ) (f : Fin (2 * n) → M) :
@@ -220,10 +223,13 @@ theorem d4Low_def :
 
 /-- Value of `DaubechiesD4.d4Low 0`. -/
 @[simp, grind =] theorem d4Low_zero : d4Low 0 = (1 + Real.sqrt 3) / (4 * Real.sqrt 2) := by rfl
+
 /-- Value of `DaubechiesD4.d4Low 1`. -/
 @[simp, grind =] theorem d4Low_one : d4Low 1 = (3 + Real.sqrt 3) / (4 * Real.sqrt 2) := by rfl
+
 /-- Value of `DaubechiesD4.d4Low 2`. -/
 @[simp, grind =] theorem d4Low_two : d4Low 2 = (3 - Real.sqrt 3) / (4 * Real.sqrt 2) := by rfl
+
 /-- Value of `DaubechiesD4.d4Low 3`. -/
 @[simp, grind =] theorem d4Low_three : d4Low 3 = (1 - Real.sqrt 3) / (4 * Real.sqrt 2) := by rfl
 
@@ -246,10 +252,13 @@ theorem d4High_def :
 
 /-- Value of `DaubechiesD4.d4High 0`. -/
 @[simp, grind =] theorem d4High_zero : d4High 0 = (1 - Real.sqrt 3) / (4 * Real.sqrt 2) := by rfl
+
 /-- Value of `DaubechiesD4.d4High 1`. -/
 @[simp, grind =] theorem d4High_one : d4High 1 = -(3 - Real.sqrt 3) / (4 * Real.sqrt 2) := by rfl
+
 /-- Value of `DaubechiesD4.d4High 2`. -/
 @[simp, grind =] theorem d4High_two : d4High 2 = (3 + Real.sqrt 3) / (4 * Real.sqrt 2) := by rfl
+
 /-- Value of `DaubechiesD4.d4High 3`. -/
 @[simp, grind =] theorem d4High_three : d4High 3 = -(1 + Real.sqrt 3) / (4 * Real.sqrt 2) := by rfl
 

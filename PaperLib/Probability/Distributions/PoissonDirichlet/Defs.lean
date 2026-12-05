@@ -61,30 +61,40 @@ section InfiniteSimplex
 /-- The infinite-dimensional probability simplex $\nabla_\infty \subseteq \mathbb{R}^{\mathbb{N}}$
 of nonnegative sequences `w : ℕ → ℝ` satisfying `HasSum w 1`. -/
 def infiniteSimplex : Set (ℕ → ℝ) := {w | (∀ n, 0 ≤ w n) ∧ HasSum w 1}
+
 /-- Defining equation for `PaperLib.ProbabilityTheory.infiniteSimplex`. -/
 theorem infiniteSimplex_def : infiniteSimplex = {w : ℕ → ℝ | (∀ n, 0 ≤ w n) ∧ HasSum w 1} := by rfl
+
 @[grind =] theorem mem_infiniteSimplex_iff {w : ℕ → ℝ} :
     w ∈ infiniteSimplex ↔ (∀ n, 0 ≤ w n) ∧ HasSum w 1 := Iff.rfl
+
 /-- Every coordinate of an element of `infiniteSimplex` is nonnegative. -/
 theorem nonneg_of_mem_infiniteSimplex {w : ℕ → ℝ} (hw : w ∈ infiniteSimplex) (n : ℕ) : 0 ≤ w n :=
   hw.1 n
+
 /-- Every element of `infiniteSimplex` has unconditional sum `1`. -/
 theorem hasSum_of_mem_infiniteSimplex {w : ℕ → ℝ} (hw : w ∈ infiniteSimplex) : HasSum w 1 := hw.2
+
 /-- Every element of `infiniteSimplex` is unconditionally summable. -/
 theorem summable_of_mem_infiniteSimplex {w : ℕ → ℝ} (hw : w ∈ infiniteSimplex) : Summable w :=
   hw.2.summable
+
 /-- The `tsum` of an element of `infiniteSimplex` equals `1`. -/
 theorem tsum_eq_one_of_mem_infiniteSimplex {w : ℕ → ℝ} (hw : w ∈ infiniteSimplex) :
     ∑' n, w n = 1 := hw.2.tsum_eq
+
 /-- Every coordinate of an element of `infiniteSimplex` is bounded above by `1`. -/
 theorem le_one_of_mem_infiniteSimplex {w : ℕ → ℝ} (hw : w ∈ infiniteSimplex) (n : ℕ) : w n ≤ 1 :=
   (hw.2.summable.le_tsum n fun k _ ↦ hw.1 k).trans_eq hw.2.tsum_eq
+
 /-- The range of any element of `infiniteSimplex` is bounded above in `ℝ`. -/
 theorem bddAbove_range_of_mem_infiniteSimplex {w : ℕ → ℝ} (hw : w ∈ infiniteSimplex) :
     BddAbove (Set.range w) := ⟨1, forall_mem_range.mpr (le_one_of_mem_infiniteSimplex hw)⟩
+
 /-- Every element of `infiniteSimplex` converges to `0` as `n → ∞`. -/
 theorem tendsto_atTop_nhds_zero_of_mem_infiniteSimplex {w : ℕ → ℝ} (hw : w ∈ infiniteSimplex) :
     Tendsto w atTop (𝓝 0) := hw.2.summable.tendsto_atTop_zero
+
 /-- Every element of `infiniteSimplex` has summable squares. -/
 theorem summable_sq_of_mem_infiniteSimplex {w : ℕ → ℝ} (hw : w ∈ infiniteSimplex) :
     Summable fun n ↦ (w n) ^ 2 :=
@@ -367,15 +377,18 @@ private lemma hasSum_comp_decreasingRearrangement {ι : Type*} {r : ι → ℝ}
 theorem hasSum_decreasingRearrangement {ι : Type*} {r : ι → ℝ} (hr0 : ∀ i, 0 ≤ r i)
     (hsum : Summable r) : HasSum (TauCeti.decreasingRearrangement r) (∑' i, r i) :=
   hasSum_comp_decreasingRearrangement hr0 hsum (g := id) rfl hsum.hasSum
+
 /-- For any nonnegative summable family `r : ι → ℝ`, `TauCeti.decreasingRearrangement r` is
 summable. -/
 theorem summable_decreasingRearrangement {ι : Type*} {r : ι → ℝ} (hr0 : ∀ i, 0 ≤ r i)
     (hsum : Summable r) : Summable (TauCeti.decreasingRearrangement r) :=
   (hasSum_decreasingRearrangement hr0 hsum).summable
+
 /-- **Sum preservation under `decreasingRearrangement`.** -/
 theorem tsum_decreasingRearrangement {ι : Type*} {r : ι → ℝ} (hr0 : ∀ i, 0 ≤ r i)
     (hsum : Summable r) : ∑' n, TauCeti.decreasingRearrangement r n = ∑' i, r i :=
   (hasSum_decreasingRearrangement hr0 hsum).tsum_eq
+
 /-- **Squared-sum ($\ell^2$) preservation under `decreasingRearrangement`.** -/
 theorem tsum_sq_decreasingRearrangement {ι : Type*} {r : ι → ℝ} (hr0 : ∀ i, 0 ≤ r i)
     (hsum : Summable r) : ∑' n, (TauCeti.decreasingRearrangement r n) ^ 2 = ∑' i, (r i) ^ 2 := by
@@ -384,6 +397,7 @@ theorem tsum_sq_decreasingRearrangement {ι : Type*} {r : ι → ℝ} (hr0 : ∀
       simpa only [sq] using mul_le_mul_of_nonneg_right (hsum.le_tsum i fun j _ ↦ hr0 j) (hr0 i)
   exact (hasSum_comp_decreasingRearrangement hr0 hsum (g := fun x ↦ x ^ 2) (by norm_num)
     hsum_sq.hasSum).tsum_eq
+
 /-- `TauCeti.decreasingRearrangement` maps `infiniteSimplex` into `infiniteSimplex`. -/
 theorem decreasingRearrangement_mem_infiniteSimplex {w : ℕ → ℝ} (hw : w ∈ infiniteSimplex) :
     TauCeti.decreasingRearrangement w ∈ infiniteSimplex :=
@@ -556,6 +570,7 @@ theorem map_discreteSimplexMeasure_decreasingRearrangement_of_summable (H : Meas
     laplaceFunctional_infinitePi_discreteSimplexMeasure H _ hf]
   exact tprod_decreasingRearrangement hw0 hsum
     (g := fun t ↦ ∫⁻ x, (ENNReal.expNeg (ENNReal.ofReal t * f x) : ℝ≥0∞) ∂H) (by simp)
+
 /-- **Equal i.i.d.-atom Giry law on `infiniteSimplex`.** -/
 theorem map_discreteSimplexMeasure_decreasingRearrangement (H : Measure E)
     [IsProbabilityMeasure H] {w : ℕ → ℝ} (hw : w ∈ infiniteSimplex) :
@@ -563,17 +578,20 @@ theorem map_discreteSimplexMeasure_decreasingRearrangement (H : Measure E)
         (discreteSimplexMeasure (TauCeti.decreasingRearrangement w)) =
       (Measure.infinitePi fun _ : ℕ ↦ H).map (discreteSimplexMeasure w) :=
   map_discreteSimplexMeasure_decreasingRearrangement_of_summable H hw.1 hw.2.summable
+
 /-- Singleton evaluation of `discreteSimplexMeasure w ζ` along injective `ζ : ℕ → E`. -/
 theorem discreteSimplexMeasure_singleton_apply [MeasurableSingletonClass E] (w : ℕ → ℝ)
     {ζ : ℕ → E} (hζ : Function.Injective ζ) (n : ℕ) :
     discreteSimplexMeasure w ζ {ζ n} = ENNReal.ofReal (w n) := by
   rw [discreteSimplexMeasure_apply w ζ (measurableSet_singleton (ζ n)),
     tsum_eq_single n fun k hk ↦ by simp [hζ.ne hk]]; simp
+
 /-- **Atom weight recovery** `(discreteSimplexMeasure w ζ).real {ζ n} = w n` for injective `ζ`. -/
 theorem discreteSimplexMeasure_real_singleton_apply [MeasurableSingletonClass E] {w : ℕ → ℝ}
     (hw0 : ∀ k, 0 ≤ w k) {ζ : ℕ → E} (hζ : Function.Injective ζ) (n : ℕ) :
     (discreteSimplexMeasure w ζ).real {ζ n} = w n := by
   rw [measureReal_def, discreteSimplexMeasure_singleton_apply w hζ n, ENNReal.toReal_ofReal (hw0 n)]
+
 /-- **Singleton-mass rearrangement recovery.** For nonnegative summable weights `w` and injective
 `ζ : ℕ → E`, `decreasingRearrangement (x ↦ (discreteSimplexMeasure w ζ).real {x}) =
 decreasingRearrangement w`. -/
@@ -595,6 +613,7 @@ theorem decreasingRearrangement_real_singleton_discreteSimplexMeasure [Measurabl
       by_contra hnot; exact hx.ne' (hr_out hnot)
   rw [← hsub, ← decreasingRearrangement_comp_equiv (Equiv.ofInjective ζ hζ)]
   congr 1; ext n; exact hr_apply n
+
 /-- **Product diagonal collision mass.** When `{p : E × E | p.1 = p.2}` is measurable,
 `w ∈ infiniteSimplex`, and `ζ` is injective, `((discreteSimplexMeasure w ζ).prod
 (discreteSimplexMeasure w ζ)).real {p | p.1 = p.2} = ∑' n, (w n) ^ 2`. -/
@@ -625,39 +644,50 @@ section GemAndPoissonDirichlet
 /-- Joint measurability of `sethuramanWeight : (ℕ → ℝ) → (ℕ → ℝ)`. -/
 @[fun_prop] theorem measurable_sethuramanWeight_pi : Measurable sethuramanWeight :=
   measurable_pi_iff.mpr measurable_sethuramanWeight
+
 /-- **GEM stick-proportion product law.** Infinite product of
 `betaMeasure (1 - α) (θ + ((n : ℝ) + 1) * α)` when `0 ≤ α < 1` and `-α < θ`, and `0` otherwise. -/
 def gemStickLaw (α θ : ℝ) : Measure (ℕ → ℝ) :=
   if 0 ≤ α ∧ α < 1 ∧ -α < θ then
     Measure.infinitePi (fun n : ℕ ↦ betaMeasure (1 - α) (θ + ((n : ℝ) + 1) * α)) else 0
+
 /-- Defining equation for `PaperLib.ProbabilityTheory.gemStickLaw`. -/
 theorem gemStickLaw_def (α θ : ℝ) :
     gemStickLaw α θ = if 0 ≤ α ∧ α < 1 ∧ -α < θ then
       Measure.infinitePi (fun n : ℕ ↦ betaMeasure (1 - α) (θ + ((n : ℝ) + 1) * α)) else 0 := by
   rfl
+
 /-- Evaluation of `gemStickLaw α θ` for `0 ≤ α < 1` and `-α < θ`. -/
 theorem gemStickLaw_of_valid {α θ : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) (hθ : -α < θ) :
     gemStickLaw α θ = Measure.infinitePi fun n : ℕ ↦ betaMeasure (1 - α) (θ + ((n : ℝ) + 1) * α) :=
   ite_eq_left ⟨hα0, hα1, hθ⟩
+
 @[simp] theorem gemStickLaw_of_not_valid {α θ : ℝ} (h : ¬ (0 ≤ α ∧ α < 1 ∧ -α < θ)) :
     gemStickLaw α θ = 0 := ite_eq_right h
+
 /-- **Griffiths–Engen–McCloskey distribution** `(gemStickLaw α θ).map sethuramanWeight`. -/
 def gemLaw (α θ : ℝ) : Measure (ℕ → ℝ) := (gemStickLaw α θ).map sethuramanWeight
+
 /-- Defining equation for `PaperLib.ProbabilityTheory.gemLaw`. -/
 theorem gemLaw_def (α θ : ℝ) : gemLaw α θ = (gemStickLaw α θ).map sethuramanWeight := by rfl
+
 /-- Evaluation of `gemLaw α θ` for `0 ≤ α < 1` and `-α < θ`. -/
 theorem gemLaw_of_valid {α θ : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) (hθ : -α < θ) :
     gemLaw α θ = (Measure.infinitePi fun n : ℕ ↦ betaMeasure (1 - α) (θ + ((n : ℝ) + 1) * α)).map
       sethuramanWeight := by rw [gemLaw_def, gemStickLaw_of_valid hα0 hα1 hθ]
+
 @[simp] theorem gemLaw_of_not_valid {α θ : ℝ} (h : ¬ (0 ≤ α ∧ α < 1 ∧ -α < θ)) :
     gemLaw α θ = 0 := by rw [gemLaw_def, gemStickLaw_of_not_valid h, Measure.map_zero]
+
 /-- **Two-parameter Poisson–Dirichlet distribution**
 `(gemLaw α θ).map TauCeti.decreasingRearrangement`. -/
 def poissonDirichletLaw (α θ : ℝ) : Measure (ℕ → ℝ) :=
   (gemLaw α θ).map TauCeti.decreasingRearrangement
+
 /-- Defining equation for `PaperLib.ProbabilityTheory.poissonDirichletLaw`. -/
 theorem poissonDirichletLaw_def (α θ : ℝ) :
     poissonDirichletLaw α θ = (gemLaw α θ).map TauCeti.decreasingRearrangement := by rfl
+
 /-- Direct pushforward formula for `poissonDirichletLaw α θ` from `gemStickLaw α θ`. -/
 theorem poissonDirichletLaw_of_valid {α θ : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) (hθ : -α < θ) :
     poissonDirichletLaw α θ =
@@ -667,19 +697,23 @@ theorem poissonDirichletLaw_of_valid {α θ : ℝ} (hα0 : 0 ≤ α) (hα1 : α 
       (by have : 0 ≤ (n : ℝ) * α := mul_nonneg (Nat.cast_nonneg n) hα0; linarith)
   rw [poissonDirichletLaw_def, gemLaw_def,
     Measure.map_map measurable_decreasingRearrangement_pi measurable_sethuramanWeight_pi]
+
 @[simp] theorem poissonDirichletLaw_of_not_valid {α θ : ℝ} (h : ¬ (0 ≤ α ∧ α < 1 ∧ -α < θ)) :
     poissonDirichletLaw α θ = 0 := by
   rw [poissonDirichletLaw_def, gemLaw_of_not_valid h, Measure.map_zero]
+
 /-- **Two-parameter Poisson–Dirichlet process law** on `Measure E`. -/
 def poissonDirichletProcessLaw {E : Type*} [MeasurableSpace E] (α θ : ℝ) (H : Measure E) :
     Measure (Measure E) :=
   ((poissonDirichletLaw α θ).prod (Measure.infinitePi fun _ : ℕ ↦ H)).map
     (fun p ↦ discreteSimplexMeasure p.1 p.2)
+
 /-- Defining equation for `PaperLib.ProbabilityTheory.poissonDirichletProcessLaw`. -/
 theorem poissonDirichletProcessLaw_def {E : Type*} [MeasurableSpace E] (α θ : ℝ) (H : Measure E) :
     poissonDirichletProcessLaw α θ H =
       ((poissonDirichletLaw α θ).prod (Measure.infinitePi fun _ : ℕ ↦ H)).map
         (fun p ↦ discreteSimplexMeasure p.1 p.2) := by rfl
+
 /-- Direct pushforward formula for `poissonDirichletProcessLaw α θ H` when `0 ≤ α < 1`, `-α < θ`. -/
 theorem poissonDirichletProcessLaw_of_valid {E : Type*} [MeasurableSpace E] {α θ : ℝ}
     (hα0 : 0 ≤ α) (hα1 : α < 1) (hθ : -α < θ) (H : Measure E) :
@@ -687,6 +721,7 @@ theorem poissonDirichletProcessLaw_of_valid {E : Type*} [MeasurableSpace E] {α 
       (((gemStickLaw α θ).map (TauCeti.decreasingRearrangement ∘ sethuramanWeight)).prod
         (Measure.infinitePi fun _ : ℕ ↦ H)).map (fun p ↦ discreteSimplexMeasure p.1 p.2) := by
   rw [poissonDirichletProcessLaw_def, poissonDirichletLaw_of_valid hα0 hα1 hθ]
+
 @[simp] theorem poissonDirichletProcessLaw_of_not_valid {E : Type*} [MeasurableSpace E] {α θ : ℝ}
     (h : ¬ (0 ≤ α ∧ α < 1 ∧ -α < θ)) (H : Measure E) : poissonDirichletProcessLaw α θ H = 0 := by
   rw [poissonDirichletProcessLaw_def, poissonDirichletLaw_of_not_valid h, Measure.zero_prod,
@@ -695,18 +730,21 @@ theorem poissonDirichletProcessLaw_of_valid {E : Type*} [MeasurableSpace E] {α 
 private lemma beta_second_shape_pos {α θ : ℝ} (hα0 : 0 ≤ α) (hθ : -α < θ) (n : ℕ) :
     0 < θ + ((n : ℝ) + 1) * α := by
   have : 0 ≤ (n : ℝ) * α := mul_nonneg (Nat.cast_nonneg n) hα0; linarith
+
 /-- For `0 ≤ α < 1` and `-α < θ`, `gemStickLaw α θ` is a probability measure. -/
 theorem isProbabilityMeasure_gemStickLaw {α θ : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) (hθ : -α < θ) :
     IsProbabilityMeasure (gemStickLaw α θ) := by
   let _ : ∀ n : ℕ, IsProbabilityMeasure (betaMeasure (1 - α) (θ + ((n : ℝ) + 1) * α)) :=
     fun n ↦ isProbabilityMeasureBeta (by linarith) (beta_second_shape_pos hα0 hθ n)
   rw [gemStickLaw_of_valid hα0 hα1 hθ]; infer_instance
+
 /-- For `0 ≤ α < 1` and `-α < θ`, `gemLaw α θ` is a probability measure. -/
 theorem isProbabilityMeasure_gemLaw {α θ : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) (hθ : -α < θ) :
     IsProbabilityMeasure (gemLaw α θ) := by
   let _ := isProbabilityMeasure_gemStickLaw hα0 hα1 hθ
   exact ⟨by rw [gemLaw_def, Measure.map_apply measurable_sethuramanWeight_pi MeasurableSet.univ,
     preimage_univ, measure_univ]⟩
+
 /-- For `0 ≤ α < 1` and `-α < θ`, `poissonDirichletLaw α θ` is a probability measure. -/
 theorem isProbabilityMeasure_poissonDirichletLaw {α θ : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1)
     (hθ : -α < θ) : IsProbabilityMeasure (poissonDirichletLaw α θ) := by
@@ -714,6 +752,7 @@ theorem isProbabilityMeasure_poissonDirichletLaw {α θ : ℝ} (hα0 : 0 ≤ α)
   exact ⟨by rw [poissonDirichletLaw_def,
     Measure.map_apply measurable_decreasingRearrangement_pi MeasurableSet.univ,
     preimage_univ, measure_univ]⟩
+
 /-- For `0 ≤ α < 1`, `-α < θ`, and `[IsProbabilityMeasure H]`,
 `poissonDirichletProcessLaw α θ H` is a probability measure. -/
 theorem isProbabilityMeasure_poissonDirichletProcessLaw {E : Type*} [MeasurableSpace E]

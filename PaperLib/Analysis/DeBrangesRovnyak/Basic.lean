@@ -74,11 +74,14 @@ def defectOp (b : HInftyBanachAlg (ball (0 : ℂ) 1)) : HardySpace →L[ℂ] Har
 /-- Explicit formula for `TauCeti.defectOp`. -/
 theorem defectOp_def (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     defectOp b = 1 - analyticToeplitz b ∘L (analyticToeplitz b)† := by rfl
+
 @[simp, grind =] theorem defectOp_apply (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (f : HardySpace) :
     defectOp b f = f - analyticToeplitz b (((analyticToeplitz b)†) f) := by
   rw [defectOp_def, sub_apply, one_apply_eq_self, comp_apply]
+
 @[simp] theorem defectOp_zero : defectOp (0 : HInftyBanachAlg (ball (0 : ℂ) 1)) = 1 := by
   rw [defectOp_def, analyticToeplitz_zero, map_zero, zero_comp, sub_zero]
+
 /-- For every symbol `b`, `defectOp b` is self-adjoint on `HardySpace`. -/
 theorem isSelfAdjoint_defectOp (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     IsSelfAdjoint (defectOp b) := by
@@ -86,29 +89,36 @@ theorem isSelfAdjoint_defectOp (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
   have hpos : ((analyticToeplitz b) ∘L (analyticToeplitz b)†).IsPositive := by
     simpa only [adjoint_adjoint] using isPositive_adjoint_comp_self ((analyticToeplitz b)†)
   exact isPositive_one.isSelfAdjoint.sub hpos.isSelfAdjoint
+
 @[simp] theorem adjoint_defectOp (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     (defectOp b)† = defectOp b := (isSelfAdjoint_defectOp b).adjoint_eq
+
 /-- For every symbol `b`, `defectOp b ≤ 1` in the Loewner order on `HardySpace`. -/
 theorem defectOp_le_one (b : HInftyBanachAlg (ball (0 : ℂ) 1)) : defectOp b ≤ 1 := by
   rw [defectOp_def]; exact one_sub_comp_adjoint_le_one (analyticToeplitz b)
+
 /-- For every Schur symbol `b ∈ closedBall 0 1`, `0 ≤ defectOp b`. -/
 theorem defectOp_nonneg {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb : b ∈ closedBall 0 1) :
     0 ≤ defectOp b := by
   rw [defectOp_def]
   exact one_sub_comp_adjoint_nonneg
     ((norm_analyticToeplitz b).trans_le (mem_closedBall_zero_iff.mp hb))
+
 /-- For `b ∈ closedBall 0 1`, `CFC.sqrt (defectOp b) ∘L CFC.sqrt (defectOp b) = defectOp b`. -/
 theorem sqrt_defectOp_comp_sqrt_defectOp {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : b ∈ closedBall 0 1) : CFC.sqrt (defectOp b) ∘L CFC.sqrt (defectOp b) = defectOp b :=
   CFC.sqrt_mul_sqrt_self (defectOp b) (defectOp_nonneg hb)
+
 /-- For `b ∈ closedBall 0 1`, `CFC.sqrt (defectOp b) ∘L (CFC.sqrt (defectOp b))† = defectOp b`. -/
 theorem sqrt_defectOp_comp_adjoint_sqrt_defectOp {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : b ∈ closedBall 0 1) : CFC.sqrt (defectOp b) ∘L (CFC.sqrt (defectOp b))† = defectOp b :=
   sqrt_comp_adjoint_sqrt (defectOp_nonneg hb)
+
 /-- For `b ∈ closedBall 0 1`, `‖CFC.sqrt (defectOp b)‖ ≤ 1`. -/
 theorem opNorm_sqrt_defectOp_le_one {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : b ∈ closedBall 0 1) : ‖CFC.sqrt (defectOp b)‖ ≤ 1 :=
   opNorm_sqrt_le_one (defectOp_nonneg hb) (defectOp_le_one b)
+
 /-- Action of `defectOp b` on the Szegő reproducing kernel $k_w$:
 `defectOp b k_w = k_w - conj (b(w)) • T_b k_w`. -/
 theorem defectOp_reproducingKernel (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (w : ball (0 : ℂ) 1) :
@@ -116,6 +126,7 @@ theorem defectOp_reproducingKernel (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (w :
       HardySpace.reproducingKernel w -
         starRingEnd ℂ (evalHInftyDisc b w) • analyticToeplitz b (HardySpace.reproducingKernel w) :=
   by rw [defectOp_apply, adjoint_analyticToeplitz_reproducingKernel, map_smul]
+
 /-- **de Branges–Rovnyak space $\mathcal{H}(b)$.** The operator-range Hilbert space
 `OperatorRange (CFC.sqrt (defectOp b))` inside `TauCeti.HardySpace`. -/
 abbrev DeBrangesRovnyakSpace (b : HInftyBanachAlg (ball (0 : ℂ) 1)) : Type :=
@@ -126,31 +137,39 @@ namespace DeBrangesRovnyakSpace
 /-- Canonical bounded linear inclusion $\iota_b : \mathcal{H}(b) \to H^2$ into `HardySpace`. -/
 def toHardy (b : HInftyBanachAlg (ball (0 : ℂ) 1)) : DeBrangesRovnyakSpace b →L[ℂ] HardySpace :=
   OperatorRange.inclusionCLM (CFC.sqrt (defectOp b))
+
 /-- Explicit definition of `DeBrangesRovnyakSpace.toHardy`. -/
 theorem toHardy_def (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     toHardy b = OperatorRange.inclusionCLM (CFC.sqrt (defectOp b)) := by rfl
+
 @[simp, grind =] theorem toHardy_apply (b : HInftyBanachAlg (ball (0 : ℂ) 1))
     (f : DeBrangesRovnyakSpace b) : toHardy b f = f.val := by
   rw [toHardy_def, OperatorRange.inclusionCLM_apply]
+
 /-- The ambient inclusion `toHardy b` is injective. -/
 theorem injective_toHardy (b : HInftyBanachAlg (ball (0 : ℂ) 1)) : Function.Injective (toHardy b) :=
   by rw [toHardy_def]; exact OperatorRange.injective_inclusionCLM _
+
 @[simp] theorem ker_toHardy (b : HInftyBanachAlg (ball (0 : ℂ) 1)) : (toHardy b).ker = ⊥ :=
   LinearMap.ker_eq_bot.mpr (injective_toHardy b)
+
 @[simp] theorem range_toHardy (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     (toHardy b).range = (CFC.sqrt (defectOp b)).range := by
   rw [toHardy_def, OperatorRange.range_inclusionCLM]
+
 /-- For `b ∈ closedBall 0 1`, `‖toHardy b‖ ≤ 1`. -/
 theorem opNorm_toHardy_le_one {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb : b ∈ closedBall 0 1) :
     ‖toHardy b‖ ≤ 1 := by
   rw [toHardy_def]
   exact (OperatorRange.opNorm_inclusionCLM_le _).trans (opNorm_sqrt_defectOp_le_one hb)
+
 /-- **Contractive containment of $\mathcal{H}(b)$ in $H^2$.** For `b ∈ closedBall 0 1` and every
 `f : DeBrangesRovnyakSpace b`, `‖toHardy b f‖ ≤ ‖f‖`. -/
 theorem norm_toHardy_le {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb : b ∈ closedBall 0 1)
     (f : DeBrangesRovnyakSpace b) : ‖toHardy b f‖ ≤ ‖f‖ := by
   rw [toHardy_apply]
   exact OperatorRange.norm_val_le_of_le_one (defectOp_nonneg hb) (defectOp_le_one b) f
+
 /-- **Range inner-product identity on $\mathcal{H}(b)$.** For vectors
 `f, g ∈ ((CFC.sqrt (defectOp b)).ker)ᗮ`, the inner product of their images in
 `DeBrangesRovnyakSpace b` equals `⟪f, g⟫_ℂ`. -/
@@ -159,51 +178,64 @@ theorem inner_ofApply_sqrt_defectOp {b : HInftyBanachAlg (ball (0 : ℂ) 1)} {f 
     ⟪OperatorRange.ofApply (CFC.sqrt (defectOp b)) f,
       OperatorRange.ofApply (CFC.sqrt (defectOp b)) g⟫_ℂ = ⟪f, g⟫_ℂ :=
   OperatorRange.inner_ofApply_of_mem_orthogonal hf hg
+
 /-- For `b ∈ closedBall 0 1`, `toHardy b ∘L (toHardy b)† = defectOp b`. -/
 theorem toHardy_comp_adjoint_toHardy {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : b ∈ closedBall 0 1) : toHardy b ∘L (toHardy b)† = defectOp b := by
   rw [toHardy_def, OperatorRange.inclusionCLM_comp_adjoint_inclusionCLM,
     sqrt_defectOp_comp_adjoint_sqrt_defectOp hb]
+
 /-- For `b ∈ closedBall 0 1`, `toHardy b (((toHardy b)†) g) = defectOp b g`. -/
 theorem toHardy_adjoint_toHardy {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb : b ∈ closedBall 0 1)
     (g : HardySpace) : toHardy b (((toHardy b)†) g) = defectOp b g :=
   DFunLike.congr_fun (toHardy_comp_adjoint_toHardy hb) g
+
 /-- Holomorphic disk function $f(z)$ on $B(0, 1)$ of an element `f : DeBrangesRovnyakSpace b`. -/
 def diskFunction {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (f : DeBrangesRovnyakSpace b) (z : ℂ) :
     ℂ := (toHardy b f).diskFunction z
+
 /-- Explicit formula for `DeBrangesRovnyakSpace.diskFunction`. -/
 theorem diskFunction_def {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (f : DeBrangesRovnyakSpace b)
     (z : ℂ) : f.diskFunction z = (toHardy b f).diskFunction z := by rfl
+
 @[simp] theorem diskFunction_zero {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (z : ℂ) :
     (0 : DeBrangesRovnyakSpace b).diskFunction z = 0 := by
   rw [diskFunction_def, map_zero, HardySpace.diskFunction_zero]
+
 theorem diskFunction_add {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (f g : DeBrangesRovnyakSpace b)
     {z : ℂ} (hz : ‖z‖ < 1) : (f + g).diskFunction z = f.diskFunction z + g.diskFunction z := by
   rw [diskFunction_def, map_add, HardySpace.diskFunction_add _ _ hz, ← diskFunction_def,
     ← diskFunction_def]
+
 @[simp, grind =] theorem diskFunction_smul {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (c : ℂ)
     (f : DeBrangesRovnyakSpace b) (z : ℂ) : (c • f).diskFunction z = c * f.diskFunction z := by
   rw [diskFunction_def, map_smul, HardySpace.diskFunction_smul, ← diskFunction_def]
+
 @[simp, grind =] theorem diskFunction_neg {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (f : DeBrangesRovnyakSpace b) (z : ℂ) : (-f).diskFunction z = -f.diskFunction z := by
   simpa only [neg_one_smul, neg_one_mul] using diskFunction_smul (-1 : ℂ) f z
+
 theorem diskFunction_sub {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (f g : DeBrangesRovnyakSpace b)
     {z : ℂ} (hz : ‖z‖ < 1) : (f - g).diskFunction z = f.diskFunction z - g.diskFunction z := by
   rw [sub_eq_add_neg, diskFunction_add f (-g) hz, diskFunction_neg, ← sub_eq_add_neg]
+
 /-- Every element of `DeBrangesRovnyakSpace b` has an analytic disk function on `B(0, 1)`. -/
 theorem analyticOnNhd_diskFunction {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (f : DeBrangesRovnyakSpace b) : AnalyticOnNhd ℂ f.diskFunction (ball (0 : ℂ) 1) :=
   (toHardy b f).analyticOnNhd_diskFunction
+
 /-- Every element of `DeBrangesRovnyakSpace b` has a holomorphic disk function on `B(0, 1)`. -/
 @[simp] theorem differentiableOn_diskFunction {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (f : DeBrangesRovnyakSpace b) : DifferentiableOn ℂ f.diskFunction (ball (0 : ℂ) 1) :=
   f.analyticOnNhd_diskFunction.differentiableOn
+
 /-- An element of `DeBrangesRovnyakSpace b` vanishes iff its disk function vanishes on `B(0, 1)`.
 -/
 theorem eqOn_diskFunction_zero_iff {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (f : DeBrangesRovnyakSpace b) : Set.EqOn f.diskFunction 0 (ball (0 : ℂ) 1) ↔ f = 0 := by
   change Set.EqOn (toHardy b f).diskFunction 0 (ball (0 : ℂ) 1) ↔ f = 0
   rw [HardySpace.eqOn_diskFunction_zero_iff, ← map_zero (toHardy b), (injective_toHardy b).eq_iff]
+
 /-- **Identity principle for `DeBrangesRovnyakSpace.diskFunction`.** Two elements of
 `DeBrangesRovnyakSpace b` are equal iff their disk functions agree at every point of `B(0, 1)`. -/
 theorem forall_diskFunction_eq_iff {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
@@ -219,9 +251,11 @@ theorem forall_diskFunction_eq_iff {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
 \mathcal{H}(b)$ at `w : ball (0 : ℂ) 1`. -/
 def reproducingKernel (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (w : ball (0 : ℂ) 1) :
     DeBrangesRovnyakSpace b := ((toHardy b)†) (HardySpace.reproducingKernel w)
+
 /-- Explicit definition of `DeBrangesRovnyakSpace.reproducingKernel`. -/
 theorem reproducingKernel_def (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (w : ball (0 : ℂ) 1) :
     reproducingKernel b w = ((toHardy b)†) (HardySpace.reproducingKernel w) := by rfl
+
 /-- **Reproducing property of $k_\omega^b$.** Pairing with `reproducingKernel b w` in
 `DeBrangesRovnyakSpace b` evaluates `f.diskFunction w` for every `f : DeBrangesRovnyakSpace b`. -/
 @[simp, grind =] theorem inner_reproducingKernel (b : HInftyBanachAlg (ball (0 : ℂ) 1))
@@ -229,12 +263,14 @@ theorem reproducingKernel_def (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (w : ball
     ⟪reproducingKernel b w, f⟫_ℂ = f.diskFunction w := by
   rw [reproducingKernel_def, adjoint_inner_left, HardySpace.inner_reproducingKernel,
     ← diskFunction_def]
+
 /-- Ambient `HardySpace` formula `toHardy b (reproducingKernel b w) = defectOp b k_w` when
 `b ∈ closedBall 0 1`. -/
 theorem toHardy_reproducingKernel_eq_defectOp {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : b ∈ closedBall 0 1) (w : ball (0 : ℂ) 1) :
     toHardy b (reproducingKernel b w) = defectOp b (HardySpace.reproducingKernel w) := by
   rw [reproducingKernel_def, toHardy_adjoint_toHardy hb]
+
 /-- Ambient `HardySpace` expansion `toHardy b (reproducingKernel b w) = k_w - conj (b(w)) • T_b k_w`
 when `b ∈ closedBall 0 1`. -/
 theorem toHardy_reproducingKernel {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb : b ∈ closedBall 0 1)
@@ -243,6 +279,7 @@ theorem toHardy_reproducingKernel {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb :
       HardySpace.reproducingKernel w -
         starRingEnd ℂ (evalHInftyDisc b w) • analyticToeplitz b (HardySpace.reproducingKernel w) :=
   by rw [toHardy_reproducingKernel_eq_defectOp hb, defectOp_reproducingKernel]
+
 /-- **Closed-form disk function of $k_\omega^b$.** For `b ∈ closedBall 0 1`, `w : ball 0 1`, and
 `‖z‖ < 1`, `(reproducingKernel b w).diskFunction z = (1 - conj (b(w)) * b(z)) / (1 - conj w * z)`.
 -/
@@ -256,6 +293,7 @@ theorem diskFunction_reproducingKernel {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     HardySpace.diskFunction_smul, diskFunction_analyticToeplitz b _ hz,
     HardySpace.diskFunction_reproducingKernel w hz]
   ring
+
 /-- **Squared-norm formula for $k_\omega^b$.** For `b ∈ closedBall 0 1` and `w : ball 0 1`,
 `‖reproducingKernel b w‖ ^ 2 = (1 - ‖b(w)‖ ^ 2) / (1 - ‖w‖ ^ 2)`. -/
 theorem norm_reproducingKernel_sq {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb : b ∈ closedBall 0 1)
@@ -264,6 +302,7 @@ theorem norm_reproducingKernel_sq {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb :
   rw [norm_sq_eq_re_inner (𝕜 := ℂ), inner_reproducingKernel,
     diskFunction_reproducingKernel hb w (mem_ball_zero_iff.mp w.2), conj_mul', conj_mul']
   norm_cast
+
 /-- When `b ∈ closedBall 0 1` is non-extreme, every `reproducingKernel b w` is nonzero. -/
 theorem reproducingKernel_ne_zero {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb : b ∈ closedBall 0 1)
     (hnon : b ∉ extremePoints ℝ (closedBall 0 1)) (w : ball (0 : ℂ) 1) :
@@ -274,6 +313,7 @@ theorem reproducingKernel_ne_zero {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb :
     div_pos (by nlinarith [norm_nonneg (evalHInftyDisc b w)]) (by nlinarith [norm_nonneg (w : ℂ)])
   have hsq := norm_reproducingKernel_sq hb w
   rw [h0, norm_zero, zero_pow two_ne_zero] at hsq; exact hpos.ne' hsq.symm
+
 /-- **Totality of reproducing kernels in $\mathcal{H}(b)$.** The linear span of
 `Set.range (reproducingKernel b)` has topological closure `⊤` in `DeBrangesRovnyakSpace b`. -/
 theorem topologicalClosure_span_reproducingKernel (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
@@ -285,6 +325,7 @@ theorem topologicalClosure_span_reproducingKernel (b : HInftyBanachAlg (ball (0 
     (eqOn_diskFunction_zero_iff f).mp fun z hz ↦ ?_
   rw [Pi.zero_apply, ← inner_reproducingKernel b ⟨z, hz⟩ f]
   exact (mem_orthogonal K f).mp hf _ (le_topologicalClosure S (subset_span ⟨⟨z, hz⟩, rfl⟩))
+
 /-- The linear span of `Set.range (reproducingKernel b)` is dense in `DeBrangesRovnyakSpace b`. -/
 theorem dense_span_reproducingKernel (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     Dense (span ℂ (Set.range (reproducingKernel b)) : Set (DeBrangesRovnyakSpace b)) :=
@@ -301,25 +342,32 @@ section ShiftAndDiffQuotient
 /-- The `HardySpace` vector $b = T_b e_0$ associated with `b`. -/
 def symbolHardy (b : HInftyBanachAlg (ball (0 : ℂ) 1)) : HardySpace :=
   analyticToeplitz b (hardyBasis 0)
+
 /-- Explicit definition of `TauCeti.symbolHardy`. -/
 theorem symbolHardy_def (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     symbolHardy b = analyticToeplitz b (hardyBasis 0) := by rfl
+
 @[simp, grind =] theorem diskFunction_symbolHardy (b : HInftyBanachAlg (ball (0 : ℂ) 1))
     {z : ℂ} (hz : ‖z‖ < 1) : (symbolHardy b).diskFunction z = evalHInftyDisc b z := by
   rw [symbolHardy_def, diskFunction_analyticToeplitz b (hardyBasis 0) hz,
     HardySpace.diskFunction_hardyBasis, pow_zero, mul_one]
+
 /-- The backward-shifted symbol $S^* b = S^*(T_b e_0)$ in `TauCeti.HardySpace`. -/
 def shiftedSymbolHardy (b : HInftyBanachAlg (ball (0 : ℂ) 1)) : HardySpace :=
   hardyBackwardShift (symbolHardy b)
+
 /-- Explicit definition of `TauCeti.shiftedSymbolHardy`. -/
 theorem shiftedSymbolHardy_def (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     shiftedSymbolHardy b = hardyBackwardShift (symbolHardy b) := by rfl
+
 /-- The unilateral backward shift is a left inverse to `hardyShift`. -/
 @[simp] theorem hardyBackwardShift_comp_hardyShift : hardyBackwardShift ∘L hardyShift = 1 := by
   rw [hardyBackwardShift_def]
   exact (isometry_iff_adjoint_comp_self hardyShift).mp isometry_hardyShift
+
 @[simp] theorem hardyBackwardShift_hardyShift (f : HardySpace) :
     hardyBackwardShift (hardyShift f) = f := DFunLike.congr_fun hardyBackwardShift_comp_hardyShift f
+
 /-- Orthogonal decomposition `S S^* + e_0 ⊗ e_0^* = I` on `HardySpace`. -/
 theorem hardyShift_comp_hardyBackwardShift_add_rankOne :
     hardyShift ∘L hardyBackwardShift + rankOne ℂ (hardyBasis 0) (hardyBasis 0) = 1 := by
@@ -341,10 +389,12 @@ theorem hardyShift_comp_hardyBackwardShift_add_rankOne :
         hardyBasis_repr_hardyBackwardShift]
     rw [hS_succ, HilbertBasis.repr_self, lp.single_apply, Pi.single_eq_of_ne (Nat.succ_ne_zero k),
       mul_zero, add_zero]
+
 /-- Analytic Toeplitz operators commute with `hardyShift`. -/
 theorem analyticToeplitz_comp_hardyShift (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     analyticToeplitz b ∘L hardyShift = hardyShift ∘L analyticToeplitz b := by
   rw [← analyticToeplitz_hInftyCoord, ← analyticToeplitz_mul, mul_comm, analyticToeplitz_mul]
+
 /-- Backward-shift commutation defect `S^* T_b = T_b S^* + (S^* b) ⊗ e_0^*` on `HardySpace`. -/
 theorem hardyBackwardShift_comp_analyticToeplitz (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     hardyBackwardShift ∘L analyticToeplitz b =
@@ -358,6 +408,7 @@ theorem hardyBackwardShift_comp_analyticToeplitz (b : HInftyBanachAlg (ball (0 :
     conv_lhs => rw [hdecomp]
     rw [map_add, map_smul, map_add, map_smul, hcomm, hardyBackwardShift_hardyShift,
       ← symbolHardy_def, ← shiftedSymbolHardy_def]
+
 /-- **Adjoint Toeplitz–shift commutation defect.** On `HardySpace`,
 `(analyticToeplitz b)† ∘L hardyShift = hardyShift ∘L (analyticToeplitz b)† +
   rankOne ℂ (hardyBasis 0) (shiftedSymbolHardy b)`. -/
@@ -367,6 +418,7 @@ theorem adjoint_analyticToeplitz_comp_hardyShift (b : HInftyBanachAlg (ball (0 :
   have hadj := congrArg adjoint (hardyBackwardShift_comp_analyticToeplitz b)
   rw [hardyBackwardShift_def] at hadj
   simpa only [adjoint_comp, adjoint_adjoint, map_add, adjoint_rankOne] using hadj
+
 /-- **Fundamental backward-shift defect identity on `HardySpace`.** For every bounded holomorphic
 disc symbol `b`, `hardyBackwardShift ∘L defectOp b ∘L hardyShift +
   rankOne ℂ (shiftedSymbolHardy b) (shiftedSymbolHardy b) = defectOp b`. -/
@@ -386,6 +438,7 @@ theorem hardyBackwardShift_comp_defectOp_comp_hardyShift (b : HInftyBanachAlg (b
     rw [h1, map_add, map_smul, map_sub, map_add, map_smul, hardyBackwardShift_hardyShift, h2,
       ← symbolHardy_def, ← shiftedSymbolHardy_def]
     abel
+
 /-- Loewner bound `rankOne ℂ (shiftedSymbolHardy b) (shiftedSymbolHardy b) ≤ defectOp b` for
 `b ∈ closedBall 0 1`. -/
 theorem rankOne_shiftedSymbolHardy_le_defectOp {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
@@ -402,6 +455,7 @@ theorem rankOne_shiftedSymbolHardy_le_defectOp {b : HInftyBanachAlg (ball (0 : �
       rw [adjoint_comp, hadj, ← hardyBackwardShift_def]
       simpa only [comp_apply] using congrArg hardyBackwardShift hsq
   rw [hterm]; exact isPositive_adjoint_comp_self _
+
 /-- Loewner bound `hardyBackwardShift ∘L defectOp b ∘L hardyShift ≤ defectOp b` on `HardySpace`. -/
 theorem hardyBackwardShift_comp_defectOp_comp_hardyShift_le
     (b : HInftyBanachAlg (ball (0 : ℂ) 1)) :
@@ -409,6 +463,7 @@ theorem hardyBackwardShift_comp_defectOp_comp_hardyShift_le
   rw [ContinuousLinearMap.le_def,
     sub_eq_of_eq_add' (hardyBackwardShift_comp_defectOp_comp_hardyShift b).symm]
   exact isPositive_rankOne_self (shiftedSymbolHardy b)
+
 private lemma exists_sqrt_defectOp_eq_shiftedSymbolHardy {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : b ∈ closedBall 0 1) :
     ∃ u : HardySpace, CFC.sqrt (defectOp b) u = shiftedSymbolHardy b ∧ ‖u‖ ≤ 1 := by
@@ -426,6 +481,7 @@ private lemma exists_sqrt_defectOp_eq_shiftedSymbolHardy {b : HInftyBanachAlg (b
     dsimp only [A]; rw [rankOne_apply, inner_self_eq_norm_sq_to_K, norm_one]; norm_num
   exact ⟨D (1 : ℂ), (DFunLike.congr_fun hD (1 : ℂ)).trans hA1,
     (D.le_opNorm (1 : ℂ)).trans (by simpa [norm_one] using hD_norm)⟩
+
 /-- **Membership of $S^* b$ in $\mathcal{H}(b)$.** For every Schur symbol `b ∈ closedBall 0 1`,
 `shiftedSymbolHardy b` belongs to the algebraic range of `CFC.sqrt (defectOp b)`. -/
 theorem shiftedSymbolHardy_mem_range {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
@@ -440,13 +496,16 @@ namespace DeBrangesRovnyakSpace
 /-- The vector $S^* b \in \mathcal{H}(b)$ associated with `b ∈ closedBall 0 1`. -/
 def shiftedSymbolVec (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (hb : b ∈ closedBall 0 1) :
     DeBrangesRovnyakSpace b := ⟨shiftedSymbolHardy b, shiftedSymbolHardy_mem_range hb⟩
+
 /-- Explicit definition of `DeBrangesRovnyakSpace.shiftedSymbolVec`. -/
 theorem shiftedSymbolVec_def (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (hb : b ∈ closedBall 0 1) :
     shiftedSymbolVec b hb = ⟨shiftedSymbolHardy b, shiftedSymbolHardy_mem_range hb⟩ := by rfl
+
 /-- Applying `toHardy b` to `shiftedSymbolVec b hb` recovers `shiftedSymbolHardy b`. -/
 @[grind =] theorem toHardy_shiftedSymbolVec (b : HInftyBanachAlg (ball (0 : ℂ) 1))
     (hb : b ∈ closedBall 0 1) : toHardy b (shiftedSymbolVec b hb) = shiftedSymbolHardy b := by
   rw [toHardy_apply, shiftedSymbolVec_def]
+
 /-- For `b ∈ closedBall 0 1`, `‖shiftedSymbolVec b hb‖ ≤ 1` in `DeBrangesRovnyakSpace b`. -/
 theorem norm_shiftedSymbolVec_le_one (b : HInftyBanachAlg (ball (0 : ℂ) 1))
     (hb : b ∈ closedBall 0 1) : ‖shiftedSymbolVec b hb‖ ≤ 1 := by
@@ -455,6 +514,7 @@ theorem norm_shiftedSymbolVec_le_one (b : HInftyBanachAlg (ball (0 : ℂ) 1))
     apply (injective_toHardy b)
     rw [toHardy_shiftedSymbolVec, toHardy_apply, OperatorRange.val_ofApply, hu]
   rw [heq]; exact (OperatorRange.norm_ofApply_le _ _).trans hu_norm
+
 /-- Loewner majorization of `hardyBackwardShift` with respect to `CFC.sqrt (defectOp b)`. -/
 theorem backwardShift_loewner_maj {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : b ∈ closedBall 0 1) :
@@ -464,35 +524,42 @@ theorem backwardShift_loewner_maj {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
   rw [sqrt_defectOp_comp_adjoint_sqrt_defectOp hb, hardyBackwardShift_def, adjoint_adjoint,
     ← hardyBackwardShift_def, one_pow, ofReal_one, one_smul]
   exact hardyBackwardShift_comp_defectOp_comp_hardyShift_le b
+
 /-- **Contractive backward shift $X_b = S^*|_{\mathcal{H}(b)}$.** The restricted backward shift on
 `DeBrangesRovnyakSpace b` for `b ∈ closedBall 0 1`, constructed via `OperatorRange.liftEnd`. -/
 def backwardShift (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (hb : b ∈ closedBall 0 1) :
     DeBrangesRovnyakSpace b →L[ℂ] DeBrangesRovnyakSpace b :=
   OperatorRange.liftEnd (CFC.sqrt (defectOp b)) hardyBackwardShift zero_le_one
     (backwardShift_loewner_maj hb)
+
 /-- Explicit definition of `DeBrangesRovnyakSpace.backwardShift`. -/
 theorem backwardShift_def (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (hb : b ∈ closedBall 0 1) :
     backwardShift b hb = OperatorRange.liftEnd (CFC.sqrt (defectOp b)) hardyBackwardShift
       zero_le_one (backwardShift_loewner_maj hb) := by rfl
+
 /-- `backwardShift b hb` intertwines `toHardy b` with `hardyBackwardShift`. -/
 theorem toHardy_comp_backwardShift (b : HInftyBanachAlg (ball (0 : ℂ) 1))
     (hb : b ∈ closedBall 0 1) : toHardy b ∘L backwardShift b hb = hardyBackwardShift ∘L toHardy b :=
   by rw [toHardy_def, backwardShift_def]; exact OperatorRange.inclusionCLM_comp_liftEnd _ _ _ _
+
 /-- Pointwise intertwining of `toHardy b` and `backwardShift b hb` with `hardyBackwardShift`. -/
 @[grind =] theorem toHardy_backwardShift (b : HInftyBanachAlg (ball (0 : ℂ) 1))
     (hb : b ∈ closedBall 0 1) (f : DeBrangesRovnyakSpace b) :
     toHardy b (backwardShift b hb f) = hardyBackwardShift (toHardy b f) :=
   DFunLike.congr_fun (toHardy_comp_backwardShift b hb) f
+
 /-- **Contractivity of $X_b$.** For every `b ∈ closedBall 0 1`, `‖backwardShift b hb‖ ≤ 1`. -/
 theorem opNorm_backwardShift_le_one (b : HInftyBanachAlg (ball (0 : ℂ) 1))
     (hb : b ∈ closedBall 0 1) : ‖backwardShift b hb‖ ≤ 1 := by
   rw [backwardShift_def]; exact OperatorRange.opNorm_liftEnd_le _ _ zero_le_one _
+
 /-- Disk-function action `z * (backwardShift b hb f).diskFunction z = f(z) - f(0)` on `B(0, 1)`. -/
 theorem mul_diskFunction_backwardShift (b : HInftyBanachAlg (ball (0 : ℂ) 1))
     (hb : b ∈ closedBall 0 1) (f : DeBrangesRovnyakSpace b) {z : ℂ} (hz : ‖z‖ < 1) :
     z * (backwardShift b hb f).diskFunction z = f.diskFunction z - f.diskFunction 0 := by
   rw [diskFunction_def, toHardy_backwardShift, diskFunction_hardyBackwardShift _ hz,
     ← diskFunction_def, ← diskFunction_def]
+
 /-- For `ω ∈ ball (0 : ℂ) 1`, `1 - ω • backwardShift b hb` is invertible (`IsUnit`) in
 `DeBrangesRovnyakSpace b →L[ℂ] DeBrangesRovnyakSpace b`. -/
 theorem isUnit_one_sub_smul_backwardShift (b : HInftyBanachAlg (ball (0 : ℂ) 1))
@@ -504,21 +571,25 @@ theorem isUnit_one_sub_smul_backwardShift (b : HInftyBanachAlg (ball (0 : ℂ) 1
     exact (mul_le_of_le_one_right (norm_nonneg ω) (opNorm_backwardShift_le_one b hb)).trans_lt
       (mem_ball_zero_iff.mp hω)
   exact (Units.oneSub (ω • backwardShift b hb) hlt).isUnit
+
 /-- **Difference-quotient operator $Q_\omega = (I - \omega X_b)^{-1} X_b$.** Defined on
 `DeBrangesRovnyakSpace b` for `b ∈ closedBall 0 1` and `ω : ℂ` via `Ring.inverse`. -/
 def diffQuotient (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (hb : b ∈ closedBall 0 1) (ω : ℂ) :
     DeBrangesRovnyakSpace b →L[ℂ] DeBrangesRovnyakSpace b :=
   Ring.inverse ((1 : DeBrangesRovnyakSpace b →L[ℂ] DeBrangesRovnyakSpace b) -
     ω • backwardShift b hb) ∘L backwardShift b hb
+
 /-- Explicit formula for `DeBrangesRovnyakSpace.diffQuotient`. -/
 theorem diffQuotient_def (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (hb : b ∈ closedBall 0 1)
     (ω : ℂ) :
     diffQuotient b hb ω =
       Ring.inverse ((1 : DeBrangesRovnyakSpace b →L[ℂ] DeBrangesRovnyakSpace b) -
         ω • backwardShift b hb) ∘L backwardShift b hb := by rfl
+
 @[simp] theorem diffQuotient_zero (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (hb : b ∈ closedBall 0 1) :
     diffQuotient b hb 0 = backwardShift b hb := by
   rw [diffQuotient_def, zero_smul, sub_zero, Ring.inverse_one, one_def, id_comp]
+
 /-- Resolvent identity `(1 - ω • X_b) ∘L Q_ω = X_b` for `ω ∈ ball 0 1`. -/
 theorem one_sub_smul_backwardShift_comp_diffQuotient (b : HInftyBanachAlg (ball (0 : ℂ) 1))
     (hb : b ∈ closedBall 0 1) {ω : ℂ} (hω : ω ∈ ball (0 : ℂ) 1) :
@@ -528,6 +599,7 @@ theorem one_sub_smul_backwardShift_comp_diffQuotient (b : HInftyBanachAlg (ball 
   change ((1 - ω • backwardShift b hb) *
     Ring.inverse (1 - ω • backwardShift b hb)) ∘L backwardShift b hb = backwardShift b hb
   rw [Ring.mul_inverse_cancel _ (isUnit_one_sub_smul_backwardShift b hb hω), one_def, id_comp]
+
 /-- **Difference-quotient disk-function identity.** For `b ∈ closedBall 0 1`, `ω ∈ ball 0 1`,
 `z ∈ ball 0 1`, and `f : DeBrangesRovnyakSpace b`,
 `(z - ω) * (diffQuotient b hb ω f).diskFunction z = f.diskFunction z - f.diskFunction ω`. -/
@@ -551,6 +623,7 @@ theorem mul_sub_diskFunction_diffQuotient (b : HInftyBanachAlg (ball (0 : ℂ) 1
     linear_combination hd
   have hω0 := haux ω (mem_ball_zero_iff.mp hω); rw [sub_self, zero_mul] at hω0
   linear_combination haux z (mem_ball_zero_iff.mp hz) - hω0
+
 /-- Pointwise quotient formula `(diffQuotient b hb ω f).diskFunction z =
 (f.diskFunction z - f.diskFunction ω) / (z - ω)` for `z ∈ ball 0 1` with `z ≠ ω`. -/
 theorem diskFunction_diffQuotient (b : HInftyBanachAlg (ball (0 : ℂ) 1)) (hb : b ∈ closedBall 0 1)
@@ -575,12 +648,14 @@ scoped instance instHasOrthogonalProjectionOrthogonalHardy
     (U : Submodule ℂ HardySpace) : Uᗮ.HasOrthogonalProjection :=
   have : CompleteSpace ↥(Uᗮ) := (isClosed_orthogonal U).completeSpace_coe
   HasOrthogonalProjection.ofCompleteSpace Uᗮ
+
 /-- When `b` is an inner element of `HInftyBanachAlg (ball 0 1)`, `analyticToeplitz b` is an
 isometry on `HardySpace`. -/
 theorem isometry_analyticToeplitz_of_isInnerElement {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : IsInnerElement b) : Isometry (analyticToeplitz b) := by
   rw [analyticToeplitz_def]
   exact isometry_toeplitz_of_isInnerMultiplier (isInnerMultiplier_hInftyBoundaryEquiv_iff.mpr hb)
+
 /-- When `b` is an inner element, `defectOp b` equals the orthogonal projection onto the model
 subspace `(LinearMap.range (analyticToeplitz b : HardySpace →ₗ[ℂ] HardySpace))ᗮ`. -/
 theorem defectOp_eq_starProjection_of_isInnerElement {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
@@ -610,6 +685,7 @@ theorem defectOp_eq_starProjection_of_isInnerElement {b : HInftyBanachAlg (ball 
   rw [defectOp_def, hTTadj]; refine ContinuousLinearMap.ext fun x ↦ ?_
   rw [sub_apply, one_apply_eq_self]
   exact (eq_sub_of_add_eq' (starProjection_add_starProjection_orthogonal (K := M) x)).symm
+
 /-- When `b` is an inner element, `CFC.sqrt (defectOp b) = defectOp b`. -/
 theorem sqrt_defectOp_eq_of_isInnerElement {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : IsInnerElement b) : CFC.sqrt (defectOp b) = defectOp b := by
@@ -627,12 +703,14 @@ private lemma toHardy_mem_model_of_isInnerElement {b : HInftyBanachAlg (ball (0 
   obtain ⟨u, hu⟩ := f.property; rw [toHardy_apply, ← hu]; change CFC.sqrt (defectOp b) u ∈ _
   rw [sqrt_defectOp_eq_of_isInnerElement hb, defectOp_eq_starProjection_of_isInnerElement hb]
   exact starProjection_apply_mem _ u
+
 private lemma sqrt_defectOp_eq_self_of_isInnerElement {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : IsInnerElement b)
     (g : ↥((LinearMap.range (analyticToeplitz b : HardySpace →ₗ[ℂ] HardySpace))ᗮ)) :
     CFC.sqrt (defectOp b) g.1 = g.1 := by
   rw [sqrt_defectOp_eq_of_isInnerElement hb, defectOp_eq_starProjection_of_isInnerElement hb]
   exact starProjection_eq_self_iff.mpr g.2
+
 /-- **Inner model-space identification ($\mathcal{H}(\Theta) \simeq (\Theta H^2)^\perp$).** When
 `b` is an inner element of `HInftyBanachAlg (ball 0 1)`, `toHardy b` restricts to a canonical
 linear isometric equivalence between `DeBrangesRovnyakSpace b` and
@@ -662,12 +740,15 @@ def innerModelSpaceEquiv {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb : IsInnerE
       exact (toHardy_apply b f).symm
     change ‖g‖ = ‖f‖
     rw [hf_eq, OperatorRange.norm_ofApply_of_mem_orthogonal horth, norm_coe]
+
 /-- Explicit ambient action of `DeBrangesRovnyakSpace.innerModelSpaceEquiv`. -/
 theorem coe_innerModelSpaceEquiv_def {b : HInftyBanachAlg (ball (0 : ℂ) 1)} (hb : IsInnerElement b)
     (f : DeBrangesRovnyakSpace b) : (innerModelSpaceEquiv hb f : HardySpace) = toHardy b f := by rfl
+
 @[simp, grind =] theorem coe_innerModelSpaceEquiv {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : IsInnerElement b) (f : DeBrangesRovnyakSpace b) :
     (innerModelSpaceEquiv hb f : HardySpace) = toHardy b f := by rfl
+
 /-- Applying `toHardy b` to `(innerModelSpaceEquiv hb).symm g` recovers `(g : HardySpace)`. -/
 @[grind =] theorem toHardy_innerModelSpaceEquiv_symm {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (hb : IsInnerElement b)
@@ -685,6 +766,7 @@ private lemma hardyBasis_repr_eq_pow_mul_of_backwardShift_eq_smul {f : HardySpac
   | succ _ ih =>
     rw [← hardyBasis_repr_hardyBackwardShift, hf, map_smul, lp.coeFn_smul, Pi.smul_apply,
       smul_eq_mul, ih, pow_succ', mul_assoc]
+
 /-- For `1 ≤ ‖z‖`, `hardyBackwardShift - z • 1` has trivial kernel on `HardySpace`. -/
 theorem ker_hardyBackwardShift_sub_smul_of_one_le {z : ℂ} (hz : 1 ≤ ‖z‖) :
     LinearMap.ker ((hardyBackwardShift - z • (1 : HardySpace →L[ℂ] HardySpace)) :
@@ -710,6 +792,7 @@ theorem ker_hardyBackwardShift_sub_smul_of_one_le {z : ℂ} (hz : 1 ≤ ‖z‖)
   refine hardyBasis.repr.injective ?_; ext n
   rw [hardyBasis_repr_eq_pow_mul_of_backwardShift_eq_smul heig n, hc0, mul_zero, map_zero,
     lp.coeFn_zero, Pi.zero_apply]
+
 /-- For `‖z‖ < 1`, the kernel of `hardyBackwardShift - z • 1` on `HardySpace` is spanned by the
 Szegő reproducing kernel at `conj z`. -/
 theorem ker_hardyBackwardShift_sub_smul_of_lt_one {z : ℂ} (hz : ‖z‖ < 1) :
@@ -757,6 +840,7 @@ theorem ker_backwardShift_sub_smul_of_one_le {b : HInftyBanachAlg (ball (0 : ℂ
     simpa only [sub_apply, smul_apply, one_apply_eq_self] using h1
   rw [ker_hardyBackwardShift_sub_smul_of_one_le hz, Submodule.mem_bot] at hf_hardy
   exact (injective_toHardy b) (hf_hardy.trans (map_zero (toHardy b)).symm)
+
 /-- For `b ∈ closedBall 0 1` and `ω : ball 0 1`, `conj ω` is an eigenvalue of `backwardShift b hb`
 on `DeBrangesRovnyakSpace b` iff `HardySpace.reproducingKernel ω` belongs to `range (toHardy b)`. -/
 theorem exists_ne_zero_backwardShift_eq_smul_iff {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
@@ -793,6 +877,7 @@ theorem exists_ne_zero_backwardShift_eq_smul_iff {b : HInftyBanachAlg (ball (0 :
     apply (injective_toHardy b)
     rw [toHardy_backwardShift, map_smul, hg, ← HardySpace.genSzegoKernel_zero,
       hardyBackwardShift_genSzegoKernel_zero]
+
 /-- **Extreme-symbol kernel membership criterion.** When `b ∈ closedBall 0 1` is an extreme point
 of `closedBall 0 1` and `ω : ball 0 1`, `HardySpace.reproducingKernel ω` lies in
 `range (toHardy b)` if and only if `b.evalHInftyDisc ω = 0`. -/
@@ -824,6 +909,7 @@ theorem reproducingKernel_mem_range_toHardy_iff_of_mem_extremePoints
       (fun u ↦ by simpa only [HardySpace.inner_reproducingKernel] using hbd u) hext
   · change toHardy b (reproducingKernel b ω) = HardySpace.reproducingKernel ω
     rw [toHardy_reproducingKernel hb ω, h0, map_zero, zero_smul, sub_zero]
+
 /-- **Extreme-symbol point spectrum of $X_b$.** When `b ∈ closedBall 0 1` is an extreme point of
 `closedBall 0 1` and `ω : ball 0 1`, `conj ω` is an eigenvalue of `backwardShift b hb` if and only
 if `b.evalHInftyDisc ω = 0`. -/
@@ -835,6 +921,7 @@ theorem exists_ne_zero_backwardShift_eq_smul_iff_of_mem_extremePoints
       evalHInftyDisc b ω = 0 :=
   (exists_ne_zero_backwardShift_eq_smul_iff hb ω).trans
     (reproducingKernel_mem_range_toHardy_iff_of_mem_extremePoints hb hext ω)
+
 private lemma eq_zero_of_eqOn_evalHInftyDisc_zero {b : HInftyBanachAlg (ball (0 : ℂ) 1)}
     (heq0 : Set.EqOn (evalHInftyDisc b) 0 (ball (0 : ℂ) 1)) : b = 0 := by
   have hhardy0 : symbolHardy b = 0 :=
@@ -846,6 +933,7 @@ private lemma eq_zero_of_eqOn_evalHInftyDisc_zero {b : HInftyBanachAlg (ball (0 
       rw [diskFunction_analyticToeplitz b g hz1, ← diskFunction_symbolHardy b hz1, hhardy0,
         HardySpace.diskFunction_zero, zero_mul, Pi.zero_apply]
   exact norm_eq_zero.mp (by rw [← norm_analyticToeplitz, hT0, norm_zero])
+
 /-- **Cowen–Douglas non-membership in the extreme case.** If `b ∈ closedBall 0 1` is an extreme
 point of `closedBall 0 1`, then for every `n : ℕ` and every nonempty open set `Ω ⊆ ℂ`,
 `backwardShift b hb` does not belong to the Cowen–Douglas class `B_n(Ω)`. -/

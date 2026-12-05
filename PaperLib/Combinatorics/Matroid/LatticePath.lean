@@ -103,10 +103,12 @@ theorem compl_galeLe_compl_iff {α : Type*} [LinearOrder α] [Fintype α] {A B :
 /-- The ordered interval family `[u_r, ℓ_r]` on `Fin n` associated to `hUL : U.GaleLe L`. -/
 def lpmIntervals (hUL : U.GaleLe L) (r : Fin U.card) : Set (Fin n) :=
   Set.Icc (U.orderEmbOfFin rfl r) (L.orderEmbOfFin hUL.card_eq.symm r)
+
 /-- Unfolded definition of `Matroid.lpmIntervals`. -/
 theorem lpmIntervals_def (hUL : U.GaleLe L) (r : Fin U.card) :
     lpmIntervals hUL r = Set.Icc (U.orderEmbOfFin rfl r) (L.orderEmbOfFin hUL.card_eq.symm r) :=
   rfl
+
 @[simp, grind =] theorem mem_lpmIntervals_iff {hUL : U.GaleLe L} {r : Fin U.card} {x : Fin n} :
     x ∈ lpmIntervals hUL r ↔
       U.orderEmbOfFin rfl r ≤ x ∧ x ≤ L.orderEmbOfFin hUL.card_eq.symm r := Iff.rfl
@@ -164,17 +166,22 @@ theorem transversalMatroid_lpmIntervals_isBase_coe_iff (hUL : U.GaleLe L) :
 /-- The *lattice path matroid* `M[U, L]` on `Fin n` associated to `hUL : U.GaleLe L`. -/
 def latticePathMatroid (hUL : U.GaleLe L) : Matroid (Fin n) :=
   transversalMatroid Set.univ (lpmIntervals hUL)
+
 /-- Unfolded definition of `Matroid.latticePathMatroid`. -/
 theorem latticePathMatroid_def (hUL : U.GaleLe L) :
     latticePathMatroid hUL = transversalMatroid Set.univ (lpmIntervals hUL) := rfl
+
 /-- Every lattice path matroid on `Fin n` is a finite matroid. -/
 instance instFiniteLatticePathMatroid (hUL : U.GaleLe L) : (latticePathMatroid hUL).Finite :=
   inferInstance
+
 @[simp, grind =] theorem latticePathMatroid_ground (hUL : U.GaleLe L) :
     (latticePathMatroid hUL).E = Set.univ := rfl
+
 @[simp, grind =] theorem latticePathMatroid_isBase_coe_iff (hUL : U.GaleLe L) :
     (latticePathMatroid hUL).IsBase (B : Set (Fin n)) ↔ U.GaleLe B ∧ B.GaleLe L :=
   transversalMatroid_lpmIntervals_isBase_coe_iff hUL
+
 /-- Set-level base characterization of `latticePathMatroid hUL`. -/
 theorem latticePathMatroid_isBase_iff (hUL : U.GaleLe L) {S : Set (Fin n)} :
     (latticePathMatroid hUL).IsBase S ↔
@@ -182,29 +189,36 @@ theorem latticePathMatroid_isBase_iff (hUL : U.GaleLe L) {S : Set (Fin n)} :
   ⟨fun hS ↦ ⟨S.toFinite.toFinset, S.toFinite.coe_toFinset.symm,
       (latticePathMatroid_isBase_coe_iff hUL).mp (S.toFinite.coe_toFinset.symm ▸ hS)⟩,
     fun ⟨_, hSB', hUB', hB'L⟩ ↦ hSB' ▸ (latticePathMatroid_isBase_coe_iff hUL).mpr ⟨hUB', hB'L⟩⟩
+
 /-- The lower bounding finset `U` is a base of `latticePathMatroid hUL`. -/
 theorem latticePathMatroid_isBase_left (hUL : U.GaleLe L) :
     (latticePathMatroid hUL).IsBase (U : Set (Fin n)) :=
   (latticePathMatroid_isBase_coe_iff hUL).mpr ⟨Finset.GaleLe.refl U, hUL⟩
+
 /-- The upper bounding finset `L` is a base of `latticePathMatroid hUL`. -/
 theorem latticePathMatroid_isBase_right (hUL : U.GaleLe L) :
     (latticePathMatroid hUL).IsBase (L : Set (Fin n)) :=
   (latticePathMatroid_isBase_coe_iff hUL).mpr ⟨hUL, Finset.GaleLe.refl L⟩
+
 @[simp] theorem latticePathMatroid_rank (hUL : U.GaleLe L) :
     (latticePathMatroid hUL).rank = U.card := transversalMatroid_lpmIntervals_rank hUL
+
 @[simp] theorem latticePathMatroid_eRank (hUL : U.GaleLe L) :
     (latticePathMatroid hUL).eRank = U.card := by
   rw [← (latticePathMatroid hUL).cast_rank_eq, latticePathMatroid_rank]
+
 @[simp] theorem galeMinBase_latticePathMatroid (hUL : U.GaleLe L) :
     (latticePathMatroid hUL).galeMinBase = U :=
   ((latticePathMatroid hUL).eq_galeMinBase_of_isBase_of_forall_galeLe
     (latticePathMatroid_isBase_left hUL)
     fun _ hB' ↦ ((latticePathMatroid_isBase_coe_iff hUL).mp hB').1).symm
+
 @[simp] theorem galeMaxBase_latticePathMatroid (hUL : U.GaleLe L) :
     (latticePathMatroid hUL).galeMaxBase = L :=
   ((latticePathMatroid hUL).eq_galeMaxBase_of_isBase_of_forall_galeLe
     (latticePathMatroid_isBase_right hUL)
     fun _ hB' ↦ ((latticePathMatroid_isBase_coe_iff hUL).mp hB').2).symm
+
 /-- Two lattice path matroids on `Fin n` coincide iff their bounding pairs coincide. -/
 theorem latticePathMatroid_eq_iff {U₁ L₁ U₂ L₂ : Finset (Fin n)}
     (h₁ : U₁.GaleLe L₁) (h₂ : U₂.GaleLe L₂) :
@@ -212,6 +226,7 @@ theorem latticePathMatroid_eq_iff {U₁ L₁ U₂ L₂ : Finset (Fin n)}
   ⟨fun h ↦ ⟨by simpa only [galeMinBase_latticePathMatroid] using congr_arg galeMinBase h,
       by simpa only [galeMaxBase_latticePathMatroid] using congr_arg galeMaxBase h⟩,
     fun ⟨hU, hL⟩ ↦ by subst hU hL; rfl⟩
+
 /-- Every lattice path matroid is a positroid over every linearly ordered field `K`. -/
 theorem isPositroid_latticePathMatroid (K : Type*) [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] (hUL : U.GaleLe L) :
@@ -223,6 +238,7 @@ theorem isPositroid_latticePathMatroid (K : Type*) [Field K] [LinearOrder K]
   exact PaperLib.Matroid.isPositroid_transversalMatroid_of_ordConnected K A
     (fun r ↦ by simpa [A] using Set.ordConnected_Icc)
     ⟨U, hA.symm ▸ isFullTransversal_lpmIntervals_of_galeLe hUL (Finset.GaleLe.refl U) hUL⟩
+
 /-- Whitney dual of a lattice path matroid: `(M[U, L])✶ = M[univ \ L, univ \ U]`. -/
 theorem latticePathMatroid_dual (hUL : U.GaleLe L) :
     (latticePathMatroid hUL)✶ = latticePathMatroid (compl_galeLe_compl_iff.mpr hUL) := by
@@ -237,29 +253,36 @@ theorem latticePathMatroid_dual (hUL : U.GaleLe L) :
 /-- Predicate asserting that `M` is realized as `latticePathMatroid hUL` for some `U, L`. -/
 def IsLatticePathMatroid (M : Matroid (Fin n)) : Prop :=
   ∃ (U L : Finset (Fin n)) (hUL : U.GaleLe L), M = latticePathMatroid hUL
+
 /-- Unfolded definition of `Matroid.IsLatticePathMatroid`. -/
 theorem isLatticePathMatroid_def (M : Matroid (Fin n)) :
     M.IsLatticePathMatroid =
       (∃ (U L : Finset (Fin n)) (hUL : U.GaleLe L), M = latticePathMatroid hUL) := by rfl
+
 @[simp, grind =] theorem isLatticePathMatroid_iff {M : Matroid (Fin n)} :
     M.IsLatticePathMatroid ↔
       ∃ (U L : Finset (Fin n)) (hUL : U.GaleLe L), M = latticePathMatroid hUL := by
   rw [isLatticePathMatroid_def]
+
 /-- Every lattice path matroid has ground set `Set.univ`. -/
 theorem IsLatticePathMatroid.ground_eq {M : Matroid (Fin n)} (hM : M.IsLatticePathMatroid) :
     M.E = Set.univ := by obtain ⟨_, _, _, rfl⟩ := hM; simp
+
 /-- Every lattice path matroid is a positroid over any linearly ordered field `K`. -/
 theorem IsLatticePathMatroid.isPositroid {M : Matroid (Fin n)} (hM : M.IsLatticePathMatroid)
     (K : Type*) [Field K] [LinearOrder K] [IsStrictOrderedRing K] :
     PaperLib.Matroid.IsPositroid K M := by
   obtain ⟨_, _, hUL, rfl⟩ := hM; exact isPositroid_latticePathMatroid K hUL
+
 /-- The class of lattice path matroids on `Fin n` is closed under duality. -/
 theorem IsLatticePathMatroid.dual {M : Matroid (Fin n)} (hM : M.IsLatticePathMatroid) :
     M✶.IsLatticePathMatroid := by
   obtain ⟨_, _, hUL, rfl⟩ := hM; exact ⟨_, _, _, latticePathMatroid_dual hUL⟩
+
 /-- `latticePathMatroid hUL` satisfies `IsLatticePathMatroid`. -/
 theorem isLatticePathMatroid_latticePathMatroid (hUL : U.GaleLe L) :
     (latticePathMatroid hUL).IsLatticePathMatroid := ⟨U, L, hUL, rfl⟩
+
 /-- Every uniform matroid `Matroid.unif k n` with `k ≤ n` is a lattice path matroid. -/
 theorem isLatticePathMatroid_unif {k : ℕ} (hk : k ≤ n) :
     (Matroid.unif k n).IsLatticePathMatroid := by
@@ -296,6 +319,7 @@ theorem isLatticePathMatroid_unif {k : ℕ} (hk : k ≤ n) :
     have := (Bf.orderEmbOfFin hBf ⟨k - 1, hlast⟩).isLt; have := r.isLt
     change (Bf.orderEmbOfFin hBf r).val ≤ n - k + r.val
     rw [show (⟨k - 1, hlast⟩ : Fin k).val = k - 1 from rfl] at h1; omega
+
 /-- Non-tautology witness: the rank-2 transversal matroid on `Fin 4` with alternating blocks
 `{0, 2}` and `{1, 3}` is not a lattice path matroid. -/
 theorem not_isLatticePathMatroid_alternatingParallel_fin4 :
@@ -316,6 +340,7 @@ def LpmGreedyPairing (U' L' U L : Finset (Fin n)) : Prop :=
     (((U \ U').orderEmbOfFin rfl s).val : ℤ) - (((L \ L').orderEmbOfFin hz.symm s).val : ℤ) ≤
       ((U.filter (· < (U \ U').orderEmbOfFin rfl s)).card : ℤ) -
         ((L.filter (· < (L \ L').orderEmbOfFin hz.symm s)).card : ℤ)
+
 /-- Unfolded definition of `Matroid.LpmGreedyPairing`. -/
 theorem lpmGreedyPairing_def (U' L' U L : Finset (Fin n)) :
     LpmGreedyPairing U' L' U L = (U' ⊆ U ∧ L' ⊆ L ∧ ∃ hz : (U \ U').card = (L \ L').card,
@@ -325,6 +350,7 @@ theorem lpmGreedyPairing_def (U' L' U L : Finset (Fin n)) :
         (((U \ U').orderEmbOfFin rfl s).val : ℤ) - (((L \ L').orderEmbOfFin hz.symm s).val : ℤ) ≤
           ((U.filter (· < (U \ U').orderEmbOfFin rfl s)).card : ℤ) -
             ((L.filter (· < (L \ L').orderEmbOfFin hz.symm s)).card : ℤ)) := by rfl
+
 @[grind =] theorem lpmGreedyPairing_iff :
     LpmGreedyPairing U' L' U L ↔ U' ⊆ U ∧ L' ⊆ L ∧ ∃ hz : (U \ U').card = (L \ L').card,
       ∀ s : Fin (U \ U').card,
@@ -334,13 +360,17 @@ theorem lpmGreedyPairing_def (U' L' U L : Finset (Fin n)) :
           ((U.filter (· < (U \ U').orderEmbOfFin rfl s)).card : ℤ) -
             ((L.filter (· < (L \ L').orderEmbOfFin hz.symm s)).card : ℤ) := by
   rw [lpmGreedyPairing_def]
+
 /-- Decidability of `Matroid.LpmGreedyPairing`. -/
 instance instDecidableLpmGreedyPairing (U' L' U L : Finset (Fin n)) :
     Decidable (LpmGreedyPairing U' L' U L) := decidable_of_iff _ lpmGreedyPairing_iff.symm
+
 /-- Left inclusion `U' ⊆ U` from `LpmGreedyPairing U' L' U L`. -/
 theorem LpmGreedyPairing.subset_left (h : LpmGreedyPairing U' L' U L) : U' ⊆ U := h.1
+
 /-- Right inclusion `L' ⊆ L` from `LpmGreedyPairing U' L' U L`. -/
 theorem LpmGreedyPairing.subset_right (h : LpmGreedyPairing U' L' U L) : L' ⊆ L := h.2.1
+
 /-- Reflexivity of `LpmGreedyPairing` when `(U', L') = (U, L)`. -/
 theorem LpmGreedyPairing.refl (U L : Finset (Fin n)) : LpmGreedyPairing U L U L :=
   ⟨Finset.Subset.refl U, Finset.Subset.refl L, by simp, fun s ↦ by simp at s; exact s.elim0⟩
@@ -405,6 +435,7 @@ theorem lpmGreedyPairing_iff_exists_orderEmb (hUL : U.GaleLe L) :
 private lemma card_erase_orderEmbOfFin {α : Type*} [LinearOrder α] {S : Finset α} {m : ℕ}
     (hS : S.card = m + 1) (a : Fin (m + 1)) : (S.erase (S.orderEmbOfFin hS a)).card = m := by
   rw [Finset.card_erase_of_mem (Finset.orderEmbOfFin_mem S hS a), hS]; rfl
+
 private lemma orderEmbOfFin_erase_apply {α : Type*} [LinearOrder α] {S : Finset α} {m : ℕ}
     (hS : S.card = m + 1) (a : Fin (m + 1)) (r : Fin m) :
     (S.erase (S.orderEmbOfFin hS a)).orderEmbOfFin (card_erase_orderEmbOfFin hS a) r =
@@ -413,10 +444,12 @@ private lemma orderEmbOfFin_erase_apply {α : Type*} [LinearOrder α] {S : Finse
     (fun r ↦ Finset.mem_erase.mpr ⟨(S.orderEmbOfFin hS).injective.ne (Fin.succAbove_ne a r),
       Finset.orderEmbOfFin_mem S hS _⟩)
     ((S.orderEmbOfFin hS).strictMono.comp (Fin.succAboveOrderEmb a).strictMono)).symm r
+
 private lemma succAbove_le_succAbove_of_le {m : ℕ} {j₀ i₀ : Fin (m + 1)} (hji : j₀ ≤ i₀)
     (r : Fin m) : i₀.succAbove r ≤ j₀.succAbove r := by
   rw [Fin.le_def]; simp only [Fin.succAbove]; split_ifs with h1 h2 h2 <;>
     [exact le_rfl; exact Nat.le_succ _; exact (h1 (lt_of_lt_of_le h2 hji)).elim; exact le_rfl]
+
 private lemma erase_galeLe_erase_of_le {m : ℕ} (hUL : U.GaleLe L) (hU : U.card = m + 1)
     (hL : L.card = m + 1) {j₀ i₀ : Fin (m + 1)} (hji : j₀ ≤ i₀) :
     (U.erase (U.orderEmbOfFin hU i₀)).GaleLe (L.erase (L.orderEmbOfFin hL j₀)) := by

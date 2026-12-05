@@ -56,11 +56,13 @@ theorem colSweep_def (xs col : List α) :
   cases xs <;> rfl
 
 @[simp] theorem colSweep_nil (col : List α) : colSweep [] col = (col, []) := (rfl)
+
 theorem colSweep_cons (x : α) (xs col : List α) :
     colSweep (x :: xs) col =
       ((colSweep xs (colBump x col).1).1,
         (colBump x col).2.elim (colSweep xs (colBump x col).1).2
           (· :: (colSweep xs (colBump x col).1).2)) := (rfl)
+
 theorem colSweep_append_left (xs₁ xs₂ col : List α) :
     colSweep (xs₁ ++ xs₂) col =
       ((colSweep xs₂ (colSweep xs₁ col).1).1,
@@ -138,6 +140,7 @@ theorem colSweep_perm (xs col : List α) :
 theorem length_colSweep (xs col : List α) :
     (colSweep xs col).1.length + (colSweep xs col).2.length = xs.length + col.length := by
   simpa using (colSweep_perm xs col).length_eq
+
 theorem length_colSweep_snd_le (xs col : List α) : (colSweep xs col).2.length ≤ xs.length := by
   induction xs generalizing col with
   | nil => simp

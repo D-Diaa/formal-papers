@@ -649,12 +649,16 @@ theorem rademacherNoiseFiltration_apply (N d k : ℕ) :
 
 private noncomputable def rademacherCoinMeasure : Measure Bool :=
   bernoulliMeasure true false ⟨1 / 2, by constructor <;> norm_num⟩
+
 private instance : IsProbabilityMeasure rademacherCoinMeasure := by
   dsimp only [rademacherCoinMeasure]; infer_instance
+
 private noncomputable def rademacherStepMeasure (d : ℕ) : Measure (Fin d → Bool) :=
   Measure.pi fun _ : Fin d ↦ rademacherCoinMeasure
+
 private instance (d : ℕ) : IsProbabilityMeasure (rademacherStepMeasure d) := by
   dsimp only [rademacherStepMeasure]; infer_instance
+
 private lemma rademacherNoiseMeasure_eq_pi (N d : ℕ) :
     rademacherNoiseMeasure N d = Measure.pi fun _ : Fin (N + 1) ↦ rademacherStepMeasure d := rfl
 

@@ -215,9 +215,11 @@ noncomputable def spaceFormHypersurfaceAreaENNReal (k : SpaceFormKind) (n : ℕ)
 @[simp, grind =] theorem spaceFormHypersurfaceAreaENNReal_euclidean {n : ℕ}
     (S : Set (EuclideanSpace ℝ (Fin n))) :
     spaceFormHypersurfaceAreaENNReal .euclidean n S = μHE[n - 1] S := rfl
+
 @[simp, grind =] theorem spaceFormHypersurfaceAreaENNReal_openHemisphere {n : ℕ}
     (S : Set (OpenHemisphere n)) :
     spaceFormHypersurfaceAreaENNReal .openHemisphere n S = μHE[n - 1] (Subtype.val '' S) := rfl
+
 @[simp, grind =] theorem spaceFormHypersurfaceAreaENNReal_hyperbolic {n : ℕ}
     (S : Set (HyperbolicSpace n)) :
     spaceFormHypersurfaceAreaENNReal .hyperbolic n S =

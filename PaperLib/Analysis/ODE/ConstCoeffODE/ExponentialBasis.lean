@@ -66,37 +66,46 @@ section ExpMonomial
 /-- The **exponential monomial** `e_{λ, j}(t) = t ^ j * NormedSpace.exp (t • lam)`. -/
 noncomputable def expMonomial {𝕜 : Type*} [RCLike 𝕜] (lam : 𝕜) (j : ℕ) (t : ℝ) : 𝕜 :=
   (t : 𝕜) ^ j * NormedSpace.exp (t • lam)
+
 /-- Explicit defining formula for `PaperLib.ODE.expMonomial`. -/
 theorem expMonomial_def {𝕜 : Type*} [RCLike 𝕜] (lam : 𝕜) (j : ℕ) :
     expMonomial lam j = fun t : ℝ ↦ (t : 𝕜) ^ j * NormedSpace.exp (t • lam) := by rfl
+
 /-- Pointwise evaluation formula for `PaperLib.ODE.expMonomial`. -/
 @[simp, grind =] theorem expMonomial_apply {𝕜 : Type*} [RCLike 𝕜] (lam : 𝕜) (j : ℕ) (t : ℝ) :
     expMonomial lam j t = (t : 𝕜) ^ j * NormedSpace.exp (t • lam) := by rfl
+
 /-- Degree-zero specialization of `PaperLib.ODE.expMonomial`. -/
 theorem expMonomial_zero {𝕜 : Type*} [RCLike 𝕜] (lam : 𝕜) (t : ℝ) :
     expMonomial lam 0 t = NormedSpace.exp (t • lam) := by simp
+
 /-- Evaluation of `PaperLib.ODE.expMonomial` at `t = 0`. -/
 theorem expMonomial_at_zero {𝕜 : Type*} [RCLike 𝕜] (lam : 𝕜) (j : ℕ) :
     expMonomial lam j 0 = if j = 0 then 1 else 0 := by
   simp only [expMonomial_apply, RCLike.ofReal_zero, zero_smul, NormedSpace.exp_zero, mul_one]
   cases j <;> simp
+
 /-- Real specialization of `PaperLib.ODE.expMonomial`. -/
 theorem expMonomial_real (lam : ℝ) (j : ℕ) (t : ℝ) :
     expMonomial lam j t = t ^ j * Real.exp (lam * t) := by simp [Real.exp_eq_exp_ℝ, mul_comm]
+
 /-- Complex specialization of `PaperLib.ODE.expMonomial`. -/
 theorem expMonomial_complex (lam : ℂ) (j : ℕ) (t : ℝ) :
     expMonomial lam j t = (t : ℂ) ^ j * Complex.exp (lam * t) := by
   simp [Complex.exp_eq_exp_ℂ, Complex.real_smul, mul_comm]
+
 /-- Compatibility of `PaperLib.ODE.expMonomial` with `RCLike.ofReal`. -/
 theorem expMonomial_ofReal {𝕜 : Type*} [RCLike 𝕜] (lam : ℝ) (j : ℕ) (t : ℝ) :
     (RCLike.ofReal (expMonomial lam j t) : 𝕜) = expMonomial (lam : 𝕜) j t := by
   rw [expMonomial_real, expMonomial_apply, RCLike.ofReal_mul, RCLike.ofReal_pow,
     RCLike.real_smul_eq_coe_mul, ← RCLike.ofReal_mul, RCLike.exp_ofReal, mul_comm t lam]
+
 /-- Complex conjugation compatibility of `PaperLib.ODE.expMonomial`. -/
 theorem expMonomial_conj (lam : ℂ) (j : ℕ) (t : ℝ) :
     starRingEnd ℂ (expMonomial lam j t) = expMonomial (starRingEnd ℂ lam) j t := by
   rw [expMonomial_complex, expMonomial_complex, map_mul, map_pow, Complex.conj_ofReal,
     ← Complex.exp_conj, map_mul, Complex.conj_ofReal]
+
 private lemma expMonomial_complex_split (α β : ℝ) (j : ℕ) (t : ℝ) :
     expMonomial ((α : ℂ) + (β : ℂ) * Complex.I) j t =
       ((t ^ j * Real.exp (α * t) : ℝ) : ℂ) *
@@ -105,6 +114,7 @@ private lemma expMonomial_complex_split (α β : ℝ) (j : ℕ) (t : ℝ) :
       ((α * t : ℝ) : ℂ) + ((β * t : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.exp_add, Complex.exp_mul_I, ← Complex.ofReal_exp, ← Complex.ofReal_cos,
     ← Complex.ofReal_sin, ← Complex.ofReal_pow]; push_cast; ring
+
 /-- Real part of the complex exponential monomial at `α + β * I`. -/
 theorem expMonomial_re_complex (α β : ℝ) (j : ℕ) (t : ℝ) :
     (expMonomial ((α : ℂ) + (β : ℂ) * Complex.I) j t).re =
@@ -112,6 +122,7 @@ theorem expMonomial_re_complex (α β : ℝ) (j : ℕ) (t : ℝ) :
   rw [expMonomial_complex_split]; simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     mul_zero, sub_zero, Complex.add_re, Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im,
     mul_one, add_zero, zero_mul, zero_add]
+
 /-- Imaginary part of the complex exponential monomial at `α + β * I`. -/
 theorem expMonomial_im_complex (α β : ℝ) (j : ℕ) (t : ℝ) :
     (expMonomial ((α : ℂ) + (β : ℂ) * Complex.I) j t).im =
@@ -119,12 +130,15 @@ theorem expMonomial_im_complex (α β : ℝ) (j : ℕ) (t : ℝ) :
   rw [expMonomial_complex_split]; simp only [Complex.mul_im, Complex.mul_re, Complex.ofReal_re,
     Complex.ofReal_im, mul_zero, sub_zero, Complex.add_re, Complex.add_im, Complex.I_re,
     Complex.I_im, mul_one, add_zero, zero_mul, zero_add]
+
 private lemma contDiff_exp_smul {𝕜 : Type*} [RCLike 𝕜] (lam : 𝕜) :
     ContDiff ℝ ⊤ (fun t : ℝ ↦ NormedSpace.exp (t • lam)) :=
   (NormedSpace.contDiff_exp ℝ).comp (contDiff_id.smul contDiff_const)
+
 private lemma hasDerivAt_exp_smul {𝕜 : Type*} [RCLike 𝕜] (lam : 𝕜) (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ NormedSpace.exp (s • lam)) (lam * NormedSpace.exp (t • lam)) t :=
   hasDerivAt_exp_smul_const' lam t
+
 private lemma iteratedDeriv_exp_smul {𝕜 : Type*} [RCLike 𝕜] (k : ℕ) (lam : 𝕜) (t : ℝ) :
     iteratedDeriv k (fun s : ℝ ↦ NormedSpace.exp (s • lam)) t =
       lam ^ k * NormedSpace.exp (t • lam) := by
@@ -134,11 +148,13 @@ private lemma iteratedDeriv_exp_smul {𝕜 : Type*} [RCLike 𝕜] (k : ℕ) (lam
     rw [iteratedDeriv_succ, show iteratedDeriv k (fun s : ℝ ↦ NormedSpace.exp (s • lam)) =
       fun s : ℝ ↦ lam ^ k * NormedSpace.exp (s • lam) from funext ih,
       ((hasDerivAt_exp_smul lam t).const_mul (lam ^ k)).deriv, pow_succ']; ring
+
 /-- Infinite smoothness of `PaperLib.ODE.expMonomial`. -/
 theorem contDiff_expMonomial {𝕜 : Type*} [RCLike 𝕜] (lam : 𝕜) (j : ℕ) :
     ContDiff ℝ ⊤ (expMonomial lam j) := by
   rw [expMonomial_def]
   exact ((RCLike.ofRealCLM (K := 𝕜)).contDiff.pow j).mul (contDiff_exp_smul lam)
+
 /-- First derivative of `PaperLib.ODE.expMonomial`. -/
 theorem hasDerivAt_expMonomial {𝕜 : Type*} [RCLike 𝕜] (lam : 𝕜) (j : ℕ) (t : ℝ) :
     HasDerivAt (expMonomial lam j) ((if j = 0 then 0 else (j : 𝕜) *
@@ -155,6 +171,7 @@ theorem hasDerivAt_expMonomial {𝕜 : Type*} [RCLike 𝕜] (lam : 𝕜) (j : �
     refine (hpow.mul hexp).congr_deriv ?_
     simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel,
       Nat.cast_add, Nat.cast_one, expMonomial_apply]; ring
+
 private lemma iteratedDeriv_ofReal_pow {𝕜 : Type*} [RCLike 𝕜] (k j : ℕ) (t : ℝ) :
     iteratedDeriv k (fun s : ℝ ↦ (s : 𝕜) ^ j) t = (j.descFactorial k : 𝕜) * (t : 𝕜) ^ (j - k) := by
   have hfn : (fun s : ℝ ↦ (s : 𝕜) ^ j) = RCLike.ofRealCLM ∘ (fun s : ℝ ↦ s ^ j) := by
@@ -165,6 +182,7 @@ private lemma iteratedDeriv_ofReal_pow {𝕜 : Type*} [RCLike 𝕜] (k j : ℕ) 
   simp only [ContinuousLinearMap.compContinuousMultilinearMap_coe, Function.comp_apply,
     RCLike.ofRealCLM_apply, ← iteratedDeriv_eq_iteratedFDeriv, iteratedDeriv_pow,
     RCLike.ofReal_mul, RCLike.ofReal_natCast, RCLike.ofReal_pow]
+
 /-- Exact `k`-th derivative of `PaperLib.ODE.expMonomial lam j` at `t = 0`. -/
 theorem iteratedDeriv_expMonomial_zero {𝕜 : Type*} [RCLike 𝕜] (lam : 𝕜) (j k : ℕ) :
     iteratedDeriv k (expMonomial lam j) 0 =
@@ -202,13 +220,16 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 /-- The **polynomial differential operator** `p(d/dt)` associated with `p : Polynomial 𝕜`. -/
 noncomputable def constCoeffPolyOp (p : Polynomial 𝕜) (f : ℝ → 𝕜) (t : ℝ) : 𝕜 :=
   ∑ k ∈ Finset.range (p.natDegree + 1), p.coeff k * iteratedDeriv k f t
+
 /-- Explicit defining formula for `PaperLib.ODE.constCoeffPolyOp`. -/
 theorem constCoeffPolyOp_def (p : Polynomial 𝕜) (f : ℝ → 𝕜) : constCoeffPolyOp p f = fun t ↦
     ∑ k ∈ Finset.range (p.natDegree + 1), p.coeff k * iteratedDeriv k f t := by rfl
+
 /-- Pointwise evaluation formula for `PaperLib.ODE.constCoeffPolyOp`. -/
 @[simp, grind =] theorem constCoeffPolyOp_apply (p : Polynomial 𝕜) (f : ℝ → 𝕜) (t : ℝ) :
     constCoeffPolyOp p f t =
       ∑ k ∈ Finset.range (p.natDegree + 1), p.coeff k * iteratedDeriv k f t := by rfl
+
 /-- `PaperLib.ODE.constCoeffPolyOp p f t` equals the sum up to any upper bound `d ≥ p.natDegree`. -/
 theorem constCoeffPolyOp_eq_sum_of_natDegree_le {p : Polynomial 𝕜} {d : ℕ} (hd : p.natDegree ≤ d)
     (f : ℝ → 𝕜) (t : ℝ) :
@@ -217,6 +238,7 @@ theorem constCoeffPolyOp_eq_sum_of_natDegree_le {p : Polynomial 𝕜} {d : ℕ} 
   refine Finset.sum_subset (Finset.range_mono (by omega)) fun k _ hk ↦ ?_
   rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [Finset.mem_range, not_lt] at hk; omega),
     zero_mul]
+
 /-- `PaperLib.ODE.constCoeffPolyOp` applied to `PaperLib.ODE.constCoeffCharPoly n c` equals
 `PaperLib.ODE.constCoeffDiffOp n c`. -/
 theorem constCoeffPolyOp_constCoeffCharPoly (n : ℕ) (c : Fin (n + 1) → 𝕜) (f : ℝ → 𝕜) (t : ℝ) :
@@ -226,21 +248,27 @@ theorem constCoeffPolyOp_constCoeffCharPoly (n : ℕ) (c : Fin (n + 1) → 𝕜)
       (constCoeffCharPoly n c).coeff k * iteratedDeriv k f t]
   exact Finset.sum_congr rfl fun k _ ↦ by
     rw [coeff_constCoeffCharPoly_of_le n c (Nat.le_of_lt_succ k.isLt)]
+
 /-- `PaperLib.ODE.constCoeffPolyOp 0` is identically zero. -/
 theorem constCoeffPolyOp_zero (f : ℝ → 𝕜) (t : ℝ) :
     constCoeffPolyOp (0 : Polynomial 𝕜) f t = 0 := by simp
+
 /-- `PaperLib.ODE.constCoeffPolyOp` maps the zero function to `0`. -/
 theorem constCoeffPolyOp_zero_fun (p : Polynomial 𝕜) (t : ℝ) : constCoeffPolyOp p 0 t = 0 := by simp
+
 /-- `PaperLib.ODE.constCoeffPolyOp 1` acts as the identity. -/
 theorem constCoeffPolyOp_one (f : ℝ → 𝕜) (t : ℝ) :
     constCoeffPolyOp (1 : Polynomial 𝕜) f t = f t := by simp
+
 /-- `PaperLib.ODE.constCoeffPolyOp (Polynomial.C a)` acts as multiplication by `a`. -/
 theorem constCoeffPolyOp_C (a : 𝕜) (f : ℝ → 𝕜) (t : ℝ) :
     constCoeffPolyOp (Polynomial.C a) f t = a * f t := by simp
+
 /-- `PaperLib.ODE.constCoeffPolyOp Polynomial.X` acts as `deriv`. -/
 theorem constCoeffPolyOp_X (f : ℝ → 𝕜) (t : ℝ) :
     constCoeffPolyOp (Polynomial.X : Polynomial 𝕜) f t = deriv f t := by
   simp [Finset.sum_range_succ, iteratedDeriv_one]
+
 /-- `PaperLib.ODE.constCoeffPolyOp (Polynomial.X - Polynomial.C lam)` acts as
 `deriv f t - lam * f t`. -/
 theorem constCoeffPolyOp_X_sub_C (lam : 𝕜) (f : ℝ → 𝕜) (t : ℝ) :
@@ -248,6 +276,7 @@ theorem constCoeffPolyOp_X_sub_C (lam : 𝕜) (f : ℝ → 𝕜) (t : ℝ) :
   rw [constCoeffPolyOp_eq_sum_of_natDegree_le
       (by simp : (Polynomial.X - Polynomial.C lam).natDegree ≤ 1),
     Finset.sum_range_succ, Finset.sum_range_one]; simp [iteratedDeriv_one]; ring
+
 /-- Additivity of `PaperLib.ODE.constCoeffPolyOp` in the polynomial argument. -/
 theorem constCoeffPolyOp_add (p q : Polynomial 𝕜) (f : ℝ → 𝕜) (t : ℝ) :
     constCoeffPolyOp (p + q) f t = constCoeffPolyOp p f t + constCoeffPolyOp q f t := by
@@ -256,6 +285,7 @@ theorem constCoeffPolyOp_add (p q : Polynomial 𝕜) (f : ℝ → 𝕜) (t : ℝ
     constCoeffPolyOp_eq_sum_of_natDegree_le (le_max_right p.natDegree q.natDegree) f t,
     ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [Polynomial.coeff_add, add_mul]
+
 /-- Scalar homogeneity of `PaperLib.ODE.constCoeffPolyOp` in the polynomial argument. -/
 theorem constCoeffPolyOp_smul (a : 𝕜) (p : Polynomial 𝕜) (f : ℝ → 𝕜) (t : ℝ) :
     constCoeffPolyOp (a • p) f t = a * constCoeffPolyOp p f t := by
@@ -263,6 +293,7 @@ theorem constCoeffPolyOp_smul (a : 𝕜) (p : Polynomial 𝕜) (f : ℝ → 𝕜
     constCoeffPolyOp_apply, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by
     rw [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, mul_assoc]
+
 /-- Pointwise additivity of `PaperLib.ODE.constCoeffPolyOp p` in the function argument. -/
 theorem constCoeffPolyOp_fun_add (p : Polynomial 𝕜) {f g : ℝ → 𝕜} {t : ℝ}
     (hf : ContDiffAt ℝ p.natDegree f t) (hg : ContDiffAt ℝ p.natDegree g t) :
@@ -272,12 +303,14 @@ theorem constCoeffPolyOp_fun_add (p : Polynomial 𝕜) {f g : ℝ → 𝕜} {t :
   have hkp : (k : WithTop ℕ∞) ≤ (p.natDegree : WithTop ℕ∞) := by
     exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
   rw [iteratedDeriv_add (hf.of_le hkp) (hg.of_le hkp), mul_add]
+
 /-- Pointwise `𝕜`-scalar homogeneity of `PaperLib.ODE.constCoeffPolyOp p` in the function
 argument. -/
 theorem constCoeffPolyOp_fun_smul (p : Polynomial 𝕜) (a : 𝕜) (f : ℝ → 𝕜) (t : ℝ) :
     constCoeffPolyOp p (a • f) t = a * constCoeffPolyOp p f t := by
   simp only [constCoeffPolyOp_apply, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [iteratedDeriv_const_smul_field, smul_eq_mul]; ring
+
 /-- Pointwise finite-sum additivity of `PaperLib.ODE.constCoeffPolyOp p` in the function
 argument. -/
 theorem constCoeffPolyOp_fun_sum {ι : Type*} (p : Polynomial 𝕜) (s : Finset ι) {fs : ι → ℝ → 𝕜}
@@ -295,17 +328,20 @@ theorem constCoeffPolyOp_fun_sum {ι : Type*} (p : Polynomial 𝕜) (s : Finset 
       exact ContDiffAt.sum fun j hj ↦ hfs j hj
     rw [Finset.sum_insert hi, constCoeffPolyOp_fun_add p (hf i (Finset.mem_insert_self i s)) hsum,
       ih hfs, Finset.sum_insert hi]
+
 /-- Two functions agreeing on a neighborhood of `t` share the same
 `PaperLib.ODE.constCoeffPolyOp` value. -/
 theorem constCoeffPolyOp_congr_nhds (p : Polynomial 𝕜) {f g : ℝ → 𝕜} {t : ℝ} (h : f =ᶠ[𝓝 t] g) :
     constCoeffPolyOp p f t = constCoeffPolyOp p g t := by
   simp only [constCoeffPolyOp_apply]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [h.iteratedDeriv_eq k]
+
 /-- Translation equivariance of `PaperLib.ODE.constCoeffPolyOp`. -/
 theorem constCoeffPolyOp_comp_add_const (p : Polynomial 𝕜) (f : ℝ → 𝕜) (a t : ℝ) :
     constCoeffPolyOp p (fun s ↦ f (s + a)) t = constCoeffPolyOp p f (t + a) := by
   simp only [constCoeffPolyOp_apply]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [iteratedDeriv_comp_add_const]
+
 private lemma contDiffAt_iteratedDeriv' {k : ℕ} {m : ℕ∞ω} {f : ℝ → 𝕜} {t : ℝ}
     (hf : ContDiffAt ℝ (k + m) f t) : ContDiffAt ℝ m (iteratedDeriv k f) t := by
   have h1 : ContDiffAt ℝ m (iteratedFDeriv ℝ k f) t := by
@@ -313,6 +349,7 @@ private lemma contDiffAt_iteratedDeriv' {k : ℕ} {m : ℕ∞ω} {f : ℝ → �
   rw [iteratedDeriv_eq_equiv_comp]
   exact ((ContinuousMultilinearMap.piFieldEquiv ℝ (Fin k) 𝕜).symm.toContinuousLinearEquiv
     ).toContinuousLinearMap.contDiff.contDiffAt.comp t h1
+
 private lemma constCoeffPolyOp_sum_poly {ι : Type*} (s : Finset ι) (ps : ι → Polynomial 𝕜)
     (f : ℝ → 𝕜) (t : ℝ) :
     constCoeffPolyOp (∑ i ∈ s, ps i) f t = ∑ i ∈ s, constCoeffPolyOp (ps i) f t := by
@@ -320,6 +357,7 @@ private lemma constCoeffPolyOp_sum_poly {ι : Type*} (s : Finset ι) (ps : ι �
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s hi ih => rw [Finset.sum_insert hi, constCoeffPolyOp_add, ih, Finset.sum_insert hi]
+
 private lemma constCoeffPolyOp_C_mul_X_pow_mul (a : 𝕜) (r : ℕ) (q : Polynomial 𝕜) {f : ℝ → 𝕜}
     {t : ℝ} (hf : ContDiffAt ℝ (r + q.natDegree) f t) :
     constCoeffPolyOp ((Polynomial.C a * Polynomial.X ^ r) * q) f t =
@@ -355,10 +393,12 @@ theorem constCoeffPolyOp_mul (p q : Polynomial 𝕜) {f : ℝ → 𝕜} {t : ℝ
   have hrle : r ≤ p.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
   exact constCoeffPolyOp_C_mul_X_pow_mul (p.coeff r) r q
     (hf.of_le (by exact_mod_cast Nat.add_le_add_right hrle q.natDegree))
+
 /-- Global composition law for `PaperLib.ODE.constCoeffPolyOp` on `C^∞` functions. -/
 theorem constCoeffPolyOp_mul_of_contDiff (p q : Polynomial 𝕜) {f : ℝ → 𝕜} (hf : ContDiff ℝ ⊤ f) :
     constCoeffPolyOp (p * q) f = constCoeffPolyOp p (constCoeffPolyOp q f) :=
   funext fun _ ↦ constCoeffPolyOp_mul p q (hf.contDiffAt.of_le le_top)
+
 /-- Power law for `PaperLib.ODE.constCoeffPolyOp` on `C^∞` functions. -/
 theorem constCoeffPolyOp_pow (p : Polynomial 𝕜) (m : ℕ) {f : ℝ → 𝕜} (hf : ContDiff ℝ ⊤ f) :
     constCoeffPolyOp (p ^ m) f = (constCoeffPolyOp p)^[m] f := by
@@ -366,6 +406,7 @@ theorem constCoeffPolyOp_pow (p : Polynomial 𝕜) (m : ℕ) {f : ℝ → 𝕜} 
   | zero => ext t; simp
   | succ m ih => rw [pow_succ', constCoeffPolyOp_mul_of_contDiff p (p ^ m) hf, ih,
       Function.iterate_succ_apply']
+
 /-- Divisibility annihilation on an open set `I`. -/
 theorem constCoeffPolyOp_dvd_eq_zero {I : Set ℝ} (hI : IsOpen I) {p r : Polynomial 𝕜} (hdvd : p ∣ r)
     {f : ℝ → 𝕜} (hreg : ContDiffOn ℝ r.natDegree f I)
@@ -379,12 +420,14 @@ theorem constCoeffPolyOp_dvd_eq_zero {I : Set ℝ} (hI : IsOpen I) {p r : Polyno
     rw [mul_comm p q, constCoeffPolyOp_mul q p hreg_t, constCoeffPolyOp_congr_nhds q
       (Filter.eventuallyEq_iff_exists_mem.mpr ⟨I, hI.mem_nhds ht, hzero⟩)]
     exact constCoeffPolyOp_zero_fun q t
+
 /-- Global divisibility annihilation for `C^∞` functions. -/
 theorem constCoeffPolyOp_dvd_eq_zero_of_contDiff {p r : Polynomial 𝕜} (hdvd : p ∣ r) {f : ℝ → 𝕜}
     (hf : ContDiff ℝ ⊤ f) (hzero : ∀ t : ℝ, constCoeffPolyOp p f t = 0) (t : ℝ) :
     constCoeffPolyOp r f t = 0 :=
   constCoeffPolyOp_dvd_eq_zero isOpen_univ hdvd (hf.contDiffOn.of_le le_top) (fun s _ ↦ hzero s) t
     (Set.mem_univ t)
+
 /-- Exponential conjugation identity:
 `(d/dt - λ)^m (g(t) * exp(t • λ)) = g^{(m)}(t) * exp(t • λ)`. -/
 theorem constCoeffPolyOp_sub_X_C_pow_exp_mul (lam : 𝕜) (m : ℕ) {g : ℝ → 𝕜} (hg : ContDiff ℝ m g)
@@ -417,6 +460,7 @@ theorem constCoeffPolyOp_sub_X_C_pow_exp_mul (lam : 𝕜) (m : ℕ) {g : ℝ →
           iteratedDeriv m g t * (lam * NormedSpace.exp (t • lam)) :=
       (hderiv_g.mul (hasDerivAt_exp_smul lam t)).deriv
     rw [hmul]; ring
+
 /-- Action of `(d/dt - λ)^m` on an exponential monomial `PaperLib.ODE.expMonomial lam j`. -/
 theorem constCoeffPolyOp_sub_X_C_pow_expMonomial (lam : 𝕜) (m j : ℕ) (t : ℝ) :
     constCoeffPolyOp ((Polynomial.X - Polynomial.C lam) ^ m) (expMonomial lam j) t =
@@ -429,11 +473,13 @@ theorem constCoeffPolyOp_sub_X_C_pow_expMonomial (lam : 𝕜) (m j : ℕ) (t : �
   rw [hconj, iteratedDeriv_ofReal_pow]; by_cases hmj : m ≤ j
   · simp only [hmj, ↓reduceIte, expMonomial_apply]; ring
   · simp [hmj, Nat.descFactorial_eq_zero_iff_lt.mpr (not_le.mp hmj)]
+
 /-- Annihilation of `PaperLib.ODE.expMonomial lam j` by `(d/dt - λ)^m` for `j < m`. -/
 theorem constCoeffPolyOp_sub_X_C_pow_expMonomial_eq_zero (lam : 𝕜) {m j : ℕ} (hjm : j < m) (t : ℝ) :
     constCoeffPolyOp ((Polynomial.X - Polynomial.C lam) ^ m) (expMonomial lam j) t = 0 := by
   rw [constCoeffPolyOp_sub_X_C_pow_expMonomial,
     ite_eq_right_iff.mpr fun h ↦ absurd h (not_le_of_gt hjm)]
+
 /-- Global homogeneous-solution membership of `PaperLib.ODE.expMonomial lam j` when
 `(X - C lam)^m ∣ P_c`. -/
 theorem isConstCoeffSol_expMonomial {n : ℕ} {c : Fin (n + 1) → 𝕜} {lam : 𝕜} {m j : ℕ}
@@ -443,11 +489,13 @@ theorem isConstCoeffSol_expMonomial {n : ℕ} {c : Fin (n + 1) → 𝕜} {lam : 
   rw [← constCoeffPolyOp_constCoeffCharPoly]
   exact constCoeffPolyOp_dvd_eq_zero_of_contDiff hdvd (contDiff_expMonomial lam j)
     (constCoeffPolyOp_sub_X_C_pow_expMonomial_eq_zero lam hjm) t
+
 /-- Membership of `PaperLib.ODE.expMonomial lam j` in `PaperLib.ODE.constCoeffSolSpace n c`. -/
 theorem expMonomial_mem_constCoeffSolSpace {n : ℕ} {c : Fin (n + 1) → 𝕜} {lam : 𝕜} {m j : ℕ}
     (hdvd : (Polynomial.X - Polynomial.C lam) ^ m ∣ constCoeffCharPoly n c) (hjm : j < m) :
     expMonomial lam j ∈ constCoeffSolSpace n c :=
   (mem_constCoeffSolSpace_iff n c _).mpr (isConstCoeffSol_expMonomial hdvd hjm)
+
 /-- Membership of `I.domRestrict (expMonomial lam j)` in
 `PaperLib.ODE.constCoeffSolSpaceOn n c I`. -/
 theorem expMonomial_mem_constCoeffSolSpaceOn {n : ℕ} {c : Fin (n + 1) → 𝕜} {I : Set ℝ}
@@ -466,6 +514,7 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 
 private noncomputable def polyShiftDeriv (α : 𝕜) (q : Polynomial 𝕜) : Polynomial 𝕜 :=
   Polynomial.C α * q + Polynomial.derivative q
+
 private lemma polyShiftDeriv_injective {α : 𝕜} (hα : α ≠ 0) :
     Function.Injective (polyShiftDeriv α) := by
   intro q₁ q₂ heq
@@ -480,12 +529,14 @@ private lemma polyShiftDeriv_injective {α : 𝕜} (hα : α ≠ 0) :
     Polynomial.coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_self _), zero_mul, add_zero,
     Polynomial.coeff_zero, mul_eq_zero] at hc
   exact hc.elim hα (Polynomial.leadingCoeff_ne_zero.mpr hne)
+
 private lemma contDiff_eval_ofReal (q : Polynomial 𝕜) :
     ContDiff ℝ ⊤ (fun s : ℝ ↦ q.eval (s : 𝕜)) := by
   rw [show (fun s : ℝ ↦ q.eval (s : 𝕜)) = fun s : ℝ ↦ ∑ j ∈ Finset.range (q.natDegree + 1),
       q.coeff j * (RCLike.ofRealCLM (K := 𝕜) s) ^ j from
     by ext s; simp only [RCLike.ofRealCLM_apply, Polynomial.eval_eq_sum_range]]
   exact ContDiff.sum fun j _ ↦ contDiff_const.mul ((RCLike.ofRealCLM (K := 𝕜)).contDiff.pow j)
+
 private lemma hasDerivAt_eval_ofReal (q : Polynomial 𝕜) (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ q.eval (s : 𝕜)) (q.derivative.eval (t : 𝕜)) t := by
   have hof : HasDerivAt (fun s : ℝ ↦ (s : 𝕜)) (1 : 𝕜) t := by
@@ -494,6 +545,7 @@ private lemma hasDerivAt_eval_ofReal (q : Polynomial 𝕜) (t : ℝ) :
   simpa only [Function.comp_def, ContinuousLinearMap.coe_restrictScalars',
     ContinuousLinearMap.toSpanSingleton_apply, one_smul] using
     (q.hasDerivAt (t : 𝕜)).hasFDerivAt.restrictScalars ℝ |>.comp_hasDerivAt t hof
+
 private lemma constCoeffPolyOp_X_sub_C_eval_exp_mul (lam μ : 𝕜) (q : Polynomial 𝕜) (t : ℝ) :
     constCoeffPolyOp (Polynomial.X - Polynomial.C μ)
         (fun s : ℝ ↦ q.eval (s : 𝕜) * NormedSpace.exp (s • lam)) t =
@@ -504,6 +556,7 @@ private lemma constCoeffPolyOp_X_sub_C_eval_exp_mul (lam μ : 𝕜) (q : Polynom
     ((hasDerivAt_eval_ofReal q t).mul (hasDerivAt_exp_smul lam t)).deriv
   rw [constCoeffPolyOp_X_sub_C, hm]
   simp only [polyShiftDeriv, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C]; ring
+
 private lemma constCoeffPolyOp_X_sub_C_pow_eval_exp_mul (lam μ : 𝕜) (m : ℕ) (q : Polynomial 𝕜)
     (t : ℝ) :
     constCoeffPolyOp ((Polynomial.X - Polynomial.C μ) ^ m)
@@ -519,6 +572,7 @@ private lemma constCoeffPolyOp_X_sub_C_pow_eval_exp_mul (lam μ : 𝕜) (m : ℕ
         fun s : ℝ ↦ (polyShiftDeriv (lam - μ) q).eval (s : 𝕜) * NormedSpace.exp (s • lam) from
       funext (constCoeffPolyOp_X_sub_C_eval_exp_mul lam μ q), ih (polyShiftDeriv (lam - μ) q) t,
       Function.iterate_succ_apply]
+
 private lemma constCoeffPolyOp_prod_X_sub_C_pow_eval_exp_mul {k : ℕ} {lam : Fin k → 𝕜}
     (hlam : Function.Injective lam) (m : Fin k → ℕ) (r : Fin k) (s : Finset (Fin k))
     (hr : r ∉ s) (q : Polynomial 𝕜) :
@@ -543,6 +597,7 @@ private lemma constCoeffPolyOp_prod_X_sub_C_pow_eval_exp_mul {k : ℕ} {lam : Fi
             Polynomial.derivative_zero, add_zero]
       exact hq₁_inj (((polyShiftDeriv_injective (sub_ne_zero.mpr
         fun heq ↦ hri (hlam heq))).iterate (m i)) (h0.trans hzero.symm))
+
 private lemma poly_eq_zero_of_eqOn_open {I : Set ℝ} (hI_ne : I.Nonempty) (hI_open : IsOpen I)
     {q : Polynomial 𝕜} (hq : ∀ t ∈ I, q.eval (t : 𝕜) = 0) : q = 0 := by
   obtain ⟨t₀, ht₀⟩ := hI_ne; obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hI_open t₀ ht₀
@@ -560,6 +615,7 @@ private lemma poly_eq_zero_of_eqOn_open {I : Set ℝ} (hI_ne : I.Nonempty) (hI_o
     Set.infinite_of_injective_forall_mem hseq_inj fun n ↦ hq _ <| hball <| by
       rw [Metric.mem_ball, Real.dist_eq, add_sub_cancel_left, abs_of_pos (by positivity)]
       exact div_lt_self hε (by linarith [show (0 : ℝ) ≤ n from Nat.cast_nonneg n])
+
 /-- **Linear independence of exponential monomials** on any nonempty open subset `I ⊆ ℝ`. -/
 theorem linearIndependent_expMonomial_on {I : Set ℝ} (hI_ne : I.Nonempty) (hI_open : IsOpen I)
     {k : ℕ} {lam : Fin k → 𝕜} (hlam : Function.Injective lam) (m : Fin k → ℕ) :
@@ -624,6 +680,7 @@ theorem linearIndependent_expMonomial_on {I : Set ℝ} (hI_ne : I.Nonempty) (hI_
   rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ j)] at hc
   · simpa using hc
   · intro j' _ hj'; simp [show (j : ℕ) ≠ (j' : ℕ) from fun h ↦ hj' (Fin.ext h.symm)]
+
 /-- **Global linear independence of exponential monomials** in `ℝ → 𝕜`. -/
 theorem linearIndependent_expMonomial {k : ℕ} {lam : Fin k → 𝕜} (hlam : Function.Injective lam)
     (m : Fin k → ℕ) :
@@ -647,6 +704,7 @@ private lemma constCoeffSolSpaceOn_eq_scale {𝕜 : Type*} [RCLike 𝕜] {n : �
       a * constCoeffDiffOp n c (extZero I g) t from by
     simp only [constCoeffDiffOp_apply, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by
       ring, mul_eq_zero]; simp [ha]
+
 private lemma constCoeffSolSpace_eq_scale {𝕜 : Type*} [RCLike 𝕜] {n : ℕ}
     {c : Fin (n + 1) → 𝕜} {a : 𝕜} (ha : a ≠ 0) :
     constCoeffSolSpace n c = constCoeffSolSpace n (fun k ↦ a * c k) := by
@@ -655,6 +713,7 @@ private lemma constCoeffSolSpace_eq_scale {𝕜 : Type*} [RCLike 𝕜] {n : ℕ}
   rw [show constCoeffDiffOp n (fun k ↦ a * c k) f t = a * constCoeffDiffOp n c f t from by
     simp only [constCoeffDiffOp_apply, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by
       ring, mul_eq_zero]; simp [ha]
+
 /-- Dimension formula on a nonempty open convex set `I ⊆ ℝ` for nonzero leading coefficient. -/
 theorem finrank_constCoeffSolSpaceOn_of_ne_zero {𝕜 : Type*} [RCLike 𝕜] {n : ℕ} (hn : 1 ≤ n)
     {c : Fin (n + 1) → 𝕜} (hc : c (Fin.last n) ≠ 0) {I : Set ℝ} (hI_open : IsOpen I)
@@ -662,12 +721,14 @@ theorem finrank_constCoeffSolSpaceOn_of_ne_zero {𝕜 : Type*} [RCLike 𝕜] {n 
     Module.finrank 𝕜 (constCoeffSolSpaceOn n c I) = n := by
   rw [constCoeffSolSpaceOn_eq_scale (inv_ne_zero hc) I]
   exact finrank_constCoeffSolSpaceOn hn (inv_mul_cancel₀ hc) hI_open hI_conv hI_ne
+
 /-- Global dimension formula on `ℝ` for nonzero leading coefficient `c (Fin.last n) ≠ 0`. -/
 theorem finrank_constCoeffSolSpace_of_ne_zero {𝕜 : Type*} [RCLike 𝕜] {n : ℕ} (hn : 1 ≤ n)
     {c : Fin (n + 1) → 𝕜} (hc : c (Fin.last n) ≠ 0) :
     Module.finrank 𝕜 (constCoeffSolSpace n c) = n := by
   rw [constCoeffSolSpace_eq_scale (inv_ne_zero hc)]
   exact finrank_constCoeffSolSpace hn (inv_mul_cancel₀ hc)
+
 /-- Comparing degrees in a split factorization of `PaperLib.ODE.constCoeffCharPoly n c`. -/
 theorem sum_natDegree_of_constCoeffCharPoly_split {𝕜 : Type*} [RCLike 𝕜] {n k : ℕ}
     {c : Fin (n + 1) → 𝕜} (hc : c (Fin.last n) ≠ 0) {lam : Fin k → 𝕜} {m : Fin k → ℕ}
@@ -700,12 +761,14 @@ noncomputable def expMonomialBasisOnOfNeZero {I : Set ℝ} (hI_open : IsOpen I)
         (hsplit ▸ dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ (Finset.mem_univ p.1)) _)
         p.2.isLt⟩) from linearIndependent_expMonomial_on hI_ne hI_open hlam m))
     (hcard.trans (finrank_constCoeffSolSpaceOn_of_ne_zero hn hc hI_open hI_conv hI_ne).symm)
+
 /-- Evaluation formula for `PaperLib.ODE.expMonomialBasisOnOfNeZero`. -/
 @[simp] theorem expMonomialBasisOnOfNeZero_apply {I : Set ℝ} (hI_open : IsOpen I)
     (hI_conv : Convex ℝ I) (hI_ne : I.Nonempty) (p : (i : Fin k) × Fin (m i)) :
     ((expMonomialBasisOnOfNeZero hn hc hlam m hsplit hI_open hI_conv hI_ne p :
       constCoeffSolSpaceOn n c I) : I → 𝕜) = I.domRestrict (expMonomial (lam p.1) p.2.1) := by
   simp [expMonomialBasisOnOfNeZero]
+
 /-- **Fundamental global exponential-monomial basis** of `PaperLib.ODE.constCoeffSolSpace n c` when
 `c (Fin.last n) ≠ 0` and `PaperLib.ODE.constCoeffCharPoly n c` splits. -/
 noncomputable def expMonomialBasisOfNeZero :
@@ -720,6 +783,7 @@ noncomputable def expMonomialBasisOfNeZero :
         (hsplit ▸ dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ (Finset.mem_univ p.1)) _)
         p.2.isLt⟩) from linearIndependent_expMonomial hlam m))
     (hcard.trans (finrank_constCoeffSolSpace_of_ne_zero hn hc).symm)
+
 /-- Evaluation formula for `PaperLib.ODE.expMonomialBasisOfNeZero`. -/
 @[simp] theorem expMonomialBasisOfNeZero_apply (p : (i : Fin k) × Fin (m i)) :
     ((expMonomialBasisOfNeZero hn hc hlam m hsplit p : constCoeffSolSpace n c) : ℝ → 𝕜) =
@@ -735,16 +799,19 @@ noncomputable def expMonomialBasisOn {I : Set ℝ} (hI_open : IsOpen I) (hI_conv
     (hI_ne : I.Nonempty) : Module.Basis ((i : Fin k) × Fin (m i)) 𝕜 (constCoeffSolSpaceOn n c I) :=
   expMonomialBasisOnOfNeZero hn (by rw [hlast]; exact one_ne_zero) hlam m
     (by rw [hlast, Polynomial.C_1, one_mul, hsplit]) hI_open hI_conv hI_ne
+
 /-- Evaluation formula for `PaperLib.ODE.expMonomialBasisOn`. -/
 @[simp] theorem expMonomialBasisOn_apply {I : Set ℝ} (hI_open : IsOpen I) (hI_conv : Convex ℝ I)
     (hI_ne : I.Nonempty) (p : (i : Fin k) × Fin (m i)) :
     ((expMonomialBasisOn hn hlast hlam m hsplit hI_open hI_conv hI_ne p :
       constCoeffSolSpaceOn n c I) : I → 𝕜) = I.domRestrict (expMonomial (lam p.1) p.2.1) := by
   simp [expMonomialBasisOn]
+
 /-- **Fundamental global exponential-monomial basis** of `PaperLib.ODE.constCoeffSolSpace n c`. -/
 noncomputable def expMonomialBasis : Module.Basis ((i : Fin k) × Fin (m i)) 𝕜
     (constCoeffSolSpace n c) := expMonomialBasisOfNeZero hn (by rw [hlast]; exact one_ne_zero)
   hlam m (by rw [hlast, Polynomial.C_1, one_mul, hsplit])
+
 /-- Evaluation formula for `PaperLib.ODE.expMonomialBasis`. -/
 @[simp] theorem expMonomialBasis_apply (p : (i : Fin k) × Fin (m i)) :
     ((expMonomialBasis hn hlast hlam m hsplit p : constCoeffSolSpace n c) : ℝ → 𝕜) =
@@ -770,6 +837,7 @@ private lemma exists_charPoly_splitting_complex {n : ℕ} {c : Fin (n + 1) → �
       (fun _ _ ↦ rfl)).symm
   exact ⟨S.card, lam, fun i ↦ P.roots.count (lam i), hlam, fun i ↦ Multiset.count_pos.mpr
     (Multiset.mem_toFinset.mp (e i).2), sum_natDegree_of_constCoeffCharPoly_split hc hprod, hprod⟩
+
 /-- **Existence of an exponential-monomial basis over `ℂ`** on any nonempty open convex set. -/
 theorem exists_expMonomialBasis_complex_on {n : ℕ} (hn : 1 ≤ n) {c : Fin (n + 1) → ℂ}
     (hc : c (Fin.last n) ≠ 0) {I : Set ℝ} (hI_open : IsOpen I) (hI_conv : Convex ℝ I)
@@ -781,6 +849,7 @@ theorem exists_expMonomialBasis_complex_on {n : ℕ} (hn : 1 ≤ n) {c : Fin (n 
   obtain ⟨k, lam, m, hlam, hm, hsum, hsplit⟩ := exists_charPoly_splitting_complex hc
   exact ⟨k, lam, m, expMonomialBasisOnOfNeZero hn hc hlam m hsplit hI_open hI_conv hI_ne,
     hlam, hm, hsum, fun p ↦ by simp⟩
+
 /-- **Global existence of an exponential-monomial basis over `ℂ`** on `ℝ`. -/
 theorem exists_expMonomialBasis_complex {n : ℕ} (hn : 1 ≤ n) {c : Fin (n + 1) → ℂ}
     (hc : c (Fin.last n) ≠ 0) :
@@ -790,6 +859,7 @@ theorem exists_expMonomialBasis_complex {n : ℕ} (hn : 1 ≤ n) {c : Fin (n + 1
         ∀ p, (b p : ℝ → ℂ) = expMonomial (lam p.1) p.2.1 := by
   obtain ⟨k, lam, m, hlam, hm, hsum, hsplit⟩ := exists_charPoly_splitting_complex hc
   exact ⟨k, lam, m, expMonomialBasisOfNeZero hn hc hlam m hsplit, hlam, hm, hsum, fun p ↦ by simp⟩
+
 /-- The indexed family of real exponential, damped-cosine, and damped-sine monomials. -/
 noncomputable def sinusoidalFamily {p q : ℕ} (ρ : Fin p → ℝ) (a : Fin p → ℕ)
     (α β : Fin q → ℝ) (b : Fin q → ℕ) :
@@ -797,27 +867,33 @@ noncomputable def sinusoidalFamily {p q : ℕ} (ρ : Fin p → ℝ) (a : Fin p �
   Sum.elim (fun x ↦ expMonomial (ρ x.1) x.2.1)
     (Sum.elim (fun x t ↦ t ^ (x.2 : ℕ) * Real.exp (α x.1 * t) * Real.cos (β x.1 * t))
       (fun x t ↦ t ^ (x.2 : ℕ) * Real.exp (α x.1 * t) * Real.sin (β x.1 * t)))
+
 /-- Evaluation of `PaperLib.ODE.sinusoidalFamily` on a real-root index. -/
 @[simp] theorem sinusoidalFamily_inl {p q : ℕ} (ρ : Fin p → ℝ) (a : Fin p → ℕ) (α β : Fin q → ℝ)
     (b : Fin q → ℕ) (x : (r : Fin p) × Fin (a r)) :
     sinusoidalFamily ρ a α β b (Sum.inl x) = expMonomial (ρ x.1) x.2.1 := by rfl
+
 /-- Evaluation of `PaperLib.ODE.sinusoidalFamily` on a damped-cosine index. -/
 @[simp] theorem sinusoidalFamily_inr_inl {p q : ℕ} (ρ : Fin p → ℝ) (a : Fin p → ℕ) (α β : Fin q → ℝ)
     (b : Fin q → ℕ) (x : (s : Fin q) × Fin (b s)) :
     sinusoidalFamily ρ a α β b (Sum.inr (Sum.inl x)) =
       fun t ↦ t ^ (x.2 : ℕ) * Real.exp (α x.1 * t) * Real.cos (β x.1 * t) := by rfl
+
 /-- Evaluation of `PaperLib.ODE.sinusoidalFamily` on a damped-sine index. -/
 @[simp] theorem sinusoidalFamily_inr_inr {p q : ℕ} (ρ : Fin p → ℝ) (a : Fin p → ℕ) (α β : Fin q → ℝ)
     (b : Fin q → ℕ) (x : (s : Fin q) × Fin (b s)) :
     sinusoidalFamily ρ a α β b (Sum.inr (Sum.inr x)) =
       fun t ↦ t ^ (x.2 : ℕ) * Real.exp (α x.1 * t) * Real.sin (β x.1 * t) := by rfl
+
 private lemma complex_re_coe_eq (z : ℂ) :
     (z.re : ℂ) = (1 / 2 : ℂ) * z + (1 / 2 : ℂ) * starRingEnd ℂ z := by
   apply Complex.ext; · simp; ring
   · simp
+
 private lemma complex_im_coe_eq (z : ℂ) :
     (z.im : ℂ) = (-Complex.I / 2) * z + (Complex.I / 2) * starRingEnd ℂ z := by
   apply Complex.ext <;> simp <;> ring
+
 private lemma linearIndependent_expMonomial_on_equiv {ι : Type*} {k : ℕ} (e : Fin k ≃ ι)
     {I : Set ℝ} (hI_ne : I.Nonempty) (hI_open : IsOpen I) {lam : ι → ℂ}
     (hlam : Function.Injective lam) (m : ι → ℕ) :
@@ -833,6 +909,7 @@ private lemma linearIndependent_expMonomial_on_equiv {ι : Type*} {k : ℕ} (e :
     by ext ⟨i, j⟩ ⟨t, ht⟩; simp [σ]]
   exact (linearIndependent_expMonomial_on hI_ne hI_open (hlam.comp e.injective) (m ∘ e)).comp σ
     σ.injective
+
 /-- **Linear independence of the real sinusoidal family** on any nonempty open subset `I ⊆ ℝ`. -/
 theorem linearIndependent_sinusoidal_on {I : Set ℝ} (hI_ne : I.Nonempty) (hI_open : IsOpen I)
     {p q : ℕ} {ρ : Fin p → ℝ} (hρ : Function.Injective ρ) (a : Fin p → ℕ)
@@ -919,6 +996,7 @@ theorem linearIndependent_sinusoidal_on {I : Set ℝ} (hI_ne : I.Nonempty) (hI_o
     simp only [coeffSum] at h1 h2
     exact Complex.ofReal_eq_zero.mp ((mul_eq_zero.mp (show Complex.I * (g (Sum.inr (Sum.inr
       ⟨s, j⟩)) : ℂ) = 0 by linear_combination h2 - h1)).resolve_left Complex.I_ne_zero)
+
 /-- **Global linear independence of the real sinusoidal family** in `ℝ → ℝ`. -/
 theorem linearIndependent_sinusoidal {p q : ℕ} {ρ : Fin p → ℝ} (hρ : Function.Injective ρ)
     (a : Fin p → ℕ) {α β : Fin q → ℝ} (hβ : ∀ s, 0 < β s)
@@ -927,6 +1005,7 @@ theorem linearIndependent_sinusoidal {p q : ℕ} {ρ : Fin p → ℝ} (hρ : Fun
   let res : (ℝ → ℝ) →ₗ[ℝ] (Set.univ → ℝ) :=
     { toFun := Set.univ.domRestrict, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
   exact (linearIndependent_sinusoidal_on Set.univ_nonempty isOpen_univ hρ a hβ hαβ b).of_comp res
+
 private lemma isConstCoeffSol_compCLM {n : ℕ} {c : Fin (n + 1) → ℝ} {f : ℝ → ℂ}
     (hf : IsConstCoeffSol n (fun k ↦ (c k : ℂ)) f) (L : ℂ →L[ℝ] ℝ)
     (hLmul : ∀ (r : ℝ) (z : ℂ), L ((r : ℂ) * z) = r * L z) :
@@ -939,11 +1018,13 @@ private lemma isConstCoeffSol_compCLM {n : ℕ} {c : Fin (n + 1) → ℝ} {f : �
       L.iteratedFDeriv_comp_left (hf.1.contDiffAt.of_le
         (by exact_mod_cast Nat.le_of_lt_succ k.isLt)) le_rfl]
     simp [← iteratedDeriv_eq_iteratedFDeriv], hLmul]
+
 private lemma isConstCoeffSol_re_im {n : ℕ} {c : Fin (n + 1) → ℝ} {f : ℝ → ℂ}
     (hf : IsConstCoeffSol n (fun k ↦ (c k : ℂ)) f) :
     IsConstCoeffSol n c (fun t ↦ (f t).re) ∧ IsConstCoeffSol n c (fun t ↦ (f t).im) :=
   ⟨isConstCoeffSol_compCLM hf Complex.reCLM fun _ _ ↦ by simp,
     isConstCoeffSol_compCLM hf Complex.imCLM fun _ _ ↦ by simp⟩
+
 private lemma quad_monic_natDegree_two (α β : ℝ) :
     ((Polynomial.X - Polynomial.C α) ^ 2 + Polynomial.C (β ^ 2)).Monic ∧
       ((Polynomial.X - Polynomial.C α) ^ 2 + Polynomial.C (β ^ 2)).natDegree = 2 := by
@@ -954,6 +1035,7 @@ private lemma quad_monic_natDegree_two (α β : ℝ) :
     rw [Polynomial.degree_eq_natDegree hL.ne_zero, hLd]
     exact lt_of_le_of_lt Polynomial.degree_C_le (by decide)
   exact ⟨hL.add_of_left hRd, by rw [Polynomial.natDegree_add_eq_left_of_degree_lt hRd, hLd]⟩
+
 /-- Degree identity for real linear-and-quadratic splits of
 `PaperLib.ODE.constCoeffCharPoly n c`. -/
 theorem sum_natDegree_of_constCoeffCharPoly_real_split {n p q : ℕ} {c : Fin (n + 1) → ℝ}
@@ -978,6 +1060,7 @@ theorem sum_natDegree_of_constCoeffCharPoly_real_split {n p q : ℕ} {c : Fin (n
       rw [Polynomial.natDegree_pow, Polynomial.natDegree_X_sub_C, mul_one]
   · rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun s _ ↦ by
       rw [Polynomial.natDegree_pow, (quad_monic_natDegree_two (α s) (β s)).2, mul_comm]
+
 private lemma complex_quad_dvd_charPoly {n p q : ℕ} {c : Fin (n + 1) → ℝ} (ρ : Fin p → ℝ)
     (a : Fin p → ℕ) (α β : Fin q → ℝ) (b : Fin q → ℕ)
     (hsplit : constCoeffCharPoly n c = Polynomial.C (c (Fin.last n)) *
@@ -1004,6 +1087,7 @@ private lemma complex_quad_dvd_charPoly {n p q : ℕ} {c : Fin (n + 1) → ℝ} 
     (fun t : Fin q ↦ (((Polynomial.X - Polynomial.C (α t)) ^ 2 +
       Polynomial.C (β t ^ 2)) ^ (b t)).map (algebraMap ℝ ℂ)) (Finset.mem_univ s))) _
   rw [Polynomial.map_pow, hqfactor, mul_pow]; exact dvd_mul_right _ _
+
 /-- Every member of `PaperLib.ODE.sinusoidalFamily ρ a α β b` is a global homogeneous solution of
 `PaperLib.ODE.constCoeffDiffOp n c = 0`. -/
 theorem sinusoidalFamily_mem_constCoeffSolSpace {n p q : ℕ} {c : Fin (n + 1) → ℝ}
@@ -1046,6 +1130,7 @@ noncomputable def sinusoidalBasisOn {I : Set ℝ} (hI_open : IsOpen I) (hI_conv 
             (sinusoidalFamily_mem_constCoeffSolSpace ρ a α β b hsplit idx)).on I)⟩) from
       linearIndependent_sinusoidal_on hI_ne hI_open hρ a hβ hαβ b))
     (hcard.trans (finrank_constCoeffSolSpaceOn_of_ne_zero hn hc hI_open hI_conv hI_ne).symm)
+
 /-- Evaluation formula for `PaperLib.ODE.sinusoidalBasisOn`. -/
 @[simp] theorem sinusoidalBasisOn_apply {I : Set ℝ} (hI_open : IsOpen I) (hI_conv : Convex ℝ I)
     (hI_ne : I.Nonempty)
@@ -1053,6 +1138,7 @@ noncomputable def sinusoidalBasisOn {I : Set ℝ} (hI_open : IsOpen I) (hI_conv 
     ((sinusoidalBasisOn hn hc hρ a hβ hαβ b hsplit hI_open hI_conv hI_ne idx :
       constCoeffSolSpaceOn n c I) : I → ℝ) =
       I.domRestrict (sinusoidalFamily ρ a α β b idx) := by simp [sinusoidalBasisOn]
+
 /-- **Global real sinusoidal basis** of `PaperLib.ODE.constCoeffSolSpace n c`. -/
 noncomputable def sinusoidalBasis : Module.Basis (((r : Fin p) × Fin (a r)) ⊕
       ((s : Fin q) × Fin (b s)) ⊕ ((s : Fin q) × Fin (b s))) ℝ (constCoeffSolSpace n c) := by
@@ -1068,6 +1154,7 @@ noncomputable def sinusoidalBasis : Module.Basis (((r : Fin p) × Fin (a r)) ⊕
         sinusoidalFamily_mem_constCoeffSolSpace ρ a α β b hsplit idx⟩) from
       linearIndependent_sinusoidal hρ a hβ hαβ b))
     (hcard.trans (finrank_constCoeffSolSpace_of_ne_zero hn hc).symm)
+
 /-- Evaluation formula for `PaperLib.ODE.sinusoidalBasis`. -/
 @[simp] theorem sinusoidalBasis_apply
     (idx : ((r : Fin p) × Fin (a r)) ⊕ ((s : Fin q) × Fin (b s)) ⊕ ((s : Fin q) × Fin (b s))) :
@@ -1098,6 +1185,7 @@ private theorem constCoeff_expBasis_witness (𝕜 : Type*) [RCLike 𝕜] :
   simp only [Matrix.cons_val_zero, constCoeffPolyOp_sub_X_C_pow_expMonomial, le_refl, ↓reduceIte,
     Nat.descFactorial_self, Nat.factorial_two, Nat.cast_ofNat, expMonomial_at_zero, mul_one] at h0
   exact two_ne_zero h0
+
 /-- Harmonic-oscillator sinusoidal basis witness for `y'' + y = 0` (`P_c(X) = X^2 + 1`) over `ℝ`. -/
 private theorem constCoeff_sinusoidalBasis_witness :
     let c : Fin 3 → ℝ := ![1, 0, 1]

@@ -56,12 +56,14 @@ def IsBalancedShiftable {n : ℕ} (c : ℕ) (B : Fin n → Fin n → Option ℤ)
   (∀ i, #(Finset.univ.filter fun j ↦ (B i j).getD 0 < 0) = c) ∧
   (∀ j, #(Finset.univ.filter fun i ↦ 0 < (B i j).getD 0) = c) ∧
   (∀ j, #(Finset.univ.filter fun i ↦ (B i j).getD 0 < 0) = c)
+
 lemma isBalancedShiftable_def {n : ℕ} (c : ℕ) (B : Fin n → Fin n → Option ℤ) :
     IsBalancedShiftable c B = ((∀ i j z, B i j = some z → z ≠ 0) ∧
       (∀ i, #(Finset.univ.filter fun j ↦ 0 < (B i j).getD 0) = c) ∧
       (∀ i, #(Finset.univ.filter fun j ↦ (B i j).getD 0 < 0) = c) ∧
       (∀ j, #(Finset.univ.filter fun i ↦ 0 < (B i j).getD 0) = c) ∧
       (∀ j, #(Finset.univ.filter fun i ↦ (B i j).getD 0 < 0) = c)) := rfl
+
 lemma isBalancedShiftable_iff {n c : ℕ} {B : Fin n → Fin n → Option ℤ} :
     IsBalancedShiftable c B ↔ (∀ i j z, B i j = some z → z ≠ 0) ∧
       (∀ i, #(Finset.univ.filter fun j ↦ 0 < (B i j).getD 0) = c) ∧
@@ -97,42 +99,57 @@ theorem IsBalancedShiftable.colCount_eq {n c : ℕ} {B : Fin n → Fin n → Opt
 
 /-- Shift an integer `z` away from zero by `x`: add `x` if `0 < z`, else subtract `x`. -/
 def shiftEntry (x : ℕ) (z : ℤ) : ℤ := if 0 < z then z + x else z - x
+
 lemma shiftEntry_def (x : ℕ) (z : ℤ) : shiftEntry x z = if 0 < z then z + x else z - x := rfl
+
 @[simp] lemma shiftEntry_pos {x : ℕ} {z : ℤ} (hz : 0 < z) : shiftEntry x z = z + x := by
   simp [shiftEntry, hz]
+
 @[simp] lemma shiftEntry_neg {x : ℕ} {z : ℤ} (hz : z < 0) : shiftEntry x z = z - x := by
   simp [shiftEntry, show ¬ 0 < z by omega]
+
 private lemma shiftEntry_pos_iff {x : ℕ} {z : ℤ} : 0 < shiftEntry x z ↔ 0 < z := by
   by_cases h : 0 < z <;> simp [shiftEntry, h] <;> omega
+
 private lemma shiftEntry_neg_iff {x : ℕ} {z : ℤ} (hz : z ≠ 0) : shiftEntry x z < 0 ↔ z < 0 := by
   rcases lt_trichotomy z 0 with h | rfl | h
   · simp [h]; omega
   · exact (hz rfl).elim
   · simp [h, show ¬ z < 0 by omega]; omega
+
 private lemma natAbs_shiftEntry (x : ℕ) (z : ℤ) : (shiftEntry x z).natAbs = z.natAbs + x := by
   by_cases hz : 0 < z <;> simp [shiftEntry, hz] <;> omega
 
 /-- Shift all filled entries of an `Option ℤ` partial array away from zero by `x`. -/
 def shiftArray {n : ℕ} (x : ℕ) (B : Fin n → Fin n → Option ℤ) : Fin n → Fin n → Option ℤ :=
   mapArray (shiftEntry x) B
+
 lemma shiftArray_def {n : ℕ} (x : ℕ) (B : Fin n → Fin n → Option ℤ) :
     shiftArray x B = mapArray (shiftEntry x) B := rfl
+
 @[simp] lemma shiftArray_apply {n : ℕ} (x : ℕ) (B : Fin n → Fin n → Option ℤ) (i j : Fin n) :
     shiftArray x B i j = (B i j).map (shiftEntry x) := rfl
+
 @[simp] lemma rowCount_shiftArray {n : ℕ} (x : ℕ) (B : Fin n → Fin n → Option ℤ) (i : Fin n) :
     rowCount (shiftArray x B) i = rowCount B i := rowCount_mapArray _ _ _
+
 @[simp] lemma colCount_shiftArray {n : ℕ} (x : ℕ) (B : Fin n → Fin n → Option ℤ) (j : Fin n) :
     colCount (shiftArray x B) j = colCount B j := colCount_mapArray _ _ _
+
 lemma transposeArray_shiftArray {n : ℕ} (x : ℕ) (B : Fin n → Fin n → Option ℤ) :
     transposeArray (shiftArray x B) = shiftArray x (transposeArray B) := rfl
+
 lemma disjointCells_shiftArray_left {n : ℕ} (x : ℕ) (A B : Fin n → Fin n → Option ℤ) :
     DisjointCells (shiftArray x A) B ↔ DisjointCells A B := by simp [disjointCells_iff]
+
 lemma disjointCells_shiftArray_right {n : ℕ} (x : ℕ) (A B : Fin n → Fin n → Option ℤ) :
     DisjointCells A (shiftArray x B) ↔ DisjointCells A B := by simp [disjointCells_iff]
+
 private lemma filter_shiftArray_pos {n : ℕ} (x : ℕ) (B : Fin n → Fin n → Option ℤ) (i : Fin n) :
     (Finset.univ.filter fun j ↦ 0 < (shiftArray x B i j).getD 0) =
       Finset.univ.filter fun j ↦ 0 < (B i j).getD 0 := by
   refine Finset.filter_congr fun j _ ↦ ?_; cases h : B i j <;> simp [h, shiftEntry_pos_iff]
+
 private lemma filter_shiftArray_neg {n : ℕ} (x : ℕ) {B : Fin n → Fin n → Option ℤ}
     (hnz : ∀ i j z, B i j = some z → z ≠ 0) (i : Fin n) :
     (Finset.univ.filter fun j ↦ (shiftArray x B i j).getD 0 < 0) =
@@ -207,10 +224,12 @@ private def fourDiagArray {n : ℕ} (d₀ d₁ d₂ d₃ : Fin n) (f₀ f₁ f�
   let d := col - r
   if d = d₀ then some (f₀ r) else if d = d₁ then some (f₁ r)
   else if d = d₂ then some (f₂ r) else if d = d₃ then some (f₃ r) else none
+
 private lemma fourDiagArray_mem_diags {n : ℕ} {d₀ d₁ d₂ d₃ : Fin n} {f₀ f₁ f₂ f₃ : Fin n → ℤ}
     {r col : Fin n} (h : (fourDiagArray d₀ d₁ d₂ d₃ f₀ f₁ f₂ f₃ r col).isSome) :
     col - r ∈ ({d₀, d₁, d₂, d₃} : Finset (Fin n)) := by
   simp only [fourDiagArray] at h; split_ifs at h with h0 h1 h2 h3 <;> simp_all
+
 private lemma fourDiag_diag_term {M : Type*} [AddCommMonoid M] {n : ℕ}
     {d₀ d₁ d₂ d₃ : Fin n} (h01 : d₀ ≠ d₁) (h02 : d₀ ≠ d₂) (h03 : d₀ ≠ d₃)
     (h12 : d₁ ≠ d₂) (h13 : d₁ ≠ d₃) (h23 : d₂ ≠ d₃)
@@ -224,6 +243,7 @@ private lemma fourDiag_diag_term {M : Type*} [AddCommMonoid M] {n : ℕ}
     · by_cases e2 : d = d₂; · subst e2; simp [e0, e1, h23]
       · by_cases e3 : d = d₃; · subst e3; simp [e0, e1, e2]
         · simp [e0, e1, e2, e3, hg]
+
 private lemma sum_row_fourDiagArray {M : Type*} [AddCommMonoid M] {n : ℕ}
     {d₀ d₁ d₂ d₃ : Fin n} (h01 : d₀ ≠ d₁) (h02 : d₀ ≠ d₂) (h03 : d₀ ≠ d₃)
     (h12 : d₁ ≠ d₂) (h13 : d₁ ≠ d₃) (h23 : d₂ ≠ d₃)
@@ -240,6 +260,7 @@ private lemma sum_row_fourDiagArray {M : Type*} [AddCommMonoid M] {n : ℕ}
       simpa only [fourDiagArray, add_sub_cancel_left] using fourDiag_diag_term h01 h02 h03
         h12 h13 h23 (some (f₀ r)) (some (f₁ r)) (some (f₂ r)) (some (f₃ r)) g hg d
   simp only [hval, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
 private lemma sum_col_fourDiagArray {M : Type*} [AddCommMonoid M] {n : ℕ}
     {d₀ d₁ d₂ d₃ : Fin n} (h01 : d₀ ≠ d₁) (h02 : d₀ ≠ d₂) (h03 : d₀ ≠ d₃)
     (h12 : d₁ ≠ d₂) (h13 : d₁ ≠ d₃) (h23 : d₂ ≠ d₃)
@@ -259,6 +280,7 @@ private lemma sum_col_fourDiagArray {M : Type*} [AddCommMonoid M] {n : ℕ}
       fourDiag_diag_term h01 h02 h03 h12 h13 h23 (some (f₀ (col - d)))
         (some (f₁ (col - d))) (some (f₂ (col - d))) (some (f₃ (col - d))) g hg d
   simp only [hval, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
 private lemma isBalancedShiftable_fourDiagArray {n : ℕ}
     {d₀ d₁ d₂ d₃ : Fin n} (h01 : d₀ ≠ d₁) (h02 : d₀ ≠ d₂) (h03 : d₀ ≠ d₃)
     (h12 : d₁ ≠ d₂) (h13 : d₁ ≠ d₃) (h23 : d₂ ≠ d₃)
@@ -289,11 +311,13 @@ private lemma isBalancedShiftable_fourDiagArray {n : ℕ}
     simp [hf1 (col - d₁), hf2 (col - d₂),
       show ¬ f₀ (col - d₀) < 0 by have := hf0 (col - d₀); omega,
       show ¬ f₃ (col - d₃) < 0 by have := hf3 (col - d₃); omega]
+
 private lemma image_add_val_add {n : ℕ} [NeZero n] (δ : Fin n) (s : ℕ) :
     Finset.univ.image (fun r : Fin n ↦ (r + δ).1 + s) = Finset.Ico s (s + n) := by
   ext m; simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_Ico]
   exact ⟨fun ⟨r, h⟩ ↦ ⟨h ▸ Nat.le_add_left _ _, by have := (r + δ).isLt; omega⟩,
     fun ⟨hs, hmn⟩ ↦ ⟨⟨m - s, by omega⟩ - δ, by rw [sub_add_cancel]; dsimp; omega⟩⟩
+
 private lemma support_fourDiag_natAbs {n : ℕ} [NeZero n] {d₀ d₁ d₂ d₃ : Fin n}
     (h01 : d₀ ≠ d₁) (h02 : d₀ ≠ d₂) (h03 : d₀ ≠ d₃) (h12 : d₁ ≠ d₂) (h13 : d₁ ≠ d₃) (h23 : d₂ ≠ d₃)
     (δ : Fin n) (s₀ s₁ s₂ s₃ : ℕ) :
@@ -331,6 +355,7 @@ def sh1Array (n : ℕ) (d₀ : Fin n) : Fin n → Fin n → Option ℤ := fun r 
   else if d = d₀ + 1 then some (-((r.1 : ℤ) + 1 + 2 * n + 1))
   else if d = d₀ + 2 then some (-((((r + 2 : Fin n).1 : ℤ) + 1) + n))
   else if d = d₀ + 3 then some (((((r + 2 : Fin n).1 : ℤ) + 1) + 3 * n + 1)) else none
+
 lemma sh1Array_def (n : ℕ) (d₀ : Fin n) :
     sh1Array n d₀ = fun r c ↦
       have : NeZero n := ⟨d₀.pos.ne'⟩; let d := c - r
@@ -338,12 +363,14 @@ lemma sh1Array_def (n : ℕ) (d₀ : Fin n) :
       else if d = d₀ + 1 then some (-((r.1 : ℤ) + 1 + 2 * n + 1))
       else if d = d₀ + 2 then some (-((((r + 2 : Fin n).1 : ℤ) + 1) + n))
       else if d = d₀ + 3 then some (((((r + 2 : Fin n).1 : ℤ) + 1) + 3 * n + 1)) else none := rfl
+
 private lemma sh1Array_eq_fourDiagArray (n : ℕ) (d₀ : Fin n) :
     have : NeZero n := ⟨d₀.pos.ne'⟩
     sh1Array n d₀ = fourDiagArray d₀ (d₀ + 1) (d₀ + 2) (d₀ + 3)
       (fun r ↦ (r.1 : ℤ) + 1) (fun r ↦ -((r.1 : ℤ) + 1 + 2 * n + 1))
       (fun r ↦ -((((r + 2 : Fin n).1 : ℤ) + 1) + n))
       (fun r ↦ ((((r + 2 : Fin n).1 : ℤ) + 1) + 3 * n + 1)) := rfl
+
 private lemma sh1_diags_pairwise_ne {n : ℕ} [NeZero n] (hn : 4 ≤ n) (d₀ : Fin n) :
     d₀ ≠ d₀ + 1 ∧ d₀ ≠ d₀ + 2 ∧ d₀ ≠ d₀ + 3 ∧
       d₀ + 1 ≠ d₀ + 2 ∧ d₀ + 1 ≠ d₀ + 3 ∧ d₀ + 2 ≠ d₀ + 3 := by
@@ -422,6 +449,7 @@ def sh2Array (n : ℕ) (a c : Fin n) : Fin n → Fin n → Option ℤ := fun r c
   else if d = a + 1 then some (-((r.1 : ℤ) + 1 + 2 * n + 1))
   else if d = c then some (-((((r + (c - a) : Fin n).1 : ℤ) + 1) + n + 1))
   else if d = c + 1 then some (((((r + (c - a) : Fin n).1 : ℤ) + 1) + 3 * n + 2)) else none
+
 lemma sh2Array_def (n : ℕ) (a c : Fin n) :
     sh2Array n a c = fun r col ↦
       have : NeZero n := ⟨a.pos.ne'⟩; let d := col - r
@@ -430,12 +458,14 @@ lemma sh2Array_def (n : ℕ) (a c : Fin n) :
       else if d = c then some (-((((r + (c - a) : Fin n).1 : ℤ) + 1) + n + 1))
       else if d = c + 1 then some (((((r + (c - a) : Fin n).1 : ℤ) + 1) + 3 * n + 2)) else none :=
   rfl
+
 private lemma sh2Array_eq_fourDiagArray (n : ℕ) (a c : Fin n) :
     have : NeZero n := ⟨a.pos.ne'⟩
     sh2Array n a c = fourDiagArray a (a + 1) c (c + 1)
       (fun r ↦ (r.1 : ℤ) + 1) (fun r ↦ -((r.1 : ℤ) + 1 + 2 * n + 1))
       (fun r ↦ -((((r + (c - a) : Fin n).1 : ℤ) + 1) + n + 1))
       (fun r ↦ ((((r + (c - a) : Fin n).1 : ℤ) + 1) + 3 * n + 2)) := rfl
+
 private lemma add_one_ne_self_of_four_le {n : ℕ} [NeZero n] (hn : 4 ≤ n) (x : Fin n) :
     x ≠ x + 1 := by
   intro h; apply_fun (· - x) at h; simp only [sub_self, add_sub_cancel_left] at h
@@ -508,11 +538,14 @@ section BlockShiftable
 /-- Block-diagonal index `⌊c / 2⌋ - ⌊r / 2⌋` in `Fin (n / 2)` for `2 ≤ n`. -/
 def blockDiagIdx (n : ℕ) (hn : 2 ≤ n) (r c : Fin n) : Fin (n / 2) :=
   ⟨c.1 / 2 % (n / 2), Nat.mod_lt _ (by omega)⟩ - ⟨r.1 / 2 % (n / 2), Nat.mod_lt _ (by omega)⟩
+
 lemma blockDiagIdx_def (n : ℕ) (hn : 2 ≤ n) (r c : Fin n) :
     blockDiagIdx n hn r c = ⟨c.1 / 2 % (n / 2), Nat.mod_lt _ (by omega)⟩ -
       ⟨r.1 / 2 % (n / 2), Nat.mod_lt _ (by omega)⟩ := rfl
+
 private lemma div_two_lt_of_even {n : ℕ} (heven : Even n) (r : Fin n) : r.1 / 2 < n / 2 :=
   Nat.div_lt_of_lt_mul (by rcases heven with ⟨k, rfl⟩; omega)
+
 lemma blockDiagIdx_eq_of_even {n : ℕ} (hn : 2 ≤ n) (heven : Even n) (r c : Fin n) :
     blockDiagIdx n hn r c =
       ⟨c.1 / 2, Nat.div_lt_of_lt_mul (by rcases heven with ⟨k, rfl⟩; omega)⟩ -
@@ -535,21 +568,27 @@ private def finEvenEquiv {n : ℕ} (hn : 2 ≤ n) (heven : Even n) : Fin n ≃ F
   invFun p := ⟨2 * p.1.1 + p.2.1, by rcases heven with ⟨k, rfl⟩; omega⟩
   left_inv r := Fin.ext (by dsimp; omega)
   right_inv p := by ext <;> dsimp <;> omega
+
 private def blockDiagArray {n : ℕ} (hn : 2 ≤ n)
     (g : Fin (n / 2) → ℕ → ℕ → ℕ → Option ℤ) : Fin n → Fin n → Option ℤ :=
   fun r c ↦ g (blockDiagIdx n hn r c) (r.1 / 2) (r.1 % 2) (c.1 % 2)
+
 private lemma sum_fin_two {M : Type*} [AddCommMonoid M] (f : Fin 2 → M) :
     ∑ p : Fin 2, f p = f 0 + f 1 := by
   rw [show (Finset.univ : Finset (Fin 2)) = {0, 1} by decide, Finset.sum_pair (by decide)]
+
 private lemma blockDiagIdx_symm {n : ℕ} (hn : 2 ≤ n) (heven : Even n)
     (i j : Fin (n / 2)) (rp cp : Fin 2) :
     blockDiagIdx n hn ((finEvenEquiv hn heven).symm (i, rp))
       ((finEvenEquiv hn heven).symm (j, cp)) = j - i := by
   rw [blockDiagIdx_eq_of_even hn heven]; congr 1 <;> exact Fin.ext (by dsimp [finEvenEquiv]; omega)
+
 private lemma symm_div_two {n : ℕ} (hn : 2 ≤ n) (heven : Even n) (i : Fin (n / 2)) (p : Fin 2) :
     ((finEvenEquiv hn heven).symm (i, p)).1 / 2 = i.1 := by dsimp [finEvenEquiv]; omega
+
 private lemma symm_mod_two {n : ℕ} (hn : 2 ≤ n) (heven : Even n) (i : Fin (n / 2)) (p : Fin 2) :
     ((finEvenEquiv hn heven).symm (i, p)).1 % 2 = p.1 := by dsimp [finEvenEquiv]; omega
+
 private lemma sum_row_blockDiagArray {M : Type*} [AddCommMonoid M] {n : ℕ}
     (hn : 2 ≤ n) (heven : Even n) (g : Fin (n / 2) → ℕ → ℕ → ℕ → Option ℤ)
     (h : Option ℤ → M) (r : Fin n) :
@@ -572,6 +611,7 @@ private lemma sum_row_blockDiagArray {M : Type*} [AddCommMonoid M] {n : ℕ}
     conv_lhs => rw [hreq, blockDiagIdx_symm]
     exact add_sub_cancel_left ir d
   simp only [blockDiagArray, h0, h1, symm_mod_two, Fin.val_zero, Fin.val_one]
+
 private lemma sum_col_blockDiagArray {M : Type*} [AddCommMonoid M] {n : ℕ}
     (hn : 2 ≤ n) (heven : Even n) (g : Fin (n / 2) → ℕ → ℕ → ℕ → Option ℤ)
     (h : Option ℤ → M) (c : Fin n) :
@@ -595,6 +635,7 @@ private lemma sum_col_blockDiagArray {M : Type*} [AddCommMonoid M] {n : ℕ}
     conv_lhs => rw [hceq, blockDiagIdx_symm]
     exact sub_sub_cancel jc d
   simp only [blockDiagArray, h0, h1, symm_div_two, symm_mod_two, Fin.val_zero, Fin.val_one]; rfl
+
 private lemma mem_supportFinset_blockDiagArray {n : ℕ} (hn : 2 ≤ n) (heven : Even n)
     (g : Fin (n / 2) → ℕ → ℕ → ℕ → Option ℤ) {m : ℕ} :
     m ∈ supportFinset (blockDiagArray hn g) ↔
@@ -612,6 +653,7 @@ private lemma mem_supportFinset_blockDiagArray {n : ℕ} (hn : 2 ≤ n) (heven :
         ((finEvenEquiv hn heven).symm (i + d, cp)) = d := by
       rw [blockDiagIdx_symm]; exact add_sub_cancel_left i d
     simpa [blockDiagArray, hdiag, symm_div_two, symm_mod_two] using hz
+
 private lemma sum_two_supp {m : ℕ} {M : Type*} [AddCommMonoid M] {d₀ d₁ : Fin m}
     (hd : d₀ ≠ d₁) (F : Fin m → M) (hsupp : ∀ d, d ≠ d₀ → d ≠ d₁ → F d = 0) :
     ∑ d : Fin m, F d = F d₀ + F d₁ := by
@@ -619,6 +661,7 @@ private lemma sum_two_supp {m : ℕ} {M : Type*} [AddCommMonoid M] {d₀ d₁ : 
     Finset.sum_eq_single d₁ (fun d hm h1 ↦ hsupp d (by
       intro h0; subst h0; exact (Finset.mem_erase.mp hm).1 rfl) h1)
       (fun h ↦ by simp [hd.symm] at h)]
+
 private lemma sum_three_supp {m : ℕ} {M : Type*} [AddCommMonoid M] {d₀ d₁ d₂ : Fin m}
     (h01 : d₀ ≠ d₁) (h02 : d₀ ≠ d₂) (h12 : d₁ ≠ d₂) (F : Fin m → M)
     (hsupp : ∀ d, d ≠ d₀ → d ≠ d₁ → d ≠ d₂ → F d = 0) :
@@ -628,6 +671,7 @@ private lemma sum_three_supp {m : ℕ} {M : Type*} [AddCommMonoid M] {d₀ d₁ 
     Finset.sum_eq_single d₂ (fun d hd h2 ↦ by
       simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hd
       exact hsupp d hd.2 hd.1 h2) (fun h ↦ by simp [h02.symm, h12.symm] at h), add_assoc]
+
 private lemma row_pos_of_pm {a b : ℤ} (h : (0 < a ∧ b < 0) ∨ (a < 0 ∧ 0 < b)) :
     (if 0 < a then (1 : ℕ) else 0) + (if 0 < b then 1 else 0) = 1 := by
   rcases h with ⟨ha, hb⟩ | ⟨ha, hb⟩
@@ -635,6 +679,7 @@ private lemma row_pos_of_pm {a b : ℤ} (h : (0 < a ∧ b < 0) ∨ (a < 0 ∧ 0 
     simp [ha, hb']
   · have ha' : ¬ 0 < a := by omega
     simp [ha', hb]
+
 private lemma row_neg_of_pm {a b : ℤ} (h : (0 < a ∧ b < 0) ∨ (a < 0 ∧ 0 < b)) :
     (if a < 0 then (1 : ℕ) else 0) + (if b < 0 then 1 else 0) = 1 := by
   rcases h with ⟨ha, hb⟩ | ⟨ha, hb⟩
@@ -645,15 +690,18 @@ private lemma row_neg_of_pm {a b : ℤ} (h : (0 < a ∧ b < 0) ∨ (a < 0 ∧ 0 
 
 private def z1Block (x : ℤ) (rp cp : ℕ) : ℤ :=
   if rp = 0 then if cp = 0 then x else -(x + 1) else if cp = 0 then -(x + 2) else x + 3
+
 private def z1PairSpec (n : ℕ) (d₀ d₁ : Fin (n / 2)) (fx fy : ℕ → ℕ)
     (d : Fin (n / 2)) (i rp cp : ℕ) : Option ℤ :=
   if d = d₀ then some (z1Block (fx i : ℤ) rp cp)
   else if d = d₁ then some (-z1Block (fy i : ℤ) rp cp) else none
+
 private lemma z1Block_pm_row {x : ℤ} (hx : 1 ≤ x) {rp : ℕ} (hr : rp = 0 ∨ rp = 1) :
     (0 < z1Block x rp 0 ∧ z1Block x rp 1 < 0) ∨ (z1Block x rp 0 < 0 ∧ 0 < z1Block x rp 1) := by
   rcases hr with rfl | rfl
   · left; simp only [z1Block, ↓reduceIte]; omega
   · right; simp only [z1Block, one_ne_zero, ↓reduceIte]; omega
+
 private lemma z1Block_pm_col {x0 x1 : ℤ} (h0 : 1 ≤ x0) (h1 : 1 ≤ x1) {cp : ℕ}
     (hc : cp = 0 ∨ cp = 1) :
     (0 < z1Block x0 0 cp ∧ z1Block x1 1 cp < 0) ∨
@@ -661,8 +709,10 @@ private lemma z1Block_pm_col {x0 x1 : ℤ} (h0 : 1 ≤ x0) (h1 : 1 ≤ x1) {cp :
   rcases hc with rfl | rfl
   · left; simp only [z1Block, one_ne_zero, ↓reduceIte]; omega
   · right; simp only [z1Block, one_ne_zero, ↓reduceIte]; omega
+
 private lemma neg_pm_iff {a b : ℤ} :
     (0 < -a ∧ -b < 0) ∨ (-a < 0 ∧ 0 < -b) ↔ (0 < a ∧ b < 0) ∨ (a < 0 ∧ 0 < b) := by omega
+
 private lemma isBalancedShiftable_z1Pair {n : ℕ} (heven : Even n) (hn : 4 ≤ n)
     {d₀ d₁ : Fin (n / 2)} (hd : d₀ ≠ d₁) {fx fy : ℕ → ℕ}
     (hfx : ∀ i, 1 ≤ fx i) (hfy : ∀ i, 1 ≤ fy i) :
@@ -704,6 +754,7 @@ private lemma isBalancedShiftable_z1Pair {n : ℕ} (heven : Even n) (hn : 4 ≤ 
     rw [row_neg_of_pm (z1Block_pm_col (by exact_mod_cast hfx _) (by exact_mod_cast hfx _) hc),
       row_neg_of_pm (neg_pm_iff.mpr
         (z1Block_pm_col (by exact_mod_cast hfy _) (by exact_mod_cast hfy _) hc))]
+
 private lemma rowSum_z1Pair {n : ℕ} (heven : Even n) (hn : 4 ≤ n)
     {d₀ d₁ : Fin (n / 2)} (hd : d₀ ≠ d₁) (fx fy : ℕ → ℕ) (r : Fin n) :
     rowSum (blockDiagArray (Nat.le_trans (by decide : 2 ≤ 4) hn)
@@ -714,6 +765,7 @@ private lemma rowSum_z1Pair {n : ℕ} (heven : Even n) (hn : 4 ≤ n)
   rcases Nat.mod_two_eq_zero_or_one r.1 with hrp | hrp <;>
     simp only [z1PairSpec, ↓reduceIte, hd.symm, Option.getD_some, z1Block, hrp, one_ne_zero] <;>
     omega
+
 private lemma colSum_z1Pair {n : ℕ} (heven : Even n) (hn : 4 ≤ n)
     {d₀ d₁ : Fin (n / 2)} (hd : d₀ ≠ d₁) (fx fy : ℕ → ℕ) (c : Fin n) :
     colSum (blockDiagArray (Nat.le_trans (by decide : 2 ≤ 4) hn)
@@ -724,9 +776,11 @@ private lemma colSum_z1Pair {n : ℕ} (heven : Even n) (hn : 4 ≤ n)
   rcases Nat.mod_two_eq_zero_or_one c.1 with hcp | hcp <;>
     simp only [z1PairSpec, ↓reduceIte, hd.symm, Option.getD_some, z1Block, hcp, one_ne_zero] <;>
     omega
+
 private lemma z1Block_abs_mem {x : ℕ} (hx : 1 ≤ x) (rp cp : ℕ) :
     x ≤ (z1Block (x : ℤ) rp cp).natAbs ∧ (z1Block (x : ℤ) rp cp).natAbs ≤ x + 3 := by
   by_cases hr : rp = 0 <;> by_cases hc : cp = 0 <;> simp [z1Block, hr, hc] <;> omega
+
 private lemma mem_supportFinset_z1Pair {n : ℕ} (heven : Even n) (hn : 4 ≤ n)
     {d₀ d₁ : Fin (n / 2)} (hd : d₀ ≠ d₁) {fx fy : ℕ → ℕ}
     (hfx : ∀ i, 1 ≤ fx i) (hfy : ∀ i, 1 ≤ fy i) {m : ℕ} :
@@ -766,6 +820,7 @@ def sh1BlockArray (n : ℕ) (d₀ d₁ : Fin (n / 2)) : Fin n → Fin n → Opti
     else if c.1 % 2 = 0 then -(x + 2) else x + 3)
   else if d = d₁ then some (if r.1 % 2 = 0 then if c.1 % 2 = 0 then -y else y + 1
     else if c.1 % 2 = 0 then y + 2 else -(y + 3)) else none
+
 lemma sh1BlockArray_def (n : ℕ) (d₀ d₁ : Fin (n / 2)) :
     sh1BlockArray n d₀ d₁ = fun r c ↦
       have hn : 2 ≤ n := by have := d₀.pos; omega
@@ -775,6 +830,7 @@ lemma sh1BlockArray_def (n : ℕ) (d₀ d₁ : Fin (n / 2)) :
         else if c.1 % 2 = 0 then -(x + 2) else x + 3)
       else if d = d₁ then some (if r.1 % 2 = 0 then if c.1 % 2 = 0 then -y else y + 1
         else if c.1 % 2 = 0 then y + 2 else -(y + 3)) else none := rfl
+
 private lemma sh1BlockArray_eq_z1Pair {n : ℕ} (hn : 4 ≤ n) (d₀ d₁ : Fin (n / 2)) :
     sh1BlockArray n d₀ d₁ = blockDiagArray (Nat.le_trans (by decide : 2 ≤ 4) hn)
       (z1PairSpec n d₀ d₁ (fun i ↦ 4 * i + 1) (fun i ↦ 2 * n + 4 * i + 2)) := by
@@ -819,6 +875,7 @@ theorem supportFinset_sh1BlockArray {n : ℕ} (heven : Even n) (hn : 4 ≤ n)
     · refine ⟨⟨(m - (2 * (k + k) + 2)) / 4, by omega⟩, Or.inr ?_⟩; dsimp; omega
 
 private def sh3A (n i : ℕ) : ℕ := if i < n / 4 then 4 * i else n + 1 + 4 * (i - n / 4)
+
 private lemma exists_sh3A_range (q m : ℕ) :
     (∃ i : Fin (4 * q / 2), sh3A (4 * q) i.1 + 1 ≤ m ∧ m ≤ sh3A (4 * q) i.1 + 4) ↔
       (1 ≤ m ∧ m ≤ 4 * q) ∨ (4 * q + 2 ≤ m ∧ m ≤ 8 * q + 1) := by
@@ -833,6 +890,7 @@ private lemma exists_sh3A_range (q m : ℕ) :
     · refine ⟨⟨q + (m - (4 * q + 2)) / 4, by omega⟩, ?_⟩
       have hlt : ¬ q + (m - (4 * q + 2)) / 4 < 4 * q / 4 := by omega
       simp only [sh3A, hlt, ↓reduceIte]; omega
+
 private lemma exists_sh3A_shift (q s m : ℕ) :
     (∃ i : Fin (4 * q / 2), s + (sh3A (4 * q) i.1 + 1) ≤ m ∧ m ≤ s + (sh3A (4 * q) i.1 + 4)) ↔
       (s + 1 ≤ m ∧ m ≤ s + 4 * q) ∨ (s + 4 * q + 2 ≤ m ∧ m ≤ s + 8 * q + 1) := by
@@ -851,6 +909,7 @@ def sh2BlockArray (n : ℕ) (d₀ d₁ : Fin (n / 2)) : Fin n → Fin n → Opti
     else if c.1 % 2 = 0 then -(x + 2) else x + 3)
   else if d = d₁ then some (if r.1 % 2 = 0 then if c.1 % 2 = 0 then -y else y + 1
     else if c.1 % 2 = 0 then y + 2 else -(y + 3)) else none
+
 lemma sh2BlockArray_def (n : ℕ) (d₀ d₁ : Fin (n / 2)) :
     sh2BlockArray n d₀ d₁ = fun r c ↦
       have hn : 2 ≤ n := by have := d₀.pos; omega
@@ -862,6 +921,7 @@ lemma sh2BlockArray_def (n : ℕ) (d₀ d₁ : Fin (n / 2)) :
         else if c.1 % 2 = 0 then -(x + 2) else x + 3)
       else if d = d₁ then some (if r.1 % 2 = 0 then if c.1 % 2 = 0 then -y else y + 1
         else if c.1 % 2 = 0 then y + 2 else -(y + 3)) else none := rfl
+
 private lemma sh2BlockArray_eq_z1Pair {n : ℕ} (hn : 4 ≤ n) (d₀ d₁ : Fin (n / 2)) :
     sh2BlockArray n d₀ d₁ = blockDiagArray (Nat.le_trans (by decide : 2 ≤ 4) hn)
       (z1PairSpec n d₀ d₁ (fun i ↦ if i < n / 4 then 4 * i + 1 else 4 * i + 2)
@@ -929,12 +989,15 @@ theorem supportFinset_sh2BlockArray {n : ℕ} (h4 : 4 ∣ n) (hn : 4 ≤ n)
 private def m0Block (a c rp cp : ℕ) : ℤ :=
   if rp = 0 then if cp = 0 then -((a : ℤ) + 2) else (a : ℤ) + 1
   else if cp = 0 then (a : ℤ) + 3 else -((c : ℤ) + 5)
+
 private def m1Block (a b c rp cp : ℕ) : ℤ :=
   if rp = 0 then if cp = 0 then (a : ℤ) + 4 else -((b : ℤ) + 2)
   else if cp = 0 then -((b : ℤ) + 3) else (c : ℤ) + 4
+
 private def m2Block (b c rp cp : ℕ) : ℤ :=
   if rp = 0 then if cp = 0 then (c : ℤ) + 3 else -((b : ℤ) + 4)
   else if cp = 0 then -((b : ℤ) + 5) else (c : ℤ) + 6
+
 private def sh3Spec (n : ℕ) (d₀ d₁ d₂ : Fin (n / 2)) (d : Fin (n / 2)) (i rp cp : ℕ) :
     Option ℤ :=
   let a := sh3A n i; let b := 2 * n + a; let c := 4 * n + a
@@ -954,6 +1017,7 @@ def sh3BlockArray (n : ℕ) (d₀ d₁ d₂ : Fin (n / 2)) : Fin n → Fin n →
       else if col.1 % 2 = 0 then -(b + 3) else c + 4)
   else if d = d₂ then some (if r.1 % 2 = 0 then if col.1 % 2 = 0 then c + 3 else -(b + 4)
       else if col.1 % 2 = 0 then -(b + 5) else c + 6) else none
+
 lemma sh3BlockArray_def (n : ℕ) (d₀ d₁ d₂ : Fin (n / 2)) :
     sh3BlockArray n d₀ d₁ d₂ = fun r col ↦
       have hn : 2 ≤ n := by have := d₀.pos; omega
@@ -966,6 +1030,7 @@ lemma sh3BlockArray_def (n : ℕ) (d₀ d₁ d₂ : Fin (n / 2)) :
           else if col.1 % 2 = 0 then -(b + 3) else c + 4)
       else if d = d₂ then some (if r.1 % 2 = 0 then if col.1 % 2 = 0 then c + 3 else -(b + 4)
           else if col.1 % 2 = 0 then -(b + 5) else c + 6) else none := rfl
+
 private lemma sh3BlockArray_eq_blockDiag {n : ℕ} (hn : 8 ≤ n) (d₀ d₁ d₂ : Fin (n / 2)) :
     sh3BlockArray n d₀ d₁ d₂ =
       blockDiagArray (Nat.le_trans (by decide : 2 ≤ 8) hn) (sh3Spec n d₀ d₁ d₂) := by
@@ -994,18 +1059,21 @@ private lemma sh3_pm_row {a b c rp : ℕ} (hr : rp = 0 ∨ rp = 1) :
       simp only [m0Block, m1Block, m2Block, ↓reduceIte] <;> omega
   · refine ⟨Or.inl ?_, Or.inr ?_, Or.inr ?_⟩ <;>
       simp only [m0Block, m1Block, m2Block, one_ne_zero, ↓reduceIte] <;> omega
+
 private lemma m0_pm_col {a₀ c₀ a₁ c₁ cp : ℕ} (hc : cp = 0 ∨ cp = 1) :
     (0 < m0Block a₀ c₀ 0 cp ∧ m0Block a₁ c₁ 1 cp < 0) ∨
       (m0Block a₀ c₀ 0 cp < 0 ∧ 0 < m0Block a₁ c₁ 1 cp) := by
   rcases hc with rfl | rfl
   · right; simp only [m0Block, one_ne_zero, ↓reduceIte]; omega
   · left; simp only [m0Block, one_ne_zero, ↓reduceIte]; omega
+
 private lemma m1_pm_col {a₀ b₀ c₀ a₁ b₁ c₁ cp : ℕ} (hc : cp = 0 ∨ cp = 1) :
     (0 < m1Block a₀ b₀ c₀ 0 cp ∧ m1Block a₁ b₁ c₁ 1 cp < 0) ∨
       (m1Block a₀ b₀ c₀ 0 cp < 0 ∧ 0 < m1Block a₁ b₁ c₁ 1 cp) := by
   rcases hc with rfl | rfl
   · left; simp only [m1Block, one_ne_zero, ↓reduceIte]; omega
   · right; simp only [m1Block, one_ne_zero, ↓reduceIte]; omega
+
 private lemma m2_pm_col {b₀ c₀ b₁ c₁ cp : ℕ} (hc : cp = 0 ∨ cp = 1) :
     (0 < m2Block b₀ c₀ 0 cp ∧ m2Block b₁ c₁ 1 cp < 0) ∨
       (m2Block b₀ c₀ 0 cp < 0 ∧ 0 < m2Block b₁ c₁ 1 cp) := by
@@ -1156,13 +1224,17 @@ section OverlayList
 /-- Left-biased overlay of a list of partial `n × n` integer arrays. -/
 def overlayList {n : ℕ} (L : List (Fin n → Fin n → Option ℤ)) : Fin n → Fin n → Option ℤ :=
   L.foldr overlayArray (fun _ _ ↦ none)
+
 lemma overlayList_def {n : ℕ} (L : List (Fin n → Fin n → Option ℤ)) :
     overlayList L = L.foldr overlayArray (fun _ _ ↦ none) := rfl
+
 @[simp] lemma overlayList_nil {n : ℕ} :
     overlayList ([] : List (Fin n → Fin n → Option ℤ)) = fun _ _ ↦ none := rfl
+
 @[simp] lemma overlayList_cons {n : ℕ} (A : Fin n → Fin n → Option ℤ)
     (L : List (Fin n → Fin n → Option ℤ)) :
     overlayList (A :: L) = overlayArray A (overlayList L) := rfl
+
 lemma isSome_overlayList_iff {n : ℕ} {L : List (Fin n → Fin n → Option ℤ)} {i j : Fin n} :
     (overlayList L i j).isSome ↔ ∃ A ∈ L, (A i j).isSome := by
   induction L with | nil => simp | cons A L ih => simp [overlayList_cons, Option.isSome_or, ih]

@@ -37,6 +37,7 @@ namespace TauCeti.PDE
 noncomputable section
 
 private abbrev pQ3hd (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
+
 private abbrev μHs3hd : Measure Euclid3 := volume.restrict halfSpace3
 
 private lemma ofReal_q_gt_one_hd {q : ℝ} (hq : 1 < q) : (1 : ℝ≥0∞) < pQ3hd q := by

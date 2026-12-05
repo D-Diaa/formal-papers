@@ -59,23 +59,29 @@ def IsYoungFunction (Φ : ℝ≥0 → ℝ≥0∞) : Prop :=
       Φ (t₁ * a + t₂ * b) ≤ (t₁ : ℝ≥0∞) * Φ a + (t₂ : ℝ≥0∞) * Φ b) ∧
     (∀ x : ℝ≥0, ContinuousWithinAt Φ (Iic x) x) ∧
     ((∃ x₁ : ℝ≥0, 0 < x₁ ∧ Φ x₁ < ∞) ∧ ∃ x₂ : ℝ≥0, 0 < Φ x₂)
+
 /-- Simp/grind equivalence characterization of `MeasureTheory.IsYoungFunction`. -/
 @[simp, grind =] theorem isYoungFunction_iff {Φ : ℝ≥0 → ℝ≥0∞} : IsYoungFunction Φ ↔
     Φ 0 = 0 ∧ (∀ a b t₁ t₂ : ℝ≥0, t₁ + t₂ = 1 → Φ (t₁ * a + t₂ * b) ≤ t₁ * Φ a + t₂ * Φ b) ∧
       (∀ x : ℝ≥0, ContinuousWithinAt Φ (Iic x) x) ∧
       ((∃ x₁ > 0, Φ x₁ < ∞) ∧ ∃ x₂, 0 < Φ x₂) := Iff.rfl
+
 /-- Every Young function vanishes at `0`. -/
 theorem IsYoungFunction.map_zero {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) : Φ 0 = 0 := hΦ.1
+
 /-- Convexity inequality for a Young function `Φ` on `ℝ≥0`. -/
 theorem IsYoungFunction.convex_le {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ)
     {a b t₁ t₂ : ℝ≥0} (ht : t₁ + t₂ = 1) :
     Φ (t₁ * a + t₂ * b) ≤ (t₁ : ℝ≥0∞) * Φ a + (t₂ : ℝ≥0∞) * Φ b := hΦ.2.1 a b t₁ t₂ ht
+
 /-- Left-continuity of a Young function `Φ` at any `x : ℝ≥0`. -/
 theorem IsYoungFunction.continuousWithinAt_Iic {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ)
     (x : ℝ≥0) : ContinuousWithinAt Φ (Iic x) x := hΦ.2.2.1 x
+
 /-- Every Young function takes a finite value at some strictly positive point. -/
 theorem IsYoungFunction.exists_lt_top {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) :
     ∃ x₁ : ℝ≥0, 0 < x₁ ∧ Φ x₁ < ∞ := hΦ.2.2.2.1
+
 /-- Every Young function takes a strictly positive value at some point of `ℝ≥0`. -/
 theorem IsYoungFunction.exists_pos {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) :
     ∃ x₂ : ℝ≥0, 0 < Φ x₂ := hΦ.2.2.2.2
@@ -83,9 +89,11 @@ theorem IsYoungFunction.exists_pos {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungF
 /-- The *Legendre–Fenchel complementary function*
 `youngComplement Φ s = ⨆ t : ℝ≥0, (t * s - Φ t)`. -/
 def youngComplement (Φ : ℝ≥0 → ℝ≥0∞) (s : ℝ≥0) : ℝ≥0∞ := ⨆ t : ℝ≥0, ((t : ℝ≥0∞) * (s : ℝ≥0∞) - Φ t)
+
 /-- Definitional unfolding of `MeasureTheory.youngComplement`. -/
 theorem youngComplement_def (Φ : ℝ≥0 → ℝ≥0∞) :
     youngComplement Φ = fun s : ℝ≥0 ↦ ⨆ t : ℝ≥0, ((t : ℝ≥0∞) * (s : ℝ≥0∞) - Φ t) := (rfl)
+
 /-- Pointwise evaluation of `MeasureTheory.youngComplement`. -/
 @[simp, grind =] theorem youngComplement_apply (Φ : ℝ≥0 → ℝ≥0∞) (s : ℝ≥0) :
     youngComplement Φ s = ⨆ t : ℝ≥0, ((t : ℝ≥0∞) * (s : ℝ≥0∞) - Φ t) := (rfl)
@@ -93,31 +101,42 @@ theorem youngComplement_def (Φ : ℝ≥0 → ℝ≥0∞) :
 /-- At `0`, the Legendre–Fenchel complement `youngComplement Φ` vanishes. -/
 theorem youngComplement_zero_apply (Φ : ℝ≥0 → ℝ≥0∞) : youngComplement Φ 0 = 0 := by
   simp [youngComplement_apply]
+
 /-- The *power Young function* `Φ_p(t) = t ^ p` on `ℝ≥0` valued in `ℝ≥0∞`. -/
 def powerYoung (p : ℝ) (t : ℝ≥0) : ℝ≥0∞ := (t : ℝ≥0∞) ^ p
+
 /-- Definitional unfolding of `MeasureTheory.powerYoung`. -/
 theorem powerYoung_def (p : ℝ) : powerYoung p = fun t : ℝ≥0 ↦ (t : ℝ≥0∞) ^ p := (rfl)
+
 /-- Pointwise evaluation of `MeasureTheory.powerYoung`. -/
 @[simp, grind =]
 theorem powerYoung_apply (p : ℝ) (t : ℝ≥0) : powerYoung p t = (t : ℝ≥0∞) ^ p := (rfl)
+
 /-- The *barrier Young function* `Φ_∞(t)`, equal to `0` on `[0, 1]` and `∞` on `(1, ∞)`. -/
 def barrierYoung (t : ℝ≥0) : ℝ≥0∞ := if t ≤ 1 then 0 else ∞
+
 /-- Definitional unfolding of `MeasureTheory.barrierYoung`. -/
 theorem barrierYoung_def : barrierYoung = fun t : ℝ≥0 ↦ if t ≤ 1 then 0 else ∞ := (rfl)
+
 /-- Pointwise evaluation of `MeasureTheory.barrierYoung`. -/
 @[simp, grind =]
 theorem barrierYoung_apply (t : ℝ≥0) : barrierYoung t = if t ≤ 1 then 0 else ∞ := (rfl)
+
 /-- The *exponential Young function* `Φ_exp(t) = exp t - 1` on `ℝ≥0` valued in `ℝ≥0∞`. -/
 def expYoung (t : ℝ≥0) : ℝ≥0∞ := ENNReal.ofReal (Real.exp (t : ℝ) - 1)
+
 /-- Definitional unfolding of `MeasureTheory.expYoung`. -/
 theorem expYoung_def : expYoung = fun t : ℝ≥0 ↦ ENNReal.ofReal (Real.exp (t : ℝ) - 1) := (rfl)
+
 /-- Pointwise evaluation of `MeasureTheory.expYoung`. -/
 @[simp, grind =]
 theorem expYoung_apply (t : ℝ≥0) : expYoung t = ENNReal.ofReal (Real.exp (t : ℝ) - 1) := (rfl)
+
 /-- **Star-shaped scaling for Young functions**: `Φ (θ * x) ≤ θ * Φ x` for `θ ≤ 1`. -/
 theorem IsYoungFunction.map_mul_le {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ)
     {θ : ℝ≥0} (hθ : θ ≤ 1) (x : ℝ≥0) : Φ (θ * x) ≤ (θ : ℝ≥0∞) * Φ x := by
   simpa [hΦ.map_zero] using hΦ.convex_le (a := x) (b := 0) (add_tsub_cancel_of_le hθ)
+
 /-- Every Young function is monotone increasing on `ℝ≥0`. -/
 theorem IsYoungFunction.monotone {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) : Monotone Φ := by
   intro x y hxy
@@ -126,10 +145,12 @@ theorem IsYoungFunction.monotone {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFun
   · have hθ : x / y ≤ 1 := div_le_one_of_le₀ hxy zero_le
     exact (div_mul_cancel₀ x hy ▸ hΦ.map_mul_le hθ y).trans
       ((mul_le_mul_of_nonneg_right (ENNReal.coe_le_one_iff.2 hθ) zero_le).trans_eq (one_mul _))
+
 /-- Every Young function is Borel measurable on `ℝ≥0`. -/
 @[fun_prop]
 theorem IsYoungFunction.measurable {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) : Measurable Φ :=
   hΦ.monotone.measurable
+
 private lemma exists_pos_and_coe_le_of_isYoungFunction {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) :
     ∃ x₂ r : ℝ≥0, 0 < x₂ ∧ 0 < r ∧ (r : ℝ≥0∞) ≤ Φ x₂ := by
   obtain ⟨x₂, hx₂⟩ := hΦ.exists_pos
@@ -139,6 +160,7 @@ private lemma exists_pos_and_coe_le_of_isYoungFunction {Φ : ℝ≥0 → ℝ≥0
   · exact ⟨x₂, 1, hx₂_pos, zero_lt_one, htop ▸ le_top⟩
   · lift Φ x₂ to ℝ≥0 using hfin with r hr
     exact ⟨x₂, r, hx₂_pos, ENNReal.coe_pos.1 hx₂, hr.le⟩
+
 private lemma mul_coe_le_of_isYoungFunction {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ)
     {x₂ y r : ℝ≥0} (hx₂ : 0 < x₂) (hyx₂ : x₂ ≤ y) (hr : (r : ℝ≥0∞) ≤ Φ x₂) :
     ((y / x₂ * r : ℝ≥0) : ℝ≥0∞) ≤ Φ y := by
@@ -151,6 +173,7 @@ private lemma mul_coe_le_of_isYoungFunction {Φ : ℝ≥0 → ℝ≥0∞} (hΦ :
   have hcancel : (y / x₂ : ℝ≥0) * (x₂ / y) = 1 := by
     rw [div_mul_div_cancel₀ hx₂.ne', div_self hy0.ne']
   rwa [← ENNReal.coe_mul, ← mul_assoc, ← ENNReal.coe_mul, hcancel, ENNReal.coe_one, one_mul] at h2
+
 /-- **Coercivity of Young functions**: `Tendsto Φ atTop (𝓝 ∞)`. -/
 theorem IsYoungFunction.tendsto_atTop {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) :
     Tendsto Φ atTop (𝓝 ∞) := by
@@ -162,15 +185,18 @@ theorem IsYoungFunction.tendsto_atTop {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYou
   exact lt_of_lt_of_le (ENNReal.coe_lt_coe.2 ((lt_add_one M).trans_le
     (by rwa [div_mul_eq_mul_div, le_div_iff₀ hx₂_pos])))
     (mul_coe_le_of_isYoungFunction hΦ hx₂_pos ((le_max_left _ _).trans hy) hc_le)
+
 /-- **Young's inequality**: `(t : ℝ≥0∞) * (s : ℝ≥0∞) ≤ Φ t + youngComplement Φ s`. -/
 theorem mul_le_add_youngComplement (Φ : ℝ≥0 → ℝ≥0∞) (t s : ℝ≥0) :
     (t : ℝ≥0∞) * (s : ℝ≥0∞) ≤ Φ t + youngComplement Φ s := by
   rw [add_comm, ← tsub_le_iff_right, youngComplement_apply]
   exact le_iSup (fun u : ℝ≥0 ↦ (u : ℝ≥0∞) * (s : ℝ≥0∞) - Φ u) t
+
 /-- For any profile `Φ : ℝ≥0 → ℝ≥0∞`, `youngComplement Φ` is monotone increasing. -/
 theorem monotone_youngComplement (Φ : ℝ≥0 → ℝ≥0∞) : Monotone (youngComplement Φ) :=
   fun _ _ huv ↦ iSup_mono fun _ ↦
     tsub_le_tsub_right (mul_le_mul_of_nonneg_left (ENNReal.coe_le_coe.2 huv) zero_le) _
+
 /-- **Stability of Young functions under Legendre–Fenchel conjugation.** -/
 theorem IsYoungFunction.youngComplement {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) :
     IsYoungFunction (MeasureTheory.youngComplement Φ) := by
@@ -237,6 +263,7 @@ theorem isYoungFunction_powerYoung {p : ℝ} (hp : 1 ≤ p) : IsYoungFunction (p
   simp only [smul_eq_mul] at hc
   simp only [powerYoung_apply, ← ENNReal.coe_rpow_of_nonneg _ hp0.le]
   norm_cast at hc ⊢
+
 /-- The barrier profile `barrierYoung` (`0` on `[0, 1]`, `∞` on `(1, ∞)`) is a Young function. -/
 theorem isYoungFunction_barrierYoung : IsYoungFunction barrierYoung := by
   refine ⟨by simp, ?_, ?_,
@@ -265,6 +292,7 @@ theorem isYoungFunction_barrierYoung : IsYoungFunction barrierYoung := by
         filter_upwards [Ioi_mem_nhds hx] with y (hy : 1 < y)
         simp [barrierYoung_apply, not_le.2 hy]
       exact (continuousAt_const.congr hnhds).continuousWithinAt
+
 /-- The exponential profile `expYoung` (`t ↦ exp t - 1`) is a Young function. -/
 theorem isYoungFunction_expYoung : IsYoungFunction expYoung := by
   refine ⟨by simp, ?_, fun x ↦
@@ -285,15 +313,19 @@ theorem isYoungFunction_expYoung : IsYoungFunction expYoung := by
     rw [ENNReal.ofReal_add (mul_nonneg t₁.coe_nonneg ha0) (mul_nonneg t₂.coe_nonneg hb0),
       ENNReal.ofReal_mul t₁.coe_nonneg, ENNReal.ofReal_mul t₂.coe_nonneg,
       ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal])
+
 /-- The identically zero profile `0 : ℝ≥0 → ℝ≥0∞` fails to be a Young function. -/
 theorem not_isYoungFunction_zero : ¬ IsYoungFunction (0 : ℝ≥0 → ℝ≥0∞) :=
   fun h ↦ let ⟨_, hx₂⟩ := h.exists_pos; lt_irrefl (0 : ℝ≥0∞) hx₂
+
 /-- Positive non-vacuity witness for `MeasureTheory.IsYoungFunction` on `ℝ≥0 → ℝ≥0∞`. -/
 theorem exists_isYoungFunction : ∃ Φ : ℝ≥0 → ℝ≥0∞, IsYoungFunction Φ :=
   ⟨powerYoung 1, isYoungFunction_powerYoung le_rfl⟩
+
 /-- Negative non-tautology witness for `MeasureTheory.IsYoungFunction` on `ℝ≥0 → ℝ≥0∞`. -/
 theorem exists_not_isYoungFunction : ∃ Φ : ℝ≥0 → ℝ≥0∞, ¬ IsYoungFunction Φ :=
   ⟨0, not_isYoungFunction_zero⟩
+
 /-- The Legendre–Fenchel complement of `barrierYoung` is `powerYoung 1` (`s ↦ s`). -/
 @[simp] theorem youngComplement_barrierYoung : youngComplement barrierYoung = powerYoung 1 := by
   ext s; rw [youngComplement_apply, powerYoung_apply, ENNReal.rpow_one]
@@ -303,6 +335,7 @@ theorem exists_not_isYoungFunction : ∃ Φ : ℝ≥0 → ℝ≥0∞, ¬ IsYoung
   · simp only [barrierYoung_apply, ht, ↓reduceIte, tsub_zero]
     exact (mul_le_mul_of_nonneg_right (ENNReal.coe_le_one_iff.2 ht) zero_le).trans_eq (one_mul _)
   · simp [barrierYoung_apply, ht]
+
 /-- The Legendre–Fenchel complement of `powerYoung 1` (`t ↦ t`) is `barrierYoung`. -/
 @[simp] theorem youngComplement_powerYoung_one : youngComplement (powerYoung 1) = barrierYoung := by
   ext s; rw [youngComplement_apply, barrierYoung_apply]
@@ -329,6 +362,7 @@ section ModularAndNorm
 such that `Φ (2 * t) ≤ K * Φ t` for all `t : ℝ≥0`. -/
 def SatisfiesDelta2 (Φ : ℝ≥0 → ℝ≥0∞) : Prop :=
   ∃ K : ℝ≥0, ∀ t : ℝ≥0, Φ (2 * t) ≤ (K : ℝ≥0∞) * Φ t
+
 /-- Simp/grind equivalence characterization of `MeasureTheory.SatisfiesDelta2`. -/
 @[simp, grind =] theorem satisfiesDelta2_iff {Φ : ℝ≥0 → ℝ≥0∞} :
     SatisfiesDelta2 Φ ↔ ∃ K : ℝ≥0, ∀ t : ℝ≥0, Φ (2 * t) ≤ (K : ℝ≥0∞) * Φ t := Iff.rfl
@@ -337,16 +371,20 @@ variable {α 𝕜 E E₁ E₂ : Type*} [MeasurableSpace α] [SeminormedAddCommGr
   [SeminormedAddCommGroup E₁] [SeminormedAddCommGroup E₂]
 /-- The *Orlicz modular* `ρ_Φ(f; μ) = ∫⁻ x, Φ ‖f x‖₊ ∂μ` of `f : α → E`. -/
 def orliczModular (Φ : ℝ≥0 → ℝ≥0∞) (f : α → E) (μ : Measure α) : ℝ≥0∞ := ∫⁻ x, Φ ‖f x‖₊ ∂μ
+
 /-- Definitional unfolding of `MeasureTheory.orliczModular`. -/
 theorem orliczModular_def (Φ : ℝ≥0 → ℝ≥0∞) (f : α → E) (μ : Measure α) :
     orliczModular Φ f μ = ∫⁻ x, Φ ‖f x‖₊ ∂μ := (rfl)
+
 /-- The Orlicz modular of the zero function vanishes whenever `Φ 0 = 0`. -/
 @[simp, grind =]
 theorem orliczModular_zero_of_map_zero {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : Φ 0 = 0) (μ : Measure α) :
     orliczModular Φ (0 : α → E) μ = 0 := by simp [orliczModular_def, hΦ]
+
 /-- The Orlicz modular vanishes identically on the zero measure. -/
 @[simp] theorem orliczModular_zero_measure (Φ : ℝ≥0 → ℝ≥0∞) (f : α → E) :
     orliczModular Φ f (0 : Measure α) = 0 := by simp [orliczModular_def]
+
 /-- Negation invariance of `MeasureTheory.orliczModular`. -/
 @[simp] theorem orliczModular_neg (Φ : ℝ≥0 → ℝ≥0∞) (f : α → E) (μ : Measure α) :
     orliczModular Φ (-f) μ = orliczModular Φ f μ := by simp [orliczModular_def]
@@ -355,16 +393,20 @@ theorem orliczModular_zero_of_map_zero {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : Φ 0
 theorem orliczModular_congr_nnnorm_ae {Φ : ℝ≥0 → ℝ≥0∞} {f : α → E₁} {g : α → E₂} {μ : Measure α}
     (hfg : ∀ᵐ x ∂μ, ‖f x‖₊ = ‖g x‖₊) : orliczModular Φ f μ = orliczModular Φ g μ :=
   lintegral_congr_ae (hfg.mono fun _ hx ↦ congrArg Φ hx)
+
 /-- Almost-everywhere congruence invariance of `MeasureTheory.orliczModular`. -/
 theorem orliczModular_congr_ae {Φ : ℝ≥0 → ℝ≥0∞} {f g : α → E} {μ : Measure α} (hfg : f =ᵐ[μ] g) :
     orliczModular Φ f μ = orliczModular Φ g μ :=
   orliczModular_congr_nnnorm_ae (hfg.mono fun _ hx ↦ by rw [hx])
+
 /-- The *Luxemburg seminorm* `⨅ (c > 0) (_ : ∫⁻ x, Φ (‖f x‖₊ / c) ∂μ ≤ 1), (c : ℝ≥0∞)`. -/
 def eLuxemburgNorm (Φ : ℝ≥0 → ℝ≥0∞) (f : α → E) (μ : Measure α) : ℝ≥0∞ :=
   ⨅ (c : ℝ≥0) (_ : 0 < c) (_ : ∫⁻ x, Φ (‖f x‖₊ / c) ∂μ ≤ 1), (c : ℝ≥0∞)
+
 /-- Definitional unfolding of `MeasureTheory.eLuxemburgNorm`. -/
 theorem eLuxemburgNorm_def (Φ : ℝ≥0 → ℝ≥0∞) (f : α → E) (μ : Measure α) :
     eLuxemburgNorm Φ f μ = ⨅ (c : ℝ≥0) (_ : 0 < c) (_ : ∫⁻ x, Φ (‖f x‖₊ / c) ∂μ ≤ 1), ↑c := (rfl)
+
 /-- The Luxemburg seminorm of the zero function vanishes whenever `Φ 0 = 0`. -/
 @[simp, grind =]
 theorem eLuxemburgNorm_zero_of_map_zero {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : Φ 0 = 0) (μ : Measure α) :
@@ -372,12 +414,14 @@ theorem eLuxemburgNorm_zero_of_map_zero {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : Φ 
   nonpos_iff_eq_zero.1 <| ENNReal.le_of_forall_pos_le_add fun c hc _ ↦ by
     rw [zero_add, eLuxemburgNorm_def]
     exact iInf₂_le_of_le c hc (iInf_le _ (by simp [hΦ]))
+
 /-- The Luxemburg seminorm vanishes identically on the zero measure. -/
 @[simp] theorem eLuxemburgNorm_zero_measure (Φ : ℝ≥0 → ℝ≥0∞) (f : α → E) :
     eLuxemburgNorm Φ f (0 : Measure α) = 0 :=
   nonpos_iff_eq_zero.1 <| ENNReal.le_of_forall_pos_le_add fun c hc _ ↦ by
     rw [zero_add, eLuxemburgNorm_def]
     exact iInf₂_le_of_le c hc (iInf_le _ (by simp))
+
 /-- Negation invariance of the Luxemburg seminorm. -/
 @[simp, grind =] theorem eLuxemburgNorm_neg (Φ : ℝ≥0 → ℝ≥0∞) (f : α → E) (μ : Measure α) :
     eLuxemburgNorm Φ (-f) μ = eLuxemburgNorm Φ f μ := by simp [eLuxemburgNorm_def]
@@ -388,29 +432,36 @@ theorem eLuxemburgNorm_congr_nnnorm_ae {Φ : ℝ≥0 → ℝ≥0∞} {f : α →
   have hint : ∀ c : ℝ≥0, ∫⁻ x, Φ (‖f x‖₊ / c) ∂μ = ∫⁻ x, Φ (‖g x‖₊ / c) ∂μ := fun c ↦
     lintegral_congr_ae (hfg.mono fun _ hx ↦ congrArg (fun u ↦ Φ (u / c)) hx)
   simp_rw [eLuxemburgNorm_def, hint]
+
 /-- Almost-everywhere congruence invariance of `MeasureTheory.eLuxemburgNorm`. -/
 theorem eLuxemburgNorm_congr_ae {Φ : ℝ≥0 → ℝ≥0∞} {f g : α → E} {μ : Measure α} (hfg : f =ᵐ[μ] g) :
     eLuxemburgNorm Φ f μ = eLuxemburgNorm Φ g μ :=
   eLuxemburgNorm_congr_nnnorm_ae (hfg.mono fun _ hx ↦ by rw [hx])
+
 /-- Almost-everywhere monotonicity of `MeasureTheory.eLuxemburgNorm` for monotone `Φ`. -/
 theorem eLuxemburgNorm_mono_ae {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : Monotone Φ)
     {f : α → E₁} {g : α → E₂} {μ : Measure α} (hfg : ∀ᵐ x ∂μ, ‖f x‖₊ ≤ ‖g x‖₊) :
     eLuxemburgNorm Φ f μ ≤ eLuxemburgNorm Φ g μ :=
   le_iInf₂ fun c hc ↦ le_iInf fun hg ↦ iInf₂_le_of_le c hc <| iInf_le _ <|
     (lintegral_mono_ae (hfg.mono fun _ hx ↦ hΦ (div_le_div_of_nonneg_right hx zero_le))).trans hg
+
 /-- Membership in the *Orlicz space* `L^Φ(μ)`:
 `AEStronglyMeasurable f μ ∧ eLuxemburgNorm Φ f μ < ∞`. -/
 def MemOrlicz (Φ : ℝ≥0 → ℝ≥0∞) (f : α → E) (μ : Measure α) : Prop :=
   AEStronglyMeasurable f μ ∧ eLuxemburgNorm Φ f μ < ∞
+
 /-- Simp/grind equivalence characterization of `MeasureTheory.MemOrlicz`. -/
 @[simp, grind =] theorem memOrlicz_iff {Φ : ℝ≥0 → ℝ≥0∞} {f : α → E} {μ : Measure α} :
     MemOrlicz Φ f μ ↔ AEStronglyMeasurable f μ ∧ eLuxemburgNorm Φ f μ < ∞ := Iff.rfl
+
 /-- Every function in `MemOrlicz Φ f μ` is `μ`-almost everywhere strongly measurable. -/
 theorem MemOrlicz.aestronglyMeasurable {Φ : ℝ≥0 → ℝ≥0∞} {f : α → E} {μ : Measure α}
     (hf : MemOrlicz Φ f μ) : AEStronglyMeasurable f μ := hf.1
+
 /-- Every function in `MemOrlicz Φ f μ` has finite Luxemburg seminorm (`< ∞`). -/
 theorem MemOrlicz.eLuxemburgNorm_lt_top {Φ : ℝ≥0 → ℝ≥0∞} {f : α → E} {μ : Measure α}
     (hf : MemOrlicz Φ f μ) : eLuxemburgNorm Φ f μ < ∞ := hf.2
+
 /-- Membership in `MemOrlicz Φ · μ` is invariant under almost-everywhere equality. -/
 theorem MemOrlicz.congr_ae {Φ : ℝ≥0 → ℝ≥0∞} {f g : α → E} {μ : Measure α}
     (hf : MemOrlicz Φ f μ) (hfg : f =ᵐ[μ] g) : MemOrlicz Φ g μ :=
@@ -452,11 +503,13 @@ theorem eLuxemburgNorm_le_coe_iff {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFu
       ((hΦ.continuousWithinAt_Iic (‖f x‖₊ / c)).tendsto.comp htend_within)
   have hmct := lintegral_iSup' hae_meas (Eventually.of_forall hmono)
   simp_rw [hsup] at hmct; exact hmct ▸ iSup_le hseq_le
+
 /-- **Unit-ball characterization**: `eLuxemburgNorm Φ f μ ≤ 1 ↔ orliczModular Φ f μ ≤ 1`. -/
 theorem eLuxemburgNorm_le_one_iff {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ)
     {f : α → E} {μ : Measure α} (hf : AEStronglyMeasurable f μ) :
     eLuxemburgNorm Φ f μ ≤ 1 ↔ orliczModular Φ f μ ≤ 1 := by
   simpa [orliczModular_def] using eLuxemburgNorm_le_coe_iff hΦ hf zero_lt_one
+
 /-- **Modular attainment at the Luxemburg norm** when `0 < eLuxemburgNorm Φ f μ < ∞`. -/
 theorem lintegral_div_eLuxemburgNorm_le_one {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ)
     {f : α → E} {μ : Measure α} (hf : AEStronglyMeasurable f μ)
@@ -504,12 +557,14 @@ theorem eLuxemburgNorm_eq_zero_iff {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungF
       filter_upwards [hae] with x hx
       rw [show ‖f x‖₊ = 0 from NNReal.eq (by simpa using hx), zero_div, hΦ.map_zero]
     rw [lintegral_congr_ae hae0, lintegral_zero]; exact zero_le_one
+
 /-- On a normed group `F`, `eLuxemburgNorm Φ f μ = 0 ↔ f =ᵐ[μ] 0`. -/
 theorem eLuxemburgNorm_eq_zero_iff_ae_eq_zero {F : Type*} [NormedAddCommGroup F]
     {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) {f : α → F} {μ : Measure α}
     (hf : AEStronglyMeasurable f μ) : eLuxemburgNorm Φ f μ = 0 ↔ f =ᵐ[μ] 0 := by
   rw [eLuxemburgNorm_eq_zero_iff hΦ hf]
   simp only [norm_eq_zero, Filter.EventuallyEq, Pi.zero_apply]
+
 /-- **Triangle inequality for the Luxemburg seminorm.** -/
 theorem eLuxemburgNorm_add_le {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ)
     {f g : α → E} {μ : Measure α} (hf : AEStronglyMeasurable f μ)
@@ -557,6 +612,7 @@ theorem eLuxemburgNorm_add_le {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFuncti
   exact (add_le_add (mul_le_mul_of_nonneg_left hint_f zero_le)
     (mul_le_mul_of_nonneg_left hint_g zero_le)).trans_eq
     (by rw [mul_one, mul_one, ← ENNReal.coe_add, ht, ENNReal.coe_one])
+
 /-- **Scalar homogeneity of the Luxemburg seminorm** for any profile `Φ` with `Φ 0 = 0`. -/
 theorem eLuxemburgNorm_const_smul_of_map_zero [NormedField 𝕜] [NormedSpace 𝕜 E]
     {Φ : ℝ≥0 → ℝ≥0∞} (hΦ0 : Φ 0 = 0) (k : 𝕜) (f : α → E) (μ : Measure α) :
@@ -579,33 +635,40 @@ theorem eLuxemburgNorm_const_smul_of_map_zero [NormedField 𝕜] [NormedSpace �
     exact (inv_smul_smul₀ hk f ▸ mul_le_mul_of_nonneg_left
       (hscale k⁻¹ (inv_ne_zero hk) (k • f)) zero_le).trans_eq
       (by rw [← mul_assoc, ← eNorm_mul, mul_inv_cancel₀ hk, eNorm_one, one_mul])
+
 /-- **Scalar homogeneity of the Luxemburg seminorm** for a Young function `Φ`. -/
 theorem eLuxemburgNorm_const_smul [NormedField 𝕜] [NormedSpace 𝕜 E]
     {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) (k : 𝕜) (f : α → E) (μ : Measure α) :
     eLuxemburgNorm Φ (k • f) μ = ‖k‖ₑ * eLuxemburgNorm Φ f μ :=
   eLuxemburgNorm_const_smul_of_map_zero hΦ.map_zero k f μ
+
 /-- The zero function belongs to `L^Φ(μ)` for any Young function `Φ`. -/
 theorem MemOrlicz.zero {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) (μ : Measure α) :
     MemOrlicz Φ (0 : α → E) μ :=
   ⟨aestronglyMeasurable_zero, by simp [eLuxemburgNorm_zero_of_map_zero hΦ.map_zero]⟩
+
 /-- Closure of `MemOrlicz Φ · μ` under addition. -/
 theorem MemOrlicz.add {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ)
     {f g : α → E} {μ : Measure α} (hf : MemOrlicz Φ f μ) (hg : MemOrlicz Φ g μ) :
     MemOrlicz Φ (f + g) μ :=
   ⟨hf.1.add hg.1, (eLuxemburgNorm_add_le hΦ hf.1 hg.1).trans_lt (ENNReal.add_lt_top.2 ⟨hf.2, hg.2⟩)⟩
+
 /-- Closure of `MemOrlicz Φ · μ` under negation. -/
 theorem MemOrlicz.neg {Φ : ℝ≥0 → ℝ≥0∞} {f : α → E} {μ : Measure α} (hf : MemOrlicz Φ f μ) :
     MemOrlicz Φ (-f) μ := ⟨hf.1.neg, by simpa using hf.2⟩
+
 /-- Closure of `MemOrlicz Φ · μ` under subtraction. -/
 theorem MemOrlicz.sub {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ)
     {f g : α → E} {μ : Measure α} (hf : MemOrlicz Φ f μ) (hg : MemOrlicz Φ g μ) :
     MemOrlicz Φ (f - g) μ := by simpa [sub_eq_add_neg] using hf.add hΦ hg.neg
+
 /-- Closure of `MemOrlicz Φ · μ` under scalar multiplication over a normed field `𝕜`. -/
 theorem MemOrlicz.const_smul [NormedField 𝕜] [NormedSpace 𝕜 E] {Φ : ℝ≥0 → ℝ≥0∞}
     (hΦ : IsYoungFunction Φ) {f : α → E} {μ : Measure α} (k : 𝕜) (hf : MemOrlicz Φ f μ) :
     MemOrlicz Φ (k • f) μ :=
   ⟨hf.1.const_smul k,
     (eLuxemburgNorm_const_smul hΦ k f μ).trans_lt (ENNReal.mul_lt_top eNorm_lt_top hf.2)⟩
+
 variable (𝕜 E) in
 /-- **The Orlicz space as a `𝕜`-linear subspace of `α → E`.** -/
 def orliczSubmodule [NormedField 𝕜] [NormedSpace 𝕜 E]
@@ -614,6 +677,7 @@ def orliczSubmodule [NormedField 𝕜] [NormedSpace 𝕜 E]
   zero_mem' := MemOrlicz.zero hΦ μ
   add_mem' hf hg := hf.add hΦ hg
   smul_mem' k _ hf := hf.const_smul hΦ k
+
 /-- Membership characterization for `MeasureTheory.orliczSubmodule`. -/
 @[simp, grind =] theorem mem_orliczSubmodule_iff [NormedField 𝕜] [NormedSpace 𝕜 E]
     {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ) {μ : Measure α} {f : α → E} :
@@ -645,12 +709,14 @@ theorem eLuxemburgNorm_powerYoung {p : ℝ} (hp : 1 ≤ p) {f : α → E} {μ : 
   rw [← ENNReal.coe_toNNReal hlt.ne, ← ENNReal.coe_add]
   exact iInf₂_le_of_le _ hc <| iInf_le _ <| (hcond hc).2 <|
     (ENNReal.coe_toNNReal hlt.ne).symm.trans_le <| ENNReal.coe_le_coe.2 le_self_add
+
 /-- **Unconditional `Lᵖ(μ)` membership recovery (`1 ≤ p < ∞`).** -/
 theorem memOrlicz_powerYoung_iff {p : ℝ} (hp : 1 ≤ p) {f : α → E} {μ : Measure α} :
     MemOrlicz (powerYoung p) f μ ↔ MemLp f (ENNReal.ofReal p) μ :=
   ⟨fun ⟨hf, hlt⟩ ↦ by rwa [MemLp, ← eLuxemburgNorm_powerYoung hp hf],
     fun h ↦ ⟨h.aestronglyMeasurable,
       (eLuxemburgNorm_powerYoung hp h.aestronglyMeasurable).trans_lt h⟩⟩
+
 /-- **Exact `L^∞(μ)` essential-supremum recovery**:
 `eLuxemburgNorm barrierYoung f μ = eLpNormEssSup f μ`. -/
 theorem eLuxemburgNorm_barrierYoung {f : α → E} {μ : Measure α} (hf : AEStronglyMeasurable f μ) :
@@ -676,10 +742,12 @@ theorem eLuxemburgNorm_barrierYoung {f : α → E} {μ : Measure α} (hf : AEStr
   rw [← ENNReal.coe_toNNReal hlt.ne, ← ENNReal.coe_add]
   exact iInf₂_le_of_le _ hc <| iInf_le _ <| (hcond hc).2 <|
     (ENNReal.coe_toNNReal hlt.ne).symm.trans_le <| ENNReal.coe_le_coe.2 le_self_add
+
 /-- Exact `L^∞(μ)` `eLpNorm` recovery: `eLuxemburgNorm barrierYoung f μ = eLpNorm f ∞ μ`. -/
 theorem eLuxemburgNorm_barrierYoung_eq_eLpNorm_top {f : α → E} {μ : Measure α}
     (hf : AEStronglyMeasurable f μ) : eLuxemburgNorm barrierYoung f μ = eLpNorm f ∞ μ := by
   rw [eLuxemburgNorm_barrierYoung hf, eLpNorm_exponent_top hf]
+
 /-- **Unconditional `L^∞(μ)` membership recovery.** -/
 theorem memOrlicz_barrierYoung_iff {f : α → E} {μ : Measure α} :
     MemOrlicz barrierYoung f μ ↔ MemLp f ∞ μ :=
@@ -733,6 +801,7 @@ theorem lintegral_enorm_mul_le_two_mul_eLuxemburgNorm {Φ : ℝ≥0 → ℝ≥0�
     exact (add_le_add hint_f hint_g).trans_eq one_add_one_eq_two
   rw [ENNReal.inv_mul_le_iff hab0 ENNReal.coe_ne_top, mul_comm] at hdiv_int
   exact hdiv_int.trans_eq (by rw [ENNReal.coe_mul, mul_assoc])
+
 /-- **Finite modular implies finite Luxemburg seminorm** for any Young function `Φ`. -/
 theorem eLuxemburgNorm_lt_top_of_orliczModular_lt_top {Φ : ℝ≥0 → ℝ≥0∞} (hΦ : IsYoungFunction Φ)
     {f : α → E} {μ : Measure α} (hmod : orliczModular Φ f μ < ∞) :
@@ -748,6 +817,7 @@ theorem eLuxemburgNorm_lt_top_of_orliczModular_lt_top {Φ : ℝ≥0 → ℝ≥0�
     exact ENNReal.coe_le_one_iff.2
       ((inv_mul_le_iff₀ hc0).2 ((le_max_right 1 M).trans_eq (mul_one c).symm))
   exact (iInf₂_le_of_le c hc0 (iInf_le _ hint)).trans_lt ENNReal.coe_lt_top
+
 private lemma satisfiesDelta2_pow_two_mul {Φ : ℝ≥0 → ℝ≥0∞} {K : ℝ≥0}
     (hK : ∀ t : ℝ≥0, Φ (2 * t) ≤ (K : ℝ≥0∞) * Φ t) (n : ℕ) (t : ℝ≥0) :
     Φ (2 ^ n * t) ≤ ((K ^ n : ℝ≥0) : ℝ≥0∞) * Φ t := by
@@ -781,6 +851,7 @@ theorem eLuxemburgNorm_lt_top_iff_forall_lintegral_div_lt_top {Φ : ℝ≥0 → 
     (ENNReal.coe_lt_top (r := K ^ m))
   rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top]
   exact (mul_le_mul_of_nonneg_left hint1 zero_le).trans_eq (mul_one _)
+
 /-- **Global `Δ₂` unit-modular equivalence**:
 `eLuxemburgNorm Φ f μ < ∞ ↔ orliczModular Φ f μ < ∞`. -/
 theorem eLuxemburgNorm_lt_top_iff_orliczModular_lt_top {Φ : ℝ≥0 → ℝ≥0∞}
@@ -791,12 +862,14 @@ theorem eLuxemburgNorm_lt_top_iff_orliczModular_lt_top {Φ : ℝ≥0 → ℝ≥0
     simpa [orliczModular_def] using
       (eLuxemburgNorm_lt_top_iff_forall_lintegral_div_lt_top hΦ hΔ2 hf).1 hfin 1 zero_lt_one,
     eLuxemburgNorm_lt_top_of_orliczModular_lt_top hΦ⟩
+
 /-- **Global `Δ₂` characterization of `MemOrlicz`.** -/
 theorem memOrlicz_iff_orliczModular_lt_top {Φ : ℝ≥0 → ℝ≥0∞}
     (hΦ : IsYoungFunction Φ) (hΔ2 : SatisfiesDelta2 Φ) {f : α → E} {μ : Measure α} :
     MemOrlicz Φ f μ ↔ AEStronglyMeasurable f μ ∧ orliczModular Φ f μ < ∞ :=
   ⟨fun ⟨hf, hlt⟩ ↦ ⟨hf, (eLuxemburgNorm_lt_top_iff_orliczModular_lt_top hΦ hΔ2 hf).1 hlt⟩,
     fun ⟨hf, hmod⟩ ↦ ⟨hf, eLuxemburgNorm_lt_top_of_orliczModular_lt_top hΦ hmod⟩⟩
+
 /-- Every nonnegative power profile `powerYoung p` (`0 ≤ p`) satisfies `SatisfiesDelta2`. -/
 theorem satisfiesDelta2_powerYoung {p : ℝ} (hp : 0 ≤ p) : SatisfiesDelta2 (powerYoung p) :=
   ⟨(2 : ℝ≥0) ^ p, fun t ↦ by
@@ -822,25 +895,32 @@ theorem not_satisfiesDelta2_expYoung : ¬ SatisfiesDelta2 expYoung := by
   have hexp_gt := Real.add_one_le_exp ((K + 1 : ℝ≥0) : ℝ)
   have hcast : ((K + 1 : ℝ≥0) : ℝ) = (K : ℝ) + 1 := NNReal.coe_add K 1
   linarith
+
 /-- Positive non-vacuity witness for `MeasureTheory.SatisfiesDelta2` among Young functions. -/
 theorem exists_satisfiesDelta2 : ∃ Φ : ℝ≥0 → ℝ≥0∞, IsYoungFunction Φ ∧ SatisfiesDelta2 Φ :=
   ⟨powerYoung 1, isYoungFunction_powerYoung le_rfl, satisfiesDelta2_powerYoung zero_le_one⟩
+
 /-- Negative non-tautology witness for `MeasureTheory.SatisfiesDelta2` among Young functions. -/
 theorem exists_not_satisfiesDelta2 : ∃ Φ : ℝ≥0 → ℝ≥0∞, IsYoungFunction Φ ∧ ¬ SatisfiesDelta2 Φ :=
   ⟨expYoung, isYoungFunction_expYoung, not_satisfiesDelta2_expYoung⟩
+
 /-- The logarithmic test profile `x ↦ -(1 / 2) * Real.log x` separating `expYoung` modulars on
 `(0, 1)`. -/
 def expSeparationProfile (x : ℝ) : ℝ := -(1 / 2) * Real.log x
+
 /-- Definitional unfolding of `MeasureTheory.expSeparationProfile`. -/
 theorem expSeparationProfile_def : expSeparationProfile = fun x ↦ -(1 / 2) * Real.log x := (rfl)
+
 /-- Pointwise evaluation of `MeasureTheory.expSeparationProfile`. -/
 @[simp, grind =]
 theorem expSeparationProfile_apply (x : ℝ) : expSeparationProfile x = -(1 / 2) * Real.log x :=
   (rfl)
+
 /-- `expSeparationProfile` is almost everywhere strongly measurable on `((0, 1), dx)`. -/
 theorem aestronglyMeasurable_expSeparationProfile :
     AEStronglyMeasurable expSeparationProfile (volume.restrict (Ioo 0 1)) :=
   (by fun_prop : Measurable fun x : ℝ ↦ -(1 / 2) * Real.log x).aestronglyMeasurable
+
 /-- On `((0, 1), dx)`, `expSeparationProfile` has finite `expYoung` Orlicz modular (`< ∞`). -/
 theorem orliczModular_expYoung_expSeparationProfile_lt_top :
     orliczModular expYoung expSeparationProfile (volume.restrict (Ioo 0 1)) < ∞ := by
@@ -856,12 +936,14 @@ theorem orliczModular_expYoung_expSeparationProfile_lt_top :
   refine (setLIntegral_mono (g := fun x : ℝ ↦ ENNReal.ofReal (x ^ (-(1 / 2 : ℝ)))) (by fun_prop)
     fun _ _ ↦ ENNReal.ofReal_le_ofReal (by linarith)).trans_lt ?_
   rw [TauCeti.lintegral_ofReal_rpow_Ioo (by norm_num) zero_le_one]; exact ENNReal.ofReal_lt_top
+
 /-- On `((0, 1), dx)`, `expSeparationProfile` belongs to `MemOrlicz expYoung`. -/
 theorem memOrlicz_expYoung_expSeparationProfile :
     MemOrlicz expYoung expSeparationProfile (volume.restrict (Ioo 0 1)) :=
   ⟨aestronglyMeasurable_expSeparationProfile,
     eLuxemburgNorm_lt_top_of_orliczModular_lt_top isYoungFunction_expYoung
       orliczModular_expYoung_expSeparationProfile_lt_top⟩
+
 /-- **Exponential modular separation**: `(2 : ℝ) • expSeparationProfile` has infinite modular on
 `(0, 1)`. -/
 theorem orliczModular_expYoung_two_smul_expSeparationProfile_eq_top :

@@ -116,10 +116,13 @@ abbrev of {X : Type v} [Finite X] (pt : X) : FinPointed.{v} := ⟨Pointed.of pt,
 
 @[simp, grind =] lemma homMk_hom_toFun {X Y : FinPointed.{v}} (f : X.obj.X → Y.obj.X)
     (hf : f X.obj.point = Y.obj.point) (x : X.obj.X) : (homMk f hf).hom.toFun x = f x := rfl
+
 @[simp, grind =] lemma id_hom_toFun (X : FinPointed.{v}) (x : X.obj.X) :
     (𝟙 X : X ⟶ X).hom.toFun x = x := rfl
+
 @[simp, grind =] lemma comp_hom_toFun {X Y Z : FinPointed.{v}} (f : X ⟶ Y) (g : Y ⟶ Z)
     (x : X.obj.X) : (f ≫ g).hom.toFun x = g.hom.toFun (f.hom.toFun x) := rfl
+
 @[simp, grind =] lemma map_point {X Y : FinPointed.{v}} (f : X ⟶ Y) :
     f.hom.toFun X.obj.point = Y.obj.point := f.hom.map_point
 
@@ -130,6 +133,7 @@ abbrev of {X : Type v} [Finite X] (pt : X) : FinPointed.{v} := ⟨Pointed.of pt,
 
 @[simp] lemma isoMk_hom_hom_toFun {X Y : FinPointed.{v}} (e : X.obj.X ≃ Y.obj.X)
     (he : e X.obj.point = Y.obj.point) (x : X.obj.X) : (isoMk e he).hom.hom.toFun x = e x := rfl
+
 @[simp] lemma isoMk_inv_hom_toFun {X Y : FinPointed.{v}} (e : X.obj.X ≃ Y.obj.X)
     (he : e X.obj.point = Y.obj.point) (y : Y.obj.X) :
     (isoMk e he).inv.hom.toFun y = e.symm y := rfl
@@ -156,11 +160,14 @@ def fullyFaithfulUliftFunctor : (uliftFunctor.{v, w}).FullyFaithful where
     (congrArg ULift.down f.hom.map_point)
 
 instance : (uliftFunctor.{v, w}).Full := fullyFaithfulUliftFunctor.full
+
 instance : (uliftFunctor.{v, w}).Faithful := fullyFaithfulUliftFunctor.faithful
+
 instance : (uliftFunctor.{0, w}).EssSurj where
   mem_essImage T := by
     obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin T.obj.X
     exact ⟨of (e T.obj.point), ⟨isoMk (Equiv.ulift.trans e.symm) (e.symm_apply_apply _)⟩⟩
+
 instance : (uliftFunctor.{0, w}).IsEquivalence where
 
 /-- The smash product $X \wedge Y$ on objects of `FinPointed`, realized on
@@ -253,6 +260,7 @@ def fullyFaithfulToFinPointed : toFinPointed.FullyFaithful where
   preimage g := homMk g.hom.toFun g.hom.map_point
 
 instance : toFinPointed.Full := fullyFaithfulToFinPointed.full
+
 instance : toFinPointed.Faithful := fullyFaithfulToFinPointed.faithful
 
 /-- Arity of the canonical representative in $\Gamma^{\mathrm{op}}$ of `T : FinPointed.{0}`. -/
@@ -267,6 +275,7 @@ noncomputable def repIso (T : FinPointed.{0}) : toFinPointed.obj (mk (repArity T
     (pointedEquivFinSucc_symm_zero T.obj.point e₀)
 
 instance : toFinPointed.EssSurj where mem_essImage T := ⟨mk (repArity T), ⟨repIso T⟩⟩
+
 instance : toFinPointed.IsEquivalence where
 
 /-- Equivalence of categories $\Gamma^{\mathrm{op}} \simeq \mathsf{Fin}_*$. -/
@@ -278,8 +287,10 @@ noncomputable def finPointedEquiv : SegalGammaOp ≌ FinPointed.{0} := toFinPoin
 
 instance : (toFinPointedUlift.{w}).Full :=
   inferInstanceAs ((toFinPointed ⋙ FinPointed.uliftFunctor.{0, w}).Full)
+
 instance : (toFinPointedUlift.{w}).Faithful :=
   inferInstanceAs ((toFinPointed ⋙ FinPointed.uliftFunctor.{0, w}).Faithful)
+
 instance : (toFinPointedUlift.{w}).IsEquivalence :=
   inferInstanceAs ((toFinPointed ⋙ FinPointed.uliftFunctor.{0, w}).IsEquivalence)
 
@@ -802,8 +813,10 @@ def circleCollapse (n : ℕ) (i : Fin (n + 2)) : Fin (n + 1) :=
   change Fin.lastCases (motive := fun _ ↦ Fin (n + 1)) 0
     (Fin.cases (motive := fun _ ↦ Fin (n + 1)) 0 Fin.succ) (0 : Fin (n + 1)).castSucc = 0
   rw [Fin.lastCases_castSucc, Fin.cases_zero]
+
 @[simp] lemma circleCollapse_last (n : ℕ) : circleCollapse n (Fin.last (n + 1)) = 0 := by
   simp [circleCollapse]
+
 @[simp] lemma circleCollapse_castSucc_succ (n : ℕ) (k : Fin n) :
     circleCollapse n k.castSucc.succ = k.succ := by
   rw [← Fin.castSucc_succ]
@@ -1181,7 +1194,9 @@ noncomputable def simplicialSphere : ℕ → SimplicialObject FinPointed.{0}
 @[simp] lemma simplicialSphere_zero :
     simplicialSphere 0 =
       (SimplicialObject.const FinPointed.{0}).obj (FinPointed.of (0 : Fin 2)) := by rfl
+
 @[simp] lemma simplicialSphere_one : simplicialSphere 1 = simplicialCircle := by rfl
+
 @[simp] lemma simplicialSphere_succ_succ (p : ℕ) :
     simplicialSphere (p + 2) = simplicialSmash (simplicialSphere (p + 1)) simplicialCircle := by rfl
 

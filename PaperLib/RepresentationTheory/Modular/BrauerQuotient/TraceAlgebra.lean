@@ -1242,6 +1242,7 @@ section Witnesses
 open scoped MulAction.BrauerAlg
 
 private abbrev S3 := Equiv.Perm (Fin 3)
+
 private abbrev A3 := alternatingGroup (Fin 3)
 
 private lemma isPGroup_alternatingGroup_fin_three : IsPGroup 3 (alternatingGroup (Fin 3)) :=

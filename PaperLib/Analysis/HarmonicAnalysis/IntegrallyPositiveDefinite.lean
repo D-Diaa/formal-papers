@@ -219,6 +219,7 @@ private lemma norm_ccToL1 (μ : Measure G) [IsFiniteMeasureOnCompacts μ] [Opens
     (φ : C_c(G, ℂ)) : ‖ccToL1 μ φ‖ = ∫ x, ‖φ x‖ ∂μ := by
   rw [L1.norm_eq_integral_norm]
   exact integral_congr_ae ((coeFn_ccToL1 μ φ).mono fun x hx ↦ by dsimp; rw [hx])
+
 omit [Group G] in
 private lemma ccToL1_sub (μ : Measure G) [IsFiniteMeasureOnCompacts μ] [OpensMeasurableSpace G]
     (φ ψ : C_c(G, ℂ)) : ccToL1 μ (φ - ψ) = ccToL1 μ φ - ccToL1 μ ψ := by

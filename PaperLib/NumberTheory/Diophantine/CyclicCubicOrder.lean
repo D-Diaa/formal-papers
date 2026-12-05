@@ -70,6 +70,7 @@ structure TzanakisCubic (R : Type*) where
 
 /-- The cyclic cubic integer order $\mathbb{Z}[t]/(t^3 - 3 t - 1)$. -/
 abbrev TzanakisCubicInt := TzanakisCubic ℤ
+
 /-- The cyclic cubic quotient ring $(\mathbb{Z}/n\mathbb{Z})[t]/(t^3 - 3 t - 1)$. -/
 abbrev TzanakisCubicZMod (n : ℕ) := TzanakisCubic (ZMod n)
 
@@ -81,53 +82,83 @@ variable {R : Type*}
 
 /-- Zero element in `NumberTheory.TzanakisCubic R`. -/
 instance [Zero R] : Zero (TzanakisCubic R) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Multiplicative identity in `NumberTheory.TzanakisCubic R`. -/
 instance [One R] [Zero R] : One (TzanakisCubic R) := ⟨⟨1, 0, 0⟩⟩
+
 /-- Coordinatewise addition in `NumberTheory.TzanakisCubic R`. -/
 instance [Add R] : Add (TzanakisCubic R) :=
   ⟨fun x y ↦ ⟨x.a₀ + y.a₀, x.a₁ + y.a₁, x.a₂ + y.a₂⟩⟩
+
 /-- Coordinatewise negation in `NumberTheory.TzanakisCubic R`. -/
 instance [Neg R] : Neg (TzanakisCubic R) := ⟨fun x ↦ ⟨-x.a₀, -x.a₁, -x.a₂⟩⟩
+
 /-- Coordinatewise subtraction in `NumberTheory.TzanakisCubic R`. -/
 instance [Sub R] : Sub (TzanakisCubic R) :=
   ⟨fun x y ↦ ⟨x.a₀ - y.a₀, x.a₁ - y.a₁, x.a₂ - y.a₂⟩⟩
+
 /-- Multiplication in `NumberTheory.TzanakisCubic R` modulo $t^3 - 3 t - 1$. -/
 instance [CommRing R] : Mul (TzanakisCubic R) :=
   ⟨fun x y ↦
     ⟨x.a₀ * y.a₀ + x.a₁ * y.a₂ + x.a₂ * y.a₁,
       x.a₀ * y.a₁ + x.a₁ * y.a₀ + 3 * (x.a₁ * y.a₂ + x.a₂ * y.a₁) + x.a₂ * y.a₂,
       x.a₀ * y.a₂ + x.a₁ * y.a₁ + x.a₂ * y.a₀ + 3 * x.a₂ * y.a₂⟩⟩
+
 /-- Natural number embedding into `NumberTheory.TzanakisCubic R`. -/
 instance [NatCast R] [Zero R] : NatCast (TzanakisCubic R) := ⟨fun n ↦ ⟨n, 0, 0⟩⟩
+
 /-- Integer embedding into `NumberTheory.TzanakisCubic R`. -/
 instance [IntCast R] [Zero R] : IntCast (TzanakisCubic R) := ⟨fun n ↦ ⟨n, 0, 0⟩⟩
 
 @[simp] lemma tc_a₀_zero [Zero R] : (0 : TzanakisCubic R).a₀ = 0 := rfl
+
 @[simp] lemma tc_a₁_zero [Zero R] : (0 : TzanakisCubic R).a₁ = 0 := rfl
+
 @[simp] lemma tc_a₂_zero [Zero R] : (0 : TzanakisCubic R).a₂ = 0 := rfl
+
 @[simp] lemma tc_a₀_one [One R] [Zero R] : (1 : TzanakisCubic R).a₀ = 1 := rfl
+
 @[simp] lemma tc_a₁_one [One R] [Zero R] : (1 : TzanakisCubic R).a₁ = 0 := rfl
+
 @[simp] lemma tc_a₂_one [One R] [Zero R] : (1 : TzanakisCubic R).a₂ = 0 := rfl
+
 @[simp] lemma tc_a₀_add [Add R] (x y : TzanakisCubic R) : (x + y).a₀ = x.a₀ + y.a₀ := rfl
+
 @[simp] lemma tc_a₁_add [Add R] (x y : TzanakisCubic R) : (x + y).a₁ = x.a₁ + y.a₁ := rfl
+
 @[simp] lemma tc_a₂_add [Add R] (x y : TzanakisCubic R) : (x + y).a₂ = x.a₂ + y.a₂ := rfl
+
 @[simp] lemma tc_a₀_neg [Neg R] (x : TzanakisCubic R) : (-x).a₀ = -x.a₀ := rfl
+
 @[simp] lemma tc_a₁_neg [Neg R] (x : TzanakisCubic R) : (-x).a₁ = -x.a₁ := rfl
+
 @[simp] lemma tc_a₂_neg [Neg R] (x : TzanakisCubic R) : (-x).a₂ = -x.a₂ := rfl
+
 @[simp] lemma tc_a₀_sub [Sub R] (x y : TzanakisCubic R) : (x - y).a₀ = x.a₀ - y.a₀ := rfl
+
 @[simp] lemma tc_a₁_sub [Sub R] (x y : TzanakisCubic R) : (x - y).a₁ = x.a₁ - y.a₁ := rfl
+
 @[simp] lemma tc_a₂_sub [Sub R] (x y : TzanakisCubic R) : (x - y).a₂ = x.a₂ - y.a₂ := rfl
+
 @[simp] lemma tc_a₀_mul [CommRing R] (x y : TzanakisCubic R) :
     (x * y).a₀ = x.a₀ * y.a₀ + x.a₁ * y.a₂ + x.a₂ * y.a₁ := rfl
+
 @[simp] lemma tc_a₁_mul [CommRing R] (x y : TzanakisCubic R) :
     (x * y).a₁ = x.a₀ * y.a₁ + x.a₁ * y.a₀ + 3 * (x.a₁ * y.a₂ + x.a₂ * y.a₁) + x.a₂ * y.a₂ := rfl
+
 @[simp] lemma tc_a₂_mul [CommRing R] (x y : TzanakisCubic R) :
     (x * y).a₂ = x.a₀ * y.a₂ + x.a₁ * y.a₁ + x.a₂ * y.a₀ + 3 * x.a₂ * y.a₂ := rfl
+
 @[simp] lemma tc_a₀_natCast [NatCast R] [Zero R] (n : ℕ) : (n : TzanakisCubic R).a₀ = n := rfl
+
 @[simp] lemma tc_a₁_natCast [NatCast R] [Zero R] (n : ℕ) : (n : TzanakisCubic R).a₁ = 0 := rfl
+
 @[simp] lemma tc_a₂_natCast [NatCast R] [Zero R] (n : ℕ) : (n : TzanakisCubic R).a₂ = 0 := rfl
+
 @[simp] lemma tc_a₀_intCast [IntCast R] [Zero R] (n : ℤ) : (n : TzanakisCubic R).a₀ = n := rfl
+
 @[simp] lemma tc_a₁_intCast [IntCast R] [Zero R] (n : ℤ) : (n : TzanakisCubic R).a₁ = 0 := rfl
+
 @[simp] lemma tc_a₂_intCast [IntCast R] [Zero R] (n : ℤ) : (n : TzanakisCubic R).a₂ = 0 := rfl
 
 /-- Commutative ring instance on `NumberTheory.TzanakisCubic R`. -/
@@ -165,14 +196,19 @@ instance [CommRing R] : CommRing (TzanakisCubic R) where
 
 @[simp] lemma tc_a₀_ofNat [CommRing R] (n : ℕ) [n.AtLeastTwo] :
     (ofNat(n) : TzanakisCubic R).a₀ = n := rfl
+
 @[simp] lemma tc_a₁_ofNat [CommRing R] (n : ℕ) [n.AtLeastTwo] :
     (ofNat(n) : TzanakisCubic R).a₁ = 0 := rfl
+
 @[simp] lemma tc_a₂_ofNat [CommRing R] (n : ℕ) [n.AtLeastTwo] :
     (ofNat(n) : TzanakisCubic R).a₂ = 0 := rfl
+
 @[simp] lemma tc_a₀_zsmul [CommRing R] (n : ℤ) (x : TzanakisCubic R) :
     (n • x).a₀ = (n : R) * x.a₀ := rfl
+
 @[simp] lemma tc_a₁_zsmul [CommRing R] (n : ℤ) (x : TzanakisCubic R) :
     (n • x).a₁ = (n : R) * x.a₁ := rfl
+
 @[simp] lemma tc_a₂_zsmul [CommRing R] (n : ℤ) (x : TzanakisCubic R) :
     (n • x).a₂ = (n : R) * x.a₂ := rfl
 
@@ -187,7 +223,9 @@ instance [CommRing R] : CommRing (TzanakisCubic R) where
 
 @[simp] lemma tau_a₀ [CommRing R] (x : TzanakisCubic R) :
     (tau x).a₀ = x.a₀ + 2 * x.a₁ + 4 * x.a₂ := rfl
+
 @[simp] lemma tau_a₁ [CommRing R] (x : TzanakisCubic R) : (tau x).a₁ = x.a₂ := rfl
+
 @[simp] lemma tau_a₂ [CommRing R] (x : TzanakisCubic R) : (tau x).a₂ = -x.a₁ - x.a₂ := rfl
 
 /-- Applying `tau` three times recovers the identity on `NumberTheory.TzanakisCubic R`. -/
@@ -206,7 +244,9 @@ end TzanakisCubicRing
   map_add' _ _ := by ext <;> simp
 
 @[simp] lemma toZMod_a₀ (n : ℕ) (x : TzanakisCubicInt) : (toZMod n x).a₀ = (x.a₀ : ZMod n) := rfl
+
 @[simp] lemma toZMod_a₁ (n : ℕ) (x : TzanakisCubicInt) : (toZMod n x).a₁ = (x.a₁ : ZMod n) := rfl
+
 @[simp] lemma toZMod_a₂ (n : ℕ) (x : TzanakisCubicInt) : (toZMod n x).a₂ = (x.a₂ : ZMod n) := rfl
 
 /-- Reduction modulo $n$ commutes with `tau`. -/
@@ -293,13 +333,17 @@ lemma cubicTrace_sq (x : TzanakisCubicInt) :
 
 /-- The generator root $t_1 := t \in \mathbb{Z}[t]/(t^3 - 3 t - 1)$. -/
 @[expose] def t1Elem : TzanakisCubicInt := ⟨0, 1, 0⟩
+
 /-- The Galois conjugate root $t_2 := \tau(t_1) = 2 - t^2$. -/
 @[expose] def t2Elem : TzanakisCubicInt := tau t1Elem
+
 /-- The Galois conjugate root $t_3 := \tau(t_2) = t^2 - t - 2$. -/
 @[expose] def t3Elem : TzanakisCubicInt := tau t2Elem
 
 lemma t1Elem_def : t1Elem = ⟨0, 1, 0⟩ := rfl
+
 lemma t2Elem_def : t2Elem = tau t1Elem := rfl
+
 lemma t3Elem_def : t3Elem = tau t2Elem := rfl
 
 /-- `t1Elem` has cubic norm $1$. -/
@@ -324,13 +368,17 @@ lemma cubicNorm_t3Elem : cubicNorm t3Elem = 1 := by
 
 /-- The fundamental unit $t_1 \in \mathbb{Z}[t]^\times$. -/
 @[expose] def t1Unit : TzanakisCubicIntˣ := unitOfCubicNormEqOne cubicNorm_t1Elem
+
 /-- The fundamental unit $t_2 \in \mathbb{Z}[t]^\times$. -/
 @[expose] def t2Unit : TzanakisCubicIntˣ := unitOfCubicNormEqOne cubicNorm_t2Elem
+
 /-- The conjugate unit $t_3 \in \mathbb{Z}[t]^\times$. -/
 @[expose] def t3Unit : TzanakisCubicIntˣ := unitOfCubicNormEqOne cubicNorm_t3Elem
 
 lemma t1Unit_val : (t1Unit : TzanakisCubicInt) = t1Elem := rfl
+
 lemma t2Unit_val : (t2Unit : TzanakisCubicInt) = t2Elem := rfl
+
 lemma t3Unit_val : (t3Unit : TzanakisCubicInt) = t3Elem := rfl
 
 /-- The norm identity $t_1 t_2 t_3 = 1$ in `TzanakisCubicIntˣ`. -/
@@ -340,10 +388,13 @@ lemma t1Unit_mul_t2Unit_mul_t3Unit : t1Unit * t2Unit * t3Unit = 1 := by ext <;> 
 @[expose] def tauUnit : TzanakisCubicIntˣ →* TzanakisCubicIntˣ := Units.map tau.toMonoidHom
 
 lemma tauUnit_val (u : TzanakisCubicIntˣ) : (tauUnit u : TzanakisCubicInt) = tau u.1 := rfl
+
 /-- `tauUnit` sends `t1Unit` to `t2Unit`. -/
 lemma tauUnit_t1Unit : tauUnit t1Unit = t2Unit := by ext <;> decide
+
 /-- `tauUnit` sends `t2Unit` to `t3Unit`. -/
 lemma tauUnit_t2Unit : tauUnit t2Unit = t3Unit := by ext <;> decide
+
 /-- `tauUnit` sends `t3Unit` to `t1Unit`. -/
 lemma tauUnit_t3Unit : tauUnit t3Unit = t1Unit := by ext <;> decide
 
@@ -378,17 +429,21 @@ noncomputable def t1Real : ℝ := Classical.choose exists_t1Real
 
 /-- Lower bound $1.8793 \le t_1$. -/
 lemma t1Real_lo : (18793 : ℝ) / 10000 ≤ t1Real := (Classical.choose_spec exists_t1Real).1
+
 /-- Upper bound $t_1 \le 1.8794$. -/
 lemma t1Real_hi : t1Real ≤ 18794 / 10000 := (Classical.choose_spec exists_t1Real).2.1
+
 /-- Defining cubic equation $t_1^3 = 3 t_1 + 1$. -/
 lemma t1Real_cube : t1Real ^ 3 = 3 * t1Real + 1 := (Classical.choose_spec exists_t1Real).2.2
 
 /-- The second real root $t_2 = 2 - t_1^2$. -/
 noncomputable def t2Real : ℝ := 2 - t1Real ^ 2
+
 /-- The third real root $t_3 = t_1^2 - t_1 - 2$. -/
 noncomputable def t3Real : ℝ := t1Real ^ 2 - t1Real - 2
 
 lemma t2Real_def : t2Real = 2 - t1Real ^ 2 := by rfl
+
 lemma t3Real_def : t3Real = t1Real ^ 2 - t1Real - 2 := by rfl
 
 /-- Interval enclosure $-1.533 \le t_2 \le -1.531$. -/
@@ -415,6 +470,7 @@ noncomputable def sigma1 : TzanakisCubicInt →+* ℝ where
 
 /-- Second real embedding $\sigma_2 := \sigma_1 \circ \tau$ sending $t \mapsto t_2$. -/
 noncomputable def sigma2 : TzanakisCubicInt →+* ℝ := sigma1.comp tau
+
 /-- Third real embedding $\sigma_3 := \sigma_1 \circ \tau^2$ sending $t \mapsto t_3$. -/
 noncomputable def sigma3 : TzanakisCubicInt →+* ℝ := sigma1.comp (tau.comp tau)
 
@@ -422,16 +478,22 @@ lemma sigma1_apply (x : TzanakisCubicInt) :
     sigma1 x = (x.a₀ : ℝ) + (x.a₁ : ℝ) * t1Real + (x.a₂ : ℝ) * t1Real ^ 2 := by rfl
 
 lemma sigma1_t1Elem : sigma1 t1Elem = t1Real := by simp [sigma1, t1Elem]
+
 lemma sigma1_t2Elem : sigma1 t2Elem = t2Real := by
   simp [sigma1, t2Elem, t1Elem, t2Real]; ring
+
 lemma sigma1_t3Elem : sigma1 t3Elem = t3Real := by
   simp [sigma1, t3Elem, t2Elem, t1Elem, t3Real]; ring
+
 lemma sigma2_t1Elem : sigma2 t1Elem = t2Real := by
   simpa [sigma2, t2Elem] using sigma1_t2Elem
+
 lemma sigma3_t1Elem : sigma3 t1Elem = t3Real := by
   simpa [sigma3, t3Elem, t2Elem] using sigma1_t3Elem
+
 lemma sigma2_t2Elem : sigma2 t2Elem = t3Real := by
   simpa [sigma2, t3Elem, t2Elem] using sigma1_t3Elem
+
 lemma sigma3_t2Elem : sigma3 t2Elem = t1Real := by
   have h : tau (tau t2Elem) = t1Elem := tau_three t1Elem
   simpa [sigma3, h] using sigma1_t1Elem

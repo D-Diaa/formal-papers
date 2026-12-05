@@ -57,51 +57,73 @@ variable {α : Type*} {A B : Set α} {e f : α} {k m : ℕ}
 
 /-- Constant-multiplicity `k`-fold lift `A ×ˢ Set.univ` of `A : Set α` into `α × Fin k`. -/
 def kLift (k : ℕ) (A : Set α) : Set (α × Fin k) := A ×ˢ (univ : Set (Fin k))
+
 /-- Unfolded definition of `Polymatroid.kLift`. -/
 lemma kLift_def (k : ℕ) (A : Set α) : kLift k A = A ×ˢ (univ : Set (Fin k)) := rfl
+
 @[simp] lemma mem_kLift_iff {p : α × Fin k} : p ∈ kLift k A ↔ p.1 ∈ A := by simp [kLift_def]
+
 @[simp] lemma kLift_empty (k : ℕ) : kLift k (∅ : Set α) = ∅ := by ext; simp
+
 @[simp] lemma kLift_union (k : ℕ) (A B : Set α) :
     kLift k (A ∪ B) = kLift k A ∪ kLift k B := by ext; simp
+
 @[simp] lemma kLift_inter (k : ℕ) (A B : Set α) :
     kLift k (A ∩ B) = kLift k A ∩ kLift k B := by ext; simp
+
 @[simp] lemma kLift_sdiff (k : ℕ) (A B : Set α) :
     kLift k (A \ B) = kLift k A \ kLift k B := by ext; simp
+
 lemma kLift_mono (hAB : A ⊆ B) : kLift k A ⊆ kLift k B :=
   fun _ h ↦ mem_kLift_iff.mpr (hAB (mem_kLift_iff.mp h))
+
 lemma kLift_disjoint (h : Disjoint A B) : Disjoint (kLift k A) (kLift k B) :=
   disjoint_left.mpr fun _ hA hB ↦ h.le_bot ⟨mem_kLift_iff.mp hA, mem_kLift_iff.mp hB⟩
+
 lemma kLift_finite (hA : A.Finite) (k : ℕ) : (kLift k A).Finite := hA.prod finite_univ
+
 /-- Cardinality of the `k`-fold lift: `(kLift k A).ncard = k * A.ncard`. -/
 lemma kLift_ncard (k : ℕ) (A : Set α) : (kLift k A).ncard = k * A.ncard := by
   rw [kLift_def, ncard_prod, ncard_univ, Nat.card_fin, mul_comm]
 
 /-- The `k`-element clone fiber over a single element `e : α`, equal to `kLift k {e}`. -/
 def kFiber (k : ℕ) (e : α) : Set (α × Fin k) := kLift k {e}
+
 /-- Unfolded definition of `Polymatroid.kFiber`. -/
 lemma kFiber_def (k : ℕ) (e : α) : kFiber k e = kLift k {e} := rfl
+
 lemma kLift_singleton (k : ℕ) (e : α) : kLift k {e} = kFiber k e := rfl
+
 @[simp] lemma mem_kFiber_iff {p : α × Fin k} : p ∈ kFiber k e ↔ p.1 = e := by simp [kFiber_def]
+
 lemma kFiber_finite (k : ℕ) (e : α) : (kFiber k e).Finite := kLift_finite (finite_singleton e) k
+
 /-- Every `k`-fiber has cardinality `k`. -/
 lemma kFiber_ncard (k : ℕ) (e : α) : (kFiber k e).ncard = k := by
   rw [kFiber_def, kLift_ncard, ncard_singleton, mul_one]
+
 lemma kFiber_disjoint (h : e ≠ f) : Disjoint (kFiber k e) (kFiber k f) :=
   kLift_disjoint (disjoint_singleton.mpr h)
+
 lemma kFiber_subset_kLift (he : e ∈ A) : kFiber k e ⊆ kLift k A :=
   kLift_mono (singleton_subset_iff.mpr he)
 
 /-- Initial prefix of length `m` inside the `k`-fiber over `e : α`. -/
 def kFiberPrefix (k : ℕ) (e : α) (m : ℕ) : Set (α × Fin k) := {p | p.1 = e ∧ p.2.1 < m}
+
 /-- Unfolded definition of `Polymatroid.kFiberPrefix`. -/
 lemma kFiberPrefix_def (k : ℕ) (e : α) (m : ℕ) :
     kFiberPrefix k e m = {p | p.1 = e ∧ p.2.1 < m} := rfl
+
 @[simp] lemma mem_kFiberPrefix_iff {p : α × Fin k} :
     p ∈ kFiberPrefix k e m ↔ p.1 = e ∧ p.2.1 < m := Iff.rfl
+
 lemma kFiberPrefix_subset_kFiber (k : ℕ) (e : α) (m : ℕ) : kFiberPrefix k e m ⊆ kFiber k e :=
   fun _ h ↦ mem_kFiber_iff.mpr h.1
+
 lemma kFiberPrefix_finite (k : ℕ) (e : α) (m : ℕ) : (kFiberPrefix k e m).Finite :=
   (kFiber_finite k e).subset (kFiberPrefix_subset_kFiber k e m)
+
 /-- For `m ≤ k`, the prefix `kFiberPrefix k e m` has cardinality `m`. -/
 lemma kFiberPrefix_ncard (e : α) (hm : m ≤ k) : (kFiberPrefix k e m).ncard = m := by
   let f : Fin m → α × Fin k := fun i ↦ (e, ⟨i.1, lt_of_lt_of_le i.2 hm⟩)
@@ -111,6 +133,7 @@ lemma kFiberPrefix_ncard (e : α) (hm : m ≤ k) : (kFiberPrefix k e m).ncard = 
     exact ⟨fun ⟨i, hi⟩ ↦ by cases hi; exact ⟨rfl, i.2⟩,
       fun ⟨h1, hj⟩ ↦ by cases h1; exact ⟨⟨j.1, hj⟩, rfl⟩⟩
   rw [← hrange, ← image_univ, ncard_image_of_injective _ hfinj, ncard_univ, Nat.card_fin]
+
 /-- For `m ≤ k`, the complement of `kFiberPrefix k e m` in `kFiber k e` has cardinality `k - m`. -/
 lemma kFiber_sdiff_kFiberPrefix_ncard (e : α) (hm : m ≤ k) :
     (kFiber k e \ kFiberPrefix k e m).ncard = k - m := by
@@ -119,35 +142,48 @@ lemma kFiber_sdiff_kFiberPrefix_ncard (e : α) (hm : m ≤ k) :
 
 /-- Variable-multiplicity lift of `A : Set α` into `Σ e : α, Fin (P.rk {e})`. -/
 def natLift (P : Polymatroid α) (A : Set α) : Set (Σ e : α, Fin (P.rk {e})) := {p | p.1 ∈ A}
+
 /-- Unfolded definition of `Polymatroid.natLift`. -/
 lemma natLift_def (P : Polymatroid α) (A : Set α) : natLift P A = {p | p.1 ∈ A} := rfl
+
 @[simp] lemma mem_natLift_iff {P : Polymatroid α} {p : Σ e : α, Fin (P.rk {e})} :
     p ∈ natLift P A ↔ p.1 ∈ A := Iff.rfl
+
 @[simp] lemma natLift_empty (P : Polymatroid α) : natLift P ∅ = ∅ := by ext; simp
+
 @[simp] lemma natLift_union (P : Polymatroid α) (A B : Set α) :
     natLift P (A ∪ B) = natLift P A ∪ natLift P B := by ext; simp
+
 @[simp] lemma natLift_inter (P : Polymatroid α) (A B : Set α) :
     natLift P (A ∩ B) = natLift P A ∩ natLift P B := by ext; simp
+
 @[simp] lemma natLift_sdiff (P : Polymatroid α) (A B : Set α) :
     natLift P (A \ B) = natLift P A \ natLift P B := by ext; simp
+
 lemma natLift_mono (P : Polymatroid α) (hAB : A ⊆ B) : natLift P A ⊆ natLift P B :=
   fun _ h ↦ hAB h
+
 private lemma natLift_singleton_eq_range (P : Polymatroid α) (e : α) :
     natLift P {e} = range (fun i : Fin (P.rk {e}) ↦ (⟨e, i⟩ : Σ x : α, Fin (P.rk {x}))) := by
   ext ⟨a, j⟩; exact ⟨fun ha ↦ by obtain rfl := mem_singleton_iff.mp ha; exact ⟨j, rfl⟩,
     fun ⟨_, hi⟩ ↦ by cases hi; exact mem_singleton e⟩
+
 lemma natLift_singleton_ncard (P : Polymatroid α) (e : α) :
     (natLift P {e}).ncard = P.rk {e} := by
   rw [natLift_singleton_eq_range, ← image_univ,
     ncard_image_of_injective _ (fun _ _ h ↦ by cases h; rfl), ncard_univ, Nat.card_fin]
+
 lemma natLift_singleton_finite (P : Polymatroid α) (e : α) : (natLift P {e}).Finite := by
   rw [natLift_singleton_eq_range]; exact finite_range _
+
 lemma natLift_finite (P : Polymatroid α) (hA : A.Finite) : (natLift P A).Finite := by
   rw [show natLift P A = ⋃ e ∈ A, natLift P {e} by ext ⟨a, _⟩; simp]
   exact hA.biUnion fun e _ ↦ natLift_singleton_finite P e
+
 /-- The lifted ground set `natLift P P.E` is finite. -/
 lemma natLift_ground_finite (P : Polymatroid α) : (natLift P P.E).Finite :=
   natLift_finite P P.finite_ground
+
 /-- Cardinality of `natLift P A` for finite `A`: `(natLift P A).ncard = ∑ e ∈ hA.toFinset,
 P.rk {e}`. -/
 lemma natLift_ncard (P : Polymatroid α) (hA : A.Finite) :
@@ -176,11 +212,14 @@ variable {α β : Type*}
 
 private noncomputable def liftRank (P : Polymatroid α) (π : β → α) (X : Set β) : ℕ :=
   sInf {n | ∃ A ⊆ P.E, n = P.rk A + (X \ π ⁻¹' A).ncard}
+
 private lemma liftRank_nonempty (P : Polymatroid α) (π : β → α) (X : Set β) :
     {n | ∃ A ⊆ P.E, n = P.rk A + (X \ π ⁻¹' A).ncard}.Nonempty :=
   ⟨X.ncard, ∅, empty_subset _, by simp⟩
+
 private lemma liftRank_le (P : Polymatroid α) (π : β → α) (X : Set β) {A : Set α} (hA : A ⊆ P.E) :
     liftRank P π X ≤ P.rk A + (X \ π ⁻¹' A).ncard := Nat.sInf_le ⟨A, hA, rfl⟩
+
 private lemma exists_subset_liftRank_eq (P : Polymatroid α) (π : β → α) (X : Set β) :
     ∃ A ⊆ P.E, liftRank P π X = P.rk A + (X \ π ⁻¹' A).ncard :=
   Nat.sInf_mem (liftRank_nonempty P π X)

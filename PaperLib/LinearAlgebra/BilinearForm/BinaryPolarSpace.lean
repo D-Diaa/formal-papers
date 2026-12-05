@@ -38,12 +38,17 @@ open scoped BigOperators
 open PaperLib.LinearMap.BilinForm
 
 private lemma zmod2_add_self (x : ZMod 2) : x + x = 0 := by fin_cases x <;> rfl
+
 private lemma zmod2_mul_self (x : ZMod 2) : x * x = x := by fin_cases x <;> rfl
+
 private lemma zmod2_two : (2 : ZMod 2) = 0 := rfl
+
 private lemma zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
   fin_cases x <;> [exact Or.inl rfl; exact Or.inr rfl]
+
 private lemma zmod2_ne_zero_iff (x : ZMod 2) : x ≠ 0 ↔ x = 1 := by
   rcases zmod2_eq_zero_or_one x with rfl | rfl <;> decide
+
 private lemma zmod2_add_eq_zero_iff {x y : ZMod 2} : x + y = 0 ↔ x = y := by
   rcases zmod2_eq_zero_or_one x with rfl | rfl <;>
     rcases zmod2_eq_zero_or_one y with rfl | rfl <;> decide

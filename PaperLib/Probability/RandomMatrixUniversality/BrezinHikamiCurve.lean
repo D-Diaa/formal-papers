@@ -26,18 +26,23 @@ namespace ProbabilityTheory
 /-! ### Core definitions -/
 /-- Empirical Stieltjes transform `N⁻¹ ∑ j, (a j - z)⁻¹` of `a : Fin N → ℝ`. -/
 def empStieltjes {N : ℕ} (a : Fin N → ℝ) (z : ℂ) : ℂ := (N : ℂ)⁻¹ * ∑ j : Fin N, ((a j : ℂ) - z)⁻¹
+
 /-- Definitional expansion of `ProbabilityTheory.empStieltjes`. -/
 theorem empStieltjes_def {N : ℕ} (a : Fin N → ℝ) (z : ℂ) :
     empStieltjes a z = (N : ℂ)⁻¹ * ∑ j : Fin N, ((a j : ℂ) - z)⁻¹ := (rfl)
+
 /-- Biane-curve inverse-square average `N⁻¹ ∑ j, ((x - a j)² + y²)⁻¹`. -/
 def bianeF {N : ℕ} (a : Fin N → ℝ) (x y : ℝ) : ℝ :=
   (N : ℝ)⁻¹ * ∑ j : Fin N, ((x - a j) ^ 2 + y ^ 2)⁻¹
+
 /-- Definitional expansion of `ProbabilityTheory.bianeF`. -/
 theorem bianeF_def {N : ℕ} (a : Fin N → ℝ) (x y : ℝ) :
     bianeF a x y = (N : ℝ)⁻¹ * ∑ j : Fin N, ((x - a j) ^ 2 + y ^ 2)⁻¹ := (rfl)
+
 /-- `bianeF` is even in its second spatial coordinate `y`. -/
 @[simp] theorem bianeF_neg_right {N : ℕ} (a : Fin N → ℝ) (x y : ℝ) :
     bianeF a x (-y) = bianeF a x y := by simp [bianeF_def]
+
 /-- `bianeF` is nonnegative everywhere. -/
 theorem bianeF_nonneg {N : ℕ} (a : Fin N → ℝ) (x y : ℝ) : 0 ≤ bianeF a x y :=
   mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N)) (Finset.sum_nonneg fun _ _ ↦ by positivity)

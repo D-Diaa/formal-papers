@@ -91,7 +91,8 @@ private theorem single_neg_eq {N : ℕ} {K : Type u} [Field K] (i j : Fin N) (r 
     simp
   · simp [h]
 
-/-- Explicit matrix formula for `(liftWeyl hN hij u).base.1` (`\label{prop:gs-cts-base}`). -/
+/-- Explicit matrix formula for `(liftWeyl hN hij u).base.1` over any field `K`
+(`\label{prop:gs-cts-base}`). -/
 theorem weyl_base {N : ℕ} (hN : 5 ≤ N) {K : Type u} [Field K]
     {α : Matrix.SpecialLinearGroup (Fin N) K × Matrix.SpecialLinearGroup (Fin N) K → ℝ}
     [Fact (NormCocycle (Matrix.SpecialLinearGroup (Fin N) K) α)]
@@ -127,7 +128,7 @@ theorem weyl_base {N : ℕ} (hN : 5 ≤ N) {K : Type u} [Field K]
     inv_mul_cancel₀ u.ne_zero, single_neg_eq]
   abel
 
-/-- Explicit diagonal matrix formula for `(liftDiag hN hij u).base.1`
+/-- Explicit diagonal matrix formula for `(liftDiag hN hij u).base.1` over any field `K`
 (`\label{prop:gs-cts-base}`). -/
 theorem diag_base {N : ℕ} (hN : 5 ≤ N) {K : Type u} [Field K]
     {α : Matrix.SpecialLinearGroup (Fin N) K × Matrix.SpecialLinearGroup (Fin N) K → ℝ}
@@ -166,8 +167,8 @@ private theorem diag_base_mul {N : ℕ} (hN : 5 ≤ N) {K : Type u} [Field K]
     mul_comm ((v⁻¹ : Kˣ) : K) ((u⁻¹ : Kˣ) : K)]
   abel_nf
 
-/-- Diagonal conjugation `h̃_{ik}(u) w̃_{ij}(v) h̃_{ik}(u)⁻¹ = w̃_{ij}(u * v)` for distinct
-`i, k, j` in `Fin N` (`\label{prop:gs-cts-base}`). -/
+/-- Diagonal conjugation `h̃_{ik}(u) w̃_{ij}(v) h̃_{ik}(u)⁻¹ = w̃_{ij}(u * v)` over any field `K`
+for distinct `i, k, j` in `Fin N` (`\label{prop:gs-cts-base}`). -/
 theorem diag_weyl {N : ℕ} (hN : 5 ≤ N) {K : Type u} [Field K]
     {α : Matrix.SpecialLinearGroup (Fin N) K × Matrix.SpecialLinearGroup (Fin N) K → ℝ}
     [Fact (NormCocycle (Matrix.SpecialLinearGroup (Fin N) K) α)]
@@ -538,7 +539,7 @@ theorem coverSym_steinberg {N : ℕ} (hN : 5 ≤ N) {K : Type u} [Field K]
 
 /-! ### 3. Diagonal Torus Multiplicativity, Inversion, and Commutation under `coverSym = 0` -/
 
-/-- Weyl flip identity `liftWeyl hij (u⁻¹) = liftWeyl hij.symm (-u)`
+/-- Weyl flip identity `liftWeyl hij (u⁻¹) = liftWeyl hij.symm (-u)` over any field `K`
 (`\label{prop:gs-cts-torus}`). -/
 theorem weyl_flip {N : ℕ} (hN : 5 ≤ N) {K : Type u} [Field K]
     {α : Matrix.SpecialLinearGroup (Fin N) K × Matrix.SpecialLinearGroup (Fin N) K → ℝ}
@@ -703,7 +704,7 @@ theorem liftDiag_mul {N : ℕ} (hN : 5 ≤ N) {K : Type u} [Field K]
       ← diag_shift_right (α := α) hN hc.2.symm hab hcb v]
     group
 
-/-- Identity law `liftDiag hab 1 = 1` (`\label{prop:gs-cts-torus}`). -/
+/-- Identity law `liftDiag hab 1 = 1` over any field `K` (`\label{prop:gs-cts-torus}`). -/
 @[simp]
 theorem liftDiag_one {N : ℕ} (hN : 5 ≤ N) {K : Type u} [Field K]
     {α : Matrix.SpecialLinearGroup (Fin N) K × Matrix.SpecialLinearGroup (Fin N) K → ℝ}

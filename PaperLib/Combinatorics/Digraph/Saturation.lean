@@ -53,16 +53,20 @@ variable {U V W : Type*}
 `f : G.Copy (H.insertArc u v)` uses the directed arc `(u, v)`. -/
 def CreatesNewCopy (G : Digraph U) (H : Digraph V) (u v : V) : Prop :=
   ∃ f : G.Copy (H.insertArc u v), ∃ x y : U, G.Adj x y ∧ f x = u ∧ f y = v
+
 /-- Definitional unfolding of `Digraph.CreatesNewCopy`. -/
 lemma createsNewCopy_def (G : Digraph U) (H : Digraph V) (u v : V) :
     G.CreatesNewCopy H u v =
       (∃ f : G.Copy (H.insertArc u v), ∃ x y : U, G.Adj x y ∧ f x = u ∧ f y = v) := rfl
+
 @[grind =] theorem createsNewCopy_iff {G : Digraph U} {H : Digraph V} {u v : V} :
     G.CreatesNewCopy H u v ↔
       ∃ f : G.Copy (H.insertArc u v), ∃ x y : U, G.Adj x y ∧ f x = u ∧ f y = v := .rfl
+
 /-- Creating a new copy of `G` by inserting `(u, v)` implies `H.insertArc u v` contains `G`. -/
 theorem CreatesNewCopy.containsCopy {G : Digraph U} {H : Digraph V} {u v : V}
     (h : G.CreatesNewCopy H u v) : G.ContainsCopy (H.insertArc u v) := let ⟨f, _⟩ := h; ⟨f⟩
+
 /-- When `H` is `G`-free, `G.CreatesNewCopy H u v` is equivalent to
 `G.ContainsCopy (H.insertArc u v)`. -/
 theorem IsFree.createsNewCopy_iff {G : Digraph U} {H : Digraph V} (hfree : G.IsFree H) {u v : V} :
@@ -70,6 +74,7 @@ theorem IsFree.createsNewCopy_iff {G : Digraph U} {H : Digraph V} (hfree : G.IsF
   ⟨CreatesNewCopy.containsCopy, fun ⟨f⟩ ↦ by_contra fun hnot ↦
     hfree ⟨⟨⟨f, fun {x y} hxy ↦ (f.map_adj hxy).resolve_right fun h ↦
       hnot ⟨f, x, y, hxy, h.1, h.2⟩⟩, f.injective⟩⟩⟩
+
 /-- When `¬ H.Adj u v`, creating a new copy of `G` means some copy into `H.insertArc u v` is not a
 copy into `H`. -/
 theorem createsNewCopy_iff_exists_not_adj_of_not_adj {G : Digraph U} {H : Digraph V} {u v : V}
@@ -93,6 +98,7 @@ theorem Iso.createsNewCopy_iff_left {G₁ : Digraph U} {G₂ : Digraph W} {H : D
     by simpa using hx, by simpa using hy⟩,
    fun ⟨f, x, y, hxy, hx, hy⟩ ↦ ⟨f.comp (Copy.ofIso φ), φ.symm x, φ.symm y,
     φ.symm.map_rel_iff.mpr hxy, by simpa using hx, by simpa using hy⟩⟩
+
 /-- Isomorphic host digraphs create new copies on corresponding inserted arcs. -/
 theorem Iso.createsNewCopy_iff_right {G : Digraph U} {H₁ : Digraph V} {H₂ : Digraph W}
     (φ : H₁.Iso H₂) (u v : V) : G.CreatesNewCopy H₁ u v ↔ G.CreatesNewCopy H₂ (φ u) (φ v) := by
@@ -101,6 +107,7 @@ theorem Iso.createsNewCopy_iff_right {G : Digraph U} {H₁ : Digraph V} {H₂ : 
   refine ⟨(Copy.ofIso (isoInsertArc φ u v).symm).comp f, x, y, hxy, ?_, ?_⟩
   · change φ.symm (f x) = u; rw [hx, φ.symm_apply_apply]
   · change φ.symm (f y) = v; rw [hy, φ.symm_apply_apply]
+
 /-- Reversing both digraphs and swapping the inserted endpoints preserves `CreatesNewCopy`. -/
 @[simp] theorem createsNewCopy_reverse_iff {G : Digraph U} {H : Digraph V} {u v : V} :
     G.reverse.CreatesNewCopy H.reverse v u ↔ G.CreatesNewCopy H u v :=
@@ -115,19 +122,23 @@ theorem Iso.createsNewCopy_iff_right {G : Digraph U} {H₁ : Digraph V} {H₂ : 
 creates a new copy of `G`. -/
 def IsOrientedSemisat (G : Digraph U) (H : Digraph V) : Prop :=
   H.IsOriented ∧ ∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → ¬ H.Adj v u → G.CreatesNewCopy H u v
+
 /-- Definitional unfolding of `Digraph.IsOrientedSemisat`. -/
 lemma isOrientedSemisat_def (G : Digraph U) (H : Digraph V) :
     G.IsOrientedSemisat H =
       (H.IsOriented ∧ ∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → ¬ H.Adj v u →
         G.CreatesNewCopy H u v) := rfl
+
 @[grind =] theorem isOrientedSemisat_iff {G : Digraph U} {H : Digraph V} :
     G.IsOrientedSemisat H ↔
       H.IsOriented ∧ ∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → ¬ H.Adj v u →
         G.CreatesNewCopy H u v := .rfl
+
 /-- Isomorphic pattern digraphs have the same oriented semisaturated hosts. -/
 theorem Iso.isOrientedSemisat_iff_left {G₁ : Digraph U} {G₂ : Digraph W} {H : Digraph V}
     (φ : G₁.Iso G₂) : G₁.IsOrientedSemisat H ↔ G₂.IsOrientedSemisat H :=
   and_congr_right fun _ ↦ forall₅_congr fun _ _ _ _ _ ↦ φ.createsNewCopy_iff_left
+
 /-- Oriented semisaturation is invariant under host digraph isomorphism. -/
 theorem Iso.isOrientedSemisat_iff_right {G : Digraph U} {H₁ : Digraph V} {H₂ : Digraph W}
     (φ : H₁.Iso H₂) : G.IsOrientedSemisat H₁ ↔ G.IsOrientedSemisat H₂ := by
@@ -138,6 +149,7 @@ theorem Iso.isOrientedSemisat_iff_right {G : Digraph U} {H₁ : Digraph V} {H₂
   obtain ⟨u, rfl⟩ := φ.surjective x; obtain ⟨v, rfl⟩ := φ.surjective y
   exact (φ.createsNewCopy_iff_right u v).mp (h2 (fun h ↦ hne (congrArg φ h))
     (fun h ↦ hxy (φ.map_rel_iff.mpr h)) (fun h ↦ hyx (φ.map_rel_iff.mpr h)))
+
 /-- Reversing both pattern and host digraphs preserves oriented semisaturation. -/
 @[simp] theorem isOrientedSemisat_reverse_iff {G : Digraph U} {H : Digraph V} :
     G.reverse.IsOrientedSemisat H.reverse ↔ G.IsOrientedSemisat H :=
@@ -151,34 +163,41 @@ arc creates a copy of `G`. -/
 def IsOrientedSat (G : Digraph U) (H : Digraph V) : Prop :=
   H.IsOriented ∧ G.IsFree H ∧
     ∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → ¬ H.Adj v u → G.ContainsCopy (H.insertArc u v)
+
 /-- Definitional unfolding of `Digraph.IsOrientedSat`. -/
 lemma isOrientedSat_def (G : Digraph U) (H : Digraph V) :
     G.IsOrientedSat H =
       (H.IsOriented ∧ G.IsFree H ∧
         ∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → ¬ H.Adj v u → G.ContainsCopy (H.insertArc u v)) := rfl
+
 @[grind =] theorem isOrientedSat_iff {G : Digraph U} {H : Digraph V} :
     G.IsOrientedSat H ↔
       H.IsOriented ∧ G.IsFree H ∧
         ∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → ¬ H.Adj v u → G.ContainsCopy (H.insertArc u v) := .rfl
+
 /-- Every oriented `G`-saturated host digraph is oriented `G`-semisaturated. -/
 theorem IsOrientedSat.isOrientedSemisat {G : Digraph U} {H : Digraph V}
     (h : G.IsOrientedSat H) : G.IsOrientedSemisat H :=
   ⟨h.1, fun _ _ hne huv hvu ↦ (h.2.1.createsNewCopy_iff).mpr (h.2.2 hne huv hvu)⟩
+
 /-- Oriented saturation is equivalent to being `G`-free and oriented `G`-semisaturated. -/
 theorem isOrientedSat_iff_isFree_and_isOrientedSemisat {G : Digraph U} {H : Digraph V} :
     G.IsOrientedSat H ↔ G.IsFree H ∧ G.IsOrientedSemisat H :=
   ⟨fun h ↦ ⟨h.2.1, h.isOrientedSemisat⟩,
    fun ⟨hfree, hH, hsemi⟩ ↦ ⟨hH, hfree, fun _ _ hne huv hvu ↦ (hsemi hne huv hvu).containsCopy⟩⟩
+
 /-- Isomorphic pattern digraphs have the same oriented saturated hosts. -/
 theorem Iso.isOrientedSat_iff_left {G₁ : Digraph U} {G₂ : Digraph W} {H : Digraph V}
     (φ : G₁.Iso G₂) : G₁.IsOrientedSat H ↔ G₂.IsOrientedSat H := by
   simp only [isOrientedSat_iff_isFree_and_isOrientedSemisat, isFree_iff]
   exact and_congr (not_congr φ.containsCopy_iff_left) φ.isOrientedSemisat_iff_left
+
 /-- Oriented saturation is invariant under host digraph isomorphism. -/
 theorem Iso.isOrientedSat_iff_right {G : Digraph U} {H₁ : Digraph V} {H₂ : Digraph W}
     (φ : H₁.Iso H₂) : G.IsOrientedSat H₁ ↔ G.IsOrientedSat H₂ := by
   simp only [isOrientedSat_iff_isFree_and_isOrientedSemisat, isFree_iff]
   exact and_congr (not_congr φ.containsCopy_iff_right) φ.isOrientedSemisat_iff_right
+
 /-- Reversing both pattern and host digraphs preserves oriented saturation. -/
 @[simp] theorem isOrientedSat_reverse_iff {G : Digraph U} {H : Digraph V} :
     G.reverse.IsOrientedSat H.reverse ↔ G.IsOrientedSat H := by
@@ -347,29 +366,38 @@ variable {U V W : Type*}
 /-- The set of arc counts of oriented `G`-saturated digraphs on `Fin n`. -/
 def orientedSatSet (n : ℕ) (G : Digraph U) : Set ℕ :=
   {m : ℕ | ∃ H : Digraph (Fin n), G.IsOrientedSat H ∧ H.arcCount = m}
+
 /-- Definitional unfolding of `Digraph.orientedSatSet`. -/
 lemma orientedSatSet_def (n : ℕ) (G : Digraph U) :
     G.orientedSatSet n = {m : ℕ | ∃ H : Digraph (Fin n), G.IsOrientedSat H ∧ H.arcCount = m} := rfl
+
 @[simp, grind =] theorem mem_orientedSatSet_iff {n : ℕ} {G : Digraph U} {m : ℕ} :
     m ∈ G.orientedSatSet n ↔ ∃ H : Digraph (Fin n), G.IsOrientedSat H ∧ H.arcCount = m := .rfl
+
 /-- The set of arc counts of oriented `G`-semisaturated digraphs on `Fin n`. -/
 def orientedSemisatSet (n : ℕ) (G : Digraph U) : Set ℕ :=
   {m : ℕ | ∃ H : Digraph (Fin n), G.IsOrientedSemisat H ∧ H.arcCount = m}
+
 /-- Definitional unfolding of `Digraph.orientedSemisatSet`. -/
 lemma orientedSemisatSet_def (n : ℕ) (G : Digraph U) :
     G.orientedSemisatSet n =
       {m : ℕ | ∃ H : Digraph (Fin n), G.IsOrientedSemisat H ∧ H.arcCount = m} := rfl
+
 @[simp, grind =] theorem mem_orientedSemisatSet_iff {n : ℕ} {G : Digraph U} {m : ℕ} :
     m ∈ G.orientedSemisatSet n ↔
       ∃ H : Digraph (Fin n), G.IsOrientedSemisat H ∧ H.arcCount = m := .rfl
+
 /-- The oriented saturation number $\mathrm{sat}_{\to}(n, G) = \inf \mathcal{S}_{\to}(n, G)$. -/
 noncomputable def orientedSat (n : ℕ) (G : Digraph U) : ℕ := sInf (G.orientedSatSet n)
+
 /-- Definitional unfolding of `Digraph.orientedSat`. -/
 lemma orientedSat_def (n : ℕ) (G : Digraph U) :
     G.orientedSat n = sInf (G.orientedSatSet n) := rfl
+
 /-- The oriented semisaturation number $\mathrm{ssat}_{\to}(n, G) = \inf \mathcal{SS}_{\to}(n, G)$.
 -/
 noncomputable def orientedSemisat (n : ℕ) (G : Digraph U) : ℕ := sInf (G.orientedSemisatSet n)
+
 /-- Definitional unfolding of `Digraph.orientedSemisat`. -/
 lemma orientedSemisat_def (n : ℕ) (G : Digraph U) :
     G.orientedSemisat n = sInf (G.orientedSemisatSet n) := rfl
@@ -380,10 +408,12 @@ theorem orientedSatSet_nonempty_iff {n : ℕ} {G : Digraph U} :
   ⟨fun h ↦ let ⟨_, _, hSat, _⟩ := h; hSat.2.1.anti (ContainsCopy.of_le bot_le), fun hfree ↦
     let ⟨H, _, hSat⟩ := exists_isOrientedSat_ge (G := G) isOriented_bot hfree
     ⟨H.arcCount, H, hSat, rfl⟩⟩
+
 /-- Any digraph `G` with at least one arc has nonempty `G.orientedSatSet n` for every `n : ℕ`. -/
 theorem orientedSatSet_nonempty_of_arc {n : ℕ} {G : Digraph U} (harc : ∃ x y : U, G.Adj x y) :
     (G.orientedSatSet n).Nonempty :=
   orientedSatSet_nonempty_iff.mpr fun ⟨f⟩ ↦ let ⟨_, _, hxy⟩ := harc; (f.map_adj hxy).elim
+
 /-- `G.orientedSemisatSet n` is always nonempty, witnessed by the transitive tournament on `Fin n`.
 -/
 theorem orientedSemisatSet_nonempty (n : ℕ) (G : Digraph U) :
@@ -397,13 +427,16 @@ theorem orientedSemisatSet_nonempty (n : ℕ) (G : Digraph U) :
 theorem exists_isOrientedSat_arcCount_eq {n : ℕ} {G : Digraph U}
     (hne : (G.orientedSatSet n).Nonempty) :
     ∃ H : Digraph (Fin n), G.IsOrientedSat H ∧ H.arcCount = G.orientedSat n := Nat.sInf_mem hne
+
 /-- For every `n` and `G`, `G.orientedSemisat n` is attained on `Fin n`. -/
 theorem exists_isOrientedSemisat_arcCount_eq (n : ℕ) (G : Digraph U) :
     ∃ H : Digraph (Fin n), G.IsOrientedSemisat H ∧ H.arcCount = G.orientedSemisat n :=
   Nat.sInf_mem (orientedSemisatSet_nonempty n G)
+
 /-- Every oriented `G`-saturated digraph on `Fin n` upper-bounds `G.orientedSat n`. -/
 theorem orientedSat_le_of_isOrientedSat {n : ℕ} {G : Digraph U} {H : Digraph (Fin n)}
     (h : G.IsOrientedSat H) : G.orientedSat n ≤ H.arcCount := Nat.sInf_le ⟨H, h, rfl⟩
+
 /-- Every oriented `G`-semisaturated digraph on `Fin n` upper-bounds `G.orientedSemisat n`. -/
 theorem orientedSemisat_le_of_isOrientedSemisat {n : ℕ} {G : Digraph U} {H : Digraph (Fin n)}
     (h : G.IsOrientedSemisat H) : G.orientedSemisat n ≤ H.arcCount := Nat.sInf_le ⟨H, h, rfl⟩
@@ -419,6 +452,7 @@ theorem orientedSat_le_of_isOrientedSat_of_card_eq [Fintype V] {n : ℕ} {G : Di
     G.orientedSat n ≤ H.arcCount :=
   let φ := isoComapEquiv (H := H) (Fintype.equivFinOfCardEq hcard)
   by simpa [φ.arcCount_eq] using orientedSat_le_of_isOrientedSat (φ.isOrientedSat_iff_right.mp h)
+
 /-- Any oriented `G`-semisaturated `H` on `V` with `Fintype.card V = n` gives
 `G.orientedSemisat n ≤ H.arcCount`. -/
 theorem orientedSemisat_le_of_isOrientedSemisat_of_card_eq [Fintype V] {n : ℕ} {G : Digraph U}
@@ -427,11 +461,13 @@ theorem orientedSemisat_le_of_isOrientedSemisat_of_card_eq [Fintype V] {n : ℕ}
   let φ := isoComapEquiv (H := H) (Fintype.equivFinOfCardEq hcard)
   by simpa [φ.arcCount_eq] using
     orientedSemisat_le_of_isOrientedSemisat (φ.isOrientedSemisat_iff_right.mp h)
+
 /-- Lower-bound characterization for `G.orientedSat n` when `G.orientedSatSet n` is nonempty. -/
 theorem le_orientedSat_iff {n : ℕ} {G : Digraph U} (hne : (G.orientedSatSet n).Nonempty)
     {k : ℕ} : k ≤ G.orientedSat n ↔ ∀ H : Digraph (Fin n), G.IsOrientedSat H → k ≤ H.arcCount :=
   ⟨fun h _ hSat ↦ h.trans (orientedSat_le_of_isOrientedSat hSat), fun hall ↦
     let ⟨H, hSat, hc⟩ := exists_isOrientedSat_arcCount_eq hne; hc ▸ hall H hSat⟩
+
 /-- Lower-bound characterization for `G.orientedSemisat n`. -/
 theorem le_orientedSemisat_iff {n : ℕ} {G : Digraph U} {k : ℕ} :
     k ≤ G.orientedSemisat n ↔ ∀ H : Digraph (Fin n), G.IsOrientedSemisat H → k ≤ H.arcCount :=
@@ -443,11 +479,13 @@ theorem Iso.orientedSat_eq {G₁ : Digraph U} {G₂ : Digraph V} (φ : G₁.Iso 
     G₁.orientedSat n = G₂.orientedSat n := by
   rw [orientedSat_def, orientedSat_def]
   congr 1; ext m; exact exists_congr fun _ ↦ and_congr_left fun _ ↦ φ.isOrientedSat_iff_left
+
 /-- Isomorphic pattern digraphs have equal oriented semisaturation numbers. -/
 theorem Iso.orientedSemisat_eq {G₁ : Digraph U} {G₂ : Digraph V} (φ : G₁.Iso G₂) (n : ℕ) :
     G₁.orientedSemisat n = G₂.orientedSemisat n := by
   rw [orientedSemisat_def, orientedSemisat_def]
   congr 1; ext m; exact exists_congr fun _ ↦ and_congr_left fun _ ↦ φ.isOrientedSemisat_iff_left
+
 /-- Reversing all arcs of `G` preserves `G.orientedSat n`. -/
 @[simp] theorem orientedSat_reverse (n : ℕ) (G : Digraph U) :
     G.reverse.orientedSat n = G.orientedSat n := by
@@ -456,6 +494,7 @@ theorem Iso.orientedSemisat_eq {G₁ : Digraph U} {G₂ : Digraph V} (φ : G₁.
       (isOrientedSat_reverse_iff (G := G) (H := H.reverse)).mp (by simpa using hSat),
       by simpa using hc⟩,
     fun ⟨H, hSat, hc⟩ ↦ ⟨H.reverse, isOrientedSat_reverse_iff.mpr hSat, by simpa using hc⟩⟩
+
 /-- Reversing all arcs of `G` preserves `G.orientedSemisat n`. -/
 @[simp] theorem orientedSemisat_reverse (n : ℕ) (G : Digraph U) :
     G.reverse.orientedSemisat n = G.orientedSemisat n := by
@@ -471,16 +510,19 @@ theorem orientedSat_le_choose_two (n : ℕ) (G : Digraph U) : G.orientedSat n �
   · obtain ⟨_, hSat, hc⟩ := exists_isOrientedSat_arcCount_eq hne
     simpa [hc] using hSat.1.arcCount_le_choose_two
   · rw [orientedSat_def, Set.not_nonempty_iff_eq_empty.mp hne, Nat.sInf_empty]; exact Nat.zero_le _
+
 /-- Universal upper bound `G.orientedSemisat n ≤ n.choose 2`. -/
 theorem orientedSemisat_le_choose_two (n : ℕ) (G : Digraph U) :
     G.orientedSemisat n ≤ n.choose 2 :=
   let ⟨_, hS, hc⟩ := exists_isOrientedSemisat_arcCount_eq n G
   by simpa [hc] using hS.1.arcCount_le_choose_two
+
 /-- Whenever `G.orientedSatSet n` is nonempty, `G.orientedSemisat n ≤ G.orientedSat n`. -/
 theorem orientedSemisat_le_orientedSat {n : ℕ} {G : Digraph U}
     (hne : (G.orientedSatSet n).Nonempty) : G.orientedSemisat n ≤ G.orientedSat n :=
   let ⟨_, hSat, hc⟩ := exists_isOrientedSat_arcCount_eq hne
   hc ▸ orientedSemisat_le_of_isOrientedSemisat hSat.isOrientedSemisat
+
 /-- For any digraph `G` with at least one arc, `G.orientedSemisat n ≤ G.orientedSat n`. -/
 theorem orientedSemisat_le_orientedSat_of_arc {n : ℕ} {G : Digraph U}
     (harc : ∃ x y : U, G.Adj x y) : G.orientedSemisat n ≤ G.orientedSat n :=
@@ -509,12 +551,14 @@ theorem createsNewCopy_addIsoVertex_iff [Fintype U] [Fintype V] {G : Digraph U} 
       | none => cases y with | none => rfl | some a => exact (hv₀_ne a hab.symm).elim
       | some a => cases y with
         | none => exact (hv₀_ne a hab).elim | some _ => exact congrArg some (f.injective hab)
+
 /-- When `Fintype.card U < Fintype.card V`, `G.addIsoVertex` and `G` have the same oriented
 semisaturated hosts on `V`. -/
 theorem isOrientedSemisat_addIsoVertex_iff [Fintype U] [Fintype V] {G : Digraph U}
     {H : Digraph V} (hcard : Fintype.card U < Fintype.card V) :
     G.addIsoVertex.IsOrientedSemisat H ↔ G.IsOrientedSemisat H :=
   and_congr_right fun _ ↦ forall₅_congr fun _ _ _ _ _ ↦ createsNewCopy_addIsoVertex_iff hcard
+
 /-- When `Fintype.card U < Fintype.card V`, `G.addIsoVertex` and `G` have the same oriented
 saturated hosts on `V`. -/
 theorem isOrientedSat_addIsoVertex_iff [Fintype U] [Fintype V] {G : Digraph U} {H : Digraph V}
@@ -522,12 +566,14 @@ theorem isOrientedSat_addIsoVertex_iff [Fintype U] [Fintype V] {G : Digraph U} {
     G.addIsoVertex.IsOrientedSat H ↔ G.IsOrientedSat H := by
   simp only [isOrientedSat_iff_isFree_and_isOrientedSemisat, isFree_iff,
     containsCopy_addIsoVertex_iff hcard, isOrientedSemisat_addIsoVertex_iff hcard]
+
 /-- Adjoining an isolated vertex to `G` preserves `orientedSat n` for `n > Fintype.card U`. -/
 theorem orientedSat_addIsoVertex [Fintype U] {n : ℕ} {G : Digraph U} (hn : Fintype.card U < n) :
     G.addIsoVertex.orientedSat n = G.orientedSat n := by
   rw [orientedSat_def, orientedSat_def]; congr 1; ext m
   exact exists_congr fun _ ↦ and_congr_left fun _ ↦
     isOrientedSat_addIsoVertex_iff (by simpa using hn)
+
 /-- Adjoining an isolated vertex to `G` preserves `orientedSemisat n` for `n > Fintype.card U`. -/
 theorem orientedSemisat_addIsoVertex [Fintype U] {n : ℕ} {G : Digraph U}
     (hn : Fintype.card U < n) : G.addIsoVertex.orientedSemisat n = G.orientedSemisat n := by

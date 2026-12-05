@@ -1358,6 +1358,7 @@ theorem not_exists_continuous_realization_half_dirac :
       Real.volume_Ioo, ENNReal.ofReal_pos]
     exact sub_pos.2 hab
   exact hpos.ne' (by rw [← Measure.map_apply hf_cont.measurable measurableSet_Ioo, hf_map]; simp)
+
 /-- In particular, no Fernique parametrization on `ℝ` can produce continuous sample paths for every
 probability measure. -/
 theorem not_continuous_ferniqueParametrization_half_dirac
@@ -1372,6 +1373,7 @@ theorem not_continuous_ferniqueParametrization_half_dirac
   refine ⟨Φ μhalf.toProbabilityMeasure, hcont _, ?_⟩
   rw [hΦ.map_eq _]
   simp [μhalf]
+
 /-- **Failure of everywhere convergence:** whenever a Polish space `Y` has at least two distinct
 points, modifying any Fernique parametrization on the null set `{0} ⊂ unitInterval` yields another
 valid Fernique parametrization along which pointwise convergence at `ω = 0` fails for a weakly

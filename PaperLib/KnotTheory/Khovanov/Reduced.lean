@@ -88,6 +88,7 @@ def circleShumakovitchNu {ι : Type*} [Fintype ι] : CircleTensor R ι →ₗ[R]
   classical
   exact (circleBasis R ι).constr R fun l ↦
     ∑ c : ι, if l c then circleBasis R ι (Function.update l c false) else 0
+
 /-- Evaluation of `circleShumakovitchNu` on a basis vector `circleBasis R ι l`, summing over all
 circles `c` labelled `X` (`true`) and flipping each to `1` (`false`). -/
 @[simp↓, grind =] theorem circleShumakovitchNu_circleBasis {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -95,6 +96,7 @@ circles `c` labelled `X` (`true`) and flipping each to `1` (`false`). -/
       ∑ c : ι, if l c then circleBasis R ι (Function.update l c false) else 0 := by
   rw [circleShumakovitchNu, Module.Basis.constr_basis]; refine Finset.sum_congr rfl fun c _ ↦ ?_
   split_ifs with hc <;> [(congr 1; funext i; by_cases hi : i = c <;> simp [hi]); rfl]
+
 /-- Defining basis-expansion formula for `circleShumakovitchNu` on an arbitrary circle tensor. -/
 theorem circleShumakovitchNu_def {ι : Type*} [Fintype ι] [DecidableEq ι] (x : CircleTensor R ι) :
     circleShumakovitchNu R x = ∑ l : ι → Bool, ((circleBasis R ι).repr x l) •
@@ -102,11 +104,13 @@ theorem circleShumakovitchNu_def {ι : Type*} [Fintype ι] [DecidableEq ι] (x :
   conv_lhs => rw [← (circleBasis R ι).sum_repr x]
   rw [map_sum]
   exact Finset.sum_congr rfl fun l _ ↦ by rw [map_smul, circleShumakovitchNu_circleBasis]
+
 /-- Shumakovitch's `ν`-operator annihilates the unit element `1 : CircleTensor R ι`. -/
 @[simp, grind =] theorem circleShumakovitchNu_one {ι : Type*} [Fintype ι] :
     circleShumakovitchNu R (1 : CircleTensor R ι) = 0 := by
   classical
   rw [← circleBasis_const_false, circleShumakovitchNu_circleBasis]; simp
+
 /-- Shumakovitch's `ν`-operator on a circle tensor is homogeneous of quantum degree `+2`. -/
 theorem isHomogeneous_circleShumakovitchNu {ι : Type*} [Fintype ι] :
     TauCeti.LinearMap.IsHomogeneous (circleShumakovitchNu R (ι := ι))
@@ -152,8 +156,10 @@ theorem circleDuality_circleShumakovitchNu {ι : Type*} [Fintype ι] (x y : Circ
     · subst hi; simp [hkc]
     · have hi' := congrFun h i; rw [Function.update_of_ne hi] at hi' ⊢
       cases hli : l i <;> cases hki : k i <;> simp_all
+
 private lemma add_self_eq_zero_of_two_eq_zero {M : Type*} [AddCommGroup M] [Module R M]
     (h2 : (2 : R) = 0) (m : M) : m + m = 0 := by rw [← two_smul R m, h2, zero_smul]
+
 /-- **Clifford anticommutation on a circle tensor**: `ν ∘ X_{c₀} + X_{c₀} ∘ ν = id` for `2 = 0`. -/
 theorem circleShumakovitchNu_circleX_add_circleX_circleShumakovitchNu
     {ι : Type*} [Fintype ι] [DecidableEq ι] (h2 : (2 : R) = 0) (c₀ : ι) :
@@ -191,6 +197,7 @@ theorem circleShumakovitchNu_circleX_add_circleX_circleShumakovitchNu
         · rw [circleX_circleBasis, Function.update_of_ne hne.symm, hc₀,
             ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
         · exact map_zero _, add_zero]
+
 private lemma circleBasis_eq_prod_single {ι : Type*} [Fintype ι] [DecidableEq ι] (l : ι → Bool) :
     circleBasis R ι l = ∏ c ∈ Finset.univ.filter (fun c ↦ l c = true),
       singleAlgHom (R := R) (A := fun _ ↦ R[ε]) c ε := by
@@ -203,6 +210,7 @@ private lemma circleBasis_eq_prod_single {ι : Type*} [Fintype ι] [DecidableEq 
         · rw [labelBasis_false, map_one]
         · exact absurd hlc (Finset.mem_filter.mp hc).2, mul_one]
   exact Finset.prod_congr rfl fun c hc ↦ by simp [(Finset.mem_filter.mp hc).2]
+
 private lemma circleShumakovitchNu_singleAlgHom_eps_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
     (h2 : (2 : R) = 0) (c : ι) (y : CircleTensor R ι) :
     circleShumakovitchNu R (singleAlgHom (R := R) (A := fun _ ↦ R[ε]) c ε * y) =
@@ -212,6 +220,7 @@ private lemma circleShumakovitchNu_singleAlgHom_eps_mul {ι : Type*} [Fintype ι
   simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.id_apply, circleX_apply] at hcl
   rw [← add_zero (circleShumakovitchNu R _), ← add_self_eq_zero_of_two_eq_zero h2
     (singleAlgHom (R := R) (A := fun _ ↦ R[ε]) c ε * circleShumakovitchNu R y), ← add_assoc, hcl]
+
 /-- When `(2 : R) = 0`, Shumakovitch's `ν`-operator on a circle tensor squares to zero. -/
 theorem circleShumakovitchNu_comp_self {ι : Type*} [Fintype ι] (h2 : (2 : R) = 0) :
     circleShumakovitchNu R (ι := ι) ∘ₗ circleShumakovitchNu R = 0 := by
@@ -224,6 +233,7 @@ theorem circleShumakovitchNu_comp_self {ι : Type*} [Fintype ι] (h2 : (2 : R) =
     rw [Finset.prod_insert ha, circleShumakovitchNu_singleAlgHom_eps_mul h2, map_add,
       circleShumakovitchNu_singleAlgHom_eps_mul h2, ih, mul_zero, add_zero,
       add_self_eq_zero_of_two_eq_zero h2]
+
 /-- When `(2 : R) = 0`, Shumakovitch's `ν`-operator commutes with `fiberwiseMul f`. -/
 theorem fiberwiseMul_circleShumakovitchNu {σ τ : Type*} [Fintype σ] [Fintype τ] [DecidableEq τ]
     (h2 : (2 : R) = 0) (f : σ → τ) (x : CircleTensor R σ) :
@@ -244,6 +254,7 @@ theorem fiberwiseMul_circleShumakovitchNu {σ τ : Type*} [Fintype σ] [Fintype 
     rw [Finset.prod_insert ha, circleShumakovitchNu_singleAlgHom_eps_mul h2, map_add, map_mul,
       fiberwiseMul_singleAlgHom, ih, map_mul, fiberwiseMul_singleAlgHom,
       circleShumakovitchNu_singleAlgHom_eps_mul h2]
+
 /-- When `(2 : R) = 0`, Shumakovitch's `ν`-operator commutes with `fiberwiseSplit f`. -/
 theorem fiberwiseSplit_circleShumakovitchNu {σ τ : Type*} [Fintype σ] [Fintype τ] [DecidableEq τ]
     (h2 : (2 : R) = 0) (f : σ → τ) (x : CircleTensor R τ) :
@@ -259,10 +270,12 @@ end ShumakovitchNu
     {ι : Type*} [Fintype ι] :
     circleShumakovitchNu R (ι := ι) ∘ₗ circleShumakovitchNu R = 0 :=
   circleShumakovitchNu_comp_self (CharP.cast_eq_zero R 2)
+
 /-- Positive witness over `ZMod 2` (`[Nontrivial (ZMod 2)]`): `(2 : ZMod 2) = 0` and `ν ∘ ν = 0`. -/
 theorem circleShumakovitchNu_zmod_two_comp_self {ι : Type*} [Fintype ι] : (2 : ZMod 2) = 0 ∧
     circleShumakovitchNu (ZMod 2) (ι := ι) ∘ₗ circleShumakovitchNu (ZMod 2) = 0 :=
   ⟨CharP.cast_eq_zero (ZMod 2) 2, circleShumakovitchNu_comp_self_charTwo (ZMod 2)⟩
+
 /-- Negative witness over `ℤ`: `circleShumakovitchNu ℤ` fails `ν ∘ ν = 0` on two circles. -/
 theorem circleShumakovitchNu_comp_self_int_ne_zero :
     circleShumakovitchNu ℤ (ι := Bool) ∘ₗ circleShumakovitchNu ℤ ≠ 0 := fun h0 ↦ by
@@ -275,6 +288,7 @@ theorem circleShumakovitchNu_comp_self_int_ne_zero :
       fun _ ↦ false by funext b; cases b <;> rfl,
     show Function.update (Function.update (fun _ : Bool ↦ true) false false) true false =
       fun _ ↦ false by funext b; cases b <;> rfl] at h
+
 /-- Negative witness over `ℤ`: `circleShumakovitchNu ℤ` fails to commute with `fiberwiseSplit`. -/
 theorem fiberwiseSplit_circleShumakovitchNu_int_ne :
     fiberwiseSplit (R := ℤ) (fun _ : Bool ↦ ())
@@ -331,6 +345,7 @@ private def resolutionCubeNuApp {j j' : ℤ} (hj : j' = j + 2) (S : Finset (Fin 
           rw [D.range_resolutionCubeι]
           convert (Khovanov.isHomogeneous_circleShumakovitchNu R
             (ι := D.ResolvedCircle (cubeState S))).map_mem hx using 2; omega
+
 @[reassoc] private theorem resolutionCubeNuApp_comp_resolutionCubeι {j j' : ℤ} (hj : j' = j + 2)
     (S : Finset (Fin n)) :
     D.resolutionCubeNuApp hD R hj S ≫ D.resolutionCubeι hD R j' S =
@@ -338,6 +353,7 @@ private def resolutionCubeNuApp {j j' : ℤ} (hj : j' = j + 2) (S : Finset (Fin 
   ext x; dsimp [resolutionCubeNuApp]
   exact Subtype.ext_iff.mp ((LinearEquiv.ofInjective (D.resolutionCubeι hD R j' S).hom
     (D.resolutionCubeι_injective hD R j' S)).apply_symm_apply _)
+
 /-- **Shumakovitch's `ν`-map on the cube of resolutions** (`j' = j + 2`) when `(2 : R) = 0`. -/
 def resolutionCubeNu (h2 : (2 : R) = 0) {j j' : ℤ} (hj : j' = j + 2 := by rfl) :
     D.resolutionCube hD R j ⟶ D.resolutionCube hD R j' :=
@@ -352,6 +368,7 @@ def resolutionCubeNu (h2 : (2 : R) = 0) {j j' : ℤ} (hj : j' = j + 2 := by rfl)
       resolutionCubeNuApp_comp_resolutionCubeι_assoc]
     ext x; exact (D.resolutionEdgeMap_circleShumakovitchNu hst hc h2
       (hD.card_circlesAt_eq_two_or_card_circlesAt_eq_two hst hc) _).symm
+
 /-- On each vertex `S`, `resolutionCubeNu` acts on the circle tensor by `circleShumakovitchNu`. -/
 @[reassoc] theorem resolutionCubeNu_app_comp_resolutionCubeι (h2 : (2 : R) = 0) {j j' : ℤ}
     (hj : j' = j + 2) (S : Finset (Fin n)) :
@@ -359,6 +376,7 @@ def resolutionCubeNu (h2 : (2 : R) = 0) {j j' : ℤ} (hj : j' = j + 2 := by rfl)
       D.resolutionCubeι hD R j S ≫ ModuleCat.ofHom (Khovanov.circleShumakovitchNu R) := by
   rw [resolutionCubeNu, NatTrans.ofCubeEdges_app]
   exact D.resolutionCubeNuApp_comp_resolutionCubeι hD R hj S
+
 /-- Shumakovitch's `ν`-map on the cube of resolutions squares to zero when `(2 : R) = 0`. -/
 @[reassoc (attr := simp)] theorem resolutionCubeNu_comp_self (h2 : (2 : R) = 0) {j j' j'' : ℤ}
     (hj : j' = j + 2) (hj' : j'' = j' + 2) :
@@ -380,12 +398,15 @@ private theorem reducedKhovanovShortComplex_mk_shortExact (j : ℤ) :
     (ShortComplex.mk (D.reducedKhovanovComplexι p hD R j) (D.reducedKhovanovComplexπ p hD R j)
       (D.reducedKhovanovComplexι_π p hD R j)).ShortExact :=
   D.reducedKhovanovShortComplex_def p hD R j ▸ D.reducedKhovanovShortComplex_shortExact p hD R j
+
 /-- **Reduced Khovanov cohomology** `Kh_red^{i, j}(D, p; R)` in cochain degree `i`. -/
 abbrev reducedKhovanovHomology (i j : ℤ) : ModuleCat.{u} R :=
   (D.reducedKhovanovComplex p hD R j).homology i
+
 /-- Defining equation for `reducedKhovanovHomology`. -/
 theorem reducedKhovanovHomology_def (i j : ℤ) :
     D.reducedKhovanovHomology p hD R i j = (D.reducedKhovanovComplex p hD R j).homology i := (rfl)
+
 /-- **Quotient-model isomorphism** `(D.reducedKhovanovQuotientComplex p hD R j).homology i ≅
 D.reducedKhovanovHomology p hD R i j`. -/
 def reducedKhovanovQuotientHomologyIso (i j : ℤ) :
@@ -393,16 +414,19 @@ def reducedKhovanovQuotientHomologyIso (i j : ℤ) :
       D.reducedKhovanovHomology p hD R i j :=
   (homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) i).mapIso
     (D.reducedKhovanovQuotientIso p hD R j)
+
 /-- Forward morphism of `reducedKhovanovQuotientHomologyIso` is `homologyMap` of
 `(D.reducedKhovanovQuotientIso p hD R j).hom`. -/
 @[simp] theorem reducedKhovanovQuotientHomologyIso_hom (i j : ℤ) :
     (D.reducedKhovanovQuotientHomologyIso p hD R i j).hom =
       homologyMap (D.reducedKhovanovQuotientIso p hD R j).hom i := (rfl)
+
 /-- Inverse morphism of `reducedKhovanovQuotientHomologyIso` is `homologyMap` of
 `(D.reducedKhovanovQuotientIso p hD R j).inv`. -/
 @[simp] theorem reducedKhovanovQuotientHomologyIso_inv (i j : ℤ) :
     (D.reducedKhovanovQuotientHomologyIso p hD R i j).inv =
       homologyMap (D.reducedKhovanovQuotientIso p hD R j).inv i := (rfl)
+
 @[reassoc] private theorem reducedKhovanovComplexπ_comp_ι {k b : ℤ} (hb : b = k - 2) :
     D.reducedKhovanovComplexπ p hD R k ≫
       eqToHom (congrArg (D.reducedKhovanovComplex p hD R) (show k - 1 = b + 1 by omega)) ≫
@@ -425,6 +449,7 @@ def reducedKhovanovQuotientHomologyIso (i j : ℤ) :
         eqToHom (congrArg (D.khovanovComplex hD R) hy) = D.khovanovComplexMarkX p hD R hb := by
     subst hx hy; simp
   exact hmark (k - 1 + 1) (k - 1 - 1) (by omega) (by omega) (by omega)
+
 private def reducedKhovanovComplexXEquivPi (i j : ℤ) :
     ((D.reducedKhovanovComplex p hD R j).X i) ≃ₗ[R]
       ∀ T : {S : Finset (Fin n) // (#S : ℤ) = i + D.negativeCrossingCount},
@@ -507,20 +532,24 @@ private def reducedKhovanovComplexXEquivPi (i j : ℤ) :
     LinearEquiv.ofEq _ _ (hS.exact.moduleCat_range_eq_ker.trans hkerEq) ≪≫ₗ ePi ≪≫ₗ
     LinearEquiv.piCongrRight fun T : I ↦
       Khovanov.circleMarkedPieceEquivFun R (p.resolvedCircle (PDCode.cubeState T.1)) (q - #T.1)
+
 /-- Every reduced cochain module `(D.reducedKhovanovComplex p hD R j).X i` is free over `R`. -/
 instance instFreeReducedKhovanovComplexX (i j : ℤ) :
     Module.Free R ((D.reducedKhovanovComplex p hD R j).X i) :=
   Module.Free.of_equiv (D.reducedKhovanovComplexXEquivPi p hD R i j).symm
+
 /-- Every cochain module `(D.reducedKhovanovComplex p hD R j).X i` is finitely generated. -/
 instance instFiniteReducedKhovanovComplexX (i j : ℤ) :
     Module.Finite R ((D.reducedKhovanovComplex p hD R j).X i) :=
   Module.Finite.equiv (D.reducedKhovanovComplexXEquivPi p hD R i j).symm
+
 /-- Over a Noetherian commutative ring `R`, reduced Khovanov cohomology is finitely generated. -/
 instance instFiniteReducedKhovanovHomology [IsNoetherianRing R] (i j : ℤ) :
     Module.Finite R (D.reducedKhovanovHomology p hD R i j) := by
   let : Module.Finite R ((D.reducedKhovanovComplex p hD R j).sc i).X₂ :=
     inferInstanceAs (Module.Finite R ((D.reducedKhovanovComplex p hD R j).X i))
   exact ((D.reducedKhovanovComplex p hD R j).sc i).finite_homology
+
 /-- No reduced cochain terms occur below `-n₋`. -/
 instance instIsStrictlyGEReducedKhovanovComplex (j : ℤ) :
     (D.reducedKhovanovComplex p hD R j).IsStrictlyGE (-(D.negativeCrossingCount : ℤ)) := by
@@ -528,6 +557,7 @@ instance instIsStrictlyGEReducedKhovanovComplex (j : ℤ) :
   exact IsZero.of_iso (IsZero.of_mono ((D.reducedKhovanovComplexι p hD R (j - 1)).f i)
     (CochainComplex.isZero_of_isStrictlyGE _ (-(D.negativeCrossingCount : ℤ)) i hi))
     (eqToIso (congrArg (fun C ↦ C.X i) (congrArg (D.reducedKhovanovComplex p hD R) (by omega))))
+
 /-- No reduced cochain terms occur above `n₊`. -/
 instance instIsStrictlyLEReducedKhovanovComplex (j : ℤ) :
     (D.reducedKhovanovComplex p hD R j).IsStrictlyLE D.positiveCrossingCount := by
@@ -535,18 +565,21 @@ instance instIsStrictlyLEReducedKhovanovComplex (j : ℤ) :
   exact IsZero.of_iso (IsZero.of_mono ((D.reducedKhovanovComplexι p hD R (j - 1)).f i)
     (CochainComplex.isZero_of_isStrictlyLE _ D.positiveCrossingCount i hi))
     (eqToIso (congrArg (fun C ↦ C.X i) (congrArg (D.reducedKhovanovComplex p hD R) (by omega))))
+
 /-- Reduced Khovanov cochain modules vanish outside `[-n₋, n₊]`. -/
 theorem isZero_reducedKhovanovComplex_X_of_cochain_notMem_Icc {i : ℤ}
     (hi : i ∉ Set.Icc (-(D.negativeCrossingCount : ℤ)) D.positiveCrossingCount) (j : ℤ) :
     IsZero ((D.reducedKhovanovComplex p hD R j).X i) :=
   (D.reducedKhovanovComplex p hD R j).isZero_X_of_notMem_Icc
     (-(D.negativeCrossingCount : ℤ)) D.positiveCrossingCount (by simpa using hi)
+
 /-- Reduced Khovanov cohomology vanishes outside `[-n₋, n₊]`. -/
 theorem isZero_reducedKhovanovHomology_of_cochain_notMem_Icc {i : ℤ}
     (hi : i ∉ Set.Icc (-(D.negativeCrossingCount : ℤ)) D.positiveCrossingCount) (j : ℤ) :
     IsZero (D.reducedKhovanovHomology p hD R i j) :=
   (D.reducedKhovanovComplex p hD R j).isZero_homology_of_notMem_Icc
     (-(D.negativeCrossingCount : ℤ)) D.positiveCrossingCount (by simpa using hi)
+
 /-- The reduced quantum-component complex vanishes outside `[n₊ - 2n₋ - k_A + 1, n₊ - 2n₋ + n +
 k_B - 1]`. -/
 theorem isZero_reducedKhovanovComplex_of_quantum_notMem_Icc {j : ℤ}
@@ -567,6 +600,7 @@ theorem isZero_reducedKhovanovComplex_of_quantum_notMem_Icc {j : ℤ}
       rw [IsZero.iff_id_eq_zero, ← cancel_epi (D.reducedKhovanovComplexπ p hD R (j + 1)),
         Category.comp_id, Limits.comp_zero]; exact hz.eq_of_src _ _
     exact IsZero.of_iso hz' (eqToIso (congrArg (D.reducedKhovanovComplex p hD R) (by omega)))
+
 /-- Reduced Khovanov cohomology vanishes outside the shifted extreme-resolution quantum interval. -/
 theorem isZero_reducedKhovanovHomology_of_quantum_notMem_Icc {j : ℤ}
     (hj : j ∉ Set.Icc
@@ -577,11 +611,13 @@ theorem isZero_reducedKhovanovHomology_of_quantum_notMem_Icc {j : ℤ}
     IsZero (D.reducedKhovanovHomology p hD R i j) :=
   (ExactAt.of_isZero ((eval _ _ i).map_isZero
     (D.isZero_reducedKhovanovComplex_of_quantum_notMem_Icc p hD R hj))).isZero_homology
+
 /-- Only finitely many quantum components of the reduced Khovanov cochain complex are nonzero. -/
 theorem finite_quantumSupport_reducedKhovanovComplex :
     {j : ℤ | ¬ IsZero (D.reducedKhovanovComplex p hD R j)}.Finite :=
   (Set.finite_Icc _ _).subset fun _ hj ↦ by
     by_contra h; exact hj (D.isZero_reducedKhovanovComplex_of_quantum_notMem_Icc p hD R h)
+
 /-- Reduced Khovanov cohomology is supported in a finite rectangle in `(i, j) ∈ ℤ × ℤ` jointly. -/
 theorem finite_bigradedSupport_reducedKhovanovHomology :
     {q : ℤ × ℤ | ¬ IsZero (D.reducedKhovanovHomology p hD R q.1 q.2)}.Finite := by
@@ -593,26 +629,31 @@ theorem finite_bigradedSupport_reducedKhovanovHomology :
   rintro ⟨i, j⟩ h; refine ⟨?_, ?_⟩
   · by_contra hi; exact h (D.isZero_reducedKhovanovHomology_of_cochain_notMem_Icc p hD R hi j)
   · by_contra hj; exact h (D.isZero_reducedKhovanovHomology_of_quantum_notMem_Icc p hD R hj i)
+
 /-- Induced map `ι_* : Kh_red^{i, j + 1}(D, p; R) ⟶ Kh^{i, j}(D; R)` in cohomology. -/
 abbrev reducedKhovanovHomologyι (i j : ℤ) :
     D.reducedKhovanovHomology p hD R i (j + 1) ⟶ D.khovanovHomology hD R i j :=
   homologyMap (D.reducedKhovanovComplexι p hD R j) i
+
 /-- Induced map `π_* : Kh^{i, j}(D; R) ⟶ Kh_red^{i, j - 1}(D, p; R)` in cohomology. -/
 abbrev reducedKhovanovHomologyπ (i j : ℤ) :
     D.khovanovHomology hD R i j ⟶ D.reducedKhovanovHomology p hD R i (j - 1) :=
   homologyMap (D.reducedKhovanovComplexπ p hD R j) i
+
 /-- **Connecting homomorphism** `δ : Kh_red^{i, j - 1}(D, p; R) ⟶ Kh_red^{i + 1, j + 1}(D, p; R)`
 of bidegree `(+1, +2)`. -/
 def reducedKhovanovHomologyδ (i j : ℤ) :
     D.reducedKhovanovHomology p hD R i (j - 1) ⟶
       D.reducedKhovanovHomology p hD R (i + 1) (j + 1) :=
   (reducedKhovanovShortComplex_mk_shortExact D p hD R j).δ i (i + 1) rfl
+
 private theorem eqToHom_shortExact_δ {S T : ShortComplex (CochainComplex (ModuleCat.{u} R) ℤ)}
     (h : S = T) (hS : S.ShortExact) (i : ℤ) : (h ▸ hS).δ i (i + 1) rfl =
       eqToHom (congrArg (fun C ↦ C.homology i) (congrArg ShortComplex.X₃ h)).symm ≫
         hS.δ i (i + 1) rfl ≫
         eqToHom (congrArg (fun C ↦ C.homology (i + 1)) (congrArg ShortComplex.X₁ h)) := by
   subst h; simp
+
 /-- Unfolding of `reducedKhovanovHomologyδ` via `reducedKhovanovShortComplex`. -/
 theorem reducedKhovanovHomologyδ_def (i j : ℤ) :
     D.reducedKhovanovHomologyδ p hD R i j =
@@ -622,30 +663,36 @@ theorem reducedKhovanovHomologyδ_def (i j : ℤ) :
           (D.reducedKhovanovShortComplex_X₁ p hD R j)) :=
   eqToHom_shortExact_δ R (D.reducedKhovanovShortComplex_def p hD R j)
     (D.reducedKhovanovShortComplex_shortExact p hD R j) i
+
 /-- Composing `reducedKhovanovHomologyι` with `reducedKhovanovHomologyπ` is zero. -/
 @[reassoc (attr := simp)] theorem reducedKhovanovHomologyι_comp_π (i j : ℤ) :
     D.reducedKhovanovHomologyι p hD R i j ≫ D.reducedKhovanovHomologyπ p hD R i j = 0 := by
   rw [← homologyMap_comp, D.reducedKhovanovComplexι_π, homologyMap_zero]
+
 /-- Composing `reducedKhovanovHomologyπ` with `reducedKhovanovHomologyδ` is zero. -/
 @[reassoc (attr := simp)] theorem reducedKhovanovHomologyπ_comp_δ (i j : ℤ) :
     D.reducedKhovanovHomologyπ p hD R i j ≫ D.reducedKhovanovHomologyδ p hD R i j = 0 :=
   (reducedKhovanovShortComplex_mk_shortExact D p hD R j).comp_δ i (i + 1) rfl
+
 /-- Composing `reducedKhovanovHomologyδ` with `reducedKhovanovHomologyι` is zero. -/
 @[reassoc (attr := simp)] theorem reducedKhovanovHomologyδ_comp_ι (i j : ℤ) :
     D.reducedKhovanovHomologyδ p hD R i j ≫ D.reducedKhovanovHomologyι p hD R (i + 1) j = 0 :=
   (reducedKhovanovShortComplex_mk_shortExact D p hD R j).δ_comp i (i + 1) rfl
+
 /-- Exactness of the unreduced–reduced cohomology sequence at `Kh^{i, j}(D; R)`. -/
 theorem reducedKhovanovHomology_exact_middle (i j : ℤ) :
     (ShortComplex.mk (D.reducedKhovanovHomologyι p hD R i j)
       (D.reducedKhovanovHomologyπ p hD R i j)
       (D.reducedKhovanovHomologyι_comp_π p hD R i j)).Exact :=
   (reducedKhovanovShortComplex_mk_shortExact D p hD R j).homology_exact₂ i
+
 /-- Exactness of the unreduced–reduced cohomology sequence at `Kh_red^{i, j - 1}(D, p; R)`. -/
 theorem reducedKhovanovHomology_exact_right (i j : ℤ) :
     (ShortComplex.mk (D.reducedKhovanovHomologyπ p hD R i j)
       (D.reducedKhovanovHomologyδ p hD R i j)
       (D.reducedKhovanovHomologyπ_comp_δ p hD R i j)).Exact :=
   (reducedKhovanovShortComplex_mk_shortExact D p hD R j).homology_exact₃ i (i + 1) rfl
+
 /-- Exactness of the unreduced–reduced cohomology sequence at `Kh_red^{i + 1, j + 1}(D, p; R)`. -/
 theorem reducedKhovanovHomology_exact_left (i j : ℤ) :
     (ShortComplex.mk (D.reducedKhovanovHomologyδ p hD R i j)
@@ -662,22 +709,26 @@ theorem finite_support_homologyEulerChar_reducedKhovanovComplex :
   exact finsum_eq_zero_of_forall_eq_zero fun i ↦ by
     rw [ModuleCat.finrank_eq_zero_of_isZero
       (ExactAt.of_isZero ((eval _ _ i).map_isZero hK)).isZero_homology, Nat.cast_zero, mul_zero]
+
 /-- **Reduced graded Khovanov Euler characteristic** `χ_q Kh_red(D, p; R) ∈ ℤ[T;T⁻¹]`. -/
 def reducedKhovanovEulerChar : ℤ[T;T⁻¹] :=
   AddMonoidAlgebra.ofCoeff <| Finsupp.ofSupportFinite
     (fun j ↦ (D.reducedKhovanovComplex p hD R j).homologyEulerChar)
     (finite_support_homologyEulerChar_reducedKhovanovComplex D p hD R)
+
 /-- Defining equation for `reducedKhovanovEulerChar`. -/
 theorem reducedKhovanovEulerChar_def :
     D.reducedKhovanovEulerChar p hD R = AddMonoidAlgebra.ofCoeff (Finsupp.ofSupportFinite
       (fun j ↦ (D.reducedKhovanovComplex p hD R j).homologyEulerChar)
       (finite_support_homologyEulerChar_reducedKhovanovComplex D p hD R)) := (rfl)
+
 /-- The `j`-th coefficient of `reducedKhovanovEulerChar` is the Euler characteristic in degree
 `j`. -/
 @[simp, grind =] theorem coeff_reducedKhovanovEulerChar (j : ℤ) :
     (D.reducedKhovanovEulerChar p hD R).coeff j =
       (D.reducedKhovanovComplex p hD R j).homologyEulerChar := by
   rw [reducedKhovanovEulerChar_def, AddMonoidAlgebra.coeff_ofCoeff, Finsupp.ofSupportFinite_coe]
+
 /-- Honest finite alternating-sum formula for each coefficient of `reducedKhovanovEulerChar`. -/
 theorem coeff_reducedKhovanovEulerChar_eq_sum (j : ℤ) :
     (D.reducedKhovanovEulerChar p hD R).coeff j =
@@ -716,6 +767,7 @@ theorem mul_reducedKhovanovEulerChar_eq_khovanovEulerChar :
       Module.finrank R ((D.reducedKhovanovComplex p hD R (j + 1)).X i) +
         Module.finrank R ((D.reducedKhovanovComplex p hD R (j - 1)).X i) from
     hse.moduleCat_finrank_eq_add, Nat.cast_add, mul_add]
+
 /-- **Direct categorification of the Jones polynomial by reduced Khovanov cohomology**: over any
 Noetherian commutative ring `R` with rank-nullity, `χ_q Kh_red = J(D)` at `-q`. -/
 theorem reducedKhovanovEulerChar_eq_eval₂_jonesPolynomial :
@@ -726,6 +778,7 @@ theorem reducedKhovanovEulerChar_eq_eval₂_jonesPolynomial :
     ?_
   rw [D.mul_reducedKhovanovEulerChar_eq_khovanovEulerChar p hD R,
     D.khovanovEulerChar_eq_mul_eval₂_jonesPolynomial hD R (D.toPDCode.componentCount_pos_of_mark p)]
+
 /-- **Mark independence of the reduced graded Euler characteristic**. -/
 theorem reducedKhovanovEulerChar_eq_of_mark (p' : D.toPDCode.Mark) :
     D.reducedKhovanovEulerChar p hD R = D.reducedKhovanovEulerChar p' hD R := by
@@ -738,23 +791,27 @@ def unknotMark (o : Bool) : (unknot o).toPDCode.Mark :=
   PDCode.Mark.onCircle (unknot o).toPDCode ⟨0, by
     rw [← card_crossinglessComponents, crossinglessComponents_unknot, Multiset.card_singleton]
     omega⟩
+
 /-- Unfolding of `unknotMark` as the mark on the unique crossing-free circle of `unknot o`. -/
 theorem unknotMark_def (o : Bool) :
     unknotMark o = PDCode.Mark.onCircle (unknot o).toPDCode ⟨0, by
       rw [← card_crossinglessComponents, crossinglessComponents_unknot, Multiset.card_singleton]
       omega⟩ := (rfl)
+
 /-- Evaluation of `(unknotMark o).resolvedCircle` at the empty smoothing state. -/
 @[simp] theorem resolvedCircle_unknotMark (o : Bool) (s : Fin 0 → Bool) :
     (unknotMark o).resolvedCircle s = Sum.inr ⟨0, by
       rw [← card_crossinglessComponents, crossinglessComponents_unknot, Multiset.card_singleton]
       omega⟩ :=
   PDCode.Mark.resolvedCircle_onCircle (D := (unknot o).toPDCode) _ s
+
 /-- The crossing-free unknot `unknot o` has a unique combinatorial mark, namely `unknotMark o`. -/
 instance instUniqueMarkUnknot (o : Bool) : Unique (unknot o).toPDCode.Mark where
   default := unknotMark o
   uniq m := Fintype.card_le_one_iff.mp (by
     rw [PDCode.card_mark, mul_zero, zero_add, ← card_crossinglessComponents,
       crossinglessComponents_unknot, Multiset.card_singleton]) m (unknotMark o)
+
 private theorem isZero_khovanovComplex_unknot (o : Bool) (hU : (unknot o).toPDCode.IsPlanar)
     {j : ℤ} (hj : j ≠ 1 ∧ j ≠ -1) : IsZero ((unknot o).khovanovComplex hU R j) := by
   rw [IsZero.iff_id_eq_zero]; ext i : 1; by_cases hi : i = 0
@@ -763,6 +820,7 @@ private theorem isZero_khovanovComplex_unknot (o : Bool) (hU : (unknot o).toPDCo
       (khovanovComplexHomologyZeroIso (unknot o) hU R j).symm)
       (khovanovComplexXZeroIso (unknot o) hU R j)).eq_of_src _ _
   · exact (isZero_khovanovComplex_X (unknot o) hU R j hi).eq_of_src _ _
+
 private theorem isZero_reducedKhovanovComplex_unknot_of_ne_zero (o : Bool)
     (p₀ : (unknot o).toPDCode.Mark) (hU : (unknot o).toPDCode.IsPlanar) {j : ℤ} (hj : j ≠ 0) :
     IsZero ((unknot o).reducedKhovanovComplex p₀ hU R j) := by
@@ -776,6 +834,7 @@ private theorem isZero_reducedKhovanovComplex_unknot_of_ne_zero (o : Bool)
         Category.comp_id, Limits.comp_zero]; exact hsup.eq_of_src _ _
     exact IsZero.of_iso hz (eqToIso (congrArg
       ((unknot o).reducedKhovanovComplex p₀ hU R) (by omega)))
+
 /-- **Reduced Khovanov cohomology of `unknot o` in bidegree `(0, 0)`**: `Kh_red^{0, 0} ≅ R`. -/
 def reducedKhovanovHomologyUnknotIso (o : Bool) (p₀ : (unknot o).toPDCode.Mark)
     (hU : (unknot o).toPDCode.IsPlanar) :
@@ -789,6 +848,7 @@ def reducedKhovanovHomologyUnknotIso (o : Bool) (p₀ : (unknot o).toPDCode.Mark
     rw [← quasiIsoAt_iff_isIso_homologyMap]; exact (quasiIso_iff _).mp hqi 0
   exact (asIso (homologyMap ((unknot o).reducedKhovanovComplexπ p₀ hU R 1) 0)).symm ≪≫
     khovanovComplexHomologyUnknotIso R o hU (Or.inl rfl)
+
 /-- **Reduced Khovanov cohomology of `unknot o` vanishes outside `(0, 0)`.** -/
 theorem isZero_reducedKhovanovHomology_unknot (o : Bool) (p₀ : (unknot o).toPDCode.Mark)
     (hU : (unknot o).toPDCode.IsPlanar) {i j : ℤ} (hij : (i, j) ≠ (0, 0)) :
@@ -811,12 +871,14 @@ def khovanovComplexNu (h2 : (2 : R) = 0) {j j' : ℤ} (hj : j' = j + 2 := by rfl
     ((ComplexShape.embeddingUp'Add (1 : ℤ) D.negativeCrossingCount).restrictionFunctor
       (ModuleCat.{u} R)).map (NatTrans.cubeComplexMap (D.toPDCode.resolutionCubeNu hD R h2
         (by omega))) ≫ eqToHom (D.khovanovComplex_apply hD R j').symm
+
 /-- Defining equation for `khovanovComplexNu`. -/
 theorem khovanovComplexNu_def (h2 : (2 : R) = 0) {j j' : ℤ} (hj : j' = j + 2) :
     D.khovanovComplexNu hD R h2 hj = eqToHom (D.khovanovComplex_apply hD R j) ≫
       ((ComplexShape.embeddingUp'Add (1 : ℤ) D.negativeCrossingCount).restrictionFunctor
         (ModuleCat.{u} R)).map (NatTrans.cubeComplexMap (D.toPDCode.resolutionCubeNu hD R h2
           (by omega))) ≫ eqToHom (D.khovanovComplex_apply hD R j').symm := (rfl)
+
 /-- On each state summand `S`, `khovanovComplexNu` acts by `resolutionCubeNu`. -/
 @[reassoc (attr := simp)] theorem khovanovComplexι_khovanovComplexNu_f (h2 : (2 : R) = 0)
     {j j' : ℤ} (hj : j' = j + 2) {i : ℤ}
@@ -830,6 +892,7 @@ theorem khovanovComplexNu_def (h2 : (2 : R) = 0) {j j' : ℤ} (hj : j' = j + 2) 
     HomologicalComplex.restrictionMap_f]
   simp only [eqToHom_trans_assoc, Category.assoc]
   erw [eqToHom_refl, Category.id_comp, NatTrans.ι_cubeComplexMap_f_assoc]; rfl
+
 /-- Shumakovitch's `ν`-cochain map squares to zero when `(2 : R) = 0`. -/
 @[reassoc (attr := simp)] theorem khovanovComplexNu_comp_self (h2 : (2 : R) = 0) {j j' j'' : ℤ}
     (hj : j' = j + 2) (hj' : j'' = j' + 2) :
@@ -839,6 +902,7 @@ theorem khovanovComplexNu_def (h2 : (2 : R) = 0) {j j' : ℤ} (hj : j' = j + 2) 
     khovanovComplexι_khovanovComplexNu_f, ← NatTrans.comp_app_assoc,
     PDCode.resolutionCubeNu_comp_self, NatTrans.app_zero, Limits.zero_comp,
     HomologicalComplex.zero_f, Limits.comp_zero]
+
 /-- **Clifford anticommutation on the normalized Khovanov cochain complex**: `ν ∘ X_p + X_p ∘ ν =
 id` when `(2 : R) = 0`. -/
 theorem khovanovComplexNu_comp_markX_add_markX_comp_nu (h2 : (2 : R) = 0) (j : ℤ) :
@@ -871,6 +935,7 @@ theorem khovanovComplexNu_comp_markX_add_markX_comp_nu (h2 : (2 : R) = 0) (j : �
     ← ModuleCat.ofHom_add, add_comm (Khovanov.circleX R _ ∘ₗ _),
     Khovanov.circleShumakovitchNu_circleX_add_circleX_circleShumakovitchNu h2,
     ModuleCat.ofHom_id, Category.comp_id]
+
 private def mkShortComplexSplitting
     {X₁ X₂ X₃ : CochainComplex (ModuleCat.{u} R) ℤ} {f : X₁ ⟶ X₂} {g : X₂ ⟶ X₃}
     (hzero : f ≫ g = 0) [Mono f] [Epi g] (r : X₂ ⟶ X₁) (s : X₃ ⟶ X₂)
@@ -884,6 +949,7 @@ private def mkShortComplexSplitting
     rw [← cancel_epi g, Category.comp_id, ← Category.assoc]
     simpa only [Preadditive.add_comp, Category.id_comp, Category.assoc r f g, hzero,
       Limits.comp_zero, zero_add] using congrArg (fun m ↦ m ≫ g) hid
+
 private def reducedKhovanovMkSplitting (h2 : (2 : R) = 0) (j : ℤ) :
     (ShortComplex.mk (D.reducedKhovanovComplexι p hD R j) (D.reducedKhovanovComplexπ p hD R j)
       (D.reducedKhovanovComplexι_π p hD R j)).Splitting :=
@@ -898,16 +964,20 @@ private def reducedKhovanovMkSplitting (h2 : (2 : R) = 0) (j : ℤ) :
     rw [reducedKhovanovComplexπ_comp_ι D p hD R (k := j + 2) (b := j) (by omega),
       reducedKhovanovComplexπ_comp_ι_assoc D p hD R (k := j) (b := j - 2) rfl]
     exact D.khovanovComplexNu_comp_markX_add_markX_comp_nu p hD R h2 j
+
 /-- Shumakovitch's characteristic-two splitting (`r = ν ≫ π`, `s = ι ≫ ν`) when `2 = 0`. -/
 def reducedKhovanovShortComplexSplitting (h2 : (2 : R) = 0) (j : ℤ) :
     (D.reducedKhovanovShortComplex p hD R j).Splitting :=
   (D.reducedKhovanovShortComplex_def p hD R j).symm ▸ reducedKhovanovMkSplitting D p hD R h2 j
+
 private theorem eqToHom_splitting_r {S T : ShortComplex (CochainComplex (ModuleCat.{u} R) ℤ)}
     (h : S = T) (spl : T.Splitting) : eqToHom (congrArg ShortComplex.X₂ h).symm ≫
       (h.symm ▸ spl).r ≫ eqToHom (congrArg ShortComplex.X₁ h) = spl.r := by subst h; simp
+
 private theorem eqToHom_splitting_s {S T : ShortComplex (CochainComplex (ModuleCat.{u} R) ℤ)}
     (h : S = T) (spl : T.Splitting) : eqToHom (congrArg ShortComplex.X₃ h).symm ≫
       (h.symm ▸ spl).s ≫ eqToHom (congrArg ShortComplex.X₂ h) = spl.s := by subst h; simp
+
 /-- Explicit retraction formula `r = ν ≫ π` for Shumakovitch's splitting. -/
 theorem reducedKhovanovShortComplexSplitting_r (h2 : (2 : R) = 0) (j : ℤ) :
     eqToHom (D.reducedKhovanovShortComplex_X₂ p hD R j).symm ≫
@@ -917,6 +987,7 @@ theorem reducedKhovanovShortComplexSplitting_r (h2 : (2 : R) = 0) (j : ℤ) :
         D.reducedKhovanovComplexπ p hD R (j + 2) ≫
         eqToHom (congrArg (D.reducedKhovanovComplex p hD R) (by omega)) :=
   eqToHom_splitting_r R (D.reducedKhovanovShortComplex_def p hD R j) _
+
 /-- Explicit section formula `s = ι ≫ ν` for Shumakovitch's splitting. -/
 theorem reducedKhovanovShortComplexSplitting_s (h2 : (2 : R) = 0) (j : ℤ) :
     eqToHom (D.reducedKhovanovShortComplex_X₃ p hD R j).symm ≫
@@ -926,68 +997,81 @@ theorem reducedKhovanovShortComplexSplitting_s (h2 : (2 : R) = 0) (j : ℤ) :
         D.reducedKhovanovComplexι p hD R (j - 2) ≫
         D.khovanovComplexNu hD R h2 (j := j - 2) (j' := j) (by omega) :=
   eqToHom_splitting_s R (D.reducedKhovanovShortComplex_def p hD R j) _
+
 /-- Characteristic-two cochain biproduct decomposition (`2 = 0`). -/
 def khovanovComplexCharTwoIso (h2 : (2 : R) = 0) (j : ℤ) :
     D.khovanovComplex hD R j ≅
       D.reducedKhovanovComplex p hD R (j + 1) ⊞ D.reducedKhovanovComplex p hD R (j - 1) :=
   (reducedKhovanovMkSplitting D p hD R h2 j).isoBinaryBiproduct
+
 /-- First projection of `khovanovComplexCharTwoIso` is `ν ≫ π`. -/
 @[reassoc (attr := simp)] theorem khovanovComplexCharTwoIso_hom_fst (h2 : (2 : R) = 0) (j : ℤ) :
     (D.khovanovComplexCharTwoIso p hD R h2 j).hom ≫ biprod.fst =
       D.khovanovComplexNu hD R h2 (j := j) (j' := j + 2) rfl ≫
         D.reducedKhovanovComplexπ p hD R (j + 2) ≫
         eqToHom (congrArg (D.reducedKhovanovComplex p hD R) (by omega)) := biprod.lift_fst _ _
+
 /-- Second projection of `khovanovComplexCharTwoIso` is `π`. -/
 @[reassoc (attr := simp)] theorem khovanovComplexCharTwoIso_hom_snd (h2 : (2 : R) = 0) (j : ℤ) :
     (D.khovanovComplexCharTwoIso p hD R h2 j).hom ≫ biprod.snd =
       D.reducedKhovanovComplexπ p hD R j := biprod.lift_snd _ _
+
 /-- First inclusion into the inverse of `khovanovComplexCharTwoIso` is `ι`. -/
 @[reassoc (attr := simp)] theorem inl_khovanovComplexCharTwoIso_inv (h2 : (2 : R) = 0) (j : ℤ) :
     biprod.inl ≫ (D.khovanovComplexCharTwoIso p hD R h2 j).inv =
       D.reducedKhovanovComplexι p hD R j := biprod.inl_desc _ _
+
 /-- Second inclusion into the inverse of `khovanovComplexCharTwoIso` is `ι ≫ ν`. -/
 @[reassoc (attr := simp)] theorem inr_khovanovComplexCharTwoIso_inv (h2 : (2 : R) = 0) (j : ℤ) :
     biprod.inr ≫ (D.khovanovComplexCharTwoIso p hD R h2 j).inv =
       eqToHom (congrArg (D.reducedKhovanovComplex p hD R) (by omega)) ≫
         D.reducedKhovanovComplexι p hD R (j - 2) ≫
         D.khovanovComplexNu hD R h2 (j := j - 2) (j' := j) (by omega) := biprod.inr_desc _ _
+
 /-- Convenience specialization of `khovanovComplexCharTwoIso` for `[CharP R 2]`. -/
 abbrev khovanovComplexCharTwoIsoOfCharTwo [CharP R 2] (j : ℤ) :
     D.khovanovComplex hD R j ≅
       D.reducedKhovanovComplex p hD R (j + 1) ⊞ D.reducedKhovanovComplex p hD R (j - 1) :=
   D.khovanovComplexCharTwoIso p hD R (CharP.cast_eq_zero R 2) j
+
 /-- Characteristic-two Khovanov cohomology biproduct decomposition (`2 = 0`). -/
 def khovanovHomologyCharTwoIso (h2 : (2 : R) = 0) (i j : ℤ) :
     D.khovanovHomology hD R i j ≅
       D.reducedKhovanovHomology p hD R i (j + 1) ⊞ D.reducedKhovanovHomology p hD R i (j - 1) :=
   ((reducedKhovanovMkSplitting D p hD R h2 j).map
     (homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) i)).isoBinaryBiproduct
+
 /-- First projection of `khovanovHomologyCharTwoIso` is `homologyMap (ν ≫ π)`. -/
 @[reassoc (attr := simp)] theorem khovanovHomologyCharTwoIso_hom_fst (h2 : (2 : R) = 0) (i j : ℤ) :
     (D.khovanovHomologyCharTwoIso p hD R h2 i j).hom ≫ biprod.fst =
       homologyMap (D.khovanovComplexNu hD R h2 (j := j) (j' := j + 2) rfl ≫
         D.reducedKhovanovComplexπ p hD R (j + 2) ≫
         eqToHom (congrArg (D.reducedKhovanovComplex p hD R) (by omega))) i := biprod.lift_fst _ _
+
 /-- Second projection of `khovanovHomologyCharTwoIso` is `reducedKhovanovHomologyπ`. -/
 @[reassoc (attr := simp)] theorem khovanovHomologyCharTwoIso_hom_snd (h2 : (2 : R) = 0) (i j : ℤ) :
     (D.khovanovHomologyCharTwoIso p hD R h2 i j).hom ≫ biprod.snd =
       D.reducedKhovanovHomologyπ p hD R i j := biprod.lift_snd _ _
+
 /-- First inclusion into the inverse of `khovanovHomologyCharTwoIso` is `reducedKhovanovHomologyι`.
 -/
 @[reassoc (attr := simp)] theorem inl_khovanovHomologyCharTwoIso_inv (h2 : (2 : R) = 0) (i j : ℤ) :
     biprod.inl ≫ (D.khovanovHomologyCharTwoIso p hD R h2 i j).inv =
       D.reducedKhovanovHomologyι p hD R i j := biprod.inl_desc _ _
+
 /-- Second inclusion into the inverse of `khovanovHomologyCharTwoIso` is `homologyMap (ι ≫ ν)`. -/
 @[reassoc (attr := simp)] theorem inr_khovanovHomologyCharTwoIso_inv (h2 : (2 : R) = 0) (i j : ℤ) :
     biprod.inr ≫ (D.khovanovHomologyCharTwoIso p hD R h2 i j).inv =
       homologyMap (eqToHom (congrArg (D.reducedKhovanovComplex p hD R) (by omega)) ≫
         D.reducedKhovanovComplexι p hD R (j - 2) ≫
         D.khovanovComplexNu hD R h2 (j := j - 2) (j' := j) (by omega)) i := biprod.inr_desc _ _
+
 /-- Convenience specialization of `khovanovHomologyCharTwoIso` for `[CharP R 2]`. -/
 abbrev khovanovHomologyCharTwoIsoOfCharTwo [CharP R 2] (i j : ℤ) :
     D.khovanovHomology hD R i j ≅
       D.reducedKhovanovHomology p hD R i (j + 1) ⊞ D.reducedKhovanovHomology p hD R i (j - 1) :=
   D.khovanovHomologyCharTwoIso p hD R (CharP.cast_eq_zero R 2) i j
+
 /-- When `(2 : R) = 0`, the connecting homomorphism `reducedKhovanovHomologyδ` vanishes. -/
 theorem reducedKhovanovHomologyδ_eq_zero_of_two_eq_zero (h2 : (2 : R) = 0) (i j : ℤ) :
     D.reducedKhovanovHomologyδ p hD R i j = 0 := by
@@ -996,6 +1080,7 @@ theorem reducedKhovanovHomologyδ_eq_zero_of_two_eq_zero (h2 : (2 : R) = 0) (i j
     rw [← homologyMap_comp, (reducedKhovanovMkSplitting D p hD R h2 j).s_g, homologyMap_id]
   rw [← Category.id_comp (D.reducedKhovanovHomologyδ p hD R i j), ← hsec,
     Category.assoc, D.reducedKhovanovHomologyπ_comp_δ, Limits.comp_zero]
+
 /-- Specialization of `reducedKhovanovHomologyδ_eq_zero_of_two_eq_zero` to `[CharP R 2]`. -/
 @[simp] theorem reducedKhovanovHomologyδ_eq_zero_of_charTwo [CharP R 2] (i j : ℤ) :
     D.reducedKhovanovHomologyδ p hD R i j = 0 :=

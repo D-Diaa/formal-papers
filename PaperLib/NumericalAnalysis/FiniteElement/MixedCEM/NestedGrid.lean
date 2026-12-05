@@ -89,14 +89,19 @@ lemma fineN2_pos : 0 < G.fineN2 := Nat.mul_pos G.coarseN2_pos G.subN2_pos
 
 /-- Nonemptiness of `Fin G.coarseN1`. -/
 instance instNonemptyFinCoarseN1 : Nonempty (Fin G.coarseN1) := ⟨⟨0, G.coarseN1_pos⟩⟩
+
 /-- Nonemptiness of `Fin G.coarseN2`. -/
 instance instNonemptyFinCoarseN2 : Nonempty (Fin G.coarseN2) := ⟨⟨0, G.coarseN2_pos⟩⟩
+
 /-- Nonemptiness of `Fin G.subN1`. -/
 instance instNonemptyFinSubN1 : Nonempty (Fin G.subN1) := ⟨⟨0, G.subN1_pos⟩⟩
+
 /-- Nonemptiness of `Fin G.subN2`. -/
 instance instNonemptyFinSubN2 : Nonempty (Fin G.subN2) := ⟨⟨0, G.subN2_pos⟩⟩
+
 /-- Nonemptiness of `Fin G.fineN1`. -/
 instance instNonemptyFinFineN1 : Nonempty (Fin G.fineN1) := ⟨⟨0, G.fineN1_pos⟩⟩
+
 /-- Nonemptiness of `Fin G.fineN2`. -/
 instance instNonemptyFinFineN2 : Nonempty (Fin G.fineN2) := ⟨⟨0, G.fineN2_pos⟩⟩
 
@@ -187,6 +192,7 @@ lemma coarseNode2_def (J : Fin (G.coarseN2 + 1)) :
       ∑ L ∈ Finset.univ.filter (fun L : Fin G.coarseN2 ↦ L.1 < J.1), G.coarseWidth2 L := by rfl
 
 @[simp, grind =] lemma fineNode1_zero : G.fineNode1 0 = 0 := by simp [fineNode1]
+
 @[simp, grind =] lemma fineNode2_zero : G.fineNode2 0 = 0 := by simp [fineNode2]
 
 lemma fineNode1_succ (i : Fin G.fineN1) :
@@ -304,6 +310,7 @@ theorem coarseNode2_eq_fineNode2 (J : Fin (G.coarseN2 + 1)) :
     exact hne (Fin.ext hq)
 
 @[simp, grind =] lemma coarseNode1_zero : G.coarseNode1 0 = 0 := by simp [coarseNode1]
+
 @[simp, grind =] lemma coarseNode2_zero : G.coarseNode2 0 = 0 := by simp [coarseNode2]
 
 lemma coarseNode1_succ (I : Fin G.coarseN1) :
@@ -694,25 +701,34 @@ lemma fullRect_yWidth : G.fullRect.yWidth = G.length2 := by
   simp [FineSubRect.yWidth, fullRect, length2, fineNode2]
 
 @[simp, grind =] lemma fullRect_i0 : G.fullRect.i0 = 0 := by rfl
+
 @[simp, grind =] lemma fullRect_i1 : G.fullRect.i1 = G.fineN1 := by rfl
+
 @[simp, grind =] lemma fullRect_j0 : G.fullRect.j0 = 0 := by rfl
+
 @[simp, grind =] lemma fullRect_j1 : G.fullRect.j1 = G.fineN2 := by rfl
 
 @[simp, grind =] lemma coarseRect_i0 (I : Fin G.coarseN1) (J : Fin G.coarseN2) :
     (G.coarseRect I J).i0 = I.1 * G.subN1 := by rfl
+
 @[simp, grind =] lemma coarseRect_i1 (I : Fin G.coarseN1) (J : Fin G.coarseN2) :
     (G.coarseRect I J).i1 = (I.1 + 1) * G.subN1 := by rfl
+
 @[simp, grind =] lemma coarseRect_j0 (I : Fin G.coarseN1) (J : Fin G.coarseN2) :
     (G.coarseRect I J).j0 = J.1 * G.subN2 := by rfl
+
 @[simp, grind =] lemma coarseRect_j1 (I : Fin G.coarseN1) (J : Fin G.coarseN2) :
     (G.coarseRect I J).j1 = (J.1 + 1) * G.subN2 := by rfl
 
 @[simp, grind =] lemma patchRect_i0 (I : Fin G.coarseN1) (J : Fin G.coarseN2) (ℓ : ℕ) :
     (G.patchRect I J ℓ).i0 = (I.1 - ℓ) * G.subN1 := by rfl
+
 @[simp, grind =] lemma patchRect_i1 (I : Fin G.coarseN1) (J : Fin G.coarseN2) (ℓ : ℕ) :
     (G.patchRect I J ℓ).i1 = min (I.1 + ℓ + 1) G.coarseN1 * G.subN1 := by rfl
+
 @[simp, grind =] lemma patchRect_j0 (I : Fin G.coarseN1) (J : Fin G.coarseN2) (ℓ : ℕ) :
     (G.patchRect I J ℓ).j0 = (J.1 - ℓ) * G.subN2 := by rfl
+
 @[simp, grind =] lemma patchRect_j1 (I : Fin G.coarseN1) (J : Fin G.coarseN2) (ℓ : ℕ) :
     (G.patchRect I J ℓ).j1 = min (J.1 + ℓ + 1) G.coarseN2 * G.subN2 := by rfl
 

@@ -92,17 +92,22 @@ namespace LinkedOpenIntervals
 
 /-- First interval nondegeneracy `a₁ < b₁`. -/
 lemma lt_left {a₁ b₁ a₂ b₂ : ℝ} (h : LinkedOpenIntervals a₁ b₁ a₂ b₂) : a₁ < b₁ := h.1
+
 /-- Second interval nondegeneracy `a₂ < b₂`. -/
 lemma lt_right {a₁ b₁ a₂ b₂ : ℝ} (h : LinkedOpenIntervals a₁ b₁ a₂ b₂) : a₂ < b₂ := h.2.1
+
 /-- Nonempty overlap of linked open intervals. -/
 lemma inter_nonempty {a₁ b₁ a₂ b₂ : ℝ} (h : LinkedOpenIntervals a₁ b₁ a₂ b₂) :
     (Set.Ioo a₁ b₁ ∩ Set.Ioo a₂ b₂).Nonempty := h.2.2.1
+
 /-- The first open interval is not contained in the second. -/
 lemma not_subset_left {a₁ b₁ a₂ b₂ : ℝ} (h : LinkedOpenIntervals a₁ b₁ a₂ b₂) :
     ¬ Set.Ioo a₁ b₁ ⊆ Set.Ioo a₂ b₂ := h.2.2.2.1
+
 /-- The second open interval is not contained in the first. -/
 lemma not_subset_right {a₁ b₁ a₂ b₂ : ℝ} (h : LinkedOpenIntervals a₁ b₁ a₂ b₂) :
     ¬ Set.Ioo a₂ b₂ ⊆ Set.Ioo a₁ b₁ := h.2.2.2.2
+
 /-- Symmetry of `LinkedOpenIntervals`. -/
 theorem symm {a₁ b₁ a₂ b₂ : ℝ} (h : LinkedOpenIntervals a₁ b₁ a₂ b₂) :
     LinkedOpenIntervals a₂ b₂ a₁ b₁ :=
@@ -215,14 +220,19 @@ namespace LinkedSets
 
 /-- First set is nonempty. -/
 lemma nonempty_left {A B : Set ℝ} (h : LinkedSets A B) : A.Nonempty := h.1
+
 /-- Second set is nonempty. -/
 lemma nonempty_right {A B : Set ℝ} (h : LinkedSets A B) : B.Nonempty := h.2.1
+
 /-- First set is bounded below. -/
 lemma bddBelow_left {A B : Set ℝ} (h : LinkedSets A B) : BddBelow A := h.2.2.1
+
 /-- First set is bounded above. -/
 lemma bddAbove_left {A B : Set ℝ} (h : LinkedSets A B) : BddAbove A := h.2.2.2.1
+
 /-- Second set is bounded below. -/
 lemma bddBelow_right {A B : Set ℝ} (h : LinkedSets A B) : BddBelow B := h.2.2.2.2.1
+
 /-- Second set is bounded above. -/
 lemma bddAbove_right {A B : Set ℝ} (h : LinkedSets A B) : BddAbove B := h.2.2.2.2.2.1
 

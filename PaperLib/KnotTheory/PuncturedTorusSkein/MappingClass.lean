@@ -210,7 +210,9 @@ noncomputable def sTwist (A : Rˣ) : PuncturedTorusSkein R A ≃ₐ[R] Punctured
   AlgEquiv.ofAlgHom f f hf_sq hf_sq
 
 @[simp] theorem sTwist_x (A : Rˣ) : sTwist (R := R) A (x A) = y A := by simp [sTwist]
+
 @[simp] theorem sTwist_y (A : Rˣ) : sTwist (R := R) A (y A) = x A := by simp [sTwist]
+
 @[simp] theorem sTwist_z (A : Rˣ) : sTwist (R := R) A (z A) = zAlt A := by simp [sTwist]
 
 @[simp]
@@ -254,13 +256,17 @@ noncomputable def uTwist (A : Rˣ) : PuncturedTorusSkein R A ≃ₐ[R] Punctured
   AlgEquiv.ofAlgHom f g (by apply hom_ext <;> simp [f, g]) (by apply hom_ext <;> simp [f, g])
 
 @[simp] theorem uTwist_x (A : Rˣ) : uTwist (R := R) A (x A) = z A := by simp [uTwist]
+
 @[simp] theorem uTwist_y (A : Rˣ) : uTwist (R := R) A (y A) = x A := by simp [uTwist]
+
 @[simp] theorem uTwist_z (A : Rˣ) : uTwist (R := R) A (z A) = y A := by simp [uTwist]
 
 @[simp] theorem uTwist_symm_x (A : Rˣ) : (uTwist (R := R) A).symm (x A) = y A := by
   simp [uTwist]
+
 @[simp] theorem uTwist_symm_y (A : Rˣ) : (uTwist (R := R) A).symm (y A) = z A := by
   simp [uTwist]
+
 @[simp] theorem uTwist_symm_z (A : Rˣ) : (uTwist (R := R) A).symm (z A) = x A := by
   simp [uTwist]
 

@@ -61,20 +61,25 @@ variable {C : Type u} (mul? : C → C → Option C)
 
 /-- Composability predicate for a partial binary operation `mul? : C → C → Option C`. -/
 def PartialComp (x y : C) : Prop := (mul? x y).isSome
+
 /-- Definitional unfolding of `PartialComp`. -/
 lemma partialComp_def (x y : C) : PartialComp mul? x y = ((mul? x y).isSome = true) := rfl
+
 /-- `PartialComp mul? x y` holds iff `(mul? x y).isSome`. -/
 @[simp, grind =]
 theorem partialComp_iff {x y : C} : PartialComp mul? x y ↔ (mul? x y).isSome := Iff.rfl
+
 /-- `PartialComp mul? x y` holds iff `mul? x y = some z` for some `z`. -/
 theorem partialComp_iff_exists {x y : C} : PartialComp mul? x y ↔ ∃ z, mul? x y = some z :=
   Option.isSome_iff_exists
 
 /-- Right identity element for `mul?`: whenever `x · e` is defined, it equals `x`. -/
 def IsRightIdentity (e : C) : Prop := ∀ x : C, (mul? x e).isSome → mul? x e = some x
+
 /-- Definitional unfolding of `IsRightIdentity`. -/
 lemma isRightIdentity_def (e : C) :
     IsRightIdentity mul? e = (∀ x : C, (mul? x e).isSome → mul? x e = some x) := rfl
+
 /-- Characterization of `IsRightIdentity`. -/
 @[simp, grind =]
 theorem isRightIdentity_iff {e : C} :
@@ -82,9 +87,11 @@ theorem isRightIdentity_iff {e : C} :
 
 /-- Left identity element for `mul?`: whenever `e · x` is defined, it equals `x`. -/
 def IsLeftIdentity (e : C) : Prop := ∀ x : C, (mul? e x).isSome → mul? e x = some x
+
 /-- Definitional unfolding of `IsLeftIdentity`. -/
 lemma isLeftIdentity_def (e : C) :
     IsLeftIdentity mul? e = (∀ x : C, (mul? e x).isSome → mul? e x = some x) := rfl
+
 /-- Characterization of `IsLeftIdentity`. -/
 @[simp, grind =]
 theorem isLeftIdentity_iff {e : C} :
@@ -92,9 +99,11 @@ theorem isLeftIdentity_iff {e : C} :
 
 /-- Two-sided identity element for `mul?`: both a left identity and a right identity. -/
 def IsTwoSidedIdentity (e : C) : Prop := IsLeftIdentity mul? e ∧ IsRightIdentity mul? e
+
 /-- Definitional unfolding of `IsTwoSidedIdentity`. -/
 lemma isTwoSidedIdentity_def (e : C) :
     IsTwoSidedIdentity mul? e = (IsLeftIdentity mul? e ∧ IsRightIdentity mul? e) := rfl
+
 /-- Characterization of `IsTwoSidedIdentity`. -/
 @[simp, grind =]
 theorem isTwoSidedIdentity_iff {e : C} :
@@ -102,8 +111,10 @@ theorem isTwoSidedIdentity_iff {e : C} :
 
 /-- The set $\mathrm{RI}(\mathcal{C})$ of right identities of `mul?`. -/
 def rightIdentities : Set C := {e : C | IsRightIdentity mul? e}
+
 /-- Definitional unfolding of `rightIdentities`. -/
 lemma rightIdentities_def : rightIdentities mul? = {e : C | IsRightIdentity mul? e} := rfl
+
 /-- Membership characterization for `rightIdentities`. -/
 @[simp, grind =]
 theorem mem_rightIdentities_iff {e : C} : e ∈ rightIdentities mul? ↔ IsRightIdentity mul? e :=
@@ -111,8 +122,10 @@ theorem mem_rightIdentities_iff {e : C} : e ∈ rightIdentities mul? ↔ IsRight
 
 /-- The set of left identities of `mul?`. -/
 def leftIdentities : Set C := {e : C | IsLeftIdentity mul? e}
+
 /-- Definitional unfolding of `leftIdentities`. -/
 lemma leftIdentities_def : leftIdentities mul? = {e : C | IsLeftIdentity mul? e} := rfl
+
 /-- Membership characterization for `leftIdentities`. -/
 @[simp, grind =]
 theorem mem_leftIdentities_iff {e : C} : e ∈ leftIdentities mul? ↔ IsLeftIdentity mul? e :=
@@ -120,29 +133,36 @@ theorem mem_leftIdentities_iff {e : C} : e ∈ leftIdentities mul? ↔ IsLeftIde
 
 /-- The set of two-sided identities of `mul?`. -/
 def twoSidedIdentities : Set C := {e : C | IsTwoSidedIdentity mul? e}
+
 /-- Definitional unfolding of `twoSidedIdentities`. -/
 lemma twoSidedIdentities_def : twoSidedIdentities mul? = {e : C | IsTwoSidedIdentity mul? e} := rfl
+
 /-- Membership characterization for `twoSidedIdentities`. -/
 @[simp, grind =]
 theorem mem_twoSidedIdentities_iff {e : C} :
     e ∈ twoSidedIdentities mul? ↔ IsTwoSidedIdentity mul? e := Iff.rfl
+
 /-- Two-sided identities form the intersection of left and right identities. -/
 theorem twoSidedIdentities_eq_inter :
     twoSidedIdentities mul? = leftIdentities mul? ∩ rightIdentities mul? := rfl
 
 /-- Partial idempotent for `mul?`: an element `e` such that `e · e` exists and equals `e`. -/
 def IsPartialIdempotent (e : C) : Prop := mul? e e = some e
+
 /-- Definitional unfolding of `IsPartialIdempotent`. -/
 lemma isPartialIdempotent_def (e : C) : IsPartialIdempotent mul? e = (mul? e e = some e) := rfl
+
 /-- Characterization of `IsPartialIdempotent`. -/
 @[simp, grind =]
 theorem isPartialIdempotent_iff {e : C} : IsPartialIdempotent mul? e ↔ mul? e e = some e := Iff.rfl
 
 /-- The set $E(\mathcal{C})$ of idempotent elements for `mul?`. -/
 def partialIdempotents : Set C := {e : C | IsPartialIdempotent mul? e}
+
 /-- Definitional unfolding of `partialIdempotents`. -/
 lemma partialIdempotents_def : partialIdempotents mul? = {e : C | IsPartialIdempotent mul? e} :=
   rfl
+
 /-- Membership characterization for `partialIdempotents`. -/
 @[simp, grind =]
 theorem mem_partialIdempotents_iff {e : C} :
@@ -175,39 +195,50 @@ variable {C : Type u} (𝒞 : ObjFreeCategory C)
 
 /-- Composability predicate `𝒞.Comp x y` asserting that `x ∘ y` is defined. -/
 def Comp (x y : C) : Prop := (𝒞.comp? x y).isSome
+
 /-- Definitional unfolding of `ObjFreeCategory.Comp`. -/
 lemma comp_def (x y : C) : 𝒞.Comp x y = ((𝒞.comp? x y).isSome = true) := rfl
+
 /-- `𝒞.Comp x y` holds iff `(𝒞.comp? x y).isSome`. -/
 @[grind =]
 theorem comp_iff_isSome {x y : C} : 𝒞.Comp x y ↔ (𝒞.comp? x y).isSome := Iff.rfl
+
 /-- `𝒞.Comp x y` holds iff `𝒞.comp? x y = some z` for some `z`. -/
 theorem comp_iff_exists {x y : C} : 𝒞.Comp x y ↔ ∃ z, 𝒞.comp? x y = some z :=
   Option.isSome_iff_exists
 
 /-- Totalized composition `x ∘ y` on composable pairs in `𝒞`. -/
 def comp (x y : C) (h : 𝒞.Comp x y) : C := (𝒞.comp? x y).get h
+
 /-- Definitional unfolding of `ObjFreeCategory.comp`. -/
 lemma comp_val_def (x y : C) (h : 𝒞.Comp x y) : 𝒞.comp x y h = (𝒞.comp? x y).get h := rfl
+
 /-- Partial composition on a composable pair returns `some (𝒞.comp x y h)`. -/
 theorem comp?_eq_some {x y : C} (h : 𝒞.Comp x y) : 𝒞.comp? x y = some (𝒞.comp x y h) :=
   (Option.some_get h).symm
+
 /-- Characterization of `𝒞.comp? x y = some z` in terms of `𝒞.Comp` and `𝒞.comp`. -/
 theorem comp?_eq_some_iff {x y z : C} : 𝒞.comp? x y = some z ↔ ∃ h, 𝒞.comp x y h = z :=
   ⟨fun hz ↦ ⟨by simp [Comp, hz], by simp [comp, hz]⟩,
     fun ⟨h, hz⟩ ↦ (𝒞.comp?_eq_some h).trans (congrArg some hz)⟩
+
 /-- Partial composition returns `none` iff the pair is not composable. -/
 theorem comp?_eq_none_iff {x y : C} : 𝒞.comp? x y = none ↔ ¬ 𝒞.Comp x y := by simp [Comp]
+
 /-- Extract `𝒞.comp x y h = z` from `𝒞.comp? x y = some z`. -/
 theorem comp_eq_of_comp?_eq_some {x y z : C} (hz : 𝒞.comp? x y = some z)
     (h : 𝒞.Comp x y := by simp [Comp, hz]) : 𝒞.comp x y h = z :=
   Option.some.inj ((𝒞.comp?_eq_some h).symm.trans hz)
+
 /-- Equivalence between `𝒞.comp x y h = z` and `𝒞.comp? x y = some z`. -/
 theorem comp_eq_iff {x y z : C} (h : 𝒞.Comp x y) : 𝒞.comp x y h = z ↔ 𝒞.comp? x y = some z :=
   ⟨fun hz ↦ (𝒞.comp?_eq_some h).trans (congrArg some hz), fun hz ↦ 𝒞.comp_eq_of_comp?_eq_some hz h⟩
+
 /-- Right-associated composability `x ∘ (y ∘ z)` from pairwise composability. -/
 theorem comp_comp_right {x y z : C} (hxy : 𝒞.Comp x y) (hyz : 𝒞.Comp y z) :
     𝒞.Comp x (𝒞.comp y z hyz) := by
   simpa [Comp, 𝒞.comp?_eq_some hyz] using 𝒞.comp_assoc x y z hxy hyz
+
 /-- Left-associated composability `(x ∘ y) ∘ z` from pairwise composability. -/
 theorem comp_comp_left {x y z : C} (hxy : 𝒞.Comp x y) (hyz : 𝒞.Comp y z) :
     𝒞.Comp (𝒞.comp x y hxy) z := by
@@ -224,8 +255,10 @@ theorem comp_assoc_val {x y z : C} (hxy : 𝒞.Comp x y) (hyz : 𝒞.Comp y z) :
 
 /-- Identity predicate on `𝒞`: two-sided identity for `𝒞.comp?`. -/
 def IsIdentity (e : C) : Prop := IsTwoSidedIdentity 𝒞.comp? e
+
 /-- Definitional unfolding of `ObjFreeCategory.IsIdentity`. -/
 lemma isIdentity_def (e : C) : 𝒞.IsIdentity e = IsTwoSidedIdentity 𝒞.comp? e := rfl
+
 /-- Characterization of `ObjFreeCategory.IsIdentity`. -/
 @[grind =]
 theorem isIdentity_iff {e : C} :
@@ -233,8 +266,10 @@ theorem isIdentity_iff {e : C} :
 
 /-- The set $D(\mathcal{C})$ of identity elements of `𝒞`. -/
 def identities : Set C := {e : C | 𝒞.IsIdentity e}
+
 /-- Definitional unfolding of `ObjFreeCategory.identities`. -/
 lemma identities_def : 𝒞.identities = {e : C | 𝒞.IsIdentity e} := rfl
+
 /-- Membership characterization for `ObjFreeCategory.identities`. -/
 @[simp, grind =]
 theorem mem_identities_iff {e : C} : e ∈ 𝒞.identities ↔ 𝒞.IsIdentity e := Iff.rfl
@@ -242,6 +277,7 @@ theorem mem_identities_iff {e : C} : e ∈ 𝒞.identities ↔ 𝒞.IsIdentity e
 /-- Left unit law `e ∘ x = x` for a composable identity `e`. -/
 theorem comp_left_of_isIdentity {e x : C} (he : 𝒞.IsIdentity e) (hex : 𝒞.Comp e x) :
     𝒞.comp e x hex = x := 𝒞.comp_eq_of_comp?_eq_some (he.1 x hex) hex
+
 /-- Right unit law `x ∘ e = x` for a composable identity `e`. -/
 theorem comp_right_of_isIdentity {e x : C} (he : 𝒞.IsIdentity e) (hxe : 𝒞.Comp x e) :
     𝒞.comp x e hxe = x := 𝒞.comp_eq_of_comp?_eq_some (he.2 x hxe) hxe
@@ -273,64 +309,84 @@ theorem existsUnique_ran (x : C) : ∃! f : C, 𝒞.IsIdentity f ∧ 𝒞.Comp x
 
 /-- Unique domain identity $D(x)$ satisfying $D(x) \circ x = x$. -/
 noncomputable def dom (x : C) : C := Classical.choose (𝒞.existsUnique_dom x)
+
 /-- Unique range identity $R(x)$ satisfying $x \circ R(x) = x$. -/
 noncomputable def ran (x : C) : C := Classical.choose (𝒞.existsUnique_ran x)
+
 /-- `𝒞.dom x` is an identity element. -/
 @[simp] theorem isIdentity_dom (x : C) : 𝒞.IsIdentity (𝒞.dom x) :=
   (Classical.choose_spec (𝒞.existsUnique_dom x)).1.1
+
 /-- `𝒞.ran x` is an identity element. -/
 @[simp] theorem isIdentity_ran (x : C) : 𝒞.IsIdentity (𝒞.ran x) :=
   (Classical.choose_spec (𝒞.existsUnique_ran x)).1.1
+
 /-- `𝒞.dom x` is left-composable with `x`. -/
 theorem comp_dom_self (x : C) : 𝒞.Comp (𝒞.dom x) x :=
   (Classical.choose_spec (𝒞.existsUnique_dom x)).1.2
+
 /-- `𝒞.ran x` is right-composable with `x`. -/
 theorem comp_self_ran (x : C) : 𝒞.Comp x (𝒞.ran x) :=
   (Classical.choose_spec (𝒞.existsUnique_ran x)).1.2
+
 /-- Partial left unit law `𝒞.comp? (𝒞.dom x) x = some x`. -/
 @[simp, grind =] theorem comp?_dom_self (x : C) : 𝒞.comp? (𝒞.dom x) x = some x :=
   (𝒞.isIdentity_dom x).1 x (𝒞.comp_dom_self x)
+
 /-- Partial right unit law `𝒞.comp? x (𝒞.ran x) = some x`. -/
 @[simp, grind =] theorem comp?_self_ran (x : C) : 𝒞.comp? x (𝒞.ran x) = some x :=
   (𝒞.isIdentity_ran x).2 x (𝒞.comp_self_ran x)
+
 /-- Totalized left unit law `𝒞.comp (𝒞.dom x) x h = x`. -/
 @[simp, grind =]
 theorem comp_dom_self_val (x : C) (h : 𝒞.Comp (𝒞.dom x) x := 𝒞.comp_dom_self x) :
     𝒞.comp (𝒞.dom x) x h = x := 𝒞.comp_eq_of_comp?_eq_some (𝒞.comp?_dom_self x) h
+
 /-- Totalized right unit law `𝒞.comp x (𝒞.ran x) h = x`. -/
 @[simp, grind =]
 theorem comp_self_ran_val (x : C) (h : 𝒞.Comp x (𝒞.ran x) := 𝒞.comp_self_ran x) :
     𝒞.comp x (𝒞.ran x) h = x := 𝒞.comp_eq_of_comp?_eq_some (𝒞.comp?_self_ran x) h
+
 /-- Uniqueness of `dom`: any identity `e` with `e ∘ x` defined equals `dom x`. -/
 theorem dom_unique {x e : C} (he : 𝒞.IsIdentity e) (hex : 𝒞.Comp e x) : e = 𝒞.dom x :=
   (Classical.choose_spec (𝒞.existsUnique_dom x)).2 e ⟨he, hex⟩
+
 /-- Uniqueness of `ran`: any identity `f` with `x ∘ f` defined equals `ran x`. -/
 theorem ran_unique {x f : C} (hf : 𝒞.IsIdentity f) (hxf : 𝒞.Comp x f) : f = 𝒞.ran x :=
   (Classical.choose_spec (𝒞.existsUnique_ran x)).2 f ⟨hf, hxf⟩
+
 /-- Every identity element `e` satisfies `dom e = e`. -/
 theorem dom_eq_of_isIdentity {e : C} (he : 𝒞.IsIdentity e) : 𝒞.dom e = e :=
   𝒞.eq_of_isIdentity_comp (𝒞.isIdentity_dom e) he (𝒞.comp_dom_self e)
+
 /-- Every identity element `e` satisfies `ran e = e`. -/
 theorem ran_eq_of_isIdentity {e : C} (he : 𝒞.IsIdentity e) : 𝒞.ran e = e :=
   (𝒞.eq_of_isIdentity_comp he (𝒞.isIdentity_ran e) (𝒞.comp_self_ran e)).symm
+
 /-- Every identity element is idempotent (`e ∘ e = e`). -/
 theorem comp?_self_of_isIdentity {e : C} (he : 𝒞.IsIdentity e) : 𝒞.comp? e e = some e := by
   simpa [𝒞.dom_eq_of_isIdentity he] using 𝒞.comp?_dom_self e
+
 /-- Every identity element is a partial idempotent for `𝒞.comp?`. -/
 theorem isPartialIdempotent_of_isIdentity {e : C} (he : 𝒞.IsIdentity e) :
     IsPartialIdempotent 𝒞.comp? e := 𝒞.comp?_self_of_isIdentity he
+
 /-- Every identity element is composable with itself. -/
 theorem comp_self_of_isIdentity {e : C} (he : 𝒞.IsIdentity e) : 𝒞.Comp e e := by
   simp [Comp, 𝒞.comp?_self_of_isIdentity he]
+
 /-- Idempotence of `dom`: `D(D(x)) = D(x)`. -/
 @[simp, grind =] theorem dom_dom (x : C) : 𝒞.dom (𝒞.dom x) = 𝒞.dom x :=
   𝒞.dom_eq_of_isIdentity (𝒞.isIdentity_dom x)
+
 /-- Idempotence of `ran`: `R(R(x)) = R(x)`. -/
 @[simp, grind =] theorem ran_ran (x : C) : 𝒞.ran (𝒞.ran x) = 𝒞.ran x :=
   𝒞.ran_eq_of_isIdentity (𝒞.isIdentity_ran x)
+
 /-- Compatibility of `dom` and `ran`: `D(R(x)) = R(x)`. -/
 @[simp, grind =] theorem dom_ran (x : C) : 𝒞.dom (𝒞.ran x) = 𝒞.ran x :=
   𝒞.dom_eq_of_isIdentity (𝒞.isIdentity_ran x)
+
 /-- Compatibility of `ran` and `dom`: `R(D(x)) = D(x)`. -/
 @[simp, grind =] theorem ran_dom (x : C) : 𝒞.ran (𝒞.dom x) = 𝒞.dom x :=
   𝒞.ran_eq_of_isIdentity (𝒞.isIdentity_dom x)
@@ -401,12 +457,14 @@ def IsObjFreeFunctor (𝒞 : ObjFreeCategory C) (𝒟 : ObjFreeCategory D) (ρ :
   (∀ x : C, ρ (𝒞.dom x) = 𝒟.dom (ρ x)) ∧
   (∀ x : C, ρ (𝒞.ran x) = 𝒟.ran (ρ x)) ∧
   (∀ ⦃x y : C⦄, 𝒞.Comp x y → 𝒟.comp? (ρ x) (ρ y) = (𝒞.comp? x y).map ρ)
+
 /-- Definitional unfolding of `IsObjFreeFunctor`. -/
 lemma isObjFreeFunctor_def (𝒞 : ObjFreeCategory C) (𝒟 : ObjFreeCategory D) (ρ : C → D) :
     IsObjFreeFunctor 𝒞 𝒟 ρ =
       ((∀ x : C, ρ (𝒞.dom x) = 𝒟.dom (ρ x)) ∧
         (∀ x : C, ρ (𝒞.ran x) = 𝒟.ran (ρ x)) ∧
         (∀ ⦃x y : C⦄, 𝒞.Comp x y → 𝒟.comp? (ρ x) (ρ y) = (𝒞.comp? x y).map ρ)) := rfl
+
 /-- Characterization of `IsObjFreeFunctor`. -/
 @[simp, grind =]
 theorem isObjFreeFunctor_iff {𝒞 : ObjFreeCategory C} {𝒟 : ObjFreeCategory D} {ρ : C → D} :
@@ -419,15 +477,19 @@ namespace IsObjFreeFunctor
 variable {𝒞 : ObjFreeCategory C} {𝒟 : ObjFreeCategory D} {ℰ : ObjFreeCategory E} {ρ : C → D}
 /-- An object-free functor preserves `dom`. -/
 theorem map_dom (hρ : IsObjFreeFunctor 𝒞 𝒟 ρ) (x : C) : ρ (𝒞.dom x) = 𝒟.dom (ρ x) := hρ.1 x
+
 /-- An object-free functor preserves `ran`. -/
 theorem map_ran (hρ : IsObjFreeFunctor 𝒞 𝒟 ρ) (x : C) : ρ (𝒞.ran x) = 𝒟.ran (ρ x) := hρ.2.1 x
+
 /-- An object-free functor preserves partial composition on composable pairs. -/
 theorem map_comp? (hρ : IsObjFreeFunctor 𝒞 𝒟 ρ) {x y : C} (hxy : 𝒞.Comp x y) :
     𝒟.comp? (ρ x) (ρ y) = (𝒞.comp? x y).map ρ := hρ.2.2 hxy
+
 /-- An object-free functor preserves composability. -/
 theorem comp_map (hρ : IsObjFreeFunctor 𝒞 𝒟 ρ) {x y : C} (hxy : 𝒞.Comp x y) :
     𝒟.Comp (ρ x) (ρ y) := by
   rw [ObjFreeCategory.comp_iff_isSome, hρ.map_comp? hxy, Option.isSome_map]; exact hxy
+
 /-- An object-free functor preserves totalized composition. -/
 theorem map_comp (hρ : IsObjFreeFunctor 𝒞 𝒟 ρ) {x y : C} (hxy : 𝒞.Comp x y) :
     ρ (𝒞.comp x y hxy) = 𝒟.comp (ρ x) (ρ y) (hρ.comp_map hxy) := by
@@ -435,13 +497,16 @@ theorem map_comp (hρ : IsObjFreeFunctor 𝒞 𝒟 ρ) {x y : C} (hxy : 𝒞.Com
   refine 𝒟.comp_eq_of_comp?_eq_some ?_ (hρ.comp_map hxy)
   have hm := hρ.map_comp? hxy
   rwa [𝒞.comp?_eq_some hxy, Option.map_some] at hm
+
 /-- An object-free functor maps identities to identities. -/
 theorem map_isIdentity (hρ : IsObjFreeFunctor 𝒞 𝒟 ρ) {e : C} (he : 𝒞.IsIdentity e) :
     𝒟.IsIdentity (ρ e) := by
   rw [← 𝒞.dom_eq_of_isIdentity he, hρ.map_dom]; exact 𝒟.isIdentity_dom (ρ e)
+
 /-- The identity map is an object-free functor. -/
 theorem id (𝒞 : ObjFreeCategory C) : IsObjFreeFunctor 𝒞 𝒞 _root_.id :=
   ⟨fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ _ ↦ by simp⟩
+
 /-- Composition of object-free functors is an object-free functor. -/
 theorem comp {σ : D → E} (hσ : IsObjFreeFunctor 𝒟 ℰ σ) (hρ : IsObjFreeFunctor 𝒞 𝒟 ρ) :
     IsObjFreeFunctor 𝒞 ℰ (σ ∘ ρ) :=
@@ -468,22 +533,29 @@ variable {𝒞 : ObjFreeCategory C} {𝒟 : ObjFreeCategory D} {ℰ : ObjFreeCat
 /-- Coercion of a constructed `ObjFreeFunctor` evaluates to its underlying function. -/
 @[simp] theorem coe_mk (f : C → D) (hf : IsObjFreeFunctor 𝒞 𝒟 f) :
     ((⟨f, hf⟩ : ObjFreeFunctor 𝒞 𝒟) : C → D) = f := rfl
+
 /-- Extract `IsObjFreeFunctor` from a bundled `ObjFreeFunctor`. -/
 theorem isObjFreeFunctor (F : ObjFreeFunctor 𝒞 𝒟) : IsObjFreeFunctor 𝒞 𝒟 F := F.isObjFreeFunctor'
+
 /-- Bundled object-free functors preserve `dom`. -/
 @[simp, grind =] theorem map_dom (F : ObjFreeFunctor 𝒞 𝒟) (x : C) :
     F (𝒞.dom x) = 𝒟.dom (F x) := F.isObjFreeFunctor.map_dom x
+
 /-- Bundled object-free functors preserve `ran`. -/
 @[simp, grind =] theorem map_ran (F : ObjFreeFunctor 𝒞 𝒟) (x : C) :
     F (𝒞.ran x) = 𝒟.ran (F x) := F.isObjFreeFunctor.map_ran x
+
 /-- Identity functor on an object-free category. -/
 def id (𝒞 : ObjFreeCategory C) : ObjFreeFunctor 𝒞 𝒞 := ⟨_root_.id, IsObjFreeFunctor.id 𝒞⟩
+
 /-- Composition of bundled object-free functors. -/
 def comp (G : ObjFreeFunctor 𝒟 ℰ) (F : ObjFreeFunctor 𝒞 𝒟) : ObjFreeFunctor 𝒞 ℰ :=
   ⟨G ∘ F, G.isObjFreeFunctor.comp F.isObjFreeFunctor⟩
+
 /-- Application of the identity `ObjFreeFunctor`. -/
 @[simp, grind =] theorem id_apply (𝒞 : ObjFreeCategory C) (x : C) :
     ObjFreeFunctor.id 𝒞 x = x := rfl
+
 /-- Application of a composed `ObjFreeFunctor`. -/
 @[simp, grind =] theorem comp_apply (G : ObjFreeFunctor 𝒟 ℰ) (F : ObjFreeFunctor 𝒞 𝒟) (x : C) :
     G.comp F x = G (F x) := rfl
@@ -507,17 +579,21 @@ def ofMonoid (M : Type u) [Monoid M] : ObjFreeCategory M where
 /-- Partial composition in `ofMonoid M` is `some (x * y)`. -/
 @[simp, grind =] theorem ofMonoid_comp? (M : Type u) [Monoid M] (x y : M) :
     (ofMonoid M).comp? x y = some (x * y) := rfl
+
 /-- Every pair is composable in `ofMonoid M`. -/
 @[simp] theorem ofMonoid_comp (M : Type u) [Monoid M] (x y : M) : (ofMonoid M).Comp x y := by
   simp [Comp, ofMonoid]
+
 /-- The domain of every element in `ofMonoid M` is `1`. -/
 @[simp, grind =] theorem ofMonoid_dom (M : Type u) [Monoid M] (x : M) : (ofMonoid M).dom x = 1 :=
   ((ofMonoid M).dom_unique ⟨fun a _ ↦ by simp [ofMonoid], fun a _ ↦ by simp [ofMonoid]⟩
     (by simp)).symm
+
 /-- The range of every element in `ofMonoid M` is `1`. -/
 @[simp, grind =] theorem ofMonoid_ran (M : Type u) [Monoid M] (x : M) : (ofMonoid M).ran x = 1 :=
   ((ofMonoid M).ran_unique ⟨fun a _ ↦ by simp [ofMonoid], fun a _ ↦ by simp [ofMonoid]⟩
     (by simp)).symm
+
 /-- The identity set of `ofMonoid M` is `{1}`. -/
 @[simp, grind =] theorem ofMonoid_identities (M : Type u) [Monoid M] :
     (ofMonoid M).identities = ({1} : Set M) := by
@@ -564,14 +640,17 @@ variable {Q : Type u} (𝒬 : ObjFreeGroupoid Q)
 /-- Every element `s` is composable with `𝒬.inv s`. -/
 theorem comp_self_inv (s : Q) : 𝒬.Comp s (𝒬.inv s) := by
   simp [ObjFreeCategory.Comp, 𝒬.comp?_self_inv s]
+
 /-- `𝒬.inv s` is composable with `s`. -/
 theorem comp_inv_self (s : Q) : 𝒬.Comp (𝒬.inv s) s := by
   simp [ObjFreeCategory.Comp, 𝒬.comp?_inv_self s]
+
 /-- Totalized right inverse law `s ∘ s' = D(s)`. -/
 @[simp, grind =]
 theorem comp_self_inv_val (s : Q) (h : 𝒬.Comp s (𝒬.inv s) := 𝒬.comp_self_inv s) :
     𝒬.comp s (𝒬.inv s) h = 𝒬.dom s :=
   𝒬.comp_eq_of_comp?_eq_some (𝒬.comp?_self_inv s) h
+
 /-- Totalized left inverse law `s' ∘ s = R(s)`. -/
 @[simp, grind =]
 theorem comp_inv_self_val (s : Q) (h : 𝒬.Comp (𝒬.inv s) s := 𝒬.comp_inv_self s) :
@@ -690,6 +769,7 @@ def ofGroup (G : Type u) [Group G] : ObjFreeGroupoid G where
 /-- Partial composition in `ofGroup G` is `some (g * h)`. -/
 @[simp, grind =] theorem ofGroup_comp? (G : Type u) [Group G] (g h : G) :
     (ofGroup G).comp? g h = some (g * h) := rfl
+
 /-- Inversion in `ofGroup G` is `g⁻¹`. -/
 @[simp, grind =] theorem ofGroup_inv (G : Type u) [Group G] (g : G) :
     (ofGroup G).inv g = g⁻¹ := rfl
@@ -774,32 +854,39 @@ noncomputable def equivPartialGroupoid : ObjFreeGroupoid Q ≃ CategoryTheory.Pa
 /-- Partial multiplication in `equivPartialGroupoid 𝒬` is opposite partial composition. -/
 @[simp, grind =] theorem equivPartialGroupoid_mul? (𝒬 : ObjFreeGroupoid Q) (x y : Q) :
     (equivPartialGroupoid 𝒬).mul? x y = 𝒬.comp? y x := rfl
+
 /-- Partial composition in `equivPartialGroupoid.symm 𝒢` is opposite partial multiplication. -/
 @[simp, grind =] theorem equivPartialGroupoid_symm_comp? (𝒢 : CategoryTheory.PartialGroupoid Q)
     (x y : Q) : (equivPartialGroupoid.symm 𝒢).comp? x y = 𝒢.mul? y x := rfl
+
 /-- Composability in `equivPartialGroupoid 𝒬` reverses argument order. -/
 @[simp, grind =] theorem equivPartialGroupoid_comp_iff (𝒬 : ObjFreeGroupoid Q) (x y : Q) :
     (equivPartialGroupoid 𝒬).Comp x y ↔ 𝒬.Comp y x := Iff.rfl
+
 /-- Totalized multiplication in `equivPartialGroupoid 𝒬` is opposite totalized composition. -/
 @[simp, grind =] theorem equivPartialGroupoid_mul (𝒬 : ObjFreeGroupoid Q) {x y : Q}
     (h : (equivPartialGroupoid 𝒬).Comp x y) :
     (equivPartialGroupoid 𝒬).mul x y h = 𝒬.comp y x h := rfl
+
 /-- Identity elements coincide across `equivPartialGroupoid`. -/
 @[simp, grind =] theorem equivPartialGroupoid_isIdentity_iff (𝒬 : ObjFreeGroupoid Q) (e : Q) :
     (equivPartialGroupoid 𝒬).IsIdentity e ↔ 𝒬.IsIdentity e :=
   ⟨fun h ↦ ⟨h.2, h.1⟩, fun h ↦ ⟨h.2, h.1⟩⟩
+
 /-- `dom` is preserved by `equivPartialGroupoid`. -/
 @[simp, grind =] theorem equivPartialGroupoid_dom (𝒬 : ObjFreeGroupoid Q) (s : Q) :
     (equivPartialGroupoid 𝒬).dom s = 𝒬.dom s :=
   ((equivPartialGroupoid 𝒬).dom_unique
     ((equivPartialGroupoid_isIdentity_iff 𝒬 _).mpr (𝒬.isIdentity_dom s))
     (𝒬.comp_dom_self s)).symm
+
 /-- `ran` is preserved by `equivPartialGroupoid`. -/
 @[simp, grind =] theorem equivPartialGroupoid_ran (𝒬 : ObjFreeGroupoid Q) (s : Q) :
     (equivPartialGroupoid 𝒬).ran s = 𝒬.ran s :=
   ((equivPartialGroupoid 𝒬).ran_unique
     ((equivPartialGroupoid_isIdentity_iff 𝒬 _).mpr (𝒬.isIdentity_ran s))
     (𝒬.comp_self_ran s)).symm
+
 /-- Inversion is preserved by `equivPartialGroupoid`. -/
 @[simp, grind =] theorem equivPartialGroupoid_inv (𝒬 : ObjFreeGroupoid Q) (s : Q) :
     (equivPartialGroupoid 𝒬).inv s = 𝒬.inv s := by
@@ -924,12 +1011,14 @@ def IsOrdCatFunctor (𝒞 : OrderedCatWithRestrictions C) (𝒟 : OrderedCatWith
     (ρ : C → D) : Prop :=
   IsObjFreeFunctor 𝒞.toObjFreeCategory 𝒟.toObjFreeCategory ρ ∧
     ∀ ⦃x y : C⦄, 𝒞.le x y → 𝒟.le (ρ x) (ρ y)
+
 /-- Definitional unfolding of `IsOrdCatFunctor`. -/
 lemma isOrdCatFunctor_def (𝒞 : OrderedCatWithRestrictions C) (𝒟 : OrderedCatWithRestrictions D)
     (ρ : C → D) :
     IsOrdCatFunctor 𝒞 𝒟 ρ =
       (IsObjFreeFunctor 𝒞.toObjFreeCategory 𝒟.toObjFreeCategory ρ ∧
         ∀ ⦃x y : C⦄, 𝒞.le x y → 𝒟.le (ρ x) (ρ y)) := rfl
+
 /-- Characterization of `IsOrdCatFunctor`. -/
 @[simp, grind =]
 theorem isOrdCatFunctor_iff {𝒞 : OrderedCatWithRestrictions C} {𝒟 : OrderedCatWithRestrictions D}
@@ -966,16 +1055,20 @@ variable {𝒞 : OrderedCatWithRestrictions C} {𝒟 : OrderedCatWithRestriction
 variable {ℰ : OrderedCatWithRestrictions E}
 /-- Extract `IsOrdCatFunctor` from a bundled `OrdCatFunctor`. -/
 theorem isOrdCatFunctor (F : OrdCatFunctor 𝒞 𝒟) : IsOrdCatFunctor 𝒞 𝒟 F := F.isOrdCatFunctor'
+
 /-- Identity order-preserving functor. -/
 def id (𝒞 : OrderedCatWithRestrictions C) : OrdCatFunctor 𝒞 𝒞 :=
   ⟨_root_.id, IsObjFreeFunctor.id _, fun _ _ h ↦ h⟩
+
 /-- Composition of bundled order-preserving functors. -/
 def comp (G : OrdCatFunctor 𝒟 ℰ) (F : OrdCatFunctor 𝒞 𝒟) : OrdCatFunctor 𝒞 ℰ :=
   ⟨G ∘ F, G.isOrdCatFunctor.1.comp F.isOrdCatFunctor.1,
     fun _ _ h ↦ G.isOrdCatFunctor.2 (F.isOrdCatFunctor.2 h)⟩
+
 /-- Application of the identity `OrdCatFunctor`. -/
 @[simp, grind =] theorem id_apply (𝒞 : OrderedCatWithRestrictions C) (x : C) :
     (OrdCatFunctor.id 𝒞 : C → C) x = x := rfl
+
 /-- Application of a composed `OrdCatFunctor`. -/
 @[simp, grind =] theorem comp_apply (G : OrdCatFunctor 𝒟 ℰ) (F : OrdCatFunctor 𝒞 𝒟) (x : C) :
     G.comp F x = G (F x) := rfl
@@ -1033,17 +1126,21 @@ def toOrderedCatWithRestrictions (𝒢 : OrderedGroupoid Q) : OrderedCatWithRest
 /-- Left restriction $e \mid s$ in an ordered groupoid. -/
 noncomputable def restrict (e s : Q) (he : 𝒢.IsIdentity e) (hle : 𝒢.le e (𝒢.dom s)) : Q :=
   𝒢.toOrderedCatWithRestrictions.restrict e s he hle
+
 /-- Definitional unfolding of `OrderedGroupoid.restrict`. -/
 lemma restrict_def (e s : Q) (he : 𝒢.IsIdentity e) (hle : 𝒢.le e (𝒢.dom s)) :
     𝒢.restrict e s he hle = 𝒢.toOrderedCatWithRestrictions.restrict e s he hle := rfl
+
 /-- `𝒢.restrict e s he hle ≤ s`. -/
 theorem restrict_le (e s : Q) (he : 𝒢.IsIdentity e) (hle : 𝒢.le e (𝒢.dom s)) :
     𝒢.le (𝒢.restrict e s he hle) s :=
   𝒢.toOrderedCatWithRestrictions.restrict_le e s he hle
+
 /-- Domain of left restriction: `D(e | s) = e`. -/
 @[simp, grind =] theorem dom_restrict (e s : Q) (he : 𝒢.IsIdentity e) (hle : 𝒢.le e (𝒢.dom s)) :
     𝒢.dom (𝒢.restrict e s he hle) = e :=
   𝒢.toOrderedCatWithRestrictions.dom_restrict e s he hle
+
 /-- Uniqueness of left restriction in an ordered groupoid. -/
 theorem restrict_unique {e s y : Q} (he : 𝒢.IsIdentity e) (hle : 𝒢.le e (𝒢.dom s))
     (hys : 𝒢.le y s) (hyd : 𝒢.dom y = e) : y = 𝒢.restrict e s he hle :=
@@ -1053,19 +1150,23 @@ theorem restrict_unique {e s y : Q} (he : 𝒢.IsIdentity e) (hle : 𝒢.le e (�
 `e ≤ R(s)`. -/
 noncomputable def corestrict (s e : Q) (he : 𝒢.IsIdentity e) (hle : 𝒢.le e (𝒢.ran s)) : Q :=
   𝒢.inv (𝒢.restrict e (𝒢.inv s) he (by rw [𝒢.dom_inv]; exact hle))
+
 /-- Definitional unfolding of `OrderedGroupoid.corestrict`. -/
 lemma corestrict_def (s e : Q) (he : 𝒢.IsIdentity e) (hle : 𝒢.le e (𝒢.ran s)) :
     𝒢.corestrict s e he hle =
       𝒢.inv (𝒢.restrict e (𝒢.inv s) he (by rw [𝒢.dom_inv]; exact hle)) := rfl
+
 /-- `𝒢.corestrict s e he hle ≤ s`. -/
 theorem corestrict_le (s e : Q) (he : 𝒢.IsIdentity e) (hle : 𝒢.le e (𝒢.ran s)) :
     𝒢.le (𝒢.corestrict s e he hle) s := by
   simpa only [corestrict, 𝒢.inv_inv] using
     𝒢.inv_mono (𝒢.restrict_le e (𝒢.inv s) he (by rw [𝒢.dom_inv]; exact hle))
+
 /-- Range of corestriction: `R(s | e) = e`. -/
 @[simp, grind =] theorem ran_corestrict (s e : Q) (he : 𝒢.IsIdentity e)
     (hle : 𝒢.le e (𝒢.ran s)) : 𝒢.ran (𝒢.corestrict s e he hle) = e := by
   simp [corestrict, 𝒢.ran_inv]
+
 /-- Uniqueness of corestriction in an ordered groupoid. -/
 theorem corestrict_unique {s e y : Q} (he : 𝒢.IsIdentity e) (hle : 𝒢.le e (𝒢.ran s))
     (hys : 𝒢.le y s) (hyr : 𝒢.ran y = e) : y = 𝒢.corestrict s e he hle := by

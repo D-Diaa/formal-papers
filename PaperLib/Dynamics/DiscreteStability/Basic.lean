@@ -100,9 +100,11 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 /-- Predicate that a real linear endomorphism $L \colon V \to V$ is discrete-time nonhyperbolic:
 its complexified spectrum $\sigma_{\mathbb{C}}(L_{\mathbb{C}})$ meets $\{\|z\| = 1\}$. -/
 def IsDiscreteNonhyperbolic (L : V →ₗ[ℝ] V) : Prop := ∃ z ∈ complexifiedSpectrum L, ‖z‖ = 1
+
 /-- Definitional equality for `Dynamics.IsDiscreteNonhyperbolic`. -/
 lemma isDiscreteNonhyperbolic_def (L : V →ₗ[ℝ] V) :
     IsDiscreteNonhyperbolic L = (∃ z ∈ complexifiedSpectrum L, ‖z‖ = 1) := rfl
+
 /-- Characterization of `Dynamics.IsDiscreteNonhyperbolic`. -/
 @[simp, grind =] lemma isDiscreteNonhyperbolic_iff {L : V →ₗ[ℝ] V} :
     IsDiscreteNonhyperbolic L ↔ ∃ z ∈ complexifiedSpectrum L, ‖z‖ = 1 := Iff.rfl
@@ -110,9 +112,11 @@ lemma isDiscreteNonhyperbolic_def (L : V →ₗ[ℝ] V) :
 /-- Predicate that a real linear endomorphism $L \colon V \to V$ is discrete-time hyperbolic:
 every element $z \in \sigma_{\mathbb{C}}(L_{\mathbb{C}})$ satisfies $\|z\| \neq 1$. -/
 def IsDiscreteHyperbolic (L : V →ₗ[ℝ] V) : Prop := ∀ z ∈ complexifiedSpectrum L, ‖z‖ ≠ 1
+
 /-- Definitional equality for `Dynamics.IsDiscreteHyperbolic`. -/
 lemma isDiscreteHyperbolic_def (L : V →ₗ[ℝ] V) :
     IsDiscreteHyperbolic L = (∀ z ∈ complexifiedSpectrum L, ‖z‖ ≠ 1) := rfl
+
 /-- Characterization of `Dynamics.IsDiscreteHyperbolic`. -/
 @[simp, grind =] lemma isDiscreteHyperbolic_iff {L : V →ₗ[ℝ] V} :
     IsDiscreteHyperbolic L ↔ ∀ z ∈ complexifiedSpectrum L, ‖z‖ ≠ 1 := Iff.rfl
@@ -120,9 +124,11 @@ lemma isDiscreteHyperbolic_def (L : V →ₗ[ℝ] V) :
 /-- Predicate that a real linear endomorphism $L \colon V \to V$ is discrete-time attracting:
 every $z \in \sigma_{\mathbb{C}}(L_{\mathbb{C}})$ satisfies $\|z\| < 1$. -/
 def IsDiscreteAttracting (L : V →ₗ[ℝ] V) : Prop := ∀ z ∈ complexifiedSpectrum L, ‖z‖ < 1
+
 /-- Definitional equality for `Dynamics.IsDiscreteAttracting`. -/
 lemma isDiscreteAttracting_def (L : V →ₗ[ℝ] V) :
     IsDiscreteAttracting L = (∀ z ∈ complexifiedSpectrum L, ‖z‖ < 1) := rfl
+
 /-- Characterization of `Dynamics.IsDiscreteAttracting`. -/
 @[simp, grind =] lemma isDiscreteAttracting_iff {L : V →ₗ[ℝ] V} :
     IsDiscreteAttracting L ↔ ∀ z ∈ complexifiedSpectrum L, ‖z‖ < 1 := Iff.rfl
@@ -130,9 +136,11 @@ lemma isDiscreteAttracting_def (L : V →ₗ[ℝ] V) :
 /-- Predicate that a real linear endomorphism $L \colon V \to V$ is discrete-time repelling:
 every $z \in \sigma_{\mathbb{C}}(L_{\mathbb{C}})$ satisfies $1 < \|z\|$. -/
 def IsDiscreteRepelling (L : V →ₗ[ℝ] V) : Prop := ∀ z ∈ complexifiedSpectrum L, 1 < ‖z‖
+
 /-- Definitional equality for `Dynamics.IsDiscreteRepelling`. -/
 lemma isDiscreteRepelling_def (L : V →ₗ[ℝ] V) :
     IsDiscreteRepelling L = (∀ z ∈ complexifiedSpectrum L, 1 < ‖z‖) := rfl
+
 /-- Characterization of `Dynamics.IsDiscreteRepelling`. -/
 @[simp, grind =] lemma isDiscreteRepelling_iff {L : V →ₗ[ℝ] V} :
     IsDiscreteRepelling L ↔ ∀ z ∈ complexifiedSpectrum L, 1 < ‖z‖ := Iff.rfl
@@ -143,9 +151,11 @@ $\{1 < \|w\|\}$. -/
 def IsDiscreteSaddle (L : V →ₗ[ℝ] V) : Prop :=
   IsDiscreteHyperbolic L ∧
     (∃ z ∈ complexifiedSpectrum L, ‖z‖ < 1) ∧ (∃ w ∈ complexifiedSpectrum L, 1 < ‖w‖)
+
 /-- Definitional equality for `Dynamics.IsDiscreteSaddle`. -/
 lemma isDiscreteSaddle_def (L : V →ₗ[ℝ] V) : IsDiscreteSaddle L = (IsDiscreteHyperbolic L ∧
     (∃ z ∈ complexifiedSpectrum L, ‖z‖ < 1) ∧ (∃ w ∈ complexifiedSpectrum L, 1 < ‖w‖)) := rfl
+
 /-- Characterization of `Dynamics.IsDiscreteSaddle`. -/
 @[simp, grind =] lemma isDiscreteSaddle_iff {L : V →ₗ[ℝ] V} : IsDiscreteSaddle L ↔
     IsDiscreteHyperbolic L ∧
@@ -161,24 +171,30 @@ theorem isDiscreteHyperbolic_iff_not_isDiscreteNonhyperbolic (L : V →ₗ[ℝ] 
 /-- Every discrete-time attracting endomorphism is discrete-time hyperbolic. -/
 theorem IsDiscreteAttracting.isDiscreteHyperbolic {L : V →ₗ[ℝ] V} (h : IsDiscreteAttracting L) :
     IsDiscreteHyperbolic L := fun z hz ↦ (h z hz).ne
+
 /-- Every discrete-time repelling endomorphism is discrete-time hyperbolic. -/
 theorem IsDiscreteRepelling.isDiscreteHyperbolic {L : V →ₗ[ℝ] V} (h : IsDiscreteRepelling L) :
     IsDiscreteHyperbolic L := fun z hz ↦ (h z hz).ne'
+
 /-- Every discrete-time saddle endomorphism is discrete-time hyperbolic. -/
 theorem IsDiscreteSaddle.isDiscreteHyperbolic {L : V →ₗ[ℝ] V} (h : IsDiscreteSaddle L) :
     IsDiscreteHyperbolic L := h.1
+
 /-- Discrete-time hyperbolic endomorphisms are not discrete-time nonhyperbolic. -/
 theorem IsDiscreteHyperbolic.not_isDiscreteNonhyperbolic {L : V →ₗ[ℝ] V}
     (h : IsDiscreteHyperbolic L) : ¬ IsDiscreteNonhyperbolic L :=
   (isDiscreteHyperbolic_iff_not_isDiscreteNonhyperbolic L).mp h
+
 /-- Discrete-time attracting endomorphisms are not discrete-time nonhyperbolic. -/
 theorem IsDiscreteAttracting.not_isDiscreteNonhyperbolic {L : V →ₗ[ℝ] V}
     (h : IsDiscreteAttracting L) : ¬ IsDiscreteNonhyperbolic L :=
   h.isDiscreteHyperbolic.not_isDiscreteNonhyperbolic
+
 /-- Discrete-time repelling endomorphisms are not discrete-time nonhyperbolic. -/
 theorem IsDiscreteRepelling.not_isDiscreteNonhyperbolic {L : V →ₗ[ℝ] V}
     (h : IsDiscreteRepelling L) : ¬ IsDiscreteNonhyperbolic L :=
   h.isDiscreteHyperbolic.not_isDiscreteNonhyperbolic
+
 /-- Discrete-time saddle endomorphisms are not discrete-time nonhyperbolic. -/
 theorem IsDiscreteSaddle.not_isDiscreteNonhyperbolic {L : V →ₗ[ℝ] V} (h : IsDiscreteSaddle L) :
     ¬ IsDiscreteNonhyperbolic L := h.isDiscreteHyperbolic.not_isDiscreteNonhyperbolic
@@ -432,20 +448,25 @@ $F(p) = p$, $F$ is Fréchet differentiable at $p$, and $\mathrm{d}F_p$ is nonhyp
 def IsDiscreteNonhyperbolicPt (F : E → E) (p : E) : Prop :=
   Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
     IsDiscreteNonhyperbolic (fderiv ℝ F p).toLinearMap
+
 /-- Definitional equality for `Dynamics.IsDiscreteNonhyperbolicPt`. -/
 lemma isDiscreteNonhyperbolicPt_def (F : E → E) (p : E) :
     IsDiscreteNonhyperbolicPt F p = (Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
       IsDiscreteNonhyperbolic (fderiv ℝ F p).toLinearMap) := rfl
+
 /-- Characterization of `Dynamics.IsDiscreteNonhyperbolicPt`. -/
 @[simp, grind =] lemma isDiscreteNonhyperbolicPt_iff {F : E → E} {p : E} :
     IsDiscreteNonhyperbolicPt F p ↔ Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
       IsDiscreteNonhyperbolic (fderiv ℝ F p).toLinearMap := Iff.rfl
+
 /-- Fixed-point projection for `Dynamics.IsDiscreteNonhyperbolicPt`. -/
 theorem IsDiscreteNonhyperbolicPt.isFixedPt {F : E → E} {p : E}
     (h : IsDiscreteNonhyperbolicPt F p) : Function.IsFixedPt F p := h.1
+
 /-- Differentiability projection for `Dynamics.IsDiscreteNonhyperbolicPt`. -/
 theorem IsDiscreteNonhyperbolicPt.differentiableAt {F : E → E} {p : E}
     (h : IsDiscreteNonhyperbolicPt F p) : DifferentiableAt ℝ F p := h.2.1
+
 /-- Spectral projection for `Dynamics.IsDiscreteNonhyperbolicPt`. -/
 theorem IsDiscreteNonhyperbolicPt.isDiscreteNonhyperbolic {F : E → E} {p : E}
     (h : IsDiscreteNonhyperbolicPt F p) :
@@ -456,20 +477,25 @@ $F(p) = p$, $F$ is Fréchet differentiable at $p$, and $\mathrm{d}F_p$ is hyperb
 def IsDiscreteHyperbolicPt (F : E → E) (p : E) : Prop :=
   Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
     IsDiscreteHyperbolic (fderiv ℝ F p).toLinearMap
+
 /-- Definitional equality for `Dynamics.IsDiscreteHyperbolicPt`. -/
 lemma isDiscreteHyperbolicPt_def (F : E → E) (p : E) :
     IsDiscreteHyperbolicPt F p = (Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
       IsDiscreteHyperbolic (fderiv ℝ F p).toLinearMap) := rfl
+
 /-- Characterization of `Dynamics.IsDiscreteHyperbolicPt`. -/
 @[simp, grind =] lemma isDiscreteHyperbolicPt_iff {F : E → E} {p : E} :
     IsDiscreteHyperbolicPt F p ↔ Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
       IsDiscreteHyperbolic (fderiv ℝ F p).toLinearMap := Iff.rfl
+
 /-- Fixed-point projection for `Dynamics.IsDiscreteHyperbolicPt`. -/
 theorem IsDiscreteHyperbolicPt.isFixedPt {F : E → E} {p : E} (h : IsDiscreteHyperbolicPt F p) :
     Function.IsFixedPt F p := h.1
+
 /-- Differentiability projection for `Dynamics.IsDiscreteHyperbolicPt`. -/
 theorem IsDiscreteHyperbolicPt.differentiableAt {F : E → E} {p : E}
     (h : IsDiscreteHyperbolicPt F p) : DifferentiableAt ℝ F p := h.2.1
+
 /-- Spectral projection for `Dynamics.IsDiscreteHyperbolicPt`. -/
 theorem IsDiscreteHyperbolicPt.isDiscreteHyperbolic {F : E → E} {p : E}
     (h : IsDiscreteHyperbolicPt F p) : IsDiscreteHyperbolic (fderiv ℝ F p).toLinearMap := h.2.2
@@ -479,23 +505,29 @@ $F(p) = p$, $F$ is Fréchet differentiable at $p$, and $\mathrm{d}F_p$ is attrac
 def IsDiscreteAttractingPt (F : E → E) (p : E) : Prop :=
   Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
     IsDiscreteAttracting (fderiv ℝ F p).toLinearMap
+
 /-- Definitional equality for `Dynamics.IsDiscreteAttractingPt`. -/
 lemma isDiscreteAttractingPt_def (F : E → E) (p : E) :
     IsDiscreteAttractingPt F p = (Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
       IsDiscreteAttracting (fderiv ℝ F p).toLinearMap) := rfl
+
 /-- Characterization of `Dynamics.IsDiscreteAttractingPt`. -/
 @[simp, grind =] lemma isDiscreteAttractingPt_iff {F : E → E} {p : E} :
     IsDiscreteAttractingPt F p ↔ Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
       IsDiscreteAttracting (fderiv ℝ F p).toLinearMap := Iff.rfl
+
 /-- Fixed-point projection for `Dynamics.IsDiscreteAttractingPt`. -/
 theorem IsDiscreteAttractingPt.isFixedPt {F : E → E} {p : E} (h : IsDiscreteAttractingPt F p) :
     Function.IsFixedPt F p := h.1
+
 /-- Differentiability projection for `Dynamics.IsDiscreteAttractingPt`. -/
 theorem IsDiscreteAttractingPt.differentiableAt {F : E → E} {p : E}
     (h : IsDiscreteAttractingPt F p) : DifferentiableAt ℝ F p := h.2.1
+
 /-- Spectral projection for `Dynamics.IsDiscreteAttractingPt`. -/
 theorem IsDiscreteAttractingPt.isDiscreteAttracting {F : E → E} {p : E}
     (h : IsDiscreteAttractingPt F p) : IsDiscreteAttracting (fderiv ℝ F p).toLinearMap := h.2.2
+
 /-- Every discrete-time attracting fixed point is discrete-time hyperbolic. -/
 theorem IsDiscreteAttractingPt.isDiscreteHyperbolicPt {F : E → E} {p : E}
     (h : IsDiscreteAttractingPt F p) : IsDiscreteHyperbolicPt F p :=
@@ -506,23 +538,29 @@ $F(p) = p$, $F$ is Fréchet differentiable at $p$, and $\mathrm{d}F_p$ is repell
 def IsDiscreteRepellingPt (F : E → E) (p : E) : Prop :=
   Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
     IsDiscreteRepelling (fderiv ℝ F p).toLinearMap
+
 /-- Definitional equality for `Dynamics.IsDiscreteRepellingPt`. -/
 lemma isDiscreteRepellingPt_def (F : E → E) (p : E) :
     IsDiscreteRepellingPt F p = (Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
       IsDiscreteRepelling (fderiv ℝ F p).toLinearMap) := rfl
+
 /-- Characterization of `Dynamics.IsDiscreteRepellingPt`. -/
 @[simp, grind =] lemma isDiscreteRepellingPt_iff {F : E → E} {p : E} :
     IsDiscreteRepellingPt F p ↔ Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
       IsDiscreteRepelling (fderiv ℝ F p).toLinearMap := Iff.rfl
+
 /-- Fixed-point projection for `Dynamics.IsDiscreteRepellingPt`. -/
 theorem IsDiscreteRepellingPt.isFixedPt {F : E → E} {p : E} (h : IsDiscreteRepellingPt F p) :
     Function.IsFixedPt F p := h.1
+
 /-- Differentiability projection for `Dynamics.IsDiscreteRepellingPt`. -/
 theorem IsDiscreteRepellingPt.differentiableAt {F : E → E} {p : E}
     (h : IsDiscreteRepellingPt F p) : DifferentiableAt ℝ F p := h.2.1
+
 /-- Spectral projection for `Dynamics.IsDiscreteRepellingPt`. -/
 theorem IsDiscreteRepellingPt.isDiscreteRepelling {F : E → E} {p : E}
     (h : IsDiscreteRepellingPt F p) : IsDiscreteRepelling (fderiv ℝ F p).toLinearMap := h.2.2
+
 /-- Every discrete-time repelling fixed point is discrete-time hyperbolic. -/
 theorem IsDiscreteRepellingPt.isDiscreteHyperbolicPt {F : E → E} {p : E}
     (h : IsDiscreteRepellingPt F p) : IsDiscreteHyperbolicPt F p :=
@@ -532,23 +570,29 @@ theorem IsDiscreteRepellingPt.isDiscreteHyperbolicPt {F : E → E} {p : E}
 $F(p) = p$, $F$ is Fréchet differentiable at $p$, and $\mathrm{d}F_p$ is a saddle. -/
 def IsDiscreteSaddlePt (F : E → E) (p : E) : Prop :=
   Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧ IsDiscreteSaddle (fderiv ℝ F p).toLinearMap
+
 /-- Definitional equality for `Dynamics.IsDiscreteSaddlePt`. -/
 lemma isDiscreteSaddlePt_def (F : E → E) (p : E) :
     IsDiscreteSaddlePt F p = (Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
       IsDiscreteSaddle (fderiv ℝ F p).toLinearMap) := rfl
+
 /-- Characterization of `Dynamics.IsDiscreteSaddlePt`. -/
 @[simp, grind =] lemma isDiscreteSaddlePt_iff {F : E → E} {p : E} :
     IsDiscreteSaddlePt F p ↔ Function.IsFixedPt F p ∧ DifferentiableAt ℝ F p ∧
       IsDiscreteSaddle (fderiv ℝ F p).toLinearMap := Iff.rfl
+
 /-- Fixed-point projection for `Dynamics.IsDiscreteSaddlePt`. -/
 theorem IsDiscreteSaddlePt.isFixedPt {F : E → E} {p : E} (h : IsDiscreteSaddlePt F p) :
     Function.IsFixedPt F p := h.1
+
 /-- Differentiability projection for `Dynamics.IsDiscreteSaddlePt`. -/
 theorem IsDiscreteSaddlePt.differentiableAt {F : E → E} {p : E} (h : IsDiscreteSaddlePt F p) :
     DifferentiableAt ℝ F p := h.2.1
+
 /-- Spectral projection for `Dynamics.IsDiscreteSaddlePt`. -/
 theorem IsDiscreteSaddlePt.isDiscreteSaddle {F : E → E} {p : E} (h : IsDiscreteSaddlePt F p) :
     IsDiscreteSaddle (fderiv ℝ F p).toLinearMap := h.2.2
+
 /-- Every discrete-time saddle fixed point is discrete-time hyperbolic. -/
 theorem IsDiscreteSaddlePt.isDiscreteHyperbolicPt {F : E → E} {p : E}
     (h : IsDiscreteSaddlePt F p) : IsDiscreteHyperbolicPt F p :=
@@ -558,22 +602,27 @@ theorem IsDiscreteSaddlePt.isDiscreteHyperbolicPt {F : E → E} {p : E}
 theorem IsDiscreteHyperbolicPt.not_isDiscreteNonhyperbolicPt {F : E → E} {p : E}
     (h : IsDiscreteHyperbolicPt F p) : ¬ IsDiscreteNonhyperbolicPt F p :=
   fun hnh ↦ h.isDiscreteHyperbolic.not_isDiscreteNonhyperbolic hnh.isDiscreteNonhyperbolic
+
 /-- Discrete-time attracting fixed points are not discrete-time nonhyperbolic. -/
 theorem IsDiscreteAttractingPt.not_isDiscreteNonhyperbolicPt {F : E → E} {p : E}
     (h : IsDiscreteAttractingPt F p) : ¬ IsDiscreteNonhyperbolicPt F p :=
   h.isDiscreteHyperbolicPt.not_isDiscreteNonhyperbolicPt
+
 /-- Discrete-time repelling fixed points are not discrete-time nonhyperbolic. -/
 theorem IsDiscreteRepellingPt.not_isDiscreteNonhyperbolicPt {F : E → E} {p : E}
     (h : IsDiscreteRepellingPt F p) : ¬ IsDiscreteNonhyperbolicPt F p :=
   h.isDiscreteHyperbolicPt.not_isDiscreteNonhyperbolicPt
+
 /-- Discrete-time saddle fixed points are not discrete-time nonhyperbolic. -/
 theorem IsDiscreteSaddlePt.not_isDiscreteNonhyperbolicPt {F : E → E} {p : E}
     (h : IsDiscreteSaddlePt F p) : ¬ IsDiscreteNonhyperbolicPt F p :=
   h.isDiscreteHyperbolicPt.not_isDiscreteNonhyperbolicPt
+
 /-- Discrete-time saddle fixed points are not discrete-time attracting. -/
 theorem IsDiscreteSaddlePt.not_isDiscreteAttractingPt {F : E → E} {p : E}
     (h : IsDiscreteSaddlePt F p) : ¬ IsDiscreteAttractingPt F p :=
   fun ha ↦ h.isDiscreteSaddle.not_isDiscreteAttracting ha.isDiscreteAttracting
+
 /-- Discrete-time saddle fixed points are not discrete-time repelling. -/
 theorem IsDiscreteSaddlePt.not_isDiscreteRepellingPt {F : E → E} {p : E}
     (h : IsDiscreteSaddlePt F p) : ¬ IsDiscreteRepellingPt F p :=
@@ -618,10 +667,12 @@ noncomputable def jacobianMatrix {n : ℕ} (F : (Fin n → ℝ) → (Fin n → �
     Matrix (Fin n) (Fin n) ℝ :=
   LinearMap.toMatrix (Pi.basisFun ℝ (Fin n)) (Pi.basisFun ℝ (Fin n))
     (fderiv ℝ F x : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))
+
 /-- Definitional equality for `Dynamics.jacobianMatrix`. -/
 lemma jacobianMatrix_def {n : ℕ} (F : (Fin n → ℝ) → (Fin n → ℝ)) (x : Fin n → ℝ) :
     jacobianMatrix F x = LinearMap.toMatrix (Pi.basisFun ℝ (Fin n)) (Pi.basisFun ℝ (Fin n))
       (fderiv ℝ F x : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) := rfl
+
 /-- Entrywise evaluation of `Dynamics.jacobianMatrix`: the $(i, j)$ entry equals
 $\mathrm{d}F_x(e_j)_i$. -/
 @[simp, grind =] lemma jacobianMatrix_apply {n : ℕ} (F : (Fin n → ℝ) → (Fin n → ℝ))
@@ -905,14 +956,17 @@ theorem isDiscreteAttractingPt_halfScale :
   intro z hz
   rw [complexifiedSpectrum_fderiv_smul_zero, Set.mem_singleton_iff] at hz
   rw [hz, Complex.norm_of_nonneg (by norm_num)]; norm_num
+
 /-- The contraction $x \mapsto \frac{1}{2} x$ on $\mathbb{R}^2$ is not repelling at $0$. -/
 theorem not_isDiscreteRepellingPt_halfScale :
     ¬ IsDiscreteRepellingPt (fun x : Fin 2 → ℝ ↦ (1 / 2 : ℝ) • x) 0 :=
   isDiscreteAttractingPt_halfScale.not_isDiscreteRepellingPt
+
 /-- The contraction $x \mapsto \frac{1}{2} x$ on $\mathbb{R}^2$ is not a saddle at $0$. -/
 theorem not_isDiscreteSaddlePt_halfScale :
     ¬ IsDiscreteSaddlePt (fun x : Fin 2 → ℝ ↦ (1 / 2 : ℝ) • x) 0 :=
   fun hs ↦ hs.not_isDiscreteAttractingPt isDiscreteAttractingPt_halfScale
+
 /-- The contraction $x \mapsto \frac{1}{2} x$ on $\mathbb{R}^2$ is not nonhyperbolic at $0$. -/
 theorem not_isDiscreteNonhyperbolicPt_halfScale :
     ¬ IsDiscreteNonhyperbolicPt (fun x : Fin 2 → ℝ ↦ (1 / 2 : ℝ) • x) 0 :=
@@ -925,14 +979,17 @@ theorem isDiscreteRepellingPt_doubleScale :
   intro z hz
   rw [complexifiedSpectrum_fderiv_smul_zero, Set.mem_singleton_iff] at hz
   rw [hz, Complex.norm_of_nonneg (by norm_num)]; norm_num
+
 /-- The expansion $x \mapsto 2 x$ on $\mathbb{R}^2$ is not attracting at $0$. -/
 theorem not_isDiscreteAttractingPt_doubleScale :
     ¬ IsDiscreteAttractingPt (fun x : Fin 2 → ℝ ↦ (2 : ℝ) • x) 0 :=
   fun ha ↦ ha.not_isDiscreteRepellingPt isDiscreteRepellingPt_doubleScale
+
 /-- The expansion $x \mapsto 2 x$ on $\mathbb{R}^2$ is not a saddle at $0$. -/
 theorem not_isDiscreteSaddlePt_doubleScale :
     ¬ IsDiscreteSaddlePt (fun x : Fin 2 → ℝ ↦ (2 : ℝ) • x) 0 :=
   fun hs ↦ hs.not_isDiscreteRepellingPt isDiscreteRepellingPt_doubleScale
+
 /-- The expansion $x \mapsto 2 x$ on $\mathbb{R}^2$ is not nonhyperbolic at $0$. -/
 theorem not_isDiscreteNonhyperbolicPt_doubleScale :
     ¬ IsDiscreteNonhyperbolicPt (fun x : Fin 2 → ℝ ↦ (2 : ℝ) • x) 0 :=
@@ -978,14 +1035,17 @@ theorem isDiscreteSaddlePt_diagTwoHalf :
   refine ⟨funext fun i ↦ by simp, hasFDerivAt_diagTwoHalf.differentiableAt, ?_⟩
   rw [hasFDerivAt_diagTwoHalf.fderiv]
   exact isDiscreteSaddle_toLin'_diagTwoHalfMat
+
 /-- The diagonal map $(x_0, x_1) \mapsto (2 x_0, \frac{1}{2} x_1)$ is not attracting at $0$. -/
 theorem not_isDiscreteAttractingPt_diagTwoHalf : ¬ IsDiscreteAttractingPt
     (fun x : Fin 2 → ℝ ↦ fun i ↦ (if i = 0 then (2 : ℝ) else 1 / 2) * x i) 0 :=
   fun ha ↦ isDiscreteSaddlePt_diagTwoHalf.not_isDiscreteAttractingPt ha
+
 /-- The diagonal map $(x_0, x_1) \mapsto (2 x_0, \frac{1}{2} x_1)$ is not repelling at $0$. -/
 theorem not_isDiscreteRepellingPt_diagTwoHalf : ¬ IsDiscreteRepellingPt
     (fun x : Fin 2 → ℝ ↦ fun i ↦ (if i = 0 then (2 : ℝ) else 1 / 2) * x i) 0 :=
   fun hr ↦ isDiscreteSaddlePt_diagTwoHalf.not_isDiscreteRepellingPt hr
+
 /-- The diagonal map $(x_0, x_1) \mapsto (2 x_0, \frac{1}{2} x_1)$ is not nonhyperbolic at $0$. -/
 theorem not_isDiscreteNonhyperbolicPt_diagTwoHalf : ¬ IsDiscreteNonhyperbolicPt
     (fun x : Fin 2 → ℝ ↦ fun i ↦ (if i = 0 then (2 : ℝ) else 1 / 2) * x i) 0 :=
@@ -998,18 +1058,22 @@ theorem isDiscreteNonhyperbolicPt_unitScale :
   refine ⟨isFixedPt_zero_smul _, differentiableAt_id.const_smul (1 : ℝ), (1 : ℂ), ?_,
     norm_one_complex⟩
   rw [complexifiedSpectrum_fderiv_smul_zero]; simp
+
 /-- The identity scaling $x \mapsto 1 \cdot x$ on $\mathbb{R}^2$ is not hyperbolic at $0$. -/
 theorem not_isDiscreteHyperbolicPt_unitScale :
     ¬ IsDiscreteHyperbolicPt (fun x : Fin 2 → ℝ ↦ (1 : ℝ) • x) 0 :=
   fun hh ↦ hh.not_isDiscreteNonhyperbolicPt isDiscreteNonhyperbolicPt_unitScale
+
 /-- The identity scaling $x \mapsto 1 \cdot x$ on $\mathbb{R}^2$ is not attracting at $0$. -/
 theorem not_isDiscreteAttractingPt_unitScale :
     ¬ IsDiscreteAttractingPt (fun x : Fin 2 → ℝ ↦ (1 : ℝ) • x) 0 :=
   fun ha ↦ ha.not_isDiscreteNonhyperbolicPt isDiscreteNonhyperbolicPt_unitScale
+
 /-- The identity scaling $x \mapsto 1 \cdot x$ on $\mathbb{R}^2$ is not repelling at $0$. -/
 theorem not_isDiscreteRepellingPt_unitScale :
     ¬ IsDiscreteRepellingPt (fun x : Fin 2 → ℝ ↦ (1 : ℝ) • x) 0 :=
   fun hr ↦ hr.not_isDiscreteNonhyperbolicPt isDiscreteNonhyperbolicPt_unitScale
+
 /-- The identity scaling $x \mapsto 1 \cdot x$ on $\mathbb{R}^2$ is not a saddle at $0$. -/
 theorem not_isDiscreteSaddlePt_unitScale :
     ¬ IsDiscreteSaddlePt (fun x : Fin 2 → ℝ ↦ (1 : ℝ) • x) 0 :=

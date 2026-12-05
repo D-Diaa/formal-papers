@@ -8,46 +8,28 @@ Authors: The PaperLib contributors
 public import PaperLib.NumberTheory.ShimuraVariety.UnitaryPEL.Eigenspace.SeedBigImage
 
 /-!
-# Functorial Preservation, Clifford Cyclic/Solvable Base Change & Residual Lifting
+# Functorial Preservation & PID Residual Irreducibility Lifting
 
-Canonical textbook functorial closure (conjugation, character twists, contragredient duals, and
-automorphism pullbacks), characteristic-free Clifford theorem for cyclic and solvable finite-index
-normal subgroups, PID residual irreducibility lifting, and tame-pair big-image/unique-lattice
-criteria, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Functorial closure of matrix representation properties under conjugation, character twists,
+contragredient duals, and group-automorphism pullbacks, together with auxiliary matrix algebra
+automorphism lemmas and PID residual irreducibility lifting.
 
 ## Main results
 
-* `isIrreducibleGLRep_conjGLRep_iff`, `hasScalarCentralizer_conjGLRep_iff`,
-  `hasFullMatrixSpan_conjGLRep_iff`: conjugation invariance of irreducibility, centralizer, and
-  full matrix span.
+* `isIrreducibleGLRep_conjGLRep_iff`, `hasScalarCentralizer_conjGLRep_iff`: conjugation invariance
+  of irreducibility and scalar centralizer.
 * `span_range_twistRep_eq`, `isIrreducibleGLRep_twistRep_iff`,
   `hasScalarCentralizer_twistRep_iff`, `hasFullMatrixSpan_twistRep_iff`,
   `hasDiagonalSpan_twistRep_iff`: character-twist invariance.
-* `isIrreducibleGLRep_dualRep_iff`, `hasScalarCentralizer_dualRep_iff`,
-  `hasFullMatrixSpan_dualRep_iff`, `hasDiagonalSpan_dualRep_iff`,
-  `isTraceNondeg_dualRep_iff`: contragredient duality invariance.
+* `hasScalarCentralizer_dualRep_iff`, `hasFullMatrixSpan_dualRep_iff`,
+  `hasDiagonalSpan_dualRep_iff`: contragredient duality invariance.
 * `isIrreducibleGLRep_conjRep_iff`, `hasFullMatrixSpan_conjRep_iff`,
   `hasScalarCentralizer_conjRep_iff`: group-automorphism pullback invariance.
-* `isIrreducibleGLRep_restrict_normal_cyclic_or_trace_zero`,
-  `isIrreducibleGLRep_restrict_normal_cyclic_of_coprime`,
-  `isIrreducibleGLRep_restrict_normal_cyclic_of_trace_ne_zero`,
-  `isIrreducibleGLRep_restrict_subnormal_coprime`: characteristic-free Clifford theorem for cyclic
-  and solvable finite-index normal restrictions.
-* `isIrreducibleGLRep_of_residualRep`, `isIrreducibleGLRep_residualRep_twist_dual_iff`,
-  `hasFullMatrixSpan_residualRep_and_unique_lattice_of_tame_pair`: PID residual irreducibility
-  lifting and tame-pair big-image/unique-lattice criteria.
+* `isIrreducibleGLRep_of_residualRep`: PID residual irreducibility lifting.
 
 ## References
 
-* A. H. Clifford, *Representations induced in an invariant subgroup*, Ann. of Math. (2) **38**
-  (1937), 533--550, doi:10.2307/1968599.
 * J.-P. Serre, *Abelian $\ell$-Adic Representations and Elliptic Curves*, W. A. Benjamin, 1968.
-* R. Taylor, *Automorphy for some $l$-adic lifts of automorphic mod $l$ Galois representations II*,
-  Publ. Math. Inst. Hautes Études Sci. **108** (2008), 183--239, doi:10.1007/s10240-008-0015-2.
-* J. Thorne, *On the automorphy of $l$-adic Galois representations with small residual image*,
-  J. Inst. Math. Jussieu **11** (2012), 855--920, doi:10.1017/S1474748012000023.
-* T. Barnet-Lamb, T. Gee, D. Geraghty, and R. Taylor, *Potential automorphy and change of weight*,
-  Ann. of Math. (2) **179** (2014), 501--609, doi:10.4007/annals.2014.179.2.3.
 -/
 
 public section
@@ -266,7 +248,7 @@ theorem hasScalarCentralizer_conjRep_iff (τ : G ≃* G) (ρ : G →* GL ι K) :
 
 end FunctorialClosure
 
-/-! ### Section 2: Characteristic-Free Clifford Theorem for Cyclic & Solvable Quotients -/
+/-! ### Section 2: Matrix Algebra Automorphism Lemmas -/
 
 section CliffordBaseChange
 
@@ -452,7 +434,7 @@ private lemma piMatrix_aut_permutes_idempotents {b : ℕ} {d : Fin b → ℕ}
 
 end CliffordBaseChange
 
-/-! ### Section 3: PID Residual Irreducibility Lifting & Tame-Pair Big Image -/
+/-! ### Section 3: PID Residual Irreducibility Lifting -/
 
 section ResidualLifting
 
@@ -685,7 +667,7 @@ theorem isIrreducibleGLRep_of_residualRep {𝒪 L k G' ι' : Type*}
 
 end ResidualLifting
 
-/-! ### Section 4: Non-Degenerate Concrete Witness -/
+/-! End of `PaperLib.SeedAdequacyTwists`. -/
 
 
 end PaperLib.SeedAdequacyTwists

@@ -48,6 +48,7 @@ private theorem map_eqToHom_comp_symm {D : Type*} [Category D] {E : Type*} [Cate
     (F : Dᵒᵖ ⥤ E) {X Y : D} (h : X = Y) :
     F.map (eqToHom h).op ≫ F.map (eqToHom h.symm).op = 𝟙 (F.obj (op Y)) := by
   rw [← F.map_comp, ← op_comp, eqToHom_trans, eqToHom_refl, op_id, F.map_id]
+
 private theorem map_eqToHom_injective {K : Type u} [CommRing K] {D : Type*} [Category D]
     (F : Dᵒᵖ ⥤ CommAlgCat.{u} K) {X Y : D} (h : X = Y) :
     Function.Injective (F.map (eqToHom h.symm).op) := fun x y hxy ↦
@@ -84,29 +85,36 @@ variable {K : Type u} [NontriviallyNormedField K] [IsUltrametricDist K] [Complet
       exact ⟨F, hFfin, hFu, fun Y hY ↦ let ⟨W, hWS, hYW⟩ := hFr Y hY
         ⟨W.comap φ, ⟨W, hWS, rfl⟩, fun z hz ↦ by
           simpa [IsAffinoidAlgebra.maximalSpectrumComap_comp hB.out hD.out] using hYW hz⟩⟩
+
 /-- Definitional formula for the underlying function of `strongAffinoidMap`. -/
 theorem strongAffinoidMap_def (φ : A →ₐ[K] B) :
     ⇑φ.strongAffinoidMap = hB.out.maximalSpectrumComap φ := rfl
+
 /-- Pointwise evaluation of `φ.strongAffinoidMap` agrees with `maximalSpectrumComap φ`. -/
 @[simp, grind =] theorem strongAffinoidMap_apply (φ : A →ₐ[K] B) (y : MaximalSpectrum B) :
     φ.strongAffinoidMap y = hB.out.maximalSpectrumComap φ y := rfl
+
 /-- Preimage of a strongly admissible open `V` under `φ.strongAffinoidMap` is `V.comap φ`. -/
 @[simp] theorem strongAffinoidMap_comap (φ : A →ₐ[K] B) (V : StrongAdmissibleOpen K A) :
     φ.strongAffinoidMap.comap V = V.comap φ := rfl
+
 /-- Action of `strongAffinoidMap.comap` on rational subdomains embedded via `toStrong`. -/
 theorem strongAffinoidMap_comap_toStrong (φ : A →ₐ[K] B) (U : RationalSubdomain K A) :
     φ.strongAffinoidMap.comap (StrongAdmissibleOpen.toStrong U) =
       StrongAdmissibleOpen.toStrong (U.comap φ) := StrongAdmissibleOpen.comap_toStrong U φ
+
 /-- The identity $K$-algebra homomorphism induces the identity continuous map on
 `strongGTopology`. -/
 @[simp] theorem strongAffinoidMap_id :
     (AlgHom.id K A).strongAffinoidMap = .id (strongGTopology (K := K) (A := A)) := by
   ext x; simp
+
 /-- Contravariant functoriality of `strongAffinoidMap` under composition of $K$-algebra
 homomorphisms. -/
 @[simp] theorem strongAffinoidMap_comp (φ : A →ₐ[K] B) (ψ : B →ₐ[K] C) :
     (ψ.comp φ).strongAffinoidMap = φ.strongAffinoidMap.comp ψ.strongAffinoidMap := by
   ext z; simp [IsAffinoidAlgebra.maximalSpectrumComap_comp hB.out hC.out]
+
 /-- Action of `φ.strongAffinoidMap.comapFunctor` on rational subdomains embedded via `toStrong`. -/
 theorem comapFunctor_strong_toStrong (φ : A →ₐ[K] B) (U : RationalSubdomain K A) :
     φ.strongAffinoidMap.comapFunctor.obj (StrongAdmissibleOpen.toStrong U) =
@@ -132,12 +140,14 @@ noncomputable def rationalAffinoidPresheafMap (φ : A →ₐ[K] B) :
       AffinoidSubdomain.restrict _ (AffinoidSubdomain.restrict _ (AffinoidSubdomain.restrict _
         (V.toAffinoidSubdomain.comapSections φ (V.toAffinoidSubdomain.toSections a))))
     simp
+
 private noncomputable def strongPushSheaf (φ : A →ₐ[K] B) :
     Sheaf (strongGTopology (K := K) (A := A)).grothendieckTopology (CommAlgCat.{u} K) :=
   (φ.strongAffinoidMap.comapFunctor.sheafPushforwardContinuous (CommAlgCat.{u} K)
     (strongGTopology (K := K) (A := A)).grothendieckTopology
     (strongGTopology (K := K) (A := B)).grothendieckTopology).obj
     (strongStructureSheaf (K := K) (A := B))
+
 private theorem strong_comap_comm (φ : A →ₐ[K] B) (U : RationalSubdomain K A) :
     φ.strongAffinoidMap.comapFunctor.obj
         ((strongToRationalId (K := K) (A := A)).comapFunctor.obj U) =
@@ -145,6 +155,7 @@ private theorem strong_comap_comm (φ : A →ₐ[K] B) (U : RationalSubdomain K 
         (φ.rationalAffinoidMap.comapFunctor.obj U) := by
   simp only [GTopology.ContinuousMap.comapFunctor_obj, strongToRationalId_comap,
     strongAffinoidMap_comap, rationalAffinoidMap_comap, StrongAdmissibleOpen.comap_toStrong]
+
 private noncomputable def strongStructureSheafMapAux (φ : A →ₐ[K] B) :
     rationalStructureSheaf (K := K) (A := A) ⟶
       (strongAlgSheafEquiv (K := K) (A := A)).inverse.obj (strongPushSheaf φ) :=
@@ -478,6 +489,7 @@ private theorem exists_lift_of_subset_image (U : RationalSubdomain K A)
   refine ⟨χ, hχ_comp, hcomp, fun z ↦ let ⟨y, hyS, hy⟩ := hψ z; ?_⟩
   rwa [U.toAffinoidSubdomain.isAffinoidSubdomainMap.maximalSpectrumComap_injective hA.out
     ((hcomp z).trans hy.symm)]
+
 private theorem isStrongAdmissibleOpen_image_toSections (U : RationalSubdomain K A)
     (W : StrongAdmissibleOpen K U.toAffinoidSubdomain.sections) :
     IsStrongAdmissibleOpen K
@@ -499,6 +511,7 @@ private theorem isStrongAdmissibleOpen_image_toSections (U : RationalSubdomain K
       ⟨U.mapSubdomain Y, ⟨Y, hYR, rfl⟩, fun z hz ↦ by
         rw [mem_comap, ← SetLike.mem_coe, coe_mapSubdomain]
         exact ⟨hC.out.maximalSpectrumComap χ z, (mem_comap Y χ z).mp (hZY hz), hcomp z⟩⟩⟩
+
 private theorem mem_toAffinoidSubdomain_of_mem_setEmbedding (U : RationalSubdomain K A)
     {x : MaximalSpectrum A}
     (hx : x ∈ StrongAdmissibleOpen.setEmbedding (StrongAdmissibleOpen.toStrong U)) :
@@ -582,6 +595,7 @@ noncomputable def strongRestrictHomeomorph (U : RationalSubdomain K A) :
     exact congrArg Subtype.val
       ((U.toAffinoidSubdomain.isAffinoidSubdomainMap.maximalSpectrumEquiv hA.out).apply_symm_apply
         ⟨x.1, mem_toAffinoidSubdomain_of_mem_setEmbedding U x.2⟩))
+
 /-- The underlying point in $\mathrm{Sp}(A)$ of `strongRestrictHomeomorph U y` is the image of `y`
 under `maximalSpectrumComap` of the subdomain structure map `U.toAffinoidSubdomain.toSections`. -/
 @[simp] theorem coe_strongRestrictHomeomorph_apply (U : RationalSubdomain K A)
@@ -591,6 +605,7 @@ under `maximalSpectrumComap` of the subdomain structure map `U.toAffinoidSubdoma
       U.toAffinoidSubdomain.isAffinoidAlgebra.maximalSpectrumComap
         U.toAffinoidSubdomain.toSections y :=
   GTopology.ContinuousMap.coe_codRestrict_apply _ _ y
+
 private theorem isIso_comapSections_mapSubdomain (U : RationalSubdomain K A)
     (W : RationalSubdomain K U.toAffinoidSubdomain.sections) :
     IsIso (CommAlgCat.ofHom ((AffinoidSubdomain.restrict
@@ -776,6 +791,7 @@ local notation "X₀" => (Subtype.mk (X (0 : Fin 1)) (isRestricted_X _ (0 : Fin 
 noncomputable def boundaryExhaustionCover (c : K) : Set (RationalSubdomain K T₁) :=
   (Set.range fun m : ℕ ↦ laurentLeRational (K := K) (c⁻¹ • X₀ ^ (m + 1))) ∪
     {laurentEqRational (K := K) X₀}
+
 /-- The image of `RationalSubdomain.boundaryExhaustionCover c` under `toAffinoidSubdomain` is
 `AffinoidSubdomain.boundaryExhaustionCover c`. -/
 @[simp] theorem image_toAffinoidSubdomain_boundaryExhaustionCover (c : K) :
@@ -800,6 +816,7 @@ theorem biUnion_boundaryExhaustionCover_eq_univ {c : K} (hc₀ : 0 < ‖c‖) (h
   have h := AffinoidSubdomain.biUnion_boundaryExhaustionCover_eq_univ hc₀ hc₁
   rw [← image_toAffinoidSubdomain_boundaryExhaustionCover c, Set.biUnion_image] at h
   simpa only [coe_toAffinoidSubdomain] using h
+
 private theorem not_finite_rational_refinement_boundaryExhaustionCover {c : K} (hc₀ : 0 < ‖c‖)
     (hc₁ : ‖c‖ < 1) (F : Set (RationalSubdomain K T₁)) (hFfin : F.Finite)
     (hFu : (⋃ Y ∈ F, (Y : Set (MaximalSpectrum T₁))) = Set.univ)
@@ -844,6 +861,7 @@ theorem not_strongGTopology_covers_boundaryExhaustionCover {c : K} (hc₀ : 0 < 
   obtain ⟨F, hFfin, hFu, hFr⟩ := hcov.2.2 T₁ (AlgHom.id K T₁) (fun _ ↦ trivial)
   refine not_finite_rational_refinement_boundaryExhaustionCover hc₀ hc₁ F hFfin hFu fun Y hYF ↦ ?_
   obtain ⟨_, ⟨U, hU, rfl⟩, hYU⟩ := hFr Y hYF; exact ⟨U, hU, fun x hx ↦ by simpa using hYU hx⟩
+
 variable (K) in
 /-- **Van der Put–Schneider non-conservativity on `rationalGTopology`.** -/
 theorem not_isConservativeFamilyOfPoints_rationalGTopology_tateOne :
@@ -861,6 +879,7 @@ theorem not_isConservativeFamilyOfPoints_rationalGTopology_tateOne :
   exact not_finite_rational_refinement_boundaryExhaustionCover hc₀ hc₁ F hFfin
     (by simpa only [Set.sUnion_image, setEmbedding_apply, coe_top] using hFu)
     fun W hWF ↦ hRref W (hFR hWF)
+
 variable (K) in
 /-- **Van der Put–Schneider non-conservativity on `rationalGTopology.finestSlightlyFiner`.** -/
 theorem not_isConservativeFamilyOfPoints_finestSlightlyFiner_rationalGTopology_tateOne :
@@ -885,6 +904,7 @@ theorem not_isConservativeFamilyOfPoints_finestSlightlyFiner_rationalGTopology_t
   exact not_finestSlightlyFiner_rationalGTopology_covers_boundaryExhaustionCover hc₀ hc₁
     ((rationalGTopology (K := K) (A := T₁)).saturated_finestSlightlyFiner.covers_of_refinement
       hcov hRcov hRref)
+
 variable (K) in
 /-- **Van der Put–Schneider non-conservativity on `strongGTopology`.** -/
 theorem not_isConservativeFamilyOfPoints_strongGTopology_tateOne :
@@ -902,6 +922,7 @@ theorem not_isConservativeFamilyOfPoints_strongGTopology_tateOne :
       hcons ⊤ S (fun _ _ ↦ le_top) hcov
   exact not_strongGTopology_covers_boundaryExhaustionCover hc₀ hc₁
     (saturated_strongGTopology.covers_of_refinement hcov hRcov hRref)
+
 private theorem openUnitDisc_refinement {c : K} (hc₀ : 0 < ‖c‖)
     (B : Type u) [CommRing B] [Algebra K B] [hB : Fact (IsAffinoidAlgebra K B)]
     (ψ : T₁ →ₐ[K] B)
@@ -922,6 +943,7 @@ private theorem openUnitDisc_refinement {c : K} (hc₀ : 0 < ‖c‖)
       hB.out.pointNorm_maximalSpectrumComap ψ y X₀]
     exact (pow_le_pow_left₀ (pointNorm_nonneg _) (hB.out.pointNorm_le_supSeminorm y (ψ X₀)) _).trans
       ((pow_le_pow_of_le_one (supSeminorm_nonneg _) hlt.le (Nat.le_succ m)).trans hm.le)
+
 variable (K) in
 /-- **Strong admissibility of the open unit disc $\mathbb{D}^-_K$** [BGR, §9.1.4]. -/
 theorem isStrongAdmissibleOpen_openUnitDisc :
@@ -933,11 +955,13 @@ theorem isStrongAdmissibleOpen_openUnitDisc :
     fun B _ _ hB ψ hψ ↦ let ⟨m, hm⟩ := openUnitDisc_refinement hc₀ B ψ hψ
     ⟨{⊤}, Set.finite_singleton ⊤, by simp, fun Y hY ↦ by
       rw [Set.mem_singleton_iff] at hY; subst hY; exact ⟨_, ⟨m, rfl⟩, hm⟩⟩⟩
+
 variable (K) in
 /-- The open unit disc $\mathbb{D}^-_K$ as a strongly admissible open of
 $\mathrm{Sp}(K\langle X_0\rangle)$. -/
 noncomputable def openUnitDiscStrongOpen : StrongAdmissibleOpen K T₁ :=
   ⟨AffinoidSubdomain.openUnitDisc K, isStrongAdmissibleOpen_openUnitDisc K⟩
+
 /-- The underlying set of classical points of `openUnitDiscStrongOpen K` is
 `AffinoidSubdomain.openUnitDisc K`. -/
 @[simp] theorem coe_openUnitDiscStrongOpen :

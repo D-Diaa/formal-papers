@@ -46,6 +46,7 @@ open scoped LinearAlgebra.Projectivization Topology
 
 private lemma star_mul_self_eq_normSq (z : ℂ) : star z * z = (Complex.normSq z : ℂ) := by
   rw [mul_comm, Complex.star_def, Complex.mul_conj]
+
 private lemma starRingEnd_complex_ne_id : starRingEnd ℂ ≠ RingHom.id ℂ := by
   intro h; have him := congrArg (fun f : ℂ →+* ℂ ↦ (f Complex.I).im) h; norm_num at him
 
@@ -157,16 +158,19 @@ theorem indefiniteHermitianForm_single_single (i j : Fin (r + s + t)) :
 @[simp] theorem indefiniteHermitianForm_single_of_ne {i j : Fin (r + s + t)} (hij : i ≠ j) :
     indefiniteHermitianForm r s t (Pi.single i 1) (Pi.single j 1) = 0 := by
   rw [indefiniteHermitianForm_single_single, ite_eq_right hij]
+
 /-- Diagonal value of `indefiniteHermitianForm r s t` on a standard basis vector of index `< r`. -/
 theorem indefiniteHermitianForm_single_self_of_lt {i : Fin (r + s + t)} (hi : i.val < r) :
     indefiniteHermitianForm r s t (Pi.single i 1) (Pi.single i 1) = 1 := by
   rw [indefiniteHermitianForm_single_single, ite_eq_left rfl, ite_eq_left hi]
+
 /-- Diagonal value of `indefiniteHermitianForm r s t` at basis index `i` with `r ≤ i < r + s`. -/
 theorem indefiniteHermitianForm_single_self_of_le_of_lt {i : Fin (r + s + t)}
     (hi₁ : r ≤ i.val) (hi₂ : i.val < r + s) :
     indefiniteHermitianForm r s t (Pi.single i 1) (Pi.single i 1) = -1 := by
   rw [indefiniteHermitianForm_single_single, ite_eq_left rfl, ite_eq_right (Nat.not_lt.mpr hi₁),
     ite_eq_left hi₂]
+
 /-- Diagonal value of `indefiniteHermitianForm r s t` at basis index `i ≥ r + s`. -/
 theorem indefiniteHermitianForm_single_self_of_le {i : Fin (r + s + t)} (hi : r + s ≤ i.val) :
     indefiniteHermitianForm r s t (Pi.single i 1) (Pi.single i 1) = 0 := by
@@ -234,16 +238,21 @@ section HermitianQuadAPI
 variable (B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ)
 
 @[grind =] theorem hermitianQuad_apply (v : V) : B.hermitianQuad v = (B v v).re := rfl
+
 @[simp] theorem hermitianQuad_zero : B.hermitianQuad 0 = 0 := by simp [hermitianQuad_apply]
+
 @[simp] theorem hermitianQuad_smul (c : ℂ) (v : V) :
     B.hermitianQuad (c • v) = Complex.normSq c * B.hermitianQuad v := by
   rw [hermitianQuad_apply, hermitianQuad_apply, map_smul, map_smulₛₗ, LinearMap.smul_apply,
     smul_eq_mul, smul_eq_mul, starRingEnd_apply, ← mul_assoc, mul_comm c (star c),
     star_mul_self_eq_normSq, Complex.re_ofReal_mul]
+
 @[simp] theorem hermitianQuad_neg (v : V) : B.hermitianQuad (-v) = B.hermitianQuad v := by
   rw [← neg_one_smul ℂ v, hermitianQuad_smul, Complex.normSq_neg, Complex.normSq_one, one_mul]
+
 @[simp] theorem hermitianQuad_neg_form (v : V) : (-B).hermitianQuad v = -B.hermitianQuad v := by
   simp [hermitianQuad_apply]
+
 @[simp] theorem hermitianQuad_domRestrict₁₂ (W : Submodule ℂ V) (v : W) :
     (B.domRestrict₁₂ W W).hermitianQuad v = B.hermitianQuad v := rfl
 end HermitianQuadAPI
@@ -254,31 +263,38 @@ variable {B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ}
 /-- For a Hermitian form `B.IsSymm`, every diagonal value `B v v` has zero imaginary part. -/
 theorem IsSymm.im_apply_self (hB : B.IsSymm) (v : V) : (B v v).im = 0 :=
   Complex.conj_eq_iff_im.mp (hB.eq v v)
+
 /-- For a Hermitian form `B.IsSymm`, `B v v` equals `B.hermitianQuad v` cast to `ℂ`. -/
 theorem IsSymm.apply_self_eq_ofReal_hermitianQuad (hB : B.IsSymm) (v : V) :
     B v v = (B.hermitianQuad v : ℂ) := Complex.ext rfl (by simpa using hB.im_apply_self v)
+
 /-- For a Hermitian form `B.IsSymm`, `B v v = 0` iff `B.hermitianQuad v = 0`. -/
 theorem IsSymm.apply_self_eq_zero_iff_hermitianQuad (hB : B.IsSymm) (v : V) :
     B v v = 0 ↔ B.hermitianQuad v = 0 := by
   rw [hB.apply_self_eq_ofReal_hermitianQuad v, Complex.ofReal_eq_zero]
+
 /-- Expansion of `B.hermitianQuad (u + v)` for a Hermitian form `B.IsSymm`. -/
 theorem IsSymm.hermitianQuad_add (hB : B.IsSymm) (u v : V) :
     B.hermitianQuad (u + v) = B.hermitianQuad u + 2 * (B u v).re + B.hermitianQuad v := by
   have hvu : (B v u).re = (B u v).re := by
     simpa only [Complex.conj_re] using (congrArg Complex.re (hB.eq u v)).symm
   simp only [hermitianQuad_apply, map_add, LinearMap.add_apply, Complex.add_re, hvu]; ring
+
 /-- Expansion of `B.hermitianQuad (u - v)` for a Hermitian form `B.IsSymm`. -/
 theorem IsSymm.hermitianQuad_sub (hB : B.IsSymm) (u v : V) :
     B.hermitianQuad (u - v) = B.hermitianQuad u - 2 * (B u v).re + B.hermitianQuad v := by
   rw [sub_eq_add_neg, hB.hermitianQuad_add, hermitianQuad_neg, map_neg, Complex.neg_re]; ring
+
 /-- Pythagorean identity for `B.hermitianQuad` on orthogonal vectors. -/
 theorem IsSymm.hermitianQuad_add_of_ortho (hB : B.IsSymm) {u v : V} (huv : B u v = 0) :
     B.hermitianQuad (u + v) = B.hermitianQuad u + B.hermitianQuad v := by
   rw [hB.hermitianQuad_add, huv, Complex.zero_re, mul_zero, add_zero]
+
 /-- Real part of the complex Hermitian polarization identity (cleared of denominators). -/
 theorem IsSymm.four_mul_re_eq_polarization (hB : B.IsSymm) (u v : V) :
     4 * (B u v).re = B.hermitianQuad (u + v) - B.hermitianQuad (u - v) := by
   rw [hB.hermitianQuad_add, hB.hermitianQuad_sub]; ring
+
 /-- Imaginary part of the complex Hermitian polarization identity (cleared of denominators). -/
 theorem IsSymm.four_mul_im_eq_polarization (hB : B.IsSymm) (u v : V) :
     4 * (B u v).im =
@@ -472,10 +488,13 @@ theorem finrank_submodule_add_finrank_hermitianOrthogonal [FiniteDimensional ℂ
 
 /-- The **generalized ball** `{[v] ∈ ℙ ℂ V | 0 < (B v v).re}` of `B`. -/
 def generalizedBall : Set (ℙ ℂ V) := {p | 0 < B.hermitianQuad p.rep}
+
 /-- Unfolding lemma for `Projectivization.generalizedBall`. -/
 theorem generalizedBall_def : generalizedBall B = {p | 0 < B.hermitianQuad p.rep} := rfl
+
 theorem mem_generalizedBall_iff {p : ℙ ℂ V} :
     p ∈ generalizedBall B ↔ 0 < B.hermitianQuad p.rep := Iff.rfl
+
 @[simp, grind =] theorem mk_mem_generalizedBall_iff {v : V} (hv : v ≠ 0) :
     mk ℂ v hv ∈ generalizedBall B ↔ 0 < B.hermitianQuad v := by
   rw [mem_generalizedBall_iff]; obtain ⟨a, ha⟩ := exists_smul_eq_mk_rep ℂ v hv
@@ -484,12 +503,15 @@ theorem mem_generalizedBall_iff {p : ℙ ℂ V} :
 
 /-- The **negative generalized ball** `{[v] ∈ ℙ ℂ V | (B v v).re < 0}` of `B`. -/
 def generalizedNegBall : Set (ℙ ℂ V) := {p | B.hermitianQuad p.rep < 0}
+
 /-- Unfolding lemma for `Projectivization.generalizedNegBall`. -/
 theorem generalizedNegBall_def : generalizedNegBall B = {p | B.hermitianQuad p.rep < 0} := rfl
+
 /-- The negative generalized ball of `B` equals the generalized ball of `-B`. -/
 theorem generalizedNegBall_eq_generalizedBall_neg :
     generalizedNegBall B = generalizedBall (-B) := by
   ext p; simp [generalizedNegBall_def, generalizedBall_def]
+
 @[simp, grind =] theorem mk_mem_generalizedNegBall_iff {v : V} (hv : v ≠ 0) :
     mk ℂ v hv ∈ generalizedNegBall B ↔ B.hermitianQuad v < 0 := by
   rw [generalizedNegBall_eq_generalizedBall_neg, mk_mem_generalizedBall_iff,
@@ -498,16 +520,20 @@ theorem generalizedNegBall_eq_generalizedBall_neg :
 /-- The **generalized ball boundary** (isotropic quadric) `{[v] ∈ ℙ ℂ V | (B v v).re = 0}` of `B`.
 For Hermitian `B.IsSymm`, this coincides with `{[v] | B v v = 0}`. -/
 def generalizedBallBoundary : Set (ℙ ℂ V) := {p | B.hermitianQuad p.rep = 0}
+
 /-- Unfolding lemma for `Projectivization.generalizedBallBoundary`. -/
 theorem generalizedBallBoundary_def :
     generalizedBallBoundary B = {p | B.hermitianQuad p.rep = 0} := rfl
+
 theorem mem_generalizedBallBoundary_iff {p : ℙ ℂ V} :
     p ∈ generalizedBallBoundary B ↔ B.hermitianQuad p.rep = 0 := Iff.rfl
+
 @[simp, grind =] theorem mk_mem_generalizedBallBoundary_iff {v : V} (hv : v ≠ 0) :
     mk ℂ v hv ∈ generalizedBallBoundary B ↔ B.hermitianQuad v = 0 := by
   rw [mem_generalizedBallBoundary_iff]; obtain ⟨a, ha⟩ := exists_smul_eq_mk_rep ℂ v hv
   rw [← ha, Units.smul_def, LinearMap.hermitianQuad_smul]
   simp [(Complex.normSq_pos.mpr a.ne_zero).ne']
+
 /-- For a Hermitian form `B.IsSymm`, `[v]` lies in `generalizedBallBoundary B` iff `B v v = 0`. -/
 theorem mk_mem_generalizedBallBoundary_iff_apply_self_eq_zero
     {B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ} (hB : B.IsSymm) {v : V} (hv : v ≠ 0) :
@@ -546,9 +572,11 @@ namespace Subspace
 respect to `B` if `L.submodule` is totally isotropic for `B`. -/
 def IsNull (L : Subspace ℂ V) (B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ) : Prop :=
   L.submodule.IsTotallyIsotropic B
+
 /-- Unfolding lemma for `Projectivization.Subspace.IsNull`. -/
 theorem isNull_def (L : Subspace ℂ V) (B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ) :
     L.IsNull B = L.submodule.IsTotallyIsotropic B := rfl
+
 theorem isNull_iff {L : Subspace ℂ V} {B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ} :
     L.IsNull B ↔ L.submodule.IsTotallyIsotropic B := Iff.rfl
 
@@ -573,6 +601,7 @@ theorem isNull_iff_subset_generalizedBallBoundary {L : Subspace ℂ V}
 
 @[simp] theorem isNull_bot (B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ) : (⊥ : Subspace ℂ V).IsNull B := by
   rw [isNull_iff, submodule.map_bot]; exact Submodule.isTotallyIsotropic_bot B
+
 /-- Nullity of projective subspaces is downward-closed under subspace inclusion. -/
 theorem IsNull.mono {L₁ L₂ : Subspace ℂ V} {B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ}
     (h : L₂.IsNull B) (hle : L₁ ≤ L₂) : L₁.IsNull B :=
@@ -674,16 +703,19 @@ variable [IsTopologicalAddGroup V] [ContinuousSMul ℂ V] [T2Space V] [FiniteDim
 open in `ℙ ℂ V`. -/
 theorem isOpen_generalizedBall (B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ) :
     IsOpen (generalizedBall B) := isOpen_generalizedBall_of_continuous B.continuous_hermitianQuad
+
 /-- On a finite-dimensional Hausdorff complex topological vector space, `generalizedNegBall B` is
 open in `ℙ ℂ V`. -/
 theorem isOpen_generalizedNegBall (B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ) :
     IsOpen (generalizedNegBall B) :=
   isOpen_generalizedNegBall_of_continuous B.continuous_hermitianQuad
+
 /-- On a finite-dimensional Hausdorff complex topological vector space, `generalizedBallBoundary B`
 is closed in `ℙ ℂ V`. -/
 theorem isClosed_generalizedBallBoundary (B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ) :
     IsClosed (generalizedBallBoundary B) :=
   isClosed_generalizedBallBoundary_of_continuous B.continuous_hermitianQuad
+
 /-- On a finite-dimensional Hausdorff complex topological vector space, if `B` is Hermitian and
 admits a positive vector, then `frontier (generalizedBall B) = generalizedBallBoundary B`. -/
 theorem frontier_generalizedBall {B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ} (hB : B.IsSymm)
@@ -707,11 +739,13 @@ variable {V V' : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup V'] [Modul
 back to `indefiniteHermitianForm r s t`. -/
 def HasHermitianSignature (B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ) (r s t : ℕ) : Prop :=
   ∃ e : (Fin (r + s + t) → ℂ) ≃ₗ[ℂ] V, ∀ z w, B (e z) (e w) = indefiniteHermitianForm r s t z w
+
 /-- Unfolding lemma for `LinearMap.HasHermitianSignature`. -/
 theorem hasHermitianSignature_def (B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ) (r s t : ℕ) :
     B.HasHermitianSignature r s t =
       ∃ e : (Fin (r + s + t) → ℂ) ≃ₗ[ℂ] V,
         ∀ z w, B (e z) (e w) = indefiniteHermitianForm r s t z w := rfl
+
 theorem hasHermitianSignature_iff {B : V →ₛₗ[starRingEnd ℂ] V →ₗ[ℂ] ℂ} {r s t : ℕ} :
     B.HasHermitianSignature r s t ↔
       ∃ e : (Fin (r + s + t) → ℂ) ≃ₗ[ℂ] V,
@@ -738,9 +772,11 @@ theorem HasHermitianSignature.isSymm (hB : B.HasHermitianSignature r s t) : B.Is
   obtain ⟨e, he⟩ := hB; refine ⟨fun x y ↦ ?_⟩
   obtain ⟨z, rfl⟩ := e.surjective x; obtain ⟨w, rfl⟩ := e.surjective y
   rw [he, he]; exact (isSymm_indefiniteHermitianForm r s t).eq z w
+
 /-- A form with Hermitian signature `(r, s, t)` is reflexive. -/
 theorem HasHermitianSignature.isRefl (hB : B.HasHermitianSignature r s t) : B.IsRefl :=
   hB.isSymm.isRefl
+
 /-- A space carrying a form of Hermitian signature `(r, s, t)` is finite-dimensional. -/
 theorem HasHermitianSignature.finiteDimensional (hB : B.HasHermitianSignature r s t) :
     FiniteDimensional ℂ V := by obtain ⟨e, _⟩ := hB; exact Module.Finite.equiv e
@@ -1153,16 +1189,22 @@ theorem hermitianOrthoComplProj_def :
 
 @[simp, grind =] theorem hermitianOrthoProj_apply_left (w : W) :
     B.hermitianOrthoProj hW w = w := Submodule.projectionOnto_apply_left _ w
+
 @[simp, grind =] theorem hermitianOrthoProj_apply_right (u : W.orthogonalBilin B) :
     B.hermitianOrthoProj hW u = 0 := Submodule.projectionOnto_apply_right _ u
+
 @[simp, grind =] theorem hermitianOrthoComplProj_apply_left (w : W) :
     B.hermitianOrthoComplProj hW w = 0 := Submodule.projectionOnto_apply_right _ w
+
 @[simp, grind =] theorem hermitianOrthoComplProj_apply_right (u : W.orthogonalBilin B) :
     B.hermitianOrthoComplProj hW u = u := Submodule.projectionOnto_apply_left _ u
+
 @[simp] theorem ker_hermitianOrthoProj :
     LinearMap.ker (B.hermitianOrthoProj hW) = W.orthogonalBilin B := Submodule.ker_projectionOnto _
+
 @[simp] theorem ker_hermitianOrthoComplProj :
     LinearMap.ker (B.hermitianOrthoComplProj hW) = W := Submodule.ker_projectionOnto _
+
 @[simp] theorem coe_hermitianOrthoProj_add_coe_hermitianOrthoComplProj (v : V) :
     (B.hermitianOrthoProj hW v : V) + (B.hermitianOrthoComplProj hW v : V) = v :=
   Submodule.projection_add_projection_eq_self _ v

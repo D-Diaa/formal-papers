@@ -43,26 +43,36 @@ local notation "T𝔼" n:max => EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ
 section PrivateHelpers
 private abbrev SlitSet {E : Type*} [Zero E] (U : Set E) : Set (E × E) :=
   U ×ˢ ({(0 : E)}ᶜ : Set E)
+
 private noncomputable abbrev stdE {n : ℕ} (i : Fin n) : 𝔼 n := EuclideanSpace.single i (1 : ℝ)
+
 private noncomputable abbrev coordProj {n : ℕ} (k : Fin n) : 𝔼 n →L[ℝ] ℝ :=
   EuclideanSpace.proj (𝕜 := ℝ) k
+
 private lemma openSlit {E : Type*} [NormedAddCommGroup E] {U : Set E} (hU : IsOpen U) :
     IsOpen (SlitSet U) := hU.prod isOpen_compl_singleton
+
 private lemma mem_nhds_slit {E : Type*} [NormedAddCommGroup E] {U : Set E} (hU : IsOpen U)
     {x y : E} (hx : x ∈ U) (hy : y ≠ 0) : SlitSet U ∈ 𝓝 (x, y) :=
   (openSlit hU).mem_nhds (show (x, y) ∈ SlitSet U from ⟨hx, hy⟩)
+
 private lemma fin1_eta {α : Type*} (v : Fin 1 → α) : v = ![v 0] :=
   funext fun i ↦ by fin_cases i; rfl
+
 private lemma fin2_eta {α : Type*} (v : Fin 2 → α) : v = ![v 0, v 1] :=
   funext fun i ↦ by fin_cases i <;> rfl
+
 private lemma vecCons_fin0_eq {α : Type*} (a : α) (w : Fin 0 → α) : Matrix.vecCons a w = ![a] :=
   funext fun i ↦ by fin_cases i; rfl
+
 private lemma evEq_slit {E G : Type*} [NormedAddCommGroup E] {U : Set E} (hU : IsOpen U)
     {x y : E} (hx : x ∈ U) (hy : y ≠ 0) {f g : E × E → G}
     (h : ∀ z ∈ U, ∀ w ≠ 0, f (z, w) = g (z, w)) : f =ᶠ[𝓝 (x, y)] g :=
   Filter.eventually_of_mem (mem_nhds_slit hU hx hy) fun q hq ↦ h q.1 hq.1 q.2 hq.2
+
 private lemma vec_eq_sum_stdE {n : ℕ} (v : 𝔼 n) : v = ∑ i : Fin n, v i • stdE i := by
   ext k; simp [stdE, EuclideanSpace.single, Pi.single_apply]
+
 private lemma fderiv_prod_split {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup G] [NormedSpace ℝ G] {g : E × E → G} {x y : E}
     (hg : DifferentiableAt ℝ g (x, y)) (u v : E) :
@@ -79,6 +89,7 @@ private lemma fderiv_prod_split {E G : Type*} [NormedAddCommGroup E] [NormedSpac
   rw [show (u, v) = ContinuousLinearMap.inl ℝ E E u + ContinuousLinearMap.inr ℝ E E v from
     Prod.ext (by simp) (by simp), map_add, DFunLike.congr_fun hL.fderiv u,
     DFunLike.congr_fun hR.fderiv v]; rfl
+
 private lemma contDiffOn_fy {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup G] [NormedSpace ℝ G] {S : Set (E × E)} (hS : IsOpen S)
     {f : E × E → G} (hf : ContDiffOn ℝ ∞ f S) :
@@ -89,6 +100,7 @@ private lemma contDiffOn_fy {E G : Type*} [NormedAddCommGroup E] [NormedSpace �
   have hd := (hf.contDiffAt (hS.mem_nhds hp)).differentiableAt (by simp)
   exact (hd.hasFDerivAt.comp p.2 (((hasFDerivAt_const p.1 p.2).prodMk
     (hasFDerivAt_id p.2)).congr_fderiv (ContinuousLinearMap.ext fun _ ↦ rfl))).fderiv
+
 private lemma contDiffOn_sprayDiv_uncurry {n : ℕ} {F : 𝔼 n → 𝔼 n → ℝ} {U : Set (𝔼 n)}
     (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) :
     ContDiffOn ℝ ∞ (fun p : T𝔼 n ↦ sprayDiv F p.1 p.2) (SlitSet U) := by
@@ -97,6 +109,7 @@ private lemma contDiffOn_sprayDiv_uncurry {n : ℕ} {F : 𝔼 n → 𝔼 n → �
   exact ContDiffOn.sum fun m _ ↦
     ((coordProj m).comp (ContinuousLinearMap.apply ℝ (𝔼 n) (stdE m))).contDiff.comp_contDiffOn
       (hF.contDiffOn_uncurry_nonlinearConn hU)
+
 private lemma differentiableAt_fderiv_sCurvatureWith_c2 {n : ℕ} {σ : 𝔼 n → ℝ}
     {F : 𝔼 n → 𝔼 n → ℝ} {U : Set (𝔼 n)} (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (hσ_cd : ContDiffOn ℝ 2 σ U) (hσ_pos : ∀ z ∈ U, 0 < σ z) {x y : 𝔼 n}
@@ -121,18 +134,21 @@ private lemma differentiableAt_fderiv_sCurvatureWith_c2 {n : ℕ} {σ : 𝔼 n �
       (isOpen_compl_singleton.mem_nhds hw)).differentiableAt (by simp)
   rw [hev.fderiv_eq, fderiv_fun_sub hSw (fderiv ℝ (fun u ↦ Real.log (σ u)) z).differentiableAt,
     (fderiv ℝ (fun u ↦ Real.log (σ u)) z).hasFDerivAt.fderiv]; rfl
+
 private lemma meanBerwaldCurvature_symm {n : ℕ} {F : 𝔼 n → 𝔼 n → ℝ} {U : Set (𝔼 n)}
     (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) {x y : 𝔼 n}
     (hx : x ∈ U) (hy : y ≠ 0) (u v : 𝔼 n) :
     meanBerwaldCurvature F x y u v = meanBerwaldCurvature F x y v u := by
   simp only [meanBerwaldCurvature_apply]; congr 1
   exact Finset.sum_congr rfl fun i _ ↦ by rw [hF.berwaldCurvature_symm_23 hU hx hy]
+
 private lemma meanBerwaldCurvature_apply_self_right_aux {n : ℕ} {F : 𝔼 n → 𝔼 n → ℝ}
     {U : Set (𝔼 n)} (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) {x y : 𝔼 n}
     (hx : x ∈ U) (hy : y ≠ 0) (v : 𝔼 n) : meanBerwaldCurvature F x y v y = 0 := by
   rw [meanBerwaldCurvature_apply, Finset.sum_eq_zero fun i _ ↦ by
     rw [hF.berwaldCurvature_symm_13 hU hx hy, hF.berwaldCurvature_apply_self hU hx hy]; rfl,
     mul_zero]
+
 private lemma meanBerwaldMatrix_mulVec_self_aux {n : ℕ} {F : 𝔼 n → 𝔼 n → ℝ} {U : Set (𝔼 n)}
     (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) {x y : 𝔼 n} (hx : x ∈ U) (hy : y ≠ 0) :
     meanBerwaldMatrix F x y *ᵥ y.ofLp = 0 := by
@@ -141,6 +157,7 @@ private lemma meanBerwaldMatrix_mulVec_self_aux {n : ℕ} {F : 𝔼 n → 𝔼 n
       meanBerwaldCurvature F x y (stdE i) (∑ j : Fin n, y j • stdE j) := by
     rw [map_sum]; exact Finset.sum_congr rfl fun j _ ↦ by rw [map_smul, smul_eq_mul, mul_comm]
   rw [hs, ← vec_eq_sum_stdE y, meanBerwaldCurvature_apply_self_right_aux hU hF hx hy]
+
 private lemma contDiffOn_matrix_det {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {m : ℕ} {S : Set V} {A : V → Matrix (Fin m) (Fin m) ℝ}
     (hA : ∀ i j, ContDiffOn ℝ ∞ (fun q ↦ A q i j) S) :
@@ -152,6 +169,7 @@ private lemma contDiffOn_matrix_det {V : Type*} [NormedAddCommGroup V] [NormedSp
     | empty => simpa using contDiffOn_const (c := (1 : ℝ))
     | insert a s ha ih => simp_rw [Finset.prod_insert ha]; exact (hA (σ a) a).mul ih
   exact hp Finset.univ
+
 private lemma contDiffOn_fundamentalMatrix_entry {n : ℕ} {F : 𝔼 n → 𝔼 n → ℝ} {U : Set (𝔼 n)}
     (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) (i j : Fin n) :
     ContDiffOn ℝ ∞ (fun p : T𝔼 n ↦ fundamentalMatrix (F p.1) p.2 i j) (SlitSet U) := by
@@ -159,6 +177,7 @@ private lemma contDiffOn_fundamentalMatrix_entry {n : ℕ} {F : 𝔼 n → 𝔼 
   have hg := contDiffOn_fy hS (contDiffOn_fy hS ((contDiffOn_const (c :=
     (1 / 2 : ℝ))).mul (hF.1.pow 2)))
   exact ((hg.clm_apply contDiffOn_const).clm_apply contDiffOn_const).congr fun p _ ↦ rfl
+
 private lemma contDiffOn_fundamentalMatrix_inv_entry {n : ℕ} {F : 𝔼 n → 𝔼 n → ℝ} {U : Set (𝔼 n)}
     (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) (i j : Fin n) :
     ContDiffOn ℝ ∞ (fun p : T𝔼 n ↦ (fundamentalMatrix (F p.1) p.2)⁻¹ i j) (SlitSet U) := by
@@ -176,6 +195,7 @@ private lemma contDiffOn_fundamentalMatrix_inv_entry {n : ℕ} {F : 𝔼 n → �
       by_cases h0 : (fundamentalMatrix (F p.1) p.2).det = 0 <;> simp [smul_eq_mul, Ring.inverse, h0]
   rw [heq]
   exact (hdet.inv fun p hp ↦ ((hF.2 p.1 hp.1).fundamentalMatrix_posDef hp.2).det_pos.ne').mul hadj
+
 private lemma contDiffOn_meanBerwaldCurvature {n : ℕ} {F : 𝔼 n → 𝔼 n → ℝ} {U : Set (𝔼 n)}
     (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) :
     ContDiffOn ℝ ∞ (uncurry (meanBerwaldCurvature F)) (SlitSet U) := by
@@ -183,6 +203,7 @@ private lemma contDiffOn_meanBerwaldCurvature {n : ℕ} {F : 𝔼 n → 𝔼 n �
   have hD2S := contDiffOn_fy hS (contDiffOn_fy hS (contDiffOn_sprayDiv_uncurry hU hF))
   exact ((contDiffOn_const (c := (1 / 2 : ℝ))).smul hD2S).congr fun p hp ↦ by
     ext u v; exact meanBerwaldCurvature_eq_half_fderiv2_sprayDiv hU hF hp.1 hp.2 u v
+
 private lemma differentiableAt_frolicherNijenhuisAlphaWith {n : ℕ} {σ : 𝔼 n → ℝ}
     {F : 𝔼 n → 𝔼 n → ℝ} {U : Set (𝔼 n)} (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (hσ_cd : ContDiffOn ℝ ∞ σ U) (hσ_pos : ∀ z ∈ U, 0 < σ z) {x y : 𝔼 n}
@@ -209,10 +230,12 @@ private lemma differentiableAt_frolicherNijenhuisAlphaWith {n : ℕ} {σ : 𝔼 
   refine (L₁.differentiableAt.comp (x, y) (hcomp.sub hτ_d)).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun p ↦ ?_)
   ext v; rw [fin1_eta v, frolicherNijenhuisAlphaWith_apply]; rfl
+
 private lemma geodesicSprayDeriv_const {n : ℕ} {F : 𝔼 n → 𝔼 n → ℝ} {x y : 𝔼 n} (c : ℝ) :
     geodesicSprayDeriv F (fun _ _ ↦ c) x y = 0 := by
   rw [geodesicSprayDeriv_apply, show uncurry (fun (_ _ : 𝔼 n) ↦ c) = fun _ ↦ c from rfl,
     fderiv_const_apply]; rfl
+
 private lemma geodesicSprayDeriv_mul {n : ℕ} {F : 𝔼 n → 𝔼 n → ℝ} {x y : 𝔼 n}
     {f g : 𝔼 n → 𝔼 n → ℝ} (hf : DifferentiableAt ℝ (uncurry f) (x, y))
     (hg : DifferentiableAt ℝ (uncurry g) (x, y)) :
@@ -223,11 +246,13 @@ private lemma geodesicSprayDeriv_mul {n : ℕ} {F : 𝔼 n → 𝔼 n → ℝ} {
   simp only [add_apply, smul_apply, smul_eq_mul] at h
   change fderiv ℝ (uncurry f * uncurry g) (x, y) _ = _
   rw [h]; simp only [geodesicSprayDeriv_apply, Function.uncurry_apply_pair]; ring
+
 private lemma geodesicSprayDeriv_const_mul {n : ℕ} {F : 𝔼 n → 𝔼 n → ℝ} {x y : 𝔼 n}
     {f : 𝔼 n → 𝔼 n → ℝ} (c : ℝ) (hf : DifferentiableAt ℝ (uncurry f) (x, y)) :
     geodesicSprayDeriv F (fun z w ↦ c * f z w) x y = c * geodesicSprayDeriv F f x y := by
   rw [geodesicSprayDeriv_mul (differentiableAt_const c) hf, geodesicSprayDeriv_const, zero_mul,
     zero_add]
+
 private lemma geodesicSprayDeriv_sum {n : ℕ} {ι : Type*} {F : 𝔼 n → 𝔼 n → ℝ} {x y : 𝔼 n}
     {s : Finset ι} {f : ι → 𝔼 n → 𝔼 n → ℝ}
     (hf : ∀ i ∈ s, DifferentiableAt ℝ (uncurry (f i)) (x, y)) :
@@ -256,6 +281,7 @@ theorem horizExtDerivVertS_eq_horizVertMixedSCurvature (hU : IsOpen U)
     horizFDeriv_apply, horizLift_apply, horizLift_apply, fderiv_prod_split hd,
     fderiv_prod_split hd]
   simp only [add_apply, map_neg, neg_apply, sub_eq_add_neg]
+
 /-- On smooth data, `horizExtDerivVertS σ F x y = 0` iff `horizVertMixedSCurvature σ F x y = 0`. -/
 theorem horizExtDerivVertS_eq_zero_iff (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (hσ_cd : ContDiffOn ℝ 2 σ U) (hσ_pos : ∀ z ∈ U, 0 < σ z) (hx : x ∈ U) (hy : y ≠ 0) :
@@ -268,6 +294,7 @@ theorem horizExtDerivVertS_eq_zero_iff (hU : IsOpen U) (hF : IsSmoothFinslerMetr
   · ext v
     rw [fin2_eta v, horizExtDerivVertS_eq_horizVertMixedSCurvature hU hF hσ_cd hσ_pos hx hy, h]
     simp
+
 /-- On smooth data, the Euler--Lagrange $S$-curvature `1`-form evaluates to
 `2 * chiCurvatureWith`. -/
 theorem eulerLagrangeSCurvatureWith_eq_two_chiCurvatureWith (hU : IsOpen U)
@@ -302,6 +329,7 @@ theorem eulerLagrangeSCurvatureWith_eq_two_chiCurvatureWith (hU : IsOpen U)
     meanBerwaldCurvature_apply_self_right_aux hU hF hx hy, sub_zero, smul_zero, add_zero,
     horizVertMixedSCurvature_apply_self hU hF (hσ_cd.of_le (by simp)) hσ_pos hx hy]
   simp only [smul_apply, smul_eq_mul]
+
 /-- On smooth data, `eulerLagrangeSCurvatureWith` vanishes iff `chiCurvatureWith` vanishes. -/
 theorem eulerLagrangeSCurvatureWith_eq_zero_iff (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (hσ_cd : ContDiffOn ℝ ∞ σ U) (hσ_pos : ∀ z ∈ U, 0 < σ z) (hx : x ∈ U) (hy : y ≠ 0) :
@@ -348,6 +376,7 @@ theorem chiCurvatureWith_eq_zero_tfae (hU : IsOpen U) (hF : IsSmoothFinslerMetri
   tfae_have 2 ↔ 3 := htfae.out 2 3
   tfae_have 3 ↔ 4 := (htfae.out 3 4).trans h4.symm
   tfae_finish
+
 /-- On open `U` with `C²` positive density `σ`, vanishing $\chi$-curvature on `U ×ˢ {0}ᶜ` is
 equivalent to vanishing `horizVertMixedSCurvature` on `U ×ˢ {0}ᶜ`. -/
 theorem chiCurvatureWith_eq_zero_iff_horizVertMixedSCurvature_eq_zero (hU : IsOpen U)
@@ -382,16 +411,19 @@ in the standard basis is `scaledMeanBerwaldEndoMatrix F x y`. -/
   ((WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).symm.toLinearMap.comp
     ((scaledMeanBerwaldEndoMatrix F x y).mulVecLin.comp
       (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).toLinearMap)).toContinuousLinearMap
+
 /-- Definitional formula for `meanBerwaldEndomorphism`. -/
 theorem meanBerwaldEndomorphism_def (F : 𝔼 n → 𝔼 n → ℝ) (x y : 𝔼 n) :
     meanBerwaldEndomorphism F x y =
       ((WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).symm.toLinearMap.comp
         ((scaledMeanBerwaldEndoMatrix F x y).mulVecLin.comp
           (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).toLinearMap)).toContinuousLinearMap := rfl
+
 /-- Evaluation formula for `meanBerwaldEndomorphism`. -/
 @[simp, grind =] theorem meanBerwaldEndomorphism_apply (F : 𝔼 n → 𝔼 n → ℝ) (x y u : 𝔼 n) :
     meanBerwaldEndomorphism F x y u =
       WithLp.toLp 2 (scaledMeanBerwaldEndoMatrix F x y *ᵥ u.ofLp) := rfl
+
 /-- In the standard basis of `𝔼 n`, `meanBerwaldEndomorphism F x y` has matrix
 `scaledMeanBerwaldEndoMatrix F x y`. -/
 theorem meanBerwaldEndomorphism_toMatrix_eq (F : 𝔼 n → 𝔼 n → ℝ) (x y : 𝔼 n) :
@@ -405,6 +437,7 @@ theorem meanBerwaldEndomorphism_toMatrix_eq (F : 𝔼 n → 𝔼 n → ℝ) (x y
     EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_repr]
   change (scaledMeanBerwaldEndoMatrix F x y *ᵥ (stdE j).ofLp) i = _
   simp [mulVec, dotProduct, stdE]
+
 /-- Raising/lowering identity: `g_y(A u, v) = 2 * F(x, y) * E(x, y)(u, v)`. -/
 theorem fundamentalTensor_meanBerwaldEndomorphism {F : 𝔼 n → 𝔼 n → ℝ} {U : Set (𝔼 n)}
     (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) {x y : 𝔼 n} (hx : x ∈ U) (hy : y ≠ 0)
@@ -436,19 +469,24 @@ theorem fundamentalTensor_meanBerwaldEndomorphism {F : 𝔼 n → 𝔼 n → ℝ
         (∑ j : Fin n, meanBerwaldMatrix F x y i j * u.ofLp j) * v.ofLp i by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ ↦ by ring,
     hE, meanBerwaldCurvature_symm hU hF hx hy]
+
 /-- Power-trace spectral invariant `f_a(x, y) = tr((2 F g⁻¹ E)^a)`. -/
 @[expose] noncomputable def firstIntegralPowerTrace (F : 𝔼 n → 𝔼 n → ℝ) (x y : 𝔼 n) (a : ℕ) : ℝ :=
   ((scaledMeanBerwaldEndoMatrix F x y) ^ a).trace
+
 /-- Definitional formula for `firstIntegralPowerTrace`. -/
 theorem firstIntegralPowerTrace_def (F : 𝔼 n → 𝔼 n → ℝ) (x y : 𝔼 n) (a : ℕ) :
     firstIntegralPowerTrace F x y a = ((scaledMeanBerwaldEndoMatrix F x y) ^ a).trace := rfl
+
 /-- Evaluation formula for `firstIntegralPowerTrace`. -/
 theorem firstIntegralPowerTrace_apply (F : 𝔼 n → 𝔼 n → ℝ) (x y : 𝔼 n) (a : ℕ) :
     firstIntegralPowerTrace F x y a = ((scaledMeanBerwaldEndoMatrix F x y) ^ a).trace := rfl
+
 /-- At `a = 0`, `firstIntegralPowerTrace F x y 0 = n`. -/
 @[simp] theorem firstIntegralPowerTrace_zero (F : 𝔼 n → 𝔼 n → ℝ) (x y : 𝔼 n) :
     firstIntegralPowerTrace F x y 0 = (n : ℝ) := by
   simp [firstIntegralPowerTrace_apply, Matrix.trace]
+
 /-- `firstIntegralPowerTrace F x y a` equals the linear-map trace of
 `(meanBerwaldEndomorphism F x y) ^ a`. -/
 theorem firstIntegralPowerTrace_eq_linearMap_trace (F : 𝔼 n → 𝔼 n → ℝ) (x y : 𝔼 n) (a : ℕ) :
@@ -473,10 +511,12 @@ theorem scaledMeanBerwaldEndoMatrix_mulVec_self (hU : IsOpen U) (hF : IsSmoothFi
     (hx : x ∈ U) (hy : y ≠ 0) : scaledMeanBerwaldEndoMatrix F x y *ᵥ y.ofLp = 0 := by
   rw [scaledMeanBerwaldEndoMatrix_def, smul_mulVec, ← mulVec_mulVec,
     meanBerwaldMatrix_mulVec_self_aux hU hF hx hy, mulVec_zero, smul_zero]
+
 /-- Radial annihilation of `meanBerwaldEndomorphism`: `A(x, y)(y) = 0`. -/
 theorem meanBerwaldEndomorphism_apply_self (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (hx : x ∈ U) (hy : y ≠ 0) : meanBerwaldEndomorphism F x y y = 0 := by
   rw [meanBerwaldEndomorphism_apply, scaledMeanBerwaldEndoMatrix_mulVec_self hU hF hx hy]; rfl
+
 /-- Since `y ≠ 0` lies in `ker(A)`, the determinant of `scaledMeanBerwaldEndoMatrix` vanishes. -/
 theorem det_scaledMeanBerwaldEndoMatrix_eq_zero (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (hx : x ∈ U) (hy : y ≠ 0) : (scaledMeanBerwaldEndoMatrix F x y).det = 0 := by
@@ -484,20 +524,24 @@ theorem det_scaledMeanBerwaldEndoMatrix_eq_zero (hU : IsOpen U) (hF : IsSmoothFi
   exact Matrix.charpolyShiftCoeff_self_eq_zero_of_mulVec_eq_zero
     (fun h ↦ hy (by ext i; exact congrFun h i))
     (scaledMeanBerwaldEndoMatrix_mulVec_self hU hF hx hy)
+
 /-- Zeroth characteristic polynomial coefficient: `g_0 = 1`. -/
 @[simp] theorem firstIntegralCharpolyCoeff_zero (F : 𝔼 n → 𝔼 n → ℝ) (x y : 𝔼 n) :
     firstIntegralCharpolyCoeff F x y 0 = 1 := by
   rw [firstIntegralCharpolyCoeff_def, Matrix.charpolyShiftCoeff_zero]
+
 /-- First characteristic polynomial coefficient equals the first power trace: `g_1 = f_1`. -/
 theorem firstIntegralCharpolyCoeff_one (F : 𝔼 n → 𝔼 n → ℝ) (x y : 𝔼 n) :
     firstIntegralCharpolyCoeff F x y 1 = firstIntegralPowerTrace F x y 1 := by
   rw [firstIntegralCharpolyCoeff_def, Matrix.charpolyShiftCoeff_one, firstIntegralPowerTrace_apply,
     pow_one]
+
 /-- Top characteristic polynomial coefficient vanishes: `g_n = det(A) = 0`. -/
 theorem firstIntegralCharpolyCoeff_self (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (hx : x ∈ U) (hy : y ≠ 0) : firstIntegralCharpolyCoeff F x y n = 0 := by
   rw [firstIntegralCharpolyCoeff_def, Matrix.charpolyShiftCoeff_self,
     det_scaledMeanBerwaldEndoMatrix_eq_zero hU hF hx hy]
+
 /-- Positive `0`-homogeneity of `scaledMeanBerwaldEndoMatrix F x` on `{0}ᶜ`. -/
 theorem isPosHomogeneousOn_scaledMeanBerwaldEndoMatrix (hU : IsOpen U)
     (hF : IsSmoothFinslerMetricOn F U) (hx : x ∈ U) :
@@ -514,6 +558,7 @@ theorem isPosHomogeneousOn_scaledMeanBerwaldEndoMatrix (hU : IsOpen U)
   rw [Real.rpow_zero, one_smul, scaledMeanBerwaldEndoMatrix_def, scaledMeanBerwaldEndoMatrix_def,
     hFx.smul_pos ht y, hg, hE, Matrix.mul_smul, smul_smul]
   congr 1; field_simp [ht.ne']
+
 /-- Positive `0`-homogeneity of `firstIntegralPowerTrace F x · a`. -/
 theorem firstIntegralPowerTrace_smul_pos (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (hx : x ∈ U) (hy : y ≠ 0) {t : ℝ} (ht : 0 < t) (a : ℕ) :
@@ -521,6 +566,7 @@ theorem firstIntegralPowerTrace_smul_pos (hU : IsOpen U) (hF : IsSmoothFinslerMe
   have hA := isPosHomogeneousOn_scaledMeanBerwaldEndoMatrix hU hF hx hy ht
   rw [Real.rpow_zero, one_smul] at hA
   rw [firstIntegralPowerTrace_apply, firstIntegralPowerTrace_apply, hA]
+
 /-- Positive `0`-homogeneity of `firstIntegralCharpolyCoeff F x · a`. -/
 theorem firstIntegralCharpolyCoeff_smul_pos (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (hx : x ∈ U) (hy : y ≠ 0) {t : ℝ} (ht : 0 < t) (a : ℕ) :
@@ -528,11 +574,13 @@ theorem firstIntegralCharpolyCoeff_smul_pos (hU : IsOpen U) (hF : IsSmoothFinsle
   have hA := isPosHomogeneousOn_scaledMeanBerwaldEndoMatrix hU hF hx hy ht
   rw [Real.rpow_zero, one_smul] at hA
   rw [firstIntegralCharpolyCoeff_def, firstIntegralCharpolyCoeff_def, hA]
+
 /-- Newton--Hessenberg determinant representation: `g_a = newtonDet f a`. -/
 theorem firstIntegralCharpolyCoeff_eq_newtonDet (F : 𝔼 n → 𝔼 n → ℝ) (x y : 𝔼 n) (a : ℕ) :
     firstIntegralCharpolyCoeff F x y a = Matrix.newtonDet (firstIntegralPowerTrace F x y) a := by
   rw [firstIntegralCharpolyCoeff_def]
   exact (Matrix.newtonDet_eq_charpolyShiftCoeff (scaledMeanBerwaldEndoMatrix F x y) a).symm
+
 /-- Smoothness of `scaledMeanBerwaldEndoMatrix F` on `U ×ˢ {0}ᶜ`. -/
 theorem contDiffOn_scaledMeanBerwaldEndoMatrix (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) :
     ContDiffOn ℝ ∞ (uncurry (scaledMeanBerwaldEndoMatrix F)) (U ×ˢ ({(0 : 𝔼 n)}ᶜ : Set (𝔼 n))) := by
@@ -549,6 +597,7 @@ theorem contDiffOn_scaledMeanBerwaldEndoMatrix (hU : IsOpen U) (hF : IsSmoothFin
         ((hE.clm_apply contDiffOn_const).clm_apply contDiffOn_const))
   exact (e.contDiff.comp_contDiffOn (contDiffOn_pi.mpr fun i ↦ contDiffOn_pi.mpr fun j ↦
     hEntry i j)).congr fun p _ ↦ by ext i j; rfl
+
 /-- Smoothness of `meanBerwaldEndomorphism F` on `U ×ˢ {0}ᶜ`. -/
 theorem contDiffOn_meanBerwaldEndomorphism (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) :
     ContDiffOn ℝ ∞ (uncurry (meanBerwaldEndomorphism F)) (U ×ˢ ({(0 : 𝔼 n)}ᶜ : Set (𝔼 n))) := by
@@ -559,6 +608,7 @@ theorem contDiffOn_meanBerwaldEndomorphism (hU : IsOpen U) (hF : IsSmoothFinsler
       map_smul' := fun _ _ ↦ by ext u i; simp }
   exact Φ.toContinuousLinearMap.contDiff.comp_contDiffOn
     (contDiffOn_scaledMeanBerwaldEndoMatrix hU hF)
+
 /-- Smoothness of `firstIntegralPowerTrace F · · a` on `U ×ˢ {0}ᶜ`. -/
 theorem contDiffOn_firstIntegralPowerTrace (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (a : ℕ) :
@@ -581,6 +631,7 @@ theorem contDiffOn_firstIntegralPowerTrace (hU : IsOpen U) (hF : IsSmoothFinsler
       exact ContDiffOn.sum fun r _ ↦ (ih i r).mul (hEntry r j)
   simp_rw [firstIntegralPowerTrace_apply, Matrix.trace, Matrix.diag_apply]
   exact ContDiffOn.sum fun i _ ↦ hPow a i i
+
 /-- Smoothness of `firstIntegralCharpolyCoeff F · · a` on `U ×ˢ {0}ᶜ`. -/
 theorem contDiffOn_firstIntegralCharpolyCoeff (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (a : ℕ) :
@@ -652,6 +703,7 @@ theorem dynamicalCovDerivEndo_meanBerwaldEndomorphism_eq_zero (hU : IsOpen U)
     (fun z hz w hw u v ↦ by
       simp only [B, smul_apply, smul_eq_mul]
       exact (fundamentalTensor_meanBerwaldEndomorphism hU hF hz hw u v).symm) hB0
+
 /-- **First Proof (Dynamical Covariant Derivative Route):** When `χ_σ = 0` on `U ×ˢ {0}ᶜ`, every
 power-trace invariant `f_a` is a first integral of the geodesic spray: `G(f_a) = 0`. -/
 theorem geodesicSprayDeriv_firstIntegralPowerTrace_eq_zero (hU : IsOpen U)
@@ -668,6 +720,7 @@ theorem geodesicSprayDeriv_firstIntegralPowerTrace_eq_zero (hU : IsOpen U)
       LinearMap.trace ℝ (𝔼 n) ((meanBerwaldEndomorphism F z w) ^ a).toLinearMap from
     funext fun z ↦ funext fun w ↦ firstIntegralPowerTrace_eq_linearMap_trace F z w a]
   exact geodesicSprayDeriv_trace_pow_eq_zero_of_dynamicalCovDerivEndo_eq_zero hA_diff hA0 a
+
 private lemma newton_geodesicSprayDeriv_recurrence (hU : IsOpen U)
     (hF : IsSmoothFinslerMetricOn F U) (hx : x ∈ U) (hy : y ≠ 0) (r : ℕ) :
     ((r + 1 : ℕ) : ℝ) * geodesicSprayDeriv F
@@ -699,6 +752,7 @@ private lemma newton_geodesicSprayDeriv_recurrence (hU : IsOpen U)
   refine hG.trans (Finset.sum_congr rfl fun k _ ↦ ?_)
   rw [geodesicSprayDeriv_mul ((differentiableAt_const _).mul (hfd_f k)) (hfd_g (r + 1 - k)),
     geodesicSprayDeriv_const_mul _ (hfd_f k)]; ring
+
 /-- Newton's recurrence transfers `G(f_k) = 0` (for all `k`) to `G(g_a) = 0` (for all `a`). -/
 theorem geodesicSprayDeriv_firstIntegralCharpolyCoeff_eq_zero_of_powerTrace (hU : IsOpen U)
     (hF : IsSmoothFinslerMetricOn F U) (hx : x ∈ U) (hy : y ≠ 0)
@@ -717,6 +771,7 @@ theorem geodesicSprayDeriv_firstIntegralCharpolyCoeff_eq_zero_of_powerTrace (hU 
       rw [Finset.sum_eq_zero fun k hk ↦ by
         rw [Finset.mem_Icc] at hk; rw [hpt k, ih (r + 1 - k) (by omega)]; ring] at hG
       exact (mul_eq_zero.mp hG).resolve_left (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero r))
+
 /-- Under vanishing $\chi$-curvature (`C²` positive density `σ`), every characteristic polynomial
 coefficient `g_a` is a first integral of the geodesic spray: `G(g_a) = 0`. -/
 theorem geodesicSprayDeriv_firstIntegralCharpolyCoeff_eq_zero (hU : IsOpen U)
@@ -725,6 +780,7 @@ theorem geodesicSprayDeriv_firstIntegralCharpolyCoeff_eq_zero (hU : IsOpen U)
     geodesicSprayDeriv F (fun z w ↦ firstIntegralCharpolyCoeff F z w a) x y = 0 :=
   geodesicSprayDeriv_firstIntegralCharpolyCoeff_eq_zero_of_powerTrace hU hF hx hy
     (geodesicSprayDeriv_firstIntegralPowerTrace_eq_zero hU hF hσ_cd hσ_pos hχ hx hy) a
+
 /-- **Second Proof (Invariant `(2n - 1)`-Forms Route):** When `χ_σ = 0` on `U ×ˢ {0}ᶜ` for `n ≥ 1`,
 Reeb invariance of the top sphere forms `Ω_a = g_{n - a} • Ω_F` directly implies `G(g_a) = 0`. -/
 theorem geodesicSprayDeriv_firstIntegralCharpolyCoeff_eq_zero_via_forms (hU : IsOpen U)
@@ -738,6 +794,7 @@ theorem geodesicSprayDeriv_firstIntegralCharpolyCoeff_eq_zero_via_forms (hU : Is
       fun p : T𝔼 n ↦ firstIntegralCharpolyCoeff F p.1 p.2 a from funext fun ⟨_, _⟩ ↦ rfl]
   simpa only [sprayVector_def] using
     fderiv_firstIntegralCharpolyCoeff_sprayVector_eq_zero hU hF hσ_cd hσ_pos hn ha hEL hx hy
+
 /-- Newton's recurrence transfers `G(g_k) = 0` (for `k ≤ n`) to `G(f_a) = 0` (for all `a`). -/
 theorem geodesicSprayDeriv_firstIntegralPowerTrace_eq_zero_of_charpoly (hU : IsOpen U)
     (hF : IsSmoothFinslerMetricOn F U) (hx : x ∈ U) (hy : y ≠ 0)
@@ -776,6 +833,7 @@ theorem geodesicSprayDeriv_firstIntegralPowerTrace_eq_zero_of_charpoly (hU : IsO
       rw [herase, add_zero, Nat.sub_self, firstIntegralCharpolyCoeff_zero, hch_all 0, mul_zero,
         add_zero, mul_one, Nat.add_sub_cancel] at hG
       exact (mul_eq_zero.mp hG.symm).resolve_left (pow_ne_zero r (by norm_num))
+
 /-- When `χ_σ = 0`, every power-trace invariant `f_a` is constant along Finsler geodesics. -/
 theorem const_along_geodesic_firstIntegralPowerTrace (hU : IsOpen U)
     (hF : IsSmoothFinslerMetricOn F U) (hσ_cd : ContDiffOn ℝ 2 σ U) (hσ_pos : ∀ z ∈ U, 0 < σ z)
@@ -791,6 +849,7 @@ theorem const_along_geodesic_firstIntegralPowerTrace (hU : IsOpen U)
         (by simp)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun ⟨_, _⟩ ↦ rfl))
     (fun z hz w hw ↦ geodesicSprayDeriv_firstIntegralPowerTrace_eq_zero hU hF hσ_cd hσ_pos hχ
       hz hw a) ht₁ ht₂
+
 /-- When `χ_σ = 0`, every characteristic polynomial coefficient `g_a` is constant along Finsler
 geodesics. -/
 theorem const_along_geodesic_firstIntegralCharpolyCoeff (hU : IsOpen U)
@@ -807,6 +866,7 @@ theorem const_along_geodesic_firstIntegralCharpolyCoeff (hU : IsOpen U)
         (by simp)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun ⟨_, _⟩ ↦ rfl))
     (fun z hz w hw ↦ geodesicSprayDeriv_firstIntegralCharpolyCoeff_eq_zero hU hF hσ_cd hσ_pos hχ
       hz hw a) ht₁ ht₂
+
 /-- For scalar flag curvature independent of direction (`K(x, y) = κ(x)`), `f_a` is constant along
 geodesics. -/
 theorem IsScalarFlagCurvatureOn.const_along_geodesic_firstIntegralPowerTrace {κ : 𝔼 n → ℝ}
@@ -820,6 +880,7 @@ theorem IsScalarFlagCurvatureOn.const_along_geodesic_firstIntegralPowerTrace {κ
     contDiffOn_const (fun _ _ ↦ zero_lt_one)
     (fun _ hz _ hw ↦ hK.chiCurvatureWith_eq_zero hU hF contDiffOn_const (fun _ _ ↦ zero_lt_one)
       hz hw) hI hγU hγ_ne hγ a ht₁ ht₂
+
 /-- For scalar flag curvature independent of direction (`K(x, y) = κ(x)`), `g_a` is constant along
 geodesics. -/
 theorem IsScalarFlagCurvatureOn.const_along_geodesic_firstIntegralCharpolyCoeff {κ : 𝔼 n → ℝ}
@@ -833,6 +894,7 @@ theorem IsScalarFlagCurvatureOn.const_along_geodesic_firstIntegralCharpolyCoeff 
     contDiffOn_const (fun _ _ ↦ zero_lt_one)
     (fun _ hz _ hw ↦ hK.chiCurvatureWith_eq_zero hU hF contDiffOn_const (fun _ _ ↦ zero_lt_one)
       hz hw) hI hγU hγ_ne hγ a ht₁ ht₂
+
 /-- For constant flag curvature `k`, `f_a` is constant along geodesics. -/
 theorem IsConstantFlagCurvatureOn.const_along_geodesic_firstIntegralPowerTrace {k : ℝ}
     (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) (hK : IsConstantFlagCurvatureOn F U k)
@@ -843,6 +905,7 @@ theorem IsConstantFlagCurvatureOn.const_along_geodesic_firstIntegralPowerTrace {
       firstIntegralPowerTrace F (γ t₂) (deriv γ t₂) a :=
   IsScalarFlagCurvatureOn.const_along_geodesic_firstIntegralPowerTrace hU hF hK hI hγU hγ_ne hγ a
     ht₁ ht₂
+
 /-- For constant flag curvature `k`, `g_a` is constant along geodesics. -/
 theorem IsConstantFlagCurvatureOn.const_along_geodesic_firstIntegralCharpolyCoeff {k : ℝ}
     (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U) (hK : IsConstantFlagCurvatureOn F U k)
@@ -876,6 +939,7 @@ theorem firstIntegralCharpolyCoeff_sub_one_eq_neg_borderedDet_div (hU : IsOpen U
           ((fundamentalMatrix (F x) y).det * firstIntegralCharpolyCoeff F x y (n - 1)) := by
         rw [inv_mul_cancel_left₀ hdet_ne]
     _ = -((fundamentalMatrix (F x) y).det⁻¹) * _ := by rw [h]; ring
+
 /-- Explicit rank-one-perturbation determinant formula for `g_{n - 1}`. -/
 theorem firstIntegralCharpolyCoeff_sub_one_eq_det_div (hU : IsOpen U)
     (hF : IsSmoothFinslerMetricOn F U) (hn : 1 ≤ n) (hx : x ∈ U) (hy : y ≠ 0) :
@@ -890,6 +954,7 @@ theorem firstIntegralCharpolyCoeff_sub_one_eq_det_div (hU : IsOpen U)
     (fun i ↦ partialDeriv (F x) y i) (fun j ↦ partialDeriv (F x) y j)
   rw [firstIntegralCharpolyCoeff_sub_one_eq_neg_borderedDet_div hU hF hn hx hy,
     neg_mul, ← mul_neg, ← hbd]
+
 /-- Sharp Cartan--Landsberg trace formula for `f_1 = g_1`. -/
 theorem firstIntegralPowerTrace_one_eq_cartan_landsberg (hU : IsOpen U)
     (hF : IsSmoothFinslerMetricOn F U) (hσ_pos : ∀ z ∈ U, 0 < σ z) (hx : x ∈ U) (hy : y ≠ 0) :
@@ -912,6 +977,7 @@ theorem firstIntegralPowerTrace_one_eq_cartan_landsberg (hU : IsOpen U)
     rw [meanBerwaldCurvature_symm hU hF hx hy (stdE j) (stdE i),
       meanBerwaldCurvature_eq_half_cartan_landsberg hU hF hσ_pos hx hy (stdE i) (stdE j)]; ring
   simp_rw [stdE] at hterm; simp_rw [hterm, ← Finset.mul_sum]; ring
+
 /-- The unscaled Cartan--Landsberg trace differs from `f_1 = g_1` by the factor `(2 * F x y)⁻¹`. -/
 theorem half_cartan_landsberg_trace_eq (hU : IsOpen U) (hF : IsSmoothFinslerMetricOn F U)
     (hσ_pos : ∀ z ∈ U, 0 < σ z) (hx : x ∈ U) (hy : y ≠ 0) :
@@ -941,38 +1007,45 @@ variable (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (y : TangentSpace (𝓡 n) x) : ℝ :=
   firstIntegralPowerTrace (chartFinsler n F x) (extChartAt (𝓡 n) x x)
     (tangentSpaceCastModel (𝓡 n) x y) a
+
 /-- Definitional formula for `manifoldFirstIntegralPowerTrace`. -/
 theorem manifoldFirstIntegralPowerTrace_def (a : ℕ) (x : M) (y : TangentSpace (𝓡 n) x) :
     manifoldFirstIntegralPowerTrace n F a x y =
       firstIntegralPowerTrace (chartFinsler n F x) (extChartAt (𝓡 n) x x)
         (tangentSpaceCastModel (𝓡 n) x y) a := rfl
+
 /-- Evaluation formula for `manifoldFirstIntegralPowerTrace`. -/
 @[simp, grind =] theorem manifoldFirstIntegralPowerTrace_apply (a : ℕ) (x : M)
     (y : TangentSpace (𝓡 n) x) :
     manifoldFirstIntegralPowerTrace n F a x y =
       firstIntegralPowerTrace (chartFinsler n F x) (extChartAt (𝓡 n) x x)
         (tangentSpaceCastModel (𝓡 n) x y) a := rfl
+
 /-- Manifold-level characteristic polynomial coefficient `g_a(x, y)` via `chartFinsler`. -/
 @[expose] noncomputable def manifoldFirstIntegralCharpolyCoeff (a : ℕ) (x : M)
     (y : TangentSpace (𝓡 n) x) : ℝ :=
   firstIntegralCharpolyCoeff (chartFinsler n F x) (extChartAt (𝓡 n) x x)
     (tangentSpaceCastModel (𝓡 n) x y) a
+
 /-- Definitional formula for `manifoldFirstIntegralCharpolyCoeff`. -/
 theorem manifoldFirstIntegralCharpolyCoeff_def (a : ℕ) (x : M) (y : TangentSpace (𝓡 n) x) :
     manifoldFirstIntegralCharpolyCoeff n F a x y =
       firstIntegralCharpolyCoeff (chartFinsler n F x) (extChartAt (𝓡 n) x x)
         (tangentSpaceCastModel (𝓡 n) x y) a := rfl
+
 /-- Evaluation formula for `manifoldFirstIntegralCharpolyCoeff`. -/
 @[simp, grind =] theorem manifoldFirstIntegralCharpolyCoeff_apply (a : ℕ) (x : M)
     (y : TangentSpace (𝓡 n) x) :
     manifoldFirstIntegralCharpolyCoeff n F a x y =
       firstIntegralCharpolyCoeff (chartFinsler n F x) (extChartAt (𝓡 n) x x)
         (tangentSpaceCastModel (𝓡 n) x y) a := rfl
+
 /-- Chart-uniform vanishing of the coordinate $\chi$-curvature across every chart target
 `(extChartAt (𝓡 n) α).target`. -/
 @[expose] def HasVanishingChiCurvatureOnCharts : Prop :=
   ∀ (α : M) (u : EuclideanSpace ℝ (Fin n)), u ∈ (extChartAt (𝓡 n) α).target →
     ∀ v ≠ 0, chiCurvatureWith (fun _ ↦ (1 : ℝ)) (chartFinsler n F α) u v = 0
+
 /-- Definitional formula for `HasVanishingChiCurvatureOnCharts`. -/
 theorem hasVanishingChiCurvatureOnCharts_def :
     HasVanishingChiCurvatureOnCharts n F =
@@ -989,6 +1062,7 @@ end ManifoldLifting
     HasVanishingChiCurvatureOnCharts n F ↔
       ∀ (α : M) (u : EuclideanSpace ℝ (Fin n)), u ∈ (extChartAt (𝓡 n) α).target →
         ∀ v ≠ 0, chiCurvatureWith (fun _ ↦ (1 : ℝ)) (chartFinsler n F α) u v = 0 := Iff.rfl
+
 /-- When the Busemann--Hausdorff density is `C²` on each chart target,
 `HasVanishingChiCurvatureOnCharts` implies `HasVanishingChiCurvature`. -/
 theorem HasVanishingChiCurvatureOnCharts.hasVanishingChiCurvature {n : ℕ} {M : Type*}
@@ -1008,6 +1082,7 @@ theorem HasVanishingChiCurvatureOnCharts.hasVanishingChiCurvature {n : ℕ} {M :
     chiCurvatureWith_eq_chiCurvatureWith_one hopen hsm (hBH x)
       (fun z hz ↦ (hsm.2 z hz).busemannHausdorffSigma_pos) hxmem hvy,
     hχ x (extChartAt (𝓡 n) x x) hxmem _ hvy]; rfl
+
 /-- **Chartwise Manifold First-Integral Theorem:** For a smooth manifold Finsler structure with
 chartwise vanishing $\chi$-curvature, both `f_a` and `g_a` have vanishing geodesic spray derivative
 in every local chart. -/
@@ -1034,6 +1109,7 @@ private lemma scaledMeanBerwaldEndoMatrix_euclidean {n : ℕ} (x y : 𝔼 n) :
   have hE : meanBerwaldMatrix (fun (_ w : 𝔼 n) ↦ ‖w‖) x y = 0 := by
     ext i j; simp [meanBerwaldMatrix_apply, meanBerwaldCurvature_apply, berwaldCurvature_euclidean]
   rw [hE, Matrix.mul_zero, smul_zero]
+
 /-- Non-vacuity witness: on Euclidean space, `f_a = n` for `a = 0` and `0` for `a ≥ 1`. -/
 theorem firstIntegralPowerTrace_euclidean {n : ℕ} (x y : 𝔼 n) (a : ℕ) :
     firstIntegralPowerTrace (fun (_ w : 𝔼 n) ↦ ‖w‖) x y a = if a = 0 then (n : ℝ) else 0 := by
@@ -1042,6 +1118,7 @@ theorem firstIntegralPowerTrace_euclidean {n : ℕ} (x y : 𝔼 n) (a : ℕ) :
   | succ k =>
     simp [firstIntegralPowerTrace_apply, scaledMeanBerwaldEndoMatrix_euclidean,
       zero_pow (Nat.succ_ne_zero k)]
+
 /-- Non-vacuity witness: on Euclidean space, `g_a = 1` for `a = 0` and `0` for `a ≥ 1`. -/
 theorem firstIntegralCharpolyCoeff_euclidean {n : ℕ} (x y : 𝔼 n) (a : ℕ) :
     firstIntegralCharpolyCoeff (fun (_ w : 𝔼 n) ↦ ‖w‖) x y a = if a = 0 then 1 else 0 := by
@@ -1056,6 +1133,7 @@ theorem firstIntegralCharpolyCoeff_euclidean {n : ℕ} (x y : 𝔼 n) (a : ℕ) 
         Finset.card_univ, Fintype.card_fin, Polynomial.coeff_X_pow, ite_eq_right_iff]
       intro heq; omega
     · rfl
+
 /-- The Euclidean Finsler structure has chartwise vanishing $\chi$-curvature. -/
 theorem hasVanishingChiCurvatureOnCharts_euclideanFinsler {n : ℕ} :
     HasVanishingChiCurvatureOnCharts n
@@ -1067,10 +1145,14 @@ theorem hasVanishingChiCurvatureOnCharts_euclideanFinsler {n : ℕ} :
       (mem_univ p) q
     rw [trivializationAt_model_space_apply] at htriv; exact congrArg norm htriv
   rw [hchart]; exact chiCurvatureWith_euclidean u v
+
 private noncomputable abbrev witF (z w : 𝔼 2) : ℝ := ‖w‖ + z 0 * w 0
+
 private abbrev witU : Set (𝔼 2) := {z : 𝔼 2 | |z 0| < (1 / 2 : ℝ)}
+
 private lemma witU_open : IsOpen witU :=
   isOpen_lt (continuous_abs.comp (coordProj (0 : Fin 2)).continuous) continuous_const
+
 private lemma witSmooth : IsSmoothFinslerMetricOn witF witU := by
   have hmul : ContDiff ℝ ∞ (fun p : T𝔼 2 ↦ p.1 0 * p.2 0) :=
     ((coordProj (0 : Fin 2)).comp (ContinuousLinearMap.fst ℝ (𝔼 2) (𝔼 2))).contDiff.mul
@@ -1084,6 +1166,7 @@ private lemma witSmooth : IsSmoothFinslerMetricOn witF witU := by
   rw [covectorNormSq_one, norm_smul, Real.norm_eq_abs,
     show ‖(stdE (0 : Fin 2) : 𝔼 2)‖ = 1 by simp [stdE, PiLp.norm_single], mul_one, sq_abs]
   have habs : |z 0| < 1 / 2 := hz; nlinarith [sq_abs (z 0), abs_nonneg (z 0)]
+
 private lemma witSpray_zero {w : 𝔼 2} (hw : w ≠ 0) :
     sprayCoeff witF 0 w = (w 0 ^ 2 / (2 * ‖w‖)) • w := by
   have hFy : ∀ a, HasFDerivAt (witF a) ((‖w‖⁻¹ • innerSL ℝ w) + a 0 • coordProj 0) w := fun a ↦
@@ -1123,6 +1206,7 @@ private lemma witSpray_zero {w : 𝔼 2} (hw : w ≠ 0) :
   simp only [Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
     ↓reduceIte, hrhs, PiLp.smul_apply, smul_eq_mul]
   rw [show ⟪w, stdE i⟫ = w i by simp [stdE, EuclideanSpace.inner_single_right]]; ring
+
 private lemma witSprayDiv_zero {w : 𝔼 2} (hw : w ≠ 0) :
     sprayDiv witF 0 w = (3 / 2 : ℝ) * (w 0 ^ 2 * ‖w‖⁻¹) := by
   let P : 𝔼 2 → ℝ := fun v ↦ v 0 ^ 2 * (2 * ‖v‖)⁻¹
@@ -1158,6 +1242,7 @@ private lemma witSprayDiv_zero {w : 𝔼 2} (hw : w ≠ 0) :
   rw [show (∑ m : Fin 2, fderiv ℝ P w (EuclideanSpace.single m 1) * w m) = fderiv ℝ P w w from
     hsum, hPw_self]
   simp only [P, mul_inv]; push_cast; ring
+
 /-- Sharpness witness: on `U = {x : ℝ² | |x 0| < 1 / 2}`, the smooth Randers metric
 `F(x, y) = ‖y‖ + x 0 * y 0` has non-vanishing spectral first-integral candidate
 `f_1(0, e_1) = 3 ≠ 0`. -/

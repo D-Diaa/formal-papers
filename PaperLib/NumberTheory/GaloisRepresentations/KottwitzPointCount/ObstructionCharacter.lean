@@ -1059,6 +1059,7 @@ def zmodTwoSignChar : AddChar (ZMod 2) ℚ where
         norm_num
 
 @[scoped simp] theorem zmodTwoSignChar_zero : zmodTwoSignChar (0 : ZMod 2) = 1 := rfl
+
 @[scoped simp] theorem zmodTwoSignChar_one : zmodTwoSignChar (1 : ZMod 2) = -1 := rfl
 
 /-- `zmodTwoSignChar` is nontrivial (`zmodTwoSignChar ≠ 1`). -/

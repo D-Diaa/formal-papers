@@ -37,6 +37,7 @@ open scoped ENNReal NNReal RealInnerProductSpace Topology
 namespace ProbabilityTheory
 
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+
 private abbrev Sym (n : ℕ) := selfAdjoint.submodule ℝ (Mat n)
 
 /-! ### Sharp quartic tail bound for the second-smallest eigenvalue -/

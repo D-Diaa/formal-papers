@@ -139,6 +139,7 @@ instance instInhabited : Inhabited (A ≃ₙₐ[R] A) := ⟨NonUnitalAlgEquiv.re
 
 /-- Coercing `NonUnitalAlgEquiv.refl R A` to a function yields `id`. -/
 @[simp] theorem coe_refl : ⇑(NonUnitalAlgEquiv.refl R A) = id := rfl
+
 /-- Evaluating `NonUnitalAlgEquiv.refl R A` at `a` returns `a`. -/
 @[grind =] theorem refl_apply (a : A) : NonUnitalAlgEquiv.refl R A a = a := rfl
 
@@ -153,6 +154,7 @@ nonrec def symm (e : A ≃ₙₐ[R] B) : B ≃ₙₐ[R] A :=
 
 /-- The `EquivLike` inverse of `e` coincides with `e.symm`. -/
 @[simp] theorem invFun_eq_symm (e : A ≃ₙₐ[R] B) : EquivLike.inv e = e.symm := rfl
+
 /-- Taking the inverse twice recovers `e`. -/
 @[simp, grind =] theorem symm_symm (e : A ≃ₙₐ[R] B) : e.symm.symm = e := rfl
 
@@ -185,6 +187,7 @@ def trans (e₁ : A ≃ₙₐ[R] B) (e₂ : B ≃ₙₐ[R] C) : A ≃ₙₐ[R] C
 
 /-- Coercing `e₁.trans e₂` to a function yields `e₂ ∘ e₁`. -/
 @[simp] theorem coe_trans (e₁ : A ≃ₙₐ[R] B) (e₂ : B ≃ₙₐ[R] C) : ⇑(e₁.trans e₂) = e₂ ∘ e₁ := rfl
+
 /-- Evaluating `e₁.trans e₂` at `a` gives `e₂ (e₁ a)`. -/
 @[grind =]
 theorem trans_apply (e₁ : A ≃ₙₐ[R] B) (e₂ : B ≃ₙₐ[R] C) (a : A) : e₁.trans e₂ a = e₂ (e₁ a) := rfl
@@ -217,6 +220,7 @@ theorem toNonUnitalAlgHom_def (e : A ≃ₙₐ[R] B) :
 
 /-- Coercing `e.toNonUnitalAlgHom` to a function agrees with coercing `e`. -/
 @[simp] theorem coe_toNonUnitalAlgHom (e : A ≃ₙₐ[R] B) : ⇑e.toNonUnitalAlgHom = e := rfl
+
 /-- Pointwise evaluation of `e.toNonUnitalAlgHom` equals `e a`. -/
 @[grind =] theorem toNonUnitalAlgHom_apply (e : A ≃ₙₐ[R] B) (a : A) : e.toNonUnitalAlgHom a = e a :=
   rfl

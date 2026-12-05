@@ -109,19 +109,27 @@ theorem ext {ξ η : FiberSpace.{u, v} E x} (h : ξ.val = η.val) : ξ = η := b
   congr 2; exact Subtype.ext h
 
 noncomputable instance instZero : Zero (FiberSpace.{u, v} E x) := ⟨⟨ULift.up 0⟩⟩
+
 noncomputable instance instAdd : Add (FiberSpace.{u, v} E x) :=
   ⟨fun ξ η ↦ ⟨ULift.up (ξ.toULift.down + η.toULift.down)⟩⟩
+
 noncomputable instance instNeg : Neg (FiberSpace.{u, v} E x) :=
   ⟨fun ξ ↦ ⟨ULift.up (-ξ.toULift.down)⟩⟩
+
 noncomputable instance instSub : Sub (FiberSpace.{u, v} E x) :=
   ⟨fun ξ η ↦ ⟨ULift.up (ξ.toULift.down - η.toULift.down)⟩⟩
+
 noncomputable instance instSMul : SMul ℂ (FiberSpace.{u, v} E x) :=
   ⟨fun c ξ ↦ ⟨ULift.up (c • ξ.toULift.down)⟩⟩
 
 @[simp] theorem val_zero : (0 : FiberSpace.{u, v} E x).val = 0 := rfl
+
 @[simp] theorem val_add (ξ η : FiberSpace.{u, v} E x) : (ξ + η).val = ξ.val + η.val := rfl
+
 @[simp] theorem val_neg (ξ : FiberSpace.{u, v} E x) : (-ξ).val = -ξ.val := rfl
+
 @[simp] theorem val_sub (ξ η : FiberSpace.{u, v} E x) : (ξ - η).val = ξ.val - η.val := rfl
+
 @[simp] theorem val_smul (c : ℂ) (ξ : FiberSpace.{u, v} E x) : (c • ξ).val = c • ξ.val := rfl
 
 noncomputable instance instAddCommGroup : AddCommGroup (FiberSpace.{u, v} E x) where

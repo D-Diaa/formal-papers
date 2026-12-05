@@ -61,6 +61,7 @@ lemma reedyLeft_def (L : MorphismProperty D) :
 /-- Pointwise membership characterization for `reedyLeft W₂ L`. -/
 @[simp, grind =] lemma mem_reedyLeft_iff (L : MorphismProperty D) {A B : C ⥤ D} (i : A ⟶ B) :
     reedyLeft W₂ L i ↔ ∀ x : C, L (relativeLatchingMap W₂ i x) := .rfl
+
 variable {W₂} in
 /-- `reedyLeft W₂` is monotone in the target morphism property `L`. -/
 theorem reedyLeft_monotone {L L' : MorphismProperty D} (h : L ≤ L') :
@@ -137,6 +138,7 @@ lemma reedyRight_def (R : MorphismProperty D) :
 /-- Pointwise membership characterization for `reedyRight W₁ R`. -/
 @[simp, grind =] lemma mem_reedyRight_iff (R : MorphismProperty D) {X Y : C ⥤ D} (p : X ⟶ Y) :
     reedyRight W₁ R p ↔ ∀ x : C, R (relativeMatchingMap W₁ p x) := .rfl
+
 variable {W₁} in
 /-- `reedyRight W₁` is monotone in the target morphism property `R`. -/
 theorem reedyRight_monotone {R R' : MorphismProperty D} (h : R ≤ R') :

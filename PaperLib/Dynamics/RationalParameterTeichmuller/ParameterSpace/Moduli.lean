@@ -289,6 +289,7 @@ instance instNontrivialSucc (m : ℕ) : Nontrivial (RatMap (m + 1) K) :=
 noncomputable def evalP1 (f : RatMap d K) : P1 K → P1 K :=
   Quotient.liftOn f (fun pq ↦ Polynomial.evalP1 K d pq.1.1 pq.1.2) fun pq₁ _ ⟨u, hp, hq⟩ ↦ by
     funext z; rw [hp, hq, Polynomial.evalP1_C_mul d pq₁.1.1 pq₁.1.2 u.ne_zero z]
+
 /-- Evaluation of `[p : q]_d` on `z ∈ P1 K` agrees with `Polynomial.evalP1 K d p q z`. -/
 @[simp, grind =] lemma evalP1_mkPair (p q : K[X]) (h : IsRationalMapPair d p q) (z : P1 K) :
     (mkPair p q h).evalP1 z = Polynomial.evalP1 K d p q z := rfl
@@ -296,8 +297,10 @@ noncomputable def evalP1 (f : RatMap d K) : P1 K → P1 K :=
 /-- Fixed-point locus $\mathrm{Fix}(f) := \{z \in \mathbb{P}^1(K) \mid \mathrm{eval}(f)(z) =
 z\}$. -/
 noncomputable def fixedPoints (f : RatMap d K) : Set (P1 K) := Function.fixedPoints f.evalP1
+
 /-- Definitional unfolding of `Dynamics.RatMap.fixedPoints`. -/
 lemma fixedPoints_def (f : RatMap d K) : f.fixedPoints = Function.fixedPoints f.evalP1 := rfl
+
 /-- A point $z \in \mathbb{P}^1(K)$ belongs to `f.fixedPoints` iff `f.evalP1 z = z`. -/
 @[simp, grind =] lemma mem_fixedPoints_iff (f : RatMap d K) (z : P1 K) :
     z ∈ f.fixedPoints ↔ f.evalP1 z = z := Iff.rfl
@@ -308,6 +311,7 @@ noncomputable def iterate (f : RatMap d K) (n : ℕ) : RatMap (d ^ n) K :=
     (fun pq ↦ mkPair (iterateP d pq.1.1 pq.1.2 n) (iterateQ d pq.1.1 pq.1.2 n) (pq.2.iterate n))
     fun _ _ ⟨u, hp, hq⟩ ↦ (mkPair_eq_mkPair_iff _ _).mpr
       ⟨u ^ Nat.geomSumExp d n, by simp [hp, hq, iterateP_C_mul], by simp [hp, hq, iterateQ_C_mul]⟩
+
 /-- The `n`-th iterate of `[p : q]_d` is represented by `(iterateP d p q n, iterateQ d p q n)`. -/
 @[simp, grind =] lemma iterate_mkPair (p q : K[X]) (h : IsRationalMapPair d p q) (n : ℕ) :
     (mkPair p q h).iterate n = mkPair (iterateP d p q n) (iterateQ d p q n) (h.iterate n) := rfl
@@ -366,9 +370,11 @@ noncomputable instance instMulActionGL : MulAction (GL (Fin 2) K) (RatMap d K) w
 /-- Left action of $\mathrm{PGL}_2(K)$ on $\mathrm{Rat}_d(K)$ descended modulo central scalars. -/
 noncomputable instance instMulActionPGL : MulAction PGL(2, K) (RatMap d K) :=
   Matrix.ProjGenLinGroup.mulActionOfGL scalar_gl_smul
+
 /-- Action of `[g] ∈ PGL(2, K)` on `f ∈ RatMap d K` reduces to `g • f`. -/
 @[simp] lemma mk_pgl_smul (g : GL (Fin 2) K) (f : RatMap d K) :
     (Matrix.ProjGenLinGroup.mk g : PGL(2, K)) • f = g • f := rfl
+
 /-- Action of `[g] ∈ PGL(2, K)` on `[p : q]_d` is represented by `pairMobiusConj d g`. -/
 lemma pgl_mk_smul_mkPair (g : GL (Fin 2) K) (p q : K[X]) (h : IsRationalMapPair d p q) :
     (Matrix.ProjGenLinGroup.mk g : PGL(2, K)) • mkPair p q h =
@@ -380,12 +386,15 @@ end RatMap
 $\mathrm{PGL}_2(K)$. -/
 def IsMobiusConjugate {K : Type*} [Field K] {d : ℕ} (f₁ f₂ : RatMap d K) : Prop :=
   ∃ γ : PGL(2, K), γ • f₁ = f₂
+
 /-- Definitional unfolding of `Dynamics.IsMobiusConjugate`. -/
 lemma isMobiusConjugate_def {K : Type*} [Field K] {d : ℕ} (f₁ f₂ : RatMap d K) :
     IsMobiusConjugate f₁ f₂ = (∃ γ : PGL(2, K), γ • f₁ = f₂) := rfl
+
 /-- Unfolding characterization of `Dynamics.IsMobiusConjugate`. -/
 @[simp, grind =] lemma isMobiusConjugate_iff {K : Type*} [Field K] {d : ℕ} (f₁ f₂ : RatMap d K) :
     IsMobiusConjugate f₁ f₂ ↔ ∃ γ : PGL(2, K), γ • f₁ = f₂ := Iff.rfl
+
 /-- Two elements of $\mathrm{Rat}_d(K)$ are Möbius conjugate iff related by $\mathrm{GL}_2(K)$. -/
 lemma isMobiusConjugate_iff_exists_gl {K : Type*} [Field K] {d : ℕ} (f₁ f₂ : RatMap d K) :
     IsMobiusConjugate f₁ f₂ ↔ ∃ g : GL (Fin 2) K, g • f₁ = f₂ := by
@@ -437,6 +446,7 @@ lemma moduli_induction_on {motive : RationalModuli d K → Prop} (m : RationalMo
 /-- `RatMap.toModuli` is invariant under the $\mathrm{PGL}_2(K)$ Möbius conjugation action. -/
 @[simp] lemma toModuli_smul (γ : PGL(2, K)) (f : RatMap d K) : (γ • f).toModuli = f.toModuli :=
   toModuli_eq_iff.mpr ⟨γ⁻¹, inv_smul_smul γ f⟩
+
 /-- `RatMap.toModuli` is invariant under the $\mathrm{GL}_2(K)$ Möbius conjugation action. -/
 @[simp] lemma toModuli_gl_smul (g : GL (Fin 2) K) (f : RatMap d K) :
     (g • f).toModuli = f.toModuli := toModuli_smul (Matrix.ProjGenLinGroup.mk g) f
@@ -445,8 +455,10 @@ lemma moduli_induction_on {motive : RationalModuli d K → Prop} (m : RationalMo
 \gamma \star f = f\} \le \mathrm{PGL}_2(K)$. -/
 noncomputable def autGroup (f : RatMap d K) : Subgroup PGL(2, K) :=
   MulAction.stabilizer PGL(2, K) f
+
 /-- Definitional unfolding of `Dynamics.RatMap.autGroup`. -/
 lemma autGroup_def (f : RatMap d K) : f.autGroup = MulAction.stabilizer PGL(2, K) f := rfl
+
 /-- Membership characterization for `Dynamics.RatMap.autGroup`. -/
 @[simp, grind =] lemma mem_autGroup_iff {f : RatMap d K} {γ : PGL(2, K)} :
     γ ∈ f.autGroup ↔ γ • f = f := MulAction.mem_stabilizer_iff
@@ -526,10 +538,12 @@ noncomputable def autGroupMulEquiv (γ : PGL(2, K)) (f : RatMap d K) :
   right_inv η := Subtype.ext (by group)
   map_mul' η₁ η₂ := Subtype.ext (by
     change γ * (η₁.1 * η₂.1) * γ⁻¹ = (γ * η₁.1 * γ⁻¹) * (γ * η₂.1 * γ⁻¹); group)
+
 /-- Forward evaluation of `Dynamics.RatMap.autGroupMulEquiv` as inner conjugation in
 $\mathrm{PGL}_2(K)$. -/
 @[simp] lemma coe_autGroupMulEquiv_apply (γ : PGL(2, K)) (f : RatMap d K) (η : f.autGroup) :
     ((autGroupMulEquiv γ f η : (γ • f).autGroup) : PGL(2, K)) = γ * (η : PGL(2, K)) * γ⁻¹ := rfl
+
 /-- Inverse evaluation of `Dynamics.RatMap.autGroupMulEquiv` as inverse inner conjugation in
 $\mathrm{PGL}_2(K)$. -/
 @[simp] lemma coe_autGroupMulEquiv_symm_apply (γ : PGL(2, K)) (f : RatMap d K)
@@ -549,6 +563,7 @@ def swapGL (R : Type*) [CommRing R] : GL (Fin 2) R where
   inv := Matrix.of ![![(0 : R), 1], ![1, 0]]
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- The coordinate-inversion matrix `Dynamics.swapGL R` is an involution ($J^{-1} = J$). -/
 @[simp] lemma swapGL_inv (R : Type*) [CommRing R] : (swapGL R)⁻¹ = swapGL R := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
@@ -566,6 +581,7 @@ lemma swapPGL_ne_one {R : Type*} [CommRing R] [Nontrivial R] : swapPGL R ≠ 1 :
 /-- The fractional linear numerator polynomial of `Dynamics.swapGL R` is $1$. -/
 @[simp] lemma mobiusNum_swapGL (R : Type*) [CommRing R] :
     mobiusNum (swapGL R : Matrix (Fin 2) (Fin 2) R) = 1 := by simp [mobiusNum_def, swapGL]
+
 /-- The fractional linear denominator polynomial of `Dynamics.swapGL R` is $X$. -/
 @[simp] lemma mobiusDen_swapGL (R : Type*) [CommRing R] :
     mobiusDen (swapGL R : Matrix (Fin 2) (Fin 2) R) = X := by simp [mobiusDen_def, swapGL]

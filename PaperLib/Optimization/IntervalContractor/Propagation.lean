@@ -74,17 +74,26 @@ variable {V : Type*}
 def vars : IntervalExpr V → Set V
   | var v => {v} | const _ => ∅ | neg e | sq e | cube e => e.vars
   | add e₁ e₂ | sub e₁ e₂ | mul e₁ e₂ => e₁.vars ∪ e₂.vars
+
 theorem vars_def (e : IntervalExpr V) :
     e.vars = match e with
       | var v => {v} | const _ => ∅ | neg e₁ | sq e₁ | cube e₁ => e₁.vars
       | add e₁ e₂ | sub e₁ e₂ | mul e₁ e₂ => e₁.vars ∪ e₂.vars := by cases e <;> rfl
+
 @[simp] theorem vars_var (v : V) : (var v).vars = {v} := rfl
+
 @[simp] theorem vars_const (c : ℝ) : (const c : IntervalExpr V).vars = ∅ := rfl
+
 @[simp] theorem vars_neg (e : IntervalExpr V) : (neg e).vars = e.vars := rfl
+
 @[simp] theorem vars_add (e₁ e₂ : IntervalExpr V) : (add e₁ e₂).vars = e₁.vars ∪ e₂.vars := rfl
+
 @[simp] theorem vars_sub (e₁ e₂ : IntervalExpr V) : (sub e₁ e₂).vars = e₁.vars ∪ e₂.vars := rfl
+
 @[simp] theorem vars_mul (e₁ e₂ : IntervalExpr V) : (mul e₁ e₂).vars = e₁.vars ∪ e₂.vars := rfl
+
 @[simp] theorem vars_sq (e : IntervalExpr V) : (sq e).vars = e.vars := rfl
+
 @[simp] theorem vars_cube (e : IntervalExpr V) : (cube e).vars = e.vars := rfl
 
 /-- Real point evaluation of an arithmetic syntax tree `e` at `z : V → ℝ`. -/
@@ -93,22 +102,31 @@ def eval : IntervalExpr V → (V → ℝ) → ℝ
   | add e₁ e₂, z => e₁.eval z + e₂.eval z | sub e₁ e₂, z => e₁.eval z - e₂.eval z
   | mul e₁ e₂, z => e₁.eval z * e₂.eval z
   | sq e, z => (e.eval z) ^ 2 | cube e, z => (e.eval z) ^ 3
+
 theorem eval_def (e : IntervalExpr V) (z : V → ℝ) :
     e.eval z = match e with
       | var v => z v | const c => c | neg e₁ => -e₁.eval z
       | add e₁ e₂ => e₁.eval z + e₂.eval z | sub e₁ e₂ => e₁.eval z - e₂.eval z
       | mul e₁ e₂ => e₁.eval z * e₂.eval z
       | sq e₁ => (e₁.eval z) ^ 2 | cube e₁ => (e₁.eval z) ^ 3 := by cases e <;> rfl
+
 @[simp] theorem eval_var (v : V) (z : V → ℝ) : (var v).eval z = z v := rfl
+
 @[simp] theorem eval_const (c : ℝ) (z : V → ℝ) : (const c).eval z = c := rfl
+
 @[simp] theorem eval_neg (e : IntervalExpr V) (z : V → ℝ) : (neg e).eval z = -e.eval z := rfl
+
 @[simp] theorem eval_add (e₁ e₂ : IntervalExpr V) (z : V → ℝ) :
     (add e₁ e₂).eval z = e₁.eval z + e₂.eval z := rfl
+
 @[simp] theorem eval_sub (e₁ e₂ : IntervalExpr V) (z : V → ℝ) :
     (sub e₁ e₂).eval z = e₁.eval z - e₂.eval z := rfl
+
 @[simp] theorem eval_mul (e₁ e₂ : IntervalExpr V) (z : V → ℝ) :
     (mul e₁ e₂).eval z = e₁.eval z * e₂.eval z := rfl
+
 @[simp] theorem eval_sq (e : IntervalExpr V) (z : V → ℝ) : (sq e).eval z = (e.eval z) ^ 2 := rfl
+
 @[simp] theorem eval_cube (e : IntervalExpr V) (z : V → ℝ) :
     (cube e).eval z = (e.eval z) ^ 3 := rfl
 
@@ -121,6 +139,7 @@ noncomputable def evalInterval : IntervalExpr V → (V → Interval ℝ) → Int
   | mul e₁ e₂, env => Interval.realMul (e₁.evalInterval env) (e₂.evalInterval env)
   | sq e, env => Interval.realSq (e.evalInterval env)
   | cube e, env => Interval.realCube (e.evalInterval env)
+
 theorem evalInterval_def (e : IntervalExpr V) (env : V → Interval ℝ) :
     e.evalInterval env = match e with
       | var v => env v | const c => Interval.pure c
@@ -130,21 +149,29 @@ theorem evalInterval_def (e : IntervalExpr V) (env : V → Interval ℝ) :
       | mul e₁ e₂ => Interval.realMul (e₁.evalInterval env) (e₂.evalInterval env)
       | sq e₁ => Interval.realSq (e₁.evalInterval env)
       | cube e₁ => Interval.realCube (e₁.evalInterval env) := by cases e <;> rfl
+
 @[simp] theorem evalInterval_var (v : V) (env : V → Interval ℝ) :
     (var v).evalInterval env = env v := rfl
+
 @[simp] theorem evalInterval_const (c : ℝ) (env : V → Interval ℝ) :
     (const c).evalInterval env = Interval.pure c := rfl
+
 @[simp] theorem evalInterval_neg (e : IntervalExpr V) (env : V → Interval ℝ) :
     (neg e).evalInterval env = -(e.evalInterval env) := rfl
+
 @[simp] theorem evalInterval_add (e₁ e₂ : IntervalExpr V) (env : V → Interval ℝ) :
     (add e₁ e₂).evalInterval env = e₁.evalInterval env + e₂.evalInterval env := rfl
+
 @[simp] theorem evalInterval_sub (e₁ e₂ : IntervalExpr V) (env : V → Interval ℝ) :
     (sub e₁ e₂).evalInterval env = e₁.evalInterval env - e₂.evalInterval env := rfl
+
 @[simp] theorem evalInterval_mul (e₁ e₂ : IntervalExpr V) (env : V → Interval ℝ) :
     (mul e₁ e₂).evalInterval env =
       Interval.realMul (e₁.evalInterval env) (e₂.evalInterval env) := rfl
+
 @[simp] theorem evalInterval_sq (e : IntervalExpr V) (env : V → Interval ℝ) :
     (sq e).evalInterval env = Interval.realSq (e.evalInterval env) := rfl
+
 @[simp] theorem evalInterval_cube (e : IntervalExpr V) (env : V → Interval ℝ) :
     (cube e).evalInterval env = Interval.realCube (e.evalInterval env) := rfl
 
@@ -156,6 +183,7 @@ theorem evalInterval_congr {e : IntervalExpr V} {env₁ env₂ : V → Interval 
   | neg _ ih | sq _ ih | cube _ ih => simp [ih h]
   | add _ _ ih₁ ih₂ | sub _ _ ih₁ ih₂ | mul _ _ ih₁ ih₂ =>
     simp [ih₁ fun _ hv ↦ h _ (subset_union_left hv), ih₂ fun _ hv ↦ h _ (subset_union_right hv)]
+
 /-- Inclusion monotonicity of bottom-up interval evaluation `IntervalExpr.evalInterval`. -/
 theorem evalInterval_mono {env₁ env₂ : V → Interval ℝ} (h : ∀ v, env₁ v ≤ env₂ v)
     (e : IntervalExpr V) : e.evalInterval env₁ ≤ e.evalInterval env₂ := by
@@ -165,6 +193,7 @@ theorem evalInterval_mono {env₁ env₂ : V → Interval ℝ} (h : ∀ v, env�
   | sub _ _ ih₁ ih₂ => exact Interval.sub_mono ih₁ ih₂
   | mul _ _ ih₁ ih₂ => exact Interval.realMul_mono ih₁ ih₂
   | sq _ ih => exact Interval.realSq_mono ih | cube _ ih => exact Interval.realCube_mono ih
+
 /-- Fundamental interval enclosure theorem: if `z v ∈ env v` for every variable `v`, then
 `e.eval z ∈ e.evalInterval env`. -/
 theorem mem_evalInterval {z : V → ℝ} {env : V → Interval ℝ} (hz : ∀ v, z v ∈ env v)
@@ -219,33 +248,41 @@ theorem propagate_def (e : IntervalExpr V) (env : V → Interval ℝ) (target : 
 
 @[simp] theorem propagate_var (v : V) (env : V → Interval ℝ) (target : Interval ℝ) :
     (var v).propagate env target = Function.update env v (env v ⊓ target) := rfl
+
 /-- Constant propagation preserves `env` when `c ∈ target`. -/
 theorem propagate_const_of_mem {c : ℝ} (env : V → Interval ℝ) {target : Interval ℝ}
     (hc : c ∈ target) : (const c).propagate env target = env := by
   classical rw [propagate_def]; exact ite_eq_left hc
+
 /-- Constant propagation collapses the environment to `fun _ ↦ ⊥` when `c ∉ target`. -/
 theorem propagate_const_of_notMem {c : ℝ} (env : V → Interval ℝ) {target : Interval ℝ}
     (hc : c ∉ target) : (const c).propagate env target = fun _ ↦ ⊥ := by
   classical rw [propagate_def]; exact ite_eq_right hc
+
 @[simp] theorem propagate_neg (e : IntervalExpr V) (env : V → Interval ℝ) (target : Interval ℝ) :
     (neg e).propagate env target = e.propagate env (projNeg target (e.evalInterval env)) := rfl
+
 @[simp] theorem propagate_add (e₁ e₂ : IntervalExpr V) (env : V → Interval ℝ)
     (target : Interval ℝ) :
     (add e₁ e₂).propagate env target =
       let env₁ := e₁.propagate env (projAddLeft target (e₁.evalInterval env) (e₂.evalInterval env))
       e₂.propagate env₁ (projAddRight target (e₁.evalInterval env₁) (e₂.evalInterval env)) := rfl
+
 @[simp] theorem propagate_sub (e₁ e₂ : IntervalExpr V) (env : V → Interval ℝ)
     (target : Interval ℝ) :
     (sub e₁ e₂).propagate env target =
       let env₁ := e₁.propagate env (projSubLeft target (e₁.evalInterval env) (e₂.evalInterval env))
       e₂.propagate env₁ (projSubRight target (e₁.evalInterval env₁) (e₂.evalInterval env)) := rfl
+
 @[simp] theorem propagate_mul (e₁ e₂ : IntervalExpr V) (env : V → Interval ℝ)
     (target : Interval ℝ) :
     (mul e₁ e₂).propagate env target =
       let env₁ := e₁.propagate env (projMulLeft target (e₁.evalInterval env) (e₂.evalInterval env))
       e₂.propagate env₁ (projMulRight target (e₁.evalInterval env₁) (e₂.evalInterval env)) := rfl
+
 @[simp] theorem propagate_sq (e : IntervalExpr V) (env : V → Interval ℝ) (target : Interval ℝ) :
     (sq e).propagate env target = e.propagate env (projSq target (e.evalInterval env)) := rfl
+
 @[simp] theorem propagate_cube (e : IntervalExpr V) (env : V → Interval ℝ) (target : Interval ℝ) :
     (cube e).propagate env target = e.propagate env (projCube target (e.evalInterval env)) := rfl
 
@@ -397,6 +434,7 @@ noncomputable def hc4ReviseEq (e₁ e₂ : IntervalExpr V) : Interval (V → ℝ
     let env := (s : Interval (V → ℝ)).coord
     let root := e₁.evalInterval env ⊓ e₂.evalInterval env
     Interval.pi (e₂.propagate (e₁.propagate env root) root)
+
 theorem hc4ReviseEq_def (e₁ e₂ : IntervalExpr V) (s : NonemptyInterval (V → ℝ)) :
     hc4ReviseEq e₁ e₂ s =
       Interval.pi (e₂.propagate
@@ -405,7 +443,9 @@ theorem hc4ReviseEq_def (e₁ e₂ : IntervalExpr V) (s : NonemptyInterval (V �
             e₂.evalInterval (s : Interval (V → ℝ)).coord))
         (e₁.evalInterval (s : Interval (V → ℝ)).coord ⊓
           e₂.evalInterval (s : Interval (V → ℝ)).coord)) := rfl
+
 @[simp] theorem hc4ReviseEq_bot (e₁ e₂ : IntervalExpr V) : hc4ReviseEq e₁ e₂ ⊥ = ⊥ := rfl
+
 /-- `hc4ReviseEq e₁ e₂` is a Chabert--Jaulin contractor for
 `{z : V → ℝ | e₁.eval z = e₂.eval z}`. -/
 theorem isContractor_hc4ReviseEq (e₁ e₂ : IntervalExpr V) :
@@ -432,11 +472,14 @@ noncomputable def hc4ReviseLe (e : IntervalExpr V) (ub : ℝ) : Interval (V → 
   | some s =>
     let env := (s : Interval (V → ℝ)).coord
     Interval.pi (e.propagate env (projLe ub (e.evalInterval env)))
+
 theorem hc4ReviseLe_def (e : IntervalExpr V) (ub : ℝ) (s : NonemptyInterval (V → ℝ)) :
     hc4ReviseLe e ub s =
       Interval.pi (e.propagate (s : Interval (V → ℝ)).coord
         (projLe ub (e.evalInterval (s : Interval (V → ℝ)).coord))) := rfl
+
 @[simp] theorem hc4ReviseLe_bot (e : IntervalExpr V) (ub : ℝ) : hc4ReviseLe e ub ⊥ = ⊥ := rfl
+
 /-- `hc4ReviseLe e ub` is a Chabert--Jaulin contractor for `{z : V → ℝ | e.eval z ≤ ub}`. -/
 theorem isContractor_hc4ReviseLe (e : IntervalExpr V) (ub : ℝ) :
     IsContractor {z : V → ℝ | e.eval z ≤ ub} (hc4ReviseLe e ub) := by
@@ -458,12 +501,15 @@ noncomputable def hc4ReviseIcc (e : IntervalExpr V) (lo hi : ℝ) :
   | some s =>
     let env := (s : Interval (V → ℝ)).coord
     Interval.pi (e.propagate env (projIcc lo hi (e.evalInterval env)))
+
 theorem hc4ReviseIcc_def (e : IntervalExpr V) (lo hi : ℝ) (s : NonemptyInterval (V → ℝ)) :
     hc4ReviseIcc e lo hi s =
       Interval.pi (e.propagate (s : Interval (V → ℝ)).coord
         (projIcc lo hi (e.evalInterval (s : Interval (V → ℝ)).coord))) := rfl
+
 @[simp] theorem hc4ReviseIcc_bot (e : IntervalExpr V) (lo hi : ℝ) :
     hc4ReviseIcc e lo hi ⊥ = ⊥ := rfl
+
 /-- `hc4ReviseIcc e lo hi` is a Chabert--Jaulin contractor for
 `{z : V → ℝ | lo ≤ e.eval z ∧ e.eval z ≤ hi}`. -/
 theorem isContractor_hc4ReviseIcc (e : IntervalExpr V) (lo hi : ℝ) :
@@ -512,6 +558,7 @@ def IsScopeLocal {V : Type*} (scope : Set V)
   (∀ (s₁ s₂ : NonemptyInterval (V → ℝ)),
     (∀ v ∈ scope, (s₁ : Interval (V → ℝ)).coord v = (s₂ : Interval (V → ℝ)).coord v) →
     (C s₁ = ⊥ ↔ C s₂ = ⊥) ∧ ∀ v ∈ scope, (C s₁).coord v = (C s₂).coord v)
+
 theorem isScopeLocal_def {V : Type*} (scope : Set V)
     (C : Interval (V → ℝ) → Interval (V → ℝ)) :
     IsScopeLocal scope C =
@@ -520,6 +567,7 @@ theorem isScopeLocal_def {V : Type*} (scope : Set V)
       (∀ (s₁ s₂ : NonemptyInterval (V → ℝ)),
         (∀ v ∈ scope, (s₁ : Interval (V → ℝ)).coord v = (s₂ : Interval (V → ℝ)).coord v) →
         (C s₁ = ⊥ ↔ C s₂ = ⊥) ∧ ∀ v ∈ scope, (C s₁).coord v = (C s₂).coord v)) := rfl
+
 theorem isScopeLocal_iff {V : Type*} {scope : Set V}
     {C : Interval (V → ℝ) → Interval (V → ℝ)} :
     IsScopeLocal scope C ↔
@@ -573,6 +621,7 @@ noncomputable def cylindricalContractor {V W : Type*} (p : W → V)
     exact if Y' = ⊥ then ⊥
       else Interval.pi fun v ↦
         if h : ∃ w, p w = v then Y'.coord h.choose else (s : Interval (V → ℝ)).coord v
+
 theorem cylindricalContractor_def {V W : Type*} (p : W → V)
     (C₀ : Interval (W → ℝ) → Interval (W → ℝ)) (s : NonemptyInterval (V → ℝ)) :
     cylindricalContractor p C₀ s = by
@@ -583,6 +632,7 @@ theorem cylindricalContractor_def {V W : Type*} (p : W → V)
       exact if Y' = ⊥ then ⊥
         else Interval.pi fun v ↦
           if h : ∃ w, p w = v then Y'.coord h.choose else (s : Interval (V → ℝ)).coord v := rfl
+
 @[simp] theorem cylindricalContractor_bot {V W : Type*} (p : W → V)
     (C₀ : Interval (W → ℝ) → Interval (W → ℝ)) :
     cylindricalContractor p C₀ ⊥ = ⊥ := rfl
@@ -808,12 +858,14 @@ variable {V ι : Type*} [Fintype ι]
 over a finite family `R` of extended interval boxes. -/
 noncomputable def awakePotential (R : Finset (Interval (V → ℝ))) (st : AwakeState (V → ℝ) ι) : ℕ :=
   by classical exact (Fintype.card ι + 1) * ((R.filter (· ≤ st.box)).card - 1) + st.awake.card
+
 theorem awakePotential_def (R : Finset (Interval (V → ℝ))) (st : AwakeState (V → ℝ) ι)
     [DecidablePred (· ≤ st.box)] :
     awakePotential R st =
       (Fintype.card ι + 1) * ((R.filter (· ≤ st.box)).card - 1) + st.awake.card := by
   unfold awakePotential; congr 1; congr 1; congr 1; congr 1
   exact Finset.filter_congr_decidable R (· ≤ st.box) _
+
 /-- Upper bound `(card ι + 1) * (R.card - 1) + st.awake.card` on `awakePotential R st`. -/
 theorem awakePotential_le (R : Finset (Interval (V → ℝ))) (st : AwakeState (V → ℝ) ι) :
     awakePotential R st ≤ (Fintype.card ι + 1) * (R.card - 1) + st.awake.card := by
@@ -840,6 +892,7 @@ noncomputable def awakeStep (C : ι → Interval (V → ℝ) → Interval (V →
     else ⟨X', (st.awake.erase i) ∪
       Finset.univ.filter (fun j ↦ ∃ v ∈ scope j, X'.coord v ≠ st.box.coord v)⟩
   else st
+
 theorem awakeStep_def (C : ι → Interval (V → ℝ) → Interval (V → ℝ)) (scope : ι → Set V)
     (st : AwakeState (V → ℝ) ι) (i : ι) :
     awakeStep C scope st i = by
@@ -856,6 +909,7 @@ theorem awakeStep_of_notMem (C : ι → Interval (V → ℝ) → Interval (V →
     {st : AwakeState (V → ℝ) ι} {i : ι} (hi : i ∉ st.awake) :
     awakeStep C scope st i = st := by
   classical rw [awakeStep_def]; exact ite_eq_right hi
+
 /-- When `i ∈ st.awake`, `(awakeStep C scope st i).box` equals `C i st.box`. -/
 theorem awakeStep_box_of_mem (C : ι → Interval (V → ℝ) → Interval (V → ℝ)) (scope : ι → Set V)
     {st : AwakeState (V → ℝ) ι} {i : ι} (hi : i ∈ st.awake) :
@@ -865,6 +919,7 @@ theorem awakeStep_box_of_mem (C : ι → Interval (V → ℝ) → Interval (V �
   by_cases heq : C i st.box = st.box
   · rw [ite_eq_left heq]; exact heq.symm
   · rw [ite_eq_right heq]
+
 /-- Single-step box contractance for `awakeStep`. -/
 theorem awakeStep_box_le {C : ι → Interval (V → ℝ) → Interval (V → ℝ)} (scope : ι → Set V)
     (hC : ∀ j B, C j B ≤ B) (st : AwakeState (V → ℝ) ι) (i : ι) :

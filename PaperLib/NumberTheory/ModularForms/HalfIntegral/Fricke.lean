@@ -46,11 +46,14 @@ namespace PaperLib.HalfIntegralModular
 /-! ### 1. Private principal-branch, GL-action, and conjugation helpers -/
 
 private lemma pos_of_one_le_fricke {n : ℕ} (hn : 1 ≤ n) : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+
 private lemma mem_gamma0_iff_fricke (M : ℕ) (γ : SL(2, ℤ)) :
     γ ∈ CongruenceSubgroup.Gamma0 M ↔ (M : ℤ) ∣ γ 1 0 := by
   rw [CongruenceSubgroup.Gamma0_mem, ZMod.intCast_zmod_eq_zero_iff_dvd]
+
 private lemma mapGL_smul_eq_fricke (γ : SL(2, ℤ)) (z : ℍ) :
     Matrix.SpecialLinearGroup.mapGL ℝ γ • z = γ • z := rfl
+
 private lemma denom_mapGL_eq_fricke (γ : SL(2, ℤ)) (w : ℂ) :
     UpperHalfPlane.denom (Matrix.SpecialLinearGroup.mapGL ℝ γ) w =
       UpperHalfPlane.denom γ w := by
@@ -83,9 +86,11 @@ private lemma conj_conj_cpow_ofReal_of_re_pos {u : ℂ} (hu : 0 < u.re) (r : ℝ
   congr 1; simp
 
 private def uhpNegConj (z : ℍ) : ℍ := ⟨-starRingEnd ℂ (z : ℂ), by simpa using z.im_pos⟩
+
 private lemma conj_qParam_one_uhpNegConj (z : ℍ) :
     starRingEnd ℂ (Function.Periodic.qParam 1 (uhpNegConj z)) = Function.Periodic.qParam 1 z := by
   simp only [uhpNegConj, Function.Periodic.qParam, ← Complex.exp_conj]; congr 1; simp [map_ofNat]
+
 private lemma frickeInv_uhpNegConj {N : ℕ} (hN : 1 ≤ N) (z : ℍ) :
     frickeInv N hN (uhpNegConj z) = uhpNegConj (frickeInv N hN z) := by
   ext; simp only [uhpNegConj, coe_frickeInv, map_div₀, map_neg, map_one, map_mul, map_ofNat,
@@ -538,30 +543,38 @@ S_{k+1/2}(\Gamma_0(4N))$ when $N \ge 1$ is a perfect square. -/
 /-- Definitional equation for `HalfIntegralCuspForm.fricke` evaluated at `z : ℍ`. -/
 lemma fricke_def {N k : ℕ} (hN : 1 ≤ N) (hsq : IsSquare N) (f : HalfIntegralCuspForm N k)
     (z : ℍ) : f.fricke hN hsq z = frickeSlash N k hN f z := rfl
+
 /-- Coercion of `f.fricke hN hsq` to `ℍ → ℂ` is `frickeSlash N k hN f`. -/
 @[simp] lemma coe_fricke {N k : ℕ} (hN : 1 ≤ N) (hsq : IsSquare N)
     (f : HalfIntegralCuspForm N k) : ((f.fricke hN hsq : HalfIntegralCuspForm N k) : ℍ → ℂ) =
       frickeSlash N k hN f := rfl
+
 /-- Pointwise evaluation of `f.fricke hN hsq` at `z : ℍ`. -/
 @[simp, grind =] lemma fricke_apply {N k : ℕ} (hN : 1 ≤ N) (hsq : IsSquare N)
     (f : HalfIntegralCuspForm N k) (z : ℍ) : f.fricke hN hsq z = frickeSlash N k hN f z := rfl
+
 /-- **Involution property** of `HalfIntegralCuspForm.fricke`: $(f \mid W_{4N}) \mid W_{4N} = f$. -/
 @[simp, grind =] theorem fricke_fricke {N k : ℕ} (hN : 1 ≤ N) (hsq : IsSquare N)
     (f : HalfIntegralCuspForm N k) : (f.fricke hN hsq).fricke hN hsq = f := by
   ext z; simp [fricke_apply, frickeSlash_frickeSlash]
+
 /-- Linear-map composition form of `fricke_fricke`: `fricke ∘ₗ fricke = id`. -/
 @[simp] theorem fricke_comp_fricke {N k : ℕ} (hN : 1 ≤ N) (hsq : IsSquare N) :
     (fricke (k := k) hN hsq).comp (fricke hN hsq) = LinearMap.id := by ext f z; simp
+
 /-- `HalfIntegralCuspForm.fricke` is an involution on `HalfIntegralCuspForm N k`. -/
 theorem fricke_involutive {N k : ℕ} (hN : 1 ≤ N) (hsq : IsSquare N) :
     Function.Involutive (fricke (k := k) hN hsq) := fricke_fricke hN hsq
+
 /-- Bundled $\mathbb{C}$-linear equivalence induced by the Fricke involution ($N \ge 1$ square). -/
 @[expose] noncomputable def frickeLinearEquiv {N k : ℕ} (hN : 1 ≤ N) (hsq : IsSquare N) :
     HalfIntegralCuspForm N k ≃ₗ[ℂ] HalfIntegralCuspForm N k :=
   LinearEquiv.ofInvolutive (fricke hN hsq) (fricke_involutive hN hsq)
+
 /-- Evaluation of `frickeLinearEquiv` agrees with `fricke`. -/
 @[simp, grind =] lemma frickeLinearEquiv_apply {N k : ℕ} (hN : 1 ≤ N) (hsq : IsSquare N)
     (f : HalfIntegralCuspForm N k) : frickeLinearEquiv hN hsq f = f.fricke hN hsq := rfl
+
 /-- `frickeLinearEquiv` is equal to its own inverse. -/
 @[simp, grind =] lemma frickeLinearEquiv_symm {N k : ℕ} (hN : 1 ≤ N) (hsq : IsSquare N) :
     (frickeLinearEquiv (k := k) hN hsq).symm = frickeLinearEquiv hN hsq := by ext f z; rfl
@@ -824,12 +837,15 @@ theorem thetaMulDiscriminant_fricke_apply {hN : 1 ≤ 1} {hsq : IsSquare (1 : �
 /-- Explicit $+1$-eigenform $g_+ := g + g \mid W_4 \in S_{12+1/2}(\Gamma_0(4))$. -/
 @[expose] noncomputable def thetaMulDiscriminantPlus : HalfIntegralCuspForm 1 12 :=
   thetaMulDiscriminant + thetaMulDiscriminant.fricke le_rfl IsSquare.one
+
 /-- Explicit $-1$-eigenform $g_- := g - g \mid W_4 \in S_{12+1/2}(\Gamma_0(4))$. -/
 @[expose] noncomputable def thetaMulDiscriminantMinus : HalfIntegralCuspForm 1 12 :=
   thetaMulDiscriminant - thetaMulDiscriminant.fricke le_rfl IsSquare.one
+
 /-- Definitional equation for `thetaMulDiscriminantPlus`. -/
 lemma thetaMulDiscriminantPlus_def : thetaMulDiscriminantPlus =
     thetaMulDiscriminant + thetaMulDiscriminant.fricke le_rfl IsSquare.one := rfl
+
 /-- Definitional equation for `thetaMulDiscriminantMinus`. -/
 lemma thetaMulDiscriminantMinus_def : thetaMulDiscriminantMinus =
     thetaMulDiscriminant - thetaMulDiscriminant.fricke le_rfl IsSquare.one := rfl

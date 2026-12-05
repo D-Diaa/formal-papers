@@ -62,18 +62,24 @@ abbrev negRoot (j : ι) : ι := P.reflectionPerm j j
 
 theorem root_negRoot (j : ι) : P.root (negRoot P j) = -P.root j := by
   rw [P.root_reflectionPerm, P.reflection_apply_self]
+
 theorem coroot_negRoot (j : ι) : P.coroot (negRoot P j) = -P.coroot j := by
   rw [P.coroot_reflectionPerm, P.coreflection_apply_self]
+
 theorem negRoot_negRoot (j : ι) : negRoot P (negRoot P j) = j :=
   P.reflectionPerm_reflectionPerm_self j
+
 theorem isPos_negRoot_iff [CharZero R] (b : P.Base) (j : ι) :
     b.IsPos (negRoot P j) ↔ ¬ b.IsPos j := TauCeti.isPos_reflectionPerm_self_iff P b j
+
 theorem posRootAbs_negRoot [CharZero R] (b : P.Base) (j : ι) :
     TauCeti.posRootAbs P b (negRoot P j) = TauCeti.posRootAbs P b j :=
   TauCeti.posRootAbs_reflectionPerm_self P b j
+
 theorem weylGroupToPerm_negRoot (w : P.weylGroup) (j : ι) :
     P.weylGroupToPerm w (negRoot P j) = negRoot P (P.weylGroupToPerm w j) :=
   TauCeti.weylGroupToPerm_reflectionPerm_self P w j
+
 theorem ofIdx_negRoot (j : ι) :
     RootPairing.weylGroup.ofIdx P (negRoot P j) = RootPairing.weylGroup.ofIdx P j := by
   have h := RootPairing.weylGroup.ofIdx_weylGroupToPerm_eq_conj P
@@ -104,12 +110,16 @@ theorem weylGroupToPerm_inv_ofIdx_mul (u : P.weylGroup) (γ : ι) :
 /-- Sign of a root relative to a base `b`: `1` if positive, `-1` if negative. -/
 noncomputable def rootSign [CharZero R] (b : P.Base) (γ : ι) : ℤ :=
   @ite ℤ (b.IsPos γ) (Classical.propDecidable _) 1 (-1)
+
 lemma rootSign_def [CharZero R] (b : P.Base) (γ : ι) :
     rootSign P b γ = @ite ℤ (b.IsPos γ) (Classical.propDecidable _) 1 (-1) := (rfl)
+
 @[simp, grind =] theorem rootSign_of_isPos [CharZero R] (b : P.Base) {γ : ι} (hγ : b.IsPos γ) :
     rootSign P b γ = 1 := by simp [rootSign_def, hγ]
+
 @[simp, grind =] theorem rootSign_of_isNeg [CharZero R] (b : P.Base) {γ : ι} (hγ : ¬ b.IsPos γ) :
     rootSign P b γ = -1 := by simp [rootSign_def, hγ]
+
 @[simp] theorem rootSign_negRoot [CharZero R] (b : P.Base) (γ : ι) :
     rootSign P b (negRoot P γ) = -rootSign P b γ := by
   by_cases hγ : b.IsPos γ
@@ -117,11 +127,14 @@ lemma rootSign_def [CharZero R] (b : P.Base) (γ : ι) :
       rootSign_of_isNeg P b ((isPos_negRoot_iff P b γ).not.mpr (not_not.mpr hγ))]
   · rw [rootSign_of_isNeg P b hγ,
       rootSign_of_isPos P b ((isPos_negRoot_iff P b γ).mpr hγ), neg_neg]
+
 @[simp] theorem rootSign_mul_self [CharZero R] (b : P.Base) (γ : ι) :
     rootSign P b γ * rootSign P b γ = 1 := by by_cases hγ : b.IsPos γ <;> simp [hγ]
+
 theorem rootSign_smul_root [CharZero R] (b : P.Base) (γ : ι) :
     rootSign P b γ • P.root γ = P.root (TauCeti.posRootAbs P b γ) := by
   by_cases hγ : b.IsPos γ <;> simp [hγ, TauCeti.posRootAbs_of_isNeg]
+
 theorem rootSign_smul_coroot [CharZero R] (b : P.Base) (γ : ι) :
     rootSign P b γ • P.coroot γ = P.coroot (TauCeti.posRootAbs P b γ) := by
   by_cases hγ : b.IsPos γ <;> simp [hγ, TauCeti.posRootAbs_of_isNeg]
@@ -164,9 +177,11 @@ noncomputable def stepSet (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGro
     Finset (Fin Γ.length) :=
   @Finset.filter _ (fun t : Fin Γ.length ↦ ws t.succ ≠ ws t.castSucc)
     (Classical.decPred _) Finset.univ
+
 lemma stepSet_def (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup) :
     stepSet P Γ ws = @Finset.filter _ (fun t : Fin Γ.length ↦ ws t.succ ≠ ws t.castSucc)
       (Classical.decPred _) Finset.univ := (rfl)
+
 @[simp, grind =] theorem mem_stepSet {Γ : List ι} {ws : Fin (Γ.length + 1) → P.weylGroup}
     {t : Fin Γ.length} : t ∈ stepSet P Γ ws ↔ ws t.succ ≠ ws t.castSucc := by simp [stepSet_def]
 
@@ -176,15 +191,18 @@ noncomputable def staySimpleSet (b : P.Base) (Γ : List ι)
   @Finset.filter _ (fun t : Fin Γ.length ↦
     ws t.succ = ws t.castSucc ∧ negRoot P (P.weylGroupToPerm (ws t.succ)⁻¹ Γ[t]) ∈ b.support)
     (Classical.decPred _) Finset.univ
+
 lemma staySimpleSet_def (b : P.Base) (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup) :
     staySimpleSet P b Γ ws = @Finset.filter _ (fun t : Fin Γ.length ↦
       ws t.succ = ws t.castSucc ∧ negRoot P (P.weylGroupToPerm (ws t.succ)⁻¹ Γ[t]) ∈ b.support)
       (Classical.decPred _) Finset.univ := (rfl)
+
 @[simp, grind =] theorem mem_staySimpleSet (b : P.Base) {Γ : List ι}
     {ws : Fin (Γ.length + 1) → P.weylGroup} {t : Fin Γ.length} :
     t ∈ staySimpleSet P b Γ ws ↔
       ws t.succ = ws t.castSucc ∧ negRoot P (P.weylGroupToPerm (ws t.succ)⁻¹ Γ[t]) ∈ b.support := by
   simp only [staySimpleSet_def, Finset.mem_filter, Finset.mem_univ, true_and]
+
 theorem disjoint_stepSet_staySimpleSet (b : P.Base) (Γ : List ι)
     (ws : Fin (Γ.length + 1) → P.weylGroup) :
     Disjoint (stepSet P Γ ws) (staySimpleSet P b Γ ws) :=
@@ -254,10 +272,12 @@ quantum walk and `bb` vanishes outside `staySimpleSet P b Γ ws`. -/
 def IsDecoratedWalk (Γ : List ι) (w : P.weylGroup)
     (ws : Fin (Γ.length + 1) → P.weylGroup) (bb : Fin Γ.length → Bool) : Prop :=
   IsQuantumWalk P b Γ w ws ∧ ∀ t : Fin Γ.length, t ∉ staySimpleSet P b Γ ws → bb t = false
+
 lemma isDecoratedWalk_def (Γ : List ι) (w : P.weylGroup) (ws : Fin (Γ.length + 1) → P.weylGroup)
     (bb : Fin Γ.length → Bool) : IsDecoratedWalk P b Γ w ws bb =
       (IsQuantumWalk P b Γ w ws ∧ ∀ t : Fin Γ.length, t ∉ staySimpleSet P b Γ ws → bb t = false) :=
   (rfl)
+
 @[simp, grind =] theorem isDecoratedWalk_iff (Γ : List ι) (w : P.weylGroup)
     (ws : Fin (Γ.length + 1) → P.weylGroup) (bb : Fin Γ.length → Bool) :
     IsDecoratedWalk P b Γ w ws bb ↔
@@ -285,8 +305,10 @@ noncomputable def decoratedWalkEquivSigma (Γ : List ι) (w : P.weylGroup) :
     · exact dite_eq_left ht
     · rw [dite_eq_right ht, ((isDecoratedWalk_iff P b Γ w d.1.1 d.1.2).mp d.2).2 t ht]))
   right_inv p := Sigma.ext rfl (heq_of_eq (funext fun t ↦ dite_eq_left t.2))
+
 @[simp] theorem decoratedWalkEquivSigma_apply_fst (Γ : List ι) (w : P.weylGroup)
     (d : DecoratedWalk P b Γ w) : (decoratedWalkEquivSigma P b Γ w d).1.1 = d.1.1 := (rfl)
+
 @[simp] theorem decoratedWalkEquivSigma_apply_snd (Γ : List ι) (w : P.weylGroup)
     (d : DecoratedWalk P b Γ w)
     (t : {t : Fin Γ.length // t ∈ staySimpleSet P b Γ (decoratedWalkEquivSigma P b Γ w d).1.1}) :
@@ -313,6 +335,7 @@ noncomputable def walkSign : ℤ :=
         (TauCeti.weylCoxeterSystem P b).length (ws t.succ))
       (Classical.decPred _) Finset.univ, (-1 : ℤ)) *
   (∏ t ∈ staySimpleSet P b Γ ws, if bb t then (-1 : ℤ) else 1)
+
 lemma walkSign_def : walkSign P b Γ ws bb =
     (∏ _t ∈ @Finset.filter _ (fun t : Fin Γ.length ↦
         ¬ b.IsPos Γ[t] ∧ (TauCeti.weylCoxeterSystem P b).length (ws t.succ) <
@@ -345,6 +368,7 @@ lemma walkSign_def : walkSign P b Γ ws bb =
     _ = 1 := by rw [h1, h2, h3]; ring
 
 theorem walkSign_sq : walkSign P b Γ ws bb ^ 2 = 1 := by rw [sq, walkSign_mul_self]
+
 theorem walkSign_eq_one_or_neg_one : walkSign P b Γ ws bb = 1 ∨ walkSign P b Γ ws bb = -1 :=
   sq_eq_one_iff.mp (walkSign_sq P b Γ ws bb)
 
@@ -418,11 +442,13 @@ noncomputable def qwtStep (u : Fin Γ.length) : M :=
     (P.root (TauCeti.posRootAbs P b (P.weylGroupToPerm (ws u.succ)⁻¹ Γ[u])))
     (@ite M (u ∈ staySimpleSet P b Γ ws ∧ bb u = true) (Classical.propDecidable _)
       (P.root (negRoot P (P.weylGroupToPerm (ws u.succ)⁻¹ Γ[u]))) 0)
+
 lemma qwtStep_def (u : Fin Γ.length) : qwtStep P b Γ ws bb u =
     @ite M (u ∈ downStepSet P b Γ ws) (Classical.propDecidable _)
       (P.root (TauCeti.posRootAbs P b (P.weylGroupToPerm (ws u.succ)⁻¹ Γ[u])))
       (@ite M (u ∈ staySimpleSet P b Γ ws ∧ bb u = true) (Classical.propDecidable _)
         (P.root (negRoot P (P.weylGroupToPerm (ws u.succ)⁻¹ Γ[u]))) 0) := (rfl)
+
 theorem qwtStep_mem_rootSpan (u : Fin Γ.length) : qwtStep P b Γ ws bb u ∈ P.rootSpan ℤ := by
   rw [qwtStep_def]; split_ifs
   · exact Submodule.subset_span ⟨_, rfl⟩
@@ -432,24 +458,32 @@ theorem qwtStep_mem_rootSpan (u : Fin Γ.length) : qwtStep P b Γ ws bb u ∈ P.
 /-- Partial quantum weight `qwt_k(w, b)` summed over steps `u < k`. -/
 noncomputable def qwtPrefix (k : ℕ) : M :=
   ∑ u ∈ (Finset.univ : Finset (Fin Γ.length)).filter (fun u ↦ u.1 < k), qwtStep P b Γ ws bb u
+
 lemma qwtPrefix_def (k : ℕ) : qwtPrefix P b Γ ws bb k =
     ∑ u ∈ (Finset.univ : Finset (Fin Γ.length)).filter (fun u ↦ u.1 < k),
       qwtStep P b Γ ws bb u := (rfl)
+
 @[simp] theorem qwtPrefix_zero : qwtPrefix P b Γ ws bb 0 = 0 := by simp [qwtPrefix_def]
+
 theorem qwtPrefix_succ {k : ℕ} (hk : k < Γ.length) :
     qwtPrefix P b Γ ws bb (k + 1) = qwtPrefix P b Γ ws bb k + qwtStep P b Γ ws bb ⟨k, hk⟩ := by
   rw [qwtPrefix_def, qwtPrefix_def, filter_lt_succ_of_mem hk Finset.univ (Finset.mem_univ _),
     Finset.sum_insert (by simp), add_comm]
+
 theorem qwtPrefix_mem_rootSpan (k : ℕ) : qwtPrefix P b Γ ws bb k ∈ P.rootSpan ℤ :=
   Submodule.sum_mem _ fun u _ ↦ qwtStep_mem_rootSpan P b Γ ws bb u
 
 /-- Total quantum weight `qwt(w, b) := qwt_m(w, b)`. -/
 noncomputable def qwt : M := qwtPrefix P b Γ ws bb Γ.length
+
 lemma qwt_def : qwt P b Γ ws bb = qwtPrefix P b Γ ws bb Γ.length := (rfl)
+
 theorem qwt_eq_sum : qwt P b Γ ws bb = ∑ u : Fin Γ.length, qwtStep P b Γ ws bb u := by
   rw [qwt_def, qwtPrefix_def]; congr 1; ext u; simp
+
 theorem qwt_mem_rootSpan : qwt P b Γ ws bb ∈ P.rootSpan ℤ :=
   qwtPrefix_mem_rootSpan P b Γ ws bb Γ.length
+
 theorem qwt_mem_weightLattice : qwt P b Γ ws bb ∈ P.weightLattice :=
   P.rootSpan_le_weightLattice (qwt_mem_rootSpan P b Γ ws bb)
 
@@ -459,11 +493,13 @@ noncomputable def qwtCorootStep (u : Fin Γ.length) : N :=
     (P.coroot (TauCeti.posRootAbs P b (P.weylGroupToPerm (ws u.succ)⁻¹ Γ[u])))
     (@ite N (u ∈ staySimpleSet P b Γ ws ∧ bb u = true) (Classical.propDecidable _)
       (P.coroot (negRoot P (P.weylGroupToPerm (ws u.succ)⁻¹ Γ[u]))) 0)
+
 lemma qwtCorootStep_def (u : Fin Γ.length) : qwtCorootStep P b Γ ws bb u =
     @ite N (u ∈ downStepSet P b Γ ws) (Classical.propDecidable _)
       (P.coroot (TauCeti.posRootAbs P b (P.weylGroupToPerm (ws u.succ)⁻¹ Γ[u])))
       (@ite N (u ∈ staySimpleSet P b Γ ws ∧ bb u = true) (Classical.propDecidable _)
         (P.coroot (negRoot P (P.weylGroupToPerm (ws u.succ)⁻¹ Γ[u]))) 0) := (rfl)
+
 theorem qwtCorootStep_mem_corootSpan (u : Fin Γ.length) :
     qwtCorootStep P b Γ ws bb u ∈ P.corootSpan ℤ := by
   rw [qwtCorootStep_def]; split_ifs
@@ -475,25 +511,32 @@ theorem qwtCorootStep_mem_corootSpan (u : Fin Γ.length) :
 noncomputable def qwtCorootPrefix (k : ℕ) : N :=
   ∑ u ∈ (Finset.univ : Finset (Fin Γ.length)).filter (fun u ↦ u.1 < k),
     qwtCorootStep P b Γ ws bb u
+
 lemma qwtCorootPrefix_def (k : ℕ) : qwtCorootPrefix P b Γ ws bb k =
     ∑ u ∈ (Finset.univ : Finset (Fin Γ.length)).filter (fun u ↦ u.1 < k),
       qwtCorootStep P b Γ ws bb u := (rfl)
+
 @[simp] theorem qwtCorootPrefix_zero : qwtCorootPrefix P b Γ ws bb 0 = 0 := by
   simp [qwtCorootPrefix_def]
+
 theorem qwtCorootPrefix_succ {k : ℕ} (hk : k < Γ.length) :
     qwtCorootPrefix P b Γ ws bb (k + 1) =
       qwtCorootPrefix P b Γ ws bb k + qwtCorootStep P b Γ ws bb ⟨k, hk⟩ := by
   rw [qwtCorootPrefix_def, qwtCorootPrefix_def,
     filter_lt_succ_of_mem hk Finset.univ (Finset.mem_univ _), Finset.sum_insert (by simp), add_comm]
+
 theorem qwtCorootPrefix_mem_corootSpan (k : ℕ) : qwtCorootPrefix P b Γ ws bb k ∈ P.corootSpan ℤ :=
   Submodule.sum_mem _ fun u _ ↦ qwtCorootStep_mem_corootSpan P b Γ ws bb u
 
 /-- Total quantum coweight `qwt^∨(w, b) := qwt_m^∨(w, b)`. -/
 noncomputable def qwtCoroot : N := qwtCorootPrefix P b Γ ws bb Γ.length
+
 lemma qwtCoroot_def : qwtCoroot P b Γ ws bb = qwtCorootPrefix P b Γ ws bb Γ.length := (rfl)
+
 theorem qwtCoroot_eq_sum :
     qwtCoroot P b Γ ws bb = ∑ u : Fin Γ.length, qwtCorootStep P b Γ ws bb u := by
   rw [qwtCoroot_def, qwtCorootPrefix_def]; congr 1; ext u; simp
+
 theorem qwtCoroot_mem_corootSpan : qwtCoroot P b Γ ws bb ∈ P.corootSpan ℤ :=
   qwtCorootPrefix_mem_corootSpan P b Γ ws bb Γ.length
 
@@ -576,8 +619,10 @@ noncomputable def rHat (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup)
 
 theorem rHat_zero (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup) :
     rHat P b Γ ws 0 = (((ws 0)⁻¹ : P.weylGroup) : P.Aut).weightEquiv.toAffineEquiv := (rfl)
+
 @[simp] theorem rHat_zero_apply (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup) (x : M) :
     rHat P b Γ ws 0 x = (ws 0)⁻¹ • x := (rfl)
+
 theorem rHat_succ (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup) {k : ℕ} (hk : k < Γ.length) :
     rHat P b Γ ws (k + 1) =
       @ite _ (⟨k, hk⟩ ∈ stepSet P Γ ws) (Classical.propDecidable _)
@@ -588,12 +633,14 @@ theorem rHat_succ (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup) {k :
 /-- Weight step `\wt_t(w) := \hat{r}_t(w)(λ) - \hat{r}_{t-1}(w)(λ)` for `t : Fin Γ.length`. -/
 noncomputable def wtStep (lam : M) (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup)
     (t : Fin Γ.length) : M := rHat P b Γ ws (t.1 + 1) lam - rHat P b Γ ws t.1 lam
+
 lemma wtStep_def (lam : M) (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup) (t : Fin Γ.length) :
     wtStep P b lam Γ ws t = rHat P b Γ ws (t.1 + 1) lam - rHat P b Γ ws t.1 lam := (rfl)
 
 /-- Final walk weight `\wt(w) := \hat{r}_m(w)(λ)`. -/
 noncomputable def walkWt (lam : M) (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup) : M :=
   rHat P b Γ ws Γ.length lam
+
 lemma walkWt_def (lam : M) (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup) :
     walkWt P b lam Γ ws = rHat P b Γ ws Γ.length lam := (rfl)
 
@@ -732,6 +779,7 @@ noncomputable def walkDeg' (lam : M) (Γ : List ι)
     rootSign P b Γ[t] * (AlcovePath.alcoveStepCoLevels P b lam Γ)[t.1]'(by simp)) -
   (∑ t ∈ staySimpleSet P b Γ ws,
     if bb t then (AlcovePath.alcoveStepCoLevels P b lam Γ)[t.1]'(by simp) else 0)
+
 lemma walkDeg'_def (lam : M) (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup)
     (bb : Fin Γ.length → Bool) : walkDeg' P b lam Γ ws bb =
       (∑ t : Fin Γ.length,
@@ -745,6 +793,7 @@ lemma walkDeg'_def (lam : M) (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weyl
 noncomputable def walkDeg (lam : M) (Γ : List ι)
     (ws : Fin (Γ.length + 1) → P.weylGroup) (bb : Fin Γ.length → Bool) : ℤ :=
   intPairing P (qwt P b Γ ws bb) (qwtCoroot P b Γ ws bb) / 2 + walkDeg' P b lam Γ ws bb
+
 lemma walkDeg_def (lam : M) (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup)
     (bb : Fin Γ.length → Bool) : walkDeg P b lam Γ ws bb =
       intPairing P (qwt P b Γ ws bb) (qwtCoroot P b Γ ws bb) / 2 + walkDeg' P b lam Γ ws bb := (rfl)
@@ -825,6 +874,7 @@ lemma walkTerm_def (lam : M) (hlam : lam ∈ P.weightLattice)
 noncomputable def walkSum (lam : M) (hlam : lam ∈ P.weightLattice)
     (Γ : List ι) (w : P.weylGroup) : SemiInfKGroup P :=
   ∑ d : DecoratedWalk P b Γ w, walkTerm P b lam hlam Γ w d
+
 lemma walkSum_def (lam : M) (hlam : lam ∈ P.weightLattice) (Γ : List ι) (w : P.weylGroup) :
     walkSum P b lam hlam Γ w = ∑ d : DecoratedWalk P b Γ w, walkTerm P b lam hlam Γ w d := (rfl)
 

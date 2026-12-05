@@ -87,6 +87,7 @@ private lemma isLevyMeasure_map_neg {ν : Measure ℝ} (hν : IsLevyMeasure ν) 
     IsLevyMeasure (ν.map Neg.neg) :=
   ⟨by rw [Measure.map_apply measurable_neg (measurableSet_singleton 0)]; simpa using hν.1,
     by rw [lintegral_map (by fun_prop) measurable_neg]; simpa using hν.2⟩
+
 private lemma isLevyMeasure_add {ν₁ ν₂ : Measure ℝ} (h₁ : IsLevyMeasure ν₁)
     (h₂ : IsLevyMeasure ν₂) : IsLevyMeasure (ν₁ + ν₂) :=
   ⟨by simp [h₁.1, h₂.1], by rw [lintegral_add_measure]; exact ENNReal.add_lt_top.mpr ⟨h₁.2, h₂.2⟩⟩
@@ -94,6 +95,7 @@ private lemma isLevyMeasure_add {ν₁ ν₂ : Measure ℝ} (h₁ : IsLevyMeasur
 /-- The zero measure is a finite-variation Lévy measure. -/
 theorem isFiniteVariationLevyMeasure_zero : IsFiniteVariationLevyMeasure (0 : Measure ℝ) :=
   ⟨⟨by simp, by simp⟩, by simp⟩
+
 /-- Every finite measure on `ℝ` with no atom at zero is a finite-variation Lévy measure. -/
 theorem isFiniteVariationLevyMeasure_of_isFiniteMeasure {ν : Measure ℝ} [IsFiniteMeasure ν]
     (h0 : ν {0} = 0) : IsFiniteVariationLevyMeasure ν :=
@@ -101,11 +103,13 @@ theorem isFiniteVariationLevyMeasure_of_isFiniteMeasure {ν : Measure ℝ} [IsFi
     (lintegral_mono fun _ ↦ ENNReal.ofReal_le_ofReal (min_le_right _ _)).trans_lt
       (by simp [measure_lt_top])
   ⟨⟨h0, hb _⟩, hb _⟩
+
 /-- Reflection `x ↦ -x` preserves finite-variation Lévy measures on `ℝ`. -/
 theorem isFiniteVariationLevyMeasure_map_neg {ν : Measure ℝ}
     (hν : IsFiniteVariationLevyMeasure ν) : IsFiniteVariationLevyMeasure (ν.map Neg.neg) :=
   ⟨isLevyMeasure_map_neg hν.1,
     by rw [lintegral_map (by fun_prop) measurable_neg]; simpa using hν.2⟩
+
 /-- The sum of two finite-variation Lévy measures on `ℝ` has finite variation. -/
 theorem isFiniteVariationLevyMeasure_add {ν₁ ν₂ : Measure ℝ}
     (h₁ : IsFiniteVariationLevyMeasure ν₁) (h₂ : IsFiniteVariationLevyMeasure ν₂) :
@@ -138,12 +142,16 @@ theorem integrable_cexp_sub_one_of_isFiniteVariation {ν : Measure ℝ}
 /-- Pure-jump finite-variation Lévy–Khintchine exponent `i γ u + ∫ (exp (i u x) - 1) dν(x)`. -/
 def pureJumpCharExp (ν : Measure ℝ) (γ u : ℝ) : ℂ :=
   Complex.I * γ * u + ∫ x, (Complex.exp (Complex.I * u * x) - 1) ∂ν
+
 theorem pureJumpCharExp_def (ν : Measure ℝ) (γ u : ℝ) :
     pureJumpCharExp ν γ u = Complex.I * γ * u + ∫ x, (Complex.exp (Complex.I * u * x) - 1) ∂ν := rfl
+
 @[simp, grind =] theorem pureJumpCharExp_zero (ν : Measure ℝ) (γ : ℝ) :
     pureJumpCharExp ν γ 0 = 0 := by simp [pureJumpCharExp_def]
+
 @[simp, grind =] theorem pureJumpCharExp_zero_measure (γ u : ℝ) :
     pureJumpCharExp 0 γ u = Complex.I * γ * u := by simp [pureJumpCharExp_def]
+
 /-- Superposition of finite-variation Lévy measures adds their pure-jump exponents. -/
 theorem pureJumpCharExp_add {ν₁ ν₂ : Measure ℝ} (h₁ : IsFiniteVariationLevyMeasure ν₁)
     (h₂ : IsFiniteVariationLevyMeasure ν₂) (γ₁ γ₂ u : ℝ) :
@@ -151,6 +159,7 @@ theorem pureJumpCharExp_add {ν₁ ν₂ : Measure ℝ} (h₁ : IsFiniteVariatio
   rw [pureJumpCharExp_def, pureJumpCharExp_def, pureJumpCharExp_def,
     integral_add_measure (integrable_cexp_sub_one_of_isFiniteVariation h₁ u)
       (integrable_cexp_sub_one_of_isFiniteVariation h₂ u)]; push_cast; ring
+
 /-- Reflecting the Lévy measure and negating the drift negates the frequency. -/
 theorem pureJumpCharExp_map_neg (ν : Measure ℝ) (γ u : ℝ) :
     pureJumpCharExp (ν.map Neg.neg) (-γ) u = pureJumpCharExp ν γ (-u) := by
@@ -161,12 +170,16 @@ theorem pureJumpCharExp_map_neg (ν : Measure ℝ) (γ u : ℝ) :
 
 /-- Pure-jump finite-variation characteristic function `exp (t * pureJumpCharExp ν γ u)`. -/
 def pureJumpCharFun (ν : Measure ℝ) (γ t u : ℝ) : ℂ := Complex.exp (t * pureJumpCharExp ν γ u)
+
 theorem pureJumpCharFun_def (ν : Measure ℝ) (γ t u : ℝ) :
     pureJumpCharFun ν γ t u = Complex.exp (t * pureJumpCharExp ν γ u) := rfl
+
 @[simp, grind =] theorem pureJumpCharFun_zero (ν : Measure ℝ) (γ t : ℝ) :
     pureJumpCharFun ν γ t 0 = 1 := by simp [pureJumpCharFun_def]
+
 @[simp, grind =] theorem pureJumpCharFun_zero_time (ν : Measure ℝ) (γ u : ℝ) :
     pureJumpCharFun ν γ 0 u = 1 := by simp [pureJumpCharFun_def]
+
 /-- Multiplicative semigroup property of `pureJumpCharFun` in the time parameter `t`. -/
 theorem pureJumpCharFun_add (ν : Measure ℝ) (γ s t u : ℝ) :
     pureJumpCharFun ν γ (s + t) u = pureJumpCharFun ν γ s u * pureJumpCharFun ν γ t u := by
@@ -192,18 +205,23 @@ private lemma integrable_iff_tail_lt_top {ν : Measure ℝ} {f : ℝ → ℝ} (h
 `∫_{|x| ≥ 1} |x|^q dν(x) < ∞`. -/
 def HasLevyTailMoment (ν : Measure ℝ) (q : ℝ) : Prop :=
   ∫⁻ x in {x : ℝ | 1 ≤ |x|}, ENNReal.ofReal (|x| ^ q) ∂ν < ⊤
+
 @[simp, grind =] theorem hasLevyTailMoment_iff {ν : Measure ℝ} {q : ℝ} :
     HasLevyTailMoment ν q ↔ ∫⁻ x in {x : ℝ | 1 ≤ |x|}, ENNReal.ofReal (|x| ^ q) ∂ν < ⊤ := Iff.rfl
+
 /-- Tail moments are monotone downward in `q`. -/
 theorem hasLevyTailMoment_of_le {ν : Measure ℝ} {p q : ℝ} (hpq : p ≤ q)
     (hq : HasLevyTailMoment ν q) : HasLevyTailMoment ν p :=
   (lintegral_mono_ae (by
     filter_upwards [ae_restrict_mem measurableSet_one_le_abs] with x (hx : 1 ≤ |x|)
     exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_exponent_le hx hpq))).trans_lt hq
+
 theorem hasLevyTailMoment_zero (q : ℝ) : HasLevyTailMoment 0 q := by simp [hasLevyTailMoment_iff]
+
 theorem hasLevyTailMoment_add_iff {ν₁ ν₂ : Measure ℝ} {q : ℝ} :
     HasLevyTailMoment (ν₁ + ν₂) q ↔ HasLevyTailMoment ν₁ q ∧ HasLevyTailMoment ν₂ q := by
   simp [hasLevyTailMoment_iff, Measure.restrict_add, lintegral_add_measure, ENNReal.add_lt_top]
+
 theorem hasLevyTailMoment_map_neg_iff {ν : Measure ℝ} {q : ℝ} :
     HasLevyTailMoment (ν.map Neg.neg) q ↔ HasLevyTailMoment ν q := by
   simp only [hasLevyTailMoment_iff]
@@ -356,9 +374,11 @@ section TwoSidedStable
 `x < 0`). -/
 def twoSidedStableLevyDensity (α cPos cNeg x : ℝ) : ℝ :=
   alphaStableLevyDensity α cPos x + alphaStableLevyDensity α cNeg (-x)
+
 theorem twoSidedStableLevyDensity_def (α cPos cNeg x : ℝ) :
     twoSidedStableLevyDensity α cPos cNeg x =
       alphaStableLevyDensity α cPos x + alphaStableLevyDensity α cNeg (-x) := rfl
+
 @[simp, grind =] theorem twoSidedStableLevyDensity_of_pos {α cPos cNeg x : ℝ} (hα0 : 0 < α)
     (hα2 : α < 2) (hcPos : 0 ≤ cPos) (hx : 0 < x) :
     twoSidedStableLevyDensity α cPos cNeg x = cPos / x ^ (α + 1) := by
@@ -366,6 +386,7 @@ theorem twoSidedStableLevyDensity_def (α cPos cNeg x : ℝ) :
     add_zero]
   exact hcPos.eq_or_lt.elim (fun h ↦ by subst h; simp [alphaStableLevyDensity_def])
     (alphaStableLevyDensity_of_pos hα0 hα2 · hx)
+
 @[simp, grind =] theorem twoSidedStableLevyDensity_of_neg {α cPos cNeg x : ℝ} (hα0 : 0 < α)
     (hα2 : α < 2) (hcNeg : 0 ≤ cNeg) (hx : x < 0) :
     twoSidedStableLevyDensity α cPos cNeg x = cNeg / |x| ^ (α + 1) := by
@@ -373,11 +394,14 @@ theorem twoSidedStableLevyDensity_def (α cPos cNeg x : ℝ) :
     abs_of_neg hx]
   exact hcNeg.eq_or_lt.elim (fun h ↦ by subst h; simp [alphaStableLevyDensity_def])
     (alphaStableLevyDensity_of_pos hα0 hα2 · (neg_pos.mpr hx))
+
 @[simp, grind =] theorem twoSidedStableLevyDensity_zero (α cPos cNeg : ℝ) :
     twoSidedStableLevyDensity α cPos cNeg 0 = 0 := by simp [twoSidedStableLevyDensity_def]
+
 theorem twoSidedStableLevyDensity_nonneg (α cPos cNeg x : ℝ) :
     0 ≤ twoSidedStableLevyDensity α cPos cNeg x :=
   add_nonneg (alphaStableLevyDensity_nonneg α cPos x) (alphaStableLevyDensity_nonneg α cNeg (-x))
+
 @[fun_prop] theorem measurable_twoSidedStableLevyDensity (α cPos cNeg : ℝ) :
     Measurable (twoSidedStableLevyDensity α cPos cNeg) :=
   (measurable_alphaStableLevyDensity α cPos).add
@@ -386,9 +410,11 @@ theorem twoSidedStableLevyDensity_nonneg (α cPos cNeg x : ℝ) :
 /-- Two-sided `α`-stable Lévy measure on `ℝ`. -/
 def twoSidedStableLevyMeasure (α cPos cNeg : ℝ) : Measure ℝ :=
   volume.withDensity fun x ↦ ENNReal.ofReal (twoSidedStableLevyDensity α cPos cNeg x)
+
 theorem twoSidedStableLevyMeasure_def (α cPos cNeg : ℝ) :
     twoSidedStableLevyMeasure α cPos cNeg =
       volume.withDensity fun x ↦ ENNReal.ofReal (twoSidedStableLevyDensity α cPos cNeg x) := rfl
+
 instance instSigmaFiniteTwoSidedStableLevyMeasure (α cPos cNeg : ℝ) :
     SigmaFinite (twoSidedStableLevyMeasure α cPos cNeg) :=
   SigmaFinite.withDensity_of_ne_top' fun _ ↦ ENNReal.ofReal_ne_top
@@ -481,12 +507,15 @@ private lemma integrableOn_rpow_mul_exp_neg_Ici {r : ℝ} (hr : 0 < r) (s : ℝ)
 
 private def posTemperedPowerDensity (C r Y x : ℝ) : ℝ :=
   if 0 < x then C * Real.exp (-(r * x)) / x ^ (1 + Y) else 0
+
 private lemma posTemperedPowerDensity_nonneg {C : ℝ} (hC : 0 ≤ C) (r Y x : ℝ) :
     0 ≤ posTemperedPowerDensity C r Y x := by
   unfold posTemperedPowerDensity; split_ifs with h <;> positivity
+
 private lemma measurable_posTemperedPowerDensity (C r Y : ℝ) :
     Measurable (posTemperedPowerDensity C r Y) :=
   Measurable.ite measurableSet_Ioi (by fun_prop) measurable_const
+
 private def posTemperedPowerMeasure (C r Y : ℝ) : Measure ℝ :=
   volume.withDensity fun x ↦ ENNReal.ofReal (posTemperedPowerDensity C r Y x)
 
@@ -672,29 +701,35 @@ def cgmyLevyDensity (C G M Y x : ℝ) : ℝ :=
     if 0 < x then C * Real.exp (-(M * x)) / x ^ (1 + Y)
     else if x < 0 then C * Real.exp (-(G * |x|)) / |x| ^ (1 + Y) else 0
   else 0
+
 theorem cgmyLevyDensity_def (C G M Y x : ℝ) :
     cgmyLevyDensity C G M Y x =
       if 0 < C ∧ 0 < G ∧ 0 < M ∧ Y < 2 then
         if 0 < x then C * Real.exp (-(M * x)) / x ^ (1 + Y)
         else if x < 0 then C * Real.exp (-(G * |x|)) / |x| ^ (1 + Y) else 0
       else 0 := rfl
+
 @[simp, grind =] theorem cgmyLevyDensity_of_pos {C G M Y x : ℝ} (hC : 0 < C) (hG : 0 < G)
     (hM : 0 < M) (hY2 : Y < 2) (hx : 0 < x) :
     cgmyLevyDensity C G M Y x = C * Real.exp (-(M * x)) / x ^ (1 + Y) := by
   rw [cgmyLevyDensity_def, ite_eq_left ⟨hC, hG, hM, hY2⟩, ite_eq_left hx]
+
 @[simp, grind =] theorem cgmyLevyDensity_of_neg {C G M Y x : ℝ} (hC : 0 < C) (hG : 0 < G)
     (hM : 0 < M) (hY2 : Y < 2) (hx : x < 0) :
     cgmyLevyDensity C G M Y x = C * Real.exp (-(G * |x|)) / |x| ^ (1 + Y) := by
   rw [cgmyLevyDensity_def, ite_eq_left ⟨hC, hG, hM, hY2⟩, ite_eq_right (not_lt.mpr hx.le),
     ite_eq_left hx]
+
 @[simp, grind =] theorem cgmyLevyDensity_zero (C G M Y : ℝ) : cgmyLevyDensity C G M Y 0 = 0 := by
   simp [cgmyLevyDensity_def]
+
 theorem cgmyLevyDensity_nonneg (C G M Y x : ℝ) : 0 ≤ cgmyLevyDensity C G M Y x := by
   rw [cgmyLevyDensity_def]; split_ifs with h1 h2 h3
   · have := h1.1; positivity
   · have := h1.1; positivity
   · exact le_rfl
   · exact le_rfl
+
 @[fun_prop] theorem measurable_cgmyLevyDensity (C G M Y : ℝ) :
     Measurable (cgmyLevyDensity C G M Y) := by
   by_cases hp : 0 < C ∧ 0 < G ∧ 0 < M ∧ Y < 2
@@ -709,9 +744,11 @@ theorem cgmyLevyDensity_nonneg (C G M Y x : ℝ) : 0 ≤ cgmyLevyDensity C G M Y
 /-- CGMY tempered stable Lévy measure on `ℝ`. -/
 def cgmyLevyMeasure (C G M Y : ℝ) : Measure ℝ :=
   volume.withDensity fun x ↦ ENNReal.ofReal (cgmyLevyDensity C G M Y x)
+
 theorem cgmyLevyMeasure_def (C G M Y : ℝ) :
     cgmyLevyMeasure C G M Y =
       volume.withDensity fun x ↦ ENNReal.ofReal (cgmyLevyDensity C G M Y x) := rfl
+
 instance instSigmaFiniteCgmyLevyMeasure (C G M Y : ℝ) : SigmaFinite (cgmyLevyMeasure C G M Y) :=
   SigmaFinite.withDensity_of_ne_top' fun _ ↦ ENNReal.ofReal_ne_top
 
@@ -775,11 +812,13 @@ def cgmyCharExp (C G M Y u : ℝ) : ℂ :=
   (C : ℂ) * Complex.Gamma (-Y) *
     (((M : ℂ) - Complex.I * u) ^ (Y : ℂ) - (M : ℂ) ^ (Y : ℂ) +
       ((G : ℂ) + Complex.I * u) ^ (Y : ℂ) - (G : ℂ) ^ (Y : ℂ))
+
 theorem cgmyCharExp_def (C G M Y u : ℝ) :
     cgmyCharExp C G M Y u =
       (C : ℂ) * Complex.Gamma (-Y) *
         (((M : ℂ) - Complex.I * u) ^ (Y : ℂ) - (M : ℂ) ^ (Y : ℂ) +
           ((G : ℂ) + Complex.I * u) ^ (Y : ℂ) - (G : ℂ) ^ (Y : ℂ)) := rfl
+
 @[simp, grind =] theorem cgmyCharExp_zero (C G M Y : ℝ) : cgmyCharExp C G M Y 0 = 0 := by
   simp [cgmyCharExp_def]
 
@@ -806,27 +845,36 @@ section VarianceGamma
 
 /-- Variance Gamma (VG) Lévy density (`Y = 0` specialization of `cgmyLevyDensity`). -/
 def vgLevyDensity (C G M x : ℝ) : ℝ := cgmyLevyDensity C G M 0 x
+
 theorem vgLevyDensity_def (C G M x : ℝ) : vgLevyDensity C G M x = cgmyLevyDensity C G M 0 x := rfl
+
 @[simp, grind =] theorem vgLevyDensity_of_pos {C G M x : ℝ} (hC : 0 < C) (hG : 0 < G) (hM : 0 < M)
     (hx : 0 < x) : vgLevyDensity C G M x = C * Real.exp (-(M * x)) / x := by
   rw [vgLevyDensity_def, cgmyLevyDensity_of_pos hC hG hM (by norm_num) hx, add_zero, Real.rpow_one]
+
 @[simp, grind =] theorem vgLevyDensity_of_neg {C G M x : ℝ} (hC : 0 < C) (hG : 0 < G) (hM : 0 < M)
     (hx : x < 0) : vgLevyDensity C G M x = C * Real.exp (-(G * |x|)) / |x| := by
   rw [vgLevyDensity_def, cgmyLevyDensity_of_neg hC hG hM (by norm_num) hx, add_zero, Real.rpow_one]
+
 @[simp, grind =] theorem vgLevyDensity_zero (C G M : ℝ) : vgLevyDensity C G M 0 = 0 :=
   cgmyLevyDensity_zero C G M 0
+
 theorem vgLevyDensity_nonneg (C G M x : ℝ) : 0 ≤ vgLevyDensity C G M x :=
   cgmyLevyDensity_nonneg C G M 0 x
+
 @[fun_prop] theorem measurable_vgLevyDensity (C G M : ℝ) : Measurable (vgLevyDensity C G M) :=
   measurable_cgmyLevyDensity C G M 0
 
 /-- Variance Gamma (VG) Lévy measure (`Y = 0` specialization of `cgmyLevyMeasure`). -/
 def vgLevyMeasure (C G M : ℝ) : Measure ℝ := cgmyLevyMeasure C G M 0
+
 theorem vgLevyMeasure_def (C G M : ℝ) : vgLevyMeasure C G M = cgmyLevyMeasure C G M 0 := rfl
+
 /-- For `C, G, M > 0`, `vgLevyMeasure C G M` is a finite-variation Lévy measure. -/
 theorem isFiniteVariationLevyMeasure_vgLevyMeasure {C G M : ℝ} (hC : 0 < C) (hG : 0 < G)
     (hM : 0 < M) : IsFiniteVariationLevyMeasure (vgLevyMeasure C G M) :=
   isFiniteVariationLevyMeasure_cgmyLevyMeasure hC hG hM zero_lt_one
+
 /-- For `C, G, M > 0`, `vgLevyMeasure C G M` has finite polynomial tail moments of all orders. -/
 theorem hasLevyTailMoment_vgLevyMeasure {C G M : ℝ} (hC : 0 < C) (hG : 0 < G) (hM : 0 < M)
     (q : ℝ) : HasLevyTailMoment (vgLevyMeasure C G M) q :=

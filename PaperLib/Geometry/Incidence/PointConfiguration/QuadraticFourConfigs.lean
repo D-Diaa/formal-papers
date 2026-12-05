@@ -487,16 +487,22 @@ private def adjMask18 : Fin 18 → ℕ :=
     16545, 4362, 8276, 1285, 2115, 646, 196620, 163857, 98338]
 
 private lemma pointVec18Z_ne_zero : ∀ i : Fin 18, pointVec18Z i ≠ 0 := by decide
+
 private lemma dotZPhiBool_18 :
     ∀ i j : Fin 18, dotZPhiBool (pointVec18Z i) (pointVec18Z j) = (adjMask18 i).testBit j.1 := by
   decide
+
 private lemma dotProduct_pointVec18Z_eq_adjMask18 (i j : Fin 18) :
     decide (pointVec18Z i ⬝ᵥ pointVec18Z j = 0) = (adjMask18 i).testBit j.1 := by
   rw [← dotZPhiBool_eq_decide, dotZPhiBool_18]
+
 private lemma adjMask18_symm :
     ∀ i j : Fin 18, (adjMask18 i).testBit j.1 = (adjMask18 j).testBit i.1 := by decide
+
 private lemma adjMask18_lt : ∀ i : Fin 18, adjMask18 i < 2 ^ 18 := by decide
+
 private lemma adjMask18_inj : ∀ i₁ i₂ : Fin 18, i₁ < i₂ → adjMask18 i₁ ≠ adjMask18 i₂ := by decide
+
 private lemma adjMask18_deg : ∀ i : Fin 18, bitCountBelow (adjMask18 i) 18 = 4 := by decide
 
 /-- Existence of a self-polar geometric `(18_4)` configuration over any field `K` receiving an
@@ -669,20 +675,30 @@ private def colMaskT3 : Fin 22 → ℕ :=
     393249, 2113570, 1081362, 2101316, 1056904, 525572, 264712, 20624, 41056, 67104, 133392]
 
 private lemma pointVecT3Z_ne_zero : ∀ i : Fin 22, pointVecT3Z i ≠ 0 := by decide
+
 private lemma lineVecT3Z_ne_zero : ∀ i : Fin 22, lineVecT3Z i ≠ 0 := by decide
+
 private lemma dotZ3Bool_T3 :
     ∀ i j : Fin 22, dotZ3Bool (pointVecT3Z i) (lineVecT3Z j) = (adjMaskT3 i).testBit j.1 := by
   decide
+
 private lemma dotProduct_T3Z_eq_adjMaskT3 (i j : Fin 22) :
     decide (pointVecT3Z i ⬝ᵥ lineVecT3Z j = 0) = (adjMaskT3 i).testBit j.1 := by
   rw [← dotZ3Bool_eq_decide, dotZ3Bool_T3]
+
 private lemma adjMaskT3_col :
     ∀ i j : Fin 22, (adjMaskT3 i).testBit j.1 = (colMaskT3 j).testBit i.1 := by decide
+
 private lemma adjMaskT3_lt : ∀ i : Fin 22, adjMaskT3 i < 2 ^ 22 := by decide
+
 private lemma colMaskT3_lt : ∀ j : Fin 22, colMaskT3 j < 2 ^ 22 := by decide
+
 private lemma adjMaskT3_inj : ∀ i₁ i₂ : Fin 22, i₁ < i₂ → adjMaskT3 i₁ ≠ adjMaskT3 i₂ := by decide
+
 private lemma colMaskT3_inj : ∀ j₁ j₂ : Fin 22, j₁ < j₂ → colMaskT3 j₁ ≠ colMaskT3 j₂ := by decide
+
 private lemma adjMaskT3_row_deg : ∀ i : Fin 22, bitCountBelow (adjMaskT3 i) 22 = 4 := by decide
+
 private lemma colMaskT3_col_deg : ∀ j : Fin 22, bitCountBelow (colMaskT3 j) 22 = 4 := by decide
 
 /-- Existence of the geometric `(22_4)` configuration `T_3` over any field `K` receiving an
@@ -742,16 +758,22 @@ private def adjMask29 : Fin 29 → ℕ :=
     136347680, 135268608, 268964096, 33817216, 67241088, 8684544, 16974336, 3158016, 4737024]
 
 private lemma pointVec29Z_ne_zero : ∀ i : Fin 29, pointVec29Z i ≠ 0 := by decide
+
 private lemma dotZ3Bool_29 :
     ∀ i j : Fin 29, dotZ3Bool (pointVec29Z i) (pointVec29Z j) = (adjMask29 i).testBit j.1 := by
   decide
+
 private lemma dotProduct_pointVec29Z_eq_adjMask29 (i j : Fin 29) :
     decide (pointVec29Z i ⬝ᵥ pointVec29Z j = 0) = (adjMask29 i).testBit j.1 := by
   rw [← dotZ3Bool_eq_decide, dotZ3Bool_29]
+
 private lemma adjMask29_symm :
     ∀ i j : Fin 29, (adjMask29 i).testBit j.1 = (adjMask29 j).testBit i.1 := by decide
+
 private lemma adjMask29_lt : ∀ i : Fin 29, adjMask29 i < 2 ^ 29 := by decide
+
 private lemma adjMask29_inj : ∀ i₁ i₂ : Fin 29, i₁ < i₂ → adjMask29 i₁ ≠ adjMask29 i₂ := by decide
+
 private lemma adjMask29_deg : ∀ i : Fin 29, bitCountBelow (adjMask29 i) 29 = 4 := by decide
 
 /-- Existence of a self-polar geometric `(29_4)` configuration over any field `K` receiving an
@@ -855,17 +877,24 @@ private def adjMask34 : Fin 34 → ℕ :=
     138547200, 42336256, 12885688320, 10738499584, 6444679168]
 
 private lemma pointVec34Z_ne_zero : ∀ i : Fin 34, pointVec34Z i ≠ 0 := by decide
+
 private lemma lineVec34Z_ne_zero : ∀ j : Fin 34, lineVec34Z j ≠ 0 := by decide
+
 private lemma dotZPhiBool_34 :
     ∀ i j : Fin 34, dotZPhiBool (pointVec34Z i) (lineVec34Z j) = (adjMask34 i).testBit j.1 := by
   decide
+
 private lemma dotProduct_34Z_eq_adjMask34 (i j : Fin 34) :
     decide (pointVec34Z i ⬝ᵥ lineVec34Z j = 0) = (adjMask34 i).testBit j.1 := by
   rw [← dotZPhiBool_eq_decide, dotZPhiBool_34]
+
 private lemma adjMask34_symm :
     ∀ i j : Fin 34, (adjMask34 i).testBit j.1 = (adjMask34 j).testBit i.1 := by decide
+
 private lemma adjMask34_lt : ∀ i : Fin 34, adjMask34 i < 2 ^ 34 := by decide
+
 private lemma adjMask34_inj : ∀ i₁ i₂ : Fin 34, i₁ < i₂ → adjMask34 i₁ ≠ adjMask34 i₂ := by decide
+
 private lemma adjMask34_deg : ∀ i : Fin 34, bitCountBelow (adjMask34 i) 34 = 4 := by decide
 
 /-- Existence of a glued geometric `(34_4)` configuration over any field `K` receiving an

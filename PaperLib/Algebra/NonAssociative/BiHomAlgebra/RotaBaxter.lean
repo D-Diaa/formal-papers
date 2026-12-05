@@ -55,6 +55,7 @@ theorem isRotaBaxterOp_def (H : BiHomAlgebra R A) (w : R) (P : A →ₗ[R] A) :
         (∀ a : A, H.rightTwist (P a) = P (H.rightTwist a)) ∧
         ∀ a b : A, H.mul (P a) (P b) = P (H.mul (P a) b + H.mul a (P b) + w • H.mul a b)) :=
   (rfl)
+
 /-- Characterization of `BiHomAlgebra.IsRotaBaxterOp`. -/
 @[grind =] theorem isRotaBaxterOp_iff (H : BiHomAlgebra R A) (w : R) (P : A →ₗ[R] A) :
     H.IsRotaBaxterOp w P ↔
@@ -68,15 +69,19 @@ variable {H : BiHomAlgebra R A} {w : R} {P : A →ₗ[R] A}
 /-- A Rota–Baxter operator on `H` commutes with `H.leftTwist`. -/
 theorem leftTwist_op (hP : H.IsRotaBaxterOp w P) (a : A) :
     H.leftTwist (P a) = P (H.leftTwist a) := hP.1 a
+
 /-- A Rota–Baxter operator on `H` commutes with `H.rightTwist`. -/
 theorem rightTwist_op (hP : H.IsRotaBaxterOp w P) (a : A) :
     H.rightTwist (P a) = P (H.rightTwist a) := hP.2.1 a
+
 /-- The weighted Rota–Baxter identity on `H`. -/
 theorem map_mul_map (hP : H.IsRotaBaxterOp w P) (a b : A) :
     H.mul (P a) (P b) = P (H.mul (P a) b + H.mul a (P b) + w • H.mul a b) := hP.2.2 a b
+
 /-- The zero linear map is a Rota–Baxter operator of any weight `w` on `H`. -/
 theorem zero (H : BiHomAlgebra R A) (w : R) : H.IsRotaBaxterOp w (0 : A →ₗ[R] A) :=
   ⟨fun _ ↦ by simp, fun _ ↦ by simp, fun _ _ ↦ by simp⟩
+
 /-- Scaling a weight-`w` Rota–Baxter operator `P` by `c : R` gives weight `c * w`. -/
 theorem smul (hP : H.IsRotaBaxterOp w P) (c : R) : H.IsRotaBaxterOp (c * w) (c • P) := by
   refine ⟨fun a ↦ ?_, fun a ↦ ?_, fun a b ↦ ?_⟩
@@ -89,6 +94,7 @@ theorem smul (hP : H.IsRotaBaxterOp w P) (c : R) : H.IsRotaBaxterOp (c * w) (c �
       _ = c • P (c • (H.mul (P a) b + H.mul a (P b) + w • H.mul a b)) := by rw [← map_smul]
       _ = c • P (c • H.mul (P a) b + c • H.mul a (P b) + (c * w) • H.mul a b) := by
             congr 2; simp only [smul_add, smul_smul]
+
 /-- Lifting a Rota–Baxter operator `P` on `H` to `H.yauTwist α' β' hcomm`. -/
 theorem yauTwist (hP : H.IsRotaBaxterOp w P) (α' β' : BiHomAlgebraHom H H)
     (hcomm : ∀ x : A, α' (β' x) = β' (α' x))
@@ -161,6 +167,7 @@ theorem isRotaBaxterSystem_def (H : BiHomAlgebra R A) (P Q : A →ₗ[R] A) :
         (∀ a b : A, H.mul (P a) (P b) = P (H.mul (P a) b + H.mul a (Q b))) ∧
         ∀ a b : A, H.mul (Q a) (Q b) = Q (H.mul (P a) b + H.mul a (Q b))) :=
   (rfl)
+
 /-- Characterization of `BiHomAlgebra.IsRotaBaxterSystem`. -/
 @[grind =] theorem isRotaBaxterSystem_iff (H : BiHomAlgebra R A) (P Q : A →ₗ[R] A) :
     H.IsRotaBaxterSystem P Q ↔
@@ -177,26 +184,33 @@ variable {H : BiHomAlgebra R A} {P Q : A →ₗ[R] A}
 /-- The first operator of a Rota–Baxter BiHom-system commutes with `H.leftTwist`. -/
 theorem leftTwist_fst (hPQ : H.IsRotaBaxterSystem P Q) (a : A) :
     H.leftTwist (P a) = P (H.leftTwist a) := hPQ.1 a
+
 /-- The second operator of a Rota–Baxter BiHom-system commutes with `H.leftTwist`. -/
 theorem leftTwist_snd (hPQ : H.IsRotaBaxterSystem P Q) (a : A) :
     H.leftTwist (Q a) = Q (H.leftTwist a) := hPQ.2.1 a
+
 /-- The first operator of a Rota–Baxter BiHom-system commutes with `H.rightTwist`. -/
 theorem rightTwist_fst (hPQ : H.IsRotaBaxterSystem P Q) (a : A) :
     H.rightTwist (P a) = P (H.rightTwist a) := hPQ.2.2.1 a
+
 /-- The second operator of a Rota–Baxter BiHom-system commutes with `H.rightTwist`. -/
 theorem rightTwist_snd (hPQ : H.IsRotaBaxterSystem P Q) (a : A) :
     H.rightTwist (Q a) = Q (H.rightTwist a) := hPQ.2.2.2.1 a
+
 /-- First product identity of a Rota–Baxter BiHom-system. -/
 theorem map_fst_mul (hPQ : H.IsRotaBaxterSystem P Q) (a b : A) :
     H.mul (P a) (P b) = P (H.mul (P a) b + H.mul a (Q b)) := hPQ.2.2.2.2.1 a b
+
 /-- Second product identity of a Rota–Baxter BiHom-system. -/
 theorem map_snd_mul (hPQ : H.IsRotaBaxterSystem P Q) (a b : A) :
     H.mul (Q a) (Q b) = Q (H.mul (P a) b + H.mul a (Q b)) := hPQ.2.2.2.2.2 a b
+
 /-- The pair `(0, 0)` is a Rota–Baxter BiHom-system on `H`. -/
 theorem zero (H : BiHomAlgebra R A) :
     H.IsRotaBaxterSystem (0 : A →ₗ[R] A) (0 : A →ₗ[R] A) :=
   ⟨fun _ ↦ by simp, fun _ ↦ by simp, fun _ ↦ by simp, fun _ ↦ by simp,
    fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩
+
 /-- Scaling both operators of a Rota–Baxter BiHom-system by `c : R`. -/
 theorem smul (hPQ : H.IsRotaBaxterSystem P Q) (c : R) :
     H.IsRotaBaxterSystem (c • P) (c • Q) := by
@@ -255,22 +269,28 @@ def dendriformAlgebra (_hPQ : H.IsRotaBaxterSystem P Q) : BiHomDendriformAlgebra
   toBiHomModule := H.toBiHomModule
   prec := (H.mul.flip.comp Q).flip
   succ := H.mul.comp P
+
 /-- Definitional unfolding of `BiHomAlgebra.IsRotaBaxterSystem.dendriformAlgebra`. -/
 theorem dendriformAlgebra_def (hPQ : H.IsRotaBaxterSystem P Q) : hPQ.dendriformAlgebra =
     { toBiHomModule := H.toBiHomModule, prec := (H.mul.flip.comp Q).flip
       succ := H.mul.comp P } := (rfl)
+
 /-- Evaluation of `leftTwist` on `hPQ.dendriformAlgebra`. -/
 @[simp, grind =] theorem dendriformAlgebra_leftTwist_apply (hPQ : H.IsRotaBaxterSystem P Q)
     (x : A) : hPQ.dendriformAlgebra.leftTwist x = H.leftTwist x := (rfl)
+
 /-- Evaluation of `rightTwist` on `hPQ.dendriformAlgebra`. -/
 @[simp, grind =] theorem dendriformAlgebra_rightTwist_apply (hPQ : H.IsRotaBaxterSystem P Q)
     (x : A) : hPQ.dendriformAlgebra.rightTwist x = H.rightTwist x := (rfl)
+
 /-- Evaluation of `prec` on `hPQ.dendriformAlgebra`. -/
 @[simp, grind =] theorem dendriformAlgebra_prec_apply (hPQ : H.IsRotaBaxterSystem P Q)
     (x y : A) : hPQ.dendriformAlgebra.prec x y = H.mul x (Q y) := (rfl)
+
 /-- Evaluation of `succ` on `hPQ.dendriformAlgebra`. -/
 @[simp, grind =] theorem dendriformAlgebra_succ_apply (hPQ : H.IsRotaBaxterSystem P Q)
     (x y : A) : hPQ.dendriformAlgebra.succ x y = H.mul (P x) y := (rfl)
+
 /-- Evaluation of `totalMul` on `hPQ.dendriformAlgebra`. -/
 @[grind =] theorem dendriformAlgebra_totalMul_apply (hPQ : H.IsRotaBaxterSystem P Q)
     (x y : A) : hPQ.dendriformAlgebra.totalMul x y = H.mul x (Q y) + H.mul (P x) y := by
@@ -338,23 +358,29 @@ variable {H : BiHomAlgebra R A} {w : R} {P : A →ₗ[R] A}
 @[nolint defsWithUnderscore]
 def dendriformAlgebra_right (hP : H.IsRotaBaxterOp w P) : BiHomDendriformAlgebra R A :=
   hP.isRotaBaxterSystem_add_smul_left.dendriformAlgebra
+
 /-- Definitional unfolding of `IsRotaBaxterOp.dendriformAlgebra_right`. -/
 theorem dendriformAlgebra_right_def (hP : H.IsRotaBaxterOp w P) :
     hP.dendriformAlgebra_right = hP.isRotaBaxterSystem_add_smul_left.dendriformAlgebra := (rfl)
+
 /-- Evaluation of `leftTwist` on `hP.dendriformAlgebra_right`. -/
 @[simp, grind =] theorem dendriformAlgebra_right_leftTwist_apply (hP : H.IsRotaBaxterOp w P)
     (x : A) : hP.dendriformAlgebra_right.leftTwist x = H.leftTwist x := (rfl)
+
 /-- Evaluation of `rightTwist` on `hP.dendriformAlgebra_right`. -/
 @[simp, grind =] theorem dendriformAlgebra_right_rightTwist_apply (hP : H.IsRotaBaxterOp w P)
     (x : A) : hP.dendriformAlgebra_right.rightTwist x = H.rightTwist x := (rfl)
+
 /-- Evaluation of `prec` on `hP.dendriformAlgebra_right`. -/
 @[simp, grind =] theorem dendriformAlgebra_right_prec_apply (hP : H.IsRotaBaxterOp w P)
     (x y : A) : hP.dendriformAlgebra_right.prec x y = H.mul x (P y) := (rfl)
+
 /-- Evaluation of `succ` on `hP.dendriformAlgebra_right`. -/
 @[simp, grind =] theorem dendriformAlgebra_right_succ_apply (hP : H.IsRotaBaxterOp w P)
     (x y : A) : hP.dendriformAlgebra_right.succ x y = H.mul (P x) y + w • H.mul x y := by
   rw [dendriformAlgebra_right_def, IsRotaBaxterSystem.dendriformAlgebra_succ_apply]
   simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.id_apply, map_add, map_smul]
+
 /-- Evaluation of `totalMul` on `hP.dendriformAlgebra_right`. -/
 @[grind =] theorem dendriformAlgebra_right_totalMul_apply (hP : H.IsRotaBaxterOp w P)
     (x y : A) :
@@ -366,6 +392,7 @@ theorem dendriformAlgebra_right_def (hP : H.IsRotaBaxterOp w P) :
 instance instIsMultiplicativeDendriformAlgebra_right [H.IsMultiplicative]
     (hP : H.IsRotaBaxterOp w P) : hP.dendriformAlgebra_right.IsMultiplicative :=
   IsRotaBaxterSystem.instIsMultiplicativeDendriformAlgebra hP.isRotaBaxterSystem_add_smul_left
+
 /-- `hP.dendriformAlgebra_right` satisfies `IsBiHomDendriform` when `H` is BiHom-associative. -/
 instance instIsBiHomDendriformDendriformAlgebra_right [H.IsBiHomAssociative]
     (hP : H.IsRotaBaxterOp w P) : hP.dendriformAlgebra_right.IsBiHomDendriform :=
@@ -393,23 +420,29 @@ theorem isRotaBaxterOp_dendriformAlgebra_right (hP : H.IsRotaBaxterOp w P) :
 @[nolint defsWithUnderscore]
 def dendriformAlgebra_left (hP : H.IsRotaBaxterOp w P) : BiHomDendriformAlgebra R A :=
   hP.isRotaBaxterSystem_add_smul.dendriformAlgebra
+
 /-- Definitional unfolding of `IsRotaBaxterOp.dendriformAlgebra_left`. -/
 theorem dendriformAlgebra_left_def (hP : H.IsRotaBaxterOp w P) :
     hP.dendriformAlgebra_left = hP.isRotaBaxterSystem_add_smul.dendriformAlgebra := (rfl)
+
 /-- Evaluation of `leftTwist` on `hP.dendriformAlgebra_left`. -/
 @[simp, grind =] theorem dendriformAlgebra_left_leftTwist_apply (hP : H.IsRotaBaxterOp w P)
     (x : A) : hP.dendriformAlgebra_left.leftTwist x = H.leftTwist x := (rfl)
+
 /-- Evaluation of `rightTwist` on `hP.dendriformAlgebra_left`. -/
 @[simp, grind =] theorem dendriformAlgebra_left_rightTwist_apply (hP : H.IsRotaBaxterOp w P)
     (x : A) : hP.dendriformAlgebra_left.rightTwist x = H.rightTwist x := (rfl)
+
 /-- Evaluation of `prec` on `hP.dendriformAlgebra_left`. -/
 @[simp, grind =] theorem dendriformAlgebra_left_prec_apply (hP : H.IsRotaBaxterOp w P)
     (x y : A) : hP.dendriformAlgebra_left.prec x y = H.mul x (P y) + w • H.mul x y := by
   rw [dendriformAlgebra_left_def, IsRotaBaxterSystem.dendriformAlgebra_prec_apply]
   simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.id_apply, map_add, map_smul]
+
 /-- Evaluation of `succ` on `hP.dendriformAlgebra_left`. -/
 @[simp, grind =] theorem dendriformAlgebra_left_succ_apply (hP : H.IsRotaBaxterOp w P)
     (x y : A) : hP.dendriformAlgebra_left.succ x y = H.mul (P x) y := (rfl)
+
 /-- Evaluation of `totalMul` on `hP.dendriformAlgebra_left`. -/
 @[grind =] theorem dendriformAlgebra_left_totalMul_apply (hP : H.IsRotaBaxterOp w P)
     (x y : A) :
@@ -422,6 +455,7 @@ theorem dendriformAlgebra_left_def (hP : H.IsRotaBaxterOp w P) :
 instance instIsMultiplicativeDendriformAlgebra_left [H.IsMultiplicative]
     (hP : H.IsRotaBaxterOp w P) : hP.dendriformAlgebra_left.IsMultiplicative :=
   IsRotaBaxterSystem.instIsMultiplicativeDendriformAlgebra hP.isRotaBaxterSystem_add_smul
+
 /-- `hP.dendriformAlgebra_left` satisfies `IsBiHomDendriform` when `H` is BiHom-associative. -/
 instance instIsBiHomDendriformDendriformAlgebra_left [H.IsBiHomAssociative]
     (hP : H.IsRotaBaxterOp w P) : hP.dendriformAlgebra_left.IsBiHomDendriform :=
@@ -479,6 +513,7 @@ theorem isRotaBaxterPairedOp_def {H : BiHomAlgebra R A} {V : BiHomModule R M}
         ∀ (a : A) (m : M), B.left.act (P a) (T m) =
           T (B.left.act (P a) m) + T (B.left.act a (T m)) + w • T (B.left.act a m)) :=
   (rfl)
+
 /-- Characterization of `BiHomAlgebra.IsRotaBaxterPairedOp`. -/
 @[grind =] theorem isRotaBaxterPairedOp_iff {H : BiHomAlgebra R A} {V : BiHomModule R M}
     (B : BimoduleAction H V) (w : R) (P : A →ₗ[R] A) (T : M →ₗ[R] M) :
@@ -497,24 +532,30 @@ variable {H : BiHomAlgebra R A} {V : BiHomModule R M} {B : BimoduleAction H V}
 /-- `T` commutes with `V.leftTwist`. -/
 theorem leftTwist_mod (hPT : IsRotaBaxterPairedOp B w P T) (m : M) :
     V.leftTwist (T m) = T (V.leftTwist m) := hPT.1 m
+
 /-- `T` commutes with `V.rightTwist`. -/
 theorem rightTwist_mod (hPT : IsRotaBaxterPairedOp B w P T) (m : M) :
     V.rightTwist (T m) = T (V.rightTwist m) := hPT.2.1 m
+
 /-- `P` commutes with `H.leftTwist`. -/
 theorem leftTwist_alg (hPT : IsRotaBaxterPairedOp B w P T) (a : A) :
     H.leftTwist (P a) = P (H.leftTwist a) := hPT.2.2.1 a
+
 /-- `P` commutes with `H.rightTwist`. -/
 theorem rightTwist_alg (hPT : IsRotaBaxterPairedOp B w P T) (a : A) :
     H.rightTwist (P a) = P (H.rightTwist a) := hPT.2.2.2.1 a
+
 /-- The paired Rota–Baxter left-action identity on `(P, T)`. -/
 theorem act_map (hPT : IsRotaBaxterPairedOp B w P T) (a : A) (m : M) :
     B.left.act (P a) (T m) =
       T (B.left.act (P a) m) + T (B.left.act a (T m)) + w • T (B.left.act a m) :=
   hPT.2.2.2.2 a m
+
 /-- The zero pair `(0, 0)` is a Rota–Baxter BiHom-paired operator of any weight `w`. -/
 theorem zero (B : BimoduleAction H V) (w : R) :
     IsRotaBaxterPairedOp B w (0 : A →ₗ[R] A) (0 : M →ₗ[R] M) :=
   ⟨fun _ ↦ by simp, fun _ ↦ by simp, fun _ ↦ by simp, fun _ ↦ by simp, fun _ _ ↦ by simp⟩
+
 /-- Scaling `(P, T)` by `c : R` yields weight `c * w`. -/
 theorem smul (hPT : IsRotaBaxterPairedOp B w P T) (c : R) :
     IsRotaBaxterPairedOp B (c * w) (c • P) (c • T) := by
@@ -600,19 +641,23 @@ with `leftTwist (x₁, x₂) = (x₁, -x₂)`, `rightTwist = id`, and
 `mul (x₁, x₂) (y₁, y₂) = (x₁ y₁, x₁ y₂ - x₂ y₁)`. -/
 def signDualAlg : BiHomAlgebra ℤ (ℤ × ℤ) :=
   BiHomDendriformAlgebra.Examples.signIdTwist.toBiHomAlgebra
+
 /-- Definitional unfolding of `BiHomAlgebra.Examples.signDualAlg`. -/
 theorem signDualAlg_def :
     signDualAlg = BiHomDendriformAlgebra.Examples.signIdTwist.toBiHomAlgebra := (rfl)
+
 /-- Evaluation of `leftTwist` on `signDualAlg`. -/
 @[simp, grind =] theorem signDualAlg_leftTwist_apply (x : ℤ × ℤ) :
     signDualAlg.leftTwist x = (x.1, -x.2) := by
   rw [signDualAlg_def, BiHomDendriformAlgebra.toBiHomAlgebra_leftTwist_apply,
     BiHomDendriformAlgebra.Examples.signIdTwist_leftTwist_apply]
+
 /-- Evaluation of `rightTwist` on `signDualAlg`. -/
 @[simp, grind =] theorem signDualAlg_rightTwist_apply (x : ℤ × ℤ) :
     signDualAlg.rightTwist x = x := by
   rw [signDualAlg_def, BiHomDendriformAlgebra.toBiHomAlgebra_rightTwist_apply,
     BiHomDendriformAlgebra.Examples.signIdTwist_rightTwist_apply]
+
 /-- Evaluation of `mul` on `signDualAlg`. -/
 @[simp, grind =] theorem signDualAlg_mul_apply (x y : ℤ × ℤ) :
     signDualAlg.mul x y = (x.1 * y.1, x.1 * y.2 - x.2 * y.1) := by
@@ -624,9 +669,11 @@ theorem signDualAlg_def :
 /-- `signDualAlg` is regular. -/
 instance instIsRegularSignDualAlg : signDualAlg.IsRegular :=
   BiHomDendriformAlgebra.instIsRegularToBiHomAlgebra _
+
 /-- `signDualAlg` is BiHom-associative. -/
 instance instIsBiHomAssociativeSignDualAlg : signDualAlg.IsBiHomAssociative :=
   BiHomDendriformAlgebra.instIsBiHomAssociativeToBiHomAlgebra _
+
 /-- The two twists of `signDualAlg` are distinct (`α ≠ β`). -/
 theorem signDualAlg_leftTwist_ne_rightTwist : signDualAlg.leftTwist ≠ signDualAlg.rightTwist := by
   intro h
@@ -663,25 +710,30 @@ theorem signDualSystem :
 /-- Induced BiHom-dendriform algebra on `ℤ × ℤ` from `isRotaBaxterOp_fstProjProd_signDualAlg`. -/
 def signDualDendriform : BiHomDendriformAlgebra ℤ (ℤ × ℤ) :=
   isRotaBaxterOp_fstProjProd_signDualAlg.dendriformAlgebra_right
+
 /-- Definitional unfolding of `BiHomAlgebra.Examples.signDualDendriform`. -/
 theorem signDualDendriform_def :
     signDualDendriform = isRotaBaxterOp_fstProjProd_signDualAlg.dendriformAlgebra_right := (rfl)
+
 /-- Evaluation of `leftTwist` on `signDualDendriform`. -/
 @[simp, grind =] theorem signDualDendriform_leftTwist_apply (x : ℤ × ℤ) :
     signDualDendriform.leftTwist x = (x.1, -x.2) := by
   rw [signDualDendriform_def, IsRotaBaxterOp.dendriformAlgebra_right_leftTwist_apply,
     signDualAlg_leftTwist_apply]
+
 /-- Evaluation of `rightTwist` on `signDualDendriform`. -/
 @[simp, grind =] theorem signDualDendriform_rightTwist_apply (x : ℤ × ℤ) :
     signDualDendriform.rightTwist x = x := by
   rw [signDualDendriform_def, IsRotaBaxterOp.dendriformAlgebra_right_rightTwist_apply,
     signDualAlg_rightTwist_apply]
+
 /-- Evaluation of `prec` on `signDualDendriform`. -/
 @[simp, grind =] theorem signDualDendriform_prec_apply (x y : ℤ × ℤ) :
     signDualDendriform.prec x y = (x.1 * y.1, -(x.2 * y.1)) := by
   rw [signDualDendriform_def, IsRotaBaxterOp.dendriformAlgebra_right_prec_apply,
     signDualAlg_mul_apply, RotaBaxter.fstProjProd_apply]
   simp only [mul_zero, zero_sub]
+
 /-- Evaluation of `succ` on `signDualDendriform`. -/
 @[simp, grind =] theorem signDualDendriform_succ_apply (x y : ℤ × ℤ) :
     signDualDendriform.succ x y = (0, x.2 * y.1) := by
@@ -692,15 +744,18 @@ theorem signDualDendriform_def :
 /-- `signDualDendriform` is multiplicative. -/
 instance instIsMultiplicativeSignDualDendriform : signDualDendriform.IsMultiplicative :=
   IsRotaBaxterOp.instIsMultiplicativeDendriformAlgebra_right _
+
 /-- `signDualDendriform` satisfies `IsBiHomDendriform`. -/
 instance instIsBiHomDendriformSignDualDendriform : signDualDendriform.IsBiHomDendriform :=
   IsRotaBaxterOp.instIsBiHomDendriformDendriformAlgebra_right _
+
 /-- `signDualDendriform.prec ≠ signDualDendriform.succ`. -/
 theorem signDualDendriform_prec_ne_succ : signDualDendriform.prec ≠ signDualDendriform.succ := by
   intro h
   have h1 := congrArg Prod.fst (DFunLike.congr_fun (DFunLike.congr_fun h (1, 0)) (1, 0))
   simp only [signDualDendriform_prec_apply, signDualDendriform_succ_apply, mul_one] at h1
   omega
+
 /-- `signDualDendriform` fails the untwisted dendriform identity at `((0, 1), (1, 0), (1, 0))`. -/
 theorem signDualDendriform_not_ordinary :
     ¬ IsDendriformPair signDualDendriform.prec signDualDendriform.succ := by
@@ -725,6 +780,7 @@ def signDualLeftModAction : BimoduleAction signDualAlg (BiHomModule.id ℤ ℤ) 
           map_add' := fun _ _ ↦ LinearMap.ext fun _ ↦ add_mul _ _ _
           map_smul' := fun _ _ ↦ LinearMap.ext fun _ ↦ mul_assoc _ _ _ } }
   right := { act := 0 }
+
 /-- Definitional unfolding of `BiHomAlgebra.Examples.signDualLeftModAction`. -/
 theorem signDualLeftModAction_def : signDualLeftModAction =
     { left :=
@@ -733,9 +789,11 @@ theorem signDualLeftModAction_def : signDualLeftModAction =
               map_add' := fun _ _ ↦ LinearMap.ext fun _ ↦ add_mul _ _ _
               map_smul' := fun _ _ ↦ LinearMap.ext fun _ ↦ mul_assoc _ _ _ } }
       right := { act := 0 } } := (rfl)
+
 /-- Evaluation of the left action on `signDualLeftModAction`. -/
 @[simp, grind =] theorem signDualLeftModAction_left_act_apply (a : ℤ × ℤ) (m : ℤ) :
     signDualLeftModAction.left.act a m = a.1 * m := (rfl)
+
 /-- Evaluation of the right action on `signDualLeftModAction`. -/
 @[simp, grind =] theorem signDualLeftModAction_right_act_apply (m : ℤ) (a : ℤ × ℤ) :
     signDualLeftModAction.right.act m a = 0 := (rfl)

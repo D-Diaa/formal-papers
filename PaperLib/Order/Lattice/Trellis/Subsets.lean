@@ -147,9 +147,11 @@ variable {α : Type*} [LE α] [Min α] [Max α]
 lemma isSubLattice_transitiveSet_of_isSubTrellis (h : IsSubTrellis (Psoset.transitiveSet α)) :
     IsSubLattice (Psoset.transitiveSet α) :=
   h.isSubLattice_of_subset_right_or_left (Or.inl (transitiveSet_subset_rightTransitiveSet α))
+
 lemma isSubLattice_leftTransitiveSet_of_isSubTrellis
     (h : IsSubTrellis (Psoset.leftTransitiveSet α)) : IsSubLattice (Psoset.leftTransitiveSet α) :=
   h.isSubLattice_of_subset_right_or_left (Or.inr Set.Subset.rfl)
+
 lemma isSubLattice_rightTransitiveSet_of_isSubTrellis
     (h : IsSubTrellis (Psoset.rightTransitiveSet α)) :
     IsSubLattice (Psoset.rightTransitiveSet α) :=
@@ -163,10 +165,12 @@ lemma isSubLattice_assocSet_of_isSubTrellis (h : IsSubTrellis (assocSet α)) :
     IsSubLattice (assocSet α) := h.isSubLattice_of_subset_right_or_left
   (Or.inl ((assocSet_subset_meetAssocSet α).trans
     ((meetAssocSet_subset_transitiveSet α).trans (transitiveSet_subset_rightTransitiveSet α))))
+
 lemma isSubLattice_meetAssocSet_of_isSubTrellis (h : IsSubTrellis (meetAssocSet α)) :
     IsSubLattice (meetAssocSet α) := h.isSubLattice_of_subset_right_or_left
   (Or.inl ((meetAssocSet_subset_transitiveSet α).trans
     (transitiveSet_subset_rightTransitiveSet α)))
+
 lemma isSubLattice_joinAssocSet_of_isSubTrellis (h : IsSubTrellis (joinAssocSet α)) :
     IsSubLattice (joinAssocSet α) := h.isSubLattice_of_subset_right_or_left
   (Or.inl ((joinAssocSet_subset_transitiveSet α).trans
@@ -306,6 +310,7 @@ lemma isMeetSubTrellis_distribSet : IsMeetSubTrellis (distribSet α) := by
 lemma isJoinSubTrellis_distribSet : IsJoinSubTrellis (distribSet α) :=
   fun _ _ ha hb ↦ isDistribElem_toDual_iff.mp (isMeetSubTrellis_distribSet (α := OrderDual α)
     (isDistribElem_toDual_iff.mpr ha) (isDistribElem_toDual_iff.mpr hb))
+
 lemma isSubTrellis_distribSet : IsSubTrellis (distribSet α) :=
   ⟨isMeetSubTrellis_distribSet, isJoinSubTrellis_distribSet⟩
 
@@ -364,18 +369,23 @@ open _root_.PaperLib.Order
 /-- Right-associated binary join `f 0 ⊔ (f 1 ⊔ ⋯ ⊔ f k)` of a nonempty finite family. -/
 def trellisJoin {α : Type*} [Max α] : ∀ {k : ℕ}, (Fin (k + 1) → α) → α
   | 0, f => f 0 | _ + 1, f => f 0 ⊔ trellisJoin (f ∘ _root_.Fin.succ)
+
 @[simp] lemma trellisJoin_zero {α : Type*} [Max α] (f : Fin 1 → α) :
     trellisJoin f = f 0 := by rfl
+
 @[simp] lemma trellisJoin_succ {α : Type*} [Max α] {k : ℕ} (f : Fin (k + 2) → α) :
     trellisJoin f = f 0 ⊔ trellisJoin (f ∘ _root_.Fin.succ) := by rfl
 
 /-- Right-associated binary meet `f 0 ⊓ (f 1 ⊓ ⋯ ⊓ f k)` of a nonempty finite family. -/
 def trellisMeet {α : Type*} [Min α] : ∀ {k : ℕ}, (Fin (k + 1) → α) → α
   | 0, f => f 0 | _ + 1, f => f 0 ⊓ trellisMeet (f ∘ _root_.Fin.succ)
+
 @[simp] lemma trellisMeet_zero {α : Type*} [Min α] (f : Fin 1 → α) :
     trellisMeet f = f 0 := by rfl
+
 @[simp] lemma trellisMeet_succ {α : Type*} [Min α] {k : ℕ} (f : Fin (k + 2) → α) :
     trellisMeet f = f 0 ⊓ trellisMeet (f ∘ _root_.Fin.succ) := by rfl
+
 @[simp] lemma toDual_trellisMeet {α : Type*} [Min α] :
     ∀ {k : ℕ} (f : Fin (k + 1) → α),
       OrderDual.toDual (trellisMeet f) = trellisJoin (OrderDual.toDual ∘ f)
@@ -393,6 +403,7 @@ variable {α : Type*} [LE α] [LT α] [Max α] [JoinSemiTrellis α]
 lemma isRightTransitive_trellisJoin {k : ℕ} {f : Fin (k + 1) → α}
     (hf : ∀ i, Psoset.IsRightTransitive (f i)) : Psoset.IsRightTransitive (trellisJoin f) :=
   trellisJoin_mem_of_isJoinSubTrellis isJoinSubTrellis_rightTransitiveSet hf
+
 lemma isJoinAssocElem_trellisJoin {k : ℕ} {f : Fin (k + 1) → α}
     (hf : ∀ i, IsJoinAssocElem (f i)) : IsJoinAssocElem (trellisJoin f) :=
   trellisJoin_mem_of_isJoinSubTrellis isJoinSubTrellis_joinAssocSet hf
@@ -432,6 +443,7 @@ variable {α : Type*} [LE α] [LT α] [Min α] [MeetSemiTrellis α] {k : ℕ} {f
 lemma isLeftTransitive_trellisMeet (hf : ∀ i, Psoset.IsLeftTransitive (f i)) :
     Psoset.IsLeftTransitive (trellisMeet f) :=
   trellisMeet_mem_of_isMeetSubTrellis isMeetSubTrellis_leftTransitiveSet hf
+
 lemma isMeetAssocElem_trellisMeet (hf : ∀ i, IsMeetAssocElem (f i)) :
     IsMeetAssocElem (trellisMeet f) :=
   trellisMeet_mem_of_isMeetSubTrellis isMeetSubTrellis_meetAssocSet hf
@@ -504,32 +516,40 @@ lemma trellisSup_mem_of_isJoinSubTrellis {s : Finset α} (hne : s.Nonempty)
     (hrtr : (s : Set α) ⊆ Psoset.rightTransitiveSet α) {A : Set α} (hA : IsJoinSubTrellis A)
     (hsA : (s : Set α) ⊆ A) : trellisSup s hne hrtr ∈ A :=
   (exists_isLUB_of_subset_rightTransitiveSet s hne hrtr).choose_spec.2 A hA hsA
+
 lemma trellisSup_mem_rightTransitiveSet (s : Finset α) (hne : s.Nonempty)
     (hrtr : (s : Set α) ⊆ Psoset.rightTransitiveSet α) :
     trellisSup s hne hrtr ∈ Psoset.rightTransitiveSet α :=
   trellisSup_mem_of_isJoinSubTrellis (s := s) hne hrtr isJoinSubTrellis_rightTransitiveSet hrtr
+
 lemma trellisSup_mem_joinAssocSet (s : Finset α) (hne : s.Nonempty)
     (hrtr : (s : Set α) ⊆ Psoset.rightTransitiveSet α) (hj : (s : Set α) ⊆ joinAssocSet α) :
     trellisSup s hne hrtr ∈ joinAssocSet α :=
   trellisSup_mem_of_isJoinSubTrellis (s := s) hne hrtr isJoinSubTrellis_joinAssocSet hj
+
 lemma le_trellisSup {s : Finset α} {hne : s.Nonempty}
     {hrtr : (s : Set α) ⊆ Psoset.rightTransitiveSet α} {a : α} (ha : a ∈ s) :
     a ≤ trellisSup s hne hrtr := (isLUB_trellisSup s hne hrtr).1 a ha
+
 lemma trellisSup_le {s : Finset α} {hne : s.Nonempty}
     {hrtr : (s : Set α) ⊆ Psoset.rightTransitiveSet α} {b : α} (hb : ∀ a ∈ s, a ≤ b) :
     trellisSup s hne hrtr ≤ b := (isLUB_trellisSup s hne hrtr).2 b hb
+
 lemma trellisSup_le_iff {s : Finset α} {hne : s.Nonempty}
     {hrtr : (s : Set α) ⊆ Psoset.rightTransitiveSet α} {b : α} :
     trellisSup s hne hrtr ≤ b ↔ ∀ a ∈ s, a ≤ b :=
   ⟨fun h _ ha ↦ hrtr ha (le_trellisSup ha) h, trellisSup_le⟩
+
 lemma trellisSup_mono {s₁ s₂ : Finset α} {h₁ : s₁.Nonempty} {h₂ : s₂.Nonempty}
     {hr₁ : (s₁ : Set α) ⊆ Psoset.rightTransitiveSet α}
     {hr₂ : (s₂ : Set α) ⊆ Psoset.rightTransitiveSet α} (hsub : s₁ ⊆ s₂) :
     trellisSup s₁ h₁ hr₁ ≤ trellisSup s₂ h₂ hr₂ :=
   trellisSup_le fun _ ha ↦ le_trellisSup (hsub ha)
+
 lemma trellisSup_eq_of_isLUB {s : Finset α} {hne : s.Nonempty}
     {hrtr : (s : Set α) ⊆ Psoset.rightTransitiveSet α} {b : α} (hb : Psoset.IsLUB (s : Set α) b) :
     trellisSup s hne hrtr = b := (isLUB_trellisSup s hne hrtr).unique hb
+
 @[simp] lemma trellisSup_singleton (a : α) (hne : ({a} : Finset α).Nonempty)
     (hrtr : (({a} : Finset α) : Set α) ⊆ Psoset.rightTransitiveSet α) :
     trellisSup ({a} : Finset α) hne hrtr = a :=
@@ -572,32 +592,40 @@ lemma trellisInf_mem_of_isMeetSubTrellis {s : Finset α} (hne : s.Nonempty)
     (hltr : (s : Set α) ⊆ Psoset.leftTransitiveSet α) {A : Set α} (hA : IsMeetSubTrellis A)
     (hsA : (s : Set α) ⊆ A) : trellisInf s hne hltr ∈ A :=
   (exists_isGLB_of_subset_leftTransitiveSet s hne hltr).choose_spec.2 A hA hsA
+
 lemma trellisInf_mem_leftTransitiveSet (s : Finset α) (hne : s.Nonempty)
     (hltr : (s : Set α) ⊆ Psoset.leftTransitiveSet α) :
     trellisInf s hne hltr ∈ Psoset.leftTransitiveSet α :=
   trellisInf_mem_of_isMeetSubTrellis (s := s) hne hltr isMeetSubTrellis_leftTransitiveSet hltr
+
 lemma trellisInf_mem_meetAssocSet (s : Finset α) (hne : s.Nonempty)
     (hltr : (s : Set α) ⊆ Psoset.leftTransitiveSet α) (hm : (s : Set α) ⊆ meetAssocSet α) :
     trellisInf s hne hltr ∈ meetAssocSet α :=
   trellisInf_mem_of_isMeetSubTrellis (s := s) hne hltr isMeetSubTrellis_meetAssocSet hm
+
 lemma trellisInf_le {s : Finset α} {hne : s.Nonempty}
     {hltr : (s : Set α) ⊆ Psoset.leftTransitiveSet α} {a : α} (ha : a ∈ s) :
     trellisInf s hne hltr ≤ a := (isGLB_trellisInf s hne hltr).1 a ha
+
 lemma le_trellisInf {s : Finset α} {hne : s.Nonempty}
     {hltr : (s : Set α) ⊆ Psoset.leftTransitiveSet α} {b : α} (hb : ∀ a ∈ s, b ≤ a) :
     b ≤ trellisInf s hne hltr := (isGLB_trellisInf s hne hltr).2 b hb
+
 lemma le_trellisInf_iff {s : Finset α} {hne : s.Nonempty}
     {hltr : (s : Set α) ⊆ Psoset.leftTransitiveSet α} {b : α} :
     b ≤ trellisInf s hne hltr ↔ ∀ a ∈ s, b ≤ a :=
   ⟨fun h _ ha ↦ hltr ha h (trellisInf_le ha), le_trellisInf⟩
+
 lemma trellisInf_anti {s₁ s₂ : Finset α} {h₁ : s₁.Nonempty} {h₂ : s₂.Nonempty}
     {hl₁ : (s₁ : Set α) ⊆ Psoset.leftTransitiveSet α}
     {hl₂ : (s₂ : Set α) ⊆ Psoset.leftTransitiveSet α} (hsub : s₁ ⊆ s₂) :
     trellisInf s₂ h₂ hl₂ ≤ trellisInf s₁ h₁ hl₁ :=
   le_trellisInf fun _ ha ↦ trellisInf_le (hsub ha)
+
 lemma trellisInf_eq_of_isGLB {s : Finset α} {hne : s.Nonempty}
     {hltr : (s : Set α) ⊆ Psoset.leftTransitiveSet α} {b : α} (hb : Psoset.IsGLB (s : Set α) b) :
     trellisInf s hne hltr = b := (isGLB_trellisInf s hne hltr).unique hb
+
 @[simp] lemma trellisInf_singleton (a : α) (hne : ({a} : Finset α).Nonempty)
     (hltr : (({a} : Finset α) : Set α) ⊆ Psoset.leftTransitiveSet α) :
     trellisInf ({a} : Finset α) hne hltr = a :=

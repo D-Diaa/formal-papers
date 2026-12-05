@@ -78,13 +78,16 @@ private theorem comma_hom_of_aut_factor {C' C'' C : Type u₁} [Groupoid.{v₁} 
 set of isomorphism classes of objects of `ℱ.obj A`. -/
 def coarseGroupoidFunctor (ℱ : ArtinLocalAlg Λ k ⥤ Grpd.{v₁, u₁}) :
     ArtinLocalAlg Λ k ⥤ Type u₁ := ℱ ⋙ Grpd.forgetToCat ⋙ isomorphismClasses
+
 /-- Explicit functor composition defining `coarseGroupoidFunctor ℱ`. -/
 theorem coarseGroupoidFunctor_def (ℱ : ArtinLocalAlg Λ k ⥤ Grpd.{v₁, u₁}) :
     coarseGroupoidFunctor ℱ = ℱ ⋙ Grpd.forgetToCat ⋙ isomorphismClasses := rfl
+
 /-- Object evaluation of `coarseGroupoidFunctor ℱ` at `A` as the quotient by `IsIsomorphic`. -/
 theorem coarseGroupoidFunctor_obj (ℱ : ArtinLocalAlg Λ k ⥤ Grpd.{v₁, u₁})
     (A : ArtinLocalAlg Λ k) :
     (coarseGroupoidFunctor ℱ).obj A = Quotient (isIsomorphicSetoid (ℱ.obj A)) := rfl
+
 /-- Morphism action of `coarseGroupoidFunctor ℱ` on a quotient class `Quotient.mk _ x`. -/
 @[simp, grind =] theorem coarseGroupoidFunctor_map_mk (ℱ : ArtinLocalAlg Λ k ⥤ Grpd.{v₁, u₁})
     {A' A : ArtinLocalAlg Λ k} (f : A' ⟶ A) (x : ℱ.obj A') :
@@ -377,6 +380,7 @@ def principalUnitSubgroup (A : ArtinLocalAlg k k) : Subgroup A.obj.leftˣ where
     have hmul : A.augmentation u.1 * A.augmentation (↑u⁻¹ : A.obj.left) = 1 := by
       rw [← map_mul, Units.mul_inv, map_one]
     rwa [hu, one_mul] at hmul
+
 /-- Membership characterization for `principalUnitSubgroup k A`: augmentation equals `1`. -/
 @[simp, grind =] theorem mem_principalUnitSubgroup_iff {A : ArtinLocalAlg k k}
     (u : A.obj.leftˣ) : u ∈ principalUnitSubgroup k A ↔ A.augmentation u.1 = 1 := Iff.rfl
@@ -425,6 +429,7 @@ def principalUnitActionGrpd : ArtinLocalAlg k k ⥤ Grpd.{v, v} where
         (principalUnitMap k (f ≫ g)) := ⟨rfl⟩
     exact (ActionCategory.map_comp (principalUnitMap k f) (maximalIdealEquivariantMap k f)
       (maximalIdealEquivariantMap k g) (χ := principalUnitMap k (f ≫ g))).symm
+
 /-- Object formula for `principalUnitActionGrpd k` at `A`. -/
 theorem principalUnitActionGrpd_def (A : ArtinLocalAlg k k) :
     (principalUnitActionGrpd k).obj A =
@@ -560,6 +565,7 @@ def maximalIdealArtinFunctor : ArtinLocalAlg k k ⥤ Type v where
   map f := TypeCat.ofHom (maximalIdealEquivariantMap k f)
   map_id _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext rfl
   map_comp _ _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext rfl
+
 /-- Object formula for `maximalIdealArtinFunctor k` at `A`. -/
 theorem maximalIdealArtinFunctor_def (A : ArtinLocalAlg k k) :
     (maximalIdealArtinFunctor k).obj A = maximalIdeal A.obj.left := rfl

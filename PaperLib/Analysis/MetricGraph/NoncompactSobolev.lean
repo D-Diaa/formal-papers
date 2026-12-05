@@ -58,6 +58,7 @@ noncomputable def noncompactGraphL2OfContinuousOn {fE : BEdge → ℝ → ℝ} {
     | .inl e => ((hfE e).memLp_restrict_of_subset_isCompact isCompact_Icc measurableSet_Ioo
         Ioo_subset_Icc_self 2).toLp (fE e)
     | .inr r => (hfR r).toLp (fR r)
+
 /-- A.e. agreement of `noncompactGraphL2OfContinuousOn` with `fE e` on `(0, G.edgeLen e)`. -/
 theorem noncompactGraphL2OfContinuousOn_edge_ae_eq {G : MetricGraph V BEdge Ray}
     {fE : BEdge → ℝ → ℝ} {fR : Ray → ℝ → ℝ}
@@ -67,6 +68,7 @@ theorem noncompactGraphL2OfContinuousOn_edge_ae_eq {G : MetricGraph V BEdge Ray}
       =ᵐ[volume.restrict (Ioo 0 (G.edgeLen e))] fE e :=
   ((hfE e).memLp_restrict_of_subset_isCompact isCompact_Icc measurableSet_Ioo
     Ioo_subset_Icc_self 2).coeFn_toLp
+
 /-- A.e. agreement of `noncompactGraphL2OfContinuousOn` with `fR r` on `(0, ∞)`. -/
 theorem noncompactGraphL2OfContinuousOn_ray_ae_eq {G : MetricGraph V BEdge Ray}
     {fE : BEdge → ℝ → ℝ} {fR : Ray → ℝ → ℝ}
@@ -79,12 +81,15 @@ theorem noncompactGraphL2OfContinuousOn_ray_ae_eq {G : MetricGraph V BEdge Ray}
 noncomputable def noncompactGraphL2OfCoreAndRay (fC : G.boundedCore.GraphL2)
     (fR : Ray → Lp ℝ 2 (volume.restrict (Ioi (0 : ℝ)))) : G.NoncompactGraphL2 :=
   WithLp.toLp 2 fun x : BEdge ⊕ Ray ↦ match x with | .inl e => fC e | .inr r => fR r
+
 lemma noncompactGraphL2OfCoreAndRay_def (fC : G.boundedCore.GraphL2)
     (fR : Ray → Lp ℝ 2 (volume.restrict (Ioi (0 : ℝ)))) : G.noncompactGraphL2OfCoreAndRay fC fR =
     WithLp.toLp 2 fun x : BEdge ⊕ Ray ↦ match x with | .inl e => fC e | .inr r => fR r := rfl
+
 @[simp, grind =] lemma noncompactGraphL2OfCoreAndRay_edge (fC : G.boundedCore.GraphL2)
     (fR : Ray → Lp ℝ 2 (volume.restrict (Ioi (0 : ℝ)))) (e : BEdge) :
     G.noncompactGraphL2OfCoreAndRay fC fR (.inl e) = fC e := rfl
+
 @[simp, grind =] lemma noncompactGraphL2OfCoreAndRay_ray (fC : G.boundedCore.GraphL2)
     (fR : Ray → Lp ℝ 2 (volume.restrict (Ioi (0 : ℝ)))) (r : Ray) :
     G.noncompactGraphL2OfCoreAndRay fC fR (.inr r) = fR r := rfl
@@ -135,16 +140,19 @@ noncomputable def noncompactHalfEdgeTraceL {v : V} :
         (PiLp.proj (p := 2) (𝕜 := ℝ) (β := G.NoncompactEdgeH1) (.inl e)))
   | .ray r _ => (TauCeti.W1p.halfLineEvalCLM 0 le_rfl).comp
       (PiLp.proj (p := 2) (𝕜 := ℝ) (β := G.NoncompactEdgeH1) (.inr r))
+
 @[simp, grind =] lemma noncompactHalfEdgeTraceL_outEdge {G : MetricGraph V BEdge Ray} {v : V}
     (e : BEdge) (he : G.src e = v) (u : G.NoncompactRawH1) :
     G.noncompactHalfEdgeTraceL (.outEdge e he) u =
       TauCeti.W1p.intervalRepresentativeL (G.edgeLen_pos e) (u (.inl e))
         ⟨0, left_mem_Icc.mpr (G.edgeLen_nonneg e)⟩ := rfl
+
 @[simp, grind =] lemma noncompactHalfEdgeTraceL_inEdge {G : MetricGraph V BEdge Ray} {v : V}
     (e : BEdge) (he : G.tgt e = v) (u : G.NoncompactRawH1) :
     G.noncompactHalfEdgeTraceL (.inEdge e he) u =
       TauCeti.W1p.intervalRepresentativeL (G.edgeLen_pos e) (u (.inl e))
         ⟨G.edgeLen e, right_mem_Icc.mpr (G.edgeLen_nonneg e)⟩ := rfl
+
 @[simp, grind =] lemma noncompactHalfEdgeTraceL_ray {G : MetricGraph V BEdge Ray} {v : V}
     (r : Ray) (hr : G.rayOrigin r = v) (u : G.NoncompactRawH1) :
     G.noncompactHalfEdgeTraceL (.ray r hr) u = TauCeti.W1p.halfLineEval (u (.inr r)) 0 := rfl
@@ -154,16 +162,19 @@ continuity across all pairs of incident half-edges and rays at every vertex `v`.
 noncomputable def noncompactH1Submodule : Submodule ℝ G.NoncompactRawH1 :=
   ⨅ (v : V) (h₁ : G.IncidHalfEdge v) (h₂ : G.IncidHalfEdge v),
     LinearMap.ker (G.noncompactHalfEdgeTraceL h₁ - G.noncompactHalfEdgeTraceL h₂).toLinearMap
+
 lemma noncompactH1Submodule_def : G.noncompactH1Submodule =
     ⨅ (v : V) (h₁ : G.IncidHalfEdge v) (h₂ : G.IncidHalfEdge v),
       LinearMap.ker
         (G.noncompactHalfEdgeTraceL h₁ - G.noncompactHalfEdgeTraceL h₂).toLinearMap := rfl
+
 /-- Membership in `G.noncompactH1Submodule` is equality of traces at every vertex. -/
 @[simp, grind =] theorem mem_noncompactH1Submodule_iff {G : MetricGraph V BEdge Ray}
     {u : G.NoncompactRawH1} : u ∈ G.noncompactH1Submodule ↔
       ∀ (v : V) (h₁ h₂ : G.IncidHalfEdge v),
         G.noncompactHalfEdgeTraceL h₁ u = G.noncompactHalfEdgeTraceL h₂ u := by
   simp [noncompactH1Submodule_def, sub_eq_zero]
+
 /-- `G.noncompactH1Submodule` is closed in `G.NoncompactRawH1`. -/
 theorem isClosed_noncompactH1Submodule :
     IsClosed (G.noncompactH1Submodule : Set G.NoncompactRawH1) := by
@@ -173,9 +184,11 @@ theorem isClosed_noncompactH1Submodule :
 
 /-- Canonical first-order real Sobolev Hilbert space $H^1(\mathcal{G})$ on `G`. -/
 abbrev NoncompactGraphH1 : Type _ := G.noncompactH1Submodule
+
 /-- `G.NoncompactGraphH1` is complete as a closed submodule of `G.NoncompactRawH1`. -/
 instance instCompleteSpaceNoncompactGraphH1 : CompleteSpace G.NoncompactGraphH1 :=
   G.isClosed_noncompactH1Submodule.completeSpace_coe
+
 /-- Induced inner-product space structure on `G.NoncompactGraphH1` for finite graphs. -/
 noncomputable instance instInnerProductSpaceNoncompactGraphH1 [Fintype BEdge] [Fintype Ray] :
     InnerProductSpace ℝ G.NoncompactGraphH1 :=
@@ -195,13 +208,16 @@ noncomputable def toL2 : G.NoncompactGraphH1 →L[ℝ] G.NoncompactGraphL2 :=
     (ContinuousLinearMap.pi fun x ↦ TauCeti.W1p.valueL.comp
       ((PiLp.proj (p := 2) (𝕜 := ℝ) (β := G.NoncompactEdgeH1) x).comp
         G.noncompactH1Submodule.subtypeL))
+
 lemma toL2_def : (toL2 (G := G)) =
     (PiLp.continuousLinearEquiv 2 ℝ _).symm.toContinuousLinearMap.comp
       (ContinuousLinearMap.pi fun x ↦ TauCeti.W1p.valueL.comp
         ((PiLp.proj (p := 2) (𝕜 := ℝ) (β := G.NoncompactEdgeH1) x).comp
           G.noncompactH1Submodule.subtypeL)) := rfl
+
 @[simp, grind =] lemma toL2_apply_edge (u : G.NoncompactGraphH1) (e : BEdge) :
     toL2 u (.inl e) = TauCeti.W1p.value (u.1 (.inl e)) := TauCeti.W1p.valueL_apply _
+
 @[simp, grind =] lemma toL2_apply_ray (u : G.NoncompactGraphH1) (r : Ray) :
     toL2 u (.inr r) = TauCeti.W1p.value (u.1 (.inr r)) := TauCeti.W1p.valueL_apply _
 
@@ -212,13 +228,16 @@ noncomputable def toDerivL2 : G.NoncompactGraphH1 →L[ℝ] G.NoncompactGraphL2 
     (ContinuousLinearMap.pi fun x ↦ TauCeti.W1p.gradientL.comp
       ((PiLp.proj (p := 2) (𝕜 := ℝ) (β := G.NoncompactEdgeH1) x).comp
         G.noncompactH1Submodule.subtypeL))
+
 lemma toDerivL2_def : (toDerivL2 (G := G)) =
     (PiLp.continuousLinearEquiv 2 ℝ _).symm.toContinuousLinearMap.comp
       (ContinuousLinearMap.pi fun x ↦ TauCeti.W1p.gradientL.comp
         ((PiLp.proj (p := 2) (𝕜 := ℝ) (β := G.NoncompactEdgeH1) x).comp
           G.noncompactH1Submodule.subtypeL)) := rfl
+
 @[simp, grind =] lemma toDerivL2_apply_edge (u : G.NoncompactGraphH1) (e : BEdge) :
     toDerivL2 u (.inl e) = TauCeti.W1p.gradient (u.1 (.inl e)) := TauCeti.W1p.gradientL_apply _
+
 @[simp, grind =] lemma toDerivL2_apply_ray (u : G.NoncompactGraphH1) (r : Ray) :
     toDerivL2 u (.inr r) = TauCeti.W1p.gradient (u.1 (.inr r)) := TauCeti.W1p.gradientL_apply _
 
@@ -257,24 +276,29 @@ theorem inner_eq_add (u w : G.NoncompactGraphH1) :
 /-- Contraction bound `‖toL2 u‖ ≤ ‖u‖` on `G.NoncompactGraphH1`. -/
 lemma norm_toL2_le (u : G.NoncompactGraphH1) : ‖toL2 u‖ ≤ ‖u‖ :=
   le_of_sq_le_sq (by rw [norm_sq_eq_add]; linarith [sq_nonneg ‖toDerivL2 u‖]) (norm_nonneg u)
+
 /-- Contraction bound `‖toDerivL2 u‖ ≤ ‖u‖` on `G.NoncompactGraphH1`. -/
 lemma norm_toDerivL2_le (u : G.NoncompactGraphH1) : ‖toDerivL2 u‖ ≤ ‖u‖ :=
   le_of_sq_le_sq (by rw [norm_sq_eq_add]; linarith [sq_nonneg ‖toL2 u‖]) (norm_nonneg u)
+
 /-- Integral sum expansion of `⟪toL2 u, toL2 w⟫_ℝ` over bounded edges and rays. -/
 theorem inner_toL2_eq_sum (u w : G.NoncompactGraphH1) : ⟪toL2 u, toL2 w⟫_ℝ =
     (∑ e : BEdge, ∫ x in Ioo 0 (G.edgeLen e), toL2 u (.inl e) x * toL2 w (.inl e) x) +
       ∑ r : Ray, ∫ x in Ioi (0 : ℝ), toL2 u (.inr r) x * toL2 w (.inr r) x :=
   inner_noncompactGraphL2_eq_sum (toL2 u) (toL2 w)
+
 /-- Integral sum expansion of `‖toL2 u‖ ^ 2` over bounded edges and rays. -/
 theorem norm_sq_toL2_eq_sum (u : G.NoncompactGraphH1) : ‖toL2 u‖ ^ 2 =
     (∑ e : BEdge, ∫ x in Ioo 0 (G.edgeLen e), (toL2 u (.inl e) x) ^ 2) +
       ∑ r : Ray, ∫ x in Ioi (0 : ℝ), (toL2 u (.inr r) x) ^ 2 :=
   norm_sq_noncompactGraphL2_eq_sum (toL2 u)
+
 /-- Integral sum expansion of `⟪toDerivL2 u, toDerivL2 w⟫_ℝ` over bounded edges and rays. -/
 theorem inner_toDerivL2_eq_sum (u w : G.NoncompactGraphH1) : ⟪toDerivL2 u, toDerivL2 w⟫_ℝ =
     (∑ e : BEdge, ∫ x in Ioo 0 (G.edgeLen e), toDerivL2 u (.inl e) x * toDerivL2 w (.inl e) x) +
       ∑ r : Ray, ∫ x in Ioi (0 : ℝ), toDerivL2 u (.inr r) x * toDerivL2 w (.inr r) x :=
   inner_noncompactGraphL2_eq_sum (toDerivL2 u) (toDerivL2 w)
+
 /-- Integral sum expansion of `‖toDerivL2 u‖ ^ 2` over bounded edges and rays. -/
 theorem norm_sq_toDerivL2_eq_sum (u : G.NoncompactGraphH1) : ‖toDerivL2 u‖ ^ 2 =
     (∑ e : BEdge, ∫ x in Ioo 0 (G.edgeLen e), (toDerivL2 u (.inl e) x) ^ 2) +
@@ -293,51 +317,68 @@ noncomputable def edgeRepMap (e : BEdge) :
   (TauCeti.W1p.intervalRepresentativeL (G.edgeLen_pos e)).comp
     ((PiLp.proj (p := 2) (𝕜 := ℝ) (β := G.NoncompactEdgeH1) (.inl e)).comp
       G.noncompactH1Submodule.subtypeL)
+
 lemma edgeRepMap_def (e : BEdge) : edgeRepMap (G := G) e =
     (TauCeti.W1p.intervalRepresentativeL (G.edgeLen_pos e)).comp
       ((PiLp.proj (p := 2) (𝕜 := ℝ) (β := G.NoncompactEdgeH1) (.inl e)).comp
         G.noncompactH1Submodule.subtypeL) := rfl
+
 @[simp, grind =] lemma edgeRepMap_apply (u : G.NoncompactGraphH1) (e : BEdge) :
     edgeRepMap e u = TauCeti.W1p.intervalRepresentativeL (G.edgeLen_pos e) (u.1 (.inl e)) := rfl
 
 /-- Continuous edge representative on `ℝ` (clamped outside `[0, G.edgeLen e]`). -/
 noncomputable def edgeRep (u : G.NoncompactGraphH1) (e : BEdge) (x : ℝ) : ℝ :=
   edgeRepMap e u (projIcc 0 (G.edgeLen e) (G.edgeLen_nonneg e) x)
+
 lemma edgeRep_def (u : G.NoncompactGraphH1) (e : BEdge) (x : ℝ) :
     edgeRep u e x = edgeRepMap e u (projIcc 0 (G.edgeLen e) (G.edgeLen_nonneg e) x) := rfl
+
 /-- `edgeRep u e` is continuous on all of `ℝ`. -/
 theorem continuous_edgeRep (u : G.NoncompactGraphH1) (e : BEdge) : Continuous (edgeRep u e) :=
   (edgeRepMap e u).continuous.comp continuous_projIcc
+
 /-- `edgeRep u e` is continuous on `[0, G.edgeLen e]`. -/
 lemma continuousOn_edgeRep (u : G.NoncompactGraphH1) (e : BEdge) :
     ContinuousOn (edgeRep u e) (Icc 0 (G.edgeLen e)) := (continuous_edgeRep u e).continuousOn
+
 @[simp, grind =] lemma edgeRep_zero (e : BEdge) (x : ℝ) :
     edgeRep (0 : G.NoncompactGraphH1) e x = 0 := by simp [edgeRep_def]
+
 @[simp, grind =] lemma edgeRep_add (u w : G.NoncompactGraphH1) (e : BEdge) (x : ℝ) :
     edgeRep (u + w) e x = edgeRep u e x + edgeRep w e x := by simp [edgeRep_def]
+
 @[simp, grind =] lemma edgeRep_sub (u w : G.NoncompactGraphH1) (e : BEdge) (x : ℝ) :
     edgeRep (u - w) e x = edgeRep u e x - edgeRep w e x := by simp [edgeRep_def]
+
 @[simp, grind =] lemma edgeRep_neg (u : G.NoncompactGraphH1) (e : BEdge) (x : ℝ) :
     edgeRep (-u) e x = -edgeRep u e x := by simp [edgeRep_def]
+
 @[simp, grind =] lemma edgeRep_smul (c : ℝ) (u : G.NoncompactGraphH1) (e : BEdge) (x : ℝ) :
     edgeRep (c • u) e x = c * edgeRep u e x := by simp [edgeRep_def]
 
 /-- Continuous ray representative on `[0, ∞)` (extended by `0` on `(-∞, 0)`). -/
 noncomputable def rayRep (u : G.NoncompactGraphH1) (r : Ray) (x : ℝ) : ℝ :=
   TauCeti.W1p.halfLineEval (u.1 (.inr r)) x
+
 lemma rayRep_def (u : G.NoncompactGraphH1) (r : Ray) (x : ℝ) :
     rayRep u r x = TauCeti.W1p.halfLineEval (u.1 (.inr r)) x := rfl
+
 /-- `rayRep u r` is continuous on `[0, ∞)`. -/
 theorem continuousOn_rayRep (u : G.NoncompactGraphH1) (r : Ray) :
     ContinuousOn (rayRep u r) (Ici 0) := TauCeti.W1p.continuousOn_halfLineEval (u.1 (.inr r))
+
 @[simp, grind =] lemma rayRep_zero (r : Ray) (x : ℝ) :
     rayRep (0 : G.NoncompactGraphH1) r x = 0 := by simp [rayRep_def]
+
 @[simp, grind =] lemma rayRep_add (u w : G.NoncompactGraphH1) (r : Ray) (x : ℝ) :
     rayRep (u + w) r x = rayRep u r x + rayRep w r x := by simp [rayRep_def]
+
 @[simp, grind =] lemma rayRep_sub (u w : G.NoncompactGraphH1) (r : Ray) (x : ℝ) :
     rayRep (u - w) r x = rayRep u r x - rayRep w r x := by simp [rayRep_def]
+
 @[simp, grind =] lemma rayRep_neg (u : G.NoncompactGraphH1) (r : Ray) (x : ℝ) :
     rayRep (-u) r x = -rayRep u r x := by simp [rayRep_def]
+
 @[simp, grind =] lemma rayRep_smul (c : ℝ) (u : G.NoncompactGraphH1) (r : Ray) (x : ℝ) :
     rayRep (c • u) r x = c * rayRep u r x := by simp [rayRep_def]
 
@@ -346,6 +387,7 @@ theorem toL2_edge_ae_eq (u : G.NoncompactGraphH1) (e : BEdge) :
     (toL2 u (.inl e) : ℝ → ℝ) =ᵐ[volume.restrict (Ioo 0 (G.edgeLen e))] edgeRep u e := by
   rw [toL2_apply_edge]
   exact TauCeti.W1p.value_ae_eq_intervalRepresentativeL (G.edgeLen_pos e) (u.1 (.inl e))
+
 /-- `toL2 u (.inr r)` agrees almost everywhere on `(0, ∞)` with `rayRep u r`. -/
 theorem toL2_ray_ae_eq (u : G.NoncompactGraphH1) (r : Ray) :
     (toL2 u (.inr r) : ℝ → ℝ) =ᵐ[volume.restrict (Ioi (0 : ℝ))] rayRep u r := by
@@ -356,30 +398,40 @@ noncomputable def vertexValL (v : V) : G.NoncompactGraphH1 →L[ℝ] ℝ :=
   @dite _ (Nonempty (G.IncidHalfEdge v)) (Classical.dec _)
     (fun h ↦ (G.noncompactHalfEdgeTraceL (Classical.choice h)).comp
       G.noncompactH1Submodule.subtypeL) (fun _ ↦ 0)
+
 /-- Continuous vertex evaluation $u(v)$ for `u : G.NoncompactGraphH1` (`0` on isolated vertices). -/
 noncomputable def vertexVal (u : G.NoncompactGraphH1) (v : V) : ℝ := vertexValL v u
+
 lemma vertexVal_def (u : G.NoncompactGraphH1) (v : V) : vertexVal u v = vertexValL v u := rfl
+
 @[simp, grind =] lemma vertexValL_apply (v : V) (u : G.NoncompactGraphH1) :
     vertexValL v u = vertexVal u v := rfl
+
 /-- Along any `h : G.IncidHalfEdge v`, `vertexVal u v = G.noncompactHalfEdgeTraceL h u.1`. -/
 theorem vertexVal_eq_noncompactHalfEdgeTraceL (u : G.NoncompactGraphH1) {v : V}
     (h : G.IncidHalfEdge v) : vertexVal u v = G.noncompactHalfEdgeTraceL h u.1 := by
   have hne : Nonempty (G.IncidHalfEdge v) := ⟨h⟩
   rw [vertexVal_def, vertexValL, dite_eq_left_of_eq_true (eq_true hne)]
   exact (mem_noncompactH1Submodule_iff.mp u.2) v (Classical.choice hne) h
+
 /-- On an isolated vertex with no incident half-edges or rays, `vertexVal u v = 0`. -/
 lemma vertexVal_eq_zero_of_isEmpty (u : G.NoncompactGraphH1) {v : V}
     (hv : ¬ Nonempty (G.IncidHalfEdge v)) : vertexVal u v = 0 := by
   have hclm : vertexValL (G := G) v = 0 := dite_eq_right_of_eq_false (eq_false hv)
   rw [vertexVal_def, hclm]; rfl
+
 @[simp, grind =] lemma vertexVal_zero (v : V) : vertexVal (0 : G.NoncompactGraphH1) v = 0 :=
   (vertexValL (G := G) v).map_zero
+
 @[simp, grind =] lemma vertexVal_add (u w : G.NoncompactGraphH1) (v : V) :
     vertexVal (u + w) v = vertexVal u v + vertexVal w v := (vertexValL (G := G) v).map_add u w
+
 @[simp, grind =] lemma vertexVal_sub (u w : G.NoncompactGraphH1) (v : V) :
     vertexVal (u - w) v = vertexVal u v - vertexVal w v := (vertexValL (G := G) v).map_sub u w
+
 @[simp, grind =] lemma vertexVal_neg (u : G.NoncompactGraphH1) (v : V) :
     vertexVal (-u) v = -vertexVal u v := (vertexValL (G := G) v).map_neg u
+
 @[simp, grind =] lemma vertexVal_smul (c : ℝ) (u : G.NoncompactGraphH1) (v : V) :
     vertexVal (c • u) v = c * vertexVal u v := (vertexValL (G := G) v).map_smul c u
 
@@ -388,11 +440,13 @@ lemma vertexVal_eq_zero_of_isEmpty (u : G.NoncompactGraphH1) {v : V}
     edgeRep u e 0 = vertexVal u (G.src e) := by
   rw [vertexVal_eq_noncompactHalfEdgeTraceL u (.outEdge e rfl), noncompactHalfEdgeTraceL_outEdge]
   simp [edgeRep_def, projIcc_left]
+
 /-- At the target endpoint of edge `e`, `edgeRep u e (G.edgeLen e) = vertexVal u (G.tgt e)`. -/
 @[simp, grind =] theorem edgeRep_at_edgeLen (u : G.NoncompactGraphH1) (e : BEdge) :
     edgeRep u e (G.edgeLen e) = vertexVal u (G.tgt e) := by
   rw [vertexVal_eq_noncompactHalfEdgeTraceL u (.inEdge e rfl), noncompactHalfEdgeTraceL_inEdge]
   simp [edgeRep_def, projIcc_right]
+
 /-- At the origin of unbounded ray `r`, `rayRep u r 0 = vertexVal u (G.rayOrigin r)`. -/
 @[simp, grind =] theorem rayRep_at_zero (u : G.NoncompactGraphH1) (r : Ray) :
     rayRep u r 0 = vertexVal u (G.rayOrigin r) := by
@@ -402,14 +456,18 @@ lemma vertexVal_eq_zero_of_isEmpty (u : G.NoncompactGraphH1) {v : V}
 /-- Global point-carrier representative $u : G.\mathrm{Point} \to \mathbb{R}$. -/
 noncomputable def toPointFun (u : G.NoncompactGraphH1) : G.Point → ℝ :=
   G.mkFun (vertexVal u) (edgeRep u) (rayRep u)
+
 lemma toPointFun_def (u : G.NoncompactGraphH1) :
     toPointFun u = G.mkFun (vertexVal u) (edgeRep u) (rayRep u) := rfl
+
 @[simp, grind =] lemma toPointFun_vertex (u : G.NoncompactGraphH1) (v : V) :
     toPointFun u (.vertex v) = vertexVal u v := rfl
+
 @[simp, grind =] lemma toPointFun_edgeMap (u : G.NoncompactGraphH1) (e : BEdge) {t : ℝ}
     (ht : t ∈ Icc 0 (G.edgeLen e)) : toPointFun u (G.edgeMap e t) = edgeRep u e t :=
   G.mkFun_edgeMap (vertexVal u) (edgeRep u) (rayRep u) e
     (edgeRep_at_zero u e) (edgeRep_at_edgeLen u e) ht
+
 @[simp, grind =] lemma toPointFun_rayMap (u : G.NoncompactGraphH1) (r : Ray) {t : ℝ} (ht : 0 ≤ t) :
     toPointFun u (G.rayMap r t) = rayRep u r t :=
   G.mkFun_rayMap (vertexVal u) (edgeRep u) (rayRep u) r (rayRep_at_zero u r) ht
@@ -460,12 +518,15 @@ noncomputable def toCoreFormDomain : G.NoncompactGraphH1 →L[ℝ] G.boundedCore
 
 @[simp, grind =] lemma toCoreFormDomain_apply_edge (u : G.NoncompactGraphH1) (e : BEdge) :
     (toCoreFormDomain u).1 e = u.1 (.inl e) := rfl
+
 @[grind =] lemma toL2_toCoreFormDomain (u : G.NoncompactGraphH1) (e : BEdge) :
     FormDomain.toL2 (toCoreFormDomain u) e = toL2 u (.inl e) := by
   rw [FormDomain.toL2_apply, toCoreFormDomain_apply_edge, toL2_apply_edge]; rfl
+
 @[grind =] lemma toDerivL2_toCoreFormDomain (u : G.NoncompactGraphH1) (e : BEdge) :
     FormDomain.toDerivL2 (toCoreFormDomain u) e = toDerivL2 u (.inl e) := by
   rw [FormDomain.toDerivL2_apply, toCoreFormDomain_apply_edge, toDerivL2_apply_edge]; rfl
+
 @[simp, grind =] lemma edgeRep_toCoreFormDomain (u : G.NoncompactGraphH1) (e : BEdge) (x : ℝ) :
     FormDomain.edgeRep (toCoreFormDomain u) e x = edgeRep u e x := by
   rw [FormDomain.edgeRep_def, FormDomain.edgeRepMap_apply, edgeH1RepMap_def,
@@ -531,29 +592,35 @@ noncomputable def ofCoreFormDomain {D : Set V} (hD : ∀ r : Ray, G.rayOrigin r 
 @[simp, grind =] lemma ofCoreFormDomain_apply_edge {D : Set V}
     (hD : ∀ r : Ray, G.rayOrigin r ∈ D) (u : G.boundedCore.FormDomain D) (e : BEdge) :
     (ofCoreFormDomain hD u).1 (.inl e) = u.1 e := rfl
+
 @[simp, grind =] lemma ofCoreFormDomain_apply_ray {D : Set V}
     (hD : ∀ r : Ray, G.rayOrigin r ∈ D) (u : G.boundedCore.FormDomain D) (r : Ray) :
     (ofCoreFormDomain hD u).1 (.inr r) = 0 := rfl
+
 @[grind =] lemma toL2_ofCoreFormDomain_edge {D : Set V} (hD : ∀ r : Ray, G.rayOrigin r ∈ D)
     (u : G.boundedCore.FormDomain D) (e : BEdge) :
     toL2 (ofCoreFormDomain hD u) (.inl e) = FormDomain.toL2 u e := by
   rw [toL2_apply_edge, ofCoreFormDomain_apply_edge, FormDomain.toL2_apply]; rfl
+
 @[grind =] lemma toL2_ofCoreFormDomain_ray {D : Set V} (hD : ∀ r : Ray, G.rayOrigin r ∈ D)
     (u : G.boundedCore.FormDomain D) (r : Ray) :
     toL2 (ofCoreFormDomain hD u) (.inr r) = 0 := by
   rw [toL2_apply_ray, ofCoreFormDomain_apply_ray, ← TauCeti.W1p.valueL_apply]
   exact (TauCeti.W1p.valueL (mu := (volume : Measure ℝ))
     (Omega := G.noncompactDomainOpen (.inr r)) (p := 2)).map_zero
+
 @[grind =] lemma toDerivL2_ofCoreFormDomain_edge {D : Set V} (hD : ∀ r : Ray, G.rayOrigin r ∈ D)
     (u : G.boundedCore.FormDomain D) (e : BEdge) :
     toDerivL2 (ofCoreFormDomain hD u) (.inl e) = FormDomain.toDerivL2 u e := by
   rw [toDerivL2_apply_edge, ofCoreFormDomain_apply_edge, FormDomain.toDerivL2_apply]; rfl
+
 @[grind =] lemma toDerivL2_ofCoreFormDomain_ray {D : Set V} (hD : ∀ r : Ray, G.rayOrigin r ∈ D)
     (u : G.boundedCore.FormDomain D) (r : Ray) :
     toDerivL2 (ofCoreFormDomain hD u) (.inr r) = 0 := by
   rw [toDerivL2_apply_ray, ofCoreFormDomain_apply_ray, ← TauCeti.W1p.gradientL_apply]
   exact (TauCeti.W1p.gradientL (mu := (volume : Measure ℝ))
     (Omega := G.noncompactDomainOpen (.inr r)) (p := 2)).map_zero
+
 @[simp, grind =] lemma edgeRep_ofCoreFormDomain {D : Set V} (hD : ∀ r : Ray, G.rayOrigin r ∈ D)
     (u : G.boundedCore.FormDomain D) (e : BEdge) (x : ℝ) :
     edgeRep (ofCoreFormDomain hD u) e x = FormDomain.edgeRep u e x := by
@@ -561,6 +628,7 @@ noncomputable def ofCoreFormDomain {D : Set V} (hD : ∀ r : Ray, G.rayOrigin r 
     FormDomain.edgeRepMap_apply, edgeH1RepMap_def]
   exact (intervalRepresentativeL_core_eq e (u.1 e)
     (projIcc 0 (G.boundedCore.edgeLen e) (G.boundedCore.edgeLen_nonneg e) x)).symm
+
 @[simp, grind =] lemma rayRep_ofCoreFormDomain {D : Set V} (hD : ∀ r : Ray, G.rayOrigin r ∈ D)
     (u : G.boundedCore.FormDomain D) (r : Ray) (x : ℝ) :
     rayRep (ofCoreFormDomain hD u) r x = 0 := by
@@ -674,13 +742,17 @@ noncomputable def abs (u : G.NoncompactGraphH1) : G.NoncompactGraphH1 :=
 
 lemma abs_def (u : G.NoncompactGraphH1) : (abs u).1 =
     WithLp.toLp 2 (fun x : BEdge ⊕ Ray ↦ TauCeti.W1p.abs ENNReal.ofNat_ne_top (u.1 x)) := rfl
+
 @[simp, grind =] lemma abs_apply_edge (u : G.NoncompactGraphH1) (e : BEdge) :
     (abs u).1 (.inl e) = TauCeti.W1p.abs ENNReal.ofNat_ne_top (u.1 (.inl e)) := rfl
+
 @[simp, grind =] lemma abs_apply_ray (u : G.NoncompactGraphH1) (r : Ray) :
     (abs u).1 (.inr r) = TauCeti.W1p.abs ENNReal.ofNat_ne_top (u.1 (.inr r)) := rfl
+
 @[simp, grind =] lemma abs_zero : abs (0 : G.NoncompactGraphH1) = 0 := by
   apply Subtype.ext; apply PiLp.ext; intro x
   exact TauCeti.W1p.abs_zero (Omega := G.noncompactDomainOpen x) ENNReal.ofNat_ne_top
+
 @[simp, grind =] lemma abs_neg (u : G.NoncompactGraphH1) : abs (-u) = abs u := by
   apply Subtype.ext; apply PiLp.ext; intro x
   exact TauCeti.W1p.abs_neg ENNReal.ofNat_ne_top (u.1 x)
@@ -690,10 +762,12 @@ lemma abs_def (u : G.NoncompactGraphH1) : (abs u).1 =
     edgeRep (abs u) e x = |edgeRep u e x| := by
   rw [edgeRep_def, edgeRepMap_apply, abs_apply_edge]
   exact intervalRepresentativeL_abs (G.edgeLen_pos e) (u.1 (.inl e)) _
+
 /-- On every ray `r`, `rayRep (abs u) r x = |rayRep u r x|`. -/
 @[simp, grind =] theorem rayRep_abs (u : G.NoncompactGraphH1) (r : Ray) (x : ℝ) :
     rayRep (abs u) r x = |rayRep u r x| := by
   rw [rayRep_def, abs_apply_ray, TauCeti.W1p.halfLineEval_abs]; rfl
+
 /-- At every vertex `v`, `vertexVal (abs u) v = |vertexVal u v|`. -/
 @[simp, grind =] theorem vertexVal_abs (u : G.NoncompactGraphH1) (v : V) :
     vertexVal (abs u) v = |vertexVal u v| := by
@@ -708,6 +782,7 @@ lemma abs_def (u : G.NoncompactGraphH1) : (abs u).1 =
     | ray r _ => rw [noncompactHalfEdgeTraceL_ray, noncompactHalfEdgeTraceL_ray, abs_apply_ray]
                  exact TauCeti.W1p.halfLineEval_abs (u.1 (.inr r)) 0
   · rw [vertexVal_eq_zero_of_isEmpty _ hne, vertexVal_eq_zero_of_isEmpty _ hne, _root_.abs_zero]
+
 /-- Everywhere on `G.Point`, `toPointFun (abs u) x = |toPointFun u x|`. -/
 @[simp, grind =] theorem toPointFun_abs (u : G.NoncompactGraphH1) (x : G.Point) :
     toPointFun (abs u) x = |toPointFun u x| := by

@@ -93,11 +93,14 @@ variable {d c : ℕ}
 /-- Embeds column `j : Fin c` of `X : Matrix (Fin d) (Fin c) ℝ` in `EuclideanSpace ℝ (Fin d)`. -/
 def snapshotCols (X : Matrix (Fin d) (Fin c) ℝ) : Fin c → EuclideanSpace ℝ (Fin d) :=
   fun j ↦ WithLp.toLp 2 (fun i ↦ X i j)
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.snapshotCols`. -/
 theorem snapshotCols_def (X : Matrix (Fin d) (Fin c) ℝ) :
     snapshotCols X = fun j ↦ WithLp.toLp 2 (fun i ↦ X i j) := by rfl
+
 @[simp, grind =] theorem snapshotCols_apply (X : Matrix (Fin d) (Fin c) ℝ) (j : Fin c) (i : Fin d) :
     snapshotCols X j i = X i j := by rfl
+
 @[simp, grind =] theorem snapshotCols_zero :
     snapshotCols (0 : Matrix (Fin d) (Fin c) ℝ) = 0 := by ext j i; simp [snapshotCols_apply]
 
@@ -147,21 +150,27 @@ theorem snapshotCorrelationMatrix_mulVec_iff_transpose_mul (hc : 0 < c)
 
 /-- The spatial covariance matrix `X * Xᵀ : Matrix (Fin d) (Fin d) ℝ`. -/
 def spatialCovMatrix (X : Matrix (Fin d) (Fin c) ℝ) : Matrix (Fin d) (Fin d) ℝ := X * Xᵀ
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.spatialCovMatrix`. -/
 theorem spatialCovMatrix_def (X : Matrix (Fin d) (Fin c) ℝ) : spatialCovMatrix X = X * Xᵀ := by rfl
+
 @[simp, grind =] theorem spatialCovMatrix_zero :
     spatialCovMatrix (0 : Matrix (Fin d) (Fin c) ℝ) = 0 := by simp [spatialCovMatrix_def]
+
 @[simp, grind =] theorem spatialCovMatrix_apply (X : Matrix (Fin d) (Fin c) ℝ) (i j : Fin d) :
     spatialCovMatrix X i j = ∑ k : Fin c, X i k * X j k := by
   simp [spatialCovMatrix_def, Matrix.mul_apply]
+
 /-- Symmetry of `spatialCovMatrix X`. -/
 theorem isSymm_spatialCovMatrix (X : Matrix (Fin d) (Fin c) ℝ) : (spatialCovMatrix X).IsSymm := by
   rw [spatialCovMatrix_def, Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_transpose]
+
 /-- Hermiticity of `spatialCovMatrix X`. -/
 theorem isHermitian_spatialCovMatrix (X : Matrix (Fin d) (Fin c) ℝ) :
     (spatialCovMatrix X).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
   exact (isSymm_spatialCovMatrix X).eq
+
 /-- Positive semidefiniteness of `spatialCovMatrix X`. -/
 theorem posSemidef_spatialCovMatrix (X : Matrix (Fin d) (Fin c) ℝ) :
     (spatialCovMatrix X).PosSemidef := by
@@ -218,6 +227,7 @@ theorem norm_toLp_inv_sqrt_smul_mulVec {X : Matrix (Fin d) (Fin c) ℝ} {z : Fin
     rw [← real_inner_self_eq_norm_sq, inner_toLp_eq_dotProduct]
     exact (dotProduct_inv_sqrt_smul_mulVec hz hμ).trans hz1
   nlinarith [norm_nonneg (WithLp.toLp 2 ((Real.sqrt μ)⁻¹ • (X *ᵥ z)))]
+
 /-- Identifying `WithLp.toLp 2 ((Real.sqrt (c * σ j))⁻¹ • (X *ᵥ a j))` with
 `snapshotPodMode (snapshotCols X) σ a j`. -/
 theorem toLp_inv_sqrt_smul_mulVec_eq_snapshotPodMode (X : Matrix (Fin d) (Fin c) ℝ)
@@ -225,6 +235,7 @@ theorem toLp_inv_sqrt_smul_mulVec_eq_snapshotPodMode (X : Matrix (Fin d) (Fin c)
     WithLp.toLp 2 ((Real.sqrt ((c : ℝ) * σ j))⁻¹ • (X *ᵥ a j)) =
       snapshotPodMode (snapshotCols X) σ a j := by
   rw [snapshotPodMode_def, sum_smul_snapshotCols]; rfl
+
 /-- For a correlation eigensystem `(σ, a)` with `0 < c`, if `(Xᵀ * X) *ᵥ a j = μ • a j`, then
 `WithLp.toLp 2 ((Real.sqrt μ)⁻¹ • (X *ᵥ a j)) = snapshotPodMode (snapshotCols X) σ a j`. -/
 theorem toLp_inv_sqrt_smul_mulVec_eq_snapshotPodMode_of_mulVec (hc : 0 < c)
@@ -248,11 +259,14 @@ section SvdFactorization
 /-- Right singular orthogonal matrix `Z : Matrix (Fin c) (Fin c) ℝ` with columns `a j`. -/
 def svdRightMatrix {c : ℕ} (a : Fin c → Fin c → ℝ) : Matrix (Fin c) (Fin c) ℝ :=
   Matrix.of fun m j ↦ a j m
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.svdRightMatrix`. -/
 theorem svdRightMatrix_def {c : ℕ} (a : Fin c → Fin c → ℝ) :
     svdRightMatrix a = Matrix.of fun m j ↦ a j m := by rfl
+
 @[simp, grind =] theorem svdRightMatrix_apply {c : ℕ} (a : Fin c → Fin c → ℝ) (m j : Fin c) :
     svdRightMatrix a m j = a j m := by rfl
+
 /-- The `j`-th column vector of `svdRightMatrix a` is `a j`. -/
 theorem svdRightMatrix_mulVec_single {c : ℕ} (a : Fin c → Fin c → ℝ) (j : Fin c) :
     svdRightMatrix a *ᵥ Pi.single j 1 = a j := by ext m; simp [Matrix.mulVec_single]
@@ -261,29 +275,36 @@ theorem svdRightMatrix_mulVec_single {c : ℕ} (a : Fin c → Fin c → ℝ) (j 
 noncomputable def svdLeftMode {d c : ℕ} (X : Matrix (Fin d) (Fin c) ℝ) (σ : Fin c → ℝ)
     (a : Fin c → Fin c → ℝ) (i : Fin c) : Fin d → ℝ :=
   (Real.sqrt ((c : ℝ) * σ i))⁻¹ • (X *ᵥ a i)
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.svdLeftMode`. -/
 theorem svdLeftMode_def {d c : ℕ} (X : Matrix (Fin d) (Fin c) ℝ) (σ : Fin c → ℝ)
     (a : Fin c → Fin c → ℝ) (i : Fin c) :
     svdLeftMode X σ a i = (Real.sqrt ((c : ℝ) * σ i))⁻¹ • (X *ᵥ a i) := by rfl
+
 /-- The `Fin d × Fin l` matrix `Y_l` of leading `l` spatial POD modes (`l ≤ c`). -/
 noncomputable def svdLeftMatrix {d c : ℕ} (X : Matrix (Fin d) (Fin c) ℝ) (σ : Fin c → ℝ)
     (a : Fin c → Fin c → ℝ) (l : ℕ) (hl : l ≤ c) : Matrix (Fin d) (Fin l) ℝ :=
   Matrix.of fun r i ↦ svdLeftMode X σ a (Fin.castLE hl i) r
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.svdLeftMatrix`. -/
 theorem svdLeftMatrix_def {d c : ℕ} (X : Matrix (Fin d) (Fin c) ℝ) (σ : Fin c → ℝ)
     (a : Fin c → Fin c → ℝ) (l : ℕ) (hl : l ≤ c) :
     svdLeftMatrix X σ a l hl = Matrix.of fun r i ↦ svdLeftMode X σ a (Fin.castLE hl i) r := by rfl
+
 @[simp, grind =] theorem svdLeftMatrix_apply {d c : ℕ} (X : Matrix (Fin d) (Fin c) ℝ)
     (σ : Fin c → ℝ) (a : Fin c → Fin c → ℝ) (l : ℕ) (hl : l ≤ c) (r : Fin d) (i : Fin l) :
     svdLeftMatrix X σ a l hl r i = svdLeftMode X σ a (Fin.castLE hl i) r := by rfl
+
 /-- The `Fin l × Fin c` singular-value matrix `Σ_l` with diagonal `Real.sqrt (c * σ j)`. -/
 noncomputable def svdSigmaMatrix (c l : ℕ) (σ : Fin c → ℝ) : Matrix (Fin l) (Fin c) ℝ :=
   Matrix.of fun (i : Fin l) (j : Fin c) ↦
     if (i : ℕ) = (j : ℕ) then Real.sqrt ((c : ℝ) * σ j) else 0
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.svdSigmaMatrix`. -/
 theorem svdSigmaMatrix_def (c l : ℕ) (σ : Fin c → ℝ) :
     svdSigmaMatrix c l σ = Matrix.of fun (i : Fin l) (j : Fin c) ↦
       if (i : ℕ) = (j : ℕ) then Real.sqrt ((c : ℝ) * σ j) else 0 := by rfl
+
 @[simp, grind =] theorem svdSigmaMatrix_apply (c l : ℕ) (σ : Fin c → ℝ) (i : Fin l) (j : Fin c) :
     svdSigmaMatrix c l σ i j = if (i : ℕ) = (j : ℕ) then Real.sqrt ((c : ℝ) * σ j) else 0 := by rfl
 
@@ -296,6 +317,7 @@ theorem toLp_svdLeftMode_eq_snapshotPodMode (X : Matrix (Fin d) (Fin c) ℝ) (σ
     (a : Fin c → Fin c → ℝ) (i : Fin c) :
     WithLp.toLp 2 (svdLeftMode X σ a i) = snapshotPodMode (snapshotCols X) σ a i :=
   toLp_inv_sqrt_smul_mulVec_eq_snapshotPodMode X σ a i
+
 private lemma toLp_svdLeftMode_eq_snapshotPodBasis (X : Matrix (Fin d) (Fin c) ℝ) (σ : Fin c → ℝ)
     (a : Fin c → Fin c → ℝ) (l : ℕ) (hl : l ≤ c) :
     (fun i : Fin l ↦ WithLp.toLp 2 (svdLeftMode X σ a (Fin.castLE hl i))) =
@@ -303,6 +325,7 @@ private lemma toLp_svdLeftMode_eq_snapshotPodBasis (X : Matrix (Fin d) (Fin c) �
   ext i r; rw [snapshotPodBasis_apply]
   exact congrArg (fun v : EuclideanSpace ℝ (Fin d) ↦ v r)
     (toLp_svdLeftMode_eq_snapshotPodMode X σ a (Fin.castLE hl i))
+
 /-- Column orthogonality `Zᵀ * Z = 1` for `Z = svdRightMatrix a`. -/
 theorem transpose_svdRightMatrix_mul_self {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {U : Fin c → H} {σ : Fin c → ℝ} {a : Fin c → Fin c → ℝ}
@@ -310,12 +333,14 @@ theorem transpose_svdRightMatrix_mul_self {H : Type*} [NormedAddCommGroup H]
     (svdRightMatrix a)ᵀ * svdRightMatrix a = 1 := by
   ext i j; simpa only [Matrix.mul_apply, Matrix.transpose_apply, svdRightMatrix_apply,
     Matrix.one_apply] using ((isCorrelationEigenSystem_iff _ _ _).mp heig).2.2.1 i j
+
 /-- Row orthogonality `Z * Zᵀ = 1` for `Z = svdRightMatrix a`. -/
 theorem svdRightMatrix_mul_transpose {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {U : Fin c → H} {σ : Fin c → ℝ} {a : Fin c → Fin c → ℝ}
     (heig : IsCorrelationEigenSystem U σ a) :
     svdRightMatrix a * (svdRightMatrix a)ᵀ = 1 :=
   mul_eq_one_comm.mp (transpose_svdRightMatrix_mul_self heig)
+
 /-- `svdRightMatrix a` belongs to `Matrix.orthogonalGroup (Fin c) ℝ`. -/
 theorem svdRightMatrix_mem_orthogonalGroup {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {U : Fin c → H} {σ : Fin c → ℝ} {a : Fin c → Fin c → ℝ}
@@ -391,6 +416,7 @@ theorem svdLeftMode_dotProduct_mulVec {X : Matrix (Fin d) (Fin c) ℝ} {σ : Fin
         have hne : Real.sqrt ((c : ℝ) * σ i) ≠ 0 := (Real.sqrt_pos.mpr hcpos).ne'
         rw [mul_one]; field_simp [hne]; exact hsq.symm
     · simp
+
 /-- **SVD matrix relation `Y_lᵀ * X * Z = Σ_l`** for any correlation eigensystem `(σ, a)` of
 `snapshotCols X` and `l ≤ c`. -/
 theorem transpose_svdLeftMatrix_mul_mul_svdRightMatrix {X : Matrix (Fin d) (Fin c) ℝ}
@@ -407,6 +433,7 @@ theorem transpose_svdLeftMatrix_mul_mul_svdRightMatrix {X : Matrix (Fin d) (Fin 
   by_cases hij : (i : ℕ) = (j : ℕ)
   · simp [hij, hcast.mpr hij]
   · simp [hij, mt hcast.mp hij]
+
 /-- **Full SVD reconstruction `X = Y_c * Σ_c * Zᵀ`** for any correlation eigensystem `(σ, a)` of
 `snapshotCols X`. -/
 theorem eq_svdLeftMatrix_mul_svdSigmaMatrix_mul_transpose {X : Matrix (Fin d) (Fin c) ℝ}
@@ -441,6 +468,7 @@ theorem eq_svdLeftMatrix_mul_svdSigmaMatrix_mul_transpose {X : Matrix (Fin d) (F
     calc X = X * (Z * Zᵀ) := by rw [svdRightMatrix_mul_transpose heig, Matrix.mul_one]
       _ = (X * Z) * Zᵀ := (Matrix.mul_assoc X Z Zᵀ).symm
       _ = Y * S * Zᵀ := by rw [hYZ]
+
 /-- Exact squared residual formula for projecting `snapshotCols X` onto the leading `l` spatial
 POD modes: total squared residual equals `c * ∑_{k ≥ l} σ k`. -/
 theorem sum_norm_sub_podProject_svdLeftMode_sq {X : Matrix (Fin d) (Fin c) ℝ} {σ : Fin c → ℝ}
@@ -452,6 +480,7 @@ theorem sum_norm_sub_podProject_svdLeftMode_sq {X : Matrix (Fin d) (Fin c) ℝ} 
       (c : ℝ) * ∑ k ∈ Finset.univ.filter (fun k : Fin c ↦ l ≤ k.val), σ k := by
   simp_rw [← podProject_def]; rw [toLp_svdLeftMode_eq_snapshotPodBasis]
   exact sum_norm_sub_podProject_snapshotPodBasis_sq heig hl
+
 /-- **Euclidean POD least-squares optimality (projection form)**: the leading `l` spatial POD
 modes minimize `∑ j, ‖snapshotCols X j - podProject ψ (snapshotCols X j)‖ ^ 2` over all
 orthonormal `l`-frames `ψ : Fin l → EuclideanSpace ℝ (Fin d)`. -/
@@ -464,6 +493,7 @@ theorem sum_norm_sub_podProject_svdLeftMode_sq_le {X : Matrix (Fin d) (Fin c) �
       ∑ j : Fin c, ‖snapshotCols X j - podProject ψ (snapshotCols X j)‖ ^ 2 := by
   rw [toLp_svdLeftMode_eq_snapshotPodBasis]
   exact sum_norm_sub_podProject_snapshotPodBasis_sq_le heig hl hψ
+
 /-- **Euclidean POD least-squares optimality (expanded sum form)**: over all orthonormal `l`-frames
 `ψ : Fin l → EuclideanSpace ℝ (Fin d)`, the leading `l` spatial eigenvectors of `X * Xᵀ` minimize
 `∑ j : Fin c, ‖snapshotCols X j - ∑ i : Fin l, ⟪snapshotCols X j, ψ i⟫_ℝ • ψ i‖ ^ 2`. -/
@@ -509,33 +539,43 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
 to reduced coordinates in `κ → ℝ` relative to `P : Matrix ι κ ℝ`. -/
 noncomputable def podCoordProj (P : Matrix ι κ ℝ) (u : ι → ℝ) : κ → ℝ :=
   (Pᵀ * P)⁻¹ *ᵥ (Pᵀ *ᵥ u)
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.podCoordProj`. -/
 theorem podCoordProj_def (P : Matrix ι κ ℝ) (u : ι → ℝ) :
     podCoordProj P u = (Pᵀ * P)⁻¹ *ᵥ (Pᵀ *ᵥ u) := by rfl
+
 /-- Matrix-product form `((Pᵀ * P)⁻¹ * Pᵀ) *ᵥ u` of `podCoordProj P u`. -/
 theorem podCoordProj_eq_mulVec (P : Matrix ι κ ℝ) (u : ι → ℝ) :
     podCoordProj P u = ((Pᵀ * P)⁻¹ * Pᵀ) *ᵥ u := by rw [podCoordProj_def, Matrix.mulVec_mulVec]
+
 @[simp, grind =] theorem podCoordProj_zero_right (P : Matrix ι κ ℝ) :
     podCoordProj P 0 = 0 := by simp [podCoordProj_def]
+
 @[simp, grind =] theorem podCoordProj_zero_left (u : ι → ℝ) :
     podCoordProj (0 : Matrix ι κ ℝ) u = 0 := by simp [podCoordProj_def]
+
 @[simp, grind =] theorem podCoordProj_add (P : Matrix ι κ ℝ) (u v : ι → ℝ) :
     podCoordProj P (u + v) = podCoordProj P u + podCoordProj P v := by
   simp [podCoordProj_def, Matrix.mulVec_add]
+
 @[simp, grind =] theorem podCoordProj_neg (P : Matrix ι κ ℝ) (u : ι → ℝ) :
     podCoordProj P (-u) = -podCoordProj P u := by simp [podCoordProj_def, Matrix.mulVec_neg]
+
 @[simp, grind =] theorem podCoordProj_sub (P : Matrix ι κ ℝ) (u v : ι → ℝ) :
     podCoordProj P (u - v) = podCoordProj P u - podCoordProj P v := by
   simp [podCoordProj_def, Matrix.mulVec_sub]
+
 @[simp, grind =] theorem podCoordProj_smul (P : Matrix ι κ ℝ) (c : ℝ) (u : ι → ℝ) :
     podCoordProj P (c • u) = c • podCoordProj P u := by simp [podCoordProj_def, Matrix.mulVec_smul]
 
 /-- Continuous linear map `(ι → ℝ) →L[ℝ] (κ → ℝ)` realizing `podCoordProj P`. -/
 noncomputable def podCoordProjCLM (P : Matrix ι κ ℝ) : (ι → ℝ) →L[ℝ] (κ → ℝ) :=
   (((Pᵀ * P)⁻¹ * Pᵀ).mulVecLin).toContinuousLinearMap
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.podCoordProjCLM`. -/
 theorem podCoordProjCLM_def (P : Matrix ι κ ℝ) :
     podCoordProjCLM P = (((Pᵀ * P)⁻¹ * Pᵀ).mulVecLin).toContinuousLinearMap := by rfl
+
 @[simp, grind =] theorem podCoordProjCLM_apply (P : Matrix ι κ ℝ) (u : ι → ℝ) :
     podCoordProjCLM P u = podCoordProj P u := by
   rw [podCoordProjCLM_def, LinearMap.coe_toContinuousLinearMap', Matrix.mulVecLin_apply,
@@ -545,21 +585,26 @@ theorem podCoordProjCLM_def (P : Matrix ι κ ℝ) :
 theorem continuous_podCoordProj (P : Matrix ι κ ℝ) : Continuous (podCoordProj P) := by
   have h : podCoordProj P = podCoordProjCLM P := funext fun u ↦ (podCoordProjCLM_apply P u).symm
   rw [h]; exact (podCoordProjCLM P).continuous
+
 /-- Lipschitz continuity of `podCoordProjCLM P` with constant `‖podCoordProjCLM P‖₊`. -/
 theorem lipschitzWith_podCoordProjCLM (P : Matrix ι κ ℝ) :
     LipschitzWith ‖podCoordProjCLM P‖₊ (podCoordProjCLM P) := (podCoordProjCLM P).lipschitzWith
+
 /-- Lipschitz continuity of `podCoordProj P` with constant `‖podCoordProjCLM P‖₊`. -/
 theorem lipschitzWith_podCoordProj (P : Matrix ι κ ℝ) :
     LipschitzWith ‖podCoordProjCLM P‖₊ (podCoordProj P) := by
   have h : podCoordProj P = podCoordProjCLM P := funext fun u ↦ (podCoordProjCLM_apply P u).symm
   rw [h]; exact lipschitzWith_podCoordProjCLM P
+
 /-- Operator-norm bound `‖podCoordProj P u‖ ≤ ‖podCoordProjCLM P‖ * ‖u‖`. -/
 theorem norm_podCoordProj_le (P : Matrix ι κ ℝ) (u : ι → ℝ) :
     ‖podCoordProj P u‖ ≤ ‖podCoordProjCLM P‖ * ‖u‖ := by
   rw [← podCoordProjCLM_apply]; exact (podCoordProjCLM P).le_opNorm u
+
 /-- Orthonormal-column simplification: when `Pᵀ * P = 1`, `podCoordProj P u = Pᵀ *ᵥ u`. -/
 theorem podCoordProj_eq_transpose_mulVec {P : Matrix ι κ ℝ} (hP : Pᵀ * P = 1) (u : ι → ℝ) :
     podCoordProj P u = Pᵀ *ᵥ u := by rw [podCoordProj_def, hP, inv_one, Matrix.one_mulVec]
+
 /-- Euclidean contraction `‖WithLp.toLp 2 (podCoordProj P u)‖ ≤ ‖WithLp.toLp 2 u‖` when
 `Pᵀ * P = 1`. -/
 theorem norm_toLp_podCoordProj_le_of_transpose_mul_self {P : Matrix ι κ ℝ} (hP : Pᵀ * P = 1)
@@ -583,6 +628,7 @@ theorem norm_toLp_podCoordProj_le_of_transpose_mul_self {P : Matrix ι κ ℝ} (
       Matrix.transpose_apply, dotProduct]
   have hle := sum_sq_inner_le hcols (WithLp.toLp 2 u); rw [← hnorm_eq] at hle
   nlinarith [norm_nonneg (WithLp.toLp 2 (podCoordProj P u)), norm_nonneg (WithLp.toLp 2 u)]
+
 /-- `(Pᵀ * P).det` is a unit if and only if `P.mulVec` is injective. -/
 theorem isUnit_det_transpose_mul_self_iff_mulVec_injective (P : Matrix ι κ ℝ) :
     IsUnit (Pᵀ * P).det ↔ Function.Injective P.mulVec := by
@@ -595,11 +641,13 @@ theorem isUnit_det_transpose_mul_self_iff_mulVec_injective (P : Matrix ι κ ℝ
   have hinv := congrArg ((Pᵀ * P)⁻¹ *ᵥ ·) h0
   rwa [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec,
     Matrix.mulVec_zero, sub_eq_zero] at hinv
+
 /-- `(Pᵀ * P).det` is a unit if and only if `(Pᵀ * P).PosDef`. -/
 theorem isUnit_det_transpose_mul_self_iff_posDef (P : Matrix ι κ ℝ) :
     IsUnit (Pᵀ * P).det ↔ (Pᵀ * P).PosDef :=
   (isUnit_det_transpose_mul_self_iff_mulVec_injective P).trans
     (posDef_transpose_mul_self_iff_mulVec_injective P).symm
+
 /-- Left-inverse property: when `Function.Injective P.mulVec`, `podCoordProj P (P *ᵥ w) = w`. -/
 theorem podCoordProj_mulVec {P : Matrix ι κ ℝ} (hP : Function.Injective P.mulVec) (w : κ → ℝ) :
     podCoordProj P (P *ᵥ w) = w := by
@@ -608,6 +656,7 @@ theorem podCoordProj_mulVec {P : Matrix ι κ ℝ} (hP : Function.Injective P.mu
   rw [podCoordProj_def, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
     show (Pᵀ * P)⁻¹ * Pᵀ * P = (Pᵀ * P)⁻¹ * (Pᵀ * P) from Matrix.mul_assoc _ _ _,
     Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
+
 /-- Normal-equation orthogonality: when `Function.Injective P.mulVec`,
 `(u - P *ᵥ podCoordProj P u) ⬝ᵥ (P *ᵥ w) = 0` for all `w : κ → ℝ`. -/
 theorem dotProduct_sub_mulVec_podCoordProj {P : Matrix ι κ ℝ}
@@ -623,6 +672,7 @@ theorem dotProduct_sub_mulVec_podCoordProj {P : Matrix ι κ ℝ}
     _ = (Pᵀ *ᵥ u - (Pᵀ * P) *ᵥ podCoordProj P u) ⬝ᵥ w := by
           rw [Matrix.mulVec_sub, Matrix.mulVec_mulVec]
     _ = 0 := by rw [hnorm, sub_self, zero_dotProduct]
+
 /-- Normal-equation orthogonality in `EuclideanSpace ℝ ι`. -/
 theorem inner_toLp_sub_mulVec_podCoordProj {P : Matrix ι κ ℝ}
     (hP : Function.Injective P.mulVec) (u : ι → ℝ) (w : κ → ℝ) :
@@ -630,6 +680,7 @@ theorem inner_toLp_sub_mulVec_podCoordProj {P : Matrix ι κ ℝ}
   have hsub : WithLp.toLp 2 u - WithLp.toLp 2 (P *ᵥ podCoordProj P u) =
       WithLp.toLp 2 (u - P *ᵥ podCoordProj P u) := by ext i; simp
   rw [hsub, inner_toLp_eq_dotProduct]; exact dotProduct_sub_mulVec_podCoordProj hP u w
+
 /-- Orthogonal range-projection identification: when `Function.Injective P.mulVec`,
 `WithLp.toLp 2 (P *ᵥ podCoordProj P u)` equals `Submodule.starProjection` of `WithLp.toLp 2 u`
 onto the `EuclideanSpace ℝ ι` lift of `LinearMap.range P.mulVecLin`. -/
@@ -651,6 +702,7 @@ theorem starProjection_range_mulVecLin_eq {P : Matrix ι κ ℝ}
     _ = p := by
           rw [Submodule.starProjection_eq_self_iff.mpr hp_mem,
             (Submodule.starProjection_apply_eq_zero_iff S).mpr h_orth, add_zero]
+
 /-- Best-approximation optimality: when `Function.Injective P.mulVec`, `P *ᵥ podCoordProj P u`
 minimizes the Euclidean residual norm over `LinearMap.range P.mulVecLin`. -/
 theorem norm_toLp_sub_mulVec_podCoordProj_le {P : Matrix ι κ ℝ}

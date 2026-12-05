@@ -1467,6 +1467,7 @@ theorem eq_zero_of_ae_eq_zero_on_pos_measure_boundaryFun [Fact (0 < p)]
     filter_upwards [hΦE, ae_restrict_of_ae (ae_ne_zero_boundaryFun hΦ)] with y h1 h2 using h2 h1
   rw [ae_iff] at hbot
   exact hE (by simpa [Measure.restrict_apply_univ] using hbot)
+
 /-- **Boundary uniqueness on nonempty open intervals for ALL `p > 0`**:
 if `boundaryFun Φ` vanishes on `(x₁, x₂)` with `x₁ < x₂`, then `Φ = 0`. -/
 theorem eq_zero_of_eq_zero_on_Ioo_boundaryFun [Fact (0 < p)]

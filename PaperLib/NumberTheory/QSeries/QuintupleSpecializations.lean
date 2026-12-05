@@ -41,11 +41,13 @@ open scoped PowerSeries.WithPiTopology
 
 private lemma quadY_nonneg (k : ℤ) : 0 ≤ 3 * k ^ 2 - 2 * k := by
   rcases le_or_gt k 0 with hk | hk <;> nlinarith
+
 private lemma quadY_injective : Function.Injective fun k : ℤ ↦ (3 * k ^ 2 - 2 * k).toNat := by
   intro x y h
   have hx := Int.toNat_of_nonneg (quadY_nonneg x); have hy := Int.toNat_of_nonneg (quadY_nonneg y)
   have hxy : ((3 * x ^ 2 - 2 * x).toNat : ℤ) = (3 * y ^ 2 - 2 * y).toNat := congrArg Int.ofNat h
   rcases mul_eq_zero.mp (show (3 * (x + y) - 2) * (x - y) = 0 by linarith) with h1 | h2 <;> omega
+
 private lemma quadY_recover (k : ℤ) :
     (let n := (3 * k ^ 2 - 2 * k).toNat; let s := Nat.sqrt (3 * n + 1)
      if s % 3 = 2 then (((s + 1) / 3 : ℕ) : ℤ) else -(((s - 1) / 3 : ℕ) : ℤ)) = k := by
@@ -67,14 +69,17 @@ private lemma quadY_recover (k : ℤ) :
     rw [hsq, Nat.sqrt_eq]
     have hmod : (3 * m + 4) % 3 ≠ 2 := by omega
     simp only [hmod, ↓reduceIte, Int.negSucc_eq]; omega
+
 private lemma quadY_spec {R : Type*} [Zero R] (f : ℤ → R) (k : ℤ) :
     (let n := (3 * k ^ 2 - 2 * k).toNat; let s := Nat.sqrt (3 * n + 1)
      let k' : ℤ := if s % 3 = 2 then (((s + 1) / 3 : ℕ) : ℤ) else -(((s - 1) / 3 : ℕ) : ℤ)
      if (3 * k' ^ 2 - 2 * k').toNat = n then f k' else 0) = f k := by
   dsimp only; rw [quadY_recover]; simp
+
 private lemma coeff_eq_of_X_pow_dvd_sub {R : Type*} [CommRing R] {f g : R⟦X⟧} {n : ℕ}
     (h : X ^ (n + 1) ∣ f - g) : coeff n f = coeff n g := by
   have h0 := X_pow_dvd_iff.mp h n (Nat.lt_succ_self n); rwa [map_sub, sub_eq_zero] at h0
+
 private lemma hasSum_of_injective_coeff {R ι : Type*} [Semiring R] [TopologicalSpace R]
     {f : R⟦X⟧} {e : ι → ℕ} (he : Function.Injective e)
     (h0 : ∀ n, n ∉ Set.range e → coeff n f = 0) :
@@ -82,9 +87,11 @@ private lemma hasSum_of_injective_coeff {R ι : Type*} [Semiring R] [Topological
   change HasSum ((fun n ↦ C (coeff n f) * (X : R⟦X⟧) ^ n) ∘ e) f
   rw [he.hasSum_iff fun n hn ↦ by simp [h0 n hn]]
   simpa [monomial_eq_C_mul_X_pow] using f.hasSum_of_monomials_self
+
 private lemma expand_expand_eq {R : Type*} [CommRing R] {p q : ℕ} (hp : p ≠ 0) (hq : q ≠ 0)
     (f : R⟦X⟧) : expand p hp (expand q hq f) = expand (p * q) (mul_ne_zero hp hq) f :=
   (expand_mul p hp q hq f).symm
+
 private lemma rescale_expand_eq {R : Type*} [CommRing R] (a : R) {k : ℕ} (hk : k ≠ 0)
     (f : R⟦X⟧) : rescale a (expand k hk f) = expand k hk (rescale (a ^ k) f) := by
   ext n; by_cases h : k ∣ n

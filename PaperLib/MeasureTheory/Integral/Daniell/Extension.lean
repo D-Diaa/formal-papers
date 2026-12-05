@@ -57,12 +57,14 @@ private lemma eReal_iSup_add_iSup_of_monotone {a b : ℕ → ℝ} (ha : Monotone
       _ = ((a (max n m) + b (max n m) : ℝ) : EReal) := (EReal.coe_add _ _).symm
       _ ≤ ⨆ k : ℕ, ((a k + b k : ℝ) : EReal) :=
           le_iSup (fun k : ℕ ↦ ((a k + b k : ℝ) : EReal)) (max n m)
+
 private lemma eReal_coe_mul_mono_of_nonneg {c : ℝ} (hc : 0 ≤ c) {x y : EReal} (hxy : x ≤ y) :
     (c : EReal) * x ≤ (c : EReal) * y := by
   rcases hc.eq_or_lt with rfl | hc_pos
   · simp
   · cases x <;> cases y <;>
       simp_all [EReal.coe_mul_bot_of_pos hc_pos, EReal.coe_mul_top_of_pos hc_pos, ← EReal.coe_mul]
+
 private lemma eReal_iSup_mul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (a : ℕ → ℝ) :
     (⨆ n : ℕ, ((c * a n : ℝ) : EReal)) = (c : EReal) * ⨆ n : ℕ, (a n : EReal) := by
   rcases hc.eq_or_lt with rfl | hc_pos
@@ -79,10 +81,12 @@ private lemma eReal_iSup_mul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (a : ℕ → ℝ
       calc r = c * (c⁻¹ * r) := by rw [← mul_assoc, mul_inv_cancel₀ hc_pos.ne', one_mul]
         _ < c * a n := mul_lt_mul_of_pos_left (EReal.coe_lt_coe_iff.mp hn) hc_pos
     exact (EReal.coe_lt_coe_iff.mpr hnr).le.trans (le_iSup (fun k : ℕ ↦ ((c * a k : ℝ) : EReal)) n)
+
 private lemma eReal_sup_add_inf (x y : EReal) : (x ⊔ y) + (x ⊓ y) = x + y := by
   rcases le_total x y with h | h
   · rw [sup_eq_right.mpr h, inf_eq_left.mpr h, add_comm]
   · rw [sup_eq_left.mpr h, inf_eq_right.mpr h]
+
 private lemma eReal_sup_zero_add_inf_zero_le {x y : EReal} (hxy : 0 ≤ x + y) :
     (x ⊔ 0) + (y ⊓ 0) ≤ x + y := by
   rcases le_total 0 x with hx | hx <;> rcases le_total 0 y with hy | hy
@@ -90,6 +94,7 @@ private lemma eReal_sup_zero_add_inf_zero_le {x y : EReal} (hxy : 0 ≤ x + y) :
   · rw [sup_eq_left.mpr hx, inf_eq_left.mpr hy]
   · rw [sup_eq_right.mpr hx, inf_eq_right.mpr hy, add_zero]; exact hxy
   · rw [sup_eq_right.mpr hx, inf_eq_left.mpr hy, zero_add]; exact hy.trans hxy
+
 private lemma eReal_iSup_coe_eq_sSup_of_bddAbove {a : ℕ → ℝ} (hbdd : BddAbove (Set.range a)) :
     (⨆ k : ℕ, (a k : EReal)) = ((sSup (Set.range a) : ℝ) : EReal) := by
   let s : ℝ := sSup (Set.range a)
@@ -102,6 +107,7 @@ private lemma eReal_iSup_coe_eq_sSup_of_bddAbove {a : ℕ → ℝ} (hbdd : BddAb
     fun hb ↦ EReal.coe_ne_bot _ (le_bot_iff.mp (hb ▸ h0))⟩ with t
   rw [EReal.coe_le_coe_iff]; refine csSup_le (Set.range_nonempty _) fun _ ⟨n, hn⟩ ↦ hn ▸ ?_
   exact EReal.coe_le_coe_iff.mp (show (a n : EReal) ≤ t from hT ▸ le_iSup (fun k ↦ (a k : EReal)) n)
+
 private lemma rieszSubspace_coe_finset_sup'_apply {Z ι : Type*} {R : RieszSubspace Z}
     (s : Finset ι) (hs : s.Nonempty) (F : ι → R) (z : Z) :
     ((s.sup' hs F : R) : Z → ℝ) z = s.sup' hs (fun i ↦ (F i : Z → ℝ) z) := by
@@ -110,6 +116,7 @@ private lemma rieszSubspace_coe_finset_sup'_apply {Z ι : Type*} {R : RieszSubsp
   | singleton => simp
   | cons _ _ _ ht ih =>
     rw [Finset.sup'_cons ht, Finset.sup'_cons ht, RieszSubspace.coe_sup, Pi.sup_apply, ih]
+
 private lemma rieszSubspace_coe_finset_inf'_apply {Z ι : Type*} {R : RieszSubspace Z}
     (s : Finset ι) (hs : s.Nonempty) (F : ι → R) (z : Z) :
     ((s.inf' hs F : R) : Z → ℝ) z = s.inf' hs (fun i ↦ (F i : Z → ℝ) z) := by
@@ -118,6 +125,7 @@ private lemma rieszSubspace_coe_finset_inf'_apply {Z ι : Type*} {R : RieszSubsp
   | singleton => simp
   | cons _ _ _ ht ih =>
     rw [Finset.inf'_cons ht, Finset.inf'_cons ht, RieszSubspace.coe_inf, Pi.inf_apply, ih]
+
 private lemma sum_eps_div_two_pow_le (ε : ℝ) (hε : 0 ≤ ε) (n : ℕ) :
     (∑ k ∈ Finset.range n, ε / (2 : ℝ) ^ (k + 2)) ≤ ε / 2 := by
   have h_id : ∀ m : ℕ, (∑ k ∈ Finset.range m, (1 / 2 : ℝ) ^ (k + 2)) = 1 / 2 - (1 / 2) ^ (m + 1) :=
@@ -137,10 +145,12 @@ end Helpers
 (`u ∈ R^\uparrow`) if it is the pointwise supremum in `EReal` of a monotone sequence in `R`. -/
 def IsUpperFunction {Z : Type*} (R : RieszSubspace Z) (u : Z → EReal) : Prop :=
   ∃ f : ℕ → R, Monotone f ∧ ∀ z : Z, u z = ⨆ n : ℕ, ((f n : Z → ℝ) z : EReal)
+
 /-- Unfolded propositional definition of `MeasureTheory.IsUpperFunction`. -/
 theorem isUpperFunction_def {Z : Type*} (R : RieszSubspace Z) (u : Z → EReal) :
     IsUpperFunction R u =
       (∃ f : ℕ → R, Monotone f ∧ ∀ z : Z, u z = ⨆ n : ℕ, ((f n : Z → ℝ) z : EReal)) := rfl
+
 @[simp, grind =] theorem isUpperFunction_iff {Z : Type*} {R : RieszSubspace Z} {u : Z → EReal} :
     IsUpperFunction R u ↔
       ∃ f : ℕ → R, Monotone f ∧ ∀ z : Z, u z = ⨆ n : ℕ, ((f n : Z → ℝ) z : EReal) := Iff.rfl
@@ -153,12 +163,15 @@ theorem ne_bot_of_isUpperFunction {u : Z → EReal} (hu : IsUpperFunction R u) (
   obtain ⟨f, _, hf⟩ := hu; intro hbot
   exact EReal.coe_ne_bot _ (le_bot_iff.mp
     (hbot ▸ hf z ▸ le_iSup (fun n : ℕ ↦ ((f n : Z → ℝ) z : EReal)) 0))
+
 /-- Every elementary function `f ∈ R` defines an upper function via coercion to `EReal`. -/
 theorem isUpperFunction_coe (f : R) : IsUpperFunction R (fun z ↦ ((f : Z → ℝ) z : EReal)) :=
   ⟨fun _ ↦ f, monotone_const, fun _ ↦ ciSup_const.symm⟩
+
 /-- The zero function `0 : Z → EReal` is an upper function for every `R : RieszSubspace Z`. -/
 theorem isUpperFunction_zero (R : RieszSubspace Z) : IsUpperFunction R 0 := by
   simpa [RieszSubspace.coe_zero] using isUpperFunction_coe (0 : R)
+
 /-- Pointwise sum of two upper functions for `R` is an upper function for `R`. -/
 theorem isUpperFunction_add {u v : Z → EReal} (hu : IsUpperFunction R u)
     (hv : IsUpperFunction R v) : IsUpperFunction R (u + v) := by
@@ -167,6 +180,7 @@ theorem isUpperFunction_add {u v : Z → EReal} (hu : IsUpperFunction R u)
   rw [Pi.add_apply, hf_eq z, hg_eq z]
   exact (eReal_iSup_add_iSup_of_monotone
     (fun _ _ hmn ↦ hf_mono hmn z) (fun _ _ hmn ↦ hg_mono hmn z)).symm
+
 /-- Nonnegative real scalar multiple `(c : EReal) * u ·` of an upper function is an upper
 function. -/
 theorem isUpperFunction_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) {u : Z → EReal}
@@ -175,6 +189,7 @@ theorem isUpperFunction_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) {u : Z → EReal
   refine ⟨fun n ↦ c • f n, fun _ _ hmn z ↦ mul_le_mul_of_nonneg_left (hf_mono hmn z) hc,
     fun z ↦ ?_⟩
   dsimp only; rw [hf_eq z]; exact (eReal_iSup_mul_of_nonneg hc (fun n ↦ (f n : Z → ℝ) z)).symm
+
 /-- Pointwise binary supremum `u ⊔ v` of two upper functions is an upper function. -/
 theorem isUpperFunction_sup {u v : Z → EReal} (hu : IsUpperFunction R u)
     (hv : IsUpperFunction R v) : IsUpperFunction R (u ⊔ v) := by
@@ -182,6 +197,7 @@ theorem isUpperFunction_sup {u v : Z → EReal} (hu : IsUpperFunction R u)
   refine ⟨fun n ↦ f n ⊔ g n, fun _ _ hmn ↦ sup_le_sup (hf_mono hmn) (hg_mono hmn), fun z ↦ ?_⟩
   rw [Pi.sup_apply, hf_eq z, hg_eq z, ← iSup_sup_eq]
   exact iSup_congr fun n ↦ (Monotone.map_sup EReal.coe_strictMono.monotone _ _).symm
+
 /-- Pointwise binary infimum `u ⊓ v` of two upper functions is an upper function. -/
 theorem isUpperFunction_inf {u v : Z → EReal} (hu : IsUpperFunction R u)
     (hv : IsUpperFunction R v) : IsUpperFunction R (u ⊓ v) := by
@@ -232,6 +248,7 @@ theorem isUpperFunction_iSup {u : ℕ → Z → EReal} (hu_mono : Monotone u)
     (hu : ∀ k : ℕ, IsUpperFunction R (u k)) : IsUpperFunction R (fun z ↦ ⨆ k : ℕ, u k z) := by
   obtain ⟨g, hg_mono, _, hg_eq⟩ := exists_monotone_iSup_of_isUpperFunction hu_mono hu
   exact ⟨g, hg_mono, hg_eq⟩
+
 private lemma isUpperFunction_partialSum {u₀ : Z → EReal} (hu₀ : IsUpperFunction R u₀)
     {w : ℕ → Z → EReal} (hw : ∀ k : ℕ, IsUpperFunction R (w k)) (m : ℕ) :
     IsUpperFunction R (fun z ↦ u₀ z + ∑ k ∈ Finset.range (m + 1), w k z) := by
@@ -244,6 +261,7 @@ private lemma isUpperFunction_partialSum {u₀ : Z → EReal} (hu₀ : IsUpperFu
         (fun z ↦ u₀ z + ∑ k ∈ Finset.range (m + 1), w k z) + w (m + 1) := by
       ext z; dsimp only [Pi.add_apply]; rw [Finset.sum_range_succ _ (m + 1), ← add_assoc]
     exact hs ▸ isUpperFunction_add ih (hw (m + 1))
+
 /-- If `u₀` is an upper function and `w : ℕ → Z → EReal` is a sequence of nonnegative upper
 functions, then `z ↦ ⨆ m, (u₀ z + ∑ k ∈ range (m + 1), w k z)` is an upper function. -/
 theorem isUpperFunction_add_iSup_sum {u₀ : Z → EReal} (hu₀ : IsUpperFunction R u₀)
@@ -267,10 +285,12 @@ variable {Z : Type*} {R : RieszSubspace Z}
 noncomputable def upperElemIntegral (I : DaniellIntegral R) (u : Z → EReal) : EReal :=
   sInf {c : EReal | ∃ f : ℕ → R, Monotone f ∧
     (∀ z : Z, u z ≤ ⨆ n : ℕ, ((f n : Z → ℝ) z : EReal)) ∧ c = ⨆ n : ℕ, (I (f n) : EReal)}
+
 /-- Unfolded definition of `MeasureTheory.DaniellIntegral.upperElemIntegral`. -/
 theorem upperElemIntegral_def (I : DaniellIntegral R) (u : Z → EReal) :
     I.upperElemIntegral u = sInf {c : EReal | ∃ f : ℕ → R, Monotone f ∧
       (∀ z : Z, u z ≤ ⨆ n : ℕ, ((f n : Z → ℝ) z : EReal)) ∧ c = ⨆ n : ℕ, (I (f n) : EReal)} := rfl
+
 /-- **Well-definedness of `I^\uparrow`.** Whenever `f : ℕ → R` is monotone and has pointwise
 supremum `u` in `EReal`, `I.upperElemIntegral u = ⨆ n, (I (f n) : EReal)`. -/
 theorem upperElemIntegral_eq_iSup (I : DaniellIntegral R) {u : Z → EReal} {f : ℕ → R}
@@ -279,27 +299,33 @@ theorem upperElemIntegral_eq_iSup (I : DaniellIntegral R) {u : Z → EReal} {f :
   refine le_antisymm (sInf_le ⟨f, hf, fun z ↦ (hu z).le, rfl⟩) (le_sInf ?_)
   rintro _ ⟨g, hg, hug, rfl⟩
   exact I.iSup_le_iSup_of_monotone hf hg fun z ↦ (hu z).symm.trans_le (hug z)
+
 /-- Monotonicity of `I.upperElemIntegral`: `u ≤ v` implies
 `I.upperElemIntegral u ≤ I.upperElemIntegral v`. -/
 theorem upperElemIntegral_mono (I : DaniellIntegral R) {u v : Z → EReal} (huv : u ≤ v) :
     I.upperElemIntegral u ≤ I.upperElemIntegral v :=
   sInf_le_sInf fun _ ⟨f, hf, hvf, hc⟩ ↦ ⟨f, hf, fun z ↦ (huv z).trans (hvf z), hc⟩
+
 @[simp] theorem upperElemIntegral_coe (I : DaniellIntegral R) (f : R) :
     I.upperElemIntegral (fun z ↦ ((f : Z → ℝ) z : EReal)) = I f := by
   rw [I.upperElemIntegral_eq_iSup (f := fun _ ↦ f) monotone_const (fun _ ↦ ciSup_const.symm),
     ciSup_const]
+
 @[simp] theorem upperElemIntegral_zero (I : DaniellIntegral R) : I.upperElemIntegral 0 = 0 := by
   have h0 := I.upperElemIntegral_coe (0 : R)
   simp only [RieszSubspace.coe_zero, Pi.zero_apply, EReal.coe_zero, map_zero] at h0; exact h0
+
 /-- Nonnegativity of `I.upperElemIntegral`: `0 ≤ u` implies `0 ≤ I.upperElemIntegral u`. -/
 theorem upperElemIntegral_nonneg (I : DaniellIntegral R) {u : Z → EReal} (hu : 0 ≤ u) :
     0 ≤ I.upperElemIntegral u := by
   simpa [I.upperElemIntegral_zero] using I.upperElemIntegral_mono hu
+
 /-- For every upper function `u`, `I.upperElemIntegral u ≠ ⊥`. -/
 theorem upperElemIntegral_ne_bot (I : DaniellIntegral R) {u : Z → EReal}
     (hu : IsUpperFunction R u) : I.upperElemIntegral u ≠ ⊥ := by
   obtain ⟨f, hf, hu_eq⟩ := hu; rw [I.upperElemIntegral_eq_iSup hf hu_eq]; intro hbot
   exact EReal.coe_ne_bot _ (le_bot_iff.mp (hbot ▸ le_iSup (fun n : ℕ ↦ (I (f n) : EReal)) 0))
+
 /-- Additivity of `I.upperElemIntegral` on the cone of upper functions. -/
 theorem upperElemIntegral_add (I : DaniellIntegral R) {u v : Z → EReal}
     (hu : IsUpperFunction R u) (hv : IsUpperFunction R v) :
@@ -314,6 +340,7 @@ theorem upperElemIntegral_add (I : DaniellIntegral R) {u v : Z → EReal}
   simp_rw [map_add]
   exact eReal_iSup_add_iSup_of_monotone
     (fun _ _ hmn ↦ I.mono (hf_mono hmn)) (fun _ _ hmn ↦ I.mono (hg_mono hmn))
+
 /-- Nonnegative real homogeneity of `I.upperElemIntegral` on upper functions. -/
 theorem upperElemIntegral_smul_of_nonneg (I : DaniellIntegral R) {c : ℝ} (hc : 0 ≤ c)
     {u : Z → EReal} (hu : IsUpperFunction R u) :
@@ -326,6 +353,7 @@ theorem upperElemIntegral_smul_of_nonneg (I : DaniellIntegral R) {c : ℝ} (hc :
       (fun _ _ hmn z ↦ mul_le_mul_of_nonneg_left (hf_mono hmn z) hc) hcf_eq,
     I.upperElemIntegral_eq_iSup hf_mono hf_eq]
   simp_rw [map_smul, smul_eq_mul]; exact eReal_iSup_mul_of_nonneg hc (fun n ↦ I (f n))
+
 /-- Modularity of `I.upperElemIntegral` on upper functions:
 `I^\uparrow(u ⊔ v) + I^\uparrow(u ⊓ v) = I^\uparrow(u) + I^\uparrow(v)`. -/
 theorem upperElemIntegral_sup_add_inf (I : DaniellIntegral R) {u v : Z → EReal}
@@ -334,6 +362,7 @@ theorem upperElemIntegral_sup_add_inf (I : DaniellIntegral R) {u v : Z → EReal
       I.upperElemIntegral u + I.upperElemIntegral v := by
   rw [← I.upperElemIntegral_add (isUpperFunction_sup hu hv) (isUpperFunction_inf hu hv),
     ← I.upperElemIntegral_add hu hv]; congr 1; ext z; exact eReal_sup_add_inf (u z) (v z)
+
 /-- Monotone countable continuity of `I.upperElemIntegral` on the cone of upper functions:
 `I^\uparrow(⨆ k, u k) = ⨆ k, I^\uparrow(u k)` for every monotone sequence `u` of upper
 functions. -/
@@ -347,6 +376,7 @@ theorem upperElemIntegral_iSup (I : DaniellIntegral R) {u : ℕ → Z → EReal}
       = I.upperElemIntegral (fun z ↦ ((g n : Z → ℝ) z : EReal)) := (I.upperElemIntegral_coe _).symm
     _ ≤ I.upperElemIntegral (u n) := I.upperElemIntegral_mono (hgn_le n)
     _ ≤ ⨆ k : ℕ, I.upperElemIntegral (u k) := le_iSup (fun k : ℕ ↦ I.upperElemIntegral (u k)) n
+
 /-- Nonnegative series identity for `I.upperElemIntegral`: for `u₀ ∈ R^\uparrow` and nonnegative
 `w k ∈ R^\uparrow`, `I^\uparrow` commutes with the partial-sum supremum. -/
 theorem upperElemIntegral_add_iSup_sum (I : DaniellIntegral R) {u₀ : Z → EReal}
@@ -383,17 +413,21 @@ defined as the infimum of `I.upperElemIntegral u` over all upper functions `u` d
 noncomputable def upperIntegral (I : DaniellIntegral R) (f : Z → ℝ) : EReal :=
   sInf {c : EReal | ∃ u : Z → EReal, IsUpperFunction R u ∧
     (∀ z : Z, (f z : EReal) ≤ u z) ∧ c = I.upperElemIntegral u}
+
 /-- Unfolded definition of `MeasureTheory.DaniellIntegral.upperIntegral`. -/
 theorem upperIntegral_def (I : DaniellIntegral R) (f : Z → ℝ) :
     I.upperIntegral f = sInf {c : EReal | ∃ u : Z → EReal, IsUpperFunction R u ∧
       (∀ z : Z, (f z : EReal) ≤ u z) ∧ c = I.upperElemIntegral u} := rfl
+
 /-- The lower Daniell integral `I.lowerIntegral f` (`\underline{I}(f) ∈ EReal`) of `f : Z → ℝ`,
 defined by reflection duality `-I.upperIntegral (-f)`. -/
 noncomputable def lowerIntegral (I : DaniellIntegral R) (f : Z → ℝ) : EReal :=
   -I.upperIntegral (-f)
+
 /-- Unfolded definition of `MeasureTheory.DaniellIntegral.lowerIntegral`. -/
 theorem lowerIntegral_def (I : DaniellIntegral R) (f : Z → ℝ) :
     I.lowerIntegral f = -I.upperIntegral (-f) := rfl
+
 /-- Supremum characterization of `I.lowerIntegral f` over lower envelopes `-v ≤ f` with
 `v ∈ R^\uparrow`. -/
 theorem lowerIntegral_eq_sSup (I : DaniellIntegral R) (f : Z → ℝ) :
@@ -404,6 +438,7 @@ theorem lowerIntegral_eq_sSup (I : DaniellIntegral R) (f : Z → ℝ) :
     exact EReal.neg_le.mpr (le_sSup ⟨v, hv, fun z ↦ EReal.neg_le.mpr (by simpa using hvf z), rfl⟩)
   · rintro _ ⟨v, hv, hvf, rfl⟩; rw [lowerIntegral_def, EReal.neg_le_neg_iff]
     exact sInf_le ⟨v, hv, fun z ↦ by simpa using EReal.neg_le.mp (hvf z), rfl⟩
+
 /-- If `f : Z → ℝ` is itself an upper function when coerced to `EReal`, then
 `I.upperIntegral f = I.upperElemIntegral (fun z ↦ (f z : EReal))`. -/
 theorem upperIntegral_of_isUpperFunction (I : DaniellIntegral R) {f : Z → ℝ}
@@ -411,25 +446,33 @@ theorem upperIntegral_of_isUpperFunction (I : DaniellIntegral R) {f : Z → ℝ}
     I.upperIntegral f = I.upperElemIntegral (fun z ↦ (f z : EReal)) :=
   le_antisymm (sInf_le ⟨_, hf, fun _ ↦ le_rfl, rfl⟩)
     (le_sInf fun _ ⟨_, _, hfu, hc⟩ ↦ hc ▸ I.upperElemIntegral_mono hfu)
+
 @[simp] theorem upperIntegral_coe (I : DaniellIntegral R) (f : R) : I.upperIntegral f = I f := by
   rw [I.upperIntegral_of_isUpperFunction (isUpperFunction_coe f), I.upperElemIntegral_coe]
+
 @[simp] theorem lowerIntegral_coe (I : DaniellIntegral R) (f : R) : I.lowerIntegral f = I f := by
   rw [lowerIntegral_def, ← RieszSubspace.coe_neg, I.upperIntegral_coe, map_neg, EReal.coe_neg,
     neg_neg]
+
 @[simp] theorem upperIntegral_zero (I : DaniellIntegral R) : I.upperIntegral 0 = 0 := by
   simpa using I.upperIntegral_coe (0 : R)
+
 @[simp] theorem lowerIntegral_zero (I : DaniellIntegral R) : I.lowerIntegral 0 = 0 := by
   simpa using I.lowerIntegral_coe (0 : R)
+
 @[simp] theorem lowerIntegral_neg (I : DaniellIntegral R) (f : Z → ℝ) :
     I.lowerIntegral (-f) = -I.upperIntegral f := by rw [lowerIntegral_def, neg_neg]
+
 /-- Reflection identity `I.upperIntegral (-f) = -I.lowerIntegral f`. -/
 theorem upperIntegral_neg (I : DaniellIntegral R) (f : Z → ℝ) :
     I.upperIntegral (-f) = -I.lowerIntegral f := by rw [lowerIntegral_def, neg_neg]
+
 /-- Monotonicity of `I.upperIntegral`: `f ≤ g` implies `I.upperIntegral f ≤ I.upperIntegral g`. -/
 theorem upperIntegral_mono (I : DaniellIntegral R) {f g : Z → ℝ} (hfg : f ≤ g) :
     I.upperIntegral f ≤ I.upperIntegral g :=
   sInf_le_sInf fun _ ⟨u, hu, hgu, hc⟩ ↦
     ⟨u, hu, fun z ↦ (EReal.coe_le_coe_iff.mpr (hfg z)).trans (hgu z), hc⟩
+
 /-- Monotonicity of `I.lowerIntegral`: `f ≤ g` implies `I.lowerIntegral f ≤ I.lowerIntegral g`. -/
 theorem lowerIntegral_mono (I : DaniellIntegral R) {f g : Z → ℝ} (hfg : f ≤ g) :
     I.lowerIntegral f ≤ I.lowerIntegral g :=
@@ -471,21 +514,25 @@ theorem upperIntegral_smul_of_nonneg (I : DaniellIntegral R) {c : ℝ} (hc : 0 �
     | top =>
       rwa [hcf, EReal.coe_mul_top_of_pos (inv_pos.mpr hc_pos), EReal.coe_mul_top_of_pos hc_pos]
         at hmul
+
 /-- Positive real scaling of `I.upperIntegral`: for `0 < c`,
 `I.upperIntegral (c • f) = (c : EReal) * I.upperIntegral f`. -/
 theorem upperIntegral_smul_of_pos (I : DaniellIntegral R) {c : ℝ} (hc : 0 < c) (f : Z → ℝ) :
     I.upperIntegral (c • f) = (c : EReal) * I.upperIntegral f :=
   I.upperIntegral_smul_of_nonneg hc.le f
+
 /-- Nonnegative real scaling of `I.lowerIntegral`: for `0 ≤ c`,
 `I.lowerIntegral (c • f) = (c : EReal) * I.lowerIntegral f`. -/
 theorem lowerIntegral_smul_of_nonneg (I : DaniellIntegral R) {c : ℝ} (hc : 0 ≤ c) (f : Z → ℝ) :
     I.lowerIntegral (c • f) = (c : EReal) * I.lowerIntegral f := by
   rw [lowerIntegral_def, ← smul_neg, I.upperIntegral_smul_of_nonneg hc, lowerIntegral_def, mul_neg]
+
 /-- Positive real scaling of `I.lowerIntegral`: for `0 < c`,
 `I.lowerIntegral (c • f) = (c : EReal) * I.lowerIntegral f`. -/
 theorem lowerIntegral_smul_of_pos (I : DaniellIntegral R) {c : ℝ} (hc : 0 < c) (f : Z → ℝ) :
     I.lowerIntegral (c • f) = (c : EReal) * I.lowerIntegral f :=
   I.lowerIntegral_smul_of_nonneg hc.le f
+
 /-- Subadditivity of `I.upperIntegral` whenever `{I.upperIntegral f, I.upperIntegral g}` avoids
 `{⊥, ⊤}`. -/
 theorem upperIntegral_add_le (I : DaniellIntegral R) {f g : Z → ℝ}
@@ -501,11 +548,13 @@ theorem upperIntegral_add_le (I : DaniellIntegral R) {f g : Z → ℝ}
       ≤ I.upperElemIntegral (u + v) := sInf_le ⟨u + v, isUpperFunction_add hu hv, huv_dom, rfl⟩
     _ = I.upperElemIntegral u + I.upperElemIntegral v := I.upperElemIntegral_add hu hv
     _ ≤ a + b := add_le_add hua.le hvb.le
+
 /-- Subadditivity of `I.upperIntegral` when both upper integrals are `< ⊤`. -/
 theorem upperIntegral_add_le_of_lt_top (I : DaniellIntegral R) {f g : Z → ℝ}
     (hf : I.upperIntegral f < ⊤) (hg : I.upperIntegral g < ⊤) :
     I.upperIntegral (f + g) ≤ I.upperIntegral f + I.upperIntegral g :=
   I.upperIntegral_add_le (.inr hg.ne) (.inl hf.ne)
+
 /-- Superadditivity of `I.lowerIntegral` whenever `{I.lowerIntegral f, I.lowerIntegral g}` avoids
 `{⊥, ⊤}`. -/
 theorem le_lowerIntegral_add (I : DaniellIntegral R) {f g : Z → ℝ}
@@ -519,6 +568,7 @@ theorem le_lowerIntegral_add (I : DaniellIntegral R) {f g : Z → ℝ}
     simpa [lowerIntegral_def] using h₁
   have hneg := EReal.neg_le_neg_iff.mpr (I.upperIntegral_add_le h₁' h₂')
   rwa [EReal.neg_add h₁' h₂', sub_eq_add_neg, ← lowerIntegral_def, ← lowerIntegral_def] at hneg
+
 /-- For every `f : Z → ℝ`, the lower Daniell integral never exceeds the upper Daniell integral. -/
 theorem lowerIntegral_le_upperIntegral (I : DaniellIntegral R) (f : Z → ℝ) :
     I.lowerIntegral f ≤ I.upperIntegral f := by
@@ -536,9 +586,11 @@ theorem lowerIntegral_le_upperIntegral (I : DaniellIntegral R) (f : Z → ℝ) :
 if its lower and upper Daniell integrals agree at a finite real value. -/
 def IsIntegrable (I : DaniellIntegral R) (f : Z → ℝ) : Prop :=
   ∃ c : ℝ, I.lowerIntegral f = c ∧ I.upperIntegral f = c
+
 /-- Unfolded propositional definition of `MeasureTheory.DaniellIntegral.IsIntegrable`. -/
 theorem isIntegrable_def (I : DaniellIntegral R) (f : Z → ℝ) :
     I.IsIntegrable f = (∃ c : ℝ, I.lowerIntegral f = c ∧ I.upperIntegral f = c) := rfl
+
 @[simp, grind =] theorem isIntegrable_iff (I : DaniellIntegral R) {f : Z → ℝ} :
     I.IsIntegrable f ↔ ∃ c : ℝ, I.lowerIntegral f = c ∧ I.upperIntegral f = c := Iff.rfl
 
@@ -608,6 +660,7 @@ variable {Z : Type*} {R : RieszSubspace Z}
 /-- Every elementary function `f ∈ R` is Daniell integrable. -/
 theorem isIntegrable_coe (I : DaniellIntegral R) (f : R) : I.IsIntegrable f :=
   ⟨I f, I.lowerIntegral_coe f, I.upperIntegral_coe f⟩
+
 /-- The zero function `0 : Z → ℝ` is Daniell integrable. -/
 theorem isIntegrable_zero (I : DaniellIntegral R) : I.IsIntegrable 0 := I.isIntegrable_coe 0
 
@@ -625,6 +678,7 @@ private lemma lower_and_upperIntegral_add_of_eq (I : DaniellIntegral R) {f g : Z
       (hug ▸ EReal.coe_lt_top cg)).trans_eq (by rw [huf, hug, EReal.coe_add])
   have hmid := I.lowerIntegral_le_upperIntegral (f + g)
   exact ⟨le_antisymm (hmid.trans hupp_le) hlow_le, le_antisymm hupp_le (hlow_le.trans hmid)⟩
+
 private lemma lower_and_upperIntegral_smul_of_eq (I : DaniellIntegral R) (r : ℝ) {f : Z → ℝ}
     {c : ℝ} (hlf : I.lowerIntegral f = c) (huf : I.upperIntegral f = c) :
     I.lowerIntegral (r • f) = ((r * c : ℝ) : EReal) ∧
@@ -646,19 +700,23 @@ theorem IsIntegrable.neg {I : DaniellIntegral R} {f : Z → ℝ} (hf : I.IsInteg
   obtain ⟨c, hlow, hupp⟩ := hf
   exact ⟨-c, by rw [lowerIntegral_neg, hupp, EReal.coe_neg],
     by rw [upperIntegral_neg, hlow, EReal.coe_neg]⟩
+
 /-- Pointwise addition preserves Daniell integrability. -/
 theorem IsIntegrable.add {I : DaniellIntegral R} {f g : Z → ℝ}
     (hf : I.IsIntegrable f) (hg : I.IsIntegrable g) : I.IsIntegrable (f + g) := by
   obtain ⟨cf, hlf, huf⟩ := hf; obtain ⟨cg, hlg, hug⟩ := hg
   exact ⟨cf + cg, I.lower_and_upperIntegral_add_of_eq hlf huf hlg hug⟩
+
 /-- Pointwise subtraction preserves Daniell integrability. -/
 theorem IsIntegrable.sub {I : DaniellIntegral R} {f g : Z → ℝ}
     (hf : I.IsIntegrable f) (hg : I.IsIntegrable g) : I.IsIntegrable (f - g) :=
   sub_eq_add_neg f g ▸ IsIntegrable.add hf (IsIntegrable.neg hg)
+
 /-- Real scalar multiplication preserves Daniell integrability. -/
 theorem IsIntegrable.smul {I : DaniellIntegral R} (r : ℝ) {f : Z → ℝ} (hf : I.IsIntegrable f) :
     I.IsIntegrable (r • f) := by
   obtain ⟨c, hlf, huf⟩ := hf; exact ⟨r * c, I.lower_and_upperIntegral_smul_of_eq r hlf huf⟩
+
 /-- Positive part `f⁺ = f ⊔ 0` preserves Daniell integrability. -/
 theorem IsIntegrable.posPart {I : DaniellIntegral R} {f : Z → ℝ} (hf : I.IsIntegrable f) :
     I.IsIntegrable f⁺ := by
@@ -680,9 +738,11 @@ theorem IsIntegrable.posPart {I : DaniellIntegral R} {f : Z → ℝ} (hf : I.IsI
       exact h0.trans_le (add_le_add (hfv z).2 (by simpa using EReal.neg_le.mp (hfv z).1))
     exact ((I.upperElemIntegral_add hu' hv').symm.trans_le
       ((I.upperElemIntegral_mono hle).trans_eq (I.upperElemIntegral_add hu hv))).trans_lt hsum
+
 /-- Negative part `f⁻ = (-f)⁺` preserves Daniell integrability. -/
 theorem IsIntegrable.negPart {I : DaniellIntegral R} {f : Z → ℝ} (hf : I.IsIntegrable f) :
     I.IsIntegrable f⁻ := negPart_def f ▸ IsIntegrable.posPart (IsIntegrable.neg hf)
+
 /-- Pointwise modulus `|f| = f⁺ + f⁻` preserves Daniell integrability. -/
 theorem IsIntegrable.abs {I : DaniellIntegral R} {f : Z → ℝ} (hf : I.IsIntegrable f) :
     I.IsIntegrable |f| :=
@@ -695,15 +755,19 @@ noncomputable def completionSubspace (I : DaniellIntegral R) : RieszSubspace Z w
   add_mem' hf hg := IsIntegrable.add hf hg
   smul_mem' r _ hf := IsIntegrable.smul r hf
   abs_mem' hf := IsIntegrable.abs hf
+
 @[simp] theorem mem_completionSubspace {I : DaniellIntegral R} {f : Z → ℝ} :
     f ∈ I.completionSubspace ↔ I.IsIntegrable f := Iff.rfl
+
 /-- Every elementary function in `R` belongs to `I.completionSubspace`. -/
 theorem le_completionSubspace (I : DaniellIntegral R) : R ≤ I.completionSubspace :=
   fun f hf ↦ I.isIntegrable_coe ⟨f, hf⟩
+
 /-- Pointwise binary supremum `f ⊔ g` preserves Daniell integrability. -/
 theorem IsIntegrable.sup {I : DaniellIntegral R} {f g : Z → ℝ}
     (hf : I.IsIntegrable f) (hg : I.IsIntegrable g) : I.IsIntegrable (f ⊔ g) :=
   I.completionSubspace.sup_mem hf hg
+
 /-- Pointwise binary infimum `f ⊓ g` preserves Daniell integrability. -/
 theorem IsIntegrable.inf {I : DaniellIntegral R} {f g : Z → ℝ}
     (hf : I.IsIntegrable f) (hg : I.IsIntegrable g) : I.IsIntegrable (f ⊓ g) :=
@@ -712,10 +776,12 @@ theorem IsIntegrable.inf {I : DaniellIntegral R} {f g : Z → ℝ}
 private lemma coe_toReal_upperIntegral_of_mem (I : DaniellIntegral R) (f : I.completionSubspace) :
     (((I.upperIntegral (f : Z → ℝ)).toReal : ℝ) : EReal) = I.upperIntegral (f : Z → ℝ) := by
   obtain ⟨c, _, hu⟩ := f.2; rw [hu, EReal.toReal_coe]
+
 private lemma coe_toReal_eq_lowerIntegral_of_mem (I : DaniellIntegral R)
     (f : I.completionSubspace) :
     (((I.upperIntegral (f : Z → ℝ)).toReal : ℝ) : EReal) = I.lowerIntegral (f : Z → ℝ) := by
   obtain ⟨c, hl, hu⟩ := f.2; rw [hu, hl, EReal.toReal_coe]
+
 private lemma toReal_upperIntegral_add_of_mem (I : DaniellIntegral R)
     (f g : I.completionSubspace) :
     (I.upperIntegral ((f + g : I.completionSubspace) : Z → ℝ)).toReal =
@@ -724,6 +790,7 @@ private lemma toReal_upperIntegral_add_of_mem (I : DaniellIntegral R)
   have heq := (I.lower_and_upperIntegral_add_of_eq hlf huf hlg hug).2
   change (I.upperIntegral ((f : Z → ℝ) + g)).toReal = _
   rw [heq, huf, hug, EReal.toReal_coe, EReal.toReal_coe, EReal.toReal_coe]
+
 private lemma toReal_upperIntegral_smul_of_mem (I : DaniellIntegral R) (r : ℝ)
     (f : I.completionSubspace) :
     (I.upperIntegral ((r • f : I.completionSubspace) : Z → ℝ)).toReal =
@@ -732,6 +799,7 @@ private lemma toReal_upperIntegral_smul_of_mem (I : DaniellIntegral R) (r : ℝ)
   have heq := (I.lower_and_upperIntegral_smul_of_eq r hlf huf).2
   change (I.upperIntegral (r • (f : Z → ℝ))).toReal = _
   rw [heq, huf, EReal.toReal_coe, EReal.toReal_coe]
+
 private lemma toReal_upperIntegral_nonneg_of_mem (I : DaniellIntegral R)
     {f : I.completionSubspace} (hf : 0 ≤ f) : 0 ≤ (I.upperIntegral (f : Z → ℝ)).toReal := by
   rw [← EReal.coe_nonneg, coe_toReal_upperIntegral_of_mem]; simpa using I.upperIntegral_mono hf
@@ -847,18 +915,23 @@ noncomputable def completion (I : DaniellIntegral R) : DaniellIntegral I.complet
     (fun _ hf ↦ by exact toReal_upperIntegral_nonneg_of_mem I hf)
     (fun _ hg_anti hg_nonneg hg_tendsto ↦ by
       exact tendsto_toReal_upperIntegral_zero_of_antitone I hg_anti hg_nonneg hg_tendsto)
+
 /-- `I.completion f` equals `(I.upperIntegral f).toReal`. -/
 theorem completion_eq_toReal_upperIntegral (I : DaniellIntegral R) (f : I.completionSubspace) :
     I.completion f = (I.upperIntegral (f : Z → ℝ)).toReal := by simp [completion]
+
 @[simp] theorem completion_apply_coe (I : DaniellIntegral R) (f : R) :
     I.completion ⟨f, I.le_completionSubspace f.2⟩ = I f := by
   rw [completion_eq_toReal_upperIntegral, I.upperIntegral_coe, EReal.toReal_coe]
+
 @[simp] theorem restrict_completion (I : DaniellIntegral R) :
     I.completion.restrict I.le_completionSubspace = I := by ext f; simp
+
 /-- For every `f : I.completionSubspace`, `I.upperIntegral f = (I.completion f : EReal)`. -/
 theorem upperIntegral_eq_completion (I : DaniellIntegral R) (f : I.completionSubspace) :
     I.upperIntegral (f : Z → ℝ) = I.completion f := by
   rw [completion_eq_toReal_upperIntegral]; exact (coe_toReal_upperIntegral_of_mem I f).symm
+
 /-- For every `f : I.completionSubspace`, `I.lowerIntegral f = (I.completion f : EReal)`. -/
 theorem lowerIntegral_eq_completion (I : DaniellIntegral R) (f : I.completionSubspace) :
     I.lowerIntegral (f : Z → ℝ) = I.completion f := by
@@ -873,6 +946,7 @@ theorem upperIntegral_eq_iSup_completion_of_monotone (I : DaniellIntegral R)
     I.upperIntegral g = ⨆ k : ℕ, (I.completion (f k) : EReal) := by
   simp_rw [completion_eq_toReal_upperIntegral]
   exact (lower_and_upperIntegral_eq_iSup_of_monotone_tendsto I hf hg).2
+
 /-- **Beppo Levi monotone convergence (lower integral formula).** If `f : ℕ → I.completionSubspace`
 is monotone and converges pointwise to `g : Z → ℝ`, then
 `I.lowerIntegral g = ⨆ k, (I.completion (f k) : EReal)`. -/
@@ -882,6 +956,7 @@ theorem lowerIntegral_eq_iSup_completion_of_monotone (I : DaniellIntegral R)
     I.lowerIntegral g = ⨆ k : ℕ, (I.completion (f k) : EReal) := by
   simp_rw [completion_eq_toReal_upperIntegral]
   exact (lower_and_upperIntegral_eq_iSup_of_monotone_tendsto I hf hg).1
+
 /-- **Beppo Levi monotone integrability criterion.** For a monotone sequence
 `f : ℕ → I.completionSubspace` converging pointwise to `g : Z → ℝ`, `g` is Daniell integrable iff
 `I.completion (f n)` is bounded above in `ℝ`. -/
@@ -895,6 +970,7 @@ theorem isIntegrable_iff_bddAbove_of_monotone_tendsto (I : DaniellIntegral R)
     (hc ▸ hupp ▸ le_iSup (fun k : ℕ ↦ (I.completion (f k) : EReal)) n)⟩, fun hbdd ↦ ?_⟩
   have h_eq := eReal_iSup_coe_eq_sSup_of_bddAbove hbdd
   exact ⟨sSup (Set.range fun n ↦ I.completion (f n)), hlow.trans h_eq, hupp.trans h_eq⟩
+
 /-- **Beppo Levi monotone integrability.** If `f : ℕ → I.completionSubspace` is monotone with
 bounded integrals and converges pointwise to `g : Z → ℝ`, then `g` is Daniell integrable. -/
 theorem isIntegrable_of_monotone_tendsto (I : DaniellIntegral R)
@@ -903,6 +979,7 @@ theorem isIntegrable_of_monotone_tendsto (I : DaniellIntegral R)
     (hg : ∀ z : Z, Filter.Tendsto (fun n ↦ (f n : Z → ℝ) z) Filter.atTop (nhds (g z))) :
     I.IsIntegrable g :=
   (I.isIntegrable_iff_bddAbove_of_monotone_tendsto hf hg).mpr hbdd
+
 /-- **Beppo Levi supremum formula.** If `f : ℕ → I.completionSubspace` is monotone with integrals
 bounded above and converges pointwise to `g` (`hg_mem : g ∈ I.completionSubspace`), then
 `I.completion ⟨g, hg_mem⟩ = sSup (Set.range fun n ↦ I.completion (f n))`. -/
@@ -915,6 +992,7 @@ theorem completion_eq_sSup_of_monotone (I : DaniellIntegral R)
   have hupp := I.upperIntegral_eq_iSup_completion_of_monotone hf hg
   rw [I.upperIntegral_eq_completion ⟨g, hg_mem⟩, eReal_iSup_coe_eq_sSup_of_bddAbove hbdd] at hupp
   exact EReal.coe_eq_coe_iff.mp hupp
+
 /-- **Beppo Levi monotone convergence theorem.** If `f : ℕ → I.completionSubspace` is monotone,
 `I.completion (f n)` is bounded above in `ℝ`, and `f n` converges pointwise to `g : Z → ℝ`, then
 `g ∈ I.completionSubspace` and `I.completion (f n) → I.completion ⟨g, hg_mem⟩`. -/
@@ -935,6 +1013,7 @@ private lemma bddAbove_range_completion_neg_of_bddBelow (I : DaniellIntegral R)
     BddAbove (Set.range fun n ↦ I.completion (-f n)) := by
   obtain ⟨b, hb⟩ := hbdd; refine ⟨-b, ?_⟩; rintro _ ⟨n, rfl⟩
   dsimp only; rw [map_neg]; linarith [hb ⟨n, rfl⟩]
+
 /-- **Antitone Beppo Levi integrability criterion.** For an antitone sequence
 `f : ℕ → I.completionSubspace` converging pointwise to `g : Z → ℝ`, `g` is Daniell integrable iff
 `I.completion (f n)` is bounded below in `ℝ`. -/
@@ -952,6 +1031,7 @@ theorem isIntegrable_iff_bddBelow_of_antitone_tendsto (I : DaniellIntegral R)
       linarith [show -I.completion (f n) ≤ c by simpa using hc ⟨n, rfl⟩]⟩
   · simpa using IsIntegrable.neg (I.isIntegrable_of_monotone_tendsto hneg_mono
       (bddAbove_range_completion_neg_of_bddBelow I hbdd) hneg_lim)
+
 /-- **Antitone Beppo Levi convergence theorem.** If `f : ℕ → I.completionSubspace` is antitone,
 `I.completion (f n)` is bounded below in `ℝ`, and `f n` converges pointwise to `g : Z → ℝ`, then
 `g ∈ I.completionSubspace` and `I.completion (f n) → I.completion ⟨g, hg_mem⟩`. -/
@@ -1124,21 +1204,25 @@ theorem upperIntegral_completion_eq (I : DaniellIntegral R) (f : Z → ℝ) :
     rw [I.completion.upperElemIntegral_eq_iSup hg_mono hU_eq]
     simp_rw [completion_eq_toReal_upperIntegral]
     exact upperIntegral_le_iSup_of_monotone_dom I hg_mono fun z ↦ (hfU z).trans_eq (hU_eq z)
+
 /-- **Idempotence of the lower Daniell integral.** The lower Daniell integral induced by
 `I.completion` on `I.completionSubspace` coincides with `I.lowerIntegral` on all `f : Z → ℝ`. -/
 theorem lowerIntegral_completion_eq (I : DaniellIntegral R) (f : Z → ℝ) :
     I.completion.lowerIntegral f = I.lowerIntegral f := by
   rw [lowerIntegral_def, I.upperIntegral_completion_eq, ← lowerIntegral_def]
+
 /-- A function `f : Z → ℝ` is Daniell integrable with respect to `I.completion` iff it is Daniell
 integrable with respect to `I`. -/
 theorem isIntegrable_completion_iff (I : DaniellIntegral R) {f : Z → ℝ} :
     I.completion.IsIntegrable f ↔ I.IsIntegrable f := by
   simp only [isIntegrable_iff, I.lowerIntegral_completion_eq, I.upperIntegral_completion_eq]
+
 /-- **Idempotence of Daniell completion (function space).** Completing `(I.completionSubspace,
 I.completion)` yields `I.completionSubspace` itself. -/
 @[simp] theorem completionSubspace_completion_eq (I : DaniellIntegral R) :
     I.completion.completionSubspace = I.completionSubspace := by
   ext f; exact I.isIntegrable_completion_iff
+
 /-- **Idempotence of Daniell completion (integral functional).** Evaluating
 `I.completion.completion` agrees with `I.completion`. -/
 theorem completion_completion_apply (I : DaniellIntegral R) (f : I.completion.completionSubspace) :

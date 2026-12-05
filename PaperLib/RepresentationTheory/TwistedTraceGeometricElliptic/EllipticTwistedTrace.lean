@@ -30,12 +30,15 @@ variable (Γ A : Subgroup G) [MeasurableSpace A] (μA : Measure A) (ω : A →* 
 /-- Central-character $\theta$-twisted automorphic kernel averaged over $A \le G$. -/
 def twistedCentralKernel (f : G → ℂ) (x y : G) : ℂ :=
   ∑' γ : Γ, ∫ a : A, (ω a : ℂ) * f (x⁻¹ * (γ : G) * (a : G) * θ y) ∂μA
+
 /-- Unfolding formula for `AutomorphicForm.twistedCentralKernel`. -/
 theorem twistedCentralKernel_def (f : G → ℂ) (x y : G) : twistedCentralKernel Γ A μA ω θ f x y =
     ∑' γ : Γ, ∫ a : A, (ω a : ℂ) * f (x⁻¹ * (γ : G) * (a : G) * θ y) ∂μA := by rfl
+
 /-- Vanishing of `AutomorphicForm.twistedCentralKernel` at $f = 0$. -/
 @[simp] theorem twistedCentralKernel_zero (x y : G) :
     twistedCentralKernel Γ A μA ω θ 0 x y = 0 := by simp [twistedCentralKernel_def]
+
 /-- Left $\Gamma$-invariance of `AutomorphicForm.twistedCentralKernel`. -/
 theorem twistedCentralKernel_mul_left_gamma (f : G → ℂ) (γ₀ : Γ) (x y : G) :
     twistedCentralKernel Γ A μA ω θ f ((γ₀ : G) * x) y =
@@ -70,6 +73,7 @@ theorem twistedCentralKernel_mul_left_center (hA : A ≤ Subgroup.center G) (θ 
   simp only [mul_inv_rev, Subgroup.coe_mul, map_mul, Units.val_mul, mul_assoc]
   rw [← mul_assoc (γ : G) (a₀ : G), Subgroup.mem_center_iff.mp (hA a₀.2) (γ : G),
     mul_assoc (a₀ : G) (γ : G), inv_mul_cancel_left]
+
 /-- Right $A$-equivariance for $\theta$-stable $A \le Z(G)$, $\omega \circ \theta|_A = \omega$. -/
 theorem twistedCentralKernel_mul_right_center {θ : G ≃* G} (f : G → ℂ) (a₀ : A)
     (hA : A ≤ Subgroup.center G) (hAθ : IsThetaStableSubgroup θ A)
@@ -85,6 +89,7 @@ theorem twistedCentralKernel_mul_right_center {θ : G ≃* G} (f : G → ℂ) (a
     Units.val_inv_eq_inv_val, mul_assoc]
   rw [hω a₀, ← mul_assoc (a : G) (b₀ : G), ← Subgroup.mem_center_iff.mp (hA a.2) (b₀ : G),
     mul_assoc (b₀ : G) (a : G), inv_mul_cancel_left]
+
 /-- Diagonal central invariance of `AutomorphicForm.twistedCentralKernel`. -/
 theorem twistedCentralKernelDiag_mul_center {θ : G ≃* G} (f : G → ℂ) (a₀ : A)
     (hA : A ≤ Subgroup.center G) (hAθ : IsThetaStableSubgroup θ A)
@@ -229,10 +234,12 @@ variable (Γ : Subgroup G) {θ : G ≃* G} (hΓ : IsThetaStableSubgroup θ Γ)
 def twistedOrbitalKernel (o : TwistedConjClasses hΓ.restrictMulEquiv) (f : G → ℂ) (x : G) : ℂ :=
   ∑' γ : {γ : Γ // Quotient.mk (twistedConjSetoid hΓ.restrictMulEquiv) γ = o},
     f (x⁻¹ * (γ.1 : G) * θ x)
+
 /-- Unfolding formula for `AutomorphicForm.twistedOrbitalKernel`. -/
 theorem twistedOrbitalKernel_def (o : TwistedConjClasses hΓ.restrictMulEquiv) (f : G → ℂ) (x : G) :
     twistedOrbitalKernel Γ hΓ o f x = ∑' γ : {γ : Γ // Quotient.mk (twistedConjSetoid
       hΓ.restrictMulEquiv) γ = o}, f (x⁻¹ * (γ.1 : G) * θ x) := by rfl
+
 /-- Left $\Gamma$-invariance of `AutomorphicForm.twistedOrbitalKernel`. -/
 theorem twistedOrbitalKernel_mul_left (o : TwistedConjClasses hΓ.restrictMulEquiv) (f : G → ℂ)
     (γ₀ : Γ) (x : G) :
@@ -247,6 +254,7 @@ theorem twistedOrbitalKernel_mul_left (o : TwistedConjClasses hΓ.restrictMulEqu
       fun _ ↦ Subtype.ext (by simp [mul_assoc]), fun _ ↦ Subtype.ext (by simp [mul_assoc])⟩
   rw [← e.tsum_eq fun γ ↦ f (x⁻¹ * (γ.1 : G) * θ x)]; refine tsum_congr fun _ ↦ congrArg f ?_
   simp [e, θΓ, IsThetaStableSubgroup.coe_restrictMulEquiv_apply, mul_assoc]
+
 /-- Fiberwise decomposition $K_{f,\theta}(x, x) = \sum_o K_{f,\theta,o}(x)$. -/
 theorem twistedAutomorphicKernelDiag_eq_tsum_twistedOrbitalKernel (f : G → ℂ) (x : G)
     (hf_sum : Summable fun γ : Γ ↦ f (x⁻¹ * (γ : G) * θ x)) : twistedAutomorphicKernelDiag Γ θ f x =
@@ -271,6 +279,7 @@ theorem finite_twistedOrbitalKernel_support_compact {K C : Set G} (hK : IsCompac
   ((finite_twistedKernelSupport_compact Γ θc hK hK hC).image
     (Quotient.mk (twistedConjSetoid hΓ.restrictMulEquiv))).subset
     fun _ ⟨x, hx, γ, h1, h2⟩ ↦ ⟨γ, ⟨x, hx, x, hx, h2⟩, h1⟩
+
 /-- Uniform finite-class decomposition of the diagonal twisted kernel on compact $K \subseteq G$. -/
 theorem twistedAutomorphicKernelDiag_eq_sum_finset_classes_of_compact {f : G → ℂ}
     (hf : HasCompactSupport f) {K : Set G} (hK : IsCompact K) :
@@ -293,10 +302,12 @@ end TwistedOrbitalKernel
 private lemma mk_rightRel_mul_left {G : Type*} [Group G] (H : Subgroup G) (h : H) (x : G) :
     (Quotient.mk _ ((h : G) * x) : RightCosetQuotient H) = Quotient.mk _ x :=
   Quotient.sound ((QuotientGroup.rightRel_apply).mpr (by simp [H.inv_mem h.2]))
+
 private def quotientBotEquiv (G : Type*) [Group G] : RightCosetQuotient (⊥ : Subgroup G) ≃ G where
   toFun := Quotient.lift id fun _ _ h ↦
     (eq_of_mul_inv_eq_one (Subgroup.mem_bot.mp ((QuotientGroup.rightRel_apply).mp h))).symm
   invFun := Quotient.mk _; left_inv q := Quotient.inductionOn q fun _ ↦ rfl; right_inv _ := rfl
+
 private def cosetSplitEquiv {G : Type*} [Group G] (Γ H : Subgroup G)
     (rep : RightCosetQuotient (H.comap Γ.subtype) → Γ)
     (hrep : ∀ r, Quotient.mk (QuotientGroup.rightRel (H.comap Γ.subtype)) (rep r) = r) :
@@ -307,6 +318,7 @@ private def cosetSplitEquiv {G : Type*} [Group G] (Γ H : Subgroup G)
   left_inv := fun ⟨h, r⟩ ↦ Prod.ext (Subtype.ext (by
     dsimp only; rw [(mk_rightRel_mul_left _ h (rep r)).trans (hrep r)]; simp))
     ((mk_rightRel_mul_left _ h (rep r)).trans (hrep r)); right_inv _ := by simp
+
 private theorem isFundamentalDomain_iUnion_coset {G : Type*} [Group G] [MeasurableSpace G]
     [MeasurableMul G] (Γ H : Subgroup G) [Countable Γ] (μG : Measure G) [μG.IsMulLeftInvariant]
     {EΓ : Set G} (hEΓ : IsFundamentalDomain Γ EΓ μG)
@@ -345,12 +357,15 @@ variable {G : Type*} [Group G] (θ : G ≃* G) (γ : G)
   (μOrb : Measure (RightCosetQuotient (twistedCentralizer θ γ)))
 /-- **$\theta$-twisted orbital integral** of $f$ at $\gamma \in G$ against $\mu_{\mathrm{orb}}$. -/
 def twistedOrbitalIntegral (f : G → ℂ) : ℂ := ∫ q, f (twistedConjOrbEval θ γ q) ∂μOrb
+
 /-- Unfolding formula for `AutomorphicForm.twistedOrbitalIntegral`. -/
 theorem twistedOrbitalIntegral_def (f : G → ℂ) :
     twistedOrbitalIntegral θ γ μOrb f = ∫ q, f (twistedConjOrbEval θ γ q) ∂μOrb := by rfl
+
 /-- Vanishing of `AutomorphicForm.twistedOrbitalIntegral` at $f = 0$. -/
 @[simp] theorem twistedOrbitalIntegral_zero :
     twistedOrbitalIntegral θ γ μOrb 0 = 0 := by simp [twistedOrbitalIntegral_def]
+
 /-- Additivity of `AutomorphicForm.twistedOrbitalIntegral`. -/
 theorem twistedOrbitalIntegral_add {f₁ f₂ : G → ℂ}
     (hf₁ : Integrable (fun q ↦ f₁ (twistedConjOrbEval θ γ q)) μOrb)
@@ -358,6 +373,7 @@ theorem twistedOrbitalIntegral_add {f₁ f₂ : G → ℂ}
     twistedOrbitalIntegral θ γ μOrb (f₁ + f₂) = twistedOrbitalIntegral θ γ μOrb f₁ +
       twistedOrbitalIntegral θ γ μOrb f₂ := by
   simpa only [twistedOrbitalIntegral_def, Pi.add_apply] using integral_add hf₁ hf₂
+
 /-- Scalar homogeneity of `AutomorphicForm.twistedOrbitalIntegral`. -/
 theorem twistedOrbitalIntegral_smul (c : ℂ) (f : G → ℂ) : twistedOrbitalIntegral θ γ μOrb
     (c • f) = c * twistedOrbitalIntegral θ γ μOrb f := by
@@ -374,6 +390,7 @@ structure IsTwistedWeilQuotientMeasure : Prop where
   measurable_section : Measurable s
   lintegral_eq : ∀ Ψ : G → ℝ≥0∞, Measurable Ψ →
     ∫⁻ g, Ψ g ∂μG = ∫⁻ q, ∫⁻ h : H, Ψ ((h : G) * s q) ∂μH ∂μQuot
+
 /-- Equivalence characterization for `AutomorphicForm.IsTwistedWeilQuotientMeasure`. -/
 theorem isTwistedWeilQuotientMeasure_iff : IsTwistedWeilQuotientMeasure H μG μH μQuot s ↔
     (∀ q, Quotient.mk (QuotientGroup.rightRel H) (s q) = q) ∧ Measurable s ∧ ∀ Ψ : G → ℝ≥0∞,
@@ -398,6 +415,7 @@ theorem IsTwistedWeilQuotientMeasure.measure_eq_map
         by_cases hp : M p ∈ A <;> simp [hp],
     hW.lintegral_eq (A.indicator 1) (measurable_const.indicator hA)]
   exact (lintegral_prod_symm' _ ((measurable_const.indicator hA).comp hM)).symm
+
 /-- Bochner $\mathbb{C}$-integral disintegration for `IsTwistedWeilQuotientMeasure`. -/
 theorem IsTwistedWeilQuotientMeasure.integral_eq
     (hW : IsTwistedWeilQuotientMeasure H μG μH μQuot s) [MeasurableMul₂ G]
@@ -434,11 +452,13 @@ theorem exists_isTwistedWeilQuotientMeasure_bot (G : Type*) [Group G]
       @lintegral_dirac' B mH 1 (fun _ ↦ Ψ (s q)) measurable_const]]
   exact (@lintegral_map G (RightCosetQuotient B) inferInstance mQ μG (fun q ↦ Ψ (s q)) _
     (hΨ.comp hs) hmk).symm
+
 private lemma mk_rightRel_section {G : Type*} [Group G] (H : Subgroup G)
     {s : RightCosetQuotient H → G} (hs : ∀ q, Quotient.mk (QuotientGroup.rightRel H) (s q) = q)
     (h : H) (q : RightCosetQuotient H) :
     Quotient.mk (QuotientGroup.rightRel H) ((h : G) * s q) = q :=
   (mk_rightRel_mul_left H h (s q)).trans (hs q)
+
 private lemma twistedOrbitalKernel_eq_tsum_rep {G : Type*} [Group G] (Γ : Subgroup G)
     {θ : G ≃* G} (hΓ : IsThetaStableSubgroup θ Γ) (o : TwistedConjClasses hΓ.restrictMulEquiv)
     (γ₀ : Γ) (ho : Quotient.mk (twistedConjSetoid hΓ.restrictMulEquiv) γ₀ = o) (f : G → ℂ)
@@ -472,6 +492,7 @@ private lemma twistedOrbitalKernel_eq_tsum_rep {G : Type*} [Group G] (Γ : Subgr
     change ((twistedOrbitEquiv hΓ.restrictMulEquiv γ₀ (eQ r)).1 : G) = _
     rw [hr, coe_twistedOrbitEquiv_mk]; simp [IsThetaStableSubgroup.coe_restrictMulEquiv_apply]
   rw [heq, twistedConjOrbEval_mk, mul_inv_rev, map_mul]; simp only [mul_assoc]
+
 /-- Weil quotient-measure orbital unfolding on $E_\Gamma$. -/
 theorem integral_twistedOrbitalKernel_eq_vol_mul_orbitalIntegral {G : Type*} [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] [SecondCountableTopology G] [MeasurableSpace G]
@@ -657,6 +678,7 @@ def twistedCentralizerPiEquiv :
   invFun t := ⟨fun i ↦ (t i : G i), (mem_twistedCentralizer_iff _).mpr
     (funext fun i ↦ (mem_twistedCentralizer_iff (θ i)).mp (t i).2)⟩
   left_inv _ := Subtype.ext rfl; right_inv _ := funext fun _ ↦ Subtype.ext rfl; map_mul' _ _ := rfl
+
 /-- Right-coset quotient bijection induced by `AutomorphicForm.twistedCentralizerPiEquiv`. -/
 def rightCosetQuotientTwistedCentralizerPiEquiv :
     RightCosetQuotient (twistedCentralizer (MulEquiv.piCongrRight θ) γ) ≃
@@ -736,9 +758,11 @@ variable {G : Type*} [Group G] {N P : Subgroup G} (θ : G ≃* G) (δ : G) (hδ 
 /-- Twisted commutator $n \mapsto n^{-1} \delta \theta(n) \delta^{-1}$ on $N$ for $\delta \in P$. -/
 def twistedUnipotentCommutator (n : N) : N := ⟨(n : G)⁻¹ * δ * θ (n : G) * δ⁻¹,
   by simpa only [mul_assoc] using N.mul_mem (N.inv_mem n.2) (hNP δ hδ _ (hN.apply_mem n.2))⟩
+
 /-- Coercion formula for `AutomorphicForm.twistedUnipotentCommutator`. -/
 @[simp] theorem coe_twistedUnipotentCommutator (n : N) :
     (twistedUnipotentCommutator θ δ hδ hN hNP n : G) = (n : G)⁻¹ * δ * θ (n : G) * δ⁻¹ := by rfl
+
 /-- Parabolic unipotent vanishing of `AutomorphicForm.twistedOrbitalIntegral`. -/
 theorem twistedOrbitalIntegral_eq_zero_of_unipotent_vanishing {B : Type*} [MeasurableSpace N]
     (μN : Measure N) [MeasurableSpace B] (μBase : Measure B) (sBase : B → G)
@@ -770,6 +794,7 @@ theorem conj_mem_unipotentRad {G M : Type*} [Group G] [Group M] (P : Subgroup G)
   refine ⟨P.mul_mem (P.mul_mem hp hn.1) (P.inv_mem hp), ?_⟩
   rw [show (⟨p * n * p⁻¹, _⟩ : P) = ⟨p, hp⟩ * ⟨n, hn.1⟩ * ⟨p, hp⟩⁻¹ from Subtype.ext rfl,
     map_mul, map_mul, map_inv, hn.2, mul_one, mul_inv_cancel]
+
 private lemma continuous_matrixCoeff_of_isSmooth' {G V : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [AddCommGroup V] [Module ℂ V] {ρ : Representation ℂ G V}
     (hρ : ρ.IsSmooth) (φ : Module.Dual ℂ V) (x : V) : Continuous (fun g : G ↦ φ (ρ g x)) := by
@@ -777,6 +802,7 @@ private lemma continuous_matrixCoeff_of_isSmooth' {G V : Type*} [Group G] [Topol
   refine tendsto_const_nhds.congr' (Filter.eventually_of_mem (((Homeomorph.mulLeft g).isOpenMap
     _ K.isOpen).mem_nhds ⟨1, K.one_mem, mul_one g⟩) ?_)
   rintro _ ⟨k, hk, rfl⟩; simp only [Homeomorph.coe_mulLeft, map_mul, mul_apply_eq_comp, hK k hk]
+
 /-- Supercuspidal matrix-coefficient vanishing for twisted orbital integrals along $(P, \pi)$. -/
 theorem twistedOrbitalIntegral_matrixCoeff_eq_zero_of_supercuspidal {G M V B : Type*} [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] [Group M] {P : Subgroup G} {π : P →* M}

@@ -9,19 +9,23 @@ import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
 
 For a scheme morphism `f : Y ⟶ X` and an indexed open family `U : ι → X.Opens`, we construct
 contravariant pullback homomorphisms on multiplicative Čech `1`-cocycles
-(`UnitOneCocycle.preimageHom f U`) and Čech cohomology classes (`CoverUnitCechH1.preimageHom f U`),
-identify the pullback of a glued invertible sheaf with the glued invertible sheaf of the pulled-back
-cocycle (`gluedInvertibleSheafPreimageIso`), and prove compatibility with `coverUnitCechH1ToPic`
-(`pullback_coverUnitCechH1ToPic`).
+(`UnitOneCocycle.preimageHom f U`) and Čech cohomology classes (`CoverUnitCechH1.preimageHom f U`).
+When `U` is an open cover of `X` indexed by `ι : Type u`, we identify the pullback of a glued
+invertible sheaf with the glued invertible sheaf of the pulled-back cocycle
+(`gluedInvertibleSheafPreimageIso`), and prove that `LineBundleClass.pullback f` is compatible with
+`coverUnitCechH1ToPic` and `CoverUnitCechH1.preimageHom f U` (`pullback_coverUnitCechH1ToPic`).
 
 ## Main declarations
 
-* `TopologicalSpace.IsOpenCover.preimage`
+* `TopologicalSpace.IsOpenCover.preimage`: pullback of an open cover along a scheme morphism.
 * `AlgebraicGeometry.UnitOneCocycle.preimageHom`,
-  `AlgebraicGeometry.range_unitCoboundaryHom_le_comap_preimageHom`
-* `AlgebraicGeometry.CoverUnitCechH1.preimageHom`
-* `AlgebraicGeometry.gluedInvertibleSheafPreimageIso`
-* `AlgebraicGeometry.pullback_coverUnitCechH1ToPic`
+  `AlgebraicGeometry.range_unitCoboundaryHom_le_comap_preimageHom`: pullback of `1`-cocycles and
+  preservation of coboundaries.
+* `AlgebraicGeometry.CoverUnitCechH1.preimageHom`: induced pullback on Čech `H¹`.
+* `AlgebraicGeometry.gluedInvertibleSheafPreimageIso`: canonical isomorphism between `f^* 𝓛_g` and
+  `𝓛_{f^* g}`.
+* `AlgebraicGeometry.pullback_coverUnitCechH1ToPic`: compatibility of `coverUnitCechH1ToPic` with
+  `LineBundleClass.pullback`.
 -/
 
 public section

@@ -173,21 +173,27 @@ instance instSMulRat : SMul ℚ (RatSupportFunction Φ) := ⟨fun c φ ↦ ⟨fu
 
 /-- Pointwise evaluation of the zero rational support function. -/
 @[simp, grind =] theorem zero_apply (x : Φ.support) : (0 : RatSupportFunction Φ) x = 0 := (rfl)
+
 /-- Pointwise evaluation of a sum of rational support functions. -/
 @[simp, grind =] theorem add_apply (φ₁ φ₂ : RatSupportFunction Φ) (x : Φ.support) :
     (φ₁ + φ₂) x = φ₁ x + φ₂ x := (rfl)
+
 /-- Pointwise evaluation of the negation of a rational support function. -/
 @[simp, grind =] theorem neg_apply (φ : RatSupportFunction Φ) (x : Φ.support) :
     (-φ) x = -φ x := (rfl)
+
 /-- Pointwise evaluation of a difference of rational support functions. -/
 @[simp, grind =] theorem sub_apply (φ₁ φ₂ : RatSupportFunction Φ) (x : Φ.support) :
     (φ₁ - φ₂) x = φ₁ x - φ₂ x := (rfl)
+
 /-- Pointwise evaluation of a natural multiple of a rational support function. -/
 @[simp, grind =] theorem nsmul_apply (n : ℕ) (φ : RatSupportFunction Φ) (x : Φ.support) :
     (n • φ) x = n • φ x := (rfl)
+
 /-- Pointwise evaluation of an integer multiple of a rational support function. -/
 @[simp, grind =] theorem zsmul_apply (z : ℤ) (φ : RatSupportFunction Φ) (x : Φ.support) :
     (z • φ) x = z • φ x := (rfl)
+
 /-- Pointwise evaluation of a rational scalar multiple of a rational support function. -/
 @[simp, grind =] theorem qsmul_apply (c : ℚ) (φ : RatSupportFunction Φ) (x : Φ.support) :
     (c • φ) x = (c : ℝ) * φ x := (rfl)

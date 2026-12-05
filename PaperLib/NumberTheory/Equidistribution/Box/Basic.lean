@@ -580,12 +580,16 @@ private lemma periodic_add_int {g : ℝ → ℝ} (hg : Function.Periodic g 1) (x
 
 private noncomputable def unitCutoff (δ x : ℝ) : ℝ :=
   max 0 (min 1 ((2 * distInt x - δ) / δ))
+
 private lemma unitCutoff_nonneg (δ x : ℝ) : 0 ≤ unitCutoff δ x := le_max_left 0 _
+
 private lemma unitCutoff_le_one (δ x : ℝ) : unitCutoff δ x ≤ 1 :=
   max_le zero_le_one (min_le_left 1 _)
+
 private lemma unitCutoff_eq_zero {δ x : ℝ} (hδ : 0 < δ) (hx : distInt x ≤ δ / 2) :
     unitCutoff δ x = 0 :=
   max_eq_left ((min_le_right 1 _).trans (div_nonpos_of_nonpos_of_nonneg (by linarith) hδ.le))
+
 private lemma unitCutoff_eq_one {δ x : ℝ} (hδ : 0 < δ) (hx : δ ≤ distInt x) :
     unitCutoff δ x = 1 := by
   have hge : 1 ≤ (2 * distInt x - δ) / δ := (le_div_iff₀ hδ).mpr (by linarith)
@@ -694,8 +698,10 @@ private lemma abs_integral_sub_periodicCutoffMul_le {f : ℝ → ℝ} {B δ : �
     (fun u hu ↦ abs_sub_periodicCutoffMul_le hfb hδ hu)
 
 private noncomputable def tentBump (δ x : ℝ) : ℝ := 1 - unitCutoff (2 * δ) x
+
 private lemma continuous_tentBump (δ : ℝ) : Continuous (tentBump δ) := by
   unfold tentBump unitCutoff; fun_prop
+
 private lemma periodic_tentBump (δ : ℝ) : Function.Periodic (tentBump δ) 1 := fun x ↦ by
   simp only [tentBump, unitCutoff, distInt_add_one]
 

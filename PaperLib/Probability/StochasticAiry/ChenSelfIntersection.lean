@@ -441,6 +441,7 @@ private lemma lintegral_orderedSimplex_integrand (S : Finset ℕ) :
 /-! ### 3. Permutational Simplex Decomposition and `k`-th Moment Bound -/
 
 private def pairLeft (k : ℕ) (j : Fin k) : Fin (2 * k) := ⟨2 * j.1, by omega⟩
+
 private def pairRight (k : ℕ) (j : Fin k) : Fin (2 * k) := ⟨2 * j.1 + 1, by omega⟩
 
 private def evenOddEquiv (k : ℕ) : Fin k ⊕ Fin k ≃ Fin (2 * k) where

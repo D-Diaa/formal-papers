@@ -129,34 +129,43 @@ section CoordLemmas
 variable (x y : B)
 @[simp, grind =] theorem toWajsbergStarAlgebra_wsImp :
     @WajsbergStarAlgebra.wsImp B (toWajsbergStarAlgebra B) x y = msAdd (msNeg x) y := rfl
+
 @[simp, grind =] theorem toWajsbergStarAlgebra_wsNeg :
     @WajsbergStarAlgebra.wsNeg B (toWajsbergStarAlgebra B) x = msNeg x := rfl
+
 @[simp, grind =] theorem toWajsbergStarAlgebra_wsOne :
     @WajsbergStarAlgebra.wsOne B (toWajsbergStarAlgebra B) = msOne := rfl
+
 @[simp, grind =] theorem toWajsbergStarAlgebra_wsZero :
     @WajsbergStarAlgebra.wsZero B (toWajsbergStarAlgebra B) = msZero := by
   let _ := toWajsbergStarAlgebra B
   rw [WajsbergStarAlgebra.wsZero_def, toWajsbergStarAlgebra_wsImp, toWajsbergStarAlgebra_wsOne,
     msNeg_msAdd_self]
+
 @[simp, grind =] theorem toWajsbergStarAlgebra_posPart :
     @WajsbergStarAlgebra.posPart B (toWajsbergStarAlgebra B) x = posPart x := by
   let _ := toWajsbergStarAlgebra B; rw [WajsbergStarAlgebra.posPart_def]; exact toWS_pos x
+
 @[simp, grind =] theorem toWajsbergStarAlgebra_negPart :
     @WajsbergStarAlgebra.negPart B (toWajsbergStarAlgebra B) x = negPart x := by
   let _ := toWajsbergStarAlgebra B; rw [WajsbergStarAlgebra.negPart_def]; exact toWS_neg x
+
 @[simp, grind =] theorem toWajsbergStarAlgebra_wsSup :
     @WajsbergStarAlgebra.wsSup B (toWajsbergStarAlgebra B) x y = msSup x y := by
   let _ := toWajsbergStarAlgebra B; rw [WajsbergStarAlgebra.wsSup_def]
   simp only [toWajsbergStarAlgebra_posPart, toWajsbergStarAlgebra_negPart,
     toWajsbergStarAlgebra_wsImp, toWajsbergStarAlgebra_wsNeg]
   exact toWS_sup_aux x y
+
 @[simp, grind =] theorem toWajsbergStarAlgebra_wsLe_iff :
     @WajsbergStarAlgebra.wsLe B (toWajsbergStarAlgebra B) x y ↔ msLe x y := by
   let _ := toWajsbergStarAlgebra B
   rw [WajsbergStarAlgebra.wsLe_def, msLe_def, toWajsbergStarAlgebra_wsSup]
+
 theorem toWajsbergStarAlgebra_wsLe :
     @WajsbergStarAlgebra.wsLe B (toWajsbergStarAlgebra B) = msLe :=
   funext fun x ↦ funext fun y ↦ propext (toWajsbergStarAlgebra_wsLe_iff x y)
+
 @[simp, grind =] theorem toWajsbergStarAlgebra_isDesignated_iff :
     @WajsbergStarAlgebra.IsDesignated B (toWajsbergStarAlgebra B) x ↔ msLe msZero x := by
   let _ := toWajsbergStarAlgebra B
@@ -243,33 +252,41 @@ section CoordLemmas
 variable (x y : M)
 @[simp, grind =] theorem toMVStarAlgebra_msAdd :
     @MVStarAlgebra.msAdd M (toMVStarAlgebra M) x y = wsImp (wsNeg x) y := rfl
+
 @[simp, grind =] theorem toMVStarAlgebra_msNeg :
     @MVStarAlgebra.msNeg M (toMVStarAlgebra M) x = wsNeg x := rfl
+
 @[simp, grind =] theorem toMVStarAlgebra_msZero :
     @MVStarAlgebra.msZero M (toMVStarAlgebra M) = wsZero := rfl
+
 @[simp, grind =] theorem toMVStarAlgebra_msOne :
     @MVStarAlgebra.msOne M (toMVStarAlgebra M) = wsOne := rfl
+
 @[simp, grind =] theorem toMVStarAlgebra_posPart :
     @MVStarAlgebra.posPart M (toMVStarAlgebra M) x = posPart x := by
   let _ := toMVStarAlgebra M
   rw [MVStarAlgebra.posPart_def, toMVStarAlgebra_msAdd, toMVStarAlgebra_msAdd,
     toMVStarAlgebra_msNeg, toMVStarAlgebra_msOne, wsNeg_wsNeg]
   exact toMS_pos x
+
 @[simp, grind =] theorem toMVStarAlgebra_negPart :
     @MVStarAlgebra.negPart M (toMVStarAlgebra M) x = negPart x := by
   let _ := toMVStarAlgebra M
   rw [MVStarAlgebra.negPart_def, toMVStarAlgebra_msAdd, toMVStarAlgebra_msAdd,
     toMVStarAlgebra_msNeg, toMVStarAlgebra_msOne, wsNeg_wsNeg]
   exact toMS_neg x
+
 @[simp, grind =] theorem toMVStarAlgebra_msSup :
     @MVStarAlgebra.msSup M (toMVStarAlgebra M) x y = wsSup x y := by
   let _ := toMVStarAlgebra M; rw [MVStarAlgebra.msSup_def]
   simp only [toMVStarAlgebra_posPart, toMVStarAlgebra_negPart, toMVStarAlgebra_msAdd,
     toMVStarAlgebra_msNeg, wsNeg_wsNeg]
   exact toMS_sup_aux x y
+
 @[simp, grind =] theorem toMVStarAlgebra_msLe_iff :
     @MVStarAlgebra.msLe M (toMVStarAlgebra M) x y ↔ wsLe x y := by
   let _ := toMVStarAlgebra M; rw [MVStarAlgebra.msLe_def, wsLe_def, toMVStarAlgebra_msSup]
+
 theorem toMVStarAlgebra_msLe : @MVStarAlgebra.msLe M (toMVStarAlgebra M) = wsLe :=
   funext fun x ↦ funext fun y ↦ propext (toMVStarAlgebra_msLe_iff x y)
 end CoordLemmas
@@ -306,9 +323,11 @@ def mvStarAlgebraEquivWajsbergStarAlgebra (A : Type*) :
   invFun inst := @toMVStarAlgebra A inst
   left_inv inst := @MVStarAlgebra.toMVStarAlgebra_toWajsbergStarAlgebra A inst
   right_inv inst := @WajsbergStarAlgebra.toWajsbergStarAlgebra_toMVStarAlgebra A inst
+
 @[simp, grind =] theorem mvStarAlgebraEquivWajsbergStarAlgebra_apply {A : Type*}
     (inst : MVStarAlgebra A) :
     mvStarAlgebraEquivWajsbergStarAlgebra A inst = @toWajsbergStarAlgebra A inst := rfl
+
 @[simp, grind =] theorem mvStarAlgebraEquivWajsbergStarAlgebra_symm_apply {A : Type*}
     (inst : WajsbergStarAlgebra A) :
     (mvStarAlgebraEquivWajsbergStarAlgebra A).symm inst = @toMVStarAlgebra A inst := rfl
@@ -351,14 +370,17 @@ variable {B₁ B₂ B₃ : Type*} [MVStarAlgebra B₁] [MVStarAlgebra B₂] [MVS
 @[simp, grind =] theorem MVStarHom.toFun_equivWajsbergStarHom_apply (f : MVStarHom B₁ B₂)
     (x : B₁) : (@WajsbergStarHom.toFun B₁ B₂ (toWajsbergStarAlgebra B₁) (toWajsbergStarAlgebra B₂)
       (MVStarHom.equivWajsbergStarHom B₁ B₂ f)) x = f x := rfl
+
 @[simp, grind =] theorem MVStarHom.equivWajsbergStarHom_symm_apply
     (g : @WajsbergStarHom B₁ B₂ (toWajsbergStarAlgebra B₁) (toWajsbergStarAlgebra B₂)) (x : B₁) :
     (MVStarHom.equivWajsbergStarHom B₁ B₂).symm g x =
       @WajsbergStarHom.toFun B₁ B₂ (toWajsbergStarAlgebra B₁) (toWajsbergStarAlgebra B₂) g x := rfl
+
 @[simp] theorem MVStarHom.equivWajsbergStarHom_id :
     MVStarHom.equivWajsbergStarHom B₁ B₁ (MVStarHom.id B₁) =
       @WajsbergStarHom.id B₁ (toWajsbergStarAlgebra B₁) :=
   @WajsbergStarHom.ext B₁ B₁ (toWajsbergStarAlgebra B₁) (toWajsbergStarAlgebra B₁) _ _ fun _ ↦ rfl
+
 @[simp] theorem MVStarHom.equivWajsbergStarHom_comp (g : MVStarHom B₂ B₃) (f : MVStarHom B₁ B₂) :
     MVStarHom.equivWajsbergStarHom B₁ B₃ (g.comp f) =
       @WajsbergStarHom.comp B₁ B₂ B₃ (toWajsbergStarAlgebra B₁) (toWajsbergStarAlgebra B₂)
@@ -395,15 +417,18 @@ variable {M₁ M₂ M₃ : Type*} [WajsbergStarAlgebra M₁] [WajsbergStarAlgebr
     (x : M₁) :
     @DFunLike.coe _ _ _ (@MVStarHom.instFunLike M₁ M₂ (toMVStarAlgebra M₁) (toMVStarAlgebra M₂))
       (WajsbergStarHom.equivMVStarHom M₁ M₂ f) x = f x := rfl
+
 @[simp, grind =] theorem WajsbergStarHom.equivMVStarHom_symm_apply
     (g : @MVStarHom M₁ M₂ (toMVStarAlgebra M₁) (toMVStarAlgebra M₂)) (x : M₁) :
     (WajsbergStarHom.equivMVStarHom M₁ M₂).symm g x =
       @DFunLike.coe _ _ _
         (@MVStarHom.instFunLike M₁ M₂ (toMVStarAlgebra M₁) (toMVStarAlgebra M₂)) g x := rfl
+
 @[simp] theorem WajsbergStarHom.equivMVStarHom_id :
     WajsbergStarHom.equivMVStarHom M₁ M₁ (WajsbergStarHom.id M₁) =
       @MVStarHom.id M₁ (toMVStarAlgebra M₁) :=
   @MVStarHom.ext M₁ M₁ (toMVStarAlgebra M₁) (toMVStarAlgebra M₁) _ _ fun _ ↦ rfl
+
 @[simp] theorem WajsbergStarHom.equivMVStarHom_comp (g : WajsbergStarHom M₂ M₃)
     (f : WajsbergStarHom M₁ M₂) :
     WajsbergStarHom.equivMVStarHom M₁ M₃ (g.comp f) =
@@ -434,20 +459,24 @@ variable {B₁ B₂ B₃ : Type*} [MVStarAlgebra B₁] [MVStarAlgebra B₂] [MVS
     (x : B₁) :
     (@WajsbergStarEquiv.toEquiv B₁ B₂ (toWajsbergStarAlgebra B₁) (toWajsbergStarAlgebra B₂)
       (MVStarEquiv.equivWajsbergStarEquiv B₁ B₂ e)) x = e x := rfl
+
 @[simp, grind =] theorem MVStarEquiv.equivWajsbergStarEquiv_symm_apply
     (e : @WajsbergStarEquiv B₁ B₂ (toWajsbergStarAlgebra B₁) (toWajsbergStarAlgebra B₂)) (x : B₁) :
     (MVStarEquiv.equivWajsbergStarEquiv B₁ B₂).symm e x =
       @WajsbergStarEquiv.toEquiv B₁ B₂ (toWajsbergStarAlgebra B₁) (toWajsbergStarAlgebra B₂) e x :=
   rfl
+
 @[simp] theorem MVStarEquiv.equivWajsbergStarEquiv_refl :
     MVStarEquiv.equivWajsbergStarEquiv B₁ B₁ (MVStarEquiv.refl B₁) =
       @WajsbergStarEquiv.refl B₁ (toWajsbergStarAlgebra B₁) :=
   @WajsbergStarEquiv.ext B₁ B₁ (toWajsbergStarAlgebra B₁) (toWajsbergStarAlgebra B₁) _ _ fun _ ↦ rfl
+
 @[simp] theorem MVStarEquiv.equivWajsbergStarEquiv_symm (e : MVStarEquiv B₁ B₂) :
     MVStarEquiv.equivWajsbergStarEquiv B₂ B₁ e.symm =
       @WajsbergStarEquiv.symm B₁ B₂ (toWajsbergStarAlgebra B₁) (toWajsbergStarAlgebra B₂)
         (MVStarEquiv.equivWajsbergStarEquiv B₁ B₂ e) :=
   @WajsbergStarEquiv.ext B₂ B₁ (toWajsbergStarAlgebra B₂) (toWajsbergStarAlgebra B₁) _ _ fun _ ↦ rfl
+
 @[simp] theorem MVStarEquiv.equivWajsbergStarEquiv_trans (e₁ : MVStarEquiv B₁ B₂)
     (e₂ : MVStarEquiv B₂ B₃) :
     MVStarEquiv.equivWajsbergStarEquiv B₁ B₃ (e₁.trans e₂) =
@@ -480,6 +509,7 @@ variable {M₁ M₂ : Type*} [WajsbergStarAlgebra M₁] [WajsbergStarAlgebra M�
     @DFunLike.coe _ _ _ (@EquivLike.toFunLike _ _ _
       (@MVStarEquiv.instEquivLike M₁ M₂ (toMVStarAlgebra M₁) (toMVStarAlgebra M₂)))
       (WajsbergStarEquiv.equivMVStarEquiv M₁ M₂ e) x = e x := rfl
+
 @[simp, grind =] theorem WajsbergStarEquiv.equivMVStarEquiv_symm_apply
     (e : @MVStarEquiv M₁ M₂ (toMVStarAlgebra M₁) (toMVStarAlgebra M₂)) (x : M₁) :
     (WajsbergStarEquiv.equivMVStarEquiv M₁ M₂).symm e x =
@@ -519,26 +549,32 @@ variable {M : Type*} [WajsbergStarAlgebra M]
 theorem posPart_idem (x : M) : posPart (posPart x) = posPart x := by
   let _ := toMVStarAlgebra M
   simpa only [toMVStarAlgebra_posPart] using MVStarAlgebra.posPart_idem x
+
 /-- Negative part is idempotent: `(x⁻)⁻ = x⁻`. -/
 theorem negPart_idem (x : M) : negPart (negPart x) = negPart x := by
   let _ := toMVStarAlgebra M
   simpa only [toMVStarAlgebra_negPart] using MVStarAlgebra.negPart_idem x
+
 private lemma isDesignated_iff_posPart_eq_aux {x : M} : IsDesignated x ↔ posPart x = x :=
   ⟨fun ⟨c, hc⟩ ↦ hc ▸ posPart_idem c, fun h ↦ ⟨x, h.symm⟩⟩
+
 private lemma isDesignated_iff_wsLe_zero_aux {x : M} : IsDesignated x ↔ wsLe wsZero x := by
   let _ := toMVStarAlgebra M
   rw [isDesignated_iff_posPart_eq_aux, ← toMVStarAlgebra_msLe_iff, ← toMVStarAlgebra_msZero,
     MVStarAlgebra.zero_msLe_iff_posPart_eq, toMVStarAlgebra_posPart]
+
 /-- Designation characterized by vanishing negative part: `IsDesignated x ↔ x⁻ = 0`. -/
 theorem isDesignated_iff_negPart_eq_zero {x : M} : IsDesignated x ↔ negPart x = wsZero := by
   let _ := toMVStarAlgebra M
   rw [isDesignated_iff_wsLe_zero_aux, ← toMVStarAlgebra_msLe_iff, ← toMVStarAlgebra_msZero,
     MVStarAlgebra.zero_msLe_iff_negPart_eq_zero, toMVStarAlgebra_negPart, toMVStarAlgebra_msZero]
+
 /-- Non-positivity characterized as a fixed point of `negPart`: `x ≤ 0 ↔ x⁻ = x`. -/
 theorem wsLe_zero_iff_negPart_eq {x : M} : wsLe x wsZero ↔ negPart x = x := by
   let _ := toMVStarAlgebra M
   rw [← toMVStarAlgebra_msLe_iff, ← toMVStarAlgebra_msZero, MVStarAlgebra.msLe_zero_iff_negPart_eq,
     toMVStarAlgebra_negPart]
+
 /-- Antitonicity in the first argument and monotonicity in the second argument of `wsImp`. -/
 theorem wsImp_mono {w x y z : M} (hxw : wsLe x w) (hyz : wsLe y z) :
     wsLe (wsImp w y) (wsImp x z) := by
@@ -550,23 +586,28 @@ theorem wsImp_mono {w x y z : M} (hxw : wsLe x w) (hyz : wsLe y z) :
   have h2 : @MVStarAlgebra.msLe M (toMVStarAlgebra M) y z := (toMVStarAlgebra_msLe_iff y z).mpr hyz
   simpa only [toMVStarAlgebra_msLe_iff, toMVStarAlgebra_msAdd, wsNeg_wsNeg] using
     MVStarAlgebra.msAdd_mono h1 h2
+
 private lemma wsImp_posPart_self_aux (x : M) : wsImp (posPart x) x = negPart x := by
   let _ := toMVStarAlgebra M
   simpa only [toMVStarAlgebra_msAdd, toMVStarAlgebra_msNeg, toMVStarAlgebra_posPart,
     toMVStarAlgebra_negPart, wsNeg_wsNeg] using MVStarAlgebra.msAdd_neg_posPart_self (B := M) x
+
 /-- Implication from self to positive part yields `(¬x)⁺`: `x → x⁺ = (¬x)⁺`. -/
 @[simp, grind =] theorem wsImp_self_posPart (x : M) :
     wsImp x (posPart x) = posPart (wsNeg x) := by
   rw [← wsNeg_wsImp (posPart x) x, wsImp_posPart_self_aux, wsNeg_negPart]
+
 /-- Implication from negative part to self yields positive part: `x⁻ → x = x⁺`. -/
 @[simp, grind =] theorem wsImp_negPart_self (x : M) : wsImp (negPart x) x = posPart x := by
   let _ := toMVStarAlgebra M
   simpa only [toMVStarAlgebra_msAdd, toMVStarAlgebra_msNeg, toMVStarAlgebra_posPart,
     toMVStarAlgebra_negPart, wsNeg_wsNeg] using MVStarAlgebra.msAdd_neg_negPart_self (B := M) x
+
 /-- Implication from self to negative part yields `(¬x)⁻`: `x → x⁻ = (¬x)⁻`. -/
 @[simp, grind =] theorem wsImp_self_negPart (x : M) :
     wsImp x (negPart x) = negPart (wsNeg x) := by
   rw [← wsNeg_wsImp (negPart x) x, wsImp_negPart_self, wsNeg_posPart]
+
 /-- In any nontrivial Wajsberg* algebra, the bottom element `¬1` is not designated. -/
 theorem not_isDesignated_wsNeg_one_of_nontrivial [Nontrivial M] :
     ¬ IsDesignated (wsNeg (wsOne : M)) := by
@@ -583,6 +624,7 @@ theorem not_isDesignated_wsNeg_one_of_nontrivial [Nontrivial M] :
   obtain ⟨a, b, hab⟩ := exists_pair_ne M
   have hall (z : M) : z = wsZero := wsLe_antisymm (h1 ▸ htop z) (h0 ▸ hbot z)
   exact hab ((hall a).trans (hall b).symm)
+
 /-- In any nontrivial Wajsberg* algebra, `1 ≠ 0`. -/
 theorem wsOne_ne_wsZero_of_nontrivial [Nontrivial M] : (wsOne : M) ≠ wsZero := fun h ↦
   not_isDesignated_wsNeg_one_of_nontrivial (M := M) <| by

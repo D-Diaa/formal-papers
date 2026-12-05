@@ -66,25 +66,31 @@ variable (α : Type u) [LinearOrder α]
 def RightDelRule (l r : FreeMonoid α) : Prop :=
   ∃ (i : α) (s : FreeMonoid α), (∀ k ∈ s.toList, k < i) ∧
     l = FreeMonoid.of i * s * FreeMonoid.of i ∧ r = FreeMonoid.of i * s
+
 /-- Left-deletion rule `i * s * i → s * i` on `FreeMonoid α` when every letter in `s` is `> i`. -/
 @[expose]
 def LeftDelRule (l r : FreeMonoid α) : Prop :=
   ∃ (i : α) (s : FreeMonoid α), (∀ j ∈ s.toList, i < j) ∧
     l = FreeMonoid.of i * s * FreeMonoid.of i ∧ r = s * FreeMonoid.of i
+
 /-- Combined Kiselman deletion rule relation `RightDelRule α ∪ LeftDelRule α` on `FreeMonoid α`. -/
 @[expose]
 def StepRule (l r : FreeMonoid α) : Prop := RightDelRule α l r ∨ LeftDelRule α l r
+
 /-- Single-step right deletion `u →_R v` on `FreeMonoid α`. -/
 @[expose]
 def RightStep : FreeMonoid α → FreeMonoid α → Prop :=
   PaperLib.FreeMonoid.RewriteStep (RightDelRule α)
+
 /-- Single-step left deletion `u →_L v` on `FreeMonoid α`. -/
 @[expose]
 def LeftStep : FreeMonoid α → FreeMonoid α → Prop :=
   PaperLib.FreeMonoid.RewriteStep (LeftDelRule α)
+
 /-- Single-step Kiselman deletion `u → v` on `FreeMonoid α`. -/
 @[expose]
 def Step : FreeMonoid α → FreeMonoid α → Prop := PaperLib.FreeMonoid.RewriteStep (StepRule α)
+
 /-- Multi-step Kiselman deletion derivation `u →^* v` on `FreeMonoid α`. -/
 @[expose]
 def StepsTo : FreeMonoid α → FreeMonoid α → Prop := PaperLib.FreeMonoid.RewritesTo (StepRule α)
@@ -97,30 +103,39 @@ variable {α : Type u} [LinearOrder α]
 theorem rightDelRule_def (l r : FreeMonoid α) :
     RightDelRule α l r = ∃ (i : α) (s : FreeMonoid α), (∀ k ∈ s.toList, k < i) ∧
       l = FreeMonoid.of i * s * FreeMonoid.of i ∧ r = FreeMonoid.of i * s := rfl
+
 /-- Characterization of `KiselmanMonoid.RightDelRule`. -/
 @[grind =] theorem rightDelRule_iff {l r : FreeMonoid α} :
     RightDelRule α l r ↔ ∃ (i : α) (s : FreeMonoid α), (∀ k ∈ s.toList, k < i) ∧
       l = FreeMonoid.of i * s * FreeMonoid.of i ∧ r = FreeMonoid.of i * s := Iff.rfl
+
 /-- Definitional unfolding of `KiselmanMonoid.LeftDelRule`. -/
 theorem leftDelRule_def (l r : FreeMonoid α) :
     LeftDelRule α l r = ∃ (i : α) (s : FreeMonoid α), (∀ j ∈ s.toList, i < j) ∧
       l = FreeMonoid.of i * s * FreeMonoid.of i ∧ r = s * FreeMonoid.of i := rfl
+
 /-- Characterization of `KiselmanMonoid.LeftDelRule`. -/
 @[grind =] theorem leftDelRule_iff {l r : FreeMonoid α} :
     LeftDelRule α l r ↔ ∃ (i : α) (s : FreeMonoid α), (∀ j ∈ s.toList, i < j) ∧
       l = FreeMonoid.of i * s * FreeMonoid.of i ∧ r = s * FreeMonoid.of i := Iff.rfl
+
 /-- Definitional unfolding of `KiselmanMonoid.StepRule`. -/
 theorem stepRule_def (l r : FreeMonoid α) :
     StepRule α l r = (RightDelRule α l r ∨ LeftDelRule α l r) := rfl
+
 /-- Characterization of `KiselmanMonoid.StepRule`. -/
 @[grind =] theorem stepRule_iff {l r : FreeMonoid α} :
     StepRule α l r ↔ RightDelRule α l r ∨ LeftDelRule α l r := Iff.rfl
+
 /-- Definitional unfolding of `KiselmanMonoid.RightStep`. -/
 theorem rightStep_def : RightStep α = PaperLib.FreeMonoid.RewriteStep (RightDelRule α) := rfl
+
 /-- Definitional unfolding of `KiselmanMonoid.LeftStep`. -/
 theorem leftStep_def : LeftStep α = PaperLib.FreeMonoid.RewriteStep (LeftDelRule α) := rfl
+
 /-- Definitional unfolding of `KiselmanMonoid.Step`. -/
 theorem step_def : Step α = PaperLib.FreeMonoid.RewriteStep (StepRule α) := rfl
+
 /-- Definitional unfolding of `KiselmanMonoid.StepsTo`. -/
 theorem stepsTo_def : StepsTo α = PaperLib.FreeMonoid.RewritesTo (StepRule α) := rfl
 
@@ -133,6 +148,7 @@ theorem step_iff_rightStep_or_leftStep {u v : FreeMonoid α} :
       hlr.elim (fun h ↦ .inl ⟨p, q, l, r, h, hu, hv⟩) (fun h ↦ .inr ⟨p, q, l, r, h, hu, hv⟩),
     fun h ↦ h.elim (fun ⟨p, q, l, r, hlr, hu, hv⟩ ↦ ⟨p, q, l, r, .inl hlr, hu, hv⟩)
       (fun ⟨p, q, l, r, hlr, hu, hv⟩ ↦ ⟨p, q, l, r, .inr hlr, hu, hv⟩)⟩
+
 /-- Explicit word-context characterization of a right deletion `RightStep α u v`. -/
 theorem rightStep_iff {u v : FreeMonoid α} :
     RightStep α u v ↔ ∃ (i : α) (p s q : FreeMonoid α), (∀ k ∈ s.toList, k < i) ∧
@@ -141,6 +157,7 @@ theorem rightStep_iff {u v : FreeMonoid α} :
   simp only [rightStep_def, PaperLib.FreeMonoid.rewriteStep_iff, rightDelRule_iff]
   exact ⟨by rintro ⟨p, q, _, _, ⟨i, s, hs, rfl, rfl⟩, rfl, rfl⟩; exact ⟨i, p, s, q, hs, rfl, rfl⟩,
     by rintro ⟨i, p, s, q, hs, rfl, rfl⟩; exact ⟨p, q, _, _, ⟨i, s, hs, rfl, rfl⟩, rfl, rfl⟩⟩
+
 /-- Explicit word-context characterization of a left deletion `LeftStep α u v`. -/
 theorem leftStep_iff {u v : FreeMonoid α} :
     LeftStep α u v ↔ ∃ (i : α) (p s q : FreeMonoid α), (∀ j ∈ s.toList, i < j) ∧
@@ -149,6 +166,7 @@ theorem leftStep_iff {u v : FreeMonoid α} :
   simp only [leftStep_def, PaperLib.FreeMonoid.rewriteStep_iff, leftDelRule_iff]
   exact ⟨by rintro ⟨p, q, _, _, ⟨i, s, hs, rfl, rfl⟩, rfl, rfl⟩; exact ⟨i, p, s, q, hs, rfl, rfl⟩,
     by rintro ⟨i, p, s, q, hs, rfl, rfl⟩; exact ⟨p, q, _, _, ⟨i, s, hs, rfl, rfl⟩, rfl, rfl⟩⟩
+
 /-- Explicit word-context characterization of a single deletion step `Step α u v`. -/
 theorem step_iff {u v : FreeMonoid α} :
     Step α u v ↔ ∃ (i : α) (p s q : FreeMonoid α),
@@ -167,11 +185,13 @@ every factor `of i * u * of i` of `w`, `u` contains both a letter `j > i` and a 
 def IsCanonicalWord (w : FreeMonoid α) : Prop :=
   ∀ (i : α) (p u q : FreeMonoid α), w = p * (FreeMonoid.of i * u * FreeMonoid.of i) * q →
     (∃ j ∈ u.toList, i < j) ∧ (∃ k ∈ u.toList, k < i)
+
 /-- Definitional unfolding of `KiselmanMonoid.IsCanonicalWord`. -/
 theorem isCanonicalWord_def (w : FreeMonoid α) :
     IsCanonicalWord w = ∀ (i : α) (p u q : FreeMonoid α),
       w = p * (FreeMonoid.of i * u * FreeMonoid.of i) * q →
         (∃ j ∈ u.toList, i < j) ∧ (∃ k ∈ u.toList, k < i) := rfl
+
 /-- Characterization of `KiselmanMonoid.IsCanonicalWord`. -/
 @[grind =] theorem isCanonicalWord_iff {w : FreeMonoid α} :
     IsCanonicalWord w ↔ ∀ (i : α) (p u q : FreeMonoid α),
@@ -196,10 +216,12 @@ theorem isCanonicalWord_def (w : FreeMonoid α) :
 theorem IsCanonicalWord.of_mul_mid {p u q : FreeMonoid α}
     (h : IsCanonicalWord (p * u * q)) : IsCanonicalWord u := by
   rintro i p' s q' rfl; exact h i (p * p') s (q' * q) (by simp only [mul_assoc])
+
 /-- Factor heredity of canonical words for prefixes. -/
 theorem IsCanonicalWord.of_mul_left {p q : FreeMonoid α}
     (h : IsCanonicalWord (p * q)) : IsCanonicalWord p :=
   (show IsCanonicalWord (1 * p * q) by simpa only [one_mul] using h).of_mul_mid
+
 /-- Factor heredity of canonical words for suffixes. -/
 theorem IsCanonicalWord.of_mul_right {p q : FreeMonoid α}
     (h : IsCanonicalWord (p * q)) : IsCanonicalWord q :=
@@ -219,11 +241,14 @@ theorem isCanonicalWord_of_nodup {w : FreeMonoid α} (hw : w.toList.Nodup) : IsC
 `KiselmanMonoid α` as `w`. -/
 @[expose]
 def equivClass (w : FreeMonoid α) : Set (FreeMonoid α) := {v : FreeMonoid α | mk v = mk w}
+
 /-- Definitional unfolding of `KiselmanMonoid.equivClass`. -/
 theorem equivClass_def (w : FreeMonoid α) : equivClass w = {v : FreeMonoid α | mk v = mk w} := rfl
+
 /-- Membership characterization for `KiselmanMonoid.equivClass`. -/
 @[simp, grind =] theorem mem_equivClass_iff {w v : FreeMonoid α} :
     v ∈ equivClass w ↔ mk v = mk w := Iff.rfl
+
 /-- Every word belongs to its own equivalence class. -/
 theorem self_mem_equivClass (w : FreeMonoid α) : w ∈ equivClass w := rfl
 end RewritingAndCanonicalWords
@@ -239,6 +264,7 @@ private lemma eraseIdx_append_cons : ∀ (xs : List α) (a : α) (ys : List α),
   | x :: tl, a, ys => by
     simpa only [List.cons_append, List.length_cons, List.eraseIdx_cons_succ] using
       congr_arg (x :: ·) (eraseIdx_append_cons tl a ys)
+
 private lemma eraseIdx_comm : ∀ {L : List α} {i j : ℕ}, i < j →
     (L.eraseIdx j).eraseIdx i = (L.eraseIdx i).eraseIdx (j - 1)
   | [], _, _, _ => by simp
@@ -246,6 +272,7 @@ private lemma eraseIdx_comm : ∀ {L : List α} {i j : ℕ}, i < j →
   | x :: xs, i' + 1, k + 2, hij => by
     change x :: (xs.eraseIdx (k + 1)).eraseIdx i' = x :: (xs.eraseIdx i').eraseIdx k
     exact congr_arg (x :: ·) (eraseIdx_comm (L := xs) (by omega : i' < k + 1))
+
 private lemma eraseIdx_succ_eq_of_getElem?_eq : ∀ {L : List α} {l : ℕ} {a : α},
     L[l]? = some a → L[l + 1]? = some a → L.eraseIdx l = L.eraseIdx (l + 1)
   | x :: y :: _, 0, a, h1, h2 => by
@@ -255,12 +282,14 @@ private lemma eraseIdx_succ_eq_of_getElem?_eq : ∀ {L : List α} {l : ℕ} {a :
     simp only [List.getElem?_cons_succ] at h1 h2
     simpa only [List.eraseIdx_cons_succ] using
       congr_arg (x :: ·) (eraseIdx_succ_eq_of_getElem?_eq (L := y :: tl) h1 h2)
+
 private lemma length_eraseIdx_of_lt : ∀ {L : List α} {k : ℕ},
     k < L.length → (L.eraseIdx k).length = L.length - 1
   | _ :: _, 0, _ => by simp
   | _ :: xs, k' + 1, hk => by
     have ih := length_eraseIdx_of_lt (L := xs) (Nat.lt_of_succ_lt_succ hk)
     simp only [List.eraseIdx_cons_succ, List.length_cons] at hk ⊢; omega
+
 private lemma getElem?_eraseIdx : ∀ (L : List α) (k n : ℕ),
     (L.eraseIdx k)[n]? = if n < k then L[n]? else L[n + 1]?
   | [], _, _ => by simp
@@ -269,6 +298,7 @@ private lemma getElem?_eraseIdx : ∀ (L : List α) (k n : ℕ),
   | _ :: xs, k' + 1, n' + 1 => by
     simpa only [List.eraseIdx_cons_succ, List.getElem?_cons_succ, Nat.succ_lt_succ_iff] using
       getElem?_eraseIdx xs k' n'
+
 private lemma getElem?_eraseIdx_pred_ite {L : List α} {k n : ℕ} {a : α}
     (hkn : k ≠ n) (hna : L[n]? = some a) :
     (L.eraseIdx k)[if n < k then n else n - 1]? = some a := by
@@ -278,11 +308,13 @@ private lemma getElem?_eraseIdx_pred_ite {L : List α} {k n : ℕ} {a : α}
     have hnot : ¬ (n - 1 < k) := by omega
     have hsub : n - 1 + 1 = n := by omega
     simp only [hnk, ↓reduceIte, getElem?_eraseIdx, hnot, hsub]; exact hna
+
 private lemma map_eq_append_split {β : Type v} {f : β → α} {L : List β} {A B : List α}
     (h : L.map f = A ++ B) :
     ∃ L₁ L₂ : List β, L = L₁ ++ L₂ ∧ L₁.map f = A ∧ L₂.map f = B :=
   ⟨L.take A.length, L.drop A.length, (List.take_append_drop A.length L).symm,
     by rw [List.map_take, h, List.take_left], by rw [List.map_drop, h, List.drop_left]⟩
+
 private lemma list_split_two_getElem? {L : List α} {l r : ℕ} {i : α}
     (hl : l < r) (hr : r < L.length) (hli : L[l]? = some i) (hri : L[r]? = some i) :
     L = L.take l ++ [i] ++ (L.drop (l + 1)).take (r - (l + 1)) ++ [i] ++ L.drop (r + 1) := by
@@ -359,6 +391,7 @@ theorem isCanonicalWord_iff_isRewriteIrreducible (w : FreeMonoid α) :
 /-- Every rule in `StepRule α` strictly decreases word length (`|r| + 1 = |l|`). -/
 theorem isLengthReducing_stepRule : PaperLib.FreeMonoid.IsLengthReducing (StepRule α) := by
   rintro _ _ (⟨i, s, _, rfl, rfl⟩ | ⟨i, s, _, rfl, rfl⟩) <;> simp
+
 /-- The deletion rewriting system `StepRule α` is terminating on `FreeMonoid α`. -/
 theorem isTerminatingSystem_stepRule : PaperLib.FreeMonoid.IsTerminatingSystem (StepRule α) :=
   isLengthReducing_stepRule.isTerminatingSystem
@@ -366,7 +399,9 @@ theorem isTerminatingSystem_stepRule : PaperLib.FreeMonoid.IsTerminatingSystem (
 private def IsIdxDel (dir : Bool) (L : List α) (l r : ℕ) : Prop :=
   l < r ∧ r < L.length ∧ ∃ i : α, L[l]? = some i ∧ L[r]? = some i ∧
     ∀ m x, l < m → m < r → L[m]? = some x → (if dir then x < i else i < x)
+
 private def delIdx (dir : Bool) (l r : ℕ) : ℕ := if dir then r else l
+
 private lemma factor_isIdxDel (dir : Bool) (i : α) (p s q : List α)
     (hs : ∀ x ∈ s, if dir then x < i else i < x) :
     IsIdxDel dir (p ++ [i] ++ s ++ [i] ++ q) p.length (p.length + 1 + s.length) := by
@@ -382,6 +417,7 @@ private lemma factor_isIdxDel (dir : Bool) (i : α) (p s q : List α)
     rw [h3, List.getElem?_append_right (by simp; omega),
       List.getElem?_append_left (by simp; omega)] at hmx
     exact hs x (List.mem_of_getElem? hmx)
+
 private lemma step_to_isIdxDel {u v : FreeMonoid α} (h : Step α u v) :
     ∃ (dir : Bool) (l r : ℕ),
       IsIdxDel dir u.toList l r ∧ v.toList = u.toList.eraseIdx (delIdx dir l r) := by
@@ -407,6 +443,7 @@ private lemma step_to_isIdxDel {u v : FreeMonoid α} (h : Step α u v) :
     rw [hL]; simpa only [delIdx, Bool.false_eq_true, ↓reduceIte, FreeMonoid.toList_mul,
       FreeMonoid.toList_of, List.append_assoc] using
         (eraseIdx_append_cons p.toList i (s.toList ++ ([i] ++ q.toList))).symm
+
 private lemma isIdxDel_to_step {dir : Bool} {L : List α} {l r : ℕ} (h : IsIdxDel dir L l r) :
     Step α (FreeMonoid.ofList L) (FreeMonoid.ofList (L.eraseIdx (delIdx dir l r))) := by
   rcases h with ⟨hl, hr, i, hli, hri, hmid⟩
@@ -442,6 +479,7 @@ private lemma isIdxDel_to_step {dir : Bool} {L : List α} {l r : ℕ} (h : IsIdx
       rw [hL]; simp only [List.append_assoc, List.cons_append, List.nil_append]
     rw [FreeMonoid.toList_ofList, hidx, hL2, eraseIdx_append_cons]
     simp only [FreeMonoid.toList_mul, FreeMonoid.toList_of, List.append_assoc]
+
 private lemma isIdxDel_eraseIdx_of_ne {dir : Bool} {L : List α} {l r k : ℕ}
     (h : IsIdxDel dir L l r) (hk : k < L.length) (hkl : k ≠ l) (hkr : k ≠ r) :
     IsIdxDel dir (L.eraseIdx k) (if l < k then l else l - 1) (if r < k then r else r - 1) ∧
@@ -454,6 +492,7 @@ private lemma isIdxDel_eraseIdx_of_ne {dir : Bool} {L : List α} {l r k : ℕ}
   intro m' x hml' hmr' hm'; rw [getElem?_eraseIdx] at hm'; split_ifs at hm' with hmk
   · exact hmid m' x (by split_ifs at hml' <;> omega) (by split_ifs at hmr' <;> omega) hm'
   · exact hmid (m' + 1) x (by split_ifs at hml' <;> omega) (by split_ifs at hmr' <;> omega) hm'
+
 private lemma isIdxDel_middle_ne {dir : Bool} {L : List α} {l r m : ℕ} {i : α}
     (h : IsIdxDel dir L l r) (hli : L[l]? = some i) (hml : l < m) (hmr : m < r) :
     L[m]? ≠ some i := by
@@ -461,6 +500,7 @@ private lemma isIdxDel_middle_ne {dir : Bool} {L : List α} {l r m : ℕ} {i : �
   obtain rfl : i' = i := Option.some.inj (hli'.symm.trans hli)
   intro hmi; have hlt := hmid m i' hml hmr hmi
   cases dir <;> simp only [Bool.false_eq_true, ↓reduceIte] at hlt <;> exact lt_irrefl _ hlt
+
 private lemma isIdxDel_erase_mid {dir : Bool} {L : List α} {l₁ m r₂ : ℕ}
     (h₁ : IsIdxDel dir L l₁ m) (h₂ : IsIdxDel dir L m r₂) :
     IsIdxDel dir (L.eraseIdx m) l₁ (r₂ - 1) := by
@@ -474,6 +514,7 @@ private lemma isIdxDel_erase_mid {dir : Bool} {L : List α} {l₁ m r₂ : ℕ}
     simp only [getElem?_eraseIdx, hnot, ↓reduceIte]; convert hr₂i using 2; omega
   · intro k x hkl hkr hk; rw [getElem?_eraseIdx] at hk; split_ifs at hk with hkm
     exacts [hmid₁ k x hkl hkm hk, hmid₂ (k + 1) x (by omega) (by omega) hk]
+
 private lemma join_overlap_chain {dir₁ dir₂ : Bool} {L : List α} {l₁ m r₂ : ℕ}
     (h₁ : IsIdxDel dir₁ L l₁ m) (h₂ : IsIdxDel dir₂ L m r₂)
     (hneq : delIdx dir₁ l₁ m ≠ delIdx dir₂ m r₂)
@@ -502,6 +543,7 @@ private lemma join_overlap_chain {dir₁ dir₂ : Bool} {L : List α} {l₁ m r�
     have hs₁ := isIdxDel_to_step (isIdxDel_erase_mid h₁ h₂)
     simp only [delIdx, ↓reduceIte, ← eraseIdx_comm hmr₂] at hs₁
     exact ⟨_, .single hs₁, .single hs₂⟩
+
 private lemma join_of_lt_left {dir₁ dir₂ : Bool} {L : List α} {l₁ r₁ l₂ r₂ : ℕ} {i : α}
     (h₁ : IsIdxDel dir₁ L l₁ r₁) (h₂ : IsIdxDel dir₂ L l₂ r₂)
     (hl₁i : L[l₁]? = some i) (hl₂i : L[l₂]? = some i) (hlt : l₁ < l₂)
@@ -599,16 +641,19 @@ theorem isLocallyConfluentSystem_stepRule :
             (eraseIdx_succ_eq_of_getElem?_eq hl₁i hr₁i).symm, absurd rfl hidx]
         rw [herase]; exact PaperLib.FreeMonoid.RewriteJoinable.refl _
       · exact (join_of_lt_left h₂ h₁ hl₂i hl₁i hgt (Ne.symm hidx) (by tauto)).symm
+
 /-- **Convergence of Kiselman deletion**: `StepRule α` is a convergent string rewriting system on
 `FreeMonoid α`. -/
 theorem isConvergentSystem_stepRule : PaperLib.FreeMonoid.IsConvergentSystem (StepRule α) :=
   .of_isLocallyConfluentSystem isTerminatingSystem_stepRule isLocallyConfluentSystem_stepRule
+
 private lemma kiselmanRel_imp_stepRule {l r : FreeMonoid α}
     (h : KiselmanRel α l r) : StepRule α l r := by
   cases h with
   | idem i => exact Or.inl ⟨i, 1, by simp, by simp, by simp⟩
   | aba_of_gt hji => exact Or.inl ⟨_, FreeMonoid.of _, by simpa using hji, rfl, rfl⟩
   | bab_of_gt hji => exact Or.inr ⟨_, FreeMonoid.of _, by simpa using hji, rfl, rfl⟩
+
 /-- The congruence on `FreeMonoid α` generated by `StepRule α` coincides identically with
 `conGen (KiselmanRel α)`. -/
 theorem conGen_stepRule_eq : conGen (StepRule α) = conGen (KiselmanRel α) := by
@@ -617,13 +662,16 @@ theorem conGen_stepRule_eq : conGen (StepRule α) = conGen (KiselmanRel α) := b
   rintro _ _ (⟨i, s, hs, rfl, rfl⟩ | ⟨i, s, hs, rfl, rfl⟩)
   · rw [← mk_eq_mk_iff_conGen]; simpa only [map_mul, mk_of] using of_mul_mk_mul_of_of_forall_lt hs
   · rw [← mk_eq_mk_iff_conGen]; simpa only [map_mul, mk_of] using of_mul_mk_mul_of_of_forall_gt hs
+
 /-- Equality in `KiselmanMonoid α` coincides with Thue equivalence under `StepRule α`. -/
 theorem mk_eq_mk_iff_thueEquiv {u v : FreeMonoid α} :
     mk u = mk v ↔ PaperLib.FreeMonoid.ThueEquiv (StepRule α) u v := by
   rw [mk_eq_mk_iff_conGen, ← conGen_stepRule_eq, PaperLib.FreeMonoid.thueEquiv_iff_conGen]
+
 /-- Single-step deletion preserves the quotient image in `KiselmanMonoid α`. -/
 theorem mk_eq_of_step {u v : FreeMonoid α} (h : Step α u v) : mk u = mk v :=
   mk_eq_mk_iff_thueEquiv.mpr (.of_rewriteStep h)
+
 /-- Multi-step deletion derivation preserves the quotient image in `KiselmanMonoid α`. -/
 theorem mk_eq_of_stepsTo {u v : FreeMonoid α} (h : StepsTo α u v) : mk u = mk v :=
   mk_eq_mk_iff_thueEquiv.mpr (.of_rewritesTo h)
@@ -632,49 +680,64 @@ theorem mk_eq_of_stepsTo {u v : FreeMonoid α} (h : StepsTo α u v) : mk u = mk 
 @[expose]
 noncomputable def can (w : FreeMonoid α) : FreeMonoid α :=
   (isConvergentSystem_stepRule (α := α)).normalForm w
+
 /-- Definitional unfolding of `KiselmanMonoid.can`. -/
 theorem can_def (w : FreeMonoid α) :
     can w = (isConvergentSystem_stepRule (α := α)).normalForm w := rfl
+
 /-- For every word `w : FreeMonoid α`, `can w` is canonical. -/
 theorem isCanonicalWord_can (w : FreeMonoid α) : IsCanonicalWord (can w) :=
   (isCanonicalWord_iff_isRewriteIrreducible (can w)).mpr
     (isConvergentSystem_stepRule.isRewriteIrreducible_normalForm w)
+
 /-- Every word `w : FreeMonoid α` rewrites in zero or more deletion steps to `can w`. -/
 theorem stepsTo_can (w : FreeMonoid α) : StepsTo α w (can w) :=
   isConvergentSystem_stepRule.rewritesTo_normalForm w
+
 /-- A word `w` equals its canonical form `can w` if and only if `w` is canonical. -/
 theorem can_eq_self_iff_isCanonicalWord {w : FreeMonoid α} : can w = w ↔ IsCanonicalWord w :=
   isConvergentSystem_stepRule.normalForm_eq_self_iff.trans
     (isCanonicalWord_iff_isRewriteIrreducible w).symm
+
 /-- Every canonical word is fixed by `can`. -/
 theorem IsCanonicalWord.can_eq_self {w : FreeMonoid α} (hw : IsCanonicalWord w) : can w = w :=
   can_eq_self_iff_isCanonicalWord.mpr hw
+
 /-- Idempotence `can (can w) = can w` of the canonical-form operator. -/
 @[simp, grind =] theorem can_idem (w : FreeMonoid α) : can (can w) = can w :=
   isConvergentSystem_stepRule.normalForm_idem w
+
 /-- Every word `w` represents the same element of `KiselmanMonoid α` as `can w`. -/
 @[simp, grind =] theorem mk_can (w : FreeMonoid α) : mk (can w) = mk w :=
   (mk_eq_of_stepsTo (stepsTo_can w)).symm
+
 /-- **Word problem via canonical words**: `mk u = mk v ↔ can u = can v`. -/
 theorem mk_eq_mk_iff_can_eq {u v : FreeMonoid α} : mk u = mk v ↔ can u = can v :=
   mk_eq_mk_iff_thueEquiv.trans isConvergentSystem_stepRule.thueEquiv_iff_normalForm_eq
+
 /-- Symmetric form `can u = can v ↔ mk u = mk v`. -/
 theorem can_eq_can_iff_mk_eq_mk {u v : FreeMonoid α} : can u = can v ↔ mk u = mk v :=
   mk_eq_mk_iff_can_eq.symm
+
 /-- Left multiplicative absorption `can (can u * v) = can (u * v)`. -/
 @[simp, grind =] theorem can_mul_can_left (u v : FreeMonoid α) : can (can u * v) = can (u * v) :=
   isConvergentSystem_stepRule.normalForm_mul_left u v
+
 /-- Right multiplicative absorption `can (u * can v) = can (u * v)`. -/
 @[simp, grind =] theorem can_mul_can_right (u v : FreeMonoid α) : can (u * can v) = can (u * v) :=
   isConvergentSystem_stepRule.normalForm_mul_right u v
+
 /-- Canonical form of the empty word `1` is `1`. -/
 @[simp, grind =] theorem can_one : can (1 : FreeMonoid α) = 1 := isCanonicalWord_one.can_eq_self
+
 /-- Canonical form of a single generator `FreeMonoid.of i` is itself. -/
 @[simp, grind =] theorem can_of (i : α) : can (FreeMonoid.of i) = FreeMonoid.of i :=
   (isCanonicalWord_of i).can_eq_self
+
 /-- Length bound `|can w| ≤ |w|` for every word `w : FreeMonoid α`. -/
 theorem can_length_le (w : FreeMonoid α) : (can w).toList.length ≤ w.toList.length :=
   isLengthReducing_stepRule.length_le_of_rewritesTo (stepsTo_can w)
+
 /-- Strict length decrease `|can w| < |w|` whenever `w` is not canonical. -/
 theorem can_length_lt_of_not_isCanonicalWord {w : FreeMonoid α}
     (hw : ¬ IsCanonicalWord w) : (can w).toList.length < w.toList.length := by
@@ -682,6 +745,7 @@ theorem can_length_lt_of_not_isCanonicalWord {w : FreeMonoid α}
   · exact absurd (can_eq_self_iff_isCanonicalWord.mp heq.symm) hw
   · exact Nat.lt_of_le_of_lt (isLengthReducing_stepRule.length_le_of_rewritesTo hrest)
       (isLengthReducing_stepRule.length_lt_of_rewriteStep hstep)
+
 /-- A word `v ∈ equivClass w` has minimal length in `equivClass w` if and only if `v = can w`. -/
 theorem minimal_length_mem_equivClass_iff_eq_can {w v : FreeMonoid α} (hv : v ∈ equivClass w) :
     (∀ u ∈ equivClass w, v.toList.length ≤ u.toList.length) ↔ v = can w := by
@@ -693,6 +757,7 @@ theorem minimal_length_mem_equivClass_iff_eq_can {w v : FreeMonoid α} (hv : v �
   have hlt : (can w).toList.length < v.toList.length :=
     hcan_eq ▸ can_length_lt_of_not_isCanonicalWord hnot
   have hle := hmin (can w) (by simp); omega
+
 /-- A word `v ∈ equivClass w` has minimal length in `equivClass w` iff `v` is canonical. -/
 theorem minimal_length_mem_equivClass_iff_isCanonicalWord {w v : FreeMonoid α}
     (hv : v ∈ equivClass w) :
@@ -700,6 +765,7 @@ theorem minimal_length_mem_equivClass_iff_isCanonicalWord {w v : FreeMonoid α}
   rw [minimal_length_mem_equivClass_iff_eq_can hv]
   have hcan_eq : can v = can w := mk_eq_mk_iff_can_eq.mp hv
   exact ⟨fun h ↦ h ▸ isCanonicalWord_can w, fun hc ↦ hc.can_eq_self.symm.trans hcan_eq⟩
+
 /-- **Kudryavtseva–Mazorchuk Unique Minimal-Length Theorem**: every equivalence class
 `equivClass w` contains a unique word of minimal length (namely `can w`). -/
 theorem existsUnique_minimal_length_mem_equivClass (w : FreeMonoid α) :
@@ -712,27 +778,35 @@ theorem existsUnique_minimal_length_mem_equivClass (w : FreeMonoid α) :
 @[expose]
 noncomputable def toCanonicalWord (x : KiselmanMonoid α) : FreeMonoid α :=
   liftQuot can (fun _ _ h ↦ mk_eq_mk_iff_can_eq.mp h) x
+
 /-- Definitional unfolding of `KiselmanMonoid.toCanonicalWord`. -/
 theorem toCanonicalWord_def (x : KiselmanMonoid α) :
     x.toCanonicalWord = liftQuot can (fun _ _ h ↦ mk_eq_mk_iff_can_eq.mp h) x := rfl
+
 /-- `toCanonicalWord` of `mk w` equals `can w`. -/
 @[simp, grind =] theorem toCanonicalWord_mk (w : FreeMonoid α) :
     (mk w).toCanonicalWord = can w := rfl
+
 /-- Quotient projection `mk` is a left inverse to `toCanonicalWord`. -/
 @[simp, grind =] theorem mk_toCanonicalWord (x : KiselmanMonoid α) : mk x.toCanonicalWord = x := by
   induction x with | _ w => exact mk_can w
+
 /-- Canonical word of `1 : KiselmanMonoid α` is `1`. -/
 @[simp, grind =] theorem toCanonicalWord_one : (1 : KiselmanMonoid α).toCanonicalWord = 1 := can_one
+
 /-- Canonical word of `of i : KiselmanMonoid α` is `FreeMonoid.of i`. -/
 @[simp, grind =] theorem toCanonicalWord_of (i : α) :
     (of i).toCanonicalWord = FreeMonoid.of i := can_of i
+
 /-- For every `x : KiselmanMonoid α`, `x.toCanonicalWord` is a canonical word. -/
 theorem isCanonicalWord_toCanonicalWord (x : KiselmanMonoid α) :
     IsCanonicalWord x.toCanonicalWord := by
   induction x with | _ w => exact isCanonicalWord_can w
+
 /-- Injectivity of `toCanonicalWord : KiselmanMonoid α → FreeMonoid α`. -/
 theorem toCanonicalWord_injective : Function.Injective (toCanonicalWord (α := α)) := by
   intro x y h; rw [← mk_toCanonicalWord x, ← mk_toCanonicalWord y, h]
+
 /-- Equality characterization via `toCanonicalWord`. -/
 @[simp, grind =] theorem toCanonicalWord_inj {x y : KiselmanMonoid α} :
     x.toCanonicalWord = y.toCanonicalWord ↔ x = y := toCanonicalWord_injective.eq_iff
@@ -746,12 +820,15 @@ noncomputable def canonicalEquiv :
   invFun x := ⟨x.toCanonicalWord, isCanonicalWord_toCanonicalWord x⟩
   left_inv w := Subtype.ext w.2.can_eq_self
   right_inv x := mk_toCanonicalWord x
+
 /-- Definitional unfolding of `KiselmanMonoid.canonicalEquiv`. -/
 theorem canonicalEquiv_def (w : {w : FreeMonoid α // IsCanonicalWord w}) :
     canonicalEquiv w = mk w.1 := rfl
+
 /-- Evaluation of `KiselmanMonoid.canonicalEquiv` on a canonical word. -/
 @[simp, grind =] theorem canonicalEquiv_apply (w : {w : FreeMonoid α // IsCanonicalWord w}) :
     canonicalEquiv w = mk w.1 := rfl
+
 /-- Underlying word of `(KiselmanMonoid.canonicalEquiv).symm x` is `x.toCanonicalWord`. -/
 @[simp, grind =] theorem canonicalEquiv_symm_apply (x : KiselmanMonoid α) :
     (canonicalEquiv.symm x).1 = x.toCanonicalWord := rfl
@@ -764,10 +841,12 @@ theorem sublist_of_step {u v : FreeMonoid α} (h : Step α u v) : v.toList <+ u.
       (List.Sublist.cons_cons i (List.Sublist.append_left (List.sublist_cons_self i q.toList) _)) _
   · simp only [FreeMonoid.toList_mul, FreeMonoid.toList_of, List.append_assoc]
     exact List.Sublist.append_left (List.sublist_cons_self i (s.toList ++ ([i] ++ q.toList))) _
+
 /-- Multi-step deletion derivations produce scattered subwords (`List.Sublist`). -/
 theorem sublist_of_stepsTo {u v : FreeMonoid α} (h : StepsTo α u v) : v.toList <+ u.toList := by
   induction h with | refl => exact List.Sublist.refl _ | tail _ hs ih =>
     exact (sublist_of_step hs).trans ih
+
 /-- For every word `w : FreeMonoid α`, `(can w).toList` is a scattered subword of `w.toList`. -/
 theorem can_sublist (w : FreeMonoid α) : (can w).toList <+ w.toList :=
   sublist_of_stepsTo (stepsTo_can w)
@@ -788,13 +867,16 @@ private lemma mem_toList_iff_of_step {u v : FreeMonoid α} (h : Step α u v) (a 
 theorem toFinset_eq_of_step {u v : FreeMonoid α} (h : Step α u v) :
     v.toList.toFinset = u.toList.toFinset := by
   ext a; simp only [List.mem_toFinset]; exact mem_toList_iff_of_step h a
+
 /-- Multi-step deletion derivations preserve the `Finset` of occurring letters. -/
 theorem toFinset_eq_of_stepsTo {u v : FreeMonoid α} (h : StepsTo α u v) :
     v.toList.toFinset = u.toList.toFinset := by
   induction h with | refl => rfl | tail _ hstep ih => exact (toFinset_eq_of_step hstep).trans ih
+
 /-- Canonical reduction preserves the `Finset` of occurring letters. -/
 @[simp, grind =] theorem toFinset_can (w : FreeMonoid α) :
     (can w).toList.toFinset = w.toList.toFinset := toFinset_eq_of_stepsTo (stepsTo_can w)
+
 /-- A letter occurs in `can w` if and only if it occurs in `w`. -/
 @[simp, grind =] theorem mem_can_toList_iff {w : FreeMonoid α} {i : α} :
     i ∈ (can w).toList ↔ i ∈ w.toList := by
@@ -804,31 +886,39 @@ theorem toFinset_eq_of_stepsTo {u v : FreeMonoid α} (h : StepsTo α u v) :
 of generators occurring in `x.toCanonicalWord`. -/
 @[expose]
 noncomputable def content (x : KiselmanMonoid α) : Finset α := x.toCanonicalWord.toList.toFinset
+
 /-- Definitional unfolding of `KiselmanMonoid.content`. -/
 theorem content_def (x : KiselmanMonoid α) : x.content = x.toCanonicalWord.toList.toFinset := rfl
+
 /-- Content of `mk w` equals `w.toList.toFinset`. -/
 @[simp, grind =] theorem content_mk (w : FreeMonoid α) : (mk w).content = w.toList.toFinset := by
   rw [content_def, toCanonicalWord_mk, toFinset_can]
+
 /-- Content of the identity element `1` is `∅`. -/
 @[simp, grind =] theorem content_one : (1 : KiselmanMonoid α).content = ∅ := by
   rw [content_def, toCanonicalWord_one]; simp
+
 /-- Content of a generator `of i` is `{i}`. -/
 @[simp, grind =] theorem content_of (i : α) : (of i).content = {i} := by
   rw [content_def, toCanonicalWord_of]; simp
+
 /-- **Content homomorphism property**: `(x * y).content = x.content ∪ y.content`. -/
 @[simp, grind =] theorem content_mul (x y : KiselmanMonoid α) :
     (x * y).content = x.content ∪ y.content := by
   induction x with | _ u => induction y with | _ v =>
     rw [← map_mul, content_mk, content_mk, content_mk, FreeMonoid.toList_mul, List.toFinset_append]
+
 /-- An element `x : KiselmanMonoid α` has empty content if and only if `x = 1`. -/
 @[simp, grind =] theorem content_eq_empty_iff {x : KiselmanMonoid α} : x.content = ∅ ↔ x = 1 := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ content_one⟩
   rw [content_def, List.toFinset_eq_empty_iff] at h
   have hw : x.toCanonicalWord = 1 := FreeMonoid.ext h
   rw [← mk_toCanonicalWord x, hw, map_one]
+
 /-- Membership in `x.content` coincides with letter occurrence in `x.toCanonicalWord.toList`. -/
 theorem mem_content_iff {x : KiselmanMonoid α} {i : α} :
     i ∈ x.content ↔ i ∈ x.toCanonicalWord.toList := List.mem_toFinset
+
 /-- Surjectivity of `content : KiselmanMonoid α → Finset α`. -/
 theorem content_surjective : Function.Surjective (content (α := α)) := fun s ↦
   ⟨mk (FreeMonoid.ofList s.toList), by simp⟩
@@ -881,10 +971,12 @@ private lemma step_map_orderEmb {β : Type v} [LinearOrder β] (e : β ↪o α)
       Or.inr ⟨?_, by simp only [map_mul, FreeMonoid.map_of]⟩⟩
     intro j hj; rw [FreeMonoid.toList_map, List.mem_map] at hj
     rcases hj with ⟨b', hb', rfl⟩; exact e.lt_iff_lt.mpr (hs b' hb')
+
 private lemma stepsTo_map_orderEmb {β : Type v} [LinearOrder β] (e : β ↪o α)
     {u v : FreeMonoid β} (h : StepsTo β u v) :
     StepsTo α (FreeMonoid.map e u) (FreeMonoid.map e v) := by
   induction h with | refl => exact .refl _ | tail _ hs ih => exact ih.tail (step_map_orderEmb e hs)
+
 /-- Canonical reduction commutes with `FreeMonoid.map e` for any order embedding `e : β ↪o α`. -/
 @[simp, grind =] theorem can_map {β : Type v} [LinearOrder β] (e : β ↪o α) (w : FreeMonoid β) :
     can (FreeMonoid.map e w) = FreeMonoid.map e (can w) :=
@@ -892,10 +984,12 @@ private lemma stepsTo_map_orderEmb {β : Type v} [LinearOrder β] (e : β ↪o �
     (stepsTo_map_orderEmb e (stepsTo_can w))
     ((isCanonicalWord_iff_isRewriteIrreducible _).mp
       ((isCanonicalWord_map_iff e).mpr (isCanonicalWord_can w)))).symm
+
 /-- `toCanonicalWord` intertwines `mapEmb e` with `FreeMonoid.map e` for any `e : β ↪o α`. -/
 @[simp, grind =] theorem toCanonicalWord_mapEmb {β : Type v} [LinearOrder β] (e : β ↪o α)
     (x : KiselmanMonoid β) : (mapEmb e x).toCanonicalWord = FreeMonoid.map e x.toCanonicalWord := by
   induction x with | _ w => simp
+
 /-- **Injectivity of functorial maps along order embeddings**: for every `e : β ↪o α`,
 `mapEmb e : KiselmanMonoid β →* KiselmanMonoid α` is injective. -/
 theorem mapEmb_injective {β : Type v} [LinearOrder β] (e : β ↪o α) :
@@ -905,6 +999,7 @@ theorem mapEmb_injective {β : Type v} [LinearOrder β] (e : β ↪o α) :
     rw [← toCanonicalWord_mapEmb, ← toCanonicalWord_mapEmb, h]
   exact FreeMonoid.ext ((List.map_injective_iff.mpr e.injective)
     (by simpa only [FreeMonoid.toList_map] using congr_arg FreeMonoid.toList hmap))
+
 private lemma mk_mem_closure_image_of_of_forall_mem {S : Set α} {w : FreeMonoid α}
     (hw : ∀ a ∈ w.toList, a ∈ S) : mk w ∈ Submonoid.closure (of '' S) := by
   induction w with
@@ -913,6 +1008,7 @@ private lemma mk_mem_closure_image_of_of_forall_mem {S : Set α} {w : FreeMonoid
   | mul u v hu hv =>
     simp only [FreeMonoid.toList_mul, List.mem_append] at hw; rw [map_mul]
     exact Submonoid.mul_mem _ (hu fun a ha ↦ hw a (Or.inl ha)) (hv fun a ha ↦ hw a (Or.inr ha))
+
 /-- An element `x : KiselmanMonoid α` belongs to the submonoid generated by `of '' S` (`S : Set α`)
 if and only if `(x.content : Set α) ⊆ S`. -/
 theorem mem_closure_image_of_iff {S : Set α} {x : KiselmanMonoid α} :
@@ -927,6 +1023,7 @@ theorem mem_closure_image_of_iff {S : Set α} {x : KiselmanMonoid α} :
   · intro hsub; rw [← mk_toCanonicalWord x]
     exact mk_mem_closure_image_of_of_forall_mem fun a ha ↦
       hsub (Finset.mem_coe.mpr (mem_content_iff.mpr ha))
+
 /-- Every image under `mapEmb (OrderEmbedding.subtype (· ∈ S))` lies in
 `Submonoid.closure (of '' S)`. -/
 theorem mapEmb_subtype_mem_closure (S : Set α) (y : KiselmanMonoid ↥S) :
@@ -953,10 +1050,12 @@ noncomputable def submonoidClosureEquiv (S : Set α) :
           · rintro _ ⟨a, ha, rfl⟩; exact ⟨of ⟨a, ha⟩, rfl⟩
           · rintro _ _ _ _ ⟨y₁, rfl⟩ ⟨y₂, rfl⟩; exact ⟨y₁ * y₂, map_mul _ y₁ y₂⟩
         exact ⟨y, rfl⟩⟩).symm
+
 /-- Coercion of `(submonoidClosureEquiv S).symm y` into `KiselmanMonoid α` is `mapEmb`. -/
 @[simp, grind =] theorem coe_submonoidClosureEquiv_symm (S : Set α) (y : KiselmanMonoid ↥S) :
     ((submonoidClosureEquiv S).symm y : KiselmanMonoid α) =
       mapEmb (OrderEmbedding.subtype (· ∈ S)) y := rfl
+
 /-- `submonoidClosureEquiv S` sends generator `of a` (`a ∈ S`) to `of ⟨a, ha⟩`. -/
 @[simp, grind =] theorem submonoidClosureEquiv_of (S : Set α) (a : α) (ha : a ∈ S) :
     submonoidClosureEquiv S ⟨of a, Submonoid.subset_closure ⟨a, ha, rfl⟩⟩ = of ⟨a, ha⟩ := by
@@ -968,10 +1067,12 @@ subset `I : Finset α` and `KiselmanMonoid (Fin I.card)`. -/
 noncomputable def finsetClosureEquiv (I : Finset α) :
     ↥(Submonoid.closure (of '' (I : Set α))) ≃* KiselmanMonoid (Fin I.card) :=
   (submonoidClosureEquiv (I : Set α)).trans (mapOrderIso (I.orderIsoOfFin rfl).symm)
+
 /-- Definitional unfolding of `KiselmanMonoid.finsetClosureEquiv`. -/
 theorem finsetClosureEquiv_def (I : Finset α) :
     finsetClosureEquiv I =
       (submonoidClosureEquiv (I : Set α)).trans (mapOrderIso (I.orderIsoOfFin rfl).symm) := rfl
+
 /-- Inverse of `finsetClosureEquiv I` sends `of i` to `of (I.orderEmbOfFin rfl i)`. -/
 @[simp, grind =] theorem coe_finsetClosureEquiv_symm_of (I : Finset α) (i : Fin I.card) :
     (((finsetClosureEquiv I).symm (of i) : ↥(Submonoid.closure (of '' (I : Set α)))) :
@@ -999,6 +1100,7 @@ private lemma isCanonicalWord_map_ofDual_iff {β : Type v} [LinearOrder β] {w :
     induction w with | one => rfl | of _ => rfl | mul _ _ hx hy => simp [hx, hy]
   exact ⟨isCanonicalWord_of_map_anti OrderDual.ofDual fun _ _ ↦ Iff.rfl,
     fun hw ↦ isCanonicalWord_of_map_anti OrderDual.toDual (fun _ _ ↦ Iff.rfl) (hinv.symm ▸ hw)⟩
+
 /-- Mapping a word along an order-reversing bijection `e : α ≃o βᵒᵈ` preserves and reflects
 canonical words. -/
 theorem isCanonicalWord_map_orderDual_iff {β : Type v} [LinearOrder β] (e : α ≃o βᵒᵈ)
@@ -1008,6 +1110,7 @@ theorem isCanonicalWord_map_orderDual_iff {β : Type v} [LinearOrder β] (e : α
       FreeMonoid.map OrderDual.ofDual (FreeMonoid.map e.toOrderEmbedding w) := by
     induction w with | one => rfl | of _ => rfl | mul _ _ hu hv => simp [hu, hv]
   rw [hcomp, isCanonicalWord_map_ofDual_iff, isCanonicalWord_map_iff e.toOrderEmbedding]
+
 /-- Letterwise reversal `Fin.rev` on `FreeMonoid (Fin n)` preserves and reflects canonical words. -/
 theorem isCanonicalWord_map_finRev_iff {n : ℕ} {w : FreeMonoid (Fin n)} :
     IsCanonicalWord (FreeMonoid.map Fin.rev w) ↔ IsCanonicalWord w :=

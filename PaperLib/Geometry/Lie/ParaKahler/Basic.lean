@@ -88,10 +88,13 @@ theorem paraKahlerOmega_def (g : LinearMap.BilinForm R G) (K : Module.End R G) :
 
 @[simp, grind =] theorem paraKahlerOmega_apply (g : LinearMap.BilinForm R G)
     (K : Module.End R G) (u v : G) : paraKahlerOmega g K u v = g (K u) v := rfl
+
 @[simp, grind =] theorem paraKahlerOmega_zero_left (K : Module.End R G) :
     paraKahlerOmega (0 : LinearMap.BilinForm R G) K = 0 := by ext; simp
+
 @[simp, grind =] theorem paraKahlerOmega_zero_right (g : LinearMap.BilinForm R G) :
     paraKahlerOmega g (0 : Module.End R G) = 0 := by ext; simp
+
 @[simp, grind =] theorem paraKahlerOmega_id (g : LinearMap.BilinForm R G) :
     paraKahlerOmega g LinearMap.id = g := by ext; simp
 
@@ -120,11 +123,14 @@ variable {R G : Type*} [CommRing R] [AddCommGroup G] [Module R G]
 
 /-- The `+1`-eigensubmodule `ker (K - LinearMap.id)` of `K : Module.End R G`. -/
 def posEigenSubmodule (K : Module.End R G) : Submodule R G := LinearMap.ker (K - LinearMap.id)
+
 /-- The `-1`-eigensubmodule `ker (K + LinearMap.id)` of `K : Module.End R G`. -/
 def negEigenSubmodule (K : Module.End R G) : Submodule R G := LinearMap.ker (K + LinearMap.id)
+
 /-- Definitional unfolding of `LinearMap.posEigenSubmodule`. -/
 theorem posEigenSubmodule_def (K : Module.End R G) :
     posEigenSubmodule K = LinearMap.ker (K - LinearMap.id) := rfl
+
 /-- Definitional unfolding of `LinearMap.negEigenSubmodule`. -/
 theorem negEigenSubmodule_def (K : Module.End R G) :
     negEigenSubmodule K = LinearMap.ker (K + LinearMap.id) := rfl
@@ -234,13 +240,19 @@ theorem nijenhuisTorsion_eq_zero_of_commBracket {A : Module.End R G}
 namespace IsParaKahlerLieAlgebra
 
 theorem isLieBracket (h : IsParaKahlerLieAlgebra bracket g conn K) : IsLieBracket bracket := h.1.1
+
 theorem isSymm (h : IsParaKahlerLieAlgebra bracket g conn K) : g.IsSymm := h.1.2.1
+
 theorem nondegenerate (h : IsParaKahlerLieAlgebra bracket g conn K) : g.Nondegenerate := h.1.2.2
+
 theorem comp_self (h : IsParaKahlerLieAlgebra bracket g conn K) : K ∘ₗ K = LinearMap.id := h.2.2.1
+
 theorem apply_apply (h : IsParaKahlerLieAlgebra bracket g conn K) (u : G) : K (K u) = u := by
   simpa [LinearMap.comp_apply] using LinearMap.congr_fun h.comp_self u
+
 theorem skew_metric (h : IsParaKahlerLieAlgebra bracket g conn K) (u v : G) :
     g (K u) v + g u (K v) = 0 := h.2.2.2.1 u v
+
 theorem leftMul_comm (h : IsParaKahlerLieAlgebra bracket g conn K) (u v : G) :
     conn u (K v) = K (conn u v) := h.2.2.2.2 u v
 
@@ -250,6 +262,7 @@ def toLinearEquiv (h : IsParaKahlerLieAlgebra bracket g conn K) : G ≃ₗ[R] G 
 
 @[simp, grind =] theorem toLinearEquiv_apply (h : IsParaKahlerLieAlgebra bracket g conn K)
     (u : G) : h.toLinearEquiv u = K u := rfl
+
 @[simp, grind =] theorem toLinearEquiv_symm_apply (h : IsParaKahlerLieAlgebra bracket g conn K)
     (u : G) : h.toLinearEquiv.symm u = K u := rfl
 
@@ -756,17 +769,23 @@ variable {bracket g conn K J}
 namespace IsHyperParaKahlerLieAlgebra
 theorem isParaKahler (h : IsHyperParaKahlerLieAlgebra bracket g conn K J) :
     IsParaKahlerLieAlgebra bracket g conn K := h.1
+
 theorem comp_J_self (h : IsHyperParaKahlerLieAlgebra bracket g conn K J) :
     J ∘ₗ J = -LinearMap.id := h.2.1
+
 theorem apply_J_apply (h : IsHyperParaKahlerLieAlgebra bracket g conn K J) (u : G) :
     J (J u) = -u := by
   simpa [LinearMap.comp_apply] using LinearMap.congr_fun h.comp_J_self u
+
 theorem J_comp_K (h : IsHyperParaKahlerLieAlgebra bracket g conn K J) :
     J ∘ₗ K = -(K ∘ₗ J) := h.2.2.1
+
 theorem K_comp_J (h : IsHyperParaKahlerLieAlgebra bracket g conn K J) :
     K ∘ₗ J = -(J ∘ₗ K) := neg_eq_iff_eq_neg.mp h.J_comp_K.symm
+
 theorem skew_J (h : IsHyperParaKahlerLieAlgebra bracket g conn K J) (u v : G) :
     g (J u) v + g u (J v) = 0 := h.2.2.2.1 u v
+
 theorem leftMul_comm_J (h : IsHyperParaKahlerLieAlgebra bracket g conn K J) (u v : G) :
     conn u (J v) = J (conn u v) := h.2.2.2.2 u v
 

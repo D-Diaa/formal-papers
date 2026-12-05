@@ -52,14 +52,17 @@ variable {V W : Type*} {G G₁ G₂ : SimpleGraph V} {H : SimpleGraph W}
 def IsSeparationTriple (G : SimpleGraph V) (k : ℕ) (V₁ S V₂ : Set V) : Prop :=
   S.Finite ∧ S.ncard ≤ k ∧ Disjoint V₁ S ∧ Disjoint V₁ V₂ ∧ Disjoint S V₂ ∧
     V₁ ∪ S ∪ V₂ = Set.univ ∧ ∀ ⦃u v : V⦄, u ∈ V₁ → v ∈ V₂ → ¬ G.Adj u v
+
 lemma isSeparationTriple_def (G : SimpleGraph V) (k : ℕ) (V₁ S V₂ : Set V) :
     G.IsSeparationTriple k V₁ S V₂ = (S.Finite ∧ S.ncard ≤ k ∧ Disjoint V₁ S ∧
       Disjoint V₁ V₂ ∧ Disjoint S V₂ ∧ V₁ ∪ S ∪ V₂ = Set.univ ∧
       ∀ ⦃u v : V⦄, u ∈ V₁ → v ∈ V₂ → ¬ G.Adj u v) := rfl
+
 @[simp, grind =] lemma isSeparationTriple_iff :
     G.IsSeparationTriple k V₁ S V₂ ↔ S.Finite ∧ S.ncard ≤ k ∧ Disjoint V₁ S ∧
       Disjoint V₁ V₂ ∧ Disjoint S V₂ ∧ V₁ ∪ S ∪ V₂ = Set.univ ∧
       ∀ ⦃u v : V⦄, u ∈ V₁ → v ∈ V₂ → ¬ G.Adj u v := Iff.rfl
+
 /-- On a finite vertex type, the finiteness conjunct of `IsSeparationTriple` is automatic. -/
 theorem isSeparationTriple_iff_of_finite [Finite V] :
     G.IsSeparationTriple k V₁ S V₂ ↔ S.ncard ≤ k ∧ Disjoint V₁ S ∧
@@ -67,15 +70,21 @@ theorem isSeparationTriple_iff_of_finite [Finite V] :
       ∀ ⦃u v : V⦄, u ∈ V₁ → v ∈ V₂ → ¬ G.Adj u v := by simp [Set.toFinite S]
 
 theorem IsSeparationTriple.finite_sep (h : G.IsSeparationTriple k V₁ S V₂) : S.Finite := h.1
+
 theorem IsSeparationTriple.ncard_le (h : G.IsSeparationTriple k V₁ S V₂) : S.ncard ≤ k := h.2.1
+
 theorem IsSeparationTriple.disjoint_left_sep (h : G.IsSeparationTriple k V₁ S V₂) :
     Disjoint V₁ S := h.2.2.1
+
 theorem IsSeparationTriple.disjoint_left_right (h : G.IsSeparationTriple k V₁ S V₂) :
     Disjoint V₁ V₂ := h.2.2.2.1
+
 theorem IsSeparationTriple.disjoint_sep_right (h : G.IsSeparationTriple k V₁ S V₂) :
     Disjoint S V₂ := h.2.2.2.2.1
+
 theorem IsSeparationTriple.union_eq_univ (h : G.IsSeparationTriple k V₁ S V₂) :
     V₁ ∪ S ∪ V₂ = Set.univ := h.2.2.2.2.2.1
+
 theorem IsSeparationTriple.not_adj (h : G.IsSeparationTriple k V₁ S V₂) {u v : V}
     (hu : u ∈ V₁) (hv : v ∈ V₂) : ¬ G.Adj u v := h.2.2.2.2.2.2 hu hv
 
@@ -85,16 +94,19 @@ theorem IsSeparationTriple.symm (h : G.IsSeparationTriple k V₁ S V₂) :
   ⟨h.finite_sep, h.ncard_le, h.disjoint_sep_right.symm, h.disjoint_left_right.symm,
     h.disjoint_left_sep.symm, by rw [← h.union_eq_univ]; ext x; simp only [Set.mem_union]; tauto,
     fun _ _ hu hv hadj ↦ h.not_adj hv hu hadj.symm⟩
+
 /-- Width monotonicity of `SimpleGraph.IsSeparationTriple`. -/
 theorem IsSeparationTriple.mono (h : G.IsSeparationTriple k V₁ S V₂) (hkm : k ≤ m) :
     G.IsSeparationTriple m V₁ S V₂ :=
   ⟨h.finite_sep, h.ncard_le.trans hkm, h.disjoint_left_sep, h.disjoint_left_right,
     h.disjoint_sep_right, h.union_eq_univ, fun _ _ hu hv ↦ h.not_adj hu hv⟩
+
 /-- Spanning-subgraph antitonicity: if `G₁ ≤ G₂`, every separation triple of `G₂` is one of `G₁`. -/
 theorem IsSeparationTriple.anti (hle : G₁ ≤ G₂) (h : G₂.IsSeparationTriple k V₁ S V₂) :
     G₁.IsSeparationTriple k V₁ S V₂ :=
   ⟨h.finite_sep, h.ncard_le, h.disjoint_left_sep, h.disjoint_left_right,
     h.disjoint_sep_right, h.union_eq_univ, fun _ _ hu hv hadj ↦ h.not_adj hu hv (hle hadj)⟩
+
 /-- Transport of a separation triple along a graph isomorphism `e : G ≃g H`. -/
 theorem IsSeparationTriple.map_iso (h : G.IsSeparationTriple k V₁ S V₂) (e : G ≃g H) :
     H.IsSeparationTriple k (e '' V₁) (e '' S) (e '' V₂) :=
@@ -106,16 +118,19 @@ theorem IsSeparationTriple.map_iso (h : G.IsSeparationTriple k V₁ S V₂) (e :
       e.surjective.range_eq],
     fun _ _ ⟨_, hu, h1⟩ ⟨_, hv, h2⟩ hadj ↦ h.not_adj hu hv
       (e.map_rel_iff.mp (h1 ▸ h2 ▸ hadj))⟩
+
 /-- Graph isomorphism invariance of `SimpleGraph.IsSeparationTriple`. -/
 theorem Iso.isSeparationTriple_image_iff (e : G ≃g H) :
     H.IsSeparationTriple k (e '' V₁) (e '' S) (e '' V₂) ↔ G.IsSeparationTriple k V₁ S V₂ :=
   ⟨fun h ↦ by simpa [Set.image_image] using h.map_iso e.symm, fun h ↦ h.map_iso e⟩
+
 /-- The overlap `(V₁ ∪ S) ∩ (V₂ ∪ S)` of the two sides of a separation triple equals `S`. -/
 theorem IsSeparationTriple.union_inter_union_eq (h : G.IsSeparationTriple k V₁ S V₂) :
     (V₁ ∪ S) ∩ (V₂ ∪ S) = S := Set.ext fun _ ↦
   ⟨fun ⟨h1, h2⟩ ↦ h1.elim (fun hx1 ↦ h2.elim
     (fun hx2 ↦ (Set.disjoint_left.mp h.disjoint_left_right hx1 hx2).elim) id) id,
     fun hx ↦ ⟨.inr hx, .inr hx⟩⟩
+
 /-- Every $k$-separation triple `(V₁, S, V₂)` yields a separation `(V₁ ∪ S, V₂ ∪ S)` of `G`. -/
 theorem IsSeparationTriple.isSeparation (h : G.IsSeparationTriple k V₁ S V₂) :
     G.IsSeparation (V₁ ∪ S) (V₂ ∪ S) :=
@@ -123,6 +138,7 @@ theorem IsSeparationTriple.isSeparation (h : G.IsSeparationTriple k V₁ S V₂)
       simp only [Set.mem_union, Set.mem_univ, iff_true] at hx ⊢; tauto,
     fun _ hu _ hv ↦ h.not_adj (hu.1.elim id fun hS ↦ (hu.2 (.inr hS)).elim)
       (hv.1.elim id fun hS ↦ (hv.2 (.inr hS)).elim)⟩
+
 /-- Every separation `(A, B)` of `G` with finite separator `A ∩ B` of size `≤ k` yields a
 $k$-separation triple `(A \ B, A ∩ B, B \ A)`. -/
 theorem IsSeparation.isSeparationTriple {A B : Set V} (h : G.IsSeparation A B)
@@ -135,6 +151,7 @@ theorem IsSeparation.isSeparationTriple {A B : Set V} (h : G.IsSeparation A B)
        simp only [Set.mem_union, Set.mem_sdiff, Set.mem_inter_iff, Set.mem_univ, iff_true] at hx ⊢
        tauto,
     fun _ _ hu hv ↦ h.2 hu hv⟩
+
 /-- Equivalence characterizing `IsSeparationTriple` via `CanonicalTree.IsSeparation`. -/
 theorem isSeparationTriple_iff_isSeparation :
     G.IsSeparationTriple k V₁ S V₂ ↔
@@ -158,6 +175,7 @@ theorem IsTreeDecomposition.induce (h : G.IsTreeDecomposition T X) (s : Set V) :
     (G.induce s).IsTreeDecomposition T (fun t ↦ {x : s | x.1 ∈ X t}) :=
   ⟨h.isTree, by ext x; simpa using h.exists_mem_of_vertex x.1,
     fun _ _ hadj ↦ h.exists_bag_of_adj hadj, fun x ↦ h.preconnected_fiber x.1⟩
+
 /-- Restricting a width-`≤ k` tree decomposition of `G` to `G.induce s`. -/
 theorem IsTreeDecompositionOfWidthLe.induce (h : G.IsTreeDecompositionOfWidthLe T X k) (s : Set V) :
     (G.induce s).IsTreeDecompositionOfWidthLe T (fun t ↦ {x : s | x.1 ∈ X t}) k :=
@@ -166,14 +184,17 @@ theorem IsTreeDecompositionOfWidthLe.induce (h : G.IsTreeDecompositionOfWidthLe 
         Subtype.val_injective.injOn,
       (Set.ncard_le_ncard_of_injOn Subtype.val (fun _ hx ↦ hx) Subtype.val_injective.injOn
         (h.2 t).1).trans (h.2 t).2⟩⟩
+
 /-- Induced-subgraph monotonicity of `SimpleGraph.HasTreewidthLe`. -/
 theorem HasTreewidthLe.induce (h : G.HasTreewidthLe k) (s : Set V) :
     (G.induce s).HasTreewidthLe k :=
   let ⟨n, T, X, hTD⟩ := h; ⟨n, T, fun t ↦ {x : s | x.1 ∈ X t}, hTD.induce s⟩
+
 /-- Induced-subgraph monotonicity of `SimpleGraph.treewidth`. -/
 theorem treewidth_induce_le [Finite V] (G : SimpleGraph V) (s : Set V) :
     (G.induce s).treewidth ≤ G.treewidth :=
   treewidth_le_iff.mpr (G.hasTreewidthLe_treewidth.induce s)
+
 /-- Extending a tree decomposition `(T, Y)` of `G.induce Sᶜ` to `G` by adding `S` to every bag. -/
 theorem IsTreeDecomposition.ofInduceCompl {S : Set V} {Y : I → Set (Sᶜ : Set V)}
     (h : (G.induce Sᶜ).IsTreeDecomposition T Y) :
@@ -201,6 +222,7 @@ theorem IsTreeDecomposition.ofInduceCompl {S : Set V} {Y : I → Set (Sᶜ : Set
         ext t; simp only [Set.mem_ofPred_eq, Set.mem_union, hv, false_or, Set.mem_image]
         exact ⟨fun ⟨⟨x, _⟩, hx, hxv⟩ ↦ by subst hxv; exact hx, fun ht ↦ ⟨⟨v, hv⟩, ht, rfl⟩⟩
       exact hset ▸ h.preconnected_fiber ⟨v, hv⟩
+
 /-- Width bound for `IsTreeDecomposition.ofInduceCompl` when `S` is finite. -/
 theorem IsTreeDecompositionOfWidthLe.ofInduceCompl {S : Set V} {Y : I → Set (Sᶜ : Set V)}
     (h : (G.induce Sᶜ).IsTreeDecompositionOfWidthLe T Y k) (hS : S.Finite) :
@@ -208,11 +230,13 @@ theorem IsTreeDecompositionOfWidthLe.ofInduceCompl {S : Set V} {Y : I → Set (S
   refine ⟨h.1.ofInduceCompl, fun t ↦ ⟨hS.union ((h.2 t).1.image Subtype.val), ?_⟩⟩
   dsimp only; have hle := Set.ncard_union_le S (Subtype.val '' Y t)
   rw [Set.ncard_image_of_injective _ Subtype.val_injective] at hle; have := (h.2 t).2; omega
+
 /-- Deleting a vertex subset `S` reduces treewidth by at most `S.ncard`. -/
 theorem treewidth_le_treewidth_induce_compl_add_ncard [Finite V] (G : SimpleGraph V) (S : Set V) :
     G.treewidth ≤ (G.induce Sᶜ).treewidth + S.ncard := by
   obtain ⟨n, T, Y, hTD⟩ := (G.induce Sᶜ).hasTreewidthLe_treewidth
   exact treewidth_le_iff.mpr (.of_finite (hTD.ofInduceCompl (Set.toFinite S)))
+
 /-- Every simple graph on a finite subsingleton vertex type has treewidth `0`. -/
 theorem treewidth_eq_zero_of_subsingleton [Finite V] [Subsingleton V] (G : SimpleGraph V) :
     G.treewidth = 0 := by
@@ -221,10 +245,12 @@ theorem treewidth_eq_zero_of_subsingleton [Finite V] [Subsingleton V] (G : Simpl
     let _ : Fintype V := Fintype.ofFinite V
     rw [Nat.card_eq_fintype_card]; exact Fintype.card_le_one_iff_subsingleton.mpr ‹_›
   omega
+
 /-- The induced subgraph on `Set.univ` has the same treewidth as `G`. -/
 @[simp] theorem treewidth_induce_univ [Finite V] (G : SimpleGraph V) :
     (G.induce Set.univ).treewidth = G.treewidth :=
   Iso.treewidth_eq ⟨⟨Subtype.val, fun v ↦ ⟨v, trivial⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩, Iff.rfl⟩
+
 /-- Every finite simple graph admits a tree decomposition on `Fin n` of width `≤ G.treewidth`. -/
 theorem exists_isTreeDecompositionOfWidthLe_treewidth [Finite V] (G : SimpleGraph V) :
     ∃ (n : ℕ) (T : SimpleGraph (Fin n)) (X : Fin n → Set V),
@@ -244,6 +270,7 @@ private theorem mem_support_of_isTreeCut_walk {T : SimpleGraph I} {S : Set I} {u
     · obtain ⟨hu, hv⟩ := ih hy hb; exact ⟨List.mem_cons_of_mem _ hu, List.mem_cons_of_mem _ hv⟩
     · obtain ⟨rfl, rfl⟩ := h.unique_crossing hadj ha hy
       exact ⟨Walk.start_mem_support _, List.mem_cons_of_mem _ q.start_mem_support⟩
+
 /-- In a rooted tree `(T, r)`, the sector of a child `c` of `p` equals `T.bridgeReachSet c p`. -/
 theorem IsTree.sector_eq_bridgeReachSet_of_isChild {T : SimpleGraph I} (hT : T.IsTree) {r p c : I}
     (hc : hT.IsChild r p c) : hT.sector r c = T.bridgeReachSet c p := by
@@ -271,6 +298,7 @@ theorem IsTree.sector_eq_bridgeReachSet_of_isChild {T : SimpleGraph I} (hT : T.I
     rw [hT.isAncestor_def, ← hT.uniquePath_reverse x r, Walk.support_reverse, List.mem_reverse]
     exact (mem_support_of_isTreeCut_walk (hT.isTreeCut_bridgeReachSet hc.adj.symm)
       (hT.uniquePath x r) hx hr_not).1
+
 /-- In a rooted tree `(T, r)`, the unique path between `s₁ ∈ sector r t` and `s₂ ∉ sector r t`
 passes through `t`. -/
 theorem IsTree.mem_uniquePath_of_mem_sector_notMem_sector {T : SimpleGraph I} (hT : T.IsTree)
@@ -280,6 +308,7 @@ theorem IsTree.mem_uniquePath_of_mem_sector_notMem_sector {T : SimpleGraph I} (h
   rw [hT.sector_eq_bridgeReachSet_of_isChild hch] at h₁ h₂
   exact (mem_support_of_isTreeCut_walk (hT.isTreeCut_bridgeReachSet hch.adj.symm)
     (hT.uniquePath s₁ s₂) h₁ h₂).1
+
 /-- In a rooted tree `(T, r)`, the unique path between vertices in the sectors of two distinct
 children `c₁ ≠ c₂` of `t` passes through `t`. -/
 theorem IsTree.mem_uniquePath_of_isChild_ne {T : SimpleGraph I} (hT : T.IsTree)
@@ -291,6 +320,7 @@ theorem IsTree.mem_uniquePath_of_isChild_ne {T : SimpleGraph I} (hT : T.IsTree)
   rw [hT.sector_eq_bridgeReachSet_of_isChild hc₁] at h₁ hnot
   exact (mem_support_of_isTreeCut_walk (hT.isTreeCut_bridgeReachSet hc₁.adj.symm)
     (hT.uniquePath s₁ s₂) h₁ hnot).2
+
 /-- The strict descendants `hT.sector r t \ {t}` equal the union of `hT.sector r c` over all
 children `c` of `t`. -/
 theorem IsTree.sector_diff_singleton_eq_biUnion_children {T : SimpleGraph I} (hT : T.IsTree)
@@ -299,6 +329,7 @@ theorem IsTree.sector_diff_singleton_eq_biUnion_children {T : SimpleGraph I} (hT
   rw [hT.mem_sector_ne_iff_existsUnique_child]
   exact ⟨fun ⟨c, hc, _⟩ ↦ ⟨c, hc.1, hc.2⟩, fun ⟨c, hc, hx⟩ ↦ ⟨c, ⟨hc, hx⟩, fun c' ⟨hc', hx'⟩ ↦
     by_contra fun hne ↦ Set.disjoint_left.mp (hT.disjoint_sector_of_isChild_ne hc' hc hne) hx' hx⟩⟩
+
 /-- Graph isomorphisms preserve the rooted-tree ancestor relation. -/
 theorem IsTree.isAncestor_comap_iso {T : SimpleGraph I} {T' : SimpleGraph J}
     (hT : T.IsTree) (e : T' ≃g T) {r u v : J} :
@@ -307,6 +338,7 @@ theorem IsTree.isAncestor_comap_iso {T : SimpleGraph I} {T' : SimpleGraph J}
     hT.uniquePath_eq_of_isPath (((e.isTree_iff.mpr hT).uniquePath_isPath r v).map e.injective)
   rw [IsTree.isAncestor_def, IsTree.isAncestor_def, ← hmap, Walk.support_map]
   simp [e.injective.eq_iff]
+
 /-- Graph isomorphisms preserve the rooted-tree child relation. -/
 theorem IsTree.isChild_comap_iso {T : SimpleGraph I} {T' : SimpleGraph J}
     (hT : T.IsTree) (e : T' ≃g T) {r u v : J} :
@@ -317,29 +349,40 @@ section NodeTypes
 variable {T : SimpleGraph I} (hT : T.IsTree) (r : I) (X : I → Set V) (t : I)
 /-- A *base node* (leaf): distinct from `r`, having no children, and empty bag `X t = ∅`. -/
 def IsBaseNode : Prop := t ≠ r ∧ (∀ c, ¬ hT.IsChild r t c) ∧ X t = ∅
+
 /-- An *introduce node*: unique child `c` and `X t = insert u (X c)` for some `u ∉ X c`. -/
 def IsIntroduceNode : Prop :=
   ∃ c, (∀ c', hT.IsChild r t c' ↔ c' = c) ∧ ∃ u : V, u ∉ X c ∧ X t = insert u (X c)
+
 /-- A *forget node*: unique child `c` and `X c = insert u (X t)` for some `u ∉ X t`. -/
 def IsForgetNode : Prop :=
   ∃ c, (∀ c', hT.IsChild r t c' ↔ c' = c) ∧ ∃ u : V, u ∉ X t ∧ X c = insert u (X t)
+
 /-- A *join node*: two distinct children `c₁ ≠ c₂` with `X t = X c₁ = X c₂`. -/
 def IsJoinNode : Prop :=
   ∃ c₁ c₂, c₁ ≠ c₂ ∧ (∀ c, hT.IsChild r t c ↔ c = c₁ ∨ c = c₂) ∧ X t = X c₁ ∧ X t = X c₂
+
 lemma isBaseNode_def :
     IsBaseNode hT r X t = (t ≠ r ∧ (∀ c, ¬ hT.IsChild r t c) ∧ X t = ∅) := rfl
+
 @[simp, grind =] lemma isBaseNode_iff :
     IsBaseNode hT r X t ↔ t ≠ r ∧ (∀ c, ¬ hT.IsChild r t c) ∧ X t = ∅ := Iff.rfl
+
 lemma isIntroduceNode_def : IsIntroduceNode hT r X t =
     (∃ c, (∀ c', hT.IsChild r t c' ↔ c' = c) ∧ ∃ u : V, u ∉ X c ∧ X t = insert u (X c)) := rfl
+
 @[simp, grind =] lemma isIntroduceNode_iff : IsIntroduceNode hT r X t ↔
     ∃ c, (∀ c', hT.IsChild r t c' ↔ c' = c) ∧ ∃ u : V, u ∉ X c ∧ X t = insert u (X c) := Iff.rfl
+
 lemma isForgetNode_def : IsForgetNode hT r X t =
     (∃ c, (∀ c', hT.IsChild r t c' ↔ c' = c) ∧ ∃ u : V, u ∉ X t ∧ X c = insert u (X t)) := rfl
+
 @[simp, grind =] lemma isForgetNode_iff : IsForgetNode hT r X t ↔
     ∃ c, (∀ c', hT.IsChild r t c' ↔ c' = c) ∧ ∃ u : V, u ∉ X t ∧ X c = insert u (X t) := Iff.rfl
+
 lemma isJoinNode_def : IsJoinNode hT r X t = (∃ c₁ c₂, c₁ ≠ c₂ ∧
     (∀ c, hT.IsChild r t c ↔ c = c₁ ∨ c = c₂) ∧ X t = X c₁ ∧ X t = X c₂) := rfl
+
 @[simp, grind =] lemma isJoinNode_iff : IsJoinNode hT r X t ↔ ∃ c₁ c₂, c₁ ≠ c₂ ∧
     (∀ c, hT.IsChild r t c ↔ c = c₁ ∨ c = c₂) ∧ X t = X c₁ ∧ X t = X c₂ := Iff.rfl
 end NodeTypes
@@ -351,6 +394,7 @@ def IsNiceTreeDecomposition (G : SimpleGraph V) (T : SimpleGraph I) (X : I → S
   ∃ hTD : G.IsTreeDecomposition T X, X r = ∅ ∧
     ∀ t : I, IsBaseNode hTD.isTree r X t ∨ IsIntroduceNode hTD.isTree r X t ∨
       IsForgetNode hTD.isTree r X t ∨ IsJoinNode hTD.isTree r X t
+
 lemma isNiceTreeDecomposition_def (G : SimpleGraph V) (T : SimpleGraph I) (X : I → Set V) (r : I) :
     G.IsNiceTreeDecomposition T X r = (∃ hTD : G.IsTreeDecomposition T X, X r = ∅ ∧
       ∀ t : I, IsBaseNode hTD.isTree r X t ∨ IsIntroduceNode hTD.isTree r X t ∨
@@ -361,15 +405,20 @@ variable {G : SimpleGraph V} {T : SimpleGraph I} {T' : SimpleGraph J} {X : I →
     G.IsNiceTreeDecomposition T X r ↔ ∃ hTD : G.IsTreeDecomposition T X, X r = ∅ ∧
       ∀ t : I, IsBaseNode hTD.isTree r X t ∨ IsIntroduceNode hTD.isTree r X t ∨
         IsForgetNode hTD.isTree r X t ∨ IsJoinNode hTD.isTree r X t := Iff.rfl
+
 theorem IsNiceTreeDecomposition.isTreeDecomposition (h : G.IsNiceTreeDecomposition T X r) :
     G.IsTreeDecomposition T X := h.1
+
 theorem IsNiceTreeDecomposition.isTree (h : G.IsNiceTreeDecomposition T X r) : T.IsTree :=
   h.1.isTree
+
 theorem IsNiceTreeDecomposition.bag_root_eq_empty (h : G.IsNiceTreeDecomposition T X r) :
     X r = ∅ := h.2.1
+
 theorem IsNiceTreeDecomposition.node_cases (h : G.IsNiceTreeDecomposition T X r) (t : I) :
     IsBaseNode h.isTree r X t ∨ IsIntroduceNode h.isTree r X t ∨
       IsForgetNode h.isTree r X t ∨ IsJoinNode h.isTree r X t := h.2.2 t
+
 /-- Reindexing a nice tree decomposition along a graph isomorphism `e : T' ≃g T`. -/
 theorem IsNiceTreeDecomposition.comap_treeIso (h : G.IsNiceTreeDecomposition T X r) (e : T' ≃g T) :
     G.IsNiceTreeDecomposition T' (X ∘ e) (e.symm r) := by
@@ -388,6 +437,7 @@ theorem IsNiceTreeDecomposition.comap_treeIso (h : G.IsNiceTreeDecomposition T X
   · exact .inr (.inr (.inr ⟨e.symm c₁, e.symm c₂, fun heq ↦ hne (e.symm.injective heq),
       fun c ↦ by rw [hch, hc, e.eq_symm_apply, e.eq_symm_apply],
       by simpa using hX₁, by simpa using hX₂⟩))
+
 private lemma exists_fin_three_cover_neighborSet (h : G.IsNiceTreeDecomposition T X r) (t : I) :
     ∃ a b c : I, T.neighborSet t ⊆ {a, b, c} := by
   have sub_of : ∀ S : Set I, (∀ c, h.isTree.IsChild r t c → c ∈ S) →
@@ -400,11 +450,13 @@ private lemma exists_fin_three_cover_neighborSet (h : G.IsNiceTreeDecomposition 
   · exact ⟨p, c, c, (sub_of {c} fun _ hw ↦ (hc _).mp hw).trans (by intro _ hx; simp at hx ⊢; tauto)⟩
   · exact ⟨p, c, c, (sub_of {c} fun _ hw ↦ (hc _).mp hw).trans (by intro _ hx; simp at hx ⊢; tauto)⟩
   · exact ⟨p, c₁, c₂, sub_of {c₁, c₂} fun _ hw ↦ (hc _).mp hw⟩
+
 /-- Every vertex in a nice tree decomposition has finite neighborhood. -/
 theorem IsNiceTreeDecomposition.finite_neighborSet (h : G.IsNiceTreeDecomposition T X r) (t : I) :
     (T.neighborSet t).Finite :=
   let ⟨_, _, _, hsub⟩ := exists_fin_three_cover_neighborSet h t
   (((Set.finite_singleton _).insert _).insert _).subset hsub
+
 /-- Every vertex in a nice tree decomposition has at most `3` neighbors. -/
 theorem IsNiceTreeDecomposition.ncard_neighborSet_le_three (h : G.IsNiceTreeDecomposition T X r)
     (t : I) : (T.neighborSet t).ncard ≤ 3 :=
@@ -412,6 +464,7 @@ theorem IsNiceTreeDecomposition.ncard_neighborSet_le_three (h : G.IsNiceTreeDeco
   (Set.ncard_le_ncard hsub (((Set.finite_singleton c).insert b).insert a)).trans
     ((Set.ncard_insert_le _ _).trans (Nat.add_le_add_right
       ((Set.ncard_insert_le _ _).trans (by simp)) 1))
+
 /-- Every vertex in a locally finite nice tree decomposition has degree at most `3`. -/
 theorem IsNiceTreeDecomposition.degree_le_three [T.LocallyFinite]
     (h : G.IsNiceTreeDecomposition T X r) (t : I) : T.degree t ≤ 3 :=
@@ -428,16 +481,20 @@ variable {V I : Type*} {G : SimpleGraph V} {T : SimpleGraph I} {X : I → Set V}
 excluding `X t`: `(⋃ s ∈ hT.sector r t \ {t}, X s) \ X t`. -/
 def belowBagSet (hT : T.IsTree) (r : I) (X : I → Set V) (t : I) : Set V :=
   (⋃ s ∈ hT.sector r t \ {t}, X s) \ X t
+
 lemma belowBagSet_def (hT : T.IsTree) (r : I) (X : I → Set V) (t : I) :
     belowBagSet hT r X t = (⋃ s ∈ hT.sector r t \ {t}, X s) \ X t := rfl
+
 @[simp, grind =] lemma mem_belowBagSet_iff (hT : T.IsTree) {r t : I} {v : V} :
     v ∈ belowBagSet hT r X t ↔ (∃ s ∈ hT.sector r t, s ≠ t ∧ v ∈ X s) ∧ v ∉ X t := by
   simp only [belowBagSet, Set.mem_sdiff, Set.mem_iUnion, Set.mem_singleton_iff, exists_prop]; tauto
+
 private lemma mem_belowBagSet_exists_child {hT : T.IsTree} {r t : I} {v : V}
     (hv : v ∈ belowBagSet hT r X t) : ∃ c, hT.IsChild r t c ∧ ∃ s ∈ hT.sector r c, v ∈ X s := by
   obtain ⟨⟨s, hs, hne, hvs⟩, _⟩ := (mem_belowBagSet_iff hT).mp hv
   obtain ⟨c, ⟨hc, hsc⟩, -⟩ := (hT.mem_sector_ne_iff_existsUnique_child (o := r)).mp ⟨hs, hne⟩
   exact ⟨c, hc, s, hsc, hvs⟩
+
 /-- Any bag `X s` containing `v ∈ belowBagSet hTD.isTree r X t` lies strictly below `t`. -/
 theorem IsTreeDecomposition.mem_sector_ne_of_mem_belowBagSet (hTD : G.IsTreeDecomposition T X)
     {r t s : I} {v : V} (hv : v ∈ belowBagSet hTD.isTree r X t) (hvs : v ∈ X s) :
@@ -448,6 +505,7 @@ theorem IsTreeDecomposition.mem_sector_ne_of_mem_belowBagSet (hTD : G.IsTreeDeco
   exact hvt ((hTD.isTree.preconnected_induce_iff_forall_isPath_subset.mp
     (hTD.preconnected_fiber v)) hvs₁ hvs (hTD.isTree.uniquePath_isPath s₁ s)
     (hTD.isTree.mem_uniquePath_of_mem_sector_notMem_sector hs₁ hnot))
+
 /-- If the root bag `X r` is empty, then `belowBagSet hTD.isTree r X r = Set.univ`. -/
 theorem IsTreeDecomposition.belowBagSet_root_of_bag_eq_empty (hTD : G.IsTreeDecomposition T X)
     {r : I} (hr : X r = ∅) : belowBagSet hTD.isTree r X r = Set.univ := by
@@ -455,6 +513,7 @@ theorem IsTreeDecomposition.belowBagSet_root_of_bag_eq_empty (hTD : G.IsTreeDeco
     Set.mem_empty_iff_false, not_false_eq_true, and_true, iff_true]
   obtain ⟨s, hs⟩ := hTD.exists_mem_of_vertex v
   exact ⟨s, fun hsr ↦ by subst hsr; simp [hr] at hs, hs⟩
+
 /-- Monotonicity of `belowBagSet` along the ancestor order: `s` below `t` implies `H_s ⊆ H_t`. -/
 theorem IsTreeDecomposition.belowBagSet_mono_of_isAncestor (hTD : G.IsTreeDecomposition T X)
     {r t s : I} (hanc : hTD.isTree.IsAncestor r t s) :
@@ -464,15 +523,18 @@ theorem IsTreeDecomposition.belowBagSet_mono_of_isAncestor (hTD : G.IsTreeDecomp
     fun hwt ↦ hwne (hTD.isTree.isAncestor_antisymm hws (hwt ▸ hanc)).symm, hvw⟩, fun hvt ↦ ?_⟩
   obtain ⟨hts, hne⟩ := hTD.mem_sector_ne_of_mem_belowBagSet hv hvt
   exact hne (hTD.isTree.isAncestor_antisymm hanc hts)
+
 /-- Monotonicity of `belowBagSet` from child to parent. -/
 theorem IsTreeDecomposition.belowBagSet_mono_of_isChild (hTD : G.IsTreeDecomposition T X)
     {r t c : I} (hc : hTD.isTree.IsChild r t c) :
     belowBagSet hTD.isTree r X c ⊆ belowBagSet hTD.isTree r X t :=
   hTD.belowBagSet_mono_of_isAncestor hc.isAncestor
+
 /-- At a base node `t`, `belowBagSet hT r X t = ∅`. -/
 theorem IsBaseNode.belowBagSet_eq_empty {hT : T.IsTree} {r t : I} (h : IsBaseNode hT r X t) :
     belowBagSet hT r X t = ∅ := Set.eq_empty_of_forall_notMem fun _ hv ↦
   let ⟨c, hc, _⟩ := mem_belowBagSet_exists_child hv; h.2.1 c hc
+
 /-- At an introduce node `t` with unique child `c`, `belowBagSet` is unchanged (`H_t = H_c`). -/
 theorem IsIntroduceNode.belowBagSet_eq (hTD : G.IsTreeDecomposition T X) {r t c : I} {u : V}
     (hc : ∀ c', hTD.isTree.IsChild r t c' ↔ c' = c) (hX : X t = insert u (X c)) :
@@ -482,11 +544,13 @@ theorem IsIntroduceNode.belowBagSet_eq (hTD : G.IsTreeDecomposition T X) {r t c 
   obtain ⟨c', hc', s, hsc', hvs⟩ := mem_belowBagSet_exists_child hv
   exact (mem_belowBagSet_iff hTD.isTree).mpr
     ⟨⟨s, ((hc c').mp hc') ▸ hsc', fun hsc ↦ hvc (hsc ▸ hvs), hvs⟩, hvc⟩
+
 /-- Existential form of `IsIntroduceNode.belowBagSet_eq`. -/
 theorem IsIntroduceNode.exists_belowBagSet_eq (hTD : G.IsTreeDecomposition T X) {r t : I}
     (h : IsIntroduceNode hTD.isTree r X t) :
     ∃ c, hTD.isTree.IsChild r t c ∧ belowBagSet hTD.isTree r X t = belowBagSet hTD.isTree r X c :=
   let ⟨c, hc, _, _, hX⟩ := h; ⟨c, (hc c).mpr rfl, IsIntroduceNode.belowBagSet_eq hTD hc hX⟩
+
 /-- At a forget node `t` with unique child `c` forgetting `u` (`X c = insert u (X t)`),
 `belowBagSet t = insert u (belowBagSet c)`. -/
 theorem IsForgetNode.belowBagSet_eq_insert (hTD : G.IsTreeDecomposition T X) {r t c : I} {u : V}
@@ -502,12 +566,14 @@ theorem IsForgetNode.belowBagSet_eq_insert (hTD : G.IsTreeDecomposition T X) {r 
     obtain ⟨c', hc', s, hsc', hvs⟩ := mem_belowBagSet_exists_child hv
     exact .inr ((mem_belowBagSet_iff _).mpr
       ⟨⟨s, ((hc c').mp hc') ▸ hsc', fun hsc ↦ hvc (hsc ▸ hvs), hvs⟩, hvc⟩)
+
 /-- Inclusion form for a forget node: `belowBagSet t ⊆ insert u (belowBagSet c)`. -/
 theorem IsForgetNode.belowBagSet_subset_insert (hTD : G.IsTreeDecomposition T X) {r t c : I}
     {u : V} (hc : ∀ c', hTD.isTree.IsChild r t c' ↔ c' = c) (hu : u ∉ X t)
     (hX : X c = insert u (X t)) :
     belowBagSet hTD.isTree r X t ⊆ insert u (belowBagSet hTD.isTree r X c) :=
   (IsForgetNode.belowBagSet_eq_insert hTD hc hu hX).subset
+
 /-- At a join node `t` with distinct children `c₁, c₂` (`X t = X c₁ = X c₂`),
 `belowBagSet t = belowBagSet c₁ ∪ belowBagSet c₂`. -/
 theorem IsJoinNode.belowBagSet_eq_union (hTD : G.IsTreeDecomposition T X) {r t c₁ c₂ : I}
@@ -525,6 +591,7 @@ theorem IsJoinNode.belowBagSet_eq_union (hTD : G.IsTreeDecomposition T X) {r t c
       ⟨⟨s, hsc', fun h ↦ hvt (hX₁ ▸ h ▸ hvs), hvs⟩, hX₁ ▸ hvt⟩)
   · exact .inr ((mem_belowBagSet_iff _).mpr
       ⟨⟨s, hsc', fun h ↦ hvt (hX₂ ▸ h ▸ hvs), hvs⟩, hX₂ ▸ hvt⟩)
+
 /-- The below-bag sets of any two distinct children `c₁ ≠ c₂` of `t` are disjoint. -/
 theorem IsJoinNode.disjoint_belowBagSet (hTD : G.IsTreeDecomposition T X) {r t c₁ c₂ : I}
     (hc₁ : hTD.isTree.IsChild r t c₁) (hc₂ : hTD.isTree.IsChild r t c₂) (hne : c₁ ≠ c₂) :
@@ -533,6 +600,7 @@ theorem IsJoinNode.disjoint_belowBagSet (hTD : G.IsTreeDecomposition T X) {r t c
     let ⟨⟨_, hs₂, _, hvs₂⟩, _⟩ := (mem_belowBagSet_iff hTD.isTree).mp hv₂
     Set.disjoint_left.mp (hTD.isTree.disjoint_sector_of_isChild_ne hc₁ hc₂ hne)
       (hTD.mem_sector_ne_of_mem_belowBagSet hv₁ hvs₂).1 hs₂
+
 /-- No edge of `G` joins the below-bag sets of two distinct children `c₁ ≠ c₂` of `t`. -/
 theorem IsJoinNode.not_adj_belowBagSet (hTD : G.IsTreeDecomposition T X) {r t c₁ c₂ : I}
     (hc₁ : hTD.isTree.IsChild r t c₁) (hc₂ : hTD.isTree.IsChild r t c₂) (hne : c₁ ≠ c₂)
@@ -542,6 +610,7 @@ theorem IsJoinNode.not_adj_belowBagSet (hTD : G.IsTreeDecomposition T X) {r t c�
   Set.disjoint_left.mp (hTD.isTree.disjoint_sector_of_isChild_ne hc₁ hc₂ hne)
     (hTD.mem_sector_ne_of_mem_belowBagSet hu hus).1
     (hTD.mem_sector_ne_of_mem_belowBagSet hv hvs).1
+
 /-- For any node `t` whose bag `X t` is finite with `(X t).ncard ≤ w`,
 `(belowBagSet t, X t, (belowBagSet t ∪ X t)ᶜ)` is a `w`-separation triple of `G`. -/
 theorem IsTreeDecomposition.isSeparationTriple_belowBagSet (hTD : G.IsTreeDecomposition T X)
@@ -573,6 +642,7 @@ private lemma attachTree_support_inr_inr (h₁ : T₁.IsTree) (h₂ : T₂.IsTre
     (h₂.uniquePath_isPath r₂ w).map (f := attachTreeInrHom T₁ T₂ a b) Sum.inr_injective
   rw [← (isTree_attachTree h₁ h₂ a b).uniquePath_eq_of_isPath hq]
   exact Walk.support_map (attachTreeInrHom T₁ T₂ a b) (h₂.uniquePath r₂ w)
+
 private lemma attachTree_support_inr_inl (h₁ : T₁.IsTree) (h₂ : T₂.IsTree) (a : I₁) (b r₂ : I₂)
     (y : I₁) : ((isTree_attachTree h₁ h₂ a b).uniquePath (.inr r₂) (.inl y)).support =
       (h₂.uniquePath r₂ b).support.map Sum.inr ++ (h₁.uniquePath a y).support.map Sum.inl := by
@@ -595,6 +665,7 @@ private lemma attachTree_support_inr_inl (h₁ : T₁.IsTree) (h₂ : T₂.IsTre
     rcases List.mem_map.mp hx₂ with ⟨_, _, rfl⟩
     rcases List.mem_map.mp hx₁ with ⟨_, _, rfl⟩; cases hxy
   rw [← (isTree_attachTree h₁ h₂ a b).uniquePath_eq_of_isPath hw, hsupp]
+
 private lemma attachTree_isChild_inr_inl (h₁ : T₁.IsTree) (h₂ : T₂.IsTree) (a : I₁) (b r₂ : I₂)
     (x : I₁) (c : I₁ ⊕ I₂) :
     (isTree_attachTree h₁ h₂ a b).IsChild (.inr r₂) (.inl x) c ↔
@@ -604,6 +675,7 @@ private lemma attachTree_isChild_inr_inl (h₁ : T₁.IsTree) (h₂ : T₂.IsTre
       attachTree_support_inr_inl h₁ h₂ a b r₂ y]
   | inr w => simp [IsTree.isChild_def, IsTree.isAncestor_def,
       attachTree_support_inr_inr h₁ h₂ a b r₂ w]
+
 private lemma attachTree_isChild_inr_inr (h₁ : T₁.IsTree) (h₂ : T₂.IsTree) (a : I₁) (b r₂ z : I₂)
     (c : I₁ ⊕ I₂) : (isTree_attachTree h₁ h₂ a b).IsChild (.inr r₂) (.inr z) c ↔
       (∃ w : I₂, c = .inr w ∧ h₂.IsChild r₂ z w) ∨ (z = b ∧ c = .inl a) := by
@@ -616,6 +688,7 @@ private lemma attachTree_isChild_inr_inr (h₁ : T₁.IsTree) (h₂ : T₂.IsTre
     exact ⟨fun ⟨h, _⟩ ↦ h, fun ⟨rfl, rfl⟩ ↦ ⟨⟨rfl, rfl⟩, Walk.end_mem_support _⟩⟩
   | inr w => simp [IsTree.isChild_def, IsTree.isAncestor_def,
       attachTree_support_inr_inr h₁ h₂ a b r₂ w]
+
 private lemma attachTree_isChild_unit (h₁ : T₁.IsTree) (a : I₁) (c : I₁ ⊕ Unit) :
     (isTree_attachTree h₁ (IsTree.of_subsingleton (G := (⊥ : SimpleGraph Unit))) a ()).IsChild
       (.inr ()) (.inr ()) c ↔ c = .inl a := by
@@ -626,6 +699,7 @@ private def IsLeafOrNice {I : Type*} {T : SimpleGraph I} (hT : T.IsTree) (r : I)
     (t : I) : Prop :=
   ((∀ c, ¬ hT.IsChild r t c) ∧ X t = ∅) ∨
     IsIntroduceNode hT r X t ∨ IsForgetNode hT r X t ∨ IsJoinNode hT r X t
+
 private lemma lift_isLeafOrNice {A C : Type*} {Ta : SimpleGraph A} {Tc : SimpleGraph C}
     {hTa : Ta.IsTree} {hTc : Tc.IsTree} {ra : A} {rc : C} {Xa : A → Set V} {Xc : C → Set V}
     (f : A → C) (hf : Function.Injective f) (hbag : ∀ x, Xc (f x) = Xa x)
@@ -645,16 +719,20 @@ private lemma lift_isLeafOrNice {A C : Type*} {Ta : SimpleGraph A} {Tc : SimpleG
     exact ⟨fun ⟨y, hy, hcy⟩ ↦ by subst hy; exact ((hc y).mp hcy).imp (congrArg f) (congrArg f),
       fun h ↦ h.elim (fun heq ↦ ⟨c₁, heq, (hc c₁).mpr (.inl rfl)⟩)
         (fun heq ↦ ⟨c₂, heq, (hc c₂).mpr (.inr rfl)⟩)⟩
+
 private def IsNiceBagTree {I : Type*} (T : SimpleGraph I) (X : I → Set V) (r : I) (k : ℕ) : Prop :=
   ∃ hT : T.IsTree, (∀ t : I, (X t).Finite ∧ (X t).ncard ≤ k + 1) ∧
     (∀ v : V, (T.induce {t : I | v ∈ X t}).Preconnected) ∧ ∀ t : I, IsLeafOrNice hT r X t
+
 private def HasNiceBagTree (k : ℕ) (B U : Set V) (bags : Set (Set V)) : Prop :=
   ∃ (I : Type) (_ : Finite I) (T : SimpleGraph I) (X : I → Set V) (r : I),
     IsNiceBagTree T X r k ∧ X r = B ∧ (⋃ t, X t) = U ∧ bags ⊆ Set.range X
+
 private lemma niceBagTree_empty (k : ℕ) :
     IsNiceBagTree (⊥ : SimpleGraph Unit) (fun _ : Unit ↦ (∅ : Set V)) () k :=
   ⟨IsTree.of_subsingleton, fun _ ↦ ⟨Set.finite_empty, by simp⟩,
     fun _ ↦ Preconnected.of_subsingleton, fun _ ↦ .inl ⟨fun _ hc ↦ hc.1.elim, rfl⟩⟩
+
 private lemma niceBagTree_addRoot {I : Type} {T : SimpleGraph I} {X : I → Set V} {r : I} {k : ℕ}
     (h : IsNiceBagTree T X r k) {B : Set V} (hBfin : B.Finite) (hBcard : B.ncard ≤ k + 1)
     (hconn : ∀ v : V, (∃ t : I, v ∈ X t) → v ∈ B → v ∈ X r)
@@ -672,6 +750,7 @@ private lemma niceBagTree_addRoot {I : Type} {T : SimpleGraph I} {X : I → Set 
   · have hch := attachTree_isChild_unit hT r
     exact hroot.elim (fun ⟨u, hu, hB⟩ ↦ .inr (.inl ⟨.inl r, hch, u, hu, hB⟩))
       (fun ⟨u, hu, hB⟩ ↦ .inr (.inr (.inl ⟨.inl r, hch, u, hu, hB⟩)))
+
 private lemma hasNiceBagTree_forget {k : ℕ} {B₀ B U : Set V} {bags : Set (Set V)}
     (h : HasNiceBagTree k B₀ U bags) (hsub : B ⊆ B₀) : HasNiceBagTree k B U bags := by
   have hgen : ∀ n : ℕ, ∀ B₀ : Set V, HasNiceBagTree k B₀ U bags → B ⊆ B₀ →
@@ -699,6 +778,7 @@ private lemma hasNiceBagTree_forget {k : ℕ} {B₀ B U : Set V} {bags : Set (Se
           have hdiff : B₁ \ B = (X r \ B) \ {u} := by ext x; simp [B₁]; tauto
           rw [hdiff, Set.ncard_sdiff_singleton_of_mem (⟨huX, huB⟩ : u ∈ X r \ B), hcard]; omega)
   exact hgen (B₀ \ B).ncard B₀ h hsub rfl
+
 private lemma hasNiceBagTree_introduce {k : ℕ} {B₀ B U : Set V} {bags : Set (Set V)}
     (h : HasNiceBagTree k B₀ U bags) (hsub : B₀ ⊆ B) (hBfin : B.Finite) (hBcard : B.ncard ≤ k + 1)
     (hdisj : Disjoint (B \ B₀) U) : HasNiceBagTree k B (B ∪ U) bags := by
@@ -739,6 +819,7 @@ private lemma hasNiceBagTree_introduce {k : ℕ} {B₀ B U : Set V} {bags : Set 
           have hdiff : B \ B₁ = (B \ X r) \ {u} := by ext x; simp [B₁]; tauto
           rw [hdiff, Set.ncard_sdiff_singleton_of_mem (⟨huB, huXr⟩ : u ∈ B \ X r), hcard]; omega)
   exact hgen (B \ B₀).ncard B₀ U h hsub hdisj rfl
+
 private lemma niceBagTree_join_raw {I₁ I₂ : Type} [Finite I₁] [Finite I₂]
     {T₁ : SimpleGraph I₁} {T₂ : SimpleGraph I₂} {X₁ : I₁ → Set V} {X₂ : I₂ → Set V}
     {r₁ : I₁} {r₂ : I₂} {k : ℕ} {B : Set V}
@@ -792,6 +873,7 @@ private lemma niceBagTree_join_raw {I₁ I₂ : Type} [Finite I₁] [Finite I₂
   ext v; simp only [Set.mem_iUnion, Set.mem_union]; constructor
   · rintro ⟨t₂ | (t₁ | ⟨⟩), ht⟩; exacts [.inr ⟨t₂, ht⟩, .inl ⟨t₁, ht⟩, .inl ⟨r₁, hr₁.symm ▸ ht⟩]
   · rintro (⟨t₁, ht⟩ | ⟨t₂, ht⟩); exacts [⟨.inr (.inl t₁), ht⟩, ⟨.inl t₂, ht⟩]
+
 private lemma hasNiceBagTree_join {k : ℕ} {B U₁ U₂ : Set V} {bags₁ bags₂ : Set (Set V)}
     (h₁ : HasNiceBagTree k B U₁ bags₁) (h₂ : HasNiceBagTree k B U₂ bags₂)
     (hcross : U₁ ∩ U₂ ⊆ B) : HasNiceBagTree k B (U₁ ∪ U₂) (bags₁ ∪ bags₂) := by
@@ -801,6 +883,7 @@ private lemma hasNiceBagTree_join {k : ℕ} {B U₁ U₂ : Set V} {bags₁ bags�
     niceBagTree_join_raw hN₁ hN₂ hr₁ hr₂ (hU₁.symm ▸ hU₂.symm ▸ hcross)
   exact ⟨I', hF', T', X', r', hN', hr', by rw [hU', hU₁, hU₂],
     Set.union_subset (hc₁.trans hs₁) (hc₂.trans hs₂)⟩
+
 private lemma hasNiceBagTree_of_bag {B : Set V} {k : ℕ} (hBfin : B.Finite)
     (hBcard : B.ncard ≤ k + 1) : HasNiceBagTree k B B {B} := by
   have h0 : HasNiceBagTree k (∅ : Set V) ∅ ∅ :=
@@ -808,6 +891,7 @@ private lemma hasNiceBagTree_of_bag {B : Set V} {k : ℕ} (hBfin : B.Finite)
   obtain ⟨I, hF, T, X, r, hN, hXr, hU, _⟩ :=
     hasNiceBagTree_introduce h0 (Set.empty_subset B) hBfin hBcard (by simp)
   exact ⟨I, hF, T, X, r, hN, hXr, by simpa using hU, fun A hA ↦ ⟨r, hXr.trans hA.symm⟩⟩
+
 private lemma exists_hasNiceBagTree_sector {I₀ : Type*} [Finite I₀] {G : SimpleGraph V}
     {T₀ : SimpleGraph I₀} {X₀ : I₀ → Set V} {k : ℕ}
     (hTD₀ : G.IsTreeDecompositionOfWidthLe T₀ X₀ k) (r₀ : I₀) (t : I₀) :
@@ -908,12 +992,14 @@ theorem IsTreeDecompositionOfWidthLe.exists_isNice {I₀ : Type*} [Finite I₀] 
     { toEquiv := (Fintype.equivFin I₃).symm, map_rel_iff' := Iff.rfl }
   exact ⟨Fintype.card I₃, _, X₃ ∘ (Fintype.equivFin I₃).symm, e.symm r₃,
     hnice₃.comap_treeIso e, ⟨hTD₃.comap_treeIso e, fun t ↦ hbags₃ _⟩⟩
+
 /-- Every graph satisfying `G.HasTreewidthLe k` admits a nice tree decomposition of width `≤ k`
 on `Fin n`. -/
 theorem HasTreewidthLe.exists_isNice {G : SimpleGraph V} {k : ℕ} (h : G.HasTreewidthLe k) :
     ∃ (n : ℕ) (T : SimpleGraph (Fin n)) (X : Fin n → Set V) (r : Fin n),
       G.IsNiceTreeDecomposition T X r ∧ G.IsTreeDecompositionOfWidthLe T X k :=
   let ⟨_, _, _, hTD⟩ := h; hTD.exists_isNice
+
 /-- Every finite simple graph `G` (including empty graphs) admits an optimal nice tree
 decomposition of width `≤ G.treewidth` on `Fin n`. -/
 theorem exists_isNice_treewidth [Finite V] (G : SimpleGraph V) :
@@ -931,11 +1017,13 @@ theorem pathGraph_three_isSeparationTriple :
   refine isSeparationTriple_iff_of_finite.mpr ⟨by simp, by simp, by simp, by simp,
     by ext x; fin_cases x <;> simp, fun u v hu hv ↦ ?_⟩
   simp only [Set.mem_singleton_iff] at hu hv; subst hu hv; decide
+
 /-- Negative witness: `completeGraph (Fin 2)` admits no `0`-separation triple separating `0` and
 `1`. -/
 theorem not_isSeparationTriple_completeGraph_fin2 :
     ¬ (completeGraph (Fin 2)).IsSeparationTriple 0 ({0} : Set (Fin 2)) ∅ ({1} : Set (Fin 2)) :=
   fun h ↦ h.not_adj rfl rfl (by decide)
+
 /-- Positive witness: `(pathGraph 3, fun _ ↦ ∅, 1)` is a nice tree decomposition of
 `⊥ : SimpleGraph Empty` rooted at `1` (join root with two base leaves `0` and `2`). -/
 theorem isNiceTreeDecomposition_empty_pathGraph_three :
@@ -957,12 +1045,14 @@ theorem isNiceTreeDecomposition_empty_pathGraph_three :
   · refine .inl ⟨by decide, fun c hc ↦ ?_, rfl⟩
     have ha := hc.adj; fin_cases c
     exacts [absurd ha (by decide), hc.ne_root rfl, hc.ne rfl]
+
 /-- Negative witness: the trivial `Fin 1` single-bag decomposition of `completeGraph (Fin 2)` is
 not nice (its root bag `Set.univ` is nonempty). -/
 theorem not_isNiceTreeDecomposition_trivial_fin2 :
     ¬ (completeGraph (Fin 2)).IsNiceTreeDecomposition (⊥ : SimpleGraph (Fin 1))
       (fun _ ↦ Set.univ) 0 := fun h ↦ by
   exact (h.bag_root_eq_empty ▸ Set.mem_univ (0 : Fin 2) : (0 : Fin 2) ∈ (∅ : Set (Fin 2)))
+
 /-- Positive witness for Kloks's theorem: `pathGraph 3` admits a nice width-`1` tree
 decomposition. -/
 theorem exists_isNice_treewidth_pathGraph_three :
@@ -970,6 +1060,7 @@ theorem exists_isNice_treewidth_pathGraph_three :
       (pathGraph 3).IsNiceTreeDecomposition T X r ∧
       (pathGraph 3).IsTreeDecompositionOfWidthLe T X 1 :=
   (treewidth_le_iff.mp (by rw [treewidth_pathGraph_three])).exists_isNice
+
 /-- Positive witness: for `completeGraph (Fin 2)` decomposed along `pathGraph 3` with bags
 `{0}, {0, 1}, ∅`, the `belowBagSet` at root `2` equals `Set.univ`. -/
 theorem belowBagSet_witness_pathGraph_three :

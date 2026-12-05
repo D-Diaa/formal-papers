@@ -46,6 +46,7 @@ variable {α : Type*}
   | .leaf a => [a] | .node l r => l.leaves ++ r.leaves
 
 @[simp] lemma leaves_leaf (a : α) : (leaf a).leaves = [a] := rfl
+
 @[simp] lemma leaves_node (l r : HuffmanTree α) : (node l r).leaves = l.leaves ++ r.leaves := rfl
 
 /-- Predicate asserting that `t` contains each element of `S` as a leaf exactly once. -/
@@ -63,6 +64,7 @@ lemma uniqueLeavesOn_def (t : HuffmanTree α) (S : Finset α) :
   | .leaf _ => 0 | .node l r => max l.maxDepth r.maxDepth + 1
 
 @[simp] lemma maxDepth_leaf (a : α) : (leaf a).maxDepth = 0 := rfl
+
 @[simp] lemma maxDepth_node (l r : HuffmanTree α) :
     (node l r).maxDepth = max l.maxDepth r.maxDepth + 1 := rfl
 
@@ -87,6 +89,7 @@ lemma depth_def [DecidableEq α] (t : HuffmanTree α) (a : α) :
 
 @[simp] lemma codeword_leaf [DecidableEq α] (b a : α) : (leaf b).codeword a = [] := by
   simp only [codeword, findCodeword]; split_ifs <;> rfl
+
 @[simp] lemma depth_leaf [DecidableEq α] (b a : α) : (leaf b).depth a = 0 := by simp [depth]
 
 lemma findCodeword_isSome_iff [DecidableEq α] (t : HuffmanTree α) (a : α) :
@@ -162,9 +165,12 @@ theorem isPrefixFreeCode_codeword [Fintype α] [DecidableEq α] {t : HuffmanTree
   | .node l r => l.weightedPathLength w + r.weightedPathLength w + l.sumWeights w + r.sumWeights w
 
 @[simp] lemma sumWeights_leaf (w : α → ℝ) (a : α) : (leaf a).sumWeights w = w a := rfl
+
 @[simp] lemma sumWeights_node (w : α → ℝ) (l r : HuffmanTree α) :
     (node l r).sumWeights w = l.sumWeights w + r.sumWeights w := rfl
+
 @[simp] lemma weightedPathLength_leaf (w : α → ℝ) (a : α) : (leaf a).weightedPathLength w = 0 := rfl
+
 @[simp] lemma weightedPathLength_node (w : α → ℝ) (l r : HuffmanTree α) :
     (node l r).weightedPathLength w =
       l.weightedPathLength w + r.weightedPathLength w + l.sumWeights w + r.sumWeights w := rfl
@@ -691,6 +697,7 @@ decreasing_by
 
 @[simp] lemma huffmanBuild_nil {α : Type*} :
     huffmanBuild ([] : List (ℝ × HuffmanTree α)) = none := by rw [huffmanBuild]
+
 @[simp] lemma huffmanBuild_singleton {α : Type*} (w : ℝ) (t : HuffmanTree α) :
     huffmanBuild [(w, t)] = some t := by rw [huffmanBuild]
 

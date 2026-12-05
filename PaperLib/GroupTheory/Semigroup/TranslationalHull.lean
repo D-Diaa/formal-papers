@@ -183,6 +183,7 @@ instance instMonoid : Monoid (TranslationalHull S) where
   mul_assoc _ _ _ := rfl
 
 @[simp, grind =] lemma one_left_apply (s : S) : (1 : TranslationalHull S).left s = s := rfl
+
 @[simp, grind =] lemma one_right_apply (s : S) : (1 : TranslationalHull S).right s = s := rfl
 
 @[simp, grind =] lemma mul_left_apply (ω₁ ω₂ : TranslationalHull S) (s : S) :

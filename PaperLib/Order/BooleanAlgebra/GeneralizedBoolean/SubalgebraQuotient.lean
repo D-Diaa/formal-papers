@@ -141,17 +141,24 @@ instance instPartialOrder : PartialOrder (GeneralizedBooleanSubalgebra B) :=
 
 @[simp, grind =]
 lemma mem_carrier {S : GeneralizedBooleanSubalgebra B} {x : B} : x ∈ S.carrier ↔ x ∈ S := Iff.rfl
+
 @[simp, grind =] lemma mem_mk {s : Set B} (hsup hinf hsdiff hbot) {x : B} :
     x ∈ mk s hsup hinf hsdiff hbot ↔ x ∈ s := Iff.rfl
+
 @[simp] lemma coe_mk (s : Set B) (hsup hinf hsdiff hbot) :
     (mk s hsup hinf hsdiff hbot : Set B) = s := rfl
+
 @[simp] lemma bot_mem (S : GeneralizedBooleanSubalgebra B) : (⊥ : B) ∈ S := S.bot_mem'
+
 lemma sup_mem {S : GeneralizedBooleanSubalgebra B} {a b : B} (ha : a ∈ S) (hb : b ∈ S) :
     a ⊔ b ∈ S := S.sup_mem' ha hb
+
 lemma inf_mem {S : GeneralizedBooleanSubalgebra B} {a b : B} (ha : a ∈ S) (hb : b ∈ S) :
     a ⊓ b ∈ S := S.inf_mem' ha hb
+
 lemma sdiff_mem {S : GeneralizedBooleanSubalgebra B} {a b : B} (ha : a ∈ S) (hb : b ∈ S) :
     a \ b ∈ S := S.sdiff_mem' ha hb
+
 lemma symmDiff_mem {S : GeneralizedBooleanSubalgebra B} {a b : B} (ha : a ∈ S) (hb : b ∈ S) :
     a ∆ b ∈ S := S.sup_mem (S.sdiff_mem ha hb) (S.sdiff_mem hb ha)
 
@@ -168,22 +175,28 @@ theorem finsetSup_mem {ι : Type*} (S : GeneralizedBooleanSubalgebra B) (s : Fin
 
 /-- Induced bottom element on a `GeneralizedBooleanSubalgebra`. -/
 instance instBotCoe (S : GeneralizedBooleanSubalgebra B) : Bot S := ⟨⟨⊥, S.bot_mem⟩⟩
+
 /-- Induced binary join on a `GeneralizedBooleanSubalgebra`. -/
 instance instSupCoe (S : GeneralizedBooleanSubalgebra B) : Max S :=
   ⟨fun x y ↦ ⟨x.1 ⊔ y.1, S.sup_mem x.2 y.2⟩⟩
+
 /-- Induced binary meet on a `GeneralizedBooleanSubalgebra`. -/
 instance instInfCoe (S : GeneralizedBooleanSubalgebra B) : Min S :=
   ⟨fun x y ↦ ⟨x.1 ⊓ y.1, S.inf_mem x.2 y.2⟩⟩
+
 /-- Induced relative complement on a `GeneralizedBooleanSubalgebra`. -/
 instance instSDiffCoe (S : GeneralizedBooleanSubalgebra B) : SDiff S :=
   ⟨fun x y ↦ ⟨x.1 \ y.1, S.sdiff_mem x.2 y.2⟩⟩
 
 @[simp, norm_cast, grind =]
 lemma coe_sup {S : GeneralizedBooleanSubalgebra B} (x y : S) : (↑(x ⊔ y) : B) = ↑x ⊔ ↑y := rfl
+
 @[simp, norm_cast, grind =]
 lemma coe_inf {S : GeneralizedBooleanSubalgebra B} (x y : S) : (↑(x ⊓ y) : B) = ↑x ⊓ ↑y := rfl
+
 @[simp, norm_cast, grind =]
 lemma coe_sdiff {S : GeneralizedBooleanSubalgebra B} (x y : S) : (↑(x \ y) : B) = ↑x \ ↑y := rfl
+
 @[simp, norm_cast] lemma coe_bot (S : GeneralizedBooleanSubalgebra B) : ((⊥ : S) : B) = ⊥ := rfl
 
 /-- Every `GeneralizedBooleanSubalgebra B` inherits a `GeneralizedBooleanAlgebra` structure. -/
@@ -200,10 +213,13 @@ instance instGeneralizedBooleanAlgebraCoe (S : GeneralizedBooleanSubalgebra B) :
   ⟨⟨⟨Subtype.val, coe_sup⟩, coe_inf⟩, coe_bot S⟩
 
 theorem subtype_def (S : GeneralizedBooleanSubalgebra B) : (S.subtype : S → B) = Subtype.val := rfl
+
 @[simp, norm_cast]
 lemma coe_subtype (S : GeneralizedBooleanSubalgebra B) : ⇑S.subtype = ((↑) : S → B) := rfl
+
 @[grind =]
 lemma subtype_apply (S : GeneralizedBooleanSubalgebra B) (x : S) : S.subtype x = (x : B) := rfl
+
 /-- The canonical inclusion `GeneralizedBooleanSubalgebra.subtype` is injective. -/
 theorem subtype_injective (S : GeneralizedBooleanSubalgebra B) : Function.Injective S.subtype :=
   Subtype.coe_injective
@@ -217,15 +233,18 @@ variable {B : Type*} [GeneralizedBooleanAlgebra B]
 /-- Top generalized Boolean subalgebra `⊤` with carrier `Set.univ`. -/
 instance instTop : Top (GeneralizedBooleanSubalgebra B) :=
   ⟨⟨Set.univ, fun _ _ ↦ trivial, fun _ _ ↦ trivial, fun _ _ ↦ trivial, trivial⟩⟩
+
 /-- Bottom generalized Boolean subalgebra `⊥` with carrier `{⊥}`. -/
 instance instBot : Bot (GeneralizedBooleanSubalgebra B) :=
   ⟨⟨{⊥}, by rintro _ _ rfl rfl; simp, by rintro _ _ rfl rfl; simp,
     by rintro _ _ rfl rfl; simp, rfl⟩⟩
+
 /-- Binary intersection of generalized Boolean subalgebras. -/
 instance instInf : Min (GeneralizedBooleanSubalgebra B) where
   min S T := ⟨(S : Set B) ∩ T, fun ha hb ↦ ⟨S.sup_mem ha.1 hb.1, T.sup_mem ha.2 hb.2⟩,
     fun ha hb ↦ ⟨S.inf_mem ha.1 hb.1, T.inf_mem ha.2 hb.2⟩,
     fun ha hb ↦ ⟨S.sdiff_mem ha.1 hb.1, T.sdiff_mem ha.2 hb.2⟩, ⟨S.bot_mem, T.bot_mem⟩⟩
+
 /-- Arbitrary intersection of generalized Boolean subalgebras. -/
 instance instInfSet : InfSet (GeneralizedBooleanSubalgebra B) where
   sInf 𝒮 :=
@@ -237,22 +256,30 @@ instance instInfSet : InfSet (GeneralizedBooleanSubalgebra B) where
       sdiff_mem' := fun ha hb ↦ Set.mem_iInter₂.mpr fun S hS ↦
         S.sdiff_mem (Set.mem_iInter₂.mp ha S hS) (Set.mem_iInter₂.mp hb S hS)
       bot_mem' := Set.mem_iInter₂.mpr fun S _ ↦ S.bot_mem }
+
 /-- `GeneralizedBooleanSubalgebra B` is inhabited by `⊥` (`{⊥}`). -/
 instance instInhabited : Inhabited (GeneralizedBooleanSubalgebra B) := ⟨⊥⟩
 
 @[simp, norm_cast]
 lemma coe_top_set : ((⊤ : GeneralizedBooleanSubalgebra B) : Set B) = Set.univ := rfl
+
 @[simp, norm_cast]
 lemma coe_bot_set : ((⊥ : GeneralizedBooleanSubalgebra B) : Set B) = {⊥} := rfl
+
 @[simp, norm_cast] lemma coe_inf_set (S T : GeneralizedBooleanSubalgebra B) :
     ((S ⊓ T : GeneralizedBooleanSubalgebra B) : Set B) = (S : Set B) ∩ T := rfl
+
 @[simp, norm_cast] lemma coe_sInf_set (𝒮 : Set (GeneralizedBooleanSubalgebra B)) :
     ((sInf 𝒮 : GeneralizedBooleanSubalgebra B) : Set B) = ⋂ S ∈ 𝒮, (S : Set B) := rfl
+
 @[simp] lemma mem_top (x : B) : x ∈ (⊤ : GeneralizedBooleanSubalgebra B) := trivial
+
 @[simp, grind =]
 lemma mem_bot {x : B} : x ∈ (⊥ : GeneralizedBooleanSubalgebra B) ↔ x = ⊥ := Iff.rfl
+
 @[simp, grind =] lemma mem_inf {S T : GeneralizedBooleanSubalgebra B} {x : B} :
     x ∈ S ⊓ T ↔ x ∈ S ∧ x ∈ T := Iff.rfl
+
 @[simp, grind =] lemma mem_sInf {𝒮 : Set (GeneralizedBooleanSubalgebra B)} {x : B} :
     x ∈ sInf 𝒮 ↔ ∀ S ∈ 𝒮, x ∈ S := by rw [← SetLike.mem_coe]; simp
 
@@ -275,17 +302,23 @@ instance instCompleteLattice : CompleteLattice (GeneralizedBooleanSubalgebra B) 
 
 theorem closure_def (s : Set B) :
     closure s = sInf {S : GeneralizedBooleanSubalgebra B | s ⊆ S} := rfl
+
 lemma mem_closure {s : Set B} {x : B} :
     x ∈ closure s ↔ ∀ S : GeneralizedBooleanSubalgebra B, s ⊆ S → x ∈ S := mem_sInf
+
 @[simp] lemma subset_closure {s : Set B} : s ⊆ closure s :=
   fun _ hx ↦ mem_closure.mpr fun _ hS ↦ hS hx
+
 lemma mem_closure_of_mem {s : Set B} {x : B} (hx : x ∈ s) : x ∈ closure s := subset_closure hx
+
 /-- Galois insertion property: `closure s ≤ S ↔ s ⊆ S`. -/
 @[simp, grind =] theorem closure_le {s : Set B} {S : GeneralizedBooleanSubalgebra B} :
     closure s ≤ S ↔ s ⊆ S := ⟨subset_closure.trans, fun h ↦ sInf_le h⟩
+
 /-- Monotonicity of `GeneralizedBooleanSubalgebra.closure`. -/
 theorem closure_mono {s t : Set B} (hst : s ⊆ t) : closure s ≤ closure t :=
   closure_le.mpr (hst.trans subset_closure)
+
 /-- Characterization of `closure s` as the least subalgebra containing `s`. -/
 theorem closure_eq_of_le {s : Set B} {S : GeneralizedBooleanSubalgebra B}
     (hs : s ⊆ S) (hS : S ≤ closure s) : closure s = S := le_antisymm (closure_le.mpr hs) hS
@@ -314,6 +347,7 @@ theorem closure_induction {s : Set B} {p : (x : B) → x ∈ closure s → Prop}
     fun ha _ ↦ sdiff_le.trans ha, bot_le⟩
 
 theorem principalIic_def (a : B) : (principalIic a : Set B) = Set.Iic a := rfl
+
 @[simp, grind =] lemma mem_principalIic {a x : B} : x ∈ principalIic a ↔ x ≤ a := Iff.rfl
 
 end LatticeAndClosure
@@ -371,10 +405,13 @@ variable {A B : Type*} [GeneralizedBooleanAlgebra A] [GeneralizedBooleanAlgebra 
 
 theorem rangeGenBoolSubalgebra_def (f : GeneralizedBooleanAlgHom A B) :
     (f.rangeGenBoolSubalgebra : Set B) = Set.range f := rfl
+
 @[simp] lemma coe_rangeGenBoolSubalgebra (f : GeneralizedBooleanAlgHom A B) :
     (f.rangeGenBoolSubalgebra : Set B) = Set.range f := rfl
+
 @[simp, grind =] lemma mem_rangeGenBoolSubalgebra {f : GeneralizedBooleanAlgHom A B} {b : B} :
     b ∈ f.rangeGenBoolSubalgebra ↔ ∃ a : A, f a = b := Iff.rfl
+
 lemma rangeGenBoolSubalgebra_eq_top_iff {f : GeneralizedBooleanAlgHom A B} :
     f.rangeGenBoolSubalgebra = ⊤ ↔ Function.Surjective f := by
   rw [← SetLike.coe_set_eq, coe_rangeGenBoolSubalgebra, GeneralizedBooleanSubalgebra.coe_top_set,
@@ -389,9 +426,11 @@ image. -/
 
 theorem codRestrict_def (f : GeneralizedBooleanAlgHom A B) (S : GeneralizedBooleanSubalgebra B)
     (hf : ∀ a : A, f a ∈ S) : (f.codRestrict S hf : A → S) = fun a ↦ ⟨f a, hf a⟩ := rfl
+
 @[simp, grind =]
 lemma coe_codRestrict_apply (f : GeneralizedBooleanAlgHom A B) (S : GeneralizedBooleanSubalgebra B)
     (hf : ∀ a : A, f a ∈ S) (a : A) : (f.codRestrict S hf a : B) = f a := rfl
+
 @[simp] lemma subtype_comp_codRestrict (f : GeneralizedBooleanAlgHom A B)
     (S : GeneralizedBooleanSubalgebra B) (hf : ∀ a : A, f a ∈ S) :
     S.subtype.comp (f.codRestrict S hf) = f := by ext; rfl
@@ -403,8 +442,10 @@ lemma coe_codRestrict_apply (f : GeneralizedBooleanAlgHom A B) (S : GeneralizedB
 
 theorem rangeRestrict_def (f : GeneralizedBooleanAlgHom A B) :
     f.rangeRestrict = f.codRestrict f.rangeGenBoolSubalgebra (fun a ↦ ⟨a, rfl⟩) := rfl
+
 @[simp, grind =] lemma coe_rangeRestrict_apply (f : GeneralizedBooleanAlgHom A B) (a : A) :
     (f.rangeRestrict a : B) = f a := rfl
+
 lemma rangeRestrict_surjective (f : GeneralizedBooleanAlgHom A B) :
     Function.Surjective f.rangeRestrict := fun ⟨_, a, ha⟩ ↦ ⟨a, Subtype.ext ha⟩
 
@@ -592,14 +633,17 @@ lemma genBool_mem_iff_of_symmDiff_mem {I J : _root_.Order.Ideal B} (hIJ : I ≤ 
 
 @[simp] lemma genBoolSymmDiffSetoid_rel_iff {I : _root_.Order.Ideal B} {x y : B} :
     genBoolSymmDiffSetoid I x y ↔ x ∆ y ∈ I := Iff.rfl
+
 lemma genBoolSymmDiffSetoid_sup {I : _root_.Order.Ideal B} {x₁ x₂ y₁ y₂ : B}
     (hx : genBoolSymmDiffSetoid I x₁ x₂) (hy : genBoolSymmDiffSetoid I y₁ y₂) :
     genBoolSymmDiffSetoid I (x₁ ⊔ y₁) (x₂ ⊔ y₂) :=
   I.lower (GeneralizedBooleanAlgebra.sup_symmDiff_sup_le x₁ y₁ x₂ y₂) (I.sup_mem hx hy)
+
 lemma genBoolSymmDiffSetoid_inf {I : _root_.Order.Ideal B} {x₁ x₂ y₁ y₂ : B}
     (hx : genBoolSymmDiffSetoid I x₁ x₂) (hy : genBoolSymmDiffSetoid I y₁ y₂) :
     genBoolSymmDiffSetoid I (x₁ ⊓ y₁) (x₂ ⊓ y₂) :=
   I.lower (BooleanAlgebra.inf_symmDiff_inf_le x₁ y₁ x₂ y₂) (I.sup_mem hx hy)
+
 lemma genBoolSymmDiffSetoid_sdiff {I : _root_.Order.Ideal B} {x₁ x₂ y₁ y₂ : B}
     (hx : genBoolSymmDiffSetoid I x₁ x₂) (hy : genBoolSymmDiffSetoid I y₁ y₂) :
     genBoolSymmDiffSetoid I (x₁ \ y₁) (x₂ \ y₂) :=
@@ -651,27 +695,35 @@ instance instGeneralizedBooleanAlgebraGenBoolQuotient (I : _root_.Order.Ideal B)
 @[expose] def mkGenBoolQuotient (I : _root_.Order.Ideal B) :
     GeneralizedBooleanAlgHom B (GenBoolQuotient I) :=
   ⟨⟨⟨Quotient.mk (genBoolSymmDiffSetoid I), fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, rfl⟩
+
 theorem mkGenBoolQuotient_def (I : _root_.Order.Ideal B) :
     (mkGenBoolQuotient I : B → GenBoolQuotient I) = Quotient.mk (genBoolSymmDiffSetoid I) := rfl
+
 /-- Induction principle for `Order.Ideal.GenBoolQuotient` along `Order.Ideal.mkGenBoolQuotient`. -/
 @[elab_as_elim] theorem GenBoolQuotient.ind {I : _root_.Order.Ideal B}
     {motive : GenBoolQuotient I → Prop} (h : ∀ x : B, motive (mkGenBoolQuotient I x))
     (q : GenBoolQuotient I) : motive q := Quotient.ind h q
+
 /-- The canonical projection `Order.Ideal.mkGenBoolQuotient I` is surjective. -/
 theorem mkGenBoolQuotient_surjective (I : _root_.Order.Ideal B) :
     Function.Surjective (mkGenBoolQuotient I) := Quotient.mk_surjective
+
 lemma mkGenBoolQuotient_isProper (I : _root_.Order.Ideal B) : (mkGenBoolQuotient I).IsProper :=
   GeneralizedBooleanAlgHom.IsProper.of_surjective (mkGenBoolQuotient_surjective I)
+
 /-- Quotient equality criterion `[x]_I = [y]_I ↔ x ∆ y ∈ I`. -/
 @[simp, grind =] theorem mkGenBoolQuotient_eq_iff {I : _root_.Order.Ideal B} {x y : B} :
     mkGenBoolQuotient I x = mkGenBoolQuotient I y ↔ x ∆ y ∈ I := Quotient.eq
+
 /-- Alternative quotient equality criterion `[x]_I = [y]_I ↔ ∃ i ∈ I, ∃ j ∈ I, x ⊔ i = y ⊔ j`. -/
 theorem mkGenBoolQuotient_eq_iff_exists_sup_eq {I : _root_.Order.Ideal B} {x y : B} :
     mkGenBoolQuotient I x = mkGenBoolQuotient I y ↔ ∃ i ∈ I, ∃ j ∈ I, x ⊔ i = y ⊔ j :=
   mkGenBoolQuotient_eq_iff.trans symmDiff_mem_iff_exists_sup_eq
+
 /-- Quotient order criterion `[x]_I ≤ [y]_I ↔ x \ y ∈ I`. -/
 @[simp, grind =] theorem mkGenBoolQuotient_le_iff {I : _root_.Order.Ideal B} {x y : B} :
     mkGenBoolQuotient I x ≤ mkGenBoolQuotient I y ↔ x \ y ∈ I := Iff.rfl
+
 /-- Quotient bottom criterion `[x]_I = ⊥ ↔ x ∈ I`. -/
 @[simp, grind =] theorem mkGenBoolQuotient_eq_bot_iff {I : _root_.Order.Ideal B} {x : B} :
     mkGenBoolQuotient I x = ⊥ ↔ x ∈ I :=
@@ -691,23 +743,28 @@ variable {A B C : Type*}
       (hf (a ∆ b) (genBoolSymmDiffSetoid_rel_iff.mp hab))),
     Quotient.ind fun a ↦ Quotient.ind fun b ↦ map_sup f a b⟩,
     Quotient.ind fun a ↦ Quotient.ind fun b ↦ map_inf f a b⟩, map_bot f⟩
+
 theorem liftGenBoolQuotient_def (I : _root_.Order.Ideal B) (f : GeneralizedBooleanAlgHom B C)
     (hf : ∀ x ∈ I, f x = ⊥) :
     (liftGenBoolQuotient I f hf : GenBoolQuotient I → C) = Quotient.lift f fun a b hab ↦
       symmDiff_eq_bot.mp ((f.map_symmDiff a b).symm.trans
         (hf (a ∆ b) (genBoolSymmDiffSetoid_rel_iff.mp hab))) := rfl
+
 @[simp, grind =] lemma liftGenBoolQuotient_mk (I : _root_.Order.Ideal B)
     (f : GeneralizedBooleanAlgHom B C) (hf : ∀ x ∈ I, f x = ⊥) (x : B) :
     liftGenBoolQuotient I f hf (mkGenBoolQuotient I x) = f x :=
   congrFun (liftGenBoolQuotient_def I f hf) (mkGenBoolQuotient I x)
+
 @[simp, grind =] lemma liftGenBoolQuotient_comp_mk (I : _root_.Order.Ideal B)
     (f : GeneralizedBooleanAlgHom B C) (hf : ∀ x ∈ I, f x = ⊥) :
     (liftGenBoolQuotient I f hf).comp (mkGenBoolQuotient I) = f :=
   DFunLike.ext _ _ (liftGenBoolQuotient_mk I f hf)
+
 lemma ext_genBoolQuotient {I : _root_.Order.Ideal B}
     {g₁ g₂ : GeneralizedBooleanAlgHom (GenBoolQuotient I) C}
     (h : ∀ x : B, g₁ (mkGenBoolQuotient I x) = g₂ (mkGenBoolQuotient I x)) : g₁ = g₂ :=
   DFunLike.ext _ _ (GenBoolQuotient.ind h)
+
 /-- Uniqueness of universal descent out of `GenBoolQuotient I`. -/
 theorem liftGenBoolQuotient_unique {I : _root_.Order.Ideal B} {f : GeneralizedBooleanAlgHom B C}
     (hf : ∀ x ∈ I, f x = ⊥) {g : GeneralizedBooleanAlgHom (GenBoolQuotient I) C}
@@ -721,19 +778,23 @@ theorem liftGenBoolQuotient_unique {I : _root_.Order.Ideal B} {f : GeneralizedBo
     (hf : ∀ x ∈ I, f x ∈ J) : GeneralizedBooleanAlgHom (GenBoolQuotient I) (GenBoolQuotient J) :=
   liftGenBoolQuotient I ((mkGenBoolQuotient J).comp f) fun x hx ↦
     mkGenBoolQuotient_eq_bot_iff.mpr (hf x hx)
+
 theorem mapGenBoolQuotient_def (I : _root_.Order.Ideal A) (J : _root_.Order.Ideal B)
     (f : GeneralizedBooleanAlgHom A B) (hf : ∀ x ∈ I, f x ∈ J) :
     mapGenBoolQuotient I J f hf = liftGenBoolQuotient I ((mkGenBoolQuotient J).comp f)
       (fun x hx ↦ mkGenBoolQuotient_eq_bot_iff.mpr (hf x hx)) := rfl
+
 @[simp, grind =] lemma mapGenBoolQuotient_mk (I : _root_.Order.Ideal A) (J : _root_.Order.Ideal B)
     (f : GeneralizedBooleanAlgHom A B) (hf : ∀ x ∈ I, f x ∈ J) (x : A) :
     mapGenBoolQuotient I J f hf (mkGenBoolQuotient I x) = mkGenBoolQuotient J (f x) :=
   liftGenBoolQuotient_mk I ((mkGenBoolQuotient J).comp f)
     (fun y hy ↦ mkGenBoolQuotient_eq_bot_iff.mpr (hf y hy)) x
+
 @[simp] lemma mapGenBoolQuotient_id (I : _root_.Order.Ideal A) :
     mapGenBoolQuotient I I (GeneralizedBooleanAlgHom.id A) (fun _ hx ↦ hx) =
       GeneralizedBooleanAlgHom.id (GenBoolQuotient I) :=
   ext_genBoolQuotient fun _ ↦ mapGenBoolQuotient_mk _ _ _ _ _
+
 lemma mapGenBoolQuotient_comp {I : _root_.Order.Ideal A} {J : _root_.Order.Ideal B}
     {K : _root_.Order.Ideal C}
     (g : GeneralizedBooleanAlgHom B C) (hg : ∀ y ∈ J, g y ∈ K)
@@ -744,6 +805,7 @@ lemma mapGenBoolQuotient_comp {I : _root_.Order.Ideal A} {J : _root_.Order.Ideal
   ext_genBoolQuotient fun x ↦ by
     rw [GeneralizedBooleanAlgHom.comp_apply, mapGenBoolQuotient_mk, mapGenBoolQuotient_mk,
       mapGenBoolQuotient_mk, GeneralizedBooleanAlgHom.comp_apply]
+
 /-- Properness descends along `Order.Ideal.mapGenBoolQuotient`. -/
 theorem mapGenBoolQuotient_isProper {I : _root_.Order.Ideal A} {J : _root_.Order.Ideal B}
     {f : GeneralizedBooleanAlgHom A B} (hf : ∀ x ∈ I, f x ∈ J) (hprop : f.IsProper) :
@@ -774,14 +836,18 @@ variable {A B C : Type*}
 
 theorem kerIdeal_def (f : GeneralizedBooleanAlgHom A B) :
     (f.kerIdeal : Set A) = {a : A | f a = ⊥} := rfl
+
 @[simp, grind =] lemma mem_kerIdeal {f : GeneralizedBooleanAlgHom A B} {a : A} :
     a ∈ f.kerIdeal ↔ f a = ⊥ := Iff.rfl
+
 lemma le_kerIdeal_iff {f : GeneralizedBooleanAlgHom A B} {I : _root_.Order.Ideal A} :
     I ≤ f.kerIdeal ↔ ∀ a ∈ I, f a = ⊥ := Iff.rfl
+
 @[simp, grind =] lemma kerIdeal_id : (GeneralizedBooleanAlgHom.id A).kerIdeal = ⊥ :=
   SetLike.ext fun a ↦ by
     rw [mem_kerIdeal, id_apply, ← _root_.Order.Ideal.principal_bot,
       _root_.Order.Ideal.mem_principal, le_bot_iff]
+
 lemma kerIdeal_le_kerIdeal_comp (g : GeneralizedBooleanAlgHom B C)
     (f : GeneralizedBooleanAlgHom A B) : f.kerIdeal ≤ (g.comp f).kerIdeal :=
   fun _ ha ↦ by simp [mem_kerIdeal.mp ha]
@@ -837,12 +903,14 @@ theorem quotientKerEquivRange_def (f : GeneralizedBooleanAlgHom A B) :
         PaperLib.Order.Ideal.GenBoolQuotient f.kerIdeal → f.rangeGenBoolSubalgebra) =
       PaperLib.Order.Ideal.liftGenBoolQuotient f.kerIdeal f.rangeRestrict
         fun _ ha ↦ Subtype.ext ha := rfl
+
 @[simp, grind =] lemma quotientKerEquivRange_apply_mk (f : GeneralizedBooleanAlgHom A B) (a : A) :
     f.quotientKerEquivRange (PaperLib.Order.Ideal.mkGenBoolQuotient f.kerIdeal a) =
       f.rangeRestrict a :=
   (congrFun f.quotientKerEquivRange_def (PaperLib.Order.Ideal.mkGenBoolQuotient f.kerIdeal a)).trans
     (PaperLib.Order.Ideal.liftGenBoolQuotient_mk f.kerIdeal f.rangeRestrict
       (fun _ hb ↦ Subtype.ext hb) a)
+
 @[simp, grind =] lemma quotientKerEquivRange_symm_apply (f : GeneralizedBooleanAlgHom A B) (a : A)
     (ha : f a ∈ f.rangeGenBoolSubalgebra) :
     f.quotientKerEquivRange.symm ⟨f a, ha⟩ = PaperLib.Order.Ideal.mkGenBoolQuotient f.kerIdeal a :=
@@ -866,6 +934,7 @@ theorem quotientKerEquivOfSurjective_def (f : GeneralizedBooleanAlgHom A B)
     (hf : Function.Surjective f) :
     (f.quotientKerEquivOfSurjective hf : (PaperLib.Order.Ideal.GenBoolQuotient f.kerIdeal) → B) =
       PaperLib.Order.Ideal.liftGenBoolQuotient f.kerIdeal f fun _ ha ↦ ha := rfl
+
 @[simp, grind =]
 lemma quotientKerEquivOfSurjective_apply_mk (f : GeneralizedBooleanAlgHom A B)
     (hf : Function.Surjective f) (a : A) :
@@ -873,6 +942,7 @@ lemma quotientKerEquivOfSurjective_apply_mk (f : GeneralizedBooleanAlgHom A B)
   (congrFun (f.quotientKerEquivOfSurjective_def hf)
       (PaperLib.Order.Ideal.mkGenBoolQuotient f.kerIdeal a)).trans
     (PaperLib.Order.Ideal.liftGenBoolQuotient_mk f.kerIdeal f (fun _ hb ↦ hb) a)
+
 @[simp, grind =]
 lemma quotientKerEquivOfSurjective_symm_apply (f : GeneralizedBooleanAlgHom A B)
     (hf : Function.Surjective f) (a : A) :
@@ -978,11 +1048,14 @@ variable {A B : Type*} [GeneralizedBooleanAlgebra A] [GeneralizedBooleanAlgebra 
 
 theorem comapGenBoolHom_def (f : GeneralizedBooleanAlgHom A B) (K : _root_.Order.Ideal B) :
     (comapGenBoolHom f K : Set A) = f ⁻¹' K := rfl
+
 @[simp, grind =]
 lemma mem_comapGenBoolHom {f : GeneralizedBooleanAlgHom A B} {K : _root_.Order.Ideal B} {a : A} :
     a ∈ comapGenBoolHom f K ↔ f a ∈ K := Iff.rfl
+
 lemma comapGenBoolHom_mono (f : GeneralizedBooleanAlgHom A B) :
     Monotone (comapGenBoolHom f) := fun _ _ h _ ha ↦ h ha
+
 lemma kerIdeal_le_comapGenBoolHom (f : GeneralizedBooleanAlgHom A B) (K : _root_.Order.Ideal B) :
     f.kerIdeal ≤ comapGenBoolHom f K := fun _ ha ↦ by
   rw [mem_comapGenBoolHom, GeneralizedBooleanAlgHom.mem_kerIdeal.mp ha]; exact K.bot_mem
@@ -1016,9 +1089,11 @@ along `mkGenBoolQuotient I` define an order isomorphism
     (K : _root_.Order.Ideal (GenBoolQuotient I)) :
     (genBoolQuotientIdealOrderIso I K : _root_.Order.Ideal B) =
       comapGenBoolHom (mkGenBoolQuotient I) K := rfl
+
 @[simp, grind =] lemma mem_genBoolQuotientIdealOrderIso_symm_apply_mk (I : _root_.Order.Ideal B)
     (J : Set.Ici I) (x : B) :
     mkGenBoolQuotient I x ∈ (genBoolQuotientIdealOrderIso I).symm J ↔ x ∈ J.1 := Iff.rfl
+
 lemma coe_genBoolQuotientIdealOrderIso_symm_apply (I : _root_.Order.Ideal B) (J : Set.Ici I) :
     (((genBoolQuotientIdealOrderIso I).symm J : _root_.Order.Ideal (GenBoolQuotient I)) :
         Set (GenBoolQuotient I)) = mkGenBoolQuotient I '' (J.1 : Set B) := by

@@ -53,11 +53,15 @@ variable {V : Type*} (X : SimpleGraph V)
 /-- Graph geodesic interval $[x, y] = \{ z \in V \mid d_X(x, z) + d_X(z, y) = d_X(x, y) \}$. -/
 @[expose] def geodesicInterval (x y : V) : Set V :=
   { z : V | X.dist x z + X.dist z y = X.dist x y }
+
 lemma geodesicInterval_def (x y : V) :
     X.geodesicInterval x y = { z : V | X.dist x z + X.dist z y = X.dist x y } := rfl
+
 @[simp, grind =] theorem mem_geodesicInterval_iff {x y z : V} :
     z ∈ X.geodesicInterval x y ↔ X.dist x z + X.dist z y = X.dist x y := Iff.rfl
+
 theorem left_mem_geodesicInterval (x y : V) : x ∈ X.geodesicInterval x y := by simp
+
 theorem right_mem_geodesicInterval (x y : V) : y ∈ X.geodesicInterval x y := by simp
 
 /-- Symmetry $[x, y] = [y, x]$ of `SimpleGraph.geodesicInterval`. -/
@@ -68,14 +72,18 @@ theorem geodesicInterval_comm (x y : V) : X.geodesicInterval x y = X.geodesicInt
 both of whose endpoints lie at graph distance $\le r$ from a single vertex of `A`. -/
 @[expose] def edgeNbhd (r : ℕ) (A : Set V) : Set (Sym2 V) :=
   { e ∈ X.edgeSet | ∃ a ∈ A, ∀ v ∈ e, X.dist a v ≤ r }
+
 lemma edgeNbhd_def (r : ℕ) (A : Set V) :
     X.edgeNbhd r A = { e ∈ X.edgeSet | ∃ a ∈ A, ∀ v ∈ e, X.dist a v ≤ r } := rfl
+
 @[simp, grind =] theorem mem_edgeNbhd_iff {r : ℕ} {A : Set V} {e : Sym2 V} :
     e ∈ X.edgeNbhd r A ↔ e ∈ X.edgeSet ∧ ∃ a ∈ A, ∀ v ∈ e, X.dist a v ≤ r := Iff.rfl
 
 /-- Combinatorial $r$-edge ball $\mathcal{N}_r(\{z\})$ centered at a vertex `z : V`. -/
 @[expose] def edgeBall (r : ℕ) (z : V) : Set (Sym2 V) := X.edgeNbhd r {z}
+
 lemma edgeBall_def (r : ℕ) (z : V) : X.edgeBall r z = X.edgeNbhd r {z} := rfl
+
 @[simp, grind =] theorem mem_edgeBall_iff {r : ℕ} {z : V} {e : Sym2 V} :
     e ∈ X.edgeBall r z ↔ e ∈ X.edgeSet ∧ ∀ v ∈ e, X.dist z v ≤ r := by simp [edgeBall_def]
 
@@ -238,10 +246,12 @@ variable {V : Type*} (X : SimpleGraph V)
 @[expose] def IsRatBicombing (q : V → V → X.RatOneChain) : Prop :=
   (∀ x y : V, RatOneChain.boundary (q x y) = Finsupp.single y 1 - Finsupp.single x 1) ∧
     ∀ x : V, q x x = 0
+
 lemma isRatBicombing_def (q : V → V → X.RatOneChain) :
     X.IsRatBicombing q =
       ((∀ x y : V, RatOneChain.boundary (q x y) = Finsupp.single y 1 - Finsupp.single x 1) ∧
         ∀ x : V, q x x = 0) := rfl
+
 @[simp, grind =] theorem isRatBicombing_iff {q : V → V → X.RatOneChain} :
     X.IsRatBicombing q ↔
       (∀ x y : V, RatOneChain.boundary (q x y) = Finsupp.single y 1 - Finsupp.single x 1) ∧
@@ -255,12 +265,14 @@ lemma isRatBicombing_def (q : V → V → X.RatOneChain) :
     (∀ p : X.Walk x y, p.length = X.dist x y →
       ((q x y).unorientedSupport : Set (Sym2 V)) ⊆ X.edgeNbhd δ₁ { w : V | w ∈ p.support }) ∧
       (q x y).l1Norm ≤ C₁ * (X.dist x y : ℝ)
+
 lemma isQuasigeodesicBicombingWith_def (δ₁ : ℕ) (C₁ : ℝ) (q : V → V → X.RatOneChain) :
     X.IsQuasigeodesicBicombingWith δ₁ C₁ q =
       (0 ≤ C₁ ∧ ∀ x y : V,
         (∀ p : X.Walk x y, p.length = X.dist x y →
           ((q x y).unorientedSupport : Set (Sym2 V)) ⊆ X.edgeNbhd δ₁ { w : V | w ∈ p.support }) ∧
           (q x y).l1Norm ≤ C₁ * (X.dist x y : ℝ)) := rfl
+
 @[simp, grind =] theorem isQuasigeodesicBicombingWith_iff {δ₁ : ℕ} {C₁ : ℝ}
     {q : V → V → X.RatOneChain} :
     X.IsQuasigeodesicBicombingWith δ₁ C₁ q ↔
@@ -273,9 +285,11 @@ lemma isQuasigeodesicBicombingWith_def (δ₁ : ℕ) (C₁ : ℝ) (q : V → V �
 `(δ₁, C₁)`. -/
 @[expose] def IsQuasigeodesicBicombing (q : V → V → X.RatOneChain) : Prop :=
   ∃ (δ₁ : ℕ) (C₁ : ℝ), X.IsQuasigeodesicBicombingWith δ₁ C₁ q
+
 lemma isQuasigeodesicBicombing_def (q : V → V → X.RatOneChain) :
     X.IsQuasigeodesicBicombing q =
       ∃ (δ₁ : ℕ) (C₁ : ℝ), X.IsQuasigeodesicBicombingWith δ₁ C₁ q := rfl
+
 @[simp, grind =] theorem isQuasigeodesicBicombing_iff {q : V → V → X.RatOneChain} :
     X.IsQuasigeodesicBicombing q ↔
       ∃ (δ₁ : ℕ) (C₁ : ℝ), X.IsQuasigeodesicBicombingWith δ₁ C₁ q := Iff.rfl
@@ -285,10 +299,12 @@ lemma isQuasigeodesicBicombing_def (q : V → V → X.RatOneChain) :
 @[expose] def IsEquivariantBicombing (G : Type*) [Group G] [MulAction G V] [X.IsIsometricAction G]
     (q : V → V → X.RatOneChain) : Prop :=
   ∀ (g : G) (x y : V), RatOneChain.smulChain g (q x y) = q (g • x) (g • y)
+
 lemma isEquivariantBicombing_def (G : Type*) [Group G] [MulAction G V] [X.IsIsometricAction G]
     (q : V → V → X.RatOneChain) :
     X.IsEquivariantBicombing G q =
       ∀ (g : G) (x y : V), RatOneChain.smulChain g (q x y) = q (g • x) (g • y) := rfl
+
 @[simp, grind =] theorem isEquivariantBicombing_iff {G : Type*} [Group G] [MulAction G V]
     [X.IsIsometricAction G] {q : V → V → X.RatOneChain} :
     X.IsEquivariantBicombing G q ↔
@@ -297,8 +313,10 @@ lemma isEquivariantBicombing_def (G : Type*) [Group G] [MulAction G V] [X.IsIsom
 /-- `(GSB4)`: `q` is antisymmetric if `q x y = -q y x` for all `x, y : V`. -/
 @[expose] def IsAntisymmetricBicombing (q : V → V → X.RatOneChain) : Prop :=
   ∀ x y : V, q x y = -q y x
+
 lemma isAntisymmetricBicombing_def (q : V → V → X.RatOneChain) :
     X.IsAntisymmetricBicombing q = ∀ x y : V, q x y = -q y x := rfl
+
 @[simp, grind =] theorem isAntisymmetricBicombing_iff {q : V → V → X.RatOneChain} :
     X.IsAntisymmetricBicombing q ↔ ∀ x y : V, q x y = -q y x := Iff.rfl
 
@@ -306,16 +324,20 @@ lemma isAntisymmetricBicombing_def (q : V → V → X.RatOneChain) :
 `‖q x y + q y z + q z x‖₁ ≤ D` for all `x, y, z : V`. -/
 @[expose] def HasBoundedDefectWith (D : ℝ) (q : V → V → X.RatOneChain) : Prop :=
   0 ≤ D ∧ ∀ x y z : V, (q x y + q y z + q z x).l1Norm ≤ D
+
 lemma hasBoundedDefectWith_def (D : ℝ) (q : V → V → X.RatOneChain) :
     X.HasBoundedDefectWith D q = (0 ≤ D ∧ ∀ x y z : V, (q x y + q y z + q z x).l1Norm ≤ D) := rfl
+
 @[simp, grind =] theorem hasBoundedDefectWith_iff {D : ℝ} {q : V → V → X.RatOneChain} :
     X.HasBoundedDefectWith D q ↔ 0 ≤ D ∧ ∀ x y z : V, (q x y + q y z + q z x).l1Norm ≤ D := Iff.rfl
 
 /-- `(GSB5)`: `q` has bounded defect if `X.HasBoundedDefectWith D q` holds for some `D : ℝ`. -/
 @[expose] def HasBoundedDefect (q : V → V → X.RatOneChain) : Prop :=
   ∃ D : ℝ, X.HasBoundedDefectWith D q
+
 lemma hasBoundedDefect_def (q : V → V → X.RatOneChain) :
     X.HasBoundedDefect q = ∃ D : ℝ, X.HasBoundedDefectWith D q := rfl
+
 @[simp, grind =] theorem hasBoundedDefect_iff {q : V → V → X.RatOneChain} :
     X.HasBoundedDefect q ↔ ∃ D : ℝ, X.HasBoundedDefectWith D q := Iff.rfl
 
@@ -324,10 +346,12 @@ lemma hasBoundedDefect_def (q : V → V → X.RatOneChain) :
 @[expose] def IsGloballyStableBicombing (q : V → V → X.RatOneChain) : Prop :=
   X.IsRatBicombing q ∧ X.IsQuasigeodesicBicombing q ∧ X.IsEquivariantBicombing (X ≃g X) q ∧
     X.IsAntisymmetricBicombing q ∧ X.HasBoundedDefect q
+
 lemma isGloballyStableBicombing_def (q : V → V → X.RatOneChain) :
     X.IsGloballyStableBicombing q =
       (X.IsRatBicombing q ∧ X.IsQuasigeodesicBicombing q ∧ X.IsEquivariantBicombing (X ≃g X) q ∧
         X.IsAntisymmetricBicombing q ∧ X.HasBoundedDefect q) := rfl
+
 @[simp, grind =] theorem isGloballyStableBicombing_iff {q : V → V → X.RatOneChain} :
     X.IsGloballyStableBicombing q ↔
       X.IsRatBicombing q ∧ X.IsQuasigeodesicBicombing q ∧ X.IsEquivariantBicombing (X ≃g X) q ∧
@@ -404,8 +428,10 @@ variable {V : Type*} (X : SimpleGraph V)
 /-- Set of all shortest walks (`p.length = X.dist x y`) from `x` to `y` in `X`. -/
 @[expose] def geodesicWalkSet (x y : V) : Set (X.Walk x y) :=
   { p : X.Walk x y | p.length = X.dist x y }
+
 lemma geodesicWalkSet_def (x y : V) :
     X.geodesicWalkSet x y = { p : X.Walk x y | p.length = X.dist x y } := rfl
+
 @[simp, grind =] theorem mem_geodesicWalkSet_iff {x y : V} {p : X.Walk x y} :
     p ∈ X.geodesicWalkSet x y ↔ p.length = X.dist x y := Iff.rfl
 
@@ -1005,10 +1031,13 @@ variable {V W : Type*} {X : SimpleGraph V} {Y : SimpleGraph W}
 
 private def closedBallSet (G : SimpleGraph V) (K : Set V) (r : ℕ) : Set V :=
   { v : V | ∃ u ∈ K, G.dist u v ≤ r }
+
 private lemma subset_closedBallSet (G : SimpleGraph V) (K : Set V) (r : ℕ) :
     K ⊆ closedBallSet G K r := fun u hu ↦ ⟨u, hu, by simp⟩
+
 private lemma closedBallSet_mono (G : SimpleGraph V) {K₁ K₂ : Set V} (h : K₁ ⊆ K₂) (r : ℕ) :
     closedBallSet G K₁ r ⊆ closedBallSet G K₂ r := fun _ ⟨u, hu, hd⟩ ↦ ⟨u, h hu, hd⟩
+
 private lemma finite_closedBallSet [LocallyFinite X] (hX : X.Connected) {K : Set V}
     (hK : K.Finite) (r : ℕ) : (closedBallSet X K r).Finite :=
   (hK.biUnion fun u _ ↦ hX.finite_dist_le u r).subset fun _ ⟨_, hu, hd⟩ ↦ Set.mem_biUnion hu hd
@@ -1349,11 +1378,13 @@ supports a globally stable rational bicombing. -/
   ∀ {V : Type u} (X : SimpleGraph V) [LocallyFinite X] [Fact X.Connected]
     [Metric.IsGromovHyperbolic X.WithGraphDist],
     X.IsQuasiTransitive → ∃ q : V → V → X.RatOneChain, X.IsGloballyStableBicombing q
+
 lemma hasMineyevBicombing_def :
     HasMineyevBicombing.{u} =
       (∀ {V : Type u} (X : SimpleGraph V) [LocallyFinite X] [Fact X.Connected]
         [Metric.IsGromovHyperbolic X.WithGraphDist],
         X.IsQuasiTransitive → ∃ q : V → V → X.RatOneChain, X.IsGloballyStableBicombing q) := rfl
+
 @[simp, grind =] theorem hasMineyevBicombing_iff :
     HasMineyevBicombing.{u} ↔
       ∀ {V : Type u} (X : SimpleGraph V) [LocallyFinite X] [Fact X.Connected]

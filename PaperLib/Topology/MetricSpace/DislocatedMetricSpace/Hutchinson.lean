@@ -885,8 +885,10 @@ private lemma isGenContractionPair_skewThreeHalvesDist_mul {a b α : ℝ}
 
 private noncomputable def skewLeftPair (i : Fin 2) : ℝ → ℝ :=
   if i = 0 then fun x ↦ (1 / 3 : ℝ) * x else fun x ↦ (1 / 5 : ℝ) * x
+
 private noncomputable def skewRightPair (i : Fin 2) : ℝ → ℝ :=
   if i = 0 then fun x ↦ (1 / 4 : ℝ) * x else fun x ↦ (1 / 6 : ℝ) * x
+
 private noncomputable def skewPairFactor (i : Fin 2) : ℝ := if i = 0 then (1 / 2 : ℝ) else 1 / 3
 
 private lemma isGenContractionPair_skewPair (i : Fin 2) :

@@ -67,10 +67,12 @@ section MultiIndices
 /-- The finite set of multi-indices `α : Fin d → ℕ` of total order `∑ i, α i = n`. -/
 def multiIndicesEq (d n : ℕ) : Finset (Fin d → ℕ) :=
   (Fintype.piFinset fun _ : Fin d ↦ Finset.range (n + 1)).filter fun α ↦ ∑ i, α i = n
+
 /-- Definitional expansion of `multiIndicesEq`. -/
 theorem multiIndicesEq_def (d n : ℕ) :
     multiIndicesEq d n =
       (Fintype.piFinset fun _ : Fin d ↦ Finset.range (n + 1)).filter fun α ↦ ∑ i, α i = n := (rfl)
+
 /-- Membership characterization for `multiIndicesEq`. -/
 @[simp, grind =] theorem mem_multiIndicesEq {d n : ℕ} {α : Fin d → ℕ} :
     α ∈ multiIndicesEq d n ↔ ∑ i, α i = n := by
@@ -116,10 +118,12 @@ private theorem contDiff_lineDeriv {f : E → F} (hf : ContDiff ℝ ∞ f) (v : 
   rw [show (fun x ↦ lineDeriv ℝ f x v) = fun x ↦ fderiv ℝ f x v from
     funext fun x ↦ (hf.differentiable (by simp) x).lineDeriv_eq_fderiv]
   exact (hf.fderiv_right (m := ∞) (by simp)).clm_apply contDiff_const
+
 private theorem contDiff_iterate_lineDeriv {f : E → F} (hf : ContDiff ℝ ∞ f) (v : E) (k : ℕ) :
     ContDiff ℝ ∞ ((fun h : E → F ↦ fun x ↦ lineDeriv ℝ h x v)^[k] f) := by
   induction k with | zero => exact hf | succ k ih =>
     rw [Function.iterate_succ_apply']; exact contDiff_lineDeriv ih v
+
 private theorem lineDeriv_comm {f : E → F} (hf : ContDiff ℝ ∞ f) (v w x : E) :
     lineDeriv ℝ (fun y ↦ lineDeriv ℝ f y w) x v = lineDeriv ℝ (fun y ↦ lineDeriv ℝ f y v) x w := by
   have h1 : (fun y ↦ lineDeriv ℝ f y w) = fun y ↦ fderiv ℝ f y w :=
@@ -136,12 +140,14 @@ private theorem lineDeriv_comm {f : E → F} (hf : ContDiff ℝ ∞ f) (v w x : 
     (ContinuousLinearMap.apply ℝ F v).hasFDerivAt.comp x hfd_at
   rw [h1, h2, (hw.hasLineDerivAt v).lineDeriv, (hv.hasLineDerivAt w).lineDeriv]
   exact second_derivative_symmetric (fun y ↦ (hf.differentiable (by simp) y).hasFDerivAt) hfd_at v w
+
 private theorem lineDeriv_iterate_comm {f : E → F} (hf : ContDiff ℝ ∞ f) (v w : E) (k : ℕ) :
     (fun x ↦ lineDeriv ℝ ((fun h : E → F ↦ fun y ↦ lineDeriv ℝ h y w)^[k] f) x v) =
       (fun h : E → F ↦ fun y ↦ lineDeriv ℝ h y w)^[k] (fun y ↦ lineDeriv ℝ f y v) := by
   induction k with | zero => rfl | succ k ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     funext x; rw [lineDeriv_comm (contDiff_iterate_lineDeriv hf w k) v w x, ih]
+
 private theorem hasCompactSupport_lineDeriv {f : E → F} (hf : ContDiff ℝ ∞ f)
     (hfc : HasCompactSupport f) (v : E) : HasCompactSupport (fun x ↦ lineDeriv ℝ f x v) := by
   have hsub : tsupport (fun x ↦ lineDeriv ℝ f x v) ⊆ tsupport f := by
@@ -164,17 +170,20 @@ matching the fold order of `OperatorBV.iteratedCoordDeriv`. -/
 def iteratedCoordDerivFun (α : Fin (Module.finrank ℝ E) → ℕ) (f : E → F) : E → F :=
   (List.finRange (Module.finrank ℝ E)).foldr
     (fun i g ↦ (fun h : E → F ↦ fun x ↦ lineDeriv ℝ h x (stdOrthonormalBasis ℝ E i))^[α i] g) f
+
 /-- Definitional expansion of `iteratedCoordDerivFun`. -/
 theorem iteratedCoordDerivFun_def (α : Fin (Module.finrank ℝ E) → ℕ) (f : E → F) :
     iteratedCoordDerivFun α f =
       (List.finRange (Module.finrank ℝ E)).foldr
         (fun i g ↦ (fun h : E → F ↦ fun x ↦ lineDeriv ℝ h x (stdOrthonormalBasis ℝ E i))^[α i] g)
         f := (rfl)
+
 private theorem list_foldr_congr {ι β : Type*} (l : List ι) {F₁ F₂ : ι → β → β} (b : β)
     (h : ∀ x ∈ l, F₁ x = F₂ x) : l.foldr F₁ b = l.foldr F₂ b := by
   induction l with | nil => rfl | cons a _ ih =>
     simp only [List.foldr_cons, h a List.mem_cons_self,
       ih fun x hx ↦ h x (List.mem_cons_of_mem a hx)]
+
 private theorem foldr_iterate_zero {ι β : Type*} (D : ι → β → β) (l : List ι) (b : β) :
     l.foldr (fun k g ↦ (D k)^[0] g) b = b := by
   induction l with | nil => rfl | cons _ _ ih => simpa only [List.foldr_cons,
@@ -356,15 +365,18 @@ private theorem complexification_sum_re {M ι : Type*} [AddCommGroup M] (s : Fin
     (f : ι → Complexification M) : (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re :=
   map_sum ({ toFun := Complexification.re, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } :
     Complexification M →+ M) f s
+
 private theorem complexification_sum_im {M ι : Type*} [AddCommGroup M] (s : Finset ι)
     (f : ι → Complexification M) : (∑ i ∈ s, f i).im = ∑ i ∈ s, (f i).im :=
   map_sum ({ toFun := Complexification.im, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } :
     Complexification M →+ M) f s
+
 private theorem complexification_ofReal_sum {M ι : Type*} [AddCommGroup M] (s : Finset ι)
     (f : ι → M) : Complexification.ofReal (∑ i ∈ s, f i) =
       ∑ i ∈ s, Complexification.ofReal (f i) :=
   map_sum ({ toFun := Complexification.ofReal, map_zero' := by ext <;> simp,
              map_add' := fun _ _ ↦ by ext <;> simp } : M →+ Complexification M) f s
+
 private theorem complexification_sum_orthonormal_eq_zero {M ι : Type*} [Fintype ι]
     [NormedAddCommGroup M] [InnerProductSpace ℝ M] (b : OrthonormalBasis ι ℝ M) {c : ι → ℂ}
     (hc : ∑ i, c i • Complexification.ofReal (b i) = 0) : c = 0 := funext fun i ↦ by

@@ -73,26 +73,33 @@ variable {V : Type*}
 /-- The set `A_D(U, W)` of directed arcs of `D` with tail in `U` and head in `W`. -/
 def arcSetBetween (D : Digraph V) (U W : Set V) : Set (V × V) :=
   {p | p.1 ∈ U ∧ p.2 ∈ W ∧ D.Adj p.1 p.2}
+
 /-- Definitional unfolding of `Digraph.arcSetBetween`. -/
 lemma arcSetBetween_def (D : Digraph V) (U W : Set V) :
     D.arcSetBetween U W = {p | p.1 ∈ U ∧ p.2 ∈ W ∧ D.Adj p.1 p.2} := rfl
+
 /-- Membership characterization for `Digraph.arcSetBetween`. -/
 @[simp, grind =] theorem mem_arcSetBetween_iff {D : Digraph V} {U W : Set V} {p : V × V} :
     p ∈ D.arcSetBetween U W ↔ p.1 ∈ U ∧ p.2 ∈ W ∧ D.Adj p.1 p.2 := .rfl
+
 /-- Arc reversal swaps the source and target sets of `arcSetBetween` via `Prod.swap`. -/
 theorem arcSetBetween_reverse (D : Digraph V) (U W : Set V) :
     D.reverse.arcSetBetween U W = Prod.swap ⁻¹' D.arcSetBetween W U := by
   ext ⟨x, y⟩; simp [and_left_comm]
+
 /-- Every arc-set slice `D.arcSetBetween U W` is contained in `D.arcSet`. -/
 theorem arcSetBetween_subset_arcSet (D : Digraph V) (U W : Set V) :
     D.arcSetBetween U W ⊆ D.arcSet := fun _ h ↦ h.2.2
+
 /-- The arc-set slice across `Set.univ` and `Set.univ` recovers `D.arcSet`. -/
 @[simp] theorem arcSetBetween_univ_univ (D : Digraph V) :
     D.arcSetBetween Set.univ Set.univ = D.arcSet := by ext; simp
+
 /-- `arcSetBetween` distributes over binary unions in its first argument. -/
 theorem arcSetBetween_union_left (D : Digraph V) (U₁ U₂ W : Set V) :
     D.arcSetBetween (U₁ ∪ U₂) W = D.arcSetBetween U₁ W ∪ D.arcSetBetween U₂ W := by
   ext ⟨x, y⟩; simp only [mem_arcSetBetween_iff, Set.mem_union]; tauto
+
 /-- `arcSetBetween` distributes over binary unions in its second argument. -/
 theorem arcSetBetween_union_right (D : Digraph V) (U W₁ W₂ : Set V) :
     D.arcSetBetween U (W₁ ∪ W₂) = D.arcSetBetween U W₁ ∪ D.arcSetBetween U W₂ := by
@@ -102,10 +109,12 @@ theorem arcSetBetween_union_right (D : Digraph V) (U W₁ W₂ : Set V) :
 `W : Set V`. -/
 noncomputable def setArcCountBetween [Finite V] (D : Digraph V) (U W : Set V) : ℕ :=
   (Set.toFinite (D.arcSetBetween U W)).toFinset.card
+
 /-- Definitional unfolding of `Digraph.setArcCountBetween`. -/
 lemma setArcCountBetween_def [Finite V] (D : Digraph V) (U W : Set V) :
     D.setArcCountBetween U W = (D.arcSetBetween U W).ncard :=
   (Set.ncard_eq_toFinset_card (D.arcSetBetween U W) (Set.toFinite _)).symm
+
 /-- Arc reversal swaps the arguments of `setArcCountBetween`. -/
 @[simp] theorem setArcCountBetween_reverse [Finite V] (D : Digraph V) (U W : Set V) :
     D.reverse.setArcCountBetween U W = D.setArcCountBetween W U := by
@@ -113,6 +122,7 @@ lemma setArcCountBetween_def [Finite V] (D : Digraph V) (U W : Set V) :
   have himg : Prod.swap '' D.arcSetBetween W U = Prod.swap ⁻¹' D.arcSetBetween W U := by
     ext ⟨x, y⟩; simp [Prod.swap]
   rw [← himg, Set.ncard_image_of_injective _ Prod.swap_injective]
+
 /-- `setArcCountBetween` is additive over disjoint unions in the first argument. -/
 theorem setArcCountBetween_union_left_of_disjoint [Finite V] (D : Digraph V) {U₁ U₂ : Set V}
     (h : Disjoint U₁ U₂) (W : Set V) :
@@ -123,6 +133,7 @@ theorem setArcCountBetween_union_left_of_disjoint [Finite V] (D : Digraph V) {U�
   exact Set.ncard_union_eq
     (Set.disjoint_left.mpr fun p hp₁ hp₂ ↦ Set.disjoint_left.mp h hp₁.1 hp₂.1)
     (Set.toFinite _) (Set.toFinite _)
+
 /-- `setArcCountBetween` is additive over disjoint unions in the second argument. -/
 theorem setArcCountBetween_union_right_of_disjoint [Finite V] (D : Digraph V) (U : Set V)
     {W₁ W₂ : Set V} (h : Disjoint W₁ W₂) :
@@ -130,10 +141,12 @@ theorem setArcCountBetween_union_right_of_disjoint [Finite V] (D : Digraph V) (U
       D.setArcCountBetween U W₁ + D.setArcCountBetween U W₂ := by
   rw [← setArcCountBetween_reverse, setArcCountBetween_union_left_of_disjoint D.reverse h U,
     setArcCountBetween_reverse, setArcCountBetween_reverse]
+
 /-- Across `Set.univ` and `Set.univ`, `setArcCountBetween` equals `D.arcCount`. -/
 @[simp] theorem setArcCountBetween_univ_univ [Fintype V] (D : Digraph V) :
     D.setArcCountBetween Set.univ Set.univ = D.arcCount := by
   rw [setArcCountBetween_def, arcSetBetween_univ_univ, arcCount_def]
+
 /-- Fiberwise out-neighborhood decomposition of `setArcCountBetween`. -/
 theorem sum_ncard_outNeighborSet_inter_eq_setArcCountBetween [Finite V] (D : Digraph V)
     (U : Finset V) (W : Set V) :
@@ -152,17 +165,20 @@ theorem sum_ncard_outNeighborSet_inter_eq_setArcCountBetween [Finite V] (D : Dig
     (fun p hp ↦ by
       simp only [mem_filter, mem_univ, true_and] at hp
       exact ⟨⟨p.1, p.2⟩, by simp [hp], rfl⟩)
+
 /-- Fiberwise in-neighborhood decomposition of `setArcCountBetween`. -/
 theorem sum_ncard_inNeighborSet_inter_eq_setArcCountBetween [Finite V] (D : Digraph V)
     (U : Set V) (W : Finset V) :
     ∑ w ∈ W, (D.inNeighborSet w ∩ U).ncard = D.setArcCountBetween U (W : Set V) := by
   simpa [outNeighborSet_reverse, setArcCountBetween_reverse] using
     sum_ncard_outNeighborSet_inter_eq_setArcCountBetween D.reverse W U
+
 /-- Summing `D.outDegree` over `u ∈ U` equals `D.setArcCountBetween (U : Set V) Set.univ`. -/
 theorem sum_outDegree_mem_eq_setArcCountBetween_univ [Fintype V] (D : Digraph V) (U : Finset V) :
     ∑ u ∈ U, D.outDegree u = D.setArcCountBetween (U : Set V) Set.univ := by
   rw [← sum_ncard_outNeighborSet_inter_eq_setArcCountBetween]
   exact Finset.sum_congr rfl fun u _ ↦ by rw [Set.inter_univ, outDegree_def]
+
 /-- Summing `D.inDegree` over `w ∈ W` equals `D.setArcCountBetween Set.univ (W : Set V)`. -/
 theorem sum_inDegree_mem_eq_setArcCountBetween_univ [Fintype V] (D : Digraph V) (W : Finset V) :
     ∑ w ∈ W, D.inDegree w = D.setArcCountBetween Set.univ (W : Set V) := by
@@ -305,6 +321,7 @@ def IsPosFragment [Finite V] (D : Digraph V) (F : Set V) : Prop :=
   F.Nonempty ∧ (F ∪ D.extBoundary F)ᶜ.Nonempty ∧
     (((Set.toFinite (D.extBoundary F)).toFinset.card : ℕ) : ℕ∞) =
       TauCeti.vertexStrongConnectivity D.AdjHom
+
 /-- Definitional unfolding of `Digraph.IsPosFragment`. -/
 lemma isPosFragment_def [Finite V] (D : Digraph V) (F : Set V) :
     D.IsPosFragment F = (F.Nonempty ∧ (F ∪ D.extBoundary F)ᶜ.Nonempty ∧
@@ -312,6 +329,7 @@ lemma isPosFragment_def [Finite V] (D : Digraph V) (F : Set V) :
   have hc : (Set.toFinite (D.extBoundary F)).toFinset.card = (D.extBoundary F).ncard :=
     (Set.ncard_eq_toFinset_card (D.extBoundary F) (Set.toFinite _)).symm
   rw [IsPosFragment, hc]
+
 /-- Characterization of `Digraph.IsPosFragment`. -/
 @[simp, grind =] theorem isPosFragment_iff [Finite V] {D : Digraph V} {F : Set V} :
     D.IsPosFragment F ↔ F.Nonempty ∧ (F ∪ D.extBoundary F)ᶜ.Nonempty ∧
@@ -325,6 +343,7 @@ def IsNegFragment [Finite V] (D : Digraph V) (F : Set V) : Prop :=
   F.Nonempty ∧ (F ∪ D.reverse.extBoundary F)ᶜ.Nonempty ∧
     (((Set.toFinite (D.reverse.extBoundary F)).toFinset.card : ℕ) : ℕ∞) =
       TauCeti.vertexStrongConnectivity D.AdjHom
+
 /-- Definitional unfolding of `Digraph.IsNegFragment`. -/
 lemma isNegFragment_def [Finite V] (D : Digraph V) (F : Set V) :
     D.IsNegFragment F = (F.Nonempty ∧ (F ∪ D.reverse.extBoundary F)ᶜ.Nonempty ∧
@@ -333,11 +352,13 @@ lemma isNegFragment_def [Finite V] (D : Digraph V) (F : Set V) :
       (D.reverse.extBoundary F).ncard :=
     (Set.ncard_eq_toFinset_card (D.reverse.extBoundary F) (Set.toFinite _)).symm
   rw [IsNegFragment, hc]
+
 /-- Characterization of `Digraph.IsNegFragment`. -/
 @[simp, grind =] theorem isNegFragment_iff [Finite V] {D : Digraph V} {F : Set V} :
     D.IsNegFragment F ↔ F.Nonempty ∧ (F ∪ D.reverse.extBoundary F)ᶜ.Nonempty ∧
       ((D.reverse.extBoundary F).ncard : ℕ∞) = TauCeti.vertexStrongConnectivity D.AdjHom := by
   rw [isNegFragment_def]
+
 /-- Negative fragments of a finite digraph `D` are precisely positive fragments of `D.reverse`. -/
 theorem isNegFragment_iff_reverse [Finite V] {D : Digraph V} {F : Set V} :
     D.IsNegFragment F ↔ D.reverse.IsPosFragment F := by simp [vertexStrongConnectivity_reverse]
@@ -378,10 +399,12 @@ variable {V W : Type*}
 destroys `k`-vertex-strong connectivity. -/
 def IsCriticalArc (D : Digraph V) (k : ℕ) (u v : V) : Prop :=
   D.Adj u v ∧ ¬ TauCeti.IsVertexStrong (D.deleteArc u v).AdjHom k
+
 /-- Definitional unfolding of `Digraph.IsCriticalArc`. -/
 lemma isCriticalArc_def (D : Digraph V) (k : ℕ) (u v : V) :
     D.IsCriticalArc k u v = (D.Adj u v ∧ ¬ TauCeti.IsVertexStrong (D.deleteArc u v).AdjHom k) :=
   rfl
+
 /-- Characterization of `Digraph.IsCriticalArc`. -/
 @[grind =] theorem isCriticalArc_iff {D : Digraph V} {k : ℕ} {u v : V} :
     D.IsCriticalArc k u v ↔ D.Adj u v ∧ ¬ TauCeti.IsVertexStrong (D.deleteArc u v).AdjHom k :=
@@ -392,10 +415,12 @@ destroys `k`-vertex-strong connectivity. -/
 def IsMinimallyStrong (D : Digraph V) (k : ℕ) : Prop :=
   TauCeti.IsVertexStrong D.AdjHom k ∧
     ∀ u v, D.Adj u v → ¬ TauCeti.IsVertexStrong (D.deleteArc u v).AdjHom k
+
 /-- Definitional unfolding of `Digraph.IsMinimallyStrong`. -/
 lemma isMinimallyStrong_def (D : Digraph V) (k : ℕ) : D.IsMinimallyStrong k =
     (TauCeti.IsVertexStrong D.AdjHom k ∧
       ∀ u v, D.Adj u v → ¬ TauCeti.IsVertexStrong (D.deleteArc u v).AdjHom k) := rfl
+
 /-- Characterization of `Digraph.IsMinimallyStrong`. -/
 @[grind =] theorem isMinimallyStrong_iff {D : Digraph V} {k : ℕ} :
     D.IsMinimallyStrong k ↔ TauCeti.IsVertexStrong D.AdjHom k ∧
@@ -404,11 +429,13 @@ lemma isMinimallyStrong_def (D : Digraph V) (k : ℕ) : D.IsMinimallyStrong k =
 /-- Reversing `D.deleteArc u v` equals deleting `(v, u)` from `D.reverse`. -/
 theorem deleteArc_reverse (D : Digraph V) (u v : V) :
     (D.deleteArc u v).reverse = D.reverse.deleteArc v u := by ext x y; simp [and_comm]
+
 /-- `(u, v)` is `k`-critical in `D.reverse` iff `(v, u)` is `k`-critical in `D`. -/
 @[simp] theorem isCriticalArc_reverse_iff {D : Digraph V} {k : ℕ} {u v : V} :
     D.reverse.IsCriticalArc k u v ↔ D.IsCriticalArc k v u := by
   rw [isCriticalArc_iff, isCriticalArc_iff, reverse_adj, ← deleteArc_reverse,
     isVertexStrong_reverse]
+
 /-- Arc reversal preserves and reflects minimal `k`-vertex-strong connectivity. -/
 @[simp] theorem isMinimallyStrong_reverse_iff {D : Digraph V} {k : ℕ} :
     D.reverse.IsMinimallyStrong k ↔ D.IsMinimallyStrong k := by
@@ -421,17 +448,21 @@ def Iso.deleteArc {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (u v : V) :
   toEquiv := φ.toEquiv
   map_rel_iff' := by
     intro x y; simp only [deleteArc_adj, RelIso.coe_fn_toEquiv, φ.map_rel_iff, φ.injective.eq_iff]
+
 /-- Evaluation of `φ.deleteArc u v` agrees with `φ`. -/
 @[simp] theorem Iso.deleteArc_apply {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (u v x : V) :
     φ.deleteArc u v x = φ x := rfl
+
 /-- Evaluation of `(φ.deleteArc u v).symm` agrees with `φ.symm`. -/
 @[simp] theorem Iso.deleteArc_symm_apply {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (u v : V)
     (y : W) : (φ.deleteArc u v).symm y = φ.symm y := rfl
+
 /-- Digraph isomorphisms preserve and reflect `k`-critical arcs. -/
 theorem Iso.isCriticalArc_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {k : ℕ} {u v : V} :
     D.IsCriticalArc k u v ↔ E.IsCriticalArc k (φ u) (φ v) := by
   rw [Digraph.isCriticalArc_iff, Digraph.isCriticalArc_iff, φ.map_rel_iff,
     (φ.deleteArc u v).isVertexStrong_congr]
+
 /-- Digraph isomorphisms preserve and reflect minimal `k`-vertex-strong connectivity. -/
 theorem Iso.isMinimallyStrong_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {k : ℕ} :
     D.IsMinimallyStrong k ↔ E.IsMinimallyStrong k := by
@@ -441,6 +472,7 @@ theorem Iso.isMinimallyStrong_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
     exact (φ.deleteArc u v).isVertexStrong_congr.not.mp (hcrit u v (φ.map_rel_iff.mp hxy))
   · exact (φ.deleteArc u v).isVertexStrong_congr.not.mpr
       (hcrit (φ u) (φ v) (φ.map_rel_iff.mpr huv))
+
 /-- Every arc of a minimally `k`-vertex-strong digraph is `k`-critical. -/
 theorem IsMinimallyStrong.isCriticalArc {D : Digraph V} {k : ℕ} (h : D.IsMinimallyStrong k)
     {u v : V} (huv : D.Adj u v) : D.IsCriticalArc k u v := ⟨huv, h.2 u v huv⟩
@@ -452,6 +484,7 @@ theorem IsLoopless.isCriticalArc_of_outDegree_eq [Fintype V] {D : Digraph V} (hl
   refine ⟨huv, fun hstrong ↦ ?_⟩
   have hle := (hloop.anti (D.deleteArc_le u v)).le_outDegree_of_isVertexStrong hstrong u
   have hdel := outDegree_deleteArc_self_add_one huv; omega
+
 /-- In a loopless finite digraph, any arc entering a vertex with `D.inDegree v = k` is
 `k`-critical. -/
 theorem IsLoopless.isCriticalArc_of_inDegree_eq [Fintype V] {D : Digraph V} (hloop : D.IsLoopless)
@@ -542,6 +575,7 @@ structure IsArcSepTriple [Finite V] (D : Digraph V) (k : ℕ) (u v : V)
   mem_neg : v ∈ Fneg
   ncard_sep : S.ncard + 1 = k
   arcSetBetween_eq : D.arcSetBetween Fpos Fneg = {(u, v)}
+
 /-- Definitional unfolding of `Digraph.IsArcSepTriple`. -/
 lemma isArcSepTriple_def [Finite V] (D : Digraph V) (k : ℕ) (u v : V) (Fpos S Fneg : Set V) :
     D.IsArcSepTriple k u v Fpos S Fneg ↔
@@ -550,6 +584,7 @@ lemma isArcSepTriple_def [Finite V] (D : Digraph V) (k : ℕ) (u v : V) (Fpos S 
         S.ncard + 1 = k ∧ D.arcSetBetween Fpos Fneg = {(u, v)} :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4, h.5, h.6, h.7, h.8⟩,
     fun ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ ↦ ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩⟩
+
 /-- Logical characterization of `Digraph.IsArcSepTriple`. -/
 @[grind =] theorem isArcSepTriple_iff [Finite V] {D : Digraph V} {k : ℕ} {u v : V}
     {Fpos S Fneg : Set V} :
@@ -558,14 +593,17 @@ lemma isArcSepTriple_def [Finite V] (D : Digraph V) (k : ℕ) (u v : V) (Fpos S 
         Fpos ∪ S ∪ Fneg = Set.univ ∧ u ∈ Fpos ∧ v ∈ Fneg ∧
         S.ncard + 1 = k ∧ D.arcSetBetween Fpos Fneg = {(u, v)} :=
   isArcSepTriple_def D k u v Fpos S Fneg
+
 /-- Any `IsArcSepTriple` witnesses `1 ≤ k`. -/
 theorem IsArcSepTriple.one_le_k [Finite V] {D : Digraph V} {k : ℕ} {u v : V}
     {Fpos S Fneg : Set V} (h : D.IsArcSepTriple k u v Fpos S Fneg) : 1 ≤ k := by
   have := h.ncard_sep; omega
+
 /-- Any `IsArcSepTriple` witnesses `D.Adj u v`. -/
 theorem IsArcSepTriple.adj [Finite V] {D : Digraph V} {k : ℕ} {u v : V} {Fpos S Fneg : Set V}
     (h : D.IsArcSepTriple k u v Fpos S Fneg) : D.Adj u v :=
   (show (u, v) ∈ D.arcSetBetween Fpos Fneg by rw [h.arcSetBetween_eq]; rfl).2.2
+
 /-- Reversing `D` swaps `(Fpos, S, Fneg)` for `(u, v)` into `(Fneg, S, Fpos)` for `(v, u)`. -/
 theorem IsArcSepTriple.reverse [Finite V] {D : Digraph V} {k : ℕ} {u v : V} {Fpos S Fneg : Set V}
     (h : D.IsArcSepTriple k u v Fpos S Fneg) : D.reverse.IsArcSepTriple k v u Fneg S Fpos where
@@ -578,6 +616,7 @@ theorem IsArcSepTriple.reverse [Finite V] {D : Digraph V} {k : ℕ} {u v : V} {F
   ncard_sep := h.ncard_sep
   arcSetBetween_eq := by
     rw [arcSetBetween_reverse, h.arcSetBetween_eq]; ext ⟨x, y⟩; simp [Prod.swap, eq_comm, and_comm]
+
 /-- Partition cardinality formula `Fpos.ncard + (k - 1) + Fneg.ncard = Fintype.card V`. -/
 theorem IsArcSepTriple.ncard_pos_add_sep_add_neg [Fintype V] {D : Digraph V} {k : ℕ} {u v : V}
     {Fpos S Fneg : Set V} (h : D.IsArcSepTriple k u v Fpos S Fneg) :
@@ -588,6 +627,7 @@ theorem IsArcSepTriple.ncard_pos_add_sep_add_neg [Fintype V] {D : Digraph V} {k 
     (Set.toFinite _) (Set.toFinite _),
     Set.ncard_union_eq h.disjoint_pos_sep (Set.toFinite _) (Set.toFinite _)] at huniv
   have hS := h.ncard_sep; omega
+
 /-- `Fpos.ncard + Fneg.ncard = Fintype.card V - k + 1` for any `k`-arc-separating triple. -/
 theorem IsArcSepTriple.ncard_pos_add_neg [Fintype V] {D : Digraph V} {k : ℕ} {u v : V}
     {Fpos S Fneg : Set V} (h : D.IsArcSepTriple k u v Fpos S Fneg) :
@@ -596,6 +636,7 @@ theorem IsArcSepTriple.ncard_pos_add_neg [Fintype V] {D : Digraph V} {k : ℕ} {
   have := h.ncard_pos_add_sep_add_neg
   have : 1 ≤ Fpos.ncard := (Set.ncard_pos (Set.toFinite _)).mpr ⟨u, h.mem_pos⟩
   have : 1 ≤ Fneg.ncard := (Set.ncard_pos (Set.toFinite _)).mpr ⟨v, h.mem_neg⟩; omega
+
 /-- The exterior out-boundary of `Fpos` is contained in `insert v S`. -/
 theorem IsArcSepTriple.extBoundary_pos_subset [Finite V] {D : Digraph V} {k : ℕ} {u v : V}
     {Fpos S Fneg : Set V} (h : D.IsArcSepTriple k u v Fpos S Fneg) :
@@ -606,10 +647,12 @@ theorem IsArcSepTriple.extBoundary_pos_subset [Finite V] {D : Digraph V} {k : �
   · exact .inr hyS
   · have hm : (x, y) ∈ D.arcSetBetween Fpos Fneg := ⟨hx, hyN, hxy⟩
     rw [h.arcSetBetween_eq, Set.mem_singleton_iff, Prod.mk.injEq] at hm; exact .inl hm.2
+
 /-- The exterior in-boundary of `Fneg` is contained in `insert u S`. -/
 theorem IsArcSepTriple.inBoundary_neg_subset [Finite V] {D : Digraph V} {k : ℕ} {u v : V}
     {Fpos S Fneg : Set V} (h : D.IsArcSepTriple k u v Fpos S Fneg) :
     D.reverse.extBoundary Fneg ⊆ insert u S := h.reverse.extBoundary_pos_subset
+
 /-- In a loopless digraph, `k < D.inDegree v` forces `(Fneg \ {v}).Nonempty`. -/
 theorem IsArcSepTriple.nonempty_neg_sdiff_of_lt_inDegree [Fintype V] {D : Digraph V}
     (hloop : D.IsLoopless) {k : ℕ} {u v : V} {Fpos S Fneg : Set V}
@@ -625,6 +668,7 @@ theorem IsArcSepTriple.nonempty_neg_sdiff_of_lt_inDegree [Fintype V] {D : Digrap
   have hle : D.inDegree v ≤ (insert u S).ncard :=
     (inDegree_def D v).symm ▸ Set.ncard_le_ncard hsub (Set.toFinite _)
   have hins := Set.ncard_insert_le u S; have hS := h.ncard_sep; omega
+
 /-- In a loopless digraph, `k < D.outDegree u` forces `(Fpos \ {u}).Nonempty`. -/
 theorem IsArcSepTriple.nonempty_pos_sdiff_of_lt_outDegree [Fintype V] {D : Digraph V}
     (hloop : D.IsLoopless) {k : ℕ} {u v : V} {Fpos S Fneg : Set V}
@@ -632,6 +676,7 @@ theorem IsArcSepTriple.nonempty_pos_sdiff_of_lt_outDegree [Fintype V] {D : Digra
     (Fpos \ {u}).Nonempty :=
   h.reverse.nonempty_neg_sdiff_of_lt_inDegree (isLoopless_reverse_iff.mpr hloop)
     (by simpa using hout)
+
 /-- When `D` is loopless, `k`-vertex-strong, and `k < D.inDegree v`, any `k`-arc-separating
 triple satisfies `D.extBoundary Fpos = insert v S` and `(D.extBoundary Fpos).ncard = k`. -/
 theorem IsArcSepTriple.extBoundary_pos_eq [Fintype V] {D : Digraph V} (hloop : D.IsLoopless) {k : ℕ}
@@ -848,19 +893,24 @@ def bipartiteRep (D : Digraph V) : SimpleGraph (V ⊕ V) where
   Adj | .inl u, .inr v => D.Adj u v | .inr v, .inl u => D.Adj u v | _, _ => False
   symm := ⟨by rintro (u | u) (v | v) h <;> exact h⟩
   loopless := ⟨by rintro (u | u) h <;> exact h⟩
+
 /-- Definitional unfolding of `Digraph.bipartiteRep`. -/
 lemma bipartiteRep_def (D : Digraph V) (x y : V ⊕ V) : D.bipartiteRep.Adj x y ↔
     match x, y with | .inl u, .inr v => D.Adj u v | .inr v, .inl u => D.Adj u v | _, _ => False :=
   .rfl
+
 /-- Left-to-right adjacency in `D.bipartiteRep`. -/
 @[simp, grind =] theorem bipartiteRep_adj_inl_inr (D : Digraph V) (u v : V) :
     D.bipartiteRep.Adj (.inl u) (.inr v) ↔ D.Adj u v := .rfl
+
 /-- Right-to-left adjacency in `D.bipartiteRep`. -/
 @[simp, grind =] theorem bipartiteRep_adj_inr_inl (D : Digraph V) (v u : V) :
     D.bipartiteRep.Adj (.inr v) (.inl u) ↔ D.Adj u v := .rfl
+
 /-- No edge of `D.bipartiteRep` joins two left vertices. -/
 @[simp] theorem not_bipartiteRep_adj_inl_inl (D : Digraph V) (u v : V) :
     ¬ D.bipartiteRep.Adj (.inl u) (.inl v) := id
+
 /-- No edge of `D.bipartiteRep` joins two right vertices. -/
 @[simp] theorem not_bipartiteRep_adj_inr_inr (D : Digraph V) (u v : V) :
     ¬ D.bipartiteRep.Adj (.inr u) (.inr v) := id
@@ -870,18 +920,22 @@ variable [Fintype V]
 /-- The set of `k`-heavy arcs `{(u, v) | D.Adj u v ∧ k < D.outDegree u ∧ k < D.inDegree v}`. -/
 def heavyArcSet (D : Digraph V) (k : ℕ) : Set (V × V) :=
   {p | D.Adj p.1 p.2 ∧ k < D.outDegree p.1 ∧ k < D.inDegree p.2}
+
 /-- Definitional unfolding of `Digraph.heavyArcSet`. -/
 lemma heavyArcSet_def (D : Digraph V) (k : ℕ) :
     D.heavyArcSet k = {p | D.Adj p.1 p.2 ∧ k < D.outDegree p.1 ∧ k < D.inDegree p.2} := rfl
+
 /-- Membership characterization for `Digraph.heavyArcSet`. -/
 @[simp, grind =] theorem mem_heavyArcSet_iff {D : Digraph V} {k : ℕ} {p : V × V} :
     p ∈ D.heavyArcSet k ↔ D.Adj p.1 p.2 ∧ k < D.outDegree p.1 ∧ k < D.inDegree p.2 := .rfl
 
 /-- The spanning subdigraph of `D` consisting of all `k`-heavy arcs. -/
 def heavySubdigraph (D : Digraph V) (k : ℕ) : Digraph V := ofArcSet (D.heavyArcSet k)
+
 /-- Definitional unfolding of `Digraph.heavySubdigraph`. -/
 lemma heavySubdigraph_def (D : Digraph V) (k : ℕ) :
     D.heavySubdigraph k = ofArcSet (D.heavyArcSet k) := rfl
+
 /-- Adjacency characterization for `Digraph.heavySubdigraph`. -/
 @[simp, grind =] theorem heavySubdigraph_adj (D : Digraph V) (k : ℕ) (u v : V) :
     (D.heavySubdigraph k).Adj u v ↔ D.Adj u v ∧ k < D.outDegree u ∧ k < D.inDegree v := .rfl
@@ -892,22 +946,27 @@ def heavyBipartiteGraph (D : Digraph V) (k : ℕ) :
   Adj | .inl u, .inr v => D.Adj u.1 v.1 | .inr v, .inl u => D.Adj u.1 v.1 | _, _ => False
   symm := ⟨by rintro (u | u) (v | v) h <;> exact h⟩
   loopless := ⟨by rintro (u | u) h <;> exact h⟩
+
 /-- Definitional unfolding of `Digraph.heavyBipartiteGraph`. -/
 lemma heavyBipartiteGraph_def (D : Digraph V) (k : ℕ)
     (x y : {u : V // k < D.outDegree u} ⊕ {v : V // k < D.inDegree v}) :
     (D.heavyBipartiteGraph k).Adj x y ↔ match x, y with
       | .inl u, .inr v => D.Adj u.1 v.1 | .inr v, .inl u => D.Adj u.1 v.1 | _, _ => False := .rfl
+
 /-- Left-to-right adjacency in `D.heavyBipartiteGraph k`. -/
 @[simp, grind =] theorem heavyBipartiteGraph_adj_inl_inr (D : Digraph V) (k : ℕ)
     (u : {u : V // k < D.outDegree u}) (v : {v : V // k < D.inDegree v}) :
     (D.heavyBipartiteGraph k).Adj (.inl u) (.inr v) ↔ D.Adj u.1 v.1 := .rfl
+
 /-- Right-to-left adjacency in `D.heavyBipartiteGraph k`. -/
 @[simp, grind =] theorem heavyBipartiteGraph_adj_inr_inl (D : Digraph V) (k : ℕ)
     (v : {v : V // k < D.inDegree v}) (u : {u : V // k < D.outDegree u}) :
     (D.heavyBipartiteGraph k).Adj (.inr v) (.inl u) ↔ D.Adj u.1 v.1 := .rfl
+
 /-- No edge of `D.heavyBipartiteGraph k` joins two left vertices. -/
 @[simp] theorem not_heavyBipartiteGraph_adj_inl_inl (D : Digraph V) (k : ℕ)
     (u u' : {u : V // k < D.outDegree u}) : ¬ (D.heavyBipartiteGraph k).Adj (.inl u) (.inl u') := id
+
 /-- No edge of `D.heavyBipartiteGraph k` joins two right vertices. -/
 @[simp] theorem not_heavyBipartiteGraph_adj_inr_inr (D : Digraph V) (k : ℕ)
     (v v' : {v : V // k < D.inDegree v}) : ¬ (D.heavyBipartiteGraph k).Adj (.inr v) (.inr v') := id
@@ -923,6 +982,7 @@ def heavyBipartiteGraphEmbedding (D : Digraph V) (k : ℕ) :
     · simp [u.2, v'.2]
     · simp [u'.2, v.2]
     · simp
+
 /-- Evaluation of `heavyBipartiteGraphEmbedding`. -/
 @[simp] theorem heavyBipartiteGraphEmbedding_apply (D : Digraph V) (k : ℕ)
     (x : {u : V // k < D.outDegree u} ⊕ {v : V // k < D.inDegree v}) :

@@ -153,21 +153,25 @@ theorem szulkinSaddleFamily_def (P : X →L[ℝ] X) (R : ℝ) :
     szulkinSaddleFamily P R =
       {γ : C({v : X | P v = v ∧ ‖v‖ ≤ R}, X) |
         ∀ v : {v : X | P v = v ∧ ‖v‖ ≤ R}, ‖(v : X)‖ = R → γ v = v} := rfl
+
 /-- Membership characterization for `VariationalAnalysis.szulkinSaddleFamily`. -/
 @[simp, grind =]
 theorem mem_szulkinSaddleFamily_iff {P : X →L[ℝ] X} {R : ℝ}
     {γ : C({v : X | P v = v ∧ ‖v‖ ≤ R}, X)} :
     γ ∈ szulkinSaddleFamily P R ↔
       ∀ v : {v : X | P v = v ∧ ‖v‖ ≤ R}, ‖(v : X)‖ = R → γ v = v := Iff.rfl
+
 /-- The canonical inclusion `v ↦ (v : X)` belongs to `szulkinSaddleFamily P R`. -/
 theorem id_mem_szulkinSaddleFamily (P : X →L[ℝ] X) (R : ℝ) :
     (⟨Subtype.val, continuous_subtype_val⟩ :
       C({v : X | P v = v ∧ ‖v‖ ≤ R}, X)) ∈ szulkinSaddleFamily P R :=
   fun _ _ ↦ rfl
+
 /-- `szulkinSaddleFamily P R` is always nonempty. -/
 theorem nonempty_szulkinSaddleFamily (P : X →L[ℝ] X) (R : ℝ) :
     (szulkinSaddleFamily P R).Nonempty :=
   ⟨⟨Subtype.val, continuous_subtype_val⟩, id_mem_szulkinSaddleFamily P R⟩
+
 /-- `szulkinSaddleFamily P R` is closed in `C({v : X | P v = v ∧ ‖v‖ ≤ R}, X)`. -/
 theorem isClosed_szulkinSaddleFamily (P : X →L[ℝ] X) (R : ℝ) :
     IsClosed (szulkinSaddleFamily P R) := by
@@ -178,16 +182,19 @@ theorem isClosed_szulkinSaddleFamily (P : X →L[ℝ] X) (R : ℝ) :
   exact isClosed_iInter fun v ↦ isClosed_iInter fun _ ↦
     isClosed_eq (f := fun γ : C({v : X | P v = v ∧ ‖v‖ ≤ R}, X) ↦ γ v) (g := fun _ ↦ v)
       (by fun_prop) continuous_const
+
 /-- The Szulkin saddle-point minimax level
 `c = ⨅ γ ∈ szulkinSaddleFamily P R, ⨆ v : B_R, szulkinAction φ ψ (γ v)` in `EReal`. -/
 @[expose] def szulkinSaddleLevel (φ : X → ℝ) (ψ : X → EReal) (P : X →L[ℝ] X) (R : ℝ) : EReal :=
   ⨅ γ ∈ szulkinSaddleFamily P R,
     ⨆ v : {v : X | P v = v ∧ ‖v‖ ≤ R}, szulkinAction φ ψ (γ v)
+
 /-- Definitional formula for `VariationalAnalysis.szulkinSaddleLevel`. -/
 theorem szulkinSaddleLevel_def (φ : X → ℝ) (ψ : X → EReal) (P : X →L[ℝ] X) (R : ℝ) :
     szulkinSaddleLevel φ ψ P R =
       ⨅ γ ∈ szulkinSaddleFamily P R,
         ⨆ v : {v : X | P v = v ∧ ‖v‖ ≤ R}, szulkinAction φ ψ (γ v) := rfl
+
 /-- Every admissible map `γ ∈ szulkinSaddleFamily P R` bounds `szulkinSaddleLevel φ ψ P R` from
 above by its slice supremum. -/
 theorem szulkinSaddleLevel_le_iSup {φ : X → ℝ} {ψ : X → EReal} {P : X →L[ℝ] X} {R : ℝ}
@@ -195,6 +202,7 @@ theorem szulkinSaddleLevel_le_iSup {φ : X → ℝ} {ψ : X → EReal} {P : X �
     szulkinSaddleLevel φ ψ P R ≤
       ⨆ v : {v : X | P v = v ∧ ‖v‖ ≤ R}, szulkinAction φ ψ (γ v) :=
   iInf₂_le γ hγ
+
 /-- Any common lower bound over `szulkinSaddleFamily P R` bounds `szulkinSaddleLevel φ ψ P R` from
 below. -/
 theorem le_szulkinSaddleLevel {φ : X → ℝ} {ψ : X → EReal} {P : X →L[ℝ] X} {R : ℝ} {a : EReal}
@@ -321,11 +329,13 @@ Palais--Smale sequence at level `c` admits a strongly convergent subsequence in 
 @[expose] def IsSzulkinPalaisSmaleAt (φ : X → ℝ) (ψ : X → EReal) (c : ℝ) : Prop :=
   ∀ u : ℕ → X, IsSzulkinPalaisSmaleSeqAt φ ψ c u →
     ∃ u_star : X, ∃ k : ℕ → ℕ, StrictMono k ∧ Tendsto (u ∘ k) atTop (nhds u_star)
+
 /-- Definitional formula for `VariationalAnalysis.IsSzulkinPalaisSmaleAt`. -/
 theorem isSzulkinPalaisSmaleAt_def (φ : X → ℝ) (ψ : X → EReal) (c : ℝ) :
     IsSzulkinPalaisSmaleAt φ ψ c =
       (∀ u : ℕ → X, IsSzulkinPalaisSmaleSeqAt φ ψ c u →
         ∃ u_star : X, ∃ k : ℕ → ℕ, StrictMono k ∧ Tendsto (u ∘ k) atTop (nhds u_star)) := rfl
+
 /-- Unfolding equivalence for `VariationalAnalysis.IsSzulkinPalaisSmaleAt`. -/
 @[simp, grind =]
 theorem isSzulkinPalaisSmaleAt_iff {φ : X → ℝ} {ψ : X → EReal} {c : ℝ} :
@@ -1277,11 +1287,13 @@ end SaddlePointTheorem
 section SaddleWitnesses
 private lemma isProper_zero {Y : Type*} [Nonempty Y] : IsProper (0 : Y → EReal) :=
   isProper_iff.2 ⟨fun _ ↦ by simp, ⟨Classical.arbitrary Y, by simp⟩⟩
+
 private lemma convex_epigraph_zero {Y : Type*} [AddCommMonoid Y] [Module ℝ Y] :
     Convex ℝ {p : Y × ℝ | (0 : Y → EReal) p.1 ≤ p.2} := by
   have heq : {p : Y × ℝ | (0 : Y → EReal) p.1 ≤ p.2} = univ ×ˢ Ici (0 : ℝ) := by
     ext ⟨_, r⟩; simp
   rw [heq]; exact convex_univ.prod (convex_Ici 0)
+
 private lemma euclid2_proj_props :
     let P : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
       (EuclideanSpace.proj (0 : Fin 2) : StrongDual ℝ (EuclideanSpace ℝ (Fin 2))).smulRight

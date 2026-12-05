@@ -60,16 +60,19 @@ variable {K : Type*} [Field K] {H : ℕ → Type*} [∀ i, AddCommGroup (H i)] [
 /-- Complex-root weight-`w` purity of `P ∈ ℂ[X]` at base `q`. -/
 @[expose] def IsComplexRootWeightPure (q : ℕ) (w : ℤ) (P : Polynomial ℂ) : Prop :=
   ∀ z : ℂ, P.IsRoot z → ‖z‖ = (q : ℝ) ^ ((w : ℝ) / 2)
+
 /-- For `w : ℕ`, `‖z‖ = q ^ (w / 2)` is equivalent to `‖z‖ ^ 2 = q ^ w`. -/
 theorem norm_eq_rpow_half_iff_sq_eq_pow {q w : ℕ} (z : ℂ) :
     ‖z‖ = (q : ℝ) ^ ((w : ℝ) / 2) ↔ ‖z‖ ^ 2 = (q : ℝ) ^ w := by
   rw [← sq_eq_sq₀ (norm_nonneg z) (Real.rpow_nonneg (Nat.cast_nonneg q) _),
     ← Real.rpow_natCast ((q : ℝ) ^ _) 2, ← Real.rpow_mul (Nat.cast_nonneg q),
     show ((w : ℝ) / 2) * (2 : ℕ) = (w : ℝ) by push_cast; ring, Real.rpow_natCast]
+
 /-- Complex-root weight purity for a natural weight `w : ℕ` phrased via `‖z‖ ^ 2 = q ^ w`. -/
 theorem isComplexRootWeightPure_nat_iff {q w : ℕ} {P : Polynomial ℂ} :
     IsComplexRootWeightPure q (w : ℤ) P ↔ ∀ z : ℂ, P.IsRoot z → ‖z‖ ^ 2 = (q : ℝ) ^ w :=
   forall_congr' fun z ↦ imp_congr_right fun _ ↦ by simpa using norm_eq_rpow_half_iff_sq_eq_pow z
+
 /-- Over finite-dimensional `V` with `[IsAlgClosed K]`, `IsIotaPunctuallyPure` at `(q, 1)` matches
 `IsComplexRootWeightPure` of the mapped characteristic polynomial. -/
 theorem isIotaPunctuallyPure_iff_charpoly_complexRootPure [IsAlgClosed K] {V : Type*}
@@ -102,11 +105,13 @@ theorem hasEigenvalue_of_injective_intertwine {α : K} (hα : Module.End.HasEige
     Module.End.mem_eigenspace_iff.mpr <| by
       rw [hcomm, Module.End.mem_eigenspace_iff.mp hv, map_smul],
     fun h ↦ hv0 (hj (h.trans (map_zero j).symm))⟩
+
 /-- Injective intertwining transfers $\iota$-punctual purity of weight `w`. -/
 theorem isIotaPunctuallyPure_of_injective_intertwine {ι : K →+* ℂ} {q d : ℕ} {w : ℤ}
     (hpure : Module.End.IsIotaPunctuallyPure ι q d w F₂) :
     Module.End.IsIotaPunctuallyPure ι q d w F₁ :=
   fun _ hα ↦ hpure _ (hasEigenvalue_of_injective_intertwine j hj hcomm hα)
+
 /-- Injective intertwining transfers the upper weight bound `HasIotaWeightsLE`. -/
 theorem hasIotaWeightsLE_of_injective_intertwine {ι : K →+* ℂ} {q d : ℕ} {w : ℤ}
     (hle : Module.End.HasIotaWeightsLE ι q d w F₂) : Module.End.HasIotaWeightsLE ι q d w F₁ :=
@@ -116,17 +121,21 @@ section Op
 variable (A : GradedCupAlgebra K H) (η : H 2)
 /-- Hard Lefschetz operator `L i : H i →ₗ[K] H (i + 2)` given by left cup product `x ↦ η ⌣ x`. -/
 @[expose] def lefschetzOp (i : ℕ) : H i →ₗ[K] H (i + 2) := A.cup 2 i (i + 2) (add_comm 2 i) η
+
 /-- Cast-free `r`-fold Lefschetz operator `L^r : H i →ₗ[K] H j` for any `h : i + 2 * r = j`. -/
 @[expose] def lefschetzOpPowTo {i j : ℕ} (r : ℕ) (h : i + 2 * r = j) : H i →ₗ[K] H j :=
   (A.cup i (2 * r) j h).flip (A.cupPow η r)
+
 /-- Because `η ∈ H 2` has even degree, `L^1 = lefschetzOp A η i`. -/
 @[scoped simp] theorem lefschetzOpPowTo_one (i : ℕ) :
     lefschetzOpPowTo A η 1 rfl = lefschetzOp A η i := LinearMap.ext fun x ↦ by
   simpa [lefschetzOpPowTo, lefschetzOp, GradedCupAlgebra.cupPow_one, koszulSign_even_right i 1]
     using A.cup_comm rfl (add_comm 2 i) x η
+
 /-- `L^0 = id` on `H i`. -/
 @[scoped simp] theorem lefschetzOpPowTo_zero (i : ℕ) :
     lefschetzOpPowTo A η 0 (add_zero i) = LinearMap.id := LinearMap.ext fun x ↦ A.cup_one i x
+
 /-- Exact composition law `L^s ∘ L^r = L^(r + s)`. -/
 theorem lefschetzOpPowTo_comp {i j k : ℕ} (r s : ℕ) (hr : i + 2 * r = j) (hs : j + 2 * s = k) :
     (lefschetzOpPowTo A η s hs).comp (lefschetzOpPowTo A η r hr) =
@@ -135,32 +144,42 @@ theorem lefschetzOpPowTo_comp {i j k : ℕ} (r s : ℕ) (hr : i + 2 * r = j) (hs
     A.cup i (2 * (r + s)) k (by omega) x (A.cupPow η (r + s))
   rw [A.cup_assoc hr hs (by omega : 2 * r + 2 * s = 2 * (r + s))
     (by omega : i + 2 * (r + s) = k) x (A.cupPow η r) (A.cupPow η s), A.cup_cupPow]
+
 private lemma lpow_congr {i j r₁ r₂} (hr : r₁ = r₂) (h₁ : i + 2 * r₁ = j) (h₂ : i + 2 * r₂ = j) :
     lefschetzOpPowTo A η r₁ h₁ = lefschetzOpPowTo A η r₂ h₂ := by subst hr; rfl
+
 private lemma bij_lpow_congr {i j₁ j₂ r} (hj : j₁ = j₂) (h₁ : i + 2 * r = j₁) (h₂ : i + 2 * r = j₂)
     (hb : Function.Bijective (lefschetzOpPowTo A η r h₁)) :
     Function.Bijective (lefschetzOpPowTo A η r h₂) := by subst hj; exact hb
+
 /-- Primitive cohomology subspace `Prim i := ker (L^{d - i + 1}) ≤ H i` for `i ≤ d`. -/
 @[expose] def primitiveSubmodule (d i : ℕ) : Submodule K (H i) :=
   LinearMap.ker (lefschetzOpPowTo A η (d - i + 1) rfl)
+
 /-- The `r`-th primitive layer `L^r(Prim (i - 2 * r)) ≤ H i` (for `2 * r ≤ i`). -/
 @[expose] def primitiveLayer (d i r : ℕ) (hr : 2 * r ≤ i) : Submodule K (H i) :=
   (primitiveSubmodule A η d (i - 2 * r)).map (lefschetzOpPowTo A η r (Nat.sub_add_cancel hr))
+
 private abbrev PrimIdx (d i : ℕ) := ↥(Finset.Icc (i - d) (i / 2))
+
 private def primLayer (d i : ℕ) (r : PrimIdx d i) : Submodule K (H i) :=
   primitiveLayer A η d i r.1 (by have := (Finset.mem_Icc.mp r.2).2; omega)
+
 private lemma primitiveLayer_eq_of_eq (d i r j : ℕ) (hr : 2 * r ≤ i) (heq : j = i - 2 * r)
     (hj : j + 2 * r = i) : (primitiveSubmodule A η d j).map (lefschetzOpPowTo A η r hj) =
       primitiveLayer A η d i r hr := by subst heq; rfl
+
 private lemma primitiveLayer_zero (d i : ℕ) :
     primitiveLayer A η d i 0 (Nat.zero_le i) = primitiveSubmodule A η d i := by
   rw [← primitiveLayer_eq_of_eq A η d i 0 i (Nat.zero_le i) (by omega) (add_zero i),
     lefschetzOpPowTo_zero, Submodule.map_id]
+
 private lemma primitiveLayer_map_pow (d j i s r : ℕ) (hji : j + 2 * s = i) (hr : 2 * r ≤ j) :
     (primitiveLayer A η d j r hr).map (lefschetzOpPowTo A η s hji) =
       primitiveLayer A η d i (r + s) (by omega) := by
   rw [primitiveLayer, ← Submodule.map_comp, lefschetzOpPowTo_comp]
   exact primitiveLayer_eq_of_eq A η d i (r + s) (j - 2 * r) (by omega) (by omega) (by omega)
+
 /-- Canonical primitive decomposition linear map
 `⨁_{r = max(i - d, 0)}^{⌊i / 2⌋} Prim (i - 2 * r) →ₗ[K] H i`. -/
 @[expose] noncomputable def primitiveDecompMap (d i : ℕ) :
@@ -168,6 +187,7 @@ private lemma primitiveLayer_map_pow (d j i s r : ℕ) (hji : j + 2 * s = i) (hr
   DirectSum.toModule K _ (H i) fun r ↦ (lefschetzOpPowTo A η r.1
     (by have := (Finset.mem_Icc.mp r.2).2; omega)).comp
     (primitiveSubmodule A η d (i - 2 * r.1)).subtype
+
 private lemma iSupIndep_map_of_injective {V₁ V₂ ι : Type*} [AddCommGroup V₁] [Module K V₁]
     [AddCommGroup V₂] [Module K V₂] (f : V₁ →ₗ[K] V₂) (hf : Function.Injective f)
     {p : ι → Submodule K V₁} (hp : iSupIndep p) : iSupIndep (fun i ↦ (p i).map f) :=
@@ -199,6 +219,7 @@ theorem isCompl_primitiveSubmodule_range_lefschetzOp {i : ℕ} (hi2 : 2 ≤ i) (
       primitiveSubmodule A η d i by
     rw [primitiveSubmodule, LinearMap.mem_ker, map_sub, ← LinearMap.comp_apply, hy, sub_self])
     (LinearMap.mem_range_self (lefschetzOpPowTo A η 1 (by omega : i - 2 + 2 * 1 = i)) y)
+
 private lemma injective_lefschetzOpPowTo_of_le {i j r : ℕ} (hi : i ≤ d) (hr : r ≤ d - i)
     (h : i + 2 * r = j) : Function.Injective (lefschetzOpPowTo A η r h) :=
   Function.Injective.of_comp
@@ -269,6 +290,7 @@ private lemma isInternal_primLayer_le :
           (hcompl.disjoint.eq_bot ▸ Submodule.mem_inf.mpr ⟨hp, hp_rng⟩)
         exact Submodule.disjoint_def.mp (iSupIndep_def.mp hind_map t) _ ⟨y, hy, rfl⟩
           ((by simpa [hp0] using hpq : q = L1 y) ▸ hq)
+
 /-- **Internal Primitive Decomposition**: under Hard Lefschetz, `H i` is the internal direct sum
 `⨁_{r = max(i - d, 0)}^{⌊i / 2⌋} L^r(Prim (i - 2 * r))` for every `0 ≤ i ≤ 2 * d`. -/
 theorem isInternal_primitiveLayer {i : ℕ} (hi : i ≤ 2 * d) :
@@ -294,6 +316,7 @@ theorem isInternal_primitiveLayer {i : ℕ} (hi : i ≤ 2 * d) :
       dsimp only [Function.comp_def]
       rw [e.symm.surjective.iSup_comp (fun t ↦ (primLayer A η d j t).map L),
         ← Submodule.map_iSup, htop_j, Submodule.map_top, LinearMap.range_eq_top.mpr hL_bij.2]⟩
+
 /-- **Canonical Hard Lefschetz Primitive Decomposition Equivalence**:
 `⨁_{r = max(i - d, 0)}^{⌊i / 2⌋} Prim (i - 2 * r) ≃ₗ[K] H i` for every `0 ≤ i ≤ 2 * d`. -/
 noncomputable def primitiveDecompEquiv {i : ℕ} (hi : i ≤ 2 * d) :
@@ -330,11 +353,13 @@ theorem gradedCupEndo_lefschetzOpPowTo {q : K} (hFη : F 2 η = q • η) {i j :
         smul_smul, ← pow_succ']; rfl
   change F j (A.cup i (2 * r) j h x (A.cupPow η r)) = _
   rw [hF_cup h x (A.cupPow η r), hpow r, map_smul]; rfl
+
 /-- **Frobenius shift for `L = L^1`**: `F (i + 2) (L i x) = q • L i (F i x)`. -/
 theorem gradedCupEndo_lefschetzOp {q : K} (hFη : F 2 η = q • η) (i : ℕ) (x : H i) :
     F (i + 2) (lefschetzOp A η i x) = q • lefschetzOp A η i (F i x) := by
   simpa [lefschetzOpPowTo_one, pow_one] using
     gradedCupEndo_lefschetzOpPowTo A η F hF_one hF_cup hFη 1 rfl x
+
 /-- Every graded cup endomorphism `F` scaling `η` by a unit `q : Kˣ` stabilizes `Prim i`. -/
 theorem mapsTo_primitiveSubmodule_of_gradedCupEndo (d : ℕ) {q : Kˣ} (hFη : F 2 η = (q : K) • η)
     {i : ℕ} {x : H i} (hx : x ∈ primitiveSubmodule A η d i) :
@@ -343,6 +368,7 @@ theorem mapsTo_primitiveSubmodule_of_gradedCupEndo (d : ℕ) {q : Kˣ} (hFη : F
     have hshift := gradedCupEndo_lefschetzOpPowTo A η F hF_one hF_cup hFη (d - i + 1) rfl x
     rw [LinearMap.mem_ker.mp hx, map_zero] at hshift; exact hshift.symm).resolve_left
     (pow_ne_zero _ q.ne_zero)
+
 /-- **`F`-Equivariance of the Primitive Decomposition**: on summand `r`, `F i` acts as
 `q^r • L^r ∘ F (i - 2 * r)` on `Prim (i - 2 * r)`. -/
 theorem primitiveDecompEquiv_intertwine (d : ℕ)
@@ -357,6 +383,7 @@ theorem primitiveDecompEquiv_intertwine (d : ℕ)
     primitiveDecompMap A η d i (DirectSum.lof K _ _ r ⟨F (i - 2 * r.1) x.1, _⟩)
   simpa [primitiveDecompMap] using
     gradedCupEndo_lefschetzOpPowTo A η F hF_one hF_cup hFη r.1 _ x.1
+
 /-- **Hard Lefschetz Weight Equivalence**: under `L^{d - i} : H i ≃ H (2 * d - i)` with
 `F 2 η = q • η`, `H (2 * d - i)` is pure of weight `2 * d - i` iff `H i` is pure of weight `i`. -/
 theorem isIotaPunctuallyPure_hardLefschetz_iff (d : ℕ) (ι : K →+* ℂ) {q : ℕ} (hq : 1 ≤ q)
@@ -376,6 +403,7 @@ theorem isIotaPunctuallyPure_hardLefschetz_iff (d : ℕ) (ι : K →+* ℂ) {q :
     (ι := ι) (q := q) (d := 1) hq hqK (i : ℤ) (-((d - i : ℕ) : ℤ)) (F i)
   rwa [show -(-((d - i : ℕ) : ℤ) * ((1 : ℕ) : ℤ)) = ((d - i : ℕ) : ℤ) by ring, zpow_natCast,
     show (i : ℤ) - 2 * -((d - i : ℕ) : ℤ) = ((2 * d - i : ℕ) : ℤ) by omega] at htw
+
 /-- **Weak + Hard Lefschetz Non-Middle-Degree Purity Reduction** (Deligne *Weil I*, §7):
 if `j^* : H i(Y) →ₗ[K] H i(Y_t)` is `F`-equivariant injective and `H i(Y_t)` is pure of weight `i`
 for all `i < d`, and `H(Y)` satisfies Hard Lefschetz, then `H i(Y)` is pure of weight `i` for all
@@ -407,22 +435,27 @@ section SymplecticMonodromyFixed
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 private lemma alt_skew {ω : BilinForm K V} (hAlt : ω.IsAlt) (x y : V) : ω x y = -ω y x :=
   eq_neg_of_add_eq_zero_left <| by simpa [hAlt.self_eq_zero] using hAlt (x + y)
+
 private lemma spTransvection_inv {ω : BilinForm K V} (hAlt : ω.IsAlt) (δ : V) (c : K) :
     (spTransvection ω hAlt δ c)⁻¹ = spTransvection ω hAlt δ (-c) :=
   inv_eq_of_mul_eq_one_right <| by simp [← spTransvection_add, spTransvection_zero_right]
+
 private lemma spTransvection_smul_eq {ω : BilinForm K V} (hAlt : ω.IsAlt) (v : V) (c t : K) :
     spTransvection ω hAlt (c • v) t = spTransvection ω hAlt v (t * c ^ 2) :=
   Subtype.ext <| LinearEquiv.ext fun _ ↦ by simp only [spTransvection_apply, ω.smul_right]; module
+
 private lemma spTransvection_conj_mem {ω : BilinForm K V} (hAlt : ω.IsAlt)
     {H : Subgroup (SymplecticAut ω)} {v : V} {g : SymplecticAut ω} (hg : g ∈ H)
     (hv : ∀ t : K, spTransvection ω hAlt v t ∈ H) (t : K) :
     spTransvection ω hAlt ((g : V ≃ₗ[K] V) v) t ∈ H := by
   rw [← conj_spTransvection ω hAlt]; exact H.mul_mem (H.mul_mem hg (hv t)) (H.inv_mem hg)
+
 /-- Picard–Lefschetz monodromy subgroup `G₀ ≤ SymplecticAut ω` generated by
 `spTransvection ω hAlt δ (±1)` for `δ ∈ Δ`. -/
 @[expose] def picardLefschetzSubgroup (ω : BilinForm K V) (hAlt : ω.IsAlt) (Δ : Set V) :
     Subgroup (SymplecticAut ω) := Subgroup.closure
   {t | ∃ δ ∈ Δ, t = spTransvection ω hAlt δ 1 ∨ t = spTransvection ω hAlt δ (-1)}
+
 /-- Submodule of vectors fixed pointwise by `G ≤ SymplecticAut ω`. -/
 @[expose] def symplecticFixedSubmodule {ω : BilinForm K V} (G : Subgroup (SymplecticAut ω)) :
     Submodule K V where
@@ -430,6 +463,7 @@ private lemma spTransvection_conj_mem {ω : BilinForm K V} (hAlt : ω.IsAlt)
   zero_mem' _ _ := map_zero _
   add_mem' hu hw g hg := by rw [map_add, hu g hg, hw g hg]
   smul_mem' _ _ hv g hg := by rw [map_smul, hv g hg]
+
 /-- **Exact Picard–Lefschetz Invariant Subspace (`V^{G₀} = E^⊥`)**. -/
 theorem symplecticFixedSubmodule_picardLefschetz_eq_orthogonal (ω : BilinForm K V) (hAlt : ω.IsAlt)
     (Δ : Set V) : symplecticFixedSubmodule (picardLefschetzSubgroup ω hAlt Δ) =
@@ -457,22 +491,27 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 /-- Vanishing radical `E_rad := E ⊓ E^⊥` inside `V`. -/
 @[expose] def vanishingRadical (ω : BilinForm K V) (Δ : Set V) : Submodule K V :=
   vanishingSubmodule K Δ ⊓ ω.orthogonal (vanishingSubmodule K Δ)
+
 /-- Exact identification `E_rad = E ⊓ V^{G₀}`. -/
 theorem vanishingRadical_eq_inf_fixedSubmodule (ω : BilinForm K V) (hAlt : ω.IsAlt) (Δ : Set V) :
     vanishingRadical ω Δ = vanishingSubmodule K Δ ⊓
       symplecticFixedSubmodule (picardLefschetzSubgroup ω hAlt Δ) := by
   rw [vanishingRadical, vanishingSubmodule, symplecticFixedSubmodule_picardLefschetz_eq_orthogonal]
+
 /-- Vanishing radical viewed inside `E = vanishingSubmodule K Δ`. -/
 @[expose] def vanishingRadicalInSpan (ω : BilinForm K V) (Δ : Set V) :
     Submodule K (vanishingSubmodule K Δ) :=
   (vanishingRadical ω Δ).comap (vanishingSubmodule K Δ).subtype
+
 /-- `vanishingRadicalInSpan ω Δ` is the exact radical `(ω|_E)^⊥` of `ω|_E`. -/
 theorem vanishingRadicalInSpan_eq_radical_restrict (ω : BilinForm K V) (Δ : Set V) :
     vanishingRadicalInSpan ω Δ = (ω.restrict (vanishingSubmodule K Δ)).orthogonal ⊤ := by
   ext ⟨u, hu⟩; simp [vanishingRadicalInSpan, vanishingRadical, BilinForm.mem_orthogonal_iff]
+
 /-- Reduced vanishing-cycle space `E_red := E ⧸ E_rad`. -/
 abbrev reducedVanishingSpace (ω : BilinForm K V) (Δ : Set V) : Type _ :=
   (vanishingSubmodule K Δ) ⧸ (vanishingRadicalInSpan ω Δ)
+
 /-- Canonical quotient projection `E →ₗ[K] E_red`. -/
 @[expose] def reducedVanishingMk (ω : BilinForm K V) (Δ : Set V) :
     vanishingSubmodule K Δ →ₗ[K] reducedVanishingSpace ω Δ := (vanishingRadicalInSpan ω Δ).mkQ
@@ -488,25 +527,30 @@ variable (ω : BilinForm K V) (hAlt : ω.IsAlt) (Δ : Set V)
   (vanishingRadicalInSpan ω Δ).liftQ liftR fun u hu ↦ LinearMap.mem_ker.mpr <| LinearMap.ext
     fun q ↦ Submodule.Quotient.induction_on _ q fun w ↦
       hAlt.isRefl w.1 u.1 ((BilinForm.mem_orthogonal_iff.mp hu.2) w.1 w.2)
+
 /-- Evaluation of `reducedSymplecticForm` on quotient classes. -/
 @[scoped simp] theorem reducedSymplecticForm_mk (u w : vanishingSubmodule K Δ) :
     reducedSymplecticForm ω hAlt Δ (reducedVanishingMk ω Δ u) (reducedVanishingMk ω Δ w) =
       ω u.1 w.1 := by simp [reducedSymplecticForm, reducedVanishingMk]
+
 /-- `reducedSymplecticForm` is alternating. -/
 theorem reducedSymplecticForm_isAlt : (reducedSymplecticForm ω hAlt Δ).IsAlt :=
   fun q ↦ Quotient.inductionOn q fun u ↦ (reducedSymplecticForm_mk ω hAlt Δ u u).trans (hAlt u.1)
+
 /-- `reducedSymplecticForm` is nondegenerate on `E_red = E ⧸ E_rad`. -/
 theorem reducedSymplecticForm_nondegenerate : (reducedSymplecticForm ω hAlt Δ).Nondegenerate :=
   ((reducedSymplecticForm_isAlt ω hAlt Δ).isRefl).nondegenerate_iff_separatingLeft.mpr fun q ↦
     Submodule.Quotient.induction_on _ q fun u hq ↦ (Submodule.Quotient.mk_eq_zero _).mpr
       ⟨u.2, BilinForm.mem_orthogonal_iff.mpr fun w hw ↦
         hAlt.isRefl u.1 w ((reducedSymplecticForm_mk ω hAlt Δ u ⟨w, hw⟩).symm.trans (hq _))⟩
+
 /-- Every transvection `spTransvection ω hAlt δ c` (`δ ∈ Δ`) stabilizes `E = span K Δ`. -/
 theorem spTransvection_mem_vanishingSubmodule {δ : V} (hδ : δ ∈ Δ) (c : K) {v : V}
     (hv : v ∈ vanishingSubmodule K Δ) :
     (spTransvection ω hAlt δ c : V ≃ₗ[K] V) v ∈ vanishingSubmodule K Δ := by
   rw [spTransvection_apply]; exact Submodule.add_mem _ hv
     (Submodule.smul_mem _ c (Submodule.smul_mem _ (ω v δ) (Submodule.subset_span hδ)))
+
 /-- Every element of `picardLefschetzSubgroup ω hAlt Δ` stabilizes `E` and fixes `E_rad`. -/
 theorem picardLefschetzSubgroup_stabilizes_vanishing {g : SymplecticAut ω}
     (hg : g ∈ picardLefschetzSubgroup ω hAlt Δ) :
@@ -522,6 +566,7 @@ theorem picardLefschetzSubgroup_stabilizes_vanishing {g : SymplecticAut ω}
         rw [mul_inv_rev]; exact hb.2 _ (ha.2 _ h)⟩) (fun _ _ ha ↦ ⟨ha.2, fun _ h ↦ by
         rw [inv_inv]; exact ha.1 _ h⟩) hg
   exact ⟨hstab.1, fun _ hv ↦ ((vanishingRadical_eq_inf_fixedSubmodule ω hAlt Δ ▸ hv).2) g hg⟩
+
 /-- Any `g ∈ SymplecticAut ω` stabilizing `E` together with `g⁻¹` descends to
 `SymplecticAut (reducedSymplecticForm ω hAlt Δ)`. -/
 @[expose] noncomputable def descendSymplecticAut (g : SymplecticAut ω)
@@ -551,6 +596,7 @@ theorem picardLefschetzSubgroup_stabilizes_vanishing {g : SymplecticAut ω}
     fun q₁ q₂ ↦ Quotient.inductionOn₂ q₁ q₂ fun u₁ u₂ ↦
       (reducedSymplecticForm_mk ω hAlt Δ (restr g hgE u₁) (restr g hgE u₂)).trans <|
         (symplecticAut_preserve g u₁.1 u₂.1).trans (reducedSymplecticForm_mk ω hAlt Δ u₁ u₂).symm⟩
+
 /-- Action of `descendSymplecticAut` on quotient classes. -/
 @[scoped simp] theorem descendSymplecticAut_mk (g : SymplecticAut ω)
     (hgE : ∀ x ∈ vanishingSubmodule K Δ, (g : V ≃ₗ[K] V) x ∈ vanishingSubmodule K Δ)
@@ -559,6 +605,7 @@ theorem picardLefschetzSubgroup_stabilizes_vanishing {g : SymplecticAut ω}
     ((descendSymplecticAut ω hAlt Δ g hgE hginvE : SymplecticAut (reducedSymplecticForm ω hAlt Δ)) :
       reducedVanishingSpace ω Δ ≃ₗ[K] reducedVanishingSpace ω Δ) (reducedVanishingMk ω Δ u) =
     reducedVanishingMk ω Δ ⟨(g : V ≃ₗ[K] V) u.1, hgE u.1 u.2⟩ := rfl
+
 /-- Every symplectic transvection `spTransvection ω hAlt δ c` (`δ ∈ Δ`) descends to
 `spTransvection ω_red hAlt_red δ̄ c` on `E_red`. -/
 theorem descendSymplecticAut_spTransvection {δ : V} (hδ : δ ∈ Δ) (c : K) :
@@ -579,6 +626,7 @@ theorem descendSymplecticAut_spTransvection {δ : V} (hδ : δ ∈ Δ) (c : K) :
         u + c • (ω u.1 δ • ⟨δ, Submodule.subset_span hδ⟩) from
         Subtype.ext (spTransvection_apply _ _ _ _ _),
       map_add, map_smul, map_smul, spTransvection_apply, reducedSymplecticForm_mk]
+
 /-- Canonical descent homomorphism `G₀ →* SymplecticAut ω_red`. -/
 @[expose] noncomputable def picardLefschetzDescentHom :
     picardLefschetzSubgroup ω hAlt Δ →* SymplecticAut (reducedSymplecticForm ω hAlt Δ) where
@@ -587,10 +635,12 @@ theorem descendSymplecticAut_spTransvection {δ : V} (hδ : δ ∈ Δ) (c : K) :
     (picardLefschetzSubgroup_stabilizes_vanishing ω hAlt Δ (Subgroup.inv_mem _ g.2)).1
   map_one' := Subtype.ext <| LinearEquiv.ext fun q ↦ Quotient.inductionOn q fun _ ↦ rfl
   map_mul' _ _ := Subtype.ext <| LinearEquiv.ext fun q ↦ Quotient.inductionOn q fun _ ↦ rfl
+
 /-- Reduced Picard–Lefschetz monodromy subgroup `G₀_red ≤ SymplecticAut ω_red`. -/
 @[expose] noncomputable def reducedPicardLefschetzSubgroup :
     Subgroup (SymplecticAut (reducedSymplecticForm ω hAlt Δ)) :=
   (picardLefschetzDescentHom ω hAlt Δ).range
+
 /-- For every `δ ∈ Δ`, `spTransvection ω_red hAlt_red δ̄ 1 ∈ reducedPicardLefschetzSubgroup`. -/
 theorem spTransvection_mem_reducedPicardLefschetzSubgroup {δ : V} (hδ : δ ∈ Δ) :
     spTransvection (reducedSymplecticForm ω hAlt Δ) (reducedSymplecticForm_isAlt ω hAlt Δ)
@@ -639,6 +689,7 @@ theorem connected_nonOrthoGraph_of_single_orbit_up_to_sign {ω : BilinForm K V}
       (fun hs₁ ↦ hAlt.isRefl s b.1 (hOrtho s hs₁ b.1 (Submodule.subset_span ⟨b, hnot, rfl⟩)))
       (hOrtho b.1 hbV₁ s)) : Submodule.span K (S : Set V) ≤ LinearMap.ker (ω b.1))
       (hSpan ▸ Submodule.mem_top))
+
 private lemma spTransvection_polarization {ω : BilinForm K V} (hAlt : ω.IsAlt)
     {u v : V} (huv : ω u v = 0) (s : K) : spTransvection ω hAlt u (-(2 * s)) *
       (spTransvection ω hAlt (u + v) s * spTransvection ω hAlt (u - v) s) =
@@ -649,6 +700,7 @@ private lemma spTransvection_polarization {ω : BilinForm K V} (hAlt : ω.IsAlt)
     have hu : ω (u - v) u = 0 := by simp [hAlt.self_eq_zero, hvu]
     simp only [Subgroup.coe_mul, mul_apply_eq_comp, spTransvection_apply, ω.add_left, ω.smul_left,
       ha, hu, hAlt.self_eq_zero, hvu, mul_zero, add_zero, ω.add_right, ω.sub_right]; module
+
 private lemma spTransvection_subspace_step {ω : BilinForm K V} (hAlt : ω.IsAlt)
     (h2 : (2 : K) ≠ 0) {H : Subgroup (SymplecticAut ω)} {W : Submodule K V}
     (hW : ∀ w ∈ W, ∀ t : K, spTransvection ω hAlt w t ∈ H)
@@ -717,6 +769,7 @@ private lemma spTransvection_subspace_step {ω : BilinForm K V} (hAlt : ω.IsAlt
   · subst hc; simpa using hW u huW t
   · rw [show u + c • z = c • (c⁻¹ • u + z) by simp [smul_add, hc]]
     exact hscale c (hsum (c⁻¹ • u) (W.smul_mem c⁻¹ huW)) t
+
 /-- **Full `Sp(V, ω)` Transvection Generation from Connected Non-Orthogonality Graph**
 (Deligne *Weil I*, §5.4 / Kazhdan–Margulis). -/
 theorem spTransvectionSubgroupOn_eq_top_of_connected_nonOrthoGraph [FiniteDimensional K V]
@@ -757,6 +810,7 @@ theorem spTransvectionSubgroupOn_eq_top_of_connected_nonOrthoGraph [FiniteDimens
   refine hgrow {v₀.1} (Finset.singleton_subset_iff.mpr v₀.2) (Finset.singleton_nonempty v₀.1)
     fun w hw t ↦ by obtain ⟨_, rfl⟩ := Submodule.mem_span_singleton.mp (by simpa using hw)
                     rw [spTransvection_smul_eq hAlt]; exact hS_in_H v₀.1 v₀.2 _
+
 /-- **Odd-Fiber Big Monodromy Theorem** (Deligne *Weil I*, §5.4 / Kazhdan–Margulis):
 on `(E_red, ω_red)` over a field with `2 ≠ 0`, connected `nonOrthoGraph ω_red Δbar` with
 `span Δbar = ⊤` yields irreducibility of `G₀_red` and full `Sp(E_red)` transvection generation. -/
@@ -785,6 +839,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 /-- Symplectic Lie algebra `sp(V, ω)` of `ω`-skew-adjoint endomorphisms of `V`. -/
 abbrev spLieSubalgebra (ω : BilinForm K V) : LieSubalgebra K (Module.End K V) :=
   skewAdjointLieSubalgebra ω
+
 /-- Every Picard–Lefschetz variation `symplecticPLVariation ω δ c` lies in `spLieSubalgebra ω`. -/
 theorem symplecticPLVariation_mem_spLieSubalgebra (ω : BilinForm K V) (hAlt : ω.IsAlt)
     (δ : V) (c : K) : symplecticPLVariation ω δ c ∈ spLieSubalgebra ω := fun x y ↦ by
@@ -802,6 +857,7 @@ structure FinLieMod (K : Type uK) (L : Type uL) [Field K] [LieRing L] [LieAlgebr
   /-- Finite dimensionality over `K`. -/ finite : Module.Finite K carrier
   /-- Lie ring module structure. -/ lieRingModule : LieRingModule L carrier
   /-- `K`-Lie module structure. -/ lieModule : LieModule K L carrier
+
 /-- Bundled `(n + 1)`-fold tensor power of a finite-dimensional `L`-Lie module `V`. -/
 @[expose] noncomputable def lieTensorMod (K : Type uK) (L : Type uL) (V : Type uV) [Field K]
     [LieRing L] [LieAlgebra K L] [AddCommGroup V] [Module K V] [Module.Finite K V]
@@ -816,18 +872,23 @@ variable (K : Type uK) (L : Type uL) (V : Type uV) [Field K] [LieRing L] [LieAlg
   [AddCommGroup V] [Module K V] [Module.Finite K V] [LieRingModule L V] [LieModule K L V]
 /-- `(n + 1)`-fold tensor power `V^{⊗ (n + 1)}` of a finite-dimensional `L`-Lie module `V`. -/
 @[expose] noncomputable def lieTensorPow (n : ℕ) : Type uV := (lieTensorMod K L V n).carrier
+
 /-- Canonical `AddCommGroup` instance on `lieTensorPow K L V n`. -/
 noncomputable scoped instance instAddCommGroupLieTensorPow (n : ℕ) :
     AddCommGroup (lieTensorPow K L V n) := (lieTensorMod K L V n).addCommGroup
+
 /-- Canonical `Module K` instance on `lieTensorPow K L V n`. -/
 noncomputable scoped instance instModuleLieTensorPow (n : ℕ) :
     Module K (lieTensorPow K L V n) := (lieTensorMod K L V n).module
+
 /-- Canonical `Module.Finite K` instance on `lieTensorPow K L V n`. -/
 scoped instance instFiniteLieTensorPow (n : ℕ) :
     Module.Finite K (lieTensorPow K L V n) := (lieTensorMod K L V n).finite
+
 /-- Canonical `LieRingModule L` instance on `lieTensorPow K L V n`. -/
 noncomputable scoped instance instLieRingModuleLieTensorPow (n : ℕ) :
     LieRingModule L (lieTensorPow K L V n) := (lieTensorMod K L V n).lieRingModule
+
 /-- Canonical `LieModule K L` instance on `lieTensorPow K L V n`. -/
 scoped instance instLieModuleLieTensorPow (n : ℕ) :
     LieModule K L (lieTensorPow K L V n) := (lieTensorMod K L V n).lieModule
@@ -844,6 +905,7 @@ theorem isLieSemisimple_evenTensorPow_spLieSubalgebra [CharZero K] [FiniteDimens
   let _ : LieAlgebra.HasTrivialRadical K (spLieSubalgebra ω) :=
     hAlt.hasTrivialRadical_skewAdjointLieSubalgebra hNondeg
   Dwork.weyl_complete_reducibility
+
 /-- **Weyl Complete Reducibility on `E_red^{⊗ 2(k + 1)}`** for the reduced vanishing space
 `(E_red, ω_red)` of an odd-fiber Lefschetz pencil over any `CharZero` field `K`. -/
 theorem isLieSemisimple_evenTensorPow_reducedVanishing [CharZero K] [FiniteDimensional K V]
@@ -864,6 +926,7 @@ private lemma ker_span_bot {U : Type*} [AddCommGroup U] [Module K U] {u : U} (hu
     (LinearMap.toSpanSingleton K U u).ker = ⊥ :=
   LinearMap.ker_eq_bot.mpr fun _ _ hab ↦ sub_eq_zero.mp
     ((smul_eq_zero.mp (by simpa [sub_smul] using sub_eq_zero.mpr hab)).resolve_right hu)
+
 /-- Over a field `K`, the pure tensor `v ⊗ₜ[K] w` of nonzero vectors is nonzero. -/
 theorem tmul_ne_zero_of_ne_zero {v : V} {w : W} (hv : v ≠ 0) (hw : w ≠ 0) : v ⊗ₜ[K] w ≠ 0 := by
   obtain ⟨f, hf⟩ := LinearMap.exists_leftInverse_of_injective _ (ker_span_bot (K := K) hv)
@@ -873,6 +936,7 @@ theorem tmul_ne_zero_of_ne_zero {v : V} {w : W} (hv : v ≠ 0) (hw : w ≠ 0) : 
     show f v = 1 by simpa using LinearMap.congr_fun hf 1,
     show g w = 1 by simpa using LinearMap.congr_fun hg 1, mul_one, map_zero] at hev
   exact one_ne_zero hev
+
 /-- Eigenvalues multiply under tensor product of endomorphisms over a field `K`. -/
 theorem hasEigenvalue_tensorProduct_map {F : V →ₗ[K] V} {G : W →ₗ[K] W} {α β : K}
     (hα : Module.End.HasEigenvalue F α) (hβ : Module.End.HasEigenvalue G β) :
@@ -895,6 +959,7 @@ private lemma kunneth_sq_norm_eq {α : K} (hα : Module.End.HasEigenvalue F α) 
    by rw [map_mul, norm_mul, sq], by
      rw [← Real.rpow_natCast ((q : ℝ) ^ _), ← Real.rpow_mul (Nat.cast_nonneg q)]
      congr 1; push_cast; ring⟩
+
 /-- **Odd-to-Even Künneth Upper Bound (`H^i(Y) ⊗ H^i(Y) ↪ H^{2i}(Y × Y)`)**. -/
 theorem hasIotaWeightsLE_of_kunnethSelf_embedding
     (hle2 : Module.End.HasIotaWeightsLE ι q d (2 * w) F₂) :
@@ -902,12 +967,14 @@ theorem hasIotaWeightsLE_of_kunnethSelf_embedding
   obtain ⟨heig, hn, hrp⟩ := kunneth_sq_norm_eq j hj hcomm (ι := ι) (q := q) (d := d) (w := w) hα
   exact le_of_pow_le_pow_left₀ (by norm_num) (Real.rpow_nonneg (Nat.cast_nonneg q) _)
     (hn ▸ hrp ▸ hle2 (α * α) heig)
+
 /-- **Odd-to-Even Künneth Lower Bound**. -/
 theorem hasIotaWeightsGE_of_kunnethSelf_embedding
     (hge2 : Module.End.HasIotaWeightsGE ι q d (2 * w) F₂) :
     Module.End.HasIotaWeightsGE ι q d w F := fun α hα ↦ by
   obtain ⟨heig, hn, hrp⟩ := kunneth_sq_norm_eq j hj hcomm (ι := ι) (q := q) (d := d) (w := w) hα
   exact le_of_pow_le_pow_left₀ (by norm_num) (norm_nonneg _) (hn ▸ hrp ▸ hge2 (α * α) heig)
+
 /-- **Odd-to-Even Künneth Descent (`Y → Y × Y`)**. -/
 theorem isIotaPunctuallyPure_of_kunnethSelf_embedding
     (hpure : Module.End.IsIotaPunctuallyPure ι q d (2 * w) F₂) :
@@ -922,6 +989,7 @@ structure TensorVec (K : Type uK) [Field K] where
   /-- Underlying vector-space carrier. -/ carrier : Type uV
   /-- Additive group structure. -/ addCommGroup : AddCommGroup carrier
   /-- `K`-module structure. -/ module : Module K carrier
+
 /-- Bundled `(m + 1)`-fold tensor power of a `K`-vector space `V`. -/
 @[expose] noncomputable def tensorPowVec (K : Type uK) (V : Type uV) [Field K] [AddCommGroup V]
     [Module K V] : ℕ → TensorVec.{uK, uV} K
@@ -932,9 +1000,11 @@ section TensorPowDefs
 variable (K : Type uK) (V : Type uV) [Field K] [AddCommGroup V] [Module K V]
 /-- `(m + 1)`-fold tensor power `V^{⊗ (m + 1)}` of a `K`-vector space `V`. -/
 abbrev tensorPowSpace (m : ℕ) : Type uV := (tensorPowVec K V m).carrier
+
 /-- Canonical `AddCommGroup` instance on `tensorPowSpace K V m`. -/
 noncomputable scoped instance instAddCommGroupTensorPowSpace (m : ℕ) :
     AddCommGroup (tensorPowSpace K V m) := (tensorPowVec K V m).addCommGroup
+
 /-- Canonical `Module K` instance on `tensorPowSpace K V m`. -/
 noncomputable scoped instance instModuleTensorPowSpace (m : ℕ) :
     Module K (tensorPowSpace K V m) := (tensorPowVec K V m).module
@@ -946,11 +1016,14 @@ variable {K : Type uK} {V : Type uV} [Field K] [AddCommGroup V] [Module K V]
     ∀ m : ℕ, tensorPowSpace K V m →ₗ[K] tensorPowSpace K V m
   | 0 => F
   | m + 1 => TensorProduct.map F (tensorPowEndo F m)
+
 /-- Base tensor power `F^{⊗ 1} = F`. -/
 @[scoped simp] theorem tensorPowEndo_zero (F : V →ₗ[K] V) : tensorPowEndo F 0 = F := rfl
+
 /-- Successor unfolding of `tensorPowEndo F (m + 1)` as `F ⊗ F^{⊗ m}`. -/
 theorem tensorPowEndo_succ (F : V →ₗ[K] V) (m : ℕ) :
     tensorPowEndo F (m + 1) = TensorProduct.map F (tensorPowEndo F m) := rfl
+
 /-- If `α` is an eigenvalue of `F`, then `α ^ (m + 1)` is an eigenvalue of `F^{⊗ (m + 1)}`. -/
 theorem hasEigenvalue_pow_tensorPowEndo {F : V →ₗ[K] V} {α : K}
     (hα : Module.End.HasEigenvalue F α) (m : ℕ) :
@@ -977,6 +1050,7 @@ theorem norm_le_rpow_half_of_pow_le_succ {x q : ℝ} {d : ℕ} (hq : 1 ≤ q)
       rw [← Real.rpow_natCast (q ^ ((d : ℝ) / 2)), ← Real.rpow_mul hpos_q.le,
         ← Real.rpow_add hpos_q]; congr 1; push_cast; ring]
     exact h (m + 1) (Nat.succ_pos m)
+
 /-- **`m`-Fold Self-Power Amplification (`≤ md + 1 ⟹ ≤ d`)** (Deligne *Weil I*, §7). -/
 theorem hasIotaWeightsLE_of_tensorPow_succ {K : Type uK} {V : Type uV} [Field K] [AddCommGroup V]
     [Module K V] {F : V →ₗ[K] V} {ι : K →+* ℂ} {q d : ℕ} (hq : 1 ≤ q)
@@ -1006,12 +1080,14 @@ theorem hasEigenvalue_of_surjective_intertwine {F₁ : V₁ →ₗ[K] V₁} {F�
   exact hα <| LinearMap.injective_iff_surjective.mpr fun y ↦ by
     obtain ⟨x₁, rfl⟩ := hp y; obtain ⟨x, hx⟩ := (LinearMap.injective_iff_surjective.mp hinj1) x₁
     exact ⟨p x, by simpa [hcomm x, map_sub, map_smul] using congrArg p hx⟩
+
 /-- Surjective intertwining transfers `HasIotaWeightsLE` to finite-dimensional quotients. -/
 theorem hasIotaWeightsLE_of_surjective_intertwine {F₁ : V₁ →ₗ[K] V₁} {F₂ : V₂ →ₗ[K] V₂}
     (p : V₁ →ₗ[K] V₂) (hp : Function.Surjective p) (hcomm : ∀ x, F₂ (p x) = p (F₁ x))
     {ι : K →+* ℂ} {q d : ℕ} {w : ℤ} (hle : Module.End.HasIotaWeightsLE ι q d w F₁) :
     Module.End.HasIotaWeightsLE ι q d w F₂ :=
   fun _ hα ↦ hle _ (hasEigenvalue_of_surjective_intertwine p hp hcomm hα)
+
 /-- **Tate-Twisted Quotient Upper Bound (`H^{d-2}(Y_t)(-1) ↠ gr^2`)**. -/
 theorem hasIotaWeightsLE_of_quotient_tateShift {F_prev : V₁ →ₗ[K] V₁} {F_Gr2 : V₂ →ₗ[K] V₂}
     (p₂ : V₁ →ₗ[K] V₂) (hp₂ : Function.Surjective p₂) {ι : K →+* ℂ} {q d : ℕ} (hq : 1 ≤ q)
@@ -1030,6 +1106,7 @@ theorem hasIotaWeightsLE_of_subsingleton {K V : Type*} [Field K] [AddCommGroup V
     Module.End.HasIotaWeightsLE ι q d w F := fun _ hα ↦
   let ⟨v, _, hv0⟩ := (Submodule.ne_bot_iff _).mp (Module.End.hasEigenvalue_iff.mp hα)
   (hv0 (Subsingleton.elim v 0)).elim
+
 /-- **`q^d`-Similitude Poincaré Duality Upgrade (`≤ d ⟹ = d`)**: on a finite-dimensional space
 with nondegenerate bilinear pairing `B` with `B(F x, F y) = qK^d * B(x, y)`,
 `HasIotaWeightsLE` at weight `d` upgrades to full `IsIotaPunctuallyPure` of weight `d`. -/
@@ -1064,6 +1141,7 @@ theorem isIotaPunctuallyPure_of_weightsLE_of_similitude {K V : Type*} [Field K] 
   exact (Module.End.isIotaPunctuallyPure_iff_le_and_ge ι q 1 (d : ℤ) F).mpr ⟨hle, htw.mp <|
     (Module.End.hasIotaWeightsGE_iff_of_linearEquiv eB ι q 1 (-(d : ℤ)) hinter).mpr
       ((Module.End.hasIotaWeightsGE_dualMap_symm_iff hq (d : ℤ) Fe).mpr hle)⟩
+
 /-- Blow-up embedding `H_Y ↪ H_Ytild` admitting a 3-step `F`-equivariant Leray filtration
 `0 → Gr2 → Fil1 → Gr1 → 0` and `0 → Fil1 → H_Ytild → Gr0 → 0`. -/
 @[expose] def IsBlowupThreeStepLeray {K : Type uK} [Field K] {H_Y Gr0 Gr1 Gr2 : Type uV}
@@ -1081,6 +1159,7 @@ theorem isIotaPunctuallyPure_of_weightsLE_of_similitude {K V : Type*} [Field K] 
     p0.comp F_Ytild = F_Gr0.comp p0 ∧ Function.Injective i2 ∧ Function.Surjective p1 ∧
     LinearMap.range i2 = LinearMap.ker p1 ∧ i2.comp F_Gr2 = F_Fil1.comp i2 ∧
     p1.comp F_Fil1 = F_Gr1.comp p1
+
 /-- **Blow-Up & 3-Step `F`-Equivariant Leray Filtration Purity** (Deligne *Weil I*, §7):
 if `H^d(Y) ↪ H^d(Ỹ)` has a 3-step `F`-equivariant filtration with graded pieces `gr^0, gr^1, gr^2`
 of weights `≤ d` and a nondegenerate `q^d`-similitude pairing, `H^d(Y)` is pure of weight `d`. -/
@@ -1103,6 +1182,7 @@ theorem middle_purity_of_blowup_threeStep_leray {K : Type uK} [Field K] {H_Y Gr0
       (Module.End.hasIotaWeightsLE_shortExact_iff hi1 hp0 hex0 hi1_c hp0_c ι q 1 (d : ℤ)).mpr
         ⟨(Module.End.hasIotaWeightsLE_shortExact_iff hi2 hp1 hex1 hi2_c hp1_c ι q 1
           (d : ℤ)).mpr ⟨hGr2, hGr1⟩, hGr0⟩
+
 /-- **Complete Deligne *Weil I* Strong-Induction Purity Engine** across all dimensions `d : ℕ`
 and all cohomological degrees `0 ≤ i ≤ 2 * d`. -/
 theorem deligne_weilI_strong_induction_purity {K : Type uK} [Field K] (Obj : ℕ → Type*)
@@ -1197,6 +1277,7 @@ theorem smooth_curve_pencil_rational_fiber_anchor {K : Type uV} [Field K] [IsAlg
     inferInstance, f, U_X, inferInstance, s_X, b, ι_b, c₀, hs_X, hb, hpb, hc₀, by
       rw [← Category.assoc, hc₀_ι, Category.assoc, hσ_f, ← Category.assoc, hb, Category.id_comp],
     hC_cur, hC_reg, hC_gi⟩
+
 /-- **Scheme-Level Hypersurface Weak Lefschetz & Dual-Cohomology Injection Anchor**
 (`HypersurfaceLefschetz` + `GoreskyProof`): for `Y = Proj (ℂ[Z₀, …, Z_N] ⧸ (F)) ↪ ℙ^N_ℂ`
 (`deg F ≥ 1`), `H_k(ℙ^N, V(F); R) = 0` (`k < N`), `j_*` is bijective (`k + 1 < N`) and surjective
@@ -1226,6 +1307,7 @@ theorem hypersurface_weak_lefschetz_homology_and_dual_cohomology_anchor {N d : �
     hG.1, hG.2, hinj, fun hk ↦ ⟨hinj (by omega), fun ψ ↦
       let e : _ ≃+ _ := AddEquiv.ofBijective _ (hG.1 hk)
       ⟨ψ.comp e.symm.toAddMonoidHom, AddMonoidHom.ext fun x ↦ congrArg ψ (e.symm_apply_apply x)⟩⟩⟩
+
 /-- **Closed `0`-Binder Ground Realization 1 (`ℙ^2 / ℚ` at `q = 5`)**: Hard Lefschetz
 bijectivity, internal primitive decomposition, and full weight purity on
 `projectiveCupAlgebra ℚ 2` with `F_i = 5^{i/2} • id`. -/
@@ -1285,6 +1367,7 @@ theorem ground_projective_plane_hardLefschetz_purity :
         | _ + 1 => fun _ hα ↦ by
           obtain ⟨v, _, hv0⟩ := (Submodule.ne_bot_iff _).mp (Module.End.hasEigenvalue_iff.mp hα)
           exact (hv0 (ProjCohomMod.ext (v.vanish (by omega)))).elim) hi hi2⟩
+
 /-- **Closed `0`-Binder Ground Realization 2 (`ℚ^2` Symplectic Monodromy & Weyl Semisimplicity)**:
 on `(ℚ^2, ω_std)` with `Δ = {e₀, f₀}`, `V^{G₀} = ⊥`, `G₀_red` acts irreducibly,
 `N_{e₀,1} ∈ sp(ℚ^2, ω)`, and every even tensor power `E_red^{⊗ 2(k+1)}` is Weyl semisimple. -/
@@ -1340,6 +1423,7 @@ theorem ground_symplectic_plane_bigMonodromy_and_weyl :
             first | exact .refl _ | exact hadj.reachable | exact hadj.symm.reachable)).1,
     symplecticPLVariation_mem_spLieSubalgebra ω hAlt e₀ 1,
     isLieSemisimple_evenTensorPow_reducedVanishing ω hAlt Δ⟩
+
 /-- **Drop-One Sharpness 1 (Dropping Non-Orthogonality Connectedness on `ℚ^4`)**:
 `disconnectedBasisFinset ℚ` spans `ℚ^4` with zero radical `E_rad = ⊥`, yet has disconnected
 non-orthogonality graph, proper transvection subgroup in `Sp_4(ℚ)`, and reducible action. -/
@@ -1366,6 +1450,7 @@ theorem sharpness_drop_connectedness_symplectic_q4 :
         hAlt.isRefl w v ((BilinForm.mem_orthogonal_iff.mp hv) w Submodule.mem_top),
     hnot_conn, hne_top, hnot_irr, fun hirr ↦ hnot_irr ⟨hirr.1, fun W hW ↦ hirr.2 W fun g hg ↦
       hW g (hsub hg)⟩⟩
+
 /-- **Drop-One Sharpness 2 (Dropping `q^d`-Similitude Pairing in Weight-`≤ d` → Purity)**:
 on `ℚ` at `q = 5, d = 2`, `F = id` satisfies `HasIotaWeightsLE` at weight `2` and admits a
 3-step Leray filtration, yet fails weight-`2` purity and admits no `5^2`-similitude pairing. -/

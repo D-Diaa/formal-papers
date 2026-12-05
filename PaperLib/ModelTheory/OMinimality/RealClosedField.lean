@@ -93,6 +93,7 @@ end PointSectors
 section FinOnePoly
 private noncomputable def finOneToPoly {R : Type*} [CommRing R] (p : MvPolynomial (Fin 1) R) :
     R[X] := MvPolynomial.eval₂ Polynomial.C (fun _ ↦ Polynomial.X) p
+
 private lemma eval_finOneToPoly {R : Type*} [CommRing R] (p : MvPolynomial (Fin 1) R) (x : R) :
     (finOneToPoly p).eval x = MvPolynomial.eval ![x] p := by
   have hhom : (Polynomial.evalRingHom x).comp
@@ -111,6 +112,7 @@ private lemma sign_eval_const_on_ordConnected (p : R[X]) {I : Set R} (hI : I.Ord
     SignType.sign (p.eval x) = SignType.sign (p.eval y) :=
   (le_total x y).elim (fun hxy ↦ p.sign_eval_const hxy fun z hz ↦ hzero z (hI.out hx hy hz))
     fun hyx ↦ (p.sign_eval_const hyx fun z hz ↦ hzero z (hI.out hy hx hz)).symm
+
 private lemma hasIntervalComplexityLe_sign_family {m : ℕ} (q : Fin m → R[X])
     (Φ : (Fin m → SignType) → Prop) {D : ℕ} (hdeg : ∀ i : Fin m, (q i).natDegree ≤ D) :
     {y : R | Φ fun i ↦ SignType.sign ((q i).eval y)}.HasIntervalComplexityLe (m * D + 1) := by
@@ -178,6 +180,7 @@ private noncomputable def specializeLastPoly {R γ : Type*} [CommRing R]
     (p : MvPolynomial (γ ⊕ Fin 1) ℤ) (a : γ → R) : R[X] :=
   MvPolynomial.aeval (R := ℤ) (S₁ := R[X])
     (Sum.elim (fun g ↦ Polynomial.C (a g)) (fun _ ↦ Polynomial.X)) p
+
 private lemma eval_specializeLastPoly {R γ : Type*} [CommRing R]
     (p : MvPolynomial (γ ⊕ Fin 1) ℤ) (a : γ → R) (y : R) :
     (specializeLastPoly p a).eval y = MvPolynomial.aeval (Sum.elim a ![y]) p := by
@@ -190,6 +193,7 @@ private lemma eval_specializeLastPoly {R γ : Type*} [CommRing R]
     · rintro (g | i); · simp
       rw [Subsingleton.elim i 0]; simp
   exact RingHom.congr_fun hhom p
+
 private lemma natDegree_specializeLastPoly_le {R γ : Type*} [CommRing R]
     (p : MvPolynomial (γ ⊕ Fin 1) ℤ) (a : γ → R) :
     (specializeLastPoly p a).natDegree ≤ p.totalDegree := by
@@ -204,11 +208,13 @@ private lemma natDegree_specializeLastPoly_le {R γ : Type*} [CommRing R]
   rcases v with g | _
   · rw [Sum.elim_inl, ← Polynomial.C_pow, Polynomial.natDegree_C]; exact Nat.zero_le _
   · exact Polynomial.natDegree_X_pow_le _
+
 private def sumOrderToRingTerm {γ : Type*} :
     (Language.ring.sum Language.order).Term γ → Language.ring.Term γ
   | .var x => .var x
   | .func (.inl f) ts => .func f fun i ↦ sumOrderToRingTerm (ts i)
   | .func (.inr f) _ => Empty.elim f
+
 private def expandRingRel {α : Type*} {k : ℕ} :
     ∀ {l : ℕ}, (Language.ring.sum Language.order).Relations l →
       (Fin l → (Language.ring.sum Language.order).Term (α ⊕ Fin k)) →
@@ -219,6 +225,7 @@ private def expandRingRel {α : Type*} {k : ℕ} :
         (Ring.addFunc.apply₂ ((sumOrderToRingTerm (ts 1)).relabel (Sum.map id Fin.castSucc))
           (Ring.negFunc.apply₁ ((sumOrderToRingTerm (ts 0)).relabel (Sum.map id Fin.castSucc))))
         (Ring.mulFunc.apply₂ (Term.var (Sum.inr (Fin.last _))) (Term.var (Sum.inr (Fin.last _))))
+
 private def expandRingBoundedFormula {α : Type*} :
     ∀ {n : ℕ}, (Language.ring.sum Language.order).BoundedFormula α n →
       Language.ring.BoundedFormula α n
@@ -227,6 +234,7 @@ private def expandRingBoundedFormula {α : Type*} :
   | _, .rel r ts => expandRingRel r ts
   | _, .imp φ₁ φ₂ => (expandRingBoundedFormula φ₁).imp (expandRingBoundedFormula φ₂)
   | _, .all φ => (expandRingBoundedFormula φ).all
+
 private lemma realize_sumOrderToRingTerm {S γ : Type*} [Language.ring.Structure S]
     [(Language.ring.sum Language.order).Structure S]
     [hExp : (LHom.sumInl : Language.ring →ᴸ Language.ring.sum Language.order).IsExpansionOn S]
@@ -293,6 +301,7 @@ private lemma realize_expandRingRel
     exact Eq.to_iff (congr_arg₂ Eq
       (congr_arg (Structure.funMap Ring.addFunc) hadd_eq)
       (congr_arg (Structure.funMap Ring.mulFunc) hmul_eq))
+
 private lemma realize_expandRingBoundedFormula
     (hle : ∀ u v : S, u ≤ v ↔ ∃ z : S,
       Structure.funMap Ring.addFunc ![v, Structure.funMap Ring.negFunc ![u] ] =
@@ -542,6 +551,7 @@ private lemma rat_sq_ne_two (c : ℚ) : c ^ 2 ≠ 2 := fun hc ↦ by
   have hbk : c.den ^ 2 = 2 * k ^ 2 := (Nat.mul_right_inj (by decide : 2 ≠ 0)).mp h4
   exact Nat.not_coprime_of_dvd_of_dvd (by decide : 1 < 2) ⟨k, hk⟩
     (Nat.prime_two.dvd_of_dvd_pow ⟨k ^ 2, hbk⟩) c.reduced
+
 private lemma not_exists_isLUB_sq_lt_two_rat : ¬ ∃ c : ℚ, IsLUB {q : ℚ | q ^ 2 < 2} c := by
   rintro ⟨c, hc⟩
   have hc_pos : 0 < c := lt_of_lt_of_le (by norm_num) (hc.1 (show (1 : ℚ) ^ 2 < 2 by norm_num))

@@ -114,6 +114,7 @@ theorem bondPairing_def (p : E →ₗ[R] F →ₗ[R] R) :
     bondPairing p =
       p.compl₁₂ (_root_.LinearMap.fst R E F) (_root_.LinearMap.snd R E F) +
         p.flip.compl₁₂ (_root_.LinearMap.snd R E F) (_root_.LinearMap.fst R E F) := rfl
+
 @[simp, grind =] theorem bondPairing_apply (p : E →ₗ[R] F →ₗ[R] R) (a b : E × F) :
     bondPairing p a b = p a.1 b.2 + p b.1 a.2 := rfl
 
@@ -169,6 +170,7 @@ def bondOrthogonalSet (p : E →ₗ[R] F →ₗ[R] R) (S : Set (E × F)) : Set (
 /-- Definitional expansion of `PaperLib.LinearMap.bondOrthogonalSet`. -/
 theorem bondOrthogonalSet_def (p : E →ₗ[R] F →ₗ[R] R) (S : Set (E × F)) :
     bondOrthogonalSet p S = {a | ∀ b ∈ S, bondPairing p a b = 0} := rfl
+
 @[grind =] theorem mem_bondOrthogonalSet_iff {p : E →ₗ[R] F →ₗ[R] R} {S : Set (E × F)}
     {a : E × F} : a ∈ bondOrthogonalSet p S ↔ ∀ b ∈ S, bondPairing p a b = 0 := Iff.rfl
 
@@ -187,9 +189,11 @@ theorem bondOrthogonalSubmodule_def (p : E →ₗ[R] F →ₗ[R] R) (S : Set (E 
         zero_mem' := fun b _ ↦ by simp
         add_mem' := fun ha₁ ha₂ b hb ↦ by simp [ha₁ b hb, ha₂ b hb]
         smul_mem' := fun r _ ha b hb ↦ by simp [ha b hb] } := rfl
+
 @[grind =] theorem mem_bondOrthogonalSubmodule_iff {p : E →ₗ[R] F →ₗ[R] R}
     {S : Set (E × F)} {a : E × F} :
     a ∈ bondOrthogonalSubmodule p S ↔ ∀ b ∈ S, bondPairing p a b = 0 := Iff.rfl
+
 @[simp] theorem coe_bondOrthogonalSubmodule (p : E →ₗ[R] F →ₗ[R] R) (S : Set (E × F)) :
     (bondOrthogonalSubmodule p S : Set (E × F)) = bondOrthogonalSet p S := rfl
 
@@ -205,11 +209,13 @@ theorem bondOrthogonalSubmodule_coe_submodule (p : E →ₗ[R] F →ₗ[R] R) (L
 /-- A subset `S ⊆ E × F` is `p`-bond-isotropic if `S ⊆ S^{⊥_p}`. -/
 def IsBondIsotropicSet (p : E →ₗ[R] F →ₗ[R] R) (S : Set (E × F)) : Prop :=
   S ⊆ bondOrthogonalSet p S
+
 @[grind =] theorem isBondIsotropicSet_iff {p : E →ₗ[R] F →ₗ[R] R} {S : Set (E × F)} :
     IsBondIsotropicSet p S ↔ S ⊆ bondOrthogonalSet p S := Iff.rfl
 
 /-- A subset `D ⊆ E × F` is a Dirac set with respect to `p` if `D = D^{⊥_p}`. -/
 def IsDiracSet (p : E →ₗ[R] F →ₗ[R] R) (D : Set (E × F)) : Prop := D = bondOrthogonalSet p D
+
 @[grind =] theorem isDiracSet_iff {p : E →ₗ[R] F →ₗ[R] R} {D : Set (E × F)} :
     IsDiracSet p D ↔ D = bondOrthogonalSet p D := Iff.rfl
 
@@ -221,6 +227,7 @@ theorem IsDiracSet.isBondIsotropicSet {p : E →ₗ[R] F →ₗ[R] R} {D : Set (
 /-- An `R`-submodule `L ≤ E × F` is `p`-bond-isotropic if `L ≤ L^{⊥_p}`. -/
 def IsBondIsotropicSubmodule (p : E →ₗ[R] F →ₗ[R] R) (L : Submodule R (E × F)) : Prop :=
   L ≤ (bondPairing p).orthogonal L
+
 @[grind =]
 theorem isBondIsotropicSubmodule_iff {p : E →ₗ[R] F →ₗ[R] R} {L : Submodule R (E × F)} :
     IsBondIsotropicSubmodule p L ↔ L ≤ (bondPairing p).orthogonal L := Iff.rfl
@@ -228,6 +235,7 @@ theorem isBondIsotropicSubmodule_iff {p : E →ₗ[R] F →ₗ[R] R} {L : Submod
 /-- An `R`-submodule `L ≤ E × F` is a Dirac submodule with respect to `p` if `L^{⊥_p} = L`. -/
 def IsDiracSubmodule (p : E →ₗ[R] F →ₗ[R] R) (L : Submodule R (E × F)) : Prop :=
   (bondPairing p).orthogonal L = L
+
 @[grind =] theorem isDiracSubmodule_iff {p : E →ₗ[R] F →ₗ[R] R} {L : Submodule R (E × F)} :
     IsDiracSubmodule p L ↔ (bondPairing p).orthogonal L = L := Iff.rfl
 
@@ -240,6 +248,7 @@ theorem IsDiracSubmodule.isBondIsotropicSubmodule {p : E →ₗ[R] F →ₗ[R] R
 `p e₁ (J e₂) + p e₂ (J e₁) = 0` for all `e₁, e₂ ∈ E`. -/
 def IsSkewPaired (p : E →ₗ[R] F →ₗ[R] R) (J : E →ₗ[R] F) : Prop :=
   ∀ e₁ e₂ : E, p e₁ (J e₂) + p e₂ (J e₁) = 0
+
 @[grind =] theorem isSkewPaired_iff {p : E →ₗ[R] F →ₗ[R] R} {J : E →ₗ[R] F} :
     IsSkewPaired p J ↔ ∀ e₁ e₂ : E, p e₁ (J e₂) + p e₂ (J e₁) = 0 := Iff.rfl
 
@@ -494,6 +503,7 @@ def dotPairing : (I → ℝ) →ₗ[ℝ] (I → ℝ) →ₗ[ℝ] ℝ where
 
 /-- Definitional characterization of `PaperLib.Matrix.dotPairing`. -/
 theorem dotPairing_def (e : I → ℝ) : (dotPairing e : (I → ℝ) → ℝ) = dotProduct e := rfl
+
 @[simp, grind =] theorem dotPairing_apply (e f : I → ℝ) : dotPairing e f = e ⬝ᵥ f := rfl
 
 /-- The Euclidean dot-product pairing `PaperLib.Matrix.dotPairing` on `I → ℝ` is
@@ -515,6 +525,7 @@ def mulVecLinearMap (M : _root_.Matrix I I ℝ) : (I → ℝ) →ₗ[ℝ] (I →
 /-- Definitional characterization of `PaperLib.Matrix.mulVecLinearMap`. -/
 theorem mulVecLinearMap_def (M : _root_.Matrix I I ℝ) :
     (mulVecLinearMap M : (I → ℝ) → (I → ℝ)) = M.mulVec := rfl
+
 @[simp, grind =] theorem mulVecLinearMap_apply (M : _root_.Matrix I I ℝ) (f : I → ℝ) :
     mulVecLinearMap M f = M *ᵥ f := rfl
 
@@ -526,6 +537,7 @@ def massPairing (M : _root_.Matrix I I ℝ) : (I → ℝ) →ₗ[ℝ] (I → ℝ
 /-- Definitional expansion of `PaperLib.Matrix.massPairing`. -/
 theorem massPairing_def (M : _root_.Matrix I I ℝ) :
     massPairing M = dotPairing.compl₂ (mulVecLinearMap M) := rfl
+
 @[simp, grind =] theorem massPairing_apply (M : _root_.Matrix I I ℝ) (e f : I → ℝ) :
     massPairing M e f = e ⬝ᵥ (M *ᵥ f) := rfl
 
@@ -696,10 +708,13 @@ theorem skewBlockCLM_def (A : H₂ →L[ℝ] H₁) (B : H₁ →L[ℝ] H₂) :
       ((WithLp.prodContinuousLinearEquiv 2 ℝ H₁ H₂).symm :
           (H₁ × H₂) →L[ℝ] WithLp 2 (H₁ × H₂)).comp
         ((-A.comp (WithLp.sndL 2 ℝ H₁ H₂)).prod (B.comp (WithLp.fstL 2 ℝ H₁ H₂))) := rfl
+
 @[simp, grind =] theorem skewBlockCLM_apply (A : H₂ →L[ℝ] H₁) (B : H₁ →L[ℝ] H₂)
     (e : WithLp 2 (H₁ × H₂)) : skewBlockCLM A B e = WithLp.toLp 2 (-A e.snd, B e.fst) := rfl
+
 @[grind =] theorem fst_skewBlockCLM (A : H₂ →L[ℝ] H₁) (B : H₁ →L[ℝ] H₂)
     (e : WithLp 2 (H₁ × H₂)) : (skewBlockCLM A B e).fst = -A e.snd := rfl
+
 @[grind =] theorem snd_skewBlockCLM (A : H₂ →L[ℝ] H₁) (B : H₁ →L[ℝ] H₂)
     (e : WithLp 2 (H₁ × H₂)) : (skewBlockCLM A B e).snd = B e.fst := rfl
 
@@ -717,6 +732,7 @@ theorem prodInnerPairing_def :
     prodInnerPairing H₁ H₂ =
       (innerₗ H₁).compl₁₂ (_root_.LinearMap.fst ℝ H₁ H₂) (_root_.LinearMap.fst ℝ H₁ H₂) +
         (innerₗ H₂).compl₁₂ (_root_.LinearMap.snd ℝ H₁ H₂) (_root_.LinearMap.snd ℝ H₁ H₂) := rfl
+
 @[simp, grind =] theorem prodInnerPairing_apply (u v : H₁ × H₂) :
     prodInnerPairing H₁ H₂ u v = ⟪u.1, v.1⟫ + ⟪u.2, v.2⟫ := rfl
 
@@ -738,6 +754,7 @@ theorem skewProdCLM_def (A : H₂ →L[ℝ] H₁) (B : H₁ →L[ℝ] H₂) :
     skewProdCLM A B =
       (-A.comp (_root_.ContinuousLinearMap.snd ℝ H₁ H₂)).prod
         (B.comp (_root_.ContinuousLinearMap.fst ℝ H₁ H₂)) := rfl
+
 @[simp, grind =] theorem skewProdCLM_apply (A : H₂ →L[ℝ] H₁) (B : H₁ →L[ℝ] H₂) (e : H₁ × H₂) :
     skewProdCLM A B e = (-A e.2, B e.1) := rfl
 

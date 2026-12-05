@@ -845,12 +845,17 @@ noncomputable instance ClBitVec.instCommRing (w : ℕ) : CommRing (ClBitVec w) w
   npow_succ _ _ := by rfl
 
 @[simp] theorem ClBitVec.val_zero (w : ℕ) : (0 : ClBitVec w).val = 0#w := by rfl
+
 @[simp] theorem ClBitVec.val_one (w : ℕ) : (1 : ClBitVec w).val = polyToBitVec w 1 := by rfl
+
 @[simp] theorem ClBitVec.val_add {w : ℕ} (a b : ClBitVec w) : (a + b).val = a.val ^^^ b.val := by
   rfl
+
 @[simp] theorem ClBitVec.val_neg {w : ℕ} (a : ClBitVec w) : (-a).val = a.val := by rfl
+
 @[simp] theorem ClBitVec.val_sub {w : ℕ} (a b : ClBitVec w) : (a - b).val = a.val ^^^ b.val := by
   rfl
+
 @[simp] theorem ClBitVec.val_mul {w : ℕ} (a b : ClBitVec w) : (a * b).val = clmul a.val b.val := by
   rfl
 
@@ -1220,6 +1225,7 @@ def newtonInvIter {w : ℕ} (a : BitVec w) : ℕ → BitVec w
 
 @[simp] theorem newtonInvIter_zero {w : ℕ} (a : BitVec w) :
     newtonInvIter a 0 = BitVec.ofNat w 1 := rfl
+
 @[simp] theorem newtonInvIter_succ {w : ℕ} (a : BitVec w) (k : ℕ) :
     newtonInvIter a (k + 1) = newtonInvStep a (newtonInvIter a k) := rfl
 

@@ -799,8 +799,10 @@ theorem mercedesSeq_def :
 
 private lemma mercedesSeq_one_one : mercedesSeq 1 1 = mercedesOmega := by
   simp [mercedesSeq, mercedesOmega]
+
 private lemma mercedesSeq_two_one : mercedesSeq 2 1 = mercedesOmega ^ 2 := by
   simp [mercedesSeq, mercedesOmega]
+
 private lemma mercedesSeq_zero_one : mercedesSeq 0 1 = 1 := by simp [mercedesSeq]
 
 /-- Injectivity of `PaperLib.InformationTheory.mercedesSeq`. -/

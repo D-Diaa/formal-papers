@@ -73,6 +73,7 @@ section PortfolioAndGains
 `ω`. -/
 noncomputable def discountedAssetPrice {Ω ι : Type*} (S₀ : ℕ → Ω → ℝ) (S : ι → ℕ → Ω → ℝ)
     (i : ι) (n : ℕ) (ω : Ω) : ℝ := S i n ω / S₀ n ω
+
 /-- Evaluation formula for `discountedAssetPrice`. -/
 @[simp, grind =]
 theorem discountedAssetPrice_apply {Ω ι : Type*} (S₀ : ℕ → Ω → ℝ) (S : ι → ℕ → Ω → ℝ) (i : ι)
@@ -511,6 +512,7 @@ noncomputable def selfFinancingNumeraire (v : Ω → ℝ) (S₀ : ℕ → Ω →
     (ϑ : ι → ℕ → Ω → ℝ) (k : ℕ) (ω : Ω) : ℝ :=
   v ω / S₀ 0 ω + multiAssetGains (discountedAssetPrice S₀ S) ϑ k ω -
     ∑ i, ϑ i k ω * discountedAssetPrice S₀ S i k ω
+
 /-- Definitional formula for `selfFinancingNumeraire`. -/
 theorem selfFinancingNumeraire_def (v : Ω → ℝ) (S₀ : ℕ → Ω → ℝ) (S : ι → ℕ → Ω → ℝ)
     (ϑ : ι → ℕ → Ω → ℝ) (k : ℕ) (ω : Ω) :

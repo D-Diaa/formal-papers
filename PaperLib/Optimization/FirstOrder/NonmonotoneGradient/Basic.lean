@@ -66,9 +66,12 @@ theorem zhWeight_def (α : ℝ) (k : ℕ) :
     zhWeight α k = Nat.rec 1 (fun _ q ↦ α * q + 1) k := rfl
 
 @[simp, grind =] theorem zhWeight_zero (α : ℝ) : zhWeight α 0 = 1 := rfl
+
 @[simp, grind =] theorem zhWeight_succ (α : ℝ) (k : ℕ) :
     zhWeight α (k + 1) = α * zhWeight α k + 1 := rfl
+
 @[simp] theorem zhWeight_zero_left (k : ℕ) : zhWeight 0 k = 1 := by cases k <;> simp
+
 @[simp] theorem zhWeight_one (k : ℕ) : zhWeight 1 k = (k : ℝ) + 1 := by
   induction k with | zero => simp | succ k ih => rw [zhWeight_succ, one_mul, ih, Nat.cast_succ]
 
@@ -119,9 +122,11 @@ theorem zhRefVal_def (α : ℝ) (f_seq : ℕ → ℝ) (k : ℕ) : zhRefVal α f_
 
 @[simp, grind =] theorem zhRefVal_zero (α : ℝ) (f_seq : ℕ → ℝ) :
     zhRefVal α f_seq 0 = f_seq 0 := rfl
+
 @[simp, grind =] theorem zhRefVal_succ (α : ℝ) (f_seq : ℕ → ℝ) (k : ℕ) :
     zhRefVal α f_seq (k + 1) =
       (α * zhWeight α k * zhRefVal α f_seq k + f_seq (k + 1)) / zhWeight α (k + 1) := rfl
+
 @[simp] theorem zhRefVal_zero_left (f_seq : ℕ → ℝ) (k : ℕ) : zhRefVal 0 f_seq k = f_seq k := by
   cases k <;> simp
 
@@ -285,10 +290,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def IsRiemannianMetricOn (M : Set E) (T : E → Submodule ℝ E) (g : E → E →L[ℝ] E →L[ℝ] ℝ) : Prop :=
   (∀ x ∈ M, ∀ u ∈ T x, ∀ v ∈ T x, g x u v = g x v u) ∧
     (∀ x ∈ M, ∀ v ∈ T x, v ≠ 0 → 0 < g x v v) ∧ ContinuousOn g M
+
 theorem isRiemannianMetricOn_def (M : Set E) (T : E → Submodule ℝ E)
     (g : E → E →L[ℝ] E →L[ℝ] ℝ) : IsRiemannianMetricOn M T g =
       ((∀ x ∈ M, ∀ u ∈ T x, ∀ v ∈ T x, g x u v = g x v u) ∧
         (∀ x ∈ M, ∀ v ∈ T x, v ≠ 0 → 0 < g x v v) ∧ ContinuousOn g M) := rfl
+
 @[grind =] theorem isRiemannianMetricOn_iff {M : Set E} {T : E → Submodule ℝ E}
     {g : E → E →L[ℝ] E →L[ℝ] ℝ} : IsRiemannianMetricOn M T g ↔
       (∀ x ∈ M, ∀ u ∈ T x, ∀ v ∈ T x, g x u v = g x v u) ∧
@@ -299,9 +306,11 @@ theorem isRiemannianMetricOn_def (M : Set E) (T : E → Submodule ℝ E)
 def IsRiemannianGradOn (M : Set E) (T : E → Submodule ℝ E) (g : E → E →L[ℝ] E →L[ℝ] ℝ)
     (f : E → ℝ) (grad : E → E) : Prop :=
   (∀ x ∈ M, grad x ∈ T x) ∧ (∀ x ∈ M, ∀ v ∈ T x, g x (grad x) v = fderiv ℝ f x v)
+
 theorem isRiemannianGradOn_def (M : Set E) (T : E → Submodule ℝ E) (g : E → E →L[ℝ] E →L[ℝ] ℝ)
     (f : E → ℝ) (grad : E → E) : IsRiemannianGradOn M T g f grad =
       ((∀ x ∈ M, grad x ∈ T x) ∧ (∀ x ∈ M, ∀ v ∈ T x, g x (grad x) v = fderiv ℝ f x v)) := rfl
+
 @[grind =] theorem isRiemannianGradOn_iff {M : Set E} {T : E → Submodule ℝ E}
     {g : E → E →L[ℝ] E →L[ℝ] ℝ} {f : E → ℝ} {grad : E → E} : IsRiemannianGradOn M T g f grad ↔
       (∀ x ∈ M, grad x ∈ T x) ∧ (∀ x ∈ M, ∀ v ∈ T x, g x (grad x) v = fderiv ℝ f x v) := Iff.rfl
@@ -313,11 +322,13 @@ def IsLocalRetractionOn (M : Set E) (T : E → Submodule ℝ E) (dom U : Set (E 
   IsOpen U ∧ U ⊆ dom ∧ ContDiffOn ℝ 1 (Function.uncurry R) U ∧ (∀ x ∈ M, R x 0 = x) ∧
     (∀ x ∈ M, ∀ v ∈ T x, (x, v) ∈ dom → R x v ∈ M) ∧
     (∀ x ∈ M, ∀ v ∈ T x, HasDerivAt (fun t : ℝ ↦ R x (t • v)) v 0)
+
 theorem isLocalRetractionOn_def (M : Set E) (T : E → Submodule ℝ E) (dom U : Set (E × E))
     (R : E → E → E) : IsLocalRetractionOn M T dom U R = (IsOpen U ∧ U ⊆ dom ∧
       ContDiffOn ℝ 1 (Function.uncurry R) U ∧ (∀ x ∈ M, R x 0 = x) ∧
       (∀ x ∈ M, ∀ v ∈ T x, (x, v) ∈ dom → R x v ∈ M) ∧
       (∀ x ∈ M, ∀ v ∈ T x, HasDerivAt (fun t : ℝ ↦ R x (t • v)) v 0)) := rfl
+
 @[grind =] theorem isLocalRetractionOn_iff {M : Set E} {T : E → Submodule ℝ E}
     {dom U : Set (E × E)} {R : E → E → E} : IsLocalRetractionOn M T dom U R ↔
       IsOpen U ∧ U ⊆ dom ∧ ContDiffOn ℝ 1 (Function.uncurry R) U ∧ (∀ x ∈ M, R x 0 = x) ∧
@@ -329,28 +340,40 @@ variable {M : Set E} {T : E → Submodule ℝ E} {g : E → E →L[ℝ] E →L[�
   {grad : E → E} {dom U : Set (E × E)} {R : E → E → E}
 theorem IsRiemannianMetricOn.symm (hg : IsRiemannianMetricOn M T g) {x : E} (hx : x ∈ M)
     {u v : E} (hu : u ∈ T x) (hv : v ∈ T x) : g x u v = g x v u := hg.1 x hx u hu v hv
+
 theorem IsRiemannianMetricOn.pos (hg : IsRiemannianMetricOn M T g) {x : E} (hx : x ∈ M)
     {v : E} (hv : v ∈ T x) (hv0 : v ≠ 0) : 0 < g x v v := hg.2.1 x hx v hv hv0
+
 theorem IsRiemannianMetricOn.nonneg (hg : IsRiemannianMetricOn M T g) {x : E} (hx : x ∈ M)
     {v : E} (hv : v ∈ T x) : 0 ≤ g x v v := by
   rcases eq_or_ne v 0 with rfl | hv0; exacts [by simp, (hg.pos hx hv hv0).le]
+
 theorem IsRiemannianMetricOn.continuousOn (hg : IsRiemannianMetricOn M T g) : ContinuousOn g M :=
   hg.2.2
+
 theorem IsRiemannianGradOn.mem_tangent (hgrad : IsRiemannianGradOn M T g f grad) {x : E}
     (hx : x ∈ M) : grad x ∈ T x := hgrad.1 x hx
+
 theorem IsRiemannianGradOn.inner_eq_fderiv (hgrad : IsRiemannianGradOn M T g f grad) {x : E}
     (hx : x ∈ M) {v : E} (hv : v ∈ T x) : g x (grad x) v = fderiv ℝ f x v := hgrad.2 x hx v hv
+
 theorem IsRiemannianGradOn.fderiv_neg_grad (hgrad : IsRiemannianGradOn M T g f grad) {x : E}
     (hx : x ∈ M) : fderiv ℝ f x (-grad x) = -g x (grad x) (grad x) := by
   rw [← hgrad.inner_eq_fderiv hx (Submodule.neg_mem _ (hgrad.mem_tangent hx)), map_neg]
+
 theorem IsLocalRetractionOn.isOpen (hR : IsLocalRetractionOn M T dom U R) : IsOpen U := hR.1
+
 theorem IsLocalRetractionOn.subset_dom (hR : IsLocalRetractionOn M T dom U R) : U ⊆ dom := hR.2.1
+
 theorem IsLocalRetractionOn.contDiffOn (hR : IsLocalRetractionOn M T dom U R) :
     ContDiffOn ℝ 1 (Function.uncurry R) U := hR.2.2.1
+
 theorem IsLocalRetractionOn.apply_zero (hR : IsLocalRetractionOn M T dom U R) {x : E}
     (hx : x ∈ M) : R x 0 = x := hR.2.2.2.1 x hx
+
 theorem IsLocalRetractionOn.mem_manifold (hR : IsLocalRetractionOn M T dom U R) {x v : E}
     (hx : x ∈ M) (hv : v ∈ T x) (hdom : (x, v) ∈ dom) : R x v ∈ M := hR.2.2.2.2.1 x hx v hv hdom
+
 theorem IsLocalRetractionOn.hasDerivAt (hR : IsLocalRetractionOn M T dom U R) {x v : E}
     (hx : x ∈ M) (hv : v ∈ T x) : HasDerivAt (fun t : ℝ ↦ R x (t • v)) v 0 := hR.2.2.2.2.2 x hx v hv
 end SetupProjections
@@ -363,7 +386,9 @@ variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Constant ambient Euclidean inner-product metric on `E`. -/
 @[expose] def euclideanMetric : E → E →L[ℝ] E →L[ℝ] ℝ := fun _ ↦ innerSL ℝ
+
 theorem euclideanMetric_def (x : E) : euclideanMetric E x = innerSL ℝ := rfl
+
 @[simp, grind =] theorem euclideanMetric_apply (x u v : E) : euclideanMetric E x u v = ⟪u, v⟫ := rfl
 
 /-- Constant ambient Euclidean metric satisfies `IsRiemannianMetricOn M T`. -/
@@ -452,10 +477,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def IsNonmonotoneArmijo (g : E → E →L[ℝ] E →L[ℝ] ℝ) (f : E → ℝ) (grad : E → E)
     (dom : Set (E × E)) (R : E → E → E) (β c : ℝ) (x : E) (t : ℝ) : Prop :=
   (x, t • (-grad x)) ∈ dom ∧ f (R x (t • (-grad x))) ≤ c + β * t * g x (grad x) (-grad x)
+
 theorem isNonmonotoneArmijo_def (g : E → E →L[ℝ] E →L[ℝ] ℝ) (f : E → ℝ) (grad : E → E)
     (dom : Set (E × E)) (R : E → E → E) (β c : ℝ) (x : E) (t : ℝ) :
     IsNonmonotoneArmijo g f grad dom R β c x t = ((x, t • (-grad x)) ∈ dom ∧
       f (R x (t • (-grad x))) ≤ c + β * t * g x (grad x) (-grad x)) := rfl
+
 @[simp, grind =] theorem isNonmonotoneArmijo_iff {g : E → E →L[ℝ] E →L[ℝ] ℝ} {f : E → ℝ}
     {grad : E → E} {dom : Set (E × E)} {R : E → E → E} {β c : ℝ} {x : E} {t : ℝ} :
     IsNonmonotoneArmijo g f grad dom R β c x t ↔ (x, t • (-grad x)) ∈ dom ∧
@@ -503,12 +530,14 @@ def nonmonotoneArmijoExp (g : E → E →L[ℝ] E →L[ℝ] ℝ) (f : E → ℝ)
     (dom : Set (E × E)) (R : E → E → E) (β δ γ c : ℝ) (x : E) : ℕ := by
   classical
   exact if h : ∃ ℓ : ℕ, IsNonmonotoneArmijo g f grad dom R β c x (γ * δ ^ ℓ) then Nat.find h else 0
+
 theorem nonmonotoneArmijoExp_def (g : E → E →L[ℝ] E →L[ℝ] ℝ) (f : E → ℝ) (grad : E → E)
     (dom : Set (E × E)) (R : E → E → E) (β δ γ c : ℝ) (x : E) :
     nonmonotoneArmijoExp g f grad dom R β δ γ c x = by
       classical
       exact if h : ∃ ℓ : ℕ, IsNonmonotoneArmijo g f grad dom R β c x (γ * δ ^ ℓ)
         then Nat.find h else 0 := rfl
+
 theorem nonmonotoneArmijoExp_spec {g : E → E →L[ℝ] E →L[ℝ] ℝ} {f : E → ℝ} {grad : E → E}
     {dom : Set (E × E)} {R : E → E → E} {β δ γ c : ℝ} {x : E}
     (h : ∃ ℓ : ℕ, IsNonmonotoneArmijo g f grad dom R β c x (γ * δ ^ ℓ)) :
@@ -516,6 +545,7 @@ theorem nonmonotoneArmijoExp_spec {g : E → E →L[ℝ] E →L[ℝ] ℝ} {f : E
       (γ * δ ^ nonmonotoneArmijoExp g f grad dom R β δ γ c x) := by
   classical
   simp only [nonmonotoneArmijoExp_def, h, ↓reduceDIte]; exact Nat.find_spec h
+
 theorem nonmonotoneArmijoExp_min {g : E → E →L[ℝ] E →L[ℝ] ℝ} {f : E → ℝ} {grad : E → E}
     {dom : Set (E × E)} {R : E → E → E} {β δ γ c : ℝ} {x : E} {m : ℕ}
     (hm : m < nonmonotoneArmijoExp g f grad dom R β δ γ c x) :
@@ -535,6 +565,7 @@ def IsNonmonotoneGradSeq (M : Set E) (g : E → E →L[ℝ] E →L[ℝ] ℝ) (f 
     (∀ i : ℕ, ∀ m < ℓ i,
       ¬ IsNonmonotoneArmijo g f grad dom R β (zhRefVal α (f ∘ X) i) (X i) (γ i * δ ^ m)) ∧
     (∀ i : ℕ, X (i + 1) = R (X i) (τ i • (-grad (X i))))
+
 theorem isNonmonotoneGradSeq_def (M : Set E) (g : E → E →L[ℝ] E →L[ℝ] ℝ) (f : E → ℝ)
     (grad : E → E) (dom : Set (E × E)) (R : E → E → E) (α β δ γMin γMax : ℝ)
     (X : ℕ → E) (τ γ : ℕ → ℝ) (ℓ : ℕ → ℕ) :
@@ -544,6 +575,7 @@ theorem isNonmonotoneGradSeq_def (M : Set E) (g : E → E →L[ℝ] E →L[ℝ] 
       (∀ i : ℕ, ∀ m < ℓ i,
         ¬ IsNonmonotoneArmijo g f grad dom R β (zhRefVal α (f ∘ X) i) (X i) (γ i * δ ^ m)) ∧
       (∀ i : ℕ, X (i + 1) = R (X i) (τ i • (-grad (X i))))) := rfl
+
 @[grind =] theorem isNonmonotoneGradSeq_iff {M : Set E} {g : E → E →L[ℝ] E →L[ℝ] ℝ}
     {f : E → ℝ} {grad : E → E} {dom : Set (E × E)} {R : E → E → E} {α β δ γMin γMax : ℝ}
     {X : ℕ → E} {τ γ : ℕ → ℝ} {ℓ : ℕ → ℕ} :
@@ -568,15 +600,18 @@ theorem IsNonmonotoneGradSeq.mem
     rw [hseq.2.2.2.2.2 i]
     exact hR.mem_manifold ih (Submodule.smul_mem _ _ (Submodule.neg_mem _ (hgrad.mem_tangent ih)))
       (hseq.2.2.2.1 i).1
+
 theorem IsNonmonotoneGradSeq.tau_pos
     (hseq : IsNonmonotoneGradSeq M g f grad dom R α β δ γMin γMax X τ γ ℓ)
     (hγMin : 0 < γMin) (hδ0 : 0 < δ) (i : ℕ) : 0 < τ i := by
   rw [hseq.2.2.1 i]; exact mul_pos (hγMin.trans_le (hseq.2.1 i).1) (pow_pos hδ0 (ℓ i))
+
 theorem IsNonmonotoneGradSeq.step_le
     (hseq : IsNonmonotoneGradSeq M g f grad dom R α β δ γMin γMax X τ γ ℓ) (i : ℕ) :
     (f ∘ X) (i + 1) ≤ zhRefVal α (f ∘ X) i - β * τ i * g (X i) (grad (X i)) (grad (X i)) := by
   have harm := (hseq.2.2.2.1 i).2; rw [← hseq.2.2.2.2.2 i] at harm
   simpa only [Function.comp_apply, map_neg, mul_neg, sub_eq_add_neg] using harm
+
 theorem IsNonmonotoneGradSeq.apply_le_zhRefVal
     (hseq : IsNonmonotoneGradSeq M g f grad dom R α β δ γMin γMax X τ γ ℓ)
     (hg : IsRiemannianMetricOn M T g) (hgrad : IsRiemannianGradOn M T g f grad)
@@ -585,6 +620,7 @@ theorem IsNonmonotoneGradSeq.apply_le_zhRefVal
   PaperLib.Optimization.apply_le_zhRefVal hα
     (fun k ↦ mul_nonneg (mul_nonneg hβ (hseq.tau_pos hγMin hδ0 k).le)
       (hg.nonneg (hseq.mem hgrad hR k) (hgrad.mem_tangent (hseq.mem hgrad hR k)))) hseq.step_le i
+
 theorem IsNonmonotoneGradSeq.zhRefVal_antitone
     (hseq : IsNonmonotoneGradSeq M g f grad dom R α β δ γMin γMax X τ γ ℓ)
     (hg : IsRiemannianMetricOn M T g) (hgrad : IsRiemannianGradOn M T g f grad)

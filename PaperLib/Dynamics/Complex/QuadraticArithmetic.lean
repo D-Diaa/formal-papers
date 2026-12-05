@@ -108,11 +108,14 @@ noncomputable def mandelbrotPolyInt : ℕ → ℤ[X]
 
 /-- Base case $M_0 = 0$ of `Polynomial.mandelbrotPolyInt`. -/
 @[simp, grind =] theorem mandelbrotPolyInt_zero : mandelbrotPolyInt 0 = 0 := rfl
+
 /-- Recursive step $M_{n+1} = M_n^2 + X$ of `Polynomial.mandelbrotPolyInt`. -/
 @[simp, grind =] theorem mandelbrotPolyInt_succ (n : ℕ) :
     mandelbrotPolyInt (n + 1) = (mandelbrotPolyInt n) ^ 2 + X := rfl
+
 /-- First integer Mandelbrot polynomial $M_1(X) = X$. -/
 theorem mandelbrotPolyInt_one : mandelbrotPolyInt 1 = X := by simp [mandelbrotPolyInt_succ]
+
 /-- Second integer Mandelbrot polynomial $M_2(X) = X^2 + X$. -/
 theorem mandelbrotPolyInt_two : mandelbrotPolyInt 2 = X ^ 2 + X := by
   rw [mandelbrotPolyInt_succ, mandelbrotPolyInt_one]
@@ -180,6 +183,7 @@ private lemma monic_and_natDegree_mandelbrotPolyInt :
 /-- For every $n \ge 1$, the integer Mandelbrot polynomial $M_n$ is monic. -/
 theorem monic_mandelbrotPolyInt {n : ℕ} (hn : 1 ≤ n) : (mandelbrotPolyInt n).Monic :=
   (monic_and_natDegree_mandelbrotPolyInt hn).1
+
 /-- For every $n \ge 1$, the integer Mandelbrot polynomial $M_n$ has natural degree $2^{n - 1}$. -/
 theorem natDegree_mandelbrotPolyInt {n : ℕ} (hn : 1 ≤ n) :
     (mandelbrotPolyInt n).natDegree = 2 ^ (n - 1) :=
@@ -201,6 +205,7 @@ private lemma monic_and_natDegree_mandelbrotPolyInt_sub {m k : ℕ} (hkm : k < m
 theorem monic_mandelbrotPolyInt_sub {m k : ℕ} (hkm : k < m) :
     (mandelbrotPolyInt m - mandelbrotPolyInt k).Monic :=
   (monic_and_natDegree_mandelbrotPolyInt_sub hkm).1
+
 /-- For $k < m$, the difference $M_m - M_k \in \mathbb{Z}[X]$ has natural degree $2^{m - 1}$. -/
 theorem natDegree_mandelbrotPolyInt_sub {m k : ℕ} (hkm : k < m) :
     (mandelbrotPolyInt m - mandelbrotPolyInt k).natDegree = 2 ^ (m - 1) :=
@@ -315,6 +320,7 @@ $\mathbb{Z}$. -/
 theorem isIntegral_int_of_finite_range_iterate_quadraticMap_zero {c : ℂ}
     (hfin : (Set.range fun n : ℕ ↦ (quadraticMap c)^[n] 0).Finite) : IsIntegral ℤ c :=
   (finite_range_iterate_quadraticMap_zero_iff.mp hfin).1
+
 /-- Any parameter $c \in \mathbb{C}$ with finite critical orbit under $q_c$ is algebraic over
 $\mathbb{Q}$. -/
 theorem isAlgebraic_rat_of_finite_range_iterate_quadraticMap_zero {c : ℂ}
@@ -430,8 +436,10 @@ theorem quadraticDynatomicDiscrRat_def (n : ℕ) :
     quadraticDynatomicDiscrRat n =
       if n = 0 then 1
       else ((X ^ 2 + C (C (1 / 4 : ℚ) * X : ℚ[X]) : (ℚ[X])[X]).polyIterate n - X).discr := rfl
+
 /-- Base value $\Delta_{0,\mathbb{Q}} = 1$. -/
 @[simp, grind =] theorem quadraticDynatomicDiscrRat_zero : quadraticDynatomicDiscrRat 0 = 1 := rfl
+
 /-- For $n \ge 1$, `Polynomial.quadraticDynatomicDiscrRat n` equals the discriminant in
 $\mathbb{Q}[X]$ of $(X^2 + \frac{1}{4} T)^{[n]} - X$. -/
 theorem quadraticDynatomicDiscrRat_of_one_le {n : ℕ} (hn : 1 ≤ n) :
@@ -649,6 +657,7 @@ theorem quadraticDynatomicDiscr_def (n : ℕ) :
     quadraticDynatomicDiscr n =
       ∑ i ∈ (quadraticDynatomicDiscrRat n).support,
         Polynomial.monomial i ((quadraticDynatomicDiscrRat n).coeff i).num := rfl
+
 /-- Mapping `Polynomial.quadraticDynatomicDiscr n` to $\mathbb{Q}[X]$ recovers
 `Polynomial.quadraticDynatomicDiscrRat n`. -/
 theorem map_quadraticDynatomicDiscr_rat (n : ℕ) :
@@ -658,6 +667,7 @@ theorem map_quadraticDynatomicDiscr_rat (n : ℕ) :
   split_ifs with hk
   · exact Rat.intCast_num_of_den_eq_one (den_coeff_quadraticDynatomicDiscrRat n k)
   · rw [notMem_support_iff.mp hk, Int.cast_zero]
+
 /-- Base value $\Delta_0 = 1 \in \mathbb{Z}[X]$. -/
 @[simp, grind =] theorem quadraticDynatomicDiscr_zero : quadraticDynatomicDiscr 0 = 1 := by
   apply Polynomial.map_injective (Int.castRingHom ℚ) Int.cast_injective
@@ -951,6 +961,7 @@ has natural degree $n \cdot 2^{n - 1}$. -/
 theorem natDegree_quadraticDynatomicDiscr {n : ℕ} (hn : 1 ≤ n) :
     (quadraticDynatomicDiscr n).natDegree = n * 2 ^ (n - 1) :=
   (natDegree_and_abs_leadingCoeff_quadraticDynatomicDiscr hn).1
+
 /-- For every $n \ge 1$, either $\Delta_n$ or $-\Delta_n$ is monic in $\mathbb{Z}[X]$ (equivalently,
 the leading coefficient of $\Delta_n$ is $\pm 1$). -/
 theorem monic_or_neg_monic_quadraticDynatomicDiscr {n : ℕ} (hn : 1 ≤ n) :

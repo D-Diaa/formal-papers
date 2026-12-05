@@ -98,6 +98,7 @@ theorem euclidVec_def (n : ℕ) :
     euclidVec n = ι (realCliffordForm 0 n) ∘ₗ
       (LinearEquiv.funCongrLeft ℝ ℝ (finCongr (zero_add n))).toLinearMap ∘ₗ
       (EuclideanSpace.equiv (Fin n) ℝ).toLinearMap := by rfl
+
 @[grind =] theorem euclidVec_apply (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     euclidVec n x =
       ι (realCliffordForm 0 n) (fun i : Fin (0 + n) ↦ x (Fin.cast (zero_add n) i)) := by rfl
@@ -105,7 +106,9 @@ theorem euclidVec_def (n : ℕ) :
 /-- The Euclidean 1-vector embedding as a continuous real-linear map. -/
 def euclidVecL (n : ℕ) : EuclideanSpace ℝ (Fin n) →L[ℝ] CliffordAlgebra (realCliffordForm 0 n) :=
   (euclidVec n).toContinuousLinearMap
+
 theorem euclidVecL_def (n : ℕ) : euclidVecL n = (euclidVec n).toContinuousLinearMap := by rfl
+
 @[simp, grind =] theorem euclidVecL_apply (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     euclidVecL n x = euclidVec n x := by rfl
 
@@ -181,18 +184,23 @@ theorem euclidVec_single_mul_swap {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
   exact eq_neg_of_add_eq_zero_left h
 
 theorem euclidVec_continuous (n : ℕ) : Continuous (euclidVec n) := (euclidVecL n).continuous
+
 theorem euclidVec_contDiff (n : ℕ) (m : WithTop ℕ∞) : ContDiff ℝ m (euclidVec n) :=
   (euclidVecL n).contDiff
+
 theorem hasFDerivAt_euclidVec (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     HasFDerivAt (euclidVec n) (euclidVecL n) x := (euclidVecL n).hasFDerivAt
+
 theorem norm_euclidVec_le (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     ‖euclidVec n x‖ ≤ ‖euclidVecL n‖ * ‖x‖ := (euclidVecL n).le_opNorm x
 
 /-- The algebraic Clifford inverse of `x ∈ ℝⁿ`: `x⁻¹ = -‖x‖⁻² x` (totalized to `0` at `0`). -/
 def euclidVecInv (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : CliffordAlgebra (realCliffordForm 0 n) :=
   (-(‖x‖ ^ (-2 : ℝ))) • euclidVec n x
+
 theorem euclidVecInv_def (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     euclidVecInv n x = (-(‖x‖ ^ (-2 : ℝ))) • euclidVec n x := by rfl
+
 @[simp, grind =] theorem euclidVecInv_zero (n : ℕ) : euclidVecInv n 0 = 0 := by
   rw [euclidVecInv_def, map_zero, smul_zero]
 
@@ -215,10 +223,12 @@ theorem euclidVecInv_mul_euclidVec {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} (h
 def paravector (n : ℕ) (x : EuclideanSpace ℝ (Fin (n + 1))) :
     CliffordAlgebra (realCliffordForm 0 n) :=
   algebraMap ℝ _ (x 0) + ∑ i : Fin n, x i.succ • euclidVec n (EuclideanSpace.single i 1)
+
 theorem paravector_def (n : ℕ) (x : EuclideanSpace ℝ (Fin (n + 1))) :
     paravector n x =
       algebraMap ℝ _ (x 0) + ∑ i : Fin n, x i.succ • euclidVec n (EuclideanSpace.single i 1) := by
   rfl
+
 @[simp, grind =] theorem paravector_zero (n : ℕ) : paravector n 0 = 0 := by simp [paravector_def]
 
 /-- Clifford conjugation of a paravector negates its 1-vector part. -/
@@ -256,6 +266,7 @@ section DiracOperators
 def leftDirac (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → CliffordAlgebra (realCliffordForm 0 n))
     (x : EuclideanSpace ℝ (Fin n)) : CliffordAlgebra (realCliffordForm 0 n) :=
   ∑ i : Fin n, euclidVec n (EuclideanSpace.single i 1) * fderiv ℝ f x (EuclideanSpace.single i 1)
+
 theorem leftDirac_def (n : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → CliffordAlgebra (realCliffordForm 0 n))
     (x : EuclideanSpace ℝ (Fin n)) :
@@ -266,6 +277,7 @@ theorem leftDirac_def (n : ℕ)
 def rightDirac (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → CliffordAlgebra (realCliffordForm 0 n))
     (x : EuclideanSpace ℝ (Fin n)) : CliffordAlgebra (realCliffordForm 0 n) :=
   ∑ i : Fin n, fderiv ℝ f x (EuclideanSpace.single i 1) * euclidVec n (EuclideanSpace.single i 1)
+
 theorem rightDirac_def (n : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → CliffordAlgebra (realCliffordForm 0 n))
     (x : EuclideanSpace ℝ (Fin n)) :
@@ -280,6 +292,7 @@ def leftCauchyRiemann (n : ℕ)
   fderiv ℝ f x (EuclideanSpace.single 0 1) +
     ∑ i : Fin n,
       euclidVec n (EuclideanSpace.single i 1) * fderiv ℝ f x (EuclideanSpace.single i.succ 1)
+
 theorem leftCauchyRiemann_def (n : ℕ)
     (f : EuclideanSpace ℝ (Fin (n + 1)) → CliffordAlgebra (realCliffordForm 0 n))
     (x : EuclideanSpace ℝ (Fin (n + 1))) :
@@ -298,6 +311,7 @@ theorem isLeftMonogenicOn_def (n : ℕ)
     (f : EuclideanSpace ℝ (Fin (n + 1)) → CliffordAlgebra (realCliffordForm 0 n))
     (s : Set (EuclideanSpace ℝ (Fin (n + 1)))) :
     IsLeftMonogenicOn n f s ↔ ContDiffOn ℝ 1 f s ∧ ∀ x ∈ s, leftCauchyRiemann n f x = 0 := Iff.rfl
+
 @[grind =] theorem isLeftMonogenicOn_iff (n : ℕ)
     (f : EuclideanSpace ℝ (Fin (n + 1)) → CliffordAlgebra (realCliffordForm 0 n))
     (s : Set (EuclideanSpace ℝ (Fin (n + 1)))) :
@@ -309,10 +323,12 @@ def IsLeftDiracMonogenicOn (n : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → CliffordAlgebra (realCliffordForm 0 n))
     (s : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   ContDiffOn ℝ 1 f s ∧ ∀ x ∈ s, leftDirac n f x = 0
+
 theorem isLeftDiracMonogenicOn_def (n : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → CliffordAlgebra (realCliffordForm 0 n))
     (s : Set (EuclideanSpace ℝ (Fin n))) :
     IsLeftDiracMonogenicOn n f s ↔ ContDiffOn ℝ 1 f s ∧ ∀ x ∈ s, leftDirac n f x = 0 := Iff.rfl
+
 @[grind =] theorem isLeftDiracMonogenicOn_iff (n : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → CliffordAlgebra (realCliffordForm 0 n))
     (s : Set (EuclideanSpace ℝ (Fin n))) :
@@ -321,9 +337,11 @@ theorem isLeftDiracMonogenicOn_def (n : ℕ)
 /-- The radial Euler differential operator `𝔼 f (x) = (D f (x))(x)` on a real normed space. -/
 def eulerOp {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (f : E → F) (x : E) : F := fderiv ℝ f x x
+
 theorem eulerOp_def {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (f : E → F) (x : E) :
     eulerOp f x = fderiv ℝ f x x := by rfl
+
 @[simp, grind =] theorem eulerOp_apply {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (f : E → F) (x : E) :
     eulerOp f x = fderiv ℝ f x x := by rfl
@@ -344,8 +362,10 @@ variable {n : ℕ} {f g : Eucl n → Cl n} {x : Eucl n}
 
 @[simp] theorem leftDirac_const (c : Cl n) (x : Eucl n) : leftDirac n (fun _ ↦ c) x = 0 := by
   simp [leftDirac_def]
+
 @[simp] theorem rightDirac_const (c : Cl n) (x : Eucl n) : rightDirac n (fun _ ↦ c) x = 0 := by
   simp [rightDirac_def]
+
 @[simp] theorem leftCauchyRiemann_const (c : Cl n) (x : Eucl (n + 1)) :
     leftCauchyRiemann n (fun _ ↦ c) x = 0 := by simp [leftCauchyRiemann_def]
 
@@ -423,18 +443,23 @@ theorem rightDirac_mul_const (r : ℝ) (hf : DifferentiableAt ℝ f x) :
 theorem leftDirac_comp_add_right (f : Eucl n → Cl n) (a x : Eucl n) :
     leftDirac n (fun y ↦ f (y + a)) x = leftDirac n f (x + a) := by
   simp only [leftDirac_def, fderiv_comp_add_right]
+
 theorem rightDirac_comp_add_right (f : Eucl n → Cl n) (a x : Eucl n) :
     rightDirac n (fun y ↦ f (y + a)) x = rightDirac n f (x + a) := by
   simp only [rightDirac_def, fderiv_comp_add_right]
+
 theorem leftDirac_comp_add_left (f : Eucl n → Cl n) (a x : Eucl n) :
     leftDirac n (fun y ↦ f (a + y)) x = leftDirac n f (a + x) := by
   simp only [leftDirac_def, fderiv_comp_add_left]
+
 theorem rightDirac_comp_add_left (f : Eucl n → Cl n) (a x : Eucl n) :
     rightDirac n (fun y ↦ f (a + y)) x = rightDirac n f (a + x) := by
   simp only [rightDirac_def, fderiv_comp_add_left]
+
 theorem leftDirac_comp_sub_right (f : Eucl n → Cl n) (a x : Eucl n) :
     leftDirac n (fun y ↦ f (y - a)) x = leftDirac n f (x - a) := by
   simp only [leftDirac_def, fderiv_comp_sub]
+
 theorem rightDirac_comp_sub_right (f : Eucl n → Cl n) (a x : Eucl n) :
     rightDirac n (fun y ↦ f (y - a)) x = rightDirac n f (x - a) := by
   simp only [rightDirac_def, fderiv_comp_sub]
@@ -451,6 +476,7 @@ theorem leftDirac_comp_sub_left (f : Eucl n → Cl n) (a x : Eucl n) :
     leftDirac n (fun y ↦ f (a - y)) x = -leftDirac n f (a - x) := by
   simp only [leftDirac_def, fderiv_comp_sub_left, FunLike.coe_neg, Pi.neg_apply, mul_neg,
     Finset.sum_neg_distrib]
+
 theorem rightDirac_comp_sub_left (f : Eucl n → Cl n) (a x : Eucl n) :
     rightDirac n (fun y ↦ f (a - y)) x = -rightDirac n f (a - x) := by
   simp only [rightDirac_def, fderiv_comp_sub_left, FunLike.coe_neg, Pi.neg_apply, neg_mul,
@@ -458,6 +484,7 @@ theorem rightDirac_comp_sub_left (f : Eucl n → Cl n) (a x : Eucl n) :
 
 theorem leftDirac_congr_of_eventuallyEq (hfg : f =ᶠ[𝓝 x] g) :
     leftDirac n f x = leftDirac n g x := by simp only [leftDirac_def, hfg.fderiv_eq]
+
 theorem rightDirac_congr_of_eventuallyEq (hfg : f =ᶠ[𝓝 x] g) :
     rightDirac n f x = rightDirac n g x := by simp only [rightDirac_def, hfg.fderiv_eq]
 
@@ -812,6 +839,7 @@ def polyCauchyConst (n : ℕ) : ℕ → ℝ
              else polyCauchyConst n (k + 1) / (k + 1 : ℝ)
 
 @[simp, grind =] theorem polyCauchyConst_zero (n : ℕ) : polyCauchyConst n 0 = 0 := by rfl
+
 @[simp, grind =] theorem polyCauchyConst_one (n : ℕ) : polyCauchyConst n 1 = 1 := by rfl
 
 theorem polyCauchyConst_even (n k : ℕ) (hk : Even (k + 2)) :
@@ -864,6 +892,7 @@ theorem polyCauchyKernel_def (n k : ℕ) (z : EuclideanSpace ℝ (Fin n)) :
           euclidVec n z
       else algebraMap ℝ _
         (polyCauchyConst n k / roundSphereVolume (n - 1) * ‖z‖ ^ ((k : ℝ) - (n : ℝ))) := by rfl
+
 @[simp, grind =] theorem polyCauchyKernel_zero (n : ℕ) (z : EuclideanSpace ℝ (Fin n)) :
     polyCauchyKernel n 0 z = 0 := by simp [polyCauchyKernel_def]
 

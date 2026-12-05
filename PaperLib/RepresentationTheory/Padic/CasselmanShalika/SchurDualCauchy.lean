@@ -62,9 +62,11 @@ private theorem dominantCoweight_ext {n : ℕ} {a b : HeckeCosetModule.DominantC
     (h : ∀ i : Fin n, Multiplicative.toAdd a.val i = Multiplicative.toAdd b.val i) : a = b := by
   cases a; cases b; congr 1
   exact Multiplicative.toAdd.injective (funext h)
+
 private theorem schurPoly_cast_eq {σ R : Type*} [Fintype σ] [CommSemiring R] {a b : ℕ}
     (h : a = b) (μ : a.Partition) :
     TauCeti.schurPoly σ R (h ▸ μ) = TauCeti.schurPoly σ R μ := by subst h; rfl
+
 private theorem ofPartition_cast_eq {a b : ℕ} (h : a = b) (μ : a.Partition) :
     YoungDiagram.ofPartition (h ▸ μ) = YoungDiagram.ofPartition μ := by subst h; rfl
 
@@ -82,23 +84,30 @@ namespace DominantNonnegWeight
 
 /-- The zero dominant nonnegative weight. -/
 def zero (n : ℕ) : DominantNonnegWeight n := ⟨fun _ => 0, fun _ _ _ => le_rfl⟩
+
 instance (n : ℕ) : Zero (DominantNonnegWeight n) := ⟨zero n⟩
+
 @[simp] theorem zero_val (n : ℕ) (i : Fin n) : (0 : DominantNonnegWeight n).val i = 0 := by rfl
 
 /-- The sum of the entries of a nonnegative dominant weight. -/
 def sum {n : ℕ} (lam : DominantNonnegWeight n) : ℕ := ∑ i : Fin n, lam.val i
+
 theorem sum_def {n : ℕ} (lam : DominantNonnegWeight n) : lam.sum = ∑ i : Fin n, lam.val i := by rfl
+
 @[simp] theorem sum_zero (n : ℕ) : (0 : DominantNonnegWeight n).sum = 0 := by simp [sum]
 
 /-- Embed a nonnegative dominant weight as a dominant coweight in `ℤⁿ`. -/
 def toDominantCoweight {n : ℕ} (lam : DominantNonnegWeight n) :
     HeckeCosetModule.DominantCoweight n :=
   ⟨Multiplicative.ofAdd (fun i => (lam.val i : ℤ)), fun _ _ h => Int.ofNat_le.mpr (lam.antitone h)⟩
+
 @[simp] theorem toAdd_toDominantCoweight {n : ℕ} (lam : DominantNonnegWeight n) (i : Fin n) :
     Multiplicative.toAdd lam.toDominantCoweight.val i = (lam.val i : ℤ) := by rfl
+
 @[simp] theorem toDominantCoweight_zero (n : ℕ) :
     (0 : DominantNonnegWeight n).toDominantCoweight = ⟨1, fun _ _ _ => le_rfl⟩ :=
   dominantCoweight_ext fun _ => rfl
+
 theorem toDominantCoweight_injective (n : ℕ) :
     Function.Injective (toDominantCoweight (n := n)) := fun a b h => by
   ext i
@@ -107,18 +116,24 @@ theorem toDominantCoweight_injective (n : ℕ) :
 /-- The Young diagram whose row lengths are the parts of `lam`. -/
 def toYoungDiagram {n : ℕ} (lam : DominantNonnegWeight n) : YoungDiagram :=
   YoungDiagram.ofRowLensFin lam.val lam.antitone
+
 theorem toYoungDiagram_def {n : ℕ} (lam : DominantNonnegWeight n) :
     lam.toYoungDiagram = YoungDiagram.ofRowLensFin lam.val lam.antitone := by rfl
+
 @[simp] theorem rowLen_toYoungDiagram {n : ℕ} (lam : DominantNonnegWeight n) (i : Fin n) :
     lam.toYoungDiagram.rowLen i = lam.val i :=
       YoungDiagram.rowLen_ofRowLensFin lam.val lam.antitone i
+
 theorem rowLen_toYoungDiagram_of_le {n : ℕ} (lam : DominantNonnegWeight n) {i : ℕ} (hi : n ≤ i) :
     lam.toYoungDiagram.rowLen i = 0 :=
   YoungDiagram.rowLen_ofRowLensFin_eq_zero_of_le lam.val lam.antitone hi
+
 theorem colLen_toYoungDiagram_le {n : ℕ} (lam : DominantNonnegWeight n) :
     lam.toYoungDiagram.colLen 0 ≤ n := YoungDiagram.colLen_zero_ofRowLensFin_le lam.val lam.antitone
+
 @[simp] theorem card_toYoungDiagram {n : ℕ} (lam : DominantNonnegWeight n) :
     lam.toYoungDiagram.card = lam.sum := YoungDiagram.card_ofRowLensFin lam.val lam.antitone
+
 @[simp] theorem toYoungDiagram_zero (n : ℕ) :
     (0 : DominantNonnegWeight n).toYoungDiagram = ⊥ := by
   ext ⟨i, j⟩
@@ -127,29 +142,36 @@ theorem colLen_toYoungDiagram_le {n : ℕ} (lam : DominantNonnegWeight n) :
   by_cases hi : i < n
   · rw [rowLen_toYoungDiagram (0 : DominantNonnegWeight n) ⟨i, hi⟩, zero_val]; exact Nat.zero_le _
   · rw [rowLen_toYoungDiagram_of_le _ (Nat.le_of_not_lt hi)]; exact Nat.zero_le _
+
 theorem toYoungDiagram_injective (n : ℕ) : Function.Injective (toYoungDiagram (n := n)) :=
   fun a b h => by ext i; rw [← rowLen_toYoungDiagram a i, ← rowLen_toYoungDiagram b i, h]
 
 /-- The integer partition associated with a nonnegative dominant weight. -/
 def toPartition {n : ℕ} (lam : DominantNonnegWeight n) : lam.sum.Partition :=
   lam.toYoungDiagram.toPartition lam.card_toYoungDiagram
+
 @[simp] theorem ofPartition_toPartition {n : ℕ} (lam : DominantNonnegWeight n) :
     YoungDiagram.ofPartition lam.toPartition = lam.toYoungDiagram := by
   rw [toPartition, YoungDiagram.ofPartition_toPartition]
+
 theorem card_parts_toPartition_le {n : ℕ} (lam : DominantNonnegWeight n) :
     lam.toPartition.parts.card ≤ n := by
   rw [← YoungDiagram.colLen_zero_ofPartition, ofPartition_toPartition]
   exact lam.colLen_toYoungDiagram_le
+
 private def ofPartitionWeight (n : ℕ) {d : ℕ} (μ : d.Partition) : DominantNonnegWeight n :=
   ⟨fun i => (YoungDiagram.ofPartition μ).rowLen i,
     fun _ _ h => (YoungDiagram.ofPartition μ).rowLen_anti _ _ h⟩
+
 private theorem toYoungDiagram_ofPartitionWeight {n d : ℕ} {μ : d.Partition}
     (hμ : μ.parts.card ≤ n) :
     (ofPartitionWeight n μ).toYoungDiagram = YoungDiagram.ofPartition μ :=
   YoungDiagram.ofRowLensFin_rowLen _ (by rwa [YoungDiagram.colLen_zero_ofPartition])
+
 private theorem sum_ofPartitionWeight {n d : ℕ} {μ : d.Partition} (hμ : μ.parts.card ≤ n) :
     (ofPartitionWeight n μ).sum = d := by
   rw [← card_toYoungDiagram, toYoungDiagram_ofPartitionWeight hμ, YoungDiagram.card_ofPartition]
+
 private theorem sigma_partition_ext {n a b : ℕ} (hab : a = b)
     (p : {ν : a.Partition // ν.parts.card ≤ n}) (q : {ν : b.Partition // ν.parts.card ≤ n})
     (hpq : YoungDiagram.ofPartition p.1 = YoungDiagram.ofPartition q.1) :
@@ -167,6 +189,7 @@ def equivPartitionLe (n : ℕ) :
   right_inv lam := by
     ext i; change (YoungDiagram.ofPartition lam.toPartition).rowLen i = lam.val i
     rw [ofPartition_toPartition, rowLen_toYoungDiagram]
+
 @[simp] theorem equivPartitionLe_symm_fst {n : ℕ} (lam : DominantNonnegWeight n) :
     ((equivPartitionLe n).symm lam).1 = lam.sum := by rfl
 
@@ -197,11 +220,14 @@ def padZero {m n : ℕ} (_hmn : m ≤ n) (lam : DominantNonnegWeight m) :
     · have hi : (i : ℕ) < m := lt_of_le_of_lt hij hj
       simp only [hi, hj, ↓reduceDIte]; exact lam.antitone hij
     · simp only [hj, ↓reduceDIte, Nat.zero_le]
+
 theorem padZero_val_of_lt {m n : ℕ} (hmn : m ≤ n) (lam : DominantNonnegWeight m)
     (i : Fin n) (hi : (i : ℕ) < m) : (lam.padZero hmn).val i = lam.val ⟨i, hi⟩ := by
       simp [padZero, hi]
+
 theorem padZero_val_of_ge {m n : ℕ} (hmn : m ≤ n) (lam : DominantNonnegWeight m)
     (i : Fin n) (hi : m ≤ (i : ℕ)) : (lam.padZero hmn).val i = 0 := by simp [padZero, not_lt.mpr hi]
+
 @[simp] theorem toYoungDiagram_padZero {m n : ℕ} (hmn : m ≤ n) (lam : DominantNonnegWeight m) :
     (lam.padZero hmn).toYoungDiagram = lam.toYoungDiagram := by
   ext ⟨i, j⟩
@@ -216,9 +242,11 @@ theorem padZero_val_of_ge {m n : ℕ} (hmn : m ≤ n) (lam : DominantNonnegWeigh
     · rw [rowLen_toYoungDiagram (lam.padZero hmn) ⟨i, hin⟩,
         padZero_val_of_ge hmn lam ⟨i, hin⟩ (Nat.le_of_not_lt hi)]
     · rw [rowLen_toYoungDiagram_of_le (lam.padZero hmn) (Nat.le_of_not_lt hin)]
+
 @[simp] theorem sum_padZero {m n : ℕ} (hmn : m ≤ n) (lam : DominantNonnegWeight m) :
     (lam.padZero hmn).sum = lam.sum := by
   rw [← card_toYoungDiagram, toYoungDiagram_padZero, card_toYoungDiagram]
+
 theorem padZero_injective {m n : ℕ} (hmn : m ≤ n) : Function.Injective (padZero hmn) :=
   fun a b h => toYoungDiagram_injective m
     (by rw [← toYoungDiagram_padZero hmn a, ← toYoungDiagram_padZero hmn b, h])
@@ -230,11 +258,14 @@ def shiftDominant {n : ℕ} (lam : HeckeCosetModule.DominantCoweight n) (c : ℤ
     HeckeCosetModule.DominantCoweight n :=
   ⟨Multiplicative.ofAdd (fun i => Multiplicative.toAdd lam.val i + c),
     fun _ _ h => Int.add_le_add_right (lam.antitone h) c⟩
+
 @[simp] theorem toAdd_shiftDominant {n : ℕ} (lam : HeckeCosetModule.DominantCoweight n) (c : ℤ)
     (i : Fin n) :
     Multiplicative.toAdd (shiftDominant lam c).val i = Multiplicative.toAdd lam.val i + c := by rfl
+
 @[simp] theorem shiftDominant_zero {n : ℕ} (lam : HeckeCosetModule.DominantCoweight n) :
     shiftDominant lam 0 = lam := dominantCoweight_ext fun i => by simp
+
 theorem shiftDominant_add {n : ℕ} (lam : HeckeCosetModule.DominantCoweight n) (c₁ c₂ : ℤ) :
     shiftDominant (shiftDominant lam c₁) c₂ = shiftDominant lam (c₁ + c₂) :=
   dominantCoweight_ext fun i => by simp [add_assoc]
@@ -243,13 +274,16 @@ theorem shiftDominant_add {n : ℕ} (lam : HeckeCosetModule.DominantCoweight n) 
 def minEntry : {n : ℕ} → HeckeCosetModule.DominantCoweight n → ℤ
   | 0, _ => 0
   | k + 1, lam => Multiplicative.toAdd lam.val (Fin.last k)
+
 theorem minEntry_le {n : ℕ} (lam : HeckeCosetModule.DominantCoweight n) (i : Fin n) :
     minEntry lam ≤ Multiplicative.toAdd lam.val i := by
   cases n with | zero => exact Fin.elim0 i | succ k => exact lam.antitone (Fin.le_last i)
+
 theorem minEntry_shiftDominant {n : ℕ} (hn : 0 < n)
     (lam : HeckeCosetModule.DominantCoweight n) (c : ℤ) :
     minEntry (shiftDominant lam c) = minEntry lam + c := by
   cases n with | zero => omega | succ k => rfl
+
 theorem zero_le_minEntry_toDominantCoweight {n : ℕ} (lam : DominantNonnegWeight n) :
     0 ≤ minEntry lam.toDominantCoweight := by
   cases n with | zero => exact le_rfl | succ k => exact Int.natCast_nonneg _
@@ -260,16 +294,19 @@ def nonnegShift {n : ℕ} (lam : HeckeCosetModule.DominantCoweight n) (c : ℤ)
     (_hc : c ≤ minEntry lam) : DominantNonnegWeight n :=
   ⟨fun i => (Multiplicative.toAdd lam.val i - c).toNat,
     fun _ _ hij => Int.toNat_le_toNat (Int.sub_le_sub_right (lam.antitone hij) c)⟩
+
 theorem nonnegShift_val_cast {n : ℕ} (lam : HeckeCosetModule.DominantCoweight n) (c : ℤ)
     (hc : c ≤ minEntry lam) (i : Fin n) :
     ((nonnegShift lam c hc).val i : ℤ) = Multiplicative.toAdd lam.val i - c :=
   Int.toNat_of_nonneg (Int.sub_nonneg.mpr (le_trans hc (minEntry_le lam i)))
+
 theorem toDominantCoweight_nonnegShift {n : ℕ} (lam : HeckeCosetModule.DominantCoweight n)
     (c : ℤ) (hc : c ≤ minEntry lam) :
     (nonnegShift lam c hc).toDominantCoweight = shiftDominant lam (-c) :=
   dominantCoweight_ext fun i => by
     simp only [DominantNonnegWeight.toAdd_toDominantCoweight, toAdd_shiftDominant]
     rw [nonnegShift_val_cast lam c hc i, sub_eq_add_neg]
+
 theorem shiftDominant_toDominantCoweight_nonnegShift {n : ℕ}
     (lam : HeckeCosetModule.DominantCoweight n) (c : ℤ) (hc : c ≤ minEntry lam) :
     shiftDominant (nonnegShift lam c hc).toDominantCoweight c = lam := by
@@ -279,11 +316,13 @@ theorem shiftDominant_toDominantCoweight_nonnegShift {n : ℕ}
 
 /-- The staircase exponent tuple `ρ_n = (n - 1, n - 2, …, 0)`. -/
 def staircase (n : ℕ) : Fin n → ℕ := fun j => n - 1 - (j : ℕ)
+
 theorem staircase_apply (n : ℕ) (j : Fin n) : staircase n j = n - 1 - (j : ℕ) := by rfl
 
 /-- The Weyl denominator `Δ_n = a_{ρ_n} ∈ R[X_0, …, X_{n-1}]`. -/
 noncomputable def weylDenominator (n : ℕ) (R : Type*) [CommRing R] : MvPolynomial (Fin n) R :=
   TauCeti.alternant (Fin n) R (staircase n)
+
 theorem weylDenominator_def (n : ℕ) (R : Type*) [CommRing R] :
     weylDenominator n R = TauCeti.alternant (Fin n) R (staircase n) := by rfl
 
@@ -329,13 +368,16 @@ theorem weylDenominator_eq_prod (n : ℕ) (R : Type*) [CommRing R] :
 /-- Evaluation of the Weyl denominator at a tuple `α : Fin n → R`. -/
 def weylDenominatorEval {n : ℕ} {R : Type*} [CommRing R] (α : Fin n → R) : R :=
   ∏ i : Fin n, ∏ j ∈ Finset.univ.filter (i < ·), (α i - α j)
+
 theorem weylDenominatorEval_def {n : ℕ} {R : Type*} [CommRing R] (α : Fin n → R) :
     weylDenominatorEval α = ∏ i : Fin n, ∏ j ∈ Finset.univ.filter (i < ·), (α i - α j) := by rfl
+
 @[simp] theorem eval_weylDenominator {n : ℕ} {R : Type*} [CommRing R] (α : Fin n → R) :
     MvPolynomial.eval α (weylDenominator n R) = weylDenominatorEval α := by
   rw [weylDenominator_eq_prod, map_prod, weylDenominatorEval]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [map_prod]; exact Finset.prod_congr rfl fun _ _ => by simp
+
 theorem weylDenominatorEval_comp_perm {n : ℕ} {R : Type*} [CommRing R]
     (α : Fin n → R) (w : Equiv.Perm (Fin n)) :
     weylDenominatorEval (α ∘ w) = (Equiv.Perm.sign w : ℤ) • weylDenominatorEval α := by
@@ -355,18 +397,23 @@ theorem weylDenominatorEval_ne_zero_of_injective {n : ℕ} {R : Type*} [CommRing
 noncomputable def nonnegSchurPoly (n : ℕ) (R : Type*) [CommSemiring R]
     (lam : DominantNonnegWeight n) : MvPolynomial (Fin n) R :=
   TauCeti.diagramSchurPoly n R lam.toYoungDiagram
+
 theorem nonnegSchurPoly_def (n : ℕ) (R : Type*) [CommSemiring R] (lam : DominantNonnegWeight n) :
     nonnegSchurPoly n R lam = TauCeti.diagramSchurPoly n R lam.toYoungDiagram := by rfl
+
 @[simp] theorem nonnegSchurPoly_zero (n : ℕ) (R : Type*) [CommSemiring R] :
     nonnegSchurPoly n R 0 = 1 := by
   rw [nonnegSchurPoly, DominantNonnegWeight.toYoungDiagram_zero, TauCeti.diagramSchurPoly_bot]
+
 theorem nonnegSchurPoly_isSymmetric (n : ℕ) (R : Type*) [CommSemiring R]
     (lam : DominantNonnegWeight n) : (nonnegSchurPoly n R lam).IsSymmetric :=
   TauCeti.isSymmetric_diagramSchurPoly n R lam.toYoungDiagram
+
 theorem nonnegSchurPoly_isHomogeneous (n : ℕ) (R : Type*) [CommSemiring R]
     (lam : DominantNonnegWeight n) : (nonnegSchurPoly n R lam).IsHomogeneous lam.sum := by
   rw [nonnegSchurPoly, ← lam.card_toYoungDiagram]
   exact TauCeti.isHomogeneous_diagramSchurPoly
+
 private theorem diagramSchurPoly_toYoungDiagram_eq_schurPoly {m : ℕ} (n : ℕ) (R : Type*)
     [CommSemiring R] (lam : DominantNonnegWeight m) :
     TauCeti.diagramSchurPoly n R lam.toYoungDiagram =
@@ -376,6 +423,7 @@ private theorem diagramSchurPoly_toYoungDiagram_eq_schurPoly {m : ℕ} (n : ℕ)
       lam.card_toYoungDiagram.symm ▸ lam.toPartition from YoungDiagram.ofPartition_injective
       (by rw [TauCeti.ofPartition_shapePartition, ofPartition_cast_eq,
         DominantNonnegWeight.ofPartition_toPartition]), schurPoly_cast_eq]
+
 theorem nonnegSchurPoly_eq_schurPoly (n : ℕ) (R : Type*) [CommSemiring R]
     (lam : DominantNonnegWeight n) :
     nonnegSchurPoly n R lam = TauCeti.schurPoly (Fin n) R lam.toPartition :=
@@ -385,9 +433,11 @@ theorem nonnegSchurPoly_eq_schurPoly (n : ℕ) (R : Type*) [CommSemiring R]
 noncomputable def nonnegSchurEval {n : ℕ} {R : Type*} [CommSemiring R]
     (α : Fin n → R) (lam : DominantNonnegWeight n) : R :=
   MvPolynomial.eval α (nonnegSchurPoly n R lam)
+
 theorem nonnegSchurEval_def {n : ℕ} {R : Type*} [CommSemiring R]
     (α : Fin n → R) (lam : DominantNonnegWeight n) :
     nonnegSchurEval α lam = MvPolynomial.eval α (nonnegSchurPoly n R lam) := by rfl
+
 @[simp] theorem nonnegSchurEval_zero {n : ℕ} {R : Type*} [CommSemiring R] (α : Fin n → R) :
     nonnegSchurEval α 0 = 1 := by rw [nonnegSchurEval, nonnegSchurPoly_zero, map_one]
 
@@ -415,6 +465,7 @@ theorem nonnegSchurPoly_padZero_eval {m n : ℕ} (hmn : m ≤ n) {R : Type*} [Co
     MvPolynomial.eval α (nonnegSchurPoly n R (lam.padZero hmn)) =
       MvPolynomial.eval α (TauCeti.schurPoly (Fin n) R lam.toPartition) := by
   rw [nonnegSchurPoly_padZero_eq_schurPoly]
+
 theorem nonnegSchurEval_padZero {m n : ℕ} (hmn : m ≤ n) {R : Type*} [CommSemiring R]
     (α : Fin n → R) (lam : DominantNonnegWeight m) :
     nonnegSchurEval α (lam.padZero hmn) =
@@ -460,6 +511,7 @@ theorem laurentSchurEval_eq_of_le {n : ℕ} {R : Type*} [CommRing R]
   exact Finset.prod_congr rfl fun i _ => by
     rw [show (α i : R) ^ k = ((α i ^ (k : ℤ) : Rˣ) : R) by
       rw [zpow_natCast, Units.val_pow_eq_pow_val], ← Units.val_mul, ← zpow_add, hk, add_sub_cancel]
+
 @[simp] theorem laurentSchurEval_one {n : ℕ} {R : Type*} [CommRing R] (α : Fin n → Rˣ) :
     laurentSchurEval α ⟨1, fun _ _ _ => le_rfl⟩ = 1 := by
   have hc : (0 : ℤ) ≤ minEntry (n := n) ⟨1, fun _ _ _ => le_rfl⟩ := by cases n <;> simp [minEntry]
@@ -504,6 +556,7 @@ theorem laurentSchurEval_perm {n : ℕ} {R : Type*} [CommRing R]
   rw [nonnegSchurEval, nonnegSchurEval]
   conv_rhs => rw [← nonnegSchurPoly_isSymmetric n R _ w]
   rw [MvPolynomial.eval_rename]; rfl
+
 private theorem eval_mul_of_isHomogeneous {n d : ℕ} {R : Type*} [CommSemiring R]
     {p : MvPolynomial (Fin n) R} (hp : p.IsHomogeneous d) (t : R) (x : Fin n → R) :
     MvPolynomial.eval (fun i => t * x i) p = t ^ d * MvPolynomial.eval x p := by
@@ -581,6 +634,7 @@ theorem laurentSchurEval_eq_div_weylDenominator {n : ℕ} {K : Type*} [Field K]
         weylDenominatorEval (fun i => (α i : K)) := by
   rw [eq_div_iff (weylDenominatorEval_ne_zero_of_injective fun _ _ h => hα (Units.ext h))]
   exact laurentSchurEval_mul_weylDenominator α lam
+
 private theorem weylDenominatorEval_eq_prod_staircase_mul {n : ℕ} {K : Type*} [Field K]
     (β : Fin n → Kˣ) :
     weylDenominatorEval (fun i => (β i : K)) =
@@ -647,13 +701,16 @@ def satakeCoweightChar {n : ℕ} {R : Type*} [CommMonoid R] (α : Fin n → Rˣ)
   toFun μ := ∏ i : Fin n, α i ^ (Multiplicative.toAdd μ i)
   map_one' := by simp
   map_mul' _ _ := by simp only [toAdd_mul, Pi.add_apply, zpow_add, Finset.prod_mul_distrib]
+
 @[simp] theorem satakeCoweightChar_apply {n : ℕ} {R : Type*} [CommMonoid R]
     (α : Fin n → Rˣ) (μ : Multiplicative (Fin n → ℤ)) :
     satakeCoweightChar α μ = ∏ i : Fin n, α i ^ (Multiplicative.toAdd μ i) := by rfl
+
 private noncomputable def mvPolyToCoweightAlg (n : ℕ) (R : Type*) [CommRing R] :
     MvPolynomial (Fin n) R →ₐ[R] MonoidAlgebra R (Multiplicative (Fin n → ℤ)) :=
   MvPolynomial.aeval fun i : Fin n =>
     MonoidAlgebra.single (Multiplicative.ofAdd (Pi.single i (1 : ℤ))) (1 : R)
+
 private theorem domCongr_mvPolyToCoweightAlg {n : ℕ} {R : Type*} [CommRing R]
     (w : Equiv.Perm (Fin n)) (p : MvPolynomial (Fin n) R) :
     MonoidAlgebra.domCongr R R (MulDistribMulAction.toMulEquiv (Multiplicative (Fin n → ℤ)) w)
@@ -735,10 +792,12 @@ theorem hsymm_mul_nonnegSchurPoly (n : ℕ) (R : Type*) [CommSemiring R]
 def addIndicatorCoweight {n : ℕ} (lam : Multiplicative (Fin n → ℤ)) (S : Finset (Fin n)) :
     Multiplicative (Fin n → ℤ) :=
   Multiplicative.ofAdd fun i => Multiplicative.toAdd lam i + if i ∈ S then 1 else 0
+
 @[simp] theorem toAdd_addIndicatorCoweight {n : ℕ} (lam : Multiplicative (Fin n → ℤ))
     (S : Finset (Fin n)) (i : Fin n) :
     Multiplicative.toAdd (addIndicatorCoweight lam S) i =
       Multiplicative.toAdd lam i + if i ∈ S then 1 else 0 := by rfl
+
 private theorem esymm_mul_nonnegSchurPoly_int (n : ℕ) (lam : DominantNonnegWeight n) (r : ℕ) :
     MvPolynomial.esymm (Fin n) ℤ r * nonnegSchurPoly n ℤ lam =
       ∑ S ∈ (((Finset.univ : Finset (Fin n)).powersetCard r).filter
@@ -878,8 +937,10 @@ theorem esymm_mul_laurentSchurEval {n : ℕ} {R : Type*} [CommRing R]
   change ((nonnegShift lamS c hcS).val i : ℤ) = (((μ.val i + if i ∈ S.1 then 1 else 0 : ℕ)) : ℤ)
   rw [nonnegShift_val_cast lamS c hcS i, Nat.cast_add, nonnegShift_val_cast lam c le_rfl i]
   simp only [lamS, toAdd_addIndicatorCoweight]; split_ifs <;> simp; ring
+
 private def lexWeight {n : ℕ} (μ : DominantNonnegWeight n) : ℕ :=
   ∑ i : Fin n, (n - (i : ℕ)) * μ.val i
+
 private theorem sum_sub_lt_of_ne_initialSegment {n r : ℕ} (hr : r ≤ n)
     {S : Finset (Fin n)} (hS : S.card = r)
     (hne : S ≠ Finset.univ.filter (fun i : Fin n => (i : ℕ) < r)) :
@@ -919,6 +980,7 @@ private theorem sum_sub_lt_of_ne_initialSegment {n r : ℕ} (hr : r ≤ n)
     simp
   have heq_mul : (S \ S₀).card * (n - r) = (S₀ \ S).card * (n - r) := by rw [hdiff_card]
   omega
+
 private theorem esymm_fin_card {N : ℕ} (R : Type*) [CommSemiring R] :
     MvPolynomial.esymm (Fin N) R N = ∏ i : Fin N, MvPolynomial.X i := by
   rw [MvPolynomial.esymm_eq_sum_subtype]
@@ -1195,10 +1257,12 @@ theorem nonnegSchurEval_norm_le {n : ℕ} (α : Fin n → ℂ) (lam : DominantNo
     TauCeti.eval_diagramSchurPoly, TauCeti.eval_diagramSchurPoly]
   refine (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun T _ => ?_)
   rw [norm_prod]; exact Finset.prod_congr rfl fun i _ => norm_pow _ _
+
 theorem nonnegSchurEval_nonneg {n : ℕ} {a : Fin n → ℝ} (ha : ∀ i, 0 ≤ a i)
     (lam : DominantNonnegWeight n) : 0 ≤ nonnegSchurEval a lam := by
   rw [nonnegSchurEval, nonnegSchurPoly, TauCeti.eval_diagramSchurPoly]
   exact Finset.sum_nonneg fun _ _ => Finset.prod_nonneg fun i _ => pow_nonneg (ha i) _
+
 private theorem hasSum_eval_hsymm_normedField {𝕜 σ : Type*} [NormedField 𝕜]
     [Fintype σ] [DecidableEq σ] {u : σ → 𝕜} (hu : ∀ i, ‖u i‖ < 1) :
     HasSum (fun d : ℕ => MvPolynomial.eval u (MvPolynomial.hsymm σ 𝕜 d))
@@ -1275,6 +1339,7 @@ theorem hasSum_cauchy_nonnegSchur {n m : ℕ} {α : Fin n → ℂ} {β : Fin m �
     exact hasSum_eval_hsymm_complex (fun p => hαβ p.1 p.2)
   rw [← (hhas_sigma.sigma fun _ => hasSum_fintype _).unique houter]
   exact e.hasSum_iff.mp hhas_sigma
+
 private theorem continuous_finset_prod_complex {ι X : Type*} [TopologicalSpace X]
     (s : Finset ι) {f : ι → X → ℂ} (hf : ∀ i ∈ s, Continuous (f i)) :
     Continuous (fun x => ∏ i ∈ s, f i x) := by
@@ -1285,6 +1350,7 @@ private theorem continuous_finset_prod_complex {ι X : Type*} [TopologicalSpace 
     simp_rw [Finset.prod_insert ha]
     exact (hf a (Finset.mem_insert_self _ _)).mul
       (ih fun _ hi => hf _ (Finset.mem_insert_of_mem hi))
+
 private theorem continuous_finset_sum_complex {ι X : Type*} [TopologicalSpace X]
     (s : Finset ι) {f : ι → X → ℂ} (hf : ∀ i ∈ s, Continuous (f i)) :
     Continuous (fun x => ∑ i ∈ s, f i x) := by
@@ -1312,6 +1378,7 @@ theorem continuous_laurentSchurEval {n : ℕ} (lam : HeckeCosetModule.DominantCo
 def rowWeightTwo (k : ℕ) : DominantNonnegWeight 2 where
   val := ![k, 0]
   antitone i j hij := by fin_cases i <;> fin_cases j <;> simp at hij ⊢
+
 @[simp] theorem rowWeightTwo_val (k : ℕ) : (rowWeightTwo k).val = ![k, 0] := by rfl
 
 /-- Explicit sum formula for the rank-`2` one-row Schur polynomial `s_{(k, 0)}(α₀, α₁)`. -/
@@ -1361,6 +1428,7 @@ theorem nonnegSchurEval_fin_two_row_eq {R : Type*} [CommSemiring R] (a : R) (k :
 def staircaseWeightThree : DominantNonnegWeight 3 where
   val := ![2, 1, 0]
   antitone i j hij := by fin_cases i <;> fin_cases j <;> simp at hij ⊢
+
 @[simp] theorem staircaseWeightThree_val : staircaseWeightThree.val = ![2, 1, 0] := by rfl
 
 /-- Explicit factorization `s_{(2, 1, 0)}(α₀, α₁, α₂) = (α₀ + α₁)(α₀ + α₂)(α₁ + α₂)`. -/

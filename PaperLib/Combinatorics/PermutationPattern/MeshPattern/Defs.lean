@@ -75,9 +75,13 @@ instance instDecidableEq : DecidableEq MeshPattern := fun p q ↦
 @[expose] def classical (τ : PatternPerm) : MeshPattern := ⟨τ, ∅⟩
 
 theorem classical_def (τ : PatternPerm) : classical τ = ⟨τ, ∅⟩ := rfl
+
 @[simp, grind =] theorem pattern_classical (τ : PatternPerm) : (classical τ).pattern = τ := rfl
+
 @[simp, grind =] theorem shaded_classical (τ : PatternPerm) : (classical τ).shaded = ∅ := rfl
+
 theorem classical_injective : Function.Injective classical := fun _ _ h ↦ congrArg pattern h
+
 @[simp, grind =] theorem classical_inj {σ τ : PatternPerm} :
     classical σ = classical τ ↔ σ = τ := classical_injective.eq_iff
 
@@ -95,6 +99,7 @@ theorem ofBoxes_def (τ : PatternPerm) (boxes : List (ℕ × ℕ))
       ⟨τ, (boxes.attach.map fun ⟨b, hb⟩ ↦
         (⟨b.1, Nat.lt_succ_of_le (h b hb).1⟩,
           ⟨b.2, Nat.lt_succ_of_le (h b hb).2⟩)).toFinset⟩ := rfl
+
 @[simp, grind =] theorem pattern_ofBoxes (τ : PatternPerm) (boxes : List (ℕ × ℕ))
     (h : ∀ b ∈ boxes, b.1 ≤ τ.size ∧ b.2 ≤ τ.size) :
     (ofBoxes τ boxes h).pattern = τ := rfl
@@ -199,18 +204,24 @@ theorem meshBoxX_def {k n : ℕ} (e : Fin k ↪o Fin n) (q : Fin n) :
     meshBoxX e q =
       ⟨(Finset.univ.filter fun t : Fin k ↦ e t < q).card,
         Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans_eq (Finset.card_fin k))⟩ := rfl
+
 theorem meshBoxY_def {k n : ℕ} (e : Fin k ↪o Fin n) (ω : Perm (Fin n)) (q : Fin n) :
     meshBoxY e ω q =
       ⟨(Finset.univ.filter fun t : Fin k ↦ ω (e t) < ω q).card,
         Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans_eq (Finset.card_fin k))⟩ := rfl
+
 theorem meshBox_def {k n : ℕ} (e : Fin k ↪o Fin n) (ω : Perm (Fin n)) (q : Fin n) :
     meshBox e ω q = (meshBoxX e q, meshBoxY e ω q) := rfl
+
 @[simp, grind =] theorem fst_meshBox {k n : ℕ} (e : Fin k ↪o Fin n) (ω : Perm (Fin n))
     (q : Fin n) : (meshBox e ω q).1 = meshBoxX e q := rfl
+
 @[simp, grind =] theorem snd_meshBox {k n : ℕ} (e : Fin k ↪o Fin n) (ω : Perm (Fin n))
     (q : Fin n) : (meshBox e ω q).2 = meshBoxY e ω q := rfl
+
 @[simp, grind =] theorem val_meshBoxX {k n : ℕ} (e : Fin k ↪o Fin n) (q : Fin n) :
     (meshBoxX e q).val = (Finset.univ.filter fun t : Fin k ↦ e t < q).card := rfl
+
 @[simp, grind =] theorem val_meshBoxY {k n : ℕ} (e : Fin k ↪o Fin n) (ω : Perm (Fin n))
     (q : Fin n) :
     (meshBoxY e ω q).val = (Finset.univ.filter fun t : Fin k ↦ ω (e t) < ω q).card := rfl
@@ -329,13 +340,16 @@ instance instFunLike : FunLike (MeshEmbedding p ω) (Fin p.pattern.size) (Fin n)
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
 
 @[simp] theorem coe_toOrderEmbedding (f : MeshEmbedding p ω) : ⇑f.toOrderEmbedding = ⇑f := rfl
+
 @[ext] theorem ext {f g : MeshEmbedding p ω} (h : ∀ i, f i = g i) : f = g := DFunLike.ext f g h
 
 instance instDecidableEq : DecidableEq (MeshEmbedding p ω) := fun f g ↦
   decidable_of_iff (∀ i, f i = g i) ⟨ext, fun h i ↦ congrArg (· i) h⟩
 
 theorem strictMono (f : MeshEmbedding p ω) : StrictMono f := f.toOrderEmbedding.strictMono
+
 theorem injective (f : MeshEmbedding p ω) : Function.Injective f := f.toOrderEmbedding.injective
+
 theorem apply_lt_iff (f : MeshEmbedding p ω) (i j : Fin p.pattern.size) :
     ω (f i) < ω (f j) ↔ p.pattern.perm i < p.pattern.perm j := f.orderIso_values i j
 
@@ -345,12 +359,16 @@ theorem apply_lt_iff (f : MeshEmbedding p ω) (i j : Fin p.pattern.size) :
 
 theorem img_def (f : MeshEmbedding p ω) :
     f.img = Finset.univ.map f.toOrderEmbedding.toEmbedding := rfl
+
 @[simp, grind =] theorem mem_img {f : MeshEmbedding p ω} {x : Fin n} :
     x ∈ f.img ↔ ∃ i, f i = x := by simp [img]
+
 @[simp, grind =] theorem card_img (f : MeshEmbedding p ω) : f.img.card = p.pattern.size := by
   simp [img]
+
 theorem img_nonempty (f : MeshEmbedding p ω) : f.img.Nonempty :=
   Finset.card_pos.mp (f.card_img.symm ▸ p.pattern.size_pos)
+
 theorem meshBox_notMem_shaded (f : MeshEmbedding p ω) {q : Fin n} (hq : q ∉ f.img) :
     meshBox f.toOrderEmbedding ω q ∉ p.shaded := f.avoids_shaded q hq
 
@@ -489,6 +507,7 @@ instance instFintypeMeshEmbedding {n : ℕ} (p : MeshPattern) (ω : Perm (Fin n)
 
 theorem meshCount_def {n : ℕ} (p : MeshPattern) (ω : Perm (Fin n)) :
     ω.meshCount p = (ω.meshEmbeddings p).card := rfl
+
 theorem meshCount_eq_card {n : ℕ} (p : MeshPattern) (ω : Perm (Fin n)) :
     ω.meshCount p = Fintype.card (MeshEmbedding p ω) := rfl
 
@@ -503,8 +522,10 @@ mesh embedding of `p` into `ω`. -/
 
 theorem containsMesh_def {n : ℕ} (p : MeshPattern) (ω : Perm (Fin n)) :
     ω.ContainsMesh p ↔ Nonempty (MeshEmbedding p ω) := Iff.rfl
+
 theorem avoidsMesh_def {n : ℕ} (p : MeshPattern) (ω : Perm (Fin n)) :
     ω.AvoidsMesh p ↔ ¬ ω.ContainsMesh p := Iff.rfl
+
 @[simp, grind =] theorem avoidsMesh_iff {n : ℕ} (p : MeshPattern) (ω : Perm (Fin n)) :
     ω.AvoidsMesh p ↔ ¬ ω.ContainsMesh p := Iff.rfl
 
@@ -534,18 +555,24 @@ theorem meshCount_le_choose {n : ℕ} (p : MeshPattern) (ω : Perm (Fin n)) :
 theorem size_le_of_containsMesh {n : ℕ} {p : MeshPattern} {ω : Perm (Fin n)}
     (h : ω.ContainsMesh p) : p.pattern.size ≤ n := by
   rcases h with ⟨f⟩; simpa using Fintype.card_le_of_injective f f.injective
+
 theorem not_containsMesh_of_lt {n : ℕ} (p : MeshPattern) (ω : Perm (Fin n))
     (h : n < p.pattern.size) : ¬ ω.ContainsMesh p :=
   fun hc ↦ not_le_of_gt h (size_le_of_containsMesh hc)
+
 theorem avoidsMesh_of_lt {n : ℕ} (p : MeshPattern) (ω : Perm (Fin n))
     (h : n < p.pattern.size) : ω.AvoidsMesh p := not_containsMesh_of_lt p ω h
+
 theorem meshCount_eq_zero_of_lt {n : ℕ} (p : MeshPattern) (ω : Perm (Fin n))
     (h : n < p.pattern.size) : ω.meshCount p = 0 :=
   meshCount_eq_zero_iff.mpr (avoidsMesh_of_lt p ω h)
+
 @[simp] theorem not_containsMesh_zero (p : MeshPattern) (ω : Perm (Fin 0)) :
     ¬ ω.ContainsMesh p := not_containsMesh_of_lt p ω p.pattern.size_pos
+
 theorem avoidsMesh_zero (p : MeshPattern) (ω : Perm (Fin 0)) : ω.AvoidsMesh p :=
   avoidsMesh_of_lt p ω p.pattern.size_pos
+
 @[simp, grind =] theorem meshCount_zero (p : MeshPattern) (ω : Perm (Fin 0)) :
     ω.meshCount p = 0 := meshCount_eq_zero_iff.mpr (avoidsMesh_zero p ω)
 
@@ -563,6 +590,7 @@ and classical pattern embeddings `PatternEmbedding τ (PatternPerm.ofPerm hn ω)
 @[grind =] theorem meshEmbeddingClassicalEquiv_apply {n : ℕ} (hn : 0 < n) (τ : PatternPerm)
     (ω : Perm (Fin n)) (f : MeshEmbedding (MeshPattern.classical τ) ω) (i : Fin τ.size) :
     meshEmbeddingClassicalEquiv hn τ ω f i = f i := rfl
+
 @[grind =] theorem meshEmbeddingClassicalEquiv_symm_apply {n : ℕ} (hn : 0 < n)
     (τ : PatternPerm) (ω : Perm (Fin n))
     (g : PatternEmbedding τ (PatternPerm.ofPerm hn ω)) (i : Fin τ.size) :
@@ -636,6 +664,7 @@ section ConcreteWitnesses
 theorem example123Mesh_def :
     example123Mesh = ofBoxes PatternPerm.perm123 [(0, 0), (1, 2), (2, 1), (3, 1)] (by decide) :=
   rfl
+
 @[simp, grind =] theorem pattern_example123Mesh :
     example123Mesh.pattern = PatternPerm.perm123 := rfl
 

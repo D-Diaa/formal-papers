@@ -22,25 +22,26 @@ open scoped Matrix.Norms.L2Operator RealInnerProductSpace
 namespace PaperLib.Probability.RandomMatrix.InhomogeneousBernoulliNorm
 
 /-!
-# Spectral Norm Bound for Inhomogeneous Symmetric Random Matrices
+# Trace-Moment and Symmetrization Core for Inhomogeneous Random Matrices
 
-This module develops the nonasymptotic trace-moment bound for the `ℓ²` operator norm of
-an `n × n` real symmetric random matrix `X` with independent centered bounded entries
-`|X_{ij}| ≤ K` a.s., `E[X_{ij}] = 0`, and `E[X_{ij}^2] ≤ σ_{ij}^2`.
+This module develops the intermediate trace-moment and symmetrization results used for
+spectral norm bounds of inhomogeneous symmetric random matrices.
 
-Setting `σ = (max_i ∑_j σ_{ij}^2)^{1/2}`, we establish:
-1. Even-moment trace bound via Rademacher symmetrization, canonical even closed walk
-   factorization, spanning-tree weight peeling, and a finite Rademacher `1/4`-net bound
-   for canonical even-walk counts:
-   `E[‖X‖^{2p}] ≤ n * (5832 * σ + 5832 * K * √p)^{2p}`.
-2. Expected operator norm bound (for `n ≥ 2`):
-   `E[‖X‖] ≤ 17496 * σ + 34992 * K * √(log n)`.
-3. High-probability sub-Gaussian tail bound (for `n ≥ 2`, `K > 0`, `t ≥ 0`):
-   `P(‖X‖ ≥ 17496 * σ + 34992 * K * √(log n) + t) ≤ n * exp(-t^2 / (17496^2 * K^2))`.
-4. Corollaries for centered inhomogeneous symmetric Bernoulli adjacency matrices `A - E[A]`.
+## Main results
+
+- `radAvg_opNorm_pow_two_mul_le`, `radAvg_trace_pow_two_mul_le`: `2p`-th operator-norm and
+  trace moment bounds for `(2p) × (2p)` symmetric Rademacher matrices via a `1/4`-net argument.
+- `canonicalEvenWalkCount_le`: combinatorial upper bound on canonical even closed walk counts.
+- `integral_walk_prod_le_of_symm_dist`, `sum_shape_weights_le`,
+  `integral_trace_pow_two_mul_le_of_symm_dist`: trace `2p`-th moment bound for symmetric
+  random matrices with independent bounded entries having vanishing odd moments.
+- `integral_opNorm_pow_two_mul_le_symm`, `iIndepFun_symmetrized_upperEntry`,
+  `integral_symmetrized_odd_pow_eq_zero`, `integral_symmetrized_sq_eq_two_mul`:
+  symmetrization inequality for `2p`-th operator-norm moments and independence/moment
+  identities for the symmetrized matrix `X₁ - X₂`.
 -/
 
-/-! ### Section 1: Symmetric Matrix Entry Extraction, Trace-Norm Bounds, and Parameters -/
+/-! ### Rademacher `1/4`-Net Bounds and Canonical Even Walk Counts -/
 
 /-- Bilinear `1/4`-net bound for the `ℓ²` operator norm of a real matrix. -/
 lemma l2_opNorm_le_two_mul_of_quarter_net {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
@@ -987,7 +988,7 @@ lemma integral_trace_pow_two_mul_le_of_symm_dist {Ω : Type*} [MeasurableSpace �
         rw [mul_pow]
         ring
 
-/-! ### Section 5: Symmetrization and General `2p`-th Moment Bound -/
+/-! ### Section 5: Symmetrization Reduction for `2p`-th Moments -/
 
 /-- Symmetrization inequality for `2p`-th moments of operator norms: if `X` is centered
 (`∫ ω, X ω i j ∂μ = 0`) and a.s. bounded, then

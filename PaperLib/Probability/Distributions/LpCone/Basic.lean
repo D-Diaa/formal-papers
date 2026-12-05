@@ -68,10 +68,13 @@ noncomputable def invExp (p : ℝ≥0∞) : ℝ :=
 lemma invExp_def (p : ℝ≥0∞) : invExp p = if p = ⊤ then 0 else p.toReal⁻¹ := rfl
 
 @[simp, grind =] lemma invExp_top : invExp ⊤ = 0 := by simp [invExp]
+
 @[simp, grind =] lemma invExp_of_ne_top {p : ℝ≥0∞} (hp : p ≠ ⊤) : invExp p = p.toReal⁻¹ := by
   simp [invExp, hp]
+
 lemma invExp_nonneg (p : ℝ≥0∞) : 0 ≤ invExp p := by
   by_cases hp : p = ⊤ <;> simp [hp, ENNReal.toReal_nonneg]
+
 lemma invExp_pos {p : ℝ≥0∞} (hp0 : 0 < p) (hp : p ≠ ⊤) : 0 < invExp p := by
   simp [hp, ENNReal.toReal_pos hp0.ne' hp]
 
@@ -84,6 +87,7 @@ lemma rpowInvSelf_def (p : ℝ≥0∞) :
     rpowInvSelf p = if p = ⊤ then 1 else p.toReal ^ p.toReal⁻¹ := rfl
 
 @[simp, grind =] lemma rpowInvSelf_top : rpowInvSelf ⊤ = 1 := by simp [rpowInvSelf]
+
 @[simp, grind =] lemma rpowInvSelf_of_ne_top {p : ℝ≥0∞} (hp : p ≠ ⊤) :
     rpowInvSelf p = p.toReal ^ p.toReal⁻¹ := by simp [rpowInvSelf, hp]
 
@@ -114,8 +118,10 @@ lemma lpQuasinorm_def (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
 
 @[simp, grind =] lemma lpQuasinorm_top {n : ℕ} (x : Fin n → ℝ) :
     lpQuasinorm ⊤ x = ((Finset.univ.sup fun i : Fin n ↦ ‖x i‖₊ : ℝ≥0) : ℝ) := by simp [lpQuasinorm]
+
 @[simp, grind =] lemma lpQuasinorm_of_ne_top {p : ℝ≥0∞} (hp : p ≠ ⊤) {n : ℕ} (x : Fin n → ℝ) :
     lpQuasinorm p x = (∑ i : Fin n, |x i| ^ p.toReal) ^ p.toReal⁻¹ := by simp [lpQuasinorm, hp]
+
 /-- At $p = \infty$, `lpQuasinorm ⊤ x` coincides with the standard sup norm on `Fin n → ℝ`. -/
 lemma lpQuasinorm_top_eq_norm {n : ℕ} (x : Fin n → ℝ) : lpQuasinorm ⊤ x = ‖x‖ := by
   rw [lpQuasinorm_top, ← Pi.norm_def]
@@ -262,6 +268,7 @@ noncomputable def lpUnitBall (p : ℝ≥0∞) (n : ℕ) : Set (Fin n → ℝ) :=
 
 lemma lpUnitBall_def (p : ℝ≥0∞) (n : ℕ) :
     lpUnitBall p n = {x : Fin n → ℝ | lpQuasinorm p x ≤ 1} := rfl
+
 @[simp, grind =] lemma mem_lpUnitBall_iff {p : ℝ≥0∞} {n : ℕ} {x : Fin n → ℝ} :
     x ∈ lpUnitBall p n ↔ lpQuasinorm p x ≤ 1 := Iff.rfl
 
@@ -271,6 +278,7 @@ noncomputable def lpUnitSphere (p : ℝ≥0∞) (n : ℕ) : Set (Fin n → ℝ) 
 
 lemma lpUnitSphere_def (p : ℝ≥0∞) (n : ℕ) :
     lpUnitSphere p n = {x : Fin n → ℝ | lpQuasinorm p x = 1} := rfl
+
 @[simp, grind =] lemma mem_lpUnitSphere_iff {p : ℝ≥0∞} {n : ℕ} {x : Fin n → ℝ} :
     x ∈ lpUnitSphere p n ↔ lpQuasinorm p x = 1 := Iff.rfl
 
@@ -279,16 +287,22 @@ noncomputable def lpBallVolume (p : ℝ≥0∞) (n : ℕ) : ℝ :=
   volume.real (lpUnitBall p n)
 
 lemma lpBallVolume_def (p : ℝ≥0∞) (n : ℕ) : lpBallVolume p n = volume.real (lpUnitBall p n) := rfl
+
 lemma lpUnitSphere_subset_lpUnitBall (p : ℝ≥0∞) (n : ℕ) :
     lpUnitSphere p n ⊆ lpUnitBall p n := fun _ hx ↦ hx.le
+
 lemma zero_mem_lpUnitBall {p : ℝ≥0∞} (hp : 0 < p) (n : ℕ) :
     (0 : Fin n → ℝ) ∈ lpUnitBall p n := by simp [mem_lpUnitBall_iff, lpQuasinorm_zero hp]
+
 lemma measurableSet_lpUnitBall (p : ℝ≥0∞) (n : ℕ) : MeasurableSet (lpUnitBall p n) :=
   (measurable_lpQuasinorm p) measurableSet_Iic
+
 lemma measurableSet_lpUnitSphere (p : ℝ≥0∞) (n : ℕ) : MeasurableSet (lpUnitSphere p n) :=
   (measurable_lpQuasinorm p) (measurableSet_singleton 1)
+
 lemma isClosed_lpUnitBall {p : ℝ≥0∞} (hp : 0 < p) (n : ℕ) : IsClosed (lpUnitBall p n) :=
   isClosed_le (continuous_lpQuasinorm hp) continuous_const
+
 lemma isClosed_lpUnitSphere {p : ℝ≥0∞} (hp : 0 < p) (n : ℕ) : IsClosed (lpUnitSphere p n) :=
   isClosed_eq (continuous_lpQuasinorm hp) continuous_const
 
@@ -382,28 +396,35 @@ noncomputable def lpRadialProj (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) : 
 
 lemma lpRadialProj_def (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
     lpRadialProj p x = (lpQuasinorm p x)⁻¹ • x := rfl
+
 @[simp, grind =] lemma lpRadialProj_apply (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     lpRadialProj p x i = (lpQuasinorm p x)⁻¹ * x i := rfl
+
 @[simp] lemma lpRadialProj_zero (p : ℝ≥0∞) {n : ℕ} :
     lpRadialProj p (0 : Fin n → ℝ) = 0 := by simp [lpRadialProj]
+
 /-- Borel measurability of the $\ell_p^n$ radial projection on `Fin n → ℝ`. -/
 @[fun_prop] theorem measurable_lpRadialProj (p : ℝ≥0∞) {n : ℕ} :
     Measurable (lpRadialProj p : (Fin n → ℝ) → Fin n → ℝ) :=
   ((measurable_lpQuasinorm p).inv).smul measurable_id
+
 /-- Continuity of the $\ell_p^n$ radial projection away from the origin for $p > 0$. -/
 theorem continuousOn_lpRadialProj {p : ℝ≥0∞} (hp : 0 < p) {n : ℕ} :
     ContinuousOn (lpRadialProj p : (Fin n → ℝ) → Fin n → ℝ) {0}ᶜ :=
   ((continuous_lpQuasinorm hp).continuousOn.inv₀ fun _ hx ↦
     (lpQuasinorm_eq_zero_iff hp).not.mpr hx).smul continuousOn_id
+
 /-- For $p > 0$ and $x \neq 0$, `lpRadialProj p x` has unit $\ell_p^n$ quasinorm. -/
 theorem lpQuasinorm_lpRadialProj {p : ℝ≥0∞} (hp : 0 < p) {n : ℕ} {x : Fin n → ℝ} (hx : x ≠ 0) :
     lpQuasinorm p (lpRadialProj p x) = 1 := by
   have hpos : 0 < lpQuasinorm p x := (lpQuasinorm_pos_iff hp).mpr hx
   rw [lpRadialProj_def, lpQuasinorm_smul hp, abs_of_pos (inv_pos.mpr hpos),
     inv_mul_cancel₀ hpos.ne']
+
 /-- For $p > 0$ and $x \neq 0$, `lpRadialProj p x` lies on `lpUnitSphere p n`. -/
 theorem lpRadialProj_mem_lpUnitSphere {p : ℝ≥0∞} (hp : 0 < p) {n : ℕ} {x : Fin n → ℝ}
     (hx : x ≠ 0) : lpRadialProj p x ∈ lpUnitSphere p n := lpQuasinorm_lpRadialProj hp hx
+
 /-- Positive scale invariance of the $\ell_p^n$ radial projection for $p > 0$. -/
 theorem lpRadialProj_smul_pos {p : ℝ≥0∞} (hp : 0 < p) {n : ℕ} {r : ℝ} (hr : 0 < r)
     (x : Fin n → ℝ) : lpRadialProj p (r • x) = lpRadialProj p x := by
@@ -445,10 +466,12 @@ lemma pGaussianMeasure_def (p : ℝ≥0∞) :
 
 @[simp, grind =] lemma pGaussianMeasure_top :
     pGaussianMeasure ⊤ = TauCeti.Probability.uniformMeasure (-1) 1 := by simp [pGaussianMeasure]
+
 @[simp, grind =] lemma pGaussianMeasure_of_ne_top {p : ℝ≥0∞} (hp : p ≠ ⊤) :
     pGaussianMeasure p =
       TauCeti.Probability.generalizedNormalMeasure 0 (p.toReal ^ p.toReal⁻¹) p.toReal := by
   simp [pGaussianMeasure, hp]
+
 lemma pGaussianMeasure_zero : pGaussianMeasure 0 = 0 := by
   simp [pGaussianMeasure_of_ne_top]
 
@@ -520,8 +543,10 @@ noncomputable def pGaussianPDFReal (p : ℝ≥0∞) (x : ℝ) : ℝ :=
 lemma pGaussianPDFReal_def (p : ℝ≥0∞) (x : ℝ) :
     pGaussianPDFReal p x = if p = ⊤ then if |x| ≤ 1 then (2 : ℝ)⁻¹ else 0
       else TauCeti.Probability.generalizedNormalPDFReal 0 (p.toReal ^ p.toReal⁻¹) p.toReal x := rfl
+
 @[simp, grind =] lemma pGaussianPDFReal_top (x : ℝ) :
     pGaussianPDFReal ⊤ x = if |x| ≤ 1 then (2 : ℝ)⁻¹ else 0 := by simp [pGaussianPDFReal]
+
 @[simp, grind =] lemma pGaussianPDFReal_of_ne_top {p : ℝ≥0∞} (hp : p ≠ ⊤) (x : ℝ) :
     pGaussianPDFReal p x =
       TauCeti.Probability.generalizedNormalPDFReal 0 (p.toReal ^ p.toReal⁻¹) p.toReal x := by
@@ -618,15 +643,19 @@ lemma pGaussianMoment_def (p α : ℝ≥0∞) :
 
 @[simp, grind =] lemma pGaussianMoment_top_top : pGaussianMoment ⊤ ⊤ = 1 := by
   simp [pGaussianMoment]
+
 @[simp, grind =] lemma pGaussianMoment_top_of_ne_top {p : ℝ≥0∞} (hp : p ≠ ⊤) :
     pGaussianMoment p ⊤ = 0 := by simp [pGaussianMoment, hp]
+
 @[simp, grind =] lemma pGaussianMoment_of_ne_top (p : ℝ≥0∞) {α : ℝ≥0∞} (hα : α ≠ ⊤) :
     pGaussianMoment p α =
       (rpowInvSelf p ^ α.toReal / (α.toReal + 1)) *
         Real.Gamma ((α.toReal + 1) * invExp p + 1) / Real.Gamma (invExp p + 1) := by
   simp [pGaussianMoment, hα]
+
 lemma pGaussianMoment_top_apply {α : ℝ≥0∞} (hα : α ≠ ⊤) :
     pGaussianMoment ⊤ α = (α.toReal + 1)⁻¹ := by simp [pGaussianMoment_of_ne_top _ hα]
+
 lemma pGaussianMoment_zero (p : ℝ≥0∞) : pGaussianMoment p 0 = 1 := by
   have hΓ : Real.Gamma (invExp p + 1) ≠ 0 :=
     (Real.Gamma_pos_of_pos (by linarith [invExp_nonneg p])).ne'
@@ -669,14 +698,19 @@ lemma pGaussianCov_def (p α β : ℝ≥0∞) :
     pGaussianCov p α β =
       if p = ⊤ ∧ (α = ⊤ ∨ β = ⊤) then 0
       else pGaussianMoment p (α + β) - pGaussianMoment p α * pGaussianMoment p β := rfl
+
 @[simp, grind =] lemma pGaussianCov_top_left (β : ℝ≥0∞) : pGaussianCov ⊤ ⊤ β = 0 := by
   simp [pGaussianCov]
+
 @[simp, grind =] lemma pGaussianCov_top_right (α : ℝ≥0∞) : pGaussianCov ⊤ α ⊤ = 0 := by
   simp [pGaussianCov]
+
 lemma pGaussianCov_left_top (p β : ℝ≥0∞) : pGaussianCov p ⊤ β = 0 := by
   by_cases hp : p = ⊤ <;> simp [pGaussianCov, hp]
+
 lemma pGaussianCov_right_top (p α : ℝ≥0∞) : pGaussianCov p α ⊤ = 0 := by
   by_cases hp : p = ⊤ <;> simp [pGaussianCov, hp]
+
 lemma pGaussianCov_of_ne_top (p : ℝ≥0∞) {α β : ℝ≥0∞} (hα : α ≠ ⊤) (hβ : β ≠ ⊤) :
     pGaussianCov p α β =
       pGaussianMoment p (α + β) - pGaussianMoment p α * pGaussianMoment p β := by
@@ -686,8 +720,11 @@ lemma pGaussianCov_of_ne_top (p : ℝ≥0∞) {α β : ℝ≥0∞} (hα : α ≠
 noncomputable def pGaussianVar (p α : ℝ≥0∞) : ℝ := pGaussianCov p α α
 
 lemma pGaussianVar_def (p α : ℝ≥0∞) : pGaussianVar p α = pGaussianCov p α α := rfl
+
 @[simp, grind =] lemma pGaussianVar_top_self : pGaussianVar ⊤ ⊤ = 0 := by simp [pGaussianVar]
+
 lemma pGaussianVar_top (p : ℝ≥0∞) : pGaussianVar p ⊤ = 0 := pGaussianCov_left_top p ⊤
+
 lemma pGaussianVar_of_ne_top (p : ℝ≥0∞) {α : ℝ≥0∞} (hα : α ≠ ⊤) :
     pGaussianVar p α = pGaussianMoment p (α + α) - pGaussianMoment p α * pGaussianMoment p α :=
   pGaussianCov_of_ne_top p hα hα

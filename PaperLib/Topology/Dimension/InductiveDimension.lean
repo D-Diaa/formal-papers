@@ -78,8 +78,10 @@ theorem not_ultranormalSpace_of_preconnectedSpace [PreconnectedSpace X] [T1Space
 
 /-- Positive `[Nontrivial]` witness: discrete $\mathbb{Z}$ is ultranormal. -/
 theorem ultranormalSpace_int : UltranormalSpace ℤ := inferInstance
+
 /-- Positive `[Nontrivial]` witness: `Bool` is ultranormal. -/
 theorem ultranormalSpace_bool : UltranormalSpace Bool := inferInstance
+
 /-- Negative `[Nontrivial]` witness: $\mathbb{R}$ is not ultranormal. -/
 theorem not_ultranormalSpace_real : ¬ UltranormalSpace ℝ :=
   not_ultranormalSpace_of_preconnectedSpace
@@ -118,15 +120,18 @@ class inductive HasLargeInductiveDimensionLT.{u} :
 variable (X) in
 /-- $X$ has large inductive dimension at most $n$ if `HasLargeInductiveDimensionLT X (n + 1)`. -/
 abbrev HasLargeInductiveDimensionLE (n : ℕ) : Prop := HasLargeInductiveDimensionLT X (n + 1)
+
 variable (X) in
 /-- The large inductive dimension $\mathrm{Ind}(X) \in \mathrm{WithBot}\,\mathbb{N}_\infty$. -/
 noncomputable def largeInductiveDimension : WithBot ℕ∞ :=
   sInf {n : WithBot ℕ∞ | ∀ i : ℕ, n < i → HasLargeInductiveDimensionLT X i}
+
 variable (X) in
 /-- Definitional formula for `largeInductiveDimension`. -/
 theorem largeInductiveDimension_def :
     largeInductiveDimension X =
       sInf {n : WithBot ℕ∞ | ∀ i : ℕ, n < i → HasLargeInductiveDimensionLT X i} := rfl
+
 /-- `HasLargeInductiveDimensionLT X 0` holds if and only if $X$ is empty. -/
 @[simp, grind =] theorem hasLargeInductiveDimensionLT_zero_iff :
     HasLargeInductiveDimensionLT X 0 ↔ IsEmpty X :=
@@ -160,6 +165,7 @@ theorem hasLargeInductiveDimensionLT_one_iff_ultranormalSpace :
   · obtain ⟨V, hVc, hAV, hVB⟩ := h hA hB hAB
     exact ⟨V, hVc.isOpen, hAV, hVc.isClosed.closure_eq.symm ▸ hVB,
       hVc.frontier_eq ▸ HasLargeInductiveDimensionLT.zero⟩
+
 /-- `HasLargeInductiveDimensionLE X 0` holds if and only if $X$ is ultranormal. -/
 theorem hasLargeInductiveDimensionLE_zero_iff_ultranormalSpace :
     HasLargeInductiveDimensionLE X 0 ↔ UltranormalSpace X :=
@@ -262,15 +268,18 @@ theorem HasLargeInductiveDimensionLT.mono {m n : ℕ} (hmn : m ≤ n)
 theorem HasLargeInductiveDimensionLE.mono {m n : ℕ} (hmn : m ≤ n)
     (h : HasLargeInductiveDimensionLE X m) : HasLargeInductiveDimensionLE X n :=
   HasLargeInductiveDimensionLT.mono (Nat.add_le_add_right hmn 1) h
+
 private lemma hasLargeInductiveDimensionLT_of_largeInductiveDimension_lt {n : ℕ}
     (h : largeInductiveDimension X < n) : HasLargeInductiveDimensionLT X n := by
   by_contra hn; exact h.not_ge (le_sInf fun _ ha ↦ not_lt.mp fun hlt ↦ hn (ha n hlt))
+
 /-- For $n \in \mathbb{N}$, $\mathrm{Ind}(X) \le n$ iff `HasLargeInductiveDimensionLE X n` holds. -/
 theorem largeInductiveDimension_le_iff {n : ℕ} :
     largeInductiveDimension X ≤ n ↔ HasLargeInductiveDimensionLE X n :=
   ⟨fun h ↦ hasLargeInductiveDimensionLT_of_largeInductiveDimension_lt
       (h.trans_lt (by exact_mod_cast n.lt_add_one)),
     fun h ↦ sInf_le fun _ hm ↦ HasLargeInductiveDimensionLT.mono (by simpa using hm) h⟩
+
 /-- For $n \in \mathbb{N}$, $\mathrm{Ind}(X) < n$ iff `HasLargeInductiveDimensionLT X n` holds. -/
 theorem largeInductiveDimension_lt_iff {n : ℕ} :
     largeInductiveDimension X < n ↔ HasLargeInductiveDimensionLT X n :=
@@ -278,16 +287,19 @@ theorem largeInductiveDimension_lt_iff {n : ℕ} :
     | 0 => (show largeInductiveDimension X ≤ ⊥ from
         sInf_le fun _ _ ↦ h.mono (Nat.zero_le _)).trans_lt (by simp)
     | n + 1 => (largeInductiveDimension_le_iff.mpr h).trans_lt (by exact_mod_cast n.lt_add_one)⟩
+
 /-- Exact evaluation `largeInductiveDimension X = n` from upper and negated lower bounds. -/
 theorem largeInductiveDimension_eq (n : ℕ) (hle : HasLargeInductiveDimensionLE X n)
     (hlt : ¬ HasLargeInductiveDimensionLT X n) : largeInductiveDimension X = n :=
   (largeInductiveDimension_le_iff.mpr hle).antisymm
     (not_lt.mp (largeInductiveDimension_lt_iff.not.mpr hlt))
+
 /-- The large inductive dimension of $X$ equals $\bot$ if and only if $X$ is empty. -/
 @[simp, grind =] theorem largeInductiveDimension_eq_bot :
     largeInductiveDimension X = ⊥ ↔ IsEmpty X := by
   simp_rw [← hasLargeInductiveDimensionLT_zero_iff, ← largeInductiveDimension_lt_iff,
     WithBot.lt_coe_bot.symm, bot_eq_zero', Nat.cast_zero, WithBot.coe_zero]
+
 variable (X) in
 /-- The large inductive dimension of an empty space is $\bot$. -/
 @[simp, grind =] theorem largeInductiveDimension_of_isEmpty [IsEmpty X] :
@@ -298,6 +310,7 @@ theorem largeInductiveDimension_le_zero_iff_ultranormalSpace :
     largeInductiveDimension X ≤ 0 ↔ UltranormalSpace X := by
   simpa using (largeInductiveDimension_le_iff (X := X) (n := 0)).trans
     hasLargeInductiveDimensionLE_zero_iff_ultranormalSpace
+
 /-- $\mathrm{ind}(X) \le 0$ if and only if $X$ is zero-dimensional. -/
 theorem smallInductiveDimension_le_zero_iff_zeroDimensionalSpace :
     smallInductiveDimension X ≤ 0 ↔ ZeroDimensionalSpace X := by
@@ -317,6 +330,7 @@ variable (X) in
     [DiscreteTopology X] : largeInductiveDimension X = 0 :=
   largeInductiveDimension_eq 0 inferInstance
     (hasLargeInductiveDimensionLT_zero_iff.not.mpr (not_isEmpty_of_nonempty X))
+
 variable (X) in
 /-- Every nonempty discrete topological space has small inductive dimension $0$. -/
 @[simp, grind =] theorem smallInductiveDimension_eq_zero_of_discreteTopology [Nonempty X]
@@ -326,6 +340,7 @@ variable (X) in
 
 /-- Positive `[Nontrivial]` witness: $\mathbb{Z}$ satisfies `HasLargeInductiveDimensionLE ℤ 0`. -/
 theorem hasLargeInductiveDimensionLE_int_zero : HasLargeInductiveDimensionLE ℤ 0 := inferInstance
+
 /-- Negative `[Nontrivial]` witness: $\mathbb{R}$ fails `HasLargeInductiveDimensionLE ℝ 0`. -/
 theorem not_hasLargeInductiveDimensionLE_real_zero : ¬ HasLargeInductiveDimensionLE ℝ 0 :=
   hasLargeInductiveDimensionLE_zero_iff_ultranormalSpace.not.mpr not_ultranormalSpace_real
@@ -363,6 +378,7 @@ theorem Topology.IsClosedEmbedding.hasLargeInductiveDimensionLT {f : Y → X}
 theorem Topology.IsClosedEmbedding.hasLargeInductiveDimensionLE {f : Y → X}
     (hf : IsClosedEmbedding f) {n : ℕ} (h : HasLargeInductiveDimensionLE X n) :
     HasLargeInductiveDimensionLE Y n := hf.hasLargeInductiveDimensionLT h
+
 /-- Closed embeddings do not increase `largeInductiveDimension`. -/
 theorem Topology.IsClosedEmbedding.largeInductiveDimension_le {f : Y → X}
     (hf : IsClosedEmbedding f) : largeInductiveDimension Y ≤ largeInductiveDimension X :=
@@ -372,10 +388,12 @@ theorem Topology.IsClosedEmbedding.largeInductiveDimension_le {f : Y → X}
 theorem IsClosed.hasLargeInductiveDimensionLT {s : Set X} (hs : IsClosed s) {n : ℕ}
     (h : HasLargeInductiveDimensionLT X n) : HasLargeInductiveDimensionLT s n :=
   hs.isClosedEmbedding_subtypeVal.hasLargeInductiveDimensionLT h
+
 /-- Closed subsets inherit `HasLargeInductiveDimensionLE`. -/
 theorem IsClosed.hasLargeInductiveDimensionLE {s : Set X} (hs : IsClosed s) {n : ℕ}
     (h : HasLargeInductiveDimensionLE X n) : HasLargeInductiveDimensionLE s n :=
   hs.isClosedEmbedding_subtypeVal.hasLargeInductiveDimensionLE h
+
 /-- Closed subsets satisfy $\mathrm{Ind}(s) \le \mathrm{Ind}(X)$. -/
 theorem IsClosed.largeInductiveDimension_le {s : Set X} (hs : IsClosed s) :
     largeInductiveDimension s ≤ largeInductiveDimension X :=
@@ -386,10 +404,12 @@ protected theorem Homeomorph.hasLargeInductiveDimensionLT (e : X ≃ₜ Y) (n : 
     HasLargeInductiveDimensionLT X n ↔ HasLargeInductiveDimensionLT Y n :=
   ⟨e.symm.isClosedEmbedding.hasLargeInductiveDimensionLT,
     e.isClosedEmbedding.hasLargeInductiveDimensionLT⟩
+
 /-- Homeomorphic spaces satisfy `HasLargeInductiveDimensionLE` for the same bounds. -/
 protected theorem Homeomorph.hasLargeInductiveDimensionLE (e : X ≃ₜ Y) (n : ℕ) :
     HasLargeInductiveDimensionLE X n ↔ HasLargeInductiveDimensionLE Y n :=
   e.hasLargeInductiveDimensionLT (n + 1)
+
 /-- Large inductive dimension is invariant under homeomorphisms. -/
 protected theorem Homeomorph.largeInductiveDimension_congr (e : X ≃ₜ Y) :
     largeInductiveDimension X = largeInductiveDimension Y :=
@@ -401,6 +421,7 @@ theorem Topology.IsClosedEmbedding.ultranormalSpace {f : Y → X} (hf : IsClosed
     [hX : UltranormalSpace X] : UltranormalSpace Y :=
   hasLargeInductiveDimensionLE_zero_iff_ultranormalSpace.mp <|
     hf.hasLargeInductiveDimensionLE (hasLargeInductiveDimensionLE_zero_iff_ultranormalSpace.mpr hX)
+
 /-- Ultranormality is invariant under homeomorphisms. -/
 protected theorem Homeomorph.ultranormalSpace (e : X ≃ₜ Y) :
     UltranormalSpace X ↔ UltranormalSpace Y :=
@@ -436,6 +457,7 @@ instance instZeroDimensionalSpace [ZeroDimensionalSpace X] [ZeroDimensionalSpace
 end Prod
 /-- Cantor-space witness: the product $\mathbb{N} \to \mathrm{Bool}$ is zero-dimensional. -/
 theorem zeroDimensionalSpace_cantor : ZeroDimensionalSpace (ℕ → Bool) := inferInstance
+
 /-- The Cantor space $\mathbb{N} \to \mathrm{Bool}$ has small inductive dimension $0$. -/
 @[simp, grind =] theorem smallInductiveDimension_cantor : smallInductiveDimension (ℕ → Bool) = 0 :=
   smallInductiveDimension_eq 0 zeroDimensionalSpace_cantor
@@ -463,6 +485,7 @@ theorem HasLargeInductiveDimensionLT.hasSmallInductiveDimensionLT [T1Space X] {n
 theorem HasLargeInductiveDimensionLE.hasSmallInductiveDimensionLE [T1Space X] {n : ℕ}
     (h : HasLargeInductiveDimensionLE X n) : HasSmallInductiveDimensionLE X n :=
   h.hasSmallInductiveDimensionLT
+
 /-- On any $T_1$ topological space $X$, $\mathrm{ind}(X) \le \mathrm{Ind}(X)$. -/
 theorem smallInductiveDimension_le_largeInductiveDimension [T1Space X] :
     smallInductiveDimension X ≤ largeInductiveDimension X := by
@@ -484,6 +507,7 @@ variable {ι : Type*} {Y : ι → Type*} [∀ i, TopologicalSpace (Y i)]
 @[simp, grind =] theorem sigmaMk_preimage_frontier (W : Set (Σ i, Y i)) (i : ι) :
     Sigma.mk i ⁻¹' frontier W = frontier (Sigma.mk i ⁻¹' W) :=
   isOpenMap_sigmaMk.preimage_frontier_eq_frontier_preimage continuous_sigmaMk W
+
 /-- Fiberwise membership characterization for the frontier of $W \subseteq \bigsqcup_i Y_i$. -/
 @[simp, grind =] theorem mem_frontier_sigma_iff {W : Set (Σ i, Y i)} {i : ι} {y : Y i} :
     (⟨i, y⟩ : Σ j, Y j) ∈ frontier W ↔ y ∈ frontier (Sigma.mk i ⁻¹' W) := by
@@ -509,6 +533,7 @@ def sigmaFrontierHomeomorph (W : Set (Σ i, Y i)) :
 @[simp, grind =] theorem sigmaFrontierHomeomorph_apply (W : Set (Σ i, Y i)) (i : ι) (y : Y i)
     (h : (⟨i, y⟩ : Σ j, Y j) ∈ frontier W) :
     sigmaFrontierHomeomorph W ⟨⟨i, y⟩, h⟩ = ⟨i, ⟨y, mem_frontier_sigma_iff.mp h⟩⟩ := rfl
+
 /-- Inverse evaluation of `sigmaFrontierHomeomorph`. -/
 @[simp, grind =] theorem sigmaFrontierHomeomorph_symm_apply (W : Set (Σ i, Y i)) (i : ι)
     (y : frontier (Sigma.mk i ⁻¹' W)) :
@@ -592,6 +617,7 @@ theorem largeInductiveDimension_sigma :
   · exact le_top
   · exact largeInductiveDimension_le_iff.mpr <| hasLargeInductiveDimensionLT_sigma_iff.mpr fun i ↦
       largeInductiveDimension_le_iff.mp ((le_iSup _ i).trans_eq hd)
+
 /-- The Lebesgue covering dimension of a disjoint open union is the supremum over its summands. -/
 theorem coveringDim_sigma : coveringDim (Σ i, Y i) = ⨆ i, coveringDim (Y i) := by
   refine le_antisymm ?_ (iSup_le fun _ ↦ IsClosedEmbedding.sigmaMk.coveringDim_le)
@@ -624,6 +650,7 @@ def prodDiscreteHomeomorphSigma : X × D ≃ₜ Σ _ : D, X where
 /-- Forward evaluation of `prodDiscreteHomeomorphSigma`. -/
 @[simp, grind =] theorem prodDiscreteHomeomorphSigma_apply (p : X × D) :
     prodDiscreteHomeomorphSigma X D p = ⟨p.2, p.1⟩ := rfl
+
 /-- Inverse evaluation of `prodDiscreteHomeomorphSigma`. -/
 @[simp, grind =] theorem prodDiscreteHomeomorphSigma_symm_apply (q : Σ _ : D, X) :
     (prodDiscreteHomeomorphSigma X D).symm q = (q.2, q.1) := rfl
@@ -636,24 +663,29 @@ variable [Nonempty D]
 theorem hasCoveringDimLT_prod_discrete_iff {m : ℕ} :
     HasCoveringDimLT (X × D) m ↔ HasCoveringDimLT X m := by
   rw [(prodDiscreteHomeomorphSigma X D).hasCoveringDimLT, hasCoveringDimLT_sigma_iff, forall_const]
+
 /-- Product with a nonempty discrete space preserves `HasLargeInductiveDimensionLT`. -/
 theorem hasLargeInductiveDimensionLT_prod_discrete_iff {n : ℕ} :
     HasLargeInductiveDimensionLT (X × D) n ↔ HasLargeInductiveDimensionLT X n := by
   rw [(prodDiscreteHomeomorphSigma X D).hasLargeInductiveDimensionLT,
     hasLargeInductiveDimensionLT_sigma_iff, forall_const]
+
 /-- Product with a nonempty discrete space preserves `HasSmallInductiveDimensionLT`. -/
 theorem hasSmallInductiveDimensionLT_prod_discrete_iff {n : ℕ} :
     HasSmallInductiveDimensionLT (X × D) n ↔ HasSmallInductiveDimensionLT X n := by
   rw [(prodDiscreteHomeomorphSigma X D).hasSmallInductiveDimensionLT,
     hasSmallInductiveDimensionLT_sigma_iff, forall_const]
+
 /-- Product with a nonempty discrete space preserves Lebesgue covering dimension. -/
 @[simp, grind =] theorem coveringDim_prod_discrete : coveringDim (X × D) = coveringDim X := by
   rw [(prodDiscreteHomeomorphSigma X D).coveringDim_congr, coveringDim_sigma, iSup_const]
+
 /-- Product with a nonempty discrete space preserves large inductive dimension. -/
 @[simp, grind =] theorem largeInductiveDimension_prod_discrete :
     largeInductiveDimension (X × D) = largeInductiveDimension X := by
   rw [(prodDiscreteHomeomorphSigma X D).largeInductiveDimension_congr,
     largeInductiveDimension_sigma, iSup_const]
+
 /-- Product with a nonempty discrete space preserves small inductive dimension. -/
 @[simp, grind =] theorem smallInductiveDimension_prod_discrete :
     smallInductiveDimension (X × D) = smallInductiveDimension X := by

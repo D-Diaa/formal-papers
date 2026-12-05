@@ -143,6 +143,7 @@ variable [Fintype (Projectivization F V)]
 /-- Evaluation of a premultiset `M` on a subspace `S`: sum of `M P` over all `P ≤ S`. -/
 noncomputable def Premultiset.evalSubspace (M : Premultiset F V) (S : Submodule F V) : ℤ := by
   classical exact ∑ P : Projectivization F V, if P.submodule ≤ S then M P else 0
+
 /-- Evaluation of a point multiset `M` on a subspace `S`: sum of `M P` over all `P ≤ S`. -/
 noncomputable def PointMultiset.evalSubspace (M : PointMultiset F V) (S : Submodule F V) : ℕ := by
   classical exact ∑ P : Projectivization F V, if P.submodule ≤ S then M P else 0
@@ -151,6 +152,7 @@ theorem Premultiset.evalSubspace_def (M : Premultiset F V) (S : Submodule F V)
     [DecidablePred fun P : Projectivization F V ↦ P.submodule ≤ S] :
     M.evalSubspace S = ∑ P : Projectivization F V, if P.submodule ≤ S then M P else 0 := by
   classical exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> rfl
+
 theorem PointMultiset.evalSubspace_def (M : PointMultiset F V) (S : Submodule F V)
     [DecidablePred fun P : Projectivization F V ↦ P.submodule ≤ S] :
     M.evalSubspace S = ∑ P : Projectivization F V, if P.submodule ≤ S then M P else 0 := by
@@ -158,15 +160,18 @@ theorem PointMultiset.evalSubspace_def (M : PointMultiset F V) (S : Submodule F 
 
 /-- Total cardinality of a premultiset `M`, evaluated on `⊤`. -/
 noncomputable def Premultiset.card (M : Premultiset F V) : ℤ := M.evalSubspace ⊤
+
 /-- Total cardinality of a point multiset `M`, evaluated on `⊤`. -/
 noncomputable def PointMultiset.card (M : PointMultiset F V) : ℕ := M.evalSubspace ⊤
 
 theorem Premultiset.card_def (M : Premultiset F V) : M.card = M.evalSubspace ⊤ := rfl
+
 theorem PointMultiset.card_def (M : PointMultiset F V) : M.card = M.evalSubspace ⊤ := rfl
 
 @[simp, grind =] theorem Premultiset.card_eq_sum (M : Premultiset F V) :
     M.card = ∑ P : Projectivization F V, M P := by
   classical rw [Premultiset.card_def, Premultiset.evalSubspace_def]; simp
+
 @[simp, grind =] theorem PointMultiset.card_eq_sum (M : PointMultiset F V) :
     M.card = ∑ P : Projectivization F V, M P := by
   classical rw [PointMultiset.card_def, PointMultiset.evalSubspace_def]; simp
@@ -176,6 +181,7 @@ theorem PointMultiset.card_def (M : PointMultiset F V) : M.card = M.evalSubspace
     M.toPremultiset.evalSubspace S = (M.evalSubspace S : ℤ) := by
   classical rw [Premultiset.evalSubspace_def, PointMultiset.evalSubspace_def, Nat.cast_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp
+
 @[grind =] theorem PointMultiset.toPremultiset_card (M : PointMultiset F V) :
     M.toPremultiset.card = (M.card : ℤ) := M.toPremultiset_evalSubspace ⊤
 
@@ -183,32 +189,40 @@ theorem PointMultiset.card_def (M : PointMultiset F V) : M.card = M.evalSubspace
     M.evalSubspace (⊥ : Submodule F V) = 0 := by
   classical rw [Premultiset.evalSubspace_def]
   exact Finset.sum_eq_zero fun P _ ↦ by simp [submodule_ne_bot P]
+
 @[simp] theorem PointMultiset.evalSubspace_bot (M : PointMultiset F V) :
     M.evalSubspace (⊥ : Submodule F V) = 0 := by
   classical rw [PointMultiset.evalSubspace_def]
   exact Finset.sum_eq_zero fun P _ ↦ by simp [submodule_ne_bot P]
+
 @[simp] theorem Premultiset.evalSubspace_zero (S : Submodule F V) :
     Premultiset.evalSubspace (0 : Premultiset F V) S = 0 := by
   classical rw [Premultiset.evalSubspace_def]; simp
+
 @[simp] theorem Premultiset.evalSubspace_add (M₁ M₂ : Premultiset F V) (S : Submodule F V) :
     Premultiset.evalSubspace (M₁ + M₂) S = M₁.evalSubspace S + M₂.evalSubspace S := by
   classical simp_rw [Premultiset.evalSubspace_def]; rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp
+
 @[simp] theorem Premultiset.evalSubspace_sub (M₁ M₂ : Premultiset F V) (S : Submodule F V) :
     Premultiset.evalSubspace (M₁ - M₂) S = M₁.evalSubspace S - M₂.evalSubspace S := by
   classical simp_rw [Premultiset.evalSubspace_def]; rw [← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp
+
 theorem Premultiset.evalSubspace_zsmul (z : ℤ) (M : Premultiset F V) (S : Submodule F V) :
     Premultiset.evalSubspace (z • M) S = z * M.evalSubspace S := by
   classical simp_rw [Premultiset.evalSubspace_def]; rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp
+
 @[simp] theorem PointMultiset.evalSubspace_zero (S : Submodule F V) :
     PointMultiset.evalSubspace (0 : PointMultiset F V) S = 0 := by
   classical rw [PointMultiset.evalSubspace_def]; simp
+
 @[simp] theorem PointMultiset.evalSubspace_add (M₁ M₂ : PointMultiset F V) (S : Submodule F V) :
     PointMultiset.evalSubspace (M₁ + M₂) S = M₁.evalSubspace S + M₂.evalSubspace S := by
   classical simp_rw [PointMultiset.evalSubspace_def]; rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp
+
 theorem PointMultiset.evalSubspace_nsmul (c : ℕ) (M : PointMultiset F V)
     (S : Submodule F V) : PointMultiset.evalSubspace (c • M) S = c * M.evalSubspace S := by
   classical simp_rw [PointMultiset.evalSubspace_def]; rw [Finset.mul_sum]
@@ -221,15 +235,19 @@ theorem PointMultiset.evalSubspace_mono (M : PointMultiset F V) {S T : Submodule
   simp_rw [PointMultiset.evalSubspace_def]
   exact Finset.sum_le_sum fun P _ ↦ by
     by_cases hP : P.submodule ≤ S <;> [simp [hP, hP.trans h]; simp [hP]]
+
 /-- For every subspace `S`, `M.evalSubspace S ≤ M.card`. -/
 theorem PointMultiset.evalSubspace_le_card (M : PointMultiset F V) (S : Submodule F V) :
     M.evalSubspace S ≤ M.card := M.evalSubspace_mono le_top
 
 /-- Maximum point multiplicity `γ(M)` of a point multiset `M`. -/
 def PointMultiset.maxMult (M : PointMultiset F V) : ℕ := Finset.univ.sup M
+
 theorem PointMultiset.maxMult_def (M : PointMultiset F V) : M.maxMult = Finset.univ.sup M := rfl
+
 theorem PointMultiset.le_maxMult (M : PointMultiset F V) (P : Projectivization F V) :
     M P ≤ M.maxMult := Finset.le_sup (f := M) (Finset.mem_univ P)
+
 theorem PointMultiset.maxMult_le_iff {M : PointMultiset F V} {c : ℕ} :
     M.maxMult ≤ c ↔ ∀ P : Projectivization F V, M P ≤ c := by
   rw [PointMultiset.maxMult_def, Finset.sup_le_iff]; simp
@@ -237,9 +255,11 @@ theorem PointMultiset.maxMult_le_iff {M : PointMultiset F V} {c : ℕ} :
 /-- A point multiset `M` is *spanning* if `M.evalSubspace H < M.card` for every hyperplane `H`. -/
 def PointMultiset.IsSpanning (M : PointMultiset F V) : Prop :=
   ∀ H : Submodule F V, Module.finrank F H + 1 = Module.finrank F V → M.evalSubspace H < M.card
+
 theorem PointMultiset.isSpanning_def (M : PointMultiset F V) :
     M.IsSpanning = (∀ H : Submodule F V,
       Module.finrank F H + 1 = Module.finrank F V → M.evalSubspace H < M.card) := rfl
+
 @[simp, grind =] theorem PointMultiset.isSpanning_iff {M : PointMultiset F V} :
     M.IsSpanning ↔ ∀ H : Submodule F V,
       Module.finrank F H + 1 = Module.finrank F V → M.evalSubspace H < M.card := Iff.rfl
@@ -451,6 +471,7 @@ def orthHyperplane {k : ℕ} (a : Fin k → F) : Submodule F (Fin k → F) where
 
 theorem orthHyperplane_def {k : ℕ} (a : Fin k → F) :
     (orthHyperplane a : Set (Fin k → F)) = {v | a ⬝ᵥ v = 0} := rfl
+
 @[simp, grind =] theorem mem_orthHyperplane {k : ℕ} {a v : Fin k → F} :
     v ∈ orthHyperplane a ↔ a ⬝ᵥ v = 0 := Iff.rfl
 
@@ -532,6 +553,7 @@ theorem PointMultiset.evalLinearMap_def {k : ℕ} (M : PointMultiset F (Fin k �
     M.evalLinearMap = { toFun := fun a x ↦ a ⬝ᵥ x.1.rep
                         map_add' := fun a b ↦ by ext x; exact add_dotProduct a b x.1.rep
                         map_smul' := fun c a ↦ by ext x; simp [smul_dotProduct] } := rfl
+
 @[simp, grind =] theorem PointMultiset.evalLinearMap_apply {k : ℕ}
     (M : PointMultiset F (Fin k → F)) (a : Fin k → F) (x : M.Coord) :
     M.evalLinearMap a x = a ⬝ᵥ x.1.rep := rfl
@@ -539,8 +561,10 @@ theorem PointMultiset.evalLinearMap_def {k : ℕ} (M : PointMultiset F (Fin k �
 /-- The linear code `M.toLinearCode : LinearCode F M.Coord` associated to `M`. -/
 noncomputable def PointMultiset.toLinearCode {k : ℕ} (M : PointMultiset F (Fin k → F)) :
     LinearCode F M.Coord := LinearMap.range M.evalLinearMap
+
 theorem PointMultiset.toLinearCode_def {k : ℕ} (M : PointMultiset F (Fin k → F)) :
     M.toLinearCode = LinearMap.range M.evalLinearMap := rfl
+
 @[simp, grind =] theorem PointMultiset.mem_toLinearCode {k : ℕ} (M : PointMultiset F (Fin k → F))
     {w : M.Coord → F} :
     w ∈ M.toLinearCode ↔ ∃ a : Fin k → F, M.evalLinearMap a = w := LinearMap.mem_range
@@ -549,6 +573,7 @@ theorem PointMultiset.toLinearCode_def {k : ℕ} (M : PointMultiset F (Fin k →
 noncomputable def PointMultiset.toFinLinearCode {k : ℕ} [Fintype (Projectivization F (Fin k → F))]
     (M : PointMultiset F (Fin k → F)) : LinearCode F (Fin M.card) :=
   reindex M.toLinearCode (Fintype.equivFinOfCardEq M.card_coord).symm
+
 theorem PointMultiset.toFinLinearCode_def {k : ℕ} [Fintype (Projectivization F (Fin k → F))]
     (M : PointMultiset F (Fin k → F)) :
     M.toFinLinearCode = reindex M.toLinearCode (Fintype.equivFinOfCardEq M.card_coord).symm := rfl
@@ -662,6 +687,7 @@ noncomputable def multisetOfCols {k : ℕ} {ι : Type*} [Fintype ι] (G : Matrix
     PointMultiset F (Fin k → F) := by
   classical exact fun P ↦ (Finset.univ.filter fun j : ι ↦
     ∃ h : G.col j ≠ 0, Projectivization.mk F (G.col j) h = P).card
+
 theorem multisetOfCols_def {k : ℕ} {ι : Type*} [Fintype ι] (G : Matrix (Fin k) ι F)
     (P : Projectivization F (Fin k → F)) :
     multisetOfCols G P = by
@@ -769,6 +795,7 @@ theorem Premultiset.isGeomSO_two_smul (M : Premultiset (ZMod 2) V) :
   rw [Premultiset.isGeomSO_iff]; refine ⟨fun _ _ ↦ ?_, fun _ _ ↦ ?_⟩ <;>
   · rw [Premultiset.card_def, Premultiset.evalSubspace_zsmul, Premultiset.evalSubspace_zsmul,
       Int.ModEq]; omega
+
 theorem Premultiset.isGeomSO_zero : Premultiset.IsGeomSO (0 : Premultiset (ZMod 2) V) := by
   rw [Premultiset.isGeomSO_iff]; exact ⟨fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩
 

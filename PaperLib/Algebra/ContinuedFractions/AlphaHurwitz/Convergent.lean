@@ -49,18 +49,22 @@ private lemma mul_simpStepMatrix_entries (M : Matrix (Fin 2) (Fin 2) GaussianInt
     (M * simpStepMatrix b) 0 0 = b * M 0 0 + M 0 1 ∧ (M * simpStepMatrix b) 0 1 = M 0 0 ∧
       (M * simpStepMatrix b) 1 0 = b * M 1 0 + M 1 1 ∧ (M * simpStepMatrix b) 1 1 = M 1 0 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
+
 private lemma mulVec_pair (M : Matrix (Fin 2) (Fin 2) GaussianInt) (b : GaussianInt) :
     M *ᵥ ![b, 1] = ![b * M 0 0 + M 0 1, b * M 1 0 + M 1 1] := funext fun i ↦ by
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, mul_comm]
+
 private lemma cassini_of_det {M : Matrix (Fin 2) (Fin 2) GaussianInt} {n : ℕ}
     (hdet : M.det = (-1 : GaussianInt) ^ (n + 1)) :
     M 1 0 * M 0 1 - M 1 1 * M 0 0 = (-1 : GaussianInt) ^ n := by
   rw [Matrix.det_fin_two, pow_succ] at hdet; linear_combination -hdet
+
 private lemma isCoprime_of_cassini {p p' q q' : GaussianInt} {n : ℕ}
     (hcas : q * p' - q' * p = (-1 : GaussianInt) ^ n) : IsCoprime p q :=
   ⟨-((-1 : GaussianInt) ^ n * q'), (-1 : GaussianInt) ^ n * p', by
     have hunit : ((-1 : GaussianInt) ^ n) * ((-1 : GaussianInt) ^ n) = 1 := by rw [← mul_pow]; simp
     linear_combination (-1 : GaussianInt) ^ n * hcas + hunit⟩
+
 private lemma list_ofFn_snoc {β : Type*} {n : ℕ} (a : Fin n → β) (b : β) :
     List.ofFn (Fin.snoc a b) = List.ofFn a ++ [b] := by
   refine List.ext_getElem (by simp) fun i h₁ _ ↦ ?_
@@ -72,10 +76,12 @@ private lemma list_ofFn_snoc {β : Type*} {n : ℕ} (a : Fin n → β) (b : β) 
   · obtain rfl : i = n := by omega
     rw [List.getElem_append_right (by simp)]
     simp [show (⟨i, hi_lt⟩ : Fin (i + 1)) = Fin.last i from rfl]
+
 private lemma one_le_norm_of_ne_zero {a : GaussianInt} (ha : a ≠ 0) : 1 ≤ ‖(a : ℂ)‖ := by
   have hsq : (1 : ℝ) ≤ ‖(a : ℂ)‖ ^ 2 := by
     rw [HurwitzContFract.norm_toComplex_sq_eq_norm]; exact_mod_cast GaussianInt.norm_pos.mpr ha
   nlinarith [norm_nonneg (a : ℂ)]
+
 private lemma norm_mul_inv_sub_eq {b : GaussianInt} {w : ℂ} (hw : w ≠ 0) :
     ‖w‖ * ‖w⁻¹ - (b : ℂ)‖ = ‖1 - (b : ℂ) * w‖ := by
   rw [← norm_mul, show w * (w⁻¹ - (b : ℂ)) = 1 - (b : ℂ) * w by
@@ -95,11 +101,13 @@ private lemma norm_le_of_div_mem_square {α : ℝ × ℝ} (hα : α ∈ admissib
       ← HurwitzContFract.norm_toComplex_sq_eq_norm]
     nlinarith [norm_nonneg (a : ℂ), norm_nonneg (b : ℂ)]
   exact_mod_cast hsq
+
 private lemma norm_div_eq_one_of_norm_eq {a b : GaussianInt} (hb : b ≠ 0) (heq : a.norm = b.norm) :
     ‖(a : ℂ) / (b : ℂ)‖ = 1 := by
   rw [norm_div, HurwitzContFract.norm_toComplex_eq_sqrt_norm,
     HurwitzContFract.norm_toComplex_eq_sqrt_norm, heq]
   exact div_self (Real.sqrt_pos.mpr (by exact_mod_cast GaussianInt.norm_pos.mpr hb)).ne'
+
 private lemma re_div_gaussianInt_eq (a b : GaussianInt) (hb : b ≠ 0) :
     ((a : ℂ) / (b : ℂ)).re = ((a * star b).re : ℝ) / (b.norm : ℝ) := by
   have hbC : (b : ℂ) ≠ 0 := GaussianInt.toComplex_eq_zero.not.mpr hb
@@ -110,6 +118,7 @@ private lemma re_div_gaussianInt_eq (a b : GaussianInt) (hb : b ≠ 0) :
   have hdiv : (a : ℂ) / (b : ℂ) = ((a * star b : GaussianInt) : ℂ) / ((b.norm : ℝ) : ℂ) := by
     rw [div_eq_div_iff hbC hbn, ← hmul, GaussianInt.toComplex_mul]; ring
   rw [hdiv, Complex.div_ofReal_re, ← GaussianInt.intCast_re]
+
 private lemma exists_iterate_gaussMap_eq_zero_of_div {α : ℝ × ℝ} (hα : α ∈ admissibleSet)
     (m : ℕ) : ∀ a b : GaussianInt, (a.norm + b.norm).toNat = m → b ≠ 0 →
       (a : ℂ) / (b : ℂ) ∈ square α →
@@ -174,91 +183,123 @@ theorem isGaussianRational_iff_exists_rem_eq_zero {α : ℝ × ℝ} (hα : α �
 /-- Transfer matrix $M([0, a_1, \dots, a_n]) \in M_2(\mathbb{Z}[i])$ for a finite prefix. -/
 def prefixMatrix (n : ℕ) (a : Fin n → GaussianInt) : Matrix (Fin 2) (Fin 2) GaussianInt :=
   continuantMatrix (0 :: List.ofFn a)
+
 /-- Numerator $p_n(a)$ of `prefixMatrix n a`. -/
 def prefixNum (n : ℕ) (a : Fin n → GaussianInt) : GaussianInt := prefixMatrix n a 0 0
+
 /-- Previous numerator $p_{n-1}(a)$ of `prefixMatrix n a`. -/
 def prefixPrevNum (n : ℕ) (a : Fin n → GaussianInt) : GaussianInt := prefixMatrix n a 0 1
+
 /-- Denominator $q_n(a)$ of `prefixMatrix n a`. -/
 def prefixDen (n : ℕ) (a : Fin n → GaussianInt) : GaussianInt := prefixMatrix n a 1 0
+
 /-- Previous denominator $q_{n-1}(a)$ of `prefixMatrix n a`. -/
 def prefixPrevDen (n : ℕ) (a : Fin n → GaussianInt) : GaussianInt := prefixMatrix n a 1 1
 
 theorem prefixMatrix_def (n : ℕ) (a : Fin n → GaussianInt) :
     prefixMatrix n a = continuantMatrix (0 :: List.ofFn a) := rfl
+
 theorem prefixNum_def (n : ℕ) (a : Fin n → GaussianInt) :
     prefixNum n a = prefixMatrix n a 0 0 := rfl
+
 theorem prefixPrevNum_def (n : ℕ) (a : Fin n → GaussianInt) :
     prefixPrevNum n a = prefixMatrix n a 0 1 := rfl
+
 theorem prefixDen_def (n : ℕ) (a : Fin n → GaussianInt) :
     prefixDen n a = prefixMatrix n a 1 0 := rfl
+
 theorem prefixPrevDen_def (n : ℕ) (a : Fin n → GaussianInt) :
     prefixPrevDen n a = prefixMatrix n a 1 1 := rfl
+
 /-- `AlphaHurwitzContFract.prefixMatrix` coincides with `HurwitzContFract.prefixMatrix`. -/
 theorem prefixMatrix_eq_hurwitz (n : ℕ) (a : Fin n → GaussianInt) :
     prefixMatrix n a = HurwitzContFract.prefixMatrix n a := by
   rw [prefixMatrix_def, HurwitzContFract.prefixMatrix_def]
+
 private lemma prefixNum_eq_hurwitz (n : ℕ) (a : Fin n → GaussianInt) :
     prefixNum n a = HurwitzContFract.prefixNum n a := by
   rw [prefixNum_def, HurwitzContFract.prefixNum_def, prefixMatrix_eq_hurwitz]
+
 private lemma prefixPrevNum_eq_hurwitz (n : ℕ) (a : Fin n → GaussianInt) :
     prefixPrevNum n a = HurwitzContFract.prefixPrevNum n a := by
   rw [prefixPrevNum_def, HurwitzContFract.prefixPrevNum_def, prefixMatrix_eq_hurwitz]
+
 private lemma prefixDen_eq_hurwitz (n : ℕ) (a : Fin n → GaussianInt) :
     prefixDen n a = HurwitzContFract.prefixDen n a := by
   rw [prefixDen_def, HurwitzContFract.prefixDen_def, prefixMatrix_eq_hurwitz]
+
 private lemma prefixPrevDen_eq_hurwitz (n : ℕ) (a : Fin n → GaussianInt) :
     prefixPrevDen n a = HurwitzContFract.prefixPrevDen n a := by
   rw [prefixPrevDen_def, HurwitzContFract.prefixPrevDen_def, prefixMatrix_eq_hurwitz]
+
 theorem prefixMatrix_zero (a : Fin 0 → GaussianInt) : prefixMatrix 0 a = simpStepMatrix 0 := by
   rw [prefixMatrix_eq_hurwitz, HurwitzContFract.prefixMatrix_zero]
+
 @[simp, grind =] theorem prefixNum_zero (a : Fin 0 → GaussianInt) : prefixNum 0 a = 0 := by
   rw [prefixNum_eq_hurwitz, HurwitzContFract.prefixNum_zero]
+
 @[simp, grind =] theorem prefixPrevNum_zero (a : Fin 0 → GaussianInt) : prefixPrevNum 0 a = 1 := by
   rw [prefixPrevNum_eq_hurwitz, HurwitzContFract.prefixPrevNum_zero]
+
 @[simp, grind =] theorem prefixDen_zero (a : Fin 0 → GaussianInt) : prefixDen 0 a = 1 := by
   rw [prefixDen_eq_hurwitz, HurwitzContFract.prefixDen_zero]
+
 @[simp, grind =] theorem prefixPrevDen_zero (a : Fin 0 → GaussianInt) : prefixPrevDen 0 a = 0 := by
   rw [prefixPrevDen_eq_hurwitz, HurwitzContFract.prefixPrevDen_zero]
+
 theorem prefixMatrix_one (a : Fin 1 → GaussianInt) :
     prefixMatrix 1 a = simpStepMatrix 0 * simpStepMatrix (a 0) := by
   rw [prefixMatrix_eq_hurwitz, HurwitzContFract.prefixMatrix_one]
+
 @[simp, grind =] theorem prefixNum_one (a : Fin 1 → GaussianInt) : prefixNum 1 a = 1 := by
   rw [prefixNum_eq_hurwitz, HurwitzContFract.prefixNum_one]
+
 @[simp, grind =] theorem prefixPrevNum_one (a : Fin 1 → GaussianInt) : prefixPrevNum 1 a = 0 := by
   rw [prefixPrevNum_eq_hurwitz, HurwitzContFract.prefixPrevNum_one]
+
 @[simp, grind =] theorem prefixDen_one (a : Fin 1 → GaussianInt) : prefixDen 1 a = a 0 := by
   rw [prefixDen_eq_hurwitz, HurwitzContFract.prefixDen_one]
+
 @[simp, grind =] theorem prefixPrevDen_one (a : Fin 1 → GaussianInt) : prefixPrevDen 1 a = 1 := by
   rw [prefixPrevDen_eq_hurwitz, HurwitzContFract.prefixPrevDen_one]
+
 theorem prefixMatrix_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) :
     prefixMatrix (n + 1) (Fin.snoc a b) = prefixMatrix n a * simpStepMatrix b := by
   rw [prefixMatrix_eq_hurwitz, prefixMatrix_eq_hurwitz, HurwitzContFract.prefixMatrix_snoc]
+
 theorem prefixNum_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) :
     prefixNum (n + 1) (Fin.snoc a b) = b * prefixNum n a + prefixPrevNum n a := by
   rw [prefixNum_eq_hurwitz, prefixNum_eq_hurwitz, prefixPrevNum_eq_hurwitz,
     HurwitzContFract.prefixNum_snoc]
+
 @[simp, grind =] theorem prefixPrevNum_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) :
     prefixPrevNum (n + 1) (Fin.snoc a b) = prefixNum n a := by
   rw [prefixPrevNum_eq_hurwitz, prefixNum_eq_hurwitz, HurwitzContFract.prefixPrevNum_snoc]
+
 theorem prefixDen_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) :
     prefixDen (n + 1) (Fin.snoc a b) = b * prefixDen n a + prefixPrevDen n a := by
   rw [prefixDen_eq_hurwitz, prefixDen_eq_hurwitz, prefixPrevDen_eq_hurwitz,
     HurwitzContFract.prefixDen_snoc]
+
 @[simp, grind =] theorem prefixPrevDen_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) :
     prefixPrevDen (n + 1) (Fin.snoc a b) = prefixDen n a := by
   rw [prefixPrevDen_eq_hurwitz, prefixDen_eq_hurwitz, HurwitzContFract.prefixPrevDen_snoc]
+
 theorem prefixMatrix_mulVec {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) :
     prefixMatrix n a *ᵥ ![b, 1] =
       ![prefixNum (n + 1) (Fin.snoc a b), prefixDen (n + 1) (Fin.snoc a b)] := by
   rw [prefixMatrix_eq_hurwitz, prefixNum_eq_hurwitz, prefixDen_eq_hurwitz,
     HurwitzContFract.prefixMatrix_mulVec]
+
 @[simp] theorem det_prefixMatrix (n : ℕ) (a : Fin n → GaussianInt) :
     (prefixMatrix n a).det = (-1 : GaussianInt) ^ (n + 1) := by
   rw [prefixMatrix_eq_hurwitz, HurwitzContFract.det_prefixMatrix]
+
 /-- **Cassini determinant identity for finite prefixes**: `qₙ pₙ₋₁ - qₙ₋₁ pₙ = (-1)ⁿ`. -/
 theorem prefixDen_mul_prefixPrevNum_sub (n : ℕ) (a : Fin n → GaussianInt) :
     prefixDen n a * prefixPrevNum n a - prefixPrevDen n a * prefixNum n a =
       (-1 : GaussianInt) ^ n := cassini_of_det (det_prefixMatrix n a)
+
 /-- Finite-prefix numerator and denominator are Bézout-coprime in `ℤ[i]`. -/
 theorem isCoprime_prefixNum_prefixDen (n : ℕ) (a : Fin n → GaussianInt) :
     IsCoprime (prefixNum n a) (prefixDen n a) :=
@@ -267,40 +308,57 @@ theorem isCoprime_prefixNum_prefixDen (n : ℕ) (a : Fin n → GaussianInt) :
 /-- Transfer matrix $M([a_{\alpha, 0}(z), \dots, a_{\alpha, n}(z)]) \in M_2(\mathbb{Z}[i])$. -/
 noncomputable def convMatrix (α : ℝ × ℝ) (z : ℂ) (n : ℕ) : Matrix (Fin 2) (Fin 2) GaussianInt :=
   continuantMatrix (List.ofFn fun i : Fin (n + 1) ↦ digit α z i.1)
+
 /-- The `n`-th $\alpha$-Hurwitz convergent numerator $p_{\alpha, n}(z) \in \mathbb{Z}[i]$. -/
 noncomputable def convNum (α : ℝ × ℝ) (z : ℂ) (n : ℕ) : GaussianInt := convMatrix α z n 0 0
+
 /-- Previous convergent numerator $p_{\alpha, n-1}(z) \in \mathbb{Z}[i]$ ($p_{-1} = 1$). -/
 noncomputable def convPrevNum (α : ℝ × ℝ) (z : ℂ) (n : ℕ) : GaussianInt := convMatrix α z n 0 1
+
 /-- The `n`-th $\alpha$-Hurwitz convergent denominator $q_{\alpha, n}(z) \in \mathbb{Z}[i]$. -/
 noncomputable def convDen (α : ℝ × ℝ) (z : ℂ) (n : ℕ) : GaussianInt := convMatrix α z n 1 0
+
 /-- Previous convergent denominator $q_{\alpha, n-1}(z) \in \mathbb{Z}[i]$ ($q_{-1} = 0$). -/
 noncomputable def convPrevDen (α : ℝ × ℝ) (z : ℂ) (n : ℕ) : GaussianInt := convMatrix α z n 1 1
+
 /-- The `n`-th $\alpha$-Hurwitz convergent $p_{\alpha, n}(z) / q_{\alpha, n}(z) \in \mathbb{C}$. -/
 noncomputable def convergent (α : ℝ × ℝ) (z : ℂ) (n : ℕ) : ℂ :=
   (convNum α z n : ℂ) / (convDen α z n : ℂ)
 
 theorem convMatrix_def (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     convMatrix α z n = continuantMatrix (List.ofFn fun i : Fin (n + 1) ↦ digit α z i.1) := rfl
+
 theorem convNum_def (α : ℝ × ℝ) (z : ℂ) (n : ℕ) : convNum α z n = convMatrix α z n 0 0 := rfl
+
 theorem convPrevNum_def (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     convPrevNum α z n = convMatrix α z n 0 1 := rfl
+
 theorem convDen_def (α : ℝ × ℝ) (z : ℂ) (n : ℕ) : convDen α z n = convMatrix α z n 1 0 := rfl
+
 theorem convPrevDen_def (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     convPrevDen α z n = convMatrix α z n 1 1 := rfl
+
 theorem convergent_def (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     convergent α z n = (convNum α z n : ℂ) / (convDen α z n : ℂ) := rfl
+
 theorem convMatrix_zero (α : ℝ × ℝ) (z : ℂ) :
     convMatrix α z 0 = simpStepMatrix (digit α z 0) := by simp [convMatrix_def]
+
 theorem convNum_zero (α : ℝ × ℝ) (z : ℂ) : convNum α z 0 = digit α z 0 := by
   rw [convNum_def, convMatrix_zero, simpStepMatrix_zero_zero]
+
 @[simp, grind =] theorem convPrevNum_zero (α : ℝ × ℝ) (z : ℂ) : convPrevNum α z 0 = 1 := by
   rw [convPrevNum_def, convMatrix_zero, simpStepMatrix_zero_one]
+
 @[simp, grind =] theorem convDen_zero (α : ℝ × ℝ) (z : ℂ) : convDen α z 0 = 1 := by
   rw [convDen_def, convMatrix_zero, simpStepMatrix_one_zero]
+
 @[simp, grind =] theorem convPrevDen_zero (α : ℝ × ℝ) (z : ℂ) : convPrevDen α z 0 = 0 := by
   rw [convPrevDen_def, convMatrix_zero, simpStepMatrix_one_one]
+
 theorem convergent_zero (α : ℝ × ℝ) (z : ℂ) : convergent α z 0 = (digit α z 0 : ℂ) := by
   rw [convergent_def, convNum_zero, convDen_zero, GaussianInt.toComplex_one, div_one]
+
 /-- Multiplicative step recurrence `convMatrix α z (n + 1) = convMatrix α z n * S(aₙ₊₁)`. -/
 theorem convMatrix_succ (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     convMatrix α z (n + 1) = convMatrix α z n * simpStepMatrix (digit α z (n + 1)) := by
@@ -309,45 +367,58 @@ theorem convMatrix_succ (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     funext fun i ↦ Fin.lastCases (by simp) (fun j ↦ by simp [Fin.snoc_castSucc]) i
   rw [convMatrix_def, convMatrix_def, hsnoc, list_ofFn_snoc, continuantMatrix_append,
     continuantMatrix_singleton]
+
 theorem convNum_succ (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     convNum α z (n + 1) = digit α z (n + 1) * convNum α z n + convPrevNum α z n := by
   rw [convNum_def, convMatrix_succ]; exact (mul_simpStepMatrix_entries _ _).1
+
 @[simp, grind =] theorem convPrevNum_succ (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     convPrevNum α z (n + 1) = convNum α z n := by
   rw [convPrevNum_def, convMatrix_succ]; exact (mul_simpStepMatrix_entries _ _).2.1
+
 theorem convDen_succ (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     convDen α z (n + 1) = digit α z (n + 1) * convDen α z n + convPrevDen α z n := by
   rw [convDen_def, convMatrix_succ]; exact (mul_simpStepMatrix_entries _ _).2.2.1
+
 @[simp, grind =] theorem convPrevDen_succ (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     convPrevDen α z (n + 1) = convDen α z n := by
   rw [convPrevDen_def, convMatrix_succ]; exact (mul_simpStepMatrix_entries _ _).2.2.2
+
 theorem convMatrix_mulVec (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     convMatrix α z n *ᵥ ![digit α z (n + 1), 1] =
       ![convNum α z (n + 1), convDen α z (n + 1)] := by
   rw [mulVec_pair, convNum_succ, convDen_succ]; rfl
+
 /-- On `square α`, `convMatrix α z n` agrees with `prefixMatrix n` of positive-index digits. -/
 theorem convMatrix_eq_prefixMatrix {α : ℝ × ℝ} {z : ℂ} (hz : z ∈ square α) (n : ℕ) :
     convMatrix α z n = prefixMatrix n (fun i : Fin n ↦ digit α z (i.1 + 1)) := by
   rw [convMatrix_def, prefixMatrix_def, List.ofFn_succ]
   simp only [Fin.val_zero, Fin.val_succ, mem_square_iff_round_eq_zero.mp hz, digit_zero]
+
 theorem convNum_eq_prefixNum {α : ℝ × ℝ} {z : ℂ} (hz : z ∈ square α) (n : ℕ) :
     convNum α z n = prefixNum n (fun i : Fin n ↦ digit α z (i.1 + 1)) := by
   rw [convNum_def, convMatrix_eq_prefixMatrix hz, ← prefixNum_def]
+
 theorem convPrevNum_eq_prefixPrevNum {α : ℝ × ℝ} {z : ℂ} (hz : z ∈ square α) (n : ℕ) :
     convPrevNum α z n = prefixPrevNum n (fun i : Fin n ↦ digit α z (i.1 + 1)) := by
   rw [convPrevNum_def, convMatrix_eq_prefixMatrix hz, ← prefixPrevNum_def]
+
 theorem convDen_eq_prefixDen {α : ℝ × ℝ} {z : ℂ} (hz : z ∈ square α) (n : ℕ) :
     convDen α z n = prefixDen n (fun i : Fin n ↦ digit α z (i.1 + 1)) := by
   rw [convDen_def, convMatrix_eq_prefixMatrix hz, ← prefixDen_def]
+
 theorem convPrevDen_eq_prefixPrevDen {α : ℝ × ℝ} {z : ℂ} (hz : z ∈ square α) (n : ℕ) :
     convPrevDen α z n = prefixPrevDen n (fun i : Fin n ↦ digit α z (i.1 + 1)) := by
   rw [convPrevDen_def, convMatrix_eq_prefixMatrix hz, ← prefixPrevDen_def]
+
 private def shiftMatrix (a : GaussianInt) : Matrix (Fin 2) (Fin 2) GaussianInt :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => 1 | 0, 1 => a | 1, 0 => 0 | 1, 1 => 1
+
 private lemma shiftMatrix_mul_entries (a : GaussianInt) (M : Matrix (Fin 2) (Fin 2) GaussianInt) :
     (shiftMatrix a * M) 0 0 = M 0 0 + a * M 1 0 ∧ (shiftMatrix a * M) 0 1 = M 0 1 + a * M 1 1 ∧
       (shiftMatrix a * M) 1 0 = M 1 0 ∧ (shiftMatrix a * M) 1 1 = M 1 1 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [shiftMatrix, Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma convMatrix_add_gaussianInt (α : ℝ × ℝ) (z : ℂ) (a : GaussianInt) :
     ∀ n : ℕ, convMatrix α (z + (a : ℂ)) n = shiftMatrix a * convMatrix α z n
   | 0 => by
@@ -357,49 +428,63 @@ private lemma convMatrix_add_gaussianInt (α : ℝ × ℝ) (z : ℂ) (a : Gaussi
   | n + 1 => by
     rw [convMatrix_succ, convMatrix_succ, digit_add_gaussianInt_succ,
       convMatrix_add_gaussianInt α z a n, Matrix.mul_assoc]
+
 @[simp, grind =] theorem convDen_add_gaussianInt (α : ℝ × ℝ) (z : ℂ) (a : GaussianInt) (n : ℕ) :
     convDen α (z + (a : ℂ)) n = convDen α z n := by
   rw [convDen_def, convMatrix_add_gaussianInt]; exact (shiftMatrix_mul_entries a _).2.2.1
+
 @[simp, grind =] theorem convPrevDen_add_gaussianInt (α : ℝ × ℝ) (z : ℂ) (a : GaussianInt)
     (n : ℕ) : convPrevDen α (z + (a : ℂ)) n = convPrevDen α z n := by
   rw [convPrevDen_def, convMatrix_add_gaussianInt]; exact (shiftMatrix_mul_entries a _).2.2.2
+
 theorem convNum_add_gaussianInt (α : ℝ × ℝ) (z : ℂ) (a : GaussianInt) (n : ℕ) :
     convNum α (z + (a : ℂ)) n = convNum α z n + a * convDen α z n := by
   rw [convNum_def, convMatrix_add_gaussianInt]; exact (shiftMatrix_mul_entries a _).1
+
 theorem convPrevNum_add_gaussianInt (α : ℝ × ℝ) (z : ℂ) (a : GaussianInt) (n : ℕ) :
     convPrevNum α (z + (a : ℂ)) n = convPrevNum α z n + a * convPrevDen α z n := by
   rw [convPrevNum_def, convMatrix_add_gaussianInt]; exact (shiftMatrix_mul_entries a _).2.1
+
 theorem convergent_add_gaussianInt {α : ℝ × ℝ} {z : ℂ} {n : ℕ} (hq : convDen α z n ≠ 0)
     (a : GaussianInt) : convergent α (z + (a : ℂ)) n = convergent α z n + (a : ℂ) := by
   have hqC : (convDen α z n : ℂ) ≠ 0 := GaussianInt.toComplex_eq_zero.not.mpr hq
   rw [convergent_def, convergent_def, convNum_add_gaussianInt, convDen_add_gaussianInt,
     GaussianInt.toComplex_add, GaussianInt.toComplex_mul, add_div, mul_div_cancel_right₀ _ hqC]
+
 @[simp] theorem det_convMatrix (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     (convMatrix α z n).det = (-1 : GaussianInt) ^ (n + 1) := by
   rw [convMatrix_def, det_continuantMatrix, List.length_ofFn]
+
 /-- **Euler–Cassini determinant identity**: `qₙ pₙ₋₁ - qₙ₋₁ pₙ = (-1)ⁿ`. -/
 theorem convDen_mul_convPrevNum_sub (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     convDen α z n * convPrevNum α z n - convPrevDen α z n * convNum α z n =
       (-1 : GaussianInt) ^ n := cassini_of_det (det_convMatrix α z n)
+
 /-- Every convergent pair `(pₙ(z), qₙ(z))` is Bézout-coprime in `ℤ[i]`. -/
 theorem isCoprime_convNum_convDen (α : ℝ × ℝ) (z : ℂ) (n : ℕ) :
     IsCoprime (convNum α z n) (convDen α z n) :=
   isCoprime_of_cassini (convDen_mul_convPrevNum_sub α z n)
+
 @[simp↓, grind =] theorem convMatrix_half_half (z : ℂ) (n : ℕ) :
     convMatrix (1 / 2, 1 / 2) z n = HurwitzContFract.convMatrix z n := by
   rw [convMatrix_def, HurwitzContFract.convMatrix_def]; simp only [digit_half_half]
+
 @[simp↓, grind =] theorem convNum_half_half (z : ℂ) (n : ℕ) :
     convNum (1 / 2, 1 / 2) z n = HurwitzContFract.convNum z n := by
   rw [convNum_def, HurwitzContFract.convNum_def, convMatrix_half_half]
+
 @[simp↓, grind =] theorem convPrevNum_half_half (z : ℂ) (n : ℕ) :
     convPrevNum (1 / 2, 1 / 2) z n = HurwitzContFract.convPrevNum z n := by
   rw [convPrevNum_def, HurwitzContFract.convPrevNum_def, convMatrix_half_half]
+
 @[simp↓, grind =] theorem convDen_half_half (z : ℂ) (n : ℕ) :
     convDen (1 / 2, 1 / 2) z n = HurwitzContFract.convDen z n := by
   rw [convDen_def, HurwitzContFract.convDen_def, convMatrix_half_half]
+
 @[simp↓, grind =] theorem convPrevDen_half_half (z : ℂ) (n : ℕ) :
     convPrevDen (1 / 2, 1 / 2) z n = HurwitzContFract.convPrevDen z n := by
   rw [convPrevDen_def, HurwitzContFract.convPrevDen_def, convMatrix_half_half]
+
 @[simp↓, grind =] theorem convergent_half_half (z : ℂ) (n : ℕ) :
     convergent (1 / 2, 1 / 2) z n = HurwitzContFract.convergent z n := by
   rw [convergent_def, HurwitzContFract.convergent_def, convNum_half_half, convDen_half_half]
@@ -577,10 +662,12 @@ private lemma rem_inv_rem_zero {α : ℝ × ℝ} {z : ℂ} (h0 : rem α z 0 ≠ 
     ∀ j : ℕ, rem α (rem α z 0)⁻¹ j = rem α z (j + 1)
   | 0 => by rw [rem_zero, rem_succ, gaussMap_of_ne_zero α h0]
   | j + 1 => by rw [rem_succ, rem_inv_rem_zero h0 j, ← rem_succ]
+
 private lemma digit_inv_rem_zero {α : ℝ × ℝ} {z : ℂ} (h0 : rem α z 0 ≠ 0) :
     ∀ j : ℕ, digit α (rem α z 0)⁻¹ j = digit α z (j + 1)
   | 0 => by rw [digit_zero, digit_succ_of_ne_zero h0]
   | j + 1 => by rw [digit_succ, digit_succ, rem_inv_rem_zero h0 j]
+
 private lemma list_ofFn_eq {β : Type*} {m₁ m₂ : ℕ} (hm : m₁ = m₂)
     {f : Fin m₁ → β} {g : Fin m₂ → β}
     (hfg : ∀ (i : ℕ) (h1 : i < m₁) (h2 : i < m₂), f ⟨i, h1⟩ = g ⟨i, h2⟩) :
@@ -654,16 +741,20 @@ theorem convergent_eq_cfEval :
 /-- The unique irrational corner `(1 - √3 / 2, 1 / 2) ∈ D \ D°` where two-step contraction
 fails and convergent denominators vanish periodically. -/
 noncomputable def excludedCorner : ℝ × ℝ := (1 - Real.sqrt 3 / 2, 1 / 2)
+
 theorem excludedCorner_def : excludedCorner = (1 - Real.sqrt 3 / 2, 1 / 2) := rfl
+
 private lemma sqrt_three_bounds : (1 : ℝ) < Real.sqrt 3 ∧ Real.sqrt 3 < 2 :=
   ⟨by rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num),
    by rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
       exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)⟩
+
 theorem excludedCorner_mem_admissibleSet : excludedCorner ∈ admissibleSet := by
   rw [excludedCorner_def, mem_admissibleSet_iff]
   have hsq : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have ⟨h1, _⟩ := sqrt_three_bounds
   refine ⟨?_, ?_, ?_, ?_⟩ <;> dsimp only <;> nlinarith
+
 theorem excludedCorner_fst_not_rat : ¬ ∃ q : ℚ, (q : ℝ) = excludedCorner.1 := by
   rintro ⟨q, hq⟩; rw [excludedCorner_def] at hq
   set r : ℚ := 2 * (1 - q)
@@ -1028,6 +1119,7 @@ theorem corner_growth_failure_two_fifths_one_fifth :
     (eq_convergent_of_rem_eq_zero hprev hr3).2.symm⟩
 
 private lemma gaussianInt_I_sq : (⟨0, 1⟩ : GaussianInt) * ⟨0, 1⟩ = -1 := by decide
+
 private lemma simpStepMatrix_I_cube :
     simpStepMatrix (⟨0, 1⟩ : GaussianInt) *
       (simpStepMatrix (⟨0, 1⟩ : GaussianInt) * simpStepMatrix (⟨0, 1⟩ : GaussianInt)) =
@@ -1035,6 +1127,7 @@ private lemma simpStepMatrix_I_cube :
   refine Matrix.ext fun i j ↦ ?_
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, gaussianInt_I_sq]
+
 private lemma simpStepMatrix_zero_I_I_one_zero :
     (simpStepMatrix (0 : GaussianInt) * simpStepMatrix (⟨0, 1⟩ : GaussianInt) *
       simpStepMatrix (⟨0, 1⟩ : GaussianInt)) 1 0 = 0 := by

@@ -120,8 +120,10 @@ theorem monomialExp_def (a b c : ℕ) :
 
 @[simp, grind =] theorem monomialExp_zero (a b c : ℕ) : monomialExp a b c 0 = a := by
   simp [monomialExp]
+
 @[simp, grind =] theorem monomialExp_one (a b c : ℕ) : monomialExp a b c 1 = b := by
   simp [monomialExp]
+
 @[simp, grind =] theorem monomialExp_two (a b c : ℕ) : monomialExp a b c 2 = c := by
   simp [monomialExp]
 

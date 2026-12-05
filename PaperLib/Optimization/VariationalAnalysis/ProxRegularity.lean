@@ -58,14 +58,17 @@ private lemma ereal_le_limsup_of_eventually_le {α : Type*} {l : Filter α} [l.N
     {u : α → EReal} {a : EReal} (h : ∀ᶠ x in l, a ≤ u x) : a ≤ Filter.limsup u l := by
   refine le_of_eq_of_le (Filter.limsup_const (f := l) a).symm ?_; rw [limsup_eq, limsup_eq]
   exact sInf_le_sInf fun _ hb ↦ (h.and hb).mono fun _ ⟨h₁, h₂⟩ ↦ h₁.trans h₂
+
 private lemma ereal_limsup_le_of_eventually_le {α : Type*} {l : Filter α} [l.NeBot]
     {u : α → EReal} {b : EReal} (h : ∀ᶠ x in l, u x ≤ b) : Filter.limsup u l ≤ b := by
   refine le_of_le_of_eq ?_ (Filter.limsup_const (f := l) b); rw [limsup_eq, limsup_eq]
   exact sInf_le_sInf fun _ hc ↦ (h.and hc).mono fun _ ⟨h₁, h₂⟩ ↦ h₁.trans h₂
+
 private lemma limsup_comp_le_of_tendsto {α β : Type*} {l : Filter α} {l' : Filter β} {Φ : α → β}
     (hΦ : Tendsto Φ l l') (g : β → EReal) :
     Filter.limsup (fun x ↦ g (Φ x)) l ≤ Filter.limsup g l' := by
   rw [limsup_eq, limsup_eq]; exact sInf_le_sInf fun _ ha ↦ hΦ.eventually ha
+
 private lemma ereal_coe_pos_mul_inv_cancel {c : ℝ} (hc : 0 < c) (z : EReal) :
     (c : EReal) * (((c⁻¹ : ℝ) : EReal) * z) = z := by
   induction z with
@@ -76,22 +79,26 @@ private lemma ereal_coe_pos_mul_inv_cancel {c : ℝ} (hc : 0 < c) (z : EReal) :
     rw [EReal.mul_top_of_pos (EReal.coe_pos.2 (inv_pos.2 hc)),
       EReal.mul_top_of_pos (EReal.coe_pos.2 hc)]
   | coe r => rw [← EReal.coe_mul, ← EReal.coe_mul, ← mul_assoc, mul_inv_cancel₀ hc.ne', one_mul]
+
 private lemma innerSL_injective {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
     Function.Injective (innerSL ℝ : H → H →L[ℝ] ℝ) := fun x y hxy ↦ by
   have h1 := DFunLike.congr_fun hxy (x - y); simp only [innerSL_apply_apply] at h1
   have h0 : ⟪x - y, x - y⟫_ℝ = 0 := by rw [inner_sub_left, h1, sub_self]
   exact sub_eq_zero.1 (inner_self_eq_zero.1 h0)
+
 private lemma innerSL_toDual_symm {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (ξ : H →L[ℝ] ℝ) :
     innerSL ℝ ((InnerProductSpace.toDual ℝ H).symm ξ) = ξ := by
   rw [show innerSL ℝ ((InnerProductSpace.toDual ℝ H).symm ξ) =
     InnerProductSpace.toDual ℝ H ((InnerProductSpace.toDual ℝ H).symm ξ) from by ext v; rfl,
     LinearIsometryEquiv.apply_symm_apply]
+
 private lemma hasFDerivAt_mem_frechetSubdiff_coe {E : Type*} [SeminormedAddCommGroup E]
     [NormedSpace ℝ E] {f : E → ℝ} {L : E →L[ℝ] ℝ} {x : E} (hf : HasFDerivAt f L x) :
     L ∈ frechetSubdiff (fun z ↦ (f z : EReal)) x := by
   rw [mem_frechetSubdiff_coe_iff]; intro ε hε; filter_upwards [hf.isLittleO.bound hε] with y hy
   rw [Real.norm_eq_abs] at hy; linarith [(abs_le.1 hy).1]
+
 private lemma hasFDerivAt_norm_of_ne_zero {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {y : H} (hy : y ≠ 0) :
     HasFDerivAt (fun w : H ↦ ‖w‖) ((‖y‖)⁻¹ • innerSL ℝ y) y := by
@@ -101,6 +108,7 @@ private lemma hasFDerivAt_norm_of_ne_zero {H : Type*} [NormedAddCommGroup H]
     funext fun w ↦ Real.sqrt_sq (norm_nonneg w), Real.sqrt_sq hpos.le] at hcomp
   refine hcomp.congr_fderiv ?_; ext v; simp only [smul_apply, smul_eq_mul, innerSL_apply_apply]
   field_simp [hpos.ne']; ring
+
 private lemma convex_epigraph_coe_of_convexOn {E : Type*} [AddCommGroup E] [Module ℝ E]
     {f : E → ℝ} (hf : ConvexOn ℝ Set.univ f) :
     Convex ℝ {p : E × ℝ | (f p.1 : EReal) ≤ (p.2 : EReal)} := by
@@ -108,6 +116,7 @@ private lemma convex_epigraph_coe_of_convexOn {E : Type*} [AddCommGroup E] [Modu
   exact (by simpa [smul_eq_mul] using hf.2 (mem_univ p.1) (mem_univ q.1) ha hb hab :
     f (a • p.1 + b • q.1) ≤ a * f p.1 + b * f q.1).trans
     (add_le_add (mul_le_mul_of_nonneg_left hp ha) (mul_le_mul_of_nonneg_left hq hb))
+
 private lemma mem_ball_of_mem_segment_step {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     {x d : E} {t r₀ : ℝ} (ht0 : 0 < t) (htd : t * ‖d‖ < r₀) {z : E}
     (hz : z ∈ segment ℝ x (x + t • d)) : z ∈ Metric.ball x r₀ := by
@@ -116,6 +125,7 @@ private lemma mem_ball_of_mem_segment_step {E : Type*} [SeminormedAddCommGroup E
     smul_smul, norm_smul, Real.norm_of_nonneg (mul_nonneg hs.1 ht0.le), mul_assoc]
   exact (mul_le_mul_of_nonneg_right hs.2 (mul_nonneg ht0.le (norm_nonneg d))).trans_lt
     (by simpa using htd)
+
 private lemma isLocallyLowerSemicontinuousAt_add_coe_of_continuousOn {E : Type*}
     [NormedAddCommGroup E] {f : E → EReal} {g : E → ℝ} {U : Set E} {xBar : E}
     (hf : IsLocallyLowerSemicontinuousAt f xBar) (hU : U ∈ 𝓝 xBar) (hg : ContinuousOn g U) :
@@ -174,6 +184,7 @@ private lemma isLocallyLowerSemicontinuousAt_add_coe_of_continuousOn {E : Type*}
       (min_le_right _ _)).trans_lt (half_lt_self hδ₂)))).1
   exact (continuousOn_id.prodMk (continuousOn_const.sub (hg.mono hsub_U))
     ).preimage_isClosed_of_isClosed Metric.isClosed_closedBall hcl
+
 private lemma norm_sub_sub_fderiv_le_of_lipschitzOn {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {G : E → F} {S : Set E}
     (hS : Convex ℝ S) {L : ℝ} (hdiff : ∀ z ∈ S, HasFDerivAt G (fderiv ℝ G z) z)
@@ -1113,10 +1124,12 @@ private lemma le_iSup_affine {p : ℕ} (a : Fin (p + 1) → H) (b : Fin (p + 1) 
     (i : Fin (p + 1)) (z : H) :
     ⟪a i, z⟫_ℝ + b i ≤ ⨆ j : Fin (p + 1), (⟪a j, z⟫_ℝ + b j) :=
   le_ciSup (Finite.bddAbove_range (fun j : Fin (p + 1) ↦ ⟪a j, z⟫_ℝ + b j)) i
+
 private lemma exists_eq_iSup_affine {p : ℕ} (a : Fin (p + 1) → H) (b : Fin (p + 1) → ℝ) (z : H) :
     ∃ i : Fin (p + 1), (⨆ j : Fin (p + 1), (⟪a j, z⟫_ℝ + b j)) = ⟪a i, z⟫_ℝ + b i :=
   let ⟨i, hi⟩ := exists_eq_ciSup_of_finite (f := fun j : Fin (p + 1) ↦ ⟪a j, z⟫_ℝ + b j)
   ⟨i, hi.symm⟩
+
 private lemma convexOn_iSup_affine {p : ℕ} (a : Fin (p + 1) → H) (b : Fin (p + 1) → ℝ) :
     ConvexOn ℝ Set.univ (fun z : H ↦ ⨆ i : Fin (p + 1), (⟪a i, z⟫_ℝ + b i)) := by
   refine ⟨convex_univ, fun x _ y _ c₁ c₂ hc₁ hc₂ hsum ↦ ?_⟩
@@ -1126,6 +1139,7 @@ private lemma convexOn_iSup_affine {p : ℕ} (a : Fin (p + 1) → H) (b : Fin (p
   simp only [smul_eq_mul]
   linarith [mul_le_mul_of_nonneg_left (le_iSup_affine a b i x) hc₁,
     mul_le_mul_of_nonneg_left (le_iSup_affine a b i y) hc₂]
+
 private lemma continuous_iSup_affine {p : ℕ} (a : Fin (p + 1) → H) (b : Fin (p + 1) → ℝ) :
     Continuous (fun z : H ↦ ⨆ i : Fin (p + 1), (⟪a i, z⟫_ℝ + b i)) := by
   let K : ℝ := ∑ i : Fin (p + 1), ‖a i‖

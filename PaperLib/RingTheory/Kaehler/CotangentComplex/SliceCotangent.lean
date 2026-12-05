@@ -114,6 +114,7 @@ variable (R : Type u) [CommRing R] (B : _root_.CommAlgCat.{w} R)
 /-- Relative cotangent `B`-module `Ω_{P/R ↓ B} = B ⊗_P Ω[P⁄R]` of `(P → B)` in `Over B`. -/
 @[expose] noncomputable def overCotangentObj (P : Over B) : _root_.ModuleCat.{w} B :=
   (_root_.ModuleCat.extendScalars P.hom.hom.toRingHom).obj (_root_.ModuleCat.of P.left Ω[P.left⁄R])
+
 /-- Definitional unfolding of `overCotangentObj R B P` as `B ⊗_{P.left} Ω[P.left⁄R]`. -/
 lemma overCotangentObj_def (P : Over B) : overCotangentObj R B P =
     (_root_.ModuleCat.extendScalars P.hom.hom.toRingHom).obj
@@ -285,6 +286,7 @@ and `φ : P ⟶ Q` to `b ⊗ d_{P/R}(p) ↦ b ⊗ d_{Q/R}(φ(p))`. -/
     have hcomp : (Over.Hom.left (φ ≫ ψ)).hom = ψ.left.hom.comp φ.left.hom := rfl
     rw [hcomp, KaehlerDifferential.mapSemilinear_comp_apply] at h1
     exact h1.trans (h3.symm.trans (congrArg (overCotangentMap R B ψ) h2.symm))
+
 /-- Definitional unfolding of `overCotangentFunctor R B`. -/
 lemma overCotangentFunctor_def : overCotangentFunctor R B =
     { obj := overCotangentObj R B, map := fun φ ↦ overCotangentMap R B φ,
@@ -518,6 +520,7 @@ noncomputable abbrev polynomialOverStage (n : ℕ) : Over (_root_.CommAlgCat.of 
 @[expose] noncomputable def cotangentComplex : ChainComplex (_root_.ModuleCat.{max u v} B) ℕ :=
   (PaperLib.CommAlgCat.overCotangentComplexFunctor R (_root_.CommAlgCat.of R B)).obj
     (PaperLib.CommAlgCat.polynomialSliceResolution.{u, v} R (_root_.CommAlgCat.of R B))
+
 /-- Definitional unfolding of `cotangentComplex R B` via `polynomialSliceResolution`. -/
 lemma cotangentComplex_def : cotangentComplex.{u, v} R B =
     (PaperLib.CommAlgCat.overCotangentComplexFunctor R (_root_.CommAlgCat.of R B)).obj
@@ -673,6 +676,7 @@ lemma cotangentComplexGen_mul (n : ℕ)
   PaperLib.ModuleCat.extendScalarsBasis
     (KaehlerDifferential.mvPolynomialBasis R (polynomialResolutionIndex.{u, v} R B n))
     ((polynomialOverStage.{u, v} R B n).hom.hom.toRingHom)
+
 /-- Definitional unfolding of `cotangentComplexBasis R B n`. -/
 lemma cotangentComplexBasis_def (n : ℕ) : cotangentComplexBasis.{u, v} R B n =
     PaperLib.ModuleCat.extendScalarsBasis
@@ -776,13 +780,16 @@ lemma cotangentComplexLift_basis (n : ℕ) {N : Type (max u v)} [AddCommGroup N]
 /-- Every term `L_n(B/R)` of the cotangent complex is a free `B`-module. -/
 instance instFreeCotangentComplexX (n : ℕ) : Module.Free B ((cotangentComplex.{u, v} R B).X n) :=
   Module.Free.of_basis (cotangentComplexBasis.{u, v} R B n)
+
 /-- Every term `L_n(B/R)` of the cotangent complex is a projective `B`-module. -/
 instance instModuleProjectiveCotangentComplexX (n : ℕ) :
     Module.Projective B ((cotangentComplex.{u, v} R B).X n) :=
   Module.Projective.of_basis (cotangentComplexBasis.{u, v} R B n)
+
 /-- Every term `L_n(B/R)` of the cotangent complex is projective in `ModuleCat B`. -/
 instance instProjectiveCotangentComplexX (n : ℕ) :
     _root_.CategoryTheory.Projective ((cotangentComplex.{u, v} R B).X n) := inferInstance
+
 /-- Every term `L_n(B/R)` of the cotangent complex is a flat `B`-module. -/
 instance instFlatCotangentComplexX (n : ℕ) : Module.Flat B ((cotangentComplex.{u, v} R B).X n) :=
   inferInstance
@@ -928,6 +935,7 @@ variable {R R' R'' : Type u} [CommRing R] [CommRing R'] [CommRing R'']
   | 0 => g
   | n + 1 => (MvPolynomial.map f).comp
       (MvPolynomial.rename (R := R) (polynomialResolutionStageMap f g n)).toRingHom
+
 /-- Stage `0` of `polynomialResolutionStageMap f g` is the algebra ring homomorphism `g`. -/
 @[simp, grind =]
 lemma polynomialResolutionStageMap_zero (f : R →+* R') (g : B →+* B') :
@@ -1184,6 +1192,7 @@ noncomputable def cotangentComplexBaseChangeHom (f : R →+* R') (g : B →+* B'
       (cotangentComplex.{u, v} R' B').X n :=
   ((_root_.ModuleCat.extendRestrictScalarsAdj g).homEquiv _ _).symm
     (cotangentComplexSemilinearStage f g h n)
+
 /-- Evaluation of `cotangentComplexBaseChangeHom` on `b' ⊗ (1_B ⊗ d(p))`. -/
 @[simp, grind =]
 lemma cotangentComplexBaseChangeHom_tmul_gen (f : R →+* R') (g : B →+* B')
@@ -1217,6 +1226,7 @@ lemma cotangentComplexBaseChangeHom_tmul_basis (f : R →+* R') (g : B →+* B')
       b' • cotangentComplexBasis.{u, v} R' B' n (polynomialResolutionStageMap.{u, v} f g n y) := by
   rw [cotangentComplexBasis_apply.{u, v} R B n y, cotangentComplexBaseChangeHom_tmul_gen,
     polynomialResolutionStageMap_succ_X, cotangentComplexBasis_apply.{u, v} R' B' n]
+
 private lemma cotangentComplexSemilinearStage_basis (f : R →+* R') (g : B →+* B')
     (h : g.comp (algebraMap R B) = (algebraMap R' B').comp f) (n : ℕ)
     (y : polynomialResolutionIndex.{u, v} R B n) :
@@ -1304,6 +1314,7 @@ noncomputable def cotangentComplexBaseChange (f : R →+* R') (g : B →+* B')
     have hij' : j + 1 = i := hij
     cases hij'
     exact cotangentComplexBaseChangeHom_comm_succ f g h j
+
 /-- Degree-`n` component of the base-change chain map `cotangentComplexBaseChange f g h`. -/
 @[simp, grind =]
 lemma cotangentComplexBaseChange_f (f : R →+* R') (g : B →+* B')
@@ -1413,6 +1424,7 @@ theorem cotangentComplexBaseChange_comp (f : R →+* R') (g : B →+* B')
     (((_root_.ModuleCat.extendScalars φ.toRingHom).mapHomologicalComplex (ComplexShape.down ℕ)).obj
       (cotangentComplex.{u, v} R B)) ⟶ cotangentComplex.{u, v} R C :=
   cotangentComplexBaseChange.{u, v} (RingHom.id R) φ.toRingHom (RingHom.ext φ.commutes)
+
 /-- Degree-`n` component of the `R`-algebra base-change chain map `cotangentComplexAlgMap φ`. -/
 @[simp, grind =]
 lemma cotangentComplexAlgMap_f {C : Type (max u v)} [CommRing C]

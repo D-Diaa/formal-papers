@@ -1334,7 +1334,7 @@ theorem upperSemicontinuous_density {n k : ℕ} {V : RectifiableVarifold n k}
     gcongr
   exact lt_of_le_of_lt (hdy.trans hle) hδb
 
-/-! ### 6. Rescaling, Tangent Cones, and Blow-up Stationarity -/
+/-! ### 6. Rescaling, Tangent Cone Functionals, and Ball Mass Bounds -/
 
 /-- The `k`-dimensional rescaled weight measure `s⁻ᵏ (η_{x₀, s})_# μ` where
 `η_{x₀, s}(y) = s⁻¹ • (y - x₀)`. -/

@@ -12,8 +12,7 @@ import Mathlib.Data.Fintype.Sigma
 /-!
 # Bounded Young Diagrams, Gaussian $q$-Binomials, and Lattice-Path Word Bijections
 
-Enumerative and bijective combinatorics of Young diagrams inside an $\ell \times k$ bounding box,
-developed under standard Lean axioms:
+Enumerative and bijective combinatorics of Young diagrams inside an $\ell \times k$ bounding box:
 
 1. **Bounded Young diagrams (`YoungDiagram.boxDiagrams`)**: `YoungDiagram.isLowerSetFinset`
    characterizes lower sets `S : Finset (ℕ × ℕ)` by predecessor closure, constructing
@@ -21,8 +20,8 @@ developed under standard Lean axioms:
    `YoungDiagram.boxDiagramsTransposeEquiv`.
 2. **Column prepending, corner peeling, and Gaussian $q$-binomials**: `YoungDiagram.prependCol`
    inverts `PaperLib.YoungDiagram.colDelete` on bounded diagrams, giving
-   `YoungDiagram.boxDiagramsPeelEquiv`, `YoungDiagram.sum_pow_card_boxDiagrams`, and
-   `YoungDiagram.card_boxDiagrams`.
+   `YoungDiagram.boxDiagramsPeelEquiv`, `YoungDiagram.sum_pow_card_boxDiagrams`, and its
+   `q = 1` specialization `YoungDiagram.card_boxDiagrams`.
 3. **Southeast boundary words and noncommutative binomials**: `YoungDiagram.diagramToBoolList` and
    `YoungDiagram.boolListToDiagram` induce `YoungDiagram.boxDiagramWordEquiv` and
    `YoungDiagram.boxDiagramSigmaEquivVec`, yielding `YoungDiagram.sum_card_boxDiagrams_antidiag`
@@ -65,6 +64,7 @@ private theorem mem_of_add_fst {S : Finset (ℕ × ℕ)} (h : isLowerSetFinset S
     ∀ d, (i + d, j) ∈ S → (i, j) ∈ S
   | 0, hc => hc
   | d + 1, hc => mem_of_add_fst h d ((h (i + d + 1, j) hc).1 (Nat.succ_pos _))
+
 private theorem mem_of_add_snd {S : Finset (ℕ × ℕ)} (h : isLowerSetFinset S) {i j : ℕ} :
     ∀ d, (i, j + d) ∈ S → (i, j) ∈ S
   | 0, hc => hc
@@ -164,6 +164,7 @@ def boxDiagramsTransposeEquiv (ℓ k : ℕ) :
 
 @[simp] theorem boxDiagramsTransposeEquiv_apply (ℓ k : ℕ) (μ : {μ // μ ∈ boxDiagrams ℓ k}) :
     (boxDiagramsTransposeEquiv ℓ k μ : YoungDiagram) = μ.1.transpose := by rfl
+
 @[simp] theorem boxDiagramsTransposeEquiv_symm_apply (ℓ k : ℕ) (μ : {μ // μ ∈ boxDiagrams k ℓ}) :
     ((boxDiagramsTransposeEquiv ℓ k).symm μ : YoungDiagram) = μ.1.transpose := by rfl
 
@@ -172,6 +173,7 @@ def boxDiagramsTransposeEquiv (ℓ k : ℕ) :
 private def prependColCells (h : ℕ) (μ : YoungDiagram) : Finset (ℕ × ℕ) :=
   ((Finset.range h).image fun i ↦ (i, 0)) ∪
     ((prefixTruncate μ h).cells.image fun c ↦ (c.1, c.2 + 1))
+
 private theorem mem_prependColCells {h : ℕ} {μ : YoungDiagram} {c : ℕ × ℕ} :
     c ∈ prependColCells h μ ↔ c.1 < h ∧ (0 < c.2 → (c.1, c.2 - 1) ∈ μ) := by
   rcases c with ⟨i, _ | j⟩ <;> simp [prependColCells]
@@ -187,6 +189,7 @@ def prependCol (h : ℕ) (μ : YoungDiagram) : YoungDiagram where
 theorem cells_prependCol (h : ℕ) (μ : YoungDiagram) :
     (prependCol h μ).cells = ((Finset.range h).image fun i ↦ (i, 0)) ∪
       ((prefixTruncate μ h).cells.image fun c ↦ (c.1, c.2 + 1)) := by rfl
+
 @[simp, grind =] theorem mem_prependCol {h : ℕ} {μ : YoungDiagram} {c : ℕ × ℕ} :
     c ∈ prependCol h μ ↔ c.1 < h ∧ (0 < c.2 → (c.1, c.2 - 1) ∈ μ) :=
   (mem_cells c).symm.trans mem_prependColCells
@@ -250,6 +253,7 @@ private theorem colDelete_mem_boxDiagrams {ℓ k : ℕ} {μ : YoungDiagram}
     have hc' : (i, j + 1) ∈ μ := mem_colDelete.mp hc
     ⟨mem_iff_lt_colLen.mp (μ.up_left_mem le_rfl (Nat.zero_le _) hc'),
       Nat.lt_of_succ_lt_succ (mem_boxDiagrams.mp hμ (i, j + 1) hc').2⟩
+
 private theorem colLen_zero_eq_of_mem_corner {ℓ k : ℕ} {μ : YoungDiagram}
     (hμ : μ ∈ boxDiagrams (ℓ + 1) (k + 1)) (hmem : (ℓ, 0) ∈ μ) : μ.colLen 0 = ℓ + 1 :=
   le_antisymm (mem_boxDiagrams_iff_colLen.mp hμ).1 (mem_iff_lt_colLen.mp hmem)
@@ -337,8 +341,10 @@ theorem diagramToBoolList_def (r c : ℕ) (μ : YoungDiagram) :
       | 0 => List.replicate r false
       | c + 1 => List.replicate (r - μ.colLen 0) false ++
           (true :: diagramToBoolList (μ.colLen 0) c (colDelete μ)) := by cases c <;> rfl
+
 @[simp, grind =] theorem diagramToBoolList_zero_right (r : ℕ) (μ : YoungDiagram) :
     diagramToBoolList r 0 μ = List.replicate r false := by rfl
+
 @[simp, grind =] theorem diagramToBoolList_succ_right (r c : ℕ) (μ : YoungDiagram) :
     diagramToBoolList r (c + 1) μ = List.replicate (r - μ.colLen 0) false ++
       (true :: diagramToBoolList (μ.colLen 0) c (colDelete μ)) := by rfl
@@ -358,6 +364,7 @@ private theorem length_diagramToBoolList_of_colLen_le {r c : ℕ} {μ : YoungDia
         rw [colLen_colDelete]; exact μ.colLen_anti 0 1 (Nat.zero_le 1)
       simp only [diagramToBoolList_succ_right, List.length_append, List.length_replicate,
         List.length_cons, ih hdel]; omega
+
 private theorem count_false_add_count_true (w : List Bool) :
     w.count false + w.count true = w.length := by
   induction w with | nil => rfl | cons b _ ih => cases b <;> simp [← ih] <;> omega
@@ -386,9 +393,12 @@ theorem boolListToDiagram_def (w : List Bool) :
       | false :: rest => boolListToDiagram rest
       | true :: rest => prependCol (rest.count false) (boolListToDiagram rest) := by
   cases w with | nil => rfl | cons b _ => cases b <;> rfl
+
 @[simp, grind =] theorem boolListToDiagram_nil : boolListToDiagram [] = ⊥ := by rfl
+
 @[simp, grind =] theorem boolListToDiagram_cons_false (rest : List Bool) :
     boolListToDiagram (false :: rest) = boolListToDiagram rest := by rfl
+
 @[simp, grind =] theorem boolListToDiagram_cons_true (rest : List Bool) :
     boolListToDiagram (true :: rest) =
       prependCol (rest.count false) (boolListToDiagram rest) := by rfl
@@ -396,6 +406,7 @@ theorem boolListToDiagram_def (w : List Bool) :
 private theorem boolListToDiagram_replicate_false_append (n : ℕ) (w : List Bool) :
     boolListToDiagram (List.replicate n false ++ w) = boolListToDiagram w := by
   induction n with | zero => rfl | succ _ ih => simp [List.replicate_succ, ih]
+
 private theorem diagramToBoolList_succ_left_of_colLen_le {r c : ℕ} {μ : YoungDiagram}
     (h : μ.colLen 0 ≤ r) : diagramToBoolList (r + 1) c μ = false :: diagramToBoolList r c μ := by
   cases c with
@@ -457,6 +468,7 @@ def boxDiagramWordEquiv (r c : ℕ) :
 
 @[simp] theorem boxDiagramWordEquiv_apply (r c : ℕ) (μ : {μ // μ ∈ boxDiagrams r c}) :
     (boxDiagramWordEquiv r c μ : List Bool) = diagramToBoolList r c μ.1 := by rfl
+
 @[simp] theorem boxDiagramWordEquiv_symm_apply (r c : ℕ)
     (w : {w : List Bool // w.length = r + c ∧ w.count true = c}) :
     ((boxDiagramWordEquiv r c).symm w : YoungDiagram) = boolListToDiagram w.1 := by rfl
@@ -465,9 +477,11 @@ private theorem length_diagramToBoolList_antidiag {m : ℕ} (ℓ : Fin (m + 1))
     (μ : {μ // μ ∈ boxDiagrams (m - ℓ.1) ℓ.1}) :
     (diagramToBoolList (m - ℓ.1) ℓ.1 μ.1).length = m := by
   rw [length_diagramToBoolList μ.2]; omega
+
 private theorem ofFn_getElem_eq_self {m : ℕ} (w : List Bool) (hw : w.length = m) :
     (List.ofFn fun i : Fin m ↦ w[i.1]'(i.2.trans_eq hw.symm)) = w :=
   List.ext_getElem (by subst hw; simp) (fun _ _ _ ↦ by simp)
+
 private theorem getElem_eq_of_eq {α : Type*} {l₁ l₂ : List α} (h : l₁ = l₂) {i : ℕ}
     (hi₁ : i < l₁.length) (hi₂ : i < l₂.length) : l₁[i]'hi₁ = l₂[i]'hi₂ := by subst h; rfl
 
@@ -521,10 +535,13 @@ theorem evalBoolList_def {A : Type*} [Semiring A] (x y : A) (w : List Bool) :
       | true :: rest => x * evalBoolList x y rest
       | false :: rest => y * evalBoolList x y rest := by
   cases w with | nil => rfl | cons b _ => cases b <;> rfl
+
 @[simp, grind =] theorem evalBoolList_nil {A : Type*} [Semiring A] (x y : A) :
     evalBoolList x y [] = 1 := by rfl
+
 @[simp, grind =] theorem evalBoolList_cons_true {A : Type*} [Semiring A] (x y : A)
     (rest : List Bool) : evalBoolList x y (true :: rest) = x * evalBoolList x y rest := by rfl
+
 @[simp, grind =] theorem evalBoolList_cons_false {A : Type*} [Semiring A] (x y : A)
     (rest : List Bool) : evalBoolList x y (false :: rest) = y * evalBoolList x y rest := by rfl
 

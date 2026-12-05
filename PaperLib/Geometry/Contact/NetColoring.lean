@@ -438,10 +438,13 @@ namespace CpxPoly
 
 /-- Zero complex polynomial. -/
 @[expose] noncomputable def zero : CpxPoly := ⟨0, 0⟩
+
 /-- Constant complex polynomial. -/
 @[expose] noncomputable def const (c : ℂ) : CpxPoly := ⟨MvPolynomial.C c.re, MvPolynomial.C c.im⟩
+
 /-- Embed a real multivariate polynomial as a `CpxPoly`. -/
 @[expose] noncomputable def ofReal (p : MvPolynomial (Fin 3) ℝ) : CpxPoly := ⟨p, 0⟩
+
 /-- Coordinate variable `X i` as a `CpxPoly`. -/
 @[expose] noncomputable def var (i : Fin 3) : CpxPoly := ⟨MvPolynomial.X i, 0⟩
 
@@ -467,11 +470,16 @@ namespace CpxPoly
 
 theorem eval_def (P : CpxPoly) (x : Fin 3 → ℝ) :
     P.eval x = ⟨MvPolynomial.eval x P.re, MvPolynomial.eval x P.im⟩ := rfl
+
 theorem deg_def (P : CpxPoly) : P.deg = max P.re.totalDegree P.im.totalDegree := rfl
+
 theorem const_def (c : ℂ) : const c = ⟨MvPolynomial.C c.re, MvPolynomial.C c.im⟩ := rfl
+
 theorem sub_def (P Q : CpxPoly) : sub P Q = ⟨P.re - Q.re, P.im - Q.im⟩ := rfl
+
 theorem mul_def (P Q : CpxPoly) :
     mul P Q = ⟨P.re * Q.re - P.im * Q.im, P.re * Q.im + P.im * Q.re⟩ := rfl
+
 theorem smul_def (c : ℂ) (P : CpxPoly) : smul c P = (const c).mul P := rfl
 
 /-- Natural-number power of a `CpxPoly`. -/

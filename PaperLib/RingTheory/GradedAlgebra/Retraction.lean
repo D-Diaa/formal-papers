@@ -117,18 +117,22 @@ theorem orderIsoOfGradedRingEquiv_def (e : 𝒜 ≃+*ᵍ ℬ) :
 /-- Applying `orderIsoOfGradedRingEquiv e` to `I` returns `I.map e.toGradedRingHom`. -/
 @[simp, grind =] theorem orderIsoOfGradedRingEquiv_apply (e : 𝒜 ≃+*ᵍ ℬ) (I : HomogeneousIdeal 𝒜) :
     orderIsoOfGradedRingEquiv e I = I.map e.toGradedRingHom := rfl
+
 /-- Applying `(orderIsoOfGradedRingEquiv e).symm` to `J` returns `J.comap e.toGradedRingHom`. -/
 @[simp, grind =] theorem orderIsoOfGradedRingEquiv_symm_apply
     (e : 𝒜 ≃+*ᵍ ℬ) (J : HomogeneousIdeal ℬ) :
     (orderIsoOfGradedRingEquiv e).symm J = J.comap e.toGradedRingHom := rfl
+
 /-- The inverse of `orderIsoOfGradedRingEquiv e` is `orderIsoOfGradedRingEquiv e.symm`. -/
 @[simp] theorem orderIsoOfGradedRingEquiv_symm (e : 𝒜 ≃+*ᵍ ℬ) :
     (orderIsoOfGradedRingEquiv e).symm = orderIsoOfGradedRingEquiv (GradedRingEquiv.symm e) :=
   OrderIso.ext <| funext fun J ↦ (map_eq_comap_symm (GradedRingEquiv.symm e) J).symm
+
 /-- The identity equivalence induces the identity `OrderIso` on `HomogeneousIdeal 𝒜`. -/
 @[simp] theorem orderIsoOfGradedRingEquiv_refl :
     orderIsoOfGradedRingEquiv (GradedRingEquiv.refl 𝒜) = OrderIso.refl (HomogeneousIdeal 𝒜) :=
   OrderIso.ext <| funext fun I ↦ map_id (I := I)
+
 /-- `orderIsoOfGradedRingEquiv` preserves composition of graded semiring equivalences. -/
 @[simp] theorem orderIsoOfGradedRingEquiv_trans (e₁ : 𝒜 ≃+*ᵍ ℬ) (e₂ : ℬ ≃+*ᵍ 𝒞) :
     orderIsoOfGradedRingEquiv (GradedRingEquiv.trans e₁ e₂) =
@@ -292,6 +296,7 @@ theorem projZeroEndAlgHom_def :
 /-- Applying `projZeroEndAlgHom 𝒜` returns the degree-`0` direct-sum component in `A`. -/
 @[simp, grind =] theorem projZeroEndAlgHom_apply (x : A) :
     projZeroEndAlgHom 𝒜 x = DirectSum.decompose 𝒜 x 0 := rfl
+
 /-- The underlying `RingHom` of `projZeroEndAlgHom 𝒜` is `GradedRing.projZeroRingHom 𝒜`. -/
 @[simp] theorem toRingHom_projZeroEndAlgHom :
     (projZeroEndAlgHom 𝒜 : A →+* A) = GradedRing.projZeroRingHom 𝒜 := rfl
@@ -313,9 +318,11 @@ theorem projZeroAlgHom_def :
 /-- Applying `projZeroAlgHom 𝒜` returns the degree-`0` direct-sum component in `↥(𝒜 0)`. -/
 @[simp, grind =] theorem projZeroAlgHom_apply (x : A) :
     projZeroAlgHom 𝒜 x = DirectSum.decompose 𝒜 x 0 := rfl
+
 /-- Coercing `projZeroAlgHom 𝒜 x` to `A` gives `projZeroEndAlgHom 𝒜 x`. -/
 @[simp, grind =] theorem coe_projZeroAlgHom_apply (x : A) :
     (projZeroAlgHom 𝒜 x : A) = projZeroEndAlgHom 𝒜 x := rfl
+
 /-- The underlying `RingHom` of `projZeroAlgHom 𝒜` is `GradedRing.projZeroRingHom' 𝒜`. -/
 @[simp] theorem toRingHom_projZeroAlgHom :
     (projZeroAlgHom 𝒜 : A →+* ↥(𝒜 0)) = GradedRing.projZeroRingHom' 𝒜 := rfl
@@ -421,9 +428,11 @@ theorem reflectionAlgEquiv_def :
 /-- Applying `reflectionAlgEquiv R` evaluates a polynomial at `-X`. -/
 @[simp, grind =] theorem reflectionAlgEquiv_apply (p : R[X]) :
     reflectionAlgEquiv R p = aeval (-X : R[X]) p := rfl
+
 /-- The reflection automorphism `reflectionAlgEquiv R` is its own inverse. -/
 @[simp] theorem reflectionAlgEquiv_symm :
     (reflectionAlgEquiv R).symm = reflectionAlgEquiv R := rfl
+
 /-- `reflectionAlgEquiv R` sends `X` to `-X`. -/
 @[grind =] theorem reflectionAlgEquiv_X :
     reflectionAlgEquiv R X = -X := aeval_X (-X : R[X])
@@ -455,6 +464,7 @@ theorem reflectionGradedAlgEquiv_def :
 /-- Applying `reflectionGradedAlgEquiv R` evaluates a polynomial at `-X`. -/
 @[simp, grind =] theorem reflectionGradedAlgEquiv_apply (p : R[X]) :
     reflectionGradedAlgEquiv R p = aeval (-X : R[X]) p := rfl
+
 /-- `reflectionGradedAlgEquiv R` sends `X` to `-X`. -/
 @[grind =] theorem reflectionGradedAlgEquiv_X :
     reflectionGradedAlgEquiv R X = -X := aeval_X (-X : R[X])
@@ -471,9 +481,11 @@ theorem translationAlgEquiv_def :
 /-- Applying `translationAlgEquiv R` evaluates a polynomial at `X + 1`. -/
 @[simp, grind =] theorem translationAlgEquiv_apply (p : R[X]) :
     translationAlgEquiv R p = aeval (X + 1 : R[X]) p := rfl
+
 /-- Applying `(translationAlgEquiv R).symm` evaluates a polynomial at `X - 1`. -/
 @[simp, grind =] theorem translationAlgEquiv_symm_apply (p : R[X]) :
     (translationAlgEquiv R).symm p = aeval (X - 1 : R[X]) p := rfl
+
 /-- `translationAlgEquiv R` sends `X` to `X + 1`. -/
 @[grind =] theorem translationAlgEquiv_X :
     translationAlgEquiv R X = X + 1 := aeval_X (X + 1 : R[X])

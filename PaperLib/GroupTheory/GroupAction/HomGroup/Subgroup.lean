@@ -125,9 +125,12 @@ theorem ext {H K : HomSubgroup G} (h : ∀ x : G, x ∈ H ↔ x ∈ K) : H = K :
   SetLike.ext h
 
 @[simp] theorem mem_carrier {H : HomSubgroup G} {g : G} : g ∈ H.carrier ↔ g ∈ H := Iff.rfl
+
 theorem one_mem (H : HomSubgroup G) : (1 : G) ∈ H := H.one_mem'
+
 theorem mul_mem {H : HomSubgroup G} {a b : G} (ha : a ∈ H) (hb : b ∈ H) : a * b ∈ H :=
   H.mul_mem' ha hb
+
 theorem inv_mem {H : HomSubgroup G} {a : G} (ha : a ∈ H) : a⁻¹ ∈ H := H.inv_mem' ha
 
 @[simp, grind =]
@@ -136,6 +139,7 @@ theorem inv_mem_iff {H : HomSubgroup G} {a : G} : a⁻¹ ∈ H ↔ a ∈ H :=
 
 theorem homTwist_mem {H : HomSubgroup G} {a : G} (ha : a ∈ H) : homTwist a ∈ H :=
   H.homTwist_mem' ha
+
 theorem homTwist_symm_mem {H : HomSubgroup G} {a : G} (ha : a ∈ H) : homTwist.symm a ∈ H :=
   H.homTwist_symm_mem' ha
 
@@ -175,10 +179,14 @@ instance instHomGroup (H : HomSubgroup G) : HomGroup H where
 
 @[simp, grind =] theorem coe_mul (H : HomSubgroup G) (x y : H) :
     ((x * y : H) : G) = x.1 * y.1 := rfl
+
 @[simp] theorem coe_one (H : HomSubgroup G) : ((1 : H) : G) = 1 := rfl
+
 @[simp, grind =] theorem coe_inv (H : HomSubgroup G) (x : H) : ((x⁻¹ : H) : G) = x.1⁻¹ := rfl
+
 @[simp, grind =] theorem coe_homTwist (H : HomSubgroup G) (x : H) :
     ((homTwist x : H) : G) = homTwist x.1 := rfl
+
 @[simp, grind =] theorem coe_homTwist_symm (H : HomSubgroup G) (x : H) :
     ((homTwist.symm x : H) : G) = homTwist.symm x.1 := rfl
 
@@ -194,6 +202,7 @@ instance instTop : Top (HomSubgroup G) where
       homTwist_symm_mem' := fun _ ↦ trivial }
 
 @[simp] theorem mem_top (x : G) : x ∈ (⊤ : HomSubgroup G) := trivial
+
 @[simp] theorem coe_top : ((⊤ : HomSubgroup G) : Set G) = Set.univ := rfl
 
 instance instBot : Bot (HomSubgroup G) where
@@ -206,6 +215,7 @@ instance instBot : Bot (HomSubgroup G) where
       homTwist_symm_mem' := by rintro a rfl; exact homTwist_symm_one }
 
 @[simp] theorem mem_bot {x : G} : x ∈ (⊥ : HomSubgroup G) ↔ x = 1 := Iff.rfl
+
 @[simp] theorem coe_bot : ((⊥ : HomSubgroup G) : Set G) = {1} := rfl
 
 instance instInf : Min (HomSubgroup G) where
@@ -218,6 +228,7 @@ instance instInf : Min (HomSubgroup G) where
       homTwist_symm_mem' := fun ha ↦ ⟨H.homTwist_symm_mem ha.1, K.homTwist_symm_mem ha.2⟩ }
 
 @[simp] theorem mem_inf {H K : HomSubgroup G} {x : G} : x ∈ H ⊓ K ↔ x ∈ H ∧ x ∈ K := Iff.rfl
+
 @[simp] theorem coe_inf (H K : HomSubgroup G) :
     ((H ⊓ K : HomSubgroup G) : Set G) = (H : Set G) ∩ K := rfl
 
@@ -236,6 +247,7 @@ instance instInfSet : InfSet (HomSubgroup G) where
 
 @[simp] theorem mem_sInf {s : Set (HomSubgroup G)} {x : G} :
     x ∈ sInf s ↔ ∀ H ∈ s, x ∈ H := Set.mem_iInter₂
+
 @[simp] theorem coe_sInf (s : Set (HomSubgroup G)) :
     ((sInf s : HomSubgroup G) : Set G) = ⋂ H ∈ s, (H : Set G) := rfl
 
@@ -684,9 +696,12 @@ variable {G : Type*} [HomGroup G] {H : HomSubgroup G}
 
 @[simp] theorem toQuotient_ofQuotient (q : Untwist G ⧸ H.untwistSubgroup) :
     (ofQuotient q).toQuotient = q := rfl
+
 @[simp] theorem ofQuotient_toQuotient (q : HomQuotient H) : ofQuotient q.toQuotient = q := rfl
+
 @[simp, grind =] theorem equiv_apply (q : Untwist G ⧸ H.untwistSubgroup) :
     equiv q = ofQuotient q := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (q : HomQuotient H) :
     equiv.symm q = q.toQuotient := rfl
 
@@ -781,10 +796,14 @@ instance instHomGroup (H : HomSubgroup G) [H.IsNormal] : HomGroup (HomQuotient H
 
 @[simp, grind =] theorem mk_mul [H.IsNormal] (a b : G) :
     mk (H := H) (a * b) = mk a * mk b := rfl
+
 @[simp, grind =] theorem mk_one : mk (H := H) (1 : G) = 1 := rfl
+
 @[simp, grind =] theorem mk_inv [H.IsNormal] (a : G) : mk (H := H) a⁻¹ = (mk a)⁻¹ := rfl
+
 @[simp, grind =] theorem homTwist_mk [H.IsNormal] (a : G) :
     homTwist (mk (H := H) a) = mk (homTwist a) := rfl
+
 @[simp, grind =] theorem homTwist_symm_mk [H.IsNormal] (a : G) :
     homTwist.symm (mk (H := H) a) = mk (homTwist.symm a) := rfl
 
@@ -1071,14 +1090,20 @@ theorem ext {e₁ e₂ : HomGroupEquiv G H} (h : ∀ x : G, e₁ x = e₂ x) : e
 
 @[simp, grind =] theorem map_mul (e : HomGroupEquiv G H) (x y : G) :
     e (x * y) = e x * e y := e.map_mul' x y
+
 @[simp, grind =] theorem map_homTwist (e : HomGroupEquiv G H) (x : G) :
     e (homTwist x) = homTwist (e x) := e.map_homTwist' x
+
 @[simp, grind =] theorem map_one (e : HomGroupEquiv G H) : e 1 = 1 := e.toHomGroupHom.map_one
+
 @[simp, grind =] theorem map_inv (e : HomGroupEquiv G H) (x : G) :
     e x⁻¹ = (e x)⁻¹ := e.toHomGroupHom.map_inv x
+
 @[simp, grind =] theorem map_homTwist_symm (e : HomGroupEquiv G H) (x : G) :
     e (homTwist.symm x) = homTwist.symm (e x) := e.toHomGroupHom.map_homTwist_symm x
+
 @[simp] theorem symm_apply_apply (e : HomGroupEquiv G H) (x : G) : e.symm (e x) = x := e.left_inv x
+
 @[simp] theorem apply_symm_apply (e : HomGroupEquiv G H) (y : H) : e (e.symm y) = y := e.right_inv y
 
 /-- Inverse of a Hom-group isomorphism. -/

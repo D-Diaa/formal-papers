@@ -40,18 +40,26 @@ section PointwiseBandLoss
 /-- Upper band exceedance $\max(y - u, 0)$ measuring how far target $y$ lies above upper
 bound $u$. -/
 def bandUpperExceedance (y u : ℝ) : ℝ := max (y - u) 0
+
 lemma bandUpperExceedance_def (y : ℝ) :
     bandUpperExceedance y = fun u ↦ max (y - u) 0 := by rfl
+
 @[simp, grind =] lemma bandUpperExceedance_apply (y u : ℝ) :
     bandUpperExceedance y u = max (y - u) 0 := by rfl
+
 lemma bandUpperExceedance_nonneg (y u : ℝ) : 0 ≤ bandUpperExceedance y u := le_max_right _ _
+
 lemma bandUpperExceedance_of_le {y u : ℝ} (h : y ≤ u) : bandUpperExceedance y u = 0 :=
   max_eq_right (sub_nonpos.mpr h)
+
 lemma bandUpperExceedance_of_ge {y u : ℝ} (h : u ≤ y) : bandUpperExceedance y u = y - u :=
   max_eq_left (sub_nonneg.mpr h)
+
 lemma bandUpperExceedance_eq_zero_iff {y u : ℝ} : bandUpperExceedance y u = 0 ↔ y ≤ u := by
   simp
+
 lemma sub_le_bandUpperExceedance (y u : ℝ) : y - u ≤ bandUpperExceedance y u := le_max_left _ _
+
 lemma bandUpperExceedance_le_of_le {y u u' : ℝ} (hu : u ≤ u') :
     bandUpperExceedance y u' ≤ bandUpperExceedance y u :=
   max_le_max_right 0 (sub_le_sub_left hu y)
@@ -59,18 +67,26 @@ lemma bandUpperExceedance_le_of_le {y u u' : ℝ} (hu : u ≤ u') :
 /-- Lower band exceedance $\max(l - y, 0)$ measuring how far target $y$ lies below lower
 bound $l$. -/
 def bandLowerExceedance (y l : ℝ) : ℝ := max (l - y) 0
+
 lemma bandLowerExceedance_def (y : ℝ) :
     bandLowerExceedance y = fun l ↦ max (l - y) 0 := by rfl
+
 @[simp, grind =] lemma bandLowerExceedance_apply (y l : ℝ) :
     bandLowerExceedance y l = max (l - y) 0 := by rfl
+
 lemma bandLowerExceedance_nonneg (y l : ℝ) : 0 ≤ bandLowerExceedance y l := le_max_right _ _
+
 lemma bandLowerExceedance_of_le {y l : ℝ} (h : l ≤ y) : bandLowerExceedance y l = 0 :=
   max_eq_right (sub_nonpos.mpr h)
+
 lemma bandLowerExceedance_of_ge {y l : ℝ} (h : y ≤ l) : bandLowerExceedance y l = l - y :=
   max_eq_left (sub_nonneg.mpr h)
+
 lemma bandLowerExceedance_eq_zero_iff {y l : ℝ} : bandLowerExceedance y l = 0 ↔ l ≤ y := by
   simp
+
 lemma sub_le_bandLowerExceedance (y l : ℝ) : l - y ≤ bandLowerExceedance y l := le_max_left _ _
+
 lemma bandLowerExceedance_le_of_le {y l l' : ℝ} (hl : l' ≤ l) :
     bandLowerExceedance y l' ≤ bandLowerExceedance y l :=
   max_le_max_right 0 (sub_le_sub_right hl y)
@@ -78,8 +94,10 @@ lemma bandLowerExceedance_le_of_le {y l l' : ℝ} (hl : l' ≤ l) :
 /-- Total pointwise interval band exceedance
 $e_{\mathrm{band}}(y; u, l) = \max(y - u, 0) + \max(l - y, 0)$. -/
 def bandExceedance (y u l : ℝ) : ℝ := bandUpperExceedance y u + bandLowerExceedance y l
+
 lemma bandExceedance_def (y u : ℝ) :
     bandExceedance y u = fun l ↦ bandUpperExceedance y u + bandLowerExceedance y l := by rfl
+
 @[simp, grind =] lemma bandExceedance_apply (y u l : ℝ) :
     bandExceedance y u l = bandUpperExceedance y u + bandLowerExceedance y l := by rfl
 
@@ -164,10 +182,13 @@ theorem bandExceedance_convex_comb {y u₁ u₂ l₁ l₂ t : ℝ} (ht₀ : 0 �
 
 /-- Nearest boundary distance $\min(|y - u|, |y - l|)$ to the interval endpoints $u$ and $l$. -/
 def nearestBoundDistance (y u l : ℝ) : ℝ := min |y - u| |y - l|
+
 lemma nearestBoundDistance_def (y u : ℝ) :
     nearestBoundDistance y u = fun l ↦ min |y - u| |y - l| := by rfl
+
 @[simp, grind =] lemma nearestBoundDistance_apply (y u l : ℝ) :
     nearestBoundDistance y u l = min |y - u| |y - l| := by rfl
+
 lemma nearestBoundDistance_nonneg (y u l : ℝ) : 0 ≤ nearestBoundDistance y u l :=
   le_min (abs_nonneg _) (abs_nonneg _)
 
@@ -224,14 +245,17 @@ indices `k ∈ s` satisfying `u k < y k ∨ y k < l k` (totalized to `0` when `s
 noncomputable def strictOutOfBandRate (s : Finset κ) (y u l : κ → ℝ) : ℝ :=
   ((@Finset.filter κ (fun k ↦ u k < y k ∨ y k < l k) (Classical.decPred _) s).card : ℝ) /
     (s.card : ℝ)
+
 lemma strictOutOfBandRate_def (s : Finset κ) (y u : κ → ℝ) :
     strictOutOfBandRate s y u = fun l ↦
       ((@Finset.filter κ (fun k ↦ u k < y k ∨ y k < l k) (Classical.decPred _) s).card : ℝ) /
         (s.card : ℝ) := by rfl
+
 @[simp, grind =] lemma strictOutOfBandRate_apply (s : Finset κ) (y u l : κ → ℝ) :
     strictOutOfBandRate s y u l =
       ((@Finset.filter κ (fun k ↦ u k < y k ∨ y k < l k) (Classical.decPred _) s).card : ℝ) /
         (s.card : ℝ) := by rfl
+
 lemma strictOutOfBandRate_eq_card_filter (s : Finset κ) (y u l : κ → ℝ)
     [DecidablePred fun k ↦ u k < y k ∨ y k < l k] :
     strictOutOfBandRate s y u l =
@@ -243,14 +267,17 @@ lemma strictOutOfBandRate_eq_card_filter (s : Finset κ) (y u l : κ → ℝ)
 noncomputable def weakOutOfBandRate (s : Finset κ) (y u l : κ → ℝ) : ℝ :=
   ((@Finset.filter κ (fun k ↦ u k ≤ y k ∨ y k ≤ l k) (Classical.decPred _) s).card : ℝ) /
     (s.card : ℝ)
+
 lemma weakOutOfBandRate_def (s : Finset κ) (y u : κ → ℝ) :
     weakOutOfBandRate s y u = fun l ↦
       ((@Finset.filter κ (fun k ↦ u k ≤ y k ∨ y k ≤ l k) (Classical.decPred _) s).card : ℝ) /
         (s.card : ℝ) := by rfl
+
 @[simp, grind =] lemma weakOutOfBandRate_apply (s : Finset κ) (y u l : κ → ℝ) :
     weakOutOfBandRate s y u l =
       ((@Finset.filter κ (fun k ↦ u k ≤ y k ∨ y k ≤ l k) (Classical.decPred _) s).card : ℝ) /
         (s.card : ℝ) := by rfl
+
 lemma weakOutOfBandRate_eq_card_filter (s : Finset κ) (y u l : κ → ℝ)
     [DecidablePred fun k ↦ u k ≤ y k ∨ y k ≤ l k] :
     weakOutOfBandRate s y u l =
@@ -258,6 +285,7 @@ lemma weakOutOfBandRate_eq_card_filter (s : Finset κ) (y u l : κ → ℝ)
   rw [weakOutOfBandRate_apply, Finset.filter_congr_decidable s _ (Classical.decPred _)]
 
 lemma strictOutOfBandRate_empty (y u l : κ → ℝ) : strictOutOfBandRate ∅ y u l = 0 := by simp
+
 lemma weakOutOfBandRate_empty (y u l : κ → ℝ) : weakOutOfBandRate ∅ y u l = 0 := by simp
 
 lemma strictOutOfBandRate_nonneg (s : Finset κ) (y u l : κ → ℝ) :
@@ -387,11 +415,15 @@ variable {κ : Type*}
 (totalized to $0$ when $s = \emptyset$). -/
 noncomputable def sampleRMSE (s : Finset κ) (e : κ → ℝ) : ℝ :=
   √((∑ k ∈ s, (e k) ^ 2) / (s.card : ℝ))
+
 lemma sampleRMSE_def (s : Finset κ) :
     sampleRMSE s = fun e ↦ √((∑ k ∈ s, (e k) ^ 2) / (s.card : ℝ)) := by rfl
+
 @[simp, grind =] lemma sampleRMSE_apply (s : Finset κ) (e : κ → ℝ) :
     sampleRMSE s e = √((∑ k ∈ s, (e k) ^ 2) / (s.card : ℝ)) := by rfl
+
 lemma sampleRMSE_empty (e : κ → ℝ) : sampleRMSE (∅ : Finset κ) e = 0 := by simp
+
 lemma sampleRMSE_nonneg (s : Finset κ) (e : κ → ℝ) : 0 ≤ sampleRMSE s e := Real.sqrt_nonneg _
 
 /-- Squared sample RMSE equals the mean squared error $\frac{1}{|s|} \sum_{k \in s} e_k^2$. -/

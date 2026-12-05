@@ -63,16 +63,20 @@ theorem pullback_def {X Y : Scheme.{u}} (f : X ⟶ Y) : pullback f =
       fun φ ↦ ObjectProperty.homMk ((Scheme.Modules.pullback f).map φ.hom),
       fun M ↦ ObjectProperty.hom_ext _ ((Scheme.Modules.pullback f).map_id M.obj),
       fun φ ψ ↦ ObjectProperty.hom_ext _ ((Scheme.Modules.pullback f).map_comp φ.hom ψ.hom)⟩ := rfl
+
 @[simp, grind =] theorem pullback_obj_obj {X Y : Scheme.{u}} (f : X ⟶ Y)
     (M : FinitelyPresentedSheaf Y) :
     ((pullback f).obj M).obj = (Scheme.Modules.pullback f).obj M.obj := rfl
+
 @[simp, grind =] theorem pullback_map_hom {X Y : Scheme.{u}} (f : X ⟶ Y)
     {M N : FinitelyPresentedSheaf Y} (φ : M ⟶ N) :
     ((pullback f).map φ).hom = (Scheme.Modules.pullback f).map φ.hom := rfl
+
 @[simp, grind =] theorem pullback_comp_inclusion {X Y : Scheme.{u}} (f : X ⟶ Y) :
     pullback f ⋙ ObjectProperty.ι (SheafOfModules.isFinitePresentation X.ringCatSheaf) =
       ObjectProperty.ι (SheafOfModules.isFinitePresentation Y.ringCatSheaf) ⋙
         Scheme.Modules.pullback f := rfl
+
 /-- Pullback of finitely presented module sheaves is additive. -/
 instance instAdditivePullback {X Y : Scheme.{u}} (f : X ⟶ Y) : (pullback f).Additive :=
   ⟨fun {_ _ φ ψ} ↦
@@ -118,14 +122,18 @@ variable {𝔛 : AdicThickeningSystem.{u}}
     CoherentFormalModule 𝔛 ⥤ FinitelyPresentedSheaf (𝔛.X n) where
   obj M := ⟨M.obj n, M.isFinitePresentation n⟩
   map f := ObjectProperty.homMk (f.app n)
+
 /-- Explicit formula for `evalFunctor`. -/
 theorem evalFunctor_def (𝔛 : AdicThickeningSystem.{u}) (n : ℕ) : evalFunctor 𝔛 n =
     { obj := fun M ↦ ⟨M.obj n, M.isFinitePresentation n⟩
       map := fun f ↦ ObjectProperty.homMk (f.app n) } := rfl
+
 @[simp, grind =] theorem evalFunctor_obj_obj (M : CoherentFormalModule 𝔛) (n : ℕ) :
     ((evalFunctor 𝔛 n).obj M).obj = M.obj n := rfl
+
 @[simp, grind =] theorem evalFunctor_map_hom {M N : CoherentFormalModule 𝔛} (f : M ⟶ N) (n : ℕ) :
     ((evalFunctor 𝔛 n).map f).hom = f.app n := rfl
+
 /-- Evaluation at level `n` into finitely presented modules is additive. -/
 instance instAdditiveEvalFunctor (𝔛 : AdicThickeningSystem.{u}) (n : ℕ) :
     (evalFunctor 𝔛 n).Additive := ⟨rfl⟩
@@ -135,17 +143,22 @@ instance instAdditiveEvalFunctor (𝔛 : AdicThickeningSystem.{u}) (n : ℕ) :
     CoherentFormalModule 𝔛 ⥤ (𝔛.X n).Modules where
   obj M := M.obj n
   map f := f.app n
+
 /-- Explicit formula for `evalModulesFunctor`. -/
 theorem evalModulesFunctor_def (𝔛 : AdicThickeningSystem.{u}) (n : ℕ) :
     evalModulesFunctor 𝔛 n = { obj := fun M ↦ M.obj n, map := fun f ↦ f.app n } := rfl
+
 @[simp, grind =] theorem evalModulesFunctor_obj (M : CoherentFormalModule 𝔛) (n : ℕ) :
     (evalModulesFunctor 𝔛 n).obj M = M.obj n := rfl
+
 @[simp, grind =] theorem evalModulesFunctor_map {M N : CoherentFormalModule 𝔛} (f : M ⟶ N) (n : ℕ) :
     (evalModulesFunctor 𝔛 n).map f = f.app n := rfl
+
 @[simp, grind =] theorem evalFunctor_comp_inclusion (𝔛 : AdicThickeningSystem.{u}) (n : ℕ) :
     evalFunctor 𝔛 n ⋙
         ObjectProperty.ι (SheafOfModules.isFinitePresentation (𝔛.X n).ringCatSheaf) =
       evalModulesFunctor 𝔛 n := rfl
+
 /-- Evaluation at level `n` into module sheaves is additive. -/
 instance instAdditiveEvalModulesFunctor (𝔛 : AdicThickeningSystem.{u}) (n : ℕ) :
     (evalModulesFunctor 𝔛 n).Additive := ⟨rfl⟩
@@ -307,10 +320,12 @@ theorem transitionIsoOfLE_comp (M : CoherentFormalModule 𝔛) :
 noncomputable def levelMapIso (M : CoherentFormalModule 𝔛) (n : ℕ) :
     (𝔛.levelMap n)^*.obj (M.obj n) ≅ M.obj 0 :=
   (pbCongr (𝔛.levelMap_eq_transition n)).app (M.obj n) ≪≫ M.transitionIsoOfLE (Nat.zero_le n)
+
 /-- Explicit formula for `levelMapIso`. -/
 theorem levelMapIso_def (M : CoherentFormalModule 𝔛) (n : ℕ) : M.levelMapIso n =
     (pbCongr (𝔛.levelMap_eq_transition n)).app (M.obj n) ≪≫
       M.transitionIsoOfLE (Nat.zero_le n) := by rw [levelMapIso]
+
 /-- Morphisms of coherent formal modules commute with `levelMapIso` at every level `n`. -/
 @[reassoc (attr := simp)]
 theorem Hom.levelMapIso_naturality {M N : CoherentFormalModule 𝔛} (f : M ⟶ N) (n : ℕ) :
@@ -336,17 +351,22 @@ theorem isFinitePresentation_zero (X : Scheme.{u}) : (0 : X.Modules).IsFinitePre
   obj _ := 0
   isFinitePresentation n := isFinitePresentation_zero (𝔛.X n)
   transitionIso n := (𝔛.ι n)^*.mapZeroObject
+
 /-- Explicit structural unfolding of `zeroObj`. -/
 theorem zeroObj_def (𝔛 : AdicThickeningSystem.{u}) : zeroObj 𝔛 =
     ⟨fun _ ↦ 0, fun n ↦ isFinitePresentation_zero (𝔛.X n),
       fun n ↦ (𝔛.ι n)^*.mapZeroObject⟩ := rfl
+
 @[simp, grind =] theorem zeroObj_obj (𝔛 : AdicThickeningSystem.{u}) (n : ℕ) :
     (zeroObj 𝔛).obj n = 0 := rfl
+
 @[simp, grind =] theorem zeroObj_transitionIso (𝔛 : AdicThickeningSystem.{u}) (n : ℕ) :
     (zeroObj 𝔛).transitionIso n = (𝔛.ι n)^*.mapZeroObject := rfl
+
 /-- `zeroObj 𝔛` is a zero object in `CoherentFormalModule 𝔛`. -/
 theorem isZero_zeroObj (𝔛 : AdicThickeningSystem.{u}) : IsZero (zeroObj 𝔛) :=
   (isZero_iff_forall_isZero_obj (zeroObj 𝔛)).mpr fun n ↦ isZero_zero (𝔛.X n).Modules
+
 /-- `CoherentFormalModule 𝔛` possesses a zero object computed levelwise. -/
 noncomputable instance instHasZeroObject (𝔛 : AdicThickeningSystem.{u}) :
     HasZeroObject (CoherentFormalModule 𝔛) := ⟨zeroObj 𝔛, isZero_zeroObj 𝔛⟩
@@ -357,12 +377,14 @@ noncomputable def biprodTransitionIso (M N : CoherentFormalModule 𝔛) (n : ℕ
   have := preservesBinaryBiproducts_of_preservesBiproducts (𝔛.ι n)^*
   (𝔛.ι n)^*.mapBiprod (M.obj (n + 1)) (N.obj (n + 1)) ≪≫
     biprod.mapIso (M.transitionIso n) (N.transitionIso n)
+
 /-- Explicit formula for `biprodTransitionIso`. -/
 theorem biprodTransitionIso_def (M N : CoherentFormalModule 𝔛) (n : ℕ) :
     biprodTransitionIso M N n =
       (let _ := preservesBinaryBiproducts_of_preservesBiproducts (𝔛.ι n)^*
       (𝔛.ι n)^*.mapBiprod (M.obj (n + 1)) (N.obj (n + 1)) ≪≫
         biprod.mapIso (M.transitionIso n) (N.transitionIso n)) := by rw [biprodTransitionIso]
+
 @[reassoc (attr := simp)]
 theorem biprodTransitionIso_hom_fst (M N : CoherentFormalModule 𝔛) (n : ℕ) :
     (biprodTransitionIso M N n).hom ≫ biprod.fst =
@@ -370,6 +392,7 @@ theorem biprodTransitionIso_hom_fst (M N : CoherentFormalModule 𝔛) (n : ℕ) 
   have := preservesBinaryBiproducts_of_preservesBiproducts (𝔛.ι n)^*
   rw [biprodTransitionIso, Iso.trans_hom, Functor.mapBiprod_hom, biprod.mapIso_hom, Category.assoc,
     biprod.map_fst, biprod.lift_fst_assoc]
+
 @[reassoc (attr := simp)]
 theorem biprodTransitionIso_hom_snd (M N : CoherentFormalModule 𝔛) (n : ℕ) :
     (biprodTransitionIso M N n).hom ≫ biprod.snd =
@@ -377,12 +400,14 @@ theorem biprodTransitionIso_hom_snd (M N : CoherentFormalModule 𝔛) (n : ℕ) 
   have := preservesBinaryBiproducts_of_preservesBiproducts (𝔛.ι n)^*
   rw [biprodTransitionIso, Iso.trans_hom, Functor.mapBiprod_hom, biprod.mapIso_hom, Category.assoc,
     biprod.map_snd, biprod.lift_snd_assoc]
+
 @[reassoc (attr := simp)]
 theorem map_inl_biprodTransitionIso_hom (M N : CoherentFormalModule 𝔛) (n : ℕ) :
     (𝔛.ι n)^*.map biprod.inl ≫ (biprodTransitionIso M N n).hom =
       (M.transitionIso n).hom ≫ biprod.inl := by
   apply biprod.hom_ext <;>
     simp [← Functor.map_comp_assoc, biprodTransitionIso_hom_fst, biprodTransitionIso_hom_snd]
+
 @[reassoc (attr := simp)]
 theorem map_inr_biprodTransitionIso_hom (M N : CoherentFormalModule 𝔛) (n : ℕ) :
     (𝔛.ι n)^*.map biprod.inr ≫ (biprodTransitionIso M N n).hom =
@@ -395,13 +420,16 @@ theorem map_inr_biprodTransitionIso_hom (M N : CoherentFormalModule 𝔛) (n : �
   obj n := M.obj n ⊞ N.obj n
   isFinitePresentation n := Scheme.Modules.isFinitePresentation_biprod (M.obj n) (N.obj n)
   transitionIso := biprodTransitionIso M N
+
 /-- Explicit structural unfolding of `biprodObj`. -/
 theorem biprodObj_def (M N : CoherentFormalModule 𝔛) : biprodObj M N =
     ⟨fun n ↦ M.obj n ⊞ N.obj n,
       fun n ↦ Scheme.Modules.isFinitePresentation_biprod (M.obj n) (N.obj n),
       biprodTransitionIso M N⟩ := rfl
+
 @[simp, grind =] theorem biprodObj_obj (M N : CoherentFormalModule 𝔛) (n : ℕ) :
     (biprodObj M N).obj n = (M.obj n ⊞ N.obj n) := rfl
+
 @[simp, grind =] theorem biprodObj_transitionIso (M N : CoherentFormalModule 𝔛) (n : ℕ) :
     (biprodObj M N).transitionIso n = biprodTransitionIso M N n := rfl
 
@@ -416,6 +444,7 @@ theorem biprodObj_def (M N : CoherentFormalModule 𝔛) : biprodObj M N =
   inl_snd := hom_ext fun _ ↦ biprod.inl_snd
   inr_fst := hom_ext fun _ ↦ biprod.inr_fst
   inr_snd := hom_ext fun _ ↦ biprod.inr_snd
+
 /-- Explicit structural unfolding of `biprodBicone`. -/
 theorem biprodBicone_def (M N : CoherentFormalModule 𝔛) : biprodBicone M N =
     ⟨biprodObj M N, ⟨fun _ ↦ biprod.fst, fun n ↦ (biprodTransitionIso_hom_fst M N n).symm⟩,
@@ -424,34 +453,43 @@ theorem biprodBicone_def (M N : CoherentFormalModule 𝔛) : biprodBicone M N =
       ⟨fun _ ↦ biprod.inr, fun n ↦ map_inr_biprodTransitionIso_hom M N n⟩,
       hom_ext fun _ ↦ biprod.inl_fst, hom_ext fun _ ↦ biprod.inl_snd,
       hom_ext fun _ ↦ biprod.inr_fst, hom_ext fun _ ↦ biprod.inr_snd⟩ := rfl
+
 @[simp, grind =] theorem biprodBicone_pt (M N : CoherentFormalModule 𝔛) :
     (biprodBicone M N).pt = biprodObj M N := rfl
+
 @[simp, grind =] theorem biprodBicone_fst_app (M N : CoherentFormalModule 𝔛) (n : ℕ) :
     (biprodBicone M N).fst.app n = biprod.fst := rfl
+
 @[simp, grind =] theorem biprodBicone_snd_app (M N : CoherentFormalModule 𝔛) (n : ℕ) :
     (biprodBicone M N).snd.app n = biprod.snd := rfl
+
 @[simp, grind =] theorem biprodBicone_inl_app (M N : CoherentFormalModule 𝔛) (n : ℕ) :
     (biprodBicone M N).inl.app n = biprod.inl := rfl
+
 @[simp, grind =] theorem biprodBicone_inr_app (M N : CoherentFormalModule 𝔛) (n : ℕ) :
     (biprodBicone M N).inr.app n = biprod.inr := rfl
 
 /-- `biprodBicone M N` is a bilimit bicone in `CoherentFormalModule 𝔛`. -/
 noncomputable def biprodIsBilimit (M N : CoherentFormalModule 𝔛) : (biprodBicone M N).IsBilimit :=
   isBinaryBilimitOfTotal (biprodBicone M N) (hom_ext fun _ ↦ biprod.total)
+
 /-- Explicit formula for `biprodIsBilimit`. -/
 theorem biprodIsBilimit_def (M N : CoherentFormalModule 𝔛) : biprodIsBilimit M N =
     isBinaryBilimitOfTotal (biprodBicone M N) (hom_ext fun _ ↦ biprod.total) := by
   rw [biprodIsBilimit]
+
 /-- `CoherentFormalModule 𝔛` has binary biproducts computed levelwise. -/
 instance instHasBinaryBiproducts (𝔛 : AdicThickeningSystem.{u}) :
     HasBinaryBiproducts (CoherentFormalModule 𝔛) :=
   HasBinaryBiproducts.mk fun {M N} ↦ ⟨⟨biprodBicone M N, biprodIsBilimit M N⟩⟩
+
 /-- `CoherentFormalModule 𝔛` has all finite biproducts and is therefore an additive category. -/
 instance instHasFiniteBiproducts (𝔛 : AdicThickeningSystem.{u}) :
     HasFiniteBiproducts (CoherentFormalModule 𝔛) :=
   have : HasFiniteCoproducts (CoherentFormalModule 𝔛) :=
     hasFiniteCoproducts_of_has_binary_and_initial
   HasFiniteBiproducts.of_hasFiniteCoproducts
+
 /-- `CoherentFormalModule 𝔛` has all finite colimits, constructed from finite biproducts and
 levelwise cokernels. -/
 instance instHasFiniteColimits (𝔛 : AdicThickeningSystem.{u}) :
@@ -470,6 +508,7 @@ instance instPreservesFiniteColimitsEvalModulesFunctor (𝔛 : AdicThickeningSys
           (Cofork.ext (Iso.refl _) (Category.comp_id _))))
   have : HasCoequalizers (CoherentFormalModule 𝔛) := Preadditive.hasCoequalizers_of_hasCokernels
   exact Functor.preservesFiniteColimits_of_preservesCokernels (evalModulesFunctor 𝔛 n)
+
 /-- Evaluating coherent formal modules at level `n` preserves binary biproducts. -/
 instance instPreservesBinaryBiproductsEvalModulesFunctor (𝔛 : AdicThickeningSystem.{u}) (n : ℕ) :
     PreservesBinaryBiproducts (evalModulesFunctor 𝔛 n) :=
@@ -489,6 +528,7 @@ variable {𝔛 𝔜 𝔚 : AdicThickeningSystem.{u}}
     (pbCongr (f.naturality n)).app (M.obj (n + 1)) ≪≫
     ((pbComp (f.app n) (𝔜.ι n)).app (M.obj (n + 1))).symm ≪≫
     (f.app n)^*.mapIso (M.transitionIso n)
+
 /-- Explicit formula for `pullbackTransitionIso`. -/
 theorem pullbackTransitionIso_def (f : 𝔛 ⟶ 𝔜) (M : CoherentFormalModule 𝔜) (n : ℕ) :
     pullbackTransitionIso f M n =
@@ -589,6 +629,7 @@ instance instPreservesFiniteColimitsPullback (f : 𝔛 ⟶ 𝔜) :
       (PreservesCokernel.π_iso_hom (f.app n)^* (φ.app n))
   have : HasCoequalizers (CoherentFormalModule 𝔜) := Preadditive.hasCoequalizers_of_hasCokernels
   exact Functor.preservesFiniteColimits_of_preservesCokernels (pullback f)
+
 /-- Pullback of coherent formal modules preserves binary biproducts. -/
 instance instPreservesBinaryBiproductsPullback (f : 𝔛 ⟶ 𝔜) :
     PreservesBinaryBiproducts (pullback f) :=
@@ -616,12 +657,15 @@ noncomputable def pullbackId (𝔛 : AdicThickeningSystem.{u}) :
     pullback (𝟙 𝔛) ≅ 𝟭 (CoherentFormalModule 𝔛) :=
   natIsoMk (fun M n ↦ (pbId (𝔛.X n)).app (M.obj n))
     pullbackId_transition fun φ n ↦ (pbId (𝔛.X n)).hom.naturality (φ.app n)
+
 /-- Explicit characterization of `pullbackId` via levelwise `Scheme.Modules.pullbackId`. -/
 theorem pullbackId_def (𝔛 : AdicThickeningSystem.{u}) (M : CoherentFormalModule 𝔛) (n : ℕ) :
     ((pullbackId 𝔛).hom.app M).app n = (pbId (𝔛.X n)).hom.app (M.obj n) :=
   natIsoMk_hom_app_app _ _ _ M n
+
 @[simp, grind =] theorem pullbackId_hom_app_app (M : CoherentFormalModule 𝔛) (n : ℕ) :
     ((pullbackId 𝔛).hom.app M).app n = (pbId (𝔛.X n)).hom.app (M.obj n) := pullbackId_def 𝔛 M n
+
 @[simp, grind =] theorem pullbackId_inv_app_app (M : CoherentFormalModule 𝔛) (n : ℕ) :
     ((pullbackId 𝔛).inv.app M).app n = (pbId (𝔛.X n)).inv.app (M.obj n) :=
   natIsoMk_inv_app_app _ _ _ M n
@@ -665,11 +709,13 @@ noncomputable def pullbackComp (f : 𝔛 ⟶ 𝔜) (g : 𝔜 ⟶ 𝔚) :
       (g.app n) (g.app (n + 1)) (f.naturality n) (g.naturality n) ((f ≫ g).naturality n)
       (M.transitionIso n))
     fun φ n ↦ (pbComp (f.app n) (g.app n)).hom.naturality (φ.app n)
+
 /-- Explicit characterization of `pullbackComp` via levelwise `Scheme.Modules.pullbackComp`. -/
 @[simp, grind =] theorem pullbackComp_hom_app_app (f : 𝔛 ⟶ 𝔜) (g : 𝔜 ⟶ 𝔚)
     (M : CoherentFormalModule 𝔚) (n : ℕ) :
     ((pullbackComp f g).hom.app M).app n = (pbComp (f.app n) (g.app n)).hom.app (M.obj n) :=
   natIsoMk_hom_app_app _ _ _ M n
+
 @[simp, grind =] theorem pullbackComp_inv_app_app (f : 𝔛 ⟶ 𝔜) (g : 𝔜 ⟶ 𝔚)
     (M : CoherentFormalModule 𝔚) (n : ℕ) :
     ((pullbackComp f g).inv.app M).app n = (pbComp (f.app n) (g.app n)).inv.app (M.obj n) :=
@@ -678,6 +724,7 @@ noncomputable def pullbackComp (f : 𝔛 ⟶ 𝔜) (g : 𝔜 ⟶ 𝔚) :
 /-- Congruence isomorphism `pullback f ≅ pullback f'` for equal morphisms `f = f'`. -/
 noncomputable def pullbackCongr {f f' : 𝔛 ⟶ 𝔜} (h : f = f') : pullback f ≅ pullback f' :=
   eqToIso (by subst h; rfl)
+
 /-- Explicit formula for `pullbackCongr`. -/
 theorem pullbackCongr_def {f f' : 𝔛 ⟶ 𝔜} (h : f = f') :
     pullbackCongr h = eqToIso (by subst h; rfl) := by rw [pullbackCongr]
@@ -688,13 +735,16 @@ noncomputable def equivOfIso (e : 𝔛 ≅ 𝔜) : CoherentFormalModule 𝔜 ≌
   CategoryTheory.Equivalence.mk (pullback e.hom) (pullback e.inv)
     ((pullbackId 𝔜).symm ≪≫ pullbackCongr e.inv_hom_id.symm ≪≫ (pullbackComp e.inv e.hom).symm)
     (pullbackComp e.hom e.inv ≪≫ pullbackCongr e.hom_inv_id ≪≫ pullbackId 𝔛)
+
 /-- Explicit formula for `equivOfIso`. -/
 theorem equivOfIso_def (e : 𝔛 ≅ 𝔜) : equivOfIso e =
     CategoryTheory.Equivalence.mk (pullback e.hom) (pullback e.inv)
       ((pullbackId 𝔜).symm ≪≫ pullbackCongr e.inv_hom_id.symm ≪≫ (pullbackComp e.inv e.hom).symm)
       (pullbackComp e.hom e.inv ≪≫ pullbackCongr e.hom_inv_id ≪≫ pullbackId 𝔛) := by rw [equivOfIso]
+
 @[simp, grind =] theorem equivOfIso_functor (e : 𝔛 ≅ 𝔜) :
     (equivOfIso e).functor = pullback e.hom := by rw [equivOfIso]; rfl
+
 @[simp, grind =] theorem equivOfIso_inverse (e : 𝔛 ≅ 𝔜) :
     (equivOfIso e).inverse = pullback e.inv := by rw [equivOfIso]; rfl
 
@@ -712,18 +762,23 @@ constant adic thickening system `AdicThickeningSystem.ofScheme.obj S`. -/
   map φ := ⟨fun _ ↦ φ.hom, fun _ ↦ (pbId S).hom.naturality φ.hom⟩
   map_id _ := hom_ext fun _ ↦ rfl
   map_comp _ _ := hom_ext fun _ ↦ rfl
+
 /-- Explicit structural unfolding of `ofSchemeFunctor`. -/
 theorem ofSchemeFunctor_def (S : Scheme.{u}) : ofSchemeFunctor S =
     ⟨fun F ↦ ⟨fun _ ↦ F.obj, fun _ ↦ F.property, fun _ ↦ (pbId S).app F.obj⟩,
       fun φ ↦ ⟨fun _ ↦ φ.hom, fun _ ↦ (pbId S).hom.naturality φ.hom⟩,
       fun _ ↦ hom_ext fun _ ↦ rfl, fun _ _ ↦ hom_ext fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem ofSchemeFunctor_obj_obj {S : Scheme.{u}} (F : FinitelyPresentedSheaf S)
     (n : ℕ) : ((ofSchemeFunctor S).obj F).obj n = F.obj := rfl
+
 @[simp, grind =] theorem ofSchemeFunctor_obj_transitionIso {S : Scheme.{u}}
     (F : FinitelyPresentedSheaf S) (n : ℕ) :
     ((ofSchemeFunctor S).obj F).transitionIso n = (pbId S).app F.obj := rfl
+
 @[simp, grind =] theorem ofSchemeFunctor_map_app {S : Scheme.{u}} {F G : FinitelyPresentedSheaf S}
     (φ : F ⟶ G) (n : ℕ) : ((ofSchemeFunctor S).map φ).app n = φ.hom := rfl
+
 /-- `ofSchemeFunctor S` is additive. -/
 instance instAdditiveOfSchemeFunctor (S : Scheme.{u}) : (ofSchemeFunctor S).Additive :=
   ⟨hom_ext fun _ ↦ rfl⟩
@@ -800,13 +855,16 @@ noncomputable def ofSchemeEquiv (S : Scheme.{u}) :
     (natIsoMk (F := 𝟭 _) (G := evalFunctor (AdicThickeningSystem.ofScheme.obj S) 0 ⋙
         ofSchemeFunctor S)
       ofSchemeLevelZeroIso ofSchemeLevelZeroIso_step Hom.ofSchemeLevelZeroIso_naturality).symm
+
 /-- Explicit characterization of the functor and inverse of `ofSchemeEquiv`. -/
 theorem ofSchemeEquiv_def (S : Scheme.{u}) :
     (ofSchemeEquiv S).functor = ofSchemeFunctor S ∧
       (ofSchemeEquiv S).inverse = evalFunctor (AdicThickeningSystem.ofScheme.obj S) 0 := by
   rw [ofSchemeEquiv]; exact ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem ofSchemeEquiv_functor (S : Scheme.{u}) :
     (ofSchemeEquiv S).functor = ofSchemeFunctor S := (ofSchemeEquiv_def S).1
+
 @[simp, grind =] theorem ofSchemeEquiv_inverse (S : Scheme.{u}) :
     (ofSchemeEquiv S).inverse = evalFunctor (AdicThickeningSystem.ofScheme.obj S) 0 :=
   (ofSchemeEquiv_def S).2
@@ -842,11 +900,13 @@ noncomputable def ofSchemeFunctorPullbackIso {X Y : Scheme.{u}} (f : X ⟶ Y) :
       let f0 : f^*.obj (F.obj : Y.Modules) ⟶ f^*.obj (G.obj : Y.Modules) :=
         f^*.map (φ.hom : (F.obj : Y.Modules) ⟶ (G.obj : Y.Modules))
       exact (Category.comp_id f0).trans (Category.id_comp f0).symm
+
 /-- Explicit characterization of `ofSchemeFunctorPullbackIso` at level `n`. -/
 @[simp, grind =] theorem ofSchemeFunctorPullbackIso_hom_app_app {X Y : Scheme.{u}} (f : X ⟶ Y)
     (F : FinitelyPresentedSheaf Y) (n : ℕ) :
     ((ofSchemeFunctorPullbackIso f).hom.app F).app n = 𝟙 (f^*.obj (F.obj : Y.Modules)) :=
   natIsoMk_hom_app_app _ _ _ F n
+
 @[simp, grind =] theorem ofSchemeFunctorPullbackIso_inv_app_app {X Y : Scheme.{u}} (f : X ⟶ Y)
     (F : FinitelyPresentedSheaf Y) (n : ℕ) :
     ((ofSchemeFunctorPullbackIso f).inv.app F).app n = 𝟙 (f^*.obj (F.obj : Y.Modules)) :=
@@ -925,12 +985,14 @@ noncomputable def completionFunctorIsoOfSchemePullback (X : Scheme.{u}) (I : X.I
       have hnat := (Modules.pullbackCongr (toOfScheme_app X I n).symm).hom.naturality
         (φ.hom : (F.obj : X.Modules) ⟶ G.obj)
       exact (congrArg (_ ≫ ·) h1).trans (hnat.trans (congrArg (· ≫ _) h2.symm))
+
 /-- Explicit characterization of `completionFunctorIsoOfSchemePullback` at level `n`. -/
 @[simp, grind =] theorem completionFunctorIsoOfSchemePullback_hom_app_app (X : Scheme.{u})
     (I : X.IdealSheafData) (F : FinitelyPresentedSheaf X) (n : ℕ) :
     ((completionFunctorIsoOfSchemePullback X I).hom.app F).app n =
       (Modules.pullbackCongr (toOfScheme_app X I n).symm).hom.app (F.obj : X.Modules) := by
   rw [completionFunctorIsoOfSchemePullback]; exact CoherentFormalModule.isoMk_hom_app _ _ n
+
 @[simp, grind =] theorem completionFunctorIsoOfSchemePullback_inv_app_app (X : Scheme.{u})
     (I : X.IdealSheafData) (F : FinitelyPresentedSheaf X) (n : ℕ) :
     ((completionFunctorIsoOfSchemePullback X I).inv.app F).app n =
@@ -984,6 +1046,7 @@ noncomputable def completionFunctorMapIso {X Y : Scheme.{u}} {I : Y.IdealSheafDa
       (CoherentFormalModule.pullback (toOfScheme X J)) ≪≫ Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (FinitelyPresentedSheaf.pullback f)
       (completionFunctorIsoOfSchemePullback X J).symm
+
 /-- Explicit formula for `completionFunctorMapIso`. -/
 theorem completionFunctorMapIso_def {X Y : Scheme.{u}} {I : Y.IdealSheafData}
     {J : X.IdealSheafData} (f : X ⟶ Y) (hf : I.comap f ≤ J) :

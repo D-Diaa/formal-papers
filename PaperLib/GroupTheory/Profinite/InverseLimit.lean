@@ -240,10 +240,15 @@ instance instGroup : Group T.Limit where
   inv_mul_cancel _ := ext fun _ ↦ inv_mul_cancel _
 
 @[simp] lemma coe_one : ((1 : T.Limit) : ∀ n : ℕ, T.obj n) = 1 := rfl
+
 @[simp] lemma coe_mul (x y : T.Limit) : ((x * y : T.Limit) : ∀ n : ℕ, T.obj n) = ⇑x * ⇑y := rfl
+
 @[simp] lemma coe_inv (x : T.Limit) : ((x⁻¹ : T.Limit) : ∀ n : ℕ, T.obj n) = (⇑x)⁻¹ := rfl
+
 @[simp] lemma one_apply (n : ℕ) : (1 : T.Limit) n = 1 := rfl
+
 @[simp] lemma mul_apply (x y : T.Limit) (n : ℕ) : (x * y) n = x n * y n := rfl
+
 @[simp] lemma inv_apply (x : T.Limit) (n : ℕ) : x⁻¹ n = (x n)⁻¹ := rfl
 
 end Limit

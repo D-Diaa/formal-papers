@@ -30,54 +30,70 @@ variable (P : Type*) [LE P]
 /-- A finite subset `U` of `P` is a *`k`-chain family* if it is the union of `k` chains in `P`. -/
 def IsKChainFamily (k : ℕ) (U : Finset P) : Prop := ∃ C : Fin k → Finset P,
   (∀ i, IsChain (· ≤ ·) (C i : Set P)) ∧ ∀ x : P, x ∈ U ↔ ∃ i : Fin k, x ∈ C i
+
 /-- Definitional characterization of `IsKChainFamily`. -/
 theorem isKChainFamily_def (k : ℕ) (U : Finset P) : IsKChainFamily P k U ↔ ∃ C : Fin k → Finset P,
     (∀ i, IsChain (· ≤ ·) (C i : Set P)) ∧ ∀ x : P, x ∈ U ↔ ∃ i : Fin k, x ∈ C i := by rfl
+
 @[grind =] lemma isKChainFamily_iff (k : ℕ) (U : Finset P) : IsKChainFamily P k U ↔
     ∃ C : Fin k → Finset P,
       (∀ i, IsChain (· ≤ ·) (C i : Set P)) ∧ ∀ x : P, x ∈ U ↔ ∃ i : Fin k, x ∈ C i := by rfl
+
 /-- A finite subset `U` of `P` is a *`k`-antichain family* if it is the union of `k`
 antichains. -/
 def IsKAntichainFamily (k : ℕ) (U : Finset P) : Prop := ∃ A : Fin k → Finset P,
   (∀ i, IsAntichain (· ≤ ·) (A i : Set P)) ∧ ∀ x : P, x ∈ U ↔ ∃ i : Fin k, x ∈ A i
+
 /-- Definitional characterization of `IsKAntichainFamily`. -/
 theorem isKAntichainFamily_def (k : ℕ) (U : Finset P) : IsKAntichainFamily P k U ↔
     ∃ A : Fin k → Finset P,
       (∀ i, IsAntichain (· ≤ ·) (A i : Set P)) ∧ ∀ x : P, x ∈ U ↔ ∃ i : Fin k, x ∈ A i := by rfl
+
 @[grind =] lemma isKAntichainFamily_iff (k : ℕ) (U : Finset P) : IsKAntichainFamily P k U ↔
     ∃ A : Fin k → Finset P,
       (∀ i, IsAntichain (· ≤ ·) (A i : Set P)) ∧ ∀ x : P, x ∈ U ↔ ∃ i : Fin k, x ∈ A i := by rfl
+
 /-- Maximum cardinality `c_k(P)` of a `k`-chain family in a finite ordered set `P`. -/
 noncomputable def kChainMax [Fintype P] (k : ℕ) : ℕ := by
   classical exact (Finset.univ.filter (IsKChainFamily P k)).sup Finset.card
+
 /-- Definitional characterization of `kChainMax`. -/
 theorem kChainMax_def [Fintype P] (k : ℕ) : kChainMax P k =
     (by classical exact (Finset.univ.filter (IsKChainFamily P k)).sup Finset.card) := by rfl
+
 /-- Maximum cardinality `a_k(P)` of a `k`-antichain family in a finite ordered set `P`. -/
 noncomputable def kAntichainMax [Fintype P] (k : ℕ) : ℕ := by
   classical exact (Finset.univ.filter (IsKAntichainFamily P k)).sup Finset.card
+
 /-- Definitional characterization of `kAntichainMax`. -/
 theorem kAntichainMax_def [Fintype P] (k : ℕ) : kAntichainMax P k =
     (by classical exact (Finset.univ.filter (IsKAntichainFamily P k)).sup Finset.card) := by rfl
+
 /-- A finite family `𝒜` of finite subsets of `P` is an *antichain partition* of `P` if every
 `A ∈ 𝒜` is a nonempty antichain, distinct members of `𝒜` are disjoint, and `𝒜` covers `P`. -/
 def IsAntichainPartition (𝒜 : Finset (Finset P)) : Prop :=
   (∀ A ∈ 𝒜, A.Nonempty ∧ IsAntichain (· ≤ ·) (A : Set P)) ∧
     (𝒜 : Set (Finset P)).PairwiseDisjoint id ∧ ∀ x : P, ∃ A ∈ 𝒜, x ∈ A
+
 /-- Definitional characterization of `IsAntichainPartition`. -/
 theorem isAntichainPartition_def (𝒜 : Finset (Finset P)) : IsAntichainPartition P 𝒜 ↔
     (∀ A ∈ 𝒜, A.Nonempty ∧ IsAntichain (· ≤ ·) (A : Set P)) ∧
       (𝒜 : Set (Finset P)).PairwiseDisjoint id ∧ ∀ x : P, ∃ A ∈ 𝒜, x ∈ A := by rfl
+
 @[grind =] lemma isAntichainPartition_iff (𝒜 : Finset (Finset P)) :
     IsAntichainPartition P 𝒜 ↔ (∀ A ∈ 𝒜, A.Nonempty ∧ IsAntichain (· ≤ ·) (A : Set P)) ∧
       (𝒜 : Set (Finset P)).PairwiseDisjoint id ∧ ∀ x : P, ∃ A ∈ 𝒜, x ∈ A := by rfl
+
 /-- The `k`-cut weight `∑ C ∈ 𝒞, min C.card k` of a finite family of chains `𝒞`. -/
 def chainCutWeight {P : Type*} (k : ℕ) (𝒞 : Finset (Finset P)) : ℕ := ∑ C ∈ 𝒞, min C.card k
+
 /-- Definitional characterization of `chainCutWeight`. -/
 theorem chainCutWeight_def {P : Type*} (k : ℕ) (𝒞 : Finset (Finset P)) :
     chainCutWeight k 𝒞 = ∑ C ∈ 𝒞, min C.card k := by rfl
+
 /-- The `k`-cut weight `∑ A ∈ 𝒜, min A.card k` of a finite family of antichains `𝒜`. -/
 def antichainCutWeight {P : Type*} (k : ℕ) (𝒜 : Finset (Finset P)) : ℕ := ∑ A ∈ 𝒜, min A.card k
+
 /-- Definitional characterization of `antichainCutWeight`. -/
 theorem antichainCutWeight_def {P : Type*} (k : ℕ) (𝒜 : Finset (Finset P)) :
     antichainCutWeight k 𝒜 = ∑ A ∈ 𝒜, min A.card k := by rfl
@@ -92,11 +108,13 @@ private lemma family_mono_aux {P : Type*} {Q : Finset P → Prop} (h0 : Q ∅) {
     rw [hm]; exact ⟨fun ⟨j, hj⟩ ↦ ⟨⟨j.1, lt_of_lt_of_le j.2 hk⟩, by simp [j.2, hj]⟩,
       fun ⟨i, hi⟩ ↦ by by_cases hlt : (i : ℕ) < k₁
                        exacts [⟨⟨i, hlt⟩, by simpa [hlt] using hi⟩, by simp [hlt] at hi]⟩⟩
+
 private lemma family_one_iff_aux {P : Type*} {Q : Finset P → Prop} {U : Finset P} :
     (∃ F : Fin 1 → Finset P, (∀ i, Q (F i)) ∧ ∀ x, x ∈ U ↔ ∃ i, x ∈ F i) ↔ Q U :=
   ⟨fun ⟨F, hF, hm⟩ ↦ by convert hF 0 using 1; ext x; rw [hm]; exact
       ⟨fun ⟨i, hi⟩ ↦ by simpa [Fin.eq_zero i] using hi, fun hx ↦ ⟨0, hx⟩⟩,
     fun h ↦ ⟨fun _ ↦ U, fun _ ↦ h, fun _ ↦ ⟨fun hx ↦ ⟨0, hx⟩, fun ⟨_, hx⟩ ↦ hx⟩⟩⟩
+
 private lemma exists_fam_max {P : Type*} [Fintype P] (Pred : Finset P → Prop) (h0 : Pred ∅) :
     ∃ U : Finset P, Pred U ∧
       U.card = (by classical exact (Finset.univ.filter Pred).sup Finset.card) := by
@@ -104,6 +122,7 @@ private lemma exists_fam_max {P : Type*} [Fintype P] (Pred : Finset P → Prop) 
   obtain ⟨U, hU, hm⟩ := Finset.exists_mem_eq_sup (s := Finset.univ.filter Pred)
     ⟨∅, Finset.mem_filter.mpr ⟨Finset.mem_univ ∅, h0⟩⟩ Finset.card
   exact ⟨U, (Finset.mem_filter.mp hU).2, hm.symm⟩
+
 private lemma family_univ_of_card_le {P : Type*} [Fintype P] {Q : Finset P → Prop}
     (h0 : Q ∅) (hs : ∀ x : P, Q {x}) {k : ℕ} (hk : Fintype.card P ≤ k) :
     ∃ F : Fin k → Finset P, (∀ i, Q (F i)) ∧ ∀ x : P, x ∈ Finset.univ ↔ ∃ i, x ∈ F i :=
@@ -111,6 +130,7 @@ private lemma family_univ_of_card_le {P : Type*} [Fintype P] {Q : Finset P → P
     fun i ↦ by by_cases hi : (i : ℕ) < Fintype.card P <;> simp [hi, hs, h0], fun x ↦ ⟨fun _ ↦
       ⟨⟨(Fintype.equivFin P x).1, lt_of_lt_of_le (Fintype.equivFin P x).2 hk⟩,
         by simp [(Fintype.equivFin P x).2]⟩, fun _ ↦ Finset.mem_univ x⟩⟩
+
 private lemma weak_duality_aux {P : Type*} {k : ℕ} {U : Finset P} {ℱ : Finset (Finset P)}
     {F : Fin k → Finset P} (hm : ∀ x, x ∈ U ↔ ∃ i, x ∈ F i) (hc : ∀ x : P, ∃ B ∈ ℱ, x ∈ B)
     (hi : ∀ B ∈ ℱ, ∀ i : Fin k, ∀ [DecidableEq P], (B ∩ F i).card ≤ 1) :
@@ -126,107 +146,131 @@ private lemma weak_duality_aux {P : Type*} {k : ℕ} {U : Finset P} {ℱ : Finse
 variable {P : Type*} [LE P]
 /-- The empty set is a `k`-chain family for every `k`. -/
 theorem isKChainFamily_empty (k : ℕ) : IsKChainFamily P k ∅ := ⟨fun _ ↦ ∅, by simp, by simp⟩
+
 /-- The empty set is a `k`-antichain family for every `k`. -/
 theorem isKAntichainFamily_empty (k : ℕ) : IsKAntichainFamily P k ∅ := ⟨fun _ ↦ ∅, by simp, by simp⟩
+
 /-- Every `k₁`-chain family is a `k₂`-chain family whenever `k₁ ≤ k₂`. -/
 theorem IsKChainFamily.mono {k₁ k₂ : ℕ} {U : Finset P} (hU : IsKChainFamily P k₁ U)
     (hk : k₁ ≤ k₂) : IsKChainFamily P k₂ U :=
   family_mono_aux (Q := fun C : Finset P ↦ IsChain (· ≤ ·) (C : Set P)) (by simp) hU hk
+
 /-- Every `k₁`-antichain family is a `k₂`-antichain family whenever `k₁ ≤ k₂`. -/
 theorem IsKAntichainFamily.mono {k₁ k₂ : ℕ} {U : Finset P} (hU : IsKAntichainFamily P k₁ U)
     (hk : k₁ ≤ k₂) : IsKAntichainFamily P k₂ U :=
   family_mono_aux (Q := fun A : Finset P ↦ IsAntichain (· ≤ ·) (A : Set P)) (by simp) hU hk
+
 /-- A `1`-chain family is simply a chain. -/
 theorem isKChainFamily_one_iff (U : Finset P) :
     IsKChainFamily P 1 U ↔ IsChain (· ≤ ·) (U : Set P) :=
   family_one_iff_aux (Q := fun C : Finset P ↦ IsChain (· ≤ ·) (C : Set P))
+
 /-- A `1`-antichain family is simply an antichain. -/
 theorem isKAntichainFamily_one_iff (U : Finset P) :
     IsKAntichainFamily P 1 U ↔ IsAntichain (· ≤ ·) (U : Set P) :=
   family_one_iff_aux (Q := fun A : Finset P ↦ IsAntichain (· ≤ ·) (A : Set P))
+
 /-- Every `k`-chain family has cardinality at most `kChainMax P k`. -/
 theorem IsKChainFamily.card_le_kChainMax [Fintype P] {k : ℕ} {U : Finset P}
     (hU : IsKChainFamily P k U) : U.card ≤ kChainMax P k := by
   classical exact kChainMax_def P k ▸ Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ U, hU⟩)
+
 /-- Every `k`-antichain family has cardinality at most `kAntichainMax P k`. -/
 theorem IsKAntichainFamily.card_le_kAntichainMax [Fintype P] {k : ℕ} {U : Finset P}
     (hU : IsKAntichainFamily P k U) : U.card ≤ kAntichainMax P k := by
   classical
   exact kAntichainMax_def P k ▸ Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ U, hU⟩)
+
 /-- There exists a `k`-chain family attaining `kChainMax P k`. -/
 theorem exists_isKChainFamily_card_eq_kChainMax [Fintype P] (k : ℕ) :
     ∃ U : Finset P, IsKChainFamily P k U ∧ U.card = kChainMax P k :=
   (kChainMax_def P k).symm ▸ exists_fam_max _ (isKChainFamily_empty k)
+
 /-- There exists a `k`-antichain family attaining `kAntichainMax P k`. -/
 theorem exists_isKAntichainFamily_card_eq_kAntichainMax [Fintype P] (k : ℕ) :
     ∃ U : Finset P, IsKAntichainFamily P k U ∧ U.card = kAntichainMax P k :=
   (kAntichainMax_def P k).symm ▸ exists_fam_max _ (isKAntichainFamily_empty k)
+
 /-- `kChainMax P 0 = 0`. -/
 @[simp] theorem kChainMax_zero [Fintype P] : kChainMax P 0 = 0 :=
   let ⟨U, ⟨_, _, hm⟩, hc⟩ := exists_isKChainFamily_card_eq_kChainMax (P := P) 0
   by simp [← hc, show U = ∅ from Finset.ext fun x ↦ by simp [hm]]
+
 /-- `kAntichainMax P 0 = 0`. -/
 @[simp] theorem kAntichainMax_zero [Fintype P] : kAntichainMax P 0 = 0 :=
   let ⟨U, ⟨_, _, hm⟩, hc⟩ := exists_isKAntichainFamily_card_eq_kAntichainMax (P := P) 0
   by simp [← hc, show U = ∅ from Finset.ext fun x ↦ by simp [hm]]
+
 /-- `kChainMax P` is monotone in `k`. -/
 theorem kChainMax_mono [Fintype P] {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) : kChainMax P k₁ ≤ kChainMax P k₂ :=
   let ⟨_, hU, hc⟩ := exists_isKChainFamily_card_eq_kChainMax (P := P) k₁
   hc ▸ (hU.mono hk).card_le_kChainMax
+
 /-- `kAntichainMax P` is monotone in `k`. -/
 theorem kAntichainMax_mono [Fintype P] {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     kAntichainMax P k₁ ≤ kAntichainMax P k₂ :=
   let ⟨_, hU, hc⟩ := exists_isKAntichainFamily_card_eq_kAntichainMax (P := P) k₁
   hc ▸ (hU.mono hk).card_le_kAntichainMax
+
 /-- `kChainMax P k ≤ Fintype.card P`. -/
 theorem kChainMax_le_card [Fintype P] (k : ℕ) : kChainMax P k ≤ Fintype.card P :=
   let ⟨U, _, hc⟩ := exists_isKChainFamily_card_eq_kChainMax (P := P) k; hc ▸ Finset.card_le_univ U
+
 /-- `kAntichainMax P k ≤ Fintype.card P`. -/
 theorem kAntichainMax_le_card [Fintype P] (k : ℕ) : kAntichainMax P k ≤ Fintype.card P :=
   let ⟨U, _, hc⟩ := exists_isKAntichainFamily_card_eq_kAntichainMax (P := P) k
   hc ▸ Finset.card_le_univ U
+
 /-- Once `Fintype.card P ≤ k`, `kChainMax P k = Fintype.card P`. -/
 theorem kChainMax_eq_card_of_card_le [Fintype P] {k : ℕ} (hk : Fintype.card P ≤ k) :
     kChainMax P k = Fintype.card P := le_antisymm (kChainMax_le_card k) <| by
   simpa using (family_univ_of_card_le (Q := fun C : Finset P ↦ IsChain (· ≤ ·) (C : Set P))
     (by simp) (fun _ ↦ by simp) hk |> IsKChainFamily.card_le_kChainMax)
+
 /-- Once `Fintype.card P ≤ k`, `kAntichainMax P k = Fintype.card P`. -/
 theorem kAntichainMax_eq_card_of_card_le [Fintype P] {k : ℕ} (hk : Fintype.card P ≤ k) :
     kAntichainMax P k = Fintype.card P := le_antisymm (kAntichainMax_le_card k) <| by
   simpa using (family_univ_of_card_le (Q := fun A : Finset P ↦ IsAntichain (· ≤ ·) (A : Set P))
     (by simp) (fun _ ↦ by simp) hk |> IsKAntichainFamily.card_le_kAntichainMax)
+
 private lemma card_inter_chain_antichain_le_one [DecidableEq P] {C A : Finset P}
     (hC : IsChain (· ≤ ·) (C : Set P)) (hA : IsAntichain (· ≤ ·) (A : Set P)) :
     (C ∩ A).card ≤ 1 := Finset.card_le_one.mpr fun _ hx _ hy ↦ by
   by_contra hne; simp only [Finset.mem_inter] at hx hy
   exact (hC hx.1 hy.1 hne).elim (hA hx.2 hy.2 hne) (hA hy.2 hx.2 (Ne.symm hne))
+
 /-- Weak duality for `k`-antichain families and chain partitions. -/
 theorem card_le_chainCutWeight_of_isKAntichainFamily {k : ℕ} {U : Finset P}
     {𝒞 : Finset (Finset P)} (hU : IsKAntichainFamily P k U)
     (h𝒞 : _root_.Order.IsChainPartition P 𝒞) :
     U.card ≤ chainCutWeight k 𝒞 := let ⟨_, hA, hm⟩ := hU
   weak_duality_aux hm h𝒞.2.2 fun C hC i _ ↦ card_inter_chain_antichain_le_one (h𝒞.1 C hC).2 (hA i)
+
 /-- Weak duality for `k`-chain families and antichain partitions. -/
 theorem card_le_antichainCutWeight_of_isKChainFamily {k : ℕ} {U : Finset P}
     {𝒜 : Finset (Finset P)} (hU : IsKChainFamily P k U) (h𝒜 : IsAntichainPartition P 𝒜) :
     U.card ≤ antichainCutWeight k 𝒜 := let ⟨_, hC, hm⟩ := hU
   weak_duality_aux hm h𝒜.2.2 fun A hA i _ ↦ by
     rw [Finset.inter_comm]; exact card_inter_chain_antichain_le_one (hC i) (h𝒜.1 A hA).2
+
 /-- Weak duality for `kAntichainMax`. -/
 theorem kAntichainMax_le_chainCutWeight [Fintype P] {k : ℕ} {𝒞 : Finset (Finset P)}
     (h𝒞 : _root_.Order.IsChainPartition P 𝒞) : kAntichainMax P k ≤ chainCutWeight k 𝒞 :=
   let ⟨_, hU, hc⟩ := exists_isKAntichainFamily_card_eq_kAntichainMax (P := P) k
   hc ▸ card_le_chainCutWeight_of_isKAntichainFamily hU h𝒞
+
 /-- Weak duality for `kChainMax`. -/
 theorem kChainMax_le_antichainCutWeight [Fintype P] {k : ℕ} {𝒜 : Finset (Finset P)}
     (h𝒜 : IsAntichainPartition P 𝒜) : kChainMax P k ≤ antichainCutWeight k 𝒜 :=
   let ⟨_, hU, hc⟩ := exists_isKChainFamily_card_eq_kChainMax (P := P) k
   hc ▸ card_le_antichainCutWeight_of_isKChainFamily hU h𝒜
+
 /-- For any chain partition `𝒞`, the `1`-cut weight equals `𝒞.card`. -/
 theorem chainCutWeight_one_of_isChainPartition {𝒞 : Finset (Finset P)}
     (h𝒞 : _root_.Order.IsChainPartition P 𝒞) : chainCutWeight 1 𝒞 = 𝒞.card := by
   rw [chainCutWeight_def, Finset.sum_congr rfl fun C hC ↦
     min_eq_right (Finset.one_le_card.mpr (h𝒞.1 C hC).1)]; simp
+
 /-- For any antichain partition `𝒜`, the `1`-cut weight equals `𝒜.card`. -/
 theorem antichainCutWeight_one_of_isAntichainPartition {𝒜 : Finset (Finset P)}
     (h𝒜 : IsAntichainPartition P 𝒜) : antichainCutWeight 1 𝒜 = 𝒜.card := by
@@ -247,8 +291,10 @@ theorem kAntichainMax_one_eq_antichainWidth {P : Type*} [PartialOrder P] [Fintyp
 section NetworkDualityEngine
 private def cycleEdges {V : Type*} : List V → List (V × V)
   | [] => [] | a :: t => (a :: t).zip (t ++ [a])
+
 private def cycleWeight {V : Type*} (wt : V → V → ℤ) (c : List V) : ℤ :=
   ((cycleEdges c).map fun e ↦ wt e.1 e.2).sum
+
 private lemma pathZip_props {V : Type*} [Quiver V] {adj : V → V → Prop}
     (hadj : ∀ {x y : V}, (x ⟶ y) → adj x y) (wt : V → V → ℤ) : ∀ {u v : V} (p : Quiver.Path u v),
       (∀ e ∈ p.vertices.dropLast.zip p.vertices.tail, adj e.1 e.2) ∧
@@ -267,6 +313,7 @@ private lemma pathZip_props {V : Type*} [Quiver V] {adj : V → V → Prop}
     obtain ⟨ih1, ih2⟩ := pathZip_props hadj wt q; rw [hzip, Quiver.Path.addWeight_cons]
     exact ⟨fun e he ↦ (List.mem_append.mp he).elim (ih1 e) fun h ↦
         (List.mem_singleton.mp h) ▸ hadj f, by simp [ih2]⟩
+
 private lemma exists_potential_of_no_neg_cycle {V : Type*} [Finite V]
     (adj : V → V → Prop) (wt : V → V → ℤ) (hsimple : ∀ c : List V, c ≠ [] → c.Nodup →
       (∀ e ∈ cycleEdges c, adj e.1 e.2) → 0 ≤ cycleWeight wt c) :
@@ -322,20 +369,26 @@ private lemma exists_potential_of_no_neg_cycle {V : Type*} [Finite V]
   obtain ⟨π, hπ⟩ :=
     (Quiver.exists_isFeasiblePotential_iff_isConservativeWeight (c := wt')).mpr hcons
   exact ⟨π, fun u v huv ↦ hπ ⟨huv⟩⟩
+
 private inductive Node (P : Type*) | src | snk | neg (x : P) | pos (x : P) deriving DecidableEq
+
 private def nodeEquiv (P : Type*) : Node P ≃ Bool ⊕ (P ⊕ P) where
   toFun | .src => .inl false | .snk => .inl true | .neg x => .inr (.inl x) | .pos x => .inr (.inr x)
   invFun := fun
     | .inl false => .src | .inl true => .snk | .inr (.inl x) => .neg x | .inr (.inr x) => .pos x
   left_inv := by rintro (_ | _ | _ | _) <;> rfl
   right_inv := by rintro ((_ | _) | (_ | _)) <;> rfl
+
 private local instance instFintypeNode {P : Type*} [Fintype P] : Fintype (Node P) :=
   Fintype.ofEquiv _ (nodeEquiv P).symm
+
 private local instance instNonemptyNode {P : Type*} : Nonempty (Node P) := ⟨.src⟩
+
 private lemma sum_node {P : Type*} [Fintype P] {M : Type*} [AddCommMonoid M] (g : Node P → M) :
     ∑ v : Node P, g v = g .src + g .snk + (∑ x : P, g (.neg x)) + (∑ x : P, g (.pos x)) := by
   classical rw [← (nodeEquiv P).symm.sum_comp, Fintype.sum_sum_type, Fintype.sum_bool,
     Fintype.sum_sum_type]; simp only [nodeEquiv, Equiv.coe_fn_symm_mk]; ac_rfl
+
 private structure Flow (P : Type*) [PartialOrder P] [Fintype P] where
   src : P → ℕ
   snk : P → ℕ
@@ -345,18 +398,25 @@ private structure Flow (P : Type*) [PartialOrder P] [Fintype P] where
   ord_zero : ∀ x y, ¬ x < y → ord x y = 0
   bal_neg : ∀ x, src x + ∑ y, ord y x = mid x
   bal_pos : ∀ x, snk x + ∑ y, ord x y = mid x
+
 private def Flow.val {P : Type*} [PartialOrder P] [Fintype P] (f : Flow P) : ℕ := ∑ x, f.src x
+
 private def Flow.cov {P : Type*} [PartialOrder P] [Fintype P] (f : Flow P) : ℕ := ∑ x, f.mid x
+
 private lemma Flow.src_le_one {P : Type*} [PartialOrder P] [Fintype P] (f : Flow P) (x : P) :
     f.src x ≤ 1 := by have := f.bal_neg x; have := f.mid_le x; omega
+
 private lemma Flow.snk_le_one {P : Type*} [PartialOrder P] [Fintype P] (f : Flow P) (x : P) :
     f.snk x ≤ 1 := by have := f.bal_pos x; have := f.mid_le x; omega
+
 private lemma Flow.ord_le_one {P : Type*} [PartialOrder P] [Fintype P] (f : Flow P) (x y : P) :
     f.ord x y ≤ 1 := by
   have := Finset.single_le_sum (f := f.ord x) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ y)
   have := f.bal_pos x; have := f.mid_le x; omega
+
 private lemma Flow.ord_lt {P : Type*} [PartialOrder P] [Fintype P] (f : Flow P) {x y : P}
     (h : f.ord x y = 1) : x < y := by by_contra hlt; exact absurd (f.ord_zero x y hlt) (by omega)
+
 private lemma Flow.finite {P : Type*} [PartialOrder P] [Fintype P] : Finite (Flow P) := by
   refine Finite.of_injective (fun f : Flow P ↦
     (fun x ↦ (⟨f.src x, Nat.lt_succ_of_le (f.src_le_one x)⟩ : Fin 2),
@@ -367,12 +427,14 @@ private lemma Flow.finite {P : Type*} [PartialOrder P] [Fintype P] : Finite (Flo
   simp only [Prod.mk.injEq] at h; obtain ⟨h1, h2, h3, h4⟩ := h
   congr 1 <;> funext x; exacts [congrArg Fin.val (congrFun h1 x), congrArg Fin.val (congrFun h2 x),
     congrArg Fin.val (congrFun h3 x), funext fun y ↦ congrArg Fin.val (congrFun (congrFun h4 x) y)]
+
 private def Flow.ofSubset {P : Type*} [PartialOrder P] [Fintype P] [DecidableEq P]
     (S : Finset P) : Flow P :=
   { src := fun x ↦ if x ∈ S then 1 else 0, snk := fun x ↦ if x ∈ S then 1 else 0
     mid := fun x ↦ if x ∈ S then 1 else 0, ord := fun _ _ ↦ 0
     mid_le := fun x ↦ by split_ifs <;> omega
     ord_zero := fun _ _ _ ↦ rfl, bal_neg := fun _ ↦ by simp, bal_pos := fun _ ↦ by simp }
+
 private lemma Flow.to_kChainFamily {P : Type*} [PartialOrder P] [Fintype P] (f : Flow P) :
     ∃ U : Finset P, IsKChainFamily P f.val U ∧ U.card = f.cov := by
   classical
@@ -419,6 +481,7 @@ private lemma Flow.to_kChainFamily {P : Type*} [PartialOrder P] [Fintype P] (f :
         | tail _ hs _ => exact hmr hs⟩
   · rw [Finset.card_filter, Flow.cov]
     exact Finset.sum_congr rfl fun x _ ↦ by have := f.mid_le x; split_ifs <;> omega
+
 private def resAdj {P : Type*} [PartialOrder P] [Fintype P]
     (allowJump : Bool) (f : Flow P) : Node P → Node P → Prop
   | .src, .neg _ => True | .neg x, .src => f.src x = 1
@@ -426,9 +489,11 @@ private def resAdj {P : Type*} [PartialOrder P] [Fintype P]
   | .neg a, .pos b => (a = b ∧ f.mid a = 0) ∨ (b < a ∧ f.ord b a = 1)
   | .pos a, .neg b => (a = b ∧ f.mid a = 1) ∨ a < b
   | .src, .snk => allowJump = true | .snk, .src => allowJump = true | _, _ => False
+
 private def resWt {P : Type*} [DecidableEq P] (k : ℤ) : Node P → Node P → ℤ
   | .src, .neg _ => k | .neg _, .src => -k
   | .neg a, .pos b => if a = b then -1 else 0 | .pos a, .neg b => if a = b then 1 else 0 | _, _ => 0
+
 private lemma flow_ord_sum {P : Type*} [Fintype P] (p : P → Prop) [DecidablePred p] (x : P)
     (o gIn gOut : P → ℕ) (hpx : ¬ p x) (ho : ∀ y, ¬ p y → o y = 0)
     (hIn0 : ∀ y, ¬ p y → y ≠ x → gIn y = 0) (hOut0 : ∀ y, ¬ p y → y ≠ x → gOut y = 0)
@@ -448,6 +513,7 @@ private lemma flow_ord_sum {P : Type*} [Fintype P] (p : P → Prop) [DecidablePr
       by by_cases hp : p y; · have := hb y hp; simp [hp]; omega
          · simp [hp, ho y hp]
   rw [hsp gIn hIn0, hsp gOut hOut0] at hEq; omega
+
 private lemma flow_augment_of_nodup_cycle {P : Type*} [PartialOrder P] [Fintype P] [DecidableEq P]
     (allowJump : Bool) (k : ℤ) (f : Flow P) {c : List (Node P)}
     (hnd : c.Nodup) (hadj : ∀ e ∈ cycleEdges c, resAdj allowJump f e.1 e.2) :
@@ -544,6 +610,7 @@ private lemma flow_augment_of_nodup_cycle {P : Type*} [PartialOrder P] [Fintype 
     have hc := congrArg (Nat.cast (R := ℤ)) hcov_nat; push_cast at hv hc
     have := congrArg (k * ·) (show (f'.val : ℤ) - f.val =
       (∑ x, (ind .src (.neg x) : ℤ)) - ∑ x, (ind (.neg x) .src : ℤ) by linarith); linarith
+
 private lemma Flow.potential_props {P : Type*} [PartialOrder P] [Fintype P] [DecidableEq P]
     (allowJump : Bool) (k : ℤ) (f : Flow P) (π p : Node P → ℤ) (hp : ∀ v, p v = π v - π .snk)
     (hπ : ∀ u v, resAdj allowJump f u v → π v - π u ≤ resWt k u v) :
@@ -614,6 +681,7 @@ private lemma partition_union_singletons {P : Type*} [DecidableEq P]
         ha' ▸ hb' ▸ Finset.disjoint_singleton.mpr fun h ↦ hne <| by rw [← ha', ← hb', h]],
     fun x ↦ if hx : x ∈ U₀ then ⟨{x}, Finset.mem_union_right _ (by simp [ℱ₁, hx]), by simp⟩
       else let ⟨B, hB, hxB⟩ := (hcov x).mpr hx; ⟨B, Finset.mem_union_left _ hB, hxB⟩⟩
+
 private lemma exists_partition_of_kFamily {P : Type*} [Fintype P] {Q : Finset P → Prop}
     (hsub : ∀ {S T : Finset P}, Q T → S ⊆ T → Q S) (hs : ∀ x : P, Q {x})
     {k m : ℕ} (hk : 1 ≤ k) {U : Finset P}
@@ -657,6 +725,7 @@ private lemma exists_partition_of_kFamily {P : Type*} [Fintype P] {Q : Finset P 
     rw [Finset.sum_image fun _ _ _ _ h ↦ Finset.singleton_injective h]
     simp [min_eq_left hk, Finset.card_sdiff]
   exact ⟨_, hQ, hpd, hAll, by rw [Finset.sum_union hd]; omega⟩
+
 private lemma split_partition_weight {P : Type*} [Fintype P] {Q : Finset P → Prop} {k : ℕ}
     {ℱ : Finset (Finset P)} (hQ : ∀ B ∈ ℱ, B.Nonempty ∧ Q B)
     (hdisj : (ℱ : Set (Finset P)).PairwiseDisjoint id) (hcov : ∀ x : P, ∃ B ∈ ℱ, x ∈ B) :
@@ -863,6 +932,7 @@ private lemma dual_legendre (Q : Finset P → Prop) {M₁ M₂ : ℕ → ℕ}
   obtain ⟨ℱ, h1, h2, h3, hEq⟩ := hmin k
   obtain ⟨m, U, hU, hw⟩ := split_partition_weight (k := k) h1 h2 h3
   have := hfam hU; have := hm1 m; rw [← hEq] at hw; exact ⟨m, le_antisymm (hle k m) (by omega)⟩
+
 private lemma kAntichainMax_legendre :
     (∀ k m, kAntichainMax P k ≤ Fintype.card P - kChainMax P m + k * m) ∧
       ∀ k, ∃ m, kAntichainMax P k = Fintype.card P - kChainMax P m + k * m :=
@@ -874,6 +944,7 @@ private lemma kAntichainMax_legendre :
     (fun k _ h1 h2 h3 ↦ kAntichainMax_le_chainCutWeight (k := k) ⟨h1, h2, h3⟩)
     fun k ↦ let ⟨𝒞, h𝒞, h⟩ := (greeneKleitman_kAntichain_eq_minChainCut (P := P) k).1
       ⟨𝒞, h𝒞.1, h𝒞.2.1, h𝒞.2.2, h.trans (chainCutWeight_def k 𝒞)⟩
+
 private lemma sub_antitone_of_legendre {f g : ℕ → ℕ} {n : ℕ} (hm : ∀ {a b}, a ≤ b → f a ≤ f b)
     (hp : (∀ k m, f k ≤ n - g m + k * m) ∧ ∀ k, ∃ m, f k = n - g m + k * m) :
     Antitone (fun k ↦ f (k + 1) - f k) := by
@@ -882,6 +953,7 @@ private lemma sub_antitone_of_legendre {f g : ℕ → ℕ} {n : ℕ} (hm : ∀ {
   have := hm (Nat.le_succ k); have := hm (Nat.le_succ (k + 1))
   have : k * m + (k + 2) * m = 2 * ((k + 1) * m) := by linarith
   change f (k + 2) - f (k + 1) ≤ f (k + 1) - f k; omega
+
 /-- Concavity of `kChainMax`: the first differences `c_{k+1}(P) - c_k(P)` are antitone in `k`. -/
 theorem kChainMax_sub_antitone : Antitone (fun k ↦ kChainMax P (k + 1) - kChainMax P k) :=
   sub_antitone_of_legendre kChainMax_mono <| dual_legendre
@@ -893,6 +965,7 @@ theorem kChainMax_sub_antitone : Antitone (fun k ↦ kChainMax P (k + 1) - kChai
     (fun k _ h1 h2 h3 ↦ kChainMax_le_antichainCutWeight (k := k) ⟨h1, h2, h3⟩)
     fun k ↦ let ⟨𝒜, h𝒜, h⟩ := (greeneKleitman_kChain_eq_minAntichainCut (P := P) k).1
       ⟨𝒜, h𝒜.1, h𝒜.2.1, h𝒜.2.2, h.trans (antichainCutWeight_def k 𝒜)⟩
+
 /-- Concavity of `kAntichainMax`: the first differences `a_{k+1}(P) - a_k(P)` are antitone in
 `k`. -/
 theorem kAntichainMax_sub_antitone :
@@ -907,6 +980,7 @@ private def diagramOfSeq (n : ℕ) (f : ℕ → ℕ)
   isLowerSet := fun _ _ hab h ↦ by
     simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at h ⊢
     exact ⟨⟨hab.1.trans_lt h.1.1, hab.2.trans_lt h.1.2⟩, hab.2.trans_lt (h.2.trans_le (ha hab.1))⟩
+
 private lemma mem_diagramOfSeq_iff {n : ℕ} {f : ℕ → ℕ} {ha : Antitone fun k ↦ f (k + 1) - f k}
     (hle : ∀ k, f k ≤ n) (hcap : ∀ k, n ≤ k → f k = n) (c : ℕ × ℕ) :
     c ∈ diagramOfSeq n f ha ↔ c.2 < f (c.1 + 1) - f c.1 := by
@@ -914,6 +988,7 @@ private lemma mem_diagramOfSeq_iff {n : ℕ} {f : ℕ → ℕ} {ha : Antitone fu
   simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range, and_iff_right_iff_imp]
   exact fun h ↦ ⟨by by_contra hg; have := hcap c.1 (by omega); have := hcap (c.1 + 1) (by omega)
                     omega, lt_of_lt_of_le h ((Nat.sub_le _ _).trans (hle _))⟩
+
 private lemma rowLen_diagramOfSeq {n : ℕ} {f : ℕ → ℕ} {ha : Antitone fun k ↦ f (k + 1) - f k}
     (hle : ∀ k, f k ≤ n) (hcap : ∀ k, n ≤ k → f k = n) (i : ℕ) :
     (diagramOfSeq n f ha).rowLen i = f (i + 1) - f i := by
@@ -927,6 +1002,7 @@ private lemma rowLen_diagramOfSeq {n : ℕ} {f : ℕ → ℕ} {ha : Antitone fun
 `kChainMax P (i + 1) - kChainMax P i`. -/
 noncomputable def greeneChainDiagram (P : Type*) [PartialOrder P] [Fintype P] : YoungDiagram :=
   diagramOfSeq (Fintype.card P) (kChainMax P) kChainMax_sub_antitone
+
 /-- The Greene antichain Young diagram of `P`, with `j`-th row length
 `kAntichainMax P (j + 1) - kAntichainMax P j`. -/
 noncomputable def greeneAntichainDiagram (P : Type*) [PartialOrder P] [Fintype P] :
@@ -937,28 +1013,34 @@ variable {P : Type*} [PartialOrder P] [Fintype P]
 @[simp] theorem mem_greeneChainDiagram_iff (c : ℕ × ℕ) :
     c ∈ greeneChainDiagram P ↔ c.2 < kChainMax P (c.1 + 1) - kChainMax P c.1 :=
   mem_diagramOfSeq_iff kChainMax_le_card (fun _ ↦ kChainMax_eq_card_of_card_le) c
+
 /-- Membership characterization for `greeneAntichainDiagram P`. -/
 @[simp] theorem mem_greeneAntichainDiagram_iff (c : ℕ × ℕ) :
     c ∈ greeneAntichainDiagram P ↔ c.2 < kAntichainMax P (c.1 + 1) - kAntichainMax P c.1 :=
   mem_diagramOfSeq_iff kAntichainMax_le_card (fun _ ↦ kAntichainMax_eq_card_of_card_le) c
+
 /-- The `i`-th row length of `greeneChainDiagram P` is `kChainMax P (i + 1) - kChainMax P i`. -/
 theorem rowLen_greeneChainDiagram (i : ℕ) :
     (greeneChainDiagram P).rowLen i = kChainMax P (i + 1) - kChainMax P i :=
   rowLen_diagramOfSeq kChainMax_le_card (fun _ ↦ kChainMax_eq_card_of_card_le) i
+
 /-- The `j`-th row length of `greeneAntichainDiagram P` is
 `kAntichainMax P (j + 1) - kAntichainMax P j`. -/
 theorem rowLen_greeneAntichainDiagram (j : ℕ) :
     (greeneAntichainDiagram P).rowLen j = kAntichainMax P (j + 1) - kAntichainMax P j :=
   rowLen_diagramOfSeq kAntichainMax_le_card (fun _ ↦ kAntichainMax_eq_card_of_card_le) j
+
 private lemma sum_range_sub_eq {f : ℕ → ℕ} (h0 : f 0 = 0) (hm : Monotone f) (k : ℕ) :
     ∑ i ∈ Finset.range k, (f (i + 1) - f i) = f k := by
   induction k with | zero => simp [h0] | succ k ih =>
     rw [Finset.sum_range_succ, ih]; have := hm (Nat.le_add_right k 1); omega
+
 /-- Partial sums of row lengths of `greeneChainDiagram P` recover `kChainMax P`. -/
 theorem sum_range_rowLen_greeneChainDiagram (k : ℕ) :
     ∑ i ∈ Finset.range k, (greeneChainDiagram P).rowLen i = kChainMax P k := by
   simp_rw [rowLen_greeneChainDiagram]
   exact sum_range_sub_eq kChainMax_zero (fun _ _ h ↦ kChainMax_mono h) k
+
 /-- Partial sums of row lengths of `greeneAntichainDiagram P` recover `kAntichainMax P`. -/
 theorem sum_range_rowLen_greeneAntichainDiagram (k : ℕ) :
     ∑ j ∈ Finset.range k, (greeneAntichainDiagram P).rowLen j = kAntichainMax P k := by
@@ -1031,12 +1113,14 @@ theorem colLen_greeneChainDiagram (j : ℕ) :
     (greeneChainDiagram P).colLen j = kAntichainMax P (j + 1) - kAntichainMax P j := by
   rw [← YoungDiagram.rowLen_transpose, greenePoset_chainAntichain_conjugatePart,
     rowLen_greeneAntichainDiagram]
+
 /-- The `i`-th column length of `greeneAntichainDiagram P` equals
 `kChainMax P (i + 1) - kChainMax P i`. -/
 theorem colLen_greeneAntichainDiagram (i : ℕ) :
     (greeneAntichainDiagram P).colLen i = kChainMax P (i + 1) - kChainMax P i := by
   rw [← greenePoset_chainAntichain_conjugatePart, YoungDiagram.colLen_transpose,
     rowLen_greeneChainDiagram]
+
 /-- The number of cells of `greeneChainDiagram P` equals `Fintype.card P`. -/
 theorem greeneChainDiagram_card : (greeneChainDiagram P).card = Fintype.card P := by
   let μ := greeneChainDiagram P; let n := Fintype.card P; change μ.cells.card = n
@@ -1052,6 +1136,7 @@ theorem greeneChainDiagram_card : (greeneChainDiagram P).card = Fintype.card P :
         (Finset.mem_singleton.mp (Finset.mem_product.mp h2).1)]
   simpa using (sum_range_rowLen_greeneChainDiagram (P := P) n).trans
     (kChainMax_eq_card_of_card_le le_rfl)
+
 /-- The number of cells of `greeneAntichainDiagram P` equals `Fintype.card P`. -/
 theorem greeneAntichainDiagram_card : (greeneAntichainDiagram P).card = Fintype.card P := by
   rw [← greenePoset_chainAntichain_conjugatePart, YoungDiagram.card_transpose,
@@ -1072,6 +1157,7 @@ theorem dilworth_fromGreeneKleitman {P : Type*} [PartialOrder P] [Fintype P] :
   ⟨⟨𝒞₀, h𝒞₀, hEq.trans (chainCutWeight_one_of_isChainPartition h𝒞₀)⟩,
     fun 𝒞 h𝒞 ↦ (hmin 𝒞 h𝒞).trans_eq (chainCutWeight_one_of_isChainPartition h𝒞),
     by rw [kAntichainMax_one_eq_antichainWidth, _root_.Order.minChainCover_eq_antichainWidth]⟩
+
 /-- **Mirsky's theorem** deduced from Greene--Kleitman duality at `k = 1`. -/
 theorem mirsky_fromGreeneKleitman {P : Type*} [PartialOrder P] [Fintype P] :
     (∃ 𝒜 : Finset (Finset P), IsAntichainPartition P 𝒜 ∧ kChainMax P 1 = 𝒜.card) ∧
@@ -1079,6 +1165,7 @@ theorem mirsky_fromGreeneKleitman {P : Type*} [PartialOrder P] [Fintype P] :
   let ⟨⟨𝒜₀, h𝒜₀, hEq⟩, hmin⟩ := greeneKleitman_kChain_eq_minAntichainCut (P := P) 1
   ⟨⟨𝒜₀, h𝒜₀, hEq.trans (antichainCutWeight_one_of_isAntichainPartition h𝒜₀)⟩,
     fun 𝒜 h𝒜 ↦ (hmin 𝒜 h𝒜).trans_eq (antichainCutWeight_one_of_isAntichainPartition h𝒜)⟩
+
 /-- Every finite partial order satisfies `|P| ≤ c_1(P) * a_1(P)`, read directly off the bounding
 rectangle of `greeneChainDiagram P`. -/
 theorem card_le_kChainMax_one_mul_kAntichainMax_one {P : Type*} [PartialOrder P] [Fintype P] :
@@ -1098,13 +1185,17 @@ theorem card_le_kChainMax_one_mul_kAntichainMax_one {P : Type*} [PartialOrder P]
 structure SeqPoset {N : ℕ} {α : Type*} (f : Fin N → α) where
   /-- Underlying index in `Fin N`. -/
   idx : Fin N
+
 instance instDecidableEqSeqPoset {N : ℕ} {α : Type*} (f : Fin N → α) : DecidableEq (SeqPoset f)
   | ⟨a⟩, ⟨b⟩ => decidable_of_iff (a = b) ⟨fun h ↦ h ▸ rfl, fun h ↦ by cases h; rfl⟩
+
 /-- Equivalence between `SeqPoset f` and `Fin N`. -/
 def SeqPoset.equivFin {N : ℕ} {α : Type*} (f : Fin N → α) : SeqPoset f ≃ Fin N where
   toFun := SeqPoset.idx; invFun := SeqPoset.mk; left_inv _ := rfl; right_inv _ := rfl
+
 instance instFintypeSeqPoset {N : ℕ} {α : Type*} (f : Fin N → α) : Fintype (SeqPoset f) :=
   Fintype.ofEquiv (Fin N) (SeqPoset.equivFin f).symm
+
 instance instPartialOrderSeqPoset {N : ℕ} {α : Type*} [Preorder α] (f : Fin N → α) :
     PartialOrder (SeqPoset f) where
   le a b := a.idx = b.idx ∨ (a.idx < b.idx ∧ f a.idx ≤ f b.idx); le_refl _ := Or.inl rfl
@@ -1114,8 +1205,10 @@ instance instPartialOrderSeqPoset {N : ℕ} {α : Type*} [Preorder α] (f : Fin 
       Or.inr ⟨h2 ▸ h1, h2 ▸ f1⟩, Or.inr ⟨h1.trans h2, f1.trans f2⟩]
   le_antisymm := by rintro ⟨i⟩ ⟨j⟩ (h | ⟨h, _⟩) (g | ⟨g, _⟩) <;>
     first | (subst h; rfl) | (subst g; rfl) | exact absurd (h.trans g) (lt_irrefl _)
+
 @[grind =] lemma seqPoset_le_iff {N : ℕ} {α : Type*} [Preorder α] {f : Fin N → α}
     {a b : SeqPoset f} : a ≤ b ↔ a.idx = b.idx ∨ (a.idx < b.idx ∧ f a.idx ≤ f b.idx) := by rfl
+
 private lemma seqPoset_subseq {N m : ℕ} {α : Type*} {f : Fin N → α} {U : Finset (SeqPoset f)}
     (hm : m ≤ U.card) : ∃ g : Fin m ↪o Fin N, ∀ i : Fin m, ∃ x ∈ U, g i = x.idx := by
   obtain ⟨S, hSU, hSc⟩ := Finset.exists_subset_card_eq hm
@@ -1160,12 +1253,15 @@ theorem erdosSzekeres_monotoneSubseq_fromGreene {α : Type*} [LinearOrder α] {a
 
 /-- The permutation poset on `Fin n` associated to `σ : Equiv.Perm (Fin n)`. -/
 abbrev PermPoset {n : ℕ} (σ : Equiv.Perm (Fin n)) : Type := SeqPoset (σ : Fin n → Fin n)
+
 private def permPosetEquiv {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     PermPoset σ ≃ Fin (List.ofFn σ).length :=
   (SeqPoset.equivFin (σ : Fin n → Fin n)).trans (finCongr (List.length_ofFn (f := σ)).symm)
+
 private lemma permPosetEquiv_get {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : PermPoset σ) :
     (List.ofFn σ)[(permPosetEquiv σ).toEmbedding a] = σ a.idx := by
   simp [permPosetEquiv, SeqPoset.equivFin]
+
 private lemma permPoset_kFam_eq {n : ℕ} (σ : Equiv.Perm (Fin n)) {k m₁ m₂ : ℕ}
     (Q₁ : Finset (PermPoset σ) → Prop) (Q₂ : Finset (Fin (List.ofFn σ).length) → Prop)
     (h1 : ∃ U : Finset _, (∃ F : Fin k → _, (∀ i, Q₁ (F i)) ∧ ∀ x, x ∈ U ↔ ∃ i, x ∈ F i) ∧
@@ -1186,6 +1282,7 @@ private lemma permPoset_kFam_eq {n : ℕ} (σ : Equiv.Perm (Fin n)) {k m₁ m₂
   exact h2 ⟨fun i ↦ (C i).map e.symm.toEmbedding, fun i ↦ (hiff _).mpr <| by
     rw [show ((C i).map e.symm.toEmbedding).map e.toEmbedding = C i by ext; simp]; exact hC i,
     fun x ↦ by subst hU; simp [e]⟩
+
 /-- `kChainMax (PermPoset σ) k` equals `List.maxIncUnion k (List.ofFn σ)`. -/
 theorem kChainMax_permPoset_eq_maxIncUnion {n : ℕ} (σ : Equiv.Perm (Fin n)) (k : ℕ) :
     kChainMax (PermPoset σ) k = List.maxIncUnion k (List.ofFn σ) := permPoset_kFam_eq σ
@@ -1244,12 +1341,15 @@ private local instance instDecidableLESeqPoset {N : ℕ} {α : Type*} [Preorder 
     [DecidableRel (· ≤ · : α → α → Prop)] (f : Fin N → α) :
     DecidableRel (· ≤ · : SeqPoset f → SeqPoset f → Prop) := fun a b ↦
   decidable_of_iff (a.idx = b.idx ∨ (a.idx < b.idx ∧ f a.idx ≤ f b.idx)) seqPoset_le_iff.symm
+
 private lemma isAntichain_finset {P : Type*} [LE P] {A : Finset P}
     (h : ∀ x ∈ A, ∀ y ∈ A, x ≠ y → ¬ x ≤ y) : IsAntichain (· ≤ ·) (A : Set P) :=
   fun _ hx _ hy ↦ h _ hx _ hy
+
 private lemma isChain_finset {P : Type*} [LE P] {C : Finset P}
     (h : ∀ x ∈ C, ∀ y ∈ C, x ≠ y → x ≤ y ∨ y ≤ x) : IsChain (· ≤ ·) (C : Set P) :=
   fun _ hx _ hy ↦ h _ hx _ hy
+
 private lemma witness_two_chains_diagrams {P : Type*} [PartialOrder P] [Fintype P]
     (a b : ℕ) (s : List ℕ) (hr : [a, b].SortedGE) (hs : s.SortedGE)
     (hpos : ∀ x ∈ [a, b], 0 < x) (hspos : ∀ x ∈ s, 0 < x) (A : Fin a → Finset P)

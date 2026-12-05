@@ -1016,12 +1016,15 @@ instance instIsUnitRegular {ι D : Type*} [Fintype ι] [DecidableEq ι] [Divisio
     Ring.IsUnitRegular (Matrix ι ι D) :=
   (RingEquiv.isUnitRegular_iff
     (matrixRingEquivEndVecMulOpposite (ι := ι) (A := D))).mpr inferInstance
+
 /-- The `2 × 2` rational matrix ring `Matrix (Fin 2) (Fin 2) ℚ` is unit-regular. -/
 theorem isUnitRegular_fin_two_rat : Ring.IsUnitRegular (Matrix (Fin 2) (Fin 2) ℚ) := inferInstance
+
 /-- The `2 × 2` rational matrix ring `Matrix (Fin 2) (Fin 2) ℚ` is not strongly regular (since it
 has nonzero nilpotents). -/
 theorem not_isStronglyRegular_fin_two_rat : ¬ Ring.IsStronglyRegular (Matrix (Fin 2) (Fin 2) ℚ) :=
   fun h ↦ Matrix.not_isReduced_fin_two_rat h.toIsReduced
+
 /-- Nontrivial separation of unit-regularity from strong regularity on
 `Matrix (Fin 2) (Fin 2) ℚ`. -/
 theorem isUnitRegular_and_not_isStronglyRegular_fin_two_rat :
@@ -1073,14 +1076,17 @@ namespace Int
 /-- The ring of integers `ℤ` is not semiregular (since `ℤ` is not an exchange ring). -/
 theorem not_isSemiRegular : ¬ Ring.IsSemiRegular ℤ :=
   fun h ↦ Int.not_isExchangeRing h.toIsExchangeRing
+
 /-- The ring of integers `ℤ` is not $\pi$-regular (since `ℤ` is reduced without being von Neumann
 regular). -/
 theorem not_isPiRegular : ¬ Ring.IsPiRegular ℤ :=
   fun h ↦ Int.not_isVonNeumannRegular (@Ring.IsPiRegular.toIsStronglyRegular_of_isReduced ℤ _ h
     inferInstance).toIsVonNeumannRegular
+
 /-- The ring of integers `ℤ` is not unit-regular. -/
 theorem not_isUnitRegular : ¬ Ring.IsUnitRegular ℤ :=
   fun h ↦ Int.not_isVonNeumannRegular h.toIsVonNeumannRegular
+
 /-- The ring of integers `ℤ` is not strongly regular. -/
 theorem not_isStronglyRegular : ¬ Ring.IsStronglyRegular ℤ :=
   fun h ↦ Int.not_isVonNeumannRegular h.toIsVonNeumannRegular

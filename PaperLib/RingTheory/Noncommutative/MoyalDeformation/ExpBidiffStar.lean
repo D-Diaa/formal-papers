@@ -279,10 +279,13 @@ private def mul₃ : P →ₗ[R] P →ₗ[R] P →ₗ[R] P where
   map_smul' r a := by ext b d; simp
 
 @[simp] private theorem mul₃_apply (a b d : P) : mul₃ R P a b d = a * b * d := rfl
+
 @[simp] private theorem pre3Slot0_apply (D : P →ₗ[R] P) (T : P →ₗ[R] P →ₗ[R] P →ₗ[R] P)
     (a b d : P) : pre3Slot0 D T a b d = T (D a) b d := rfl
+
 @[simp] private theorem pre3Slot1_apply (D : P →ₗ[R] P) (T : P →ₗ[R] P →ₗ[R] P →ₗ[R] P)
     (a b d : P) : pre3Slot1 D T a b d = T a (D b) d := rfl
+
 @[simp] private theorem pre3Slot2_apply (D : P →ₗ[R] P) (T : P →ₗ[R] P →ₗ[R] P →ₗ[R] P)
     (a b d : P) : pre3Slot2 D T a b d = T a b (D d) := rfl
 
@@ -337,6 +340,7 @@ private def liftRightMul : (P →ₗ[R] P →ₗ[R] P) →ₗ[R] (P →ₗ[R] P 
 
 @[simp] private theorem liftLeftMul_apply (S : P →ₗ[R] P →ₗ[R] P) (a b d : P) :
     liftLeftMul S a b d = S a b * d := rfl
+
 @[simp] private theorem liftRightMul_apply (S : P →ₗ[R] P →ₗ[R] P) (a b d : P) :
     liftRightMul S a b d = a * S b d := rfl
 

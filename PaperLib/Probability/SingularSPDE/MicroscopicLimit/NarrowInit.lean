@@ -10,8 +10,8 @@ Proves:
   $N^{-1}\sum_x \varphi(x/N) Z_N(0, x) \to \varphi(0)$ from `HasMicroscopicNarrowWedgeInit`.
 - `narrowWedge_init_trace_of_tendsto_patchedNarrowTimeInterp`: the Dirac $\delta_0$ `init_trace`
   property for any subsequential weak limit `ν` on $C((0, T], C(\mathbb{R}))$.
-- `narrowWedge_nu_weighted_L2_bound` and `narrowWedge_nu_weighted_L1_bound`: Fatou weighted
-  $L^2$ and uniform-in-$s$ weighted $L^1$ bounds on `ν`.
+- `narrowWedge_nu_weighted_L2_bound`: Fatou-transferred uniform weighted $L^2$ moment bound
+  on `ν`.
 -/
 
 @[expose] public section

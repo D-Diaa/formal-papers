@@ -77,11 +77,13 @@ variable {E ιEq ιIneq ιVC : Type*} [Fintype ιEq] [Fintype ιIneq] [Fintype �
     (y : ιEq → ℝ) (μ : ιIneq → ℝ) (ηH ηG : ιVC → ℝ) : ℝ :=
   P.obj x + (∑ i, y i * P.eqCon i x) - (∑ j, μ j * P.ineqCon j x) +
     (∑ k, ηH k * P.controlCon k x) + (∑ k, ηG k * P.vanishCon k x)
+
 /-- Definitional unfolding of `VanishingConstraintProgram.mpvcLagrangian`. -/
 theorem mpvcLagrangian_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) :
     P.mpvcLagrangian = fun x y μ ηH ηG ↦ P.obj x + (∑ i, y i * P.eqCon i x) -
       (∑ j, μ j * P.ineqCon j x) + (∑ k, ηH k * P.controlCon k x) +
       (∑ k, ηG k * P.vanishCon k x) := rfl
+
 /-- Evaluation formula for `VanishingConstraintProgram.mpvcLagrangian`. -/
 @[simp, grind =] theorem mpvcLagrangian_apply (P : VanishingConstraintProgram E ιEq ιIneq ιVC)
     (x : E) (y : ιEq → ℝ) (μ : ιIneq → ℝ) (ηH ηG : ιVC → ℝ) :
@@ -105,6 +107,7 @@ theorem hasFDerivAt_mpvcLagrangian (P : VanishingConstraintProgram E ιEq ιIneq
     (HasFDerivAt.fun_sum fun j _ ↦ (hIneq j).const_mul (μ j))).fun_add
       (HasFDerivAt.fun_sum fun k _ ↦ (hH k).const_mul (ηH k))).fun_add
         (HasFDerivAt.fun_sum fun k _ ↦ (hG k).const_mul (ηG k))
+
 /-- Formula for `fderiv ℝ (fun z ↦ P.mpvcLagrangian z y μ ηH ηG) x`. -/
 theorem fderiv_mpvcLagrangian (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {x : E}
     (y : ιEq → ℝ) (μ : ιIneq → ℝ) (ηH ηG : ιVC → ℝ) (hf : DifferentiableAt ℝ P.obj x)
@@ -138,6 +141,7 @@ theorem hasGradientAt_mpvcLagrangian (P : VanishingConstraintProgram E ιEq ιIn
     (fun j ↦ hasGradientAt_iff_hasFDerivAt.1 (hIneq j))
     (fun k ↦ hasGradientAt_iff_hasFDerivAt.1 (hH k))
     (fun k ↦ hasGradientAt_iff_hasFDerivAt.1 (hG k))
+
 /-- Formula for `gradient (fun z ↦ P.mpvcLagrangian z y μ ηH ηG) x`. -/
 theorem gradient_mpvcLagrangian (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {x : E}
     (y : ιEq → ℝ) (μ : ιIneq → ℝ) (ηH ηG : ιVC → ℝ) (hf : DifferentiableAt ℝ P.obj x)
@@ -164,6 +168,7 @@ variable {E ιEq ιIneq ιVC : Type*}
   (∀ j, 0 ≤ μ j) ∧ (∀ j, μ j * P.ineqCon j x = 0) ∧
     (∀ k ∈ P.indexSetPos x, ηH k = 0) ∧ (∀ k ∈ P.indexSet00 x ∪ P.indexSet0Pos x, ηH k ≤ 0) ∧
     (∀ k ∈ P.indexSet0 x ∪ P.indexSetPosPos x, ηG k = 0) ∧ (∀ k ∈ P.indexSetPos0 x, ηG k ≤ 0)
+
 /-- Definitional unfolding of `VanishingConstraintProgram.HasStrongStationarySigns`. -/
 theorem hasStrongStationarySigns_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E)
     (μ : ιIneq → ℝ) (ηH ηG : ιVC → ℝ) : P.HasStrongStationarySigns x μ ηH ηG =
@@ -171,6 +176,7 @@ theorem hasStrongStationarySigns_def (P : VanishingConstraintProgram E ιEq ιIn
         (∀ k ∈ P.indexSet00 x ∪ P.indexSet0Pos x, ηH k ≤ 0) ∧
         (∀ k ∈ P.indexSet0 x ∪ P.indexSetPosPos x, ηG k = 0) ∧
         (∀ k ∈ P.indexSetPos0 x, ηG k ≤ 0)) := rfl
+
 /-- Logical characterization of `VanishingConstraintProgram.HasStrongStationarySigns`. -/
 @[grind =] theorem hasStrongStationarySigns_iff
     (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) (μ : ιIneq → ℝ) (ηH ηG : ιVC → ℝ) :
@@ -210,12 +216,14 @@ variable {E ιEq ιIneq ιVC : Type*} [NormedAddCommGroup E] [InnerProductSpace 
     (y : ιEq → ℝ) (μ : ιIneq → ℝ) (ηH ηG : ιVC → ℝ) : Prop :=
   x ∈ C ∧ P.IsFeasible x ∧ P.HasStrongStationarySigns x μ ηH ηG ∧
     -∇ (fun z ↦ P.mpvcLagrangian z y μ ηH ηG) x ∈ polarCone (tangentConeAt ℝ≥0 C x)
+
 /-- Definitional unfolding of `VanishingConstraintProgram.IsStronglyStationaryOn`. -/
 theorem isStronglyStationaryOn_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (C : Set E)
     (x : E) (y : ιEq → ℝ) (μ : ιIneq → ℝ) (ηH ηG : ιVC → ℝ) :
     P.IsStronglyStationaryOn C x y μ ηH ηG = (x ∈ C ∧ P.IsFeasible x ∧
       P.HasStrongStationarySigns x μ ηH ηG ∧ -∇ (fun z ↦ P.mpvcLagrangian z y μ ηH ηG) x ∈
         polarCone (tangentConeAt ℝ≥0 C x)) := rfl
+
 /-- Logical characterization of `VanishingConstraintProgram.IsStronglyStationaryOn`. -/
 @[grind =] theorem isStronglyStationaryOn_iff
     (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (C : Set E) (x : E) (y : ιEq → ℝ)
@@ -230,11 +238,13 @@ theorem isStronglyStationaryOn_def (P : VanishingConstraintProgram E ιEq ιIneq
     (y : ιEq → ℝ) (μ : ιIneq → ℝ) (ηH ηG : ιVC → ℝ) : Prop :=
   P.IsFeasible x ∧ P.HasStrongStationarySigns x μ ηH ηG ∧
     ∇ (fun z ↦ P.mpvcLagrangian z y μ ηH ηG) x = 0
+
 /-- Definitional unfolding of `VanishingConstraintProgram.IsStronglyStationary`. -/
 theorem isStronglyStationary_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E)
     (y : ιEq → ℝ) (μ : ιIneq → ℝ) (ηH ηG : ιVC → ℝ) : P.IsStronglyStationary x y μ ηH ηG =
       (P.IsFeasible x ∧ P.HasStrongStationarySigns x μ ηH ηG ∧
         ∇ (fun z ↦ P.mpvcLagrangian z y μ ηH ηG) x = 0) := rfl
+
 /-- Logical characterization of `VanishingConstraintProgram.IsStronglyStationary`. -/
 @[grind =] theorem isStronglyStationary_iff
     (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) (y : ιEq → ℝ) (μ : ιIneq → ℝ)
@@ -262,21 +272,26 @@ polar cones of `tangentConeAt ℝ≥0 P.feasibleSet x` and `P.mpvcLinearizedCone
 @[expose] def HasMPVCGCQ (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) : Prop :=
   P.IsFeasible x ∧ polarCone (tangentConeAt ℝ≥0 P.feasibleSet x) =
     polarCone (P.mpvcLinearizedCone x)
+
 /-- Definitional unfolding of `VanishingConstraintProgram.HasMPVCGCQ`. -/
 theorem hasMPVCGCQ_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) : P.HasMPVCGCQ x =
     (P.IsFeasible x ∧ polarCone (tangentConeAt ℝ≥0 P.feasibleSet x) =
       polarCone (P.mpvcLinearizedCone x)) := rfl
+
 /-- Logical characterization of `VanishingConstraintProgram.HasMPVCGCQ`. -/
 @[simp, grind =] theorem hasMPVCGCQ_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) :
     P.HasMPVCGCQ x ↔ P.IsFeasible x ∧ polarCone (tangentConeAt ℝ≥0 P.feasibleSet x) =
       polarCone (P.mpvcLinearizedCone x) := Iff.rfl
+
 /-- Any point satisfying `HasMPVCGCQ` is feasible. -/
 theorem HasMPVCGCQ.feasible {P : VanishingConstraintProgram E ιEq ιIneq ιVC} {x : E}
     (h : P.HasMPVCGCQ x) : P.IsFeasible x := h.1
+
 /-- Polar-cone equality at a point satisfying `HasMPVCGCQ`. -/
 theorem HasMPVCGCQ.polarCone_eq {P : VanishingConstraintProgram E ιEq ιIneq ιVC} {x : E}
     (h : P.HasMPVCGCQ x) : polarCone (tangentConeAt ℝ≥0 P.feasibleSet x) =
       polarCone (P.mpvcLinearizedCone x) := h.2
+
 /-- When `controlCon` and `vanishCon` are Fréchet differentiable at `x`, `P.HasMPVCGCQ x` is
 equivalent to `NonlinearProgram.HasGCQ P.toNonlinearProgram x`. -/
 theorem hasMPVCGCQ_iff_toNonlinearProgram_hasGCQ
@@ -581,6 +596,7 @@ private noncomputable def boxActiveDuals {n : ℕ} (xL xU : Fin n → EReal)
     Fin n ⊕ Fin n → StrongDual ℝ (EuclideanSpace ℝ (Fin n))
   | Sum.inl k => if (x k : EReal) = xL k then EuclideanSpace.proj (𝕜 := ℝ) k else 0
   | Sum.inr k => if (x k : EReal) = xU k then -(EuclideanSpace.proj (𝕜 := ℝ) k) else 0
+
 private lemma symm_neg_sum_mem_polarCone {E ι : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] [Fintype ι] {S : Set E}
     {c : ι → ℝ} (hc : ∀ i, 0 ≤ c i) {φ : ι → StrongDual ℝ E}
@@ -802,16 +818,23 @@ end VanishingConstraintProgram
 /-! ### 3. Planar Bi-Active Strong Stationarity and Non-Minimizer Witnesses -/
 section Witnesses
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : R2 := WithLp.toLp 2 ![(1 : ℝ), 0]
+
 private abbrev e1 : R2 := WithLp.toLp 2 ![(0 : ℝ), 1]
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
+
 private lemma hasFDerivAt_coord (i : Fin 2) (x : R2) :
     HasFDerivAt (fun y : R2 ↦ y i) (proj2 i) x := (proj2 i).hasFDerivAt
+
 private lemma hasFDerivAt_sq_coord1 (x : R2) :
     HasFDerivAt (fun y : R2 ↦ (y 1) ^ 2) ((2 * x 1) • proj2 1) x := by
   simpa [pow_one, mul_comm] using (hasFDerivAt_coord 1 x).pow 2
+
 private lemma inner_r2 (u v : R2) : ⟪u, v⟫_ℝ = u 0 * v 0 + u 1 * v 1 := by
   simp only [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, conj_trivial]; ring
+
 private lemma mem_tangentConeAt_of_ray {S : Set R2} {x v : R2}
     (hray : ∀ t : ℝ, 0 < t → x + t • v ∈ S) : v ∈ tangentConeAt ℝ≥0 S x := by
   let c : ℕ → ℝ≥0 := fun n ↦ ⟨(n : ℝ) + 1, by positivity⟩
@@ -822,13 +845,16 @@ private lemma mem_tangentConeAt_of_ray {S : Set R2} {x v : R2}
     (tendsto_const_nhds.congr' (Eventually.of_forall fun n ↦ by
       symm; change ((n : ℝ) + 1) • (((1 : ℝ) / ((n : ℝ) + 1)) • v) = v
       rw [smul_smul, mul_one_div_cancel (by positivity), one_smul]))
+
 private noncomputable def witnessMPVC (s : ℝ) :
     VanishingConstraintProgram R2 (Fin 0) (Fin 0) (Fin 1) :=
   ⟨fun z ↦ s * z 0 + (z 1) ^ 2, fun i ↦ Fin.elim0 i, fun j ↦ Fin.elim0 j,
     fun _ z ↦ z 0, fun _ z ↦ z 1⟩
+
 private lemma witnessMPVC_isFeasible_iff (s : ℝ) (z : R2) :
     (witnessMPVC s).IsFeasible z ↔ 0 ≤ z 0 ∧ 0 ≤ z 1 * z 0 := by
   simp [witnessMPVC, VanishingConstraintProgram.isFeasible_iff]
+
 private lemma witnessMPVC_fderiv_eval {s : ℝ} {x : R2} (v : R2) {y μ : Fin 0 → ℝ}
     {ηH ηG : Fin 1 → ℝ} (hgrad : ∇ (fun z ↦ (witnessMPVC s).mpvcLagrangian z y μ ηH ηG) x = 0) :
     s * proj2 0 v + (2 * x 1) * proj2 1 v + ηH 0 * proj2 0 v + ηG 0 * proj2 1 v = 0 := by
@@ -844,6 +870,7 @@ private lemma witnessMPVC_fderiv_eval {s : ℝ} {x : R2} (v : R2) {y μ : Fin 0 
   rw [hdual] at hL
   simpa [FunLike.coe_sum, Finset.sum_apply, Fin.sum_univ_one, FunLike.coe_smul, Pi.smul_apply,
     smul_eq_mul, add_zero, sub_zero] using (congr_arg (fun L : StrongDual ℝ R2 ↦ L v) hL).symm
+
 private lemma norm_basis_r2 (b : Fin 2 → ℝ) (hb : b 0 ^ 2 + b 1 ^ 2 = 1) :
     ‖WithLp.toLp 2 b‖ = 1 := by rw [EuclideanSpace.norm_eq]; simp [Fin.sum_univ_two, hb]
 

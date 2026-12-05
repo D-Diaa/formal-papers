@@ -962,14 +962,17 @@ section Witnesses
 /-- Positive witness: `generalizedTriangle` embeds into itself. -/
 theorem embeds_generalizedTriangle_self : generalizedTriangle.Embeds generalizedTriangle :=
   embeds_iff.mpr ⟨id, isEmbed_iff.mpr ⟨Function.injective_id, generalizedTriangle.isHom_id⟩⟩
+
 /-- Negative witness: `generalizedTriangle` does not embed into `balancedTripartite3 6`. -/
 theorem not_embeds_generalizedTriangle_balancedTripartite3_six :
     ¬ generalizedTriangle.Embeds (balancedTripartite3 6) :=
   not_embeds_generalizedTriangle_balancedTripartite3 6
+
 /-- Negative witness: the complete 3-uniform hypergraph `complete 3 (Fin 5)` is not cancellative. -/
 theorem not_isCancellative_complete_fin5 : ¬ (complete 3 (Fin 5)).IsCancellative :=
   fun h ↦ ((isCancellative_iff_not_embeds _).mp h).1 (embeds_iff.mpr ⟨id, isEmbed_iff.mpr
     ⟨Function.injective_id, isHom_complete_right_of_injective Function.injective_id⟩⟩)
+
 /-- Positive witness: `balancedTripartite3 6` on `Fin 6` is cancellative and has `8` hyperedges. -/
 theorem isCancellative_balancedTripartite3_six :
     (balancedTripartite3 6).IsCancellative ∧ #(balancedTripartite3 6).edges = 8 :=

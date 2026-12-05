@@ -17,24 +17,24 @@ import TauCeti.NumberTheory.ArithmeticDirichletSeries.Estimates
 import TauCeti.RingTheory.DedekindDomain.PseudoBasis
 
 /-!
-# Archimedean Product-Disc Lattice-Coset and Divisor-Sum Asymptotics
+# Archimedean Product-Disc Lattice-Coset Asymptotics
 
 Let $E / F$ be a CM quadratic extension ($[E : F] = 2$, $\sigma \ne 1$, $F$ totally real, $E$
 totally complex) and $(V, H)$ a totally positive-definite Hermitian space of rank $n$ over
 $(E / F, \sigma)$ (`PaperLib.UnitaryShimura.CMHermitianSpace`). Following H. Braun (*Ann. of Math.*
-(2)
-**42** (1941), 831–868), G. Shimura (CBMS **93**, AMS, 1997, §17), and W. T. Gan, J. P. Hanke,
+(2) **42** (1941), 831–868), G. Shimura (CBMS **93**, AMS, 1997, §17), and W. T. Gan, J. P. Hanke,
 and J.-K. Yu (*Publ. Math. Inst. Hautes Études Sci.* **93** (2001), 149–196), this module proves:
 
-1. **Side-A Hermitian product-disc coset asymptotic** (`tendsto_card_productDisc_coset_div_pow`):
-counts
-   $z \in L'_0$ in $L'_0 \subseteq L' \subseteq (L')^\vee$ with $w(Q_H(x_0 + z)) \le m^2$ at all
-   $w \mid \infty$, cancelling the basis Gram norm against $\sqrt{[(L')^\vee : L']}$.
-2. **Side-B totally positive product-disc divisor-sum asymptotic** (`congruenceProductDisc`,
-   `finite_congruenceProductDisc`, `tendsto_sum_productDisc_divisor_div_pow`): proves finiteness and
-   the $m \to \infty$ limit of the weighted divisor sum over totally positive
-   $t \equiv 1 \pmod{M_0}$ bounded by $m^2$ at all infinite places of $F$.
+- **Side-A Hermitian product-disc coset asymptotic** (`tendsto_card_productDisc_coset_div_pow`):
+  counts $z \in L'_0$ in $L'_0 \subseteq L' \subseteq (L')^\vee$ with $w(Q_H(x_0 + z)) \le m^2$ at
+  all $w \mid \infty$, cancelling the basis Gram norm against $\sqrt{[(L')^\vee : L']}$.
 
+## Main declarations
+
+- `uncurryLinearEquiv`: continuous `ℝ`-linear equivalence `((α × β) → γ) ≃L[ℝ] (α → β → γ)`.
+- `tendsto_card_productDisc_coset_div_pow`: archimedean product-disc lattice-coset asymptotic for a
+  totally positive-definite CM Hermitian space.
+- `finsum_set_eq_sum_toFinset`: rewrites a `finsum` over a finite set subtype as a `Finset.sum`.
 -/
 
 public section

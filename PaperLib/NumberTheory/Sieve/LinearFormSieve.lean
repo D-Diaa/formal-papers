@@ -27,10 +27,12 @@ namespace Int
 /-- Discriminant $E(a, b)$ of $g$ integer linear forms $L_i(n) = a_i n + b_i$. -/
 def linearFormDiscriminant (g : ℕ) (a b : Fin g → ℤ) : ℤ :=
   (∏ i, a i) * ∏ p : {p : Fin g × Fin g // p.1 < p.2}, (a p.1.1 * b p.1.2 - a p.1.2 * b p.1.1)
+
 /-- Definitional unfolding of `Int.linearFormDiscriminant`. -/
 lemma linearFormDiscriminant_def (g : ℕ) (a b : Fin g → ℤ) :
     linearFormDiscriminant g a b = (∏ i : Fin g, a i) *
       ∏ p : {p : Fin g × Fin g // p.1 < p.2}, (a p.1.1 * b p.1.2 - a p.1.2 * b p.1.1) := rfl
+
 /-- The empty family of linear forms has discriminant $1$. -/
 @[simp, grind =] lemma linearFormDiscriminant_zero (a b : Fin 0 → ℤ) :
     linearFormDiscriminant 0 a b = 1 := by simp [linearFormDiscriminant_def]
@@ -38,24 +40,30 @@ lemma linearFormDiscriminant_def (g : ℕ) (a b : Fin g → ℤ) :
 /-- Extended prime-argument discriminant $E^*(a, b)$ of $n$ and $a_i n + b_i$. -/
 def primeLinearFormDiscriminant (g : ℕ) (a b : Fin g → ℤ) : ℤ := (∏ i, (a i * b i)) *
   ∏ p : {p : Fin g × Fin g // p.1 < p.2}, (a p.1.1 * b p.1.2 - a p.1.2 * b p.1.1)
+
 /-- Definitional unfolding of `Int.primeLinearFormDiscriminant`. -/
 lemma primeLinearFormDiscriminant_def (g : ℕ) (a b : Fin g → ℤ) :
     primeLinearFormDiscriminant g a b = (∏ i : Fin g, (a i * b i)) *
       ∏ p : {p : Fin g × Fin g // p.1 < p.2}, (a p.1.1 * b p.1.2 - a p.1.2 * b p.1.1) := rfl
+
 /-- Shift discriminant $E_{h_0,\dots,h_{g-1}} := (\prod_i h_i) \prod_{r < s} (h_s - h_r)$. -/
 def shiftDiscriminant (g : ℕ) (h : Fin g → ℤ) : ℤ :=
   (∏ i : Fin g, h i) * ∏ p : {p : Fin g × Fin g // p.1 < p.2}, (h p.1.2 - h p.1.1)
+
 /-- Definitional unfolding of `Int.shiftDiscriminant`. -/
 lemma shiftDiscriminant_def (g : ℕ) (h : Fin g → ℤ) :
     shiftDiscriminant g h =
       (∏ i : Fin g, h i) * ∏ p : {p : Fin g × Fin g // p.1 < p.2}, (h p.1.2 - h p.1.1) := rfl
+
 /-- Local congruence solution count $\rho(m)$ in $[0, m)$ for $\prod_i (a_i n + b_i) \equiv 0$. -/
 def linearFormSolutionCount (g : ℕ) (a b : Fin g → ℤ) (m : ℕ) : ℕ :=
   ((Finset.range m).filter fun n : ℕ ↦ (∏ i : Fin g, (a i * ↑n + b i)) % ↑m = 0).card
+
 /-- Definitional unfolding of `Int.linearFormSolutionCount`. -/
 lemma linearFormSolutionCount_def (g : ℕ) (a b : Fin g → ℤ) (m : ℕ) :
     linearFormSolutionCount g a b m =
       ((Finset.range m).filter fun n : ℕ ↦ (∏ i : Fin g, (a i * ↑n + b i)) % ↑m = 0).card := rfl
+
 /-- At modulus $m = 0$, `Int.linearFormSolutionCount` vanishes. -/
 @[simp, grind =] lemma linearFormSolutionCount_zero (g : ℕ) (a b : Fin g → ℤ) :
     linearFormSolutionCount g a b 0 = 0 := by simp [linearFormSolutionCount_def]
@@ -63,11 +71,13 @@ lemma linearFormSolutionCount_def (g : ℕ) (a b : Fin g → ℤ) (m : ℕ) :
 /-- Extended local congruence solution count $\rho^*(m)$ for $n \prod_i (a_i n + b_i) \equiv 0$. -/
 def primeLinearFormSolutionCount (g : ℕ) (a b : Fin g → ℤ) (m : ℕ) : ℕ :=
   ((Finset.range m).filter fun n : ℕ ↦ (↑n * ∏ i : Fin g, (a i * ↑n + b i)) % ↑m = 0).card
+
 /-- Definitional unfolding of `Int.primeLinearFormSolutionCount`. -/
 lemma primeLinearFormSolutionCount_def (g : ℕ) (a b : Fin g → ℤ) (m : ℕ) :
     primeLinearFormSolutionCount g a b m =
       ((Finset.range m).filter fun n : ℕ ↦ (↑n * ∏ i : Fin g, (a i * ↑n + b i)) % ↑m = 0).card :=
   rfl
+
 /-- At modulus $m = 0$, `Int.primeLinearFormSolutionCount` vanishes. -/
 @[simp, grind =] lemma primeLinearFormSolutionCount_zero (g : ℕ) (a b : Fin g → ℤ) :
     primeLinearFormSolutionCount g a b 0 = 0 := by simp [primeLinearFormSolutionCount_def]
@@ -77,23 +87,27 @@ noncomputable def singularEulerFactor (g : ℕ) (a b : Fin g → ℤ) : ℝ :=
   if linearFormDiscriminant g a b = 0 then 0
   else ∏ p ∈ (linearFormDiscriminant g a b).natAbs.primeFactors,
     ((1 : ℝ) - ↑(linearFormSolutionCount g a b p) / ↑p) * ((1 : ℝ) - 1 / ↑p) ^ (-↑g : ℤ)
+
 /-- Definitional unfolding of `Int.singularEulerFactor`. -/
 lemma singularEulerFactor_def (g : ℕ) (a b : Fin g → ℤ) :
     singularEulerFactor g a b = if linearFormDiscriminant g a b = 0 then 0
       else ∏ p ∈ (linearFormDiscriminant g a b).natAbs.primeFactors,
         ((1 : ℝ) - ↑(linearFormSolutionCount g a b p) / ↑p) * ((1 : ℝ) - 1 / ↑p) ^ (-↑g : ℤ) := rfl
+
 /-- Extended singular-series Euler factor $\mathfrak{S}_0^*(a, b)$ ($0$ when $E^*(a, b) = 0$). -/
 noncomputable def primeSingularEulerFactor (g : ℕ) (a b : Fin g → ℤ) : ℝ :=
   if primeLinearFormDiscriminant g a b = 0 then 0
   else ∏ p ∈ (primeLinearFormDiscriminant g a b).natAbs.primeFactors,
     ((1 : ℝ) - ↑(primeLinearFormSolutionCount g a b p) / ↑p) *
       ((1 : ℝ) - 1 / ↑p) ^ (-(↑g + 1 : ℤ))
+
 /-- Definitional unfolding of `Int.primeSingularEulerFactor`. -/
 lemma primeSingularEulerFactor_def (g : ℕ) (a b : Fin g → ℤ) :
     primeSingularEulerFactor g a b = if primeLinearFormDiscriminant g a b = 0 then 0
       else ∏ p ∈ (primeLinearFormDiscriminant g a b).natAbs.primeFactors,
         ((1 : ℝ) - ↑(primeLinearFormSolutionCount g a b p) / ↑p) *
           ((1 : ℝ) - 1 / ↑p) ^ (-(↑g + 1 : ℤ)) := rfl
+
 /-- Identification of `Int.linearFormSolutionCount` with the solution count in $\mathrm{ZMod}\,m$
 for `[NeZero m]`. -/
 lemma linearFormSolutionCount_eq_card_zmod (g : ℕ) (a b : Fin g → ℤ) (m : ℕ) [NeZero m] :
@@ -155,11 +169,13 @@ theorem natAbs_shiftDiscriminant_eq (g : ℕ) (h : Fin g → ℤ) :
     abs_mul, abs_mul]; congr 1
   rw [Finset.abs_prod, Finset.abs_prod]
   exact Finset.prod_congr rfl fun _ _ ↦ by rw [mul_one, mul_one, abs_sub_comm]
+
 /-- Nonvanishing of `Int.shiftDiscriminant` for strictly increasing positive shifts. -/
 theorem shiftDiscriminant_ne_zero_of_strictMono {g : ℕ} {h : Fin g → ℤ} (hmono : StrictMono h)
     (hpos : ∀ i : Fin g, 0 < h i) : shiftDiscriminant g h ≠ 0 :=
   mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ ↦ (hpos i).ne')
     (Finset.prod_ne_zero_iff.mpr fun p _ ↦ sub_ne_zero.mpr (hmono p.2).ne')
+
 private lemma prod_subtype_lt_sub_eq_prod_ite {n : ℕ} (a b : Fin n → ℤ) :
     (∏ p : {p : Fin n × Fin n // p.1 < p.2}, (a p.1.1 * b p.1.2 - a p.1.2 * b p.1.1)) =
       ∏ r : Fin n, ∏ s : Fin n, if r < s then a r * b s - a s * b r else 1 := by
@@ -307,9 +323,11 @@ private lemma one_sub_solutionCount_div_nonneg (g : ℕ) (a b : Fin g → ℤ) {
     0 ≤ 1 - ↑(linearFormSolutionCount g a b p) / (↑p : ℝ) :=
   sub_nonneg.mpr ((div_le_one (by exact_mod_cast hp)).mpr (Nat.cast_le.mpr
     (by rw [linearFormSolutionCount_def]; exact (Finset.card_filter_le _ _).trans (by simp))))
+
 private lemma one_sub_solutionCount_div_pos_iff (g : ℕ) (a b : Fin g → ℤ) {p : ℕ} (hp : 0 < p) :
     0 < 1 - ↑(linearFormSolutionCount g a b p) / (↑p : ℝ) ↔ linearFormSolutionCount g a b p < p :=
   by rw [sub_pos, div_lt_one (by exact_mod_cast hp)]; exact_mod_cast Iff.rfl
+
 /-- Nonnegativity $\mathfrak{S}_0(a, b) \ge 0$ of `Int.singularEulerFactor`. -/
 theorem singularEulerFactor_nonneg (g : ℕ) (a b : Fin g → ℤ) : 0 ≤ singularEulerFactor g a b := by
   rw [singularEulerFactor_def]; split_ifs; · exact le_rfl
@@ -337,6 +355,7 @@ theorem singularEulerFactor_pos {g : ℕ} {a b : Fin g → ℤ} (hE : linearForm
     (h : ∀ p ∈ (linearFormDiscriminant g a b).natAbs.primeFactors,
       linearFormSolutionCount g a b p < p) : 0 < singularEulerFactor g a b :=
   (singularEulerFactor_pos_iff g a b).mpr ⟨hE, h⟩
+
 /-- Vanishing $\mathfrak{S}_0(a, b) = 0$ when a prime $p \mid |E(a, b)|$ has $\rho(p) = p$. -/
 theorem singularEulerFactor_eq_zero_of_dvd {g : ℕ} {a b : Fin g → ℤ} {p : ℕ} (hp : p.Prime)
     (hdvd : p ∣ (linearFormDiscriminant g a b).natAbs)
@@ -365,6 +384,7 @@ theorem primeSingularEulerFactor_pos {g : ℕ} {a b : Fin g → ℤ}
       (primeLinearFormDiscriminant g a b).natAbs.primeFactors,
         primeLinearFormSolutionCount g a b p < p) : 0 < primeSingularEulerFactor g a b :=
   (primeSingularEulerFactor_pos_iff g a b).mpr ⟨hE, h⟩
+
 /-- Upper bound $\mathfrak{S}_0(a, b) \le \prod_{p \mid |E(a, b)|} (1 - 1 / p)^{-g}$. -/
 theorem singularEulerFactor_le_prod_zpow_neg {g : ℕ} {a b : Fin g → ℤ}
     (hE : linearFormDiscriminant g a b ≠ 0) : singularEulerFactor g a b ≤
@@ -392,13 +412,16 @@ theorem singularEulerFactor_shift_le {g : ℕ} {h : Fin g → ℤ} (hE : shiftDi
     rwa [← Int.natAbs_ne_zero, ← natAbs_shiftDiscriminant_eq, Int.natAbs_ne_zero]
   rw [natAbs_shiftDiscriminant_eq]
   exact singularEulerFactor_le_two_pow_mul_prod_one_add_inv_pow hE'
+
 /-- Integers $n \in [1, \lfloor y \rfloor_+]$ where every $a_i n + b_i$ is a positive prime. -/
 noncomputable def linearFormsPrimeFinset (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) : Finset ℕ := by
   classical exact (Finset.Icc 1 ⌊y⌋₊).filter fun n : ℕ ↦ ∀ i, ∃ q : ℕ, q.Prime ∧ a i * ↑n + b i = ↑q
+
 /-- Definitional unfolding of `Int.linearFormsPrimeFinset`. -/
 lemma linearFormsPrimeFinset_def (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) :
     linearFormsPrimeFinset g a b y = (by classical exact (Finset.Icc 1 ⌊y⌋₊).filter (fun n : ℕ ↦
       ∀ i, ∃ q : ℕ, q.Prime ∧ a i * ↑n + b i = ↑q)) := rfl
+
 /-- Membership characterization for `Int.linearFormsPrimeFinset`. -/
 @[simp, grind =] lemma mem_linearFormsPrimeFinset_iff {g : ℕ} {a b : Fin g → ℤ} {y : ℝ} {n : ℕ} :
     n ∈ linearFormsPrimeFinset g a b y ↔
@@ -408,17 +431,21 @@ lemma linearFormsPrimeFinset_def (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) :
 /-- Integer-argument simultaneous prime count $\mathcal{N}(g, a, b; y)$. -/
 noncomputable def linearFormsPrimeCount (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) : ℕ :=
   (linearFormsPrimeFinset g a b y).card
+
 /-- Definitional unfolding of `Int.linearFormsPrimeCount`. -/
 lemma linearFormsPrimeCount_def (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) :
     linearFormsPrimeCount g a b y = (linearFormsPrimeFinset g a b y).card := rfl
+
 /-- Primes $p \in [1, \lfloor y \rfloor_+]$ where every $a_i p + b_i$ is a positive prime. -/
 noncomputable def primeLinearFormsFinset (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) : Finset ℕ := by
   classical exact (Finset.Icc 1 ⌊y⌋₊).filter (fun p : ℕ ↦
     p.Prime ∧ ∀ i, ∃ q : ℕ, q.Prime ∧ a i * ↑p + b i = ↑q)
+
 /-- Definitional unfolding of `Int.primeLinearFormsFinset`. -/
 lemma primeLinearFormsFinset_def (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) :
     primeLinearFormsFinset g a b y = (by classical exact (Finset.Icc 1 ⌊y⌋₊).filter (fun p : ℕ ↦
       p.Prime ∧ ∀ i, ∃ q : ℕ, q.Prime ∧ a i * ↑p + b i = ↑q)) := rfl
+
 /-- Membership characterization for `Int.primeLinearFormsFinset`. -/
 @[simp, grind =] lemma mem_primeLinearFormsFinset_iff {g : ℕ} {a b : Fin g → ℤ} {y : ℝ} {p : ℕ} :
     p ∈ primeLinearFormsFinset g a b y ↔ (1 ≤ p ∧ p ≤ ⌊y⌋₊) ∧ p.Prime ∧
@@ -428,30 +455,38 @@ lemma primeLinearFormsFinset_def (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) :
 /-- Prime-argument simultaneous prime count $\mathcal{M}(g, a, b; y)$. -/
 noncomputable def primeLinearFormsCount (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) : ℕ :=
   (primeLinearFormsFinset g a b y).card
+
 /-- Definitional unfolding of `Int.primeLinearFormsCount`. -/
 lemma primeLinearFormsCount_def (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) :
     primeLinearFormsCount g a b y = (primeLinearFormsFinset g a b y).card := rfl
+
 /-- Unit-intercept prime-argument simultaneous prime count $\mathcal{M}(h; y)$. -/
 noncomputable def primeShiftOneCount (g : ℕ) (h : Fin g → ℤ) (y : ℝ) : ℕ :=
   primeLinearFormsCount g h (fun _ ↦ 1) y
+
 /-- Definitional unfolding of `Int.primeShiftOneCount`. -/
 lemma primeShiftOneCount_def (g : ℕ) (h : Fin g → ℤ) (y : ℝ) :
     primeShiftOneCount g h y = primeLinearFormsCount g h (fun _ ↦ 1) y := rfl
+
 /-- Interval congruence count $\mathcal{A}_{a,b}(y; m)$ on $[1, \lfloor y \rfloor_+]$. -/
 noncomputable def linearFormsCongruenceCount (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (m : ℕ) : ℕ :=
   ((Finset.Icc 1 ⌊y⌋₊).filter fun n : ℕ ↦ (∏ i : Fin g, (a i * ↑n + b i)) % ↑m = 0).card
+
 /-- Definitional unfolding of `Int.linearFormsCongruenceCount`. -/
 lemma linearFormsCongruenceCount_def (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (m : ℕ) :
     linearFormsCongruenceCount g a b y m =
       ((Finset.Icc 1 ⌊y⌋₊).filter fun n : ℕ ↦ (∏ i : Fin g, (a i * ↑n + b i)) % ↑m = 0).card :=
   rfl
+
 /-- Sifted count $S(\mathcal{A}_{a,b}(y), P)$ on $[1, \lfloor y \rfloor_+]$. -/
 noncomputable def linearFormsSiftedCount (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ) : ℕ :=
   ((Finset.Icc 1 ⌊y⌋₊).filter fun n : ℕ ↦ (∏ i : Fin g, (a i * ↑n + b i)).natAbs.gcd P = 1).card
+
 /-- Definitional unfolding of `Int.linearFormsSiftedCount`. -/
 lemma linearFormsSiftedCount_def (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ) :
     linearFormsSiftedCount g a b y P = ((Finset.Icc 1 ⌊y⌋₊).filter
       fun n : ℕ ↦ (∏ i : Fin g, (a i * ↑n + b i)).natAbs.gcd P = 1).card := rfl
+
 /-- Reduction $\mathcal{M}(g, a, b; y) = \mathcal{N}(g + 1, (1, a), (0, b); y)$. -/
 theorem primeLinearFormsCount_eq_linearFormsPrimeCount_cons (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) :
     primeLinearFormsCount g a b y =
@@ -466,10 +501,12 @@ theorem primeLinearFormsCount_eq_linearFormsPrimeCount_cons (g : ℕ) (a b : Fin
 theorem primeShiftOneCount_eq_linearFormsPrimeCount_cons (g : ℕ) (h : Fin g → ℤ) (y : ℝ) :
     primeShiftOneCount g h y = linearFormsPrimeCount (g + 1) (Fin.cons 1 h) (Fin.cons 0 1) y :=
   primeLinearFormsCount_eq_linearFormsPrimeCount_cons g h (fun _ ↦ 1) y
+
 /-- At $g = 1$ with $h_0 = 1$, $\mathcal{M}((1); y) = \mathcal{N}(2, (1, 1), (0, 1); y)$. -/
 theorem primeShiftOneCount_one_one_eq_linearFormsPrimeCount_two (y : ℝ) :
     primeShiftOneCount 1 (fun _ ↦ 1) y = linearFormsPrimeCount 2 (Fin.cons 1 1) (Fin.cons 0 1) y :=
   primeShiftOneCount_eq_linearFormsPrimeCount_cons 1 (fun _ ↦ 1) y
+
 /-- Evaluation $\mathcal{M}((1); y) = 1$ if $y \ge 2$ and $0$ if $y < 2$. -/
 theorem primeShiftOneCount_one_one_eq_ite (y : ℝ) :
     primeShiftOneCount 1 (fun _ ↦ 1) y = if 2 ≤ y then 1 else 0 := by
@@ -490,6 +527,7 @@ theorem primeShiftOneCount_one_one_eq_ite (y : ℝ) :
     · have : ⌊y⌋₊ < 2 := (Nat.floor_lt hy0).mpr (by exact_mod_cast not_le.mp hy)
       omega
     · have := Nat.floor_of_nonpos (not_le.mp hy0).le; omega
+
 private lemma prod_emod_eq_zero_mod (g : ℕ) (a b : Fin g → ℤ) (m n : ℕ) :
     ((∏ i : Fin g, (a i * ↑(n % m) + b i)) % ↑m = 0) ↔
       ((∏ i : Fin g, (a i * ↑n + b i)) % ↑m = 0) := by
@@ -516,6 +554,7 @@ theorem mul_linearFormSolutionCount_le_linearFormsCongruenceCount (g : ℕ) (a b
     dsimp only at heq
     have hr : r₁ = r₂ := by rw [← hmod q₁ r₁ h₁.2.1, heq, hmod q₂ r₂ h₂.2.1]
     subst hr; exact Prod.ext (Nat.eq_of_mul_eq_mul_right hm (Nat.add_right_cancel heq)) rfl
+
 /-- Upper bound $\mathcal{A}_{a,b}(y; m) \le (\lfloor y \rfloor_+ / m + 1) \rho(m)$ ($m \ge 1$). -/
 theorem linearFormsCongruenceCount_le_nat (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) {m : ℕ} (hm : 1 ≤ m) :
     linearFormsCongruenceCount g a b y m ≤ (⌊y⌋₊ / m + 1) * linearFormSolutionCount g a b m := by
@@ -555,10 +594,12 @@ theorem abs_linearFormsCongruenceCount_sub_le (g : ℕ) (a b : Fin g → ℤ) {y
 noncomputable def linearFormNu (g : ℕ) (a b : Fin g → ℤ) : ArithmeticFunction ℝ where
   toFun d := if d = 0 then (0 : ℝ) else ↑(linearFormSolutionCount g a b d) / ↑d
   map_zero' := rfl
+
 /-- Evaluation of `Int.linearFormNu` at $d \in \mathbb{N}$. -/
 @[simp, grind =] lemma linearFormNu_apply (g : ℕ) (a b : Fin g → ℤ) (d : ℕ) :
     linearFormNu g a b d =
       if d = 0 then (0 : ℝ) else ↑(linearFormSolutionCount g a b d) / ↑d := rfl
+
 /-- At modulus $m = 1$, `Int.linearFormSolutionCount` equals $1$. -/
 @[simp, grind =] lemma linearFormSolutionCount_one (g : ℕ) (a b : Fin g → ℤ) :
     linearFormSolutionCount g a b 1 = 1 := by simp [linearFormSolutionCount_def]
@@ -591,6 +632,7 @@ theorem isMultiplicative_linearFormNu (g : ℕ) (a b : Fin g → ℤ) :
   nu_lt_one_of_prime p hp hpP := by
     simp only [linearFormNu_apply, hp.ne_zero, ↓reduceIte]
     rw [div_lt_one (by exact_mod_cast hp.pos)]; exact_mod_cast hlt p hp hpP
+
 private lemma sum_filter_image_card_eq (s : Finset ℕ) (F : ℕ → ℕ) (Q : ℕ → Prop)
     [DecidablePred Q] :
     ∑ m ∈ (s.image F).filter Q, ((s.filter fun n ↦ F n = m).card : ℝ) =
@@ -653,6 +695,7 @@ theorem linearFormsSiftedCount_le_sum_sq_sum_divisors (g : ℕ) (a b : Fin g →
       (∑ d ∈ ((∏ i : Fin g, (a i * (n : ℤ) + b i)).natAbs.gcd P).divisors, w d) ^ 2 := by
   rw [linearFormsSiftedCount_def, ← Finset.sum_boole]
   exact Finset.sum_le_sum fun n _ ↦ Nat.ite_one_zero_le_sq_sum_divisors hw _
+
 private lemma nat_prime_dvd_natAbs_prod {ι : Type*} {s : Finset ι} {f : ι → ℤ} {p : ℕ}
     (hp : p.Prime) (hdvd : p ∣ (∏ i ∈ s, f i).natAbs) : ∃ i ∈ s, p ∣ (f i).natAbs := by
   induction s using Finset.cons_induction with
@@ -730,6 +773,7 @@ theorem primeLinearFormsCount_le_add_siftedCount (g : ℕ) {a b : Fin g → ℤ}
   rw [primeLinearFormsCount_eq_linearFormsPrimeCount_cons]
   exact linearFormsPrimeCount_le_add_siftedCount (g + 1)
     (Fin.forall_fin_succ.mpr ⟨le_rfl, ha⟩) (Fin.forall_fin_succ.mpr ⟨le_rfl, hb⟩) y z
+
 /-- Unit-intercept sifting reduction $\mathcal{M}(h; y) \le z + S(\dots)$ ($h_i \ge 1$). -/
 theorem primeShiftOneCount_le_add_siftedCount (g : ℕ) {h : Fin g → ℤ}
     (hh : ∀ i : Fin g, 1 ≤ h i) (y : ℝ) (z : ℕ) :
@@ -772,6 +816,7 @@ theorem linearFormSolutionCount_one_eq_one_of_coprime {q m : ℕ} (hm : 1 ≤ m)
     have hmul : (↑u⁻¹ : ZMod m) * ((u : ZMod m) * x + (a : ZMod m)) = 0 := by rw [hx, mul_zero]
     rwa [mul_add, ← mul_assoc, Units.inv_mul, one_mul, add_eq_zero_iff_eq_neg] at hmul,
     Finset.card_singleton]
+
 private lemma prod_primeFactors_inv_one_sub_inv_eq_div_totient {q : ℕ} (hq : 1 ≤ q) :
     (∏ p ∈ q.primeFactors, ((1 : ℝ) - 1 / ↑p)⁻¹) = ↑q / ↑q.totient := by
   have htot : (q.totient : ℝ) = q * ∏ p ∈ q.primeFactors, ((1 : ℝ) - 1 / ↑p) := by

@@ -95,19 +95,25 @@ variable {S T R : Type*}
 @[expose, simps] def equivProd (R : Type*) : Bicomplex R ≃ R × R × R × R where
   toFun x := (x.re, x.imI, x.imJ, x.imIJ)
   invFun p := ⟨p.1, p.2.1, p.2.2.1, p.2.2.2⟩
+
 /-- Explicit definition of `Bicomplex.equivProd`. -/
 theorem equivProd_def (R : Type*) (x : Bicomplex R) :
     equivProd R x = (x.re, x.imI, x.imJ, x.imIJ) := by rfl
+
 /-- Coordinate equivalence between `Bicomplex R` and `Fin 4 → R`. -/
 @[expose, simps symm_apply] def equivTuple (R : Type*) : Bicomplex R ≃ (Fin 4 → R) where
   toFun x := ![x.re, x.imI, x.imJ, x.imIJ]
   invFun v := ⟨v 0, v 1, v 2, v 3⟩
   right_inv _ := by ext ⟨_, _ | _ | _ | _ | _ | ⟨⟩⟩ <;> rfl
+
 /-- Evaluation formula for `Bicomplex.equivTuple`. -/
 @[simp, grind =] theorem equivTuple_apply (R : Type*) (x : Bicomplex R) :
     equivTuple R x = ![x.re, x.imI, x.imJ, x.imIJ] := by rfl
+
 @[simp] theorem mk_eta (x : Bicomplex R) : mk x.re x.imI x.imJ x.imIJ = x := by rfl
+
 instance [Subsingleton R] : Subsingleton (Bicomplex R) := (equivTuple R).subsingleton
+
 instance [Nontrivial R] : Nontrivial (Bicomplex R) := (equivTuple R).surjective.nontrivial
 
 section Zero
@@ -115,62 +121,105 @@ variable [Zero R]
 
 /-- Scalar coercion `R → Bicomplex R`, embedding `r` as `⟨r, 0, 0, 0⟩`. -/
 @[expose, coe] def coe (r : R) : Bicomplex R := ⟨r, 0, 0, 0⟩
+
 /-- Explicit coordinate definition of `Bicomplex.coe`. -/
 theorem coe_def (r : R) : coe r = ⟨r, 0, 0, 0⟩ := by rfl
+
 instance : Coe R (Bicomplex R) := ⟨coe⟩
+
 @[simp, norm_cast, grind =] theorem re_coe (r : R) : (r : Bicomplex R).re = r := by rfl
+
 @[simp, norm_cast, grind =] theorem imI_coe (r : R) : (r : Bicomplex R).imI = 0 := by rfl
+
 @[simp, norm_cast, grind =] theorem imJ_coe (r : R) : (r : Bicomplex R).imJ = 0 := by rfl
+
 @[simp, norm_cast, grind =] theorem imIJ_coe (r : R) : (r : Bicomplex R).imIJ = 0 := by rfl
+
 /-- Scalar coercion `R → Bicomplex R` is injective. -/
 theorem coe_injective : Function.Injective (coe : R → Bicomplex R) := fun _ _ h ↦ congr(re $h)
+
 @[simp] theorem coe_inj {r s : R} : (r : Bicomplex R) = s ↔ r = s := coe_injective.eq_iff
+
 @[simps] instance : Zero (Bicomplex R) := ⟨⟨0, 0, 0, 0⟩⟩
+
 instance : Inhabited (Bicomplex R) := ⟨0⟩
+
 @[simp, norm_cast] theorem coe_zero : ((0 : R) : Bicomplex R) = 0 := by rfl
+
 /-- Pure (imaginary/vector) part `⟨0, x.imI, x.imJ, x.imIJ⟩` of a bicomplex element `x`. -/
 def im (x : Bicomplex R) : Bicomplex R := ⟨0, x.imI, x.imJ, x.imIJ⟩
+
 /-- Explicit coordinate definition of `Bicomplex.im`. -/
 theorem im_def (x : Bicomplex R) : im x = ⟨0, x.imI, x.imJ, x.imIJ⟩ := by rfl
+
 @[simp, grind =] theorem re_im (x : Bicomplex R) : x.im.re = 0 := by rfl
+
 @[simp, grind =] theorem imI_im (x : Bicomplex R) : x.im.imI = x.imI := by rfl
+
 @[simp, grind =] theorem imJ_im (x : Bicomplex R) : x.im.imJ = x.imJ := by rfl
+
 @[simp, grind =] theorem imIJ_im (x : Bicomplex R) : x.im.imIJ = x.imIJ := by rfl
+
 @[simp, grind =] theorem im_idem (x : Bicomplex R) : x.im.im = x.im := by rfl
+
 @[simp] theorem im_zero : (0 : Bicomplex R).im = 0 := by rfl
+
 @[simp, norm_cast] theorem im_coe (r : R) : (r : Bicomplex R).im = 0 := by rfl
 
 section One
 variable [One R]
 @[simps] instance : One (Bicomplex R) := ⟨⟨1, 0, 0, 0⟩⟩
+
 @[simp, norm_cast] theorem coe_one : ((1 : R) : Bicomplex R) = 1 := by rfl
+
 @[simp] theorem im_one : (1 : Bicomplex R).im = 0 := by rfl
+
 /-- First imaginary unit `i = ⟨0, 1, 0, 0⟩` in `Bicomplex R`, with `i ^ 2 = -1`. -/
 def i : Bicomplex R := ⟨0, 1, 0, 0⟩
+
 /-- Second imaginary unit `j = ⟨0, 0, 1, 0⟩` in `Bicomplex R`, with `j ^ 2 = -1`. -/
 def j : Bicomplex R := ⟨0, 0, 1, 0⟩
+
 /-- Hyperbolic unit `ij = ⟨0, 0, 0, 1⟩` in `Bicomplex R`, with `ij ^ 2 = 1`. -/
 def ij : Bicomplex R := ⟨0, 0, 0, 1⟩
+
 /-- Explicit coordinate definition of `Bicomplex.i`. -/
 theorem i_def : (i : Bicomplex R) = ⟨0, 1, 0, 0⟩ := by rfl
+
 /-- Explicit coordinate definition of `Bicomplex.j`. -/
 theorem j_def : (j : Bicomplex R) = ⟨0, 0, 1, 0⟩ := by rfl
+
 /-- Explicit coordinate definition of `Bicomplex.ij`. -/
 theorem ij_def : (ij : Bicomplex R) = ⟨0, 0, 0, 1⟩ := by rfl
+
 @[simp, grind =] theorem re_i : (i : Bicomplex R).re = 0 := by rfl
+
 @[simp, grind =] theorem imI_i : (i : Bicomplex R).imI = 1 := by rfl
+
 @[simp, grind =] theorem imJ_i : (i : Bicomplex R).imJ = 0 := by rfl
+
 @[simp, grind =] theorem imIJ_i : (i : Bicomplex R).imIJ = 0 := by rfl
+
 @[simp, grind =] theorem re_j : (j : Bicomplex R).re = 0 := by rfl
+
 @[simp, grind =] theorem imI_j : (j : Bicomplex R).imI = 0 := by rfl
+
 @[simp, grind =] theorem imJ_j : (j : Bicomplex R).imJ = 1 := by rfl
+
 @[simp, grind =] theorem imIJ_j : (j : Bicomplex R).imIJ = 0 := by rfl
+
 @[simp, grind =] theorem re_ij : (ij : Bicomplex R).re = 0 := by rfl
+
 @[simp, grind =] theorem imI_ij : (ij : Bicomplex R).imI = 0 := by rfl
+
 @[simp, grind =] theorem imJ_ij : (ij : Bicomplex R).imJ = 0 := by rfl
+
 @[simp, grind =] theorem imIJ_ij : (ij : Bicomplex R).imIJ = 1 := by rfl
+
 @[simp] theorem im_i : (i : Bicomplex R).im = i := by rfl
+
 @[simp] theorem im_j : (j : Bicomplex R).im = j := by rfl
+
 @[simp] theorem im_ij : (ij : Bicomplex R).im = ij := by rfl
 end One
 end Zero
@@ -179,6 +228,7 @@ section Add
 variable [Add R]
 @[simps] instance : Add (Bicomplex R) where
   add x y := ⟨x.re + y.re, x.imI + y.imI, x.imJ + y.imJ, x.imIJ + y.imIJ⟩
+
 @[simp] theorem mk_add_mk (a₁ a₂ a₃ a₄ b₁ b₂ b₃ b₄ : R) :
     (mk a₁ a₂ a₃ a₄ : Bicomplex R) + mk b₁ b₂ b₃ b₄ =
       mk (a₁ + b₁) (a₂ + b₂) (a₃ + b₃) (a₄ + b₄) := by rfl
@@ -188,8 +238,10 @@ section AddZeroClass
 variable [AddZeroClass R]
 @[simp] theorem im_add (x y : Bicomplex R) : (x + y).im = x.im + y.im :=
   Bicomplex.ext (zero_add 0).symm rfl rfl rfl
+
 @[simp, norm_cast] theorem coe_add (r s : R) :
     ((r + s : R) : Bicomplex R) = r + s := by ext <;> simp
+
 /-- Every bicomplex element decomposes as the sum of its scalar part and its pure part `im`. -/
 @[simp] theorem coe_re_add_im (x : Bicomplex R) : (x.re : Bicomplex R) + x.im = x :=
   Bicomplex.ext (add_zero x.re) (zero_add x.imI) (zero_add x.imJ) (zero_add x.imIJ)
@@ -198,19 +250,26 @@ end AddZeroClass
 section NegSub
 @[simps] instance [Neg R] : Neg (Bicomplex R) where
   neg x := ⟨-x.re, -x.imI, -x.imJ, -x.imIJ⟩
+
 @[simp] theorem neg_mk [Neg R] (a₁ a₂ a₃ a₄ : R) :
     -(mk a₁ a₂ a₃ a₄ : Bicomplex R) = ⟨-a₁, -a₂, -a₃, -a₄⟩ := by rfl
+
 @[simps] instance [Sub R] : Sub (Bicomplex R) where
   sub x y := ⟨x.re - y.re, x.imI - y.imI, x.imJ - y.imJ, x.imIJ - y.imIJ⟩
+
 @[simp] theorem mk_sub_mk [Sub R] (a₁ a₂ a₃ a₄ b₁ b₂ b₃ b₄ : R) :
     (mk a₁ a₂ a₃ a₄ : Bicomplex R) - mk b₁ b₂ b₃ b₄ =
       mk (a₁ - b₁) (a₂ - b₂) (a₃ - b₃) (a₄ - b₄) := by rfl
+
 @[simp] theorem im_neg [AddGroup R] (x : Bicomplex R) : (-x).im = -x.im :=
   Bicomplex.ext neg_zero.symm rfl rfl rfl
+
 @[simp, norm_cast] theorem coe_neg [AddGroup R] (r : R) : ((-r : R) : Bicomplex R) = -r := by
   ext <;> simp
+
 @[simp] theorem im_sub [AddGroup R] (x y : Bicomplex R) : (x - y).im = x.im - y.im :=
   Bicomplex.ext (sub_zero 0).symm rfl rfl rfl
+
 @[simp, norm_cast] theorem coe_sub [AddGroup R] (r s : R) :
     ((r - s : R) : Bicomplex R) = r - s := by ext <;> simp
 end NegSub
@@ -219,12 +278,16 @@ section SMul
 variable [SMul S R] [SMul T R]
 @[simps] instance : SMul S (Bicomplex R) where
   smul s x := ⟨s • x.re, s • x.imI, s • x.imJ, s • x.imIJ⟩
+
 instance [SMul S T] [IsScalarTower S T R] : IsScalarTower S T (Bicomplex R) where
   smul_assoc s t x := by ext <;> exact smul_assoc _ _ _
+
 instance [SMulCommClass S T R] : SMulCommClass S T (Bicomplex R) where
   smul_comm s t x := by ext <;> exact smul_comm _ _ _
+
 instance [SMul Sᵐᵒᵖ R] [IsCentralScalar S R] : IsCentralScalar S (Bicomplex R) where
   op_smul_eq_smul s x := by ext <;> exact op_smul_eq_smul _ _
+
 @[simp] theorem smul_mk (s : S) (a₁ a₂ a₃ a₄ : R) :
     s • (mk a₁ a₂ a₃ a₄ : Bicomplex R) = ⟨s • a₁, s • a₂, s • a₃, s • a₄⟩ := by rfl
 end SMul
@@ -233,6 +296,7 @@ section SMulZero
 variable [Zero R] [SMulZeroClass S R]
 @[simp] theorem im_smul (s : S) (x : Bicomplex R) : (s • x).im = s • x.im :=
   Bicomplex.ext (smul_zero s).symm rfl rfl rfl
+
 @[simp, norm_cast] theorem coe_smul (s : S) (r : R) :
     (↑(s • r) : Bicomplex R) = s • (r : Bicomplex R) :=
   Bicomplex.ext rfl (smul_zero s).symm (smul_zero s).symm (smul_zero s).symm
@@ -241,23 +305,30 @@ end SMulZero
 section AdditiveModule
 instance [AddMonoid R] : AddMonoid (Bicomplex R) :=
   (equivProd R).injective.addMonoid _ rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance [AddCommMonoid R] : AddCommMonoid (Bicomplex R) :=
   (equivProd R).injective.addCommMonoid _ rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance [AddGroup R] : AddGroup (Bicomplex R) :=
   (equivProd R).injective.addGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance [AddCommGroup R] : AddCommGroup (Bicomplex R) :=
   (equivProd R).injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance [Monoid S] [MulAction S R] : MulAction S (Bicomplex R) :=
   (equivProd R).injective.mulAction _ fun _ _ ↦ rfl
+
 instance [Monoid S] [AddMonoid R] [DistribMulAction S R] :
     DistribMulAction S (Bicomplex R) where
   smul_zero _ := by ext <;> simp
   smul_add _ _ _ := by ext <;> simp
+
 instance [Semiring S] [AddCommMonoid R] [Module S R] : Module S (Bicomplex R) where
   add_smul _ _ _ := by ext <;> simp [add_smul]
   zero_smul _ := by ext <;> simp
+
 instance [AddCommGroupWithOne R] : AddCommGroupWithOne (Bicomplex R) where
   natCast n := ((n : R) : Bicomplex R)
   natCast_zero := by simp
@@ -268,19 +339,33 @@ instance [AddCommGroupWithOne R] : AddCommGroupWithOne (Bicomplex R) where
 section Casts
 variable [AddCommGroupWithOne R]
 @[simp, norm_cast] theorem re_natCast (n : ℕ) : (n : Bicomplex R).re = n := by rfl
+
 @[simp, norm_cast] theorem imI_natCast (n : ℕ) : (n : Bicomplex R).imI = 0 := by rfl
+
 @[simp, norm_cast] theorem imJ_natCast (n : ℕ) : (n : Bicomplex R).imJ = 0 := by rfl
+
 @[simp, norm_cast] theorem imIJ_natCast (n : ℕ) : (n : Bicomplex R).imIJ = 0 := by rfl
+
 @[norm_cast] theorem coe_natCast (n : ℕ) : ↑(n : R) = (n : Bicomplex R) := by rfl
+
 @[simp, norm_cast] theorem re_intCast (z : ℤ) : (z : Bicomplex R).re = z := by rfl
+
 @[simp, norm_cast] theorem imI_intCast (z : ℤ) : (z : Bicomplex R).imI = 0 := by rfl
+
 @[simp, norm_cast] theorem imJ_intCast (z : ℤ) : (z : Bicomplex R).imJ = 0 := by rfl
+
 @[simp, norm_cast] theorem imIJ_intCast (z : ℤ) : (z : Bicomplex R).imIJ = 0 := by rfl
+
 @[norm_cast] theorem coe_intCast (z : ℤ) : ↑(z : R) = (z : Bicomplex R) := by rfl
+
 @[simp] theorem re_ofNat (n : ℕ) [n.AtLeastTwo] : (ofNat(n) : Bicomplex R).re = ofNat(n) := by rfl
+
 @[simp] theorem imI_ofNat (n : ℕ) [n.AtLeastTwo] : (ofNat(n) : Bicomplex R).imI = 0 := by rfl
+
 @[simp] theorem imJ_ofNat (n : ℕ) [n.AtLeastTwo] : (ofNat(n) : Bicomplex R).imJ = 0 := by rfl
+
 @[simp] theorem imIJ_ofNat (n : ℕ) [n.AtLeastTwo] : (ofNat(n) : Bicomplex R).imIJ = 0 := by rfl
+
 instance [CharZero R] : CharZero (Bicomplex R) where
   cast_injective _ _ h := CharZero.cast_injective (congrArg re h)
 end Casts
@@ -296,12 +381,16 @@ instance : Mul (Bicomplex R) where
      x.re * y.imI + x.imI * y.re - x.imJ * y.imIJ - x.imIJ * y.imJ,
      x.re * y.imJ - x.imI * y.imIJ + x.imJ * y.re - x.imIJ * y.imI,
      x.re * y.imIJ + x.imI * y.imJ + x.imJ * y.imI + x.imIJ * y.re⟩
+
 @[simp, grind =] theorem re_mul (x y : Bicomplex R) :
     (x * y).re = x.re * y.re - x.imI * y.imI - x.imJ * y.imJ + x.imIJ * y.imIJ := by rfl
+
 @[simp, grind =] theorem imI_mul (x y : Bicomplex R) :
     (x * y).imI = x.re * y.imI + x.imI * y.re - x.imJ * y.imIJ - x.imIJ * y.imJ := by rfl
+
 @[simp, grind =] theorem imJ_mul (x y : Bicomplex R) :
     (x * y).imJ = x.re * y.imJ - x.imI * y.imIJ + x.imJ * y.re - x.imIJ * y.imI := by rfl
+
 @[simp, grind =] theorem imIJ_mul (x y : Bicomplex R) :
     (x * y).imIJ = x.re * y.imIJ + x.imI * y.imJ + x.imJ * y.imI + x.imIJ * y.re := by rfl
 end Mul
@@ -320,6 +409,7 @@ instance instCommRing : CommRing (Bicomplex R) where
 
 @[simp, norm_cast] theorem coe_mul (r s : R) : ((r * s : R) : Bicomplex R) = r * s := by
   ext <;> simp
+
 @[simp, norm_cast] theorem coe_pow (r : R) (n : ℕ) :
     ((r ^ n : R) : Bicomplex R) = (r : Bicomplex R) ^ n := by
   induction n with
@@ -334,22 +424,34 @@ instance [CommSemiring S] [Algebra S R] : Algebra S (Bicomplex R) where
   commutes' _ x := mul_comm _ x
 
 @[simp, norm_cast] theorem coe_algebraMap : ⇑(algebraMap R (Bicomplex R)) = coe := by rfl
+
 /-- Explicit description of `algebraMap S (Bicomplex R)` via `algebraMap S R`. -/
 theorem algebraMap_apply [CommSemiring S] [Algebra S R] (s : S) :
     algebraMap S (Bicomplex R) s = (algebraMap S R s : Bicomplex R) := by rfl
+
 /-- `algebraMap R (Bicomplex R)` is injective. -/
 theorem algebraMap_injective : (algebraMap R (Bicomplex R) : R → Bicomplex R).Injective :=
   coe_injective
+
 /-- Scalar multiplication of a coerced scalar `s` by `r` equals `↑(r * s)`. -/
 theorem smul_coe (r s : R) : r • (s : Bicomplex R) = (r * s : R) := by ext <;> simp
+
 @[simp, grind =] theorem i_mul_i : (i : Bicomplex R) * i = -1 := by ext <;> simp
+
 @[simp, grind =] theorem j_mul_j : (j : Bicomplex R) * j = -1 := by ext <;> simp
+
 @[simp, grind =] theorem i_mul_j : (i : Bicomplex R) * j = ij := by ext <;> simp
+
 @[simp, grind =] theorem j_mul_i : (j : Bicomplex R) * i = ij := by ext <;> simp
+
 @[simp, grind =] theorem ij_mul_ij : (ij : Bicomplex R) * ij = 1 := by ext <;> simp
+
 @[simp, grind =] theorem i_mul_ij : (i : Bicomplex R) * ij = -j := by ext <;> simp
+
 @[simp, grind =] theorem ij_mul_i : (ij : Bicomplex R) * i = -j := by ext <;> simp
+
 @[simp, grind =] theorem j_mul_ij : (j : Bicomplex R) * ij = -i := by ext <;> simp
+
 @[simp, grind =] theorem ij_mul_j : (ij : Bicomplex R) * j = -i := by ext <;> simp
 end CommRing
 end Core
@@ -360,30 +462,42 @@ def linearEquivTuple (R : Type*) [CommRing R] : Bicomplex R ≃ₗ[R] (Fin 4 →
   __ := equivTuple R
   map_add' _ _ := funext fun k ↦ by fin_cases k <;> rfl
   map_smul' _ _ := funext fun k ↦ by fin_cases k <;> rfl
+
 @[simp] theorem coe_linearEquivTuple (R : Type*) [CommRing R] :
     ⇑(linearEquivTuple R) = equivTuple R := by rfl
+
 @[simp] theorem coe_linearEquivTuple_symm (R : Type*) [CommRing R] :
     ⇑(linearEquivTuple R).symm = (equivTuple R).symm := by rfl
+
 /-- The standard ordered `R`-basis `(1, i, j, ij)` of `Bicomplex R`. -/
 noncomputable def basisOneIJIJ (R : Type*) [CommRing R] : Module.Basis (Fin 4) R (Bicomplex R) :=
   .ofEquivFun (linearEquivTuple R)
+
 @[simp] theorem coe_basisOneIJIJ_repr {R : Type*} [CommRing R] (x : Bicomplex R) :
     ((basisOneIJIJ R).repr x) = ![x.re, x.imI, x.imJ, x.imIJ] := by rfl
+
 @[simp] theorem basisOneIJIJ_zero {R : Type*} [CommRing R] :
     basisOneIJIJ R 0 = 1 := by ext <;> simp [basisOneIJIJ]
+
 @[simp] theorem basisOneIJIJ_one {R : Type*} [CommRing R] :
     basisOneIJIJ R 1 = i := by ext <;> simp [basisOneIJIJ]
+
 @[simp] theorem basisOneIJIJ_two {R : Type*} [CommRing R] :
     basisOneIJIJ R 2 = j := by ext <;> simp [basisOneIJIJ]
+
 @[simp] theorem basisOneIJIJ_three {R : Type*} [CommRing R] :
     basisOneIJIJ R 3 = ij := by ext <;> simp [basisOneIJIJ]
+
 instance {R : Type*} [CommRing R] : Module.Finite R (Bicomplex R) := .of_basis (basisOneIJIJ R)
+
 instance {R : Type*} [CommRing R] : Module.Free R (Bicomplex R) := .of_basis (basisOneIJIJ R)
+
 /-- Over any commutative ring `R` satisfying `StrongRankCondition`, `Bicomplex R` has module
 rank `4`. -/
 theorem rank_eq_four {R : Type*} [CommRing R] [StrongRankCondition R] :
     Module.rank R (Bicomplex R) = 4 := by
   rw [rank_eq_card_basis (basisOneIJIJ R), Fintype.card_fin]; simp
+
 /-- Over any commutative ring `R` satisfying `StrongRankCondition`, `Bicomplex R` has finite rank
 `4`. -/
 theorem finrank_eq_four {R : Type*} [CommRing R] [StrongRankCondition R] :
@@ -421,29 +535,37 @@ theorem toMatrix_def (x : Bicomplex R) :
       | 1 => ![x.imI, x.re, -x.imIJ, -x.imJ] b
       | 2 => ![x.imJ, -x.imIJ, x.re, -x.imI] b
       | 3 => ![x.imIJ, x.imJ, x.imI, x.re] b := by rfl
+
 @[simp] theorem toMatrix_row_zero (x : Bicomplex R) :
     toMatrix x 0 = ![x.re, -x.imI, -x.imJ, x.imIJ] := by ext b; fin_cases b <;> rfl
+
 @[simp] theorem toMatrix_row_one (x : Bicomplex R) :
     toMatrix x 1 = ![x.imI, x.re, -x.imIJ, -x.imJ] := by ext b; fin_cases b <;> rfl
+
 @[simp] theorem toMatrix_row_two (x : Bicomplex R) :
     toMatrix x 2 = ![x.imJ, -x.imIJ, x.re, -x.imI] := by ext b; fin_cases b <;> rfl
+
 @[simp] theorem toMatrix_row_three (x : Bicomplex R) :
     toMatrix x 3 = ![x.imIJ, x.imJ, x.imI, x.re] := by ext b; fin_cases b <;> rfl
+
 /-- Left matrix-vector action of `toMatrix x` on `equivTuple R y` agrees with left multiplication
 `x * y`. -/
 theorem toMatrix_mulVec (x y : Bicomplex R) :
     (toMatrix x).mulVec (equivTuple R y) = equivTuple R (x * y) := by
   ext a; fin_cases a <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four] <;> ring
+
 /-- `Bicomplex.toMatrix` agrees with `Algebra.leftMulMatrix (basisOneIJIJ R)`. -/
 theorem toMatrix_eq_leftMulMatrix (x : Bicomplex R) :
     toMatrix x = Algebra.leftMulMatrix (basisOneIJIJ R) x := by
   ext a b; rw [Algebra.leftMulMatrix_eq_repr_mul, coe_basisOneIJIJ_repr]
   fin_cases a <;> fin_cases b <;> simp
+
 /-- `Bicomplex.toMatrix` is injective (faithful). -/
 theorem toMatrix_injective : Function.Injective (toMatrix (R := R)) := by
   intro x y hxy
   have col := fun a ↦ congrArg (fun M : Matrix (Fin 4) (Fin 4) R ↦ M a 0) hxy
   exact Bicomplex.ext (col 0) (col 1) (col 2) (col 3)
+
 /-- Trace of the regular matrix `toMatrix x` equals `4 * x.re`. -/
 @[simp] theorem trace_toMatrix (x : Bicomplex R) : (toMatrix x).trace = 4 * x.re := by
   simp [Matrix.trace, Fin.sum_univ_four]; ring
@@ -464,6 +586,7 @@ variable {R : Type*} [CommRing R]
   map_mul' x y := by ext <;> simp <;> ring
   map_add' x y := by ext <;> simp <;> ring
   commutes' r := by ext <;> simp
+
 /-- The `j`-conjugation automorphism `conjJ : Bicomplex R ≃ₐ[R] Bicomplex R` sending
 `i ↦ i`, `j ↦ -j`, `ij ↦ -ij`. -/
 @[expose] def conjJ : Bicomplex R ≃ₐ[R] Bicomplex R where
@@ -474,6 +597,7 @@ variable {R : Type*} [CommRing R]
   map_mul' x y := by ext <;> simp <;> ring
   map_add' x y := by ext <;> simp <;> ring
   commutes' r := by ext <;> simp
+
 /-- The total (`ij`-preserving) conjugation automorphism `conjIJ : Bicomplex R ≃ₐ[R] Bicomplex R`
 sending `i ↦ -i`, `j ↦ -j`, `ij ↦ ij`. -/
 @[expose] def conjIJ : Bicomplex R ≃ₐ[R] Bicomplex R where
@@ -489,47 +613,85 @@ section ConjCoord
 variable (x : Bicomplex R)
 /-- Explicit coordinate definition of `Bicomplex.conjI`. -/
 theorem conjI_def : conjI x = ⟨x.re, -x.imI, x.imJ, -x.imIJ⟩ := by rfl
+
 /-- Explicit coordinate definition of `Bicomplex.conjJ`. -/
 theorem conjJ_def : conjJ x = ⟨x.re, x.imI, -x.imJ, -x.imIJ⟩ := by rfl
+
 /-- Explicit coordinate definition of `Bicomplex.conjIJ`. -/
 theorem conjIJ_def : conjIJ x = ⟨x.re, -x.imI, -x.imJ, x.imIJ⟩ := by rfl
+
 @[simp, grind =] theorem re_conjI : (conjI x).re = x.re := by rfl
+
 @[simp, grind =] theorem imI_conjI : (conjI x).imI = -x.imI := by rfl
+
 @[simp, grind =] theorem imJ_conjI : (conjI x).imJ = x.imJ := by rfl
+
 @[simp, grind =] theorem imIJ_conjI : (conjI x).imIJ = -x.imIJ := by rfl
+
 @[simp, grind =] theorem re_conjJ : (conjJ x).re = x.re := by rfl
+
 @[simp, grind =] theorem imI_conjJ : (conjJ x).imI = x.imI := by rfl
+
 @[simp, grind =] theorem imJ_conjJ : (conjJ x).imJ = -x.imJ := by rfl
+
 @[simp, grind =] theorem imIJ_conjJ : (conjJ x).imIJ = -x.imIJ := by rfl
+
 @[simp, grind =] theorem re_conjIJ : (conjIJ x).re = x.re := by rfl
+
 @[simp, grind =] theorem imI_conjIJ : (conjIJ x).imI = -x.imI := by rfl
+
 @[simp, grind =] theorem imJ_conjIJ : (conjIJ x).imJ = -x.imJ := by rfl
+
 @[simp, grind =] theorem imIJ_conjIJ : (conjIJ x).imIJ = x.imIJ := by rfl
+
 @[simp, grind =] theorem conjI_conjI : conjI (conjI x) = x := by ext <;> simp
+
 @[simp, grind =] theorem conjJ_conjJ : conjJ (conjJ x) = x := by ext <;> simp
+
 @[simp, grind =] theorem conjIJ_conjIJ : conjIJ (conjIJ x) = x := by ext <;> simp
+
 @[simp, grind =] theorem conjI_conjJ : conjI (conjJ x) = conjIJ x := by ext <;> simp
+
 @[simp, grind =] theorem conjJ_conjI : conjJ (conjI x) = conjIJ x := by ext <;> simp
+
 @[simp, grind =] theorem conjI_conjIJ : conjI (conjIJ x) = conjJ x := by ext <;> simp
+
 @[simp, grind =] theorem conjIJ_conjI : conjIJ (conjI x) = conjJ x := by ext <;> simp
+
 @[simp, grind =] theorem conjJ_conjIJ : conjJ (conjIJ x) = conjI x := by ext <;> simp
+
 @[simp, grind =] theorem conjIJ_conjJ : conjIJ (conjJ x) = conjI x := by ext <;> simp
 end ConjCoord
 @[simp, grind =] theorem conjI_i : conjI (i : Bicomplex R) = -i := by ext <;> simp
+
 @[simp, grind =] theorem conjI_j : conjI (j : Bicomplex R) = j := by ext <;> simp
+
 @[simp, grind =] theorem conjI_ij : conjI (ij : Bicomplex R) = -ij := by ext <;> simp
+
 @[simp, grind =] theorem conjI_coe (r : R) : conjI (r : Bicomplex R) = r := by ext <;> simp
+
 @[simp, grind =] theorem conjJ_i : conjJ (i : Bicomplex R) = i := by ext <;> simp
+
 @[simp, grind =] theorem conjJ_j : conjJ (j : Bicomplex R) = -j := by ext <;> simp
+
 @[simp, grind =] theorem conjJ_ij : conjJ (ij : Bicomplex R) = -ij := by ext <;> simp
+
 @[simp, grind =] theorem conjJ_coe (r : R) : conjJ (r : Bicomplex R) = r := by ext <;> simp
+
 @[simp, grind =] theorem conjIJ_i : conjIJ (i : Bicomplex R) = -i := by ext <;> simp
+
 @[simp, grind =] theorem conjIJ_j : conjIJ (j : Bicomplex R) = -j := by ext <;> simp
+
 @[simp, grind =] theorem conjIJ_ij : conjIJ (ij : Bicomplex R) = ij := by ext <;> simp
+
 @[simp, grind =] theorem conjIJ_coe (r : R) : conjIJ (r : Bicomplex R) = r := by ext <;> simp
+
 @[simp, grind =] theorem conjI_symm : (conjI (R := R)).symm = conjI := by rfl
+
 @[simp, grind =] theorem conjJ_symm : (conjJ (R := R)).symm = conjJ := by rfl
+
 @[simp, grind =] theorem conjIJ_symm : (conjIJ (R := R)).symm = conjIJ := by rfl
+
 /-- `conjI` and `conjJ` commute in the automorphism group `Bicomplex R ≃ₐ[R] Bicomplex R`. -/
 theorem commute_conjI_conjJ : Commute (conjI (R := R)) conjJ := by
   ext x <;> simp [AlgEquiv.mul_apply]
@@ -572,12 +734,16 @@ def kleinFourHom : Multiplicative (ZMod 2 × ZMod 2) →* (Bicomplex R ≃ₐ[R]
 theorem kleinFourHom_def (g : Multiplicative (ZMod 2 × ZMod 2)) :
     (kleinFourHom (R := R)) g =
       (if (toAdd g).1 = 0 then 1 else conjI) * (if (toAdd g).2 = 0 then 1 else conjJ) := by rfl
+
 @[simp, grind =] theorem kleinFourHom_ofAdd_zero_zero :
     (kleinFourHom (R := R)) (ofAdd (0, 0)) = 1 := by simp [kleinFourHom_def]
+
 @[simp, grind =] theorem kleinFourHom_ofAdd_one_zero :
     (kleinFourHom (R := R)) (ofAdd (1, 0)) = conjI := by simp [kleinFourHom_def]
+
 @[simp, grind =] theorem kleinFourHom_ofAdd_zero_one :
     (kleinFourHom (R := R)) (ofAdd (0, 1)) = conjJ := by simp [kleinFourHom_def]
+
 @[simp, grind =] theorem kleinFourHom_ofAdd_one_one :
     (kleinFourHom (R := R)) (ofAdd (1, 1)) = conjIJ := by
   ext x <;> simp [kleinFourHom_def, AlgEquiv.mul_apply]
@@ -622,24 +788,33 @@ def detNorm : Bicomplex R →*₀ R where
 theorem detNorm_def (x : Bicomplex R) :
     detNorm x = (x.re ^ 2 + x.imI ^ 2 - x.imJ ^ 2 - x.imIJ ^ 2) ^ 2 +
       4 * (x.re * x.imJ + x.imI * x.imIJ) ^ 2 := by rfl
+
 /-- Symmetric factorization of `detNorm x` into the two idempotent complex norms. -/
 theorem detNorm_eq_factor (x : Bicomplex R) :
     detNorm x = ((x.re + x.imIJ) ^ 2 + (x.imI - x.imJ) ^ 2) *
       ((x.re - x.imIJ) ^ 2 + (x.imI + x.imJ) ^ 2) := by rw [detNorm_def]; ring
+
 @[simp, norm_cast] theorem detNorm_coe (r : R) : detNorm (r : Bicomplex R) = r ^ 4 := by
   rw [detNorm_def]; simp; ring
+
 @[simp] theorem detNorm_i : detNorm (i : Bicomplex R) = 1 := by simp [detNorm_def]
+
 @[simp] theorem detNorm_j : detNorm (j : Bicomplex R) = 1 := by simp [detNorm_def]
+
 @[simp] theorem detNorm_ij : detNorm (ij : Bicomplex R) = 1 := by simp [detNorm_def]
 section DetNormCoord
 variable (x : Bicomplex R)
 @[simp] theorem detNorm_neg : detNorm (-x) = detNorm x := by rw [detNorm_def, detNorm_def]; simp
+
 @[simp] theorem detNorm_smul (r : R) : detNorm (r • x) = r ^ 4 * detNorm x := by
   rw [detNorm_def, detNorm_def]; simp; ring
+
 @[simp] theorem detNorm_conjI : detNorm (conjI x) = detNorm x := by
   rw [detNorm_def, detNorm_def]; simp
+
 @[simp] theorem detNorm_conjJ : detNorm (conjJ x) = detNorm x := by
   rw [detNorm_def, detNorm_def]; simp; ring
+
 @[simp] theorem detNorm_conjIJ : detNorm (conjIJ x) = detNorm x := by
   rw [detNorm_def, detNorm_def]; simp; ring
 end DetNormCoord
@@ -702,6 +877,7 @@ variable {R : Type*} [CommRing R]
   map_zero' := rfl
   map_add' z w := by ext <;> simp
   commutes' _ := rfl
+
 /-- Canonical `R`-algebra embedding `QuadraticAlgebra R (-1) 0 →ₐ[R] Bicomplex R` mapping
 `ω ↦ j`. -/
 @[expose] def ofComplexJ : QuadraticAlgebra R (-1) 0 →ₐ[R] Bicomplex R where
@@ -716,30 +892,46 @@ section ComplexVars
 variable (z : QuadraticAlgebra R (-1) 0)
 /-- Explicit coordinate formula for `Bicomplex.ofComplexI`. -/
 theorem ofComplexI_def : ofComplexI z = ⟨z.re, z.im, 0, 0⟩ := by rfl
+
 /-- Explicit coordinate formula for `Bicomplex.ofComplexJ`. -/
 theorem ofComplexJ_def : ofComplexJ z = ⟨z.re, 0, z.im, 0⟩ := by rfl
+
 @[simp, grind =] theorem re_ofComplexI : (ofComplexI z).re = z.re := by rfl
+
 @[simp, grind =] theorem imI_ofComplexI : (ofComplexI z).imI = z.im := by rfl
+
 @[simp, grind =] theorem imJ_ofComplexI : (ofComplexI z).imJ = 0 := by rfl
+
 @[simp, grind =] theorem imIJ_ofComplexI : (ofComplexI z).imIJ = 0 := by rfl
+
 @[simp, grind =] theorem re_ofComplexJ : (ofComplexJ z).re = z.re := by rfl
+
 @[simp, grind =] theorem imI_ofComplexJ : (ofComplexJ z).imI = 0 := by rfl
+
 @[simp, grind =] theorem imJ_ofComplexJ : (ofComplexJ z).imJ = z.im := by rfl
+
 @[simp, grind =] theorem imIJ_ofComplexJ : (ofComplexJ z).imIJ = 0 := by rfl
+
 @[simp] theorem ofComplexI_star : ofComplexI (star z) = conjI (ofComplexI z) := by ext <;> simp
+
 @[simp] theorem ofComplexJ_star : ofComplexJ (star z) = conjJ (ofComplexJ z) := by ext <;> simp
+
 @[simp] theorem detNorm_ofComplexI : detNorm (ofComplexI z) = QuadraticAlgebra.norm z ^ 2 := by
   rw [detNorm_def, QuadraticAlgebra.norm_def]; simp; ring
+
 @[simp] theorem detNorm_ofComplexJ : detNorm (ofComplexJ z) = QuadraticAlgebra.norm z ^ 2 := by
   rw [detNorm_def, QuadraticAlgebra.norm_def]; simp; ring
 end ComplexVars
 @[simp, grind =] theorem ofComplexI_omega :
     ofComplexI (QuadraticAlgebra.omega : QuadraticAlgebra R (-1) 0) = i := by rfl
+
 @[simp, grind =] theorem ofComplexJ_omega :
     ofComplexJ (QuadraticAlgebra.omega : QuadraticAlgebra R (-1) 0) = j := by rfl
+
 /-- `Bicomplex.ofComplexI` is injective. -/
 theorem ofComplexI_injective : Function.Injective (ofComplexI (R := R)) := fun _ _ h ↦
   QuadraticAlgebra.ext (congrArg re h) (congrArg imI h)
+
 /-- `Bicomplex.ofComplexJ` is injective. -/
 theorem ofComplexJ_injective : Function.Injective (ofComplexJ (R := R)) := fun _ _ h ↦
   QuadraticAlgebra.ext (congrArg re h) (congrArg imJ h)
@@ -755,14 +947,18 @@ def iteratedQuadraticEquiv :
   map_mul' x y := by ext <;> simp <;> ring
   map_add' x y := by ext <;> simp
   commutes' _ := rfl
+
 @[simp, grind =] theorem iteratedQuadraticEquiv_apply (x : Bicomplex R) :
     iteratedQuadraticEquiv x = ⟨⟨x.re, x.imI⟩, ⟨x.imJ, x.imIJ⟩⟩ := by rfl
+
 @[simp, grind =] theorem iteratedQuadraticEquiv_symm_apply
     (z : QuadraticAlgebra (QuadraticAlgebra R (-1) 0) (-1) 0) :
     iteratedQuadraticEquiv.symm z = ⟨z.re.re, z.re.im, z.im.re, z.im.im⟩ := by rfl
+
 /-- `iteratedQuadraticEquiv` intertwines `conjJ` with quadratic conjugation `star`. -/
 theorem iteratedQuadraticEquiv_conjJ (x : Bicomplex R) :
     iteratedQuadraticEquiv (conjJ x) = star (iteratedQuadraticEquiv x) := by ext <;> simp
+
 /-- Iterated quadratic norm of `iteratedQuadraticEquiv x` recovers `detNorm x`. -/
 theorem norm_norm_iteratedQuadraticEquiv (x : Bicomplex R) :
     QuadraticAlgebra.norm (QuadraticAlgebra.norm (iteratedQuadraticEquiv x)) = detNorm x := by
@@ -796,8 +992,10 @@ def tensorProductEquiv :
   right_inv x := by
     dsimp only; simp only [map_add, map_smul, Algebra.TensorProduct.lift_tmul, map_one, mul_one,
       one_mul, ofComplexI_omega, ofComplexJ_omega, i_mul_j]; ext <;> simp
+
 @[simp, grind =] theorem tensorProductEquiv_tmul (z w : QuadraticAlgebra R (-1) 0) :
     tensorProductEquiv (z ⊗ₜ[R] w) = ofComplexI z * ofComplexJ w := by rfl
+
 @[simp, grind =] theorem tensorProductEquiv_symm_apply (x : Bicomplex R) :
     tensorProductEquiv.symm x =
       x.re • (1 ⊗ₜ[R] 1) + x.imI • (QuadraticAlgebra.omega ⊗ₜ[R] 1) +
@@ -808,39 +1006,63 @@ section InvertibleTwo
 variable [Invertible (2 : R)]
 /-- Positive Peirce idempotent `ePlus = ⅟(2 : R) • (1 + ij)` in `Bicomplex R`. -/
 def ePlus : Bicomplex R := ⟨⅟(2 : R), 0, 0, ⅟(2 : R)⟩
+
 /-- Negative Peirce idempotent `eMinus = ⅟(2 : R) • (1 - ij)` in `Bicomplex R`. -/
 def eMinus : Bicomplex R := ⟨⅟(2 : R), 0, 0, -⅟(2 : R)⟩
+
 /-- Explicit coordinate definition of `Bicomplex.ePlus`. -/
 theorem ePlus_def : (ePlus : Bicomplex R) = ⟨⅟(2 : R), 0, 0, ⅟(2 : R)⟩ := by rfl
+
 /-- Explicit coordinate definition of `Bicomplex.eMinus`. -/
 theorem eMinus_def : (eMinus : Bicomplex R) = ⟨⅟(2 : R), 0, 0, -⅟(2 : R)⟩ := by rfl
+
 @[simp, grind =] theorem re_ePlus : (ePlus : Bicomplex R).re = ⅟(2 : R) := by rfl
+
 @[simp, grind =] theorem imI_ePlus : (ePlus : Bicomplex R).imI = 0 := by rfl
+
 @[simp, grind =] theorem imJ_ePlus : (ePlus : Bicomplex R).imJ = 0 := by rfl
+
 @[simp, grind =] theorem imIJ_ePlus : (ePlus : Bicomplex R).imIJ = ⅟(2 : R) := by rfl
+
 @[simp, grind =] theorem re_eMinus : (eMinus : Bicomplex R).re = ⅟(2 : R) := by rfl
+
 @[simp, grind =] theorem imI_eMinus : (eMinus : Bicomplex R).imI = 0 := by rfl
+
 @[simp, grind =] theorem imJ_eMinus : (eMinus : Bicomplex R).imJ = 0 := by rfl
+
 @[simp, grind =] theorem imIJ_eMinus : (eMinus : Bicomplex R).imIJ = -⅟(2 : R) := by rfl
+
 /-- Scalar-multiple presentation `ePlus = ⅟(2 : R) • (1 + ij)`. -/
 theorem ePlus_eq_smul : (ePlus : Bicomplex R) = ⅟(2 : R) • (1 + ij) := by ext <;> simp
+
 /-- Scalar-multiple presentation `eMinus = ⅟(2 : R) • (1 - ij)`. -/
 theorem eMinus_eq_smul : (eMinus : Bicomplex R) = ⅟(2 : R) • (1 - ij) := by ext <;> simp
+
 /-- `ePlus` is idempotent: `ePlus * ePlus = ePlus`. -/
 theorem isIdempotentElem_ePlus : IsIdempotentElem (ePlus : Bicomplex R) := by
   ext <;> simp <;> grind [invOf_mul_self]
+
 /-- `eMinus` is idempotent: `eMinus * eMinus = eMinus`. -/
 theorem isIdempotentElem_eMinus : IsIdempotentElem (eMinus : Bicomplex R) := by
   ext <;> simp <;> grind [invOf_mul_self]
+
 @[simp] theorem ePlus_add_eMinus : (ePlus : Bicomplex R) + eMinus = 1 := by ext <;> simp
+
 @[simp] theorem ePlus_mul_eMinus : (ePlus : Bicomplex R) * eMinus = 0 := by ext <;> simp
+
 @[simp] theorem eMinus_mul_ePlus : (eMinus : Bicomplex R) * ePlus = 0 := by
   rw [mul_comm, ePlus_mul_eMinus]
+
 @[simp] theorem conjI_ePlus : conjI (ePlus : Bicomplex R) = eMinus := by ext <;> simp
+
 @[simp] theorem conjI_eMinus : conjI (eMinus : Bicomplex R) = ePlus := by ext <;> simp
+
 @[simp] theorem conjJ_ePlus : conjJ (ePlus : Bicomplex R) = eMinus := by ext <;> simp
+
 @[simp] theorem conjJ_eMinus : conjJ (eMinus : Bicomplex R) = ePlus := by ext <;> simp
+
 @[simp] theorem conjIJ_ePlus : conjIJ (ePlus : Bicomplex R) = ePlus := by ext <;> simp
+
 @[simp] theorem conjIJ_eMinus : conjIJ (eMinus : Bicomplex R) = eMinus := by ext <;> simp
 
 /-- Peirce idempotent splitting
@@ -857,24 +1079,30 @@ identifying `ePlus ↦ (1, 0)` and `eMinus ↦ (0, 1)`. -/
   map_mul' x y := by ext <;> simp <;> ring
   map_add' x y := by ext <;> simp <;> ring
   commutes' r := by ext <;> simp
+
 @[simp, grind =] theorem peirceAlgEquiv_apply (x : Bicomplex R) :
     peirceAlgEquiv x = (⟨x.re + x.imIJ, x.imI - x.imJ⟩, ⟨x.re - x.imIJ, x.imI + x.imJ⟩) := by rfl
+
 @[simp, grind =] theorem peirceAlgEquiv_symm_apply
     (p : QuadraticAlgebra R (-1) 0 × QuadraticAlgebra R (-1) 0) :
     peirceAlgEquiv.symm p =
       ⟨⅟(2 : R) * (p.1.re + p.2.re), ⅟(2 : R) * (p.1.im + p.2.im),
         ⅟(2 : R) * (p.2.im - p.1.im), ⅟(2 : R) * (p.1.re - p.2.re)⟩ := by rfl
+
 /-- Inverse Peirce map expressed in terms of the orthogonal idempotents `ePlus` and `eMinus`. -/
 theorem peirceAlgEquiv_symm_eq_idempotent_sum
     (p : QuadraticAlgebra R (-1) 0 × QuadraticAlgebra R (-1) 0) :
     peirceAlgEquiv.symm p = ofComplexI p.1 * ePlus + ofComplexI p.2 * eMinus := by
   ext <;> simp <;> ring
+
 /-- Peirce idempotent splitting sends `ePlus` to `(1, 0)`. -/
 @[grind =] theorem peirceAlgEquiv_ePlus : peirceAlgEquiv (ePlus : Bicomplex R) = (1, 0) := by
   ext <;> simp
+
 /-- Peirce idempotent splitting sends `eMinus` to `(0, 1)`. -/
 @[grind =] theorem peirceAlgEquiv_eMinus : peirceAlgEquiv (eMinus : Bicomplex R) = (0, 1) := by
   ext <;> simp
+
 /-- Determinant norm factors as the product of the two complex quadratic norms under
 `peirceAlgEquiv`. -/
 theorem detNorm_eq_norm_peirceAlgEquiv (x : Bicomplex R) :

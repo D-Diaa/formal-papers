@@ -59,9 +59,11 @@ theorem fockAugmentation_def : fockAugmentation R ι = FreeAlgebra.lift R 0 := b
 
 /-- `fockAugmentation` sends the vacuum `1` to `1`. -/
 @[simp, grind =] theorem fockAugmentation_one : fockAugmentation R ι 1 = 1 := map_one _
+
 /-- `fockAugmentation` acts as the identity on scalar multiples of the vacuum. -/
 @[grind =] theorem fockAugmentation_algebraMap (c : R) :
     fockAugmentation R ι (algebraMap R (FreeAlgebra R ι) c) = c := AlgHom.commutes _ c
+
 /-- `fockAugmentation` annihilates every generator `FreeAlgebra.ι R i`. -/
 @[simp, grind =] theorem fockAugmentation_ι (i : ι) :
     fockAugmentation R ι (FreeAlgebra.ι R i) = 0 := by
@@ -87,9 +89,11 @@ def fockVacuumExpectation : Module.End R (FreeAlgebra R ι) →ₗ[R] R where
 @[simp, grind =] theorem fockVacuumExpectation_apply (T : Module.End R (FreeAlgebra R ι)) :
     fockVacuumExpectation R ι T = fockAugmentation R ι (T 1) := by
   rw [fockVacuumExpectation]; rfl
+
 /-- The vacuum expectation of the identity endomorphism is `1`. -/
 @[grind =] theorem fockVacuumExpectation_one :
     fockVacuumExpectation R ι (1 : Module.End R (FreeAlgebra R ι)) = 1 := by simp
+
 /-- The vacuum expectation of a scalar endomorphism `algebraMap R _ c` is `c`. -/
 @[grind =] theorem fockVacuumExpectation_algebraMap (c : R) :
     fockVacuumExpectation R ι (algebraMap R (Module.End R (FreeAlgebra R ι)) c) = c := by
@@ -107,17 +111,22 @@ theorem fockCreation_def (v : ι →₀ R) :
 /-- Evaluates `fockCreation v x` as `(v.sum fun i c ↦ c • FreeAlgebra.ι R i) * x`. -/
 @[simp, grind =] theorem fockCreation_apply (v : ι →₀ R) (x : FreeAlgebra R ι) :
     fockCreation v x = (v.sum fun i c ↦ c • FreeAlgebra.ι R i) * x := by rw [fockCreation]; rfl
+
 /-- Applying `fockCreation v` to the vacuum `1` produces `v.sum fun i c ↦ c • FreeAlgebra.ι R i`. -/
 @[grind =] theorem fockCreation_apply_one (v : ι →₀ R) :
     fockCreation v 1 = v.sum fun i c ↦ c • FreeAlgebra.ι R i := by simp
+
 /-- The creation operator for the zero vector `0 : ι →₀ R` is `0`. -/
 @[simp, grind =] theorem fockCreation_zero : fockCreation (0 : ι →₀ R) = 0 := by ext; simp
+
 /-- `fockAugmentation` annihilates every vector in the range of `fockCreation v`. -/
 @[grind =] theorem fockAugmentation_fockCreation (v : ι →₀ R) (x : FreeAlgebra R ι) :
     fockAugmentation R ι (fockCreation v x) = 0 := by simp [Finsupp.sum, sum_mul, map_sum]
+
 /-- Every left creation operator `fockCreation v` has zero vacuum expectation. -/
 @[grind =] theorem fockVacuumExpectation_fockCreation (v : ι →₀ R) :
     fockVacuumExpectation R ι (fockCreation v) = 0 := by simp [Finsupp.sum, map_sum]
+
 /-- Any product `fockCreation v * T` with a creation operator on the left has zero vacuum
 expectation. -/
 @[grind =] theorem fockVacuumExpectation_fockCreation_mul (v : ι →₀ R)
@@ -136,13 +145,16 @@ theorem fockCoordCreation_def (i : ι) :
 /-- Evaluates `fockCoordCreation R i x` as left multiplication by `FreeAlgebra.ι R i`. -/
 @[simp, grind =] theorem fockCoordCreation_apply (i : ι) (x : FreeAlgebra R ι) :
     fockCoordCreation R i x = FreeAlgebra.ι R i * x := by simp [fockCoordCreation_def]
+
 /-- Applying `fockCoordCreation R i` to the vacuum `1` yields `FreeAlgebra.ι R i`. -/
 @[grind =] theorem fockCoordCreation_apply_one (i : ι) :
     fockCoordCreation R i 1 = FreeAlgebra.ι R i := by simp
+
 /-- `fockCoordCreation R i` prepends letter `i` to a word basis vector `basisFreeMonoid R ι w`. -/
 @[grind =] theorem fockCoordCreation_basisFreeMonoid (i : ι) (w : FreeMonoid ι) :
     fockCoordCreation R i (FreeAlgebra.basisFreeMonoid R ι w) =
       FreeAlgebra.basisFreeMonoid R ι (FreeMonoid.of i * w) := by simp [basisFreeMonoid_apply]
+
 /-- Every coordinate creation operator `fockCoordCreation R i` has zero vacuum expectation. -/
 @[grind =] theorem fockVacuumExpectation_fockCoordCreation (i : ι) :
     fockVacuumExpectation R ι (fockCoordCreation R i) = 0 := by simp [fockCoordCreation_def]
@@ -167,6 +179,7 @@ theorem fockAnnihilation_def (ξ : ι → R) :
   have h1 : (1 : FreeAlgebra R ι) = FreeAlgebra.basisFreeMonoid R ι 1 := by
     simp [basisFreeMonoid_apply]
   rw [h1, fockAnnihilation_def, Module.Basis.constr_basis]
+
 /-- `fockAnnihilation ξ` strips the leading letter `j` from `basisFreeMonoid R ι (of j * w)` with
 weight `ξ j`. -/
 @[grind =] theorem fockAnnihilation_basisFreeMonoid_of_mul (ξ : ι → R) (j : ι)
@@ -174,6 +187,7 @@ weight `ξ j`. -/
     fockAnnihilation ξ (FreeAlgebra.basisFreeMonoid R ι (FreeMonoid.of j * w)) =
       ξ j • FreeAlgebra.basisFreeMonoid R ι w := by
   rw [fockAnnihilation_def, Module.Basis.constr_basis]; simp
+
 /-- Action of `fockAnnihilation ξ` on a left-multiplied element `FreeAlgebra.ι R j * x`. -/
 @[simp, grind =] theorem fockAnnihilation_ι_mul (ξ : ι → R) (j : ι) (x : FreeAlgebra R ι) :
     fockAnnihilation ξ (FreeAlgebra.ι R j * x) = ξ j • x := by
@@ -185,17 +199,21 @@ weight `ξ j`. -/
       FreeAlgebra.basisFreeMonoid R ι (FreeMonoid.of j * w) by simp [basisFreeMonoid_apply],
     fockAnnihilation_basisFreeMonoid_of_mul]
   rfl
+
 /-- `fockAnnihilation ξ` maps `FreeAlgebra.ι R j` to the scalar `algebraMap R _ (ξ j)`. -/
 @[simp, grind =] theorem fockAnnihilation_ι (ξ : ι → R) (j : ι) :
     fockAnnihilation ξ (FreeAlgebra.ι R j) = algebraMap R (FreeAlgebra R ι) (ξ j) := by
   simpa [Algebra.algebraMap_eq_smul_one] using fockAnnihilation_ι_mul ξ j 1
+
 /-- `fockAnnihilation ξ` vanishes on scalar multiples of the vacuum. -/
 @[simp, grind =] theorem fockAnnihilation_algebraMap (ξ : ι → R) (c : R) :
     fockAnnihilation ξ (algebraMap R (FreeAlgebra R ι) c) = 0 := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, fockAnnihilation_one, smul_zero]
+
 /-- Every left annihilation operator `fockAnnihilation ξ` has zero vacuum expectation. -/
 @[grind =] theorem fockVacuumExpectation_fockAnnihilation (ξ : ι → R) :
     fockVacuumExpectation R ι (fockAnnihilation ξ) = 0 := by simp
+
 /-- Any product `T * fockAnnihilation ξ` with an annihilation operator on the right has zero vacuum
 expectation. -/
 @[grind =] theorem fockVacuumExpectation_mul_fockAnnihilation
@@ -214,11 +232,13 @@ theorem fockCoordAnnihilation_def [DecidableEq ι] (i : ι) :
 /-- `fockCoordAnnihilation R i` annihilates the vacuum `1`. -/
 @[simp, grind =] theorem fockCoordAnnihilation_one [DecidableEq ι] (i : ι) :
     fockCoordAnnihilation R (ι := ι) i 1 = 0 := by simp [fockCoordAnnihilation_def]
+
 /-- `fockCoordAnnihilation R i` maps `FreeAlgebra.ι R j * x` to `x` if `j = i` and `0` otherwise. -/
 @[simp, grind =] theorem fockCoordAnnihilation_ι_mul [DecidableEq ι] (i j : ι)
     (x : FreeAlgebra R ι) :
     fockCoordAnnihilation R i (FreeAlgebra.ι R j * x) = if j = i then x else 0 := by
   rw [fockCoordAnnihilation_def, fockAnnihilation_ι_mul]; by_cases hji : j = i <;> simp [hji]
+
 /-- `fockCoordAnnihilation R i` maps `FreeAlgebra.ι R j` to `1` if `j = i` and `0` otherwise. -/
 @[simp, grind =] theorem fockCoordAnnihilation_ι [DecidableEq ι] (i j : ι) :
     fockCoordAnnihilation R i (FreeAlgebra.ι R j) = if j = i then 1 else 0 := by
@@ -236,6 +256,7 @@ theorem fockField_def (ξ : ι → R) (v : ι →₀ R) :
 @[simp, grind =] theorem fockField_apply (ξ : ι → R) (v : ι →₀ R) (x : FreeAlgebra R ι) :
     fockField ξ v x = fockCreation v x + fockAnnihilation ξ x := by
   rw [fockField_def, LinearMap.add_apply]
+
 /-- Every Fock field operator `fockField ξ v` is centered (`fockVacuumExpectation = 0`). -/
 @[grind =] theorem fockVacuumExpectation_fockField (ξ : ι → R) (v : ι →₀ R) :
     fockVacuumExpectation R ι (fockField ξ v) = 0 := by
@@ -453,6 +474,7 @@ theorem fockPureOp_def {α : Type*} (ε : α → Bool) (ξ : α → ι → R) (v
 @[simp, grind =] theorem fockPureOp_of_eq_true {α : Type*} {ε : α → Bool} (ξ : α → ι → R)
     (v : α → ι →₀ R) {a : α} (h : ε a = true) :
     fockPureOp ε ξ v a = fockAnnihilation (ξ a) := by rw [fockPureOp_def, ite_eq_left h]
+
 /-- When `ε a = false`, `fockPureOp ε ξ v a` reduces to `fockCreation (v a)`. -/
 @[simp, grind =] theorem fockPureOp_of_eq_false {α : Type*} {ε : α → Bool} (ξ : α → ι → R)
     (v : α → ι →₀ R) {a : α} (h : ε a = false) :

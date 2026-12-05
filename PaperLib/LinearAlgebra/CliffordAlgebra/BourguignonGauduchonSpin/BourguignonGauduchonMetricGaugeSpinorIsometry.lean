@@ -85,6 +85,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 @[simp] theorem mem_symBilinSubmodule_iff {k : V →L[ℝ] V →L[ℝ] ℝ} :
     k ∈ symBilinSubmodule V ↔ ∀ u v, k u v = k v u := by rfl
+
 @[simp] theorem coe_innerSLSymBilin :
     (innerSLSymBilin V : V →L[ℝ] V →L[ℝ] ℝ) = innerSL ℝ := by rfl
 
@@ -94,20 +95,26 @@ variable [CompleteSpace V]
 /-- The canonical Bourguignon–Gauduchon metric gauge `b^g_h = (A^g_h)^{-1/2} : V ≃L[ℝ] V`. -/
 def bgGauge (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) : V ≃L[ℝ] V :=
   h.metricChangeEquiv hH
+
 theorem bgGauge_def (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     bgGauge h hH = h.metricChangeEquiv hH := by rfl
+
 @[simp] theorem coe_bgGauge (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     (bgGauge h hH : V →L[ℝ] V) = h.metricChangeTransport := by
   rw [bgGauge, ContinuousLinearMap.coe_metricChangeEquiv]
+
 @[simp] theorem coe_bgGauge_symm (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     ((bgGauge h hH).symm : V →L[ℝ] V) = CFC.sqrt h♯ := by
   rw [bgGauge, ContinuousLinearMap.coe_metricChangeEquiv_symm]
+
 @[simp] theorem bgGauge_apply (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) (v : V) :
     bgGauge h hH v = h.metricChangeTransport v := by
   rw [bgGauge, ContinuousLinearMap.metricChangeEquiv_apply]
+
 @[simp] theorem bgGauge_symm_apply (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) (v : V) :
     (bgGauge h hH).symm v = CFC.sqrt h♯ v := by
   rw [bgGauge, ContinuousLinearMap.metricChangeEquiv_symm_apply]
+
 @[simp] theorem bgGauge_innerSL (hR : IsStrictlyPositive (innerSL ℝ : V →L[ℝ] V →L[ℝ] ℝ)♯) :
     bgGauge (innerSL ℝ) hR = ContinuousLinearEquiv.refl ℝ V := by
   rw [bgGauge, ContinuousLinearMap.metricChangeEquiv_innerSL hR]
@@ -119,17 +126,21 @@ def bgGaugeBetween (h k : V →L[ℝ] V →L[ℝ] ℝ)
     (((k.bilinearComp h.metricChangeTransport h.metricChangeTransport).metricChangeEquiv
       (ContinuousLinearMap.isStrictlyPositive_bilinearComp_metricChangeTransport h k hH hK)).trans
       (h.metricChangeEquiv hH))
+
 @[simp] theorem coe_bgGaugeBetween (h k : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) (hK : IsStrictlyPositive k♯) :
     (bgGaugeBetween h k hH hK : V →L[ℝ] V) = h.metricChangeBetween k := by
   ext x; simp [bgGaugeBetween, ContinuousLinearMap.metricChangeBetween_def]
+
 @[simp] theorem bgGaugeBetween_apply (h k : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) (hK : IsStrictlyPositive k♯) (v : V) :
     bgGaugeBetween h k hH hK v = h.metricChangeBetween k v := by
   rw [← ContinuousLinearEquiv.coe_coe, coe_bgGaugeBetween]
+
 @[simp] theorem bgGaugeBetween_self (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     bgGaugeBetween h h hH hH = ContinuousLinearEquiv.refl ℝ V := by
   ext x; simp [ContinuousLinearMap.metricChangeBetween_self h hH]
+
 @[simp] theorem bgGaugeBetween_innerSL (k : V →L[ℝ] V →L[ℝ] ℝ)
     (hR : IsStrictlyPositive (innerSL ℝ : V →L[ℝ] V →L[ℝ] ℝ)♯) (hK : IsStrictlyPositive k♯) :
     bgGaugeBetween (innerSL ℝ) k hR hK = bgGauge k hK := by ext x; simp
@@ -179,15 +190,19 @@ theorem bgGauge_isSymmetric (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPo
   rw [coe_bgGauge]
   exact (ContinuousLinearMap.isPositive_iff _).mp (ContinuousLinearMap.nonneg_iff_isPositive.mp
     (ContinuousLinearMap.isStrictlyPositive_metricChangeTransport hH).nonneg) |>.1
+
 theorem bgGauge_isStrictlyPositive (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     IsStrictlyPositive (bgGauge h hH : V →L[ℝ] V) := by
   rw [coe_bgGauge]; exact ContinuousLinearMap.isStrictlyPositive_metricChangeTransport hH
+
 theorem bgGauge_det_pos (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     0 < (bgGauge h hH : V →L[ℝ] V).det := by
   rw [coe_bgGauge]; exact ContinuousLinearMap.det_metricChangeTransport_pos hH
+
 theorem bgGauge_isometry (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) (u v : V) :
     h (bgGauge h hH u) (bgGauge h hH v) = ⟪u, v⟫_ℝ := by
   simp [ContinuousLinearMap.apply_metricChangeTransport_metricChangeTransport hH]
+
 theorem bgGauge_eq_of_nonneg_isometry (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯)
     {S : V →L[ℝ] V} (hS : 0 ≤ S) (hiso : ∀ u v, h (S u) (S v) = ⟪u, v⟫_ℝ) :
     S = (bgGauge h hH : V →L[ℝ] V) := by
@@ -198,6 +213,7 @@ theorem bgGauge_eq_of_nonneg_isometry (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : Is
       (ContinuousLinearMap.nonneg_iff_isPositive.mp hS).inner_left_eq_inner_right,
       InnerProductSpace.continuousLinearMapOfBilin_apply, hiso]
   exact ((ContinuousLinearMap.metricChangeTransport_eq_iff hH).mpr ⟨hS, hSHS⟩).symm
+
 theorem bgGauge_eq_of_isSymmetric_nonneg_isometry (h : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) {S : V →L[ℝ] V} (hsym : (S : V →ₗ[ℝ] V).IsSymmetric)
     (hnonneg : ∀ v, 0 ≤ ⟪S v, v⟫_ℝ) (hiso : ∀ u v, h (S u) (S v) = ⟪u, v⟫_ℝ) :
@@ -222,6 +238,7 @@ theorem bgGauge_orthonormal (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPo
     {ι : Type*} [DecidableEq ι] {b : ι → V} (hb : Orthonormal ℝ b) (i j : ι) :
     h (bgGauge h hH (b i)) (bgGauge h hH (b j)) = if i = j then 1 else 0 := by
   simp [ContinuousLinearMap.apply_metricChangeTransport_of_orthonormal hH hb i j]
+
 theorem bgGauge_orthonormalBasis_apply (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯)
     {ι : Type*} [Fintype ι] [DecidableEq ι] (b : OrthonormalBasis ι ℝ V) (i j : ι) :
     h (bgGauge h hH (b i)) (bgGauge h hH (b j)) = if i = j then 1 else 0 :=
@@ -313,6 +330,7 @@ theorem hasFDerivAt_metricChangeTransport_symBilin :
     rw [show D = ((1 / 2 : ℝ) * 2) • D by norm_num, mul_smul, h2, smul_neg, neg_smul]
   convert hg_diff.hasFDerivAt using 1
   ext k x; simpa using (congrArg (fun L : V →L[ℝ] V ↦ L x) (hderiv_eval k)).symm
+
 theorem hasFDerivWithinAt_metricChangeTransport_symBilin :
     HasFDerivWithinAt (fun k : V →L[ℝ] V →L[ℝ] ℝ ↦ k.metricChangeTransport)
       (-(1 / 2 : ℝ) • rieszBilinCLM V) (symBilinSubmodule V : Set (V →L[ℝ] V →L[ℝ] ℝ))
@@ -331,6 +349,7 @@ theorem hasFDerivWithinAt_metricChangeTransport_symBilin :
   simpa only [Submodule.coe_sub, coe_innerSLSymBilin, ContinuousLinearMap.comp_apply,
     Submodule.subtypeL_apply, smul_apply, rieszBilinCLM_apply, hnorm, k', g0] using
     hδ (y := k') hkball
+
 theorem hasDerivAt_metricChangeTransport_innerSL {k : V →L[ℝ] V →L[ℝ] ℝ}
     (hk : ∀ u v, k u v = k v u) :
     HasDerivAt
@@ -373,10 +392,13 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 @[simp] theorem metricNegQuad_apply (h : V →L[ℝ] V →L[ℝ] ℝ) (v : V) :
     metricNegQuad h v = -h v v := by rw [metricNegQuad]; rfl
+
 @[simp] theorem ambientNegQuad_apply (v : V) : ambientNegQuad V v = -‖v‖ ^ 2 := by
   rw [ambientNegQuad, metricNegQuad_apply, innerSL_apply_apply, real_inner_self_eq_norm_sq]
+
 theorem neg_ambientNegQuad_posDef : (-ambientNegQuad V).PosDef := by
   rw [QuadraticMap.posDef_iff_nonneg]; exact ⟨fun _ ↦ by simp, fun _ hx ↦ by simpa using hx⟩
+
 theorem metricNegQuad_neg_posDef [FiniteDimensional ℝ V]
     (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) : (-metricNegQuad h).PosDef := by
   rw [QuadraticMap.posDef_iff_nonneg]
@@ -384,6 +406,7 @@ theorem metricNegQuad_neg_posDef [FiniteDimensional ℝ V]
   refine ⟨fun x ↦ ?_, fun x hx ↦ ?_⟩
   · rcases eq_or_ne x 0 with rfl | hx0 <;> [simp; simpa using (hpos x hx0).le]
   · by_contra hx0; exact (hpos x hx0).ne' (by simpa using hx)
+
 theorem metricNegQuad_nondegenerate [FiniteDimensional ℝ V]
     (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) : (metricNegQuad h).Nondegenerate :=
   (QuadraticMap.nondegenerate_neg _).mp (metricNegQuad_neg_posDef h hH).anisotropic.nondegenerate
@@ -396,16 +419,20 @@ def bgQuadraticIsometryEquiv (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyP
     (ambientNegQuad V).IsometryEquiv (metricNegQuad h) where
   toLinearEquiv := (bgGauge h hH).toLinearEquiv
   map_app' v := by simp [ContinuousLinearMap.apply_metricChangeTransport_metricChangeTransport hH]
+
 @[simp] theorem coe_bgQuadraticIsometryEquiv (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     ((bgQuadraticIsometryEquiv h hH : V ≃ₗ[ℝ] V) : V →ₗ[ℝ] V) =
       ((bgGauge h hH : V →L[ℝ] V) : V →ₗ[ℝ] V) := by rw [bgQuadraticIsometryEquiv]; rfl
+
 @[simp] theorem bgQuadraticIsometryEquiv_apply (h : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) (v : V) :
     bgQuadraticIsometryEquiv h hH v = bgGauge h hH v := by rw [bgQuadraticIsometryEquiv]; rfl
+
 @[simp] theorem bgQuadraticIsometryEquiv_symm_apply (h : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) (v : V) :
     (bgQuadraticIsometryEquiv h hH).symm v = (bgGauge h hH).symm v := by
   rw [bgQuadraticIsometryEquiv]; rfl
+
 @[simp] theorem bgQuadraticIsometryEquiv_innerSL
     (hR : IsStrictlyPositive (innerSL ℝ : V →L[ℝ] V →L[ℝ] ℝ)♯) :
     bgQuadraticIsometryEquiv (innerSL ℝ) hR = QuadraticMap.IsometryEquiv.refl (ambientNegQuad V) :=
@@ -418,15 +445,18 @@ def bgQuadraticIsometryEquivBetween (h k : V →L[ℝ] V →L[ℝ] ℝ)
   toLinearEquiv := (bgGaugeBetween h k hH hK).toLinearEquiv
   map_app' v := by
     simp [ContinuousLinearMap.apply_metricChangeBetween_metricChangeBetween h k hH hK]
+
 @[simp] theorem bgQuadraticIsometryEquivBetween_apply (h k : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) (hK : IsStrictlyPositive k♯) (v : V) :
     bgQuadraticIsometryEquivBetween h k hH hK v = bgGaugeBetween h k hH hK v := by
   rw [bgQuadraticIsometryEquivBetween]; rfl
+
 @[simp] theorem bgQuadraticIsometryEquivBetween_symm (h k : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) (hK : IsStrictlyPositive k♯) :
     (bgQuadraticIsometryEquivBetween h k hH hK).symm = bgQuadraticIsometryEquivBetween k h hK hH :=
   DFunLike.ext _ _ fun v ↦ by
     change (bgGaugeBetween h k hH hK).symm v = bgGaugeBetween k h hK hH v; rw [bgGaugeBetween_symm]
+
 @[simp] theorem bgQuadraticIsometryEquivBetween_self (h : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) :
     bgQuadraticIsometryEquivBetween h h hH hH = QuadraticMap.IsometryEquiv.refl (metricNegQuad h) :=
@@ -440,10 +470,12 @@ def bgCorrectionIsometryEquiv (h k : V →L[ℝ] V →L[ℝ] ℝ)
   map_app' v := by
     rw [ambientNegQuad_apply, ambientNegQuad_apply]
     exact congrArg (fun r : ℝ ↦ -r ^ 2) ((h.metricChangeCompositionCorrection k hH hK).norm_map' v)
+
 @[simp] theorem bgCorrectionIsometryEquiv_apply (h k : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) (hK : IsStrictlyPositive k♯) (v : V) :
     bgCorrectionIsometryEquiv h k hH hK v = h.metricChangeCompositionCorrection k hH hK v := by
   rw [bgCorrectionIsometryEquiv]; rfl
+
 theorem bgQuadraticIsometryEquiv_trans_between (h k : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) (hK : IsStrictlyPositive k♯) :
     (bgQuadraticIsometryEquiv h hH).trans (bgQuadraticIsometryEquivBetween h k hH hK) =
@@ -457,14 +489,17 @@ theorem bgQuadraticIsometryEquiv_trans_between (h k : V →L[ℝ] V →L[ℝ] �
 def bgCliffordEquiv (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     CliffordAlgebra (ambientNegQuad V) ≃ₐ[ℝ] CliffordAlgebra (metricNegQuad h) :=
   CliffordAlgebra.equivOfIsometry (bgQuadraticIsometryEquiv h hH)
+
 @[simp] theorem bgCliffordEquiv_ι (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) (v : V) :
     bgCliffordEquiv h hH (ι (ambientNegQuad V) v) = ι (metricNegQuad h) (bgGauge h hH v) := by
   rw [bgCliffordEquiv, CliffordAlgebra.equivOfIsometry_apply, CliffordAlgebra.map_apply_ι]; simp
+
 @[simp] theorem bgCliffordEquiv_symm_ι (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯)
     (v : V) : (bgCliffordEquiv h hH).symm (ι (metricNegQuad h) v) =
       ι (ambientNegQuad V) ((bgGauge h hH).symm v) := by
   rw [bgCliffordEquiv, CliffordAlgebra.equivOfIsometry_symm,
     CliffordAlgebra.equivOfIsometry_apply, CliffordAlgebra.map_apply_ι]; simp
+
 @[simp] theorem bgCliffordEquiv_innerSL
     (hR : IsStrictlyPositive (innerSL ℝ : V →L[ℝ] V →L[ℝ] ℝ)♯) :
     bgCliffordEquiv (innerSL ℝ) hR = AlgEquiv.refl := by
@@ -473,19 +508,23 @@ def bgCliffordEquiv (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h
   | algebraMap _ => rw [AlgEquiv.commutes]; rfl
   | ι _ => rw [bgCliffordEquiv_ι, bgGauge_innerSL, ContinuousLinearEquiv.refl_apply]; rfl
   | mul _ _ ha hb => rw [map_mul, ha, hb]; rfl | add _ _ ha hb => rw [map_add, ha, hb]; rfl
+
 /-- The even Clifford algebra isomorphism `Cl⁰(V, -g) ≃ₐ[ℝ] Cl⁰(V, -h)` induced by `b^g_h`. -/
 def bgEvenCliffordEquiv (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     even (ambientNegQuad V) ≃ₐ[ℝ] even (metricNegQuad h) :=
   CliffordAlgebra.evenEquivOfIsometry (bgQuadraticIsometryEquiv h hH)
+
 /-- The Spin group isomorphism `Spin(V, -g) ≃* Spin(V, -h)` induced by `b^g_h`. -/
 def bgSpinEquiv (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     spinGroup (ambientNegQuad V) ≃* spinGroup (metricNegQuad h) :=
   (bgQuadraticIsometryEquiv h hH).spinGroupEquiv
+
 @[simp] theorem coe_bgSpinEquiv_apply (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯)
     (s : spinGroup (ambientNegQuad V)) : (bgSpinEquiv h hH s : CliffordAlgebra (metricNegQuad h)) =
       bgCliffordEquiv h hH (s : CliffordAlgebra (ambientNegQuad V)) := by
   rw [bgSpinEquiv, bgCliffordEquiv, QuadraticMap.IsometryEquiv.spinGroupEquiv_apply,
     QuadraticMap.Isometry.coe_spinGroupMap_apply, CliffordAlgebra.equivOfIsometry_apply]
+
 @[simp] theorem bgSpinEquiv_innerSL
     (hR : IsStrictlyPositive (innerSL ℝ : V →L[ℝ] V →L[ℝ] ℝ)♯) :
     bgSpinEquiv (innerSL ℝ) hR = MulEquiv.refl (spinGroup (ambientNegQuad V)) := by
@@ -493,21 +532,25 @@ def bgSpinEquiv (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯)
   change (bgSpinEquiv (innerSL ℝ) hR s : CliffordAlgebra (metricNegQuad (innerSL ℝ))) =
     (s : CliffordAlgebra (ambientNegQuad V))
   rw [coe_bgSpinEquiv_apply, bgCliffordEquiv_innerSL]; rfl
+
 /-- Conjugation isomorphism `O(V, -g) ≃* O(V, -h)` induced by `b^g_h`. -/
 def bgOrthogonalCongr (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     TauCeti.QuadraticMap.orthogonalGroup (ambientNegQuad V) ≃*
       TauCeti.QuadraticMap.orthogonalGroup (metricNegQuad h) :=
   (bgQuadraticIsometryEquiv h hH).orthogonalGroupCongr
+
 /-- Conjugation isomorphism `SO(V, -g) ≃* SO(V, -h)` induced by `b^g_h`. -/
 def bgSpecialOrthogonalCongr (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     TauCeti.QuadraticMap.specialOrthogonalGroup (ambientNegQuad V) ≃*
       TauCeti.QuadraticMap.specialOrthogonalGroup (metricNegQuad h) :=
   (bgQuadraticIsometryEquiv h hH).specialOrthogonalGroupCongr
+
 @[simp] theorem coe_bgOrthogonalCongr_apply (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯)
     (A : TauCeti.QuadraticMap.orthogonalGroup (ambientNegQuad V)) (v : V) :
     (bgOrthogonalCongr h hH A : V ≃ₗ[ℝ] V) v =
       bgGauge h hH ((A : V ≃ₗ[ℝ] V) ((bgGauge h hH).symm v)) := by
   rw [bgOrthogonalCongr, QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply]; simp
+
 @[simp] theorem coe_bgSpecialOrthogonalCongr_apply (h : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯)
     (A : TauCeti.QuadraticMap.specialOrthogonalGroup (ambientNegQuad V)) (v : V) :
@@ -515,11 +558,13 @@ def bgSpecialOrthogonalCongr (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyP
       bgGauge h hH ((A : V ≃ₗ[ℝ] V) ((bgGauge h hH).symm v)) := by
   rw [bgSpecialOrthogonalCongr,
     QuadraticMap.IsometryEquiv.coe_specialOrthogonalGroupCongr_apply]; simp
+
 theorem bgSpecialOrthogonalCongr_spinToSpecialOrthogonal (h : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) (s : spinGroup (ambientNegQuad V)) :
     bgSpecialOrthogonalCongr h hH (CliffordAlgebra.spinToSpecialOrthogonal (ambientNegQuad V) s) =
       CliffordAlgebra.spinToSpecialOrthogonal (metricNegQuad h) (bgSpinEquiv h hH s) :=
   (bgQuadraticIsometryEquiv h hH).specialOrthogonalGroupCongr_spinToSpecialOrthogonal s
+
 theorem bgGauge_spinVectorAction (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯)
     (s : spinGroup (ambientNegQuad V)) (v : V) :
     bgGauge h hH (CliffordAlgebra.spinVectorAction (ambientNegQuad V) s v) =
@@ -556,6 +601,7 @@ theorem exists_spinLift_metricChangeCompositionCorrection (h k : V →L[ℝ] V �
     simpa [CliffordAlgebra.coe_spinToSpecialOrthogonal_apply, C] using congrArg
       (fun g : TauCeti.QuadraticMap.specialOrthogonalGroup (ambientNegQuad V) ↦
         (g : V ≃ₗ[ℝ] V) v) hs⟩
+
 theorem bgSpinEquiv_trans_between (h k : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) (hK : IsStrictlyPositive k♯)
     {s : spinGroup (ambientNegQuad V)} (hs : ∀ v,
@@ -589,52 +635,67 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] {Q : QuadraticForm ℝ V}
   {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℂ W]
 /-- Clifford multiplication `v · ψ = S.rep (ι Q v) ψ`. -/
 def cliffordMul (S : HermitianCliffordModule Q W) (v : V) (ψ : W) : W := S.rep (ι Q v) ψ
+
 theorem cliffordMul_def (S : HermitianCliffordModule Q W) (v : V) (ψ : W) :
     S.cliffordMul v ψ = S.rep (ι Q v) ψ := by rw [cliffordMul]
+
 @[simp] theorem cliffordMul_zero_left (S : HermitianCliffordModule Q W) (ψ : W) :
     S.cliffordMul 0 ψ = 0 := by simp [cliffordMul_def]
+
 @[simp] theorem cliffordMul_add_left (S : HermitianCliffordModule Q W) (u v : V) (ψ : W) :
     S.cliffordMul (u + v) ψ = S.cliffordMul u ψ + S.cliffordMul v ψ := by simp [cliffordMul_def]
+
 @[simp] theorem cliffordMul_smul_left (S : HermitianCliffordModule Q W) (r : ℝ) (v : V) (ψ : W) :
     S.cliffordMul (r • v) ψ = r • S.cliffordMul v ψ := by
   rw [cliffordMul_def, cliffordMul_def, map_smul, map_smul, Algebra.smul_def, mul_apply_eq_comp,
     IsScalarTower.algebraMap_apply ℝ ℂ (Module.End ℂ W), Module.algebraMap_end_apply,
     algebraMap_smul]
+
 @[simp] theorem cliffordMul_zero_right (S : HermitianCliffordModule Q W) (v : V) :
     S.cliffordMul v 0 = 0 := by simp [cliffordMul_def]
+
 @[simp] theorem cliffordMul_add_right (S : HermitianCliffordModule Q W) (v : V) (ψ φ : W) :
     S.cliffordMul v (ψ + φ) = S.cliffordMul v ψ + S.cliffordMul v φ := by simp [cliffordMul_def]
+
 @[simp] theorem cliffordMul_smul_right (S : HermitianCliffordModule Q W) (v : V) (c : ℂ) (ψ : W) :
     S.cliffordMul v (c • ψ) = c • S.cliffordMul v ψ := by simp [cliffordMul_def]
+
 @[simp] theorem cliffordMul_cliffordMul (S : HermitianCliffordModule Q W) (v : V) (ψ : W) :
     S.cliffordMul v (S.cliffordMul v ψ) = Q v • ψ := by
   rw [cliffordMul_def, cliffordMul_def, ← mul_apply_eq_comp, CliffordAlgebra.comp_ι_sq_scalar,
     IsScalarTower.algebraMap_apply ℝ ℂ (Module.End ℂ W), Module.algebraMap_end_apply,
     algebraMap_smul]
+
 theorem cliffordMul_add_swap (S : HermitianCliffordModule Q W) (u v : V) (ψ : W) :
     S.cliffordMul u (S.cliffordMul v ψ) + S.cliffordMul v (S.cliffordMul u ψ) =
       QuadraticMap.polar Q u v • ψ := by
   simpa [cliffordMul_def, mul_apply_eq_comp, Algebra.algebraMap_eq_smul_one] using
     congrArg (fun T : Module.End ℂ W ↦ T ψ) (S.rep.map_cliffordAlgebraι_mul_add_swap u v)
+
 @[simp] theorem inner_cliffordMul_left (S : HermitianCliffordModule Q W) (v : V) (ψ φ : W) :
     ⟪S.cliffordMul v ψ, φ⟫_ℂ = -⟪ψ, S.cliffordMul v φ⟫_ℂ := by
   rw [cliffordMul_def, cliffordMul_def]; exact S.skewAdjoint v ψ φ
+
 theorem inner_cliffordMul_right (S : HermitianCliffordModule Q W) (v : V) (ψ φ : W) :
     ⟪ψ, S.cliffordMul v φ⟫_ℂ = -⟪S.cliffordMul v ψ, φ⟫_ℂ := by
   rw [S.inner_cliffordMul_left, neg_neg]
+
 theorem inner_cliffordMul_cliffordMul (S : HermitianCliffordModule Q W) (v : V) (ψ φ : W) :
     ⟪S.cliffordMul v ψ, S.cliffordMul v φ⟫_ℂ = (-(Q v : ℂ)) * ⟪ψ, φ⟫_ℂ := by
   rw [S.inner_cliffordMul_left, S.cliffordMul_cliffordMul]
   change -⟪ψ, (Q v : ℂ) • φ⟫_ℂ = _; rw [inner_smul_right]; ring
+
 theorem norm_sq_cliffordMul (S : HermitianCliffordModule Q W) (v : V) (ψ : W) :
     ‖S.cliffordMul v ψ‖ ^ 2 = (-Q v) * ‖ψ‖ ^ 2 := by
   have hre := congrArg RCLike.re (S.inner_cliffordMul_cliffordMul v ψ ψ)
   rwa [inner_self_eq_norm_sq, RCLike.re_to_complex, ← Complex.ofReal_neg,
     Complex.re_ofReal_mul, ← RCLike.re_to_complex, inner_self_eq_norm_sq] at hre
+
 theorem norm_cliffordMul_of_nonneg (S : HermitianCliffordModule Q W)
     {v : V} (hv : 0 ≤ -Q v) (ψ : W) : ‖S.cliffordMul v ψ‖ = Real.sqrt (-Q v) * ‖ψ‖ :=
   (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp <| by
     rw [S.norm_sq_cliffordMul, mul_pow, Real.sq_sqrt hv]
+
 theorem inner_rep_left (S : HermitianCliffordModule Q W) (a : CliffordAlgebra Q) (ψ φ : W) :
     ⟪S.rep a ψ, φ⟫_ℂ = ⟪ψ, S.rep (star a) φ⟫_ℂ := by
   induction a using CliffordAlgebra.induction generalizing ψ φ with
@@ -645,6 +706,7 @@ theorem inner_rep_left (S : HermitianCliffordModule Q W) (a : CliffordAlgebra Q)
   | mul a b ha hb => simp only [map_mul, mul_apply_eq_comp, star_mul]; rw [ha, hb]
   | add a b ha hb =>
     simp only [map_add, LinearMap.add_apply, star_add, inner_add_left, inner_add_right, ha, hb]
+
 /-- Unitary representation of `spinGroup Q` on `W`. -/
 def spinAction (S : HermitianCliffordModule Q W) (s : spinGroup Q) : W ≃ₗᵢ[ℂ] W where
   toFun := S.rep (s : CliffordAlgebra Q); invFun := S.rep (star (s : CliffordAlgebra Q))
@@ -662,23 +724,30 @@ def spinAction (S : HermitianCliffordModule Q W) (s : spinGroup Q) : W ≃ₗᵢ
     have hre := congrArg RCLike.re h
     rw [inner_self_eq_norm_sq, inner_self_eq_norm_sq] at hre
     exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hre
+
 @[simp] theorem spinAction_apply (S : HermitianCliffordModule Q W) (s : spinGroup Q) (ψ : W) :
     S.spinAction s ψ = S.rep (s : CliffordAlgebra Q) ψ := by rw [spinAction]; rfl
+
 @[simp] theorem spinAction_symm_apply (S : HermitianCliffordModule Q W) (s : spinGroup Q)
     (ψ : W) : (S.spinAction s).symm ψ = S.rep (star (s : CliffordAlgebra Q)) ψ := by
   rw [spinAction]; rfl
+
 @[simp] theorem spinAction_one (S : HermitianCliffordModule Q W) :
     S.spinAction 1 = LinearIsometryEquiv.refl ℂ W := by ext ψ; simp
+
 @[simp] theorem spinAction_mul (S : HermitianCliffordModule Q W) (s₁ s₂ : spinGroup Q) :
     S.spinAction (s₁ * s₂) = (S.spinAction s₂).trans (S.spinAction s₁) := by ext ψ; simp [map_mul]
+
 @[simp] theorem spinAction_inv (S : HermitianCliffordModule Q W) (s : spinGroup Q) :
     S.spinAction s⁻¹ = (S.spinAction s).symm := by
   ext ψ; apply (S.spinAction s).injective
   rw [LinearIsometryEquiv.apply_symm_apply, ← LinearIsometryEquiv.trans_apply, ← S.spinAction_mul,
     mul_inv_cancel, S.spinAction_one]; rfl
+
 theorem inner_spinAction_spinAction (S : HermitianCliffordModule Q W) (s : spinGroup Q)
     (ψ φ : W) : ⟪S.spinAction s ψ, S.spinAction s φ⟫_ℂ = ⟪ψ, φ⟫_ℂ :=
   (S.spinAction s).inner_map_map ψ φ
+
 theorem spinAction_cliffordMul (S : HermitianCliffordModule Q W) (s : spinGroup Q) (v : V)
     (ψ : W) : S.spinAction s (S.cliffordMul v ψ) =
       S.cliffordMul (CliffordAlgebra.spinVectorAction Q s v) (S.spinAction s ψ) := by
@@ -693,10 +762,12 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     (S : HermitianCliffordModule (ambientNegQuad V) W) (v : V) (ψ : W) :
     ‖S.cliffordMul v ψ‖ = ‖v‖ * ‖ψ‖ := by
   simpa [Real.sqrt_sq (norm_nonneg v)] using S.norm_cliffordMul_of_nonneg (v := v) (by simp) ψ
+
 /-- Continuous `ℂ`-linear operator of Clifford multiplication by `v`. -/
 def cliffordMulCLM (S : HermitianCliffordModule (ambientNegQuad V) W) (v : V) : W →L[ℂ] W :=
   LinearMap.mkContinuous (S.rep (ι (ambientNegQuad V) v)) ‖v‖ fun ψ ↦
     (S.norm_cliffordMul_ambientNegQuad v ψ).le
+
 @[simp] theorem cliffordMulCLM_apply (S : HermitianCliffordModule (ambientNegQuad V) W)
     (v : V) (ψ : W) : S.cliffordMulCLM v ψ = S.cliffordMul v ψ := by
   rw [cliffordMulCLM, cliffordMul_def]; rfl
@@ -714,22 +785,26 @@ def transportAlong (S : HermitianCliffordModule Q₁ W) (e : Q₁.IsometryEquiv 
     rw [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, CliffordAlgebra.equivOfIsometry_symm,
       CliffordAlgebra.equivOfIsometry_apply, CliffordAlgebra.map_apply_ι]
     exact S.skewAdjoint (e.symm v) ψ φ
+
 @[simp] theorem transportAlong_cliffordMul (S : HermitianCliffordModule Q₁ W)
     (e : Q₁.IsometryEquiv Q₂) (v : V₂) (ψ : W) :
     (S.transportAlong e).cliffordMul v ψ = S.cliffordMul (e.symm v) ψ := by
   rw [cliffordMul_def, transportAlong, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
     CliffordAlgebra.equivOfIsometry_symm, CliffordAlgebra.equivOfIsometry_apply,
     CliffordAlgebra.map_apply_ι, cliffordMul_def]; rfl
+
 theorem transportAlong_spinAction (S : HermitianCliffordModule Q₁ W)
     (e : Q₁.IsometryEquiv Q₂) (s : spinGroup Q₁) (ψ : W) :
     (S.transportAlong e).spinAction (e.spinGroupEquiv s) ψ = S.spinAction s ψ := by
   rw [spinAction_apply, spinAction_apply, transportAlong, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
     QuadraticMap.IsometryEquiv.spinGroupEquiv_apply, QuadraticMap.Isometry.coe_spinGroupMap_apply,
     ← CliffordAlgebra.equivOfIsometry_apply, AlgEquiv.symm_apply_apply]
+
 @[simp] theorem transportAlong_refl (S : HermitianCliffordModule Q₁ W) :
     S.transportAlong (QuadraticMap.IsometryEquiv.refl Q₁) = S := by
   ext1; apply CliffordAlgebra.hom_ext; ext v ψ; simp [transportAlong,
     CliffordAlgebra.equivOfIsometry_refl]
+
 theorem transportAlong_trans {V₃ : Type*} [AddCommGroup V₃] [Module ℝ V₃]
     {Q₃ : QuadraticForm ℝ V₃} (S : HermitianCliffordModule Q₁ W)
     (e₁₂ : Q₁.IsometryEquiv Q₂) (e₂₃ : Q₂.IsometryEquiv Q₃) :
@@ -743,24 +818,29 @@ def transport (S : HermitianCliffordModule (ambientNegQuad V) W)
     (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) :
     HermitianCliffordModule (metricNegQuad h) W :=
   S.transportAlong (bgQuadraticIsometryEquiv h hH)
+
 @[simp] theorem transport_cliffordMul (S : HermitianCliffordModule (ambientNegQuad V) W)
     (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) (v : V) (ψ : W) :
     (S.transport h hH).cliffordMul v ψ = S.cliffordMul ((bgGauge h hH).symm v) ψ := by
   rw [transport, transportAlong_cliffordMul, bgQuadraticIsometryEquiv_symm_apply]
+
 theorem transport_spinAction (S : HermitianCliffordModule (ambientNegQuad V) W)
     (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) (s : spinGroup (ambientNegQuad V))
     (ψ : W) : (S.transport h hH).spinAction (bgSpinEquiv h hH s) ψ = S.spinAction s ψ := by
   rw [transport, bgSpinEquiv, transportAlong_spinAction]
+
 @[simp] theorem transport_innerSL (S : HermitianCliffordModule (ambientNegQuad V) W)
     (hR : IsStrictlyPositive (innerSL ℝ : V →L[ℝ] V →L[ℝ] ℝ)♯) :
     S.transport (innerSL ℝ) hR = S := by
   ext1; apply CliffordAlgebra.hom_ext; ext v ψ
   change (S.transport (innerSL ℝ) hR).cliffordMul v ψ = S.cliffordMul v ψ; simp
+
 /-- Transport of a Hermitian Clifford module from `h` to `k` via `b^h_k`. -/
 def transportBetween {h k : V →L[ℝ] V →L[ℝ] ℝ} (S : HermitianCliffordModule (metricNegQuad h) W)
     (hH : IsStrictlyPositive h♯) (hK : IsStrictlyPositive k♯) :
     HermitianCliffordModule (metricNegQuad k) W :=
   S.transportAlong (bgQuadraticIsometryEquivBetween h k hH hK)
+
 @[simp] theorem transportBetween_cliffordMul {h k : V →L[ℝ] V →L[ℝ] ℝ}
     (S : HermitianCliffordModule (metricNegQuad h) W) (hH : IsStrictlyPositive h♯)
     (hK : IsStrictlyPositive k♯) (v : V) (ψ : W) :
@@ -796,24 +876,30 @@ variable {e : Q₁.IsometryEquiv Q₂}
 instance : FunLike (CliffordModuleIsometry e S₁ S₂) W₁ W₂ where
   coe β := β.toLinearIsometryEquiv
   coe_injective β₁ β₂ h := by ext ψ; exact congrFun h ψ
+
 @[simp] theorem coe_toLinearIsometryEquiv (β : CliffordModuleIsometry e S₁ S₂) (ψ : W₁) :
     β.toLinearIsometryEquiv ψ = β ψ := by rfl
+
 theorem inner_map_map (β : CliffordModuleIsometry e S₁ S₂) (ψ φ : W₁) :
     ⟪β ψ, β φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := β.toLinearIsometryEquiv.inner_map_map ψ φ
+
 theorem map_cliffordMul (β : CliffordModuleIsometry e S₁ S₂) (v : V₁) (ψ : W₁) :
     β (S₁.cliffordMul v ψ) = S₂.cliffordMul (e v) (β ψ) := β.map_cliffordMul' v ψ
+
 theorem map_rep (β : CliffordModuleIsometry e S₁ S₂) (a : CliffordAlgebra Q₁) (ψ : W₁) :
     β (S₁.rep a ψ) = S₂.rep (CliffordAlgebra.equivOfIsometry e a) (β ψ) := by
   have hcomp := CliffordAlgebra.comp_eq_map_comp_of_forall_ι (f := e.toIsometry)
     (U := β.toLinearIsometryEquiv.toLinearMap) (fun v ↦ by
       ext ψ; simpa [HermitianCliffordModule.cliffordMul_def] using β.map_cliffordMul v ψ) a
   simpa [CliffordAlgebra.equivOfIsometry_apply] using LinearMap.congr_fun hcomp ψ
+
 theorem map_spinAction (β : CliffordModuleIsometry e S₁ S₂) (s : spinGroup Q₁) (ψ : W₁) :
     β (S₁.spinAction s ψ) = S₂.spinAction (e.spinGroupEquiv s) (β ψ) := by
   rw [HermitianCliffordModule.spinAction_apply, HermitianCliffordModule.spinAction_apply,
     QuadraticMap.IsometryEquiv.spinGroupEquiv_apply, QuadraticMap.Isometry.coe_spinGroupMap_apply,
     ← CliffordAlgebra.equivOfIsometry_apply]
   exact β.map_rep (s : CliffordAlgebra Q₁) ψ
+
 /-- Inverse of a unitary Clifford-module intertwiner. -/
 def symm (β : CliffordModuleIsometry e S₁ S₂) : CliffordModuleIsometry e.symm S₂ S₁ where
   toLinearIsometryEquiv := β.toLinearIsometryEquiv.symm
@@ -826,8 +912,10 @@ end Pair
 def refl (S : HermitianCliffordModule Q₁ W₁) :
     CliffordModuleIsometry (QuadraticMap.IsometryEquiv.refl Q₁) S S where
   toLinearIsometryEquiv := LinearIsometryEquiv.refl ℂ W₁; map_cliffordMul' _ _ := rfl
+
 @[simp] theorem toLinearIsometryEquiv_refl (S : HermitianCliffordModule Q₁ W₁) :
     (refl S).toLinearIsometryEquiv = LinearIsometryEquiv.refl ℂ W₁ := by rw [refl]
+
 /-- Composition of unitary Clifford-module intertwiners. -/
 def trans {e₁₂ : Q₁.IsometryEquiv Q₂} {e₂₃ : Q₂.IsometryEquiv Q₃}
     {S₁ : HermitianCliffordModule Q₁ W₁} {S₂ : HermitianCliffordModule Q₂ W₂}
@@ -852,16 +940,19 @@ def bgSpinorIsometry (S : HermitianCliffordModule (ambientNegQuad V) W)
   map_cliffordMul' v ψ := by
     rw [HermitianCliffordModule.transport_cliffordMul]
     simp only [bgQuadraticIsometryEquiv_apply, ContinuousLinearEquiv.symm_apply_apply]; rfl
+
 @[simp] theorem toLinearIsometryEquiv_bgSpinorIsometry
     (S : HermitianCliffordModule (ambientNegQuad V) W) (h : V →L[ℝ] V →L[ℝ] ℝ)
     (hH : IsStrictlyPositive h♯) :
     (bgSpinorIsometry S h hH).toLinearIsometryEquiv = LinearIsometryEquiv.refl ℂ W := by
   rw [bgSpinorIsometry]
+
 @[simp] theorem bgSpinorIsometry_apply (S : HermitianCliffordModule (ambientNegQuad V) W)
     (h : V →L[ℝ] V →L[ℝ] ℝ) (hH : IsStrictlyPositive h♯) (ψ : W) :
     bgSpinorIsometry S h hH ψ = ψ := by
   rw [← CliffordModuleIsometry.coe_toLinearIsometryEquiv, toLinearIsometryEquiv_bgSpinorIsometry]
   rfl
+
 /-- Relative Bourguignon–Gauduchon unitary spinor gauge isomorphism `β^h_k : S ≃ S_{h→k}`. -/
 def bgSpinorIsometryBetween {h k : V →L[ℝ] V →L[ℝ] ℝ}
     (S : HermitianCliffordModule (metricNegQuad h) W)
@@ -872,6 +963,7 @@ def bgSpinorIsometryBetween {h k : V →L[ℝ] V →L[ℝ] ℝ}
   map_cliffordMul' v ψ := by
     rw [HermitianCliffordModule.transportBetween_cliffordMul]
     simp only [bgQuadraticIsometryEquivBetween_apply, ContinuousLinearEquiv.symm_apply_apply]; rfl
+
 /-- Unitary spinor gauge from an equivalence `S₁.transport h hH ≃ S₂`. -/
 def bgSpinorIsometryOfEquiv {W₁ W₂ : Type*} [NormedAddCommGroup W₁] [InnerProductSpace ℂ W₁]
     [NormedAddCommGroup W₂] [InnerProductSpace ℂ W₂] (h : V →L[ℝ] V →L[ℝ] ℝ)
@@ -1069,9 +1161,11 @@ def energyMomentumTensor (S : HermitianCliffordModule (ambientNegQuad V) W)
     energyMomentumTensor S dpsi phi X Y =
       (1 / 4 : ℝ) * RCLike.re ⟪S.cliffordMul X (dpsi Y) + S.cliffordMul Y (dpsi X), phi⟫_ℂ := by
   rw [energyMomentumTensor]; rfl
+
 theorem energyMomentumTensor_symm (S : HermitianCliffordModule (ambientNegQuad V) W)
     (dpsi : V →ₗ[ℝ] W) (phi : W) (X Y : V) :
     energyMomentumTensor S dpsi phi X Y = energyMomentumTensor S dpsi phi Y X := by simp [add_comm]
+
 theorem energyMomentumTensor_isSymm (S : HermitianCliffordModule (ambientNegQuad V) W)
     (dpsi : V →ₗ[ℝ] W) (phi : W) : (energyMomentumTensor S dpsi phi).IsSymm :=
   ⟨fun X Y ↦ energyMomentumTensor_symm S dpsi phi X Y⟩
@@ -1081,6 +1175,7 @@ theorem energyMomentumTensor_isSymm (S : HermitianCliffordModule (ambientNegQuad
 def diracApply (S : HermitianCliffordModule (ambientNegQuad V) W)
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) (dpsi : V →ₗ[ℝ] W) : W :=
   ∑ i, S.cliffordMul (b i) (dpsi (b i))
+
 theorem diracApply_def (S : HermitianCliffordModule (ambientNegQuad V) W)
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) (dpsi : V →ₗ[ℝ] W) :
     diracApply S b dpsi = ∑ i, S.cliffordMul (b i) (dpsi (b i)) := by rw [diracApply]
@@ -1092,6 +1187,7 @@ def diracOperator (S : HermitianCliffordModule (ambientNegQuad V) W)
   toFun ψ := diracApply S b (nabla.flip ψ)
   map_add' _ _ := by simp [diracApply_def, Finset.sum_add_distrib]
   map_smul' _ _ := by simp [diracApply_def, Finset.smul_sum]
+
 @[simp] theorem diracOperator_apply (S : HermitianCliffordModule (ambientNegQuad V) W)
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) (nabla : V →ₗ[ℝ] W →ₗ[ℂ] W) (ψ : W) :
     diracOperator S b nabla ψ = diracApply S b (nabla.flip ψ) := by rw [diracOperator]; rfl
@@ -1142,16 +1238,19 @@ def pulledBackDiracApply (S : HermitianCliffordModule (ambientNegQuad V) W)
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V)
     (h : V →L[ℝ] V →L[ℝ] ℝ) (dpsi : V →ₗ[ℝ] W) : W :=
   ∑ i, S.cliffordMul (b i) (dpsi (h.metricChangeTransport (b i)))
+
 theorem pulledBackDiracApply_eq_diracApply_comp (S : HermitianCliffordModule (ambientNegQuad V) W)
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V)
     (h : V →L[ℝ] V →L[ℝ] ℝ) (dpsi : V →ₗ[ℝ] W) :
     pulledBackDiracApply S b h dpsi =
       diracApply S b (dpsi.comp h.metricChangeTransport.toLinearMap) :=
   by rw [pulledBackDiracApply, diracApply_def]; rfl
+
 @[simp] theorem pulledBackDiracApply_innerSL (S : HermitianCliffordModule (ambientNegQuad V) W)
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) (dpsi : V →ₗ[ℝ] W) :
     pulledBackDiracApply S b (innerSL ℝ) dpsi = diracApply S b dpsi := by
   rw [pulledBackDiracApply, diracApply_def]; simp
+
 theorem pulledBackDiracApply_eq_of_orthonormalBasis
     (S : HermitianCliffordModule (ambientNegQuad V) W) {ι ι' : Type*} [Fintype ι] [Fintype ι']
     (b : OrthonormalBasis ι ℝ V) (b' : OrthonormalBasis ι' ℝ V)
@@ -1274,8 +1373,10 @@ def diagBilin2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace
           map_smul' := fun _ _ ↦ by simp [smul_eq_mul]; ring }
       map_add' := fun _ _ ↦ by ext v; simp; ring
       map_smul' := fun _ _ ↦ by ext v; simp [smul_eq_mul]; ring }
+
 @[simp] theorem diagBilin2_apply (a b : ℝ) (u v : EuclideanSpace ℝ (Fin 2)) :
     diagBilin2 a b u v = a * u 0 * v 0 + b * u 1 * v 1 := by rw [diagBilin2]; rfl
+
 theorem isStrictlyPositive_diagBilin2 {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     IsStrictlyPositive (diagBilin2 a b)♯ := by
   rw [isStrictlyPositive_continuousLinearMapOfBilin_iff]
@@ -1285,9 +1386,11 @@ theorem isStrictlyPositive_diagBilin2 {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     by_contra h; push Not at h; exact hv (by ext i; fin_cases i <;> simp [h.1, h.2])
   rcases hne with h0 | h1 <;>
     nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_pos_of_ne_zero ‹_›]
+
 /-- Concrete diagonal positive bilinear form `diag(4, 9)` on `ℝ²`. -/
 def diagBilinFourNine : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ :=
   diagBilin2 4 9
+
 theorem isStrictlyPositive_diagBilinFourNine : IsStrictlyPositive diagBilinFourNine♯ :=
   isStrictlyPositive_diagBilin2 (by norm_num) (by norm_num)
 
@@ -1319,6 +1422,7 @@ private def spinor2VectorOp (v : EuclideanSpace ℝ (Fin 2)) : Module.End ℂ (W
     (Complex.I * (v 0 : ℂ) + (v 1 : ℂ)) * ψ.ofLp.1)
   map_add' _ _ := by apply WithLp.ofLp_injective; ext <;> simp <;> ring
   map_smul' _ _ := by apply WithLp.ofLp_injective; ext <;> simp [smul_eq_mul] <;> ring
+
 private def spinor2VectorMap :
     EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] Module.End ℂ (WithLp 2 (ℂ × ℂ)) where
   toFun := spinor2VectorOp
@@ -1346,6 +1450,7 @@ def spinorModule2 :
     spinorModule2.cliffordMul v ψ = WithLp.toLp 2 ((Complex.I * (v 0 : ℂ) - (v 1 : ℂ)) *
       ψ.ofLp.2, (Complex.I * (v 0 : ℂ) + (v 1 : ℂ)) * ψ.ofLp.1) := by
   simp [HermitianCliffordModule.cliffordMul_def, spinorModule2, spinor2VectorMap, spinor2VectorOp]
+
 theorem spinorModule2_nontrivial_action :
     spinorModule2.cliffordMul (EuclideanSpace.basisFun (Fin 2) ℝ 0) (WithLp.toLp 2 (1, 0)) ≠ 0 := by
   intro h; simpa [EuclideanSpace.basisFun_apply] using

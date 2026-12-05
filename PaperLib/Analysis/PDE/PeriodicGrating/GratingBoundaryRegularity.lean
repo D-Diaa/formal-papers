@@ -56,6 +56,7 @@ open Bornology Complex Filter Function MeasureTheory Metric Set TopologicalSpace
 open scoped ContDiff Distributions ENNReal Gradient InnerProductSpace ZeroAtInfty
 
 private abbrev E₂ := EuclideanSpace ℝ (Fin 2)
+
 private abbrev P₂ := WithLp 2 (ℝ × ℝ)
 
 private lemma continuous_coord_gbr (j : Fin 2) : Continuous (fun p : E₂ ↦ p j) :=

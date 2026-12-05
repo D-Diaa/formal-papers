@@ -462,9 +462,12 @@ noncomputable instance instInfSet : InfSet (FuzzyIdeal L) where
 noncomputable instance instInhabited : Inhabited (FuzzyIdeal L) := ⟨⊥⟩
 
 @[simp, grind =] theorem bot_apply (x : L) : (⊥ : FuzzyIdeal L) x = 0 := rfl
+
 @[simp, grind =] theorem top_apply (x : L) : (⊤ : FuzzyIdeal L) x = 1 := rfl
+
 @[simp, grind =] theorem inf_apply (μ₁ μ₂ : FuzzyIdeal L) (x : L) :
     (μ₁ ⊓ μ₂) x = min (μ₁ x) (μ₂ x) := rfl
+
 @[simp, grind =] theorem sInf_apply (S : Set (FuzzyIdeal L)) (x : L) :
     sInf S x = sInf ((fun μ : FuzzyIdeal L ↦ μ x) '' S) := by
   change sInf (toLFuzzySet '' S) x = _

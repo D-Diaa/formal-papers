@@ -59,15 +59,19 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 section GroundEnergy
 
 private lemma neg_I_im_ne_zero : (-Complex.I).im ≠ 0 := by simp
+
 private lemma clm_inner_symm {B : H →L[ℂ] H} (hB : IsSelfAdjoint B) (x y : H) :
     ⟪B x, y⟫_ℂ = ⟪x, B y⟫_ℂ := hB.isSymmetric x y
+
 omit [CompleteSpace H] in
 private lemma re_inner_smul_self (c : ℝ) (x : H) : (⟪x, (c : ℂ) • x⟫_ℂ).re = c * ‖x‖ ^ 2 := by
   rw [inner_smul_right, Complex.re_ofReal_mul, ← RCLike.re_to_complex,
     ← InnerProductSpace.norm_sq_eq_re_inner]
+
 private lemma ae_of_proj_compl_eq_zero (P : ProjValMeasure ℝ H) {S : Set ℝ}
     (hS : MeasurableSet S) (h0 : P.proj Sᶜ hS.compl = 0) : ∀ᶠ r in P.ae, r ∈ S := by
   have h := (P.proj_eq_zero_iff_compl_mem_ae Sᶜ hS.compl).mp h0; rwa [compl_compl] at h
+
 private lemma integrable_id_diag {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) (u : T.domain) :
     Integrable (fun r : ℝ ↦ r) ((T.spectralPVM hT).diag (u : H)) :=
   ((integrable_const (1 : ℝ)).add ((mem_domain_iff_integrable_sq hT (u : H)).mp u.2)).mono'
@@ -142,13 +146,16 @@ theorem hasLowerBound_iff_spectralPVM_proj_Iio_eq_zero {T : H →ₗ.[ℂ] H} (h
 /-- The **ground-state energy** of `T : H →ₗ.[ℂ] H`: Rayleigh–Ritz infimum over unit vectors. -/
 def groundEnergy (T : H →ₗ.[ℂ] H) : ℝ :=
   sInf {r : ℝ | ∃ u : T.domain, ‖(u : H)‖ = 1 ∧ (⟪(u : H), T u⟫_ℂ).re = r}
+
 omit [CompleteSpace H] in
 theorem groundEnergy_def (T : H →ₗ.[ℂ] H) : T.groundEnergy =
     sInf {r : ℝ | ∃ u : T.domain, ‖(u : H)‖ = 1 ∧ (⟪(u : H), T u⟫_ℂ).re = r} := (rfl)
+
 omit [CompleteSpace H] in
 private lemma bddBelow_rayleighSet {T : H →ₗ.[ℂ] H} {c : ℝ} (hc : T.HasLowerBound c) :
     BddBelow {r : ℝ | ∃ u : T.domain, ‖(u : H)‖ = 1 ∧ (⟪(u : H), T u⟫_ℂ).re = r} :=
   ⟨c, by rintro r ⟨u, hu1, rfl⟩; simpa [hu1] using hc u⟩
+
 private lemma exists_norm_eq_one_mem_domain [Nontrivial H] {T : H →ₗ.[ℂ] H}
     (hT : IsSelfAdjoint T) : ∃ u : T.domain, ‖(u : H)‖ = 1 := by
   have hex : ∃ v : T.domain, (v : H) ≠ 0 := by
@@ -188,6 +195,7 @@ theorem groundEnergy_mul_norm_sq_le {T : H →ₗ.[ℂ] H} {c : ℝ} (hc : T.Has
 
 /-- Real scalar shift `T - c I := T.addBounded ((-c : ℝ) • 1)`. -/
 abbrev shiftSub (T : H →ₗ.[ℂ] H) (c : ℝ) : H →ₗ.[ℂ] H := T.addBounded ((-c : ℝ) • (1 : H →L[ℂ] H))
+
 omit [CompleteSpace H] in
 private lemma re_inner_shiftSub_apply (T : H →ₗ.[ℂ] H) (c : ℝ) (u : (T.shiftSub c).domain) :
     (⟪(u : H), T.shiftSub c u⟫_ℂ).re =
@@ -196,10 +204,12 @@ private lemma re_inner_shiftSub_apply (T : H →ₗ.[ℂ] H) (c : ℝ) (u : (T.s
     rw [_root_.smul_apply, one_apply_eq_self, ← Complex.coe_smul, Complex.ofReal_neg, neg_smul]
   rw [addBounded_apply, h1, inner_add_right, inner_neg_right, Complex.add_re, Complex.neg_re,
     re_inner_smul_self]; ring
+
 /-- Shifting a self-adjoint operator by a real scalar preserves self-adjointness. -/
 theorem isSelfAdjoint_shiftSub {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) (c : ℝ) :
     IsSelfAdjoint (T.shiftSub c) := isSelfAdjoint_addBounded hT <| by
   change star ((-c : ℝ) • (1 : H →L[ℂ] H)) = _; rw [← Complex.coe_smul, star_smul]; simp
+
 omit [CompleteSpace H] in
 /-- If `T` has lower bound `c`, then `T.shiftSub c` is nonnegative. -/
 theorem isNonnegative_shiftSub {T : H →ₗ.[ℂ] H} {c : ℝ} (hc : T.HasLowerBound c) :
@@ -381,17 +391,21 @@ theorem spectralPVM_proj_singleton_eq_self_iff {T : H →ₗ.[ℂ] H} (hT : IsSe
 def IsSimpleGroundState (T : H →ₗ.[ℂ] H) (ψ : T.domain) : Prop :=
   ‖(ψ : H)‖ = 1 ∧ T ψ = (T.groundEnergy : ℂ) • (ψ : H) ∧
     ∀ v : T.domain, T v = (T.groundEnergy : ℂ) • (v : H) → ∃ c : ℂ, (v : H) = c • (ψ : H)
+
 omit [CompleteSpace H] in
 theorem isSimpleGroundState_def (T : H →ₗ.[ℂ] H) (ψ : T.domain) :
     T.IsSimpleGroundState ψ ↔ ‖(ψ : H)‖ = 1 ∧ T ψ = (T.groundEnergy : ℂ) • (ψ : H) ∧
       ∀ v : T.domain, T v = (T.groundEnergy : ℂ) • (v : H) → ∃ c : ℂ, (v : H) = c • (ψ : H) :=
   Iff.rfl
+
 omit [CompleteSpace H] in
 theorem IsSimpleGroundState.norm_eq {T : H →ₗ.[ℂ] H} {ψ : T.domain}
     (hψ : T.IsSimpleGroundState ψ) : ‖(ψ : H)‖ = 1 := hψ.1
+
 omit [CompleteSpace H] in
 theorem IsSimpleGroundState.apply_eq {T : H →ₗ.[ℂ] H} {ψ : T.domain}
     (hψ : T.IsSimpleGroundState ψ) : T ψ = (T.groundEnergy : ℂ) • (ψ : H) := hψ.2.1
+
 omit [CompleteSpace H] in
 theorem IsSimpleGroundState.eq_smul_of_apply_eq {T : H →ₗ.[ℂ] H} {ψ : T.domain}
     (hψ : T.IsSimpleGroundState ψ) {v : T.domain} (hv : T v = (T.groundEnergy : ℂ) • (v : H)) :
@@ -423,9 +437,11 @@ theorem isSimpleGroundState_iff_proj_singleton {T : H →ₗ.[ℂ] H} (hT : IsSe
 /-- The **spectral gap** `T.spectralGap` above `T.groundEnergy`. -/
 def spectralGap (T : H →ₗ.[ℂ] H) : ℝ :=
   sInf ((fun r : ℝ ↦ |T.groundEnergy - r|) '' (T.realSpectrum \ {T.groundEnergy}))
+
 omit [CompleteSpace H] in
 theorem spectralGap_def (T : H →ₗ.[ℂ] H) : T.spectralGap =
     sInf ((fun r : ℝ ↦ |T.groundEnergy - r|) '' (T.realSpectrum \ {T.groundEnergy})) := (rfl)
+
 omit [CompleteSpace H] in
 theorem spectralGap_nonneg (T : H →ₗ.[ℂ] H) : 0 ≤ T.spectralGap :=
   Real.sInf_nonneg <| by rintro _ ⟨_, -, rfl⟩; exact abs_nonneg _
@@ -435,9 +451,11 @@ theorem spectralGap_nonneg (T : H →ₗ.[ℂ] H) : 0 ≤ T.spectralGap :=
 def HasSpectralGapAt (T : H →ₗ.[ℂ] H) (hT : IsSelfAdjoint T) (e₀ Δ₀ : ℝ) : Prop :=
   (T.spectralPVM hT).proj ({e₀} ∪ Set.Ici (e₀ + Δ₀))ᶜ
     (((measurableSet_singleton e₀).union measurableSet_Ici).compl) = 0
+
 theorem hasSpectralGapAt_def (T : H →ₗ.[ℂ] H) (hT : IsSelfAdjoint T) (e₀ Δ₀ : ℝ) :
     T.HasSpectralGapAt hT e₀ Δ₀ ↔ (T.spectralPVM hT).proj ({e₀} ∪ Set.Ici (e₀ + Δ₀))ᶜ
       (((measurableSet_singleton e₀).union measurableSet_Ici).compl) = 0 := Iff.rfl
+
 @[simp]
 theorem hasSpectralGapAt_iff_realSpectrum_subset {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T)
     (e₀ Δ₀ : ℝ) : T.HasSpectralGapAt hT e₀ Δ₀ ↔ T.realSpectrum ⊆ {e₀} ∪ Set.Ici (e₀ + Δ₀) := by
@@ -445,10 +463,12 @@ theorem hasSpectralGapAt_iff_realSpectrum_subset {T : H →ₗ.[ℂ] H} (hT : Is
     (isClosed_singleton.union isClosed_Ici).isOpen_compl
   rw [hasSpectralGapAt_def, (T.spectralPVM hT).proj_congr rfl _ hopen.measurableSet,
     spectralPVM_proj_isOpen_eq_zero_iff hT hopen, Set.disjoint_compl_left_iff_subset]
+
 theorem HasSpectralGapAt.mono {T : H →ₗ.[ℂ] H} {hT : IsSelfAdjoint T} {e₀ Δ₁ Δ₂ : ℝ}
     (h : T.HasSpectralGapAt hT e₀ Δ₁) (hle : Δ₂ ≤ Δ₁) : T.HasSpectralGapAt hT e₀ Δ₂ := by
   rw [hasSpectralGapAt_iff_realSpectrum_subset] at h ⊢
   exact h.trans (Set.union_subset_union_right _ fun r hr ↦ le_trans (by linarith) hr)
+
 private lemma HasSpectralGapAt.ae_mem {T : H →ₗ.[ℂ] H} {hT : IsSelfAdjoint T} {e₀ Δ₀ : ℝ}
     (hgap : T.HasSpectralGapAt hT e₀ Δ₀) : ∀ᶠ r in (T.spectralPVM hT).ae, r = e₀ ∨ e₀ + Δ₀ ≤ r :=
   ae_of_proj_compl_eq_zero (T.spectralPVM hT)
@@ -557,11 +577,13 @@ def reducedResolventSymbol (e₀ Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀) : BoundedBore
       · push Not at hr; rw [Complex.norm_real, Real.norm_eq_abs, abs_inv, abs_of_pos (by linarith)]
         linarith [inv_anti₀ (half_pos hΔ₀) (show Δ₀ / 2 ≤ r - e₀ by linarith),
           show (Δ₀ / 2)⁻¹ = 2 * Δ₀⁻¹ by ring]⟩
+
 @[simp]
 theorem reducedResolventSymbol_apply (e₀ Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀) (r : ℝ) :
     reducedResolventSymbol e₀ Δ₀ hΔ₀ r =
       if r ≤ e₀ + Δ₀ / 2 then (0 : ℂ) else (((r - e₀)⁻¹ : ℝ) : ℂ) :=
   BoundedBorelFunction.ofFunction_apply ..
+
 private def reducedResolventSqrtSymbol (e₀ Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀) : BoundedBorelFunction ℝ :=
   BoundedBorelFunction.ofFunction
     (fun r : ℝ ↦ if r ≤ e₀ + Δ₀ / 2 then (0 : ℂ) else (Real.sqrt (r - e₀)⁻¹ : ℂ))
@@ -574,6 +596,7 @@ private def reducedResolventSqrtSymbol (e₀ Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀) :
         exact Real.sqrt_le_sqrt (by
           linarith [inv_anti₀ (half_pos hΔ₀) (show Δ₀ / 2 ≤ r - e₀ by linarith),
             show (Δ₀ / 2)⁻¹ = 2 * Δ₀⁻¹ by ring])⟩
+
 private lemma reducedResolventSqrtSymbol_apply (e₀ Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀) (r : ℝ) :
     reducedResolventSqrtSymbol e₀ Δ₀ hΔ₀ r =
       if r ≤ e₀ + Δ₀ / 2 then (0 : ℂ) else (Real.sqrt (r - e₀)⁻¹ : ℂ) :=
@@ -582,13 +605,16 @@ private lemma reducedResolventSqrtSymbol_apply (e₀ Δ₀ : ℝ) (hΔ₀ : 0 < 
 /-- The **reduced resolvent** `T.reducedResolvent hT e₀ Δ₀ : H →L[ℂ] H`. -/
 def reducedResolvent (T : H →ₗ.[ℂ] H) (hT : IsSelfAdjoint T) (e₀ Δ₀ : ℝ) : H →L[ℂ] H :=
   if hΔ₀ : 0 < Δ₀ then (T.spectralPVM hT).integral (reducedResolventSymbol e₀ Δ₀ hΔ₀) else 0
+
 theorem reducedResolvent_def (T : H →ₗ.[ℂ] H) (hT : IsSelfAdjoint T) (e₀ Δ₀ : ℝ) :
     T.reducedResolvent hT e₀ Δ₀ = if hΔ₀ : 0 < Δ₀ then
       (T.spectralPVM hT).integral (reducedResolventSymbol e₀ Δ₀ hΔ₀) else 0 := (rfl)
+
 theorem reducedResolvent_of_pos {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) {e₀ Δ₀ : ℝ}
     (hΔ₀ : 0 < Δ₀) : T.reducedResolvent hT e₀ Δ₀ =
       (T.spectralPVM hT).integral (reducedResolventSymbol e₀ Δ₀ hΔ₀) := by
   rw [reducedResolvent_def]; split_ifs; rfl
+
 @[simp]
 theorem reducedResolvent_of_le_zero {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) {e₀ Δ₀ : ℝ}
     (hΔ₀ : Δ₀ ≤ 0) : T.reducedResolvent hT e₀ Δ₀ = 0 := by
@@ -608,6 +634,7 @@ private lemma pvm_integral_nonneg_of_ae (P : ProjValMeasure ℝ H) (f : BoundedB
         (Eventually.of_forall f.norm_coe_le_norm))]
   exact integral_nonneg_of_ae
     ((P.ae_diag_of_ae x hf).mono fun r ⟨c, hc, hfc⟩ ↦ by simpa [hfc] using hc)
+
 private lemma norm_pvm_integral_le_of_ae (P : ProjValMeasure ℝ H) (f : BoundedBorelFunction ℝ)
     {B : ℝ} (hB : 0 ≤ B) (hbd : ∀ᶠ r in P.ae, ‖f r‖ ^ 2 ≤ B ^ 2) : ‖P.integral f‖ ≤ B := by
   refine ContinuousLinearMap.opNorm_le_bound _ hB fun x ↦
@@ -629,6 +656,7 @@ theorem isSelfAdjoint_reducedResolvent {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoin
     rw [← map_star]; congr 1; ext r
     rw [BoundedBorelFunction.star_apply, reducedResolventSymbol_apply]; split_ifs <;> simp
   · simp [reducedResolvent_def, hΔ₀, IsSelfAdjoint.zero]
+
 theorem reducedResolvent_nonneg {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) (e₀ Δ₀ : ℝ) :
     0 ≤ T.reducedResolvent hT e₀ Δ₀ := by
   by_cases hΔ₀ : 0 < Δ₀
@@ -638,6 +666,7 @@ theorem reducedResolvent_nonneg {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) (e
     · exact ⟨0, le_rfl, rfl⟩
     · push Not at hr; exact ⟨(r - e₀)⁻¹, inv_nonneg.mpr (by linarith), rfl⟩
   · simp [reducedResolvent_def, hΔ₀]
+
 theorem re_inner_reducedResolvent_nonneg {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) (e₀ Δ₀ : ℝ)
     (x : H) : 0 ≤ (⟪x, T.reducedResolvent hT e₀ Δ₀ x⟫_ℂ).re := by
   rw [← clm_inner_symm (isSelfAdjoint_reducedResolvent hT e₀ Δ₀) x x]
@@ -657,6 +686,7 @@ theorem reducedResolvent_comp_proj_singleton {T : H →ₗ.[ℂ] H} (hT : IsSelf
       · simp [reducedResolventSymbol_apply, show r ≤ r + Δ₀ / 2 by linarith]
       · simp [hr]]; simp
   · simp [reducedResolvent_def, hΔ₀]
+
 @[simp]
 theorem proj_singleton_comp_reducedResolvent {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) (e₀ Δ₀ : ℝ) :
     ((T.spectralPVM hT).proj {e₀} (measurableSet_singleton e₀)).comp
@@ -666,12 +696,14 @@ theorem proj_singleton_comp_reducedResolvent {T : H →ₗ.[ℂ] H} (hT : IsSelf
     ← clm_inner_symm ((T.spectralPVM hT).isSelfAdjoint_proj _ _),
     ← clm_inner_symm (isSelfAdjoint_reducedResolvent hT e₀ Δ₀), ← ContinuousLinearMap.comp_apply,
     reducedResolvent_comp_proj_singleton, _root_.zero_apply, inner_zero_left]
+
 @[simp]
 theorem reducedResolvent_proj_singleton_apply {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T)
     (e₀ Δ₀ : ℝ) (x : H) : T.reducedResolvent hT e₀ Δ₀
       ((T.spectralPVM hT).proj {e₀} (measurableSet_singleton e₀) x) = 0 := by
   simpa only [ContinuousLinearMap.comp_apply, _root_.zero_apply] using
     DFunLike.congr_fun (reducedResolvent_comp_proj_singleton hT e₀ Δ₀) x
+
 @[simp]
 theorem proj_singleton_reducedResolvent_apply {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T)
     (e₀ Δ₀ : ℝ) (x : H) : (T.spectralPVM hT).proj {e₀} (measurableSet_singleton e₀)
@@ -691,6 +723,7 @@ theorem norm_reducedResolvent_le_two_mul_inv {T : H →ₗ.[ℂ] H} (hT : IsSelf
     exact pow_le_pow_left₀ (inv_nonneg.mpr hpos.le) (by
       linarith [inv_anti₀ (half_pos hΔ₀) (show Δ₀ / 2 ≤ r - e₀ by linarith),
         show (Δ₀ / 2)⁻¹ = 2 * Δ₀⁻¹ by ring]) 2
+
 theorem norm_reducedResolvent_le {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) {e₀ Δ₀ : ℝ}
     (hΔ₀ : 0 < Δ₀) (hgap : T.HasSpectralGapAt hT e₀ Δ₀) :
     ‖T.reducedResolvent hT e₀ Δ₀‖ ≤ Δ₀⁻¹ := by
@@ -702,6 +735,7 @@ theorem norm_reducedResolvent_le {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) {
     · have hpos : 0 < r - e₀ := by linarith
       rw [Complex.norm_real, Real.norm_eq_abs, abs_inv, abs_of_pos hpos]
       exact pow_le_pow_left₀ (inv_nonneg.mpr hpos.le) (inv_anti₀ hΔ₀ (by linarith)) 2
+
 private lemma rpow_half_reducedResolvent_eq {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) {e₀ Δ₀ : ℝ}
     (hΔ₀ : 0 < Δ₀) : (T.reducedResolvent hT e₀ Δ₀) ^ (1 / 2 : ℝ) =
       (T.spectralPVM hT).integral (reducedResolventSqrtSymbol e₀ Δ₀ hΔ₀) := by
@@ -717,6 +751,7 @@ private lemma rpow_half_reducedResolvent_eq {T : H →ₗ.[ℂ] H} (hT : IsSelfA
     · simp
     · push Not at hr; rw [← Complex.ofReal_mul, Real.mul_self_sqrt (inv_nonneg.mpr (by linarith))]
   exact (CFC.sqrt_eq_rpow (a := T.reducedResolvent hT e₀ Δ₀)).symm.trans (CFC.sqrt_unique hsq hS_nn)
+
 /-- Under `T.HasSpectralGapAt hT e₀ Δ₀` (`0 < Δ₀`),
 `‖(T.reducedResolvent hT e₀ Δ₀) ^ (1 / 2 : ℝ)‖ ≤ Δ₀ ^ (-(1 / 2 : ℝ))`. -/
 theorem norm_rpow_half_reducedResolvent_le {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) {e₀ Δ₀ : ℝ}
@@ -779,6 +814,7 @@ theorem reducedResolvent_mem_domain {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T
     T.reducedResolvent hT e₀ Δ₀ x ∈ T.domain :=
   (reducedResolvent_sub_smul_of_support hT hΔ₀ (measurableSet_singleton e₀)
     (fun r hr ↦ by rw [Set.mem_singleton_iff.mp hr]; linarith) hgap x).1
+
 theorem apply_reducedResolvent_sub_smul {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) {e₀ Δ₀ : ℝ}
     (hΔ₀ : 0 < Δ₀) (hgap : T.HasSpectralGapAt hT e₀ Δ₀) (x : H) :
     T ⟨T.reducedResolvent hT e₀ Δ₀ x, reducedResolvent_mem_domain hT hΔ₀ hgap x⟩ -
@@ -786,6 +822,7 @@ theorem apply_reducedResolvent_sub_smul {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoi
         (1 - (T.spectralPVM hT).proj {e₀} (measurableSet_singleton e₀)) x :=
   (reducedResolvent_sub_smul_of_support hT hΔ₀ (measurableSet_singleton e₀)
     (fun r hr ↦ by rw [Set.mem_singleton_iff.mp hr]; linarith) hgap x).2
+
 theorem reducedResolvent_apply_sub_smul {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) {e₀ Δ₀ : ℝ}
     (hΔ₀ : 0 < Δ₀) (hgap : T.HasSpectralGapAt hT e₀ Δ₀) (u : T.domain) :
     T.reducedResolvent hT e₀ Δ₀ (T u - (e₀ : ℂ) • (u : H)) =

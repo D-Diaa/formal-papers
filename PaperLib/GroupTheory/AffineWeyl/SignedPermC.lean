@@ -56,23 +56,30 @@ theorem cyclicShiftPerm_def (n : ℕ) (r : Fin (n + 1)) : cyclicShiftPerm n r =
 
 @[simp, grind =] theorem cyclicShiftPerm_apply (n : ℕ) (r i : Fin (n + 1)) :
     cyclicShiftPerm n r i = ⟨(i.val + r.val) % (n + 1), Nat.mod_lt _ (Nat.succ_pos n)⟩ := rfl
+
 @[simp, grind =] theorem val_cyclicShiftPerm_apply (n : ℕ) (r i : Fin (n + 1)) :
     (cyclicShiftPerm n r i).val = (i.val + r.val) % (n + 1) := rfl
+
 @[simp, grind =] theorem cyclicShiftPerm_symm_apply (n : ℕ) (r i : Fin (n + 1)) :
     (cyclicShiftPerm n r).symm i =
       ⟨(i.val + (n + 1 - r.val)) % (n + 1), Nat.mod_lt _ (Nat.succ_pos n)⟩ := rfl
+
 @[simp, grind =] theorem val_cyclicShiftPerm_symm_apply (n : ℕ) (r i : Fin (n + 1)) :
     ((cyclicShiftPerm n r).symm i).val = (i.val + (n + 1 - r.val)) % (n + 1) := rfl
+
 @[simp, grind =] theorem cyclicShiftPerm_zero (n : ℕ) : cyclicShiftPerm n 0 = 1 := by
   ext i; simp [Nat.mod_eq_of_lt i.isLt]
+
 @[simp, grind =] theorem cyclicShiftPerm_symm (n : ℕ) (r : Fin (n + 1)) :
     (cyclicShiftPerm n r).symm =
       cyclicShiftPerm n ⟨(n + 1 - r.val) % (n + 1), Nat.mod_lt _ (Nat.succ_pos n)⟩ := by
   ext i; simp [Nat.add_mod]
+
 @[simp, grind =] theorem cyclicShiftPerm_trans (n : ℕ) (r s : Fin (n + 1)) :
     (cyclicShiftPerm n r).trans (cyclicShiftPerm n s) =
       cyclicShiftPerm n ⟨(r.val + s.val) % (n + 1), Nat.mod_lt _ (Nat.succ_pos n)⟩ := by
   ext i; simp [Nat.mod_add_mod, Nat.add_mod_mod, Nat.add_assoc]
+
 @[simp, grind =] theorem cyclicShiftPerm_mul (n : ℕ) (r s : Fin (n + 1)) :
     cyclicShiftPerm n r * cyclicShiftPerm n s =
       cyclicShiftPerm n ⟨(r.val + s.val) % (n + 1), Nat.mod_lt _ (Nat.succ_pos n)⟩ := by

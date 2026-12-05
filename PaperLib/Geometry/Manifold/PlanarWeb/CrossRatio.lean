@@ -64,17 +64,21 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 planar 1-forms at a point. -/
 def crossRatioForm (α₀ α₁ α₂ α₃ : (𝕜 × 𝕜) [⋀^Fin 1]→L[𝕜] 𝕜) : 𝕜 :=
   (det2 α₀ α₂ * det2 α₁ α₃) / (det2 α₁ α₂ * det2 α₀ α₃)
+
 theorem crossRatioForm_def (α₀ α₁ α₂ α₃ : (𝕜 × 𝕜) [⋀^Fin 1]→L[𝕜] 𝕜) :
     crossRatioForm α₀ α₁ α₂ α₃ = (det2 α₀ α₂ * det2 α₁ α₃) / (det2 α₁ α₂ * det2 α₀ α₃) := by rfl
+
 /-- Three-term Grassmann–Plücker identity for four planar 1-forms. -/
 theorem det2_plucker (α₀ α₁ α₂ α₃ : (𝕜 × 𝕜) [⋀^Fin 1]→L[𝕜] 𝕜) :
     det2 α₀ α₂ * det2 α₁ α₃ - det2 α₁ α₂ * det2 α₀ α₃ = det2 α₀ α₁ * det2 α₂ α₃ := by
   simp only [det2_def]; ring
+
 /-- Plücker formula for `crossRatioForm α₀ α₁ α₂ α₃ - 1` under nonzero denominator determinants. -/
 theorem crossRatioForm_sub_one {α₀ α₁ α₂ α₃ : (𝕜 × 𝕜) [⋀^Fin 1]→L[𝕜] 𝕜}
     (h12 : det2 α₁ α₂ ≠ 0) (h03 : det2 α₀ α₃ ≠ 0) :
     crossRatioForm α₀ α₁ α₂ α₃ - 1 = (det2 α₀ α₁ * det2 α₂ α₃) / (det2 α₁ α₂ * det2 α₀ α₃) := by
   rw [crossRatioForm_def, div_sub_one (mul_ne_zero h12 h03), det2_plucker]
+
 /-- `crossRatioForm` is invariant under independent nonzero scalar multiplications. -/
 theorem crossRatioForm_smul {c₀ c₁ c₂ c₃ : 𝕜}
     (hc₀ : c₀ ≠ 0) (hc₁ : c₁ ≠ 0) (hc₂ : c₂ ≠ 0) (hc₃ : c₃ ≠ 0)
@@ -87,6 +91,7 @@ theorem crossRatioForm_smul {c₀ c₁ c₂ c₃ : 𝕜}
       (c₀ * c₁ * c₂ * c₃) * (det2 α₀ α₂ * det2 α₁ α₃) by ring,
     show c₁ * (c₂ * det2 α₁ α₂) * (c₀ * (c₃ * det2 α₀ α₃)) =
       (c₀ * c₁ * c₂ * c₃) * (det2 α₁ α₂ * det2 α₀ α₃) by ring, mul_div_mul_left _ _ hc]
+
 /-- Pullback along a linear endomorphism `T` of nonzero determinant preserves `crossRatioForm`. -/
 theorem crossRatioForm_compContinuousLinearMap_of_det_ne_zero {T : (𝕜 × 𝕜) →L[𝕜] (𝕜 × 𝕜)}
     (hdet : LinearMap.det (T : (𝕜 × 𝕜) →ₗ[𝕜] (𝕜 × 𝕜)) ≠ 0)
@@ -100,6 +105,7 @@ theorem crossRatioForm_compContinuousLinearMap_of_det_ne_zero {T : (𝕜 × 𝕜
   rw [show d * det2 α₀ α₂ * (d * det2 α₁ α₃) = (d * d) * (det2 α₀ α₂ * det2 α₁ α₃) by ring,
     show d * det2 α₁ α₂ * (d * det2 α₀ α₃) = (d * d) * (det2 α₁ α₂ * det2 α₀ α₃) by ring,
     mul_div_mul_left _ _ (mul_ne_zero hdet hdet)]
+
 /-- Pullback along an invertible continuous linear endomorphism `T` preserves `crossRatioForm`. -/
 theorem crossRatioForm_compContinuousLinearMap {T : (𝕜 × 𝕜) →L[𝕜] (𝕜 × 𝕜)}
     (hT : T.IsInvertible) (α₀ α₁ α₂ α₃ : (𝕜 × 𝕜) [⋀^Fin 1]→L[𝕜] 𝕜) :
@@ -108,19 +114,23 @@ theorem crossRatioForm_compContinuousLinearMap {T : (𝕜 × 𝕜) →L[𝕜] (�
       crossRatioForm α₀ α₁ α₂ α₃ :=
   crossRatioForm_compContinuousLinearMap_of_det_ne_zero
     (by rw [linearMap_det_prod]; exact (isInvertible_prod_iff_det_ne_zero T).mp hT) α₀ α₁ α₂ α₃
+
 /-- Swapping the first two 1-forms inverts `crossRatioForm`. -/
 theorem crossRatioForm_swap_zero_one (α₀ α₁ α₂ α₃ : (𝕜 × 𝕜) [⋀^Fin 1]→L[𝕜] 𝕜) :
     crossRatioForm α₁ α₀ α₂ α₃ = (crossRatioForm α₀ α₁ α₂ α₃)⁻¹ := by
   rw [crossRatioForm_def, crossRatioForm_def, inv_div]
+
 /-- Swapping the last two 1-forms inverts `crossRatioForm`. -/
 theorem crossRatioForm_swap_two_three (α₀ α₁ α₂ α₃ : (𝕜 × 𝕜) [⋀^Fin 1]→L[𝕜] 𝕜) :
     crossRatioForm α₀ α₁ α₃ α₂ = (crossRatioForm α₀ α₁ α₂ α₃)⁻¹ := by
   rw [crossRatioForm_def, crossRatioForm_def, inv_div, mul_comm (det2 α₀ α₃), mul_comm (det2 α₁ α₃)]
+
 /-- Applying the double transposition `(0 2)(1 3)` leaves `crossRatioForm` unchanged. -/
 theorem crossRatioForm_swap_zero_two_one_three (α₀ α₁ α₂ α₃ : (𝕜 × 𝕜) [⋀^Fin 1]→L[𝕜] 𝕜) :
     crossRatioForm α₂ α₃ α₀ α₁ = crossRatioForm α₀ α₁ α₂ α₃ := by
   rw [crossRatioForm_def, crossRatioForm_def, det2_antisymm α₂ α₀, det2_antisymm α₃ α₁,
     det2_antisymm α₃ α₀, det2_antisymm α₂ α₁, neg_mul_neg, neg_mul_neg, mul_comm (det2 α₀ α₃)]
+
 @[simp, grind =] theorem crossRatioForm_dxForm_dyForm_mkOneForm (A B C D : (𝕜 × 𝕜) → 𝕜)
     (p p' q r : 𝕜 × 𝕜) :
     crossRatioForm (dxForm 𝕜 p) (dyForm 𝕜 p') (mkOneForm A B q) (mkOneForm C D r) =
@@ -131,35 +141,43 @@ theorem crossRatioForm_swap_zero_two_one_three (α₀ α₁ α₂ α₃ : (𝕜 
         (0 * (C r * 0 + D r * 1) - 1 * (C r * 1 + D r * 0)) = -(B q * C r) by ring,
     show (0 * (A q * 0 + B q * 1) - 1 * (A q * 1 + B q * 0)) *
         (1 * (C r * 0 + D r * 1) - 0 * (C r * 1 + D r * 0)) = -(A q * D r) by ring, neg_div_neg_eq]
+
 @[simp, grind =] theorem crossRatioForm_dyForm_dxForm_mkOneForm (A B C D : (𝕜 × 𝕜) → 𝕜)
     (p p' q r : 𝕜 × 𝕜) :
     crossRatioForm (dyForm 𝕜 p) (dxForm 𝕜 p') (mkOneForm A B q) (mkOneForm C D r) =
       (A q * D r) / (B q * C r) := by
   rw [crossRatioForm_swap_zero_one, crossRatioForm_dxForm_dyForm_mkOneForm, inv_div]
+
 /-- Slope formula for the cross-ratio of `(dx, dy, dy - a dx, dy - b dx)`. -/
 @[grind =] theorem crossRatioForm_mkOneForm_eq (a b : (𝕜 × 𝕜) → 𝕜) (p q : 𝕜 × 𝕜) :
     crossRatioForm (dxForm 𝕜 p) (dyForm 𝕜 p) (mkOneForm (-a) 1 q) (mkOneForm (-b) 1 q) =
       b q / a q := by simp [neg_div_neg_eq]
+
 /-- Constant-slope specialization of `crossRatioForm_mkOneForm_eq`. -/
 theorem crossRatioForm_mkOneForm_const_eq (a b : 𝕜) (p q : 𝕜 × 𝕜) :
     crossRatioForm (dxForm 𝕜 p) (dyForm 𝕜 p) (mkOneForm (fun _ ↦ -a) (fun _ ↦ 1) q)
       (mkOneForm (fun _ ↦ -b) (fun _ ↦ 1) q) = b / a := by simp [neg_div_neg_eq]
+
 @[simp, grind =] theorem diffForm_fst : diffForm (Prod.fst : 𝕜 × 𝕜 → 𝕜) = dxForm 𝕜 := by
   ext p v; rw [diffForm_apply, dxForm_apply, fderiv_fst]; rfl
+
 @[simp, grind =] theorem diffForm_snd : diffForm (Prod.snd : 𝕜 × 𝕜 → 𝕜) = dyForm 𝕜 := by
   ext p v; rw [diffForm_apply, dyForm_apply, fderiv_snd]; rfl
+
 /-- Partial-derivative formula for `crossRatioForm (dyForm 𝕜 p) (dxForm 𝕜 p) (df) (dg)`. -/
 theorem crossRatioForm_dyForm_dxForm_diffForm {f g : 𝕜 × 𝕜 → 𝕜} {p : 𝕜 × 𝕜}
     (hf : DifferentiableAt 𝕜 f p) (hg : DifferentiableAt 𝕜 g p) :
     crossRatioForm (dyForm 𝕜 p) (dxForm 𝕜 p) (diffForm f p) (diffForm g p) =
       (partialX f p * partialY g p) / (partialY f p * partialX g p) := by
   rw [diffForm_eq_mkOneForm hf, diffForm_eq_mkOneForm hg, crossRatioForm_dyForm_dxForm_mkOneForm]
+
 /-- Partial-derivative formula for `crossRatioForm (dxForm 𝕜 p) (dyForm 𝕜 p) (df) (dg)`. -/
 theorem crossRatioForm_dxForm_dyForm_diffForm {f g : 𝕜 × 𝕜 → 𝕜} {p : 𝕜 × 𝕜}
     (hf : DifferentiableAt 𝕜 f p) (hg : DifferentiableAt 𝕜 g p) :
     crossRatioForm (dxForm 𝕜 p) (dyForm 𝕜 p) (diffForm f p) (diffForm g p) =
       (partialY f p * partialX g p) / (partialX f p * partialY g p) := by
   rw [diffForm_eq_mkOneForm hf, diffForm_eq_mkOneForm hg, crossRatioForm_dxForm_dyForm_mkOneForm]
+
 /-- Harmonicity criterion for `(dy, dx, df, dg)` at `p` in terms of first partial derivatives. -/
 theorem crossRatioForm_diffForm_eq_neg_one_iff {f g : 𝕜 × 𝕜 → 𝕜} {p : 𝕜 × 𝕜}
     (hf : DifferentiableAt 𝕜 f p) (hg : DifferentiableAt 𝕜 g p)
@@ -168,6 +186,7 @@ theorem crossRatioForm_diffForm_eq_neg_one_iff {f g : 𝕜 × 𝕜 → 𝕜} {p 
       partialX f p * partialY g p + partialX g p * partialY f p = 0 := by
   rw [crossRatioForm_dyForm_dxForm_diffForm hf hg, div_eq_iff (mul_ne_zero hfy hgx)]
   exact ⟨fun h ↦ by linear_combination h, fun h ↦ by linear_combination h⟩
+
 /-- Harmonicity criterion for `(dx, dy, df, dg)` at `p` in terms of first partial derivatives. -/
 theorem crossRatioForm_dxForm_dyForm_diffForm_eq_neg_one_iff {f g : 𝕜 × 𝕜 → 𝕜} {p : 𝕜 × 𝕜}
     (hf : DifferentiableAt 𝕜 f p) (hg : DifferentiableAt 𝕜 g p)
@@ -183,20 +202,28 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 /-- The pointwise cross-ratio function of an ordered planar 4-web `W` on `𝕜 × 𝕜`. -/
 def crossRatio (W : PlanarWeb 𝕜 4) (p : 𝕜 × 𝕜) : 𝕜 :=
   crossRatioForm (W.form 0 p) (W.form 1 p) (W.form 2 p) (W.form 3 p)
+
 theorem crossRatio_def (W : PlanarWeb 𝕜 4) (p : 𝕜 × 𝕜) :
     W.crossRatio p = crossRatioForm (W.form 0 p) (W.form 1 p) (W.form 2 p) (W.form 3 p) := by rfl
+
 /-- A planar 4-web `W` has constant cross-ratio `C` near `(0, 0)` if `W.crossRatio =ᶠ C`. -/
 def HasConstCrossRatio (W : PlanarWeb 𝕜 4) (C : 𝕜) : Prop :=
   W.crossRatio =ᶠ[𝓝 (0, 0)] fun _ ↦ C
+
 theorem hasConstCrossRatio_def (W : PlanarWeb 𝕜 4) (C : 𝕜) :
     W.HasConstCrossRatio C ↔ W.crossRatio =ᶠ[𝓝 (0, 0)] fun _ ↦ C := by rfl
+
 theorem hasConstCrossRatio_iff (W : PlanarWeb 𝕜 4) (C : 𝕜) :
     W.HasConstCrossRatio C ↔ ∀ᶠ p in 𝓝 ((0 : 𝕜), (0 : 𝕜)), W.crossRatio p = C := by rfl
+
 /-- A planar 4-web `W` is *harmonic* if its cross-ratio is constantly `-1` near `(0, 0)`. -/
 def IsHarmonic (W : PlanarWeb 𝕜 4) : Prop := W.HasConstCrossRatio (-1)
+
 theorem isHarmonic_def (W : PlanarWeb 𝕜 4) : W.IsHarmonic ↔ W.HasConstCrossRatio (-1) := by rfl
+
 theorem isHarmonic_iff (W : PlanarWeb 𝕜 4) :
     W.IsHarmonic ↔ W.crossRatio =ᶠ[𝓝 (0, 0)] fun _ ↦ -1 := by rfl
+
 /-- Pointwise `det2` of two analytic planar 1-forms is analytic. -/
 theorem analyticAt_det2 {ω₁ ω₂ : (𝕜 × 𝕜) → (𝕜 × 𝕜) [⋀^Fin 1]→L[𝕜] 𝕜} {p : 𝕜 × 𝕜}
     (hω₁ : AnalyticAt 𝕜 ω₁ p) (hω₂ : AnalyticAt 𝕜 ω₂ p) :
@@ -207,6 +234,7 @@ theorem analyticAt_det2 {ω₁ ω₂ : (𝕜 × 𝕜) → (𝕜 × 𝕜) [⋀^Fi
     fun q ↦ coeffX ω₁ q * coeffY ω₂ q - coeffY ω₁ q * coeffX ω₂ q by
       ext q; simp only [det2_def, coeffX_def, coeffY_def]]
   exact (hx₁.mul hy₂).sub (hy₁.mul hx₂)
+
 /-- The cross-ratio of a planar 4-web `W` is analytic at `(0, 0)`. -/
 theorem analyticAt_crossRatio (W : PlanarWeb 𝕜 4) : AnalyticAt 𝕜 W.crossRatio (0, 0) :=
   ((analyticAt_det2 (W.analyticAt 0) (W.analyticAt 2)).mul
@@ -214,26 +242,32 @@ theorem analyticAt_crossRatio (W : PlanarWeb 𝕜 4) : AnalyticAt 𝕜 W.crossRa
     ((analyticAt_det2 (W.analyticAt 1) (W.analyticAt 2)).mul
       (analyticAt_det2 (W.analyticAt 0) (W.analyticAt 3)))
     (mul_ne_zero (W.transverse (by decide)) (W.transverse (by decide)))
+
 /-- At `(0, 0)`, the cross-ratio of any planar 4-web is nonzero. -/
 theorem crossRatio_ne_zero (W : PlanarWeb 𝕜 4) : W.crossRatio (0, 0) ≠ 0 := by
   rw [crossRatio_def, crossRatioForm_def]
   exact div_ne_zero (mul_ne_zero (W.transverse (by decide)) (W.transverse (by decide)))
     (mul_ne_zero (W.transverse (by decide)) (W.transverse (by decide)))
+
 /-- At `(0, 0)`, the cross-ratio of any planar 4-web is distinct from `1`. -/
 theorem crossRatio_ne_one (W : PlanarWeb 𝕜 4) : W.crossRatio (0, 0) ≠ 1 := by
   rw [← sub_ne_zero, crossRatio_def,
     crossRatioForm_sub_one (W.transverse (by decide)) (W.transverse (by decide))]
   exact div_ne_zero (mul_ne_zero (W.transverse (by decide)) (W.transverse (by decide)))
     (mul_ne_zero (W.transverse (by decide)) (W.transverse (by decide)))
+
 /-- If `W` has constant cross-ratio `C`, then `W.crossRatio (0, 0) = C`. -/
 theorem HasConstCrossRatio.eq_origin {W : PlanarWeb 𝕜 4} {C : 𝕜} (h : W.HasConstCrossRatio C) :
     W.crossRatio (0, 0) = C := h.self_of_nhds
+
 /-- A constant cross-ratio `C` of a planar 4-web is necessarily nonzero. -/
 theorem HasConstCrossRatio.ne_zero {W : PlanarWeb 𝕜 4} {C : 𝕜} (h : W.HasConstCrossRatio C) :
     C ≠ 0 := h.eq_origin ▸ W.crossRatio_ne_zero
+
 /-- A constant cross-ratio `C` of a planar 4-web is necessarily distinct from `1`. -/
 theorem HasConstCrossRatio.ne_one {W : PlanarWeb 𝕜 4} {C : 𝕜} (h : W.HasConstCrossRatio C) :
     C ≠ 1 := h.eq_origin ▸ W.crossRatio_ne_one
+
 private lemma eventually_isInvertible_fderiv {Φ : 𝕜 × 𝕜 → 𝕜 × 𝕜}
     (hΦ : AnalyticAt 𝕜 Φ (0, 0)) (hinv : (fderiv 𝕜 Φ (0, 0)).IsInvertible) :
     ∀ᶠ p in 𝓝 ((0 : 𝕜), (0 : 𝕜)), (fderiv 𝕜 Φ p).IsInvertible := by
@@ -248,6 +282,7 @@ private lemma eventually_isInvertible_fderiv {Φ : 𝕜 × 𝕜 → 𝕜 × 𝕜
     ((hev (1, 0)).fst.mul (hev (0, 1)).snd).sub ((hev (0, 1)).fst.mul (hev (1, 0)).snd)
   exact (hdet_cont.eventually_ne ((isInvertible_prod_iff_det_ne_zero _).mp hinv)).mono
     fun _ hp ↦ (isInvertible_prod_iff_det_ne_zero _).mpr hp
+
 /-- Cross-ratio of a pulled-back 4-web equals `W.crossRatio ∘ Φ` near `(0, 0)`. -/
 theorem crossRatio_pullback (W : PlanarWeb 𝕜 4) (Φ : 𝕜 × 𝕜 → 𝕜 × 𝕜)
     (hΦ0 : Φ (0, 0) = (0, 0)) (hΦ : AnalyticAt 𝕜 Φ (0, 0))
@@ -256,6 +291,7 @@ theorem crossRatio_pullback (W : PlanarWeb 𝕜 4) (Φ : 𝕜 × 𝕜 → 𝕜 �
   filter_upwards [eventually_isInvertible_fderiv hΦ hinv] with p hp
   simp only [crossRatio_def, pullback_form, pullbackOneForm_def, Function.comp_apply]
   exact crossRatioForm_compContinuousLinearMap hp _ _ _ _
+
 /-- Rescaling the defining 1-forms of a 4-web leaves `crossRatio` unchanged near `(0, 0)`. -/
 theorem crossRatio_rescale (W : PlanarWeb 𝕜 4) (lam : Fin 4 → (𝕜 × 𝕜) → 𝕜)
     (hlam : ∀ i, AnalyticAt 𝕜 (lam i) (0, 0)) (hlam0 : ∀ i, lam i (0, 0) ≠ 0) :
@@ -264,6 +300,7 @@ theorem crossRatio_rescale (W : PlanarWeb 𝕜 4) (lam : Fin 4 → (𝕜 × 𝕜
     (hlam i).continuousAt.eventually_ne (hlam0 i)] with p hp
   simp only [crossRatio_def, rescale_form]
   exact crossRatioForm_smul (hp 0) (hp 1) (hp 2) (hp 3) _ _ _ _
+
 /-- Ordered web isomorphism preserves `HasConstCrossRatio`. -/
 theorem IsOrderedIso.hasConstCrossRatio {W₁ W₂ : PlanarWeb 𝕜 4} {C : 𝕜}
     (h : W₁.IsOrderedIso W₂) (hW₁ : W₁.HasConstCrossRatio C) : W₂.HasConstCrossRatio C := by
@@ -284,14 +321,18 @@ theorem IsOrderedIso.hasConstCrossRatio {W₁ W₂ : PlanarWeb 𝕜 4} {C : 𝕜
         simp only [pullbackOneForm_def, crossRatio_def]
         exact crossRatioForm_compContinuousLinearMap hp_inv _ _ _ _
     _ = C := hpC
+
 theorem IsOrderedIso.hasConstCrossRatio_iff {W₁ W₂ : PlanarWeb 𝕜 4} {C : 𝕜}
     (h : W₁.IsOrderedIso W₂) : W₁.HasConstCrossRatio C ↔ W₂.HasConstCrossRatio C :=
   ⟨h.hasConstCrossRatio, h.symm.hasConstCrossRatio⟩
+
 /-- Ordered web isomorphism preserves `IsHarmonic`. -/
 theorem IsOrderedIso.isHarmonic {W₁ W₂ : PlanarWeb 𝕜 4}
     (h : W₁.IsOrderedIso W₂) (hW₁ : W₁.IsHarmonic) : W₂.IsHarmonic := h.hasConstCrossRatio hW₁
+
 theorem IsOrderedIso.isHarmonic_iff {W₁ W₂ : PlanarWeb 𝕜 4} (h : W₁.IsOrderedIso W₂) :
     W₁.IsHarmonic ↔ W₂.IsHarmonic := h.hasConstCrossRatio_iff
+
 /-- Permuting indices `(0 1)` inverts `W.crossRatio` pointwise. -/
 theorem crossRatio_permute_swap_zero_one (W : PlanarWeb 𝕜 4) (p : 𝕜 × 𝕜) :
     (W.permute (Equiv.swap 0 1)).crossRatio p = (W.crossRatio p)⁻¹ := by
@@ -299,6 +340,7 @@ theorem crossRatio_permute_swap_zero_one (W : PlanarWeb 𝕜 4) (p : 𝕜 × �
     show Equiv.swap (0 : Fin 4) 1 0 = 1 by decide, show Equiv.swap (0 : Fin 4) 1 1 = 0 by decide,
     show Equiv.swap (0 : Fin 4) 1 2 = 2 by decide, show Equiv.swap (0 : Fin 4) 1 3 = 3 by decide,
     crossRatioForm_swap_zero_one]
+
 /-- Permuting indices `(2 3)` inverts `W.crossRatio` pointwise. -/
 theorem crossRatio_permute_swap_two_three (W : PlanarWeb 𝕜 4) (p : 𝕜 × 𝕜) :
     (W.permute (Equiv.swap 2 3)).crossRatio p = (W.crossRatio p)⁻¹ := by
@@ -306,6 +348,7 @@ theorem crossRatio_permute_swap_two_three (W : PlanarWeb 𝕜 4) (p : 𝕜 × �
     show Equiv.swap (2 : Fin 4) 3 0 = 0 by decide, show Equiv.swap (2 : Fin 4) 3 1 = 1 by decide,
     show Equiv.swap (2 : Fin 4) 3 2 = 3 by decide, show Equiv.swap (2 : Fin 4) 3 3 = 2 by decide,
     crossRatioForm_swap_two_three]
+
 /-- Permuting indices by `(0 2)(1 3)` preserves `W.crossRatio` pointwise. -/
 theorem crossRatio_permute_swap_zero_two_one_three (W : PlanarWeb 𝕜 4) (p : 𝕜 × 𝕜) :
     (W.permute (Equiv.swap 0 2 * Equiv.swap 1 3)).crossRatio p = W.crossRatio p := by
@@ -314,37 +357,46 @@ theorem crossRatio_permute_swap_zero_two_one_three (W : PlanarWeb 𝕜 4) (p : �
   rw [crossRatio_def, crossRatio_def, permute_form, permute_form, permute_form, permute_form,
     show σ 0 = 2 by decide, show σ 1 = 3 by decide,
     show σ 2 = 0 by decide, show σ 3 = 1 by decide, crossRatioForm_swap_zero_two_one_three]
+
 /-- Permuting indices `(0 1)` sends `HasConstCrossRatio C` to `HasConstCrossRatio C⁻¹`. -/
 theorem HasConstCrossRatio.permute_swap_zero_one {W : PlanarWeb 𝕜 4} {C : 𝕜}
     (h : W.HasConstCrossRatio C) : (W.permute (Equiv.swap 0 1)).HasConstCrossRatio C⁻¹ :=
   h.mono fun p hp ↦ by rw [crossRatio_permute_swap_zero_one, hp]
+
 /-- Permuting indices `(2 3)` sends `HasConstCrossRatio C` to `HasConstCrossRatio C⁻¹`. -/
 theorem HasConstCrossRatio.permute_swap_two_three {W : PlanarWeb 𝕜 4} {C : 𝕜}
     (h : W.HasConstCrossRatio C) : (W.permute (Equiv.swap 2 3)).HasConstCrossRatio C⁻¹ :=
   h.mono fun p hp ↦ by rw [crossRatio_permute_swap_two_three, hp]
+
 /-- Permuting indices `(0 2)(1 3)` preserves `HasConstCrossRatio C`. -/
 theorem HasConstCrossRatio.permute_swap_zero_two_one_three {W : PlanarWeb 𝕜 4} {C : 𝕜}
     (h : W.HasConstCrossRatio C) :
     (W.permute (Equiv.swap 0 2 * Equiv.swap 1 3)).HasConstCrossRatio C :=
   h.mono fun p hp ↦ by rw [crossRatio_permute_swap_zero_two_one_three, hp]
+
 /-- Harmonicity is preserved under the transposition `(0 1)`. -/
 theorem IsHarmonic.permute_swap_zero_one {W : PlanarWeb 𝕜 4} (h : W.IsHarmonic) :
     (W.permute (Equiv.swap 0 1)).IsHarmonic := by
   rw [isHarmonic_def] at h ⊢; simpa using h.permute_swap_zero_one
+
 @[simp, grind =] theorem isHarmonic_permute_swap_zero_one_iff (W : PlanarWeb 𝕜 4) :
     (W.permute (Equiv.swap 0 1)).IsHarmonic ↔ W.IsHarmonic :=
   ⟨fun h ↦ by simpa [permute_mul] using h.permute_swap_zero_one, IsHarmonic.permute_swap_zero_one⟩
+
 /-- Harmonicity is preserved under the transposition `(2 3)`. -/
 theorem IsHarmonic.permute_swap_two_three {W : PlanarWeb 𝕜 4} (h : W.IsHarmonic) :
     (W.permute (Equiv.swap 2 3)).IsHarmonic := by
   rw [isHarmonic_def] at h ⊢; simpa using h.permute_swap_two_three
+
 @[simp, grind =] theorem isHarmonic_permute_swap_two_three_iff (W : PlanarWeb 𝕜 4) :
     (W.permute (Equiv.swap 2 3)).IsHarmonic ↔ W.IsHarmonic :=
   ⟨fun h ↦ by simpa [permute_mul] using h.permute_swap_two_three, IsHarmonic.permute_swap_two_three⟩
+
 /-- Harmonicity is preserved under the double transposition `(0 2)(1 3)`. -/
 theorem IsHarmonic.permute_swap_zero_two_one_three {W : PlanarWeb 𝕜 4} (h : W.IsHarmonic) :
     (W.permute (Equiv.swap 0 2 * Equiv.swap 1 3)).IsHarmonic := by
   rw [isHarmonic_def] at h ⊢; exact h.permute_swap_zero_two_one_three
+
 @[simp, grind =] theorem isHarmonic_permute_swap_zero_two_one_three_iff (W : PlanarWeb 𝕜 4) :
     (W.permute (Equiv.swap 0 2 * Equiv.swap 1 3)).IsHarmonic ↔ W.IsHarmonic := by
   have hsq : (Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3) *
@@ -386,19 +438,24 @@ def constCrossRatioWeb (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜) (hp : AnalyticAt �
       | exact one_ne_zero | exact hp0 | exact hCp0
       | rwa [show -p (0, 0) - -(C * p (0, 0)) = (C - 1) * p (0, 0) by ring]
       | rwa [show -(C * p (0, 0)) - -p (0, 0) = (1 - C) * p (0, 0) by ring]
+
 @[simp, grind =] theorem constCrossRatioWeb_form_zero (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
     (hp : AnalyticAt 𝕜 p (0, 0)) (hp0 : p (0, 0) ≠ 0) (hC0 : C ≠ 0) (hC1 : C ≠ 1) :
     (constCrossRatioWeb C p hp hp0 hC0 hC1).form 0 = dxForm 𝕜 := by rfl
+
 @[simp, grind =] theorem constCrossRatioWeb_form_one (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
     (hp : AnalyticAt 𝕜 p (0, 0)) (hp0 : p (0, 0) ≠ 0) (hC0 : C ≠ 0) (hC1 : C ≠ 1) :
     (constCrossRatioWeb C p hp hp0 hC0 hC1).form 1 = dyForm 𝕜 := by rfl
+
 @[simp, grind =] theorem constCrossRatioWeb_form_two (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
     (hp : AnalyticAt 𝕜 p (0, 0)) (hp0 : p (0, 0) ≠ 0) (hC0 : C ≠ 0) (hC1 : C ≠ 1) :
     (constCrossRatioWeb C p hp hp0 hC0 hC1).form 2 = mkOneForm (-p) (fun _ ↦ 1) := by rfl
+
 @[simp, grind =] theorem constCrossRatioWeb_form_three (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
     (hp : AnalyticAt 𝕜 p (0, 0)) (hp0 : p (0, 0) ≠ 0) (hC0 : C ≠ 0) (hC1 : C ≠ 1) :
     (constCrossRatioWeb C p hp hp0 hC0 hC1).form 3 =
       mkOneForm (fun q ↦ -(C * p q)) (fun _ ↦ 1) := by rfl
+
 /-- At any point `q` where `p q ≠ 0`, `constCrossRatioWeb` has cross-ratio equal to `C`. -/
 theorem crossRatio_constCrossRatioWeb_of_ne_zero (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
     (hp : AnalyticAt 𝕜 p (0, 0)) (hp0 : p (0, 0) ≠ 0) (hC0 : C ≠ 0) (hC1 : C ≠ 1)
@@ -408,12 +465,14 @@ theorem crossRatio_constCrossRatioWeb_of_ne_zero (C : 𝕜) (p : 𝕜 × 𝕜 �
     constCrossRatioWeb_form_two, constCrossRatioWeb_form_three,
     crossRatioForm_dxForm_dyForm_mkOneForm]
   simp only [Pi.neg_apply, one_mul, mul_one, neg_div_neg_eq, mul_div_cancel_right₀ C hq]
+
 /-- `constCrossRatioWeb C p ...` has constant cross-ratio `C` near `(0, 0)`. -/
 theorem hasConstCrossRatio_constCrossRatioWeb (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
     (hp : AnalyticAt 𝕜 p (0, 0)) (hp0 : p (0, 0) ≠ 0) (hC0 : C ≠ 0) (hC1 : C ≠ 1) :
     (constCrossRatioWeb C p hp hp0 hC0 hC1).HasConstCrossRatio C :=
   (hp.continuousAt.eventually_ne hp0).mono fun _ hq ↦
     crossRatio_constCrossRatioWeb_of_ne_zero C p hp hp0 hC0 hC1 hq
+
 /-- For `C = -1`, `constCrossRatioWeb (-1) p ...` is harmonic. -/
 theorem constCrossRatioWeb_neg_one_isHarmonic (p : 𝕜 × 𝕜 → 𝕜) (hp : AnalyticAt 𝕜 p (0, 0))
     (hp0 : p (0, 0) ≠ 0) (h0 : (-1 : 𝕜) ≠ 0 := by norm_num) (h1 : (-1 : 𝕜) ≠ 1 := by norm_num) :
@@ -428,14 +487,17 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 def IsConstCrossRatioPDE (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜) (r s : 𝕜 → 𝕜) : Prop :=
   (fun q : 𝕜 × 𝕜 ↦ deriv r q.1 * p q - r q.1 * partialX p q +
     C * (deriv s q.2 * p q ^ 3 + s q.2 * p q ^ 2 * partialY p q)) =ᶠ[𝓝 (0, 0)] 0
+
 theorem isConstCrossRatioPDE_def (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜) (r s : 𝕜 → 𝕜) :
     IsConstCrossRatioPDE C p r s ↔
       (fun q : 𝕜 × 𝕜 ↦ deriv r q.1 * p q - r q.1 * partialX p q +
         C * (deriv s q.2 * p q ^ 3 + s q.2 * p q ^ 2 * partialY p q)) =ᶠ[𝓝 (0, 0)] 0 := by rfl
+
 theorem isConstCrossRatioPDE_iff (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜) (r s : 𝕜 → 𝕜) :
     IsConstCrossRatioPDE C p r s ↔ ∀ᶠ q in 𝓝 ((0 : 𝕜), (0 : 𝕜)),
       deriv r q.1 * p q - r q.1 * partialX p q +
         C * (deriv s q.2 * p q ^ 3 + s q.2 * p q ^ 2 * partialY p q) = 0 := by rfl
+
 /-- `IsConstCrossRatioPDE` depends only on the germs of `r` and `s` at `0` and `p` at `(0, 0)`. -/
 theorem IsConstCrossRatioPDE.congr {C : 𝕜} {p₁ p₂ : 𝕜 × 𝕜 → 𝕜} {r₁ r₂ s₁ s₂ : 𝕜 → 𝕜}
     (hp : p₁ =ᶠ[𝓝 (0, 0)] p₂) (hr : r₁ =ᶠ[𝓝 0] r₂) (hs : s₁ =ᶠ[𝓝 0] s₂)
@@ -461,6 +523,7 @@ theorem IsConstCrossRatioPDE.congr {C : 𝕜} {p₁ p₂ : 𝕜 × 𝕜 → 𝕜
   change r₁ q.1 = r₂ q.1 at hrq; change deriv r₁ q.1 = deriv r₂ q.1 at hdrq
   change s₁ q.2 = s₂ q.2 at hsq; change deriv s₁ q.2 = deriv s₂ q.2 at hdsq
   rwa [← hpq, ← hpxq, ← hpyq, ← hrq, ← hdrq, ← hsq, ← hdsq]
+
 /-- The `𝕜`-submodule of pairs of univariate analytic germs `(r, s)` at `0 ∈ 𝕜` solving
 `IsConstCrossRatioPDE C p r s`. -/
 def constCrossRatioPDESpace (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜) :
@@ -492,11 +555,13 @@ def constCrossRatioPDESpace (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜) :
     refine ⟨c • r, c • s, analyticAt_const.smul hr, analyticAt_const.smul hs, by ext <;> rfl, ?_⟩
     rw [isConstCrossRatioPDE_iff] at hpde ⊢; filter_upwards [hpde] with q hq
     simp only [Pi.smul_apply, deriv_const_smul_field, smul_eq_mul]; linear_combination c * hq
+
 theorem mem_constCrossRatioPDESpace_iff (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
     (g : Filter.Germ (𝓝 (0 : 𝕜)) 𝕜 × Filter.Germ (𝓝 (0 : 𝕜)) 𝕜) :
     g ∈ constCrossRatioPDESpace C p ↔ ∃ r s : 𝕜 → 𝕜, AnalyticAt 𝕜 r 0 ∧ AnalyticAt 𝕜 s 0 ∧
       g = ((r : Filter.Germ (𝓝 (0 : 𝕜)) 𝕜), (s : Filter.Germ (𝓝 (0 : 𝕜)) 𝕜)) ∧
       IsConstCrossRatioPDE C p r s := by rfl
+
 private lemma eventually_eq_fst_of_partialY_eq_zero {u : 𝕜 × 𝕜 → 𝕜}
     (hu : AnalyticAt 𝕜 u (0, 0)) (hy : partialY u =ᶠ[𝓝 (0, 0)] 0) :
     u =ᶠ[𝓝 (0, 0)] fun q ↦ u (q.1, 0) := by
@@ -524,6 +589,7 @@ private lemma eventually_eq_fst_of_partialY_eq_zero {u : 𝕜 × 𝕜 → 𝕜}
   exact (convex_ball (0 : 𝕜) R).is_const_of_fderivWithin_eq_zero hdiff_sl hderiv_zero
     (by simpa [Metric.mem_ball, dist_zero_right] using lt_of_le_of_lt (norm_snd_le q) hq)
     (Metric.mem_ball_self hR_pos)
+
 private lemma eventually_eq_snd_of_partialX_eq_zero {u : 𝕜 × 𝕜 → 𝕜}
     (hu : AnalyticAt 𝕜 u (0, 0)) (hx : partialX u =ᶠ[𝓝 (0, 0)] 0) :
     u =ᶠ[𝓝 (0, 0)] fun q ↦ u (0, q.2) := by
@@ -536,6 +602,7 @@ private lemma eventually_eq_snd_of_partialX_eq_zero {u : 𝕜 × 𝕜 → 𝕜}
     rw [partialY_def]; simpa [partialX_def, v] using hp
   exact ((eventually_eq_fst_of_partialY_eq_zero hv_an hv_y).comp_tendsto hswap).mono
     fun _ hq ↦ hq
+
 private lemma partialX_cCoeff_add_partialY_mul (C : 𝕜) {p : 𝕜 × 𝕜 → 𝕜} {r s : 𝕜 → 𝕜} {q : 𝕜 × 𝕜}
     (hp_an : AnalyticAt 𝕜 p q) (hpq : p q ≠ 0) (hr : DifferentiableAt 𝕜 r q.1)
     (hs : DifferentiableAt 𝕜 s q.2) :
@@ -564,6 +631,7 @@ private lemma partialX_cCoeff_add_partialY_mul (C : 𝕜) {p : 𝕜 × 𝕜 → 
     exact ((((hs.hasDerivAt.mul hp_sl_y.hasDerivAt).const_mul C).add_const (r q.1)).div_const
       (1 - C)).deriv
   rw [hx, hy]; by_cases hC1 : 1 - C = 0 <;> [simp [hC1]; field_simp [hpq, hC1]]
+
 private lemma extDeriv_u2_eq_zero_iff_pde {C : 𝕜} {p : 𝕜 × 𝕜 → 𝕜} {r s : 𝕜 → 𝕜}
     (hp : AnalyticAt 𝕜 p (0, 0)) (hp0 : p (0, 0) ≠ 0) (hC1 : C ≠ 1)
     (hr : AnalyticAt 𝕜 r 0) (hs : AnalyticAt 𝕜 s 0) :
@@ -601,6 +669,7 @@ private lemma extDeriv_u2_eq_zero_iff_pde {C : 𝕜} {p : 𝕜 × 𝕜 → 𝕜}
     have hsum := partialX_cCoeff_add_partialY_mul C hpq_an hpq0
       hrq.differentiableAt hsq.differentiableAt
     rw [hpde_q, zero_div] at hsum; linear_combination hsum
+
 private lemma extDeriv_u3_eq_zero_of_pde {C : 𝕜} {p : 𝕜 × 𝕜 → 𝕜} {r s : 𝕜 → 𝕜}
     (hp : AnalyticAt 𝕜 p (0, 0)) (hp0 : p (0, 0) ≠ 0) (hC1 : C ≠ 1)
     (hr : AnalyticAt 𝕜 r 0) (hs : AnalyticAt 𝕜 s 0) (hpde : IsConstCrossRatioPDE C p r s) :
@@ -640,6 +709,7 @@ private lemma extDeriv_u3_eq_zero_of_pde {C : 𝕜} {p : 𝕜 × 𝕜 → 𝕜} 
   have hsum := partialX_cCoeff_add_partialY_mul C hpq_an hpq0
     hrq.differentiableAt hsq.differentiableAt
   rw [hpde_q, zero_div] at hsum; linear_combination -hsum
+
 /-- Every abelian relation `α` of `constCrossRatioWeb C p ...` comes from univariate analytic
 germs `(r, s)` at `0` solving `IsConstCrossRatioPDE C p r s`. -/
 theorem exists_pde_of_mem_abelianRelationSpace {C : 𝕜} {p : 𝕜 × 𝕜 → 𝕜}
@@ -702,6 +772,7 @@ theorem exists_pde_of_mem_abelianRelationSpace {C : 𝕜} {p : 𝕜 × 𝕜 → 
     hα₁.trans (Filter.Germ.coe_eq.mpr (hu₁_eq.mono fun q hq ↦ by dsimp only; rw [hq])),
     hα₂.trans (Filter.Germ.coe_eq.mpr hu₂_form.symm),
     hα₃.trans (Filter.Germ.coe_eq.mpr (hu₂₃_eq.mono fun q hq ↦ by dsimp only; rw [hq.2]))⟩
+
 /-- Analytic univariate functions `(r, s)` at `0` solving `IsConstCrossRatioPDE C p r s` determine
 an abelian relation of `constCrossRatioWeb C p ...`. -/
 theorem abelianRelation_of_isConstCrossRatioPDE {C : 𝕜} {p : 𝕜 × 𝕜 → 𝕜}
@@ -750,6 +821,7 @@ theorem abelianRelation_of_isConstCrossRatioPDE {C : 𝕜} {p : 𝕜 × 𝕜 →
       ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply,
       dxForm_apply, dyForm_apply, mkOneForm_apply, Pi.neg_apply, smul_eq_mul]
     field_simp [hpq, h1C]; ring
+
 /-- Canonical `𝕜`-linear equivalence between the abelian relation space of
 `constCrossRatioWeb C p ...` and `constCrossRatioPDESpace C p`. -/
 def constCrossRatioAbelianEquivPDE (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
@@ -829,6 +901,7 @@ def constCrossRatioAbelianEquivPDE (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
       abelianRelation_of_isConstCrossRatioPDE hp hp0 hC0 hC1 hr hs hpde⟩, Subtype.ext ?_⟩
     rw [hg]; exact Prod.ext (Filter.Germ.coe_eq.mpr (.of_forall fun _ ↦ by simp [coeffX_def]))
       (Filter.Germ.coe_eq.mpr (.of_forall fun _ ↦ by simp [coeffY_def]))
+
 /-- Scaling `(r, s) ↦ (r, (C / D) • s)` maps `IsConstCrossRatioPDE C p` to `D` when `D ≠ 0`. -/
 theorem IsConstCrossRatioPDE.scale_snd {C D : 𝕜} {p : 𝕜 × 𝕜 → 𝕜} {r s : 𝕜 → 𝕜} (hD0 : D ≠ 0)
     (h : IsConstCrossRatioPDE C p r s) : IsConstCrossRatioPDE D p r ((C / D) • s) := by
@@ -839,6 +912,7 @@ theorem IsConstCrossRatioPDE.scale_snd {C D : 𝕜} {p : 𝕜 × 𝕜 → 𝕜} 
       = deriv r q.1 * p q - r q.1 * partialX p q +
           (D * (C / D)) * (deriv s q.2 * p q ^ 3 + s q.2 * p q ^ 2 * partialY p q) := by ring
     _ = 0 := by rw [mul_div_cancel₀ C hD0]; exact hq
+
 /-- Linear equivalence `constCrossRatioPDESpace C p ≃ₗ[𝕜] constCrossRatioPDESpace D p` given by
 `(r, s) ↦ (r, (C / D) • s)` for nonzero `C` and `D`. -/
 def constCrossRatioPDESpaceEquiv {C D : 𝕜} (hC0 : C ≠ 0) (hD0 : D ≠ 0) (p : 𝕜 × 𝕜 → 𝕜) :
@@ -855,14 +929,17 @@ def constCrossRatioPDESpaceEquiv {C D : 𝕜} (hC0 : C ≠ 0) (hD0 : D ≠ 0) (p
     dsimp only; rw [smul_smul, show D / C * (C / D) = 1 by field_simp [hC0, hD0], one_smul]
   right_inv g := Subtype.ext <| Prod.ext rfl <| by
     dsimp only; rw [smul_smul, show C / D * (D / C) = 1 by field_simp [hC0, hD0], one_smul]
+
 @[simp, grind =] theorem constCrossRatioPDESpaceEquiv_apply_coe {C D : 𝕜} (hC0 : C ≠ 0)
     (hD0 : D ≠ 0) (p : 𝕜 × 𝕜 → 𝕜) (g : constCrossRatioPDESpace C p) :
     ((constCrossRatioPDESpaceEquiv hC0 hD0 p g : constCrossRatioPDESpace D p) :
       Filter.Germ (𝓝 (0 : 𝕜)) 𝕜 × Filter.Germ (𝓝 (0 : 𝕜)) 𝕜) = (g.1.1, (C / D) • g.1.2) := by rfl
+
 @[simp, grind =] theorem constCrossRatioPDESpaceEquiv_symm_apply_coe {C D : 𝕜} (hC0 : C ≠ 0)
     (hD0 : D ≠ 0) (p : 𝕜 × 𝕜 → 𝕜) (g : constCrossRatioPDESpace D p) :
     (((constCrossRatioPDESpaceEquiv hC0 hD0 p).symm g : constCrossRatioPDESpace C p) :
       Filter.Germ (𝓝 (0 : 𝕜)) 𝕜 × Filter.Germ (𝓝 (0 : 𝕜)) 𝕜) = (g.1.1, (D / C) • g.1.2) := by rfl
+
 /-- Canonical `𝕜`-linear equivalence between the abelian relation spaces of `W_C` and `W_D`. -/
 def constCrossRatioAbelianRelationEquiv (C D : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
     (hp : AnalyticAt 𝕜 p (0, 0)) (hp0 : p (0, 0) ≠ 0)
@@ -872,12 +949,14 @@ def constCrossRatioAbelianRelationEquiv (C D : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
   (constCrossRatioAbelianEquivPDE C p hp hp0 hC0 hC1).trans <|
     (constCrossRatioPDESpaceEquiv hC0 hD0 p).trans
       (constCrossRatioAbelianEquivPDE D p hp hp0 hD0 hD1).symm
+
 /-- The rank of `constCrossRatioWeb C p` equals `finrank 𝕜 (constCrossRatioPDESpace C p)`. -/
 theorem rank_constCrossRatioWeb_eq_finrank_pde (C : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
     (hp : AnalyticAt 𝕜 p (0, 0)) (hp0 : p (0, 0) ≠ 0) (hC0 : C ≠ 0) (hC1 : C ≠ 1) :
     (constCrossRatioWeb C p hp hp0 hC0 hC1).rank =
       Module.finrank 𝕜 (constCrossRatioPDESpace C p) := by
   rw [rank_def, (constCrossRatioAbelianEquivPDE C p hp hp0 hC0 hC1).finrank_eq]
+
 /-- Independence of the web rank of `W_C` from the constant cross-ratio `C ∉ {0, 1}`. -/
 theorem rank_constCrossRatioWeb_eq (C D : 𝕜) (p : 𝕜 × 𝕜 → 𝕜)
     (hp : AnalyticAt 𝕜 p (0, 0)) (hp0 : p (0, 0) ≠ 0)
@@ -927,6 +1006,7 @@ private lemma eq_affine_eventually_of_deriv_eq_const {f : 𝕜 → 𝕜} {m : �
     simp [hd0]
   exact (eq_const_eventually_of_fderiv_eq_zero hF_an hF_fd).mono fun z hz ↦ by
     dsimp only [F] at hz; linear_combination hz
+
 /-- Analytic solutions `(r, s)` of `IsConstCrossRatioPDE C (fun _ ↦ 1) r s` (`C ≠ 0`) are locally
 affine of the form `(r 0 + c x, s 0 - (c / C) y)`. -/
 theorem isConstCrossRatioPDE_const_one_iff_affine {C : 𝕜} (hC0 : C ≠ 0) {r s : 𝕜 → 𝕜}
@@ -956,6 +1036,7 @@ theorem isConstCrossRatioPDE_const_one_iff_affine {C : 𝕜} (hC0 : C ≠ 0) {r 
     simp only [hdr, hds, partialX_def, partialY_def, deriv_const', Pi.zero_apply, mul_zero,
       sub_zero, add_zero, mul_one, one_pow]
     rw [mul_neg, mul_div_cancel₀ _ hC0, add_neg_cancel]
+
 /-- Linear equivalence `constCrossRatioPDESpace C (fun _ ↦ 1) ≃ₗ[𝕜] (Fin 3 → 𝕜)`. -/
 def constCrossRatioPDESpaceConstOneEquiv (C : 𝕜) (hC0 : C ≠ 0) :
     constCrossRatioPDESpace C (fun _ ↦ 1) ≃ₗ[𝕜] (Fin 3 → 𝕜) := by
@@ -998,6 +1079,7 @@ def constCrossRatioPDESpaceConstOneEquiv (C : 𝕜) (hC0 : C ≠ 0) :
     obtain ⟨c, hr_lin, hs_lin⟩ := (isConstCrossRatioPDE_const_one_iff_affine hC0 hr hs).mp hpde
     exact ⟨![r 0, s 0, c], Subtype.ext <| hg ▸ Prod.ext
       (Filter.Germ.coe_eq.mpr hr_lin.symm) (Filter.Germ.coe_eq.mpr hs_lin.symm)⟩
+
 /-- Positive witness: `(dx, dy, dy - dx, dy - C dx)` has rank `3` for every `C ∉ {0, 1}`. -/
 theorem rank_constCrossRatioWeb_const_one (C : 𝕜) (hC0 : C ≠ 0) (hC1 : C ≠ 1)
     (hp : AnalyticAt 𝕜 (fun _ : 𝕜 × 𝕜 ↦ (1 : 𝕜)) (0, 0) := analyticAt_const)
@@ -1005,11 +1087,13 @@ theorem rank_constCrossRatioWeb_const_one (C : 𝕜) (hC0 : C ≠ 0) (hC1 : C �
     (constCrossRatioWeb C (fun _ ↦ 1) hp hp0 hC0 hC1).rank = 3 := by
   rw [rank_constCrossRatioWeb_eq_finrank_pde,
     (constCrossRatioPDESpaceConstOneEquiv C hC0).finrank_eq, Module.finrank_fin_fun]
+
 @[simp, grind =] theorem crossRatio_nonConstCrossRatioWeb (q : 𝕜 × 𝕜) :
     (nonConstCrossRatioWeb 𝕜).crossRatio q = 2 + q.1 := by
   rw [crossRatio_def]; change crossRatioForm (dxForm 𝕜 q) (dyForm 𝕜 q)
     (mkOneForm (fun _ ↦ -1) (fun _ ↦ 1) q) (mkOneForm (fun r ↦ -(2 + r.1)) (fun _ ↦ 1) q) = 2 + q.1
   rw [crossRatioForm_dxForm_dyForm_mkOneForm]; ring
+
 /-- Negative witness: `nonConstCrossRatioWeb 𝕜` does not have constant cross-ratio for any `C`. -/
 theorem not_hasConstCrossRatio_example (C : 𝕜) :
     ¬ (nonConstCrossRatioWeb 𝕜).HasConstCrossRatio C := by
@@ -1018,6 +1102,7 @@ theorem not_hasConstCrossRatio_example (C : 𝕜) :
     (continuous_id.prodMk continuous_const).continuousAt.tendsto.eventually h
   simp only [crossRatio_nonConstCrossRatioWeb] at hsl
   have hd := hsl.deriv_eq; rw [deriv_const_add, deriv_id'', deriv_const] at hd; exact one_ne_zero hd
+
 theorem not_isHarmonic_nonConstCrossRatioWeb : ¬ (nonConstCrossRatioWeb 𝕜).IsHarmonic :=
   not_hasConstCrossRatio_example (-1)
 end Witnesses

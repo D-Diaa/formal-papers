@@ -911,10 +911,13 @@ theorem rowVecFinTwoEquiv_def (A : Matrix (Fin 2) (Fin 2) R) :
 
 @[simp, grind =] theorem rowVecFinTwoEquiv_apply_zero (A : Matrix (Fin 2) (Fin 2) R) :
     rowVecFinTwoEquiv A 0 = A 0 0 := by rfl
+
 @[simp, grind =] theorem rowVecFinTwoEquiv_apply_one (A : Matrix (Fin 2) (Fin 2) R) :
     rowVecFinTwoEquiv A 1 = A 0 1 := by rfl
+
 @[simp, grind =] theorem rowVecFinTwoEquiv_apply_two (A : Matrix (Fin 2) (Fin 2) R) :
     rowVecFinTwoEquiv A 2 = A 1 0 := by rfl
+
 @[simp, grind =] theorem rowVecFinTwoEquiv_apply_three (A : Matrix (Fin 2) (Fin 2) R) :
     rowVecFinTwoEquiv A 3 = A 1 1 := by rfl
 

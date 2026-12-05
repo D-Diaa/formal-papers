@@ -60,29 +60,35 @@ variable {F V W : Type*} [DivisionRing F] [AddCommGroup V] [Module F V]
 
 /-- The *rank weight* $w_{\mathrm{R}}(c) = \dim_F \mathrm{im}(c)$ of $c : V \to_F W$. -/
 @[expose] noncomputable def rankWeight (c : V →ₗ[F] W) : ℕ := Module.finrank F (LinearMap.range c)
+
 theorem rankWeight_def (c : V →ₗ[F] W) :
     rankWeight c = Module.finrank F (LinearMap.range c) := rfl
 
 /-- The *rank distance* $d_{\mathrm{R}}(c, c') = w_{\mathrm{R}}(c - c')$ on $V \to_F W$. -/
 @[expose] noncomputable def rankDist (c c' : V →ₗ[F] W) : ℕ := rankWeight (c - c')
+
 theorem rankDist_def (c c' : V →ₗ[F] W) : rankDist c c' = rankWeight (c - c') := rfl
 
 @[simp, grind =] theorem rankWeight_zero : rankWeight (0 : V →ₗ[F] W) = 0 := by
   rw [rankWeight_def, LinearMap.range_zero, finrank_bot]
+
 @[simp, grind =] theorem rankWeight_neg (c : V →ₗ[F] W) : rankWeight (-c) = rankWeight c := by
   have hrng : LinearMap.range (-c) = LinearMap.range c := by
     ext y; simp only [LinearMap.mem_range, LinearMap.neg_apply]
     exact ⟨fun ⟨x, hx⟩ ↦ ⟨-x, by simpa using hx⟩, fun ⟨x, hx⟩ ↦ ⟨-x, by simpa using hx⟩⟩
   rw [rankWeight_def, rankWeight_def, hrng]
+
 @[simp, grind =] theorem rankDist_self (c : V →ₗ[F] W) : rankDist c c = 0 := by
   rw [rankDist_def, sub_self, rankWeight_zero]
 
 /-- Symmetry of `PaperLib.LinearMap.rankDist`. -/
 theorem rankDist_comm (c c' : V →ₗ[F] W) : rankDist c c' = rankDist c' c := by
   rw [rankDist_def, rankDist_def, ← neg_sub, rankWeight_neg]
+
 @[simp, grind =] theorem rankDist_zero_right (c : V →ₗ[F] W) :
     rankDist c 0 = rankWeight c := by
   rw [rankDist_def, sub_zero]
+
 @[simp, grind =] theorem rankDist_zero_left (c : V →ₗ[F] W) :
     rankDist (0 : V →ₗ[F] W) c = rankWeight c := by rw [rankDist_comm, rankDist_zero_right]
 
@@ -156,20 +162,26 @@ variable {F V W : Type*} [DivisionRing F] [AddCommGroup V] [Module F V]
 
 /-- Zero linear map in `RankMetricHom`. -/
 instance instZero : Zero (RankMetricHom F V W) := ⟨⟨0⟩⟩
+
 /-- Addition of linear maps in `RankMetricHom`. -/
 instance instAdd : Add (RankMetricHom F V W) :=
   ⟨fun f g ↦ ⟨f.toLinearMap + g.toLinearMap⟩⟩
+
 /-- Negation of linear maps in `RankMetricHom`. -/
 instance instNeg : Neg (RankMetricHom F V W) := ⟨fun f ↦ ⟨-f.toLinearMap⟩⟩
+
 /-- Subtraction of linear maps in `RankMetricHom`. -/
 instance instSub : Sub (RankMetricHom F V W) :=
   ⟨fun f g ↦ ⟨f.toLinearMap - g.toLinearMap⟩⟩
 
 @[simp, grind =] theorem toLinearMap_zero : (0 : RankMetricHom F V W).toLinearMap = 0 := rfl
+
 @[simp, grind =] theorem toLinearMap_add (f g : RankMetricHom F V W) :
     (f + g).toLinearMap = f.toLinearMap + g.toLinearMap := rfl
+
 @[simp, grind =] theorem toLinearMap_neg (f : RankMetricHom F V W) :
     (-f).toLinearMap = -f.toLinearMap := rfl
+
 @[simp, grind =] theorem toLinearMap_sub (f g : RankMetricHom F V W) :
     (f - g).toLinearMap = f.toLinearMap - g.toLinearMap := rfl
 
@@ -214,6 +226,7 @@ variable {μ ν F : Type*} [Field F] [Fintype ν]
 /-- The *matrix support* (column space) $\mathrm{Supp}(M) = \mathrm{im}(M) \le F^\mu$ of a matrix
 $M \in M_{\mu \times \nu}(F)$. -/
 @[expose] def matrixSupport (M : Matrix μ ν F) : Submodule F (μ → F) := LinearMap.range M.mulVecLin
+
 theorem matrixSupport_def (M : Matrix μ ν F) : matrixSupport M = LinearMap.range M.mulVecLin := rfl
 
 /-- `PaperLib.RankMetric.matrixSupport M` equals the $F$-linear span of the columns of $M$. -/
@@ -223,8 +236,10 @@ theorem matrixSupport_eq_span_col (M : Matrix μ ν F) :
 /-- The $F$-dimension of `PaperLib.RankMetric.matrixSupport M` equals `M.rank`. -/
 @[simp] theorem finrank_matrixSupport (M : Matrix μ ν F) :
     Module.finrank F (matrixSupport M) = M.rank := rfl
+
 @[simp, grind =] theorem matrixSupport_zero : matrixSupport (0 : Matrix μ ν F) = ⊥ := by
   rw [matrixSupport_def, Matrix.mulVecLin_zero, LinearMap.range_zero]
+
 @[simp, grind =] theorem matrixSupport_neg (M : Matrix μ ν F) :
     matrixSupport (-M) = matrixSupport M := by
   ext y
@@ -269,8 +284,10 @@ column vector in the basis $b$. -/
 
 theorem coordMatrixEquiv_def (b : _root_.Module.Basis μ F K) (ν : Type*) (v : ν → K) :
     coordMatrixEquiv b ν v = Matrix.of fun r j ↦ b.repr (v j) r := rfl
+
 @[simp, grind =] theorem coordMatrixEquiv_apply (b : _root_.Module.Basis μ F K) (ν : Type*)
     (v : ν → K) (r : μ) (j : ν) : coordMatrixEquiv b ν v r j = b.repr (v j) r := rfl
+
 @[simp, grind =] theorem coordMatrixEquiv_symm_apply (b : _root_.Module.Basis μ F K) (ν : Type*)
     (M : Matrix μ ν F) (j : ν) :
     (coordMatrixEquiv b ν).symm M j = b.equivFun.symm (M.col j) := rfl
@@ -280,9 +297,11 @@ $M_{\mu \times \nu}(F)$ induced by `PaperLib.Module.Basis.coordMatrixEquiv`. -/
 @[expose] noncomputable def coordMatrixSubmoduleOrderIso (b : _root_.Module.Basis μ F K)
     (ν : Type*) : Submodule F (ν → K) ≃o Submodule F (Matrix μ ν F) :=
   Submodule.orderIsoMapComap (coordMatrixEquiv b ν)
+
 @[simp, grind =] theorem coordMatrixSubmoduleOrderIso_apply (b : _root_.Module.Basis μ F K)
     (ν : Type*) (C : Submodule F (ν → K)) :
     coordMatrixSubmoduleOrderIso b ν C = C.map (coordMatrixEquiv b ν).toLinearMap := rfl
+
 @[simp, grind =] theorem coordMatrixSubmoduleOrderIso_symm_apply (b : _root_.Module.Basis μ F K)
     (ν : Type*) (D : Submodule F (Matrix μ ν F)) :
     (coordMatrixSubmoduleOrderIso b ν).symm D = D.comap (coordMatrixEquiv b ν).toLinearMap := rfl
@@ -305,6 +324,7 @@ variable (F : Type*) {K ν : Type*} [Semiring F] [AddCommMonoid K] [Module F K]
 /-- The *rank support* $\mathrm{Supp}_F(v) = \mathrm{span}_F \{v_j \mid j \in \nu\} \le K$ of a
 vector $v : \nu \to K$ over $F$. -/
 @[expose] def vecRankSupport (v : ν → K) : Submodule F K := Submodule.span F (Set.range v)
+
 theorem vecRankSupport_def (v : ν → K) : vecRankSupport F v = Submodule.span F (Set.range v) := rfl
 
 variable {F} in
@@ -320,6 +340,7 @@ theorem apply_mem_vecRankSupport (v : ν → K) (j : ν) : v j ∈ vecRankSuppor
   rcases isEmpty_or_nonempty ν with hν | hν
   · rw [vecRankSupport_def, Set.range_eq_empty, Submodule.span_empty]
   · rw [vecRankSupport_def, Set.range_zero, Submodule.span_zero_singleton]
+
 variable {F} in
 @[simp, grind =] theorem vecRankSupport_eq_bot_iff {v : ν → K} :
     vecRankSupport F v = ⊥ ↔ v = 0 := by
@@ -358,15 +379,18 @@ variable (F : Type*) {K ν : Type*} [DivisionRing F] [AddCommGroup K] [Module F 
 
 /-- The *vector rank weight* $w_{\mathrm{R}}(v) = \dim_F \mathrm{Supp}_F(v)$ of $v : \nu \to K$. -/
 @[expose] noncomputable def vecRankWeight (v : ν → K) : ℕ := Module.finrank F (vecRankSupport F v)
+
 theorem vecRankWeight_def (v : ν → K) :
     vecRankWeight F v = Module.finrank F (vecRankSupport F v) := rfl
 
 /-- The *vector rank distance* $d_{\mathrm{R}}(v, w) = w_{\mathrm{R}}(v - w)$ over $F$. -/
 @[expose] noncomputable def vecRankDist (v w : ν → K) : ℕ := vecRankWeight F (v - w)
+
 theorem vecRankDist_def (v w : ν → K) : vecRankDist F v w = vecRankWeight F (v - w) := rfl
 
 @[simp, grind =] theorem vecRankWeight_zero : vecRankWeight F (0 : ν → K) = 0 := by
   rw [vecRankWeight_def, vecRankSupport_zero, finrank_bot]
+
 @[simp, grind =] theorem vecRankWeight_neg (v : ν → K) :
     vecRankWeight F (-v) = vecRankWeight F v := by
   rw [vecRankWeight_def, vecRankSupport_neg, ← vecRankWeight_def]
@@ -376,12 +400,14 @@ variable {F} in
 theorem vecRankWeight_smul_of_ne_zero {a : F} (ha : a ≠ 0) (v : ν → K) :
     vecRankWeight F (a • v) = vecRankWeight F v := by
   rw [vecRankWeight_def, vecRankSupport_smul_of_ne_zero ha, ← vecRankWeight_def]
+
 @[simp, grind =] theorem vecRankDist_self (v : ν → K) : vecRankDist F v v = 0 := by
   rw [vecRankDist_def, sub_self, vecRankWeight_zero]
 
 /-- Symmetry of `PaperLib.Submodule.vecRankDist`. -/
 theorem vecRankDist_comm (v w : ν → K) : vecRankDist F v w = vecRankDist F w v := by
   rw [vecRankDist_def, vecRankDist_def, ← neg_sub, vecRankWeight_neg]
+
 @[simp, grind =] theorem linearCombination_rankWeight [Fintype ν] (v : ν → K) :
     PaperLib.LinearMap.rankWeight (Fintype.linearCombination F v) = vecRankWeight F v := by
   rw [PaperLib.LinearMap.rankWeight_def, Fintype.range_linearCombination, vecRankWeight_def,
@@ -556,19 +582,23 @@ variable [Fintype α]
 block family of $F$-linear maps $c : \prod_{i \in \alpha} (V \to_F W_i)$. -/
 @[expose] noncomputable def sumRankWeight (c : ∀ i : α, V →ₗ[F] W i) : ℕ :=
   ∑ i : α, rankWeight (c i)
+
 theorem sumRankWeight_def (c : ∀ i : α, V →ₗ[F] W i) :
     sumRankWeight c = ∑ i : α, rankWeight (c i) := rfl
 
 /-- The *sum-rank distance* $d_{\mathrm{SR}}(c, c') = w_{\mathrm{SR}}(c - c')$ between block
 families of $F$-linear maps. -/
 @[expose] noncomputable def sumRankDist (c c' : ∀ i : α, V →ₗ[F] W i) : ℕ := sumRankWeight (c - c')
+
 theorem sumRankDist_def (c c' : ∀ i : α, V →ₗ[F] W i) :
     sumRankDist c c' = sumRankWeight (c - c') := rfl
 
 @[simp, grind =] theorem sumRankWeight_zero : sumRankWeight (0 : ∀ i : α, V →ₗ[F] W i) = 0 := by
   simp [sumRankWeight_def]
+
 @[simp, grind =] theorem sumRankWeight_neg (c : ∀ i : α, V →ₗ[F] W i) :
     sumRankWeight (-c) = sumRankWeight c := by simp [sumRankWeight_def]
+
 @[simp, grind =] theorem sumRankDist_self (c : ∀ i : α, V →ₗ[F] W i) : sumRankDist c c = 0 := by
   rw [sumRankDist_def, sub_self, sumRankWeight_zero]
 
@@ -656,17 +686,23 @@ variable {F α V : Type*} {W : α → Type*} [DivisionRing F] [AddCommGroup V] [
 
 /-- Zero block linear-map family in `SumRankHom`. -/
 instance instZero : Zero (SumRankHom F α V W) := ⟨⟨0⟩⟩
+
 /-- Addition in `SumRankHom`. -/
 instance instAdd : Add (SumRankHom F α V W) := ⟨fun f g ↦ ⟨f.toBlock + g.toBlock⟩⟩
+
 /-- Negation in `SumRankHom`. -/
 instance instNeg : Neg (SumRankHom F α V W) := ⟨fun f ↦ ⟨-f.toBlock⟩⟩
+
 /-- Subtraction in `SumRankHom`. -/
 instance instSub : Sub (SumRankHom F α V W) := ⟨fun f g ↦ ⟨f.toBlock - g.toBlock⟩⟩
 
 @[simp, grind =] theorem toBlock_zero : (0 : SumRankHom F α V W).toBlock = 0 := rfl
+
 @[simp, grind =] theorem toBlock_add (f g : SumRankHom F α V W) :
     (f + g).toBlock = f.toBlock + g.toBlock := rfl
+
 @[simp, grind =] theorem toBlock_neg (f : SumRankHom F α V W) : (-f).toBlock = -f.toBlock := rfl
+
 @[simp, grind =] theorem toBlock_sub (f g : SumRankHom F α V W) :
     (f - g).toBlock = f.toBlock - g.toBlock := rfl
 
@@ -716,6 +752,7 @@ variable [Fintype α]
 of a block vector $c : \prod_{i \in \alpha} (\nu_i \to K)$ over $F$. -/
 @[expose] noncomputable def sumRankVecWeight (c : ∀ i : α, ν i → K) : ℕ :=
   ∑ i : α, vecRankWeight F (c i)
+
 theorem sumRankVecWeight_def (c : ∀ i : α, ν i → K) :
     sumRankVecWeight F c = ∑ i : α, vecRankWeight F (c i) := rfl
 
@@ -723,13 +760,16 @@ theorem sumRankVecWeight_def (c : ∀ i : α, ν i → K) :
 block vectors over $F$. -/
 @[expose] noncomputable def sumRankVecDist (c c' : ∀ i : α, ν i → K) : ℕ :=
   sumRankVecWeight F (c - c')
+
 theorem sumRankVecDist_def (c c' : ∀ i : α, ν i → K) :
     sumRankVecDist F c c' = sumRankVecWeight F (c - c') := rfl
 
 @[simp, grind =] theorem sumRankVecWeight_zero :
     sumRankVecWeight F (0 : ∀ i : α, ν i → K) = 0 := by simp [sumRankVecWeight_def]
+
 @[simp, grind =] theorem sumRankVecWeight_neg (c : ∀ i : α, ν i → K) :
     sumRankVecWeight F (-c) = sumRankVecWeight F c := by simp [sumRankVecWeight_def]
+
 @[simp, grind =] theorem sumRankVecDist_self (c : ∀ i : α, ν i → K) : sumRankVecDist F c c = 0 := by
   rw [sumRankVecDist_def, sub_self, sumRankVecWeight_zero]
 

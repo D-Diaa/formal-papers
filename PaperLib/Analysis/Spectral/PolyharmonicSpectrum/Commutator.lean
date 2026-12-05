@@ -86,33 +86,43 @@ section AffineCoordBasic
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The affine coordinate functional `ℓ(x) = ⟪q, x - a⟫_ℝ` on a real inner product space `E`. -/
 def affineCoord (q a x : E) : ℝ := ⟪q, x - a⟫_ℝ
+
 /-- Definitional unfolding of `affineCoord`. -/
 theorem affineCoord_def (q a x : E) : affineCoord q a x = ⟪q, x - a⟫_ℝ := by rw [affineCoord]
+
 private lemma affineCoord_eq_innerSL_sub (q a x : E) :
     affineCoord q a x = innerSL ℝ q x - ⟪q, a⟫_ℝ := by simp [affineCoord, inner_sub_right]
+
 /-- The affine coordinate functional `x ↦ ⟪q, x - a⟫_ℝ` is smooth (`C^∞`). -/
 theorem contDiff_affineCoord (q a : E) : ContDiff ℝ ∞ (affineCoord q a) := by
   rw [funext (affineCoord_eq_innerSL_sub q a)]; exact (innerSL ℝ q).contDiff.sub contDiff_const
+
 private lemma hasFDerivAt_affineCoord (q a x : E) :
     HasFDerivAt (affineCoord q a) (innerSL ℝ q) x := by
   rw [funext (affineCoord_eq_innerSL_sub q a)]; exact (innerSL ℝ q).hasFDerivAt.sub_const ⟪q, a⟫_ℝ
+
 /-- The Fréchet derivative of `affineCoord q a` at every point `x` is `innerSL ℝ q`. -/
 @[simp] theorem fderiv_affineCoord (q a x : E) :
     fderiv ℝ (affineCoord q a) x = innerSL ℝ q := (hasFDerivAt_affineCoord q a x).fderiv
+
 /-- The directional derivative of `affineCoord q a` at `x` in direction `v` equals `⟪q, v⟫_ℝ`. -/
 @[simp] theorem lineDeriv_affineCoord (q a x v : E) :
     lineDeriv ℝ (affineCoord q a) x v = ⟪q, v⟫_ℝ :=
   ((hasFDerivAt_affineCoord q a x).hasLineDerivAt v).lineDeriv
+
 /-- Continuous linear multiplication `φ ↦ (x ↦ ⟪q, x - a⟫_ℝ * φ x)` on `𝓓(Ω, ℝ)`. -/
 def affineCoordMulTest (Ω : Opens E) (q a : E) : 𝓓(Ω, ℝ) →L[ℝ] 𝓓(Ω, ℝ) :=
   TestFunction.smulLeftCLM (contDiff_affineCoord q a)
+
 /-- Pointwise evaluation of `affineCoordMulTest`. -/
 @[simp] theorem affineCoordMulTest_apply {Ω : Opens E} (q a : E) (φ : 𝓓(Ω, ℝ)) (x : E) :
     affineCoordMulTest Ω q a φ x = ⟪q, x - a⟫_ℝ * φ x := by simp [affineCoordMulTest, affineCoord]
+
 /-- Coercion of `affineCoordMulTest Ω q a φ` to a function `E → ℝ`. -/
 theorem coe_affineCoordMulTest {Ω : Opens E} (q a : E) (φ : 𝓓(Ω, ℝ)) :
     (affineCoordMulTest Ω q a φ : E → ℝ) = fun x ↦ ⟪q, x - a⟫_ℝ * φ x :=
   funext (affineCoordMulTest_apply q a φ)
+
 /-- Product rule for directional derivatives of `affineCoordMulTest`:
 `∂_v (ℓ φ) = ℓ (∂_v φ) + ⟪q, v⟫_ℝ • φ`. -/
 theorem lineDerivCLM_affineCoordMulTest {Ω : Opens E} (q a v : E) (φ : 𝓓(Ω, ℝ)) :
@@ -126,18 +136,23 @@ theorem lineDerivCLM_affineCoordMulTest {Ω : Opens E} (q a v : E) (φ : 𝓓(Ω
   rw [TestFunction.lineDerivCLM_apply_of_le le_top, TestFunction.lineDerivCLM_apply_of_le le_top,
     coe_affineCoordMulTest]
   simpa [affineCoord, smul_eq_mul] using h
+
 private lemma affineCoordMulTest_zero_left {Ω : Opens E} (a : E) (φ : 𝓓(Ω, ℝ)) :
     affineCoordMulTest Ω 0 a φ = 0 := by ext x; simp
+
 private lemma affineCoordMulTest_add_left {Ω : Opens E} (q₁ q₂ a : E) (φ : 𝓓(Ω, ℝ)) :
     affineCoordMulTest Ω (q₁ + q₂) a φ =
       affineCoordMulTest Ω q₁ a φ + affineCoordMulTest Ω q₂ a φ := by
   ext x; simp [inner_add_left, add_mul]
+
 private lemma affineCoordMulTest_smul_left {Ω : Opens E} (c : ℝ) (q a : E) (φ : 𝓓(Ω, ℝ)) :
     affineCoordMulTest Ω (c • q) a φ = c • affineCoordMulTest Ω q a φ := by
   ext x; simp [inner_smul_left, mul_assoc]
+
 private lemma affineCoordMulTest_sub_origin {Ω : Opens E} (q a : E) (φ : 𝓓(Ω, ℝ)) :
     affineCoordMulTest Ω q a φ = affineCoordMulTest Ω q 0 φ - ⟪q, a⟫_ℝ • φ := by
   ext x; simp [inner_sub_right, sub_mul]
+
 private lemma norm_add_sq_le (u v : E) : ‖u + v‖ ^ 2 ≤ 2 * ‖u‖ ^ 2 + 2 * ‖v‖ ^ 2 := by
   have hsub : 0 ≤ ‖u - v‖ ^ 2 := sq_nonneg _
   rw [← real_inner_self_eq_norm_sq] at hsub ⊢
@@ -146,6 +161,7 @@ private lemma norm_add_sq_le (u v : E) : ‖u + v‖ ^ 2 ≤ 2 * ‖u‖ ^ 2 + 2
   rw [inner_sub_left, inner_sub_right, inner_sub_right, real_inner_comm v u,
     real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq] at hsub
   linarith
+
 private lemma affineCoord_sq_le_diam_sq {Ω : Opens E} (hΩ : Bornology.IsBounded (Ω : Set E))
     (q a : E) (φ : 𝓓(Ω, ℝ)) {x : E} (hx : x ∈ tsupport (φ : E → ℝ)) :
     ⟪q, x - a⟫_ℝ ^ 2 ≤ Metric.diam (insert a (Ω : Set E)) ^ 2 * ‖q‖ ^ 2 := by
@@ -166,6 +182,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 /-- The gradient of `affineCoord q a` at every point `x` equals `q`. -/
 @[simp] theorem gradient_affineCoord (q a x : E) : ∇ (affineCoord q a) x = q :=
   ext_inner_right ℝ fun v ↦ by rw [inner_gradient_left, fderiv_affineCoord, innerSL_apply_apply]
+
 private lemma gradient_affineCoord_mul {g : E → ℝ} {x : E} (q a : E)
     (hg : DifferentiableAt ℝ g x) :
     ∇ (fun y ↦ ⟪q, y - a⟫_ℝ * g y) x = ⟪q, x - a⟫_ℝ • ∇ g x + g x • q := by
@@ -194,6 +211,7 @@ private lemma coe_iterate_laplacianCLM (m : ℕ) (φ : 𝓓(Ω, ℝ)) :
   | zero => rfl
   | succ m ih => ext x; rw [Function.iterate_succ_apply', TestFunction.laplacianCLM_apply, ih,
       ← iteratedLaplacian_succ]
+
 private lemma lineDerivCLM_iterate_laplacianCLM (m : ℕ) (v : E) (φ : 𝓓(Ω, ℝ)) :
     TestFunction.lineDerivCLM ℝ v ((LineDeriv.laplacianCLM ℝ E 𝓓(Ω, ℝ))^[m] φ) =
       (LineDeriv.laplacianCLM ℝ E 𝓓(Ω, ℝ))^[m] (TestFunction.lineDerivCLM ℝ v φ) := by
@@ -203,6 +221,7 @@ private lemma lineDerivCLM_iterate_laplacianCLM (m : ℕ) (v : E) (φ : 𝓓(Ω,
     simp only [Function.iterate_succ_apply']
     rw [← TestFunction.lineDerivOp_eq_lineDerivCLM ℝ, TestFunction.lineDerivOp_laplacianCLM,
       TestFunction.lineDerivOp_eq_lineDerivCLM ℝ, ih]
+
 private lemma laplacianCLM_affineCoordMulTest (q a : E) (φ : 𝓓(Ω, ℝ)) :
     LineDeriv.laplacianCLM ℝ E 𝓓(Ω, ℝ) (affineCoordMulTest Ω q a φ) =
       affineCoordMulTest Ω q a (LineDeriv.laplacianCLM ℝ E 𝓓(Ω, ℝ) φ) +
@@ -217,6 +236,7 @@ private lemma laplacianCLM_affineCoordMulTest (q a : E) (φ : 𝓓(Ω, ℝ)) :
   simp only [add_apply, smul_apply, affineCoordMulTest_apply, TestFunction.laplacianCLM_apply,
     affineCoord, smul_eq_mul]
   rw [← TestFunction.lineDerivOp_eq_lineDerivCLM ℝ, TestFunction.lineDerivOp_apply_eq_fderiv]
+
 private lemma iterate_laplacianCLM_affineCoordMulTest (m : ℕ) (q a : E) (φ : 𝓓(Ω, ℝ)) :
     (LineDeriv.laplacianCLM ℝ E 𝓓(Ω, ℝ))^[m + 1] (affineCoordMulTest Ω q a φ) =
       affineCoordMulTest Ω q a ((LineDeriv.laplacianCLM ℝ E 𝓓(Ω, ℝ))^[m + 1] φ) +
@@ -234,6 +254,7 @@ private lemma iterate_laplacianCLM_affineCoordMulTest (m : ℕ) (q a : E) (φ : 
       ← Function.iterate_succ_apply' (LineDeriv.laplacianCLM ℝ E 𝓓(Ω, ℝ)) m,
       add_assoc, ← add_smul]
     push_cast; congr 2; ring
+
 /-- **Exact commutator for `iteratedLaplacian` and affine coordinate multiplication**:
 `Δ^{m+1}(ℓ φ) = ℓ Δ^{m+1} φ + 2(m + 1) Δ^m (∂_q φ)`. -/
 theorem iteratedLaplacian_affineCoordMul (m : ℕ) (q a : E) (φ : 𝓓(Ω, ℝ)) (x : E) :
@@ -247,6 +268,7 @@ theorem iteratedLaplacian_affineCoordMul (m : ℕ) (q a : E) (φ : 𝓓(Ω, ℝ)
     congrFun (coe_iterate_laplacianCLM (m + 1) φ) x,
     congrFun (coe_iterate_laplacianCLM m (TestFunction.lineDerivCLM ℝ q φ)) x] at h
   exact h
+
 /-- **Exact commutator for `negIteratedLaplacian` and affine coordinate multiplication**:
 `(-Δ)^{m+1}(ℓ φ) = ℓ (-Δ)^{m+1} φ - 2(m + 1) (-Δ)^m (∂_q φ)`. -/
 theorem negIteratedLaplacian_affineCoordMul (m : ℕ) (q a : E) (φ : 𝓓(Ω, ℝ)) (x : E) :
@@ -257,11 +279,14 @@ theorem negIteratedLaplacian_affineCoordMul (m : ℕ) (q a : E) (φ : 𝓓(Ω, �
   rw [negIteratedLaplacian_def, negIteratedLaplacian_def, negIteratedLaplacian_def,
     iteratedLaplacian_affineCoordMul, pow_succ]
   ring
+
 private lemma polyharmonicGradSq_zero (u : E → ℝ) (x : E) :
     polyharmonicGradSq 0 u x = u x ^ 2 := by simpa using polyharmonicGradSq_two_mul 0 u x
+
 private lemma polyharmonicGradSq_one (u : E → ℝ) (x : E) :
     polyharmonicGradSq 1 u x = ‖∇ u x‖ ^ 2 := by
   simpa using polyharmonicGradSq_two_mul_add_one 0 u x
+
 private lemma mul_iteratedLaplacian_sq_le (hΩ : Bornology.IsBounded (Ω : Set E)) (m : ℕ)
     (q a : E) (φ : 𝓓(Ω, ℝ)) (x : E) :
     (⟪q, x - a⟫_ℝ * iteratedLaplacian m (φ : E → ℝ) x) ^ 2 ≤
@@ -275,6 +300,7 @@ private lemma mul_iteratedLaplacian_sq_le (hΩ : Bornology.IsBounded (Ω : Set E
       simpa only [iteratedLaplacian_zero_fun] using
         iteratedLaplacian_congr_nhds m (notMem_tsupport_iff_eventuallyEq.mp hx)
     simp [hev.self_of_nhds]
+
 private lemma smul_grad_iteratedLaplacian_sq_le (hΩ : Bornology.IsBounded (Ω : Set E)) (m : ℕ)
     (q a : E) (φ : 𝓓(Ω, ℝ)) (x : E) :
     ‖⟪q, x - a⟫_ℝ • ∇ (iteratedLaplacian m (φ : E → ℝ)) x‖ ^ 2 ≤
@@ -298,6 +324,7 @@ variable {E : Type*} [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpa
 private lemma integrable_mul_test (α β : 𝓓(Ω, ℝ)) :
     Integrable (fun x ↦ (α : E → ℝ) x * (β : E → ℝ) x) volume :=
   (α.continuous.mul β.continuous).integrable_of_hasCompactSupport α.hasCompactSupport.mul_right
+
 private lemma integral_mul_lineDerivCLM (v : E) (α β : 𝓓(Ω, ℝ)) :
     ∫ x, (α : E → ℝ) x * ((TestFunction.lineDerivCLM ℝ v β : 𝓓(Ω, ℝ)) : E → ℝ) x ∂volume =
       -∫ x, ((TestFunction.lineDerivCLM ℝ v α : 𝓓(Ω, ℝ)) : E → ℝ) x *
@@ -312,6 +339,7 @@ private lemma integral_mul_lineDerivCLM (v : E) (α β : 𝓓(Ω, ℝ)) :
   have hstep := hweak.integral_lineDeriv_smul_eq_neg_integral_smul α
   simp only [smul_eq_mul, TestFunction.coe_lineDerivCLM] at hstep ⊢
   linarith
+
 private lemma two_mul_polyharmonicTestForm_zero_affineCoordMulTest_lineDerivCLM
     (q a : E) (φ : 𝓓(Ω, ℝ)) :
     2 * polyharmonicTestForm Ω 0 (affineCoordMulTest Ω q a φ)
@@ -336,6 +364,7 @@ private lemma two_mul_polyharmonicTestForm_zero_affineCoordMulTest_lineDerivCLM
     rw [heq, integral_add (integrable_mul_test _ _) ((integrable_mul_test φ φ).const_mul _),
       integral_const_mul]
   linarith
+
 private lemma polyharmonicTestForm_succ_affineCoordMulTest_sub (m : ℕ) (q a : E) (φ : 𝓓(Ω, ℝ)) :
     polyharmonicTestForm Ω (m + 1) (affineCoordMulTest Ω q a φ) (affineCoordMulTest Ω q a φ) -
         polyharmonicTestForm Ω (m + 1) φ
@@ -356,6 +385,7 @@ private lemma polyharmonicTestForm_succ_affineCoordMulTest_sub (m : ℕ) (q a : 
   rw [← integral_sub hint1 hint2, ← integral_const_mul]
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   simp only [negIteratedLaplacian_affineCoordMul, affineCoordMulTest_apply]; ring
+
 private lemma two_mul_polyharmonicTestForm_succ_affineCoordMulTest_lineDerivCLM
     (s : ℕ) (q a : E) (φ : 𝓓(Ω, ℝ)) :
     2 * polyharmonicTestForm Ω (s + 1) (affineCoordMulTest Ω q a φ)
@@ -399,6 +429,7 @@ private lemma two_mul_polyharmonicTestForm_succ_affineCoordMulTest_lineDerivCLM
       integral_const_mul]
     simp only [χ, coe_negIteratedLaplacianTest]
   linarith
+
 /-- **Order-`1` test-function commutator identity**:
 `B₁(ℓ φ, ℓ φ) - B₁(φ, ℓ² φ) = ‖q‖² B₀(φ, φ)`. -/
 theorem polyharmonicTestForm_one_affineCoordMulTest_sub (q a : E) (φ : 𝓓(Ω, ℝ)) :
@@ -408,6 +439,7 @@ theorem polyharmonicTestForm_one_affineCoordMulTest_sub (q a : E) (φ : 𝓓(Ω,
   rw [polyharmonicTestForm_succ_affineCoordMulTest_sub 0 q a φ]
   have h := two_mul_polyharmonicTestForm_zero_affineCoordMulTest_lineDerivCLM q a φ
   push_cast; linarith
+
 /-- **Higher-order test-function commutator identity** (`r ≥ 2`):
 `B_r(ℓ φ, ℓ φ) - B_r(φ, ℓ² φ) = r ‖q‖² B_{r-1}(φ, φ) + 2 r (r - 1) B_{r-2}(∂_q φ, ∂_q φ)`. -/
 theorem polyharmonicTestForm_affineCoordMulTest_sub {r : ℕ} (hr : 2 ≤ r) (q a : E) (φ : 𝓓(Ω, ℝ)) :
@@ -423,6 +455,7 @@ theorem polyharmonicTestForm_affineCoordMulTest_sub {r : ℕ} (hr : 2 ≤ r) (q 
     show s + 1 + 1 - 2 = s by omega, hsub]
   have hmul := congrArg (fun t : ℝ ↦ -((s + 1 + 1 : ℕ) : ℝ) * t) htwo
   push_cast at hmul ⊢; linarith
+
 /-- **Mixed Dirichlet–derivative test-function identity**:
 `2 B₁(ℓ φ, ∂_q φ) = -‖q‖² B₁(φ, φ) - 2 B₀(∂_q φ, ∂_q φ)`. -/
 theorem two_mul_polyharmonicTestForm_one_affineCoordMulTest_lineDerivCLM
@@ -432,6 +465,7 @@ theorem two_mul_polyharmonicTestForm_one_affineCoordMulTest_lineDerivCLM
         2 * polyharmonicTestForm Ω 0 (TestFunction.lineDerivCLM ℝ q φ)
           (TestFunction.lineDerivCLM ℝ q φ) := by
   simpa using two_mul_polyharmonicTestForm_succ_affineCoordMulTest_lineDerivCLM 0 q a φ
+
 /-- Directional-derivative energy bound on `𝓓(Ω, ℝ)`:
 `B_k(∂_v φ, ∂_v φ) ≤ ‖v‖² B_{k+1}(φ, φ)`. -/
 theorem polyharmonicTestForm_lineDerivCLM_le (k : ℕ) (v : E) (φ : 𝓓(Ω, ℝ)) :
@@ -483,6 +517,7 @@ private lemma integrable_polyharmonicGradSq (k : ℕ) (ψ : 𝓓(Ω, ℝ)) :
   · rw [polyharmonicGradSq_two_mul, (hq q).self_of_nhds, Pi.zero_apply, sq, mul_zero]
   · rw [polyharmonicGradSq_two_mul_add_one, show ∇ (iteratedLaplacian q (ψ : E → ℝ)) x = 0 by
       rw [gradient, (hq q).fderiv_eq]; simp, norm_zero, sq, mul_zero]
+
 private lemma polyharmonicTestForm_two_mul_succ_add_one_affineCoordMulTest_le
     (hΩ : Bornology.IsBounded (Ω : Set E)) (n : ℕ) (q a : E) (φ : 𝓓(Ω, ℝ)) :
     polyharmonicTestForm Ω (2 * (n + 1) + 1) (affineCoordMulTest Ω q a φ)
@@ -571,6 +606,7 @@ private lemma polyharmonicTestForm_two_mul_succ_add_one_affineCoordMulTest_le
     _ ≤ (4 * D ^ 2 + 4 + 8 * ((2 * (n + 1) + 1 : ℕ) : ℝ) ^ 2) * (X₁ + X₂) := by
         nlinarith [sq_nonneg D]
     _ = _ := by dsimp only [X₁, X₂]; ring
+
 private lemma polyharmonicTestForm_affineCoordMulTest_le (hΩ : Bornology.IsBounded (Ω : Set E))
     (k : ℕ) (q a : E) (φ : 𝓓(Ω, ℝ)) :
     polyharmonicTestForm Ω k (affineCoordMulTest Ω q a φ) (affineCoordMulTest Ω q a φ) ≤
@@ -664,6 +700,7 @@ private lemma polyharmonicTestForm_affineCoordMulTest_le (hΩ : Bornology.IsBoun
           dsimp only [X₁, X₂]; push_cast; ring
     | succ n =>
       exact polyharmonicTestForm_two_mul_succ_add_one_affineCoordMulTest_le hΩ n q a φ
+
 /-- **Boundedness of affine coordinate multiplication in the `H^p_0(Ω)` norm** on bounded `Ω`:
 `‖ofTestFunctionₗ p (ℓ φ)‖ ≤ (p + 2) (2 diam(insert a Ω) + 3p + 2) ‖q‖ ‖ofTestFunctionₗ p φ‖`. -/
 theorem norm_ofTestFunctionₗ_affineCoordMulTest_le (hΩ : Bornology.IsBounded (Ω : Set E))
@@ -719,6 +756,7 @@ theorem norm_ofTestFunctionₗ_affineCoordMulTest_le (hΩ : Bornology.IsBounded 
           nlinarith [sq_nonneg D, sq_nonneg (p : ℝ), mul_nonneg hD hp0]
         exact mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right hCsq (sq_nonneg ‖q‖)) hS
+
 /-- Continuous linear extension `M_ℓ : H^p_0(Ω) →L[ℝ] H^p_0(Ω)` of pointwise multiplication by
 `x ↦ ⟪q, x - a⟫_ℝ` on a bounded open set `Ω`. -/
 def affineCoordMulL (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ) (q a : E) :
@@ -734,6 +772,7 @@ def affineCoordMulL (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ) (q a : E)
         ← UniformSpace.Completion.norm_coe (PrePolySobolev.toPre p φ),
         ← ofTestFunctionₗ_apply p φ]
       exact norm_ofTestFunctionₗ_affineCoordMulTest_le hΩ p q a φ).fromCompletion
+
 /-- Evaluation of `affineCoordMulL` on embedded test functions. -/
 @[simp] theorem affineCoordMulL_ofTestFunctionₗ (hΩ : Bornology.IsBounded (Ω : Set E))
     (p : ℕ) (q a : E) (φ : 𝓓(Ω, ℝ)) :
@@ -742,6 +781,7 @@ def affineCoordMulL (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ) (q a : E)
   simp only [affineCoordMulL, ofTestFunctionₗ_apply, ContinuousLinearMap.fromCompletion_apply_coe,
     LinearMap.mkContinuous_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     ContinuousLinearMap.coe_coe, PrePolySobolev.ofPre_toPre]
+
 /-- Norm bound for `affineCoordMulL` on `H^p_0(Ω)`. -/
 theorem norm_affineCoordMulL_le (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ) (q a : E)
     (u : PolySobolevH0 Ω p) :
@@ -750,16 +790,19 @@ theorem norm_affineCoordMulL_le (hΩ : Bornology.IsBounded (Ω : Set E)) (p : �
   u.induction_on (isClosed_le (by fun_prop) (by fun_prop)) fun φ ↦ by
     rw [affineCoordMulL_ofTestFunctionₗ]
     exact norm_ofTestFunctionₗ_affineCoordMulTest_le hΩ p q a φ
+
 /-- Forgetful embeddings `toLowerLeL` commute with `affineCoordMulL`. -/
 theorem toLowerLeL_affineCoordMulL (hΩ : Bornology.IsBounded (Ω : Set E)) {r p : ℕ} (h : r ≤ p)
     (q a : E) (u : PolySobolevH0 Ω p) :
     toLowerLeL h (affineCoordMulL hΩ p q a u) = affineCoordMulL hΩ r q a (toLowerLeL h u) :=
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by simp
+
 /-- One-step forgetful embedding `toLowerL` commutes with `affineCoordMulL`. -/
 theorem toLowerL_affineCoordMulL (hΩ : Bornology.IsBounded (Ω : Set E)) (r : ℕ) (q a : E)
     (u : PolySobolevH0 Ω (r + 1)) :
     toLowerL r (affineCoordMulL hΩ (r + 1) q a u) = affineCoordMulL hΩ r q a (toLowerL r u) :=
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by simp
+
 /-- Product rule for `partialDerivL` applied to `affineCoordMulL`:
 `∂_v (M_ℓ u) = M_ℓ (∂_v u) + ⟪q, v⟫_ℝ • toLowerL r u`. -/
 theorem partialDerivL_affineCoordMulL (hΩ : Bornology.IsBounded (Ω : Set E)) (r : ℕ)
@@ -768,6 +811,7 @@ theorem partialDerivL_affineCoordMulL (hΩ : Bornology.IsBounded (Ω : Set E)) (
       affineCoordMulL hΩ r q a (partialDerivL v r u) + ⟪q, v⟫_ℝ • toLowerL r u :=
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by
     simp [lineDerivCLM_affineCoordMulTest]
+
 /-- Product rule for `partialDerivLeL` applied to `affineCoordMulL`:
 `∂_v (M_ℓ u) = M_ℓ (∂_v u) + ⟪q, v⟫_ℝ • π_{r, p} u`. -/
 theorem partialDerivLeL_affineCoordMulL (hΩ : Bornology.IsBounded (Ω : Set E)) {r p : ℕ}
@@ -776,11 +820,13 @@ theorem partialDerivLeL_affineCoordMulL (hΩ : Bornology.IsBounded (Ω : Set E))
         (partialDerivLeL hp v u) + ⟪q, v⟫_ℝ • toLowerLeL (Nat.le_of_succ_le hp) u :=
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by
     simp [lineDerivCLM_affineCoordMulTest]
+
 /-- Compatibility of `partialDerivLeL` with forgetful maps `toLowerLeL`. -/
 @[simp] theorem toLowerLeL_partialDerivLeL {r k p : ℕ} (hrk : r ≤ k) (hkp : k + 1 ≤ p)
     (v : E) (u : PolySobolevH0 Ω p) : toLowerLeL hrk (partialDerivLeL hkp v u) =
       partialDerivLeL (Nat.le_trans (Nat.succ_le_succ hrk) hkp) v u :=
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by simp
+
 /-- Independence of `energyForm` on `partialDerivLeL` from the intermediate Sobolev level. -/
 theorem energyForm_partialDerivLeL_eq {s k₁ k₂ p : ℕ} (hs₁ : s ≤ k₁) (hs₂ : s ≤ k₂)
     (hk₁ : k₁ + 1 ≤ p) (hk₂ : k₂ + 1 ≤ p) (v : E) (u w : PolySobolevH0 Ω p) :
@@ -788,6 +834,7 @@ theorem energyForm_partialDerivLeL_eq {s k₁ k₂ p : ℕ} (hs₁ : s ≤ k₁)
       energyForm hs₂ (partialDerivLeL hk₂ v u) (partialDerivLeL hk₂ v w) :=
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦
     w.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun ψ ↦ by simp
+
 /-- Self-adjointness of `affineCoordMulL` with respect to the `L²` energy form `energyForm 0`. -/
 theorem energyForm_zero_affineCoordMulL (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ)
     (q a : E) (u v : PolySobolevH0 Ω p) :
@@ -799,32 +846,38 @@ theorem energyForm_zero_affineCoordMulL (hΩ : Bornology.IsBounded (Ω : Set E))
         polyharmonicTestForm_eq_integral_mul_negIteratedLaplacian, negIteratedLaplacian_zero,
         affineCoordMulTest_apply]
       exact integral_congr_ae (Eventually.of_forall fun x ↦ by dsimp only; ring)
+
 /-- Vanishing of `affineCoordMulL` for the zero direction vector. -/
 @[simp] theorem affineCoordMulL_zero_left (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ) (a : E)
     (u : PolySobolevH0 Ω p) : affineCoordMulL hΩ p 0 a u = 0 :=
   u.induction_on (isClosed_eq (by fun_prop) continuous_const) fun φ ↦ by
     simp [affineCoordMulTest_zero_left]
+
 /-- Additivity of `affineCoordMulL` in the direction vector `q`. -/
 theorem affineCoordMulL_add_left (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ) (q₁ q₂ a : E)
     (u : PolySobolevH0 Ω p) : affineCoordMulL hΩ p (q₁ + q₂) a u =
       affineCoordMulL hΩ p q₁ a u + affineCoordMulL hΩ p q₂ a u :=
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by
     simp [affineCoordMulTest_add_left]
+
 /-- Scalar homogeneity of `affineCoordMulL` in the direction vector `q`. -/
 theorem affineCoordMulL_smul_left (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ) (c : ℝ)
     (q a : E) (u : PolySobolevH0 Ω p) :
     affineCoordMulL hΩ p (c • q) a u = c • affineCoordMulL hΩ p q a u :=
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by
     simp [affineCoordMulTest_smul_left]
+
 /-- Negation in the direction vector `q` for `affineCoordMulL`. -/
 theorem affineCoordMulL_neg_left (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ) (q a : E)
     (u : PolySobolevH0 Ω p) : affineCoordMulL hΩ p (-q) a u = -affineCoordMulL hΩ p q a u := by
   simpa using affineCoordMulL_smul_left hΩ p (-1) q a u
+
 /-- Subtraction in the direction vector `q` for `affineCoordMulL`. -/
 theorem affineCoordMulL_sub_left (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ) (q₁ q₂ a : E)
     (u : PolySobolevH0 Ω p) : affineCoordMulL hΩ p (q₁ - q₂) a u =
       affineCoordMulL hΩ p q₁ a u - affineCoordMulL hΩ p q₂ a u := by
   rw [sub_eq_add_neg, affineCoordMulL_add_left, affineCoordMulL_neg_left, sub_eq_add_neg]
+
 /-- Finite-sum linearity of `affineCoordMulL` in the direction vector `q`. -/
 theorem affineCoordMulL_sum {ι : Type*} (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ)
     (s : Finset ι) (f : ι → E) (a : E) (u : PolySobolevH0 Ω p) :
@@ -834,6 +887,7 @@ theorem affineCoordMulL_sum {ι : Type*} (hΩ : Bornology.IsBounded (Ω : Set E)
   | empty => simp
   | insert i s hi ih =>
     rw [Finset.sum_insert hi, affineCoordMulL_add_left, ih, Finset.sum_insert hi]
+
 /-- Basepoint shift decomposition: `M_{⟪q, · - a⟫} u = M_{⟪q, ·⟫} u - ⟪q, a⟫_ℝ • u`. -/
 theorem affineCoordMulL_sub_origin (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ) (q a : E)
     (u : PolySobolevH0 Ω p) :
@@ -841,6 +895,7 @@ theorem affineCoordMulL_sub_origin (hΩ : Bornology.IsBounded (Ω : Set E)) (p :
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by
     rw [affineCoordMulL_ofTestFunctionₗ, affineCoordMulTest_sub_origin, map_sub, map_smul,
       affineCoordMulL_ofTestFunctionₗ]
+
 /-- Continuity of `q ↦ affineCoordMulL hΩ p q a u` from `E` to `H^p_0(Ω)`. -/
 theorem continuous_affineCoordMulL_left (hΩ : Bornology.IsBounded (Ω : Set E)) (p : ℕ) (a : E)
     (u : PolySobolevH0 Ω p) : Continuous (fun q : E ↦ affineCoordMulL hΩ p q a u) :=
@@ -861,6 +916,7 @@ theorem energyForm_one_affineCoordMulL_sub (hΩ : Bornology.IsBounded (Ω : Set 
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by
     simpa only [affineCoordMulL_ofTestFunctionₗ, energyForm_ofTestFunctionₗ] using
       polyharmonicTestForm_one_affineCoordMulTest_sub q a φ
+
 /-- **Higher-order polyharmonic commutator identity on `H^p_0(Ω)`** (`2 ≤ r ≤ p`):
 `B_r(M_ℓ u, M_ℓ u) - B_r(u, M_ℓ² u) = r ‖q‖² B_{r-1}(u, u) + 2 r (r - 1) B_{r-2}(∂_q u, ∂_q u)`. -/
 theorem energyForm_affineCoordMulL_sub (hΩ : Bornology.IsBounded (Ω : Set E)) {r p : ℕ}
@@ -873,6 +929,7 @@ theorem energyForm_affineCoordMulL_sub (hΩ : Bornology.IsBounded (Ω : Set E)) 
   u.induction_on (isClosed_eq (by fun_prop) (by fun_prop)) fun φ ↦ by
     simpa only [affineCoordMulL_ofTestFunctionₗ, partialDerivLeL_ofTestFunctionₗ,
       energyForm_ofTestFunctionₗ] using polyharmonicTestForm_affineCoordMulTest_sub hr q a φ
+
 /-- **Mixed Dirichlet–derivative commutator identity on `H^p_0(Ω)`** (`p ≥ 2`):
 `2 B₁(M_ℓ u, ∂_q u) = -‖q‖² B₁(u, u) - 2 B₀(∂_q u, ∂_q u)`. -/
 theorem two_mul_energyForm_one_affineCoordMulL_partialDerivL
@@ -884,6 +941,7 @@ theorem two_mul_energyForm_one_affineCoordMulL_partialDerivL
     simpa only [affineCoordMulL_ofTestFunctionₗ, toLowerLeL_ofTestFunctionₗ,
       partialDerivLeL_ofTestFunctionₗ, energyForm_ofTestFunctionₗ] using
         two_mul_polyharmonicTestForm_one_affineCoordMulTest_lineDerivCLM q a φ
+
 /-- Orthonormal-basis trace of the order-`1` commutator identity on `H^p_0(Ω)` (`p ≥ 1`):
 `∑ i, (B₁(M_{b_i} u, M_{b_i} u) - B₁(u, M_{b_i}² u)) = (dim E) B₀(u, u)`. -/
 theorem sum_energyForm_one_affineCoordMulL_sub {ι : Type*} [Fintype ι]
@@ -896,6 +954,7 @@ theorem sum_energyForm_one_affineCoordMulL_sub {ι : Type*} [Fintype ι]
     exact_mod_cast (Module.finrank_eq_card_basis b.toBasis).symm
   simp_rw [energyForm_one_affineCoordMulL_sub hΩ hp _ a u, b.orthonormal.norm_eq_one, one_pow,
     one_mul, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard]
+
 /-- Orthonormal-basis trace of the higher-order commutator identity on `H^p_0(Ω)` (`2 ≤ r ≤ p`):
 `∑ i, (B_r(M_{b_i} u, M_{b_i} u) - B_r(u, M_{b_i}² u)) = r (2r + dim E - 2) B_{r-1}(u, u)`. -/
 theorem sum_energyForm_affineCoordMulL_sub {ι : Type*} [Fintype ι]

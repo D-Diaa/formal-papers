@@ -128,6 +128,7 @@ section AnnihilatingAndSpectrum
 /-- The Duval quadratic polynomial `X^2 - (l - μ) X - (t - μ)` over `ℤ`. -/
 @[expose] noncomputable def dsrgQuadPoly (t l μ : ℕ) : ℤ[X] :=
   X ^ 2 - C ((l : ℤ) - μ) * X - C ((t : ℤ) - μ)
+
 lemma dsrgQuadPoly_def (t l μ : ℕ) :
     dsrgQuadPoly t l μ = X ^ 2 - C ((l : ℤ) - μ) * X - C ((t : ℤ) - μ) := rfl
 
@@ -195,14 +196,17 @@ theorem IsDSRGWith.aeval_adjMatrix_annihilating {V : Type*} [Fintype V] [Decidab
   toFun x := ∑ i : V, x i
   map_add' _ _ := Finset.sum_add_distrib
   map_smul' _ _ := by simp [Finset.mul_sum]
+
 @[simp] theorem sumLinearForm_apply (V K : Type*) [Fintype V] [CommRing K] (x : V → K) :
     sumLinearForm V K x = ∑ i : V, x i := rfl
 
 /-- The zero-sum hyperplane `𝟏⊥ = {x : V → K | ∑ i, x i = 0}`. -/
 @[expose] def onePerp (V K : Type*) [Fintype V] [CommRing K] : Submodule K (V → K) :=
   LinearMap.ker (sumLinearForm V K)
+
 lemma onePerp_def (V K : Type*) [Fintype V] [CommRing K] :
     onePerp V K = LinearMap.ker (sumLinearForm V K) := rfl
+
 @[simp, grind =] theorem mem_onePerp_iff {V K : Type*} [Fintype V] [CommRing K] (x : V → K) :
     x ∈ onePerp V K ↔ ∑ i : V, x i = 0 := Iff.rfl
 
@@ -273,6 +277,7 @@ theorem IsDSRGWith.aeval_restrict_onePerp_dsrgQuadPoly {V : Type*} [Fintype V]
     (dsrgQuadPoly t l μ) ⟨x, hx⟩ : V → K) i = 0
   rw [hres, ← hlin, h.aeval_adjMatrix_dsrgQuadPoly K]
   simp [Matrix.mulVec, dotProduct, (mem_onePerp_iff x).mp hx]
+
 /-- **Characteristic polynomial splitting on `𝟏⊥`**: for any nonempty `k`-regular digraph `D` and
 field `K`, `(D.adjMatrix K).charpoly = (X - C k) * (A|_{onePerp}).charpoly`. -/
 theorem IsRegularOfDegree.charpoly_eq_X_sub_k_mul_restrict_onePerp {V : Type*} [Fintype V]
@@ -568,6 +573,7 @@ theorem IsDSRGWith.params_of_t_eq_zero {V : Type*} [Fintype V] [Nonempty V] {D :
       have : ((v - 1 : ℕ) : ℤ) ≤ k := by rw [← hm]; push_cast; nlinarith
       exact_mod_cast this
     omega
+
 /-- **Tournament characterization (`t = 0`)**: every `(v, k, 0, l, μ)`-DSRG with `0 < k` is a
 tournament. -/
 theorem IsDSRGWith.isTournament_of_t_eq_zero {V : Type*} [Fintype V] {D : _root_.Digraph V}
@@ -594,6 +600,7 @@ theorem IsDSRGWith.isTournament_of_t_eq_zero {V : Type*} [Fintype V] {D : _root_
     Set.eq_of_subset_of_ncard_le hsub (by omega) (Set.toFinite _)
   have hw_mem : w ∈ D.outNeighborSet u ∪ D.inNeighborSet u := by rw [heq]; simpa using huw.symm
   exact hw_mem.resolve_right hna
+
 /-- **Unconditional proper complementation**: the loopless complement of any nonempty proper DSRG
 is unconditionally a proper DSRG. -/
 theorem IsProperDSRGWith.looplessCompl {V : Type*} [Fintype V] [Nonempty V] {D : _root_.Digraph V}
@@ -608,12 +615,14 @@ theorem IsProperDSRGWith.looplessCompl {V : Type*} [Fintype V] [Nonempty V] {D :
     rw [ht0] at hcompl; have ⟨h2k', _, _, _⟩ := hcompl.params_of_t_eq_zero (by omega)
     have := h.t_pos; omega
   exact ⟨hcompl, ht_pos, by omega⟩
+
 /-- On a nonempty finite vertex set, a loopless digraph is a proper DSRG if and only if its
 loopless complement is a proper DSRG. -/
 theorem isProperDSRG_looplessCompl_iff {V : Type*} [Fintype V] [Nonempty V] {D : _root_.Digraph V}
     (hloop : D.IsLoopless) : IsProperDSRG (looplessCompl D) ↔ IsProperDSRG D :=
   ⟨fun ⟨_, _, _, _, _, h⟩ ↦ looplessCompl_looplessCompl hloop ▸ h.looplessCompl.isProperDSRG,
     fun ⟨_, _, _, _, _, h⟩ ↦ h.looplessCompl.isProperDSRG⟩
+
 /-- **WLOG `2 * k < v` reduction**: for any nonempty proper DSRG `D`, either `D` itself or its
 loopless complement `looplessCompl D` is a proper DSRG on `V` with `2 * k' < v`. -/
 theorem IsProperDSRGWith.exists_two_mul_k_lt {V : Type*} [Fintype V] [Nonempty V]
@@ -735,6 +744,7 @@ theorem IsProperDSRGWith.exists_int_eigenvalues {V : Type*} [Fintype V] [Nonempt
     rw [hmapA, hcharC']; simp [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_sub]
   exact ⟨ρ, σ, mρ, mσ, hσρ, hsum', hprod', hm', hmρ_pos, hmσ_pos, htr', hprod_k, hρ_abs, hσ_abs,
     hρ_lt, hσ_lt, hdisc, hcharZ⟩
+
 /-- **Duval's Prime-Order Nonexistence Theorem**: no proper DSRG has prime order `v`. -/
 theorem IsProperDSRGWith.not_prime_v {V : Type*} [Fintype V] {D : _root_.Digraph V}
     {v k t l μ : ℕ} (h : IsProperDSRGWith D v k t l μ) : ¬ Nat.Prime v := by
@@ -754,6 +764,7 @@ theorem IsProperDSRGWith.not_prime_v {V : Type*} [Fintype V] {D : _root_.Digraph
   rcases hv.dvd_mul.mp ⟨μ', hab⟩ with hda | hdb
   · exact absurd ha_lt (not_lt.mpr (Nat.le_of_dvd (by omega) hda))
   · exact absurd hb_lt (not_lt.mpr (Nat.le_of_dvd (by omega) hdb))
+
 /-- No proper DSRG exists on a finite vertex set of prime cardinality. -/
 theorem IsProperDSRG.not_prime_card {V : Type*} [Fintype V] {D : _root_.Digraph V}
     (h : IsProperDSRG D) : ¬ Nat.Prime (Fintype.card V) := by
@@ -829,11 +840,13 @@ theorem IsProperDSRGWith.not_isStarNormal_adjMatrix {V : Type*} [Fintype V] [Non
     rw [adjMatrix_apply_of_adj hxy, star_one] at h1
     by_contra hna; rw [adjMatrix_apply_of_not_adj hna] at h1; exact one_ne_zero h1
   exact absurd (h.isDSRGWith.t_eq_k_iff_isSymmetric.mpr hsymm) (Nat.ne_of_lt h.t_lt_k)
+
 /-- Explicit matrix form of `IsProperDSRGWith.not_isStarNormal_adjMatrix`: `A * Aᴴ ≠ Aᴴ * A`. -/
 theorem IsProperDSRGWith.adjMatrix_mul_conjTranspose_ne {V : Type*} [Fintype V] [Nonempty V]
     {D : _root_.Digraph V} {v k t l μ : ℕ} (h : IsProperDSRGWith D v k t l μ) :
     D.adjMatrix ℂ * (D.adjMatrix ℂ)ᴴ ≠ (D.adjMatrix ℂ)ᴴ * D.adjMatrix ℂ := fun heq ↦
   h.not_isStarNormal_adjMatrix ⟨heq.symm⟩
+
 /-- The complex adjacency matrix of any Cayley digraph on a finite commutative group is normal. -/
 theorem isStarNormal_adjMatrix_cayley_of_isMulCommutative {G : Type*} [Fintype G] [Group G]
     [IsMulCommutative G] (S : Set G) : IsStarNormal ((cayley G S).adjMatrix ℂ) := by
@@ -857,16 +870,19 @@ theorem isStarNormal_adjMatrix_cayley_of_isMulCommutative {G : Type*} [Fintype G
   have ha2 : (cayley G S).adjMatrix ℂ y (φ z) = (cayley G S).adjMatrix ℂ z x := by
     simp only [adjMatrix_apply, cayley_adj, h2]
   rw [ha1, ha2, mul_comm]
+
 /-- The complex adjacency matrix of any Cayley digraph on a finite `CommGroup` is normal. -/
 theorem isStarNormal_adjMatrix_cayley_of_commGroup {G : Type*} [Fintype G] [CommGroup G]
     (S : Set G) : IsStarNormal ((cayley G S).adjMatrix ℂ) := by
   let _ : IsMulCommutative G := ⟨⟨mul_comm⟩⟩
   exact isStarNormal_adjMatrix_cayley_of_isMulCommutative S
+
 /-- **No abelian-Cayley proper DSRG** (`IsMulCommutative` form): no Cayley digraph on a finite
 commutative group is a proper DSRG. -/
 theorem not_isProperDSRG_cayley_of_isMulCommutative {G : Type*} [Fintype G] [Group G]
     [IsMulCommutative G] (S : Set G) : ¬ IsProperDSRG (cayley G S) := fun ⟨_, _, _, _, _, h⟩ ↦
   h.not_isStarNormal_adjMatrix (isStarNormal_adjMatrix_cayley_of_isMulCommutative S)
+
 /-- **No abelian-Cayley proper DSRG** (`CommGroup` form): no Cayley digraph on a finite abelian
 group is a proper DSRG. -/
 theorem not_isProperDSRG_cayley_of_commGroup {G : Type*} [Fintype G] [CommGroup G] (S : Set G) :
@@ -888,13 +904,16 @@ theorem IsProperDSRGWith.six_le_v {V : Type*} [Fintype V] [Nonempty V] {D : _roo
   have hk'2 : 2 ≤ v - k - 1 := by have := hcompl.t_pos; have := hcompl.t_lt_k; omega
   have hv_ne5 : v ≠ 5 := fun h5 ↦ h.not_prime_v (h5 ▸ by decide)
   omega
+
 /-- Every proper DSRG on a nonempty finite vertex set has cardinality at least `6`. -/
 theorem IsProperDSRG.six_le_card {V : Type*} [Fintype V] [Nonempty V] {D : _root_.Digraph V}
     (h : IsProperDSRG D) : 6 ≤ Fintype.card V := by
   obtain ⟨_, _, _, _, _, h'⟩ := h; rw [h'.isDSRGWith.card_eq]; exact h'.six_le_v
+
 /-- No proper DSRG has `v = 7` vertices. -/
 theorem IsProperDSRGWith.v_ne_seven {V : Type*} [Fintype V] {D : _root_.Digraph V} {v k t l μ : ℕ}
     (h : IsProperDSRGWith D v k t l μ) : v ≠ 7 := fun h7 ↦ h.not_prime_v (h7 ▸ by decide)
+
 /-- No proper DSRG has `v = 9` vertices (purely from Duval's integrality conditions). -/
 theorem IsProperDSRGWith.v_ne_nine {V : Type*} [Fintype V] {D : _root_.Digraph V} {v k t l μ : ℕ}
     (h : IsProperDSRGWith D v k t l μ) : v ≠ 9 := by
@@ -934,14 +953,17 @@ theorem IsProperDSRGWith.v_ne_nine {V : Type*} [Fintype V] {D : _root_.Digraph V
   interval_cases k'
   · omega
   · rw [hρ_val, hσ_val, hμ_val] at hprod; norm_num at hprod; omega
+
 /-- No proper DSRG exists on a finite vertex set of cardinality `9`. -/
 theorem IsProperDSRG.card_ne_nine {V : Type*} [Fintype V] {D : _root_.Digraph V}
     (h : IsProperDSRG D) : Fintype.card V ≠ 9 := by
   obtain ⟨_, _, _, _, _, h'⟩ := h; rw [h'.isDSRGWith.card_eq]; exact h'.v_ne_nine
+
 /-- Positive witness for `IsDSRGWith.isTournament_of_t_eq_zero`: `directedCycleThree` is a
 tournament. -/
 theorem isTournament_directedCycleThree : directedCycleThree.IsTournament :=
   isDSRGWith_directedCycleThree.isTournament_of_t_eq_zero (by decide)
+
 /-- Sharpness witness for the `0 < k` hypothesis of `IsDSRGWith.isTournament_of_t_eq_zero`: the
 empty digraph on `Fin 2` is a `(2, 0, 0, 0, 0)`-DSRG that is not a tournament. -/
 theorem isDSRGWith_bot_finTwo_not_isTournament :

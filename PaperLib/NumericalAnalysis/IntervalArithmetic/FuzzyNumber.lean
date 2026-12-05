@@ -153,6 +153,7 @@ def ofReal (x : ℝ) : FuzzyNumber where
   upper_clamp := fun _ ↦ rfl
 
 @[simp] lemma ofReal_lower (x α : ℝ) : (ofReal x).lower α = x := by rfl
+
 @[simp] lemma ofReal_upper (x α : ℝ) : (ofReal x).upper α = x := by rfl
 
 /-- Injectivity of the crisp real embedding `ofReal`. -/
@@ -163,19 +164,26 @@ theorem ofReal_injective : Function.Injective ofReal :=
 
 /-- Crisp zero fuzzy number `[0, 0]`. -/
 instance : Zero FuzzyNumber := ⟨ofReal 0⟩
+
 /-- Definitional characterization of `(0 : FuzzyNumber)`. -/
 theorem zero_def : (0 : FuzzyNumber) = ofReal 0 := by rfl
+
 @[simp] lemma zero_lower (α : ℝ) : (0 : FuzzyNumber).lower α = 0 := by rfl
+
 @[simp] lemma zero_upper (α : ℝ) : (0 : FuzzyNumber).upper α = 0 := by rfl
 
 /-- Crisp unit fuzzy number `[1, 1]`. -/
 instance : One FuzzyNumber := ⟨ofReal 1⟩
+
 /-- Definitional characterization of `(1 : FuzzyNumber)`. -/
 theorem one_def : (1 : FuzzyNumber) = ofReal 1 := by rfl
+
 @[simp] lemma one_lower (α : ℝ) : (1 : FuzzyNumber).lower α = 1 := by rfl
+
 @[simp] lemma one_upper (α : ℝ) : (1 : FuzzyNumber).upper α = 1 := by rfl
 
 @[simp] lemma ofReal_zero : ofReal 0 = 0 := by rfl
+
 @[simp] lemma ofReal_one : ofReal 1 = 1 := by rfl
 
 /-- Default inhabitant `(0 : FuzzyNumber)`. -/
@@ -331,10 +339,13 @@ theorem smul_ofReal (c x : ℝ) : c • ofReal x = ofReal (c * x) := by
 
 /-- Nonnegative real scalar multiplication on `FuzzyNumber`. -/
 instance : SMul NNReal FuzzyNumber where smul c a := (c : ℝ) • a
+
 /-- Definitional characterization of `NNReal` scalar multiplication on `FuzzyNumber`. -/
 theorem nnreal_smul_def (c : NNReal) (a : FuzzyNumber) : c • a = (c : ℝ) • a := by rfl
+
 @[simp] lemma nnreal_smul_lower (c : NNReal) (a : FuzzyNumber) (α : ℝ) :
     (c • a).lower α = c * a.lower α := smul_lower_of_nonneg c.coe_nonneg a α
+
 @[simp] lemma nnreal_smul_upper (c : NNReal) (a : FuzzyNumber) (α : ℝ) :
     (c • a).upper α = c * a.upper α := smul_upper_of_nonneg c.coe_nonneg a α
 
@@ -395,7 +406,9 @@ lemma hmf_clamp_left (a : FuzzyNumber) (α μ : ℝ) :
   rw [hmf_def, hmf_def, ← a.lower_clamp α, ← a.upper_clamp α]
 
 @[simp, grind =] theorem hmf_ofReal (x α μ : ℝ) : (ofReal x).hmf α μ = x := by simp [hmf_def]
+
 @[simp, grind =] theorem hmf_zero (α μ : ℝ) : (0 : FuzzyNumber).hmf α μ = 0 := by simp [hmf_def]
+
 @[simp, grind =] theorem hmf_one (α μ : ℝ) : (1 : FuzzyNumber).hmf α μ = 1 := by simp [hmf_def]
 
 @[simp, grind =] theorem hmf_add (a b : FuzzyNumber) (α μ : ℝ) :

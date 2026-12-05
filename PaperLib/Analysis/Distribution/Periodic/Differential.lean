@@ -456,15 +456,20 @@ def mulCLM (a : SmoothTorusFun d T) : SmoothTorusFun d T →L[ℂ] SmoothTorusFu
 
 @[simp, grind =]
 theorem mulCLM_apply (a f : SmoothTorusFun d T) : mulCLM a f = a * f  := by rfl
+
 @[simp] theorem mulCLM_zero : (mulCLM (0 : SmoothTorusFun d T)) = 0 := by ext f z; simp
+
 @[simp] theorem mulCLM_one : (mulCLM (1 : SmoothTorusFun d T)) = ContinuousLinearMap.id ℂ _ := by
   ext f z; simp
+
 theorem mulCLM_const (c : ℂ) (f : SmoothTorusFun d T) :
     mulCLM (const c) f = c • f := by
   ext z; simp [Algebra.smul_def]
+
 theorem mulCLM_mul (a b f : SmoothTorusFun d T) :
     mulCLM (a * b) f = mulCLM a (mulCLM b f) := by
   ext z; simp [mul_assoc]
+
 theorem mulCLM_comm (a b f : SmoothTorusFun d T) :
     mulCLM a (mulCLM b f) = mulCLM b (mulCLM a f) := by
   ext z; simp [mul_left_comm]

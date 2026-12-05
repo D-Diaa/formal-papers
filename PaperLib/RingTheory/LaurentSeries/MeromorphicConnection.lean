@@ -71,6 +71,7 @@ def vecDeriv {r : ℕ} : (Fin r → ℂ⸨X⸩) →ₗ[ℂ] (Fin r → ℂ⸨X�
 
 @[simp, grind =] theorem vecDeriv_apply {r : ℕ} (f : Fin r → ℂ⸨X⸩) (i : Fin r) :
     vecDeriv f i = LaurentSeries.derivative ℂ (f i) := rfl
+
 theorem vecDeriv_smul {r : ℕ} (g : ℂ⸨X⸩) (f : Fin r → ℂ⸨X⸩) :
     vecDeriv (g • f) = LaurentSeries.derivative ℂ g • f + g • vecDeriv f :=
   funext fun i ↦ LaurentSeries.derivative_mul g (f i)
@@ -98,6 +99,7 @@ def nabla {r : ℕ} (K : Matrix (Fin r) (Fin r) ℂ⸨X⸩) :
 /-- The `ℂ`-linear connection operator associated with `conn : FormalConnection r`. -/
 def FormalConnection.nabla {r : ℕ} (conn : FormalConnection r) :
     (Fin r → ℂ⸨X⸩) →ₗ[ℂ] (Fin r → ℂ⸨X⸩) := LaurentSeries.nabla conn.matrix
+
 lemma FormalConnection.nabla_def {r : ℕ} (conn : FormalConnection r) :
     conn.nabla = LaurentSeries.nabla conn.matrix := rfl
 
@@ -198,25 +200,33 @@ theorem mem_hahnModule_lattice_iff {r : ℕ} {a : ℤ} {x : HahnModule ℤ ℂ (
 /-- Entrywise formal derivative `d/dz` of a matrix over `ℂ⸨X⸩`. -/
 def matDeriv {r : ℕ} (G : Matrix (Fin r) (Fin r) ℂ⸨X⸩) : Matrix (Fin r) (Fin r) ℂ⸨X⸩ :=
   G.map (LaurentSeries.derivative ℂ)
+
 @[simp, grind =] theorem matDeriv_apply {r : ℕ} (G : Matrix (Fin r) (Fin r) ℂ⸨X⸩) (i j : Fin r) :
     matDeriv G i j = LaurentSeries.derivative ℂ (G i j) := rfl
+
 @[simp] theorem matDeriv_zero {r : ℕ} : matDeriv (0 : Matrix (Fin r) (Fin r) ℂ⸨X⸩) = 0 :=
   Matrix.ext fun _ _ ↦ by simp
+
 @[simp] theorem matDeriv_one {r : ℕ} : matDeriv (1 : Matrix (Fin r) (Fin r) ℂ⸨X⸩) = 0 :=
   Matrix.ext fun i j ↦ by
     by_cases hij : i = j
     · subst hij; simpa [matDeriv] using derivative_one_eq_zero
     · simp [Matrix.one_apply_ne hij]
+
 theorem matDeriv_add {r : ℕ} (A B : Matrix (Fin r) (Fin r) ℂ⸨X⸩) :
     matDeriv (A + B) = matDeriv A + matDeriv B := Matrix.ext fun _ _ ↦ by simp
+
 theorem matDeriv_neg {r : ℕ} (A : Matrix (Fin r) (Fin r) ℂ⸨X⸩) :
     matDeriv (-A) = -matDeriv A := Matrix.ext fun _ _ ↦ by simp
+
 theorem matDeriv_sub {r : ℕ} (A B : Matrix (Fin r) (Fin r) ℂ⸨X⸩) :
     matDeriv (A - B) = matDeriv A - matDeriv B := Matrix.ext fun _ _ ↦ by simp
+
 theorem matDeriv_mul {r : ℕ} (A B : Matrix (Fin r) (Fin r) ℂ⸨X⸩) :
     matDeriv (A * B) = matDeriv A * B + A * matDeriv B := Matrix.ext fun _ _ ↦ by
   simp only [matDeriv_apply, Matrix.mul_apply, map_sum, Matrix.add_apply,
     LaurentSeries.derivative_mul, Finset.sum_add_distrib]
+
 theorem vecDeriv_mulVec {r : ℕ} (G : Matrix (Fin r) (Fin r) ℂ⸨X⸩) (f : Fin r → ℂ⸨X⸩) :
     vecDeriv (G *ᵥ f) = matDeriv G *ᵥ f + G *ᵥ vecDeriv f := funext fun _ ↦ by
   simp only [vecDeriv_apply, Matrix.mulVec, dotProduct, map_sum, Pi.add_apply, matDeriv_apply,
@@ -225,6 +235,7 @@ theorem vecDeriv_mulVec {r : ℕ} (G : Matrix (Fin r) (Fin r) ℂ⸨X⸩) (f : F
 /-- Formal gauge action `(d + K dz) · G = d + (G⁻¹ K G + G⁻¹ dG) dz`. -/
 def gaugeAct {r : ℕ} (K G : Matrix (Fin r) (Fin r) ℂ⸨X⸩) : Matrix (Fin r) (Fin r) ℂ⸨X⸩ :=
   G⁻¹ * K * G + G⁻¹ * matDeriv G
+
 lemma gaugeAct_def {r : ℕ} (K G : Matrix (Fin r) (Fin r) ℂ⸨X⸩) :
     gaugeAct K G = G⁻¹ * K * G + G⁻¹ * matDeriv G := rfl
 
@@ -232,6 +243,7 @@ lemma gaugeAct_def {r : ℕ} (K G : Matrix (Fin r) (Fin r) ℂ⸨X⸩) :
 def FormalConnection.gaugeAct {r : ℕ} (conn : FormalConnection r)
     (G : Matrix (Fin r) (Fin r) ℂ⸨X⸩) : FormalConnection r :=
   ⟨LaurentSeries.gaugeAct conn.matrix G⟩
+
 @[simp] theorem gaugeAct_one {r : ℕ} (K : Matrix (Fin r) (Fin r) ℂ⸨X⸩) : gaugeAct K 1 = K := by
   simp [gaugeAct]
 
@@ -283,35 +295,49 @@ section PoleOrderAndRegularity
 
 /-- Predicate asserting that `f : ℂ⸨X⸩` belongs to `ℂ⟦z⟧` (`∀ n < 0, f.coeff n = 0`). -/
 def IsIntegralSeries (f : ℂ⸨X⸩) : Prop := ∀ n < 0, f.coeff n = 0
+
 @[simp, grind =] theorem isIntegralSeries_iff {f : ℂ⸨X⸩} :
     IsIntegralSeries f ↔ ∀ n < 0, f.coeff n = 0 := Iff.rfl
+
 theorem mem_powerSeries_iff {f : ℂ⸨X⸩} :
     (∃ p : ℂ⟦X⟧, (p : ℂ⸨X⸩) = f) ↔ ∀ n < 0, f.coeff n = 0 := by
   rw [← TauCeti.LaurentSeries.mem_lattice_zero_iff (R := ℂ), TauCeti.LaurentSeries.mem_lattice_iff]
+
 theorem isIntegralSeries_iff_exists_powerSeries {f : ℂ⸨X⸩} :
     IsIntegralSeries f ↔ ∃ p : ℂ⟦X⟧, (p : ℂ⸨X⸩) = f := mem_powerSeries_iff.symm
+
 theorem isIntegralSeries_iff_mem_lattice {f : ℂ⸨X⸩} :
     IsIntegralSeries f ↔ f ∈ TauCeti.LaurentSeries.lattice ℂ ℂ 0 :=
   (TauCeti.LaurentSeries.mem_lattice_iff (R := ℂ) (V := ℂ)).symm
+
 theorem isIntegralSeries_iff_valuation_le_one {f : ℂ⸨X⸩} :
     IsIntegralSeries f ↔ Valued.v f ≤ 1 := (LaurentSeries.valuation_le_one_iff (K := ℂ)).symm
 
 /-- Predicate `PoleOrderLe N f`: `f` has pole order at most `N` (`f.coeff n = 0` for `n < -N`). -/
 def PoleOrderLe (N : ℤ) (f : ℂ⸨X⸩) : Prop := ∀ n < -N, f.coeff n = 0
+
 @[simp, grind =] theorem poleOrderLe_iff {N : ℤ} {f : ℂ⸨X⸩} :
     PoleOrderLe N f ↔ ∀ n < -N, f.coeff n = 0 := Iff.rfl
+
 theorem poleOrderLe_zero_iff {f : ℂ⸨X⸩} : PoleOrderLe 0 f ↔ IsIntegralSeries f := by simp
+
 theorem poleOrderLe_mono {M N : ℤ} (hMN : M ≤ N) {f : ℂ⸨X⸩} (hf : PoleOrderLe M f) :
     PoleOrderLe N f := fun n hn ↦ hf n (by omega)
+
 theorem poleOrderLe_zero_series (N : ℤ) : PoleOrderLe N 0 := fun _ _ ↦ by simp
+
 theorem poleOrderLe_add {N : ℤ} {f g : ℂ⸨X⸩} (hf : PoleOrderLe N f) (hg : PoleOrderLe N g) :
     PoleOrderLe N (f + g) := fun n hn ↦ by rw [coeff_add, hf n hn, hg n hn, add_zero]
+
 theorem poleOrderLe_neg {N : ℤ} {f : ℂ⸨X⸩} (hf : PoleOrderLe N f) : PoleOrderLe N (-f) :=
   fun n hn ↦ by rw [coeff_neg, hf n hn, neg_zero]
+
 theorem poleOrderLe_sub {N : ℤ} {f g : ℂ⸨X⸩} (hf : PoleOrderLe N f) (hg : PoleOrderLe N g) :
     PoleOrderLe N (f - g) := poleOrderLe_add hf (poleOrderLe_neg hg)
+
 theorem poleOrderLe_smul {N : ℤ} (c : ℂ) {f : ℂ⸨X⸩} (hf : PoleOrderLe N f) :
     PoleOrderLe N (c • f) := fun n hn ↦ by rw [coeff_smul, hf n hn, smul_zero]
+
 theorem poleOrderLe_sum {ι : Type*} {N : ℤ} (s : Finset ι) {f : ι → ℂ⸨X⸩}
     (hf : ∀ i ∈ s, PoleOrderLe N (f i)) : PoleOrderLe N (∑ i ∈ s, f i) := by
   classical
@@ -320,43 +346,58 @@ theorem poleOrderLe_sum {ι : Type*} {N : ℤ} (s : Finset ι) {f : ι → ℂ�
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha]; exact poleOrderLe_add (hf a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 theorem poleOrderLe_mul {M N : ℤ} {f g : ℂ⸨X⸩} (hf : PoleOrderLe M f) (hg : PoleOrderLe N g) :
     PoleOrderLe (M + N) (f * g) := by
   have hmul := TauCeti.LaurentSeries.mul_mem_lattice (R := ℂ) (a := -M) (b := -N)
     (TauCeti.LaurentSeries.mem_lattice_iff.mpr hf) (TauCeti.LaurentSeries.mem_lattice_iff.mpr hg)
   exact fun n hn ↦ TauCeti.LaurentSeries.mem_lattice_iff.mp hmul n (by omega)
+
 theorem poleOrderLe_single {N k : ℤ} (hk : -N ≤ k) (c : ℂ) : PoleOrderLe N (single k c) :=
   fun _ _ ↦ coeff_single_of_ne (by omega)
+
 theorem poleOrderLe_single_mul {k N : ℤ} {f : ℂ⸨X⸩} (hf : PoleOrderLe N f) :
     PoleOrderLe (N - k) (single k (1 : ℂ) * f) :=
   fun n hn ↦ by rw [coeff_single_mul, one_mul]; exact hf (n - k) (by omega)
+
 theorem poleOrderLe_single_mul_iff {k N : ℤ} {f : ℂ⸨X⸩} :
     PoleOrderLe (N - k) (single k (1 : ℂ) * f) ↔ PoleOrderLe N f :=
   ⟨fun h n hn ↦ by simpa [coeff_single_mul] using h (n + k) (by omega), poleOrderLe_single_mul⟩
+
 theorem poleOrderLe_derivative {N : ℤ} {f : ℂ⸨X⸩} (hf : PoleOrderLe N f) :
     PoleOrderLe (N + 1) (LaurentSeries.derivative ℂ f) :=
   fun n hn ↦ by rw [LaurentSeries.coeff_derivative, hf (n + 1) (by omega), smul_zero]
 
 theorem isIntegralSeries_zero : IsIntegralSeries 0 := poleOrderLe_zero_series 0
+
 theorem isIntegralSeries_one : IsIntegralSeries 1 :=
   fun _ hn ↦ by simp [HahnSeries.coeff_one, hn.ne]
+
 theorem isIntegralSeries_C (c : ℂ) : IsIntegralSeries (HahnSeries.C c) :=
   fun _ hn ↦ by simp [HahnSeries.C_apply, coeff_single_of_ne hn.ne]
+
 theorem isIntegralSeries_single {n : ℤ} (hn : 0 ≤ n) (c : ℂ) : IsIntegralSeries (single n c) :=
   poleOrderLe_zero_iff.mp (poleOrderLe_single (by omega) c)
+
 theorem isIntegralSeries_add {f g : ℂ⸨X⸩} (hf : IsIntegralSeries f) (hg : IsIntegralSeries g) :
     IsIntegralSeries (f + g) := poleOrderLe_add (N := 0) hf hg
+
 theorem isIntegralSeries_neg {f : ℂ⸨X⸩} (hf : IsIntegralSeries f) : IsIntegralSeries (-f) :=
   poleOrderLe_neg (N := 0) hf
+
 theorem isIntegralSeries_sub {f g : ℂ⸨X⸩} (hf : IsIntegralSeries f) (hg : IsIntegralSeries g) :
     IsIntegralSeries (f - g) := poleOrderLe_sub (N := 0) hf hg
+
 theorem isIntegralSeries_smul {f : ℂ⸨X⸩} (c : ℂ) (hf : IsIntegralSeries f) :
     IsIntegralSeries (c • f) := poleOrderLe_smul (N := 0) c hf
+
 theorem isIntegralSeries_mul {f g : ℂ⸨X⸩} (hf : IsIntegralSeries f) (hg : IsIntegralSeries g) :
     IsIntegralSeries (f * g) := by simpa using poleOrderLe_mul (M := 0) (N := 0) hf hg
+
 theorem isIntegralSeries_sum {ι : Type*} (s : Finset ι) {f : ι → ℂ⸨X⸩}
     (hf : ∀ i ∈ s, IsIntegralSeries (f i)) : IsIntegralSeries (∑ i ∈ s, f i) :=
   poleOrderLe_sum (N := 0) s hf
+
 theorem isIntegralSeries_prod {ι : Type*} (s : Finset ι) {f : ι → ℂ⸨X⸩}
     (hf : ∀ i ∈ s, IsIntegralSeries (f i)) : IsIntegralSeries (∏ i ∈ s, f i) := by
   classical
@@ -365,12 +406,14 @@ theorem isIntegralSeries_prod {ι : Type*} (s : Finset ι) {f : ι → ℂ⸨X�
   | @insert a s ha ih =>
     rw [Finset.prod_insert ha]; exact isIntegralSeries_mul (hf a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 theorem isIntegralSeries_derivative {f : ℂ⸨X⸩} (hf : IsIntegralSeries f) :
     IsIntegralSeries (LaurentSeries.derivative ℂ f) := fun n hn ↦ by
   rw [LaurentSeries.coeff_derivative]
   rcases lt_or_eq_of_le (show n + 1 ≤ 0 by omega) with hlt | heq
   · rw [hf (n + 1) hlt, smul_zero]
   · rw [heq, zero_smul]
+
 theorem isIntegralSeries_det {r : ℕ} {W : Matrix (Fin r) (Fin r) ℂ⸨X⸩}
     (hW : ∀ i j, IsIntegralSeries (W i j)) : IsIntegralSeries W.det := by
   rw [Matrix.det_apply]; refine isIntegralSeries_sum Finset.univ fun σ _ ↦ ?_
@@ -380,6 +423,7 @@ theorem isIntegralSeries_det {r : ℕ} {W : Matrix (Fin r) (Fin r) ℂ⸨X⸩}
   · rw [h, Units.val_one, Int.cast_one]; exact isIntegralSeries_one
   · rw [h, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one]
     exact isIntegralSeries_neg isIntegralSeries_one
+
 theorem isIntegralSeries_inv_of_coeff_zero_ne_zero {f : ℂ⸨X⸩}
     (hf : IsIntegralSeries f) (hf0 : f.coeff 0 ≠ 0) : IsIntegralSeries f⁻¹ := by
   obtain ⟨p, rfl⟩ := isIntegralSeries_iff_exists_powerSeries.mp hf
@@ -393,25 +437,35 @@ theorem isIntegralSeries_inv_of_coeff_zero_ne_zero {f : ℂ⸨X⸩}
 
 /-- A `ℂ⸨X⸩` series is a Laurent polynomial (`ℂ[z, z⁻¹]`) when its support is finite. -/
 def IsLaurentPoly (f : ℂ⸨X⸩) : Prop := f.support.Finite
+
 @[simp, grind =] theorem isLaurentPoly_iff_support_finite {f : ℂ⸨X⸩} :
     IsLaurentPoly f ↔ f.support.Finite := Iff.rfl
+
 theorem isLaurentPoly_iff_mem_range_toLaurentSeries {f : ℂ⸨X⸩} :
     IsLaurentPoly f ↔ f ∈ Set.range (LaurentPolynomial.toLaurentSeries (R := ℂ)) :=
   (LaurentPolynomial.mem_range_toLaurentSeries_iff f).symm
+
 theorem isLaurentPoly_zero : IsLaurentPoly 0 := by simp
+
 theorem isLaurentPoly_one : IsLaurentPoly 1 := by
   simp only [IsLaurentPoly, ← single_zero_one]
   exact (Set.finite_singleton 0).subset support_single_subset
+
 theorem isLaurentPoly_single (n : ℤ) (c : ℂ) : IsLaurentPoly (single n c) :=
   (Set.finite_singleton n).subset support_single_subset
+
 theorem isLaurentPoly_add {f g : ℂ⸨X⸩} (hf : IsLaurentPoly f) (hg : IsLaurentPoly g) :
     IsLaurentPoly (f + g) := (hf.union hg).subset (HahnSeries.support_add_subset (x := f) (y := g))
+
 theorem isLaurentPoly_neg {f : ℂ⸨X⸩} (hf : IsLaurentPoly f) : IsLaurentPoly (-f) := by
   simpa using hf
+
 theorem isLaurentPoly_sub {f g : ℂ⸨X⸩} (hf : IsLaurentPoly f) (hg : IsLaurentPoly g) :
     IsLaurentPoly (f - g) := isLaurentPoly_add hf (isLaurentPoly_neg hg)
+
 theorem isLaurentPoly_mul {f g : ℂ⸨X⸩} (hf : IsLaurentPoly f) (hg : IsLaurentPoly g) :
     IsLaurentPoly (f * g) := (hf.add hg).subset support_mul_subset
+
 theorem isLaurentPoly_sum {ι : Type*} (s : Finset ι) {f : ι → ℂ⸨X⸩}
     (hf : ∀ i ∈ s, IsLaurentPoly (f i)) : IsLaurentPoly (∑ i ∈ s, f i) := by
   classical
@@ -420,19 +474,25 @@ theorem isLaurentPoly_sum {ι : Type*} (s : Finset ι) {f : ι → ℂ⸨X⸩}
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha]; exact isLaurentPoly_add (hf a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 theorem isLaurentPoly_of_forall_nonneg_coeff_eq_zero {f : ℂ⸨X⸩} (hf : ∀ n ≥ 0, f.coeff n = 0) :
     IsLaurentPoly f := support_finite_of_mem_polarCutoffSubmodule (R := ℂ) (a := 0) hf
 
 /-- Polar (principal-part) projection `π_{< 0}` on `ℂ⸨X⸩`, reusing `polarCutoffProj ℂ 0`. -/
 def polarPart : ℂ⸨X⸩ →ₗ[ℂ] ℂ⸨X⸩ := polarCutoffProj ℂ (V := ℂ) 0
+
 lemma polarPart_def : polarPart = polarCutoffProj ℂ (V := ℂ) 0 := rfl
+
 @[simp, grind =] theorem coeff_polarPart (f : ℂ⸨X⸩) (n : ℤ) :
     (polarPart f).coeff n = if n < 0 then f.coeff n else 0 := rfl
+
 theorem isLaurentPoly_polarPart (f : ℂ⸨X⸩) : IsLaurentPoly (polarPart f) :=
   support_finite_of_mem_polarCutoffSubmodule (R := ℂ)
     (polarCutoffProj_mem_polarCutoffSubmodule ℂ 0 f)
+
 theorem isIntegralSeries_sub_polarPart (f : ℂ⸨X⸩) : IsIntegralSeries (f - polarPart f) :=
   fun n hn ↦ by rw [coeff_sub, coeff_polarPart, ite_eq_left hn, sub_self]
+
 theorem eq_zero_of_isIntegralSeries_of_polar {f : ℂ⸨X⸩} (hpol : ∀ n ≥ 0, f.coeff n = 0)
     (hint : IsIntegralSeries f) : f = 0 := by
   ext n; rcases lt_or_ge n 0 with hn | hn <;> [exact hint n hn; exact hpol n hn]
@@ -440,13 +500,17 @@ theorem eq_zero_of_isIntegralSeries_of_polar {f : ℂ⸨X⸩} (hpol : ∀ n ≥ 
 /-- Matrix pole-order bound `HasPoleOrderLe N K`: every entry of `K` has pole order `≤ N`. -/
 def HasPoleOrderLe {r : ℕ} (N : ℤ) (K : Matrix (Fin r) (Fin r) ℂ⸨X⸩) : Prop :=
   ∀ i j, ∀ n < -N, (K i j).coeff n = 0
+
 @[simp, grind =] theorem hasPoleOrderLe_iff {r : ℕ} {N : ℤ} {K : Matrix (Fin r) (Fin r) ℂ⸨X⸩} :
     HasPoleOrderLe N K ↔ ∀ i j, PoleOrderLe N (K i j) := Iff.rfl
+
 theorem hasPoleOrderLe_mono {r : ℕ} {M N : ℤ} (hMN : M ≤ N) {K : Matrix (Fin r) (Fin r) ℂ⸨X⸩}
     (hK : HasPoleOrderLe M K) : HasPoleOrderLe N K := fun i j ↦ poleOrderLe_mono hMN (hK i j)
+
 theorem hasPoleOrderLe_add {r : ℕ} {N : ℤ} {A B : Matrix (Fin r) (Fin r) ℂ⸨X⸩}
     (hA : HasPoleOrderLe N A) (hB : HasPoleOrderLe N B) : HasPoleOrderLe N (A + B) :=
   fun i j ↦ poleOrderLe_add (hA i j) (hB i j)
+
 theorem hasPoleOrderLe_mul {r : ℕ} {M N : ℤ} {A B : Matrix (Fin r) (Fin r) ℂ⸨X⸩}
     (hA : HasPoleOrderLe M A) (hB : HasPoleOrderLe N B) : HasPoleOrderLe (M + N) (A * B) :=
   fun i j ↦ by rw [Matrix.mul_apply]; exact poleOrderLe_sum Finset.univ fun k _ ↦
@@ -456,6 +520,7 @@ theorem hasPoleOrderLe_mul {r : ℕ} {M N : ℤ} {A B : Matrix (Fin r) (Fin r) �
 equivalent over `GL_r(ℂ((z)))` to a connection matrix with at most simple poles. -/
 def FormalRegularSingular {r : ℕ} (K : Matrix (Fin r) (Fin r) ℂ⸨X⸩) : Prop :=
   ∃ G : Matrix (Fin r) (Fin r) ℂ⸨X⸩, IsUnit G ∧ HasPoleOrderLe 1 (gaugeAct K G)
+
 lemma formalRegularSingular_def {r : ℕ} (K : Matrix (Fin r) (Fin r) ℂ⸨X⸩) :
     FormalRegularSingular K ↔
       ∃ G : Matrix (Fin r) (Fin r) ℂ⸨X⸩, IsUnit G ∧ HasPoleOrderLe 1 (gaugeAct K G) := Iff.rfl
@@ -1161,16 +1226,21 @@ section DiagonalShearing
 /-- Diagonal Laurent-polynomial shearing matrix `diag(z^{N i})` for `N : ℤ` and `i : Fin r`. -/
 def shearingMatrix (r : ℕ) (N : ℤ) : Matrix (Fin r) (Fin r) ℂ⸨X⸩ :=
   Matrix.diagonal fun i : Fin r ↦ single (N * (i : ℤ)) (1 : ℂ)
+
 theorem shearingMatrix_def (r : ℕ) (N : ℤ) :
     shearingMatrix r N = Matrix.diagonal fun i : Fin r ↦ single (N * (i : ℤ)) (1 : ℂ) := rfl
+
 theorem inv_shearingMatrix (r : ℕ) (N : ℤ) :
     (shearingMatrix r N)⁻¹ = Matrix.diagonal fun i : Fin r ↦ single (-(N * (i : ℤ))) (1 : ℂ) :=
   inv_diagSingle (fun i : Fin r ↦ N * (i : ℤ))
+
 theorem isUnit_shearingMatrix (r : ℕ) (N : ℤ) : IsUnit (shearingMatrix r N) :=
   isUnit_diagSingle (fun i : Fin r ↦ N * (i : ℤ))
+
 theorem isLaurentPoly_shearingMatrix (r : ℕ) (N : ℤ) (i j : Fin r) :
     IsLaurentPoly (shearingMatrix r N i j) :=
   isLaurentPoly_diagSingle (fun i : Fin r ↦ N * (i : ℤ)) i j
+
 theorem isLaurentPoly_inv_shearingMatrix (r : ℕ) (N : ℤ) (i j : Fin r) :
     IsLaurentPoly ((shearingMatrix r N)⁻¹ i j) := by
   rw [inv_shearingMatrix]; exact isLaurentPoly_diagSingle (fun i : Fin r ↦ -(N * (i : ℤ))) i j

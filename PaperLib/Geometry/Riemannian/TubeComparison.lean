@@ -96,9 +96,11 @@ private theorem mem_Iπ_of_nonneg_lt {δ r : ℝ} (hδπ : δ ≤ Real.pi / 2) (
 /-- The closed **metric tube** of radius `r` around `S : Set M`. -/
 @[expose] def metricTube (M : Type*) [PseudoMetricSpace M] (S : Set M) (r : ℝ) : Set M :=
   {x | Metric.infDist x S ≤ r}
+
 /-- The **open metric tube** of radius `r` around `S : Set M`. -/
 @[expose] def openMetricTube (M : Type*) [PseudoMetricSpace M] (S : Set M) (r : ℝ) : Set M :=
   {x | Metric.infDist x S < r}
+
 /-- The **tubular boundary** at radius `r` around `S : Set M`. -/
 @[expose] def metricTubeBoundary (M : Type*) [PseudoMetricSpace M] (S : Set M) (r : ℝ) : Set M :=
   {x | Metric.infDist x S = r}
@@ -110,47 +112,61 @@ variable {M : Type*} [PseudoMetricSpace M]
 /-- Definitional unfolding of `metricTube`. -/
 theorem metricTube_def (S : Set M) (r : ℝ) :
     metricTube M S r = {x | Metric.infDist x S ≤ r} := rfl
+
 /-- Membership characterization for `metricTube`. -/
 @[simp] theorem mem_metricTube {S : Set M} {r : ℝ} {x : M} :
     x ∈ metricTube M S r ↔ Metric.infDist x S ≤ r := Iff.rfl
+
 /-- Definitional unfolding of `openMetricTube`. -/
 theorem openMetricTube_def (S : Set M) (r : ℝ) :
     openMetricTube M S r = {x | Metric.infDist x S < r} := rfl
+
 /-- Membership characterization for `openMetricTube`. -/
 @[simp] theorem mem_openMetricTube {S : Set M} {r : ℝ} {x : M} :
     x ∈ openMetricTube M S r ↔ Metric.infDist x S < r := Iff.rfl
+
 /-- Definitional unfolding of `metricTubeBoundary`. -/
 theorem metricTubeBoundary_def (S : Set M) (r : ℝ) :
     metricTubeBoundary M S r = {x | Metric.infDist x S = r} := rfl
+
 /-- Membership characterization for `metricTubeBoundary`. -/
 @[simp] theorem mem_metricTubeBoundary {S : Set M} {r : ℝ} {x : M} :
     x ∈ metricTubeBoundary M S r ↔ Metric.infDist x S = r := Iff.rfl
+
 /-- The open metric tube is contained in the closed metric tube of the same radius. -/
 theorem openMetricTube_subset_metricTube (S : Set M) (r : ℝ) :
     openMetricTube M S r ⊆ metricTube M S r := fun _ hx ↦ le_of_lt (mem_openMetricTube.mp hx)
+
 /-- The tubular boundary is contained in the closed metric tube of the same radius. -/
 theorem metricTubeBoundary_subset_metricTube (S : Set M) (r : ℝ) :
     metricTubeBoundary M S r ⊆ metricTube M S r :=
   fun _ hx ↦ le_of_eq (mem_metricTubeBoundary.mp hx)
+
 /-- A subset `S` is contained in `metricTube M S r` whenever `0 ≤ r`. -/
 theorem subset_metricTube {S : Set M} {r : ℝ} (hr : 0 ≤ r) : S ⊆ metricTube M S r :=
   fun _ hx ↦ by simpa [Metric.infDist_zero_of_mem hx] using hr
+
 /-- A subset `S` is contained in `openMetricTube M S r` whenever `0 < r`. -/
 theorem subset_openMetricTube {S : Set M} {r : ℝ} (hr : 0 < r) : S ⊆ openMetricTube M S r :=
   fun _ hx ↦ by simpa [Metric.infDist_zero_of_mem hx] using hr
+
 /-- The open metric tube `openMetricTube M S r` is open. -/
 theorem isOpen_openMetricTube (S : Set M) (r : ℝ) : IsOpen (openMetricTube M S r) :=
   isOpen_lt (Metric.continuous_infDist_pt S) continuous_const
+
 /-- The closed metric tube `metricTube M S r` is closed. -/
 theorem isClosed_metricTube (S : Set M) (r : ℝ) : IsClosed (metricTube M S r) :=
   isClosed_le (Metric.continuous_infDist_pt S) continuous_const
+
 /-- The tubular boundary `metricTubeBoundary M S r` is closed. -/
 theorem isClosed_metricTubeBoundary (S : Set M) (r : ℝ) : IsClosed (metricTubeBoundary M S r) :=
   isClosed_eq (Metric.continuous_infDist_pt S) continuous_const
+
 /-- The closure of the open metric tube is contained in the closed metric tube. -/
 theorem closure_openMetricTube_subset_metricTube (S : Set M) (r : ℝ) :
     closure (openMetricTube M S r) ⊆ metricTube M S r :=
   (isClosed_metricTube S r).closure_subset_iff.mpr (openMetricTube_subset_metricTube S r)
+
 /-- The frontier of the open metric tube is contained in the tubular boundary. -/
 theorem frontier_openMetricTube_subset_metricTubeBoundary (S : Set M) (r : ℝ) :
     frontier (openMetricTube M S r) ⊆ metricTubeBoundary M S r := fun _ hx ↦

@@ -17,22 +17,20 @@ import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 /-!
 # Local Chart Atlas and Quantitative Banach Inverse
 
-This module encapsulates all local manifold-chart geometry needed for hyperbolic flow shadowing
-and Bowen cross-sections over a compact uniformly hyperbolic invariant set `Λ ⊆ M`:
+This module provides analytic helpers, a quantitative Banach inverse function theorem, and a
+finite precompact Riemannian chart atlas over a compact subset `Λ ⊆ M`:
 
-1. **Finite precompact chart atlas (`Dynamics.FlowAtlas`)**: finite covering of `Λ` by extended
-   charts with Lebesgue radius `δAt`, Euclidean padding radius `rCh`, uniform Riemannian/chart
-   norm equivalence `(cNorm, CNorm)`, and uniform bi-Lipschitz distance equivalence
-   `(cDist, CNorm)`.
-2. **Chart-level splitting projections**: pushforward of `Es`, `Eu`, `H = Es ⊔ Eu`, `α`, and `X`
-   into `E`, with uniform operator-norm bounds and uniform continuity on `Λ ∩ midSet a`.
-3. **Quantitative Banach inverse (`Dynamics.banachInv`)**: for any `C¹` map `F : E → E` with
-   `‖fderiv F - id‖ ≤ η < 1` on `closedBall 0 r`, constructs the unique inverse on
-   `closedBall (F 0) ((1 - η) * r)` with `(1 - η)⁻¹`-Lipschitz and `(η / (1 - η))`-closeness bounds.
-4. **Local flow boxes (`Dynamics.flowBox`, `Dynamics.flowBoxChart`, `Dynamics.flowBoxInv`)**:
-   exact global flow-straightening `flowBox (w + t • chartX) = φ t (flowBox w)`, uniform `C¹`
-   closeness of `flowBoxChart` to `id_E`, local transverse disks `Dynamics.transDisk`, uniform
-   local flow injectivity, and uniform `C¹` derivative approximation of chart-level flow maps.
+1. **Analytic helpers (`Dynamics.exists_uniform_fderiv_close_on_compact`,
+   `Dynamics.continuousOn_clm_of_joint_continuousOn`)**: uniform `C¹` derivative continuity on
+   compact sets and operator-norm continuity from joint continuity in finite dimensions.
+2. **Quantitative Banach inverse (`Dynamics.banachInv`)**: for any differentiable map `F : E → E`
+   with `‖fderiv F - id‖ ≤ η < 1` on `closedBall 0 r`, constructs the unique inverse on
+   `closedBall (F 0) ((1 - η) * r)` with `(1 - η)⁻¹`-Lipschitz and `(η / (1 - η))`-closeness
+   bounds.
+3. **Finite precompact chart atlas (`Dynamics.FlowAtlas`, `Dynamics.exists_flowAtlas`)**: finite
+   covering of a compact nonempty `Λ ⊆ M` by extended charts with Lebesgue radius `δAt`,
+   Euclidean padding radius `rCh`, uniform Riemannian/chart norm equivalence `(cNorm, CNorm)`,
+   and uniform bi-Lipschitz distance equivalence `(cDist, CNorm)`.
 -/
 
 open Bundle Filter Manifold MeasureTheory Set Topology

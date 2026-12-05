@@ -50,14 +50,17 @@ lemma caputoL2Weight_def (β : ℝ) (k : ℕ) : caputoL2Weight β k = match k wi
 /-- Initial modified $L_2$ weight $b_0^{(\beta)} = 1 / \Gamma(3 - \beta)$. -/
 @[simp, grind =] theorem caputoL2Weight_zero (β : ℝ) :
     caputoL2Weight β 0 = 1 / Real.Gamma (3 - β) := by rw [caputoL2Weight]
+
 /-- Successor weight $b_{k + 1}^{(\beta)} = ((k + 2)^{2 - \beta} - (k + 1)^{2 - \beta}) /
 \Gamma(3 - \beta)$. -/
 @[simp, grind =] theorem caputoL2Weight_succ (β : ℝ) (k : ℕ) : caputoL2Weight β (k + 1) =
     (((k + 2 : ℕ) : ℝ) ^ (2 - β) - ((k + 1 : ℕ) : ℝ) ^ (2 - β)) / Real.Gamma (3 - β) := by
   rw [caputoL2Weight]
+
 /-- At the integer boundary $\beta = 2$, the leading weight collapses to $b_0^{(2)} = 1$. -/
 theorem caputoL2Weight_two_zero : caputoL2Weight 2 0 = 1 := by
   rw [caputoL2Weight_zero, show (3 : ℝ) - 2 = 1 by ring, Real.Gamma_one, div_one]
+
 /-- At the integer boundary $\beta = 2$, all higher weights vanish: $b_{k + 1}^{(2)} = 0$. -/
 theorem caputoL2Weight_two_succ (k : ℕ) : caputoL2Weight 2 (k + 1) = 0 := by
   rw [caputoL2Weight_succ, show (2 : ℝ) - 2 = 0 by ring, Real.rpow_zero, Real.rpow_zero, sub_self,
@@ -70,6 +73,7 @@ theorem caputoL2Weight_eq_sub {β : ℝ} (hβ : β < 2) (k : ℕ) : caputoL2Weig
   cases k with
   | zero => simp [Real.zero_rpow (sub_ne_zero.mpr (ne_of_gt hβ))]
   | succ m => rw [caputoL2Weight_succ]
+
 /-- For $\beta < 2$ (in particular $1 < \beta < 2$), all modified $L_2$ weights are positive. -/
 theorem caputoL2Weight_pos {β : ℝ} (hβ : β < 2) (k : ℕ) : 0 < caputoL2Weight β k := by
   have hG : 0 < Real.Gamma (3 - β) := Real.Gamma_pos_of_pos (by linarith)
@@ -78,6 +82,7 @@ theorem caputoL2Weight_pos {β : ℝ} (hβ : β < 2) (k : ℕ) : 0 < caputoL2Wei
   | succ m =>
     rw [caputoL2Weight_succ]; exact div_pos (sub_pos.mpr (Real.rpow_lt_rpow (Nat.cast_nonneg _)
       (by exact_mod_cast Nat.lt_succ_self (m + 1)) (by linarith))) hG
+
 /-- For $\beta \le 2$, all modified $L_2$ weights $b_k^{(\beta)}$ are nonnegative. -/
 theorem caputoL2Weight_nonneg {β : ℝ} (hβ : β ≤ 2) (k : ℕ) : 0 ≤ caputoL2Weight β k := by
   rcases eq_or_lt_of_le hβ with rfl | hlt
@@ -120,6 +125,7 @@ theorem sum_caputoL2Weight (β : ℝ) {n : ℕ} (hn : 1 ≤ n) :
   | zero => simp
   | succ m ih =>
     rw [Finset.sum_range_succ, ih (Nat.succ_pos m), caputoL2Weight_succ, ← add_div]; congr 1; ring
+
 /-- Cellwise kernel-integral representation of $b_{n - 1 - j}^{(\beta)}$ for $\beta < 2$,
 $\tau > 0$, and $j < n$. -/
 theorem integral_sub_rpow_eq_caputoL2Weight {β τ : ℝ} (hβ : β < 2) (hτ : 0 < τ)
@@ -149,12 +155,15 @@ theorem integral_sub_rpow_eq_caputoL2Weight {β τ : ℝ} (hβ : β < 2) (hτ : 
 \tau^2$. -/
 noncomputable def secondCentralDiff (τ : ℝ) (v : ℕ → ℝ) (m : ℕ) : ℝ :=
   (v (m + 1) - 2 * v m + v (m - 1)) / τ ^ 2
+
 /-- Definitional unfolding of `NumericalAnalysis.secondCentralDiff`. -/
 lemma secondCentralDiff_def (τ : ℝ) (v : ℕ → ℝ) (m : ℕ) :
     secondCentralDiff τ v m = (v (m + 1) - 2 * v m + v (m - 1)) / τ ^ 2 := by rw [secondCentralDiff]
+
 /-- Simp evaluation formula for `NumericalAnalysis.secondCentralDiff`. -/
 @[simp, grind =] theorem secondCentralDiff_apply (τ : ℝ) (v : ℕ → ℝ) (m : ℕ) :
     secondCentralDiff τ v m = (v (m + 1) - 2 * v m + v (m - 1)) / τ ^ 2 := by rw [secondCentralDiff]
+
 /-- For $k \ge 2$, `secondCentralDiff τ v (k - 1)` equals
 $(v_k - 2 v_{k - 1} + v_{k - 2}) / \tau^2$. -/
 theorem secondCentralDiff_sub_one (τ : ℝ) (v : ℕ → ℝ) {k : ℕ} (hk : 2 ≤ k) :
@@ -165,10 +174,12 @@ theorem secondCentralDiff_sub_one (τ : ℝ) (v : ℕ → ℝ) {k : ℕ} (hk : 2
 $\Delta_t^2 v^0 = 2 (v_1 - v_0 - \tau v'_0) / \tau^2$. -/
 noncomputable def initialSecondDiff (τ : ℝ) (v : ℕ → ℝ) (vDeriv0 : ℝ) : ℝ :=
   2 * (v 1 - v 0 - τ * vDeriv0) / τ ^ 2
+
 /-- Definitional unfolding of `NumericalAnalysis.initialSecondDiff`. -/
 lemma initialSecondDiff_def (τ : ℝ) (v : ℕ → ℝ) (vDeriv0 : ℝ) :
     initialSecondDiff τ v vDeriv0 = 2 * (v 1 - v 0 - τ * vDeriv0) / τ ^ 2 := by
   rw [initialSecondDiff]
+
 /-- Simp evaluation formula for `NumericalAnalysis.initialSecondDiff`. -/
 @[simp, grind =] theorem initialSecondDiff_apply (τ : ℝ) (v : ℕ → ℝ) (vDeriv0 : ℝ) :
     initialSecondDiff τ v vDeriv0 = 2 * (v 1 - v 0 - τ * vDeriv0) / τ ^ 2 := by
@@ -219,13 +230,16 @@ theorem caputoL2Diff_const_mul (β τ c : ℝ) (v : ℕ → ℝ) (n : ℕ) :
     caputoL2Diff β τ (-v) n = -caputoL2Diff β τ v n := by
   change caputoL2Diff β τ (fun k ↦ -v k) n = -caputoL2Diff β τ v n
   simpa [neg_one_mul] using caputoL2Diff_const_mul β τ (-1) v n
+
 /-- Subtractivity of `caputoL2Diff` in the grid function. -/
 theorem caputoL2Diff_sub (β τ : ℝ) (u v : ℕ → ℝ) (n : ℕ) :
     caputoL2Diff β τ (u - v) n = caputoL2Diff β τ u n - caputoL2Diff β τ v n := by
   rw [sub_eq_add_neg, caputoL2Diff_add, caputoL2Diff_neg, sub_eq_add_neg]
+
 /-- `caputoL2Diff` vanishes on any constant grid function. -/
 @[simp] theorem caputoL2Diff_const (β τ c : ℝ) (n : ℕ) : caputoL2Diff β τ (fun _ ↦ c) n = 0 := by
   simp [caputoL2Diff_def, show c - 2 * c + c = 0 by ring]
+
 /-- `caputoL2Diff` maps the zero grid function to `0`. -/
 @[simp, grind =] theorem caputoL2Diff_zero (β τ : ℝ) (n : ℕ) : caputoL2Diff β τ 0 n = 0 :=
   caputoL2Diff_const β τ 0 n
@@ -234,26 +248,31 @@ theorem caputoL2Diff_sub (β τ : ℝ) (u v : ℕ → ℝ) (n : ℕ) :
 $\Delta_t^\beta v^n - \frac{2 b_{n - 1}^{(\beta)}}{\tau^{\beta - 1}} v'_0$. -/
 noncomputable def caputoL2Approx (β τ : ℝ) (v : ℕ → ℝ) (vDeriv0 : ℝ) (n : ℕ) : ℝ :=
   caputoL2Diff β τ v n - 2 * caputoL2Weight β (n - 1) / τ ^ (β - 1) * vDeriv0
+
 /-- Definitional unfolding of `NumericalAnalysis.caputoL2Approx`. -/
 lemma caputoL2Approx_def (β τ : ℝ) (v : ℕ → ℝ) (vDeriv0 : ℝ) (n : ℕ) :
     caputoL2Approx β τ v vDeriv0 n =
       caputoL2Diff β τ v n - 2 * caputoL2Weight β (n - 1) / τ ^ (β - 1) * vDeriv0 := by
   rw [caputoL2Approx]
+
 /-- Additivity of `caputoL2Approx` jointly in `(v, vDeriv0)`. -/
 theorem caputoL2Approx_add (β τ : ℝ) (u v : ℕ → ℝ) (du dv : ℝ) (n : ℕ) :
     caputoL2Approx β τ (u + v) (du + dv) n =
       caputoL2Approx β τ u du n + caputoL2Approx β τ v dv n := by
   rw [caputoL2Approx_def, caputoL2Approx_def, caputoL2Approx_def, caputoL2Diff_add]; ring
+
 /-- Homogeneous scaling of `caputoL2Approx` jointly in `(v, vDeriv0)`. -/
 theorem caputoL2Approx_const_mul (β τ c : ℝ) (v : ℕ → ℝ) (vDeriv0 : ℝ) (n : ℕ) :
     caputoL2Approx β τ (fun k ↦ c * v k) (c * vDeriv0) n =
       c * caputoL2Approx β τ v vDeriv0 n := by
   rw [caputoL2Approx_def, caputoL2Approx_def, caputoL2Diff_const_mul]; ring
+
 /-- Subtractivity of `caputoL2Approx` jointly in `(v, vDeriv0)`. -/
 theorem caputoL2Approx_sub (β τ : ℝ) (u v : ℕ → ℝ) (du dv : ℝ) (n : ℕ) :
     caputoL2Approx β τ (u - v) (du - dv) n =
       caputoL2Approx β τ u du n - caputoL2Approx β τ v dv n := by
   rw [caputoL2Approx_def, caputoL2Approx_def, caputoL2Approx_def, caputoL2Diff_sub]; ring
+
 /-- `caputoL2Approx` vanishes on any constant grid function with zero initial velocity. -/
 @[simp] theorem caputoL2Approx_const (β τ c : ℝ) (n : ℕ) :
     caputoL2Approx β τ (fun _ ↦ c) 0 n = 0 := by simp [caputoL2Approx_def]
@@ -314,6 +333,7 @@ theorem caputoL2Approx_two_of_two_le {τ : ℝ} {n : ℕ} (hn : 2 ≤ n) (v : �
     caputoL2Approx 2 τ v vDeriv0 n = (v n - 2 * v (n - 1) + v (n - 2)) / τ ^ 2 := by
   rw [caputoL2Approx_def, caputoL2Diff_two_of_two_le hn,
     show n - 1 = (n - 2) + 1 by omega, caputoL2Weight_two_succ]; ring
+
 /-- At $\beta = 2$ and $n = 1$ with $\tau > 0$, subtracting the initial-velocity correction from
 `caputoL2Diff 2 τ v 1` recovers $2 (v_1 - v_0 - \tau v'_0) / \tau^2$. -/
 theorem caputoL2Diff_two_one {τ : ℝ} (hτ : 0 < τ) (v : ℕ → ℝ) (vDeriv0 : ℝ) :
@@ -321,6 +341,7 @@ theorem caputoL2Diff_two_one {τ : ℝ} (hτ : 0 < τ) (v : ℕ → ℝ) (vDeriv
       2 * (v 1 - v 0 - τ * vDeriv0) / τ ^ 2 := by
   rw [caputoL2Diff_one, caputoL2Weight_two_zero, Real.rpow_two, show (2 : ℝ) - 1 = 1 by ring,
     Real.rpow_one]; field_simp [hτ.ne']
+
 /-- At $\beta = 2$ and $n = 1$ with $\tau > 0$, `caputoL2Approx 2 τ v vDeriv0 1` recovers
 `initialSecondDiff τ v vDeriv0`. -/
 theorem caputoL2Approx_two_one {τ : ℝ} (hτ : 0 < τ) (v : ℕ → ℝ) (vDeriv0 : ℝ) :
@@ -337,12 +358,14 @@ noncomputable def caputoL2Residual (β τ : ℝ) (v : ℝ → ℝ) (n : ℕ) : �
   caputoDerivOrder 2 β 0 v ((n : ℝ) * τ) -
     (caputoL2Diff β τ (fun k ↦ v ((k : ℝ) * τ)) n -
       2 * caputoL2Weight β (n - 1) / τ ^ (β - 1) * derivWithin v (Ici 0) 0)
+
 /-- Definitional unfolding of `NumericalAnalysis.caputoL2Residual`. -/
 lemma caputoL2Residual_def (β τ : ℝ) (v : ℝ → ℝ) (n : ℕ) : caputoL2Residual β τ v n =
     caputoDerivOrder 2 β 0 v ((n : ℝ) * τ) -
       (caputoL2Diff β τ (fun k ↦ v ((k : ℝ) * τ)) n -
         2 * caputoL2Weight β (n - 1) / τ ^ (β - 1) * derivWithin v (Ici 0) 0) := by
   rw [caputoL2Residual]
+
 /-- Whenever `v` is differentiable at `0` in `ℝ`, `derivWithin v (Set.Ici 0) 0 = deriv v 0` in
 `caputoL2Residual`. -/
 theorem caputoL2Residual_eq_of_differentiableAt (β τ : ℝ) {v : ℝ → ℝ}
@@ -351,6 +374,7 @@ theorem caputoL2Residual_eq_of_differentiableAt (β τ : ℝ) {v : ℝ → ℝ}
       (caputoL2Diff β τ (fun k ↦ v ((k : ℝ) * τ)) n -
         2 * caputoL2Weight β (n - 1) / τ ^ (β - 1) * deriv v 0) := by
   rw [caputoL2Residual_def, hv.derivWithin (uniqueDiffOn_Ici 0 0 self_mem_Ici)]
+
 /-- Additive decomposition of `caputoDerivOrder 2 β 0 v (n * τ)` into the modified $L_2$ scheme
 plus `caputoL2Residual`. -/
 theorem caputoDerivOrder_eq_caputoL2Diff_add_residual (β τ : ℝ) (v : ℝ → ℝ) (n : ℕ) :
@@ -771,6 +795,7 @@ theorem caputoL2Residual_quadratic_eq_zero {β τ : ℝ} (hβ : β < 2) (hτ : 0
     ((hv_smooth.of_le (by norm_num)).contDiffOn) hv_smooth.contDiffOn (by simp [hiter3])
   simp only [hiter3, abs_zero, intervalIntegral.integral_zero, Finset.sup'_const, mul_zero,
     zero_mul] at hle; exact abs_nonpos_iff.mp hle
+
 /-- Exact evaluation of `caputoDerivOrder 2 β 0` on quadratic polynomials via `caputoL2Diff`. -/
 theorem caputoDerivOrder_quadratic_eq_caputoL2Diff {β τ : ℝ} (hβ : β < 2) (hτ : 0 < τ)
     {n : ℕ} (hn : 1 ≤ n) (c₀ c₁ c₂ : ℝ) :
@@ -807,10 +832,12 @@ theorem caputoL2Residual_cube_eq :
     show (3 : ℝ) - 3 / 2 = 3 / 2 by ring]
   simp only [Nat.cast_one, mul_one, one_pow, Nat.cast_zero, ne_eq, OfNat.ofNat_ne_zero,
     not_false_eq_true, zero_pow, sub_zero, Real.one_rpow, div_one]; ring
+
 /-- Strict positivity of `caputoL2Residual` on $v(t) = t^3$ at $\beta = 3 / 2$, $\tau = 1$, and
 $n = 1$. -/
 theorem caputoL2Residual_cube_pos : 0 < caputoL2Residual (3 / 2) 1 (fun t ↦ t ^ 3) 1 := by
   rw [caputoL2Residual_cube_eq]; exact div_pos zero_lt_two (Real.Gamma_pos_of_pos (by norm_num))
+
 /-- Strict sharpness witness: the modified $L_2$ Caputo scheme has nonzero truncation residual on
 $v(t) = t^3$ at $\beta = 3 / 2$, $\tau = 1$, and $n = 1$. -/
 theorem caputoL2Residual_cube_ne_zero : caputoL2Residual (3 / 2) 1 (fun t ↦ t ^ 3) 1 ≠ 0 :=

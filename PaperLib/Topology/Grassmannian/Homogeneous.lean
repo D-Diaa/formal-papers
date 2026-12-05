@@ -74,34 +74,40 @@ theorem coe_blockSumFin (p : Matrix.unitaryGroup (Fin r) 𝕜 × Matrix.unitaryG
     (blockSumFin 𝕜 r m p : Matrix (Fin (r + m)) (Fin (r + m)) 𝕜) = reindex finSumFinEquiv
       finSumFinEquiv (fromBlocks (p.1 : Matrix _ _ 𝕜) 0 0 (p.2 : Matrix _ _ 𝕜)) :=
   congrArg (reindex finSumFinEquiv finSumFinEquiv) (Matrix.UnitaryGroup.coe_sum p)
+
 /-- Upper-left block entry formula for `Matrix.UnitaryGroup.blockSumFin`. -/
 @[simp, grind =] theorem blockSumFin_apply_castAdd_castAdd
     (p : Matrix.unitaryGroup (Fin r) 𝕜 × Matrix.unitaryGroup (Fin m) 𝕜) (i j : Fin r) :
     (blockSumFin 𝕜 r m p : Matrix (Fin (r + m)) (Fin (r + m)) 𝕜)
         (Fin.castAdd m i) (Fin.castAdd m j) = (p.1 : Matrix (Fin r) (Fin r) 𝕜) i j := by
   simp [coe_blockSumFin]
+
 /-- Upper-right block entry formula for `Matrix.UnitaryGroup.blockSumFin`. -/
 @[simp, grind =] theorem blockSumFin_apply_castAdd_natAdd
     (p : Matrix.unitaryGroup (Fin r) 𝕜 × Matrix.unitaryGroup (Fin m) 𝕜)
     (i : Fin r) (k : Fin m) :
     (blockSumFin 𝕜 r m p : Matrix (Fin (r + m)) (Fin (r + m)) 𝕜)
         (Fin.castAdd m i) (Fin.natAdd r k) = 0 := by simp [coe_blockSumFin]
+
 /-- Lower-left block entry formula for `Matrix.UnitaryGroup.blockSumFin`. -/
 @[simp, grind =] theorem blockSumFin_apply_natAdd_castAdd
     (p : Matrix.unitaryGroup (Fin r) 𝕜 × Matrix.unitaryGroup (Fin m) 𝕜)
     (k : Fin m) (i : Fin r) :
     (blockSumFin 𝕜 r m p : Matrix (Fin (r + m)) (Fin (r + m)) 𝕜)
         (Fin.natAdd r k) (Fin.castAdd m i) = 0 := by simp [coe_blockSumFin]
+
 /-- Lower-right block entry formula for `Matrix.UnitaryGroup.blockSumFin`. -/
 @[simp, grind =] theorem blockSumFin_apply_natAdd_natAdd
     (p : Matrix.unitaryGroup (Fin r) 𝕜 × Matrix.unitaryGroup (Fin m) 𝕜) (k l : Fin m) :
     (blockSumFin 𝕜 r m p : Matrix (Fin (r + m)) (Fin (r + m)) 𝕜)
         (Fin.natAdd r k) (Fin.natAdd r l) = (p.2 : Matrix (Fin m) (Fin m) 𝕜) k l := by
   simp [coe_blockSumFin]
+
 /-- The block-diagonal homomorphism `Matrix.UnitaryGroup.blockSumFin` is injective. -/
 theorem blockSumFin_injective : Function.Injective (blockSumFin 𝕜 r m) := fun _ _ h ↦
   Matrix.UnitaryGroup.sum_injective <| Subtype.ext <|
     (reindex finSumFinEquiv finSumFinEquiv).injective (congrArg Subtype.val h)
+
 /-- Continuity of `Matrix.UnitaryGroup.blockSumFin` over any topological star ring. -/
 @[fun_prop] theorem continuous_blockSumFin [TopologicalSpace 𝕜] :
     Continuous (blockSumFin 𝕜 r m) := by
@@ -130,23 +136,28 @@ variable {𝕜 : Type*} [Field 𝕜] {r N : ℕ}
 def glMap (g : GL (Fin N) 𝕜) (f : finiteFullRankFrame 𝕜 r N) : finiteFullRankFrame 𝕜 r N :=
   map (Matrix.toLin' (g : Matrix (Fin N) (Fin N) 𝕜))
     (Matrix.mulVec_injective_of_isUnit g.isUnit) f
+
 /-- Matrix action formula for the underlying vectors of `glMap g f`. -/
 @[simp, grind =] theorem coe_glMap (g : GL (Fin N) 𝕜) (f : finiteFullRankFrame 𝕜 r N) :
     ((glMap g f : finiteFullRankFrame 𝕜 r N) : Fin r → Fin N → 𝕜) =
       fun i ↦ (g : Matrix (Fin N) (Fin N) 𝕜) *ᵥ f.1 i :=
   coe_map (Matrix.toLin' (g : Matrix (Fin N) (Fin N) 𝕜))
     (Matrix.mulVec_injective_of_isUnit g.isUnit) f
+
 /-- The identity matrix acts trivially under `glMap`. -/
 @[simp, grind =] theorem glMap_one (f : finiteFullRankFrame 𝕜 r N) : glMap 1 f = f :=
   Subtype.ext <| funext fun i ↦ by simp
+
 /-- `glMap` satisfies the left action law `glMap (g₁ * g₂) f = glMap g₁ (glMap g₂ f)`. -/
 @[simp, grind =] theorem glMap_mul (g₁ g₂ : GL (Fin N) 𝕜)
     (f : finiteFullRankFrame 𝕜 r N) : glMap (g₁ * g₂) f = glMap g₁ (glMap g₂ f) :=
   Subtype.ext <| funext fun i ↦ by simp [mulVec_mulVec]
+
 /-- Applying `g : GL (Fin N) 𝕜` to frame vectors commutes with `GL (Fin r) 𝕜` basis changes. -/
 theorem glMap_smul (g : GL (Fin N) 𝕜) (A : GL (Fin r) 𝕜) (f : finiteFullRankFrame 𝕜 r N) :
     glMap g (A • f) = A • glMap g f :=
   Subtype.ext <| funext fun j ↦ by simp [mulVec_sum, mulVec_smul]
+
 /-- Joint continuity of `TauCeti.finiteFullRankFrame.glMap` over a topological ring-field. -/
 @[fun_prop] theorem continuous_glMap [TopologicalSpace 𝕜] [IsTopologicalRing 𝕜] :
     Continuous fun p : GL (Fin N) 𝕜 × finiteFullRankFrame 𝕜 r N ↦ glMap p.1 p.2 := by
@@ -175,54 +186,66 @@ variable (𝕜 : Type*) [Semiring 𝕜] {N : ℕ}
 \mathbb{K}^N$ sending $v$ to $i \mapsto v(\sigma^{-1}(i))$, covariant in $\sigma \in S_N$. -/
 def permLinearEquiv (σ : Equiv.Perm (Fin N)) : (Fin N → 𝕜) ≃ₗ[𝕜] (Fin N → 𝕜) :=
   LinearEquiv.funCongrLeft 𝕜 𝕜 σ.symm
+
 /-- Definitional formula for `permLinearEquiv 𝕜 σ v`. -/
 theorem permLinearEquiv_def (σ : Equiv.Perm (Fin N)) (v : Fin N → 𝕜) :
     permLinearEquiv 𝕜 σ v = fun i ↦ v (σ.symm i) := (rfl)
+
 /-- Coordinate evaluation of `permLinearEquiv 𝕜 σ v` at index `i`. -/
 @[simp, grind =] theorem permLinearEquiv_apply (σ : Equiv.Perm (Fin N)) (v : Fin N → 𝕜)
     (i : Fin N) : permLinearEquiv 𝕜 σ v i = v (σ.symm i) := (rfl)
+
 /-- The inverse of `permLinearEquiv 𝕜 σ` is `permLinearEquiv 𝕜 σ.symm`. -/
 @[simp, grind =] theorem permLinearEquiv_symm (σ : Equiv.Perm (Fin N)) :
     (permLinearEquiv 𝕜 σ).symm = permLinearEquiv 𝕜 σ.symm := (rfl)
+
 /-- `permLinearEquiv 𝕜 1` is the identity linear equivalence. -/
 @[simp, grind =] theorem permLinearEquiv_one :
     permLinearEquiv 𝕜 (1 : Equiv.Perm (Fin N)) = LinearEquiv.refl 𝕜 _ := (rfl)
+
 /-- Product law `permLinearEquiv 𝕜 (σ * τ) = (permLinearEquiv 𝕜 τ).trans (permLinearEquiv 𝕜 σ)`. -/
 theorem permLinearEquiv_mul (σ τ : Equiv.Perm (Fin N)) :
     permLinearEquiv 𝕜 (σ * τ) =
       (permLinearEquiv 𝕜 τ).trans (permLinearEquiv 𝕜 σ) := (rfl)
+
 /-- Pointwise action law for `permLinearEquiv 𝕜 (σ * τ)`. -/
 @[simp, grind =] theorem permLinearEquiv_mul_apply (σ τ : Equiv.Perm (Fin N))
     (v : Fin N → 𝕜) :
     permLinearEquiv 𝕜 (σ * τ) v = permLinearEquiv 𝕜 σ (permLinearEquiv 𝕜 τ v) := (rfl)
+
 /-- Continuous coordinate permutation linear equivalence $P_\sigma : \mathbb{K}^N
 \xrightarrow{\sim} \mathbb{K}^N$ sending $v$ to $i \mapsto v(\sigma^{-1}(i))$. -/
 def permContinuousLinearEquiv [TopologicalSpace 𝕜] (σ : Equiv.Perm (Fin N)) :
     (Fin N → 𝕜) ≃L[𝕜] (Fin N → 𝕜) :=
   ContinuousLinearEquiv.piCongrLeft 𝕜 (fun _ : Fin N ↦ 𝕜) σ
+
 /-- Coordinate evaluation of `permContinuousLinearEquiv 𝕜 σ v` at index `i`. -/
 @[simp, grind =] theorem permContinuousLinearEquiv_apply [TopologicalSpace 𝕜]
     (σ : Equiv.Perm (Fin N)) (v : Fin N → 𝕜) (i : Fin N) :
     permContinuousLinearEquiv 𝕜 σ v i = v (σ.symm i) := by
   simpa [permContinuousLinearEquiv, ContinuousLinearEquiv.piCongrLeft] using
     Equiv.piCongrLeft_apply (fun _ : Fin N ↦ 𝕜) σ v i
+
 /-- The underlying linear equivalence of `permContinuousLinearEquiv 𝕜 σ` is `permLinearEquiv 𝕜 σ`.
 -/
 @[simp] theorem toLinearEquiv_permContinuousLinearEquiv [TopologicalSpace 𝕜]
     (σ : Equiv.Perm (Fin N)) :
     (permContinuousLinearEquiv 𝕜 σ).toLinearEquiv = permLinearEquiv 𝕜 σ := by
   ext v i; exact permContinuousLinearEquiv_apply 𝕜 σ v i
+
 /-- The inverse of `permContinuousLinearEquiv 𝕜 σ` is `permContinuousLinearEquiv 𝕜 σ.symm`. -/
 @[simp, grind =] theorem permContinuousLinearEquiv_symm [TopologicalSpace 𝕜]
     (σ : Equiv.Perm (Fin N)) :
     (permContinuousLinearEquiv 𝕜 σ).symm = permContinuousLinearEquiv 𝕜 σ.symm :=
   ContinuousLinearEquiv.ext <| funext fun v ↦
     (permContinuousLinearEquiv 𝕜 σ).symm_apply_eq.2 <| funext fun i ↦ by simp
+
 /-- `permContinuousLinearEquiv 𝕜 1` is the identity continuous linear equivalence. -/
 @[simp, grind =] theorem permContinuousLinearEquiv_one [TopologicalSpace 𝕜] :
     permContinuousLinearEquiv 𝕜 (1 : Equiv.Perm (Fin N)) =
       ContinuousLinearEquiv.refl 𝕜 _ := by
   ext v i; simp [Equiv.Perm.one_def]
+
 /-- Product law for `permContinuousLinearEquiv 𝕜 (σ * τ)`. -/
 theorem permContinuousLinearEquiv_mul [TopologicalSpace 𝕜] (σ τ : Equiv.Perm (Fin N)) :
     permContinuousLinearEquiv 𝕜 (σ * τ) =
@@ -244,29 +267,36 @@ noncomputable def mapEquiv (e : (Fin N → 𝕜) ≃ₗ[𝕜] (Fin M → 𝕜)) 
   right_inv W := by
     rw [← map_comp]; simp [show e.toLinearMap.comp e.symm.toLinearMap = LinearMap.id from
       LinearMap.ext e.apply_symm_apply]
+
 /-- Evaluation of `mapEquiv e` is `map e.toLinearMap e.injective`. -/
 @[simp, grind =] theorem mapEquiv_apply (e : (Fin N → 𝕜) ≃ₗ[𝕜] (Fin M → 𝕜))
     (V : finiteGrassmannian 𝕜 r N) : mapEquiv e V = map e.toLinearMap e.injective V := (rfl)
+
 /-- The inverse equivalence of `mapEquiv e` is `mapEquiv e.symm`. -/
 @[simp, grind =] theorem mapEquiv_symm (e : (Fin N → 𝕜) ≃ₗ[𝕜] (Fin M → 𝕜)) :
     (mapEquiv (r := r) e).symm = mapEquiv e.symm := (rfl)
+
 /-- Inverse evaluation of `mapEquiv e` is `map e.symm.toLinearMap e.symm.injective`. -/
 @[grind =] theorem mapEquiv_symm_apply (e : (Fin N → 𝕜) ≃ₗ[𝕜] (Fin M → 𝕜))
     (W : finiteGrassmannian 𝕜 r M) :
     (mapEquiv e).symm W = map e.symm.toLinearMap e.symm.injective W := (rfl)
+
 /-- Underlying coordinate submodule of `mapEquiv e V`. -/
 @[grind =] theorem coe_mapEquiv_apply (e : (Fin N → 𝕜) ≃ₗ[𝕜] (Fin M → 𝕜))
     (V : finiteGrassmannian 𝕜 r N) :
     (mapEquiv e V).1 = V.1.map e.toLinearMap := coe_map e.toLinearMap e.injective V
+
 /-- `mapEquiv` sends the identity linear equivalence to `Equiv.refl`. -/
 @[simp, grind =] theorem mapEquiv_refl :
     mapEquiv (r := r) (LinearEquiv.refl 𝕜 (Fin N → 𝕜)) =
       Equiv.refl (finiteGrassmannian 𝕜 r N) := by ext V : 1; exact map_id V
+
 /-- `mapEquiv` respects composition of linear equivalences. -/
 @[simp, grind =] theorem mapEquiv_trans (e₁ : (Fin N → 𝕜) ≃ₗ[𝕜] (Fin M → 𝕜))
     (e₂ : (Fin M → 𝕜) ≃ₗ[𝕜] (Fin L → 𝕜)) :
     mapEquiv (r := r) (e₁.trans e₂) = (mapEquiv e₁).trans (mapEquiv e₂) := by
   ext V : 1; exact map_comp e₁.toLinearMap e₁.injective e₂.toLinearMap e₂.injective V
+
 /-- Functorial homeomorphism $\mathrm{Gr}_r(e) : \mathrm{Gr}_r(\mathbb{K}^N) \xrightarrow{\sim}
 \mathrm{Gr}_r(\mathbb{K}^M)$ induced by $e : \mathbb{K}^N \simeq_L \mathbb{K}^M$. -/
 noncomputable def mapHomeomorph [TopologicalSpace 𝕜]
@@ -275,63 +305,78 @@ noncomputable def mapHomeomorph [TopologicalSpace 𝕜]
   toEquiv := mapEquiv e.toLinearEquiv
   continuous_toFun := continuous_map e.toLinearMap e.injective e.continuous
   continuous_invFun := continuous_map e.symm.toLinearMap e.symm.injective e.symm.continuous
+
 /-- The underlying equivalence of `mapHomeomorph e` is `mapEquiv e.toLinearEquiv`. -/
 theorem mapHomeomorph_def [TopologicalSpace 𝕜]
     (e : (Fin N → 𝕜) ≃L[𝕜] (Fin M → 𝕜)) :
     (mapHomeomorph (r := r) e).toEquiv = mapEquiv e.toLinearEquiv := (rfl)
+
 /-- Evaluation of `mapHomeomorph e` is `map e.toLinearMap e.injective`. -/
 @[simp, grind =] theorem mapHomeomorph_apply [TopologicalSpace 𝕜]
     (e : (Fin N → 𝕜) ≃L[𝕜] (Fin M → 𝕜)) (V : finiteGrassmannian 𝕜 r N) :
     mapHomeomorph e V = map e.toLinearMap e.injective V := (rfl)
+
 /-- The inverse homeomorphism of `mapHomeomorph e` is `mapHomeomorph e.symm`. -/
 @[simp, grind =] theorem mapHomeomorph_symm [TopologicalSpace 𝕜]
     (e : (Fin N → 𝕜) ≃L[𝕜] (Fin M → 𝕜)) :
     (mapHomeomorph (r := r) e).symm = mapHomeomorph e.symm := (rfl)
+
 /-- Inverse evaluation of `mapHomeomorph e` is `map e.symm.toLinearMap e.symm.injective`. -/
 @[grind =] theorem mapHomeomorph_symm_apply [TopologicalSpace 𝕜]
     (e : (Fin N → 𝕜) ≃L[𝕜] (Fin M → 𝕜)) (W : finiteGrassmannian 𝕜 r M) :
     (mapHomeomorph e).symm W = map e.symm.toLinearMap e.symm.injective W := (rfl)
+
 /-- Underlying coordinate submodule of `mapHomeomorph e V`. -/
 @[grind =] theorem coe_mapHomeomorph_apply [TopologicalSpace 𝕜]
     (e : (Fin N → 𝕜) ≃L[𝕜] (Fin M → 𝕜)) (V : finiteGrassmannian 𝕜 r N) :
     (mapHomeomorph e V).1 = V.1.map e.toLinearMap := coe_map e.toLinearMap e.injective V
+
 /-- `mapHomeomorph` sends the identity continuous linear equivalence to `Homeomorph.refl`. -/
 @[simp, grind =] theorem mapHomeomorph_refl [TopologicalSpace 𝕜] :
     mapHomeomorph (r := r) (ContinuousLinearEquiv.refl 𝕜 (Fin N → 𝕜)) =
       Homeomorph.refl (finiteGrassmannian 𝕜 r N) := by ext V : 1; exact map_id V
+
 /-- `mapHomeomorph` respects composition of continuous linear equivalences. -/
 @[simp, grind =] theorem mapHomeomorph_trans [TopologicalSpace 𝕜]
     (e₁ : (Fin N → 𝕜) ≃L[𝕜] (Fin M → 𝕜))
     (e₂ : (Fin M → 𝕜) ≃L[𝕜] (Fin L → 𝕜)) :
     mapHomeomorph (r := r) (e₁.trans e₂) = (mapHomeomorph e₁).trans (mapHomeomorph e₂) := by
   ext V : 1; exact map_comp e₁.toLinearMap e₁.injective e₂.toLinearMap e₂.injective V
+
 /-- Grassmannian bijection $\pi_\sigma : \mathrm{Gr}_r(\mathbb{K}^N) \xrightarrow{\sim}
 \mathrm{Gr}_r(\mathbb{K}^N)$ induced by a coordinate permutation $\sigma \in S_N$. -/
 noncomputable def permEquiv (σ : Equiv.Perm (Fin N)) :
     finiteGrassmannian 𝕜 r N ≃ finiteGrassmannian 𝕜 r N := mapEquiv (permLinearEquiv 𝕜 σ)
+
 /-- Definitional formula `permEquiv σ = mapEquiv (permLinearEquiv 𝕜 σ)`. -/
 theorem permEquiv_def (σ : Equiv.Perm (Fin N)) :
     permEquiv (𝕜 := 𝕜) (r := r) σ = mapEquiv (permLinearEquiv 𝕜 σ) := (rfl)
+
 /-- Underlying coordinate submodule of `permEquiv σ V`. -/
 @[simp, grind =] theorem coe_permEquiv_apply (σ : Equiv.Perm (Fin N))
     (V : finiteGrassmannian 𝕜 r N) :
     (permEquiv σ V).1 = V.1.map (permLinearEquiv 𝕜 σ).toLinearMap :=
   coe_map (permLinearEquiv 𝕜 σ).toLinearMap (permLinearEquiv 𝕜 σ).injective V
+
 /-- The inverse of `permEquiv σ` is `permEquiv σ.symm`. -/
 @[simp, grind =] theorem permEquiv_symm (σ : Equiv.Perm (Fin N)) :
     (permEquiv (𝕜 := 𝕜) (r := r) σ).symm = permEquiv σ.symm := (rfl)
+
 /-- `permEquiv 1` is the identity equivalence. -/
 @[simp, grind =] theorem permEquiv_one :
     permEquiv (𝕜 := 𝕜) (r := r) (1 : Equiv.Perm (Fin N)) =
       Equiv.refl (finiteGrassmannian 𝕜 r N) := mapEquiv_refl
+
 /-- Product law `permEquiv (σ * τ) = (permEquiv τ).trans (permEquiv σ)`. -/
 @[simp, grind =] theorem permEquiv_mul (σ τ : Equiv.Perm (Fin N)) :
     permEquiv (𝕜 := 𝕜) (r := r) (σ * τ) = (permEquiv τ).trans (permEquiv σ) :=
   mapEquiv_trans (permLinearEquiv 𝕜 τ) (permLinearEquiv 𝕜 σ)
+
 /-- Pointwise action law for `permEquiv (σ * τ) V`. -/
 @[grind =] theorem permEquiv_mul_apply (σ τ : Equiv.Perm (Fin N))
     (V : finiteGrassmannian 𝕜 r N) : permEquiv (σ * τ) V = permEquiv σ (permEquiv τ V) := by
   rw [permEquiv_mul, Equiv.trans_apply]
+
 /-- Coordinate characterization of membership in `(permEquiv σ V).1`. -/
 @[grind =] theorem mem_permEquiv_iff (σ : Equiv.Perm (Fin N))
     (V : finiteGrassmannian 𝕜 r N) (v : Fin N → 𝕜) :
@@ -339,33 +384,40 @@ theorem permEquiv_def (σ : Equiv.Perm (Fin N)) :
   rw [coe_permEquiv_apply, Submodule.mem_map]
   exact ⟨fun ⟨u, hu, h⟩ ↦ by subst h; simpa using hu,
     fun hv ↦ ⟨fun i ↦ v (σ i), hv, funext fun i ↦ by simp⟩⟩
+
 /-- `permEquiv σ` commutes with `frameSpan` and frame coordinate permutation. -/
 @[grind =] theorem frameSpan_perm (σ : Equiv.Perm (Fin N))
     (f : finiteFullRankFrame 𝕜 r N) :
     frameSpan (finiteFullRankFrame.map (permLinearEquiv 𝕜 σ).toLinearMap
       (permLinearEquiv 𝕜 σ).injective f) = permEquiv σ (frameSpan f) := frameSpan_map _ _ f
+
 /-- Grassmannian homeomorphism $\pi_\sigma : \mathrm{Gr}_r(\mathbb{K}^N) \xrightarrow{\sim}
 \mathrm{Gr}_r(\mathbb{K}^N)$ induced by a coordinate permutation $\sigma \in S_N$. -/
 noncomputable def permHomeomorph [TopologicalSpace 𝕜] (σ : Equiv.Perm (Fin N)) :
     finiteGrassmannian 𝕜 r N ≃ₜ finiteGrassmannian 𝕜 r N :=
   mapHomeomorph (permContinuousLinearEquiv 𝕜 σ)
+
 /-- The underlying equivalence of `permHomeomorph σ` is `permEquiv σ`. -/
 @[simp, grind =] theorem toEquiv_permHomeomorph [TopologicalSpace 𝕜] (σ : Equiv.Perm (Fin N)) :
     (permHomeomorph (𝕜 := 𝕜) (r := r) σ).toEquiv = permEquiv σ := by
   simp [permHomeomorph, mapHomeomorph_def, permEquiv_def]
+
 /-- Evaluating `permHomeomorph σ` agrees with `permEquiv σ`. -/
 @[simp, grind =] theorem permHomeomorph_apply [TopologicalSpace 𝕜] (σ : Equiv.Perm (Fin N))
     (V : finiteGrassmannian 𝕜 r N) : permHomeomorph σ V = permEquiv σ V := by
   rw [← Homeomorph.coe_toEquiv, toEquiv_permHomeomorph]
+
 /-- The inverse homeomorphism of `permHomeomorph σ` is `permHomeomorph σ.symm`. -/
 @[simp, grind =] theorem permHomeomorph_symm [TopologicalSpace 𝕜] (σ : Equiv.Perm (Fin N)) :
     (permHomeomorph (𝕜 := 𝕜) (r := r) σ).symm = permHomeomorph σ.symm := by
   simp [permHomeomorph]
+
 /-- `permHomeomorph 1` is the identity homeomorphism. -/
 @[simp, grind =] theorem permHomeomorph_one [TopologicalSpace 𝕜] :
     permHomeomorph (𝕜 := 𝕜) (r := r) (1 : Equiv.Perm (Fin N)) =
       Homeomorph.refl (finiteGrassmannian 𝕜 r N) := by
   simp [permHomeomorph]
+
 /-- Product law `permHomeomorph (σ * τ) = (permHomeomorph τ).trans (permHomeomorph σ)`. -/
 @[simp, grind =] theorem permHomeomorph_mul [TopologicalSpace 𝕜] (σ τ : Equiv.Perm (Fin N)) :
     permHomeomorph (𝕜 := 𝕜) (r := r) (σ * τ) =
@@ -380,6 +432,7 @@ theorem isClosedEmbedding_map {𝕜 : Type*} [RCLike 𝕜] {r N M : ℕ}
     (f : (Fin N → 𝕜) →ₗ[𝕜] (Fin M → 𝕜)) (hf : Function.Injective f) :
     IsClosedEmbedding (map (r := r) f hf) :=
   (continuous_map f hf f.continuous_of_finiteDimensional).isClosedEmbedding (map_injective f hf)
+
 /-- Over `ℝ` or `ℂ`, the fixed-rank Plücker map into projective space is a closed topological
 embedding. -/
 theorem isClosedEmbedding_pluckerMap {𝕜 : Type*} [RCLike 𝕜] {r N : ℕ} :
@@ -387,6 +440,7 @@ theorem isClosedEmbedding_pluckerMap {𝕜 : Type*} [RCLike 𝕜] {r N : ℕ} :
   let : SeparatingDual 𝕜 (Set.powersetCard (Fin N) r → 𝕜) := ⟨fun x hx ↦ by
     obtain ⟨s, hs⟩ := Function.ne_iff.mp hx; exact ⟨ContinuousLinearMap.proj s, hs⟩⟩
   exact continuous_pluckerMap.isClosedEmbedding pluckerMap_injective
+
 /-- Over any second-countable topological ring-field, `TauCeti.finiteGrassmannian 𝕜 r N` is
 second-countable via the open frame-span quotient map. -/
 instance instSecondCountableTopology {𝕜 : Type*} [Field 𝕜] [TopologicalSpace 𝕜]
@@ -396,6 +450,7 @@ instance instSecondCountableTopology {𝕜 : Type*} [Field 𝕜] [TopologicalSpa
     TopologicalSpace.secondCountableTopology_induced
       (finiteFullRankFrame 𝕜 r N) (Fin r → Fin N → 𝕜) Subtype.val
   exact isOpenQuotientMap_frameSpan.secondCountableTopology
+
 /-- Over `ℝ` or `ℂ`, `TauCeti.finiteGrassmannian 𝕜 r N` is metrizable by Urysohn's
 metrization theorem. -/
 instance instMetrizableSpace {𝕜 : Type*} [RCLike 𝕜] {r N : ℕ} :
@@ -411,15 +466,18 @@ theorem graph_zero_ne_graph_single :
     graph (0 : Matrix (Fin (r + 1)) (Fin (q + 1)) 𝕜) ≠
       graph (Matrix.single (0 : Fin (r + 1)) (0 : Fin (q + 1)) (1 : 𝕜)) := by
   intro h; have h01 := congrFun (congrFun (graph_injective h) 0) 0; simp at h01
+
 /-- Concrete `[Nontrivial]` instance on `finiteGrassmannian 𝕜 (r + 1) (r + 1 + (q + 1))`. -/
 instance instNontrivialSuccAddSucc :
     Nontrivial (finiteGrassmannian 𝕜 (r + 1) (r + 1 + (q + 1))) :=
   ⟨⟨graph 0, graph (Matrix.single 0 0 1), graph_zero_ne_graph_single⟩⟩
+
 /-- Whenever `0 < r` and `r < N`, `TauCeti.finiteGrassmannian 𝕜 r N` is nontrivial. -/
 theorem nontrivial_of_lt (hr : 0 < r) (hN : r < N) : Nontrivial (finiteGrassmannian 𝕜 r N) := by
   obtain ⟨r', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr.ne'
   obtain ⟨q', hq'⟩ : ∃ q', N = (r' + 1) + (q' + 1) := ⟨N - (r' + 1) - 1, by omega⟩
   subst hq'; infer_instance
+
 /-- Sharp nontriviality dichotomy: `TauCeti.finiteGrassmannian 𝕜 r N` has at least two distinct
 points if and only if `0 < r` and `r < N`. -/
 theorem nontrivial_iff : Nontrivial (finiteGrassmannian 𝕜 r N) ↔ 0 < r ∧ r < N := by
@@ -430,6 +488,7 @@ theorem nontrivial_iff : Nontrivial (finiteGrassmannian 𝕜 r N) ↔ 0 < r ∧ 
   have hrN : r ≠ N := fun hrN ↦ by
     subst hrN; exact false_of_nontrivial_of_subsingleton (finiteGrassmannian 𝕜 r r)
   omega
+
 /-- Sharp subsingleton dichotomy: `TauCeti.finiteGrassmannian 𝕜 r N` has at most one element if
 and only if `N < r`, `r = 0`, or `r = N`. -/
 theorem subsingleton_iff :
@@ -446,20 +505,25 @@ variable {𝕜 : Type*} [Field 𝕜] {r q : ℕ}
 \mathrm{Gr}_r(\mathbb{K}^{r+q})$ transporting `graph` along `permEquiv σ`. -/
 noncomputable def permGraph (σ : Equiv.Perm (Fin (r + q))) (A : Matrix (Fin r) (Fin q) 𝕜) :
     finiteGrassmannian 𝕜 r (r + q) := permEquiv σ (graph A)
+
 /-- Definitional formula `permGraph σ A = permEquiv σ (graph A)`. -/
 theorem permGraph_def (σ : Equiv.Perm (Fin (r + q))) (A : Matrix (Fin r) (Fin q) 𝕜) :
     permGraph σ A = permEquiv σ (graph A) := (rfl)
+
 /-- The identity permutation recovers the standard coordinate graph map. -/
 @[simp, grind =] theorem permGraph_one (A : Matrix (Fin r) (Fin q) 𝕜) :
     permGraph (1 : Equiv.Perm (Fin (r + q))) A = graph A := by simp [permGraph]
+
 /-- Left action of `permEquiv σ` on `permGraph τ A` composes the permutations. -/
 theorem permEquiv_permGraph (σ τ : Equiv.Perm (Fin (r + q))) (A : Matrix (Fin r) (Fin q) 𝕜) :
     permEquiv σ (permGraph τ A) = permGraph (σ * τ) A := by
   rw [permGraph, permGraph, permEquiv_mul_apply]
+
 /-- Every permuted coordinate graph map `permGraph σ` is injective. -/
 theorem permGraph_injective (σ : Equiv.Perm (Fin (r + q))) :
     Function.Injective (permGraph (𝕜 := 𝕜) σ) :=
   (permEquiv σ).injective.comp graph_injective
+
 /-- Linear-equation membership characterization for the permuted coordinate graph `permGraph σ A`.
 -/
 @[simp, grind =] theorem mem_permGraph_iff (σ : Equiv.Perm (Fin (r + q)))
@@ -467,6 +531,7 @@ theorem permGraph_injective (σ : Equiv.Perm (Fin (r + q))) :
     v ∈ (permGraph σ A).1 ↔
       (fun k ↦ v (σ (Fin.natAdd r k))) = (fun j ↦ v (σ (Fin.castAdd q j))) ᵥ* A := by
   rw [permGraph, mem_permEquiv_iff, mem_graph_iff]
+
 /-- Frame minor criterion for permuted coordinate graph charts: `frameSpan f = permGraph σ A`
 holds if and only if `B_σ(f)` is invertible and `A = B_σ(f)⁻¹ * C_σ(f)`. -/
 theorem frameSpan_eq_permGraph_iff (σ : Equiv.Perm (Fin (r + q)))
@@ -492,6 +557,7 @@ theorem frameSpan_eq_permGraph_iff (σ : Equiv.Perm (Fin (r + q)))
     change (finiteFullRankFrame.map (permLinearEquiv 𝕜 σ.symm).toLinearMap _ f).1 i
       (Fin.natAdd r k) = _; simp
   rw [heq, frameSpan_eq_graph_iff, hB, hC]
+
 /-- A frame's span belongs to `Set.range (permGraph σ)` if and only if its `σ`-permuted initial
 `r × r` block is invertible. -/
 theorem frameSpan_mem_range_permGraph_iff (σ : Equiv.Perm (Fin (r + q)))
@@ -502,6 +568,7 @@ theorem frameSpan_mem_range_permGraph_iff (σ : Equiv.Perm (Fin (r + q)))
     fun hB ↦ ⟨(Matrix.of fun i j ↦ f.1 i (σ (Fin.castAdd q j)))⁻¹ *
       (Matrix.of fun i k ↦ f.1 i (σ (Fin.natAdd r k))),
       ((frameSpan_eq_permGraph_iff σ f _).2 ⟨hB, rfl⟩).symm⟩⟩
+
 /-- Universal coordinate graph covering: every `r`-plane in `Fin (r + q) → 𝕜` lies in the image
 of `permGraph σ` for at least one permutation `σ : Equiv.Perm (Fin (r + q))`. -/
 theorem exists_permGraph_eq (V : finiteGrassmannian 𝕜 r (r + q)) :
@@ -529,11 +596,13 @@ theorem exists_permGraph_eq (V : finiteGrassmannian 𝕜 r (r + q)) :
     simpa [σ, g, e, finSumFinEquiv_symm_apply_castAdd] using hs
   obtain ⟨A, hA⟩ := (frameSpan_mem_range_permGraph_iff σ f).2 hunit
   exact ⟨σ, A, hA⟩
+
 /-- The images of `permGraph σ` cover `TauCeti.finiteGrassmannian 𝕜 r (r + q)`. -/
 theorem iUnion_range_permGraph :
     (⋃ σ : Equiv.Perm (Fin (r + q)), Set.range (permGraph (𝕜 := 𝕜) (r := r) (q := q) σ)) =
       Set.univ := by
   ext V; simp only [mem_iUnion, mem_range, mem_univ, iff_true]; exact exists_permGraph_eq V
+
 /-- Continuity of `permGraph σ` over any topological field. -/
 @[fun_prop] theorem continuous_permGraph [TopologicalSpace 𝕜] (σ : Equiv.Perm (Fin (r + q))) :
     Continuous (permGraph (𝕜 := 𝕜) σ) :=
@@ -551,15 +620,18 @@ theorem isOpenEmbedding_permGraph (σ : Equiv.Perm (Fin (r + q))) :
     funext fun A ↦ permHomeomorph_apply σ (graph A)
   rw [← heq]
   exact (permHomeomorph σ).isOpenEmbedding.comp isOpenEmbedding_graph
+
 /-- Open partial homeomorphism chart $\varphi_\sigma : U_\sigma \xrightarrow{\sim}
 M_{r \times q}(\mathbb{K})$ inverse to `permGraph σ`. -/
 noncomputable def permGraphChart (σ : Equiv.Perm (Fin (r + q))) :
     OpenPartialHomeomorph (finiteGrassmannian 𝕜 r (r + q)) (Matrix (Fin r) (Fin q) 𝕜) :=
   (permHomeomorph σ).symm.transOpenPartialHomeomorph graphChart
+
 /-- Definitional formula for `permGraphChart σ`. -/
 theorem permGraphChart_def (σ : Equiv.Perm (Fin (r + q))) :
     permGraphChart (𝕜 := 𝕜) σ =
       (permHomeomorph σ).symm.transOpenPartialHomeomorph graphChart := (rfl)
+
 /-- The domain of `permGraphChart σ` is `Set.range (permGraph σ)`. -/
 @[simp, grind =] theorem permGraphChart_source (σ : Equiv.Perm (Fin (r + q))) :
     (permGraphChart (𝕜 := 𝕜) (r := r) (q := q) σ).source =
@@ -569,24 +641,29 @@ theorem permGraphChart_def (σ : Equiv.Perm (Fin (r + q))) :
     graphChart_source, mem_range, permHomeomorph_symm, permHomeomorph_apply, permGraph]
   exact ⟨fun ⟨A, hA⟩ ↦ ⟨A, by rw [hA, ← permEquiv_symm, Equiv.apply_symm_apply]⟩,
     fun ⟨A, hA⟩ ↦ ⟨A, by subst hA; rw [← permEquiv_symm, Equiv.symm_apply_apply]⟩⟩
+
 /-- The codomain target of `permGraphChart σ` is all of `Matrix (Fin r) (Fin q) 𝕜`. -/
 @[simp, grind =] theorem permGraphChart_target (σ : Equiv.Perm (Fin (r + q))) :
     (permGraphChart (𝕜 := 𝕜) (r := r) (q := q) σ).target = Set.univ := by
   simp [permGraphChart]
+
 /-- Evaluation formula `permGraphChart σ V = graphChart (permEquiv σ.symm V)`. -/
 @[grind =] theorem permGraphChart_apply (σ : Equiv.Perm (Fin (r + q)))
     (V : finiteGrassmannian 𝕜 r (r + q)) :
     permGraphChart σ V = graphChart (permEquiv σ.symm V) := by
   simp [permGraphChart]
+
 /-- The inverse chart `(permGraphChart σ).symm` evaluates to `permGraph σ`. -/
 @[simp, grind =] theorem permGraphChart_symm_apply (σ : Equiv.Perm (Fin (r + q)))
     (A : Matrix (Fin r) (Fin q) 𝕜) :
     (permGraphChart (𝕜 := 𝕜) σ).symm A = permGraph σ A := by
   simp [permGraphChart, permGraph]
+
 /-- Left-inverse identity `permGraphChart σ (permGraph σ A) = A`. -/
 @[simp, grind =] theorem permGraphChart_permGraph (σ : Equiv.Perm (Fin (r + q)))
     (A : Matrix (Fin r) (Fin q) 𝕜) : permGraphChart σ (permGraph σ A) = A := by
   rw [permGraphChart_apply, permGraph, ← permEquiv_symm, Equiv.symm_apply_apply, graphChart_graph]
+
 /-- Explicit matrix formula for `permGraphChart σ` on any representing frame in its domain. -/
 theorem permGraphChart_frameSpan (σ : Equiv.Perm (Fin (r + q)))
     (f : finiteFullRankFrame 𝕜 r (r + q))
@@ -595,6 +672,7 @@ theorem permGraphChart_frameSpan (σ : Equiv.Perm (Fin (r + q)))
       (Matrix.of fun i j ↦ f.1 i (σ (Fin.castAdd q j)))⁻¹ *
         (Matrix.of fun i k ↦ f.1 i (σ (Fin.natAdd r k))) := by
   rw [(frameSpan_eq_permGraph_iff σ f _).2 ⟨hf, rfl⟩, permGraphChart_permGraph]
+
 /-- The open chart domains `(permGraphChart σ).source` cover
 `TauCeti.finiteGrassmannian 𝕜 r (r + q)`. -/
 theorem iUnion_permGraphChart_source :
@@ -613,10 +691,12 @@ noncomputable instance instSMulGL : SMul (GL (Fin N) 𝕜) (finiteGrassmannian �
   smul g V :=
     map (Matrix.toLin' (g : Matrix (Fin N) (Fin N) 𝕜))
       (Matrix.mulVec_injective_of_isUnit g.isUnit) V
+
 /-- Underlying coordinate submodule of `g • V` for `g : GL (Fin N) 𝕜`. -/
 @[simp, grind =] theorem coe_gl_smul (g : GL (Fin N) 𝕜) (V : finiteGrassmannian 𝕜 r N) :
     (g • V).1 = V.1.map (Matrix.toLin' (g : Matrix (Fin N) (Fin N) 𝕜)) :=
   coe_map _ _ V
+
 /-- Left `MulAction` of `GL (Fin N) 𝕜` on `TauCeti.finiteGrassmannian 𝕜 r N`. -/
 noncomputable instance instMulActionGL :
     MulAction (GL (Fin N) 𝕜) (finiteGrassmannian 𝕜 r N) where
@@ -625,10 +705,12 @@ noncomputable instance instMulActionGL :
   mul_smul g₁ g₂ V := Subtype.ext <| by
     rw [coe_gl_smul, coe_gl_smul, coe_gl_smul, Units.val_mul, Matrix.toLin'_mul,
       Submodule.map_comp]
+
 /-- `frameSpan` intertwines `finiteFullRankFrame.glMap` with the left `GL (Fin N) 𝕜` action. -/
 @[simp, grind =] theorem frameSpan_glMap (g : GL (Fin N) 𝕜) (f : finiteFullRankFrame 𝕜 r N) :
     frameSpan (finiteFullRankFrame.glMap g f) = g • frameSpan f :=
   frameSpan_map _ _ f
+
 /-- Joint continuity of the left `GL (Fin N) 𝕜` action on `TauCeti.finiteGrassmannian 𝕜 r N`. -/
 instance instContinuousSMulGL [TopologicalSpace 𝕜] [IsTopologicalRing 𝕜] :
     ContinuousSMul (GL (Fin N) 𝕜) (finiteGrassmannian 𝕜 r N) where
@@ -640,6 +722,7 @@ instance instContinuousSMulGL [TopologicalSpace 𝕜] [IsTopologicalRing 𝕜] :
     rw [← hq.continuous_comp_iff]
     exact (continuous_frameSpan.comp finiteFullRankFrame.continuous_glMap).congr
       fun p ↦ frameSpan_glMap p.1 p.2
+
 /-- Unconditional pretransitivity of `GL (Fin N) 𝕜` on `TauCeti.finiteGrassmannian 𝕜 r N`. -/
 instance instIsPretransitiveGL :
     MulAction.IsPretransitive (GL (Fin N) 𝕜) (finiteGrassmannian 𝕜 r N) := by
@@ -675,6 +758,7 @@ instance instIsPretransitiveGL :
     ((eV.prodCongr eU)
       ((Submodule.prodEquivOfIsCompl (frameSpan f).1 U₁ hU₁).symm (bV i : Fin N → 𝕜))) = _
   rw [hsymm]; simp [eV]
+
 variable (𝕜) in
 /-- The standard coordinate `r`-plane $E_{r, N} = \mathrm{span}_{\mathbb{K}}\{e_0, \dots, e_{r-1}\}$
 in `TauCeti.finiteGrassmannian 𝕜 r N` for `r ≤ N`. -/
@@ -682,10 +766,12 @@ noncomputable def basePlane (h : r ≤ N) : finiteGrassmannian 𝕜 r N :=
   frameSpan ⟨fun i ↦ Pi.single (Fin.castLE h i) 1, by
     simpa [Function.comp_def] using
       (Pi.basisFun 𝕜 (Fin N)).linearIndependent.comp _ (Fin.castLE_injective h)⟩
+
 /-- Underlying coordinate submodule of `basePlane 𝕜 h`. -/
 @[grind =] theorem coe_basePlane (h : r ≤ N) :
     (basePlane 𝕜 h : Submodule 𝕜 (Fin N → 𝕜)) = Submodule.span 𝕜
       (Set.range fun i : Fin r ↦ (Pi.single (Fin.castLE h i) 1 : Fin N → 𝕜)) := by simp [basePlane]
+
 /-- A vector belongs to `basePlane 𝕜 h` iff all coordinates at indices `≥ r` vanish. -/
 @[simp, grind =] theorem mem_basePlane_iff (h : r ≤ N) (v : Fin N → 𝕜) :
     v ∈ (basePlane 𝕜 h).1 ↔ ∀ k : Fin N, r ≤ (k : ℕ) → v k = 0 := by
@@ -708,6 +794,7 @@ noncomputable def basePlane (h : r ≤ N) : finiteGrassmannian 𝕜 r N :=
     · rw [hv k (Nat.le_of_not_lt hk), Finset.sum_eq_zero]; intro i _
       refine ite_eq_right_iff.2 fun hik ↦ False.elim (hk ?_)
       have := congrArg Fin.val hik; simp only [Fin.val_castLE] at this; omega
+
 /-- `basePlane 𝕜 (Nat.le_add_right r q)` equals the zero coordinate graph `graph 0`. -/
 @[simp] theorem basePlane_eq_graph_zero :
     basePlane 𝕜 (Nat.le_add_right r q) = graph (0 : Matrix (Fin r) (Fin q) 𝕜) := by
@@ -728,44 +815,53 @@ theorem isOpenQuotientMap_frameSpan_toFullRankFrame :
     (MulAction.isOpenQuotientMap_quotientMk (Γ := Matrix.unitaryGroup (Fin r) 𝕜)
       (T := finiteOrthonormalFrame 𝕜 r N)) using 1
   exact funext fun f ↦ (unitaryOrbitHomeomorph_mk f).symm
+
 /-- Over `ℝ` or `ℂ`, `f ↦ frameSpan f.toFullRankFrame` on orthonormal frames is a closed map. -/
 theorem isClosedMap_frameSpan_toFullRankFrame :
     IsClosedMap fun f : finiteOrthonormalFrame 𝕜 r N ↦ frameSpan f.toFullRankFrame :=
   isQuotientMap_frameSpan_toFullRankFrame.continuous.isClosedMap
+
 /-- Left `MulAction` of `Matrix.unitaryGroup (Fin N) 𝕜` on `TauCeti.finiteGrassmannian 𝕜 r N`
 via `Unitary.toUnits`. -/
 noncomputable instance instMulActionUnitaryGroup :
     MulAction (Matrix.unitaryGroup (Fin N) 𝕜) (finiteGrassmannian 𝕜 r N) :=
   MulAction.compHom _ Unitary.toUnits
+
 /-- Scalar multiplication of `Matrix.unitaryGroup (Fin N) 𝕜` acts through `Unitary.toUnits`. -/
 theorem unitaryGroup_smul_def (A : Matrix.unitaryGroup (Fin N) 𝕜)
     (V : finiteGrassmannian 𝕜 r N) : A • V = Unitary.toUnits A • V := rfl
+
 /-- Underlying coordinate submodule of `A • V` for `A : Matrix.unitaryGroup (Fin N) 𝕜`. -/
 @[simp, grind =] theorem coe_unitaryGroup_smul (A : Matrix.unitaryGroup (Fin N) 𝕜)
     (V : finiteGrassmannian 𝕜 r N) :
     (A • V).1 = V.1.map (Matrix.toLin' (A : Matrix (Fin N) (Fin N) 𝕜)) :=
   coe_gl_smul (Unitary.toUnits A) V
+
 /-- `frameSpan` intertwines `finiteOrthonormalFrame.unitaryMap` with the left unitary action. -/
 @[grind =] theorem frameSpan_toFullRankFrame_unitaryMap (A : Matrix.unitaryGroup (Fin N) 𝕜)
     (f : finiteOrthonormalFrame 𝕜 r N) :
     frameSpan (finiteOrthonormalFrame.unitaryMap A f).toFullRankFrame =
       A • frameSpan f.toFullRankFrame := by
   rw [finiteFullRankFrame.toFullRankFrame_unitaryMap, frameSpan_glMap, unitaryGroup_smul_def]
+
 /-- Left `MulAction` of `Matrix.specialUnitaryGroup (Fin N) 𝕜` on
 `TauCeti.finiteGrassmannian 𝕜 r N` via inclusion into `Matrix.unitaryGroup (Fin N) 𝕜`. -/
 noncomputable instance instMulActionSpecialUnitaryGroup :
     MulAction (Matrix.specialUnitaryGroup (Fin N) 𝕜) (finiteGrassmannian 𝕜 r N) :=
   MulAction.compHom _ (Submonoid.inclusion Matrix.specialUnitaryGroup_le_unitaryGroup)
+
 /-- Scalar multiplication of `Matrix.specialUnitaryGroup (Fin N) 𝕜` acts via inclusion into
 `Matrix.unitaryGroup (Fin N) 𝕜`. -/
 theorem specialUnitaryGroup_smul_def (A : Matrix.specialUnitaryGroup (Fin N) 𝕜)
     (V : finiteGrassmannian 𝕜 r N) :
     A • V = Submonoid.inclusion Matrix.specialUnitaryGroup_le_unitaryGroup A • V := rfl
+
 /-- Underlying coordinate submodule of `A • V` for `A : Matrix.specialUnitaryGroup (Fin N) 𝕜`. -/
 @[simp, grind =] theorem coe_specialUnitaryGroup_smul (A : Matrix.specialUnitaryGroup (Fin N) 𝕜)
     (V : finiteGrassmannian 𝕜 r N) :
     (A • V).1 = V.1.map (Matrix.toLin' (A : Matrix (Fin N) (Fin N) 𝕜)) :=
   coe_unitaryGroup_smul (Submonoid.inclusion Matrix.specialUnitaryGroup_le_unitaryGroup A) V
+
 /-- Joint continuity of `Matrix.unitaryGroup (Fin N) 𝕜` acting on
 `TauCeti.finiteGrassmannian 𝕜 r N`. -/
 instance instContinuousSMulUnitaryGroup :
@@ -779,6 +875,7 @@ instance instContinuousSMulUnitaryGroup :
     exact ((continuous_frameSpan.comp finiteOrthonormalFrame.continuous_toFullRankFrame).comp
       finiteOrthonormalFrame.continuous_unitaryMap).congr
       fun p ↦ frameSpan_toFullRankFrame_unitaryMap p.1 p.2
+
 /-- Joint continuity of `Matrix.specialUnitaryGroup (Fin N) 𝕜` acting on
 `TauCeti.finiteGrassmannian 𝕜 r N`. -/
 instance instContinuousSMulSpecialUnitaryGroup :
@@ -790,11 +887,13 @@ instance instContinuousSMulSpecialUnitaryGroup :
       continuous_subtype_val.subtype_mk _
     exact (continuous_smul (M := Matrix.unitaryGroup (Fin N) 𝕜)
       (X := finiteGrassmannian 𝕜 r N)).comp ((hinc.comp continuous_fst).prodMk continuous_snd)
+
 /-- The span of the standard orthonormal frame `finiteOrthonormalFrame.standard 𝕜 h` is
 `basePlane 𝕜 h`. -/
 @[simp, grind =] theorem frameSpan_standard (h : r ≤ N) :
     frameSpan (finiteOrthonormalFrame.standard 𝕜 h).toFullRankFrame = basePlane 𝕜 h := by
   apply Subtype.ext; simp [coe_basePlane]
+
 /-- For `r ≤ N`, the orbit map of `Matrix.unitaryGroup (Fin N) 𝕜` at `basePlane 𝕜 h` is
 surjective onto `TauCeti.finiteGrassmannian 𝕜 r N`. -/
 theorem unitaryGroup_smul_basePlane_surjective (h : r ≤ N) :
@@ -812,6 +911,7 @@ theorem unitaryGroup_smul_basePlane_surjective (h : r ≤ N) :
         (frameSpan_toFullRankFrame_unitaryMap A _).symm
     _ = frameSpan f.toFullRankFrame := by rw [hAf]
     _ = V := hf
+
 /-- Unconditional pretransitivity of `Matrix.unitaryGroup (Fin N) 𝕜` on
 `TauCeti.finiteGrassmannian 𝕜 r N`. -/
 instance instIsPretransitiveUnitaryGroup :
@@ -820,6 +920,7 @@ instance instIsPretransitiveUnitaryGroup :
   · exact .of_orbit (unitaryGroup_smul_basePlane_surjective h)
   · have : IsEmpty (finiteGrassmannian 𝕜 r N) := isEmpty_of_lt (Nat.lt_of_not_ge h)
     exact ⟨fun V ↦ isEmptyElim V⟩
+
 /-- For `r ≤ N`, the orbit map of `Matrix.specialUnitaryGroup (Fin N) 𝕜` at `basePlane 𝕜 h`
 is surjective onto `TauCeti.finiteGrassmannian 𝕜 r N`. -/
 theorem specialUnitaryGroup_smul_basePlane_surjective (h : r ≤ N) :
@@ -854,6 +955,7 @@ theorem specialUnitaryGroup_smul_basePlane_surjective (h : r ≤ N) :
       simpa [D, det_diagonal, Finset.prod_update_of_mem] using hmul
     refine ⟨⟨(A * D).1, mem_specialUnitaryGroup_iff.2 ⟨(A * D).2, hdet⟩⟩, ?_⟩
     change (A * D) • basePlane 𝕜 h = A • basePlane 𝕜 h; rw [mul_smul, hDplane]
+
 /-- Unconditional pretransitivity of `Matrix.specialUnitaryGroup (Fin N) 𝕜` on
 `TauCeti.finiteGrassmannian 𝕜 r N`. -/
 instance instIsPretransitiveSpecialUnitaryGroup :
@@ -863,25 +965,30 @@ instance instIsPretransitiveSpecialUnitaryGroup :
   · exact .of_orbit (specialUnitaryGroup_smul_basePlane_surjective h)
   · have : IsEmpty (finiteGrassmannian 𝕜 r N) := isEmpty_of_lt (Nat.lt_of_not_ge h)
     exact ⟨fun V ↦ isEmptyElim V⟩
+
 variable (𝕜) in
 /-- Stabilizer subgroup $H_{r, N} = \mathrm{Stab}_{U(N)}(E_{r, N})$ of `basePlane 𝕜 h`. -/
 noncomputable def unitaryPlaneStabilizer (h : r ≤ N) :
     Subgroup (Matrix.unitaryGroup (Fin N) 𝕜) :=
   MulAction.stabilizer (Matrix.unitaryGroup (Fin N) 𝕜) (basePlane 𝕜 h)
+
 /-- Membership characterization for `unitaryPlaneStabilizer 𝕜 h`. -/
 @[simp, grind =] theorem mem_unitaryPlaneStabilizer_iff {h : r ≤ N}
     {A : Matrix.unitaryGroup (Fin N) 𝕜} :
     A ∈ unitaryPlaneStabilizer 𝕜 h ↔ A • basePlane 𝕜 h = basePlane 𝕜 h := Iff.rfl
+
 variable (𝕜) in
 /-- Stabilizer subgroup $SH_{r, N} = \mathrm{Stab}_{SU(N)}(E_{r, N})$ of `basePlane 𝕜 h`. -/
 noncomputable def specialUnitaryPlaneStabilizer (h : r ≤ N) :
     Subgroup (Matrix.specialUnitaryGroup (Fin N) 𝕜) :=
   MulAction.stabilizer (Matrix.specialUnitaryGroup (Fin N) 𝕜) (basePlane 𝕜 h)
+
 /-- Membership characterization for `specialUnitaryPlaneStabilizer 𝕜 h`. -/
 @[simp, grind =] theorem mem_specialUnitaryPlaneStabilizer_iff {h : r ≤ N}
     {A : Matrix.specialUnitaryGroup (Fin N) 𝕜} :
     A ∈ specialUnitaryPlaneStabilizer 𝕜 h ↔
       A • basePlane 𝕜 h = basePlane 𝕜 h := Iff.rfl
+
 variable (𝕜) in
 /-- Equivariant homogeneous quotient homeomorphism
 $U(N) / H_{r, N} \xrightarrow{\sim} \mathrm{Gr}_r(\mathbb{K}^N)$ for $r \le N$. -/
@@ -890,11 +997,13 @@ noncomputable def unitaryPlaneQuotientHomeomorph (h : r ≤ N) :
       finiteGrassmannian 𝕜 r N :=
   quotientStabilizerHomeomorph (Matrix.unitaryGroup (Fin N) 𝕜) (basePlane 𝕜 h)
     (continuous_smul.comp (continuous_id.prodMk continuous_const))
+
 /-- Evaluation of `unitaryPlaneQuotientHomeomorph 𝕜 h` on a coset `QuotientGroup.mk A`. -/
 @[simp, grind =] theorem unitaryPlaneQuotientHomeomorph_mk (h : r ≤ N)
     (A : Matrix.unitaryGroup (Fin N) 𝕜) :
     unitaryPlaneQuotientHomeomorph 𝕜 h (QuotientGroup.mk A) = A • basePlane 𝕜 h :=
   quotientStabilizerHomeomorph_mk (Matrix.unitaryGroup (Fin N) 𝕜) (basePlane 𝕜 h) _ A
+
 /-- `U(N)`-equivariance of `unitaryPlaneQuotientHomeomorph 𝕜 h`. -/
 @[simp, grind =] theorem unitaryPlaneQuotientHomeomorph_smul (h : r ≤ N)
     (A : Matrix.unitaryGroup (Fin N) 𝕜)
@@ -902,6 +1011,7 @@ noncomputable def unitaryPlaneQuotientHomeomorph (h : r ≤ N) :
     unitaryPlaneQuotientHomeomorph 𝕜 h (A • q) =
       A • unitaryPlaneQuotientHomeomorph 𝕜 h q :=
   quotientStabilizerHomeomorph_smul (Matrix.unitaryGroup (Fin N) 𝕜) (basePlane 𝕜 h) _ A q
+
 variable (𝕜) in
 /-- Equivariant homogeneous quotient homeomorphism
 $SU(N) / SH_{r, N} \xrightarrow{\sim} \mathrm{Gr}_r(\mathbb{K}^N)$ for $r \le N$. -/
@@ -910,11 +1020,13 @@ noncomputable def specialUnitaryPlaneQuotientHomeomorph (h : r ≤ N) :
       finiteGrassmannian 𝕜 r N :=
   quotientStabilizerHomeomorph (Matrix.specialUnitaryGroup (Fin N) 𝕜) (basePlane 𝕜 h)
     (continuous_smul.comp (continuous_id.prodMk continuous_const))
+
 /-- Evaluation of `specialUnitaryPlaneQuotientHomeomorph 𝕜 h` on a coset `QuotientGroup.mk A`. -/
 @[simp, grind =] theorem specialUnitaryPlaneQuotientHomeomorph_mk (h : r ≤ N)
     (A : Matrix.specialUnitaryGroup (Fin N) 𝕜) :
     specialUnitaryPlaneQuotientHomeomorph 𝕜 h (QuotientGroup.mk A) = A • basePlane 𝕜 h :=
   quotientStabilizerHomeomorph_mk (Matrix.specialUnitaryGroup (Fin N) 𝕜) (basePlane 𝕜 h) _ A
+
 /-- `SU(N)`-equivariance of `specialUnitaryPlaneQuotientHomeomorph 𝕜 h`. -/
 @[simp, grind =] theorem specialUnitaryPlaneQuotientHomeomorph_smul (h : r ≤ N)
     (A : Matrix.specialUnitaryGroup (Fin N) 𝕜)
@@ -923,6 +1035,7 @@ noncomputable def specialUnitaryPlaneQuotientHomeomorph (h : r ≤ N) :
       A • specialUnitaryPlaneQuotientHomeomorph 𝕜 h q :=
   quotientStabilizerHomeomorph_smul
     (Matrix.specialUnitaryGroup (Fin N) 𝕜) (basePlane 𝕜 h) _ A q
+
 variable (𝕜 r m) in
 /-- The stabilizer in `U(r + m)` of `basePlane 𝕜` equals the range of
 `Matrix.UnitaryGroup.blockSumFin 𝕜 r m`. -/
@@ -979,6 +1092,7 @@ theorem range_blockSumFin_eq_unitaryPlaneStabilizer :
       (hABC ▸ A.2)
     refine ⟨(⟨B, hB⟩, ⟨C, hC⟩), Subtype.ext ?_⟩
     rw [Matrix.UnitaryGroup.coe_blockSumFin]; exact hABC.symm
+
 variable (𝕜 r m) in
 /-- Group isomorphism $U(r) \times U(m) \xrightarrow{\sim} H_{r, r+m}$ identifying `U(r) × U(m)`
 with the stabilizer of `basePlane 𝕜` in `U(r + m)`. -/
@@ -989,11 +1103,13 @@ noncomputable def unitaryPlaneStabilizerMulEquiv :
     ⟨fun _ _ h ↦ Matrix.UnitaryGroup.blockSumFin_injective (congrArg Subtype.val h),
       (Matrix.UnitaryGroup.blockSumFin 𝕜 r m).rangeRestrict_surjective⟩).trans
     (MulEquiv.subgroupCongr (range_blockSumFin_eq_unitaryPlaneStabilizer 𝕜 r m))
+
 /-- Coercing `unitaryPlaneStabilizerMulEquiv 𝕜 r m p` to `U(r + m)` gives `blockSumFin 𝕜 r m p`. -/
 @[simp, grind =] theorem coe_unitaryPlaneStabilizerMulEquiv_apply
     (p : Matrix.unitaryGroup (Fin r) 𝕜 × Matrix.unitaryGroup (Fin m) 𝕜) :
     (unitaryPlaneStabilizerMulEquiv 𝕜 r m p : Matrix.unitaryGroup (Fin (r + m)) 𝕜) =
       Matrix.UnitaryGroup.blockSumFin 𝕜 r m p := (rfl)
+
 variable (𝕜 r m) in
 /-- Homeomorphism $U(r) \times U(m) \xrightarrow{\sim} H_{r, r+m}$ underlying
 `unitaryPlaneStabilizerMulEquiv`. -/
@@ -1002,18 +1118,21 @@ noncomputable def unitaryPlaneStabilizerHomeomorph :
       unitaryPlaneStabilizer 𝕜 (Nat.le_add_right r m) :=
   (Continuous.subtype_mk Matrix.UnitaryGroup.continuous_blockSumFin _).homeoOfEquivCompactToT2
     (f := (unitaryPlaneStabilizerMulEquiv 𝕜 r m).toEquiv)
+
 /-- The underlying equivalence of `unitaryPlaneStabilizerHomeomorph 𝕜 r m` agrees with
 `unitaryPlaneStabilizerMulEquiv 𝕜 r m`. -/
 @[simp, grind =] theorem toEquiv_unitaryPlaneStabilizerHomeomorph :
     (unitaryPlaneStabilizerHomeomorph 𝕜 r m).toEquiv =
       (unitaryPlaneStabilizerMulEquiv 𝕜 r m).toEquiv :=
   Continuous.toEquiv_homeoOfEquivCompactToT2 _
+
 /-- Coercing `unitaryPlaneStabilizerHomeomorph 𝕜 r m p` to `U(r + m)` gives `blockSumFin 𝕜 r m p`.
 -/
 @[simp, grind =] theorem coe_unitaryPlaneStabilizerHomeomorph_apply
     (p : Matrix.unitaryGroup (Fin r) 𝕜 × Matrix.unitaryGroup (Fin m) 𝕜) :
     (unitaryPlaneStabilizerHomeomorph 𝕜 r m p : Matrix.unitaryGroup (Fin (r + m)) 𝕜) =
       Matrix.UnitaryGroup.blockSumFin 𝕜 r m p := (rfl)
+
 /-- `unitaryPlaneStabilizerHomeomorph 𝕜 r m` is multiplicative. -/
 @[simp, grind =] theorem unitaryPlaneStabilizerHomeomorph_mul
     (p q : Matrix.unitaryGroup (Fin r) 𝕜 × Matrix.unitaryGroup (Fin m) 𝕜) :

@@ -62,20 +62,26 @@ section BipartiteSetup
 /-- The canonical subdivision edge `{q_i, p_j}` in `completeBipartiteGraph (Fin a) (Fin b)`. -/
 @[expose] def bsBipartiteEdge (a b : ℕ) (i : Fin a) (j : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).edgeSet := ⟨s(.inl i, .inr j), by simp⟩
+
 theorem bsBipartiteEdge_def (a b : ℕ) (i : Fin a) (j : Fin b) :
     bsBipartiteEdge a b i j = ⟨s(.inl i, .inr j), by simp⟩ := rfl
+
 @[simp, grind =] theorem bsBipartiteEdge_val (a b : ℕ) (i : Fin a) (j : Fin b) :
     (bsBipartiteEdge a b i j).1 = s(.inl i, .inr j) := rfl
+
 @[simp, grind =] theorem bsBipartiteEdge_inj {a b : ℕ} {i₁ i₂ : Fin a} {j₁ j₂ : Fin b} :
     bsBipartiteEdge a b i₁ j₁ = bsBipartiteEdge a b i₂ j₂ ↔ i₁ = i₂ ∧ j₁ = j₂ := by
   refine ⟨fun h ↦ ?_, fun ⟨h1, h2⟩ ↦ by subst h1 h2; rfl⟩
   rcases Sym2.eq_iff.mp (congrArg Subtype.val h) with ⟨h1, h2⟩ | ⟨h1, _⟩
   exacts [⟨Sum.inl.inj h1, Sum.inr.inj h2⟩, False.elim (Sum.inl_ne_inr h1)]
+
 @[grind =] theorem mem_bsBipartiteEdge_iff {a b : ℕ} {u : Fin a ⊕ Fin b}
     {i : Fin a} {j : Fin b} : u ∈ (bsBipartiteEdge a b i j).1 ↔ u = .inl i ∨ u = .inr j := by
   simp [bsBipartiteEdge_val, Sym2.mem_iff]
+
 theorem inl_mem_bsBipartiteEdge_iff {a b : ℕ} {i' i : Fin a} {j : Fin b} :
     (.inl i' : Fin a ⊕ Fin b) ∈ (bsBipartiteEdge a b i j).1 ↔ i' = i := by simp
+
 theorem inr_mem_bsBipartiteEdge_iff {a b : ℕ} {j' : Fin b} {i : Fin a} {j : Fin b} :
     (.inr j' : Fin a ⊕ Fin b) ∈ (bsBipartiteEdge a b i j).1 ↔ j' = j := by simp
 
@@ -97,8 +103,10 @@ theorem inr_mem_bsBipartiteEdge_iff {a b : ℕ} {j' : Fin b} {i : Fin a} {j : Fi
       rw [mem_edgeSet] at hs; rcases u with i | j <;> rcases v with i' | j'
       exacts [False.elim (by simp at hs), rfl,
         Subtype.ext Sym2.eq_swap, False.elim (by simp at hs)]
+
 @[simp, grind =] theorem bsBipartiteEdgeEquiv_apply (a b : ℕ) (p : Fin a × Fin b) :
     bsBipartiteEdgeEquiv a b p = bsBipartiteEdge a b p.1 p.2 := rfl
+
 @[simp, grind =] theorem bsBipartiteEdgeEquiv_symm_apply (a b : ℕ) (i : Fin a) (j : Fin b) :
     (bsBipartiteEdgeEquiv a b).symm (bsBipartiteEdge a b i j) = (i, j) := rfl
 
@@ -136,14 +144,17 @@ theorem bsBipartiteVertex_ind {a b : ℕ}
     (a b : ℕ) (i i' : Fin a) (j' : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.Adj
       (.inl (.inl i)) (.inr (bsBipartiteEdge a b i' j')) ↔ i = i' := by simp
+
 @[grind =] theorem barycentricSubdivision_completeBipartiteGraph_adj_inr_inl_inl
     (a b : ℕ) (i' : Fin a) (j' : Fin b) (i : Fin a) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.Adj
       (.inr (bsBipartiteEdge a b i' j')) (.inl (.inl i)) ↔ i = i' := by simp
+
 @[grind =] theorem barycentricSubdivision_completeBipartiteGraph_adj_inl_inr_inr
     (a b : ℕ) (j : Fin b) (i' : Fin a) (j' : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.Adj
       (.inl (.inr j)) (.inr (bsBipartiteEdge a b i' j')) ↔ j = j' := by simp
+
 @[grind =] theorem barycentricSubdivision_completeBipartiteGraph_adj_inr_inl_inr
     (a b : ℕ) (i' : Fin a) (j' : Fin b) (j : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.Adj
@@ -153,81 +164,104 @@ theorem bsBipartiteVertex_ind {a b : ℕ}
 @[expose] def barycentricLeft (a b : ℕ) :
     Set ((Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) :=
   Set.range fun i : Fin a ↦ .inl (.inl i)
+
 /-- The right original-vertex part `S_p = {p_0, ..., p_{b-1}}` in `BS(K_{a, b})`. -/
 @[expose] def barycentricRight (a b : ℕ) :
     Set ((Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) :=
   Set.range fun j : Fin b ↦ .inl (.inr j)
+
 /-- Row `U^i = {u_j^i : j < b}` of subdivision vertices incident to `q_i` in `BS(K_{a, b})`. -/
 @[expose] def barycentricRow (a b : ℕ) (i : Fin a) :
     Set ((Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) :=
   Set.range fun j : Fin b ↦ .inr (bsBipartiteEdge a b i j)
+
 /-- The set `U` of all edge-subdivision vertices in `BS(K_{a, b})`. -/
 @[expose] def barycentricSubdivVerts (a b : ℕ) :
     Set ((Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) :=
   Set.range Sum.inr
+
 theorem barycentricLeft_def (a b : ℕ) :
     barycentricLeft a b = Set.range fun i : Fin a ↦ .inl (.inl i) := rfl
+
 theorem barycentricRight_def (a b : ℕ) :
     barycentricRight a b = Set.range fun j : Fin b ↦ .inl (.inr j) := rfl
+
 theorem barycentricRow_def (a b : ℕ) (i : Fin a) :
     barycentricRow a b i = Set.range fun j : Fin b ↦ .inr (bsBipartiteEdge a b i j) := rfl
+
 theorem barycentricSubdivVerts_def (a b : ℕ) :
     barycentricSubdivVerts a b = Set.range Sum.inr := rfl
+
 theorem mem_barycentricLeft_iff {a b : ℕ}
     {x : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet} :
     x ∈ barycentricLeft a b ↔ ∃ i : Fin a, x = .inl (.inl i) := by
   simp [barycentricLeft, eq_comm]
+
 theorem mem_barycentricRight_iff {a b : ℕ}
     {x : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet} :
     x ∈ barycentricRight a b ↔ ∃ j : Fin b, x = .inl (.inr j) := by
   simp [barycentricRight, eq_comm]
+
 theorem mem_barycentricRow_iff {a b : ℕ} {i : Fin a}
     {x : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet} :
     x ∈ barycentricRow a b i ↔ ∃ j : Fin b, x = .inr (bsBipartiteEdge a b i j) := by
   simp [barycentricRow, eq_comm]
+
 theorem mem_barycentricSubdivVerts_iff {a b : ℕ}
     {x : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet} :
     x ∈ barycentricSubdivVerts a b ↔
       ∃ e : (completeBipartiteGraph (Fin a) (Fin b)).edgeSet, x = .inr e := by
   simp [barycentricSubdivVerts, eq_comm]
+
 @[simp] theorem inl_inl_mem_barycentricLeft (a b : ℕ) (i : Fin a) :
     (.inl (.inl i) : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) ∈
       barycentricLeft a b := ⟨i, rfl⟩
+
 @[simp] theorem inl_inr_notMem_barycentricLeft (a b : ℕ) (j : Fin b) :
     (.inl (.inr j) : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) ∉
       barycentricLeft a b := by simp [barycentricLeft]
+
 @[simp] theorem inr_notMem_barycentricLeft (a b : ℕ)
     (e : (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) :
     (.inr e : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) ∉
       barycentricLeft a b := by simp [barycentricLeft]
+
 @[simp] theorem inl_inr_mem_barycentricRight (a b : ℕ) (j : Fin b) :
     (.inl (.inr j) : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) ∈
       barycentricRight a b := ⟨j, rfl⟩
+
 @[simp] theorem inl_inl_notMem_barycentricRight (a b : ℕ) (i : Fin a) :
     (.inl (.inl i) : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) ∉
       barycentricRight a b := by simp [barycentricRight]
+
 @[simp] theorem inr_notMem_barycentricRight (a b : ℕ)
     (e : (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) :
     (.inr e : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) ∉
       barycentricRight a b := by simp [barycentricRight]
+
 @[simp] theorem inl_notMem_barycentricRow (a b : ℕ) (i : Fin a) (u : Fin a ⊕ Fin b) :
     (.inl u : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) ∉
       barycentricRow a b i := by simp [barycentricRow]
+
 @[simp] theorem inr_bsBipartiteEdge_mem_barycentricRow_iff (a b : ℕ) (i i' : Fin a) (j : Fin b) :
     (.inr (bsBipartiteEdge a b i' j) :
         (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) ∈
       barycentricRow a b i ↔ i' = i := by simp [barycentricRow, eq_comm]
+
 @[simp] theorem inl_notMem_barycentricSubdivVerts (a b : ℕ) (u : Fin a ⊕ Fin b) :
     (.inl u : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) ∉
       barycentricSubdivVerts a b := by simp [barycentricSubdivVerts]
+
 @[simp] theorem inr_mem_barycentricSubdivVerts (a b : ℕ)
     (e : (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) :
     (.inr e : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) ∈
       barycentricSubdivVerts a b := ⟨e, rfl⟩
+
 /-- The rows `U^i` partition `barycentricSubdivVerts a b`. -/
 theorem iUnion_barycentricRow_eq (a b : ℕ) :
     (⋃ i : Fin a, barycentricRow a b i) = barycentricSubdivVerts a b := by
   ext x; induction x using bsBipartiteVertex_elim <;> simp
+
 /-- Distinct rows `barycentricRow a b i` are pairwise disjoint. -/
 theorem pairwiseDisjoint_barycentricRow (a b : ℕ) :
     (Set.univ : Set (Fin a)).PairwiseDisjoint (barycentricRow a b) := by
@@ -235,10 +269,12 @@ theorem pairwiseDisjoint_barycentricRow (a b : ℕ) :
   obtain ⟨_, rfl⟩ := mem_barycentricRow_iff.mp hx₁
   obtain ⟨_, hEq⟩ := mem_barycentricRow_iff.mp hx₂
   exact hne (bsBipartiteEdge_inj.mp (Sum.inr.inj hEq)).1
+
 /-- Each row `barycentricRow a b i` has cardinality `b`. -/
 theorem ncard_barycentricRow (a b : ℕ) (i : Fin a) : (barycentricRow a b i).ncard = b := by
   rw [barycentricRow_def, Set.ncard_range_of_injective (fun _ _ h ↦
     (bsBipartiteEdge_inj.mp (Sum.inr.inj h)).2), Nat.card_fin]
+
 /-- Closed neighborhood of a left original vertex `q_i` in `BS(K_{a, b})`. -/
 theorem closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_inl
     (a b : ℕ) (i : Fin a) :
@@ -246,6 +282,7 @@ theorem closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_inl
         (.inl (.inl i)) =
       insert (.inl (.inl i)) (barycentricRow a b i) := by
   ext x; induction x using bsBipartiteVertex_elim <;> simp [mem_closedNeighborSet, eq_comm]
+
 /-- Closed neighborhood of a right original vertex `p_j` in `BS(K_{a, b})`. -/
 theorem closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_inr
     (a b : ℕ) (j : Fin b) :
@@ -253,6 +290,7 @@ theorem closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_inr
         (.inl (.inr j)) =
       insert (.inl (.inr j)) (Set.range fun i : Fin a ↦ .inr (bsBipartiteEdge a b i j)) := by
   ext x; induction x using bsBipartiteVertex_elim <;> simp [mem_closedNeighborSet, eq_comm]
+
 theorem mem_closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_inr_iff
     {a b : ℕ} {j : Fin b}
     {x : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet} :
@@ -260,6 +298,7 @@ theorem mem_closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_
         (.inl (.inr j)) ↔
       x = .inl (.inr j) ∨ ∃ i : Fin a, x = .inr (bsBipartiteEdge a b i j) := by
   rw [closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_inr]; simp [eq_comm]
+
 /-- Closed neighborhood of a subdivision vertex `u_j^i` in `BS(K_{a, b})`. -/
 theorem closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inr
     (a b : ℕ) (i : Fin a) (j : Fin b) :
@@ -267,6 +306,7 @@ theorem closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inr
         (.inr (bsBipartiteEdge a b i j)) =
       {.inl (.inl i), .inr (bsBipartiteEdge a b i j), .inl (.inr j)} := by
   ext x; induction x using bsBipartiteVertex_elim <;> simp [mem_closedNeighborSet, eq_comm]
+
 /-- Distinct right vertices have disjoint closed neighborhoods in `BS(K_{a, b})`. -/
 theorem disjoint_closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_inr
     {a b : ℕ} {j k : Fin b} (hjk : j ≠ k) :
@@ -282,6 +322,7 @@ theorem disjoint_closedNeighborSet_barycentricSubdivision_completeBipartiteGraph
   · simp only [mem_closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_inr_iff,
       Sum.inr_ne_inl, Sum.inr.injEq, bsBipartiteEdge_inj, exists_and_right, exists_eq',
       true_and, false_or] at hxk; exact hjk hxk
+
 /-- Pairwise disjointness of `{N[p_j] : j < b}` in `BS(K_{a, b})`. -/
 theorem pairwiseDisjoint_closedNeighborSet_barycentricSubdivision_completeBipartiteGraph
     (a b : ℕ) : (Set.univ : Set (Fin b)).PairwiseDisjoint fun j ↦
@@ -289,6 +330,7 @@ theorem pairwiseDisjoint_closedNeighborSet_barycentricSubdivision_completeBipart
         (.inl (.inr j)) :=
   fun _ _ _ _ hjk ↦
     disjoint_closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_inr hjk
+
 /-- Every closed neighborhood `N[p_j]` lies inside `S_p ∪ U`. -/
 theorem closedNeighborSet_inl_inr_subset_right_union_subdivVerts (a b : ℕ) (j : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.closedNeighborSet
@@ -311,42 +353,49 @@ theorem connected_barycentricSubdivision_completeBipartiteGraph {a b : ℕ}
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.Connected :=
   let _ : Nonempty (Fin a) := ⟨⟨0, ha⟩⟩; let _ : Nonempty (Fin b) := ⟨⟨0, hb⟩⟩
   connected_completeBipartiteGraph.barycentricSubdivision
+
 private lemma cb_edgeDist_inl {a b : ℕ} (i i' : Fin a) (j' : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).edgeDist (.inl i) (bsBipartiteEdge a b i' j').1 =
       if i = i' then 0 else 1 := by
   rw [bsBipartiteEdge_val, edgeDist_mk, dist_completeBipartiteGraph_inl_inr]
   by_cases hi : i = i'; · subst hi; simp
   · have : Nonempty (Fin b) := ⟨j'⟩; rw [dist_completeBipartiteGraph_inl_inl_of_ne hi]; simp [hi]
+
 private lemma cb_edgeDist_inr {a b : ℕ} (j : Fin b) (i' : Fin a) (j' : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).edgeDist (.inr j) (bsBipartiteEdge a b i' j').1 =
       if j = j' then 0 else 1 := by
   rw [bsBipartiteEdge_val, edgeDist_mk, dist_completeBipartiteGraph_inr_inl]
   by_cases hj : j = j'; · subst hj; simp
   · have : Nonempty (Fin a) := ⟨i'⟩; rw [dist_completeBipartiteGraph_inr_inr_of_ne hj]; simp [hj]
+
 /-- Extended distance `edist(q_i, p_j) = 2` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_edist_inl_inl_inr
     (a b : ℕ) (i : Fin a) (j : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.edist
       (.inl (.inl i)) (.inl (.inr j)) = 2 := by
   rw [barycentricSubdivision_edist_inl_inl, edist_completeBipartiteGraph_inl_inr]; decide
+
 /-- Extended distance `edist(p_j, q_i) = 2` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_edist_inl_inr_inl
     (a b : ℕ) (j : Fin b) (i : Fin a) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.edist
       (.inl (.inr j)) (.inl (.inl i)) = 2 := by
   rw [edist_comm, barycentricSubdivision_completeBipartiteGraph_edist_inl_inl_inr]
+
 /-- Shortest-path distance `dist(q_i, p_j) = 2` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_dist_inl_inl_inr
     (a b : ℕ) (i : Fin a) (j : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.dist
       (.inl (.inl i)) (.inl (.inr j)) = 2 := by
   rw [barycentricSubdivision_dist_inl_inl, dist_completeBipartiteGraph_inl_inr]
+
 /-- Shortest-path distance `dist(p_j, q_i) = 2` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inl
     (a b : ℕ) (j : Fin b) (i : Fin a) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.dist
       (.inl (.inr j)) (.inl (.inl i)) = 2 := by
   rw [dist_comm, barycentricSubdivision_completeBipartiteGraph_dist_inl_inl_inr]
+
 /-- Extended distance `edist(q_{i₁}, q_{i₂}) = 4` for `i₁ ≠ i₂` when `1 ≤ b`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_edist_inl_inl_of_ne {a b : ℕ}
     (hb : 1 ≤ b) {i₁ i₂ : Fin a} (h : i₁ ≠ i₂) :
@@ -354,6 +403,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_edist_inl_inl_of_ne {a b :
       (.inl (.inl i₁)) (.inl (.inl i₂)) = 4 := by
   let _ : Nonempty (Fin b) := ⟨⟨0, hb⟩⟩
   rw [barycentricSubdivision_edist_inl_inl, edist_completeBipartiteGraph_inl_inl_of_ne h]; decide
+
 /-- Shortest-path distance `dist(q_{i₁}, q_{i₂}) = 4` for `i₁ ≠ i₂` when `1 ≤ b`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_dist_inl_inl_of_ne {a b : ℕ}
     (hb : 1 ≤ b) {i₁ i₂ : Fin a} (h : i₁ ≠ i₂) :
@@ -361,6 +411,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_dist_inl_inl_of_ne {a b : 
       (.inl (.inl i₁)) (.inl (.inl i₂)) = 4 := by
   let _ : Nonempty (Fin b) := ⟨⟨0, hb⟩⟩
   rw [barycentricSubdivision_dist_inl_inl, dist_completeBipartiteGraph_inl_inl_of_ne h]
+
 /-- Extended distance `edist(p_{j₁}, p_{j₂}) = 4` for `j₁ ≠ j₂` when `1 ≤ a`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_edist_inl_inr_inr_of_ne {a b : ℕ}
     (ha : 1 ≤ a) {j₁ j₂ : Fin b} (h : j₁ ≠ j₂) :
@@ -368,6 +419,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_edist_inl_inr_inr_of_ne {a
       (.inl (.inr j₁)) (.inl (.inr j₂)) = 4 := by
   let _ : Nonempty (Fin a) := ⟨⟨0, ha⟩⟩
   rw [barycentricSubdivision_edist_inl_inl, edist_completeBipartiteGraph_inr_inr_of_ne h]; decide
+
 /-- Shortest-path distance `dist(p_{j₁}, p_{j₂}) = 4` for `j₁ ≠ j₂` when `1 ≤ a`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inr_of_ne {a b : ℕ}
     (ha : 1 ≤ a) {j₁ j₂ : Fin b} (h : j₁ ≠ j₂) :
@@ -375,6 +427,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inr_of_ne {a 
       (.inl (.inr j₁)) (.inl (.inr j₂)) = 4 := by
   let _ : Nonempty (Fin a) := ⟨⟨0, ha⟩⟩
   rw [barycentricSubdivision_dist_inl_inl, dist_completeBipartiteGraph_inr_inr_of_ne h]
+
 /-- Shortest-path distance `dist(q_i, u_{j'}^{i'})` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_dist_inl_inl_inr_edge
     (a b : ℕ) (i i' : Fin a) (j' : Fin b) :
@@ -384,6 +437,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_dist_inl_inl_inr_edge
   let _ : Nonempty (Fin a) := ⟨i⟩; let _ : Nonempty (Fin b) := ⟨j'⟩
   rw [connected_completeBipartiteGraph.barycentricSubdivision_dist_inl_inr, cb_edgeDist_inl]
   split_ifs <;> rfl
+
 /-- Shortest-path distance `dist(u_{j'}^{i'}, q_i)` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_dist_inr_edge_inl_inl
     (a b : ℕ) (i' : Fin a) (j' : Fin b) (i : Fin a) :
@@ -391,6 +445,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_dist_inr_edge_inl_inl
         (.inr (bsBipartiteEdge a b i' j')) (.inl (.inl i)) =
       if i = i' then 1 else 3 := by
   rw [dist_comm, barycentricSubdivision_completeBipartiteGraph_dist_inl_inl_inr_edge]
+
 /-- Shortest-path distance `dist(p_j, u_{j'}^{i'})` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inr_edge
     (a b : ℕ) (j : Fin b) (i' : Fin a) (j' : Fin b) :
@@ -400,6 +455,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inr_edge
   let _ : Nonempty (Fin a) := ⟨i'⟩; let _ : Nonempty (Fin b) := ⟨j⟩
   rw [connected_completeBipartiteGraph.barycentricSubdivision_dist_inl_inr, cb_edgeDist_inr]
   split_ifs <;> rfl
+
 /-- Shortest-path distance `dist(u_{j'}^{i'}, p_j)` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_dist_inr_edge_inl_inr
     (a b : ℕ) (i' : Fin a) (j' : Fin b) (j : Fin b) :
@@ -407,6 +463,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_dist_inr_edge_inl_inr
         (.inr (bsBipartiteEdge a b i' j')) (.inl (.inr j)) =
       if j = j' then 1 else 3 := by
   rw [dist_comm, barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inr_edge]
+
 /-- Shortest-path distance `dist(u_{j₁}^{i₁}, u_{j₂}^{i₂})` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_dist_inr_edge_inr_edge
     (a b : ℕ) (i₁ i₂ : Fin a) (j₁ j₂ : Fin b) :
@@ -429,11 +486,13 @@ theorem barycentricSubdivision_completeBipartiteGraph_dist_inr_edge_inr_edge
     · subst hj; simp [hi, dist_completeBipartiteGraph_inl_inl_of_ne hi]
     · simp [hi, hj, dist_completeBipartiteGraph_inl_inl_of_ne hi,
         dist_completeBipartiteGraph_inr_inr_of_ne hj]
+
 private lemma edist_of_connected_dist {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     {x y : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet} {n : ℕ}
     (h : (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.dist x y = n) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.edist x y = n := by
   rw [← (connected_barycentricSubdivision_completeBipartiteGraph ha hb x y).coe_dist_eq_edist, h]
+
 /-- Extended distance `edist(q_i, u_{j'}^{i'})` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_edist_inl_inl_inr_edge
     (a b : ℕ) (i i' : Fin a) (j' : Fin b) :
@@ -443,6 +502,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_edist_inl_inl_inr_edge
   rw [edist_of_connected_dist ((Nat.zero_le _).trans_lt i.isLt) ((Nat.zero_le _).trans_lt j'.isLt)
     (barycentricSubdivision_completeBipartiteGraph_dist_inl_inl_inr_edge a b i i' j')]
   split_ifs <;> rfl
+
 /-- Extended distance `edist(p_j, u_{j'}^{i'})` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_edist_inl_inr_inr_edge
     (a b : ℕ) (j : Fin b) (i' : Fin a) (j' : Fin b) :
@@ -452,6 +512,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_edist_inl_inr_inr_edge
   rw [edist_of_connected_dist ((Nat.zero_le _).trans_lt i'.isLt) ((Nat.zero_le _).trans_lt j.isLt)
     (barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inr_edge a b j i' j')]
   split_ifs <;> rfl
+
 /-- Extended distance `edist(u_{j₁}^{i₁}, u_{j₂}^{i₂})` in `BS(K_{a, b})`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_edist_inr_edge_inr_edge
     (a b : ℕ) (i₁ i₂ : Fin a) (j₁ j₂ : Fin b) :
@@ -462,6 +523,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_edist_inr_edge_inr_edge
     ((Nat.zero_le _).trans_lt j₁.isLt)
     (barycentricSubdivision_completeBipartiteGraph_dist_inr_edge_inr_edge a b i₁ i₂ j₁ j₂)]
   split_ifs <;> rfl
+
 private lemma not_reachable_cb_zero_left {b : ℕ} {j r : Fin b} (hjr : j ≠ r) :
     ¬ (completeBipartiteGraph (Fin 0) (Fin b)).barycentricSubdivision.Reachable
       (.inl (.inr j)) (.inl (.inr r)) := by
@@ -470,6 +532,7 @@ private lemma not_reachable_cb_zero_left {b : ℕ} {j r : Fin b} (hjr : j ≠ r)
   | @cons _ z _ hadj _ =>
     rcases z with (i | _) | e
     exacts [i.elim0, by simp at hadj, (exists_eq_bsBipartiteEdge e).choose.elim0]
+
 /-- Any vertex `x ∉ {p_j, p_k}` outside `N[p_j] ∪ N[p_k]` has equal distance to `p_j` and
 `p_k`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_dist_eq_of_ne_one
@@ -497,6 +560,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_dist_eq_of_ne_one
     rw [barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inr_edge] at hj1 ⊢
     rw [barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inr_edge] at hk1 ⊢
     split_ifs at hj1 hk1 ⊢ <;> first | contradiction | rfl
+
 /-- Extended-distance separation criterion for distinct right vertices `p_j` and `p_k`. -/
 theorem barycentricSubdivision_completeBipartiteGraph_edist_ne_iff_mem_symmDiff
     {a b : ℕ} {j k : Fin b} (hjk : j ≠ k)
@@ -547,6 +611,7 @@ theorem barycentricSubdivision_completeBipartiteGraph_edist_ne_iff_mem_symmDiff
     rw [barycentricSubdivision_completeBipartiteGraph_edist_inl_inr_inr_edge,
       barycentricSubdivision_completeBipartiteGraph_edist_inl_inr_inr_edge]
     by_cases hrj : j = r <;> by_cases hrk : k = r <;> simp [hrj, hrk, eq_comm]
+
 /-- Finite-distance separation criterion for distinct right vertices `p_j` and `p_k` (`1 ≤ a`). -/
 theorem barycentricSubdivision_completeBipartiteGraph_dist_ne_iff_mem_symmDiff
     {a b : ℕ} (ha : 1 ≤ a) {j k : Fin b} (hjk : j ≠ k)
@@ -576,35 +641,42 @@ private lemma d_uq (a b : ℕ) (i' : Fin a) (j' : Fin b) (i : Fin a) :
         (.inr (bsBipartiteEdge a b i' j')) (.inl (.inl i)) =
       if i = i' then 1 else 3 :=
   barycentricSubdivision_completeBipartiteGraph_dist_inr_edge_inl_inl a b i' j' i
+
 private lemma d_up (a b : ℕ) (i' : Fin a) (j' : Fin b) (j : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.dist
         (.inr (bsBipartiteEdge a b i' j')) (.inl (.inr j)) =
       if j = j' then 1 else 3 :=
   barycentricSubdivision_completeBipartiteGraph_dist_inr_edge_inl_inr a b i' j' j
+
 private lemma d_pu (a b : ℕ) (j : Fin b) (i' : Fin a) (j' : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.dist
         (.inl (.inr j)) (.inr (bsBipartiteEdge a b i' j')) =
       if j = j' then 1 else 3 :=
   barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inr_edge a b j i' j'
+
 private lemma d_uu (a b : ℕ) (i₁ i₂ : Fin a) (j₁ j₂ : Fin b) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.dist
         (.inr (bsBipartiteEdge a b i₁ j₁)) (.inr (bsBipartiteEdge a b i₂ j₂)) =
       if i₁ = i₂ ∧ j₁ = j₂ then 0 else if i₁ = i₂ ∨ j₁ = j₂ then 2 else 4 :=
   barycentricSubdivision_completeBipartiteGraph_dist_inr_edge_inr_edge a b i₁ i₂ j₁ j₂
+
 private lemma d_pp {a b : ℕ} (ha : 1 ≤ a) {j₁ j₂ : Fin b} (h : j₁ ≠ j₂) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.dist
       (.inl (.inr j₁)) (.inl (.inr j₂)) = 4 :=
   barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inr_of_ne ha h
+
 private lemma d_pq (a b : ℕ) (j : Fin b) (i : Fin a) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.dist
       (.inl (.inr j)) (.inl (.inl i)) = 2 :=
   barycentricSubdivision_completeBipartiteGraph_dist_inl_inr_inl a b j i
+
 private lemma mem_Np {a b : ℕ} {j : Fin b}
     {x : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet} :
     x ∈ (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.closedNeighborSet
         (.inl (.inr j)) ↔
       x = .inl (.inr j) ∨ ∃ i : Fin a, x = .inr (bsBipartiteEdge a b i j) :=
   mem_closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_inr_iff
+
 private lemma disj_Np {a b : ℕ} {j k : Fin b} (hjk : j ≠ k) :
     Disjoint
       ((completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.closedNeighborSet
@@ -612,14 +684,17 @@ private lemma disj_Np {a b : ℕ} {j k : Fin b} (hjk : j ≠ k) :
       ((completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.closedNeighborSet
         (.inl (.inr k))) :=
   disjoint_closedNeighborSet_barycentricSubdivision_completeBipartiteGraph_inl_inr hjk
+
 private lemma pair_Np (a b : ℕ) :
     (Set.univ : Set (Fin b)).PairwiseDisjoint fun j ↦
       (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.closedNeighborSet
         (.inl (.inr j)) :=
   pairwiseDisjoint_closedNeighborSet_barycentricSubdivision_completeBipartiteGraph a b
+
 private lemma conn_BS {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.Connected :=
   connected_barycentricSubdivision_completeBipartiteGraph (a := a) (b := b) ha hb
+
 private lemma sum_ncard_inter_eq_ncard_iUnion {V ι : Type*} [Finite V] [Fintype ι]
     {A : ι → Set V} (hdisj : (Set.univ : Set ι).PairwiseDisjoint A) (W : Set V) :
     ∑ i : ι, (A i ∩ W).ncard = ((⋃ i : ι, A i) ∩ W).ncard := by
@@ -633,10 +708,12 @@ private lemma sum_ncard_inter_eq_ncard_iUnion {V ι : Type*} [Finite V] [Fintype
     ext x; simp [f]
   rw [← hbi, Set.ncard_coe_finset, Finset.card_biUnion hfdisj]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [← Set.ncard_coe_finset, Set.Finite.coe_toFinset]
+
 private lemma sum_ncard_inter_le {V ι : Type*} [Finite V] [Fintype ι] {A : ι → Set V}
     (hdisj : (Set.univ : Set ι).PairwiseDisjoint A) (W : Set V) :
     ∑ i : ι, (A i ∩ W).ncard ≤ W.ncard := (sum_ncard_inter_eq_ncard_iUnion hdisj W).trans_le
     (Set.ncard_le_ncard Set.inter_subset_right (Set.toFinite W))
+
 private lemma sp_collision_of_two_disjoint {a b : ℕ}
     {W : Set ((Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet)}
     {j₁ j₂ : Fin b}
@@ -670,6 +747,7 @@ private lemma sp_collision_of_two_disjoint {a b : ℕ}
   rw [dist_comm (u := w) (v := .inl (.inr j₁)), dist_comm (u := w) (v := .inl (.inr j₂))]
   exact barycentricSubdivision_completeBipartiteGraph_dist_eq_of_ne_one j₁ j₂
     (fun h ↦ hp₁ (h ▸ hw)) (fun h ↦ hp₂ (h ▸ hw)) (hd j₁ h₁) (hd j₂ h₂)
+
 private lemma not_isMetricGenerator_of_exists_ne_dist_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     {W : Set ((Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet)}
     (hcol : ∃ x y, x ≠ y ∧ ∀ w ∈ W,
@@ -679,6 +757,7 @@ private lemma not_isMetricGenerator_of_exists_ne_dist_eq {a b : ℕ} (ha : 1 ≤
   fun hgen ↦ by
     rw [(conn_BS ha hb).isMetricGenerator_iff_dist] at hgen
     obtain ⟨_, _, hxy, heq⟩ := hcol; obtain ⟨w, hw, hdiff⟩ := hgen hxy; exact hdiff (heq w hw)
+
 private lemma exists_two_in_row {a b : ℕ}
     {W : Set ((Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet)} {m : Fin a}
     (h2 : 2 ≤ (barycentricRow a b m ∩ W).ncard) (j : Fin b) :
@@ -688,6 +767,7 @@ private lemma exists_two_in_row {a b : ℕ}
   obtain ⟨s₂, rfl⟩ := mem_barycentricRow_iff.mp hv.1
   have hs12 : s₁ ≠ s₂ := fun h ↦ huv (by subst h; rfl)
   exact if hs1 : s₁ = j then ⟨s₂, fun h ↦ hs12 (hs1.trans h.symm), hv.2⟩ else ⟨s₁, hs1, hu.2⟩
+
 private lemma col_fn_inj {a b : ℕ}
     (f : Fin b → (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet)
     (hf : ∀ j : Fin b,
@@ -749,6 +829,7 @@ private def barycentricBigWitness (a b : ℕ) :
     if j.1 = 0 then .inl (.inr j)
     else if h : (j.1 + 1) / 2 < a then .inr (bsBipartiteEdge a b ⟨(j.1 + 1) / 2, h⟩ j)
     else .inl (.inr j)
+
 private lemma barycentricBigWitness_elem_mem (a b : ℕ) (j : Fin b) :
     (if j.1 = 0 then
       (.inl (.inr j) : (Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet)
@@ -762,6 +843,7 @@ private lemma barycentricBigWitness_elem_mem (a b : ℕ) (j : Fin b) :
   · exact mem_Np.mpr (Or.inr ⟨⟨(j.1 + 1) / 2, h⟩, rfl⟩)
   · exact
       (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.self_mem_closedNeighborSet _
+
 private lemma card_barycentricBigWitness {a b : ℕ} (hb : 1 ≤ b) :
     (barycentricBigWitness a b).card = b - 1 := by
   rw [barycentricBigWitness, Finset.card_image_of_injective _
@@ -772,6 +854,7 @@ private lemma card_barycentricBigWitness {a b : ℕ} (hb : 1 ≤ b) :
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, ne_eq,
       Fin.ext_iff, and_true]; omega
   rw [hfilt, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
+
 private lemma isMetricGenerator_barycentricBigWitness {a b : ℕ} (ha : 1 ≤ a) (hab : 2 * a ≤ b) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.IsMetricGenerator
       (barycentricBigWitness a b : Set _) := by
@@ -921,6 +1004,7 @@ private lemma exists_disjoint_ne_of_two_le {V ι : Type*} [Finite V] [Fintype ι
   have hsum_le := Finset.sum_le_sum_of_subset (f := fun i ↦ (A i ∩ W).ncard)
     (Finset.subset_univ (insert k S))
   rw [Finset.sum_insert (by simp [S])] at hsum_le; omega
+
 private lemma unique_landmark_of_isMetricGenerator {a b : ℕ} (ha : 1 ≤ a) (hb : 2 ≤ b)
     {W : Set ((Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet)}
     (hcard : W.ncard = b - 1)
@@ -985,6 +1069,7 @@ private lemma unique_landmark_of_isMetricGenerator {a b : ℕ} (ha : 1 ≤ a) (h
   obtain ⟨i, rfl⟩ := mem_barycentricLeft_iff.mp hxL
   rcases closedNeighborSet_inl_inr_subset_right_union_subdivVerts a b j hjx with hR | hU
   exacts [inl_inl_notMem_barycentricRight a b i hR, inl_notMem_barycentricSubdivVerts a b _ hU]
+
 private lemma row_le_one_witness {a b : ℕ}
     {W : Set ((Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet)} {j₀ : Fin b}
     (hj₀ : Disjoint
@@ -1043,6 +1128,7 @@ private lemma row_le_one_witness {a b : ℕ}
           (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.closedNeighborSet
             (.inl (.inr k)) ∩ W := ⟨mem_Np.mpr (Or.inr ⟨t, rfl⟩), hw⟩
       rw [← hNk, Set.mem_singleton_iff, Sum.inr.injEq, bsBipartiteEdge_inj] at h1; exact h1.1
+
 private lemma two_mul_le_of_isMetricGenerator_card_sub_one {a b : ℕ} (ha : 1 ≤ a) (hb : 2 ≤ b)
     {W₀ : Finset ((Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet)}
     (hcard₀ : W₀.card = b - 1)
@@ -1162,6 +1248,7 @@ private def barycentricThrWitness (a b : ℕ) :
     Finset ((Fin a ⊕ Fin b) ⊕ (completeBipartiteGraph (Fin a) (Fin b)).edgeSet) :=
   Finset.univ.image fun j : Fin b ↦
     if h : j.1 / 2 + 1 < a then .inr (bsBipartiteEdge a b ⟨j.1 / 2 + 1, h⟩ j) else .inl (.inr j)
+
 private lemma barycentricThrWitness_elem_mem (a b : ℕ) (j : Fin b) :
     (if h : j.1 / 2 + 1 < a then
       (.inr (bsBipartiteEdge a b ⟨j.1 / 2 + 1, h⟩ j) :
@@ -1173,9 +1260,11 @@ private lemma barycentricThrWitness_elem_mem (a b : ℕ) (j : Fin b) :
   · exact mem_Np.mpr (Or.inr ⟨⟨j.1 / 2 + 1, h⟩, rfl⟩)
   · exact
       (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.self_mem_closedNeighborSet _
+
 private lemma card_barycentricThrWitness (a b : ℕ) : (barycentricThrWitness a b).card = b := by
   rw [barycentricThrWitness, Finset.card_image_of_injective _
     (col_fn_inj _ (barycentricThrWitness_elem_mem a b)), Finset.card_univ, Fintype.card_fin]
+
 private lemma isMetricGenerator_barycentricThrWitness {a b : ℕ}
     (ha : 2 ≤ a) (hb : b = 2 * a - 2) :
     (completeBipartiteGraph (Fin a) (Fin b)).barycentricSubdivision.IsMetricGenerator

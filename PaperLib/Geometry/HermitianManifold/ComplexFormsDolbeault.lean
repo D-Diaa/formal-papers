@@ -628,9 +628,11 @@ theorem mapCoeff_conj_nijenhuisDelBar (φ : SmoothForm I M ℂ k) :
 
 private def IsSignedTypeOrZero {l : ℕ} (ψ : SmoothForm I M F l) (a b : ℤ) : Prop :=
   ψ = 0 ∨ ∃ p q : ℕ, (p : ℤ) = a ∧ (q : ℤ) = b ∧ ψ.IsOfType J p q
+
 private lemma IsSignedTypeOrZero.congr {J : SmoothAlmostComplexStructure I M} {l : ℕ}
     {ψ : SmoothForm I M F l} {a a' b b' : ℤ} (h : J.IsSignedTypeOrZero ψ a b) (ha : a = a')
     (hb : b = b') : J.IsSignedTypeOrZero ψ a' b' := by subst ha hb; exact h
+
 private lemma IsSignedTypeOrZero.add {J : SmoothAlmostComplexStructure I M} {l : ℕ}
     {ψ₁ ψ₂ : SmoothForm I M F l} {a b : ℤ} (h₁ : J.IsSignedTypeOrZero ψ₁ a b)
     (h₂ : J.IsSignedTypeOrZero ψ₂ a b) : J.IsSignedTypeOrZero (ψ₁ + ψ₂) a b := by
@@ -640,22 +642,26 @@ private lemma IsSignedTypeOrZero.add {J : SmoothAlmostComplexStructure I M} {l :
     · rw [add_zero]; exact Or.inr ⟨p₁, q₁, rfl, rfl, h₁⟩
     · obtain rfl := Int.ofNat.inj hp.symm; obtain rfl := Int.ofNat.inj hq.symm
       exact Or.inr ⟨p₁, q₁, rfl, rfl, h₁.add h₂⟩
+
 private lemma IsSignedTypeOrZero.nijenhuisDel {J : SmoothAlmostComplexStructure I M} {l : ℕ}
     {ψ : SmoothForm I M F l} {a b : ℤ} (h : J.IsSignedTypeOrZero ψ a b) :
     J.IsSignedTypeOrZero (J.nijenhuisDel ψ) (a + 2) (b - 1) := by
   rcases h with rfl | ⟨p, _ | q', rfl, rfl, h⟩
   exacts [Or.inl (map_zero _), Or.inl h.nijenhuisDel_eq_zero_of_zero_right,
     Or.inr ⟨p + 2, q', by omega, by omega, h.nijenhuisDel⟩]
+
 private lemma IsSignedTypeOrZero.del {J : SmoothAlmostComplexStructure I M} {l : ℕ}
     {ψ : SmoothForm I M F l} {a b : ℤ} (h : J.IsSignedTypeOrZero ψ a b) :
     J.IsSignedTypeOrZero (J.del ψ) (a + 1) b := by
   rcases h with rfl | ⟨p, q, rfl, rfl, h⟩
   exacts [Or.inl (map_zero _), Or.inr ⟨p + 1, q, by omega, rfl, h.del⟩]
+
 private lemma IsSignedTypeOrZero.delBar {J : SmoothAlmostComplexStructure I M} {l : ℕ}
     {ψ : SmoothForm I M F l} {a b : ℤ} (h : J.IsSignedTypeOrZero ψ a b) :
     J.IsSignedTypeOrZero (J.delBar ψ) a (b + 1) := by
   rcases h with rfl | ⟨p, q, rfl, rfl, h⟩
   exacts [Or.inl (map_zero _), Or.inr ⟨p, q + 1, rfl, by omega, h.delBar⟩]
+
 private lemma IsSignedTypeOrZero.nijenhuisDelBar {J : SmoothAlmostComplexStructure I M} {l : ℕ}
     {ψ : SmoothForm I M F l} {a b : ℤ} (h : J.IsSignedTypeOrZero ψ a b) :
     J.IsSignedTypeOrZero (J.nijenhuisDelBar ψ) (a - 1) (b + 2) := by
@@ -1154,35 +1160,47 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 /-- Underlying point projection after `ofPoint`. -/
 @[simp] theorem toPoint_ofPoint (x : M) :
     (ofPoint (J := J) (n := n) (_hJ := hJ) x).toPoint = x := rfl
+
 /-- Reconstruction from `toPoint`. -/
 @[simp] theorem ofPoint_toPoint (p : AnalyticallyIntegrableManifold J n hJ) :
     ofPoint p.toPoint = p := rfl
+
 /-- Underlying equivalence `AnalyticallyIntegrableManifold J n hJ ≃ M`. -/
 def toPointEquiv : AnalyticallyIntegrableManifold J n hJ ≃ M :=
   ⟨toPoint, ofPoint, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Induced topology on `AnalyticallyIntegrableManifold J n hJ`. -/
 instance instTopologicalSpace : TopologicalSpace (AnalyticallyIntegrableManifold J n hJ) :=
   TopologicalSpace.induced toPoint ‹TopologicalSpace M›
+
 /-- Homeomorphism `AnalyticallyIntegrableManifold J n hJ ≃ₜ M`. -/
 def toPointHomeomorph : AnalyticallyIntegrableManifold J n hJ ≃ₜ M :=
   ⟨toPointEquiv J n hJ, continuous_induced_dom, continuous_induced_rng.mpr continuous_id⟩
+
 /-- Hausdorff separation on `AnalyticallyIntegrableManifold J n hJ`. -/
 instance instT2Space [T2Space M] : T2Space (AnalyticallyIntegrableManifold J n hJ) :=
   (toPointHomeomorph J n hJ).symm.t2Space
+
 /-- Compactness on `AnalyticallyIntegrableManifold J n hJ`. -/
 instance instCompactSpace [CompactSpace M] :
     CompactSpace (AnalyticallyIntegrableManifold J n hJ) :=
   (toPointHomeomorph J n hJ).symm.compactSpace
+
 private def chosenPD (x : M) : PartialDiffeomorph I 𝓘(ℝ, Fin n → ℂ) M (Fin n → ℂ) ∞ :=
   (hJ x).choose
+
 private lemma chosenPD_mem (x : M) : x ∈ (chosenPD J n hJ x).source := (hJ x).choose_spec.1
+
 private lemma chosenPD_holo (x : M) :
     IsPseudoholomorphicOn J (ofComplexManifold (Fin n → ℂ) (Fin n → ℂ))
       (chosenPD J n hJ x) (chosenPD J n hJ x).source := (hJ x).choose_spec.2
+
 private def targetOpens (x : M) : TopologicalSpace.Opens (Fin n → ℂ) :=
   ⟨(chosenPD J n hJ x).target, (chosenPD J n hJ x).open_target⟩
+
 private def pieceMap (x : M) (z : targetOpens J n hJ x) :
     AnalyticallyIntegrableManifold J n hJ := ofPoint ((chosenPD J n hJ x).symm z.1)
+
 private lemma isOpenEmbedding_pieceMap (x : M) : IsOpenEmbedding (pieceMap J n hJ x) := by
   let ψ : OpenPartialHomeomorph (Fin n → ℂ) M :=
     { toPartialEquiv := (chosenPD J n hJ x).symm.toPartialEquiv
@@ -1192,16 +1210,19 @@ private lemma isOpenEmbedding_pieceMap (x : M) : IsOpenEmbedding (pieceMap J n h
       continuousOn_invFun := (chosenPD J n hJ x).contMDiffOn_toFun.continuousOn }
   exact (toPointHomeomorph J n hJ).symm.isOpenEmbedding.comp
     (ψ.open_target.isOpenEmbedding_subtypeVal.comp ψ.toHomeomorphSourceTarget.isOpenEmbedding)
+
 private lemma cover_pieceMap (p : AnalyticallyIntegrableManifold J n hJ) :
     ∃ (x : M) (z : targetOpens J n hJ x), pieceMap J n hJ x z = p :=
   ⟨p.toPoint, ⟨chosenPD J n hJ p.toPoint p.toPoint,
       (chosenPD J n hJ p.toPoint).map_source (chosenPD_mem J n hJ p.toPoint)⟩,
     AnalyticallyIntegrableManifold.ext
       ((chosenPD J n hJ p.toPoint).left_inv (chosenPD_mem J n hJ p.toPoint))⟩
+
 private lemma contMDiff_toPoint_comp_pieceMap (x : M) :
     ContMDiff 𝓘(ℝ, Fin n → ℂ) I ∞ (toPoint ∘ pieceMap J n hJ x) := fun z ↦
   ((chosenPD J n hJ x).contMDiffOn_invFun.contMDiffAt
     ((chosenPD J n hJ x).open_target.mem_nhds z.2)).comp z (contMDiff_subtype_val z)
+
 private lemma isLocalDiffeomorph_toPoint_comp_pieceMap (x : M) :
     IsLocalDiffeomorph 𝓘(ℝ, Fin n → ℂ) I ∞ (toPoint ∘ pieceMap J n hJ x) := fun z ↦
   (isLocalDiffeomorph_subtype_val (I := 𝓘(ℝ, Fin n → ℂ)) (n := ∞) z).comp I M

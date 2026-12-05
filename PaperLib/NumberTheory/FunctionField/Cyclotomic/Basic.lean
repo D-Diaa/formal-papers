@@ -250,19 +250,24 @@ variable (F) in
 /-- Explicit definitional unfolding of `PaperLib.Polynomial.carlitzCyclotomicPoly`. -/
 theorem carlitzCyclotomicPoly_def (a : F[X]) :
     carlitzCyclotomicPoly F a = carlitzPoly F a /ₘ X := by rfl
+
 @[simp] theorem carlitzCyclotomicPoly_zero : carlitzCyclotomicPoly F 0 = 0 := by
   rw [carlitzCyclotomicPoly_def, carlitzPoly_zero, zero_divByMonic]
+
 @[simp] theorem X_mul_carlitzCyclotomicPoly (a : F[X]) :
     X * carlitzCyclotomicPoly F a = carlitzPoly F a := by
   have hdiv := modByMonic_add_div (carlitzPoly F a) X
   rwa [(modByMonic_eq_zero_iff_dvd monic_X).mpr (X_dvd_carlitzPoly a), zero_add,
     ← carlitzCyclotomicPoly_def] at hdiv
+
 @[simp] theorem carlitzCyclotomicPoly_mul_X (a : F[X]) :
     carlitzCyclotomicPoly F a * X = carlitzPoly F a := by
   rw [mul_comm, X_mul_carlitzCyclotomicPoly]
+
 @[simp] theorem carlitzCyclotomicPoly_one : carlitzCyclotomicPoly F 1 = 1 := by
   have h1 : carlitzPoly F 1 = X * 1 := by rw [carlitzPoly_one, mul_one]
   rw [carlitzCyclotomicPoly_def, h1, mul_divByMonic_cancel_left 1 monic_X]
+
 @[simp] theorem carlitzCyclotomicPoly_C (c : F) :
     carlitzCyclotomicPoly F (C c) = C (C c) := by
   rw [carlitzCyclotomicPoly_def, carlitzPoly_C, mul_comm, mul_divByMonic_cancel_left _ monic_X]
@@ -280,18 +285,22 @@ theorem carlitzCyclotomicPoly_def (a : F[X]) :
 @[simp] theorem coeff_carlitzCyclotomicPoly (a : F[X]) (k : ℕ) :
     (carlitzCyclotomicPoly F a).coeff k = (carlitzPoly F a).coeff (k + 1) := by
   rw [← carlitzCyclotomicPoly_mul_X a, coeff_mul_X]
+
 /-- The constant coefficient $[Y^0] \Phi_a(Y)$ equals $a \in F[X]$. -/
 theorem coeff_zero_carlitzCyclotomicPoly (a : F[X]) :
     (carlitzCyclotomicPoly F a).coeff 0 = a := by
   rw [coeff_carlitzCyclotomicPoly, zero_add, coeff_carlitzPoly_one]
+
 /-- Evaluating $\Phi_a(Y)$ at $Y = 0$ recovers $a \in F[X]$. -/
 @[simp] theorem eval_zero_carlitzCyclotomicPoly (a : F[X]) :
     (carlitzCyclotomicPoly F a).eval 0 = a := by
   rw [← coeff_zero_eq_eval_zero, coeff_zero_carlitzCyclotomicPoly]
+
 /-- For nonzero $a \in F[X]$, $\Phi_a(Y) \neq 0$ in $(F[X])[Y]$. -/
 theorem carlitzCyclotomicPoly_ne_zero {a : F[X]} (ha : a ≠ 0) :
     carlitzCyclotomicPoly F a ≠ 0 := fun h0 ↦
   ha (by rw [← coeff_zero_carlitzCyclotomicPoly a, h0, coeff_zero])
+
 @[simp] theorem carlitzCyclotomicPoly_eq_zero_iff {a : F[X]} :
     carlitzCyclotomicPoly F a = 0 ↔ a = 0 :=
   ⟨fun h ↦ Classical.not_not.mp fun ha ↦ carlitzCyclotomicPoly_ne_zero ha h,
@@ -302,20 +311,24 @@ theorem natDegree_carlitzCyclotomicPoly {a : F[X]} (ha : a ≠ 0) :
     (carlitzCyclotomicPoly F a).natDegree = Nat.card F ^ a.natDegree - 1 := by
   rw [carlitzCyclotomicPoly_def, natDegree_divByMonic _ monic_X, natDegree_carlitzPoly ha,
     natDegree_X]
+
 /-- For nonzero $a \in F[X]$, the `WithBot ℕ`-degree of $\Phi_a$ is
 $\lvert F \rvert^{\deg(a)} - 1$. -/
 theorem degree_carlitzCyclotomicPoly {a : F[X]} (ha : a ≠ 0) :
     (carlitzCyclotomicPoly F a).degree = ((Nat.card F ^ a.natDegree - 1 : ℕ) : WithBot ℕ) := by
   rw [degree_eq_natDegree (carlitzCyclotomicPoly_ne_zero ha), natDegree_carlitzCyclotomicPoly ha]
+
 /-- For nonzero $a \in F[X]$, $\mathrm{lc}(\Phi_a) = C(\mathrm{lc}(a))$ in $(F[X])[Y]$. -/
 theorem leadingCoeff_carlitzCyclotomicPoly {a : F[X]} (ha : a ≠ 0) :
     (carlitzCyclotomicPoly F a).leadingCoeff = C a.leadingCoeff := by
   rw [← leadingCoeff_carlitzPoly ha, ← carlitzCyclotomicPoly_mul_X a,
     leadingCoeff_mul_monic monic_X]
+
 /-- When $a \in F[X]$ is monic, $\Phi_a(Y) \in (F[X])[Y]$ is monic. -/
 theorem monic_carlitzCyclotomicPoly {a : F[X]} (ha : a.Monic) :
     (carlitzCyclotomicPoly F a).Monic := by
   rw [Monic.def, leadingCoeff_carlitzCyclotomicPoly ha.ne_zero, ha.leadingCoeff, C_1]
+
 @[simp] theorem monic_carlitzCyclotomicPoly_iff {a : F[X]} :
     (carlitzCyclotomicPoly F a).Monic ↔ a.Monic := by
   by_cases ha : a = 0
@@ -332,21 +345,26 @@ variable (F L) in
 $\Phi_a(Y) \in (F[X])[Y]$ along $\iota : F[X] \to L$. -/
 noncomputable def carlitzCyclotomicPolyMap (a : F[X]) : L[X] :=
   (carlitzCyclotomicPoly F a).map (algebraMap F[X] L)
+
 variable (F L) in
 /-- Explicit definitional unfolding of `PaperLib.Polynomial.carlitzCyclotomicPolyMap`. -/
 theorem carlitzCyclotomicPolyMap_def (a : F[X]) :
     carlitzCyclotomicPolyMap F L a = (carlitzCyclotomicPoly F a).map (algebraMap F[X] L) := by rfl
+
 @[simp] theorem carlitzCyclotomicPolyMap_mul_X (a : F[X]) :
     carlitzCyclotomicPolyMap F L a * X = carlitzPolyMap F L a := by
   rw [carlitzCyclotomicPolyMap_def, carlitzPolyMap_def, ← Polynomial.map_X (algebraMap F[X] L),
     ← Polynomial.map_mul, carlitzCyclotomicPoly_mul_X]
+
 @[simp] theorem X_mul_carlitzCyclotomicPolyMap (a : F[X]) :
     X * carlitzCyclotomicPolyMap F L a = carlitzPolyMap F L a := by
   rw [mul_comm, carlitzCyclotomicPolyMap_mul_X]
+
 @[simp] theorem eval_zero_carlitzCyclotomicPolyMap (a : F[X]) :
     (carlitzCyclotomicPolyMap F L a).eval 0 = algebraMap F[X] L a := by
   rw [carlitzCyclotomicPolyMap_def, ← coeff_zero_eq_eval_zero, coeff_map,
     coeff_zero_carlitzCyclotomicPoly]
+
 /-- When $a \in F[X]$ is monic, $\Phi_a^L(Y) \in L[Y]$ is monic. -/
 theorem monic_carlitzCyclotomicPolyMap {a : F[X]} (ha : a.Monic) :
     (carlitzCyclotomicPolyMap F L a).Monic :=

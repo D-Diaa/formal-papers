@@ -49,6 +49,7 @@ variable {G : Type*} [Group G]
 /-- A subnormal series `s` of `G` is *polycyclic* if every factor group `s.Factor i` is cyclic. -/
 def SubnormalSeries.IsPolycyclic (s : SubnormalSeries G) : Prop :=
   ∀ i : Fin s.length, IsCyclic (s.Factor i)
+
 /-- Definitional unfolding of `Subgroup.SubnormalSeries.IsPolycyclic`. -/
 theorem SubnormalSeries.isPolycyclic_def (s : SubnormalSeries G) :
     s.IsPolycyclic = ∀ i : Fin s.length, IsCyclic (s.Factor i) := rfl
@@ -104,6 +105,7 @@ variable {G : Type*} [Group G]
 `i : Fin s.length` whose factor group `s.Factor i` is infinite. -/
 noncomputable def hirschLength (s : SubnormalSeries G) : ℕ := by
   classical exact (Finset.univ.filter fun i : Fin s.length ↦ Infinite (s.Factor i)).card
+
 /-- Definitional unfolding of `Subgroup.SubnormalSeries.hirschLength`. -/
 theorem hirschLength_def (s : SubnormalSeries G) :
     s.hirschLength = @Finset.card (Fin s.length) (@Finset.filter (Fin s.length)
@@ -174,6 +176,7 @@ series of `G` when `G` is polycyclic, and `0` when `G` is not polycyclic. -/
 noncomputable def hirschLength (G : Type*) [Group G] : ℕ := by
   classical exact if h : IsPolycyclic G then
     ((isPolycyclic_iff_exists_subnormalSeries.mp h).choose).hirschLength else 0
+
 /-- Definitional unfolding of `Group.hirschLength`. -/
 theorem hirschLength_def (G : Type*) [Group G] :
     hirschLength G = @dite ℕ (IsPolycyclic G) (Classical.dec _)

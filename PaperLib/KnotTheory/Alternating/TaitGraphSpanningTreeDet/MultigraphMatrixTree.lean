@@ -63,10 +63,13 @@ def mkGraphOfSym2 {α β : Type*} (ends : β → Sym2 α) : Graph α β where
   edge_mem_iff_exists_isLink e := ⟨fun _ ↦ by
     induction h : ends e using Sym2.ind with | _ a b => exact ⟨a, b, rfl⟩, fun _ ↦ Set.mem_univ e⟩
   left_mem_of_isLink _ _ _ _ := Set.mem_univ _
+
 @[simp] theorem mkGraphOfSym2_vertexSet {α β : Type*} (ends : β → Sym2 α) :
     V(mkGraphOfSym2 ends) = Set.univ := by rfl
+
 @[simp] theorem mkGraphOfSym2_edgeSet {α β : Type*} (ends : β → Sym2 α) :
     E(mkGraphOfSym2 ends) = Set.univ := by rfl
+
 @[simp] theorem mkGraphOfSym2_isLink_iff {α β : Type*} (ends : β → Sym2 α) (e : β) (x y : α) :
     (mkGraphOfSym2 ends).IsLink e x y ↔ ends e = s(x, y) := by rfl
 
@@ -79,10 +82,12 @@ def mkGraphIsoOfSym2 {α₁ α₂ β₁ β₂ : Type*} {ends₁ : β₁ → Sym2
   map_isLink_iff e x y := by
     change ends₂ (eEq e.1) = s(vEq x.1, vEq y.1) ↔ ends₁ e.1 = s(x.1, y.1)
     rw [← hmap e.1, ← Sym2.map_mk]; exact (Sym2.map.injective vEq.injective).eq_iff
+
 @[simp] theorem mkGraphIsoOfSym2_vertexEquiv_apply {α₁ α₂ β₁ β₂ : Type*}
     {ends₁ : β₁ → Sym2 α₁} {ends₂ : β₂ → Sym2 α₂} (vEq : α₁ ≃ α₂) (eEq : β₁ ≃ β₂)
     (hmap : ∀ e : β₁, Sym2.map vEq (ends₁ e) = ends₂ (eEq e)) (x : V(mkGraphOfSym2 ends₁)) :
     ((mkGraphIsoOfSym2 vEq eEq hmap).vertexEquiv x).1 = vEq x.1 := by rfl
+
 @[simp] theorem mkGraphIsoOfSym2_edgeEquiv_apply {α₁ α₂ β₁ β₂ : Type*}
     {ends₁ : β₁ → Sym2 α₁} {ends₂ : β₂ → Sym2 α₂} (vEq : α₁ ≃ α₂) (eEq : β₁ ≃ β₂)
     (hmap : ∀ e : β₁, Sym2.map vEq (ends₁ e) = ends₂ (eEq e)) (e : E(mkGraphOfSym2 ends₁)) :
@@ -90,6 +95,7 @@ def mkGraphIsoOfSym2 {α₁ α₂ β₁ β₂ : Type*} {ends₁ : β₁ → Sym2
 
 /-- An edge `e` of `G` is a **self-loop** if it links some vertex `x` to itself. -/
 def IsLoop {α β : Type*} (G : Graph α β) (e : β) : Prop := ∃ x : α, G.IsLoopAt e x
+
 theorem isLoop_def {α β : Type*} (G : Graph α β) (e : β) :
     IsLoop G e = ∃ x : α, G.IsLoopAt e x := by rfl
 
@@ -100,6 +106,7 @@ theorem isLoop_def {α β : Type*} (G : Graph α β) (e : β) :
 def spanningTreeSets {α β : Type*} (G : Graph α β) : Set (Set β) :=
   {T : Set β | T ⊆ E(G) ∧ (G.restrict T).Connected ∧ T.Finite ∧ V(G).Finite ∧
     T.ncard + 1 = V(G).ncard}
+
 theorem spanningTreeSets_def {α β : Type*} (G : Graph α β) :
     spanningTreeSets G =
       {T : Set β | T ⊆ E(G) ∧ (G.restrict T).Connected ∧ T.Finite ∧ V(G).Finite ∧
@@ -129,6 +136,7 @@ theorem not_mem_spanningTreeSets_infinite_loops :
 /-- The **spanning-tree count** `τ(G)` of a multigraph `G`. -/
 noncomputable def spanningTreeCount {α β : Type*} (G : Graph α β) : ℕ :=
   (spanningTreeSets G).ncard
+
 theorem spanningTreeCount_def {α β : Type*} (G : Graph α β) :
     spanningTreeCount G = (spanningTreeSets G).ncard := by rfl
 
@@ -157,6 +165,7 @@ theorem isBridge_iff_not_connected_deleteEdges {α β : Type*} {G : Graph α β}
   · intro hndel; by_contra hnb
     have h2 := Graph.componentCount_deleteEdges_of_not_isBridge hnb
     rw [h1] at h2; exact hndel (Graph.componentCount_eq_one_iff.mp h2)
+
 private lemma exists_mem_spanningTreeSets_aux :
     ∀ (k : ℕ) {α β : Type*} (G : Graph α β) [Finite V(G)] [Finite E(G)],
       E(G).ncard ≤ k → G.Connected → (spanningTreeSets G).Nonempty := by
@@ -317,16 +326,20 @@ def contractSingleSetoid {α β : Type*} (G : Graph α β) (e : β) : Setoid α 
     · rcases h₂ with rfl | h₂
       · exact Or.inr h₁
       · rcases h₁.eq_and_eq_or_eq_and_eq h₂.symm with ⟨rfl, _⟩ | ⟨rfl, rfl⟩ <;> exact Or.inl rfl⟩
+
 @[simp] theorem contractSingleSetoid_r_iff {α β : Type*} (G : Graph α β) (e : β) (x y : α) :
     (contractSingleSetoid G e).r x y ↔ x = y ∨ G.IsLink e x y := by rfl
 
 /-- Quotient projection onto the vertex type of `contractSingle G e`. -/
 def contractProj {α β : Type*} (G : Graph α β) (e : β) (x : α) :
     Quotient (contractSingleSetoid G e) := Quotient.mk (contractSingleSetoid G e) x
+
 theorem contractProj_def {α β : Type*} (G : Graph α β) (e : β) (x : α) :
     contractProj G e x = Quotient.mk (contractSingleSetoid G e) x := by rfl
+
 theorem contractProj_surjective {α β : Type*} (G : Graph α β) (e : β) :
     Function.Surjective (contractProj G e) := by exact Quotient.mk_surjective
+
 theorem contractProj_eq_iff {α β : Type*} (G : Graph α β) (e : β) (x y : α) :
     contractProj G e x = contractProj G e y ↔ x = y ∨ G.IsLink e x y := by exact Quotient.eq
 
@@ -347,14 +360,18 @@ def contractSingle {α β : Type*} (G : Graph α β) (e : β) :
      fun ⟨_, _, hfe, _, _, hlk, _, _⟩ ↦ ⟨hlk.edge_mem, hfe⟩⟩
   left_mem_of_isLink _ _ _ h := by
     rcases h with ⟨_, x, _, hlk, rfl, -⟩; exact ⟨x, hlk.left_mem, rfl⟩
+
 @[simp] theorem contractSingle_vertexSet {α β : Type*} (G : Graph α β) (e : β) :
     V(contractSingle G e) = contractProj G e '' V(G) := by rfl
+
 @[simp] theorem contractSingle_edgeSet {α β : Type*} (G : Graph α β) (e : β) :
     E(contractSingle G e) = E(G) \ {e} := by rfl
+
 theorem contractSingle_isLink_iff {α β : Type*} (G : Graph α β) (e f : β)
     (a b : Quotient (contractSingleSetoid G e)) :
     (contractSingle G e).IsLink f a b ↔
       f ≠ e ∧ ∃ x y, G.IsLink f x y ∧ contractProj G e x = a ∧ contractProj G e y = b := by rfl
+
 private lemma contractSingle_restrict_connected_iff {α β : Type*} (G : Graph α β) (e : β)
     (S : Set β) :
     ((contractSingle G e).restrict S).Connected ↔ (G.restrict (insert e S)).Connected := by
@@ -598,11 +615,13 @@ noncomputable def weightedLaplacian {α β R : Type*} [CommRing R] (G : Graph α
       ∑ᶠ e ∈ E(G), @ite R (G.IsNonloopAt e x.1) (Classical.propDecidable _) (c e) 0
     else
       -(∑ᶠ e ∈ E(G), @ite R (G.IsLink e x.1 y.1) (Classical.propDecidable _) (c e) 0)
+
 theorem weightedLaplacian_apply_self {α β R : Type*} [CommRing R] (G : Graph α β) (c : β → R)
     (x : V(G)) :
     weightedLaplacian G c x x =
       ∑ᶠ e ∈ E(G), @ite R (G.IsNonloopAt e x.1) (Classical.propDecidable _) (c e) 0 := by
   classical simp [weightedLaplacian]
+
 theorem weightedLaplacian_apply_of_ne {α β R : Type*} [CommRing R] (G : Graph α β) (c : β → R)
     {x y : V(G)} (hxy : x ≠ y) :
     weightedLaplacian G c x y =
@@ -613,9 +632,11 @@ theorem weightedLaplacian_apply_of_ne {α β R : Type*} [CommRing R] (G : Graph 
 noncomputable def reducedLaplacian {α β R : Type*} [CommRing R] (G : Graph α β) (c : β → R)
     (v₀ : V(G)) : Matrix {x : V(G) // x ≠ v₀} {x : V(G) // x ≠ v₀} R :=
   (weightedLaplacian G c).submatrix Subtype.val Subtype.val
+
 theorem reducedLaplacian_def {α β R : Type*} [CommRing R] (G : Graph α β) (c : β → R)
     (v₀ : V(G)) :
     reducedLaplacian G c v₀ = (weightedLaplacian G c).submatrix Subtype.val Subtype.val := by rfl
+
 @[simp] theorem reducedLaplacian_apply {α β R : Type*} [CommRing R] (G : Graph α β) (c : β → R)
     (v₀ : V(G)) (x y : {x : V(G) // x ≠ v₀}) :
     reducedLaplacian G c v₀ x y = weightedLaplacian G c x.1 y.1 := by rfl
@@ -623,6 +644,7 @@ theorem reducedLaplacian_def {α β R : Type*} [CommRing R] (G : Graph α β) (c
 private def incMat {α β : Type*} [DecidableEq α] (u v : β → α) (v₀ : α) :
     Matrix β {x : α // x ≠ v₀} ℤ :=
   Matrix.of fun e x ↦ (if x.1 = u e then (1 : ℤ) else 0) - (if x.1 = v e then 1 else 0)
+
 private lemma natAbs_det_submatrix_equiv {α β γ δ : Type*} [Fintype γ] [Fintype δ]
     [DecidableEq γ] [DecidableEq δ] (A : Matrix α β ℤ)
     (e₁ : γ ≃ α) (e₂ : γ ≃ β) (f₁ : δ ≃ α) (f₂ : δ ≃ β) :
@@ -633,6 +655,7 @@ private lemma natAbs_det_submatrix_equiv {α β γ δ : Type*} [Fintype γ] [Fin
     ext i j; simp [B, g₁, g₂]
   rw [h1, Matrix.det_submatrix_equiv_self g₂, Matrix.det_permute, Int.natAbs_mul]
   rcases Int.units_eq_one_or (Equiv.Perm.sign (g₂.symm.trans g₁)) with hs | hs <;> simp [hs, B]
+
 private lemma det_weighted_cauchy_binet {ι β R : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
     [Fintype β] [DecidableEq β] (C : Matrix β ι R) (w : β → R)
     (chooseEquiv : ∀ S : Finset β, S.card = Fintype.card ι → ι ≃ S) :
@@ -694,6 +717,7 @@ private lemma det_weighted_cauchy_binet {ι β R : Type*} [CommRing R] [Fintype 
   rw [hbij, sq]; change _ = (∏ e ∈ S, w e) * (M.det * M.det)
   rw [Matrix.det_apply M, Finset.sum_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun σ _ ↦ ?_; simp only [Units.smul_def, zsmul_eq_mul]; ring
+
 private lemma det_incMat_submatrix_eq_zero_of_not_connected {α β : Type*} [Fintype α]
     [DecidableEq α] (u v : β → α) (v₀ : α) (S : Finset β) (eS : {x : α // x ≠ v₀} ≃ S)
     (hnc : ¬ ((mkGraphOfSym2 (fun e : β ↦ s(u e, v e))).restrict (S : Set β)).Connected) :
@@ -731,6 +755,7 @@ private lemma det_incMat_submatrix_eq_zero_of_not_connected {α β : Type*} [Fin
     simp [hiff]
   have hdetQ : (M.map φ).det = 0 := Matrix.exists_mulVec_eq_zero_iff.mp ⟨vec, hvec_ne, hMvec⟩
   rw [← RingHom.mapMatrix_apply, ← RingHom.map_det] at hdetQ; exact Int.cast_eq_zero.mp hdetQ
+
 private lemma det_natAbs_incMat_submatrix_eq_one_of_connected :
     ∀ (k : ℕ) {α β : Type*} [Fintype α] [DecidableEq α]
       (u v : β → α) (v₀ : α) (S : Finset β) (eS : {x : α // x ≠ v₀} ≃ S),
@@ -1137,11 +1162,13 @@ section NonLoopNonBridgeBound
 /-- The set of edges of `G` that are neither self-loops nor bridges. -/
 def nonLoopNonBridgeEdges {α β : Type*} (G : Graph α β) : Set β :=
   {e ∈ E(G) | ¬ IsLoop G e ∧ ¬ G.IsBridge e}
+
 theorem nonLoopNonBridgeEdges_def {α β : Type*} (G : Graph α β) :
     nonLoopNonBridgeEdges G = {e ∈ E(G) | ¬ IsLoop G e ∧ ¬ G.IsBridge e} := by rfl
 
 @[simp, grind =] theorem mem_nonLoopNonBridgeEdges_iff {α β : Type*} {G : Graph α β} {e : β} :
     e ∈ nonLoopNonBridgeEdges G ↔ e ∈ E(G) ∧ ¬ IsLoop G e ∧ ¬ G.IsBridge e := by rfl
+
 private lemma not_isBridge_contractSingle_of_not_isBridge {α β : Type*} {G : Graph α β}
     {e g : β} (hg : ¬ G.IsBridge g) : ¬ (contractSingle G e).IsBridge g := by
   intro hgb
@@ -1161,6 +1188,7 @@ private lemma not_isBridge_contractSingle_of_not_isBridge {α β : Type*} {G : G
           (contractProj G e c) from ⟨⟨hfe, a, c, hf.1, rfl, rfl⟩, hf.2⟩).reachable.trans
           (ih hf.1.right_mem)
   exact hnreach (hproj p hlk.left_mem)
+
 private lemma not_isLoop_contractSingle_of_not_parallel {α β : Type*} {G : Graph α β}
     {e g : β} {u v : α} (he : G.IsLink e u v) (hgnl : ¬ IsLoop G g) (hnp : ¬ G.IsLink g u v) :
     ¬ IsLoop (contractSingle G e) g := by
@@ -1170,6 +1198,7 @@ private lemma not_isLoop_contractSingle_of_not_parallel {α β : Type*} {G : Gra
   · rcases he.eq_and_eq_or_eq_and_eq hlk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact hnp hglk
     · exact hnp hglk.symm
+
 private lemma not_isBridge_deleteEdges_of_parallel {α β : Type*} {G : Graph α β}
     {e f g : β} {u v : α} (he : G.IsLink e u v) (hf : G.IsLink f u v)
     (hfe : f ≠ e) (hfg : f ≠ g) (hg : ¬ G.IsBridge g) :
@@ -1191,6 +1220,7 @@ private lemma not_isBridge_deleteEdges_of_parallel {α β : Type*} {G : Graph α
       · exact (show ((G.deleteEdges {e}).deleteEdges {g}).IsLink h a c from
           ⟨⟨hh.1, hhe⟩, hh.2⟩).reachable.trans (ih hh.1.right_mem)
   exact hnreach (hrep p hglk.1.left_mem)
+
 private lemma path_notMem_edges_of_notMem_support {α β : Type*} {H : Graph α β}
     {x y y' : α} {f : β} (hf : H.Inc f x) (q : H.Walk y y') (hxs : x ∉ q.support) :
     f ∉ q.edges := by
@@ -1203,6 +1233,7 @@ private lemma path_notMem_edges_of_notMem_support {α β : Type*} {H : Graph α 
       · exact hxs (by simp)
       · exact hxs (by simp [Graph.Walk.start_mem_support])
     · exact ih (fun hx ↦ hxs (by simp [hx])) hmem'
+
 private lemma path_edges_nonLoopNonBridge {α β : Type*} {G : Graph α β}
     {g₀ : β} {a b : α} (hg₀ : G.IsLink g₀ a b) {H : Graph α β}
     (hV : V(H) ⊆ V(G)) (hL : ∀ ⦃e x y⦄, H.IsLink e x y → G.IsLink e x y) (hg₀H : g₀ ∉ E(H))

@@ -149,19 +149,25 @@ theorem isAbsoluteCompressor_iff {C : Ξ → H → H} {μ : Measure Ξ} {Δ : �
 variable {C : Ξ → H → H} {μ : Measure Ξ} {Δ : ℝ}
 
 theorem IsAbsoluteCompressor.nonneg (hC : IsAbsoluteCompressor C μ Δ) : 0 ≤ Δ := hC.1
+
 theorem IsAbsoluteCompressor.memLp_apply (hC : IsAbsoluteCompressor C μ Δ) (u : H) :
     MemLp (fun ξ ↦ C ξ u) 2 μ := hC.2.1 u
+
 theorem IsAbsoluteCompressor.aestronglyMeasurable (hC : IsAbsoluteCompressor C μ Δ) (u : H) :
     AEStronglyMeasurable (fun ξ ↦ C ξ u) μ := (hC.memLp_apply u).aestronglyMeasurable
+
 theorem IsAbsoluteCompressor.integrable [IsFiniteMeasure μ]
     (hC : IsAbsoluteCompressor C μ Δ) (u : H) : Integrable (fun ξ ↦ C ξ u) μ :=
   (hC.memLp_apply u).integrable one_le_two
+
 theorem IsAbsoluteCompressor.memLp_sub [IsFiniteMeasure μ]
     (hC : IsAbsoluteCompressor C μ Δ) (u : H) : MemLp (fun ξ ↦ C ξ u - u) 2 μ :=
   (hC.memLp_apply u).sub (memLp_const u)
+
 theorem IsAbsoluteCompressor.integrable_sub [IsFiniteMeasure μ]
     (hC : IsAbsoluteCompressor C μ Δ) (u : H) : Integrable (fun ξ ↦ C ξ u - u) μ :=
   (hC.memLp_sub u).integrable one_le_two
+
 theorem IsAbsoluteCompressor.integral_norm_sub_sq_le (hC : IsAbsoluteCompressor C μ Δ) (u : H) :
     ∫ ξ, ‖C ξ u - u‖ ^ 2 ∂μ ≤ Δ ^ 2 := hC.2.2 u
 

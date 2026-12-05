@@ -80,10 +80,14 @@ private lemma isometry_pow {A : H →L[𝕜] H} (hA : Isometry A) (n : ℕ) : Is
   | succ k ih => rw [pow_succ]; exact ih.comp hA
 
 private lemma one_comp_eq (A : H →L[𝕜] H) : (1 : H →L[𝕜] H) ∘L A = A := one_mul A
+
 private lemma comp_one_eq (A : H →L[𝕜] H) : A ∘L (1 : H →L[𝕜] H) = A := mul_one A
+
 private lemma adjoint_pow_eq [CompleteSpace H] (A : H →L[𝕜] H) (n : ℕ) :
     (A ^ n)† = (A†) ^ n := star_pow A n
+
 private lemma adjoint_one_eq [CompleteSpace H] : (1 : H →L[𝕜] H)† = 1 := star_one (H →L[𝕜] H)
+
 private lemma pow_succ_apply (A : H →L[𝕜] H) (n : ℕ) (x : H) :
     (A ^ (n + 1)) x = A ((A ^ n) x) := by
   rw [pow_succ', ContinuousLinearMap.mul_def, comp_apply]

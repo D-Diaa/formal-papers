@@ -183,29 +183,37 @@ theorem delta_mono : Monotone (delta : L → L) :=
 /-- Necessity preserves the top element: $\Delta \top = \top$. -/
 @[simp, grind =] theorem delta_top : delta (⊤ : L) = ⊤ := by
   rw [delta_def, inv_top, nabla_bot, inv_bot]
+
 /-- Necessity preserves the bottom element: $\Delta \bot = \bot$. -/
 @[simp, grind =] theorem delta_bot : delta (⊥ : L) = ⊥ := by
   rw [delta_def, inv_bot, nabla_top, inv_top]
+
 /-- Necessity distributes over binary meets: $\Delta(x \wedge y) = \Delta x \wedge \Delta y$. -/
 @[simp, grind =] theorem delta_inf (x y : L) : delta (x ⊓ y) = delta x ⊓ delta y := by
   rw [delta_def, inv_inf, nabla_sup, inv_sup, delta_def, delta_def]
+
 /-- Necessity distributes over binary joins: $\Delta(x \vee y) = \Delta x \vee \Delta y$. -/
 @[simp, grind =] theorem delta_sup (x y : L) : delta (x ⊔ y) = delta x ⊔ delta y := by
   rw [delta_def, inv_sup, nabla_inf, inv_inf, delta_def, delta_def]
+
 /-- Necessity is idempotent: $\Delta(\Delta x) = \Delta x$. -/
 @[simp, grind =] theorem delta_delta (x : L) : delta (delta x) = delta x := by
   rw [delta_def, delta_def, InvolutionLattice.inv_inv, nabla_nabla]
+
 /-- Involution intertwines necessity and possibility: $(\Delta x)' = \nabla(x')$. -/
 @[simp, grind =] theorem inv_delta (x : L) : inv (delta x) = nabla (inv x) := by
   rw [delta_def, InvolutionLattice.inv_inv]
+
 /-- Involution intertwines possibility and necessity: $(\nabla x)' = \Delta(x')$. -/
 @[simp, grind =] theorem inv_nabla (x : L) : inv (nabla x) = delta (inv x) := by
   rw [delta_def, InvolutionLattice.inv_inv]
 
 @[simp, grind =] theorem inf_delta_inv_eq_bot (x : L) : x ⊓ delta (inv x) = ⊥ := by
   rw [← inv_nabla]; exact inf_inv_nabla_eq_bot x
+
 @[simp, grind =] theorem nabla_inf_delta_inv (x : L) : nabla x ⊓ delta (inv x) = ⊥ := by
   rw [← inv_nabla]; exact nabla_inf_inv_nabla x
+
 @[simp, grind =] theorem nabla_sup_delta_inv (x : L) : nabla x ⊔ delta (inv x) = ⊤ := by
   rw [← inv_nabla]; exact sup_inv_nabla x
 
@@ -223,6 +231,7 @@ theorem isCompl_delta_inv (x : L) : IsCompl (delta x) (inv (delta x)) := by
 
 @[simp, grind =] theorem delta_inf_nabla_inv (x : L) : delta x ⊓ nabla (inv x) = ⊥ := by
   rw [← inv_delta]; exact delta_inf_inv_delta x
+
 @[simp, grind =] theorem delta_sup_nabla_inv (x : L) : delta x ⊔ nabla (inv x) = ⊤ := by
   rw [← inv_delta]; exact delta_sup_inv_delta x
 
@@ -393,6 +402,7 @@ theorem val_injective : Function.Injective (val (L := L)) := Subtype.coe_injecti
 instance instPartialOrder : PartialOrder (NablaInvariant L) := PartialOrder.lift val val_injective
 
 @[simp, norm_cast] theorem val_le_val {x y : NablaInvariant L} : (x : L) ≤ y ↔ x ≤ y := Iff.rfl
+
 @[simp, norm_cast] theorem val_lt_val {x y : NablaInvariant L} : (x : L) < y ↔ x < y := Iff.rfl
 
 /-- Default element `⊥` of `NablaInvariant L`. -/
@@ -426,15 +436,21 @@ instance instBooleanAlgebra : BooleanAlgebra (NablaInvariant L) :=
     himp_eq x y := ext (sup_comm (inv x.1) y.1) }
 
 @[simp, norm_cast] theorem val_top : ((⊤ : NablaInvariant L) : L) = ⊤ := rfl
+
 @[simp, norm_cast] theorem val_bot : ((⊥ : NablaInvariant L) : L) = ⊥ := rfl
+
 @[simp, norm_cast] theorem val_sup (x y : NablaInvariant L) :
     ((x ⊔ y : NablaInvariant L) : L) = (x : L) ⊔ y := rfl
+
 @[simp, norm_cast] theorem val_inf (x y : NablaInvariant L) :
     ((x ⊓ y : NablaInvariant L) : L) = (x : L) ⊓ y := rfl
+
 @[simp, norm_cast] theorem val_compl (x : NablaInvariant L) :
     ((xᶜ : NablaInvariant L) : L) = inv (x : L) := rfl
+
 @[simp, norm_cast] theorem val_sdiff (x y : NablaInvariant L) :
     ((x \ y : NablaInvariant L) : L) = (x : L) ⊓ inv (y : L) := rfl
+
 @[simp, norm_cast] theorem val_himp (x y : NablaInvariant L) :
     ((x ⇨ y : NablaInvariant L) : L) = inv (x : L) ⊔ (y : L) := rfl
 
@@ -723,15 +739,21 @@ def comp (g : LukasiewiczThreeHom B C) (f : LukasiewiczThreeHom A B) :
     rw [f.map_nabla, g.map_nabla]
 
 @[simp] theorem coe_id : ⇑(LukasiewiczThreeHom.id A) = id := rfl
+
 @[simp] theorem id_apply (a : A) : LukasiewiczThreeHom.id A a = a := rfl
+
 @[simp] theorem coe_comp (g : LukasiewiczThreeHom B C) (f : LukasiewiczThreeHom A B) :
     ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp] theorem comp_apply (g : LukasiewiczThreeHom B C) (f : LukasiewiczThreeHom A B) (a : A) :
     (g.comp f) a = g (f a) := rfl
+
 @[simp] theorem comp_assoc (h : LukasiewiczThreeHom C D) (g : LukasiewiczThreeHom B C)
     (f : LukasiewiczThreeHom A B) : (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 @[simp] theorem comp_id (f : LukasiewiczThreeHom A B) :
     f.comp (LukasiewiczThreeHom.id A) = f := ext fun _ ↦ rfl
+
 @[simp] theorem id_comp (f : LukasiewiczThreeHom A B) :
     (LukasiewiczThreeHom.id B).comp f = f := ext fun _ ↦ rfl
 
@@ -769,6 +791,7 @@ instance instOrderIsoClass : OrderIsoClass (LukasiewiczThreeEquiv A B) A B where
   DFunLike.ext e₁ e₂ h
 
 theorem coe_toRelIso (e : LukasiewiczThreeEquiv A B) : ⇑e.toRelIso = e := rfl
+
 theorem toRelIso_apply (e : LukasiewiczThreeEquiv A B) (a : A) : e.toRelIso a = e a := rfl
 
 @[simp, grind =] theorem map_inv (e : LukasiewiczThreeEquiv A B) (a : A) :
@@ -830,8 +853,10 @@ def symm (e : LukasiewiczThreeEquiv A B) : LukasiewiczThreeEquiv B A where
 
 @[simp] theorem apply_symm_apply (e : LukasiewiczThreeEquiv A B) (b : B) : e (e.symm b) = b :=
   e.right_inv b
+
 @[simp] theorem symm_apply_apply (e : LukasiewiczThreeEquiv A B) (a : A) : e.symm (e a) = a :=
   e.left_inv a
+
 @[simp] theorem symm_symm (e : LukasiewiczThreeEquiv A B) : e.symm.symm = e := ext fun _ ↦ rfl
 
 /-- Composition of two three-valued Łukasiewicz algebra isomorphisms. -/
@@ -893,7 +918,9 @@ def nabla : KleeneThreeChain → KleeneThreeChain
   | .top => .top
 
 @[simp, grind =] theorem nabla_bot : nabla .bot = .bot := rfl
+
 @[simp, grind =] theorem nabla_mid : nabla .mid = .top := rfl
+
 @[simp, grind =] theorem nabla_top : nabla .top = .top := rfl
 
 /-- Canonical centered three-valued Łukasiewicz algebra structure on `KleeneThreeChain`

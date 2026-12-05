@@ -60,10 +60,13 @@ namespace ODE
 /-! ### 1. Time-dependent linear ODEs and invertible operator propagators -/
 
 private def clampIcc (a b s : ℝ) : ℝ := max a (min s b)
+
 private lemma continuous_clampIcc (a b : ℝ) : Continuous (clampIcc a b) :=
   continuous_const.max (continuous_id.min continuous_const)
+
 private lemma clampIcc_mem {a b : ℝ} (hab : a ≤ b) (s : ℝ) : clampIcc a b s ∈ Icc a b :=
   ⟨le_max_left _ _, max_le hab (min_le_right _ _)⟩
+
 private lemma clampIcc_eq {a b s : ℝ} (hs : s ∈ Icc a b) : clampIcc a b s = s := by
   simp only [clampIcc, min_eq_left hs.2, max_eq_right hs.1]
 
@@ -214,22 +217,27 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H]
 def IsOperatorRiccatiSolOn (A R S Y : ℝ → (H →L[𝕜] H)) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivWithinAt Y
     (R t + A t ∘L Y t + Y t ∘L (A t).adjoint - Y t ∘L S t ∘L Y t) s t
+
 /-- Definitional equation for `ODE.IsOperatorRiccatiSolOn`. -/
 theorem isOperatorRiccatiSolOn_def (A R S Y : ℝ → (H →L[𝕜] H)) (s : Set ℝ) :
     IsOperatorRiccatiSolOn A R S Y s = (∀ t ∈ s, HasDerivWithinAt Y
       (R t + A t ∘L Y t + Y t ∘L (A t).adjoint - Y t ∘L S t ∘L Y t) s t) := rfl
+
 /-- Characterization of `ODE.IsOperatorRiccatiSolOn` via `HasDerivWithinAt`. -/
 @[grind =] theorem isOperatorRiccatiSolOn_iff {A R S Y : ℝ → (H →L[𝕜] H)} {s : Set ℝ} :
     IsOperatorRiccatiSolOn A R S Y s ↔ ∀ t ∈ s, HasDerivWithinAt Y
       (R t + A t ∘L Y t + Y t ∘L (A t).adjoint - Y t ∘L S t ∘L Y t) s t := Iff.rfl
+
 /-- Every operator Riccati solution on `s` is continuous on `s`. -/
 theorem IsOperatorRiccatiSolOn.continuousOn {A R S Y : ℝ → (H →L[𝕜] H)} {s : Set ℝ}
     (hY : IsOperatorRiccatiSolOn A R S Y s) : ContinuousOn Y s :=
   fun t ht ↦ (hY t ht).continuousWithinAt
+
 /-- Subset monotonicity for `ODE.IsOperatorRiccatiSolOn`. -/
 theorem IsOperatorRiccatiSolOn.mono {A R S Y : ℝ → (H →L[𝕜] H)} {s t : Set ℝ}
     (hY : IsOperatorRiccatiSolOn A R S Y t) (hst : s ⊆ t) : IsOperatorRiccatiSolOn A R S Y s :=
   fun u hu ↦ (hY u (hst hu)).mono hst
+
 /-- Congruence of `ODE.IsOperatorRiccatiSolOn` under pointwise equality on `s`. -/
 theorem IsOperatorRiccatiSolOn.congr {A₁ R₁ S₁ A₂ R₂ S₂ Y₁ Y₂ : ℝ → (H →L[𝕜] H)} {s : Set ℝ}
     (hY : IsOperatorRiccatiSolOn A₁ R₁ S₁ Y₁ s)
@@ -1048,14 +1056,17 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
 def IsIntransitive (T : E →L[𝕜] E) : Prop :=
   ∃ M : Submodule 𝕜 E, IsClosed (M : Set E) ∧ M ≠ ⊥ ∧ M ≠ ⊤ ∧
     M ∈ Module.End.invtSubmodule T.toLinearMap
+
 /-- Definitional equation for `ContinuousLinearMap.IsIntransitive`. -/
 theorem isIntransitive_def (T : E →L[𝕜] E) :
     T.IsIntransitive = (∃ M : Submodule 𝕜 E, IsClosed (M : Set E) ∧ M ≠ ⊥ ∧ M ≠ ⊤ ∧
       M ∈ Module.End.invtSubmodule T.toLinearMap) := rfl
+
 /-- Characterization of `ContinuousLinearMap.IsIntransitive`. -/
 @[grind =] theorem isIntransitive_iff (T : E →L[𝕜] E) :
     T.IsIntransitive ↔ ∃ M : Submodule 𝕜 E, IsClosed (M : Set E) ∧ M ≠ ⊥ ∧ M ≠ ⊤ ∧
       M ∈ Module.End.invtSubmodule T.toLinearMap := Iff.rfl
+
 /-- Elementwise characterization of `ContinuousLinearMap.IsIntransitive`. -/
 theorem isIntransitive_iff_forall_mem (T : E →L[𝕜] E) :
     T.IsIntransitive ↔
@@ -1102,6 +1113,7 @@ theorem isIntransitive_smul_iff (T : E →L[𝕜] E) {c : 𝕜} (hc : c ≠ 0) :
     and_congr_right fun _ ↦ ⟨fun h x hx ↦ ?_, fun h x hx ↦ ?_⟩
   · simpa only [smul_apply, smul_smul, inv_mul_cancel₀ hc, one_smul] using M.smul_mem c⁻¹ (h x hx)
   · simpa only [smul_apply] using M.smul_mem c (h x hx)
+
 /-- Negation preserves intransitivity. -/
 theorem isIntransitive_neg_iff (T : E →L[𝕜] E) : (-T).IsIntransitive ↔ T.IsIntransitive := by
   simpa only [neg_one_smul] using isIntransitive_smul_iff T (neg_ne_zero.mpr one_ne_zero)
@@ -1114,11 +1126,14 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 
 /-- The canonical symplectic operator `J = [[0, -1], [1, 0]]` on `WithLp 2 (H × H)`. -/
 def symplecticJ : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H) := blockOp 0 (-1) 1 0
+
 /-- Definitional equation for `ContinuousLinearMap.symplecticJ`. -/
 theorem symplecticJ_def : symplecticJ (𝕜 := 𝕜) (H := H) = blockOp 0 (-1) 1 0 := rfl
+
 /-- Pointwise action of `symplecticJ`. -/
 @[simp, grind =] theorem symplecticJ_apply (z : WithLp 2 (H × H)) :
     symplecticJ (𝕜 := 𝕜) z = WithLp.toLp 2 (-z.snd, z.fst) := by simp [symplecticJ_def]
+
 /-- `symplecticJ ∘L symplecticJ = -1`. -/
 @[simp] theorem symplecticJ_comp_symplecticJ :
     (symplecticJ (𝕜 := 𝕜) (H := H)) ∘L symplecticJ = -1 := by
@@ -1134,13 +1149,16 @@ variable [CompleteSpace H]
 /-- The bounded Hamiltonian operator matrix `[[K, Q], [P, -K†]]` on `WithLp 2 (H × H)`. -/
 def hamiltonianOp (K P Q : H →L[𝕜] H) : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H) :=
   blockOp K Q P (-K.adjoint)
+
 /-- Definitional equation for `ContinuousLinearMap.hamiltonianOp`. -/
 theorem hamiltonianOp_def (K P Q : H →L[𝕜] H) :
     hamiltonianOp K P Q = blockOp K Q P (-K.adjoint) := rfl
+
 /-- Pointwise action of `hamiltonianOp K P Q`. -/
 @[simp, grind =] theorem hamiltonianOp_apply (K P Q : H →L[𝕜] H) (z : WithLp 2 (H × H)) :
     hamiltonianOp K P Q z = WithLp.toLp 2 (K z.fst + Q z.snd, P z.fst - K.adjoint z.snd) := by
   simp [hamiltonianOp_def, sub_eq_add_neg]
+
 /-- Adjoint of `hamiltonianOp K P Q`. -/
 @[simp] theorem adjoint_hamiltonianOp (K P Q : H →L[𝕜] H) :
     (hamiltonianOp K P Q).adjoint = blockOp K.adjoint P.adjoint Q.adjoint (-K) := by
@@ -1151,20 +1169,24 @@ theorem hamiltonianOp_def (K P Q : H →L[𝕜] H) :
 def IsHamiltonian (M : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) : Prop :=
   IsSelfAdjoint M.blockEntry12 ∧ IsSelfAdjoint M.blockEntry21 ∧
     M.blockEntry22 = -(M.blockEntry11)†
+
 /-- Definitional equation for `ContinuousLinearMap.IsHamiltonian`. -/
 theorem isHamiltonian_def (M : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) :
     M.IsHamiltonian = (IsSelfAdjoint M.blockEntry12 ∧ IsSelfAdjoint M.blockEntry21 ∧
       M.blockEntry22 = -(M.blockEntry11)†) := rfl
+
 /-- Block-entry characterization of `ContinuousLinearMap.IsHamiltonian`. -/
 @[grind =] theorem isHamiltonian_iff (M : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) :
     M.IsHamiltonian ↔ IsSelfAdjoint M.blockEntry12 ∧ IsSelfAdjoint M.blockEntry21 ∧
       M.blockEntry22 = -(M.blockEntry11)† := Iff.rfl
+
 /-- A `2 × 2` block operator `blockOp A B C D` is Hamiltonian iff `B` and `C` are self-adjoint
 and `D = -A†`. -/
 theorem isHamiltonian_blockOp_iff {A B C D : H →L[𝕜] H} :
     (blockOp A B C D).IsHamiltonian ↔ IsSelfAdjoint B ∧ IsSelfAdjoint C ∧ D = -A† := by
   simp only [isHamiltonian_iff, blockEntry11_blockOp, blockEntry12_blockOp,
     blockEntry21_blockOp, blockEntry22_blockOp]
+
 /-- `hamiltonianOp K P Q` is Hamiltonian whenever `P` and `Q` are self-adjoint. -/
 theorem isHamiltonian_hamiltonianOp {K P Q : H →L[𝕜] H}
     (hP : IsSelfAdjoint P) (hQ : IsSelfAdjoint Q) : (hamiltonianOp K P Q).IsHamiltonian :=
@@ -1197,6 +1219,7 @@ theorem adjoint_hamiltonianOp_comp_symplecticJ_add {K P Q : H →L[𝕜] H}
 
 private def graphV (S : H →L[𝕜] H) : H →L[𝕜] WithLp 2 (H × H) :=
   WithLp.inlL 2 𝕜 H H ∘L S - WithLp.inrL 2 𝕜 H H ∘L (1 - S)
+
 private def graphW (S : H →L[𝕜] H) : WithLp 2 (H × H) →L[𝕜] H :=
   (1 - S) ∘L WithLp.fstL 2 𝕜 H H + S ∘L WithLp.sndL 2 𝕜 H H
 

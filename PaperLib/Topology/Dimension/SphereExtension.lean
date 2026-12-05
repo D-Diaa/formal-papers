@@ -210,12 +210,14 @@ theorem HasCoveringDimLT.exists_continuous_sphere_extension {r : ℕ} (hX : HasC
       dsimp [g₁]; rw [hg_eq x, hfn, max_eq_left (by norm_num), inv_one, one_smul]
     have hG_x : G x.1 = (f x).1 := by simp [G, hτ_one x.2, hg₁_x]
     simp [hG_x, hfn]
+
 /-- Bundled `ContinuousMap` form of `HasCoveringDimLT.exists_continuous_sphere_extension`. -/
 theorem HasCoveringDimLT.exists_continuousMap_sphere_extension {r : ℕ} (hX : HasCoveringDimLT X r)
     {s : Set X} (hs : IsClosed s) (f : C(s, sphere (0 : EuclideanSpace ℝ (Fin r)) 1)) :
     ∃ F : C(X, sphere (0 : EuclideanSpace ℝ (Fin r)) 1), F.restrict s = f :=
   let ⟨F, hF_cont, hF_eq⟩ := hX.exists_continuous_sphere_extension hs f.continuous
   ⟨⟨F, hF_cont⟩, ContinuousMap.ext hF_eq⟩
+
 /-- Ambient `ContinuousOn` form of `HasCoveringDimLT.exists_continuous_sphere_extension`. -/
 theorem HasCoveringDimLT.exists_continuous_sphere_extension_of_continuousOn {r : ℕ}
     (hX : HasCoveringDimLT X r) {s : Set X} (hs : IsClosed s) {f : X → EuclideanSpace ℝ (Fin r)}
@@ -225,6 +227,7 @@ theorem HasCoveringDimLT.exists_continuous_sphere_extension_of_continuousOn {r :
   let ⟨F, hF_cont, hF_eq⟩ := hX.exists_continuous_sphere_extension hs (hf.mapsToRestrict hfs)
   ⟨fun x ↦ (F x).1, continuous_subtype_val.comp hF_cont, fun x ↦ (F x).2,
     fun x hx ↦ congr_arg Subtype.val (hF_eq ⟨x, hx⟩)⟩
+
 /-- Countable-closed-cover sphere extension on a normal space $X$ when $m \le r$. -/
 theorem exists_continuous_sphere_extension_of_countable_isClosed_cover {ι : Type*} [Countable ι]
     {F : ι → Set X} (hF_closed : ∀ i, IsClosed (F i)) (hF_cov : (⋃ i, F i) = univ) {m r : ℕ}
@@ -242,6 +245,7 @@ theorem HasCoveringDimLT.prod_Icc {X : Type*} [PseudoMetricSpace X] [CompactSpac
   rcases m with _ | _
   · have : IsEmpty X := hasCoveringDimLT_zero_iff.mp hX; exact hasCoveringDimLT_of_isEmpty _ _
   · exact HasCoveringDimLE.prod_Icc hX a b
+
 /-- On compact pseudometric $X$ with `HasCoveringDimLT X m` ($m < r$), $X \to S^{r-1}$ is
 nullhomotopic. -/
 theorem HasCoveringDimLT.nullhomotopic_sphere {X : Type*} [PseudoMetricSpace X] [CompactSpace X]
@@ -263,12 +267,14 @@ theorem HasCoveringDimLT.nullhomotopic_sphere {X : Type*} [PseudoMetricSpace X] 
     (hb₀.union_of_isClosed hb₁ hA₀ hA₁).domRestrict
   exact ⟨c, ⟨⟨⟨H, hH_cont⟩, fun x ↦ by simpa [b] using hH_eq ⟨(0, x), Or.inl rfl⟩,
     fun x ↦ by simpa [b] using hH_eq ⟨(1, x), Or.inr rfl⟩⟩⟩⟩
+
 /-- Countable-closed-cover nullhomotopy into $S^{r-1}$ on compact pseudometric $X$ ($m < r$). -/
 theorem nullhomotopic_sphere_of_countable_isClosed_cover {X ι : Type*} [PseudoMetricSpace X]
     [CompactSpace X] [Countable ι] {F : ι → Set X} (hF_closed : ∀ i, IsClosed (F i))
     (hF_cov : (⋃ i, F i) = univ) {m r : ℕ} (hF_dim : ∀ i, HasCoveringDimLT (F i) m) (hmr : m < r)
     (h : C(X, sphere (0 : EuclideanSpace ℝ (Fin r)) 1)) : h.Nullhomotopic :=
   (hasCoveringDimLT_of_countable_isClosed_cover hF_closed hF_cov hF_dim).nullhomotopic_sphere hmr h
+
 /-- **Borsuk's homotopy extension theorem for spheres**: on any pseudometric space $X$, every
 nullhomotopic $f : C(s, S^{r-1})$ on closed $s \subseteq X$ extends continuously to $X$. -/
 theorem ContinuousMap.Nullhomotopic.exists_continuous_sphere_extension {X : Type*}
@@ -316,6 +322,7 @@ theorem ContinuousMap.Nullhomotopic.exists_continuous_sphere_extension {X : Type
   have hτ1 : (⟨τ x.1, hτ_mem x.1⟩ : I) = 1 := Subtype.ext (hτ_one x.2)
   have hGx : G x.1 = (f x).1 := by dsimp [G]; rw [hτ1, hG₀_mem 1 x, H.apply_one]
   simp [hGx, norm_eq_of_mem_sphere (f x)]
+
 /-- On pseudometric $X$, any continuous $f : s \to S^{r-1}$ on closed compact $s$ with
 `HasCoveringDimLT s m` ($m < r$) extends continuously to $X \to S^{r-1}$. -/
 theorem HasCoveringDimLT.exists_continuous_sphere_extension_of_isCompact {X : Type*}
@@ -341,21 +348,25 @@ theorem not_exists_continuous_sphere_retraction_closedBall (r : ℕ) :
   refine (TauCeti.noRetraction_diskBoundary r).false
     ⟨TopCat.diskBoundaryInclusion r, TopCat.ofHom ρ, by
       ext s; exact eS.symm_apply_eq.mpr (hF_id (eS s))⟩
+
 /-- **Brouwer's no-retraction theorem** (`ContinuousOn` form) on $\overline{B}(0, 1)$. -/
 theorem not_exists_continuous_retraction_closedBall_sphere (r : ℕ) :
     ¬ ∃ g : EuclideanSpace ℝ (Fin r) → sphere (0 : EuclideanSpace ℝ (Fin r)) 1,
       ContinuousOn g (closedBall 0 1) ∧ ∀ x : sphere (0 : EuclideanSpace ℝ (Fin r)) 1, g x.1 = x :=
   fun ⟨g, hg_cont, hg_id⟩ ↦ not_exists_continuous_sphere_retraction_closedBall r
     ⟨(closedBall 0 1).domRestrict g, hg_cont.domRestrict, hg_id⟩
+
 /-- For every $r \in \mathbb{N}$, the identity map on $S^{r-1}$ is not nullhomotopic. -/
 theorem not_nullhomotopic_id_sphere (r : ℕ) :
     ¬ (ContinuousMap.id (sphere (0 : EuclideanSpace ℝ (Fin r)) 1)).Nullhomotopic := fun hnull ↦
   let ⟨G, hG⟩ := (ContinuousMap.nullhomotopic_iff_exists_extension_closedBall _).mp hnull
   not_exists_continuous_sphere_retraction_closedBall r ⟨G, G.continuous, hG⟩
+
 /-- $\overline{B}(0, 1) \subseteq \mathbb{R}^r$ satisfies `HasCoveringDimLE` at $r$. -/
 theorem hasCoveringDimLE_closedBall_euclideanSpace (r : ℕ) :
     HasCoveringDimLE (closedBall (0 : EuclideanSpace ℝ (Fin r)) 1) r :=
   isClosed_closedBall.hasCoveringDimLE (hasCoveringDimLE_euclideanSpace r)
+
 /-- $\overline{B}(0, 1) \subseteq \mathbb{R}^r$ does not satisfy `HasCoveringDimLT` at $r$. -/
 theorem not_hasCoveringDimLT_closedBall_euclideanSpace (r : ℕ) :
     ¬ HasCoveringDimLT (closedBall (0 : EuclideanSpace ℝ (Fin r)) 1) r := fun hdim ↦ by
@@ -366,21 +377,25 @@ theorem not_hasCoveringDimLT_closedBall_euclideanSpace (r : ℕ) :
     ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _)
   exact not_exists_continuous_sphere_retraction_closedBall r
     ⟨F, hF_cont, fun x ↦ hF_eq ⟨⟨x.1, sphere_subset_closedBall x.2⟩, x.2⟩⟩
+
 /-- Exact Lebesgue covering dimension of $\overline{B}(0, 1) \subseteq \mathbb{R}^r$. -/
 @[simp, grind =_] theorem coveringDim_closedBall_euclideanSpace (r : ℕ) :
     coveringDim (closedBall (0 : EuclideanSpace ℝ (Fin r)) 1) = r :=
   coveringDim_eq r (hasCoveringDimLE_closedBall_euclideanSpace r)
     (not_hasCoveringDimLT_closedBall_euclideanSpace r)
+
 private lemma nontrivial_closedBall_fin_one :
     Nontrivial (closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1) :=
   ⟨⟨⟨0, mem_closedBall_self zero_le_one⟩, ⟨EuclideanSpace.single 0 1, by simp⟩, fun h ↦ by
     have h0 := congr_arg (fun z : closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1 ↦ z.1 0) h
     simp at h0⟩⟩
+
 private lemma nontrivial_sphere_fin_one :
     Nontrivial (sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) :=
   ⟨⟨⟨EuclideanSpace.single 0 1, by simp⟩, ⟨-EuclideanSpace.single 0 1, by simp⟩, fun h ↦ by
     have h0 := congr_arg (fun z : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1 ↦ z.1 0) h
     norm_num at h0⟩⟩
+
 /-- Positive witness on nontrivial $\overline{B}(0, 1) \subseteq \mathbb{R}^1$ into $S^1$. -/
 theorem exists_continuous_sphere_extension_closedBall_fin_one_fin_two :
     Nontrivial (closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1) ∧
@@ -390,6 +405,7 @@ theorem exists_continuous_sphere_extension_closedBall_fin_one_fin_two :
               sphere (0 : EuclideanSpace ℝ (Fin 2)) 1, Continuous F ∧ ∀ x : s, F x.1 = f x :=
   ⟨nontrivial_closedBall_fin_one, fun _ hs _ hf ↦
     (hasCoveringDimLE_closedBall_euclideanSpace 1).exists_continuous_sphere_extension hs hf⟩
+
 /-- Sharpness witness on nontrivial $\overline{B}(0, 1) \subseteq \mathbb{R}^1$ into $S^0$. -/
 theorem not_exists_continuous_sphere_retraction_closedBall_fin_one :
     Nontrivial (closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1) ∧
@@ -399,6 +415,7 @@ theorem not_exists_continuous_sphere_retraction_closedBall_fin_one :
           F ⟨x.1, sphere_subset_closedBall x.2⟩ = x :=
   ⟨nontrivial_closedBall_fin_one, hasCoveringDimLE_closedBall_euclideanSpace 1,
     not_exists_continuous_sphere_retraction_closedBall 1⟩
+
 /-- The nontrivial $0$-sphere $S^0 \subseteq \mathbb{R}^1$ satisfies `HasCoveringDimLT S^0 1`. -/
 theorem hasCoveringDimLT_sphere_fin_one :
     HasCoveringDimLT (sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) 1 := by
@@ -414,12 +431,14 @@ theorem hasCoveringDimLT_sphere_fin_one :
   have : Finite (sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) := Finite.of_injective _ hinj
   let _ : DiscreteTopology (sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) := Finite.instDiscreteTopology
   exact hasCoveringDimLE_zero_of_discreteTopology _
+
 /-- Positive nullhomotopy witness on nontrivial $S^0$: every map $S^0 \to S^1$ is nullhomotopic. -/
 theorem nullhomotopic_sphere_fin_one_fin_two :
     Nontrivial (sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) ∧
       ∀ h : C(sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, sphere (0 : EuclideanSpace ℝ (Fin 2)) 1),
         h.Nullhomotopic :=
   ⟨nontrivial_sphere_fin_one, hasCoveringDimLT_sphere_fin_one.nullhomotopic_sphere (by decide)⟩
+
 /-- Sharpness witness for $m < r$: `HasCoveringDimLT S^0 1`, yet $\mathrm{id}_{S^0}$ is not
 nullhomotopic. -/
 theorem not_nullhomotopic_id_sphere_fin_one :

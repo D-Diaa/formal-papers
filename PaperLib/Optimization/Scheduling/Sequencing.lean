@@ -145,21 +145,29 @@ section ImmediateFlow
 
 /-- Distinguished source node (`Sum.inl false`) in the augmented sequencing network `Bool ⊕ J`. -/
 def sourceNode {J : Type*} : Bool ⊕ J := Sum.inl false
+
 /-- Distinguished sink node (`Sum.inl true`) in the augmented sequencing network `Bool ⊕ J`. -/
 def sinkNode {J : Type*} : Bool ⊕ J := Sum.inl true
 
 lemma sourceNode_def {J : Type*} : (sourceNode : Bool ⊕ J) = Sum.inl false := rfl
+
 lemma sinkNode_def {J : Type*} : (sinkNode : Bool ⊕ J) = Sum.inl true := rfl
+
 @[simp] lemma sourceNode_ne_sinkNode {J : Type*} : (sourceNode : Bool ⊕ J) ≠ sinkNode := by
   intro h; cases h
+
 @[simp] lemma sinkNode_ne_sourceNode {J : Type*} : (sinkNode : Bool ⊕ J) ≠ sourceNode :=
   sourceNode_ne_sinkNode.symm
+
 @[simp] lemma sourceNode_ne_inr {J : Type*} (j : J) : (sourceNode : Bool ⊕ J) ≠ Sum.inr j :=
   Sum.inl_ne_inr
+
 @[simp] lemma inr_ne_sourceNode {J : Type*} (j : J) : Sum.inr j ≠ (sourceNode : Bool ⊕ J) :=
   (sourceNode_ne_inr j).symm
+
 @[simp] lemma sinkNode_ne_inr {J : Type*} (j : J) : (sinkNode : Bool ⊕ J) ≠ Sum.inr j :=
   Sum.inl_ne_inr
+
 @[simp] lemma inr_ne_sinkNode {J : Type*} (j : J) : Sum.inr j ≠ (sinkNode : Bool ⊕ J) :=
   (sinkNode_ne_inr j).symm
 
@@ -193,6 +201,7 @@ lemma isImmediateFlow_def {J : Type*} [Fintype J] (x : J → ℝ)
         (∑ u : Bool ⊕ J, y u sinkNode = 1) ∧
         (∀ j : J, (∑ v : Bool ⊕ J, y (Sum.inr j) v = x j) ∧
           (∑ u : Bool ⊕ J, y u (Sum.inr j) = x j))) := rfl
+
 @[simp, grind =] lemma isImmediateFlow_iff {J : Type*} [Fintype J] {x : J → ℝ}
     {y : (Bool ⊕ J) → (Bool ⊕ J) → ℝ} :
     IsImmediateFlow x y ↔
@@ -205,8 +214,10 @@ lemma isImmediateFlow_def {J : Type*} [Fintype J] (x : J → ℝ)
 /-- Total outgoing arc flow from task `j` in the augmented network `Bool ⊕ J`. -/
 def outFlow {J : Type*} [Fintype J] (y : (Bool ⊕ J) → (Bool ⊕ J) → ℝ) (j : J) : ℝ :=
   ∑ v : Bool ⊕ J, y (Sum.inr j) v
+
 lemma outFlow_def {J : Type*} [Fintype J] (y : (Bool ⊕ J) → (Bool ⊕ J) → ℝ) (j : J) :
     outFlow y j = ∑ v : Bool ⊕ J, y (Sum.inr j) v := rfl
+
 @[simp, grind =] lemma outFlow_apply {J : Type*} [Fintype J]
     (y : (Bool ⊕ J) → (Bool ⊕ J) → ℝ) (j : J) :
     outFlow y j = ∑ v : Bool ⊕ J, y (Sum.inr j) v := rfl
@@ -214,8 +225,10 @@ lemma outFlow_def {J : Type*} [Fintype J] (y : (Bool ⊕ J) → (Bool ⊕ J) →
 /-- Total incoming arc flow to task `j` in the augmented network `Bool ⊕ J`. -/
 def inFlow {J : Type*} [Fintype J] (y : (Bool ⊕ J) → (Bool ⊕ J) → ℝ) (j : J) : ℝ :=
   ∑ u : Bool ⊕ J, y u (Sum.inr j)
+
 lemma inFlow_def {J : Type*} [Fintype J] (y : (Bool ⊕ J) → (Bool ⊕ J) → ℝ) (j : J) :
     inFlow y j = ∑ u : Bool ⊕ J, y u (Sum.inr j) := rfl
+
 @[simp, grind =] lemma inFlow_apply {J : Type*} [Fintype J]
     (y : (Bool ⊕ J) → (Bool ⊕ J) → ℝ) (j : J) :
     inFlow y j = ∑ u : Bool ⊕ J, y u (Sum.inr j) := rfl
@@ -235,6 +248,7 @@ lemma isPureArcFlow_def {J : Type*} [Fintype J] (y : (Bool ⊕ J) → (Bool ⊕ 
         (∀ v : Bool ⊕ J, y sinkNode v = 0) ∧ (∑ v : Bool ⊕ J, y sourceNode v = 1) ∧
         (∑ u : Bool ⊕ J, y u sinkNode = 1) ∧
         (∀ j : J, ∑ v : Bool ⊕ J, y (Sum.inr j) v = ∑ u : Bool ⊕ J, y u (Sum.inr j))) := rfl
+
 @[simp, grind =] lemma isPureArcFlow_iff {J : Type*} [Fintype J]
     {y : (Bool ⊕ J) → (Bool ⊕ J) → ℝ} :
     IsPureArcFlow y ↔
@@ -256,25 +270,33 @@ section FlowProperties
 variable {J : Type*} [Fintype J] {x : J → ℝ} {y : (Bool ⊕ J) → (Bool ⊕ J) → ℝ}
 
 lemma IsImmediateFlow.self_eq_zero (h : IsImmediateFlow x y) (u : Bool ⊕ J) : y u u = 0 := h.1 u
+
 lemma IsImmediateFlow.in_sourceNode_eq_zero (h : IsImmediateFlow x y) (u : Bool ⊕ J) :
     y u sourceNode = 0 := h.2.1 u
+
 lemma IsImmediateFlow.out_sinkNode_eq_zero (h : IsImmediateFlow x y) (v : Bool ⊕ J) :
     y sinkNode v = 0 := h.2.2.1 v
+
 lemma IsImmediateFlow.sum_out_sourceNode (h : IsImmediateFlow x y) :
     ∑ v : Bool ⊕ J, y sourceNode v = 1 := h.2.2.2.1
+
 lemma IsImmediateFlow.sum_in_sinkNode (h : IsImmediateFlow x y) :
     ∑ u : Bool ⊕ J, y u sinkNode = 1 := h.2.2.2.2.1
+
 lemma IsImmediateFlow.sum_out_task (h : IsImmediateFlow x y) (j : J) :
     ∑ v : Bool ⊕ J, y (Sum.inr j) v = x j := (h.2.2.2.2.2 j).1
+
 lemma IsImmediateFlow.sum_in_task (h : IsImmediateFlow x y) (j : J) :
     ∑ u : Bool ⊕ J, y u (Sum.inr j) = x j := (h.2.2.2.2.2 j).2
 
 /-- Any immediate flow determines `x` uniquely as `outFlow y`. -/
 theorem IsImmediateFlow.eq_outFlow (h : IsImmediateFlow x y) : x = outFlow y :=
   funext fun j ↦ (h.sum_out_task j).symm
+
 /-- Any immediate flow determines `x` uniquely as `inFlow y`. -/
 theorem IsImmediateFlow.eq_inFlow (h : IsImmediateFlow x y) : x = inFlow y :=
   funext fun j ↦ (h.sum_in_task j).symm
+
 /-- Every immediate flow satisfies pure arc-flow conservation. -/
 theorem IsImmediateFlow.isPureArcFlow (h : IsImmediateFlow x y) : IsPureArcFlow y := by
   rw [isPureArcFlow_iff_isImmediateFlow_outFlow, ← h.eq_outFlow]; exact h
@@ -367,15 +389,19 @@ def chainNodes {J : Type*} (L : List J) : List (Bool ⊕ J) :=
 
 lemma chainNodes_def {J : Type*} (L : List J) :
     chainNodes L = sourceNode :: (L.map Sum.inr ++ [sinkNode]) := rfl
+
 @[simp, grind =] lemma chainNodes_nil {J : Type*} :
     chainNodes ([] : List J) = [sourceNode, sinkNode] := rfl
+
 @[simp, grind =] lemma length_chainNodes {J : Type*} (L : List J) :
     (chainNodes L).length = L.length + 2 := by simp [chainNodes_def]
+
 @[simp, grind =] lemma mem_chainNodes_inr {J : Type*} {L : List J} {j : J} :
     Sum.inr j ∈ chainNodes L ↔ j ∈ L := by simp [chainNodes_def]
 
 lemma sourceNode_notMem_tail_chainNodes {J : Type*} (L : List J) :
     sourceNode ∉ L.map Sum.inr ++ [sinkNode] := by simp
+
 lemma sinkNode_notMem_init_chainNodes {J : Type*} (L : List J) :
     sinkNode ∉ sourceNode :: L.map Sum.inr := by simp
 
@@ -393,6 +419,7 @@ def IsChainArc {J : Type*} (L : List J) (u v : Bool ⊕ J) : Prop :=
 
 lemma isChainArc_def {J : Type*} (L : List J) (u v : Bool ⊕ J) :
     IsChainArc L u v = (∃ p q : List (Bool ⊕ J), chainNodes L = p ++ [u, v] ++ q) := rfl
+
 @[simp, grind =] lemma isChainArc_iff {J : Type*} {L : List J} {u v : Bool ⊕ J} :
     IsChainArc L u v ↔ ∃ p q : List (Bool ⊕ J), chainNodes L = p ++ [u, v] ++ q := Iff.rfl
 
@@ -527,6 +554,7 @@ theorem Precedes.of_isChainArc {J : Type*} {L : List J} {a b : J}
 
 lemma IsChainArc.mem_left {J : Type*} {L : List J} {u v : Bool ⊕ J}
     (h : IsChainArc L u v) : u ∈ chainNodes L := by rcases h with ⟨p, q, heq⟩; rw [heq]; simp
+
 lemma IsChainArc.mem_right {J : Type*} {L : List J} {u v : Bool ⊕ J}
     (h : IsChainArc L u v) : v ∈ chainNodes L := by rcases h with ⟨p, q, heq⟩; rw [heq]; simp
 
@@ -556,10 +584,13 @@ noncomputable def xOfChain {J : Type*} (L : List J) (j : J) : ℝ :=
 
 lemma xOfChain_def {J : Type*} (L : List J) (j : J) :
     xOfChain L j = @ite ℝ (j ∈ L) (Classical.propDecidable _) 1 0 := rfl
+
 lemma isBinary_xOfChain {J : Type*} (L : List J) (j : J) : IsBinary (xOfChain L j) :=
   @isBinary_ite (j ∈ L) (Classical.propDecidable _)
+
 @[simp, grind =] lemma xOfChain_eq_one_iff {J : Type*} {L : List J} {j : J} :
     xOfChain L j = 1 ↔ j ∈ L := by rw [xOfChain_def]; split_ifs with h <;> simp [h]
+
 @[simp, grind =] lemma xOfChain_eq_zero_iff {J : Type*} {L : List J} {j : J} :
     xOfChain L j = 0 ↔ j ∉ L := by rw [xOfChain_def]; split_ifs with h <;> simp [h]
 
@@ -569,13 +600,16 @@ noncomputable def yOfChain {J : Type*} (L : List J) (u v : Bool ⊕ J) : ℝ :=
 
 lemma yOfChain_def {J : Type*} (L : List J) (u v : Bool ⊕ J) :
     yOfChain L u v = @ite ℝ (IsChainArc L u v) (Classical.propDecidable _) 1 0 := rfl
+
 lemma isBinary_yOfChain {J : Type*} (L : List J) (u v : Bool ⊕ J) :
     IsBinary (yOfChain L u v) := @isBinary_ite (IsChainArc L u v) (Classical.propDecidable _)
+
 @[simp, grind =] lemma yOfChain_eq_one_iff {J : Type*} {L : List J} {u v : Bool ⊕ J} :
     yOfChain L u v = 1 ↔ IsChainArc L u v := by
   rw [yOfChain_def]; split_ifs with h
   · exact ⟨fun _ ↦ h, fun _ ↦ rfl⟩
   · exact ⟨fun h01 ↦ by norm_num at h01, fun ha ↦ (h ha).elim⟩
+
 @[simp, grind =] lemma yOfChain_eq_zero_iff {J : Type*} {L : List J} {u v : Bool ⊕ J} :
     yOfChain L u v = 0 ↔ ¬ IsChainArc L u v := by
   rw [yOfChain_def]; split_ifs with h
@@ -588,8 +622,10 @@ noncomputable def chainToFlow {J : Type*} (L : List J) :
 
 lemma chainToFlow_def {J : Type*} (L : List J) :
     chainToFlow L = (xOfChain L, yOfChain L) := rfl
+
 @[simp, grind =] lemma chainToFlow_fst {J : Type*} (L : List J) :
     (chainToFlow L).1 = xOfChain L := rfl
+
 @[simp, grind =] lemma chainToFlow_snd {J : Type*} (L : List J) :
     (chainToFlow L).2 = yOfChain L := rfl
 
@@ -649,8 +685,10 @@ private noncomputable def timeCut (t : J → ℝ) (τ : ℝ) : Finset (Bool ⊕ 
 
 private lemma sourceNode_mem_timeCut (t : J → ℝ) (τ : ℝ) : sourceNode ∈ timeCut t τ := by
   simp [timeCut]
+
 private lemma sinkNode_notMem_timeCut (t : J → ℝ) (τ : ℝ) : sinkNode ∉ timeCut t τ := by
   simp [timeCut]
+
 private lemma inr_mem_timeCut_iff (t : J → ℝ) (τ : ℝ) (j : J) :
     Sum.inr j ∈ timeCut t τ ↔ t j < τ := by simp [timeCut]
 
@@ -930,16 +968,20 @@ variable {J : Type*}
 /-- Unconditional general-precedence sequencing: `y j j' + y j' j = 1` for all `j ≠ j'`. -/
 def IsUncondGeneralPrec (y : J → J → ℝ) : Prop :=
   ∀ j j' : J, j ≠ j' → y j j' + y j' j = 1
+
 lemma isUncondGeneralPrec_def (y : J → J → ℝ) :
     IsUncondGeneralPrec y = (∀ j j' : J, j ≠ j' → y j j' + y j' j = 1) := rfl
+
 @[simp, grind =] lemma isUncondGeneralPrec_iff {y : J → J → ℝ} :
     IsUncondGeneralPrec y ↔ ∀ j j' : J, j ≠ j' → y j j' + y j' j = 1 := Iff.rfl
 
 /-- Tight (bilinear) general-precedence sequencing: `y j j' + y j' j = x j * x j'` for `j ≠ j'`. -/
 def IsTightGeneralPrec (x : J → ℝ) (y : J → J → ℝ) : Prop :=
   ∀ j j' : J, j ≠ j' → y j j' + y j' j = x j * x j'
+
 lemma isTightGeneralPrec_def (x : J → ℝ) (y : J → J → ℝ) :
     IsTightGeneralPrec x y = (∀ j j' : J, j ≠ j' → y j j' + y j' j = x j * x j') := rfl
+
 @[simp, grind =] lemma isTightGeneralPrec_iff {x : J → ℝ} {y : J → J → ℝ} :
     IsTightGeneralPrec x y ↔ ∀ j j' : J, j ≠ j' → y j j' + y j' j = x j * x j' := Iff.rfl
 
@@ -948,10 +990,12 @@ lemma isTightGeneralPrec_def (x : J → ℝ) (y : J → J → ℝ) :
 def IsTightGeneralPrecLinear (x : J → ℝ) (y : J → J → ℝ) : Prop :=
   ∀ j j' : J, j ≠ j' →
     y j j' + y j' j ≤ x j ∧ y j j' + y j' j ≤ x j' ∧ x j + x j' - 1 ≤ y j j' + y j' j
+
 lemma isTightGeneralPrecLinear_def (x : J → ℝ) (y : J → J → ℝ) :
     IsTightGeneralPrecLinear x y =
       (∀ j j' : J, j ≠ j' →
         y j j' + y j' j ≤ x j ∧ y j j' + y j' j ≤ x j' ∧ x j + x j' - 1 ≤ y j j' + y j' j) := rfl
+
 @[simp, grind =] lemma isTightGeneralPrecLinear_iff {x : J → ℝ} {y : J → J → ℝ} :
     IsTightGeneralPrecLinear x y ↔
       ∀ j j' : J, j ≠ j' →
@@ -1004,14 +1048,17 @@ noncomputable def chainGeneralPrec (L : List J) (j j' : J) : ℝ :=
 
 lemma chainGeneralPrec_def (L : List J) (j j' : J) :
     chainGeneralPrec L j j' = @ite ℝ (Precedes L j j') (Classical.propDecidable _) 1 0 := rfl
+
 lemma isBinary_chainGeneralPrec (L : List J) (j j' : J) :
     IsBinary (chainGeneralPrec L j j') :=
   @isBinary_ite (Precedes L j j') (Classical.propDecidable _)
+
 @[simp, grind =] lemma chainGeneralPrec_eq_one_iff {L : List J} {j j' : J} :
     chainGeneralPrec L j j' = 1 ↔ Precedes L j j' := by
   rw [chainGeneralPrec_def]; split_ifs with h
   · exact ⟨fun _ ↦ h, fun _ ↦ rfl⟩
   · exact ⟨fun h01 ↦ by norm_num at h01, fun hp ↦ (h hp).elim⟩
+
 @[simp, grind =] lemma chainGeneralPrec_eq_zero_iff {L : List J} {j j' : J} :
     chainGeneralPrec L j j' = 0 ↔ ¬ Precedes L j j' := by
   rw [chainGeneralPrec_def]; split_ifs with h
@@ -1073,6 +1120,7 @@ def IsTriangleSubadditive {J : Type*} (dur : J → ℝ) (trans : J → J → ℝ
 lemma isTriangleSubadditive_def {J : Type*} (dur : J → ℝ) (trans : J → J → ℝ) :
     IsTriangleSubadditive dur trans =
       (∀ a b c : J, trans a c ≤ trans a b + dur b + trans b c) := rfl
+
 @[simp, grind =] lemma isTriangleSubadditive_iff {J : Type*} {dur : J → ℝ} {trans : J → J → ℝ} :
     IsTriangleSubadditive dur trans ↔
       ∀ a b c : J, trans a c ≤ trans a b + dur b + trans b c := Iff.rfl

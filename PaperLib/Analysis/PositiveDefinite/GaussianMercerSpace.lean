@@ -727,7 +727,13 @@ theorem eq_zero_of_forall_eq_const_gaussianRKHS {d : ℕ} (hd : 1 ≤ d) {σ c :
 
 end ConstantMembership
 
-/-! ### Section 2: Minh (2010) power-series weighted norm criterion -/
+/-!
+### Section 2: Minh (2010) `β`-weighted power-series norms and constant-series summability
+
+This section defines the 1D and `d`-dimensional Minh (2010) `β`-weighted power-series squared norms
+and proves power-series expansions and `β`-weighted summability (`0 < β < 1`) vs. non-summability
+(`β = 1`, `c ≠ 0`) for constant functions.
+-/
 
 section MinhCriterion
 

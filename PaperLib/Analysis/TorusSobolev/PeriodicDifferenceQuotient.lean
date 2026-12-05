@@ -58,23 +58,31 @@ section ChebyshevTrig
 
 /-- Trigonometric Chebyshev polynomial of the second kind `U_{j-1}(cos θ)` (`0` at `j = 0`). -/
 def chebUCos (j : ℕ) (θ : ℝ) : ℝ := (Polynomial.Chebyshev.U ℝ ((j : ℤ) - 1)).eval (Real.cos θ)
+
 theorem chebUCos_def (j : ℕ) : chebUCos j =
     fun θ ↦ (Polynomial.Chebyshev.U ℝ ((j : ℤ) - 1)).eval (Real.cos θ) := by rfl
+
 @[simp, grind =] theorem chebUCos_apply (j : ℕ) (θ : ℝ) : chebUCos j θ =
     (Polynomial.Chebyshev.U ℝ ((j : ℤ) - 1)).eval (Real.cos θ) := by rfl
+
 /-- At `j = 0`, `chebUCos 0 θ = 0`. -/
 theorem chebUCos_zero (θ : ℝ) : chebUCos 0 θ = 0 := by simp [chebUCos_apply]
+
 /-- At `j = 1`, `chebUCos 1 θ = 1`. -/
 theorem chebUCos_one (θ : ℝ) : chebUCos 1 θ = 1 := by simp [chebUCos_apply]
+
 /-- `chebUCos j` is even. -/
 theorem chebUCos_neg (j : ℕ) (θ : ℝ) : chebUCos j (-θ) = chebUCos j θ := by simp
+
 /-- `chebUCos j` is `2 * π`-periodic. -/
 theorem chebUCos_add_two_pi (j : ℕ) (θ : ℝ) :
     chebUCos j (θ + 2 * Real.pi) = chebUCos j θ := by simp [Real.cos_add_two_pi]
+
 /-- Integer period shift for `chebUCos j`. -/
 theorem chebUCos_add_int_mul_two_pi (j : ℕ) (θ : ℝ) (m : ℤ) :
     chebUCos j (θ + m * (2 * Real.pi)) = chebUCos j θ := by
   rw [chebUCos_apply, Real.cos_periodic.int_mul m θ, chebUCos_apply]
+
 /-- Half-period reflection `chebUCos j (π - θ) = (-1) ^ (j - 1) * chebUCos j θ`. -/
 theorem chebUCos_pi_sub (j : ℕ) (θ : ℝ) :
     chebUCos j (Real.pi - θ) = (-1 : ℝ) ^ (j - 1) * chebUCos j θ := by
@@ -82,16 +90,20 @@ theorem chebUCos_pi_sub (j : ℕ) (θ : ℝ) :
   | zero => simp [chebUCos_apply]
   | succ n => simp only [chebUCos_apply, Real.cos_pi_sub, Nat.cast_succ, add_sub_cancel_right,
       Nat.add_sub_cancel, Polynomial.Chebyshev.U_eval_neg, Int.cast_negOnePow, zpow_natCast]
+
 /-- Sine-product identity `chebUCos j θ * Real.sin θ = Real.sin (j * θ)`. -/
 theorem chebUCos_mul_sin (j : ℕ) (θ : ℝ) :
     chebUCos j θ * Real.sin θ = Real.sin ((j : ℝ) * θ) := by
   have h := Polynomial.Chebyshev.U_real_cos θ ((j : ℤ) - 1)
   rw [chebUCos_apply]; rwa [Int.cast_sub, Int.cast_natCast, Int.cast_one, sub_add_cancel] at h
+
 /-- Value at zero angle: `chebUCos j 0 = j`. -/
 theorem chebUCos_zero_angle (j : ℕ) : chebUCos j 0 = (j : ℝ) := by simp [chebUCos_apply]
+
 /-- Value at `π`: `chebUCos j π = (-1) ^ (j - 1) * j`. -/
 theorem chebUCos_pi (j : ℕ) : chebUCos j Real.pi = (-1 : ℝ) ^ (j - 1) * (j : ℝ) := by
   simpa only [sub_zero, chebUCos_zero_angle] using chebUCos_pi_sub j 0
+
 /-- Sinc quotient representation `chebUCos j θ = j * Real.sinc (j * θ) / Real.sinc θ`. -/
 theorem chebUCos_eq_sinc (j : ℕ) {θ : ℝ} (hθ : |θ| < Real.pi) :
     chebUCos j θ = (j : ℝ) * Real.sinc ((j : ℝ) * θ) / Real.sinc θ := by
@@ -208,18 +220,23 @@ variable {ι : Type*}
 /-- Embed `(φ, θ) ∈ UnitAddTorus ι × ℝ` into `UnitAddTorus (ι ⊕ Unit)` (`2π`-periodic in `θ`). -/
 def embedTorusAngle (φ : UnitAddTorus ι) (θ : ℝ) : UnitAddTorus (ι ⊕ Unit) :=
   Sum.elim φ fun _ ↦ ((θ / (2 * Real.pi) : ℝ) : UnitAddCircle)
+
 theorem embedTorusAngle_def (φ : UnitAddTorus ι) : embedTorusAngle φ =
     fun θ ↦ Sum.elim φ fun _ ↦ ((θ / (2 * Real.pi) : ℝ) : UnitAddCircle) := by rfl
+
 @[simp, grind =] theorem embedTorusAngle_apply_inl (φ : UnitAddTorus ι) (θ : ℝ) (i : ι) :
     embedTorusAngle φ θ (.inl i) = φ i := by rfl
+
 @[simp, grind =] theorem embedTorusAngle_apply_inr (φ : UnitAddTorus ι) (θ : ℝ) :
     embedTorusAngle φ θ (.inr ()) = ((θ / (2 * Real.pi) : ℝ) : UnitAddCircle) := by rfl
+
 /-- `embedTorusAngle` is `2 * π`-periodic in `θ`. -/
 theorem embedTorusAngle_add_two_pi (φ : UnitAddTorus ι) (θ : ℝ) :
     embedTorusAngle φ (θ + 2 * Real.pi) = embedTorusAngle φ θ := by
   ext a; rcases a with i | ⟨⟩; · rfl
   rw [embedTorusAngle_apply_inr, embedTorusAngle_apply_inr, add_div,
     div_self (by positivity : 2 * Real.pi ≠ 0), QuotientAddGroup.eq_iff_sub_mem]; simp
+
 /-- Multivariate Fourier character evaluated at `embedTorusAngle φ θ`. -/
 theorem mFourier_embedTorusAngle [Fintype ι] (p : ι ⊕ Unit → ℤ) (φ : UnitAddTorus ι) (θ : ℝ) :
     mFourier p (embedTorusAngle φ θ) = mFourier (fun i ↦ p (.inl i)) φ *
@@ -234,17 +251,21 @@ theorem mFourier_embedTorusAngle [Fintype ι] (p : ι ⊕ Unit → ℤ) (φ : Un
 /-- Evaluation of `sobolevRep f.val` along `embedTorusAngle φ θ`. -/
 def periodicSpaceLift [Fintype ι] {s : ℝ} (f : FracSobolev (ι ⊕ Unit) s) (φ : UnitAddTorus ι)
     (θ : ℝ) : ℂ := sobolevRep f.val (embedTorusAngle φ θ)
+
 theorem periodicSpaceLift_def [Fintype ι] {s : ℝ} (f : FracSobolev (ι ⊕ Unit) s)
     (φ : UnitAddTorus ι) :
     periodicSpaceLift f φ = fun θ ↦ sobolevRep f.val (embedTorusAngle φ θ) := by rfl
+
 @[simp, grind =] theorem periodicSpaceLift_apply [Fintype ι] {s : ℝ}
     (f : FracSobolev (ι ⊕ Unit) s) (φ : UnitAddTorus ι) (θ : ℝ) :
     periodicSpaceLift f φ θ = sobolevRep f.val (embedTorusAngle φ θ) := by rfl
+
 /-- `periodicSpaceLift f φ` is `2 * π`-periodic in `θ`. -/
 theorem periodicSpaceLift_add_two_pi [Fintype ι] {s : ℝ} (f : FracSobolev (ι ⊕ Unit) s)
     (φ : UnitAddTorus ι) (θ : ℝ) :
     periodicSpaceLift f φ (θ + 2 * Real.pi) = periodicSpaceLift f φ θ := by
   simp only [periodicSpaceLift_apply, embedTorusAngle_add_two_pi]
+
 /-- Supercritical `C^k` regularity of `θ ↦ periodicSpaceLift f φ θ`. -/
 theorem contDiff_periodicSpaceLift [Fintype ι] {s : ℝ} {k : ℕ}
     (hs : (k : ℝ) + ((Fintype.card ι : ℝ) + 1) / 2 < s) (f : FracSobolev (ι ⊕ Unit) s)
@@ -364,11 +385,13 @@ def sinDiffQuotSymbol (k : ℕ) (η : ℝ) (p : ι ⊕ Unit → ℤ) : ℂ :=
     Complex.exp (Complex.I * (p (.inr ()) : ℂ) * (η : ℂ) / 2) * ∑ i ∈ Finset.range (k + 1),
       (Nat.choose k i : ℂ) * (Complex.I * (p (.inr ()) : ℂ) / 2) ^ i * ((2⁻¹ : ℝ) ^ (k - i) *
         iteratedDeriv (k - i) (chebUCos (p (.inr ())).natAbs) (-(η / 2)) : ℝ)
+
 theorem sinDiffQuotSymbol_def (k : ℕ) (η : ℝ) : sinDiffQuotSymbol (ι := ι) k η = fun p ↦
     if p (.inr ()) = 0 then 0 else 2 * Complex.I * ((p (.inr ()) : ℝ) / |(p (.inr ()) : ℝ)| : ℂ) *
       Complex.exp (Complex.I * (p (.inr ()) : ℂ) * (η : ℂ) / 2) * ∑ i ∈ Finset.range (k + 1),
         (Nat.choose k i : ℂ) * (Complex.I * (p (.inr ()) : ℂ) / 2) ^ i * ((2⁻¹ : ℝ) ^ (k - i) *
           iteratedDeriv (k - i) (chebUCos (p (.inr ())).natAbs) (-(η / 2)) : ℝ) := by rfl
+
 @[simp, grind =] theorem sinDiffQuotSymbol_apply (k : ℕ) (η : ℝ) (p : ι ⊕ Unit → ℤ) :
     sinDiffQuotSymbol k η p = if p (.inr ()) = 0 then 0 else
       2 * Complex.I * ((p (.inr ()) : ℝ) / |(p (.inr ()) : ℝ)| : ℂ) *
@@ -417,22 +440,26 @@ def sinDiffQuot {s : ℝ} (f : FracSobolev (ι ⊕ Unit) s) (φ : UnitAddTorus �
   if Real.sin ((η - θ) / 2) = 0 then (if 0 ≤ Real.cos ((η - θ) / 2) then (2 : ℂ) else (-2 : ℂ)) *
     deriv (fun u ↦ periodicSpaceLift f φ u) θ
   else (periodicSpaceLift f φ η - periodicSpaceLift f φ θ) / (Real.sin ((η - θ) / 2) : ℂ)
+
 theorem sinDiffQuot_def {s : ℝ} (f : FracSobolev (ι ⊕ Unit) s) (φ : UnitAddTorus ι) (θ η : ℝ) :
     sinDiffQuot f φ θ η = if Real.sin ((η - θ) / 2) = 0 then
       (if 0 ≤ Real.cos ((η - θ) / 2) then (2 : ℂ) else (-2 : ℂ)) *
         deriv (fun u ↦ periodicSpaceLift f φ u) θ
     else (periodicSpaceLift f φ η - periodicSpaceLift f φ θ) /
       (Real.sin ((η - θ) / 2) : ℂ) := by rfl
+
 @[simp, grind =] theorem sinDiffQuot_apply {s : ℝ} (f : FracSobolev (ι ⊕ Unit) s)
     (φ : UnitAddTorus ι) (θ η : ℝ) : sinDiffQuot f φ θ η = if Real.sin ((η - θ) / 2) = 0 then
       (if 0 ≤ Real.cos ((η - θ) / 2) then (2 : ℂ) else (-2 : ℂ)) *
         deriv (fun u ↦ periodicSpaceLift f φ u) θ
     else (periodicSpaceLift f φ η - periodicSpaceLift f φ θ) /
       (Real.sin ((η - θ) / 2) : ℂ) := by rfl
+
 /-- Diagonal evaluation `sinDiffQuot f φ θ θ = 2 * deriv (periodicSpaceLift f φ) θ`. -/
 theorem sinDiffQuot_self {s : ℝ} (f : FracSobolev (ι ⊕ Unit) s) (φ : UnitAddTorus ι) (θ : ℝ) :
     sinDiffQuot f φ θ θ = 2 * deriv (fun u ↦ periodicSpaceLift f φ u) θ := by
   simp [sinDiffQuot_apply]
+
 /-- Off-diagonal evaluation when `Real.sin ((η - θ) / 2) ≠ 0`. -/
 theorem sinDiffQuot_of_sin_ne_zero {s : ℝ} (f : FracSobolev (ι ⊕ Unit) s) (φ : UnitAddTorus ι)
     {θ η : ℝ} (hsin : Real.sin ((η - θ) / 2) ≠ 0) : sinDiffQuot f φ θ η =
@@ -733,11 +760,14 @@ theorem sinDiffQuotSymbol_le_torusBracketSq (k : ℕ) (r : ℝ) (η : ℝ) (p : 
 /-- Explicit Fourier coefficient of the `k`-th shifted `sinDiffQuot` slice. -/
 def sinDiffQuotCoeff {s : ℝ} (k : ℕ) (f : FracSobolev (ι ⊕ Unit) s) (η : ℝ)
     (p : ι ⊕ Unit → ℤ) : ℂ := sinDiffQuotSymbol k η p * mFourierCoeff f.val p
+
 theorem sinDiffQuotCoeff_def {s : ℝ} (k : ℕ) (f : FracSobolev (ι ⊕ Unit) s) (η : ℝ) :
     sinDiffQuotCoeff k f η = fun p ↦ sinDiffQuotSymbol k η p * mFourierCoeff f.val p := by rfl
+
 @[simp, grind =] theorem sinDiffQuotCoeff_apply {s : ℝ} (k : ℕ) (f : FracSobolev (ι ⊕ Unit) s)
     (η : ℝ) (p : ι ⊕ Unit → ℤ) :
     sinDiffQuotCoeff k f η p = sinDiffQuotSymbol k η p * mFourierCoeff f.val p := by rfl
+
 /-- Uniform coefficient bound for `sinDiffQuotCoeff`. -/
 theorem exists_norm_sinDiffQuotCoeff_le (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {s : ℝ} (f : FracSobolev (ι ⊕ Unit) s) (η : ℝ) (p : ι ⊕ Unit → ℤ),
@@ -756,17 +786,20 @@ def angleDerivCLM {r : ℝ} (hr : 0 ≤ r) :
       rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_intCast, one_mul,
         show (r + 1 - r) / 2 = ((1 : ℕ) : ℝ) / 2 by norm_num, ← pow_one |(p (.inr ()) : ℝ)|]
       exact abs_inr_pow_le_torusBracketSq_rpow 1 p
+
 theorem angleDerivCLM_def {r : ℝ} (hr : 0 ≤ r) : angleDerivCLM (ι := ι) hr =
     FracSobolev.fracMultiplierCLM hr (fun p : ι ⊕ Unit → ℤ ↦ Complex.I * (p (.inr ()) : ℂ))
       (C := 1) (fun p ↦ by
         rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_intCast, one_mul,
           show (r + 1 - r) / 2 = ((1 : ℕ) : ℝ) / 2 by norm_num, ← pow_one |(p (.inr ()) : ℝ)|]
         exact abs_inr_pow_le_torusBracketSq_rpow 1 p) := by rfl
+
 @[simp] theorem mFourierCoeff_angleDerivCLM {r : ℝ} (hr : 0 ≤ r)
     (f : FracSobolev (ι ⊕ Unit) (r + 1)) (p : ι ⊕ Unit → ℤ) :
     mFourierCoeff (angleDerivCLM hr f).val p =
       Complex.I * (p (.inr ()) : ℂ) * mFourierCoeff f.val p :=
   FracSobolev.mFourierCoeff_fracMultiplierCLM hr _ _ f p
+
 /-- Operator-norm bound `‖angleDerivCLM hr‖ ≤ 1`. -/
 theorem norm_angleDerivCLM_le {r : ℝ} (hr : 0 ≤ r) : ‖angleDerivCLM (ι := ι) hr‖ ≤ 1 :=
   FracSobolev.norm_fracMultiplierCLM_le hr _ _
@@ -777,9 +810,11 @@ def sinDiffQuotSliceCLM {r : ℝ} (k : ℕ) (hr : 0 ≤ r) (η : ℝ) :
     FracSobolev (ι ⊕ Unit) (r + k + 1) →L[ℂ] FracSobolev (ι ⊕ Unit) r :=
   FracSobolev.fracMultiplierCLM hr (sinDiffQuotSymbol k η)
     (sinDiffQuotSymbol_le_torusBracketSq k r η)
+
 theorem sinDiffQuotSliceCLM_def {r : ℝ} (k : ℕ) (hr : 0 ≤ r) (η : ℝ) :
     sinDiffQuotSliceCLM (ι := ι) k hr η = FracSobolev.fracMultiplierCLM hr
       (sinDiffQuotSymbol k η) (sinDiffQuotSymbol_le_torusBracketSq k r η) := by rfl
+
 @[simp] theorem mFourierCoeff_sinDiffQuotSliceCLM {r : ℝ} (k : ℕ) (hr : 0 ≤ r) (η : ℝ)
     (f : FracSobolev (ι ⊕ Unit) (r + k + 1)) (p : ι ⊕ Unit → ℤ) :
     mFourierCoeff (sinDiffQuotSliceCLM k hr η f).val p = sinDiffQuotCoeff k f η p :=
@@ -788,12 +823,15 @@ theorem sinDiffQuotSliceCLM_def {r : ℝ} (k : ℕ) (hr : 0 ≤ r) (η : ℝ) :
 /-- Shifted `k`-th derivative slice of `sinDiffQuot` in `FracSobolev (ι ⊕ Unit) r`. -/
 def sinDiffQuotSlice {r : ℝ} (k : ℕ) (hr : 0 ≤ r) (f : FracSobolev (ι ⊕ Unit) (r + k + 1))
     (η : ℝ) : FracSobolev (ι ⊕ Unit) r := sinDiffQuotSliceCLM k hr η f
+
 theorem sinDiffQuotSlice_def {r : ℝ} (k : ℕ) (hr : 0 ≤ r)
     (f : FracSobolev (ι ⊕ Unit) (r + k + 1)) :
     sinDiffQuotSlice k hr f = fun η ↦ sinDiffQuotSliceCLM k hr η f := by rfl
+
 @[simp, grind =] theorem sinDiffQuotSlice_apply {r : ℝ} (k : ℕ) (hr : 0 ≤ r)
     (f : FracSobolev (ι ⊕ Unit) (r + k + 1)) (η : ℝ) :
     sinDiffQuotSlice k hr f η = sinDiffQuotSliceCLM k hr η f := by rfl
+
 /-- Fourier coefficients of `sinDiffQuotSlice k hr f η` equal `sinDiffQuotCoeff k f η`. -/
 theorem mFourierCoeff_sinDiffQuotSlice {r : ℝ} (k : ℕ) (hr : 0 ≤ r)
     (f : FracSobolev (ι ⊕ Unit) (r + k + 1)) (η : ℝ) (p : ι ⊕ Unit → ℤ) :

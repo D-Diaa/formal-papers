@@ -39,25 +39,33 @@ section SubwordRing
 variable {R : Type*} [Ring R]
 /-- The reversal asymmetry `(0, 1) - (1, 0)` of the `2 × 2` continuant matrix of `m`. -/
 def revDelta (m : List R) : R := continuantMatrix m 0 1 - continuantMatrix m 1 0
+
 /-- Defining formula for `GenContFract.revDelta`. -/
 theorem revDelta_def (m : List R) : revDelta m = continuantMatrix m 0 1 - continuantMatrix m 1 0 :=
   by rfl
+
 /-- The reversal asymmetry of the empty list is `0`. -/
 @[simp, grind =] theorem revDelta_nil : revDelta ([] : List R) = 0 := by simp [revDelta_def]
+
 /-- The reversal asymmetry of a singleton list is `0`. -/
 @[simp, grind =] theorem revDelta_singleton (a : R) : revDelta [a] = 0 := by simp [revDelta_def]
+
 /-- Reversal asymmetry of a two-element list `[a, b]` is `a - b`. -/
 @[grind =] theorem revDelta_pair (a b : R) : revDelta [a, b] = a - b := by
   rw [revDelta_def]; simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Context splitting determinant `K(x) M(y)_{1, 0} - M(x)_{0, 1} K(y)`. -/
 def splitDet (x y : List R) : R :=
   continuant x * continuantMatrix y 1 0 - continuantMatrix x 0 1 * continuant y
+
 /-- Defining formula for `GenContFract.splitDet`. -/
 theorem splitDet_def (x y : List R) : splitDet x y =
     continuant x * continuantMatrix y 1 0 - continuantMatrix x 0 1 * continuant y := by rfl
+
 /-- Splitting determinant with an empty left context simplifies to `M(y)_{1, 0}`. -/
 @[simp, grind =] theorem splitDet_nil_left (y : List R) : splitDet [] y = continuantMatrix y 1 0 :=
   by simp [splitDet_def]
+
 /-- Splitting determinant with an empty right context simplifies to `-M(x)_{0, 1}`. -/
 @[simp, grind =] theorem splitDet_nil_right (x : List R) :
     splitDet x [] = -continuantMatrix x 0 1 := by simp [splitDet_def]
@@ -68,6 +76,7 @@ variable {R : Type*} [CommRing R]
 /-- Over a commutative ring `R`, reversing `m` negates `revDelta m`. -/
 @[simp, grind =] theorem revDelta_reverse (m : List R) : revDelta m.reverse = -revDelta m := by
   rw [revDelta_def, revDelta_def, ← transpose_continuantMatrix m]; simp [Matrix.transpose_apply]
+
 /-- **Subword-reversal difference formula**:
 `K(x ++ m ++ y) - K(x ++ m.reverse ++ y) = revDelta m * splitDet x y`. -/
 theorem continuant_subword_reverse_sub (x m y : List R) :
@@ -77,20 +86,24 @@ theorem continuant_subword_reverse_sub (x m y : List R) :
     continuantMatrix_append]
   simp only [Matrix.mul_apply, Fin.sum_univ_two, continuantMatrix_zero_zero,
     ← transpose_continuantMatrix m, Matrix.transpose_apply, revDelta_def, splitDet_def]; ring
+
 /-- Boundary recurrence for `splitDet`. -/
 theorem splitDet_concat_cons (x y : List R) (c d : R) :
     splitDet (x ++ [c]) (d :: y) = (c - d) * continuant x * continuant y - splitDet x y := by
   rw [splitDet_def, splitDet_def, continuantMatrix_zero_one, continuantMatrix_one_zero,
     continuant_append, ← List.singleton_append (x := d), continuant_append]; simp; ring
+
 /-- Equal-digit boundary absorption negates `splitDet`. -/
 theorem splitDet_concat_cons_same (x y : List R) (a : R) :
     splitDet (x ++ [a]) (a :: y) = -splitDet x y := by
   rw [splitDet_concat_cons, sub_self, zero_mul, zero_mul, zero_sub]
+
 /-- Context-reversal anti-symmetry: `splitDet y.reverse x.reverse = -splitDet x y`. -/
 theorem splitDet_reverse (x y : List R) : splitDet y.reverse x.reverse = -splitDet x y := by
   rw [splitDet_def, splitDet_def, continuant_reverse, continuant_reverse,
     ← transpose_continuantMatrix y, ← transpose_continuantMatrix x]; simp [Matrix.transpose_apply]
   ring
+
 /-- Symmetric outer contexts have zero splitting determinant: `splitDet x x.reverse = 0`. -/
 @[simp, grind =] theorem splitDet_self_reverse (x : List R) : splitDet x x.reverse = 0 := by
   rw [splitDet_def, ← transpose_continuantMatrix x, Matrix.transpose_apply, continuant_reverse]
@@ -105,18 +118,22 @@ variable {R : Type*} [Semiring R]
 @[simp, grind =] theorem continuantMatrix_replicate (k : ℕ) (a : R) :
     continuantMatrix (List.replicate k a) = simpStepMatrix a ^ k := by
   rw [continuantMatrix_def, List.map_replicate, List.prod_replicate]
+
 /-- `(0, 1)` entry of `continuantMatrix (List.replicate (k + 1) a)` is `K(a^k)`. -/
 theorem continuantMatrix_replicate_zero_one (k : ℕ) (a : R) :
     continuantMatrix (List.replicate (k + 1) a) 0 1 = continuant (List.replicate k a) := by
   rw [List.replicate_succ', continuantMatrix_zero_one]
+
 /-- `(1, 0)` entry of `continuantMatrix (List.replicate (k + 1) a)` is `K(a^k)`. -/
 theorem continuantMatrix_replicate_one_zero (k : ℕ) (a : R) :
     continuantMatrix (List.replicate (k + 1) a) 1 0 = continuant (List.replicate k a) := by
   rw [List.replicate_succ, continuantMatrix_one_zero]
+
 /-- `(1, 1)` entry of `continuantMatrix (List.replicate (k + 2) a)` is `K(a^k)`. -/
 theorem continuantMatrix_replicate_one_one (k : ℕ) (a : R) :
     continuantMatrix (List.replicate (k + 2) a) 1 1 = continuant (List.replicate k a) := by
   rw [List.replicate_succ, List.replicate_succ', ← List.cons_append, continuantMatrix_one_one]
+
 /-- Addition formula `K(a^{u+v+2}) = K(a^{u+1}) * K(a^{v+1}) + K(a^u) * K(a^v)`. -/
 theorem continuant_replicate_add_two (u v : ℕ) (a : R) :
     continuant (List.replicate (u + v + 2) a) =
@@ -124,6 +141,7 @@ theorem continuant_replicate_add_two (u v : ℕ) (a : R) :
         continuant (List.replicate u a) * continuant (List.replicate v a) := by
   rw [show u + v + 2 = (u + 1) + (v + 1) by omega, List.replicate_add, continuant_append,
     continuantMatrix_replicate_zero_one, continuantMatrix_replicate_one_zero]
+
 /-- Addition formula `K(a^{u+v}) = K(a^u) * K(a^v) + K(a^{u-1}) * K(a^{v-1})` (`1 ≤ u, v`). -/
 theorem continuant_replicate_add_of_pos {u v : ℕ} (hu : 1 ≤ u) (hv : 1 ≤ v) (a : R) :
     continuant (List.replicate (u + v) a) =
@@ -139,9 +157,11 @@ variable {R : Type*} [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
 theorem one_le_continuant_replicate {a : R} (ha : 1 ≤ a) (k : ℕ) :
     1 ≤ continuant (List.replicate k a) :=
   one_le_continuant fun _ hx ↦ (List.mem_replicate.mp hx).2 ▸ ha
+
 /-- Constant-digit continuants with `1 ≤ a` are strictly positive. -/
 theorem continuant_replicate_pos {a : R} (ha : 1 ≤ a) (k : ℕ) :
     0 < continuant (List.replicate k a) := zero_lt_one.trans_le (one_le_continuant_replicate ha k)
+
 /-- Constant-digit continuants with `1 ≤ a` are monotone in the block length `k`. -/
 theorem continuant_replicate_mono {a : R} (ha : 1 ≤ a) :
     Monotone (fun k ↦ continuant (List.replicate k a)) := fun m n hmn ↦ by
@@ -150,12 +170,14 @@ theorem continuant_replicate_mono {a : R} (ha : 1 ≤ a) :
     · exact le_rfl
     · refine (ih (Nat.lt_succ_iff.mp hlt)).trans ?_; dsimp only; rw [List.replicate_succ]
       exact continuant_le_cons ha fun _ hx ↦ zero_le_one.trans ((List.mem_replicate.mp hx).2 ▸ ha)
+
 /-- Constant-digit continuants with `1 ≤ a` are strictly monotone on `1 ≤ m`. -/
 theorem continuant_replicate_strictMono_of_pos {a : R} (ha : 1 ≤ a) {m n : ℕ} (hm : 1 ≤ m)
     (hmn : m < n) : continuant (List.replicate m a) < continuant (List.replicate n a) := by
   refine lt_of_lt_of_le ?_ (continuant_replicate_mono ha hmn); dsimp only; rw [List.replicate_succ]
   exact continuant_lt_cons ha (by simp [show m ≠ 0 by omega])
     fun _ hx ↦ (List.mem_replicate.mp hx).2 ▸ ha
+
 /-- Constant-digit continuants with `1 < a` are strictly monotone on all `ℕ`. -/
 theorem continuant_replicate_strictMono {a : R} (ha : 1 < a) :
     StrictMono (fun k ↦ continuant (List.replicate k a)) := fun m n hmn ↦ by
@@ -163,6 +185,7 @@ theorem continuant_replicate_strictMono {a : R} (ha : 1 < a) :
   · exact (by simpa using ha : continuant (List.replicate 0 a) <
       continuant (List.replicate 1 a)).trans_le (continuant_replicate_mono ha.le hmn)
   · exact continuant_replicate_strictMono_of_pos ha.le hm hmn
+
 /-- Pointwise monotonicity in the digit `a` for constant-digit continuants. -/
 theorem continuant_replicate_mono_digit {a b : R} (ha : 0 ≤ a) (hab : a ≤ b) (k : ℕ) :
     continuant (List.replicate k a) ≤ continuant (List.replicate k b) := by
@@ -180,6 +203,7 @@ def ramharterMaxWord : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → List ℕ
   | 1, a, p => List.replicate (p 0) (a 0)
   | k + 2, a, p => a (k + 1) :: (ramharterMaxWord (k + 1) a p).reverse ++
       List.replicate (p (k + 1) - 1) (a (k + 1))
+
 /-- Recursive defining equation for `GenContFract.ramharterMaxWord`. -/
 theorem ramharterMaxWord_def (s : ℕ) (a p : ℕ → ℕ) : ramharterMaxWord s a p =
     match s with
@@ -188,16 +212,20 @@ theorem ramharterMaxWord_def (s : ℕ) (a p : ℕ → ℕ) : ramharterMaxWord s 
     | k + 2 => a (k + 1) :: (ramharterMaxWord (k + 1) a p).reverse ++
         List.replicate (p (k + 1) - 1) (a (k + 1)) := by
   cases s with | zero => rfl | succ k => cases k <;> rfl
+
 /-- `ramharterMaxWord 0 a p` is empty. -/
 @[simp, grind =] theorem ramharterMaxWord_zero (a p : ℕ → ℕ) :
     ramharterMaxWord 0 a p = [] := by rfl
+
 /-- `ramharterMaxWord 1 a p` is `List.replicate (p 0) (a 0)`. -/
 @[simp, grind =] theorem ramharterMaxWord_one (a p : ℕ → ℕ) :
     ramharterMaxWord 1 a p = List.replicate (p 0) (a 0) := by rfl
+
 /-- Two-step recursion for `ramharterMaxWord (k + 2) a p`. -/
 @[simp, grind =] theorem ramharterMaxWord_add_two (k : ℕ) (a p : ℕ → ℕ) :
     ramharterMaxWord (k + 2) a p = a (k + 1) :: (ramharterMaxWord (k + 1) a p).reverse ++
       List.replicate (p (k + 1) - 1) (a (k + 1)) := by rfl
+
 /-- Every entry of `ramharterMaxWord s a p` is `a i` for some `i < s`. -/
 theorem exists_index_of_mem_ramharterMaxWord {s : ℕ} {a p : ℕ → ℕ} {x : ℕ}
     (hx : x ∈ ramharterMaxWord s a p) : ∃ i < s, a i = x := by
@@ -208,10 +236,12 @@ theorem exists_index_of_mem_ramharterMaxWord {s : ℕ} {a p : ℕ → ℕ} {x : 
         List.mem_reverse, List.mem_replicate] at hx
       rcases hx with rfl | hx | ⟨_, rfl⟩ <;> [exact ⟨m + 1, by omega, rfl⟩;
         (obtain ⟨i, hi, rfl⟩ := ih hx; exact ⟨i, by omega, rfl⟩); exact ⟨m + 1, by omega, rfl⟩]
+
 private lemma coe_finRange_eq_range (s : ℕ) :
     (do let a ← List.finRange s; pure (a : ℕ)) = List.range s := by
   change (List.finRange s).flatMap (fun i : Fin s ↦ [(i : ℕ)]) = List.range s
   rw [← List.map_eq_flatMap]; apply List.ext_getElem <;> simp
+
 /-- When `∀ i, 0 < i → i < s → 1 ≤ p i`, `ramharterMaxWord s a p` is a permutation of
 `(List.finRange s).flatMap fun i ↦ List.replicate (p i) (a i)`. -/
 theorem ramharterMaxWord_perm {s : ℕ} {a p : ℕ → ℕ} (hp : ∀ i, 0 < i → i < s → 1 ≤ p i) :
@@ -229,6 +259,7 @@ theorem ramharterMaxWord_perm {s : ℕ} {a p : ℕ → ℕ} (hp : ∀ i, 0 < i �
       simpa [hrep, List.cons_append] using (List.perm_middle (a := a (m + 1))
         (l₁ := (ramharterMaxWord (m + 1) a p).reverse)
         (l₂ := List.replicate (p (m + 1) - 1) (a (m + 1)))).symm
+
 /-- If `∀ i < s, 1 ≤ a i` and `∀ i < s, 1 ≤ p i`, all entries of `ramharterMaxWord s a p` are
 at least `1`. -/
 theorem one_le_mem_ramharterMaxWord {s : ℕ} {a p : ℕ → ℕ}
@@ -243,26 +274,37 @@ end RamharterWord
 
 section RamharterExtremal
 private def toZ (l : List ℕ) : List ℤ := l.map (Nat.castRingHom ℤ)
+
 private lemma toZ_nil : toZ [] = [] := rfl
+
 private lemma toZ_cons (x : ℕ) (xs : List ℕ) : toZ (x :: xs) = (x : ℤ) :: toZ xs := rfl
+
 private lemma toZ_singleton (x : ℕ) : toZ [x] = [(x : ℤ)] := rfl
+
 private lemma toZ_append (u v : List ℕ) : toZ (u ++ v) = toZ u ++ toZ v := List.map_append
+
 private lemma toZ_reverse (u : List ℕ) : toZ u.reverse = (toZ u).reverse := List.map_reverse
+
 private lemma toZ_replicate (n a : ℕ) : toZ (List.replicate n a) = List.replicate n (a : ℤ) := by
   simp [toZ]
+
 private lemma continuant_toZ (l : List ℕ) : continuant (toZ l) = ((continuant l : ℕ) : ℤ) :=
   (map_continuant (Nat.castRingHom ℤ) l).symm
+
 private lemma mem_toZ {l : List ℕ} {P : ℤ → Prop} (h : ∀ x ∈ l, P (x : ℤ)) : ∀ y ∈ toZ l, P y :=
   fun _ hy ↦ by rcases List.mem_map.mp hy with ⟨x, hx, rfl⟩; exact h x hx
+
 private lemma continuant_ctx_reverse (P M S : List ℕ) :
     continuant (P ++ M ++ S) = continuant (S.reverse ++ M.reverse ++ P.reverse) := by
   rw [← continuant_reverse (P ++ M ++ S)]; simp [List.reverse_append, List.append_assoc]
+
 private lemma continuantMatrix_one_one_le_one_zero {l : List ℤ} (hl : ∀ x ∈ l, (1 : ℤ) ≤ x)
     (hne : l ≠ []) : continuantMatrix l 1 1 ≤ continuantMatrix l 1 0 := by
   cases l with | nil => exact absurd rfl hne | cons a _ =>
     rw [continuantMatrix_one_zero, continuantMatrix_cons, Matrix.mul_apply, Fin.sum_univ_two]
     simp only [simpStepMatrix_one_zero, simpStepMatrix_one_one, one_mul, zero_mul, add_zero]
     exact continuantMatrix_zero_one_le fun x hx ↦ hl x (List.mem_cons_of_mem a hx)
+
 private lemma continuantMatrix_zero_one_lt_of_ne {l : List ℤ} (hl : ∀ x ∈ l, (1 : ℤ) ≤ x)
     (hne : l ≠ [1]) : continuantMatrix l 0 1 < continuant l := by
   rcases l.eq_nil_or_concat with rfl | ⟨u, z, rfl⟩
@@ -271,10 +313,12 @@ private lemma continuantMatrix_zero_one_lt_of_ne {l : List ℤ} (hl : ∀ x ∈ 
     · subst hu; have := hl z (by simp); have hz1 : z ≠ 1 := fun h ↦ hne (by simp [h])
       simp only [List.nil_append, continuant_nil, continuant_singleton]; omega
     · exact continuant_lt_concat (hl z (by simp)) hu fun x hx ↦ hl x (by simp [hx])
+
 private lemma continuantMatrix_zero_one_pos {l : List ℤ} (hl : ∀ x ∈ l, (1 : ℤ) ≤ x)
     (hne : l ≠ []) : 0 < continuantMatrix l 0 1 := by
   rw [continuantMatrix_zero_one_eq_dropLast hne]
   exact continuant_pos fun x hx ↦ hl x (List.dropLast_subset l hx)
+
 private lemma continuant_ge_mul_zero_one {l : List ℤ} {m : ℤ} (hl : ∀ x ∈ l, m ≤ x)
     (hl1 : ∀ x ∈ l, (1 : ℤ) ≤ x) : m * continuantMatrix l 0 1 ≤ continuant l := by
   rcases l.eq_nil_or_concat with rfl | ⟨u, z, rfl⟩
@@ -285,9 +329,11 @@ private lemma continuant_ge_mul_zero_one {l : List ℤ} {m : ℤ} (hl : ∀ x �
       have h0 : ∀ x ∈ u, (0 : ℤ) ≤ x := fun x hx ↦ zero_le_one.trans (hl1 x (by simp [hx]))
       have := continuant_nonneg fun x hx ↦ h0 x (List.dropLast_subset u hx)
       nlinarith [hl z (by simp), continuant_nonneg h0]
+
 private lemma continuantMatrix_one_zero_eq_reverse {l : List ℤ} :
     continuantMatrix l 1 0 = continuantMatrix l.reverse 0 1 := by
   rw [← transpose_continuantMatrix l, Matrix.transpose_apply]
+
 private lemma splitDet_pos_of_gt_lt {x y : List ℤ} {b c : ℤ} (hx : ∀ a ∈ x, (1 : ℤ) ≤ a)
     (hy : ∀ a ∈ y, (1 : ℤ) ≤ a) (hbc : b < c) (hgap : b + 1 < c ∨ y ≠ [1]) :
     0 < splitDet (x ++ [c]) (b :: y) := by
@@ -303,6 +349,7 @@ private lemma splitDet_pos_of_gt_lt {x y : List ℤ} {b c : ℤ} (hx : ∀ a ∈
       exact continuantMatrix_zero_one_lt_of_ne (fun a ha ↦ hy a (List.mem_reverse.mp ha))
         fun h ↦ hyn (by simpa using congrArg List.reverse h)
     nlinarith
+
 private lemma splitDet_ctx_cons_pos {a : ℤ} {P S : List ℤ} (ha : 1 ≤ a)
     (hP : ∀ x ∈ P, a < x) (hS : ∀ y ∈ S, (2 : ℤ) ≤ y) : 0 < splitDet P (a :: S) := by
   have hS1 : ∀ y ∈ S, (1 : ℤ) ≤ y := fun y hy ↦ by linarith [hS y hy]
@@ -311,12 +358,14 @@ private lemma splitDet_ctx_cons_pos {a : ℤ} {P S : List ℤ} (ha : 1 ≤ a)
   · rw [List.concat_eq_append]; exact splitDet_pos_of_gt_lt
       (fun x hx ↦ by linarith [hP x (by simp [hx])]) hS1 (hP p (by simp))
       (Or.inr fun h ↦ by have := hS 1 (h ▸ List.mem_cons_self); omega)
+
 private lemma splitDet_ctx_concat_neg {a : ℤ} {P S : List ℤ} (ha : 1 ≤ a)
     (hP : ∀ x ∈ P, (2 : ℤ) ≤ x) (hS : ∀ y ∈ S, a < y) : splitDet (P ++ [a]) S < 0 := by
   rw [show splitDet (P ++ [a]) S = -splitDet S.reverse (a :: P.reverse) by
     simpa [List.reverse_append] using splitDet_reverse S.reverse (a :: P.reverse)]
   linarith [splitDet_ctx_cons_pos ha (fun x hx ↦ hS x (List.mem_reverse.mp hx))
     (fun y hy ↦ hP y (List.mem_reverse.mp hy))]
+
 private lemma revDelta_neg_of_lt {b z : ℤ} {W : List ℤ} (hbz : b < z)
     (hW : ∀ x ∈ W, (1 : ℤ) ≤ x) : revDelta (b :: W ++ [z]) < 0 := by
   have := continuant_pos hW; rw [revDelta_def, List.cons_append, continuantMatrix_cons,
@@ -328,6 +377,7 @@ private lemma revDelta_neg_of_lt {b z : ℤ} {W : List ℤ} (hbz : b < z)
   · subst hWe; simp [hbz]
   · have := continuantMatrix_one_zero_le hW
     have := continuantMatrix_zero_one_pos hW hWe; nlinarith
+
 private lemma strip_prefix_eq (c : ℕ) :
     ∀ L : List ℕ, ∃ r B, L = List.replicate r c ++ B ∧ (B = [] ∨ B.head? ≠ some c)
   | [] => ⟨0, [], rfl, Or.inl rfl⟩
@@ -336,6 +386,7 @@ private lemma strip_prefix_eq (c : ℕ) :
     · obtain ⟨r, B, hL, hB⟩ := strip_prefix_eq c xs
       exact ⟨r + 1, B, by rw [hx, List.replicate_succ, List.cons_append, hL], hB⟩
     · exact ⟨0, x :: xs, rfl, Or.inr (by simp [hx])⟩
+
 private lemma strip_ends_eq (c : ℕ) (M : List ℕ) : ∃ u v M₀,
     M = List.replicate u c ++ M₀ ++ List.replicate v c ∧
       (M₀ = [] ∨ (M₀.head? ≠ some c ∧ M₀.getLast? ≠ some c)) := by
@@ -349,6 +400,7 @@ private lemma strip_ends_eq (c : ℕ) (M : List ℕ) : ∃ u v M₀,
     · exact Or.inl rfl
     · exact Or.inr ⟨fun h ↦ hRhead (by rw [hR', List.head?_append, h]; rfl),
         by rwa [List.getLast?_reverse]⟩
+
 private lemma split_first_run (c : ℕ) : ∀ L : List ℕ, c ∈ L →
     ∃ A r B, L = A ++ List.replicate (r + 1) c ++ B ∧ c ∉ A ∧ (B = [] ∨ B.head? ≠ some c)
   | [], h => absurd h List.not_mem_nil
@@ -360,12 +412,14 @@ private lemma split_first_run (c : ℕ) : ∀ L : List ℕ, c ∈ L →
     · obtain ⟨A, r, B, hL, hA, hB⟩ := split_first_run c xs
         ((List.mem_cons.mp h).resolve_left (Ne.symm hx))
       exact ⟨x :: A, r, B, by rw [hL]; simp [List.append_assoc], by simp [Ne.symm hx, hA], hB⟩
+
 private lemma continuant_lt_reverse_sub {x m y : List ℕ}
     (h : revDelta (toZ m) * splitDet (toZ x) (toZ y) < 0) :
     continuant (x ++ m ++ y) < continuant (x ++ m.reverse ++ y) := by
   have hsub := continuant_subword_reverse_sub (toZ x) (toZ m) (toZ y)
   rw [← toZ_reverse, ← toZ_append, ← toZ_append, ← toZ_append, ← toZ_append, continuant_toZ,
     continuant_toZ] at hsub; omega
+
 private lemma stepA_improve_left {c : ℕ} (hc : 2 ≤ c) {P S M M₀ : List ℕ} {u v : ℕ}
     (hP : ∀ x ∈ P, c < x) (hS : ∀ x ∈ S, c < x)
     (hM : M = List.replicate u c ++ M₀ ++ List.replicate v c)
@@ -433,6 +487,7 @@ private lemma stepA_improve_left {c : ℕ} (hc : 2 ≤ c) {P S M M₀ : List ℕ
     rw [show P ++ M ++ S = x ++ m ++ y by rw [hM, hsplit]; simp only [x, m, y, List.append_assoc],
       show P ++ M₁ ++ S = x ++ m.reverse ++ y by simp only [M₁, x, y, List.append_assoc]]
     exact continuant_lt_reverse_sub (mul_neg_of_neg_of_pos hrev_neg hctx_pos)
+
 private lemma stepA_improve {c : ℕ} (hc : 2 ≤ c) {P S M : List ℕ}
     (hP : ∀ x ∈ P, c < x) (hS : ∀ x ∈ S, c < x) (hM1 : ∀ x ∈ M, 1 ≤ x) (hMc : ∀ x ∈ M, x ≤ c)
     (hnot : ¬ ∃ u v M', M = List.replicate u c ++ M' ++ List.replicate v c ∧ c ∉ M') :
@@ -456,21 +511,27 @@ private lemma stepA_improve {c : ℕ} (hc : 2 ≤ c) {P S M : List ℕ}
     refine ⟨M₁'.reverse, (List.reverse_perm _).trans (hperm.trans (List.reverse_perm _)), ?_⟩
     rw [continuant_ctx_reverse P M S, continuant_ctx_reverse P M₁'.reverse S, List.reverse_reverse]
     exact hlt
+
 private def repSeq (a : ℤ) : ℕ → ℤ | 0 => 0 | k + 1 => continuant (List.replicate k a)
+
 private lemma repSeq_add_two (a : ℤ) (k : ℕ) :
     repSeq a (k + 2) = a * repSeq a (k + 1) + repSeq a k := by
   cases k <;> simp [repSeq, List.replicate_succ]
+
 private lemma repSeq_pos {a : ℤ} (ha : 1 ≤ a) : ∀ {k}, 1 ≤ k → 1 ≤ repSeq a k
   | 0, hk => by omega | k + 1, _ => continuant_replicate_pos ha k
+
 private lemma repSeq_strictMono {a : ℤ} (ha : 2 ≤ a) : StrictMono (repSeq a) := fun m n hmn ↦ by
   cases m with
   | zero => exact repSeq_pos (by omega) hmn
   | succ _ => obtain ⟨n', rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ n)
               exact continuant_replicate_strictMono (by omega : (1 : ℤ) < a) (by omega)
+
 private lemma repSeq_rec_sub {a : ℤ} {k : ℕ} (hk : 2 ≤ k) :
     repSeq a k = a * repSeq a (k - 1) + repSeq a (k - 2) := by
   have h := repSeq_add_two a (k - 2)
   rwa [show k - 2 + 2 = k by omega, show k - 2 + 1 = k - 1 by omega] at h
+
 private lemma simpStepMatrix_pow_entries (a : ℤ) (k : ℕ) :
     (simpStepMatrix a ^ k) 0 0 = repSeq a (k + 1) ∧ (simpStepMatrix a ^ k) 0 1 = repSeq a k ∧
     (simpStepMatrix a ^ k) 1 0 = repSeq a k ∧
@@ -480,6 +541,7 @@ private lemma simpStepMatrix_pow_entries (a : ℤ) (k : ℕ) :
   · cases k <;> simp [repSeq, continuantMatrix_replicate_one_zero]
   · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
     cases m <;> simp [repSeq, continuantMatrix_replicate_one_one]
+
 private lemma repSeq_add_sub_one (a : ℤ) {u v : ℕ} (hu : 1 ≤ u) (hv : 1 ≤ v) :
     repSeq a u * repSeq a v + repSeq a (u - 1) * repSeq a (v - 1) = repSeq a (u + v - 1) := by
   have hmul := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℤ ↦ M 1 1)
@@ -488,8 +550,10 @@ private lemma repSeq_add_sub_one (a : ℤ) {u v : ℕ} (hu : 1 ≤ u) (hv : 1 �
   have huE := simpStepMatrix_pow_entries a u; have hvE := simpStepMatrix_pow_entries a v
   rw [huE.2.2.1, huE.2.2.2 hu, hvE.2.1, hvE.2.2.2 hv,
     (simpStepMatrix_pow_entries a (u + v)).2.2.2 (by omega)] at hmul; exact hmul
+
 private def stepInv (a : ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => 0 | 0, 1 => 1 | 1, 0 => 1 | 1, 1 => -a
+
 private lemma pow_mul_stepInv_mul_pow (a : ℤ) {u v n : ℕ} (huv : u + v = n) (hn : 1 ≤ n) :
     simpStepMatrix a ^ u * stepInv a * simpStepMatrix a ^ v = simpStepMatrix a ^ (n - 1) := by
   have hm1 : simpStepMatrix a * stepInv a = 1 := by
@@ -502,10 +566,12 @@ private lemma pow_mul_stepInv_mul_pow (a : ℤ) {u v n : ℕ} (huv : u + v = n) 
             congr 1; omega
   | succ u' => rw [pow_succ, Matrix.mul_assoc (simpStepMatrix a ^ u'), hm1, Matrix.mul_one,
                  ← pow_add]; congr 1; omega
+
 private lemma mat_sandwich_zero_zero (L M R : Matrix (Fin 2) (Fin 2) ℤ) (a : ℤ) :
     (L * M * R) 0 0 = M 0 0 * (L * R) 0 0 + M 0 1 * (L * stepInv a * R) 0 0 +
       (M 1 0 - M 0 1) * (L 0 1 * R 0 0) + (M 1 1 + a * M 0 1 - M 0 0) * (L 0 1 * R 1 0) := by
   simp [Matrix.mul_apply, Fin.sum_univ_two, stepInv]; ring
+
 private lemma stepB_eval_diff (P S M' : List ℤ) (a : ℤ) {n u v u' v' : ℕ}
     (hn : 1 ≤ n) (huv : u + v = n) (huv' : u' + v' = n) :
     let Pm := continuantMatrix P; let Sm := continuantMatrix S; let Mm := continuantMatrix M'
@@ -532,6 +598,7 @@ private lemma stepB_eval_diff (P S M' : List ℤ) (a : ℤ) {n u v u' v' : ℕ}
         rw [Matrix.mul_assoc Pm, Matrix.mul_assoc Pm, ← Matrix.mul_assoc (A ^ k1 * stepInv a),
           pow_mul_stepInv_mul_pow a hk hn, Matrix.mul_assoc]]
   rw [heval u v huv, heval u' v' huv']; ring
+
 private lemma stepB_coeffs_bounds {M' : List ℤ} {a : ℤ} (hne : M' ≠ [])
     (h1 : ∀ x ∈ M', (1 : ℤ) ≤ x) (ha : ∀ x ∈ M', x < a) :
     0 < continuantMatrix M' 1 1 + a * continuantMatrix M' 0 1 - continuantMatrix M' 0 0 ∧
@@ -576,6 +643,7 @@ private lemma stepB_coeffs_bounds {M' : List ℤ} {a : ℤ} (hne : M' ≠ [])
             ((b * Dm 0 0 + Dm 1 0) * z + (b * Dm 0 1 + Dm 1 1)) := by nlinarith
         have hdiff : Dm 0 0 * z + Dm 0 1 - (b * Dm 0 0 + Dm 1 0) ≤ (a - 1) * Dm 0 0 := by nlinarith
         exact ⟨by linarith, hdiff.trans (mul_le_mul_of_nonneg_left hpos (by linarith))⟩
+
 private lemma stepB_linComb_pos {a p0 p1 q0 q1 r0 r1 r2 : ℤ}
     (ha : 2 ≤ a) (hp0 : 1 ≤ p0) (hp1 : 0 ≤ p1) (hp : (a + 1) * p1 ≤ p0)
     (hq0 : 1 ≤ q0) (hq1 : 0 ≤ q1) (hq : (a + 1) * q1 ≤ q0)
@@ -592,6 +660,7 @@ private lemma stepB_linComb_pos {a p0 p1 q0 q1 r0 r1 r2 : ℤ}
   linarith [show p0 * (q0 * r1 + q1 * r0) - p1 * (q0 * (a * r1 + r0) + q1 * r1) =
     ((p0 - (a + 1) * p1) * q0 + (p0 - p1) * q1) * r0 +
       ((p0 - a * p1) * q0 - p1 * q1) * (r1 - r0) by ring]
+
 private lemma stepB_v0_pos {a p0 p1 q0 q1 α β r : ℤ}
     (ha : 2 ≤ a) (hp0 : 1 ≤ p0) (hp1 : 0 ≤ p1) (hp : (a + 1) * p1 ≤ p0)
     (hq0 : 1 ≤ q0) (hq1 : 0 ≤ q1) (hq : (a + 1) * q1 ≤ q0)
@@ -620,6 +689,7 @@ private lemma stepB_v0_pos {a p0 p1 q0 q1 α β r : ℤ}
           (mul_pos (mul_pos (by linarith) hpa) h0)
     have := mul_le_mul_of_nonpos_right hβ (mul_nonpos_of_nonpos_of_nonneg hfn.le hr.le)
     nlinarith [mul_pos (mul_pos hα hcomb) hr]
+
 private lemma continuant_cast_ge_mul {L : List ℕ} {a : ℕ} (hL : ∀ x ∈ L, a < x) :
     1 ≤ continuant (toZ L) ∧ 0 ≤ continuantMatrix (toZ L) 0 1 ∧
       ((a : ℤ) + 1) * continuantMatrix (toZ L) 0 1 ≤ continuant (toZ L) := by
@@ -629,6 +699,7 @@ private lemma continuant_cast_ge_mul {L : List ℕ} {a : ℕ} (hL : ∀ x ∈ L,
     continuant_ge_mul_zero_one (m := (a : ℤ) + 1)
       (mem_toZ fun x hx ↦ by exact_mod_cast (by linarith [hL x hx] : a + 1 ≤ x)) h1⟩
   rw [continuant_toZ]; exact_mod_cast one_le_continuant fun x hx ↦ show 1 ≤ x by linarith [hL x hx]
+
 private lemma stepB_improve_of_le {a : ℕ} (ha : 2 ≤ a) {P S M' : List ℕ}
     (hP : ∀ x ∈ P, a < x) (hS : ∀ x ∈ S, a < x) (hM'ne : M' ≠ []) (hM'1 : ∀ x ∈ M', 1 ≤ x)
     (hM'a : ∀ x ∈ M', x < a) (hCB : continuantMatrix (toZ M') 0 1 ≤ continuantMatrix (toZ M') 1 0)
@@ -728,6 +799,7 @@ private lemma stepB_improve_of_le {a : ℕ} (ha : 2 ≤ a) {P S M' : List ℕ}
           (hlin (hrep_nn _) (hrep_mono (by omega)) (repSeq_rec_sub (by omega : 2 ≤ v))) using 1
         ring
       exact add_pos_of_nonneg_of_pos (mul_nonneg hbeta_nn hf.le) (mul_pos hpos_alpha hg)
+
 private lemma stepB_improve {a : ℕ} (ha : 2 ≤ a) {P S M' : List ℕ}
     (hP : ∀ x ∈ P, a < x) (hS : ∀ x ∈ S, a < x) (hM'ne : M' ≠ []) (hM'1 : ∀ x ∈ M', 1 ≤ x)
     (hM'a : ∀ x ∈ M', x < a) {n u v : ℕ} (hn : 2 ≤ n) (huv : u + v = n) (hne : u ≠ 1 ∧ v ≠ 1) :
@@ -748,16 +820,19 @@ private lemma stepB_improve {a : ℕ} (ha : 2 ≤ a) {P S M' : List ℕ}
     rw [← continuant_reverse (P ++ List.replicate u a ++ M' ++ List.replicate v a ++ S),
       ← continuant_reverse (P ++ List.replicate (n - 1) a ++ M' ++ [a] ++ S)]
     simpa [List.reverse_append, List.append_assoc] using hlt
+
 private lemma revDelta_sandwich_same {a : ℤ} (W : List ℤ) :
     revDelta (a :: W ++ [a]) = -revDelta W := by
   rw [revDelta_def, revDelta_def, List.cons_append, continuantMatrix_cons, continuantMatrix_append,
     continuantMatrix_singleton, ← Matrix.mul_assoc]
   simp [Matrix.mul_apply, Fin.sum_univ_two]; ring
+
 private lemma perm_replicate_sandwich {u₁ v₁ u₂ v₂ : ℕ} (h : u₁ + v₁ = u₂ + v₂) (c : ℕ)
     (M' : List ℕ) : (List.replicate u₁ c ++ M' ++ List.replicate v₁ c).Perm
       (List.replicate u₂ c ++ M' ++ List.replicate v₂ c) := by
   rw [List.perm_iff_count]; intro x; simp only [List.count_append, List.count_replicate]
   split_ifs <;> omega
+
 private lemma stepC_ctx_neg_left {c m : ℕ} (hc : 2 ≤ c) (hm1 : 1 ≤ m) (hm2 : m ≠ 2)
     {P S : List ℕ} (hP : ∀ x ∈ P, c < x) (hS : ∀ x ∈ S, c < x) :
     splitDet (toZ (P ++ [c])) (toZ (List.replicate (m - 1) c ++ S)) < 0 := by
@@ -776,6 +851,7 @@ private lemma stepC_ctx_neg_left {c m : ℕ} (hc : 2 ≤ c) (hm1 : 1 ≤ m) (hm2
     have hpos := splitDet_ctx_cons_pos (a := (c : ℤ)) (by omega)
       (mem_toZ fun x hx ↦ by exact_mod_cast hP x hx) hS2
     rw [← toZ_cons, ← List.cons_append, ← List.replicate_succ] at hpos; linarith
+
 private lemma stepC_revDelta_pos {c m : ℕ} (hm1 : 1 ≤ m) (hm2 : m ≠ 2) {N : List ℕ}
     (hNne : N ≠ []) (hN : ∀ x ∈ N, 1 ≤ x ∧ x < c) :
     0 < revDelta (toZ (c :: N ++ List.replicate (m - 1) c)) := by
@@ -802,11 +878,13 @@ private lemma stepC_revDelta_pos {c m : ℕ} (hm1 : 1 ≤ m) (hm2 : m ≠ 2) {N 
         exact_mod_cast (by omega : 1 ≤ x)
     have hneg := revDelta_neg_of_lt (Int.ofNat_lt.mpr (hN b List.mem_cons_self).2) hW1
     rw [toZ_append] at hneg; linarith
+
 private lemma filter_bne_rep_sand (u v c : ℕ) (M : List ℕ) (h : c ∉ M) :
     (List.replicate u c ++ M ++ List.replicate v c).filter (· != c) = M := by
   rw [List.filter_append, List.filter_append, List.filter_replicate, List.filter_replicate]
   simp only [bne_self_eq_false, Bool.false_eq_true, ite_false, List.nil_append, List.append_nil]
   rw [List.filter_eq_self]; exact fun x hx ↦ bne_iff_ne.mpr fun hxc ↦ h (hxc ▸ hx)
+
 private def RamharterProp (k : ℕ) (a p : ℕ → ℕ) : Prop :=
   ∀ P S M : List ℕ, (∀ x ∈ P, a (k - 1) < x) → (∀ x ∈ S, a (k - 1) < x) →
     M.Perm (ramharterMaxWord k a p) →
@@ -817,6 +895,7 @@ private def RamharterProp (k : ℕ) (a p : ℕ → ℕ) : Prop :=
       continuant (P ++ M ++ S) ≤ continuant (P ++ ramharterMaxWord k a p ++ S) ∧
       (continuant (P ++ M ++ S) = continuant (P ++ ramharterMaxWord k a p ++ S) →
         M = ramharterMaxWord k a p))
+
 private lemma ramharterProp_neg {k : ℕ} {a p : ℕ → ℕ} (ih : RamharterProp k a p)
     {P' S' M' : List ℕ} (hP' : ∀ x ∈ P', a (k - 1) < x) (hS' : ∀ x ∈ S', a (k - 1) < x)
     (hM' : M'.Perm (ramharterMaxWord k a p)) (hneg : splitDet (toZ P') (toZ S') < 0) :
@@ -831,6 +910,7 @@ private lemma ramharterProp_neg {k : ℕ} {a p : ℕ → ℕ} (ih : RamharterPro
   rw [continuant_ctx_reverse P' M' S',
     continuant_ctx_reverse P' (ramharterMaxWord k a p).reverse S', List.reverse_reverse]
   exact ⟨hle, fun h ↦ by simpa using congrArg List.reverse (heq h)⟩
+
 private lemma ramharter_max_char {s k' : ℕ} (hk2 : k' + 2 ≤ s) {a p : ℕ → ℕ}
     (ha_mono : StrictMonoOn a (Set.Iio s)) (ha_pos : ∀ i < s, 1 ≤ a i)
     (hp : ∀ i < s, 1 ≤ p i) (ih : RamharterProp (k' + 1) a p) {P S L : List ℕ}
@@ -966,6 +1046,7 @@ private lemma ramharter_max_char {s k' : ℕ} (hk2 : k' + 2 ≤ s) {a p : ℕ �
     subst hu1; obtain rfl : v = m - 1 := by omega
     have hM'eq := hleft_eq hM'W (by simpa [rep] using hsplit_max huv_eq rfl rfl) (Or.inr hpos)
     rw [hM'eq, hW'_eq]; simp [rep, W]
+
 private lemma ramharter_extremal_aux {s : ℕ} {a p : ℕ → ℕ}
     (ha_mono : StrictMonoOn a (Set.Iio s)) (ha_pos : ∀ i < s, 1 ≤ a i)
     (hp : ∀ i < s, 1 ≤ p i) : ∀ k : ℕ, 1 ≤ k → k ≤ s → RamharterProp k a p := by
@@ -1035,12 +1116,14 @@ theorem continuant_le_continuant_append {R : Type*} [Semiring R] [PartialOrder R
   have hv0 : ∀ x ∈ v, 0 ≤ x := fun x hx ↦ zero_le_one.trans (hv x hx)
   simpa using (mul_le_mul_of_nonneg_left (one_le_continuant hu) (continuant_nonneg hv0)).trans
     (continuant_mul_continuant_le_append hv0 fun x hx ↦ zero_le_one.trans (hu x hx))
+
 private lemma count_range_flatMap_replicate (s : ℕ) (a f : ℕ → ℕ) (x : ℕ) :
     ((List.range s).flatMap fun i ↦ List.replicate (f i) (a i)).count x =
       ∑ i ∈ Finset.range s, if a i = x then f i else 0 := by
   induction s with | zero => simp | succ k ih =>
     rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.count_append,
       Finset.sum_range_succ, ih, List.count_replicate]; by_cases h : a k = x <;> simp [h]
+
 /-- **Sub-multiset Ramharter bound**: if every entry of `v` equals `a i` for some `i < s` and
 every `a i` (`i < s`) appears at most `p i` times in `v`, then
 `continuant v ≤ continuant (ramharterMaxWord s a p)`. -/
@@ -1074,6 +1157,7 @@ theorem continuant_le_ramharterMaxWord_of_count_le {s : ℕ} {a p : ℕ → ℕ}
     exact (continuant_le_continuant_append
       (fun x hx ↦ by obtain ⟨i, hi, rfl⟩ := hv_mem x hx; exact ha_pos i hi) hu1).trans
       (continuant_le_continuant_ramharterMaxWord hs ha_mono ha_pos hp hperm)
+
 /-- **Block upper bound for Ramharter's maximizing word**: for `1 ≤ s`, positive digits
 `1 ≤ a i`, and multiplicities `1 ≤ p i`, `K(ramharterMaxWord s a p)` is bounded above by
 `2 ^ (2 * s - 1) * (∏ i ∈ Finset.range s, a i) * ∏ i ∈ Finset.range s, K(a_i^{p_i - 1})`. -/
@@ -1124,6 +1208,7 @@ theorem ramharterMaxWord_witness_three :
   refine ⟨by simp, by simp, continuant_le_continuant_ramharterMaxWord (by omega)
     (fun x _ y _ hxy ↦ by omega) (fun i _ ↦ by omega) (fun i _ ↦ by omega) ?_⟩
   rw [show ramharterMaxWord 3 (· + 1) (fun _ ↦ 2) = [3, 2, 1, 1, 2, 3] by simp]; decide
+
 /-- Concrete positive witness at `s = 4`, `a i = i + 1`, `p = (1, 2, 1, 2)`:
 `ramharterMaxWord` evaluates to `[4, 2, 1, 2, 3, 4]` with continuant `507`. -/
 theorem ramharterMaxWord_witness_four :
@@ -1135,6 +1220,7 @@ theorem ramharterMaxWord_witness_four :
     (fun i hi ↦ by rcases i with _ | _ | _ | _ <;> simp_all) ?_⟩
   rw [show ramharterMaxWord 4 (· + 1) (fun | 0 => 1 | 1 => 2 | 2 => 1 | _ => 2) =
     [4, 2, 1, 2, 3, 4] by simp]; decide
+
 /-- **Sharpness of `1 ≤ p i` in `ramharterMaxWord_perm`**: setting `p 1 = 0` at `s = 2` breaks
 the multiset permutation identity. -/
 theorem exists_ramharterMaxWord_perm_fail :
@@ -1142,6 +1228,7 @@ theorem exists_ramharterMaxWord_perm_fail :
       ((List.finRange s).flatMap fun i ↦ List.replicate (p i) (a i)) := by
   refine ⟨2, (· + 1), fun | 0 => 1 | _ => 0, fun h ↦ ?_⟩
   rw [coe_finRange_eq_range] at h; have hlen := h.length_eq; simp [List.range_succ] at hlen
+
 /-- **Sharpness of `1 ≤` in `continuant_le_continuant_append`**: appending `0` (`a 0 = 0`)
 breaks prefix-append monotonicity (`K([2, 0]) = 1 < 2 = K([2])`). -/
 theorem exists_continuant_append_fail_of_zero :

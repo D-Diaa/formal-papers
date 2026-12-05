@@ -56,46 +56,56 @@ open scoped ComplexOrder Topology
 /-- The `k`-th real Dirichlet--Taylor coefficient `(k!)⁻¹ * Re(L((log)^k a, c))` of `a` at `c`. -/
 noncomputable def dirichletTaylorCoeff (a : ℕ → ℂ) (c : ℝ) (k : ℕ) : ℝ :=
   (k.factorial : ℝ)⁻¹ * (LSeries (LSeries.logMul^[k] a) (c : ℂ)).re
+
 /-- Defining formula for `dirichletTaylorCoeff`. -/
 theorem dirichletTaylorCoeff_def (a : ℕ → ℂ) (c : ℝ) (k : ℕ) : dirichletTaylorCoeff a c k =
       (k.factorial : ℝ)⁻¹ * (LSeries (LSeries.logMul^[k] a) (c : ℂ)).re := rfl
+
 /-- The reflected Dirichlet--Taylor series `w ↦ ∑' k, dirichletTaylorCoeff a c k * w ^ k`. -/
 noncomputable def reflectedDirichletTaylor (a : ℕ → ℂ) (c : ℝ) (w : ℂ) : ℂ :=
   ∑' k : ℕ, (dirichletTaylorCoeff a c k : ℂ) * w ^ k
+
 /-- Defining formula for `reflectedDirichletTaylor`. -/
 theorem reflectedDirichletTaylor_def (a : ℕ → ℂ) (c : ℝ) (w : ℂ) :
     reflectedDirichletTaylor a c w = ∑' k : ℕ, (dirichletTaylorCoeff a c k : ℂ) * w ^ k := rfl
+
 private lemma logPowMul_zero_seq : ∀ k : ℕ, LSeries.logMul^[k] (0 : ℕ → ℂ) = 0
   | 0 => rfl
   | k + 1 => by
     rw [Function.iterate_succ_apply', logPowMul_zero_seq k]
     ext n
     simp [LSeries.logMul]
+
 /-- All Dirichlet--Taylor coefficients of the zero sequence vanish. -/
 @[simp]
 theorem dirichletTaylorCoeff_zero_seq (c : ℝ) (k : ℕ) : dirichletTaylorCoeff 0 c k = 0 := by
   rw [dirichletTaylorCoeff_def, logPowMul_zero_seq k, LSeries_zero, Pi.zero_apply, zero_re,
     mul_zero]
+
 /-- The reflected Dirichlet--Taylor series of the zero sequence vanishes identically. -/
 @[simp]
 theorem reflectedDirichletTaylor_zero_seq (c : ℝ) (w : ℂ) : reflectedDirichletTaylor 0 c w = 0 := by
   simp [reflectedDirichletTaylor_def]
+
 /-- At `w = 0`, `reflectedDirichletTaylor a c 0` evaluates to `(LSeries a c).re`. -/
 @[simp] theorem reflectedDirichletTaylor_apply_zero (a : ℕ → ℂ) (c : ℝ) :
     reflectedDirichletTaylor a c 0 = ((LSeries a (c : ℂ)).re : ℂ) := by
   rw [reflectedDirichletTaylor_def, tsum_eq_single 0]
   · simp [dirichletTaylorCoeff_def]
   · exact fun k hk ↦ by rw [zero_pow hk, mul_zero]
+
 private lemma logMul_delta_eq_zero : LSeries.logMul LSeries.delta = 0 := by
   ext n
   rcases eq_or_ne n 1 with rfl | hn
   · simp [LSeries.logMul]
   · simp [LSeries.logMul, LSeries.delta, hn]
+
 /-- Concrete producer (`k = 0`): `dirichletTaylorCoeff LSeries.delta c 0 = 1`. -/
 @[simp]
 theorem dirichletTaylorCoeff_delta_zero (c : ℝ) : dirichletTaylorCoeff LSeries.delta c 0 = 1 := by
   rw [dirichletTaylorCoeff_def, Function.iterate_zero_apply, congrFun LSeries_delta (c : ℂ)]
   simp
+
 /-- Concrete producer: `reflectedDirichletTaylor LSeries.delta c` equals `1` everywhere on `ℂ`. -/
 @[simp] theorem reflectedDirichletTaylor_delta (c : ℝ) (w : ℂ) :
     reflectedDirichletTaylor LSeries.delta c w = 1 := by
@@ -107,6 +117,7 @@ theorem dirichletTaylorCoeff_delta_zero (c : ℝ) : dirichletTaylorCoeff LSeries
       rw [Function.iterate_succ_apply, logMul_delta_eq_zero, logPowMul_zero_seq m]
     rw [dirichletTaylorCoeff_def, hiter, LSeries_zero, Pi.zero_apply, zero_re, mul_zero,
       Complex.ofReal_zero, zero_mul]
+
 private lemma lSeries_logPowMul_nonneg_of_lt {a : ℕ → ℂ} (ha : 0 ≤ a) {c : ℝ}
     (hc : LSeries.abscissaOfAbsConv a < c) (k : ℕ) :
     0 ≤ LSeries (LSeries.logMul^[k] a) (c : ℂ) := by
@@ -115,11 +126,13 @@ private lemma lSeries_logPowMul_nonneg_of_lt {a : ℕ → ℂ} (ha : 0 ≤ a) {c
     rw [LSeries_iteratedDeriv k (by simpa using hc), ← mul_assoc, ← pow_add,
       Even.neg_one_pow ⟨k, rfl⟩, one_mul]]
   exact LSeries.iteratedDeriv_alternating ha hc k
+
 /-- Nonnegativity of `dirichletTaylorCoeff a c k` when `0 ≤ a` and `abscissaOfAbsConv a < c`. -/
 theorem dirichletTaylorCoeff_nonneg {a : ℕ → ℂ} (ha : 0 ≤ a) {c : ℝ}
     (hc : LSeries.abscissaOfAbsConv a < c) (k : ℕ) : 0 ≤ dirichletTaylorCoeff a c k := by
   rw [dirichletTaylorCoeff_def]
   exact mul_nonneg (by positivity) (Complex.le_def.mp (lSeries_logPowMul_nonneg_of_lt ha hc k)).1
+
 private lemma dirichletTaylorCoeff_term_eq {a : ℕ → ℂ} (ha : 0 ≤ a) {c : ℝ}
     (hc : LSeries.abscissaOfAbsConv a < c) (w : ℂ) (k : ℕ) :
     (dirichletTaylorCoeff a c k : ℂ) * w ^ k = (k.factorial : ℂ)⁻¹ *
@@ -141,6 +154,7 @@ private lemma dirichletTaylorCoeff_term_eq {a : ℕ → ℂ} (ha : 0 ≤ a) {c :
           push_cast
           ring
     _ = (k.factorial : ℂ)⁻¹ * ((-1 : ℂ) ^ k * (lk : ℂ)) * (-w) ^ k := by ring
+
 /-- On `Metric.ball 0 (c - σ)` (`abscissaOfAbsConv a ≤ σ`, `0 ≤ a`), the reflected Taylor series
 sums to `LSeries a (c - w)`. -/
 theorem hasSum_reflectedDirichletTaylor_on_ball {a : ℕ → ℂ} (ha : 0 ≤ a) {σ c : ℝ}
@@ -155,6 +169,7 @@ theorem hasSum_reflectedDirichletTaylor_on_ball {a : ℕ → ℂ} (ha : 0 ≤ a)
     exact hnorm
   exact (PowerSeries.hasSum_taylorSeries_lSeries_on_ball habs hz).congr_fun fun k ↦
     dirichletTaylorCoeff_term_eq ha habsc w k
+
 /-- On `Metric.ball 0 (c - σ)`, `reflectedDirichletTaylor a c w = LSeries a (c - w)`. -/
 theorem reflectedDirichletTaylor_eq_lSeries_sub {a : ℕ → ℂ} (ha : 0 ≤ a) {σ c : ℝ}
     (habs : LSeries.abscissaOfAbsConv a ≤ (σ : EReal)) {w : ℂ}
@@ -162,11 +177,13 @@ theorem reflectedDirichletTaylor_eq_lSeries_sub {a : ℕ → ℂ} (ha : 0 ≤ a)
     reflectedDirichletTaylor a c w = LSeries a ((c : ℂ) - w) :=
   (reflectedDirichletTaylor_def a c w).trans
     (hasSum_reflectedDirichletTaylor_on_ball ha habs hw).tsum_eq
+
 private lemma norm_sub_ofReal_sub_eq (c σ : ℝ) (w : ℂ) :
     ‖(c : ℂ) - w - (σ : ℂ)‖ = ‖w - ((c - σ : ℝ) : ℂ)‖ := by
   rw [show (c : ℂ) - w - (σ : ℂ) = -(w - ((c - σ : ℝ) : ℂ)) by
     push_cast
     ring, norm_neg]
+
 /-- **Equivalence of Open-Disk Analytic Extension and Reflected Power-Series Continuation**: for `0
 ≤ a` and `abscissaOfAbsConv a ≤ σ < c`, `LSeries a` admits a holomorphic extension to an open disk
 around `σ` iff `reflectedDirichletTaylor a c` continues analytically across `c - σ`. -/
@@ -252,6 +269,7 @@ theorem exists_ball_analyticExtension_iff_reflected_continuation {a : ℕ → �
       rw [hGeq hsV, reflectedDirichletTaylor_eq_lSeries_sub ha habs hsV.1, sub_sub_cancel]
     exact fun s hs_b hs_re ↦
       hF_an.eqOn_of_preconnected_of_eventuallyEq hL_an hUconn hs₀U hev ⟨hs_b, hs_re⟩
+
 /-- **Master Landau Real-Singularity & Exact Taylor-Radius Theorem**: for `0 ≤ a` with finite
 abscissa `abscissaOfAbsConv a = σ`, `abscissaOfConv a = σ`, `LSeries a` has no analytic extension
 across `σ`, and at every real center `c > σ` its Taylor series converges on `Metric.ball c (c -
@@ -277,6 +295,7 @@ theorem master_landau_real_singularity_and_taylor_radius {a : ℕ → ℂ} (ha :
         exact tsum_congr fun k ↦ by rw [dirichletTaylorCoeff_def]
       rw [href]
       exact PowerSeries.not_hasAnalyticContinuationAcross_reflected_lSeries ha habs hc⟩
+
 /-- Ordinary-abscissa form of the Master Landau Real-Singularity & Exact Taylor-Radius Theorem. -/
 theorem master_landau_of_abscissaOfConv {a : ℕ → ℂ} (ha : 0 ≤ a) {σ : ℝ}
     (hconv : TauCeti.LSeries.abscissaOfConv a = (σ : EReal)) :
@@ -291,6 +310,7 @@ theorem master_landau_of_abscissaOfConv {a : ℕ → ℂ} (ha : 0 ≤ a) {σ : �
   have hmain := master_landau_real_singularity_and_taylor_radius ha habs
   exact ⟨habs, TauCeti.LSeries.landau_of_abscissaOfConv (fun n _ ↦ ha n) hconv,
     hmain.2.2.1, hmain.2.2.2.1, hmain.2.2.2.2⟩
+
 /-- Meromorphic pole-order theorem at `abscissaOfConv a = σ` (`0 ≤ a`). -/
 theorem meromorphicOrderAt_lt_zero_of_abscissaOfConv {a : ℕ → ℂ} (ha : 0 ≤ a) {σ r : ℝ}
     (hconv : TauCeti.LSeries.abscissaOfConv a = (σ : EReal)) (hr : 0 < r) {F : ℂ → ℂ}
@@ -299,6 +319,7 @@ theorem meromorphicOrderAt_lt_zero_of_abscissaOfConv {a : ℕ → ℂ} (ha : 0 �
     meromorphicOrderAt F (σ : ℂ) < 0 :=
   TauCeti.LSeries.meromorphicOrderAt_lt_zero_of_eq_LSeries ha
     ((Abscissa.abscissaOfConv_eq_abscissaOfAbsConv ha).symm.trans hconv) hr hF hFeq
+
 /-- **Real-Twist Equivariance of Landau Singularities & Taylor Radii**. -/
 theorem landau_taylor_realTwist {a : ℕ → ℂ} (ha : 0 ≤ a) {σ : ℝ}
     (habs : LSeries.abscissaOfAbsConv a = (σ : EReal)) (δ : ℝ) :
@@ -321,6 +342,7 @@ theorem landau_taylor_realTwist {a : ℕ → ℂ} (ha : 0 ≤ a) {σ : ℝ}
   refine ⟨hm.1, htw_abs, hm.2.1, fun hz ↦ ?_, hm.2.2.2.1, hm.2.2.2.2⟩
   rw [← Abscissa.LSeries_realTwist]
   exact hm.2.2.1 hz
+
 /-- **Power-Dilation Equivariance of Landau Singularities & Taylor Radii**. -/
 theorem landau_taylor_powerStretch {m : ℕ} (hm : 1 ≤ m) {a : ℕ → ℂ} (ha : 0 ≤ a) {σ : ℝ}
     (habs : LSeries.abscissaOfAbsConv a = (σ : EReal)) :
@@ -342,6 +364,7 @@ theorem landau_taylor_powerStretch {m : ℕ} (hm : 1 ≤ m) {a : ℕ → ℂ} (h
   refine ⟨hm'.1, hst_abs, hm'.2.1, fun hz ↦ ?_, hm'.2.2.2.1, hm'.2.2.2.2⟩
   rw [← Abscissa.LSeries_powerStretch hm]
   exact hm'.2.2.1 hz
+
 /-- **Nonnegative Convolution Landau Singularity & Product Taylor-Radius Synthesis**. -/
 theorem landau_taylor_convolution {a b : ℕ → ℂ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (ha_pos : ∃ n ≥ 1, 0 < (a n).re) (hb_pos : ∃ m ≥ 1, 0 < (b m).re)
@@ -384,10 +407,12 @@ theorem landau_taylor_convolution {a b : ℕ → ℂ} (ha : 0 ≤ a) (hb : 0 ≤
 private lemma convolution_apply (f g : ℕ → ℂ) (n : ℕ) :
     LSeries.convolution f g n = ∑ p ∈ n.divisorsAntidiagonal, f p.1 * g p.2 :=
   congrFun (LSeries.convolution_def f g) n
+
 private lemma convPow_zero_of_ne_one (b : ℕ → ℂ) {n : ℕ} (hn : n ≠ 1) :
     DirichletExp.convPow b 0 n = 0 := by
   rw [DirichletExp.convPow_zero]
   exact ite_eq_right hn
+
 private lemma convPow_pos_congr_of_le {b₁ b₂ : ℕ → ℂ}
     (hb₁₀ : b₁ 0 = 0) (hb₁₁ : b₁ 1 = 0) (hb₂₀ : b₂ 0 = 0) (hb₂₁ : b₂ 1 = 0) (k : ℕ) :
     ∀ {n : ℕ}, (∀ m < n, b₁ m = b₂ m) →
@@ -422,6 +447,7 @@ private lemma convPow_pos_congr_of_le {b₁ b₂ : ℕ → ℂ}
         have hp1_ge : 2 ≤ p.1 := by omega
         have hp2_ge : 2 ≤ p.2 := by omega
         rw [ih hlt p.1 (by nlinarith), hlt p.2 (by nlinarith)]
+
 /-- **Injectivity of `DirichletExp.dirichletExp` (Uniqueness of the Dirichlet Logarithm)**: two
 sequences vanishing at `0` and `1` with identical formal Dirichlet exponentials are equal. -/
 theorem dirichletExp_injective {b₁ b₂ : ℕ → ℂ}
@@ -448,6 +474,7 @@ theorem dirichletExp_injective {b₁ b₂ : ℕ → ℂ}
       rw [htail, DirichletExp.convPow_one hb₁₀, DirichletExp.convPow_one hb₂₀,
         convPow_zero_of_ne_one b₁ hn1, convPow_zero_of_ne_one b₂ hn1] at hexp
       simpa using hexp
+
 /-- **Power-Dilation Convolution Homomorphism**: for `1 ≤ m`, `Abscissa.powerStretch m` commutes
 with Dirichlet convolution. -/
 theorem powerStretch_convolution {m : ℕ} (hm : 1 ≤ m) (a b : ℕ → ℂ) :
@@ -504,6 +531,7 @@ theorem powerStretch_convolution {m : ℕ} (hm : 1 ≤ m) (a b : ℕ → ℂ) :
         rw [Abscissa.powerStretch_of_not_exists_pow h2, mul_zero]
     · push Not at h1
       rw [Abscissa.powerStretch_of_not_exists_pow h1, zero_mul]
+
 private lemma powerStretch_delta_eq {m : ℕ} (hm : 1 ≤ m) :
     Abscissa.powerStretch m LSeries.delta = LSeries.delta := by
   have hm0 : m ≠ 0 := Nat.pos_iff_ne_zero.mp hm
@@ -518,6 +546,7 @@ private lemma powerStretch_delta_eq {m : ℕ} (hm : 1 ≤ m) :
     have hn1 : n ≠ 1 := fun h1 ↦ hex 1 ((one_pow m).trans h1.symm)
     rw [Abscissa.powerStretch_of_not_exists_pow hex]
     simp [LSeries.delta, hn1]
+
 private lemma powerStretch_convPow {m : ℕ} (hm : 1 ≤ m) (b : ℕ → ℂ) :
     ∀ k : ℕ, Abscissa.powerStretch m (DirichletExp.convPow b k) =
       DirichletExp.convPow (Abscissa.powerStretch m b) k
@@ -525,6 +554,7 @@ private lemma powerStretch_convPow {m : ℕ} (hm : 1 ≤ m) (b : ℕ → ℂ) :
   | k + 1 => by
     rw [DirichletExp.convPow_succ, DirichletExp.convPow_succ, powerStretch_convolution hm,
       powerStretch_convPow hm b k]
+
 /-- **Power-Dilation Intertwining of `dirichletExp`**: for `1 ≤ m` and `b 1 = 0`, stretching
 `dirichletExp b` by `m` equals `dirichletExp (powerStretch m b)`. -/
 theorem powerStretch_dirichletExp {m : ℕ} (hm : 1 ≤ m) {b : ℕ → ℂ} (hb₁ : b 1 = 0) :
@@ -543,6 +573,7 @@ theorem powerStretch_dirichletExp {m : ℕ} (hm : 1 ≤ m) {b : ℕ → ℂ} (hb
     rw [Abscissa.powerStretch_of_not_exists_pow hex, DirichletExp.dirichletExp_of_ne_zero _ hn0]
     refine (Finset.sum_eq_zero fun k _ ↦ ?_).symm
     rw [← powerStretch_convPow hm b k, Abscissa.powerStretch_of_not_exists_pow hex, mul_zero]
+
 /-- **Abscissa Coincidence & Half-Plane Exponential Identity for `dirichletExp`**: for `0 ≤ b` with
 `b 0 = 0` and `b 1 = 0`, `abscissaOfConv (dirichletExp b) = abscissaOfAbsConv b = abscissaOfConv b`
 and `LSeries (dirichletExp b) s = Complex.exp (LSeries b s)` on `abscissaOfAbsConv b < s.re`. -/
@@ -557,6 +588,7 @@ theorem abscissaOfConv_dirichletExp_eq {b : ℕ → ℂ} (hb : 0 ≤ b) (hb₀ :
       DirichletExp.abscissaOfAbsConv_dirichletExp_eq hb hb₀ hb₁]
   exact ⟨hconv, hconv.trans (Abscissa.abscissaOfConv_eq_abscissaOfAbsConv hb).symm, fun hs ↦
     DirichletExp.LSeries_dirichletExp hb₀ hb₁ (LSeriesSummable_of_abscissaOfAbsConv_lt_re hs)⟩
+
 /-- **Meromorphic Pole Theorem for `exp (LSeries b s)`**: if `0 ≤ b`, `b 0 = 0`, `b 1 = 0`,
 `abscissaOfAbsConv b = σ`, and `F` is meromorphic at `σ` agreeing with `Complex.exp (LSeries b s)`
 for `s ∈ Metric.ball σ r` with `σ < s.re`, then `meromorphicOrderAt F σ < 0`. -/
@@ -570,6 +602,7 @@ theorem meromorphicOrderAt_lt_zero_of_eq_exp_lSeries {b : ℕ → ℂ} (hb : 0 �
     (DirichletExp.dirichletExp_nonneg hb) hexp_abs hr hF fun s hs hs_re ↦ ?_
   have habs_lt : LSeries.abscissaOfAbsConv b < s.re := habs.trans_lt (by exact_mod_cast hs_re)
   rw [hFeq s hs hs_re, ← (abscissaOfConv_dirichletExp_eq hb hb₀ hb₁).2.2 habs_lt]
+
 /-- **Landau Real-Singularity Obstruction for `exp (LSeries b s)`**: if `0 ≤ b`, `b 0 = 0`, `b 1 =
 0`, and `abscissaOfAbsConv b = σ`, then neither `dirichletExp b` nor `s ↦ exp (LSeries b s)` admits
 an analytic extension across `s = σ`. -/
@@ -585,6 +618,7 @@ theorem not_exists_analyticExtension_exp_lSeries {b : ℕ → ℂ} (hb : 0 ≤ b
   exact not_le_of_gt
     (meromorphicOrderAt_lt_zero_of_eq_exp_lSeries hb hb₀ hb₁ habs hr hAn.meromorphicAt hFeq)
     hAn.meromorphicOrderAt_nonneg
+
 /-- Half-plane Landau abscissa bound for `Complex.exp (LSeries b s)` (`0 ≤ b`, `b 0 = b 1 = 0`). -/
 theorem abscissaOfAbsConv_le_of_differentiableOn_eq_exp_lSeries {b : ℕ → ℂ} (hb : 0 ≤ b)
     (hb₀ : b 0 = 0) (hb₁ : b 1 = 0) (hfin : LSeries.abscissaOfAbsConv b ≠ ⊤)
@@ -597,6 +631,7 @@ theorem abscissaOfAbsConv_le_of_differentiableOn_eq_exp_lSeries {b : ℕ → ℂ
     (DirichletExp.dirichletExp_nonneg hb) (hexp_eq.symm ▸ hfin) hF (σ₀ := σ₀) fun s hs hs_abs ↦ ?_
   have hs_b : LSeries.abscissaOfAbsConv b < s.re := hexp_eq ▸ hs_abs
   rw [hFeq s hs hs_b, ← (abscissaOfConv_dirichletExp_eq hb hb₀ hb₁).2.2 hs_b]
+
 /-- **Prime-First-Power Exponential Abscissa Theorem (`s = 1`)**: if `0 ≤ b`, `b 0 = b 1 = 0`, and
 `κ ≤ (b p).re` (`κ > 0`) for primes `p ∉ S`, then `dirichletExp b` diverges at `1`. -/
 theorem exp_prime_first_power_abscissa {b : ℕ → ℂ} (hb : 0 ≤ b) (hb₀ : b 0 = 0) (hb₁ : b 1 = 0)
@@ -610,6 +645,7 @@ theorem exp_prime_first_power_abscissa {b : ℕ → ℂ} (hb : 0 ≤ b) (hb₀ :
     exact PrimeDivergence.one_le_abscissaOfAbsConv_of_prime_re_le hb hκ S hprime
   exact ⟨fun hs ↦ hnot_b ((DirichletExp.LSeriesSummable_dirichletExp_iff hb hb₀ hb₁ 1).mp hs), habs,
     by rwa [Abscissa.abscissaOfConv_eq_abscissaOfAbsConv (DirichletExp.dirichletExp_nonneg hb)]⟩
+
 /-- **Universal Cubic-Newton Exponential Abscissa Theorem (`s = 1 / 3`)**: local dominance over `w₀
 * cubicNewtonEnergy (α p) (β p)` (`w₀ > 0`, `p ∉ S`) forces divergence of `dirichletExp b` at `s =
 1 / 3` and `1 / 3 ≤ abscissaOfAbsConv (dirichletExp b) = abscissaOfConv (dirichletExp b)`. -/
@@ -656,6 +692,7 @@ theorem ne_zero_of_exp_newton_doublePole_cancel_on_conv {b : ℕ → ℂ} {P₁ 
     hσ₁ hσ₀ (fun s hs₀ hs_abs ↦ ?_) hG₁ hG₂ hP₁ hP₂ hH₁ hH₂ himp
   have hs_b : LSeries.abscissaOfAbsConv b < s.re := habs_eq ▸ hs_abs
   rw [(abscissaOfConv_dirichletExp_eq hb hb₀ hb₁).2.2 hs_b, hexp s hs₀ hs_b]
+
 /-- **Master Exponential Double-Pole Newton--Landau Non-Vanishing Theorem**: turnkey synthesis of
 `DirichletExp`, `PrimeDivergence`, and `PoleCancel` on `{s : ℂ | σ₀ < s.re}`. -/
 theorem ne_zero_of_exp_newton_doublePole_cancel {b : ℕ → ℂ} {P₁ P₂ G₁ G₂ H₁ H₂ : ℂ → ℂ}
@@ -673,6 +710,7 @@ theorem ne_zero_of_exp_newton_doublePole_cancel {b : ℕ → ℂ} {P₁ P₂ G�
     (himp : H₁ (σ₀ : ℂ) = 0 → H₂ (σ₀ : ℂ) = 0) : H₁ (σ₀ : ℂ) ≠ 0 :=
   ne_zero_of_exp_newton_doublePole_cancel_on_conv hb hb₀ hb₁ hfin hw₀ S α β hloc hσ₁ hσ₀
     (fun s hs _ ↦ hexp s hs) hG₁ hG₂ hP₁ hP₂ hH₁ hH₂ himp
+
 /-- Convergence-domain Shifted-Schwarz Double-Pole Newton--Landau Non-Vanishing Theorem. -/
 theorem ne_zero_of_exp_newton_doublePole_cancel_shiftedConj_on_conv {b : ℕ → ℂ}
     {P₁ P₂ G₁ G₂ L : ℂ → ℂ} {w₀ σ₁ σ₀ t : ℝ} (hb : 0 ≤ b) (hb₀ : b 0 = 0) (hb₁ : b 1 = 0)
@@ -692,6 +730,7 @@ theorem ne_zero_of_exp_newton_doublePole_cancel_shiftedConj_on_conv {b : ℕ →
   exact ne_zero_of_exp_newton_doublePole_cancel_on_conv hb hb₀ hb₁ hfin hw₀ S α β hloc hσ₁ hσ₀
     hexp hG₁ hG₂ hP₁ hP₂ hshift (PoleCancel.differentiableOn_shiftedConj_halfPlane t hL)
     fun h0 ↦ by rw [PoleCancel.shiftedConj_ofReal, h0, map_zero]
+
 /-- **Master Exponential Shifted-Schwarz Double-Pole Newton--Landau Non-Vanishing Theorem**: if
 `exp (LSeries b s) = P₁ s * P₂ s * L (s + I * t) * PoleCancel.shiftedConj L t s` on `σ₀ < s.re`
 (`σ₁ < 1 / 3 ≤ σ₀`), then `L (σ₀ + I * t) ≠ 0`. -/
@@ -709,6 +748,7 @@ theorem ne_zero_of_exp_newton_doublePole_cancel_shiftedConj {b : ℕ → ℂ}
     (hL : DifferentiableOn ℂ L {w : ℂ | σ₁ < w.re}) : L ((σ₀ : ℂ) + I * (t : ℂ)) ≠ 0 :=
   ne_zero_of_exp_newton_doublePole_cancel_shiftedConj_on_conv hb hb₀ hb₁ hfin hw₀ S α β hloc
     hσ₁ hσ₀ (fun s hs _ ↦ hexp s hs) hG₁ hG₂ hP₁ hP₂ hL
+
 /-- Real-axis lower bound for exponential Dirichlet series (`0 ≤ b`, `b 0 = b 1 = 0`,
 `abscissaOfAbsConv b ≤ σ₀ < σ`). -/
 theorem one_le_exp_re_lSeries_of_abscissa_le {b : ℕ → ℂ} (hb : 0 ≤ b) (hb₀ : b 0 = 0)
@@ -718,6 +758,7 @@ theorem one_le_exp_re_lSeries_of_abscissa_le {b : ℕ → ℂ} (hb : 0 ≤ b) (h
   have hlt : LSeries.abscissaOfAbsConv b < (σ : EReal) := habs.trans_lt (by exact_mod_cast hσ)
   have heq := DirichletExp.re_LSeries_dirichletExp_eq_exp hb hb₀ hb₁ hlt
   exact ⟨heq, heq ▸ DirichletExp.one_le_re_LSeries_dirichletExp hb hb₀ hb₁ hlt⟩
+
 /-- **Master Exponential Pole-Zero Dominance Edge Non-Vanishing Theorem (`p₁ + p₂ < q`)**. -/
 theorem ne_zero_of_exp_pole_zero_dominance {b : ℕ → ℂ} {Z R F S : ℂ → ℂ} {σ₀ t : ℝ}
     {p₁ p₂ q r : ℕ} (hb : 0 ≤ b) (hb₀ : b 0 = 0) (hb₁ : b 1 = 0)
@@ -731,6 +772,7 @@ theorem ne_zero_of_exp_pole_zero_dominance {b : ℕ → ℂ} {Z R F S : ℂ → 
   refine PoleCancel.ne_zero_of_pole_zero_dominance (r := r) hdom ?_ hZ hR hF hS
   filter_upwards [self_mem_nhdsWithin] with σ (hσ : σ₀ < σ)
   exact (one_le_exp_re_lSeries_of_abscissa_le hb hb₀ hb₁ habs hσ).2.trans (hbound σ hσ)
+
 /-- **Master Exponential `2-4-1-2` Rankin Edge Non-Vanishing Criterion**. -/
 theorem ne_zero_of_exp_twoFourOneTwo {b : ℕ → ℂ} {Z F R X : ℂ → ℂ} {σ₀ t : ℝ}
     (hb : 0 ≤ b) (hb₀ : b 0 = 0) (hb₁ : b 1 = 0)
@@ -747,6 +789,7 @@ theorem ne_zero_of_exp_twoFourOneTwo {b : ℕ → ℂ} {Z F R X : ℂ → ℂ} {
   rw [show Z σ ^ 2 * R σ ^ 1 * F ((σ : ℂ) + I * (t : ℂ)) ^ 4 * X ((σ : ℂ) + 2 * I * (t : ℂ)) ^ 2 =
     Z σ ^ 2 * F ((σ : ℂ) + I * (t : ℂ)) ^ 4 * R σ * X ((σ : ℂ) + 2 * I * (t : ℂ)) ^ 2 by ring]
   exact hbound σ hσ
+
 /-- **Master Exponential `1-2-4-1` Rankin--Iwaniec Edge Non-Vanishing Criterion**. -/
 theorem ne_zero_of_exp_oneTwoFourOne {b : ℕ → ℂ} {Z R F S : ℂ → ℂ} {σ₀ t : ℝ}
     (hb : 0 ≤ b) (hb₀ : b 0 = 0) (hb₁ : b 1 = 0)
@@ -777,6 +820,7 @@ private lemma convPow_mul_char {N : ℕ} (χ : DirichletCharacter ℂ N) (b : �
     rw [convPow_mul_char χ b k p.1 hp1, ← (Nat.mem_divisorsAntidiagonal.mp hp).1, Nat.cast_mul,
       map_mul]
     ring
+
 /-- Pointwise factorization `logDirichletCoeff χ n = χ n * logZetaCoeff n`. -/
 theorem logDirichletCoeff_eq_mul_logZetaCoeff {N : ℕ} (χ : DirichletCharacter ℂ N) (n : ℕ) :
     DirichletExp.logDirichletCoeff χ n = χ n * DirichletExp.logZetaCoeff n := by
@@ -799,6 +843,7 @@ theorem logDirichletCoeff_eq_mul_logZetaCoeff {N : ℕ} (χ : DirichletCharacter
           ring,
         DirichletExp.dirichletExp_logZetaCoeff_of_ne_zero hm0, mul_one]
   exact congrFun heq n
+
 private lemma convPow_eq_zero_of_prime_pow_lt {b : ℕ → ℂ} (hb₁ : b 1 = 0) {p : ℕ} (hp : p.Prime) :
     ∀ {k r : ℕ}, r < k → DirichletExp.convPow b k (p ^ r) = 0
   | 0, _, hr => absurd hr (Nat.not_lt_zero _)
@@ -816,6 +861,7 @@ private lemma convPow_eq_zero_of_prime_pow_lt {b : ℕ → ℂ} (hb₁ : b 1 = 0
         dsimp only
         rw [pow_add, ← hq1_eq, ← hq2_eq, hq_prod])
       rw [hq1_eq, convPow_eq_zero_of_prime_pow_lt hb₁ hp (by omega : i < k), zero_mul]
+
 /-- At every prime `p`, `DirichletExp.logZetaCoeff p = 1`. -/
 @[simp] theorem logZetaCoeff_prime {p : ℕ} (hp : p.Prime) : DirichletExp.logZetaCoeff p = 1 := by
   have hexp := DirichletExp.dirichletExp_logZetaCoeff_of_ne_zero hp.ne_zero
@@ -829,6 +875,7 @@ private lemma convPow_eq_zero_of_prime_pow_lt {b : ℕ → ℂ} (hb₁ : b 1 = 0
         (r := 1) (by omega : 1 < k)
       rw [pow_one] at hvan
       rw [hvan, mul_zero]
+
 private lemma sum_divisorsAntidiagonal_prime_pow {p r : ℕ} (hp : p.Prime) (f : ℕ × ℕ → ℂ) :
     ∑ q ∈ (p ^ r).divisorsAntidiagonal, f q =
       ∑ i ∈ Finset.range (r + 1), f (p ^ i, p ^ (r - i)) := by
@@ -847,12 +894,14 @@ private lemma sum_divisorsAntidiagonal_prime_pow {p r : ℕ} (hp : p.Prime) (f :
       rw [pow_add, ← hq1, ← hq2, hq_prod])
     exact ⟨i, Finset.mem_range.mpr (Nat.lt_succ_of_le hi_le),
       Prod.ext hq1.symm ((by omega : j = r - i) ▸ hq2.symm)⟩
+
 private lemma convPow_two_logZeta_prime_sq {p : ℕ} (hp : p.Prime) :
     DirichletExp.convPow DirichletExp.logZetaCoeff 2 (p ^ 2) = 1 := by
   rw [DirichletExp.convPow_succ, DirichletExp.convPow_one DirichletExp.logZetaCoeff_zero,
     convolution_apply, sum_divisorsAntidiagonal_prime_pow hp, Finset.sum_range_succ,
     Finset.sum_range_succ, Finset.sum_range_one]
   simp [logZetaCoeff_prime hp]
+
 /-- At every prime square `p ^ 2`, `DirichletExp.logZetaCoeff (p ^ 2) = 1 / 2`. -/
 @[simp] theorem logZetaCoeff_prime_sq {p : ℕ} (hp : p.Prime) :
     DirichletExp.logZetaCoeff (p ^ 2) = 1 / 2 := by
@@ -870,6 +919,7 @@ private lemma convPow_two_logZeta_prime_sq {p : ℕ} (hp : p.Prime) :
   · intro k hk
     rw [Finset.mem_range, not_lt] at hk
     rw [convPow_eq_zero_of_prime_pow_lt DirichletExp.logZetaCoeff_one hp (r := 2) hk, mul_zero]
+
 /-- At every prime cube `p ^ 3`, `DirichletExp.logZetaCoeff (p ^ 3) = 1 / 3`. -/
 @[simp] theorem logZetaCoeff_prime_cube {p : ℕ} (hp : p.Prime) :
     DirichletExp.logZetaCoeff (p ^ 3) = 1 / 3 := by
@@ -901,6 +951,7 @@ private lemma convPow_two_logZeta_prime_sq {p : ℕ} (hp : p.Prime) :
   · intro k hk
     rw [Finset.mem_range, not_lt] at hk
     rw [convPow_eq_zero_of_prime_pow_lt DirichletExp.logZetaCoeff_one hp (r := 3) hk, mul_zero]
+
 /-- At every prime `p`, `(logZetaCoeff p).re + (logZetaCoeff (p^2)).re + (logZetaCoeff (p^3)).re`
 equals `PrimeDivergence.cubicNewtonEnergy 0 0` (`= 11 / 6`). -/
 theorem logZetaCoeff_prime_cubic_sum_eq_newton {p : ℕ} (hp : p.Prime) :
@@ -909,8 +960,10 @@ theorem logZetaCoeff_prime_cubic_sum_eq_newton {p : ℕ} (hp : p.Prime) :
   rw [logZetaCoeff_prime hp, logZetaCoeff_prime_sq hp, logZetaCoeff_prime_cube hp,
     PrimeDivergence.cubicNewtonEnergy_zero_zero]
   norm_num
+
 private noncomputable def imagTwist (a : ℕ → ℂ) (t : ℝ) (n : ℕ) : ℂ :=
   if n = 0 then 0 else a n * (n : ℂ) ^ (-(I * (t : ℂ)))
+
 private lemma term_imagTwist (a : ℕ → ℂ) (t : ℝ) (s : ℂ) (n : ℕ) :
     LSeries.term (imagTwist a t) s n = LSeries.term a (s + I * (t : ℂ)) n := by
   rcases eq_or_ne n 0 with rfl | hn
@@ -919,14 +972,17 @@ private lemma term_imagTwist (a : ℕ → ℂ) (t : ℝ) (s : ℂ) (n : ℕ) :
     rw [LSeries.term_of_ne_zero hn, LSeries.term_of_ne_zero hn, imagTwist, ite_eq_right hn,
       Complex.cpow_add s (I * (t : ℂ)) hn_c, Complex.cpow_neg, div_eq_mul_inv, div_eq_mul_inv,
       mul_inv, mul_assoc, mul_comm ((n : ℂ) ^ (I * (t : ℂ)))⁻¹]
+
 private lemma LSeries_imagTwist (a : ℕ → ℂ) (t : ℝ) (s : ℂ) :
     LSeries (imagTwist a t) s = LSeries a (s + I * (t : ℂ)) := by
   simp only [LSeries, term_imagTwist]
+
 private lemma norm_natCast_cpow_neg_I_mul {n : ℕ} (hn : n ≠ 0) (t : ℝ) :
     ‖(n : ℂ) ^ (-(I * (t : ℂ)))‖ = 1 := by
   rw [← Complex.ofReal_natCast,
     Complex.norm_cpow_eq_rpow_re_of_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn))]
   simp
+
 private lemma star_natCast_cpow_neg_I_mul (n : ℕ) (t : ℝ) :
     starRingEnd ℂ ((n : ℂ) ^ (-(I * (t : ℂ)))) = (n : ℂ) ^ (I * (t : ℂ)) := by
   have harg : (starRingEnd ℂ (n : ℂ)).arg ≠ Real.pi := by
@@ -934,6 +990,7 @@ private lemma star_natCast_cpow_neg_I_mul (n : ℕ) (t : ℝ) :
       Complex.arg_ofReal_of_nonneg (Nat.cast_nonneg n)]
     exact Real.pi_ne_zero.symm
   simpa using (Complex.cpow_conj (starRingEnd ℂ (n : ℂ)) (-(I * (t : ℂ))) harg).symm
+
 private lemma prime_pow_cpow {p : ℕ} (hp : p.Prime) (k : ℕ) (z : ℂ) :
     ((p ^ k : ℕ) : ℂ) ^ z = ((p : ℂ) ^ z) ^ k := by
   have hp_c : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
@@ -942,6 +999,7 @@ private lemma prime_pow_cpow {p : ℕ} (hp : p.Prime) (k : ℕ) (z : ℂ) :
     Nat.cast_pow, Real.log_pow, Complex.ofReal_mul, Complex.ofReal_natCast]
   congr 1
   ring
+
 /-- **Unconditional Non-Vanishing `L(1 + it, χ) ≠ 0` for Every Non-Principal Dirichlet Character**:
 proved directly via `ne_zero_of_exp_newton_doublePole_cancel_shiftedConj` for all `N ≥ 1`, `χ ≠ 1`,
 and `t : ℝ`. -/
@@ -1120,6 +1178,7 @@ theorem dirichlet_LFunction_one_add_I_mul_ne_zero {N : ℕ} [NeZero N]
     (fun s _ hne ↦ PoleCancel.residueExtension_of_ne riemannZeta (by simpa using hne))
     (fun s _ hne ↦ PoleCancel.residueExtension_of_ne _ (by simpa using hne))
     (DirichletCharacter.differentiable_LFunction hχ₁).differentiableOn
+
 /-- Odd-prime Legendre instantiation via `dirichlet_LFunction_one_add_I_mul_ne_zero`. -/
 theorem quadratic_LFunction_one_ne_zero_odd_prime {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     ∃ χ : DirichletCharacter ℂ p, χ ≠ 1 ∧ χ ^ 2 = 1 ∧ χ.LFunction 1 ≠ 0 := by
@@ -1128,6 +1187,7 @@ theorem quadratic_LFunction_one_ne_zero_odd_prime {p : ℕ} [Fact p.Prime] (hp2 
   have hχ_sq : χ ^ 2 = 1 := MulChar.isQuadratic_iff_sq_eq_one.mp
     ((quadraticChar_isQuadratic (ZMod p)).comp (Int.castRingHom ℂ))
   exact ⟨χ, hχ_ne, hχ_sq, by simpa using dirichlet_LFunction_one_add_I_mul_ne_zero hχ_ne 0⟩
+
 /-- **Unconditional Non-Vanishing `ζ(1 + it) ≠ 0` (`t ≠ 0`) via the Master Exponential `2-4-1-2`
 Engine**: constructs the nonnegative `3-4-2` log-zeta sequence and invokes
 `ne_zero_of_exp_twoFourOneTwo`. -/
@@ -1257,6 +1317,7 @@ theorem riemannZeta_one_add_I_mul_ne_zero_via_exp_twoFourOneTwo {t : ℝ} (ht : 
   simpa using ne_zero_of_exp_twoFourOneTwo hb_nn hb₀ hb₁ habs hbound hZ hZ
     ((differentiableAt_riemannZeta h1_ne).restrictScalars ℝ)
     (differentiableAt_riemannZeta h2_ne).continuousAt
+
 private lemma meromorphicAt_stretched_riemannZeta {m : ℕ} (hm : 1 ≤ m) :
     MeromorphicAt (fun s : ℂ ↦ riemannZeta ((m : ℂ) * s)) (((1 / (m : ℝ) : ℝ) : ℂ)) := by
   have hm_ne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hm)
@@ -1283,6 +1344,7 @@ private lemma meromorphicAt_stretched_riemannZeta {m : ℕ} (hm : 1 ≤ m) :
         show (m : ℂ) * z - 1 = (m : ℂ) * (z - s₀) by rw [mul_sub, hs₀]]
       field_simp [hm_ne]
   exact ⟨2, heq ▸ hH_diff.analyticAt s₀⟩
+
 /-- **Exact Rational Singularity `s = 1 / m` of Stretched Exponential Zeta**: for `1 ≤ m`,
 `powerStretch m (dirichletExp logZetaCoeff)` equals `dirichletExp (powerStretch m logZetaCoeff)`,
 has abscissae `1 / m`, agrees with `riemannZeta (m * s)` on `1 / m < s.re`, admits no analytic
@@ -1317,6 +1379,7 @@ theorem stretched_exp_logZeta_singularity {m : ℕ} (hm : 1 ≤ m) :
   exact ⟨powerStretch_dirichletExp hm DirichletExp.logZetaCoeff_one, hst.1, hst.2.1, hL_eq,
     hst.2.2.1, meromorphicOrderAt_lt_zero_of_abscissaOfConv (Abscissa.powerStretch_nonneg ha_nn)
       hst.1 zero_lt_one (meromorphicAt_stretched_riemannZeta hm) fun s _ hs ↦ (hL_eq hs).symm⟩
+
 /-- **Exact `s = 1 / 3` Landau Singularity of `dirichletExp primeCubeIndicator`**. -/
 theorem exp_primeCubeIndicator_singularity :
     0 ≤ DirichletExp.dirichletExp PrimeDivergence.primeCubeIndicator ∧
@@ -1346,6 +1409,7 @@ theorem exp_primeCubeIndicator_singularity :
     PrimeDivergence.not_LSeriesSummable_primeCubeIndicator_one_third
       ((DirichletExp.LSeriesSummable_dirichletExp_iff hb_nn hb₀ hb₁ (1 / 3 : ℂ)).mp hs),
     hmain.2.1, hmain.2.2.2.2⟩
+
 /-- Exact ordinary abscissa of the alternating eta sequence `PoleCancel.altZetaCoeffs`:
 `TauCeti.LSeries.abscissaOfConv PoleCancel.altZetaCoeffs = 0`. -/
 theorem abscissaOfConv_altZetaCoeffs :
@@ -1371,6 +1435,7 @@ theorem abscissaOfConv_altZetaCoeffs :
     have hone : ((1 : ℝ) : EReal) ≤ ((r + 1 : ℝ) : EReal) := by simpa [EReal.coe_add] using hgap
     rw [EReal.coe_le_coe_iff] at hone
     exact EReal.coe_nonneg.mpr (by linarith)
+
 /-- **Unified Sharpness Contrast (`dirichletExp logZetaCoeff` vs `PoleCancel.altZetaCoeffs`)**:
 nonnegative `dirichletExp logZetaCoeff` has `σ_c = σ_a = 1`, a genuine pole of `ζ(s)` at `s = 1`,
 no analytic extension across `s = 1`, and Taylor divergence at `x ≤ 1` from `c = 2`, whereas signed

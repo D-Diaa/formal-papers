@@ -343,13 +343,18 @@ private noncomputable def karoubiSymmDerivation : Derivation R A (KaroubiOneForm
       BimoduleDerivation.leibniz, map_add, KaroubiOneForms.mk_smul, KaroubiOneForms.mk_op_smul]
 
 private def SymmKaehler : Type _ := Ω[A⁄R]
+
 private noncomputable instance instAddCommGroupSymmKaehler : AddCommGroup (SymmKaehler R A) :=
   inferInstanceAs (AddCommGroup Ω[A⁄R])
+
 private noncomputable instance instModuleGroundSymmKaehler : Module R (SymmKaehler R A) :=
   inferInstanceAs (Module R Ω[A⁄R])
+
 private noncomputable def symmKaehlerOf : Ω[A⁄R] ≃ₗ[R] SymmKaehler R A := LinearEquiv.refl R Ω[A⁄R]
+
 private noncomputable instance instModuleLeftSymmKaehler : Module A (SymmKaehler R A) :=
   inferInstanceAs (Module A Ω[A⁄R])
+
 private noncomputable instance instIsScalarTowerLeftSymmKaehler :
     IsScalarTower R A (SymmKaehler R A) :=
   inferInstanceAs (IsScalarTower R A Ω[A⁄R])

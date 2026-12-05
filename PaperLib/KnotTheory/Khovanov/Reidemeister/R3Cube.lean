@@ -144,11 +144,13 @@ def r3Equiv (isDp : Bool) : Fin n ≃ Fin (m + 3) :=
 def r3Cube (isDp : Bool) : Finset (Fin (m + 3)) ⥤ ModuleCat.{u} R :=
   mapCubeFunctor (r3Equiv D c extEquiv isDp)
     ((r3Code D c isDp).resolutionCube (r3Code_isPlanar D c ht.arcs hD isDp) R j)
+
 /-- Chain-complex isomorphism from `(r3Code D c isDp).resolutionCube` to `r3Cube`. -/
 def r3CubeComplexIso (isDp : Bool) :
     ((r3Code D c isDp).resolutionCube (r3Code_isPlanar D c ht.arcs hD isDp) R j).cubeComplex ≅
       (r3Cube D hD c ht extEquiv R j isDp).cubeComplex :=
   mapCubeFunctorCubeComplexIso (r3Equiv D c extEquiv isDp) _
+
 /-- Vertex subset of `Fin n` corresponding to corner `(a, b, c_bit)` and exterior subset `S`. -/
 def r3Sub (isDp a b c_bit : Bool) (S : Finset (Fin m)) : Finset (Fin n) :=
   (r3Vert m a b c_bit S).map (r3Equiv D c extEquiv isDp).symm.toEmbedding

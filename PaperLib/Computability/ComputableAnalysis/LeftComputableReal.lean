@@ -71,9 +71,12 @@ open Weihrauch
 section LeftAndRightComputable
 
 private abbrev encodeRat (q : ℚ) : ℕ := @Encodable.encode ℚ Primcodable.toEncodable q
+
 private abbrev encodeInt (z : ℤ) : ℕ := @Encodable.encode ℤ Primcodable.toEncodable z
+
 private lemma ofNat_encodeRat (q : ℚ) : Denumerable.ofNat ℚ (encodeRat q) = q :=
   Denumerable.ofNat_encode q
+
 private lemma ofNat_encodeInt (z : ℤ) : Denumerable.ofNat ℤ (encodeInt z) = z :=
   Denumerable.ofNat_encode z
 

@@ -37,12 +37,14 @@ private lemma ofReal_inv_mul_le_of_le_mul {c x : ℝ} {y : ℝ≥0∞} (hc : 0 <
   exact (mul_le_mul_of_nonneg_left h zero_le).trans_eq (by
     rw [← mul_assoc, ← ENNReal.ofReal_mul (inv_nonneg.2 hc.le), inv_mul_cancel₀ hc.ne',
       ENNReal.ofReal_one, one_mul])
+
 private lemma le_ofReal_inv_mul_of_mul_le {c x : ℝ} {y : ℝ≥0∞} (hc : 0 < c) (h : ENNReal.ofReal c *
     y ≤ ENNReal.ofReal x) : y ≤ ENNReal.ofReal (c⁻¹ * x) := by
   rw [ENNReal.ofReal_mul (inv_nonneg.2 hc.le)]
   exact (le_of_eq (by rw [← mul_assoc, ← ENNReal.ofReal_mul (inv_nonneg.2 hc.le),
     inv_mul_cancel₀ hc.ne', ENNReal.ofReal_one, one_mul])).trans
       (mul_le_mul_of_nonneg_left h zero_le)
+
 private lemma subcritical_log_le {A B : ℝ≥0∞} {c θ : ℝ} (h : A ≤ B ^ θ) (hc : 0 < c) :
     (((c * θ : ℝ) : EReal) * (-ENNReal.log B)).toENNReal ≤
       ((c : EReal) * (-ENNReal.log A)).toENNReal := by
@@ -50,17 +52,20 @@ private lemma subcritical_log_le {A B : ℝ≥0∞} {c θ : ℝ} (h : A ≤ B ^ 
   rw [ENNReal.log_rpow, ← mul_neg] at hlog
   have h1 := mul_le_mul_of_nonneg_left hlog (EReal.coe_nonneg.2 hc.le)
   rw [← mul_assoc, ← EReal.coe_mul] at h1; exact EReal.toENNReal_le_toENNReal h1
+
 private lemma supercritical_log_le {A B : ℝ≥0∞} {c θ : ℝ} (h : A ≤ B ^ θ) (hc : 0 < c) :
     ((c : EReal) * ENNReal.log A).toENNReal ≤
       (((c * θ : ℝ) : EReal) * ENNReal.log B).toENNReal := by
   have hlog := ENNReal.log_monotone h; rw [ENNReal.log_rpow] at hlog
   have hmul := mul_le_mul_of_nonneg_left hlog (EReal.coe_nonneg.2 hc.le)
   rw [← mul_assoc, ← EReal.coe_mul] at hmul; exact EReal.toENNReal_le_toENNReal hmul
+
 private lemma renyiDiv_ofReal_eq_sub_one_inv {α : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1) (μ ν : Measure X) :
     renyiDiv (ENNReal.ofReal α) μ ν = ((((1 - α)⁻¹ : ℝ) : EReal) * (-ENNReal.log (hellingerIntegral
     α μ ν))).toENNReal := by
   rw [renyiDiv_ofReal hα₀ hα₁.ne, show ((α - 1)⁻¹ : ℝ) = -((1 - α)⁻¹ : ℝ) by
     rw [← inv_neg, neg_sub], EReal.coe_neg, neg_mul, ← mul_neg]
+
 private lemma renyiDiv_ofReal_eq_ofReal_of_lt_one [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {α : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1) (hne0 : hellingerIntegral α μ ν ≠ 0) : renyiDiv
     (ENNReal.ofReal α) μ ν = ENNReal.ofReal ((1 - α)⁻¹ * (-Real.log (hellingerIntegral α μ
@@ -68,16 +73,19 @@ private lemma renyiDiv_ofReal_eq_ofReal_of_lt_one [IsProbabilityMeasure μ] [IsP
   have htop := ((hellingerIntegral_le_one (μ := μ) (ν := ν) hα₁.le).trans_lt ENNReal.one_lt_top).ne
   rw [renyiDiv_ofReal_eq_sub_one_inv hα₀ hα₁, ENNReal.log_pos_real hne0 htop, ← EReal.coe_neg, ←
     EReal.coe_mul, EReal.real_coe_toENNReal]
+
 private lemma renyiDiv_ofReal_eq_ofReal_of_one_lt [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {α : ℝ} (hα : 1 < α) (htop : hellingerIntegral α μ ν ≠ ∞) : renyiDiv (ENNReal.ofReal α) μ ν =
     ENNReal.ofReal ((α - 1)⁻¹ * Real.log (hellingerIntegral α μ ν).toReal) := by
   have hne0 := (zero_lt_one.trans_le (one_le_hellingerIntegral (μ := μ) (ν := ν) hα)).ne'
   rw [renyiDiv_ofReal (zero_lt_one.trans hα) hα.ne', ENNReal.log_pos_real hne0 htop, ←
     EReal.coe_mul, EReal.real_coe_toENNReal]
+
 private lemma renyiDiv_ofReal_eq_top_of_hellingerIntegral_eq_top {α : ℝ} (hα : 1 < α) (htop :
     hellingerIntegral α μ ν = ∞) : renyiDiv (ENNReal.ofReal α) μ ν = ∞ := by
   rw [renyiDiv_ofReal (zero_lt_one.trans hα) hα.ne', htop, ENNReal.log_top, EReal.coe_mul_top_of_pos
     (inv_pos.2 (sub_pos.2 hα)), EReal.toENNReal_top]
+
 private lemma tilted_klFun_ineq {t α Z : ℝ} (ht : 0 ≤ t) (hα : 0 < α) (hZ : 0 < Z) : 0 ≤ (1 - α) *
     klFun t + t ^ α / Z + t * Real.log Z - (1 - α) - α * t := by
   rcases ht.eq_or_lt with rfl | ht_pos
@@ -89,11 +97,13 @@ private lemma tilted_klFun_ineq {t α Z : ℝ} (ht : 0 ≤ t) (hα : 0 < α) (hZ
       dsimp [u]; rw [← mul_div_assoc, ← Real.rpow_one_add' ht_pos.le (by linarith), add_sub_cancel]
     rw [klFun_apply]; nlinarith [hlog, htu, mul_nonneg ht_pos.le
       (by linarith [Real.log_le_sub_one_of_pos hu] : 0 ≤ u - 1 - Real.log u)]
+
 private lemma lintegral_ofReal_add (ν : Measure X) {f g : X → ℝ} (hf_meas : Measurable f) (hf : ∀ x,
     0 ≤ f x) (hg : ∀ x, 0 ≤ g x) : ∫⁻ x, ENNReal.ofReal (f x + g x) ∂ν = (∫⁻ x, ENNReal.ofReal (f x)
     ∂ν) + ∫⁻ x, ENNReal.ofReal (g x) ∂ν :=
   (lintegral_congr fun x ↦ ENNReal.ofReal_add (hf x) (hg x)).trans
     (lintegral_add_left hf_meas.ennreal_ofReal _)
+
 private lemma lintegral_ofReal_rnDeriv_mul_const [IsProbabilityMeasure μ] [SigmaFinite ν] (hμν : μ ≪
     ν) (c : ℝ) : ∫⁻ x, ENNReal.ofReal ((μ.rnDeriv ν x).toReal * c) ∂ν = ENNReal.ofReal c := by
   have hae : (fun x ↦ ENNReal.ofReal ((μ.rnDeriv ν x).toReal * c)) =ᵐ[ν] fun x ↦ μ.rnDeriv ν x *
@@ -102,6 +112,7 @@ private lemma lintegral_ofReal_rnDeriv_mul_const [IsProbabilityMeasure μ] [Sigm
     rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hx]
   rw [lintegral_congr_ae hae, lintegral_mul_const _ (Measure.measurable_rnDeriv μ ν),
     Measure.lintegral_rnDeriv hμν, measure_univ, one_mul]
+
 private lemma lintegral_ofReal_rnDeriv_linear [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμν
     : μ ≪ ν) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : ∫⁻ x, ENNReal.ofReal ((μ.rnDeriv ν x).toReal * a
     + b) ∂ν = ENNReal.ofReal (a + b) := by
@@ -109,11 +120,13 @@ private lemma lintegral_ofReal_rnDeriv_linear [IsProbabilityMeasure μ] [IsProba
     (by fun_prop) (fun _ ↦ mul_nonneg ENNReal.toReal_nonneg ha) (fun _ ↦ hb),
     lintegral_ofReal_rnDeriv_mul_const hμν a, lintegral_const, measure_univ, mul_one, ←
     ENNReal.ofReal_add ha hb]
+
 private lemma lintegral_const_mul_klFun [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμν : μ ≪
     ν) {c : ℝ} (hc : 0 ≤ c) : ∫⁻ x, ENNReal.ofReal (c * klFun (μ.rnDeriv ν x).toReal) ∂ν =
     ENNReal.ofReal c * klDiv μ ν := by
   rw [klDiv_eq_lintegral_klFun_of_ac hμν, ← lintegral_const_mul _ (by fun_prop)]
   exact lintegral_congr fun _ ↦ ENNReal.ofReal_mul hc
+
 private lemma tilted_klDiv_master [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμν : μ ≪ ν) {r
     : ℝ} (hr : 0 < r) (hZ_pos : 0 < ∫⁻ x, μ.rnDeriv ν x ^ r ∂ν) (hZ_top : ∫⁻ x, μ.rnDeriv ν x ^ r ∂ν
     ≠ ∞) : ENNReal.ofReal (max (r - 1) 0) * klDiv μ ν + ENNReal.ofReal (max (-Real.log (∫⁻ x,
@@ -162,12 +175,14 @@ private lemma tilted_klDiv_master [IsProbabilityMeasure μ] [IsProbabilityMeasur
   have h2 := congrArg ((μ.rnDeriv ν x).toReal * ·) hl_diff
   linarith [tilted_klFun_ineq ENNReal.toReal_nonneg hr hZr_pos (t := (μ.rnDeriv ν x).toReal), h1,
     h2, ha_diff]
+
 private lemma tendsto_renyiDiv_of_tendsto_ofReal {l : Filter ℝ≥0∞} {l' : Filter ℝ} {L : ℝ≥0∞} (hlim
     : Tendsto (fun r : ℝ ↦ renyiDiv (ENNReal.ofReal r) μ ν) l' (nhds L)) (htr : Tendsto
     ENNReal.toReal l l') (hfin : ∀ᶠ α in l, α ≠ ∞) : Tendsto (fun α : ℝ≥0∞ ↦ renyiDiv α μ ν) l (nhds
     L) :=
   (hlim.comp htr).congr' (hfin.mono fun α hα ↦ by
     dsimp only [Function.comp_apply]; rw [ENNReal.ofReal_toReal hα])
+
 private lemma tendsto_renyiDiv_nhdsGT_of_ofReal {a b L : ℝ≥0∞} (hab : a < b) (hb : b ≠ ∞) (hlim :
     Tendsto (fun r : ℝ ↦ renyiDiv (ENNReal.ofReal r) μ ν) (nhdsWithin a.toReal (Set.Ioi a.toReal))
     (nhds L)) : Tendsto (fun α : ℝ≥0∞ ↦ renyiDiv α μ ν) (nhdsWithin a (Set.Ioi a)) (nhds L) := by
@@ -180,6 +195,7 @@ private lemma tendsto_renyiDiv_nhdsGT_of_ofReal {a b L : ℝ≥0∞} (hab : a < 
     exact (ENNReal.toReal_lt_toReal ha (h2.trans (lt_top_iff_ne_top.2 hb)).ne).2 h1
   · filter_upwards [Ioo_mem_nhdsGT hab] with α ⟨_, h2⟩
     exact (h2.trans (lt_top_iff_ne_top.2 hb)).ne
+
 private lemma lintegral_rnDeriv_rpow_interp [IsProbabilityMeasure μ] {r : ℝ}
     (hr : 0 < r) {θ : ℝ} (hθ₀ : 0 < θ) (hθ₁ : 0 < 1 - θ) :
     ∫⁻ x, μ.rnDeriv ν x ^ (θ * r + (1 - θ)) ∂ν ≤ (∫⁻ x, μ.rnDeriv ν x ^ r ∂ν) ^ θ := by
@@ -195,6 +211,7 @@ private lemma lintegral_rnDeriv_rpow_interp [IsProbabilityMeasure μ] {r : ℝ}
     ((Measure.measurable_rnDeriv μ ν).pow_const r).aemeasurable (Measure.measurable_rnDeriv μ
     ν).aemeasurable hθ₀.le hθ₁.le (add_sub_cancel θ 1)).trans ((mul_le_mul_of_nonneg_left hf_le
     zero_le).trans_eq (mul_one _))
+
 private lemma renyiDiv_ofReal_mono_Ioo [IsProbabilityMeasure μ] {α β : ℝ} (hα₀ : 0 < α)
     (hαβ : α < β) (hβ₁ : β < 1) :
     renyiDiv (ENNReal.ofReal α) μ ν ≤ renyiDiv (ENNReal.ofReal β) μ ν := by
@@ -208,6 +225,7 @@ private lemma renyiDiv_ofReal_mono_Ioo [IsProbabilityMeasure μ] {α β : ℝ} (
   rw [renyiDiv_ofReal_eq_sub_one_inv hα₀ (hαβ.trans hβ₁), renyiDiv_ofReal_eq_sub_one_inv hβ₀ hβ₁]
   simpa [show (1 - β)⁻¹ * θ = (1 - α)⁻¹ by dsimp [θ]; field_simp [h1α.ne', h1β.ne']] using
     subcritical_log_le hholder (inv_pos.2 h1β)
+
 private lemma renyiDiv_ofReal_mono_Ioi [IsProbabilityMeasure μ] {α β : ℝ} (hα : 1 < α)
     (hαβ : α < β) : renyiDiv
     (ENNReal.ofReal α) μ ν ≤ renyiDiv (ENNReal.ofReal β) μ ν := by
@@ -288,15 +306,18 @@ theorem tendsto_renyiDiv_ofReal_nhdsGT_zero : Tendsto (fun α : ℝ ↦ renyiDiv
     filter_upwards [Ioo_mem_nhdsGT zero_lt_one, hH.eventually (isOpen_ne.mem_nhds h0)] with α ⟨hα₀,
       hα₁⟩ hα_ne0
     exact (renyiDiv_ofReal_eq_ofReal_of_lt_one hα₀ hα₁ hα_ne0).symm
+
 /-- **Zero-order right-continuity** of `α ↦ renyiDiv α μ ν` along `nhdsWithin 0 (Set.Ioi 0)`. -/
 theorem tendsto_renyiDiv_nhdsGT_zero : Tendsto (fun α : ℝ≥0∞ ↦ renyiDiv α μ ν) (nhdsWithin 0
     (Set.Ioi 0)) (nhds (renyiDiv 0 μ ν)) :=
   tendsto_renyiDiv_nhdsGT_of_ofReal (zero_lt_one : (0 : ℝ≥0∞) < 1) ENNReal.one_ne_top
     (by simpa using tendsto_renyiDiv_ofReal_nhdsGT_zero)
+
 private lemma renyiDiv_zero_le_ofReal {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β < 1) : renyiDiv 0 μ ν ≤
     renyiDiv (ENNReal.ofReal β) μ ν :=
   le_of_tendsto tendsto_renyiDiv_ofReal_nhdsGT_zero
     (by filter_upwards [Ioo_mem_nhdsGT hβ₀] with α hα; exact renyiDiv_ofReal_mono_Ioo hα.1 hα.2 hβ₁)
+
 private lemma renyiDiv_ofReal_le_klDiv {α : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1) : renyiDiv
     (ENNReal.ofReal α) μ ν ≤ klDiv μ ν := by
   by_cases hμν : μ ≪ ν; swap
@@ -318,6 +339,7 @@ private lemma renyiDiv_ofReal_le_klDiv {α : ℝ} (hα₀ : 0 < α) (hα₁ : α
     ENNReal.ofReal_add (neg_nonneg.2 hlog_np) zero_le_one, zero_add, zero_add,
     ENNReal.ofReal_one] at hm; rw [renyiDiv_ofReal_eq_ofReal_of_lt_one hα₀ hα₁ hH_ne0, hZ_eq]
   exact ofReal_inv_mul_le_of_le_mul hc ((ENNReal.add_le_add_iff_right ENNReal.one_ne_top).1 hm)
+
 private lemma klDiv_le_renyiDiv_ofReal {β : ℝ} (hβ : 1 < β) : klDiv μ ν ≤ renyiDiv (ENNReal.ofReal
     β) μ ν := by
   have hc := sub_pos.2 hβ; by_cases hμν : μ ≪ ν; swap
@@ -335,6 +357,7 @@ private lemma klDiv_le_renyiDiv_ofReal {β : ℝ} (hβ : 1 < β) : klDiv μ ν �
     sub_add_cancel, ENNReal.ofReal_add hlog_nn (zero_lt_one.trans hβ).le] at hm
   rw [renyiDiv_ofReal_eq_ofReal_of_one_lt hβ (hZ_eq ▸ hZ_top), hZ_eq]
   exact le_ofReal_inv_mul_of_mul_le hc ((ENNReal.add_le_add_iff_right ENNReal.ofReal_ne_top).1 hm)
+
 private lemma renyiDiv_ofReal_le_maxDiv {α : ℝ} (hα : 1 < α) : renyiDiv (ENNReal.ofReal α) μ ν ≤
     maxDiv μ ν := by
   by_cases hc : maxDiv μ ν = ∞
@@ -358,6 +381,7 @@ private lemma renyiDiv_ofReal_le_maxDiv {α : ℝ} (hα : 1 < α) : renyiDiv (EN
         measure_univ, mul_one])
   rw [renyiDiv_ofReal hα₀ hα.ne']; exact (supercritical_log_le hH_le (inv_pos.2 hsub)).trans_eq
     (by rw [inv_mul_cancel₀ hsub.ne', EReal.coe_one, one_mul, EReal.log_exp, EReal.toENNReal_coe])
+
 /-- **Global order monotonicity**: $\alpha \mapsto D_\alpha(\mu \Vert \nu)$ is monotone. -/
 theorem renyiDiv_mono : Monotone (fun α : ℝ≥0∞ ↦ renyiDiv α μ ν) := by
   intro α β hαβ; dsimp only; rcases eq_or_lt_of_le hαβ with rfl | hlt
@@ -395,9 +419,11 @@ theorem renyiDiv_mono : Monotone (fun α : ℝ≥0∞ ↦ renyiDiv α μ ν) := 
     · rw [hβtop, renyiDiv_top, ← ENNReal.ofReal_toReal hαtop]; exact renyiDiv_ofReal_le_maxDiv hg
     · simpa [ENNReal.ofReal_toReal hαtop, ENNReal.ofReal_toReal hβtop] using
         renyiDiv_ofReal_mono_Ioi hg ((ENNReal.toReal_lt_toReal hαtop hβtop).2 hlt)
+
 /-- Order monotonicity $D_\alpha(\mu \Vert \nu) \le D_\beta(\mu \Vert \nu)$ ($\alpha \le \beta$). -/
 theorem renyiDiv_le_renyiDiv {α β : ℝ≥0∞} (hαβ : α ≤ β) : renyiDiv α μ ν ≤ renyiDiv β μ ν :=
   renyiDiv_mono hαβ
+
 /-- **Subcritical mutual equivalence**: for $0 < \alpha \le \beta < 1$,
 $D_\beta(\mu \Vert \nu) \le \frac{\beta(1 - \alpha)}{\alpha(1 - \beta)} D_\alpha(\mu \Vert \nu)$. -/
 theorem renyiDiv_ofReal_le_mul_renyiDiv_ofReal {α β : ℝ} (hα : 0 < α) (hαβ : α ≤ β) (hβ : β < 1) :
@@ -427,6 +453,7 @@ variable {X : Type*} [MeasurableSpace X] {μ ν : Measure X}
 theorem etvDist_sq_le_two_mul_renyiDiv {α : ℝ≥0∞} (h : 1 ≤ α) :
     etvDist μ ν ^ 2 ≤ 2 * renyiDiv α μ ν := TauCeti.etvDist_sq_le_two_mul_klDiv.trans
   (by rw [← renyiDiv_one]; exact mul_le_mul_of_nonneg_left (renyiDiv_mono h) zero_le)
+
 /-- Bretagnolle–Huber: $(\mathrm{etvDist}(\mu, \nu)/2)^2 + \exp(-D_\alpha(\mu \Vert \nu)) \le 1$. -/
 theorem etvDist_div_two_sq_add_exp_neg_renyiDiv_le_one {α : ℝ≥0∞} (hα : 1 / 2 ≤ α) : (etvDist μ ν /
     2) ^ 2 + EReal.exp (-(renyiDiv α μ ν : EReal)) ≤ 1 := by
@@ -451,6 +478,7 @@ theorem etvDist_div_two_sq_add_exp_neg_renyiDiv_le_one {α : ℝ≥0∞} (hα : 
     (EReal.neg_le_neg_iff.2 (EReal.coe_ennreal_le_coe_ennreal_iff.2 (renyiDiv_mono hα)))
   exact (add_le_add htv_le hexp_le).trans_eq (tsub_add_cancel_of_le ((pow_le_pow_left' ha_le
     2).trans_eq (one_pow 2)))
+
 /-- Subcritical bound ($0 < \alpha \le \frac{1}{2}$):
 $\frac{\alpha}{1 - \alpha} (\mathrm{etvDist}(\mu, \nu) / 2)^2 \le D_\alpha(\mu \Vert \nu)$. -/
 theorem mul_etvDist_div_two_sq_le_renyiDiv_ofReal {α : ℝ} (hα₀ : 0 < α) (hα₁ : α ≤ 1 / 2) :
@@ -512,6 +540,7 @@ end EventConcentration
 /-! ### Boundary order limits at $1$ and $\infty$ -/
 section OrderLimits
 private noncomputable def secantKL (α t : ℝ) : ℝ := (t ^ α - t) / (α - 1) + 1 - t
+
 private lemma secantKL_mono {t α β : ℝ} (ht : 0 ≤ t) (hα₀ : 0 < α) (hα₁ : α ≠ 1) (hβ₁ : β ≠ 1) (hαβ
     : α ≤ β) : secantKL α t ≤ secantKL β t := by
   have hβ₀ := hα₀.trans_le hαβ; rcases ht.eq_or_lt with rfl | ht_pos
@@ -522,6 +551,7 @@ private lemma secantKL_mono {t α β : ℝ} (ht : 0 ≤ t) (hα₀ : 0 < α) (h�
       exact convexOn_exp.comp_linearMap _
     have hsec := hconv.secant_mono (mem_univ 1) (mem_univ α) (mem_univ β) hα₁ hβ₁ hαβ
     simp only [Real.rpow_one] at hsec; dsimp [secantKL]; linarith
+
 private lemma secantKL_nonneg {t α : ℝ} (ht : 0 ≤ t) (hα₀ : 0 < α) (hα₁ : α ≠ 1) :
     0 ≤ secantKL α t := by
   have hlt : ∀ {s : ℝ}, 0 < s → s < 1 → 0 ≤ secantKL s t := fun {s} hs0 hs1 ↦ by
@@ -534,6 +564,7 @@ private lemma secantKL_nonneg {t α : ℝ} (ht : 0 ≤ t) (hα₀ : 0 < α) (hα
   · exact hlt hα₀ h1
   · exact (hlt (s := 1 / 2) (by norm_num) (by norm_num)).trans (secantKL_mono ht (by norm_num)
       (by norm_num) hα₁ ((by norm_num : (1 / 2 : ℝ) < 1).trans h1).le)
+
 private lemma tendsto_secantKL {t : ℝ} (ht : 0 ≤ t) : Tendsto (fun α ↦ secantKL α t) (nhdsWithin 1
     ({1}ᶜ)) (nhds (klFun t)) := by
   rcases ht.eq_or_lt with rfl | ht_pos
@@ -579,6 +610,7 @@ private lemma secantKL_master (hμν : μ ≪ ν) {r : ℝ} (hr₀ : 0 < r) (hr�
     field_simp [(sub_ne_zero.2 hr₁)]; ring
   · rw [max_eq_right (sub_neg.2 h).le, max_eq_left (sub_pos.2 h).le]
     field_simp [(sub_ne_zero.2 hr₁)]; ring
+
 private lemma tendsto_renyiDiv_nhdsLT_one_of_not_ac (hμν : ¬ μ ≪ ν) : Tendsto (fun α : ℝ ↦ renyiDiv
     (ENNReal.ofReal α) μ ν) (nhdsWithin 1 (Set.Iio 1)) (nhds ∞) := by
   obtain ⟨c, hc0, hc_lt⟩ := exists_between (pos_iff_ne_zero.2 (mt renyiDiv_zero_eq_zero_iff.1 hμν))
@@ -603,6 +635,7 @@ private lemma tendsto_renyiDiv_nhdsLT_one_of_not_ac (hμν : ¬ μ ≪ ν) : Ten
   rw [← ENNReal.ofReal_natCast]
   exact ((ENNReal.ofReal_lt_ofReal_iff ((Nat.cast_nonneg m).trans_lt hm_lt)).2 hm_lt).trans_le
     (ofReal_inv_mul_le_of_le_mul h1α hle)
+
 /-- Left KL limit: $\lim_{\alpha \uparrow 1} D_\alpha(\mu \Vert \nu) =
 D_{\mathrm{KL}}(\mu \Vert \nu)$. -/
 theorem tendsto_renyiDiv_ofReal_nhdsLT_one : Tendsto (fun α : ℝ ↦ renyiDiv (ENNReal.ofReal α) μ ν)
@@ -657,6 +690,7 @@ theorem tendsto_renyiDiv_ofReal_nhdsLT_one : Tendsto (fun α : ℝ ↦ renyiDiv 
     exact hn.trans_le (renyiDiv_mono (ENNReal.ofReal_le_ofReal hα_gt.le))
   · filter_upwards [Ioo_mem_nhdsLT zero_lt_one] with α ⟨hα₀, hα₁⟩
     exact (renyiDiv_ofReal_le_klDiv hα₀ hα₁).trans_lt hu
+
 /-- **Left KL continuity** of `α ↦ renyiDiv α μ ν` along `nhdsWithin 1 (Set.Iio 1)`. -/
 theorem tendsto_renyiDiv_nhdsLT_one : Tendsto (fun α : ℝ≥0∞ ↦ renyiDiv α μ ν) (nhdsWithin 1 (Set.Iio
     1)) (nhds (renyiDiv 1 μ ν)) := by
@@ -668,6 +702,7 @@ theorem tendsto_renyiDiv_nhdsLT_one : Tendsto (fun α : ℝ≥0∞ ↦ renyiDiv 
     simpa using (ENNReal.toReal_lt_toReal (h1.trans ENNReal.one_lt_top).ne ENNReal.one_ne_top).2 h1
   · filter_upwards [Ioo_mem_nhdsLT (zero_lt_one : (0 : ℝ≥0∞) < 1)] with α ⟨_, h1⟩
     exact (h1.trans ENNReal.one_lt_top).ne
+
 /-- Right KL limit $\lim_{\alpha \downarrow 1} D_\alpha(\mu \Vert \nu) =
 D_{\mathrm{KL}}(\mu \Vert \nu)$ when $D_{\alpha_0}(\mu \Vert \nu) < \infty$ ($\alpha_0 > 1$). -/
 theorem tendsto_renyiDiv_ofReal_nhdsGT_one {α₀ : ℝ} (hα₀ : 1 < α₀) (hfin : renyiDiv (ENNReal.ofReal
@@ -719,6 +754,7 @@ theorem tendsto_renyiDiv_ofReal_nhdsGT_one {α₀ : ℝ} (hα₀ : 1 < α₀) (h
       hHr_pos).trans_eq (by linarith : H.toReal - 1 = (α - 1) * (∫⁻ x, G α x ∂ν).toReal))
       (inv_nonneg.2 (sub_pos.2 hα₁).le)).trans_eq
       (by rw [← mul_assoc, inv_mul_cancel₀ (sub_pos.2 hα₁).ne', one_mul]))
+
 /-- Right KL continuity of `α ↦ renyiDiv α μ ν` along `nhdsWithin 1 (Ioi 1)`. -/
 theorem tendsto_renyiDiv_nhdsGT_one {α₀ : ℝ≥0∞} (hα₀ : 1 < α₀) (htop : α₀ ≠ ∞) (hfin : renyiDiv α₀ μ
     ν ≠ ∞) : Tendsto (fun α : ℝ≥0∞ ↦ renyiDiv α μ ν) (nhdsWithin 1 (Set.Ioi 1)) (nhds (renyiDiv 1 μ
@@ -730,6 +766,7 @@ theorem tendsto_renyiDiv_nhdsGT_one {α₀ : ℝ≥0∞} (hα₀ : 1 < α₀) (h
   rw [renyiDiv_one]
   exact tendsto_renyiDiv_nhdsGT_of_ofReal (by norm_num : (1 : ℝ≥0∞) < 2) ENNReal.ofNat_ne_top
     (by simpa using h1)
+
 /-- Limit $\lim_{\alpha \to \infty} D_\alpha(\mu \Vert \nu) = D_\infty(\mu \Vert \nu)$. -/
 theorem tendsto_renyiDiv_ofReal_atTop : Tendsto (fun α : ℝ ↦ renyiDiv (ENNReal.ofReal α) μ ν)
     Filter.atTop (nhds (maxDiv μ ν)) := by
@@ -787,6 +824,7 @@ theorem tendsto_renyiDiv_ofReal_atTop : Tendsto (fun α : ℝ ↦ renyiDiv (ENNR
       hgt; exact hgt.trans_le (hbound hα)
   · filter_upwards [eventually_gt_atTop (1 : ℝ)] with α hα
     exact (renyiDiv_ofReal_le_maxDiv hα).trans_lt hu
+
 /-- **Infinite-order left-continuity** of `α ↦ renyiDiv α μ ν` along `nhdsWithin ∞ (Set.Iio ∞)`. -/
 theorem tendsto_renyiDiv_nhdsLT_top : Tendsto (fun α : ℝ≥0∞ ↦ renyiDiv α μ ν) (nhdsWithin ∞ (Set.Iio
     ∞)) (nhds (renyiDiv ∞ μ ν)) := by
@@ -805,6 +843,7 @@ private lemma tilted_exp_cancel {p S t : ℝ} (hS : S ≠ 0) : (S⁻¹ * (p * Re
   rw [show (S⁻¹ * (p * Real.exp (-t))) * (S * Real.exp t) =
     (S⁻¹ * S) * p * (Real.exp (-t) * Real.exp t) by ring,
     inv_mul_cancel₀ hS, one_mul, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+
 private lemma klFun_tilted_exp_le {p S t : ℝ} (hp : 0 < p) (hS₀ : 0 < S) (hS₁ : S ≤ 1) : (S⁻¹ * (p *
     Real.exp (-t))) * klFun (S * Real.exp t) ≤ p * t + S⁻¹ * (p * Real.exp (-t)) := by
   rw [klFun_apply, Real.log_mul hS₀.ne' (Real.exp_pos t).ne', Real.log_exp]
@@ -812,6 +851,7 @@ private lemma klFun_tilted_exp_le {p S t : ℝ} (hp : 0 < p) (hS₀ : 0 < S) (hS
       t) = p * Real.log S + p * t + S⁻¹ * (p * Real.exp (-t)) - p := by
     linear_combination (Real.log S + t - 1) * tilted_exp_cancel (p := p) (t := t) hS₀.ne'
   nlinarith [hstep, Real.log_nonpos hS₀.le hS₁]
+
 /-- Sharpness on $\mathbb{N}$: $\mu \ll \nu$ with $D_{\mathrm{KL}}(\mu \Vert \nu) < \infty$ and
 $\forall \alpha > 1, D_\alpha(\mu \Vert \nu) = \infty$. -/
 theorem exists_nat_klDiv_lt_top_forall_one_lt_renyiDiv_eq_top : ∃ μ ν : Measure ℕ,
@@ -906,6 +946,7 @@ theorem exists_nat_klDiv_lt_top_forall_one_lt_renyiDiv_eq_top : ∃ μ ν : Meas
     dsimp [p, u]; rw [pow_succ' (2⁻¹ : ℝ) n]; linear_combination ((α - 1) ^ 2 / 8) * h98
   exact (le_mul_of_one_le_right (by positivity) (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 9 / 8))).trans
     (hprod.symm.le.trans (mul_le_mul_of_nonneg_left hexp_sq (hp_pos n).le))
+
 /-- Witness on `Bool` with $0 < D_{1/2}(\mu \Vert \nu) < D_2(\mu \Vert \nu) < \infty$. -/
 theorem exists_bool_renyiDiv_half_lt_renyiDiv_two : ∃ μ ν : Measure Bool, IsProbabilityMeasure μ ∧
     IsProbabilityMeasure ν ∧ 0 < renyiDiv (1 / 2) μ ν ∧ renyiDiv (1 / 2) μ ν < renyiDiv 2 μ ν ∧

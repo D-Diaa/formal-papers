@@ -8,7 +8,7 @@ module
 public import PaperLib.RepresentationTheory.NilpotentOrbit.DegreeSeesaw
 
 /-!
-# Combinatorial Levi Induction, Langlands Duality, and Exponent Identity
+# Combinatorial Levi Induction and Springer–Langlands Duality
 
 This module formalizes combinatorial Lusztig–Spaltenstein Levi induction for classical nilpotent
 orbits in types $B_n$ and $C_n$:
@@ -17,12 +17,8 @@ orbits in types $B_n$ and $C_n$:
    `leviCollapseIdxC` / `leviCollapseIdxB` and collapse counts `collapseCountC` / `collapseCountB`.
 2. Explicit closed-form entry formulas `induceTypeC_getD` and `induceTypeB_getD` for Levi
    induction from a rigid special partition.
-3. Compatibility of rigid-special Levi induction with Springer/Langlands duality
-   (`springerDual_induceTypeC`) and the generalized exponent identity / degree seesaw
-   `q = a + b + c` (`lusztigQuotientRankC_induceTypeC`, `degree_seesaw_induceTypeC`).
-4. Constructive proof that every special partition in type $C_n$ or $B_n$ is combinatorially
-   Levi-induced from a rigid special partition (`exists_induceTypeC_of_isSpecialTypeC`,
-   `exists_induceTypeB_of_isSpecialTypeB`).
+3. Preservation of specialness (`isSpecialTypeC_induceTypeC`) and compatibility of rigid-special
+   Levi induction with Springer/Langlands duality (`springerDual_induceTypeC`).
 -/
 
 @[expose] public section

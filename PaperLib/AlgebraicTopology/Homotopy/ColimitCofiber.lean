@@ -207,7 +207,9 @@ end ColimitCofibration
 section ActiveWitness
 
 private abbrev RatMod := ModuleCat.{0} ℚ
+
 private abbrev RatPer := CochainComplex RatMod (ZMod 1)
+
 private abbrev RatPerH := HomotopyCategory RatMod (ComplexShape.up (ZMod 1))
 
 private def ratToPer : RatMod ⥤ RatPer where

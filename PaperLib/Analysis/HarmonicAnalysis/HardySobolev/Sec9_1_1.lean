@@ -171,11 +171,15 @@ theorem ext {f g : CcSobolevPre μDual w s}
   cases f; cases g; congr
 
 instance : Zero (CcSobolevPre μDual w s) := ⟨⟨0⟩⟩
+
 instance : Add (CcSobolevPre μDual w s) :=
   ⟨fun f g ↦ ⟨f.toCompactlySupported + g.toCompactlySupported⟩⟩
+
 instance : Neg (CcSobolevPre μDual w s) := ⟨fun f ↦ ⟨-f.toCompactlySupported⟩⟩
+
 instance : Sub (CcSobolevPre μDual w s) :=
   ⟨fun f g ↦ ⟨f.toCompactlySupported - g.toCompactlySupported⟩⟩
+
 instance : SMul ℂ (CcSobolevPre μDual w s) := ⟨fun c f ↦ ⟨c • f.toCompactlySupported⟩⟩
 
 /-- The underlying compactly supported continuous function of `0 : CcSobolevPre μDual w s`

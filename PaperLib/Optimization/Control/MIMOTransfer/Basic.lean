@@ -70,20 +70,27 @@ section ComplexEval
 evaluating its reduced numerator and denominator in `ℂ[X]` and dividing (`0` at poles). -/
 def evalℂ (f : _root_.RatFunc ℝ) (z : ℂ) : ℂ :=
   (f.num.map Complex.ofRealHom).eval z / (f.denom.map Complex.ofRealHom).eval z
+
 theorem evalℂ_def (f : _root_.RatFunc ℝ) (z : ℂ) :
     evalℂ f z = (f.num.map Complex.ofRealHom).eval z / (f.denom.map Complex.ofRealHom).eval z := by
   rfl
+
 private theorem evalℂ_eq_eval (f : _root_.RatFunc ℝ) (z : ℂ) :
     evalℂ f z = _root_.RatFunc.eval Complex.ofRealHom z f := by
   rw [evalℂ_def, _root_.RatFunc.eval, Polynomial.eval_map, Polynomial.eval_map]
+
 @[simp, grind =] theorem evalℂ_zero (z : ℂ) : evalℂ (0 : _root_.RatFunc ℝ) z = 0 := by
   simp [evalℂ_def]
+
 @[simp, grind =] theorem evalℂ_one (z : ℂ) : evalℂ (1 : _root_.RatFunc ℝ) z = 1 := by
   simp [evalℂ_def]
+
 @[simp, grind =] theorem evalℂ_C (r : ℝ) (z : ℂ) : evalℂ (_root_.RatFunc.C r) z = (r : ℂ) := by
   simp [evalℂ_def]
+
 @[simp, grind =] theorem evalℂ_X (z : ℂ) : evalℂ (_root_.RatFunc.X : _root_.RatFunc ℝ) z = z := by
   simp [evalℂ_def]
+
 @[simp, grind =] theorem evalℂ_algebraMap (p : Polynomial ℝ) (z : ℂ) :
     evalℂ (algebraMap (Polynomial ℝ) (_root_.RatFunc ℝ) p) z =
       (p.map Complex.ofRealHom).eval z := by
@@ -99,11 +106,14 @@ private theorem denom_smul_eq_of_ne_zero {r : ℝ} (hr : r ≠ 0) (f : _root_.Ra
   · have hd := _root_.RatFunc.denom_mul_dvd (_root_.RatFunc.C r⁻¹) (r • f)
     rwa [← _root_.RatFunc.smul_eq_C_mul, smul_smul, inv_mul_cancel₀ hr, one_smul,
       _root_.RatFunc.denom_C, one_mul] at hd
+
 private theorem denom_neg_eq (f : _root_.RatFunc ℝ) : (-f).denom = f.denom :=
   neg_one_smul ℝ f ▸ denom_smul_eq_of_ne_zero (by norm_num) f
+
 private theorem num_neg_eq (f : _root_.RatFunc ℝ) : (-f).num = -f.num := by
   have h := _root_.RatFunc.num_denom_neg f; rw [denom_neg_eq f] at h
   exact mul_right_cancel₀ (_root_.RatFunc.denom_ne_zero f) h
+
 @[simp, grind =] theorem evalℂ_neg (f : _root_.RatFunc ℝ) (z : ℂ) :
     evalℂ (-f) z = -(evalℂ f z) := by
   simp [evalℂ_def, num_neg_eq, denom_neg_eq, neg_div]
@@ -120,13 +130,16 @@ theorem evalℂ_star (f : _root_.RatFunc ℝ) (z : ℂ) : evalℂ f (star z) = s
 /-- If `evalℂ f z ≠ 0`, then its denominator does not vanish at `z`. -/
 theorem evalℂ_denom_ne_zero {f : _root_.RatFunc ℝ} {z : ℂ} (h : evalℂ f z ≠ 0) :
     (f.denom.map Complex.ofRealHom).eval z ≠ 0 := fun hz ↦ h (by rw [evalℂ_def, hz, div_zero])
+
 private theorem eval_poly_ne_zero_of_dvd {p q : Polynomial ℝ} (hdvd : p ∣ q) {z : ℂ}
     (hq : (q.map Complex.ofRealHom).eval z ≠ 0) : (p.map Complex.ofRealHom).eval z ≠ 0 := by
   intro hp; apply hq; rcases hdvd with ⟨r, rfl⟩; simp [Polynomial.map_mul, hp]
+
 /-- The denominator of `-f` does not vanish at `z` whenever the denominator of `f` does not. -/
 theorem denom_neg_evalℂ_ne_zero {f : _root_.RatFunc ℝ} {z : ℂ}
     (hf : (f.denom.map Complex.ofRealHom).eval z ≠ 0) :
     ((-f).denom.map Complex.ofRealHom).eval z ≠ 0 := by rwa [denom_neg_eq]
+
 /-- The denominator of `f + g` does not vanish at `z` if neither denominator vanishes at `z`. -/
 theorem denom_add_evalℂ_ne_zero {f g : _root_.RatFunc ℝ} {z : ℂ}
     (hf : (f.denom.map Complex.ofRealHom).eval z ≠ 0)
@@ -134,12 +147,14 @@ theorem denom_add_evalℂ_ne_zero {f g : _root_.RatFunc ℝ} {z : ℂ}
     ((f + g).denom.map Complex.ofRealHom).eval z ≠ 0 :=
   eval_poly_ne_zero_of_dvd (_root_.RatFunc.denom_add_dvd f g)
     (by simp [Polynomial.map_mul, hf, hg])
+
 /-- The denominator of `f - g` does not vanish at `z` if neither denominator vanishes at `z`. -/
 theorem denom_sub_evalℂ_ne_zero {f g : _root_.RatFunc ℝ} {z : ℂ}
     (hf : (f.denom.map Complex.ofRealHom).eval z ≠ 0)
     (hg : (g.denom.map Complex.ofRealHom).eval z ≠ 0) :
     ((f - g).denom.map Complex.ofRealHom).eval z ≠ 0 :=
   sub_eq_add_neg f g ▸ denom_add_evalℂ_ne_zero hf (denom_neg_evalℂ_ne_zero hg)
+
 /-- The denominator of `f * g` does not vanish at `z` if neither denominator vanishes at `z`. -/
 theorem denom_mul_evalℂ_ne_zero {f g : _root_.RatFunc ℝ} {z : ℂ}
     (hf : (f.denom.map Complex.ofRealHom).eval z ≠ 0)
@@ -147,10 +162,12 @@ theorem denom_mul_evalℂ_ne_zero {f g : _root_.RatFunc ℝ} {z : ℂ}
     ((f * g).denom.map Complex.ofRealHom).eval z ≠ 0 :=
   eval_poly_ne_zero_of_dvd (_root_.RatFunc.denom_mul_dvd f g)
     (by simp [Polynomial.map_mul, hf, hg])
+
 private theorem denom_smul_evalℂ_ne_zero (r : ℝ) {f : _root_.RatFunc ℝ} {z : ℂ}
     (hf : (f.denom.map Complex.ofRealHom).eval z ≠ 0) :
     ((r • f).denom.map Complex.ofRealHom).eval z ≠ 0 := by
   rw [_root_.RatFunc.smul_eq_C_mul]; exact denom_mul_evalℂ_ne_zero (by simp) hf
+
 /-- The denominator of a finite sum does not vanish at `z` if no summand denominator vanishes. -/
 theorem denom_sum_evalℂ_ne_zero {α : Type*} (s : Finset α) (f : α → _root_.RatFunc ℝ) {z : ℂ}
     (hf : ∀ a ∈ s, ((f a).denom.map Complex.ofRealHom).eval z ≠ 0) :
@@ -161,6 +178,7 @@ theorem denom_sum_evalℂ_ne_zero {α : Type*} (s : Finset α) (f : α → _root
   | insert a s ha ih =>
     rw [Finset.sum_insert ha]; exact denom_add_evalℂ_ne_zero (hf a (Finset.mem_insert_self a s))
       (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 /-- The denominator of a finite product does not vanish at `z` if no factor denominator
 vanishes. -/
 theorem denom_prod_evalℂ_ne_zero {α : Type*} (s : Finset α) (f : α → _root_.RatFunc ℝ) {z : ℂ}
@@ -172,6 +190,7 @@ theorem denom_prod_evalℂ_ne_zero {α : Type*} (s : Finset α) (f : α → _roo
   | insert a s ha ih =>
     rw [Finset.prod_insert ha]; exact denom_mul_evalℂ_ne_zero (hf a (Finset.mem_insert_self a s))
       (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 /-- If `evalℂ f z ≠ 0`, then `(f⁻¹).denom` does not vanish at `z`. -/
 theorem denom_inv_evalℂ_ne_zero {f : _root_.RatFunc ℝ} {z : ℂ} (hf0 : evalℂ f z ≠ 0) :
     ((f⁻¹).denom.map Complex.ofRealHom).eval z ≠ 0 :=
@@ -186,12 +205,14 @@ theorem evalℂ_add {f g : _root_.RatFunc ℝ} {z : ℂ}
   rw [evalℂ_eq_eval, evalℂ_eq_eval, evalℂ_eq_eval]
   exact _root_.RatFunc.eval_add (f := Complex.ofRealHom) (a := z)
     (by simpa [Polynomial.eval_map] using hf) (by simpa [Polynomial.eval_map] using hg)
+
 /-- Subtraction homomorphism for `evalℂ` away from poles. -/
 theorem evalℂ_sub {f g : _root_.RatFunc ℝ} {z : ℂ}
     (hf : (f.denom.map Complex.ofRealHom).eval z ≠ 0)
     (hg : (g.denom.map Complex.ofRealHom).eval z ≠ 0) :
     evalℂ (f - g) z = evalℂ f z - evalℂ g z := by
   rw [sub_eq_add_neg, evalℂ_add hf (denom_neg_evalℂ_ne_zero hg), evalℂ_neg, sub_eq_add_neg]
+
 /-- Multiplication homomorphism for `evalℂ` away from poles. -/
 theorem evalℂ_mul {f g : _root_.RatFunc ℝ} {z : ℂ}
     (hf : (f.denom.map Complex.ofRealHom).eval z ≠ 0)
@@ -200,6 +221,7 @@ theorem evalℂ_mul {f g : _root_.RatFunc ℝ} {z : ℂ}
   rw [evalℂ_eq_eval, evalℂ_eq_eval, evalℂ_eq_eval]
   exact _root_.RatFunc.eval_mul (f := Complex.ofRealHom) (a := z)
     (by simpa [Polynomial.eval_map] using hf) (by simpa [Polynomial.eval_map] using hg)
+
 @[simp, grind =] theorem evalℂ_smul (r : ℝ) (f : _root_.RatFunc ℝ) (z : ℂ) :
     evalℂ (r • f) z = (r : ℂ) * evalℂ f z := by
   by_cases hr0 : r = 0
@@ -208,6 +230,7 @@ theorem evalℂ_mul {f g : _root_.RatFunc ℝ} {z : ℂ}
     · rw [evalℂ_def, denom_smul_eq_of_ne_zero hr0 f, hf, div_zero, evalℂ_def, hf, div_zero,
         mul_zero]
     · rw [_root_.RatFunc.smul_eq_C_mul, evalℂ_mul (by simp) hf, evalℂ_C]
+
 /-- Inversion formula for `evalℂ` away from zeros and poles. -/
 theorem evalℂ_inv {f : _root_.RatFunc ℝ} {z : ℂ} (hf0 : evalℂ f z ≠ 0) :
     evalℂ (f⁻¹) z = (evalℂ f z)⁻¹ := by
@@ -215,11 +238,13 @@ theorem evalℂ_inv {f : _root_.RatFunc ℝ} {z : ℂ} (hf0 : evalℂ f z ≠ 0)
     rw [mul_inv_cancel₀ fun h ↦ by simp [h] at hf0, evalℂ_one]
   rw [evalℂ_mul (evalℂ_denom_ne_zero hf0) (denom_inv_evalℂ_ne_zero hf0)] at hmul
   exact eq_inv_of_mul_eq_one_right hmul
+
 /-- Division homomorphism for `evalℂ` away from poles and denominator zeros. -/
 theorem evalℂ_div {f g : _root_.RatFunc ℝ} {z : ℂ}
     (hf : (f.denom.map Complex.ofRealHom).eval z ≠ 0) (hg0 : evalℂ g z ≠ 0) :
     evalℂ (f / g) z = evalℂ f z / evalℂ g z := by
   rw [div_eq_mul_inv, evalℂ_mul hf (denom_inv_evalℂ_ne_zero hg0), evalℂ_inv hg0, div_eq_mul_inv]
+
 /-- Finite-sum homomorphism for `evalℂ` away from poles. -/
 theorem evalℂ_sum {α : Type*} (s : Finset α) (f : α → _root_.RatFunc ℝ) {z : ℂ}
     (hf : ∀ a ∈ s, ((f a).denom.map Complex.ofRealHom).eval z ≠ 0) :
@@ -231,6 +256,7 @@ theorem evalℂ_sum {α : Type*} (s : Finset α) (f : α → _root_.RatFunc ℝ)
     rw [Finset.sum_insert ha, Finset.sum_insert ha, evalℂ_add (hf a (Finset.mem_insert_self a s))
       (denom_sum_evalℂ_ne_zero s f fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)),
       ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)]
+
 /-- Finite-product homomorphism for `evalℂ` away from poles. -/
 theorem evalℂ_prod {α : Type*} (s : Finset α) (f : α → _root_.RatFunc ℝ) {z : ℂ}
     (hf : ∀ a ∈ s, ((f a).denom.map Complex.ofRealHom).eval z ≠ 0) :
@@ -242,6 +268,7 @@ theorem evalℂ_prod {α : Type*} (s : Finset α) (f : α → _root_.RatFunc ℝ
     rw [Finset.prod_insert ha, Finset.prod_insert ha, evalℂ_mul (hf a (Finset.mem_insert_self a s))
       (denom_prod_evalℂ_ne_zero s f fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)),
       ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)]
+
 /-- Evaluation of a polynomial fraction `algebraMap p / algebraMap q` away from zeros of `q`. -/
 theorem evalℂ_div_poly {p q : Polynomial ℝ} (hq : q ≠ 0) {z : ℂ}
     (hz : (q.map Complex.ofRealHom).eval z ≠ 0) :
@@ -256,10 +283,12 @@ theorem evalℂ_div_poly {p q : Polynomial ℝ} (hq : q ≠ 0) {z : ℂ}
   have hev := congrArg (fun r : Polynomial ℝ ↦ (r.map Complex.ofRealHom).eval z) hrel
   simp only [Polynomial.map_mul, Polynomial.eval_mul] at hev
   rw [evalℂ_def, div_eq_div_iff hfden hz]; exact hev
+
 /-- Continuity of `evalℂ f` at any point where its reduced denominator does not vanish. -/
 theorem continuousAt_evalℂ {f : _root_.RatFunc ℝ} {z : ℂ}
     (hz : (f.denom.map Complex.ofRealHom).eval z ≠ 0) : ContinuousAt (evalℂ f) z :=
   ((f.num.map Complex.ofRealHom).continuousAt).div ((f.denom.map Complex.ofRealHom).continuousAt) hz
+
 /-- Continuity of `evalℂ f` on the complement of the denominator roots in `ℂ`. -/
 theorem continuousOn_evalℂ (f : _root_.RatFunc ℝ) :
     ContinuousOn (evalℂ f) {z : ℂ | (f.denom.map Complex.ofRealHom).eval z ≠ 0} :=
@@ -274,9 +303,11 @@ proper and its denominator has no roots on the imaginary axis `i ℝ`. -/
 def IsRLInfty (f : _root_.RatFunc ℝ) : Prop :=
   IsProper f ∧
     ∀ ω : ℝ, (f.denom.map Complex.ofRealHom).eval (ω * Complex.I) ≠ 0
+
 theorem isRLInfty_def (f : _root_.RatFunc ℝ) : IsRLInfty f =
     (IsProper f ∧
       ∀ ω : ℝ, (f.denom.map Complex.ofRealHom).eval (ω * Complex.I) ≠ 0) := by rfl
+
 @[grind =] theorem isRLInfty_iff (f : _root_.RatFunc ℝ) : IsRLInfty f ↔
     IsProper f ∧
       ∀ ω : ℝ, (f.denom.map Complex.ofRealHom).eval (ω * Complex.I) ≠ 0 := Iff.rfl
@@ -286,9 +317,11 @@ proper and its denominator has no roots on the imaginary axis `i ℝ`. -/
 def IsRL2 (f : _root_.RatFunc ℝ) : Prop :=
   IsStrictlyProper f ∧
     ∀ ω : ℝ, (f.denom.map Complex.ofRealHom).eval (ω * Complex.I) ≠ 0
+
 theorem isRL2_def (f : _root_.RatFunc ℝ) : IsRL2 f =
     (IsStrictlyProper f ∧
       ∀ ω : ℝ, (f.denom.map Complex.ofRealHom).eval (ω * Complex.I) ≠ 0) := by rfl
+
 @[grind =] theorem isRL2_iff (f : _root_.RatFunc ℝ) : IsRL2 f ↔
     IsStrictlyProper f ∧
       ∀ ω : ℝ, (f.denom.map Complex.ofRealHom).eval (ω * Complex.I) ≠ 0 :=
@@ -299,36 +332,47 @@ proper and its denominator has no roots in the closed right half-plane `{z : ℂ
 def IsRHInfty (f : _root_.RatFunc ℝ) : Prop :=
   IsProper f ∧
     ∀ z : ℂ, 0 ≤ z.re → (f.denom.map Complex.ofRealHom).eval z ≠ 0
+
 theorem isRHInfty_def (f : _root_.RatFunc ℝ) : IsRHInfty f =
     (IsProper f ∧
       ∀ z : ℂ, 0 ≤ z.re → (f.denom.map Complex.ofRealHom).eval z ≠ 0) := by rfl
+
 @[grind =] theorem isRHInfty_iff (f : _root_.RatFunc ℝ) : IsRHInfty f ↔
     IsProper f ∧
       ∀ z : ℂ, 0 ≤ z.re → (f.denom.map Complex.ofRealHom).eval z ≠ 0 := Iff.rfl
 
 theorem IsRLInfty.isProper {f : _root_.RatFunc ℝ} (hf : IsRLInfty f) :
     IsProper f := hf.1
+
 theorem IsRLInfty.denom_evalℂ_ne_zero {f : _root_.RatFunc ℝ} (hf : IsRLInfty f) (ω : ℝ) :
     (f.denom.map Complex.ofRealHom).eval (ω * Complex.I) ≠ 0 := hf.2 ω
+
 theorem IsRL2.isStrictlyProper {f : _root_.RatFunc ℝ} (hf : IsRL2 f) :
     IsStrictlyProper f := hf.1
+
 theorem IsRL2.isProper {f : _root_.RatFunc ℝ} (hf : IsRL2 f) :
     IsProper f := hf.1.isProper
+
 theorem IsRL2.denom_evalℂ_ne_zero {f : _root_.RatFunc ℝ} (hf : IsRL2 f) (ω : ℝ) :
     (f.denom.map Complex.ofRealHom).eval (ω * Complex.I) ≠ 0 := hf.2 ω
+
 theorem IsRL2.isRLInfty {f : _root_.RatFunc ℝ} (hf : IsRL2 f) : IsRLInfty f := ⟨hf.1.isProper, hf.2⟩
+
 theorem IsRHInfty.isProper {f : _root_.RatFunc ℝ} (hf : IsRHInfty f) :
     IsProper f := hf.1
+
 theorem IsRHInfty.denom_evalℂ_ne_zero {f : _root_.RatFunc ℝ} (hf : IsRHInfty f) {z : ℂ}
     (hz : 0 ≤ z.re) : (f.denom.map Complex.ofRealHom).eval z ≠ 0 := hf.2 z hz
 
 /-- Every element of $\mathcal{RH}_\infty$ belongs to $\mathcal{RL}_\infty$. -/
 theorem IsRHInfty.isRLInfty {f : _root_.RatFunc ℝ} (hf : IsRHInfty f) : IsRLInfty f :=
   ⟨hf.1, fun ω ↦ hf.2 (ω * Complex.I) (by simp)⟩
+
 /-- A strictly proper element of $\mathcal{RH}_\infty$ belongs to $\mathcal{RL}_2$. -/
 theorem IsRHInfty.isRL2_of_isStrictlyProper {f : _root_.RatFunc ℝ} (hf : IsRHInfty f)
     (hsp : IsStrictlyProper f) : IsRL2 f :=
   ⟨hsp, fun ω ↦ hf.2 (ω * Complex.I) (by simp)⟩
+
 /-- Equivalence between `IsRL2 f` and `IsRLInfty f ∧ evalAtInfty f = 0`. -/
 theorem isRL2_iff_isRLInfty_and_evalAtInfty_eq_zero (f : _root_.RatFunc ℝ) :
     IsRL2 f ↔ IsRLInfty f ∧ evalAtInfty f = 0 := by
@@ -337,83 +381,111 @@ theorem isRL2_iff_isRLInfty_and_evalAtInfty_eq_zero (f : _root_.RatFunc ℝ) :
 
 theorem isRHInfty_zero : IsRHInfty (0 : _root_.RatFunc ℝ) :=
   ⟨isProper_zero, fun _ _ ↦ by simp⟩
+
 theorem isRHInfty_one : IsRHInfty (1 : _root_.RatFunc ℝ) :=
   ⟨isProper_one, fun _ _ ↦ by simp⟩
+
 theorem isRHInfty_C (c : ℝ) : IsRHInfty (_root_.RatFunc.C c) :=
   ⟨isProper_C c, fun _ _ ↦ by simp⟩
+
 theorem IsRHInfty.add {f g : _root_.RatFunc ℝ} (hf : IsRHInfty f) (hg : IsRHInfty g) :
     IsRHInfty (f + g) := ⟨hf.1.add hg.1, fun _ hz ↦ denom_add_evalℂ_ne_zero (hf.2 _ hz) (hg.2 _ hz)⟩
+
 theorem IsRHInfty.neg {f : _root_.RatFunc ℝ} (hf : IsRHInfty f) : IsRHInfty (-f) :=
   ⟨hf.1.neg, fun _ hz ↦ denom_neg_evalℂ_ne_zero (hf.2 _ hz)⟩
+
 theorem IsRHInfty.sub {f g : _root_.RatFunc ℝ} (hf : IsRHInfty f) (hg : IsRHInfty g) :
     IsRHInfty (f - g) := ⟨hf.1.sub hg.1, fun _ hz ↦ denom_sub_evalℂ_ne_zero (hf.2 _ hz) (hg.2 _ hz)⟩
+
 theorem IsRHInfty.mul {f g : _root_.RatFunc ℝ} (hf : IsRHInfty f) (hg : IsRHInfty g) :
     IsRHInfty (f * g) := ⟨hf.1.mul hg.1, fun _ hz ↦ denom_mul_evalℂ_ne_zero (hf.2 _ hz) (hg.2 _ hz)⟩
+
 theorem IsRHInfty.smul (c : ℝ) {f : _root_.RatFunc ℝ} (hf : IsRHInfty f) : IsRHInfty (c • f) :=
   ⟨hf.1.smul c, fun _ hz ↦ denom_smul_evalℂ_ne_zero c (hf.2 _ hz)⟩
+
 /-- The real subalgebra $\mathcal{RH}_\infty \subseteq \mathbb{R}(X)$. -/
 def isRHInftySubalgebra : Subalgebra ℝ (_root_.RatFunc ℝ) where
   carrier := {f : _root_.RatFunc ℝ | IsRHInfty f}; mul_mem' hf hg := hf.mul hg
   one_mem' := isRHInfty_one; add_mem' hf hg := hf.add hg; zero_mem' := isRHInfty_zero
   algebraMap_mem' c := _root_.RatFunc.algebraMap_eq_C (K := ℝ) ▸ isRHInfty_C c
+
 @[simp, grind =] theorem mem_isRHInftySubalgebra_iff (f : _root_.RatFunc ℝ) :
     f ∈ isRHInftySubalgebra ↔ IsRHInfty f := Iff.rfl
+
 theorem isRHInfty_sum {α : Type*} (s : Finset α) (f : α → _root_.RatFunc ℝ)
     (hf : ∀ a ∈ s, IsRHInfty (f a)) : IsRHInfty (∑ a ∈ s, f a) := isRHInftySubalgebra.sum_mem hf
 
 theorem isRLInfty_zero : IsRLInfty (0 : _root_.RatFunc ℝ) :=
   ⟨isProper_zero, fun _ ↦ by simp⟩
+
 theorem isRLInfty_one : IsRLInfty (1 : _root_.RatFunc ℝ) :=
   ⟨isProper_one, fun _ ↦ by simp⟩
+
 theorem isRLInfty_C (c : ℝ) : IsRLInfty (_root_.RatFunc.C c) :=
   ⟨isProper_C c, fun _ ↦ by simp⟩
+
 theorem IsRLInfty.add {f g : _root_.RatFunc ℝ} (hf : IsRLInfty f) (hg : IsRLInfty g) :
     IsRLInfty (f + g) := ⟨hf.1.add hg.1, fun _ ↦ denom_add_evalℂ_ne_zero (hf.2 _) (hg.2 _)⟩
+
 theorem IsRLInfty.neg {f : _root_.RatFunc ℝ} (hf : IsRLInfty f) : IsRLInfty (-f) :=
   ⟨hf.1.neg, fun _ ↦ denom_neg_evalℂ_ne_zero (hf.2 _)⟩
+
 theorem IsRLInfty.sub {f g : _root_.RatFunc ℝ} (hf : IsRLInfty f) (hg : IsRLInfty g) :
     IsRLInfty (f - g) := ⟨hf.1.sub hg.1, fun _ ↦ denom_sub_evalℂ_ne_zero (hf.2 _) (hg.2 _)⟩
+
 theorem IsRLInfty.mul {f g : _root_.RatFunc ℝ} (hf : IsRLInfty f) (hg : IsRLInfty g) :
     IsRLInfty (f * g) := ⟨hf.1.mul hg.1, fun _ ↦ denom_mul_evalℂ_ne_zero (hf.2 _) (hg.2 _)⟩
+
 theorem IsRLInfty.smul (c : ℝ) {f : _root_.RatFunc ℝ} (hf : IsRLInfty f) : IsRLInfty (c • f) :=
   ⟨hf.1.smul c, fun _ ↦ denom_smul_evalℂ_ne_zero c (hf.2 _)⟩
+
 /-- The real subalgebra $\mathcal{RL}_\infty \subseteq \mathbb{R}(X)$. -/
 def isRLInftySubalgebra : Subalgebra ℝ (_root_.RatFunc ℝ) where
   carrier := {f : _root_.RatFunc ℝ | IsRLInfty f}; mul_mem' hf hg := hf.mul hg
   one_mem' := isRLInfty_one; add_mem' hf hg := hf.add hg; zero_mem' := isRLInfty_zero
   algebraMap_mem' c := _root_.RatFunc.algebraMap_eq_C (K := ℝ) ▸ isRLInfty_C c
+
 @[simp, grind =] theorem mem_isRLInftySubalgebra_iff (f : _root_.RatFunc ℝ) :
     f ∈ isRLInftySubalgebra ↔ IsRLInfty f := Iff.rfl
+
 theorem isRLInfty_sum {α : Type*} (s : Finset α) (f : α → _root_.RatFunc ℝ)
     (hf : ∀ a ∈ s, IsRLInfty (f a)) : IsRLInfty (∑ a ∈ s, f a) := isRLInftySubalgebra.sum_mem hf
 
 theorem isRL2_zero : IsRL2 (0 : _root_.RatFunc ℝ) :=
   ⟨isStrictlyProper_zero, fun _ ↦ by simp⟩
+
 theorem IsRL2.add {f g : _root_.RatFunc ℝ} (hf : IsRL2 f) (hg : IsRL2 g) : IsRL2 (f + g) :=
   ⟨hf.1.add hg.1, fun _ ↦ denom_add_evalℂ_ne_zero (hf.2 _) (hg.2 _)⟩
+
 theorem IsRL2.neg {f : _root_.RatFunc ℝ} (hf : IsRL2 f) : IsRL2 (-f) := by
   have hsp := (isStrictlyProper_iff_isProper_and_evalAtInfty_eq_zero f).mp hf.1
   exact ⟨(isStrictlyProper_iff_isProper_and_evalAtInfty_eq_zero _).mpr
     ⟨hsp.1.neg, by simp [hsp.2]⟩, fun _ ↦ denom_neg_evalℂ_ne_zero (hf.2 _)⟩
+
 theorem IsRL2.sub {f g : _root_.RatFunc ℝ} (hf : IsRL2 f) (hg : IsRL2 g) : IsRL2 (f - g) :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
+
 theorem IsRL2.smul (c : ℝ) {f : _root_.RatFunc ℝ} (hf : IsRL2 f) : IsRL2 (c • f) := by
   have hsp := (isStrictlyProper_iff_isProper_and_evalAtInfty_eq_zero f).mp hf.1
   exact ⟨(isStrictlyProper_iff_isProper_and_evalAtInfty_eq_zero _).mpr
     ⟨hsp.1.smul c, by simp [hsp.2]⟩, fun _ ↦ denom_smul_evalℂ_ne_zero c (hf.2 _)⟩
+
 theorem isRL2_sum {α : Type*} (s : Finset α) (f : α → _root_.RatFunc ℝ)
     (hf : ∀ a ∈ s, IsRL2 (f a)) : IsRL2 (∑ a ∈ s, f a) :=
   ⟨isStrictlyProper_sum s f fun a ha ↦ (hf a ha).1,
     fun ω ↦ denom_sum_evalℂ_ne_zero s f fun a ha ↦ (hf a ha).2 ω⟩
+
 /-- Product of an $\mathcal{RL}_\infty$ function and an $\mathcal{RL}_2$ function lies in
 $\mathcal{RL}_2$. -/
 theorem IsRLInfty.mul_isRL2 {f g : _root_.RatFunc ℝ} (hf : IsRLInfty f) (hg : IsRL2 g) :
     IsRL2 (f * g) :=
   ⟨hf.1.mul_strictlyProper hg.1, fun _ ↦ denom_mul_evalℂ_ne_zero (hf.2 _) (hg.2 _)⟩
+
 /-- Product of an $\mathcal{RL}_2$ function and an $\mathcal{RL}_\infty$ function lies in
 $\mathcal{RL}_2$. -/
 theorem IsRL2.mul_isRLInfty {f g : _root_.RatFunc ℝ} (hf : IsRL2 f) (hg : IsRLInfty g) :
     IsRL2 (f * g) := ⟨hf.1.mul_proper hg.1, fun _ ↦ denom_mul_evalℂ_ne_zero (hf.2 _) (hg.2 _)⟩
+
 theorem IsRL2.mul {f g : _root_.RatFunc ℝ} (hf : IsRL2 f) (hg : IsRL2 g) : IsRL2 (f * g) :=
   hf.isRLInfty.mul_isRL2 hg
 
@@ -541,30 +613,39 @@ section MatrixEval
 def evalℂ {m n : Type*} (M : _root_.Matrix m n (_root_.RatFunc ℝ)) (z : ℂ) :
     _root_.Matrix m n ℂ :=
   M.map (fun f ↦ RatFunc.evalℂ f z)
+
 theorem evalℂ_def {m n : Type*} (M : _root_.Matrix m n (_root_.RatFunc ℝ)) (z : ℂ) :
     evalℂ M z = M.map (fun f ↦ RatFunc.evalℂ f z) := by rfl
+
 @[simp, grind =] theorem evalℂ_apply {m n : Type*} (M : _root_.Matrix m n (_root_.RatFunc ℝ))
     (z : ℂ) (i : m) (j : n) : evalℂ M z i j = RatFunc.evalℂ (M i j) z := by rfl
+
 @[simp, grind =] theorem evalℂ_zero {m n : Type*} (z : ℂ) :
     evalℂ (0 : _root_.Matrix m n (_root_.RatFunc ℝ)) z = 0 := by ext i j; simp
+
 @[simp, grind =] theorem evalℂ_one {n : Type*} [DecidableEq n] (z : ℂ) :
     evalℂ (1 : _root_.Matrix n n (_root_.RatFunc ℝ)) z = 1 := by
   ext i j; by_cases h : i = j <;> simp [_root_.Matrix.one_apply, h]
+
 @[simp, grind =] theorem evalℂ_neg {m n : Type*} (M : _root_.Matrix m n (_root_.RatFunc ℝ))
     (z : ℂ) : evalℂ (-M) z = -(evalℂ M z) := by ext i j; simp
+
 @[simp, grind =] theorem evalℂ_smul {m n : Type*} (r : ℝ)
     (M : _root_.Matrix m n (_root_.RatFunc ℝ)) (z : ℂ) :
     evalℂ (r • M) z = r • evalℂ M z := by ext i j; simp [Complex.real_smul]
+
 theorem evalℂ_add {m n : Type*} {A B : _root_.Matrix m n (_root_.RatFunc ℝ)} {z : ℂ}
     (hA : ∀ i j, ((A i j).denom.map Complex.ofRealHom).eval z ≠ 0)
     (hB : ∀ i j, ((B i j).denom.map Complex.ofRealHom).eval z ≠ 0) :
     evalℂ (A + B) z = evalℂ A z + evalℂ B z := by
   ext i j; simp [RatFunc.evalℂ_add (hA i j) (hB i j)]
+
 theorem evalℂ_sub {m n : Type*} {A B : _root_.Matrix m n (_root_.RatFunc ℝ)} {z : ℂ}
     (hA : ∀ i j, ((A i j).denom.map Complex.ofRealHom).eval z ≠ 0)
     (hB : ∀ i j, ((B i j).denom.map Complex.ofRealHom).eval z ≠ 0) :
     evalℂ (A - B) z = evalℂ A z - evalℂ B z := by
   ext i j; simp [RatFunc.evalℂ_sub (hA i j) (hB i j)]
+
 theorem evalℂ_mul {m k n : Type*} [Fintype k] {A : _root_.Matrix m k (_root_.RatFunc ℝ)}
     {B : _root_.Matrix k n (_root_.RatFunc ℝ)} {z : ℂ}
     (hA : ∀ i l, ((A i l).denom.map Complex.ofRealHom).eval z ≠ 0)
@@ -580,6 +661,7 @@ private def regularAtSubring (z : ℂ) : Subring (_root_.RatFunc ℝ) where
   mul_mem' hf hg := RatFunc.denom_mul_evalℂ_ne_zero hf hg; one_mem' := by simp
   add_mem' hf hg := RatFunc.denom_add_evalℂ_ne_zero hf hg; zero_mem' := by simp
   neg_mem' hf := RatFunc.denom_neg_evalℂ_ne_zero hf
+
 private def evalAtRingHom (z : ℂ) : regularAtSubring z →+* ℂ where
   toFun f := RatFunc.evalℂ (f : _root_.RatFunc ℝ) z; map_one' := RatFunc.evalℂ_one z
   map_mul' f g := RatFunc.evalℂ_mul f.2 g.2; map_zero' := RatFunc.evalℂ_zero z
@@ -675,9 +757,11 @@ transfer matrix `M : _root_.Matrix m n (_root_.RatFunc ℝ)`. -/
 def hInftyNormℂ {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (M : _root_.Matrix m n (_root_.RatFunc ℝ)) : ℝ :=
   RobustControl.hInftyNorm (fun ω : ℝ ↦ evalℂ M (ω * Complex.I))
+
 theorem hInftyNormℂ_def {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (M : _root_.Matrix m n (_root_.RatFunc ℝ)) :
     hInftyNormℂ M = RobustControl.hInftyNorm (fun ω : ℝ ↦ evalℂ M (ω * Complex.I)) := by rfl
+
 theorem hInftyNormℂ_nonneg {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (M : _root_.Matrix m n (_root_.RatFunc ℝ)) : 0 ≤ hInftyNormℂ M :=
   RobustControl.hInftyNorm_nonneg _
@@ -705,17 +789,20 @@ theorem bddAbove_norm_evalℂ_imag_of_isRLInfty {m n : Type*} [Fintype m] [Finty
     (F := fun ω : ℝ ↦ evalℂ M (ω * Complex.I)) (P := fun _ ↦ True)
     fun i j ↦ let ⟨c, hc, h⟩ := (hM i j).exists_norm_evalℂ_imag_le; ⟨c, hc, fun ω _ ↦ h ω⟩
   exact ⟨C, by rintro _ ⟨ω, rfl⟩; exact hbd ω trivial⟩
+
 /-- Pointwise imaginary-axis spectral norm bound `‖evalℂ M (ω * I)‖₂ ≤ hInftyNormℂ M`. -/
 theorem norm_evalℂ_imag_le_hInftyNormℂ {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {M : _root_.Matrix m n (_root_.RatFunc ℝ)} (hM : ∀ i j, RatFunc.IsRLInfty (M i j)) (ω : ℝ) :
     ‖evalℂ M (ω * Complex.I)‖ ≤ hInftyNormℂ M :=
   RobustControl.norm_le_hInftyNorm (bddAbove_norm_evalℂ_imag_of_isRLInfty hM) ω
+
 /-- Characterization of `hInftyNormℂ M ≤ γ` for `γ ≥ 0` on $\mathcal{RL}_\infty$ matrices. -/
 theorem hInftyNormℂ_le_iff {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {M : _root_.Matrix m n (_root_.RatFunc ℝ)} (hM : ∀ i j, RatFunc.IsRLInfty (M i j)) {γ : ℝ}
     (hγ : 0 ≤ γ) :
     hInftyNormℂ M ≤ γ ↔ ∀ ω : ℝ, ‖evalℂ M (ω * Complex.I)‖ ≤ γ :=
   RobustControl.hInftyNorm_le_iff (bddAbove_norm_evalℂ_imag_of_isRLInfty hM) hγ
+
 /-- Uniform boundedness of `‖evalℂ M z‖₂` on `{z : ℂ | 0 ≤ z.re}` for matrices with entries in
 $\mathcal{RH}_\infty$. -/
 theorem exists_l2_opNorm_evalℂ_le_of_isRHInfty {m n : Type*} [Fintype m] [Fintype n]
@@ -947,15 +1034,19 @@ section Witnesses
 
 private theorem poly_X_add_one_ne_zero : (Polynomial.X + 1 : Polynomial ℝ) ≠ 0 := fun h ↦ by
   have := congrArg (fun p : Polynomial ℝ ↦ p.coeff 0) h; norm_num at this
+
 private theorem poly_X_sub_one_ne_zero : (Polynomial.X - 1 : Polynomial ℝ) ≠ 0 := fun h ↦ by
   have := congrArg (fun p : Polynomial ℝ ↦ p.coeff 0) h; norm_num at this
+
 private theorem poly_X_sq_add_one_ne_zero : (Polynomial.X ^ 2 + 1 : Polynomial ℝ) ≠ 0 := fun h ↦ by
   have := congrArg (fun p : Polynomial ℝ ↦ p.coeff 0) h; norm_num at this
+
 private theorem eval_X_add_one_ne_zero_of_re_nonneg {z : ℂ} (hz : 0 ≤ z.re) :
     ((Polynomial.X + 1 : Polynomial ℝ).map Complex.ofRealHom).eval z ≠ 0 := by
   intro h0; simp only [Polynomial.map_add, Polynomial.map_X, Polynomial.map_one,
     Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one] at h0
   linarith [show z.re + 1 = 0 by simpa using congrArg Complex.re h0]
+
 private theorem intDegree_div_poly {p q : Polynomial ℝ} (hp : p ≠ 0) (hq : q ≠ 0) :
     (algebraMap (Polynomial ℝ) (_root_.RatFunc ℝ) p /
       algebraMap (Polynomial ℝ) (_root_.RatFunc ℝ) q).intDegree =
@@ -963,6 +1054,7 @@ private theorem intDegree_div_poly {p q : Polynomial ℝ} (hp : p ≠ 0) (hq : q
   rw [_root_.RatFunc.intDegree_div (_root_.RatFunc.algebraMap_ne_zero hp)
       (_root_.RatFunc.algebraMap_ne_zero hq),
     _root_.RatFunc.intDegree_polynomial, _root_.RatFunc.intDegree_polynomial]
+
 private theorem intDegree_X_add_one_inv :
     ((_root_.RatFunc.X + 1 : _root_.RatFunc ℝ)⁻¹).intDegree = -1 := by
   have heq : (_root_.RatFunc.X + 1 : _root_.RatFunc ℝ)⁻¹ =
@@ -970,6 +1062,7 @@ private theorem intDegree_X_add_one_inv :
       algebraMap (Polynomial ℝ) (_root_.RatFunc ℝ) (Polynomial.X + 1) := by simp [one_div]
   rw [heq, intDegree_div_poly one_ne_zero poly_X_add_one_ne_zero, Polynomial.natDegree_one,
     ← Polynomial.C_1, Polynomial.natDegree_X_add_C]; norm_num
+
 private theorem intDegree_X_div_X_add_one :
     (_root_.RatFunc.X / (_root_.RatFunc.X + 1) : _root_.RatFunc ℝ).intDegree = 0 := by
   have heq : (_root_.RatFunc.X / (_root_.RatFunc.X + 1) : _root_.RatFunc ℝ) =
@@ -977,6 +1070,7 @@ private theorem intDegree_X_div_X_add_one :
       algebraMap (Polynomial ℝ) (_root_.RatFunc ℝ) (Polynomial.X + 1) := by simp
   rw [heq, intDegree_div_poly Polynomial.X_ne_zero poly_X_add_one_ne_zero, Polynomial.natDegree_X,
     ← Polynomial.C_1, Polynomial.natDegree_X_add_C]; norm_num
+
 private theorem denom_div_poly_eval_ne_zero {p q : Polynomial ℝ} {z : ℂ}
     (hz : (q.map Complex.ofRealHom).eval z ≠ 0) :
     (((algebraMap (Polynomial ℝ) (_root_.RatFunc ℝ) p /
@@ -992,10 +1086,12 @@ theorem isRHInfty_X_add_one_inv : IsRHInfty ((_root_.RatFunc.X + 1 : _root_.RatF
       algebraMap (Polynomial ℝ) (_root_.RatFunc ℝ) (Polynomial.X + 1) := by simp [one_div]
   exact ⟨by rw [isProper_def, intDegree_X_add_one_inv]; omega, fun z hz ↦
     heq ▸ denom_div_poly_eval_ne_zero (eval_X_add_one_ne_zero_of_re_nonneg hz)⟩
+
 /-- Positive witness: `(_root_.RatFunc.X + 1)⁻¹` belongs to $\mathcal{RL}_2$. -/
 theorem isRL2_X_add_one_inv : IsRL2 ((_root_.RatFunc.X + 1 : _root_.RatFunc ℝ)⁻¹) :=
   isRHInfty_X_add_one_inv.isRL2_of_isStrictlyProper
     ((isStrictlyProper_def _).mpr (Or.inr (by rw [intDegree_X_add_one_inv]; omega)))
+
 /-- Separating witness: `(_root_.RatFunc.X - 1)⁻¹` belongs to $\mathcal{RL}_\infty$. -/
 theorem isRLInfty_X_sub_one_inv : IsRLInfty ((_root_.RatFunc.X - 1 : _root_.RatFunc ℝ)⁻¹) := by
   have heq : (_root_.RatFunc.X - 1 : _root_.RatFunc ℝ)⁻¹ =
@@ -1010,6 +1106,7 @@ theorem isRLInfty_X_sub_one_inv : IsRLInfty ((_root_.RatFunc.X - 1 : _root_.RatF
     Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_one] at hz0
   have hre : ((ω : ℂ) * Complex.I - 1).re = 0 := by simpa using congrArg Complex.re hz0
   simp at hre
+
 /-- Separating witness: `(_root_.RatFunc.X - 1)⁻¹` does not belong to $\mathcal{RH}_\infty$. -/
 theorem not_isRHInfty_X_sub_one_inv :
     ¬ IsRHInfty ((_root_.RatFunc.X - 1 : _root_.RatFunc ℝ)⁻¹) := fun h ↦ by
@@ -1022,6 +1119,7 @@ theorem not_isRHInfty_X_sub_one_inv :
     Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_one, sub_self,
     mul_zero, one_mul] at hev
   exact h.2 1 zero_le_one hev.symm
+
 /-- Separating witness: `_root_.RatFunc.X / (_root_.RatFunc.X + 1)` belongs to
 $\mathcal{RH}_\infty$. -/
 theorem isRHInfty_X_div_X_add_one :
@@ -1031,6 +1129,7 @@ theorem isRHInfty_X_div_X_add_one :
       algebraMap (Polynomial ℝ) (_root_.RatFunc ℝ) (Polynomial.X + 1) := by simp
   exact ⟨by rw [isProper_def, intDegree_X_div_X_add_one], fun z hz ↦
     heq ▸ denom_div_poly_eval_ne_zero (eval_X_add_one_ne_zero_of_re_nonneg hz)⟩
+
 /-- Separating witness: `_root_.RatFunc.X / (_root_.RatFunc.X + 1)` does not belong to
 $\mathcal{RL}_2$. -/
 theorem not_isRL2_X_div_X_add_one :
@@ -1043,6 +1142,7 @@ theorem not_isRL2_X_div_X_add_one :
       (_root_.RatFunc.algebraMap_ne_zero poly_X_add_one_ne_zero)
   have hlt := (isStrictlyProper_def _).mp h.1 |>.resolve_left hne
   have hint := intDegree_X_div_X_add_one; omega
+
 /-- Strictly proper witness: `1 / (_root_.RatFunc.X ^ 2 + 1)` is strictly proper. -/
 theorem isStrictlyProper_one_div_X_sq_add_one :
     IsStrictlyProper ((1 : _root_.RatFunc ℝ) / (_root_.RatFunc.X ^ 2 + 1)) := by
@@ -1053,6 +1153,7 @@ theorem isStrictlyProper_one_div_X_sq_add_one :
       algebraMap (Polynomial ℝ) (_root_.RatFunc ℝ) (Polynomial.X ^ 2 + 1) by simp,
     intDegree_div_poly one_ne_zero poly_X_sq_add_one_ne_zero, Polynomial.natDegree_one,
     ← Polynomial.C_1, Polynomial.natDegree_X_pow_add_C]; norm_num
+
 /-- Separating witness: `1 / (_root_.RatFunc.X ^ 2 + 1)` does not belong to
 $\mathcal{RL}_\infty$. -/
 theorem not_isRLInfty_one_div_X_sq_add_one :

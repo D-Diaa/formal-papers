@@ -57,6 +57,7 @@ variable {L : Type*} [HeytingAlgebra L]
 /-- In a Heyting algebra (and in particular a frame), `a` is *rather below* (or *well inside*) `b`,
 written `RatherBelow a b`, if `aᶜ ⊔ b = ⊤`. -/
 def RatherBelow (a b : L) : Prop := aᶜ ⊔ b = ⊤
+
 /-- Unfolding equation for `Order.RatherBelow`. -/
 theorem ratherBelow_def (a b : L) : RatherBelow a b = (aᶜ ⊔ b = ⊤) := rfl
 
@@ -136,6 +137,7 @@ variable {L : Type*} [Order.Frame L]
 @[grind =] theorem isRegularFrame_iff :
     IsRegularFrame L ↔ ∀ a : L, a = sSup {x : L | RatherBelow x a} :=
   ⟨fun h ↦ h.eq_sSup_ratherBelow, fun h ↦ ⟨h⟩⟩
+
 /-- Unfolding characterization of `Order.IsFitFrame`. -/
 @[grind =] theorem isFitFrame_iff :
     IsFitFrame L ↔ ∀ ⦃a b : L⦄, (∀ c : L, a ⊔ c = ⊤ → c ⇨ b ≤ b) → a ≤ b :=
@@ -147,6 +149,7 @@ theorem IsFitFrame.exists_sup_eq_top_and_not_himp_le_of_not_le [IsFitFrame L] {a
     (hab : ¬ a ≤ b) : ∃ c : L, a ⊔ c = ⊤ ∧ ¬ (c ⇨ b ≤ b) := by
   by_contra! h
   exact hab (IsFitFrame.le_of_forall_sup_eq_top_himp_le h)
+
 /-- Unfolding characterization of `Order.IsSubfitFrame`. -/
 @[grind =] theorem isSubfitFrame_iff :
     IsSubfitFrame L ↔ ∀ ⦃a b : L⦄, (∀ c : L, a ⊔ c = ⊤ → b ⊔ c = ⊤) → a ≤ b :=
@@ -325,8 +328,10 @@ end SeparationAxioms
 section SeparationWitnesses
 /-- Positive `[Nontrivial]` witness: the two-element frame `Bool` is regular. -/
 theorem isRegularFrame_bool : IsRegularFrame Bool := inferInstance
+
 /-- Positive `[Nontrivial]` witness: the two-element frame `Bool` is fit. -/
 theorem isFitFrame_bool : IsFitFrame Bool := inferInstance
+
 /-- Positive `[Nontrivial]` witness: the two-element frame `Bool` is subfit. -/
 theorem isSubfitFrame_bool : IsSubfitFrame Bool := inferInstance
 
@@ -359,6 +364,7 @@ theorem not_isSubfitFrame_fin_three : ¬ IsSubfitFrame (Fin 3) := by
 /-- Non-tautology witness: `Fin 3` is not fit. -/
 theorem not_isFitFrame_fin_three : ¬ IsFitFrame (Fin 3) :=
   fun h ↦ not_isSubfitFrame_fin_three (@IsFitFrame.toIsSubfitFrame (Fin 3) _ h)
+
 /-- Non-tautology witness: `Fin 3` is not regular. -/
 theorem not_isRegularFrame_fin_three : ¬ IsRegularFrame (Fin 3) :=
   fun h ↦ not_isFitFrame_fin_three (@IsRegularFrame.toIsFitFrame (Fin 3) _ h)
@@ -408,6 +414,7 @@ subset `D` with least upper bound `u` satisfying `y ≤ u` contains an element `
 `x ≤ d`. -/
 def WayBelow (x y : P) : Prop :=
   ∀ ⦃D : Set P⦄ (u : P), D.Nonempty → DirectedOn (· ≤ ·) D → IsLUB D u → y ≤ u → ∃ d ∈ D, x ≤ d
+
 /-- Unfolding equation for `Order.WayBelow`. -/
 theorem wayBelow_def (x y : P) :
     WayBelow x y =
@@ -446,6 +453,7 @@ class IsContinuousPreorder (P : Type*) [Preorder P] : Prop where
   directedOn_wayBelow : ∀ a : P, DirectedOn (· ≤ ·) {x : P | WayBelow x a}
   /-- Every element is a least upper bound of its way-below approximations. -/
   isLUB_wayBelow : ∀ a : P, IsLUB {x : P | WayBelow x a} a
+
 /-- Unfolding characterization of `Order.IsContinuousPreorder`. -/
 @[grind =] theorem isContinuousPreorder_iff {P : Type*} [Preorder P] :
     IsContinuousPreorder P ↔
@@ -616,6 +624,7 @@ class IsCoherentFrame (L : Type*) [Order.Frame L] : Prop extends IsCompactlyGene
   /-- Compact elements of a coherent frame are closed under binary meets. -/
   isCompactElement_inf :
     ∀ ⦃a b : L⦄, IsCompactElement a → IsCompactElement b → IsCompactElement (a ⊓ b)
+
 /-- Unfolding characterization of `Order.IsCoherentFrame`. -/
 @[grind =] theorem isCoherentFrame_iff {L : Type*} [Order.Frame L] :
     IsCoherentFrame L ↔
@@ -647,6 +656,7 @@ theorem val_def (k : CompactElements A) : k.val = k.toSubtype.1 := rfl
 
 /-- Coercion from `CompactElements A` to `A`. -/
 instance instCoeOut : CoeOut (CompactElements A) A := ⟨val⟩
+
 @[simp, norm_cast, grind =] lemma coe_ofIsCompactElement (k : A) (hk : IsCompactElement k) :
     ((ofIsCompactElement k hk : CompactElements A) : A) = k := rfl
 
@@ -656,10 +666,12 @@ theorem isCompactElement (k : CompactElements A) : IsCompactElement (k : A) := k
 /-- The coercion `CompactElements A → A` is injective. -/
 lemma coe_injective : Function.Injective ((↑) : CompactElements A → A) := by
   rintro ⟨⟨a, _⟩⟩ ⟨⟨b, _⟩⟩ (rfl : a = b); rfl
+
 @[ext] lemma ext {a b : CompactElements A} (h : (a : A) = b) : a = b := coe_injective h
 
 /-- Preorder on `CompactElements A` induced by `A`. -/
 instance instPreorder : Preorder (CompactElements A) := Preorder.lift ((↑) : CompactElements A → A)
+
 @[simp, norm_cast] lemma coe_le_coe {a b : CompactElements A} : (a : A) ≤ b ↔ a ≤ b := Iff.rfl
 end Preorder
 
@@ -674,6 +686,7 @@ section OrderBot
 variable {A : Type*} [Preorder A] [OrderBot A]
 /-- Bottom element `⟨⊥, IsCompactElement.bot⟩` of `CompactElements A`. -/
 instance instBot : Bot (CompactElements A) := ⟨ofIsCompactElement ⊥ IsCompactElement.bot⟩
+
 @[simp, norm_cast] lemma coe_bot : ((⊥ : CompactElements A) : A) = ⊥ := rfl
 end OrderBot
 
@@ -682,6 +695,7 @@ variable {A : Type*} [SemilatticeSup A]
 /-- Binary join on `CompactElements A`. -/
 instance instSup : Max (CompactElements A) where
   max a b := ofIsCompactElement ((a : A) ⊔ b) (a.isCompactElement.sup b.isCompactElement)
+
 @[simp, norm_cast] lemma coe_sup (a b : CompactElements A) :
     ((a ⊔ b : CompactElements A) : A) = (a : A) ⊔ b := rfl
 end SemilatticeSup
@@ -696,7 +710,9 @@ instance instTop : Top (CompactElements A) :=
 instance instInf : Min (CompactElements A) where
   min a b := ofIsCompactElement ((a : A) ⊓ b)
     (IsCoherentFrame.isCompactElement_inf a.isCompactElement b.isCompactElement)
+
 @[simp, norm_cast] lemma coe_top : ((⊤ : CompactElements A) : A) = ⊤ := rfl
+
 @[simp, norm_cast] lemma coe_inf (a b : CompactElements A) :
     ((a ⊓ b : CompactElements A) : A) = (a : A) ⊓ b := rfl
 
@@ -727,6 +743,7 @@ private def idealSpanUnion (𝒮 : Set (Order.Ideal D)) : Order.Ideal D where
     refine ⟨x ⊔ y, ⟨s₁ ∪ s₂, ?_, ?_⟩, le_sup_left, le_sup_right⟩
     · intro a ha; exact (Finset.mem_union.mp ha).elim (hs₁ a) (hs₂ a)
     · rw [Finset.sup_union]; exact sup_le_sup hx hy
+
 private lemma sSup_eq_idealSpanUnion (𝒮 : Set (Order.Ideal D)) :
     sSup 𝒮 = idealSpanUnion 𝒮 := by
   refine le_antisymm (sSup_le fun I hI x hx ↦ ⟨{x}, ?_, by simp⟩) ?_
@@ -849,9 +866,11 @@ theorem principalOrderIsoCompact_def :
     ⇑(principalOrderIsoCompact D) =
       fun d : D ↦ CompactElements.ofIsCompactElement (Order.Ideal.principal d)
         (isCompactElement_principal d) := rfl
+
 @[simp, norm_cast, grind =] theorem coe_principalOrderIsoCompact_apply (d : D) :
     ((principalOrderIsoCompact D d : CompactElements (Order.Ideal D)) : Order.Ideal D) =
       Order.Ideal.principal d := rfl
+
 @[simp, grind =] theorem principal_principalOrderIsoCompact_symm_apply
     (I : CompactElements (Order.Ideal D)) :
     Order.Ideal.principal ((principalOrderIsoCompact D).symm I) = (I : Order.Ideal D) :=
@@ -904,8 +923,10 @@ def orderIsoIdealCompact :
 @[simp, norm_cast] theorem coe_orderIsoIdealCompact_apply (a : A) :
     (orderIsoIdealCompact A a : Set (CompactElements A)) = {k : CompactElements A | (k : A) ≤ a} :=
   rfl
+
 @[simp, grind =] theorem mem_orderIsoIdealCompact_iff {a : A} {k : CompactElements A} :
     k ∈ orderIsoIdealCompact A a ↔ (k : A) ≤ a := Iff.rfl
+
 @[simp, grind =] theorem orderIsoIdealCompact_symm_apply (I : Order.Ideal (CompactElements A)) :
     (orderIsoIdealCompact A).symm I = ⨆ k ∈ I, (k : A) := rfl
 end CoherentFrame

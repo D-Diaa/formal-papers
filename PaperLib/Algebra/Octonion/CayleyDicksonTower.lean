@@ -130,37 +130,53 @@ instance instMulIter [Mul A] [Add A] [Sub A] [Neg A] [Star A] :
         ((instMulIter k).mul x.snd ((instStarIter k).star y.fst))⟩⟩
 
 @[simp] theorem zero_fst_iter [Zero A] (k : ℕ) : (0 : CayleyDicksonIter A (k + 1)).fst = 0 := rfl
+
 @[simp] theorem zero_snd_iter [Zero A] (k : ℕ) : (0 : CayleyDicksonIter A (k + 1)).snd = 0 := rfl
+
 @[simp] theorem one_fst_iter [Zero A] [One A] (k : ℕ) :
     (1 : CayleyDicksonIter A (k + 1)).fst = 1 := rfl
+
 @[simp] theorem one_snd_iter [Zero A] [One A] (k : ℕ) :
     (1 : CayleyDicksonIter A (k + 1)).snd = 0 := rfl
+
 @[simp] theorem add_fst_iter [Add A] (k : ℕ) (x y : CayleyDicksonIter A (k + 1)) :
     (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] theorem add_snd_iter [Add A] (k : ℕ) (x y : CayleyDicksonIter A (k + 1)) :
     (x + y).snd = x.snd + y.snd := rfl
+
 @[simp] theorem neg_fst_iter [Neg A] (k : ℕ) (x : CayleyDicksonIter A (k + 1)) :
     (-x).fst = -x.fst := rfl
+
 @[simp] theorem neg_snd_iter [Neg A] (k : ℕ) (x : CayleyDicksonIter A (k + 1)) :
     (-x).snd = -x.snd := rfl
+
 @[simp] theorem sub_fst_iter [Sub A] (k : ℕ) (x y : CayleyDicksonIter A (k + 1)) :
     (x - y).fst = x.fst - y.fst := rfl
+
 @[simp] theorem sub_snd_iter [Sub A] (k : ℕ) (x y : CayleyDicksonIter A (k + 1)) :
     (x - y).snd = x.snd - y.snd := rfl
+
 @[simp] theorem smul_fst_iter {R : Type v} [SMul R A] (k : ℕ) (r : R)
     (x : CayleyDicksonIter A (k + 1)) : (r • x).fst = r • x.fst := rfl
+
 @[simp] theorem smul_snd_iter {R : Type v} [SMul R A] (k : ℕ) (r : R)
     (x : CayleyDicksonIter A (k + 1)) : (r • x).snd = r • x.snd := rfl
+
 @[simp] theorem star_fst_iter [Neg A] [Star A] (k : ℕ) (x : CayleyDicksonIter A (k + 1)) :
     (star x).fst = star x.fst := rfl
+
 @[simp] theorem star_snd_iter [Neg A] [Star A] (k : ℕ) (x : CayleyDicksonIter A (k + 1)) :
     (star x).snd = -x.snd := rfl
+
 @[simp] theorem mul_fst_iter [Mul A] [Add A] [Sub A] [Neg A] [Star A] (k : ℕ)
     (x y : CayleyDicksonIter A (k + 1)) :
     (x * y).fst = x.fst * y.fst - star y.snd * x.snd := rfl
+
 @[simp] theorem mul_snd_iter [Mul A] [Add A] [Sub A] [Neg A] [Star A] (k : ℕ)
     (x y : CayleyDicksonIter A (k + 1)) :
     (x * y).snd = y.snd * x.fst + x.snd * star y.fst := rfl
+
 @[simp] theorem star_zero_iter [Neg A] [Star A] [TrivialStar A] (x : CayleyDicksonIter A 0) :
     star x = x := star_trivial (R := A) x
 
@@ -172,16 +188,22 @@ def mkIter {k : ℕ} (a b : CayleyDicksonIter A k) : CayleyDicksonIter A (k + 1)
 theorem mkIter_def {k : ℕ} (a b : CayleyDicksonIter A k) : mkIter a b = ⟨a, b⟩ := rfl
 
 @[simp] theorem mkIter_fst {k : ℕ} (a b : CayleyDicksonIter A k) : (mkIter a b).fst = a := rfl
+
 @[simp] theorem mkIter_snd {k : ℕ} (a b : CayleyDicksonIter A k) : (mkIter a b).snd = b := rfl
+
 @[simp] theorem mkIter_star [Neg A] [Star A] {k : ℕ} (a b : CayleyDicksonIter A k) :
     star (mkIter a b) = mkIter (star a) (-b) := rfl
+
 @[simp] theorem mkIter_mul [Mul A] [Add A] [Sub A] [Neg A] [Star A] {k : ℕ}
     (a b c d : CayleyDicksonIter A k) :
     mkIter a b * mkIter c d = mkIter (a * c - star d * b) (d * a + b * star c) := rfl
+
 @[simp] theorem mkIter_add [Add A] {k : ℕ} (a b c d : CayleyDicksonIter A k) :
     mkIter a b + mkIter c d = mkIter (a + c) (b + d) := rfl
+
 @[simp] theorem mkIter_sub [Sub A] {k : ℕ} (a b c d : CayleyDicksonIter A k) :
     mkIter a b - mkIter c d = mkIter (a - c) (b - d) := rfl
+
 @[simp] theorem mkIter_neg [Neg A] {k : ℕ} (a b : CayleyDicksonIter A k) :
     -mkIter a b = mkIter (-a) (-b) := rfl
 
@@ -460,13 +482,17 @@ theorem stepEmbed_def (k : ℕ) (x : CayleyDicksonIter A k) :
 /-- Coordinate pair evaluation of `stepEmbed`. -/
 @[grind =] theorem stepEmbed_apply (k : ℕ) (x : CayleyDicksonIter A k) :
     stepEmbed k x = ⟨x, 0⟩ := rfl
+
 @[simp, grind =] theorem stepEmbed_fst (k : ℕ) (x : CayleyDicksonIter A k) :
     (stepEmbed k x).fst = x := rfl
+
 @[simp, grind =] theorem stepEmbed_snd (k : ℕ) (x : CayleyDicksonIter A k) :
     (stepEmbed k x).snd = 0 := rfl
+
 @[simp, grind =] theorem star_stepEmbed (k : ℕ) (x : CayleyDicksonIter A k) :
     star (stepEmbed k x) = stepEmbed k (star x) :=
   CayleyDickson.ext rfl neg_zero
+
 @[simp, grind =] theorem stepEmbed_smul [Monoid R] [DistribMulAction R A]
     (k : ℕ) (r : R) (x : CayleyDicksonIter A k) :
     stepEmbed k (r • x) = r • stepEmbed k x :=
@@ -487,6 +513,7 @@ def iterEmbed (m : ℕ) : (k : ℕ) → CayleyDicksonIter A m →+* CayleyDickso
   | k + 1 => (stepEmbed (m + k)).comp (iterEmbed m k)
 
 @[simp] theorem iterEmbed_zero (m : ℕ) (x : CayleyDicksonIter A m) : iterEmbed m 0 x = x := rfl
+
 @[simp] theorem iterEmbed_succ (m k : ℕ) (x : CayleyDicksonIter A m) :
     iterEmbed m (k + 1) x = stepEmbed (m + k) (iterEmbed m k x) := rfl
 
@@ -519,10 +546,13 @@ def castRingEquiv {a b : ℕ} (h : a = b) : CayleyDicksonIter A a ≃+* CayleyDi
 
 @[simp] theorem castRingEquiv_rfl {a : ℕ} (x : CayleyDicksonIter A a) :
     castRingEquiv rfl x = x := rfl
+
 @[simp] theorem castRingEquiv_symm {a b : ℕ} (h : a = b) :
     (castRingEquiv (A := A) h).symm = castRingEquiv h.symm := by subst h; rfl
+
 @[simp] theorem castRingEquiv_map_star {a b : ℕ} (h : a = b) (x : CayleyDicksonIter A a) :
     castRingEquiv h (star x) = star (castRingEquiv h x) := by subst h; rfl
+
 @[simp] theorem castRingEquiv_map_smul [Monoid R] [DistribMulAction R A] {a b : ℕ} (h : a = b)
     (r : R) (x : CayleyDicksonIter A a) :
     castRingEquiv h (r • x) = r • castRingEquiv h x := by subst h; rfl
@@ -629,14 +659,19 @@ def stepProj [AddCommMonoid A] [Module R A] (k : ℕ) :
 /-- Definitional formula for `stepProj`. -/
 theorem stepProj_def [AddCommMonoid A] [Module R A] (k : ℕ) (x : CayleyDicksonIter A (k + 1)) :
     stepProj R k x = x.fst := rfl
+
 @[simp, grind =] theorem stepProj_apply [AddCommMonoid A] [Module R A] (k : ℕ)
     (x : CayleyDicksonIter A (k + 1)) : stepProj R k x = x.fst := rfl
+
 @[simp, grind =] theorem stepProj_stepEmbed [NonAssocRing A] [StarRing A] [Module R A] (k : ℕ)
     (x : CayleyDicksonIter A k) : stepProj R k (stepEmbed k x) = x := rfl
+
 @[simp, grind =] theorem stepProj_inr [AddCommMonoid A] [Module R A] (k : ℕ)
     (x : CayleyDicksonIter A k) : stepProj R k (⟨0, x⟩ : CayleyDicksonIter A (k + 1)) = 0 := rfl
+
 @[simp, grind =] theorem stepProj_star [NonAssocRing A] [StarRing A] [Module R A] (k : ℕ)
     (x : CayleyDicksonIter A (k + 1)) : stepProj R k (star x) = star (stepProj R k x) := rfl
+
 @[simp, grind =] theorem stepProj_one [AddCommMonoid A] [One A] [Module R A] (k : ℕ) :
     stepProj R k (1 : CayleyDicksonIter A (k + 1)) = 1 := rfl
 
@@ -654,6 +689,7 @@ def baseProj [AddCommMonoid A] [Module R A] : (k : ℕ) → CayleyDicksonIter A 
 
 @[simp] theorem baseProj_zero [AddCommMonoid A] [Module R A] (a : CayleyDicksonIter A 0) :
     baseProj R 0 a = a := rfl
+
 @[simp] theorem baseProj_succ [AddCommMonoid A] [Module R A] (k : ℕ)
     (x : CayleyDicksonIter A (k + 1)) : baseProj R (k + 1) x = baseProj R k x.fst := rfl
 

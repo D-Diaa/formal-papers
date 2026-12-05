@@ -42,26 +42,43 @@ universe u
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 private local instance (priority := high) instHasSheafifySmallEtaleAbFA (X : Scheme.{u}) :
   HasSheafify X.smallEtaleTopology AddCommGrpCat.{u} := inferInstance
+
 private local instance (priority := high) instHasExtSmallEtaleAbFA (X : Scheme.{u}) : @HasExt.{u}
   (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) _ CategoryTheory.sheafIsAbelian :=
   (inferInstance : HasExt.{u} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}))
+
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev EtSh (X : Scheme.{u}) := Sheaf X.smallEtaleTopology Ab.{u}
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
+
 private abbrev cAp := @ConcreteCategory.comp_apply
+
 private abbrev etMk := @Scheme.Etale.mk
+
 private abbrev hMk := @MorphismProperty.Over.homMk
+
 private abbrev oExt := @MorphismProperty.Over.Hom.ext
+
 private abbrev omExt := @Over.OverMorphism.ext
+
 private abbrev crH := @CommRingCat.ofHom
+
 private abbrev shN := @StrictHenselization.Neighbourhood.{u}
+
 private abbrev shA := @StrictHenselization.algebra.{u}
+
 private abbrev shSt := @StrictHenselization.stage.{u}
+
 private abbrev tMap := @Algebra.TensorProduct.map
+
 private lemma overW {X : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     {s : Spec (.of Ω) ⟶ X} {V : X.Etale} (φ : (Scheme.pointSmallEtale s).fiber.obj V) :
     φ.left ≫ V.hom = s := Over.w (φ : Over.mk s ⟶ (Scheme.Etale.forget X).obj V)
+
 private def isLimitKernelForkOfPreserves {C D : Type*} [Category* C] [Category* D]
   [HasZeroMorphisms C] [HasZeroMorphisms D] (H : C ⥤ D) [H.PreservesZeroMorphisms] {X Y Z : C} {f :
   X ⟶ Y} {g : Y ⟶ Z} (w : f ≫ g = 0) (cL : IsLimit (H.mapCone (KernelFork.ofι f w))) (h0 : H.map f
@@ -74,6 +91,7 @@ private def isLimitKernelForkOfPreserves {C D : Type*} [Category* C] [Category* 
     WalkingParallelPair.zero) (fun i hw m hm ↦ cL.uniq (toC i hw) m fun j ↦ match j with
       | .zero => hm
       | .one => by change m ≫ H.map (f ≫ g) = 0; rw [w, H.map_zero, Limits.comp_zero])
+
 private lemma mono_cokernelDesc_of_isLimit_kernel {D : Type*} [Category* D] [Abelian D]
     {A B C : D} (f : A ⟶ B) (g : B ⟶ C) (w : f ≫ g = 0)
     (hker : IsLimit (KernelFork.ofι f w)) : Mono (cokernel.desc f g w) := by
@@ -86,7 +104,9 @@ private lemma mono_cokernelDesc_of_isLimit_kernel {D : Type*} [Category* D] [Abe
     rw [pullback.condition]; change p₂ ≫ cokernel.π f = 0
     rw [← hu, assoc, cokernel.condition, Limits.comp_zero]
   exact (cancel_epi p₁).mp (hp₁h1.trans Limits.comp_zero.symm)
+
 /-! ### Section 1: Strictly Henselian Local Rings and Finite-Morphism Acyclicity -/
+
 /-- Any algebraic field extension of a separably closed field is separably closed. -/
 theorem curve_isSepClosed_of_isAlgebraic {k K : Type*} [Field k] [Field K] [Algebra k K]
     [IsSepClosed k] [Algebra.IsAlgebraic k K] : IsSepClosed K := by
@@ -167,6 +187,7 @@ theorem curve_isSepClosed_of_isAlgebraic {k K : Type*} [Field k] [Field K] [Alge
         rw [← hn, hw, Polynomial.natDegree_mul hr_irr.ne_zero hw_ne, hdeg1]; omega
       rw [hw]; exact (Polynomial.Splits.of_natDegree_le_one hdeg1.le).mul
         (ih w.natDegree hw_deg w (hp.of_dvd ⟨r, by rw [hw, mul_comm]⟩) rfl)
+
 /-- For any commutative ring `R` and separably closed field `Ω` with `Algebra R Ω`, the residue
 field of `shA R Ω` is separably closed. -/
 theorem isSepClosed_residueField_strictHenselization (R Ω : Type u) [CommRing R] [Field Ω]
@@ -245,6 +266,7 @@ theorem isSepClosed_residueField_strictHenselization (R Ω : Type u) [CommRing R
           Polynomial.natDegree_X_sub_C] at this; omega
       rw [hp_eq]; exact (hw ▸ (Polynomial.Splits.X_sub_C r).mul (ih w.natDegree hw_deg w
         (hpm_sep.of_dvd ⟨_, by rw [hw, mul_comm]⟩) rfl)).mul (Polynomial.Splits.C _)
+
 /-- The small étale site of `Spec R` is a local site for every strictly Henselian local ring `R`. -/
 theorem isLocalSite_smallEtaleTopology_of_strictlyHenselian (R : Type u) [CommRing R]
     [HenselianLocalRing R] [IsSepClosed (ResidueField R)] :
@@ -306,6 +328,7 @@ theorem isLocalSite_smallEtaleTopology_of_strictlyHenselian (R : Type u) [CommRi
   have hsecf : sec ≫ f = 𝟙 T := oExt ((Over.w (sec ≫ f).hom).trans (comp_id _).symm)
   have h1T : (S.pullback e.inv).arrows (𝟙 T) := hsecf ▸ (S.pullback e.inv).downward_closed hfS sec
   simpa only [Sieve.pullback_apply, id_comp] using h1T
+
 /-- **Strictly Henselian acyclicity**: `H^{q+1}_ét(Spec R, F) = 0` for every abelian étale sheaf
 `F` on a strictly Henselian local ring `R` and every `q ≥ 0`. -/
 theorem subsingleton_H_succ_of_strictlyHenselian (R : Type u) [CommRing R] [HenselianLocalRing R]
@@ -317,6 +340,7 @@ theorem subsingleton_H_succ_of_strictlyHenselian (R : Type u) [CommRing R] [Hens
   have _ : Projective ((constantSheaf (Spec (.of R)).smallEtaleTopology AddCommGrpCat.{u}).obj
     (AddCommGrpCat.of (ULift.{u} ℤ))) := (constantSheafΓAdj _ _).map_projective _ inferInstance
   Abelian.Ext.subsingleton_of_projective _ F q
+
 private def ringEquivPiQuotientOfIdem {S : Type u} [CommRing S] {n : ℕ} (e : Fin n → S)
     (hidem : ∀ i, e i * e i = e i) (hortho : ∀ {i j}, i ≠ j → e i * e j = 0)
     (hsum : ∑ i : Fin n, e i = 1) : S ≃+* ∀ i, S ⧸ Ideal.span {1 - e i} :=
@@ -335,6 +359,7 @@ private def ringEquivPiQuotientOfIdem {S : Type u} [CommRing S] {n : ℕ} (e : F
         · intro j _ hji; rw [← mul_assoc, hortho hji.symm, zero_mul]
         · exact fun hi ↦ (hi (Finset.mem_univ i)).elim
       exact Ideal.mem_span_singleton.mpr ⟨(∑ j, e j * r j) - r i, by linear_combination hmul⟩
+
 /-- Every finite commutative algebra over a strictly Henselian local ring decomposes as a finite
 product of strictly Henselian local rings. -/
 theorem exists_ringEquiv_pi_strictlyHenselian_of_finite (R S : Type u) [CommRing R]
@@ -398,6 +423,7 @@ theorem exists_ringEquiv_pi_strictlyHenselian_of_finite (R S : Type u) [CommRing
     exact curve_isSepClosed_of_isAlgebraic (k := ResidueField R)
   exact ⟨n, B, fun _ ↦ inferInstance, hhens, hsep,
     ⟨ringEquivPiQuotientOfIdem f (fun i ↦ (hf.idem i).eq) (fun hij ↦ hf.ortho hij) hf.complete⟩⟩
+
 private lemma tensorMap_comp_apply {R A B C S : Type u} [CommRing R] [CommRing A] [CommRing B]
     [CommRing C] [CommRing S] [Algebra R A] [Algebra R B] [Algebra R C] [Algebra R S]
     (f : A →ₐ[R] B) (g : B →ₐ[R] C) (x : A ⊗[R] S) :
@@ -405,6 +431,7 @@ private lemma tensorMap_comp_apply {R A B C S : Type u} [CommRing R] [CommRing A
   induction x using TensorProduct.inductionOn with
   | tmul _ _ => rfl
   | add _ _ h₁ h₂ => simp only [map_add, h₁, h₂]
+
 private lemma exists_stage_tensor_eq_zero {R Ω S : Type u} [CommRing R] [Field Ω] [Algebra R Ω]
     [CommRing S] [Algebra R S] (B : shN R Ω) (z : B.obj.left ⊗[R] S)
     (hz : tMap (shSt R Ω B) (AlgHom.id R S) z = 0) :
@@ -538,6 +565,7 @@ private lemma exists_stage_tensor_eq_zero {R Ω S : Type u} [CommRing R] [Field 
       (T.map v).hom 0 := huv
   change (T.map w).hom ((T.map u).hom _) = 0; rw [huv']
   change (T.map (v ≫ w)).hom 0 = 0; exact map_zero _
+
 /-- Any finite family of elements in `B ⊗_R S` vanishing in `A^sh ⊗_R S` already vanishes at a
 finite étale neighbourhood stage `C` over `B`. -/
 theorem strictHenselization_exists_stage_tensor_finset_eq_zero {R Ω S : Type u} [CommRing R] [Field
@@ -563,6 +591,7 @@ theorem strictHenselization_exists_stage_tensor_finset_eq_zero {R Ω S : Type u}
     rcases Finset.mem_insert.mp hi with rfl | hit
     · rw [show z' i = 0 from hf₁, map_zero]
     · exact hf₂ i hit
+
 /-- Any finite family of elements in `A^sh ⊗_R S` lifts to `B ⊗_R S` at some finite étale
 neighbourhood stage `B` above `B₀`. -/
 theorem strictHenselization_exists_stage_tensor_family {R Ω S : Type u} [CommRing R] [Field Ω]
@@ -581,6 +610,7 @@ theorem strictHenselization_exists_stage_tensor_family {R Ω S : Type u} [CommRi
   refine (Finset.sum_congr rfl fun p _ ↦ ?_).trans (Finset.sum_attach (s i) fun q ↦ q.1 ⊗ₜ[R] q.2)
   change (shSt R Ω B (f₁.hom.left.hom (a ⟨i, p⟩))) ⊗ₜ[R] p.1.2 = _
   rw [StrictHenselization.stage_hom_apply, ha ⟨i, p⟩]
+
 /-- The étale `Y`-scheme `Spec B ⟶ U₀ ↪ Y` attached to a strict Henselization neighbourhood
 `B` over an affine open `U₀ ⊆ Y`. -/
 @[expose] def strictHenselizationNbhdEtale {Y : Scheme.{u}} (U₀ : Y.Opens) (hU₀ : IsAffineOpen U₀)
@@ -590,6 +620,7 @@ theorem strictHenselization_exists_stage_tensor_family {R Ω S : Type u} [CommRi
     (HasRingHomProperty.Spec_iff (P := @Etale)).mpr (RingHom.etale_algebraMap.mpr B.etale)
   Scheme.Etale.mk (Spec.map (CommRingCat.ofHom (algebraMap Γ(Y,
     U₀) B.obj.left)) ≫ hU₀.isoSpec.inv ≫ U₀.ι)
+
 /-- Canonical isomorphism `Spec(B ⊗_R S) ≅ (f.smallEtaleBaseChange.obj W).left` over an affine
 open `U₀ ⊆ Y` with affine preimage `f ⁻¹ᵁ U₀`. -/
 @[expose] def affineEtalePullbackSpecIso {X Y : Scheme.{u}} (f : X ⟶ Y) (U₀ : Y.Opens) (hU₀ :
@@ -665,6 +696,7 @@ open `U₀ ⊆ Y` with affine preimage `f ⁻¹ᵁ U₀`. -/
       ((pullbackSpecIso R B.obj.left S).inv ≫ ·) <| (assoc ..).symm.trans (congrArg
       (· ≫ (f ⁻¹ᵁ U₀).ι) hp)).trans <| (assoc ..).symm.trans <| (congrArg (· ≫ (f ⁻¹ᵁ U₀).ι)
       (pullbackSpecIso_inv_snd_assoc ..)).trans (assoc ..))
+
 /-- Naturality of `affineEtalePullbackSpecIso` along morphisms `B₁ ⟶ B₂` of strict
 Henselization neighbourhoods. -/
 theorem affineEtalePullbackSpecIso_naturality {X Y : Scheme.{u}} (f : X ⟶ Y) (U₀ : Y.Opens)
@@ -737,6 +769,7 @@ theorem affineEtalePullbackSpecIso_naturality {X Y : Scheme.{u}} (f : X ⟶ Y) (
         change (1 : B₂.obj.left) ⊗ₜ[R] s = (φB.hom.left.hom 1) ⊗ₜ[R] s; rw [map_one]))
     exact (assoc ..).trans (hL.trans (((cA (· ≫ hXU₀.isoSpec.inv ≫ (f ⁻¹ᵁ U₀).ι) hsp).trans
       (assoc ..)).trans (hR.symm.trans (assoc ..).symm)))
+
 private lemma exists_fin_affine_lift_of_epi {X : Scheme.{u}} {F G : EtSh X} (α : F ⟶ G) [Epi α] (Z₀
   : X.Etale) [CompactSpace Z₀.left] (s₀ : G.obj.obj (op Z₀)) : ∃ (m : ℕ) (Uf : Fin m → X.Etale) (_
   : ∀ k, IsAffine (Uf k).left) (hf : ∀ k, Uf k ⟶ Z₀) (tf : ∀ k, F.obj.obj (op (Uf k))), (∀ z :
@@ -794,6 +827,7 @@ private lemma exists_fin_affine_lift_of_epi {X : Scheme.{u}} {F G : EtSh X} (α 
     rw [hfin]; trivial)
   obtain ⟨k, hk⟩ := eFin.surjective ⟨w, hw⟩; have hkw : (eFin k).1 = w := cA Subtype.val hk
   subst hkw; exact ⟨k, u, hu⟩
+
 private lemma exists_etale_lift_of_pi_quotient {X : Scheme.{u}} {F G : EtSh X} (α : F ⟶ G) {Z₀ Z₁ :
   X.Etale} (gZ : Z₁ ⟶ Z₀) (s₀ : G.obj.obj (op Z₀)) {m : ℕ} (Uf : Fin m → X.Etale) (hUf_aff : ∀ k,
   IsAffine (Uf k).left) (hf : ∀ k, Uf k ⟶ Z₀) (tf : ∀ k, F.obj.obj (op (Uf k))) (hαf : ∀ k,
@@ -866,6 +900,7 @@ private lemma exists_etale_lift_of_pi_quotient {X : Scheme.{u}} {F G : EtSh X} (
   rw [← h1]; change α.hom.app (op (Oi i)) (F.obj.map (lift_i i).op (tf (ki i))) = _
   rw [← cAp, α.hom.naturality (lift_i i).op, cAp, hαf (ki i), ← cAp, ← G.obj.map_comp, ← op_comp,
     ← cAp, ← G.obj.map_comp, ← op_comp, show lift_i i ≫ hf (ki i) = fi_Q i ≫ gZ from oExt (hsq_Q i)]
+
 private lemma exists_nbhd_pi_quotient_lifts {R Ω S : Type u} [CommRing R] [Field Ω] [Algebra R Ω]
   [CommRing S] [Algebra R S] (B₀ : shN R Ω) {n : ℕ} (C : Fin n → Type u) [∀ i, CommRing (C i)]
   (eProd : shA R Ω ⊗[R] S ≃+* ∀ i, C i) (D : Fin n → Type u) [∀ i, CommRing (D i)] [∀ i, Algebra
@@ -986,6 +1021,7 @@ private lemma exists_nbhd_pi_quotient_lifts {R Ω S : Type u} [CommRing R] [Fiel
     change liftQ (eD.symm (algebraMap (B₀.obj.left ⊗[R] S) (D i) x)) = mkQ (b01 x)
     rw [hC]; exact MvPolynomial.eval₂_C ..
   choose ψQ hψQ using hQhom; exact ⟨B₁, φB, e1, eSplit, ψQ, fun _ _ ↦ rfl, hψQ⟩
+
 /-- Stalk-level exactness of `f_*` at a geometric point whose strict Henselization base change
 `A^sh ⊗_R S` splits as a finite product of strictly Henselian local rings. -/
 theorem surjective_stalk_pushforward_of_strictHenselization_split {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -1186,6 +1222,7 @@ theorem surjective_stalk_pushforward_of_strictHenselization_split {X Y : Scheme.
     (α.hom.app (op Z₁) t₁) = _
   rw [hαt₁]; have hw := cH (Φ.toPresheafFiber_w (P := _) (g₁ ≫ ιB₀) φ₁) s
   rwa [show Φ.fiber.map (g₁ ≫ ιB₀) φ₁ = φ from omExt hφ₁_w, cAp] at hw
+
 /-- An additive finite-limit-preserving functor preserving epimorphisms preserves exactness of
 cochain complexes, yielding zero homology in degree `n + 1`. -/
 theorem isZero_homology_of_exact_postcomp {C D : Type*} [Category* C] [Category* D] [Abelian C]
@@ -1210,6 +1247,7 @@ theorem isZero_homology_of_exact_postcomp {C D : Type*} [Category* C] [Category*
       exact ((H.map_comp _ _).symm.trans (cA H.map S.toCycles_i)).symm
     rw [ShortComplex.exact_iff_epi_toCycles, hfac]; infer_instance
   exact (S.map H).exact_iff_isZero_homology.mp hSE
+
 /-- **Finite-morphism acyclicity** (SGA 4 VIII.5.5): `R^{q+1} π_* F = 0` for every finite
 morphism `π : X ⟶ Y`, every abelian étale sheaf `F` on `X`, and every `q ≥ 0`. -/
 theorem isZero_higherDirectImage_of_isFinite {X Y : Scheme.{u}} (π : X ⟶ Y) [IsFinite π]

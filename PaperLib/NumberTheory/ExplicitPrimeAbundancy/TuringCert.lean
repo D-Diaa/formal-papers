@@ -54,6 +54,7 @@ private def turingChunk_0 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (149, 1, 38, 160979459264, false), (301, 2, 38, 163357773756, true),
   (152, 1, 38, 165743563456, false)
 ]
+
 private lemma check_turingChunk_0 : sCheckHardyZList turingChunk_0 = true := by rfl
 
 private def turingChunk_1 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -72,6 +73,7 @@ private def turingChunk_1 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (200, 1, 50, 245651330932, true), (202, 1, 51, 249116754648, false),
   (203, 1, 51, 250853185550, true), (205, 1, 52, 254333424473, false)
 ]
+
 private lemma check_turingChunk_1 : sCheckHardyZList turingChunk_1 = true := by rfl
 
 private def turingChunk_2 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -87,6 +89,7 @@ private def turingChunk_2 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (239, 1, 60, 314918385938, true), (240, 1, 60, 316738723750, false),
   (242, 1, 61, 320385640748, true), (244, 1, 61, 324040822302, false)
 ]
+
 private lemma check_turingChunk_2 : sCheckHardyZList turingChunk_2 = true := by rfl
 
 private def turingChunk_3 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -101,6 +104,7 @@ private def turingChunk_3 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (272, 1, 68, 376045100903, true), (274, 1, 69, 379816693395, false),
   (276, 1, 69, 383595585223, true)
 ]
+
 private lemma check_turingChunk_3 : sCheckHardyZList turingChunk_3 = true := by rfl
 
 private def turingChunk_4 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -114,6 +118,7 @@ private def turingChunk_4 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (301, 1, 76, 431426897268, false), (302, 1, 76, 433362343514, true),
   (304, 1, 76, 437238197438, false)
 ]
+
 private lemma check_turingChunk_4 : sCheckHardyZList turingChunk_4 = true := by rfl
 
 private def turingChunk_5 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -126,6 +131,7 @@ private def turingChunk_5 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (324, 1, 81, 476351665718, true), (326, 1, 82, 480297612256, false),
   (328, 1, 82, 484249693802, true), (659, 2, 83, 487217758539, false)
 ]
+
 private lemma check_turingChunk_5 : sCheckHardyZList turingChunk_5 = true := by rfl
 
 private def turingChunk_6 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -138,6 +144,7 @@ private def turingChunk_6 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (350, 1, 88, 528117116331, true), (351, 1, 88, 530127857982, false),
   (353, 1, 89, 534153610746, true)
 ]
+
 private lemma check_turingChunk_6 : sCheckHardyZList turingChunk_6 = true := by rfl
 
 private def turingChunk_7 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -149,6 +156,7 @@ private def turingChunk_7 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (370, 1, 93, 568598099676, false), (372, 1, 93, 572676423461, true),
   (747, 2, 94, 575738696120, false)
 ]
+
 private lemma check_turingChunk_7 : sCheckHardyZList turingChunk_7 = true := by rfl
 
 private def turingChunk_8 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -160,6 +168,7 @@ private def turingChunk_8 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (390, 1, 98, 609619887098, true), (392, 1, 98, 613750716501, false),
   (393, 1, 99, 615818046101, true)
 ]
+
 private lemma check_turingChunk_8 : sCheckHardyZList turingChunk_8 = true := by rfl
 
 private def turingChunk_9 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -170,6 +179,7 @@ private def turingChunk_9 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (407, 1, 102, 644892801142, false), (408, 1, 102, 646978882949, true),
   (410, 1, 103, 651154720043, false), (411, 1, 103, 653244469350, true)
 ]
+
 private lemma check_turingChunk_9 : sCheckHardyZList turingChunk_9 = true := by rfl
 
 private def turingChunk_10 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -180,6 +190,7 @@ private def turingChunk_10 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (424, 1, 106, 680520855349, false), (426, 1, 107, 684735066528, true),
   (428, 1, 107, 688953972561, false), (429, 1, 108, 691065179284, true)
 ]
+
 private lemma check_turingChunk_10 : sCheckHardyZList turingChunk_10 = true := by rfl
 
 private def turingChunk_11 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -190,6 +201,7 @@ private def turingChunk_11 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (442, 1, 111, 718615953181, false), (444, 1, 111, 722871645035, true),
   (445, 1, 112, 725001181424, false)
 ]
+
 private lemma check_turingChunk_11 : sCheckHardyZList turingChunk_11 = true := by rfl
 
 private def turingChunk_12 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -200,6 +212,7 @@ private def turingChunk_12 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (459, 1, 115, 754931537386, true), (460, 1, 115, 757077668225, false),
   (461, 1, 116, 759224886022, true)
 ]
+
 private lemma check_turingChunk_12 : sCheckHardyZList turingChunk_12 = true := by rfl
 
 private def turingChunk_13 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -210,6 +223,7 @@ private def turingChunk_13 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (475, 1, 119, 789398763604, false), (476, 1, 119, 791562008420, true),
   (477, 1, 120, 793726303657, false)
 ]
+
 private lemma check_turingChunk_13 : sCheckHardyZList turingChunk_13 = true := by rfl
 
 private def turingChunk_14 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -219,6 +233,7 @@ private def turingChunk_14 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (487, 1, 122, 815426549218, true), (489, 1, 123, 819778986858, false),
   (491, 1, 123, 824135514488, true), (492, 1, 123, 826315306839, false)
 ]
+
 private lemma check_turingChunk_14 : sCheckHardyZList turingChunk_14 = true := by rfl
 
 private def turingChunk_15 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -228,6 +243,7 @@ private def turingChunk_15 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (502, 1, 126, 848168787292, true), (503, 1, 126, 850359646496, false),
   (505, 1, 127, 854744345042, true), (506, 1, 127, 856938180446, false)
 ]
+
 private lemma check_turingChunk_15 : sCheckHardyZList turingChunk_15 = true := by rfl
 
 private def turingChunk_16 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -237,6 +253,7 @@ private def turingChunk_16 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (516, 1, 129, 878930563279, true), (518, 1, 130, 883340728463, false),
   (519, 1, 130, 885547259867, true), (521, 1, 131, 889963210995, false)
 ]
+
 private lemma check_turingChunk_16 : sCheckHardyZList turingChunk_16 = true := by rfl
 
 private def turingChunk_17 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -246,6 +263,7 @@ private def turingChunk_17 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (530, 1, 133, 909882285055, true), (532, 1, 133, 914319169418, false),
   (533, 1, 134, 916539022260, true)
 ]
+
 private lemma check_turingChunk_17 : sCheckHardyZList turingChunk_17 = true := by rfl
 
 private def turingChunk_18 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -255,6 +273,7 @@ private def turingChunk_18 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (543, 1, 136, 938788857750, false), (545, 1, 137, 943249929367, true),
   (546, 1, 137, 945481842167, false)
 ]
+
 private lemma check_turingChunk_18 : sCheckHardyZList turingChunk_18 = true := by rfl
 
 private def turingChunk_19 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -264,6 +283,7 @@ private def turingChunk_19 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (556, 1, 139, 967851062258, true), (557, 1, 140, 970092957243, false),
   (559, 1, 140, 974579438604, true)
 ]
+
 private lemma check_turingChunk_19 : sCheckHardyZList turingChunk_19 = true := by rfl
 
 private def turingChunk_20 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -273,6 +293,7 @@ private def turingChunk_20 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (568, 1, 142, 994812696975, false), (570, 1, 143, 999318699828, true),
   (571, 1, 143, 1001573017815, false)
 ]
+
 private lemma check_turingChunk_20 : sCheckHardyZList turingChunk_20 = true := by rfl
 
 private def turingChunk_21 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -281,6 +302,7 @@ private def turingChunk_21 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (578, 1, 145, 1017377676772, true), (580, 1, 145, 1021901101686, false),
   (581, 1, 146, 1024164107992, true), (583, 1, 146, 1028692700881, false)
 ]
+
 private lemma check_turingChunk_21 : sCheckHardyZList turingChunk_21 = true := by rfl
 
 private def turingChunk_22 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -289,6 +311,7 @@ private def turingChunk_22 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (589, 1, 148, 1042299015946, true), (591, 1, 148, 1046841260938, false),
   (592, 1, 148, 1049113653187, true), (593, 1, 149, 1051386890031, false)
 ]
+
 private lemma check_turingChunk_22 : sCheckHardyZList turingChunk_22 = true := by rfl
 
 private def turingChunk_23 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -297,6 +320,7 @@ private def turingChunk_23 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (600, 1, 150, 1067323077560, true), (602, 1, 151, 1071883794967, false),
   (603, 1, 151, 1074165400209, true), (604, 1, 151, 1076447834639, false)
 ]
+
 private lemma check_turingChunk_23 : sCheckHardyZList turingChunk_23 = true := by rfl
 
 private def turingChunk_24 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -305,6 +329,7 @@ private def turingChunk_24 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (611, 1, 153, 1092447978157, true), (613, 1, 154, 1097026832928, false),
   (614, 1, 154, 1099317484472, true), (615, 1, 154, 1101608950348, false)
 ]
+
 private lemma check_turingChunk_24 : sCheckHardyZList turingChunk_24 = true := by rfl
 
 private def turingChunk_25 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -313,6 +338,7 @@ private def turingChunk_25 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (622, 1, 156, 1117671902107, true), (623, 1, 156, 1119969835334, false),
   (625, 1, 157, 1124568108208, true), (627, 1, 157, 1129169581087, false)
 ]
+
 private lemma check_turingChunk_25 : sCheckHardyZList turingChunk_25 = true := by rfl
 
 private def turingChunk_26 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -321,6 +347,7 @@ private def turingChunk_26 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (633, 1, 159, 1142993098008, true), (635, 1, 159, 1147607269482, false),
   (636, 1, 159, 1149915536942, true), (1275, 2, 160, 1153379411804, false)
 ]
+
 private lemma check_turingChunk_26 : sCheckHardyZList turingChunk_26 = true := by rfl
 
 private def turingChunk_27 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -329,6 +356,7 @@ private def turingChunk_27 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (644, 1, 161, 1168409875340, true), (646, 1, 162, 1173041248190, false),
   (647, 1, 162, 1175358096206, true), (648, 1, 162, 1177675717020, false)
 ]
+
 private lemma check_turingChunk_27 : sCheckHardyZList turingChunk_27 = true := by rfl
 
 private def turingChunk_28 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -337,6 +365,7 @@ private def turingChunk_28 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (655, 1, 164, 1193920601340, true), (656, 1, 164, 1196244361910, false),
   (658, 1, 165, 1200894168476, true)
 ]
+
 private lemma check_turingChunk_28 : sCheckHardyZList turingChunk_28 = true := by rfl
 
 private def turingChunk_29 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
@@ -345,12 +374,14 @@ private def turingChunk_29 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (665, 1, 167, 1217192367355, false), (666, 1, 167, 1219523698094, true),
   (667, 1, 167, 1221855779584, false)
 ]
+
 private lemma check_turingChunk_29 : sCheckHardyZList turingChunk_29 = true := by rfl
 
 private def turingChunk_30 : List (ℕ × ℕ × ℕ × ℤ × Bool) := [
   (668, 1, 167, 1224188610699, true), (670, 1, 168, 1228856517320, false),
   (671, 1, 168, 1231191590592, true)
 ]
+
 private lemma check_turingChunk_30 : sCheckHardyZList turingChunk_30 = true := by rfl
 
 public section
@@ -372,13 +403,16 @@ end
 
 private def gridQ0 : List (ℕ × ℕ × ℕ × ℤ × Bool) :=
   turingChunk_0 ++ turingChunk_1 ++ turingChunk_2 ++ turingChunk_3
+
 private def gridQ1 : List (ℕ × ℕ × ℕ × ℤ × Bool) :=
   turingChunk_4 ++ turingChunk_5 ++ turingChunk_6 ++ turingChunk_7 ++
   turingChunk_8 ++ turingChunk_9 ++ turingChunk_10
+
 private def gridQ2 : List (ℕ × ℕ × ℕ × ℤ × Bool) :=
   turingChunk_11 ++ turingChunk_12 ++ turingChunk_13 ++ turingChunk_14 ++
   turingChunk_15 ++ turingChunk_16 ++ turingChunk_17 ++ turingChunk_18 ++
   turingChunk_19 ++ turingChunk_20
+
 private def gridQ3 : List (ℕ × ℕ × ℕ × ℤ × Bool) :=
   turingChunk_21 ++ turingChunk_22 ++ turingChunk_23 ++ turingChunk_24 ++
   turingChunk_25 ++ turingChunk_26 ++ turingChunk_27 ++ turingChunk_28 ++
@@ -390,10 +424,13 @@ private lemma turingPts_eq_quarters :
 
 private lemma checkGrid_q0 :
     checkGridChunk gridQ0 (277, 1, 70, 385487751828, false) = true := by rfl
+
 private lemma checkGrid_q1 :
     checkGridChunk gridQ1 (431, 1, 108, 695291086524, false) = true := by rfl
+
 private lemma checkGrid_q2 :
     checkGridChunk gridQ2 (573, 1, 144, 1006084279231, true) = true := by rfl
+
 private lemma checkGrid_q3 : checkGridStep 671 1 gridQ3 = true := by rfl
 
 private lemma checkGridStep_turingPts : checkGridStep 671 1 turingPts = true := by
@@ -411,8 +448,11 @@ private lemma checkGridStep_turingPts : checkGridStep 671 1 turingPts = true := 
   exact checkGrid_q3
 
 private lemma sumInvQ0 : sumInvAll gridQ0 = 2307352985 := by rfl
+
 private lemma sumInvQ1 : sumInvAll gridQ1 = 561486739 := by rfl
+
 private lemma sumInvQ2 : sumInvAll gridQ2 = 397397018 := by rfl
+
 private lemma sumInvQ3 : sumInvDropLast gridQ3 = 232182787 := by rfl
 
 private lemma sumInvDropLast_turingPts_le : sumInvDropLast turingPts ≤ 3500000000 := by
@@ -429,13 +469,19 @@ private lemma sumInvDropLast_turingPts_le : sumInvDropLast turingPts ≤ 3500000
 /-! ### 3. Certified Backlund Top Line `Im s = 671` -/
 
 private lemma check_top_left_0 : sCheckTopLineRange 80 160 10 160 1625000000 = true := by rfl
+
 private lemma check_top_left_1 : sCheckTopLineRange 100 160 10 160 1625000000 = true := by rfl
+
 private lemma check_top_left_2 : sCheckTopLineRange 120 160 10 160 1625000000 = true := by rfl
+
 private lemma check_top_left_3 : sCheckTopLineRange 140 160 10 160 1625000000 = true := by rfl
 
 private lemma check_top_right_0 : sCheckTopLineRange 64 64 8 160 1000000000 = true := by rfl
+
 private lemma check_top_right_1 : sCheckTopLineRange 80 64 8 160 1000000000 = true := by rfl
+
 private lemma check_top_right_2 : sCheckTopLineRange 96 64 8 160 1000000000 = true := by rfl
+
 private lemma check_top_right_3 : sCheckTopLineRange 112 64 8 160 1000000000 = true := by rfl
 
 public section

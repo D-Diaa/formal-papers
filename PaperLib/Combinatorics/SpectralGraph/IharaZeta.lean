@@ -223,11 +223,13 @@ private lemma derivative_det_one_sub_X_smul_powerSeries {ι R : Type*} [CommRing
 
 private noncomputable def expSeries {R : Type*} [CommRing R] [Algebra ℚ R]
     (f : PowerSeries R) : PowerSeries R := (PowerSeries.exp R).subst f
+
 private lemma derivative_expSeries {R : Type*} [CommRing R] [Algebra ℚ R] {f : PowerSeries R}
     (hf : PowerSeries.constantCoeff f = 0) :
     PowerSeries.derivative (expSeries f) = expSeries f * PowerSeries.derivative f := by
   rw [expSeries, PowerSeries.derivative_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hf),
     PowerSeries.derivative_exp]
+
 private lemma constantCoeff_expSeries {R : Type*} [CommRing R] [Algebra ℚ R] {f : PowerSeries R}
     (hf : PowerSeries.constantCoeff f = 0) : PowerSeries.constantCoeff (expSeries f) = 1 := by
   rw [expSeries, PowerSeries.constantCoeff_eq,

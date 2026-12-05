@@ -185,32 +185,51 @@ instance instModule : Module R (Tetramultiplier R L) where
   zero_smul _ := by ext <;> exact zero_smul _ _
 
 @[simp] theorem zero_lDashv : (0 : Tetramultiplier R L).lDashv = 0 := rfl
+
 @[simp] theorem zero_rDashv : (0 : Tetramultiplier R L).rDashv = 0 := rfl
+
 @[simp] theorem zero_lVdash : (0 : Tetramultiplier R L).lVdash = 0 := rfl
+
 @[simp] theorem zero_rVdash : (0 : Tetramultiplier R L).rVdash = 0 := rfl
+
 @[simp] theorem add_lDashv (t₁ t₂ : Tetramultiplier R L) :
     (t₁ + t₂).lDashv = t₁.lDashv + t₂.lDashv := rfl
+
 @[simp] theorem add_rDashv (t₁ t₂ : Tetramultiplier R L) :
     (t₁ + t₂).rDashv = t₁.rDashv + t₂.rDashv := rfl
+
 @[simp] theorem add_lVdash (t₁ t₂ : Tetramultiplier R L) :
     (t₁ + t₂).lVdash = t₁.lVdash + t₂.lVdash := rfl
+
 @[simp] theorem add_rVdash (t₁ t₂ : Tetramultiplier R L) :
     (t₁ + t₂).rVdash = t₁.rVdash + t₂.rVdash := rfl
+
 @[simp] theorem neg_lDashv (t : Tetramultiplier R L) : (-t).lDashv = -t.lDashv := rfl
+
 @[simp] theorem neg_rDashv (t : Tetramultiplier R L) : (-t).rDashv = -t.rDashv := rfl
+
 @[simp] theorem neg_lVdash (t : Tetramultiplier R L) : (-t).lVdash = -t.lVdash := rfl
+
 @[simp] theorem neg_rVdash (t : Tetramultiplier R L) : (-t).rVdash = -t.rVdash := rfl
+
 @[simp] theorem sub_lDashv (t₁ t₂ : Tetramultiplier R L) :
     (t₁ - t₂).lDashv = t₁.lDashv - t₂.lDashv := by simp [sub_eq_add_neg]
+
 @[simp] theorem sub_rDashv (t₁ t₂ : Tetramultiplier R L) :
     (t₁ - t₂).rDashv = t₁.rDashv - t₂.rDashv := by simp [sub_eq_add_neg]
+
 @[simp] theorem sub_lVdash (t₁ t₂ : Tetramultiplier R L) :
     (t₁ - t₂).lVdash = t₁.lVdash - t₂.lVdash := by simp [sub_eq_add_neg]
+
 @[simp] theorem sub_rVdash (t₁ t₂ : Tetramultiplier R L) :
     (t₁ - t₂).rVdash = t₁.rVdash - t₂.rVdash := by simp [sub_eq_add_neg]
+
 @[simp] theorem smul_lDashv (r : R) (t : Tetramultiplier R L) : (r • t).lDashv = r • t.lDashv := rfl
+
 @[simp] theorem smul_rDashv (r : R) (t : Tetramultiplier R L) : (r • t).rDashv = r • t.rDashv := rfl
+
 @[simp] theorem smul_lVdash (r : R) (t : Tetramultiplier R L) : (r • t).lVdash = r • t.lVdash := rfl
+
 @[simp] theorem smul_rVdash (r : R) (t : Tetramultiplier R L) : (r • t).rVdash = r • t.rVdash := rfl
 
 end ModuleStructure
@@ -267,18 +286,25 @@ instance instDialgebraRing : DialgebraRing (Tetramultiplier R L) where
 
 @[simp] theorem dashv_lDashv (t₁ t₂ : Tetramultiplier R L) :
     (DialgebraRing.dashv t₁ t₂).lDashv = t₁.lDashv.comp t₂.lVdash := rfl
+
 @[simp] theorem dashv_rDashv (t₁ t₂ : Tetramultiplier R L) :
     (DialgebraRing.dashv t₁ t₂).rDashv = t₂.rDashv.comp t₁.rDashv := rfl
+
 @[simp] theorem dashv_lVdash (t₁ t₂ : Tetramultiplier R L) :
     (DialgebraRing.dashv t₁ t₂).lVdash = t₁.lVdash.comp t₂.lVdash := rfl
+
 @[simp] theorem dashv_rVdash (t₁ t₂ : Tetramultiplier R L) :
     (DialgebraRing.dashv t₁ t₂).rVdash = t₂.rDashv.comp t₁.rVdash := rfl
+
 @[simp] theorem vdash_lDashv (t₁ t₂ : Tetramultiplier R L) :
     (DialgebraRing.vdash t₁ t₂).lDashv = t₁.lVdash.comp t₂.lDashv := rfl
+
 @[simp] theorem vdash_rDashv (t₁ t₂ : Tetramultiplier R L) :
     (DialgebraRing.vdash t₁ t₂).rDashv = t₂.rDashv.comp t₁.rDashv := rfl
+
 @[simp] theorem vdash_lVdash (t₁ t₂ : Tetramultiplier R L) :
     (DialgebraRing.vdash t₁ t₂).lVdash = t₁.lVdash.comp t₂.lVdash := rfl
+
 @[simp] theorem vdash_rVdash (t₁ t₂ : Tetramultiplier R L) :
     (DialgebraRing.vdash t₁ t₂).rVdash = t₂.rVdash.comp t₁.rDashv := rfl
 
@@ -406,10 +432,13 @@ def inner : DialgebraHom R L (Tetramultiplier R L) where
 
 @[simp] theorem inner_lDashv (x a : L) : (inner R L x).lDashv a = DialgebraRing.dashv x a := by
   change (innerElem R L x).lDashv a = _; dsimp [innerElem]
+
 @[simp] theorem inner_rDashv (x a : L) : (inner R L x).rDashv a = DialgebraRing.dashv a x := by
   change (innerElem R L x).rDashv a = _; dsimp [innerElem]
+
 @[simp] theorem inner_lVdash (x a : L) : (inner R L x).lVdash a = DialgebraRing.vdash x a := by
   change (innerElem R L x).lVdash a = _; dsimp [innerElem]
+
 @[simp] theorem inner_rVdash (x a : L) : (inner R L x).rVdash a = DialgebraRing.vdash a x := by
   change (innerElem R L x).rVdash a = _; dsimp [innerElem]
 
@@ -528,10 +557,13 @@ def rightVdashOfHom (ψ : DialgebraHom R P (Tetramultiplier R D)) : D →ₗ[R] 
 
 @[simp] theorem leftDashvOfHom_apply (ψ : DialgebraHom R P (Tetramultiplier R D)) (p : P) (d : D) :
     leftDashvOfHom ψ p d = (ψ p).lDashv d := by unfold leftDashvOfHom; rfl
+
 @[simp] theorem rightDashvOfHom_apply (ψ : DialgebraHom R P (Tetramultiplier R D)) (d : D) (p : P) :
     rightDashvOfHom ψ d p = (ψ p).rDashv d := by unfold rightDashvOfHom; rfl
+
 @[simp] theorem leftVdashOfHom_apply (ψ : DialgebraHom R P (Tetramultiplier R D)) (p : P) (d : D) :
     leftVdashOfHom ψ p d = (ψ p).lVdash d := by unfold leftVdashOfHom; rfl
+
 @[simp] theorem rightVdashOfHom_apply (ψ : DialgebraHom R P (Tetramultiplier R D)) (d : D) (p : P) :
     rightVdashOfHom ψ d p = (ψ p).rVdash d := by unfold rightVdashOfHom; rfl
 

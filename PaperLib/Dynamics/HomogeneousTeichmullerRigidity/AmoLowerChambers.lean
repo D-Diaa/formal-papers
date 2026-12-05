@@ -7,22 +7,16 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 import TauCeti.Analysis.Matrix.EuclideanLin
 
 /-!
-# Almost Mathieu Lower Bound, Chambers' Formula, Periodic Lyapunov Bounds, and Spectral Continuity
+# Almost Mathieu Herman–Jensen Lower Bound and $\mathrm{SL}(2, \mathbb{C})$ Matrix Bounds
 
-Foundations (under standard Lean axioms) for the Bourgain–Jitomirskaya–Avila exact complexified
-Lyapunov formula of
-the Almost Mathieu operator:
+Foundations (under standard Lean axioms) for the Bourgain–Jitomirskaya–Avila complexified
+Lyapunov exponent of the Almost Mathieu operator:
 
 - Matrix $L^2$-operator norm inequalities, $2 \times 2$ Schur triangularization power bounds, and
   the Cayley–Hamilton lower bound $\log \rho(M) \ge \log \|M^2\| - \log \|M\| - \log 4$ on
   $\mathrm{SL}(2, \mathbb{C})$.
-- Herman–Jensen lower bound
+- Polynomial matrix lift and the Herman–Jensen lower bound
   $L(\alpha, A_{\lambda, E, \varepsilon}) \ge \max\{\log \lambda + 2\pi|\varepsilon|, 0\}$.
-- Chambers' periodic trace formula $\mathrm{tr}\, M_q(z) = \Delta - 2\lambda^q \cos(2\pi q z)$ for
-  coprime rational frequencies $p/q$, the explicit Floquet Green's function spectral bound
-  $|\Delta| \le 2 + 2\lambda^q$, and the resulting periodic Lyapunov upper and lower bounds.
-- Elementary $1/2$-Hölder approximation of Almost Mathieu spectral energies under frequency
-  perturbation via Fejér tent cutoffs.
 -/
 
 public section

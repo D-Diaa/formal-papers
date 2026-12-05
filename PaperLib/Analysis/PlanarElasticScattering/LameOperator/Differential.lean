@@ -44,8 +44,10 @@ section PlanarCalculus
 
 /-- Standard orthonormal coordinate basis vector `e_i` of `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarBasis (i : Fin 2) : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single i 1
+
 /-- Definitional unfolding of `planarBasis`. -/
 lemma planarBasis_def (i : Fin 2) : planarBasis i = EuclideanSpace.single i 1 := rfl
+
 /-- Coordinate evaluation of the planar standard basis vector `planarBasis i`. -/
 @[simp, grind =] lemma planarBasis_apply (i j : Fin 2) :
     planarBasis i j = if j = i then 1 else 0 := by simp [planarBasis, PiLp.single_apply]
@@ -54,6 +56,7 @@ lemma planarBasis_def (i : Fin 2) : planarBasis i = EuclideanSpace.single i 1 :=
 `f : EuclideanSpace ℝ (Fin 2) → ℂ`. -/
 noncomputable def planarPartial (j : Fin 2) (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : ℂ := fderiv ℝ f x (planarBasis j)
+
 /-- Definitional unfolding of `planarPartial`. -/
 lemma planarPartial_def (j : Fin 2) (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : planarPartial j f x = fderiv ℝ f x (planarBasis j) := rfl
@@ -63,23 +66,28 @@ lemma _root_.HasFDerivAt.planarPartial {f : EuclideanSpace ℝ (Fin 2) → ℂ}
     {f' : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℂ} {x : EuclideanSpace ℝ (Fin 2)}
     (hf : HasFDerivAt f f' x) (j : Fin 2) : planarPartial j f x = f' (planarBasis j) := by
   rw [planarPartial_def, hf.fderiv]
+
 /-- The coordinate partial derivative of a constant function vanishes. -/
 @[simp] lemma planarPartial_const (j : Fin 2) (c : ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     planarPartial j (fun _ ↦ c) x = 0 := by simp [planarPartial]
+
 /-- The coordinate partial derivative of the zero function vanishes. -/
 @[simp, grind =] lemma planarPartial_zero (j : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
     planarPartial j (0 : EuclideanSpace ℝ (Fin 2) → ℂ) x = 0 := by simp [planarPartial]
+
 /-- Functions agreeing in a neighborhood of `x` have the same planar partial derivatives at `x`. -/
 lemma planarPartial_congr_nhds (j : Fin 2) {f₁ f₂ : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (h : f₁ =ᶠ[𝓝 x] f₂) :
     planarPartial j f₁ x = planarPartial j f₂ x := by
   rw [planarPartial_def, planarPartial_def, h.fderiv_eq]
+
 /-- Negation commutes with `planarPartial`. -/
 @[simp] lemma planarPartial_neg (j : Fin 2) (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     planarPartial j (fun y ↦ -f y) x = -planarPartial j f x := by
   have heq : (fun y ↦ -f y) = -f := rfl
   rw [planarPartial_def, planarPartial_def, heq, fderiv_neg]; rfl
+
 /-- Left multiplication by a constant commutes with `planarPartial`. -/
 @[simp] lemma planarPartial_const_mul (j : Fin 2) (c : ℂ) (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -88,22 +96,26 @@ lemma planarPartial_congr_nhds (j : Fin 2) {f₁ f₂ : EuclideanSpace ℝ (Fin 
   rw [planarPartial_def, planarPartial_def, heq]
   have h := congr_fun (fderiv_const_smul_field (𝕜 := ℝ) (f := f) c) x
   simpa using congr_arg (fun L : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℂ ↦ L (planarBasis j)) h
+
 /-- Right multiplication by a constant commutes with `planarPartial`. -/
 lemma planarPartial_mul_const (j : Fin 2) (f : EuclideanSpace ℝ (Fin 2) → ℂ) (c : ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     planarPartial j (fun y ↦ f y * c) x = planarPartial j f x * c := by
   simp_rw [mul_comm (f _) c, mul_comm (planarPartial j f x) c]
   exact planarPartial_const_mul j c f x
+
 /-- Additivity of `planarPartial` for functions differentiable at `x`. -/
 lemma planarPartial_add (j : Fin 2) {f g : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     planarPartial j (fun y ↦ f y + g y) x = planarPartial j f x + planarPartial j g x := by
   rw [planarPartial_def, planarPartial_def, planarPartial_def, fderiv_fun_add hf hg]; rfl
+
 /-- Subtractivity of `planarPartial` for functions differentiable at `x`. -/
 lemma planarPartial_sub (j : Fin 2) {f g : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     planarPartial j (fun y ↦ f y - g y) x = planarPartial j f x - planarPartial j g x := by
   rw [planarPartial_def, planarPartial_def, planarPartial_def, fderiv_fun_sub hf hg]; rfl
+
 /-- Finite-sum linearity of `planarPartial` for functions differentiable at `x`. -/
 lemma planarPartial_sum {ι : Type*} (s : Finset ι) (j : Fin 2)
     {f : ι → EuclideanSpace ℝ (Fin 2) → ℂ} {x : EuclideanSpace ℝ (Fin 2)}
@@ -117,6 +129,7 @@ lemma planarPartial_sum {ι : Type*} (s : Finset ι) (j : Fin 2)
     rw [planarPartial_add j (hf a (Finset.mem_insert_self a s))
       (DifferentiableAt.fun_sum fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
       ih (fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))]
+
 /-- Leibniz product rule for `planarPartial` at a point of differentiability. -/
 lemma planarPartial_mul (j : Fin 2) {f g : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
@@ -140,6 +153,7 @@ lemma planarPartial_star (j : Fin 2) (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     planarPartial j (fun y ↦ (starRingEnd ℂ) (f y)) x =
       (starRingEnd ℂ) (planarPartial j f x) := planarPartial_star j f x
+
 /-- First partial derivatives of a function that is `C^2` at `x` are differentiable at `x`. -/
 lemma _root_.ContDiffAt.differentiableAt_planarPartial {f : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (hf : ContDiffAt ℝ 2 f x) (j : Fin 2) :
@@ -184,6 +198,7 @@ theorem _root_.ContDiffOn.planarPartial_comm {n : ℕ∞ω} {f : EuclideanSpace 
 /-- Two-component constructor for `EuclideanSpace ℂ (Fin 2)`. -/
 noncomputable def planarVecMk (z₀ z₁ : ℂ) : EuclideanSpace ℂ (Fin 2) :=
   (PiLp.continuousLinearEquiv 2 ℂ (fun _ : Fin 2 ↦ ℂ)).symm ![z₀, z₁]
+
 /-- Definitional unfolding of `planarVecMk`. -/
 lemma planarVecMk_def (z₀ z₁ : ℂ) :
     planarVecMk z₀ z₁ = (PiLp.continuousLinearEquiv 2 ℂ (fun _ : Fin 2 ↦ ℂ)).symm ![z₀, z₁] := rfl
@@ -191,16 +206,21 @@ lemma planarVecMk_def (z₀ z₁ : ℂ) :
 /-- Two-component constructor for `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarRealVecMk (x₀ x₁ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦ ℝ)).symm ![x₀, x₁]
+
 /-- Definitional unfolding of `planarRealVecMk`. -/
 lemma planarRealVecMk_def (x₀ x₁ : ℝ) :
     planarRealVecMk x₀ x₁ =
       (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦ ℝ)).symm ![x₀, x₁] := rfl
+
 /-- Zeroth coordinate of `planarVecMk z₀ z₁`. -/
 @[simp, grind =] lemma planarVecMk_zero_apply (z₀ z₁ : ℂ) : planarVecMk z₀ z₁ 0 = z₀ := rfl
+
 /-- First coordinate of `planarVecMk z₀ z₁`. -/
 @[simp, grind =] lemma planarVecMk_one_apply (z₀ z₁ : ℂ) : planarVecMk z₀ z₁ 1 = z₁ := rfl
+
 /-- Zeroth coordinate of `planarRealVecMk x₀ x₁`. -/
 @[simp, grind =] lemma planarRealVecMk_zero_apply (x₀ x₁ : ℝ) : planarRealVecMk x₀ x₁ 0 = x₀ := rfl
+
 /-- First coordinate of `planarRealVecMk x₀ x₁`. -/
 @[simp, grind =] lemma planarRealVecMk_one_apply (x₀ x₁ : ℝ) : planarRealVecMk x₀ x₁ 1 = x₁ := rfl
 
@@ -211,59 +231,75 @@ lemma euclideanFinTwo_ext {u v : EuclideanSpace ℂ (Fin 2)} (h0 : u 0 = v 0) (h
 /-- Two-coordinate extensionality helper on `EuclideanSpace ℝ (Fin 2)`. -/
 lemma euclideanRealFinTwo_ext {x y : EuclideanSpace ℝ (Fin 2)} (h0 : x 0 = y 0) (h1 : x 1 = y 1) :
     x = y := by ext i; fin_cases i <;> assumption
+
 /-- Eta reduction for `planarVecMk`. -/
 @[simp, grind =] lemma planarVecMk_eta (v : EuclideanSpace ℂ (Fin 2)) :
     planarVecMk (v 0) (v 1) = v := euclideanFinTwo_ext rfl rfl
+
 /-- Eta reduction for `planarRealVecMk`. -/
 @[simp, grind =] lemma planarRealVecMk_eta (x : EuclideanSpace ℝ (Fin 2)) :
     planarRealVecMk (x 0) (x 1) = x := euclideanRealFinTwo_ext rfl rfl
+
 /-- Constructing the zero vector in `EuclideanSpace ℂ (Fin 2)` via `planarVecMk`. -/
 @[simp, grind =] lemma planarVecMk_zero_zero : planarVecMk 0 0 = 0 := euclideanFinTwo_ext rfl rfl
+
 /-- Constructing the zero vector in `EuclideanSpace ℝ (Fin 2)` via `planarRealVecMk`. -/
 @[simp, grind =] lemma planarRealVecMk_zero_zero : planarRealVecMk 0 0 = 0 :=
   euclideanRealFinTwo_ext rfl rfl
+
 /-- Additivity of `planarVecMk`. -/
 @[simp, grind =] lemma planarVecMk_add (z₀ z₁ w₀ w₁ : ℂ) :
     planarVecMk (z₀ + w₀) (z₁ + w₁) = planarVecMk z₀ z₁ + planarVecMk w₀ w₁ :=
   euclideanFinTwo_ext rfl rfl
+
 /-- Subtractivity of `planarVecMk`. -/
 @[simp, grind =] lemma planarVecMk_sub (z₀ z₁ w₀ w₁ : ℂ) :
     planarVecMk (z₀ - w₀) (z₁ - w₁) = planarVecMk z₀ z₁ - planarVecMk w₀ w₁ :=
   euclideanFinTwo_ext rfl rfl
+
 /-- Negation under `planarVecMk`. -/
 @[simp, grind =] lemma planarVecMk_neg (z₀ z₁ : ℂ) :
     planarVecMk (-z₀) (-z₁) = -planarVecMk z₀ z₁ := euclideanFinTwo_ext rfl rfl
+
 /-- Scalar multiplication under `planarVecMk`. -/
 @[simp, grind =] lemma planarVecMk_smul (c : ℂ) (z₀ z₁ : ℂ) :
     planarVecMk (c * z₀) (c * z₁) = c • planarVecMk z₀ z₁ := euclideanFinTwo_ext rfl rfl
+
 /-- Additivity of `planarRealVecMk`. -/
 @[simp, grind =] lemma planarRealVecMk_add (x₀ x₁ y₀ y₁ : ℝ) :
     planarRealVecMk (x₀ + y₀) (x₁ + y₁) = planarRealVecMk x₀ x₁ + planarRealVecMk y₀ y₁ :=
   euclideanRealFinTwo_ext rfl rfl
+
 /-- Scalar multiplication under `planarRealVecMk`. -/
 @[simp, grind =] lemma planarRealVecMk_smul (c x₀ x₁ : ℝ) :
     planarRealVecMk (c * x₀) (c * x₁) = c • planarRealVecMk x₀ x₁ := euclideanRealFinTwo_ext rfl rfl
+
 /-- Squared Euclidean norm of `planarVecMk z₀ z₁`. -/
 @[simp, grind =] lemma norm_sq_planarVecMk (z₀ z₁ : ℂ) :
     ‖planarVecMk z₀ z₁‖ ^ 2 = ‖z₀‖ ^ 2 + ‖z₁‖ ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; rfl
+
 /-- Squared Euclidean norm of `planarRealVecMk x₀ x₁`. -/
 @[simp, grind =] lemma norm_sq_planarRealVecMk (x₀ x₁ : ℝ) :
     ‖planarRealVecMk x₀ x₁‖ ^ 2 = x₀ ^ 2 + x₁ ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]; rfl
+
 /-- Hermitian inner product of two vectors constructed via `planarVecMk`. -/
 @[simp, grind =] lemma inner_planarVecMk (z₀ z₁ w₀ w₁ : ℂ) :
     ⟪planarVecMk z₀ z₁, planarVecMk w₀ w₁⟫_ℂ = star z₀ * w₀ + star z₁ * w₁ := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [mul_comm]
+
 /-- Real inner product of two vectors constructed via `planarRealVecMk`. -/
 @[simp, grind =] lemma inner_planarRealVecMk (x₀ x₁ y₀ y₁ : ℝ) :
     ⟪planarRealVecMk x₀ x₁, planarRealVecMk y₀ y₁⟫_ℝ = x₀ * y₀ + x₁ * y₁ := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [mul_comm]
+
 /-- Coordinate projection preserves `ContDiffAt` for a `EuclideanSpace ℂ (Fin 2)`-valued map. -/
 lemma _root_.ContDiffAt.coord {n : ℕ∞ω} {u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
     {x : EuclideanSpace ℝ (Fin 2)} (hu : ContDiffAt ℝ n u x) (i : Fin 2) :
     ContDiffAt ℝ n (fun y ↦ u y i) x :=
   (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 2 ↦ ℂ) i).contDiff.contDiffAt.comp x hu
+
 /-- Coordinate projection preserves `DifferentiableAt` for a `EuclideanSpace ℂ (Fin 2)`-valued
 map. -/
 lemma _root_.DifferentiableAt.coord {u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
@@ -281,9 +317,11 @@ section LameNavierSystem
 noncomputable def planarGrad (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   planarVecMk (planarPartial 0 f x) (planarPartial 1 f x)
+
 /-- Definitional unfolding of `planarGrad`. -/
 lemma planarGrad_def (f : EuclideanSpace ℝ (Fin 2) → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     planarGrad f x = planarVecMk (planarPartial 0 f x) (planarPartial 1 f x) := rfl
+
 /-- Coordinate evaluation of the planar gradient `planarGrad f x`. -/
 @[simp, grind =] lemma planarGrad_apply (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) : planarGrad f x i = planarPartial i f x := by
@@ -293,6 +331,7 @@ lemma planarGrad_def (f : EuclideanSpace ℝ (Fin 2) → ℂ) (x : EuclideanSpac
 noncomputable def planarScalarLaplacian (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   planarPartial 0 (planarPartial 0 f) x + planarPartial 1 (planarPartial 1 f) x
+
 /-- Definitional unfolding of `planarScalarLaplacian`. -/
 lemma planarScalarLaplacian_def (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : planarScalarLaplacian f x =
@@ -308,10 +347,12 @@ lemma planarScalarLaplacian_eq_sum (f : EuclideanSpace ℝ (Fin 2) → ℂ)
 noncomputable def dispJacobian (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ planarPartial j (fun y ↦ u y i) x
+
 /-- Definitional unfolding of `dispJacobian`. -/
 lemma dispJacobian_def (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) :
     dispJacobian u x = Matrix.of fun i j ↦ planarPartial j (fun y ↦ u y i) x := rfl
+
 /-- Entrywise evaluation of the displacement Jacobian `dispJacobian u x`. -/
 @[simp, grind =] lemma dispJacobian_apply (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) (i j : Fin 2) :
@@ -320,14 +361,17 @@ lemma dispJacobian_def (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (F
 /-- Linearized symmetric `2 × 2` strain tensor `ε(u)(x) = symPart (dispJacobian u x)`. -/
 noncomputable def strainTensor (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℂ := symPart (dispJacobian u x)
+
 /-- Definitional unfolding of `strainTensor`. -/
 lemma strainTensor_def (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : strainTensor u x = symPart (dispJacobian u x) := rfl
+
 /-- Entrywise evaluation of the linearized strain tensor `strainTensor u x`. -/
 @[simp, grind =] lemma strainTensor_apply (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) (i j : Fin 2) : strainTensor u x i j =
       (2 : ℂ)⁻¹ * (planarPartial j (fun y ↦ u y i) x + planarPartial i (fun y ↦ u y j) x) := by
   simp [strainTensor_def, symPart_apply]
+
 /-- The linearized strain tensor `strainTensor u x` is symmetric. -/
 @[simp] lemma isSymm_strainTensor (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : (strainTensor u x).IsSymm := isSymm_symPart (dispJacobian u x)
@@ -336,6 +380,7 @@ lemma strainTensor_def (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (F
 noncomputable def planarDiv (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   planarPartial 0 (fun y ↦ u y 0) x + planarPartial 1 (fun y ↦ u y 1) x
+
 /-- Definitional unfolding of `planarDiv`. -/
 lemma planarDiv_def (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -364,10 +409,12 @@ noncomputable def cauchyStress (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℂ :=
   hookeTensor lam mu (dispJacobian u x)
+
 /-- Definitional unfolding of `cauchyStress`. -/
 lemma cauchyStress_def (lam mu : ℝ) (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) :
     cauchyStress lam mu u x = hookeTensor lam mu (dispJacobian u x) := rfl
+
 /-- Constitutive decomposition `σ_{λ,μ}(u) = λ (div u) I + 2 μ ε(u)` of the Cauchy stress. -/
 lemma cauchyStress_eq_div_add_strain (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -375,6 +422,7 @@ lemma cauchyStress_eq_div_add_strain (lam mu : ℝ)
       ((lam : ℂ) * planarDiv u x) • (1 : Matrix (Fin 2) (Fin 2) ℂ) +
         (2 * mu : ℂ) • strainTensor u x := by
   rw [cauchyStress_def, hookeTensor_def, planarDiv_eq_trace_dispJacobian, strainTensor_def]
+
 /-- Entrywise evaluation of the planar Cauchy stress tensor `cauchyStress lam mu u x`. -/
 @[simp, grind =] lemma cauchyStress_apply (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
@@ -391,6 +439,7 @@ lemma cauchyStress_eq_div_add_strain (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : (cauchyStress lam mu u x).IsSymm :=
   isSymm_hookeTensor lam mu (dispJacobian u x)
+
 /-- Transposing the Cauchy stress tensor leaves it unchanged. -/
 @[simp, grind =] lemma transpose_cauchyStress (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
@@ -400,6 +449,7 @@ lemma cauchyStress_eq_div_add_strain (lam mu : ℝ)
 /-- Coordinatewise complex conjugation of a planar displacement vector `v ∈ ℂ^2`. -/
 noncomputable def conjPlanarVec (v : EuclideanSpace ℂ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   planarVecMk (star (v 0)) (star (v 1))
+
 /-- Coordinate evaluation of `conjPlanarVec v`. -/
 @[simp, grind =] lemma conjPlanarVec_apply (v : EuclideanSpace ℂ (Fin 2)) (i : Fin 2) :
     conjPlanarVec v i = star (v i) := by fin_cases i <;> rfl
@@ -424,6 +474,7 @@ noncomputable def conormalTraction (lam mu : ℝ)
     (nu : EuclideanSpace ℝ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   planarVecMk (∑ j : Fin 2, cauchyStress lam mu u x 0 j * (nu j : ℂ))
     (∑ j : Fin 2, cauchyStress lam mu u x 1 j * (nu j : ℂ))
+
 /-- Definitional unfolding of `conormalTraction`. -/
 lemma conormalTraction_def (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
@@ -431,12 +482,14 @@ lemma conormalTraction_def (lam mu : ℝ)
     conormalTraction lam mu u nu x =
       planarVecMk (∑ j : Fin 2, cauchyStress lam mu u x 0 j * (nu j : ℂ))
         (∑ j : Fin 2, cauchyStress lam mu u x 1 j * (nu j : ℂ)) := rfl
+
 /-- Coordinate evaluation of the conormal boundary traction `conormalTraction lam mu u nu x`. -/
 @[simp, grind =] lemma conormalTraction_apply (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (nu : EuclideanSpace ℝ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
     conormalTraction lam mu u nu x i = ∑ j : Fin 2, cauchyStress lam mu u x i j * (nu j : ℂ) := by
   fin_cases i <;> rfl
+
 /-- Expanded divergence-and-strain formula for the `i`-th component of `conormalTraction`. -/
 lemma conormalTraction_apply_eq_div_add_strain (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
@@ -453,11 +506,13 @@ noncomputable def planarVecLaplacian (u : EuclideanSpace ℝ (Fin 2) → Euclide
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   planarVecMk (planarScalarLaplacian (fun y ↦ u y 0) x)
     (planarScalarLaplacian (fun y ↦ u y 1) x)
+
 /-- Definitional unfolding of `planarVecLaplacian`. -/
 lemma planarVecLaplacian_def (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : planarVecLaplacian u x =
       planarVecMk (planarScalarLaplacian (fun y ↦ u y 0) x)
         (planarScalarLaplacian (fun y ↦ u y 1) x) := rfl
+
 /-- Coordinate evaluation of the planar vector Laplacian `planarVecLaplacian u x`. -/
 @[simp, grind =] lemma planarVecLaplacian_apply
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
@@ -470,11 +525,13 @@ noncomputable def lameNavierOp (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   (mu : ℂ) • planarVecLaplacian u x + ((lam + mu : ℝ) : ℂ) • planarGrad (planarDiv u) x
+
 /-- Definitional unfolding of `lameNavierOp`. -/
 lemma lameNavierOp_def (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
     lameNavierOp lam mu u x =
       (mu : ℂ) • planarVecLaplacian u x + ((lam + mu : ℝ) : ℂ) • planarGrad (planarDiv u) x := rfl
+
 /-- Coordinate evaluation of the planar Lamé–Navier operator `lameNavierOp lam mu u x`. -/
 @[simp, grind =] lemma lameNavierOp_apply (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
@@ -489,11 +546,13 @@ noncomputable def kupradzeNavierOp (lam mu rho omega : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   lameNavierOp lam mu u x + ((rho * omega ^ 2 : ℝ) : ℂ) • u x
+
 /-- Definitional unfolding of `kupradzeNavierOp`. -/
 lemma kupradzeNavierOp_def (lam mu rho omega : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
     kupradzeNavierOp lam mu rho omega u x =
       lameNavierOp lam mu u x + ((rho * omega ^ 2 : ℝ) : ℂ) • u x := rfl
+
 /-- Coordinate evaluation of the Kupradze–Navier operator `kupradzeNavierOp`. -/
 @[simp, grind =] lemma kupradzeNavierOp_apply (lam mu rho omega : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))

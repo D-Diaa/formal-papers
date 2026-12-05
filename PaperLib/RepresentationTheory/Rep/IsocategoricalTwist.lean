@@ -80,16 +80,20 @@ def quotConjAction (q : G ⧸ A) : A →* A where
 
 @[simp] theorem quotConjAction_mk (g : G) (a : A) :
     (quotConjAction A (g : G ⧸ A) a : G) = g * a.1 * g⁻¹ := (rfl)
+
 @[simp] theorem quotConjAction_one (a : A) : quotConjAction A 1 a = a := by
   ext; change (quotConjAction A ((1 : G) : G ⧸ A) a : G) = a.1; rw [quotConjAction_mk]; simp
+
 @[simp] theorem quotConjAction_mul (p q : G ⧸ A) (a : A) :
     quotConjAction A (p * q) a = quotConjAction A p (quotConjAction A q a) := by
   induction p using QuotientGroup.induction_on with | H g =>
   induction q using QuotientGroup.induction_on with | H h =>
   ext; rw [← QuotientGroup.mk_mul, quotConjAction_mk, quotConjAction_mk, quotConjAction_mk]; group
+
 @[simp] theorem quotConjAction_inv_apply (q : G ⧸ A) (a : A) :
     quotConjAction A q⁻¹ (quotConjAction A q a) = a := by
   rw [← quotConjAction_mul, inv_mul_cancel, quotConjAction_one]
+
 @[simp] theorem quotConjAction_apply_inv (q : G ⧸ A) (a : A) :
     quotConjAction A q (quotConjAction A q⁻¹ a) = a := by
   rw [← quotConjAction_mul, mul_inv_cancel, quotConjAction_one]
@@ -101,20 +105,27 @@ def quotCharAction {k : Type u} [Field k] (q : G ⧸ A) (φ : A →* kˣ) : A �
 
 @[simp] theorem quotCharAction_apply {k : Type u} [Field k] (q : G ⧸ A) (φ : A →* kˣ) (a : A) :
     quotCharAction A q φ a = φ (quotConjAction A q⁻¹ a) := (rfl)
+
 @[simp] theorem quotCharAction_one {k : Type u} [Field k] (φ : A →* kˣ) :
     quotCharAction A 1 φ = φ := by ext a; simp
+
 @[simp] theorem quotCharAction_apply_one {k : Type u} [Field k] (q : G ⧸ A) :
     quotCharAction A q (1 : A →* kˣ) = 1 := by ext a; simp
+
 @[simp] theorem quotCharAction_mul {k : Type u} [Field k] (p q : G ⧸ A) (φ : A →* kˣ) :
     quotCharAction A (p * q) φ = quotCharAction A p (quotCharAction A q φ) := by
   ext a; simp [mul_inv_rev]
+
 @[simp] theorem quotCharAction_mul_char {k : Type u} [Field k] (q : G ⧸ A) (φ ψ : A →* kˣ) :
     quotCharAction A q (φ * ψ) = quotCharAction A q φ * quotCharAction A q ψ := by ext a; simp
+
 @[simp] theorem quotCharAction_inv_char {k : Type u} [Field k] (q : G ⧸ A) (φ : A →* kˣ) :
     quotCharAction A q φ⁻¹ = (quotCharAction A q φ)⁻¹ := by ext a; simp
+
 @[simp] theorem quotCharAction_inv_apply {k : Type u} [Field k] (q : G ⧸ A) (φ : A →* kˣ) :
     quotCharAction A q⁻¹ (quotCharAction A q φ) = φ := by
   rw [← quotCharAction_mul, inv_mul_cancel, quotCharAction_one]
+
 @[simp] theorem quotCharAction_apply_inv {k : Type u} [Field k] (q : G ⧸ A) (φ : A →* kˣ) :
     quotCharAction A q (quotCharAction A q⁻¹ φ) = φ := by
   rw [← quotCharAction_mul, mul_inv_cancel, quotCharAction_one]
@@ -239,6 +250,7 @@ def equiv : TwistedGroup twist ≃ G where
   left_inv _ := rfl; right_inv _ := rfl
 
 @[simp] theorem equiv_apply (x : TwistedGroup twist) : equiv x = x.val := (rfl)
+
 @[simp] theorem equiv_symm_apply (g : G) : (equiv (twist := twist)).symm g = ⟨g⟩ := (rfl)
 
 /-- The twisted multiplication `x * y = ⟨(twist.b x̄ ȳ : G) * x.val * y.val⟩`. -/
@@ -254,7 +266,9 @@ instance : Inv (TwistedGroup twist) where
 
 @[simp] theorem mul_val (x y : TwistedGroup twist) :
     (x * y).val = (twist.b (x.val : G ⧸ A) (y.val : G ⧸ A) : G) * x.val * y.val := (rfl)
+
 @[simp] theorem one_val : (1 : TwistedGroup twist).val = 1 := (rfl)
+
 @[simp] theorem inv_val (x : TwistedGroup twist) :
     (x⁻¹).val = ((twist.b (x.val⁻¹ : G ⧸ A) (x.val : G ⧸ A) : A)⁻¹ : G) * x.val⁻¹ := (rfl)
 
@@ -293,7 +307,9 @@ instance : Group (TwistedGroup twist) where
     rw [hq, inv_val]; group
 
 instance [Finite G] : Finite (TwistedGroup twist) := Finite.of_equiv G equiv.symm
+
 instance [Fintype G] : Fintype (TwistedGroup twist) := Fintype.ofEquiv G equiv.symm
+
 instance [DecidableEq G] : DecidableEq (TwistedGroup twist) := equiv.decidableEq
 
 /-- `TwistedGroup twist` has the same cardinality as `G`. -/
@@ -706,6 +722,7 @@ noncomputable def twistμIso (twist : IsocategoricalTwist k G A) (V W : FDRep k 
 
 @[simp] theorem twistμIso_hom_hom (twist : IsocategoricalTwist k G A) (V W : FDRep k G) :
     (twistμIso twist V W).hom.hom = twistTensorHom twist V W := (rfl)
+
 @[simp] theorem twistμIso_inv_hom (twist : IsocategoricalTwist k G A) (V W : FDRep k G) :
     (twistμIso twist V W).inv.hom = twistTensorInv twist V W := (rfl)
 
